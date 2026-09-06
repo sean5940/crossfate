@@ -99,6 +99,60 @@ describe("폼 전체 파싱", () => {
     expect(r.ok && r.input.gender).toBeUndefined();
   });
 
+  // 음력으로 알고 있는 사람이 적지 않다. 받아서 양력으로 바꿔 넘긴다.
+  it("음력을 고르면 양력으로 바꿔 담는다", () => {
+    // 음력 2024년 1월 1일은 양력 2024년 2월 10일 설날이다.
+    const r = parseBirthFields({
+      date: "20240101",
+      time: "",
+      unknownTime: true,
+      calendar: "lunar",
+    });
+    expect(r.ok && r.input.date).toBe("2024-02-10");
+  });
+
+  it("음력 추석도 제대로 바뀐다", () => {
+    const r = parseBirthFields({
+      date: "20240815",
+      time: "",
+      unknownTime: true,
+      calendar: "lunar",
+    });
+    expect(r.ok && r.input.date).toBe("2024-09-17");
+  });
+
+  it("윤달을 고르면 평달과 다른 날로 간다", () => {
+    const plain = parseBirthFields({
+      date: "20230201", time: "", unknownTime: true, calendar: "lunar",
+    });
+    const leap = parseBirthFields({
+      date: "20230201", time: "", unknownTime: true, calendar: "lunar", leapMonth: true,
+    });
+    expect(plain.ok && leap.ok).toBe(true);
+    expect(plain.ok && plain.input.date).not.toBe(leap.ok && leap.input.date);
+  });
+
+  it("없는 윤달을 고르면 이유를 알려준다", () => {
+    // 2024년에는 윤달이 없다.
+    const r = parseBirthFields({
+      date: "20240301", time: "", unknownTime: true, calendar: "lunar", leapMonth: true,
+    });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.error).toContain("윤달");
+  });
+
+  it("양력을 고르면 그대로 둔다", () => {
+    const r = parseBirthFields({
+      date: "20240210", time: "", unknownTime: true, calendar: "solar",
+    });
+    expect(r.ok && r.input.date).toBe("2024-02-10");
+  });
+
+  it("달력을 고르지 않으면 양력으로 본다", () => {
+    const r = parseBirthFields({ date: "20240210", time: "", unknownTime: true });
+    expect(r.ok && r.input.date).toBe("2024-02-10");
+  });
+
   it("날짜가 틀리면 이유를 알려준다", () => {
     const r = parseBirthFields({ date: "19940230", time: "", unknownTime: false });
     expect(r.ok).toBe(false);

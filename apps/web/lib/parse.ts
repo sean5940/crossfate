@@ -5,6 +5,7 @@
  * 하는데, 여기서 걸러야 할 것은 사용자가 넣는 값이지 프레임워크가 아니다.
  */
 
+import { lunarToSolar } from "@crossfate/engines";
 import type { BirthInput, Gender } from "@crossfate/engines";
 
 /** 서울 기준값. 출생지를 세밀하게 받지 않는 대신 시간대만 맞춘다. */
@@ -74,16 +75,54 @@ export function parseGender(raw: string): Gender | undefined {
   return raw === "male" || raw === "female" ? raw : undefined;
 }
 
+/**
+ * 음력으로 들어온 날짜를 양력으로 바꾼다.
+ *
+ * 엔진은 양력만 다룬다. 달력 변환을 여기서 끝내두면 계산하는 쪽이 달력을
+ * 몰라도 된다.
+ */
+function toSolarDate(date: string, calendar: string, leap: boolean): string | null {
+  if (calendar !== "lunar") return date;
+
+  const [y, m, d] = date.split("-").map(Number);
+  try {
+    const solar = lunarToSolar({
+      year: y!,
+      month: m!,
+      day: d!,
+      leap,
+    });
+    const pad = (n: number) => String(n).padStart(2, "0");
+    return `${solar.year}-${pad(solar.month)}-${pad(solar.day)}`;
+  } catch {
+    // 그 해에 없는 음력 날짜다. 윤달이 아닌데 윤달을 골랐거나, 없는 날이다.
+    return null;
+  }
+}
+
 /** 폼 값 묶음을 계산 입력으로 바꾼다. */
 export function parseBirthFields(fields: {
   date: string;
   time: string;
   unknownTime: boolean;
   gender?: string;
+  calendar?: string;
+  leapMonth?: boolean;
 }): ParseResult {
-  const date = parseDate(fields.date);
-  if (!date) {
+  const parsed = parseDate(fields.date);
+  if (!parsed) {
     return { ok: false, error: "생년월일을 숫자 여덟 자리로 정확히 입력해 주세요." };
+  }
+
+  const calendar = fields.calendar === "lunar" ? "lunar" : "solar";
+  const date = toSolarDate(parsed, calendar, Boolean(fields.leapMonth));
+  if (!date) {
+    return {
+      ok: false,
+      error: fields.leapMonth
+        ? "그 해에는 그 달에 윤달이 없습니다. 윤달 선택을 풀고 다시 시도해 주세요."
+        : "음력 달력에 없는 날짜입니다. 날짜를 다시 확인해 주세요.",
+    };
   }
 
   const gender = parseGender(fields.gender ?? "");

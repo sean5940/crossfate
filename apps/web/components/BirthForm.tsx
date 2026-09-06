@@ -24,6 +24,7 @@ export function BirthForm({
   );
   const [unknownTime, setUnknownTime] = useState(false);
   const [gender, setGender] = useState("");
+  const [calendar, setCalendar] = useState("solar");
 
   return (
     <form action={formAction} className="mt-8 space-y-6">
@@ -87,6 +88,54 @@ export function BirthForm({
         </p>
       </div>
 
+      {/* 음력으로 알고 있는 사람이 적지 않다. 받아서 양력으로 바꾼다. */}
+      <div>
+        <span className="block text-[13px] font-semibold text-[var(--color-text)]">
+          달력
+        </span>
+        <div className="mt-2 flex gap-2">
+          {[
+            { value: "solar", label: "양력" },
+            { value: "lunar", label: "음력" },
+          ].map((opt) => (
+            <label
+              key={opt.value}
+              className={`flex h-11 flex-1 cursor-pointer items-center justify-center rounded-xl border text-[14px] font-semibold transition-colors ${
+                calendar === opt.value
+                  ? "border-[var(--color-gold)] bg-[var(--color-gold)]/12 text-[var(--color-gold)]"
+                  : "border-[var(--color-line)] bg-[var(--color-ink-soft)] text-[var(--color-muted)]"
+              }`}
+            >
+              <input
+                type="radio"
+                name="calendar"
+                value={opt.value}
+                checked={calendar === opt.value}
+                onChange={() => setCalendar(opt.value)}
+                className="sr-only"
+              />
+              {opt.label}
+            </label>
+          ))}
+        </div>
+
+        {calendar === "lunar" && (
+          <label className="mt-2 flex cursor-pointer items-center gap-2 rounded-xl border border-[var(--color-line)] bg-[var(--color-ink-soft)] px-4 py-3">
+            <input
+              type="checkbox"
+              name="leapMonth"
+              className="accent-[var(--color-gold)]"
+            />
+            <span className="text-[13px]">
+              윤달에 태어났어요
+              <span className="ml-1 text-[var(--color-muted)]">
+                (보통은 체크하지 않습니다)
+              </span>
+            </span>
+          </label>
+        )}
+      </div>
+
       <div>
         <label
           htmlFor="date"
@@ -106,7 +155,7 @@ export function BirthForm({
           placeholder="19940315"
         />
         <p className="mt-1.5 text-[12px] text-[var(--color-muted)]">
-          숫자 여덟 자리 · 1994년 3월 15일이면 19940315
+          숫자 여덟 자리 · {calendar === "lunar" ? "음력" : "양력"} 1994년 3월 15일이면 19940315
         </p>
       </div>
 

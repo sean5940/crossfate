@@ -9,6 +9,7 @@ import { hasFinalConsonant, withJosa } from "../josa";
 import { narrateMatch } from "../matchCopy";
 import { buildMatchProfile } from "../matchProfile";
 import { buildProfile } from "../profile";
+import { TYPE_KEYS, TYPE_NAMES } from "../typeNames";
 
 const FIXED_NOW = new Date("2026-09-06T00:00:00Z");
 
@@ -242,12 +243,37 @@ describe("프로필 조립", () => {
     expect(p.typeLine).toContain("지민님은");
   });
 
-  // 대축 다섯 개의 방향을 전부 이어 붙였더니 "일찍 트는 펼치는 겹친 결"
-  // 같은 말이 나왔다. 꾸밈말 하나에 이름씨 하나로 묶는다.
-  it("유형 이름은 두 낱말을 넘지 않는다", () => {
-    for (const s of SAMPLES) {
-      const name = profileOf(s).typeName;
-      expect(name.split(/\s+/).length, `"${name}"`).toBe(2);
+  // 조합으로 이름을 찍어내니 이름씨가 넷뿐이라 같은 낱말이 여덟 번씩
+  // 돌아왔다. 서른두 가지에 각각 고유한 이름을 지었다.
+  it("유형 이름이 서른두 가지 모두 있다", () => {
+    expect(TYPE_KEYS).toHaveLength(32);
+  });
+
+  it("다섯 축의 모든 조합에 이름이 있다", () => {
+    for (const a of ["발산", "축적"]) {
+      for (const b of ["순환", "축적"]) {
+        for (const c of ["속전", "만전"]) {
+          for (const d of ["확장", "심화"]) {
+            for (const e of ["만기", "조기"]) {
+              const key = `${a}-${b}-${c}-${d}-${e}`;
+              expect(TYPE_NAMES[key], key).toBeDefined();
+            }
+          }
+        }
+      }
+    }
+  });
+
+  it("유형 이름이 서로 겹치지 않는다", () => {
+    const names = Object.values(TYPE_NAMES).map((t) => t.name);
+    expect(new Set(names).size).toBe(names.length);
+  });
+
+  it("유형마다 이름과 풀이가 모두 있다", () => {
+    for (const [key, t] of Object.entries(TYPE_NAMES)) {
+      expect(t.name.length, key).toBeGreaterThan(2);
+      expect(t.blurb.length, key).toBeGreaterThan(10);
+      expect(t.blurb.endsWith("기운"), key).toBe(true);
     }
   });
 
@@ -287,14 +313,6 @@ describe("프로필 조립", () => {
         // 같은 문장이 두 번 나오면 안 된다.
         expect(new Set(section.points).size).toBe(section.points.length);
       }
-    }
-  });
-
-  it("유형 이름의 이름씨가 자연물 중 하나다", () => {
-    const nouns = ["바람", "태양", "강물", "바위"];
-    for (const s of SAMPLES) {
-      const name = profileOf(s).typeName;
-      expect(nouns.some((n) => name.endsWith(n)), `"${name}"`).toBe(true);
     }
   });
 

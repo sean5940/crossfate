@@ -17,6 +17,7 @@ import { SYSTEM_LABELS, type SystemId } from "@crossfate/engines";
 import { COPY_BOOK } from "./copy";
 import { domainCopy, domainNuance } from "./domainCopy";
 import { withJosa } from "./josa";
+import { typeNameFor } from "./typeNames";
 import type { DirectionCopy } from "./types";
 
 /** 대축을 능력치 한 줄로 요약한 것. */
@@ -77,45 +78,6 @@ export interface Profile {
   cautions: Array<{ title: string; body: string }>;
 }
 
-/**
- * 유형 이름은 꾸밈말 하나에 이름씨 하나로 짓는다.
- *
- * 대축 다섯 개의 방향을 전부 이어 붙이면 "일찍 트는 펼치는 겹친 결" 같은
- * 말이 나온다. 한국어가 아니다. 이름씨는 성향과 재물에서, 꾸밈말은 관계와
- * 일에서 하나씩만 가져온다.
- */
-const TYPE_NOUNS: Record<string, { word: string; blurb: string }> = {
-  // 성향 방향 + 재물 방향
-  "발산-순환": { word: "바람", blurb: "한자리에 머물지 않고 흘러 다니는 기운" },
-  "발산-축적": { word: "태양", blurb: "드러내면서도 안에 쌓아두는 기운" },
-  "축적-순환": { word: "강물", blurb: "조용히 품고 있다가 크게 흐르는 기운" },
-  "축적-축적": { word: "바위", blurb: "쌓아서 버티는 기운" },
-};
-
-/**
- * 꾸밈말은 관계와 일과 시기 세 축에서 가져온다.
- *
- * 관계와 일만 쓰면 넉 자뿐이라 이름씨 넷과 곱해도 열여섯 가지에 그친다.
- * 시기를 더해 서른두 가지로 늘렸다.
- */
-const TYPE_ADJECTIVES: Record<string, string> = {
-  // 관계 방향 + 일 방향 + 시기 방향
-  "속전-확장-만기": "늦게 번지는",
-  "속전-확장-조기": "일찍 번지는",
-  "속전-심화-만기": "벼려지는",
-  "속전-심화-조기": "달구어진",
-  "만전-확장-만기": "천천히 퍼지는",
-  "만전-확장-조기": "일찍 퍼지는",
-  "만전-심화-만기": "깊어지는",
-  "만전-심화-조기": "단단한",
-};
-
-/**
- * 갈림이 많으면 꾸밈말을 이쪽으로 바꾼다. 그게 이 사람의 특징이다.
- * 이름이 두 낱말을 넘지 않도록 띄어쓰기 없는 말만 쓴다.
- */
-const SPLIT_ADJECTIVES = ["엇갈리는", "겹쳐진", "뒤섞인"];
-
 function domainAverage(verdicts: AxisVerdict[], domain: DomainId): number {
   const items = verdicts.filter((v) => v.axis.domain === domain);
   if (items.length === 0) return 0;
@@ -163,27 +125,25 @@ export function buildProfile(cross: CrossReading, nickname?: string): Profile {
   const verdicts = cross.verdicts;
   const agreementScore = agreementOf(verdicts);
 
-  // 이름씨는 성향과 재물에서, 꾸밈말은 관계와 일에서 가져온다.
+  // 다섯 축이 각각 어느 쪽으로 기울었는지로 유형을 찾는다.
   const temperament = domainAverage(verdicts, "A") >= 0 ? "발산" : "축적";
   const wealth = domainAverage(verdicts, "B") >= 0 ? "순환" : "축적";
   const relation = domainAverage(verdicts, "C") >= 0 ? "속전" : "만전";
   const work = domainAverage(verdicts, "D") >= 0 ? "확장" : "심화";
   const timing = domainAverage(verdicts, "E") >= 0 ? "만기" : "조기";
 
-  const nounEntry = TYPE_NOUNS[`${temperament}-${wealth}`] ?? TYPE_NOUNS["발산-순환"]!;
+  // 다섯 축의 방향으로 서른두 가지 이름 가운데 하나를 찾는다.
+  const key = `${temperament}-${wealth}-${relation}-${work}-${timing}`;
   const manySplits = cross.splits.length >= 5;
-  const adjective = manySplits
-    ? SPLIT_ADJECTIVES[cross.splits.length % SPLIT_ADJECTIVES.length]!
-    : (TYPE_ADJECTIVES[`${relation}-${work}-${timing}`] ?? "고른");
-
-  const typeName = `${adjective} ${nounEntry.word}`;
+  const type = typeNameFor(key, cross.splits.length);
+  const typeName = type.name;
 
   // 유형 설명에 체계 이야기를 넣지 않는다. 몇 개 축이 갈렸는지는 우리
   // 사정이지 결과를 보러 온 사람이 알고 싶은 것이 아니다.
   const who = nickname ? `${nickname}님은` : "당신은";
   const typeLine = manySplits
-    ? `${who} ${nounEntry.blurb}을 타고났습니다. 한마디로 정리되지 않는 사주라, 상황마다 다른 얼굴이 나옵니다.`
-    : `${who} ${nounEntry.blurb}을 타고났습니다. 결이 뚜렷해서 어디에 두어도 비슷한 모습이 나오는 편이에요.`;
+    ? `${who} ${type.blurb}을 타고났습니다. 한마디로 정리되지 않는 사주라, 상황마다 다른 얼굴이 나옵니다.`
+    : `${who} ${type.blurb}을 타고났습니다. 결이 뚜렷해서 어디에 두어도 비슷한 모습이 나오는 편이에요.`;
 
   // 능력치는 그 영역의 기운이 얼마나 뚜렷한지를 잰다. 체계가 얼마나
   // 동의하는지는 내부 사정이라 화면에 올리지 않는다.

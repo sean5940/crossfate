@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { FAQ, faqJsonLd } from "@/lib/faq";
+import { SYSTEM_GUIDES } from "@/lib/systemGuide";
 
 export const metadata: Metadata = {
   title: "교차운세 - 생년월일로 보는 무료 운세",
@@ -25,32 +26,16 @@ const WHAT_YOU_GET = [
   { title: "행운의 색과 방향", detail: "중요한 날에 참고할 것들" },
 ];
 
-const SYSTEMS = [
-  {
-    name: "사주",
-    origin: "한국과 중국",
-    detail:
-      "태어난 연월일시를 여덟 글자로 바꿔 봅니다. 그 글자들이 서로 돕고 누르는 관계에서 성격과 재물과 관계의 결이 나옵니다. 열 해 단위로 바뀌는 운의 흐름도 여기서 읽습니다.",
-  },
-  {
-    name: "태국 점성술",
-    origin: "태국",
-    detail:
-      "태어난 요일이 출발점입니다. 요일마다 지키는 별과 색과 방향이 정해져 있고, 여덟 자리에 그 요일들을 배치해 재물과 명예와 사람 관계를 봅니다. 수요일은 낮과 밤을 나눠 여덟 요일로 셉니다.",
-  },
-  {
-    name: "서양 점성술",
-    origin: "서양",
-    detail:
-      "태어난 순간 하늘에서 해와 달이 어디 있었는지, 동쪽 지평선에 무엇이 떠오르고 있었는지를 봅니다. 흔히 말하는 별자리는 이 중 해의 자리 하나입니다.",
-  },
-  {
-    name: "수비학",
-    origin: "서양",
-    detail:
-      "생년월일의 숫자를 모두 더해 한 자리로 줄입니다. 그 수가 인생의 방향을, 태어난 날의 수가 타고난 재능을 뜻한다고 봅니다.",
-  },
-];
+/**
+ * 체계 소개는 해설 페이지와 같은 곳에서 가져온다. 두 벌로 두면 한쪽만
+ * 고치는 일이 생긴다. 랜딩에는 첫 문단만 싣는다.
+ */
+const SYSTEMS = SYSTEM_GUIDES.map((g) => ({
+  slug: g.slug,
+  name: g.name,
+  origin: g.origin,
+  detail: g.intro[0]!,
+}));
 
 export default function Home() {
   return (
@@ -133,21 +118,26 @@ export default function Home() {
         </p>
         <ul className="mt-5 space-y-3">
           {SYSTEMS.map((s) => (
-            <li
-              key={s.name}
-              className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-5"
-            >
-              <div className="flex items-baseline gap-2">
-                <p className="font-display text-[17px] font-bold text-[var(--color-gold-soft)]">
-                  {s.name}
+            <li key={s.name}>
+              <Link
+                href={`/system/${s.slug}`}
+                className="block rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-5"
+              >
+                <div className="flex items-baseline gap-2">
+                  <p className="font-display text-[17px] font-bold text-[var(--color-gold-soft)]">
+                    {s.name}
+                  </p>
+                  <span className="text-[11px] text-[var(--color-muted)]">
+                    {s.origin}
+                  </span>
+                </div>
+                <p className="mt-2 text-[14px] leading-relaxed text-[var(--color-text)]/85">
+                  {s.detail}
                 </p>
-                <span className="text-[11px] text-[var(--color-muted)]">
-                  {s.origin}
-                </span>
-              </div>
-              <p className="mt-2 text-[14px] leading-relaxed text-[var(--color-text)]/85">
-                {s.detail}
-              </p>
+                <p className="mt-2.5 text-[12px] font-semibold text-[var(--color-gold)]">
+                  {s.name} 자세히 보기
+                </p>
+              </Link>
             </li>
           ))}
         </ul>

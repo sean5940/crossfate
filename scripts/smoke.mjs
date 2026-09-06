@@ -133,8 +133,11 @@ try {
   check("궁합 점수와 등급이 나온다",
     /\d{2}\s*점/.test(matchBody) && /사이/.test(matchBody));
   check("총평이 나온다", matchBody.includes("만남입니다"));
+  // 유형 이름이 조합식에서 고유 이름으로 바뀌어 낱말로는 찾을 수 없다.
+  // 두 사람 카드가 실제로 그려졌는지로 확인한다.
   check("두 사람 각각의 결이 나온다",
-    (matchBody.match(/바람|태양|강물|바위/g) ?? []).length >= 2);
+    matchBody.includes("두 사람의 결") &&
+      (await page.locator("main section a, main section div").filter({ hasText: "지민" }).count()) > 0);
   check("궁합 여섯 축이 모두 나온다",
     ["기질 결합", "생활 리듬", "감정 소통", "거리 조율", "돈 가치관", "성장 궤도"]
       .every((s) => matchBody.includes(s)));
@@ -162,9 +165,38 @@ try {
 
   // 발언권과 계산 근거는 접힘 안에 둔다. 신뢰를 위한 정보이지 읽을거리가
   // 아니라서 펼친 사람에게만 보이면 된다.
-  console.log("\n[8] 접힘 안의 근거");
-  // 영역 접힘 안에 축 접힘이 또 들어 있어서 한 번 눌러서는 안쪽까지
-  // 열리지 않는다. 전부 펼쳐놓고 확인한다.
+  // 음력으로 알고 있는 사람이 적지 않다. 넣으면 양력으로 바꿔 계산한다.
+  console.log("\n[8] 음력 입력");
+  await page.goto(`${BASE}/birth`, { waitUntil: "networkidle" });
+  await page.locator('label:has-text("음력")').click();
+  check("음력을 고르면 윤달 선택이 나타난다",
+    await page.locator('input[name="leapMonth"]').isVisible());
+
+  await page.fill('input[name="date"]', "19940204");
+  await page.getByRole("button", { name: /네 체계로 보기|계산하는 중/ }).click();
+  await page.waitForURL("**/result/**", { timeout: 15000 });
+  await page.evaluate(() => {
+    document.querySelectorAll("details").forEach((d) => { d.open = true; });
+  });
+  const lunarBody = await page.locator("body").innerText();
+  // 음력 1994년 2월 4일은 양력 1994년 3월 15일이고, 그날의 일간은 경이다.
+  check("음력이 양력으로 바뀌어 계산된다",
+    lunarBody.includes("경자") && lunarBody.includes("갑술"),
+    (lunarBody.match(/일간 .\(.\)/) ?? [])[0] ?? "");
+
+  console.log("\n[8-2] 체계 해설");
+  await page.goto(`${BASE}/system/thai`, { waitUntil: "networkidle" });
+  const guide = await page.locator("main").innerText();
+  check("해설 페이지가 열린다", guide.includes("태국 점성술이란"));
+  check("계산 방법을 설명한다", guide.includes("어떻게 계산하나요"));
+  check("보지 못하는 것도 밝힌다", guide.includes("보지 못하는 것"));
+  check("요일 자료를 표로 싣는다",
+    guide.includes("요일마다 정해진 것들") && guide.includes("수요일(밤)"));
+
+  console.log("\n[8-3] 접힘 안의 근거");
+  // 해설 페이지를 거쳤으니 결과 화면으로 돌아온다. 영역 접힘 안에 축
+  // 접힘이 또 들어 있어 한 번 눌러서는 안쪽까지 열리지 않는다.
+  await page.goto(resultUrl, { waitUntil: "networkidle" });
   await page.evaluate(() => {
     document.querySelectorAll("details").forEach((d) => {
       d.open = true;

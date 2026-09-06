@@ -7,6 +7,7 @@
 
 export * from "./types";
 export * from "./julian";
+export * from "./lunar";
 
 export { computeSaju, type SajuRaw, type StageReading, type LifeStage } from "./saju/index";
 export { computeThai, type ThaiRaw, type TaksaPlacement } from "./thai/index";
@@ -32,6 +33,8 @@ export type {
   TaksaHouseKey,
   PlanetTraits,
 } from "./thai/data";
+// 요일 자료는 해설 화면에서 표로 그대로 보여준다.
+export { THAI_DAYS, TAKSA_HOUSES, THAI_ZODIAC } from "./thai/data";
 export type { ZodiacElement, ZodiacMode } from "./western/index";
 
 import { computeSaju } from "./saju/index";

@@ -15,11 +15,12 @@ describe("자주 묻는 질문", () => {
     expect(new Set(FAQ.map((f) => f.q)).size).toBe(FAQ.length);
   });
 
-  // 구현하지 않은 것을 된다고 적으면 안 된다. 음력은 아직 받지 않는다.
-  it("아직 못 하는 것을 된다고 말하지 않는다", () => {
+  // 음력을 실제로 지원하게 됐으니 답도 그렇게 적혀 있어야 한다.
+  it("음력 문답이 실제 동작과 맞는다", () => {
     const lunar = FAQ.find((f) => f.q.includes("음력"));
     expect(lunar).toBeDefined();
-    expect(lunar!.a).toContain("양력만");
+    expect(lunar!.a).not.toContain("준비 중");
+    expect(lunar!.a).toContain("윤달");
   });
 
   it("구조화 데이터가 화면과 같은 출처에서 나온다", () => {
