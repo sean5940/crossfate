@@ -251,6 +251,45 @@ describe("프로필 조립", () => {
     }
   });
 
+  // 이름씨 넷에 꾸밈말 넷이면 열여섯 가지뿐이라 너무 겹친다.
+  // 꾸밈말에 시기를 더해 서른두 가지로 늘렸다.
+  it("생일이 다르면 유형 이름이 충분히 갈린다", () => {
+    const many = [
+      "1994-03-15", "1991-08-23", "1978-11-02", "1988-12-01",
+      "2001-06-30", "1985-01-17", "1999-09-09", "1973-04-25",
+      "2005-07-11", "1968-02-29", "1996-10-08", "1982-05-19",
+    ].map((date) => profileOf({ date, time: "09:30" }).typeName);
+
+    // 열두 사람에게서 적어도 대여섯 가지 이름은 나와야 한다.
+    expect(new Set(many).size).toBeGreaterThanOrEqual(5);
+  });
+
+  // 대축 방향만으로 문장을 고르면 같은 쪽으로 기운 사람이 전부 같은
+  // 글을 받는다. 짚어줄 점을 소축에서 뽑아 사람마다 갈리게 했다.
+  it("영역 문단의 짚어줄 점이 사람마다 갈린다", () => {
+    const pointSets = [
+      "1994-03-15", "1991-08-23", "1978-11-02",
+      "2001-06-30", "1985-01-17", "1999-09-09",
+    ].map((date) => {
+      const p = profileOf({ date, time: "09:30" });
+      return p.sections.map((s) => s.points.join("|")).join("//");
+    });
+
+    // 여섯 사람이 전부 다른 조합을 받아야 한다.
+    expect(new Set(pointSets).size).toBe(pointSets.length);
+  });
+
+  it("영역마다 짚어줄 점이 다섯 개를 넘지 않는다", () => {
+    for (const s of SAMPLES) {
+      for (const section of profileOf(s).sections) {
+        expect(section.points.length).toBeGreaterThanOrEqual(3);
+        expect(section.points.length).toBeLessThanOrEqual(5);
+        // 같은 문장이 두 번 나오면 안 된다.
+        expect(new Set(section.points).size).toBe(section.points.length);
+      }
+    }
+  });
+
   it("유형 이름의 이름씨가 자연물 중 하나다", () => {
     const nouns = ["바람", "태양", "강물", "바위"];
     for (const s of SAMPLES) {

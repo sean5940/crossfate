@@ -92,12 +92,22 @@ const TYPE_NOUNS: Record<string, { word: string; blurb: string }> = {
   "축적-축적": { word: "바위", blurb: "쌓아서 버티는 기운" },
 };
 
+/**
+ * 꾸밈말은 관계와 일과 시기 세 축에서 가져온다.
+ *
+ * 관계와 일만 쓰면 넉 자뿐이라 이름씨 넷과 곱해도 열여섯 가지에 그친다.
+ * 시기를 더해 서른두 가지로 늘렸다.
+ */
 const TYPE_ADJECTIVES: Record<string, string> = {
-  // 관계 방향 + 일 방향
-  "속전-확장": "번지는",
-  "속전-심화": "벼려진",
-  "만전-확장": "퍼지는",
-  "만전-심화": "깊어지는",
+  // 관계 방향 + 일 방향 + 시기 방향
+  "속전-확장-만기": "늦게 번지는",
+  "속전-확장-조기": "일찍 번지는",
+  "속전-심화-만기": "벼려지는",
+  "속전-심화-조기": "달구어진",
+  "만전-확장-만기": "천천히 퍼지는",
+  "만전-확장-조기": "일찍 퍼지는",
+  "만전-심화-만기": "깊어지는",
+  "만전-심화-조기": "단단한",
 };
 
 /**
@@ -158,12 +168,13 @@ export function buildProfile(cross: CrossReading, nickname?: string): Profile {
   const wealth = domainAverage(verdicts, "B") >= 0 ? "순환" : "축적";
   const relation = domainAverage(verdicts, "C") >= 0 ? "속전" : "만전";
   const work = domainAverage(verdicts, "D") >= 0 ? "확장" : "심화";
+  const timing = domainAverage(verdicts, "E") >= 0 ? "만기" : "조기";
 
   const nounEntry = TYPE_NOUNS[`${temperament}-${wealth}`] ?? TYPE_NOUNS["발산-순환"]!;
   const manySplits = cross.splits.length >= 5;
   const adjective = manySplits
     ? SPLIT_ADJECTIVES[cross.splits.length % SPLIT_ADJECTIVES.length]!
-    : (TYPE_ADJECTIVES[`${relation}-${work}`] ?? "고른");
+    : (TYPE_ADJECTIVES[`${relation}-${work}-${timing}`] ?? "고른");
 
   const typeName = `${adjective} ${nounEntry.word}`;
 
@@ -220,12 +231,27 @@ export function buildProfile(cross: CrossReading, nickname?: string): Profile {
     const copy = domainCopy(d.id, avg);
     const hasSplit = items.some((v) => v.kind === "split");
 
+    // 짚어줄 점은 대축이 아니라 소축 판정에서 뽑는다. 대축 방향만 보면
+    // 같은 쪽으로 기운 사람이 전부 같은 문장을 받는다. 소축마다 방향이
+    // 갈리므로 여기서 사람마다 다른 조합이 나온다.
+    const fromAxes = items
+      .filter((v) => v.kind !== "none" && v.direction !== 0)
+      .sort((a, b) => Math.abs(b.average) - Math.abs(a.average))
+      .flatMap((v) => {
+        const c = COPY_BOOK[v.axis.id];
+        const side = v.direction > 0 ? c.positive : c.negative;
+        return side.points.slice(0, 2);
+      });
+
+    // 소축에서 뽑은 것을 앞에 두고, 모자라면 대축 문장으로 채운다.
+    const points = [...new Set([...fromAxes, ...copy.points])].slice(0, 5);
+
     return {
       domain: d.id,
       title: copy.title,
       headline: copy.headline,
       copy: copy.copy,
-      points: copy.points,
+      points,
       nuance: hasSplit ? domainNuance(d.id) : null,
       details: items.map(narrate),
     };

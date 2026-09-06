@@ -1,4 +1,9 @@
-import type { LifeChapter, LuckyItems, Profile } from "@crossfate/narrate";
+import type {
+  LifeChapter,
+  LuckChapter,
+  LuckyItems,
+  Profile,
+} from "@crossfate/narrate";
 
 /** 결과의 첫 화면. 정체성과 타고난 기운을 먼저 준다. */
 export function ProfileHero({
@@ -129,6 +134,65 @@ export function LifeFlow({ chapters }: { chapters: LifeChapter[] }) {
               <span className="text-[11px] text-[var(--color-muted)]">
                 {c.years}
               </span>
+            </div>
+            <p className="mt-2 text-[15px] font-semibold leading-relaxed">
+              {c.headline}
+            </p>
+            <p className="mt-1.5 text-[14px] leading-relaxed text-[var(--color-text)]/85">
+              {c.copy}
+            </p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+/**
+ * 대운. 열 해 단위로 바뀌는 운의 흐름이다.
+ *
+ * 성별을 받았을 때만 나온다. 없으면 이 자리에 무엇이 빠졌는지 대신 적는다.
+ */
+export function LuckFlow({ chapters }: { chapters: LuckChapter[] }) {
+  if (chapters.length === 0) {
+    return (
+      <section className="mt-12">
+        <h2 className="font-display text-2xl font-bold">열 해 단위의 흐름</h2>
+        <p className="mt-3 rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] px-4 py-4 text-[14px] leading-relaxed text-[var(--color-muted)]">
+          성별을 밝히지 않아 이 부분은 비워둡니다. 열 해 단위로 바뀌는 운의
+          흐름은 남녀가 반대로 흐르기 때문에, 방향을 정할 수 없으면 계산이
+          성립하지 않아요.
+        </p>
+      </section>
+    );
+  }
+
+  return (
+    <section className="mt-12">
+      <h2 className="font-display text-2xl font-bold">열 해 단위의 흐름</h2>
+      <p className="mt-2 text-[13px] leading-relaxed text-[var(--color-muted)]">
+        사주에서 시기를 볼 때 가장 크게 쓰는 흐름입니다. 지금 지나는 구간을
+        표시해 두었어요.
+      </p>
+      <ol className="mt-5 space-y-2.5">
+        {chapters.map((c) => (
+          <li
+            key={c.fromAge}
+            className={`rounded-2xl border p-5 ${
+              c.current
+                ? "border-[var(--color-gold)]/40 bg-[var(--color-gold)]/8"
+                : "border-[var(--color-line)] bg-[var(--color-card)]"
+            }`}
+          >
+            <div className="flex items-baseline gap-2">
+              <span className="font-display text-[15px] font-bold tabular-nums text-[var(--color-gold-soft)]">
+                {c.fromAge}~{c.toAge}세
+              </span>
+              {c.current && (
+                <span className="rounded-full bg-[var(--color-gold)]/20 px-2 py-0.5 text-[11px] font-semibold text-[var(--color-gold)]">
+                  지금
+                </span>
+              )}
             </div>
             <p className="mt-2 text-[15px] font-semibold leading-relaxed">
               {c.headline}

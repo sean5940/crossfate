@@ -14,6 +14,7 @@ function readForm(formData: FormData) {
     date: String(formData.get("date") ?? ""),
     time: String(formData.get("time") ?? ""),
     unknownTime: formData.get("unknownTime") === "on",
+    gender: String(formData.get("gender") ?? ""),
   });
 }
 

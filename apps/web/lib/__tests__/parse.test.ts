@@ -77,6 +77,28 @@ describe("폼 전체 파싱", () => {
     if (r.ok) expect(r.input.time).toBeUndefined();
   });
 
+  // 성별은 사주의 대운 방향을 정하는 데만 쓴다. 밝히지 않아도 넘어간다.
+  it("성별을 고르면 그대로 담는다", () => {
+    const m = parseBirthFields({ date: "19940315", time: "", unknownTime: true, gender: "male" });
+    expect(m.ok && m.input.gender).toBe("male");
+
+    const f = parseBirthFields({ date: "19940315", time: "", unknownTime: true, gender: "female" });
+    expect(f.ok && f.input.gender).toBe("female");
+  });
+
+  it("성별을 밝히지 않으면 넣지 않는다", () => {
+    const none = parseBirthFields({ date: "19940315", time: "", unknownTime: true, gender: "" });
+    expect(none.ok && none.input.gender).toBeUndefined();
+
+    const missing = parseBirthFields({ date: "19940315", time: "", unknownTime: true });
+    expect(missing.ok && missing.input.gender).toBeUndefined();
+  });
+
+  it("알 수 없는 성별 값은 무시한다", () => {
+    const r = parseBirthFields({ date: "19940315", time: "", unknownTime: true, gender: "기타값" });
+    expect(r.ok && r.input.gender).toBeUndefined();
+  });
+
   it("날짜가 틀리면 이유를 알려준다", () => {
     const r = parseBirthFields({ date: "19940230", time: "", unknownTime: false });
     expect(r.ok).toBe(false);

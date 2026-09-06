@@ -5,7 +5,7 @@
  * 하는데, 여기서 걸러야 할 것은 사용자가 넣는 값이지 프레임워크가 아니다.
  */
 
-import type { BirthInput } from "@crossfate/engines";
+import type { BirthInput, Gender } from "@crossfate/engines";
 
 /** 서울 기준값. 출생지를 세밀하게 받지 않는 대신 시간대만 맞춘다. */
 export const SEOUL = { lat: 37.5665, lon: 126.978, tzOffsetMinutes: 540 };
@@ -69,20 +69,29 @@ export type ParseResult =
   | { ok: true; input: BirthInput }
   | { ok: false; error: string };
 
+/** 폼에서 온 성별 값을 가려 받는다. 밝히지 않으면 그대로 둔다. */
+export function parseGender(raw: string): Gender | undefined {
+  return raw === "male" || raw === "female" ? raw : undefined;
+}
+
 /** 폼 값 묶음을 계산 입력으로 바꾼다. */
 export function parseBirthFields(fields: {
   date: string;
   time: string;
   unknownTime: boolean;
+  gender?: string;
 }): ParseResult {
   const date = parseDate(fields.date);
   if (!date) {
     return { ok: false, error: "생년월일을 숫자 여덟 자리로 정확히 입력해 주세요." };
   }
 
+  const gender = parseGender(fields.gender ?? "");
+  const base = { date, ...SEOUL, ...(gender ? { gender } : {}) };
+
   const raw = fields.time.trim();
   if (fields.unknownTime || !raw) {
-    return { ok: true, input: { date, ...SEOUL } };
+    return { ok: true, input: base };
   }
 
   const time = parseTime(raw);
@@ -90,5 +99,5 @@ export function parseBirthFields(fields: {
     return { ok: false, error: "태어난 시간을 24시간제 네 자리로 입력해 주세요." };
   }
 
-  return { ok: true, input: { date, time, ...SEOUL } };
+  return { ok: true, input: { ...base, time } };
 }

@@ -7,6 +7,7 @@ import { SYSTEM_LABELS, computeAll } from "@crossfate/engines";
 import {
   buildProfile,
   lifeChapters,
+  luckChapters,
   luckyItems,
   thisYearLine,
 } from "@crossfate/narrate";
@@ -14,6 +15,7 @@ import {
 import { DomainSectionView } from "@/components/DomainSection";
 import {
   LifeFlow,
+  LuckFlow,
   LuckyPanel,
   ProfileHero,
   SeenVsReal,
@@ -42,6 +44,7 @@ export default async function ResultPage({
   const profile = buildProfile(cross, stored.nickname);
   const lucky = luckyItems(readings);
   const chapters = lifeChapters(readings);
+  const luck = luckChapters(readings);
 
   // 성격, 재물, 애정, 직업 순으로 놓고 시기는 인생 흐름 뒤에 붙인다.
   const ordered = ["A", "B", "C", "D"]
@@ -75,6 +78,7 @@ export default async function ResultPage({
       ))}
 
       <LifeFlow chapters={chapters} />
+      <LuckFlow chapters={luck} />
 
       <section className="mt-10 rounded-2xl border border-[var(--color-gold)]/25 bg-[var(--color-gold)]/8 p-5">
         <p className="text-[11px] font-semibold tracking-wider text-[var(--color-gold)]">

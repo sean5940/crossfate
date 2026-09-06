@@ -113,6 +113,41 @@ export function lifeChapters(readings: AllReadings): LifeChapter[] {
   });
 }
 
+export interface LuckChapter {
+  fromAge: number;
+  toAge: number;
+  headline: string;
+  copy: string;
+  /** 지금 지나고 있는 구간인가. */
+  current: boolean;
+}
+
+/**
+ * 대운을 읽을 수 있는 형태로 옮긴다.
+ *
+ * 성별을 받지 못했으면 빈 배열이다. 진행 방향을 정할 수 없어 계산 자체가
+ * 성립하지 않는다.
+ */
+export function luckChapters(readings: AllReadings): LuckChapter[] {
+  const luck = readings.saju.raw.luck;
+  if (!luck) return [];
+
+  const nowFrom = readings.saju.raw.currentLuck?.fromAge;
+
+  return luck.map((p) => {
+    const meaning = STAGE_MEANING[p.tenGod] ?? {
+      headline: "흐름이 크게 바뀌지 않는 구간",
+      copy: "특별히 두드러지는 기운 없이 지나가는 시기입니다.",
+    };
+    return {
+      fromAge: p.fromAge,
+      toAge: p.toAge,
+      current: p.fromAge === nowFrom,
+      ...meaning,
+    };
+  });
+}
+
 /** 올해가 어떤 해인지 한 줄로. */
 export function thisYearLine(readings: AllReadings): string {
   const g = readings.saju.raw.currentYear.tenGod;

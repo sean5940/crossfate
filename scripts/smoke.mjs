@@ -63,6 +63,7 @@ try {
   await page.fill('input[name="nickname"]', "지민");
   await page.fill('input[name="date"]', "19940315");
   await page.fill('input[name="time"]', "0720");
+  await page.locator('label:has-text("여성")').click();
   await page.getByRole("button", { name: /네 체계로 보기|계산하는 중/ }).click();
   await page.waitForURL("**/result/**", { timeout: 15000 });
 
@@ -82,6 +83,11 @@ try {
     body.includes("인생의 흐름") && body.includes("초년") && body.includes("말년"));
   check("행운 요소가 나온다",
     body.includes("행운의 색") && body.includes("행운의 방향") && body.includes("행운의 숫자"));
+
+  // 성별을 밝히면 열 해 단위 흐름이 실제 나이 구간으로 나온다.
+  check("성별을 밝히면 대운이 나온다",
+    body.includes("열 해 단위의 흐름") && /\d+~\d+세/.test(body));
+  check("지금 지나는 구간을 표시한다", body.includes("지금"));
 
   // 십신이나 체계 이름은 접힘 안에만 있어야 한다. 펼치기 전에는 안 보인다.
   check("전문 용어가 표면에 드러나지 않는다",
@@ -131,6 +137,10 @@ try {
   const noTimeBody = await page.locator("body").innerText();
   check("시간이 없으면 정밀도가 떨어진다고 밝힌다",
     noTimeBody.includes("태어난 시간을 넣지 않아"));
+
+  // 성별을 고르지 않았으므로 대운 자리에 이유가 적혀야 한다.
+  check("성별을 밝히지 않으면 빠진 이유를 적는다",
+    noTimeBody.includes("성별을 밝히지 않아"));
 
   // 발언권과 계산 근거는 접힘 안에 둔다. 신뢰를 위한 정보이지 읽을거리가
   // 아니라서 펼친 사람에게만 보이면 된다.

@@ -1,9 +1,9 @@
 /**
  * 사주 엔진.
  *
- * 대운은 계산하지 않는다. 대운의 순행·역행은 성별로 갈리는데 이 서비스는
- * 성별을 받지 않기 때문이다. 시기 축은 대신 두 가지로 본다. 네 기둥을
- * 인생의 네 구간에 대응시키는 전통 해석과, 성별과 무관한 세운이다.
+ * 대운은 성별을 받았을 때만 계산한다. 순행과 역행이 성별로 갈리기 때문이다.
+ * 성별을 받지 못하면 시기는 두 가지로만 본다. 네 기둥을 인생의 네 구간에
+ * 대응시키는 전통 해석과, 성별과 무관한 세운이다.
  */
 
 import { parseBirth } from "../julian";
@@ -22,6 +22,7 @@ import {
   type Element,
   type Pillar,
 } from "./ganzhi";
+import { currentLuck, luckPeriods, type LuckPeriod } from "./luck";
 import {
   emptyElementCount,
   emptyTenGodCount,
@@ -64,6 +65,12 @@ export interface SajuRaw {
   /** 올해 세운이 일간에게 어떤 십신인지. */
   currentYear: { year: number; pillar: Pillar; tenGod: TenGod };
   hasHour: boolean;
+  /**
+   * 대운. 성별을 받았을 때만 채워진다. 방향이 성별로 갈리기 때문이다.
+   */
+  luck: Array<LuckPeriod & { tenGod: TenGod }> | null;
+  /** 지금 지나고 있는 대운. */
+  currentLuck: (LuckPeriod & { tenGod: TenGod; age: number }) | null;
 }
 
 /** 사주 여덟 글자를 모아 십신과 오행을 집계한다. */
@@ -139,6 +146,29 @@ export function computeSaju(
     branch: BRANCHES[yearIdx % 12]!,
   };
 
+  // 대운은 성별을 받았을 때만 낸다. 방향을 정할 수 없으면 계산이 성립하지
+  // 않는다. 없으면 시기 판단은 네 기둥과 세운에 기댄다.
+  let luck: SajuRaw["luck"] = null;
+  let nowLuck: SajuRaw["currentLuck"] = null;
+
+  if (input.gender) {
+    const periods = luckPeriods(civil.year, civil.month, civil.day, input.gender);
+    luck = periods.map((p) => ({
+      ...p,
+      tenGod: tenGod(
+        dayEl,
+        dayPol,
+        stemElement(p.pillar.stem),
+        stemPolarity(p.pillar.stem),
+      ),
+    }));
+
+    // 한국 나이로 센다. 사주에서 대운을 셀 때 쓰는 방식이다.
+    const age = now.getFullYear() - civil.year + 1;
+    const found = currentLuck(luck, age);
+    if (found) nowLuck = { ...found, age };
+  }
+
   const raw: SajuRaw = {
     year,
     month,
@@ -164,6 +194,8 @@ export function computeSaju(
       ),
     },
     hasHour,
+    luck,
+    currentLuck: nowLuck,
   };
 
   const pillarText = [year, month, day, hour]
@@ -180,3 +212,4 @@ export function computeSaju(
 
 export * from "./ganzhi";
 export * from "./tenGods";
+export * from "./luck";

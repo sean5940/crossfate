@@ -74,7 +74,7 @@ export function dayPillar(year: number, month: number, day: number): Pillar {
 }
 
 /** 각 월지가 시작되는 근사 절입일. 인덱스 0이 인월(입춘)이다. */
-const TERM_START: Array<{ month: number; day: number }> = [
+export const TERM_START: Array<{ month: number; day: number }> = [
   { month: 2, day: 4 },   // 인월 입춘
   { month: 3, day: 6 },   // 묘월 경칩
   { month: 4, day: 5 },   // 진월 청명

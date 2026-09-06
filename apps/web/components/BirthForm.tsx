@@ -23,6 +23,7 @@ export function BirthForm({
     {},
   );
   const [unknownTime, setUnknownTime] = useState(false);
+  const [gender, setGender] = useState("");
 
   return (
     <form action={formAction} className="mt-8 space-y-6">
@@ -44,6 +45,46 @@ export function BirthForm({
           className="mt-2 h-12 w-full rounded-xl border border-[var(--color-line)] bg-[var(--color-ink-soft)] px-4 text-[15px] outline-none focus:border-[var(--color-gold)]/60"
           placeholder="결과 화면에 표시됩니다"
         />
+      </div>
+
+      {/*
+        성별은 사주의 대운 방향을 정하는 데 쓴다. 밝히고 싶지 않은 사람도
+        있으니 고르지 않아도 넘어가게 두고, 대신 무엇이 얕아지는지 적는다.
+      */}
+      <div>
+        <span className="block text-[13px] font-semibold text-[var(--color-text)]">
+          성별 <span className="text-[var(--color-muted)]">(선택)</span>
+        </span>
+        <div className="mt-2 flex gap-2">
+          {[
+            { value: "male", label: "남성" },
+            { value: "female", label: "여성" },
+            { value: "", label: "밝히지 않음" },
+          ].map((opt) => (
+            <label
+              key={opt.value || "none"}
+              className={`flex h-11 flex-1 cursor-pointer items-center justify-center rounded-xl border text-[14px] font-semibold transition-colors ${
+                gender === opt.value
+                  ? "border-[var(--color-gold)] bg-[var(--color-gold)]/12 text-[var(--color-gold)]"
+                  : "border-[var(--color-line)] bg-[var(--color-ink-soft)] text-[var(--color-muted)]"
+              }`}
+            >
+              <input
+                type="radio"
+                name="gender"
+                value={opt.value}
+                checked={gender === opt.value}
+                onChange={() => setGender(opt.value)}
+                className="sr-only"
+              />
+              {opt.label}
+            </label>
+          ))}
+        </div>
+        <p className="mt-1.5 text-[12px] leading-relaxed text-[var(--color-muted)]">
+          사주에서 열 해 단위로 바뀌는 운의 흐름은 남녀가 반대로 흐릅니다.
+          밝히지 않으면 그 부분을 빼고 봅니다.
+        </p>
       </div>
 
       <div>

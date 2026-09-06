@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { julianDayNumber } from "../julian";
-import { computeSaju, dayPillar, sajuYear, hourPillar } from "../saju/index";
+import { computeSaju, dayPillar, sajuYear, hourPillar, luckDirection } from "../saju/index";
 import { computeThai, taksaChart, thaiBirthDay } from "../thai/index";
 import { computeWestern, signFromLongitude, sunLongitude } from "../western/index";
 import { computeNumerology, reduceNumber } from "../numerology/index";
@@ -55,6 +55,67 @@ describe("사주 간지", () => {
     expect(r.raw.hasHour).toBe(false);
     const total = Object.values(r.raw.tenGods).reduce((a, b) => a + b, 0);
     expect(total).toBe(5);
+  });
+});
+
+describe("대운", () => {
+  it("양의 해에 난 남자는 순행, 여자는 역행이다", () => {
+    // 1994년은 갑술년이라 년간 갑이 양이다.
+    expect(luckDirection("갑", "male")).toBe(1);
+    expect(luckDirection("갑", "female")).toBe(-1);
+  });
+
+  it("음의 해에 난 남자는 역행, 여자는 순행이다", () => {
+    expect(luckDirection("을", "male")).toBe(-1);
+    expect(luckDirection("을", "female")).toBe(1);
+  });
+
+  it("성별을 주지 않으면 대운을 내지 않는다", () => {
+    const r = computeSaju({ date: "1994-03-15", time: "07:20" }, FIXED_NOW);
+    expect(r.raw.luck).toBeNull();
+    expect(r.raw.currentLuck).toBeNull();
+  });
+
+  it("성별을 주면 대운이 나온다", () => {
+    const r = computeSaju(
+      { date: "1994-03-15", time: "07:20", gender: "male" },
+      FIXED_NOW,
+    );
+    expect(r.raw.luck).not.toBeNull();
+    expect(r.raw.luck).toHaveLength(8);
+  });
+
+  it("대운은 열 살 단위로 이어지고 겹치지 않는다", () => {
+    const r = computeSaju({ date: "1994-03-15", gender: "female" }, FIXED_NOW);
+    const luck = r.raw.luck!;
+    for (let i = 1; i < luck.length; i += 1) {
+      expect(luck[i]!.fromAge).toBe(luck[i - 1]!.toAge + 1);
+      expect(luck[i]!.toAge - luck[i]!.fromAge).toBe(9);
+    }
+  });
+
+  it("대운 시작 나이는 한 살 이상이다", () => {
+    for (const date of ["1994-02-05", "1994-03-15", "1994-12-31", "2000-01-03"]) {
+      for (const gender of ["male", "female"] as const) {
+        const r = computeSaju({ date, gender }, FIXED_NOW);
+        expect(r.raw.luck![0]!.fromAge, `${date} ${gender}`).toBeGreaterThanOrEqual(1);
+        expect(r.raw.luck![0]!.fromAge, `${date} ${gender}`).toBeLessThanOrEqual(10);
+      }
+    }
+  });
+
+  it("남녀는 대운이 반대 방향으로 흐른다", () => {
+    const m = computeSaju({ date: "1994-03-15", gender: "male" }, FIXED_NOW);
+    const f = computeSaju({ date: "1994-03-15", gender: "female" }, FIXED_NOW);
+    expect(m.raw.luck![0]!.pillar).not.toEqual(f.raw.luck![0]!.pillar);
+  });
+
+  it("지금 지나는 대운을 찾아낸다", () => {
+    const r = computeSaju({ date: "1994-03-15", gender: "male" }, FIXED_NOW);
+    const now = r.raw.currentLuck!;
+    expect(now).not.toBeNull();
+    expect(now.age).toBeGreaterThanOrEqual(now.fromAge);
+    expect(now.age).toBeLessThanOrEqual(now.toAge);
   });
 });
 
