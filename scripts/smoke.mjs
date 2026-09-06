@@ -75,15 +75,23 @@ try {
   );
 
   const body = await page.locator("body").innerText();
-  check("네 체계 요약이 모두 나온다",
-    body.includes("일간") && body.includes("요일생") &&
-    body.includes("태양") && body.includes("생명수"));
-  check("판정 근거가 함께 나온다", /정재|편재|타크사|보리완|생명수/.test(body));
-  check("체계 이름이 모두 보인다",
-    ["사주", "태국 점성술", "서양 점성술", "수비학"].every((s) => body.includes(s)));
+  check("유형 이름과 설명이 나온다", /타고났습니다/.test(body));
+  check("영역별 운세가 모두 나온다",
+    ["타고난 성격", "재물운", "애정운", "직업운"].every((s) => body.includes(s)));
+  check("인생의 흐름이 나온다",
+    body.includes("인생의 흐름") && body.includes("초년") && body.includes("말년"));
+  check("행운 요소가 나온다",
+    body.includes("행운의 색") && body.includes("행운의 방향") && body.includes("행운의 숫자"));
+
+  // 십신이나 체계 이름은 접힘 안에만 있어야 한다. 펼치기 전에는 안 보인다.
+  check("전문 용어가 표면에 드러나지 않는다",
+    !/정재|편재|정관|편관|식신|상관|타크사|보리완|깔라끼니/.test(body),
+    (body.match(/정재|편재|정관|편관|식신|상관|타크사|보리완|깔라끼니/) ?? [])[0] ?? "");
+  check("체계 이름이 표면에 드러나지 않는다",
+    !/수비학|서양 점성술/.test(body));
 
   console.log("\n[5] 궁합 초대");
-  await page.getByRole("link", { name: "궁합 보기" }).click();
+  await page.getByRole("link", { name: "궁합 보러 가기" }).click();
   await page.waitForURL("**/invite/**", { timeout: 10000 });
   check("초대 화면으로 이동한다", page.url().includes("/invite/"));
 
@@ -113,10 +121,23 @@ try {
   const noTimeBody = await page.locator("body").innerText();
   check("시간이 없으면 정밀도가 떨어진다고 밝힌다",
     noTimeBody.includes("태어난 시간을 넣지 않아"));
-  check("발언하지 않는 체계를 밝힌다",
-    noTimeBody.includes("개 체계만 말합니다"));
 
-  console.log("\n[8] 콘솔 오류");
+  // 발언권과 계산 근거는 접힘 안에 둔다. 신뢰를 위한 정보이지 읽을거리가
+  // 아니라서 펼친 사람에게만 보이면 된다.
+  console.log("\n[8] 접힘 안의 근거");
+  // 영역 접힘 안에 축 접힘이 또 들어 있어서 한 번 눌러서는 안쪽까지
+  // 열리지 않는다. 전부 펼쳐놓고 확인한다.
+  await page.evaluate(() => {
+    document.querySelectorAll("details").forEach((d) => {
+      d.open = true;
+    });
+  });
+  const opened = await page.locator("body").innerText();
+  check("펼치면 판정 근거가 나온다", /정재|편재|타크사|보리완|생명수|일간/.test(opened));
+  check("펼치면 발언하지 않는 체계도 밝힌다",
+    opened.includes("개 체계만 말합니다"));
+
+  console.log("\n[9] 콘솔 오류");
   check("브라우저 콘솔에 오류가 없다", consoleErrors.length === 0,
     consoleErrors.slice(0, 2).join(" | "));
 } catch (e) {

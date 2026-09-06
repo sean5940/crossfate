@@ -15,6 +15,7 @@ import {
 import { SYSTEM_LABELS, type SystemId } from "@crossfate/engines";
 
 import { COPY_BOOK } from "./copy";
+import { domainCopy, domainNuance } from "./domainCopy";
 import { withJosa } from "./josa";
 import type { DirectionCopy } from "./types";
 
@@ -22,12 +23,12 @@ import type { DirectionCopy } from "./types";
 export interface Stat {
   domain: DomainId;
   label: string;
-  /** 0에서 100. 체계들이 얼마나 한목소리인지를 나타낸다. */
-  agreement: number;
+  /** 0에서 100. 그 영역의 기운이 얼마나 뚜렷한지를 나타낸다. */
+  intensity: number;
   /** 그 영역에서 가장 뚜렷한 축의 이름. */
   strongest: string;
-  /** 갈림이 난 축의 수. */
-  splitCount: number;
+  /** 그 영역에 상반된 기운이 섞여 있는가. */
+  mixed: boolean;
 }
 
 export interface AxisNarrative {
@@ -39,6 +40,19 @@ export interface AxisNarrative {
   splitNote: string | null;
   /** 어느 체계가 어느 쪽을 보는지 사람 말로 적은 줄. */
   systemLines: string[];
+}
+
+/** 영역 하나를 한 덩어리로 읽히게 묶은 것. 화면의 주인공이다. */
+export interface DomainSection {
+  domain: DomainId;
+  title: string;
+  headline: string;
+  copy: string;
+  points: string[];
+  /** 체계가 갈릴 때만 붙는 한 줄. */
+  nuance: string | null;
+  /** 더 보고 싶은 사람을 위한 소축 서술. */
+  details: AxisNarrative[];
 }
 
 export interface Profile {
@@ -57,10 +71,10 @@ export interface Profile {
   splits: AxisNarrative[];
   /** 합의 축의 서술. */
   agreements: AxisNarrative[];
-  /** 대축별로 묶은 전체 서술. */
-  byDomain: Array<{ domain: DomainId; label: string; blurb: string; items: AxisNarrative[] }>;
-  /** 조심할 것. 갈림에서 뽑는다. */
-  cautions: string[];
+  /** 영역별 종합. 화면은 이걸 중심으로 짠다. */
+  sections: DomainSection[];
+  /** 조심할 것. 상반된 기운이 섞인 자리에서 뽑는다. */
+  cautions: Array<{ title: string; body: string }>;
 }
 
 /**
@@ -70,12 +84,12 @@ export interface Profile {
  * 말이 나온다. 한국어가 아니다. 이름씨는 성향과 재물에서, 꾸밈말은 관계와
  * 일에서 하나씩만 가져온다.
  */
-const TYPE_NOUNS: Record<string, string> = {
+const TYPE_NOUNS: Record<string, { word: string; blurb: string }> = {
   // 성향 방향 + 재물 방향
-  "발산-순환": "바람",
-  "발산-축적": "태양",
-  "축적-순환": "강물",
-  "축적-축적": "바위",
+  "발산-순환": { word: "바람", blurb: "한자리에 머물지 않고 흘러 다니는 기운" },
+  "발산-축적": { word: "태양", blurb: "드러내면서도 안에 쌓아두는 기운" },
+  "축적-순환": { word: "강물", blurb: "조용히 품고 있다가 크게 흐르는 기운" },
+  "축적-축적": { word: "바위", blurb: "쌓아서 버티는 기운" },
 };
 
 const TYPE_ADJECTIVES: Record<string, string> = {
@@ -145,64 +159,83 @@ export function buildProfile(cross: CrossReading, nickname?: string): Profile {
   const relation = domainAverage(verdicts, "C") >= 0 ? "속전" : "만전";
   const work = domainAverage(verdicts, "D") >= 0 ? "확장" : "심화";
 
-  const noun = TYPE_NOUNS[`${temperament}-${wealth}`] ?? "바람";
-  const adjective =
-    cross.splits.length >= 5
-      ? SPLIT_ADJECTIVES[cross.splits.length % SPLIT_ADJECTIVES.length]!
-      : (TYPE_ADJECTIVES[`${relation}-${work}`] ?? "고른");
+  const nounEntry = TYPE_NOUNS[`${temperament}-${wealth}`] ?? TYPE_NOUNS["발산-순환"]!;
+  const manySplits = cross.splits.length >= 5;
+  const adjective = manySplits
+    ? SPLIT_ADJECTIVES[cross.splits.length % SPLIT_ADJECTIVES.length]!
+    : (TYPE_ADJECTIVES[`${relation}-${work}`] ?? "고른");
 
-  const typeName = `${adjective} ${noun}`;
+  const typeName = `${adjective} ${nounEntry.word}`;
 
+  // 유형 설명에 체계 이야기를 넣지 않는다. 몇 개 축이 갈렸는지는 우리
+  // 사정이지 결과를 보러 온 사람이 알고 싶은 것이 아니다.
   const who = nickname ? `${nickname}님은` : "당신은";
-  const typeLine =
-    cross.splits.length === 0
-      ? `${who} 네 체계가 거의 같은 말을 하는 드문 경우입니다.`
-      : `${who} ${verdicts.length}개 축 가운데 ${cross.splits.length}개에서 체계들의 판단이 엇갈립니다.`;
+  const typeLine = manySplits
+    ? `${who} ${nounEntry.blurb}을 타고났습니다. 한마디로 정리되지 않는 사주라, 상황마다 다른 얼굴이 나옵니다.`
+    : `${who} ${nounEntry.blurb}을 타고났습니다. 결이 뚜렷해서 어디에 두어도 비슷한 모습이 나오는 편이에요.`;
 
+  // 능력치는 그 영역의 기운이 얼마나 뚜렷한지를 잰다. 체계가 얼마나
+  // 동의하는지는 내부 사정이라 화면에 올리지 않는다.
   const stats: Stat[] = DOMAINS.map((d) => {
     const items = verdicts.filter((v) => v.axis.domain === d.id);
     const strongest = [...items].sort(
       (a, b) => Math.abs(b.average) - Math.abs(a.average),
     )[0];
+    const intensity = Math.round(
+      Math.min(Math.abs(domainAverage(verdicts, d.id)) / 2, 1) * 100,
+    );
     return {
       domain: d.id,
       label: d.label,
-      agreement: agreementOf(items),
+      intensity,
       strongest: strongest?.axis.label ?? "",
-      splitCount: items.filter((v) => v.kind === "split").length,
+      mixed: items.filter((v) => v.kind === "split").length >= 2,
     };
   });
 
   const splits = cross.splits.map(narrate);
   const agreements = cross.consensus.map(narrate);
 
-  // 남들이 보는 나는 합의 축에서, 진짜 나는 갈림 축에서 나온다.
-  // 겉으로 일관되게 보이는 면과 안에서 엇갈리는 면을 나란히 세우는 장치다.
+  // 겉으로 일관되게 보이는 면을 "사람들이 보는 나", 안에서 엇갈리는 면을
+  // "실제의 나"로 세운다. 체계가 갈린다는 말 대신 이 프레임을 쓴다.
   const seen =
     agreements[0]?.direction?.headline ??
-    "체계마다 보는 눈이 달라 한마디로 정리되지 않는 사람입니다.";
+    "겉으로는 한마디로 정리하기 어려운 사람으로 비칩니다.";
+
+  // 갈림 설명은 "~라는 뜻입니다" 로 시작해 설명조라, 뒤에 붙은 구체적인
+  // 묘사만 떼어 쓴다. 이 자리에는 설명이 아니라 모습이 들어가야 한다.
+  const rawReal = splits[0]?.splitNote;
+  const sentences = rawReal?.split(/(?<=\.)\s+/).filter(Boolean) ?? [];
   const real =
-    splits[0]?.splitNote ??
-    "겉과 속이 크게 다르지 않은 편입니다. 보이는 대로가 대체로 맞습니다.";
+    sentences.length > 1
+      ? sentences.slice(1).join(" ")
+      : (rawReal ??
+        "겉과 속이 크게 다르지 않은 편이에요. 보이는 대로가 대체로 맞습니다.");
 
-  const byDomain = DOMAINS.map((d) => ({
-    domain: d.id,
-    label: d.label,
-    blurb: d.blurb,
-    items: verdicts.filter((v) => v.axis.domain === d.id).map(narrate),
-  })).filter((g) => g.items.length > 0);
+  // 영역마다 종합 문단을 앞에 세우고 소축은 뒤로 접는다. 체계가 갈리는
+  // 영역에만 "다만" 한 줄을 덧붙인다.
+  const sections: DomainSection[] = DOMAINS.map((d) => {
+    const items = verdicts.filter((v) => v.axis.domain === d.id);
+    const avg = domainAverage(verdicts, d.id);
+    const copy = domainCopy(d.id, avg);
+    const hasSplit = items.some((v) => v.kind === "split");
 
-  const cautions = splits.slice(0, 3).map((s) => {
-    const dissent = s.verdict.scores
-      .filter((x) => x.score !== 0)
-      .sort((a, b) => a.score - b.score);
-    const low = dissent[0];
-    const high = dissent[dissent.length - 1];
-    if (!low || !high) return s.about;
-    const lowName = withJosa(SYSTEM_LABELS[low.system as SystemId], "는");
-    const highName = withJosa(SYSTEM_LABELS[high.system as SystemId], "는");
-    return `${s.verdict.axis.label}에서 ${lowName} ${s.verdict.axis.negative} 쪽을, ${highName} ${s.verdict.axis.positive} 쪽을 가리킵니다. 한쪽만 믿고 결정하지 마세요.`;
-  });
+    return {
+      domain: d.id,
+      title: copy.title,
+      headline: copy.headline,
+      copy: copy.copy,
+      points: copy.points,
+      nuance: hasSplit ? domainNuance(d.id) : null,
+      details: items.map(narrate),
+    };
+  }).filter((s) => s.details.length > 0);
+
+  // 조심할 것에도 체계 이름을 넣지 않는다. 무엇을 조심하라는 말만 남긴다.
+  const cautions = splits.slice(0, 3).map((s) => ({
+    title: s.verdict.axis.label,
+    body: s.splitNote ?? s.about,
+  }));
 
   return {
     typeName,
@@ -213,7 +246,7 @@ export function buildProfile(cross: CrossReading, nickname?: string): Profile {
     real,
     splits,
     agreements,
-    byDomain,
+    sections,
     cautions,
   };
 }

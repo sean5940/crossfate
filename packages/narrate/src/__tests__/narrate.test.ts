@@ -160,9 +160,44 @@ describe("프로필 조립", () => {
     const p = profileOf(SAMPLES[0]!);
     expect(p.stats).toHaveLength(5);
     for (const s of p.stats) {
-      expect(s.agreement).toBeGreaterThanOrEqual(0);
-      expect(s.agreement).toBeLessThanOrEqual(100);
+      expect(s.intensity).toBeGreaterThanOrEqual(0);
+      expect(s.intensity).toBeLessThanOrEqual(100);
       expect(s.label.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("영역별 종합 문단이 다섯 개 나온다", () => {
+    const p = profileOf(SAMPLES[0]!);
+    expect(p.sections).toHaveLength(5);
+    for (const s of p.sections) {
+      expect(s.title.length).toBeGreaterThan(1);
+      expect(s.headline.length).toBeGreaterThan(5);
+      expect(s.copy.length).toBeGreaterThan(20);
+      expect(s.points.length).toBeGreaterThanOrEqual(4);
+    }
+  });
+
+  // 사용자는 체계가 몇 개 갈렸는지 알 필요가 없다. 그건 우리 사정이다.
+  it("사용자에게 보이는 문장에 체계 이야기가 새지 않는다", () => {
+    const leak = ["체계", "갈림", "일치", "축 가운데", "사주는", "수비학"];
+    for (const s of SAMPLES) {
+      const p = profileOf(s);
+      const surface = [
+        p.typeLine,
+        ...p.sections.flatMap((x) => [x.headline, x.copy, ...x.points, x.nuance ?? ""]),
+        ...p.cautions.flatMap((c) => [c.title, c.body]),
+      ].join(" ");
+      for (const word of leak) {
+        expect(surface.includes(word), `"${word}" 노출: ${p.typeLine}`).toBe(false);
+      }
+    }
+  });
+
+  it("조심할 것에 제목과 본문이 붙는다", () => {
+    const p = profileOf(SAMPLES[0]!);
+    for (const c of p.cautions) {
+      expect(c.title.length).toBeGreaterThan(1);
+      expect(c.body.length).toBeGreaterThan(10);
     }
   });
 
@@ -192,7 +227,7 @@ describe("프로필 조립", () => {
 
   it("체계별 입장이 사람 말로 나온다", () => {
     const p = profileOf(SAMPLES[0]!);
-    const lines = p.byDomain.flatMap((d) => d.items).flatMap((i) => i.systemLines);
+    const lines = p.sections.flatMap((d) => d.details).flatMap((i) => i.systemLines);
     expect(lines.length).toBeGreaterThan(0);
     for (const line of lines.slice(0, 10)) {
       expect(line).toMatch(/(사주는|태국 점성술은|서양 점성술은|수비학은)/);
@@ -204,7 +239,7 @@ describe("프로필 조립", () => {
     for (const s of SAMPLES) {
       const p = profileOf(s);
       const all = [
-        ...p.byDomain.flatMap((d) => d.items).flatMap((i) => i.systemLines),
+        ...p.sections.flatMap((d) => d.details).flatMap((i) => i.systemLines),
         ...p.cautions,
       ].join(" ");
       expect(all).not.toContain("점성술는");
@@ -214,7 +249,7 @@ describe("프로필 조립", () => {
 
   it("모든 축이 대축 묶음에 들어간다", () => {
     const p = profileOf(SAMPLES[0]!);
-    const total = p.byDomain.reduce((n, d) => n + d.items.length, 0);
+    const total = p.sections.reduce((n, d) => n + d.details.length, 0);
     expect(total).toBe(AXES.length);
   });
 

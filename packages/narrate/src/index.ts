@@ -2,6 +2,8 @@
 
 export * from "./types";
 export * from "./profile";
+export * from "./domainCopy";
+export * from "./fortune";
 export * from "./josa";
 export * from "./matchCopy";
 export { COPY_BOOK } from "./copy";
