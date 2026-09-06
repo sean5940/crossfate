@@ -7,7 +7,7 @@
  * 밝힌다.
  */
 
-import { julianDayNumber } from "../julian.js";
+import { julianDayNumber } from "../julian";
 
 /** 천간 열 글자. */
 export const STEMS = [

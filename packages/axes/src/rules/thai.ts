@@ -8,8 +8,8 @@
  */
 
 import type { TaksaHouseKey, ThaiRaw } from "@crossfate/engines";
-import { clampScore, type AxisId, type Score } from "../types.js";
-import type { RuleResult } from "./saju.js";
+import { clampScore, type AxisId, type Score } from "../types";
+import type { RuleResult } from "./saju";
 
 type Rule = (raw: ThaiRaw) => RuleResult;
 

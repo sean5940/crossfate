@@ -1,0 +1,91 @@
+import { describe, expect, it } from "vitest";
+
+import { parseBirthFields, parseDate, parseTime } from "../parse";
+
+describe("생년월일 파싱", () => {
+  it("숫자 여덟 자리를 날짜로 바꾼다", () => {
+    expect(parseDate("19940315")).toBe("1994-03-15");
+    expect(parseDate("20001231")).toBe("2000-12-31");
+  });
+
+  it("구분자가 섞여 있어도 숫자만 뽑아 쓴다", () => {
+    expect(parseDate("1994-03-15")).toBe("1994-03-15");
+    expect(parseDate("1994. 3. 15.")).toBe("1994-03-15");
+  });
+
+  it("자릿수가 맞지 않으면 거절한다", () => {
+    expect(parseDate("199403")).toBeNull();
+    expect(parseDate("199403155")).toBeNull();
+    expect(parseDate("")).toBeNull();
+  });
+
+  it("달력에 없는 날짜를 거절한다", () => {
+    expect(parseDate("19940230")).toBeNull();
+    expect(parseDate("19941301")).toBeNull();
+    expect(parseDate("19940100")).toBeNull();
+    expect(parseDate("20230229")).toBeNull();
+  });
+
+  it("윤년의 2월 29일은 받는다", () => {
+    expect(parseDate("20200229")).toBe("2020-02-29");
+  });
+
+  it("계산 범위를 벗어난 연도를 거절한다", () => {
+    expect(parseDate("18991231")).toBeNull();
+    expect(parseDate("21010101")).toBeNull();
+  });
+});
+
+describe("시간 파싱", () => {
+  it("네 자리를 시각으로 바꾼다", () => {
+    expect(parseTime("0930")).toBe("09:30");
+    expect(parseTime("2359")).toBe("23:59");
+    expect(parseTime("0000")).toBe("00:00");
+  });
+
+  it("범위를 벗어난 값을 거절한다", () => {
+    expect(parseTime("2400")).toBeNull();
+    expect(parseTime("1260")).toBeNull();
+  });
+
+  it("자릿수가 맞지 않으면 거절한다", () => {
+    expect(parseTime("930")).toBeNull();
+    expect(parseTime("09300")).toBeNull();
+  });
+});
+
+describe("폼 전체 파싱", () => {
+  it("시간까지 넣으면 그대로 담는다", () => {
+    const r = parseBirthFields({ date: "19940315", time: "0720", unknownTime: false });
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.input.date).toBe("1994-03-15");
+      expect(r.input.time).toBe("07:20");
+      expect(r.input.tzOffsetMinutes).toBe(540);
+    }
+  });
+
+  it("시간 모름을 체크하면 시간을 넣지 않는다", () => {
+    const r = parseBirthFields({ date: "19940315", time: "0720", unknownTime: true });
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.input.time).toBeUndefined();
+  });
+
+  it("시간 칸이 비어 있으면 시간 없이 진행한다", () => {
+    const r = parseBirthFields({ date: "19940315", time: "", unknownTime: false });
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.input.time).toBeUndefined();
+  });
+
+  it("날짜가 틀리면 이유를 알려준다", () => {
+    const r = parseBirthFields({ date: "19940230", time: "", unknownTime: false });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.error).toContain("생년월일");
+  });
+
+  it("시간이 틀리면 이유를 알려준다", () => {
+    const r = parseBirthFields({ date: "19940315", time: "2599", unknownTime: false });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.error).toContain("시간");
+  });
+});

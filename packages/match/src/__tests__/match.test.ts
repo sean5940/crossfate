@@ -2,7 +2,7 @@ import { crossRead } from "@crossfate/axes";
 import { computeAll } from "@crossfate/engines";
 import { describe, expect, it } from "vitest";
 
-import { MATCH_AXES, matchRead } from "../index.js";
+import { MATCH_AXES, matchRead } from "../index";
 
 const FIXED_NOW = new Date("2026-09-06T00:00:00Z");
 

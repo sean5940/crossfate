@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { julianDayNumber } from "../julian.js";
-import { computeSaju, dayPillar, sajuYear, hourPillar } from "../saju/index.js";
-import { computeThai, taksaChart, thaiBirthDay } from "../thai/index.js";
-import { computeWestern, signFromLongitude, sunLongitude } from "../western/index.js";
-import { computeNumerology, reduceNumber } from "../numerology/index.js";
-import { julianDayUtc } from "../julian.js";
+import { julianDayNumber } from "../julian";
+import { computeSaju, dayPillar, sajuYear, hourPillar } from "../saju/index";
+import { computeThai, taksaChart, thaiBirthDay } from "../thai/index";
+import { computeWestern, signFromLongitude, sunLongitude } from "../western/index";
+import { computeNumerology, reduceNumber } from "../numerology/index";
+import { julianDayUtc } from "../julian";
 
 const FIXED_NOW = new Date("2026-09-06T00:00:00Z");
 

@@ -9,17 +9,17 @@
 import type { AllReadings, SystemId } from "@crossfate/engines";
 import { SYSTEM_LABELS } from "@crossfate/engines";
 
-import { AXES, AXIS_BY_ID, DOMAINS, EXPECTED_RULE_COUNT, axesOfDomain } from "./definitions.js";
-import { NUMEROLOGY_RULES } from "./rules/numerology.js";
-import { SAJU_RULES } from "./rules/saju.js";
-import { THAI_RULES } from "./rules/thai.js";
-import { WESTERN_RULES } from "./rules/western.js";
-import type { AxisDef, AxisId, AxisScore, AxisVerdict } from "./types.js";
-import { judge, sortByInterest, verdictHeadline } from "./verdict.js";
+import { AXES, AXIS_BY_ID, DOMAINS, EXPECTED_RULE_COUNT, axesOfDomain } from "./definitions";
+import { NUMEROLOGY_RULES } from "./rules/numerology";
+import { SAJU_RULES } from "./rules/saju";
+import { THAI_RULES } from "./rules/thai";
+import { WESTERN_RULES } from "./rules/western";
+import type { AxisDef, AxisId, AxisScore, AxisVerdict } from "./types";
+import { judge, sortByInterest, verdictHeadline } from "./verdict";
 
-export * from "./types.js";
-export * from "./definitions.js";
-export * from "./verdict.js";
+export * from "./types";
+export * from "./definitions";
+export * from "./verdict";
 
 /**
  * 한 축에 대해 참여 체계의 점수를 모은다.

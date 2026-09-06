@@ -7,14 +7,14 @@
  * 체계가 빠진다.
  */
 
-import { julianDayUtc } from "../julian.js";
+import { julianDayUtc } from "../julian";
 import {
   DEFAULT_LAT,
   DEFAULT_LON,
   type BirthInput,
   type SystemReading,
-} from "../types.js";
-import { ascendant, moonLongitude, sunLongitude } from "./astro.js";
+} from "../types";
+import { ascendant, moonLongitude, sunLongitude } from "./astro";
 
 export type ZodiacElement = "불" | "흙" | "공기" | "물";
 export type ZodiacMode = "활동" | "고정" | "변통";
@@ -111,4 +111,4 @@ export function computeWestern(input: BirthInput): SystemReading<WesternRaw> {
   };
 }
 
-export * from "./astro.js";
+export * from "./astro";

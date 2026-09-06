@@ -6,7 +6,7 @@
  * 아니라 별자리와 상승궁을 가르는 것이 목적이다.
  */
 
-import { DEG, daysSinceJ2000, normalizeDegrees } from "../julian.js";
+import { DEG, daysSinceJ2000, normalizeDegrees } from "../julian";
 
 /** 황도 경사각. 세기당 변화를 반영한다. */
 export function obliquity(n: number): number {

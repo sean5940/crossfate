@@ -7,7 +7,7 @@
  */
 
 import type { SajuRaw } from "@crossfate/engines";
-import { clampScore, type AxisId, type Score } from "../types.js";
+import { clampScore, type AxisId, type Score } from "../types";
 
 /** 두 힘의 차이를 점수로 바꾼다. 차이가 클수록 한쪽으로 기운다. */
 function diff(positive: number, negative: number): Score {

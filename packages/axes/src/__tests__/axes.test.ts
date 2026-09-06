@@ -1,10 +1,10 @@
 import { computeAll } from "@crossfate/engines";
 import { describe, expect, it } from "vitest";
 
-import { AXES, EXPECTED_RULE_COUNT } from "../definitions.js";
-import { crossRead } from "../index.js";
-import { judge, sortByInterest } from "../verdict.js";
-import type { AxisDef, AxisScore } from "../types.js";
+import { AXES, EXPECTED_RULE_COUNT } from "../definitions";
+import { crossRead } from "../index";
+import { judge, sortByInterest } from "../verdict";
+import type { AxisDef, AxisScore } from "../types";
 
 const FIXED_NOW = new Date("2026-09-06T00:00:00Z");
 

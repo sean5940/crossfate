@@ -8,10 +8,11 @@
  */
 
 import type { SystemId } from "@crossfate/engines";
-import type { AxisDef, AxisScore, AxisVerdict, VerdictKind } from "./types.js";
+import type { AxisDef, AxisScore, AxisVerdict, VerdictKind } from "./types";
 
 export function judge(axis: AxisDef, scores: AxisScore[]): AxisVerdict {
-  const values = scores.map((s) => s.score);
+  // 평균과 폭을 재려면 Score 리터럴 유니온이 아니라 일반 수로 다뤄야 한다.
+  const values: number[] = scores.map((s) => s.score);
   const nonZero = scores.filter((s) => s.score !== 0);
 
   const average =

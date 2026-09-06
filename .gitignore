@@ -48,3 +48,10 @@ pnpm-debug.log*
 .gemini/
 .planning/retrieval/
 .planning/.qmd-index-state.json
+
+# 로컬 체험용 결과 저장소
+.data/
+
+# Next 가 자동 생성하는 에이전트 규칙 파일
+apps/web/AGENTS.md
+apps/web/CLAUDE.md

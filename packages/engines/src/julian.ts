@@ -11,7 +11,7 @@ import {
   DEFAULT_MINUTE,
   DEFAULT_TZ_OFFSET,
   type BirthInput,
-} from "./types.js";
+} from "./types";
 
 export interface CivilDateTime {
   year: number;

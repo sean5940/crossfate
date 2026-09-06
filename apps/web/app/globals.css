@@ -1,26 +1,55 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * 운세 서비스의 밤하늘 톤. 어두운 바탕에 금빛 강조를 얹는다.
+ * 갈림(split)은 붉은 계열, 합의(consensus)는 푸른 계열로 구분한다.
+ */
+@theme {
+  --color-ink: #0d0f16;
+  --color-ink-soft: #151824;
+  --color-card: #1a1e2c;
+  --color-line: #2a3042;
+  --color-gold: #d8b26a;
+  --color-gold-soft: #f0dcb0;
+  --color-text: #e8e6e1;
+  --color-muted: #8d93a5;
+
+  --color-split: #e0736c;
+  --color-consensus: #6aa9d8;
+  --color-majority: #c9a227;
+
+  --font-display: "Gowun Batang", ui-serif, Georgia, serif;
+  --font-body: "Noto Sans KR", ui-sans-serif, system-ui, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color-scheme: dark;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, #1e2436 0%, transparent 60%),
+    var(--color-ink);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  min-height: 100vh;
+}
+
+/* 체계 네 개를 나란히 보여주는 막대. */
+.axis-bar {
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--color-line) 60%, transparent),
+    var(--color-line)
+  );
+}
+
+.thin-rule {
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    transparent,
+    var(--color-line),
+    transparent
+  );
 }

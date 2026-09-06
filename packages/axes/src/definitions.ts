@@ -7,7 +7,7 @@
  * 근거 없이 지어내는 셈이 된다.
  */
 
-import type { AxisDef, AxisId, Domain } from "./types.js";
+import type { AxisDef, AxisId, Domain } from "./types";
 
 export const DOMAINS: Domain[] = [
   { id: "A", label: "성향", blurb: "타고난 기질이 어느 쪽으로 기울어 있는가" },

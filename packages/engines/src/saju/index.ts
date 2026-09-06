@@ -6,8 +6,8 @@
  * 인생의 네 구간에 대응시키는 전통 해석과, 성별과 무관한 세운이다.
  */
 
-import { parseBirth } from "../julian.js";
-import type { BirthInput, SystemReading } from "../types.js";
+import { parseBirth } from "../julian";
+import type { BirthInput, SystemReading } from "../types";
 import {
   BRANCHES,
   STEMS,
@@ -21,7 +21,7 @@ import {
   yearPillar,
   type Element,
   type Pillar,
-} from "./ganzhi.js";
+} from "./ganzhi";
 import {
   emptyElementCount,
   emptyTenGodCount,
@@ -31,7 +31,7 @@ import {
   type TenGod,
   type TenGodCount,
   type TenGodGroups,
-} from "./tenGods.js";
+} from "./tenGods";
 
 /** 네 기둥이 각각 맡는 인생 구간. */
 export type LifeStage = "초년" | "청년" | "중년" | "말년";
@@ -178,5 +178,5 @@ export function computeSaju(
   };
 }
 
-export * from "./ganzhi.js";
-export * from "./tenGods.js";
+export * from "./ganzhi";
+export * from "./tenGods";

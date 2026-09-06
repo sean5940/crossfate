@@ -6,8 +6,8 @@
  * 빠진다. 여기서는 그 수가 전통적으로 무엇을 뜻하는지만 낸다.
  */
 
-import { parseBirth } from "../julian.js";
-import type { BirthInput, SystemReading } from "../types.js";
+import { parseBirth } from "../julian";
+import type { BirthInput, SystemReading } from "../types";
 
 /** 수의 성질. 판정 축 매핑이 읽는 수치다. */
 export interface NumberTraits {

@@ -5,7 +5,7 @@
  * 판정 축 매핑이 기대는 값이 여기서 나온다.
  */
 
-import type { Element, Polarity } from "./ganzhi.js";
+import type { Element, Polarity } from "./ganzhi";
 
 export type TenGod =
   | "비견" | "겁재"

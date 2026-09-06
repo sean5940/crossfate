@@ -5,18 +5,18 @@
  * 언제 어디서 돌려도 같은 결과가 나온다.
  */
 
-export * from "./types.js";
-export * from "./julian.js";
+export * from "./types";
+export * from "./julian";
 
-export { computeSaju, type SajuRaw, type StageReading, type LifeStage } from "./saju/index.js";
-export { computeThai, type ThaiRaw, type TaksaPlacement } from "./thai/index.js";
-export { computeWestern, type WesternRaw, type Sign } from "./western/index.js";
+export { computeSaju, type SajuRaw, type StageReading, type LifeStage } from "./saju/index";
+export { computeThai, type ThaiRaw, type TaksaPlacement } from "./thai/index";
+export { computeWestern, type WesternRaw, type Sign } from "./western/index";
 export {
   computeNumerology,
   type NumerologyRaw,
   type NumberMeaning,
   type NumberTraits,
-} from "./numerology/index.js";
+} from "./numerology/index";
 
 export type {
   Element,
@@ -24,26 +24,26 @@ export type {
   Pillar,
   Stem,
   Branch,
-} from "./saju/ganzhi.js";
-export type { TenGod, TenGodCount, TenGodGroups } from "./saju/tenGods.js";
+} from "./saju/ganzhi";
+export type { TenGod, TenGodCount, TenGodGroups } from "./saju/tenGods";
 export type {
   ThaiDay,
   ThaiDayKey,
   TaksaHouseKey,
   PlanetTraits,
-} from "./thai/data.js";
-export type { ZodiacElement, ZodiacMode } from "./western/index.js";
+} from "./thai/data";
+export type { ZodiacElement, ZodiacMode } from "./western/index";
 
-import { computeSaju } from "./saju/index.js";
-import { computeThai } from "./thai/index.js";
-import { computeWestern } from "./western/index.js";
-import { computeNumerology } from "./numerology/index.js";
-import type { BirthInput } from "./types.js";
-import type { SajuRaw } from "./saju/index.js";
-import type { ThaiRaw } from "./thai/index.js";
-import type { WesternRaw } from "./western/index.js";
-import type { NumerologyRaw } from "./numerology/index.js";
-import type { SystemReading } from "./types.js";
+import { computeSaju } from "./saju/index";
+import { computeThai } from "./thai/index";
+import { computeWestern } from "./western/index";
+import { computeNumerology } from "./numerology/index";
+import type { BirthInput } from "./types";
+import type { SajuRaw } from "./saju/index";
+import type { ThaiRaw } from "./thai/index";
+import type { WesternRaw } from "./western/index";
+import type { NumerologyRaw } from "./numerology/index";
+import type { SystemReading } from "./types";
 
 /** 네 체계를 한 번에 돌린 결과. 판정 축은 이 묶음을 입력으로 받는다. */
 export interface AllReadings {

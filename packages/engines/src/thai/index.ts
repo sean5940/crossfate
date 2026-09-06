@@ -7,8 +7,8 @@
  * 들어오고 빠르게 나가는 재물로 읽는다.
  */
 
-import { julianDayNumber, parseBirth } from "../julian.js";
-import type { BirthInput, SystemReading } from "../types.js";
+import { julianDayNumber, parseBirth } from "../julian";
+import type { BirthInput, SystemReading } from "../types";
 import {
   TAKSA_CYCLE,
   TAKSA_HOUSES,
@@ -18,7 +18,7 @@ import {
   type ThaiDay,
   type ThaiDayKey,
   type TaksaHouseKey,
-} from "./data.js";
+} from "./data";
 
 /** 요일 계산용. 율리우스일을 7로 나눈 나머지가 일요일부터 시작하도록 맞춘다. */
 const WEEKDAY_ORDER: ThaiDayKey[] = [
@@ -105,4 +105,4 @@ export function computeThai(input: BirthInput): SystemReading<ThaiRaw> {
   };
 }
 
-export * from "./data.js";
+export * from "./data";
