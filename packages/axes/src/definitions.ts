@@ -1,0 +1,67 @@
+/**
+ * 19소축 정의와 발언권.
+ *
+ * 발언권 매트릭스는 설계 문서 5.3절과 같아야 한다. 서양 점성술은 시기
+ * 축에서 빠지는데, 태양·달·상승궁만으로는 시점을 말할 수 없기 때문이다.
+ * 수비학은 갈등 대응과 압박 내성에서 빠진다. 수 하나로 그 둘을 가르면
+ * 근거 없이 지어내는 셈이 된다.
+ */
+
+import type { AxisDef, AxisId, Domain } from "./types.js";
+
+export const DOMAINS: Domain[] = [
+  { id: "A", label: "성향", blurb: "타고난 기질이 어느 쪽으로 기울어 있는가" },
+  { id: "B", label: "재물", blurb: "돈이 어떻게 들어오고 어떻게 남는가" },
+  { id: "C", label: "관계", blurb: "사람과 어떤 거리에서 편안한가" },
+  { id: "D", label: "일", blurb: "어떤 자리에서 실력이 제값을 받는가" },
+  { id: "E", label: "시기", blurb: "인생의 힘이 어느 구간에 실려 있는가" },
+];
+
+const ALL = ["saju", "thai", "western", "numerology"] as const;
+const NO_NUMEROLOGY = ["saju", "thai", "western"] as const;
+const NO_WESTERN = ["saju", "thai", "numerology"] as const;
+
+export const AXES: AxisDef[] = [
+  // A. 성향 — 네 체계가 모두 말할 수 있다.
+  { id: "A1", domain: "A", label: "에너지 방향", negative: "축적", positive: "발산", participants: [...ALL] },
+  { id: "A2", domain: "A", label: "행동 시점", negative: "대응", positive: "선제", participants: [...ALL] },
+  { id: "A3", domain: "A", label: "변화 태도", negative: "정착", positive: "이동", participants: [...ALL] },
+  { id: "A4", domain: "A", label: "감정 표현", negative: "내재", positive: "직설", participants: [...ALL] },
+
+  // B. 재물 — 시기만 서양이 빠진다.
+  { id: "B1", domain: "B", label: "획득 경로", negative: "고정 수입", positive: "변동 수입", participants: [...ALL] },
+  { id: "B2", domain: "B", label: "축적 성향", negative: "모으는 힘", positive: "순환시키는 힘", participants: [...ALL] },
+  { id: "B3", domain: "B", label: "위험 감수", negative: "보수", positive: "공격", participants: [...ALL] },
+  { id: "B4", domain: "B", label: "재물 시기", negative: "조기형", positive: "만기형", participants: [...NO_WESTERN] },
+
+  // C. 관계 — 갈등 대응에서 수비학이 빠진다.
+  { id: "C1", domain: "C", label: "몰입 속도", negative: "완만", positive: "급속", participants: [...ALL] },
+  { id: "C2", domain: "C", label: "갈등 대응", negative: "회피", positive: "직면", participants: [...NO_NUMEROLOGY] },
+  { id: "C3", domain: "C", label: "지속 패턴", negative: "장기 안정", positive: "강렬 단기", participants: [...ALL] },
+  { id: "C4", domain: "C", label: "필요 거리", negative: "밀착", positive: "독립", participants: [...ALL] },
+
+  // D. 일 — 압박 내성에서 수비학이 빠진다.
+  { id: "D1", domain: "D", label: "소속 형태", negative: "조직", positive: "독립", participants: [...ALL] },
+  { id: "D2", domain: "D", label: "성장 방식", negative: "심화", positive: "확장", participants: [...ALL] },
+  { id: "D3", domain: "D", label: "인정 경로", negative: "실적", positive: "평판", participants: [...ALL] },
+  { id: "D4", domain: "D", label: "압박 내성", negative: "저압에 강함", positive: "고압에 강함", participants: [...NO_NUMEROLOGY] },
+
+  // E. 시기 — 서양 점성술은 전부 빠진다.
+  { id: "E1", domain: "E", label: "인생 곡선", negative: "조기형", positive: "만기형", participants: [...NO_WESTERN] },
+  { id: "E2", domain: "E", label: "현재 국면", negative: "정체", positive: "상승", participants: [...NO_WESTERN] },
+  { id: "E3", domain: "E", label: "확장 국면", negative: "안으로 다지는 때", positive: "밖으로 넓히는 때", participants: [...NO_WESTERN] },
+];
+
+export const AXIS_BY_ID: Record<AxisId, AxisDef> = Object.fromEntries(
+  AXES.map((a) => [a.id, a]),
+) as Record<AxisId, AxisDef>;
+
+export function axesOfDomain(domain: string): AxisDef[] {
+  return AXES.filter((a) => a.domain === domain);
+}
+
+/** 설계 문서가 약속한 규칙 개수. 테스트가 이 값을 검산한다. */
+export const EXPECTED_RULE_COUNT = AXES.reduce(
+  (sum, a) => sum + a.participants.length,
+  0,
+);

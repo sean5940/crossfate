@@ -1,0 +1,19 @@
+{
+  "name": "crossfate",
+  "version": "0.1.0",
+  "private": true,
+  "description": "교차운세 - 생년월일 하나를 여러 점술 체계에 통과시켜 나란히 보여주는 서비스",
+  "packageManager": "pnpm@10.15.0",
+  "scripts": {
+    "dev": "pnpm --filter @crossfate/web dev",
+    "build": "pnpm --filter @crossfate/web build",
+    "start": "pnpm --filter @crossfate/web start",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --build --force"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.2",
+    "vitest": "^3.2.4"
+  }
+}

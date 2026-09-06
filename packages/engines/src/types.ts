@@ -1,0 +1,76 @@
+/**
+ * 네 체계가 공유하는 입력과 출력 타입.
+ *
+ * 이 파일은 어떤 런타임에도 의존하지 않는다. 브라우저 API도, Node API도
+ * 쓰지 않으므로 서버와 클라이언트 어디서든 같은 결과가 나온다.
+ */
+
+/** 점술 체계 식별자. */
+export type SystemId = "saju" | "thai" | "western" | "numerology";
+
+export const SYSTEM_IDS: readonly SystemId[] = [
+  "saju",
+  "thai",
+  "western",
+  "numerology",
+];
+
+/** 화면에 표시할 체계 이름. */
+export const SYSTEM_LABELS: Record<SystemId, string> = {
+  saju: "사주",
+  thai: "태국 점성술",
+  western: "서양 점성술",
+  numerology: "수비학",
+};
+
+/**
+ * 출생 정보.
+ *
+ * `date`는 항상 양력 `YYYY-MM-DD`다. 음력 입력은 이 타입에 도달하기 전에
+ * 양력으로 변환된다. 계산을 한 가지 달력으로 통일해두면 각 엔진이
+ * 달력 변환을 몰라도 된다.
+ */
+export interface BirthInput {
+  /** 양력 생년월일. `YYYY-MM-DD`. */
+  date: string;
+  /** 24시간제 출생 시각. `HH:mm`. 모르면 생략한다. */
+  time?: string;
+  /** 출생지 위도. 서양 점성술의 상승궁 계산에만 쓴다. */
+  lat?: number;
+  /** 출생지 경도. 동경이 양수다. */
+  lon?: number;
+  /** 출생지의 UTC 기준 분 단위 시차. 한국은 540. */
+  tzOffsetMinutes?: number;
+}
+
+/** 출생 시각을 모를 때 계산에 쓰는 기본값. 정오를 쓰면 오차가 가장 작다. */
+export const DEFAULT_HOUR = 12;
+export const DEFAULT_MINUTE = 0;
+
+/** 한국 기준 기본 좌표. 출생지를 받지 못했을 때의 대체값이다. */
+export const DEFAULT_LAT = 37.5665;
+export const DEFAULT_LON = 126.978;
+export const DEFAULT_TZ_OFFSET = 540;
+
+/**
+ * 한 체계가 산출한 원시 판정 재료.
+ *
+ * 판정 축 스코어를 직접 담지 않는다. 축 매핑은 `@crossfate/axes`의 책임이고,
+ * 엔진은 그 체계가 전통적으로 말하는 값만 낸다. 이 경계를 지켜야 축을
+ * 바꿀 때 엔진을 건드리지 않는다.
+ */
+export interface SystemReading<T> {
+  system: SystemId;
+  /** 체계 고유의 계산 결과. */
+  raw: T;
+  /** 화면에 그대로 보여줄 수 있는 짧은 요약. */
+  summary: string;
+}
+
+/** 출생 시각을 알 수 없을 때 정밀도가 떨어지는 항목을 표시한다. */
+export interface Precision {
+  /** 출생 시각을 받았는가. */
+  hasTime: boolean;
+  /** 출생지 좌표를 받았는가. */
+  hasPlace: boolean;
+}

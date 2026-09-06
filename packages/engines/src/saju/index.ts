@@ -1,0 +1,182 @@
+/**
+ * 사주 엔진.
+ *
+ * 대운은 계산하지 않는다. 대운의 순행·역행은 성별로 갈리는데 이 서비스는
+ * 성별을 받지 않기 때문이다. 시기 축은 대신 두 가지로 본다. 네 기둥을
+ * 인생의 네 구간에 대응시키는 전통 해석과, 성별과 무관한 세운이다.
+ */
+
+import { parseBirth } from "../julian.js";
+import type { BirthInput, SystemReading } from "../types.js";
+import {
+  BRANCHES,
+  STEMS,
+  branchElement,
+  branchPolarity,
+  dayPillar,
+  hourPillar,
+  monthPillar,
+  stemElement,
+  stemPolarity,
+  yearPillar,
+  type Element,
+  type Pillar,
+} from "./ganzhi.js";
+import {
+  emptyElementCount,
+  emptyTenGodCount,
+  groupTenGods,
+  tenGod,
+  type ElementCount,
+  type TenGod,
+  type TenGodCount,
+  type TenGodGroups,
+} from "./tenGods.js";
+
+/** 네 기둥이 각각 맡는 인생 구간. */
+export type LifeStage = "초년" | "청년" | "중년" | "말년";
+
+export interface StageReading {
+  stage: LifeStage;
+  pillar: Pillar;
+  /** 그 기둥의 지지가 일간에게 어떤 십신인지. */
+  tenGod: TenGod;
+}
+
+export interface SajuRaw {
+  year: Pillar;
+  month: Pillar;
+  day: Pillar;
+  hour: Pillar | null;
+  /** 일간. 십신 판정의 기준점. */
+  dayStem: string;
+  dayElement: Element;
+  tenGods: TenGodCount;
+  groups: TenGodGroups;
+  elements: ElementCount;
+  /** 정재와 편재의 비율. 재물 축이 이 값을 본다. */
+  wealthBalance: { 정재: number; 편재: number };
+  /** 정관과 편관의 비율. 조직 적합도 축이 본다. */
+  authorityBalance: { 정관: number; 편관: number };
+  /** 식신과 상관의 비율. 표현 방식 축이 본다. */
+  outputBalance: { 식신: number; 상관: number };
+  stages: StageReading[];
+  /** 올해 세운이 일간에게 어떤 십신인지. */
+  currentYear: { year: number; pillar: Pillar; tenGod: TenGod };
+  hasHour: boolean;
+}
+
+/** 사주 여덟 글자를 모아 십신과 오행을 집계한다. */
+function tally(
+  dayEl: Element,
+  dayPol: "양" | "음",
+  pillars: Array<{ pillar: Pillar; skipStem?: boolean }>,
+): { tenGods: TenGodCount; elements: ElementCount } {
+  const tenGods = emptyTenGodCount();
+  const elements = emptyElementCount();
+
+  for (const { pillar, skipStem } of pillars) {
+    if (!skipStem) {
+      const el = stemElement(pillar.stem);
+      elements[el] += 1;
+      tenGods[tenGod(dayEl, dayPol, el, stemPolarity(pillar.stem))] += 1;
+    }
+    const bEl = branchElement(pillar.branch);
+    elements[bEl] += 1;
+    tenGods[tenGod(dayEl, dayPol, bEl, branchPolarity(pillar.branch))] += 1;
+  }
+
+  return { tenGods, elements };
+}
+
+export function computeSaju(
+  input: BirthInput,
+  now: Date = new Date(),
+): SystemReading<SajuRaw> {
+  const civil = parseBirth(input);
+  const hasHour = Boolean(input.time);
+
+  const year = yearPillar(civil.year, civil.month, civil.day);
+  const month = monthPillar(civil.year, civil.month, civil.day);
+  const day = dayPillar(civil.year, civil.month, civil.day);
+  const hour = hasHour ? hourPillar(day.stem, civil.hour) : null;
+
+  const dayEl = stemElement(day.stem);
+  const dayPol = stemPolarity(day.stem);
+
+  // 일간 자신은 십신 집계에서 뺀다. 자기 자신은 비견이 아니다.
+  const { tenGods, elements } = tally(dayEl, dayPol, [
+    { pillar: year },
+    { pillar: month },
+    { pillar: day, skipStem: true },
+    ...(hour ? [{ pillar: hour }] : []),
+  ]);
+  elements[dayEl] += 1;
+
+  const stageDefs: Array<[LifeStage, Pillar | null]> = [
+    ["초년", year],
+    ["청년", month],
+    ["중년", day],
+    ["말년", hour],
+  ];
+  const stages: StageReading[] = stageDefs
+    .filter((entry): entry is [LifeStage, Pillar] => entry[1] !== null)
+    .map(([stage, pillar]) => ({
+      stage,
+      pillar,
+      tenGod: tenGod(
+        dayEl,
+        dayPol,
+        branchElement(pillar.branch),
+        branchPolarity(pillar.branch),
+      ),
+    }));
+
+  const thisYear = now.getFullYear();
+  const yearIdx = ((thisYear - 4) % 60 + 60) % 60;
+  const currentPillar: Pillar = {
+    stem: STEMS[yearIdx % 10]!,
+    branch: BRANCHES[yearIdx % 12]!,
+  };
+
+  const raw: SajuRaw = {
+    year,
+    month,
+    day,
+    hour,
+    dayStem: day.stem,
+    dayElement: dayEl,
+    tenGods,
+    groups: groupTenGods(tenGods),
+    elements,
+    wealthBalance: { 정재: tenGods.정재, 편재: tenGods.편재 },
+    authorityBalance: { 정관: tenGods.정관, 편관: tenGods.편관 },
+    outputBalance: { 식신: tenGods.식신, 상관: tenGods.상관 },
+    stages,
+    currentYear: {
+      year: thisYear,
+      pillar: currentPillar,
+      tenGod: tenGod(
+        dayEl,
+        dayPol,
+        stemElement(currentPillar.stem),
+        stemPolarity(currentPillar.stem),
+      ),
+    },
+    hasHour,
+  };
+
+  const pillarText = [year, month, day, hour]
+    .filter((p): p is Pillar => p !== null)
+    .map((p) => `${p.stem}${p.branch}`)
+    .join(" ");
+
+  return {
+    system: "saju",
+    raw,
+    summary: `${pillarText} · 일간 ${day.stem}(${dayEl})`,
+  };
+}
+
+export * from "./ganzhi.js";
+export * from "./tenGods.js";
