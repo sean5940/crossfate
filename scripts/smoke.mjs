@@ -106,11 +106,21 @@ try {
   const matchBody = await page.locator("body").innerText();
   check("두 사람 이름이 나온다",
     matchBody.includes("지민") && matchBody.includes("현우"));
+  check("궁합 점수와 등급이 나온다",
+    /\d{2}\s*점/.test(matchBody) && /사이/.test(matchBody));
+  check("총평이 나온다", matchBody.includes("만남입니다"));
+  check("두 사람 각각의 결이 나온다",
+    (matchBody.match(/바람|태양|강물|바위/g) ?? []).length >= 2);
   check("궁합 여섯 축이 모두 나온다",
     ["기질 결합", "생활 리듬", "감정 소통", "거리 조율", "돈 가치관", "성장 궤도"]
       .every((s) => matchBody.includes(s)));
   check("같아야 좋은 축과 달라야 좋은 축을 구분해 보여준다",
     matchBody.includes("같아야 좋은 축") && matchBody.includes("달라야 좋은 축"));
+  check("관계 조언이 나온다", matchBody.includes("오래 가려면"));
+
+  // 궁합에서도 체계 이야기는 접힘 안에만 있어야 한다.
+  check("궁합 화면에 체계 이름이 드러나지 않는다",
+    !/수비학|서양 점성술|체계 합의|체계 갈림/.test(matchBody));
 
   console.log("\n[7] 시간 모름 경로");
   await page.goto(`${BASE}/birth`, { waitUntil: "networkidle" });

@@ -1,0 +1,86 @@
+import type { MatchProfile } from "@crossfate/narrate";
+
+/** 궁합 점수와 총평. 궁합에서 사람들이 제일 먼저 보는 것이다. */
+export function MatchHero({ profile }: { profile: MatchProfile }) {
+  return (
+    <section className="overflow-hidden rounded-3xl border border-[var(--color-line)] bg-gradient-to-b from-[var(--color-card)] to-[var(--color-ink-soft)]">
+      <div className="p-7 text-center">
+        <p className="font-display text-[11px] tracking-[0.35em] text-[var(--color-gold)]/70">
+          두 사람의 결
+        </p>
+        <h2 className="mt-3 font-display text-3xl font-bold text-[var(--color-gold-soft)]">
+          {profile.title}
+        </h2>
+
+        <div className="mt-6 flex items-baseline justify-center gap-1">
+          <span className="font-display text-6xl font-bold tabular-nums text-[var(--color-gold)]">
+            {profile.score}
+          </span>
+          <span className="text-[15px] text-[var(--color-muted)]">점</span>
+        </div>
+        <p className="mt-2 font-display text-[17px] font-bold">{profile.grade}</p>
+
+        <div className="mt-5 h-2 overflow-hidden rounded-full bg-[var(--color-line)]">
+          <div
+            className="h-full rounded-full bg-gradient-to-r from-[var(--color-split)] via-[var(--color-majority)] to-[var(--color-consensus)]"
+            style={{ width: `${profile.score}%` }}
+          />
+        </div>
+      </div>
+
+      <div className="border-t border-[var(--color-line)] px-6 py-5">
+        <p className="text-[15px] leading-relaxed">{profile.summary}</p>
+      </div>
+    </section>
+  );
+}
+
+/** 두 사람이 각각 어떤 사람인지 나란히 보여준다. */
+export function PeopleStrip({ profile }: { profile: MatchProfile }) {
+  return (
+    <section className="mt-6 grid grid-cols-2 gap-3">
+      {profile.people.map((p) => (
+        <div
+          key={p.name}
+          className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-5"
+        >
+          <p className="text-[12px] text-[var(--color-muted)]">{p.name}</p>
+          <p className="mt-1 font-display text-[17px] font-bold text-[var(--color-gold-soft)]">
+            {p.typeName}
+          </p>
+          <p className="mt-2 text-[13px] leading-relaxed text-[var(--color-text)]/85">
+            {p.line}
+          </p>
+        </div>
+      ))}
+    </section>
+  );
+}
+
+/** 관계를 오래 끌고 가기 위한 조언만 모아둔다. */
+export function AdvicePanel({ items }: { items: string[] }) {
+  if (items.length === 0) return null;
+
+  return (
+    <section className="mt-12">
+      <h2 className="font-display text-2xl font-bold">오래 가려면</h2>
+      <p className="mt-2 text-[13px] leading-relaxed text-[var(--color-muted)]">
+        어긋나는 자리에서 뽑은 조언입니다. 성향을 바꾸라는 말이 아니라 규칙을
+        정해두라는 말이에요.
+      </p>
+      <ol className="mt-4 space-y-2.5">
+        {items.map((a, i) => (
+          <li
+            key={a}
+            className="flex gap-3 rounded-2xl border border-[var(--color-gold)]/25 bg-[var(--color-gold)]/8 px-4 py-3.5"
+          >
+            <span className="font-display text-[15px] font-bold text-[var(--color-gold)]">
+              {i + 1}
+            </span>
+            <span className="text-[14px] leading-relaxed">{a}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}

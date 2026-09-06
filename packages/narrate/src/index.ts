@@ -6,4 +6,5 @@ export * from "./domainCopy";
 export * from "./fortune";
 export * from "./josa";
 export * from "./matchCopy";
+export * from "./matchProfile";
 export { COPY_BOOK } from "./copy";

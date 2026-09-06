@@ -7,6 +7,7 @@ import { matchRead } from "@crossfate/match";
 import { COPY_BOOK } from "../copy";
 import { hasFinalConsonant, withJosa } from "../josa";
 import { narrateMatch } from "../matchCopy";
+import { buildMatchProfile } from "../matchProfile";
 import { buildProfile } from "../profile";
 
 const FIXED_NOW = new Date("2026-09-06T00:00:00Z");
@@ -95,6 +96,113 @@ describe("궁합 서술", () => {
     const m6 = items.find((n) => n.item.def.id === "M6")!;
     expect(m6.item.scored).toBe(false);
     expect(m6.headline.length).toBeGreaterThan(5);
+  });
+});
+
+describe("궁합 종합", () => {
+  function matchProfileOf(
+    x: (typeof SAMPLES)[number],
+    y: (typeof SAMPLES)[number],
+    nameX = "지민",
+    nameY = "현우",
+  ) {
+    const cx = crossRead(computeAll(x, FIXED_NOW));
+    const cy = crossRead(computeAll(y, FIXED_NOW));
+    return buildMatchProfile(
+      matchRead(cx, cy),
+      { name: nameX, profile: buildProfile(cx, nameX) },
+      { name: nameY, profile: buildProfile(cy, nameY) },
+    );
+  }
+
+  it("점수와 등급이 나온다", () => {
+    const p = matchProfileOf(SAMPLES[0]!, SAMPLES[1]!);
+    expect(p.score).toBeGreaterThanOrEqual(12);
+    expect(p.score).toBeLessThanOrEqual(96);
+    expect(p.grade.length).toBeGreaterThan(2);
+  });
+
+  it("두 사람의 결을 묶은 이름이 나온다", () => {
+    const p = matchProfileOf(SAMPLES[0]!, SAMPLES[1]!);
+    expect(p.title.length).toBeGreaterThan(2);
+    expect(p.summary).toContain(p.title);
+  });
+
+  it("여섯 축이 빠짐없이 어느 한 묶음에 들어간다", () => {
+    const p = matchProfileOf(SAMPLES[0]!, SAMPLES[1]!);
+    const all = [...p.strengths, ...p.ordinary, ...p.frictions, ...p.neutral];
+    expect(all).toHaveLength(6);
+    // 같은 축이 두 묶음에 동시에 들어가면 안 된다.
+    const ids = all.map((n) => n.item.def.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  // "잘 맞는 자리" 안에 "조금 어긋납니다" 문장이 들어갔던 자리다.
+  // 문장을 고르는 기준과 묶는 기준이 어긋나면 다시 생긴다.
+  it("잘 맞는 자리에는 어긋난다는 문장이 들어가지 않는다", () => {
+    const pairs: Array<[(typeof SAMPLES)[number], (typeof SAMPLES)[number]]> = [
+      [SAMPLES[0]!, SAMPLES[1]!],
+      [SAMPLES[2]!, SAMPLES[3]!],
+      [SAMPLES[1]!, SAMPLES[4]!],
+      [SAMPLES[0]!, SAMPLES[4]!],
+    ];
+    for (const [x, y] of pairs) {
+      const p = matchProfileOf(x, y);
+      for (const s of p.strengths) {
+        expect(s.headline, s.item.def.label).not.toMatch(/어긋|다릅니다|위험|닮았습니다/);
+      }
+      for (const f of p.frictions) {
+        expect(f.headline, f.item.def.label).not.toMatch(/잘 맞|통하는|비슷합니다/);
+      }
+    }
+  });
+
+  it("두 사람 각각의 소개가 붙는다", () => {
+    const p = matchProfileOf(SAMPLES[0]!, SAMPLES[1]!);
+    expect(p.people).toHaveLength(2);
+    expect(p.people[0]!.name).toBe("지민");
+    expect(p.people[1]!.name).toBe("현우");
+    for (const person of p.people) {
+      expect(person.typeName.length).toBeGreaterThan(2);
+      expect(person.line.length).toBeGreaterThan(5);
+    }
+  });
+
+  // 잘 맞는 자리에는 할 말이 없다. 조언은 손봐야 할 자리에서만 나온다.
+  it("조언은 손봐야 할 자리에서만 뽑는다", () => {
+    const p = matchProfileOf(SAMPLES[0]!, SAMPLES[1]!);
+    expect(p.advice.length).toBeLessThanOrEqual(3);
+    expect(p.advice.length).toBeLessThanOrEqual(
+      p.frictions.length + p.ordinary.length,
+    );
+
+    const strengthAdvice = p.strengths.map((n) => n.advice);
+    for (const a of p.advice) {
+      expect(strengthAdvice).not.toContain(a);
+    }
+  });
+
+  // 궁합 화면에서도 체계 이야기가 표면에 나오면 안 된다.
+  it("총평에 체계 이야기가 새지 않는다", () => {
+    const pairs: Array<[(typeof SAMPLES)[number], (typeof SAMPLES)[number]]> = [
+      [SAMPLES[0]!, SAMPLES[1]!],
+      [SAMPLES[2]!, SAMPLES[3]!],
+      [SAMPLES[1]!, SAMPLES[4]!],
+    ];
+    for (const [x, y] of pairs) {
+
+      const p = matchProfileOf(x, y);
+      const surface = [p.summary, p.grade, p.title, ...p.advice].join(" ");
+      for (const word of ["체계", "갈림", "일치", "사주", "수비학", "점성술"]) {
+        expect(surface.includes(word), `"${word}" 노출: ${p.summary}`).toBe(false);
+      }
+    }
+  });
+
+  it("순서를 바꿔도 점수가 같다", () => {
+    const ab = matchProfileOf(SAMPLES[0]!, SAMPLES[1]!);
+    const ba = matchProfileOf(SAMPLES[1]!, SAMPLES[0]!, "현우", "지민");
+    expect(ab.score).toBe(ba.score);
   });
 });
 

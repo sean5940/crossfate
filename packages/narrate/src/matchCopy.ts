@@ -132,13 +132,26 @@ const MATCH_COPY: Record<string, CopySet> = {
   },
 };
 
+export type MatchTier = "high" | "mid" | "low";
+
+/**
+ * 이 조합을 어느 등급으로 볼지 정한다.
+ *
+ * 문장을 고르는 기준과 화면에서 묶는 기준이 달라지면, "잘 맞는 자리" 안에
+ * "조금 어긋납니다"가 들어가는 일이 생긴다. 두 곳이 같은 함수를 쓴다.
+ */
+export function matchTier(item: MatchVerdict): MatchTier {
+  // 맥락형은 좋고 나쁨을 말하지 않으므로 가운데로 둔다.
+  if (!item.scored) return "mid";
+  const avg = item.verdict.average;
+  if (avg >= 1) return "high";
+  if (avg <= -0.5) return "low";
+  return "mid";
+}
+
 export function narrateMatch(item: MatchVerdict): MatchNarrative {
   const set = MATCH_COPY[item.def.id] ?? MATCH_COPY.M6!;
-  const avg = item.verdict.average;
-
-  // 맥락형은 좋고 나쁨을 말하지 않으므로 가운데 문장을 쓴다.
-  const tier = !item.scored ? "mid" : avg >= 1 ? "high" : avg <= -0.5 ? "low" : "mid";
-  const copy = set[tier];
+  const copy = set[matchTier(item)];
 
   const systemLines = item.verdict.scores
     .filter((s) => s.score !== 0)
