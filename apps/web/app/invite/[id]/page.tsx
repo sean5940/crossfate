@@ -37,9 +37,33 @@ export default async function InvitePage({
         {who}과의 궁합을 봅니다
       </h1>
       <p className="mt-3 text-[14px] leading-relaxed text-[var(--color-muted)]">
-        궁합은 여섯 축으로 봅니다. 기질은 서로 달라야 좋고 가치관은 같아야
-        좋습니다. 그 둘을 구분하지 않으면 판정이 통째로 틀립니다.
+        생년월일만 넣으면 두 사람의 궁합이 점수와 함께 나옵니다. 회원가입은
+        필요 없어요.
       </p>
+
+      {/* 궁합 판단의 기준을 미리 밝혀둔다. 이걸 모르면 결과가 자의적으로
+          보인다. */}
+      <div className="mt-6 rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-5">
+        <p className="text-[14px] font-semibold">궁합을 이렇게 봅니다</p>
+        <ul className="mt-3 space-y-2 text-[13px] leading-relaxed text-[var(--color-text)]/85">
+          <li>
+            <span className="font-semibold text-[var(--color-gold-soft)]">
+              기질은 달라야 좋습니다.
+            </span>{" "}
+            둘 다 앞에 나서면 부딪히고, 둘 다 물러서면 판이 안 굴러갑니다.
+          </li>
+          <li>
+            <span className="font-semibold text-[var(--color-gold-soft)]">
+              가치관은 같아야 좋습니다.
+            </span>{" "}
+            돈을 대하는 태도나 생활 리듬이 어긋나면 매번 부딪힙니다.
+          </li>
+        </ul>
+        <p className="mt-3 text-[12px] leading-relaxed text-[var(--color-muted)]">
+          이 둘을 구분하지 않고 &ldquo;반대라서 잘 맞는다&rdquo;고 하면 판단이
+          통째로 어긋납니다. 축마다 어느 기준으로 봤는지 결과에 함께 적어요.
+        </p>
+      </div>
 
       <InviteLink readingId={id} />
 

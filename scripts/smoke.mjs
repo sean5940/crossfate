@@ -42,13 +42,31 @@ try {
   console.log("\n[1] 랜딩");
   await page.goto(BASE, { waitUntil: "networkidle" });
   check("제목이 뜬다", (await page.title()).includes("교차운세"));
+
+  const landing = await page.locator("main").innerText();
+  check("무엇을 받는지 보여준다",
+    ["타고난 성격", "재물운", "애정운", "직업운", "인생의 흐름"]
+      .every((s) => landing.includes(s)));
+  check("네 체계를 소개한다",
+    ["사주", "태국 점성술", "서양 점성술", "수비학"]
+      .every((s) => landing.includes(s)));
+  check("궁합 설명이 있다", landing.includes("연인 궁합도 봅니다"));
+  check("자주 묻는 질문이 있다", landing.includes("자주 묻는 질문"));
+
+  // 문답을 검색엔진이 읽을 수 있게 구조화해 둔다.
+  const ld = await page.locator('script[type="application/ld+json"]').innerText();
+  const parsed = JSON.parse(ld);
+  check("문답이 구조화 데이터로 실린다",
+    parsed["@type"] === "FAQPage" && parsed.mainEntity.length >= 5,
+    `${parsed.mainEntity?.length ?? 0}개`);
+
   check(
     "시작 버튼이 있다",
-    await page.getByRole("link", { name: "무료로 내 결과 보기" }).isVisible(),
+    await page.getByRole("link", { name: "무료로 내 운세 보기" }).isVisible(),
   );
 
   console.log("\n[2] 입력 폼");
-  await page.getByRole("link", { name: "무료로 내 결과 보기" }).click();
+  await page.getByRole("link", { name: "무료로 내 운세 보기" }).click();
   await page.waitForURL("**/birth");
   check("입력 화면으로 이동한다", page.url().endsWith("/birth"));
 
