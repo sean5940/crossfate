@@ -10,9 +10,11 @@
     "start": "pnpm --filter @crossfate/web start",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc --build --force"
+    "typecheck": "tsc --build --force",
+    "smoke": "node scripts/smoke.mjs"
   },
   "devDependencies": {
+    "playwright": "^1.63.0",
     "typescript": "^5.9.2",
     "vitest": "^3.2.4"
   }
