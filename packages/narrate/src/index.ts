@@ -1,1 +1,7 @@
-export {};
+/** 서술 레이어의 공개 진입점. */
+
+export * from "./types";
+export * from "./profile";
+export * from "./josa";
+export * from "./matchCopy";
+export { COPY_BOOK } from "./copy";

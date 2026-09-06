@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { crossRead } from "@crossfate/axes";
 import { computeAll } from "@crossfate/engines";
 import { matchRead } from "@crossfate/match";
+import { narrateMatch } from "@crossfate/narrate";
 
 import { MatchCard } from "@/components/MatchCard";
 import { getMatch, getReading } from "@/lib/store";
@@ -66,7 +67,7 @@ export default async function MatchPage({
           </p>
           <div className="mt-5 space-y-3">
             {result.splits.map((v) => (
-              <MatchCard key={v.def.id} item={v} />
+              <MatchCard key={v.def.id} item={narrateMatch(v)} />
             ))}
           </div>
         </section>
@@ -80,7 +81,7 @@ export default async function MatchPage({
         </p>
         <div className="mt-5 space-y-3">
           {scored.map((v) => (
-            <MatchCard key={v.def.id} item={v} />
+            <MatchCard key={v.def.id} item={narrateMatch(v)} />
           ))}
         </div>
       </section>
@@ -95,7 +96,7 @@ export default async function MatchPage({
           </p>
           <div className="mt-5 space-y-3">
             {contextual.map((v) => (
-              <MatchCard key={v.def.id} item={v} />
+              <MatchCard key={v.def.id} item={narrateMatch(v)} />
             ))}
           </div>
         </section>

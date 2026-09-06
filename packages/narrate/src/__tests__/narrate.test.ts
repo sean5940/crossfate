@@ -1,0 +1,231 @@
+import { AXES, crossRead } from "@crossfate/axes";
+import { computeAll } from "@crossfate/engines";
+import { describe, expect, it } from "vitest";
+
+import { matchRead } from "@crossfate/match";
+
+import { COPY_BOOK } from "../copy";
+import { hasFinalConsonant, withJosa } from "../josa";
+import { narrateMatch } from "../matchCopy";
+import { buildProfile } from "../profile";
+
+const FIXED_NOW = new Date("2026-09-06T00:00:00Z");
+
+const SAMPLES = [
+  { date: "1994-03-15", time: "07:20" },
+  { date: "1991-08-23", time: "19:05" },
+  { date: "1978-11-02", time: "21:40" },
+  { date: "1988-12-01" },
+  { date: "2001-06-30", time: "03:15" },
+];
+
+function profileOf(input: (typeof SAMPLES)[number], nickname?: string) {
+  const cross = crossRead(computeAll(input, FIXED_NOW));
+  return buildProfile(cross, nickname);
+}
+
+describe("서술문 사전", () => {
+  it("모든 축에 서술문이 있다", () => {
+    for (const axis of AXES) {
+      expect(COPY_BOOK[axis.id], `${axis.id} 서술문 누락`).toBeDefined();
+    }
+  });
+
+  it("축마다 양쪽 방향과 갈림 설명이 모두 있다", () => {
+    for (const axis of AXES) {
+      const c = COPY_BOOK[axis.id];
+      expect(c.about.length, `${axis.id} about`).toBeGreaterThan(5);
+      expect(c.positive.headline.length, `${axis.id} positive`).toBeGreaterThan(5);
+      expect(c.negative.headline.length, `${axis.id} negative`).toBeGreaterThan(5);
+      expect(c.split.length, `${axis.id} split`).toBeGreaterThan(5);
+      expect(c.positive.points.length).toBeGreaterThan(0);
+      expect(c.negative.points.length).toBeGreaterThan(0);
+    }
+  });
+
+  // 서술문에 십신이나 타크사 같은 전문 용어가 새어 나오면 읽는 사람이 막힌다.
+  it("서술문에 전문 용어를 쓰지 않는다", () => {
+    const jargon = ["정재", "편재", "정관", "편관", "식신", "상관", "비견", "겁재",
+      "정인", "편인", "타크사", "보리완", "깔라끼니", "웃사하", "몬뜨리"];
+    for (const axis of AXES) {
+      const c = COPY_BOOK[axis.id];
+      const text = [
+        c.about, c.split,
+        c.positive.headline, ...c.positive.points,
+        c.negative.headline, ...c.negative.points,
+      ].join(" ");
+      for (const word of jargon) {
+        expect(text.includes(word), `${axis.id}에 "${word}" 노출`).toBe(false);
+      }
+    }
+  });
+});
+
+describe("궁합 서술", () => {
+  function matchOf(a: (typeof SAMPLES)[number], b: (typeof SAMPLES)[number]) {
+    const ra = crossRead(computeAll(a, FIXED_NOW));
+    const rb = crossRead(computeAll(b, FIXED_NOW));
+    return matchRead(ra, rb).verdicts.map(narrateMatch);
+  }
+
+  it("여섯 축 모두 결론과 이유와 조언이 붙는다", () => {
+    for (const n of matchOf(SAMPLES[0]!, SAMPLES[1]!)) {
+      expect(n.headline.length).toBeGreaterThan(5);
+      expect(n.body.length).toBeGreaterThan(10);
+      expect(n.advice.length).toBeGreaterThan(5);
+    }
+  });
+
+  it("체계별 입장에 조사가 맞게 붙는다", () => {
+    const all = matchOf(SAMPLES[0]!, SAMPLES[1]!)
+      .flatMap((n) => n.systemLines)
+      .join(" ");
+    expect(all).not.toContain("점성술는");
+    expect(all).not.toContain("수비학는");
+  });
+
+  it("자기 자신과의 궁합이면 상보형은 낮게 나온다", () => {
+    const items = matchOf(SAMPLES[0]!, SAMPLES[0]!);
+    const m1 = items.find((n) => n.item.def.id === "M1")!;
+    expect(m1.headline).toContain("닮았습니다");
+  });
+
+  it("맥락형 축에는 좋고 나쁨을 말하지 않는다", () => {
+    const items = matchOf(SAMPLES[0]!, SAMPLES[1]!);
+    const m6 = items.find((n) => n.item.def.id === "M6")!;
+    expect(m6.item.scored).toBe(false);
+    expect(m6.headline.length).toBeGreaterThan(5);
+  });
+});
+
+describe("조사 붙이기", () => {
+  it("받침 유무를 가른다", () => {
+    expect(hasFinalConsonant("사주")).toBe(false);
+    expect(hasFinalConsonant("수비학")).toBe(true);
+    expect(hasFinalConsonant("태국 점성술")).toBe(true);
+    expect(hasFinalConsonant("지민")).toBe(true);
+    expect(hasFinalConsonant("현우")).toBe(false);
+  });
+
+  // "태국 점성술는" 같은 말이 화면에 그대로 나왔던 자리다.
+  it("체계 이름에 맞는 조사를 고른다", () => {
+    expect(withJosa("사주", "는")).toBe("사주는");
+    expect(withJosa("태국 점성술", "는")).toBe("태국 점성술은");
+    expect(withJosa("서양 점성술", "는")).toBe("서양 점성술은");
+    expect(withJosa("수비학", "는")).toBe("수비학은");
+  });
+
+  it("이가와 을를도 가른다", () => {
+    expect(withJosa("사주", "이")).toBe("사주가");
+    expect(withJosa("수비학", "이")).toBe("수비학이");
+    expect(withJosa("사주", "을")).toBe("사주를");
+    expect(withJosa("수비학", "을")).toBe("수비학을");
+  });
+
+  it("한글이 아니면 받침 없는 것으로 친다", () => {
+    expect(withJosa("crossfate", "는")).toBe("crossfate는");
+  });
+});
+
+describe("프로필 조립", () => {
+  it("유형 이름과 한 줄 설명이 나온다", () => {
+    const p = profileOf(SAMPLES[0]!, "지민");
+    expect(p.typeName.length).toBeGreaterThan(3);
+    expect(p.typeLine).toContain("지민님은");
+  });
+
+  // 대축 다섯 개의 방향을 전부 이어 붙였더니 "일찍 트는 펼치는 겹친 결"
+  // 같은 말이 나왔다. 꾸밈말 하나에 이름씨 하나로 묶는다.
+  it("유형 이름은 두 낱말을 넘지 않는다", () => {
+    for (const s of SAMPLES) {
+      const name = profileOf(s).typeName;
+      expect(name.split(/\s+/).length, `"${name}"`).toBe(2);
+    }
+  });
+
+  it("유형 이름의 이름씨가 자연물 중 하나다", () => {
+    const nouns = ["바람", "태양", "강물", "바위"];
+    for (const s of SAMPLES) {
+      const name = profileOf(s).typeName;
+      expect(nouns.some((n) => name.endsWith(n)), `"${name}"`).toBe(true);
+    }
+  });
+
+  it("닉네임이 없으면 당신으로 부른다", () => {
+    const p = profileOf(SAMPLES[0]!);
+    expect(p.typeLine).toContain("당신은");
+  });
+
+  it("대축 다섯 개의 능력치가 나온다", () => {
+    const p = profileOf(SAMPLES[0]!);
+    expect(p.stats).toHaveLength(5);
+    for (const s of p.stats) {
+      expect(s.agreement).toBeGreaterThanOrEqual(0);
+      expect(s.agreement).toBeLessThanOrEqual(100);
+      expect(s.label.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("보는 나와 진짜 나가 모두 채워진다", () => {
+    for (const s of SAMPLES) {
+      const p = profileOf(s);
+      expect(p.seen.length).toBeGreaterThan(5);
+      expect(p.real.length).toBeGreaterThan(5);
+    }
+  });
+
+  it("갈림 축에는 왜 갈리는지 설명이 붙는다", () => {
+    const p = profileOf(SAMPLES[0]!);
+    for (const s of p.splits) {
+      expect(s.splitNote).not.toBeNull();
+      expect(s.direction).toBeNull();
+    }
+  });
+
+  it("합의 축에는 방향 서술이 붙는다", () => {
+    const p = profileOf(SAMPLES[0]!);
+    for (const a of p.agreements) {
+      expect(a.direction).not.toBeNull();
+      expect(a.direction!.headline.length).toBeGreaterThan(5);
+    }
+  });
+
+  it("체계별 입장이 사람 말로 나온다", () => {
+    const p = profileOf(SAMPLES[0]!);
+    const lines = p.byDomain.flatMap((d) => d.items).flatMap((i) => i.systemLines);
+    expect(lines.length).toBeGreaterThan(0);
+    for (const line of lines.slice(0, 10)) {
+      expect(line).toMatch(/(사주는|태국 점성술은|서양 점성술은|수비학은)/);
+      expect(line).toMatch(/쪽으로 봅니다/);
+    }
+  });
+
+  it("체계 이름 뒤에 틀린 조사가 붙지 않는다", () => {
+    for (const s of SAMPLES) {
+      const p = profileOf(s);
+      const all = [
+        ...p.byDomain.flatMap((d) => d.items).flatMap((i) => i.systemLines),
+        ...p.cautions,
+      ].join(" ");
+      expect(all).not.toContain("점성술는");
+      expect(all).not.toContain("수비학는");
+    }
+  });
+
+  it("모든 축이 대축 묶음에 들어간다", () => {
+    const p = profileOf(SAMPLES[0]!);
+    const total = p.byDomain.reduce((n, d) => n + d.items.length, 0);
+    expect(total).toBe(AXES.length);
+  });
+
+  it("여러 생일에서 서로 다른 유형 이름이 나온다", () => {
+    const names = SAMPLES.map((s) => profileOf(s).typeName);
+    expect(new Set(names).size).toBeGreaterThan(1);
+  });
+
+  it("같은 입력이면 같은 프로필이 나온다", () => {
+    const a = JSON.stringify(profileOf(SAMPLES[0]!, "지민"));
+    const b = JSON.stringify(profileOf(SAMPLES[0]!, "지민"));
+    expect(a).toBe(b);
+  });
+});

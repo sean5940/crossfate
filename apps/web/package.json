@@ -14,7 +14,8 @@
     "react-dom": "19.2.8",
     "@crossfate/engines": "workspace:*",
     "@crossfate/axes": "workspace:*",
-    "@crossfate/match": "workspace:*"
+    "@crossfate/match": "workspace:*",
+    "@crossfate/narrate": "workspace:*"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

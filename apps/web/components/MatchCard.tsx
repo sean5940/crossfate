@@ -1,5 +1,5 @@
 import { SYSTEM_LABELS, type SystemId } from "@crossfate/engines";
-import type { MatchVerdict } from "@crossfate/match";
+import type { MatchNarrative } from "@crossfate/narrate";
 
 const KIND_LABEL: Record<string, string> = {
   convergent: "같아야 좋은 축",
@@ -7,35 +7,23 @@ const KIND_LABEL: Record<string, string> = {
   contextual: "판정하지 않는 축",
 };
 
+/*
+ * 배지는 두 사람이 잘 맞는지가 아니라 네 체계가 서로 동의하는지를 뜻한다.
+ * "일치" 라고만 쓰면 옆의 문장과 충돌해서 읽는 사람이 헷갈린다.
+ */
 const VERDICT_STYLE: Record<string, { label: string; badge: string; dot: string }> = {
-  split: {
-    label: "갈림",
-    badge: "bg-[var(--color-split)]/15 text-[var(--color-split)]",
-    dot: "var(--color-split)",
-  },
-  majority: {
-    label: "다수",
-    badge: "bg-[var(--color-majority)]/15 text-[var(--color-majority)]",
-    dot: "var(--color-majority)",
-  },
-  consensus: {
-    label: "일치",
-    badge: "bg-[var(--color-consensus)]/15 text-[var(--color-consensus)]",
-    dot: "var(--color-consensus)",
-  },
-  none: {
-    label: "유보",
-    badge: "bg-white/5 text-[var(--color-muted)]",
-    dot: "var(--color-muted)",
-  },
+  split: { label: "체계 갈림", badge: "bg-[var(--color-split)]/15 text-[var(--color-split)]", dot: "var(--color-split)" },
+  majority: { label: "대체로 합의", badge: "bg-[var(--color-majority)]/15 text-[var(--color-majority)]", dot: "var(--color-majority)" },
+  consensus: { label: "체계 합의", badge: "bg-[var(--color-consensus)]/15 text-[var(--color-consensus)]", dot: "var(--color-consensus)" },
+  none: { label: "판단 유보", badge: "bg-white/5 text-[var(--color-muted)]", dot: "var(--color-muted)" },
 };
 
 function toPercent(score: number): number {
   return ((score + 2) / 4) * 100;
 }
 
-export function MatchCard({ item }: { item: MatchVerdict }) {
-  const { def, verdict, scored } = item;
+export function MatchCard({ item }: { item: MatchNarrative }) {
+  const { def, verdict, scored } = item.item;
   const style = VERDICT_STYLE[verdict.kind]!;
 
   return (
@@ -48,48 +36,68 @@ export function MatchCard({ item }: { item: MatchVerdict }) {
           </p>
         </div>
         {scored && (
-          <span
-            className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${style.badge}`}
-          >
+          <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${style.badge}`}>
             {style.label}
           </span>
         )}
       </header>
 
-      <p className="mt-3 text-[13px] leading-relaxed text-[var(--color-muted)]">
-        {def.blurb}
+      {/* 결론, 이유, 할 일 순서로 읽히게 둔다. */}
+      <p className="mt-4 text-[16px] font-semibold leading-relaxed text-[var(--color-gold-soft)]">
+        {item.headline}
       </p>
+      <p className="mt-2 text-[14px] leading-relaxed">{item.body}</p>
+
+      <div className="mt-3 rounded-xl bg-[var(--color-ink-soft)] px-4 py-3">
+        <p className="text-[11px] font-semibold tracking-wider text-[var(--color-muted)]">
+          이렇게 해보세요
+        </p>
+        <p className="mt-1 text-[14px] leading-relaxed">{item.advice}</p>
+      </div>
+
+      {item.systemLines.length > 0 && (
+        <ul className="mt-4 space-y-1 border-t border-[var(--color-line)] pt-3">
+          {item.systemLines.map((line) => (
+            <li key={line} className="text-[12px] leading-relaxed text-[var(--color-muted)]">
+              {line}
+            </li>
+          ))}
+        </ul>
+      )}
 
       {scored && (
-        <>
-          <div className="mt-4 flex justify-between text-[11px] text-[var(--color-muted)]">
-            <span>{verdict.axis.negative}</span>
-            <span>{verdict.axis.positive}</span>
-          </div>
-          <ul className="mt-2 space-y-2.5">
+        <details className="mt-3">
+          <summary className="cursor-pointer list-none text-[11px] text-[var(--color-muted)] underline underline-offset-4">
+            어떻게 이런 판단이 나왔나요
+          </summary>
+          <div className="mt-3 space-y-2">
+            <div className="flex justify-between text-[10px] text-[var(--color-muted)]">
+              <span>{verdict.axis.negative}</span>
+              <span>{verdict.axis.positive}</span>
+            </div>
             {verdict.scores.map((s) => (
-              <li key={s.system}>
-                <div className="flex items-center gap-3">
-                  <span className="w-20 shrink-0 text-[12px] text-[var(--color-muted)]">
+              <div key={s.system}>
+                <div className="flex items-center gap-2">
+                  <span className="w-[70px] shrink-0 text-[11px] text-[var(--color-muted)]">
                     {SYSTEM_LABELS[s.system as SystemId]}
                   </span>
-                  <div className="axis-bar relative h-1.5 flex-1 rounded-full">
+                  <div className="axis-bar relative h-1 flex-1 rounded-full">
                     <span
-                      className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[var(--color-card)]"
+                      className="absolute top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[var(--color-card)]"
                       style={{ left: `${toPercent(s.score)}%`, background: style.dot }}
                     />
                   </div>
-                  <span className="w-7 shrink-0 text-right text-[12px] tabular-nums text-[var(--color-muted)]">
+                  <span className="w-6 shrink-0 text-right text-[11px] tabular-nums text-[var(--color-muted)]">
                     {s.score > 0 ? `+${s.score}` : s.score}
                   </span>
                 </div>
-                <p className="mt-1 text-[11px] leading-relaxed text-[var(--color-muted)]/70">
+                <p className="mt-0.5 pl-[78px] text-[10px] text-[var(--color-muted)]/60">
                   {s.basis}
                 </p>
-              </li>
+              </div>
             ))}
-          </ul>
-        </>
+          </div>
+        </details>
       )}
     </article>
   );

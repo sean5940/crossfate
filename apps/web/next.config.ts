@@ -9,6 +9,7 @@ const nextConfig: NextConfig = {
     "@crossfate/engines",
     "@crossfate/axes",
     "@crossfate/match",
+    "@crossfate/narrate",
   ],
 };
 

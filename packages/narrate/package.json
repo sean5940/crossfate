@@ -10,7 +10,8 @@
   },
   "dependencies": {
     "@crossfate/engines": "workspace:*",
-    "@crossfate/axes": "workspace:*"
+    "@crossfate/axes": "workspace:*",
+    "@crossfate/match": "workspace:*"
   },
   "scripts": {
     "test": "vitest run"
