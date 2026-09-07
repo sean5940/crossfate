@@ -29,6 +29,26 @@ Vercel 같은 곳에 올리면 디스크가 요청마다 초기화되므로 파�
 4. 데이터베이스 비밀번호를 정한다. 이건 따로 쓸 일이 없지만 어딘가 적어 둔다.
 5. 만들어지는 데 1분쯤 걸린다.
 
+## 붙여 본 기록
+
+이 저장소는 이미 한 번 붙였다. 그때 알게 된 것을 적어 둔다.
+
+- 명령줄 도구는 브라우저를 띄울 수 없는 자리에서 `supabase login` 이 통하지 않는다. `--token` 이나 `SUPABASE_ACCESS_TOKEN` 을 줘야 한다.
+- 표는 대시보드에 들어가지 않고도 만들 수 있다. 관리 API 의 `/database/query` 에 SQL 을 그대로 보내면 된다.
+- 비밀 열쇠는 `supabase projects api-keys` 로 보면 가려져 나온다. `--reveal` 을 붙여야 전체가 나온다.
+
+```bash
+export SUPABASE_ACCESS_TOKEN=<개인 접근 토큰>
+supabase projects list                       # 프로젝트 참조 아이디 확인
+
+curl -X POST "https://api.supabase.com/v1/projects/<ref>/database/query" \
+  -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  --data-binary @<schema.sql 을 감싼 JSON>
+
+supabase projects api-keys --project-ref <ref> --reveal --output json
+```
+
 ## 2. 표 만들기
 
 1. 왼쪽 메뉴에서 `SQL Editor` 를 연다.

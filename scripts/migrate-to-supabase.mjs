@@ -30,9 +30,14 @@ async function loadEnv() {
 await loadEnv();
 
 const url = process.env.SUPABASE_URL;
-const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+// 새 프로젝트는 sb_secret_ 로 시작하는 열쇠를, 예전 프로젝트는
+// service_role JWT 를 준다. 둘 다 받되 새 이름을 먼저 본다.
+const key =
+  process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY;
 if (!url || !key) {
-  console.error("SUPABASE_URL 과 SUPABASE_SERVICE_ROLE_KEY 가 있어야 합니다.");
+  console.error(
+    "SUPABASE_URL 과 비밀 열쇠(SUPABASE_SECRET_KEY)가 있어야 합니다.",
+  );
   process.exit(1);
 }
 
