@@ -55,3 +55,6 @@ pnpm-debug.log*
 # Next 가 자동 생성하는 에이전트 규칙 파일
 apps/web/AGENTS.md
 apps/web/CLAUDE.md
+
+# MCP 설정. 접근 토큰이 들어가므로 올리지 않는다
+.mcp.json

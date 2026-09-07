@@ -47,7 +47,7 @@ cp apps/web/.env.example apps/web/.env.local
 # SUPABASE_URL 과 SUPABASE_SERVICE_ROLE_KEY 를 채우면 Supabase 를 쓴다
 ```
 
-표는 `supabase/schema.sql` 에 있다. Supabase 대시보드의 SQL 편집기에 붙여 넣으면 된다.
+표는 `supabase/schema.sql` 에 있다. 절차는 [Supabase 붙이기](docs/supabase-setup.md) 에 적었고, 붙인 뒤에는 `node scripts/check-db.mjs` 로 확인한다.
 
 서비스 열쇠는 행 수준 보안을 넘어서므로 서버에서만 쓴다. 이름 앞에 `NEXT_PUBLIC_` 을 붙이면 브라우저로 새어 나간다.
 
@@ -94,6 +94,7 @@ docs/
 | [설계 스펙](docs/superpowers/specs/2026-09-06-crossfate-design.md) | 판정 축, 궁합, 공유, 아키텍처 |
 | [경쟁 분석](docs/research/2026-09-06-competitor-analysis.md) | horasat.sowonary, horasat.kr, asktian 조사 |
 | [일러스트 제작 안내](docs/illustration-brief.md) | 유형 서른두 장의 프롬프트와 규격 |
+| [Supabase 붙이기](docs/supabase-setup.md) | 프로젝트 만들기부터 확인까지 |
 
 ## 화면
 
