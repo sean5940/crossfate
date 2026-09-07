@@ -5,12 +5,16 @@ import { notFound } from "next/navigation";
 import { crossRead } from "@crossfate/axes";
 import { SYSTEM_LABELS, computeAll } from "@crossfate/engines";
 import {
+  PRODUCTS,
+  buildLuckReport,
   buildProfile,
   lifeChapters,
   luckChapters,
   luckyItems,
   thisYearLine,
 } from "@crossfate/narrate";
+
+import { unlockReport } from "@/app/actions";
 
 import { DomainSectionView } from "@/components/DomainSection";
 import {
@@ -21,7 +25,10 @@ import {
   SeenVsReal,
   StatBoard,
 } from "@/components/FortunePanels";
+import { Paywall } from "@/components/Paywall";
+import { LuckReportView } from "@/components/PremiumReports";
 import { ShareBar } from "@/components/ShareBar";
+import { findPurchase, paymentAdapter } from "@/lib/purchase";
 import { getReading } from "@/lib/store";
 
 /** 개인 결과는 검색에 잡히면 안 된다. 남의 결과가 색인되는 건 사고다. */
@@ -45,6 +52,12 @@ export default async function ResultPage({
   const lucky = luckyItems(readings);
   const chapters = lifeChapters(readings);
   const luck = luckChapters(readings);
+
+  // 유료 리포트는 성별을 받아 열 해 흐름을 계산할 수 있을 때만 존재한다.
+  const luckReport = buildLuckReport(readings);
+  const purchase = await findPurchase("luck-deep", id);
+  const unlocked = purchase !== null;
+  const adapter = paymentAdapter();
 
   // 성격, 재물, 애정, 직업 순으로 놓고 시기는 인생 흐름 뒤에 붙인다.
   const ordered = ["A", "B", "C", "D"]
@@ -114,6 +127,21 @@ export default async function ResultPage({
       )}
 
       <LuckyPanel lucky={lucky} />
+
+      {/* 열 해 흐름을 계산할 수 있을 때만 상세 리포트를 판다. 성별을 받지
+          못했으면 팔 물건 자체가 없다. */}
+      {luckReport &&
+        (unlocked ? (
+          <LuckReportView report={luckReport} settled={purchase?.settled ?? false} />
+        ) : (
+          <Paywall
+            product={PRODUCTS["luck-deep"]}
+            targetId={id}
+            action={unlockReport}
+            notice={adapter.notice}
+            live={adapter.live}
+          />
+        ))}
 
       {/* 계산 근거는 맨 뒤에 접어둔다. 신뢰를 위한 것이지 읽을거리가 아니다. */}
       <details className="mt-12">

@@ -5,10 +5,20 @@ import { notFound } from "next/navigation";
 import { crossRead } from "@crossfate/axes";
 import { computeAll } from "@crossfate/engines";
 import { matchRead } from "@crossfate/match";
-import { buildMatchProfile, buildProfile } from "@crossfate/narrate";
+import {
+  PRODUCTS,
+  buildMatchProfile,
+  buildMatchReport,
+  buildProfile,
+} from "@crossfate/narrate";
+
+import { unlockReport } from "@/app/actions";
 
 import { MatchCard } from "@/components/MatchCard";
 import { AdvicePanel, MatchHero, PeopleStrip } from "@/components/MatchPanels";
+import { Paywall } from "@/components/Paywall";
+import { MatchReportView } from "@/components/PremiumReports";
+import { findPurchase, paymentAdapter } from "@/lib/purchase";
 import { getMatch, getReading } from "@/lib/store";
 
 export const metadata: Metadata = {
@@ -31,14 +41,28 @@ export default async function MatchPage({
   const nameA = a.nickname ?? "먼저 본 사람";
   const nameB = b.nickname ?? "나중에 본 사람";
 
-  const crossA = crossRead(computeAll(a.input));
-  const crossB = crossRead(computeAll(b.input));
+  const readingsA = computeAll(a.input);
+  const readingsB = computeAll(b.input);
+  const crossA = crossRead(readingsA);
+  const crossB = crossRead(readingsB);
   const reading = matchRead(crossA, crossB);
 
   const profile = buildMatchProfile(
     reading,
     { name: nameA, profile: buildProfile(crossA, a.nickname) },
     { name: nameB, profile: buildProfile(crossB, b.nickname) },
+  );
+
+  const purchase = await findPurchase("match-deep", id);
+  const adapter = paymentAdapter();
+  const detail = buildMatchReport(
+    [...profile.strengths, ...profile.ordinary, ...profile.frictions, ...profile.neutral],
+    crossA,
+    crossB,
+    readingsA,
+    readingsB,
+    nameA,
+    nameB,
   );
 
   return (
@@ -115,6 +139,18 @@ export default async function MatchPage({
             ))}
           </div>
         </section>
+      )}
+
+      {purchase ? (
+        <MatchReportView report={detail} settled={purchase.settled} />
+      ) : (
+        <Paywall
+          product={PRODUCTS["match-deep"]}
+          targetId={id}
+          action={unlockReport}
+          notice={adapter.notice}
+          live={adapter.live}
+        />
       )}
 
       <div className="mt-14 flex gap-2">

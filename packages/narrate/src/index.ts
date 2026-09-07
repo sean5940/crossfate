@@ -8,4 +8,6 @@ export * from "./fortune";
 export * from "./josa";
 export * from "./matchCopy";
 export * from "./matchProfile";
+export * from "./products";
+export * from "./premium";
 export { COPY_BOOK } from "./copy";

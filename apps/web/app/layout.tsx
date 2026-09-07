@@ -35,7 +35,16 @@ export default function RootLayout({
               처음으로
             </Link>
             <Link href="/birth" className="hover:text-[var(--color-gold)]">
-              내 결과 보기
+              내 운세 보기
+            </Link>
+            <Link href="/legal/terms" className="hover:text-[var(--color-gold)]">
+              이용약관
+            </Link>
+            <Link href="/legal/privacy" className="hover:text-[var(--color-gold)]">
+              개인정보처리방침
+            </Link>
+            <Link href="/legal/refund" className="hover:text-[var(--color-gold)]">
+              취소·환불 정책
             </Link>
           </nav>
           <p className="mt-4 text-center text-[11px] leading-relaxed text-[var(--color-muted)]">

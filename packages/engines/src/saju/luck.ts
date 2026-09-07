@@ -5,18 +5,16 @@
  * 크게 쓰는 도구인데, 진행 방향이 성별로 갈려서 성별을 받지 못하면 계산할
  * 수 없다.
  *
- * 절입일은 근사표를 쓰므로 시작 나이가 한 살 어긋날 수 있다. 경계에 걸린
- * 사람에게는 그만큼 오차가 있다.
+ * 절입일은 태양 황경으로 직접 구한다. 처음에는 근사표를 썼는데 절기가
+ * 해마다 하루씩 움직여서 경계에 태어난 사람은 시작 나이가 밀렸다.
  */
 
-import { julianDayNumber } from "../julian";
+import { daysToTerm } from "../solarTerms";
 import type { Gender } from "../types";
 import {
   BRANCHES,
   STEMS,
-  TERM_START,
   monthPillar,
-  solarTermIndex,
   stemPolarity,
   yearPillar,
   type Pillar,
@@ -34,19 +32,14 @@ export function luckDirection(yearStem: Stem, gender: Gender): 1 | -1 {
   return yangYear === male ? 1 : -1;
 }
 
-/** 절기 인덱스가 가리키는 절입일의 율리우스일. */
-function termJdn(year: number, termIdx: number): number {
-  const t = TERM_START[((termIdx % 12) + 12) % 12]!;
-  // 축월의 소한은 해가 바뀐 1월에 든다.
-  const y = t.month === 1 ? year + 1 : year;
-  return julianDayNumber(y, t.month, t.day);
-}
-
 /**
  * 대운이 시작되는 나이.
  *
  * 순행이면 다음 절입일까지, 역행이면 앞선 절입일까지의 날수를 센 뒤 셋으로
  * 나눈다. 사흘을 한 해로 치는 오랜 셈법이다.
+ *
+ * 절입일은 태양 황경으로 직접 구한다. 근사표를 쓰면 절기가 해마다 하루씩
+ * 움직이는 것을 담지 못해 시작 나이가 한 살 밀린다.
  */
 export function luckStartAge(
   year: number,
@@ -54,17 +47,7 @@ export function luckStartAge(
   day: number,
   direction: 1 | -1,
 ): number {
-  const birth = julianDayNumber(year, month, day);
-  const termIdx = solarTermIndex(month, day);
-
-  // 1월생은 앞선 절기가 지난해에 든다.
-  const baseYear = month === 1 ? year - 1 : year;
-
-  const days =
-    direction === 1
-      ? termJdn(baseYear, termIdx + 1) - birth
-      : birth - termJdn(baseYear, termIdx);
-
+  const days = daysToTerm(year, month, day, direction);
   return Math.max(1, Math.round(Math.abs(days) / 3));
 }
 

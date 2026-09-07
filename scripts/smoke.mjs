@@ -193,6 +193,57 @@ try {
   check("요일 자료를 표로 싣는다",
     guide.includes("요일마다 정해진 것들") && guide.includes("수요일(밤)"));
 
+  console.log("\n[8-4] 유료 리포트");
+  await page.goto(resultUrl, { waitUntil: "networkidle" });
+  const locked = await page.locator("main").innerText();
+  check("무료 결과 뒤에 상세 리포트를 안내한다",
+    locked.includes("인생 흐름 상세 리포트") && locked.includes("4,900원"));
+  check("무료로 이미 본 것을 나란히 밝힌다",
+    locked.includes("무료로 이미 보신 것"));
+  check("청약철회 제한을 미리 알린다",
+    locked.includes("청약철회가 제한됩니다"));
+  // 결제 수단이 없는 동안 그 사실을 숨기지 않는다.
+  check("결제 수단이 없다는 것을 밝힌다",
+    locked.includes("아직 결제 수단이 연결되지 않았습니다"));
+
+  await page.getByRole("button", { name: /리포트 열어보기|결제하고 열어보기|여는 중/ }).click();
+  await page.waitForTimeout(2500);
+  const unlockedReport = await page.locator("main").innerText();
+  check("열면 구간별 상세가 나온다",
+    unlockedReport.includes("열 해 단위 흐름 상세") &&
+      unlockedReport.includes("이 구간에 할 것"));
+  check("값을 받지 않았음을 리포트에도 남긴다",
+    unlockedReport.includes("값을 받지 않았습니다"));
+
+  console.log("\n[8-5] 약관과 정책");
+  for (const [slug, title] of [
+    ["terms", "이용약관"],
+    ["privacy", "개인정보처리방침"],
+    ["refund", "취소·환불 정책"],
+  ]) {
+    await page.goto(`${BASE}/legal/${slug}`, { waitUntil: "networkidle" });
+    const legal = await page.locator("main").innerText();
+    check(`${title} 페이지가 열린다`, legal.includes(title));
+  }
+  const refund = await page.locator("main").innerText();
+  check("사업자 정보가 아직 없다는 것을 밝힌다",
+    refund.includes("아직 사업자 등록과"));
+
+  console.log("\n[8-6] 체계 비교와 유형 페이지");
+  await page.goto(`${BASE}/compare/saju-vs-thai`, { waitUntil: "networkidle" });
+  const compare = await page.locator("main").innerText();
+  check("비교 페이지가 열린다",
+    compare.includes("무엇이 다른가") && compare.includes("한눈에 견주기"));
+  check("함께 보면 무엇이 나오는지 적는다", compare.includes("함께 보면"));
+
+  await page.goto(`${BASE}/type/${encodeURIComponent("새벽의-제비")}`, {
+    waitUntil: "networkidle",
+  });
+  const typePage = await page.locator("main").innerText();
+  check("유형 페이지가 열린다", typePage.includes("새벽의 제비"));
+  check("유형 페이지에 영역별 풀이가 있다",
+    ["타고난 성격", "재물운", "애정운", "직업운"].every((s) => typePage.includes(s)));
+
   console.log("\n[8-3] 접힘 안의 근거");
   // 해설 페이지를 거쳤으니 결과 화면으로 돌아온다. 영역 접힘 안에 축
   // 접힘이 또 들어 있어 한 번 눌러서는 안쪽까지 열리지 않는다.

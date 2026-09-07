@@ -7,6 +7,7 @@
 
 export * from "./types";
 export * from "./julian";
+export * from "./solarTerms";
 export * from "./lunar";
 
 export { computeSaju, type SajuRaw, type StageReading, type LifeStage } from "./saju/index";

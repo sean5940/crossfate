@@ -1,8 +1,16 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
+import { findProduct } from "@crossfate/narrate";
+
 import { parseBirthFields } from "@/lib/parse";
+import {
+  isUnlocked,
+  paymentAdapter,
+  recordPurchase,
+} from "@/lib/purchase";
 import { saveMatch, saveReading } from "@/lib/store";
 
 export interface FormState {
@@ -41,6 +49,45 @@ export async function createReading(
  *
  * 초대한 쪽은 이미 저장돼 있으므로 아이디만 받아 짝을 짓는다.
  */
+/**
+ * 유료 리포트를 연다.
+ *
+ * 결제대행사가 붙기 전이라 지금은 돈을 받지 않는다. 어댑터가 그 사실을
+ * 알려주고, 구매 기록에도 실제 결제가 아니었음을 남긴다.
+ */
+export async function unlockReport(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const productId = String(formData.get("productId") ?? "");
+  const targetId = String(formData.get("targetId") ?? "").trim();
+
+  const product = findProduct(productId);
+  if (!product || !targetId) {
+    return { error: "상품 정보가 올바르지 않습니다." };
+  }
+
+  if (await isUnlocked(product.id, targetId)) {
+    revalidatePath("/");
+    return {};
+  }
+
+  const adapter = paymentAdapter();
+  const result = await adapter.charge({
+    productId: product.id,
+    targetId,
+    amount: product.price,
+  });
+
+  if (!result.ok) {
+    return { error: result.reason };
+  }
+
+  await recordPurchase(product.id, targetId, result.transactionId, adapter.live);
+  revalidatePath("/");
+  return {};
+}
+
 export async function createMatch(
   _prev: FormState,
   formData: FormData,
