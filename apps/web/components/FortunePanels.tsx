@@ -5,13 +5,17 @@ import type {
   Profile,
 } from "@crossfate/narrate";
 
+import { TypeArt } from "./TypeArt";
+
 /** 결과의 첫 화면. 정체성과 타고난 기운을 먼저 준다. */
 export function ProfileHero({
   profile,
   lucky,
+  artAvailable,
 }: {
   profile: Profile;
   lucky: LuckyItems;
+  artAvailable: boolean;
 }) {
   return (
     <section className="overflow-hidden rounded-3xl border border-[var(--color-line)] bg-gradient-to-b from-[var(--color-card)] to-[var(--color-ink-soft)]">
@@ -19,7 +23,19 @@ export function ProfileHero({
         <p className="font-display text-[11px] tracking-[0.35em] text-[var(--color-gold)]/70">
           당신의 결
         </p>
-        <h2 className="mt-3 font-display text-4xl font-bold leading-tight text-[var(--color-gold-soft)]">
+
+        {/* 문양은 축 조합에서 나온다. 같은 유형이면 언제나 같은 모양이다. */}
+        <div className="mt-5 flex justify-center">
+          <TypeArt
+            art={profile.typeArt}
+            spec={profile.emblem}
+            name={profile.typeName}
+            size={170}
+            available={artAvailable}
+          />
+        </div>
+
+        <h2 className="mt-4 text-center font-display text-4xl font-bold leading-tight text-[var(--color-gold-soft)]">
           {profile.typeName}
         </h2>
         <p className="mt-4 text-[15px] leading-relaxed">{profile.typeLine}</p>

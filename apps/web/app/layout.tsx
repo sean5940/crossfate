@@ -3,7 +3,15 @@ import Link from "next/link";
 
 import "./globals.css";
 
+/**
+ * 공유했을 때 그림이 뜨려면 주소가 절대 경로여야 한다. 배포 주소를 환경
+ * 변수로 받고, 없으면 개발 서버를 쓴다.
+ */
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: "교차운세 - 네 체계가 한 사람을 읽습니다",
   description:
     "생년월일 하나를 사주, 태국 점성술, 서양 점성술, 수비학에 통과시켜 나란히 봅니다. 체계들이 엇갈리면 엇갈린다고 말합니다.",

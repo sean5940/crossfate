@@ -16,6 +16,7 @@ import { SYSTEM_LABELS, type SystemId } from "@crossfate/engines";
 
 import { COPY_BOOK } from "./copy";
 import { domainCopy, domainNuance } from "./domainCopy";
+import { emblemFor, type EmblemSpec } from "./emblem";
 import { withJosa } from "./josa";
 import { typeNameFor } from "./typeNames";
 import type { DirectionCopy } from "./types";
@@ -59,6 +60,10 @@ export interface DomainSection {
 export interface Profile {
   /** 유형 이름. 결과 화면의 첫 줄이 된다. */
   typeName: string;
+  /** 유형 문양. 축 조합에서 나오므로 같은 유형이면 같은 모양이다. */
+  emblem: EmblemSpec;
+  /** 유형 그림 파일 이름. 파일이 없으면 문양이 대신 나온다. */
+  typeArt: string;
   /** 유형을 한 문장으로 설명한 것. */
   typeLine: string;
   /** 네 체계가 한목소리인 비율. */
@@ -225,6 +230,8 @@ export function buildProfile(cross: CrossReading, nickname?: string): Profile {
 
   return {
     typeName,
+    emblem: emblemFor(key),
+    typeArt: type.art,
     typeLine,
     agreementScore,
     stats,

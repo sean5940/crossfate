@@ -1,0 +1,201 @@
+import { ImageResponse } from "next/og";
+
+import { crossRead } from "@crossfate/axes";
+import { computeAll } from "@crossfate/engines";
+import { buildProfile, luckyItems } from "@crossfate/narrate";
+
+import { getReading } from "@/lib/store";
+
+export const size = { width: 1200, height: 630 };
+export const contentType = "image/png";
+export const alt = "교차운세 결과";
+
+/**
+ * 결과를 공유했을 때 뜨는 그림.
+ *
+ * 카카오톡이나 메시지에 링크를 붙였을 때 썸네일이 없으면 클릭률이 무너진다.
+ * 링크가 아니라 결과가 보여야 한다.
+ *
+ * 이 그림은 Satori 로 그려지는데 SVG 요소를 제한적으로만 다룬다. 그래서
+ * 화면에 쓰는 문양 컴포넌트를 그대로 쓰지 않고 같은 값으로 사각형과 원을
+ * 배치해 비슷한 인상을 만든다.
+ */
+export default async function OgImage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const stored = await getReading(id);
+
+  if (!stored) {
+    return new ImageResponse(
+      (
+        <div
+          style={{
+            width: "100%",
+            height: "100%",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            background: "#0d0f16",
+            color: "#d8b26a",
+            fontSize: 48,
+          }}
+        >
+          교차운세
+        </div>
+      ),
+      size,
+    );
+  }
+
+  const readings = computeAll(stored.input);
+  const profile = buildProfile(crossRead(readings), stored.nickname);
+  const lucky = luckyItems(readings);
+  const { hue, rays, outward } = profile.emblem;
+
+  const accent = `hsl(${hue} 70% 62%)`;
+  const soft = `hsl(${hue} 60% 45%)`;
+
+  return new ImageResponse(
+    (
+      <div
+        style={{
+          width: "100%",
+          height: "100%",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
+          padding: "0 80px",
+          background: "#0d0f16",
+          backgroundImage: `radial-gradient(circle at 78% 42%, ${soft}44 0%, transparent 55%)`,
+          color: "#e8e6e1",
+          fontFamily: "sans-serif",
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", gap: 56 }}>
+          <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
+            <div
+              style={{
+                fontSize: 22,
+                letterSpacing: 10,
+                color: "#d8b26a",
+                opacity: 0.75,
+              }}
+            >
+              CROSSFATE
+            </div>
+
+            <div
+              style={{
+                marginTop: 22,
+                fontSize: 76,
+                fontWeight: 700,
+                color: "#f0dcb0",
+                lineHeight: 1.1,
+              }}
+            >
+              {profile.typeName}
+            </div>
+
+            <div
+              style={{
+                marginTop: 20,
+                fontSize: 30,
+                color: "#8d93a5",
+                lineHeight: 1.4,
+              }}
+            >
+              {/* Satori 는 자식이 여럿인 상자에 display 를 요구한다.
+                  글과 값을 섞지 말고 한 문자열로 만들어 넘긴다. */}
+              {`${lucky.dayLabel}에 태어난 ${lucky.keyword}의 기운`}
+            </div>
+
+            <div style={{ display: "flex", gap: 14, marginTop: 34 }}>
+              {[lucky.dayLabel, lucky.planet, `행운의 색 ${lucky.color}`].map(
+                (chip) => (
+                  <div
+                    key={chip}
+                    style={{
+                      display: "flex",
+                      padding: "10px 20px",
+                      borderRadius: 999,
+                      border: "1px solid #2a3042",
+                      background: "#151824",
+                      fontSize: 24,
+                      color: "#8d93a5",
+                    }}
+                  >
+                    {chip}
+                  </div>
+                ),
+              )}
+            </div>
+          </div>
+
+          {/* 문양. 갈래를 회전한 막대로 흉내 낸다. */}
+          <div
+            style={{
+              display: "flex",
+              position: "relative",
+              width: 300,
+              height: 300,
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            {Array.from({ length: rays }, (_, i) => {
+              const angle = (360 / rays) * i;
+              const offset = outward ? 92 : 62;
+              return (
+                <div
+                  key={i}
+                  style={{
+                    position: "absolute",
+                    width: 4,
+                    height: outward ? 56 : 44,
+                    borderRadius: 4,
+                    background: accent,
+                    opacity: i % 2 === 0 ? 0.95 : 0.5,
+                    transform: `rotate(${angle}deg) translateY(-${offset}px)`,
+                  }}
+                />
+              );
+            })}
+            <div
+              style={{
+                position: "absolute",
+                width: 128,
+                height: 128,
+                borderRadius: 999,
+                border: `4px solid ${accent}`,
+              }}
+            />
+            <div
+              style={{
+                position: "absolute",
+                width: 66,
+                height: 66,
+                borderRadius: 999,
+                background: accent,
+                opacity: 0.5,
+              }}
+            />
+          </div>
+        </div>
+
+        <div
+          style={{
+            marginTop: 52,
+            fontSize: 24,
+            color: "#8d93a5",
+          }}
+        >
+          사주 · 태국 점성술 · 서양 점성술 · 수비학으로 함께 봤습니다
+        </div>
+      </div>
+    ),
+    size,
+  );
+}

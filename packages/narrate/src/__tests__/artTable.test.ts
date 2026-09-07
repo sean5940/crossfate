@@ -1,0 +1,33 @@
+import { describe, expect, it } from "vitest";
+
+import { emblemFor } from "../emblem";
+import { TYPE_NAMES } from "../typeNames";
+
+/**
+ * 그림 제작 안내 문서의 표를 코드에서 뽑는다.
+ *
+ * 문서에 색을 손으로 적으면 코드와 어긋난다. 이 테스트가 실제 값을 찍어
+ * 주므로 문서를 갱신할 때 그대로 옮기면 된다.
+ */
+describe("그림 제작 표", () => {
+  it("유형마다 그림 파일 이름이 있다", () => {
+    for (const [key, t] of Object.entries(TYPE_NAMES)) {
+      expect(t.art, key).toMatch(/^[a-z-]+\.png$/);
+    }
+  });
+
+  it("그림 파일 이름이 겹치지 않는다", () => {
+    const arts = Object.values(TYPE_NAMES).map((t) => t.art);
+    expect(new Set(arts).size).toBe(arts.length);
+  });
+
+  it("표를 찍어 둔다", () => {
+    const rows = Object.entries(TYPE_NAMES).map(([key, t]) => {
+      const { hue } = emblemFor(key);
+      return `| \`${t.art}\` | ${t.name} | hsl(${hue} 70% 62%) |`;
+    });
+    // 문서를 갱신할 때 여기 출력을 옮긴다.
+    console.log(rows.join("\n"));
+    expect(rows).toHaveLength(32);
+  });
+});

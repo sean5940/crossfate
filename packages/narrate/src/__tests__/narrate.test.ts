@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { matchRead } from "@crossfate/match";
 
 import { COPY_BOOK } from "../copy";
+import { emblemFor } from "../emblem";
 import { hasFinalConsonant, withJosa } from "../josa";
 import { narrateMatch } from "../matchCopy";
 import { buildMatchProfile } from "../matchProfile";
@@ -60,6 +61,39 @@ describe("서술문 사전", () => {
         expect(text.includes(word), `${axis.id}에 "${word}" 노출`).toBe(false);
       }
     }
+  });
+});
+
+describe("유형 문양", () => {
+  // 그림을 그릴 수단이 없어 축 조합에서 문양을 만든다. 서른두 가지가
+  // 서로 다르게 보여야 유형마다 얼굴이 생긴다.
+  it("서른두 가지 문양이 모두 다르다", () => {
+    const specs = TYPE_KEYS.map((k) => JSON.stringify(emblemFor(k)));
+    expect(new Set(specs).size).toBe(32);
+  });
+
+  it("색이 서로 겹치지 않는다", () => {
+    const hues = TYPE_KEYS.map((k) => emblemFor(k).hue);
+    expect(new Set(hues).size).toBe(32);
+  });
+
+  it("같은 유형이면 언제나 같은 문양이 나온다", () => {
+    const key = TYPE_KEYS[0]!;
+    expect(emblemFor(key)).toEqual(emblemFor(key));
+  });
+
+  it("축이 하나만 달라도 문양이 바뀐다", () => {
+    const a = emblemFor("발산-순환-속전-확장-만기");
+    const b = emblemFor("축적-순환-속전-확장-만기");
+    expect(a.outward).not.toBe(b.outward);
+    expect(a.hue).not.toBe(b.hue);
+  });
+
+  it("프로필에 문양이 담긴다", () => {
+    const p = profileOf(SAMPLES[0]!);
+    expect(p.emblem.hue).toBeGreaterThanOrEqual(0);
+    expect(p.emblem.hue).toBeLessThan(360);
+    expect(p.emblem.rays).toBeGreaterThan(0);
   });
 });
 

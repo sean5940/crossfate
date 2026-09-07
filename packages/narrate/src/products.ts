@@ -6,7 +6,8 @@
  * 것이어야 하고, 사지 않아도 서비스가 온전히 쓸모 있어야 한다.
  *
  * 가격은 고민 없이 긁을 수 있는 자리에 둔다. 마진이 아니라 사람 수로 버는
- * 구조다.
+ * 구조다. 참고한 서비스들은 1,900원에서 6,900원 사이를 받는데, 우리는 아직
+ * 아무도 이 서비스를 모르므로 그보다 낮은 자리에서 시작한다.
  */
 
 export type ProductId = "match-deep" | "luck-deep";
@@ -32,8 +33,8 @@ export const PRODUCTS: Record<ProductId, Product> = {
     id: "match-deep",
     name: "연인 궁합 상세 리포트",
     tagline: "두 사람이 어디서 부딪히고 언제 편해지는지",
-    price: 1900,
-    priceLabel: "1,900원 (부가세 포함)",
+    price: 1000,
+    priceLabel: "1,000원 (부가세 포함)",
     includes: [
       "여섯 축을 하나씩 깊게 푼 해설",
       "두 사람의 시기가 어떻게 맞물리는지",
@@ -52,8 +53,8 @@ export const PRODUCTS: Record<ProductId, Product> = {
     id: "luck-deep",
     name: "인생 흐름 상세 리포트",
     tagline: "열 해 단위 구간마다 무엇이 오고 무엇을 해야 하는지",
-    price: 4900,
-    priceLabel: "4,900원 (부가세 포함)",
+    price: 1000,
+    priceLabel: "1,000원 (부가세 포함)",
     includes: [
       "여덟 구간을 하나씩 푼 해설",
       "구간마다 재물과 관계와 일이 어떻게 움직이는지",

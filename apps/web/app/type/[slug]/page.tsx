@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { TYPE_NAMES, domainCopy } from "@crossfate/narrate";
+import { TYPE_NAMES, domainCopy, emblemFor } from "@crossfate/narrate";
+
+import { TypeArt } from "@/components/TypeArt";
+import { hasTypeArt } from "@/lib/typeArt";
 
 /** 이름을 주소에 넣을 수 있는 형태로 바꾼다. */
 function toSlug(name: string): string {
@@ -75,10 +78,21 @@ export default async function TypePage({
       </Link>
 
       <p className="mt-4 text-[13px] text-[var(--color-muted)]">교차운세 유형</p>
-      <h1 className="mt-2 font-display text-4xl font-bold text-[var(--color-gold-soft)]">
+
+      <div className="mt-5 flex justify-center">
+        <TypeArt
+          art={found.type.art}
+          spec={emblemFor(found.key)}
+          name={found.type.name}
+          size={180}
+          available={hasTypeArt(found.type.art)}
+        />
+      </div>
+
+      <h1 className="mt-4 text-center font-display text-4xl font-bold text-[var(--color-gold-soft)]">
         {found.type.name}
       </h1>
-      <p className="mt-3 text-[16px] leading-relaxed">{found.type.blurb}</p>
+      <p className="mt-3 text-center text-[16px] leading-relaxed">{found.type.blurb}</p>
 
       {sections.map((s) => (
         <section key={s.id} className="mt-12">

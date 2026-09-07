@@ -30,6 +30,7 @@ import { LuckReportView } from "@/components/PremiumReports";
 import { ShareBar } from "@/components/ShareBar";
 import { findPurchase, paymentAdapter } from "@/lib/purchase";
 import { getReading } from "@/lib/store";
+import { hasTypeArt } from "@/lib/typeArt";
 
 /** 개인 결과는 검색에 잡히면 안 된다. 남의 결과가 색인되는 건 사고다. */
 export const metadata: Metadata = {
@@ -74,7 +75,11 @@ export default async function ResultPage({
         생년월일로 본 나의 운세
       </h1>
 
-      <ProfileHero profile={profile} lucky={lucky} />
+      <ProfileHero
+        profile={profile}
+        lucky={lucky}
+        artAvailable={hasTypeArt(profile.typeArt)}
+      />
 
       {!stored.input.time && (
         <p className="mt-4 rounded-xl border border-[var(--color-majority)]/30 bg-[var(--color-majority)]/10 px-4 py-3 text-[12px] leading-relaxed text-[var(--color-majority)]">

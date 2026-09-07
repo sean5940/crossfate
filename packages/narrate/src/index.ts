@@ -3,6 +3,7 @@
 export * from "./types";
 export * from "./profile";
 export * from "./typeNames";
+export * from "./emblem";
 export * from "./domainCopy";
 export * from "./fortune";
 export * from "./josa";

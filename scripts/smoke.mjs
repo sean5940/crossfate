@@ -197,7 +197,7 @@ try {
   await page.goto(resultUrl, { waitUntil: "networkidle" });
   const locked = await page.locator("main").innerText();
   check("무료 결과 뒤에 상세 리포트를 안내한다",
-    locked.includes("인생 흐름 상세 리포트") && locked.includes("4,900원"));
+    locked.includes("인생 흐름 상세 리포트") && locked.includes("1,000원"));
   check("무료로 이미 본 것을 나란히 밝힌다",
     locked.includes("무료로 이미 보신 것"));
   check("청약철회 제한을 미리 알린다",
