@@ -1,0 +1,129 @@
+/**
+ * 파일 저장소.
+ *
+ * Supabase 설정이 없을 때 쓴다. 계정 없이도 서비스를 돌려볼 수 있어야 해서
+ * 남겨 둔다. 여러 사람이 동시에 쓰는 자리에는 맞지 않는다.
+ */
+
+import { randomBytes } from "node:crypto";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+
+import type { BirthInput } from "@crossfate/engines";
+import type { ProductId } from "@crossfate/narrate";
+
+import type { Purchase, Store, StoredMatch, StoredReading } from "./types";
+import { newId } from "./types";
+
+const DATA_DIR = path.join(process.cwd(), ".data");
+const FILE = path.join(DATA_DIR, "store.json");
+
+interface Database {
+  readings: Record<string, StoredReading>;
+  matches: Record<string, StoredMatch>;
+  purchases: Record<string, Purchase>;
+}
+
+const EMPTY: Database = { readings: {}, matches: {}, purchases: {} };
+
+async function load(): Promise<Database> {
+  for (const file of [FILE, path.join(DATA_DIR, "readings.json")]) {
+    try {
+      const parsed = JSON.parse(await readFile(file, "utf8")) as Partial<Database>;
+      return {
+        readings: parsed.readings ?? {},
+        matches: parsed.matches ?? {},
+        purchases: parsed.purchases ?? {},
+      };
+    } catch {
+      // 다음 후보를 본다. 예전 이름으로 저장된 파일도 받아들인다.
+    }
+  }
+  return { ...EMPTY };
+}
+
+async function save(db: Database): Promise<void> {
+  await mkdir(DATA_DIR, { recursive: true });
+  await writeFile(FILE, JSON.stringify(db, null, 2), "utf8");
+}
+
+function purchaseKey(productId: ProductId, targetId: string): string {
+  return `${productId}:${targetId}`;
+}
+
+export function fileStore(): Store {
+  return {
+    kind: "file",
+
+    async saveReading(input: BirthInput, nickname?: string) {
+      const db = await load();
+      const reading: StoredReading = {
+        id: newId(randomBytes(6)),
+        ...(nickname ? { nickname } : {}),
+        input,
+        createdAt: new Date().toISOString(),
+      };
+      db.readings[reading.id] = reading;
+      await save(db);
+      return reading;
+    },
+
+    async getReading(id: string) {
+      return (await load()).readings[id] ?? null;
+    },
+
+    async deleteReading(id: string) {
+      const db = await load();
+      if (!db.readings[id]) return false;
+
+      delete db.readings[id];
+      // 그 결과를 쓴 궁합도 함께 지운다. 한쪽이 없으면 열리지 않는다.
+      for (const [key, m] of Object.entries(db.matches)) {
+        if (m.a === id || m.b === id) delete db.matches[key];
+      }
+      await save(db);
+      return true;
+    },
+
+    async saveMatch(a: string, b: string) {
+      const db = await load();
+      const match: StoredMatch = {
+        id: newId(randomBytes(6)),
+        a,
+        b,
+        createdAt: new Date().toISOString(),
+      };
+      db.matches[match.id] = match;
+      await save(db);
+      return match;
+    },
+
+    async getMatch(id: string) {
+      return (await load()).matches[id] ?? null;
+    },
+
+    async findPurchase(productId: ProductId, targetId: string) {
+      return (await load()).purchases[purchaseKey(productId, targetId)] ?? null;
+    },
+
+    async recordPurchase(
+      productId: ProductId,
+      targetId: string,
+      transactionId: string | null,
+      settled: boolean,
+    ) {
+      const db = await load();
+      const purchase: Purchase = {
+        id: newId(randomBytes(6)),
+        productId,
+        targetId,
+        transactionId,
+        paidAt: new Date().toISOString(),
+        settled,
+      };
+      db.purchases[purchaseKey(productId, targetId)] = purchase;
+      await save(db);
+      return purchase;
+    },
+  };
+}

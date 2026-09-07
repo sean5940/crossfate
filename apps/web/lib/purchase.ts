@@ -8,59 +8,18 @@
  * 개발용 구현은 결제한 척하지 않는다. 결제 화면에서 무엇이 아직 안 되는지
  * 그대로 밝히고, 리포트는 열어 준다. 만들다 만 것을 다 된 것처럼 보이게
  * 하지 않는 편이 낫다.
+ *
+ * 구매 기록을 어디에 두는지는 `lib/db` 가 정한다.
  */
-
-import { randomBytes } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
 
 import type { ProductId } from "@crossfate/narrate";
 
-const DATA_DIR = path.join(process.cwd(), ".data");
-const FILE = path.join(DATA_DIR, "purchases.json");
+import { store } from "./db";
 
-export interface Purchase {
-  id: string;
-  productId: ProductId;
-  /** 무엇에 대한 구매인지. 결과 아이디나 궁합 아이디다. */
-  targetId: string;
-  /** 결제대행사가 준 거래 번호. 개발용 구현에서는 비어 있다. */
-  transactionId: string | null;
-  paidAt: string;
-  /** 결제가 실제로 이뤄졌는가. 개발용 구현에서는 false 다. */
-  settled: boolean;
-}
+export type { Purchase } from "./db";
 
-interface Database {
-  purchases: Record<string, Purchase>;
-}
-
-async function load(): Promise<Database> {
-  try {
-    const text = await readFile(FILE, "utf8");
-    const parsed = JSON.parse(text) as Partial<Database>;
-    return { purchases: parsed.purchases ?? {} };
-  } catch {
-    return { purchases: {} };
-  }
-}
-
-async function save(db: Database): Promise<void> {
-  await mkdir(DATA_DIR, { recursive: true });
-  await writeFile(FILE, JSON.stringify(db, null, 2), "utf8");
-}
-
-/** 구매 열쇠. 같은 사람이 같은 것을 두 번 사지 않게 한다. */
-function keyOf(productId: ProductId, targetId: string): string {
-  return `${productId}:${targetId}`;
-}
-
-export async function findPurchase(
-  productId: ProductId,
-  targetId: string,
-): Promise<Purchase | null> {
-  const db = await load();
-  return db.purchases[keyOf(productId, targetId)] ?? null;
+export async function findPurchase(productId: ProductId, targetId: string) {
+  return store().findPurchase(productId, targetId);
 }
 
 export async function isUnlocked(
@@ -68,6 +27,15 @@ export async function isUnlocked(
   targetId: string,
 ): Promise<boolean> {
   return (await findPurchase(productId, targetId)) !== null;
+}
+
+export async function recordPurchase(
+  productId: ProductId,
+  targetId: string,
+  transactionId: string | null,
+  settled: boolean,
+) {
+  return store().recordPurchase(productId, targetId, transactionId, settled);
 }
 
 /**
@@ -105,24 +73,4 @@ const devAdapter: PaymentAdapter = {
 export function paymentAdapter(): PaymentAdapter {
   // 결제대행사를 붙이면 환경 변수로 갈아끼운다.
   return devAdapter;
-}
-
-export async function recordPurchase(
-  productId: ProductId,
-  targetId: string,
-  transactionId: string | null,
-  settled: boolean,
-): Promise<Purchase> {
-  const db = await load();
-  const purchase: Purchase = {
-    id: randomBytes(6).toString("base64url"),
-    productId,
-    targetId,
-    transactionId,
-    paidAt: new Date().toISOString(),
-    settled,
-  };
-  db.purchases[keyOf(productId, targetId)] = purchase;
-  await save(db);
-  return purchase;
 }

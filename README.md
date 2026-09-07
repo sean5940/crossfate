@@ -31,12 +31,25 @@ corepack pnpm dev          # http://localhost:3000
 ### 검증
 
 ```bash
-corepack pnpm test                        # 단위 테스트 154개
+corepack pnpm test                        # 단위 테스트 171개
 corepack pnpm build                       # 프로덕션 빌드
 node scripts/smoke.mjs http://localhost:3000   # 브라우저 흐름 54개
 ```
 
 연기 테스트는 실제 브라우저를 띄워 랜딩부터 궁합까지 사람이 하는 순서대로 눌러본다. 서버 액션은 클라이언트에서 fetch 로 호출되므로 `curl` 로는 재현되지 않는다. 시스템에 깔린 Chrome 을 먼저 쓰고 없으면 playwright 가 받아둔 브라우저로 물러선다.
+
+## 저장소
+
+Supabase 설정이 있으면 그쪽에 쓰고, 없으면 `.data/` 아래 파일에 쓴다. 계정 없이도 받아서 바로 돌려볼 수 있도록 두 길을 함께 둔다.
+
+```bash
+cp apps/web/.env.example apps/web/.env.local
+# SUPABASE_URL 과 SUPABASE_SERVICE_ROLE_KEY 를 채우면 Supabase 를 쓴다
+```
+
+표는 `supabase/schema.sql` 에 있다. Supabase 대시보드의 SQL 편집기에 붙여 넣으면 된다.
+
+서비스 열쇠는 행 수준 보안을 넘어서므로 서버에서만 쓴다. 이름 앞에 `NEXT_PUBLIC_` 을 붙이면 브라우저로 새어 나간다.
 
 ## 구조
 
@@ -45,7 +58,8 @@ apps/
   web/                Next.js. 화면과 라우팅만.
     app/              라우트와 서버 액션
     components/       결과 패널, 궁합 카드, 입력 폼, 결제 안내
-    lib/              입력 파싱, 저장소, 구매, 해설 자료
+    lib/              입력 파싱, 해설 자료, 구매
+      db/             저장소. 파일과 Supabase 두 구현
 packages/
   engines/            체계별 계산. 순수 함수, 의존성 0.
     saju/  thai/  western/  numerology/  lunar/
@@ -54,6 +68,8 @@ packages/
   narrate/            서술 문장, 유형 이름, 유료 리포트
 scripts/
   smoke.mjs           브라우저 연기 테스트
+supabase/
+  schema.sql          표와 접근 정책
 docs/
 ```
 
@@ -108,7 +124,6 @@ docs/
 
 - 결과 카드 저장 (공유 이미지는 만들었다).
 - 서술 문장을 LLM으로 생성하기. 지금은 판정에 따라 고른 문장을 쓴다.
-- Supabase 연결. 지금은 `.data/` 아래 파일에 저장한다.
 - 실제 결제 연동.
 
 ## 면책
