@@ -42,13 +42,31 @@ Vercel 같은 곳에 올리면 디스크가 요청마다 초기화되므로 파�
 
 ## 3. 열쇠 가져오기
 
+Supabase 에는 성격이 다른 열쇠가 둘 있다. 헷갈리면 곤란해지므로 먼저 정리한다.
+
+| 무엇 | 어디에 쓰나 | 권한 |
+|---|---|---|
+| **프로젝트 API 열쇠** | 서비스가 데이터베이스에 붙을 때 | 그 프로젝트 안에서만 |
+| **개인 접근 토큰** | 대화창이나 명령줄에서 프로젝트를 다룰 때 | 계정 전체 |
+
+지금 필요한 것은 **프로젝트 API 열쇠**다. 개인 접근 토큰은 뒤의 MCP 절에서만 쓴다.
+
 1. 왼쪽 아래 `Project Settings` 를 연다.
-2. `API` 를 고른다.
+2. `API Keys` 를 고른다.
 3. 두 가지를 복사한다.
    - `Project URL`
-   - `service_role` 열쇠 (`anon` 이 아니다)
+   - **비밀 열쇠**
 
-`service_role` 열쇠는 행 수준 보안을 넘어선다. **브라우저로 나가면 안 된다.** 서버에서만 쓴다.
+비밀 열쇠는 프로젝트를 만든 시기에 따라 이름이 다르다.
+
+- 새로 만든 프로젝트: `sb_secret_` 로 시작하는 `Secret key`
+- 예전 프로젝트: `service_role` 이라는 이름의 긴 JWT
+
+두 형식 모두 받아들이지만 새 프로젝트라면 `Secret key` 를 쓴다. `service_role` 형식은 2026년 말에 지원이 끝난다고 공지됐다.
+
+**옆에 있는 `Publishable key`(또는 `anon`)를 가져오면 안 된다.** 그것은 브라우저용이라 행 수준 보안에 막혀 쓰기가 되지 않는다.
+
+비밀 열쇠는 행 수준 보안을 넘어선다. **브라우저로 나가면 안 된다.** 서버에서만 쓴다.
 
 ## 4. 넣기
 
@@ -60,6 +78,12 @@ cp apps/web/.env.example apps/web/.env.local
 
 ```
 SUPABASE_URL=https://xxxxxxxxxxxx.supabase.co
+SUPABASE_SECRET_KEY=sb_secret_...
+```
+
+예전 프로젝트라면 이렇게 쓴다.
+
+```
 SUPABASE_SERVICE_ROLE_KEY=eyJ...
 ```
 
@@ -119,25 +143,42 @@ Supabase 는 MCP 서버를 낸다. 붙여 두면 대화창에서 표를 조회�
 
 ### 붙이는 법
 
-1. [계정 설정의 Access Tokens](https://supabase.com/dashboard/account/tokens) 에서 토큰을 하나 만든다.
-2. 프로젝트 참조 아이디를 확인한다. 대시보드 주소의 `/project/` 뒤에 붙은 문자열이다.
-3. 아래 명령을 돌린다.
+**토큰을 미리 만들 필요가 없다.** MCP 서버가 브라우저를 열어 인증을 받는다. 처음 쓸 때 승인 화면이 한 번 뜬다.
+
+1. 프로젝트 참조 아이디를 확인한다. 대시보드 주소의 `/project/` 뒤에 붙은 문자열이다.
+2. 아래 명령을 돌린다.
 
 ```bash
 claude mcp add supabase \
-  -e SUPABASE_ACCESS_TOKEN=<발급받은 토큰> \
   -- npx -y @supabase/mcp-server-supabase@latest \
      --read-only --project-ref=<프로젝트 참조 아이디>
 ```
 
-4. 대화창을 다시 연다. MCP 서버는 세션이 시작될 때 물리므로 이미 열려 있는 창에서는 바로 쓰이지 않는다.
+3. 대화창을 다시 연다. MCP 서버는 세션이 시작될 때 물리므로 이미 열려 있는 창에서는 바로 쓰이지 않는다.
+
+### 토큰을 직접 만들어야 하는 경우
+
+자동 배포처럼 브라우저를 띄울 수 없는 자리에서는 개인 접근 토큰이 필요하다. [계정 설정의 Access Tokens](https://supabase.com/dashboard/account/tokens) 에서 만들고 `SUPABASE_ACCESS_TOKEN` 으로 넘긴다.
+
+**권한은 고를 수 없다.** Supabase 문서가 이렇게 적어 두었다.
+
+> Grant write access to all of the available scopes. In the future, the MCP server will support more fine-grained scopes, but for now all scopes are required.
+
+즉 토큰 하나가 계정 전체에 닿는다. 그래서 아래 두 가지로 범위를 좁힌다.
 
 ### 주의할 것
 
-- **`--read-only` 를 붙인다.** 읽기만 하게 막아 두면 실수로 지우는 일이 없다. 쓰기가 필요하면 그때 떼면 된다.
-- **`--project-ref` 로 프로젝트를 묶는다.** 토큰 자체는 계정 전체에 닿으므로 범위를 좁혀 둔다.
-- 토큰이 `.mcp.json` 에 들어간다. 그 파일은 `.gitignore` 에 걸어 두었다.
+- **`--read-only` 를 붙인다.** 모든 질의가 읽기 전용 사용자로 돌아간다. 쓰기가 필요할 때만 뗀다.
+- **`--project-ref` 로 프로젝트를 묶는다.** 계정 단위 도구가 아예 꺼지고 그 프로젝트만 보인다. 토큰 권한을 좁힐 수 없으니 여기서 좁힌다.
+- **운영 데이터에는 필요할 때만 붙인다.** 문서도 "Connect to a production project only when the task requires production evidence" 라고 적는다.
+- 토큰을 쓴다면 `.mcp.json` 에 들어간다. 그 파일은 `.gitignore` 에 걸어 두었다.
 - 쓰지 않게 되면 대시보드에서 토큰을 폐기한다.
+
+### 프롬프트 주입에 대해
+
+MCP 로 데이터베이스를 읽으면 그 안에 든 글도 함께 읽힌다. 누군가 결과 화면의 닉네임 같은 자리에 지시문처럼 보이는 글을 넣어 두면, 그것을 읽은 도구가 엉뚱하게 움직일 수 있다.
+
+문서도 이 위험을 짚으며 도구 호출을 사람이 하나씩 확인하라고 권한다. 읽기 전용으로 두는 이유가 여기에도 있다.
 
 ### 무엇이 달라지나
 

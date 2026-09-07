@@ -16,19 +16,31 @@ import type { ProductId } from "@crossfate/narrate";
 import type { Purchase, Store, StoredMatch, StoredReading } from "./types";
 import { newId } from "./types";
 
-/** 설정이 다 갖춰졌을 때만 Supabase 를 쓴다. */
-export function supabaseConfigured(): boolean {
-  return Boolean(
-    process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY,
+/**
+ * 서버에서 쓸 열쇠를 찾는다.
+ *
+ * Supabase 가 열쇠 이름을 바꾸는 중이다. 새로 만든 프로젝트는 `sb_secret_`
+ * 로 시작하는 비밀 열쇠를 주고, 예전 프로젝트는 `service_role` 이라는 이름의
+ * JWT 를 준다. 옛 이름은 2026년 말에 사라진다고 공지됐다.
+ *
+ * 둘 다 받아들이되 새 이름을 먼저 본다. 어느 쪽이든 행 수준 보안을 넘어서는
+ * 열쇠라 서버에서만 쓴다.
+ */
+function secretKey(): string | undefined {
+  return (
+    process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY
   );
 }
 
+/** 설정이 다 갖춰졌을 때만 Supabase 를 쓴다. */
+export function supabaseConfigured(): boolean {
+  return Boolean(process.env.SUPABASE_URL && secretKey());
+}
+
 function client(): SupabaseClient {
-  return createClient(
-    process.env.SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!,
-    { auth: { persistSession: false } },
-  );
+  return createClient(process.env.SUPABASE_URL!, secretKey()!, {
+    auth: { persistSession: false },
+  });
 }
 
 interface ReadingRow {

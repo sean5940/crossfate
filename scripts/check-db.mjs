@@ -39,10 +39,21 @@ console.log(`\n[1] 설정`);
 console.log(`  ${envFile ? `읽음: ${envFile}` : "apps/web/.env.local 이 없습니다"}`);
 
 const url = process.env.SUPABASE_URL;
-const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+// 새 프로젝트는 sb_secret_ 로 시작하는 열쇠를, 예전 프로젝트는
+// service_role JWT 를 준다. 둘 다 받되 새 이름을 먼저 본다.
+const serviceKey =
+  process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY;
 
 check("SUPABASE_URL 이 있다", Boolean(url), url ? url.replace(/https:\/\/([^.]{6}).*/, "https://$1...") : "");
-check("SUPABASE_SERVICE_ROLE_KEY 가 있다", Boolean(serviceKey));
+check(
+  "비밀 열쇠가 있다",
+  Boolean(serviceKey),
+  serviceKey
+    ? serviceKey.startsWith("sb_secret_")
+      ? "새 형식"
+      : "예전 형식 (2026년 말 지원 종료)"
+    : "",
+);
 
 if (!url || !serviceKey) {
   console.log(
@@ -103,9 +114,10 @@ console.log(`\n[4] 이어진 표`);
 }
 
 console.log(`\n[5] 브라우저 열쇠`);
-const anonKey = process.env.SUPABASE_ANON_KEY;
+const anonKey =
+  process.env.SUPABASE_PUBLISHABLE_KEY ?? process.env.SUPABASE_ANON_KEY;
 if (!anonKey) {
-  console.log("  건너뜀 — SUPABASE_ANON_KEY 가 없습니다 (없어도 서비스는 돕니다)");
+  console.log("  건너뜀 — 브라우저 열쇠가 없습니다 (없어도 서비스는 돕니다)");
 } else {
   const { createClient: createAnon } = await import("@supabase/supabase-js");
   const anon = createAnon(url, anonKey, { auth: { persistSession: false } });

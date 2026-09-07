@@ -94,4 +94,25 @@ describe("저장소 고르기", () => {
     // 시험 환경에는 열쇠가 없다. 없으면 파일로 물러서야 한다.
     expect(supabaseConfigured()).toBe(false);
   });
+
+  // Supabase 가 열쇠 이름을 바꾸는 중이다. 새 이름과 예전 이름을 모두
+  // 받아야 이미 쓰던 프로젝트가 갑자기 멈추지 않는다.
+  it("새 이름과 예전 이름을 모두 받는다", () => {
+    const before = { ...process.env };
+    try {
+      process.env.SUPABASE_URL = "https://example.supabase.co";
+
+      process.env.SUPABASE_SECRET_KEY = "sb_secret_test";
+      expect(supabaseConfigured()).toBe(true);
+
+      delete process.env.SUPABASE_SECRET_KEY;
+      process.env.SUPABASE_SERVICE_ROLE_KEY = "eyJtest";
+      expect(supabaseConfigured()).toBe(true);
+
+      delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+      expect(supabaseConfigured()).toBe(false);
+    } finally {
+      process.env = before;
+    }
+  });
 });
