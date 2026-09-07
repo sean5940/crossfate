@@ -8,7 +8,9 @@
 
 ## 지금 상태
 
-코드는 이미 두 갈래로 되어 있다. 설정이 있으면 Supabase 에 쓰고, 없으면 `apps/web/.data/` 아래 파일에 쓴다. **지금은 파일에 쓰고 있고, 그대로 두어도 서비스는 온전히 돌아간다.**
+코드는 두 갈래로 되어 있다. 설정이 있으면 Supabase 에 쓰고, 없으면 `apps/web/.data/` 아래 파일에 쓴다.
+
+**이 저장소는 이미 붙였다.** `apps/web/.env.local` 에 열쇠가 들어 있고 그 파일은 저장소에 올라가지 않는다. 새로 받아 온 사람은 아래 절차대로 자기 프로젝트를 만들면 되고, 설정 없이도 파일 저장소로 온전히 돌아간다.
 
 Supabase 로 옮기면 이런 것이 달라진다.
 
@@ -28,26 +30,6 @@ Vercel 같은 곳에 올리면 디스크가 요청마다 초기화되므로 파�
 3. 이름은 아무거나, 지역은 `Northeast Asia (Seoul)` 을 고른다. 가까울수록 빠르다.
 4. 데이터베이스 비밀번호를 정한다. 이건 따로 쓸 일이 없지만 어딘가 적어 둔다.
 5. 만들어지는 데 1분쯤 걸린다.
-
-## 붙여 본 기록
-
-이 저장소는 이미 한 번 붙였다. 그때 알게 된 것을 적어 둔다.
-
-- 명령줄 도구는 브라우저를 띄울 수 없는 자리에서 `supabase login` 이 통하지 않는다. `--token` 이나 `SUPABASE_ACCESS_TOKEN` 을 줘야 한다.
-- 표는 대시보드에 들어가지 않고도 만들 수 있다. 관리 API 의 `/database/query` 에 SQL 을 그대로 보내면 된다.
-- 비밀 열쇠는 `supabase projects api-keys` 로 보면 가려져 나온다. `--reveal` 을 붙여야 전체가 나온다.
-
-```bash
-export SUPABASE_ACCESS_TOKEN=<개인 접근 토큰>
-supabase projects list                       # 프로젝트 참조 아이디 확인
-
-curl -X POST "https://api.supabase.com/v1/projects/<ref>/database/query" \
-  -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
-  -H "Content-Type: application/json" \
-  --data-binary @<schema.sql 을 감싼 JSON>
-
-supabase projects api-keys --project-ref <ref> --reveal --output json
-```
 
 ## 2. 표 만들기
 
@@ -119,7 +101,7 @@ node scripts/check-db.mjs
 
 표가 있는지, 읽고 쓸 수 있는지, 결과를 지우면 궁합도 사라지는지까지 본다. 점검용으로 넣은 것은 스스로 지운다.
 
-`8/8 통과` 가 나오면 붙은 것이다.
+`10/10 통과` 가 나오면 붙은 것이다.
 
 ## 6. 쓰던 것 옮기기 (있다면)
 
@@ -141,6 +123,26 @@ corepack pnpm dev
 환경 변수는 서버가 뜰 때 읽으므로 다시 띄워야 바뀐다.
 
 결과를 하나 만들어 보고 Supabase 대시보드의 `Table Editor` 에서 `readings` 표에 줄이 늘었는지 보면 확실하다.
+
+## 명령줄로 한 번에 하기
+
+대시보드에 들어가지 않고 끝낼 수도 있다. 이 저장소를 붙일 때 쓴 방법이다.
+
+- 명령줄 도구는 브라우저를 띄울 수 없는 자리에서 `supabase login` 이 통하지 않는다. `--token` 이나 `SUPABASE_ACCESS_TOKEN` 을 줘야 한다.
+- 표는 대시보드에 들어가지 않고도 만들 수 있다. 관리 API 의 `/database/query` 에 SQL 을 그대로 보내면 된다.
+- 비밀 열쇠는 `supabase projects api-keys` 로 보면 가려져 나온다. `--reveal` 을 붙여야 전체가 나온다.
+
+```bash
+export SUPABASE_ACCESS_TOKEN=<개인 접근 토큰>
+supabase projects list                       # 프로젝트 참조 아이디 확인
+
+curl -X POST "https://api.supabase.com/v1/projects/<ref>/database/query" \
+  -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  --data-binary @<schema.sql 을 감싼 JSON>
+
+supabase projects api-keys --project-ref <ref> --reveal --output json
+```
 
 ## 접근 정책에 대해
 

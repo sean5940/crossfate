@@ -42,6 +42,8 @@ node scripts/smoke.mjs http://localhost:3000   # 브라우저 흐름 54개
 
 Supabase 설정이 있으면 그쪽에 쓰고, 없으면 `.data/` 아래 파일에 쓴다. 계정 없이도 받아서 바로 돌려볼 수 있도록 두 길을 함께 둔다.
 
+개발 환경은 이미 Supabase 에 붙어 있다. 열쇠는 `apps/web/.env.local` 에 있고 저장소에 올라가지 않으므로, 새로 받아 온 사람은 자기 프로젝트를 만들어야 한다.
+
 ```bash
 cp apps/web/.env.example apps/web/.env.local
 # SUPABASE_URL 과 SUPABASE_SERVICE_ROLE_KEY 를 채우면 Supabase 를 쓴다
