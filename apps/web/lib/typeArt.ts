@@ -12,14 +12,23 @@ import path from "node:path";
 
 const ART_DIR = path.join(process.cwd(), "public", "types");
 
-/** 같은 파일을 여러 번 묻게 되므로 한 번 본 것은 기억해 둔다. */
+/**
+ * 같은 파일을 여러 번 묻게 되므로 한 번 본 것은 기억해 둔다.
+ *
+ * 다만 개발 중에는 기억하지 않는다. 그림을 새로 넣고도 서버를 다시 띄워야
+ * 보이면 만드는 사람이 헷갈린다. 배포된 뒤에는 파일이 바뀌지 않으므로
+ * 그때만 기억한다.
+ */
 const cache = new Map<string, boolean>();
+const remember = process.env.NODE_ENV === "production";
 
 export function hasTypeArt(art: string): boolean {
-  const cached = cache.get(art);
-  if (cached !== undefined) return cached;
+  if (remember) {
+    const cached = cache.get(art);
+    if (cached !== undefined) return cached;
+  }
 
   const exists = existsSync(path.join(ART_DIR, art));
-  cache.set(art, exists);
+  if (remember) cache.set(art, exists);
   return exists;
 }
