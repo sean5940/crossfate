@@ -15,7 +15,8 @@ import type { ProductId } from "@crossfate/narrate";
 import type { Purchase, Store, StoredMatch, StoredReading } from "./types";
 import { newId } from "./types";
 
-const DATA_DIR = path.join(process.cwd(), ".data");
+// 폴더 경로도 빌드가 참조로 보고 폴더를 통째로 결과물에 넣는다. 여기도 막는다.
+const DATA_DIR = path.join(/*turbopackIgnore: true*/ process.cwd(), ".data");
 const FILE = path.join(DATA_DIR, "store.json");
 
 interface Database {
@@ -29,7 +30,12 @@ const EMPTY: Database = { readings: {}, matches: {}, purchases: {} };
 async function load(): Promise<Database> {
   for (const file of [FILE, path.join(DATA_DIR, "readings.json")]) {
     try {
-      const parsed = JSON.parse(await readFile(file, "utf8")) as Partial<Database>;
+      // 저장 파일은 실행 중에 쓰고 읽는 데이터라 빌드 결과물에 넣지 않는다.
+      // 주석이 없으면 빌드가 경로를 알 수 없어 프로젝트 전체를 추적하고,
+      // 그때 .data 아래 생년월일이 든 파일까지 결과물에 딸려 들어간다.
+      const parsed = JSON.parse(
+        await readFile(/*turbopackIgnore: true*/ file, "utf8"),
+      ) as Partial<Database>;
       return {
         readings: parsed.readings ?? {},
         matches: parsed.matches ?? {},
