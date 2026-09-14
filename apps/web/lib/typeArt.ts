@@ -8,6 +8,7 @@
  */
 
 import { existsSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 const ART_DIR = path.join(process.cwd(), "public", "types");
@@ -31,4 +32,27 @@ export function hasTypeArt(art: string): boolean {
   const exists = existsSync(path.join(ART_DIR, art));
   if (remember) cache.set(art, exists);
   return exists;
+}
+
+/**
+ * 공유 이미지에 넣을 그림을 data URL 로 읽는다.
+ *
+ * 공유 이미지를 그리는 Satori 는 웹피를 읽지 못해서 같은 그림을 jpeg 로
+ * 따로 둔다. `scripts/import-type-art.mjs` 가 웹피와 함께 만든다.
+ *
+ * 없으면 null 을 돌려주고, 공유 이미지는 문양으로 물러선다.
+ */
+const SHARE_DIR = path.join(process.cwd(), "assets", "type-art");
+const shareCache = new Map<string, string | null>();
+
+export async function shareArtSrc(art: string): Promise<string | null> {
+  if (remember && shareCache.has(art)) return shareCache.get(art)!;
+
+  const file = path.join(SHARE_DIR, art.replace(/\.webp$/, ".jpg"));
+  const src = await readFile(file, "base64")
+    .then((data) => `data:image/jpeg;base64,${data}`)
+    .catch(() => null);
+
+  if (remember) shareCache.set(art, src);
+  return src;
 }

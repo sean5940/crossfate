@@ -6,6 +6,7 @@ import { matchRead } from "@crossfate/match";
 import { buildMatchProfile, buildProfile } from "@crossfate/narrate";
 
 import { getMatch, getReading } from "@/lib/store";
+import { shareArtSrc } from "@/lib/typeArt";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
@@ -16,6 +17,9 @@ export const alt = "교차운세 궁합 결과";
  *
  * 궁합은 링크를 받은 사람이 열어보는 비율이 개인 결과보다 훨씬 높다.
  * 점수가 썸네일에 보이면 그 비율이 더 오른다.
+ *
+ * 가운데에 점수를 두고 양옆에 두 사람의 유형 그림을 놓는다. 이름은 그림
+ * 아래에 둔다. 닉네임이 열두 자까지라 한 줄에 "A x B" 로 늘어놓으면 넘친다.
  */
 export default async function MatchOgImage({
   params,
@@ -55,11 +59,17 @@ export default async function MatchOgImage({
 
   const crossA = crossRead(computeAll(a.input));
   const crossB = crossRead(computeAll(b.input));
+  const profileA = buildProfile(crossA, a.nickname);
+  const profileB = buildProfile(crossB, b.nickname);
   const profile = buildMatchProfile(
     matchRead(crossA, crossB),
-    { name: nameA, profile: buildProfile(crossA, a.nickname) },
-    { name: nameB, profile: buildProfile(crossB, b.nickname) },
+    { name: nameA, profile: profileA },
+    { name: nameB, profile: profileB },
   );
+  const [artA, artB] = await Promise.all([
+    shareArtSrc(profileA.typeArt),
+    shareArtSrc(profileB.typeArt),
+  ]);
 
   return new ImageResponse(
     (
@@ -88,63 +98,71 @@ export default async function MatchOgImage({
           style={{
             display: "flex",
             alignItems: "center",
-            gap: 24,
-            marginTop: 26,
-            fontSize: 44,
-            fontWeight: 700,
+            gap: 40,
+            marginTop: 34,
           }}
         >
-          <span>{nameA}</span>
-          <span style={{ color: "#8d93a5", fontSize: 32 }}>x</span>
-          <span>{nameB}</span>
-        </div>
+          <Person
+            name={nameA}
+            typeName={profileA.typeName}
+            src={artA}
+            hue={profileA.emblem.hue}
+          />
 
-        <div
-          style={{
-            display: "flex",
-            alignItems: "baseline",
-            marginTop: 30,
-            color: "#d8b26a",
-          }}
-        >
-          <span style={{ fontSize: 148, fontWeight: 700, lineHeight: 1 }}>
-            {profile.score}
-          </span>
-          <span style={{ fontSize: 40, marginLeft: 8, color: "#8d93a5" }}>점</span>
-        </div>
-
-        <div
-          style={{ marginTop: 14, fontSize: 40, fontWeight: 700, color: "#f0dcb0" }}
-        >
-          {profile.grade}
-        </div>
-
-        <div
-          style={{
-            display: "flex",
-            gap: 14,
-            marginTop: 36,
-          }}
-        >
-          {[
-            `잘 맞는 자리 ${profile.strengths.length}`,
-            `부딪히는 자리 ${profile.frictions.length}`,
-          ].map((chip) => (
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              width: 380,
+            }}
+          >
             <div
-              key={chip}
-              style={{
-                display: "flex",
-                padding: "12px 24px",
-                borderRadius: 999,
-                border: "1px solid #2a3042",
-                background: "#151824",
-                fontSize: 24,
-                color: "#8d93a5",
-              }}
+              style={{ display: "flex", alignItems: "baseline", color: "#d8b26a" }}
             >
-              {chip}
+              <span style={{ fontSize: 148, fontWeight: 700, lineHeight: 1 }}>
+                {profile.score}
+              </span>
+              <span style={{ fontSize: 40, marginLeft: 8, color: "#8d93a5" }}>
+                점
+              </span>
             </div>
-          ))}
+
+            <div
+              style={{ marginTop: 14, fontSize: 40, fontWeight: 700, color: "#f0dcb0" }}
+            >
+              {profile.grade}
+            </div>
+
+            <div style={{ display: "flex", gap: 12, marginTop: 30 }}>
+              {[
+                `잘 맞는 자리 ${profile.strengths.length}`,
+                `부딪히는 자리 ${profile.frictions.length}`,
+              ].map((chip) => (
+                <div
+                  key={chip}
+                  style={{
+                    display: "flex",
+                    padding: "10px 18px",
+                    borderRadius: 999,
+                    border: "1px solid #2a3042",
+                    background: "#151824",
+                    fontSize: 20,
+                    color: "#8d93a5",
+                  }}
+                >
+                  {chip}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <Person
+            name={nameB}
+            typeName={profileB.typeName}
+            src={artB}
+            hue={profileB.emblem.hue}
+          />
         </div>
 
         <div style={{ marginTop: 40, fontSize: 22, color: "#8d93a5" }}>
@@ -153,5 +171,78 @@ export default async function MatchOgImage({
       </div>
     ),
     size,
+  );
+}
+
+/**
+ * 한 사람의 유형 그림과 이름.
+ *
+ * 그림이 없으면 유형 색으로 칠한 판으로 물러선다.
+ */
+function Person({
+  name,
+  typeName,
+  src,
+  hue,
+}: {
+  name: string;
+  typeName: string;
+  src: string | null;
+  hue: number;
+}) {
+  const frame = {
+    borderRadius: 24,
+    border: "2px solid #2a3042",
+    boxShadow: "0 20px 60px rgba(0, 0, 0, 0.55)",
+  };
+
+  return (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        width: 280,
+      }}
+    >
+      {src ? (
+        <img src={src} alt="" width={220} height={220} style={frame} />
+      ) : (
+        <div
+          style={{
+            ...frame,
+            display: "flex",
+            width: 220,
+            height: 220,
+            backgroundImage: `radial-gradient(circle, hsla(${hue}, 70%, 62%, 0.45) 0%, #151824 70%)`,
+          }}
+        />
+      )}
+
+      <div
+        style={{
+          marginTop: 18,
+          // 닉네임은 열두 자까지 받는다. 길면 줄여서 한 줄에 담는다.
+          fontSize: name.length > 8 ? 22 : 30,
+          fontWeight: 700,
+          color: "#e8e6e1",
+        }}
+      >
+        {name}
+      </div>
+
+      <div
+        style={{
+          marginTop: 6,
+          fontSize: 20,
+          lineHeight: 1.3,
+          color: "#8d93a5",
+          textAlign: "center",
+          wordBreak: "keep-all",
+        }}
+      >
+        {typeName}
+      </div>
+    </div>
   );
 }

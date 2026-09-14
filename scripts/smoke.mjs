@@ -149,6 +149,25 @@ try {
   check("궁합 화면에 체계 이름이 드러나지 않는다",
     !/수비학|서양 점성술|체계 합의|체계 갈림/.test(matchBody));
 
+  console.log("\n[6-2] 공유 이미지");
+  // 공유 이미지는 Satori 가 그리는데, 규칙에 어긋나면(자식이 여럿인 상자에
+  // display 가 없다거나 읽지 못하는 그림 형식을 넘기면) 화면은 멀쩡하고
+  // 이미지 주소만 500 을 낸다. 링크를 붙여 봐야 드러나므로 여기서 직접 받는다.
+  async function shareImage(pageUrl) {
+    const html = await (await page.request.get(pageUrl)).text();
+    const og = html.match(/<meta property="og:image" content="([^"]+)"/)?.[1];
+    if (!og) return null;
+    const { pathname, search } = new URL(og.replaceAll("&amp;", "&"));
+    const res = await page.request.get(`${BASE}${pathname}${search}`);
+    return { status: res.status(), type: res.headers()["content-type"], bytes: (await res.body()).length };
+  }
+  for (const [label, url] of [["결과", resultUrl], ["궁합", page.url()]]) {
+    const img = await shareImage(url);
+    check(`${label} 공유 이미지가 그려진다`,
+      img?.status === 200 && img.type === "image/png" && img.bytes > 10_000,
+      img ? `${img.status} ${img.type} ${Math.round(img.bytes / 1024)}KB` : "og:image 없음");
+  }
+
   console.log("\n[7] 시간 모름 경로");
   await page.goto(`${BASE}/birth`, { waitUntil: "networkidle" });
   await page.fill('input[name="date"]', "19881201");
