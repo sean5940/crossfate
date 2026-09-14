@@ -79,53 +79,58 @@ square 1:1, no text, no human figures, no religious symbols
 
 | 파일 이름 | 유형 이름 | 동물 | 강조색 | 분위기 |
 |---|---|---|---|---|
-| `bright-falcon.png` | 구름을 딛는 매 | 매 (falcon) | `hsl(59 70% 62%)` | 높이 떠서 내리꽂는 |
-| `dawn-swallow.png` | 새벽의 제비 | 제비 (swallow) | `hsl(27 70% 62%)` | 이른 아침의 분주함 |
-| `dusk-leopard.png` | 노을빛 표범 | 표범 (leopard) | `hsl(43 70% 62%)` | 때를 기다리는 긴장 |
-| `flame-rooster.png` | 불꽃 수탉 | 수탉 (rooster) | `hsl(11 70% 62%)` | 판을 깨우는 울음 |
-| `evening-crane.png` | 저녁의 두루미 | 두루미 (crane) | `hsl(231 70% 62%)` | 느리고 넓은 걸음 |
-| `spring-butterfly.png` | 봄바람 나비 | 나비 (butterfly) | `hsl(199 70% 62%)` | 가볍게 옮겨 다니는 |
-| `frost-crane.png` | 서리 맞은 학 | 학 (white crane) | `hsl(215 70% 62%)` | 오래 서 있는 고요 |
-| `morning-deer.png` | 아침의 사슴 | 사슴 (deer) | `hsl(183 70% 62%)` | 이른 자리 잡음 |
-| `golden-lion.png` | 금빛 사자 | 사자 (lion) | `hsl(325 70% 62%)` | 드러내되 쥐고 있는 |
-| `early-horse.png` | 이른 볕의 말 | 말 (horse) | `hsl(293 70% 62%)` | 먼저 달려 나가는 |
-| `jade-peacock.png` | 옥빛 공작 | 공작 (peacock) | `hsl(309 70% 62%)` | 눈에 띄되 다듬는 |
-| `first-tiger.png` | 첫 봄의 범 | 범 (tiger) | `hsl(277 70% 62%)` | 영역을 굳히는 |
-| `autumn-goose.png` | 늦가을 기러기 | 기러기 (wild goose) | `hsl(137 70% 62%)` | 무리를 이끄는 |
-| `river-carp.png` | 아침 강의 잉어 | 잉어 (carp) | `hsl(105 70% 62%)` | 물살을 타는 |
-| `winter-magpie.png` | 겨울 소나무 까치 | 까치 (magpie) | `hsl(121 70% 62%)` | 한자리에서 늦게 우는 |
-| `stone-bee.png` | 돌 위의 황금 벌 | 벌 (bee) | `hsl(89 70% 62%)` | 부지런히 쌓는 |
-| `mist-fox.png` | 안개 속 여우 | 여우 (fox) | `hsl(12 70% 62%)` | 조용히 지켜보는 |
-| `dew-otter.png` | 이슬 젖은 수달 | 수달 (otter) | `hsl(340 70% 62%)` | 물길에 익숙한 |
-| `night-owl.png` | 밤의 부엉이 | 부엉이 (owl) | `hsl(356 70% 62%)` | 혼자 파고드는 |
-| `bamboo-cat.png` | 댓잎 그늘 고양이 | 고양이 (cat) | `hsl(324 70% 62%)` | 제 자리를 지키는 |
-| `cloud-marten.png` | 구름 아래 담비 | 담비 (marten) | `hsl(184 70% 62%)` | 느리되 넓게 닿는 |
-| `stream-squirrel.png` | 봄 여울 다람쥐 | 다람쥐 (squirrel) | `hsl(152 70% 62%)` | 나눠 묻어 두는 |
-| `deep-serpent.png` | 깊은 못의 구렁이 | 구렁이 (serpent) | `hsl(168 70% 62%)` | 오래 잠겨 있는 |
-| `dawn-toad.png` | 새벽 뜰의 두꺼비 | 두꺼비 (toad) | `hsl(136 70% 62%)` | 조용히 불리는 |
-| `iron-badger.png` | 무쇠빛 오소리 | 오소리 (badger) | `hsl(278 70% 62%)` | 말없이 파는 |
-| `frost-lynx.png` | 이른 서리 살쾡이 | 살쾡이 (lynx) | `hsl(246 70% 62%)` | 야무지게 챙기는 |
-| `old-turtle.png` | 묵은 바위 거북 | 거북 (turtle) | `hsl(262 70% 62%)` | 끝까지 남는 |
-| `snow-squirrel.png` | 첫눈의 다람쥐 | 다람쥐 (squirrel) | `hsl(230 70% 62%)` | 한 나무를 지키는 |
-| `mountain-bear.png` | 산그늘 곰 | 곰 (bear) | `hsl(90 70% 62%)` | 늦게 산을 차지하는 |
-| `field-ox.png` | 이른 들녘 소 | 소 (ox) | `hsl(58 70% 62%)` | 넓은 밭을 다 가는 |
-| `pearl-clam.png` | 천년 못의 조개 | 조개 (clam) | `hsl(74 70% 62%)` | 늦게 알맹이를 내는 |
-| `garden-firefly.png` | 옛 뜰의 반딧불이 | 반딧불이 (firefly) | `hsl(106 70% 62%)` | 작게 오래 밝히는 |
+| `bright-falcon.webp` | 구름을 딛는 매 | 매 (falcon) | `hsl(59 70% 62%)` | 높이 떠서 내리꽂는 |
+| `dawn-swallow.webp` | 새벽의 제비 | 제비 (swallow) | `hsl(27 70% 62%)` | 이른 아침의 분주함 |
+| `dusk-leopard.webp` | 노을빛 표범 | 표범 (leopard) | `hsl(43 70% 62%)` | 때를 기다리는 긴장 |
+| `flame-rooster.webp` | 불꽃 수탉 | 수탉 (rooster) | `hsl(11 70% 62%)` | 판을 깨우는 울음 |
+| `evening-crane.webp` | 저녁의 두루미 | 두루미 (crane) | `hsl(231 70% 62%)` | 느리고 넓은 걸음 |
+| `spring-butterfly.webp` | 봄바람 나비 | 나비 (butterfly) | `hsl(199 70% 62%)` | 가볍게 옮겨 다니는 |
+| `frost-crane.webp` | 서리 맞은 학 | 학 (white crane) | `hsl(215 70% 62%)` | 오래 서 있는 고요 |
+| `morning-deer.webp` | 아침의 사슴 | 사슴 (deer) | `hsl(183 70% 62%)` | 이른 자리 잡음 |
+| `golden-lion.webp` | 금빛 사자 | 사자 (lion) | `hsl(325 70% 62%)` | 드러내되 쥐고 있는 |
+| `early-horse.webp` | 이른 볕의 말 | 말 (horse) | `hsl(293 70% 62%)` | 먼저 달려 나가는 |
+| `jade-peacock.webp` | 옥빛 공작 | 공작 (peacock) | `hsl(309 70% 62%)` | 눈에 띄되 다듬는 |
+| `first-tiger.webp` | 첫 봄의 범 | 범 (tiger) | `hsl(277 70% 62%)` | 영역을 굳히는 |
+| `autumn-goose.webp` | 늦가을 기러기 | 기러기 (wild goose) | `hsl(137 70% 62%)` | 무리를 이끄는 |
+| `river-carp.webp` | 아침 강의 잉어 | 잉어 (carp) | `hsl(105 70% 62%)` | 물살을 타는 |
+| `winter-magpie.webp` | 겨울 소나무 까치 | 까치 (magpie) | `hsl(121 70% 62%)` | 한자리에서 늦게 우는 |
+| `stone-bee.webp` | 돌 위의 황금 벌 | 벌 (bee) | `hsl(89 70% 62%)` | 부지런히 쌓는 |
+| `mist-fox.webp` | 안개 속 여우 | 여우 (fox) | `hsl(12 70% 62%)` | 조용히 지켜보는 |
+| `dew-otter.webp` | 이슬 젖은 수달 | 수달 (otter) | `hsl(340 70% 62%)` | 물길에 익숙한 |
+| `night-owl.webp` | 밤의 부엉이 | 부엉이 (owl) | `hsl(356 70% 62%)` | 혼자 파고드는 |
+| `bamboo-cat.webp` | 댓잎 그늘 고양이 | 고양이 (cat) | `hsl(324 70% 62%)` | 제 자리를 지키는 |
+| `cloud-marten.webp` | 구름 아래 담비 | 담비 (marten) | `hsl(184 70% 62%)` | 느리되 넓게 닿는 |
+| `stream-squirrel.webp` | 봄 여울 다람쥐 | 다람쥐 (squirrel) | `hsl(152 70% 62%)` | 나눠 묻어 두는 |
+| `deep-serpent.webp` | 깊은 못의 구렁이 | 구렁이 (serpent) | `hsl(168 70% 62%)` | 오래 잠겨 있는 |
+| `dawn-toad.webp` | 새벽 뜰의 두꺼비 | 두꺼비 (toad) | `hsl(136 70% 62%)` | 조용히 불리는 |
+| `iron-badger.webp` | 무쇠빛 오소리 | 오소리 (badger) | `hsl(278 70% 62%)` | 말없이 파는 |
+| `frost-lynx.webp` | 이른 서리 살쾡이 | 살쾡이 (lynx) | `hsl(246 70% 62%)` | 야무지게 챙기는 |
+| `old-turtle.webp` | 묵은 바위 거북 | 거북 (turtle) | `hsl(262 70% 62%)` | 끝까지 남는 |
+| `snow-squirrel.webp` | 첫눈의 다람쥐 | 다람쥐 (squirrel) | `hsl(230 70% 62%)` | 한 나무를 지키는 |
+| `mountain-bear.webp` | 산그늘 곰 | 곰 (bear) | `hsl(90 70% 62%)` | 늦게 산을 차지하는 |
+| `field-ox.webp` | 이른 들녘 소 | 소 (ox) | `hsl(58 70% 62%)` | 넓은 밭을 다 가는 |
+| `pearl-clam.webp` | 천년 못의 조개 | 조개 (clam) | `hsl(74 70% 62%)` | 늦게 알맹이를 내는 |
+| `garden-firefly.webp` | 옛 뜰의 반딧불이 | 반딧불이 (firefly) | `hsl(106 70% 62%)` | 작게 오래 밝히는 |
 
 강조색은 코드가 유형마다 계산해 쓰는 값을 그대로 옮긴 것이다. 손으로 적으면 어긋나므로 `packages/narrate/src/__tests__/artTable.test.ts` 를 돌려 나온 표를 붙인다. 축이나 색 규칙이 바뀌면 그 테스트를 다시 돌린다.
 
 ## 6. 파일을 넣는 곳
 
-만든 그림을 아래 경로에 파일 이름 그대로 넣으면 된다.
+만든 그림은 폴더 하나에 모아 두고 아래 명령을 돌린다. 이름을 손으로 바꾸지 않아도 된다.
 
-```
-apps/web/public/types/
-  bright-falcon.png
-  dawn-swallow.png
-  ...
+```bash
+node scripts/import-type-art.mjs ~/Downloads/그림폴더
 ```
 
-파일이 있으면 그림을 쓰고, 없으면 지금의 도형 문양이 그대로 나오도록 코드를 짜둔다. 서른두 장을 한 번에 만들지 않아도 되고, 만든 것부터 하나씩 넣으면 된다.
+스크립트가 세 가지를 한다.
+
+- 위 표의 차례대로 이름을 붙인다. 원본은 만든 도구가 매긴 번호(`hawk_03.png`, `hawk_04.png` …)를 그대로 두면 된다. 첫 장의 번호가 3이 아니면 `--offset` 으로 알려준다.
+- 한 변 512 픽셀로 줄인다. 화면에서는 170 픽셀, 유형 페이지에서도 180 픽셀로 쓰므로 레티나까지 넉넉하다.
+- 웹피로 바꿔 `apps/web/public/types/` 에 넣는다. 1024 픽셀 png 를 그대로 두면 서른두 장이 60메가인데, 줄이면 2.2메가가 된다.
+
+아직 안 만든 것이 있으면 빠진 목록을 찍어 준다. 나중에 같은 명령을 다시 돌리면 빠졌던 것이 채워진다. 이미 넣은 것도 원본에서 다시 만들어 덮어쓰므로, 그림을 고쳐 만들었으면 원본 폴더의 같은 번호 파일만 바꾸면 된다.
+
+파일이 있으면 그림을 쓰고, 없으면 지금의 도형 문양이 그대로 나오도록 코드를 짜뒀다. 서른두 장을 한 번에 만들지 않아도 되고, 만든 것부터 하나씩 넣으면 된다.
 
 ## 7. 만든 뒤 확인할 것
 

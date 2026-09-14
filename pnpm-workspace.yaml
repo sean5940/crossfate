@@ -4,7 +4,7 @@ packages:
 
 onlyBuiltDependencies:
   - esbuild
+  - sharp
 
 ignoredBuiltDependencies:
-  - sharp
   - unrs-resolver
