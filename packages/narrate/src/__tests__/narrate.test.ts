@@ -17,7 +17,7 @@ import {
 } from "../matchProfile";
 import { lifeChapters, luckChapters, thisYearLine } from "../fortune";
 import { buildLuckReport } from "../premium/luckReport";
-import { buildMatchReport } from "../premium/matchReport";
+import { MATCH_SCENES, buildMatchReport } from "../premium/matchReport";
 import { buildProfile } from "../profile";
 import { TYPE_KEYS, TYPE_NAMES } from "../typeNames";
 
@@ -548,6 +548,38 @@ describe("AI 투 문구", () => {
         m.advice.forEach((a, i) => out.push([`${x.date}x${y.date} advice ${i}`, a]));
       }
     }
+    // 인생 흐름과 유료 리포트. 대운이 있어야 나오므로 성별이 있는 표본을 쓴다.
+    for (const x of GENDERED) {
+      const rx = computeAll(x, FIXED_NOW);
+      out.push([`${x.date} year`, thisYearLine(rx)]);
+      for (const c of [...lifeChapters(rx), ...luckChapters(rx)]) {
+        out.push([`${x.date} chapter`, c.headline], [`${x.date} chapter`, c.copy]);
+      }
+      const luck = buildLuckReport(rx);
+      for (const c of luck?.chapters ?? []) {
+        for (const f of ["overview", "wealth", "relation", "work", "todo", "avoid"] as const) {
+          out.push([`${x.date} ${c.fromAge} ${f}`, c[f]]);
+        }
+      }
+      luck?.turningPoints.forEach((t) => out.push([`${x.date} turn ${t.age}`, t.note]));
+      if (luck?.now) out.push([`${x.date} now`, luck.now]);
+
+      for (const y of GENDERED) {
+        const ry = computeAll(y, FIXED_NOW);
+        const cx = crossRead(rx);
+        const cy = crossRead(ry);
+        const report = buildMatchReport(
+          matchRead(cx, cy).verdicts.map(narrateMatch), cx, cy, rx, ry, "지민", "현우",
+        );
+        const where = `${x.date}x${y.date}`;
+        if (report.timing) out.push([`${where} timing`, report.timing]);
+        if (report.shared) out.push([`${where} shared`, report.shared.note]);
+        for (const a of report.axes) {
+          out.push([`${where} ${a.label} daily`, a.daily], [`${where} ${a.label} words`, a.words]);
+          a.stance.forEach((s) => out.push([`${where} ${a.label} side`, s.side]));
+        }
+      }
+    }
     return out;
   }
 
@@ -577,6 +609,56 @@ describe("AI 투 문구", () => {
   it("카드 제목이 축 이름과 다르다", () => {
     for (const axis of AXES) {
       expect(COPY_BOOK[axis.id].splitTitle, axis.id).not.toBe(axis.label);
+    }
+  });
+});
+
+describe("유료 궁합 리포트", () => {
+  function reportOf(x: (typeof GENDERED)[number], y: (typeof GENDERED)[number]) {
+    const rx = computeAll(x, FIXED_NOW);
+    const ry = computeAll(y, FIXED_NOW);
+    const cx = crossRead(rx);
+    const cy = crossRead(ry);
+    const narratives = matchRead(cx, cy).verdicts.map(narrateMatch);
+    const report = buildMatchReport(narratives, cx, cy, rx, ry, "지민", "현우");
+    return { narratives, report };
+  }
+
+  // 예전에는 두 사람이 같은 쪽이어도 "씀씀이 기준이 다릅니다"가 나왔다.
+  // 칩에 보이는 두 사람의 자리와 그 아래 문장이 늘 같은 이야기를 해야 한다.
+  it("두 사람의 자리에 맞는 장면을 고른다", () => {
+    const seen = new Set<string>();
+    for (const x of GENDERED) {
+      for (const y of GENDERED) {
+        const { narratives, report } = reportOf(x, y);
+        report.axes.forEach((a, i) => {
+          const scene = MATCH_SCENES[narratives[i]!.item.def.id]!;
+          const [p, q] = a.stance.map((s) => s.side);
+          const relation =
+            p === q ? "same" : p === "반반" || q === "반반" ? "lean" : "opposite";
+          seen.add(relation);
+          expect(a.daily).toBe(scene.daily[relation]);
+          expect(a.words).toBe(scene.words[relation]);
+        });
+      }
+    }
+    // 세 경우가 모두 실제로 나와야 이 검사가 헛돌지 않는다.
+    expect([...seen].sort()).toEqual(["lean", "opposite", "same"]);
+  });
+
+  it("같은 사람끼리면 모든 자리에서 같은 쪽 장면이 나온다", () => {
+    const { narratives, report } = reportOf(GENDERED[0]!, GENDERED[0]!);
+    report.axes.forEach((a, i) => {
+      const scene = MATCH_SCENES[narratives[i]!.item.def.id]!;
+      expect(a.daily).toBe(scene.daily.same);
+    });
+  });
+
+  it("칩에 축 정의의 이름을 쓰지 않는다", () => {
+    const { report } = reportOf(GENDERED[0]!, GENDERED[1]!);
+    const sides = report.axes.flatMap((a) => a.stance.map((s) => s.side));
+    for (const internal of ["축적", "발산", "내재", "직설", "밀착", "모으는 힘", "심화", "확장", "가운데"]) {
+      expect(sides).not.toContain(internal);
     }
   });
 });
@@ -673,7 +755,7 @@ describe("닉네임 호칭", () => {
         const report = buildMatchReport(
           [], ca, cb, ra, rb, FALLBACK_NAMES.first, FALLBACK_NAMES.second,
         );
-        if (report.timing?.includes("구간이고")) notes.push(report.timing);
+        if (report.timing?.includes("시기이고")) notes.push(report.timing);
       }
     }
 
