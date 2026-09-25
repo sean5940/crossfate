@@ -102,7 +102,7 @@
 - `corepack pnpm build` — Next 프로덕션 빌드
 - 연기 테스트: `corepack pnpm dev` 를 띄운 뒤 `node scripts/smoke.mjs http://localhost:3000`. 주소를 빼면 `http://localhost:4310` 을 보므로 주소를 꼭 넘긴다. 서버 액션은 curl 로 재현되지 않아 브라우저 흐름은 이 스크립트로만 본다.
 - 저장소·런타임·정적 자산을 건드렸으면 workerd 프리뷰(`cd apps/web && corepack pnpm cf:preview`)에서도 연기 테스트를 돌린다. 프리뷰 주소·포트: TBD — 실제로 띄워 확인해야 한다.
-- `corepack pnpm typecheck` 는 지금 실패한다. TBD — 루트에 `tsconfig.json` 이 없어 `tsc --build` 가 TS5083 을 낸다. 프로젝트 참조를 만들지, 다른 명령으로 바꿀지 정해야 한다.
+- `corepack pnpm typecheck` — 루트 `tsconfig.json` 이 패키지 넷과 `apps/web` 을 references 로 묶고 `tsc --build --force` 가 다섯 프로젝트를 모두 검사한다. 지금은 `packages/engines/src/julian.ts` 32·33행의 TS2322 두 건 때문에 실패한다(`Number.isFinite` 가 `number | undefined` 를 좁히지 못한다). engines 를 소스로 가져가는 네 패키지가 같은 두 줄을 한 번씩 다시 보고해서 출력에는 8건이 찍힌다. `apps/web` 은 오류가 없다. TBD — 이 두 줄을 고치면 통과를 검증 조건에 넣는다.
 
 ### 배포
 
@@ -112,7 +112,7 @@
 - 표를 바꿨으면 `corepack pnpm d1:remote`(apps/web)로 운영 D1 에 반영한다. 단 `d1/schema.sql` 은 `create table if not exists` 라 이미 있는 표의 열 변경은 반영되지 않는다. TBD — 열 변경 이관 방식을 정해야 한다.
 - D1 id 를 바꾸면 로컬 프리뷰는 표 없는 새 DB 를 본다. `cf:preview` 가 `d1:local` 을 먼저 돈다.
 - 유형 그림은 `scripts/import-type-art.mjs` 로만 넣는다. `apps/web/lib/artVersion.ts` 의 해시를 손으로 고치지 않는다(그림은 1년 immutable 캐시라 해시가 틀리면 옛 그림이 남는다).
-- 에이전트가 운영 배포(`cf:deploy`)나 운영 D1 반영(`d1:remote`)을 직접 실행해도 되는지: TBD — 사용자에게 확인해야 한다.
+- 운영 배포(`cf:deploy`)와 운영 D1 반영(`d1:remote`)은 사용자 승인을 받은 뒤에 에이전트가 실행한다. 승인 없이 실행하지 않는다(2026-09-25 사용자 결정).
 
 ## 글로벌 기본값에서의 오버라이드
 
