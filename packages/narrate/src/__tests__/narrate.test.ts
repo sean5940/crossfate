@@ -8,7 +8,13 @@ import { COPY_BOOK } from "../copy";
 import { emblemFor } from "../emblem";
 import { hasFinalConsonant, withJosa } from "../josa";
 import { narrateMatch } from "../matchCopy";
-import { buildMatchProfile } from "../matchProfile";
+import {
+  FALLBACK_NAMES,
+  buildMatchProfile,
+  combineTitle,
+  honor,
+} from "../matchProfile";
+import { buildMatchReport } from "../premium/matchReport";
 import { buildProfile } from "../profile";
 import { TYPE_KEYS, TYPE_NAMES } from "../typeNames";
 
@@ -461,5 +467,76 @@ describe("프로필 조립", () => {
     const a = JSON.stringify(profileOf(SAMPLES[0]!, "지민"));
     const b = JSON.stringify(profileOf(SAMPLES[0]!, "지민"));
     expect(a).toBe(b);
+  });
+});
+
+describe("궁합 이름 잇기", () => {
+  // 유형 이름 서른두 개 가운데 스물한 개가 받침 없이 끝나서, 조사를 "과"로
+  // 고정하면 "매과 사자" 같은 말이 흔하게 나왔다.
+  it("모든 유형 짝에서 앞말 받침에 맞는 조사를 쓴다", () => {
+    const names = Object.values(TYPE_NAMES).map((t) => t.name);
+    const wrong: string[] = [];
+    for (const a of names) {
+      for (const b of names) {
+        const title = combineTitle(a, b);
+        const joined = title.match(/^(\S+)([과와]) /);
+        if (!joined) continue; // 같은 동물이면 "닮은 매"로 따로 쓴다.
+        const expected = hasFinalConsonant(joined[1]!) ? "과" : "와";
+        if (joined[2] !== expected) wrong.push(title);
+      }
+    }
+    expect(wrong).toEqual([]);
+  });
+
+  it("받침 없는 동물 뒤에는 '와'를 쓴다", () => {
+    expect(combineTitle("구름을 딛는 매", "금빛 사자")).toBe("매와 사자");
+    expect(combineTitle("노을빛 표범", "산그늘 곰")).toBe("표범과 곰");
+  });
+});
+
+describe("닉네임 호칭", () => {
+  // 닉네임이 없으면 기본 이름을 쓰는데, 거기에 "님"을 붙이면
+  // "먼저 본 사람님은"이라는 사람이 쓰지 않는 말이 된다.
+  it("닉네임에는 '님'을 붙이고 기본 이름에는 붙이지 않는다", () => {
+    expect(honor("지민")).toBe("지민님");
+    expect(honor(FALLBACK_NAMES.first)).toBe("먼저 본 사람");
+    expect(honor(FALLBACK_NAMES.second)).toBe("나중에 본 사람");
+  });
+
+  // 유료 궁합 리포트의 시기 문장은 두 사람의 대운이 서로 다른 쪽일 때만
+  // 나온다. 그런 짝을 찾아 기본 이름으로 그려 본다.
+  it("유료 리포트 시기 문장에 '사람님'이 나오지 않는다", () => {
+    // 시기 문장은 대운이 있어야 나오고, 대운 방향은 성별이 있어야 정해진다.
+    const inputs = [
+      { date: "1994-03-15", time: "07:20", gender: "female" as const },
+      { date: "1991-08-23", time: "19:05", gender: "male" as const },
+      { date: "1978-11-02", time: "21:40", gender: "male" as const },
+      { date: "1985-05-05", time: "05:05", gender: "female" as const },
+      { date: "1999-09-09", time: "09:09", gender: "female" as const },
+      { date: "1972-02-14", time: "14:00", gender: "male" as const },
+      { date: "2003-10-10", time: "22:30", gender: "female" as const },
+    ];
+
+    const notes: string[] = [];
+    for (const a of inputs) {
+      for (const b of inputs) {
+        if (a === b) continue;
+        const ra = computeAll(a, FIXED_NOW);
+        const rb = computeAll(b, FIXED_NOW);
+        const ca = crossRead(ra);
+        const cb = crossRead(rb);
+        const report = buildMatchReport(
+          [], ca, cb, ra, rb, FALLBACK_NAMES.first, FALLBACK_NAMES.second,
+        );
+        if (report.timing?.includes("구간이고")) notes.push(report.timing);
+      }
+    }
+
+    // 이 검사가 헛돌지 않게, 시기 문장이 실제로 나온 짝이 있어야 한다.
+    expect(notes.length).toBeGreaterThan(0);
+    for (const note of notes) {
+      expect(note).not.toContain("사람님");
+      expect(note).toMatch(/^(먼저|나중에) 본 사람은 /);
+    }
   });
 });

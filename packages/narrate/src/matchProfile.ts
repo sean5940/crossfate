@@ -8,8 +8,31 @@
 
 import type { MatchReading, MatchVerdict } from "@crossfate/match";
 
+import { withJosa } from "./josa";
 import { matchTier, narrateMatch, type MatchNarrative } from "./matchCopy";
 import type { Profile } from "./profile";
+
+/**
+ * 닉네임을 비워 둔 사람에게 쓰는 이름.
+ *
+ * 궁합 화면, 공유 이미지, 유료 리포트가 모두 이 값을 쓴다. 한곳에 두어야
+ * `honor` 가 기본 이름을 알아보고 "님"을 붙이지 않는다.
+ */
+export const FALLBACK_NAMES = {
+  first: "먼저 본 사람",
+  second: "나중에 본 사람",
+} as const;
+
+/**
+ * 닉네임에는 "님"을 붙이고, 기본 이름에는 붙이지 않는다.
+ *
+ * "먼저 본 사람님은"은 사람이 쓰지 않는 말이다.
+ */
+export function honor(name: string): string {
+  return name === FALLBACK_NAMES.first || name === FALLBACK_NAMES.second
+    ? name
+    : `${name}님`;
+}
 
 export interface MatchProfile {
   /** 0에서 100. 화면 맨 위에 크게 놓는다. */
@@ -52,16 +75,17 @@ function gradeOf(score: number): string {
 }
 
 /**
- * 두 사람의 결 이름을 묶는다.
+ * 두 사람의 유형 이름에서 동물을 뽑아 묶는다.
  *
- * "번지는 바람"과 "깊어지는 바위"라면 "바람과 바위"가 된다. 이름씨가
- * 네 가지뿐이라 겹치는 일이 흔한데, "바람 둘"이라고 쓰면 말이 되지 않아
- * 겹칠 때는 다른 표현을 쓴다.
+ * "구름을 딛는 매"와 "금빛 사자"라면 "매와 사자"가 된다. 조사는 앞말의
+ * 받침을 보고 고른다. 유형 이름 서른두 개 가운데 스물한 개가 받침 없이
+ * 끝나서, "과"로 고정하면 "매과 사자"가 흔하게 나온다. 같은 동물이면
+ * "매 둘"은 말이 되지 않아 "닮은 매"로 쓴다.
  */
-function combineTitle(a: string, b: string): string {
+export function combineTitle(a: string, b: string): string {
   const nounA = a.split(/\s+/).at(-1) ?? a;
   const nounB = b.split(/\s+/).at(-1) ?? b;
-  return nounA === nounB ? `닮은 ${nounA}` : `${nounA}과 ${nounB}`;
+  return nounA === nounB ? `닮은 ${nounA}` : `${withJosa(nounA, "과")} ${nounB}`;
 }
 
 /** 점수와 자리 수에 맞춰 총평을 짓는다. */

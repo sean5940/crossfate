@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { withJosa } from "@crossfate/narrate";
+
 import { createMatch } from "@/app/actions";
 import { BirthForm } from "@/components/BirthForm";
 import { InviteLink } from "@/components/InviteLink";
@@ -34,7 +36,8 @@ export default async function InvitePage({
         교차 궁합
       </p>
       <h1 className="mt-3 font-display text-3xl font-bold">
-        {who}과의 궁합을 봅니다
+        {/* 닉네임이 없으면 "상대"라 "상대과의"가 되지 않게 받침을 본다. */}
+        {withJosa(who, "과")}의 궁합을 봅니다
       </h1>
       <p className="mt-3 text-[14px] leading-relaxed text-[var(--color-muted)]">
         생년월일만 넣으면 두 사람의 궁합이 점수와 함께 나옵니다. 회원가입은

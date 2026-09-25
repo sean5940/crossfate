@@ -1,10 +1,11 @@
 import { SYSTEM_LABELS, type SystemId } from "@crossfate/engines";
 import type { MatchNarrative } from "@crossfate/narrate";
 
+// "판정"은 내부 용어라 겉에 쓰지 않는다. 같든 다르든 좋고 나쁨이 없는 축이다.
 const KIND_LABEL: Record<string, string> = {
   convergent: "같아야 좋은 축",
   complementary: "달라야 좋은 축",
-  contextual: "판정하지 않는 축",
+  contextual: "정답이 없는 축",
 };
 
 /*

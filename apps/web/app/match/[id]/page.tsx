@@ -6,6 +6,7 @@ import { crossRead } from "@crossfate/axes";
 import { computeAll } from "@crossfate/engines";
 import { matchRead } from "@crossfate/match";
 import {
+  FALLBACK_NAMES,
   PRODUCTS,
   buildMatchProfile,
   buildMatchReport,
@@ -38,8 +39,8 @@ export default async function MatchPage({
   const [a, b] = await Promise.all([getReading(match.a), getReading(match.b)]);
   if (!a || !b) notFound();
 
-  const nameA = a.nickname ?? "먼저 본 사람";
-  const nameB = b.nickname ?? "나중에 본 사람";
+  const nameA = a.nickname ?? FALLBACK_NAMES.first;
+  const nameB = b.nickname ?? FALLBACK_NAMES.second;
 
   const readingsA = computeAll(a.input);
   const readingsB = computeAll(b.input);

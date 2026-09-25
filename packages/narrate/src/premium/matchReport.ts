@@ -10,7 +10,9 @@ import { AXIS_BY_ID, type AxisId, type CrossReading } from "@crossfate/axes";
 import type { AllReadings } from "@crossfate/engines";
 
 import { COPY_BOOK } from "../copy";
+import { withJosa } from "../josa";
 import { matchTier, type MatchNarrative } from "../matchCopy";
+import { honor } from "../matchProfile";
 
 export interface MatchAxisDetail {
   label: string;
@@ -70,10 +72,11 @@ const WORDS: Partial<Record<AxisId, string>> = {
   D4: "바쁜 시기에는 서로에게 기대하는 정도를 낮춰 잡기로 미리 정해두세요.",
 };
 
+// "판정"은 내부 용어라 겉에 쓰지 않는다. 같든 다르든 좋고 나쁨이 없는 축이다.
 const KIND_LABEL: Record<string, string> = {
   convergent: "같아야 좋은 축",
   complementary: "달라야 좋은 축",
-  contextual: "판정하지 않는 축",
+  contextual: "정답이 없는 축",
 };
 
 /** 두 사람이 한 축에서 각각 어느 쪽에 서 있는지 본다. */
@@ -118,9 +121,10 @@ function timingNote(
     return `두 사람 모두 안으로 다지는 구간입니다. 크게 벌이기보다 자리를 굳히는 시기라 관계도 조용히 깊어집니다. 이 구간에 쌓아둔 것이 다음 구간에 값이 됩니다.`;
   }
 
-  const moving = aOut ? nameA : nameB;
-  const settling = aOut ? nameB : nameA;
-  return `${moving}님은 밖으로 벌리는 구간이고 ${settling}님은 안으로 다지는 구간입니다. 서로의 속도가 달라 답답함을 느끼기 쉬운 시기예요. ${settling}님이 미지근한 것이 아니라 지금이 그런 구간이라는 것을 알고 있으면 오해가 줄어듭니다.`;
+  // 닉네임이 없어 기본 이름을 쓴 사람에게는 "님"을 붙이지 않는다.
+  const moving = honor(aOut ? nameA : nameB);
+  const settling = honor(aOut ? nameB : nameA);
+  return `${withJosa(moving, "은")} 밖으로 벌리는 구간이고 ${withJosa(settling, "은")} 안으로 다지는 구간입니다. 서로의 속도가 달라 답답함을 느끼기 쉬운 시기예요. ${withJosa(settling, "이")} 미지근한 것이 아니라 지금이 그런 구간이라는 것을 알고 있으면 오해가 줄어듭니다.`;
 }
 
 /** 두 사람에게 함께 맞는 색과 방향. */
@@ -134,11 +138,18 @@ function sharedItems(
   // 한쪽이 피해야 할 색이 다른 쪽의 행운 색이면 그건 함께 쓸 수 없다.
   const conflict = da.avoidColor === db.color || db.avoidColor === da.color;
 
+  // 조사는 앞말 받침을 보고 고른다. "보라과", "보라을"이 나오지 않게 한다.
   return {
-    color: conflict ? da.color : `${da.color}과 ${db.color}`,
-    direction: da.direction === db.direction ? da.direction : `${da.direction}과 ${db.direction}`,
+    color:
+      conflict || da.color === db.color
+        ? da.color
+        : `${withJosa(da.color, "과")} ${db.color}`,
+    direction:
+      da.direction === db.direction
+        ? da.direction
+        : `${withJosa(da.direction, "과")} ${db.direction}`,
     note: conflict
-      ? `한 사람의 행운 색이 다른 사람이 피할 색과 겹칩니다. 함께 쓰는 자리에서는 ${da.color}을 기준으로 잡으세요.`
+      ? `한 사람의 행운 색이 다른 사람이 피할 색과 겹칩니다. 함께 쓰는 자리에서는 ${withJosa(da.color, "을")} 기준으로 잡으세요.`
       : `두 색을 같이 써도 부딪히지 않습니다. 중요한 날에 각자의 색을 하나씩 걸치면 좋습니다.`,
   };
 }
