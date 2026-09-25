@@ -272,8 +272,21 @@ try {
   check("결제 수단이 없다는 것을 밝힌다",
     locked.includes("아직 결제 수단이 연결되지 않았습니다"));
 
+  // 여는 순간 서버가 상세를 계산한다. 이때도 계산 중 화면이 떠야 한다.
+  // 로컬에서는 너무 빨리 끝나 놓치므로 이 한 번만 요청을 1.5초 늦춘다.
+  const slowUnlock = async (route) => {
+    if (route.request().method() === "POST") await new Promise((r) => setTimeout(r, 1500));
+    await route.continue();
+  };
+  await page.route("**/result/**", slowUnlock);
   await page.getByRole("button", { name: /리포트 열어보기|결제하고 열어보기|여는 중/ }).click();
-  await page.waitForTimeout(2500);
+  const unlocking = page.locator('[role="status"][aria-busy="true"]');
+  await unlocking.waitFor({ state: "visible", timeout: 3000 }).catch(() => {});
+  check("리포트를 여는 동안 계산 중 화면이 뜬다", await unlocking.isVisible(),
+    (await unlocking.isVisible()) ? (await unlocking.innerText()).split("\n")[0] : "안 보임");
+  await settled(page);
+  await page.unroute("**/result/**", slowUnlock);
+  await page.waitForTimeout(1000);
   const unlockedReport = await page.locator("main").innerText();
   check("열면 구간별 상세가 나온다",
     unlockedReport.includes("열 해 단위 흐름 상세") &&

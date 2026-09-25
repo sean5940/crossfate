@@ -6,6 +6,8 @@ import type { Product } from "@crossfate/narrate";
 
 import type { FormState } from "@/app/actions";
 
+import { LoadingScreen } from "./LoadingScreen";
+
 interface Props {
   product: Product;
   targetId: string;
@@ -29,6 +31,11 @@ export function Paywall({ product, targetId, action, notice, live }: Props) {
 
   return (
     <section className="mt-12 overflow-hidden rounded-3xl border border-[var(--color-gold)]/30 bg-gradient-to-b from-[var(--color-card)] to-[var(--color-ink-soft)]">
+      {/* 여는 순간 서버가 상세 풀이를 계산한다. 버튼 글자만 바뀌면 눌렸는지
+          알기 어려워 계산 중 화면을 덮는다. */}
+      {pending && (
+        <LoadingScreen variant={product.id === "match-deep" ? "match" : "luck"} />
+      )}
       <div className="p-6">
         <p className="font-display text-[11px] tracking-[0.3em] text-[var(--color-gold)]/70">
           {product.eyebrow}
