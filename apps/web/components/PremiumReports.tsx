@@ -3,6 +3,9 @@ import type { LuckReport, MatchReport } from "@crossfate/narrate";
 import { fmt } from "@/i18n/format";
 import type { UiMessages } from "@/i18n/messages";
 
+import { LuckChapterCard } from "./premium/LuckChapterCard";
+import { MatchAxisCard } from "./premium/MatchAxisCard";
+
 type T = UiMessages;
 
 /** 결제하지 않은 사람에게도 보이는 표시. 무엇을 산 것인지 알려준다. */
@@ -44,59 +47,7 @@ export function LuckReportView({
 
       <div className="mt-6 space-y-4">
         {report.chapters.map((c) => (
-          <article
-            key={c.fromAge}
-            className={`rounded-2xl border p-5 ${
-              c.current
-                ? "border-[var(--color-gold)]/40 bg-[var(--color-gold)]/8"
-                : "border-[var(--color-line)] bg-[var(--color-card)]"
-            }`}
-          >
-            <div className="flex items-baseline gap-2">
-              <span className="font-display text-[16px] font-bold tabular-nums text-[var(--color-gold-soft)]">
-                {fmt(t.fortune.ageRange, { from: c.fromAge, to: c.toAge })}
-              </span>
-              {c.current && (
-                <span className="rounded-full bg-[var(--color-gold)]/20 px-2 py-0.5 text-[11px] font-semibold text-[var(--color-gold)]">
-                  {t.fortune.now}
-                </span>
-              )}
-            </div>
-
-            <p className="mt-3 text-[15px] leading-relaxed">{c.overview}</p>
-
-            <dl className="mt-4 space-y-2.5">
-              {[
-                { label: p.wealth, value: c.wealth },
-                { label: p.relation, value: c.relation },
-                { label: p.work, value: c.work },
-              ].map((row) => (
-                <div key={row.label} className="flex gap-3">
-                  <dt className="w-8 shrink-0 text-[12px] font-semibold text-[var(--color-gold)]/80">
-                    {row.label}
-                  </dt>
-                  <dd className="text-[14px] leading-relaxed text-[var(--color-text)]/85">
-                    {row.value}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-
-            <div className="mt-4 grid gap-2 sm:grid-cols-2">
-              <div className="rounded-xl bg-[var(--color-ink-soft)] px-4 py-3">
-                <p className="text-[11px] font-semibold text-[var(--color-consensus)]">
-                  {p.todo}
-                </p>
-                <p className="mt-1 text-[13px] leading-relaxed">{c.todo}</p>
-              </div>
-              <div className="rounded-xl bg-[var(--color-ink-soft)] px-4 py-3">
-                <p className="text-[11px] font-semibold text-[var(--color-split)]">
-                  {p.avoid}
-                </p>
-                <p className="mt-1 text-[13px] leading-relaxed">{c.avoid}</p>
-              </div>
-            </div>
-          </article>
+          <LuckChapterCard key={c.fromAge} chapter={c} t={t} />
         ))}
       </div>
 
@@ -150,41 +101,7 @@ export function MatchReportView({
 
       <div className="mt-6 space-y-4">
         {report.axes.map((a) => (
-          <article
-            key={a.label}
-            className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-5"
-          >
-            <div className="flex items-baseline justify-between gap-3">
-              <h3 className="font-display text-lg font-bold">{a.label}</h3>
-              <span className="shrink-0 text-[11px] text-[var(--color-gold)]/70">
-                {a.kind}
-              </span>
-            </div>
-
-            {/* 두 사람이 각각 어디에 서 있는지부터 보여준다. */}
-            <div className="mt-3 grid grid-cols-2 gap-2">
-              {a.stance.map((s) => (
-                <div
-                  key={s.name}
-                  className="rounded-xl bg-[var(--color-ink-soft)] px-3.5 py-2.5"
-                >
-                  <p className="text-[11px] text-[var(--color-muted)]">{s.name}</p>
-                  <p className="mt-0.5 text-[14px] font-semibold text-[var(--color-gold-soft)]">
-                    {s.side}
-                  </p>
-                </div>
-              ))}
-            </div>
-
-            <p className="mt-3.5 text-[14px] leading-relaxed">{a.daily}</p>
-
-            <div className="mt-3 rounded-xl border border-[var(--color-line)] px-4 py-3">
-              <p className="text-[11px] font-semibold tracking-wider text-[var(--color-muted)]">
-                {p.words}
-              </p>
-              <p className="mt-1 text-[14px] leading-relaxed">{a.words}</p>
-            </div>
-          </article>
+          <MatchAxisCard key={a.label} axis={a} t={t} />
         ))}
       </div>
 
