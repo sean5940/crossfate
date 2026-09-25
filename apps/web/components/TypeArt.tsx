@@ -4,6 +4,8 @@ import { useState } from "react";
 
 import type { EmblemSpec } from "@crossfate/narrate";
 
+import { ART_VERSION } from "@/lib/artVersion";
+
 import { Emblem } from "./Emblem";
 
 /**
@@ -37,7 +39,8 @@ export function TypeArt({
 
   return (
     <img
-      src={`/types/${art}`}
+      // 그림은 1년 동안 캐시된다. 그림이 바뀌면 해시가 바뀌어 새로 받는다.
+      src={`/types/${art}?v=${ART_VERSION}`}
       alt={`${name} 그림`}
       width={size}
       height={size}

@@ -20,7 +20,15 @@
  *   node scripts/import-type-art.mjs <원본 폴더> [--prefix hawk_] [--offset 3]
  */
 
-import { existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
+import { createHash } from "node:crypto";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import path from "node:path";
 
 import sharp from "sharp";
@@ -99,6 +107,27 @@ console.log(`옮김: ${done} 장`);
 if (done > 0) {
   console.log(`크기: ${mb(bytesIn)} -> ${mb(bytesOut)}`);
 }
+
+/**
+ * 그림 묶음의 해시를 다시 쓴다.
+ *
+ * 그림은 1년 동안 캐시되므로(public/_headers) 그림이 바뀌면 주소가 바뀌어야
+ * 브라우저가 새 그림을 받는다. 화면과 공유 이미지가 이 값을 주소 뒤에 붙인다.
+ * 계산 방식은 lib/__tests__/typeArt.test.ts 와 같아야 한다.
+ */
+const hash = createHash("sha256");
+for (const f of readdirSync(outDir).filter((f) => /\.(webp|jpg)$/.test(f)).sort()) {
+  hash.update(f);
+  hash.update(readFileSync(path.join(outDir, f)));
+}
+const version = hash.digest("hex").slice(0, 10);
+const versionFile = path.join("apps", "web", "lib", "artVersion.ts");
+const before = readFileSync(versionFile, "utf8");
+writeFileSync(
+  versionFile,
+  before.replace(/ART_VERSION = "[^"]*"/, `ART_VERSION = "${version}"`),
+);
+console.log(`그림 해시: ${version}`);
 
 if (missing.length > 0) {
   console.log(`\n아직 없는 것 ${missing.length} 장:`);

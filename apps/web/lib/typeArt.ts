@@ -16,6 +16,8 @@ import { headers } from "next/headers";
 
 import { TYPE_NAMES } from "@crossfate/narrate";
 
+import { ART_VERSION } from "./artVersion";
+
 /**
  * 서른두 유형이 저마다 그림을 가진다. 목록에 있는 그림 이름을 모아 둔다.
  *
@@ -51,7 +53,8 @@ export async function shareArtSrc(
   const name = art.replace(/\.webp$/, ".jpg");
   let src: string | null = null;
   try {
-    const res = await fetch(new URL(`/types/${name}`, origin));
+    // 화면과 같은 주소를 써서 CDN 캐시를 함께 쓴다.
+    const res = await fetch(new URL(`/types/${name}?v=${ART_VERSION}`, origin));
     if (res.ok) {
       const bytes = Buffer.from(await res.arrayBuffer()).toString("base64");
       src = `data:image/jpeg;base64,${bytes}`;
