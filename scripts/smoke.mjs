@@ -120,7 +120,10 @@ try {
   );
 
   const body = await page.locator("body").innerText();
-  check("유형 이름과 설명이 나온다", /타고났습니다/.test(body));
+  // 첫 문장은 "지민님은 ~이에요. <장면>" 이다. 예전의 "~을 타고났습니다"는
+  // 누구에게나 들어맞는 말투라 걷어냈다.
+  check("유형 이름과 설명이 나온다",
+    body.includes("지민님은") && !body.includes("타고났습니다"));
   check("영역별 운세가 모두 나온다",
     ["타고난 성격", "재물운", "애정운", "직업운"].every((s) => body.includes(s)));
   check("인생의 흐름이 나온다",

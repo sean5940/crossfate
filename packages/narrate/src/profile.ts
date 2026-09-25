@@ -17,7 +17,7 @@ import { SYSTEM_LABELS, type SystemId } from "@crossfate/engines";
 import { COPY_BOOK } from "./copy";
 import { domainCopy, domainNuance } from "./domainCopy";
 import { emblemFor, type EmblemSpec } from "./emblem";
-import { withJosa } from "./josa";
+import { hasFinalConsonant, withJosa } from "./josa";
 import { typeNameFor } from "./typeNames";
 import type { DirectionCopy } from "./types";
 
@@ -145,10 +145,17 @@ export function buildProfile(cross: CrossReading, nickname?: string): Profile {
 
   // 유형 설명에 체계 이야기를 넣지 않는다. 몇 개 축이 갈렸는지는 우리
   // 사정이지 결과를 보러 온 사람이 알고 싶은 것이 아니다.
-  const who = nickname ? `${nickname}님은` : "당신은";
+  //
+  // "당신은 ~을 타고났습니다"는 누구에게나 들어맞는 말투라 쓰지 않는다.
+  // 한 줄 설명에 그 유형의 장면을 붙인다. 닉네임이 없으면 주어 없이 설명부터
+  // 한다. 바로 위에 유형 이름이 제목으로 있어 누구 이야기인지 읽힌다.
+  const who = nickname ? `${nickname}님은 ` : "";
+  const copula = hasFinalConsonant(type.blurb) ? "이에요" : "예요";
+  // 기운이 여러 갈래로 섞인 사람에게는 한 줄을 더 붙인다. 성격 영역의 덧붙임
+  // ("자리마다 딴사람이 돼요")과 같은 말이 되지 않게 다르게 쓴다.
   const typeLine = manySplits
-    ? `${who} ${type.blurb}을 타고났습니다. 한마디로 정리되지 않는 사주라, 상황마다 다른 얼굴이 나옵니다.`
-    : `${who} ${type.blurb}을 타고났습니다. 결이 뚜렷해서 어디에 두어도 비슷한 모습이 나오는 편이에요.`;
+    ? `${who}${type.blurb}${copula}. ${type.scene} 한 가지 모습으로 딱 잡히는 사람은 아니고요.`
+    : `${who}${type.blurb}${copula}. ${type.scene}`;
 
   // 능력치는 그 영역의 기운이 얼마나 뚜렷한지를 잰다. 체계가 얼마나
   // 동의하는지는 내부 사정이라 화면에 올리지 않는다.
@@ -176,20 +183,17 @@ export function buildProfile(cross: CrossReading, nickname?: string): Profile {
   // "실제의 나"로 세운다. 체계가 갈린다는 말 대신 이 프레임을 쓴다.
   const seen =
     agreements[0]?.direction?.headline ??
-    "겉으로는 한마디로 정리하기 어려운 사람으로 비칩니다.";
+    "첫인상만으로는 잘 안 읽히는 사람이에요.";
 
-  // 갈림 설명은 "~라는 뜻입니다" 로 시작해 설명조라, 뒤에 붙은 구체적인
-  // 묘사만 떼어 쓴다. 이 자리에는 설명이 아니라 모습이 들어가야 한다.
-  const rawReal = splits[0]?.splitNote;
-  const sentences = rawReal?.split(/(?<=\.)\s+/).filter(Boolean) ?? [];
+  // 갈림 설명(split)은 장면으로만 써 두었으므로 통째로 쓴다. 예전에는
+  // "~라는 뜻입니다"로 시작해서 첫 문장을 잘라 썼다. 그러면 "~식으로요."
+  // 같은 반쪽 문장이 남았다.
   const real =
-    sentences.length > 1
-      ? sentences.slice(1).join(" ")
-      : (rawReal ??
-        "겉과 속이 크게 다르지 않은 편이에요. 보이는 대로가 대체로 맞습니다.");
+    splits[0]?.splitNote ??
+    "겉과 속이 크게 다르지 않아요. 보이는 그대로가 이 사람이에요.";
 
   // 영역마다 종합 문단을 앞에 세우고 소축은 뒤로 접는다. 체계가 갈리는
-  // 영역에만 "다만" 한 줄을 덧붙인다.
+  // 영역에만 그 사람이 자리마다 어떻게 달라지는지 한 줄을 덧붙인다.
   const sections: DomainSection[] = DOMAINS.map((d) => {
     const items = verdicts.filter((v) => v.axis.domain === d.id);
     const avg = domainAverage(verdicts, d.id);
@@ -223,8 +227,10 @@ export function buildProfile(cross: CrossReading, nickname?: string): Profile {
   }).filter((s) => s.details.length > 0);
 
   // 조심할 것에도 체계 이름을 넣지 않는다. 무엇을 조심하라는 말만 남긴다.
+  // 제목은 축 이름("에너지 방향") 대신 생활어 제목(splitTitle)을 쓴다. 축
+  // 이름은 심리검사 문항처럼 읽힌다.
   const cautions = splits.slice(0, 3).map((s) => ({
-    title: s.verdict.axis.label,
+    title: COPY_BOOK[s.verdict.axis.id].splitTitle,
     body: s.splitNote ?? s.about,
   }));
 

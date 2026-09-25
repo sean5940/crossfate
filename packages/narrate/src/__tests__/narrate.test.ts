@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { matchRead } from "@crossfate/match";
 
 import { COPY_BOOK } from "../copy";
+import { domainCopy, domainNuance } from "../domainCopy";
 import { emblemFor } from "../emblem";
 import { hasFinalConsonant, withJosa } from "../josa";
 import { narrateMatch } from "../matchCopy";
@@ -309,11 +310,13 @@ describe("프로필 조립", () => {
     expect(new Set(names).size).toBe(names.length);
   });
 
+  // 한 줄 설명은 "지민님은 ~이에요"에 들어가므로 사람이나 쪽으로 끝난다.
+  // 예전에는 서른두 개가 모두 "기운"으로 끝나 찍어낸 티가 났다.
   it("유형마다 이름과 풀이가 모두 있다", () => {
     for (const [key, t] of Object.entries(TYPE_NAMES)) {
       expect(t.name.length, key).toBeGreaterThan(2);
       expect(t.blurb.length, key).toBeGreaterThan(10);
-      expect(t.blurb.endsWith("기운"), key).toBe(true);
+      expect(/(사람|쪽)$/.test(t.blurb), key).toBe(true);
     }
   });
 
@@ -356,9 +359,21 @@ describe("프로필 조립", () => {
     }
   });
 
-  it("닉네임이 없으면 당신으로 부른다", () => {
+  // "당신은 ~을 타고났습니다"는 누구에게나 들어맞는 말투라 쓰지 않는다.
+  // 닉네임이 없으면 주어 없이 한 줄 설명부터 한다.
+  it("닉네임이 없으면 주어 없이 설명부터 한다", () => {
     const p = profileOf(SAMPLES[0]!);
-    expect(p.typeLine).toContain("당신은");
+    expect(p.typeLine).not.toContain("당신");
+    const blurbs = Object.values(TYPE_NAMES).map((t) => t.blurb);
+    expect(blurbs.some((b) => p.typeLine.startsWith(b))).toBe(true);
+  });
+
+  // 한 줄 설명이 모두 같은 끝말로 끝나면 찍어낸 티가 난다.
+  it("유형 설명이 '기운'으로 끝나지 않고 장면이 붙는다", () => {
+    for (const t of Object.values(TYPE_NAMES)) {
+      expect(t.blurb.endsWith("기운"), t.name).toBe(false);
+      expect(t.scene.length, t.name).toBeGreaterThan(15);
+    }
   });
 
   it("대축 다섯 개의 능력치가 나온다", () => {
@@ -467,6 +482,63 @@ describe("프로필 조립", () => {
     const a = JSON.stringify(profileOf(SAMPLES[0]!, "지민"));
     const b = JSON.stringify(profileOf(SAMPLES[0]!, "지민"));
     expect(a).toBe(b);
+  });
+});
+
+describe("AI 투 문구", () => {
+  // 결과 겉면에 쓰이는 문장을 모은다. 축 설명(about)은 접힌 곳에서 무엇을
+  // 보는지 밝히는 말이라 "~봅니다"로 끝나도 되므로 뺀다.
+  function surfaceCopy(): Array<[string, string]> {
+    const out: Array<[string, string]> = [];
+    for (const [key, t] of Object.entries(TYPE_NAMES)) {
+      out.push([`${key} blurb`, t.blurb], [`${key} scene`, t.scene]);
+    }
+    for (const axis of AXES) {
+      const c = COPY_BOOK[axis.id];
+      out.push([`${axis.id} split`, c.split], [`${axis.id} splitTitle`, c.splitTitle]);
+      for (const side of ["positive", "negative"] as const) {
+        out.push([`${axis.id} ${side}`, c[side].headline]);
+        c[side].points.forEach((p, i) => out.push([`${axis.id} ${side} ${i}`, p]));
+      }
+    }
+    for (const d of ["A", "B", "C", "D", "E"] as const) {
+      for (const avg of [1, -1]) {
+        const c = domainCopy(d, avg);
+        out.push([`${d}${avg} headline`, c.headline], [`${d}${avg} copy`, c.copy]);
+        c.points.forEach((p, i) => out.push([`${d}${avg} ${i}`, p]));
+      }
+      out.push([`${d} nuance`, domainNuance(d)]);
+    }
+    return out;
+  }
+
+  // 점검에서 AI 같다고 짚인 표현들이다. 누구에게나 들어맞는 칭찬, 서비스가
+  // 스스로를 설명하는 말, 반대편을 붙여 달래는 말, 경영서 어휘를 막는다.
+  it("걷어낸 표현이 다시 들어오지 않는다", () => {
+    const banned = [
+      "뜻입니다", "로 봅니다", "형태예요", "형태입니다", "타고났습니다",
+      "유일한", "드문 유형", "이 유형", "최대의 적", "관건",
+      "커리어", "번아웃", "능력치", "협상력", "다만",
+    ];
+    const hits = surfaceCopy().flatMap(([where, text]) =>
+      banned.filter((w) => text.includes(w)).map((w) => `${where}: "${w}"`),
+    );
+    expect(hits).toEqual([]);
+  });
+
+  // 연결어미 뒤 쉼표("~다가, ~는데,")는 문장을 잘게 끊어 기계 같은 리듬을
+  // 만든다. 레퍼런스 문장도 이 쉼표를 쓰지 않는다.
+  it("연결어미 뒤에 쉼표를 찍지 않는다", () => {
+    const hits = surfaceCopy()
+      .filter(([, text]) => /(다가|는데|지만|면서|어서|아서|니까|고), /.test(text))
+      .map(([where, text]) => `${where}: ${text}`);
+    expect(hits).toEqual([]);
+  });
+
+  it("카드 제목이 축 이름과 다르다", () => {
+    for (const axis of AXES) {
+      expect(COPY_BOOK[axis.id].splitTitle, axis.id).not.toBe(axis.label);
+    }
   });
 });
 

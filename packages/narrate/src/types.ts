@@ -20,8 +20,19 @@ export interface AxisCopy {
   about: string;
   positive: DirectionCopy;
   negative: DirectionCopy;
-  /** 체계가 엇갈릴 때 왜 엇갈리는지 설명한다. */
+  /**
+   * 체계가 엇갈릴 때 그 사람이 실제로 어떻게 보이는지.
+   *
+   * "~라는 뜻입니다"로 설명하지 않고 장면으로 쓴다. "이건 조심하세요"
+   * 카드와 "실제의 나"에 그대로 들어가므로 한두 문장으로 홀로 서야 한다.
+   */
   split: string;
+  /**
+   * 엇갈릴 때 "이건 조심하세요" 카드에 다는 제목.
+   *
+   * 축 이름("에너지 방향")은 심리검사 문항처럼 읽혀서 생활어로 따로 둔다.
+   */
+  splitTitle: string;
 }
 
 export type AxisCopyBook = Record<AxisId, AxisCopy>;

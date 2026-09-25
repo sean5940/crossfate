@@ -93,6 +93,10 @@ export default async function TypePage({
         {found.type.name}
       </h1>
       <p className="mt-3 text-center text-[16px] leading-relaxed">{found.type.blurb}</p>
+      {/* 한 줄 설명만으로는 어떤 사람인지 잘 안 떠오른다. 장면을 붙인다. */}
+      <p className="mt-2 text-center text-[14px] leading-relaxed text-[var(--color-muted)]">
+        {found.type.scene}
+      </p>
 
       {sections.map((s) => (
         <section key={s.id} className="mt-12">
