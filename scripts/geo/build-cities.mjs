@@ -24,7 +24,7 @@ const OUT_LIB = join(ROOT, "apps/web/lib/geo/countries.json");
 
 const GEONAMES = "https://download.geonames.org/export/dump";
 const SPARQL = "https://query.wikidata.org/sparql";
-const USER_AGENT = "crossfate-geo-build/1.0 (https://crossfate.green5940.workers.dev)";
+const USER_AGENT = "crossfate-geo-build/1.0 (https://crossfate.app)";
 
 // 화면 언어마다 Wikidata 라벨을 찾는 순서. 없으면 영어 이름으로 물러선다.
 const LOCALES = {

@@ -13,6 +13,19 @@ const nextConfig: NextConfig = {
   },
 
   /**
+   * www 나 예전 workers.dev 주소로 들어오면 본 주소로 넘긴다. 이미 퍼진 링크는
+   * 살리면서 같은 화면이 두 주소로 검색되지 않게 한다.
+   */
+  async redirects() {
+    return ["www.crossfate.app", "crossfate.green5940.workers.dev"].map((host) => ({
+      source: "/:path*",
+      has: [{ type: "host" as const, value: host }],
+      destination: "https://crossfate.app/:path*",
+      permanent: true,
+    }));
+  },
+
+  /**
    * 워크스페이스 패키지는 빌드 산출물 없이 TypeScript 소스를 그대로
    * 내보낸다. 빌드 단계를 하나 없애는 대신 Next가 직접 트랜스파일하게 한다.
    */

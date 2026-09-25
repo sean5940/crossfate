@@ -200,7 +200,7 @@ Paywall -> 서버 액션 unlockReport
   - `corepack pnpm d1:remote` — 운영 D1 에 `d1/schema.sql` 실행
   - `corepack pnpm cf:deploy` — OpenNext 빌드 + 운영 배포
 - Worker 설정(`apps/web/wrangler.jsonc`): 이름 `crossfate`, main `.open-next/worker.js`, 정적 자산 바인딩 `ASSETS`, D1 바인딩 `DB`, 호환 플래그 `nodejs_compat`·`global_fetch_strictly_public`, `keep_vars: true`.
-- 배포 주소: `https://crossfate.green5940.workers.dev`(`apps/web/.env.production` 의 `NEXT_PUBLIC_SITE_URL`, 빌드 때 박힘).
+- 배포 주소: `https://crossfate.app`(`apps/web/.env.production` 의 `NEXT_PUBLIC_SITE_URL`, 빌드 때 박힘). 도메인은 Cloudflare Registrar 에서 샀고 `wrangler.jsonc` 의 `routes` 에 커스텀 도메인으로 건다. `www.crossfate.app` 과 예전 주소 `https://crossfate.green5940.workers.dev` 는 `next.config.ts` 의 `redirects` 가 본 주소로 넘긴다. `routes` 를 두면 wrangler 가 workers.dev 주소를 기본으로 꺼 버려서 `workers_dev: true` 를 명시한다(끄면 이미 퍼진 링크가 끊긴다).
 - 환경 변수: `.env*` 는 전부 Worker 번들에 들어간다. 비밀은 `wrangler secret put`. 로컬 전용 값은 `.env.development.local`.
 - 정적 자산 캐시(`apps/web/public/_headers`): `/_next/static/*`, `/types/*` 를 1년 immutable 로. 그림 주소에 `?v=<ART_VERSION>` 를 붙여 그림이 바뀌면 주소가 바뀐다.
 - CI: 없다(`.github/` 없음). 테스트와 배포는 로컬에서 손으로 돌린다.
