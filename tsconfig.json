@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "files": [],
+  "references": [
+    { "path": "./packages/engines" },
+    { "path": "./packages/axes" },
+    { "path": "./packages/match" },
+    { "path": "./packages/narrate" },
+    { "path": "./apps/web" }
+  ]
+}
