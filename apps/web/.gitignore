@@ -37,6 +37,10 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+# 비밀이 없는 두 파일만 올린다. OpenNext 는 .env* 를 전부 Worker 번들에
+# 넣으므로 어느 .env 파일에도 비밀을 두지 않는다. 비밀은 `wrangler secret put`.
+!.env.example
+!.env.production
 
 # vercel
 .vercel

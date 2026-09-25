@@ -46,13 +46,16 @@ Cloudflare 위에서는 D1(내장 SQLite)에 쓴다. `apps/web/wrangler.jsonc` �
 
 D1 은 Worker 에서만 닿는다. 브라우저가 DB 에 직접 붙을 길이 없으므로 공개 열쇠도 행 수준 보안 정책도 필요 없다. 서버가 모든 읽기와 쓰기를 중개한다.
 
-로컬 프리뷰에서 D1 을 확인하려면 로컬 DB 에 표를 만들고 프리뷰를 띄운다.
+로컬 프리뷰는 Cloudflare 런타임(workerd)과 로컬 D1 으로 돈다. `cf:preview` 가 로컬 DB 에 표를 먼저 만든다. 로컬 DB 는 `wrangler.jsonc` 의 D1 id 마다 따로 생기므로, id 를 바꾸면 표가 없는 새 DB 가 된다. 스키마는 `create table if not exists` 라 몇 번을 돌려도 안전하다.
 
 ```bash
 cd apps/web
-corepack pnpm exec wrangler d1 execute crossfate-db --local --file=../../d1/schema.sql
-corepack pnpm cf:preview
+corepack pnpm cf:preview      # 로컬 표 만들기 + 빌드 + 프리뷰
+corepack pnpm d1:remote       # 운영 D1 에 표 만들기 (표를 바꿨을 때)
+corepack pnpm cf:deploy       # 운영 배포
 ```
+
+`.env*` 파일은 모두 Worker 번들에 들어간다. 비밀은 두지 않고 `wrangler secret put` 으로 넣는다. 로컬 전용 값은 `.env.development.local`, 배포 주소는 `.env.production` 에 둔다.
 
 ## 구조
 
