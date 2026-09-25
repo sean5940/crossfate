@@ -1,0 +1,126 @@
+# crossfate
+
+이 파일이 프로젝트의 캐노니컬 메모리다. Claude Code의 `CLAUDE.md`는 이 파일을 import 한다.
+
+색인 역할. 본문은 `docs/`에 둔다. 매 턴 자동 로드되므로 짧게 유지.
+
+## 스택
+
+- nextjs — pnpm workspace 모노레포. `apps/web`(Next.js 16 App Router, React 19, Tailwind 4) + `packages/{engines,axes,match,narrate}`(순수 TypeScript)
+- 배포는 OpenNext 로 Cloudflare Workers, 저장은 D1(운영)과 파일(로컬 `next dev`)
+- 테스트는 vitest(단위)와 Playwright 스크립트(브라우저 연기 테스트)
+- 정확한 버전과 주요 라이브러리: `docs/architecture.md` 참조
+- 글로벌 스택 지식: `~/.ai-config/stacks/nextjs/`(Next.js 16 App Router 일반 규칙). 이 프로젝트가 다르게 정한 곳은 `docs/architecture.md` 2번 섹션. 화면 작업 때는 `~/.ai-config/stacks/nextjs/ui-guidelines.md` 와 `~/.ai-config/references/design-korean.md` 를 읽는다.
+
+## 환경 설정 (clone 후)
+
+`.claude/`, `.codex/config.toml`, `.codex/hooks.json`, `.gemini/` 는 ai-config가 생성하는 산출물이라 git으로 추적하지 않는다(gitignore). MCP·hook·generic 스택 지식은 ai-config에서 단일 관리한다.
+
+- ai-config가 있는 환경: clone 후 `ai-config init-project` 실행 → hook·설정 재생성 + qmd 인덱스 등록.
+- ai-config가 없는 환경(CI 등): 위 설정 없이도 빌드/실행은 정상, hook 자동화만 비활성.
+- 의존성: `corepack pnpm install`. 시스템 pnpm 이 6.x 이하면 workspace 가 붙지 않으므로 `corepack prepare pnpm@10.15.0 --activate` 뒤 `corepack pnpm` 으로 부른다.
+- Node 버전: TBD — `.nvmrc`·`engines` 필드가 없다. 실제로 쓰는 버전을 확인해 적어야 한다(`@types/node` 는 20.x).
+- `.mcp.json` 은 접근 토큰이 들어가므로 올리지 않는다(`.gitignore` 에 이미 있음).
+
+## 핵심 결정 (ADR)
+
+- 결정 인덱스: `docs/adr/`. TBD — 아직 폴더가 없다. 지금까지의 결정은 설계 스펙과 커밋 본문에 흩어져 있어 `docs/architecture.md` 5번 섹션에 커밋 해시와 함께 모아 두었다. ADR로 옮길지 정해야 한다.
+- 핵심 결정 요약: `docs/architecture.md` 5번 섹션
+
+## 컨벤션
+
+- 코드 스타일·네이밍·테스트·커밋: `docs/conventions.md`
+- 사용자 노출 문구 규약: `docs/conventions.md` 7번 섹션
+- 글로벌 상속 + 프로젝트 오버라이드 구조
+
+## 워크플로 스킬
+
+이 프로젝트에서 사용 가능한 ai-config 스킬:
+
+- `/office-hours` — 새 기능 기획 시 진입점
+- `/plan-ceo-review` — 스코프·전략 검토
+- `/plan-eng-review` — 아키텍처·테스트·엣지케이스 검토
+- `/document-release` — 살아있는 문서 갱신, ADR 정합성 점검
+- `/retro` — 주간 회고 + 산출물 위생 점검
+
+## 산출물 위치
+
+- briefs: `docs/briefs/`
+- reviews: `docs/reviews/{ceo,eng}/`
+- adr: `docs/adr/`
+- retros: `docs/retros/`
+
+## 즉시 적용 규칙
+
+매 턴 자동 적용. 다른 곳에 적지 말고 여기만 유지.
+
+### 패키지 경계
+
+- 의존 방향은 한 방향이다: `engines` → `axes` → `match` → `narrate` → `apps/web`. 아래쪽 패키지가 위쪽을 import 하지 않는다.
+- 도메인 계산(체계 계산, 축 판정, 궁합 결합, 서술 문장 고르기)은 `packages/` 에 둔다. `apps/web` 은 화면·라우팅·입력 파싱·저장·구매·해설 자료만 맡는다.
+- `packages/engines` 는 순수 함수만 둔다. 외부 의존성 0, 브라우저·Node API를 쓰지 않는다. 현재 시각도 인자로 받는다(`computeAll(input, now)`).
+- 엔진은 축을 모른다. 체계가 전통적으로 말하는 값(`SystemReading.raw`)만 내고, 축 점수로 옮기는 일은 `packages/axes/src/rules/<체계>.ts` 가 한다.
+- 축 점수에는 근거(`basis`)를 반드시 붙인다. 소축 19개·규칙 70개·궁합 축 6개·유형 32개는 테스트가 고정하므로, 바꾸면 설계 문서와 테스트를 함께 고친다.
+- 같은 입력이면 같은 판정·같은 문장이 나와야 한다(결정론 테스트가 지킨다).
+- 워크스페이스 패키지는 빌드 없이 TS 소스를 내보낸다(`main: ./src/index.ts`). 새 패키지를 만들면 `apps/web/next.config.ts` 의 `transpilePackages` 에 더한다.
+- import 경로에 `.js` 확장자를 붙이지 않는다. Next 번들러가 풀지 못해 빌드가 깨진 이력이 있다.
+- 폼 파싱은 서버 액션 밖(`apps/web/lib/parse.ts`)에 두어 Next 런타임 없이 테스트한다.
+
+### Next 16 · Cloudflare Workers 런타임
+
+- Next 16 은 학습 데이터와 API가 다를 수 있다. Next 코드를 쓰기 전 `apps/web/node_modules/next/dist/docs/` 의 해당 안내를 먼저 읽는다(`apps/web/AGENTS.md` 는 `next dev` 가 만드는 파일이라 gitignore 됨).
+- 페이지와 공유 이미지 라우트의 `params` 는 Promise 라 `await` 한다.
+- 운영 서버 코드는 Workers 에서 돈다. `node:fs` 로 파일을 읽지 않는다(`fs.readFile` 이 없다). 정적 자산은 `requestOrigin()` 으로 자기 주소를 fetch 한다. 예외는 로컬 전용 `apps/web/lib/db/file.ts` 뿐이다.
+- Worker 경로에서 아이디는 Web Crypto 로 만든다(`node:crypto` 는 workerd 에서 미덥지 않다).
+- 공유 이미지(Satori)는 웹피를 못 읽는다. 공유 이미지에는 `public/types/*.jpg` 를 쓴다.
+- 서버와 브라우저가 같은 문자열을 내야 한다. 부동소수점 좌표는 자릿수를 고정한다(하이드레이션이 어긋난 이력).
+
+### 개인정보 · 저장소
+
+- 결과·궁합 주소에 생년월일을 넣지 않는다. 무작위 아이디만 쓴다.
+- `/result/*`, `/match/*`, `/invite/*` 는 `robots: { index: false, follow: false }` 를 유지한다. 남의 결과·궁합이 검색에 잡히면 사고다.
+- 저장소 인터페이스 `apps/web/lib/db/types.ts` 는 파일·D1 두 구현이 함께 지킨다. 한쪽만 바꾸지 않는다. 결과를 지우면 그 결과를 쓴 궁합도 지운다(양쪽 모두).
+- `.data/` 에는 테스트로 넣은 생년월일이 있다. 커밋하지 않고 빌드 결과물에도 싣지 않는다.
+- 상품 id `match-deep` 은 내용이 바뀌었어도 이름을 바꾸지 않는다. 구매 기록이 이 값으로 저장돼 있다.
+- 개발용 결제 어댑터는 결제한 척하지 않는다(`settled` 거짓, 화면에 밝힘). 실제 결제는 `apps/web/lib/purchase.ts` 의 어댑터만 갈아끼운다.
+
+### 사용자 노출 문구 (한국어 서비스)
+
+- 교차 비교는 결과를 만드는 방법이지 화면의 주인공이 아니다. 어느 체계가 뭐라 했는지, 갈림·일치 같은 이야기는 접힘 안에만 둔다.
+- 내부 용어를 화면 문장에 드러내지 않는다. 금지어 목록과 그것을 지키는 테스트는 `docs/conventions.md` 7번 섹션. 목록에 없는 내부어도 같은 원칙이다(예: "판정하지 않는 축" → "정답이 없는 축").
+- 이름 뒤 조사를 고정해 쓰지 않는다. `withJosa` 로 받침을 보고 고른다(`packages/narrate/src/josa.ts`).
+- 닉네임에만 "님"을 붙이고 기본 이름(`FALLBACK_NAMES`)에는 붙이지 않는다(`honor`). 개인 결과에서 닉네임이 없으면 "당신은" 같은 주어 없이 한 줄 설명부터 한다.
+- AI 투를 쓰지 않는다: 누구에게나 들어맞는 칭찬, 서비스가 스스로를 설명하는 말, "대신·다만"으로 반대편을 붙여 달래는 말, 경영서 어휘, 기운·재물·흐름을 주어로 쓴 추상 은유. 사람과 장면으로 쓴다. 결과 겉면 문구에는 연결어미 뒤 쉼표도 찍지 않는다. 금지 표현 목록은 `docs/conventions.md` 7번 섹션.
+- 없는 기능이나 아직 안 되는 것을 된다고 쓰지 않는다. 돈 받는 상품 설명은 표시·광고 기준을 받는다.
+- 건강·의료·투자 조언으로 읽힐 표현을 쓰지 않는다. 모든 페이지 하단의 오락 목적 안내(`apps/web/app/layout.tsx`)를 유지한다.
+- 문구 버그를 고치면 모든 조합을 도는 테스트를 더한다(예: 유형 32개의 모든 짝에서 조사 검사).
+
+### 검증
+
+- `corepack pnpm test` — 전체 단위 테스트(루트 `vitest run`, 설정 파일 없이 모든 `*.test.ts`)
+- `corepack pnpm --filter @crossfate/web lint` — ESLint(Next core-web-vitals + typescript). 현재 통과 여부: TBD — 돌려서 확인해야 한다.
+- `corepack pnpm build` — Next 프로덕션 빌드
+- 연기 테스트: `corepack pnpm dev` 를 띄운 뒤 `node scripts/smoke.mjs http://localhost:3000`. 주소를 빼면 `http://localhost:4310` 을 보므로 주소를 꼭 넘긴다. 서버 액션은 curl 로 재현되지 않아 브라우저 흐름은 이 스크립트로만 본다.
+- 저장소·런타임·정적 자산을 건드렸으면 workerd 프리뷰(`cd apps/web && corepack pnpm cf:preview`)에서도 연기 테스트를 돌린다. 프리뷰 주소·포트: TBD — 실제로 띄워 확인해야 한다.
+- `corepack pnpm typecheck` 는 지금 실패한다. TBD — 루트에 `tsconfig.json` 이 없어 `tsc --build` 가 TS5083 을 낸다. 프로젝트 참조를 만들지, 다른 명령으로 바꿀지 정해야 한다.
+
+### 배포
+
+- `.env*` 파일은 전부 Worker 번들에 들어간다. 어느 `.env` 에도 비밀을 두지 않고 `wrangler secret put` 으로 넣는다. 저장소에 올리는 것은 `apps/web/.env.example`, `apps/web/.env.production` 둘뿐이다.
+- `NEXT_PUBLIC_SITE_URL` 은 빌드 때 코드에 박힌다. 바꾸면 다시 배포한다.
+- Workers Paid 요금제를 전제로 `wrangler.jsonc` 에 `limits.cpu_ms: 30000` 을 둔다. 무료 한도(요청당 10ms)로는 페이지와 공유 이미지가 503 으로 떨어진다. 무료 계정에서는 이 설정 때문에 배포가 거절된다.
+- 표를 바꿨으면 `corepack pnpm d1:remote`(apps/web)로 운영 D1 에 반영한다. 단 `d1/schema.sql` 은 `create table if not exists` 라 이미 있는 표의 열 변경은 반영되지 않는다. TBD — 열 변경 이관 방식을 정해야 한다.
+- D1 id 를 바꾸면 로컬 프리뷰는 표 없는 새 DB 를 본다. `cf:preview` 가 `d1:local` 을 먼저 돈다.
+- 유형 그림은 `scripts/import-type-art.mjs` 로만 넣는다. `apps/web/lib/artVersion.ts` 의 해시를 손으로 고치지 않는다(그림은 1년 immutable 캐시라 해시가 틀리면 옛 그림이 남는다).
+- 에이전트가 운영 배포(`cf:deploy`)나 운영 D1 반영(`d1:remote`)을 직접 실행해도 되는지: TBD — 사용자에게 확인해야 한다.
+
+## 글로벌 기본값에서의 오버라이드
+
+`docs/architecture.md` 2번 섹션 참조.
+
+## 산출물 처리 규칙 (전역, 변경 금지)
+
+- 살아있는 문서: in-place 갱신 가능 (`docs/architecture.md`, `docs/conventions.md`)
+- 시점 박제: 본문 수정 절대 금지 (briefs, reviews, retros). frontmatter status만 변경 가능
+- ADR: 본문 불변, status 전이만 허용
+- 자동 git commit 금지

@@ -1,0 +1,251 @@
+<!-- template: project-architecture/v1.0 -->
+---
+doc-type: project-architecture
+template-version: project-architecture/v1.0
+created: 2026-09-25
+last-reviewed: 2026-09-25
+status: active
+project: crossfate
+stack: nextjs
+input-docs:
+  - README.md
+  - docs/superpowers/specs/2026-09-06-crossfate-design.md
+related:
+  - docs/conventions.md
+supersedes: null
+superseded-by: null
+---
+
+# crossfate — Architecture
+
+살아있는 문서. `/document-release`가 코드 변경에 맞춰 갱신.
+
+## 1. 스택 선언
+
+- 스택: nextjs — pnpm workspace 모노레포. 화면은 Next.js App Router, 도메인 계산은 순수 TypeScript 패키지 넷.
+- 글로벌 기본 참조: `~/.ai-config/stacks/nextjs/`(`_meta.md` 의 기본 라이브러리 표, `architecture.md` 레이어 경계). 아래 2번 섹션은 그 기본값과 다르게 정한 곳이다.
+- 정확한 버전(`pnpm-lock.yaml` 기준):
+  - pnpm 10.15.0 (`package.json` 의 `packageManager`)
+  - next 16.3.4, react·react-dom 19.2.8
+  - tailwindcss 4.3.3 (`@tailwindcss/postcss`)
+  - typescript 5.9.3
+  - vitest 3.2.7, playwright 1.63.0(연기 테스트), sharp 0.35.4(그림 스크립트)
+  - @opennextjs/cloudflare 1.20.6, wrangler 4.139.0
+  - eslint 9.39.5, eslint-config-next 16.3.4
+  - Node: TBD — `.nvmrc`·`engines` 가 없어 버전이 고정돼 있지 않다. 실제로 쓰는 버전을 확인해야 한다(`@types/node` 는 20.19.43).
+- 설계 스펙 10.1 이 적은 shadcn/ui 는 의존성에 없다.
+
+## 2. 글로벌 기본값 오버라이드
+
+「글로벌 기본」 칸은 `~/.ai-config/stacks/nextjs/_meta.md` 의 기본 라이브러리 표다. 아래는 그 기본값이나 설계 스펙의 처음 선택에서 달라진 결정이다. ADR 문서가 없어 근거 칸에 커밋을 적는다.
+
+| 영역 | 글로벌 기본 | 이 프로젝트 결정 | 근거 ADR |
+|---|---|---|---|
+| 배포 대상 | 프로젝트별 결정 | Cloudflare Workers(OpenNext). 스펙 10.1 은 Vercel | 없음. 커밋 `446a2b0` |
+| 운영 DB | 프로젝트별 결정 | Cloudflare D1. 파일 → Supabase → D1 순으로 옮김 | 없음. 커밋 `c28a345`, `28c9258` |
+| 서술 문장 | 해당 없음(도메인 결정) | 판정에 따라 고른 고정 문장. 스펙 10.3 의 LLM 생성·캐시는 아직 없음 | 없음. 커밋 `65de058`, README 「아직 없는 것」 |
+| 워크스페이스 패키지 빌드 | 빌드 없이 소스를 내보내고 Turbopack 이 자동 트랜스파일(`transpilePackages` 불필요) | 같은 방식이지만 `transpilePackages` 를 적어 둔다. OpenNext 빌드 경로에서 빼도 되는지는 확인 전 | 없음. `apps/web/next.config.ts` |
+| 스타일 | Tailwind 4 `@theme` | 같음. 컴포넌트 라이브러리 없음(`app/globals.css` 토큰) | 없음 |
+
+## 3. 실제 폴더 구조
+
+```
+crossfate/
+  package.json            루트 스크립트(dev·build·test·typecheck·smoke)
+  pnpm-workspace.yaml     apps/*, packages/*
+  tsconfig.base.json      패키지가 extends 하는 공통 설정(strict, noUncheckedIndexedAccess)
+  apps/
+    web/                  Next.js. 화면·라우팅·저장·구매
+      app/                라우트와 서버 액션(actions.ts 한 파일)
+        birth/  result/[id]/  invite/[id]/  match/[id]/
+        system/[slug]/  compare/[slug]/  type/[slug]/  legal/[slug]/
+        result/[id]/opengraph-image.tsx, match/[id]/opengraph-image.tsx
+        result/[id]/loading.tsx, match/[id]/loading.tsx
+      components/         결과 패널, 궁합 카드, 입력 폼, 결제 안내, 로딩 화면
+      lib/                입력 파싱, 해설 자료(systemGuide·compareGuide·faq·legal), 구매, 유형 그림
+        db/               저장소 인터페이스와 두 구현(file.ts, d1.ts)
+        __tests__/        web 단위 테스트
+      public/types/       유형 그림 32종(.webp 화면용, .jpg 공유 이미지용)
+      public/_headers     Cloudflare 정적 자산 캐시 헤더
+      wrangler.jsonc      Worker·D1·자산 바인딩
+      open-next.config.ts OpenNext 설정(기본값)
+      .data/              로컬 파일 저장소(gitignore, 생년월일 들어 있음)
+  packages/
+    engines/src/          체계별 계산. saju/ thai/ western/ numerology/ lunar/, julian.ts, solarTerms.ts
+    axes/src/             19소축 정의(definitions.ts), 체계별 규칙(rules/), 교차 판정(verdict.ts)
+    match/src/            궁합 6축 결합 규칙(index.ts 한 파일)
+    narrate/src/          축별 서술(copy/), 유형 이름·문양, 프로필, 궁합 서술, 조사, 상품, 유료 리포트(premium/)
+  d1/schema.sql           D1 표 정의
+  scripts/
+    smoke.mjs             브라우저 연기 테스트(Playwright)
+    import-type-art.mjs   유형 그림을 줄여 넣고 그림 해시를 새로 씀
+  docs/
+    superpowers/specs/    설계 스펙(2026-09-06)
+    research/             경쟁 분석(2026-09-06)
+    illustration-brief.md 유형 그림 제작 안내
+  supabase/.temp/         Supabase 를 걷어낸 뒤 남은 CLI 흔적(git 추적 중, 쓰는 곳 없음)
+```
+
+## 4. 모듈 경계
+
+| 모듈 | 책임 | 외부 인터페이스 | 내부 구현 |
+|---|---|---|---|
+| `@crossfate/engines` | 네 체계(사주·태국 점성술·서양 점성술·수비학) 계산, 음력·절기·율리우스일 | `computeAll(input, now)` → `AllReadings`, `computeSaju` 등 체계별 함수, `BirthInput`, `SystemId`, `SYSTEM_LABELS`, `lunarToSolar` | `saju/`(간지·십신·대운), `thai/`(요일·타크사), `western/`(태양·달·상승궁 근사식), `numerology/`, `lunar/`(삭 시각) |
+| `@crossfate/axes` | 엔진 원시 값을 19소축 점수(-2~+2)로 옮기고 축마다 교차 판정 | `crossRead(readings)` → `CrossReading`, `AXES`, `DOMAINS`, `judge`, `headline` | `rules/{saju,thai,western,numerology}.ts`, `verdict.ts`(none → consensus → split → majority) |
+| `@crossfate/match` | 두 사람의 교차 판정을 궁합 6축으로 결합(수렴형·상보형·맥락형) | `matchRead(crossA, crossB)` → `MatchReading` | `index.ts` 한 파일 |
+| `@crossfate/narrate` | 판정을 사람이 읽는 문장으로. 유형 이름 32개, 문양, 영역 문단, 궁합 점수·총평, 유료 리포트, 상품 정의, 조사 | `buildProfile`, `buildMatchProfile`, `buildLuckReport`, `buildMatchReport`, `luckyItems`, `lifeChapters`, `luckChapters`, `thisYearLine`, `withJosa`, `honor`, `FALLBACK_NAMES`, `PRODUCTS`, `findProduct`, `COPY_BOOK` | `copy/`(대축별 서술문), `premium/`, `typeNames.ts`, `emblem.ts`, `profile.ts`, `matchCopy.ts`, `matchProfile.ts` |
+| `apps/web` app | 라우트, 서버 액션, 공유 이미지 | `createReading`, `createMatch`, `unlockReport`(app/actions.ts) | 페이지마다 저장소에서 입력을 읽어 패키지 함수로 계산 |
+| `apps/web` lib | 입력 파싱, 저장소, 구매, 해설 자료, 유형 그림 | `parseBirthFields`, `saveReading`·`getReading`·`saveMatch`·`getMatch`·`deleteReading`(store.ts), `isUnlocked`·`recordPurchase`·`paymentAdapter`(purchase.ts), `hasTypeArt`·`shareArtSrc`·`requestOrigin`(typeArt.ts) | `db/index.ts` 가 D1 바인딩 유무로 `d1Store`·`fileStore` 를 고름 |
+| `apps/web` components | 화면 조각 | `BirthForm`, `FortunePanels`, `DomainSection`, `MatchPanels`, `MatchCard`, `Paywall`, `PremiumReports`, `ShareBar`, `LoadingScreen`, `TypeArt` 등 | 계산하지 않고 받은 값을 그린다 |
+| `scripts` | 연기 테스트, 그림 넣기 | `node scripts/smoke.mjs [URL]`, `node scripts/import-type-art.mjs <원본 폴더>` | Playwright(시스템 Chrome 우선), sharp |
+
+### 4.1 의존 방향
+
+```
+engines  <-  axes  <-  match  <-  narrate
+   ^          ^         ^           ^
+   +----------+---------+-----------+----  apps/web
+```
+
+- 역방향 import 는 없다(파일마다 import 대상을 읽어 확인).
+- `engines` 는 외부 의존성이 0 이고 브라우저·Node API를 쓰지 않는다. `axes`·`match`·`narrate` 도 Next 를 import 하지 않는다.
+- `apps/web` 은 네 패키지를 모두 쓴다. `lib/db/*`·`lib/store.ts` 는 `engines`·`narrate` 의 타입(`BirthInput`, `ProductId`)만 가져온다.
+
+### 4.2 데이터 흐름
+
+개인 결과:
+
+```
+/birth  BirthForm
+   |  서버 액션 createReading (app/actions.ts)
+   v
+parseBirthFields (lib/parse.ts)
+   날짜·시간·성별·달력 검증, 음력이면 lunarToSolar 로 양력 변환, 서울 좌표·시간대 고정
+   |  BirthInput
+   v
+saveReading (lib/store.ts -> lib/db)   무작위 아이디 발급, 입력(JSON)과 닉네임만 저장
+   |  redirect /result/{id}
+   v
+/result/[id]  (loading.tsx 가 계산 중 화면을 먼저 띄움)
+   getReading(id)
+   -> computeAll(input)        engines: 네 체계 원시 값
+   -> crossRead(readings)      axes: 19소축 점수 + 판정(none/consensus/split/majority)
+   -> buildProfile(cross, nickname), luckyItems, lifeChapters, luckChapters,
+      thisYearLine, buildLuckReport                     narrate: 유형·문단·흐름
+   -> findPurchase("luck-deep", id) 로 유료 리포트 잠금 여부
+   -> components (ProfileHero, StatBoard, DomainSectionView, LifeFlow, LuckFlow, Paywall ...)
+```
+
+궁합:
+
+```
+/result/{id} 의 초대 버튼 -> /invite/{inviterId}
+   보낸 사람: InviteLink 로 같은 주소를 복사해 상대에게 보냄
+   받은 사람: 같은 주소에서 BirthForm 제출 -> 서버 액션 createMatch: 받은 사람의 입력을 saveReading, saveMatch(inviterId, partnerId)
+   -> /match/{id}
+      두 결과를 각각 computeAll -> crossRead
+      -> matchRead(crossA, crossB)            match: 6축
+      -> buildMatchProfile(...)               narrate: 점수·등급·총평
+      -> findPurchase("match-deep", id)
+           없음: LockedMatchHero + PeopleStrip + Paywall (점수 자리 비움)
+           있음: 점수·여섯 축·조언 + buildMatchReport
+```
+
+유료 열기:
+
+```
+Paywall -> 서버 액션 unlockReport
+   findProduct -> isUnlocked 면 revalidatePath 만
+   -> paymentAdapter().charge()   지금은 devAdapter: 돈을 받지 않음, live=false
+   -> recordPurchase(productId, targetId, transactionId=null, settled=false)
+   -> revalidatePath("/")
+```
+
+공유 이미지: `app/{result,match}/[id]/opengraph-image.tsx` 가 `next/og`(Satori)로 그린다. 유형 그림은 `shareArtSrc` 가 자기 주소의 `/types/<이름>.jpg?v=<해시>` 를 fetch 해 data URL 로 넣고, 못 가져오면 문양으로 물러선다. 열지 않은 궁합은 점수 자리를 "??" 로 둔다.
+
+계산 시점: 저장하는 것은 입력뿐이고 판정·문장은 페이지를 그릴 때마다 계산한다. 규칙이나 문장을 바꾸면 이미 나간 결과 링크에도 바로 반영된다. `computeAll` 이 현재 시각을 받으므로 "지금 지나는 대운"·"올해의 흐름"은 여는 날에 따라 달라진다.
+
+### 4.3 저장소
+
+- 고르기: `apps/web/lib/db/index.ts` 가 `getCloudflareContext().env.DB` 가 있으면 `d1Store`, 없으면(로컬 `next dev`) `fileStore` 를 쓴다. 한 번 고르면 모듈 안에 캐시한다.
+- 인터페이스: `apps/web/lib/db/types.ts` 의 `Store` — `saveReading`·`getReading`·`deleteReading`·`saveMatch`·`getMatch`·`findPurchase`·`recordPurchase`, `kind: "file" | "d1"`.
+- D1(운영): `d1/schema.sql`
+  - `readings(id, nickname, input JSON 문자열, created_at)`
+  - `matches(id, reading_a, reading_b, created_at)` — 두 참조 모두 `on delete cascade`
+  - `purchases(id, product_id, target_id, transaction_id, settled 0/1, paid_at)` — `unique(product_id, target_id)`
+  - 브라우저가 D1 에 닿을 길이 없어 공개 열쇠·행 수준 보안이 없다. 모든 읽기·쓰기는 서버가 중개한다.
+  - 바인딩 `DB`, 이름 `crossfate-db`, APAC 지역.
+- 파일(로컬 개발 전용): `apps/web/.data/store.json`(예전 `readings.json` 도 읽는다). 동시 쓰기에 맞지 않는다. 계정 없이 받아서 바로 돌려볼 수 있게 남겨 둔 길이다.
+- Supabase: `28c9258` 에서 어댑터·스키마·스크립트·의존성을 걷어냈다. `supabase/.temp/` 두 파일만 git 에 남아 있다. TBD — 지울지 정해야 한다.
+- 캐시: OpenNext 증분 캐시(R2·KV)는 붙이지 않았다(`open-next.config.ts`).
+
+### 4.4 화면(라우트)
+
+| 경로 | 내용 | 색인 |
+|---|---|---|
+| `/` | 랜딩. 무엇을 받는지, 네 체계 소개, 자주 묻는 질문(JSON-LD 같은 출처) | 색인 |
+| `/birth` | 생년월일 입력. 양력·음력(윤달), 시간·성별은 선택 | 색인 |
+| `/result/{id}` | 개인 결과 + 인생 흐름 상세(유료) | noindex |
+| `/invite/{id}` | 궁합 초대. 보낼 사람은 링크를 복사하고 받은 사람은 자기 생일을 넣는다 | noindex |
+| `/match/{id}` | 궁합(점수부터 유료) | noindex |
+| `/system/{체계}` | 체계 해설 넷 | 색인 |
+| `/compare/{a}-vs-{b}` | 체계 비교 여섯 쌍 | 색인 |
+| `/type/{유형}` | 유형 서른두 개 | 색인 |
+| `/legal/{문서}` | 이용약관, 개인정보처리방침, 취소·환불 정책 | 색인 |
+
+### 4.5 배포
+
+- 빌드·배포(`apps/web` 안에서):
+  - `corepack pnpm cf:preview` — 로컬 D1 에 표를 만든 뒤(`d1:local`) OpenNext 빌드 + workerd 프리뷰
+  - `corepack pnpm d1:remote` — 운영 D1 에 `d1/schema.sql` 실행
+  - `corepack pnpm cf:deploy` — OpenNext 빌드 + 운영 배포
+- Worker 설정(`apps/web/wrangler.jsonc`): 이름 `crossfate`, main `.open-next/worker.js`, 정적 자산 바인딩 `ASSETS`, D1 바인딩 `DB`, 호환 플래그 `nodejs_compat`·`global_fetch_strictly_public`, `keep_vars: true`.
+- 배포 주소: `https://crossfate.green5940.workers.dev`(`apps/web/.env.production` 의 `NEXT_PUBLIC_SITE_URL`, 빌드 때 박힘).
+- 환경 변수: `.env*` 는 전부 Worker 번들에 들어간다. 비밀은 `wrangler secret put`. 로컬 전용 값은 `.env.development.local`.
+- 정적 자산 캐시(`apps/web/public/_headers`): `/_next/static/*`, `/types/*` 를 1년 immutable 로. 그림 주소에 `?v=<ART_VERSION>` 를 붙여 그림이 바뀌면 주소가 바뀐다.
+- CI: 없다(`.github/` 없음). 테스트와 배포는 로컬에서 손으로 돌린다.
+- Workers 요금제와 CPU 한도: Workers Paid. `wrangler.jsonc` 에 `limits.cpu_ms: 30000` 을 둔다(`a3364b0`). 무료 요금제의 요청당 10ms 로는 페이지(약 300ms)와 공유 이미지(0.8~3초)가 한도를 넘어 503 이 났다. 무료 계정이면 이 설정 때문에 배포가 거절되므로 유료 적용 여부를 확인하는 구실도 한다.
+
+## 5. 핵심 ADR 인덱스
+
+- ADR 문서는 아직 없다. 아래는 커밋 본문과 설계 스펙에 기록된 결정이다. ADR 로 옮길 후보.
+  - 교차 판정 5단계, 갈림을 다수보다 먼저 평가 — `ec03e1d`, 스펙 5.5
+  - 엔진은 축을 모르고 축은 화면을 모른다 — `c03e4dc`
+  - 결과 주소에 생년월일을 넣지 않고 개인 결과는 noindex — `0650c87`, 스펙 8
+  - 교차 비교는 접힘 안으로, 화면은 운세 서비스 형태로 — `8c3b7fe`, `f2d789f`
+  - 성별을 선택 입력으로 받아 대운 계산 — `5964849`, 스펙 4.0
+  - 음력은 변환표 대신 계산 — `fbc7420`, 스펙 15
+  - 결제 어댑터는 결제한 척하지 않는다 — `b0f023d`, 스펙 18
+  - 궁합을 점수부터 1,000원 유료로(운영자 결정, 2026-09-25) — `3ac6a72`, `packages/narrate/src/products.ts`
+  - 배포를 Vercel 에서 Cloudflare Workers 로 — `446a2b0`
+  - DB 를 Supabase 에서 D1 로 — `28c9258`
+  - `.env` 에 비밀을 두지 않는다 — `e1f2bad`
+  - 정적 자산 1년 캐시와 그림 해시 — `e9df034`
+  - Workers Paid 요금제와 요청당 CPU 30초 — `a3364b0`
+  - 결과 화면 문구를 AI 투에서 사람과 장면으로(첫 문장 주어·금지 표현·연결어미 쉼표) — `badbfcd`. 궁합·인생 흐름·유료 리포트·안내 문구는 아직 다시 쓰지 않았다고 본문에 적혀 있다
+
+전체 ADR 목록: `docs/adr/`
+
+## N. Notes
+
+### 문서 어긋남
+
+2026-09-25 에 코드와 대조해 찾은 것이다. 고치는 일은 이 문서 범위 밖이다.
+
+- `README.md` 「유료 상품」·「설계 요약」은 "개인 결과와 궁합은 통째로 무료", "연인 궁합 상세 1,000원"이라고 적었다. `3ac6a72` 뒤로 궁합은 점수부터 유료다.
+- `README.md` 의 "단위 테스트 171개", "브라우저 흐름 54개"는 옛 숫자다. 테스트 파일의 `it(` 줄을 세면 180 줄(`badbfcd` 기준), `scripts/smoke.mjs` 에서 `check(` 를 부르는 줄은 60 곳이다(함수 정의 한 줄 제외). `3ac6a72` 본문은 61개 통과라고 적었다. 테스트를 실제로 돌려 센 개수는 아니다.
+- `README.md` 는 `node scripts/smoke.mjs http://localhost:3000` 을 적었는데 스크립트 기본값은 `http://localhost:4310` 이다. 루트 `pnpm smoke` 는 주소 없이 부르므로 4310 을 본다.
+- 설계 스펙(`docs/superpowers/specs/2026-09-06-crossfate-design.md`)의 10.1 스택(Supabase·Vercel·Claude 서술·shadcn/ui), 10.4 데이터 모델(`narratives`·`invites` 표), 18 가격(1,900원·4,900원), 19 미해결(Supabase 연결)이 지금 코드와 다르다. TBD — 스펙이 시점 박제인지 살아있는 문서인지 정해야 한다.
+
+### 근거
+
+- `README.md`, `package.json`, `apps/web/package.json`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`(importers 절), `tsconfig.base.json`
+- `packages/{engines,axes,match,narrate}/package.json`, `packages/engines/src/{index,types}.ts`, `packages/axes/src/{index,types}.ts`, `packages/match/src/index.ts`, `packages/narrate/src/{index,types,products,matchProfile}.ts`
+- `packages/*/src/**/*.ts`, `apps/web/{app,components,lib}/**` 파일마다 import 대상을 읽은 결과(의존 방향)
+- `apps/web/app/actions.ts`, `apps/web/app/result/[id]/page.tsx`, `apps/web/app/match/[id]/page.tsx`, `apps/web/app/layout.tsx`
+- `apps/web/lib/{store,purchase,parse,typeArt,artVersion}.ts`, `apps/web/lib/db/{index,types,d1,file}.ts`
+- `d1/schema.sql`, `apps/web/wrangler.jsonc`(`a3364b0` 반영본), `apps/web/open-next.config.ts`, `apps/web/next.config.ts`, `apps/web/.env.example`, `apps/web/.env.production`, `apps/web/public/_headers`, `apps/web/app/globals.css`
+- `scripts/smoke.mjs`, `scripts/import-type-art.mjs`
+- `docs/superpowers/specs/2026-09-06-crossfate-design.md`(1·8~19절)
+- `git ls-files supabase`, `git log`(33개 커밋 전체 본문, 마지막 `badbfcd`), `git status`
+- `~/.ai-config/stacks/` 목록

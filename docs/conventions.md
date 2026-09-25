@@ -1,0 +1,180 @@
+<!-- template: conventions/v1.0 -->
+---
+doc-type: conventions
+template-version: conventions/v1.0
+created: 2026-09-25
+last-reviewed: 2026-09-25
+status: active
+project: crossfate
+stack: nextjs
+input-docs:
+  - README.md
+  - docs/superpowers/specs/2026-09-06-crossfate-design.md
+related:
+  - docs/architecture.md
+supersedes: null
+superseded-by: null
+---
+
+# crossfate — Coding Conventions
+
+살아있는 문서. 글로벌 스택 컨벤션을 상속하고 프로젝트별 오버라이드만 명시.
+
+## 1. 글로벌 상속
+
+**상속할 스택 문서가 없다.** `~/.ai-config/stacks/` 에는 `_detect.md` 와 `flutter` 만 있고 nextjs 스택 지식은 아직 없다. 그래서 이 문서가 상속본이 아니라 원본이다.
+
+상속하는 것은 스택과 무관한 글로벌 규칙뿐이다:
+
+- `~/.ai-config/AGENTS.global.md` — 언어, 검색 도구, 산출물 처리, 문체
+- `~/.ai-config/references/korean-writing-style.md` — 한국어 산출물(주석·커밋·문서) 문체
+- `~/.ai-config/references/coding-principles.md` — 가정 명시·최소 코드·외과적 변경·목표 주도
+
+## 2. 명명 규약
+
+| 대상 | 패턴 | 예시 | 비고 |
+|---|---|---|---|
+| 워크스페이스 패키지 | `@crossfate/<이름>` | `@crossfate/engines` | 폴더는 `packages/<이름>`, 웹은 `@crossfate/web` |
+| 모듈 파일 | camelCase `.ts` | `matchProfile.ts`, `solarTerms.ts`, `typeNames.ts` | 패키지 진입점은 `src/index.ts` |
+| 컴포넌트 파일 | PascalCase `.tsx` | `BirthForm.tsx`, `FortunePanels.tsx` | 한 파일에 관련 패널 여러 개를 두기도 함(`FortunePanels`, `MatchPanels`) |
+| 체계 폴더·규칙 파일 | 체계 id 소문자 | `engines/src/saju/`, `axes/src/rules/thai.ts` | 체계 id 는 `saju`·`thai`·`western`·`numerology` |
+| 대축별 서술 파일 | 영어 대축 이름 | `narrate/src/copy/wealth.ts` | temperament·wealth·relationship·work·timing |
+| 축 id | 대축 문자 + 번호 | `A1` ~ `E3` | 대축 `A`~`E`, 소축 19개 |
+| 상수 | SCREAMING_SNAKE | `SYSTEM_LABELS`, `FALLBACK_NAMES`, `COPY_BOOK`, `PRODUCTS`, `ART_VERSION` | |
+| 함수 | camelCase 동사구 | `computeAll`, `crossRead`, `matchRead`, `buildProfile`, `withJosa` | 계산은 `compute*`, 조립은 `build*` |
+| 타입 | PascalCase | `BirthInput`, `AxisVerdict`, `StoredReading` | |
+| 상품 id | kebab-case | `match-deep`, `luck-deep` | 구매 기록 키라 바꾸지 않음 |
+| 유형 그림 | kebab-case 영어 | `cloud-marten.webp`, `cloud-marten.jpg` | 화면용 웹피와 공유용 jpeg 짝 |
+| 테스트 파일 | `__tests__/<대상>.test.ts` | `packages/axes/src/__tests__/axes.test.ts` | |
+| npm 스크립트 | 콜론으로 묶음 | `cf:preview`, `d1:local`, `test:watch` | |
+
+## 3. 파일·폴더 구조 규약
+
+- 도메인 계산은 `packages/` 에, 화면은 `apps/web` 에 둔다. 새 계산 로직을 `apps/web` 에 만들지 않는다.
+- 체계 계산은 `packages/engines/src/<체계>/`, 축 규칙은 `packages/axes/src/rules/<체계>.ts`, 축별 서술은 `packages/narrate/src/copy/<대축>.ts`, 유료 리포트는 `packages/narrate/src/premium/` 에 둔다.
+- `apps/web` 안에서:
+  - `app/` — 라우트와 서버 액션. 서버 액션은 `app/actions.ts` 한 파일에 모여 있다.
+  - `components/` — 화면 조각. 계산하지 않고 받은 값을 그린다.
+  - `lib/` — 입력 파싱, 해설 자료(`systemGuide.ts`·`compareGuide.ts`·`faq.ts`·`legal.ts`), 구매, 유형 그림.
+  - `lib/db/` — 저장소 인터페이스(`types.ts`)와 구현(`file.ts`, `d1.ts`), 고르기(`index.ts`).
+- 같은 내용을 두 벌로 두지 않는다. 자주 묻는 질문은 화면과 JSON-LD 가 `lib/faq.ts` 하나에서 나오고, 랜딩의 체계 소개와 `/system/*` 해설은 `lib/systemGuide.ts` 를 함께 쓴다. 기본 호칭은 `FALLBACK_NAMES` 한곳에 둔다.
+- 파일 첫머리에 `/** */` 로 이 파일이 무엇이고 왜 이렇게 했는지 적는다(대부분의 모듈이 이렇게 돼 있다).
+- 손대지 않는 파일:
+  - `apps/web/lib/artVersion.ts` — `scripts/import-type-art.mjs` 가 쓴다.
+  - `apps/web/AGENTS.md`, `apps/web/CLAUDE.md` — `next dev` 가 만들고 gitignore 된다.
+  - `next-env.d.ts` — Next 가 만든다.
+- 파일 크기 상한: TBD — 정한 규칙이 없다. 지금 가장 긴 소스는 `apps/web/components/FortunePanels.tsx`(283줄), 가장 긴 테스트는 `packages/narrate/src/__tests__/narrate.test.ts`(542줄)다.
+
+## 4. 임포트·의존성 규약
+
+- 의존 방향: `engines` → `axes` → `match` → `narrate` → `apps/web`. 역방향 import 금지.
+- 워크스페이스 의존은 `"workspace:*"` 로 적는다.
+- 패키지 사이는 패키지 이름(`@crossfate/axes`)으로, 패키지 안은 상대 경로로 부른다. 확장자(`.js`)를 붙이지 않는다.
+- `apps/web` 안은 `@/` 별칭을 쓴다(`@/lib/store`, `@/components/Paywall`).
+- import 묶음 순서(관찰): 프레임워크(`next`, `react`) → `@crossfate/*` → `@/app` → `@/components` → `@/lib`. 묶음 사이에 빈 줄을 둔다.
+- 타입만 가져올 때는 `import type` 을 쓴다.
+- `packages/engines` 에 외부 의존성을 더하지 않는다(의존성 0 이 설계 전제).
+- 운영 서버 코드에서 `node:fs` 를 쓰지 않는다(Workers 에 없다). `node:crypto` 대신 Web Crypto 를 쓴다. 로컬 전용 `lib/db/file.ts` 만 예외다.
+- TypeScript: `tsconfig.base.json` 이 `strict`, `noUncheckedIndexedAccess`, `moduleResolution: Bundler` 를 켠다. 배열 접근 뒤 `!` 를 쓰는 곳이 있다(`parts[0]!`).
+- 스타일: Tailwind 4. 색과 글꼴은 `apps/web/app/globals.css` 의 `@theme` 토큰을 `var(--color-*)` 로 부른다(`text-[var(--color-muted)]`). 갈림은 붉은 계열(`--color-split`), 합의는 푸른 계열(`--color-consensus`), 다수는 `--color-majority`. 글꼴은 Noto Sans KR(본문), Gowun Batang(제목).
+
+## 5. 테스트 규약
+
+- 단위 테스트 위치: 각 패키지 `src/__tests__/`(엔진은 `src/lunar/__tests__/` 도), 웹은 `apps/web/lib/__tests__/`. 루트 `vitest run` 이 설정 파일 없이 모든 `*.test.ts` 를 모은다.
+- 통합 테스트 위치: `scripts/smoke.mjs`. Playwright 로 시스템 Chrome 을 먼저 띄우고 없으면 playwright 가 받아둔 브라우저로 물러선다. 랜딩부터 궁합·결제까지 사람이 누르는 순서대로 본다. 검사는 `check("한국어 이름", 통과여부)` 로 적는다.
+- 네이밍 패턴: `describe` 는 대상 명사구("교차 판정 우선순위"), `it` 은 동작을 한국어 문장으로 적는다("같은 입력이면 같은 결과가 나온다", "소수가 강하게 반대하면 다수가 아니라 갈림이다"). 테스트 위에 왜 이 검사가 있는지 주석을 단다.
+- 설계 약속을 테스트로 못박는다:
+  - 개수: 소축 19개, 규칙 70개, 참여 4체계 소축 13개·3체계 6개, 궁합 축 6개, 유형 이름 32개
+  - 결정론: 같은 입력이면 같은 판정·같은 프로필, 궁합은 순서를 바꿔도 같은 점수
+  - 알려진 값: 만세력 기준일, 입춘 경계, 설날·추석·윤달, 수비학 생명수
+  - 화면 문구: 금지어, 조사, 호칭(7번 섹션의 표)
+  - 문서와 동작의 일치: 자주 묻는 질문의 음력 답이 실제 동작과 맞는지, 그림 해시가 파일과 맞는지
+- 문구 버그를 고치면 문제 사례 하나가 아니라 모든 조합을 도는 검사를 더한다(예: 유형 32개의 모든 짝에서 조사).
+- 연기 테스트에는 설계에서 약속한 것을 넣는다(결과 주소에 생년월일이 없는지, 시간을 모를 때 정밀도가 떨어진다고 밝히는지, 열기 전 궁합 점수가 안 보이는지).
+- 저장소·런타임·자산을 바꾸면 로컬(Node)과 workerd 프리뷰 둘 다에서 연기 테스트를 돌린다(최근 커밋의 관례).
+- 커버리지 목표: TBD — 커버리지 설정이 없다. 목표를 정할지 확인해야 한다.
+- 단위 테스트가 닿지 않는 곳(연기 테스트로만 확인): `apps/web/components/*`, `apps/web/app/**`(페이지·공유 이미지·서버 액션), `apps/web/lib/db/d1.ts`, `apps/web/lib/purchase.ts`, `packages/narrate/src/fortune.ts`, `packages/narrate/src/premium/luckReport.ts`. `db.test.ts` 는 파일 저장소만 검사한다.
+
+## 6. 커밋·PR 규약
+
+- 커밋 메시지 패턴: `<type>: <한국어 요약>`
+  - type: `feat`, `fix`, `refactor`, `docs`, `test`, `chore`. scope 괄호는 쓰지 않는다(2026-09-25 기준 33개 커밋 모두).
+  - 요약은 짧은 명사형으로 끝낸다: "~바꿈", "~고침", "~넣음", "~옮김", "~하게 함", "~추가".
+  - 본문: 2026-09-14 부터는 `- ` 목록으로 쓴다. 무엇이 문제였는지(겪은 증상) → 무엇을 바꿨는지(파일 이름을 앞세움) → 어떻게 확인했는지 순서다. 목록 문장은 "~했음", "~함" 으로 끝낸다. 그 전 커밋은 "~다" 체 문단이었다.
+  - 본문 끝에 검증 결과를 숫자로 적는다: "단위 N개와 브라우저 흐름 M개가 통과한다", "로컬과 workerd 프리뷰 모두 61개 통과".
+  - 운영자 결정이 이유면 그렇다고 적는다("운영자 결정: ...").
+  - 모든 커밋 끝에 `Co-Authored-By:` 트레일러가 있다.
+- PR 템플릿 위치: 없음.
+- 머지 정책: `main` 한 브랜치에 바로 커밋한다. 머지 커밋은 0개다. TBD — PR 로 운영할지 확인해야 한다.
+
+## 7. 글로벌 컨벤션과의 차이
+
+| 항목 | 글로벌 | 이 프로젝트 | 근거 |
+|---|---|---|---|
+| 사용자 노출 문자열 | `korean-writing-style.md` 는 제품 UI 문구를 대상에서 빼고 l10n 소관으로 둔다 | 한국어 단일 서비스라 l10n 체계가 없다. 문구가 `packages/narrate`, `apps/web/lib/*`, 컴포넌트에 직접 있다. 아래 「사용자 노출 문구 규약」을 따른다 | `apps/web/app/layout.tsx`(`lang="ko"`), `packages/narrate/src/copy/` |
+| 영문·코드 낱말 뒤 조사 | 글로벌 문체 문서에 규칙 없음 | 최근 커밋·README·주석은 한 칸 띄운다("D1 은", "`curl` 로", "`getCloudflareContext` 는"). 초기 커밋에는 붙여 쓴 예("engines와")도 있다 | 커밋 `28c9258`, `c03e4dc`, `README.md` |
+| 산문 속 수 | 글로벌 문체 문서에 규칙 없음 | 문장 속 개수는 고유어 수로 쓰는 경향("서른두 가지", "여섯 가지", "여덟 구간"). 값·가격은 숫자("1,000원") | `README.md`, `packages/narrate/src/products.ts` |
+
+### 사용자 노출 문구 규약
+
+원칙은 하나다. 읽는 사람은 몇 개 체계가 갈렸는지가 아니라 자기 재물과 연애가 어떤지를 보러 온다. 교차 비교는 결과를 만드는 방법이라 접힘 안에 둔다.
+
+내부 용어 금지. 테스트가 막는 낱말:
+
+| 표면 | 금지어 | 지키는 테스트 |
+|---|---|---|
+| 개인 결과 유형 한 줄·영역 문단·짚어줄 점·조심할 것 | `체계`, `갈림`, `일치`, `축 가운데`, `사주는`, `수비학` | `packages/narrate/src/__tests__/narrate.test.ts` "사용자에게 보이는 문장에 체계 이야기가 새지 않는다" |
+| 궁합 총평·등급·이름·조언 | `체계`, `갈림`, `일치`, `사주`, `수비학`, `점성술` | 같은 파일 "총평에 체계 이야기가 새지 않는다" |
+| 축별 서술문(`COPY_BOOK`) | `정재`, `편재`, `정관`, `편관`, `식신`, `상관`, `비견`, `겁재`, `정인`, `편인`, `타크사`, `보리완`, `깔라끼니`, `웃사하`, `몬뜨리` | 같은 파일 "서술문에 전문 용어를 쓰지 않는다" |
+| 자주 묻는 질문 답 | `정재`, `편재`, `십신`, `타크사`, `아야남사` | `apps/web/lib/__tests__/faq.test.ts` "답변에 전문 용어를 그대로 쓰지 않는다" |
+| 결과 겉면(유형 설명·장면, 축 결론·짚어줄 점·갈림 설명·카드 제목, 영역 풀이) | AI 투 표현: `뜻입니다`, `로 봅니다`, `형태예요`, `형태입니다`, `타고났습니다`, `유일한`, `드문 유형`, `이 유형`, `최대의 적`, `관건`, `커리어`, `번아웃`, `능력치`, `협상력`, `다만` | `narrate.test.ts` "걷어낸 표현이 다시 들어오지 않는다" |
+| 위와 같은 결과 겉면 | 연결어미 뒤 쉼표(`다가, `, `는데, `, `지만, `, `면서, `, `어서, `, `아서, `, `니까, `, `고, `) | `narrate.test.ts` "연결어미 뒤에 쉼표를 찍지 않는다" |
+
+축 설명(`about`)은 접힌 곳에서 무엇을 보는지 밝히는 말이라 AI 투 검사에서 빠진다("~봅니다"로 끝나도 된다). `badbfcd` 본문에 따르면 궁합·인생 흐름·유료 리포트·안내 문구는 아직 이 기준으로 다시 쓰지 않았고 검사도 그쪽을 보지 않는다.
+
+- 목록에 없는 내부어도 같다. 우리 지표 이름 대신 사용자가 궁금한 말로 바꾼다: "체계 합의도" → "기운의 세기"(`8c3b7fe`), "판정하지 않는 축" → "정답이 없는 축"(`2b6d1f7`).
+- 십신·타크사 궁 이름 같은 전문어는 근거로 쓸모가 있어 접힘 안에만 남긴다.
+
+조사와 호칭:
+
+- 이름을 문장에 넣을 때 조사를 고정하지 않는다. `withJosa(word, "과")` 처럼 받침을 보고 고른다. 한글이 아닌 끝 글자는 받침 없음으로 치고, "으로/로"는 ㄹ 받침이면 "로"다(`packages/narrate/src/josa.ts`).
+- 두 이름을 잇는 제목은 `combineTitle` 이 앞말 받침을 본다.
+- 닉네임에는 "님"을 붙이고 기본 이름("먼저 본 사람", "나중에 본 사람")에는 붙이지 않는다(`honor`).
+- 개인 결과 첫 문장은 "지민님은 ~이에요"에 장면 한 줄을 붙인다. 닉네임이 없으면 "당신은" 같은 주어 없이 한 줄 설명부터 한다. "당신은 ~을 타고났습니다"는 누구에게나 들어맞는 말투라 쓰지 않는다(`badbfcd`, 테스트 "닉네임이 없으면 주어 없이 설명부터 한다").
+
+문장:
+
+- 결론을 한 문장으로 먼저 말하고 부연은 두세 개를 넘기지 않는다(`DirectionCopy`). 영역마다 짚어줄 점은 다섯 개를 넘기지 않는다(테스트).
+- 종결어미를 "습니다"로만 끝내지 않는다. 딱딱하고 명령처럼 읽힌다. 화면 문구는 "합니다"와 "해요"를 섞어 쓴다(`app/invite/[id]/page.tsx`).
+- 추상어 대신 구체 명사를 쓴다(예: "안전장치" 대신 "고정비를 낮게 잡으라").
+- 사람과 장면으로 쓴다. 기운·재물·흐름을 주어로 세운 추상 은유를 쓰지 않는다. 말할 때마다 "대신·다만"으로 반대편을 붙여 달래지 않는다(`badbfcd`).
+- 같은 틀을 찍어내지 않는다. 유형 설명 32개는 "사람" 또는 "쪽"으로 끝나고 유형마다 장면(`scene`) 한 줄이 붙는다. 예전처럼 모두 "~기운"으로 끝나면 찍어낸 티가 난다(테스트가 지킨다).
+- "이건 조심하세요" 카드 제목(`splitTitle`)은 축 이름("에너지 방향") 대신 생활어("사람 만난 뒤의 방전")로 쓴다(테스트 "카드 제목이 축 이름과 다르다").
+- 한 화면에서 같은 장면이나 같은 낱말이 되풀이되지 않게 영역 풀이·축 문구·카드의 장면을 서로 가른다.
+- 참고한 서비스의 표현을 그대로 옮기지 않는다.
+
+사실만 쓴다:
+
+- 없는 기능, 아직 안 되는 것을 된다고 쓰지 않는다. 구현 여부가 바뀌는 문답은 테스트로 동작과 맞춘다(음력 문답).
+- 돈 받는 상품 설명은 표시·광고 기준을 받는다(`3ac6a72` 에서 없는 "이미지로 저장"을 뺌).
+- 결제 수단이 없으면 없다고 밝힌다(`paymentAdapter().notice`). 사업자 정보가 비어 있으면 비어 있다고 밝힌다(`apps/web/lib/legal.ts`).
+- 받지 못한 입력(시간·성별)은 무엇이 왜 빠졌는지 밝힌다.
+- 체계 해설에는 그 체계가 보지 못하는 것도 함께 적는다.
+- 건강·의료·투자 조언으로 읽힐 표현을 쓰지 않는다. 모든 페이지 하단에 오락 목적 안내를 둔다.
+- 디지털 콘텐츠는 열람하면 청약철회가 제한된다는 것을 결제 전에 밝힌다.
+
+### 코드 주석
+
+- 한국어 "~다" 체로 쓴다. 무엇을 하는지보다 왜 그렇게 했는지, 무엇이 깨졌었는지를 적는다(예: `lib/db/file.ts` 의 `turbopackIgnore` 주석).
+- 한자어 대신 쉬운 우리말을 쓰는 경향이 뚜렷하다: "열쇠"(key), "표"(table), "물러선다"(fallback), "연기 테스트"(smoke test), "이름씨·꾸밈말".
+
+## N. Notes
+
+### 근거
+
+- 명명·구조: `packages/*/package.json`, `packages/*/src/index.ts`, 파일 목록(`find`), `apps/web/next.config.ts`, `apps/web/lib/artVersion.ts`, `apps/web/.gitignore`, `.gitignore`
+- 임포트: `packages/**/*.ts`, `apps/web/{app,components,lib}/**` 파일마다 import 대상을 읽은 결과, `apps/web/app/actions.ts`·`apps/web/app/result/[id]/page.tsx`(묶음 순서), `tsconfig.base.json`, `apps/web/tsconfig.json`, `apps/web/app/globals.css`, `apps/web/app/layout.tsx`
+- 테스트: `packages/{engines,axes,match,narrate}/src/__tests__/*.test.ts`, `packages/engines/src/lunar/__tests__/lunar.test.ts`, `apps/web/lib/__tests__/{db,faq,parse,typeArt}.test.ts`(describe·it 이름, import), `scripts/smoke.mjs`, 루트 `package.json`(`vitest run`), vitest 설정 파일 부재
+- 문구: `packages/narrate/src/{josa,matchProfile,products,types}.ts`, `packages/narrate/src/__tests__/narrate.test.ts`(금지어), `apps/web/lib/__tests__/faq.test.ts`, `apps/web/lib/purchase.ts`, `apps/web/lib/legal.ts`, `apps/web/app/invite/[id]/page.tsx`, `apps/web/components/InviteLink.tsx`, 설계 스펙 12절
+- 커밋: `git log` 33개 전체 제목·본문(`5cf5aaf` ~ `badbfcd`), `badbfcd` 의 `narrate.test.ts` diff(AI 투 검사), `git log --merges`(0개), `git branch -a`
+- 글로벌: `~/.ai-config/stacks/` 목록, `~/.ai-config/templates/_conventions.md`, `~/.ai-config/templates/_frontmatter.md`
