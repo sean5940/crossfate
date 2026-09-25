@@ -6,7 +6,7 @@ import { matchRead } from "@crossfate/match";
 import { buildMatchProfile, buildProfile } from "@crossfate/narrate";
 
 import { getMatch, getReading } from "@/lib/store";
-import { shareArtSrc } from "@/lib/typeArt";
+import { requestOrigin, shareArtSrc } from "@/lib/typeArt";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
@@ -66,9 +66,10 @@ export default async function MatchOgImage({
     { name: nameA, profile: profileA },
     { name: nameB, profile: profileB },
   );
+  const origin = await requestOrigin();
   const [artA, artB] = await Promise.all([
-    shareArtSrc(profileA.typeArt),
-    shareArtSrc(profileB.typeArt),
+    shareArtSrc(profileA.typeArt, origin),
+    shareArtSrc(profileB.typeArt, origin),
   ]);
 
   return new ImageResponse(

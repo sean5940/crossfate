@@ -25,7 +25,7 @@ describe("유형 그림 파일", () => {
       .filter((art) => {
         const screen = existsSync(path.join(WEB_DIR, "public", "types", art));
         const share = existsSync(
-          path.join(WEB_DIR, "assets", "type-art", art.replace(/\.webp$/, ".jpg")),
+          path.join(WEB_DIR, "public", "types", art.replace(/\.webp$/, ".jpg")),
         );
         return screen !== share;
       });

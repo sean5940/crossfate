@@ -10,8 +10,8 @@
  *
  * 공유 이미지용으로 jpeg 도 하나 더 만든다. 공유 이미지를 그리는 Satori 는
  * png, jpeg, gif, svg 만 읽고 웹피를 넘기면 오류를 낸다. 공유 이미지에서는
- * 가장 크게 써도 380 픽셀이라 한 변 400 픽셀이면 된다. 브라우저가 받을
- * 파일이 아니므로 public 이 아니라 assets 에 둔다.
+ * 가장 크게 써도 380 픽셀이라 한 변 400 픽셀이면 된다. 공유 이미지가 이
+ * jpeg 를 자기 주소로 가져가므로 웹피와 같은 public/types 에 둔다.
  *
  * 원본 파일 이름은 만든 도구가 붙인 차례를 따른다. 유형 순서와 맞춰
  * 이름을 바꾼다.
@@ -56,10 +56,10 @@ function typeOrder() {
 }
 
 const names = typeOrder();
+// 화면용 웹피와 공유 이미지용 jpeg 를 같은 폴더에 나란히 둔다. 공유 이미지가
+// jpeg 를 자기 주소로 가져가므로 브라우저가 받는 정적 자산 자리에 있어야 한다.
 const outDir = path.join("apps", "web", "public", "types");
-const shareDir = path.join("apps", "web", "assets", "type-art");
 mkdirSync(outDir, { recursive: true });
-mkdirSync(shareDir, { recursive: true });
 
 console.log(`\n유형 ${names.length} 가지, 원본 ${prefix}${String(offset).padStart(2, "0")} 부터\n`);
 
@@ -83,7 +83,7 @@ for (let i = 0; i < names.length; i += 1) {
     .webp({ quality: 82 })
     .toFile(target);
 
-  const shareTarget = path.join(shareDir, `${names[i]}.jpg`);
+  const shareTarget = path.join(outDir, `${names[i]}.jpg`);
   await sharp(source)
     .resize(400, 400, { fit: "cover" })
     .jpeg({ quality: 85, mozjpeg: true })

@@ -5,7 +5,7 @@ import { computeAll } from "@crossfate/engines";
 import { buildProfile, luckyItems } from "@crossfate/narrate";
 
 import { getReading } from "@/lib/store";
-import { shareArtSrc } from "@/lib/typeArt";
+import { requestOrigin, shareArtSrc } from "@/lib/typeArt";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
@@ -55,7 +55,7 @@ export default async function OgImage({
   const profile = buildProfile(crossRead(readings), stored.nickname);
   const lucky = luckyItems(readings);
   const { hue, rays, outward } = profile.emblem;
-  const artSrc = await shareArtSrc(profile.typeArt);
+  const artSrc = await shareArtSrc(profile.typeArt, await requestOrigin());
 
   const accent = `hsl(${hue} 70% 62%)`;
   // 색 뒤에 16진 투명도를 붙이는 식("hsl(...)44")은 올바른 색이 아니라

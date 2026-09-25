@@ -1,58 +1,81 @@
 /**
- * 유형 그림이 실제로 있는지 확인한다.
+ * 유형 그림을 다룬다.
  *
- * 없는 그림을 불러오게 두면 화면은 문양으로 물러서지만 콘솔에 404 가 쌓인다.
- * 서버에서 미리 확인해 넘기면 헛된 요청이 아예 나가지 않는다.
+ * 그림은 두 벌이다. 화면에 쓰는 웹피(`public/types/<이름>.webp`)와 공유
+ * 이미지에 쓰는 jpeg(`public/types/<이름>.jpg`)다. 공유 이미지를 그리는
+ * Satori 가 웹피를 읽지 못해서 jpeg 를 따로 둔다. 둘 다
+ * `scripts/import-type-art.mjs` 가 만든다.
  *
- * 서른두 장을 한 번에 만들지 않아도 되도록 파일 하나하나를 따로 본다.
+ * 예전에는 파일이 실제로 있는지 `node:fs` 로 봤는데, Cloudflare Workers
+ * 에는 그런 파일 읽기가 없다(`fs.readFile is not implemented`). 그래서
+ * 파일 시스템을 건드리지 않는다. 있는지 여부는 유형 목록으로 판단하고,
+ * 공유 이미지용 그림은 자기 주소로 가져온다.
  */
 
-import { existsSync } from "node:fs";
-import { readFile } from "node:fs/promises";
-import path from "node:path";
+import { headers } from "next/headers";
 
-const ART_DIR = path.join(process.cwd(), "public", "types");
+import { TYPE_NAMES } from "@crossfate/narrate";
 
 /**
- * 같은 파일을 여러 번 묻게 되므로 한 번 본 것은 기억해 둔다.
+ * 서른두 유형이 저마다 그림을 가진다. 목록에 있는 그림 이름을 모아 둔다.
  *
- * 다만 개발 중에는 기억하지 않는다. 그림을 새로 넣고도 서버를 다시 띄워야
- * 보이면 만드는 사람이 헷갈린다. 배포된 뒤에는 파일이 바뀌지 않으므로
- * 그때만 기억한다.
+ * `scripts/import-type-art.mjs` 가 서른두 장을 모두 넣고,
+ * `lib/__tests__/typeArt.test.ts` 가 웹피와 jpeg 가 짝을 이루는지 지킨다.
+ * 그러니 유형 목록에 있는 이름이면 그림이 있다고 봐도 된다.
  */
-const cache = new Map<string, boolean>();
-const remember = process.env.NODE_ENV === "production";
+const KNOWN_ART = new Set(Object.values(TYPE_NAMES).map((t) => t.art));
 
 export function hasTypeArt(art: string): boolean {
-  if (remember) {
-    const cached = cache.get(art);
-    if (cached !== undefined) return cached;
-  }
-
-  const exists = existsSync(path.join(ART_DIR, art));
-  if (remember) cache.set(art, exists);
-  return exists;
+  return KNOWN_ART.has(art);
 }
 
 /**
- * 공유 이미지에 넣을 그림을 data URL 로 읽는다.
+ * 공유 이미지에 넣을 그림을 data URL 로 가져온다.
  *
- * 공유 이미지를 그리는 Satori 는 웹피를 읽지 못해서 같은 그림을 jpeg 로
- * 따로 둔다. `scripts/import-type-art.mjs` 가 웹피와 함께 만든다.
+ * 정적 자산으로 서빙되는 jpeg 를 자기 주소로 fetch 해서 base64 로 담는다.
+ * 파일을 직접 읽지 않으므로 Cloudflare Workers 와 일반 Node 양쪽에서
+ * 똑같이 돈다. 못 가져오면 null 을 주고, 공유 이미지는 문양으로 물러선다.
  *
- * 없으면 null 을 돌려주고, 공유 이미지는 문양으로 물러선다.
+ * `origin` 은 지금 요청이 들어온 주소다. 자기 자신에게 요청하는 셈이라
+ * 배포 주소가 따로 없어도 된다.
  */
-const SHARE_DIR = path.join(process.cwd(), "assets", "type-art");
 const shareCache = new Map<string, string | null>();
+const remember = process.env.NODE_ENV === "production";
 
-export async function shareArtSrc(art: string): Promise<string | null> {
+export async function shareArtSrc(
+  art: string,
+  origin: string,
+): Promise<string | null> {
   if (remember && shareCache.has(art)) return shareCache.get(art)!;
 
-  const file = path.join(SHARE_DIR, art.replace(/\.webp$/, ".jpg"));
-  const src = await readFile(file, "base64")
-    .then((data) => `data:image/jpeg;base64,${data}`)
-    .catch(() => null);
+  const name = art.replace(/\.webp$/, ".jpg");
+  let src: string | null = null;
+  try {
+    const res = await fetch(new URL(`/types/${name}`, origin));
+    if (res.ok) {
+      const bytes = Buffer.from(await res.arrayBuffer()).toString("base64");
+      src = `data:image/jpeg;base64,${bytes}`;
+    }
+  } catch {
+    src = null;
+  }
 
   if (remember) shareCache.set(art, src);
   return src;
+}
+
+/**
+ * 지금 요청이 들어온 주소를 알아낸다.
+ *
+ * 공유 이미지가 자기 그림을 가져올 때 절대 주소가 필요하다. 배포 주소를
+ * 따로 설정하지 않아도 되도록 요청 헤더에서 뽑는다.
+ */
+export async function requestOrigin(): Promise<string> {
+  const h = await headers();
+  const host = h.get("host") ?? "localhost";
+  // 로컬은 http 로 고정한다. 프리뷰에서 x-forwarded-proto 가 https 로 와도
+  // 실제 포트는 http 라, 그대로 믿으면 self-fetch 가 TLS 에서 막힌다.
+  const isLocal = host.startsWith("localhost") || host.startsWith("127.");
+  const proto = isLocal ? "http" : (h.get("x-forwarded-proto") ?? "https");
+  return `${proto}://${host}`;
 }
