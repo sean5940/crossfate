@@ -16,6 +16,7 @@ import {
   honor,
 } from "../matchProfile";
 import { lifeChapters, luckChapters, thisYearLine } from "../fortune";
+import { buildLuckReport } from "../premium/luckReport";
 import { buildMatchReport } from "../premium/matchReport";
 import { buildProfile } from "../profile";
 import { TYPE_KEYS, TYPE_NAMES } from "../typeNames";
@@ -596,6 +597,26 @@ describe("인생 흐름", () => {
     }
     // 겹치는 십신이 실제로 있어야 이 검사가 헛돌지 않는다.
     expect(repeated).toBeGreaterThan(0);
+  });
+
+  // 같은 풀이가 3~12세 구간에도 걸린다. 어린 시절 칸에 "이때 버틴 경력이
+  // 몸값이 돼요"가 나오던 것을 막는다. 올해 풀이는 어른만 보므로 뺀다.
+  it("구간 풀이에 어른에게만 맞는 말을 쓰지 않는다", () => {
+    const adultOnly = ["월급", "회의", "결혼", "상사", "경력", "몸값", "연금", "이직", "부업", "가계부", "퇴근"];
+    const hits: string[] = [];
+    for (const x of GENDERED) {
+      const r = computeAll(x, FIXED_NOW);
+      const texts = [
+        ...[...lifeChapters(r), ...luckChapters(r)].map((c) => c.copy),
+        ...(buildLuckReport(r)?.chapters ?? []).flatMap((c) => [
+          c.overview, c.wealth, c.relation, c.work, c.todo, c.avoid,
+        ]),
+      ];
+      for (const t of texts) {
+        for (const w of adultOnly) if (t.includes(w)) hits.push(`${w}: ${t}`);
+      }
+    }
+    expect([...new Set(hits)]).toEqual([]);
   });
 
   it("구간 제목이 모두 같은 틀로 끝나지 않는다", () => {
