@@ -4,7 +4,7 @@
  * 화면에서 글자를 칠 때마다 부르므로 비교용 글자는 목록을 풀 때 한 번만 만든다.
  */
 
-import type { CityFile } from "./place";
+import type { CityBase, CityNames } from "./place";
 
 export interface City {
   id: number;
@@ -14,9 +14,11 @@ export interface City {
   name: string;
   /** 도·주 같은 1단계 행정구역. 없으면 빈 문자열이다. */
   admin: string;
-  /** 비교용으로 접은 이름, 영어 이름, 행정구역. */
+  /** 비교용으로 접은 이름, 영어 이름과 옛 지명, 행정구역. */
   keys: [string, string, string];
 }
+
+const NO_NAMES: CityNames = { names: {}, admin: {} };
 
 /**
  * 대소문자와 악센트를 무시하려고 글자를 접는다.
@@ -27,17 +29,24 @@ export function fold(s: string): string {
   return s.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().trim();
 }
 
-export function citiesOf(file: CityFile): City[] {
-  return file.cities.map(([id, lat, lon, tzi, ai, name, en]) => {
-    const admin = ai >= 0 ? (file.admin[ai] ?? "") : "";
+/**
+ * 공통 파일과 언어 파일을 합쳐 도시 목록을 만든다.
+ *
+ * 언어 파일에 없는 이름은 영어 이름을 쓴다. 언어 파일을 받지 못해도 영어 이름으로
+ * 목록이 선다.
+ */
+export function citiesOf(base: CityBase, local: CityNames = NO_NAMES): City[] {
+  return base.cities.map(([id, lat, lon, tzi, ai, english, alias], i) => {
+    const name = local.names[i] ?? english;
+    const admin = ai >= 0 ? (local.admin[ai] ?? base.admin[ai] ?? "") : "";
     return {
       id,
       lat,
       lon,
-      tz: file.tz[tzi]!,
+      tz: base.tz[tzi]!,
       name,
       admin,
-      keys: [fold(name), fold(en ?? ""), fold(admin)],
+      keys: [fold(name), fold(`${english} ${alias ?? ""}`), fold(admin)],
     };
   });
 }

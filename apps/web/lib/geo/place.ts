@@ -1,8 +1,10 @@
 /**
  * 출생지 입력.
  *
- * 입력 화면은 나라를 고르고 그 나라 도시 목록에서 도시를 고른다. 목록은
- * `public/geo/<언어>/<나라>.json` 에 있고 `scripts/geo/build-cities.mjs` 가 만든다.
+ * 입력 화면은 나라를 고르고 그 나라 도시 목록에서 도시를 고른다. 목록은 나라마다
+ * 공통 파일(`public/geo/base/<나라>.json`: 좌표·시간대·영어 이름)과 언어 파일
+ * (`public/geo/<언어>/<나라>.json`: 영어와 다른 이름만)로 나뉘어 있고
+ * `scripts/geo/build-cities.mjs` 가 만든다.
  */
 
 import type { BirthPlace, LunarCalendar } from "@crossfate/engines";
@@ -14,15 +16,26 @@ import { isTimeZone } from "./zone";
 
 export { COUNTRIES };
 
-/** 나라별 도시 파일의 모양. 도시는 인구가 많은 순서다. */
-export interface CityFile {
+/** 나라별 공통 파일의 모양. 도시는 인구가 많은 순서다. */
+export interface CityBase {
   tz: string[];
+  /** 1단계 행정구역의 영어 이름. */
   admin: string[];
-  /** [아이디, 위도, 경도, 시간대 번호, 행정구역 번호(-1 은 없음), 이름, 영어 이름?] */
+  /** [아이디, 위도, 경도, 시간대 번호, 행정구역 번호(-1 은 없음), 영어 이름, 옛 지명?] */
   cities: Array<[number, number, number, number, number, string, string?]>;
 }
 
-export function cityFileUrl(locale: Locale, country: string): string {
+/** 언어 파일의 모양. 영어와 다른 이름만 공통 파일의 번호로 담는다. */
+export interface CityNames {
+  names: Record<string, string>;
+  admin: Record<string, string>;
+}
+
+export function cityBaseUrl(country: string): string {
+  return `/geo/base/${country}.json`;
+}
+
+export function cityNamesUrl(locale: Locale, country: string): string {
   return `/geo/${locale}/${country}.json`;
 }
 

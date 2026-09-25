@@ -1,13 +1,16 @@
 // 출생지 입력에 쓰는 도시 자료를 만든다.
 //
-// 좌표와 시간대는 GeoNames(CC BY 4.0) 인구 1만 5천 명 이상 도시에서 가져온다.
-// 도시 이름은 Wikidata(CC0) 라벨을 먼저 쓴다. Wikidata 가 GeoNames 아이디를 다른
-// 항목에 붙여 둔 도시(인천, 가와사키, 선전 등)는 라벨이 비어서 GeoNames 다국어
-// 이름표로 채운다. 결과는 언어·나라별 파일로 나눠 둔다. 입력 화면은 고른 나라
-// 파일 하나만 내려받는다.
+// 좌표와 시간대는 GeoNames(CC BY 4.0) 인구 1천 명 이상 도시에서 가져온다. 한국은
+// 시·군·구를 모두 더한다. 도시 이름은 Wikidata(CC0) 라벨을 먼저 쓴다. Wikidata 가
+// GeoNames 아이디를 다른 항목에 붙여 둔 도시(인천, 가와사키, 선전 등)는 라벨이
+// 비어서 GeoNames 다국어 이름표로 채운다.
+//
+// 결과는 나라마다 공통 파일(geo/base/<나라>.json: 좌표·시간대·영어 이름)과 언어
+// 파일(geo/<언어>/<나라>.json: 영어와 다른 이름만)로 나눈다. 좌표를 언어마다 복사하지
+// 않으려는 것이다. 입력 화면은 고른 나라의 두 파일만 내려받는다.
 //
 // 사용: node scripts/geo/build-cities.mjs [언어...]
-// 언어를 주지 않으면 켜 둔 언어(ko)만 만든다. 언어를 켤 때 그 언어를 더해 돌린다.
+// 언어를 주지 않으면 모든 언어를 만든다.
 // 원본은 .cache/geo 에 받아 두고 다시 돌릴 때 재사용한다.
 
 import { execFileSync } from "node:child_process";
@@ -47,7 +50,7 @@ const LOCALES = {
   ar: ["ar"],
 };
 const LABEL_LANGS = [...new Set([...Object.values(LOCALES).flat(), "mul"])];
-const BUILD_LOCALES = process.argv.slice(2).length ? process.argv.slice(2) : ["ko"];
+const BUILD_LOCALES = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(LOCALES);
 
 // 도시 안의 구역, 옛 지명, 버려지거나 사라진 곳은 뺀다.
 const SKIP_CODES = new Set(["PPLX", "PPLH", "PPLQ", "PPLW", "PPLCH"]);
@@ -282,57 +285,87 @@ async function main() {
     byCountry.set(c.country, list);
   }
 
-  let bytes = 0;
-
   for (const locale of BUILD_LOCALES) {
-    const prefs = LOCALES[locale];
-    if (!prefs) throw new Error(`모르는 언어: ${locale}`);
-    rmSync(join(OUT_PUBLIC, locale), { recursive: true, force: true });
-    mkdirSync(join(OUT_PUBLIC, locale), { recursive: true });
-    for (const [country, list] of byCountry) {
-      // 인구가 많은 도시가 앞에 온다. 첫 도시가 기본값이 된다.
-      list.sort((a, b) => b.population - a.population);
+    if (!LOCALES[locale]) throw new Error(`모르는 언어: ${locale}`);
+  }
+  // 공통 파일과 이번에 만드는 언어의 폴더만 새로 쓴다. 다른 언어 파일은 둔다.
+  for (const dir of ["base", ...BUILD_LOCALES]) {
+    rmSync(join(OUT_PUBLIC, dir), { recursive: true, force: true });
+  }
+  let bytes = 0;
+  const write = (path, data) => {
+    const json = JSON.stringify(data);
+    bytes += Buffer.byteLength(json);
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, json);
+  };
 
-      const tz = [];
-      const adminNames = [];
-      const adminIndex = new Map();
-      // 같은 도·주 안에서 화면 이름이 같으면 먼저 온(인구가 많은) 것만 남긴다.
-      // 도시 '용인시'와 행정구역 '용인시'가 함께 들어오는 경우다.
-      const seen = new Set();
-      const rows = [];
-      for (const c of list) {
-        let ai = -1;
-        const admin = admins.get(c.admin);
-        if (admin) {
-          if (!adminIndex.has(c.admin)) {
-            adminIndex.set(c.admin, adminNames.length);
-            adminNames.push(pick(labels.get(admin.id), gnNames.get(admin.id), prefs, admin.name));
-          }
-          ai = adminIndex.get(c.admin);
+  for (const [country, list] of byCountry) {
+    // 인구가 많은 도시가 앞에 온다. 첫 도시가 기본값이 된다.
+    list.sort((a, b) => b.population - a.population);
+
+    // 같은 도·주 안에서 영어 이름이 같으면 먼저 온(인구가 많은) 것만 남긴다.
+    // 언어와 상관없이 한 번만 가려서 모든 언어 파일의 순서가 공통 파일과 같다.
+    const seen = new Set();
+    const kept = [];
+    const tz = [];
+    const adminKeys = [];
+    const adminIndex = new Map();
+    for (const c of list) {
+      const english = pick(labels.get(c.id), gnNames.get(c.id), ["en"], c.name);
+      if (seen.has(`${c.admin}|${english}`)) continue;
+      seen.add(`${c.admin}|${english}`);
+
+      let ai = -1;
+      if (admins.has(c.admin)) {
+        if (!adminIndex.has(c.admin)) {
+          adminIndex.set(c.admin, adminKeys.length);
+          adminKeys.push(c.admin);
         }
+        ai = adminIndex.get(c.admin);
+      }
+      if (!tz.includes(c.tz)) tz.push(c.tz);
+      kept.push({ c, english, ai });
+    }
+    const adminEnglish = adminKeys.map((k) => {
+      const a = admins.get(k);
+      return pick(labels.get(a.id), gnNames.get(a.id), ["en"], a.name);
+    });
 
+    // 공통 파일: 좌표·시간대·영어 이름. 모든 언어가 함께 쓴다.
+    // 행: [아이디, 위도, 경도, 시간대 번호, 행정구역 번호(-1 은 없음), 영어 이름, 옛 지명?]
+    write(join(OUT_PUBLIC, "base", `${country}.json`), {
+      tz,
+      admin: adminEnglish,
+      cities: kept.map(({ c, english, ai }) => {
+        const row = [Number(c.id), c.lat, c.lon, tz.indexOf(c.tz), ai, english];
+        // 합쳐지거나 바뀐 옛 지명으로도 찾게 붙여 둔다.
+        if (c.aliases.length) row.push(c.aliases.join(" "));
+        return row;
+      }),
+    });
+
+    // 언어 파일: 영어 이름과 다른 이름만 번호로 담는다. 없으면 영어 이름을 쓴다.
+    for (const locale of BUILD_LOCALES) {
+      const prefs = LOCALES[locale];
+      const names = {};
+      kept.forEach(({ c, english }, i) => {
         const wd = labels.get(c.id);
         const gn = gnNames.get(c.id);
-        const english = pick(wd, gn, ["en"], c.name);
         // 시·군·구는 GeoNames 이름이 '고양시'·'남해군'처럼 정식 이름이다. Wikidata 라벨은
         // '고양'처럼 줄였거나 '남해도'처럼 다른 항목의 이름인 경우가 있어서 뒤로 돌린다.
         const local =
           (locale === "ko" && KO_NAME_OVERRIDES[c.id]) ||
           (c.code === "ADM2" ? pick(gn, wd, prefs, english) : pick(wd, gn, prefs, english));
-        if (seen.has(`${ai}|${local}`)) continue;
-        seen.add(`${ai}|${local}`);
-
-        if (!tz.includes(c.tz)) tz.push(c.tz);
-        const row = [Number(c.id), c.lat, c.lon, tz.indexOf(c.tz), ai, local];
-        // 찾을 때 영어 이름과 옛 지명으로도 잡히게 붙여 둔다.
-        const search = [english !== local ? english : "", ...c.aliases].filter(Boolean).join(" ");
-        if (search) row.push(search);
-        rows.push(row);
-      }
-
-      const json = JSON.stringify({ tz, admin: adminNames, cities: rows });
-      bytes += json.length;
-      writeFileSync(join(OUT_PUBLIC, locale, `${country}.json`), json);
+        if (local !== english) names[i] = local;
+      });
+      const admin = {};
+      adminKeys.forEach((k, i) => {
+        const a = admins.get(k);
+        const local = pick(labels.get(a.id), gnNames.get(a.id), prefs, adminEnglish[i]);
+        if (local !== adminEnglish[i]) admin[i] = local;
+      });
+      write(join(OUT_PUBLIC, locale, `${country}.json`), { names, admin });
     }
   }
 

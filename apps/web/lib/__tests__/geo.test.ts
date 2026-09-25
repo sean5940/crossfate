@@ -44,19 +44,36 @@ describe("출생지 시간대", () => {
 });
 
 describe("도시 찾기", () => {
-  const cities = citiesOf({
+  const base = {
     tz: ["Asia/Seoul"],
-    admin: ["서울특별시", "경기도", "부산광역시"],
+    admin: ["Seoul", "Gyeonggi-do", "Busan"],
     cities: [
-      [1835848, 37.5665, 126.978, 0, 0, "서울특별시", "Seoul"],
-      [1838524, 35.1028, 129.0403, 0, 2, "부산", "Busan"],
-      [1835553, 37.2911, 127.0089, 0, 1, "수원시", "Suwon"],
-      [1897000, 37.4386, 127.1378, 0, 1, "성남시", "Seongnam-si"],
-    ],
+      [1835848, 37.5665, 126.978, 0, 0, "Seoul"],
+      [1838524, 35.1028, 129.0403, 0, 2, "Busan"],
+      [1835553, 37.2911, 127.0089, 0, 1, "Suwon"],
+      [1897000, 37.4386, 127.1378, 0, 1, "Seongnam-si"],
+      [1846326, 35.2281, 128.6811, 0, -1, "Changwon-si", "마산 진해 Masan Jinhae"],
+    ] as Array<[number, number, number, number, number, string, string?]>,
+  };
+  const cities = citiesOf(base, {
+    names: { 0: "서울특별시", 1: "부산", 2: "수원시", 3: "성남시", 4: "창원시" },
+    admin: { 0: "서울특별시", 1: "경기도", 2: "부산광역시" },
+  });
+
+  it("언어 파일이 없으면 영어 이름으로 선다", () => {
+    const english = citiesOf(base);
+    expect(english.map((c) => c.name).slice(0, 2)).toEqual(["Seoul", "Busan"]);
+    expect(english[2]!.admin).toBe("Gyeonggi-do");
+  });
+
+  it("합쳐진 옛 지명으로 찾아도 지금 시가 나온다", () => {
+    expect(searchCities(cities, "마산").map((c) => c.name)).toEqual(["창원시"]);
   });
 
   it("빈 칸이면 큰 도시부터 보여 준다", () => {
-    expect(searchCities(cities, "").map((c) => c.id)).toEqual([1835848, 1838524, 1835553, 1897000]);
+    expect(searchCities(cities, "").map((c) => c.id)).toEqual([
+      1835848, 1838524, 1835553, 1897000, 1846326,
+    ]);
   });
 
   it("글자가 덜 완성돼도 앞부분이 맞으면 찾는다", () => {
