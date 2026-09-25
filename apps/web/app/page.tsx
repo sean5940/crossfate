@@ -11,19 +11,19 @@ export const metadata: Metadata = {
   openGraph: {
     title: "교차운세 - 생년월일로 보는 무료 운세",
     description:
-      "한 가지로만 보면 놓치는 게 있습니다. 네 가지 전통으로 함께 보는 무료 운세.",
+      "사주만 보면 놓치는 게 있어요. 네 가지를 겹쳐 보는 무료 운세.",
     type: "website",
   },
 };
 
 /** 결과에서 무엇을 받는지 먼저 보여준다. */
 const WHAT_YOU_GET = [
-  { title: "타고난 성격", detail: "기운이 어느 쪽으로 기울어 있는지" },
-  { title: "재물운", detail: "돈이 어떻게 들어오고 어떻게 남는지" },
-  { title: "애정운", detail: "사람과 어떤 거리에서 편안한지" },
-  { title: "직업운", detail: "어떤 자리에서 실력이 제값을 받는지" },
-  { title: "인생의 흐름", detail: "초년부터 말년까지, 열 해 단위로" },
-  { title: "행운의 색과 방향", detail: "중요한 날에 참고할 것들" },
+  { title: "타고난 성격", detail: "사람들 앞에서와 혼자 있을 때 어떤지" },
+  { title: "재물운", detail: "돈을 어떻게 벌고 어디서 새는지" },
+  { title: "애정운", detail: "연애할 때 어느 정도 거리가 편한지" },
+  { title: "직업운", detail: "어떤 일에서 인정받는지" },
+  { title: "인생의 흐름", detail: "초년부터 말년까지 열 해 단위로" },
+  { title: "행운의 색과 방향", detail: "면접이나 첫 만남 날 챙길 것" },
 ];
 
 /**
@@ -58,11 +58,11 @@ export default function Home() {
       </h1>
 
       <p className="mt-6 text-[17px] font-medium leading-relaxed">
-        한 가지로만 보면 놓치는 게 있습니다.
+        사주만 보면 놓치는 게 있어요.
       </p>
       <p className="mt-3 text-[15px] leading-relaxed text-[var(--color-muted)]">
-        사주는 사주가 잘 보는 자리가 있고, 별자리는 별자리가 잘 보는 자리가
-        있습니다. 교차운세는 네 가지 전통을 함께 돌려 겹쳐 읽습니다.
+        사주는 때를 잘 보고 별자리는 겉모습을 잘 봐요. 교차운세는 사주·태국
+        점성술·서양 점성술·수비학 네 가지를 한 번에 계산해서 겹쳐 봐요.
       </p>
 
       <section className="mt-10">
@@ -99,22 +99,22 @@ export default function Home() {
           왜 네 가지로 보나요
         </h2>
         <p className="mt-3 text-[15px] leading-relaxed text-[var(--color-muted)]">
-          운세 사이트는 대개 한 가지 방식만 씁니다. 그런데 체계마다 잘 보는
-          영역이 다릅니다. 사주는 시기를 세밀하게 보고, 태국 점성술은 타고난
-          기질과 실용적인 조언에 강합니다. 서양 점성술은 겉으로 드러나는 모습을
-          잘 짚고, 수비학은 인생의 큰 방향을 봅니다.
+          운세 사이트는 대개 한 가지 방식만 써요. 그런데 방식마다 잘 보는 게
+          달라요. 사주는 언제 무슨 일이 생기는지를 자세히 보고 태국 점성술은
+          타고난 기질과 당장 쓸 수 있는 조언에 강해요. 서양 점성술은 남들 눈에
+          비치는 모습을 잘 짚고 수비학은 인생의 큰 방향을 봐요.
         </p>
         <p className="mt-3 text-[15px] leading-relaxed text-[var(--color-muted)]">
-          네 가지가 같은 말을 하는 자리는 그만큼 뚜렷한 성향입니다. 엇갈리는
-          자리는 상황에 따라 다른 얼굴이 나오는 부분이고요. 교차운세는 그
-          차이까지 결과에 담습니다.
+          네 가지가 같은 말을 하면 그건 확실한 성향이에요. 말이 엇갈리면
+          상황에 따라 다르게 나오는 면이고요. 교차운세는 엇갈리는 것까지 결과에
+          그대로 보여 줘요.
         </p>
       </section>
 
       <section className="mt-14">
         <h2 className="font-display text-2xl font-bold">어떤 체계를 쓰나요</h2>
         <p className="mt-2 text-[13px] leading-relaxed text-[var(--color-muted)]">
-          계산이 분명하고 근거를 밝힐 수 있는 체계만 골랐습니다.
+          계산 방법이 정해져 있어서 근거를 보여 줄 수 있는 것만 골랐어요.
         </p>
         <ul className="mt-5 space-y-3">
           {SYSTEMS.map((s) => (
@@ -147,13 +147,13 @@ export default function Home() {
         <h2 className="font-display text-2xl font-bold">연인 궁합도 봅니다</h2>
         <p className="mt-3 text-[15px] leading-relaxed text-[var(--color-muted)]">
           내 결과를 본 뒤 링크를 보내면 상대는 생년월일만 넣으면 돼요. 궁합
-          점수와 잘 맞는 데, 부딪히는 데까지 1,000원에 볼 수 있고, 한 사람이
-          열면 같은 링크로 둘 다 봐요.
+          점수와 잘 맞는 데, 부딪히는 데까지 1,000원이에요. 한 사람이 열면 같은
+          링크로 둘 다 볼 수 있어요.
         </p>
         <p className="mt-3 text-[15px] leading-relaxed text-[var(--color-muted)]">
-          궁합에는 규칙이 하나 있습니다. 기질은 서로 달라야 좋고 가치관은 같아야
-          좋습니다. 그 둘을 구분하지 않으면 판단이 통째로 어긋나요. 축마다 어느
-          기준으로 봤는지 함께 적습니다.
+          궁합은 무조건 비슷하다고 좋은 게 아니에요. 누가 앞에 설지는 서로
+          달라야 편하고 돈 쓰는 기준은 같아야 편해요. 궁합 결과에는 항목마다
+          같을수록 좋은 건지 다를수록 좋은 건지 함께 적어 둬요.
         </p>
       </section>
 

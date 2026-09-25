@@ -41,7 +41,7 @@ export async function generateMetadata({
 
   return {
     title: `${found.type.name} - 교차운세 유형`,
-    description: `${found.type.blurb}. ${found.type.name} 유형의 성격과 재물운, 애정운, 직업운을 정리했습니다.`,
+    description: `${found.type.blurb}. ${found.type.name} 유형의 성격, 재물운, 애정운, 직업운을 적었어요.`,
   };
 }
 
@@ -126,9 +126,9 @@ export default async function TypePage({
       {/* 이 페이지는 유형의 큰 틀만 보여준다. 개인 결과는 훨씬 잘게 갈린다. */}
       <section className="mt-12 rounded-2xl border border-[var(--color-gold)]/25 bg-[var(--color-gold)]/8 p-5">
         <p className="text-[15px] leading-relaxed">
-          여기 적힌 것은 {found.type.name} 유형의 큰 틀입니다. 생년월일을 넣으면
-          같은 유형 안에서도 사람마다 다르게 갈리는 부분까지 나옵니다. 인생의
-          흐름과 행운의 색도 함께 봅니다.
+          여기 적힌 건 {found.type.name} 유형의 큰 틀이에요. 생년월일을 넣으면
+          같은 유형 안에서도 사람마다 갈리는 부분까지 나와요. 인생의 흐름과
+          행운의 색도 함께 볼 수 있어요.
         </p>
         <Link
           href="/birth"
