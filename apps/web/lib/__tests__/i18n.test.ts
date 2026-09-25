@@ -1,0 +1,55 @@
+import { LOCALES } from "@crossfate/narrate";
+import { describe, expect, it } from "vitest";
+
+import {
+  DEFAULT_LOCALE,
+  ENABLED_LOCALES,
+  LOCALE_SETTINGS,
+  defaultLocaleRewrites,
+  localePath,
+} from "../../i18n/config";
+
+/** rewrite 규칙의 source 를 정규식으로 옮겨 어떤 주소가 걸리는지 본다. */
+function rewritten(path: string): boolean {
+  const rule = defaultLocaleRewrites()[1]!;
+  const first = rule.source.match(/^\/:first\((.*)\)\/:rest\*$/)![1]!;
+  return new RegExp(`^/(${first})(?:/.*)?$`).test(path);
+}
+
+describe("언어 주소", () => {
+  it("한국어는 접두어 없이, 다른 언어는 접두어를 붙인다", () => {
+    expect(localePath("ko", "/result/abc")).toBe("/result/abc");
+    expect(localePath("ko", "/")).toBe("/");
+    expect(localePath("en", "/result/abc")).toBe("/en/result/abc");
+    expect(localePath("ja", "/")).toBe("/ja");
+    expect(localePath("en", "birth")).toBe("/en/birth");
+  });
+
+  it("서술 레이어가 아는 언어마다 화면 설정이 있다", () => {
+    expect(Object.keys(LOCALE_SETTINGS).sort()).toEqual([...LOCALES].sort());
+    expect(ENABLED_LOCALES).toContain(DEFAULT_LOCALE);
+  });
+
+  // OpenNext 는 목적지 매개변수를 한 칸짜리로만 받는다. 두 칸 이상인 주소도
+  // 첫 칸만 따로 떼어 걸려야 한다.
+  it("접두어 없는 주소만 기본 언어로 돌린다", () => {
+    expect(rewritten("/birth")).toBe(true);
+    expect(rewritten("/system/saju")).toBe(true);
+    expect(rewritten("/result/abc/opengraph-image")).toBe(true);
+    // "ko" 로 시작하지만 언어 접두어가 아닌 칸은 돌린다.
+    expect(rewritten("/kokoa")).toBe(true);
+
+    expect(rewritten("/ko")).toBe(false);
+    expect(rewritten("/ko/system/saju")).toBe(false);
+    expect(rewritten("/_next/static/x.js")).toBe(false);
+    expect(rewritten("/favicon.ico")).toBe(false);
+  });
+
+  // 꺼진 언어 접두어는 /ko 아래로 넘어가 404 가 된다. 켜면 그대로 둔다.
+  it("꺼진 언어 접두어는 기본 언어로 넘긴다", () => {
+    for (const l of Object.keys(LOCALE_SETTINGS)) {
+      const enabled = (ENABLED_LOCALES as string[]).includes(l);
+      expect(rewritten(`/${l}/birth`), l).toBe(!enabled);
+    }
+  });
+});

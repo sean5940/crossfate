@@ -7,6 +7,7 @@ export * from "./emblem";
 export * from "./domainCopy";
 export * from "./fortune";
 export * from "./josa";
+export * from "./locale";
 export * from "./matchCopy";
 export * from "./matchProfile";
 export * from "./products";

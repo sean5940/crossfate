@@ -1,6 +1,17 @@
 import type { NextConfig } from "next";
 
+import { defaultLocaleRewrites } from "./i18n/config";
+
 const nextConfig: NextConfig = {
+  /**
+   * 한국어는 접두어 없는 주소를 그대로 쓴다. 페이지는 app/[locale] 아래에
+   * 있으므로 /result/abc 를 안쪽에서 /ko/result/abc 로 돌린다. 미들웨어를
+   * 쓰지 않아 요청마다 도는 코드가 없다.
+   */
+  async rewrites() {
+    return { beforeFiles: [], afterFiles: defaultLocaleRewrites(), fallback: [] };
+  },
+
   /**
    * 워크스페이스 패키지는 빌드 산출물 없이 TypeScript 소스를 그대로
    * 내보낸다. 빌드 단계를 하나 없애는 대신 Next가 직접 트랜스파일하게 한다.

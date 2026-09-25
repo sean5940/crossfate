@@ -1,7 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 
-import "./globals.css";
+import { ENABLED_LOCALES, LOCALE_SETTINGS, isEnabledLocale } from "@/i18n/config";
+
+import "../globals.css";
+
+/** 켜진 언어마다 정적 페이지(해설·유형·약관)를 미리 만든다. */
+export function generateStaticParams() {
+  return ENABLED_LOCALES.map((locale) => ({ locale }));
+}
 
 /**
  * 공유했을 때 그림이 뜨려면 주소가 절대 경로여야 한다. 배포 주소를 환경
@@ -17,11 +25,20 @@ export const metadata: Metadata = {
     "생년월일 하나를 사주, 태국 점성술, 서양 점성술, 수비학에 통과시켜 나란히 봅니다. 체계들이 엇갈리면 엇갈린다고 말합니다.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
-}: Readonly<{ children: React.ReactNode }>) {
+  params,
+}: Readonly<{
+  children: React.ReactNode;
+  params: Promise<{ locale: string }>;
+}>) {
+  // 꺼진 언어나 없는 언어 접두어는 여기서 막는다.
+  const { locale } = await params;
+  if (!isEnabledLocale(locale)) notFound();
+  const setting = LOCALE_SETTINGS[locale];
+
   return (
-    <html lang="ko">
+    <html lang={setting.lang} dir={setting.dir}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
