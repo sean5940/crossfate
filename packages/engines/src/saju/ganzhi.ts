@@ -82,18 +82,28 @@ export function dayPillar(year: number, month: number, day: number): Pillar {
  * 절입일을 태양 황경으로 직접 구한다. 근사표를 쓰던 때는 절기가 해마다
  * 하루씩 움직이는 것을 담지 못해 경계에 태어난 사람이 어긋났다.
  */
-export function solarTermIndex(month: number, day: number, year = 2000): number {
-  return solarTermIndexAt(year, month, day);
+export function solarTermIndex(
+  month: number,
+  day: number,
+  year = 2000,
+  offset?: number,
+): number {
+  return solarTermIndexAt(year, month, day, offset);
 }
 
-/** 입춘을 지났는지로 사주상의 해를 판정한다. */
-export function sajuYear(year: number, month: number, day: number): number {
-  return sajuYearAt(year, month, day);
+/**
+ * 입춘을 지났는지로 사주상의 해를 판정한다.
+ *
+ * `offset` 은 태어난 곳의 표준시(UTC 기준 분)다. 절기가 든 날짜를 그 시간대로
+ * 가른다.
+ */
+export function sajuYear(year: number, month: number, day: number, offset?: number): number {
+  return sajuYearAt(year, month, day, offset);
 }
 
 /** 년주. 서기 4년이 갑자년이다. */
-export function yearPillar(year: number, month: number, day: number): Pillar {
-  return pillarFromIndex(sajuYear(year, month, day) - 4);
+export function yearPillar(year: number, month: number, day: number, offset?: number): Pillar {
+  return pillarFromIndex(sajuYear(year, month, day, offset) - 4);
 }
 
 /**
@@ -101,11 +111,11 @@ export function yearPillar(year: number, month: number, day: number): Pillar {
  *
  * 월지는 절기로 정해지고, 월간은 년간에서 오호둔으로 끌어낸다.
  */
-export function monthPillar(year: number, month: number, day: number): Pillar {
-  const termIdx = solarTermIndex(month, day, year);
+export function monthPillar(year: number, month: number, day: number, offset?: number): Pillar {
+  const termIdx = solarTermIndex(month, day, year, offset);
   const branch = BRANCHES[(termIdx + 2) % 12]!;
 
-  const yStem = yearPillar(year, month, day).stem;
+  const yStem = yearPillar(year, month, day, offset).stem;
   // 갑기년은 병인월에서 시작하고, 년간이 하나 갈 때마다 월간이 둘 간다.
   const startStem = (STEMS.indexOf(yStem) % 5) * 2 + 2;
   const stem = STEMS[(startStem + termIdx) % 10]!;

@@ -8,15 +8,29 @@
  * 번째 달로 삼고, 동지에서 다음 동지 사이에 달이 열셋이면 그 해에 윤달이
  * 있다. 윤달은 중기가 들지 않은 첫 번째 달이다.
  *
- * 날짜는 한국 시각을 기준으로 가른다. 같은 삭이라도 어느 시간대에서 보느냐에
- * 따라 날짜가 하루 달라지기 때문이다.
+ * 날짜는 달력을 쓰는 나라의 표준시로 가른다. 같은 삭이라도 어느 시간대에서
+ * 보느냐에 따라 날짜가 하루 달라져서, 한국·중국·베트남 음력은 해에 따라 설날이
+ * 하루 어긋난다. 기준을 받지 않으면 한국 표준시로 가른다.
  */
 
 import { julianDayNumber } from "../julian";
+import { DEFAULT_TZ_OFFSET } from "../types";
 import { approximateK, newMoonJde, solarLongitudeTime } from "./newMoon";
 
-/** 한국 표준시. 음력 날짜를 가르는 기준이다. */
-const KST_OFFSET_DAYS = 9 / 24;
+/** 음력 달력. 나라마다 날짜를 가르는 표준시가 달라서 따로 센다. */
+export type LunarCalendar = "korean" | "chinese" | "vietnamese";
+
+/**
+ * 그 달력이 날짜를 가르는 표준시(UTC 기준 분).
+ *
+ * 베트남은 1968년부터 UTC+7 로 음력을 짰고 그 전에는 중국과 같은 UTC+8 이었다.
+ * 한국은 지금까지 쓰던 대로 UTC+9 로 둔다.
+ */
+export function lunarCalendarOffset(calendar: LunarCalendar, year: number): number {
+  if (calendar === "chinese") return 480;
+  if (calendar === "vietnamese") return year >= 1968 ? 420 : 480;
+  return DEFAULT_TZ_OFFSET;
+}
 
 export interface LunarDate {
   year: number;
@@ -32,24 +46,24 @@ export interface SolarDate {
   day: number;
 }
 
-/** 율리우스일을 한국 시각 기준 자정으로 내린다. */
-function toKstMidnight(jde: number): number {
-  return Math.floor(jde + KST_OFFSET_DAYS + 0.5);
+/** 율리우스일을 그 표준시 기준 자정으로 내린다. `offset` 은 UTC 기준 분이다. */
+function toLocalMidnight(jde: number, offset: number): number {
+  return Math.floor(jde + offset / 1440 + 0.5);
 }
 
 /** 어떤 해의 동지가 든 날. 태양 황경이 270도가 되는 순간이다. */
-function winterSolsticeJdn(year: number): number {
+function winterSolsticeJdn(year: number, offset: number): number {
   const guess = julianDayNumber(year, 12, 21);
-  return toKstMidnight(solarLongitudeTime(270, guess - 0.5));
+  return toLocalMidnight(solarLongitudeTime(270, guess - 0.5), offset);
 }
 
 /** 삭이 든 날들을 차례로 구한다. 시작과 끝을 모두 넣는다. */
-function newMoonsBetween(fromJdn: number, toJdn: number): number[] {
+function newMoonsBetween(fromJdn: number, toJdn: number, offset: number): number[] {
   const out: number[] = [];
   let k = approximateK(fromJdn) - 2;
 
   for (let i = 0; i < 40; i += 1) {
-    const day = toKstMidnight(newMoonJde(k));
+    const day = toLocalMidnight(newMoonJde(k), offset);
     if (day > toJdn) break;
     if (day >= fromJdn) out.push(day);
     k += 1;
@@ -59,10 +73,10 @@ function newMoonsBetween(fromJdn: number, toJdn: number): number[] {
 }
 
 /** 그 달에 중기가 들어 있는가. 중기는 태양 황경이 30도 배수가 되는 때다. */
-function hasMajorTerm(monthStart: number, nextMonthStart: number): boolean {
+function hasMajorTerm(monthStart: number, nextMonthStart: number, offset: number): boolean {
   // 달 하나가 걸치는 구간에서 30도 배수를 지나는지 본다.
   for (let deg = 0; deg < 360; deg += 30) {
-    const t = toKstMidnight(solarLongitudeTime(deg, monthStart + 0.5));
+    const t = toLocalMidnight(solarLongitudeTime(deg, monthStart + 0.5), offset);
     if (t >= monthStart && t < nextMonthStart) return true;
   }
   return false;
@@ -79,12 +93,12 @@ interface MonthSlot {
  *
  * 앞선 동지가 든 달이 열한 번째 달이고 거기서부터 세어 나간다.
  */
-function buildMonths(solarYear: number): MonthSlot[] {
+function buildMonths(solarYear: number, offset: number): MonthSlot[] {
   // 지난해 동지부터 올해 동지까지가 한 주기다. 앞뒤로 넉넉히 잡는다.
-  const prevSolstice = winterSolsticeJdn(solarYear - 1);
-  const nextSolstice = winterSolsticeJdn(solarYear);
+  const prevSolstice = winterSolsticeJdn(solarYear - 1, offset);
+  const nextSolstice = winterSolsticeJdn(solarYear, offset);
 
-  const moons = newMoonsBetween(prevSolstice - 40, nextSolstice + 400);
+  const moons = newMoonsBetween(prevSolstice - 40, nextSolstice + 400, offset);
   if (moons.length === 0) return [];
 
   // 동지가 든 달을 찾는다. 그 달이 열한 번째 달이다.
@@ -116,7 +130,7 @@ function buildMonths(solarYear: number): MonthSlot[] {
 
     // 윤달은 중기가 들지 않은 첫 달이다. 열한 번째 달 자체는 건너뛴다.
     const isLeap =
-      hasLeap && !leapUsed && i > base && !hasMajorTerm(start, next);
+      hasLeap && !leapUsed && i > base && !hasMajorTerm(start, next, offset);
 
     if (isLeap) {
       leapUsed = true;
@@ -138,13 +152,18 @@ function lunarYearOf(slot: MonthSlot, solarYear: number, slotIndex: number): num
   return slot.month >= 11 && slotIndex < 3 ? solarYear - 1 : solarYear;
 }
 
-/** 양력을 음력으로 바꾼다. */
-export function solarToLunar(date: SolarDate): LunarDate {
+/**
+ * 양력을 음력으로 바꾼다.
+ *
+ * `offset` 은 그 음력을 쓰는 나라의 표준시(UTC 기준 분)다. 한국은 540, 중국은
+ * 480 이다.
+ */
+export function solarToLunar(date: SolarDate, offset = DEFAULT_TZ_OFFSET): LunarDate {
   const jdn = julianDayNumber(date.year, date.month, date.day);
 
   // 연말 연초는 앞뒤 해의 자리까지 봐야 한다.
   for (const y of [date.year, date.year + 1]) {
-    const slots = buildMonths(y);
+    const slots = buildMonths(y, offset);
     for (let i = 0; i < slots.length - 1; i += 1) {
       const slot = slots[i]!;
       const next = slots[i + 1]!;
@@ -163,15 +182,15 @@ export function solarToLunar(date: SolarDate): LunarDate {
   throw new Error(`음력으로 바꿀 수 없는 날짜입니다: ${date.year}-${date.month}-${date.day}`);
 }
 
-/** 음력을 양력으로 바꾼다. */
-export function lunarToSolar(lunar: LunarDate): SolarDate {
+/** 음력을 양력으로 바꾼다. `offset` 은 `solarToLunar` 와 같다. */
+export function lunarToSolar(lunar: LunarDate, offset = DEFAULT_TZ_OFFSET): SolarDate {
   // 음력 11월과 12월은 양력으로 다음 해에 걸친다.
   const candidates = lunar.month >= 11
     ? [lunar.year + 1, lunar.year]
     : [lunar.year, lunar.year + 1];
 
   for (const y of candidates) {
-    const slots = buildMonths(y);
+    const slots = buildMonths(y, offset);
     for (let i = 0; i < slots.length; i += 1) {
       const slot = slots[i]!;
       if (slot.month !== lunar.month || slot.leap !== lunar.leap) continue;
@@ -204,9 +223,13 @@ export function jdnToSolar(jdn: number): SolarDate {
 }
 
 /** 그 음력 달에 윤달이 있는지 알려준다. 입력 화면에서 쓴다. */
-export function hasLeapMonth(lunarYear: number, lunarMonth: number): boolean {
+export function hasLeapMonth(
+  lunarYear: number,
+  lunarMonth: number,
+  offset = DEFAULT_TZ_OFFSET,
+): boolean {
   for (const y of [lunarYear, lunarYear + 1]) {
-    const slots = buildMonths(y);
+    const slots = buildMonths(y, offset);
     for (let i = 0; i < slots.length; i += 1) {
       const slot = slots[i]!;
       if (

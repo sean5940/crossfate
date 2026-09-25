@@ -42,6 +42,36 @@ export function parseBirth(input: BirthInput): CivilDateTime {
   };
 }
 
+/** 출생지 표준시의 UTC 기준 분. 실제 시차에서 서머타임 몫을 뺀 값이다. */
+export function standardOffset(input: BirthInput): number {
+  return (input.tzOffsetMinutes ?? DEFAULT_TZ_OFFSET) - (input.dstMinutes ?? 0);
+}
+
+/**
+ * 서머타임을 걷어 낸 출생 시각.
+ *
+ * 서머타임은 시계만 한 시간 당긴 것이라 해의 자리는 그대로다. 사주는 시계가
+ * 아니라 표준시로 시주와 날짜를 가른다. 1987년 7월 서울에서 0시 30분에 난
+ * 사람은 표준시로 전날 23시 30분이다.
+ */
+export function standardCivil(input: BirthInput): CivilDateTime {
+  const civil = parseBirth(input);
+  const dst = input.dstMinutes ?? 0;
+  if (dst === 0) return civil;
+
+  // 시각 계산에만 쓰는 UTC 달력이다. 지역 시간대는 끼어들지 않는다.
+  const t = new Date(
+    Date.UTC(civil.year, civil.month - 1, civil.day, civil.hour, civil.minute) - dst * 60_000,
+  );
+  return {
+    year: t.getUTCFullYear(),
+    month: t.getUTCMonth() + 1,
+    day: t.getUTCDate(),
+    hour: t.getUTCHours(),
+    minute: t.getUTCMinutes(),
+  };
+}
+
 /**
  * 그레고리력 날짜의 율리우스일 번호(정오 기준 정수).
  *

@@ -46,8 +46,9 @@ export function luckStartAge(
   month: number,
   day: number,
   direction: 1 | -1,
+  offset?: number,
 ): number {
-  const days = daysToTerm(year, month, day, direction);
+  const days = daysToTerm(year, month, day, direction, offset);
   return Math.max(1, Math.round(Math.abs(days) / 3));
 }
 
@@ -59,17 +60,22 @@ export interface LuckPeriod {
   pillar: Pillar;
 }
 
-/** 월주에서 방향대로 짚어 나가며 대운을 만든다. */
+/**
+ * 월주에서 방향대로 짚어 나가며 대운을 만든다.
+ *
+ * `offset` 은 태어난 곳의 표준시(UTC 기준 분)다. 절기 날짜를 그 시간대로 센다.
+ */
 export function luckPeriods(
   year: number,
   month: number,
   day: number,
   gender: Gender,
   count = 8,
+  offset?: number,
 ): LuckPeriod[] {
-  const mp = monthPillar(year, month, day);
-  const direction = luckDirection(yearPillar(year, month, day).stem, gender);
-  const startAge = luckStartAge(year, month, day, direction);
+  const mp = monthPillar(year, month, day, offset);
+  const direction = luckDirection(yearPillar(year, month, day, offset).stem, gender);
+  const startAge = luckStartAge(year, month, day, direction, offset);
 
   const stemIdx = STEMS.indexOf(mp.stem);
   const branchIdx = BRANCHES.indexOf(mp.branch);

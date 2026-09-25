@@ -6,7 +6,7 @@
  * 대응시키는 전통 해석과, 성별과 무관한 세운이다.
  */
 
-import { parseBirth } from "../julian";
+import { standardCivil, standardOffset } from "../julian";
 import type { BirthInput, SystemReading } from "../types";
 import {
   BRANCHES,
@@ -100,11 +100,13 @@ export function computeSaju(
   input: BirthInput,
   now: Date = new Date(),
 ): SystemReading<SajuRaw> {
-  const civil = parseBirth(input);
+  // 서머타임을 걷어 낸 표준시로 기둥을 세우고 절기 날짜도 그 표준시로 가른다.
+  const civil = standardCivil(input);
+  const offset = standardOffset(input);
   const hasHour = Boolean(input.time);
 
-  const year = yearPillar(civil.year, civil.month, civil.day);
-  const month = monthPillar(civil.year, civil.month, civil.day);
+  const year = yearPillar(civil.year, civil.month, civil.day, offset);
+  const month = monthPillar(civil.year, civil.month, civil.day, offset);
   const day = dayPillar(civil.year, civil.month, civil.day);
   const hour = hasHour ? hourPillar(day.stem, civil.hour) : null;
 
@@ -152,7 +154,14 @@ export function computeSaju(
   let nowLuck: SajuRaw["currentLuck"] = null;
 
   if (input.gender) {
-    const periods = luckPeriods(civil.year, civil.month, civil.day, input.gender);
+    const periods = luckPeriods(
+      civil.year,
+      civil.month,
+      civil.day,
+      input.gender,
+      8,
+      offset,
+    );
     luck = periods.map((p) => ({
       ...p,
       tenGod: tenGod(

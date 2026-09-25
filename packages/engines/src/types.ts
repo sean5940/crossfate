@@ -43,8 +43,28 @@ export interface BirthInput {
   lat?: number;
   /** 출생지 경도. 동경이 양수다. */
   lon?: number;
-  /** 출생지의 UTC 기준 분 단위 시차. 한국은 540. */
+  /**
+   * 출생 순간 출생지의 UTC 기준 분 단위 시차. 서머타임까지 넣은 실제 값이다.
+   * 한국은 보통 540이고 1987년 여름에는 600이었다.
+   */
   tzOffsetMinutes?: number;
+  /**
+   * 그 시차 가운데 서머타임 몫(분). 사주는 시계 시각에서 이만큼 빼고 표준시로
+   * 본다. 천체 위치는 실제 시차를 그대로 쓴다.
+   */
+  dstMinutes?: number;
+  /** 화면에 보여 줄 출생지. 계산에는 쓰지 않는다. */
+  place?: BirthPlace;
+}
+
+/** 입력에서 고른 출생지. 나라는 ISO 3166-1 두 글자, 도시는 GeoNames 아이디다. */
+export interface BirthPlace {
+  country: string;
+  city: number;
+  /** 고를 때 화면에 보인 도시 이름. */
+  name: string;
+  /** IANA 시간대 이름. */
+  tz: string;
 }
 
 /** 출생 시각을 모를 때 계산에 쓰는 기본값. 정오를 쓰면 오차가 가장 작다. */
