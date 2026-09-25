@@ -232,7 +232,7 @@ try {
 
   // 성별을 고르지 않았으므로 대운 자리에 이유가 적혀야 한다.
   check("성별을 밝히지 않으면 빠진 이유를 적는다",
-    noTimeBody.includes("성별을 밝히지 않아"));
+    noTimeBody.includes("성별을 넣지 않아서"));
 
   // 발언권과 계산 근거는 접힘 안에 둔다. 신뢰를 위한 정보이지 읽을거리가
   // 아니라서 펼친 사람에게만 보이면 된다.
@@ -341,7 +341,7 @@ try {
   const opened = await page.locator("body").innerText();
   check("펼치면 판정 근거가 나온다", /정재|편재|타크사|보리완|생명수|일간/.test(opened));
   check("펼치면 발언하지 않는 체계도 밝힌다",
-    opened.includes("개 체계만 말합니다"));
+    opened.includes("개 체계만 봐요"));
 
   console.log("\n[9] 콘솔 오류");
   check("브라우저 콘솔에 오류가 없다", consoleErrors.length === 0,

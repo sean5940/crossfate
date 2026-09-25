@@ -38,7 +38,7 @@ export function NarrativeCard({ item }: { item: AxisNarrative }) {
           {/* 어느 체계가 침묵하는지는 접어두면 안 된다. 신뢰를 만드는 정보다. */}
           {verdict.axis.participants.length < 4 && (
             <span className="whitespace-nowrap text-[10px] text-[var(--color-muted)]">
-              {verdict.axis.participants.length}개 체계만 말합니다
+              {verdict.axis.participants.length}개 체계만 봐요
             </span>
           )}
         </div>
@@ -64,7 +64,7 @@ export function NarrativeCard({ item }: { item: AxisNarrative }) {
       {splitNote && (
         <div className="mt-4">
           <p className="text-[16px] font-semibold leading-relaxed text-[var(--color-split)]">
-            체계마다 다르게 봅니다.
+            체계마다 말이 달라요.
           </p>
           <p className="mt-2 text-[14px] leading-relaxed">{splitNote}</p>
         </div>
@@ -72,8 +72,8 @@ export function NarrativeCard({ item }: { item: AxisNarrative }) {
 
       {verdict.kind === "none" && (
         <p className="mt-4 text-[14px] leading-relaxed text-[var(--color-muted)]">
-          이 축에서는 어느 체계도 뚜렷한 방향을 내지 않았습니다. 한쪽으로
-          기울지 않았다는 뜻입니다.
+          어느 체계도 한쪽을 가리키지 않았어요. 상황에 따라 양쪽이 다 나오는
+          편이에요.
         </p>
       )}
 

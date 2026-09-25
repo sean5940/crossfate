@@ -34,7 +34,7 @@ export function ShareBar({ readingId }: { readingId: string }) {
     try {
       await navigator.share({
         title: "교차운세 결과",
-        text: "네 체계가 나를 이렇게 읽었어요",
+        text: "생일 하나로 본 내 운세예요. 궁합도 볼 수 있어요.",
         url,
       });
     } catch {
@@ -46,7 +46,7 @@ export function ShareBar({ readingId }: { readingId: string }) {
     <div className="mt-14 rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-5">
       <p className="text-[15px] font-semibold">결과 공유하기</p>
       <p className="mt-1 text-[13px] leading-relaxed text-[var(--color-muted)]">
-        주소에 생년월일이 들어 있지 않아 링크를 그대로 보내도 됩니다.
+        링크에 생년월일이 들어 있지 않아서 그대로 보내도 괜찮아요.
       </p>
       <div className="mt-4 flex gap-2">
         <button

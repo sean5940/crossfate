@@ -83,8 +83,8 @@ export default async function ResultPage({
 
       {!stored.input.time && (
         <p className="mt-4 rounded-xl border border-[var(--color-majority)]/30 bg-[var(--color-majority)]/10 px-4 py-3 text-[12px] leading-relaxed text-[var(--color-majority)]">
-          태어난 시간을 넣지 않아 일부 풀이가 얕게 나옵니다. 시간을 알면 훨씬
-          세밀해져요.
+          태어난 시간을 넣지 않아서 일부 풀이가 대략적으로 나와요. 시간을 알면
+          더 자세해져요.
         </p>
       )}
 
@@ -113,7 +113,8 @@ export default async function ResultPage({
         <section className="mt-12">
           <h2 className="font-display text-2xl font-bold">이건 조심하세요</h2>
           <p className="mt-2 text-[13px] leading-relaxed text-[var(--color-muted)]">
-            상반된 기운이 함께 들어 있어 상황에 따라 다르게 나오는 자리입니다.
+            상황에 따라 정반대로 나오는 면이에요. 어떤 날은 이쪽이 나오고 어떤
+            날은 저쪽이 나와요.
           </p>
           <ul className="mt-4 space-y-2.5">
             {profile.cautions.map((c) => (
@@ -155,8 +156,8 @@ export default async function ResultPage({
         </summary>
         <div className="mt-4 space-y-2">
           <p className="text-[13px] leading-relaxed text-[var(--color-muted)]">
-            네 가지 전통 체계를 각각 계산해 겹쳐 읽었습니다. 한 체계만 쓰는
-            풀이보다 치우침이 적습니다.
+            사주·태국 점성술·서양 점성술·수비학을 따로 계산해서 겹쳐 봤어요.
+            한 가지로만 볼 때보다 한쪽으로 치우친 풀이가 줄어요.
           </p>
           {(["saju", "thai", "western", "numerology"] as const).map((s) => (
             <div

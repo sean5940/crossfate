@@ -21,7 +21,7 @@ export function ProfileHero({
     <section className="overflow-hidden rounded-3xl border border-[var(--color-line)] bg-gradient-to-b from-[var(--color-card)] to-[var(--color-ink-soft)]">
       <div className="p-7">
         <p className="font-display text-[11px] tracking-[0.35em] text-[var(--color-gold)]/70">
-          당신의 결
+          타고난 유형
         </p>
 
         {/* 문양은 축 조합에서 나온다. 같은 유형이면 언제나 같은 모양이다. */}
@@ -64,14 +64,14 @@ export function ProfileHero({
   );
 }
 
-/** 영역별 기운의 세기. */
+/** 영역마다 성향이 얼마나 한쪽으로 뚜렷한지. */
 export function StatBoard({ profile }: { profile: Profile }) {
   return (
     <section className="mt-10">
-      <h2 className="font-display text-2xl font-bold">타고난 기운의 세기</h2>
+      <h2 className="font-display text-2xl font-bold">영역별로 얼마나 뚜렷한지</h2>
       <p className="mt-2 text-[13px] leading-relaxed text-[var(--color-muted)]">
-        막대가 길수록 그 영역의 색이 뚜렷합니다. 짧다고 나쁜 게 아니라 한쪽으로
-        치우치지 않았다는 뜻이에요.
+        막대가 길면 그 영역에서 성향이 한쪽으로 뚜렷한 거예요. 짧으면 상황 따라
+        이쪽저쪽 다 쓰는 편이에요.
       </p>
 
       <ul className="mt-5 space-y-3">
@@ -86,7 +86,7 @@ export function StatBoard({ profile }: { profile: Profile }) {
               </span>
               {s.mixed && (
                 <span className="rounded-full bg-[var(--color-gold)]/12 px-2 py-0.5 text-[11px] text-[var(--color-gold)]">
-                  기운이 섞임
+                  때마다 달라요
                 </span>
               )}
             </div>
@@ -108,7 +108,7 @@ export function SeenVsReal({ profile }: { profile: Profile }) {
   return (
     <section className="mt-12">
       <h2 className="font-display text-2xl font-bold">
-        사람들이 보는 나, 실제의 나
+        사람들이 보는 나, 진짜 나
       </h2>
       <div className="mt-5 space-y-3">
         <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-5">
@@ -119,7 +119,7 @@ export function SeenVsReal({ profile }: { profile: Profile }) {
         </div>
         <div className="rounded-2xl border border-[var(--color-gold)]/25 bg-[var(--color-gold)]/8 p-5">
           <p className="text-[11px] font-semibold tracking-wider text-[var(--color-gold)]">
-            실제의 나
+            진짜 나
           </p>
           <p className="mt-2 text-[15px] leading-relaxed">{profile.real}</p>
         </div>
@@ -134,7 +134,7 @@ export function LifeFlow({ chapters }: { chapters: LifeChapter[] }) {
     <section className="mt-12">
       <h2 className="font-display text-2xl font-bold">인생의 흐름</h2>
       <p className="mt-2 text-[13px] leading-relaxed text-[var(--color-muted)]">
-        사주의 네 기둥을 인생의 네 구간에 대응시켜 봅니다.
+        태어난 해·달·날·시를 인생의 네 시기로 나눠 읽었어요.
       </p>
       <ol className="mt-5 space-y-3">
         {chapters.map((c) => (
@@ -175,9 +175,8 @@ export function LuckFlow({ chapters }: { chapters: LuckChapter[] }) {
       <section className="mt-12">
         <h2 className="font-display text-2xl font-bold">열 해 단위의 흐름</h2>
         <p className="mt-3 rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] px-4 py-4 text-[14px] leading-relaxed text-[var(--color-muted)]">
-          성별을 밝히지 않아 이 부분은 비워둡니다. 열 해 단위로 바뀌는 운의
-          흐름은 남녀가 반대로 흐르기 때문에, 방향을 정할 수 없으면 계산이
-          성립하지 않아요.
+          성별을 넣지 않아서 이 부분은 비워 뒀어요. 열 해 단위 흐름은 남녀가
+          반대 방향으로 흘러서 성별을 알아야 계산할 수 있어요.
         </p>
       </section>
     );
@@ -187,8 +186,8 @@ export function LuckFlow({ chapters }: { chapters: LuckChapter[] }) {
     <section className="mt-12">
       <h2 className="font-display text-2xl font-bold">열 해 단위의 흐름</h2>
       <p className="mt-2 text-[13px] leading-relaxed text-[var(--color-muted)]">
-        사주에서 시기를 볼 때 가장 크게 쓰는 흐름입니다. 지금 지나는 구간을
-        표시해 두었어요.
+        사주에서 때를 볼 때 제일 먼저 보는 흐름이에요. 지금 지나는 구간에
+        표시를 해 뒀어요.
       </p>
       <ol className="mt-5 space-y-2.5">
         {chapters.map((c) => (
@@ -227,10 +226,10 @@ export function LuckFlow({ chapters }: { chapters: LuckChapter[] }) {
 export function LuckyPanel({ lucky }: { lucky: LuckyItems }) {
   return (
     <section className="mt-12">
-      <h2 className="font-display text-2xl font-bold">행운을 부르는 것들</h2>
+      <h2 className="font-display text-2xl font-bold">나한테 맞는 색·방향·숫자</h2>
       <p className="mt-2 text-[13px] leading-relaxed text-[var(--color-muted)]">
-        태국에서는 태어난 요일마다 지키는 색과 방향이 정해져 있다고 봅니다.
-        중요한 날에 참고하세요.
+        태국에서는 태어난 요일마다 맞는 색과 방향이 따로 있어요. 면접이나 첫
+        만남처럼 중요한 날에 써 보세요.
       </p>
 
       <div className="mt-5 grid grid-cols-2 gap-3">
