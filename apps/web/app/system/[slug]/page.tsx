@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { THAI_DAYS } from "@crossfate/engines";
+import { withJosa } from "@crossfate/narrate";
 
 import { SYSTEM_GUIDES, findGuide } from "@/lib/systemGuide";
 
@@ -21,8 +22,9 @@ export async function generateMetadata({
   if (!guide) return { title: "찾을 수 없는 페이지 - 교차운세" };
 
   return {
-    title: `${guide.name}이란 - 교차운세`,
-    description: `${guide.tagline}. ${guide.name}을 어떻게 계산하고 무엇을 잘 보는지, 무엇을 보지 못하는지 정리했습니다.`,
+    // "사주이란", "사주을"이 나오지 않게 받침을 보고 조사를 고른다.
+    title: `${withJosa(guide.name, "이란")} - 교차운세`,
+    description: `${guide.tagline}. ${withJosa(guide.name, "을")} 어떻게 계산하는지, 무엇을 잘 보고 무엇을 못 보는지 적었어요.`,
   };
 }
 
@@ -50,7 +52,7 @@ export default async function SystemPage({
       </Link>
 
       <h1 className="mt-4 font-display text-3xl font-bold sm:text-4xl">
-        {guide.name}이란
+        {withJosa(guide.name, "이란")}
       </h1>
       <p className="mt-2 text-[13px] text-[var(--color-muted)]">
         {guide.origin}에서 온 방식
@@ -95,8 +97,8 @@ export default async function SystemPage({
             요일마다 정해진 것들
           </h2>
           <p className="mt-2 text-[13px] leading-relaxed text-[var(--color-muted)]">
-            태국에서는 요일마다 지키는 별과 색과 방향이 정해져 있다고 봅니다.
-            중요한 날에 자기 요일의 색을 걸치는 관습이 있어요.
+            태국에서는 요일마다 지키는 별·색·방향이 따로 있어요. 중요한 날에
+            자기 요일 색을 걸치는 관습도 있어요.
           </p>
           <div className="mt-5 overflow-x-auto rounded-2xl border border-[var(--color-line)]">
             <table className="w-full border-collapse text-left text-[13px]">
@@ -142,8 +144,8 @@ export default async function SystemPage({
             </table>
           </div>
           <p className="mt-3 text-[12px] leading-relaxed text-[var(--color-muted)]">
-            수요일이 둘인 이유는 낮과 밤을 나눠 보기 때문입니다. 저녁 여섯 시
-            부터 새벽 여섯 시 사이에 태어났다면 밤 수요일로 봅니다.
+            수요일이 둘인 건 낮과 밤을 나눠 보기 때문이에요. 저녁 여섯 시부터
+            새벽 여섯 시 사이에 태어났다면 밤 수요일로 봐요.
           </p>
         </section>
       )}

@@ -726,6 +726,13 @@ describe("궁합 이름 잇기", () => {
     expect(wrong).toEqual([]);
   });
 
+  // 체계 해설 제목이 "사주이란"으로 나오던 것을 막는다.
+  it("체계 이름 뒤에 '이란'과 '란'을 가려 쓴다", () => {
+    expect(withJosa("사주", "이란")).toBe("사주란");
+    expect(withJosa("태국 점성술", "이란")).toBe("태국 점성술이란");
+    expect(withJosa("수비학", "란")).toBe("수비학이란");
+  });
+
   it("받침 없는 동물 뒤에는 '와'를 쓴다", () => {
     expect(combineTitle("구름을 딛는 매", "금빛 사자")).toBe("매와 사자");
     expect(combineTitle("노을빛 표범", "산그늘 곰")).toBe("표범과 곰");
