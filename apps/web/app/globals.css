@@ -53,3 +53,93 @@ body {
     transparent
   );
 }
+
+/*
+ * 계산 중 화면.
+ *
+ * 네 개의 점이 가운데를 돌며 모이는 모양이다. 네 가지 풀이를 겹쳐 본다는
+ * 서비스의 성격을 그대로 옮겼다. 자바스크립트 없이 CSS 로만 돌아서, 결과를
+ * 그리느라 바쁜 순간에도 끊기지 않는다.
+ */
+.loading-part {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+.loading-spin {
+  animation: loading-spin 14s linear infinite;
+}
+
+.loading-spin-back {
+  animation: loading-spin 9s linear infinite reverse;
+}
+
+.loading-orbit {
+  animation: loading-spin 3.6s linear infinite;
+}
+
+.loading-core {
+  animation: loading-pulse 1.8s ease-in-out infinite;
+}
+
+.loading-ripple {
+  animation: loading-ripple 1.8s ease-out infinite;
+}
+
+.loading-fade {
+  animation: loading-fade 0.35s ease-out;
+}
+
+@keyframes loading-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes loading-pulse {
+  0%,
+  100% {
+    transform: scale(0.86);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+
+@keyframes loading-ripple {
+  from {
+    transform: scale(0.7);
+    opacity: 0.55;
+  }
+  to {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+@keyframes loading-fade {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* 움직임 줄이기를 켠 사람에게는 가운데 빛만 천천히 숨 쉬게 한다. */
+@media (prefers-reduced-motion: reduce) {
+  .loading-spin,
+  .loading-spin-back,
+  .loading-orbit,
+  .loading-ripple,
+  .loading-fade {
+    animation: none;
+  }
+  .loading-core {
+    animation-duration: 3s;
+  }
+}

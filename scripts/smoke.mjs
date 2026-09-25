@@ -18,6 +18,17 @@ function check(name, ok, detail = "") {
 }
 
 /**
+ * 결과·궁합 페이지는 계산하는 동안 로딩 화면(loading.tsx)을 먼저 띄운다.
+ * 주소가 바뀐 직후에는 아직 로딩 화면이 떠 있으므로, 본문을 읽기 전에 그것이
+ * 사라지기를 기다린다. 로딩 화면이 없으면 곧바로 넘어간다.
+ */
+async function settled(page) {
+  await page
+    .locator('[role="status"][aria-busy="true"]')
+    .waitFor({ state: "detached", timeout: 15000 });
+}
+
+/**
  * 번들된 chromium 이 없는 환경이 흔하다. 시스템에 깔린 Chrome 을 먼저
  * 쓰고, 없을 때만 playwright 가 받아둔 브라우저로 물러선다.
  */
@@ -82,8 +93,23 @@ try {
   await page.fill('input[name="date"]', "19940315");
   await page.fill('input[name="time"]', "0720");
   await page.locator('label:has-text("여성")').click();
+
+  // 계산하는 동안 로딩 화면이 떠야 한다. 로컬에서는 너무 빨리 끝나 놓치므로
+  // 이 한 번만 서버 액션 요청을 1.5초 늦춰 화면을 붙잡아 본다.
+  const slowSubmit = async (route) => {
+    if (route.request().method() === "POST") await new Promise((r) => setTimeout(r, 1500));
+    await route.continue();
+  };
+  await page.route("**/birth", slowSubmit);
   await page.getByRole("button", { name: /네 체계로 보기|계산하는 중/ }).click();
+  const loading = page.locator('[role="status"][aria-busy="true"]');
+  await loading.waitFor({ state: "visible", timeout: 3000 }).catch(() => {});
+  check("제출하면 계산 중 화면이 뜬다", await loading.isVisible(),
+    (await loading.isVisible()) ? (await loading.innerText()).split("\n")[0] : "안 보임");
   await page.waitForURL("**/result/**", { timeout: 15000 });
+  await page.unroute("**/birth", slowSubmit);
+  await settled(page);
+  check("결과가 뜨면 계산 중 화면이 사라진다", (await loading.count()) === 0);
 
   const resultUrl = page.url();
   check("결과 페이지로 이동한다", /\/result\/[A-Za-z0-9_-]+$/.test(resultUrl));
@@ -125,6 +151,7 @@ try {
   await page.fill('input[name="time"]', "1905");
   await page.getByRole("button", { name: /궁합 보기|계산하는 중/ }).click();
   await page.waitForURL("**/match/**", { timeout: 15000 });
+  await settled(page);
   check("궁합 결과로 이동한다", page.url().includes("/match/"));
 
   const matchBody = await page.locator("body").innerText();
@@ -174,6 +201,7 @@ try {
   await page.check('input[name="unknownTime"]');
   await page.getByRole("button", { name: /네 체계로 보기|계산하는 중/ }).click();
   await page.waitForURL("**/result/**", { timeout: 15000 });
+  await settled(page);
   const noTimeBody = await page.locator("body").innerText();
   check("시간이 없으면 정밀도가 떨어진다고 밝힌다",
     noTimeBody.includes("태어난 시간을 넣지 않아"));
@@ -194,6 +222,7 @@ try {
   await page.fill('input[name="date"]', "19940204");
   await page.getByRole("button", { name: /네 체계로 보기|계산하는 중/ }).click();
   await page.waitForURL("**/result/**", { timeout: 15000 });
+  await settled(page);
   await page.evaluate(() => {
     document.querySelectorAll("details").forEach((d) => { d.open = true; });
   });

@@ -4,6 +4,8 @@ import { useActionState, useState } from "react";
 
 import type { FormState } from "@/app/actions";
 
+import { LoadingScreen } from "./LoadingScreen";
+
 interface Props {
   action: (prev: FormState, formData: FormData) => Promise<FormState>;
   submitLabel: string;
@@ -28,6 +30,10 @@ export function BirthForm({
 
   return (
     <form action={formAction} className="mt-8 space-y-6">
+      {/* 저장하고 결과 페이지로 넘어가 계산이 끝날 때까지 덮어 둔다.
+          입력이 잘못돼 되돌아오면 pending 이 풀리며 사라진다. */}
+      {pending && <LoadingScreen variant={inviterId ? "match" : "reading"} />}
+
       {inviterId && <input type="hidden" name="inviterId" value={inviterId} />}
 
       <div>
