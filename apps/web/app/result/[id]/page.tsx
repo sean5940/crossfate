@@ -182,7 +182,7 @@ export default async function ResultPage({
           궁합 보러 가기
         </Link>
         <p className="mt-3 text-center text-xs text-[var(--color-muted)]">
-          링크를 보내면 상대는 생일만 넣으면 됩니다
+          링크를 보내면 상대는 생일만 넣으면 돼요 · 궁합 풀이 1,000원
         </p>
       </div>
     </main>

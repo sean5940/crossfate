@@ -154,6 +154,21 @@ try {
   await settled(page);
   check("궁합 결과로 이동한다", page.url().includes("/match/"));
 
+  // 궁합은 점수부터 유료다. 열기 전에는 점수가 새지 않고, 가격과 담긴 것을
+  // 먼저 밝혀야 한다. 두 사람의 유형은 각자의 무료 결과라 보여도 된다.
+  const lockedMatch = await page.locator("main").innerText();
+  check("열기 전에는 궁합 점수가 보이지 않는다",
+    lockedMatch.includes("??") && !/\d{2}\s*점/.test(lockedMatch) &&
+      !lockedMatch.includes("만남입니다"));
+  check("궁합 가격과 담긴 것을 먼저 밝힌다",
+    lockedMatch.includes("궁합 풀이") && lockedMatch.includes("1,000원"));
+  check("열기 전에도 두 사람은 보인다",
+    lockedMatch.includes("지민") && lockedMatch.includes("현우"));
+
+  // 결제 수단이 없는 동안에는 돈을 받지 않고 연다.
+  await page.getByRole("button", { name: /궁합 열어보기|결제하고 열어보기|여는 중/ }).click();
+  await page.getByText("두 사람의 결").waitFor({ timeout: 15000 });
+
   const matchBody = await page.locator("body").innerText();
   check("두 사람 이름이 나온다",
     matchBody.includes("지민") && matchBody.includes("현우"));

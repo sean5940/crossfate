@@ -35,6 +35,35 @@ export function MatchHero({ profile }: { profile: MatchProfile }) {
   );
 }
 
+/**
+ * 결제 전의 궁합 상단.
+ *
+ * 궁합은 점수부터 유료라 숫자를 비워 둔다. 자리를 그대로 남겨 두어야 여기에
+ * 무엇이 올지 짐작이 된다. 계산은 이미 끝났으므로 값을 흐리게 그려 두는
+ * 식으로 새지 않게, 아무 값도 넘기지 않는다.
+ */
+export function LockedMatchHero() {
+  return (
+    <section className="overflow-hidden rounded-3xl border border-[var(--color-line)] bg-gradient-to-b from-[var(--color-card)] to-[var(--color-ink-soft)]">
+      <div className="p-7 text-center">
+        <p className="font-display text-[11px] tracking-[0.35em] text-[var(--color-gold)]/70">
+          궁합 점수
+        </p>
+        <div className="mt-6 flex items-baseline justify-center gap-1">
+          <span className="font-display text-6xl font-bold text-[var(--color-gold)]/40">
+            ??
+          </span>
+          <span className="text-[15px] text-[var(--color-muted)]">점</span>
+        </div>
+        <p className="mt-2 text-[14px] text-[var(--color-muted)]">
+          궁합을 열면 점수와 총평이 나와요
+        </p>
+        <div className="mt-5 h-2 rounded-full bg-[var(--color-line)]" />
+      </div>
+    </section>
+  );
+}
+
 /** 두 사람이 각각 어떤 사람인지 나란히 보여준다. */
 export function PeopleStrip({ profile }: { profile: MatchProfile }) {
   return (

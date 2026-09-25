@@ -5,6 +5,7 @@ import { computeAll } from "@crossfate/engines";
 import { matchRead } from "@crossfate/match";
 import { FALLBACK_NAMES, buildMatchProfile, buildProfile } from "@crossfate/narrate";
 
+import { findPurchase } from "@/lib/purchase";
 import { getMatch, getReading } from "@/lib/store";
 import { requestOrigin, shareArtSrc } from "@/lib/typeArt";
 
@@ -17,6 +18,10 @@ export const alt = "교차운세 궁합 결과";
  *
  * 궁합은 링크를 받은 사람이 열어보는 비율이 개인 결과보다 훨씬 높다.
  * 점수가 썸네일에 보이면 그 비율이 더 오른다.
+ *
+ * 다만 궁합은 점수부터 유료라, 아직 열지 않은 궁합은 점수 자리를 "??"로
+ * 둔다. 미리보기로 점수가 새면 값을 받을 자리가 사라진다. 연 궁합은 점수를
+ * 보여준다. 연 사람이 링크를 퍼뜨릴 때 미리보기가 눈길을 끈다.
  *
  * 가운데에 점수를 두고 양옆에 두 사람의 유형 그림을 놓는다. 이름은 그림
  * 아래에 둔다. 닉네임이 열두 자까지라 한 줄에 "A x B" 로 늘어놓으면 넘친다.
@@ -67,10 +72,12 @@ export default async function MatchOgImage({
     { name: nameB, profile: profileB },
   );
   const origin = await requestOrigin();
-  const [artA, artB] = await Promise.all([
+  const [artA, artB, purchase] = await Promise.all([
     shareArtSrc(profileA.typeArt, origin),
     shareArtSrc(profileB.typeArt, origin),
+    findPurchase("match-deep", id),
   ]);
+  const unlocked = purchase !== null;
 
   return new ImageResponse(
     (
@@ -119,10 +126,14 @@ export default async function MatchOgImage({
             }}
           >
             <div
-              style={{ display: "flex", alignItems: "baseline", color: "#d8b26a" }}
+              style={{
+                display: "flex",
+                alignItems: "baseline",
+                color: unlocked ? "#d8b26a" : "rgba(216, 178, 106, 0.4)",
+              }}
             >
               <span style={{ fontSize: 148, fontWeight: 700, lineHeight: 1 }}>
-                {profile.score}
+                {unlocked ? String(profile.score) : "??"}
               </span>
               <span style={{ fontSize: 40, marginLeft: 8, color: "#8d93a5" }}>
                 점
@@ -132,14 +143,17 @@ export default async function MatchOgImage({
             <div
               style={{ marginTop: 14, fontSize: 40, fontWeight: 700, color: "#f0dcb0" }}
             >
-              {profile.grade}
+              {unlocked ? profile.grade : "궁합이 나왔어요"}
             </div>
 
             <div style={{ display: "flex", gap: 12, marginTop: 30 }}>
-              {[
-                `잘 맞는 자리 ${profile.strengths.length}`,
-                `부딪히는 자리 ${profile.frictions.length}`,
-              ].map((chip) => (
+              {(unlocked
+                ? [
+                    `잘 맞는 자리 ${profile.strengths.length}`,
+                    `부딪히는 자리 ${profile.frictions.length}`,
+                  ]
+                : ["열면 점수와 총평이 보여요"]
+              ).map((chip) => (
                 <div
                   key={chip}
                   style={{

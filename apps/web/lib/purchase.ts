@@ -63,8 +63,9 @@ export interface PaymentAdapter {
  */
 const devAdapter: PaymentAdapter = {
   live: false,
+  // 궁합과 상세 리포트에 함께 쓰므로 어느 한쪽 이름을 넣지 않는다.
   notice:
-    "아직 결제 수단이 연결되지 않았습니다. 지금은 돈을 받지 않고 리포트를 열어 드립니다.",
+    "아직 결제 수단이 연결되지 않았습니다. 지금은 돈을 받지 않고 열어 드립니다.",
   async charge() {
     return { ok: true, transactionId: null };
   },

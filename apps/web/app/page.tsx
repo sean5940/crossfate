@@ -146,9 +146,9 @@ export default function Home() {
       <section className="mt-14">
         <h2 className="font-display text-2xl font-bold">연인 궁합도 봅니다</h2>
         <p className="mt-3 text-[15px] leading-relaxed text-[var(--color-muted)]">
-          내 결과를 본 뒤 링크를 보내면, 상대는 생년월일만 넣으면 됩니다. 두
-          사람의 궁합이 점수와 함께 나오고, 잘 맞는 자리와 부딪히는 자리를
-          나눠서 보여드립니다.
+          내 결과를 본 뒤 링크를 보내면 상대는 생년월일만 넣으면 돼요. 궁합
+          점수와 잘 맞는 데, 부딪히는 데까지 1,000원에 볼 수 있고, 한 사람이
+          열면 같은 링크로 둘 다 봐요.
         </p>
         <p className="mt-3 text-[15px] leading-relaxed text-[var(--color-muted)]">
           궁합에는 규칙이 하나 있습니다. 기질은 서로 달라야 좋고 가치관은 같아야

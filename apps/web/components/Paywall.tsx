@@ -31,7 +31,7 @@ export function Paywall({ product, targetId, action, notice, live }: Props) {
     <section className="mt-12 overflow-hidden rounded-3xl border border-[var(--color-gold)]/30 bg-gradient-to-b from-[var(--color-card)] to-[var(--color-ink-soft)]">
       <div className="p-6">
         <p className="font-display text-[11px] tracking-[0.3em] text-[var(--color-gold)]/70">
-          상세 리포트
+          {product.eyebrow}
         </p>
         <h2 className="mt-2 font-display text-2xl font-bold text-[var(--color-gold-soft)]">
           {product.name}
@@ -93,7 +93,7 @@ export function Paywall({ product, targetId, action, notice, live }: Props) {
             disabled={pending}
             className="mt-4 flex h-14 w-full items-center justify-center rounded-full bg-[var(--color-gold)] text-lg font-semibold text-[var(--color-ink)] transition-transform active:scale-[0.98] disabled:opacity-60"
           >
-            {pending ? "여는 중" : live ? "결제하고 열어보기" : "리포트 열어보기"}
+            {pending ? "여는 중" : live ? "결제하고 열어보기" : product.unlockLabel}
           </button>
         </form>
 

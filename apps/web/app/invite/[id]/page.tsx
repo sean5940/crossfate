@@ -40,8 +40,8 @@ export default async function InvitePage({
         {withJosa(who, "과")}의 궁합을 봅니다
       </h1>
       <p className="mt-3 text-[14px] leading-relaxed text-[var(--color-muted)]">
-        생년월일만 넣으면 두 사람의 궁합이 점수와 함께 나옵니다. 회원가입은
-        필요 없어요.
+        생년월일만 넣으면 궁합이 나와요. 점수와 풀이는 1,000원이고, 한 사람이
+        열면 둘 다 볼 수 있어요. 회원가입은 필요 없어요.
       </p>
 
       {/* 궁합 판단의 기준을 미리 밝혀둔다. 이걸 모르면 결과가 자의적으로

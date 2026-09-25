@@ -16,7 +16,12 @@ import {
 import { unlockReport } from "@/app/actions";
 
 import { MatchCard } from "@/components/MatchCard";
-import { AdvicePanel, MatchHero, PeopleStrip } from "@/components/MatchPanels";
+import {
+  AdvicePanel,
+  LockedMatchHero,
+  MatchHero,
+  PeopleStrip,
+} from "@/components/MatchPanels";
 import { Paywall } from "@/components/Paywall";
 import { MatchReportView } from "@/components/PremiumReports";
 import { findPurchase, paymentAdapter } from "@/lib/purchase";
@@ -54,8 +59,59 @@ export default async function MatchPage({
     { name: nameB, profile: buildProfile(crossB, b.nickname) },
   );
 
+  // 궁합은 점수부터 유료다(products.ts). 한 사람이 열면 같은 링크로 둘 다 본다.
   const purchase = await findPurchase("match-deep", id);
   const adapter = paymentAdapter();
+
+  const header = (
+    <>
+      <p className="font-display text-xs tracking-[0.35em] text-[var(--color-gold)]/70">
+        교차 궁합
+      </p>
+      <h1 className="mt-3 mb-7 font-display text-2xl font-bold">
+        {nameA} <span className="text-[var(--color-muted)]">x</span> {nameB}
+      </h1>
+    </>
+  );
+
+  const resultLinks = (
+    <div className="mt-14 flex gap-2">
+      <Link
+        href={`/result/${match.a}`}
+        className="flex h-12 flex-1 items-center justify-center rounded-full border border-[var(--color-line)] text-[14px] font-semibold"
+      >
+        {nameA} 결과
+      </Link>
+      <Link
+        href={`/result/${match.b}`}
+        className="flex h-12 flex-1 items-center justify-center rounded-full border border-[var(--color-line)] text-[14px] font-semibold"
+      >
+        {nameB} 결과
+      </Link>
+    </div>
+  );
+
+  // 열기 전에는 두 사람이 각자 어떤 사람인지만 보여준다. 이건 각자의 무료
+  // 결과에서 온 것이라 값을 받을 자리가 아니다.
+  if (!purchase) {
+    return (
+      <main className="mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20">
+        {header}
+        <LockedMatchHero />
+        <PeopleStrip profile={profile} />
+        <Paywall
+          product={PRODUCTS["match-deep"]}
+          targetId={id}
+          action={unlockReport}
+          notice={adapter.notice}
+          live={adapter.live}
+        />
+        {resultLinks}
+      </main>
+    );
+  }
+
+  // 연 뒤에만 상세 리포트를 계산한다. 열기 전 화면에서는 쓰지 않는다.
   const detail = buildMatchReport(
     [...profile.strengths, ...profile.ordinary, ...profile.frictions, ...profile.neutral],
     crossA,
@@ -68,12 +124,7 @@ export default async function MatchPage({
 
   return (
     <main className="mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20">
-      <p className="font-display text-xs tracking-[0.35em] text-[var(--color-gold)]/70">
-        교차 궁합
-      </p>
-      <h1 className="mt-3 mb-7 font-display text-2xl font-bold">
-        {nameA} <span className="text-[var(--color-muted)]">x</span> {nameB}
-      </h1>
+      {header}
 
       <MatchHero profile={profile} />
       <PeopleStrip profile={profile} />
@@ -142,32 +193,9 @@ export default async function MatchPage({
         </section>
       )}
 
-      {purchase ? (
-        <MatchReportView report={detail} settled={purchase.settled} />
-      ) : (
-        <Paywall
-          product={PRODUCTS["match-deep"]}
-          targetId={id}
-          action={unlockReport}
-          notice={adapter.notice}
-          live={adapter.live}
-        />
-      )}
+      <MatchReportView report={detail} settled={purchase.settled} />
 
-      <div className="mt-14 flex gap-2">
-        <Link
-          href={`/result/${match.a}`}
-          className="flex h-12 flex-1 items-center justify-center rounded-full border border-[var(--color-line)] text-[14px] font-semibold"
-        >
-          {nameA} 결과
-        </Link>
-        <Link
-          href={`/result/${match.b}`}
-          className="flex h-12 flex-1 items-center justify-center rounded-full border border-[var(--color-line)] text-[14px] font-semibold"
-        >
-          {nameB} 결과
-        </Link>
-      </div>
+      {resultLinks}
     </main>
   );
 }
