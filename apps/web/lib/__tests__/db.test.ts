@@ -4,13 +4,13 @@ import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { fileStore } from "../db/file";
-import { supabaseConfigured } from "../db/supabase";
 
 const DATA = path.join(process.cwd(), ".data");
 
 /**
- * 파일 저장소는 Supabase 설정이 없을 때 쓰는 길이다. 이 길이 막히면 계정
- * 없이 받아 본 사람이 아무것도 못 하게 된다.
+ * 파일 저장소는 로컬 `next dev` 에서 쓰는 길이다. 이 길이 막히면 계정 없이
+ * 받아 본 사람이 아무것도 못 하게 된다. Cloudflare 에서는 D1 을 쓰는데, 그건
+ * Worker 바인딩이 있어야 해서 단위 테스트가 아니라 프리뷰에서 확인한다.
  */
 describe("파일 저장소", () => {
   afterEach(async () => {
@@ -86,33 +86,5 @@ describe("파일 저장소", () => {
     const s = fileStore();
     await s.recordPurchase("luck-deep", "abc", null, false);
     expect(await s.findPurchase("match-deep", "abc")).toBeNull();
-  });
-});
-
-describe("저장소 고르기", () => {
-  it("설정이 없으면 Supabase 를 쓰지 않는다", () => {
-    // 시험 환경에는 열쇠가 없다. 없으면 파일로 물러서야 한다.
-    expect(supabaseConfigured()).toBe(false);
-  });
-
-  // Supabase 가 열쇠 이름을 바꾸는 중이다. 새 이름과 예전 이름을 모두
-  // 받아야 이미 쓰던 프로젝트가 갑자기 멈추지 않는다.
-  it("새 이름과 예전 이름을 모두 받는다", () => {
-    const before = { ...process.env };
-    try {
-      process.env.SUPABASE_URL = "https://example.supabase.co";
-
-      process.env.SUPABASE_SECRET_KEY = "sb_secret_test";
-      expect(supabaseConfigured()).toBe(true);
-
-      delete process.env.SUPABASE_SECRET_KEY;
-      process.env.SUPABASE_SERVICE_ROLE_KEY = "eyJtest";
-      expect(supabaseConfigured()).toBe(true);
-
-      delete process.env.SUPABASE_SERVICE_ROLE_KEY;
-      expect(supabaseConfigured()).toBe(false);
-    } finally {
-      process.env = before;
-    }
   });
 });

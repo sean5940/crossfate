@@ -14,6 +14,15 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
-  // 배포 뒤 대시보드에서 켠 값(Supabase 열쇠 등)을 코드가 다시 덮지 않도록 둔다.
+  // 결과·궁합·구매를 담는 D1(내장 SQLite). 로컬 프리뷰는 이 이름으로 만든
+  // 로컬 DB 를 쓰고, 배포 때 `wrangler d1 create` 로 받은 실제 id 를 채운다.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "crossfate-db",
+      "database_id": "placeholder-set-on-deploy"
+    }
+  ],
+  // 배포 뒤 대시보드에서 켠 값을 코드가 다시 덮지 않도록 둔다.
   "keep_vars": true
 }

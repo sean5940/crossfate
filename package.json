@@ -14,7 +14,6 @@
     "smoke": "node scripts/smoke.mjs"
   },
   "devDependencies": {
-    "@supabase/supabase-js": "^2.115.0",
     "playwright": "^1.63.0",
     "sharp": "^0.35.4",
     "typescript": "^5.9.2",

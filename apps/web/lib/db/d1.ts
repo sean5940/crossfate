@@ -1,0 +1,176 @@
+/**
+ * Cloudflare D1 저장소.
+ *
+ * Workers 에 내장된 SQLite 다. 외부 DB 로 나가는 왕복이 없어 빠르고, 무료
+ * 한도 안에서 돌며 방치해도 잠들지 않는다. Worker 밖(로컬 `next dev`)에서는
+ * 바인딩이 없으므로 파일 저장소로 물러선다. 그 갈림은 `index.ts` 가 한다.
+ *
+ * D1 은 Worker 에서만 닿는다. 브라우저가 DB 에 닿을 길이 없으므로 공개
+ * 열쇠도 행 수준 보안도 필요 없다.
+ *
+ * 아이디는 웹 표준 crypto 로 만든다. node:crypto 는 workerd 에서 미덥지
+ * 않아 쓰지 않는다.
+ */
+
+import type { BirthInput } from "@crossfate/engines";
+import type { ProductId } from "@crossfate/narrate";
+
+import type { Purchase, Store, StoredMatch, StoredReading } from "./types";
+import { newId } from "./types";
+
+/** D1 바인딩에서 우리가 쓰는 부분만 추린 모양. 타입 의존성을 줄인다. */
+interface D1Result<T> {
+  results: T[];
+  meta: { changes: number };
+}
+interface D1PreparedStatement {
+  bind(...values: unknown[]): D1PreparedStatement;
+  first<T = unknown>(): Promise<T | null>;
+  run<T = unknown>(): Promise<D1Result<T>>;
+}
+export interface D1Database {
+  prepare(sql: string): D1PreparedStatement;
+  batch<T = unknown>(statements: D1PreparedStatement[]): Promise<D1Result<T>[]>;
+}
+
+interface ReadingRow {
+  id: string;
+  nickname: string | null;
+  input: string;
+  created_at: string;
+}
+interface MatchRow {
+  id: string;
+  reading_a: string;
+  reading_b: string;
+  created_at: string;
+}
+interface PurchaseRow {
+  id: string;
+  product_id: string;
+  target_id: string;
+  transaction_id: string | null;
+  settled: number;
+  paid_at: string;
+}
+
+function freshId(): string {
+  return newId(crypto.getRandomValues(new Uint8Array(6)));
+}
+
+function toReading(row: ReadingRow): StoredReading {
+  return {
+    id: row.id,
+    ...(row.nickname ? { nickname: row.nickname } : {}),
+    input: JSON.parse(row.input) as BirthInput,
+    createdAt: row.created_at,
+  };
+}
+
+function toPurchase(row: PurchaseRow): Purchase {
+  return {
+    id: row.id,
+    productId: row.product_id as ProductId,
+    targetId: row.target_id,
+    transactionId: row.transaction_id,
+    paidAt: row.paid_at,
+    settled: row.settled !== 0,
+  };
+}
+
+export function d1Store(db: D1Database): Store {
+  return {
+    kind: "d1",
+
+    async saveReading(input: BirthInput, nickname?: string) {
+      const id = freshId();
+      const createdAt = new Date().toISOString();
+      await db
+        .prepare(
+          "insert into readings (id, nickname, input, created_at) values (?, ?, ?, ?)",
+        )
+        .bind(id, nickname ?? null, JSON.stringify(input), createdAt)
+        .run();
+      return { id, ...(nickname ? { nickname } : {}), input, createdAt };
+    },
+
+    async getReading(id: string) {
+      const row = await db
+        .prepare(
+          "select id, nickname, input, created_at from readings where id = ?",
+        )
+        .bind(id)
+        .first<ReadingRow>();
+      return row ? toReading(row) : null;
+    },
+
+    async deleteReading(id: string) {
+      // 결과를 지우면 그것을 쓴 궁합도 함께 지운다. 한쪽이 없으면 열리지 않는다.
+      // 외래키 cascade 에 기대지 않고 한 묶음으로 직접 지운다.
+      const res = await db.batch([
+        db
+          .prepare("delete from matches where reading_a = ? or reading_b = ?")
+          .bind(id, id),
+        db.prepare("delete from readings where id = ?").bind(id),
+      ]);
+      return (res[1]?.meta.changes ?? 0) > 0;
+    },
+
+    async saveMatch(a: string, b: string) {
+      const id = freshId();
+      const createdAt = new Date().toISOString();
+      await db
+        .prepare(
+          "insert into matches (id, reading_a, reading_b, created_at) values (?, ?, ?, ?)",
+        )
+        .bind(id, a, b, createdAt)
+        .run();
+      return { id, a, b, createdAt } satisfies StoredMatch;
+    },
+
+    async getMatch(id: string) {
+      const row = await db
+        .prepare(
+          "select id, reading_a, reading_b, created_at from matches where id = ?",
+        )
+        .bind(id)
+        .first<MatchRow>();
+      return row
+        ? { id: row.id, a: row.reading_a, b: row.reading_b, createdAt: row.created_at }
+        : null;
+    },
+
+    async findPurchase(productId: ProductId, targetId: string) {
+      const row = await db
+        .prepare(
+          "select * from purchases where product_id = ? and target_id = ?",
+        )
+        .bind(productId, targetId)
+        .first<PurchaseRow>();
+      return row ? toPurchase(row) : null;
+    },
+
+    async recordPurchase(
+      productId: ProductId,
+      targetId: string,
+      transactionId: string | null,
+      settled: boolean,
+    ): Promise<Purchase> {
+      const id = freshId();
+      const paidAt = new Date().toISOString();
+      // 같은 것을 두 번 사도 기록은 하나만 남는다.
+      const row = await db
+        .prepare(
+          `insert into purchases (id, product_id, target_id, transaction_id, settled, paid_at)
+           values (?, ?, ?, ?, ?, ?)
+           on conflict(product_id, target_id) do update set
+             transaction_id = excluded.transaction_id,
+             settled = excluded.settled
+           returning *`,
+        )
+        .bind(id, productId, targetId, transactionId, settled ? 1 : 0, paidAt)
+        .first<PurchaseRow>();
+      return toPurchase(row!);
+    },
+  };
+}

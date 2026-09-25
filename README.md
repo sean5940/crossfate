@@ -40,18 +40,19 @@ node scripts/smoke.mjs http://localhost:3000   # 브라우저 흐름 54개
 
 ## 저장소
 
-Supabase 설정이 있으면 그쪽에 쓰고, 없으면 `.data/` 아래 파일에 쓴다. 계정 없이도 받아서 바로 돌려볼 수 있도록 두 길을 함께 둔다.
+로컬 `next dev` 는 `.data/` 아래 파일에 쓴다. 계정 없이도 받아서 바로 돌려볼 수 있도록 둔 길이라 따로 설정할 것이 없다.
 
-개발 환경은 이미 Supabase 에 붙어 있다. 열쇠는 `apps/web/.env.local` 에 있고 저장소에 올라가지 않으므로, 새로 받아 온 사람은 자기 프로젝트를 만들어야 한다.
+Cloudflare 위에서는 D1(내장 SQLite)에 쓴다. `apps/web/wrangler.jsonc` 의 `DB` 바인딩으로 붙고, 표는 `d1/schema.sql` 에 있다. 어느 길로 쓸지는 `apps/web/lib/db/index.ts` 가 D1 바인딩 유무로 가른다.
+
+D1 은 Worker 에서만 닿는다. 브라우저가 DB 에 직접 붙을 길이 없으므로 공개 열쇠도 행 수준 보안 정책도 필요 없다. 서버가 모든 읽기와 쓰기를 중개한다.
+
+로컬 프리뷰에서 D1 을 확인하려면 로컬 DB 에 표를 만들고 프리뷰를 띄운다.
 
 ```bash
-cp apps/web/.env.example apps/web/.env.local
-# SUPABASE_URL 과 SUPABASE_SERVICE_ROLE_KEY 를 채우면 Supabase 를 쓴다
+cd apps/web
+corepack pnpm exec wrangler d1 execute crossfate-db --local --file=../../d1/schema.sql
+corepack pnpm cf:preview
 ```
-
-표는 `supabase/schema.sql` 에 있다. 절차는 [Supabase 붙이기](docs/supabase-setup.md) 에 적었고, 붙인 뒤에는 `node scripts/check-db.mjs` 로 확인한다.
-
-서비스 열쇠는 행 수준 보안을 넘어서므로 서버에서만 쓴다. 이름 앞에 `NEXT_PUBLIC_` 을 붙이면 브라우저로 새어 나간다.
 
 ## 구조
 
@@ -61,7 +62,7 @@ apps/
     app/              라우트와 서버 액션
     components/       결과 패널, 궁합 카드, 입력 폼, 결제 안내
     lib/              입력 파싱, 해설 자료, 구매
-      db/             저장소. 파일과 Supabase 두 구현
+      db/             저장소. 파일(로컬)과 D1(Cloudflare) 두 구현
 packages/
   engines/            체계별 계산. 순수 함수, 의존성 0.
     saju/  thai/  western/  numerology/  lunar/
@@ -70,8 +71,9 @@ packages/
   narrate/            서술 문장, 유형 이름, 유료 리포트
 scripts/
   smoke.mjs           브라우저 연기 테스트
-supabase/
-  schema.sql          표와 접근 정책
+  import-type-art.mjs 유형 그림을 줄여 넣는 스크립트
+d1/
+  schema.sql          D1 표 정의
 docs/
 ```
 
@@ -96,7 +98,6 @@ docs/
 | [설계 스펙](docs/superpowers/specs/2026-09-06-crossfate-design.md) | 판정 축, 궁합, 공유, 아키텍처 |
 | [경쟁 분석](docs/research/2026-09-06-competitor-analysis.md) | horasat.sowonary, horasat.kr, asktian 조사 |
 | [일러스트 제작 안내](docs/illustration-brief.md) | 유형 서른두 장의 프롬프트와 규격 |
-| [Supabase 붙이기](docs/supabase-setup.md) | 프로젝트 만들기부터 확인까지 |
 
 ## 화면
 

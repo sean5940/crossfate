@@ -1,11 +1,11 @@
 /**
  * 저장소 인터페이스.
  *
- * 파일에 쓰는 구현과 Supabase 에 쓰는 구현이 이 모양을 함께 지킨다. 부르는
- * 쪽은 어느 것이 물려 있는지 몰라도 된다.
+ * 파일에 쓰는 구현과 Cloudflare D1 에 쓰는 구현이 이 모양을 함께 지킨다.
+ * 부르는 쪽은 어느 것이 물려 있는지 몰라도 된다.
  *
- * 처음부터 Supabase 로 시작하지 않은 이유는 계정 없이도 돌려볼 수 있어야
- * 했기 때문이다. 그 성질을 그대로 두고 설정이 있을 때만 갈아끼운다.
+ * 로컬 `next dev` 는 계정 없이도 돌아야 해서 파일에 쓰고, Cloudflare 위에서는
+ * D1 바인딩이 있으므로 그쪽에 쓴다. 그 갈림은 `index.ts` 가 한다.
  */
 
 import type { BirthInput } from "@crossfate/engines";
@@ -36,7 +36,7 @@ export interface Purchase {
 
 export interface Store {
   /** 어디에 쓰고 있는지. 화면에 밝힐 때 쓴다. */
-  readonly kind: "file" | "supabase";
+  readonly kind: "file" | "d1";
 
   saveReading(input: BirthInput, nickname?: string): Promise<StoredReading>;
   getReading(id: string): Promise<StoredReading | null>;
