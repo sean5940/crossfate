@@ -15,14 +15,20 @@ const nextConfig: NextConfig = {
   /**
    * www 나 예전 workers.dev 주소로 들어오면 본 주소로 넘긴다. 이미 퍼진 링크는
    * 살리면서 같은 화면이 두 주소로 검색되지 않게 한다.
+   *
+   * 호스트 값은 정규식이라 앞뒤를 묶는다. 묶지 않으면 버전 미리보기 주소
+   * (<버전>-crossfate.green5940.workers.dev)까지 걸린다. 첫 화면은 규칙을 따로
+   * 둔다. `/:path*` 하나로 받으면 빈 경로가 치환되지 않고 `/:path*` 가 글자
+   * 그대로 목적지에 남았다.
    */
   async redirects() {
-    return ["www.crossfate.app", "crossfate.green5940.workers.dev"].map((host) => ({
-      source: "/:path*",
-      has: [{ type: "host" as const, value: host }],
-      destination: "https://crossfate.app/:path*",
-      permanent: true,
-    }));
+    return ["www\\.crossfate\\.app", "crossfate\\.green5940\\.workers\\.dev"].flatMap((host) => {
+      const has = [{ type: "host" as const, value: `^${host}$` }];
+      return [
+        { source: "/", has, destination: "https://crossfate.app/", permanent: true },
+        { source: "/:path+", has, destination: "https://crossfate.app/:path+", permanent: true },
+      ];
+    });
   },
 
   /**
