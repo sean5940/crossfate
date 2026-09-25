@@ -1,7 +1,8 @@
 {
-  // Cloudflare Workers 배포 설정. OpenNext 가 빌드한 .open-next/ 를 가리킨다.
+  // Cloudflare Workers 배포 설정. 진입점 worker.ts 가 접속 나라를 본 뒤
+  // OpenNext 가 빌드한 .open-next/worker.js 로 넘긴다.
   "$schema": "node_modules/wrangler/config-schema.json",
-  "main": ".open-next/worker.js",
+  "main": "worker.ts",
   "name": "crossfate",
   "compatibility_date": "2025-03-01",
   "compatibility_flags": [

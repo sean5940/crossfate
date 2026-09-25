@@ -1,0 +1,25 @@
+/**
+ * Cloudflare Worker 진입점.
+ *
+ * OpenNext 가 만든 처리기 앞에서 접속한 나라만 본다. 막는 나라면 Next 를 거치지
+ * 않고 안내 화면을 돌려준다. 정적 자산(그림·도시 목록)은 Worker 앞에서 나가므로
+ * 여기까지 오지 않는다.
+ *
+ * `.open-next/worker.js` 는 빌드 때 생긴다. 그래서 이 파일은 tsconfig 에서 빼 두고
+ * wrangler 가 번들할 때만 읽는다.
+ */
+
+import { default as handler } from "./.open-next/worker.js";
+
+import { blockedResponse, isBlockedCountry } from "./lib/geo/blocked";
+
+type CfRequest = Request & { cf?: { country?: string } };
+
+const worker = {
+  fetch(request: CfRequest, env: unknown, ctx: unknown) {
+    if (isBlockedCountry(request.cf?.country)) return blockedResponse();
+    return handler.fetch(request, env, ctx);
+  },
+};
+
+export default worker;
