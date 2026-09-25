@@ -172,5 +172,22 @@ export function d1Store(db: D1Database): Store {
         .first<PurchaseRow>();
       return toPurchase(row!);
     },
+
+    async purgeExpired(readingsBefore: string, purchasesBefore: string) {
+      const expired = "select id from readings where created_at < ?";
+      const res = await db.batch([
+        db
+          .prepare(
+            `delete from matches where reading_a in (${expired}) or reading_b in (${expired})`,
+          )
+          .bind(readingsBefore, readingsBefore),
+        db.prepare("delete from readings where created_at < ?").bind(readingsBefore),
+        db.prepare("delete from purchases where paid_at < ?").bind(purchasesBefore),
+      ]);
+      return {
+        readings: res[1]?.meta.changes ?? 0,
+        purchases: res[2]?.meta.changes ?? 0,
+      };
+    },
   };
 }

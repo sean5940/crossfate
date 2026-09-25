@@ -87,4 +87,31 @@ describe("파일 저장소", () => {
     await s.recordPurchase("luck-deep", "abc", null, false);
     expect(await s.findPurchase("match-deep", "abc")).toBeNull();
   });
+
+  // 처리방침에 결과는 3년, 구매 기록은 5년 둔다고 적었다. 두 기한을 따로 센다.
+  it("기한이 지난 결과와 그 궁합은 지우고 구매 기록은 제 기한까지 둔다", async () => {
+    const s = fileStore();
+    const a = await s.saveReading({ date: "1994-03-15" });
+    const b = await s.saveReading({ date: "1991-08-23" });
+    const m = await s.saveMatch(a.id, b.id);
+    await s.recordPurchase("match-deep", m.id, null, false);
+
+    // 결과 기한은 지났고 구매 기록 기한은 아직 남은 때.
+    const removed = await s.purgeExpired("9999-01-01T00:00:00.000Z", "2000-01-01T00:00:00.000Z");
+
+    // 예전 형식 파일이 남아 있으면 그 결과도 함께 지워지므로 개수는 두 건 이상이다.
+    expect(removed.readings).toBeGreaterThanOrEqual(2);
+    expect(removed.purchases).toBe(0);
+    expect(await s.getReading(a.id)).toBeNull();
+    expect(await s.getReading(b.id)).toBeNull();
+    expect(await s.getMatch(m.id)).toBeNull();
+    expect(await s.findPurchase("match-deep", m.id)).not.toBeNull();
+  });
+
+  it("기한이 남은 결과는 지우지 않는다", async () => {
+    const s = fileStore();
+    const a = await s.saveReading({ date: "1994-03-15" });
+    await s.purgeExpired("2000-01-01T00:00:00.000Z", "2000-01-01T00:00:00.000Z");
+    expect(await s.getReading(a.id)).not.toBeNull();
+  });
 });

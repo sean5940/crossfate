@@ -52,6 +52,15 @@ export interface Store {
     transactionId: string | null,
     settled: boolean,
   ): Promise<Purchase>;
+
+  /**
+   * 보관 기간이 지난 기록을 지운다. 시각은 ISO 문자열이고 그보다 앞선 것을 지운다.
+   * 지운 결과로 만든 궁합도 함께 지운다. 구매 기록은 따로 센다.
+   */
+  purgeExpired(
+    readingsBefore: string,
+    purchasesBefore: string,
+  ): Promise<{ readings: number; purchases: number }>;
 }
 
 /** 주소창에 넣어도 부담 없는 짧은 아이디. */

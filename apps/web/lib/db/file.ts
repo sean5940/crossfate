@@ -132,5 +132,27 @@ export function fileStore(): Store {
       await save(db);
       return purchase;
     },
+
+    async purgeExpired(readingsBefore: string, purchasesBefore: string) {
+      const db = await load();
+      const expired = new Set(
+        Object.values(db.readings)
+          .filter((r) => r.createdAt < readingsBefore)
+          .map((r) => r.id),
+      );
+      for (const id of expired) delete db.readings[id];
+      for (const [key, m] of Object.entries(db.matches)) {
+        if (expired.has(m.a) || expired.has(m.b)) delete db.matches[key];
+      }
+      let purchases = 0;
+      for (const [key, p] of Object.entries(db.purchases)) {
+        if (p.paidAt < purchasesBefore) {
+          delete db.purchases[key];
+          purchases += 1;
+        }
+      }
+      await save(db);
+      return { readings: expired.size, purchases };
+    },
   };
 }
