@@ -94,8 +94,7 @@ export function AdvicePanel({ items }: { items: string[] }) {
     <section className="mt-12">
       <h2 className="font-display text-2xl font-bold">오래 가려면</h2>
       <p className="mt-2 text-[13px] leading-relaxed text-[var(--color-muted)]">
-        어긋나는 자리에서 뽑은 조언입니다. 성향을 바꾸라는 말이 아니라 규칙을
-        정해두라는 말이에요.
+        성격은 그대로 두고 둘이 약속 몇 개만 정해 두면 돼요.
       </p>
       <ol className="mt-4 space-y-2.5">
         {items.map((a, i) => (

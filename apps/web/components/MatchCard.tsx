@@ -1,11 +1,11 @@
 import { SYSTEM_LABELS, type SystemId } from "@crossfate/engines";
 import type { MatchNarrative } from "@crossfate/narrate";
 
-// "판정"은 내부 용어라 겉에 쓰지 않는다. 같든 다르든 좋고 나쁨이 없는 축이다.
+// "판정", "축"은 내부 용어라 겉에 쓰지 않는다.
 const KIND_LABEL: Record<string, string> = {
-  convergent: "같아야 좋은 축",
-  complementary: "달라야 좋은 축",
-  contextual: "정답이 없는 축",
+  convergent: "같을수록 좋은 것",
+  complementary: "다를수록 좋은 것",
+  contextual: "정답이 없는 것",
 };
 
 /*
@@ -31,7 +31,8 @@ export function MatchCard({ item }: { item: MatchNarrative }) {
     <article className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-5">
       <header className="flex items-start justify-between gap-3">
         <div>
-          <h3 className="font-display text-lg font-bold">{def.label}</h3>
+          {/* 축 이름("기질 결합") 대신 생활어 제목을 쓴다. */}
+          <h3 className="font-display text-lg font-bold">{item.title}</h3>
           <p className="mt-1 text-[11px] text-[var(--color-gold)]/70">
             {KIND_LABEL[def.kind]}
           </p>

@@ -133,7 +133,7 @@ export default async function MatchPage({
         <section className="mt-12">
           <h2 className="font-display text-2xl font-bold">잘 맞는 자리</h2>
           <p className="mt-2 text-[13px] leading-relaxed text-[var(--color-muted)]">
-            애써 맞추지 않아도 자연스럽게 흘러가는 부분입니다.
+            애쓰지 않아도 잘 굴러가는 부분이에요.
           </p>
           <div className="mt-5 space-y-3">
             {profile.strengths.map((n) => (
@@ -147,7 +147,7 @@ export default async function MatchPage({
         <section className="mt-12">
           <h2 className="font-display text-2xl font-bold">부딪히는 자리</h2>
           <p className="mt-2 text-[13px] leading-relaxed text-[var(--color-muted)]">
-            성향이 어긋나는 부분이에요. 알고 있으면 대부분 넘어갑니다.
+            둘이 자주 부딪히게 될 부분이에요.
           </p>
           <div className="mt-5 space-y-3">
             {profile.frictions.map((n) => (
@@ -163,8 +163,7 @@ export default async function MatchPage({
             크게 걸리지 않는 자리
           </h2>
           <p className="mt-2 text-[13px] leading-relaxed text-[var(--color-muted)]">
-            잘 맞지도 크게 어긋나지도 않는 부분이에요. 신경 쓰면 좋아지고
-            놓치면 조금씩 쌓입니다.
+            당장 문제는 없지만 신경 안 쓰면 조금씩 쌓이는 부분이에요.
           </p>
           <div className="mt-5 space-y-3">
             {profile.ordinary.map((n) => (
@@ -179,11 +178,11 @@ export default async function MatchPage({
       {profile.neutral.length > 0 && (
         <section className="mt-12">
           <h2 className="font-display text-2xl font-bold">
-            좋고 나쁨을 말하지 않는 자리
+            좋고 나쁨이 없는 자리
           </h2>
           <p className="mt-2 text-[13px] leading-relaxed text-[var(--color-muted)]">
-            점수를 매기는 대신 두 사람이 어떤 모양으로 같이 가는지만
-            보여드립니다.
+            맞고 안 맞고를 따질 수 없는 부분이에요. 둘이 어떻게 같이 가는지만
+            보면 돼요.
           </p>
           <div className="mt-5 space-y-3">
             {profile.neutral.map((n) => (

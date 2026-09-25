@@ -160,9 +160,10 @@ try {
   // 궁합은 점수부터 유료다. 열기 전에는 점수가 새지 않고, 가격과 담긴 것을
   // 먼저 밝혀야 한다. 두 사람의 유형은 각자의 무료 결과라 보여도 된다.
   const lockedMatch = await page.locator("main").innerText();
+  // 총평과 "두 사람의 결"은 연 뒤에만 나온다.
   check("열기 전에는 궁합 점수가 보이지 않는다",
     lockedMatch.includes("??") && !/\d{2}\s*점/.test(lockedMatch) &&
-      !lockedMatch.includes("만남입니다"));
+      !lockedMatch.includes("두 사람의 결"));
   check("궁합 가격과 담긴 것을 먼저 밝힌다",
     lockedMatch.includes("궁합 풀이") && lockedMatch.includes("1,000원"));
   check("열기 전에도 두 사람은 보인다",
@@ -177,17 +178,22 @@ try {
     matchBody.includes("지민") && matchBody.includes("현우"));
   check("궁합 점수와 등급이 나온다",
     /\d{2}\s*점/.test(matchBody) && /사이/.test(matchBody));
-  check("총평이 나온다", matchBody.includes("만남입니다"));
+  // 총평은 "매와 사자, ~ 사이예요."로 시작한다. 예전의 "~의 만남입니다"는
+  // 모든 궁합에 똑같이 붙어 찍어낸 티가 나서 걷어냈다.
+  check("총평이 나온다",
+    /사이예요\./.test(matchBody) && !matchBody.includes("만남입니다"));
   // 유형 이름이 조합식에서 고유 이름으로 바뀌어 낱말로는 찾을 수 없다.
   // 두 사람 카드가 실제로 그려졌는지로 확인한다.
   check("두 사람 각각의 결이 나온다",
     matchBody.includes("두 사람의 결") &&
       (await page.locator("main section a, main section div").filter({ hasText: "지민" }).count()) > 0);
-  check("궁합 여섯 축이 모두 나온다",
-    ["기질 결합", "생활 리듬", "감정 소통", "거리 조율", "돈 가치관", "성장 궤도"]
+  // 카드 제목은 축 이름("기질 결합") 대신 생활어로 나온다.
+  check("궁합 여섯 가지가 모두 나온다",
+    ["누가 앞에 서는지", "쉬는 날 보내는 법", "속마음 꺼내는 법",
+      "연락과 거리", "돈 쓰는 기준", "각자 바쁜 시기"]
       .every((s) => matchBody.includes(s)));
-  check("같아야 좋은 축과 달라야 좋은 축을 구분해 보여준다",
-    matchBody.includes("같아야 좋은 축") && matchBody.includes("달라야 좋은 축"));
+  check("같을수록 좋은 것과 다를수록 좋은 것을 구분해 보여준다",
+    matchBody.includes("같을수록 좋은 것") && matchBody.includes("다를수록 좋은 것"));
   check("관계 조언이 나온다", matchBody.includes("오래 가려면"));
 
   // 궁합에서도 체계 이야기는 접힘 안에만 있어야 한다.
