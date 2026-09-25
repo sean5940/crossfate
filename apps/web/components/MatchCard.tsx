@@ -1,13 +1,10 @@
-import { SYSTEM_LABELS, type SystemId } from "@crossfate/engines";
 import type { MatchNarrative } from "@crossfate/narrate";
 
 import type { UiMessages } from "@/i18n/messages";
 
 /*
- * 배지는 두 사람이 잘 맞는지가 아니라 네 체계가 서로 동의하는지를 뜻한다.
- * "일치" 라고만 쓰면 옆의 문장과 충돌해서 읽는 사람이 헷갈린다.
- * 이름은 문구 사전 match.verdict 아래에 있다. "판정", "축"은 내부 용어라
- * 겉에 쓰지 않는다.
+ * 근거 막대의 점 색. 판정 종류(네 체계가 서로 동의하는지)를 색으로만 보여
+ * 준다. 두 사람이 잘 맞는지와 헷갈리지 않게 배지 글자는 달지 않는다.
  */
 const VERDICT_STYLE: Record<string, { badge: string; dot: string }> = {
   split: { badge: "bg-[var(--color-split)]/15 text-[var(--color-split)]", dot: "var(--color-split)" },
@@ -70,14 +67,14 @@ export function MatchCard({ item, t }: { item: MatchNarrative; t: UiMessages }) 
               </ul>
             )}
             <div className="flex justify-between text-[10px] text-[var(--color-muted)]">
-              <span>{verdict.axis.negative}</span>
-              <span>{verdict.axis.positive}</span>
+              <span>{item.poles.negative}</span>
+              <span>{item.poles.positive}</span>
             </div>
-            {verdict.scores.map((s) => (
+            {item.evidence.map((s) => (
               <div key={s.system}>
                 <div className="flex items-center gap-2">
                   <span className="w-[70px] shrink-0 text-[11px] text-[var(--color-muted)]">
-                    {SYSTEM_LABELS[s.system as SystemId]}
+                    {s.name}
                   </span>
                   <div className="axis-bar relative h-1 flex-1 rounded-full">
                     <span

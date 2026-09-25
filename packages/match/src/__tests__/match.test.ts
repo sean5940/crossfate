@@ -74,7 +74,8 @@ describe("실제 두 사람의 궁합", () => {
     const r = matchRead(read(A), read(B));
     for (const v of r.verdicts) {
       for (const s of v.verdict.scores) {
-        expect(s.basis.length).toBeGreaterThan(0);
+        expect(s.basis.key).toBe("match.pairs");
+        if (s.basis.key === "match.pairs") expect(s.basis.pairs.length).toBeGreaterThan(0);
       }
     }
   });

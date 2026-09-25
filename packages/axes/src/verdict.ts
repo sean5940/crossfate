@@ -62,23 +62,6 @@ export function judge(axis: AxisDef, scores: AxisScore[]): AxisVerdict {
   };
 }
 
-/** 판정을 화면에 붙일 한 줄로 바꾼다. */
-export function verdictHeadline(v: AxisVerdict, systemLabel: (s: SystemId) => string): string {
-  const n = v.scores.length;
-  switch (v.kind) {
-    case "none":
-      return "판단을 유보합니다";
-    case "consensus":
-      return `${n}개 체계가 같은 말을 합니다`;
-    case "majority": {
-      const who = v.dissenters.map(systemLabel).join(", ");
-      return `${who}만 다르게 봅니다`;
-    }
-    case "split":
-      return "여기서 갈립니다";
-  }
-}
-
 /** 갈림이 나온 축을 앞에 세운다. 갈림이 이 제품의 상품이다. */
 export function sortByInterest(verdicts: AxisVerdict[]): AxisVerdict[] {
   const rank: Record<VerdictKind, number> = {

@@ -16,16 +16,21 @@
  */
 
 import type { MatchVerdict } from "@crossfate/match";
-import { SYSTEM_LABELS, type SystemId } from "@crossfate/engines";
 
 import { fmt } from "./format";
 import type { Locale } from "./locale";
+import { matchPole, systemLabel } from "./names";
 import { pack } from "./packs";
+import { evidenceOf, type Evidence } from "./profile";
 
 export interface MatchNarrative {
   item: MatchVerdict;
   /** 카드 제목. 축 이름 대신 생활어로 쓴다. */
   title: string;
+  /** 근거 막대 양끝 이름. 화면 언어로 옮긴 것이다. */
+  poles: { negative: string; positive: string };
+  /** 체계마다 낸 점수와 근거. 접힌 곳에서 보여 준다. */
+  evidence: Evidence[];
   /** 결론 한 줄. */
   headline: string;
   /** 왜 그런지. */
@@ -69,7 +74,7 @@ export function narrateMatch(item: MatchVerdict, locale: Locale): MatchNarrative
     .filter((s) => s.score !== 0)
     .map((s) =>
       fmt(t.systemLine, {
-        system: SYSTEM_LABELS[s.system as SystemId],
+        system: systemLabel(s.system, locale),
         strength: Math.abs(s.score) === 2 ? strengthWords.strong : strengthWords.weak,
         verdict: s.score > 0 ? t.verdictGood : t.verdictBad,
       }),
@@ -78,6 +83,11 @@ export function narrateMatch(item: MatchVerdict, locale: Locale): MatchNarrative
   return {
     item,
     title: (t.titles as Record<string, string>)[item.def.id] ?? item.def.label,
+    poles: {
+      negative: matchPole(item.verdict.axis.negative, locale),
+      positive: matchPole(item.verdict.axis.positive, locale),
+    },
+    evidence: evidenceOf(item.verdict, locale),
     ...copy,
     systemLines,
   };

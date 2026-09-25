@@ -15,14 +15,6 @@ export const SYSTEM_IDS: readonly SystemId[] = [
   "numerology",
 ];
 
-/** 화면에 표시할 체계 이름. */
-export const SYSTEM_LABELS: Record<SystemId, string> = {
-  saju: "사주",
-  thai: "태국 점성술",
-  western: "서양 점성술",
-  numerology: "수비학",
-};
-
 /**
  * 출생 정보.
  *

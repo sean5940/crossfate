@@ -8,21 +8,27 @@
  */
 
 import type { TaksaHouseKey, ThaiRaw } from "@crossfate/engines";
+
+import type { Basis } from "../basis";
 import { clampScore, type AxisId, type Score } from "../types";
 import type { RuleResult } from "./saju";
 
 type Rule = (raw: ThaiRaw) => RuleResult;
+
+/** 궁에 앉은 행성(그 궁에 놓인 요일의 행성)을 근거로 담는다. */
+function houseBasis(raw: ThaiRaw, house: TaksaHouseKey): Basis {
+  return { key: "thai.house", house, day: raw.byHouse[house].day.key };
+}
 
 /** 궁에 앉은 행성의 특정 성질을 점수로 꺼낸다. */
 function houseTrait(
   raw: ThaiRaw,
   house: TaksaHouseKey,
   trait: keyof ThaiRaw["traits"],
-): { score: Score; basis: string } {
-  const p = raw.byHouse[house];
+): { score: Score; basis: Basis } {
   return {
-    score: clampScore(p.day.traits[trait]),
-    basis: `${p.houseKo} 궁에 ${p.day.planetKo}`,
+    score: clampScore(raw.byHouse[house].day.traits[trait]),
+    basis: houseBasis(raw, house),
   };
 }
 
@@ -37,26 +43,30 @@ function compareHouses(
   const n = raw.byHouse[negative];
   return {
     score: clampScore(p.day.traits[trait] - n.day.traits[trait]),
-    basis: `${p.houseKo}에 ${p.day.planetKo}, ${n.houseKo}에 ${n.day.planetKo}`,
+    basis: {
+      key: "thai.twoHouses",
+      a: { house: positive, day: p.day.key },
+      b: { house: negative, day: n.day.key },
+    },
   };
 }
 
 export const THAI_RULES: Partial<Record<AxisId, Rule>> = {
   A1: (r) => ({
     score: clampScore(r.traits.outward),
-    basis: `${r.day.ko}생 · ${r.day.planetKo}`,
+    basis: { key: "thai.born", day: r.day.key },
   }),
   A2: (r) => ({
     score: clampScore(r.traits.initiative),
-    basis: `${r.day.planetKo}의 ${r.day.keyword}`,
+    basis: { key: "thai.planetKeyword", day: r.day.key },
   }),
   A3: (r) => ({
     score: clampScore(r.traits.mobility),
-    basis: `${r.day.planetKo}`,
+    basis: { key: "thai.planet", day: r.day.key },
   }),
   A4: (r) => ({
     score: clampScore(r.traits.expressive),
-    basis: `${r.day.planetKo}`,
+    basis: { key: "thai.planet", day: r.day.key },
   }),
 
   // 시 궁은 들어오는 재물, 물라 궁은 뿌리내린 재산이다.
@@ -68,7 +78,7 @@ export const THAI_RULES: Partial<Record<AxisId, Rule>> = {
     const mula = r.byHouse.mula;
     return {
       score: clampScore(mula.day.traits.endurance),
-      basis: `물라 궁에 ${mula.day.planetKo}`,
+      basis: houseBasis(r, "mula"),
     };
   },
 
@@ -79,7 +89,7 @@ export const THAI_RULES: Partial<Record<AxisId, Rule>> = {
     const b = r.byHouse.boriwan;
     return {
       score: clampScore(-b.day.traits.endurance),
-      basis: `보리완 궁에 ${b.day.planetKo}`,
+      basis: houseBasis(r, "boriwan"),
     };
   },
   C4: (r) => compareHouses(r, "boriwan", "montri", "outward"),
@@ -94,7 +104,7 @@ export const THAI_RULES: Partial<Record<AxisId, Rule>> = {
     const ayu = r.byHouse.ayu;
     return {
       score: clampScore(ayu.day.traits.endurance),
-      basis: `아유 궁에 ${ayu.day.planetKo}`,
+      basis: houseBasis(r, "ayu"),
     };
   },
   E2: (r) => {
@@ -103,7 +113,11 @@ export const THAI_RULES: Partial<Record<AxisId, Rule>> = {
     const k = r.byHouse.kalakini;
     return {
       score: clampScore(d.day.traits.outward - k.day.traits.outward),
-      basis: `데차에 ${d.day.planetKo}, 깔라끼니에 ${k.day.planetKo}`,
+      basis: {
+        key: "thai.twoHouses",
+        a: { house: "deja", day: d.day.key },
+        b: { house: "kalakini", day: k.day.key },
+      },
     };
   },
   E3: (r) => houseTrait(r, "utsaha", "mobility"),

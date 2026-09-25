@@ -60,7 +60,7 @@ export default async function OgImage({
 
   const readings = computeAll(stored.input);
   const profile = buildProfile(crossRead(readings), stored.nickname, locale);
-  const lucky = luckyItems(readings);
+  const lucky = luckyItems(readings, locale);
   const { hue, rays, outward } = profile.emblem;
   const artSrc = await shareArtSrc(profile.typeArt, await requestOrigin());
 

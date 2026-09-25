@@ -12,7 +12,7 @@ export * from "./lunar";
 
 export { computeSaju, type SajuRaw, type StageReading, type LifeStage } from "./saju/index";
 export { computeThai, type ThaiRaw, type TaksaPlacement } from "./thai/index";
-export { computeWestern, type WesternRaw, type Sign } from "./western/index";
+export { computeWestern, SIGNS, type WesternRaw, type Sign } from "./western/index";
 export {
   computeNumerology,
   type NumerologyRaw,

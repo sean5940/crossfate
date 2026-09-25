@@ -8,7 +8,7 @@
  * 문장은 언어별 locales/<언어>/matchReport.json 에 있다.
  */
 
-import { AXIS_BY_ID, type AxisId, type CrossReading } from "@crossfate/axes";
+import type { AxisId, CrossReading } from "@crossfate/axes";
 import type { AllReadings } from "@crossfate/engines";
 
 import { copyBook } from "../copy";
@@ -16,6 +16,7 @@ import { fmt } from "../format";
 import type { Locale } from "../locale";
 import { matchTier, type MatchNarrative } from "../matchCopy";
 import { honor } from "../matchProfile";
+import { axisNames, thaiDayNames } from "../names";
 import { pack } from "../packs";
 
 export interface MatchAxisDetail {
@@ -135,6 +136,9 @@ function sharedItems(
   const t = pack(locale).matchReport;
   const da = ra.thai.raw.day;
   const db = rb.thai.raw.day;
+  // 겹침은 엔진의 코드 값으로 가리고 화면에는 그 언어의 이름을 쓴다.
+  const na = thaiDayNames(da.key, locale);
+  const nb = thaiDayNames(db.key, locale);
 
   // 한쪽이 피해야 할 색이 다른 쪽의 행운 색이면 그건 함께 쓸 수 없다.
   const conflict = da.avoidColor === db.color || db.avoidColor === da.color;
@@ -143,13 +147,13 @@ function sharedItems(
   return {
     color:
       conflict || da.color === db.color
-        ? da.color
-        : fmt(t.pair, { a: da.color, b: db.color }),
+        ? na.color
+        : fmt(t.pair, { a: na.color, b: nb.color }),
     direction:
       da.direction === db.direction
-        ? da.direction
-        : fmt(t.pair, { a: da.direction, b: db.direction }),
-    note: conflict ? fmt(t.sharedConflict, { color: da.color }) : t.sharedOk,
+        ? na.direction
+        : fmt(t.pair, { a: na.direction, b: nb.direction }),
+    note: conflict ? fmt(t.sharedConflict, { color: na.color }) : t.sharedOk,
   };
 }
 
@@ -172,7 +176,7 @@ export function buildMatchReport(
     const scene = scenes[n.item.def.id];
     // 상세 문장이 없는 축이면 첫 번째 근거 축과 축 정의의 이름으로 채운다.
     const source = scene?.source ?? n.item.def.sources[0]!;
-    const axis = AXIS_BY_ID[source];
+    const axis = axisNames(source, locale);
     const sa = sideOf(source, crossA);
     const sb = sideOf(source, crossB);
     const chip = (s: Side) => (s === "middle" ? t.middle : (scene ?? axis)[s]);

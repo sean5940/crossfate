@@ -11,11 +11,13 @@
  */
 
 import koAxes from "./locales/ko/axes.json";
+import koBasis from "./locales/ko/basis.json";
 import koDomains from "./locales/ko/domains.json";
 import koFortune from "./locales/ko/fortune.json";
 import koLuckReport from "./locales/ko/luckReport.json";
 import koMatch from "./locales/ko/match.json";
 import koMatchReport from "./locales/ko/matchReport.json";
+import koNames from "./locales/ko/names.json";
 import koProducts from "./locales/ko/products.json";
 import koProfile from "./locales/ko/profile.json";
 import koTypes from "./locales/ko/types.json";
@@ -23,11 +25,13 @@ import type { Locale } from "./locale";
 
 const KO = {
   axes: koAxes,
+  basis: koBasis,
   domains: koDomains,
   fortune: koFortune,
   luckReport: koLuckReport,
   match: koMatch,
   matchReport: koMatchReport,
+  names: koNames,
   products: koProducts,
   profile: koProfile,
   types: koTypes,

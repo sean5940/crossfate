@@ -9,12 +9,10 @@
  */
 
 import type { SystemId } from "@crossfate/engines";
-import { SYSTEM_LABELS } from "@crossfate/engines";
 import {
   clampScore,
   judge,
   sortByInterest,
-  verdictHeadline,
   type AxisDef,
   type AxisId,
   type AxisScore,
@@ -102,7 +100,7 @@ function systemMatchScore(
   b: CrossReading,
 ): AxisScore | null {
   const diffs: number[] = [];
-  const parts: string[] = [];
+  const pairs: Array<{ axis: AxisId; a: number; b: number }> = [];
 
   for (const axisId of def.sources) {
     const sa = scoreOf(a, axisId, system);
@@ -110,7 +108,7 @@ function systemMatchScore(
     if (sa === null || sb === null) continue;
 
     diffs.push(Math.abs(sa - sb));
-    parts.push(`${axisId} ${sa} 대 ${sb}`);
+    pairs.push({ axis: axisId, a: sa, b: sb });
   }
 
   if (diffs.length === 0) return null;
@@ -123,7 +121,7 @@ function systemMatchScore(
   return {
     system,
     score: clampScore(raw),
-    basis: parts.join(" · "),
+    basis: { key: "match.pairs", pairs },
   };
 }
 
@@ -151,12 +149,13 @@ export function matchRead(a: CrossReading, b: CrossReading): MatchReading {
     );
 
     // 궁합 축도 개인 축과 같은 판정 규칙을 쓴다. 갈림이 먼저다.
+    // 양끝 이름은 코드 값으로 둔다. 화면 이름은 서술 레이어의 사전에 있다.
     const asAxis: AxisDef = {
       id: def.sources[0]!,
       domain: "A",
       label: def.label,
-      negative: def.kind === "complementary" ? "너무 닮음" : "어긋남",
-      positive: def.kind === "complementary" ? "잘 보완됨" : "잘 맞음",
+      negative: def.kind === "complementary" ? "tooSimilar" : "mismatch",
+      positive: def.kind === "complementary" ? "complements" : "fits",
       participants: scores.map((s) => s.system),
     };
 
@@ -178,11 +177,6 @@ export function matchRead(a: CrossReading, b: CrossReading): MatchReading {
     splits: verdicts.filter((v) => v.scored && v.verdict.kind === "split"),
     overall,
   };
-}
-
-export function matchHeadline(v: MatchVerdict): string {
-  if (!v.scored) return "조합을 그대로 보여드립니다";
-  return verdictHeadline(v.verdict, (s: SystemId) => SYSTEM_LABELS[s]);
 }
 
 export { sortByInterest };

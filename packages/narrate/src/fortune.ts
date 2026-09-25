@@ -10,6 +10,7 @@ import type { AllReadings } from "@crossfate/engines";
 
 import { fmt } from "./format";
 import type { Locale } from "./locale";
+import { stageName, thaiDayNames, thaiZodiac } from "./names";
 import { pack } from "./packs";
 
 export interface LuckyItems {
@@ -28,19 +29,22 @@ export interface LuckyItems {
   buddhistYear: number;
 }
 
-export function luckyItems(readings: AllReadings): LuckyItems {
+/** 태국 점성술이 주는 행운 요소. 이름은 화면 언어로 옮긴다. */
+export function luckyItems(readings: AllReadings, locale: Locale): LuckyItems {
   const t = readings.thai.raw;
+  const day = thaiDayNames(t.day.key, locale);
+  const zodiac = thaiZodiac(t.zodiac.index, locale);
   return {
-    color: t.day.color,
+    color: day.color,
     colorHex: t.day.colorHex,
-    avoidColor: t.day.avoidColor,
-    direction: t.day.direction,
+    avoidColor: day.avoidColor,
+    direction: day.direction,
     number: t.day.luckyNumber,
-    dayLabel: t.day.ko,
-    planet: t.day.planetKo,
-    keyword: t.day.keyword,
-    zodiac: t.zodiac.ko,
-    zodiacCopy: t.zodiac.copy,
+    dayLabel: day.name,
+    planet: day.planet,
+    keyword: day.keyword,
+    zodiac: zodiac.name,
+    zodiacCopy: zodiac.copy,
     buddhistYear: t.buddhistYear,
   };
 }
@@ -112,12 +116,12 @@ export function lifeChapters(readings: AllReadings, locale: Locale): LifeChapter
     const meaning = meaningOf(s.tenGod, locale);
     const prev = lastBefore(stages, i);
     return {
-      stage: s.stage,
+      stage: stageName(s.stage, locale),
       years: (t.stageYears as Record<string, string>)[s.stage] ?? "",
       headline: meaning.headline,
       copy:
         prev >= 0
-          ? repeatCopy(stages[prev]!.stage, prev === i - 1, t.spanLife, locale)
+          ? repeatCopy(stageName(stages[prev]!.stage, locale), prev === i - 1, t.spanLife, locale)
           : meaning.life,
     };
   });

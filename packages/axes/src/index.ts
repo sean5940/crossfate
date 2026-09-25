@@ -7,7 +7,6 @@
  */
 
 import type { AllReadings, SystemId } from "@crossfate/engines";
-import { SYSTEM_LABELS } from "@crossfate/engines";
 
 import { AXES, AXIS_BY_ID, DOMAINS, EXPECTED_RULE_COUNT, axesOfDomain } from "./definitions";
 import { NUMEROLOGY_RULES } from "./rules/numerology";
@@ -15,8 +14,9 @@ import { SAJU_RULES } from "./rules/saju";
 import { THAI_RULES } from "./rules/thai";
 import { WESTERN_RULES } from "./rules/western";
 import type { AxisDef, AxisId, AxisScore, AxisVerdict } from "./types";
-import { judge, sortByInterest, verdictHeadline } from "./verdict";
+import { judge, sortByInterest } from "./verdict";
 
+export * from "./basis";
 export * from "./types";
 export * from "./definitions";
 export * from "./verdict";
@@ -31,7 +31,7 @@ function scoresFor(axis: AxisDef, readings: AllReadings): AxisScore[] {
   const out: AxisScore[] = [];
 
   for (const system of axis.participants) {
-    let result: { score: AxisScore["score"]; basis: string } | undefined;
+    let result: Pick<AxisScore, "score" | "basis"> | undefined;
     switch (system) {
       case "saju":
         result = SAJU_RULES[axis.id]?.(readings.saju.raw);
@@ -79,10 +79,6 @@ export function crossRead(readings: AllReadings): CrossReading {
     splits: verdicts.filter((v) => v.kind === "split"),
     consensus: verdicts.filter((v) => v.kind === "consensus"),
   };
-}
-
-export function headline(v: AxisVerdict): string {
-  return verdictHeadline(v, (s: SystemId) => SYSTEM_LABELS[s]);
 }
 
 export { AXES, AXIS_BY_ID, DOMAINS, EXPECTED_RULE_COUNT, axesOfDomain, judge, sortByInterest };

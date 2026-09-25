@@ -28,7 +28,12 @@ function axis(participants: AxisDef["participants"]): AxisDef {
 }
 
 function scores(...pairs: Array<[AxisScore["system"], AxisScore["score"]]>): AxisScore[] {
-  return pairs.map(([system, score]) => ({ system, score, basis: "테스트" }));
+  // 판정 규칙은 근거를 보지 않는다. 아무 근거나 넣는다.
+  return pairs.map(([system, score]) => ({
+    system,
+    score,
+    basis: { key: "saju.yearGod", god: "비견" } as const,
+  }));
 }
 
 describe("축 정의", () => {
@@ -150,7 +155,7 @@ describe("실제 입력에 대한 교차 판정", () => {
     const cross = crossRead(computeAll(SAMPLE, FIXED_NOW));
     for (const v of cross.verdicts) {
       for (const s of v.scores) {
-        expect(s.basis.length).toBeGreaterThan(0);
+        expect(s.basis.key, `${v.axis.id} ${s.system}`).toMatch(/^(saju|thai|western|numerology)\./);
       }
     }
   });

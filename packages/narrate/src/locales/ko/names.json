@@ -1,0 +1,404 @@
+{
+  "systems": {
+    "saju": "사주",
+    "thai": "태국 점성술",
+    "western": "서양 점성술",
+    "numerology": "수비학"
+  },
+  "domains": {
+    "A": "성향",
+    "B": "재물",
+    "C": "관계",
+    "D": "일",
+    "E": "시기"
+  },
+  "axes": {
+    "A1": {
+      "label": "에너지 방향",
+      "negative": "축적",
+      "positive": "발산"
+    },
+    "A2": {
+      "label": "행동 시점",
+      "negative": "대응",
+      "positive": "선제"
+    },
+    "A3": {
+      "label": "변화 태도",
+      "negative": "정착",
+      "positive": "이동"
+    },
+    "A4": {
+      "label": "감정 표현",
+      "negative": "내재",
+      "positive": "직설"
+    },
+    "B1": {
+      "label": "획득 경로",
+      "negative": "고정 수입",
+      "positive": "변동 수입"
+    },
+    "B2": {
+      "label": "축적 성향",
+      "negative": "모으는 힘",
+      "positive": "순환시키는 힘"
+    },
+    "B3": {
+      "label": "위험 감수",
+      "negative": "보수",
+      "positive": "공격"
+    },
+    "B4": {
+      "label": "재물 시기",
+      "negative": "조기형",
+      "positive": "만기형"
+    },
+    "C1": {
+      "label": "몰입 속도",
+      "negative": "완만",
+      "positive": "급속"
+    },
+    "C2": {
+      "label": "갈등 대응",
+      "negative": "회피",
+      "positive": "직면"
+    },
+    "C3": {
+      "label": "지속 패턴",
+      "negative": "장기 안정",
+      "positive": "강렬 단기"
+    },
+    "C4": {
+      "label": "필요 거리",
+      "negative": "밀착",
+      "positive": "독립"
+    },
+    "D1": {
+      "label": "소속 형태",
+      "negative": "조직",
+      "positive": "독립"
+    },
+    "D2": {
+      "label": "성장 방식",
+      "negative": "심화",
+      "positive": "확장"
+    },
+    "D3": {
+      "label": "인정 경로",
+      "negative": "실적",
+      "positive": "평판"
+    },
+    "D4": {
+      "label": "압박 내성",
+      "negative": "저압에 강함",
+      "positive": "고압에 강함"
+    },
+    "E1": {
+      "label": "인생 곡선",
+      "negative": "조기형",
+      "positive": "만기형"
+    },
+    "E2": {
+      "label": "현재 국면",
+      "negative": "정체",
+      "positive": "상승"
+    },
+    "E3": {
+      "label": "확장 국면",
+      "negative": "안으로 다지는 때",
+      "positive": "밖으로 넓히는 때"
+    }
+  },
+  "matchPoles": {
+    "tooSimilar": "너무 닮음",
+    "mismatch": "어긋남",
+    "complements": "잘 보완됨",
+    "fits": "잘 맞음"
+  },
+  "thaiDays": {
+    "sun": {
+      "name": "일요일",
+      "planet": "태양",
+      "color": "빨강",
+      "avoidColor": "파랑",
+      "direction": "북동",
+      "keyword": "존재감"
+    },
+    "mon": {
+      "name": "월요일",
+      "planet": "달",
+      "color": "노랑",
+      "avoidColor": "빨강",
+      "direction": "동",
+      "keyword": "촉"
+    },
+    "tue": {
+      "name": "화요일",
+      "planet": "화성",
+      "color": "분홍",
+      "avoidColor": "노랑",
+      "direction": "북서",
+      "keyword": "추진력"
+    },
+    "wed": {
+      "name": "수요일(낮)",
+      "planet": "수성",
+      "color": "초록",
+      "avoidColor": "분홍",
+      "direction": "남서",
+      "keyword": "말솜씨"
+    },
+    "wedNight": {
+      "name": "수요일(밤)",
+      "planet": "라후",
+      "color": "먹빛 초록",
+      "avoidColor": "밝은 초록",
+      "direction": "정서",
+      "keyword": "반전"
+    },
+    "thu": {
+      "name": "목요일",
+      "planet": "목성",
+      "color": "주황",
+      "avoidColor": "먹빛",
+      "direction": "정서",
+      "keyword": "신뢰"
+    },
+    "fri": {
+      "name": "금요일",
+      "planet": "금성",
+      "color": "하늘색",
+      "avoidColor": "먹빛 초록",
+      "direction": "북",
+      "keyword": "매력"
+    },
+    "sat": {
+      "name": "토요일",
+      "planet": "토성",
+      "color": "보라",
+      "avoidColor": "하늘색",
+      "direction": "남서",
+      "keyword": "버티는 힘"
+    }
+  },
+  "thaiHouses": {
+    "boriwan": {
+      "name": "보리완",
+      "meaning": "가족과 친구, 따르는 사람"
+    },
+    "ayu": {
+      "name": "아유",
+      "meaning": "수명과 활력"
+    },
+    "deja": {
+      "name": "데차",
+      "meaning": "권위와 명예"
+    },
+    "sri": {
+      "name": "시",
+      "meaning": "재물과 매력"
+    },
+    "mula": {
+      "name": "물라",
+      "meaning": "뿌리와 기반이 되는 재산"
+    },
+    "utsaha": {
+      "name": "웃사하",
+      "meaning": "노력과 추진"
+    },
+    "montri": {
+      "name": "몬뜨리",
+      "meaning": "후원자와 조력자"
+    },
+    "kalakini": {
+      "name": "깔라끼니",
+      "meaning": "장애와 손실"
+    }
+  },
+  "thaiZodiac": [
+    {
+      "name": "쥐해",
+      "copy": "모으는 힘이 좋은 해"
+    },
+    {
+      "name": "소해",
+      "copy": "끈기로 결과를 만드는 해"
+    },
+    {
+      "name": "호랑이해",
+      "copy": "기세로 밀고 나가는 해"
+    },
+    {
+      "name": "토끼해",
+      "copy": "사람 사이를 부드럽게 잇는 해"
+    },
+    {
+      "name": "용해",
+      "copy": "판을 키우는 해"
+    },
+    {
+      "name": "뱀해",
+      "copy": "눈치와 감이 뛰어난 해"
+    },
+    {
+      "name": "말해",
+      "copy": "가만히 못 있는 해"
+    },
+    {
+      "name": "양해",
+      "copy": "정 많고 오래 품는 해"
+    },
+    {
+      "name": "원숭이해",
+      "copy": "요령이 좋은 해"
+    },
+    {
+      "name": "닭해",
+      "copy": "부지런함이 무기인 해"
+    },
+    {
+      "name": "개해",
+      "copy": "의리로 남는 해"
+    },
+    {
+      "name": "돼지해",
+      "copy": "복이 늦게 크게 오는 해"
+    }
+  ],
+  "stages": {
+    "초년": "초년",
+    "청년": "청년",
+    "중년": "중년",
+    "말년": "말년"
+  },
+  "westernSigns": [
+    "양자리",
+    "황소자리",
+    "쌍둥이자리",
+    "게자리",
+    "사자자리",
+    "처녀자리",
+    "천칭자리",
+    "전갈자리",
+    "사수자리",
+    "염소자리",
+    "물병자리",
+    "물고기자리"
+  ],
+  "westernElements": {
+    "불": "불",
+    "흙": "흙",
+    "공기": "공기",
+    "물": "물"
+  },
+  "westernModes": {
+    "활동": "활동",
+    "고정": "고정",
+    "변통": "변통"
+  },
+  "bodies": {
+    "sun": "태양",
+    "moon": "달",
+    "asc": "상승"
+  },
+  "tenGods": {
+    "비견": "비견",
+    "겁재": "겁재",
+    "식신": "식신",
+    "상관": "상관",
+    "정재": "정재",
+    "편재": "편재",
+    "정관": "정관",
+    "편관": "편관",
+    "정인": "정인",
+    "편인": "편인",
+    "비겁": "비겁",
+    "식상": "식상",
+    "재성": "재성",
+    "관성": "관성",
+    "인성": "인성"
+  },
+  "stems": {
+    "갑": "갑",
+    "을": "을",
+    "병": "병",
+    "정": "정",
+    "무": "무",
+    "기": "기",
+    "경": "경",
+    "신": "신",
+    "임": "임",
+    "계": "계"
+  },
+  "branches": {
+    "자": "자",
+    "축": "축",
+    "인": "인",
+    "묘": "묘",
+    "진": "진",
+    "사": "사",
+    "오": "오",
+    "미": "미",
+    "신": "신",
+    "유": "유",
+    "술": "술",
+    "해": "해"
+  },
+  "sajuElements": {
+    "목": "목",
+    "화": "화",
+    "토": "토",
+    "금": "금",
+    "수": "수"
+  },
+  "numbers": {
+    "1": {
+      "name": "개척자",
+      "keyword": "먼저 나서는 사람"
+    },
+    "2": {
+      "name": "조율자",
+      "keyword": "사이를 잇는 사람"
+    },
+    "3": {
+      "name": "표현자",
+      "keyword": "말과 재미로 사는 사람"
+    },
+    "4": {
+      "name": "축조자",
+      "keyword": "쌓아 올리는 사람"
+    },
+    "5": {
+      "name": "탐험가",
+      "keyword": "묶이면 못 견디는 사람"
+    },
+    "6": {
+      "name": "돌보는 이",
+      "keyword": "책임을 떠안는 사람"
+    },
+    "7": {
+      "name": "탐구자",
+      "keyword": "혼자 파고드는 사람"
+    },
+    "8": {
+      "name": "경영자",
+      "keyword": "판을 쥐려는 사람"
+    },
+    "9": {
+      "name": "완성자",
+      "keyword": "크게 보고 놓아주는 사람"
+    },
+    "11": {
+      "name": "직관자",
+      "keyword": "먼저 알아채는 사람"
+    },
+    "22": {
+      "name": "설계자",
+      "keyword": "큰 것을 실제로 세우는 사람"
+    },
+    "33": {
+      "name": "봉사자",
+      "keyword": "남을 위해 쓰는 사람"
+    }
+  }
+}

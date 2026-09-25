@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { crossRead } from "@crossfate/axes";
-import { SYSTEM_LABELS, computeAll } from "@crossfate/engines";
+import { computeAll } from "@crossfate/engines";
 import {
   buildLuckReport,
   buildProfile,
@@ -11,6 +11,7 @@ import {
   luckChapters,
   luckyItems,
   products,
+  systemSummaries,
   thisYearLine,
 } from "@crossfate/narrate";
 
@@ -52,7 +53,7 @@ export default async function ResultPage({ params }: Params) {
   const readings = computeAll(stored.input);
   const cross = crossRead(readings);
   const profile = buildProfile(cross, stored.nickname, locale);
-  const lucky = luckyItems(readings);
+  const lucky = luckyItems(readings, locale);
   const chapters = lifeChapters(readings, locale);
   const luck = luckChapters(readings, locale);
 
@@ -163,15 +164,15 @@ export default async function ResultPage({ params }: Params) {
           <p className="text-[13px] leading-relaxed text-[var(--color-muted)]">
             {t.howBody}
           </p>
-          {(["saju", "thai", "western", "numerology"] as const).map((s) => (
+          {systemSummaries(readings, locale).map((s) => (
             <div
-              key={s}
+              key={s.system}
               className="flex items-baseline gap-3 rounded-xl border border-[var(--color-line)] bg-[var(--color-card)] px-4 py-2.5"
             >
               <span className="w-20 shrink-0 text-[12px] text-[var(--color-muted)]">
-                {SYSTEM_LABELS[s]}
+                {s.name}
               </span>
-              <span className="text-[13px]">{readings[s].summary}</span>
+              <span className="text-[13px]">{s.summary}</span>
             </div>
           ))}
         </div>

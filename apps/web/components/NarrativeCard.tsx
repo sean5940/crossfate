@@ -1,4 +1,3 @@
-import { SYSTEM_LABELS, type SystemId } from "@crossfate/engines";
 import type { AxisNarrative } from "@crossfate/narrate";
 
 import { fmt } from "@/i18n/format";
@@ -29,14 +28,14 @@ export function NarrativeCard({
   item: AxisNarrative;
   t: UiMessages["verdict"];
 }) {
-  const { verdict, about, direction, splitNote, systemLines } = item;
+  const { verdict, names, evidence, about, direction, splitNote, systemLines } = item;
   const style = KIND[verdict.kind];
 
   return (
     <article className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-5">
       <header className="flex items-start justify-between gap-3">
         <div>
-          <h3 className="font-display text-lg font-bold">{verdict.axis.label}</h3>
+          <h3 className="font-display text-lg font-bold">{names.label}</h3>
           <p className="mt-1 text-[12px] leading-relaxed text-[var(--color-muted)]">
             {about}
           </p>
@@ -104,14 +103,14 @@ export function NarrativeCard({
         </summary>
         <div className="mt-3 space-y-2">
           <div className="flex justify-between text-[10px] text-[var(--color-muted)]">
-            <span>{verdict.axis.negative}</span>
-            <span>{verdict.axis.positive}</span>
+            <span>{names.negative}</span>
+            <span>{names.positive}</span>
           </div>
-          {verdict.scores.map((s) => (
+          {evidence.map((s) => (
             <div key={s.system}>
               <div className="flex items-center gap-2">
                 <span className="w-[70px] shrink-0 text-[11px] text-[var(--color-muted)]">
-                  {SYSTEM_LABELS[s.system as SystemId]}
+                  {s.name}
                 </span>
                 <div className="axis-bar relative h-1 flex-1 rounded-full">
                   <span

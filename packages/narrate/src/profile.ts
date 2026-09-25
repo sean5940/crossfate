@@ -12,13 +12,15 @@ import {
   type CrossReading,
   type DomainId,
 } from "@crossfate/axes";
-import { SYSTEM_LABELS, type SystemId } from "@crossfate/engines";
+import type { SystemId } from "@crossfate/engines";
 
 import { copyBook } from "./copy";
 import { domainCopy, domainNuance } from "./domainCopy";
 import { emblemFor, type EmblemSpec } from "./emblem";
+import { renderBasis } from "./evidence";
 import { fmt } from "./format";
 import type { Locale } from "./locale";
+import { axisNames, domainLabel, systemLabel, type AxisNames } from "./names";
 import { pack } from "./packs";
 import { typeNameFor } from "./typeNames";
 import type { AxisCopyBook, DirectionCopy } from "./types";
@@ -35,8 +37,20 @@ export interface Stat {
   mixed: boolean;
 }
 
+/** 체계 하나가 한 축에 낸 점수와 그 근거. 화면 언어로 지은 것이다. */
+export interface Evidence {
+  system: SystemId;
+  name: string;
+  score: number;
+  basis: string;
+}
+
 export interface AxisNarrative {
   verdict: AxisVerdict;
+  /** 축 이름과 양끝 이름. 화면 언어로 옮긴 것이다. */
+  names: AxisNames;
+  /** 체계마다 낸 점수와 근거. 접힌 곳에서 보여 준다. */
+  evidence: Evidence[];
   about: string;
   /** 합의나 다수일 때의 서술. 갈림이면 비어 있다. */
   direction: DirectionCopy | null;
@@ -101,15 +115,26 @@ function agreementOf(verdicts: AxisVerdict[]): number {
 
 function systemLine(v: AxisVerdict, locale: Locale): string[] {
   const t = pack(locale).profile;
+  const axis = axisNames(v.axis.id, locale);
   return v.scores
     .filter((s) => s.score !== 0)
     .map((s) =>
       fmt(t.systemLine, {
-        system: SYSTEM_LABELS[s.system as SystemId],
+        system: systemLabel(s.system, locale),
         strength: Math.abs(s.score) === 2 ? t.strong : t.weak,
-        side: s.score > 0 ? v.axis.positive : v.axis.negative,
+        side: s.score > 0 ? axis.positive : axis.negative,
       }),
     );
+}
+
+/** 점수와 근거를 화면 언어로 옮긴다. 궁합 카드도 같은 모양으로 쓴다. */
+export function evidenceOf(v: AxisVerdict, locale: Locale): Evidence[] {
+  return v.scores.map((s) => ({
+    system: s.system,
+    name: systemLabel(s.system, locale),
+    score: s.score,
+    basis: renderBasis(s.basis, locale),
+  }));
 }
 
 function narrate(v: AxisVerdict, book: AxisCopyBook, locale: Locale): AxisNarrative {
@@ -118,6 +143,8 @@ function narrate(v: AxisVerdict, book: AxisCopyBook, locale: Locale): AxisNarrat
 
   return {
     verdict: v,
+    names: axisNames(v.axis.id, locale),
+    evidence: evidenceOf(v, locale),
     about: copy.about,
     direction:
       isSplit || v.direction === 0
@@ -182,9 +209,9 @@ export function buildProfile(
     );
     return {
       domain: d.id,
-      label: d.label,
+      label: domainLabel(d.id, locale),
       intensity,
-      strongest: strongest?.axis.label ?? "",
+      strongest: strongest ? axisNames(strongest.axis.id, locale).label : "",
       mixed: items.filter((v) => v.kind === "split").length >= 2,
     };
   });

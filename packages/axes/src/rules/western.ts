@@ -7,7 +7,9 @@
  */
 
 import type { WesternRaw, ZodiacElement, ZodiacMode } from "@crossfate/engines";
-import { clampScore, type AxisId, type Score } from "../types";
+
+import type { Basis, BasisBody } from "../basis";
+import { clampScore, type AxisId } from "../types";
 import type { RuleResult } from "./saju";
 
 type Rule = (raw: WesternRaw) => RuleResult;
@@ -38,39 +40,39 @@ const MODE_ENDURANCE: Record<ZodiacMode, number> = {
   고정: 2, 활동: 0, 변통: -1,
 };
 
-/** 세 요소(또는 둘)의 가중 평균을 낸다. */
+/** 태양·달·상승(시각을 모르면 둘)과 각각의 별자리. */
+function bodiesOf(raw: WesternRaw) {
+  return [
+    { body: "sun" as const, sign: raw.sun.sign },
+    { body: "moon" as const, sign: raw.moon.sign },
+    ...(raw.asc ? [{ body: "asc" as const, sign: raw.asc.sign }] : []),
+  ];
+}
+
+function partsOf(raw: WesternRaw): BasisBody[] {
+  return bodiesOf(raw).map((p) => ({ body: p.body, sign: p.sign.index }));
+}
+
+/** 세 요소(또는 둘)의 가중 평균을 낸다. 근거에는 원소를 적는다. */
 function weighted(
   raw: WesternRaw,
   table: Record<ZodiacElement, number>,
-): { value: number; basis: string } {
-  const parts = [
-    { label: "태양", sign: raw.sun.sign },
-    { label: "달", sign: raw.moon.sign },
-    ...(raw.asc ? [{ label: "상승", sign: raw.asc.sign }] : []),
-  ];
+): { value: number; basis: Basis } {
+  const parts = bodiesOf(raw);
   const value =
     parts.reduce((sum, p) => sum + table[p.sign.element], 0) / parts.length;
-  return {
-    value,
-    basis: parts.map((p) => `${p.label} ${p.sign.ko}(${p.sign.element})`).join(", "),
-  };
+  return { value, basis: { key: "western.elements", parts: partsOf(raw) } };
 }
 
+/** 근거에 모드를 적는 가중 평균. */
 function weightedMode(
   raw: WesternRaw,
   table: Record<ZodiacMode, number>,
-): { value: number; basis: string } {
-  const parts = [
-    { label: "태양", sign: raw.sun.sign },
-    { label: "달", sign: raw.moon.sign },
-    ...(raw.asc ? [{ label: "상승", sign: raw.asc.sign }] : []),
-  ];
+): { value: number; basis: Basis } {
+  const parts = bodiesOf(raw);
   const value =
     parts.reduce((sum, p) => sum + table[p.sign.mode], 0) / parts.length;
-  return {
-    value,
-    basis: parts.map((p) => `${p.label} ${p.sign.ko}(${p.sign.mode})`).join(", "),
-  };
+  return { value, basis: { key: "western.modes", parts: partsOf(raw) } };
 }
 
 function fromElement(
@@ -113,7 +115,7 @@ export const WESTERN_RULES: Partial<Record<AxisId, Rule>> = {
     const table: Record<ZodiacElement, number> = { 공기: 2, 불: 1, 흙: -1, 물: -2 };
     return {
       score: clampScore(table[moon.element]),
-      basis: `달 ${moon.ko}(${moon.element})`,
+      basis: { key: "western.elements", parts: [{ body: "moon", sign: moon.index }] },
     };
   },
 
@@ -128,7 +130,9 @@ export const WESTERN_RULES: Partial<Record<AxisId, Rule>> = {
     const table: Record<ZodiacElement, number> = { 불: 2, 공기: 2, 물: 0, 흙: -2 };
     return {
       score: clampScore(table[sign.element]),
-      basis: r.asc ? `상승 ${sign.ko}` : `상승궁 없음 · 태양 ${sign.ko}`,
+      basis: r.asc
+        ? { key: "western.asc", sign: sign.index }
+        : { key: "western.noAsc", sun: sign.index },
     };
   },
   D4: (r) => fromMode(r, MODE_ENDURANCE),

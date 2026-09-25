@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { THAI_DAYS } from "@crossfate/engines";
+import { thaiDayTable } from "@crossfate/narrate";
 
 import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
@@ -30,11 +30,6 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     }),
   };
 }
-
-/** 태국 점성술 해설에는 요일 자료를 함께 싣는다. */
-const THAI_ORDER = [
-  "sun", "mon", "tue", "wed", "wedNight", "thu", "fri", "sat",
-] as const;
 
 export default async function SystemPage({ params }: Params) {
   const { locale, ui } = await pageContext(params);
@@ -110,13 +105,13 @@ export default async function SystemPage({ params }: Params) {
                 </tr>
               </thead>
               <tbody>
-                {THAI_ORDER.map((key) => {
-                  const d = THAI_DAYS[key];
+                {/* 태국 점성술 해설에는 요일 자료를 함께 싣는다. */}
+                {thaiDayTable(locale).map((d) => {
                   return (
-                    <tr key={key} className="border-t border-[var(--color-line)]">
-                      <td className="px-3 py-2.5 font-medium">{d.ko}</td>
+                    <tr key={d.key} className="border-t border-[var(--color-line)]">
+                      <td className="px-3 py-2.5 font-medium">{d.name}</td>
                       <td className="px-3 py-2.5 text-[var(--color-muted)]">
-                        {d.planetKo}
+                        {d.planet}
                       </td>
                       <td className="px-3 py-2.5">
                         <span className="flex items-center gap-2">

@@ -7,7 +7,7 @@
  */
 
 import type { NumerologyRaw } from "@crossfate/engines";
-import { clampScore, type AxisId, type Score } from "../types";
+import { clampScore, type AxisId } from "../types";
 import type { RuleResult } from "./saju";
 
 type Rule = (raw: NumerologyRaw) => RuleResult;
@@ -21,7 +21,7 @@ function blend(
   const gift = raw.birthday.traits[trait];
   return {
     score: clampScore((life * 2 + gift) / 3),
-    basis: `생명수 ${raw.lifePath.n} ${raw.lifePath.ko}, 재능수 ${raw.birthday.n}`,
+    basis: { key: "numerology.blend", life: raw.lifePath.n, gift: raw.birthday.n },
   };
 }
 
@@ -39,7 +39,7 @@ export const NUMEROLOGY_RULES: Partial<Record<AxisId, Rule>> = {
     const master = [11, 22, 33].includes(r.lifePath.n);
     return {
       score: master ? 2 : clampScore(-r.lifePath.traits.initiative),
-      basis: `생명수 ${r.lifePath.n}${master ? " (마스터 넘버)" : ""}`,
+      basis: { key: "numerology.life", life: r.lifePath.n, master },
     };
   },
 
@@ -55,7 +55,8 @@ export const NUMEROLOGY_RULES: Partial<Record<AxisId, Rule>> = {
     const master = [11, 22, 33].includes(r.lifePath.n);
     return {
       score: master ? 2 : clampScore(-r.lifePath.traits.initiative),
-      basis: `생명수 ${r.lifePath.n}`,
+      // 시기 축에서는 마스터 넘버라는 말을 붙이지 않는다.
+      basis: { key: "numerology.life", life: r.lifePath.n, master: false },
     };
   },
   E2: (r) => {
@@ -64,11 +65,11 @@ export const NUMEROLOGY_RULES: Partial<Record<AxisId, Rule>> = {
     const rising = n >= 5 && n <= 9;
     return {
       score: rising ? 2 : n <= 2 ? -2 : -1,
-      basis: `${r.personalYear.year}년 개인년 ${n} ${r.personalYear.number.ko}`,
+      basis: { key: "numerology.personalYear", year: r.personalYear.year, n },
     };
   },
   E3: (r) => ({
     score: clampScore(r.personalYear.number.traits.mobility),
-    basis: `개인년 ${r.personalYear.number.n} ${r.personalYear.number.ko}`,
+    basis: { key: "numerology.personalYear", year: null, n: r.personalYear.number.n },
   }),
 };

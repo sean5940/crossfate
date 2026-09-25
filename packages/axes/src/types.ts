@@ -8,6 +8,8 @@
 
 import type { SystemId } from "@crossfate/engines";
 
+import type { Basis } from "./basis";
+
 export type DomainId = "A" | "B" | "C" | "D" | "E";
 
 export type AxisId =
@@ -53,8 +55,8 @@ export function clampScore(value: number): Score {
 export interface AxisScore {
   system: SystemId;
   score: Score;
-  /** 그 점수의 근거. 예: "정재 2, 편재 0". */
-  basis: string;
+  /** 그 점수의 근거. 값으로 담고 문장은 화면 언어로 짓는다(basis.ts). */
+  basis: Basis;
 }
 
 export type VerdictKind =
