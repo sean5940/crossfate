@@ -26,13 +26,16 @@ import {
   SeenVsReal,
   StatBoard,
 } from "@/components/FortunePanels";
+import { DeleteReading } from "@/components/DeleteReading";
 import { Paywall } from "@/components/Paywall";
 import { BirthPlaceRow } from "@/components/place/BirthPlaceRow";
+import { LuckChapterCard } from "@/components/premium/LuckChapterCard";
 import { LuckReportView } from "@/components/PremiumReports";
 import { ShareBar } from "@/components/ShareBar";
 import { localePath } from "@/i18n/config";
 import { pageContext } from "@/i18n/server";
 import { findPurchase, paymentAdapter } from "@/lib/purchase";
+import { isOwner } from "@/lib/ownership";
 import { getReading } from "@/lib/store";
 import { hasTypeArt } from "@/lib/typeArt";
 
@@ -153,6 +156,11 @@ export default async function ResultPage({ params }: Params) {
             action={unlockReport}
             notice={adapter.notice ? ui.purchase[adapter.notice] : ""}
             live={adapter.live}
+            preview={
+              luckReport.chapters[0] && (
+                <LuckChapterCard chapter={luckReport.chapters[0]} t={ui} />
+              )
+            }
           />
         ))}
 
@@ -193,6 +201,11 @@ export default async function ResultPage({ params }: Params) {
           {t.matchCtaNote}
         </p>
       </div>
+
+      {/* 결과를 만든 브라우저에만 보인다. 링크를 공유받은 사람은 지울 수 없다. */}
+      {(await isOwner(id)) && (
+        <DeleteReading readingId={id} locale={locale} t={ui.deleteReading} />
+      )}
     </main>
   );
 }

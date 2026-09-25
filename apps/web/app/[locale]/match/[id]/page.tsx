@@ -22,11 +22,14 @@ import {
   MatchHero,
   PeopleStrip,
 } from "@/components/MatchPanels";
+import { DeleteReading } from "@/components/DeleteReading";
 import { Paywall } from "@/components/Paywall";
+import { MatchAxisCard } from "@/components/premium/MatchAxisCard";
 import { MatchReportView } from "@/components/PremiumReports";
 import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { pageContext } from "@/i18n/server";
+import { isOwner } from "@/lib/ownership";
 import { findPurchase, paymentAdapter } from "@/lib/purchase";
 import { getMatch, getReading } from "@/lib/store";
 
@@ -79,25 +82,44 @@ export default async function MatchPage({ params }: Params) {
     </>
   );
 
+  // 두 결과 가운데 이 브라우저가 만든 쪽. 초대받아 생일을 넣은 사람은 보통 b 다.
+  // 그 사람은 자기 결과 화면을 거치지 않고 여기로 오므로 여기서도 지울 수 있게 한다.
+  const ownId = (await isOwner(match.b)) ? match.b : (await isOwner(match.a)) ? match.a : null;
+
   const resultLinks = (
-    <div className="mt-14 flex gap-2">
-      <Link
-        href={localePath(locale, `/result/${match.a}`)}
-        className="flex h-12 flex-1 items-center justify-center rounded-full border border-[var(--color-line)] text-[14px] font-semibold"
-      >
-        {fmt(t.resultLink, { name: nameA })}
-      </Link>
-      <Link
-        href={localePath(locale, `/result/${match.b}`)}
-        className="flex h-12 flex-1 items-center justify-center rounded-full border border-[var(--color-line)] text-[14px] font-semibold"
-      >
-        {fmt(t.resultLink, { name: nameB })}
-      </Link>
-    </div>
+    <>
+      <div className="mt-14 flex gap-2">
+        <Link
+          href={localePath(locale, `/result/${match.a}`)}
+          className="flex h-12 flex-1 items-center justify-center rounded-full border border-[var(--color-line)] text-[14px] font-semibold"
+        >
+          {fmt(t.resultLink, { name: nameA })}
+        </Link>
+        <Link
+          href={localePath(locale, `/result/${match.b}`)}
+          className="flex h-12 flex-1 items-center justify-center rounded-full border border-[var(--color-line)] text-[14px] font-semibold"
+        >
+          {fmt(t.resultLink, { name: nameB })}
+        </Link>
+      </div>
+      {ownId && <DeleteReading readingId={ownId} locale={locale} t={ui.deleteReading} />}
+    </>
   );
 
-  // 열기 전에는 두 사람이 각자 어떤 사람인지만 보여준다. 이건 각자의 무료
-  // 결과에서 온 것이라 값을 받을 자리가 아니다.
+  // 상세 리포트는 열기 전에도 계산한다. 첫 축을 결제 화면의 미리보기로 쓴다.
+  const detail = buildMatchReport(
+    [...profile.strengths, ...profile.ordinary, ...profile.frictions, ...profile.neutral],
+    crossA,
+    crossB,
+    readingsA,
+    readingsB,
+    nameA,
+    nameB,
+    locale,
+  );
+
+  // 열기 전에는 두 사람이 각자 어떤 사람인지와 리포트의 한 축만 보여준다.
+  // 두 사람 소개는 각자의 무료 결과에서 온 것이라 값을 받을 자리가 아니다.
   if (!purchase) {
     return (
       <main className="mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20">
@@ -110,23 +132,12 @@ export default async function MatchPage({ params }: Params) {
           action={unlockReport}
           notice={adapter.notice ? ui.purchase[adapter.notice] : ""}
           live={adapter.live}
+          preview={detail.axes[0] && <MatchAxisCard axis={detail.axes[0]} t={ui} />}
         />
         {resultLinks}
       </main>
     );
   }
-
-  // 연 뒤에만 상세 리포트를 계산한다. 열기 전 화면에서는 쓰지 않는다.
-  const detail = buildMatchReport(
-    [...profile.strengths, ...profile.ordinary, ...profile.frictions, ...profile.neutral],
-    crossA,
-    crossB,
-    readingsA,
-    readingsB,
-    nameA,
-    nameB,
-    locale,
-  );
 
   const sections = [
     { items: profile.strengths, title: t.strengthsTitle, intro: t.strengthsIntro },

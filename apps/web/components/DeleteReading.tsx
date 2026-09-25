@@ -1,0 +1,51 @@
+"use client";
+
+import { useActionState } from "react";
+
+import { deleteMyReading, type FormState } from "@/app/actions";
+import type { UiMessages } from "@/i18n/messages";
+
+interface Props {
+  readingId: string;
+  locale: string;
+  t: UiMessages["deleteReading"];
+}
+
+/**
+ * 결과를 만든 사람에게만 보이는 지우기 칸.
+ *
+ * 되돌릴 수 없고 궁합까지 사라지므로 접어 두고, 확인 칸을 체크해야 지운다.
+ */
+export function DeleteReading({ readingId, locale, t }: Props) {
+  const [state, action, pending] = useActionState<FormState, FormData>(deleteMyReading, {});
+
+  return (
+    <details className="mt-10">
+      <summary className="cursor-pointer list-none text-center text-[12px] text-[var(--color-muted)] underline underline-offset-4">
+        {t.summary}
+      </summary>
+      <form
+        action={action}
+        className="mt-4 space-y-3 rounded-2xl border border-[var(--color-line)] bg-[var(--color-ink-soft)] p-5"
+      >
+        <input type="hidden" name="readingId" value={readingId} />
+        <input type="hidden" name="locale" value={locale} />
+        <p className="text-[13px] leading-relaxed text-[var(--color-text)]/85">{t.body}</p>
+        <label className="flex cursor-pointer items-start gap-2 text-[13px]">
+          <input type="checkbox" name="confirm" required className="mt-1 accent-[var(--color-gold)]" />
+          <span>{t.confirm}</span>
+        </label>
+        {state.error && (
+          <p className="text-[13px] text-[var(--color-split)]">{state.error}</p>
+        )}
+        <button
+          type="submit"
+          disabled={pending}
+          className="h-11 w-full rounded-full border border-[var(--color-split)]/60 text-[14px] font-semibold text-[var(--color-split)] disabled:opacity-60"
+        >
+          {pending ? t.pending : t.submit}
+        </button>
+      </form>
+    </details>
+  );
+}

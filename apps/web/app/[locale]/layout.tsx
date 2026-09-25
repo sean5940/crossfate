@@ -5,6 +5,7 @@ import { I18nProvider } from "@/i18n/client";
 import { ENABLED_LOCALES, LOCALE_SETTINGS, localePath } from "@/i18n/config";
 import { pickClientMessages } from "@/i18n/messages";
 import { pageContext } from "@/i18n/server";
+import { CONTACT_EMAIL } from "@/lib/legal";
 
 import "../globals.css";
 
@@ -86,6 +87,12 @@ export default async function RootLayout({
             {ui.footer.disclaimerLine1}
             <br />
             {ui.footer.disclaimerLine2}
+          </p>
+          <p className="mt-2 text-center text-[11px] text-[var(--color-muted)]">
+            {ui.footer.contact}{" "}
+            <a href={`mailto:${CONTACT_EMAIL}`} className="underline underline-offset-4">
+              {CONTACT_EMAIL}
+            </a>
           </p>
         </footer>
       </body>

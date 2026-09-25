@@ -48,6 +48,13 @@ page.on("console", (m) => {
   if (m.type() === "error") consoleErrors.push(m.text());
 });
 page.on("pageerror", (e) => consoleErrors.push(String(e)));
+// 콘솔에는 "리소스 404" 만 찍혀 어느 주소인지 알 수 없다. 주소를 따로 모은다.
+const badResponses = [];
+page.on("response", (r) => {
+  if (r.status() < 400) return;
+  const from = (page.url() || "").replace(BASE, "");
+  badResponses.push(`${r.status()} ${r.url().replace(BASE, "")} (화면 ${from})`);
+});
 
 try {
   console.log("\n[1] 랜딩");
@@ -87,6 +94,13 @@ try {
   const err = page.locator("text=생년월일을 숫자 여덟 자리로");
   await err.waitFor({ timeout: 5000 });
   check("달력에 없는 날짜에 오류를 보여준다", await err.isVisible());
+
+  // 만 14세 미만의 정보로는 결과를 만들지 않는다.
+  await page.fill('input[name="date"]', "20150101");
+  await page.getByRole("button", { name: /네 체계로 보기|계산하는 중/ }).click();
+  const young = page.locator("text=만 14세 미만은 이용할 수 없습니다");
+  await young.waitFor({ timeout: 5000 });
+  check("만 14세 미만이면 결과를 만들지 않는다", await young.isVisible());
 
   console.log("\n[4] 결과 생성");
   await page.fill('input[name="nickname"]', "지민");
@@ -169,7 +183,10 @@ try {
   check("열기 전에도 두 사람은 보인다",
     lockedMatch.includes("지민") && lockedMatch.includes("현우"));
 
-  // 결제 수단이 없는 동안에는 돈을 받지 않고 연다.
+  check("궁합도 한 항목을 미리보기로 보여 준다", lockedMatch.includes("미리보기"));
+
+  // 결제 수단이 없는 동안에는 돈을 받지 않고 연다. 청약철회 확인 칸을 먼저 체크한다.
+  await page.locator('input[name="consent"]').check();
   await page.getByRole("button", { name: /궁합 열어보기|결제하고 열어보기|여는 중/ }).click();
   await page.getByText("두 사람의 결").waitFor({ timeout: 15000 });
 
@@ -274,6 +291,13 @@ try {
     locked.includes("무료로 이미 보신 것"));
   check("청약철회 제한을 미리 알린다",
     locked.includes("청약철회가 제한됩니다"));
+  check("리포트 일부를 미리보기로 보여 준다",
+    locked.includes("미리보기") && locked.includes("이 구간에 할 것"));
+  check("미성년자 취소권과 부가세 포함을 밝힌다",
+    locked.includes("법정대리인") && locked.includes("부가세 포함"));
+  const openButton = page.getByRole("button", { name: /리포트 열어보기|결제하고 열어보기|여는 중/ });
+  check("확인 칸을 체크하기 전에는 열 수 없다", await openButton.isDisabled());
+  await page.locator('input[name="consent"]').check();
   // 결제 수단이 없는 동안 그 사실을 숨기지 않는다.
   check("결제 수단이 없다는 것을 밝힌다",
     locked.includes("아직 결제 수단이 연결되지 않았습니다"));
@@ -313,6 +337,11 @@ try {
   const refund = await page.locator("main").innerText();
   check("사업자 정보가 아직 없다는 것을 밝힌다",
     refund.includes("아직 사업자 등록과"));
+  check("문의 창구를 적는다", refund.includes("contact@crossfate.app"));
+  await page.goto(`${BASE}/legal/privacy`, { waitUntil: "networkidle" });
+  const privacy = await page.locator("main").innerText();
+  check("처리방침에 보관 기간과 국외 이전을 적는다",
+    privacy.includes("3년") && privacy.includes("국외 이전") && privacy.includes("Cloudflare"));
 
   console.log("\n[8-6] 체계 비교와 유형 페이지");
   await page.goto(`${BASE}/compare/saju-vs-thai`, { waitUntil: "networkidle" });
@@ -365,6 +394,7 @@ try {
     (placeBody.match(/출생지\s*[^\n]+/) ?? [])[0] ?? "");
   check("서머타임을 빼고 사주를 봤다고 적는다",
     placeBody.includes("서머타임 1시간을 빼고"));
+  const placeResultUrl = page.url();
 
   console.log("\n[8-3] 접힘 안의 근거");
   // 해설 페이지를 거쳤으니 결과 화면으로 돌아온다. 영역 접힘 안에 축
@@ -380,9 +410,37 @@ try {
   check("펼치면 발언하지 않는 체계도 밝힌다",
     opened.includes("개 체계만 봐요"));
 
+  console.log("\n[8-8] 결과 지우기");
+  // 뉴욕 결과는 이 브라우저가 만들었으니 지울 수 있어야 한다.
+  await page.goto(placeResultUrl, { waitUntil: "networkidle" });
+  await settled(page);
+  await page.getByText("이 결과 지우기").click();
+  await page.locator('input[name="confirm"]').check();
+  await page.getByRole("button", { name: /결과 지우기|지우는 중/ }).click();
+  await page.waitForURL("**/deleted", { timeout: 15000 });
+  check("만든 브라우저에서는 결과를 지울 수 있다",
+    (await page.locator("main").innerText()).includes("결과를 지웠어요"));
+  // 개발 서버는 로딩 화면을 먼저 흘려보내서 없는 결과도 상태 코드가 200 이다.
+  // 그래서 상태 코드가 아니라 화면에 404 가 뜨는지 본다. 일부러 연 404 라
+  // 이때 콘솔에 찍히는 리소스 404 는 오류 검사에서 뺀다.
+  const errorsBeforeGone = consoleErrors.length;
+  await page.goto(placeResultUrl, { waitUntil: "networkidle" });
+  const goneBody = await page.locator("body").innerText();
+  check("지운 결과는 다시 열리지 않는다",
+    goneBody.includes("404") && !goneBody.includes("뉴욕"), goneBody.slice(0, 40));
+  consoleErrors.splice(errorsBeforeGone);
+
+  // 다른 브라우저(쿠키 없음)에서는 지우기 칸이 보이지 않는다.
+  const stranger = await browser.newContext();
+  const strangerPage = await stranger.newPage();
+  await strangerPage.goto(resultUrl, { waitUntil: "networkidle" });
+  check("링크를 받은 사람에게는 지우기 칸이 없다",
+    (await strangerPage.getByText("이 결과 지우기").count()) === 0);
+  await stranger.close();
+
   console.log("\n[9] 콘솔 오류");
   check("브라우저 콘솔에 오류가 없다", consoleErrors.length === 0,
-    consoleErrors.slice(0, 2).join(" | "));
+    [...consoleErrors.slice(0, 2), ...badResponses.slice(0, 4)].join(" | "));
 } catch (e) {
   check("흐름이 끝까지 진행된다", false, String(e).split("\n")[0]);
 } finally {

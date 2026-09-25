@@ -1,6 +1,20 @@
 import { describe, expect, it } from "vitest";
 
-import { parseBirthFields, parseDate, parseTime } from "../parse";
+import { checkAge, parseBirthFields, parseDate, parseTime } from "../parse";
+
+describe("만 14세 미만", () => {
+  const today = new Date("2026-09-25T00:00:00.000Z");
+
+  it("생일이 지나 만 14세가 됐으면 받는다", () => {
+    expect(checkAge("2012-09-25", today)).toBeNull();
+    expect(checkAge("1994-03-15", today)).toBeNull();
+  });
+
+  it("생일이 하루라도 남았으면 만 13세라 받지 않는다", () => {
+    expect(checkAge("2012-09-26", today)).toBe("underAge");
+    expect(checkAge("2020-01-01", today)).toBe("underAge");
+  });
+});
 
 describe("생년월일 파싱", () => {
   it("숫자 여덟 자리를 날짜로 바꾼다", () => {

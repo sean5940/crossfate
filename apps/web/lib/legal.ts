@@ -16,6 +16,12 @@ import { productList, type Locale } from "@crossfate/narrate";
 import { fmt } from "@/i18n/format";
 import { getMessages } from "@/i18n/messages";
 
+/**
+ * 문의 창구. 개인정보 보호법이 처리방침에 적게 하는 연락처라 사업자 등록 전에도
+ * 둔다. Cloudflare Email Routing 으로 운영자 메일함에 넘긴다.
+ */
+export const CONTACT_EMAIL = "contact@crossfate.app";
+
 /** 사업자 정보. 등록을 마치면 채운다. */
 export const BUSINESS = {
   serviceName: "교차운세",
@@ -24,7 +30,6 @@ export const BUSINESS = {
   representative: "",
   registrationNumber: "",
   address: "",
-  email: "",
   paymentProvider: "",
 } as const;
 
@@ -49,14 +54,14 @@ export interface LegalDocument {
 /** 주소에 쓰는 문서 이름. 언어와 상관없이 같다. */
 export const LEGAL_SLUGS = ["terms", "privacy", "refund"] as const;
 
-/** 유료 상품 목록을 본문의 {prices} 자리에 넣는다. */
+/** 유료 상품 목록과 문의 메일을 본문의 {prices}, {email} 자리에 넣는다. */
 export function legalDocs(locale: Locale): LegalDocument[] {
   const prices = productList(locale).map((p) => `${p.name} ${p.priceLabel}`).join(", ");
   return getMessages(locale).legal.map((doc) => ({
     ...doc,
     sections: doc.sections.map((s) => ({
       ...s,
-      paragraphs: s.paragraphs.map((p) => fmt(p, { prices })),
+      paragraphs: s.paragraphs.map((p) => fmt(p, { prices, email: CONTACT_EMAIL })),
     })),
   }));
 }

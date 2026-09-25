@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { createReading } from "@/app/actions";
 import { BirthForm } from "@/components/BirthForm";
+import { localePath } from "@/i18n/config";
 import { rich } from "@/i18n/rich";
 import { pageContext } from "@/i18n/server";
 import { visitorCountry } from "@/lib/geo/visitor";
@@ -44,8 +46,15 @@ export default async function BirthPage({ params }: Params) {
         ))}
       </ul>
 
+      {/* 받는 항목과 목적과 보관 기간과 해외 보관 사실을 넣기 전에 알린다. */}
       <p className="mt-5 rounded-xl border border-[var(--color-line)] bg-[var(--color-ink-soft)] px-4 py-3 text-[12px] leading-relaxed text-[var(--color-muted)]">
-        {t.privacyNote}
+        {t.privacyNote}{" "}
+        <Link
+          href={localePath(locale, "/legal/privacy")}
+          className="text-[var(--color-gold)] underline underline-offset-4"
+        >
+          {t.privacyLink}
+        </Link>
       </p>
 
       <BirthForm action={createReading} submitLabel={t.submit} defaultCountry={country} />

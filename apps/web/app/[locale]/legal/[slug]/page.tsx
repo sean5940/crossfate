@@ -5,7 +5,14 @@ import { notFound } from "next/navigation";
 import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { pageContext } from "@/i18n/server";
-import { BUSINESS, LEGAL_SLUGS, businessReady, findLegal, legalDocs } from "@/lib/legal";
+import {
+  BUSINESS,
+  CONTACT_EMAIL,
+  LEGAL_SLUGS,
+  businessReady,
+  findLegal,
+  legalDocs,
+} from "@/lib/legal";
 
 type Params = { params: Promise<{ locale: string; slug: string }> };
 
@@ -33,7 +40,6 @@ export default async function LegalPage({ params }: Params) {
     { label: t.representative, value: BUSINESS.representative },
     { label: t.registrationNumber, value: BUSINESS.registrationNumber },
     { label: t.address, value: BUSINESS.address },
-    { label: t.email, value: BUSINESS.email },
   ];
 
   return (
@@ -88,6 +94,13 @@ export default async function LegalPage({ params }: Params) {
             {t.businessPending}
           </p>
         )}
+        {/* 사업자 등록 전에도 문의 창구는 늘 보인다. 처리방침 필수 항목이다. */}
+        <p className="mt-3 text-[13px]">
+          <span className="text-[var(--color-muted)]">{t.email}</span>{" "}
+          <a href={`mailto:${CONTACT_EMAIL}`} className="text-[var(--color-gold)] underline underline-offset-4">
+            {CONTACT_EMAIL}
+          </a>
+        </p>
       </section>
 
       <nav className="mt-10 flex flex-wrap gap-x-4 gap-y-2 text-[13px]">

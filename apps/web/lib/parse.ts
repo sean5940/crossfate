@@ -71,7 +71,32 @@ export function parseTime(raw: string): string | null {
 }
 
 /** 잘못된 입력의 종류. 화면이 언어에 맞는 문장으로 바꿔 보여 준다. */
-export type ParseError = "badDate" | "noLeapMonth" | "badLunarDate" | "badTime" | "badPlace";
+export type ParseError =
+  | "badDate"
+  | "noLeapMonth"
+  | "badLunarDate"
+  | "badTime"
+  | "badPlace"
+  | "underAge";
+
+/** 결과를 만들지 않는 나이. 개인정보 보호법 제22조의2 가 법정대리인 동의를 요구하는 나이다. */
+export const MIN_AGE = 14;
+
+/**
+ * 만 나이가 기준에 못 미치면 `underAge` 를 돌려준다.
+ *
+ * 만 14세 미만의 정보는 법정대리인 동의와 확인 절차 없이 다루지 않기로 했다.
+ * 저장하기 전에 걸러서 결과를 만들지 않는다. 날짜는 양력 `YYYY-MM-DD` 다.
+ */
+export function checkAge(date: string, today: Date = new Date()): ParseError | null {
+  const [y, m, d] = date.split("-").map(Number);
+  const ty = today.getUTCFullYear();
+  const tm = today.getUTCMonth() + 1;
+  const td = today.getUTCDate();
+  const hadBirthday = tm > m! || (tm === m! && td >= d!);
+  const age = ty - y! - (hadBirthday ? 0 : 1);
+  return age < MIN_AGE ? "underAge" : null;
+}
 
 export type ParseResult =
   | { ok: true; input: BirthInput }
