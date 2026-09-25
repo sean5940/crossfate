@@ -8,7 +8,7 @@ import { COPY_BOOK } from "../copy";
 import { domainCopy, domainNuance } from "../domainCopy";
 import { emblemFor } from "../emblem";
 import { hasFinalConsonant, withJosa } from "../josa";
-import { narrateMatch } from "../matchCopy";
+import { MATCH_COPY, MATCH_TITLE, matchTier, narrateMatch } from "../matchCopy";
 import {
   FALLBACK_NAMES,
   buildMatchProfile,
@@ -130,7 +130,8 @@ describe("궁합 서술", () => {
   it("자기 자신과의 궁합이면 상보형은 낮게 나온다", () => {
     const items = matchOf(SAMPLES[0]!, SAMPLES[0]!);
     const m1 = items.find((n) => n.item.def.id === "M1")!;
-    expect(m1.headline).toContain("닮았습니다");
+    expect(matchTier(m1.item)).toBe("low");
+    expect(m1.headline).toContain("닮았");
   });
 
   it("맥락형 축에는 좋고 나쁨을 말하지 않는다", () => {
@@ -508,6 +509,31 @@ describe("AI 투 문구", () => {
         c.points.forEach((p, i) => out.push([`${d}${avg} ${i}`, p]));
       }
       out.push([`${d} nuance`, domainNuance(d)]);
+    }
+    for (const [id, set] of Object.entries(MATCH_COPY)) {
+      out.push([`${id} title`, MATCH_TITLE[id]!]);
+      for (const tier of ["high", "mid", "low"] as const) {
+        const c = set[tier];
+        out.push(
+          [`${id} ${tier} headline`, c.headline],
+          [`${id} ${tier} body`, c.body],
+          [`${id} ${tier} advice`, c.advice],
+        );
+      }
+    }
+    // 총평과 조언은 두 사람 조합에 따라 문장이 달라지니 표본 짝을 모두 돌린다.
+    for (const x of SAMPLES) {
+      for (const y of SAMPLES) {
+        const cx = crossRead(computeAll(x, FIXED_NOW));
+        const cy = crossRead(computeAll(y, FIXED_NOW));
+        const m = buildMatchProfile(
+          matchRead(cx, cy),
+          { name: "지민", profile: buildProfile(cx, "지민") },
+          { name: "현우", profile: buildProfile(cy, "현우") },
+        );
+        out.push([`${x.date}x${y.date} summary`, m.summary]);
+        m.advice.forEach((a, i) => out.push([`${x.date}x${y.date} advice ${i}`, a]));
+      }
     }
     return out;
   }

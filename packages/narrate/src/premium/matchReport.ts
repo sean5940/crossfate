@@ -72,11 +72,11 @@ const WORDS: Partial<Record<AxisId, string>> = {
   D4: "바쁜 시기에는 서로에게 기대하는 정도를 낮춰 잡기로 미리 정해두세요.",
 };
 
-// "판정"은 내부 용어라 겉에 쓰지 않는다. 같든 다르든 좋고 나쁨이 없는 축이다.
+// "판정", "축"은 내부 용어라 겉에 쓰지 않는다. 궁합 카드와 같은 말을 쓴다.
 const KIND_LABEL: Record<string, string> = {
-  convergent: "같아야 좋은 축",
-  complementary: "달라야 좋은 축",
-  contextual: "정답이 없는 축",
+  convergent: "같을수록 좋은 것",
+  complementary: "다를수록 좋은 것",
+  contextual: "정답이 없는 것",
 };
 
 /** 두 사람이 한 축에서 각각 어느 쪽에 서 있는지 본다. */
@@ -167,7 +167,8 @@ export function buildMatchReport(
     // 궁합 축은 개인 소축에서 파생하므로 첫 번째 근거 축을 대표로 쓴다.
     const source = n.item.def.sources[0]!;
     return {
-      label: n.item.def.label,
+      // 무료 궁합 카드와 같은 생활어 제목을 쓴다.
+      label: n.title,
       kind: KIND_LABEL[n.item.def.kind] ?? "",
       stance: stanceOf(source, crossA, crossB, nameA, nameB),
       daily: DAILY[source] ?? COPY_BOOK[source].about,

@@ -9,7 +9,12 @@
 import type { MatchReading, MatchVerdict } from "@crossfate/match";
 
 import { withJosa } from "./josa";
-import { matchTier, narrateMatch, type MatchNarrative } from "./matchCopy";
+import {
+  MATCH_TOPIC,
+  matchTier,
+  narrateMatch,
+  type MatchNarrative,
+} from "./matchCopy";
 import type { Profile } from "./profile";
 
 /**
@@ -88,28 +93,36 @@ export function combineTitle(a: string, b: string): string {
   return nounA === nounB ? `닮은 ${nounA}` : `${withJosa(nounA, "과")} ${nounB}`;
 }
 
-/** 점수와 자리 수에 맞춰 총평을 짓는다. */
+/**
+ * 점수와 부딪히는 자리에 맞춰 총평을 짓는다.
+ *
+ * 예전 총평은 모두 "~의 만남입니다"로 시작해 "다만", "~에 달렸습니다"로
+ * 끝났다. 궁합을 보러 온 사람에게 답을 주지 않는 말투였다. 이제는 두 사람이
+ * 어떤 사이인지 한 줄로 말한다. 그리고 가장 크게 부딪히는 자리를 짚어
+ * 무엇부터 하면 되는지 적는다.
+ */
 function summarize(
   score: number,
   strengths: number,
   frictions: number,
   title: string,
+  topFriction: string | undefined,
 ): string {
-  const head = `${title}의 만남입니다.`;
+  const topic = (topFriction && MATCH_TOPIC[topFriction]) || "사는 방식";
 
   if (frictions === 0) {
-    return `${head} 부딪히는 자리가 거의 없어 편하게 흘러가는 조합이에요. 다만 편한 만큼 서로에게 무뎌지기도 쉬우니, 챙기는 일을 미루지 않는 편이 좋습니다.`;
+    return `${title}, 싸울 거리가 별로 없는 사이예요. 너무 편해서 기념일 선물을 전날 밤에 고르게 되는 것만 조심하면 돼요.`;
   }
   if (strengths === 0) {
-    return `${head} 맞춰야 할 자리가 여러 곳이라 초반에 품이 듭니다. 대신 한 번 규칙을 정해두면 그 뒤로는 크게 흔들리지 않는 관계예요.`;
+    return `${title}, 처음엔 맞춰야 할 게 많은 사이예요. ${topic}부터 하나씩 정해 두면 그다음부터는 잘 안 흔들려요.`;
   }
   if (score >= 72) {
-    return `${head} 맞는 자리가 ${strengths}곳, 손봐야 할 자리가 ${frictions}곳입니다. 큰 틀에서 잘 맞으니 어긋나는 지점만 미리 정리해두면 오래 갑니다.`;
+    return `${title}, 큰 틀에서 잘 맞는 사이예요. 제일 걸리는 건 ${topic}인데 그것만 미리 얘기해 두면 오래 가요.`;
   }
   if (score >= 58) {
-    return `${head} 맞는 자리와 어긋나는 자리가 비슷하게 섞여 있어요. 어느 쪽으로 갈지는 타고난 것보다 서로 어떻게 맞춰가느냐에 달렸습니다.`;
+    return `${title}, 잘 맞는 데와 부딪히는 데가 반반인 사이예요. 특히 ${topic}에서 자주 부딪힐 테니 그것부터 둘이 정해 두세요.`;
   }
-  return `${head} 손봐야 할 자리가 ${frictions}곳으로 적지 않습니다. 다만 어긋난다는 게 안 맞는다는 뜻은 아니에요. 어디가 어긋나는지 알고 있으면 대부분 넘어갑니다.`;
+  return `${title}, 부딪힐 데가 ${frictions}군데인 사이예요. 처음 몇 달은 자주 다투게 될 거예요. ${topic}에서 제일 크게 갈리니 그것부터 규칙을 정해 두세요.`;
 }
 
 export function buildMatchProfile(
@@ -139,7 +152,14 @@ export function buildMatchProfile(
     score,
     grade: gradeOf(score),
     title,
-    summary: summarize(score, strengths.length, frictions.length, title),
+    // frictions 는 가장 크게 부딪히는 것부터 늘어서 있다.
+    summary: summarize(
+      score,
+      strengths.length,
+      frictions.length,
+      title,
+      frictions[0]?.item.def.id,
+    ),
     strengths,
     ordinary,
     frictions,
