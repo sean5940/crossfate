@@ -138,7 +138,7 @@ describe("폼 전체 파싱", () => {
       date: "20240301", time: "", unknownTime: true, calendar: "lunar", leapMonth: true,
     });
     expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.error).toContain("윤달");
+    if (!r.ok) expect(r.error).toBe("noLeapMonth");
   });
 
   it("양력을 고르면 그대로 둔다", () => {
@@ -156,12 +156,12 @@ describe("폼 전체 파싱", () => {
   it("날짜가 틀리면 이유를 알려준다", () => {
     const r = parseBirthFields({ date: "19940230", time: "", unknownTime: false });
     expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.error).toContain("생년월일");
+    if (!r.ok) expect(r.error).toBe("badDate");
   });
 
   it("시간이 틀리면 이유를 알려준다", () => {
     const r = parseBirthFields({ date: "19940315", time: "2599", unknownTime: false });
     expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.error).toContain("시간");
+    if (!r.ok) expect(r.error).toBe("badTime");
   });
 });

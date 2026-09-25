@@ -5,6 +5,7 @@ import { useActionState } from "react";
 import type { Product } from "@crossfate/narrate";
 
 import type { FormState } from "@/app/actions";
+import { useI18n } from "@/i18n/client";
 
 import { LoadingScreen } from "./LoadingScreen";
 
@@ -12,7 +13,7 @@ interface Props {
   product: Product;
   targetId: string;
   action: (prev: FormState, formData: FormData) => Promise<FormState>;
-  /** 결제가 실제로 이뤄지지 않는 동안 사용자에게 밝힐 것. */
+  /** 결제가 실제로 이뤄지지 않는 동안 사용자에게 밝힐 것. 없으면 빈 문자열. */
   notice: string;
   live: boolean;
 }
@@ -24,6 +25,8 @@ interface Props {
  * 사는 쪽도 사지 않는 쪽도 손해 봤다고 느끼지 않는다.
  */
 export function Paywall({ product, targetId, action, notice, live }: Props) {
+  const { locale, t: messages } = useI18n();
+  const t = messages.paywall;
   const [state, formAction, pending] = useActionState<FormState, FormData>(
     action,
     {},
@@ -59,7 +62,7 @@ export function Paywall({ product, targetId, action, notice, live }: Props) {
         {/* 무료로 이미 본 것을 숨기지 않는다. */}
         <details className="mt-4">
           <summary className="cursor-pointer list-none text-[12px] text-[var(--color-muted)] underline underline-offset-4">
-            무료로 이미 보신 것
+            {t.freeAlready}
           </summary>
           <ul className="mt-2 space-y-1">
             {product.freeAlready.map((item) => (
@@ -72,18 +75,19 @@ export function Paywall({ product, targetId, action, notice, live }: Props) {
       </div>
 
       <div className="border-t border-[var(--color-line)] px-6 py-5">
-        {!live && (
+        {!live && notice && (
           <p className="mb-4 rounded-xl border border-[var(--color-majority)]/30 bg-[var(--color-majority)]/10 px-4 py-3 text-[12px] leading-relaxed text-[var(--color-majority)]">
             {notice}
           </p>
         )}
 
         <form action={formAction}>
+          <input type="hidden" name="locale" value={locale} />
           <input type="hidden" name="productId" value={product.id} />
           <input type="hidden" name="targetId" value={targetId} />
 
           <div className="flex items-baseline justify-between">
-            <span className="text-[13px] text-[var(--color-muted)]">결제 금액</span>
+            <span className="text-[13px] text-[var(--color-muted)]">{t.amount}</span>
             <span className="font-display text-xl font-bold text-[var(--color-gold)]">
               {product.priceLabel}
             </span>
@@ -100,14 +104,14 @@ export function Paywall({ product, targetId, action, notice, live }: Props) {
             disabled={pending}
             className="mt-4 flex h-14 w-full items-center justify-center rounded-full bg-[var(--color-gold)] text-lg font-semibold text-[var(--color-ink)] transition-transform active:scale-[0.98] disabled:opacity-60"
           >
-            {pending ? "여는 중" : live ? "결제하고 열어보기" : product.unlockLabel}
+            {pending ? t.pending : live ? t.payAndOpen : product.unlockLabel}
           </button>
         </form>
 
         <p className="mt-3 text-center text-[11px] leading-relaxed text-[var(--color-muted)]">
           {product.delivery}
           <br />
-          디지털 콘텐츠 특성상 열람 후에는 청약철회가 제한됩니다.
+          {t.withdrawalNote}
         </p>
       </div>
     </section>

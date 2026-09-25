@@ -5,7 +5,12 @@ import { notFound } from "next/navigation";
 import { TYPE_NAMES, domainCopy, emblemFor } from "@crossfate/narrate";
 
 import { TypeArt } from "@/components/TypeArt";
+import { localePath } from "@/i18n/config";
+import { fmt } from "@/i18n/format";
+import { pageContext } from "@/i18n/server";
 import { hasTypeArt } from "@/lib/typeArt";
+
+type Params = { params: Promise<{ locale: string; slug: string }> };
 
 /** 이름을 주소에 넣을 수 있는 형태로 바꾼다. */
 function toSlug(name: string): string {
@@ -30,18 +35,17 @@ export function generateStaticParams() {
   return Object.values(TYPE_NAMES).map((t) => ({ slug: toSlug(t.name) }));
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}): Promise<Metadata> {
-  const { slug } = await params;
-  const found = findByName(fromSlug(slug));
-  if (!found) return { title: "찾을 수 없는 유형 - 교차운세" };
+export async function generateMetadata({ params }: Params): Promise<Metadata> {
+  const { ui } = await pageContext(params);
+  const found = findByName(fromSlug((await params).slug));
+  if (!found) return { title: ui.typePage.notFoundTitle };
 
   return {
-    title: `${found.type.name} - 교차운세 유형`,
-    description: `${found.type.blurb}. ${found.type.name} 유형의 성격, 재물운, 애정운, 직업운을 적었어요.`,
+    title: fmt(ui.typePage.metaTitle, { name: found.type.name }),
+    description: fmt(ui.typePage.metaDescription, {
+      name: found.type.name,
+      blurb: found.type.blurb,
+    }),
   };
 }
 
@@ -53,13 +57,10 @@ const DOMAIN_ORDER = [
   { id: "E" as const, pick: "timing" as const, positive: "만기" },
 ];
 
-export default async function TypePage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
-  const { slug } = await params;
-  const found = findByName(fromSlug(slug));
+export default async function TypePage({ params }: Params) {
+  const { locale, ui } = await pageContext(params);
+  const t = ui.typePage;
+  const found = findByName(fromSlug((await params).slug));
   if (!found) notFound();
 
   // 축 방향이 정해져 있으므로 그 유형이 받게 될 문단을 그대로 보여준다.
@@ -71,13 +72,13 @@ export default async function TypePage({
   return (
     <main className="mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20">
       <Link
-        href="/"
+        href={localePath(locale, "/")}
         className="font-display text-xs tracking-[0.35em] text-[var(--color-gold)]/70"
       >
         CROSSFATE
       </Link>
 
-      <p className="mt-4 text-[13px] text-[var(--color-muted)]">교차운세 유형</p>
+      <p className="mt-4 text-[13px] text-[var(--color-muted)]">{t.eyebrow}</p>
 
       <div className="mt-5 flex justify-center">
         <TypeArt
@@ -126,20 +127,18 @@ export default async function TypePage({
       {/* 이 페이지는 유형의 큰 틀만 보여준다. 개인 결과는 훨씬 잘게 갈린다. */}
       <section className="mt-12 rounded-2xl border border-[var(--color-gold)]/25 bg-[var(--color-gold)]/8 p-5">
         <p className="text-[15px] leading-relaxed">
-          여기 적힌 건 {found.type.name} 유형의 큰 틀이에요. 생년월일을 넣으면
-          같은 유형 안에서도 사람마다 갈리는 부분까지 나와요. 인생의 흐름과
-          행운의 색도 함께 볼 수 있어요.
+          {fmt(t.note, { name: found.type.name })}
         </p>
         <Link
-          href="/birth"
+          href={localePath(locale, "/birth")}
           className="mt-4 flex h-12 items-center justify-center rounded-full bg-[var(--color-gold)] text-[15px] font-semibold text-[var(--color-ink)]"
         >
-          내 유형 확인하기
+          {t.cta}
         </Link>
       </section>
 
       <section className="mt-12">
-        <h2 className="font-display text-2xl font-bold">다른 유형</h2>
+        <h2 className="font-display text-2xl font-bold">{t.othersTitle}</h2>
         <ul className="mt-4 grid grid-cols-2 gap-2.5">
           {Object.values(TYPE_NAMES)
             .filter((t) => t.name !== found.type.name)
@@ -147,7 +146,7 @@ export default async function TypePage({
             .map((t) => (
               <li key={t.name}>
                 <Link
-                  href={`/type/${toSlug(t.name)}`}
+                  href={localePath(locale, `/type/${toSlug(t.name)}`)}
                   className="block h-full rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] px-4 py-3.5"
                 >
                   <p className="font-display text-[14px] font-bold text-[var(--color-gold-soft)]">

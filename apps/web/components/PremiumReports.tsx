@@ -1,16 +1,19 @@
 import type { LuckReport, MatchReport } from "@crossfate/narrate";
 
+import { fmt } from "@/i18n/format";
+import type { UiMessages } from "@/i18n/messages";
+
+type T = UiMessages;
+
 /** 결제하지 않은 사람에게도 보이는 표시. 무엇을 산 것인지 알려준다. */
-function PaidBadge({ settled }: { settled: boolean }) {
+function PaidBadge({ settled, t }: { settled: boolean; t: T["premium"] }) {
   return (
     <div className="flex items-center gap-2">
       <span className="rounded-full bg-[var(--color-gold)]/15 px-2.5 py-1 text-[11px] font-semibold text-[var(--color-gold)]">
-        상세 리포트
+        {t.badge}
       </span>
       {!settled && (
-        <span className="text-[11px] text-[var(--color-muted)]">
-          결제 수단 연결 전이라 값을 받지 않았습니다
-        </span>
+        <span className="text-[11px] text-[var(--color-muted)]">{t.unsettled}</span>
       )}
     </div>
   );
@@ -20,16 +23,18 @@ function PaidBadge({ settled }: { settled: boolean }) {
 export function LuckReportView({
   report,
   settled,
+  t,
 }: {
   report: LuckReport;
   settled: boolean;
+  t: T;
 }) {
+  const p = t.premium;
+
   return (
     <section className="mt-12">
-      <PaidBadge settled={settled} />
-      <h2 className="mt-3 font-display text-2xl font-bold">
-        열 해 단위 흐름 상세
-      </h2>
+      <PaidBadge settled={settled} t={p} />
+      <h2 className="mt-3 font-display text-2xl font-bold">{p.luckTitle}</h2>
 
       {report.now && (
         <p className="mt-4 rounded-2xl border border-[var(--color-gold)]/25 bg-[var(--color-gold)]/8 px-5 py-4 text-[15px] leading-relaxed">
@@ -49,11 +54,11 @@ export function LuckReportView({
           >
             <div className="flex items-baseline gap-2">
               <span className="font-display text-[16px] font-bold tabular-nums text-[var(--color-gold-soft)]">
-                {c.fromAge}~{c.toAge}세
+                {fmt(t.fortune.ageRange, { from: c.fromAge, to: c.toAge })}
               </span>
               {c.current && (
                 <span className="rounded-full bg-[var(--color-gold)]/20 px-2 py-0.5 text-[11px] font-semibold text-[var(--color-gold)]">
-                  지금
+                  {t.fortune.now}
                 </span>
               )}
             </div>
@@ -62,9 +67,9 @@ export function LuckReportView({
 
             <dl className="mt-4 space-y-2.5">
               {[
-                { label: "재물", value: c.wealth },
-                { label: "관계", value: c.relation },
-                { label: "일", value: c.work },
+                { label: p.wealth, value: c.wealth },
+                { label: p.relation, value: c.relation },
+                { label: p.work, value: c.work },
               ].map((row) => (
                 <div key={row.label} className="flex gap-3">
                   <dt className="w-8 shrink-0 text-[12px] font-semibold text-[var(--color-gold)]/80">
@@ -80,13 +85,13 @@ export function LuckReportView({
             <div className="mt-4 grid gap-2 sm:grid-cols-2">
               <div className="rounded-xl bg-[var(--color-ink-soft)] px-4 py-3">
                 <p className="text-[11px] font-semibold text-[var(--color-consensus)]">
-                  이 구간에 할 것
+                  {p.todo}
                 </p>
                 <p className="mt-1 text-[13px] leading-relaxed">{c.todo}</p>
               </div>
               <div className="rounded-xl bg-[var(--color-ink-soft)] px-4 py-3">
                 <p className="text-[11px] font-semibold text-[var(--color-split)]">
-                  미룰 것
+                  {p.avoid}
                 </p>
                 <p className="mt-1 text-[13px] leading-relaxed">{c.avoid}</p>
               </div>
@@ -97,17 +102,17 @@ export function LuckReportView({
 
       {report.turningPoints.length > 0 && (
         <div className="mt-8">
-          <h3 className="font-display text-xl font-bold">흐름이 바뀌는 자리</h3>
+          <h3 className="font-display text-xl font-bold">{p.turningTitle}</h3>
           <ul className="mt-4 space-y-2.5">
-            {report.turningPoints.map((t) => (
+            {report.turningPoints.map((tp) => (
               <li
-                key={t.age}
+                key={tp.age}
                 className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] px-4 py-3.5"
               >
                 <p className="font-display text-[15px] font-bold text-[var(--color-gold-soft)]">
-                  {t.age}세 무렵
+                  {fmt(p.turningAge, { age: tp.age })}
                 </p>
-                <p className="mt-1.5 text-[14px] leading-relaxed">{t.note}</p>
+                <p className="mt-1.5 text-[14px] leading-relaxed">{tp.note}</p>
               </li>
             ))}
           </ul>
@@ -121,19 +126,23 @@ export function LuckReportView({
 export function MatchReportView({
   report,
   settled,
+  t,
 }: {
   report: MatchReport;
   settled: boolean;
+  t: T;
 }) {
+  const p = t.premium;
+
   return (
     <section className="mt-12">
-      <PaidBadge settled={settled} />
-      <h2 className="mt-3 font-display text-2xl font-bold">궁합 상세</h2>
+      <PaidBadge settled={settled} t={p} />
+      <h2 className="mt-3 font-display text-2xl font-bold">{p.matchTitle}</h2>
 
       {report.timing && (
         <div className="mt-5 rounded-2xl border border-[var(--color-gold)]/25 bg-[var(--color-gold)]/8 p-5">
           <p className="text-[11px] font-semibold tracking-wider text-[var(--color-gold)]">
-            두 사람의 시기
+            {p.timing}
           </p>
           <p className="mt-2 text-[15px] leading-relaxed">{report.timing}</p>
         </div>
@@ -171,7 +180,7 @@ export function MatchReportView({
 
             <div className="mt-3 rounded-xl border border-[var(--color-line)] px-4 py-3">
               <p className="text-[11px] font-semibold tracking-wider text-[var(--color-muted)]">
-                이럴 때 할 말
+                {p.words}
               </p>
               <p className="mt-1 text-[14px] leading-relaxed">{a.words}</p>
             </div>
@@ -181,14 +190,14 @@ export function MatchReportView({
 
       {report.shared && (
         <div className="mt-8 rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-5">
-          <h3 className="font-display text-lg font-bold">함께 맞는 것</h3>
+          <h3 className="font-display text-lg font-bold">{p.sharedTitle}</h3>
           <dl className="mt-3 space-y-2">
             <div className="flex gap-3">
-              <dt className="w-12 shrink-0 text-[12px] text-[var(--color-muted)]">색</dt>
+              <dt className="w-12 shrink-0 text-[12px] text-[var(--color-muted)]">{p.color}</dt>
               <dd className="text-[14px]">{report.shared.color}</dd>
             </div>
             <div className="flex gap-3">
-              <dt className="w-12 shrink-0 text-[12px] text-[var(--color-muted)]">방향</dt>
+              <dt className="w-12 shrink-0 text-[12px] text-[var(--color-muted)]">{p.direction}</dt>
               <dd className="text-[14px]">{report.shared.direction}</dd>
             </div>
           </dl>

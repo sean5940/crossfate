@@ -1,31 +1,29 @@
 import { SYSTEM_LABELS, type SystemId } from "@crossfate/engines";
 import type { MatchNarrative } from "@crossfate/narrate";
 
-// "판정", "축"은 내부 용어라 겉에 쓰지 않는다.
-const KIND_LABEL: Record<string, string> = {
-  convergent: "같을수록 좋은 것",
-  complementary: "다를수록 좋은 것",
-  contextual: "정답이 없는 것",
-};
+import type { UiMessages } from "@/i18n/messages";
 
 /*
  * 배지는 두 사람이 잘 맞는지가 아니라 네 체계가 서로 동의하는지를 뜻한다.
  * "일치" 라고만 쓰면 옆의 문장과 충돌해서 읽는 사람이 헷갈린다.
+ * 이름은 문구 사전 match.verdict 아래에 있다. "판정", "축"은 내부 용어라
+ * 겉에 쓰지 않는다.
  */
-const VERDICT_STYLE: Record<string, { label: string; badge: string; dot: string }> = {
-  split: { label: "체계 갈림", badge: "bg-[var(--color-split)]/15 text-[var(--color-split)]", dot: "var(--color-split)" },
-  majority: { label: "대체로 합의", badge: "bg-[var(--color-majority)]/15 text-[var(--color-majority)]", dot: "var(--color-majority)" },
-  consensus: { label: "체계 합의", badge: "bg-[var(--color-consensus)]/15 text-[var(--color-consensus)]", dot: "var(--color-consensus)" },
-  none: { label: "판단 유보", badge: "bg-white/5 text-[var(--color-muted)]", dot: "var(--color-muted)" },
+const VERDICT_STYLE: Record<string, { badge: string; dot: string }> = {
+  split: { badge: "bg-[var(--color-split)]/15 text-[var(--color-split)]", dot: "var(--color-split)" },
+  majority: { badge: "bg-[var(--color-majority)]/15 text-[var(--color-majority)]", dot: "var(--color-majority)" },
+  consensus: { badge: "bg-[var(--color-consensus)]/15 text-[var(--color-consensus)]", dot: "var(--color-consensus)" },
+  none: { badge: "bg-white/5 text-[var(--color-muted)]", dot: "var(--color-muted)" },
 };
 
 function toPercent(score: number): number {
   return ((score + 2) / 4) * 100;
 }
 
-export function MatchCard({ item }: { item: MatchNarrative }) {
+export function MatchCard({ item, t }: { item: MatchNarrative; t: UiMessages }) {
   const { def, verdict, scored } = item.item;
   const style = VERDICT_STYLE[verdict.kind]!;
+  const kind = t.match.kind[def.kind as keyof typeof t.match.kind];
 
   return (
     <article className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-5">
@@ -34,7 +32,7 @@ export function MatchCard({ item }: { item: MatchNarrative }) {
           {/* 축 이름("기질 결합") 대신 생활어 제목을 쓴다. */}
           <h3 className="font-display text-lg font-bold">{item.title}</h3>
           <p className="mt-1 text-[11px] text-[var(--color-gold)]/70">
-            {KIND_LABEL[def.kind]}
+            {kind}
           </p>
         </div>
       </header>
@@ -47,7 +45,7 @@ export function MatchCard({ item }: { item: MatchNarrative }) {
 
       <div className="mt-3 rounded-xl bg-[var(--color-ink-soft)] px-4 py-3">
         <p className="text-[11px] font-semibold tracking-wider text-[var(--color-muted)]">
-          이렇게 해보세요
+          {t.match.tryThis}
         </p>
         <p className="mt-1 text-[14px] leading-relaxed">{item.advice}</p>
       </div>
@@ -56,7 +54,7 @@ export function MatchCard({ item }: { item: MatchNarrative }) {
       {scored && (
         <details className="mt-4">
           <summary className="cursor-pointer list-none text-[11px] text-[var(--color-muted)] underline underline-offset-4">
-            어떻게 이런 판단이 나왔나요
+            {t.verdict.howSummary}
           </summary>
           <div className="mt-3 space-y-2">
             {item.systemLines.length > 0 && (

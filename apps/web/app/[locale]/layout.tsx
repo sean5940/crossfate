@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 
-import { ENABLED_LOCALES, LOCALE_SETTINGS, isEnabledLocale } from "@/i18n/config";
+import { I18nProvider } from "@/i18n/client";
+import { ENABLED_LOCALES, LOCALE_SETTINGS, localePath } from "@/i18n/config";
+import { pickClientMessages } from "@/i18n/messages";
+import { pageContext } from "@/i18n/server";
 
 import "../globals.css";
 
@@ -18,12 +20,18 @@ export function generateStaticParams() {
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title: "교차운세 - 네 체계가 한 사람을 읽습니다",
-  description:
-    "생년월일 하나를 사주, 태국 점성술, 서양 점성술, 수비학에 통과시켜 나란히 봅니다. 체계들이 엇갈리면 엇갈린다고 말합니다.",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { ui } = await pageContext(params);
+  return {
+    metadataBase: new URL(siteUrl),
+    title: ui.meta.siteTitle,
+    description: ui.meta.siteDescription,
+  };
+}
 
 export default async function RootLayout({
   children,
@@ -32,10 +40,10 @@ export default async function RootLayout({
   children: React.ReactNode;
   params: Promise<{ locale: string }>;
 }>) {
-  // 꺼진 언어나 없는 언어 접두어는 여기서 막는다.
-  const { locale } = await params;
-  if (!isEnabledLocale(locale)) notFound();
+  // 꺼진 언어나 없는 언어 접두어는 pageContext 가 404 로 보낸다.
+  const { locale, ui } = await pageContext(params);
   const setting = LOCALE_SETTINGS[locale];
+  const href = (path: string) => localePath(locale, path);
 
   return (
     <html lang={setting.lang} dir={setting.dir}>
@@ -52,30 +60,32 @@ export default async function RootLayout({
         />
       </head>
       <body className="antialiased">
-        {children}
+        <I18nProvider locale={locale} messages={pickClientMessages(ui)}>
+          {children}
+        </I18nProvider>
         <footer className="mx-auto mt-16 max-w-2xl px-6 pb-12">
           <div className="thin-rule mb-6" />
           <nav className="flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs text-[var(--color-muted)]">
-            <Link href="/" className="hover:text-[var(--color-gold)]">
-              처음으로
+            <Link href={href("/")} className="hover:text-[var(--color-gold)]">
+              {ui.footer.home}
             </Link>
-            <Link href="/birth" className="hover:text-[var(--color-gold)]">
-              내 운세 보기
+            <Link href={href("/birth")} className="hover:text-[var(--color-gold)]">
+              {ui.footer.birth}
             </Link>
-            <Link href="/legal/terms" className="hover:text-[var(--color-gold)]">
-              이용약관
+            <Link href={href("/legal/terms")} className="hover:text-[var(--color-gold)]">
+              {ui.footer.terms}
             </Link>
-            <Link href="/legal/privacy" className="hover:text-[var(--color-gold)]">
-              개인정보처리방침
+            <Link href={href("/legal/privacy")} className="hover:text-[var(--color-gold)]">
+              {ui.footer.privacy}
             </Link>
-            <Link href="/legal/refund" className="hover:text-[var(--color-gold)]">
-              취소·환불 정책
+            <Link href={href("/legal/refund")} className="hover:text-[var(--color-gold)]">
+              {ui.footer.refund}
             </Link>
           </nav>
           <p className="mt-4 text-center text-[11px] leading-relaxed text-[var(--color-muted)]">
-            오락 목적 콘텐츠입니다. 점술의 적중 여부는 검증 대상이 아니며,
+            {ui.footer.disclaimerLine1}
             <br />
-            각 판정의 근거로 삼은 전통 해석을 화면에 함께 밝힙니다.
+            {ui.footer.disclaimerLine2}
           </p>
         </footer>
       </body>

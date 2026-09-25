@@ -4,12 +4,16 @@ import { crossRead } from "@crossfate/axes";
 import { computeAll } from "@crossfate/engines";
 import { buildProfile, luckyItems } from "@crossfate/narrate";
 
+import { fmt } from "@/i18n/format";
+import { getMessages } from "@/i18n/messages";
+import { pageLocale } from "@/i18n/server";
 import { getReading } from "@/lib/store";
 import { requestOrigin, shareArtSrc } from "@/lib/typeArt";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const alt = "교차운세 결과";
+// alt 는 정적으로만 내보낼 수 있어 기본 언어 문구를 쓴다. 그림 안 글자는 언어를 따른다.
+export const alt = getMessages("ko").ui.og.resultAlt;
 
 /**
  * 결과를 공유했을 때 뜨는 그림.
@@ -24,9 +28,11 @@ export const alt = "교차운세 결과";
 export default async function OgImage({
   params,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ locale: string; id: string }>;
 }) {
-  const { id } = await params;
+  const { locale: raw, id } = await params;
+  const { ui } = getMessages(pageLocale(raw));
+  const t = ui.og;
   const stored = await getReading(id);
 
   if (!stored) {
@@ -44,7 +50,7 @@ export default async function OgImage({
             fontSize: 48,
           }}
         >
-          교차운세
+          {ui.meta.brand}
         </div>
       ),
       size,
@@ -117,11 +123,11 @@ export default async function OgImage({
             >
               {/* Satori 는 자식이 여럿인 상자에 display 를 요구한다.
                   글과 값을 섞지 말고 한 문자열로 만들어 넘긴다. */}
-              {`${lucky.dayLabel}에 태어난 ${lucky.keyword}의 기운`}
+              {fmt(t.dayLine, { day: lucky.dayLabel, keyword: lucky.keyword })}
             </div>
 
             <div style={{ display: "flex", gap: 14, marginTop: 34 }}>
-              {[lucky.dayLabel, lucky.planet, `행운의 색 ${lucky.color}`].map(
+              {[lucky.dayLabel, lucky.planet, fmt(t.luckyColor, { color: lucky.color })].map(
                 (chip) => (
                   <div
                     key={chip}
@@ -166,7 +172,7 @@ export default async function OgImage({
             color: "#8d93a5",
           }}
         >
-          사주 · 태국 점성술 · 서양 점성술 · 수비학으로 함께 봤습니다
+          {t.resultFooter}
         </div>
       </div>
     ),

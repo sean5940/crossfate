@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 
+import { useI18n } from "@/i18n/client";
+
 /**
  * 계산하거나 불러오는 동안 보여주는 화면.
  *
@@ -17,41 +19,11 @@ import { useEffect, useState } from "react";
  * 단계는 정해진 간격으로 넘어가고 마지막 단계에서 멈춘다. 되돌아가 다시
  * 돌면 실제 진행과 어긋나 보이기 때문이다. 불러오기만 하는 곳은 한 줄만
  * 두고 진행 점을 숨긴다.
+ *
+ * 단계 문구는 문구 사전 loading 아래에 언어별로 있다.
  */
 
-const STEPS = {
-  reading: [
-    "생년월일로 사주를 세우는 중",
-    "태어난 요일을 찾는 중",
-    "그날 하늘의 별자리를 보는 중",
-    "생일 숫자를 더하는 중",
-    "네 가지 풀이를 맞춰 보는 중",
-  ],
-  match: [
-    "두 사람의 사주를 세우는 중",
-    "태어난 요일끼리 맞춰 보는 중",
-    "두 사람의 별자리를 겹쳐 보는 중",
-    "생일 숫자가 어울리는지 보는 중",
-    "궁합 점수를 내는 중",
-  ],
-  luck: [
-    "태어난 해의 흐름을 세우는 중",
-    "열 해씩 구간을 나누는 중",
-    "구간마다 돈과 사람과 일을 보는 중",
-    "지금 지나는 구간을 찾는 중",
-    "리포트를 펼치는 중",
-  ],
-  invite: ["초대장을 불러오는 중"],
-} as const;
-
-const HINT = {
-  reading: "곧 결과가 나와요",
-  match: "곧 궁합이 나와요",
-  luck: "곧 리포트가 나와요",
-  invite: "잠깐이면 돼요",
-} as const;
-
-export type LoadingVariant = keyof typeof STEPS;
+export type LoadingVariant = "reading" | "match" | "luck" | "invite";
 
 /** 한 단계를 보여주는 시간. 대부분 두세 단계 안에 결과가 뜬다. */
 const STEP_MS = 900;
@@ -118,7 +90,8 @@ export function LoadingScreen({
 }: {
   variant?: LoadingVariant;
 }) {
-  const steps = STEPS[variant];
+  const { t } = useI18n();
+  const steps = t.loading.steps[variant];
   const [step, setStep] = useState(0);
 
   useEffect(() => {
@@ -153,7 +126,9 @@ export function LoadingScreen({
       >
         {steps[step]}
       </p>
-      <p className="mt-2 text-[13px] text-[var(--color-muted)]">{HINT[variant]}</p>
+      <p className="mt-2 text-[13px] text-[var(--color-muted)]">
+        {t.loading.hint[variant]}
+      </p>
 
       {steps.length > 1 && (
         <div className="mt-6 flex gap-1.5" aria-hidden="true">

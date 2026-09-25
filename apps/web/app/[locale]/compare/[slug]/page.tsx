@@ -2,65 +2,64 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { withJosa } from "@crossfate/narrate";
+import { localePath } from "@/i18n/config";
+import { fmt } from "@/i18n/format";
+import { getMessages } from "@/i18n/messages";
+import { pageContext } from "@/i18n/server";
+import { compareGuides, compareNames, findCompare } from "@/lib/compareGuide";
 
-import {
-  COMPARE_GUIDES,
-  compareNames,
-  findCompare,
-} from "@/lib/compareGuide";
+type Params = { params: Promise<{ locale: string; slug: string }> };
 
+/** 비교 글 주소는 언어와 상관없이 같다. 기본 언어 목록에서 가져온다. */
 export function generateStaticParams() {
-  return COMPARE_GUIDES.map((c) => ({ slug: c.slug }));
+  return getMessages("ko").compares.map((c) => ({ slug: c.slug }));
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}): Promise<Metadata> {
-  const { slug } = await params;
-  const guide = findCompare(slug);
-  if (!guide) return { title: "찾을 수 없는 페이지 - 교차운세" };
+export async function generateMetadata({ params }: Params): Promise<Metadata> {
+  const { locale, ui } = await pageContext(params);
+  const guide = findCompare(locale, (await params).slug);
+  if (!guide) return { title: ui.meta.notFoundTitle };
 
-  const { left, right } = compareNames(guide);
-  // "태국 점성술와", "수비학가"가 나오지 않게 받침을 보고 조사를 고른다.
+  const { left, right } = compareNames(locale, guide);
+  // 한국어 틀은 "태국 점성술와", "수비학가"가 나오지 않게 받침을 보고 조사를 고른다.
   return {
-    title: `${withJosa(left, "과")} ${right}, 무엇이 다른가 - 교차운세`,
-    description: `${guide.tagline}. ${withJosa(left, "과")} ${withJosa(right, "이")} 각각 무엇을 잘 보고 무엇을 못 보는지, 함께 보면 무엇이 나오는지 적었어요.`,
+    title: fmt(ui.comparePage.metaTitle, { left, right }),
+    description: fmt(ui.comparePage.metaDescription, {
+      left,
+      right,
+      tagline: guide.tagline,
+    }),
   };
 }
 
-export default async function ComparePage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
+export default async function ComparePage({ params }: Params) {
+  const { locale, ui } = await pageContext(params);
+  const t = ui.comparePage;
   const { slug } = await params;
-  const guide = findCompare(slug);
+  const guide = findCompare(locale, slug);
   if (!guide) notFound();
 
-  const { left, right } = compareNames(guide);
+  const { left, right } = compareNames(locale, guide);
 
   return (
     <main className="mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20">
       <Link
-        href="/"
+        href={localePath(locale, "/")}
         className="font-display text-xs tracking-[0.35em] text-[var(--color-gold)]/70"
       >
         CROSSFATE
       </Link>
 
       <h1 className="mt-4 font-display text-3xl font-bold leading-tight sm:text-4xl">
-        {withJosa(left, "과")} {right},
-        <span className="mt-1 block">무엇이 다른가</span>
+        {fmt(t.titlePair, { left, right })}
+        <span className="mt-1 block">{t.titleQuestion}</span>
       </h1>
       <p className="mt-3 text-[15px] leading-relaxed text-[var(--color-muted)]">
         {guide.tagline}
       </p>
 
       <section className="mt-10">
-        <h2 className="font-display text-2xl font-bold">근본적인 차이</h2>
+        <h2 className="font-display text-2xl font-bold">{t.differenceTitle}</h2>
         <div className="mt-4 space-y-3">
           {guide.difference.map((p) => (
             <p key={p} className="text-[15px] leading-relaxed">
@@ -71,7 +70,7 @@ export default async function ComparePage({
       </section>
 
       <section className="mt-12">
-        <h2 className="font-display text-2xl font-bold">한눈에 견주기</h2>
+        <h2 className="font-display text-2xl font-bold">{t.tableTitle}</h2>
         <div className="mt-5 overflow-x-auto rounded-2xl border border-[var(--color-line)]">
           <table className="w-full border-collapse text-left text-[13px]">
             <thead className="bg-[var(--color-ink-soft)]">
@@ -103,71 +102,69 @@ export default async function ComparePage({
       </section>
 
       <section className="mt-12">
-        <h2 className="font-display text-2xl font-bold">언제 어느 쪽인가</h2>
+        <h2 className="font-display text-2xl font-bold">{t.whenTitle}</h2>
         <div className="mt-5 space-y-3">
-          <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-5">
-            <p className="font-display text-[16px] font-bold text-[var(--color-gold-soft)]">
-              {left}
-            </p>
-            <p className="mt-2 text-[14px] leading-relaxed">{guide.whenLeft}</p>
-            <Link
-              href={`/system/${guide.left}`}
-              className="mt-2.5 inline-block text-[12px] font-semibold text-[var(--color-gold)]"
+          {[
+            { name: left, slug: guide.left, when: guide.whenLeft },
+            { name: right, slug: guide.right, when: guide.whenRight },
+          ].map((side) => (
+            <div
+              key={side.slug}
+              className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-5"
             >
-              {left} 자세히 보기
-            </Link>
-          </div>
-          <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-5">
-            <p className="font-display text-[16px] font-bold text-[var(--color-gold-soft)]">
-              {right}
-            </p>
-            <p className="mt-2 text-[14px] leading-relaxed">{guide.whenRight}</p>
-            <Link
-              href={`/system/${guide.right}`}
-              className="mt-2.5 inline-block text-[12px] font-semibold text-[var(--color-gold)]"
-            >
-              {right} 자세히 보기
-            </Link>
-          </div>
+              <p className="font-display text-[16px] font-bold text-[var(--color-gold-soft)]">
+                {side.name}
+              </p>
+              <p className="mt-2 text-[14px] leading-relaxed">{side.when}</p>
+              <Link
+                href={localePath(locale, `/system/${side.slug}`)}
+                className="mt-2.5 inline-block text-[12px] font-semibold text-[var(--color-gold)]"
+              >
+                {fmt(t.more, { name: side.name })}
+              </Link>
+            </div>
+          ))}
         </div>
       </section>
 
       <section className="mt-12 rounded-2xl border border-[var(--color-gold)]/25 bg-[var(--color-gold)]/8 p-5">
         <p className="text-[11px] font-semibold tracking-wider text-[var(--color-gold)]">
-          함께 보면
+          {t.togetherTitle}
         </p>
         <p className="mt-2 text-[15px] leading-relaxed">{guide.together}</p>
       </section>
 
       <section className="mt-12">
-        <h2 className="font-display text-2xl font-bold">다른 비교도 보기</h2>
+        <h2 className="font-display text-2xl font-bold">{t.othersTitle}</h2>
         <ul className="mt-4 space-y-2.5">
-          {COMPARE_GUIDES.filter((c) => c.slug !== slug).map((c) => {
-            const n = compareNames(c);
-            return (
-              <li key={c.slug}>
-                <Link
-                  href={`/compare/${c.slug}`}
-                  className="block rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] px-4 py-3.5"
-                >
-                  <p className="font-display text-[15px] font-bold text-[var(--color-gold-soft)]">
-                    {n.left} vs {n.right}
-                  </p>
-                  <p className="mt-1 text-[12px] leading-relaxed text-[var(--color-muted)]">
-                    {c.tagline}
-                  </p>
-                </Link>
-              </li>
-            );
-          })}
+          {compareGuides(locale)
+            .filter((c) => c.slug !== slug)
+            .map((c) => {
+              const n = compareNames(locale, c);
+              return (
+                <li key={c.slug}>
+                  <Link
+                    href={localePath(locale, `/compare/${c.slug}`)}
+                    className="block rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] px-4 py-3.5"
+                  >
+                    <p className="font-display text-[15px] font-bold text-[var(--color-gold-soft)]">
+                      {fmt(t.versus, { left: n.left, right: n.right })}
+                    </p>
+                    <p className="mt-1 text-[12px] leading-relaxed text-[var(--color-muted)]">
+                      {c.tagline}
+                    </p>
+                  </Link>
+                </li>
+              );
+            })}
         </ul>
       </section>
 
       <Link
-        href="/birth"
+        href={localePath(locale, "/birth")}
         className="mt-12 flex h-14 items-center justify-center rounded-full bg-[var(--color-gold)] text-lg font-semibold text-[var(--color-ink)] transition-transform active:scale-[0.98]"
       >
-        네 가지로 한 번에 보기
+        {t.cta}
       </Link>
     </main>
   );

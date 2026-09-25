@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { FAQ, faqJsonLd } from "../faq";
+import { faqJsonLd, getFaq } from "../faq";
+
+const FAQ = getFaq("ko");
 
 describe("자주 묻는 질문", () => {
   it("질문과 답이 모두 채워져 있다", () => {
@@ -24,7 +26,7 @@ describe("자주 묻는 질문", () => {
   });
 
   it("구조화 데이터가 화면과 같은 출처에서 나온다", () => {
-    const ld = faqJsonLd();
+    const ld = faqJsonLd("ko");
     expect(ld["@type"]).toBe("FAQPage");
     expect(ld.mainEntity).toHaveLength(FAQ.length);
     expect(ld.mainEntity[0]!.name).toBe(FAQ[0]!.q);

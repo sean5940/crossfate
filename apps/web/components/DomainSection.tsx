@@ -1,5 +1,8 @@
 import type { DomainSection as Section } from "@crossfate/narrate";
 
+import { fmt } from "@/i18n/format";
+import type { UiMessages } from "@/i18n/messages";
+
 import { NarrativeCard } from "./NarrativeCard";
 
 /**
@@ -8,7 +11,13 @@ import { NarrativeCard } from "./NarrativeCard";
  * 결론 한 줄, 문단 하나, 짚어줄 점 몇 개가 사람들이 운세에서 기대하는
  * 형태다. 축을 하나씩 늘어놓는 것은 뒤로 접어둔다.
  */
-export function DomainSectionView({ section }: { section: Section }) {
+export function DomainSectionView({
+  section,
+  t,
+}: {
+  section: Section;
+  t: UiMessages["verdict"];
+}) {
   return (
     <section className="mt-12">
       <h2 className="font-display text-2xl font-bold text-[var(--color-gold-soft)]">
@@ -43,11 +52,11 @@ export function DomainSectionView({ section }: { section: Section }) {
       {/* 세부 판단은 궁금한 사람만 연다. */}
       <details className="mt-5">
         <summary className="cursor-pointer list-none rounded-full border border-[var(--color-line)] px-4 py-2.5 text-center text-[13px] font-semibold text-[var(--color-muted)]">
-          {section.title} 자세히 보기
+          {fmt(t.domainMore, { title: section.title })}
         </summary>
         <div className="mt-4 space-y-3">
           {section.details.map((item) => (
-            <NarrativeCard key={item.verdict.axis.id} item={item} />
+            <NarrativeCard key={item.verdict.axis.id} item={item} t={t} />
           ))}
         </div>
       </details>

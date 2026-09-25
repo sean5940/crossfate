@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { COMPARE_GUIDES } from "../compareGuide";
-import { FAQ } from "../faq";
-import { SYSTEM_GUIDES } from "../systemGuide";
+import { compareGuides } from "../compareGuide";
+import { getFaq } from "../faq";
+import { systemGuides } from "../systemGuide";
 
-/** 랜딩과 해설 페이지에 나가는 문장을 모은다. */
+/** 랜딩과 해설 페이지에 나가는 한국어 문장을 모은다. */
 function guideCopy(): Array<[string, string]> {
   const out: Array<[string, string]> = [];
-  for (const g of SYSTEM_GUIDES) {
+  for (const g of systemGuides("ko")) {
     const texts = [
       g.tagline,
       ...g.intro,
@@ -18,7 +18,7 @@ function guideCopy(): Array<[string, string]> {
     ];
     texts.forEach((t) => out.push([g.slug, t]));
   }
-  for (const c of COMPARE_GUIDES) {
+  for (const c of compareGuides("ko")) {
     const texts = [
       c.tagline,
       ...c.difference,
@@ -29,7 +29,7 @@ function guideCopy(): Array<[string, string]> {
     ];
     texts.forEach((t) => out.push([c.slug, t]));
   }
-  FAQ.forEach((f) => out.push([f.q, f.a]));
+  getFaq("ko").forEach((f) => out.push([f.q, f.a]));
   return out;
 }
 

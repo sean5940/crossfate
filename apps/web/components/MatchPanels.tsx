@@ -1,12 +1,16 @@
 import type { MatchProfile } from "@crossfate/narrate";
 
+import type { UiMessages } from "@/i18n/messages";
+
+type T = UiMessages["match"];
+
 /** 궁합 점수와 총평. 궁합에서 사람들이 제일 먼저 보는 것이다. */
-export function MatchHero({ profile }: { profile: MatchProfile }) {
+export function MatchHero({ profile, t }: { profile: MatchProfile; t: T }) {
   return (
     <section className="overflow-hidden rounded-3xl border border-[var(--color-line)] bg-gradient-to-b from-[var(--color-card)] to-[var(--color-ink-soft)]">
       <div className="p-7 text-center">
         <p className="font-display text-[11px] tracking-[0.35em] text-[var(--color-gold)]/70">
-          두 사람의 결
+          {t.heroEyebrow}
         </p>
         <h2 className="mt-3 font-display text-3xl font-bold text-[var(--color-gold-soft)]">
           {profile.title}
@@ -16,7 +20,7 @@ export function MatchHero({ profile }: { profile: MatchProfile }) {
           <span className="font-display text-6xl font-bold tabular-nums text-[var(--color-gold)]">
             {profile.score}
           </span>
-          <span className="text-[15px] text-[var(--color-muted)]">점</span>
+          <span className="text-[15px] text-[var(--color-muted)]">{t.points}</span>
         </div>
         <p className="mt-2 font-display text-[17px] font-bold">{profile.grade}</p>
 
@@ -42,22 +46,20 @@ export function MatchHero({ profile }: { profile: MatchProfile }) {
  * 무엇이 올지 짐작이 된다. 계산은 이미 끝났으므로 값을 흐리게 그려 두는
  * 식으로 새지 않게, 아무 값도 넘기지 않는다.
  */
-export function LockedMatchHero() {
+export function LockedMatchHero({ t }: { t: T }) {
   return (
     <section className="overflow-hidden rounded-3xl border border-[var(--color-line)] bg-gradient-to-b from-[var(--color-card)] to-[var(--color-ink-soft)]">
       <div className="p-7 text-center">
         <p className="font-display text-[11px] tracking-[0.35em] text-[var(--color-gold)]/70">
-          궁합 점수
+          {t.lockedEyebrow}
         </p>
         <div className="mt-6 flex items-baseline justify-center gap-1">
           <span className="font-display text-6xl font-bold text-[var(--color-gold)]/40">
             ??
           </span>
-          <span className="text-[15px] text-[var(--color-muted)]">점</span>
+          <span className="text-[15px] text-[var(--color-muted)]">{t.points}</span>
         </div>
-        <p className="mt-2 text-[14px] text-[var(--color-muted)]">
-          궁합을 열면 점수와 총평이 나와요
-        </p>
+        <p className="mt-2 text-[14px] text-[var(--color-muted)]">{t.lockedNote}</p>
         <div className="mt-5 h-2 rounded-full bg-[var(--color-line)]" />
       </div>
     </section>
@@ -87,14 +89,14 @@ export function PeopleStrip({ profile }: { profile: MatchProfile }) {
 }
 
 /** 관계를 오래 끌고 가기 위한 조언만 모아둔다. */
-export function AdvicePanel({ items }: { items: string[] }) {
+export function AdvicePanel({ items, t }: { items: string[]; t: T }) {
   if (items.length === 0) return null;
 
   return (
     <section className="mt-12">
-      <h2 className="font-display text-2xl font-bold">오래 가려면</h2>
+      <h2 className="font-display text-2xl font-bold">{t.adviceTitle}</h2>
       <p className="mt-2 text-[13px] leading-relaxed text-[var(--color-muted)]">
-        성격은 그대로 두고 둘이 약속 몇 개만 정해 두면 돼요.
+        {t.adviceIntro}
       </p>
       <ol className="mt-4 space-y-2.5">
         {items.map((a, i) => (

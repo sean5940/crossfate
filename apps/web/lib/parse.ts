@@ -66,9 +66,12 @@ export function parseTime(raw: string): string | null {
   return `${String(h).padStart(2, "0")}:${String(min).padStart(2, "0")}`;
 }
 
+/** 잘못된 입력의 종류. 화면이 언어에 맞는 문장으로 바꿔 보여 준다. */
+export type ParseError = "badDate" | "noLeapMonth" | "badLunarDate" | "badTime";
+
 export type ParseResult =
   | { ok: true; input: BirthInput }
-  | { ok: false; error: string };
+  | { ok: false; error: ParseError };
 
 /** 폼에서 온 성별 값을 가려 받는다. 밝히지 않으면 그대로 둔다. */
 export function parseGender(raw: string): Gender | undefined {
@@ -110,19 +113,12 @@ export function parseBirthFields(fields: {
   leapMonth?: boolean;
 }): ParseResult {
   const parsed = parseDate(fields.date);
-  if (!parsed) {
-    return { ok: false, error: "생년월일을 숫자 여덟 자리로 정확히 입력해 주세요." };
-  }
+  if (!parsed) return { ok: false, error: "badDate" };
 
   const calendar = fields.calendar === "lunar" ? "lunar" : "solar";
   const date = toSolarDate(parsed, calendar, Boolean(fields.leapMonth));
   if (!date) {
-    return {
-      ok: false,
-      error: fields.leapMonth
-        ? "그 해에는 그 달에 윤달이 없습니다. 윤달 선택을 풀고 다시 시도해 주세요."
-        : "음력 달력에 없는 날짜입니다. 날짜를 다시 확인해 주세요.",
-    };
+    return { ok: false, error: fields.leapMonth ? "noLeapMonth" : "badLunarDate" };
   }
 
   const gender = parseGender(fields.gender ?? "");
@@ -134,9 +130,7 @@ export function parseBirthFields(fields: {
   }
 
   const time = parseTime(raw);
-  if (!time) {
-    return { ok: false, error: "태어난 시간을 24시간제 네 자리로 입력해 주세요." };
-  }
+  if (!time) return { ok: false, error: "badTime" };
 
   return { ok: true, input: { ...base, time } };
 }

@@ -46,8 +46,8 @@ export async function recordPurchase(
 export interface PaymentAdapter {
   /** 결제가 실제로 이뤄지는가. */
   readonly live: boolean;
-  /** 사용자에게 밝혀야 할 것. */
-  readonly notice: string;
+  /** 사용자에게 밝혀야 할 것. 문구 사전 purchase 아래 키다. 없으면 null. */
+  readonly notice: "devNotice" | null;
   charge(input: {
     productId: ProductId;
     targetId: string;
@@ -63,9 +63,8 @@ export interface PaymentAdapter {
  */
 const devAdapter: PaymentAdapter = {
   live: false,
-  // 궁합과 상세 리포트에 함께 쓰므로 어느 한쪽 이름을 넣지 않는다.
-  notice:
-    "아직 결제 수단이 연결되지 않았습니다. 지금은 돈을 받지 않고 열어 드립니다.",
+  // 궁합과 상세 리포트에 함께 쓰므로 문구에 어느 한쪽 이름을 넣지 않는다.
+  notice: "devNotice",
   async charge() {
     return { ok: true, transactionId: null };
   },

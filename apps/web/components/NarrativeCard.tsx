@@ -1,11 +1,15 @@
 import { SYSTEM_LABELS, type SystemId } from "@crossfate/engines";
 import type { AxisNarrative } from "@crossfate/narrate";
 
+import { fmt } from "@/i18n/format";
+import type { UiMessages } from "@/i18n/messages";
+
+/** 판정 종류마다 배지 색. 이름은 문구 사전 verdict 아래에 있다. */
 const KIND = {
-  split: { label: "갈림", badge: "bg-[var(--color-split)]/15 text-[var(--color-split)]", dot: "var(--color-split)" },
-  majority: { label: "다수", badge: "bg-[var(--color-majority)]/15 text-[var(--color-majority)]", dot: "var(--color-majority)" },
-  consensus: { label: "일치", badge: "bg-[var(--color-consensus)]/15 text-[var(--color-consensus)]", dot: "var(--color-consensus)" },
-  none: { label: "유보", badge: "bg-white/5 text-[var(--color-muted)]", dot: "var(--color-muted)" },
+  split: { badge: "bg-[var(--color-split)]/15 text-[var(--color-split)]", dot: "var(--color-split)" },
+  majority: { badge: "bg-[var(--color-majority)]/15 text-[var(--color-majority)]", dot: "var(--color-majority)" },
+  consensus: { badge: "bg-[var(--color-consensus)]/15 text-[var(--color-consensus)]", dot: "var(--color-consensus)" },
+  none: { badge: "bg-white/5 text-[var(--color-muted)]", dot: "var(--color-muted)" },
 } as const;
 
 function toPercent(score: number): number {
@@ -18,7 +22,13 @@ function toPercent(score: number): number {
  * 문장이 먼저고 숫자는 접어둔다. 십신이나 타크사 궁 이름은 근거로는 쓸모가
  * 있지만 첫 화면에 있으면 읽는 사람이 막힌다.
  */
-export function NarrativeCard({ item }: { item: AxisNarrative }) {
+export function NarrativeCard({
+  item,
+  t,
+}: {
+  item: AxisNarrative;
+  t: UiMessages["verdict"];
+}) {
   const { verdict, about, direction, splitNote, systemLines } = item;
   const style = KIND[verdict.kind];
 
@@ -33,12 +43,12 @@ export function NarrativeCard({ item }: { item: AxisNarrative }) {
         </div>
         <div className="flex shrink-0 flex-col items-end gap-1">
           <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${style.badge}`}>
-            {style.label}
+            {t[verdict.kind]}
           </span>
           {/* 어느 체계가 침묵하는지는 접어두면 안 된다. 신뢰를 만드는 정보다. */}
           {verdict.axis.participants.length < 4 && (
             <span className="whitespace-nowrap text-[10px] text-[var(--color-muted)]">
-              {verdict.axis.participants.length}개 체계만 봐요
+              {fmt(t.fewSystems, { count: verdict.axis.participants.length })}
             </span>
           )}
         </div>
@@ -64,7 +74,7 @@ export function NarrativeCard({ item }: { item: AxisNarrative }) {
       {splitNote && (
         <div className="mt-4">
           <p className="text-[16px] font-semibold leading-relaxed text-[var(--color-split)]">
-            체계마다 말이 달라요.
+            {t.splitHeadline}
           </p>
           <p className="mt-2 text-[14px] leading-relaxed">{splitNote}</p>
         </div>
@@ -72,8 +82,7 @@ export function NarrativeCard({ item }: { item: AxisNarrative }) {
 
       {verdict.kind === "none" && (
         <p className="mt-4 text-[14px] leading-relaxed text-[var(--color-muted)]">
-          어느 체계도 한쪽을 가리키지 않았어요. 상황에 따라 양쪽이 다 나오는
-          편이에요.
+          {t.noneBody}
         </p>
       )}
 
@@ -91,7 +100,7 @@ export function NarrativeCard({ item }: { item: AxisNarrative }) {
       {/* 숫자와 전통 용어는 접어둔다. 궁금한 사람만 연다. */}
       <details className="mt-3 group">
         <summary className="cursor-pointer list-none text-[11px] text-[var(--color-muted)] underline underline-offset-4">
-          어떻게 이런 판단이 나왔나요
+          {t.howSummary}
         </summary>
         <div className="mt-3 space-y-2">
           <div className="flex justify-between text-[10px] text-[var(--color-muted)]">

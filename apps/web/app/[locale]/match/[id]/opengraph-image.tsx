@@ -5,13 +5,17 @@ import { computeAll } from "@crossfate/engines";
 import { matchRead } from "@crossfate/match";
 import { FALLBACK_NAMES, buildMatchProfile, buildProfile } from "@crossfate/narrate";
 
+import { fmt } from "@/i18n/format";
+import { getMessages } from "@/i18n/messages";
+import { pageLocale } from "@/i18n/server";
 import { findPurchase } from "@/lib/purchase";
 import { getMatch, getReading } from "@/lib/store";
 import { requestOrigin, shareArtSrc } from "@/lib/typeArt";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const alt = "교차운세 궁합 결과";
+// alt 는 정적으로만 내보낼 수 있어 기본 언어 문구를 쓴다. 그림 안 글자는 언어를 따른다.
+export const alt = getMessages("ko").ui.og.matchAlt;
 
 /**
  * 궁합을 공유했을 때 뜨는 그림.
@@ -29,9 +33,11 @@ export const alt = "교차운세 궁합 결과";
 export default async function MatchOgImage({
   params,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ locale: string; id: string }>;
 }) {
-  const { id } = await params;
+  const { locale: raw, id } = await params;
+  const { ui } = getMessages(pageLocale(raw));
+  const t = ui.og;
   const match = await getMatch(id);
   const [a, b] = match
     ? await Promise.all([getReading(match.a), getReading(match.b)])
@@ -52,7 +58,7 @@ export default async function MatchOgImage({
             fontSize: 48,
           }}
         >
-          교차운세
+          {ui.meta.brand}
         </div>
       ),
       size,
@@ -136,23 +142,23 @@ export default async function MatchOgImage({
                 {unlocked ? String(profile.score) : "??"}
               </span>
               <span style={{ fontSize: 40, marginLeft: 8, color: "#8d93a5" }}>
-                점
+                {t.points}
               </span>
             </div>
 
             <div
               style={{ marginTop: 14, fontSize: 40, fontWeight: 700, color: "#f0dcb0" }}
             >
-              {unlocked ? profile.grade : "궁합이 나왔어요"}
+              {unlocked ? profile.grade : t.matchLocked}
             </div>
 
             <div style={{ display: "flex", gap: 12, marginTop: 30 }}>
               {(unlocked
                 ? [
-                    `잘 맞는 자리 ${profile.strengths.length}`,
-                    `부딪히는 자리 ${profile.frictions.length}`,
+                    fmt(t.strengths, { count: profile.strengths.length }),
+                    fmt(t.frictions, { count: profile.frictions.length }),
                   ]
-                : ["열면 점수와 총평이 보여요"]
+                : [t.matchLockedChip]
               ).map((chip) => (
                 <div
                   key={chip}
@@ -181,7 +187,7 @@ export default async function MatchOgImage({
         </div>
 
         <div style={{ marginTop: 40, fontSize: 22, color: "#8d93a5" }}>
-          네 가지 전통으로 함께 본 궁합
+          {t.matchFooter}
         </div>
       </div>
     ),

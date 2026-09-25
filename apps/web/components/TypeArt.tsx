@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 
 import type { EmblemSpec } from "@crossfate/narrate";
 
+import { useI18n } from "@/i18n/client";
+import { fmt } from "@/i18n/format";
 import { ART_VERSION } from "@/lib/artVersion";
 
 import { Emblem } from "./Emblem";
@@ -37,6 +39,7 @@ export function TypeArt({
   /** 서버가 확인한 그림 파일 유무. */
   available: boolean;
 }) {
+  const { t } = useI18n();
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const ref = useRef<HTMLImageElement>(null);
@@ -51,7 +54,8 @@ export function TypeArt({
   }, []);
 
   if (!available || failed) {
-    return <Emblem spec={spec} size={size} label={name} />;
+    const label = name ? fmt(t.art.emblemLabel, { name }) : t.art.emblemDefault;
+    return <Emblem spec={spec} size={size} label={label} />;
   }
 
   return (
@@ -68,7 +72,7 @@ export function TypeArt({
         ref={ref}
         // 그림은 1년 동안 캐시된다. 그림이 바뀌면 해시가 바뀌어 새로 받는다.
         src={`/types/${art}?v=${ART_VERSION}`}
-        alt={`${name} 그림`}
+        alt={fmt(t.art.imageAlt, { name })}
         width={size}
         height={size}
         onLoad={() => setLoaded(true)}

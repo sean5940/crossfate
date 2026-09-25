@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 
+import { useI18n } from "@/i18n/client";
+import { localePath } from "@/i18n/config";
+
 /**
  * 결과 공유.
  *
@@ -9,12 +12,15 @@ import { useState } from "react";
  * 시트만 붙였고, 동적 이미지 생성은 다음 단계에서 얹는다.
  */
 export function ShareBar({ readingId }: { readingId: string }) {
+  const { locale, t: messages } = useI18n();
+  const t = messages.share;
   const [copied, setCopied] = useState(false);
 
+  // 받은 사람도 보낸 사람과 같은 언어로 연다.
   const url =
     typeof window === "undefined"
       ? ""
-      : `${window.location.origin}/result/${readingId}`;
+      : `${window.location.origin}${localePath(locale, `/result/${readingId}`)}`;
 
   async function copy() {
     try {
@@ -33,8 +39,8 @@ export function ShareBar({ readingId }: { readingId: string }) {
     }
     try {
       await navigator.share({
-        title: "교차운세 결과",
-        text: "생일 하나로 본 내 운세예요. 궁합도 볼 수 있어요.",
+        title: t.shareTitle,
+        text: t.shareText,
         url,
       });
     } catch {
@@ -44,9 +50,9 @@ export function ShareBar({ readingId }: { readingId: string }) {
 
   return (
     <div className="mt-14 rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-5">
-      <p className="text-[15px] font-semibold">결과 공유하기</p>
+      <p className="text-[15px] font-semibold">{t.title}</p>
       <p className="mt-1 text-[13px] leading-relaxed text-[var(--color-muted)]">
-        링크에 생년월일이 들어 있지 않아서 그대로 보내도 괜찮아요.
+        {t.note}
       </p>
       <div className="mt-4 flex gap-2">
         <button
@@ -54,14 +60,14 @@ export function ShareBar({ readingId }: { readingId: string }) {
           onClick={share}
           className="h-11 flex-1 rounded-full bg-[var(--color-gold)]/15 text-[14px] font-semibold text-[var(--color-gold)]"
         >
-          공유
+          {t.share}
         </button>
         <button
           type="button"
           onClick={copy}
           className="h-11 flex-1 rounded-full border border-[var(--color-line)] text-[14px] font-semibold text-[var(--color-text)]"
         >
-          {copied ? "복사했어요" : "링크 복사"}
+          {copied ? t.copied : t.copy}
         </button>
       </div>
     </div>

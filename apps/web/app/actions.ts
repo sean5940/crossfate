@@ -3,8 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { findProduct } from "@crossfate/narrate";
+import { DEFAULT_LOCALE, findProduct, type Locale } from "@crossfate/narrate";
 
+import { isEnabledLocale, localePath } from "@/i18n/config";
+import { getMessages } from "@/i18n/messages";
 import { parseBirthFields } from "@/lib/parse";
 import {
   isUnlocked,
@@ -15,6 +17,12 @@ import { saveMatch, saveReading } from "@/lib/store";
 
 export interface FormState {
   error?: string;
+}
+
+/** 폼이 보낸 언어. 없거나 켜지 않은 언어면 기본 언어로 본다. */
+function readLocale(formData: FormData): Locale {
+  const value = String(formData.get("locale") ?? "");
+  return isEnabledLocale(value) ? value : DEFAULT_LOCALE;
 }
 
 function readForm(formData: FormData) {
@@ -37,18 +45,14 @@ export async function createReading(
   _prev: FormState,
   formData: FormData,
 ): Promise<FormState> {
+  const locale = readLocale(formData);
   const parsed = readForm(formData);
-  if (!parsed.ok) return { error: parsed.error };
+  if (!parsed.ok) return { error: getMessages(locale).ui.errors[parsed.error] };
 
   const reading = await saveReading(parsed.input, readNickname(formData));
-  redirect(`/result/${reading.id}`);
+  redirect(localePath(locale, `/result/${reading.id}`));
 }
 
-/**
- * 초대받은 사람이 자기 생일을 넣으면 궁합이 만들어진다.
- *
- * 초대한 쪽은 이미 저장돼 있으므로 아이디만 받아 짝을 짓는다.
- */
 /**
  * 유료 리포트를 연다.
  *
@@ -59,12 +63,13 @@ export async function unlockReport(
   _prev: FormState,
   formData: FormData,
 ): Promise<FormState> {
+  const locale = readLocale(formData);
   const productId = String(formData.get("productId") ?? "");
   const targetId = String(formData.get("targetId") ?? "").trim();
 
   const product = findProduct(productId);
   if (!product || !targetId) {
-    return { error: "상품 정보가 올바르지 않습니다." };
+    return { error: getMessages(locale).ui.errors.badProduct };
   }
 
   if (await isUnlocked(product.id, targetId)) {
@@ -88,18 +93,25 @@ export async function unlockReport(
   return {};
 }
 
+/**
+ * 초대받은 사람이 자기 생일을 넣으면 궁합이 만들어진다.
+ *
+ * 초대한 쪽은 이미 저장돼 있으므로 아이디만 받아 짝을 짓는다.
+ */
 export async function createMatch(
   _prev: FormState,
   formData: FormData,
 ): Promise<FormState> {
+  const locale = readLocale(formData);
+  const errors = getMessages(locale).ui.errors;
   const inviterId = String(formData.get("inviterId") ?? "").trim();
-  if (!inviterId) return { error: "초대 링크가 올바르지 않습니다." };
+  if (!inviterId) return { error: errors.badInvite };
 
   const parsed = readForm(formData);
-  if (!parsed.ok) return { error: parsed.error };
+  if (!parsed.ok) return { error: errors[parsed.error] };
 
   const partner = await saveReading(parsed.input, readNickname(formData));
   const match = await saveMatch(inviterId, partner.id);
 
-  redirect(`/match/${match.id}`);
+  redirect(localePath(locale, `/match/${match.id}`));
 }

@@ -24,7 +24,8 @@ export function Emblem({
 }: {
   spec: EmblemSpec;
   size?: number;
-  label?: string;
+  /** 화면 낭독기가 읽을 이름. 부르는 쪽이 언어에 맞게 만들어 넘긴다. */
+  label: string;
 }) {
   const stroke = `hsl(${spec.hue} 70% 62%)`;
   const soft = `hsl(${spec.hue} 60% 45%)`;
@@ -41,7 +42,7 @@ export function Emblem({
       width={size}
       height={size}
       role="img"
-      aria-label={label ? `${label} 문양` : "유형 문양"}
+      aria-label={label}
     >
       <defs>
         <radialGradient id={gradId}>

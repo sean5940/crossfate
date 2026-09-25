@@ -3,6 +3,8 @@
 import { useActionState, useState } from "react";
 
 import type { FormState } from "@/app/actions";
+import { useI18n } from "@/i18n/client";
+import { fmt } from "@/i18n/format";
 
 import { LoadingScreen } from "./LoadingScreen";
 
@@ -18,8 +20,10 @@ export function BirthForm({
   action,
   submitLabel,
   inviterId,
-  nicknameLabel = "닉네임",
+  nicknameLabel,
 }: Props) {
+  const { locale, t: messages } = useI18n();
+  const t = messages.birthForm;
   const [state, formAction, pending] = useActionState<FormState, FormData>(
     action,
     {},
@@ -34,6 +38,8 @@ export function BirthForm({
           입력이 잘못돼 되돌아오면 pending 이 풀리며 사라진다. */}
       {pending && <LoadingScreen variant={inviterId ? "match" : "reading"} />}
 
+      {/* 서버가 오류 문구와 넘어갈 주소를 이 언어로 만든다. */}
+      <input type="hidden" name="locale" value={locale} />
       {inviterId && <input type="hidden" name="inviterId" value={inviterId} />}
 
       <div>
@@ -41,7 +47,8 @@ export function BirthForm({
           htmlFor="nickname"
           className="block text-[13px] font-semibold text-[var(--color-text)]"
         >
-          {nicknameLabel} <span className="text-[var(--color-muted)]">(선택)</span>
+          {nicknameLabel ?? t.nickname}{" "}
+          <span className="text-[var(--color-muted)]">{t.optional}</span>
         </label>
         <input
           id="nickname"
@@ -50,7 +57,7 @@ export function BirthForm({
           maxLength={12}
           autoComplete="off"
           className="mt-2 h-12 w-full rounded-xl border border-[var(--color-line)] bg-[var(--color-ink-soft)] px-4 text-[15px] outline-none focus:border-[var(--color-gold)]/60"
-          placeholder="결과 화면에 표시됩니다"
+          placeholder={t.nicknamePlaceholder}
         />
       </div>
 
@@ -60,13 +67,13 @@ export function BirthForm({
       */}
       <div>
         <span className="block text-[13px] font-semibold text-[var(--color-text)]">
-          성별 <span className="text-[var(--color-muted)]">(선택)</span>
+          {t.gender} <span className="text-[var(--color-muted)]">{t.optional}</span>
         </span>
         <div className="mt-2 flex gap-2">
           {[
-            { value: "male", label: "남성" },
-            { value: "female", label: "여성" },
-            { value: "", label: "밝히지 않음" },
+            { value: "male", label: t.male },
+            { value: "female", label: t.female },
+            { value: "", label: t.genderNone },
           ].map((opt) => (
             <label
               key={opt.value || "none"}
@@ -89,20 +96,19 @@ export function BirthForm({
           ))}
         </div>
         <p className="mt-1.5 text-[12px] leading-relaxed text-[var(--color-muted)]">
-          사주에서 열 해 단위로 바뀌는 운의 흐름은 남녀가 반대로 흐릅니다.
-          밝히지 않으면 그 부분을 빼고 봅니다.
+          {t.genderNote}
         </p>
       </div>
 
       {/* 음력으로 알고 있는 사람이 적지 않다. 받아서 양력으로 바꾼다. */}
       <div>
         <span className="block text-[13px] font-semibold text-[var(--color-text)]">
-          달력
+          {t.calendar}
         </span>
         <div className="mt-2 flex gap-2">
           {[
-            { value: "solar", label: "양력" },
-            { value: "lunar", label: "음력" },
+            { value: "solar", label: t.solar },
+            { value: "lunar", label: t.lunar },
           ].map((opt) => (
             <label
               key={opt.value}
@@ -133,9 +139,9 @@ export function BirthForm({
               className="accent-[var(--color-gold)]"
             />
             <span className="text-[13px]">
-              윤달에 태어났어요
+              {t.leapMonth}
               <span className="ml-1 text-[var(--color-muted)]">
-                (보통은 체크하지 않습니다)
+                {t.leapMonthNote}
               </span>
             </span>
           </label>
@@ -147,7 +153,7 @@ export function BirthForm({
           htmlFor="date"
           className="block text-[13px] font-semibold text-[var(--color-text)]"
         >
-          생년월일
+          {t.date}
         </label>
         <input
           id="date"
@@ -161,7 +167,7 @@ export function BirthForm({
           placeholder="19940315"
         />
         <p className="mt-1.5 text-[12px] text-[var(--color-muted)]">
-          숫자 여덟 자리 · {calendar === "lunar" ? "음력" : "양력"} 1994년 3월 15일이면 19940315
+          {fmt(t.dateHint, { calendar: calendar === "lunar" ? t.lunar : t.solar })}
         </p>
       </div>
 
@@ -171,7 +177,7 @@ export function BirthForm({
             htmlFor="time"
             className="text-[13px] font-semibold text-[var(--color-text)]"
           >
-            태어난 시간
+            {t.time}
           </label>
           <label className="flex cursor-pointer items-center gap-1.5 text-[12px] text-[var(--color-muted)]">
             <input
@@ -181,7 +187,7 @@ export function BirthForm({
               onChange={(e) => setUnknownTime(e.target.checked)}
               className="accent-[var(--color-gold)]"
             />
-            시간 모름
+            {t.unknownTime}
           </label>
         </div>
         <input
@@ -196,10 +202,9 @@ export function BirthForm({
           placeholder="0930"
         />
         <p className="mt-1.5 text-[12px] leading-relaxed text-[var(--color-muted)]">
-          24시간제 네 자리 · 오전 9시 30분이면 0930
+          {t.timeHint}
           <br />
-          시간을 모르면 상승궁과 시주가 빠지고, 그만큼 말할 수 있는 축이
-          줄어듭니다.
+          {t.timeNote}
         </p>
       </div>
 
@@ -214,7 +219,7 @@ export function BirthForm({
         disabled={pending}
         className="flex h-14 w-full items-center justify-center rounded-full bg-[var(--color-gold)] text-lg font-semibold text-[var(--color-ink)] transition-transform active:scale-[0.98] disabled:opacity-60"
       >
-        {pending ? "계산하는 중" : submitLabel}
+        {pending ? t.pending : submitLabel}
       </button>
     </form>
   );

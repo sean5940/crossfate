@@ -1,0 +1,331 @@
+{
+  "meta": {
+    "brand": "교차운세",
+    "titleSuffix": " - 교차운세",
+    "siteTitle": "교차운세 - 네 체계가 한 사람을 읽습니다",
+    "siteDescription": "생년월일 하나를 사주, 태국 점성술, 서양 점성술, 수비학에 통과시켜 나란히 봅니다. 체계들이 엇갈리면 엇갈린다고 말합니다.",
+    "notFoundTitle": "찾을 수 없는 페이지 - 교차운세"
+  },
+  "footer": {
+    "home": "처음으로",
+    "birth": "내 운세 보기",
+    "terms": "이용약관",
+    "privacy": "개인정보처리방침",
+    "refund": "취소·환불 정책",
+    "disclaimerLine1": "오락 목적 콘텐츠입니다. 점술의 적중 여부는 검증 대상이 아니며,",
+    "disclaimerLine2": "각 판정의 근거로 삼은 전통 해석을 화면에 함께 밝힙니다."
+  },
+  "home": {
+    "metaTitle": "교차운세 - 생년월일로 보는 무료 운세",
+    "metaDescription": "사주, 태국 점성술, 서양 점성술, 수비학 네 가지로 함께 봅니다. 타고난 성격과 재물운, 애정운, 직업운, 인생의 흐름과 행운의 색까지. 회원가입 없이 무료로 확인하세요.",
+    "ogDescription": "사주만 보면 놓치는 게 있어요. 네 가지를 겹쳐 보는 무료 운세.",
+    "title": "교차운세",
+    "subtitle": "생년월일로 보는 무료 운세",
+    "lead": "사주만 보면 놓치는 게 있어요.",
+    "leadBody": "사주는 때를 잘 보고 별자리는 겉모습을 잘 봐요. 교차운세는 사주·태국 점성술·서양 점성술·수비학 네 가지를 한 번에 계산해서 겹쳐 봐요.",
+    "whatTitle": "무엇을 알려주나요",
+    "what": [
+      { "title": "타고난 성격", "detail": "사람들 앞에서와 혼자 있을 때 어떤지" },
+      { "title": "재물운", "detail": "돈을 어떻게 벌고 어디서 새는지" },
+      { "title": "애정운", "detail": "연애할 때 어느 정도 거리가 편한지" },
+      { "title": "직업운", "detail": "어떤 일에서 인정받는지" },
+      { "title": "인생의 흐름", "detail": "초년부터 말년까지 열 해 단위로" },
+      { "title": "행운의 색과 방향", "detail": "면접이나 첫 만남 날 챙길 것" }
+    ],
+    "cta": "무료로 내 운세 보기",
+    "ctaNote": "회원가입 없이 바로 확인할 수 있어요",
+    "whyTitle": "왜 네 가지로 보나요",
+    "why": [
+      "운세 사이트는 대개 한 가지 방식만 써요. 그런데 방식마다 잘 보는 게 달라요. 사주는 언제 무슨 일이 생기는지를 자세히 보고 태국 점성술은 타고난 기질과 당장 쓸 수 있는 조언에 강해요. 서양 점성술은 남들 눈에 비치는 모습을 잘 짚고 수비학은 인생의 큰 방향을 봐요.",
+      "네 가지가 같은 말을 하면 그건 확실한 성향이에요. 말이 엇갈리면 상황에 따라 다르게 나오는 면이고요. 교차운세는 엇갈리는 것까지 결과에 그대로 보여 줘요."
+    ],
+    "systemsTitle": "어떤 체계를 쓰나요",
+    "systemsIntro": "계산 방법이 정해져 있어서 근거를 보여 줄 수 있는 것만 골랐어요.",
+    "systemMore": "{name} 자세히 보기",
+    "matchTitle": "연인 궁합도 봅니다",
+    "match": [
+      "내 결과를 본 뒤 링크를 보내면 상대는 생년월일만 넣으면 돼요. 궁합 점수와 잘 맞는 데, 부딪히는 데까지 1,000원이에요. 한 사람이 열면 같은 링크로 둘 다 볼 수 있어요.",
+      "궁합은 무조건 비슷하다고 좋은 게 아니에요. 누가 앞에 설지는 서로 달라야 편하고 돈 쓰는 기준은 같아야 편해요. 궁합 결과에는 항목마다 같을수록 좋은 건지 다를수록 좋은 건지 함께 적어 둬요."
+    ],
+    "faqTitle": "자주 묻는 질문",
+    "ctaBottom": "내 운세 무료로 보기"
+  },
+  "birth": {
+    "metaTitle": "생년월일 입력 - 교차운세",
+    "metaDescription": "생년월일과 태어난 시간을 넣으면 사주, 태국 점성술, 서양 점성술, 수비학 네 가지로 함께 봅니다.",
+    "title": "생년월일을 넣어주세요",
+    "lead": "네 가지 전통 체계로 한 번에 계산합니다. 회원가입은 필요 없어요.",
+    "hints": [
+      "<b>생년월일</b>만 넣어도 결과가 나옵니다.",
+      "<b>태어난 시간</b>을 알면 사주의 시주와 서양 점성술의 상승궁까지 봅니다.",
+      "<b>성별</b>을 밝히면 열 해 단위로 바뀌는 운의 흐름이 나옵니다."
+    ],
+    "privacyNote": "입력한 생년월일은 결과 주소에 담기지 않습니다. 링크를 받은 사람이 주소만으로 생일을 알아낼 수 없어요.",
+    "submit": "네 체계로 보기"
+  },
+  "birthForm": {
+    "nickname": "닉네임",
+    "optional": "(선택)",
+    "nicknamePlaceholder": "결과 화면에 표시됩니다",
+    "gender": "성별",
+    "male": "남성",
+    "female": "여성",
+    "genderNone": "밝히지 않음",
+    "genderNote": "사주에서 열 해 단위로 바뀌는 운의 흐름은 남녀가 반대로 흐릅니다. 밝히지 않으면 그 부분을 빼고 봅니다.",
+    "calendar": "달력",
+    "solar": "양력",
+    "lunar": "음력",
+    "leapMonth": "윤달에 태어났어요",
+    "leapMonthNote": "(보통은 체크하지 않습니다)",
+    "date": "생년월일",
+    "dateHint": "숫자 여덟 자리 · {calendar} 1994년 3월 15일이면 19940315",
+    "time": "태어난 시간",
+    "unknownTime": "시간 모름",
+    "timeHint": "24시간제 네 자리 · 오전 9시 30분이면 0930",
+    "timeNote": "시간을 모르면 상승궁과 시주가 빠지고, 그만큼 말할 수 있는 축이 줄어듭니다.",
+    "pending": "계산하는 중"
+  },
+  "loading": {
+    "steps": {
+      "reading": [
+        "생년월일로 사주를 세우는 중",
+        "태어난 요일을 찾는 중",
+        "그날 하늘의 별자리를 보는 중",
+        "생일 숫자를 더하는 중",
+        "네 가지 풀이를 맞춰 보는 중"
+      ],
+      "match": [
+        "두 사람의 사주를 세우는 중",
+        "태어난 요일끼리 맞춰 보는 중",
+        "두 사람의 별자리를 겹쳐 보는 중",
+        "생일 숫자가 어울리는지 보는 중",
+        "궁합 점수를 내는 중"
+      ],
+      "luck": [
+        "태어난 해의 흐름을 세우는 중",
+        "열 해씩 구간을 나누는 중",
+        "구간마다 돈과 사람과 일을 보는 중",
+        "지금 지나는 구간을 찾는 중",
+        "리포트를 펼치는 중"
+      ],
+      "invite": ["초대장을 불러오는 중"]
+    },
+    "hint": {
+      "reading": "곧 결과가 나와요",
+      "match": "곧 궁합이 나와요",
+      "luck": "곧 리포트가 나와요",
+      "invite": "잠깐이면 돼요"
+    }
+  },
+  "result": {
+    "metaTitle": "내 운세 결과 - 교차운세",
+    "title": "생년월일로 본 나의 운세",
+    "noTime": "태어난 시간을 넣지 않아서 일부 풀이가 대략적으로 나와요. 시간을 알면 더 자세해져요.",
+    "thisYear": "올해의 흐름",
+    "cautionsTitle": "이건 조심하세요",
+    "cautionsIntro": "상황에 따라 정반대로 나오는 면이에요. 어떤 날은 이쪽이 나오고 어떤 날은 저쪽이 나와요.",
+    "howSummary": "어떤 계산으로 나온 결과인가요",
+    "howBody": "사주·태국 점성술·서양 점성술·수비학을 따로 계산해서 겹쳐 봤어요. 한 가지로만 볼 때보다 한쪽으로 치우친 풀이가 줄어요.",
+    "matchCta": "궁합 보러 가기",
+    "matchCtaNote": "링크를 보내면 상대는 생일만 넣으면 돼요 · 궁합 풀이 1,000원"
+  },
+  "fortune": {
+    "heroEyebrow": "타고난 유형",
+    "birthDay": "태어난 요일",
+    "planet": "지키는 별",
+    "keyword": "타고난 기운",
+    "statsTitle": "영역별로 얼마나 뚜렷한지",
+    "statsIntro": "막대가 길면 그 영역에서 성향이 한쪽으로 뚜렷한 거예요. 짧으면 상황 따라 이쪽저쪽 다 쓰는 편이에요.",
+    "mixed": "때마다 달라요",
+    "seenRealTitle": "사람들이 보는 나, 진짜 나",
+    "seen": "사람들이 보는 나",
+    "real": "진짜 나",
+    "lifeTitle": "인생의 흐름",
+    "lifeIntro": "태어난 해·달·날·시를 인생의 네 시기로 나눠 읽었어요.",
+    "luckTitle": "열 해 단위의 흐름",
+    "luckNoGender": "성별을 넣지 않아서 이 부분은 비워 뒀어요. 열 해 단위 흐름은 남녀가 반대 방향으로 흘러서 성별을 알아야 계산할 수 있어요.",
+    "luckIntro": "사주에서 때를 볼 때 제일 먼저 보는 흐름이에요. 지금 지나는 구간에 표시를 해 뒀어요.",
+    "ageRange": "{from}~{to}세",
+    "now": "지금",
+    "luckyTitle": "나한테 맞는 색·방향·숫자",
+    "luckyIntro": "태국에서는 태어난 요일마다 맞는 색과 방향이 따로 있어요. 면접이나 첫 만남처럼 중요한 날에 써 보세요.",
+    "luckyColor": "행운의 색",
+    "avoidColor": "피할 색",
+    "luckyDirection": "행운의 방향",
+    "luckyNumber": "행운의 숫자",
+    "thaiZodiac": "태국식으로 본 띠 · 불기 {year}년",
+    "thaiZodiacLine": "<b>{zodiac}</b> — {copy}에 태어났어요."
+  },
+  "verdict": {
+    "split": "갈림",
+    "majority": "다수",
+    "consensus": "일치",
+    "none": "유보",
+    "fewSystems": "{count}개 체계만 봐요",
+    "splitHeadline": "체계마다 말이 달라요.",
+    "noneBody": "어느 체계도 한쪽을 가리키지 않았어요. 상황에 따라 양쪽이 다 나오는 편이에요.",
+    "howSummary": "어떻게 이런 판단이 나왔나요",
+    "domainMore": "{title} 자세히 보기"
+  },
+  "share": {
+    "shareTitle": "교차운세 결과",
+    "shareText": "생일 하나로 본 내 운세예요. 궁합도 볼 수 있어요.",
+    "title": "결과 공유하기",
+    "note": "링크에 생년월일이 들어 있지 않아서 그대로 보내도 괜찮아요.",
+    "share": "공유",
+    "copied": "복사했어요",
+    "copy": "링크 복사"
+  },
+  "invite": {
+    "metaTitle": "궁합 보기 - 교차운세",
+    "eyebrow": "교차 궁합",
+    "whoNamed": "{name}님",
+    "whoDefault": "상대",
+    "title": "{who:과}의 궁합을 봅니다",
+    "lead": "생년월일만 넣으면 궁합이 나와요. 점수와 풀이는 1,000원이고, 한 사람이 열면 둘 다 볼 수 있어요. 회원가입은 필요 없어요.",
+    "howTitle": "궁합을 이렇게 봅니다",
+    "howItems": [
+      "<b>기질은 달라야 좋습니다.</b> 둘 다 앞에 나서면 부딪히고, 둘 다 물러서면 판이 안 굴러갑니다.",
+      "<b>가치관은 같아야 좋습니다.</b> 돈을 대하는 태도나 생활 리듬이 어긋나면 매번 부딪힙니다."
+    ],
+    "howNote": "이 둘을 구분하지 않고 “반대라서 잘 맞는다”고 하면 판단이 통째로 어긋납니다. 축마다 어느 기준으로 봤는지 결과에 함께 적어요.",
+    "partnerTitle": "상대방 생년월일",
+    "partnerLead": "초대를 받으셨다면 여기에 본인 생년월일을 넣어주세요.",
+    "submit": "궁합 보기",
+    "partnerNickname": "상대 닉네임"
+  },
+  "inviteLink": {
+    "title": "상대에게 보낼 링크",
+    "body": "이 링크를 받은 사람이 생일을 넣으면 두 사람의 결과가 한 화면에 나란히 나옵니다.",
+    "copied": "복사했어요",
+    "copy": "초대 링크 복사"
+  },
+  "match": {
+    "metaTitle": "궁합 결과 - 교차운세",
+    "eyebrow": "교차 궁합",
+    "resultLink": "{name} 결과",
+    "strengthsTitle": "잘 맞는 자리",
+    "strengthsIntro": "애쓰지 않아도 잘 굴러가는 부분이에요.",
+    "frictionsTitle": "부딪히는 자리",
+    "frictionsIntro": "둘이 자주 부딪히게 될 부분이에요.",
+    "ordinaryTitle": "크게 걸리지 않는 자리",
+    "ordinaryIntro": "당장 문제는 없지만 신경 안 쓰면 조금씩 쌓이는 부분이에요.",
+    "neutralTitle": "좋고 나쁨이 없는 자리",
+    "neutralIntro": "맞고 안 맞고를 따질 수 없는 부분이에요. 둘이 어떻게 같이 가는지만 보면 돼요.",
+    "heroEyebrow": "두 사람의 결",
+    "points": "점",
+    "lockedEyebrow": "궁합 점수",
+    "lockedNote": "궁합을 열면 점수와 총평이 나와요",
+    "adviceTitle": "오래 가려면",
+    "adviceIntro": "성격은 그대로 두고 둘이 약속 몇 개만 정해 두면 돼요.",
+    "kind": {
+      "convergent": "같을수록 좋은 것",
+      "complementary": "다를수록 좋은 것",
+      "contextual": "정답이 없는 것"
+    },
+    "tryThis": "이렇게 해보세요"
+  },
+  "paywall": {
+    "freeAlready": "무료로 이미 보신 것",
+    "amount": "결제 금액",
+    "pending": "여는 중",
+    "payAndOpen": "결제하고 열어보기",
+    "withdrawalNote": "디지털 콘텐츠 특성상 열람 후에는 청약철회가 제한됩니다."
+  },
+  "premium": {
+    "badge": "상세 리포트",
+    "unsettled": "결제 수단 연결 전이라 값을 받지 않았습니다",
+    "luckTitle": "열 해 단위 흐름 상세",
+    "wealth": "재물",
+    "relation": "관계",
+    "work": "일",
+    "todo": "이 구간에 할 것",
+    "avoid": "미룰 것",
+    "turningTitle": "흐름이 바뀌는 자리",
+    "turningAge": "{age}세 무렵",
+    "matchTitle": "궁합 상세",
+    "timing": "두 사람의 시기",
+    "words": "이럴 때 할 말",
+    "sharedTitle": "함께 맞는 것",
+    "color": "색",
+    "direction": "방향"
+  },
+  "art": {
+    "imageAlt": "{name} 그림",
+    "emblemLabel": "{name} 문양",
+    "emblemDefault": "유형 문양"
+  },
+  "legalPage": {
+    "updatedAt": "마지막 개정 {date}",
+    "businessTitle": "사업자 정보",
+    "company": "상호",
+    "representative": "대표",
+    "registrationNumber": "사업자등록번호",
+    "address": "주소",
+    "email": "문의",
+    "businessPending": "아직 사업자 등록과 결제대행사 계약을 마치지 않았습니다. 그때까지는 유료 리포트에 값을 받지 않고, 등록이 끝나면 이 자리에 상호와 사업자등록번호와 문의 창구를 적습니다."
+  },
+  "systemPage": {
+    "metaTitle": "{name:이란} - 교차운세",
+    "metaDescription": "{tagline}. {name:을} 어떻게 계산하는지, 무엇을 잘 보고 무엇을 못 보는지 적었어요.",
+    "title": "{name:이란}",
+    "origin": "{origin}에서 온 방식",
+    "howTitle": "어떻게 계산하나요",
+    "thaiDaysTitle": "요일마다 정해진 것들",
+    "thaiDaysIntro": "태국에서는 요일마다 지키는 별·색·방향이 따로 있어요. 중요한 날에 자기 요일 색을 걸치는 관습도 있어요.",
+    "thaiDaysHead": ["요일", "지키는 별", "행운의 색", "방향", "기운"],
+    "thaiDaysNote": "수요일이 둘인 건 낮과 밤을 나눠 보기 때문이에요. 저녁 여섯 시부터 새벽 여섯 시 사이에 태어났다면 밤 수요일로 봐요.",
+    "strengthsTitle": "잘 보는 것",
+    "limitsTitle": "보지 못하는 것",
+    "usageTitle": "교차운세에서는",
+    "othersTitle": "다른 체계도 보기",
+    "cta": "네 가지로 내 운세 보기"
+  },
+  "comparePage": {
+    "metaTitle": "{left:과} {right}, 무엇이 다른가 - 교차운세",
+    "metaDescription": "{tagline}. {left:과} {right:이} 각각 무엇을 잘 보고 무엇을 못 보는지, 함께 보면 무엇이 나오는지 적었어요.",
+    "titlePair": "{left:과} {right},",
+    "titleQuestion": "무엇이 다른가",
+    "differenceTitle": "근본적인 차이",
+    "tableTitle": "한눈에 견주기",
+    "whenTitle": "언제 어느 쪽인가",
+    "more": "{name} 자세히 보기",
+    "togetherTitle": "함께 보면",
+    "othersTitle": "다른 비교도 보기",
+    "versus": "{left} vs {right}",
+    "cta": "네 가지로 한 번에 보기"
+  },
+  "typePage": {
+    "notFoundTitle": "찾을 수 없는 유형 - 교차운세",
+    "metaTitle": "{name} - 교차운세 유형",
+    "metaDescription": "{blurb}. {name} 유형의 성격, 재물운, 애정운, 직업운을 적었어요.",
+    "eyebrow": "교차운세 유형",
+    "note": "여기 적힌 건 {name} 유형의 큰 틀이에요. 생년월일을 넣으면 같은 유형 안에서도 사람마다 갈리는 부분까지 나와요. 인생의 흐름과 행운의 색도 함께 볼 수 있어요.",
+    "cta": "내 유형 확인하기",
+    "othersTitle": "다른 유형"
+  },
+  "og": {
+    "resultAlt": "교차운세 결과",
+    "matchAlt": "교차운세 궁합 결과",
+    "dayLine": "{day}에 태어난 {keyword}의 기운",
+    "luckyColor": "행운의 색 {color}",
+    "resultFooter": "사주 · 태국 점성술 · 서양 점성술 · 수비학으로 함께 봤습니다",
+    "points": "점",
+    "matchLocked": "궁합이 나왔어요",
+    "strengths": "잘 맞는 자리 {count}",
+    "frictions": "부딪히는 자리 {count}",
+    "matchLockedChip": "열면 점수와 총평이 보여요",
+    "matchFooter": "네 가지 전통으로 함께 본 궁합"
+  },
+  "errors": {
+    "badDate": "생년월일을 숫자 여덟 자리로 정확히 입력해 주세요.",
+    "noLeapMonth": "그 해에는 그 달에 윤달이 없습니다. 윤달 선택을 풀고 다시 시도해 주세요.",
+    "badLunarDate": "음력 달력에 없는 날짜입니다. 날짜를 다시 확인해 주세요.",
+    "badTime": "태어난 시간을 24시간제 네 자리로 입력해 주세요.",
+    "badProduct": "상품 정보가 올바르지 않습니다.",
+    "badInvite": "초대 링크가 올바르지 않습니다."
+  },
+  "purchase": {
+    "devNotice": "아직 결제 수단이 연결되지 않았습니다. 지금은 돈을 받지 않고 열어 드립니다."
+  }
+}
