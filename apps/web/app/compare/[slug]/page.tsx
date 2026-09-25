@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { withJosa } from "@crossfate/narrate";
+
 import {
   COMPARE_GUIDES,
   compareNames,
@@ -22,9 +24,10 @@ export async function generateMetadata({
   if (!guide) return { title: "찾을 수 없는 페이지 - 교차운세" };
 
   const { left, right } = compareNames(guide);
+  // "태국 점성술와", "수비학가"가 나오지 않게 받침을 보고 조사를 고른다.
   return {
-    title: `${left}와 ${right}, 무엇이 다른가 - 교차운세`,
-    description: `${guide.tagline}. ${left}와 ${right}가 각각 무엇을 잘 보고 무엇을 보지 못하는지, 함께 보면 무엇이 나오는지 정리했습니다.`,
+    title: `${withJosa(left, "과")} ${right}, 무엇이 다른가 - 교차운세`,
+    description: `${guide.tagline}. ${withJosa(left, "과")} ${withJosa(right, "이")} 각각 무엇을 잘 보고 무엇을 못 보는지, 함께 보면 무엇이 나오는지 적었어요.`,
   };
 }
 
@@ -49,7 +52,7 @@ export default async function ComparePage({
       </Link>
 
       <h1 className="mt-4 font-display text-3xl font-bold leading-tight sm:text-4xl">
-        {left}와 {right},
+        {withJosa(left, "과")} {right},
         <span className="mt-1 block">무엇이 다른가</span>
       </h1>
       <p className="mt-3 text-[15px] leading-relaxed text-[var(--color-muted)]">
