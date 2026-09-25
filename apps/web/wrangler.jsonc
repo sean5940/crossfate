@@ -1,0 +1,19 @@
+{
+  // Cloudflare Workers 배포 설정. OpenNext 가 빌드한 .open-next/ 를 가리킨다.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "main": ".open-next/worker.js",
+  "name": "crossfate",
+  "compatibility_date": "2025-03-01",
+  "compatibility_flags": [
+    // node:fs 같은 Node.js API 를 쓴다. 결과 저장 어댑터와 공유 이미지가 이에 기댄다.
+    "nodejs_compat",
+    // 앱이 자기 자산을 절대 주소로 fetch 할 수 있게 한다. 공유 이미지가 그림을 가져올 때 쓴다.
+    "global_fetch_strictly_public"
+  ],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  // 배포 뒤 대시보드에서 켠 값(Supabase 열쇠 등)을 코드가 다시 덮지 않도록 둔다.
+  "keep_vars": true
+}
