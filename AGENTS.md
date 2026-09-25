@@ -102,7 +102,7 @@
 - `corepack pnpm build` — Next 프로덕션 빌드
 - 연기 테스트: `corepack pnpm dev` 를 띄운 뒤 `node scripts/smoke.mjs http://localhost:3000`. 주소를 빼면 `http://localhost:4310` 을 보므로 주소를 꼭 넘긴다. 서버 액션은 curl 로 재현되지 않아 브라우저 흐름은 이 스크립트로만 본다.
 - 저장소·런타임·정적 자산을 건드렸으면 workerd 프리뷰(`cd apps/web && corepack pnpm cf:preview`)에서도 연기 테스트를 돌린다. 프리뷰 주소·포트: TBD — 실제로 띄워 확인해야 한다.
-- `corepack pnpm typecheck` — 루트 `tsconfig.json` 이 패키지 넷과 `apps/web` 을 references 로 묶고 `tsc --build --force` 가 다섯 프로젝트를 모두 검사한다. 지금은 `packages/engines/src/julian.ts` 32·33행의 TS2322 두 건 때문에 실패한다(`Number.isFinite` 가 `number | undefined` 를 좁히지 못한다). engines 를 소스로 가져가는 네 패키지가 같은 두 줄을 한 번씩 다시 보고해서 출력에는 8건이 찍힌다. `apps/web` 은 오류가 없다. TBD — 이 두 줄을 고치면 통과를 검증 조건에 넣는다.
+- `corepack pnpm typecheck` — 루트 `tsconfig.json` 이 패키지 넷과 `apps/web` 을 references 로 묶고 `tsc --build --force` 가 다섯 프로젝트를 모두 검사한다. 통과해야 한다. `noUncheckedIndexedAccess` 가 켜져 있어 배열 구조 분해 값은 `number | undefined` 다. `Number.isFinite` 는 타입을 좁히지 않으므로 `x !== undefined &&` 를 앞에 둔다(`packages/engines/src/julian.ts` 가 이 모양으로 실패했었다).
 
 ### 배포
 
