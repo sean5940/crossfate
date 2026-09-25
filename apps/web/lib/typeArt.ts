@@ -14,7 +14,7 @@
 
 import { headers } from "next/headers";
 
-import { TYPE_NAMES } from "@crossfate/narrate";
+import { TYPE_ART_FILES } from "@crossfate/narrate";
 
 import { ART_VERSION } from "./artVersion";
 
@@ -25,7 +25,7 @@ import { ART_VERSION } from "./artVersion";
  * `lib/__tests__/typeArt.test.ts` 가 웹피와 jpeg 가 짝을 이루는지 지킨다.
  * 그러니 유형 목록에 있는 이름이면 그림이 있다고 봐도 된다.
  */
-const KNOWN_ART = new Set(Object.values(TYPE_NAMES).map((t) => t.art));
+const KNOWN_ART = new Set(TYPE_ART_FILES);
 
 export function hasTypeArt(art: string): boolean {
   return KNOWN_ART.has(art);

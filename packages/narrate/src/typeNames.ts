@@ -10,12 +10,18 @@
  * 그림 하나가 맞아떨어진다.
  *
  * 열쇠는 성향, 재물, 관계, 일, 시기 다섯 축의 방향을 이어 붙인 것이다.
+ * 이름·설명·장면은 언어별 locales/<언어>/types.json 에 있다. 그림 파일 이름은
+ * 언어와 상관없어서 여기 둔다.
  *
- * 한 줄 설명(blurb)은 "~기운"으로 끝내지 않는다. 서른두 개가 같은 끝말로
- * 끝나면 찍어낸 티가 난다. 사람이나 쪽으로 끝내서 "지민님은 ~이에요"로
+ * 한국어 한 줄 설명(blurb)은 "~기운"으로 끝내지 않는다. 서른두 개가 같은
+ * 끝말로 끝나면 찍어낸 티가 난다. 사람이나 쪽으로 끝내서 "지민님은 ~이에요"로
  * 읽히게 하고 장면(scene) 한 줄을 붙여 그 사람이 실제로 어떻게 보이는지
  * 떠오르게 한다. 장면은 열쇠의 다섯 방향과 어긋나지 않게 고른다.
  */
+
+import { fmt } from "./format";
+import type { Locale } from "./locale";
+import { pack } from "./packs";
 
 export interface TypeName {
   name: string;
@@ -27,216 +33,65 @@ export interface TypeName {
    * 그림 파일 이름.
    *
    * `apps/web/public/types/` 아래에 이 이름으로 넣으면 도형 문양 대신
-   * 그림이 나온다. 없으면 문양이 그대로 쓰인다. 서른두 장을 한 번에
-   * 만들지 않아도 되도록 파일 유무로 갈린다.
+   * 그림이 나온다. 없으면 문양이 그대로 쓰인다.
    */
   art: string;
 }
 
-export const TYPE_NAMES: Record<string, TypeName> = {
-  // 성향 발산 · 재물 순환
-  "발산-순환-속전-확장-만기": {
-    name: "구름을 딛는 매",
-    blurb: "높이 떠서 보다가 된다 싶으면 한 번에 내려오는 사람",
-    scene: "이것저것 넓게 둘러보다가 이거다 싶으면 남들보다 먼저 뛰어드는 쪽이죠.",
-    art: "bright-falcon.webp",
-  },
-  "발산-순환-속전-확장-조기": {
-    name: "새벽의 제비",
-    blurb: "남들보다 먼저 와서 바쁘게 오가는 쪽",
-    scene: "약속 장소엔 늘 제일 먼저 와 있고 그사이 연락도 세 군데쯤 돌려 둬요.",
-    art: "dawn-swallow.webp",
-  },
-  "발산-순환-속전-심화-만기": {
-    name: "노을빛 표범",
-    blurb: "때를 기다렸다가 한 번에 확실히 잡는 사람",
-    scene: "관심 가는 게 생기면 몇 달을 지켜보다가 움직일 땐 망설임 없이 끝까지 가요.",
-    art: "dusk-leopard.webp",
-  },
-  "발산-순환-속전-심화-조기": {
-    name: "불꽃 수탉",
-    blurb: "먼저 나서서 분위기를 깨우고 제자리를 지키는 쪽",
-    scene: "단톡방에 '그래서 언제 볼 건데?'를 제일 먼저 올리는 사람이 보통 이쪽이에요.",
-    art: "flame-rooster.webp",
-  },
-  "발산-순환-만전-확장-만기": {
-    name: "저녁의 두루미",
-    blurb: "천천히 다가가지만 발 닿는 데가 넓은 사람",
-    scene: "처음엔 말을 아끼는데 알고 보면 여기저기 아는 사람이 다 있어요.",
-    art: "evening-crane.webp",
-  },
-  "발산-순환-만전-확장-조기": {
-    name: "봄바람 나비",
-    blurb: "가볍게 옮겨 다니며 넓게 사람을 사귀는 쪽",
-    scene: "하룻저녁에 모임 세 군데를 도는 것도 거뜬한 사람이에요.",
-    art: "spring-butterfly.webp",
-  },
-  "발산-순환-만전-심화-만기": {
-    name: "서리 맞은 학",
-    blurb: "오래 한자리를 지키다가 늦게 인정받는 사람",
-    scene: "십 년 다닌 동호회에서 어느 날 자연스럽게 회장을 맡게 되는 식이죠.",
-    art: "frost-crane.webp",
-  },
-  "발산-순환-만전-심화-조기": {
-    name: "아침의 사슴",
-    blurb: "일찍 자리를 잡고 한 분야를 깊이 아는 사람",
-    scene: "스무 살에 빠진 취미가 서른엔 남들이 물어보러 오는 분야가 돼 있어요.",
-    art: "morning-deer.webp",
-  },
-
-  // 성향 발산 · 재물 축적
-  "발산-축적-속전-확장-만기": {
-    name: "금빛 사자",
-    blurb: "앞에 나서면서도 쥔 건 놓지 않는 사람",
-    scene: "밥값은 시원하게 내는데 가계부는 한 줄도 안 빼먹고 적어요.",
-    art: "golden-lion.webp",
-  },
-  "발산-축적-속전-확장-조기": {
-    name: "이른 볕의 말",
-    blurb: "일찍 달려 나가 자기 몫부터 챙겨 두는 쪽",
-    scene: "첫 월급 받은 달에 적금부터 튼 사람이 많아요.",
-    art: "early-horse.webp",
-  },
-  "발산-축적-속전-심화-만기": {
-    name: "옥빛 공작",
-    blurb: "눈에 띄지만 한 가지를 오래 다듬는 사람",
-    scene: "겉으로는 화려해 보여도 집에 가면 같은 작업을 몇 번이고 고쳐요.",
-    art: "jade-peacock.webp",
-  },
-  "발산-축적-속전-심화-조기": {
-    name: "첫 봄의 범",
-    blurb: "일찍부터 힘을 보여 주고 자기 영역을 굳히는 쪽",
-    scene: "신입 때부터 '그건 저 사람 담당'이라는 말을 듣게 돼요.",
-    art: "first-tiger.webp",
-  },
-  "발산-축적-만전-확장-만기": {
-    name: "늦가을 기러기",
-    blurb: "무리를 이끌지만 서두르지 않는 사람",
-    scene: "여행 가면 일정은 이쪽이 짜는데 늦는 사람은 끝까지 기다려 줘요.",
-    art: "autumn-goose.webp",
-  },
-  "발산-축적-만전-확장-조기": {
-    name: "아침 강의 잉어",
-    blurb: "일찍 흐름을 타고 넓은 데로 나가는 사람",
-    scene: "고향을 일찍 떠나 큰 도시에서 자리를 잡는 경우가 많아요.",
-    art: "river-carp.webp",
-  },
-  "발산-축적-만전-심화-만기": {
-    name: "겨울 소나무 까치",
-    blurb: "한자리를 오래 지키다 늦게 크게 알려지는 쪽",
-    scene: "동네 단골집처럼 한곳에 오래 있다가 어느 날 다들 알아보게 되는 식이죠.",
-    art: "winter-magpie.webp",
-  },
-  "발산-축적-만전-심화-조기": {
-    name: "돌 위의 황금 벌",
-    blurb: "일찍부터 한곳에 차곡차곡 쌓는 사람",
-    scene: "남들 놀 때 조금씩 모아 둔 게 서른 즈음엔 꽤 두툼해져 있어요.",
-    art: "stone-bee.webp",
-  },
-
-  // 성향 축적 · 재물 순환
-  "축적-순환-속전-확장-만기": {
-    name: "안개 속 여우",
-    blurb: "조용히 보다가 결정적인 순간에 움직이는 사람",
-    scene: "회의 내내 말이 없다가 마지막에 결론을 던지는 쪽이죠.",
-    art: "mist-fox.webp",
-  },
-  "축적-순환-속전-확장-조기": {
-    name: "이슬 젖은 수달",
-    blurb: "눈치가 빨라 어디서든 금방 적응하는 쪽",
-    scene: "처음 간 회사에서도 한 달이면 누가 뭘 쥐고 있는지 다 알아요.",
-    art: "dew-otter.webp",
-  },
-  "축적-순환-속전-심화-만기": {
-    name: "밤의 부엉이",
-    blurb: "혼자 파고들다 늦게 빛을 보는 사람",
-    scene: "남들 다 잘 때 혼자 붙잡고 있던 게 몇 년 뒤 제일 큰 무기가 돼요.",
-    art: "night-owl.webp",
-  },
-  "축적-순환-속전-심화-조기": {
-    name: "댓잎 그늘 고양이",
-    blurb: "일찍 자기 자리를 정하고 거기서 잘 안 나오는 쪽",
-    scene: "단골 카페, 늘 앉는 자리, 늘 시키는 메뉴가 정해져 있어요.",
-    art: "bamboo-cat.webp",
-  },
-  "축적-순환-만전-확장-만기": {
-    name: "구름 아래 담비",
-    blurb: "마음은 느리게 열지만 발 닿는 데는 넓은 사람",
-    scene: "친해지는 데 오래 걸리는데 막상 보면 아는 동네가 전국에 있어요.",
-    art: "cloud-marten.webp",
-  },
-  "축적-순환-만전-확장-조기": {
-    name: "봄 여울 다람쥐",
-    blurb: "일찍부터 여러 곳에 나눠 담아 두는 쪽",
-    scene: "통장도 취미도 인맥도 한 바구니에 담지 않아요.",
-    art: "stream-squirrel.webp",
-  },
-  "축적-순환-만전-심화-만기": {
-    name: "깊은 못의 구렁이",
-    blurb: "오래 조용히 있다가 늦게 크게 움직이는 사람",
-    scene: "몇 년 소식이 없다가 어느 날 전혀 다른 자리에서 나타나 다들 놀라게 해요.",
-    art: "deep-serpent.webp",
-  },
-  "축적-순환-만전-심화-조기": {
-    name: "새벽 뜰의 두꺼비",
-    blurb: "일찍 한자리를 잡고 조용히 불려 가는 쪽",
-    scene: "티는 안 내는데 동창회에 가 보면 제일 안정돼 있는 사람이에요.",
-    art: "dawn-toad.webp",
-  },
-
-  // 성향 축적 · 재물 축적
-  "축적-축적-속전-확장-만기": {
-    name: "무쇠빛 오소리",
-    blurb: "말없이 파다가 늦게 큰 걸 얻는 사람",
-    scene: "뭘 하는지 잘 말을 안 하다가 마흔쯤 집을 샀다는 소식으로 다들 놀라게 해요.",
-    art: "iron-badger.webp",
-  },
-  "축적-축적-속전-확장-조기": {
-    name: "이른 서리 살쾡이",
-    blurb: "일찍부터 야무지게 챙기고 넓게 살피는 쪽",
-    scene: "장보기 전에 전단지 세 곳을 비교해 보는 편이에요.",
-    art: "frost-lynx.webp",
-  },
-  "축적-축적-속전-심화-만기": {
-    name: "묵은 바위 거북",
-    blurb: "느려 보여도 끝까지 남아 제 몫을 받는 사람",
-    scene: "다들 손 뗀 일을 마지막까지 붙들고 있다가 결국 공을 인정받아요.",
-    art: "old-turtle.webp",
-  },
-  "축적-축적-속전-심화-조기": {
-    name: "첫눈의 다람쥐",
-    blurb: "일찍부터 모아 두고 한곳을 지키는 쪽",
-    scene: "첫 직장을 십 년 넘게 다니면서 차근차근 모아 가는 사람이에요.",
-    art: "snow-squirrel.webp",
-  },
-  "축적-축적-만전-확장-만기": {
-    name: "산그늘 곰",
-    blurb: "천천히 크게 자라 늦게 자리를 차지하는 사람",
-    scene: "스무 살엔 조용했는데 쉰쯤엔 모임에서 제일 든든한 사람이 돼 있어요.",
-    art: "mountain-bear.webp",
-  },
-  "축적-축적-만전-확장-조기": {
-    name: "이른 들녘 소",
-    blurb: "일찍부터 짐을 지고 넓은 밭을 다 가는 쪽",
-    scene: "집안의 큰일을 이른 나이부터 도맡아 온 경우가 많아요.",
-    art: "field-ox.webp",
-  },
-  "축적-축적-만전-심화-만기": {
-    name: "천년 못의 조개",
-    blurb: "오래 속을 닫고 있다가 늦게 진짜를 꺼내는 사람",
-    scene: "십 년 친구도 이 사람이 뭘 잘하는지 뒤늦게 알고 놀라요.",
-    art: "pearl-clam.webp",
-  },
-  "축적-축적-만전-심화-조기": {
-    name: "옛 뜰의 반딧불이",
-    blurb: "작게 일찍 시작해서 한자리를 오래 밝히는 쪽",
-    scene: "동네 작은 가게를 이십 년째 지키는 사장님 같은 사람이에요.",
-    art: "garden-firefly.webp",
-  },
+/** 유형 열쇠마다 그림 파일. 언어와 상관없다. */
+const TYPE_ART: Record<string, string> = {
+  "발산-순환-속전-확장-만기": "bright-falcon.webp",
+  "발산-순환-속전-확장-조기": "dawn-swallow.webp",
+  "발산-순환-속전-심화-만기": "dusk-leopard.webp",
+  "발산-순환-속전-심화-조기": "flame-rooster.webp",
+  "발산-순환-만전-확장-만기": "evening-crane.webp",
+  "발산-순환-만전-확장-조기": "spring-butterfly.webp",
+  "발산-순환-만전-심화-만기": "frost-crane.webp",
+  "발산-순환-만전-심화-조기": "morning-deer.webp",
+  "발산-축적-속전-확장-만기": "golden-lion.webp",
+  "발산-축적-속전-확장-조기": "early-horse.webp",
+  "발산-축적-속전-심화-만기": "jade-peacock.webp",
+  "발산-축적-속전-심화-조기": "first-tiger.webp",
+  "발산-축적-만전-확장-만기": "autumn-goose.webp",
+  "발산-축적-만전-확장-조기": "river-carp.webp",
+  "발산-축적-만전-심화-만기": "winter-magpie.webp",
+  "발산-축적-만전-심화-조기": "stone-bee.webp",
+  "축적-순환-속전-확장-만기": "mist-fox.webp",
+  "축적-순환-속전-확장-조기": "dew-otter.webp",
+  "축적-순환-속전-심화-만기": "night-owl.webp",
+  "축적-순환-속전-심화-조기": "bamboo-cat.webp",
+  "축적-순환-만전-확장-만기": "cloud-marten.webp",
+  "축적-순환-만전-확장-조기": "stream-squirrel.webp",
+  "축적-순환-만전-심화-만기": "deep-serpent.webp",
+  "축적-순환-만전-심화-조기": "dawn-toad.webp",
+  "축적-축적-속전-확장-만기": "iron-badger.webp",
+  "축적-축적-속전-확장-조기": "frost-lynx.webp",
+  "축적-축적-속전-심화-만기": "old-turtle.webp",
+  "축적-축적-속전-심화-조기": "snow-squirrel.webp",
+  "축적-축적-만전-확장-만기": "mountain-bear.webp",
+  "축적-축적-만전-확장-조기": "field-ox.webp",
+  "축적-축적-만전-심화-만기": "pearl-clam.webp",
+  "축적-축적-만전-심화-조기": "garden-firefly.webp",
 };
 
-/** 기운이 여러 갈래로 섞인 사람에게 붙이는 앞말. */
-const MIXED_PREFIX = ["두 얼굴의", "뒤섞인", "겹쳐진"];
+/** 서른두 가지가 빠짐없이 있는지 확인하려고 내보낸다. */
+export const TYPE_KEYS = Object.keys(TYPE_ART);
+
+/** 그림 파일 이름 서른두 개. 화면이 그림 유무를 가릴 때 쓴다. */
+export const TYPE_ART_FILES = Object.values(TYPE_ART);
+
+const FALLBACK_KEY = "발산-순환-속전-확장-만기";
+
+/** 그 언어의 유형 이름 서른두 가지. */
+export function typeNames(locale: Locale): Record<string, TypeName> {
+  const names = pack(locale).types.names as Record<
+    string,
+    Omit<TypeName, "art">
+  >;
+  return Object.fromEntries(
+    TYPE_KEYS.map((key) => [key, { ...names[key]!, art: TYPE_ART[key]! }]),
+  );
+}
 
 /**
  * 다섯 축의 방향으로 이름을 찾는다.
@@ -246,19 +101,19 @@ const MIXED_PREFIX = ["두 얼굴의", "뒤섞인", "겹쳐진"];
 export function typeNameFor(
   key: string,
   mixedCount: number,
+  locale: Locale,
 ): TypeName {
-  const base = TYPE_NAMES[key] ?? TYPE_NAMES["발산-순환-속전-확장-만기"]!;
+  const names = typeNames(locale);
+  const base = names[key] ?? names[FALLBACK_KEY]!;
   if (mixedCount < 5) return base;
 
-  const prefix = MIXED_PREFIX[mixedCount % MIXED_PREFIX.length]!;
+  const { mixedPrefixes, mixedName } = pack(locale).types;
+  const prefix = mixedPrefixes[mixedCount % mixedPrefixes.length]!;
   return {
-    name: `${prefix} ${base.name}`,
+    name: fmt(mixedName, { prefix, name: base.name }),
     blurb: base.blurb,
     scene: base.scene,
     // 앞말이 붙어도 바탕이 되는 유형은 같으므로 그림은 그대로 쓴다.
     art: base.art,
   };
 }
-
-/** 서른두 가지가 빠짐없이 있는지 확인하려고 내보낸다. */
-export const TYPE_KEYS = Object.keys(TYPE_NAMES);

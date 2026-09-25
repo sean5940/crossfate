@@ -5,12 +5,12 @@ import { notFound } from "next/navigation";
 import { crossRead } from "@crossfate/axes";
 import { SYSTEM_LABELS, computeAll } from "@crossfate/engines";
 import {
-  PRODUCTS,
   buildLuckReport,
   buildProfile,
   lifeChapters,
   luckChapters,
   luckyItems,
+  products,
   thisYearLine,
 } from "@crossfate/narrate";
 
@@ -51,13 +51,13 @@ export default async function ResultPage({ params }: Params) {
 
   const readings = computeAll(stored.input);
   const cross = crossRead(readings);
-  const profile = buildProfile(cross, stored.nickname);
+  const profile = buildProfile(cross, stored.nickname, locale);
   const lucky = luckyItems(readings);
-  const chapters = lifeChapters(readings);
-  const luck = luckChapters(readings);
+  const chapters = lifeChapters(readings, locale);
+  const luck = luckChapters(readings, locale);
 
   // 유료 리포트는 성별을 받아 열 해 흐름을 계산할 수 있을 때만 존재한다.
-  const luckReport = buildLuckReport(readings);
+  const luckReport = buildLuckReport(readings, locale);
   const purchase = await findPurchase("luck-deep", id);
   const unlocked = purchase !== null;
   const adapter = paymentAdapter();
@@ -105,7 +105,7 @@ export default async function ResultPage({ params }: Params) {
           {t.thisYear}
         </p>
         <p className="mt-2 text-[15px] leading-relaxed">
-          {thisYearLine(readings)}
+          {thisYearLine(readings, locale)}
         </p>
       </section>
 
@@ -146,7 +146,7 @@ export default async function ResultPage({ params }: Params) {
           />
         ) : (
           <Paywall
-            product={PRODUCTS["luck-deep"]}
+            product={products(locale)["luck-deep"]}
             targetId={id}
             action={unlockReport}
             notice={adapter.notice ? ui.purchase[adapter.notice] : ""}

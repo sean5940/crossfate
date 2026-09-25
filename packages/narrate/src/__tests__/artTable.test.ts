@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import { emblemFor } from "../emblem";
-import { TYPE_NAMES } from "../typeNames";
+import { typeNames } from "../typeNames";
+
+// 그림 파일 이름은 언어와 상관없다. 표에는 한국어 이름을 싣는다.
+const TYPE_NAMES = typeNames("ko");
 
 /**
  * 그림 제작 안내 문서의 표를 코드에서 뽑는다.

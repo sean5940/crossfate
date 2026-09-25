@@ -11,7 +11,7 @@
  * 한 언어를 여러 나라가 쓰므로 약관은 언어가 아니라 나라 단위로 둔다.
  */
 
-import { PRODUCT_LIST, type Locale } from "@crossfate/narrate";
+import { productList, type Locale } from "@crossfate/narrate";
 
 import { fmt } from "@/i18n/format";
 import { getMessages } from "@/i18n/messages";
@@ -51,7 +51,7 @@ export const LEGAL_SLUGS = ["terms", "privacy", "refund"] as const;
 
 /** 유료 상품 목록을 본문의 {prices} 자리에 넣는다. */
 export function legalDocs(locale: Locale): LegalDocument[] {
-  const prices = PRODUCT_LIST.map((p) => `${p.name} ${p.priceLabel}`).join(", ");
+  const prices = productList(locale).map((p) => `${p.name} ${p.priceLabel}`).join(", ");
   return getMessages(locale).legal.map((doc) => ({
     ...doc,
     sections: doc.sections.map((s) => ({

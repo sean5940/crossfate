@@ -14,7 +14,12 @@
  * 아무도 이 서비스를 모르므로 그보다 낮은 자리에서 시작한다.
  *
  * 없는 기능은 적지 않는다. 돈을 받는 상품 설명은 표시·광고 기준을 받는다.
+ * 상품 설명 문장은 언어별 locales/<언어>/products.json 에 있다. 나라별 가격과
+ * 통화는 결제를 붙일 때 정한다.
  */
+
+import type { Locale } from "./locale";
+import { pack } from "./packs";
 
 /**
  * "match-deep" 은 처음 궁합 상세 리포트였을 때 붙인 이름이다. 궁합 전체를
@@ -42,54 +47,25 @@ export interface Product {
   delivery: string;
 }
 
-export const PRODUCTS: Record<ProductId, Product> = {
-  "match-deep": {
-    id: "match-deep",
-    name: "궁합 풀이",
-    eyebrow: "궁합",
-    unlockLabel: "궁합 열어보기",
-    tagline: "두 사람이 어디서 편하고 어디서 부딪히는지",
-    price: 1000,
-    priceLabel: "1,000원 (부가세 포함)",
-    includes: [
-      "궁합 점수와 한 줄 총평",
-      "잘 맞는 데와 부딪히는 데 여섯 가지",
-      "다툼이 났을 때 할 말",
-      "두 사람의 운이 언제 엇갈리는지",
-      "둘이 같이 쓰면 좋은 색과 방향",
-      "한 사람이 열면 같은 링크로 둘 다 봄",
-    ],
-    freeAlready: [
-      "두 사람 각자의 유형",
-      "각자의 개인 풀이 전체",
-    ],
-    delivery: "결제하면 바로 이 화면에서 볼 수 있습니다.",
-  },
-  "luck-deep": {
-    id: "luck-deep",
-    name: "인생 흐름 상세 리포트",
-    eyebrow: "상세 리포트",
-    unlockLabel: "리포트 열어보기",
-    tagline: "열 해 단위 구간마다 무엇이 오고 무엇을 해야 하는지",
-    price: 1000,
-    priceLabel: "1,000원 (부가세 포함)",
-    includes: [
-      "여덟 구간을 하나씩 푼 해설",
-      "구간마다 재물과 관계와 일이 어떻게 움직이는지",
-      "흐름이 크게 바뀌는 전환점",
-      "지금 구간에서 해야 할 것과 미룰 것",
-    ],
-    freeAlready: [
-      "열 해 단위 구간과 각 구간의 성격 한 줄",
-      "지금 지나는 구간 표시",
-      "올해의 흐름",
-    ],
-    delivery: "결제하면 바로 이 화면에서 볼 수 있습니다.",
-  },
+/** 상품별 원화 가격. 언어와 상관없다. */
+const PRICES: Record<ProductId, number> = {
+  "match-deep": 1000,
+  "luck-deep": 1000,
 };
 
-export const PRODUCT_LIST = Object.values(PRODUCTS);
+export const PRODUCT_IDS = Object.keys(PRICES) as ProductId[];
 
-export function findProduct(id: string): Product | undefined {
-  return PRODUCTS[id as ProductId];
+export function products(locale: Locale): Record<ProductId, Product> {
+  const texts = pack(locale).products as Record<ProductId, Omit<Product, "id" | "price">>;
+  return Object.fromEntries(
+    PRODUCT_IDS.map((id) => [id, { id, price: PRICES[id], ...texts[id] }]),
+  ) as Record<ProductId, Product>;
+}
+
+export function productList(locale: Locale): Product[] {
+  return Object.values(products(locale));
+}
+
+export function findProduct(id: string, locale: Locale): Product | undefined {
+  return products(locale)[id as ProductId];
 }

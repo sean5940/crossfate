@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
-import { TYPE_NAMES } from "@crossfate/narrate";
+import { TYPE_ART_FILES } from "@crossfate/narrate";
 
 import { ART_VERSION } from "../artVersion";
 
@@ -23,15 +23,13 @@ const WEB_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.
 
 describe("유형 그림 파일", () => {
   it("화면용 웹피와 공유 이미지용 jpeg 가 짝을 이룬다", () => {
-    const unpaired = Object.values(TYPE_NAMES)
-      .map((t) => t.art)
-      .filter((art) => {
-        const screen = existsSync(path.join(WEB_DIR, "public", "types", art));
-        const share = existsSync(
-          path.join(WEB_DIR, "public", "types", art.replace(/\.webp$/, ".jpg")),
-        );
-        return screen !== share;
-      });
+    const unpaired = TYPE_ART_FILES.filter((art) => {
+      const screen = existsSync(path.join(WEB_DIR, "public", "types", art));
+      const share = existsSync(
+        path.join(WEB_DIR, "public", "types", art.replace(/\.webp$/, ".jpg")),
+      );
+      return screen !== share;
+    });
 
     expect(unpaired).toEqual([]);
   });

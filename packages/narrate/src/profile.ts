@@ -14,12 +14,14 @@ import {
 } from "@crossfate/axes";
 import { SYSTEM_LABELS, type SystemId } from "@crossfate/engines";
 
-import { COPY_BOOK } from "./copy";
+import { copyBook } from "./copy";
 import { domainCopy, domainNuance } from "./domainCopy";
 import { emblemFor, type EmblemSpec } from "./emblem";
-import { hasFinalConsonant, withJosa } from "./josa";
+import { fmt } from "./format";
+import type { Locale } from "./locale";
+import { pack } from "./packs";
 import { typeNameFor } from "./typeNames";
-import type { DirectionCopy } from "./types";
+import type { AxisCopyBook, DirectionCopy } from "./types";
 
 /** 대축을 능력치 한 줄로 요약한 것. */
 export interface Stat {
@@ -97,19 +99,21 @@ function agreementOf(verdicts: AxisVerdict[]): number {
   return Math.round((sum / verdicts.length) * 100);
 }
 
-function systemLine(v: AxisVerdict): string[] {
+function systemLine(v: AxisVerdict, locale: Locale): string[] {
+  const t = pack(locale).profile;
   return v.scores
     .filter((s) => s.score !== 0)
-    .map((s) => {
-      const side = s.score > 0 ? v.axis.positive : v.axis.negative;
-      const strength = Math.abs(s.score) === 2 ? "뚜렷하게" : "약하게";
-      const name = SYSTEM_LABELS[s.system as SystemId];
-      return `${withJosa(name, "는")} ${strength} ${side} 쪽으로 봅니다.`;
-    });
+    .map((s) =>
+      fmt(t.systemLine, {
+        system: SYSTEM_LABELS[s.system as SystemId],
+        strength: Math.abs(s.score) === 2 ? t.strong : t.weak,
+        side: s.score > 0 ? v.axis.positive : v.axis.negative,
+      }),
+    );
 }
 
-function narrate(v: AxisVerdict): AxisNarrative {
-  const copy = COPY_BOOK[v.axis.id];
+function narrate(v: AxisVerdict, book: AxisCopyBook, locale: Locale): AxisNarrative {
+  const copy = book[v.axis.id];
   const isSplit = v.kind === "split";
 
   return {
@@ -122,11 +126,18 @@ function narrate(v: AxisVerdict): AxisNarrative {
           ? copy.positive
           : copy.negative,
     splitNote: isSplit ? copy.split : null,
-    systemLines: systemLine(v),
+    systemLines: systemLine(v, locale),
   };
 }
 
-export function buildProfile(cross: CrossReading, nickname?: string): Profile {
+export function buildProfile(
+  cross: CrossReading,
+  nickname: string | undefined,
+  locale: Locale,
+): Profile {
+  const t = pack(locale).profile;
+  const book = copyBook(locale);
+  const narrateOne = (v: AxisVerdict) => narrate(v, book, locale);
   const verdicts = cross.verdicts;
   const agreementScore = agreementOf(verdicts);
 
@@ -140,7 +151,7 @@ export function buildProfile(cross: CrossReading, nickname?: string): Profile {
   // 다섯 축의 방향으로 서른두 가지 이름 가운데 하나를 찾는다.
   const key = `${temperament}-${wealth}-${relation}-${work}-${timing}`;
   const manySplits = cross.splits.length >= 5;
-  const type = typeNameFor(key, cross.splits.length);
+  const type = typeNameFor(key, cross.splits.length, locale);
   const typeName = type.name;
 
   // 유형 설명에 체계 이야기를 넣지 않는다. 몇 개 축이 갈렸는지는 우리
@@ -149,13 +160,15 @@ export function buildProfile(cross: CrossReading, nickname?: string): Profile {
   // "당신은 ~을 타고났습니다"는 누구에게나 들어맞는 말투라 쓰지 않는다.
   // 한 줄 설명에 그 유형의 장면을 붙인다. 닉네임이 없으면 주어 없이 설명부터
   // 한다. 바로 위에 유형 이름이 제목으로 있어 누구 이야기인지 읽힌다.
-  const who = nickname ? `${nickname}님은 ` : "";
-  const copula = hasFinalConsonant(type.blurb) ? "이에요" : "예요";
   // 기운이 여러 갈래로 섞인 사람에게는 한 줄을 더 붙인다. 성격 영역의 덧붙임
   // ("자리마다 딴사람이 돼요")과 같은 말이 되지 않게 다르게 쓴다.
-  const typeLine = manySplits
-    ? `${who}${type.blurb}${copula}. ${type.scene} 한 가지 모습으로 딱 잡히는 사람은 아니고요.`
-    : `${who}${type.blurb}${copula}. ${type.scene}`;
+  // 한국어 틀은 {blurb:이에요}로 받침을 보고 "이에요/예요"를 고른다.
+  const who = nickname ? fmt(t.whoNamed, { name: nickname }) : "";
+  const typeLine = fmt(manySplits ? t.typeLineMixed : t.typeLine, {
+    who,
+    blurb: type.blurb,
+    scene: type.scene,
+  });
 
   // 능력치는 그 영역의 기운이 얼마나 뚜렷한지를 잰다. 체계가 얼마나
   // 동의하는지는 내부 사정이라 화면에 올리지 않는다.
@@ -176,28 +189,24 @@ export function buildProfile(cross: CrossReading, nickname?: string): Profile {
     };
   });
 
-  const splits = cross.splits.map(narrate);
-  const agreements = cross.consensus.map(narrate);
+  const splits = cross.splits.map(narrateOne);
+  const agreements = cross.consensus.map(narrateOne);
 
   // 겉으로 일관되게 보이는 면을 "사람들이 보는 나", 안에서 엇갈리는 면을
   // "실제의 나"로 세운다. 체계가 갈린다는 말 대신 이 프레임을 쓴다.
-  const seen =
-    agreements[0]?.direction?.headline ??
-    "첫인상만으로는 잘 안 읽히는 사람이에요.";
+  const seen = agreements[0]?.direction?.headline ?? t.seenFallback;
 
   // 갈림 설명(split)은 장면으로만 써 두었으므로 통째로 쓴다. 예전에는
   // "~라는 뜻입니다"로 시작해서 첫 문장을 잘라 썼다. 그러면 "~식으로요."
   // 같은 반쪽 문장이 남았다.
-  const real =
-    splits[0]?.splitNote ??
-    "겉과 속이 크게 다르지 않아요. 보이는 그대로가 이 사람이에요.";
+  const real = splits[0]?.splitNote ?? t.realFallback;
 
   // 영역마다 종합 문단을 앞에 세우고 소축은 뒤로 접는다. 체계가 갈리는
   // 영역에만 그 사람이 자리마다 어떻게 달라지는지 한 줄을 덧붙인다.
   const sections: DomainSection[] = DOMAINS.map((d) => {
     const items = verdicts.filter((v) => v.axis.domain === d.id);
     const avg = domainAverage(verdicts, d.id);
-    const copy = domainCopy(d.id, avg);
+    const copy = domainCopy(d.id, avg, locale);
     const hasSplit = items.some((v) => v.kind === "split");
 
     // 짚어줄 점은 대축이 아니라 소축 판정에서 뽑는다. 대축 방향만 보면
@@ -207,7 +216,7 @@ export function buildProfile(cross: CrossReading, nickname?: string): Profile {
       .filter((v) => v.kind !== "none" && v.direction !== 0)
       .sort((a, b) => Math.abs(b.average) - Math.abs(a.average))
       .flatMap((v) => {
-        const c = COPY_BOOK[v.axis.id];
+        const c = book[v.axis.id];
         const side = v.direction > 0 ? c.positive : c.negative;
         return side.points.slice(0, 2);
       });
@@ -221,8 +230,8 @@ export function buildProfile(cross: CrossReading, nickname?: string): Profile {
       headline: copy.headline,
       copy: copy.copy,
       points,
-      nuance: hasSplit ? domainNuance(d.id) : null,
-      details: items.map(narrate),
+      nuance: hasSplit ? domainNuance(d.id, locale) : null,
+      details: items.map(narrateOne),
     };
   }).filter((s) => s.details.length > 0);
 
@@ -230,7 +239,7 @@ export function buildProfile(cross: CrossReading, nickname?: string): Profile {
   // 제목은 축 이름("에너지 방향") 대신 생활어 제목(splitTitle)을 쓴다. 축
   // 이름은 심리검사 문항처럼 읽힌다.
   const cautions = splits.slice(0, 3).map((s) => ({
-    title: COPY_BOOK[s.verdict.axis.id].splitTitle,
+    title: book[s.verdict.axis.id].splitTitle,
     body: s.splitNote ?? s.about,
   }));
 

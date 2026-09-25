@@ -31,7 +31,8 @@ export default async function OgImage({
   params: Promise<{ locale: string; id: string }>;
 }) {
   const { locale: raw, id } = await params;
-  const { ui } = getMessages(pageLocale(raw));
+  const locale = pageLocale(raw);
+  const { ui } = getMessages(locale);
   const t = ui.og;
   const stored = await getReading(id);
 
@@ -58,7 +59,7 @@ export default async function OgImage({
   }
 
   const readings = computeAll(stored.input);
-  const profile = buildProfile(crossRead(readings), stored.nickname);
+  const profile = buildProfile(crossRead(readings), stored.nickname, locale);
   const lucky = luckyItems(readings);
   const { hue, rays, outward } = profile.emblem;
   const artSrc = await shareArtSrc(profile.typeArt, await requestOrigin());

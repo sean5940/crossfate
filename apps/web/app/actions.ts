@@ -67,7 +67,7 @@ export async function unlockReport(
   const productId = String(formData.get("productId") ?? "");
   const targetId = String(formData.get("targetId") ?? "").trim();
 
-  const product = findProduct(productId);
+  const product = findProduct(productId, locale);
   if (!product || !targetId) {
     return { error: getMessages(locale).ui.errors.badProduct };
   }

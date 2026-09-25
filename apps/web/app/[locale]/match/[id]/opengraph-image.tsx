@@ -3,7 +3,7 @@ import { ImageResponse } from "next/og";
 import { crossRead } from "@crossfate/axes";
 import { computeAll } from "@crossfate/engines";
 import { matchRead } from "@crossfate/match";
-import { FALLBACK_NAMES, buildMatchProfile, buildProfile } from "@crossfate/narrate";
+import { buildMatchProfile, buildProfile, fallbackNames } from "@crossfate/narrate";
 
 import { fmt } from "@/i18n/format";
 import { getMessages } from "@/i18n/messages";
@@ -36,7 +36,8 @@ export default async function MatchOgImage({
   params: Promise<{ locale: string; id: string }>;
 }) {
   const { locale: raw, id } = await params;
-  const { ui } = getMessages(pageLocale(raw));
+  const locale = pageLocale(raw);
+  const { ui } = getMessages(locale);
   const t = ui.og;
   const match = await getMatch(id);
   const [a, b] = match
@@ -65,17 +66,19 @@ export default async function MatchOgImage({
     );
   }
 
-  const nameA = a.nickname ?? FALLBACK_NAMES.first;
-  const nameB = b.nickname ?? FALLBACK_NAMES.second;
+  const fallback = fallbackNames(locale);
+  const nameA = a.nickname ?? fallback.first;
+  const nameB = b.nickname ?? fallback.second;
 
   const crossA = crossRead(computeAll(a.input));
   const crossB = crossRead(computeAll(b.input));
-  const profileA = buildProfile(crossA, a.nickname);
-  const profileB = buildProfile(crossB, b.nickname);
+  const profileA = buildProfile(crossA, a.nickname, locale);
+  const profileB = buildProfile(crossB, b.nickname, locale);
   const profile = buildMatchProfile(
     matchRead(crossA, crossB),
     { name: nameA, profile: profileA },
     { name: nameB, profile: profileB },
+    locale,
   );
   const origin = await requestOrigin();
   const [artA, artB, purchase] = await Promise.all([

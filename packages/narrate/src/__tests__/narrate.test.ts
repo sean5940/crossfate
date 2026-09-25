@@ -4,22 +4,58 @@ import { describe, expect, it } from "vitest";
 
 import { matchRead } from "@crossfate/match";
 
-import { COPY_BOOK } from "../copy";
-import { domainCopy, domainNuance } from "../domainCopy";
+import { copyBook } from "../copy";
+import * as D from "../domainCopy";
 import { emblemFor } from "../emblem";
+import * as F from "../fortune";
 import { hasFinalConsonant, withJosa } from "../josa";
-import { MATCH_COPY, MATCH_TITLE, matchTier, narrateMatch } from "../matchCopy";
-import {
-  FALLBACK_NAMES,
-  buildMatchProfile,
-  combineTitle,
-  honor,
-} from "../matchProfile";
-import { lifeChapters, luckChapters, thisYearLine } from "../fortune";
-import { buildLuckReport } from "../premium/luckReport";
-import { MATCH_SCENES, buildMatchReport } from "../premium/matchReport";
-import { buildProfile } from "../profile";
-import { TYPE_KEYS, TYPE_NAMES } from "../typeNames";
+import type { Locale } from "../locale";
+import { matchTier, narrateMatch as narrateMatchIn, type MatchCopyLine } from "../matchCopy";
+import * as MP from "../matchProfile";
+import { pack } from "../packs";
+import * as LR from "../premium/luckReport";
+import * as MR from "../premium/matchReport";
+import * as P from "../profile";
+import { TYPE_KEYS, typeNames } from "../typeNames";
+
+/*
+ * 이 파일은 한국어 문장을 검사한다. 풀이 함수는 언어를 받으므로 여기서
+ * 한국어로 묶어 두고 아래 검사는 예전 이름 그대로 쓴다.
+ */
+const KO: Locale = "ko";
+const COPY_BOOK = copyBook(KO);
+const TYPE_NAMES = typeNames(KO);
+const FALLBACK_NAMES = MP.fallbackNames(KO);
+const MATCH_COPY = pack(KO).match.copy as Record<string, Record<"high" | "mid" | "low", MatchCopyLine>>;
+const MATCH_TITLE = pack(KO).match.titles as Record<string, string>;
+const MATCH_SCENES = MR.matchScenes(KO);
+const buildProfile = (c: Parameters<typeof P.buildProfile>[0], nickname?: string) =>
+  P.buildProfile(c, nickname, KO);
+const domainCopy = (d: Parameters<typeof D.domainCopy>[0], avg: number) => D.domainCopy(d, avg, KO);
+const domainNuance = (d: Parameters<typeof D.domainNuance>[0]) => D.domainNuance(d, KO);
+const narrateMatch = (v: Parameters<typeof narrateMatchIn>[0]) => narrateMatchIn(v, KO);
+const buildMatchProfile = (
+  r: Parameters<typeof MP.buildMatchProfile>[0],
+  a: Parameters<typeof MP.buildMatchProfile>[1],
+  b: Parameters<typeof MP.buildMatchProfile>[2],
+) => MP.buildMatchProfile(r, a, b, KO);
+const combineTitle = (a: string, b: string) => MP.combineTitle(a, b, KO);
+const honor = (name: string) => MP.honor(name, KO);
+const lifeChapters = (r: Parameters<typeof F.lifeChapters>[0]) => F.lifeChapters(r, KO);
+const luckChapters = (r: Parameters<typeof F.luckChapters>[0]) => F.luckChapters(r, KO);
+const thisYearLine = (r: Parameters<typeof F.thisYearLine>[0]) => F.thisYearLine(r, KO);
+const buildLuckReport = (r: Parameters<typeof LR.buildLuckReport>[0]) => LR.buildLuckReport(r, KO);
+const buildMatchReport = (
+  ...args: [
+    Parameters<typeof MR.buildMatchReport>[0],
+    Parameters<typeof MR.buildMatchReport>[1],
+    Parameters<typeof MR.buildMatchReport>[2],
+    Parameters<typeof MR.buildMatchReport>[3],
+    Parameters<typeof MR.buildMatchReport>[4],
+    string,
+    string,
+  ]
+) => MR.buildMatchReport(...args, KO);
 
 const FIXED_NOW = new Date("2026-09-06T00:00:00Z");
 

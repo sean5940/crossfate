@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { TYPE_NAMES, domainCopy, emblemFor } from "@crossfate/narrate";
+import { domainCopy, emblemFor, typeNames, type Locale } from "@crossfate/narrate";
 
 import { TypeArt } from "@/components/TypeArt";
 import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
-import { pageContext } from "@/i18n/server";
+import { pageContext, pageLocale } from "@/i18n/server";
 import { hasTypeArt } from "@/lib/typeArt";
 
 type Params = { params: Promise<{ locale: string; slug: string }> };
@@ -21,9 +21,9 @@ function fromSlug(slug: string): string {
   return decodeURIComponent(slug).replace(/-/g, " ");
 }
 
-/** 이름으로 축 조합을 되찾는다. */
-function findByName(name: string) {
-  const entry = Object.entries(TYPE_NAMES).find(([, t]) => t.name === name);
+/** 이름으로 축 조합을 되찾는다. 주소에는 그 언어의 유형 이름이 들어간다. */
+function findByName(name: string, locale: Locale) {
+  const entry = Object.entries(typeNames(locale)).find(([, t]) => t.name === name);
   if (!entry) return null;
 
   const [key, type] = entry;
@@ -31,13 +31,19 @@ function findByName(name: string) {
   return { key, type, temperament, wealth, relation, work, timing };
 }
 
-export function generateStaticParams() {
-  return Object.values(TYPE_NAMES).map((t) => ({ slug: toSlug(t.name) }));
+export async function generateStaticParams({
+  params,
+}: {
+  params: { locale: string };
+}) {
+  return Object.values(typeNames(pageLocale(params.locale))).map((t) => ({
+    slug: toSlug(t.name),
+  }));
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
-  const { ui } = await pageContext(params);
-  const found = findByName(fromSlug((await params).slug));
+  const { locale, ui } = await pageContext(params);
+  const found = findByName(fromSlug((await params).slug), locale);
   if (!found) return { title: ui.typePage.notFoundTitle };
 
   return {
@@ -60,13 +66,13 @@ const DOMAIN_ORDER = [
 export default async function TypePage({ params }: Params) {
   const { locale, ui } = await pageContext(params);
   const t = ui.typePage;
-  const found = findByName(fromSlug((await params).slug));
+  const found = findByName(fromSlug((await params).slug), locale);
   if (!found) notFound();
 
   // 축 방향이 정해져 있으므로 그 유형이 받게 될 문단을 그대로 보여준다.
   const sections = DOMAIN_ORDER.map((d) => {
     const side = found[d.pick] === d.positive ? 1 : -1;
-    return { id: d.id, copy: domainCopy(d.id, side) };
+    return { id: d.id, copy: domainCopy(d.id, side, locale) };
   });
 
   return (
@@ -140,7 +146,7 @@ export default async function TypePage({ params }: Params) {
       <section className="mt-12">
         <h2 className="font-display text-2xl font-bold">{t.othersTitle}</h2>
         <ul className="mt-4 grid grid-cols-2 gap-2.5">
-          {Object.values(TYPE_NAMES)
+          {Object.values(typeNames(locale))
             .filter((t) => t.name !== found.type.name)
             .slice(0, 8)
             .map((t) => (

@@ -6,11 +6,11 @@ import { crossRead } from "@crossfate/axes";
 import { computeAll } from "@crossfate/engines";
 import { matchRead } from "@crossfate/match";
 import {
-  FALLBACK_NAMES,
-  PRODUCTS,
   buildMatchProfile,
   buildMatchReport,
   buildProfile,
+  fallbackNames,
+  products,
 } from "@crossfate/narrate";
 
 import { unlockReport } from "@/app/actions";
@@ -47,8 +47,9 @@ export default async function MatchPage({ params }: Params) {
   const [a, b] = await Promise.all([getReading(match.a), getReading(match.b)]);
   if (!a || !b) notFound();
 
-  const nameA = a.nickname ?? FALLBACK_NAMES.first;
-  const nameB = b.nickname ?? FALLBACK_NAMES.second;
+  const fallback = fallbackNames(locale);
+  const nameA = a.nickname ?? fallback.first;
+  const nameB = b.nickname ?? fallback.second;
 
   const readingsA = computeAll(a.input);
   const readingsB = computeAll(b.input);
@@ -58,8 +59,9 @@ export default async function MatchPage({ params }: Params) {
 
   const profile = buildMatchProfile(
     reading,
-    { name: nameA, profile: buildProfile(crossA, a.nickname) },
-    { name: nameB, profile: buildProfile(crossB, b.nickname) },
+    { name: nameA, profile: buildProfile(crossA, a.nickname, locale) },
+    { name: nameB, profile: buildProfile(crossB, b.nickname, locale) },
+    locale,
   );
 
   // 궁합은 점수부터 유료다(products.ts). 한 사람이 열면 같은 링크로 둘 다 본다.
@@ -103,7 +105,7 @@ export default async function MatchPage({ params }: Params) {
         <LockedMatchHero t={t} />
         <PeopleStrip profile={profile} />
         <Paywall
-          product={PRODUCTS["match-deep"]}
+          product={products(locale)["match-deep"]}
           targetId={id}
           action={unlockReport}
           notice={adapter.notice ? ui.purchase[adapter.notice] : ""}
@@ -123,6 +125,7 @@ export default async function MatchPage({ params }: Params) {
     readingsB,
     nameA,
     nameB,
+    locale,
   );
 
   const sections = [

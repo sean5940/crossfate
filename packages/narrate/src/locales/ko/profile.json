@@ -1,0 +1,10 @@
+{
+  "whoNamed": "{name}님은 ",
+  "typeLine": "{who}{blurb:이에요}. {scene}",
+  "typeLineMixed": "{who}{blurb:이에요}. {scene} 한 가지 모습으로 딱 잡히는 사람은 아니고요.",
+  "seenFallback": "첫인상만으로는 잘 안 읽히는 사람이에요.",
+  "realFallback": "겉과 속이 크게 다르지 않아요. 보이는 그대로가 이 사람이에요.",
+  "systemLine": "{system:는} {strength} {side} 쪽으로 봅니다.",
+  "strong": "뚜렷하게",
+  "weak": "약하게"
+}

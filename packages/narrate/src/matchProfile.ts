@@ -4,17 +4,16 @@
  * 궁합을 보러 온 사람이 제일 먼저 찾는 것은 점수와 한 줄 총평이다. 축을
  * 여섯 개 늘어놓기 전에 그것부터 줘야 한다. 어느 체계가 뭐라고 했는지는
  * 개인 결과와 마찬가지로 접힘 안으로 내린다.
+ *
+ * 문장 틀은 언어별 locales/<언어>/match.json 에 있다.
  */
 
 import type { MatchReading, MatchVerdict } from "@crossfate/match";
 
-import { withJosa } from "./josa";
-import {
-  MATCH_TOPIC,
-  matchTier,
-  narrateMatch,
-  type MatchNarrative,
-} from "./matchCopy";
+import { fmt } from "./format";
+import type { Locale } from "./locale";
+import { matchTier, narrateMatch, type MatchNarrative } from "./matchCopy";
+import { pack } from "./packs";
 import type { Profile } from "./profile";
 
 /**
@@ -23,20 +22,20 @@ import type { Profile } from "./profile";
  * 궁합 화면, 공유 이미지, 유료 리포트가 모두 이 값을 쓴다. 한곳에 두어야
  * `honor` 가 기본 이름을 알아보고 "님"을 붙이지 않는다.
  */
-export const FALLBACK_NAMES = {
-  first: "먼저 본 사람",
-  second: "나중에 본 사람",
-} as const;
+export function fallbackNames(locale: Locale): { first: string; second: string } {
+  return pack(locale).match.fallbackNames;
+}
 
 /**
- * 닉네임에는 "님"을 붙이고, 기본 이름에는 붙이지 않는다.
+ * 닉네임에는 높임을 붙이고(한국어는 "님"), 기본 이름에는 붙이지 않는다.
  *
  * "먼저 본 사람님은"은 사람이 쓰지 않는 말이다.
  */
-export function honor(name: string): string {
-  return name === FALLBACK_NAMES.first || name === FALLBACK_NAMES.second
+export function honor(name: string, locale: Locale): string {
+  const { first, second } = fallbackNames(locale);
+  return name === first || name === second
     ? name
-    : `${name}님`;
+    : fmt(pack(locale).match.honor, { name });
 }
 
 export interface MatchProfile {
@@ -71,26 +70,33 @@ function toScore(average: number): number {
   return Math.max(12, Math.min(96, Math.round(55 + average * 18)));
 }
 
-function gradeOf(score: number): string {
-  if (score >= 85) return "더없이 잘 맞는 사이";
-  if (score >= 72) return "잘 맞는 사이";
-  if (score >= 58) return "무난한 사이";
-  if (score >= 44) return "손이 가는 사이";
-  return "조심해야 할 사이";
+function gradeOf(score: number, locale: Locale): string {
+  const g = pack(locale).match.grades;
+  if (score >= 85) return g.best;
+  if (score >= 72) return g.good;
+  if (score >= 58) return g.fair;
+  if (score >= 44) return g.work;
+  return g.careful;
 }
 
 /**
  * 두 사람의 유형 이름에서 동물을 뽑아 묶는다.
  *
- * "구름을 딛는 매"와 "금빛 사자"라면 "매와 사자"가 된다. 조사는 앞말의
- * 받침을 보고 고른다. 유형 이름 서른두 개 가운데 스물한 개가 받침 없이
- * 끝나서, "과"로 고정하면 "매과 사자"가 흔하게 나온다. 같은 동물이면
+ * "구름을 딛는 매"와 "금빛 사자"라면 "매와 사자"가 된다. 한국어 틀은 앞말의
+ * 받침을 보고 조사를 고른다. 유형 이름 서른두 개 가운데 스물한 개가 받침
+ * 없이 끝나서 "과"로 고정하면 "매과 사자"가 흔하게 나온다. 같은 동물이면
  * "매 둘"은 말이 되지 않아 "닮은 매"로 쓴다.
+ *
+ * 동물 이름이 이름 맨 끝 낱말이라는 가정은 한국어 이름 짓기에서 나온다.
+ * 다른 언어 이름은 어순이 달라서 그 언어의 이름을 지을 때 함께 맞춘다.
  */
-export function combineTitle(a: string, b: string): string {
+export function combineTitle(a: string, b: string, locale: Locale): string {
+  const t = pack(locale).match;
   const nounA = a.split(/\s+/).at(-1) ?? a;
   const nounB = b.split(/\s+/).at(-1) ?? b;
-  return nounA === nounB ? `닮은 ${nounA}` : `${withJosa(nounA, "과")} ${nounB}`;
+  return nounA === nounB
+    ? fmt(t.combineSame, { a: nounA })
+    : fmt(t.combinePair, { a: nounA, b: nounB });
 }
 
 /**
@@ -107,30 +113,27 @@ function summarize(
   frictions: number,
   title: string,
   topFriction: string | undefined,
+  locale: Locale,
 ): string {
-  const topic = (topFriction && MATCH_TOPIC[topFriction]) || "사는 방식";
+  const t = pack(locale).match;
+  const topics = t.topics as Record<string, string>;
+  const topic = (topFriction && topics[topFriction]) || t.topicDefault;
+  const vars = { title, topic, frictions };
 
-  if (frictions === 0) {
-    return `${title}, 싸울 거리가 별로 없는 사이예요. 너무 편해서 기념일 선물을 전날 밤에 고르게 되는 것만 조심하면 돼요.`;
-  }
-  if (strengths === 0) {
-    return `${title}, 처음엔 맞춰야 할 게 많은 사이예요. ${topic}부터 하나씩 정해 두면 그다음부터는 잘 안 흔들려요.`;
-  }
-  if (score >= 72) {
-    return `${title}, 큰 틀에서 잘 맞는 사이예요. 제일 걸리는 건 ${topic}인데 그것만 미리 얘기해 두면 오래 가요.`;
-  }
-  if (score >= 58) {
-    return `${title}, 잘 맞는 데와 부딪히는 데가 반반인 사이예요. 특히 ${topic}에서 자주 부딪힐 테니 그것부터 둘이 정해 두세요.`;
-  }
-  return `${title}, 부딪힐 데가 ${frictions}군데인 사이예요. 처음 몇 달은 자주 다투게 될 거예요. ${topic}에서 제일 크게 갈리니 그것부터 규칙을 정해 두세요.`;
+  if (frictions === 0) return fmt(t.summaryNoFriction, vars);
+  if (strengths === 0) return fmt(t.summaryNoStrength, vars);
+  if (score >= 72) return fmt(t.summaryHigh, vars);
+  if (score >= 58) return fmt(t.summaryMid, vars);
+  return fmt(t.summaryLow, vars);
 }
 
 export function buildMatchProfile(
   reading: MatchReading,
   a: { name: string; profile: Profile },
   b: { name: string; profile: Profile },
+  locale: Locale,
 ): MatchProfile {
-  const narratives = reading.verdicts.map(narrateMatch);
+  const narratives = reading.verdicts.map((v) => narrateMatch(v, locale));
 
   // 문장을 고른 기준과 같은 기준으로 묶는다. 여기가 어긋나면 "잘 맞는
   // 자리" 안에 "조금 어긋납니다" 같은 문장이 들어간다.
@@ -146,11 +149,11 @@ export function buildMatchProfile(
   const neutral = narratives.filter((n) => !n.item.scored);
 
   const score = toScore(reading.overall);
-  const title = combineTitle(a.profile.typeName, b.profile.typeName);
+  const title = combineTitle(a.profile.typeName, b.profile.typeName, locale);
 
   return {
     score,
-    grade: gradeOf(score),
+    grade: gradeOf(score, locale),
     title,
     // frictions 는 가장 크게 부딪히는 것부터 늘어서 있다.
     summary: summarize(
@@ -159,6 +162,7 @@ export function buildMatchProfile(
       frictions.length,
       title,
       frictions[0]?.item.def.id,
+      locale,
     ),
     strengths,
     ordinary,
