@@ -5,10 +5,14 @@
  * 하는데, 여기서 걸러야 할 것은 사용자가 넣는 값이지 프레임워크가 아니다.
  */
 
-import { lunarToSolar } from "@crossfate/engines";
-import type { BirthInput, Gender } from "@crossfate/engines";
+import { lunarCalendarOffset, lunarToSolar } from "@crossfate/engines";
+import type { BirthInput, Gender, LunarCalendar } from "@crossfate/engines";
+import { DEFAULT_LOCALE, type Locale } from "@crossfate/narrate";
 
-/** 서울 기준값. 출생지를 세밀하게 받지 않는 대신 시간대만 맞춘다. */
+import { lunarCalendarFor, parsePlace, type PlaceFields } from "./geo/place";
+import { zoneOffsets } from "./geo/zone";
+
+/** 출생지 값이 오지 않았을 때 쓰는 서울 기준값. 출생지 입력이 생기기 전에는 늘 이 값이었다. */
 export const SEOUL = { lat: 37.5665, lon: 126.978, tzOffsetMinutes: 540 };
 
 /**
@@ -67,7 +71,7 @@ export function parseTime(raw: string): string | null {
 }
 
 /** 잘못된 입력의 종류. 화면이 언어에 맞는 문장으로 바꿔 보여 준다. */
-export type ParseError = "badDate" | "noLeapMonth" | "badLunarDate" | "badTime";
+export type ParseError = "badDate" | "noLeapMonth" | "badLunarDate" | "badTime" | "badPlace";
 
 export type ParseResult =
   | { ok: true; input: BirthInput }
@@ -82,19 +86,23 @@ export function parseGender(raw: string): Gender | undefined {
  * 음력으로 들어온 날짜를 양력으로 바꾼다.
  *
  * 엔진은 양력만 다룬다. 달력 변환을 여기서 끝내두면 계산하는 쪽이 달력을
- * 몰라도 된다.
+ * 몰라도 된다. 한국·중국·베트남 음력은 날짜를 가르는 시간대가 달라서
+ * `lunar` 로 어느 나라 달력인지 받는다.
  */
-function toSolarDate(date: string, calendar: string, leap: boolean): string | null {
+function toSolarDate(
+  date: string,
+  calendar: string,
+  leap: boolean,
+  lunar: LunarCalendar,
+): string | null {
   if (calendar !== "lunar") return date;
 
   const [y, m, d] = date.split("-").map(Number);
   try {
-    const solar = lunarToSolar({
-      year: y!,
-      month: m!,
-      day: d!,
-      leap,
-    });
+    const solar = lunarToSolar(
+      { year: y!, month: m!, day: d!, leap },
+      lunarCalendarOffset(lunar, y!),
+    );
     const pad = (n: number) => String(n).padStart(2, "0");
     return `${solar.year}-${pad(solar.month)}-${pad(solar.day)}`;
   } catch {
@@ -103,7 +111,12 @@ function toSolarDate(date: string, calendar: string, leap: boolean): string | nu
   }
 }
 
-/** 폼 값 묶음을 계산 입력으로 바꾼다. */
+/**
+ * 폼 값 묶음을 계산 입력으로 바꾼다.
+ *
+ * 출생지를 받으면 그 도시 좌표를 쓰고 태어난 순간의 시차와 서머타임을 그곳
+ * 시간대 이력에서 구한다. 출생지 값이 아예 없으면 서울 기준으로 계산한다.
+ */
 export function parseBirthFields(fields: {
   date: string;
   time: string;
@@ -111,26 +124,43 @@ export function parseBirthFields(fields: {
   gender?: string;
   calendar?: string;
   leapMonth?: boolean;
+  place?: PlaceFields;
+  locale?: Locale;
 }): ParseResult {
   const parsed = parseDate(fields.date);
   if (!parsed) return { ok: false, error: "badDate" };
 
+  const hasPlace = Boolean(fields.place?.country || fields.place?.city);
+  const place = hasPlace ? parsePlace(fields.place!) : null;
+  if (hasPlace && !place) return { ok: false, error: "badPlace" };
+
   const calendar = fields.calendar === "lunar" ? "lunar" : "solar";
-  const date = toSolarDate(parsed, calendar, Boolean(fields.leapMonth));
+  const lunar = lunarCalendarFor(place?.place.country, fields.locale ?? DEFAULT_LOCALE);
+  const date = toSolarDate(parsed, calendar, Boolean(fields.leapMonth), lunar);
   if (!date) {
     return { ok: false, error: fields.leapMonth ? "noLeapMonth" : "badLunarDate" };
   }
 
-  const gender = parseGender(fields.gender ?? "");
-  const base = { date, ...SEOUL, ...(gender ? { gender } : {}) };
-
+  let time: string | undefined;
   const raw = fields.time.trim();
-  if (fields.unknownTime || !raw) {
-    return { ok: true, input: base };
+  if (!fields.unknownTime && raw) {
+    const t = parseTime(raw);
+    if (!t) return { ok: false, error: "badTime" };
+    time = t;
   }
 
-  const time = parseTime(raw);
-  if (!time) return { ok: false, error: "badTime" };
+  const gender = parseGender(fields.gender ?? "");
+  const input: BirthInput = { date, ...(time ? { time } : {}), ...SEOUL };
 
-  return { ok: true, input: { ...base, time } };
+  if (place) {
+    const { offset, dst } = zoneOffsets(place.place.tz, date, time);
+    input.lat = place.lat;
+    input.lon = place.lon;
+    input.tzOffsetMinutes = offset;
+    if (dst) input.dstMinutes = dst;
+    input.place = place.place;
+  }
+  if (gender) input.gender = gender;
+
+  return { ok: true, input };
 }

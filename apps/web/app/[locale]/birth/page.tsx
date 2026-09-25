@@ -4,6 +4,7 @@ import { createReading } from "@/app/actions";
 import { BirthForm } from "@/components/BirthForm";
 import { rich } from "@/i18n/rich";
 import { pageContext } from "@/i18n/server";
+import { visitorCountry } from "@/lib/geo/visitor";
 
 type Params = { params: Promise<{ locale: string }> };
 
@@ -13,8 +14,9 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 }
 
 export default async function BirthPage({ params }: Params) {
-  const { ui } = await pageContext(params);
+  const { locale, ui } = await pageContext(params);
   const t = ui.birth;
+  const country = await visitorCountry(locale);
 
   return (
     <main className="mx-auto w-full max-w-md px-6 pt-14 sm:max-w-xl sm:px-8 sm:pt-20">
@@ -46,7 +48,7 @@ export default async function BirthPage({ params }: Params) {
         {t.privacyNote}
       </p>
 
-      <BirthForm action={createReading} submitLabel={t.submit} />
+      <BirthForm action={createReading} submitLabel={t.submit} defaultCountry={country} />
     </main>
   );
 }

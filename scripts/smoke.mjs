@@ -329,6 +329,43 @@ try {
   check("유형 페이지에 영역별 풀이가 있다",
     ["타고난 성격", "재물운", "애정운", "직업운"].every((s) => typePage.includes(s)));
 
+  console.log("\n[8-7] 출생지");
+  await page.goto(`${BASE}/birth`, { waitUntil: "networkidle" });
+  const cityBox = page.getByRole("combobox", { name: "도시" });
+  const cityEnabled = () =>
+    page.waitForFunction(() => !document.querySelector('input[aria-label="도시"]')?.disabled);
+  await cityEnabled();
+  check("출생지는 서울을 골라 둔다",
+    (await cityBox.inputValue()) === "서울특별시", await cityBox.inputValue());
+
+  // 서머타임 한가운데인 1990년 7월 4일 뉴욕에서 태어난 사람이다.
+  await page.getByRole("combobox", { name: "나라" }).selectOption("US");
+  // 새 목록을 받아 가장 큰 도시로 바뀔 때까지 기다린다.
+  await page.waitForFunction(() => {
+    const box = document.querySelector('input[aria-label="도시"]');
+    return box && !box.disabled && box.value && box.value !== "서울특별시";
+  });
+  await cityBox.click();
+  await cityBox.fill("new york");
+  await page.locator("#birth-city-options").getByRole("option").first().click();
+  check("다른 나라 도시를 찾아 고른다",
+    (await cityBox.inputValue()) === "뉴욕", await cityBox.inputValue());
+
+  await page.fill('input[name="date"]', "19900704");
+  await page.fill('input[name="time"]', "1000");
+  await page.getByRole("button", { name: /네 체계로 보기|계산하는 중/ }).click();
+  await page.waitForURL("**/result/**", { timeout: 15000 });
+  await settled(page);
+  await page.evaluate(() => {
+    document.querySelectorAll("details").forEach((d) => { d.open = true; });
+  });
+  const placeBody = await page.locator("body").innerText();
+  check("결과에 출생지와 그때 시차를 밝힌다",
+    placeBody.includes("뉴욕 · 미국 · UTC-4"),
+    (placeBody.match(/출생지\s*[^\n]+/) ?? [])[0] ?? "");
+  check("서머타임을 빼고 사주를 봤다고 적는다",
+    placeBody.includes("서머타임 1시간을 빼고"));
+
   console.log("\n[8-3] 접힘 안의 근거");
   // 해설 페이지를 거쳤으니 결과 화면으로 돌아온다. 영역 접힘 안에 축
   // 접힘이 또 들어 있어 한 번 눌러서는 안쪽까지 열리지 않는다.

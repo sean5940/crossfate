@@ -5,12 +5,16 @@ import { useActionState, useState } from "react";
 import type { FormState } from "@/app/actions";
 import { useI18n } from "@/i18n/client";
 import { fmt } from "@/i18n/format";
+import { offersLunar } from "@/lib/geo/place";
 
 import { LoadingScreen } from "./LoadingScreen";
+import { BirthPlaceField } from "./place/BirthPlaceField";
 
 interface Props {
   action: (prev: FormState, formData: FormData) => Promise<FormState>;
   submitLabel: string;
+  /** 출생지에서 처음 골라 둘 나라. 페이지가 접속한 나라를 보고 정한다. */
+  defaultCountry: string;
   /** 궁합 폼일 때 초대한 사람의 아이디를 함께 보낸다. */
   inviterId?: string;
   nicknameLabel?: string;
@@ -19,6 +23,7 @@ interface Props {
 export function BirthForm({
   action,
   submitLabel,
+  defaultCountry,
   inviterId,
   nicknameLabel,
 }: Props) {
@@ -100,8 +105,9 @@ export function BirthForm({
         </p>
       </div>
 
-      {/* 음력으로 알고 있는 사람이 적지 않다. 받아서 양력으로 바꾼다. */}
-      <div>
+      {/* 음력으로 알고 있는 사람이 적지 않다. 받아서 양력으로 바꾼다.
+          음력 생일을 흔히 쓰지 않는 언어에서는 선택지를 감춘다. */}
+      <div hidden={!offersLunar(locale)}>
         <span className="block text-[13px] font-semibold text-[var(--color-text)]">
           {t.calendar}
         </span>
@@ -207,6 +213,8 @@ export function BirthForm({
           {t.timeNote}
         </p>
       </div>
+
+      <BirthPlaceField defaultCountry={defaultCountry} />
 
       {state.error && (
         <p className="rounded-xl border border-[var(--color-split)]/40 bg-[var(--color-split)]/10 px-4 py-3 text-[13px] text-[var(--color-split)]">

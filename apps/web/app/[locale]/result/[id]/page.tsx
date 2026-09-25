@@ -27,6 +27,7 @@ import {
   StatBoard,
 } from "@/components/FortunePanels";
 import { Paywall } from "@/components/Paywall";
+import { BirthPlaceRow } from "@/components/place/BirthPlaceRow";
 import { LuckReportView } from "@/components/PremiumReports";
 import { ShareBar } from "@/components/ShareBar";
 import { localePath } from "@/i18n/config";
@@ -164,6 +165,7 @@ export default async function ResultPage({ params }: Params) {
           <p className="text-[13px] leading-relaxed text-[var(--color-muted)]">
             {t.howBody}
           </p>
+          <BirthPlaceRow input={stored.input} locale={locale} t={t} />
           {systemSummaries(readings, locale).map((s) => (
             <div
               key={s.system}

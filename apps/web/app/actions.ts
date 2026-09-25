@@ -25,14 +25,24 @@ function readLocale(formData: FormData): Locale {
   return isEnabledLocale(value) ? value : DEFAULT_LOCALE;
 }
 
-function readForm(formData: FormData) {
+function readForm(formData: FormData, locale: Locale) {
+  const field = (name: string) => String(formData.get(name) ?? "");
   return parseBirthFields({
-    date: String(formData.get("date") ?? ""),
-    time: String(formData.get("time") ?? ""),
+    date: field("date"),
+    time: field("time"),
     unknownTime: formData.get("unknownTime") === "on",
-    gender: String(formData.get("gender") ?? ""),
+    gender: field("gender"),
     calendar: String(formData.get("calendar") ?? "solar"),
     leapMonth: formData.get("leapMonth") === "on",
+    place: {
+      country: field("placeCountry"),
+      city: field("placeCity"),
+      name: field("placeName"),
+      lat: field("placeLat"),
+      lon: field("placeLon"),
+      tz: field("placeTz"),
+    },
+    locale,
   });
 }
 
@@ -46,7 +56,7 @@ export async function createReading(
   formData: FormData,
 ): Promise<FormState> {
   const locale = readLocale(formData);
-  const parsed = readForm(formData);
+  const parsed = readForm(formData, locale);
   if (!parsed.ok) return { error: getMessages(locale).ui.errors[parsed.error] };
 
   const reading = await saveReading(parsed.input, readNickname(formData));
@@ -107,7 +117,7 @@ export async function createMatch(
   const inviterId = String(formData.get("inviterId") ?? "").trim();
   if (!inviterId) return { error: errors.badInvite };
 
-  const parsed = readForm(formData);
+  const parsed = readForm(formData, locale);
   if (!parsed.ok) return { error: errors[parsed.error] };
 
   const partner = await saveReading(parsed.input, readNickname(formData));

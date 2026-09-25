@@ -7,6 +7,7 @@ import { InviteLink } from "@/components/InviteLink";
 import { fmt } from "@/i18n/format";
 import { rich } from "@/i18n/rich";
 import { pageContext } from "@/i18n/server";
+import { visitorCountry } from "@/lib/geo/visitor";
 import { getReading } from "@/lib/store";
 
 type Params = { params: Promise<{ locale: string; id: string }> };
@@ -23,9 +24,10 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
  * 자기 생일만 넣으면 된다. 가입은 어느 쪽도 필요 없다.
  */
 export default async function InvitePage({ params }: Params) {
-  const { ui } = await pageContext(params);
+  const { locale, ui } = await pageContext(params);
   const t = ui.invite;
   const { id } = await params;
+  const country = await visitorCountry(locale);
   const inviter = await getReading(id);
   if (!inviter) notFound();
 
@@ -76,6 +78,7 @@ export default async function InvitePage({ params }: Params) {
       <BirthForm
         action={createMatch}
         submitLabel={t.submit}
+        defaultCountry={country}
         inviterId={id}
         nicknameLabel={t.partnerNickname}
       />

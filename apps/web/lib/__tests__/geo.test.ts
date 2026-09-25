@@ -1,0 +1,167 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  defaultCountry,
+  lunarCalendarFor,
+  offersLunar,
+  parsePlace,
+  type PlaceFields,
+} from "../geo/place";
+import { citiesOf, fold, searchCities } from "../geo/search";
+import { formatUtcOffset, zoneOffsets } from "../geo/zone";
+import { parseBirthFields } from "../parse";
+
+describe("출생지 시간대", () => {
+  it("1987년 여름 서울은 서머타임 한 시간이 붙은 UTC+10 이다", () => {
+    expect(zoneOffsets("Asia/Seoul", "1987-07-15", "09:00")).toEqual({ offset: 600, dst: 60 });
+  });
+
+  it("1987년 겨울 서울은 서머타임이 없다", () => {
+    expect(zoneOffsets("Asia/Seoul", "1987-12-15", "09:00")).toEqual({ offset: 540, dst: 0 });
+  });
+
+  it("1958년 서울은 표준시가 UTC+8:30 이고 여름에만 서머타임이 붙는다", () => {
+    expect(zoneOffsets("Asia/Seoul", "1958-01-15")).toEqual({ offset: 510, dst: 0 });
+    expect(zoneOffsets("Asia/Seoul", "1958-07-15")).toEqual({ offset: 570, dst: 60 });
+  });
+
+  it("표준시가 아예 바뀐 1961년 가을은 서머타임으로 잡지 않는다", () => {
+    expect(zoneOffsets("Asia/Seoul", "1961-09-15")).toEqual({ offset: 540, dst: 0 });
+  });
+
+  it("다른 나라 시간대도 그때 값을 쓴다", () => {
+    expect(zoneOffsets("America/New_York", "1990-07-04", "10:00")).toEqual({ offset: -240, dst: 60 });
+    expect(zoneOffsets("America/New_York", "1990-01-04", "10:00")).toEqual({ offset: -300, dst: 0 });
+    expect(zoneOffsets("Asia/Kathmandu", "2000-01-01")).toEqual({ offset: 345, dst: 0 });
+  });
+
+  it("시차를 UTC 표기로 적는다", () => {
+    expect(formatUtcOffset(540)).toBe("UTC+9");
+    expect(formatUtcOffset(510)).toBe("UTC+8:30");
+    expect(formatUtcOffset(-300)).toBe("UTC-5");
+    expect(formatUtcOffset(0)).toBe("UTC+0");
+  });
+});
+
+describe("도시 찾기", () => {
+  const cities = citiesOf({
+    tz: ["Asia/Seoul"],
+    admin: ["서울특별시", "경기도", "부산광역시"],
+    cities: [
+      [1835848, 37.5665, 126.978, 0, 0, "서울특별시", "Seoul"],
+      [1838524, 35.1028, 129.0403, 0, 2, "부산", "Busan"],
+      [1835553, 37.2911, 127.0089, 0, 1, "수원시", "Suwon"],
+      [1897000, 37.4386, 127.1378, 0, 1, "성남시", "Seongnam-si"],
+    ],
+  });
+
+  it("빈 칸이면 큰 도시부터 보여 준다", () => {
+    expect(searchCities(cities, "").map((c) => c.id)).toEqual([1835848, 1838524, 1835553, 1897000]);
+  });
+
+  it("글자가 덜 완성돼도 앞부분이 맞으면 찾는다", () => {
+    expect(searchCities(cities, "서우").map((c) => c.name)).toEqual(["서울특별시"]);
+  });
+
+  it("영어 이름과 행정구역으로도 찾는다", () => {
+    expect(searchCities(cities, "busan").map((c) => c.name)).toEqual(["부산"]);
+    expect(searchCities(cities, "경기").map((c) => c.name)).toEqual(["수원시", "성남시"]);
+  });
+
+  it("악센트를 무시한다", () => {
+    expect(fold("Hà Nội")).toBe("ha noi");
+    expect(fold("São Paulo")).toBe("sao paulo");
+  });
+});
+
+describe("출생지 값", () => {
+  const busan: PlaceFields = {
+    country: "KR",
+    city: "1838524",
+    name: "부산",
+    lat: "35.1028",
+    lon: "129.0403",
+    tz: "Asia/Seoul",
+  };
+
+  it("목록에서 고른 값을 받는다", () => {
+    expect(parsePlace(busan)).toEqual({
+      place: { country: "KR", city: 1838524, name: "부산", tz: "Asia/Seoul" },
+      lat: 35.1028,
+      lon: 129.0403,
+    });
+  });
+
+  it("없는 나라, 범위를 넘는 좌표, 모르는 시간대는 받지 않는다", () => {
+    expect(parsePlace({ ...busan, country: "ZZ" })).toBeNull();
+    expect(parsePlace({ ...busan, lat: "95" })).toBeNull();
+    expect(parsePlace({ ...busan, lon: "" })).toBeNull();
+    expect(parsePlace({ ...busan, tz: "Mars/Olympus" })).toBeNull();
+    expect(parsePlace({ ...busan, city: "abc" })).toBeNull();
+  });
+
+  it("접속한 나라가 목록에 있으면 그 나라를 먼저 고른다", () => {
+    expect(defaultCountry("ko", "jp")).toBe("JP");
+    expect(defaultCountry("ko", null)).toBe("KR");
+    expect(defaultCountry("ko", "XX")).toBe("KR");
+  });
+
+  it("음력 달력은 태어난 나라를 먼저 따른다", () => {
+    expect(lunarCalendarFor("VN", "ko")).toBe("vietnamese");
+    expect(lunarCalendarFor("US", "ko")).toBe("korean");
+    expect(lunarCalendarFor("US", "zh-hant")).toBe("chinese");
+    expect(offersLunar("ko")).toBe(true);
+    expect(offersLunar("en")).toBe(false);
+  });
+});
+
+describe("출생지를 넣은 입력", () => {
+  const place = (over: Partial<PlaceFields> = {}): PlaceFields => ({
+    country: "KR",
+    city: "1835848",
+    name: "서울특별시",
+    lat: "37.5665",
+    lon: "126.978",
+    tz: "Asia/Seoul",
+    ...over,
+  });
+
+  it("서울을 고르면 출생지를 받기 전과 같은 계산 값이 나온다", () => {
+    const r = parseBirthFields({ date: "19940315", time: "0720", unknownTime: false, place: place() });
+    expect(r.ok && r.input).toMatchObject({
+      date: "1994-03-15",
+      time: "07:20",
+      lat: 37.5665,
+      lon: 126.978,
+      tzOffsetMinutes: 540,
+    });
+    expect(r.ok && r.input.dstMinutes).toBeUndefined();
+  });
+
+  it("서머타임 기간이면 시차와 서머타임 몫을 함께 담는다", () => {
+    const r = parseBirthFields({ date: "19870715", time: "0030", unknownTime: false, place: place() });
+    expect(r.ok && [r.input.tzOffsetMinutes, r.input.dstMinutes]).toEqual([600, 60]);
+  });
+
+  it("뉴욕에서 태어났으면 뉴욕 좌표와 시차를 쓴다", () => {
+    const r = parseBirthFields({
+      date: "19900104",
+      time: "1000",
+      unknownTime: false,
+      place: place({ country: "US", city: "5128581", name: "New York City", lat: "40.7143", lon: "-74.006", tz: "America/New_York" }),
+    });
+    expect(r.ok && r.input).toMatchObject({ lat: 40.7143, lon: -74.006, tzOffsetMinutes: -300 });
+    expect(r.ok && r.input.place?.country).toBe("US");
+  });
+
+  it("출생지 값이 망가져 있으면 다시 고르게 한다", () => {
+    const r = parseBirthFields({ date: "19940315", time: "", unknownTime: true, place: place({ tz: "" }) });
+    expect(r).toEqual({ ok: false, error: "badPlace" });
+  });
+
+  it("베트남 음력 생일은 베트남 달력으로 바꾼다", () => {
+    const vn = place({ country: "VN", city: "1581130", name: "Hà Nội", lat: "21.0245", lon: "105.8412", tz: "Asia/Bangkok" });
+    const r = parseBirthFields({ date: "19850101", time: "", unknownTime: true, calendar: "lunar", place: vn });
+    expect(r.ok && r.input.date).toBe("1985-01-21");
+  });
+});
