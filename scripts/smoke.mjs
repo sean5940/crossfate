@@ -367,6 +367,13 @@ try {
   check("출생지는 서울을 골라 둔다",
     (await cityBox.inputValue()) === "서울특별시", await cityBox.inputValue());
 
+  // 인구가 적은 군에서 태어난 사람도 자기 고장을 찾아야 한다.
+  await cityBox.click();
+  await cityBox.fill("양평");
+  const countyOptions = await page.locator("#birth-city-options").innerText();
+  check("군 단위 고장도 찾는다", countyOptions.includes("양평군"), countyOptions.split("\n")[0]);
+  await cityBox.press("Escape");
+
   // 서머타임 한가운데인 1990년 7월 4일 뉴욕에서 태어난 사람이다.
   await page.getByRole("combobox", { name: "나라" }).selectOption("US");
   // 새 목록을 받아 가장 큰 도시로 바뀔 때까지 기다린다.
