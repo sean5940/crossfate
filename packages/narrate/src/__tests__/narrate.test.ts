@@ -15,6 +15,7 @@ import {
   combineTitle,
   honor,
 } from "../matchProfile";
+import { lifeChapters, luckChapters, thisYearLine } from "../fortune";
 import { buildMatchReport } from "../premium/matchReport";
 import { buildProfile } from "../profile";
 import { TYPE_KEYS, TYPE_NAMES } from "../typeNames";
@@ -27,6 +28,17 @@ const SAMPLES = [
   { date: "1978-11-02", time: "21:40" },
   { date: "1988-12-01" },
   { date: "2001-06-30", time: "03:15" },
+];
+
+// 대운과 유료 리포트는 성별이 있어야 나온다. 대운 방향을 성별로 정한다.
+const GENDERED = [
+  { date: "1994-03-15", time: "07:20", gender: "female" as const },
+  { date: "1991-08-23", time: "19:05", gender: "male" as const },
+  { date: "1978-11-02", time: "21:40", gender: "male" as const },
+  { date: "1985-05-05", time: "05:05", gender: "female" as const },
+  { date: "1999-09-09", time: "09:09", gender: "female" as const },
+  { date: "1972-02-14", time: "14:00", gender: "male" as const },
+  { date: "2003-10-10", time: "22:30", gender: "female" as const },
 ];
 
 function profileOf(input: (typeof SAMPLES)[number], nickname?: string) {
@@ -568,6 +580,31 @@ describe("AI 투 문구", () => {
   });
 });
 
+describe("인생 흐름", () => {
+  // 대운 여덟아홉 개에 십신은 열 개라 같은 십신이 자주 겹친다. 같은
+  // 문단이 한 화면에 두 번 나오면 찍어낸 것처럼 읽힌다.
+  // 결과 화면에는 네 구간, 열 해 단위, 올해가 이어서 나온다.
+  it("한 화면 안에서 같은 설명을 되풀이하지 않는다", () => {
+    let repeated = 0;
+    for (const x of GENDERED) {
+      const r = computeAll(x, FIXED_NOW);
+      const copies = [...lifeChapters(r), ...luckChapters(r)].map((c) => c.copy);
+      const year = thisYearLine(r);
+      expect(new Set(copies).size, x.date).toBe(copies.length);
+      expect(copies.filter((c) => year.includes(c)), x.date).toEqual([]);
+      repeated += copies.filter((c) => c.includes("같은 흐름")).length;
+    }
+    // 겹치는 십신이 실제로 있어야 이 검사가 헛돌지 않는다.
+    expect(repeated).toBeGreaterThan(0);
+  });
+
+  it("구간 제목이 모두 같은 틀로 끝나지 않는다", () => {
+    const r = computeAll(GENDERED[0]!, FIXED_NOW);
+    const endings = new Set(luckChapters(r).map((c) => c.headline.slice(-3)));
+    expect(endings.size).toBeGreaterThan(2);
+  });
+});
+
 describe("궁합 이름 잇기", () => {
   // 유형 이름 서른두 개 가운데 스물한 개가 받침 없이 끝나서, 조사를 "과"로
   // 고정하면 "매과 사자" 같은 말이 흔하게 나왔다.
@@ -604,20 +641,9 @@ describe("닉네임 호칭", () => {
   // 유료 궁합 리포트의 시기 문장은 두 사람의 대운이 서로 다른 쪽일 때만
   // 나온다. 그런 짝을 찾아 기본 이름으로 그려 본다.
   it("유료 리포트 시기 문장에 '사람님'이 나오지 않는다", () => {
-    // 시기 문장은 대운이 있어야 나오고, 대운 방향은 성별이 있어야 정해진다.
-    const inputs = [
-      { date: "1994-03-15", time: "07:20", gender: "female" as const },
-      { date: "1991-08-23", time: "19:05", gender: "male" as const },
-      { date: "1978-11-02", time: "21:40", gender: "male" as const },
-      { date: "1985-05-05", time: "05:05", gender: "female" as const },
-      { date: "1999-09-09", time: "09:09", gender: "female" as const },
-      { date: "1972-02-14", time: "14:00", gender: "male" as const },
-      { date: "2003-10-10", time: "22:30", gender: "female" as const },
-    ];
-
     const notes: string[] = [];
-    for (const a of inputs) {
-      for (const b of inputs) {
+    for (const a of GENDERED) {
+      for (const b of GENDERED) {
         if (a === b) continue;
         const ra = computeAll(a, FIXED_NOW);
         const rb = computeAll(b, FIXED_NOW);
