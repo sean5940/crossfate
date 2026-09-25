@@ -5,12 +5,17 @@
  * 않고 안내 화면을 돌려준다. 정적 자산(그림·도시 목록)은 Worker 앞에서 나가므로
  * 여기까지 오지 않는다.
  *
+ * 매일 한 번 도는 예약 작업(wrangler.jsonc 의 triggers.crons)이 보관 기간이 지난
+ * 결과와 구매 기록을 지운다.
+ *
  * `.open-next/worker.js` 는 빌드 때 생긴다. 그래서 이 파일은 tsconfig 에서 빼 두고
  * wrangler 가 번들할 때만 읽는다.
  */
 
 import { default as handler } from "./.open-next/worker.js";
 
+import { d1Store, type D1Database } from "./lib/db/d1";
+import { purgeExpired } from "./lib/db/retention";
 import { blockedResponse, isBlockedCountry } from "./lib/geo/blocked";
 
 type CfRequest = Request & { cf?: { country?: string } };
@@ -19,6 +24,11 @@ const worker = {
   fetch(request: CfRequest, env: unknown, ctx: unknown) {
     if (isBlockedCountry(request.cf?.country)) return blockedResponse();
     return handler.fetch(request, env, ctx);
+  },
+
+  async scheduled(_event: unknown, env: { DB: D1Database }) {
+    const removed = await purgeExpired(d1Store(env.DB));
+    console.log(`보관 기간 정리: 결과 ${removed.readings}건, 구매 기록 ${removed.purchases}건`);
   },
 };
 
