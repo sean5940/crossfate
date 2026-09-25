@@ -29,8 +29,8 @@ export function parseBirth(input: BirthInput): CivilDateTime {
 
   if (input.time) {
     const [hh, mm] = input.time.split(":").map(Number);
-    if (Number.isFinite(hh)) hour = hh;
-    if (Number.isFinite(mm)) minute = mm;
+    if (hh !== undefined && Number.isFinite(hh)) hour = hh;
+    if (mm !== undefined && Number.isFinite(mm)) minute = mm;
   }
 
   return {
