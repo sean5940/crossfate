@@ -1,0 +1,141 @@
+{
+  "copy": {
+    "A": {
+      "positive": {
+        "title": "Your nature",
+        "headline": "When you're in the room, the air changes.",
+        "copy": "You're the one who speaks up first and raises a hand first. Sitting through an hour of silent meeting actually drains you.",
+        "points": [
+          "At a first meeting, you're usually the one who breaks the awkward silence.",
+          "The words come out before you've finished thinking them through.",
+          "When you spend too many days alone, you visibly droop.",
+          "People often tell you your mood is written all over your face.",
+          "You often spend your weekend cleaning up after something you jumped into."
+        ]
+      },
+      "negative": {
+        "title": "Your nature",
+        "headline": "You only speak once you've sorted it all out in your head.",
+        "copy": "You're quiet in the group chat, but message you one-on-one and you'll send back a long reply. You rarely repeat anything you haven't confirmed.",
+        "points": [
+          "After a long day with people, you're completely wiped out by evening.",
+          "Until you've reached a conclusion, you don't share much of an opinion.",
+          "You need time alone before you have the energy to see people again.",
+          "You've probably heard, at least once, that people can't tell what you're thinking.",
+          "Once you've decided something, you rarely change it, whatever anyone says."
+        ]
+      }
+    },
+    "B": {
+      "positive": {
+        "title": "Money",
+        "headline": "Your money grows when you keep it moving, not when you lock it away.",
+        "copy": "Money tends to pour in all at once and then go quiet for a while. Leave it sitting in the bank and it somehow leaks away; put it into something that keeps it turning, like a side hustle or a small business, and it grows.",
+        "points": [
+          "One salary always feels like it's not quite enough.",
+          "Fast-moving things like reselling or side gigs are where money actually lands in your hands.",
+          "You buy something big the month a bonus comes in, then scrimp for the next three, and the cycle repeats.",
+          "Just lowering fixed costs like rent and subscriptions cuts your money worries in half.",
+          "Decide where the money goes on the day it arrives, and what's left over looks very different."
+        ]
+      },
+      "negative": {
+        "title": "Money",
+        "headline": "It builds up slowly, but once it's in, it rarely leaves.",
+        "copy": "You're better at not spending than at earning. What you put into savings while others went on trips turns into a visible difference by around forty.",
+        "points": [
+          "Your judgment is best when money arrives on a set day, like payday.",
+          "Slow products like savings plans and pensions suit you.",
+          "If you jump in after hearing everyone else made money, you usually buy at the top.",
+          "When a big expense suddenly comes up, you usually have something set aside.",
+          "Get together with your peers after forty and the difference in savings is clear."
+        ]
+      }
+    },
+    "C": {
+      "positive": {
+        "title": "Love",
+        "headline": "When you like someone, your love life picks up speed.",
+        "copy": "Once you're into someone, within a week you've told them everything. You're also usually the one whose replies start slowing down around the three-month mark.",
+        "points": [
+          "You give away a lot early on, not long after you've met.",
+          "You spend all your energy in the flirting stage, and once you're together you text less.",
+          "A relationship where you travel together and start things together suits you.",
+          "You get bored fast, but you catch fire again just as fast.",
+          "You don't last long with someone who asks where you're going every time."
+        ]
+      },
+      "negative": {
+        "title": "Love",
+        "headline": "You open up slowly, and once you do, you rarely close again.",
+        "copy": "For the first few months, people may call you lukewarm. Get past that stage, and you love someone the way you'd look after family.",
+        "points": [
+          "It's especially common for you to go from friends to partners.",
+          "It takes you a long time to be the first to confess your feelings.",
+          "You tend to store up hurt feelings and then say it all at once.",
+          "You show you care less on anniversaries and more by making sure they've eaten on an ordinary day.",
+          "You feel most at ease with someone who tells you they like you often."
+        ]
+      }
+    },
+    "D": {
+      "positive": {
+        "title": "Career",
+        "headline": "The more you broaden your work, the better things go.",
+        "copy": "Opportunities come from many directions rather than from digging one well. Do the same work too long and you get stiff; you're at your best in the first month after switching teams or taking on something new.",
+        "points": [
+          "Even after a few job changes, your résumé still looks good.",
+          "Your career jumps up in steps rather than climbing in a straight line.",
+          "You get excited when you're asked to launch something new.",
+          "Pushing the same paperwork every day, you don't get credit for what you do.",
+          "Opportunities come first in work where lots of people and information pass through."
+        ]
+      },
+      "negative": {
+        "title": "Career",
+        "headline": "The deeper you dig one well, the harder you are to replace.",
+        "copy": "The time you put into one field becomes your edge. Dabbling here and there leaves you with nothing, and your value goes up when you stay in one place for a long time.",
+        "points": [
+          "Stick with it for three years and people in your field start to know your name.",
+          "Proof like certifications and experience gives you leverage in salary talks.",
+          "Moving around a lot usually works against you.",
+          "You get recognized quickly in places that judge by results rather than talk.",
+          "Even when your manager passes off your all-nighter as their own report, you tend to say nothing."
+        ]
+      }
+    },
+    "E": {
+      "positive": {
+        "title": "How your luck unfolds",
+        "headline": "Yours is the kind of luck that blooms late and lasts.",
+        "copy": "Around thirty, you may feel behind your friends and get anxious. But get together after forty and you'll find you're on firmer ground than the friends who used to be ahead.",
+        "points": [
+          "You find your footing a few years later than your peers.",
+          "Veering off in a new direction out of early impatience is the costliest mistake you can make.",
+          "A time comes when everything you've built up pays off all at once.",
+          "What you choose in your forties makes a big difference to the years after.",
+          "Things you start late actually tend to turn out well."
+        ]
+      },
+      "negative": {
+        "title": "How your luck unfolds",
+        "headline": "Yours is the kind of luck that brings chances early.",
+        "copy": "Your direction tends to be set in your twenties. You find your place sooner than your peers, then go through one big pause somewhere in the middle.",
+        "points": [
+          "While others are still job hunting, you're often already working.",
+          "What matters is how long you can carry the momentum you caught early.",
+          "If you treat that midway pause as failure, it costs you more.",
+          "What comes in early can also go out early.",
+          "A reset in your late thirties makes the years after much easier."
+        ]
+      }
+    }
+  },
+  "nuance": {
+    "A": "You're a different person depending on where you are. Your coworkers say you're outgoing, while your family says you barely talk.",
+    "B": "When it comes to money, your approach swings a lot from one period to the next. The person who was saving last year is spending big this year.",
+    "C": "Your pace in love changes completely depending on who it is. You'll start dating a blind date within a month, yet go years without saying a word to a friend you've known forever.",
+    "D": "What you want from work won't settle into one thing. You want stability and you want something new, so a job offer can leave you torn for a long time.",
+    "E": "The good stretches don't all come at once. It's best to plan assuming things rise and fall every few years."
+  }
+}

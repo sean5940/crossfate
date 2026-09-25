@@ -1,0 +1,142 @@
+[
+  {
+    "slug": "saju",
+    "name": "Tứ Trụ",
+    "origin": "Hàn Quốc và Trung Quốc",
+    "tagline": "Cách đọc năm, tháng, ngày, giờ sinh thành tám chữ",
+    "intro": [
+      "Tứ Trụ đổi năm, tháng, ngày, giờ sinh thành mỗi thứ hai chữ, tổng cộng tám chữ để luận giải, nên còn được gọi là Bát Tự. Mỗi chữ mang tính chất của một trong Ngũ Hành Mộc, Hỏa, Thổ, Kim, Thủy, và các chữ tương sinh hoặc tương khắc lẫn nhau.",
+      "Gốc để xét là chữ đầu tiên của ngày sinh, gọi là Nhật Chủ. Chữ này được coi là chính bạn, rồi xét bảy chữ còn lại có quan hệ gì với bạn để luận tính cách, tiền bạc và các mối quan hệ."
+    ],
+    "how": [
+      {
+        "step": "Lập bốn trụ",
+        "detail": "Đổi năm, tháng, ngày, giờ thành hai chữ Can Chi. Năm mới không tính từ ngày 1 tháng 1 mà từ Lập Xuân. Tháng mới cũng tính theo tiết khí."
+      },
+      {
+        "step": "Xác định bản thân",
+        "detail": "Lấy chữ đầu của ngày sinh làm chính mình. Tính chất và âm dương của chữ này là chuẩn cho mọi phán đoán còn lại."
+      },
+      {
+        "step": "Đọc các mối quan hệ",
+        "detail": "Xét các chữ còn lại sinh cho bạn hay khắc bạn, bạn sinh cho chúng hay khắc chúng, rồi chia thành mười loại gọi là Thập Thần. Tiền bạc, nghề nghiệp, học vấn, cạnh tranh đều thuộc về các loại này."
+      },
+      {
+        "step": "Xem dòng vận",
+        "detail": "Dòng vận đổi theo từng chặng mười năm gọi là Đại Vận. Vận này đi theo chiều ngược nhau ở nam và nữ, nên phải biết giới tính mới tính được."
+      }
+    ],
+    "strengths": [
+      "Xem thời vận rất kỹ. Trong bốn hệ, chỉ Tứ Trụ nói được theo từng khoảng tuổi rằng từ bao nhiêu đến bao nhiêu tuổi sẽ đi qua dòng vận nào.",
+      "Xem tách theo từng lĩnh vực. Tiền bạc, nghề nghiệp, quan hệ ứng với những chữ khác nhau, nên trong cùng một người vẫn phân biệt được mảng thuận và mảng tắc.",
+      "Nhập giờ sinh thì chi tiết hơn nhiều."
+    ],
+    "limits": [
+      "Cần biết chính xác thời điểm chuyển tiết khí, nhưng CROSSFATE dùng ngày gần đúng. Người sinh sát ranh giới tiết khí có thể ra kết quả khác vì lệch một ngày.",
+      "Không nhập giới tính thì không tính được Đại Vận.",
+      "Người sinh cùng một thời điểm có tám chữ giống nhau."
+    ],
+    "usage": "Trong CROSSFATE, Tứ Trụ tham gia vào cả 19 hạng mục đánh giá. Nhất là ở các hạng mục về thời vận, Tứ Trụ lấp vào phần mà các hệ khác không nói được."
+  },
+  {
+    "slug": "thai",
+    "name": "Chiêm tinh Thái",
+    "origin": "Thái Lan",
+    "tagline": "Cách lấy thứ trong tuần lúc sinh làm điểm xuất phát",
+    "intro": [
+      "Chiêm tinh Thái là cách xem sao từ Ấn Độ truyền sang, hòa với văn hóa Phật giáo Thái Lan rồi định hình. Không xét tháng sinh như cung hoàng đạo phương Tây, mà coi thứ trong tuần lúc sinh là điểm xuất phát quan trọng nhất. Đó là lý do ở Thái Lan người ta hay hỏi người mới quen rằng bạn sinh vào thứ mấy.",
+      "Các thứ trong tuần không phải bảy mà là tám. Thứ Tư được chia thành ban ngày và ban đêm, thứ Tư ban đêm được coi là do một sao khác bảo hộ nên tính riêng."
+    ],
+    "how": [
+      {
+        "step": "Tìm thứ lúc sinh",
+        "detail": "Từ ngày tháng, tìm ra thứ trong tuần. Nếu sinh vào thứ Tư, còn xem thêm có phải trong khoảng 6 giờ tối đến 6 giờ sáng không."
+      },
+      {
+        "step": "Xếp tám cung",
+        "detail": "Đặt thứ lúc sinh vào cung đầu tiên, rồi theo thứ tự định sẵn xếp các thứ còn lại vào tám cung. Mỗi cung mang ý nghĩa: người đi theo mình, sức sống, quyền uy, tiền tài, nền tảng, nỗ lực, quý nhân và trở ngại."
+      },
+      {
+        "step": "Đọc từng cung",
+        "detail": "Thứ nào nằm ở cung tiền tài sẽ quyết định tính chất tiền bạc. Sao chậm nằm ở đó thì là tiền gom từ từ, sao nhanh nằm ở đó thì là tiền vào ra thất thường."
+      }
+    ],
+    "strengths": [
+      "Nắm rõ tính khí bẩm sinh. Chỉ một thứ trong tuần đã định khung lớn của khuynh hướng, nên kết quả không mơ hồ.",
+      "Có kèm lời khuyên dùng được ngay, như màu, hướng và con số may mắn.",
+      "Chỉ cần ngày sinh là xem được phần lớn. Không biết giờ cũng không mất đi nhiều."
+    ],
+    "limits": [
+      "Người sinh cùng thứ trong tuần ra khuynh hướng cơ bản giống nhau. Về độ chi tiết thì thua Tứ Trụ.",
+      "Sinh vào thứ Tư mà không biết giờ thì được tính là ban ngày. Nếu thực ra sinh ban đêm, kết quả sẽ khác."
+    ],
+    "usage": "Trong CROSSFATE, chiêm tinh Thái cũng tham gia cả 19 hạng mục. Màu và hướng may mắn, con giáp theo cách Thái cũng lấy từ đây."
+  },
+  {
+    "slug": "western",
+    "name": "Chiêm tinh phương Tây",
+    "origin": "phương Tây",
+    "tagline": "Cách xem Mặt Trời, Mặt Trăng và đường chân trời phía đông vào lúc bạn chào đời",
+    "intro": [
+      "Cái thường gọi là cung hoàng đạo chính là vị trí của Mặt Trời lúc bạn sinh ra. Nhưng chỉ Mặt Trời thì không nói hết được một con người. Xem chiêm tinh phương Tây cho đúng thì phải xem cùng lúc ba yếu tố: Mặt Trời, Mặt Trăng và Cung Mọc.",
+      "Mặt Trời là hướng thể hiện ra bên ngoài. Mặt Trăng là cảm xúc mặc định, còn Cung Mọc là hình ảnh đầu tiên người khác thấy ở bạn. Cung Mọc là cung đang mọc lên ở đường chân trời phía đông lúc bạn sinh ra, nên phải biết giờ và nơi sinh mới tìm được."
+    ],
+    "how": [
+      {
+        "step": "Tìm vị trí Mặt Trời",
+        "detail": "Tính xem vào ngày bạn sinh, Mặt Trời nằm ở điểm nào trên bầu trời. Đó chính là cung hoàng đạo mà mọi người vẫn nói."
+      },
+      {
+        "step": "Tìm vị trí Mặt Trăng",
+        "detail": "Tìm vị trí Mặt Trăng vào cùng thời điểm. Cứ khoảng hai ngày rưỡi Mặt Trăng lại chuyển cung, nên chỉ biết ngày cũng thường xác định được."
+      },
+      {
+        "step": "Tìm Cung Mọc",
+        "detail": "Dựa vào giờ và nơi sinh, tính xem lúc đó cung nào đang mọc ở đường chân trời phía đông. Cung Mọc chuyển rất nhanh, chỉ hơn hai tiếng là đã sang cung khác."
+      }
+    ],
+    "strengths": [
+      "Xem tách vẻ ngoài và nội tâm. Mặt Trời, Mặt Trăng và Cung Mọc mỗi thứ đảm nhận một lớp khác nhau.",
+      "Chia tính khí theo bốn nhóm nguyên tố và ba nhóm tính chất để đọc cùng lúc hướng của khuynh hướng và cách bạn hành động."
+    ],
+    "limits": [
+      "Không biết giờ thì thiếu Cung Mọc. Khi đó căn cứ để nói về hình ảnh bạn trong mắt người khác sẽ yếu đi.",
+      "Không nói được về thời điểm. Mặt Trời, Mặt Trăng, Cung Mọc là tấm ảnh chụp khoảnh khắc chào đời, muốn nói khi nào điều gì đến thì cần cách tính khác. Vì vậy trong CROSSFATE, hệ này không tham gia các hạng mục về thời vận.",
+      "Vị trí Mặt Trăng được tính bằng công thức gần đúng, nên người rơi đúng ranh giới cung có thể ra kết quả dao động."
+    ],
+    "usage": "Trong CROSSFATE, chiêm tinh phương Tây tham gia các hạng mục về tính cách, tiền bạc, quan hệ và công việc, và đứng ngoài các hạng mục về thời vận. Chúng tôi cho rằng ở chỗ không có căn cứ thì không đưa ra câu trả lời vẫn hơn."
+  },
+  {
+    "slug": "numerology",
+    "name": "Thần số học",
+    "origin": "phương Tây",
+    "tagline": "Cách cộng các chữ số ngày sinh rồi rút gọn về một chữ số",
+    "intro": [
+      "Thần số học cộng tất cả chữ số trong ngày sinh rồi rút gọn cho đến khi còn một chữ số. Ví dụ ngày 15/3/1994 thì 1+9+9+4+3+1+5 bằng 32, rồi 3+2 thành 5.",
+      "Con số ra được gọi là số chủ đạo, được coi là thể hiện hướng đi lớn của cuộc đời. Con số rút gọn riêng từ ngày sinh thể hiện tài năng bẩm sinh. 11, 22 và 33 được coi là những số đặc biệt nên không rút gọn về một chữ số."
+    ],
+    "how": [
+      {
+        "step": "Tìm số chủ đạo",
+        "detail": "Cộng mọi chữ số của ngày tháng năm sinh rồi rút gọn về một chữ số."
+      },
+      {
+        "step": "Tìm số ngày sinh",
+        "detail": "Chỉ lấy riêng ngày sinh trong tháng để rút gọn."
+      },
+      {
+        "step": "Tìm số năm cá nhân",
+        "detail": "Cộng tháng và ngày sinh với năm nay rồi rút gọn. Từ đó xem dòng vận xoay vòng theo chu kỳ chín năm."
+      }
+    ],
+    "strengths": [
+      "Cách tính đơn giản nên kết quả không dao động. Không cần giờ, cũng không cần nơi sinh.",
+      "Tóm hướng đi lớn của cuộc đời vào một từ."
+    ],
+    "limits": [
+      "Căn cứ yếu nhất trong bốn hệ. Chỉ một con số mà nói về toàn bộ tính cách, nên ở các hạng mục chi tiết thì không nói được nhiều như các hệ khác.",
+      "Vì vậy trong CROSSFATE, hệ này không tham gia một số hạng mục. Với cách ứng xử khi mâu thuẫn và sức chịu áp lực, chúng tôi cho rằng không có căn cứ để phân định bằng một con số."
+    ],
+    "usage": "Trong CROSSFATE, Thần số học tham gia 17 trong 19 hạng mục. Ở hai hạng mục không có căn cứ thì hệ này đứng ngoài."
+  }
+]

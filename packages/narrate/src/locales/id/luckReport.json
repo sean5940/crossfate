@@ -1,0 +1,87 @@
+{
+  "details": {
+    "비견": {
+      "overview": "Kamu lepas dari orang yang selama ini jadi sandaran dan mulai berdiri sendiri. Tidak ada yang memutuskan untukmu, jadi berhasil atau tidak, semuanya bagianmu.",
+      "wealth": "Meski pemasukan bertambah, pengeluaran untuk bergaul ikut bertambah. Kalau meminjamkan uang di masa ini, anggap saja tidak akan kembali.",
+      "relation": "Teman-teman yang situasinya mirip berkumpul di sekitarmu. Awalnya saling menguatkan, tapi saat berbagi hasil bisa muncul rasa kecewa.",
+      "work": "Pekerjaan yang kamu pegang dan jalankan sendiri cocok untukmu. Dalam tim yang membagi-bagi tugas, kamu gerah karena ritmenya tidak cocok.",
+      "todo": "Kalau ada hal yang harus kamu putuskan sendiri tapi terus tertunda, selesaikan di masa ini.",
+      "avoid": "Meminjamkan namamu untuk urusan orang lain. Di masa ini semua orang tampak baik, jadi penilaianmu tumpul."
+    },
+    "겁재": {
+      "overview": "Kamu sering berbenturan dengan orang yang mengincar hal yang sama. Yang kamu dapat dan yang kamu lepaskan sama-sama datang lewat orang, jadi urusan berjalan cepat tapi yang tersisa di tangan sedikit.",
+      "wealth": "Dapat banyak, keluar banyak. Uang yang terkumpul di masa ini sulit bertahan sampai dekade berikutnya kalau tidak dikunci terpisah.",
+      "relation": "Bisa terjadi selisih paham dengan orang dekat soal uang atau posisi.",
+      "work": "Kemampuanmu tumbuh kalau ada pesaing. Tapi kamu juga cepat lelah, jadi masukkan dulu hari istirahat ke jadwalmu.",
+      "todo": "Sisihkan sebagian uang yang masuk ke tempat yang tidak bisa langsung kamu sentuh.",
+      "avoid": "Urusan uang dengan orang dekat, termasuk patungan atau meminjamkan uang dalam jumlah besar."
+    },
+    "식신": {
+      "overview": "Tanpa dipaksakan pun, hasilnya muncul. Karena menikmati pekerjaan, raut wajahmu jadi santai, dan orang berdatangan karena melihat wajah itu.",
+      "wealth": "Pemasukan mulai stabil. Daripada buru-buru melipatgandakan, lebih baik jaga agar yang sekarang masuk tidak terputus.",
+      "relation": "Orang-orang yang kamu temui terasa nyaman. Banyak yang bertemu orang yang akan lama bersamanya di masa ini.",
+      "work": "Pekerjaan membuat dan menunjukkan sesuatu cocok untukmu. Lebih baik lagi kalau hasilnya kelihatan, seperti tulisan, masakan, atau desain.",
+      "todo": "Wujudkan dan keluarkan karya yang selama ini tertunda. Yang kamu hasilkan di masa ini akan bertahan lama.",
+      "avoid": "Tidak menyiapkan langkah berikutnya karena merasa sekarang sudah nyaman."
+    },
+    "상관": {
+      "overview": "Kamu ingin membalik cara lama. Ini masa ketika bakatmu paling bersinar, sekaligus masa paling sering berbenturan dengan atasan.",
+      "wealth": "Uang masuk dari hal baru yang kamu mulai. Bulan yang ada pemasukan dan bulan yang kosong sangat berbeda, jadi tekan pengeluaran wajib sekecil mungkin.",
+      "relation": "Kata-katamu keluar terlalu keras sehingga hubungan mudah retak. Meski kamu benar, tidak ada gunanya kalau kehilangan orang.",
+      "work": "Kemampuanmu jelas dikenal orang. Tapi dengan atasan kamu sering beda pendapat.",
+      "todo": "Mulailah hal yang ingin kamu kerjakan. Ini masa paling lancar untuk memulai sesuatu yang baru.",
+      "avoid": "Mengirim pesan saat sedang marah. Hubungan yang putus di masa ini sulit disambung lagi."
+    },
+    "정재": {
+      "overview": "Sedikit demi sedikit, hasil usahamu terlihat menumpuk. Hari-hari yang mirip terus berulang, jadi kamu bisa merasa bosan.",
+      "wealth": "Pemasukan tetap pelan-pelan bertambah. Uang yang terkumpul di masa ini jadi modal yang kamu pakai seumur hidup.",
+      "relation": "Hubunganmu dengan orang yang sudah kamu kenal makin kokoh. Janji jangka panjang banyak dibuat di masa ini.",
+      "work": "Kepercayaan terhadapmu tumbuh di tempatmu sekarang. Bertahan lebih menguntungkan daripada pindah.",
+      "todo": "Mulailah tabungan jangka panjang di masa ini. Meski mulai kecil, yang penting sampai akhir.",
+      "avoid": "Mengejar cara cepat mendapat uang. Tidak cocok dengan masa ini, jadi mudah rugi."
+    },
+    "편재": {
+      "overview": "Kesempatan datang berkali-kali, dan pengeluaranmu ikut membesar. Kalau tidak dijaga, setelah lewat kamu tidak tahu apa yang tersisa.",
+      "wealth": "Uang dari luar pekerjaan utamamu bertambah. Secepat perputarannya, secepat itu pula bocornya.",
+      "relation": "Kenalanmu bertambah banyak. Masa ketika hubungan yang luas lebih banyak daripada hubungan yang dalam.",
+      "work": "Kamu akan menjalankan beberapa hal sekaligus. Melebar lebih cocok daripada menggali satu hal.",
+      "todo": "Dari uang yang masuk, sisihkan dulu sesuai persentase yang sudah kamu tentukan.",
+      "avoid": "Utang untuk memperbesar skala. Begitu perputaran uang berhenti, utang itu langsung jadi beban."
+    },
+    "정관": {
+      "overview": "Kamu mendapat nama yang dikenal orang. Masa ketika orang yang tekun bekerja sesuai aturan mendapat pengakuan setimpal.",
+      "wealth": "Seiring naiknya posisi, pemasukan ikut naik. Tidak melonjak, tapi tidak terputus.",
+      "relation": "Hubungan lewat perkenalan atau yang dimulai secara resmi cocok untukmu. Hubungan yang menggantung juga akan jelas di masa ini: jadian atau tidak.",
+      "work": "Penilaian terhadapmu naik di tempatmu bernaung. Kamu bersinar di tempat yang punya sistem, seperti sekolah atau perusahaan.",
+      "todo": "Raih di masa ini hal yang bertahan lama, seperti sertifikasi atau jabatan.",
+      "avoid": "Mengakali aturan. Di masa ini jalan pintas kecil pun bisa berakibat besar."
+    },
+    "편관": {
+      "overview": "Banyak hari ketika bertahan saja sudah berat. Setelah melewati dekade ini, tekanan biasa tidak akan membuatmu gentar.",
+      "wealth": "Uang keluar duluan, uang masuk menyusul. Masa ini dipakai untuk bertahan, bukan menabung.",
+      "relation": "Yang bersandar padamu bertambah, tempatmu bersandar berkurang. Makin banyak hal yang harus kamu tanggung sendiri.",
+      "work": "Kamu akan memegang peran yang berat. Pengalaman bertahan di masa ini jadi kekuatan besar di dekade berikutnya.",
+      "todo": "Jaga tidur dan olahraga lebih dulu. Kalau tubuhmu rusak di masa ini, dampaknya terbawa sampai dekade berikutnya.",
+      "avoid": "Memaksakan diri memulai banyak hal. Sekarang waktunya menjaga yang sudah ada."
+    },
+    "정인": {
+      "overview": "Di luar tampak tenang, tapi di dalam, bekal untuk dekade berikutnya sedang menumpuk. Hasilnya muncul setelah masa ini berakhir.",
+      "wealth": "Uang tidak bertambah banyak. Kebocorannya juga sedikit, jadi tidak banyak yang perlu dikhawatirkan.",
+      "relation": "Muncul sosok senior yang memperhatikanmu. Di masa ini ada orang yang benar-benar menolong saat kamu minta bantuan.",
+      "work": "Waktumu tersita untuk belajar dan melengkapi kualifikasi. Hasil yang langsung terlihat masih sedikit.",
+      "todo": "Pakai waktumu untuk belajar atau mengambil sertifikasi. Yang kamu pelajari di masa ini paling lama terpakai.",
+      "avoid": "Tidak sabar mengukur hasil. Masa ini memang masa yang hasilnya datang belakangan."
+    },
+    "편인": {
+      "overview": "Sekali memegang satu hal, kamu bisa menekuninya berbulan-bulan. Karena itu, hari-hari yang terasa sepi juga bertambah.",
+      "wealth": "Perputaran uang melambat. Lebih baik mengurangi pengeluaran yang ada daripada memulai hal baru.",
+      "relation": "Orang yang kamu temui berkurang. Masa ketika terlihat siapa yang tetap ada di sampingmu sampai akhir.",
+      "work": "Kamu masuk ke bidang yang sempit dan dalam. Tempatmu muncul dari pekerjaan yang tidak dikerjakan orang lain.",
+      "todo": "Tentukan satu topik untuk kamu dalami sendiri. Kedalaman yang kamu bangun di masa ini bertahan lama.",
+      "avoid": "Memutus hubungan dengan orang karena sedang merasa sepi. Di masa ini pikiranmu cenderung condong ke satu sisi."
+    }
+  },
+  "turnOutIn": "Saatnya mulai menarik kembali hal-hal yang kamu jalankan di luar. Kalau tidak dikurangi sebelum usia ini, dekade berikutnya terasa berat.",
+  "turnInOut": "Saatnya mengeluarkan apa yang selama ini kamu siapkan. Kalau tidak dikeluarkan sekarang, persiapanmu tetap tersimpan di laci.",
+  "now": "Sekarang kamu ada di rentang usia {from}–{to}. Mulailah membaca dari bagian bertanda 'Sekarang' di bawah."
+}

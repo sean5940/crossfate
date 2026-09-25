@@ -1,0 +1,379 @@
+{
+  "meta": {
+    "brand": "CROSSFATE",
+    "titleSuffix": " - CROSSFATE",
+    "siteTitle": "CROSSFATE - Membandingkan Saju dan astrologi sekaligus",
+    "siteDescription": "Dari satu tanggal lahir, kami menghitung Saju, astrologi Thailand, astrologi Barat, dan numerologi, lalu menampilkannya berdampingan. Kalau hasil tiap metode berbeda, kami tulis apa adanya.",
+    "notFoundTitle": "Halaman tidak ditemukan - CROSSFATE"
+  },
+  "footer": {
+    "home": "Beranda",
+    "birth": "Lihat hasilku",
+    "terms": "Syarat & Ketentuan",
+    "privacy": "Kebijakan Privasi",
+    "refund": "Kebijakan Pembatalan & Pengembalian Dana",
+    "disclaimerLine1": "Konten ini untuk hiburan. Kebenaran ramalan tidak bisa dibuktikan.",
+    "disclaimerLine2": "Setiap penilaian disertai tafsir tradisional yang menjadi dasarnya.",
+    "contact": "Kontak"
+  },
+  "home": {
+    "metaTitle": "CROSSFATE - Baca peruntungan gratis dari tanggal lahir",
+    "metaDescription": "Dibaca bersama lewat empat metode: Saju, astrologi Thailand, astrologi Barat, dan numerologi. Mulai dari karakter bawaan, keuangan, asmara, karier, alur hidup, sampai warna hoki. Cek gratis tanpa daftar akun.",
+    "ogDescription": "Kalau cuma lihat Saju, ada yang terlewat. Baca gratis dengan empat metode sekaligus.",
+    "title": "CROSSFATE",
+    "subtitle": "Baca peruntungan gratis dari tanggal lahir",
+    "lead": "Kalau cuma lihat Saju, ada yang terlewat.",
+    "leadBody": "Saju jeli membaca waktu, zodiak jeli membaca kesan luar. CROSSFATE menghitung empat metode sekaligus, yaitu Saju, astrologi Thailand, astrologi Barat, dan numerologi, lalu menumpuknya jadi satu gambaran.",
+    "whatTitle": "Apa saja yang bisa kamu lihat",
+    "what": [
+      { "title": "Karakter bawaan", "detail": "Seperti apa kamu di depan orang dan saat sendirian" },
+      { "title": "Keuangan", "detail": "Bagaimana kamu mendapat uang dan ke mana uangmu bocor" },
+      { "title": "Asmara", "detail": "Seberapa dekat jarak yang nyaman saat berpacaran" },
+      { "title": "Karier", "detail": "Di pekerjaan seperti apa kamu diakui" },
+      { "title": "Alur hidup", "detail": "Dari masa awal sampai masa senja, per sepuluh tahun" },
+      { "title": "Warna dan arah hoki", "detail": "Yang bisa dibawa di hari wawancara atau pertemuan pertama" }
+    ],
+    "cta": "Lihat hasilku gratis",
+    "ctaNote": "Bisa langsung dicek tanpa daftar akun",
+    "whyTitle": "Kenapa pakai empat metode?",
+    "why": [
+      "Situs ramalan biasanya hanya memakai satu metode. Padahal tiap metode unggul di hal yang berbeda. Saju membaca dengan rinci kapan sesuatu terjadi, dan astrologi Thailand kuat di watak bawaan serta saran yang bisa langsung dipakai. Astrologi Barat jeli menangkap kesan yang terlihat oleh orang lain, dan numerologi melihat arah besar hidup.",
+      "Kalau keempatnya sepakat, itu kecenderungan yang kuat. Kalau hasilnya berbeda, itu sisi yang muncul berbeda-beda tergantung situasi. CROSSFATE menampilkan perbedaan itu apa adanya di hasil."
+    ],
+    "systemsTitle": "Metode apa saja yang dipakai?",
+    "systemsIntro": "Kami hanya memilih metode yang cara hitungnya baku, supaya dasarnya bisa ditunjukkan.",
+    "systemMore": "Selengkapnya tentang {name}",
+    "matchTitle": "Bisa cek kecocokan dengan pasangan juga",
+    "match": [
+      "Setelah melihat hasilmu, kirim tautan ke pasanganmu, dan dia cukup memasukkan tanggal lahir. Skor kecocokan sampai bagian yang cocok dan yang berbenturan hanya ₩1.000. Cukup satu orang yang membuka, kalian berdua bisa melihatnya lewat tautan yang sama.",
+      "Kecocokan bukan soal makin mirip makin baik. Soal siapa yang memimpin, lebih nyaman kalau berbeda. Soal standar belanja, lebih nyaman kalau sama. Di hasil kecocokan, setiap bagian juga dijelaskan apakah makin sama makin baik atau makin beda makin baik."
+    ],
+    "faqTitle": "Pertanyaan yang sering diajukan",
+    "ctaBottom": "Lihat hasilku gratis"
+  },
+  "birth": {
+    "metaTitle": "Masukkan tanggal lahir - CROSSFATE",
+    "metaDescription": "Masukkan tanggal dan jam lahir untuk dibaca bersama lewat empat metode: Saju, astrologi Thailand, astrologi Barat, dan numerologi.",
+    "title": "Masukkan tanggal lahirmu",
+    "lead": "Dihitung sekaligus dengan empat sistem tradisional. Tidak perlu daftar akun.",
+    "hints": [
+      "Cukup <b>tanggal lahir</b>, hasilnya sudah bisa keluar.",
+      "Kalau tahu <b>jam lahir</b>, kami juga bisa membaca pilar jam di Saju dan Ascendant di astrologi Barat.",
+      "Kalau mengisi <b>jenis kelamin</b>, alur peruntungan per sepuluh tahun akan ditampilkan."
+    ],
+    "privacyNote": "Data yang kamu masukkan hanya dipakai untuk menghitung hasil dan supaya hasilnya bisa dibuka lagi. Hasil disimpan di server Cloudflare di luar negeri selama 3 tahun. Layar hasil menampilkan tahun lahir dan hari lahir, jadi kirim tautannya hanya ke orang yang ingin kamu tunjukkan. Kalau memasukkan tanggal lahir orang lain, minta izin orangnya dulu.",
+    "privacyLink": "Lihat Kebijakan Privasi",
+    "submit": "Lihat dengan empat sistem"
+  },
+  "birthForm": {
+    "nickname": "Nama panggilan",
+    "optional": "(opsional)",
+    "nicknamePlaceholder": "Akan ditampilkan di layar hasil",
+    "gender": "Jenis kelamin",
+    "male": "Laki-laki",
+    "female": "Perempuan",
+    "genderNone": "Tidak ingin menyebutkan",
+    "genderNote": "Di Saju, alur peruntungan per sepuluh tahun bergerak berlawanan arah untuk laki-laki dan perempuan. Kalau tidak diisi, bagian itu dilewati.",
+    "calendar": "Kalender",
+    "solar": "Masehi",
+    "lunar": "Imlek (lunar)",
+    "leapMonth": "Aku lahir di bulan kabisat Imlek",
+    "leapMonthNote": "(sebagian besar orang tidak termasuk)",
+    "date": "Tanggal lahir",
+    "dateHint": "8 angka, urutannya tahun, bulan, tanggal · 15 Maret 1994 ({calendar}) ditulis 19940315",
+    "time": "Jam lahir",
+    "unknownTime": "Tidak tahu jamnya",
+    "timeHint": "4 angka format 24 jam · pukul 09.30 pagi ditulis 0930",
+    "timeNote": "Kalau jamnya tidak diketahui, Ascendant dan pilar jam tidak dihitung, jadi hal yang bisa dibaca pun berkurang.",
+    "place": "Tempat lahir",
+    "country": "Negara",
+    "city": "Kota",
+    "cityPlaceholder": "Ketik nama kota",
+    "cityLoading": "Memuat daftar kota",
+    "cityEmpty": "Kota yang kamu cari tidak ada. Pilih kota besar terdekat.",
+    "placeNote": "Kami memperhitungkan selisih waktu dan waktu musim panas (DST) di tempat itu pada hari kamu lahir. Kalau tidak ada di daftar, pilih kota besar terdekat.",
+    "placeSource": "Sumber daftar kota: GeoNames (CC BY 4.0)",
+    "pending": "Sedang menghitung"
+  },
+  "loading": {
+    "steps": {
+      "reading": [
+        "Menyusun Saju dari tanggal lahir",
+        "Mencari hari lahirmu",
+        "Melihat posisi bintang di langit hari itu",
+        "Menjumlahkan angka tanggal lahir",
+        "Mencocokkan empat hasil bacaan"
+      ],
+      "match": [
+        "Menyusun Saju kalian berdua",
+        "Mencocokkan hari lahir kalian",
+        "Menumpuk zodiak kalian berdua",
+        "Melihat apakah angka tanggal lahir kalian selaras",
+        "Menghitung skor kecocokan"
+      ],
+      "luck": [
+        "Menyusun alur dari tahun lahir",
+        "Membagi rentang per sepuluh tahun",
+        "Melihat uang, orang, dan pekerjaan di tiap rentang",
+        "Mencari rentang yang sedang kamu lalui",
+        "Menyiapkan laporan"
+      ],
+      "invite": ["Memuat undangan"]
+    },
+    "hint": {
+      "reading": "Hasilnya sebentar lagi keluar",
+      "match": "Hasil kecocokan sebentar lagi keluar",
+      "luck": "Laporannya sebentar lagi siap",
+      "invite": "Sebentar saja"
+    }
+  },
+  "result": {
+    "metaTitle": "Hasilku - CROSSFATE",
+    "title": "Peruntunganku menurut tanggal lahir",
+    "noTime": "Jam lahir tidak diisi, jadi sebagian hasil hanya perkiraan kasar. Kalau jamnya diketahui, hasilnya lebih rinci.",
+    "thisYear": "Alur tahun ini",
+    "cautionsTitle": "Yang perlu diwaspadai",
+    "cautionsIntro": "Ini sisi yang bisa muncul berlawanan tergantung situasi. Ada hari sisi ini yang keluar, ada hari sisi sebaliknya.",
+    "howSummary": "Dari perhitungan apa hasil ini?",
+    "howBody": "Saju, astrologi Thailand, astrologi Barat, dan numerologi dihitung terpisah lalu ditumpuk. Dibanding memakai satu metode saja, bacaan yang berat sebelah jadi berkurang.",
+    "placeLabel": "Tempat lahir",
+    "placeDst": "Untuk Saju, selisih waktu musim panas (DST) sebesar {amount} sudah dikurangi",
+    "hours": "{n} jam",
+    "minutes": "{n} menit",
+    "matchCta": "Cek kecocokan",
+    "matchCtaNote": "Kirim tautan, pasanganmu cukup mengisi tanggal lahir · Analisis kecocokan ₩1.000"
+  },
+  "fortune": {
+    "heroEyebrow": "Tipe bawaan",
+    "birthDay": "Hari lahir",
+    "planet": "Planet penguasa",
+    "keyword": "Energi bawaan",
+    "statsTitle": "Seberapa menonjol tiap bidang",
+    "statsIntro": "Makin panjang batangnya, makin jelas kecenderunganmu di bidang itu. Kalau pendek, kamu cenderung memakai dua sisi tergantung situasi.",
+    "mixed": "Berubah-ubah",
+    "seenRealTitle": "Aku di mata orang, aku yang sebenarnya",
+    "seen": "Aku di mata orang",
+    "real": "Aku yang sebenarnya",
+    "lifeTitle": "Alur hidup",
+    "lifeIntro": "Tahun, bulan, hari, dan jam lahirmu dibaca sebagai empat masa kehidupan.",
+    "luckTitle": "Alur per sepuluh tahun",
+    "luckNoGender": "Jenis kelamin tidak diisi, jadi bagian ini dikosongkan. Alur sepuluh tahunan bergerak berlawanan arah untuk laki-laki dan perempuan, jadi hanya bisa dihitung kalau jenis kelaminnya diketahui.",
+    "luckIntro": "Ini alur yang pertama kali dilihat saat Saju membaca waktu. Rentang yang sedang kamu lalui sudah diberi tanda.",
+    "ageRange": "usia {from}–{to}",
+    "now": "Sekarang",
+    "luckyTitle": "Warna, arah, dan angka yang cocok untukku",
+    "luckyIntro": "Di Thailand, setiap hari lahir punya warna dan arah yang cocok. Coba pakai di hari penting, seperti wawancara atau pertemuan pertama.",
+    "luckyColor": "Warna hoki",
+    "avoidColor": "Warna yang dihindari",
+    "luckyDirection": "Arah hoki",
+    "luckyNumber": "Angka hoki",
+    "thaiZodiac": "Shio versi Thailand · Tahun Buddha {year}",
+    "thaiZodiacLine": "<b>{zodiac}</b> — kamu lahir di {copy}."
+  },
+  "verdict": {
+    "split": "Terbelah",
+    "majority": "Mayoritas",
+    "consensus": "Sepakat",
+    "none": "Seimbang",
+    "fewSystems": "Hanya dibaca {count} sistem",
+    "splitHeadline": "Tiap sistem berkata lain.",
+    "noneBody": "Tidak ada sistem yang menunjuk ke satu sisi. Kedua sisi cenderung sama-sama muncul tergantung situasi.",
+    "howSummary": "Bagaimana penilaian ini muncul?",
+    "domainMore": "Selengkapnya tentang {title}"
+  },
+  "share": {
+    "shareTitle": "Hasil CROSSFATE",
+    "shareText": "Ini peruntunganku dari satu tanggal lahir. Bisa cek kecocokan juga, lho.",
+    "title": "Bagikan hasil",
+    "note": "Orang yang menerima tautan bisa melihat tahun lahir dan hari lahirmu di layar hasil. Kirim hanya ke orang yang ingin kamu tunjukkan.",
+    "share": "Bagikan",
+    "copied": "Tersalin",
+    "copy": "Salin tautan"
+  },
+  "invite": {
+    "metaTitle": "Cek kecocokan - CROSSFATE",
+    "eyebrow": "Kecocokan silang",
+    "whoNamed": "{name}",
+    "whoDefault": "dia",
+    "title": "Cek kecocokanmu dengan {who}",
+    "lead": "Cukup masukkan tanggal lahir, hasil kecocokan langsung keluar. Skor dan analisisnya ₩1.000, dan cukup satu orang yang membuka, kalian berdua bisa melihatnya. Tidak perlu daftar akun.",
+    "howTitle": "Begini cara kami membaca kecocokan",
+    "howItems": [
+      "<b>Soal watak, lebih baik berbeda.</b> Kalau dua-duanya maju, kalian berbenturan. Kalau dua-duanya mundur, tidak ada yang jalan.",
+      "<b>Soal nilai hidup, lebih baik sama.</b> Kalau sikap terhadap uang atau ritme hidup tidak selaras, kalian akan terus berbenturan."
+    ],
+    "howNote": "Ungkapan “cocok karena berlawanan” hanya berlaku untuk watak. Setiap bagian di hasil juga menjelaskan patokan mana yang dipakai.",
+    "partnerTitle": "Tanggal lahir pasangan",
+    "partnerLead": "Kalau kamu menerima undangan, masukkan tanggal lahirmu sendiri di sini. Setelah diisi, orang yang mengundangmu juga bisa melihat hasil kecocokan kalian berdua.",
+    "submit": "Cek kecocokan",
+    "partnerNickname": "Nama panggilan pasangan"
+  },
+  "inviteLink": {
+    "title": "Tautan untuk pasanganmu",
+    "body": "Kalau orang yang menerima tautan ini mengisi tanggal lahirnya, hasil kalian berdua akan tampil berdampingan di satu layar.",
+    "copied": "Tersalin",
+    "copy": "Salin tautan undangan"
+  },
+  "match": {
+    "metaTitle": "Hasil kecocokan - CROSSFATE",
+    "eyebrow": "Kecocokan silang",
+    "resultLink": "Hasil {name}",
+    "strengthsTitle": "Bagian yang cocok",
+    "strengthsIntro": "Bagian yang berjalan lancar tanpa perlu banyak usaha.",
+    "frictionsTitle": "Bagian yang berbenturan",
+    "frictionsIntro": "Bagian yang bakal sering jadi sumber benturan kalian.",
+    "ordinaryTitle": "Bagian yang tidak terlalu mengganjal",
+    "ordinaryIntro": "Sekarang belum jadi masalah, tapi kalau dibiarkan, lama-lama bisa menumpuk.",
+    "neutralTitle": "Bagian tanpa baik atau buruk",
+    "neutralIntro": "Bagian yang tidak bisa dinilai cocok atau tidak. Cukup lihat bagaimana kalian berjalan bersama.",
+    "heroEyebrow": "Nuansa kalian berdua",
+    "points": "poin",
+    "lockedEyebrow": "Skor kecocokan",
+    "lockedNote": "Buka analisis kecocokan untuk melihat skor dan ringkasannya",
+    "adviceTitle": "Supaya awet",
+    "adviceIntro": "Karakter kalian biarkan apa adanya, cukup sepakati beberapa janji berdua.",
+    "kind": {
+      "convergent": "Makin sama makin baik",
+      "complementary": "Makin beda makin baik",
+      "contextual": "Tidak ada jawaban pasti"
+    },
+    "tryThis": "Coba lakukan ini"
+  },
+  "paywall": {
+    "freeAlready": "Yang sudah kamu lihat gratis",
+    "amount": "Jumlah pembayaran (termasuk PPN)",
+    "pending": "Membuka",
+    "payAndOpen": "Bayar dan buka",
+    "withdrawalNote": "Karena ini konten digital, setelah pembayaran selesai dan laporan terbuka, pembatalan karena berubah pikiran tidak bisa dilakukan.",
+    "minorsNote": "Kalau pengguna di bawah 19 tahun membayar tanpa persetujuan wali yang sah, pengguna atau walinya dapat membatalkan kontrak.",
+    "consent": "Aku sudah memahami bahwa pembatalan dibatasi dan sudah melihat pratinjau di atas.",
+    "previewTitle": "Pratinjau",
+    "previewNote": "Kami tampilkan satu bagian laporan apa adanya. Bagian lainnya berlanjut dengan susunan yang sama.",
+    "termsLink": "Syarat & Ketentuan",
+    "refundLink": "Kebijakan Pembatalan & Pengembalian Dana"
+  },
+  "premium": {
+    "badge": "Laporan detail",
+    "unsettled": "Metode pembayaran belum terhubung, jadi kami tidak memungut biaya",
+    "luckTitle": "Detail alur per sepuluh tahun",
+    "wealth": "Keuangan",
+    "relation": "Hubungan",
+    "work": "Pekerjaan",
+    "todo": "Yang perlu dilakukan di rentang ini",
+    "avoid": "Yang sebaiknya ditunda",
+    "turningTitle": "Titik balik alur",
+    "turningAge": "Sekitar usia {age}",
+    "matchTitle": "Detail kecocokan",
+    "timing": "Waktu kalian berdua",
+    "words": "Yang bisa diucapkan di saat seperti ini",
+    "sharedTitle": "Yang cocok untuk kalian berdua",
+    "color": "Warna",
+    "direction": "Arah"
+  },
+  "art": {
+    "imageAlt": "Ilustrasi {name}",
+    "emblemLabel": "Lambang {name}",
+    "emblemDefault": "Lambang tipe"
+  },
+  "legalPage": {
+    "updatedAt": "Terakhir diperbarui {date}",
+    "businessTitle": "Informasi usaha",
+    "company": "Nama usaha",
+    "representative": "Pimpinan",
+    "registrationNumber": "Nomor registrasi usaha (Korea)",
+    "address": "Alamat",
+    "email": "Kontak",
+    "businessPending": "Kami belum menyelesaikan pendaftaran usaha dan kontrak dengan penyedia layanan pembayaran. Sampai saat itu, laporan berbayar tidak dipungut biaya. Setelah pendaftaran selesai, nama usaha, nomor registrasi usaha, dan kontak akan kami cantumkan di sini."
+  },
+  "systemPage": {
+    "metaTitle": "Apa itu {name}? - CROSSFATE",
+    "metaDescription": "{tagline}. Penjelasan cara {name} dihitung, serta apa yang bisa dan tidak bisa dibacanya.",
+    "title": "Apa itu {name}?",
+    "origin": "Berasal dari {origin}",
+    "howTitle": "Bagaimana cara menghitungnya?",
+    "thaiDaysTitle": "Yang ditetapkan untuk tiap hari",
+    "thaiDaysIntro": "Di Thailand, setiap hari punya planet penguasa, warna, dan arahnya sendiri. Ada juga kebiasaan memakai warna hari lahir di hari-hari penting.",
+    "thaiDaysHead": ["Hari", "Planet penguasa", "Warna hoki", "Arah", "Energi"],
+    "thaiDaysNote": "Rabu ada dua karena siang dan malam dibedakan. Kalau kamu lahir antara pukul 18.00 dan 06.00, dihitung sebagai Rabu malam.",
+    "strengthsTitle": "Yang bisa dibaca",
+    "limitsTitle": "Yang tidak bisa dibaca",
+    "usageTitle": "Di CROSSFATE",
+    "othersTitle": "Lihat sistem lain",
+    "cta": "Lihat hasilku dengan empat metode"
+  },
+  "comparePage": {
+    "metaTitle": "{left} dan {right}: apa bedanya? - CROSSFATE",
+    "metaDescription": "{tagline}. Apa yang bisa dan tidak bisa dibaca {left} dan {right}, serta apa yang muncul saat keduanya dibaca bersama.",
+    "titlePair": "{left} dan {right},",
+    "titleQuestion": "apa bedanya?",
+    "differenceTitle": "Perbedaan mendasar",
+    "tableTitle": "Perbandingan sekilas",
+    "whenTitle": "Kapan pakai yang mana?",
+    "more": "Selengkapnya tentang {name}",
+    "togetherTitle": "Kalau dibaca bersama",
+    "othersTitle": "Lihat perbandingan lain",
+    "versus": "{left} vs {right}",
+    "cta": "Lihat keempatnya sekaligus"
+  },
+  "typePage": {
+    "notFoundTitle": "Tipe tidak ditemukan - CROSSFATE",
+    "metaTitle": "{name} - Tipe CROSSFATE",
+    "metaDescription": "{blurb}. Karakter, keuangan, asmara, dan karier tipe {name}.",
+    "eyebrow": "Tipe CROSSFATE",
+    "note": "Yang tertulis di sini adalah gambaran besar tipe {name}. Kalau kamu memasukkan tanggal lahir, bagian yang berbeda-beda antarorang dalam tipe yang sama pun akan muncul. Alur hidup dan warna hoki juga bisa dilihat.",
+    "cta": "Cek tipeku",
+    "othersTitle": "Tipe lainnya"
+  },
+  "og": {
+    "resultAlt": "Hasil CROSSFATE",
+    "matchAlt": "Hasil kecocokan CROSSFATE",
+    "dayLine": "Lahir hari {day} · energi {keyword}",
+    "luckyColor": "Warna hoki: {color}",
+    "resultFooter": "Dibaca bersama lewat Saju · astrologi Thailand · astrologi Barat · numerologi",
+    "points": "poin",
+    "matchLocked": "Hasil kecocokan sudah keluar",
+    "strengths": "Bagian yang cocok: {count}",
+    "frictions": "Bagian yang berbenturan: {count}",
+    "matchLockedChip": "Buka untuk melihat skor dan ringkasan",
+    "matchFooter": "Kecocokan yang dibaca bersama lewat empat tradisi"
+  },
+  "errors": {
+    "badDate": "Masukkan tanggal lahir dengan tepat dalam 8 angka.",
+    "noLeapMonth": "Di tahun itu, bulan tersebut tidak punya bulan kabisat. Hapus centang bulan kabisat, lalu coba lagi.",
+    "badLunarDate": "Tanggal itu tidak ada di kalender Imlek. Periksa lagi tanggalnya.",
+    "badTime": "Masukkan jam lahir dalam 4 angka format 24 jam.",
+    "badProduct": "Informasi produk tidak valid.",
+    "badInvite": "Tautan undangan tidak valid.",
+    "badPlace": "Pilih lagi tempat lahir dari daftar.",
+    "underAge": "Pengguna di bawah 14 tahun tidak dapat menggunakan layanan ini. Kami tidak menerima data anak di bawah 14 tahun tanpa prosedur verifikasi persetujuan orang tua atau wali.",
+    "needConsent": "Beri tanda bahwa kamu sudah memahami pembatasan pembatalan dan sudah melihat pratinjau.",
+    "notOwner": "Hasil ini tidak dibuat di browser ini, jadi tidak bisa dihapus dari sini. Kirim permintaan ke email kontak yang tercantum di Kebijakan Privasi.",
+    "deleteConfirm": "Beri tanda bahwa kamu sudah memahami penghapusan tidak bisa dibatalkan."
+  },
+  "purchase": {
+    "devNotice": "Metode pembayaran belum terhubung. Untuk sementara, kami membukanya tanpa biaya."
+  },
+  "deleteReading": {
+    "summary": "Hapus hasil ini",
+    "body": "Hasil hanya bisa dihapus dari browser tempat hasil ini dibuat. Setelah dihapus, hasil tidak bisa dikembalikan, dan hasil kecocokan yang dibuat dari hasil ini juga ikut terhapus. Pasanganmu pun tidak bisa lagi melihat hasil kecocokan itu.",
+    "confirm": "Aku paham ini tidak bisa dibatalkan.",
+    "submit": "Hapus hasil",
+    "pending": "Menghapus"
+  },
+  "notFound": {
+    "title": "Halaman yang kamu cari tidak ada",
+    "body": "Alamatnya mungkin salah, atau hasilnya sudah dihapus. Hasil dihapus setelah 3 tahun sejak dibuat.",
+    "home": "Beranda",
+    "birth": "Lihat hasilku"
+  },
+  "deleted": {
+    "metaTitle": "Hasil sudah dihapus - CROSSFATE",
+    "title": "Hasil sudah dihapus",
+    "body": [
+      "Hasil dan hasil kecocokan yang dibuat darinya sudah dihapus. Alamat itu tidak bisa dibuka lagi.",
+      "Karena fitur pemulihan dari penyedia database, data ini masih tersimpan di cadangan pemulihan paling lama 30 hari, lalu hilang.",
+      "Catatan pembelian laporan berbayar kami simpan terpisah selama 5 tahun sesuai undang-undang perdagangan elektronik Korea. Catatan ini tidak berisi tanggal lahir."
+    ],
+    "home": "Beranda"
+  }
+}

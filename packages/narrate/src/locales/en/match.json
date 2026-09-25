@@ -1,0 +1,145 @@
+{
+  "titles": {
+    "M1": "Who takes the lead",
+    "M2": "How you spend days off",
+    "M3": "How you open up",
+    "M4": "Texting and space",
+    "M5": "How you spend money",
+    "M6": "Your busy seasons"
+  },
+  "topics": {
+    "M1": "who takes the lead",
+    "M2": "how you spend weekends",
+    "M3": "how you bring things up after a fight",
+    "M4": "how often you keep in touch",
+    "M5": "how you spend money",
+    "M6": "your busy seasons"
+  },
+  "copy": {
+    "M1": {
+      "high": {
+        "headline": "You fill in what the other is missing.",
+        "body": "One of you pulls from the front while the other backs things up. Even picking a restaurant is quick: one decides and the other goes along.",
+        "advice": "Don't force the roles to be split evenly. Leaving them different, the way they are now, is what makes it easy."
+      },
+      "mid": {
+        "headline": "Who takes the lead changes from day to day.",
+        "body": "Some days you both want to lead, and some days you both keep deferring to each other.",
+        "advice": "Before anything big, first agree on who gets to make the call."
+      },
+      "low": {
+        "headline": "You two are too much alike.",
+        "body": "Either you both step up or you both hang back. It's comfortable, but choosing one travel destination takes an hour.",
+        "advice": "For anything that needs deciding, make it a firm rule that one person handles it."
+      }
+    },
+    "M2": {
+      "high": {
+        "headline": "Your rhythms line up well.",
+        "body": "You want to rest and go out at about the same times, so you rarely fight over weekend plans.",
+        "advice": "Nothing to fix here. Put your energy somewhere else."
+      },
+      "mid": {
+        "headline": "Your rhythms are a little out of step.",
+        "body": "On Saturday morning, one of you wants to sleep in and the other wants brunch.",
+        "advice": "Decide ahead of time which time you'll spend together and which apart, and most of it sorts itself out."
+      },
+      "low": {
+        "headline": "Your rhythms are way out of step.",
+        "body": "One of you wants to go out and the other wants to stay in. It's a clash that comes up every weekend.",
+        "advice": "Treat it as a battle of tastes and you'll keep fighting. Start by marking on the calendar the days you'll spend together."
+      }
+    },
+    "M3": {
+      "high": {
+        "headline": "You really get each other when you talk.",
+        "body": "You open up in similar ways, so misunderstandings don't get a chance to pile up.",
+        "advice": "Just keep doing what you're doing."
+      },
+      "mid": {
+        "headline": "You open up at slightly different speeds.",
+        "body": "By the time one of you is ready to talk, the other is still sorting things out inside.",
+        "advice": "Don't demand an answer right away. Give it about a day, and most of it resolves."
+      },
+      "low": {
+        "headline": "The aftermath of a fight is what drags on longest for you two.",
+        "body": "One of you wants to settle it right then, and the other wants to back off first. It easily turns into one chasing and the other running.",
+        "advice": "Don't try to reach a conclusion in the middle of the fight. Set a time instead, like “Let's talk about it again tomorrow night.”"
+      }
+    },
+    "M4": {
+      "high": {
+        "headline": "You want about the same amount of space.",
+        "body": "You like being close to the same degree, so texting rarely leaves either of you feeling hurt.",
+        "advice": "No need to worry about this one."
+      },
+      "mid": {
+        "headline": "You need slightly different amounts of space.",
+        "body": "One of you wants a bit more contact. It's fine for now, but if it builds up it turns into hurt feelings.",
+        "advice": "Agree out loud, once, that how fast someone replies isn't a measure of how much they care."
+      },
+      "low": {
+        "headline": "Keeping in touch is going to be a constant sore spot.",
+        "body": "One of you wants to text all day, and the other wants to be alone after work. It's a clash that comes up every evening.",
+        "advice": "Set alone time in advance, and it won't feel like rejection when it comes."
+      }
+    },
+    "M5": {
+      "high": {
+        "headline": "You see money the same way.",
+        "body": "Your standards for spending and saving are similar, so big purchases rarely turn into fights.",
+        "advice": "You can safely make long-term plans together, like a home or a car."
+      },
+      "mid": {
+        "headline": "Money won't cause big fights between you.",
+        "body": "Your everyday spending habits are mostly alike. When big money is involved, you disagree now and then.",
+        "advice": "Set one rule: anything over a certain amount, you decide together."
+      },
+      "low": {
+        "headline": "Money is where you split the most.",
+        "body": "One of you wants to put money into savings while the other brings up stocks. This topic can easily turn into a big fight.",
+        "advice": "Don't pool all your money. Just splitting it into a shared account and separate personal accounts heads off most of it."
+      }
+    },
+    "M6": {
+      "high": {
+        "headline": "Your busy seasons overlap.",
+        "body": "You move in similar directions at similar times. It's a good time to prepare something together.",
+        "advice": "Try setting one shared goal."
+      },
+      "mid": {
+        "headline": "You're busy at different times.",
+        "body": "Your timing is off: one of you is gearing up for a job change while the other wants to rest.",
+        "advice": "Knowing which phase your partner is in right now makes you less impatient."
+      },
+      "low": {
+        "headline": "Your timing is way off.",
+        "body": "One of you is expanding while the other is consolidating, so there are times you just don't understand each other.",
+        "advice": "Simply asking each other which way you're heading these days clears up a lot of misunderstanding."
+      }
+    }
+  },
+  "topicDefault": "how you each live",
+  "fallbackNames": {
+    "first": "Person A",
+    "second": "Person B"
+  },
+  "honor": "{name}",
+  "grades": {
+    "best": "About as good as it gets",
+    "good": "A great match",
+    "fair": "A solid match",
+    "work": "A match that takes some work",
+    "careful": "A match to handle with care"
+  },
+  "combineSame": "Twin {a}",
+  "combinePair": "{a} and {b}",
+  "summaryNoFriction": "{title}: there's not much here to fight about. It's so comfortable that your only risk is picking out the anniversary gift the night before.",
+  "summaryNoStrength": "{title}: at first there's a lot to adjust to. Settle {topic} first, one thing at a time, and after that things won't wobble much.",
+  "summaryHigh": "{title}: a good fit overall. The biggest snag is {topic}, but talk that through early and you'll go the distance.",
+  "summaryMid": "{title}: half the time you click, half the time you clash. You'll bump heads over {topic} especially often, so sort that out together first.",
+  "summaryLow": "{title}: you'll clash in {frictions} of the six areas. Expect to argue a lot in the first few months. You split the most over {topic}, so set some ground rules there first.",
+  "systemLine": "{system} leans {strength} toward {verdict}.",
+  "verdictGood": "a good fit",
+  "verdictBad": "friction"
+}

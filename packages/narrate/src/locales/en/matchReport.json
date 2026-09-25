@@ -1,0 +1,100 @@
+{
+  "scenes": {
+    "M1": {
+      "positive": "Moves first",
+      "negative": "Watches, then moves",
+      "daily": {
+        "same": "You move at the same speed, so neither of you has to hurry the other. But when you rush, you rush together, and when you stall, you stall together, so no one is there to hit the brakes.",
+        "lean": "One of you sometimes steps up first and sometimes waits, depending on the situation. Usually that person is the one who adjusts to the other's pace.",
+        "opposite": "One of you books everything early, and the other reads the reviews carefully and catches what got missed. When you move together, mistakes drop sharply."
+      },
+      "words": {
+        "same": "Before any big decision, take turns asking, “What if we looked at it the other way?” Two people on the same side make the same mistakes together.",
+        "lean": "Take turns asking each other, “What do you want to do?” It gives the one who always goes along a chance to say what they actually think.",
+        "opposite": "Make “Let's sleep on it one more day before deciding” your shared rule. The fast one just waits a day, and the slow one just answers within that day."
+      }
+    },
+    "M2": {
+      "positive": "Wants somewhere new",
+      "negative": "Likes the familiar",
+      "daily": {
+        "same": "You want to go to similar places on your days off. Deciding where to go never takes long.",
+        "lean": "One of you is fine with somewhere new or somewhere familiar. So plans usually end up following the other's taste.",
+        "opposite": "One of you looks up neighborhoods you've never been to, and the other loves the usual restaurant. If one side gives in every time, the resentment eventually bursts out all at once."
+      },
+      "words": {
+        "same": "Liking the same things makes it easy to repeat the same weekend over and over. Once a month, have one of you plan something to surprise the other.",
+        "lean": "When you're making plans, let the one who usually goes along pick first. Even someone who says “anywhere's fine” has places they want to go.",
+        "opposite": "Take turns deciding, like “You pick this time, I'll pick next time.” That way no one has to keep count of who gave in how often."
+      }
+    },
+    "M3": {
+      "positive": "Says it right away",
+      "negative": "Keeps it inside",
+      "daily": {
+        "same": "You open up at about the same moments. It's rare for just one of you to be quietly stewing.",
+        "lean": "One of you sometimes says things right away and sometimes sits on them. It depends on how they think the other will take it.",
+        "opposite": "One of you shows hurt the moment it happens, and the other chews on it for days before bringing it up. The quick one rarely realizes the other was holding it in all that time."
+      },
+      "words": {
+        "same": "You talk the same way, so you don't notice each other's habits. Once a month, be the first to ask, “Is there anything I've done lately that bothered you?”",
+        "lean": "When you see your partner searching for the right words, don't rush them. Hear them out to the end. Once they know it's safe to speak up, they'll say it sooner next time.",
+        "opposite": "Agree that the one who speaks right away will bring their voice down a notch, and the one who holds it in will bring it up within three days."
+      }
+    },
+    "M4": {
+      "positive": "Needs time alone",
+      "negative": "Wants to be close often",
+      "daily": {
+        "same": "You're comfortable with about the same distance. Deciding whether to spend the weekend together or apart isn't hard.",
+        "lean": "One of you is fine either close or apart. They match what the other needs, but if that starts being taken for granted, they get hurt.",
+        "opposite": "One of you wants to share everything down to what they had for lunch, and the other only reaches out when there's something to say. The quieter one's feelings haven't changed. That's just how they are."
+      },
+      "words": {
+        "same": "You're comfortable with the same distance, so don't bother changing how you do things. Just be careful not to compare yourselves to other couples.",
+        "lean": "Every so often, ask the one who adjusts how much space they'd actually like. If you only go by “I'm fine,” hurt can pile up without either of you noticing.",
+        "opposite": "Agree on a minimum, like checking in at least once a day. Beyond that, each of you does what feels comfortable, and neither takes it personally."
+      }
+    },
+    "M5": {
+      "positive": "Spends to keep it moving",
+      "negative": "Saves it up",
+      "daily": {
+        "same": "Your standards for saving and spending are similar. You can go over the credit card statement together without it getting heated.",
+        "lean": "One of you saves when it's time to save and spends when it's time to spend. With big money on the line, the decision depends on which way this person leans.",
+        "opposite": "One of you only relaxes when the balance goes up, and the other thinks money has to move for chances to come along. One finds the other worrying; the other finds the first frustrating."
+      },
+      "words": {
+        "same": "Once a year, open up both your accounts together. When you're on the same side, you both miss the same leaks.",
+        "lean": "When big money is involved, both of you give one reason before you decide. If it comes down to who pushes harder first, resentment lingers afterward.",
+        "opposite": "Set aside just enough first to put the saver at ease, then let the spender use the rest freely. Just agreeing on the split cuts down the fights a lot."
+      }
+    },
+    "M6": {
+      "positive": "Branches out",
+      "negative": "Digs deep",
+      "daily": {
+        "same": "You grow your work in the same direction. You understand each other's work without long explanations.",
+        "lean": "One of you sometimes branches out and sometimes digs in. Whichever way the other goes, it doesn't seem that strange to them.",
+        "opposite": "One of you keeps adding new groups and new projects, and the other sticks with one thing to the very end. Sometimes each finds the other's way scattered, or stuck."
+      },
+      "words": {
+        "same": "Running in the same direction makes it easy for you both to burn out at once. In busy months, lower what you expect from each other in advance.",
+        "lean": "When one of you starts something new, give it about a month and just watch quietly. By then you'll see whether it'll fizzle out or stick.",
+        "opposite": "Don't grade what the other is doing. Scattered or stuck as it may look, it's the way that works for them."
+      }
+    }
+  },
+  "middle": "In between",
+  "kind": {
+    "convergent": "Better the more alike you are",
+    "complementary": "Better the more different you are",
+    "contextual": "No right answer"
+  },
+  "timingBothOut": "You're both in a phase of taking on things out in the world. It's a good time to start something together, but you'll both be busy and see less of each other. Set your days together first.",
+  "timingBothIn": "You're both in a quiet phase of building within. With no big ventures pulling you apart, you'll have more time together, which is good for growing closer.",
+  "timingMixed": "{moving} is in a phase of taking on things out in the world, while {settling} is in a phase of building within. One gets busier with plans, and the other wants to head home early. If you both keep in mind that {settling} hasn't cooled off and it's just that kind of phase, it'll sting less.",
+  "pair": "{a} and {b}",
+  "sharedConflict": "One person's lucky color is the other's color to avoid. On days you go out together, build around {color}.",
+  "sharedOk": "Your two colors work fine together. On big days, each of you can just wear one piece in your own color."
+}

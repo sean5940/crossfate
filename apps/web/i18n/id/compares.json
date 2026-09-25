@@ -1,0 +1,227 @@
+[
+  {
+    "slug": "saju-vs-thai",
+    "left": "saju",
+    "right": "thai",
+    "tagline": "Sama-sama tradisi Asia, tapi titik berangkatnya berbeda",
+    "difference": [
+      "Saju memakai tahun, bulan, hari, dan jam lahir. Kesimpulannya muncul dari hubungan antara delapan karakter di empat pilar, jadi beda jam sedikit saja sudah mengubah bacaannya.",
+      "Astrologi Thailand berangkat dari satu hal, yaitu hari lahir. Begitu harinya diketahui, hari-hari lain otomatis menempati delapan posisi, dan tiap posisi memegang keuangan, kehormatan, dan hubungan dengan orang.",
+      "Karena itu, hasil Saju terbagi halus per orang, sedangkan di astrologi Thailand, orang yang lahir di hari yang sama punya kerangka besar yang sama. Saju itu rinci, astrologi Thailand itu tegas."
+    ],
+    "table": [
+      {
+        "aspect": "Titik berangkat",
+        "left": "Tahun, bulan, hari, dan jam lahir",
+        "right": "Hari lahir"
+      },
+      {
+        "aspect": "Jumlah kemungkinan",
+        "left": "Sangat banyak",
+        "right": "Delapan kerangka besar"
+      },
+      {
+        "aspect": "Pengaruh jam lahir",
+        "left": "Seluruh pilar jam berubah",
+        "right": "Hanya Rabu yang dibedakan siang dan malam"
+      },
+      {
+        "aspect": "Membaca waktu",
+        "left": "Melihat alur per sepuluh tahun",
+        "right": "Melihat kecenderungan per kelompok usia"
+      },
+      {
+        "aspect": "Saran praktis",
+        "left": "Sedikit",
+        "right": "Warna, arah, angka"
+      },
+      {
+        "aspect": "Jenis kelamin",
+        "left": "Dibutuhkan untuk arah alur",
+        "right": "Tidak dipakai"
+      }
+    ],
+    "whenLeft": "Saat kamu ingin tahu kapan sesuatu datang. Saju adalah salah satu dari sedikit metode yang bisa menjawab dalam rentang usia.",
+    "whenRight": "Saat kamu ingin tahu watak bawaan dalam satu kata, atau saat tidak tahu jam lahir. Dari tanggal saja, hampir semuanya bisa dibaca.",
+    "together": "Hasil Saju yang terbagi halus dirangkum astrologi Thailand ke dalam kerangka besar. Kalau keduanya menunjuk ke arah yang sama, itu kecenderungan yang kuat. Kalau berbeda, itu sisi yang muncul berbeda-beda tergantung situasi."
+  },
+  {
+    "slug": "saju-vs-western",
+    "left": "saju",
+    "right": "western",
+    "tagline": "Sama-sama melihat saat kamu lahir, tapi bahannya berbeda",
+    "difference": [
+      "Saju tidak melihat langit secara langsung. Tahun, bulan, hari, dan jam diubah menjadi kode yang disebut ganzhi, lalu hubungan antarkode itu yang dibaca. Posisi bintang tidak masuk ke perhitungan.",
+      "Astrologi Barat melihat langit yang sebenarnya. Di mana Matahari dan Bulan berada saat itu, dan apa yang sedang terbit di ufuk timur, dihitung dalam derajat.",
+      "Karena itu, astrologi Barat butuh tempat lahir, sedangkan Saju tidak. Ufuk berbeda di tiap lokasi, tapi ganzhi sama di mana pun kamu lahir."
+    ],
+    "table": [
+      {
+        "aspect": "Bahan perhitungan",
+        "left": "Kode ganzhi",
+        "right": "Posisi benda langit yang sebenarnya"
+      },
+      {
+        "aspect": "Tempat lahir",
+        "left": "Tidak dipakai",
+        "right": "Dibutuhkan untuk Ascendant"
+      },
+      {
+        "aspect": "Pembagian bidang",
+        "left": "Keuangan, pekerjaan, dan hubungan dibaca terpisah",
+        "right": "Watak dan sikap dibaca per lapisan"
+      },
+      {
+        "aspect": "Membaca waktu",
+        "left": "Alur per sepuluh tahun",
+        "right": "Sulit dengan perhitungan ini saja"
+      },
+      {
+        "aspect": "Popularitas",
+        "left": "Banyak dipakai di Korea",
+        "right": "Dikenal luas sebagai zodiak"
+      }
+    ],
+    "whenLeft": "Saat kamu ingin membaca per bidang. Bisa dibedakan, misalnya soal uang lancar tapi soal hubungan tersendat.",
+    "whenRight": "Saat kamu ingin membedakan penampilan luar dan isi hati. Matahari, Bulan, dan Ascendant masing-masing memegang lapisan yang berbeda.",
+    "together": "Saju membagi per bidang, astrologi Barat membagi per lapisan. Karena arah pembagiannya berbeda, membaca keduanya bersama seperti menelusuri seseorang dari arah mendatar dan menurun."
+  },
+  {
+    "slug": "thai-vs-western",
+    "left": "thai",
+    "right": "western",
+    "tagline": "Sama-sama melihat bintang, tapi caranya berbeda",
+    "difference": [
+      "Astrologi Thailand berakar dari cara membaca bintang dari India, jadi masih kerabat jauh astrologi Barat. Di Thailand, posisi bintang tidak diukur langsung. Yang bertahan adalah cara menetapkan satu planet untuk tiap hari.",
+      "Astrologi Barat sampai sekarang masih menghitung derajat yang sebenarnya. Lahir di hari yang sama pun, kalau jamnya berbeda, Ascendant-nya berbeda.",
+      "Karena itu, astrologi Thailand bisa memberi kesimpulan dari tanggal saja, sedangkan astrologi Barat makin dalam kalau jam dan tempat lahir diketahui."
+    ],
+    "table": [
+      {
+        "aspect": "Cara memperlakukan bintang",
+        "left": "Ditetapkan per hari",
+        "right": "Menghitung derajat"
+      },
+      {
+        "aspect": "Data yang dibutuhkan",
+        "left": "Tanggal",
+        "right": "Tanggal, jam, tempat"
+      },
+      {
+        "aspect": "Ragam hasil",
+        "left": "Delapan kerangka besar",
+        "right": "Kombinasi tiga unsur"
+      },
+      {
+        "aspect": "Saran praktis",
+        "left": "Warna, arah, angka",
+        "right": "Sedikit"
+      }
+    ],
+    "whenLeft": "Saat kamu ingin mendapat sesuatu yang simpel dan langsung bisa dipakai.",
+    "whenRight": "Saat kamu tahu persis jam lahirmu dan ingin membaca lebih rinci.",
+    "together": "Karena akarnya sama, ada bagian yang tumpang tindih. Astrologi Thailand condong ke hal praktis, astrologi Barat condong ke sisi psikologis. Kalau keduanya berkata sama, berarti luar dan dalammu sejalan."
+  },
+  {
+    "slug": "saju-vs-numerology",
+    "left": "saju",
+    "right": "numerology",
+    "tagline": "Beda antara perhitungan yang rumit dan yang sederhana",
+    "difference": [
+      "Saju menimbang hubungan antara delapan karakter, jadi perhitungannya dalam. Karena itu, hasilnya berbeda-beda per orang dan bisa dibaca per bidang.",
+      "Numerologi hanya menjumlahkan angka sampai tinggal satu digit. Perhitungannya sederhana, hasilnya pun sederhana.",
+      "Kesimpulan numerologi hanya sekitar sembilan macam, jadi banyak orang mendapat angka yang sama. Berguna untuk menangkap arah besar hidup, tapi dasarnya lemah untuk penilaian yang rinci."
+    ],
+    "table": [
+      {
+        "aspect": "Kedalaman perhitungan",
+        "left": "Hubungan delapan karakter",
+        "right": "Jumlah digit"
+      },
+      {
+        "aspect": "Jumlah hasil",
+        "left": "Sangat banyak",
+        "right": "Sekitar sembilan"
+      },
+      {
+        "aspect": "Pembagian bidang",
+        "left": "Keuangan, pekerjaan, dan hubungan dipisah",
+        "right": "Sulit dipisah"
+      },
+      {
+        "aspect": "Data yang dibutuhkan",
+        "left": "Tanggal dan jam",
+        "right": "Tanggal saja"
+      }
+    ],
+    "whenLeft": "Saat kamu ingin tahu secara konkret bagaimana keadaan tiap bidang.",
+    "whenRight": "Saat kamu ingin menangkap arah besar hidup dalam satu kata.",
+    "together": "Numerologi menentukan arah besar, Saju mengisi bagian dalamnya. Di aspek yang dasarnya lemah, numerologi tidak diikutkan."
+  },
+  {
+    "slug": "thai-vs-numerology",
+    "left": "thai",
+    "right": "numerology",
+    "tagline": "Sama-sama cukup dengan tanggal, tapi yang dibaca berbeda",
+    "difference": [
+      "Keduanya bisa memberi kesimpulan tanpa jam lahir. Astrologi Thailand berangkat dari hari lahir, numerologi dari jumlah digit.",
+      "Astrologi Thailand meletakkan hari-hari di delapan posisi dan membaca keuangan, kehormatan, dan hubungan secara terpisah. Di numerologi, satu angka berbicara tentang semuanya.",
+      "Karena itu, kemampuan membaca per bidang lebih besar di astrologi Thailand."
+    ],
+    "table": [
+      {
+        "aspect": "Titik berangkat",
+        "left": "Hari lahir",
+        "right": "Jumlah digit"
+      },
+      {
+        "aspect": "Pembagian bidang",
+        "left": "Dibagi ke delapan posisi",
+        "right": "Sulit dipisah"
+      },
+      {
+        "aspect": "Saran praktis",
+        "left": "Warna, arah, angka",
+        "right": "Sedikit"
+      },
+      {
+        "aspect": "Tanpa jam lahir",
+        "left": "Hampir semuanya bisa dibaca",
+        "right": "Semuanya bisa dibaca"
+      }
+    ],
+    "whenLeft": "Saat kamu hanya tahu tanggal lahir tapi ingin membaca per bidang.",
+    "whenRight": "Saat kamu hanya ingin tahu arah besar dengan cara paling sederhana.",
+    "together": "Keduanya cukup dengan tanggal, jadi sangat berguna bagi yang tidak tahu jam lahirnya. Saat jam lahir tidak ada, kedua metode inilah yang menopang hasilnya."
+  },
+  {
+    "slug": "western-vs-numerology",
+    "left": "western",
+    "right": "numerology",
+    "tagline": "Sama-sama tradisi Barat, tapi perhitungannya jauh berbeda",
+    "difference": [
+      "Astrologi Barat mengukur derajat di langit, numerologi menjumlahkan angka. Akarnya sama-sama Barat, tapi perhitungannya tidak ada yang tumpang tindih.",
+      "Astrologi Barat makin dalam kalau jam dan tempat lahir diketahui. Di numerologi, sebanyak apa pun data ditambah, hasilnya tidak jadi lebih dalam."
+    ],
+    "table": [
+      {
+        "aspect": "Bahan perhitungan",
+        "left": "Posisi benda langit",
+        "right": "Angka"
+      },
+      {
+        "aspect": "Kalau data bertambah",
+        "left": "Makin dalam",
+        "right": "Tetap sama"
+      },
+      {
+        "aspect": "Jumlah hasil",
+        "left": "Kombinasi tiga unsur",
+        "right": "Sekitar sembilan"
+      }
+    ],
+    "whenLeft": "Saat kamu tahu jam lahir dan ingin membaca per lapisan.",
+    "whenRight": "Saat kamu hanya tahu tanggal lahir dan hanya butuh arah besar.",
+    "together": "Karena bahannya sama sekali tidak tumpang tindih, keduanya cocok untuk saling mengecek. Kalau dua perhitungan yang benar-benar berbeda sampai ke kesimpulan yang sama, itu kecenderungan yang kuat."
+  }
+]

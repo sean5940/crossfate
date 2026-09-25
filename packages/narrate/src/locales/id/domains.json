@@ -1,0 +1,141 @@
+{
+  "copy": {
+    "A": {
+      "positive": {
+        "title": "Karakter bawaan",
+        "headline": "Begitu kamu hadir, suasana langsung berubah.",
+        "copy": "Kamu yang lebih dulu buka suara dan lebih dulu angkat tangan. Duduk sejam di rapat yang sepi justru bikin kamu lelah.",
+        "points": [
+          "Yang memecah keheningan canggung di pertemuan pertama biasanya kamu.",
+          "Omongan sering keluar sebelum pikiran selesai disusun.",
+          "Kalau terlalu lama sendirian, kamu kelihatan lesu.",
+          "Kamu sering dibilang suasana hatimu tergambar jelas di wajah.",
+          "Kamu sering menghabiskan akhir pekan untuk membereskan hal yang kamu mulai tanpa pikir panjang."
+        ]
+      },
+      "negative": {
+        "title": "Karakter bawaan",
+        "headline": "Kamu baru bicara setelah semuanya tersusun rapi di kepala.",
+        "copy": "Di grup chat kamu pendiam, tapi kalau dihubungi langsung, balasanmu panjang. Hal yang belum pasti jarang kamu ucapkan.",
+        "points": [
+          "Setelah seharian bertemu banyak orang, malamnya kamu benar-benar terkuras.",
+          "Kamu jarang berpendapat sebelum punya kesimpulan.",
+          "Kamu butuh waktu sendiri dulu supaya punya tenaga untuk bertemu orang lagi.",
+          "Mungkin kamu pernah dengar orang bilang isi hatimu susah ditebak.",
+          "Kalau sudah memutuskan sesuatu, kamu jarang berubah meski orang lain berkomentar."
+        ]
+      }
+    },
+    "B": {
+      "positive": {
+        "title": "Keuangan",
+        "headline": "Uangmu tumbuh kalau diputar, bukan didiamkan.",
+        "copy": "Uang cenderung datang sekaligus, lalu sepi untuk sementara. Kalau diendapkan di rekening, entah kenapa bocor ke mana-mana. Uangmu baru bertambah kalau diputar lewat kerja sampingan atau dagang.",
+        "points": [
+          "Satu gaji rasanya selalu kurang.",
+          "Kamu mendapat pemasukan dari hal yang cepat berputar, seperti jual barang bekas atau kerja sampingan.",
+          "Pola beli barang besar di bulan bonus lalu berhemat tiga bulan sesudahnya terus berulang.",
+          "Cukup turunkan biaya tetap seperti sewa atau langganan, rasa cemasmu bisa berkurang separuh.",
+          "Kalau di hari gajian kamu sudah menentukan uangnya untuk apa, sisa di akhir bulan bisa jauh berbeda."
+        ]
+      },
+      "negative": {
+        "title": "Keuangan",
+        "headline": "Uangmu terkumpul pelan, tapi sekali masuk jarang keluar lagi.",
+        "copy": "Kamu lebih pandai menahan belanja daripada mencari uang. Tabungan yang kamu isi saat orang lain liburan, di sekitar umur empat puluh jadi selisih yang kelihatan.",
+        "points": [
+          "Penilaianmu paling jernih saat uang masuk di tanggal yang pasti, seperti hari gajian.",
+          "Produk yang pelan, seperti tabungan berjangka atau dana pensiun, cocok untukmu.",
+          "Kalau ikut masuk setelah dengar kabar semua orang untung, biasanya kamu beli di harga puncak.",
+          "Kalau tiba-tiba ada pengeluaran besar, biasanya kamu punya simpanan terpisah.",
+          "Lewat umur empat puluh, selisih tabunganmu dengan teman sebaya jelas terasa."
+        ]
+      }
+    },
+    "C": {
+      "positive": {
+        "title": "Asmara",
+        "headline": "Begitu hati tertarik, hubunganmu melaju cepat.",
+        "copy": "Kalau sudah suka, dalam seminggu kamu bisa curhat soal apa saja. Tapi yang mulai lambat membalas chat setelah tiga bulanan biasanya juga kamu.",
+        "points": [
+          "Baru kenal sebentar, kamu sudah memberi banyak.",
+          "Tenagamu habis di masa PDKT, jadi setelah jadian kamu malah jarang menghubungi.",
+          "Hubungan yang diisi jalan-jalan bareng dan proyek bareng paling cocok untukmu.",
+          "Kamu cepat bosan, tapi juga cepat bersemangat lagi.",
+          "Kamu tidak akan lama dengan pasangan yang selalu menanyakan kamu pergi ke mana."
+        ]
+      },
+      "negative": {
+        "title": "Asmara",
+        "headline": "Kamu membuka hati pelan-pelan, dan sekali terbuka, jarang menutup lagi.",
+        "copy": "Beberapa bulan pertama kamu gampang dibilang dingin. Setelah melewati masa itu, kamu merawat pasangan seperti keluarga sendiri.",
+        "points": [
+          "Kamu sering berpacaran dengan orang yang tadinya hanya teman.",
+          "Butuh waktu lama sampai kamu menyatakan perasaan duluan.",
+          "Kamu cenderung memendam kekecewaan lalu mengungkapkannya sekaligus.",
+          "Kamu menunjukkan sayang bukan lewat hari jadi, tapi lewat hal sehari-hari seperti memastikan dia sudah makan.",
+          "Kamu baru merasa tenang dengan pasangan yang sering bilang sayang."
+        ]
+      }
+    },
+    "D": {
+      "positive": {
+        "title": "Karier",
+        "headline": "Makin luas bidang yang kamu pegang, makin lancar jalanmu.",
+        "copy": "Peluang datang dari berbagai arah, bukan dari satu jalur saja. Kalau terlalu lama mengerjakan hal yang sama, kamu jadi kaku. Kamu paling bersinar di bulan pertama pindah divisi atau memegang tugas baru.",
+        "points": [
+          "Meski beberapa kali pindah kerja, CV-mu tetap terlihat bagus.",
+          "Kariermu naik seperti anak tangga yang melompat, bukan garis lurus.",
+          "Kamu semangat kalau diberi tugas memulai sesuatu yang baru.",
+          "Di pekerjaan yang tiap hari mengurus dokumen yang sama, usahamu kurang dihargai.",
+          "Peluang datang lebih dulu di pekerjaan yang banyak melibatkan orang dan informasi."
+        ]
+      },
+      "negative": {
+        "title": "Karier",
+        "headline": "Makin dalam kamu menekuni satu bidang, makin sulit kamu tergantikan.",
+        "copy": "Waktu yang kamu tanam di satu bidang langsung jadi senjatamu. Menyentuh banyak hal secara dangkal tidak meninggalkan apa-apa. Nilaimu naik saat kamu lama di satu tempat.",
+        "points": [
+          "Bertahan tiga tahun saja, namamu mulai dikenal di bidang itu.",
+          "Sertifikat dan pengalaman yang bisa dibuktikan jadi kekuatan saat negosiasi gaji.",
+          "Terlalu sering pindah biasanya malah merugikan.",
+          "Kamu cepat diakui di tempat yang menilai hasil, bukan omongan.",
+          "Kalau kerja lemburmu dilaporkan atasan sebagai hasil kerjanya, kamu cenderung diam saja."
+        ]
+      }
+    },
+    "E": {
+      "positive": {
+        "title": "Alur peruntungan",
+        "headline": "Peruntunganmu mekar belakangan dan bertahan lama.",
+        "copy": "Sekitar umur tiga puluh kamu merasa tertinggal dari teman-teman dan jadi gelisah. Tapi lewat umur empat puluh, posisimu justru lebih kokoh dibanding teman yang dulu melaju lebih dulu.",
+        "points": [
+          "Kamu mapan beberapa tahun lebih lambat dari teman sebaya.",
+          "Banting setir karena tidak sabar di awal adalah kerugian terbesarmu.",
+          "Akan tiba saatnya semua yang kamu kumpulkan bernilai sekaligus.",
+          "Pilihanmu di usia empat puluhan sangat menentukan masa sesudahnya.",
+          "Hal yang kamu mulai belakangan justru sering membuahkan hasil."
+        ]
+      },
+      "negative": {
+        "title": "Alur peruntungan",
+        "headline": "Peluangmu datang sejak awal.",
+        "copy": "Di usia dua puluhan arahmu sudah terbentuk. Kamu mapan lebih cepat dari teman sebaya, lalu di tengah jalan melewati satu masa jeda yang panjang.",
+        "points": [
+          "Saat orang lain masih bersiap cari kerja, sering kali kamu sudah bekerja.",
+          "Yang penting adalah seberapa lama kamu bisa menjaga arus yang kamu tangkap sejak awal.",
+          "Kalau masa jeda di tengah kamu anggap kegagalan, kerugiannya jadi besar.",
+          "Yang datang lebih awal juga mudah hilang lebih awal.",
+          "Kalau kamu menata ulang semuanya di akhir usia tiga puluhan, masa sesudahnya lebih ringan."
+        ]
+      }
+    }
+  },
+  "nuance": {
+    "A": "Kamu jadi orang berbeda di tiap tempat. Rekan kerja bilang kamu periang, tapi keluarga bilang kamu pendiam.",
+    "B": "Soal uang, keputusanmu bisa berubah drastis dari masa ke masa. Tahun lalu rajin menabung, tahun ini belanja besar.",
+    "C": "Kecepatanmu dalam cinta sangat tergantung orangnya. Dengan kenalan dari teman kamu bisa jadian dalam sebulan, tapi ke sahabat lama bertahun-tahun tidak berani bilang.",
+    "D": "Kamu belum bisa menentukan satu hal yang kamu cari dari pekerjaan. Ingin stabil, tapi juga ingin hal baru, jadi lama menimbang setiap tawaran pindah kerja.",
+    "E": "Masa-masa lancarmu tidak datang sekaligus. Lebih baik susun rencana dengan anggapan naik-turunnya berjarak beberapa tahun."
+  }
+}

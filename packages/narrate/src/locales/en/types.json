@@ -1,0 +1,170 @@
+{
+  "names": {
+    "발산-순환-속전-확장-만기": {
+      "name": "Cloudstride Hawk",
+      "blurb": "Someone who watches from up high, then drops in all at once when the moment is right",
+      "scene": "They scan a lot of options, and the second something clicks, they're in before anyone else."
+    },
+    "발산-순환-속전-확장-조기": {
+      "name": "Dawn Swallow",
+      "blurb": "The type who shows up first and keeps busy darting back and forth",
+      "scene": "They're always first at the meeting spot, and by the time you arrive they've already texted three other people."
+    },
+    "발산-순환-속전-심화-만기": {
+      "name": "Dusk Leopard",
+      "blurb": "Someone who waits for the right moment, then takes it in one clean move",
+      "scene": "When something catches their eye, they'll watch it for months, and once they move, they go all the way without a second thought."
+    },
+    "발산-순환-속전-심화-조기": {
+      "name": "Flame Rooster",
+      "blurb": "The type who wakes everyone up first, then holds their ground",
+      "scene": "In the group chat, they're usually the first to post “So when are we actually meeting?”"
+    },
+    "발산-순환-만전-확장-만기": {
+      "name": "Evening Crane",
+      "blurb": "Someone who warms up slowly but ends up with a wide circle",
+      "scene": "They're quiet at first, but it turns out they know someone just about everywhere."
+    },
+    "발산-순환-만전-확장-조기": {
+      "name": "Spring Breeze Butterfly",
+      "blurb": "The type who flits lightly from place to place, making friends everywhere",
+      "scene": "Three different get-togethers in one evening? No problem for them."
+    },
+    "발산-순환-만전-심화-만기": {
+      "name": "Frostwing Crane",
+      "blurb": "Someone who holds one spot for years and gets recognized late",
+      "scene": "Picture someone who's been in the same club for ten years and one day just naturally ends up running it."
+    },
+    "발산-순환-만전-심화-조기": {
+      "name": "Morning Deer",
+      "blurb": "Someone who finds their place early and knows one field inside out",
+      "scene": "The hobby they fell for at twenty is, by thirty, the thing people come to them for advice on."
+    },
+    "발산-축적-속전-확장-만기": {
+      "name": "Golden Lion",
+      "blurb": "Someone who steps up front but never loosens their grip on what they have",
+      "scene": "They'll happily pick up the dinner bill, then still log every last expense in their budget."
+    },
+    "발산-축적-속전-확장-조기": {
+      "name": "Early Sun Horse",
+      "blurb": "The type who races out early and secures their share first",
+      "scene": "Plenty of them opened a savings account the same month their first paycheck landed."
+    },
+    "발산-축적-속전-심화-만기": {
+      "name": "Jade Peacock",
+      "blurb": "Someone who stands out, yet spends ages polishing one thing",
+      "scene": "They look flashy from the outside, but at home they rework the same piece over and over."
+    },
+    "발산-축적-속전-심화-조기": {
+      "name": "First Spring Tiger",
+      "blurb": "The type who shows their strength early and locks down their territory",
+      "scene": "Even as the new hire, they hear people say, “Oh, that's their thing.”"
+    },
+    "발산-축적-만전-확장-만기": {
+      "name": "Late Autumn Goose",
+      "blurb": "Someone who leads the flock without rushing it",
+      "scene": "On trips they plan the itinerary, but they'll wait for the stragglers every single time."
+    },
+    "발산-축적-만전-확장-조기": {
+      "name": "Morning River Carp",
+      "blurb": "Someone who catches the current early and heads for open water",
+      "scene": "A lot of them leave their hometown young and make a life for themselves in a big city."
+    },
+    "발산-축적-만전-심화-만기": {
+      "name": "Winter Pine Magpie",
+      "blurb": "The type who stays put for years and becomes well known late",
+      "scene": "Like a neighborhood spot that's been around forever, until one day everyone seems to know about it."
+    },
+    "발산-축적-만전-심화-조기": {
+      "name": "Golden Stone Bee",
+      "blurb": "Someone who starts early and builds up steadily in one place",
+      "scene": "What they quietly set aside while others were out having fun has grown pretty hefty by thirty."
+    },
+    "축적-순환-속전-확장-만기": {
+      "name": "Mist Fox",
+      "blurb": "Someone who watches quietly and moves at the decisive moment",
+      "scene": "They say nothing the whole meeting, then drop the conclusion right at the end."
+    },
+    "축적-순환-속전-확장-조기": {
+      "name": "Dewdrop Otter",
+      "blurb": "The type who reads the room fast and fits in anywhere",
+      "scene": "Even at a new job, within a month they know exactly who's in charge of what."
+    },
+    "축적-순환-속전-심화-만기": {
+      "name": "Midnight Owl",
+      "blurb": "Someone who digs in alone and sees the payoff late",
+      "scene": "What they worked on alone while everyone else was asleep turns into their biggest asset a few years later."
+    },
+    "축적-순환-속전-심화-조기": {
+      "name": "Bamboo Shade Cat",
+      "blurb": "The type who picks their spot early and rarely leaves it",
+      "scene": "Same café, same seat, same order, every time."
+    },
+    "축적-순환-만전-확장-만기": {
+      "name": "Cloudshadow Marten",
+      "blurb": "Someone who opens up slowly but gets around widely",
+      "scene": "It takes a while to get close to them, but they seem to know a spot in every corner of the country."
+    },
+    "축적-순환-만전-확장-조기": {
+      "name": "Spring Brook Squirrel",
+      "blurb": "The type who spreads things across different baskets from early on",
+      "scene": "Savings, hobbies, friends: they never put them all in one basket."
+    },
+    "축적-순환-만전-심화-만기": {
+      "name": "Deep Pool Serpent",
+      "blurb": "Someone who stays quiet for a long time, then makes one big move late",
+      "scene": "You don't hear from them for years, then one day they turn up somewhere completely new and surprise everyone."
+    },
+    "축적-순환-만전-심화-조기": {
+      "name": "Dawn Garden Toad",
+      "blurb": "The type who settles in early and quietly grows what they have",
+      "scene": "They never show it off, but at the class reunion they're the most settled one there."
+    },
+    "축적-축적-속전-확장-만기": {
+      "name": "Iron Badger",
+      "blurb": "Someone who keeps digging without a word and lands something big later on",
+      "scene": "They rarely say what they're up to, then around forty they surprise everyone with the news that they've bought a house."
+    },
+    "축적-축적-속전-확장-조기": {
+      "name": "Early Frost Lynx",
+      "blurb": "The type who's sharp about the details from early on and keeps an eye on everything",
+      "scene": "Before a grocery run, they'll compare the flyers from three different stores."
+    },
+    "축적-축적-속전-심화-만기": {
+      "name": "Old Rock Turtle",
+      "blurb": "Someone who looks slow but sticks around to the end and gets their due",
+      "scene": "They keep hold of the project everyone else dropped, and in the end they're the one who gets the credit."
+    },
+    "축적-축적-속전-심화-조기": {
+      "name": "First Snow Squirrel",
+      "blurb": "The type who saves early and stays in one place",
+      "scene": "They stay at their first job for over ten years, saving up bit by bit."
+    },
+    "축적-축적-만전-확장-만기": {
+      "name": "Mountain Shade Bear",
+      "blurb": "Someone who grows slowly into something big and claims their place late",
+      "scene": "Quiet at twenty, by fifty they're the one everyone in the group leans on."
+    },
+    "축적-축적-만전-확장-조기": {
+      "name": "Early Field Ox",
+      "blurb": "The type who takes on the load early and plows the whole wide field",
+      "scene": "Many of them have been handling the big family matters since they were young."
+    },
+    "축적-축적-만전-심화-만기": {
+      "name": "Ancient Pond Clam",
+      "blurb": "Someone who stays closed up for a long time and reveals the real thing late",
+      "scene": "Even friends of ten years are surprised when they finally find out what this person is really good at."
+    },
+    "축적-축적-만전-심화-조기": {
+      "name": "Old Garden Firefly",
+      "blurb": "The type who starts small and early and lights up one spot for years",
+      "scene": "Think of the owner who's been running the same little neighborhood shop for twenty years."
+    }
+  },
+  "mixedPrefixes": [
+    "Double",
+    "Blended",
+    "Layered"
+  ],
+  "mixedName": "{prefix} {name}"
+}

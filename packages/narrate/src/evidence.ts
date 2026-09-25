@@ -150,6 +150,22 @@ export function systemSummaries(
   readings: AllReadings,
   locale: Locale,
 ): Array<{ system: SystemId; name: string; summary: string }> {
+  return summariesOf(readings, locale);
+}
+
+/**
+ * 네 기둥을 한 줄로 적는 방식. 한국어·한자권은 천간과 지지를 붙여 쓰고('갑자 병인'),
+ * 영어처럼 지지를 소문자로 옮긴 언어도 붙여 쓴다('Jiazi Bingyin'). 베트남어는 한
+ * 기둥이 두 낱말이라('Giáp Tý') 기둥 사이를 쉼표로 가른다.
+ */
+const PILLAR_STYLE: Partial<Record<Locale, { inner: string; outer: string }>> = {
+  vi: { inner: " ", outer: ", " },
+};
+
+function summariesOf(
+  readings: AllReadings,
+  locale: Locale,
+): Array<{ system: SystemId; name: string; summary: string }> {
   const t = pack(locale).basis;
   const saju = readings.saju.raw;
   const thai = readings.thai.raw;
@@ -157,10 +173,11 @@ export function systemSummaries(
   const num = readings.numerology.raw;
   const day = thaiDayNames(thai.day.key, locale);
 
+  const style = PILLAR_STYLE[locale] ?? { inner: "", outer: " " };
   const pillars = [saju.year, saju.month, saju.day, saju.hour]
     .filter((p): p is NonNullable<typeof p> => p !== null)
-    .map((p) => `${stemName(p.stem, locale)}${branchName(p.branch, locale)}`)
-    .join(" ");
+    .map((p) => `${stemName(p.stem, locale)}${style.inner}${branchName(p.branch, locale)}`)
+    .join(style.outer);
 
   const summaries: Record<SystemId, string> = {
     saju: fmt(t.summarySaju, {

@@ -1,0 +1,82 @@
+{
+  "stages": {
+    "비견": {
+      "headline": "Memutuskan sendiri, menanggung sendiri.",
+      "life": "Kamu memilih jalanmu dengan tanganmu sendiri. Meski ada yang menawarkan bantuan, pada akhirnya banyak hal kamu selesaikan sendiri.",
+      "decade": "Meski bertemu banyak orang, keputusan terakhir tetap kamu ambil sendiri. Menunggu orang lain memutuskan untukmu hanya membuang waktu.",
+      "year": "Lebih tepat percaya pada penilaianmu sendiri daripada pendapat orang lain. Kalau ada keputusan yang tertunda, selesaikan tahun ini."
+    },
+    "겁재": {
+      "headline": "Selalu ada pesaing di sampingmu.",
+      "life": "Kamu tumbuh di antara orang-orang yang mirip denganmu dan selalu dibanding-bandingkan. Ini masa ketika rasa tidak mau kalah membuatmu berusaha lebih keras.",
+      "decade": "Kamu sering berbenturan dengan orang yang mengincar posisi yang sama. Uang keluar secepat masuknya, jadi yang tersisa di tangan sedikit.",
+      "year": "Tahun ini, menjaga bagianmu lebih penting daripada menang. Kalau ada yang minta pinjam uang, pikirkan sekali lagi."
+    },
+    "식신": {
+      "headline": "Kamu diakui sebanyak yang kamu hasilkan.",
+      "life": "Kamu diakui dengan sendirinya sambil melakukan hal yang kamu sukai. Masa yang nyaman, bahkan makan dan bersantai pun terasa menyenangkan.",
+      "decade": "Hasil karyamu langsung berujung pada penilaian. Karena hatimu lapang, orang-orang datang dengan sendirinya.",
+      "year": "Tahun ini, keluarkan hal yang selama ini ingin kamu coba. Menunjukkannya lebih dulu lebih baik daripada memolesnya sampai sempurna."
+    },
+    "상관": {
+      "headline": "Cara lama mulai terasa menyesakkan.",
+      "life": "Aturan yang baku terasa sesak, jadi kamu terus mencari jalan lain. Di mata orang, kadang kamu tampak keras kepala.",
+      "decade": "Bakatmu kelihatan jelas, tapi kamu sering tidak sepaham dengan atasan. Masa ketika menahan satu kalimat adalah hal tersulit.",
+      "year": "Kalau ada yang ingin kamu mulai, tahun ini waktu yang baik. Kata-kata untuk atasan, saring dulu sebelum diucapkan."
+    },
+    "정재": {
+      "headline": "Yang kamu kerjakan dengan tekun akan menumpuk.",
+      "life": "Masa ketika ketekunan adalah senjata terbesarmu. Hal-hal yang kamu jalani dengan konsisten diam-diam terus menumpuk.",
+      "decade": "Hari-hari berjalan mirip tanpa kejadian besar. Tidak gemerlap, tapi fondasi hidupmu terbentuk di masa ini.",
+      "year": "Lanjutkan yang sudah berjalan daripada memulai hal besar. Mulai menabung meski sedikit, di akhir tahun bedanya akan terlihat."
+    },
+    "편재": {
+      "headline": "Uang masuk banyak, keluar pun banyak.",
+      "life": "Kamu menjelajah dunia yang luas dan mencoba macam-macam hal. Pengeluaranmu juga besar, jadi yang terkumpul sedikit.",
+      "decade": "Kesempatan mendapatkan uang datang berkali-kali. Kalau dipakai begitu saja setiap kali masuk, setelah lewat tidak ada yang tersisa.",
+      "year": "Tahun ini, biasakan menyisihkan dulu sebelum membelanjakan."
+    },
+    "정관": {
+      "headline": "Kamu mendapat jabatan atau sertifikasi.",
+      "life": "Masa ketika kamu menemukan tempatmu dan mapan dengan rapi. Taat aturan langsung kembali kepadamu dalam bentuk pengakuan.",
+      "decade": "Hal-hal yang meninggalkan nama, seperti lulus seleksi atau naik jabatan, datang bertumpuk di masa ini. Orang yang bekerja sesuai aturan akan diakui.",
+      "year": "Kalau ada ujian atau wawancara, lebih baik ikut tahun ini. Hindari jalan pintas kecil, karena akibatnya bisa besar."
+    },
+    "편관": {
+      "headline": "Tanggung jawabmu makin berat.",
+      "life": "Kamu cenderung memikul beban sejak dini. Ini masa ketika kamu menguat karena bertahan, jadi jaga dirimu agar tubuh tidak lelah duluan.",
+      "decade": "Pekerjaan bertambah, tempat bersandar berkurang. Setelah melewati masa ini, kamu tidak mudah goyah oleh hal apa pun.",
+      "year": "Daripada memulai hal baru, jaga dulu tidur dan makanmu. Bertahan melewati tahun ini akan jadi kepercayaan dirimu nanti."
+    },
+    "정인": {
+      "headline": "Waktumu tercurah untuk belajar dan bersiap.",
+      "life": "Masa ketika belajar terasa menyenangkan dan ada sosok senior yang membimbingmu. Yang kamu pelajari sekarang jadi modal seumur hidup.",
+      "decade": "Hatimu tertarik pada belajar yang belum menghasilkan uang. Di luar tampak tenang, tapi persiapan saat ini akan menghidupi masa berikutnya.",
+      "year": "Mulailah satu hal, entah kursus atau sertifikasi. Hasilnya terlihat setelah tahun berganti."
+    },
+    "편인": {
+      "headline": "Kamu menyelami sesuatu dalam-dalam sendirian.",
+      "life": "Waktu berpikir sendirimu panjang. Hobi atau minat yang tidak biasa muncul di masa ini.",
+      "decade": "Kamu melihat hal yang tidak dilihat orang lain. Waktu sendiri terasa lebih nyaman daripada janji temu, jadi kamu mudah jarang berkabar.",
+      "year": "Waktu yang baik untuk tekun pada satu hal dalam waktu lama. Sapa lebih dulu orang yang mulai jarang kamu hubungi."
+    }
+  },
+  "plain": {
+    "headline": "Tidak ada perubahan besar.",
+    "life": "Berlalu seperti biasa tanpa kejadian yang mencolok.",
+    "decade": "Berlalu seperti biasa tanpa kejadian yang mencolok.",
+    "year": "Lanjutkan pekerjaanmu dengan tenang."
+  },
+  "stageYears": {
+    "초년": "Sejak lahir sampai sekitar usia 20",
+    "청년": "Usia 20-an sampai pertengahan 30-an",
+    "중년": "Akhir 30-an sampai usia 50-an",
+    "말년": "Setelah usia 50-an"
+  },
+  "repeatAdjacent": "Alurnya masih sama seperti di {previous}. Cara yang ampuh di {span} itu juga ampuh kali ini.",
+  "repeatLater": "Alur yang sama seperti di {previous} datang sekali lagi. Cara yang ampuh di {span} itu juga ampuh kali ini.",
+  "spanLife": "masa",
+  "spanDecade": "dekade",
+  "ageRange": "usia {from}–{to}",
+  "thisYear": "Tahun {year}: {headline} {body}"
+}

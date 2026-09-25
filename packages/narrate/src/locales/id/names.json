@@ -1,0 +1,404 @@
+{
+  "systems": {
+    "saju": "Saju",
+    "thai": "Astrologi Thailand",
+    "western": "Astrologi Barat",
+    "numerology": "Numerologi"
+  },
+  "domains": {
+    "A": "Karakter",
+    "B": "Keuangan",
+    "C": "Hubungan",
+    "D": "Pekerjaan",
+    "E": "Waktu"
+  },
+  "axes": {
+    "A1": {
+      "label": "Arah energi",
+      "negative": "Introver",
+      "positive": "Ekstrover"
+    },
+    "A2": {
+      "label": "Waktu bertindak",
+      "negative": "Reaktif",
+      "positive": "Proaktif"
+    },
+    "A3": {
+      "label": "Sikap pada perubahan",
+      "negative": "Menetap",
+      "positive": "Berpindah"
+    },
+    "A4": {
+      "label": "Cara mengungkap emosi",
+      "negative": "Memendam",
+      "positive": "Terus terang"
+    },
+    "B1": {
+      "label": "Sumber pemasukan",
+      "negative": "Pemasukan tetap",
+      "positive": "Pemasukan tidak tetap"
+    },
+    "B2": {
+      "label": "Cara mengelola uang",
+      "negative": "Menabung",
+      "positive": "Memutar uang"
+    },
+    "B3": {
+      "label": "Keberanian ambil risiko",
+      "negative": "Konservatif",
+      "positive": "Agresif"
+    },
+    "B4": {
+      "label": "Waktu datangnya uang",
+      "negative": "Mekar awal",
+      "positive": "Mekar akhir"
+    },
+    "C1": {
+      "label": "Kecepatan jatuh hati",
+      "negative": "Perlahan",
+      "positive": "Cepat"
+    },
+    "C2": {
+      "label": "Menghadapi konflik",
+      "negative": "Menghindar",
+      "positive": "Menghadapi"
+    },
+    "C3": {
+      "label": "Pola hubungan",
+      "negative": "Awet dan stabil",
+      "positive": "Singkat dan membara"
+    },
+    "C4": {
+      "label": "Jarak yang nyaman",
+      "negative": "Selalu dekat",
+      "positive": "Mandiri"
+    },
+    "D1": {
+      "label": "Tempat bekerja",
+      "negative": "Organisasi",
+      "positive": "Mandiri"
+    },
+    "D2": {
+      "label": "Cara berkembang",
+      "negative": "Mendalam",
+      "positive": "Meluas"
+    },
+    "D3": {
+      "label": "Jalur pengakuan",
+      "negative": "Hasil kerja",
+      "positive": "Reputasi"
+    },
+    "D4": {
+      "label": "Daya tahan tekanan",
+      "negative": "Kuat di situasi santai",
+      "positive": "Kuat di bawah tekanan"
+    },
+    "E1": {
+      "label": "Kurva hidup",
+      "negative": "Mekar awal",
+      "positive": "Mekar akhir"
+    },
+    "E2": {
+      "label": "Fase saat ini",
+      "negative": "Mengendap",
+      "positive": "Menanjak"
+    },
+    "E3": {
+      "label": "Arah ekspansi",
+      "negative": "Menguatkan ke dalam",
+      "positive": "Melebar ke luar"
+    }
+  },
+  "matchPoles": {
+    "tooSimilar": "Terlalu mirip",
+    "mismatch": "Tidak selaras",
+    "complements": "Saling melengkapi",
+    "fits": "Cocok"
+  },
+  "thaiDays": {
+    "sun": {
+      "name": "Minggu",
+      "planet": "Matahari",
+      "color": "Merah",
+      "avoidColor": "Biru",
+      "direction": "Timur laut",
+      "keyword": "Karisma"
+    },
+    "mon": {
+      "name": "Senin",
+      "planet": "Bulan",
+      "color": "Kuning",
+      "avoidColor": "Merah",
+      "direction": "Timur",
+      "keyword": "Intuisi"
+    },
+    "tue": {
+      "name": "Selasa",
+      "planet": "Mars",
+      "color": "Merah muda",
+      "avoidColor": "Kuning",
+      "direction": "Barat laut",
+      "keyword": "Daya dorong"
+    },
+    "wed": {
+      "name": "Rabu (siang)",
+      "planet": "Merkurius",
+      "color": "Hijau",
+      "avoidColor": "Merah muda",
+      "direction": "Barat daya",
+      "keyword": "Pandai bicara"
+    },
+    "wedNight": {
+      "name": "Rabu (malam)",
+      "planet": "Rahu",
+      "color": "Hijau tua",
+      "avoidColor": "Hijau terang",
+      "direction": "Barat",
+      "keyword": "Kejutan"
+    },
+    "thu": {
+      "name": "Kamis",
+      "planet": "Jupiter",
+      "color": "Oranye",
+      "avoidColor": "Hitam",
+      "direction": "Barat",
+      "keyword": "Keandalan"
+    },
+    "fri": {
+      "name": "Jumat",
+      "planet": "Venus",
+      "color": "Biru muda",
+      "avoidColor": "Hijau tua",
+      "direction": "Utara",
+      "keyword": "Pesona"
+    },
+    "sat": {
+      "name": "Sabtu",
+      "planet": "Saturnus",
+      "color": "Ungu",
+      "avoidColor": "Biru muda",
+      "direction": "Barat daya",
+      "keyword": "Ketahanan"
+    }
+  },
+  "thaiHouses": {
+    "boriwan": {
+      "name": "Boriwan",
+      "meaning": "Keluarga, teman, dan pengikut"
+    },
+    "ayu": {
+      "name": "Ayu",
+      "meaning": "Usia dan vitalitas"
+    },
+    "deja": {
+      "name": "Decha",
+      "meaning": "Wibawa dan kehormatan"
+    },
+    "sri": {
+      "name": "Sri",
+      "meaning": "Kekayaan dan pesona"
+    },
+    "mula": {
+      "name": "Mula",
+      "meaning": "Akar dan harta yang jadi fondasi"
+    },
+    "utsaha": {
+      "name": "Utsaha",
+      "meaning": "Usaha dan daya dorong"
+    },
+    "montri": {
+      "name": "Montri",
+      "meaning": "Penyokong dan penolong"
+    },
+    "kalakini": {
+      "name": "Kalakini",
+      "meaning": "Hambatan dan kerugian"
+    }
+  },
+  "thaiZodiac": [
+    {
+      "name": "Tahun Tikus",
+      "copy": "tahun yang pandai mengumpulkan"
+    },
+    {
+      "name": "Tahun Kerbau",
+      "copy": "tahun yang menuai hasil lewat ketekunan"
+    },
+    {
+      "name": "Tahun Macan",
+      "copy": "tahun yang maju dengan semangat membara"
+    },
+    {
+      "name": "Tahun Kelinci",
+      "copy": "tahun yang luwes merangkul orang"
+    },
+    {
+      "name": "Tahun Naga",
+      "copy": "tahun yang membesarkan panggung"
+    },
+    {
+      "name": "Tahun Ular",
+      "copy": "tahun yang peka membaca suasana"
+    },
+    {
+      "name": "Tahun Kuda",
+      "copy": "tahun yang tidak bisa diam"
+    },
+    {
+      "name": "Tahun Kambing",
+      "copy": "tahun yang penuh kasih dan setia"
+    },
+    {
+      "name": "Tahun Monyet",
+      "copy": "tahun yang cerdik mencari akal"
+    },
+    {
+      "name": "Tahun Ayam",
+      "copy": "tahun yang bersenjatakan kerajinan"
+    },
+    {
+      "name": "Tahun Anjing",
+      "copy": "tahun yang dikenang karena kesetiaannya"
+    },
+    {
+      "name": "Tahun Babi",
+      "copy": "tahun yang keberuntungannya datang terlambat tapi besar"
+    }
+  ],
+  "stages": {
+    "초년": "Masa Awal",
+    "청년": "Masa Muda",
+    "중년": "Masa Matang",
+    "말년": "Masa Senja"
+  },
+  "westernSigns": [
+    "Aries",
+    "Taurus",
+    "Gemini",
+    "Cancer",
+    "Leo",
+    "Virgo",
+    "Libra",
+    "Scorpio",
+    "Sagitarius",
+    "Capricorn",
+    "Aquarius",
+    "Pisces"
+  ],
+  "westernElements": {
+    "불": "Api",
+    "흙": "Tanah",
+    "공기": "Udara",
+    "물": "Air"
+  },
+  "westernModes": {
+    "활동": "Kardinal",
+    "고정": "Tetap",
+    "변통": "Mutabel"
+  },
+  "bodies": {
+    "sun": "Matahari",
+    "moon": "Bulan",
+    "asc": "Ascendant"
+  },
+  "tenGods": {
+    "비견": "Bi Jian (Rekan)",
+    "겁재": "Jie Cai (Pesaing)",
+    "식신": "Shi Shen (Kreasi)",
+    "상관": "Shang Guan (Pendobrak)",
+    "정재": "Zheng Cai (Harta Tetap)",
+    "편재": "Pian Cai (Harta Dinamis)",
+    "정관": "Zheng Guan (Jabatan)",
+    "편관": "Pian Guan (Tekanan)",
+    "정인": "Zheng Yin (Dukungan)",
+    "편인": "Pian Yin (Intuisi)",
+    "비겁": "Bi Jie (kelompok Rekan)",
+    "식상": "Shi Shang (kelompok Ekspresi)",
+    "재성": "Cai Xing (kelompok Harta)",
+    "관성": "Guan Xing (kelompok Jabatan)",
+    "인성": "Yin Xing (kelompok Dukungan)"
+  },
+  "stems": {
+    "갑": "Jia",
+    "을": "Yi",
+    "병": "Bing",
+    "정": "Ding",
+    "무": "Wu",
+    "기": "Ji",
+    "경": "Geng",
+    "신": "Xin",
+    "임": "Ren",
+    "계": "Gui"
+  },
+  "branches": {
+    "자": "zi",
+    "축": "chou",
+    "인": "yin",
+    "묘": "mao",
+    "진": "chen",
+    "사": "si",
+    "오": "wu",
+    "미": "wei",
+    "신": "shen",
+    "유": "you",
+    "술": "xu",
+    "해": "hai"
+  },
+  "sajuElements": {
+    "목": "Kayu",
+    "화": "Api",
+    "토": "Tanah",
+    "금": "Logam",
+    "수": "Air"
+  },
+  "numbers": {
+    "1": {
+      "name": "Perintis",
+      "keyword": "Orang yang maju duluan"
+    },
+    "2": {
+      "name": "Penengah",
+      "keyword": "Orang yang menjembatani"
+    },
+    "3": {
+      "name": "Pencerita",
+      "keyword": "Orang yang hidup dari kata dan canda"
+    },
+    "4": {
+      "name": "Pembangun",
+      "keyword": "Orang yang menyusun bata demi bata"
+    },
+    "5": {
+      "name": "Penjelajah",
+      "keyword": "Orang yang tidak betah diikat"
+    },
+    "6": {
+      "name": "Pengayom",
+      "keyword": "Orang yang memikul tanggung jawab"
+    },
+    "7": {
+      "name": "Pengkaji",
+      "keyword": "Orang yang menyelami sendiri"
+    },
+    "8": {
+      "name": "Pemimpin",
+      "keyword": "Orang yang ingin memegang kendali"
+    },
+    "9": {
+      "name": "Penyempurna",
+      "keyword": "Orang yang melihat luas dan rela melepas"
+    },
+    "11": {
+      "name": "Penangkap Sinyal",
+      "keyword": "Orang yang lebih dulu menyadari"
+    },
+    "22": {
+      "name": "Arsitek",
+      "keyword": "Orang yang benar-benar mewujudkan hal besar"
+    },
+    "33": {
+      "name": "Penolong",
+      "keyword": "Orang yang mencurahkan tenaganya untuk orang lain"
+    }
+  }
+}

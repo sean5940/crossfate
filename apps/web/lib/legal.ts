@@ -5,16 +5,27 @@
  * 사업자 정보는 아직 정해지지 않았으므로 비워 두되, 비어 있다는 것을
  * 화면에 그대로 밝힌다. 없는 것을 있는 것처럼 적지 않는다.
  *
- * 지금 본문은 한국 법을 기준으로 쓴 한국어판 하나다(i18n/ko/legal.json).
- * 다른 나라로 열 때는 번역으로 옮기지 않는다. 나라마다 소비자보호·개인정보·
- * 디지털 콘텐츠 판매·점술 관련 법을 따로 분석해 그 나라 약관을 쓴다.
- * 한 언어를 여러 나라가 쓰므로 약관은 언어가 아니라 나라 단위로 둔다.
+ * 약관은 번역으로 옮기지 않는다. 나라마다 소비자보호·개인정보·디지털 콘텐츠
+ * 판매·점술 관련 법을 따로 분석해 그 나라 약관을 쓴다. 한 언어를 여러 나라가
+ * 쓰므로 약관은 '나라 × 언어' 판(edition)으로 둔다. 파일은 i18n/legal/<나라>.<언어>.json
+ * 이다. 현지 검토를 마치기 전의 판은 draft 로 두고 화면에 내보내지 않는다.
  */
 
 import { productList, type Locale } from "@crossfate/narrate";
 
 import { fmt } from "@/i18n/format";
-import { getMessages } from "@/i18n/messages";
+import aeAr from "@/i18n/legal/AE.ar.json";
+import egAr from "@/i18n/legal/EG.ar.json";
+import hkZhHant from "@/i18n/legal/HK.zh-hant.json";
+import idId from "@/i18n/legal/ID.id.json";
+import jpJa from "@/i18n/legal/JP.ja.json";
+import krKo from "@/i18n/legal/KR.ko.json";
+import myEn from "@/i18n/legal/MY.en.json";
+import phEn from "@/i18n/legal/PH.en.json";
+import sgEn from "@/i18n/legal/SG.en.json";
+import thTh from "@/i18n/legal/TH.th.json";
+import twZhHant from "@/i18n/legal/TW.zh-hant.json";
+import vnVi from "@/i18n/legal/VN.vi.json";
 
 /**
  * 문의 창구. 개인정보 보호법이 처리방침에 적게 하는 연락처라 사업자 등록 전에도
@@ -51,13 +62,60 @@ export interface LegalDocument {
   sections: LegalSection[];
 }
 
-/** 주소에 쓰는 문서 이름. 언어와 상관없이 같다. */
-export const LEGAL_SLUGS = ["terms", "privacy", "refund"] as const;
+/**
+ * 주소에 쓰는 문서 이름. 언어와 상관없이 같다. commerce 는 일본 특정상거래법 표기처럼
+ * 그 나라 법이 따로 요구하는 문서라 모든 판에 있지는 않다.
+ */
+export const LEGAL_SLUGS = ["terms", "privacy", "refund", "commerce"] as const;
 
-/** 유료 상품 목록과 문의 메일을 본문의 {prices}, {email} 자리에 넣는다. */
-export function legalDocs(locale: Locale): LegalDocument[] {
+/** 약관 판. 한 나라의 법을 기준으로 한 언어로 쓴 약관 묶음이다. */
+export interface LegalEdition {
+  /** ISO 3166-1 두 글자. */
+  country: string;
+  locale: Locale;
+  /** live 만 화면에 나간다. draft 는 현지 법률 검토 전이다. */
+  status: "live" | "draft";
+  docs: LegalDocument[];
+}
+
+/**
+ * 약관 판 목록. 초안(draft)은 docs/research/legal 의 나라별 조사를 근거로 썼고
+ * 현지 법률 검토 전이다. 검토를 마치면 live 로 바꾼다. 그 전에 그 나라에서
+ * 바꿔야 할 화면·코드는 docs/legal-launch-checklist.md 에 모아 둔다.
+ */
+export const EDITIONS: LegalEdition[] = [
+  { country: "KR", locale: "ko", status: "live", docs: krKo },
+  { country: "JP", locale: "ja", status: "draft", docs: jpJa },
+  { country: "TW", locale: "zh-hant", status: "draft", docs: twZhHant },
+  { country: "HK", locale: "zh-hant", status: "draft", docs: hkZhHant },
+  { country: "TH", locale: "th", status: "draft", docs: thTh },
+  { country: "VN", locale: "vi", status: "draft", docs: vnVi },
+  { country: "ID", locale: "id", status: "draft", docs: idId },
+  { country: "MY", locale: "en", status: "draft", docs: myEn },
+  { country: "SG", locale: "en", status: "draft", docs: sgEn },
+  { country: "PH", locale: "en", status: "draft", docs: phEn },
+  { country: "AE", locale: "ar", status: "draft", docs: aeAr },
+  { country: "EG", locale: "ar", status: "draft", docs: egAr },
+];
+
+/**
+ * 이 화면 언어로 보여 줄 약관 판.
+ *
+ * 한 언어를 여러 나라가 쓰면 접속한 나라의 판을 먼저 고른다. 없으면 그 언어의
+ * 첫 판이다. 운영 중인(live) 판이 없는 언어에는 약관 화면이 없다.
+ */
+export function editionFor(locale: Locale, visitorCountry?: string | null): LegalEdition | undefined {
+  const live = EDITIONS.filter((e) => e.locale === locale && e.status === "live");
+  return live.find((e) => e.country === visitorCountry?.toUpperCase()) ?? live[0];
+}
+
+/**
+ * 화면에 보여 줄 약관 문서. 유료 상품 목록과 문의 메일을 본문의 {prices}, {email}
+ * 자리에 넣는다. 한 언어를 여러 나라가 쓰면 접속한 나라의 판을 고른다.
+ */
+export function legalDocs(locale: Locale, visitorCountry?: string | null): LegalDocument[] {
   const prices = productList(locale).map((p) => `${p.name} ${p.priceLabel}`).join(", ");
-  return getMessages(locale).legal.map((doc) => ({
+  return (editionFor(locale, visitorCountry)?.docs ?? []).map((doc) => ({
     ...doc,
     sections: doc.sections.map((s) => ({
       ...s,
@@ -66,6 +124,10 @@ export function legalDocs(locale: Locale): LegalDocument[] {
   }));
 }
 
-export function findLegal(locale: Locale, slug: string): LegalDocument | undefined {
-  return legalDocs(locale).find((d) => d.slug === slug);
+export function findLegal(
+  locale: Locale,
+  slug: string,
+  visitorCountry?: string | null,
+): LegalDocument | undefined {
+  return legalDocs(locale, visitorCountry).find((d) => d.slug === slug);
 }

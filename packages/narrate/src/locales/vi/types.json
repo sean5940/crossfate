@@ -1,0 +1,170 @@
+{
+  "names": {
+    "발산-순환-속전-확장-만기": {
+      "name": "Mắt Ưng",
+      "blurb": "Người đứng trên cao quan sát, thấy đúng lúc là lao xuống một lần",
+      "scene": "Ngó nghiêng đủ thứ thật rộng, thấy “đây rồi” là nhảy vào trước người khác."
+    },
+    "발산-순환-속전-확장-조기": {
+      "name": "Cánh Én",
+      "blurb": "Người luôn đến sớm nhất rồi tất bật qua lại",
+      "scene": "Lúc nào cũng có mặt ở chỗ hẹn đầu tiên, trong lúc chờ đã kịp nhắn tin cho ba bốn nơi."
+    },
+    "발산-순환-속전-심화-만기": {
+      "name": "Vuốt Báo",
+      "blurb": "Người biết chờ thời rồi chộp lấy một lần cho chắc",
+      "scene": "Thấy điều gì đáng để ý thì có thể quan sát cả mấy tháng, nhưng đã ra tay là đi đến cùng không chần chừ."
+    },
+    "발산-순환-속전-심화-조기": {
+      "name": "Tiếng Gà",
+      "blurb": "Người lên tiếng trước để đánh thức cả nhóm mà vẫn giữ vững chỗ của mình",
+      "scene": "Người đầu tiên nhắn vào nhóm chat “Rốt cuộc khi nào gặp đây?” thường là kiểu này."
+    },
+    "발산-순환-만전-확장-만기": {
+      "name": "Dáng Hạc",
+      "blurb": "Người tiến lại gần chậm rãi nhưng đi đâu cũng có người quen",
+      "scene": "Lúc đầu ít nói, quen rồi mới biết chỗ nào cũng có người quen."
+    },
+    "발산-순환-만전-확장-조기": {
+      "name": "Cánh Bướm",
+      "blurb": "Người nhẹ nhàng đi hết chỗ này đến chỗ khác và quen biết rộng",
+      "scene": "Một buổi tối chạy ba cuộc hẹn vẫn thấy nhẹ tênh."
+    },
+    "발산-순환-만전-심화-만기": {
+      "name": "Bạch Hạc",
+      "blurb": "Người giữ một chỗ thật lâu rồi muộn mới được công nhận",
+      "scene": "Kiểu sinh hoạt ở một câu lạc bộ mười năm, rồi một ngày tự nhiên được mời làm chủ nhiệm."
+    },
+    "발산-순환-만전-심화-조기": {
+      "name": "Gạc Nai",
+      "blurb": "Người ổn định sớm và hiểu sâu một lĩnh vực",
+      "scene": "Sở thích mê từ năm hai mươi tuổi, đến ba mươi đã thành chuyện người khác phải tìm đến hỏi."
+    },
+    "발산-축적-속전-확장-만기": {
+      "name": "Kim Nghê",
+      "blurb": "Người đứng ra phía trước mà vẫn giữ chặt những gì mình có",
+      "scene": "Trả tiền ăn thì rất hào phóng, nhưng sổ chi tiêu ghi không sót một dòng."
+    },
+    "발산-축적-속전-확장-조기": {
+      "name": "Vó Ngựa",
+      "blurb": "Người xuất phát sớm và lo phần của mình trước",
+      "scene": "Nhiều người kiểu này mở sổ tiết kiệm ngay trong tháng nhận lương đầu tiên."
+    },
+    "발산-축적-속전-심화-만기": {
+      "name": "Lông Công",
+      "blurb": "Người nổi bật nhưng miệt mài trau chuốt một thứ rất lâu",
+      "scene": "Bề ngoài trông lộng lẫy, nhưng về nhà lại sửa đi sửa lại cùng một việc."
+    },
+    "발산-축적-속전-심화-조기": {
+      "name": "Oai Hùm",
+      "blurb": "Người sớm cho thấy sức mạnh và giữ chắc địa bàn của mình",
+      "scene": "Từ hồi mới vào làm đã nghe người ta nói “việc đó là của người này”."
+    },
+    "발산-축적-만전-확장-만기": {
+      "name": "Đàn Nhạn",
+      "blurb": "Người dẫn cả đàn mà không vội vàng",
+      "scene": "Đi du lịch thì người này lên lịch trình, nhưng ai đến trễ cũng kiên nhẫn chờ đến cùng."
+    },
+    "발산-축적-만전-확장-조기": {
+      "name": "Cá Chép",
+      "blurb": "Người sớm thuận dòng mà bơi ra vùng nước rộng",
+      "scene": "Nhiều người kiểu này rời quê sớm và lập nghiệp ở thành phố lớn."
+    },
+    "발산-축적-만전-심화-만기": {
+      "name": "Chim Khách",
+      "blurb": "Người bám trụ một chỗ thật lâu rồi muộn mới được nhiều người biết đến",
+      "scene": "Giống quán quen trong xóm: ở mãi một chỗ, rồi một ngày ai cũng biết tên."
+    },
+    "발산-축적-만전-심화-조기": {
+      "name": "Mật Ong",
+      "blurb": "Người từ sớm đã chăm chỉ tích góp từng chút ở một chỗ",
+      "scene": "Lúc người khác đi chơi thì góp nhặt từng chút, đến tầm ba mươi tuổi đã khá dày dặn."
+    },
+    "축적-순환-속전-확장-만기": {
+      "name": "Bóng Cáo",
+      "blurb": "Người lặng lẽ quan sát rồi ra tay đúng lúc quyết định",
+      "scene": "Cả buổi họp không nói gì, đến cuối mới chốt một câu kết luận."
+    },
+    "축적-순환-속전-확장-조기": {
+      "name": "Chú Rái",
+      "blurb": "Người nhanh ý, đến đâu cũng thích nghi ngay",
+      "scene": "Vào công ty mới chỉ một tháng là biết hết ai đang nắm việc gì."
+    },
+    "축적-순환-속전-심화-만기": {
+      "name": "Mắt Cú",
+      "blurb": "Người lặng lẽ đào sâu một mình rồi muộn mới tỏa sáng",
+      "scene": "Thứ ôm lấy một mình lúc mọi người đã ngủ, vài năm sau thành vũ khí lợi hại nhất."
+    },
+    "축적-순환-속전-심화-조기": {
+      "name": "Ổ Mèo",
+      "blurb": "Người sớm chọn cho mình một chỗ và ít khi rời khỏi đó",
+      "scene": "Quán cà phê quen, chỗ ngồi quen, món gọi quen, tất cả đều đã cố định."
+    },
+    "축적-순환-만전-확장-만기": {
+      "name": "Dấu Chân Chồn",
+      "blurb": "Người mở lòng chậm nhưng bước chân đi rất xa",
+      "scene": "Phải lâu mới thân được, nhưng hóa ra đi đâu trong nước cũng có chỗ quen."
+    },
+    "축적-순환-만전-확장-조기": {
+      "name": "Đuôi Sóc",
+      "blurb": "Người sớm biết chia ra cất ở nhiều nơi",
+      "scene": "Tài khoản, sở thích hay các mối quan hệ đều không bỏ chung một giỏ."
+    },
+    "축적-순환-만전-심화-만기": {
+      "name": "Vảy Trăn",
+      "blurb": "Người im lặng rất lâu rồi muộn mới chuyển mình thật lớn",
+      "scene": "Mấy năm bặt tin, rồi một ngày xuất hiện ở một nơi hoàn toàn khác khiến ai cũng bất ngờ."
+    },
+    "축적-순환-만전-심화-조기": {
+      "name": "Cậu Cóc",
+      "blurb": "Người sớm yên vị một chỗ rồi lặng lẽ vun cho đầy thêm",
+      "scene": "Chẳng khoe khoang gì, nhưng đi họp lớp mới thấy là người ổn định nhất."
+    },
+    "축적-축적-속전-확장-만기": {
+      "name": "Hang Lửng",
+      "blurb": "Người lặng lẽ đào mãi rồi muộn mới được thứ lớn",
+      "scene": "Chẳng mấy khi kể mình đang làm gì, rồi tầm bốn mươi tuổi báo tin đã mua nhà khiến ai cũng ngỡ ngàng."
+    },
+    "축적-축적-속전-확장-조기": {
+      "name": "Linh Miêu",
+      "blurb": "Người từ sớm đã chu đáo, tháo vát và để mắt đến mọi thứ xung quanh",
+      "scene": "Trước khi đi chợ đã so giá ở ba tờ khuyến mãi."
+    },
+    "축적-축적-속전-심화-만기": {
+      "name": "Cụ Rùa",
+      "blurb": "Người trông chậm nhưng trụ đến cuối và nhận đúng phần của mình",
+      "scene": "Việc ai cũng buông, người này vẫn giữ đến cùng, rồi cuối cùng được ghi công."
+    },
+    "축적-축적-속전-심화-조기": {
+      "name": "Tổ Sóc",
+      "blurb": "Người sớm biết để dành và giữ yên một chỗ",
+      "scene": "Làm ở công ty đầu tiên hơn mười năm, tích góp từng bước một."
+    },
+    "축적-축적-만전-확장-만기": {
+      "name": "Bác Gấu",
+      "blurb": "Người lớn lên chậm mà vững, muộn mới có chỗ đứng",
+      "scene": "Hai mươi tuổi còn lặng lẽ, đến tầm năm mươi đã là người đáng tin cậy nhất trong nhóm."
+    },
+    "축적-축적-만전-확장-조기": {
+      "name": "Lưng Trâu",
+      "blurb": "Người sớm gánh vác và cày hết cả cánh đồng rộng",
+      "scene": "Nhiều người kiểu này từ nhỏ đã đứng ra lo việc lớn trong nhà."
+    },
+    "축적-축적-만전-심화-만기": {
+      "name": "Ngọc Trong Sò",
+      "blurb": "Người khép kín rất lâu rồi muộn mới để lộ điều quý thật sự",
+      "scene": "Bạn thân mười năm cũng phải bất ngờ khi muộn màng mới biết người này giỏi gì."
+    },
+    "축적-축적-만전-심화-조기": {
+      "name": "Ánh Đom Đóm",
+      "blurb": "Người bắt đầu nhỏ và sớm, rồi thắp sáng một chỗ thật lâu",
+      "scene": "Giống cô chú chủ tiệm nhỏ trong xóm đã giữ quán suốt hai mươi năm."
+    }
+  },
+  "mixedPrefixes": [
+    "Hai mặt của",
+    "Muôn sắc của",
+    "Nhiều lớp của"
+  ],
+  "mixedName": "{prefix} {name}"
+}

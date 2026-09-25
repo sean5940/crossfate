@@ -1,0 +1,41 @@
+{
+  "match-deep": {
+    "name": "Compatibility Reading",
+    "eyebrow": "Compatibility",
+    "unlockLabel": "Unlock your compatibility",
+    "tagline": "Where you two are at ease, and where you butt heads",
+    "priceLabel": "₩1,000 (VAT included)",
+    "includes": [
+      "A compatibility score and a one-line summary",
+      "Six areas where you click or clash",
+      "What to say when an argument starts",
+      "When your two paths are likely to pull apart",
+      "Colors and directions that work for you both",
+      "Once one of you unlocks it, you both see it at the same link"
+    ],
+    "freeAlready": [
+      "Each person's type",
+      "Each person's full personal reading"
+    ],
+    "delivery": "Once you pay, it opens right here on this page."
+  },
+  "luck-deep": {
+    "name": "Detailed Life Timeline Report",
+    "eyebrow": "Detailed report",
+    "unlockLabel": "Open the report",
+    "tagline": "What each ten-year stretch brings, and what to do with it",
+    "priceLabel": "₩1,000 (VAT included)",
+    "includes": [
+      "All eight stretches, explained one by one",
+      "How money, relationships and work move in each stretch",
+      "The turning points where the flow shifts",
+      "What to do now in your current stretch, and what to put off"
+    ],
+    "freeAlready": [
+      "Your ten-year stretches, with a one-line take on each",
+      "A marker for the stretch you're in now",
+      "This year's flow"
+    ],
+    "delivery": "Once you pay, it opens right here on this page."
+  }
+}

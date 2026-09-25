@@ -1,28 +1,26 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { pageContext } from "@/i18n/server";
-import {
-  BUSINESS,
-  CONTACT_EMAIL,
-  LEGAL_SLUGS,
-  businessReady,
-  findLegal,
-  legalDocs,
-} from "@/lib/legal";
+import { BUSINESS, CONTACT_EMAIL, businessReady, findLegal, legalDocs } from "@/lib/legal";
 
 type Params = { params: Promise<{ locale: string; slug: string }> };
 
-export function generateStaticParams() {
-  return LEGAL_SLUGS.map((slug) => ({ slug }));
+/**
+ * 약관은 나라마다 따로 쓴다. 한 언어를 여러 나라가 쓰면(번체: 대만·홍콩) 접속한
+ * 나라의 판을 보여 줘야 해서 요청마다 그린다. 나라는 Cloudflare 가 알려 준다.
+ */
+async function visitor(): Promise<string | null> {
+  return (await headers()).get("cf-ipcountry");
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { locale, ui } = await pageContext(params);
-  const doc = findLegal(locale, (await params).slug);
+  const doc = findLegal(locale, (await params).slug, await visitor());
   if (!doc) return { title: ui.meta.notFoundTitle };
 
   return { title: `${doc.title}${ui.meta.titleSuffix}`, description: doc.description };
@@ -32,7 +30,8 @@ export default async function LegalPage({ params }: Params) {
   const { locale, ui } = await pageContext(params);
   const t = ui.legalPage;
   const { slug } = await params;
-  const doc = findLegal(locale, slug);
+  const country = await visitor();
+  const doc = findLegal(locale, slug, country);
   if (!doc) notFound();
 
   const business = [
@@ -104,7 +103,7 @@ export default async function LegalPage({ params }: Params) {
       </section>
 
       <nav className="mt-10 flex flex-wrap gap-x-4 gap-y-2 text-[13px]">
-        {legalDocs(locale)
+        {legalDocs(locale, country)
           .filter((d) => d.slug !== slug)
           .map((d) => (
             <Link

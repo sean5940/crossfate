@@ -1,0 +1,398 @@
+{
+  "A1": {
+    "about": "Looks at whether your energy flows outward or builds up inside.",
+    "positive": {
+      "headline": "People notice when you're there, and notice even more when you're not.",
+      "points": [
+        "A night of talking and laughing with a crowd recharges you.",
+        "A Friday evening with no plans is the most boring thing there is.",
+        "When you walk into a room, your presence gets there before any introduction."
+      ]
+    },
+    "negative": {
+      "headline": "You fill up on the inside first and only let out as much as you need.",
+      "points": [
+        "Two days of plans in a row and you're already worn out.",
+        "You may not say much, but you're taking in the whole conversation.",
+        "You keep at least one day of the weekend completely free."
+      ]
+    },
+    "splitTitle": "The crash after socializing",
+    "split": "You're the one laughing the loudest at the party, then you get home and lie there without even looking at your phone."
+  },
+  "A2": {
+    "about": "Looks at whether you move first when things kick off, or watch before stepping in.",
+    "positive": {
+      "headline": "Your hands move before your head does.",
+      "points": [
+        "You start first and figure out the how along the way.",
+        "When you see a gap, you step in without anyone asking.",
+        "While everyone else is still writing up the meeting notes, you're already making calls."
+      ]
+    },
+    "negative": {
+      "headline": "You take a good look before you move.",
+      "points": [
+        "When everyone rushes in, you stand back a step and watch how it plays out.",
+        "Once you can see how things work, you step in right where it counts.",
+        "You sometimes miss out by getting in late, but you rarely lose by getting in wrong."
+      ]
+    },
+    "splitTitle": "Familiar ground versus new ground",
+    "split": "On familiar ground you're first to step up; somewhere new, you watch until the very end."
+  },
+  "A3": {
+    "about": "Looks at whether you keep moving to new places or dig deep in one spot.",
+    "positive": {
+      "headline": "Stay in one place too long and you start to wilt.",
+      "points": [
+        "A change of scene makes you work faster.",
+        "After a move or a job change, your face is the first thing to brighten.",
+        "The moment you feel bored, things really do start to fall apart."
+      ]
+    },
+    "negative": {
+      "headline": "The longer you stay in one place, the stronger you get.",
+      "points": [
+        "In a setting that keeps changing, you can't do half of what you're capable of.",
+        "Time spent in one place turns straight into an advantage.",
+        "Sometimes you miss the moment to leave and hang on for another year."
+      ]
+    },
+    "splitTitle": "Go or stay",
+    "split": "Part of you always wants to leave and part of you always wants to stay. Then every few years you make one big move."
+  },
+  "A4": {
+    "about": "Looks at whether you show feelings right away or sort them out inside first.",
+    "positive": {
+      "headline": "Like it or hate it, it's written all over your face first.",
+      "points": [
+        "Even when you try to hide it, it shows, so you might as well just say it.",
+        "You don't hold grudges, but what comes out in the moment can really sting.",
+        "Nobody has ever told you they can't tell what you're thinking."
+      ]
+    },
+    "negative": {
+      "headline": "You sort things out inside before you let them out.",
+      "points": [
+        "Your face may not show it, but you're feeling all of it.",
+        "You often store things up and then say it all at once.",
+        "If someone presses you before you've sorted it out, you close up even more."
+      ]
+    },
+    "splitTitle": "Blunter with the people closest to you",
+    "split": "Out in the world you're easygoing, but with the people closest to you, you say exactly what's on your mind."
+  },
+  "B1": {
+    "about": "Looks at whether money comes in steadily or in feast-and-famine waves.",
+    "positive": {
+      "headline": "Earning from just one source never quite feels like enough.",
+      "points": [
+        "What you make after hours or on weekends often pays off better.",
+        "One month is comfortable and the next is tight, and that happens a lot.",
+        "Just trimming your monthly fixed costs is enough to carry you through the lean months."
+      ]
+    },
+    "negative": {
+      "headline": "You relax when a set amount comes in on a set day.",
+      "points": [
+        "When your income bounces around, even your decisions get shaky.",
+        "Your results come from steady inflow, not from one big win.",
+        "Putting a little to work on top of a regular paycheck suits you best."
+      ]
+    },
+    "splitTitle": "Between the paycheck and the side income",
+    "split": "You need a regular paycheck, and you also need some money of your own working on the side before you feel at ease. You're most settled keeping a job and adding one weekend gig."
+  },
+  "B2": {
+    "about": "Looks at whether your money tends to stay put or grow by circulating.",
+    "positive": {
+      "headline": "Your money grows when it keeps moving, not when it sits still.",
+      "points": [
+        "Leave it sitting in the bank and it somehow leaks away.",
+        "You ride the flow of money going out and coming back in well.",
+        "Regretting at breakfast what you put in your cart at 2 a.m. happens a lot."
+      ]
+    },
+    "negative": {
+      "headline": "Once money's in your hands, you don't let it go easily.",
+      "points": [
+        "Money that comes in rarely goes back out.",
+        "Your savings may look slow to build, but you're the one who ends up with something left.",
+        "When you get talked into “putting your money to work,” you usually lose."
+      ]
+    },
+    "splitTitle": "Saving mode and spending mode",
+    "split": "You'll skip coffee for three months to save, then blow it all on one trip."
+  },
+  "B3": {
+    "about": "Looks at whether you take on risk or protect what you've got.",
+    "positive": {
+      "headline": "Parking money somewhere safe drives you up the wall.",
+      "points": [
+        "Long odds with a big payoff always catch your eye.",
+        "You need to set money aside the day you get paid, or nothing is left.",
+        "Decide in advance how much you can afford to lose, and you won't get badly hurt."
+      ]
+    },
+    "negative": {
+      "headline": "You do best when you protect what you've put in.",
+      "points": [
+        "Products that promise to grow your money fast usually end in losses.",
+        "Put it somewhere slow and steady and the interest starts earning interest.",
+        "You only relax once you hear that your principal is protected."
+      ]
+    },
+    "splitTitle": "The occasional big splurge",
+    "split": "Most of the time you just top up your savings, then about once a year you go big."
+  },
+  "B4": {
+    "about": "Looks at whether money comes to you early or later in life.",
+    "positive": {
+      "headline": "Money comes to you late, but it comes in a big way.",
+      "points": [
+        "Judge you by your bank account at twenty-five and you'd get it wrong.",
+        "After forty, the gap between your assets and your peers' starts to widen.",
+        "Chasing big money before thirty often ends up setting you back further."
+      ]
+    },
+    "negative": {
+      "headline": "Money starts coming your way early.",
+      "points": [
+        "You stand on your own feet, without help from your parents, earlier than your peers.",
+        "What you save steadily from your first paycheck adds up to a real sum by around thirty.",
+        "Just watch out for losing that early money all in one go."
+      ]
+    },
+    "splitTitle": "Money comes in two waves",
+    "split": "Money doesn't arrive all at once. It comes once in your late twenties and again in your forties."
+  },
+  "C1": {
+    "about": "Looks at how fast you fall for someone.",
+    "positive": {
+      "headline": "Once your heart is set on someone, things move fast.",
+      "points": [
+        "By the second date you're already talking about your family.",
+        "You're so obvious about liking someone that your friends notice first.",
+        "You heat up fast, and you cool down just as fast."
+      ]
+    },
+    "negative": {
+      "headline": "It takes you a long time to open up.",
+      "points": [
+        "Things work out better with someone you've known for ages than with a blind date.",
+        "You can seem lukewarm at first, and people get the wrong idea.",
+        "Until you're sure, you hold back from saying you like someone."
+      ]
+    },
+    "splitTitle": "A different pace with different people",
+    "split": "With some people you're drawn in from day one; with others, years go by and nothing changes."
+  },
+  "C2": {
+    "about": "Looks at whether you face a fight head-on or avoid it.",
+    "positive": {
+      "headline": "When there's a problem, you bring it up right then and there.",
+      "points": [
+        "If you bury it, you can't sleep.",
+        "Once you've said it, things really do tend to get resolved.",
+        "To someone who avoids conflict, your way can feel like being cornered."
+      ]
+    },
+    "negative": {
+      "headline": "Rather than clash, you step back and give it time.",
+      "points": [
+        "You know that saying it in the moment only makes it more tangled.",
+        "You hold it in and hold it in, then it all bursts out on some random day.",
+        "The other person never even realizes you were holding back."
+      ]
+    },
+    "splitTitle": "Who you hold back with and who you blow up at",
+    "split": "You often hold it in with the people who matter most, then blow up at someone who matters less."
+  },
+  "C3": {
+    "about": "Looks at whether your relationships run long or burn short and bright.",
+    "positive": {
+      "headline": "Your relationships burn hot and tend to be short.",
+      "points": [
+        "The rut sets in quickly, but you bounce back quickly too.",
+        "Going somewhere new every weekend is what keeps the romance alive.",
+        "If things stay calm for too long, you're the first to feel stifled."
+      ]
+    },
+    "negative": {
+      "headline": "Once a relationship settles in, it lasts.",
+      "points": [
+        "The more time you spend together, the stronger the bond gets.",
+        "You're better at remembering someone's doctor's appointment than their birthday.",
+        "It takes you longer than most to move on after something ends."
+      ]
+    },
+    "splitTitle": "Either it lasts, or it's over fast",
+    "split": "You have a friendship going on ten years, and you've had a romance that ended in a month."
+  },
+  "C4": {
+    "about": "Looks at whether you're comfortable up close or need some distance.",
+    "positive": {
+      "headline": "A relationship stays alive when you each have time to yourselves.",
+      "points": [
+        "Being asked to video call every day makes you feel smothered.",
+        "A few quiet days without messages doesn't mean your feelings have cooled.",
+        "You last longest with someone who leaves your alone time alone."
+      ]
+    },
+    "negative": {
+      "headline": "You feel at ease when you're close together.",
+      "points": [
+        "When a reply is slow to come, you start doubting the whole relationship.",
+        "You feel loved in proportion to the time you spend together.",
+        "Around someone who keeps their distance, you get especially shaky."
+      ]
+    },
+    "splitTitle": "Wanting closeness, then wanting space",
+    "split": "Some weeks you want to see them every day, and some weeks you don't want to hear from anyone. The two keep taking turns."
+  },
+  "D1": {
+    "about": "Looks at whether you do better inside an organization or outside one.",
+    "positive": {
+      "headline": "You do your best work running things yourself, with no one looking over your shoulder.",
+      "points": [
+        "Strict hours and constant reporting cut your ability in half.",
+        "You get recognized in places that only look at results.",
+        "Work you run on your own, like freelancing or working from home, suits you."
+      ]
+    },
+    "negative": {
+      "headline": "You do your best inside a company with a clear structure.",
+      "points": [
+        "Work where you carry everything alone wears you out fast.",
+        "You improve quickly when your role is clearly defined.",
+        "The longer you stay at one company, the better you're treated."
+      ]
+    },
+    "splitTitle": "The solo player on the team",
+    "split": "You're comfortable being part of a team while handling your own work entirely your own way."
+  },
+  "D2": {
+    "about": "Looks at whether you dig one well deep or branch out in many directions.",
+    "positive": {
+      "headline": "Opportunities come when you branch out in several directions.",
+      "points": [
+        "Doing just one thing for a long time wears you out, and the results dry up.",
+        "Your pay often jumps when you switch fields.",
+        "You pitch in on the team next door and end up more appreciated there."
+      ]
+    },
+    "negative": {
+      "headline": "People recognize you when you go deep on one thing.",
+      "points": [
+        "Doing lots of things a little leaves you with nothing to show.",
+        "In the end, the work flows to the person who's dug into one field the longest.",
+        "Once people start saying “Ask them about that,” you've made your place."
+      ]
+    },
+    "splitTitle": "Go deep, then go wide",
+    "split": "The order that suits you is to dig deep into one field first, then take that and branch out."
+  },
+  "D3": {
+    "about": "Looks at whether you're judged on results or on reputation.",
+    "positive": {
+      "headline": "Things go better the more people talk about you.",
+      "points": [
+        "If you only get the behind-the-scenes work, what you do gets buried.",
+        "Speaking well and expressing yourself well count directly as results.",
+        "Once word gets around that you're good at what you do, the pay follows."
+      ]
+    },
+    "negative": {
+      "headline": "You get recognized for what you've actually done, not for how you present it.",
+      "points": [
+        "Places where you have to package yourself well work against you.",
+        "Where things are proven in numbers, recognition comes fast.",
+        "Because you don't show off, you sometimes aren't credited for all you've done."
+      ]
+    },
+    "splitTitle": "Recognition that jumps once people know",
+    "split": "Promoting yourself feels awkward, but once people find out, their opinion of you shoots up."
+  },
+  "D4": {
+    "about": "Looks at whether you get stronger in high-pressure spots or relaxed ones.",
+    "positive": {
+      "headline": "The tighter things get, the better you focus.",
+      "points": [
+        "Without a deadline, the work never gets started.",
+        "When something urgent blows up, your judgment is at its sharpest.",
+        "In a month packed with deadlines, protect your sleep first so you can last."
+      ]
+    },
+    "negative": {
+      "headline": "You come through when you're given room to breathe.",
+      "points": [
+        "When the higher-ups push hard, you freeze up.",
+        "With plenty of time, you deliver more than anyone expected.",
+        "Steering clear of suffocating workplaces is the smart move for you."
+      ]
+    },
+    "splitTitle": "Deadline pressure versus people pressure",
+    "split": "You handle deadline pressure well, but pressure from people gets to you."
+  },
+  "E1": {
+    "about": "Looks at whether the weight of your life sits early or later on.",
+    "positive": {
+      "headline": "Your peak comes later in life.",
+      "points": [
+        "What didn't work out in your twenties becomes the groundwork for later.",
+        "After your forties, the shape of your life changes noticeably.",
+        "The things you gave up on early, thinking they'd never work, end up being your biggest regrets."
+      ]
+    },
+    "negative": {
+      "headline": "You find your place at a young age.",
+      "points": [
+        "By around twenty-five, you've already settled on your field.",
+        "Since you climbed fast, a time will come midway when you need to catch your breath."
+      ]
+    },
+    "splitTitle": "Two peak seasons",
+    "split": "Things open up in a big way once around thirty, and again around fifty."
+  },
+  "E2": {
+    "about": "Looks at whether this year is pushing you forward or asking you to consolidate.",
+    "positive": {
+      "headline": "This is a year when it's fine to start new things.",
+      "points": [
+        "It's a good time to pull out the plans you've been putting off.",
+        "Luck comes with meeting people and starting things.",
+        "If you don't move now, you'll be waiting a long while for the next chance."
+      ]
+    },
+    "negative": {
+      "headline": "This year is about strengthening what you have, not expanding.",
+      "points": [
+        "New ventures are slow to pay off this year.",
+        "Spend it tidying up and filling in the gaps, and next year gets easier.",
+        "The thing to watch out for most this year is rushing out of impatience."
+      ]
+    },
+    "splitTitle": "A year when work and people go different ways",
+    "split": "This year it's fine to start new things at work, but with people, look after the ones you already have instead of adding new ones."
+  },
+  "E3": {
+    "about": "Looks at whether now is a time to reach outward or build up within.",
+    "positive": {
+      "headline": "Right now is a time to get out there.",
+      "points": [
+        "Opportunities come from new people and new places.",
+        "If you just stay home, this stretch will slip right past you."
+      ]
+    },
+    "negative": {
+      "headline": "Right now is a time to fill up on the inside.",
+      "points": [
+        "It's a good stretch for growing your skills and your savings.",
+        "Push to expand now and the next few years will feel heavy."
+      ]
+    },
+    "splitTitle": "Where to expand and where to hold",
+    "split": "You have to decide area by area, like expanding at work while holding on to your money. Going all in or pulling back on everything throws you off."
+  }
+}

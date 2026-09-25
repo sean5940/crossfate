@@ -1,0 +1,145 @@
+{
+  "titles": {
+    "M1": "Siapa yang memimpin",
+    "M2": "Cara menghabiskan hari libur",
+    "M3": "Cara mengungkapkan isi hati",
+    "M4": "Kabar dan jarak",
+    "M5": "Standar belanja",
+    "M6": "Masa sibuk masing-masing"
+  },
+  "topics": {
+    "M1": "siapa yang memimpin",
+    "M2": "cara menghabiskan akhir pekan",
+    "M3": "cara memulai bicara setelah bertengkar",
+    "M4": "seberapa sering berkabar",
+    "M5": "standar belanja",
+    "M6": "masa sibuk"
+  },
+  "copy": {
+    "M1": {
+      "high": {
+        "headline": "Kalian saling mengisi kekurangan.",
+        "body": "Satu menarik di depan, satu menopang di belakang. Saat memilih tempat makan pun, satu yang menentukan dan satu yang ikut, jadi cepat beres.",
+        "advice": "Jangan memaksakan pembagian peran yang sama rata. Membiarkannya tetap berbeda seperti sekarang justru lebih nyaman."
+      },
+      "mid": {
+        "headline": "Siapa yang memimpin berubah-ubah tergantung situasi.",
+        "body": "Ada hari kalian sama-sama ingin di depan, ada hari kalian sama-sama saling melempar.",
+        "advice": "Sebelum urusan besar, tentukan dulu siapa yang akan memutuskan."
+      },
+      "low": {
+        "headline": "Kalian terlalu mirip.",
+        "body": "Kalian sama-sama maju ke depan atau sama-sama mundur ke belakang. Memang nyaman, tapi menentukan satu tujuan liburan saja bisa makan waktu sejam.",
+        "advice": "Untuk hal yang harus diputuskan, tetapkan saja satu orang yang bertanggung jawab."
+      }
+    },
+    "M2": {
+      "high": {
+        "headline": "Ritme hidup kalian selaras.",
+        "body": "Waktu ingin istirahat dan ingin keluar kalian mirip, jadi jarang bertengkar soal rencana akhir pekan.",
+        "advice": "Bagian ini tidak perlu diutak-atik. Pakai tenaga kalian untuk hal lain."
+      },
+      "mid": {
+        "headline": "Ritme kalian sedikit berbeda.",
+        "body": "Di Sabtu pagi, satu ingin bangun siang, satu ingin pergi brunch.",
+        "advice": "Kalau dari awal kalian membagi waktu untuk bersama dan waktu sendiri-sendiri, sebagian besar masalah beres."
+      },
+      "low": {
+        "headline": "Ritme hidup kalian sangat berbeda.",
+        "body": "Satu ingin keluar, satu ingin di rumah. Masalah ini muncul setiap akhir pekan.",
+        "advice": "Kalau dianggap adu selera, kalian akan terus bertengkar. Tulis dulu di kalender hari yang akan kalian habiskan bersama."
+      }
+    },
+    "M3": {
+      "high": {
+        "headline": "Kalian nyambung kalau bicara.",
+        "body": "Cara kalian mengungkapkan isi hati mirip, jadi salah paham tidak sempat menumpuk.",
+        "advice": "Teruskan saja seperti sekarang."
+      },
+      "mid": {
+        "headline": "Kecepatan kalian membuka pembicaraan sedikit berbeda.",
+        "body": "Saat satu sudah siap bicara, yang lain masih menata perasaannya.",
+        "advice": "Jangan minta jawaban saat itu juga. Kalau ditunggu sekitar sehari, biasanya beres."
+      },
+      "low": {
+        "headline": "Setelah bertengkar, kalian paling lama baikan.",
+        "body": "Satu ingin menyelesaikan saat itu juga, satu ingin menghindar dulu. Gampang jadi pola satu mengejar, satu lari.",
+        "advice": "Jangan mencoba mengambil kesimpulan saat sedang bertengkar. Tentukan waktunya, misalnya 'Kita bahas lagi besok malam, ya.'"
+      }
+    },
+    "M4": {
+      "high": {
+        "headline": "Jarak yang kalian inginkan mirip.",
+        "body": "Seberapa ingin dekat kalian selaras, jadi jarang kecewa soal kabar.",
+        "advice": "Bagian ini tidak perlu dikhawatirkan."
+      },
+      "mid": {
+        "headline": "Jarak yang kalian butuhkan sedikit berbeda.",
+        "body": "Salah satu ingin lebih sering berkabar. Sekarang masih aman, tapi kalau menumpuk bisa jadi rasa kecewa.",
+        "advice": "Sepakati sekali saja bahwa cepat-lambatnya balasan bukan ukuran besarnya sayang."
+      },
+      "low": {
+        "headline": "Kalian bakal terus berbenturan soal kabar.",
+        "body": "Satu ingin berkabar seharian, satu ingin sendiri setelah pulang kerja. Masalah ini muncul setiap malam.",
+        "advice": "Kalau waktu sendiri ditentukan dari awal, waktu itu tidak akan terasa seperti penolakan."
+      }
+    },
+    "M5": {
+      "high": {
+        "headline": "Cara kalian memandang uang sama.",
+        "body": "Standar belanja dan menabung kalian mirip, jadi jarang bertengkar saat mengeluarkan uang besar.",
+        "advice": "Kalian bisa menyusun rencana jangka panjang bersama, seperti rumah atau kendaraan."
+      },
+      "mid": {
+        "headline": "Kalian tidak terlalu berbenturan soal uang.",
+        "body": "Standar belanja sehari-hari kalian kurang lebih mirip. Tapi kalau menyangkut uang besar, sesekali pendapat kalian berbeda.",
+        "advice": "Tetapkan satu aturan: di atas jumlah tertentu, diputuskan berdua."
+      },
+      "low": {
+        "headline": "Soal uang, kalian paling berbeda.",
+        "body": "Satu ingin menabung rutin, satu malah membahas saham. Topik ini mudah jadi pertengkaran besar.",
+        "advice": "Jangan satukan semua uang. Cukup pisahkan rekening bersama dan rekening pribadi, sebagian besar masalah bisa dicegah."
+      }
+    },
+    "M6": {
+      "high": {
+        "headline": "Masa sibuk kalian bersamaan.",
+        "body": "Kalian bergerak ke arah yang mirip di waktu yang mirip. Waktu yang pas untuk menyiapkan sesuatu bersama.",
+        "advice": "Coba tetapkan satu tujuan bersama."
+      },
+      "mid": {
+        "headline": "Waktu sibuk kalian berbeda.",
+        "body": "Saat satu sedang bersiap pindah kerja, yang lain ingin istirahat. Waktunya saling bersilangan.",
+        "advice": "Kalau tahu pasanganmu sedang di masa apa, rasa tidak sabar berkurang."
+      },
+      "low": {
+        "headline": "Waktu bergerak kalian sangat bersilangan.",
+        "body": "Saat satu sedang melebar, yang lain sedang memantapkan diri, jadi ada masa kalian sulit saling memahami.",
+        "advice": "Cukup saling bertanya sedang ke arah mana belakangan ini, salah paham pun berkurang."
+      }
+    }
+  },
+  "topicDefault": "cara hidup",
+  "fallbackNames": {
+    "first": "Orang pertama",
+    "second": "Orang kedua"
+  },
+  "honor": "{name}",
+  "grades": {
+    "best": "Sangat cocok",
+    "good": "Cocok",
+    "fair": "Cukup serasi",
+    "work": "Perlu usaha",
+    "careful": "Perlu ekstra hati-hati"
+  },
+  "combineSame": "Sepasang {a}",
+  "combinePair": "{a} dan {b}",
+  "summaryNoFriction": "{title}: kalian jarang punya bahan bertengkar. Karena terlalu nyaman, hati-hati saja jangan sampai baru memilih kado hari jadi di malam sebelumnya.",
+  "summaryNoStrength": "{title}: di awal, banyak hal yang harus kalian sesuaikan. Kalau kalian menyepakati satu per satu mulai dari {topic}, setelah itu hubungan kalian tidak mudah goyah.",
+  "summaryHigh": "{title}: secara garis besar kalian cocok. Yang paling mengganjal adalah {topic}, dan kalau itu dibicarakan dari awal, hubungan kalian bisa awet.",
+  "summaryMid": "{title}: bagian yang cocok dan yang berbenturan kira-kira seimbang. Kalian akan sering berbenturan soal {topic}, jadi sepakati itu lebih dulu.",
+  "summaryLow": "{title}: ada {frictions} bagian yang bisa jadi sumber benturan. Beberapa bulan pertama kalian mungkin akan sering bertengkar. Perbedaan terbesar ada di {topic}, jadi buat aturan untuk itu lebih dulu.",
+  "systemLine": "{system} melihat kalian {strength} {verdict}.",
+  "verdictGood": "cocok",
+  "verdictBad": "berbenturan"
+}

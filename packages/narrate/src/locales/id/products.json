@@ -1,0 +1,41 @@
+{
+  "match-deep": {
+    "name": "Analisis Kecocokan",
+    "eyebrow": "Kecocokan",
+    "unlockLabel": "Buka analisis kecocokan",
+    "tagline": "Di mana kalian nyaman dan di mana kalian berbenturan",
+    "priceLabel": "₩1.000 (termasuk PPN)",
+    "includes": [
+      "Skor kecocokan dan ringkasan satu kalimat",
+      "Enam bagian yang cocok dan yang berbenturan",
+      "Kata-kata yang bisa diucapkan saat bertengkar",
+      "Kapan waktu kalian berdua bersilangan",
+      "Warna dan arah yang baik dipakai berdua",
+      "Cukup satu orang yang membuka, kalian berdua bisa melihatnya lewat tautan yang sama"
+    ],
+    "freeAlready": [
+      "Tipe masing-masing",
+      "Seluruh hasil pribadi masing-masing"
+    ],
+    "delivery": "Setelah membayar, kamu bisa langsung melihatnya di layar ini."
+  },
+  "luck-deep": {
+    "name": "Laporan Detail Alur Hidup",
+    "eyebrow": "Laporan detail",
+    "unlockLabel": "Buka laporan",
+    "tagline": "Apa yang datang dan apa yang perlu dilakukan di tiap rentang sepuluh tahun",
+    "priceLabel": "₩1.000 (termasuk PPN)",
+    "includes": [
+      "Penjelasan delapan rentang satu per satu",
+      "Pergerakan keuangan, hubungan, dan pekerjaan di tiap rentang",
+      "Titik balik saat alurnya berubah besar",
+      "Yang perlu dilakukan dan yang sebaiknya ditunda di rentang sekarang"
+    ],
+    "freeAlready": [
+      "Rentang sepuluh tahunan beserta satu kalimat tentang sifat tiap rentang",
+      "Tanda rentang yang sedang kamu lalui",
+      "Alur tahun ini"
+    ],
+    "delivery": "Setelah membayar, kamu bisa langsung melihatnya di layar ini."
+  }
+}

@@ -1,0 +1,142 @@
+[
+  {
+    "slug": "saju",
+    "name": "Saju",
+    "origin": "Korea and China",
+    "tagline": "Turns the year, month, day and hour of your birth into eight characters and reads them",
+    "intro": [
+      "Saju, also known as the Four Pillars of Destiny (BaZi in Chinese), turns the year, month, day and hour of your birth into two characters each, for eight characters in all. In Korean it's often called saju palja, “four pillars, eight characters.” Each of the eight characters carries one of five qualities, Wood, Fire, Earth, Metal or Water, and they support or hold each other back.",
+      "The anchor is the first character of your birth day, known as the Day Master. It stands for you, and your personality, money and relationships are read from how the other seven characters relate to it."
+    ],
+    "how": [
+      {
+        "step": "Set up the four pillars",
+        "detail": "The year, month, day and hour each become a pair of characters called a stem and a branch. The year doesn't turn over on January 1 but at the start of spring (Ipchun, around February 4). The months also change with the solar terms."
+      },
+      {
+        "step": "Find your Day Master",
+        "detail": "The first character of your birth day stands for you. Its element and its yin or yang become the yardstick for everything else."
+      },
+      {
+        "step": "Read the relationships",
+        "detail": "Each of the other characters is sorted into one of ten types, depending on whether it supports you, pressures you, is supported by you or is pressured by you. Money, career, learning and competition each fall into these types."
+      },
+      {
+        "step": "Follow the flow",
+        "detail": "The flow that shifts every ten years is called the Luck Pillars. They run in opposite directions for men and women, so we need your gender to calculate them."
+      }
+    ],
+    "strengths": [
+      "It looks closely at timing. Of the four, Saju is the only one that can say what kind of flow runs from one age to another.",
+      "It separates areas of life. Money, career and relationships each map to different characters, so it can tell apart the areas that go well from the ones that get stuck, even within one person.",
+      "Add your time of birth and it gets much more detailed."
+    ],
+    "limits": [
+      "It needs the exact moment each solar term begins, but Crossfate uses approximate dates. If you were born right on a solar term boundary, being a day off can change your result.",
+      "Without your gender, we can't calculate the Luck Pillars.",
+      "People born at the same time get the same eight characters."
+    ],
+    "usage": "At Crossfate, Saju weighs in on all nineteen areas we read. It's especially useful in the timing areas, where it fills in what the other systems can't say."
+  },
+  {
+    "slug": "thai",
+    "name": "Thai astrology",
+    "origin": "Thailand",
+    "tagline": "Starts from the day of the week you were born",
+    "intro": [
+      "Thai astrology grew out of star lore that came over from India and blended with Thai Buddhist culture. Unlike Western star signs, it doesn't go by the month you were born; it treats the day of the week you were born as the most important starting point. That's why people in Thailand often ask someone they've just met what day they were born on.",
+      "There aren't seven days but eight. Wednesday is split into day and night, and Wednesday night is counted separately because it's said to be watched over by a different planet."
+    ],
+    "how": [
+      {
+        "step": "Find the day you were born",
+        "detail": "We work out the day of the week from your date. If you were born on a Wednesday, we also check whether it was between 6 p.m. and 6 a.m."
+      },
+      {
+        "step": "Lay out the eight houses",
+        "detail": "Your birth day goes in the first house, and the other days fill the remaining houses in a set order. Each house stands for followers, vitality, authority, wealth, foundations, effort, patrons or obstacles."
+      },
+      {
+        "step": "Read each house",
+        "detail": "Which day lands in the wealth house shapes what your money is like. A slow planet there means money that gathers gradually; a fast planet means money that comes and goes in big swings."
+      }
+    ],
+    "strengths": [
+      "It gives a clear read on your inborn temperament. One day of the week sets the broad outline of your personality, so the results don't come out vague.",
+      "It comes with advice you can use right away, like lucky colors, directions and numbers.",
+      "Your date of birth alone covers most of it. Not knowing your time of birth doesn't make it much shallower."
+    ],
+    "limits": [
+      "Everyone born on the same day of the week gets the same basic personality. When it comes to detail, it falls behind Saju.",
+      "If you were born on a Wednesday but don't know the time, we treat it as daytime. If you were actually born at night, the result changes."
+    ],
+    "usage": "At Crossfate, Thai astrology also weighs in on all nineteen areas. Your lucky colors and directions, and your Thai zodiac year, come from here too."
+  },
+  {
+    "slug": "western",
+    "name": "Western astrology",
+    "origin": "The West",
+    "tagline": "Looks at the Sun, the Moon and the eastern horizon at the moment you were born",
+    "intro": [
+      "What most people call their star sign is simply where the Sun was when they were born. But the Sun alone can't describe a whole person. A proper Western astrology reading looks at three things together: the Sun, the Moon and the rising sign.",
+      "The Sun is the direction you show outwardly. The Moon is your emotional default, and the rising sign is how you first come across to others. The rising sign is whatever was coming up over the eastern horizon at the moment you were born, so it takes your time and place of birth to work it out."
+    ],
+    "how": [
+      {
+        "step": "Find the Sun's position",
+        "detail": "We calculate where in the sky the Sun was on the day you were born. This is what people usually mean by their star sign."
+      },
+      {
+        "step": "Find the Moon's position",
+        "detail": "We find where the Moon was at the same moment. The Moon changes signs every two and a half days, so the date alone usually pins it down."
+      },
+      {
+        "step": "Find the rising sign",
+        "detail": "From your time and place of birth, we calculate what was rising over the eastern horizon. It moves fast enough to change signs in a little over two hours."
+      }
+    ],
+    "strengths": [
+      "It separates how you come across from how you feel inside. The Sun, Moon and rising sign each cover a different layer.",
+      "It sorts temperament into four elements and three modes, reading both which way you lean and how you move."
+    ],
+    "limits": [
+      "Without a time of birth, the rising sign drops out, and there's less to go on when it comes to how others see you.",
+      "It doesn't speak to timing. The Sun, Moon and rising sign are a snapshot of the moment you were born, so saying when something will happen takes a different calculation. That's why Western astrology stays out of the timing areas at Crossfate.",
+      "We calculate the Moon's position with an approximation, so if you were born near the edge of a sign, your result may wobble."
+    ],
+    "usage": "At Crossfate, Western astrology weighs in on the areas covering personality, money, relationships and work, and sits out the timing areas. We'd rather not give an answer where there's nothing to base it on."
+  },
+  {
+    "slug": "numerology",
+    "name": "Numerology",
+    "origin": "The West",
+    "tagline": "Adds up the digits of your date of birth and reduces them to one number",
+    "intro": [
+      "Numerology adds up every digit in your date of birth and keeps reducing until it's a single digit. For March 15, 1994, that's 1+9+9+4+3+1+5 = 32, and then 3+2 = 5.",
+      "The number you end up with is called your Life Path number, and it's said to show the big direction of your life. Your birth day reduced on its own is your Birthday number, said to show your natural talents. 11, 22 and 33 are treated as special numbers and aren't reduced to one digit."
+    ],
+    "how": [
+      {
+        "step": "Find your Life Path number",
+        "detail": "Add up every digit of your date of birth and reduce it to one digit."
+      },
+      {
+        "step": "Find your Birthday number",
+        "detail": "Reduce just the day of the month you were born."
+      },
+      {
+        "step": "Find this year's number",
+        "detail": "Add this year to your birth month and day, then reduce it. This tracks a flow that cycles every nine years."
+      }
+    ],
+    "strengths": [
+      "The math is simple, so the results don't wobble. It needs neither your time nor your place of birth.",
+      "It sums up the big direction of your life in a single word."
+    ],
+    "limits": [
+      "It has the thinnest basis of the four. Since one number speaks for your whole personality, it has less to say than the other systems in the finer areas.",
+      "So at Crossfate, it sits out some areas. We didn't think a single number gives any basis for judging how you handle conflict or how well you stand up to pressure."
+    ],
+    "usage": "At Crossfate, Numerology weighs in on seventeen of the nineteen areas. It sits out the two where it has nothing to base a call on."
+  }
+]

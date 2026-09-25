@@ -1,0 +1,100 @@
+{
+  "scenes": {
+    "M1": {
+      "positive": "Bên hành động trước",
+      "negative": "Bên xem rồi mới làm",
+      "daily": {
+        "same": "Tốc độ giống nhau nên chẳng ai phải giục ai. Lúc vội thì cùng vội, lúc trì hoãn thì cùng trì hoãn, nên không có ai kéo phanh.",
+        "lean": "Một người lúc thì xông lên trước, lúc thì chờ, tùy tình hình. Thường người này sẽ theo tốc độ của người kia.",
+        "opposite": "Một người đặt chỗ xong từ trước thì người kia đọc kỹ đánh giá và bổ sung những gì còn thiếu. Hai người cùng làm thì sai sót giảm hẳn."
+      },
+      "words": {
+        "same": "Trước khi quyết việc lớn, hãy hỏi nhau một câu “Nghĩ ngược lại thì sao?”. Hai người cùng kiểu thì cũng mắc cùng một lỗi.",
+        "lean": "Hãy hỏi nhau “Còn bạn muốn làm thế nào?”. Người lâu nay luôn chiều theo cũng có dịp nói ra ý mình.",
+        "opposite": "Hãy đặt câu “Trước khi quyết, cho thêm một ngày để xem” làm quy tắc của hai người. Người nhanh chỉ cần nhịn một ngày, người chậm chỉ cần trả lời trong một ngày."
+      }
+    },
+    "M2": {
+      "positive": "Bên muốn đi chỗ mới",
+      "negative": "Bên thích những gì quen thuộc",
+      "daily": {
+        "same": "Ngày nghỉ muốn đi đâu cũng giống nhau. Chọn chỗ đi chẳng mất bao lâu.",
+        "lean": "Một người đi chỗ mới hay chỗ quen đều được. Nên kế hoạch thường đi theo sở thích của người kia.",
+        "opposite": "Một người tìm những khu chưa đến bao giờ, một người thích quán ăn quen. Một bên cứ nhường mãi thì sau này nỗi tủi thân bùng ra một lượt."
+      },
+      "words": {
+        "same": "Thích giống nhau nên cuối tuần dễ lặp đi lặp lại. Mỗi tháng một lần, hãy để một người lên kế hoạch tạo bất ngờ cho người kia.",
+        "lean": "Khi lên kế hoạch, hãy để người vẫn hay đi theo được chọn trước. Người bảo đi đâu cũng được cũng có chỗ mình muốn đến.",
+        "opposite": "Hãy thay phiên quyết, kiểu “Lần này bạn chọn, lần sau mình chọn”. Không cần đếm ai đã nhường mấy lần."
+      }
+    },
+    "M3": {
+      "positive": "Bên nói ra ngay",
+      "negative": "Bên giữ trong lòng",
+      "daily": {
+        "same": "Lúc nói ra lòng mình giống nhau. Hiếm khi chỉ một bên ôm ấm ức.",
+        "lean": "Một người có lúc nói ngay, có lúc để lâu. Thường sẽ xem người kia đón nhận thế nào rồi mới quyết.",
+        "opposite": "Một người buồn là lộ ngay, một người phải nghiền ngẫm mấy ngày mới nói ra. Người nói muộn đã nhịn suốt thời gian đó mà người kia gần như không biết."
+      },
+      "words": {
+        "same": "Cách nói giống nhau nên khó nhận ra thói quen của nhau. Mỗi tháng một lần, hãy chủ động hỏi “Dạo này có gì buồn lòng với mình không?”.",
+        "lean": "Thấy người kia đang lựa lời thì đừng giục, hãy nghe đến hết. Biết là có thể thoải mái nói ra thì lần sau họ sẽ nói sớm hơn.",
+        "opposite": "Hãy thỏa thuận: người nói ngay thì hạ giọng xuống một chút, người giữ trong lòng thì nói ra trong vòng ba ngày."
+      }
+    },
+    "M4": {
+      "positive": "Bên cần thời gian riêng",
+      "negative": "Bên muốn ở gần nhau thường xuyên",
+      "daily": {
+        "same": "Khoảng cách thoải mái của hai bạn giống nhau. Cuối tuần ở cùng hay ở riêng đều dễ quyết.",
+        "lean": "Một người gần cũng được, xa cũng được. Người này chiều theo khoảng cách người kia cần, nhưng khi điều đó thành đương nhiên thì sẽ buồn lòng.",
+        "opposite": "Một người muốn chia sẻ cả chuyện trưa nay ăn gì, một người chỉ nhắn khi có chuyện để nói. Người ít liên lạc vẫn giữ nguyên tình cảm. Chỉ là vốn dĩ họ sống như vậy."
+      },
+      "words": {
+        "same": "Khoảng cách thoải mái giống nhau thì đừng cố đổi cách hiện tại. Chỉ cần tránh đem chuyện tình của người khác ra so.",
+        "lean": "Thỉnh thoảng hãy hỏi người hay chiều theo xem họ muốn khoảng cách thế nào. Cứ tin mỗi câu “không sao” thì nỗi buồn tích lại lúc nào không hay.",
+        "opposite": "Chỉ cần đặt mức tối thiểu, kiểu mỗi ngày nhất định liên lạc một lần. Ngoài ra ai thấy thoải mái thế nào thì làm thế ấy, và hứa với nhau là không buồn lòng."
+      }
+    },
+    "M5": {
+      "positive": "Bên tiêu để tiền xoay vòng",
+      "negative": "Bên để dành",
+      "daily": {
+        "same": "Cách gom và tiêu tiền giống nhau. Cùng xem sao kê thẻ cũng ít khi đỏ mặt.",
+        "lean": "Một người lúc gom thì gom, lúc tiêu thì tiêu. Khi dính đến khoản lớn, người này nghiêng về đâu thì quyết định theo đó.",
+        "opposite": "Một người phải thấy số dư tăng mới yên tâm, một người tin rằng tiền phải xoay mới có cơ hội. Một bên thấy người kia bấp bênh, một bên thấy người kia bí bách."
+      },
+      "words": {
+        "same": "Mỗi năm một lần, hãy cùng mở tài khoản của hai người ra xem. Hai người cùng kiểu thì cùng không thấy chỗ rò rỉ.",
+        "lean": "Trước khoản lớn, cả hai hãy nói một câu lý do rồi mới quyết. Quyết theo ai cãi trước thì sau này còn lại ấm ức.",
+        "opposite": "Hãy thử để người hay gom trích ra trước một khoản đủ yên tâm, phần còn lại để người hay tiêu thoải mái dùng. Chỉ cần định tỉ lệ là bớt hẳn chuyện cãi nhau."
+      }
+    },
+    "M6": {
+      "positive": "Bên mở rộng ra",
+      "negative": "Bên đào sâu",
+      "daily": {
+        "same": "Hướng phát triển công việc giống nhau. Không cần giải thích dài dòng cũng hiểu việc người kia làm.",
+        "lean": "Một người có lúc mở rộng, có lúc đào sâu. Người kia đi theo hướng nào thì cũng không thấy lạ lắm.",
+        "opposite": "Một người cứ thêm nhóm mới, việc mới, một người đào đến cùng một việc đang làm. Có lúc cách của người này trông tản mạn hay bí bách trong mắt người kia."
+      },
+      "words": {
+        "same": "Cùng chạy về một hướng thì cũng dễ cùng kiệt sức. Tháng bận thì hãy hạ bớt kỳ vọng dành cho nhau từ trước.",
+        "lean": "Khi một trong hai bắt đầu việc mới, hãy lặng lẽ dõi theo chừng một tháng. Bỏ nhanh hay theo lâu thì tầm đó sẽ thấy.",
+        "opposite": "Đừng chấm điểm việc người kia làm. Trông tản mạn hay bí bách thì với người đó vẫn là cách phù hợp."
+      }
+    }
+  },
+  "middle": "Nửa này nửa kia",
+  "kind": {
+    "convergent": "Càng giống càng tốt",
+    "complementary": "Càng khác càng tốt",
+    "contextual": "Không có đáp án đúng"
+  },
+  "timingBothOut": "Cả hai đang ở giai đoạn bày việc ra bên ngoài. Hợp để cùng bắt đầu điều gì đó, nhưng vì cả hai đều bận nên ngày gặp nhau sẽ ít đi. Hãy định trước ngày gặp trong tuần.",
+  "timingBothIn": "Cả hai đang ở giai đoạn lặng lẽ vun nền. Không bày ra việc gì lớn, thời gian ở bên nhau nhiều hơn nên là lúc tốt để tình cảm sâu thêm.",
+  "timingMixed": "{moving} đang ở giai đoạn bày việc ra bên ngoài, còn {settling} đang ở giai đoạn vun vén bên trong. Một người hẹn hò nhiều lên, một người lại muốn về nhà sớm. Biết rằng {settling} không phải nguội lạnh mà chỉ đang ở giai đoạn như vậy thì sẽ bớt buồn lòng.",
+  "pair": "{a} và {b}",
+  "sharedConflict": "Màu may mắn của người này lại là màu cần tránh của người kia. Hôm hai bạn cùng ra ngoài, hãy chọn theo màu {color}.",
+  "sharedOk": "Dùng màu của cả hai cùng lúc cũng không sao. Vào ngày quan trọng, mỗi người khoác một món màu của mình là được."
+}

@@ -1,0 +1,141 @@
+{
+  "copy": {
+    "A": {
+      "positive": {
+        "title": "Tính cách bẩm sinh",
+        "headline": "Có mặt là bầu không khí thay đổi.",
+        "copy": "Là người mở lời trước và giơ tay trước. Ngồi một tiếng trong cuộc họp im ắng lại khiến bạn cạn sức.",
+        "points": [
+          "Ở buổi gặp đầu, người phá tan khoảng lặng ngượng ngùng thường là bạn.",
+          "Chưa nghĩ xong thì lời đã ra khỏi miệng.",
+          "Ở một mình nhiều ngày là thấy rõ uể oải.",
+          "Hay bị nói là cảm xúc hiện hết lên mặt.",
+          "Hay làm liều trước rồi mất cả cuối tuần để thu dọn."
+        ]
+      },
+      "negative": {
+        "title": "Tính cách bẩm sinh",
+        "headline": "Phải sắp xếp xong trong đầu mới chịu mở lời.",
+        "copy": "Trong nhóm chat thì im lặng, nhưng nhắn riêng lại nhận được tin trả lời dài. Chuyện chưa kiểm chứng thì hiếm khi nói ra.",
+        "points": [
+          "Tối hôm gặp nhiều người thì đặc biệt rã rời.",
+          "Chưa có kết luận thì ít khi nêu ý kiến.",
+          "Phải có thời gian một mình mới có sức gặp người tiếp.",
+          "Chắc cũng từng bị nói là khó đoán.",
+          "Đã quyết điều gì thì người xung quanh nói gì cũng khó đổi."
+        ]
+      }
+    },
+    "B": {
+      "positive": {
+        "title": "Tài lộc",
+        "headline": "Lộc đến từ xoay vòng chứ không phải từ giữ khư khư.",
+        "copy": "Tiền hay dồn về một lúc rồi thưa hẳn một thời gian. Để yên trong tài khoản thì rò đi đâu mất, phải đưa vào những việc xoay vòng như nghề phụ hay buôn bán mới sinh sôi.",
+        "points": [
+          "Chỉ một đồng lương thì lúc nào cũng thấy thiếu thiếu.",
+          "Những việc quay vòng nhanh như bán đồ cũ hay làm thêm lại giúp bạn có tiền trong tay.",
+          "Tháng có thưởng thì mua món lớn, rồi ba tháng sau đó thắt lưng buộc bụng, cứ lặp đi lặp lại.",
+          "Chỉ cần hạ các khoản cố định như tiền nhà hay phí đăng ký là nỗi lo giảm đi một nửa.",
+          "Ngày tiền về mà định sẵn chỗ tiêu thì số còn lại khác hẳn."
+        ]
+      },
+      "negative": {
+        "title": "Tài lộc",
+        "headline": "Tiền gom chậm nhưng đã vào thì khó ra.",
+        "copy": "Tài không tiêu còn giỏi hơn tài kiếm. Người khác đi du lịch thì bạn gửi tiết kiệm, đến tầm bốn mươi thì khoảng cách đó hiện rõ.",
+        "points": [
+          "Tiền về vào ngày cố định như ngày lương thì phán đoán chính xác nhất.",
+          "Hợp với các sản phẩm chậm như gửi tiết kiệm hay lương hưu.",
+          "Nghe đồn ai cũng kiếm được rồi mới nhảy vào thì thường là mua đúng đỉnh.",
+          "Có việc phải chi khoản lớn đột xuất thì cũng thường có sẵn khoản để riêng.",
+          "Qua bốn mươi mà ngồi lại so, khoảng cách tiền tiết kiệm với bạn cùng tuổi thấy rõ."
+        ]
+      }
+    },
+    "C": {
+      "positive": {
+        "title": "Tình duyên",
+        "headline": "Đã để ý là yêu nhanh.",
+        "copy": "Thích ai thì chỉ một tuần đã kể hết chuyện lòng. Tầm ba tháng sau, người bắt đầu trả lời tin nhắn chậm cũng thường là bạn.",
+        "points": [
+          "Mới quen chưa bao lâu đã trao đi rất nhiều.",
+          "Dốc hết sức lúc tìm hiểu, đến khi thành đôi thì liên lạc lại thưa đi.",
+          "Hợp với kiểu yêu cùng đi du lịch, cùng bắt tay làm chuyện gì đó.",
+          "Nhanh chán, nhưng bùng cháy lại cũng nhanh.",
+          "Với người cứ hỏi đi đâu, làm gì từng chút thì khó đi lâu."
+        ]
+      },
+      "negative": {
+        "title": "Tình duyên",
+        "headline": "Mở lòng chậm, nhưng đã mở thì khó đóng.",
+        "copy": "Mấy tháng đầu dễ bị chê là hờ hững. Qua giai đoạn đó rồi thì yêu kiểu chăm lo như người nhà.",
+        "points": [
+          "Rất hay từ bạn bè thành người yêu.",
+          "Mất nhiều thời gian mới tỏ tình trước.",
+          "Hay dồn những điều tủi thân rồi nói ra một lần.",
+          "Thể hiện tình cảm bằng việc lo từng bữa ăn hơn là chờ ngày kỷ niệm.",
+          "Gặp người hay nói lời yêu thương thì mới thấy thoải mái."
+        ]
+      }
+    },
+    "D": {
+      "positive": {
+        "title": "Sự nghiệp",
+        "headline": "Càng mở rộng việc mình làm càng thuận.",
+        "copy": "Cơ hội đến từ nhiều hướng hơn là đào mãi một giếng. Làm mãi một việc thì tay cứng lại, còn tháng đầu chuyển bộ phận hay nhận việc mới lại là lúc bạn làm tốt nhất.",
+        "points": [
+          "Dù đổi việc vài lần, hồ sơ vẫn trông đẹp.",
+          "Sự nghiệp đi lên theo từng bậc nhảy hơn là một đường thẳng.",
+          "Được giao việc khởi đầu một thứ mới là hào hứng.",
+          "Ở việc ngày nào cũng lật cùng một loại giấy tờ thì không được đánh giá đúng công sức.",
+          "Cơ hội đến sớm ở những việc có nhiều người và thông tin qua lại."
+        ]
+      },
+      "negative": {
+        "title": "Sự nghiệp",
+        "headline": "Càng đào sâu một giếng càng khó ai thay được bạn.",
+        "copy": "Thời gian tích lũy ở một lĩnh vực chính là vũ khí. Đụng mỗi chỗ một ít thì chẳng còn lại gì, ở lâu một nơi thì giá trị bản thân tăng lên.",
+        "points": [
+          "Chỉ cần trụ ba năm là tên bạn bắt đầu được nhắc đến trong nghề.",
+          "Những thứ chứng minh được như chứng chỉ hay kinh nghiệm là sức mạnh khi đàm phán lương.",
+          "Chuyển chỗ thường xuyên thì phần lớn là thiệt.",
+          "Được công nhận nhanh ở nơi đánh giá bằng kết quả hơn là lời nói.",
+          "Việc mình thức trắng làm xong bị trưởng nhóm đưa vào báo cáo của họ, bạn cũng thường chẳng nói gì."
+        ]
+      }
+    },
+    "E": {
+      "positive": {
+        "title": "Dòng vận",
+        "headline": "Nở muộn nhưng bền lâu.",
+        "copy": "Tầm ba mươi tuổi, thấy mình chậm hơn bạn bè nên sốt ruột. Nhưng qua bốn mươi ngồi lại mới thấy chỗ đứng của mình vững hơn cả những người từng đi trước.",
+        "points": [
+          "Có chỗ đứng muộn hơn bạn cùng tuổi vài năm.",
+          "Lúc đầu nóng vội mà đổi hướng đột ngột mới là thiệt lớn nhất.",
+          "Sẽ có lúc những gì tích lũy bỗng có giá cùng một lúc.",
+          "Lựa chọn ở tuổi bốn mươi thay đổi rất nhiều những năm về sau.",
+          "Việc bắt đầu muộn lại thường cho kết quả tốt."
+        ]
+      },
+      "negative": {
+        "title": "Dòng vận",
+        "headline": "Vận có cơ hội từ sớm.",
+        "copy": "Từ tuổi hai mươi đã định được hướng đi. Có chỗ đứng sớm hơn bạn cùng tuổi, rồi giữa chừng trải qua một giai đoạn chững lại khá rõ.",
+        "points": [
+          "Người khác còn đang chuẩn bị xin việc thì bạn thường đã đi làm rồi.",
+          "Quan trọng là giữ được dòng chảy bắt được từ sớm trong bao lâu.",
+          "Coi giai đoạn chững lại là thất bại thì thiệt hại càng lớn.",
+          "Thứ đến sớm cũng dễ mất sớm.",
+          "Cuối tuổi ba mươi mà chỉnh đốn lại một lần thì về sau nhẹ nhàng."
+        ]
+      }
+    }
+  },
+  "nuance": {
+    "A": "Mỗi nơi lại thành một người khác. Kiểu đồng nghiệp bảo bạn hoạt bát, còn người nhà lại bảo bạn ít nói.",
+    "B": "Riêng chuyện tiền thì mỗi giai đoạn lại phán đoán rất khác. Kiểu năm ngoái còn chắt bóp, năm nay đã chi mạnh tay.",
+    "C": "Tốc độ yêu hoàn toàn khác tùy người. Người quen qua mai mối thì một tháng đã thành đôi, còn với người bạn quen lâu thì mấy năm vẫn không dám nói.",
+    "D": "Mong muốn trong công việc không chốt được một hướng. Vừa muốn ổn định vừa muốn việc mới, nên đứng trước lời mời đổi việc thì đắn đo rất lâu.",
+    "E": "Thời thuận lợi không dồn về một lúc. Nên xem như vận lên xuống cách nhau vài năm mà lên kế hoạch."
+  }
+}

@@ -1,0 +1,398 @@
+{
+  "A1": {
+    "about": "Melihat apakah energimu mengalir ke luar atau menumpuk di dalam.",
+    "positive": {
+      "headline": "Kalau ada kamu, terasa. Kalau tidak ada, lebih terasa lagi.",
+      "points": [
+        "Habis ramai-ramai mengobrol dengan banyak orang, kamu malah jadi bertenaga.",
+        "Jumat malam tanpa janji adalah malam paling membosankan buatmu.",
+        "Saat masuk ruangan, kehadiranmu terasa lebih dulu daripada penjelasanmu."
+      ]
+    },
+    "negative": {
+      "headline": "Kamu mengisi diri dari dalam dulu, lalu mengeluarkan seperlunya saja.",
+      "points": [
+        "Dua hari berturut-turut ada janji saja sudah bikin capek.",
+        "Meski sedikit bicara, kamu mendengarkan seluruh obrolan.",
+        "Satu hari di akhir pekan sengaja kamu biarkan kosong tanpa janji."
+      ]
+    },
+    "splitTitle": "Terkuras setelah bertemu orang",
+    "split": "Di acara kumpul-kumpul kamu yang paling banyak tertawa, tapi sampai rumah cuma rebahan tanpa melihat HP."
+  },
+  "A2": {
+    "about": "Melihat apakah kamu bergerak duluan saat ada kesempatan, atau mengamati dulu baru masuk.",
+    "positive": {
+      "headline": "Tanganmu bergerak lebih dulu daripada pikiranmu.",
+      "points": [
+        "Mulai saja dulu, caranya dicari sambil jalan.",
+        "Kalau melihat ada yang kosong, kamu langsung mengisi tanpa disuruh.",
+        "Saat yang lain masih menulis notulen rapat, kamu sudah menelepon ke sana kemari."
+      ]
+    },
+    "negative": {
+      "headline": "Kamu bergerak setelah cukup mengamati.",
+      "points": [
+        "Saat semua orang terjun, kamu melihat jalannya dari satu langkah di belakang.",
+        "Begitu paham polanya, kamu masuk dengan tepat.",
+        "Kadang kamu ketinggalan karena masuk terlambat, tapi jarang rugi karena salah masuk."
+      ]
+    },
+    "splitTitle": "Tempat yang akrab dan tempat yang asing",
+    "split": "Di tempat yang kamu kenal baik, kamu tampil duluan. Di tempat asing, kamu mengamati sampai akhir."
+  },
+  "A3": {
+    "about": "Melihat apakah kamu suka berpindah ke hal baru atau menggali dalam di satu tempat.",
+    "positive": {
+      "headline": "Terlalu lama di tempat yang sama bikin kamu layu.",
+      "points": [
+        "Saat lingkungan berganti, kerjamu malah makin cepat.",
+        "Habis pindah rumah atau pindah kerja, wajahmu langsung lebih cerah.",
+        "Begitu mulai merasa bosan, pekerjaanmu benar-benar mulai berantakan."
+      ]
+    },
+    "negative": {
+      "headline": "Makin lama di satu tempat, kamu makin kokoh.",
+      "points": [
+        "Di lingkungan yang sering berubah, separuh kemampuanmu pun tidak keluar.",
+        "Waktu yang kamu habiskan di satu tempat langsung jadi senjatamu.",
+        "Kadang kamu melewatkan waktu yang tepat untuk pergi, lalu bertahan setahun lagi."
+      ]
+    },
+    "splitTitle": "Pergi atau bertahan",
+    "split": "Keinginan untuk pergi dan keinginan untuk bertahan selalu ada bersamaan. Lalu setiap beberapa tahun sekali, kamu membuat langkah besar."
+  },
+  "A4": {
+    "about": "Melihat apakah kamu langsung mengungkapkan perasaan atau menatanya dulu di dalam.",
+    "positive": {
+      "headline": "Suka atau tidak suka, wajahmu yang bicara duluan.",
+      "points": [
+        "Mau disembunyikan pun tetap kelihatan, jadi lebih baik diucapkan saja.",
+        "Kamu tidak pendendam, tapi kata-kata yang keluar spontan bisa menusuk.",
+        "Kamu mungkin belum pernah dibilang susah ditebak."
+      ]
+    },
+    "negative": {
+      "headline": "Kamu menata perasaan di dalam dulu, baru mengungkapkannya.",
+      "points": [
+        "Meski wajahmu datar, di dalam kamu merasakan semuanya.",
+        "Kamu sering memendam lalu mengatakannya sekaligus.",
+        "Kalau didesak sebelum perasaanmu tertata, kamu malah makin tertutup."
+      ]
+    },
+    "splitTitle": "Makin dekat, makin blak-blakan",
+    "split": "Di luar kamu kalem, tapi ke orang terdekat kamu bicara apa adanya."
+  },
+  "B1": {
+    "about": "Melihat apakah uangmu masuk dengan teratur atau kadang menumpuk kadang kosong.",
+    "positive": {
+      "headline": "Penghasilan dari satu sumber saja tidak pernah bikin kamu puas.",
+      "points": [
+        "Kerjaan sepulang kantor atau di akhir pekan justru lebih menghasilkan.",
+        "Sering sebulan longgar, bulan berikutnya pas-pasan.",
+        "Cukup pangkas pengeluaran bulanan, kamu bisa melewati bulan yang sepi."
+      ]
+    },
+    "negative": {
+      "headline": "Hatimu tenang kalau uang masuk di tanggal yang pasti dengan jumlah yang pasti.",
+      "points": [
+        "Kalau pemasukan naik-turun, keputusanmu ikut goyah.",
+        "Hasilmu datang dari pemasukan yang rutin, bukan dari sekali untung besar.",
+        "Paling cocok memutar uang sedikit demi sedikit di atas gaji tetap."
+      ]
+    },
+    "splitTitle": "Antara gaji dan penghasilan sampingan",
+    "split": "Kamu butuh gaji tetap, tapi juga butuh uang yang diputar terpisah supaya tenang. Paling stabil saat tetap bekerja kantoran sambil punya satu kerja sampingan di akhir pekan."
+  },
+  "B2": {
+    "about": "Melihat apakah uang yang masuk kamu simpan atau kamu putar supaya tumbuh.",
+    "positive": {
+      "headline": "Uangmu tumbuh kalau diputar, bukan didiamkan.",
+      "points": [
+        "Kalau didiamkan di rekening, entah kenapa bocor ke mana-mana.",
+        "Kamu pandai mengikuti arus: yang keluar, masuk lagi.",
+        "Sering menyesal di pagi hari atas barang yang dimasukkan ke keranjang belanja dini hari."
+      ]
+    },
+    "negative": {
+      "headline": "Uang yang sudah kamu pegang jarang kamu lepas.",
+      "points": [
+        "Uang yang masuk jarang sekali keluar lagi.",
+        "Meski kelihatan lambat mengumpulkan, pada akhirnya kamulah yang punya sisa.",
+        "Kalau tergoda omongan 'uang harus diputar' lalu ikut masuk, biasanya kamu rugi."
+      ]
+    },
+    "splitTitle": "Saat menabung dan saat belanja",
+    "split": "Tiga bulan berhemat sampai uang kopi pun dihitung, lalu habis dalam sekali liburan."
+  },
+  "B3": {
+    "about": "Melihat apakah kamu berani ambil risiko atau lebih memilih menjaga modal.",
+    "positive": {
+      "headline": "Menaruh uang di tempat aman bikin kamu gerah.",
+      "points": [
+        "Meski peluangnya kecil, matamu tertuju ke peluang untung besar.",
+        "Uangmu baru tersisa kalau ada bagian yang kamu sisihkan duluan di hari gajian.",
+        "Kalau batas uang yang boleh hilang sudah ditentukan, kamu tidak akan terluka parah."
+      ]
+    },
+    "negative": {
+      "headline": "Hasilmu datang dari menjaga modal.",
+      "points": [
+        "Produk yang menjanjikan uang cepat berlipat biasanya berakhir rugi.",
+        "Kalau ditaruh di tempat yang lambat tapi jelas, hasilnya pelan-pelan berlipat sendiri.",
+        "Hatimu baru tenang setelah mendengar kata 'modal terjamin'."
+      ]
+    },
+    "splitTitle": "Sesekali nekat besar",
+    "split": "Biasanya cuma menabung rutin, lalu kira-kira setahun sekali nekat mengeluarkan uang besar."
+  },
+  "B4": {
+    "about": "Melihat apakah uang menghampirimu sejak awal atau belakangan.",
+    "positive": {
+      "headline": "Uang datang terlambat, tapi datang besar.",
+      "points": [
+        "Isi rekeningmu di umur dua puluh lima bukan ukuran dirimu.",
+        "Lewat umur empat puluh, jarak kekayaanmu dengan teman sebaya melebar.",
+        "Mengejar uang besar sebelum umur tiga puluh sering malah membuatnya makin lambat."
+      ]
+    },
+    "negative": {
+      "headline": "Uang sudah menghampirimu sejak awal.",
+      "points": [
+        "Kamu lepas dari tanggungan orang tua dan mandiri lebih cepat dari teman sebaya.",
+        "Yang kamu tabung sedikit demi sedikit sejak gaji pertama jadi modal lumayan di sekitar umur tiga puluh.",
+        "Cukup berhati-hati agar uang yang didapat lebih awal tidak habis dalam sekali jalan."
+      ]
+    },
+    "splitTitle": "Dua kali masa panen uang",
+    "split": "Uang tidak datang sekaligus. Sekali di akhir usia dua puluhan, lalu sekali lagi di usia empat puluhan."
+  },
+  "C1": {
+    "about": "Melihat seberapa cepat kamu jatuh hati pada seseorang.",
+    "positive": {
+      "headline": "Begitu hati tertarik, lajunya cepat.",
+      "points": [
+        "Di pertemuan kedua kamu sudah cerita soal keluarga.",
+        "Rasa sukamu terlalu kentara sampai teman-teman menyadarinya duluan.",
+        "Secepat memanas, secepat itu pula mendingin."
+      ]
+    },
+    "negative": {
+      "headline": "Kamu butuh waktu lama untuk membuka hati.",
+      "points": [
+        "Kamu lebih cocok dengan orang yang sudah lama dikenal daripada kenalan baru dari teman.",
+        "Di awal kamu terlihat dingin, jadi sering disalahpahami.",
+        "Sebelum yakin, kamu hemat mengucapkan kata suka."
+      ]
+    },
+    "splitTitle": "Kecepatan cinta yang beda tiap orang",
+    "split": "Ke seseorang hatimu bisa tertarik sejak hari pertama, tapi ke orang lain, bertahun-tahun kenal pun tetap sama saja."
+  },
+  "C2": {
+    "about": "Melihat apakah kamu menghadapi atau menghindari pertengkaran.",
+    "positive": {
+      "headline": "Kalau ada masalah, kamu langsung membicarakannya saat itu juga.",
+      "points": [
+        "Kalau dipendam, kamu tidak bisa tidur.",
+        "Setelah dibicarakan, masalahnya memang cenderung selesai.",
+        "Bagi pasangan yang suka menghindar, caramu ini terasa seperti menyudutkan."
+      ]
+    },
+    "negative": {
+      "headline": "Daripada beradu, kamu mundur selangkah dan memberi waktu.",
+      "points": [
+        "Kamu tahu kalau dibicarakan saat itu juga, masalahnya malah makin kusut.",
+        "Sabar dan sabar, lalu meledak sekaligus di hari yang tidak terduga.",
+        "Pasanganmu sering tidak sadar kalau kamu sudah menahan diri."
+      ]
+    },
+    "splitTitle": "Kepada siapa menahan, kepada siapa meledak",
+    "split": "Di depan orang yang penting kamu menahan diri, lalu malah meledak ke orang yang kurang penting."
+  },
+  "C3": {
+    "about": "Melihat apakah hubunganmu awet panjang atau singkat tapi membara.",
+    "positive": {
+      "headline": "Membara kuat, tapi cenderung singkat.",
+      "points": [
+        "Masa jenuh datang cepat, tapi pulihnya juga cepat.",
+        "Hubunganmu hidup kalau tiap akhir pekan pergi ke tempat baru.",
+        "Kalau hubungan yang tenang berlangsung lama, kamu yang duluan merasa sesak."
+      ]
+    },
+    "negative": {
+      "headline": "Sekali mapan, hubunganmu awet.",
+      "points": [
+        "Makin banyak waktu yang dilalui bersama, makin kuat ikatanmu.",
+        "Kamu lebih ingat jadwal ke dokter daripada hari ulang tahun.",
+        "Kamu butuh waktu lebih lama dari orang lain untuk melepaskan hubungan yang sudah berakhir."
+      ]
+    },
+    "splitTitle": "Bisa awet, bisa singkat",
+    "split": "Kamu punya teman yang sudah sepuluh tahun bersama, tapi juga pernah pacaran yang berakhir dalam sebulan."
+  },
+  "C4": {
+    "about": "Melihat apakah kamu nyaman kalau selalu dekat atau kalau ada jarak.",
+    "positive": {
+      "headline": "Hubunganmu hidup kalau masing-masing punya waktu sendiri.",
+      "points": [
+        "Diajak video call tiap hari bikin kamu sesak.",
+        "Beberapa hari jarang menghubungi bukan berarti hatimu mendingin.",
+        "Kamu awet dengan pasangan yang tidak mengusik waktu sendirimu."
+      ]
+    },
+    "negative": {
+      "headline": "Kamu merasa tenang kalau selalu dekat.",
+      "points": [
+        "Kalau balasannya lama, kamu jadi meragukan hubungan itu sendiri.",
+        "Kamu merasa disayang sebanyak waktu yang dihabiskan bersama.",
+        "Di depan pasangan yang menjaga jarak, kamu gampang goyah."
+      ]
+    },
+    "splitTitle": "Kadang ingin menempel, kadang ingin sendiri",
+    "split": "Ada minggu kamu ingin bertemu tiap hari, ada minggu kamu tidak ingin dihubungi sama sekali. Keduanya datang bergantian."
+  },
+  "D1": {
+    "about": "Melihat apakah kamu lebih berkembang di dalam organisasi atau di luarnya.",
+    "positive": {
+      "headline": "Kamu paling hebat saat menjalankan sendiri tanpa campur tangan orang lain.",
+      "points": [
+        "Kalau jam kantor dan laporan terlalu ketat, kemampuanmu tinggal separuh.",
+        "Kamu diakui di tempat yang hanya menilai hasil.",
+        "Pekerjaan yang dijalankan sendiri, seperti freelance atau kerja dari rumah, cocok untukmu."
+      ]
+    },
+    "negative": {
+      "headline": "Kekuatanmu keluar di perusahaan yang strukturnya jelas.",
+      "points": [
+        "Kalau harus menanggung semuanya sendiri, kamu cepat lelah.",
+        "Kamu cepat berkembang saat tugasmu jelas.",
+        "Makin lama di satu perusahaan, makin baik perlakuan yang kamu terima."
+      ]
+    },
+    "splitTitle": "Pemain tunggal di dalam tim",
+    "split": "Kamu nyaman kalau tetap jadi bagian tim, tapi pekerjaanmu sendiri kamu jalankan dengan caramu."
+  },
+  "D2": {
+    "about": "Melihat apakah kamu menggali satu bidang atau melebar ke banyak arah.",
+    "positive": {
+      "headline": "Peluangmu datang kalau kamu membuka banyak cabang.",
+      "points": [
+        "Kalau terlalu lama mengerjakan satu hal, kamu lelah dan hasilnya pun tidak muncul.",
+        "Gajimu sering melonjak saat kamu melompat ke bidang lain.",
+        "Kadang saat membantu tim sebelah, kamu malah lebih diakui di sana."
+      ]
+    },
+    "negative": {
+      "headline": "Kamu dihargai kalau menggali satu hal dalam-dalam.",
+      "points": [
+        "Mengerjakan banyak hal secara dangkal tidak meninggalkan apa-apa.",
+        "Pada akhirnya pekerjaan akan mengalir ke orang yang lama menekuni satu bidang.",
+        "Kalau orang mulai bilang 'Soal itu, tanya dia saja', berarti posisimu sudah kokoh."
+      ]
+    },
+    "splitTitle": "Menggali dulu, baru melebar",
+    "split": "Urutan yang cocok untukmu: gali satu bidang dalam-dalam, lalu bawa itu untuk melebar ke samping."
+  },
+  "D3": {
+    "about": "Melihat apakah kamu dinilai dari hasil kerja atau dari reputasi.",
+    "positive": {
+      "headline": "Makin sering kamu dibicarakan orang, makin lancar jalanmu.",
+      "points": [
+        "Kalau cuma memegang pekerjaan yang tidak terlihat, hasil kerjamu tenggelam.",
+        "Pandai bicara dan mengungkapkan diri langsung jadi prestasimu.",
+        "Begitu beredar omongan 'Kerjanya bagus', gajimu ikut naik."
+      ]
+    },
+    "negative": {
+      "headline": "Kamu diakui lewat apa yang berhasil kamu kerjakan, bukan lewat tampilan.",
+      "points": [
+        "Di tempat yang mengharuskan pandai membungkus diri, kamu rugi.",
+        "Kamu cepat diakui di tempat yang membuktikan lewat angka.",
+        "Karena tidak suka pamer, kadang penilaian untukmu tidak sebanding dengan kerjamu."
+      ]
+    },
+    "splitTitle": "Penilaian yang melonjak begitu dikenal",
+    "split": "Kamu canggung mempromosikan diri, tapi sekali dikenal, penilaian terhadapmu langsung melonjak."
+  },
+  "D4": {
+    "about": "Melihat apakah kamu makin kuat di posisi yang penuh tekanan atau di posisi yang longgar.",
+    "positive": {
+      "headline": "Makin terdesak, makin fokus.",
+      "points": [
+        "Tanpa tenggat, pekerjaanmu tidak kunjung dimulai.",
+        "Saat ada urusan mendadak, penilaianmu justru paling tajam.",
+        "Di bulan yang penuh tenggat, jaga tidurmu dulu supaya bisa bertahan lama."
+      ]
+    },
+    "negative": {
+      "headline": "Kamu baru bisa bekerja dengan baik kalau diberi ruang.",
+      "points": [
+        "Kalau atasan terus mendesak, tanganmu jadi kaku.",
+        "Kalau diberi waktu cukup, hasilmu melebihi harapan.",
+        "Menghindari kantor yang bikin sesak adalah pilihan yang menguntungkan."
+      ]
+    },
+    "splitTitle": "Tekanan waktu dan tekanan orang",
+    "split": "Kamu kuat menghadapi tekanan tenggat, tapi lemah menghadapi tekanan dari orang."
+  },
+  "E1": {
+    "about": "Melihat apakah kekuatan hidupmu ada di awal atau di akhir.",
+    "positive": {
+      "headline": "Masa jayamu ada di belakang.",
+      "points": [
+        "Hal yang tidak berjalan di usia dua puluhan nanti jadi pupuk.",
+        "Lewat usia empat puluhan, bentuk hidupmu berubah drastis.",
+        "Hal yang kamu tinggalkan terlalu cepat karena merasa tidak akan berhasil jadi hal yang paling disayangkan."
+      ]
+    },
+    "negative": {
+      "headline": "Kamu mapan di usia muda.",
+      "points": [
+        "Sekitar umur dua puluh lima, bidangmu sudah jelas.",
+        "Karena naik dengan cepat, akan ada masa di tengah jalan untuk menarik napas sejenak."
+      ]
+    },
+    "splitTitle": "Masa jaya yang datang dua kali",
+    "split": "Sekali di sekitar umur tiga puluh, lalu sekali lagi di sekitar umur lima puluh, jalanmu terbuka lebar."
+  },
+  "E2": {
+    "about": "Melihat apakah tahun ini tahun untuk melaju atau tahun untuk memantapkan.",
+    "positive": {
+      "headline": "Tahun ini boleh memulai banyak hal.",
+      "points": [
+        "Waktu yang pas untuk mengeluarkan hal yang lama tertunda.",
+        "Peluang lebih terbuka saat kamu bertemu orang dan memulai sesuatu.",
+        "Kalau tidak bergerak sekarang, kamu harus menunggu lama untuk kesempatan berikutnya."
+      ]
+    },
+    "negative": {
+      "headline": "Tahun ini tahun untuk memantapkan, bukan melebarkan.",
+      "points": [
+        "Hal yang baru dimulai sulit membuahkan hasil.",
+        "Kalau dipakai untuk merapikan dan mengisi, tahun depan jadi lebih mudah.",
+        "Yang paling perlu diwaspadai tahun ini adalah terburu-buru karena tidak sabar."
+      ]
+    },
+    "splitTitle": "Tahun ini, kerja dan orang beda arah",
+    "split": "Tahun ini urusan kerja boleh dimulai, tapi soal orang, lebih baik rawat yang sudah ada daripada menambah yang baru."
+  },
+  "E3": {
+    "about": "Melihat apakah sekarang waktunya melebar ke luar atau mengisi ke dalam.",
+    "positive": {
+      "headline": "Sekarang waktunya keluar.",
+      "points": [
+        "Peluang muncul dari orang baru dan tempat baru.",
+        "Kalau cuma di rumah, masa ini lewat begitu saja."
+      ]
+    },
+    "negative": {
+      "headline": "Sekarang waktunya mengisi ke dalam.",
+      "points": [
+        "Masa yang baik untuk mengembangkan kemampuan dan tabunganmu.",
+        "Kalau memaksakan diri melebar, beberapa tahun ke depan jadi berat."
+      ]
+    },
+    "splitTitle": "Yang dilebarkan dan yang dijaga",
+    "split": "Kamu perlu menilai tiap bidang secara terpisah, misalnya pekerjaan dilebarkan tapi uang dijaga. Kalau semuanya dimulai atau semuanya ditutup, hasilnya meleset."
+  }
+}

@@ -90,10 +90,20 @@ function gradeOf(score: number, locale: Locale): string {
  * 동물 이름이 이름 맨 끝 낱말이라는 가정은 한국어 이름 짓기에서 나온다.
  * 다른 언어 이름은 어순이 달라서 그 언어의 이름을 지을 때 함께 맞춘다.
  */
+/**
+ * 궁합 제목에 유형 이름의 어디를 쓰는지. 한국어·영어·아랍어는 마지막 낱말이
+ * 동물이라 '매와 사자'가 된다(아랍어 이름은 'عين الصقر'처럼 동물이 끝에 오게 지었다).
+ * 인도네시아어·베트남어는 명사가 앞에 와서 마지막 낱말이 꾸밈말이거나('Elang Awan')
+ * 동물 이름의 한 음절이다('Chim Khách'). 그래서 이름 전체를 쓴다. 띄어 쓰지 않는
+ * 일본어·중국어·태국어는 어느 쪽이든 이름 전체가 된다.
+ */
+const WHOLE_NAME_TITLE = new Set<Locale>(["id", "vi"]);
+
 export function combineTitle(a: string, b: string, locale: Locale): string {
   const t = pack(locale).match;
-  const nounA = a.split(/\s+/).at(-1) ?? a;
-  const nounB = b.split(/\s+/).at(-1) ?? b;
+  const whole = WHOLE_NAME_TITLE.has(locale);
+  const nounA = whole ? a : (a.split(/\s+/).at(-1) ?? a);
+  const nounB = whole ? b : (b.split(/\s+/).at(-1) ?? b);
   return nounA === nounB
     ? fmt(t.combineSame, { a: nounA })
     : fmt(t.combinePair, { a: nounA, b: nounB });

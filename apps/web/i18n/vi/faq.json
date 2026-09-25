@@ -1,0 +1,30 @@
+[
+  {
+    "q": "Khác gì so với xem vận bằng một cách?",
+    "a": "Trang Tứ Trụ thì chỉ xem bằng Tứ Trụ, trang cung hoàng đạo thì chỉ xem bằng cung hoàng đạo. Mỗi cách giỏi một thứ riêng, nên chỉ xem một cách thì sẽ bỏ sót. CROSSFATE tính cùng lúc bốn cách Tứ Trụ, chiêm tinh Thái, chiêm tinh phương Tây và Thần số học rồi đặt chồng lên nhau. Cả bốn cùng nói một điều thì đó là khuynh hướng rõ ràng, còn nói khác nhau thì đó là mặt thay đổi tùy hoàn cảnh."
+  },
+  {
+    "q": "Có thật là miễn phí không?",
+    "a": "Phần vận của bạn là miễn phí. Không cần đăng ký, chỉ cần nhập ngày sinh là xem được ngay. Chỉ có hai thứ thu phí: luận giải hợp đôi của hai người và báo cáo chi tiết dòng vận cuộc đời, mỗi thứ ₩1.000."
+  },
+  {
+    "q": "Không biết giờ sinh thì có xem được không?",
+    "a": "Vẫn xem được. Chỉ có hai thứ phải biết giờ mới ra: trụ giờ trong Tứ Trụ và Cung Mọc trong chiêm tinh phương Tây. Nếu bạn không nhập giờ, chúng tôi bỏ hai phần đó và ghi rõ trên màn hình những gì còn thiếu."
+  },
+  {
+    "q": "Vì sao lại hỏi giới tính?",
+    "a": "Trong Tứ Trụ, dòng vận đổi theo từng chặng mười năm gọi là Đại Vận. Đại Vận đi theo chiều ngược nhau ở nam và nữ. Nam sinh năm dương và nữ sinh năm âm thì đi thuận, ngược lại thì đi nghịch. Vì vậy không biết giới tính thì không tính được Đại Vận. Nếu không muốn nêu, bạn có thể không chọn. Khi đó chúng tôi xem phần còn lại, bỏ qua Đại Vận."
+  },
+  {
+    "q": "Có nhập được ngày sinh âm lịch không?",
+    "a": "Được. Ở màn hình nhập, bạn chọn Âm lịch. Nếu sinh vào tháng nhuận, hãy chọn thêm ô tháng nhuận. Ngày âm lịch bạn nhập sẽ được đổi sang dương lịch để tính. Nếu nơi sinh là Việt Nam, chúng tôi đổi theo âm lịch Việt Nam (từ năm 1968 tính theo giờ UTC+7). Vì tự tính thời điểm trăng mới và tiết khí để đổi ngày, chúng tôi xử lý được khoảng thời gian rộng hơn cách tra bảng chuyển đổi."
+  },
+  {
+    "q": "Có thể gửi link kết quả cho người khác không?",
+    "a": "Được. Địa chỉ kết quả không chứa ngày sinh. Đó là một địa chỉ ngắn tạo ngẫu nhiên, nên người nhận link không thể nhìn địa chỉ mà đoán ra ngày sinh của bạn. Màn hình kết quả cá nhân cũng không hiện trên công cụ tìm kiếm."
+  },
+  {
+    "q": "Độ chính xác đến đâu?",
+    "a": "Đây là nội dung mang tính giải trí. Chính chúng tôi cũng không thể chứng minh bói toán đúng hay sai. Thay vào đó, trên màn hình chúng tôi ghi rõ mỗi phần luận giải xuất phát từ cách giải truyền thống nào. Ở mỗi kết quả, mở mục “Vì sao ra kết luận này?” là thấy căn cứ."
+  }
+]

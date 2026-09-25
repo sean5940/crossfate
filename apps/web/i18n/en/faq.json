@@ -1,0 +1,30 @@
+[
+  {
+    "q": "How is this different from a reading that uses just one system?",
+    "a": "Saju sites read you through Saju only, and horoscope sites through star signs only. Each method has its own strengths, so looking through just one means missing things. Crossfate runs Saju, Thai astrology, Western astrology and Numerology all at once and lays them over each other. When all four say the same thing, it's a strong trait. When they disagree, it's a side of you that comes out differently depending on the situation."
+  },
+  {
+    "q": "Is it really free?",
+    "a": "Your personal reading is free. No sign-up, just enter your date of birth and it's there. There are only two paid options: a compatibility reading for two people and a detailed life timeline report, each ₩1,000."
+  },
+  {
+    "q": "Can I still get a reading if I don't know my time of birth?",
+    "a": "Yes. Only two things need the time: your Saju hour pillar and your Western rising sign. If you leave the time out, we read everything else and note on screen what's missing."
+  },
+  {
+    "q": "Why do you ask for my gender?",
+    "a": "In Saju, the flow of luck that shifts every ten years is called your Luck Pillars. They run in opposite directions for men and women: forward for men born in a yang year and women born in a yin year, and backward for everyone else. So without knowing your gender, we can't calculate them. If you'd rather not say, you don't have to choose. We'll just read everything except the Luck Pillars."
+  },
+  {
+    "q": "Can I enter a lunar calendar birthday?",
+    "a": "Yes. Just choose Lunar on the input screen. If you were born in a leap month (an extra month the lunar calendar adds every few years), check the leap month box too. We convert your lunar date to the solar calendar behind the scenes. Because we calculate new moons and solar terms directly instead of relying on a conversion table, we can handle a wider range of years."
+  },
+  {
+    "q": "Is it OK to send my results link to other people?",
+    "a": "Go ahead. Your date of birth isn't in the results address. It's a short, randomly generated link, so nobody can work out your birthday just by looking at it. Personal results pages don't show up in search engines either."
+  },
+  {
+    "q": "How accurate is it?",
+    "a": "It's meant for fun. We can't prove that fortune-telling works, either. What we do instead is show, right on the page, which traditional interpretation each reading comes from. Open “How did we get here?” under any result to see the reasoning."
+  }
+]

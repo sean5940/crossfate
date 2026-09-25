@@ -1,0 +1,227 @@
+[
+  {
+    "slug": "saju-vs-thai",
+    "left": "saju",
+    "right": "thai",
+    "tagline": "Cùng là truyền thống châu Á mà điểm xuất phát khác nhau",
+    "difference": [
+      "Tứ Trụ dùng cả năm, tháng, ngày, giờ sinh. Kết luận đến từ quan hệ giữa tám chữ của bốn trụ, nên chỉ cần giờ khác đi là nội dung luận giải đã đổi.",
+      "Chiêm tinh Thái chỉ xuất phát từ thứ trong tuần lúc sinh. Khi đã có thứ, các thứ còn lại tự xếp vào tám cung, và mỗi cung phụ trách tiền tài, danh dự hay quan hệ.",
+      "Vì vậy Tứ Trụ chia kết quả rất nhỏ theo từng người, còn chiêm tinh Thái thì những người sinh cùng thứ có chung khung lớn. Tứ Trụ tỉ mỉ, chiêm tinh Thái rõ nét."
+    ],
+    "table": [
+      {
+        "aspect": "Điểm xuất phát",
+        "left": "Năm, tháng, ngày, giờ sinh",
+        "right": "Thứ trong tuần lúc sinh"
+      },
+      {
+        "aspect": "Số khả năng",
+        "left": "Rất nhiều",
+        "right": "Tám khung lớn"
+      },
+      {
+        "aspect": "Sức nặng của giờ sinh",
+        "left": "Đổi nguyên cả trụ giờ",
+        "right": "Chỉ tách ngày và đêm cho thứ Tư"
+      },
+      {
+        "aspect": "Xem thời vận",
+        "left": "Xem dòng vận theo chặng mười năm",
+        "right": "Xem khuynh hướng theo lứa tuổi"
+      },
+      {
+        "aspect": "Lời khuyên thực tế",
+        "left": "Ít",
+        "right": "Màu · hướng · con số"
+      },
+      {
+        "aspect": "Giới tính",
+        "left": "Cần để biết chiều của vận",
+        "right": "Không dùng"
+      }
+    ],
+    "whenLeft": "Khi muốn biết khi nào điều gì sẽ đến. Tứ Trụ là một trong số ít cách nói được theo khoảng tuổi.",
+    "whenRight": "Khi muốn biết tính khí bẩm sinh trong một câu, hoặc khi không biết giờ sinh. Chỉ cần ngày cũng xem được phần lớn.",
+    "together": "Chiêm tinh Thái gom những kết quả Tứ Trụ chia nhỏ vào một khung lớn. Hai bên cùng chỉ về một hướng thì đó là khuynh hướng rõ ràng, còn lệch nhau thì đó là mặt thay đổi tùy hoàn cảnh."
+  },
+  {
+    "slug": "saju-vs-western",
+    "left": "saju",
+    "right": "western",
+    "tagline": "Cả hai cùng xem khoảnh khắc chào đời nhưng chất liệu khác nhau",
+    "difference": [
+      "Tứ Trụ không nhìn trực tiếp lên bầu trời. Nó đổi năm, tháng, ngày, giờ thành ký hiệu Can Chi rồi xét quan hệ giữa các ký hiệu đó. Vị trí các thiên thể không đi vào phép tính.",
+      "Chiêm tinh phương Tây nhìn bầu trời thật. Nó tính bằng góc xem lúc đó Mặt Trời và Mặt Trăng ở đâu, và cung nào đang mọc ở đường chân trời phía đông.",
+      "Vì vậy chiêm tinh phương Tây cần nơi sinh, còn Tứ Trụ thì không. Đường chân trời thay đổi theo vị trí, còn Can Chi thì sinh ở đâu cũng như nhau."
+    ],
+    "table": [
+      {
+        "aspect": "Chất liệu tính toán",
+        "left": "Ký hiệu Can Chi",
+        "right": "Vị trí thiên thể thật"
+      },
+      {
+        "aspect": "Nơi sinh",
+        "left": "Không dùng",
+        "right": "Cần cho Cung Mọc"
+      },
+      {
+        "aspect": "Phân chia lĩnh vực",
+        "left": "Xem riêng tiền bạc · nghề nghiệp · quan hệ",
+        "right": "Xem tính khí và thái độ theo từng lớp"
+      },
+      {
+        "aspect": "Xem thời vận",
+        "left": "Dòng vận chặng mười năm",
+        "right": "Chỉ với phép tính này thì khó"
+      },
+      {
+        "aspect": "Độ quen thuộc",
+        "left": "Phổ biến ở Đông Á",
+        "right": "Nổi tiếng qua cung hoàng đạo"
+      }
+    ],
+    "whenLeft": "Khi muốn xem tách từng lĩnh vực. Có thể phân biệt kiểu tiền bạc thì thuận mà quan hệ lại vướng.",
+    "whenRight": "Khi muốn xem tách vẻ ngoài và nội tâm. Mặt Trời, Mặt Trăng và Cung Mọc mỗi thứ đảm nhận một lớp.",
+    "together": "Tứ Trụ chia theo lĩnh vực, chiêm tinh phương Tây chia theo lớp. Hai cách chia theo hai chiều khác nhau, nên xem cùng lúc là rà được một người theo cả chiều ngang lẫn chiều dọc."
+  },
+  {
+    "slug": "thai-vs-western",
+    "left": "thai",
+    "right": "western",
+    "tagline": "Cả hai cùng xem sao nhưng cách xem khác nhau",
+    "difference": [
+      "Chiêm tinh Thái có gốc từ cách xem sao của Ấn Độ nên là họ hàng xa với chiêm tinh phương Tây. Ở Thái Lan, người ta không đo trực tiếp vị trí các sao mà định hình thành cách giao cho mỗi thứ trong tuần một sao.",
+      "Chiêm tinh phương Tây đến nay vẫn tính góc thật. Sinh cùng ngày mà khác giờ thì Cung Mọc đã khác.",
+      "Vì vậy chiêm tinh Thái chỉ cần ngày là có kết luận, còn chiêm tinh phương Tây càng biết rõ giờ và nơi sinh thì càng sâu."
+    ],
+    "table": [
+      {
+        "aspect": "Cách xử lý các sao",
+        "left": "Giao cho các thứ trong tuần",
+        "right": "Tính góc"
+      },
+      {
+        "aspect": "Thông tin cần có",
+        "left": "Ngày",
+        "right": "Ngày · giờ · nơi sinh"
+      },
+      {
+        "aspect": "Độ rộng của kết quả",
+        "left": "Tám khung lớn",
+        "right": "Tổ hợp của ba yếu tố"
+      },
+      {
+        "aspect": "Lời khuyên thực tế",
+        "left": "Màu · hướng · con số",
+        "right": "Ít"
+      }
+    ],
+    "whenLeft": "Khi muốn có ngay thứ đơn giản để dùng.",
+    "whenRight": "Khi biết chính xác giờ sinh và muốn xem thật chi tiết.",
+    "together": "Chung gốc nên có chỗ trùng nhau. Bên Thái nghiêng về thực tế, bên phương Tây nghiêng về tâm lý. Hai bên cùng nói một điều thì đó là người trong ngoài như một."
+  },
+  {
+    "slug": "saju-vs-numerology",
+    "left": "saju",
+    "right": "numerology",
+    "tagline": "Khác nhau giữa phép tính phức tạp và phép tính đơn giản",
+    "difference": [
+      "Tứ Trụ phải xét quan hệ giữa tám chữ nên phép tính sâu. Cũng nhờ vậy mà kết quả khác nhau theo từng người và xem tách được từng lĩnh vực.",
+      "Thần số học chỉ là cộng các chữ số rồi rút về một chữ số. Phép tính đơn giản, kết quả cũng đơn giản.",
+      "Kết luận của Thần số học chỉ có khoảng chín loại, nên nhiều người nhận cùng một số. Hữu ích để nắm hướng đi lớn của cuộc đời, nhưng căn cứ yếu khi phán đoán chi tiết."
+    ],
+    "table": [
+      {
+        "aspect": "Độ sâu phép tính",
+        "left": "Quan hệ của tám chữ",
+        "right": "Tổng các chữ số"
+      },
+      {
+        "aspect": "Số kết quả",
+        "left": "Rất nhiều",
+        "right": "Khoảng chín loại"
+      },
+      {
+        "aspect": "Phân chia lĩnh vực",
+        "left": "Chia tiền bạc · nghề nghiệp · quan hệ",
+        "right": "Khó chia"
+      },
+      {
+        "aspect": "Thông tin cần có",
+        "left": "Ngày và giờ",
+        "right": "Chỉ ngày"
+      }
+    ],
+    "whenLeft": "Khi muốn biết cụ thể từng lĩnh vực ra sao.",
+    "whenRight": "Khi muốn nắm hướng đi lớn của cuộc đời trong một từ.",
+    "together": "Thần số học nắm hướng lớn, Tứ Trụ lấp đầy bên trong. Ở những hạng mục căn cứ yếu, chúng tôi bỏ Thần số học ra."
+  },
+  {
+    "slug": "thai-vs-numerology",
+    "left": "thai",
+    "right": "numerology",
+    "tagline": "Cả hai chỉ cần ngày nhưng xem những điều khác nhau",
+    "difference": [
+      "Cả hai không cần giờ sinh vẫn ra kết luận. Chiêm tinh Thái xuất phát từ thứ trong tuần, Thần số học xuất phát từ tổng các chữ số.",
+      "Chiêm tinh Thái xếp các thứ vào tám cung để đọc riêng tiền tài, danh dự, quan hệ. Thần số học thì một con số nói về tất cả.",
+      "Vì vậy khả năng xem tách từng lĩnh vực của chiêm tinh Thái lớn hơn."
+    ],
+    "table": [
+      {
+        "aspect": "Điểm xuất phát",
+        "left": "Thứ trong tuần lúc sinh",
+        "right": "Tổng các chữ số"
+      },
+      {
+        "aspect": "Phân chia lĩnh vực",
+        "left": "Chia theo tám cung",
+        "right": "Khó chia"
+      },
+      {
+        "aspect": "Lời khuyên thực tế",
+        "left": "Màu · hướng · con số",
+        "right": "Ít"
+      },
+      {
+        "aspect": "Khi không có giờ",
+        "left": "Xem được phần lớn",
+        "right": "Xem được toàn bộ"
+      }
+    ],
+    "whenLeft": "Khi chỉ biết ngày mà vẫn muốn xem tách từng lĩnh vực.",
+    "whenRight": "Khi chỉ muốn biết hướng đi lớn theo cách đơn giản nhất.",
+    "together": "Cả hai chỉ cần ngày, nên đặc biệt hữu ích cho người không biết giờ sinh. Khi không có giờ, chính hai hệ này là chỗ dựa cho kết quả."
+  },
+  {
+    "slug": "western-vs-numerology",
+    "left": "western",
+    "right": "numerology",
+    "tagline": "Cùng truyền thống phương Tây mà cách tính khác hẳn nhau",
+    "difference": [
+      "Chiêm tinh phương Tây đo góc trên bầu trời, Thần số học thì cộng các chữ số. Cả hai đều có gốc phương Tây nhưng phép tính không có điểm chung nào.",
+      "Chiêm tinh phương Tây càng biết giờ và nơi sinh thì càng sâu. Thần số học thì thêm bao nhiêu thông tin kết quả cũng không sâu hơn."
+    ],
+    "table": [
+      {
+        "aspect": "Chất liệu tính toán",
+        "left": "Vị trí thiên thể",
+        "right": "Chữ số"
+      },
+      {
+        "aspect": "Khi có thêm thông tin",
+        "left": "Sâu hơn",
+        "right": "Giữ nguyên"
+      },
+      {
+        "aspect": "Số kết quả",
+        "left": "Tổ hợp của ba yếu tố",
+        "right": "Khoảng chín loại"
+      }
+    ],
+    "whenLeft": "Khi biết giờ sinh và muốn xem theo từng lớp.",
+    "whenRight": "Khi chỉ biết ngày sinh và chỉ cần hướng đi lớn.",
+    "together": "Không có chất liệu chung nên rất hợp để kiểm tra chéo nhau. Hai phép tính hoàn toàn khác mà ra cùng một kết luận thì đó là khuynh hướng rõ ràng."
+  }
+]

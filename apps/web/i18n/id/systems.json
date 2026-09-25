@@ -1,0 +1,142 @@
+[
+  {
+    "slug": "saju",
+    "name": "Saju",
+    "origin": "Korea dan Tiongkok",
+    "tagline": "Metode yang membaca tahun, bulan, hari, dan jam lahir sebagai delapan karakter",
+    "intro": [
+      "Saju mengubah tahun, bulan, hari, dan jam lahir masing-masing menjadi dua karakter, jadi totalnya delapan karakter. Karena itu disebut juga Saju Palja, atau Empat Pilar (BaZi). Kedelapan karakter ini masing-masing membawa salah satu dari lima unsur, yaitu kayu, api, tanah, logam, dan air, dan saling mendukung atau menekan.",
+      "Patokannya adalah karakter pertama dari hari lahir. Karakter ini dianggap sebagai dirimu (Day Master), lalu dilihat bagaimana hubungan tujuh karakter lainnya denganmu untuk membaca karakter, keuangan, dan hubungan dengan orang."
+    ],
+    "how": [
+      {
+        "step": "Menyusun empat pilar",
+        "detail": "Tahun, bulan, hari, dan jam masing-masing diubah menjadi dua karakter ganzhi, yaitu batang langit (Tian Gan) dan cabang bumi (Di Zhi). Pergantian tahun bukan 1 Januari, melainkan Lichun, awal musim semi dalam penanggalan Tionghoa (sekitar 4 Februari). Pergantian bulan juga mengikuti periode musim (jieqi)."
+      },
+      {
+        "step": "Menentukan diri",
+        "detail": "Karakter pertama dari hari lahir dijadikan dirimu. Unsur serta yin-yang karakter ini menjadi patokan semua penilaian lainnya."
+      },
+      {
+        "step": "Membaca hubungan",
+        "detail": "Dilihat apakah karakter lainnya mendukung atau menekanmu, dan apakah kamu yang mendukung atau menekannya, lalu semuanya dibagi ke sepuluh jenis relasi. Keuangan, pekerjaan, belajar, dan persaingan masing-masing masuk ke salah satu jenis ini."
+      },
+      {
+        "step": "Melihat alur",
+        "detail": "Alur yang berganti setiap sepuluh tahun disebut Da Yun. Arahnya berlawanan untuk laki-laki dan perempuan, jadi hanya bisa dihitung kalau jenis kelaminnya diketahui."
+      }
+    ],
+    "strengths": [
+      "Membaca waktu dengan rinci. Di antara keempatnya, hanya Saju yang bisa menyebut rentang usia, misalnya dari umur berapa sampai umur berapa sebuah alur berlangsung.",
+      "Membaca per bidang. Keuangan, pekerjaan, dan hubungan masing-masing terkait dengan karakter yang berbeda, jadi dalam diri satu orang pun bisa dibedakan bidang yang lancar dan yang tersendat.",
+      "Kalau jam lahir diisi, hasilnya jauh lebih rinci."
+    ],
+    "limits": [
+      "Saju perlu tahu persis kapan periode musim berganti, sedangkan CROSSFATE memakai tanggal perkiraan. Orang yang lahir tepat di batas periode musim bisa mendapat hasil berbeda karena selisih satu hari.",
+      "Tanpa jenis kelamin, Da Yun tidak bisa dihitung.",
+      "Orang yang lahir di waktu yang sama punya delapan karakter yang sama."
+    ],
+    "usage": "Di CROSSFATE, Saju ikut menilai kesembilan belas aspek. Terutama di aspek yang membaca waktu, Saju mengisi bagian yang tidak bisa dijawab sistem lain."
+  },
+  {
+    "slug": "thai",
+    "name": "Astrologi Thailand",
+    "origin": "Thailand",
+    "tagline": "Metode yang berangkat dari hari lahir",
+    "intro": [
+      "Astrologi Thailand adalah cara membaca bintang dari India yang berbaur dengan budaya Buddha di Thailand. Berbeda dengan zodiak Barat yang melihat bulan lahir, metode ini menjadikan hari lahir sebagai titik berangkat terpenting. Itu sebabnya orang Thailand sering menanyakan hari lahir saat pertama kali berkenalan.",
+      "Harinya bukan tujuh, melainkan delapan. Rabu dibagi menjadi siang dan malam, dan Rabu malam dihitung terpisah karena dianggap dikuasai planet yang berbeda."
+    ],
+    "how": [
+      {
+        "step": "Mencari hari lahir",
+        "detail": "Hari lahir dicari dari tanggalnya. Kalau lahir di hari Rabu, dilihat juga apakah waktunya antara pukul 18.00 dan 06.00."
+      },
+      {
+        "step": "Menyusun delapan posisi",
+        "detail": "Hari lahir diletakkan di posisi pertama, lalu hari-hari lain mengisi delapan posisi dengan urutan yang sudah ditetapkan. Tiap posisi melambangkan pengikut, vitalitas, wibawa, kekayaan, fondasi, usaha, penyokong, dan hambatan."
+      },
+      {
+        "step": "Membaca tiap posisi",
+        "detail": "Hari yang menempati posisi kekayaan menentukan sifat keuanganmu. Kalau yang menempatinya planet yang lambat, uangnya terkumpul pelan. Kalau planet yang cepat, keluar-masuknya besar."
+      }
+    ],
+    "strengths": [
+      "Menangkap watak bawaan dengan tegas. Dari satu hari saja, kerangka besar kecenderunganmu sudah terbentuk, jadi hasilnya tidak samar.",
+      "Disertai saran yang bisa langsung dipakai, seperti warna, arah, dan angka hoki.",
+      "Hampir semuanya bisa dibaca dari tanggal lahir saja. Tanpa jam lahir pun, hasilnya tidak jadi jauh lebih dangkal."
+    ],
+    "limits": [
+      "Orang yang lahir di hari yang sama mendapat kecenderungan dasar yang sama. Dari segi kerincian, metode ini kalah dari Saju.",
+      "Kalau lahir di hari Rabu tapi jamnya tidak diketahui, dihitung sebagai Rabu siang. Kalau ternyata lahir malam hari, hasilnya jadi berbeda."
+    ],
+    "usage": "Di CROSSFATE, astrologi Thailand juga ikut menilai kesembilan belas aspek. Warna dan arah hoki serta shio versi Thailand juga berasal dari sini."
+  },
+  {
+    "slug": "western",
+    "name": "Astrologi Barat",
+    "origin": "Barat",
+    "tagline": "Metode yang melihat Matahari, Bulan, dan ufuk timur saat kamu lahir",
+    "intro": [
+      "Yang biasa disebut zodiak sebenarnya adalah posisi Matahari saat kamu lahir. Tapi Matahari saja tidak cukup untuk menggambarkan seseorang. Kalau dibaca dengan benar, astrologi Barat melihat tiga hal sekaligus, yaitu Matahari, Bulan, dan Ascendant.",
+      "Matahari adalah arah yang tampak dari luar. Bulan adalah dasar perasaanmu, dan Ascendant adalah kesan pertama yang kamu tampilkan ke orang lain. Ascendant adalah rasi yang sedang terbit di ufuk timur saat kamu lahir, jadi hanya bisa dihitung kalau jam dan tempat lahir diketahui."
+    ],
+    "how": [
+      {
+        "step": "Mencari posisi Matahari",
+        "detail": "Kami menghitung di titik mana Matahari berada di langit pada hari kamu lahir. Inilah yang biasa disebut zodiak."
+      },
+      {
+        "step": "Mencari posisi Bulan",
+        "detail": "Posisi Bulan di waktu yang sama dicari. Bulan pindah rasi setiap dua setengah hari, jadi dari tanggal saja biasanya sudah bisa ditentukan."
+      },
+      {
+        "step": "Mencari Ascendant",
+        "detail": "Dari jam dan tempat lahir, kami menghitung apa yang sedang terbit di ufuk timur saat itu. Geraknya cepat, rasinya bisa berganti hanya dalam dua jam lebih sedikit."
+      }
+    ],
+    "strengths": [
+      "Membedakan penampilan luar dan isi hati. Matahari, Bulan, dan Ascendant masing-masing memegang lapisan yang berbeda.",
+      "Watak dibagi ke empat unsur dan tiga modalitas, sehingga arah kecenderungan dan cara bergeraknya bisa dibaca bersama."
+    ],
+    "limits": [
+      "Kalau jam lahir tidak diketahui, Ascendant tidak dihitung. Akibatnya dasar untuk membaca kesan yang kamu tampilkan ke orang lain jadi lemah.",
+      "Tidak bisa membaca waktu. Matahari, Bulan, dan Ascendant adalah potret saat kamu lahir, jadi untuk menyebut kapan sesuatu datang dibutuhkan perhitungan lain. Karena itu, di CROSSFATE astrologi Barat tidak ikut menilai aspek yang membaca waktu.",
+      "Posisi Bulan dihitung dengan rumus perkiraan, jadi orang yang lahir di batas rasi bisa mendapat hasil yang bergeser."
+    ],
+    "usage": "Di CROSSFATE, astrologi Barat ikut menilai aspek karakter, keuangan, hubungan, dan pekerjaan, tapi tidak ikut di aspek yang membaca waktu. Kami menilai lebih baik tidak memberi jawaban di bagian yang tidak punya dasar."
+  },
+  {
+    "slug": "numerology",
+    "name": "Numerologi",
+    "origin": "Barat",
+    "tagline": "Metode yang menjumlahkan angka tanggal lahir sampai tinggal satu digit",
+    "intro": [
+      "Numerologi menjumlahkan semua angka dalam tanggal lahir sampai tersisa satu digit. Untuk 15 Maret 1994, 1+9+9+4+3+1+5 menjadi 32, lalu 3+2 menjadi 5.",
+      "Angka yang didapat disebut angka jalan hidup (life path) dan dianggap menunjukkan arah besar hidup. Angka dari tanggal lahirnya saja menunjukkan bakat bawaan. 11, 22, dan 33 dianggap angka istimewa (angka master), jadi tidak dijumlahkan lagi menjadi satu digit."
+    ],
+    "how": [
+      {
+        "step": "Mencari angka jalan hidup",
+        "detail": "Semua angka dalam tanggal lahir dijumlahkan sampai tinggal satu digit."
+      },
+      {
+        "step": "Mencari angka bakat",
+        "detail": "Tanggal lahirnya saja dijumlahkan terpisah."
+      },
+      {
+        "step": "Mencari angka tahun ini",
+        "detail": "Bulan dan tanggal lahir ditambah tahun ini, lalu dijumlahkan. Dari sini terlihat alur yang berputar dalam siklus sembilan tahun."
+      }
+    ],
+    "strengths": [
+      "Perhitungannya sederhana, jadi hasilnya tidak goyah. Tidak butuh jam maupun tempat lahir.",
+      "Menangkap arah besar hidup dalam satu kata."
+    ],
+    "limits": [
+      "Dasarnya paling lemah di antara keempatnya. Karena satu angka dipakai untuk menjelaskan seluruh karakter, di aspek yang rinci numerologi tidak punya banyak hal untuk dikatakan dibanding sistem lain.",
+      "Karena itu, di CROSSFATE numerologi tidak ikut menilai sebagian aspek. Menurut kami, cara menghadapi konflik dan daya tahan terhadap tekanan tidak punya dasar untuk dibedakan dengan satu angka."
+    ],
+    "usage": "Di CROSSFATE, numerologi ikut menilai tujuh belas dari sembilan belas aspek. Di dua aspek yang tidak punya dasar, numerologi tidak ikut."
+  }
+]

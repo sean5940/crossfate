@@ -1,0 +1,41 @@
+{
+  "match-deep": {
+    "name": "Luận giải hợp đôi",
+    "eyebrow": "Hợp đôi",
+    "unlockLabel": "Mở phần hợp đôi",
+    "tagline": "Hai người thấy thoải mái ở đâu và dễ va chạm ở đâu",
+    "priceLabel": "₩1.000 (đã gồm VAT)",
+    "includes": [
+      "Điểm hợp đôi và một câu nhận xét tổng quát",
+      "Sáu mục về chỗ hợp nhau và chỗ dễ va chạm",
+      "Nên nói gì khi hai người cãi nhau",
+      "Khi nào vận của hai người lệch nhau",
+      "Màu và hướng tốt khi hai người dùng chung",
+      "Một người mở là cả hai cùng xem được qua một đường link"
+    ],
+    "freeAlready": [
+      "Kiểu người của mỗi bên",
+      "Toàn bộ phần luận giải cá nhân của từng người"
+    ],
+    "delivery": "Thanh toán xong là xem được ngay trên màn hình này."
+  },
+  "luck-deep": {
+    "name": "Báo cáo chi tiết dòng vận cuộc đời",
+    "eyebrow": "Báo cáo chi tiết",
+    "unlockLabel": "Mở báo cáo",
+    "tagline": "Mỗi chặng mười năm sẽ đến điều gì và nên làm gì",
+    "priceLabel": "₩1.000 (đã gồm VAT)",
+    "includes": [
+      "Luận giải lần lượt từng chặng trong tám chặng",
+      "Tài lộc, quan hệ và công việc chuyển động ra sao ở mỗi chặng",
+      "Những bước ngoặt khi dòng vận đổi hướng lớn",
+      "Việc nên làm và việc nên hoãn ở chặng hiện tại"
+    ],
+    "freeAlready": [
+      "Các chặng mười năm và một câu tóm tắt tính chất từng chặng",
+      "Đánh dấu chặng bạn đang đi qua",
+      "Dòng vận năm nay"
+    ],
+    "delivery": "Thanh toán xong là xem được ngay trên màn hình này."
+  }
+}

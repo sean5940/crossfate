@@ -1,0 +1,10 @@
+{
+  "whoNamed": "{name}さんは",
+  "typeLine": "{who}{blurb}です。{scene}",
+  "typeLineMixed": "{who}{blurb}です。{scene}ただ、ひとつの顔だけではとらえきれない人でもあります。",
+  "seenFallback": "第一印象だけでは、なかなか読み取れない人です。",
+  "realFallback": "外と内に大きな差はありません。見えるままが、この人です。",
+  "systemLine": "{system}は{strength}「{side}」寄りと見ます。",
+  "strong": "はっきり",
+  "weak": "やや"
+}

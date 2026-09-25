@@ -1,0 +1,30 @@
+[
+  {
+    "q": "Apa bedanya dengan ramalan yang pakai satu metode saja?",
+    "a": "Situs Saju hanya membaca dengan Saju, situs zodiak hanya dengan zodiak. Tiap metode punya keunggulan sendiri, jadi kalau hanya pakai satu, ada yang terlewat. CROSSFATE menghitung empat metode sekaligus, yaitu Saju, astrologi Thailand, astrologi Barat, dan numerologi, lalu menumpuknya. Kalau keempatnya sepakat, itu kecenderungan yang kuat. Kalau hasilnya berbeda, itu sisi yang muncul berbeda-beda tergantung situasi."
+  },
+  {
+    "q": "Benar-benar gratis?",
+    "a": "Hasil pribadimu gratis. Cukup masukkan tanggal lahir tanpa daftar akun, hasilnya langsung keluar. Yang berbayar ada dua, yaitu analisis kecocokan untuk dua orang dan laporan detail alur hidup, masing-masing ₩1.000."
+  },
+  {
+    "q": "Kalau tidak tahu jam lahir, tidak bisa dicek?",
+    "a": "Tetap bisa. Hanya dua hal yang membutuhkan jam lahir, yaitu pilar jam di Saju dan Ascendant di astrologi Barat. Kalau jam tidak diisi, keduanya dilewati dan layar hasil mencantumkan apa saja yang tidak dihitung."
+  },
+  {
+    "q": "Kenapa perlu jenis kelamin?",
+    "a": "Di Saju, alur yang berganti setiap sepuluh tahun disebut Da Yun. Da Yun bergerak berlawanan arah untuk laki-laki dan perempuan. Laki-laki yang lahir di tahun berunsur Yang dan perempuan yang lahir di tahun berunsur Yin bergerak maju, sedangkan kebalikannya bergerak mundur. Karena itu, Da Yun tidak bisa dihitung tanpa jenis kelamin. Kalau tidak ingin menyebutkan, tidak perlu dipilih. Dalam hal itu, kami membaca bagian lain tanpa Da Yun."
+  },
+  {
+    "q": "Bisa memasukkan tanggal lahir menurut kalender Imlek?",
+    "a": "Bisa. Pilih Imlek di layar input. Kalau kamu lahir di bulan kabisat, centang juga pilihan bulan kabisat. Tanggal Imlek yang kamu masukkan kami ubah ke kalender Masehi untuk dihitung. Karena kami menghitung sendiri saat pergantian bulan dan periode musim (jieqi), rentang waktu yang bisa ditangani lebih luas daripada cara yang memakai tabel konversi."
+  },
+  {
+    "q": "Boleh mengirim tautan hasil ke orang lain?",
+    "a": "Boleh. Alamat hasil tidak memuat tanggal lahir. Alamatnya berupa kode pendek acak, jadi orang yang menerima tautan tidak bisa mengetahui tanggal lahirmu hanya dari alamatnya. Layar hasil pribadi juga tidak muncul di mesin pencari."
+  },
+  {
+    "q": "Seberapa akurat?",
+    "a": "Ini konten hiburan. Kami sendiri tidak bisa membuktikan ramalan itu benar. Sebagai gantinya, kami menunjukkan di layar dari tafsir tradisional mana setiap bacaan berasal. Buka 'Bagaimana penilaian ini muncul?' di tiap hasil untuk melihat dasarnya."
+  }
+]

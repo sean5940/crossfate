@@ -1,0 +1,404 @@
+{
+  "systems": {
+    "saju": "Saju",
+    "thai": "Thai astrology",
+    "western": "Western astrology",
+    "numerology": "Numerology"
+  },
+  "domains": {
+    "A": "Personality",
+    "B": "Money",
+    "C": "Relationships",
+    "D": "Work",
+    "E": "Timing"
+  },
+  "axes": {
+    "A1": {
+      "label": "Energy flow",
+      "negative": "Inward",
+      "positive": "Outward"
+    },
+    "A2": {
+      "label": "When you act",
+      "negative": "Wait and see",
+      "positive": "Move first"
+    },
+    "A3": {
+      "label": "Attitude to change",
+      "negative": "Rooted",
+      "positive": "Roaming"
+    },
+    "A4": {
+      "label": "Showing feelings",
+      "negative": "Held in",
+      "positive": "Upfront"
+    },
+    "B1": {
+      "label": "How money comes in",
+      "negative": "Steady income",
+      "positive": "Variable income"
+    },
+    "B2": {
+      "label": "Saving style",
+      "negative": "Holding on",
+      "positive": "Keeping it moving"
+    },
+    "B3": {
+      "label": "Risk appetite",
+      "negative": "Cautious",
+      "positive": "Bold"
+    },
+    "B4": {
+      "label": "Money timing",
+      "negative": "Early bloomer",
+      "positive": "Late bloomer"
+    },
+    "C1": {
+      "label": "How fast you fall",
+      "negative": "Slow burn",
+      "positive": "Fast and deep"
+    },
+    "C2": {
+      "label": "Handling conflict",
+      "negative": "Step back",
+      "positive": "Face it"
+    },
+    "C3": {
+      "label": "How long it lasts",
+      "negative": "Long and steady",
+      "positive": "Short and intense"
+    },
+    "C4": {
+      "label": "Space you need",
+      "negative": "Close together",
+      "positive": "Room of your own"
+    },
+    "D1": {
+      "label": "Where you work best",
+      "negative": "In an organization",
+      "positive": "On your own"
+    },
+    "D2": {
+      "label": "How you grow",
+      "negative": "Going deep",
+      "positive": "Branching out"
+    },
+    "D3": {
+      "label": "How you get noticed",
+      "negative": "Results",
+      "positive": "Reputation"
+    },
+    "D4": {
+      "label": "Handling pressure",
+      "negative": "Best with breathing room",
+      "positive": "Best under pressure"
+    },
+    "E1": {
+      "label": "Life curve",
+      "negative": "Early bloomer",
+      "positive": "Late bloomer"
+    },
+    "E2": {
+      "label": "Current phase",
+      "negative": "Holding steady",
+      "positive": "On the rise"
+    },
+    "E3": {
+      "label": "Growth phase",
+      "negative": "Building within",
+      "positive": "Reaching out"
+    }
+  },
+  "matchPoles": {
+    "tooSimilar": "Too alike",
+    "mismatch": "Out of sync",
+    "complements": "Fill each other's gaps",
+    "fits": "Good fit"
+  },
+  "thaiDays": {
+    "sun": {
+      "name": "Sunday",
+      "planet": "Sun",
+      "color": "Red",
+      "avoidColor": "Blue",
+      "direction": "Northeast",
+      "keyword": "Presence"
+    },
+    "mon": {
+      "name": "Monday",
+      "planet": "Moon",
+      "color": "Yellow",
+      "avoidColor": "Red",
+      "direction": "East",
+      "keyword": "Intuition"
+    },
+    "tue": {
+      "name": "Tuesday",
+      "planet": "Mars",
+      "color": "Pink",
+      "avoidColor": "Yellow",
+      "direction": "Northwest",
+      "keyword": "Drive"
+    },
+    "wed": {
+      "name": "Wednesday (day)",
+      "planet": "Mercury",
+      "color": "Green",
+      "avoidColor": "Pink",
+      "direction": "Southwest",
+      "keyword": "A way with words"
+    },
+    "wedNight": {
+      "name": "Wednesday (night)",
+      "planet": "Rahu",
+      "color": "Deep green",
+      "avoidColor": "Bright green",
+      "direction": "West",
+      "keyword": "Surprise twists"
+    },
+    "thu": {
+      "name": "Thursday",
+      "planet": "Jupiter",
+      "color": "Orange",
+      "avoidColor": "Black",
+      "direction": "West",
+      "keyword": "Trust"
+    },
+    "fri": {
+      "name": "Friday",
+      "planet": "Venus",
+      "color": "Sky blue",
+      "avoidColor": "Deep green",
+      "direction": "North",
+      "keyword": "Charm"
+    },
+    "sat": {
+      "name": "Saturday",
+      "planet": "Saturn",
+      "color": "Purple",
+      "avoidColor": "Sky blue",
+      "direction": "Southwest",
+      "keyword": "Staying power"
+    }
+  },
+  "thaiHouses": {
+    "boriwan": {
+      "name": "Boriwan",
+      "meaning": "Family, friends and followers"
+    },
+    "ayu": {
+      "name": "Ayu",
+      "meaning": "Lifespan and vitality"
+    },
+    "deja": {
+      "name": "Det",
+      "meaning": "Authority and honor"
+    },
+    "sri": {
+      "name": "Si",
+      "meaning": "Wealth and charm"
+    },
+    "mula": {
+      "name": "Mula",
+      "meaning": "Roots and the assets you build on"
+    },
+    "utsaha": {
+      "name": "Utsaha",
+      "meaning": "Effort and drive"
+    },
+    "montri": {
+      "name": "Montri",
+      "meaning": "Patrons and helpers"
+    },
+    "kalakini": {
+      "name": "Kalakini",
+      "meaning": "Obstacles and losses"
+    }
+  },
+  "thaiZodiac": [
+    {
+      "name": "Year of the Rat",
+      "copy": "a year with a knack for gathering"
+    },
+    {
+      "name": "Year of the Ox",
+      "copy": "a year that gets results through grit"
+    },
+    {
+      "name": "Year of the Tiger",
+      "copy": "a year that charges ahead on sheer momentum"
+    },
+    {
+      "name": "Year of the Rabbit",
+      "copy": "a year that brings people gently together"
+    },
+    {
+      "name": "Year of the Dragon",
+      "copy": "a year that thinks big"
+    },
+    {
+      "name": "Year of the Snake",
+      "copy": "a year with sharp instincts and a good read on people"
+    },
+    {
+      "name": "Year of the Horse",
+      "copy": "a year that can't sit still"
+    },
+    {
+      "name": "Year of the Goat",
+      "copy": "a year that's warm-hearted and holds on to people"
+    },
+    {
+      "name": "Year of the Monkey",
+      "copy": "a year that always finds a clever way"
+    },
+    {
+      "name": "Year of the Rooster",
+      "copy": "a year whose secret weapon is hard work"
+    },
+    {
+      "name": "Year of the Dog",
+      "copy": "a year that sticks around out of loyalty"
+    },
+    {
+      "name": "Year of the Pig",
+      "copy": "a year whose good fortune arrives late but big"
+    }
+  ],
+  "stages": {
+    "초년": "Early years",
+    "청년": "Young adulthood",
+    "중년": "Midlife",
+    "말년": "Later years"
+  },
+  "westernSigns": [
+    "Aries",
+    "Taurus",
+    "Gemini",
+    "Cancer",
+    "Leo",
+    "Virgo",
+    "Libra",
+    "Scorpio",
+    "Sagittarius",
+    "Capricorn",
+    "Aquarius",
+    "Pisces"
+  ],
+  "westernElements": {
+    "불": "Fire",
+    "흙": "Earth",
+    "공기": "Air",
+    "물": "Water"
+  },
+  "westernModes": {
+    "활동": "Cardinal",
+    "고정": "Fixed",
+    "변통": "Mutable"
+  },
+  "bodies": {
+    "sun": "Sun",
+    "moon": "Moon",
+    "asc": "Ascendant"
+  },
+  "tenGods": {
+    "비견": "Companion",
+    "겁재": "Rob Wealth",
+    "식신": "Eating God",
+    "상관": "Hurting Officer",
+    "정재": "Direct Wealth",
+    "편재": "Indirect Wealth",
+    "정관": "Direct Officer",
+    "편관": "Seven Killings",
+    "정인": "Direct Resource",
+    "편인": "Indirect Resource",
+    "비겁": "Peers",
+    "식상": "Output",
+    "재성": "Wealth",
+    "관성": "Officer",
+    "인성": "Resource"
+  },
+  "stems": {
+    "갑": "Jia",
+    "을": "Yi",
+    "병": "Bing",
+    "정": "Ding",
+    "무": "Wu",
+    "기": "Ji",
+    "경": "Geng",
+    "신": "Xin",
+    "임": "Ren",
+    "계": "Gui"
+  },
+  "branches": {
+    "자": "zi",
+    "축": "chou",
+    "인": "yin",
+    "묘": "mao",
+    "진": "chen",
+    "사": "si",
+    "오": "wu",
+    "미": "wei",
+    "신": "shen",
+    "유": "you",
+    "술": "xu",
+    "해": "hai"
+  },
+  "sajuElements": {
+    "목": "Wood",
+    "화": "Fire",
+    "토": "Earth",
+    "금": "Metal",
+    "수": "Water"
+  },
+  "numbers": {
+    "1": {
+      "name": "Pioneer",
+      "keyword": "the one who steps up first"
+    },
+    "2": {
+      "name": "Mediator",
+      "keyword": "the one who connects people"
+    },
+    "3": {
+      "name": "Communicator",
+      "keyword": "the one who lives for words and fun"
+    },
+    "4": {
+      "name": "Builder",
+      "keyword": "the one who builds things up brick by brick"
+    },
+    "5": {
+      "name": "Explorer",
+      "keyword": "the one who can't stand being tied down"
+    },
+    "6": {
+      "name": "Caretaker",
+      "keyword": "the one who takes on responsibility"
+    },
+    "7": {
+      "name": "Seeker",
+      "keyword": "the one who digs deep alone"
+    },
+    "8": {
+      "name": "Executive",
+      "keyword": "the one who wants to run the show"
+    },
+    "9": {
+      "name": "Humanitarian",
+      "keyword": "the one who sees the big picture and lets go"
+    },
+    "11": {
+      "name": "Intuitive",
+      "keyword": "the one who senses things first"
+    },
+    "22": {
+      "name": "Master Builder",
+      "keyword": "the one who turns big ideas into real things"
+    },
+    "33": {
+      "name": "Giver",
+      "keyword": "the one who spends themselves on others"
+    }
+  }
+}

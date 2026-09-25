@@ -1,0 +1,10 @@
+{
+  "whoNamed": "{name}是",
+  "typeLine": "{who}{blurb}。{scene}",
+  "typeLineMixed": "{who}{blurb}。{scene}只是，很难用一种面貌来概括。",
+  "seenFallback": "光凭第一印象，不太看得透的人。",
+  "realFallback": "表里差别不大。看到的样子，就是真实的这个人。",
+  "systemLine": "{system}：{strength}偏向“{side}”。",
+  "strong": "明显",
+  "weak": "略微"
+}

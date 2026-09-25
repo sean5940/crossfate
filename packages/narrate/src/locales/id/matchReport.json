@@ -1,0 +1,100 @@
+{
+  "scenes": {
+    "M1": {
+      "positive": "Yang bergerak duluan",
+      "negative": "Yang mengamati dulu",
+      "daily": {
+        "same": "Kecepatan bergerak kalian sama, jadi tidak ada yang perlu saling mendesak. Saat terburu-buru, kalian terburu-buru bersama. Saat menunda, kalian menunda bersama, jadi tidak ada yang mengerem.",
+        "lean": "Salah satu dari kalian kadang maju duluan, kadang menunggu, tergantung situasi. Biasanya dialah yang menyesuaikan diri dengan kecepatan pasangannya.",
+        "opposite": "Kalau satu sudah beres memesan duluan, yang lain membaca ulasan dengan teliti dan melengkapi yang terlewat. Kalau bergerak bersama, kesalahan jauh berkurang."
+      },
+      "words": {
+        "same": "Sebelum memutuskan hal besar, sesekali saling tanya, \"Kalau dipikir dari sisi sebaliknya, gimana?\" Kalau arahnya sama, kesalahannya juga sama.",
+        "lean": "Sesekali saling tanya, \"Kamu sendiri maunya gimana?\" Yang biasanya menyesuaikan diri jadi punya celah untuk menyampaikan pendapatnya.",
+        "opposite": "Jadikan \"Sebelum memutuskan, kita lihat sehari lagi, ya\" sebagai aturan kalian. Yang cepat cukup menahan sehari, yang lambat cukup menjawab dalam sehari."
+      }
+    },
+    "M2": {
+      "positive": "Yang ingin ke tempat baru",
+      "negative": "Yang nyaman dengan yang sudah biasa",
+      "daily": {
+        "same": "Tempat yang ingin kalian datangi di hari libur mirip. Menentukan mau ke mana tidak butuh waktu lama.",
+        "lean": "Salah satu dari kalian oke ke tempat baru maupun tempat biasa. Karena itu rencana biasanya mengikuti selera pasangannya.",
+        "opposite": "Satu suka mencari daerah yang belum pernah didatangi, satu lebih suka restoran langganan. Kalau salah satu terus mengalah, suatu saat rasa kecewanya meledak sekaligus."
+      },
+      "words": {
+        "same": "Karena kesukaan kalian sama, akhir pekan gampang terasa itu-itu saja. Sebulan sekali, gantian salah satu menyusun rencana kejutan untuk pasangannya.",
+        "lean": "Saat menyusun rencana, beri kesempatan memilih duluan pada yang biasanya ikut saja. Orang yang bilang 'terserah' pun sebenarnya punya tempat yang ingin didatangi.",
+        "opposite": "Tentukan bergantian, misalnya \"Kali ini kamu yang pilih, lain kali aku.\" Tidak perlu menghitung siapa sudah mengalah berapa kali."
+      }
+    },
+    "M3": {
+      "positive": "Yang langsung bicara",
+      "negative": "Yang memendam dulu",
+      "daily": {
+        "same": "Waktu kalian mengungkapkan isi hati mirip. Jarang ada yang makan hati sendirian.",
+        "lean": "Salah satu dari kalian kadang langsung bicara, kadang memendam dulu. Biasanya dia memutuskan setelah melihat bagaimana pasangannya akan menanggapi.",
+        "opposite": "Satu langsung kelihatan kalau kecewa, satu baru bicara setelah memikirkannya berhari-hari. Pasangannya hampir tidak tahu bahwa yang bicara belakangan itu sudah menahan diri selama itu."
+      },
+      "words": {
+        "same": "Karena cara bicara kalian sama, kalian tidak menyadari kebiasaan satu sama lain. Sebulan sekali, tanyakan lebih dulu, \"Belakangan ada yang bikin kamu kecewa sama aku?\"",
+        "lean": "Kalau pasanganmu terlihat sedang memilih kata, jangan didesak, dengarkan sampai selesai. Kalau dia tahu boleh bicara dengan santai, lain kali dia akan bicara lebih cepat.",
+        "opposite": "Sepakati ini: yang langsung bicara menurunkan nada suaranya sedikit, yang memendam mengungkapkannya dalam tiga hari."
+      }
+    },
+    "M4": {
+      "positive": "Yang butuh waktu sendiri",
+      "negative": "Yang ingin sering bersama",
+      "daily": {
+        "same": "Jarak yang nyaman bagi kalian mirip. Tidak sulit memutuskan akhir pekan dihabiskan bersama atau terpisah.",
+        "lean": "Salah satu dari kalian oke-oke saja mau dekat atau berjauhan. Dia menyesuaikan diri sesuai kebutuhan pasangannya, tapi kalau itu dianggap wajar, dia bisa kecewa.",
+        "opposite": "Satu ingin berbagi sampai soal makan siang apa, satu hanya menghubungi kalau ada yang ingin dibicarakan. Yang jarang berkabar pun perasaannya tetap sama. Memang begitulah caranya menjalani hubungan."
+      },
+      "words": {
+        "same": "Karena jarak nyaman kalian sama, tidak perlu mengubah cara yang sekarang. Cukup hati-hati jangan membanding-bandingkan dengan hubungan orang lain.",
+        "lean": "Sesekali tanyakan pada yang biasa menyesuaikan diri, jarak seperti apa yang dia inginkan. Kalau hanya percaya pada kata 'nggak apa-apa', rasa kecewa bisa menumpuk tanpa disadari.",
+        "opposite": "Tetapkan batas minimal saja, misalnya wajib berkabar sekali sehari. Selebihnya, sepakati untuk tidak kecewa meski masing-masing melakukannya dengan cara yang nyaman."
+      }
+    },
+    "M5": {
+      "positive": "Yang memutar sambil membelanjakan",
+      "negative": "Yang menabung",
+      "daily": {
+        "same": "Standar menabung dan belanja kalian mirip. Melihat tagihan kartu kredit bersama pun jarang bikin ribut.",
+        "lean": "Salah satu dari kalian menabung saat perlu menabung dan belanja saat perlu belanja. Saat menyangkut uang besar, keputusan bergantung pada ke arah mana dia condong.",
+        "opposite": "Satu baru tenang kalau saldo rekening bertambah, satu merasa peluang baru muncul kalau uang berputar. Yang satu cemas melihat pasangannya, yang lain gemas."
+      },
+      "words": {
+        "same": "Setahun sekali, buka rekening kalian berdua bersama-sama. Kalau caranya sama, kebocoran yang sama juga tidak terlihat.",
+        "lean": "Saat menghadapi uang besar, masing-masing sampaikan alasannya dalam satu kalimat, lalu putuskan. Kalau yang menang yang paling ngotot, rasa kecewa akan tersisa.",
+        "opposite": "Sisihkan dulu secukupnya sampai yang suka menabung merasa tenang, lalu sisanya biarkan dipakai bebas oleh yang suka belanja. Cukup menentukan persentasenya, pertengkaran jauh berkurang."
+      }
+    },
+    "M6": {
+      "positive": "Yang melebar",
+      "negative": "Yang menggali dalam",
+      "daily": {
+        "same": "Arah kalian mengembangkan pekerjaan sama. Tidak perlu menjelaskan panjang lebar pun kalian saling paham.",
+        "lean": "Salah satu dari kalian kadang melebar, kadang menggali. Ke arah mana pun pasangannya pergi, dia tidak menganggapnya aneh.",
+        "opposite": "Satu terus menambah komunitas baru dan pekerjaan baru, satu menekuni satu pekerjaan sampai tuntas. Cara masing-masing kadang terlihat berantakan atau membosankan di mata pasangannya."
+      },
+      "words": {
+        "same": "Karena berlari ke arah yang sama, kalian mudah lelah bersamaan. Di bulan yang sibuk, turunkan dulu harapan kalian terhadap satu sama lain.",
+        "lean": "Kalau salah satu memulai hal baru, amati saja sekitar sebulan tanpa komentar. Akan cepat berhenti atau bertahan lama, biasanya terlihat saat itu.",
+        "opposite": "Jangan menilai pekerjaan pasanganmu. Terlihat berantakan atau membosankan pun, itu cara yang cocok untuknya."
+      }
+    }
+  },
+  "middle": "Seimbang",
+  "kind": {
+    "convergent": "Makin sama makin baik",
+    "complementary": "Makin beda makin baik",
+    "contextual": "Tidak ada jawaban pasti"
+  },
+  "timingBothOut": "Kalian berdua sedang di masa melebarkan urusan ke luar. Waktu yang baik untuk memulai sesuatu bersama, tapi karena sama-sama sibuk, waktu bertemu berkurang. Tentukan dulu hari bertemu kalian.",
+  "timingBothIn": "Kalian berdua sedang di masa memantapkan diri dengan tenang. Tanpa urusan besar, waktu bersama bertambah, jadi ini saat yang baik untuk mendalamkan hubungan.",
+  "timingMixed": "{moving} sedang di masa melebarkan urusan ke luar, sementara {settling} sedang memantapkan diri ke dalam. Yang satu janjinya makin banyak, yang lain ingin cepat pulang. Kalau tahu bahwa {settling} bukan sedang dingin, tapi memang sedang di masa itu, rasa kecewa berkurang.",
+  "pair": "{a} dan {b}",
+  "sharedConflict": "Warna hoki salah satu dari kalian adalah warna yang sebaiknya dihindari pasangannya. Saat pergi berdua, jadikan warna {color} patokannya.",
+  "sharedOk": "Warna kalian berdua boleh dipakai bersamaan. Di hari penting, cukup kenakan masing-masing satu barang dengan warnamu sendiri."
+}

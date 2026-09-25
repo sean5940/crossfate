@@ -33,8 +33,18 @@ export const LOCALE_SETTINGS: Record<Locale, LocaleSetting> = {
   ar: { lang: "ar", dir: "rtl", enabled: false },
 };
 
+/**
+ * 검수용 미리보기. 빌드할 때 `NEXT_PUBLIC_PREVIEW_LOCALES=en,ja`(또는 `all`)를 주면
+ * 꺼 둔 언어도 켠 것처럼 동작한다. 원어민 검토자에게 버전 미리보기 주소로 보여
+ * 줄 때 쓴다. 운영 배포에서는 주지 않는다. 빌드 때 코드에 박힌다.
+ */
+const PREVIEW = (process.env.NEXT_PUBLIC_PREVIEW_LOCALES ?? "")
+  .split(",")
+  .map((s) => s.trim())
+  .filter(Boolean);
+
 export const ENABLED_LOCALES = (Object.keys(LOCALE_SETTINGS) as Locale[]).filter(
-  (l) => LOCALE_SETTINGS[l].enabled,
+  (l) => LOCALE_SETTINGS[l].enabled || PREVIEW.includes("all") || PREVIEW.includes(l),
 );
 
 export function isEnabledLocale(value: string): value is Locale {

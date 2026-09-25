@@ -1,0 +1,170 @@
+{
+  "names": {
+    "발산-순환-속전-확장-만기": {
+      "name": "Elang Awan",
+      "blurb": "Orang yang mengamati dari ketinggian, lalu menukik sekaligus begitu melihat celah",
+      "scene": "Suka melihat-lihat banyak hal dulu, lalu begitu menemukan yang pas, langsung terjun lebih dulu dari yang lain."
+    },
+    "발산-순환-속전-확장-조기": {
+      "name": "Walet Fajar",
+      "blurb": "Tipe yang datang paling awal dan sibuk bolak-balik",
+      "scene": "Selalu sudah tiba duluan di tempat janjian, dan sambil menunggu sudah sempat membalas tiga obrolan lain."
+    },
+    "발산-순환-속전-심화-만기": {
+      "name": "Macan Senja",
+      "blurb": "Orang yang menunggu saat yang tepat, lalu menangkapnya sekali dengan mantap",
+      "scene": "Kalau ada yang menarik perhatian, bisa mengamatinya berbulan-bulan. Tapi begitu bergerak, tidak ragu dan jalan terus sampai tuntas."
+    },
+    "발산-순환-속전-심화-조기": {
+      "name": "Jago Bara",
+      "blurb": "Tipe yang tampil duluan membangunkan suasana, lalu tetap menjaga posisinya",
+      "scene": "Yang paling dulu mengetik 'Jadi kapan kita ketemu?' di grup chat biasanya tipe ini."
+    },
+    "발산-순환-만전-확장-만기": {
+      "name": "Bangau Petang",
+      "blurb": "Orang yang mendekat pelan-pelan, tapi jangkauannya luas",
+      "scene": "Awalnya irit bicara, tapi ternyata punya kenalan di mana-mana."
+    },
+    "발산-순환-만전-확장-조기": {
+      "name": "Kupu Kupu Taman",
+      "blurb": "Tipe yang ringan berpindah tempat dan berteman dengan banyak orang",
+      "scene": "Datang ke tiga acara dalam satu malam pun masih sanggup."
+    },
+    "발산-순환-만전-심화-만기": {
+      "name": "Bangau Perak",
+      "blurb": "Orang yang lama bertahan di satu tempat dan baru diakui belakangan",
+      "scene": "Seperti orang yang sepuluh tahun ikut satu komunitas, lalu suatu hari dengan sendirinya dipercaya jadi ketua."
+    },
+    "발산-순환-만전-심화-조기": {
+      "name": "Rusa Pagi",
+      "blurb": "Orang yang cepat menemukan tempatnya dan paham betul satu bidang",
+      "scene": "Hobi yang ditekuni sejak umur dua puluh, di umur tiga puluh sudah jadi bidang yang membuat orang lain datang untuk bertanya."
+    },
+    "발산-축적-속전-확장-만기": {
+      "name": "Singa Emas",
+      "blurb": "Orang yang berani tampil di depan, tapi tidak melepas apa yang sudah digenggam",
+      "scene": "Kalau mentraktir, royal. Tapi catatan pengeluarannya tidak pernah bolong satu baris pun."
+    },
+    "발산-축적-속전-확장-조기": {
+      "name": "Kuda Mentari",
+      "blurb": "Tipe yang berlari lebih awal dan mengamankan bagiannya dulu",
+      "scene": "Banyak yang langsung membuka tabungan berjangka di bulan gaji pertama."
+    },
+    "발산-축적-속전-심화-만기": {
+      "name": "Merak Giok",
+      "blurb": "Orang yang mencolok, tapi betah memoles satu hal dalam waktu lama",
+      "scene": "Dari luar tampak glamor, tapi di rumah bisa memperbaiki karya yang sama berkali-kali."
+    },
+    "발산-축적-속전-심화-조기": {
+      "name": "Harimau Rimba",
+      "blurb": "Tipe yang sejak awal menunjukkan kekuatan dan mengukuhkan wilayahnya",
+      "scene": "Sejak masih karyawan baru sudah sering dengar orang bilang, 'Itu urusannya dia.'"
+    },
+    "발산-축적-만전-확장-만기": {
+      "name": "Angsa Kelana",
+      "blurb": "Orang yang memimpin rombongan tapi tidak terburu-buru",
+      "scene": "Kalau liburan, dia yang menyusun jadwal, tapi yang terlambat tetap ditunggu sampai datang."
+    },
+    "발산-축적-만전-확장-조기": {
+      "name": "Koi Sungai",
+      "blurb": "Orang yang cepat menangkap arus dan keluar ke tempat yang lebih luas",
+      "scene": "Banyak yang merantau lebih awal dan mapan di kota besar."
+    },
+    "발산-축적-만전-심화-만기": {
+      "name": "Murai Cemara",
+      "blurb": "Tipe yang lama setia di satu tempat, lalu belakangan jadi dikenal luas",
+      "scene": "Seperti warung langganan di kampung yang bertahun-tahun buka di tempat yang sama, lalu suatu hari semua orang mengenalnya."
+    },
+    "발산-축적-만전-심화-조기": {
+      "name": "Lebah Madu",
+      "blurb": "Orang yang sejak awal menumpuk sedikit demi sedikit di satu tempat",
+      "scene": "Yang dikumpulkan sedikit-sedikit saat orang lain bersenang-senang, di sekitar umur tiga puluh sudah lumayan tebal."
+    },
+    "축적-순환-속전-확장-만기": {
+      "name": "Rubah Kabut",
+      "blurb": "Orang yang diam mengamati, lalu bergerak di saat yang menentukan",
+      "scene": "Sepanjang rapat tidak bicara, lalu di akhir melempar kesimpulan."
+    },
+    "축적-순환-속전-확장-조기": {
+      "name": "Berang Berang Embun",
+      "blurb": "Tipe yang cepat membaca situasi dan mudah menyesuaikan diri di mana saja",
+      "scene": "Di kantor baru pun, dalam sebulan sudah tahu siapa memegang apa."
+    },
+    "축적-순환-속전-심화-만기": {
+      "name": "Burung Hantu Malam",
+      "blurb": "Orang yang tekun menggali sendirian dan baru bersinar belakangan",
+      "scene": "Hal yang dia tekuni sendirian saat orang lain tidur, beberapa tahun kemudian jadi senjata terbesarnya."
+    },
+    "축적-순환-속전-심화-조기": {
+      "name": "Kucing Bambu",
+      "blurb": "Tipe yang cepat menentukan tempatnya dan jarang keluar dari situ",
+      "scene": "Kafe langganan, kursi favorit, menu yang dipesan, semuanya itu-itu saja."
+    },
+    "축적-순환-만전-확장-만기": {
+      "name": "Musang Mendung",
+      "blurb": "Orang yang lambat membuka hati, tapi jangkauannya luas",
+      "scene": "Butuh waktu lama untuk akrab, tapi ternyata punya kenalan di berbagai kota."
+    },
+    "축적-순환-만전-확장-조기": {
+      "name": "Tupai Jeram",
+      "blurb": "Tipe yang sejak awal membagi simpanannya ke banyak tempat",
+      "scene": "Tabungan, hobi, pertemanan, tidak ada yang ditaruh di satu keranjang."
+    },
+    "축적-순환-만전-심화-만기": {
+      "name": "Ular Telaga",
+      "blurb": "Orang yang lama diam, lalu belakangan bergerak besar",
+      "scene": "Bertahun-tahun tanpa kabar, lalu tiba-tiba muncul di tempat yang sama sekali berbeda dan bikin semua orang kaget."
+    },
+    "축적-순환-만전-심화-조기": {
+      "name": "Kodok Halaman",
+      "blurb": "Tipe yang cepat mapan di satu tempat dan diam-diam terus bertambah",
+      "scene": "Tidak pernah pamer, tapi di acara reuni justru dialah yang hidupnya paling stabil."
+    },
+    "축적-축적-속전-확장-만기": {
+      "name": "Luak Besi",
+      "blurb": "Orang yang diam-diam menggali dan belakangan mendapat hal besar",
+      "scene": "Jarang cerita sedang mengerjakan apa, lalu sekitar umur empat puluh bikin semua kaget dengan kabar sudah beli rumah."
+    },
+    "축적-축적-속전-확장-조기": {
+      "name": "Kucing Hutan Salju",
+      "blurb": "Tipe yang sejak awal cermat mengurus miliknya dan jeli melihat sekeliling",
+      "scene": "Sebelum belanja, membandingkan brosur promo dari tiga toko dulu."
+    },
+    "축적-축적-속전-심화-만기": {
+      "name": "Kura Kura Batu",
+      "blurb": "Orang yang tampak lambat, tapi bertahan sampai akhir dan mendapat bagiannya",
+      "scene": "Saat semua sudah angkat tangan, dia tetap memegang pekerjaan itu sampai selesai, dan akhirnya jasanya diakui."
+    },
+    "축적-축적-속전-심화-조기": {
+      "name": "Tupai Lumbung",
+      "blurb": "Tipe yang sejak awal rajin menyimpan dan setia di satu tempat",
+      "scene": "Orang yang bertahan lebih dari sepuluh tahun di kantor pertamanya sambil menabung pelan-pelan."
+    },
+    "축적-축적-만전-확장-만기": {
+      "name": "Beruang Gunung",
+      "blurb": "Orang yang tumbuh pelan tapi besar, lalu belakangan menempati posisi penting",
+      "scene": "Umur dua puluh masih pendiam, tapi di umur lima puluh jadi orang yang paling diandalkan di kelompoknya."
+    },
+    "축적-축적-만전-확장-조기": {
+      "name": "Sapi Ladang",
+      "blurb": "Tipe yang sejak muda memikul beban dan menggarap ladang yang luas",
+      "scene": "Banyak yang sejak usia muda sudah mengurus urusan besar keluarga."
+    },
+    "축적-축적-만전-심화-만기": {
+      "name": "Kerang Mutiara",
+      "blurb": "Orang yang lama menutup diri, lalu belakangan mengeluarkan kemampuan aslinya",
+      "scene": "Teman sepuluh tahun pun baru belakangan tahu dia jago apa, dan kaget."
+    },
+    "축적-축적-만전-심화-조기": {
+      "name": "Kunang Kunang Desa",
+      "blurb": "Tipe yang memulai dari kecil sejak awal dan lama menerangi satu tempat",
+      "scene": "Seperti pemilik toko kecil di kampung yang sudah dua puluh tahun menjaga tokonya."
+    }
+  },
+  "mixedPrefixes": [
+    "Dua Wajah",
+    "Aneka Rupa",
+    "Sisi Lain"
+  ],
+  "mixedName": "{prefix} {name}"
+}

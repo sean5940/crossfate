@@ -1,0 +1,379 @@
+{
+  "meta": {
+    "brand": "Crossfate",
+    "titleSuffix": " - Crossfate",
+    "siteTitle": "Crossfate - Saju and astrology, side by side",
+    "siteDescription": "Enter your date of birth once, and we run Saju, Thai astrology, Western astrology and Numerology together and show them side by side. When the systems disagree, we tell you.",
+    "notFoundTitle": "Page not found - Crossfate"
+  },
+  "footer": {
+    "home": "Home",
+    "birth": "Get my reading",
+    "terms": "Terms of Service",
+    "privacy": "Privacy Policy",
+    "refund": "Cancellation & Refund Policy",
+    "disclaimerLine1": "For entertainment only. There's no way to verify whether fortune-telling is right.",
+    "disclaimerLine2": "For every call we make, we note the traditional interpretation it's based on.",
+    "contact": "Contact"
+  },
+  "home": {
+    "metaTitle": "Crossfate - A free reading from your date of birth",
+    "metaDescription": "Read through four systems at once: Saju, Thai astrology, Western astrology and Numerology. Your personality, money, love, career, life timeline and even your lucky colors. Free, with no sign-up.",
+    "ogDescription": "Saju on its own misses things. A free reading that layers four systems.",
+    "title": "Crossfate",
+    "subtitle": "A free reading from your date of birth",
+    "lead": "Saju on its own misses things.",
+    "leadBody": "Saju is good at timing; star signs are good at how you come across. Crossfate runs Saju, Thai astrology, Western astrology and Numerology all at once and lays them over each other.",
+    "whatTitle": "What you'll find out",
+    "what": [
+      { "title": "Your personality", "detail": "How you are around people, and on your own" },
+      { "title": "Money", "detail": "How you make money, and where it leaks out" },
+      { "title": "Love", "detail": "How much closeness feels right when you're dating" },
+      { "title": "Career", "detail": "What kind of work gets you recognized" },
+      { "title": "Life timeline", "detail": "From your early years to your later years, ten years at a time" },
+      { "title": "Lucky colors and directions", "detail": "What to keep in mind for an interview or a first date" }
+    ],
+    "cta": "Get my free reading",
+    "ctaNote": "See it right away, no sign-up needed",
+    "whyTitle": "Why four systems?",
+    "why": [
+      "Most fortune sites stick to one method. But each method is good at something different. Saju goes into detail about when things happen, while Thai astrology is strong on your inborn temperament and advice you can use right away. Western astrology is good at pinning down how others see you, and Numerology looks at the big direction of your life.",
+      "When all four say the same thing, that's a strong trait. When they disagree, it's a side of you that comes out differently depending on the situation. Crossfate shows you the disagreements too, right there in your results."
+    ],
+    "systemsTitle": "Which systems do we use?",
+    "systemsIntro": "We only chose systems with a fixed way of calculating, so we can show you where each result comes from.",
+    "systemMore": "More about {name}",
+    "matchTitle": "Couple compatibility, too",
+    "match": [
+      "Once you've seen your results, send a link, and the other person only has to enter their date of birth. The compatibility score, where you click and where you clash: it's all ₩1,000. Once one of you unlocks it, you can both see it at the same link.",
+      "Being alike isn't automatically a good thing. Deciding who takes the lead works better when you're different, but how you spend money works better when you're the same. Your compatibility results note, for each area, whether being alike or being different is the better fit."
+    ],
+    "faqTitle": "Frequently asked questions",
+    "ctaBottom": "Get my reading for free"
+  },
+  "birth": {
+    "metaTitle": "Enter your date of birth - Crossfate",
+    "metaDescription": "Enter your date and time of birth to get a reading from Saju, Thai astrology, Western astrology and Numerology together.",
+    "title": "Enter your date of birth",
+    "lead": "We run all four traditional systems at once. No sign-up needed.",
+    "hints": [
+      "<b>Your date of birth</b> alone is enough to get results.",
+      "If you know <b>your time of birth</b>, we can also read your Saju hour pillar and your Western rising sign.",
+      "Share <b>your gender</b> and you'll also see how your luck shifts every ten years."
+    ],
+    "privacyNote": "We only use what you enter to calculate your reading and let you reopen your results. Results are stored for three years on Cloudflare servers outside Korea. Your results page shows your birth year and the day of the week you were born, so only send the link to people you want to see it. If you enter someone else's date of birth, please get their permission first.",
+    "privacyLink": "Read the Privacy Policy",
+    "submit": "Read me four ways"
+  },
+  "birthForm": {
+    "nickname": "Nickname",
+    "optional": "(optional)",
+    "nicknamePlaceholder": "Shown on your results page",
+    "gender": "Gender",
+    "male": "Male",
+    "female": "Female",
+    "genderNone": "Prefer not to say",
+    "genderNote": "In Saju, the ten-year luck cycles run in opposite directions for men and women. If you'd rather not say, we'll leave that part out.",
+    "calendar": "Calendar",
+    "solar": "Solar",
+    "lunar": "Lunar",
+    "leapMonth": "I was born in a leap month",
+    "leapMonthNote": "(this doesn't apply to most people)",
+    "date": "Date of birth",
+    "dateHint": "8 digits ({calendar}) · March 15, 1994 → 19940315",
+    "time": "Time of birth",
+    "unknownTime": "I don't know",
+    "timeHint": "4 digits, 24-hour clock · 9:30 AM → 0930",
+    "timeNote": "Without a time, the rising sign and the hour pillar drop out, and there are fewer areas we can speak to.",
+    "place": "Place of birth",
+    "country": "Country",
+    "city": "City",
+    "cityPlaceholder": "Type a city name",
+    "cityLoading": "Loading cities",
+    "cityEmpty": "We couldn't find that city. Pick the nearest large city.",
+    "placeNote": "We account for that place's time zone and daylight saving time on the day you were born. If your city isn't listed, pick the nearest large city.",
+    "placeSource": "City list from GeoNames (CC BY 4.0)",
+    "pending": "Calculating"
+  },
+  "loading": {
+    "steps": {
+      "reading": [
+        "Setting up your Saju from your date of birth",
+        "Finding the day of the week you were born",
+        "Checking the sky on the day you were born",
+        "Adding up your birthday numbers",
+        "Lining up the four readings"
+      ],
+      "match": [
+        "Setting up both of your Saju charts",
+        "Matching up the days you were born",
+        "Overlaying your star signs",
+        "Seeing whether your birthday numbers get along",
+        "Working out your compatibility score"
+      ],
+      "luck": [
+        "Mapping the flow from your birth year",
+        "Splitting it into ten-year stretches",
+        "Checking money, people and work in each stretch",
+        "Finding the stretch you're in now",
+        "Laying out your report"
+      ],
+      "invite": ["Loading your invitation"]
+    },
+    "hint": {
+      "reading": "Your results are almost ready",
+      "match": "Your compatibility is almost ready",
+      "luck": "Your report is almost ready",
+      "invite": "Just a moment"
+    }
+  },
+  "result": {
+    "metaTitle": "My reading - Crossfate",
+    "title": "Your reading, from your date of birth",
+    "noTime": "You didn't enter a time of birth, so parts of the reading are approximate. Adding the time makes it more detailed.",
+    "thisYear": "This year",
+    "cautionsTitle": "Watch out for these",
+    "cautionsIntro": "These are sides of you that can flip completely depending on the situation. Some days one side comes out, some days the other.",
+    "howSummary": "How were these results worked out?",
+    "howBody": "We calculated Saju, Thai astrology, Western astrology and Numerology separately, then layered them. Compared with using just one, you get fewer readings that lean too far one way.",
+    "placeLabel": "Place of birth",
+    "placeDst": "For Saju, we took off {amount} of daylight saving time",
+    "hours": "{n} hr",
+    "minutes": "{n} min",
+    "matchCta": "Check your compatibility",
+    "matchCtaNote": "Send a link and the other person just enters their birthday · Compatibility reading ₩1,000"
+  },
+  "fortune": {
+    "heroEyebrow": "Your type",
+    "birthDay": "Day you were born",
+    "planet": "Guardian planet",
+    "keyword": "Core trait",
+    "statsTitle": "How pronounced each area is",
+    "statsIntro": "A long bar means you lean clearly one way in that area. A short bar means you use both sides depending on the situation.",
+    "mixed": "It varies",
+    "seenRealTitle": "The you people see, and the real you",
+    "seen": "The you people see",
+    "real": "The real you",
+    "lifeTitle": "Life timeline",
+    "lifeIntro": "We read your birth year, month, day and hour as four stages of life.",
+    "luckTitle": "Ten-year cycles",
+    "luckNoGender": "You didn't enter a gender, so we've left this part blank. Ten-year cycles run in opposite directions for men and women, so we need your gender to calculate them.",
+    "luckIntro": "This is the first thing Saju looks at when it comes to timing. The stretch you're in now is marked.",
+    "ageRange": "Ages {from}–{to}",
+    "now": "Now",
+    "luckyTitle": "Your colors, directions and numbers",
+    "luckyIntro": "In Thailand, the day of the week you were born on comes with its own color and direction. Try them on big days, like an interview or a first date.",
+    "luckyColor": "Lucky color",
+    "avoidColor": "Color to avoid",
+    "luckyDirection": "Lucky direction",
+    "luckyNumber": "Lucky number",
+    "thaiZodiac": "Your Thai zodiac year · Buddhist Era {year}",
+    "thaiZodiacLine": "<b>{zodiac}</b> — you were born in {copy}."
+  },
+  "verdict": {
+    "split": "Split",
+    "majority": "Majority",
+    "consensus": "Agreed",
+    "none": "No call",
+    "fewSystems": "Only {count} systems weigh in",
+    "splitHeadline": "The systems don't agree here.",
+    "noneBody": "None of the systems pointed one way. Both sides tend to show up depending on the situation.",
+    "howSummary": "How did we get here?",
+    "domainMore": "More on {title}"
+  },
+  "share": {
+    "shareTitle": "My Crossfate reading",
+    "shareText": "My fortune, read from just my birthday. You can check compatibility too.",
+    "title": "Share your results",
+    "note": "Anyone with the link can see your birth year and the day of the week you were born on your results page. Only send it to people you want to see it.",
+    "share": "Share",
+    "copied": "Copied",
+    "copy": "Copy link"
+  },
+  "invite": {
+    "metaTitle": "Check compatibility - Crossfate",
+    "eyebrow": "Four-way compatibility",
+    "whoNamed": "{name}",
+    "whoDefault": "the person who invited you",
+    "title": "See how you match with {who}",
+    "lead": "Just enter your date of birth to see your compatibility. The score and full reading are ₩1,000, and once one of you unlocks it, you can both see it. No sign-up needed.",
+    "howTitle": "How we read compatibility",
+    "howItems": [
+      "<b>Temperaments work best when they differ.</b> If you both push to the front, you clash; if you both hang back, nothing gets going.",
+      "<b>Values work best when they match.</b> If your attitudes toward money or your daily rhythms are out of step, you'll clash every time."
+    ],
+    "howNote": "“Opposites attract” only really holds for temperament. Your results note which standard we used for each area.",
+    "partnerTitle": "Partner's date of birth",
+    "partnerLead": "If you've been invited, enter your own date of birth here. Once you do, the person who invited you will see your compatibility results too.",
+    "submit": "See our compatibility",
+    "partnerNickname": "Partner's nickname"
+  },
+  "inviteLink": {
+    "title": "Link to send your partner",
+    "body": "When the person who gets this link enters their birthday, both of your results appear side by side on one page.",
+    "copied": "Copied",
+    "copy": "Copy invite link"
+  },
+  "match": {
+    "metaTitle": "Compatibility results - Crossfate",
+    "eyebrow": "Four-way compatibility",
+    "resultLink": "{name}'s results",
+    "strengthsTitle": "Where you click",
+    "strengthsIntro": "The parts that run smoothly without any effort.",
+    "frictionsTitle": "Where you clash",
+    "frictionsIntro": "The parts where you two will often butt heads.",
+    "ordinaryTitle": "No big snags",
+    "ordinaryIntro": "Not a problem right now, but they can slowly build up if you let them slide.",
+    "neutralTitle": "Neither good nor bad",
+    "neutralIntro": "Areas with no right or wrong fit. Just look at how you two move through them together.",
+    "heroEyebrow": "The two of you",
+    "points": "pts",
+    "lockedEyebrow": "Compatibility score",
+    "lockedNote": "Unlock your compatibility to see the score and summary",
+    "adviceTitle": "To make it last",
+    "adviceIntro": "No need to change who you are. Just agree on a few things together.",
+    "kind": {
+      "convergent": "Better the more alike you are",
+      "complementary": "Better the more different you are",
+      "contextual": "No right answer"
+    },
+    "tryThis": "Try this"
+  },
+  "paywall": {
+    "freeAlready": "What you've already seen for free",
+    "amount": "Amount (VAT included)",
+    "pending": "Unlocking",
+    "payAndOpen": "Pay and unlock",
+    "withdrawalNote": "Because this is digital content, once payment is complete and the report opens, you can't withdraw from the purchase just because you changed your mind.",
+    "minorsNote": "If someone under 19 pays without a legal guardian's consent, either they or their guardian can cancel the contract.",
+    "consent": "I understand that I can't withdraw from the purchase once it opens, and I've checked the preview above.",
+    "previewTitle": "Preview",
+    "previewNote": "Here's one part of the report, exactly as it appears. The rest follows the same format.",
+    "termsLink": "Terms of Service",
+    "refundLink": "Cancellation & Refund Policy"
+  },
+  "premium": {
+    "badge": "Detailed report",
+    "unsettled": "No payment method is connected yet, so you haven't been charged",
+    "luckTitle": "Ten-year cycles in detail",
+    "wealth": "Money",
+    "relation": "Relationships",
+    "work": "Work",
+    "todo": "Do in this stretch",
+    "avoid": "Put off",
+    "turningTitle": "Where the flow turns",
+    "turningAge": "Around age {age}",
+    "matchTitle": "Compatibility in detail",
+    "timing": "Your timing as a pair",
+    "words": "What to say when this comes up",
+    "sharedTitle": "What works for you both",
+    "color": "Color",
+    "direction": "Direction"
+  },
+  "art": {
+    "imageAlt": "Illustration of the {name}",
+    "emblemLabel": "Emblem of the {name}",
+    "emblemDefault": "Type emblem"
+  },
+  "legalPage": {
+    "updatedAt": "Last updated {date}",
+    "businessTitle": "Business information",
+    "company": "Company name",
+    "representative": "Representative",
+    "registrationNumber": "Business registration number",
+    "address": "Address",
+    "email": "Contact",
+    "businessPending": "We haven't finished registering the business or signing with a payment processor yet. Until then, paid reports are free, and once registration is done we'll list our company name, business registration number and contact details here."
+  },
+  "systemPage": {
+    "metaTitle": "What is {name}? - Crossfate",
+    "metaDescription": "{tagline}. How {name} is calculated, what it reads well, and what it can't.",
+    "title": "What is {name}?",
+    "origin": "Origin: {origin}",
+    "howTitle": "How is it calculated?",
+    "thaiDaysTitle": "What each day of the week carries",
+    "thaiDaysIntro": "In Thailand, each day of the week has its own guardian planet, color and direction. Some people even wear their day's color on important days.",
+    "thaiDaysHead": ["Day", "Guardian planet", "Lucky color", "Direction", "Trait"],
+    "thaiDaysNote": "There are two Wednesdays because day and night are read separately. If you were born between 6 p.m. and 6 a.m., you count as a Wednesday night birth.",
+    "strengthsTitle": "What it reads well",
+    "limitsTitle": "What it can't see",
+    "usageTitle": "How Crossfate uses it",
+    "othersTitle": "Other systems",
+    "cta": "Get my reading, four ways"
+  },
+  "comparePage": {
+    "metaTitle": "{left} vs {right}: What's the Difference? - Crossfate",
+    "metaDescription": "{tagline}. What {left} and {right} each read well and not so well, and what you get by looking at both.",
+    "titlePair": "{left} and {right}:",
+    "titleQuestion": "What's the difference?",
+    "differenceTitle": "The core difference",
+    "tableTitle": "At a glance",
+    "whenTitle": "When to use which",
+    "more": "More about {name}",
+    "togetherTitle": "Looking at both",
+    "othersTitle": "Other comparisons",
+    "versus": "{left} vs {right}",
+    "cta": "See all four at once"
+  },
+  "typePage": {
+    "notFoundTitle": "Type not found - Crossfate",
+    "metaTitle": "{name} - Crossfate type",
+    "metaDescription": "{blurb}. The personality, money, love and career of the {name} type.",
+    "eyebrow": "Crossfate type",
+    "note": "This is the big picture of the {name} type. Enter your date of birth to see the parts that vary from person to person, even within the same type. You'll also get your life timeline and lucky colors.",
+    "cta": "Find my type",
+    "othersTitle": "Other types"
+  },
+  "og": {
+    "resultAlt": "Crossfate results",
+    "matchAlt": "Crossfate compatibility results",
+    "dayLine": "Born on a {day} · {keyword}",
+    "luckyColor": "Lucky color: {color}",
+    "resultFooter": "Read through Saju · Thai astrology · Western astrology · Numerology",
+    "points": "pts",
+    "matchLocked": "Your compatibility is ready",
+    "strengths": "Where you click: {count}",
+    "frictions": "Where you clash: {count}",
+    "matchLockedChip": "Unlock to see the score and summary",
+    "matchFooter": "Compatibility read through four traditions"
+  },
+  "errors": {
+    "badDate": "Please enter your date of birth as exactly 8 digits.",
+    "noLeapMonth": "There was no leap month for that month in that year. Uncheck the leap month option and try again.",
+    "badLunarDate": "That date doesn't exist on the lunar calendar. Please check it again.",
+    "badTime": "Please enter your time of birth as 4 digits on a 24-hour clock.",
+    "badProduct": "The product information isn't valid.",
+    "badInvite": "This invite link isn't valid.",
+    "badPlace": "Please pick your place of birth from the list again.",
+    "underAge": "This service isn't available to anyone under 14. We don't accept information from anyone under 14 without a way to confirm a guardian's consent.",
+    "needConsent": "Please confirm that you understand the withdrawal limits and have checked the preview.",
+    "notOwner": "These results weren't created in this browser, so you can't delete them here. Please send a request to the contact email listed in the Privacy Policy.",
+    "deleteConfirm": "Please confirm that you understand this can't be undone."
+  },
+  "purchase": {
+    "devNotice": "No payment method is connected yet. For now, we'll unlock it without charging you."
+  },
+  "deleteReading": {
+    "summary": "Delete these results",
+    "body": "You can only delete results from the browser that created them. Deleting can't be undone, and any compatibility readings made from these results will disappear too. The other person won't be able to see that compatibility reading anymore either.",
+    "confirm": "I understand this can't be undone.",
+    "submit": "Delete results",
+    "pending": "Deleting"
+  },
+  "notFound": {
+    "title": "We couldn't find that page",
+    "body": "The address may be wrong, or the results may have been deleted. Results are deleted three years after they're created.",
+    "home": "Home",
+    "birth": "Get my reading"
+  },
+  "deleted": {
+    "metaTitle": "Results deleted - Crossfate",
+    "title": "Your results have been deleted",
+    "body": [
+      "We've deleted your results and any compatibility readings made from them. That link won't open anymore.",
+      "Because of our database provider's recovery feature, they stay in backup records for up to 30 days before they're gone for good.",
+      "Records of paid report purchases are kept separately for five years, as required by Korea's E-Commerce Act. These records don't include your date of birth."
+    ],
+    "home": "Home"
+  }
+}

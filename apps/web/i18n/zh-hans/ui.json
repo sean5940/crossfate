@@ -1,0 +1,379 @@
+{
+  "meta": {
+    "brand": "交叉运势",
+    "titleSuffix": " - 交叉运势",
+    "siteTitle": "交叉运势 - 八字和占星，一次对照着看",
+    "siteDescription": "只要一个出生日期，就能同时算出八字、泰国占星术、西洋占星术和数字命理，并排给你看。几种方法说法不一时，我们也照实写出来。",
+    "notFoundTitle": "找不到这个页面 - 交叉运势"
+  },
+  "footer": {
+    "home": "首页",
+    "birth": "看我的运势",
+    "terms": "使用条款",
+    "privacy": "隐私政策",
+    "refund": "取消与退款政策",
+    "disclaimerLine1": "内容仅供娱乐。占卜准不准，无从验证。",
+    "disclaimerLine2": "每项判断都附上所依据的传统解读。",
+    "contact": "联系我们"
+  },
+  "home": {
+    "metaTitle": "交叉运势 - 用出生日期看的免费运势",
+    "metaDescription": "用八字、泰国占星术、西洋占星术、数字命理四种方法一起看。天生性格、财运、感情运、事业运、人生走势，还有幸运色。不用注册，免费查看。",
+    "ogDescription": "只看八字，总会漏掉一些东西。把四种方法叠在一起看的免费运势。",
+    "title": "交叉运势",
+    "subtitle": "用出生日期看的免费运势",
+    "lead": "只看八字，总会漏掉一些东西。",
+    "leadBody": "八字擅长看时机，星座擅长看外在。交叉运势把八字、泰国占星术、西洋占星术、数字命理四种方法一次算好，叠在一起看。",
+    "whatTitle": "能告诉你什么",
+    "what": [
+      { "title": "天生性格", "detail": "在人前和独处时，你分别是什么样子" },
+      { "title": "财运", "detail": "钱怎么赚进来，又从哪里漏出去" },
+      { "title": "感情运", "detail": "谈恋爱时，多远的距离让你自在" },
+      { "title": "事业运", "detail": "做什么样的事容易被认可" },
+      { "title": "人生走势", "detail": "从早年到晚年，十年一段地看" },
+      { "title": "幸运色与方位", "detail": "面试或初次见面那天可以用上的" }
+    ],
+    "cta": "免费看我的运势",
+    "ctaNote": "不用注册，马上就能看",
+    "whyTitle": "为什么要用四种方法看",
+    "why": [
+      "运势网站大多只用一种方法。可是每种方法擅长的地方不一样。八字细看什么时候会发生什么事，泰国占星术擅长看天生气质，也给得出马上用得上的建议。西洋占星术很会点出你在别人眼中的样子，数字命理看的是人生的大方向。",
+      "四种方法说法一致，那就是很明确的倾向。说法有分歧，就是会随情况变化的一面。交叉运势连有分歧的地方也原样放进结果里。"
+    ],
+    "systemsTitle": "用了哪些体系",
+    "systemsIntro": "我们只挑了计算方法固定、能把依据摆出来的体系。",
+    "systemMore": "了解{name}",
+    "matchTitle": "也能看情侣配对",
+    "match": [
+      "看完自己的结果后把链接发给对方，对方只要填出生日期就行。配对分数，还有合得来和容易起冲突的地方，只要₩1,000。一个人解锁后，两个人都能用同一个链接查看。",
+      "配对不是越像越好。谁来带头，两个人不一样才轻松；花钱的标准，两个人一样才轻松。配对结果里每一项都会注明，是越相同越好，还是越不同越好。"
+    ],
+    "faqTitle": "常见问题",
+    "ctaBottom": "免费看我的运势"
+  },
+  "birth": {
+    "metaTitle": "填写出生日期 - 交叉运势",
+    "metaDescription": "填入出生日期和出生时间，就能用八字、泰国占星术、西洋占星术、数字命理四种方法一起看。",
+    "title": "请填写出生日期",
+    "lead": "用四种传统体系一次算好。不用注册。",
+    "hints": [
+      "只填<b>出生日期</b>也能出结果。",
+      "知道<b>出生时间</b>的话，还能看八字的时柱和西洋占星术的上升星座。",
+      "填了<b>性别</b>，就能看到十年一变的运势走向。"
+    ],
+    "privacyNote": "你填写的信息只用来计算解读，以及让你之后能再次打开结果。结果保存在Cloudflare位于韩国境外的服务器上，保存期限3年。结果页会显示出生年份和星期几，所以请只把链接发给你愿意给看的人。填写别人的出生日期前，请先征得对方同意。",
+    "privacyLink": "查看隐私政策",
+    "submit": "用四种体系来看"
+  },
+  "birthForm": {
+    "nickname": "昵称",
+    "optional": "（选填）",
+    "nicknamePlaceholder": "会显示在结果页上",
+    "gender": "性别",
+    "male": "男",
+    "female": "女",
+    "genderNone": "不透露",
+    "genderNote": "八字里十年一变的运势，男女走向相反。不透露性别的话，这部分就先不看。",
+    "calendar": "历法",
+    "solar": "阳历",
+    "lunar": "农历",
+    "leapMonth": "我是闰月出生的",
+    "leapMonthNote": "（大多数人不是）",
+    "date": "出生日期",
+    "dateHint": "8位数字 · 例如{calendar}1994年3月15日，就填19940315",
+    "time": "出生时间",
+    "unknownTime": "不知道时间",
+    "timeHint": "24小时制4位数 · 例如上午9点30分，就填0930",
+    "timeNote": "不知道时间的话，上升星座和时柱会空着，能下判断的角度也会少一些。",
+    "place": "出生地",
+    "country": "国家",
+    "city": "城市",
+    "cityPlaceholder": "请输入城市名称",
+    "cityLoading": "正在加载城市列表",
+    "cityEmpty": "找不到这个城市。请选附近的大城市。",
+    "placeNote": "我们会按出生当天当地的时差和夏令时来计算。列表里没有的话，请选附近的大城市。",
+    "placeSource": "城市列表来源：GeoNames（CC BY 4.0）",
+    "pending": "正在计算"
+  },
+  "loading": {
+    "steps": {
+      "reading": [
+        "正在用出生日期排八字",
+        "正在查出生那天是星期几",
+        "正在看那天天上的星座",
+        "正在把生日数字加起来",
+        "正在对照四种解读"
+      ],
+      "match": [
+        "正在排两个人的八字",
+        "正在对照两人出生的星期几",
+        "正在叠看两人的星座",
+        "正在看两人的生日数字合不合",
+        "正在计算配对分数"
+      ],
+      "luck": [
+        "正在从出生那年排出运势",
+        "正在按十年一段划分",
+        "正在看每一段的钱、人和事业",
+        "正在找你现在走到哪一段",
+        "正在展开报告"
+      ],
+      "invite": ["正在加载邀请"]
+    },
+    "hint": {
+      "reading": "结果马上就好",
+      "match": "配对马上就好",
+      "luck": "报告马上就好",
+      "invite": "稍等一下就好"
+    }
+  },
+  "result": {
+    "metaTitle": "我的运势结果 - 交叉运势",
+    "title": "从出生日期看我的运势",
+    "noTime": "你没有填出生时间，所以部分解读比较粗略。知道时间的话会更详细。",
+    "thisYear": "今年的走势",
+    "cautionsTitle": "这些地方要留意",
+    "cautionsIntro": "这是会随情况走向两个极端的一面。有时候是这一面，有时候是那一面。",
+    "howSummary": "这个结果是怎么算出来的",
+    "howBody": "八字、泰国占星术、西洋占星术、数字命理分别计算，再叠在一起看。比起只用一种方法，更不容易偏向一边。",
+    "placeLabel": "出生地",
+    "placeDst": "八字已扣掉{amount}的夏令时再计算",
+    "hours": "{n}小时",
+    "minutes": "{n}分钟",
+    "matchCta": "去看配对",
+    "matchCtaNote": "发出链接后，对方只要填生日就行 · 配对解读₩1,000"
+  },
+  "fortune": {
+    "heroEyebrow": "天生类型",
+    "birthDay": "出生星期",
+    "planet": "守护星",
+    "keyword": "天生气质",
+    "statsTitle": "各方面的倾向有多鲜明",
+    "statsIntro": "条越长，表示你在那方面明显偏向一边。条越短，表示你会看情况，两边都用。",
+    "mixed": "因时而异",
+    "seenRealTitle": "别人眼中的我，真实的我",
+    "seen": "别人眼中的我",
+    "real": "真实的我",
+    "lifeTitle": "人生走势",
+    "lifeIntro": "把出生的年、月、日、时分成人生的四个阶段来解读。",
+    "luckTitle": "十年一段的走势",
+    "luckNoGender": "你没有填性别，所以这部分先空着。十年一段的走势男女方向相反，要知道性别才能计算。",
+    "luckIntro": "八字看时机时，最先看的就是这个走势。你现在走到的那一段已经标出来了。",
+    "ageRange": "{from}～{to}岁",
+    "now": "现在",
+    "luckyTitle": "适合我的颜色、方位、数字",
+    "luckyIntro": "在泰国，每个出生星期都有各自合适的颜色和方位。面试或初次见面这种重要的日子，可以用用看。",
+    "luckyColor": "幸运色",
+    "avoidColor": "避开的颜色",
+    "luckyDirection": "幸运方位",
+    "luckyNumber": "幸运数字",
+    "thaiZodiac": "泰式生肖 · 佛历{year}年",
+    "thaiZodiacLine": "<b>{zodiac}</b> — 你生在{copy}。"
+  },
+  "verdict": {
+    "split": "分歧",
+    "majority": "多数",
+    "consensus": "一致",
+    "none": "保留",
+    "fewSystems": "只有{count}个体系参与",
+    "splitHeadline": "各体系说法不一。",
+    "noneBody": "没有哪个体系明确指向某一边。你往往会看情况，两边都有。",
+    "howSummary": "这个判断是怎么来的",
+    "domainMore": "详细了解{title}"
+  },
+  "share": {
+    "shareTitle": "交叉运势结果",
+    "shareText": "这是用一个生日看的我的运势。也能看配对哦。",
+    "title": "分享结果",
+    "note": "收到链接的人能在结果页看到出生年份和星期几。请只发给你愿意给看的人。",
+    "share": "分享",
+    "copied": "已复制",
+    "copy": "复制链接"
+  },
+  "invite": {
+    "metaTitle": "看配对 - 交叉运势",
+    "eyebrow": "交叉配对",
+    "whoNamed": "{name}",
+    "whoDefault": "对方",
+    "title": "看看你和{who}合不合",
+    "lead": "只要填出生日期就能看配对。分数和解读₩1,000，一个人解锁后两个人都能看。不用注册。",
+    "howTitle": "我们这样看配对",
+    "howItems": [
+      "<b>气质不同更好。</b>两个人都爱冲在前面就会碰撞，两个人都往后退，事情就推不动。",
+      "<b>价值观相同更好。</b>对待钱的态度或生活节奏对不上，就会一次次起冲突。"
+    ],
+    "howNote": "“正因为相反才合得来”这句话只适用于气质。每一项是按哪种标准看的，结果里都会写明。",
+    "partnerTitle": "对方的出生日期",
+    "partnerLead": "如果你是收到邀请的人，请在这里填入你自己的出生日期。填好后，邀请你的人也能看到两个人的配对结果。",
+    "submit": "看配对",
+    "partnerNickname": "对方昵称"
+  },
+  "inviteLink": {
+    "title": "发给对方的链接",
+    "body": "收到这个链接的人填入生日后，两个人的结果会并排显示在同一个页面上。",
+    "copied": "已复制",
+    "copy": "复制邀请链接"
+  },
+  "match": {
+    "metaTitle": "配对结果 - 交叉运势",
+    "eyebrow": "交叉配对",
+    "resultLink": "{name}的结果",
+    "strengthsTitle": "合得来的地方",
+    "strengthsIntro": "不用费力也能顺顺当当的部分。",
+    "frictionsTitle": "容易起冲突的地方",
+    "frictionsIntro": "你们俩会经常碰撞的部分。",
+    "ordinaryTitle": "问题不大的地方",
+    "ordinaryIntro": "眼下没什么问题，但不留意的话会一点点累积。",
+    "neutralTitle": "不分好坏的地方",
+    "neutralIntro": "谈不上合不合的部分。只要看两个人怎么一起走就好。",
+    "heroEyebrow": "两个人的组合",
+    "points": "分",
+    "lockedEyebrow": "配对分数",
+    "lockedNote": "解锁配对后，就能看到分数和总评",
+    "adviceTitle": "想走得长久",
+    "adviceIntro": "性格不用改，两个人定下几个约定就好。",
+    "kind": {
+      "convergent": "越相同越好",
+      "complementary": "越不同越好",
+      "contextual": "没有标准答案"
+    },
+    "tryThis": "试试这样做"
+  },
+  "paywall": {
+    "freeAlready": "已经免费看过的",
+    "amount": "支付金额（含税）",
+    "pending": "正在解锁",
+    "payAndOpen": "付款并解锁",
+    "withdrawalNote": "这是数字内容，付款完成、报告解锁后，不能因为单纯改变主意而撤回购买。",
+    "minorsNote": "未满19周岁者未经法定代理人同意付款的，本人或法定代理人可以撤销合同。",
+    "consent": "我已了解不能撤回购买，也看过上面的预览。",
+    "previewTitle": "预览",
+    "previewNote": "原样展示报告里的一部分。其余部分也是同样的结构。",
+    "termsLink": "使用条款",
+    "refundLink": "取消与退款政策"
+  },
+  "premium": {
+    "badge": "详细报告",
+    "unsettled": "还没接入支付方式，所以没有收费",
+    "luckTitle": "十年一段走势详解",
+    "wealth": "财富",
+    "relation": "人际",
+    "work": "事业",
+    "todo": "这段时间该做的",
+    "avoid": "可以缓一缓的",
+    "turningTitle": "走势转折点",
+    "turningAge": "{age}岁前后",
+    "matchTitle": "配对详解",
+    "timing": "两个人的时运",
+    "words": "这种时候可以这么说",
+    "sharedTitle": "两人都适合的",
+    "color": "颜色",
+    "direction": "方位"
+  },
+  "art": {
+    "imageAlt": "{name}插图",
+    "emblemLabel": "{name}纹章",
+    "emblemDefault": "类型纹章"
+  },
+  "legalPage": {
+    "updatedAt": "最后修订：{date}",
+    "businessTitle": "商家信息",
+    "company": "商号",
+    "representative": "代表",
+    "registrationNumber": "营业登记号码",
+    "address": "地址",
+    "email": "联系方式",
+    "businessPending": "我们还没完成营业登记和支付服务商签约。在那之前，付费报告不收费；登记完成后，会在这里写上商号、营业登记号码和联系方式。"
+  },
+  "systemPage": {
+    "metaTitle": "什么是{name} - 交叉运势",
+    "metaDescription": "{tagline}。这里写了{name}怎么计算、擅长看什么、又看不了什么。",
+    "title": "什么是{name}",
+    "origin": "源自{origin}的方法",
+    "howTitle": "怎么计算",
+    "thaiDaysTitle": "每个星期几各有讲究",
+    "thaiDaysIntro": "在泰国，每个星期几都有各自的守护星、颜色和方位。遇到重要的日子，还有穿上自己星期色的习俗。",
+    "thaiDaysHead": ["星期", "守护星", "幸运色", "方位", "气质"],
+    "thaiDaysNote": "星期三有两个，是因为分成白天和夜晚来看。如果你在傍晚六点到清晨六点之间出生，就算作星期三夜晚。",
+    "strengthsTitle": "擅长看的",
+    "limitsTitle": "看不了的",
+    "usageTitle": "在交叉运势里",
+    "othersTitle": "看看其他体系",
+    "cta": "用四种方法看我的运势"
+  },
+  "comparePage": {
+    "metaTitle": "{left}和{right}有什么不同 - 交叉运势",
+    "metaDescription": "{tagline}。这里写了{left}和{right}各自擅长看什么、看不了什么，放在一起看又能看出什么。",
+    "titlePair": "{left}和{right}，",
+    "titleQuestion": "有什么不同",
+    "differenceTitle": "根本区别",
+    "tableTitle": "一眼对照",
+    "whenTitle": "什么时候看哪一种",
+    "more": "了解{name}",
+    "togetherTitle": "放在一起看",
+    "othersTitle": "看看其他对比",
+    "versus": "{left} vs {right}",
+    "cta": "用四种方法一次看完"
+  },
+  "typePage": {
+    "notFoundTitle": "找不到这个类型 - 交叉运势",
+    "metaTitle": "{name} - 交叉运势类型",
+    "metaDescription": "{blurb}。这里写了{name}型的性格、财运、感情运和事业运。",
+    "eyebrow": "交叉运势类型",
+    "note": "这里写的是{name}型的大框架。填入出生日期后，同一类型里因人而异的部分也会显示出来，还能一起看人生走势和幸运色。",
+    "cta": "查看我的类型",
+    "othersTitle": "其他类型"
+  },
+  "og": {
+    "resultAlt": "交叉运势结果",
+    "matchAlt": "交叉运势配对结果",
+    "dayLine": "生于{day}，天生带着{keyword}",
+    "luckyColor": "幸运色：{color}",
+    "resultFooter": "以八字 · 泰国占星术 · 西洋占星术 · 数字命理一起看",
+    "points": "分",
+    "matchLocked": "配对结果出来了",
+    "strengths": "合得来的地方 {count}",
+    "frictions": "容易起冲突的地方 {count}",
+    "matchLockedChip": "解锁后可看分数和总评",
+    "matchFooter": "用四种传统一起看的配对"
+  },
+  "errors": {
+    "badDate": "请用8位数字准确输入出生日期。",
+    "noLeapMonth": "那一年的那个月没有闰月。请取消闰月选项后再试一次。",
+    "badLunarDate": "农历里没有这个日期。请再确认一下日期。",
+    "badTime": "请用24小时制4位数输入出生时间。",
+    "badProduct": "商品信息不正确。",
+    "badInvite": "邀请链接不正确。",
+    "badPlace": "请从列表里重新选择出生地。",
+    "underAge": "未满14周岁不能使用。在没有确认监护人同意的程序之前，我们不接收未满14周岁者的信息。",
+    "needConsent": "请勾选你已了解不能撤回购买，也看过预览。",
+    "notOwner": "这个结果不是在这个浏览器里生成的，所以不能在这里删除。请写信到隐私政策里列出的联系邮箱提出请求。",
+    "deleteConfirm": "请勾选你已了解删除后无法恢复。"
+  },
+  "purchase": {
+    "devNotice": "还没接入支付方式。目前不收费，直接为你解锁。"
+  },
+  "deleteReading": {
+    "summary": "删除这个结果",
+    "body": "只能在生成结果的这个浏览器里删除。删除后无法恢复，用这个结果生成的配对也会一起消失，对方也再看不到那个配对。",
+    "confirm": "我已了解删除后无法恢复。",
+    "submit": "删除结果",
+    "pending": "正在删除"
+  },
+  "notFound": {
+    "title": "找不到你要的页面",
+    "body": "可能是链接有误，或者结果已被删除。结果从生成那天起满3年就会删除。",
+    "home": "首页",
+    "birth": "看我的运势"
+  },
+  "deleted": {
+    "metaTitle": "结果已删除 - 交叉运势",
+    "title": "结果已删除",
+    "body": [
+      "结果和用它生成的配对都已删除。那个链接再也打不开了。",
+      "因为数据库服务商有恢复功能，记录会在备份里最多保留30天，之后就会消失。",
+      "购买付费报告的记录，会按照韩国电子商务相关法律另外保存5年。这份记录里没有出生日期。"
+    ],
+    "home": "首页"
+  }
+}

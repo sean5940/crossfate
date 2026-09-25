@@ -1,0 +1,404 @@
+{
+  "systems": {
+    "saju": "Tứ Trụ",
+    "thai": "Chiêm tinh Thái",
+    "western": "Chiêm tinh phương Tây",
+    "numerology": "Thần số học"
+  },
+  "domains": {
+    "A": "Tính cách",
+    "B": "Tài lộc",
+    "C": "Quan hệ",
+    "D": "Công việc",
+    "E": "Thời vận"
+  },
+  "axes": {
+    "A1": {
+      "label": "Hướng năng lượng",
+      "negative": "Tích bên trong",
+      "positive": "Tỏa ra ngoài"
+    },
+    "A2": {
+      "label": "Thời điểm hành động",
+      "negative": "Quan sát rồi làm",
+      "positive": "Ra tay trước"
+    },
+    "A3": {
+      "label": "Thái độ với thay đổi",
+      "negative": "Ở yên một chỗ",
+      "positive": "Dịch chuyển"
+    },
+    "A4": {
+      "label": "Bày tỏ cảm xúc",
+      "negative": "Giữ trong lòng",
+      "positive": "Nói thẳng"
+    },
+    "B1": {
+      "label": "Nguồn thu",
+      "negative": "Thu nhập cố định",
+      "positive": "Thu nhập biến động"
+    },
+    "B2": {
+      "label": "Cách giữ tiền",
+      "negative": "Sức gom giữ",
+      "positive": "Sức xoay vòng"
+    },
+    "B3": {
+      "label": "Chấp nhận rủi ro",
+      "negative": "Thận trọng",
+      "positive": "Mạo hiểm"
+    },
+    "B4": {
+      "label": "Thời điểm tài lộc",
+      "negative": "Đến sớm",
+      "positive": "Đến muộn"
+    },
+    "C1": {
+      "label": "Tốc độ rung động",
+      "negative": "Chậm rãi",
+      "positive": "Nhanh chóng"
+    },
+    "C2": {
+      "label": "Ứng xử khi mâu thuẫn",
+      "negative": "Né tránh",
+      "positive": "Đối mặt"
+    },
+    "C3": {
+      "label": "Kiểu gắn bó",
+      "negative": "Lâu dài, ổn định",
+      "positive": "Mãnh liệt, ngắn ngủi"
+    },
+    "C4": {
+      "label": "Khoảng cách cần có",
+      "negative": "Gần gũi",
+      "positive": "Độc lập"
+    },
+    "D1": {
+      "label": "Kiểu làm việc",
+      "negative": "Trong tổ chức",
+      "positive": "Độc lập"
+    },
+    "D2": {
+      "label": "Cách phát triển",
+      "negative": "Đào sâu",
+      "positive": "Mở rộng"
+    },
+    "D3": {
+      "label": "Con đường được công nhận",
+      "negative": "Thành tích",
+      "positive": "Danh tiếng"
+    },
+    "D4": {
+      "label": "Sức chịu áp lực",
+      "negative": "Mạnh khi thong thả",
+      "positive": "Mạnh khi bị dồn ép"
+    },
+    "E1": {
+      "label": "Đường đời",
+      "negative": "Thành sớm",
+      "positive": "Thành muộn"
+    },
+    "E2": {
+      "label": "Giai đoạn hiện tại",
+      "negative": "Chững lại",
+      "positive": "Đi lên"
+    },
+    "E3": {
+      "label": "Nhịp mở rộng",
+      "negative": "Lúc vun vén bên trong",
+      "positive": "Lúc vươn ra bên ngoài"
+    }
+  },
+  "matchPoles": {
+    "tooSimilar": "Quá giống nhau",
+    "mismatch": "Lệch nhau",
+    "complements": "Bù trừ tốt",
+    "fits": "Rất hợp"
+  },
+  "thaiDays": {
+    "sun": {
+      "name": "Chủ nhật",
+      "planet": "Mặt Trời",
+      "color": "đỏ",
+      "avoidColor": "xanh dương",
+      "direction": "Đông Bắc",
+      "keyword": "khí chất"
+    },
+    "mon": {
+      "name": "Thứ Hai",
+      "planet": "Mặt Trăng",
+      "color": "vàng",
+      "avoidColor": "đỏ",
+      "direction": "Đông",
+      "keyword": "trực giác"
+    },
+    "tue": {
+      "name": "Thứ Ba",
+      "planet": "Sao Hỏa",
+      "color": "hồng",
+      "avoidColor": "vàng",
+      "direction": "Tây Bắc",
+      "keyword": "sức bứt phá"
+    },
+    "wed": {
+      "name": "Thứ Tư (ban ngày)",
+      "planet": "Sao Thủy",
+      "color": "xanh lá",
+      "avoidColor": "hồng",
+      "direction": "Tây Nam",
+      "keyword": "tài ăn nói"
+    },
+    "wedNight": {
+      "name": "Thứ Tư (ban đêm)",
+      "planet": "La Hầu",
+      "color": "xanh lá sẫm",
+      "avoidColor": "xanh lá nhạt",
+      "direction": "Chính Tây",
+      "keyword": "sự bất ngờ"
+    },
+    "thu": {
+      "name": "Thứ Năm",
+      "planet": "Sao Mộc",
+      "color": "cam",
+      "avoidColor": "đen",
+      "direction": "Chính Tây",
+      "keyword": "sự đáng tin"
+    },
+    "fri": {
+      "name": "Thứ Sáu",
+      "planet": "Sao Kim",
+      "color": "xanh da trời",
+      "avoidColor": "xanh lá sẫm",
+      "direction": "Bắc",
+      "keyword": "sức hút"
+    },
+    "sat": {
+      "name": "Thứ Bảy",
+      "planet": "Sao Thổ",
+      "color": "tím",
+      "avoidColor": "xanh da trời",
+      "direction": "Tây Nam",
+      "keyword": "sức bền"
+    }
+  },
+  "thaiHouses": {
+    "boriwan": {
+      "name": "Boriwan",
+      "meaning": "Gia đình, bạn bè và người đi theo mình"
+    },
+    "ayu": {
+      "name": "Ayu",
+      "meaning": "Tuổi thọ và sức sống"
+    },
+    "deja": {
+      "name": "Decha",
+      "meaning": "Quyền uy và danh dự"
+    },
+    "sri": {
+      "name": "Sri",
+      "meaning": "Tiền tài và sức hút"
+    },
+    "mula": {
+      "name": "Mula",
+      "meaning": "Gốc rễ và tài sản làm nền"
+    },
+    "utsaha": {
+      "name": "Utsaha",
+      "meaning": "Nỗ lực và sức tiến lên"
+    },
+    "montri": {
+      "name": "Montri",
+      "meaning": "Người đỡ đầu và quý nhân"
+    },
+    "kalakini": {
+      "name": "Kalakini",
+      "meaning": "Trở ngại và mất mát"
+    }
+  },
+  "thaiZodiac": [
+    {
+      "name": "Năm Chuột",
+      "copy": "năm giỏi gom góp"
+    },
+    {
+      "name": "Năm Trâu",
+      "copy": "năm làm nên chuyện nhờ bền bỉ"
+    },
+    {
+      "name": "Năm Hổ",
+      "copy": "năm cứ thế lấy khí thế mà tiến"
+    },
+    {
+      "name": "Năm Thỏ",
+      "copy": "năm khéo kết nối mọi người với nhau"
+    },
+    {
+      "name": "Năm Rồng",
+      "copy": "năm làm mọi việc lớn thêm"
+    },
+    {
+      "name": "Năm Rắn",
+      "copy": "năm tinh ý và nhạy bén"
+    },
+    {
+      "name": "Năm Ngựa",
+      "copy": "năm không chịu ngồi yên"
+    },
+    {
+      "name": "Năm Dê",
+      "copy": "năm giàu tình cảm và bao dung lâu dài"
+    },
+    {
+      "name": "Năm Khỉ",
+      "copy": "năm khéo xoay xở"
+    },
+    {
+      "name": "Năm Gà",
+      "copy": "năm lấy siêng năng làm vũ khí"
+    },
+    {
+      "name": "Năm Chó",
+      "copy": "năm được nhớ đến nhờ nghĩa khí"
+    },
+    {
+      "name": "Năm Lợn",
+      "copy": "năm phúc đến muộn mà đến nhiều"
+    }
+  ],
+  "stages": {
+    "초년": "Niên thiếu",
+    "청년": "Thanh niên",
+    "중년": "Trung niên",
+    "말년": "Hậu vận"
+  },
+  "westernSigns": [
+    "Bạch Dương",
+    "Kim Ngưu",
+    "Song Tử",
+    "Cự Giải",
+    "Sư Tử",
+    "Xử Nữ",
+    "Thiên Bình",
+    "Bọ Cạp",
+    "Nhân Mã",
+    "Ma Kết",
+    "Bảo Bình",
+    "Song Ngư"
+  ],
+  "westernElements": {
+    "불": "Lửa",
+    "흙": "Đất",
+    "공기": "Khí",
+    "물": "Nước"
+  },
+  "westernModes": {
+    "활동": "Tiên phong",
+    "고정": "Kiên định",
+    "변통": "Linh hoạt"
+  },
+  "bodies": {
+    "sun": "Mặt Trời",
+    "moon": "Mặt Trăng",
+    "asc": "Cung Mọc"
+  },
+  "tenGods": {
+    "비견": "Tỷ Kiên",
+    "겁재": "Kiếp Tài",
+    "식신": "Thực Thần",
+    "상관": "Thương Quan",
+    "정재": "Chính Tài",
+    "편재": "Thiên Tài",
+    "정관": "Chính Quan",
+    "편관": "Thất Sát",
+    "정인": "Chính Ấn",
+    "편인": "Thiên Ấn",
+    "비겁": "Tỷ Kiếp",
+    "식상": "Thực Thương",
+    "재성": "Tài Tinh",
+    "관성": "Quan Tinh",
+    "인성": "Ấn Tinh"
+  },
+  "stems": {
+    "갑": "Giáp",
+    "을": "Ất",
+    "병": "Bính",
+    "정": "Đinh",
+    "무": "Mậu",
+    "기": "Kỷ",
+    "경": "Canh",
+    "신": "Tân",
+    "임": "Nhâm",
+    "계": "Quý"
+  },
+  "branches": {
+    "자": "Tý",
+    "축": "Sửu",
+    "인": "Dần",
+    "묘": "Mão",
+    "진": "Thìn",
+    "사": "Tỵ",
+    "오": "Ngọ",
+    "미": "Mùi",
+    "신": "Thân",
+    "유": "Dậu",
+    "술": "Tuất",
+    "해": "Hợi"
+  },
+  "sajuElements": {
+    "목": "Mộc",
+    "화": "Hỏa",
+    "토": "Thổ",
+    "금": "Kim",
+    "수": "Thủy"
+  },
+  "numbers": {
+    "1": {
+      "name": "Người tiên phong",
+      "keyword": "người luôn đi đầu"
+    },
+    "2": {
+      "name": "Người hòa giải",
+      "keyword": "người làm cầu nối"
+    },
+    "3": {
+      "name": "Người biểu đạt",
+      "keyword": "người sống bằng lời nói và niềm vui"
+    },
+    "4": {
+      "name": "Người xây nền",
+      "keyword": "người xây từng viên gạch"
+    },
+    "5": {
+      "name": "Người khám phá",
+      "keyword": "người không chịu nổi ràng buộc"
+    },
+    "6": {
+      "name": "Người chăm lo",
+      "keyword": "người gánh trách nhiệm"
+    },
+    "7": {
+      "name": "Người tìm tòi",
+      "keyword": "người một mình đào sâu"
+    },
+    "8": {
+      "name": "Người điều hành",
+      "keyword": "người muốn nắm cuộc chơi"
+    },
+    "9": {
+      "name": "Người hoàn thiện",
+      "keyword": "người nhìn xa và biết buông"
+    },
+    "11": {
+      "name": "Người linh cảm",
+      "keyword": "người nhận ra trước tiên"
+    },
+    "22": {
+      "name": "Người kiến tạo",
+      "keyword": "người dựng nên điều lớn lao thật sự"
+    },
+    "33": {
+      "name": "Người cho đi",
+      "keyword": "người sống vì người khác"
+    }
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "details": {
+    "비견": {
+      "overview": "Rời khỏi người mình từng dựa vào để tự đứng một mình. Không ai quyết thay, nên dù thành hay bại cũng là phần của bạn.",
+      "wealth": "Tiền vào nhiều hơn thì tiền chi cho gặp gỡ cũng tăng theo. Tiền cho vay lúc này hãy coi như không lấy lại được rồi hẵng cho vay.",
+      "relation": "Bạn bè cùng hoàn cảnh tụ lại bên cạnh. Đang là chỗ dựa cho nhau, đến lúc chia phần lại có chuyện buồn lòng.",
+      "work": "Hợp với việc tự mình nhận và xoay xở. Ở nhóm chia nhau làm thì thấy bực vì không hợp nhịp.",
+      "todo": "Có việc cần tự quyết mà đang gác lại thì hãy làm xong trong giai đoạn này.",
+      "avoid": "Đứng tên giùm cho việc của người khác. Đây là lúc thấy ai cũng tốt nên phán đoán dễ cùn đi."
+    },
+    "겁재": {
+      "overview": "Hay va chạm với người nhắm cùng một thứ. Được hay mất đều đến qua người khác, nên việc chạy nhanh mà trong tay giữ được ít.",
+      "wealth": "Kiếm nhiều, tiêu cũng nhiều. Tiền dành dụm lúc này mà không khóa riêng một chỗ thì khó còn đến mười năm sau.",
+      "relation": "Có thể mất lòng với người thân vì chuyện tiền bạc hay vị trí.",
+      "work": "Có đối thủ thì thực lực mới lên. Nhưng cũng vì thế mà dễ kiệt sức, nên hãy xếp ngày nghỉ vào lịch trước.",
+      "todo": "Trích ngay một phần tiền vào chỗ không động tới được.",
+      "avoid": "Dính dáng tiền bạc với người thân. Góp tiền mua chung hay cho vay khoản lớn cũng tính vào đây."
+    },
+    "식신": {
+      "overview": "Không cần gắng ép mà kết quả vẫn đến. Việc đang làm thấy vui nên nét mặt thư thái, và người ta tìm đến vì nét mặt ấy.",
+      "wealth": "Thu nhập dần ổn định đều đặn. Giữ cho nguồn đang vào khỏi đứt còn hơn vội làm cho lớn.",
+      "relation": "Gặp ai cũng thấy dễ chịu. Người sẽ gắn bó lâu dài thường xuất hiện vào lúc này.",
+      "work": "Hợp với việc làm ra và cho người khác xem. Nếu là việc có sản phẩm thấy được như viết lách, nấu ăn hay thiết kế thì càng tốt.",
+      "todo": "Những việc đang gác lại, hãy thật sự làm ra và đưa ra. Thứ ra đời lúc này sẽ ở lại lâu.",
+      "avoid": "Thấy bây giờ dễ chịu mà không chuẩn bị cho việc tiếp theo."
+    },
+    "상관": {
+      "overview": "Muốn lật lại cách làm cũ. Là lúc tài năng lộ rõ nhất, cũng là lúc va chạm với người trên nhiều nhất.",
+      "wealth": "Tiền đến từ việc mới bày ra. Tháng có tháng không chênh nhau nhiều, nên nhớ giữ các khoản chi bắt buộc ở mức thấp.",
+      "relation": "Lời nói hay quá tay nên dễ sứt mẻ quan hệ. Dù nói đúng mà mất người thì cũng chẳng để làm gì.",
+      "work": "Thực lực chắc chắn được biết đến. Còn với người trên thì hay bất đồng ý kiến.",
+      "todo": "Hãy bắt đầu việc đã muốn làm. Đây là lúc việc mới bày ra thuận lợi nhất.",
+      "avoid": "Tin nhắn gửi đi lúc đang giận. Quan hệ đứt lúc này rất khó nối lại."
+    },
+    "정재": {
+      "overview": "Làm bao nhiêu thì thấy tích từng chút bấy nhiêu. Ngày nào cũng na ná nhau nên có thể thấy nhàm.",
+      "wealth": "Thu nhập cố định tăng dần từng chút. Tiền để dành lúc này thành vốn liếng cho cả đời.",
+      "relation": "Quan hệ với người đang quen trở nên vững chắc. Những lời hẹn lâu dài thường được nói ra vào lúc này.",
+      "work": "Niềm tin được vun đắp ở nơi bạn đang làm. Ở lại có lợi hơn là chuyển đi.",
+      "todo": "Hãy bắt đầu một khoản tiết kiệm dài hạn vào lúc này. Bắt đầu nhỏ cũng được, quan trọng là đi đến cùng.",
+      "avoid": "Chạy theo cách kiếm tiền nhanh. Không hợp với giai đoạn này nên dễ thiệt."
+    },
+    "편재": {
+      "overview": "Cơ hội đến nhiều lần, tiền chi cũng lớn theo. Không để ý thì qua rồi chẳng biết còn lại gì.",
+      "wealth": "Tiền đến từ những chỗ ngoài công việc chính nhiều hơn. Quay vòng nhanh bao nhiêu thì rò rỉ cũng nhanh bấy nhiêu.",
+      "relation": "Người quen tăng lên hẳn. Là lúc quan hệ rộng nhiều hơn quan hệ sâu.",
+      "work": "Phải xoay nhiều việc cùng lúc. Mở rộng hợp hơn đào sâu một việc.",
+      "todo": "Từ tiền đã về, hãy trích trước một tỉ lệ đã định sẵn.",
+      "avoid": "Vay nợ để mở rộng quy mô. Dòng tiền mà dừng thì khoản nợ ấy thành gánh nặng."
+    },
+    "정관": {
+      "overview": "Có được cái tên người khác biết đến. Là lúc người làm đúng quy tắc, chăm chỉ được công nhận xứng đáng.",
+      "wealth": "Vị trí lên thì thu nhập cũng lên theo. Không tăng vọt nhưng không đứt đoạn.",
+      "relation": "Hợp với nhân duyên qua giới thiệu hoặc có phần trang trọng. Mối quan hệ còn lấp lửng cũng sẽ ngã ngũ lúc này.",
+      "work": "Được đánh giá cao hơn trong nơi mình thuộc về. Tỏa sáng ở những nơi có hệ thống như trường học hay công ty.",
+      "todo": "Hãy lấy những thứ bền lâu như chứng chỉ hay chức danh vào lúc này.",
+      "avoid": "Lách luật. Lúc này mánh nhỏ cũng dễ vướng chuyện lớn."
+    },
+    "편관": {
+      "overview": "Nhiều ngày chỉ riêng chuyện trụ vững thôi đã đủ mệt. Qua được mười năm này rồi, áp lực thông thường chẳng làm bạn chớp mắt.",
+      "wealth": "Tiền ra đi trước, tiền vào theo sau. Là lúc tiền dùng để trụ vững hơn là để dành.",
+      "relation": "Người dựa vào bạn nhiều thêm, chỗ để bạn dựa thì ít đi. Nhiều việc phải tự mình gánh.",
+      "work": "Được giao vai trò nặng nề. Kinh nghiệm trụ vững lúc này thành sức mạnh lớn cho mười năm tiếp theo.",
+      "todo": "Hãy lo giấc ngủ và vận động trước tiên. Sức khỏe hao tổn lúc này sẽ kéo dài sang cả mười năm sau.",
+      "avoid": "Cố bày việc quá sức. Bây giờ là lúc giữ những gì đang có."
+    },
+    "정인": {
+      "overview": "Bề ngoài lặng lẽ, nhưng bên trong đang tích dần những thứ sẽ dùng cho mười năm tới. Kết quả đến sau khi giai đoạn này kết thúc.",
+      "wealth": "Tiền không tăng nhiều. Khoản rò rỉ cũng ít nên chẳng có gì đáng lo.",
+      "relation": "Xuất hiện người trên quan tâm lo cho bạn. Người thật sự giúp khi bạn nhờ thường có mặt vào lúc này.",
+      "work": "Thời gian dành cho việc học và trang bị năng lực. Thành quả thấy ngay thì ít.",
+      "todo": "Dành thời gian cho việc học hay chứng chỉ. Những gì học lúc này dùng được lâu nhất.",
+      "avoid": "Nóng vội đo đếm thành quả. Vốn dĩ đây là lúc kết quả đến muộn."
+    },
+    "편인": {
+      "overview": "Đã nắm lấy một việc thì có thể đào sâu hàng tháng trời. Cũng vì thế mà nhiều ngày thấy cô đơn hơn.",
+      "wealth": "Tiền xoay chậm lại. Cắt bớt các khoản chi đang có còn hơn bày thêm việc mới.",
+      "relation": "Người gặp gỡ ít đi. Là lúc nhìn rõ ai sẽ ở bên bạn đến cùng.",
+      "work": "Đi vào một lĩnh vực hẹp mà sâu. Chỗ đứng đến từ việc người khác không làm.",
+      "todo": "Hãy chọn một chủ đề để tự mình đào sâu. Độ sâu tích được lúc này sẽ bền lâu.",
+      "avoid": "Nhân lúc cô đơn mà cắt đứt với người khác. Giai đoạn này suy nghĩ dễ nghiêng về một phía."
+    }
+  },
+  "turnOutIn": "Đây là lúc bắt đầu thu lại những việc đã bày ra bên ngoài. Trước tuổi này mà không thu gọn bớt thì mười năm tiếp theo sẽ nặng nề.",
+  "turnInOut": "Đây là lúc mang những gì đã chuẩn bị ra ngoài. Không mang ra lúc này thì những thứ đã chuẩn bị cứ nằm yên trong ngăn kéo.",
+  "now": "Bây giờ bạn đang ở giai đoạn {from}–{to} tuổi. Hãy đọc từ giai đoạn có đánh dấu “Hiện tại” bên dưới."
+}

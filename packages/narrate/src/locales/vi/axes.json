@@ -1,0 +1,398 @@
+{
+  "A1": {
+    "about": "Xem năng lượng của bạn tỏa ra bên ngoài hay tích lại bên trong.",
+    "positive": {
+      "headline": "Có mặt thì ai cũng thấy, vắng mặt lại càng dễ thấy.",
+      "points": [
+        "Nói cười rôm rả giữa đám đông xong là thấy có thêm sức.",
+        "Tối thứ Sáu không có hẹn là lúc buồn chán nhất.",
+        "Bước vào phòng, sự hiện diện đến trước cả lời giới thiệu."
+      ]
+    },
+    "negative": {
+      "headline": "Nạp đầy bên trong trước, rồi chỉ lấy ra ngoài vừa đủ.",
+      "points": [
+        "Hai ngày liền có hẹn là đã thấy mệt.",
+        "Tuy ít nói nhưng cuộc trò chuyện nào cũng nghe hết.",
+        "Cuối tuần luôn chừa ra một ngày không hẹn ai."
+      ]
+    },
+    "splitTitle": "Cạn pin sau khi gặp người",
+    "split": "Ở buổi tụ tập thì cười nhiều nhất, nhưng về đến nhà là nằm dài, điện thoại cũng chẳng buồn xem."
+  },
+  "A2": {
+    "about": "Xem khi có chuyện, bạn hành động trước hay quan sát rồi mới vào cuộc.",
+    "positive": {
+      "headline": "Tay nhanh hơn suy nghĩ.",
+      "points": [
+        "Cứ bắt đầu trước, cách làm thì vừa làm vừa tìm.",
+        "Thấy chỗ trống là tự nhảy vào, chẳng cần ai bảo.",
+        "Người khác còn đang ghi biên bản họp thì bạn đã gọi điện đi mấy nơi."
+      ]
+    },
+    "negative": {
+      "headline": "Nhìn cho đủ rồi mới hành động.",
+      "points": [
+        "Khi mọi người lao vào, bạn đứng lùi một bước xem tình hình.",
+        "Đã hiểu mọi thứ vận hành ra sao thì vào đúng chỗ.",
+        "Vào muộn thì có khi lỡ dịp, nhưng hiếm khi vì vào sai mà mất."
+      ]
+    },
+    "splitTitle": "Chỗ quen và chỗ lạ",
+    "split": "Ở chỗ quen thì xung phong trước, ở chỗ lạ thì quan sát đến cùng."
+  },
+  "A3": {
+    "about": "Xem bạn thích chuyển sang chỗ mới hay đào sâu một chỗ.",
+    "positive": {
+      "headline": "Ở một chỗ lâu là thấy héo dần.",
+      "points": [
+        "Môi trường thay đổi thì tay làm càng nhanh.",
+        "Chuyển nhà hay đổi việc xong là mặt mày tươi hẳn.",
+        "Khi bắt đầu thấy chán là lúc công việc thật sự đi xuống."
+      ]
+    },
+    "negative": {
+      "headline": "Càng ở lâu một chỗ càng vững.",
+      "points": [
+        "Ở môi trường hay thay đổi thì làm chưa được nửa sức.",
+        "Thời gian gắn bó ở một nơi trở thành vũ khí.",
+        "Có khi lỡ mất lúc nên đi, rồi cố thêm một năm nữa."
+      ]
+    },
+    "splitTitle": "Đi hay ở",
+    "split": "Lúc nào cũng vừa muốn đi vừa muốn ở. Rồi cứ vài năm lại có một lần thay đổi lớn."
+  },
+  "A4": {
+    "about": "Xem bạn bày tỏ cảm xúc ngay hay sắp xếp trong lòng rồi mới nói ra.",
+    "positive": {
+      "headline": "Thích hay ghét đều hiện lên mặt trước.",
+      "points": [
+        "Có giấu cũng lộ, nên nói thẳng ra còn hơn.",
+        "Không để bụng, nhưng câu buột miệng lúc đó có thể khá nặng.",
+        "Chắc chưa ai bảo bạn là khó đoán."
+      ]
+    },
+    "negative": {
+      "headline": "Sắp xếp trong lòng một lượt rồi mới nói ra.",
+      "points": [
+        "Mặt không biểu cảm nhưng trong lòng cảm nhận hết.",
+        "Hay dồn lại rồi nói một lần.",
+        "Chưa sắp xếp xong mà bị gặng hỏi thì càng im."
+      ]
+    },
+    "splitTitle": "Càng thân càng nói thẳng",
+    "split": "Ở ngoài thì dễ tính, nhưng với người thân thì có gì nói nấy."
+  },
+  "B1": {
+    "about": "Xem tiền vào đều đặn hay lúc dồn lúc cạn.",
+    "positive": {
+      "headline": "Chỉ một nguồn thu thì chưa đủ với bạn.",
+      "points": [
+        "Việc làm thêm sau giờ làm hay cuối tuần lại kiếm được khá hơn.",
+        "Tháng này dư dả, tháng sau chật vật là chuyện thường.",
+        "Chỉ cần giảm các khoản chi cố định hằng tháng là qua được tháng cạn."
+      ]
+    },
+    "negative": {
+      "headline": "Tiền phải vào đúng ngày, đúng số thì mới yên tâm.",
+      "points": [
+        "Thu nhập thất thường thì đến quyết định cũng lung lay.",
+        "Kết quả đến từ dòng tiền đều đặn hơn là một cú lớn.",
+        "Có lương rồi đầu tư thêm từng chút là hợp nhất."
+      ]
+    },
+    "splitTitle": "Giữa lương và thu nhập phụ",
+    "split": "Lương thì nhất định phải có, mà cũng cần một khoản riêng để xoay vòng mới yên lòng. Vừa đi làm vừa có thêm một việc cuối tuần là lúc ổn định nhất."
+  },
+  "B2": {
+    "about": "Xem tiền vào rồi bạn giữ lại hay đem xoay vòng cho lớn.",
+    "positive": {
+      "headline": "Tiền phải xoay vòng mới lớn, để yên là không được.",
+      "points": [
+        "Để yên trong tài khoản thì lạ thay cứ rò đi đâu mất.",
+        "Rất biết bắt nhịp dòng tiền: tiêu bao nhiêu lại vào bấy nhiêu.",
+        "Hay hối hận buổi sáng vì những món bỏ vào giỏ hàng lúc nửa đêm."
+      ]
+    },
+    "negative": {
+      "headline": "Tiền đã vào tay thì khó mà buông.",
+      "points": [
+        "Tiền vào rồi hiếm khi ra.",
+        "Tốc độ tích lũy trông chậm, nhưng cuối cùng người còn tiền lại là bạn.",
+        "Nghe người ta bảo phải đầu tư mà xiêu lòng nhảy vào thì thường là lỗ."
+      ]
+    },
+    "splitTitle": "Lúc gom và lúc tiêu",
+    "split": "Ba tháng liền tiết kiệm từng ly cà phê, rồi tiêu sạch trong một chuyến du lịch."
+  },
+  "B3": {
+    "about": "Xem bạn chấp nhận rủi ro hay giữ chắc tiền gốc.",
+    "positive": {
+      "headline": "Để tiền ở chỗ an toàn thì bứt rứt không chịu nổi.",
+      "points": [
+        "Dù xác suất thấp vẫn để mắt đến những ván được lớn.",
+        "Ngày nhận lương phải trích riêng một khoản trước thì mới còn tiền.",
+        "Đặt sẵn mức tiền có thể mất thì khó mà thiệt nặng."
+      ]
+    },
+    "negative": {
+      "headline": "Giữ chắc tiền gốc mới ra kết quả.",
+      "points": [
+        "Sản phẩm hứa làm giàu nhanh thường kết thúc bằng thua lỗ.",
+        "Chậm mà chắc thì lãi sẽ sinh ra lãi.",
+        "Phải nghe câu “đảm bảo vốn” mới thấy yên tâm."
+      ]
+    },
+    "splitTitle": "Thỉnh thoảng lại chơi lớn",
+    "split": "Bình thường chỉ gửi tiết kiệm, nhưng mỗi năm lại có một lần chơi lớn."
+  },
+  "B4": {
+    "about": "Xem tiền đến với bạn sớm hay muộn.",
+    "positive": {
+      "headline": "Tiền đến muộn nhưng đến nhiều.",
+      "points": [
+        "Chỉ nhìn tài khoản năm hai mươi lăm tuổi mà đánh giá người này là sai.",
+        "Qua bốn mươi, khoảng cách tài sản với bạn cùng tuổi bắt đầu nới rộng.",
+        "Trước ba mươi mà đuổi theo tiền lớn thì nhiều khi lại càng muộn hơn."
+      ]
+    },
+    "negative": {
+      "headline": "Tiền đến với bạn từ sớm.",
+      "points": [
+        "Tự lập, không cần bố mẹ đỡ, sớm hơn bạn cùng tuổi.",
+        "Để dành đều đặn từ tháng lương đầu, tầm ba mươi tuổi đã có một khoản kha khá.",
+        "Chỉ cần cẩn thận đừng để mất sạch số tiền kiếm sớm trong một lần."
+      ]
+    },
+    "splitTitle": "Hai lần tiền về",
+    "split": "Tiền không đến một lần mà về hai đợt: cuối tuổi hai mươi một lần, tuổi bốn mươi thêm một lần nữa."
+  },
+  "C1": {
+    "about": "Xem tốc độ bạn rung động trước một người.",
+    "positive": {
+      "headline": "Một khi đã để ý thì tiến rất nhanh.",
+      "points": [
+        "Mới gặp lần thứ hai đã kể đến chuyện gia đình.",
+        "Thích lộ rõ đến mức bạn bè nhận ra trước.",
+        "Nóng lên nhanh bao nhiêu thì nguội cũng nhanh bấy nhiêu."
+      ]
+    },
+    "negative": {
+      "headline": "Cần rất lâu mới mở lòng.",
+      "points": [
+        "Hợp với người quen lâu hơn là người qua mai mối.",
+        "Ban đầu trông hờ hững nên hay bị hiểu lầm.",
+        "Chưa chắc chắn thì chưa nói thích."
+      ]
+    },
+    "splitTitle": "Tốc độ yêu tùy người",
+    "split": "Có người thì ngày đầu đã rung động, có người quen bao năm vẫn vậy."
+  },
+  "C2": {
+    "about": "Xem khi xảy ra tranh cãi, bạn đối mặt hay né tránh.",
+    "positive": {
+      "headline": "Có vấn đề là nói ra ngay tại chỗ.",
+      "points": [
+        "Giữ trong lòng thì không ngủ được.",
+        "Nói ra xong là mọi chuyện thật sự được gỡ.",
+        "Với người hay né tránh, cách này lại giống như dồn ép."
+      ]
+    },
+    "negative": {
+      "headline": "Không va chạm mà lùi một bước, để thời gian trôi.",
+      "points": [
+        "Biết rằng nói ngay lúc đó chỉ làm rối thêm.",
+        "Nhịn mãi rồi bùng lên vào một ngày chẳng liên quan.",
+        "Người kia thường không hề biết là bạn đã nhịn."
+      ]
+    },
+    "splitTitle": "Nhịn ai và bùng nổ với ai",
+    "split": "Trước người quan trọng thì nhịn, rồi hay trút giận lên người ít quan trọng hơn."
+  },
+  "C3": {
+    "about": "Xem các mối quan hệ của bạn kéo dài hay ngắn mà mãnh liệt.",
+    "positive": {
+      "headline": "Cháy mạnh nhưng thường không dài.",
+      "points": [
+        "Giai đoạn chán đến nhanh, nhưng hồi phục cũng nhanh.",
+        "Cuối tuần nào cũng phải đi chỗ mới thì chuyện yêu đương mới sống động.",
+        "Quan hệ êm đềm kéo dài lâu thì bạn là người thấy bí bách trước."
+      ]
+    },
+    "negative": {
+      "headline": "Một khi đã yên vị thì bền lâu.",
+      "points": [
+        "Thời gian bên nhau càng dày thì quan hệ càng vững.",
+        "Nhớ ngày đi khám bệnh của người kia còn kỹ hơn nhớ sinh nhật.",
+        "Khép lại một mối quan hệ đã kết thúc mất nhiều thời gian hơn người khác."
+      ]
+    },
+    "splitTitle": "Hoặc rất dài hoặc rất ngắn",
+    "split": "Có người bạn thân mười năm, cũng có cuộc tình kết thúc sau một tháng."
+  },
+  "C4": {
+    "about": "Xem bạn thấy thoải mái khi gắn bó sát hay khi có khoảng cách.",
+    "positive": {
+      "headline": "Phải có thời gian riêng thì quan hệ mới sống.",
+      "points": [
+        "Bị đòi gọi video mỗi ngày là thấy ngộp.",
+        "Vài hôm ít liên lạc không có nghĩa là đã nguội lòng.",
+        "Bền lâu với người không động vào thời gian riêng của bạn."
+      ]
+    },
+    "negative": {
+      "headline": "Ở gần nhau mới thấy yên lòng.",
+      "points": [
+        "Tin nhắn trả lời chậm là bắt đầu nghi ngờ cả mối quan hệ.",
+        "Thời gian ở bên nhau bao nhiêu thì thấy được yêu bấy nhiêu.",
+        "Trước người hay giữ khoảng cách thì đặc biệt dễ chông chênh."
+      ]
+    },
+    "splitTitle": "Lúc muốn gần, lúc muốn một mình",
+    "split": "Có tuần muốn gặp mỗi ngày, có tuần chẳng muốn nhận tin nhắn nào. Hai kiểu cứ luân phiên nhau."
+  },
+  "D1": {
+    "about": "Xem bạn hợp làm trong tổ chức hay làm ở bên ngoài.",
+    "positive": {
+      "headline": "Tự làm không ai can thiệp thì giỏi nhất.",
+      "points": [
+        "Giờ giấc và báo cáo chặt chẽ thì năng lực giảm một nửa.",
+        "Được công nhận ở nơi chỉ nhìn vào kết quả.",
+        "Hợp với việc tự xoay xở như làm tự do hay làm tại nhà."
+      ]
+    },
+    "negative": {
+      "headline": "Phát huy sức ở công ty có khuôn khổ rõ ràng.",
+      "points": [
+        "Việc gì cũng một mình gánh hết thì nhanh kiệt sức.",
+        "Việc được giao rõ ràng thì tiến bộ nhanh.",
+        "Càng gắn bó lâu với một công ty thì càng được trọng dụng."
+      ]
+    },
+    "splitTitle": "Người tự lo trong một đội",
+    "split": "Thoải mái nhất khi vẫn thuộc về một đội nhưng việc của mình thì tự mình xoay xở."
+  },
+  "D2": {
+    "about": "Xem bạn đào sâu một nghề hay mở rộng ra nhiều hướng.",
+    "positive": {
+      "headline": "Phải trải ra nhiều hướng thì cơ hội mới đến.",
+      "points": [
+        "Làm mãi một việc thì vừa mệt vừa chẳng ra kết quả.",
+        "Lương thường nhảy vọt khi chuyển sang lĩnh vực khác.",
+        "Có khi phụ giúp việc của nhóm bên cạnh lại được ghi nhận ở đó nhiều hơn."
+      ]
+    },
+    "negative": {
+      "headline": "Phải đào sâu một thứ mới được công nhận.",
+      "points": [
+        "Làm nhiều thứ mà hời hợt thì chẳng còn lại gì.",
+        "Rốt cuộc việc sẽ dồn về người đã đào sâu một lĩnh vực.",
+        "Khi người ta bắt đầu nói “chuyện đó thì hỏi người này” là bạn đã có chỗ đứng."
+      ]
+    },
+    "splitTitle": "Đào sâu rồi mới mở rộng",
+    "split": "Hợp với trình tự đào sâu một lĩnh vực trước, rồi mang cái đó mở rộng sang bên cạnh."
+  },
+  "D3": {
+    "about": "Xem bạn được đánh giá qua thành tích hay qua danh tiếng.",
+    "positive": {
+      "headline": "Càng được nhắc đến nhiều thì càng thuận lợi.",
+      "points": [
+        "Chỉ nhận việc không ai thấy thì công sức bị chìm mất.",
+        "Nói hay, thể hiện giỏi cũng chính là thành tích.",
+        "Khi câu “người đó làm giỏi lắm” lan ra thì lương cũng theo sau."
+      ]
+    },
+    "negative": {
+      "headline": "Được công nhận nhờ việc làm được hơn là nhờ thể hiện.",
+      "points": [
+        "Ở nơi cần khéo đóng gói thì bạn chịu thiệt.",
+        "Ở nơi chứng minh bằng con số thì được công nhận nhanh.",
+        "Vì không hay khoe nên đôi khi không được đánh giá đúng công sức."
+      ]
+    },
+    "splitTitle": "Được biết đến là đánh giá tăng vọt",
+    "split": "Ngại tự giới thiệu mình, nhưng một khi đã được biết đến thì đánh giá tăng vọt."
+  },
+  "D4": {
+    "about": "Xem bạn mạnh hơn ở nơi áp lực cao hay ở nơi thong thả.",
+    "positive": {
+      "headline": "Càng bị dồn càng tập trung.",
+      "points": [
+        "Không có hạn chót thì việc không bắt đầu.",
+        "Khi có chuyện gấp, phán đoán lại chính xác nhất.",
+        "Tháng dồn nhiều hạn chót thì phải lo giấc ngủ trước mới trụ được lâu."
+      ]
+    },
+    "negative": {
+      "headline": "Có thời gian thong thả mới làm tốt.",
+      "points": [
+        "Bị cấp trên dồn ép là tay chân cứng đờ.",
+        "Được cho đủ thời gian thì làm vượt mong đợi.",
+        "Tránh những công ty ngột ngạt mới là khôn."
+      ]
+    },
+    "splitTitle": "Áp lực thời gian và áp lực con người",
+    "split": "Chịu được áp lực hạn chót, nhưng lại yếu trước áp lực đến từ con người."
+  },
+  "E1": {
+    "about": "Xem sức vận của đời bạn dồn về phía trước hay phía sau.",
+    "positive": {
+      "headline": "Thời hoàng kim nằm ở phía sau.",
+      "points": [
+        "Những điều không suôn sẻ ở tuổi hai mươi về sau lại thành nền móng.",
+        "Qua tuổi bốn mươi, cuộc sống thay đổi hẳn.",
+        "Việc bỏ cuộc sớm vì nghĩ không thành lại là việc tiếc nhất."
+      ]
+    },
+    "negative": {
+      "headline": "Có chỗ đứng từ khi còn trẻ.",
+      "points": [
+        "Tầm hai mươi lăm tuổi đã xác định được lĩnh vực của mình.",
+        "Lên nhanh bao nhiêu thì giữa chừng sẽ có lúc phải dừng lại lấy hơi."
+      ]
+    },
+    "splitTitle": "Hai lần hoàng kim",
+    "split": "Khoảng ba mươi tuổi vận mở một lần, khoảng năm mươi lại mở lớn thêm lần nữa."
+  },
+  "E2": {
+    "about": "Xem năm nay là năm được đẩy lên hay năm để vun nền.",
+    "positive": {
+      "headline": "Năm nay là năm có thể bày việc.",
+      "points": [
+        "Là lúc tốt để lấy những việc đã gác lại ra làm.",
+        "Vận đi theo việc gặp gỡ người mới và khởi sự.",
+        "Bây giờ không động thì phải chờ khá lâu mới có cơ hội tiếp."
+      ]
+    },
+    "negative": {
+      "headline": "Năm nay là năm vun nền hơn là mở rộng.",
+      "points": [
+        "Việc mới khởi sự khó ra kết quả.",
+        "Dành để sắp xếp và bồi đắp thì sang năm sẽ nhẹ nhàng hơn.",
+        "Nóng vội làm gấp là điều cần tránh nhất năm nay."
+      ]
+    },
+    "splitTitle": "Năm nay việc một đằng, người một nẻo",
+    "split": "Năm nay việc thì có thể bày ra, còn người thì nên chăm những người đang có hơn là quen thêm."
+  },
+  "E3": {
+    "about": "Xem bây giờ là lúc vươn ra ngoài hay vun vén bên trong.",
+    "positive": {
+      "headline": "Bây giờ là lúc bước ra ngoài.",
+      "points": [
+        "Cơ hội đến từ người mới và chỗ mới.",
+        "Chỉ ở nhà thì giai đoạn này trôi qua vô ích."
+      ]
+    },
+    "negative": {
+      "headline": "Bây giờ là lúc bồi đắp bên trong.",
+      "points": [
+        "Là giai đoạn tốt để nâng thực lực và làm dày khoản tiết kiệm.",
+        "Cố mở rộng lúc này thì vài năm tới sẽ nặng nề."
+      ]
+    },
+    "splitTitle": "Chỗ để mở rộng và chỗ để giữ",
+    "split": "Phải tách riêng từng mảng mà quyết, như việc thì mở rộng, tiền thì giữ. Bày hết hoặc thu hết đều lệch."
+  }
+}

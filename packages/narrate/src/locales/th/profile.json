@@ -1,0 +1,10 @@
+{
+  "whoNamed": "คุณ{name}เป็น",
+  "typeLine": "{who}{blurb} {scene}",
+  "typeLineMixed": "{who}{blurb} {scene} แต่ก็ไม่ใช่คนที่จะสรุปได้ด้วยภาพเดียว",
+  "seenFallback": "เป็นคนที่อ่านจากความประทับใจแรกได้ไม่ง่าย",
+  "realFallback": "ข้างนอกกับข้างในไม่ต่างกันมาก สิ่งที่เห็นคือตัวตนจริงของคนนี้",
+  "systemLine": "{system} {strength}เอนไปทาง{side}",
+  "strong": "ชี้ชัดว่า",
+  "weak": "ชี้ว่าน่าจะ"
+}

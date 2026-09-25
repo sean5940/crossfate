@@ -1,0 +1,87 @@
+{
+  "details": {
+    "비견": {
+      "overview": "You step away from the people you used to lean on and stand on your own. No one decides for you anymore, so the wins and the misses are all yours.",
+      "wealth": "Even as more money comes in, what you spend on seeing people grows right along with it. If you lend money in this stretch, lend it as if you won't get it back.",
+      "relation": "Friends in situations much like yours gather around you. You prop each other up, but feelings can get hurt when it's time to split things.",
+      "work": "Work you take on and run yourself suits you. On a team where the work is split many ways, the mismatched pace frustrates you.",
+      "todo": "If there's a decision only you can make and you've been putting it off, settle it now.",
+      "avoid": "Lending your name to someone else's venture. Everyone looks good to you in this stretch, so your judgment gets dull."
+    },
+    "겁재": {
+      "overview": "You often butt heads with people chasing the same thing. Gains and losses both come through people, so things move fast but little stays in your hands.",
+      "wealth": "You earn big and spend big. Unless you lock away what you save in this stretch, not much of it will survive into the next decade.",
+      "relation": "Things can get heated with people close to you over money or position.",
+      "work": "You improve when you have a rival. You also tire out just as easily, so put your days off on the calendar first.",
+      "todo": "Set part of what comes in aside, somewhere you can't touch it right away.",
+      "avoid": "Getting tangled up in money with people close to you. Group purchases and lending large sums count too."
+    },
+    "식신": {
+      "overview": "Results come without forcing anything. You enjoy what you do, your face relaxes, and people are drawn to you because of it.",
+      "wealth": "Your income settles into a steady rhythm. Rather than rushing to grow it, you're better off making sure what's coming in doesn't stop.",
+      "relation": "The people you meet are easy to be around. It's common to meet someone you'll know for a long time in this stretch.",
+      "work": "Making things and showing them suits you. It's even better if the results are visible, like writing, cooking or design.",
+      "todo": "Actually make and put out the work you've been putting off. What you release in this stretch lasts.",
+      "avoid": "Getting comfortable and not preparing for what comes next."
+    },
+    "상관": {
+      "overview": "You want to turn the old way of doing things upside down. It's when your talent shows most, and also when you clash most with the people above you.",
+      "wealth": "Money comes in from things you've newly started. The good months and the empty months are far apart, so keep your essential spending small.",
+      "relation": "Your words come out sharp, and relationships sour easily. Being right doesn't help if you lose the person.",
+      "work": "People take notice of your skills. You and the people above you often disagree.",
+      "todo": "Start the thing you've been wanting to do. New ventures go best in this stretch.",
+      "avoid": "Messages sent while you're angry. A relationship cut off now is hard to mend."
+    },
+    "정재": {
+      "overview": "You can see things piling up little by little, in step with your effort. Every day feels much like the last, so it may start to feel dull.",
+      "wealth": "A fixed income slowly grows. The money you save in this stretch becomes the base for everything you'll spend in life.",
+      "relation": "Relationships with people you've been seeing firm up. Long-term commitments often get made in this stretch.",
+      "work": "Trust builds where you are now. Staying pays off more than moving.",
+      "todo": "Start long-term savings now. Starting small is fine; seeing it through is what counts.",
+      "avoid": "Chasing ways to make money fast. They don't fit this stretch, and you're likely to lose out."
+    },
+    "편재": {
+      "overview": "Chances come around again and again, and your spending grows right along with them. If you don't keep track, you'll look back and have no idea what's left.",
+      "wealth": "More money comes from outside your main work. It moves fast, and it leaks out just as fast.",
+      "relation": "You get to know a lot more people. It's a stretch of wide connections more than deep ones.",
+      "work": "You end up juggling several things at once. Branching out suits you better than digging deep into one.",
+      "todo": "Set aside a fixed share of whatever comes in before anything else.",
+      "avoid": "Taking on debt to scale up. The moment money stops moving, it becomes dead weight."
+    },
+    "정관": {
+      "overview": "You earn a name that others recognize. Those who've worked hard and played by the rules get their due.",
+      "wealth": "As your position rises, your income follows. It may not jump, but it doesn't stop.",
+      "relation": "Connections made through introductions or more formal settings suit you. Even undefined relationships get decided one way or the other now.",
+      "work": "Your standing rises within the group you belong to. You shine in structured places like schools and companies.",
+      "todo": "Get something lasting now, like a certification or a title.",
+      "avoid": "Working around the rules. In this stretch, even small shortcuts can land you in big trouble."
+    },
+    "편관": {
+      "overview": "Many days, just holding on takes everything you've got. Once you've made it through this decade, most pressure won't make you blink.",
+      "wealth": "Money goes out first and comes in after. This is a time for spending on getting through, not saving.",
+      "relation": "More people lean on you, and you have fewer places to lean. You end up handling a lot on your own.",
+      "work": "You end up taking on a heavy role. Having held on through this becomes a big strength in the next decade.",
+      "todo": "Take care of your sleep and exercise first. If your health suffers now, you'll carry it into the next decade.",
+      "avoid": "Pushing yourself to start big things. Now is a time to protect what you have."
+    },
+    "정인": {
+      "overview": "It looks quiet from the outside, but inside you're building up what you'll use in the next decade. The results show up after this stretch ends.",
+      "wealth": "Your money doesn't grow much. Not much leaks out either, so there's little to worry about.",
+      "relation": "Someone older who looks out for you shows up. This is when you find people who actually help when you ask.",
+      "work": "Time goes into learning and getting qualified. There's little in the way of visible results for now.",
+      "todo": "Spend your time on study or certifications. What you learn now stays useful the longest.",
+      "avoid": "Measuring results impatiently. This is a stretch where results naturally come late."
+    },
+    "편인": {
+      "overview": "Once you latch onto something, you dig into it for months. You also have more days when you feel lonely.",
+      "wealth": "Money moves more slowly. Cutting existing expenses beats starting anything new.",
+      "relation": "You see fewer people. It's when you find out who sticks by you to the end.",
+      "work": "You head into a narrow, deep field. You find your place in work nobody else is doing.",
+      "todo": "Pick one topic to dig into on your own. The depth you build now lasts a long time.",
+      "avoid": "Cutting people off because you feel lonely. In this stretch, your thinking tends to lean too far one way."
+    }
+  },
+  "turnOutIn": "It's time to start pulling back from what you've been expanding. If you don't scale back what you took on before this age, the next decade gets heavy.",
+  "turnInOut": "It's time to bring out what you've been preparing. If you don't bring it out now, it stays sitting in the drawer.",
+  "now": "You're in the ages {from}–{to} stretch right now. Start reading from the stretch marked “Now” below."
+}

@@ -1,0 +1,10 @@
+{
+  "whoNamed": "{name}: ",
+  "typeLine": "{who}{blurb}. {scene}",
+  "typeLineMixed": "{who}{blurb}. {scene} ومع ذلك يصعب اختصار هذه الشخصية في صورة واحدة.",
+  "seenFallback": "شخصية لا تكشفها الانطباعات الأولى بسهولة.",
+  "realFallback": "لا فرق كبيرًا بين الظاهر والباطن. ما يراه الناس هو الشخص نفسه.",
+  "systemLine": "{system}: ميل {strength} نحو «{side}».",
+  "strong": "واضح",
+  "weak": "خفيف"
+}

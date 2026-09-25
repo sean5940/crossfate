@@ -1,0 +1,379 @@
+{
+  "meta": {
+    "brand": "CROSSFATE",
+    "titleSuffix": " - CROSSFATE",
+    "siteTitle": "CROSSFATE - Xem Tứ Trụ và chiêm tinh đặt cạnh nhau trong một lần",
+    "siteDescription": "Chỉ với ngày sinh, CROSSFATE tính cùng lúc Tứ Trụ, chiêm tinh Thái, chiêm tinh phương Tây và Thần số học rồi đặt cạnh nhau. Hệ nào nói khác thì ghi rõ là khác.",
+    "notFoundTitle": "Không tìm thấy trang - CROSSFATE"
+  },
+  "footer": {
+    "home": "Trang chủ",
+    "birth": "Xem vận của tôi",
+    "terms": "Điều khoản sử dụng",
+    "privacy": "Chính sách quyền riêng tư",
+    "refund": "Chính sách hủy và hoàn tiền",
+    "disclaimerLine1": "Nội dung chỉ mang tính giải trí. Không thể kiểm chứng bói toán đúng hay sai.",
+    "disclaimerLine2": "Mỗi kết luận đều ghi kèm cách luận giải truyền thống làm căn cứ.",
+    "contact": "Liên hệ"
+  },
+  "home": {
+    "metaTitle": "CROSSFATE - Xem vận miễn phí theo ngày sinh",
+    "metaDescription": "Xem cùng lúc bằng bốn hệ: Tứ Trụ, chiêm tinh Thái, chiêm tinh phương Tây và Thần số học. Từ tính cách bẩm sinh, tài lộc, tình duyên, sự nghiệp đến dòng chảy cuộc đời và màu may mắn. Xem miễn phí, không cần đăng ký.",
+    "ogDescription": "Chỉ xem Tứ Trụ thì sẽ bỏ sót vài điều. Xem vận miễn phí bằng cách chồng bốn hệ lên nhau.",
+    "title": "CROSSFATE",
+    "subtitle": "Xem vận miễn phí theo ngày sinh",
+    "lead": "Chỉ xem Tứ Trụ thì sẽ bỏ sót vài điều.",
+    "leadBody": "Tứ Trụ giỏi xem thời vận, cung hoàng đạo giỏi xem vẻ bên ngoài. CROSSFATE tính cùng lúc bốn hệ Tứ Trụ, chiêm tinh Thái, chiêm tinh phương Tây và Thần số học rồi đặt chồng lên nhau.",
+    "whatTitle": "Bạn sẽ biết được gì",
+    "what": [
+      { "title": "Tính cách bẩm sinh", "detail": "Trước đám đông và khi ở một mình bạn ra sao" },
+      { "title": "Tài lộc", "detail": "Bạn kiếm tiền thế nào và tiền rò rỉ ở đâu" },
+      { "title": "Tình duyên", "detail": "Khi yêu, khoảng cách bao nhiêu thì bạn thấy thoải mái" },
+      { "title": "Sự nghiệp", "detail": "Bạn được công nhận ở loại việc nào" },
+      { "title": "Dòng chảy cuộc đời", "detail": "Từ thuở nhỏ đến về già, theo từng chặng mười năm" },
+      { "title": "Màu và hướng may mắn", "detail": "Nên mang theo gì vào ngày phỏng vấn hay buổi gặp đầu tiên" }
+    ],
+    "cta": "Xem vận của tôi miễn phí",
+    "ctaNote": "Xem ngay, không cần đăng ký",
+    "whyTitle": "Vì sao xem bằng bốn hệ?",
+    "why": [
+      "Các trang xem vận thường chỉ dùng một cách. Nhưng mỗi cách giỏi một thứ khác nhau. Tứ Trụ xem kỹ khi nào sẽ có chuyện gì, chiêm tinh Thái mạnh về tính khí bẩm sinh và lời khuyên dùng được ngay. Chiêm tinh phương Tây nắm rõ hình ảnh bạn trong mắt người khác, còn Thần số học xem hướng đi lớn của cuộc đời.",
+      "Khi cả bốn cùng nói một điều, đó là khuynh hướng rõ ràng. Khi chúng nói khác nhau, đó là mặt lúc thế này lúc thế khác tùy hoàn cảnh. CROSSFATE cho thấy cả những chỗ khác nhau ấy ngay trong kết quả."
+    ],
+    "systemsTitle": "Dùng những hệ nào?",
+    "systemsIntro": "Chúng tôi chỉ chọn những hệ có cách tính rõ ràng để có thể đưa ra căn cứ.",
+    "systemMore": "Tìm hiểu thêm về {name}",
+    "matchTitle": "Xem cả độ hợp đôi của hai người",
+    "match": [
+      "Xem xong kết quả của mình, bạn gửi link cho người kia, họ chỉ cần nhập ngày sinh. Điểm hợp đôi, chỗ hợp nhau và chỗ dễ va chạm, tất cả giá ₩1.000. Một người mở là cả hai cùng xem được qua cùng một link.",
+      "Hợp đôi không phải cứ giống nhau là tốt. Chuyện ai dẫn dắt thì khác nhau mới thoải mái, còn tiêu chuẩn tiêu tiền thì giống nhau mới thoải mái. Trong kết quả hợp đôi, mỗi mục đều ghi rõ càng giống càng tốt hay càng khác càng tốt."
+    ],
+    "faqTitle": "Câu hỏi thường gặp",
+    "ctaBottom": "Xem vận của tôi miễn phí"
+  },
+  "birth": {
+    "metaTitle": "Nhập ngày sinh - CROSSFATE",
+    "metaDescription": "Nhập ngày và giờ sinh để xem cùng lúc bằng bốn hệ: Tứ Trụ, chiêm tinh Thái, chiêm tinh phương Tây và Thần số học.",
+    "title": "Hãy nhập ngày sinh của bạn",
+    "lead": "Tính một lần theo bốn hệ truyền thống. Không cần đăng ký.",
+    "hints": [
+      "Chỉ cần nhập <b>ngày sinh</b> là đã có kết quả.",
+      "Nếu biết <b>giờ sinh</b>, bạn sẽ xem được cả trụ giờ trong Tứ Trụ và Cung Mọc trong chiêm tinh phương Tây.",
+      "Nếu cho biết <b>giới tính</b>, bạn sẽ xem được dòng vận đổi theo từng chặng mười năm."
+    ],
+    "privacyNote": "Thông tin bạn nhập chỉ dùng để tính luận giải và để mở lại kết quả. Kết quả được lưu 3 năm trên máy chủ Cloudflare ở nước ngoài. Màn hình kết quả có hiện năm sinh và thứ trong tuần lúc sinh, nên chỉ gửi link cho người bạn muốn cho xem. Nếu nhập ngày sinh của người khác, hãy hỏi ý họ trước.",
+    "privacyLink": "Xem chính sách quyền riêng tư",
+    "submit": "Xem theo bốn hệ"
+  },
+  "birthForm": {
+    "nickname": "Biệt danh",
+    "optional": "(không bắt buộc)",
+    "nicknamePlaceholder": "Sẽ hiện trên màn hình kết quả",
+    "gender": "Giới tính",
+    "male": "Nam",
+    "female": "Nữ",
+    "genderNone": "Không muốn nêu",
+    "genderNote": "Trong Tứ Trụ, dòng vận đổi theo từng chặng mười năm đi theo chiều ngược nhau ở nam và nữ. Nếu không nêu, phần đó sẽ được bỏ qua.",
+    "calendar": "Lịch",
+    "solar": "Dương lịch",
+    "lunar": "Âm lịch",
+    "leapMonth": "Tôi sinh vào tháng nhuận",
+    "leapMonthNote": "(đa số không thuộc trường hợp này)",
+    "date": "Ngày sinh",
+    "dateHint": "8 chữ số theo thứ tự năm, tháng, ngày · ví dụ {calendar} 15/3/1994 thì nhập 19940315",
+    "time": "Giờ sinh",
+    "unknownTime": "Không biết giờ",
+    "timeHint": "4 chữ số theo giờ 24 tiếng · 9 giờ 30 sáng thì nhập 0930",
+    "timeNote": "Không biết giờ thì sẽ thiếu Cung Mọc và trụ giờ, số trục có thể luận giải cũng ít đi.",
+    "place": "Nơi sinh",
+    "country": "Quốc gia",
+    "city": "Thành phố",
+    "cityPlaceholder": "Nhập tên thành phố",
+    "cityLoading": "Đang tải danh sách thành phố",
+    "cityEmpty": "Không có thành phố bạn tìm. Hãy chọn một thành phố lớn ở gần.",
+    "placeNote": "Chúng tôi tính theo múi giờ và giờ mùa hè của nơi đó vào ngày bạn sinh. Nếu không có trong danh sách, hãy chọn thành phố lớn ở gần.",
+    "placeSource": "Nguồn danh sách thành phố: GeoNames (CC BY 4.0)",
+    "pending": "Đang tính"
+  },
+  "loading": {
+    "steps": {
+      "reading": [
+        "Đang lập Tứ Trụ từ ngày sinh",
+        "Đang tìm thứ trong tuần lúc bạn sinh",
+        "Đang xem bầu trời hôm ấy",
+        "Đang cộng các chữ số ngày sinh",
+        "Đang ghép bốn phần luận giải"
+      ],
+      "match": [
+        "Đang lập Tứ Trụ cho hai người",
+        "Đang đối chiếu thứ ngày sinh của hai người",
+        "Đang chồng cung hoàng đạo của hai người",
+        "Đang xem các con số ngày sinh có hợp nhau không",
+        "Đang tính điểm hợp đôi"
+      ],
+      "luck": [
+        "Đang dựng dòng vận từ năm sinh",
+        "Đang chia thành từng chặng mười năm",
+        "Đang xem tiền bạc, con người và công việc ở mỗi chặng",
+        "Đang tìm chặng bạn đang đi qua",
+        "Đang mở báo cáo"
+      ],
+      "invite": ["Đang tải lời mời"]
+    },
+    "hint": {
+      "reading": "Sắp có kết quả rồi",
+      "match": "Sắp có kết quả hợp đôi rồi",
+      "luck": "Sắp có báo cáo rồi",
+      "invite": "Chờ một chút nhé"
+    }
+  },
+  "result": {
+    "metaTitle": "Kết quả của tôi - CROSSFATE",
+    "title": "Vận của tôi theo ngày sinh",
+    "noTime": "Bạn chưa nhập giờ sinh nên một số phần luận giải chỉ ở mức ước lượng. Biết giờ sinh thì sẽ chi tiết hơn.",
+    "thisYear": "Dòng vận năm nay",
+    "cautionsTitle": "Những điều cần để ý",
+    "cautionsIntro": "Đây là những mặt có thể ra hai hướng trái ngược tùy hoàn cảnh. Có ngày ra mặt này, có ngày ra mặt kia.",
+    "howSummary": "Kết quả này được tính thế nào?",
+    "howBody": "Chúng tôi tính riêng Tứ Trụ, chiêm tinh Thái, chiêm tinh phương Tây và Thần số học rồi đặt chồng lên nhau. So với chỉ xem một hệ, luận giải ít bị lệch về một phía hơn.",
+    "placeLabel": "Nơi sinh",
+    "placeDst": "Với Tứ Trụ, chúng tôi đã trừ đi {amount} do giờ mùa hè",
+    "hours": "{n} giờ",
+    "minutes": "{n} phút",
+    "matchCta": "Xem độ hợp đôi",
+    "matchCtaNote": "Gửi link đi, người kia chỉ cần nhập ngày sinh · Luận giải hợp đôi ₩1.000"
+  },
+  "fortune": {
+    "heroEyebrow": "Kiểu người bẩm sinh",
+    "birthDay": "Ngày sinh trong tuần",
+    "planet": "Sao bảo hộ",
+    "keyword": "Khí chất bẩm sinh",
+    "statsTitle": "Mỗi lĩnh vực rõ nét đến đâu",
+    "statsIntro": "Thanh dài nghĩa là ở lĩnh vực đó, khuynh hướng của bạn nghiêng rõ về một phía. Thanh ngắn nghĩa là bạn linh hoạt dùng cả hai tùy tình huống.",
+    "mixed": "Tùy lúc",
+    "seenRealTitle": "Tôi trong mắt người khác, tôi thật sự",
+    "seen": "Tôi trong mắt người khác",
+    "real": "Tôi thật sự",
+    "lifeTitle": "Dòng chảy cuộc đời",
+    "lifeIntro": "Chúng tôi chia năm, tháng, ngày, giờ sinh thành bốn giai đoạn của cuộc đời để luận giải.",
+    "luckTitle": "Dòng vận theo từng chặng mười năm",
+    "luckNoGender": "Bạn chưa nhập giới tính nên phần này để trống. Dòng vận mười năm đi theo chiều ngược nhau ở nam và nữ, nên cần biết giới tính mới tính được.",
+    "luckIntro": "Đây là dòng vận được xem đầu tiên khi Tứ Trụ luận về thời vận. Chặng bạn đang đi qua đã được đánh dấu.",
+    "ageRange": "{from}–{to} tuổi",
+    "now": "Hiện tại",
+    "luckyTitle": "Màu, hướng và con số hợp với bạn",
+    "luckyIntro": "Ở Thái Lan, mỗi thứ trong tuần có màu và hướng riêng. Hãy thử dùng vào những ngày quan trọng như buổi phỏng vấn hay lần gặp đầu tiên.",
+    "luckyColor": "Màu may mắn",
+    "avoidColor": "Màu nên tránh",
+    "luckyDirection": "Hướng may mắn",
+    "luckyNumber": "Con số may mắn",
+    "thaiZodiac": "Con giáp theo cách Thái · Phật lịch năm {year}",
+    "thaiZodiacLine": "<b>{zodiac}</b> — bạn sinh vào {copy}."
+  },
+  "verdict": {
+    "split": "Chia đôi",
+    "majority": "Đa số",
+    "consensus": "Đồng thuận",
+    "none": "Bỏ ngỏ",
+    "fewSystems": "Chỉ {count} hệ tham gia",
+    "splitHeadline": "Mỗi hệ nói một khác.",
+    "noneBody": "Không hệ nào nghiêng hẳn về một phía. Tùy tình huống, cả hai mặt đều có thể xuất hiện.",
+    "howSummary": "Vì sao ra kết luận này?",
+    "domainMore": "Xem chi tiết phần {title}"
+  },
+  "share": {
+    "shareTitle": "Kết quả CROSSFATE",
+    "shareText": "Vận của mình xem từ một ngày sinh. Xem được cả độ hợp đôi nữa.",
+    "title": "Chia sẻ kết quả",
+    "note": "Người nhận link sẽ thấy năm sinh và thứ trong tuần lúc bạn sinh trên màn hình kết quả. Chỉ gửi cho người bạn muốn cho xem.",
+    "share": "Chia sẻ",
+    "copied": "Đã sao chép",
+    "copy": "Sao chép link"
+  },
+  "invite": {
+    "metaTitle": "Xem hợp đôi - CROSSFATE",
+    "eyebrow": "Hợp đôi giao thoa",
+    "whoNamed": "{name}",
+    "whoDefault": "người ấy",
+    "title": "Xem độ hợp đôi với {who}",
+    "lead": "Chỉ cần nhập ngày sinh là có kết quả hợp đôi. Điểm và luận giải giá ₩1.000, một người mở là cả hai cùng xem được. Không cần đăng ký.",
+    "howTitle": "Chúng tôi xem hợp đôi như thế này",
+    "howItems": [
+      "<b>Tính khí thì khác nhau mới tốt.</b> Cả hai cùng xông lên thì va chạm, cả hai cùng lùi thì chẳng việc gì trôi.",
+      "<b>Giá trị sống thì giống nhau mới tốt.</b> Cách nhìn đồng tiền hay nhịp sống mà lệch nhau thì lần nào cũng va chạm."
+    ],
+    "howNote": "Câu “trái ngược nên hợp nhau” chỉ đúng với tính khí. Mỗi mục được xem theo tiêu chí nào, kết quả đều ghi rõ.",
+    "partnerTitle": "Ngày sinh của người được mời",
+    "partnerLead": "Nếu bạn được mời, hãy nhập ngày sinh của chính bạn vào đây. Nhập xong, người mời cũng sẽ xem được kết quả hợp đôi của hai người.",
+    "submit": "Xem hợp đôi",
+    "partnerNickname": "Biệt danh người được mời"
+  },
+  "inviteLink": {
+    "title": "Link gửi cho người ấy",
+    "body": "Người nhận link nhập ngày sinh xong, kết quả của hai người sẽ hiện cạnh nhau trên cùng một màn hình.",
+    "copied": "Đã sao chép",
+    "copy": "Sao chép link mời"
+  },
+  "match": {
+    "metaTitle": "Kết quả hợp đôi - CROSSFATE",
+    "eyebrow": "Hợp đôi giao thoa",
+    "resultLink": "Kết quả của {name}",
+    "strengthsTitle": "Chỗ hợp nhau",
+    "strengthsIntro": "Những phần không cần cố gắng mà vẫn trôi chảy.",
+    "frictionsTitle": "Chỗ dễ va chạm",
+    "frictionsIntro": "Những phần hai bạn sẽ hay vấp phải.",
+    "ordinaryTitle": "Chỗ không vướng nhiều",
+    "ordinaryIntro": "Trước mắt chưa có vấn đề, nhưng không để ý thì sẽ tích dần.",
+    "neutralTitle": "Chỗ không có tốt hay xấu",
+    "neutralIntro": "Những phần không thể nói hợp hay không hợp. Chỉ cần xem hai bạn cùng nhau đi thế nào.",
+    "heroEyebrow": "Chất riêng của hai người",
+    "points": "điểm",
+    "lockedEyebrow": "Điểm hợp đôi",
+    "lockedNote": "Mở phần hợp đôi để xem điểm và nhận xét tổng quát",
+    "adviceTitle": "Để đi cùng nhau lâu dài",
+    "adviceIntro": "Không cần đổi tính nhau, chỉ cần hai người thống nhất vài điều.",
+    "kind": {
+      "convergent": "Càng giống càng tốt",
+      "complementary": "Càng khác càng tốt",
+      "contextual": "Không có đáp án đúng"
+    },
+    "tryThis": "Hãy thử thế này"
+  },
+  "paywall": {
+    "freeAlready": "Những gì bạn đã xem miễn phí",
+    "amount": "Số tiền thanh toán (đã gồm VAT)",
+    "pending": "Đang mở",
+    "payAndOpen": "Thanh toán và mở xem",
+    "withdrawalNote": "Đây là nội dung số, nên sau khi thanh toán xong và báo cáo đã mở, bạn không thể hủy đơn chỉ vì đổi ý.",
+    "minorsNote": "Theo luật Hàn Quốc, nếu người dưới 19 tuổi tròn thanh toán mà không có sự đồng ý của người đại diện theo pháp luật, người đó hoặc người đại diện có thể hủy hợp đồng.",
+    "consent": "Tôi đã xem phần xem trước ở trên và hiểu rằng không thể hủy đơn sau khi mở.",
+    "previewTitle": "Xem trước",
+    "previewNote": "Đây là nguyên văn một phần của báo cáo. Phần còn lại cũng theo bố cục như vậy.",
+    "termsLink": "Điều khoản sử dụng",
+    "refundLink": "Chính sách hủy và hoàn tiền"
+  },
+  "premium": {
+    "badge": "Báo cáo chi tiết",
+    "unsettled": "Chưa kết nối phương thức thanh toán nên chúng tôi chưa thu tiền",
+    "luckTitle": "Chi tiết dòng vận mười năm",
+    "wealth": "Tài lộc",
+    "relation": "Quan hệ",
+    "work": "Công việc",
+    "todo": "Nên làm ở chặng này",
+    "avoid": "Nên hoãn",
+    "turningTitle": "Những bước ngoặt",
+    "turningAge": "Khoảng {age} tuổi",
+    "matchTitle": "Chi tiết hợp đôi",
+    "timing": "Thời vận của hai người",
+    "words": "Nên nói gì lúc này",
+    "sharedTitle": "Hợp với cả hai",
+    "color": "Màu",
+    "direction": "Hướng"
+  },
+  "art": {
+    "imageAlt": "Hình minh họa {name}",
+    "emblemLabel": "Biểu tượng {name}",
+    "emblemDefault": "Biểu tượng kiểu người"
+  },
+  "legalPage": {
+    "updatedAt": "Sửa đổi lần cuối {date}",
+    "businessTitle": "Thông tin doanh nghiệp",
+    "company": "Tên doanh nghiệp",
+    "representative": "Người đại diện",
+    "registrationNumber": "Số đăng ký kinh doanh",
+    "address": "Địa chỉ",
+    "email": "Liên hệ",
+    "businessPending": "Chúng tôi chưa hoàn tất đăng ký kinh doanh và hợp đồng với đơn vị trung gian thanh toán. Trước khi xong, báo cáo trả phí sẽ không thu tiền. Khi đăng ký xong, chúng tôi sẽ ghi tên doanh nghiệp, số đăng ký kinh doanh và kênh liên hệ tại đây."
+  },
+  "systemPage": {
+    "metaTitle": "{name} là gì? - CROSSFATE",
+    "metaDescription": "{tagline}. Cách tính {name}, điều hệ này xem giỏi và điều không xem được.",
+    "title": "{name} là gì?",
+    "origin": "Có nguồn gốc từ {origin}",
+    "howTitle": "Tính như thế nào?",
+    "thaiDaysTitle": "Những điều định sẵn cho từng thứ trong tuần",
+    "thaiDaysIntro": "Ở Thái Lan, mỗi thứ trong tuần có sao bảo hộ, màu và hướng riêng. Còn có tục mặc màu của thứ mình sinh vào những ngày quan trọng.",
+    "thaiDaysHead": ["Thứ", "Sao bảo hộ", "Màu may mắn", "Hướng", "Khí chất"],
+    "thaiDaysNote": "Có hai ngày thứ Tư vì ban ngày và ban đêm được xem riêng. Nếu bạn sinh trong khoảng từ 6 giờ tối đến 6 giờ sáng thì được tính là thứ Tư ban đêm.",
+    "strengthsTitle": "Điều hệ này xem giỏi",
+    "limitsTitle": "Điều hệ này không xem được",
+    "usageTitle": "Trong CROSSFATE",
+    "othersTitle": "Xem các hệ khác",
+    "cta": "Xem vận của tôi bằng bốn hệ"
+  },
+  "comparePage": {
+    "metaTitle": "{left} và {right} khác nhau ở đâu - CROSSFATE",
+    "metaDescription": "{tagline}. {left} và {right} mỗi bên xem giỏi gì, không xem được gì, và xem cùng nhau thì ra điều gì.",
+    "titlePair": "{left} và {right}:",
+    "titleQuestion": "khác nhau ở đâu?",
+    "differenceTitle": "Khác biệt gốc rễ",
+    "tableTitle": "So sánh nhanh",
+    "whenTitle": "Khi nào dùng bên nào?",
+    "more": "Tìm hiểu thêm về {name}",
+    "togetherTitle": "Khi xem cùng nhau",
+    "othersTitle": "Xem các so sánh khác",
+    "versus": "{left} vs {right}",
+    "cta": "Xem một lần bằng cả bốn hệ"
+  },
+  "typePage": {
+    "notFoundTitle": "Không tìm thấy kiểu người - CROSSFATE",
+    "metaTitle": "{name} - Kiểu người CROSSFATE",
+    "metaDescription": "{blurb}. Tính cách, tài lộc, tình duyên và sự nghiệp của kiểu {name}.",
+    "eyebrow": "Kiểu người CROSSFATE",
+    "note": "Đây là nét lớn của kiểu {name}. Nhập ngày sinh, bạn sẽ thấy cả những điểm khác nhau giữa từng người trong cùng một kiểu, kèm theo dòng chảy cuộc đời và màu may mắn.",
+    "cta": "Xem kiểu của tôi",
+    "othersTitle": "Các kiểu khác"
+  },
+  "og": {
+    "resultAlt": "Kết quả CROSSFATE",
+    "matchAlt": "Kết quả hợp đôi CROSSFATE",
+    "dayLine": "Sinh ngày {day}, nổi bật ở {keyword}",
+    "luckyColor": "Màu may mắn: {color}",
+    "resultFooter": "Xem cùng lúc bằng Tứ Trụ · chiêm tinh Thái · chiêm tinh phương Tây · Thần số học",
+    "points": "điểm",
+    "matchLocked": "Đã có kết quả hợp đôi",
+    "strengths": "Chỗ hợp nhau: {count}",
+    "frictions": "Chỗ dễ va chạm: {count}",
+    "matchLockedChip": "Mở ra để xem điểm và nhận xét",
+    "matchFooter": "Độ hợp đôi xem cùng lúc bằng bốn truyền thống"
+  },
+  "errors": {
+    "badDate": "Hãy nhập đúng ngày sinh gồm 8 chữ số.",
+    "noLeapMonth": "Năm đó không có tháng nhuận ở tháng này. Hãy bỏ chọn tháng nhuận rồi thử lại.",
+    "badLunarDate": "Ngày này không có trong âm lịch. Hãy kiểm tra lại ngày.",
+    "badTime": "Hãy nhập giờ sinh gồm 4 chữ số theo giờ 24 tiếng.",
+    "badProduct": "Thông tin sản phẩm không hợp lệ.",
+    "badInvite": "Link mời không hợp lệ.",
+    "badPlace": "Hãy chọn lại nơi sinh từ danh sách.",
+    "underAge": "Người dưới 14 tuổi tròn không thể sử dụng dịch vụ. Chúng tôi không nhận thông tin của người dưới 14 tuổi khi chưa có quy trình xác nhận sự đồng ý của người giám hộ.",
+    "needConsent": "Hãy đánh dấu xác nhận rằng bạn đã xem phần xem trước và hiểu việc không thể hủy đơn.",
+    "notOwner": "Kết quả này không được tạo trên trình duyệt này nên không thể xóa tại đây. Hãy gửi yêu cầu qua email liên hệ ghi trong Chính sách quyền riêng tư.",
+    "deleteConfirm": "Hãy đánh dấu xác nhận rằng bạn hiểu đã xóa thì không khôi phục được."
+  },
+  "purchase": {
+    "devNotice": "Chưa kết nối phương thức thanh toán. Hiện tại chúng tôi mở miễn phí, không thu tiền."
+  },
+  "deleteReading": {
+    "summary": "Xóa kết quả này",
+    "body": "Chỉ xóa được trên trình duyệt đã tạo ra kết quả. Đã xóa thì không khôi phục được, và phần hợp đôi tạo từ kết quả này cũng sẽ mất theo. Người kia cũng không xem được phần hợp đôi đó nữa.",
+    "confirm": "Tôi hiểu rằng không thể khôi phục.",
+    "submit": "Xóa kết quả",
+    "pending": "Đang xóa"
+  },
+  "notFound": {
+    "title": "Không tìm thấy trang bạn cần",
+    "body": "Có thể địa chỉ bị sai hoặc kết quả đã bị xóa. Kết quả sẽ bị xóa sau 3 năm kể từ ngày tạo.",
+    "home": "Trang chủ",
+    "birth": "Xem vận của tôi"
+  },
+  "deleted": {
+    "metaTitle": "Đã xóa kết quả - CROSSFATE",
+    "title": "Đã xóa kết quả",
+    "body": [
+      "Chúng tôi đã xóa kết quả và phần hợp đôi tạo từ kết quả đó. Địa chỉ ấy sẽ không mở được nữa.",
+      "Do chức năng khôi phục của nhà cung cấp cơ sở dữ liệu, dữ liệu còn nằm trong bản sao lưu tối đa 30 ngày rồi mới biến mất.",
+      "Hồ sơ mua báo cáo trả phí được lưu riêng 5 năm theo Luật Thương mại điện tử của Hàn Quốc. Hồ sơ này không chứa ngày sinh của bạn."
+    ],
+    "home": "Trang chủ"
+  }
+}

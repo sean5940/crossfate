@@ -1,0 +1,10 @@
+{
+  "whoNamed": "{name}: ",
+  "typeLine": "{who}{blurb}. {scene}",
+  "typeLineMixed": "{who}{blurb}. {scene} Tapi kamu bukan orang yang bisa digambarkan dengan satu sisi saja.",
+  "seenFallback": "Kesan pertamamu tidak mudah dibaca.",
+  "realFallback": "Luar dan dalammu tidak jauh berbeda. Yang terlihat, itulah dirimu.",
+  "systemLine": "{system} melihatmu {strength} condong ke sisi {side}.",
+  "strong": "jelas",
+  "weak": "agak"
+}
