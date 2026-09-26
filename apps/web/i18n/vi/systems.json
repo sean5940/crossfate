@@ -32,7 +32,7 @@
       "Nhập giờ sinh thì chi tiết hơn nhiều."
     ],
     "limits": [
-      "Cần biết chính xác thời điểm chuyển tiết khí, nhưng CROSSFATE dùng ngày gần đúng. Người sinh sát ranh giới tiết khí có thể ra kết quả khác vì lệch một ngày.",
+      "Cần biết chính xác thời điểm chuyển tiết khí, nhưng CROSSFATE chỉ tính đến ngày giao tiết. Người sinh đúng vào ngày giao tiết có thể bị tính sang một tháng khác với thực tế.",
       "Không nhập giới tính thì không tính được Đại Vận.",
       "Người sinh cùng một thời điểm có tám chữ giống nhau."
     ],

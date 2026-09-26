@@ -90,14 +90,14 @@ try {
 
   console.log("\n[3] 잘못된 입력을 걸러낸다");
   await page.fill('input[name="date"]', "19940230");
-  await page.getByRole("button", { name: /네 체계로 보기|계산하는 중/ }).click();
+  await page.getByRole("button", { name: /내 운세 보기|계산하는 중/ }).click();
   const err = page.locator("text=생년월일을 숫자 여덟 자리로");
   await err.waitFor({ timeout: 5000 });
   check("달력에 없는 날짜에 오류를 보여준다", await err.isVisible());
 
   // 만 14세 미만의 정보로는 결과를 만들지 않는다.
   await page.fill('input[name="date"]', "20150101");
-  await page.getByRole("button", { name: /네 체계로 보기|계산하는 중/ }).click();
+  await page.getByRole("button", { name: /내 운세 보기|계산하는 중/ }).click();
   const young = page.locator("text=만 14세 미만은 이용할 수 없습니다");
   await young.waitFor({ timeout: 5000 });
   check("만 14세 미만이면 결과를 만들지 않는다", await young.isVisible());
@@ -115,7 +115,7 @@ try {
     await route.continue();
   };
   await page.route("**/birth", slowSubmit);
-  await page.getByRole("button", { name: /네 체계로 보기|계산하는 중/ }).click();
+  await page.getByRole("button", { name: /내 운세 보기|계산하는 중/ }).click();
   const loading = page.locator('[role="status"][aria-busy="true"]');
   await loading.waitFor({ state: "visible", timeout: 3000 }).catch(() => {});
   check("제출하면 계산 중 화면이 뜬다", await loading.isVisible(),
@@ -145,9 +145,9 @@ try {
   check("행운 요소가 나온다",
     body.includes("행운의 색") && body.includes("행운의 방향") && body.includes("행운의 숫자"));
 
-  // 성별을 밝히면 열 해 단위 흐름이 실제 나이 구간으로 나온다.
+  // 성별을 밝히면 10년 단위 흐름이 실제 나이 구간으로 나온다.
   check("성별을 밝히면 대운이 나온다",
-    body.includes("열 해 단위의 흐름") && /\d+~\d+세/.test(body));
+    body.includes("10년 단위의 흐름") && /\d+~\d+세/.test(body));
   check("지금 지나는 구간을 표시한다", body.includes("지금"));
 
   // 십신이나 체계 이름은 접힘 안에만 있어야 한다. 펼치기 전에는 안 보인다.
@@ -195,7 +195,7 @@ try {
     matchBody.includes("지민") && matchBody.includes("현우"));
   check("궁합 점수와 등급이 나온다",
     /\d{2}\s*점/.test(matchBody) && /사이/.test(matchBody));
-  // 총평은 "매와 사자, ~ 사이예요."로 시작한다. 예전의 "~의 만남입니다"는
+  // 총평은 "매와 사자는 ~ 사이예요."로 시작한다. 예전의 "~의 만남입니다"는
   // 모든 궁합에 똑같이 붙어 찍어낸 티가 나서 걷어냈다.
   check("총평이 나온다",
     /사이예요\./.test(matchBody) && !matchBody.includes("만남입니다"));
@@ -206,7 +206,7 @@ try {
       (await page.locator("main section a, main section div").filter({ hasText: "지민" }).count()) > 0);
   // 카드 제목은 축 이름("기질 결합") 대신 생활어로 나온다.
   check("궁합 여섯 가지가 모두 나온다",
-    ["누가 앞에 서는지", "쉬는 날 보내는 법", "속마음 꺼내는 법",
+    ["누가 앞장서는지", "쉬는 날 보내는 법", "속마음 꺼내는 법",
       "연락과 거리", "돈 쓰는 기준", "각자 바쁜 시기"]
       .every((s) => matchBody.includes(s)));
   check("같을수록 좋은 것과 다를수록 좋은 것을 구분해 보여준다",
@@ -245,7 +245,7 @@ try {
   await page.goto(`${BASE}/birth`, { waitUntil: "networkidle" });
   await page.fill('input[name="date"]', "19881201");
   await page.check('input[name="unknownTime"]');
-  await page.getByRole("button", { name: /네 체계로 보기|계산하는 중/ }).click();
+  await page.getByRole("button", { name: /내 운세 보기|계산하는 중/ }).click();
   await page.waitForURL("**/result/**", { timeout: 15000 });
   await settled(page);
   const noTimeBody = await page.locator("body").innerText();
@@ -266,7 +266,7 @@ try {
     await page.locator('input[name="leapMonth"]').isVisible());
 
   await page.fill('input[name="date"]', "19940204");
-  await page.getByRole("button", { name: /네 체계로 보기|계산하는 중/ }).click();
+  await page.getByRole("button", { name: /내 운세 보기|계산하는 중/ }).click();
   await page.waitForURL("**/result/**", { timeout: 15000 });
   await settled(page);
   await page.evaluate(() => {
@@ -324,10 +324,10 @@ try {
   await page.waitForTimeout(1000);
   const unlockedReport = await page.locator("main").innerText();
   check("열면 구간별 상세가 나온다",
-    unlockedReport.includes("열 해 단위 흐름 상세") &&
+    unlockedReport.includes("10년 단위 흐름 상세") &&
       unlockedReport.includes("이 구간에 할 것"));
-  check("값을 받지 않았음을 리포트에도 남긴다",
-    unlockedReport.includes("값을 받지 않았습니다"));
+  check("돈을 받지 않았음을 리포트에도 남긴다",
+    unlockedReport.includes("돈을 받지 않았습니다"));
 
   console.log("\n[8-5] 약관과 정책");
   for (const [slug, title] of [
@@ -352,7 +352,7 @@ try {
   await page.goto(`${BASE}/compare/saju-vs-thai`, { waitUntil: "networkidle" });
   const compare = await page.locator("main").innerText();
   check("비교 페이지가 열린다",
-    compare.includes("무엇이 다른가") && compare.includes("한눈에 견주기"));
+    compare.includes("무엇이 다른가") && compare.includes("한눈에 비교하기"));
   check("함께 보면 무엇이 나오는지 적는다", compare.includes("함께 보면"));
 
   await page.goto(`${BASE}/type/${encodeURIComponent("새벽의-제비")}`, {
@@ -394,7 +394,7 @@ try {
 
   await page.fill('input[name="date"]', "19900704");
   await page.fill('input[name="time"]', "1000");
-  await page.getByRole("button", { name: /네 체계로 보기|계산하는 중/ }).click();
+  await page.getByRole("button", { name: /내 운세 보기|계산하는 중/ }).click();
   await page.waitForURL("**/result/**", { timeout: 15000 });
   await settled(page);
   await page.evaluate(() => {

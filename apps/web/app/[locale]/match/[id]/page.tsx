@@ -10,6 +10,7 @@ import {
   buildMatchReport,
   buildProfile,
   fallbackNames,
+  honor,
   products,
 } from "@crossfate/narrate";
 
@@ -94,13 +95,13 @@ export default async function MatchPage({ params }: Params) {
           href={localePath(locale, `/result/${match.a}`)}
           className="flex h-12 flex-1 items-center justify-center rounded-full border border-[var(--color-line)] text-[14px] font-semibold"
         >
-          {fmt(t.resultLink, { name: nameA })}
+          {fmt(t.resultLink, { name: honor(nameA, locale) })}
         </Link>
         <Link
           href={localePath(locale, `/result/${match.b}`)}
           className="flex h-12 flex-1 items-center justify-center rounded-full border border-[var(--color-line)] text-[14px] font-semibold"
         >
-          {fmt(t.resultLink, { name: nameB })}
+          {fmt(t.resultLink, { name: honor(nameB, locale) })}
         </Link>
       </div>
       {ownId && <DeleteReading readingId={ownId} locale={locale} t={ui.deleteReading} />}

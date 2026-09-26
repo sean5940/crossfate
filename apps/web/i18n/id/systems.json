@@ -32,7 +32,7 @@
       "Kalau jam lahir diisi, hasilnya jauh lebih rinci."
     ],
     "limits": [
-      "Saju perlu tahu persis kapan periode musim berganti, sedangkan CROSSFATE memakai tanggal perkiraan. Orang yang lahir tepat di batas periode musim bisa mendapat hasil berbeda karena selisih satu hari.",
+      "Saju perlu tahu persis kapan periode musim berganti, sedangkan CROSSFATE hanya menghitung sampai tanggal pergantiannya. Orang yang lahir tepat pada hari pergantian itu bisa terhitung masuk bulan yang berbeda dari yang sebenarnya.",
       "Tanpa jenis kelamin, Da Yun tidak bisa dihitung.",
       "Orang yang lahir di waktu yang sama punya delapan karakter yang sama."
     ],

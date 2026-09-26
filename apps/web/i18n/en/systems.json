@@ -32,7 +32,7 @@
       "Add your time of birth and it gets much more detailed."
     ],
     "limits": [
-      "It needs the exact moment each solar term begins, but Crossfate uses approximate dates. If you were born right on a solar term boundary, being a day off can change your result.",
+      "It needs the exact moment each solar term begins, but Crossfate only works out the date each term falls on. If you were born on the very day a solar term begins, your birth month may be counted differently from the true one.",
       "Without your gender, we can't calculate the Luck Pillars.",
       "People born at the same time get the same eight characters."
     ],
