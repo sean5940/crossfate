@@ -75,6 +75,7 @@ packages/
 scripts/
   smoke.mjs           브라우저 연기 테스트
   import-type-art.mjs 유형 그림을 줄여 넣는 스크립트
+  make-icons.mjs      탭 아이콘과 홈 화면 아이콘을 그리는 스크립트
 d1/
   schema.sql          D1 표 정의
 docs/

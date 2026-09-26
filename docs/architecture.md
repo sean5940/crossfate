@@ -79,6 +79,7 @@ crossfate/
   scripts/
     smoke.mjs             브라우저 연기 테스트(Playwright)
     import-type-art.mjs   유형 그림을 줄여 넣고 그림 해시를 새로 씀
+    make-icons.mjs        탭 아이콘(icon.svg·favicon.ico)과 홈 화면 아이콘(apple-icon.png)을 그림
   docs/
     superpowers/specs/    설계 스펙(2026-09-06)
     research/             경쟁 분석(2026-09-06)

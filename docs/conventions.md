@@ -61,6 +61,7 @@ superseded-by: null
 - 파일 첫머리에 `/** */` 로 이 파일이 무엇이고 왜 이렇게 했는지 적는다(대부분의 모듈이 이렇게 돼 있다).
 - 손대지 않는 파일:
   - `apps/web/lib/artVersion.ts` — `scripts/import-type-art.mjs` 가 쓴다.
+  - `apps/web/app/icon.svg`, `favicon.ico`, `apple-icon.png` — `scripts/make-icons.mjs` 가 쓴다. 모양을 바꾸려면 스크립트를 고쳐 다시 돌린다.
   - `apps/web/AGENTS.md`, `apps/web/CLAUDE.md` — `next dev` 가 만들고 gitignore 된다.
   - `next-env.d.ts` — Next 가 만든다.
 - 파일 크기 상한: TBD — 정한 규칙이 없다. 지금 가장 긴 소스는 `apps/web/components/FortunePanels.tsx`(283줄), 가장 긴 테스트는 `packages/narrate/src/__tests__/narrate.test.ts`(542줄)다.
