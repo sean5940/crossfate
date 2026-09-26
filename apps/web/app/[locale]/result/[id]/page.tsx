@@ -188,7 +188,7 @@ export default async function ResultPage({ params }: Params) {
         </div>
       </details>
 
-      <ShareBar readingId={id} />
+      <ShareBar path={`/result/${id}`} />
 
       <div className="mt-8">
         <Link

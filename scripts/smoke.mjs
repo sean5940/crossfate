@@ -185,7 +185,7 @@ try {
 
   check("궁합도 한 항목을 미리보기로 보여 준다", lockedMatch.includes("미리보기"));
 
-  // 결제 수단이 없는 동안에는 돈을 받지 않고 연다. 청약철회 확인 칸을 먼저 체크한다.
+  // 결제 수단이 없는 동안에는 돈을 받지 않고 연다. 취소·환불 안내 확인 칸을 먼저 체크한다.
   await page.locator('input[name="consent"]').check();
   await page.getByRole("button", { name: /궁합 열어보기|결제하고 열어보기|여는 중/ }).click();
   await page.getByText("두 사람의 결").waitFor({ timeout: 15000 });
@@ -212,6 +212,11 @@ try {
   check("같을수록 좋은 것과 다를수록 좋은 것을 구분해 보여준다",
     matchBody.includes("같을수록 좋은 것") && matchBody.includes("다를수록 좋은 것"));
   check("관계 조언이 나온다", matchBody.includes("오래 가려면"));
+  // 생년월일을 다시 넣으면 새 궁합이라 다시 결제해야 한다. 산 궁합을 다시 여는
+  // 길은 이 주소뿐이므로 공유 칸이 있고, 그 이유를 밝혀야 한다.
+  check("연 궁합에 공유 칸과 링크 저장 안내가 있다",
+    matchBody.includes("궁합 결과 공유하기") && matchBody.includes("다시 결제해야 해요") &&
+      (await page.getByRole("button", { name: "링크 복사" }).count()) === 1);
 
   // 궁합에서도 체계 이야기는 접힘 안에만 있어야 한다.
   check("궁합 화면에 체계 이름이 드러나지 않는다",
@@ -289,8 +294,8 @@ try {
     locked.includes("인생 흐름 상세 리포트") && locked.includes("1,000원"));
   check("무료로 이미 본 것을 나란히 밝힌다",
     locked.includes("무료로 이미 보신 것"));
-  check("청약철회 제한을 미리 알린다",
-    locked.includes("청약철회가 제한됩니다"));
+  check("단순 변심 취소·환불 불가를 미리 알린다",
+    locked.includes("단순 변심으로 취소·환불할 수 없어요"));
   check("리포트 일부를 미리보기로 보여 준다",
     locked.includes("미리보기") && locked.includes("이 구간에 할 것"));
   check("미성년자 취소권과 부가세 포함을 밝힌다",

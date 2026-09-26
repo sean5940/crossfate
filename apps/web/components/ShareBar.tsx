@@ -6,21 +6,21 @@ import { useI18n } from "@/i18n/client";
 import { localePath } from "@/i18n/config";
 
 /**
- * 결과 공유.
+ * 결과와 궁합 공유.
  *
- * 공유는 부가 기능이 아니라 제품의 축이다. 지금은 링크 복사와 기본 공유
- * 시트만 붙였고, 동적 이미지 생성은 다음 단계에서 얹는다.
+ * 공유는 부가 기능이 아니라 제품의 축이다. 링크 복사와 기본 공유 시트를 붙였다.
+ * 궁합은 생년월일을 다시 넣으면 새 궁합이 되어 다시 결제해야 하므로, 산 궁합을
+ * 다시 여는 길이 이 링크뿐이라는 것을 문구로 알린다.
  */
-export function ShareBar({ readingId }: { readingId: string }) {
+export function ShareBar({ path, kind = "result" }: { path: string; kind?: "result" | "match" }) {
   const { locale, t: messages } = useI18n();
-  const t = messages.share;
+  const buttons = messages.share;
+  const t = kind === "match" ? buttons.match : buttons;
   const [copied, setCopied] = useState(false);
 
   // 받은 사람도 보낸 사람과 같은 언어로 연다.
   const url =
-    typeof window === "undefined"
-      ? ""
-      : `${window.location.origin}${localePath(locale, `/result/${readingId}`)}`;
+    typeof window === "undefined" ? "" : `${window.location.origin}${localePath(locale, path)}`;
 
   async function copy() {
     try {
@@ -60,14 +60,14 @@ export function ShareBar({ readingId }: { readingId: string }) {
           onClick={share}
           className="h-11 flex-1 rounded-full bg-[var(--color-gold)]/15 text-[14px] font-semibold text-[var(--color-gold)]"
         >
-          {t.share}
+          {buttons.share}
         </button>
         <button
           type="button"
           onClick={copy}
           className="h-11 flex-1 rounded-full border border-[var(--color-line)] text-[14px] font-semibold text-[var(--color-text)]"
         >
-          {copied ? t.copied : t.copy}
+          {copied ? buttons.copied : buttons.copy}
         </button>
       </div>
     </div>

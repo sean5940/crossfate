@@ -188,7 +188,13 @@
     "note": "Orang yang menerima tautan bisa melihat tahun lahir dan hari lahirmu di layar hasil. Kirim hanya ke orang yang ingin kamu tunjukkan.",
     "share": "Bagikan",
     "copied": "Tersalin",
-    "copy": "Salin tautan"
+    "copy": "Salin tautan",
+    "match": {
+      "shareTitle": "Kecocokan CROSSFATE",
+      "shareText": "Kecocokan kami, dilihat dari tanggal lahir.",
+      "title": "Bagikan hasil kecocokan",
+      "note": "Simpan tautan ini supaya bisa dibuka lagi kapan saja. Kalau tanggal lahir dimasukkan ulang, hasil kecocokan baru akan dibuat dan kamu harus membayar lagi. Orang yang menerima tautan juga bisa melihat kecocokan ini dan hasil kedua orang."
+    }
   },
   "invite": {
     "metaTitle": "Cek kecocokan - CROSSFATE",

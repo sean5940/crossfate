@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 
 import type { Product } from "@crossfate/narrate";
 
@@ -30,9 +30,22 @@ export function CheckoutForm({ product, targetId, action, live }: Props) {
   const t = messages.paywall;
   const [state, formAction, pending] = useActionState<FormState, FormData>(action, {});
   const [agreed, setAgreed] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  // 궁합은 열리면 화면 전체가 바뀌어 점수와 공유 칸이 맨 위에 온다. 스크롤이
+  // 결제 칸 자리에 남으면 본문 한가운데서 시작하므로 보내는 순간 맨 위로 올린다.
+  // 계산 중 화면이 덮고 있어 올라가는 모습은 보이지 않는다.
+  function scrollForMatch() {
+    if (product.id === "match-deep") window.scrollTo({ top: 0 });
+  }
+
+  // 열지 못하면 폼이 그대로 남는다. 오류 문구가 보이게 폼으로 돌아온다.
+  useEffect(() => {
+    if (state.error) formRef.current?.scrollIntoView({ block: "center" });
+  }, [state]);
 
   return (
-    <form action={formAction}>
+    <form ref={formRef} action={formAction} onSubmit={scrollForMatch}>
       {/* 여는 순간 서버가 상세 풀이를 계산한다. 버튼 글자만 바뀌면 눌렸는지
           알기 어려워 계산 중 화면을 덮는다. */}
       {pending && <LoadingScreen variant={product.id === "match-deep" ? "match" : "luck"} />}

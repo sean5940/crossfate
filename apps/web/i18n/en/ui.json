@@ -188,7 +188,13 @@
     "note": "Anyone with the link can see your birth year and the day of the week you were born on your results page. Only send it to people you want to see it.",
     "share": "Share",
     "copied": "Copied",
-    "copy": "Copy link"
+    "copy": "Copy link",
+    "match": {
+      "shareTitle": "Our Crossfate compatibility",
+      "shareText": "Our compatibility, read from our birthdays.",
+      "title": "Share this compatibility",
+      "note": "Save this link to open it again anytime. Entering the birthdays again creates a new compatibility reading, and you would have to pay again. Anyone with the link can see this compatibility and both people's results."
+    }
   },
   "invite": {
     "metaTitle": "Check compatibility - Crossfate",

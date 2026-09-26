@@ -188,7 +188,13 @@
     "note": "Người nhận link sẽ thấy năm sinh và thứ trong tuần lúc bạn sinh trên màn hình kết quả. Chỉ gửi cho người bạn muốn cho xem.",
     "share": "Chia sẻ",
     "copied": "Đã sao chép",
-    "copy": "Sao chép link"
+    "copy": "Sao chép link",
+    "match": {
+      "shareTitle": "Hợp đôi CROSSFATE",
+      "shareText": "Độ hợp đôi của tụi mình, xem từ ngày sinh.",
+      "title": "Chia sẻ kết quả hợp đôi",
+      "note": "Lưu link này để mở lại bất cứ lúc nào. Nếu nhập lại ngày sinh, một kết quả hợp đôi mới sẽ được tạo và bạn phải thanh toán lại. Người nhận link cũng xem được kết quả hợp đôi này và kết quả của cả hai người."
+    }
   },
   "invite": {
     "metaTitle": "Xem hợp đôi - CROSSFATE",

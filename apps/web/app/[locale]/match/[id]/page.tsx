@@ -24,6 +24,7 @@ import {
 } from "@/components/MatchPanels";
 import { DeleteReading } from "@/components/DeleteReading";
 import { Paywall } from "@/components/Paywall";
+import { ShareBar } from "@/components/ShareBar";
 import { MatchAxisCard } from "@/components/premium/MatchAxisCard";
 import { MatchReportView } from "@/components/PremiumReports";
 import { localePath } from "@/i18n/config";
@@ -151,6 +152,8 @@ export default async function MatchPage({ params }: Params) {
 
       <MatchHero profile={profile} t={t} />
       <PeopleStrip profile={profile} />
+      {/* 산 궁합을 다시 여는 길은 이 주소뿐이다. 맨 아래에 두면 놓치므로 점수 바로 밑에 둔다. */}
+      <ShareBar path={`/match/${id}`} kind="match" />
 
       {sections.map(
         (s) =>
