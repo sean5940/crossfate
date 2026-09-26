@@ -9,9 +9,9 @@
 ### 검토와 운영자 결정
 - 현지 변호사가 초안을 검토한다. 초안마다 확인할 질문은 아래 나라별 절에 있다.
 - 사업자 등록 뒤 상호·대표자·주소·전화와 각 판의 시행일을 채운다(`lib/legal.ts` 의 `BUSINESS`, 초안 본문의 빈 자리).
-- 문의 메일 경로는 모든 판에 적었다(2026-09-25). `contact@crossfate.app` 은 Cloudflare Email Routing 이 저장하지 않고 운영자 Gmail(Google LLC, 미국)로 넘기고, 문의 메일은 답변을 마친 날부터 1년 보관한다. 운영자가 할 일이 두 가지 남았다.
-  - Cloudflare 대시보드에서 Email Routing 을 켜고 `contact@` 를 운영자 Gmail 로 보내는 규칙을 만든다. 켜기 전에는 이 주소로 온 메일이 반송된다.
-  - Gmail 에서 문의 메일에 라벨을 붙이고 답변을 마친 지 1년 지난 메일을 지운다(예: 달마다 `label:<라벨> older_than:1y` 로 찾아 지우고 휴지통도 비운다). 처리방침이 약속한 보관 기간이다.
+- 문의 메일 경로는 모든 판에 적었다(2026-09-25). `contact@crossfate.app` 은 Cloudflare Email Routing 이 저장하지 않고 운영자 Gmail(Google LLC, 미국)로 넘기고, 문의 메일은 답변을 마친 날부터 1년 보관한다.
+  - Email Routing 은 2026-09-26 에 켰다(MX·SPF·DKIM 레코드 추가). `contact@` 를 운영자 Gmail 로 넘기는 규칙은 `wrangler email routing rules list crossfate.app` 으로 확인한다.
+  - 1년 지난 문의 메일은 운영자 Gmail 계정에서 Apps Script(`scripts/ops/gmail-inquiry-retention.gs`)가 매일 지운다. 설치 방법은 파일 머리말에 있다. 지운 메일은 휴지통에 30일 남는다.
   - 운영자는 문의 메일을 개인 Gmail 로 받는다(2026-09-26 결정). 개인 Gmail 에는 Google Workspace 의 데이터 처리 부속서(Cloud Data Processing Addendum) 같은 계약이 없다. 그래서 SG·PH·TH·ID 판이 Google 에도 건 "계약상 보호" 문장과 TH·VN·AE·EG·TW 판이 Google 을 "대신 처리하는 곳"으로 적은 문장이 틀린다. 그 나라를 열기 전에 고치거나 Workspace 로 옮긴다.
   - AE·EG·ID 판은 문의 메일의 이전 근거를 "보낸 문의에 답하려면 필요한 이전"으로 조항 번호 없이 적었다(기존 근거인 결과 전 동의를 쓸 수 없어서). 인도네시아 PDP 법 제56조에 이런 예외가 있는지 현지 검토에서 확인한다.
   - JP 판은 Gmail 을 Cloudflare 와 같은 클라우드 이용으로 보고 "외국 제3자 제공" 절을 그대로 두었다. 일본 개인정보보호위원회 가이드라인에 비춰 이 판단이 맞는지, Google 저장국과 그 나라 제도를 어떻게 적을지 확인한다.
