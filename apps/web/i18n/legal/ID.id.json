@@ -206,6 +206,7 @@
         "paragraphs": [
           "Hasil disimpan selama 3 tahun sejak tanggal dibuat. Setiap hari, kami mencari hasil yang telah melewati jangka waktu tersebut dan menghapusnya.",
           "Catatan pembelian disimpan selama 5 tahun karena pengelola adalah pelaku usaha Korea yang wajib menyimpannya menurut hukum perdagangan elektronik Korea. Catatan ini disimpan terpisah dari hasil dan tidak memuat tanggal lahir.",
+          "Surel yang Anda kirim kepada kami disimpan selama 1 tahun sejak tanggal kami selesai menjawabnya, lalu dihapus dari kotak surat kami.",
           "Ketika jangka waktu penyimpanan berakhir atau kami menerima permintaan penghapusan, kami menghapus data dari basis data. Karena fitur pemulihan dari penyedia basis data kami, data yang telah dihapus dapat tetap berada dalam catatan pemulihan paling lama 30 hari sebelum hilang.",
           "Menghapus hasil juga menghapus hasil kecocokan yang dibuat dari hasil tersebut."
         ]
@@ -226,6 +227,8 @@
           "Waktu dan cara: segera setelah Anda memasukkan data, melalui koneksi terenkripsi (HTTPS).",
           "Dasar: persetujuan Anda atas transfer ke luar wilayah Indonesia, disertai komitmen pelindungan data dalam ketentuan kontrak penerima.",
           "Jika Anda tidak menyetujui transfer ini, kami tidak dapat membuat hasil, karena seluruh pemrosesan dilakukan di server Cloudflare.",
+          "Surel yang Anda kirim ke {email} diterima oleh layanan penerusan surel Cloudflare, lalu diteruskan ke kotak surat Gmail pengelola tanpa disimpan oleh Cloudflare. Penerima surel tersebut: Google LLC (1600 Amphitheatre Parkway, Mountain View, CA 94043, Amerika Serikat), penyedia Gmail. Kontak privasi: https://support.google.com/policies/contact/general_privacy_form.",
+          "Untuk surel tersebut: data yang ditransfer adalah alamat surel dan isi pesan Anda, untuk menjawab pesan Anda. Lokasi: pusat data Google di Amerika Serikat dan negara lain tempat Google memiliki pusat data. Surel disimpan selama 1 tahun sejak tanggal kami selesai menjawabnya. Dasar: transfer ini diperlukan untuk menjawab pesan yang Anda kirim kepada kami, disertai komitmen pelindungan data dalam ketentuan kontrak Google LLC.",
           "Setelah pembayaran tersambung, kami akan menambahkan penyedia jasa pembayaran ke bagian ini dengan keterangan yang sama."
         ]
       },

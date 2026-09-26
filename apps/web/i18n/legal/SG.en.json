@@ -182,6 +182,7 @@
         "paragraphs": [
           "Results are kept for 3 years from the day they are created. Once a day, we find results that have passed this period and delete them.",
           "Purchase records are kept for 5 years, because the operator is a Korean business and Korean e-commerce law requires this. These records are kept separately from results and do not contain your date of birth.",
+          "Emails you send us are kept for 1 year from the day we finish replying, and then deleted from our mailbox.",
           "When the retention period ends or we receive a deletion request, we delete the data from our database. Because of our database provider's recovery feature, deleted data may remain in recovery records for up to 30 days before it disappears.",
           "Deleting a result also deletes any compatibility reading made from it."
         ]
@@ -200,7 +201,9 @@
           "Location: our database is stored in Cloudflare data centres in the Asia-Pacific region. Each request is handled by the Cloudflare data centre nearest to you, which may be outside Singapore.",
           "Data transferred: date of birth, place of birth, time of birth, gender, nickname, result ID, purchase records and access records.",
           "When and how: as soon as you enter your details, over an encrypted connection (HTTPS).",
-          "Protection: before transferring personal data outside Singapore, we take steps to ensure the recipient protects it to a standard comparable to the PDPA, through the recipient's contractual data protection commitments.",
+          "Emails you send us: email sent to {email} is received by Cloudflare's email forwarding service and forwarded, without being stored, to the operator's Gmail mailbox. Recipient: Google LLC (1600 Amphitheatre Parkway, Mountain View, CA 94043, USA), which provides Gmail. Privacy contact: https://support.google.com/policies/contact/general_privacy_form.",
+          "For these emails: data transferred is your email address and the content of your message, used to reply to you. Location: Google data centres in the USA and other countries where Google has data centres. They are kept for 1 year from the day we finish replying.",
+          "Protection: before transferring personal data outside Singapore, we take steps to ensure each recipient protects it to a standard comparable to the PDPA, through the recipient's contractual data protection commitments.",
           "When a payment method is connected, we will add the payment provider to this section, together with the same details."
         ]
       },

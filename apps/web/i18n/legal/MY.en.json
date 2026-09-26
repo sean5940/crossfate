@@ -200,6 +200,7 @@
         "heading": "Who we disclose it to",
         "paragraphs": [
           "Cloudflare, Inc., which provides the servers and database that run the Service.",
+          "Google LLC, which provides the Gmail mailbox where we keep the emails you send us. Cloudflare, Inc. also receives email sent to {email} and forwards it to that mailbox without storing it.",
           "Once payment is connected, the payment provider that processes your payment.",
           "Public authorities, where the law requires us to disclose data.",
           "Anyone you share your result link with, as described above.",
@@ -225,6 +226,7 @@
         "paragraphs": [
           "Results are kept for 3 years from the day they are created. Once a day, we find results that have passed this period and delete them.",
           "Purchase records are kept for 5 years, because the operator is a Korean business and Korean e-commerce law requires this. These records are kept separately from results and do not contain your date of birth.",
+          "Emails you send us are kept for 1 year from the day we finish replying, and then deleted from our mailbox.",
           "When the retention period ends or we receive a deletion request, we delete the data from our database. Because of our database provider's recovery feature, deleted data may remain in recovery records for up to 30 days before it disappears.",
           "Deleting a result also deletes any compatibility reading made from it."
         ]
@@ -235,6 +237,8 @@
           "Recipient: Cloudflare, Inc. (101 Townsend Street, San Francisco, CA 94107, USA). Privacy contact: privacyquestions@cloudflare.com.",
           "Location: our database is stored in Cloudflare data centres in the Asia-Pacific region. Each request is handled by the Cloudflare data centre nearest to you, which may be inside or outside Malaysia.",
           "Data transferred: date of birth, place of birth, time of birth, gender, nickname, result ID, purchase records and access records. It is sent as soon as you enter it, over an encrypted connection (HTTPS).",
+          "Emails you send us: email sent to {email} is received by Cloudflare's email forwarding service and forwarded, without being stored, to the operator's Gmail mailbox. Recipient: Google LLC (1600 Amphitheatre Parkway, Mountain View, CA 94043, USA), which provides Gmail. Privacy contact: https://support.google.com/policies/contact/general_privacy_form.",
+          "For these emails: your email address and the content of your message are transferred so that we can reply to you. Location: Google data centres in the USA and other countries where Google has data centres. They are kept for 1 year from the day we finish replying.",
           "We transfer personal data outside Malaysia only where the recipient is subject to a law substantially similar to the PDPA or ensures an equivalent level of protection, or where another ground allowed by the PDPA applies, such as your consent or the transfer being necessary to provide the Service you asked for.",
           "When a payment method is connected, we will add the payment provider to this section, together with the same details."
         ]
@@ -294,7 +298,7 @@
           "Data yang diproses: tarikh lahir (kalendar suria atau lunar, termasuk bulan lompat) dan tempat lahir (negara dan bandar) adalah wajib. Masa lahir, jantina dan nama panggilan adalah pilihan. Kami juga menyimpan pengecam rawak untuk pautan keputusan, masa keputusan dibuat, pautan antara dua keputusan keserasian, rekod laporan yang dibuka, e-mel dan kandungan pertanyaan jika anda menghubungi kami. Penyedia hos boleh merekod alamat IP dan masa akses.",
           "Tujuan: mengira dan memaparkan bacaan, membolehkan anda membukanya semula, menghubungkan dua keputusan keserasian, memproses pembayaran dan bayaran balik, menjawab pertanyaan, dan menjaga keselamatan perkhidmatan.",
           "Sumber: data diperoleh daripada anda sendiri. Jika anda memasukkan tarikh lahir orang lain, pastikan orang itu bersetuju.",
-          "Pihak ketiga: Cloudflare, Inc. (Amerika Syarikat) yang menyediakan pelayan dan pangkalan data; penyedia pembayaran selepas pembayaran disambungkan; dan pihak berkuasa jika dikehendaki oleh undang-undang. Sesiapa yang mempunyai pautan keputusan boleh melihat keputusan tersebut.",
+          "Pihak ketiga: Cloudflare, Inc. (Amerika Syarikat) yang menyediakan pelayan dan pangkalan data serta memajukan e-mel pertanyaan tanpa menyimpannya; Google LLC (Amerika Syarikat) yang menyediakan peti mel Gmail tempat kami menyimpan e-mel pertanyaan selama 1 tahun dari tarikh kami selesai membalasnya; penyedia pembayaran selepas pembayaran disambungkan; dan pihak berkuasa jika dikehendaki oleh undang-undang. Sesiapa yang mempunyai pautan keputusan boleh melihat keputusan tersebut.",
           "Wajib atau sukarela: tarikh lahir dan tempat lahir adalah wajib. Jika tidak diberikan, kami tidak dapat membuat bacaan. Maklumat lain adalah sukarela.",
           "Pilihan anda: anda boleh tidak mengisi maklumat pilihan, tidak berkongsi pautan keputusan, dan memadam keputusan pada bila-bila masa melalui butang “Delete these results” dalam pelayar yang membuatnya, atau melalui e-mel.",
           "Hak akses dan pembetulan, serta pertanyaan dan aduan: hubungi {email}. Jika anda berumur bawah 18 tahun, ibu bapa atau penjaga anda boleh menggunakan hak ini bagi pihak anda."

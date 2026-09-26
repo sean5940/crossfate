@@ -176,6 +176,7 @@
         "heading": "Tổ chức, cá nhân liên quan",
         "paragraphs": [
           "Cloudflare, Inc. là bên xử lý dữ liệu cá nhân, cung cấp máy chủ và cơ sở dữ liệu để vận hành dịch vụ theo yêu cầu của chúng tôi.",
+          "Google LLC là bên xử lý dữ liệu cá nhân, cung cấp dịch vụ Gmail mà chúng tôi dùng để lưu email liên hệ. Cloudflare, Inc. cũng nhận email gửi tới {email} và chuyển tiếp vào hộp thư Gmail của đơn vị vận hành mà không lưu lại.",
           "Người nhận đường dẫn kết quả từ bạn, và người mời xem tương hợp nếu bạn đã đồng ý.",
           "Cơ quan nhà nước có thẩm quyền, khi pháp luật yêu cầu.",
           "Ngoài các trường hợp trên, chúng tôi không bán hay cung cấp dữ liệu cá nhân của bạn cho bên thứ ba."
@@ -188,6 +189,7 @@
           "Bên nhận: đơn vị vận hành CROSSFATE tại Hàn Quốc; và Cloudflare, Inc. (101 Townsend Street, San Francisco, CA 94107, Hoa Kỳ; liên hệ về dữ liệu cá nhân: privacyquestions@cloudflare.com).",
           "Nơi lưu trữ và xử lý: cơ sở dữ liệu được lưu tại trung tâm dữ liệu của Cloudflare ở khu vực châu Á - Thái Bình Dương. Yêu cầu truy cập được xử lý tại trung tâm dữ liệu của Cloudflare gần bạn.",
           "Dữ liệu được chuyển: ngày sinh, nơi sinh, giờ sinh, giới tính, biệt danh, mã kết quả và nhật ký truy cập. Dữ liệu được gửi qua kết nối mã hóa (HTTPS) ngay khi bạn nhập.",
+          "Đối với email liên hệ: bên nhận là Google LLC (1600 Amphitheatre Parkway, Mountain View, CA 94043, Hoa Kỳ; liên hệ về dữ liệu cá nhân: https://support.google.com/policies/contact/general_privacy_form). Dữ liệu được chuyển là địa chỉ email và nội dung bạn gửi, nhằm trả lời liên hệ của bạn. Email được lưu tại trung tâm dữ liệu của Google ở Hoa Kỳ và các quốc gia khác nơi Google có trung tâm dữ liệu, trong 1 năm kể từ ngày chúng tôi trả lời xong. Email đi qua dịch vụ chuyển tiếp email của Cloudflare, dịch vụ này không lưu email. Việc chuyển email liên hệ tới Google LLC cũng được đưa vào hồ sơ đánh giá tác động chuyển dữ liệu cá nhân ra nước ngoài nêu dưới đây.",
           "Chúng tôi lập hồ sơ đánh giá tác động chuyển dữ liệu cá nhân ra nước ngoài và gửi Bộ Công an theo quy định của pháp luật. Chúng tôi cũng lập hồ sơ đánh giá tác động xử lý dữ liệu cá nhân theo quy định."
         ]
       },
@@ -212,7 +214,7 @@
         "paragraphs": [
           "Việc xử lý bắt đầu khi bạn đồng ý và gửi thông tin.",
           "Kết quả được lưu 3 năm kể từ ngày tạo. Mỗi ngày một lần, hệ thống tìm và xóa các kết quả đã hết hạn. Việc xử lý kết thúc khi kết quả bị xóa.",
-          "Email và nội dung liên hệ được lưu trong thời gian cần thiết để xử lý yêu cầu đó.",
+          "Email và nội dung liên hệ được lưu 1 năm kể từ ngày chúng tôi trả lời xong, sau đó bị xóa khỏi hộp thư.",
           "Khi hết hạn lưu trữ hoặc khi nhận yêu cầu xóa, chúng tôi xóa dữ liệu khỏi cơ sở dữ liệu. Do chức năng khôi phục của nhà cung cấp cơ sở dữ liệu, dữ liệu đã xóa có thể còn trong bản ghi khôi phục tối đa 30 ngày rồi mới mất hẳn.",
           "Khi xóa một kết quả, kết quả tương hợp tạo từ kết quả đó cũng bị xóa."
         ]
