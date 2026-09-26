@@ -18,7 +18,7 @@
   },
   "home": {
     "metaTitle": "CROSSFATE - Baca peruntungan gratis dari tanggal lahir",
-    "metaDescription": "Dibaca bersama lewat empat metode: Saju, astrologi Thailand, astrologi Barat, dan numerologi. Mulai dari karakter bawaan, keuangan, asmara, karier, alur hidup, sampai warna hoki. Cek gratis tanpa daftar akun.",
+    "metaDescription": "Dibaca bersama lewat empat metode: Saju, astrologi Thailand, astrologi Barat, dan numerologi. Mulai dari karakter bawaan, asmara, karier, keuangan, alur hidup, sampai warna hoki. Cek gratis tanpa daftar akun.",
     "ogDescription": "Kalau cuma lihat Saju, ada yang terlewat. Baca gratis dengan empat metode sekaligus.",
     "title": "CROSSFATE",
     "subtitle": "Baca peruntungan gratis dari tanggal lahir",
@@ -27,9 +27,9 @@
     "whatTitle": "Apa saja yang bisa kamu lihat",
     "what": [
       { "title": "Karakter bawaan", "detail": "Seperti apa kamu di depan orang dan saat sendirian" },
-      { "title": "Keuangan", "detail": "Bagaimana kamu mendapat uang dan ke mana uangmu bocor" },
       { "title": "Asmara", "detail": "Seberapa dekat jarak yang nyaman saat berpacaran" },
       { "title": "Karier", "detail": "Di pekerjaan seperti apa kamu diakui" },
+      { "title": "Keuangan", "detail": "Bagaimana kamu mendapat uang dan ke mana uangmu bocor" },
       { "title": "Alur hidup", "detail": "Dari masa awal sampai masa senja, per sepuluh tahun" },
       { "title": "Warna dan arah hoki", "detail": "Yang bisa dibawa di hari wawancara atau pertemuan pertama" }
     ],
@@ -114,7 +114,7 @@
       "luck": [
         "Menyusun alur dari tahun lahir",
         "Membagi rentang per sepuluh tahun",
-        "Melihat uang, orang, dan pekerjaan di tiap rentang",
+        "Melihat orang, pekerjaan, dan uang di tiap rentang",
         "Mencari rentang yang sedang kamu lalui",
         "Menyiapkan laporan"
       ],
@@ -324,7 +324,7 @@
   "typePage": {
     "notFoundTitle": "Tipe tidak ditemukan - CROSSFATE",
     "metaTitle": "{name} - Tipe CROSSFATE",
-    "metaDescription": "{blurb}. Karakter, keuangan, asmara, dan karier tipe {name}.",
+    "metaDescription": "{blurb}. Karakter, asmara, karier, dan keuangan tipe {name}.",
     "eyebrow": "Tipe CROSSFATE",
     "note": "Yang tertulis di sini adalah gambaran besar tipe {name}. Kalau kamu memasukkan tanggal lahir, bagian yang berbeda-beda antarorang dalam tipe yang sama pun akan muncul. Alur hidup dan warna hoki juga bisa dilihat.",
     "cta": "Cek tipeku",

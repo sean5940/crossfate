@@ -41,9 +41,9 @@ export function LuckChapterCard({
 
       <dl className="mt-4 space-y-2.5">
         {[
-          { label: p.wealth, value: c.wealth },
           { label: p.relation, value: c.relation },
           { label: p.work, value: c.work },
+          { label: p.wealth, value: c.wealth },
         ].map((row) => (
           <div key={row.label} className="flex gap-3">
             <dt className="w-8 shrink-0 text-[12px] font-semibold text-[var(--color-gold)]/80">

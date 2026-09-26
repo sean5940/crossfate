@@ -18,7 +18,7 @@
   },
   "home": {
     "metaTitle": "CROSSFATE - Xem vận miễn phí theo ngày sinh",
-    "metaDescription": "Xem cùng lúc bằng bốn hệ: Tứ Trụ, chiêm tinh Thái, chiêm tinh phương Tây và Thần số học. Từ tính cách bẩm sinh, tài lộc, tình duyên, sự nghiệp đến dòng chảy cuộc đời và màu may mắn. Xem miễn phí, không cần đăng ký.",
+    "metaDescription": "Xem cùng lúc bằng bốn hệ: Tứ Trụ, chiêm tinh Thái, chiêm tinh phương Tây và Thần số học. Từ tính cách bẩm sinh, tình duyên, sự nghiệp, tài lộc đến dòng chảy cuộc đời và màu may mắn. Xem miễn phí, không cần đăng ký.",
     "ogDescription": "Chỉ xem Tứ Trụ thì sẽ bỏ sót vài điều. Xem vận miễn phí bằng cách chồng bốn hệ lên nhau.",
     "title": "CROSSFATE",
     "subtitle": "Xem vận miễn phí theo ngày sinh",
@@ -27,9 +27,9 @@
     "whatTitle": "Bạn sẽ biết được gì",
     "what": [
       { "title": "Tính cách bẩm sinh", "detail": "Trước đám đông và khi ở một mình bạn ra sao" },
-      { "title": "Tài lộc", "detail": "Bạn kiếm tiền thế nào và tiền rò rỉ ở đâu" },
       { "title": "Tình duyên", "detail": "Khi yêu, khoảng cách bao nhiêu thì bạn thấy thoải mái" },
       { "title": "Sự nghiệp", "detail": "Bạn được công nhận ở loại việc nào" },
+      { "title": "Tài lộc", "detail": "Bạn kiếm tiền thế nào và tiền rò rỉ ở đâu" },
       { "title": "Dòng chảy cuộc đời", "detail": "Từ thuở nhỏ đến về già, theo từng chặng mười năm" },
       { "title": "Màu và hướng may mắn", "detail": "Nên mang theo gì vào ngày phỏng vấn hay buổi gặp đầu tiên" }
     ],
@@ -114,7 +114,7 @@
       "luck": [
         "Đang dựng dòng vận từ năm sinh",
         "Đang chia thành từng chặng mười năm",
-        "Đang xem tiền bạc, con người và công việc ở mỗi chặng",
+        "Đang xem con người, công việc và tiền bạc ở mỗi chặng",
         "Đang tìm chặng bạn đang đi qua",
         "Đang mở báo cáo"
       ],
@@ -324,7 +324,7 @@
   "typePage": {
     "notFoundTitle": "Không tìm thấy kiểu người - CROSSFATE",
     "metaTitle": "{name} - Kiểu người CROSSFATE",
-    "metaDescription": "{blurb}. Tính cách, tài lộc, tình duyên và sự nghiệp của kiểu {name}.",
+    "metaDescription": "{blurb}. Tính cách, tình duyên, sự nghiệp và tài lộc của kiểu {name}.",
     "eyebrow": "Kiểu người CROSSFATE",
     "note": "Đây là nét lớn của kiểu {name}. Nhập ngày sinh, bạn sẽ thấy cả những điểm khác nhau giữa từng người trong cùng một kiểu, kèm theo dòng chảy cuộc đời và màu may mắn.",
     "cta": "Xem kiểu của tôi",

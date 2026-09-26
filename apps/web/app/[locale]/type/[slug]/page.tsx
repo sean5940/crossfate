@@ -57,9 +57,9 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 const DOMAIN_ORDER = [
   { id: "A" as const, pick: "temperament" as const, positive: "발산" },
-  { id: "B" as const, pick: "wealth" as const, positive: "순환" },
   { id: "C" as const, pick: "relation" as const, positive: "속전" },
   { id: "D" as const, pick: "work" as const, positive: "확장" },
+  { id: "B" as const, pick: "wealth" as const, positive: "순환" },
   { id: "E" as const, pick: "timing" as const, positive: "만기" },
 ];
 

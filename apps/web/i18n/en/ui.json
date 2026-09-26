@@ -18,7 +18,7 @@
   },
   "home": {
     "metaTitle": "Crossfate - A free reading from your date of birth",
-    "metaDescription": "Read through four systems at once: Saju, Thai astrology, Western astrology and Numerology. Your personality, money, love, career, life timeline and even your lucky colors. Free, with no sign-up.",
+    "metaDescription": "Read through four systems at once: Saju, Thai astrology, Western astrology and Numerology. Your personality, love, career, money, life timeline and even your lucky colors. Free, with no sign-up.",
     "ogDescription": "Saju on its own misses things. A free reading that layers four systems.",
     "title": "Crossfate",
     "subtitle": "A free reading from your date of birth",
@@ -27,9 +27,9 @@
     "whatTitle": "What you'll find out",
     "what": [
       { "title": "Your personality", "detail": "How you are around people, and on your own" },
-      { "title": "Money", "detail": "How you make money, and where it leaks out" },
       { "title": "Love", "detail": "How much closeness feels right when you're dating" },
       { "title": "Career", "detail": "What kind of work gets you recognized" },
+      { "title": "Money", "detail": "How you make money, and where it leaks out" },
       { "title": "Life timeline", "detail": "From your early years to your later years, ten years at a time" },
       { "title": "Lucky colors and directions", "detail": "What to keep in mind for an interview or a first date" }
     ],
@@ -114,7 +114,7 @@
       "luck": [
         "Mapping the flow from your birth year",
         "Splitting it into ten-year stretches",
-        "Checking money, people and work in each stretch",
+        "Checking people, work and money in each stretch",
         "Finding the stretch you're in now",
         "Laying out your report"
       ],
@@ -324,7 +324,7 @@
   "typePage": {
     "notFoundTitle": "Type not found - Crossfate",
     "metaTitle": "{name} - Crossfate type",
-    "metaDescription": "{blurb}. The personality, money, love and career of the {name} type.",
+    "metaDescription": "{blurb}. The personality, love, career and money of the {name} type.",
     "eyebrow": "Crossfate type",
     "note": "This is the big picture of the {name} type. Enter your date of birth to see the parts that vary from person to person, even within the same type. You'll also get your life timeline and lucky colors.",
     "cta": "Find my type",

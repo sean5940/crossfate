@@ -9,11 +9,13 @@
 
 import type { AxisDef, AxisId, Domain } from "./types";
 
+// 배열 순서가 곧 화면에 늘어놓는 순서다. 재물은 애정·직업 뒤에 둔다.
+// 아이디 글자(A~E)는 설계 문서의 이름이라 순서와 맞지 않아도 바꾸지 않는다.
 export const DOMAINS: Domain[] = [
   { id: "A", label: "성향", blurb: "타고난 기질이 어느 쪽으로 기울어 있는가" },
-  { id: "B", label: "재물", blurb: "돈이 어떻게 들어오고 어떻게 남는가" },
   { id: "C", label: "관계", blurb: "사람과 어떤 거리에서 편안한가" },
   { id: "D", label: "일", blurb: "어떤 자리에서 실력이 제값을 받는가" },
+  { id: "B", label: "재물", blurb: "돈이 어떻게 들어오고 어떻게 남는가" },
   { id: "E", label: "시기", blurb: "인생의 힘이 어느 구간에 실려 있는가" },
 ];
 

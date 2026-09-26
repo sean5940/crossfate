@@ -67,8 +67,8 @@ export default async function ResultPage({ params }: Params) {
   const unlocked = purchase !== null;
   const adapter = paymentAdapter();
 
-  // 성격, 재물, 애정, 직업 순으로 놓고 시기는 인생 흐름 뒤에 붙인다.
-  const ordered = ["A", "B", "C", "D"]
+  // 성격, 애정, 직업, 재물 순으로 놓고 시기는 인생 흐름 뒤에 붙인다.
+  const ordered = ["A", "C", "D", "B"]
     .map((d) => profile.sections.find((s) => s.domain === d))
     .filter((s): s is NonNullable<typeof s> => Boolean(s));
   const timing = profile.sections.find((s) => s.domain === "E");
