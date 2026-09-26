@@ -398,6 +398,29 @@ describe("프로필 조립", () => {
     expect(new Set(pointSets).size).toBe(pointSets.length);
   });
 
+  // 예전에는 "늦게 풀리는 운" 아래에 이른 쪽 소축의 "스물다섯이면 벌써…"가
+  // 붙었다. 결론과 반대로 기운 소축의 문장은 짚어줄 점에 들어오지 않아야 한다.
+  it("짚어줄 점이 영역 결론과 반대 이야기를 하지 않는다", () => {
+    const dates = [
+      "1950-01-01", "1978-09-17", "1994-03-15", "1991-08-23", "1978-11-02",
+      "2001-06-30", "1985-01-17", "1999-09-09", "1988-12-01", "1972-02-14",
+    ];
+    let checked = 0;
+    for (const date of dates) {
+      for (const section of profileOf({ date }).sections) {
+        const positive = section.headline === domainCopy(section.domain, 1).headline;
+        for (const axis of AXES.filter((a) => a.domain === section.domain)) {
+          const opposite = positive ? COPY_BOOK[axis.id].negative : COPY_BOOK[axis.id].positive;
+          for (const p of opposite.points) {
+            expect(section.points, `${date} ${section.domain}`).not.toContain(p);
+            checked += 1;
+          }
+        }
+      }
+    }
+    expect(checked).toBeGreaterThan(0);
+  });
+
   it("영역마다 짚어줄 점이 다섯 개를 넘지 않는다", () => {
     for (const s of SAMPLES) {
       for (const section of profileOf(s).sections) {
@@ -660,6 +683,9 @@ describe("유료 궁합 리포트", () => {
     return { narratives, report };
   }
 
+  // 가운데에 선 사람의 칩 문구. 문구가 바뀌어도 검사가 따라가게 사전에서 읽는다.
+  const MIDDLE = pack(KO).matchReport.middle as string;
+
   // 예전에는 두 사람이 같은 쪽이어도 "씀씀이 기준이 다릅니다"가 나왔다.
   // 칩에 보이는 두 사람의 자리와 그 아래 문장이 늘 같은 이야기를 해야 한다.
   it("두 사람의 자리에 맞는 장면을 고른다", () => {
@@ -671,7 +697,7 @@ describe("유료 궁합 리포트", () => {
           const scene = MATCH_SCENES[narratives[i]!.item.def.id]!;
           const [p, q] = a.stance.map((s) => s.side);
           const relation =
-            p === q ? "same" : p === "반반" || q === "반반" ? "lean" : "opposite";
+            p === q ? "same" : p === MIDDLE || q === MIDDLE ? "lean" : "opposite";
           seen.add(relation);
           expect(a.daily).toBe(scene.daily[relation]);
           expect(a.words).toBe(scene.words[relation]);
@@ -688,6 +714,36 @@ describe("유료 궁합 리포트", () => {
       const scene = MATCH_SCENES[narratives[i]!.item.def.id]!;
       expect(a.daily).toBe(scene.daily.same);
     });
+  });
+
+  // 예전에는 앞사람 색을 늘 골라서 뒷사람이 피해야 할 색을 함께 쓰라고 권했다.
+  it("둘이 맞출 색으로 어느 한 사람의 피할 색을 권하지 않는다", () => {
+    // 2024-09-01 이 일요일이다. 수요일은 낮과 밤을 따로 넣어 여덟 요일을 모두 돈다.
+    const days = [
+      { date: "2024-09-01", time: "10:00" },
+      { date: "2024-09-02", time: "10:00" },
+      { date: "2024-09-03", time: "10:00" },
+      { date: "2024-09-04", time: "10:00" },
+      { date: "2024-09-04", time: "20:00" },
+      { date: "2024-09-05", time: "10:00" },
+      { date: "2024-09-06", time: "10:00" },
+      { date: "2024-09-07", time: "10:00" },
+    ].map((d) => ({ ...d, gender: "female" as const }));
+    expect(new Set(days.map((d) => computeAll(d, FIXED_NOW).thai.raw.day.key)).size).toBe(8);
+
+    let conflicts = 0;
+    for (const x of days) {
+      for (const y of days) {
+        const rx = computeAll(x, FIXED_NOW);
+        const ry = computeAll(y, FIXED_NOW);
+        const { report } = reportOf(x, y);
+        const avoid = [rx.thai.raw.day.avoidColor, ry.thai.raw.day.avoidColor];
+        if (report.shared?.note !== pack(KO).matchReport.sharedOk) conflicts += 1;
+        expect(avoid, `${x.date} ${x.time} x ${y.date} ${y.time}`).not.toContain(report.shared?.color);
+      }
+    }
+    // 겹치는 짝이 실제로 나와야 이 검사가 헛돌지 않는다.
+    expect(conflicts).toBeGreaterThan(0);
   });
 
   it("칩에 축 정의의 이름을 쓰지 않는다", () => {
@@ -769,6 +825,23 @@ describe("궁합 이름 잇기", () => {
     expect(withJosa("수비학", "란")).toBe("수비학이란");
   });
 
+  // 예전에는 "봄 여울 다람쥐"와 "첫눈의 다람쥐"처럼 다른 유형도 동물이 같으면
+  // "닮은 다람쥐"로 묶었다.
+  it("동물만 같은 다른 유형은 '닮은'으로 묶지 않는다", () => {
+    const names = Object.values(TYPE_NAMES).map((t) => t.name);
+    let sameAnimal = 0;
+    for (const a of names) {
+      for (const b of names) {
+        if (a === b || a.split(" ").at(-1) !== b.split(" ").at(-1)) continue;
+        sameAnimal += 1;
+        expect(combineTitle(a, b)).not.toMatch(/^닮은 /);
+      }
+    }
+    expect(sameAnimal).toBeGreaterThan(0);
+    const [first] = names;
+    expect(combineTitle(first!, first!)).toMatch(/^닮은 /);
+  });
+
   it("받침 없는 동물 뒤에는 '와'를 쓴다", () => {
     expect(combineTitle("구름을 딛는 매", "금빛 사자")).toBe("매와 사자");
     expect(combineTitle("노을빛 표범", "산그늘 곰")).toBe("표범과 곰");
@@ -777,11 +850,11 @@ describe("궁합 이름 잇기", () => {
 
 describe("닉네임 호칭", () => {
   // 닉네임이 없으면 기본 이름을 쓰는데, 거기에 "님"을 붙이면
-  // "먼저 본 사람님은"이라는 사람이 쓰지 않는 말이 된다.
+  // "초대한 사람님은"이라는 사람이 쓰지 않는 말이 된다.
   it("닉네임에는 '님'을 붙이고 기본 이름에는 붙이지 않는다", () => {
     expect(honor("지민")).toBe("지민님");
-    expect(honor(FALLBACK_NAMES.first)).toBe("먼저 본 사람");
-    expect(honor(FALLBACK_NAMES.second)).toBe("나중에 본 사람");
+    expect(honor(FALLBACK_NAMES.first)).toBe("초대한 사람");
+    expect(honor(FALLBACK_NAMES.second)).toBe("초대받은 사람");
   });
 
   // 유료 궁합 리포트의 시기 문장은 두 사람의 대운이 서로 다른 쪽일 때만
@@ -806,7 +879,7 @@ describe("닉네임 호칭", () => {
     expect(notes.length).toBeGreaterThan(0);
     for (const note of notes) {
       expect(note).not.toContain("사람님");
-      expect(note).toMatch(/^(먼저|나중에) 본 사람은 /);
+      expect(note).toMatch(/^초대(한|받은) 사람은 /);
     }
   });
 });

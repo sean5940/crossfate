@@ -239,8 +239,11 @@ export function buildProfile(
     // 짚어줄 점은 대축이 아니라 소축 판정에서 뽑는다. 대축 방향만 보면
     // 같은 쪽으로 기운 사람이 전부 같은 문장을 받는다. 소축마다 방향이
     // 갈리므로 여기서 사람마다 다른 조합이 나온다.
+    // 결론과 반대쪽으로 기운 소축은 뺀다. 예전에는 "늦게 풀리는 운" 바로
+    // 아래에 "스물다섯이면 벌써…"가 붙어 한 문단이 제 말을 뒤집었다.
+    const positive = avg >= 0;
     const fromAxes = items
-      .filter((v) => v.kind !== "none" && v.direction !== 0)
+      .filter((v) => v.kind !== "none" && v.direction !== 0 && v.direction > 0 === positive)
       .sort((a, b) => Math.abs(b.average) - Math.abs(a.average))
       .flatMap((v) => {
         const c = book[v.axis.id];

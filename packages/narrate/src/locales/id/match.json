@@ -138,7 +138,7 @@
   "summaryNoStrength": "{title}: di awal, banyak hal yang harus kalian sesuaikan. Kalau kalian menyepakati satu per satu mulai dari {topic}, setelah itu hubungan kalian tidak mudah goyah.",
   "summaryHigh": "{title}: secara garis besar kalian cocok. Yang paling mengganjal adalah {topic}, dan kalau itu dibicarakan dari awal, hubungan kalian bisa awet.",
   "summaryMid": "{title}: bagian yang cocok dan yang berbenturan kira-kira seimbang. Kalian akan sering berbenturan soal {topic}, jadi sepakati itu lebih dulu.",
-  "summaryLow": "{title}: ada {frictions} bagian yang bisa jadi sumber benturan. Beberapa bulan pertama kalian mungkin akan sering bertengkar. Perbedaan terbesar ada di {topic}, jadi buat aturan untuk itu lebih dulu.",
+  "summaryLow": "{title}: ada banyak hal yang perlu kalian sesuaikan. Beberapa bulan pertama kalian mungkin akan sering bertengkar. Perbedaan terbesar ada di {topic}, jadi buat aturan untuk itu lebih dulu.",
   "systemLine": "{system} melihat kalian {strength} {verdict}.",
   "verdictGood": "cocok",
   "verdictBad": "berbenturan"

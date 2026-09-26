@@ -141,19 +141,25 @@ function sharedItems(
   const nb = thaiDayNames(db.key, locale);
 
   // 한쪽이 피해야 할 색이 다른 쪽의 행운 색이면 그건 함께 쓸 수 없다.
-  const conflict = da.avoidColor === db.color || db.avoidColor === da.color;
+  const aBlocked = db.avoidColor === da.color;
+  const bBlocked = da.avoidColor === db.color;
+  const conflict = aBlocked || bBlocked;
+  // 맞출 색은 상대가 피하지 않는 쪽의 행운 색이다. 예전에는 늘 앞사람 색을
+  // 골라서 뒷사람이 피해야 할 색을 권하는 경우가 있었다. 요일 색표는 한 방향
+  // 고리라 두 사람이 서로의 색을 동시에 피하는 짝은 없다.
+  const safe = aBlocked ? nb.color : na.color;
 
   // 한국어 틀은 앞말 받침을 보고 조사를 고른다. "보라과", "보라을"이 나오지 않게 한다.
   return {
     color:
-      conflict || da.color === db.color
-        ? na.color
-        : fmt(t.pair, { a: na.color, b: nb.color }),
+      conflict ? safe
+      : da.color === db.color ? na.color
+      : fmt(t.pair, { a: na.color, b: nb.color }),
     direction:
       da.direction === db.direction
         ? na.direction
         : fmt(t.pair, { a: na.direction, b: nb.direction }),
-    note: conflict ? fmt(t.sharedConflict, { color: na.color }) : t.sharedOk,
+    note: conflict ? fmt(t.sharedConflict, { color: safe }) : t.sharedOk,
   };
 }
 

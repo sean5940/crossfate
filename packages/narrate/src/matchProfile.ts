@@ -104,9 +104,11 @@ export function combineTitle(a: string, b: string, locale: Locale): string {
   const whole = WHOLE_NAME_TITLE.has(locale);
   const nounA = whole ? a : (a.split(/\s+/).at(-1) ?? a);
   const nounB = whole ? b : (b.split(/\s+/).at(-1) ?? b);
-  return nounA === nounB
-    ? fmt(t.combineSame, { a: nounA })
-    : fmt(t.combinePair, { a: nounA, b: nounB });
+  if (nounA !== nounB) return fmt(t.combinePair, { a: nounA, b: nounB });
+  // 동물이 같아도 유형이 다르면 "닮은 다람쥐"는 틀린 말이라 이름을 다 쓴다.
+  // 섞인 유형은 이름 앞에 꾸밈말만 붙으므로 한쪽이 다른 쪽으로 끝나면 같은 유형이다.
+  const sameType = a === b || a.endsWith(` ${b}`) || b.endsWith(` ${a}`);
+  return sameType ? fmt(t.combineSame, { a: nounA }) : fmt(t.combinePair, { a, b });
 }
 
 /**

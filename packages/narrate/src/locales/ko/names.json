@@ -14,14 +14,14 @@
   },
   "axes": {
     "A1": {
-      "label": "에너지 방향",
-      "negative": "축적",
-      "positive": "발산"
+      "label": "에너지 얻는 법",
+      "negative": "혼자 있을 때 충전",
+      "positive": "사람 만날 때 충전"
     },
     "A2": {
       "label": "행동 시점",
-      "negative": "대응",
-      "positive": "선제"
+      "negative": "지켜보기",
+      "positive": "먼저 움직이기"
     },
     "A3": {
       "label": "변화 태도",
@@ -30,33 +30,33 @@
     },
     "A4": {
       "label": "감정 표현",
-      "negative": "내재",
-      "positive": "직설"
+      "negative": "담아 두기",
+      "positive": "바로 말하기"
     },
     "B1": {
-      "label": "획득 경로",
+      "label": "돈 버는 방식",
       "negative": "고정 수입",
       "positive": "변동 수입"
     },
     "B2": {
-      "label": "축적 성향",
-      "negative": "모으는 힘",
-      "positive": "순환시키는 힘"
+      "label": "돈 불리는 방식",
+      "negative": "모아 두기",
+      "positive": "굴려 키우기"
     },
     "B3": {
       "label": "위험 감수",
-      "negative": "보수",
-      "positive": "공격"
+      "negative": "안전",
+      "positive": "모험"
     },
     "B4": {
-      "label": "재물 시기",
-      "negative": "조기형",
-      "positive": "만기형"
+      "label": "돈이 모이는 시기",
+      "negative": "인생 초반",
+      "positive": "인생 후반"
     },
     "C1": {
-      "label": "몰입 속도",
-      "negative": "완만",
-      "positive": "급속"
+      "label": "빠져드는 속도",
+      "negative": "느림",
+      "positive": "빠름"
     },
     "C2": {
       "label": "갈등 대응",
@@ -64,14 +64,14 @@
       "positive": "직면"
     },
     "C3": {
-      "label": "지속 패턴",
-      "negative": "장기 안정",
-      "positive": "강렬 단기"
+      "label": "연애의 길이",
+      "negative": "오래 가는 관계",
+      "positive": "짧고 뜨거운 관계"
     },
     "C4": {
-      "label": "필요 거리",
-      "negative": "밀착",
-      "positive": "독립"
+      "label": "필요한 거리",
+      "negative": "붙어 있기",
+      "positive": "혼자만의 시간"
     },
     "D1": {
       "label": "소속 형태",
@@ -80,33 +80,33 @@
     },
     "D2": {
       "label": "성장 방식",
-      "negative": "심화",
-      "positive": "확장"
+      "negative": "한 우물 파기",
+      "positive": "여러 갈래로 넓히기"
     },
     "D3": {
-      "label": "인정 경로",
+      "label": "인정받는 방식",
       "negative": "실적",
       "positive": "평판"
     },
     "D4": {
-      "label": "압박 내성",
-      "negative": "저압에 강함",
-      "positive": "고압에 강함"
+      "label": "힘이 나는 환경",
+      "negative": "여유 있는 환경",
+      "positive": "압박이 센 환경"
     },
     "E1": {
       "label": "인생 곡선",
-      "negative": "조기형",
-      "positive": "만기형"
+      "negative": "이른 전성기",
+      "positive": "늦은 전성기"
     },
     "E2": {
-      "label": "현재 국면",
-      "negative": "정체",
-      "positive": "상승"
+      "label": "지금의 기세",
+      "negative": "숨 고르기",
+      "positive": "치고 나가기"
     },
     "E3": {
-      "label": "확장 국면",
-      "negative": "안으로 다지는 때",
-      "positive": "밖으로 넓히는 때"
+      "label": "지금 힘쓸 방향",
+      "negative": "안으로 다지기",
+      "positive": "밖으로 넓히기"
     }
   },
   "matchPoles": {
@@ -130,7 +130,7 @@
       "color": "노랑",
       "avoidColor": "빨강",
       "direction": "동",
-      "keyword": "촉"
+      "keyword": "직감"
     },
     "tue": {
       "name": "화요일",
@@ -151,24 +151,24 @@
     "wedNight": {
       "name": "수요일(밤)",
       "planet": "라후",
-      "color": "먹빛 초록",
+      "color": "짙은 초록",
       "avoidColor": "밝은 초록",
-      "direction": "정서",
-      "keyword": "반전"
+      "direction": "서",
+      "keyword": "의외성"
     },
     "thu": {
       "name": "목요일",
       "planet": "목성",
       "color": "주황",
-      "avoidColor": "먹빛",
-      "direction": "정서",
-      "keyword": "신뢰"
+      "avoidColor": "검정",
+      "direction": "서",
+      "keyword": "믿음직함"
     },
     "fri": {
       "name": "금요일",
       "planet": "금성",
       "color": "하늘색",
-      "avoidColor": "먹빛 초록",
+      "avoidColor": "짙은 초록",
       "direction": "북",
       "keyword": "매력"
     },
@@ -246,7 +246,7 @@
     },
     {
       "name": "양해",
-      "copy": "정 많고 오래 품는 해"
+      "copy": "정이 많아 사람을 오래 품는 해"
     },
     {
       "name": "원숭이해",
@@ -258,7 +258,7 @@
     },
     {
       "name": "개해",
-      "copy": "의리로 남는 해"
+      "copy": "의리를 끝까지 지키는 해"
     },
     {
       "name": "돼지해",
@@ -299,7 +299,7 @@
   "bodies": {
     "sun": "태양",
     "moon": "달",
-    "asc": "상승"
+    "asc": "상승궁"
   },
   "tenGods": {
     "비견": "비견",
@@ -365,7 +365,7 @@
       "keyword": "말과 재미로 사는 사람"
     },
     "4": {
-      "name": "축조자",
+      "name": "건설자",
       "keyword": "쌓아 올리는 사람"
     },
     "5": {

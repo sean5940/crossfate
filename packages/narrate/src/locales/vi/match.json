@@ -138,7 +138,7 @@
   "summaryNoStrength": "{title}: lúc đầu có nhiều thứ phải điều chỉnh cho khớp. Thống nhất từng thứ một, bắt đầu từ {topic}, thì về sau khó bị lung lay.",
   "summaryHigh": "{title}: nhìn chung rất hợp nhau. Vướng nhất là {topic}, chỉ cần nói trước với nhau chuyện đó là đi được lâu.",
   "summaryMid": "{title}: chỗ hợp và chỗ va chạm mỗi bên một nửa. Nhất là {topic} sẽ hay vấp, nên hai bạn hãy thống nhất chuyện đó trước.",
-  "summaryLow": "{title}: có đến {frictions} chỗ dễ va chạm. Mấy tháng đầu chắc sẽ cãi nhau thường xuyên. Khác nhau nhiều nhất là {topic}, hãy đặt quy tắc từ đó trước.",
+  "summaryLow": "{title}: có khá nhiều điều cần điều chỉnh cho hợp nhau. Mấy tháng đầu chắc sẽ cãi nhau thường xuyên. Khác nhau nhiều nhất là {topic}, hãy đặt quy tắc từ đó trước.",
   "systemLine": "{system} nghiêng {strength} về hướng hai bạn {verdict}.",
   "verdictGood": "hợp nhau",
   "verdictBad": "dễ va chạm"

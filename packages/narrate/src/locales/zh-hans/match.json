@@ -138,7 +138,7 @@
   "summaryNoStrength": "{title}，一开始有很多需要磨合的地方。先从{topic}开始一件件定好，之后就不太会动摇了。",
   "summaryHigh": "{title}，大方向上很合得来。最容易卡住的是{topic}，只要事先谈好这一点，就能走得长久。",
   "summaryMid": "{title}，合得来和容易起冲突的地方各占一半。尤其在{topic}上会常起冲突，先从这件事两个人定好吧。",
-  "summaryLow": "{title}，有{frictions}个容易起冲突的地方。最初几个月会常吵架。{topic}上分歧最大，先从这件事定下规则吧。",
+  "summaryLow": "{title}，需要互相磨合的地方不少。最初几个月会常吵架。{topic}上分歧最大，先从这件事定下规则吧。",
   "systemLine": "{system}：{strength}{verdict}。",
   "verdictGood": "合拍",
   "verdictBad": "相冲"

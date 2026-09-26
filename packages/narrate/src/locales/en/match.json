@@ -138,7 +138,7 @@
   "summaryNoStrength": "{title}: at first there's a lot to adjust to. Settle {topic} first, one thing at a time, and after that things won't wobble much.",
   "summaryHigh": "{title}: a good fit overall. The biggest snag is {topic}, but talk that through early and you'll go the distance.",
   "summaryMid": "{title}: half the time you click, half the time you clash. You'll bump heads over {topic} especially often, so sort that out together first.",
-  "summaryLow": "{title}: you'll clash in {frictions} of the six areas. Expect to argue a lot in the first few months. You split the most over {topic}, so set some ground rules there first.",
+  "summaryLow": "{title}: you'll have quite a lot to work out together. Expect to argue a lot in the first few months. You split the most over {topic}, so set some ground rules there first.",
   "systemLine": "{system} leans {strength} toward {verdict}.",
   "verdictGood": "a good fit",
   "verdictBad": "friction"
