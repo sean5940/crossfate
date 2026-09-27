@@ -45,7 +45,8 @@
 
 ## 산출물 위치
 
-- briefs: `docs/briefs/`
+- 하네스 에픽(brief·리뷰·task·구현 문서): `.planning/epics/{key}/` — `brief.md`, `reviews/`, `tasks/INDEX.md`, `tasks/TASK-N.md`, `impl/`. `/plan-tasks`·`/implement`·`/implement-worktree`·`task_index_sync.py` 가 이 경로를 읽는다. 지금 에픽: `payment-launch`, `copy-followups`, `repo-hygiene`(2026-09-27).
+- briefs(에픽 밖 단독 기획): `docs/briefs/`
 - reviews: `docs/reviews/{ceo,eng}/`
 - adr: `docs/adr/`
 - retros: `docs/retros/`
