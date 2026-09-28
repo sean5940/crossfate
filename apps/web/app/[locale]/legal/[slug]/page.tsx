@@ -6,7 +6,15 @@ import { notFound } from "next/navigation";
 import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { pageContext } from "@/i18n/server";
-import { BUSINESS, CONTACT_EMAIL, businessReady, findLegal, legalDocs } from "@/lib/legal";
+import {
+  BUSINESS,
+  CONTACT_EMAIL,
+  businessFooterFields,
+  businessReady,
+  findLegal,
+  ftcBusinessLookupUrl,
+  legalDocs,
+} from "@/lib/legal";
 
 type Params = { params: Promise<{ locale: string; slug: string }> };
 
@@ -34,12 +42,7 @@ export default async function LegalPage({ params }: Params) {
   const doc = findLegal(locale, slug, country);
   if (!doc) notFound();
 
-  const business = [
-    { label: t.company, value: BUSINESS.company },
-    { label: t.representative, value: BUSINESS.representative },
-    { label: t.registrationNumber, value: BUSINESS.registrationNumber },
-    { label: t.address, value: BUSINESS.address },
-  ];
+  const business = businessFooterFields().filter((field) => field.key !== "email");
 
   return (
     <main className="mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20">
@@ -80,14 +83,28 @@ export default async function LegalPage({ params }: Params) {
       <section className="mt-12 rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-5">
         <h2 className="font-display text-[15px] font-bold">{t.businessTitle}</h2>
         {businessReady() ? (
-          <dl className="mt-3 space-y-1.5 text-[13px]">
-            {business.map((row) => (
-              <div key={row.label} className="flex gap-3">
-                <dt className="w-20 shrink-0 text-[var(--color-muted)]">{row.label}</dt>
-                <dd>{row.value}</dd>
-              </div>
-            ))}
-          </dl>
+          <>
+            <dl className="mt-3 space-y-1.5 text-[13px]">
+              {business.map((field) => (
+                <div key={field.key} className="flex gap-3">
+                  <dt className="w-20 shrink-0 text-[var(--color-muted)]">
+                    {t[field.key as keyof typeof t]}
+                  </dt>
+                  <dd>{field.value}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-2 text-[13px]">
+              <a
+                href={ftcBusinessLookupUrl(BUSINESS.registrationNumber)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[var(--color-gold)] underline underline-offset-4"
+              >
+                {t.ftcLookup}
+              </a>
+            </p>
+          </>
         ) : (
           <p className="mt-3 text-[13px] leading-relaxed text-[var(--color-muted)]">
             {t.businessPending}
