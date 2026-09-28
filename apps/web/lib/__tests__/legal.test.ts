@@ -1,6 +1,43 @@
 import { describe, expect, it } from "vitest";
 
-import { EDITIONS, LEGAL_SLUGS, editionFor, legalDocs } from "../legal";
+import {
+  BUSINESS,
+  CONTACT_EMAIL,
+  EDITIONS,
+  LEGAL_SLUGS,
+  businessFooterFields,
+  businessReady,
+  editionFor,
+  ftcBusinessLookupUrl,
+  legalDocs,
+} from "../legal";
+
+/** 필수·선택 칸을 모두 채운 픽스처. 실제 BUSINESS 를 바꾸지 않고 인자로만 넘긴다. */
+const FILLED_BUSINESS = {
+  company: "제이콤비네이터(J-Combinator)",
+  representative: "정성일",
+  address: "서울특별시 중랑구 겸재로15길 41-3, 302호 (면목동, 대성쉐르빌)",
+  registrationNumber: "815-35-01854",
+  hostingProvider: "Cloudflare, Inc.",
+  phone: "010-1234-5678",
+  mailOrderRegistrationNumber: "2026-서울중랑-1234",
+};
+
+/** 모든 칸이 빈 픽스처. */
+const EMPTY_BUSINESS = {
+  company: "",
+  representative: "",
+  address: "",
+  registrationNumber: "",
+  hostingProvider: "",
+  phone: "",
+  mailOrderRegistrationNumber: "",
+};
+
+/** FILLED_BUSINESS 를 기준으로 일부 칸만 덮어써서 각 케이스를 만든다. */
+function fixture(overrides: Partial<typeof FILLED_BUSINESS>) {
+  return { ...FILLED_BUSINESS, ...overrides };
+}
 
 describe("약관 판", () => {
   it.each(EDITIONS.map((e) => [`${e.country}.${e.locale}`, e] as const))(
@@ -38,4 +75,57 @@ describe("약관 판", () => {
     expect(text).toContain("contact@crossfate.app");
     expect(text).not.toContain("{email}");
   });
+});
+
+describe("사업자 정보", () => {
+  it("필수·선택 칸을 모두 채운 픽스처로 부르면 여덟 줄이 정해진 순서로 나온다", () => {
+    expect(businessFooterFields(FILLED_BUSINESS)).toEqual([
+      { key: "company", value: FILLED_BUSINESS.company },
+      { key: "representative", value: FILLED_BUSINESS.representative },
+      { key: "address", value: FILLED_BUSINESS.address },
+      { key: "phone", value: FILLED_BUSINESS.phone },
+      { key: "email", value: CONTACT_EMAIL },
+      { key: "registrationNumber", value: FILLED_BUSINESS.registrationNumber },
+      { key: "mailOrderRegistrationNumber", value: FILLED_BUSINESS.mailOrderRegistrationNumber },
+      { key: "hostingProvider", value: FILLED_BUSINESS.hostingProvider },
+    ]);
+  });
+
+  it("사업자등록번호의 하이픈을 지우고 공정위 조회 링크를 만든다", () => {
+    expect(ftcBusinessLookupUrl("815-35-01854")).toBe(
+      "https://www.ftc.go.kr/bizCommPop.do?wrkr_no=8153501854",
+    );
+  });
+
+  it("실제 BUSINESS 값은 준비 판정이 참이고 선택 칸 두 줄이 빠진 여섯 줄만 나온다", () => {
+    expect(businessReady(BUSINESS)).toBe(true);
+    expect(businessFooterFields(BUSINESS)).toEqual([
+      { key: "company", value: BUSINESS.company },
+      { key: "representative", value: BUSINESS.representative },
+      { key: "address", value: BUSINESS.address },
+      { key: "email", value: CONTACT_EMAIL },
+      { key: "registrationNumber", value: BUSINESS.registrationNumber },
+      { key: "hostingProvider", value: BUSINESS.hostingProvider },
+    ]);
+  });
+
+  it("모든 칸이 빈 픽스처는 줄이 하나도 안 나오고 준비 판정도 거짓이다", () => {
+    expect(businessReady(EMPTY_BUSINESS)).toBe(false);
+    expect(businessFooterFields(EMPTY_BUSINESS)).toEqual([]);
+  });
+
+  it("필수 다섯 칸 중 대표자만 비어도 준비 판정은 거짓이다", () => {
+    expect(businessReady(fixture({ representative: "" }))).toBe(false);
+  });
+
+  it.each(["phone", "mailOrderRegistrationNumber"] as const)(
+    "선택 칸 %s 만 비면 준비 판정은 참이고 그 줄만 빠진다",
+    (key) => {
+      const business = fixture({ [key]: "" });
+      expect(businessReady(business)).toBe(true);
+      const keys = businessFooterFields(business).map((f) => f.key);
+      expect(keys).not.toContain(key);
+      expect(keys).toHaveLength(7);
+    },
+  );
 });

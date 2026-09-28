@@ -2,8 +2,9 @@
  * 약관과 정책.
  *
  * 유료 상품을 두면 이용약관과 개인정보처리방침과 환불 정책이 있어야 한다.
- * 사업자 정보는 아직 정해지지 않았으므로 비워 두되, 비어 있다는 것을
- * 화면에 그대로 밝힌다. 없는 것을 있는 것처럼 적지 않는다.
+ * 사업자 정보는 상호·대표자·주소·사업자등록번호·호스팅 제공자 다섯 필드를
+ * 채웠다. 전화와 통신판매업 신고번호는 아직 없어 비워 두고 화면에서는 그 줄을
+ * 뺀다. 없는 것을 있는 것처럼 적지 않는다.
  *
  * 약관은 번역으로 옮기지 않는다. 나라마다 소비자보호·개인정보·디지털 콘텐츠
  * 판매·점술 관련 법을 따로 분석해 그 나라 약관을 쓴다. 한 언어를 여러 나라가
@@ -33,19 +34,69 @@ import vnVi from "@/i18n/legal/VN.vi.json";
  */
 export const CONTACT_EMAIL = "contact@crossfate.app";
 
-/** 사업자 정보. 등록을 마치면 채운다. */
+/** 사업자 정보. 전화와 통신판매업 신고번호는 받으면 채운다. */
 export const BUSINESS = {
   serviceName: "교차운세",
-  /** 아직 정해지지 않은 값은 비워 둔다. */
-  company: "",
-  representative: "",
-  registrationNumber: "",
-  address: "",
+  company: "제이콤비네이터(J-Combinator)",
+  representative: "정성일",
+  registrationNumber: "815-35-01854",
+  address: "서울특별시 중랑구 겸재로15길 41-3, 302호 (면목동, 대성쉐르빌)",
+  /** 070 번호를 받으면 채운다. */
+  phone: "",
+  hostingProvider: "Cloudflare, Inc.",
+  /** 통신판매업 신고를 마치면 채운다. */
+  mailOrderRegistrationNumber: "",
   paymentProvider: "",
 } as const;
 
-export function businessReady(): boolean {
-  return Boolean(BUSINESS.company && BUSINESS.registrationNumber);
+/** businessReady 와 businessFooterFields 가 함께 보는 사업자 정보 최소 형태. */
+interface BusinessFields {
+  company: string;
+  representative: string;
+  address: string;
+  registrationNumber: string;
+  hostingProvider: string;
+  phone: string;
+  mailOrderRegistrationNumber: string;
+}
+
+/** 상호·대표자·주소·사업자등록번호·호스팅 제공자 다섯 필수 필드가 모두 찼는지 본다. */
+export function businessReady(business: BusinessFields = BUSINESS): boolean {
+  return Boolean(
+    business.company &&
+      business.representative &&
+      business.address &&
+      business.registrationNumber &&
+      business.hostingProvider,
+  );
+}
+
+/** 공정위 사업자 정보 조회 링크. 등록번호의 하이픈을 지우고 붙인다. */
+export function ftcBusinessLookupUrl(registrationNumber: string): string {
+  return `https://www.ftc.go.kr/bizCommPop.do?wrkr_no=${registrationNumber.replace(/-/g, "")}`;
+}
+
+/**
+ * 화면 footer 와 약관 카드에 그릴 사업자 정보 줄. 필수 다섯 필드가 덜 찼으면
+ * businessReady 가 거짓이라 빈 배열을 낸다. 전화·통신판매업 신고번호는 선택
+ * 칸이라 비어 있으면 그 줄만 뺀다.
+ */
+export function businessFooterFields(
+  business: BusinessFields = BUSINESS,
+): { key: string; value: string }[] {
+  if (!businessReady(business)) return [];
+  return [
+    { key: "company", value: business.company },
+    { key: "representative", value: business.representative },
+    { key: "address", value: business.address },
+    ...(business.phone ? [{ key: "phone", value: business.phone }] : []),
+    { key: "email", value: CONTACT_EMAIL },
+    { key: "registrationNumber", value: business.registrationNumber },
+    ...(business.mailOrderRegistrationNumber
+      ? [{ key: "mailOrderRegistrationNumber", value: business.mailOrderRegistrationNumber }]
+      : []),
+    { key: "hostingProvider", value: business.hostingProvider },
+  ];
 }
 
 export interface LegalSection {
