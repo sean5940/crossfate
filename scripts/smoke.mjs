@@ -59,6 +59,11 @@ page.on("response", (r) => {
 try {
   console.log("\n[1] 랜딩");
   await page.goto(BASE, { waitUntil: "networkidle" });
+  // footer는 레이아웃 공통이라 화면마다 새로 그리지 않지만 실제로 나오는지는
+  // 대표 화면 세 곳(랜딩·출생지·약관)에서 따로 확인한다.
+  check("footer에 사업자등록번호와 공정위 조회 링크가 나온다",
+    (await page.locator("footer").innerText()).includes("815-35-01854") &&
+      (await page.locator('footer a[href*="ftc.go.kr/bizCommPop.do?wrkr_no=8153501854"]').count()) > 0);
   check("제목이 뜬다", (await page.title()).includes("교차운세"));
 
   const landing = await page.locator("main").innerText();
@@ -336,12 +341,16 @@ try {
     ["refund", "취소·환불 정책"],
   ]) {
     await page.goto(`${BASE}/legal/${slug}`, { waitUntil: "networkidle" });
+    if (slug === "terms") {
+      check("약관 페이지 footer에도 사업자등록번호와 조회 링크가 나온다",
+        (await page.locator("footer").innerText()).includes("815-35-01854") &&
+          (await page.locator('footer a[href*="ftc.go.kr/bizCommPop.do?wrkr_no=8153501854"]').count()) > 0);
+    }
     const legal = await page.locator("main").innerText();
     check(`${title} 페이지가 열린다`, legal.includes(title));
   }
   const refund = await page.locator("main").innerText();
-  check("사업자 정보가 아직 없다는 것을 밝힌다",
-    refund.includes("아직 사업자 등록과"));
+  check("사업자등록번호가 보인다", refund.includes("815-35-01854"));
   check("문의 창구를 적는다", refund.includes("contact@crossfate.app"));
   await page.goto(`${BASE}/legal/privacy`, { waitUntil: "networkidle" });
   const privacy = await page.locator("main").innerText();
@@ -365,6 +374,9 @@ try {
 
   console.log("\n[8-7] 출생지");
   await page.goto(`${BASE}/birth`, { waitUntil: "networkidle" });
+  check("출생지 화면 footer에도 사업자등록번호와 조회 링크가 나온다",
+    (await page.locator("footer").innerText()).includes("815-35-01854") &&
+      (await page.locator('footer a[href*="ftc.go.kr/bizCommPop.do?wrkr_no=8153501854"]').count()) > 0);
   const cityBox = page.getByRole("combobox", { name: "도시" });
   const cityEnabled = () =>
     page.waitForFunction(() => !document.querySelector('input[aria-label="도시"]')?.disabled);
