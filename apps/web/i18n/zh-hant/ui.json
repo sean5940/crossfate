@@ -289,6 +289,10 @@
     "registrationNumber": "營業登記號碼",
     "address": "地址",
     "email": "聯絡信箱",
+    "phone": "電話",
+    "hostingProvider": "主機服務商",
+    "mailOrderRegistrationNumber": "通訊銷售業申報號碼（韓國）",
+    "ftcLookup": "查詢營業資訊",
     "businessPending": "我們還沒完成營業登記和金流服務商的簽約。在那之前付費報告一律不收費，登記完成後會在這裡寫上公司名稱、營業登記號碼和聯絡窗口。"
   },
   "systemPage": {

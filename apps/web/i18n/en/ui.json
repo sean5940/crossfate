@@ -289,6 +289,10 @@
     "registrationNumber": "Business registration number",
     "address": "Address",
     "email": "Contact",
+    "phone": "Phone",
+    "hostingProvider": "Hosting provider",
+    "mailOrderRegistrationNumber": "Mail-order business report number",
+    "ftcLookup": "Verify business info",
     "businessPending": "We haven't finished registering the business or signing with a payment processor yet. Until then, paid reports are free, and once registration is done we'll list our company name, business registration number and contact details here."
   },
   "systemPage": {

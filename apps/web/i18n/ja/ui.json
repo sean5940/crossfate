@@ -289,6 +289,10 @@
     "registrationNumber": "事業者登録番号",
     "address": "所在地",
     "email": "お問い合わせ",
+    "phone": "電話",
+    "hostingProvider": "ホスティング事業者",
+    "mailOrderRegistrationNumber": "通信販売業届出番号",
+    "ftcLookup": "事業者情報を確認",
     "businessPending": "まだ事業者登録と決済代行会社との契約を終えていません。それまでは有料レポートの料金をいただかず、登録が済みしだい、ここに商号、事業者登録番号、お問い合わせ窓口を記載します。"
   },
   "systemPage": {

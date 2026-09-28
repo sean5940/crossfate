@@ -289,6 +289,10 @@
     "registrationNumber": "营业登记号码",
     "address": "地址",
     "email": "联系方式",
+    "phone": "电话",
+    "hostingProvider": "主机服务商",
+    "mailOrderRegistrationNumber": "通讯销售业申报号码（韩国）",
+    "ftcLookup": "查询商家信息",
     "businessPending": "我们还没完成营业登记和支付服务商签约。在那之前，付费报告不收费；登记完成后，会在这里写上商号、营业登记号码和联系方式。"
   },
   "systemPage": {

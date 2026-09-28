@@ -289,6 +289,10 @@
     "registrationNumber": "Số đăng ký kinh doanh",
     "address": "Địa chỉ",
     "email": "Liên hệ",
+    "phone": "Điện thoại",
+    "hostingProvider": "Nhà cung cấp lưu trữ (hosting)",
+    "mailOrderRegistrationNumber": "Số đăng ký kinh doanh bán hàng từ xa (Hàn Quốc)",
+    "ftcLookup": "Kiểm tra thông tin doanh nghiệp",
     "businessPending": "Chúng tôi chưa hoàn tất đăng ký kinh doanh và hợp đồng với đơn vị trung gian thanh toán. Trước khi xong, báo cáo trả phí sẽ không thu tiền. Khi đăng ký xong, chúng tôi sẽ ghi tên doanh nghiệp, số đăng ký kinh doanh và kênh liên hệ tại đây."
   },
   "systemPage": {

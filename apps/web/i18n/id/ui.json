@@ -289,6 +289,10 @@
     "registrationNumber": "Nomor registrasi usaha (Korea)",
     "address": "Alamat",
     "email": "Kontak",
+    "phone": "Telepon",
+    "hostingProvider": "Penyedia hosting",
+    "mailOrderRegistrationNumber": "Nomor registrasi usaha penjualan jarak jauh (Korea)",
+    "ftcLookup": "Periksa informasi usaha",
     "businessPending": "Kami belum menyelesaikan pendaftaran usaha dan kontrak dengan penyedia layanan pembayaran. Sampai saat itu, laporan berbayar tidak dipungut biaya. Setelah pendaftaran selesai, nama usaha, nomor registrasi usaha, dan kontak akan kami cantumkan di sini."
   },
   "systemPage": {
