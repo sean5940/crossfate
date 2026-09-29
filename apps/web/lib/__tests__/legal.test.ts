@@ -97,12 +97,13 @@ describe("사업자 정보", () => {
     );
   });
 
-  it("실제 BUSINESS 값은 준비 판정이 참이고 선택 칸 두 줄이 빠진 여섯 줄만 나온다", () => {
+  it("실제 BUSINESS 값은 준비 판정이 참이고 빈 통신판매업 신고번호 줄만 빠진 일곱 줄이 나온다", () => {
     expect(businessReady(BUSINESS)).toBe(true);
     expect(businessFooterFields(BUSINESS)).toEqual([
       { key: "company", value: BUSINESS.company },
       { key: "representative", value: BUSINESS.representative },
       { key: "address", value: BUSINESS.address },
+      { key: "phone", value: BUSINESS.phone },
       { key: "email", value: CONTACT_EMAIL },
       { key: "registrationNumber", value: BUSINESS.registrationNumber },
       { key: "hostingProvider", value: BUSINESS.hostingProvider },
