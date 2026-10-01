@@ -13,6 +13,7 @@ import {
   businessReady,
   findLegal,
   ftcBusinessLookupUrl,
+  ftcLookupReady,
   legalDocs,
 } from "@/lib/legal";
 
@@ -94,16 +95,18 @@ export default async function LegalPage({ params }: Params) {
                 </div>
               ))}
             </dl>
-            <p className="mt-2 text-[13px]">
-              <a
-                href={ftcBusinessLookupUrl(BUSINESS.registrationNumber)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[var(--color-gold)] underline underline-offset-4"
-              >
-                {t.ftcLookup}
-              </a>
-            </p>
+            {ftcLookupReady() && (
+              <p className="mt-2 text-[13px]">
+                <a
+                  href={ftcBusinessLookupUrl(BUSINESS.registrationNumber)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[var(--color-gold)] underline underline-offset-4"
+                >
+                  {t.ftcLookup}
+                </a>
+              </p>
+            )}
           </>
         ) : (
           <p className="mt-3 text-[13px] leading-relaxed text-[var(--color-muted)]">

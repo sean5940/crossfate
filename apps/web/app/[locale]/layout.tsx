@@ -5,7 +5,7 @@ import { I18nProvider } from "@/i18n/client";
 import { ENABLED_LOCALES, LOCALE_SETTINGS, localePath } from "@/i18n/config";
 import { pickClientMessages } from "@/i18n/messages";
 import { pageContext } from "@/i18n/server";
-import { BUSINESS, CONTACT_EMAIL, businessFooterFields, businessReady, ftcBusinessLookupUrl } from "@/lib/legal";
+import { BUSINESS, CONTACT_EMAIL, businessFooterFields, businessReady, ftcBusinessLookupUrl, ftcLookupReady } from "@/lib/legal";
 
 import "../globals.css";
 
@@ -100,15 +100,19 @@ export default async function RootLayout({
                 .filter((field) => field.key !== "email")
                 .map((field) => `${ui.legalPage[field.key as keyof typeof ui.legalPage]} ${field.value}`)
                 .join(" · ")}
-              <br />
-              <a
-                href={ftcBusinessLookupUrl(BUSINESS.registrationNumber)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline underline-offset-4"
-              >
-                {ui.legalPage.ftcLookup}
-              </a>
+              {ftcLookupReady() && (
+                <>
+                  <br />
+                  <a
+                    href={ftcBusinessLookupUrl(BUSINESS.registrationNumber)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline underline-offset-4"
+                  >
+                    {ui.legalPage.ftcLookup}
+                  </a>
+                </>
+              )}
             </p>
           )}
         </footer>

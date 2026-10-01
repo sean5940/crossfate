@@ -70,6 +70,17 @@ export function businessReady(business: BusinessFields = BUSINESS): boolean {
   );
 }
 
+/**
+ * 공정위 조회 링크를 띄울지 본다. 공정위 페이지는 통신판매업 신고를 마친
+ * 사업자만 싣는다. 신고 전에 링크를 걸면 캡차를 넘긴 뒤 "검색된 정보가
+ * 없습니다" 창이 뜨고 캡차로 되돌아온다.
+ */
+export function ftcLookupReady(
+  business: Pick<BusinessFields, "mailOrderRegistrationNumber"> = BUSINESS,
+): boolean {
+  return Boolean(business.mailOrderRegistrationNumber);
+}
+
 /** 공정위 사업자 정보 조회 링크. 등록번호의 하이픈을 지우고 붙인다. */
 export function ftcBusinessLookupUrl(registrationNumber: string): string {
   return `https://www.ftc.go.kr/bizCommPop.do?wrkr_no=${registrationNumber.replace(/-/g, "")}`;

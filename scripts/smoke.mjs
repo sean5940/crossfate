@@ -29,6 +29,17 @@ async function settled(page) {
 }
 
 /**
+ * footer 에 사업자등록번호가 있고, 공정위 조회 링크는 통신판매업 신고번호가
+ * 있을 때만 나온다. 공정위 페이지는 신고한 사업자만 싣기 때문이다.
+ */
+async function footerBusinessOk(page) {
+  const text = await page.locator("footer").innerText();
+  const hasLink =
+    (await page.locator('footer a[href*="ftc.go.kr/bizCommPop.do?wrkr_no=8153501854"]').count()) > 0;
+  return text.includes("815-35-01854") && hasLink === text.includes("통신판매업 신고번호");
+}
+
+/**
  * 번들된 chromium 이 없는 환경이 흔하다. 시스템에 깔린 Chrome 을 먼저
  * 쓰고, 없을 때만 playwright 가 받아둔 브라우저로 물러선다.
  */
@@ -61,9 +72,8 @@ try {
   await page.goto(BASE, { waitUntil: "networkidle" });
   // footer는 레이아웃 공통이라 화면마다 새로 그리지 않지만 실제로 나오는지는
   // 대표 화면 세 곳(랜딩·출생지·약관)에서 따로 확인한다.
-  check("footer에 사업자등록번호와 공정위 조회 링크가 나온다",
-    (await page.locator("footer").innerText()).includes("815-35-01854") &&
-      (await page.locator('footer a[href*="ftc.go.kr/bizCommPop.do?wrkr_no=8153501854"]').count()) > 0);
+  check("footer에 사업자등록번호가 나오고 조회 링크는 신고번호가 있을 때만 나온다",
+    await footerBusinessOk(page));
   check("제목이 뜬다", (await page.title()).includes("교차운세"));
 
   const landing = await page.locator("main").innerText();
@@ -342,9 +352,8 @@ try {
   ]) {
     await page.goto(`${BASE}/legal/${slug}`, { waitUntil: "networkidle" });
     if (slug === "terms") {
-      check("약관 페이지 footer에도 사업자등록번호와 조회 링크가 나온다",
-        (await page.locator("footer").innerText()).includes("815-35-01854") &&
-          (await page.locator('footer a[href*="ftc.go.kr/bizCommPop.do?wrkr_no=8153501854"]').count()) > 0);
+      check("약관 페이지 footer에도 사업자등록번호가 나오고 조회 링크는 신고번호가 있을 때만 나온다",
+        await footerBusinessOk(page));
     }
     const legal = await page.locator("main").innerText();
     check(`${title} 페이지가 열린다`, legal.includes(title));
@@ -374,9 +383,8 @@ try {
 
   console.log("\n[8-7] 출생지");
   await page.goto(`${BASE}/birth`, { waitUntil: "networkidle" });
-  check("출생지 화면 footer에도 사업자등록번호와 조회 링크가 나온다",
-    (await page.locator("footer").innerText()).includes("815-35-01854") &&
-      (await page.locator('footer a[href*="ftc.go.kr/bizCommPop.do?wrkr_no=8153501854"]').count()) > 0);
+  check("출생지 화면 footer에도 사업자등록번호가 나오고 조회 링크는 신고번호가 있을 때만 나온다",
+    await footerBusinessOk(page));
   const cityBox = page.getByRole("combobox", { name: "도시" });
   const cityEnabled = () =>
     page.waitForFunction(() => !document.querySelector('input[aria-label="도시"]')?.disabled);

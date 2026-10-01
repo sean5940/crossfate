@@ -9,6 +9,7 @@ import {
   businessReady,
   editionFor,
   ftcBusinessLookupUrl,
+  ftcLookupReady,
   legalDocs,
 } from "../legal";
 
@@ -95,6 +96,15 @@ describe("사업자 정보", () => {
     expect(ftcBusinessLookupUrl("815-35-01854")).toBe(
       "https://www.ftc.go.kr/bizCommPop.do?wrkr_no=8153501854",
     );
+  });
+
+  it("통신판매업 신고번호가 있을 때만 공정위 조회 링크를 띄운다", () => {
+    expect(ftcLookupReady(FILLED_BUSINESS)).toBe(true);
+    expect(ftcLookupReady(fixture({ mailOrderRegistrationNumber: "" }))).toBe(false);
+  });
+
+  it("실제 BUSINESS 는 신고번호가 비어 있어 조회 링크를 띄우지 않는다", () => {
+    expect(ftcLookupReady(BUSINESS)).toBe(false);
   });
 
   it("실제 BUSINESS 값은 준비 판정이 참이고 빈 통신판매업 신고번호 줄만 빠진 일곱 줄이 나온다", () => {
