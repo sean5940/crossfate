@@ -256,7 +256,22 @@
     "previewTitle": "預覽",
     "previewNote": "直接給你看報告的其中一段，其餘部分也是同樣的架構。",
     "termsLink": "使用條款",
-    "refundLink": "取消與退款政策"
+    "refundLink": "取消與退款政策",
+    "paying": "正在確認付款",
+    "payFailedNote": "付款沒有完成。如果你關閉了付款視窗或取消了付款，請再試一次。如果已經扣款但報告沒有開啟，請寄信到聯絡信箱告訴我們。"
+  },
+  "receipt": {
+    "title": "契約內容",
+    "company": "商家名稱",
+    "product": "商品",
+    "amount": "付款金額",
+    "paidAt": "付款時間",
+    "paymentNo": "交易編號",
+    "delivery": "提供方式",
+    "deliveryValue": "付款完成後，報告會立刻在這個頁面開啟。你隨時可以透過結果連結再次查看。",
+    "withdrawal": "撤回購買",
+    "contact": "聯絡方式",
+    "print": "列印或儲存為 PDF"
   },
   "premium": {
     "badge": "詳細報告",
@@ -358,7 +373,9 @@
     "underAge": "未滿 14 歲無法使用。我們沒有確認監護人同意的程序，因此不收集未滿 14 歲者的資料。",
     "needConsent": "請勾選已了解無法撤回購買，並已看過預覽。",
     "notOwner": "這個結果不是在這個瀏覽器建立的，所以無法在這裡刪除。請寄信到隱私權政策中的聯絡信箱提出申請。",
-    "deleteConfirm": "請勾選已了解刪除後無法復原。"
+    "deleteConfirm": "請勾選已了解刪除後無法復原。",
+    "payFailed": "無法確認你的付款。如果已經扣款但報告沒有開啟，請寄信到聯絡信箱告訴我們。",
+    "payUnavailable": "目前無法付款。請稍後再試。"
   },
   "purchase": {
     "devNotice": "目前尚未串接付款方式，現在不收費，直接為你解鎖。"

@@ -256,7 +256,22 @@
     "previewTitle": "Preview",
     "previewNote": "Here's one part of the report, exactly as it appears. The rest follows the same format.",
     "termsLink": "Terms of Service",
-    "refundLink": "Cancellation & Refund Policy"
+    "refundLink": "Cancellation & Refund Policy",
+    "paying": "Confirming your payment",
+    "payFailedNote": "The payment didn't go through. If you closed or canceled the payment window, please try again. If you were charged but the report didn't open, email us at the contact address."
+  },
+  "receipt": {
+    "title": "Purchase details",
+    "company": "Business name",
+    "product": "Product",
+    "amount": "Amount paid",
+    "paidAt": "Paid at",
+    "paymentNo": "Transaction number",
+    "delivery": "How it's delivered",
+    "deliveryValue": "The report opens on this screen as soon as payment is complete. You can open it again any time from your result link.",
+    "withdrawal": "Withdrawal",
+    "contact": "Contact",
+    "print": "Print or save as PDF"
   },
   "premium": {
     "badge": "Detailed report",
@@ -358,7 +373,9 @@
     "underAge": "This service isn't available to anyone under 14. We don't accept information from anyone under 14 without a way to confirm a guardian's consent.",
     "needConsent": "Please confirm that you understand the withdrawal limits and have checked the preview.",
     "notOwner": "These results weren't created in this browser, so you can't delete them here. Please send a request to the contact email listed in the Privacy Policy.",
-    "deleteConfirm": "Please confirm that you understand this can't be undone."
+    "deleteConfirm": "Please confirm that you understand this can't be undone.",
+    "payFailed": "We couldn't confirm your payment. If you were charged but the report didn't open, email us at the contact address.",
+    "payUnavailable": "Payment isn't available right now. Please try again in a little while."
   },
   "purchase": {
     "devNotice": "No payment method is connected yet. For now, we'll unlock it without charging you."

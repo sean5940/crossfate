@@ -256,7 +256,22 @@
     "previewTitle": "Pratinjau",
     "previewNote": "Kami tampilkan satu bagian laporan apa adanya. Bagian lainnya berlanjut dengan susunan yang sama.",
     "termsLink": "Syarat & Ketentuan",
-    "refundLink": "Kebijakan Pembatalan & Pengembalian Dana"
+    "refundLink": "Kebijakan Pembatalan & Pengembalian Dana",
+    "paying": "Memastikan pembayaran",
+    "payFailedNote": "Pembayaran belum selesai. Kalau kamu menutup atau membatalkan jendela pembayaran, silakan coba lagi. Kalau sudah terpotong tetapi laporan tidak terbuka, kabari kami lewat email kontak."
+  },
+  "receipt": {
+    "title": "Isi kontrak",
+    "company": "Nama usaha",
+    "product": "Produk",
+    "amount": "Jumlah yang dibayar",
+    "paidAt": "Waktu pembayaran",
+    "paymentNo": "Nomor transaksi",
+    "delivery": "Cara penyediaan",
+    "deliveryValue": "Begitu pembayaran selesai, laporan langsung terbuka di layar ini. Kamu bisa membukanya lagi kapan saja lewat tautan hasil.",
+    "withdrawal": "Pembatalan",
+    "contact": "Kontak",
+    "print": "Cetak atau simpan sebagai PDF"
   },
   "premium": {
     "badge": "Laporan detail",
@@ -358,7 +373,9 @@
     "underAge": "Pengguna di bawah 14 tahun tidak dapat menggunakan layanan ini. Kami tidak menerima data anak di bawah 14 tahun tanpa prosedur verifikasi persetujuan orang tua atau wali.",
     "needConsent": "Beri tanda bahwa kamu sudah memahami pembatasan pembatalan dan sudah melihat pratinjau.",
     "notOwner": "Hasil ini tidak dibuat di browser ini, jadi tidak bisa dihapus dari sini. Kirim permintaan ke email kontak yang tercantum di Kebijakan Privasi.",
-    "deleteConfirm": "Beri tanda bahwa kamu sudah memahami penghapusan tidak bisa dibatalkan."
+    "deleteConfirm": "Beri tanda bahwa kamu sudah memahami penghapusan tidak bisa dibatalkan.",
+    "payFailed": "Kami belum bisa memastikan pembayaranmu. Kalau sudah terpotong tetapi laporan tidak terbuka, kabari kami lewat email kontak.",
+    "payUnavailable": "Saat ini pembayaran belum bisa dilakukan. Coba lagi beberapa saat lagi."
   },
   "purchase": {
     "devNotice": "Metode pembayaran belum terhubung. Untuk sementara, kami membukanya tanpa biaya."

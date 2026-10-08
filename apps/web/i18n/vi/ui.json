@@ -256,7 +256,22 @@
     "previewTitle": "Xem trước",
     "previewNote": "Đây là nguyên văn một phần của báo cáo. Phần còn lại cũng theo bố cục như vậy.",
     "termsLink": "Điều khoản sử dụng",
-    "refundLink": "Chính sách hủy và hoàn tiền"
+    "refundLink": "Chính sách hủy và hoàn tiền",
+    "paying": "Đang xác nhận thanh toán",
+    "payFailedNote": "Thanh toán chưa hoàn tất. Nếu bạn đã đóng hoặc hủy cửa sổ thanh toán, hãy bấm lại. Nếu đã bị trừ tiền mà báo cáo không mở, hãy báo cho chúng tôi qua email liên hệ."
+  },
+  "receipt": {
+    "title": "Nội dung hợp đồng",
+    "company": "Tên đơn vị bán",
+    "product": "Sản phẩm",
+    "amount": "Số tiền đã thanh toán",
+    "paidAt": "Thời điểm thanh toán",
+    "paymentNo": "Mã giao dịch",
+    "delivery": "Cách cung cấp",
+    "deliveryValue": "Khi thanh toán xong, báo cáo mở ngay trên màn hình này. Bạn có thể xem lại bất cứ lúc nào qua liên kết kết quả.",
+    "withdrawal": "Hủy đơn",
+    "contact": "Liên hệ",
+    "print": "In hoặc lưu thành PDF"
   },
   "premium": {
     "badge": "Báo cáo chi tiết",
@@ -358,7 +373,9 @@
     "underAge": "Người dưới 14 tuổi tròn không thể sử dụng dịch vụ. Chúng tôi không nhận thông tin của người dưới 14 tuổi khi chưa có quy trình xác nhận sự đồng ý của người giám hộ.",
     "needConsent": "Hãy đánh dấu xác nhận rằng bạn đã xem phần xem trước và hiểu việc không thể hủy đơn.",
     "notOwner": "Kết quả này không được tạo trên trình duyệt này nên không thể xóa tại đây. Hãy gửi yêu cầu qua email liên hệ ghi trong Chính sách quyền riêng tư.",
-    "deleteConfirm": "Hãy đánh dấu xác nhận rằng bạn hiểu đã xóa thì không khôi phục được."
+    "deleteConfirm": "Hãy đánh dấu xác nhận rằng bạn hiểu đã xóa thì không khôi phục được.",
+    "payFailed": "Chúng tôi chưa xác nhận được thanh toán của bạn. Nếu đã bị trừ tiền mà báo cáo không mở, hãy báo cho chúng tôi qua email liên hệ.",
+    "payUnavailable": "Hiện chưa thể thanh toán. Hãy thử lại sau ít phút."
   },
   "purchase": {
     "devNotice": "Chưa kết nối phương thức thanh toán. Hiện tại chúng tôi mở miễn phí, không thu tiền."

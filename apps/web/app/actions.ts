@@ -130,13 +130,11 @@ export async function unlockReport(
     amount: product.price,
   });
 
-  // payUnavailable 문구는 문구 사전 정리 batch 에서 들어온다. 그때까지 badProduct 로 대신한다.
-  if (!prepared.ok) return { error: getMessages(locale).ui.errors.badProduct };
+  if (!prepared.ok) return { error: getMessages(locale).ui.errors.payUnavailable };
   if (prepared.mode === "window") return { checkout: prepared.checkout };
 
   const result = await adapter.confirm({ productId: product.id, targetId });
-  // payFailed 문구도 같은 batch 에서 들어온다.
-  if (!result.ok) return { error: getMessages(locale).ui.errors.badProduct };
+  if (!result.ok) return { error: getMessages(locale).ui.errors.payFailed };
   revalidatePath("/");
   return {};
 }
@@ -163,7 +161,7 @@ export async function confirmPayment(input: {
     targetId: input.targetId,
     paymentId: input.paymentId,
   });
-  if (!result.ok) return { error: getMessages(locale).ui.errors.badProduct };
+  if (!result.ok) return { error: getMessages(locale).ui.errors.payFailed };
   revalidatePath("/");
   return {};
 }
