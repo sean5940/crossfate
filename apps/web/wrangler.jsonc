@@ -35,7 +35,9 @@
     {
       "binding": "DB",
       "database_name": "crossfate-db",
-      "database_id": "7de34584-b9fb-4eb3-9290-5180a957468d"
+      "database_id": "7de34584-b9fb-4eb3-9290-5180a957468d",
+      // 표 변경은 이 폴더의 NNNN_이름.sql 파일로 더한다(wrangler d1 migrations apply).
+      "migrations_dir": "migrations"
     }
   ],
   // 배포 뒤 대시보드에서 켠 값을 코드가 다시 덮지 않도록 둔다.

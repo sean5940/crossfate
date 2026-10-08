@@ -10,8 +10,8 @@
     "cf:build": "opennextjs-cloudflare build",
     "cf:preview": "pnpm d1:local && opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
-    "d1:local": "wrangler d1 execute crossfate-db --local --file=../../d1/schema.sql",
-    "d1:remote": "wrangler d1 execute crossfate-db --remote --file=../../d1/schema.sql"
+    "d1:local": "wrangler d1 migrations apply crossfate-db --local",
+    "d1:remote": "wrangler d1 migrations apply crossfate-db --remote"
   },
   "dependencies": {
     "@crossfate/axes": "workspace:*",
