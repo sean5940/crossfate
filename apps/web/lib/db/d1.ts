@@ -52,6 +52,9 @@ interface PurchaseRow {
   transaction_id: string | null;
   settled: number;
   paid_at: string;
+  amount: number | null;
+  payment_id: string | null;
+  refunded_at: string | null;
 }
 
 function freshId(): string {
@@ -75,6 +78,9 @@ function toPurchase(row: PurchaseRow): Purchase {
     transactionId: row.transaction_id,
     paidAt: row.paid_at,
     settled: row.settled !== 0,
+    amount: row.amount,
+    paymentId: row.payment_id,
+    refundedAt: row.refunded_at,
   };
 }
 
@@ -155,20 +161,32 @@ export function d1Store(db: D1Database): Store {
       targetId: string,
       transactionId: string | null,
       settled: boolean,
+      payment?: { amount?: number; paymentId?: string },
     ): Promise<Purchase> {
       const id = freshId();
       const paidAt = new Date().toISOString();
       // 같은 것을 두 번 사도 기록은 하나만 남는다.
       const row = await db
         .prepare(
-          `insert into purchases (id, product_id, target_id, transaction_id, settled, paid_at)
-           values (?, ?, ?, ?, ?, ?)
+          `insert into purchases (id, product_id, target_id, transaction_id, settled, paid_at, amount, payment_id)
+           values (?, ?, ?, ?, ?, ?, ?, ?)
            on conflict(product_id, target_id) do update set
              transaction_id = excluded.transaction_id,
-             settled = excluded.settled
+             settled = excluded.settled,
+             amount = excluded.amount,
+             payment_id = excluded.payment_id
            returning *`,
         )
-        .bind(id, productId, targetId, transactionId, settled ? 1 : 0, paidAt)
+        .bind(
+          id,
+          productId,
+          targetId,
+          transactionId,
+          settled ? 1 : 0,
+          paidAt,
+          payment?.amount ?? null,
+          payment?.paymentId ?? null,
+        )
         .first<PurchaseRow>();
       return toPurchase(row!);
     },

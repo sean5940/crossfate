@@ -34,8 +34,9 @@ export async function recordPurchase(
   targetId: string,
   transactionId: string | null,
   settled: boolean,
+  payment?: { amount?: number; paymentId?: string },
 ) {
-  return store().recordPurchase(productId, targetId, transactionId, settled);
+  return store().recordPurchase(productId, targetId, transactionId, settled, payment);
 }
 
 /**

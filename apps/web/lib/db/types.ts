@@ -32,6 +32,12 @@ export interface Purchase {
   transactionId: string | null;
   paidAt: string;
   settled: boolean;
+  /** 결제 금액(원). 무료 기간 기록은 비어 있다. */
+  amount: number | null;
+  /** 결제대행사가 준 결제 아이디. 무료 기간 기록은 비어 있다. */
+  paymentId: string | null;
+  /** 환불한 시각(ISO). 환불하지 않았으면 비어 있다. */
+  refundedAt: string | null;
 }
 
 export interface Store {
@@ -51,6 +57,7 @@ export interface Store {
     targetId: string,
     transactionId: string | null,
     settled: boolean,
+    payment?: { amount?: number; paymentId?: string },
   ): Promise<Purchase>;
 
   /**

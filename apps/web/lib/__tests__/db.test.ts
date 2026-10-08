@@ -1,4 +1,4 @@
-import { rm } from "node:fs/promises";
+import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import { afterEach, describe, expect, it } from "vitest";
@@ -79,6 +79,71 @@ describe("파일 저장소", () => {
     const found = await s.findPurchase("luck-deep", "abc");
     expect(found?.productId).toBe("luck-deep");
     // 결제 수단이 없는 동안에는 실제 결제가 아니었음을 남긴다.
+    expect(found?.settled).toBe(false);
+  });
+
+  it("금액과 결제 아이디를 넣어 구매를 기록하면 다시 찾을 때 같은 값이 나오고 환불 시각은 비어 있다", async () => {
+    const s = fileStore();
+    await s.recordPurchase("luck-deep", "abc", "tx-1", true, {
+      amount: 1000,
+      paymentId: "pay-1",
+    });
+    const found = await s.findPurchase("luck-deep", "abc");
+    expect(found?.amount).toBe(1000);
+    expect(found?.paymentId).toBe("pay-1");
+    expect(found?.settled).toBe(true);
+    expect(found?.refundedAt).toBeNull();
+  });
+
+  it("저장 파일에 적힌 환불 시각은 그대로 읽힌다", async () => {
+    await mkdir(DATA, { recursive: true });
+    await writeFile(
+      path.join(DATA, "store.json"),
+      JSON.stringify({
+        purchases: {
+          "luck-deep:abc": {
+            id: "p1",
+            productId: "luck-deep",
+            targetId: "abc",
+            transactionId: "tx-1",
+            paidAt: "2026-10-01T00:00:00.000Z",
+            settled: true,
+            amount: 1000,
+            paymentId: "pay-1",
+            refundedAt: "2026-10-02T00:00:00.000Z",
+          },
+        },
+      }),
+      "utf8",
+    );
+    const found = await fileStore().findPurchase("luck-deep", "abc");
+    expect(found?.refundedAt).toBe("2026-10-02T00:00:00.000Z");
+  });
+
+  // 열이 생기기 전에 저장한 무료 기간 기록이 파일에 남아 있을 수 있다.
+  it("금액·결제 아이디·환불 시각이 없는 옛 구매 기록은 세 값이 비어 있고 나머지는 그대로 읽힌다", async () => {
+    await mkdir(DATA, { recursive: true });
+    await writeFile(
+      path.join(DATA, "store.json"),
+      JSON.stringify({
+        purchases: {
+          "luck-deep:abc": {
+            id: "p1",
+            productId: "luck-deep",
+            targetId: "abc",
+            transactionId: null,
+            paidAt: "2026-01-01T00:00:00.000Z",
+            settled: false,
+          },
+        },
+      }),
+      "utf8",
+    );
+    const found = await fileStore().findPurchase("luck-deep", "abc");
+    expect(found?.amount).toBeNull();
+    expect(found?.paymentId).toBeNull();
+    expect(found?.refundedAt).toBeNull();
+    expect(found?.paidAt).toBe("2026-01-01T00:00:00.000Z");
     expect(found?.settled).toBe(false);
   });
 

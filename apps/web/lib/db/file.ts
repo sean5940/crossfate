@@ -37,10 +37,20 @@ async function load(): Promise<Database> {
       const parsed = JSON.parse(
         await readFile(/*turbopackIgnore: true*/ file, "utf8"),
       ) as Partial<Database>;
+      // 새 열이 생기기 전에 저장한 구매 기록은 세 값이 없어 null 로 채운다.
+      const purchases: Record<string, Purchase> = {};
+      for (const [key, p] of Object.entries(parsed.purchases ?? {})) {
+        purchases[key] = {
+          ...p,
+          amount: p.amount ?? null,
+          paymentId: p.paymentId ?? null,
+          refundedAt: p.refundedAt ?? null,
+        };
+      }
       return {
         readings: parsed.readings ?? {},
         matches: parsed.matches ?? {},
-        purchases: parsed.purchases ?? {},
+        purchases,
       };
     } catch {
       // 다음 후보를 본다. 예전 이름으로 저장된 파일도 받아들인다.
@@ -118,6 +128,7 @@ export function fileStore(): Store {
       targetId: string,
       transactionId: string | null,
       settled: boolean,
+      payment?: { amount?: number; paymentId?: string },
     ) {
       const db = await load();
       const purchase: Purchase = {
@@ -127,6 +138,9 @@ export function fileStore(): Store {
         transactionId,
         paidAt: new Date().toISOString(),
         settled,
+        amount: payment?.amount ?? null,
+        paymentId: payment?.paymentId ?? null,
+        refundedAt: null,
       };
       db.purchases[purchaseKey(productId, targetId)] = purchase;
       await save(db);
