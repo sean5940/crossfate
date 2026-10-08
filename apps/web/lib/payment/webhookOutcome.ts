@@ -1,0 +1,63 @@
+/**
+ * 웹훅 한 건을 처리하고 HTTP 응답 코드를 정한다.
+ *
+ * 서명 확인 → 결제 아이디 추출 → 조회 → 판정 → 기록을 잇고, 어디서 멈췄는지로
+ * 코드를 고른다. 200 이 아니면 포트원이 같은 웹훅을 다시 보내므로 다시 보내 주면
+ * 나을 실패(조회 5xx·네트워크)만 500 이다. 환경과 저장소는 인자로 받아 Next 없이
+ * 테스트한다.
+ */
+
+import type { PaymentConfig } from "./config";
+import { fetchPayment } from "./portoneClient";
+import { settlePayment, type SettleStore } from "./settle";
+import { verifyPayment } from "./verify";
+import { parseWebhookPayload, verifyWebhookSignature, type WebhookHeaders } from "./webhook";
+
+export interface WebhookInput {
+  config: PaymentConfig;
+  rawBody: string;
+  headers: WebhookHeaders;
+  nowSeconds: number;
+  store: SettleStore;
+  priceOf: Parameters<typeof verifyPayment>[1]["priceOf"];
+  fetchImpl?: typeof fetch;
+}
+
+export async function processWebhook(input: WebhookInput): Promise<number> {
+  const { config, rawBody } = input;
+  if (config.mode !== "portone") return 404;
+
+  const valid = await verifyWebhookSignature(
+    config.webhookSecret,
+    rawBody,
+    input.headers,
+    input.nowSeconds,
+  );
+  if (!valid) return 400;
+
+  const payload = parseWebhookPayload(rawBody);
+  if (!payload) return 200;
+  const { paymentId } = payload;
+
+  const fetched = await fetchPayment(paymentId, config.apiSecret, input.fetchImpl);
+  if (!fetched.ok) {
+    console.error(`[payment] 웹훅 결제 조회 실패 ${paymentId} retryable=${fetched.retryable}`);
+    return fetched.retryable ? 500 : 200;
+  }
+
+  const verified = verifyPayment(fetched.payment, {
+    paymentId,
+    priceOf: input.priceOf,
+    channelType: config.channelType,
+  });
+  if (!verified.ok) {
+    console.error(`[payment] 웹훅 결제 확인 거절 ${paymentId}: ${verified.code}`);
+    return 200;
+  }
+
+  const settled = await settlePayment(input.store, verified.record);
+  if (!settled.ok) {
+    console.error(`[payment] 웹훅 결제 기록 거절 ${paymentId}: ${settled.code}`);
+  }
+  return 200;
+}
