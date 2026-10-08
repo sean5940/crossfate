@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useActionState, useEffect, useRef, useState } from "react";
 
 import type { Product } from "@crossfate/narrate";
 
-import type { FormState } from "@/app/actions";
+import { confirmPayment, type FormState } from "@/app/actions";
 import { useI18n } from "@/i18n/client";
 import { localePath } from "@/i18n/config";
 
@@ -32,6 +33,19 @@ export function CheckoutForm({ product, targetId, action, live }: Props) {
   const [agreed, setAgreed] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
 
+  // 모바일 결제창을 거쳐 돌아온 주소에 ?pay=failed 가 붙으면 결제가 끝나지 않은 것이다.
+  const payFailedBack = useSearchParams().get("pay") === "failed";
+  // 결제창이 열린 뒤 끝난 결제 아이디. 현재 결제 아이디와 다르면 결제창이 열려 있거나 열리는 중이다.
+  const [doneId, setDoneId] = useState<string | null>(null);
+  // 결제창을 닫고 서버가 결제를 확인하는 중인 결제 아이디.
+  const [confirmingId, setConfirmingId] = useState<string | null>(null);
+  const [payError, setPayError] = useState<string | null>(null);
+  const startedRef = useRef<string | null>(null);
+
+  const checkout = state.checkout;
+  const windowOpen = checkout !== undefined && doneId !== checkout.paymentId;
+  const confirming = checkout !== undefined && confirmingId === checkout.paymentId;
+
   // 궁합은 열리면 화면 전체가 바뀌어 점수와 공유 칸이 맨 위에 온다. 스크롤이
   // 결제 칸 자리에 남으면 본문 한가운데서 시작하므로 보내는 순간 맨 위로 올린다.
   // 계산 중 화면이 덮고 있어 올라가는 모습은 보이지 않는다.
@@ -44,11 +58,68 @@ export function CheckoutForm({ product, targetId, action, live }: Props) {
     if (state.error) formRef.current?.scrollIntoView({ block: "center" });
   }, [state]);
 
+  // 서버가 준 결제 값으로 결제창을 연다. 결제 아이디마다 한 번만 연다.
+  // SDK 는 브라우저 전용이라 이때 처음 불러온다(개발용 경로에는 싣지 않는다).
+  useEffect(() => {
+    if (!checkout || startedRef.current === checkout.paymentId) return;
+    startedRef.current = checkout.paymentId;
+    const { paymentId } = checkout;
+    const failMessage = t.payFailedNote;
+
+    async function run(c: NonNullable<FormState["checkout"]>) {
+      try {
+        setPayError(null);
+        const PortOne = await import("@portone/browser-sdk/v2");
+        const response = await PortOne.requestPayment({
+          storeId: c.storeId,
+          channelKey: c.channelKey,
+          paymentId: c.paymentId,
+          orderName: c.orderName,
+          totalAmount: c.totalAmount,
+          currency: "KRW",
+          payMethod: "CARD",
+          customData: JSON.parse(c.customData),
+          redirectUrl: `${location.origin}/api/payment/return/${locale}/${product.id}/${encodeURIComponent(targetId)}`,
+        });
+        // 응답이 없으면 모바일 결제창으로 이동한 것이다. 복귀 라우트가 이어받는다.
+        if (!response) return;
+        // 결제창 실패·취소는 기록하지 않고 안내만 보인다. PG 문구는 그대로 쓰지 않는다.
+        if (response.code !== undefined) {
+          setPayError(failMessage);
+          setDoneId(paymentId);
+          return;
+        }
+        setConfirmingId(paymentId);
+        const result = await confirmPayment({
+          paymentId: response.paymentId,
+          productId: product.id,
+          targetId,
+          locale,
+        });
+        if (result.error) setPayError(result.error);
+      } catch {
+        setPayError(failMessage);
+      }
+      setDoneId(paymentId);
+    }
+    void run(checkout);
+  }, [checkout, locale, product.id, targetId, t.payFailedNote]);
+
+  const busy = pending || windowOpen;
+
   return (
     <form ref={formRef} action={formAction} onSubmit={scrollForMatch}>
       {/* 여는 순간 서버가 상세 풀이를 계산한다. 버튼 글자만 바뀌면 눌렸는지
           알기 어려워 계산 중 화면을 덮는다. */}
-      {pending && <LoadingScreen variant={product.id === "match-deep" ? "match" : "luck"} />}
+      {(pending || confirming) && (
+        <LoadingScreen variant={product.id === "match-deep" ? "match" : "luck"} />
+      )}
+
+      {payFailedBack && !busy && !state.error && !payError && (
+        <p className="mb-4 rounded-xl border border-[var(--color-split)]/40 bg-[var(--color-split)]/10 px-4 py-3 text-[13px] text-[var(--color-split)]">
+          {t.payFailedNote}
+        </p>
+      )}
 
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="productId" value={product.id} />
@@ -78,18 +149,18 @@ export function CheckoutForm({ product, targetId, action, live }: Props) {
         <span>{t.consent}</span>
       </label>
 
-      {state.error && (
+      {(state.error || payError) && (
         <p className="mt-3 rounded-xl border border-[var(--color-split)]/40 bg-[var(--color-split)]/10 px-4 py-3 text-[13px] text-[var(--color-split)]">
-          {state.error}
+          {payError ?? state.error}
         </p>
       )}
 
       <button
         type="submit"
-        disabled={pending || !agreed}
+        disabled={busy || !agreed}
         className="mt-4 flex h-14 w-full items-center justify-center rounded-full bg-[var(--color-gold)] text-lg font-semibold text-[var(--color-ink)] transition-transform active:scale-[0.98] disabled:opacity-50"
       >
-        {pending ? t.pending : live ? t.payAndOpen : product.unlockLabel}
+        {pending ? t.pending : windowOpen ? t.paying : live ? t.payAndOpen : product.unlockLabel}
       </button>
 
       <p className="mt-3 flex justify-center gap-4 text-[11px]">
