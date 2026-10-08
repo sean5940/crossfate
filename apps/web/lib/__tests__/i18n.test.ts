@@ -45,6 +45,16 @@ describe("언어 주소", () => {
     expect(rewritten("/favicon.ico")).toBe(false);
   });
 
+  // 웹훅과 결제 복귀 라우트는 /ko 아래로 돌려지면 닿지 않는다.
+  it("api 아래 주소는 기본 언어로 돌리지 않고 api 로 시작하는 다른 이름은 돌린다", () => {
+    expect(rewritten("/api/payment/webhook")).toBe(false);
+    expect(rewritten("/api/payment/return/ko/match-deep/abc")).toBe(false);
+    expect(rewritten("/api")).toBe(false);
+
+    expect(rewritten("/apiary")).toBe(true);
+    expect(rewritten("/apiary/list")).toBe(true);
+  });
+
   // 꺼진 언어 접두어는 /ko 아래로 넘어가 404 가 된다. 켜면 그대로 둔다.
   it("꺼진 언어 접두어는 기본 언어로 넘긴다", () => {
     for (const l of Object.keys(LOCALE_SETTINGS)) {

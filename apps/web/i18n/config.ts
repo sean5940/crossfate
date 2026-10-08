@@ -70,7 +70,7 @@ export function localePath(locale: Locale, path: string): string {
  * 받아 줘서 드러나지 않았다.
  */
 export function defaultLocaleRewrites() {
-  const keep = [...ENABLED_LOCALES, "_next", "favicon\\.ico"].join("|");
+  const keep = [...ENABLED_LOCALES, "_next", "api", "favicon\\.ico"].join("|");
   const first = `(?!(?:${keep})(?:/|$))[^/]+`;
   return [
     { source: "/", destination: `/${DEFAULT_LOCALE}` },
