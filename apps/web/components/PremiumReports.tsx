@@ -2,9 +2,11 @@ import type { LuckReport, MatchReport } from "@crossfate/narrate";
 
 import { fmt } from "@/i18n/format";
 import type { UiMessages } from "@/i18n/messages";
+import type { ReceiptField } from "@/lib/receipt";
 
 import { LuckChapterCard } from "./premium/LuckChapterCard";
 import { MatchAxisCard } from "./premium/MatchAxisCard";
+import { PurchaseReceipt } from "./premium/PurchaseReceipt";
 
 type T = UiMessages;
 
@@ -26,16 +28,19 @@ function PaidBadge({ settled, t }: { settled: boolean; t: T["premium"] }) {
 export function LuckReportView({
   report,
   settled,
+  receipt,
   t,
 }: {
   report: LuckReport;
   settled: boolean;
+  receipt: ReceiptField[] | null;
   t: T;
 }) {
   const p = t.premium;
 
   return (
     <section className="mt-12">
+      {receipt && <PurchaseReceipt fields={receipt} t={t.receipt} />}
       <PaidBadge settled={settled} t={p} />
       <h2 className="mt-3 font-display text-2xl font-bold">{p.luckTitle}</h2>
 
@@ -77,16 +82,19 @@ export function LuckReportView({
 export function MatchReportView({
   report,
   settled,
+  receipt,
   t,
 }: {
   report: MatchReport;
   settled: boolean;
+  receipt: ReceiptField[] | null;
   t: T;
 }) {
   const p = t.premium;
 
   return (
     <section className="mt-12">
+      {receipt && <PurchaseReceipt fields={receipt} t={t.receipt} />}
       <PaidBadge settled={settled} t={p} />
       <h2 className="mt-3 font-display text-2xl font-bold">{p.matchTitle}</h2>
 

@@ -143,3 +143,27 @@ body {
     animation-duration: 3s;
   }
 }
+
+/* 인쇄할 때는 계약 내용 구획만 나오게 한다. 구획과 그 조상·자손을 뺀 나머지는
+   자리까지 없애 빈 쪽이 따라 나오지 않게 한다. 인쇄 버튼도 숨긴다. */
+@media print {
+  html,
+  body {
+    background: #fff;
+  }
+  body :not([data-print-area], [data-print-area] *):not(:has([data-print-area])) {
+    display: none !important;
+  }
+  [data-print-area] {
+    margin: 0;
+    border: 0;
+    background: #fff;
+    color: #000;
+  }
+  [data-print-area] dt {
+    color: #444;
+  }
+  [data-print-hide] {
+    display: none !important;
+  }
+}

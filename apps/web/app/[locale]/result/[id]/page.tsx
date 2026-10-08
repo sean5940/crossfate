@@ -34,7 +34,9 @@ import { LuckReportView } from "@/components/PremiumReports";
 import { ShareBar } from "@/components/ShareBar";
 import { localePath } from "@/i18n/config";
 import { pageContext } from "@/i18n/server";
+import { BUSINESS } from "@/lib/legal";
 import { findPurchase, paymentAdapter } from "@/lib/purchase";
+import { receiptFields } from "@/lib/receipt";
 import { isOwner } from "@/lib/ownership";
 import { getReading } from "@/lib/store";
 import { hasTypeArt } from "@/lib/typeArt";
@@ -147,6 +149,11 @@ export default async function ResultPage({ params }: Params) {
           <LuckReportView
             report={luckReport}
             settled={purchase?.settled ?? false}
+            receipt={
+              purchase
+                ? receiptFields(purchase, products(locale)["luck-deep"], BUSINESS, locale)
+                : null
+            }
             t={ui}
           />
         ) : (

@@ -31,8 +31,10 @@ import { MatchReportView } from "@/components/PremiumReports";
 import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { pageContext } from "@/i18n/server";
+import { BUSINESS } from "@/lib/legal";
 import { isOwner } from "@/lib/ownership";
 import { findPurchase, paymentAdapter } from "@/lib/purchase";
+import { receiptFields } from "@/lib/receipt";
 import { getMatch, getReading } from "@/lib/store";
 
 type Params = { params: Promise<{ locale: string; id: string }> };
@@ -189,7 +191,12 @@ export default async function MatchPage({ params }: Params) {
         </section>
       )}
 
-      <MatchReportView report={detail} settled={purchase.settled} t={ui} />
+      <MatchReportView
+        report={detail}
+        settled={purchase.settled}
+        receipt={receiptFields(purchase, products(locale)["match-deep"], BUSINESS, locale)}
+        t={ui}
+      />
 
       {resultLinks}
     </main>
