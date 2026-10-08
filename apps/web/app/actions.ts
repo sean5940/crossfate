@@ -9,15 +9,13 @@ import { isEnabledLocale, localePath } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import { grantOwnership, isOwner, revokeOwnership } from "@/lib/ownership";
 import { checkAge, parseBirthFields, type ParseResult } from "@/lib/parse";
-import {
-  isUnlocked,
-  paymentAdapter,
-  recordPurchase,
-} from "@/lib/purchase";
+import { isUnlocked, paymentAdapter, type PaymentCheckout } from "@/lib/purchase";
 import { deleteReading, saveMatch, saveReading } from "@/lib/store";
 
 export interface FormState {
   error?: string;
+  /** 있으면 브라우저가 이 값으로 결제창을 연다. */
+  checkout?: PaymentCheckout;
 }
 
 /** 폼이 보낸 언어. 없거나 켜지 않은 언어면 기본 언어로 본다. */
@@ -97,8 +95,9 @@ export async function deleteMyReading(
 /**
  * 유료 리포트를 연다.
  *
- * 결제대행사가 붙기 전이라 지금은 돈을 받지 않는다. 어댑터가 그 사실을
- * 알려주고, 구매 기록에도 실제 결제가 아니었음을 남긴다.
+ * 포트원 값이 없으면 개발용 어댑터가 돈을 받지 않고 연다. 그 사실은 어댑터가
+ * 알려주고, 구매 기록에도 실제 결제가 아니었음을 남긴다. 포트원이 켜져 있으면
+ * 결제창을 열 값만 돌려주고, 기록은 결제를 확인한 뒤에 한다(`confirmPayment`).
  */
 export async function unlockReport(
   _prev: FormState,
@@ -124,17 +123,47 @@ export async function unlockReport(
   }
 
   const adapter = paymentAdapter();
-  const result = await adapter.charge({
+  const prepared = await adapter.prepare({
     productId: product.id,
     targetId,
+    orderName: product.name,
     amount: product.price,
   });
 
-  if (!result.ok) {
-    return { error: result.reason };
+  // payUnavailable 문구는 문구 사전 정리 batch 에서 들어온다. 그때까지 badProduct 로 대신한다.
+  if (!prepared.ok) return { error: getMessages(locale).ui.errors.badProduct };
+  if (prepared.mode === "window") return { checkout: prepared.checkout };
+
+  const result = await adapter.confirm({ productId: product.id, targetId });
+  // payFailed 문구도 같은 batch 에서 들어온다.
+  if (!result.ok) return { error: getMessages(locale).ui.errors.badProduct };
+  revalidatePath("/");
+  return {};
+}
+
+/**
+ * 결제창을 거친 결제를 서버가 포트원에 다시 물어 확인하고 구매로 기록한다.
+ *
+ * 브라우저가 알려 준 결제 아이디만 쓰고, 금액과 상태는 서버가 조회해서 판정한다.
+ */
+export async function confirmPayment(input: {
+  paymentId: string;
+  productId: string;
+  targetId: string;
+  locale: string;
+}): Promise<FormState> {
+  const locale = isEnabledLocale(input.locale) ? input.locale : DEFAULT_LOCALE;
+  const product = findProduct(input.productId, locale);
+  if (!product || !input.targetId || !input.paymentId) {
+    return { error: getMessages(locale).ui.errors.badProduct };
   }
 
-  await recordPurchase(product.id, targetId, result.transactionId, adapter.live);
+  const result = await paymentAdapter().confirm({
+    productId: product.id,
+    targetId: input.targetId,
+    paymentId: input.paymentId,
+  });
+  if (!result.ok) return { error: getMessages(locale).ui.errors.badProduct };
   revalidatePath("/");
   return {};
 }
