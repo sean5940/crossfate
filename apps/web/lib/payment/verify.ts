@@ -1,0 +1,112 @@
+/**
+ * 포트원 결제 조회 응답을 보고 구매로 기록해도 되는지 판정한다.
+ *
+ * 브라우저가 보낸 금액이나 상태는 믿지 않는다. 서버가 결제 조회 API 로 받은
+ * 값만 여기에 넣는다. Next 런타임과 저장소를 모르는 순수 함수라 단위 테스트가
+ * 바로 돌린다.
+ */
+
+import { PRODUCT_IDS, type ProductId } from "@crossfate/narrate";
+
+/** 포트원 결제 조회 응답에서 이 판정이 쓰는 필드만 둔다. */
+export interface PortonePayment {
+  id?: string;
+  status?: string;
+  transactionId?: string;
+  amount?: { total?: number };
+  currency?: string;
+  channel?: { type?: string };
+  /** 결제 요청 때 실어 보낸 JSON 문자열. */
+  customData?: string | null;
+  paidAt?: string;
+}
+
+export interface VerifyContext {
+  /** 우리가 확인하려고 조회한 결제 아이디. */
+  paymentId: string;
+  priceOf(productId: ProductId): number | undefined;
+  /** 기록을 받아들일 채널 종류. 운영은 LIVE 다. */
+  channelType: "LIVE" | "TEST";
+  /** 브라우저가 말한 상품과 대상. 웹훅 경로에서는 없다. */
+  expected?: { productId: ProductId; targetId: string };
+}
+
+export interface PaymentRecord {
+  productId: ProductId;
+  targetId: string;
+  paymentId: string;
+  transactionId: string | null;
+  amount: number;
+  paidAt: string | null;
+}
+
+export type VerifyFailure =
+  | "payment_id"
+  | "not_paid"
+  | "custom_data"
+  | "target"
+  | "channel"
+  | "currency"
+  | "amount";
+
+export type VerifyResult =
+  | { ok: true; record: PaymentRecord }
+  | { ok: false; code: VerifyFailure };
+
+export function encodeCustomData(productId: ProductId, targetId: string): string {
+  return JSON.stringify({ p: productId, t: targetId });
+}
+
+/** JSON 이 아니거나 모양이 틀리거나 모르는 상품이면 null. */
+export function decodeCustomData(
+  raw: string | null | undefined,
+): { productId: ProductId; targetId: string } | null {
+  if (!raw) return null;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (typeof parsed !== "object" || parsed === null) return null;
+  const { p, t } = parsed as { p?: unknown; t?: unknown };
+  if (typeof p !== "string" || typeof t !== "string" || !t) return null;
+  if (!(PRODUCT_IDS as string[]).includes(p)) return null;
+  return { productId: p as ProductId, targetId: t };
+}
+
+export function verifyPayment(payment: PortonePayment, ctx: VerifyContext): VerifyResult {
+  if (payment.id !== ctx.paymentId) return { ok: false, code: "payment_id" };
+  if (payment.status !== "PAID") return { ok: false, code: "not_paid" };
+
+  const custom = decodeCustomData(payment.customData);
+  if (!custom) return { ok: false, code: "custom_data" };
+
+  if (
+    ctx.expected &&
+    (ctx.expected.productId !== custom.productId ||
+      ctx.expected.targetId !== custom.targetId)
+  ) {
+    return { ok: false, code: "target" };
+  }
+
+  if (payment.channel?.type !== ctx.channelType) return { ok: false, code: "channel" };
+  if (payment.currency !== "KRW") return { ok: false, code: "currency" };
+
+  const total = payment.amount?.total;
+  if (total === undefined || total !== ctx.priceOf(custom.productId)) {
+    return { ok: false, code: "amount" };
+  }
+
+  return {
+    ok: true,
+    record: {
+      productId: custom.productId,
+      targetId: custom.targetId,
+      paymentId: payment.id,
+      transactionId: payment.transactionId ?? null,
+      amount: total,
+      paidAt: payment.paidAt ?? null,
+    },
+  };
+}
