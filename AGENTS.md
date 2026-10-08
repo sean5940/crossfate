@@ -102,7 +102,7 @@
 - `corepack pnpm --filter @crossfate/web lint` — ESLint(Next core-web-vitals + typescript). 현재 통과 여부: TBD — 돌려서 확인해야 한다.
 - `corepack pnpm build` — Next 프로덕션 빌드
 - 연기 테스트: `corepack pnpm dev` 를 띄운 뒤 `node scripts/smoke.mjs http://localhost:3000`. 주소를 빼면 `http://localhost:4310` 을 보므로 주소를 꼭 넘긴다. 서버 액션은 curl 로 재현되지 않아 브라우저 흐름은 이 스크립트로만 본다.
-- 저장소·런타임·정적 자산을 건드렸으면 workerd 프리뷰(`cd apps/web && corepack pnpm cf:preview`)에서도 연기 테스트를 돌린다. 프리뷰 주소·포트: TBD — 실제로 띄워 확인해야 한다.
+- 저장소·런타임·정적 자산을 건드렸으면 workerd 프리뷰(`cd apps/web && corepack pnpm cf:preview`)에서도 연기 테스트를 돌린다. 프리뷰는 `http://localhost:8787` 에 뜨고 `node scripts/smoke.mjs http://localhost:8787` 로 본다(81/81 통과 확인).
 - `corepack pnpm typecheck` — 루트 `tsconfig.json` 이 패키지 넷과 `apps/web` 을 references 로 묶고 `tsc --build --force` 가 다섯 프로젝트를 모두 검사한다. 통과해야 한다. `noUncheckedIndexedAccess` 가 켜져 있어 배열 구조 분해 값은 `number | undefined` 다. `Number.isFinite` 는 타입을 좁히지 않으므로 `x !== undefined &&` 를 앞에 둔다(`packages/engines/src/julian.ts` 가 이 모양으로 실패했었다).
 
 ### 배포
@@ -110,7 +110,8 @@
 - `.env*` 파일은 전부 Worker 번들에 들어간다. 어느 `.env` 에도 비밀을 두지 않고 `wrangler secret put` 으로 넣는다. 저장소에 올리는 것은 `apps/web/.env.example`, `apps/web/.env.production` 둘뿐이다.
 - `NEXT_PUBLIC_SITE_URL` 은 빌드 때 코드에 박힌다. 바꾸면 다시 배포한다.
 - Workers Paid 요금제를 전제로 `wrangler.jsonc` 에 `limits.cpu_ms: 30000` 을 둔다. 무료 한도(요청당 10ms)로는 페이지와 공유 이미지가 503 으로 떨어진다. 무료 계정에서는 이 설정 때문에 배포가 거절된다.
-- 표를 바꿨으면 `corepack pnpm d1:remote`(apps/web)로 운영 D1 에 반영한다. 단 `d1/schema.sql` 은 `create table if not exists` 라 이미 있는 표의 열 변경은 반영되지 않는다. TBD — 열 변경 이관 방식을 정해야 한다.
+- 표를 바꾸면 `apps/web/migrations/NNNN_이름.sql` 에 다음 번호 파일을 더한다. 적용된 파일은 고치지 않는다. `alter table` 도 적용 기록으로 한 번만 돌아 괜찮다. `d1 execute` 로 같은 변경을 손으로 먼저 하지 않는다(이관이 "열이 이미 있다"로 실패한다). 로컬은 `corepack pnpm d1:local`(apps/web)로 적용한다.
+- 운영 적용은 사용자 승인 뒤 이 순서로 한다. (1) `npx wrangler d1 migrations list crossfate-db --remote` 로 대기 목록 확인, (2) `npx wrangler d1 time-travel info crossfate-db` 로 북마크 기록, (3) `corepack pnpm d1:remote`, (4) 원격 `pragma table_info` 로 열 확인. 비대화형 환경에서는 wrangler 확인 질문이 자동 yes 라 승인 게이트는 이 규칙뿐이다.
 - D1 id 를 바꾸면 로컬 프리뷰는 표 없는 새 DB 를 본다. `cf:preview` 가 `d1:local` 을 먼저 돈다.
 - 유형 그림은 `scripts/import-type-art.mjs` 로만 넣는다. `apps/web/lib/artVersion.ts` 의 해시를 손으로 고치지 않는다(그림은 1년 immutable 캐시라 해시가 틀리면 옛 그림이 남는다).
 - 운영 배포(`cf:deploy`)와 운영 D1 반영(`d1:remote`)은 사용자 승인을 받은 뒤에 에이전트가 실행한다. 승인 없이 실행하지 않는다(2026-09-25 사용자 결정).

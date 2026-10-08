@@ -67,6 +67,7 @@ crossfate/
         __tests__/        web 단위 테스트
       public/types/       유형 그림 32종(.webp 화면용, .jpg 공유 이미지용)
       public/_headers     Cloudflare 정적 자산 캐시 헤더
+      migrations/         D1 표 정의(이관 파일 NNNN_이름.sql, 번호순 적용)
       wrangler.jsonc      Worker·D1·자산 바인딩
       open-next.config.ts OpenNext 설정(기본값)
       .data/              로컬 파일 저장소(gitignore, 생년월일 들어 있음)
@@ -75,7 +76,6 @@ crossfate/
     axes/src/             19소축 정의(definitions.ts), 체계별 규칙(rules/), 교차 판정(verdict.ts)
     match/src/            궁합 6축 결합 규칙(index.ts 한 파일)
     narrate/src/          축별 서술(copy/), 유형 이름·문양, 프로필, 궁합 서술, 조사, 상품, 유료 리포트(premium/)
-  d1/schema.sql           D1 표 정의
   scripts/
     smoke.mjs             브라우저 연기 테스트(Playwright)
     import-type-art.mjs   유형 그림을 줄여 넣고 그림 해시를 새로 씀
@@ -170,10 +170,10 @@ Paywall -> 서버 액션 unlockReport
 
 - 고르기: `apps/web/lib/db/index.ts` 가 `getCloudflareContext().env.DB` 가 있으면 `d1Store`, 없으면(로컬 `next dev`) `fileStore` 를 쓴다. 한 번 고르면 모듈 안에 캐시한다.
 - 인터페이스: `apps/web/lib/db/types.ts` 의 `Store` — `saveReading`·`getReading`·`deleteReading`·`saveMatch`·`getMatch`·`findPurchase`·`recordPurchase`, `kind: "file" | "d1"`.
-- D1(운영): `d1/schema.sql`
+- D1(운영): `apps/web/migrations/`(`0001_init.sql` 표 정의, `0002_purchase_payment.sql` 결제 열 추가)
   - `readings(id, nickname, input JSON 문자열, created_at)`
   - `matches(id, reading_a, reading_b, created_at)` — 두 참조 모두 `on delete cascade`
-  - `purchases(id, product_id, target_id, transaction_id, settled 0/1, paid_at)` — `unique(product_id, target_id)`
+  - `purchases(id, product_id, target_id, transaction_id, settled 0/1, paid_at, amount, payment_id, refunded_at)` — `unique(product_id, target_id)`
   - 브라우저가 D1 에 닿을 길이 없어 공개 열쇠·행 수준 보안이 없다. 모든 읽기·쓰기는 서버가 중개한다.
   - 바인딩 `DB`, 이름 `crossfate-db`, APAC 지역.
 - 파일(로컬 개발 전용): `apps/web/.data/store.json`(예전 `readings.json` 도 읽는다). 동시 쓰기에 맞지 않는다. 계정 없이 받아서 바로 돌려볼 수 있게 남겨 둔 길이다.
@@ -198,7 +198,7 @@ Paywall -> 서버 액션 unlockReport
 
 - 빌드·배포(`apps/web` 안에서):
   - `corepack pnpm cf:preview` — 로컬 D1 에 표를 만든 뒤(`d1:local`) OpenNext 빌드 + workerd 프리뷰
-  - `corepack pnpm d1:remote` — 운영 D1 에 `d1/schema.sql` 실행
+  - `corepack pnpm d1:remote` — 운영 D1 에 아직 안 돈 이관 파일(`apps/web/migrations/`)을 적용(순서와 승인 규칙은 `AGENTS.md` 배포 절)
   - `corepack pnpm cf:deploy` — OpenNext 빌드 + 운영 배포
 - Worker 설정(`apps/web/wrangler.jsonc`): 이름 `crossfate`, main `worker.ts`, 정적 자산 바인딩 `ASSETS`, D1 바인딩 `DB`, 호환 플래그 `nodejs_compat`·`global_fetch_strictly_public`, `keep_vars: true`.
 - Worker 진입점(`apps/web/worker.ts`): 접속 나라(`request.cf.country`)가 막는 나라(`lib/geo/blocked.ts` 의 사우디·카타르·중국 본토)면 Next 를 거치지 않고 451 안내 화면을 돌려주고, 아니면 `.open-next/worker.js` 로 넘긴다. 정적 자산은 Worker 앞에서 나가므로 막지 않는다. `.open-next/worker.js` 는 빌드 때 생겨서 `worker.ts` 는 tsconfig 에서 뺀다.
@@ -246,7 +246,7 @@ Paywall -> 서버 액션 unlockReport
 - `packages/*/src/**/*.ts`, `apps/web/{app,components,lib}/**` 파일마다 import 대상을 읽은 결과(의존 방향)
 - `apps/web/app/actions.ts`, `apps/web/app/result/[id]/page.tsx`, `apps/web/app/match/[id]/page.tsx`, `apps/web/app/layout.tsx`
 - `apps/web/lib/{store,purchase,parse,typeArt,artVersion}.ts`, `apps/web/lib/db/{index,types,d1,file}.ts`
-- `d1/schema.sql`, `apps/web/wrangler.jsonc`(`a3364b0` 반영본), `apps/web/open-next.config.ts`, `apps/web/next.config.ts`, `apps/web/.env.example`, `apps/web/.env.production`, `apps/web/public/_headers`, `apps/web/app/globals.css`
+- `apps/web/migrations/*.sql`, `apps/web/wrangler.jsonc`(`a3364b0` 반영본), `apps/web/open-next.config.ts`, `apps/web/next.config.ts`, `apps/web/.env.example`, `apps/web/.env.production`, `apps/web/public/_headers`, `apps/web/app/globals.css`
 - `scripts/smoke.mjs`, `scripts/import-type-art.mjs`
 - `docs/superpowers/specs/2026-09-06-crossfate-design.md`(1·8~19절)
 - `git ls-files supabase`, `git log`(33개 커밋 전체 본문, 마지막 `badbfcd`), `git status`
