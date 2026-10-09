@@ -49,6 +49,11 @@ describe("생년월일 파싱", () => {
     expect(parseDate("1994. 3. 15.")).toBe("1994-03-15");
   });
 
+  it("칸이 보여 주는 점 구분 모양을 숫자로 적은 값과 똑같이 읽는다", () => {
+    expect(parseDate("1994.03.15")).toBe(parseDate("19940315"));
+    expect(parseDate("2000.02.30")).toBe(parseDate("20000230"));
+  });
+
   it("자릿수가 맞지 않으면 거절한다", () => {
     expect(parseDate("199403")).toBeNull();
     expect(parseDate("199403155")).toBeNull();
@@ -79,6 +84,11 @@ describe("시간 파싱", () => {
     expect(parseTime("0000")).toBe("00:00");
   });
 
+  it("칸이 보여 주는 콜론 모양을 숫자로 적은 값과 똑같이 읽는다", () => {
+    expect(parseTime("07:20")).toBe(parseTime("0720"));
+    expect(parseTime("25:61")).toBe(parseTime("2561"));
+  });
+
   it("범위를 벗어난 값을 거절한다", () => {
     expect(parseTime("2400")).toBeNull();
     expect(parseTime("1260")).toBeNull();
@@ -105,6 +115,21 @@ describe("폼 전체 파싱", () => {
     const r = parseBirthFields({ date: "19940315", time: "0720", unknownTime: true });
     expect(r.ok).toBe(true);
     if (r.ok) expect(r.input.time).toBeUndefined();
+  });
+
+  it("칸이 보여 주는 모양으로 넘어와도 숫자로 적은 값과 같은 입력이 나온다", () => {
+    const digits = parseBirthFields({ date: "19940315", time: "0720", unknownTime: false });
+    const shown = parseBirthFields({ date: "1994.03.15", time: "07:20", unknownTime: false });
+    expect(shown).toEqual(digits);
+    expect(shown.ok && shown.input.date).toBe("1994-03-15");
+  });
+
+  it("칸이 보여 주는 모양이 틀려도 숫자로 적은 값과 같은 오류 칸이 나온다", () => {
+    const date = parseBirthFields({ date: "1994.02.30", time: "07:20", unknownTime: false });
+    expect(!date.ok && errorFieldOf(date.error)).toBe("date");
+
+    const time = parseBirthFields({ date: "1994.03.15", time: "25:61", unknownTime: false });
+    expect(!time.ok && errorFieldOf(time.error)).toBe("time");
   });
 
   it("시간 칸이 비어 있으면 시간 없이 진행한다", () => {

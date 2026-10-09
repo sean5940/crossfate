@@ -22,6 +22,18 @@ export function normalizeCheckoutPhone(value: string): string {
   return value.replace(/[\s-]/g, "").replace(/^\+820?/, "0");
 }
 
+/**
+ * 칸을 벗어날 때 보여 줄 모양. 11자리는 `010-2779-5940`, 10자리는 `011-234-5678`.
+ * 휴대폰 번호로 읽히지 않는 값은 그대로 돌려준다. 하이픈은 `normalizeCheckoutPhone` 이 다시 지운다.
+ */
+export function formatCheckoutPhone(value: string): string {
+  const digits = normalizeCheckoutPhone(value);
+  if (!/^01[016789]\d{7,8}$/.test(digits)) return value;
+  return digits.length === 11
+    ? `${digits.slice(0, 3)}-${digits.slice(3, 7)}-${digits.slice(7)}`
+    : `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`;
+}
+
 /** 국내 휴대폰 번호(010·011·016·017·018·019로 시작하는 10~11자리)인지 본다. */
 export function isCheckoutPhone(value: string): boolean {
   return /^01[016789]\d{7,8}$/.test(normalizeCheckoutPhone(value));

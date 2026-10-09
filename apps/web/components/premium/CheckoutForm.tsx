@@ -17,6 +17,7 @@ import { confirmPayment, type FormState } from "@/app/actions";
 import { useI18n } from "@/i18n/client";
 import { localePath } from "@/i18n/config";
 import {
+  formatCheckoutPhone,
   isCheckoutEmail,
   isCheckoutName,
   isCheckoutPhone,
@@ -232,7 +233,10 @@ export function CheckoutForm({ product, targetId, action, live }: Props) {
               setPhone(v);
               if (phoneInvalid && isCheckoutPhone(v)) setPhoneInvalid(false);
             }}
-            onBlur={() => setPhoneInvalid(phone !== "" && !isCheckoutPhone(phone))}
+            onBlur={() => {
+              setPhone(formatCheckoutPhone(phone));
+              setPhoneInvalid(phone !== "" && !isCheckoutPhone(phone));
+            }}
           />
           <PayerField
             id="payer-email"

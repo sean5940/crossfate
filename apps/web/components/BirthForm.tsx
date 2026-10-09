@@ -6,6 +6,7 @@ import type { FormState } from "@/app/actions";
 import { useI18n } from "@/i18n/client";
 import { fmt } from "@/i18n/format";
 import { offersLunar } from "@/lib/geo/place";
+import { formatBirthDate, formatBirthTime } from "@/lib/inputFormat";
 
 import { LoadingScreen } from "./LoadingScreen";
 import { BirthPlaceField } from "./place/BirthPlaceField";
@@ -191,8 +192,12 @@ export function BirthForm({
           type="text"
           inputMode="numeric"
           required
-          maxLength={10}
+          maxLength={14}
           autoComplete="off"
+          onBlur={(e) => {
+            // 칸을 벗어난 뒤에만 다듬는다. 첫 렌더 값은 서버와 같다.
+            e.currentTarget.value = formatBirthDate(e.currentTarget.value);
+          }}
           className="mt-2 h-12 w-full rounded-xl border border-[var(--color-line)] bg-[var(--color-ink-soft)] px-4 text-[15px] tracking-wider outline-none focus:border-[var(--color-gold)]/60"
           placeholder="19940315"
         />
@@ -226,8 +231,11 @@ export function BirthForm({
           name="time"
           type="text"
           inputMode="numeric"
-          maxLength={5}
+          maxLength={8}
           autoComplete="off"
+          onBlur={(e) => {
+            e.currentTarget.value = formatBirthTime(e.currentTarget.value);
+          }}
           disabled={unknownTime}
           className="mt-2 h-12 w-full rounded-xl border border-[var(--color-line)] bg-[var(--color-ink-soft)] px-4 text-[15px] tracking-wider outline-none focus:border-[var(--color-gold)]/60 disabled:opacity-40"
           placeholder="0930"
