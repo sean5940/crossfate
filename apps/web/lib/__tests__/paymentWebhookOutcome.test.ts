@@ -260,6 +260,20 @@ describe("취소 웹훅 처리", () => {
     },
   );
 
+  // 저장소 예외를 잡아 200 으로 바꾸면 포트원이 다시 보내지 않아 환불이 영영 기록되지 않는다.
+  // 예외가 그대로 나가야 Next 가 500 을 내고 포트원이 같은 웹훅을 다시 보낸다.
+  it("저장소가 환불 시각을 쓰다 예외를 던지면 200 을 내지 않고 그 예외로 끝난다", async () => {
+    const store: WebhookStore = {
+      ...fakeStore().store,
+      markPurchaseRefunded: vi.fn(async () => {
+        throw new Error("저장소 연결이 끊겼다");
+      }),
+    };
+    const fetchImpl = fakeFetch(200, cancelledPayment("CANCELLED"));
+    const rawBody = cancelBody("Transaction.Cancelled");
+    await expect(run({ rawBody, fetchImpl, store })).rejects.toThrow("저장소 연결이 끊겼다");
+  });
+
   // 이중 결제를 --orphan 으로 취소하면 그 결제 아이디의 구매 행이 없다. 500 을 내면 포트원이 의미 없이 다시 보낸다.
   it("취소된 결제의 구매 행이 없으면 다시 보내지 않도록 200 을 내고 로그를 한 줄 남긴다", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
