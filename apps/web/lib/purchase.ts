@@ -26,11 +26,21 @@ export async function findPurchase(productId: ProductId, targetId: string) {
   return store().findPurchase(productId, targetId);
 }
 
+/**
+ * 열려 있는 구매의 행. 환불한 구매는 닫혀 있어서 null 이다.
+ * 무료 기간 기록(`settled` 거짓)은 환불하지 않았으면 열린 채다.
+ * 행의 내용(`settled`·영수증)이 필요한 화면은 이 함수로 행을 받는다.
+ */
+export async function findUnlockedPurchase(productId: ProductId, targetId: string) {
+  const purchase = await findPurchase(productId, targetId);
+  return purchase && !purchase.refundedAt ? purchase : null;
+}
+
 export async function isUnlocked(
   productId: ProductId,
   targetId: string,
 ): Promise<boolean> {
-  return (await findPurchase(productId, targetId)) !== null;
+  return (await findUnlockedPurchase(productId, targetId)) !== null;
 }
 
 export async function recordPurchase(
