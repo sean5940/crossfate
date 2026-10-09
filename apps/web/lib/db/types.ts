@@ -69,6 +69,16 @@ export interface Store {
   ): Promise<Purchase | null>;
 
   /**
+   * 그 결제 아이디의 구매에 환불 시각을 남기고 저장된 행을 돌려준다.
+   *
+   * 바뀌는 것은 `refundedAt` 하나이고 다른 열은 그대로다. 이미 환불 시각이 있으면 덮어쓰지
+   * 않고 처음 시각이 든 원래 행을 돌려준다. 부르는 쪽은 돌려받은 `refundedAt` 이 넘긴
+   * `at` 과 같은지 보고 내가 처음 기록했는지 안다. 그 결제 아이디의 행이 없으면 null 이다.
+   * 구현 둘이 이 약속을 함께 지킨다.
+   */
+  markPurchaseRefunded(paymentId: string, at: string): Promise<Purchase | null>;
+
+  /**
    * 보관 기간이 지난 기록을 지운다. 시각은 ISO 문자열이고 그보다 앞선 것을 지운다.
    * 지운 결과로 만든 궁합도 함께 지운다. 구매 기록은 따로 센다.
    */

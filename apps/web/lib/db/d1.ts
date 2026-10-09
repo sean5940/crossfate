@@ -209,6 +209,25 @@ export function d1Store(db: D1Database): Store {
       return current ? toPurchase(current) : null;
     },
 
+    async markPurchaseRefunded(paymentId: string, at: string) {
+      // 환불 시각이 비어 있는 행만 바꾼다. 이미 환불됐거나 결제 아이디가 없으면
+      // 갱신도 returning 도 없다.
+      const row = await db
+        .prepare(
+          "update purchases set refunded_at = ? where payment_id = ? and refunded_at is null returning *",
+        )
+        .bind(at, paymentId)
+        .first<PurchaseRow>();
+      if (row) return toPurchase(row);
+
+      // 덮어쓰지 않았다. 이미 환불된 행이 있으면 그 행을, 결제 아이디가 없으면 null 을 돌려준다.
+      const current = await db
+        .prepare("select * from purchases where payment_id = ?")
+        .bind(paymentId)
+        .first<PurchaseRow>();
+      return current ? toPurchase(current) : null;
+    },
+
     async purgeExpired(readingsBefore: string, purchasesBefore: string) {
       const expired = "select id from readings where created_at < ?";
       const res = await db.batch([

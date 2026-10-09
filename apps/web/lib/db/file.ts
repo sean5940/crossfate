@@ -172,6 +172,23 @@ export function fileStore(): Store {
       });
     },
 
+    async markPurchaseRefunded(paymentId: string, at: string) {
+      return exclusive(async () => {
+        const db = await load();
+        const entry = Object.entries(db.purchases).find(([, p]) => p.paymentId === paymentId);
+        if (!entry) return null;
+
+        // 이미 환불 시각이 있으면 덮어쓰지 않고 처음 시각의 행을 돌려준다.
+        const [key, existing] = entry;
+        if (existing.refundedAt) return existing;
+
+        const refunded: Purchase = { ...existing, refundedAt: at };
+        db.purchases[key] = refunded;
+        await save(db);
+        return refunded;
+      });
+    },
+
     async purgeExpired(readingsBefore: string, purchasesBefore: string) {
       const db = await load();
       const expired = new Set(

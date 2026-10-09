@@ -284,3 +284,49 @@ describe.each([
     expect(two?.paymentId).toBe(kept);
   });
 });
+
+/**
+ * 환불 시각은 결제 아이디로 찾은 행에 처음 한 번만 남는다. 환불 스크립트와 취소 웹훅이
+ * 같은 결제를 두 번 기록하려 할 수 있다. 그래서 두 번째 호출이 시각을 덮어쓰지 않는 것이 약속이다.
+ */
+describe.each([
+  ["파일 저장소", () => fileStore()],
+  ["D1 저장소", () => d1Store(sqliteD1())],
+] as const)("구매 기록의 환불 시각: %s", (_name, make) => {
+  afterEach(async () => {
+    await rm(path.join(DATA, "store.json"), { force: true });
+  });
+
+  const pay = (id: string) => ({ amount: 1000, paymentId: id });
+
+  it("결제 아이디로 환불 시각을 남기면 그 행의 환불 시각만 채워지고 다른 열과 다른 대상의 행은 그대로다", async () => {
+    const s = make();
+    const target = await s.recordPurchase("luck-deep", "abc", "tx-1", true, pay("pay-1"));
+    const other = await s.recordPurchase("luck-deep", "def", "tx-2", true, pay("pay-2"));
+
+    const marked = await s.markPurchaseRefunded("pay-1", "2026-10-09T01:00:00.000Z");
+
+    expect(marked).toEqual({ ...target, refundedAt: "2026-10-09T01:00:00.000Z" });
+    expect(await s.findPurchase("luck-deep", "abc")).toEqual(marked);
+    expect(await s.findPurchase("luck-deep", "def")).toEqual(other);
+  });
+
+  it("이미 환불 시각이 있는 결제에 다시 남기면 처음 시각을 덮어쓰지 않고 그 행을 돌려준다", async () => {
+    const s = make();
+    await s.recordPurchase("luck-deep", "abc", "tx-1", true, pay("pay-1"));
+    await s.markPurchaseRefunded("pay-1", "2026-10-09T01:00:00.000Z");
+
+    const again = await s.markPurchaseRefunded("pay-1", "2026-10-10T01:00:00.000Z");
+
+    expect(again?.refundedAt).toBe("2026-10-09T01:00:00.000Z");
+    expect((await s.findPurchase("luck-deep", "abc"))?.refundedAt).toBe("2026-10-09T01:00:00.000Z");
+  });
+
+  it("없는 결제 아이디에 환불 시각을 남기면 null 을 돌려주고 기존 행은 바뀌지 않는다", async () => {
+    const s = make();
+    const kept = await s.recordPurchase("luck-deep", "abc", "tx-1", true, pay("pay-1"));
+
+    expect(await s.markPurchaseRefunded("pay-9", "2026-10-09T01:00:00.000Z")).toBeNull();
+    expect(await s.findPurchase("luck-deep", "abc")).toEqual(kept);
+  });
+});
