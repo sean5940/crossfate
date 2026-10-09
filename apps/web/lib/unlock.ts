@@ -47,6 +47,10 @@ export async function unlockCore(
   // 막아 두지만 요청을 직접 보내는 경우까지 여기서 막는다.
   if (!consent) return { ok: false, error: "needConsent" };
 
+  // 서버가 확인 칸을 받은 시각이다. 동의 증빙이라 확인 칸 검사를 통과한 직후에 한 번만 읽는다.
+  // 결제 준비와 기록에 같은 값을 넘기며 폼에서 받은 시각은 쓰지 않는다.
+  const consentedAt = deps.now().toISOString();
+
   // 없는 결과·궁합의 구매 기록이나 결제창이 만들어지지 않게 한다.
   if (!(await deps.targetExists(product.id, targetId))) {
     return { ok: false, error: "badProduct" };
@@ -60,12 +64,13 @@ export async function unlockCore(
     targetId,
     orderName: product.name,
     amount: product.price,
+    consentedAt,
   });
 
   if (!prepared.ok) return { ok: false, error: "payUnavailable" };
   if (prepared.mode === "window") return { ok: true, checkout: prepared.checkout };
 
-  const result = await adapter.confirm({ productId: product.id, targetId });
+  const result = await adapter.confirm({ productId: product.id, targetId, consentedAt });
   if (!result.ok) return { ok: false, error: "payFailed" };
   return { ok: true };
 }

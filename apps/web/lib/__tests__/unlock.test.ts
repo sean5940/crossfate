@@ -4,33 +4,50 @@ import { DEFAULT_LOCALE, findProduct, type ProductId } from "@crossfate/narrate"
 
 import { d1Store } from "../db/d1";
 import { targetExists } from "../payment/confirm";
-import type { PaymentAdapter } from "../purchase";
+import type { PaymentAdapter, PaymentCheckout } from "../purchase";
 import { unlockCore, type UnlockDeps } from "../unlock";
 import { sqliteD1 } from "./sqliteD1";
 
 const PRODUCT = findProduct("luck-deep", DEFAULT_LOCALE);
+const CONSENTED_AT = "2026-10-10T03:04:05.000Z";
 
 // 저장소는 실제 SQL(sqliteD1)이고 대체하는 것은 어댑터와 시계 둘이다. 어댑터는 개발용처럼
-// 결제 준비와 확인을 바로 통과시킨다.
+// 결제 준비를 바로 통과시키고, 확인에서는 실제 저장소에 구매를 기록한다.
 function setup() {
   const store = d1Store(sqliteD1());
   const prepare = vi.fn(
     async (): ReturnType<PaymentAdapter["prepare"]> => ({ ok: true, mode: "instant" }),
   );
-  const confirm = vi.fn(async (): ReturnType<PaymentAdapter["confirm"]> => ({ ok: true }));
+  const confirm = vi.fn(
+    async ({
+      productId,
+      targetId,
+      consentedAt,
+    }: Parameters<PaymentAdapter["confirm"]>[0]): ReturnType<PaymentAdapter["confirm"]> => {
+      await store.recordPurchase(
+        productId,
+        targetId,
+        null,
+        false,
+        consentedAt ? { consentedAt } : undefined,
+      );
+      return { ok: true };
+    },
+  );
   const adapter: PaymentAdapter = { live: false, notice: null, prepare, confirm };
   const targetExistsSpy = vi.fn((productId: ProductId, targetId: string) =>
     targetExists(store, productId, targetId),
   );
+  const nowSpy = vi.fn(() => new Date(CONSENTED_AT));
   const deps: UnlockDeps = {
-    now: () => new Date("2026-10-10T03:04:05.000Z"),
+    now: nowSpy,
     targetExists: targetExistsSpy,
     // 환불한 구매를 닫는 쪽은 purchase.test.ts 가 시험한다. 여기서는 행이 있으면 열린 것으로 본다.
     isUnlocked: async (productId, targetId) =>
       (await store.findPurchase(productId, targetId)) !== null,
     adapter: () => adapter,
   };
-  return { store, deps, prepare, confirm, targetExistsSpy };
+  return { store, deps, prepare, confirm, targetExistsSpy, nowSpy };
 }
 
 describe("유료 리포트 열기 판정", () => {
@@ -80,5 +97,57 @@ describe("유료 리포트 열기 판정", () => {
     expect(result).toEqual({ ok: true });
     expect(prepare).toHaveBeenCalledTimes(1);
     expect(confirm).toHaveBeenCalledTimes(1);
+  });
+
+  // 청약철회 제한에 동의했다는 증빙이다. 구매 행에는 폼에서 받은 값이 아니라 서버 시계가 읽은
+  // 시각이 남아야 한다. 시각을 어댑터에 넘기지 않으면 이 값이 비어 버린다.
+  it("확인 칸을 체크하고 열면 구매 행의 동의 시각이 서버 시계가 읽은 시각으로 남는다", async () => {
+    const { store, deps } = setup();
+    const reading = await store.saveReading({ date: "1994-03-15" });
+
+    const result = await unlockCore(deps, { product: PRODUCT, targetId: reading.id, consent: true });
+
+    expect(result).toEqual({ ok: true });
+    expect(await store.findPurchase("luck-deep", reading.id)).toMatchObject({
+      consentedAt: CONSENTED_AT,
+    });
+  });
+
+  // 바로 위 테스트의 짝이다. 확인 칸이 비면 동의한 적이 없으므로 시계를 읽지 않는다. 결제 준비와
+  // 확인도 부르지 않아 구매 행이 생기지 않는다. 대상은 실제로 있는 결과라서 확인 칸 검사가
+  // 없으면 구매까지 이어진다.
+  it("확인 칸을 체크하지 않으면 거절하고 시계도 결제도 건드리지 않아 구매 행이 생기지 않는다", async () => {
+    const { store, deps, prepare, confirm, nowSpy } = setup();
+    const reading = await store.saveReading({ date: "1994-03-15" });
+
+    const result = await unlockCore(deps, { product: PRODUCT, targetId: reading.id, consent: false });
+
+    expect(result).toEqual({ ok: false, error: "needConsent" });
+    expect(nowSpy).not.toHaveBeenCalled();
+    expect(prepare).not.toHaveBeenCalled();
+    expect(confirm).not.toHaveBeenCalled();
+    expect(await store.findPurchase("luck-deep", reading.id)).toBeNull();
+  });
+
+  // 결제창을 여는 방식은 구매를 나중에 따로 오는 요청이 기록한다. 이 요청이 시각을 실어 보낼
+  // 길은 결제 준비뿐이다.
+  it("결제창을 여는 방식이면 서버 시계의 시각을 결제 준비에 넘기고 결제 확인은 부르지 않는다", async () => {
+    const { store, deps, prepare, confirm } = setup();
+    const reading = await store.saveReading({ date: "1994-03-15" });
+    const checkout: PaymentCheckout = {
+      storeId: "store-test",
+      channelKey: "channel-test",
+      paymentId: "pay-test",
+      orderName: "주문",
+      totalAmount: 1000,
+      customData: "{}",
+    };
+    prepare.mockResolvedValueOnce({ ok: true, mode: "window", checkout });
+
+    const result = await unlockCore(deps, { product: PRODUCT, targetId: reading.id, consent: true });
+
+    expect(result).toEqual({ ok: true, checkout });
+    expect(prepare).toHaveBeenCalledWith(expect.objectContaining({ consentedAt: CONSENTED_AT }));
+    expect(confirm).not.toHaveBeenCalled();
   });
 });
