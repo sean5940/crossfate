@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { Purchase } from "../db/types";
 import type { PaymentConfig } from "../payment/config";
 import { confirmPortonePayment, targetExists, type ConfirmStore } from "../payment/confirm";
+import { encodeConsentCustomData } from "../payment/consent";
 import { encodeCustomData } from "../payment/verify";
 
 // 테스트용 가짜 값. 실제 비밀이 아니다.
@@ -68,6 +69,7 @@ function fakeStore(purchases: Purchase[] = []) {
         settled,
         amount: payment?.amount ?? null,
         paymentId: payment?.paymentId ?? null,
+        consentedAt: payment?.consentedAt ?? null,
       });
       rows.push(row);
       return row;
@@ -165,6 +167,54 @@ describe("결제 확인 요청 걸러내기", () => {
     expect(await confirm({ store, fetchImpl })).toEqual({ ok: true });
     expect(fetchImpl).toHaveBeenCalledTimes(1);
     expect(store.recordPurchase).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("결제 확인이 구매 행에 남기는 동의 시각", () => {
+  const CONSENTED_AT = "2026-10-10T03:04:05.000Z";
+
+  /** 서버가 결제 준비 때 서명한 증거가 실린 결제 조회 응답. */
+  async function signedPaidBody() {
+    const customData = await encodeConsentCustomData(CONFIG.apiSecret, {
+      paymentId: PAYMENT_ID,
+      productId: "luck-deep",
+      targetId: "abc",
+      consentedAt: CONSENTED_AT,
+    });
+    return { ...paidBody(), customData };
+  }
+
+  // 서명된 시각이 구매 행에 실제로 남는지 보는 양성 대조다. 아래 두 테스트의 null 단언은 이 테스트가 통과해야 의미가 있다.
+  it("서명된 동의 증거가 실린 결제를 확인하면 구매 행에 그 시각이 남는다", async () => {
+    const { store, rows } = fakeStore();
+    const fetchImpl = fakeFetch(await signedPaidBody());
+
+    expect(await confirm({ store, fetchImpl })).toEqual({ ok: true });
+    expect(rows[0]?.consentedAt).toBe(CONSENTED_AT);
+  });
+
+  // 증거는 부가 기록이다. 증거가 없다고 돈을 낸 사용자의 리포트를 막으면 안 된다.
+  it("동의 증거가 없는 결제도 기록하고 동의 시각은 비워 둔다", async () => {
+    const { store, rows } = fakeStore();
+
+    expect(await confirm({ store })).toEqual({ ok: true });
+    expect(rows[0]?.paymentId).toBe(PAYMENT_ID);
+    expect(rows[0]?.consentedAt).toBeNull();
+  });
+
+  // 시각을 고쳐 쓴 증거는 서명이 맞지 않는다. 그래도 결제 확인은 이미 통과했으니 거절하지 않고 시각만 비운다.
+  it("동의 증거의 시각이 변조된 결제도 거절하지 않고 기록하되 동의 시각은 비워 둔다", async () => {
+    const { store, rows } = fakeStore();
+    const signed = await signedPaidBody();
+    const tampered = JSON.stringify({
+      ...JSON.parse(signed.customData),
+      c: "2026-10-10T03:04:06.000Z",
+    });
+    const fetchImpl = fakeFetch({ ...signed, customData: tampered });
+
+    expect(await confirm({ store, fetchImpl })).toEqual({ ok: true });
+    expect(rows[0]?.paymentId).toBe(PAYMENT_ID);
+    expect(rows[0]?.consentedAt).toBeNull();
   });
 });
 

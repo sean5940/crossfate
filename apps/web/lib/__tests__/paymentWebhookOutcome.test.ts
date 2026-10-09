@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { d1Store } from "../db/d1";
 import type { PaymentConfig } from "../payment/config";
+import { encodeConsentCustomData } from "../payment/consent";
 import { encodeCustomData } from "../payment/verify";
 import { processWebhook, type WebhookStore } from "../payment/webhookOutcome";
 import { sqliteD1 } from "./sqliteD1";
@@ -12,9 +13,11 @@ const SECRET = `whsec_${btoa(String.fromCharCode(...KEY_BYTES))}`;
 const NOW = 1_800_000_000;
 const BODY = JSON.stringify({ type: "Transaction.Paid", data: { paymentId: "pay-1" } });
 
+const API_SECRET = "api-secret";
+
 const CONFIG: PaymentConfig = {
   mode: "portone",
-  apiSecret: "api-secret",
+  apiSecret: API_SECRET,
   webhookSecret: SECRET,
   storeId: "store",
   channelKey: "channel",
@@ -174,6 +177,56 @@ describe("웹훅 처리 결과의 응답 코드", () => {
     expect(await run({ store })).toBe(200);
     expect(rows[0]?.paymentId).toBe("pay-0");
     expect(store.recordPurchase).not.toHaveBeenCalled();
+  });
+});
+
+describe("웹훅이 구매 행에 남기는 동의 시각", () => {
+  const CONSENTED_AT = "2026-10-10T03:04:05.000Z";
+
+  // 모의 저장소로는 시각이 값 그대로 남는지와 이미 든 시각이 지워지지 않는지를 확인하지 못한다. 실제 SQL 저장소를 쓴다.
+  function emptyStore() {
+    return d1Store(sqliteD1());
+  }
+
+  // 웹훅만 도착했고 결제에 동의 증거도 없는 경우다. 구매는 기록되고 동의 시각은 비며 열람 조건(환불 시각이 비어 있음)은 그대로다.
+  it("동의 증거가 없는 결제의 웹훅만으로 기록하면 동의 시각과 환불 시각이 비어 있는 구매 행이 생긴다", async () => {
+    const store = emptyStore();
+
+    expect(await run({ store })).toBe(200);
+    expect(await store.findPurchase("luck-deep", "abc")).toMatchObject({
+      paymentId: "pay-1",
+      settled: true,
+      consentedAt: null,
+      refundedAt: null,
+    });
+  });
+
+  // 같은 결제를 브라우저 확인이 먼저 기록했다면 증거 없는 웹훅이 와도 그 시각이 지워지면 안 된다.
+  it("브라우저 확인으로 동의 시각이 든 구매는 증거 없는 같은 결제의 웹훅이 와도 시각이 그대로다", async () => {
+    const store = emptyStore();
+    await store.recordPurchase("luck-deep", "abc", "tx-1", true, {
+      amount: 1000,
+      paymentId: "pay-1",
+      consentedAt: CONSENTED_AT,
+    });
+
+    expect(await run({ store })).toBe(200);
+    expect((await store.findPurchase("luck-deep", "abc"))?.consentedAt).toBe(CONSENTED_AT);
+  });
+
+  // 웹훅이 브라우저 확인보다 먼저 와도 결제에 서명된 증거가 실려 있으면 시각이 사라지지 않는다.
+  it("서명된 동의 증거가 실린 결제의 웹훅이 구매 행을 만들면 그 시각이 남는다", async () => {
+    const store = emptyStore();
+    const customData = await encodeConsentCustomData(API_SECRET, {
+      paymentId: "pay-1",
+      productId: "luck-deep",
+      targetId: "abc",
+      consentedAt: CONSENTED_AT,
+    });
+    const fetchImpl = fakeFetch(200, paidBody({ customData }));
+
+    expect(await run({ store, fetchImpl })).toBe(200);
+    expect((await store.findPurchase("luck-deep", "abc"))?.consentedAt).toBe(CONSENTED_AT);
   });
 });
 
