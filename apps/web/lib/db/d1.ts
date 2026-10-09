@@ -55,6 +55,7 @@ interface PurchaseRow {
   amount: number | null;
   payment_id: string | null;
   refunded_at: string | null;
+  consented_at: string | null;
 }
 
 function freshId(): string {
@@ -81,6 +82,7 @@ function toPurchase(row: PurchaseRow): Purchase {
     amount: row.amount,
     paymentId: row.payment_id,
     refundedAt: row.refunded_at,
+    consentedAt: row.consented_at,
   };
 }
 
@@ -161,7 +163,7 @@ export function d1Store(db: D1Database): Store {
       targetId: string,
       transactionId: string | null,
       settled: boolean,
-      payment?: { amount?: number; paymentId?: string },
+      payment?: { amount?: number; paymentId?: string; consentedAt?: string },
     ): Promise<Purchase | null> {
       const id = freshId();
       const paidAt = new Date().toISOString();
@@ -172,14 +174,15 @@ export function d1Store(db: D1Database): Store {
       try {
         row = await db
           .prepare(
-            `insert into purchases (id, product_id, target_id, transaction_id, settled, paid_at, amount, payment_id)
-             values (?, ?, ?, ?, ?, ?, ?, ?)
+            `insert into purchases (id, product_id, target_id, transaction_id, settled, paid_at, amount, payment_id, consented_at)
+             values (?, ?, ?, ?, ?, ?, ?, ?, ?)
              on conflict(product_id, target_id) do update set
                transaction_id = excluded.transaction_id,
                settled = excluded.settled,
                paid_at = excluded.paid_at,
                amount = excluded.amount,
-               payment_id = excluded.payment_id
+               payment_id = excluded.payment_id,
+               consented_at = excluded.consented_at
              where purchases.payment_id is null
              returning *`,
           )
@@ -192,6 +195,7 @@ export function d1Store(db: D1Database): Store {
             paidAt,
             payment?.amount ?? null,
             payment?.paymentId ?? null,
+            payment?.consentedAt ?? null,
           )
           .first<PurchaseRow>();
       } catch (error) {

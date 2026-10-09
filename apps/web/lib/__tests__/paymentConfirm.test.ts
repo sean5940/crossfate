@@ -45,6 +45,7 @@ function purchase(over: Partial<Purchase>): Purchase {
     amount: null,
     paymentId: null,
     refundedAt: null,
+    consentedAt: null,
     ...over,
   };
 }
