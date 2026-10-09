@@ -168,7 +168,7 @@
     "luckyDirection": "행운의 방향",
     "luckyNumber": "행운의 숫자",
     "thaiZodiac": "태국식으로 본 띠 · 불기 {year}년",
-    "thaiZodiacLine": "<b>{zodiac}</b> — {copy}에 태어났어요."
+    "thaiZodiacLine": "<b>{zodiac}</b>에 태어났어요. {copy}"
   },
   "verdict": {
     "split": "갈림",
