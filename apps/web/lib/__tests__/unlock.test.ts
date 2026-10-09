@@ -51,6 +51,19 @@ function setup() {
 }
 
 describe("유료 리포트 열기 판정", () => {
+  // 상품이나 대상이 정해지지 않은 요청은 확인 칸 검사보다 먼저 거절한다. 순서가 바뀌면 이런 요청이
+  // 확인 칸을 비웠을 때 상품 오류가 아니라 확인 칸 오류로 돌아간다. 두 행은 각자 다른 조건을 지우면 빨개진다.
+  it.each([
+    { name: "상품을 찾지 못한", product: undefined, targetId: "abc" },
+    { name: "대상 아이디가 빈", product: PRODUCT, targetId: "" },
+  ])("$name 요청은 확인 칸을 체크하지 않았어도 상품 오류로 거절한다", async ({ product, targetId }) => {
+    const { deps } = setup();
+
+    const result = await unlockCore(deps, { product, targetId, consent: false });
+
+    expect(result).toEqual({ ok: false, error: "badProduct" });
+  });
+
   // 확인 칸을 건너뛰고 요청을 직접 보내는 경우를 막는 검사다. 이 검사가 대상 확인보다 앞이어야
   // 확인 칸 없이는 저장소를 조회하지도 않는다.
   it("확인 칸을 체크하지 않으면 없는 대상이어도 확인 칸 오류로 거절하고 대상을 찾아보지 않는다", async () => {
@@ -149,5 +162,29 @@ describe("유료 리포트 열기 판정", () => {
     expect(result).toEqual({ ok: true, checkout });
     expect(prepare).toHaveBeenCalledWith(expect.objectContaining({ consentedAt: CONSENTED_AT }));
     expect(confirm).not.toHaveBeenCalled();
+  });
+
+  // 사용자에게 보이는 문구가 오류마다 다르다. 준비 실패는 지금 결제할 수 없다는 안내이고
+  // 확인 실패는 결제됐을 수 있다는 안내다.
+  it("결제 준비가 실패하면 결제 불가 오류로 거절한다", async () => {
+    const { store, deps, prepare } = setup();
+    const reading = await store.saveReading({ date: "1994-03-15" });
+    prepare.mockResolvedValueOnce({ ok: false });
+
+    const result = await unlockCore(deps, { product: PRODUCT, targetId: reading.id, consent: true });
+
+    expect(result).toEqual({ ok: false, error: "payUnavailable" });
+  });
+
+  // 바로 위 테스트의 짝이다. 준비는 통과했는데 확인이 실패하면 결제 불가가 아니라 확인 실패 오류여야
+  // 결제됐을 수 있다는 안내가 나간다.
+  it("결제 확인이 실패하면 결제 불가가 아니라 결제 확인 실패 오류로 거절한다", async () => {
+    const { store, deps, confirm } = setup();
+    const reading = await store.saveReading({ date: "1994-03-15" });
+    confirm.mockResolvedValueOnce({ ok: false, retryable: false });
+
+    const result = await unlockCore(deps, { product: PRODUCT, targetId: reading.id, consent: true });
+
+    expect(result).toEqual({ ok: false, error: "payFailed" });
   });
 });
