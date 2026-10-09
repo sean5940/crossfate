@@ -47,5 +47,23 @@
   // 기본값도 30초지만 명시해 둔다. 무료 계정에서는 이 설정으로 배포가 거절된다.
   "limits": {
     "cpu_ms": 30000
+  },
+  // 개발 서버. `--env dev` 로 배포하면 crossfate-dev.green5940.workers.dev 에 뜬다.
+  // 포트원 테스트 결제와 웹훅을 운영과 떨어진 곳에서 시험하려고 둔다.
+  // 운영 도메인을 가져가지 않도록 routes 를 비우고 DB 도 따로 쓴다.
+  // 비밀값은 `wrangler secret put <이름> --env dev` 로 따로 넣는다.
+  "env": {
+    "dev": {
+      "routes": [],
+      "workers_dev": true,
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "crossfate-dev-db",
+          "database_id": "dcbcefbf-c80c-42ee-ad7b-3f324c606430",
+          "migrations_dir": "migrations"
+        }
+      ]
+    }
   }
 }
