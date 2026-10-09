@@ -76,6 +76,15 @@ describe("약관 판", () => {
     expect(text).toContain("contact@crossfate.app");
     expect(text).not.toContain("{email}");
   });
+
+  it("한국 처리방침은 방문 통계 도구를 밝히고 분석 도구를 쓰지 않는다는 옛 문장을 지금 방침으로 남기지 않는다", () => {
+    const privacy = legalDocs("ko").find((d) => d.slug === "privacy")!;
+    const cookies = privacy.sections.find((s) => s.heading === "쿠키와 방문 통계")!;
+    expect(cookies.paragraphs.join(" ")).toContain("Cloudflare Web Analytics");
+    expect(cookies.paragraphs).not.toContain("분석 도구나 광고용 쿠키는 쓰지 않습니다.");
+    // 비컨 토큰이 들어가면 이 날짜 뒤로 방문 통계를 모은다.
+    expect(privacy.updatedAt).toBe("2026-10-09");
+  });
 });
 
 describe("사업자 정보", () => {

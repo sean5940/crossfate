@@ -6,6 +6,7 @@ import { ENABLED_LOCALES, LOCALE_SETTINGS, localePath } from "@/i18n/config";
 import { pickClientMessages } from "@/i18n/messages";
 import { pageContext } from "@/i18n/server";
 import { BUSINESS, CONTACT_EMAIL, businessFooterFields, businessReady, ftcBusinessLookupUrl, ftcLookupReady } from "@/lib/legal";
+import { beaconLoaderScript } from "@/lib/webAnalytics";
 
 import "../globals.css";
 
@@ -20,6 +21,12 @@ export function generateStaticParams() {
  */
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+
+/** 방문 통계 비컨을 붙이는 인라인 스크립트. 토큰이 비어 있으면 null 이라 싣지 않는다. */
+const beaconScript = beaconLoaderScript(
+  process.env.NEXT_PUBLIC_CF_BEACON_TOKEN,
+  process.env.NEXT_PUBLIC_SITE_URL,
+);
 
 export async function generateMetadata({
   params,
@@ -116,6 +123,7 @@ export default async function RootLayout({
             </p>
           )}
         </footer>
+        {beaconScript && <script dangerouslySetInnerHTML={{ __html: beaconScript }} />}
       </body>
     </html>
   );
