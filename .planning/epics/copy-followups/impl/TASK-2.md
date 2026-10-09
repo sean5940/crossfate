@@ -130,7 +130,7 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
-| 1 | | | | |
+| 1 | V1 충족 · unit packages/narrate/src/__tests__/matchEvidence.test.ts (고정 문장 1건 + ko 반복, 걸림 0건·짝마다 한국어 항목 이름 포함)<br>V2 충족 · unit packages/narrate/src/__tests__/matchEvidence.test.ts (9개 언어 반복 모두 통과)<br>래퍼 `gate_verify.sh --base origin/main` GATE_VERIFY_RESULT=green (install·test·typecheck·lint·build) | skip: `renderBasis` 시그니처·반환 타입·이름이 그대로고 `match.pairs` 분기 안의 문자열 값만 바뀌어 4a 대상이 아니다. 호출자는 계획 5절 Grep 집계 그대로(`renderBasis` 1곳, `evidenceOf` 2곳) | 판별자 `evidence.ts` 안 `axisNames(p.axis` 건수. 되돌림 0건 -> 래퍼 red(10건 실패: 고정 문장 1건 + 언어별 9건, 출력에서 ar·vi 확인 `A1: -1 so với 0 · A2: -2 so với 2`, `ar: ... A1: -1 مقابل 0 · A2: -2 مقابل 2: expected ... not to match /\b[A-E][1-4]\b/`), 복구 1건 -> 래퍼 green. 소축 덮기 전제 테스트는 red 때도 통과(표본 문제가 아니라 구현 때문에 빨개졌음을 보임) | 테스트: packages/narrate/src/__tests__/matchEvidence.test.ts ← V1·V2 — 케이스 3개 / 경계값 0·단위 변환 3·판정 순서 0·null 빈값 0·화면 동작 0 (셋째 케이스는 `it.each` 로 9개 언어 반복)<br>테스트 이름: 제목 3개 대조, 걸린 것 없음 (중간에 "지난다" 은유가 든 둘째 제목을 "빠짐없이 들어 있다"로 고침)<br>케이스 판단: 시나리오 3개 = 케이스 3개, 모두 V·결함 종류 대응. 둘째 케이스(표본이 소축 14개를 다 덮는지)는 V 를 직접 답하지 않고 셋째 케이스가 헛돌지 않게 하는 전제 점검이라 남김. 지워도 다른 케이스가 잡지 못함<br>주석 문체: 직역·의인화·자리 0건 |
 | 2 | | | | |
 
 ## N. Notes
