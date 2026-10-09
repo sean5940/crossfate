@@ -405,4 +405,17 @@ describe.each([
       "2026-10-10T03:04:05.000Z",
     );
   });
+
+  // 바로 위 테스트의 짝이다. 결제 쪽에 시각이 없을 때 무료 기간의 시각을 이어받으면 이 결제와 무관한
+  // 시각이 청약철회 동의 증빙처럼 남는다. 증거가 없으면 비어 있어야 한다.
+  it("동의 시각이 든 무료 기간 기록 위에 동의 시각 없는 결제를 기록하면 무료 기간의 시각을 이어받지 않고 비어 있다", async () => {
+    const s = make();
+    await s.recordPurchase("luck-deep", "abc", null, false, {
+      consentedAt: "2026-09-01T00:00:00.000Z",
+    });
+
+    await s.recordPurchase("luck-deep", "abc", "tx-1", true, pay("pay-1"));
+
+    expect((await s.findPurchase("luck-deep", "abc"))?.consentedAt).toBeNull();
+  });
 });
