@@ -47,7 +47,7 @@ superseded-by: null
 - Workers 런타임 제약이 따라온다. `node:fs` 로 파일을 읽을 수 없다. 아이디는 Web Crypto 로 만든다. 공유 이미지(Satori)는 웹피를 못 읽는다(AGENTS.md).
 - 브라우저가 D1 에 닿을 길이 없어 모든 읽기와 쓰기를 서버가 맡는다. 공개 열쇠와 행 수준 보안이 없다(`docs/architecture.md` 4.3).
 - 저장소 구현이 둘(`file`·`d1`)이라 한쪽만 바꾸지 않고 함께 지켜야 한다(AGENTS.md).
-- 무료 요금제의 요청당 CPU 10ms 로는 페이지와 공유 이미지가 503 이 났다. 그래서 Workers Paid 와 `wrangler.jsonc` 의 `limits.cpu_ms: 30000` 이 전제다(`a3364b0`). 처음 근거였던 "무료로 상업적 이용"은 이 CPU 한도에서 일부 뒤집혔다.
+- 무료 요금제의 요청당 CPU 10ms 로는 페이지와 공유 이미지가 503 이 났다. 그래서 운영자가 Workers Paid 로 올렸고 `wrangler.jsonc` 의 `limits.cpu_ms: 30000` 이 전제가 됐다(`a3364b0`). `446a2b0` 이 배포 쪽 근거로 든 "무료로 상업적 이용"은 Workers 요금에서는 더 이상 맞지 않는다.
 
 ### Risks
 
