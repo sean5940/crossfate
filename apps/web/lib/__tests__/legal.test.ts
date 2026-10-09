@@ -5,6 +5,8 @@ import {
   CONTACT_EMAIL,
   EDITIONS,
   LEGAL_SLUGS,
+  TERMS_EFFECTIVE_DATE,
+  TERMS_NOTICE_LEAD_DAYS,
   businessFooterFields,
   businessReady,
   editionFor,
@@ -13,6 +15,7 @@ import {
   legalDocs,
   termsNotice,
 } from "../legal";
+import { koreanDate, shiftDate } from "../notice";
 
 /** 필수·선택 칸을 모두 채운 픽스처. 실제 BUSINESS 를 바꾸지 않고 인자로만 넘긴다. */
 const FILLED_BUSINESS = {
@@ -84,8 +87,76 @@ describe("약관 판", () => {
     const cookies = privacy.sections.find((s) => s.heading === "쿠키와 방문 통계")!;
     expect(cookies.paragraphs.join(" ")).toContain("Cloudflare Web Analytics");
     expect(cookies.paragraphs).not.toContain("분석 도구나 광고용 쿠키는 쓰지 않습니다.");
-    // 비컨 토큰이 들어가면 이 날짜 뒤로 방문 통계를 모은다.
-    expect(privacy.updatedAt).toBe("2026-10-09");
+  });
+
+  it("방문 통계를 처음 밝힌 2026년 10월 9일 방침은 이전 판으로 남아 있다", () => {
+    const previous = legalDocs("ko").find((d) => d.slug === "privacy")!.previous!.find((v) => v.updatedAt === "2026-10-09")!;
+    const cookies = previous.sections.find((s) => s.heading === "쿠키와 방문 통계")!;
+    expect(cookies.paragraphs.join(" ")).toContain("Cloudflare Web Analytics");
+  });
+});
+
+describe("실결제 기준 개정", () => {
+  const KO_DOCS = [
+    ["이용약관", "terms"],
+    ["개인정보처리방침", "privacy"],
+    ["취소·환불 정책", "refund"],
+  ] as const;
+  const section = (slug: string, heading: string) =>
+    legalDocs("ko").find((d) => d.slug === slug)!.sections.find((s) => s.heading === heading)!.paragraphs.join(" ");
+  const currentText = (slug: string) =>
+    legalDocs("ko")
+      .find((d) => d.slug === slug)!
+      .sections.flatMap((s) => [s.heading, ...s.paragraphs])
+      .join(" ");
+
+  it("적용일 상수는 달력에 있는 YYYY-MM-DD 날짜다", () => {
+    expect(TERMS_EFFECTIVE_DATE).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(shiftDate(TERMS_EFFECTIVE_DATE, -TERMS_NOTICE_LEAD_DAYS)).not.toBeNull();
+  });
+
+  it.each(KO_DOCS)("%s 의 개정일은 적용일 상수와 같다", (_, slug) => {
+    expect(legalDocs("ko").find((d) => d.slug === slug)!.updatedAt).toBe(TERMS_EFFECTIVE_DATE);
+  });
+
+  it.each(KO_DOCS)("%s 는 마지막 절에서 적용일 상수와 같은 날짜부터 적용한다고 밝힌다", (_, slug) => {
+    const sections = legalDocs("ko").find((d) => d.slug === slug)!.sections;
+    const last = sections[sections.length - 1]!.paragraphs.join(" ");
+    expect(last).toContain(`${koreanDate(TERMS_EFFECTIVE_DATE)}부터 적용합니다`);
+    expect(last).toContain(`${koreanDate(TERMS_EFFECTIVE_DATE)}에 바뀐 내용`);
+  });
+
+  it("처리방침의 처리 위탁 절은 포트원과 KG이니시스를 밝힌다", () => {
+    const text = section("privacy", "처리 위탁");
+    expect(text).toContain("포트원");
+    expect(text).toContain("KG이니시스");
+  });
+
+  it("처리방침의 수집 항목 절은 결제자 이름·휴대폰 번호·이메일을 밝히고 저장하지 않는다고 적는다", () => {
+    const text = section("privacy", "처리하는 개인정보 항목");
+    expect(text).toContain("결제자 이름");
+    expect(text).toContain("휴대폰 번호");
+    expect(text).toContain("이메일");
+    expect(text).toContain("저장하지 않");
+  });
+
+  it.each(KO_DOCS)("%s 의 지금 판에는 결제 전 상태를 현재형으로 말하는 문장이 없다", (_, slug) => {
+    const text = currentText(slug);
+    for (const phrase of [
+      "지금은 결제 수단이 연결되지 않아",
+      "결제 수단이 연결되기 전까지는",
+      "결제를 연결하면",
+      "(결제를 연결한 뒤)",
+    ]) {
+      expect(text).not.toContain(phrase);
+    }
+    expect(text).not.toMatch(/결제(를| 수단이| 수단을)? ?연결/);
+  });
+
+  it("환불 정책은 3영업일 안에 취소하고 환불 뒤 리포트가 다시 잠긴다고 밝힌다", () => {
+    const text = currentText("refund");
+    expect(text).toContain("3영업일");
+    expect(text).toMatch(/다시 잠깁니다/);
   });
 });
 
