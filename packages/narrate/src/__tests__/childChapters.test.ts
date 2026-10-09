@@ -33,6 +33,15 @@ interface StageLines extends ChildLines {
 
 const STAGES = pack(KO).fortune.stages as Record<string, StageLines>;
 
+// 유료 리포트 십신 카드에서 어린 구간이 쓰는 여섯 칸이다.
+const CHILD_REPORT_KEYS = [
+  "childOverview", "childWealth", "childRelation", "childWork", "childTodo", "childAvoid",
+] as const;
+
+type ReportLines = Partial<Record<(typeof CHILD_REPORT_KEYS)[number], string>>;
+
+const DETAILS = pack(KO).luckReport.details as Record<string, ReportLines>;
+
 const FIXED_NOW = new Date("2026-09-06T00:00:00Z");
 
 // 표본은 2012-01-01 부터 29일 간격으로 150일치에 남녀를 곱한 300명이다.
@@ -162,5 +171,28 @@ describe("어린 구간 문장", () => {
       }));
     });
     expect(actual).toEqual(expected);
+  });
+
+  it("십신 열 개 모두 사전에 어린 구간 유료 리포트 여섯 칸이 채워져 있다", () => {
+    const empty = TEN_GODS.flatMap((god) =>
+      CHILD_REPORT_KEYS.filter((key) => !DETAILS[god]?.[key]?.trim()).map((key) => `${god}.${key}`),
+    );
+    expect(empty).toEqual([]);
+  });
+
+  // 리포트 제목은 childOverview 의 첫 문장이 된다. 그 문장도 따로 올려서 제목에 걸린 낱말을 짚는다.
+  it("어린 구간 유료 리포트 사전에는 어른에게만 맞는 말이 없다", () => {
+    const targets = TEN_GODS.flatMap((god): [string, string][] => {
+      const overview = DETAILS[god]?.childOverview ?? "";
+      const end = overview.indexOf(".");
+      return [
+        ...CHILD_REPORT_KEYS.map((key): [string, string] => [`${god}.${key}`, DETAILS[god]?.[key] ?? ""]),
+        [`${god} 리포트 제목`, end < 0 ? overview : overview.slice(0, end + 1)],
+      ];
+    });
+    const hits = targets.flatMap(([where, text]) =>
+      ADULT_ONLY.filter((word) => text.includes(word)).map((word) => `${where} "${word}": ${text}`),
+    );
+    expect(hits).toEqual([]);
   });
 });

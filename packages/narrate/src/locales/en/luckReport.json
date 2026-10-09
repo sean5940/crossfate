@@ -76,7 +76,13 @@
       "relation": "You get to know a lot more people. It's a stretch of wide connections more than deep ones.",
       "work": "You end up juggling several things at once. Branching out suits you better than digging deep into one.",
       "todo": "Set aside a fixed share of whatever comes in before anything else.",
-      "avoid": "Taking on debt to scale up. The moment money stops moving, it becomes dead weight."
+      "avoid": "Taking on debt to scale up. The moment money stops moving, it becomes dead weight.",
+      "childOverview": "You want more things to do and more places to go, all at once. You keep jumping into new games, and sometimes you lose track of what you've actually done.",
+      "childWealth": "Gift money or allowance is gone within a few days of getting it. If you jot down what you spent it on in a small notebook, you can see where it went.",
+      "childRelation": "The number of kids you know grows quickly. You end up with more friends you just greet in passing than best friends you share secrets with.",
+      "childWork": "You get to taste several after-school classes or clubs. Trying a bit of everything suits you better than digging deep into one thing.",
+      "childTodo": "Put part of any money you receive into your piggy bank before you spend it.",
+      "childAvoid": "Starting several new activities all at once just because you want to. If you can't finish them all, all that's left is a heavy heart."
     },
     "정관": {
       "overview": "You earn a name that others recognize. Those who've worked hard and played by the rules get their due.",
@@ -84,7 +90,13 @@
       "relation": "Connections made through introductions or more formal settings suit you. Even undefined relationships get decided one way or the other now.",
       "work": "Your standing rises within the group you belong to. You shine in structured places like schools and companies.",
       "todo": "Get something lasting now, like a certification or a title.",
-      "avoid": "Working around the rules. In this stretch, even small shortcuts can land you in big trouble."
+      "avoid": "Working around the rules. In this stretch, even small shortcuts can land you in big trouble.",
+      "childOverview": "You become someone your classmates trust and follow. The way you've followed the rules and stayed diligent stands out now.",
+      "childWealth": "If you spend your allowance the way you promised, your family's trust grows and your allowance slowly goes up. It doesn't jump, but it doesn't stop either.",
+      "childRelation": "Adults are fond of the way you greet them politely. Among friends, you're known as a kid who keeps promises.",
+      "childWork": "You shine in places with clear rules and order, like school. You pack your homework and school things carefully, and your teacher rates you well.",
+      "childTodo": "Build up experiences of passing step by step, like spelling tests or swimming levels.",
+      "childAvoid": "Quietly breaking a rule and pretending nothing happened. Right now even a small lie can grow big."
     },
     "편관": {
       "overview": "Many days, just holding on takes everything you've got. Once you've made it through this decade, most pressure won't make you blink.",
@@ -92,7 +104,13 @@
       "relation": "More people lean on you, and you have fewer places to lean. You end up handling a lot on your own.",
       "work": "You end up taking on a heavy role. Having held on through this becomes a big strength in the next decade.",
       "todo": "Take care of your sleep and exercise first. If your health suffers now, you'll carry it into the next decade.",
-      "avoid": "Pushing yourself to start big things. Now is a time to protect what you have."
+      "avoid": "Pushing yourself to start big things. Now is a time to protect what you have.",
+      "childOverview": "You're given more to do than kids your age, and some days feel overwhelming. Once this stretch is over, you handle most things with a grown-up steadiness.",
+      "childWealth": "Even when you get allowance, it goes first to school supplies and things you need for class. This is a time for spending on what's needed more than saving.",
+      "childRelation": "More siblings and friends lean on you, while you have fewer places to lean. You end up quietly putting up with a lot on your own.",
+      "childWork": "You end up with heavy roles, like class duty or group leader. Having come through it now becomes a big strength even as you move up in grade.",
+      "childTodo": "Break what you have to do into small pieces and finish them one at a time. When it gets hard, it's okay to ask a grown-up for help first.",
+      "childAvoid": "Trying to take on everything you've been given all by yourself. If you just keep holding on without saying anything, you'll wear out even harder later."
     },
     "정인": {
       "overview": "It looks quiet from the outside, but inside you're building up what you'll use in the next decade. The results show up after this stretch ends.",
@@ -100,7 +118,13 @@
       "relation": "Someone older who looks out for you shows up. This is when you find people who actually help when you ask.",
       "work": "Time goes into learning and getting qualified. There's little in the way of visible results for now.",
       "todo": "Spend your time on study or certifications. What you learn now stays useful the longest.",
-      "avoid": "Measuring results impatiently. This is a stretch where results naturally come late."
+      "avoid": "Measuring results impatiently. This is a stretch where results naturally come late.",
+      "childOverview": "You look quiet on the outside, but what you learn keeps piling up in your head. Results people can see come after you move up a grade.",
+      "childWealth": "Your allowance doesn't grow much. You hardly spend it either, so there's little to worry about.",
+      "childRelation": "An adult who looks out for you shows up nearby. A homeroom teacher or a neighbor who really helps when you ask turns up now.",
+      "childWork": "Time goes into learning and practicing. Your scores may not jump right away, but your basics get solid.",
+      "childTodo": "Spend your time on reading and study habits. What you learn now stays useful the longest.",
+      "childAvoid": "Rushing to show you're good right away. Effort put in during this stretch naturally pays off late."
     },
     "편인": {
       "overview": "Once you latch onto something, you dig into it for months. You also have more days when you feel lonely.",
@@ -108,7 +132,13 @@
       "relation": "You see fewer people. It's when you find out who sticks by you to the end.",
       "work": "You head into a narrow, deep field. You find your place in work nobody else is doing.",
       "todo": "Pick one topic to dig into on your own. The depth you build now lasts a long time.",
-      "avoid": "Cutting people off because you feel lonely. In this stretch, your thinking tends to lean too far one way."
+      "avoid": "Cutting people off because you feel lonely. In this stretch, your thinking tends to lean too far one way.",
+      "childOverview": "Once you get hooked on one thing, you can't let go of it for months. You spend a lot of time alone, so some days you feel lonely.",
+      "childWealth": "You rarely need to spend on anything but what you love, so your allowance lasts a long time. When you buy something you like, you think about it for a good while.",
+      "childRelation": "You may play with fewer friends, but you grow closer to the ones who like the same things. It's when you see who your real best friend is.",
+      "childWork": "You sink into a narrow, deep subject. If you give a presentation on something few others dig into, like insects or space, it stands out.",
+      "childTodo": "Pick one topic you want to learn more about and keep a record of it in books or observation notes. What you come to know well now gets used for a long time.",
+      "childAvoid": "Turning down friends' invitations again and again because you feel lonely. In this stretch, your thinking tends to lean too far one way."
     }
   },
   "turnOutIn": "It's time to start pulling back from what you've been expanding. If you don't scale back what you took on before this age, the next decade gets heavy.",
