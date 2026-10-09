@@ -38,7 +38,7 @@ superseded-by: null
 
 ### Positive
 
-- 영역별 막대와 영역 풀이는 `DOMAINS` 배열 순서를 따른다(`d51bdaf` 본문).
+- 프로필의 막대·풀이 목록(`profile.stats`·`profile.sections`)은 `DOMAINS` 배열 순서로 만들어진다(`packages/narrate/src/profile.ts`).
 - 순서가 `docs/conventions.md` 7절 「사용자 노출 문구 규약」에 적혀 있어 문구를 새로 쓰는 사람이 영역 순서를 확인할 수 있다(`5a55c3d`).
 
 ### Negative

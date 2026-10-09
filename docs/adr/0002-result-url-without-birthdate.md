@@ -66,7 +66,7 @@ superseded-by: null
 ## 5. References
 
 - 근거 커밋: `0650c87`(2026-09-06. 결과·궁합·초대 화면 구현) `473086a`(2026-09-25. 처리방침 다시 쓰기와 결과 지우기)
-- 관련 커밋: `c28a345` (무작위 아이디가 사실상의 자물쇠라는 위험을 적은 커밋)
+- 관련 커밋: `c28a345` (Supabase 저장소를 붙이며 "아이디가 무작위라는 것이 사실상의 자물쇠다"라고 적은 커밋)
 - 설계 스펙 8절(결과 URL과 개인정보)과 9절(SEO 자산): `docs/superpowers/specs/2026-09-06-crossfate-design.md`
 - noindex 설정(세 파일 모두 `robots: { index: false, follow: false }`):
   - `apps/web/app/[locale]/result/[id]/page.tsx`
