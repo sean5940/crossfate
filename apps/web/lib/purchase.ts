@@ -12,15 +12,13 @@
  * 구매 기록을 어디에 두는지는 `lib/db` 가 정한다.
  */
 
-import { getCloudflareContext } from "@opennextjs/cloudflare";
-
-import { DEFAULT_LOCALE, findProduct, type ProductId } from "@crossfate/narrate";
+import type { ProductId } from "@crossfate/narrate";
 
 import { store } from "./db";
-import { resolvePaymentConfig, type PaymentConfig, type PaymentEnv } from "./payment/config";
-import { fetchPayment } from "./payment/portoneClient";
-import { settlePayment } from "./payment/settle";
-import { encodeCustomData, verifyPayment } from "./payment/verify";
+import type { PaymentConfig } from "./payment/config";
+import { confirmPortonePayment, type ConfirmResult } from "./payment/confirm";
+import { readPaymentConfig } from "./payment/env";
+import { encodeCustomData } from "./payment/verify";
 
 export type { Purchase } from "./db";
 
@@ -60,7 +58,7 @@ export type PrepareResult =
   | { ok: true; mode: "window"; checkout: PaymentCheckout }
   | { ok: false };
 
-export type ConfirmResult = { ok: true } | { ok: false; retryable: boolean };
+export type { ConfirmResult };
 
 /**
  * 결제 어댑터.
@@ -106,7 +104,7 @@ const devAdapter: PaymentAdapter = {
   },
 };
 
-/** 포트원 값이 일부만 있을 때. 개발용으로 물러서지 않고 모든 결제를 거절한다. */
+/** 포트원 값이 없거나 일부만 있을 때(개발용을 명시한 경우 제외). 개발용으로 물러서지 않고 모든 결제를 거절한다. */
 const blockedAdapter: PaymentAdapter = {
   live: true,
   notice: null,
@@ -137,54 +135,17 @@ function portoneAdapter(config: Extract<PaymentConfig, { mode: "portone" }>): Pa
       };
     },
     async confirm({ productId, targetId, paymentId }) {
-      if (!paymentId) return { ok: false, retryable: false };
-      const fetched = await fetchPayment(paymentId, config.apiSecret);
-      if (!fetched.ok) return { ok: false, retryable: fetched.retryable };
-
-      const verified = verifyPayment(fetched.payment, {
-        paymentId,
-        priceOf: (id) => findProduct(id, DEFAULT_LOCALE)?.price,
-        channelType: config.channelType,
-        expected: { productId, targetId },
+      return confirmPortonePayment({
+        config,
+        store: store(),
+        request: { productId, targetId, paymentId },
       });
-      if (!verified.ok) {
-        console.error(`[payment] 결제 확인 거절 ${paymentId}: ${verified.code}`);
-        return { ok: false, retryable: false };
-      }
-
-      const settled = await settlePayment(store(), verified.record);
-      if (!settled.ok) {
-        console.error(`[payment] 결제 기록 거절 ${paymentId}: ${settled.code}`);
-        return { ok: false, retryable: false };
-      }
-      return { ok: true };
     },
   };
 }
 
-/**
- * 비밀값을 읽는다. Worker 에서는 바인딩을, Worker 밖(로컬 `next dev`)에서는
- * 환경 변수를 본다. `lib/ownership.ts` 가 같은 방식이다.
- */
-function readPaymentEnv(): PaymentEnv {
-  let bound: PaymentEnv = {};
-  try {
-    bound = getCloudflareContext().env as PaymentEnv;
-  } catch {
-    // Worker 밖이다. 아래 환경 변수를 본다.
-  }
-  const pick = (name: keyof PaymentEnv) => bound[name] || process.env[name];
-  return {
-    PORTONE_API_SECRET: pick("PORTONE_API_SECRET"),
-    PORTONE_WEBHOOK_SECRET: pick("PORTONE_WEBHOOK_SECRET"),
-    PORTONE_STORE_ID: pick("PORTONE_STORE_ID"),
-    PORTONE_CHANNEL_KEY: pick("PORTONE_CHANNEL_KEY"),
-    PORTONE_CHANNEL_TYPE: pick("PORTONE_CHANNEL_TYPE"),
-  };
-}
-
 export function paymentAdapter(): PaymentAdapter {
-  const config = resolvePaymentConfig(readPaymentEnv());
+  const config = readPaymentConfig();
   if (config.mode === "portone") return portoneAdapter(config);
   if (config.mode === "misconfigured") return blockedAdapter;
   return devAdapter;

@@ -66,6 +66,43 @@ export async function verifyWebhookSignature(
   return false;
 }
 
+/** 웹훅 본문의 상한(바이트). 포트원 웹훅은 수백 바이트라 넉넉하다. */
+export const WEBHOOK_BODY_LIMIT = 64 * 1024;
+
+/**
+ * 본문을 글자로 읽되 `limit` 바이트를 넘으면 읽기를 멈추고 null 을 낸다.
+ *
+ * 서명 검증은 본문 전체를 HMAC 에 넣으므로, 크기를 먼저 막지 않으면 서명 없는 요청이
+ * 메모리와 CPU 를 쓰게 만든다. Content-Length 는 속일 수 있어 읽는 동안에도 센다.
+ */
+export async function readLimitedBody(request: Request, limit: number): Promise<string | null> {
+  const declared = Number(request.headers.get("content-length"));
+  if (Number.isFinite(declared) && declared > limit) return null;
+  if (!request.body) return "";
+
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let received = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    received += value.byteLength;
+    if (received > limit) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+
+  const joined = new Uint8Array(received);
+  let offset = 0;
+  for (const chunk of chunks) {
+    joined.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(joined);
+}
+
 /**
  * 결제 완료 웹훅이면 확인할 결제 아이디를 낸다. 본문은 믿지 않고 아이디만 쓴다.
  * 그 밖의 type 이나 모양은 null 이고 호출한 쪽이 200 으로 넘긴다.

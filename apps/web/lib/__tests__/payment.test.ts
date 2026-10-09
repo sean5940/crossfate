@@ -16,9 +16,9 @@ function paid(over: Partial<PortonePayment> = {}): PortonePayment {
     id: "pay-1",
     status: "PAID",
     transactionId: "tx-1",
-    amount: { total: PRICE },
+    amount: { total: PRICE, paid: PRICE, cancelled: 0 },
     currency: "KRW",
-    channel: { type: "LIVE" },
+    channel: { type: "LIVE", key: "channel-1" },
     customData: encodeCustomData("luck-deep", "abc"),
     paidAt: "2026-10-08T03:00:00Z",
     ...over,
@@ -30,6 +30,7 @@ function ctx(over: Partial<VerifyContext> = {}): VerifyContext {
     paymentId: "pay-1",
     priceOf: () => PRICE,
     channelType: "LIVE",
+    channelKey: "channel-1",
     ...over,
   };
 }
@@ -53,14 +54,50 @@ describe("결제 확인 판정", () => {
   });
 
   it("금액이 상품 가격보다 1원이라도 적거나 많으면 amount 로 거절한다", () => {
-    expect(verifyPayment(paid({ amount: { total: PRICE - 1 } }), ctx())).toEqual({
+    const amountOf = (n: number) => ({ total: n, paid: n, cancelled: 0 });
+    expect(verifyPayment(paid({ amount: amountOf(PRICE - 1) }), ctx())).toEqual({
       ok: false,
       code: "amount",
     });
-    expect(verifyPayment(paid({ amount: { total: PRICE + 1 } }), ctx())).toEqual({
+    expect(verifyPayment(paid({ amount: amountOf(PRICE + 1) }), ctx())).toEqual({
       ok: false,
       code: "amount",
     });
+  });
+
+  // 쿠폰·포인트로 total 은 1,000원이지만 실제로 낸 돈(paid)은 적은 결제다.
+  it("총액은 상품 가격이지만 실제 결제 금액이 그보다 적으면 amount 로 거절한다", () => {
+    const discounted = paid({ amount: { total: PRICE, paid: 1, cancelled: 0 } });
+    expect(verifyPayment(discounted, ctx())).toEqual({ ok: false, code: "amount" });
+  });
+
+  it("실제 결제 금액이 상품 가격과 같아도 총액이 다르면 amount 로 거절한다", () => {
+    const odd = paid({ amount: { total: PRICE + 500, paid: PRICE, cancelled: 0 } });
+    expect(verifyPayment(odd, ctx())).toEqual({ ok: false, code: "amount" });
+  });
+
+  it("조회 응답에 실제 결제 금액이 없으면 amount 로 거절한다", () => {
+    const noPaid = paid({ amount: { total: PRICE, cancelled: 0 } });
+    expect(verifyPayment(noPaid, ctx())).toEqual({ ok: false, code: "amount" });
+  });
+
+  // 결제 뒤 환불로 취소된 금액이 있는 결제는 리포트를 열 근거가 못 된다.
+  it("취소된 금액이 1원이라도 있으면 amount 로 거절한다", () => {
+    const refunded = paid({ amount: { total: PRICE, paid: PRICE, cancelled: 1 } });
+    expect(verifyPayment(refunded, ctx())).toEqual({ ok: false, code: "amount" });
+  });
+
+  it("조회 응답에 취소 금액 필드가 없으면 amount 로 거절한다", () => {
+    const noCancelled = paid({ amount: { total: PRICE, paid: PRICE } });
+    expect(verifyPayment(noCancelled, ctx())).toEqual({ ok: false, code: "amount" });
+  });
+
+  // 같은 상점의 다른 채널로 낸 결제 아이디를 들고 와도 우리 채널의 결제가 아니다.
+  it("결제 채널 키가 설정한 키와 다르거나 없으면 channel 로 거절한다", () => {
+    const other = paid({ channel: { type: "LIVE", key: "channel-2" } });
+    expect(verifyPayment(other, ctx())).toEqual({ ok: false, code: "channel" });
+    const noKey = paid({ channel: { type: "LIVE" } });
+    expect(verifyPayment(noKey, ctx())).toEqual({ ok: false, code: "channel" });
   });
 
   it("조회 응답에 금액이 없으면 amount 로 거절한다", () => {
@@ -98,7 +135,7 @@ describe("결제 확인 판정", () => {
   });
 
   it("테스트 채널 결제는 운영 기대에서 channel 로 거절하고 테스트 기대에서는 받는다", () => {
-    const testPayment = paid({ channel: { type: "TEST" } });
+    const testPayment = paid({ channel: { type: "TEST", key: "channel-1" } });
     expect(verifyPayment(testPayment, ctx())).toEqual({ ok: false, code: "channel" });
     expect(verifyPayment(testPayment, ctx({ channelType: "TEST" })).ok).toBe(true);
   });
@@ -130,9 +167,9 @@ describe("결제 확인 판정", () => {
       id: "pay-2",
       status: "READY",
       customData: null,
-      channel: { type: "TEST" },
+      channel: { type: "TEST", key: "channel-1" },
       currency: "USD",
-      amount: { total: 1 },
+      amount: { total: 1, paid: 1, cancelled: 0 },
     });
     expect(verifyPayment(bad, ctx())).toEqual({ ok: false, code: "payment_id" });
     expect(verifyPayment({ ...bad, id: "pay-1" }, ctx())).toEqual({
@@ -148,12 +185,13 @@ describe("결제 확인 판정", () => {
       verifyPayment(withCustom, ctx({ expected: { productId: "luck-deep", targetId: "x" } })),
     ).toEqual({ ok: false, code: "target" });
     expect(verifyPayment(withCustom, ctx())).toEqual({ ok: false, code: "channel" });
-    expect(verifyPayment({ ...withCustom, channel: { type: "LIVE" } }, ctx())).toEqual({
+    const liveChannel = { type: "LIVE", key: "channel-1" };
+    expect(verifyPayment({ ...withCustom, channel: liveChannel }, ctx())).toEqual({
       ok: false,
       code: "currency",
     });
     expect(
-      verifyPayment({ ...withCustom, channel: { type: "LIVE" }, currency: "KRW" }, ctx()),
+      verifyPayment({ ...withCustom, channel: liveChannel, currency: "KRW" }, ctx()),
     ).toEqual({ ok: false, code: "amount" });
   });
 });
@@ -174,7 +212,13 @@ function fakeStore(initial?: Row) {
     },
     async recordPurchase(productId, targetId, transactionId, settled, payment) {
       calls.push([productId, targetId, transactionId, settled, payment]);
-      rows.set(`${productId}:${targetId}`, { settled, paymentId: payment?.paymentId ?? null });
+      const key = `${productId}:${targetId}`;
+      const current = rows.get(key);
+      // 실제 저장소처럼 이미 결제가 붙은 행은 덮지 않고 그 행을 돌려준다.
+      if (current?.paymentId) return current;
+      const row = { settled, paymentId: payment?.paymentId ?? null };
+      rows.set(key, row);
+      return row;
     },
   };
   return { store, rows, calls };
@@ -229,5 +273,47 @@ describe("결제 기록 멱등", () => {
     expect(r).toEqual({ ok: false, code: "duplicate_payment" });
     expect(calls.length).toBe(0);
     expect(rows.get("luck-deep:abc")?.paymentId).toBe("pay-0");
+  });
+
+  // 두 요청이 모두 "기록 없음" 을 읽은 뒤 저장하는 경쟁이다. 늦게 저장한 쪽은 덮지 못한다.
+  it("조회 때는 비어 있었지만 저장 직전에 다른 결제가 붙었으면 duplicate_payment 를 낸다", async () => {
+    const { store, rows } = fakeStore();
+    const racing: SettleStore = {
+      findPurchase: async () => null,
+      recordPurchase: async (...args) => {
+        rows.set("luck-deep:abc", { settled: true, paymentId: "pay-0" });
+        return store.recordPurchase(...args);
+      },
+    };
+
+    const r = await settlePayment(racing, recordOf({ paymentId: "pay-9" }));
+
+    expect(r).toEqual({ ok: false, code: "duplicate_payment" });
+    expect(rows.get("luck-deep:abc")?.paymentId).toBe("pay-0");
+  });
+
+  it("저장소가 이 결제 아이디는 다른 대상에 이미 쓰였다고 알리면 duplicate_payment 를 낸다", async () => {
+    const used: SettleStore = {
+      findPurchase: async () => null,
+      recordPurchase: async () => null,
+    };
+
+    expect(await settlePayment(used, recordOf())).toEqual({
+      ok: false,
+      code: "duplicate_payment",
+    });
+  });
+
+  it("서로 다른 두 결제가 같은 대상에 동시에 들어오면 하나만 기록되고 하나는 duplicate_payment 를 낸다", async () => {
+    const { store, rows } = fakeStore();
+
+    const results = await Promise.all([
+      settlePayment(store, recordOf({ paymentId: "pay-1" })),
+      settlePayment(store, recordOf({ paymentId: "pay-2" })),
+    ]);
+
+    expect(results.filter((r) => r.ok)).toHaveLength(1);
+    expect(results.filter((r) => !r.ok)).toEqual([{ ok: false, code: "duplicate_payment" }]);
+    expect(rows.size).toBe(1);
   });
 });

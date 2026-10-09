@@ -13,9 +13,9 @@ export interface PortonePayment {
   id?: string;
   status?: string;
   transactionId?: string;
-  amount?: { total?: number };
+  amount?: { total?: number; paid?: number; cancelled?: number };
   currency?: string;
-  channel?: { type?: string };
+  channel?: { type?: string; key?: string };
   /** 결제 요청 때 실어 보낸 JSON 문자열. */
   customData?: string | null;
   paidAt?: string;
@@ -27,6 +27,8 @@ export interface VerifyContext {
   priceOf(productId: ProductId): number | undefined;
   /** 기록을 받아들일 채널 종류. 운영은 LIVE 다. */
   channelType: "LIVE" | "TEST";
+  /** 결제창에 실어 보낸 채널 키. 다른 채널로 낸 결제는 받지 않는다. */
+  channelKey: string;
   /** 브라우저가 말한 상품과 대상. 웹훅 경로에서는 없다. */
   expected?: { productId: ProductId; targetId: string };
 }
@@ -91,10 +93,19 @@ export function verifyPayment(payment: PortonePayment, ctx: VerifyContext): Veri
   }
 
   if (payment.channel?.type !== ctx.channelType) return { ok: false, code: "channel" };
+  if (payment.channel?.key !== ctx.channelKey) return { ok: false, code: "channel" };
   if (payment.currency !== "KRW") return { ok: false, code: "currency" };
 
+  // 총액(total)만 보면 쿠폰·포인트로 덜 낸 결제나 이미 취소된 결제도 통과한다.
+  // 실제로 낸 돈(paid)이 상품 가격이고 취소된 금액이 0 이어야 한다. 필드가 없으면 거절한다.
   const total = payment.amount?.total;
-  if (total === undefined || total !== ctx.priceOf(custom.productId)) {
+  const price = ctx.priceOf(custom.productId);
+  if (
+    total === undefined ||
+    total !== price ||
+    payment.amount?.paid !== price ||
+    payment.amount?.cancelled !== 0
+  ) {
     return { ok: false, code: "amount" };
   }
 

@@ -45,9 +45,9 @@ function paidBody(over: Record<string, unknown> = {}) {
     id: "pay-1",
     status: "PAID",
     transactionId: "tx-1",
-    amount: { total: 1000 },
+    amount: { total: 1000, paid: 1000, cancelled: 0 },
     currency: "KRW",
-    channel: { type: "LIVE" },
+    channel: { type: "LIVE", key: "channel" },
     customData: encodeCustomData("luck-deep", "abc"),
     paidAt: "2026-10-08T03:00:00Z",
     ...over,
@@ -63,7 +63,9 @@ function fakeStore() {
   const store: SettleStore = {
     findPurchase: async () => rows[0] ?? null,
     recordPurchase: vi.fn(async (_p, _t, _tx, settled, payment) => {
-      rows[0] = { paymentId: payment?.paymentId ?? null, settled };
+      const row = { paymentId: payment?.paymentId ?? null, settled };
+      rows[0] = row;
+      return row;
     }),
   };
   return { store, rows };
@@ -121,9 +123,31 @@ describe("웹훅 처리 결과의 응답 코드", () => {
     expect(await run({ fetchImpl: fakeFetch(404) })).toBe(200);
   });
 
+  // API 비밀을 바꾸는 중이거나 포트원이 잠시 막은 때다. 200 으로 넘기면 진짜 결제가 영영 안 열린다.
+  it.each([401, 403, 408, 429])(
+    "결제 조회가 %i 로 실패하면 나중에 나을 수 있으니 포트원이 다시 보내도록 500 을 낸다",
+    async (status) => {
+      const { store, rows } = fakeStore();
+      expect(await run({ fetchImpl: fakeFetch(status), store })).toBe(500);
+      expect(rows).toHaveLength(0);
+    },
+  );
+
+  it("결제 조회 응답이 JSON 이 아니면 다시 보내도 소용없으니 200 을 낸다", async () => {
+    const broken = vi.fn(async () => new Response("<html>", { status: 200 })) as unknown as typeof fetch;
+    expect(await run({ fetchImpl: broken })).toBe(200);
+  });
+
   it("금액이 다른 결제는 기록하지 않고 200 을 낸다", async () => {
     const { store, rows } = fakeStore();
-    const fetchImpl = fakeFetch(200, paidBody({ amount: { total: 999 } }));
+    const fetchImpl = fakeFetch(200, paidBody({ amount: { total: 999, paid: 999, cancelled: 0 } }));
+    expect(await run({ fetchImpl, store })).toBe(200);
+    expect(rows).toHaveLength(0);
+  });
+
+  it("다른 채널로 낸 결제는 기록하지 않고 200 을 낸다", async () => {
+    const { store, rows } = fakeStore();
+    const fetchImpl = fakeFetch(200, paidBody({ channel: { type: "LIVE", key: "other-channel" } }));
     expect(await run({ fetchImpl, store })).toBe(200);
     expect(rows).toHaveLength(0);
   });

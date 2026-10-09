@@ -120,16 +120,18 @@ describe("결제 조회 클라이언트", () => {
     ]);
   });
 
-  it("404 와 그 밖의 4xx 는 다시 시도하지 않는다", async () => {
-    for (const status of [404, 401]) {
+  it("404 와 그 밖의 다시 보내도 소용없는 4xx 는 다시 시도하지 않는다", async () => {
+    for (const status of [404, 400, 422]) {
       const { impl } = fakeFetch(() => new Response("{}", { status }));
       expect(await fetchPayment("p", "s", impl)).toEqual({ ok: false, retryable: false });
     }
   });
 
-  it("5xx 와 네트워크 오류는 다시 시도할 수 있다", async () => {
-    const server = fakeFetch(() => new Response("{}", { status: 503 }));
-    expect(await fetchPayment("p", "s", server.impl)).toEqual({ ok: false, retryable: true });
+  it("5xx 와 네트워크 오류와 401·403·408·429 는 다시 시도할 수 있다", async () => {
+    for (const status of [503, 401, 403, 408, 429]) {
+      const server = fakeFetch(() => new Response("{}", { status }));
+      expect(await fetchPayment("p", "s", server.impl)).toEqual({ ok: false, retryable: true });
+    }
     const network = fakeFetch(() => {
       throw new TypeError("network");
     });

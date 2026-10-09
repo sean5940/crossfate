@@ -9,8 +9,9 @@ import { isEnabledLocale, localePath } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import { grantOwnership, isOwner, revokeOwnership } from "@/lib/ownership";
 import { checkAge, errorFieldOf, parseBirthFields, type ErrorField, type ParseResult } from "@/lib/parse";
+import { targetExists } from "@/lib/payment/confirm";
 import { isUnlocked, paymentAdapter, type PaymentCheckout } from "@/lib/purchase";
-import { deleteReading, saveMatch, saveReading } from "@/lib/store";
+import { deleteReading, getMatch, getReading, saveMatch, saveReading } from "@/lib/store";
 
 export interface FormState {
   error?: string;
@@ -99,7 +100,8 @@ export async function deleteMyReading(
 /**
  * 유료 리포트를 연다.
  *
- * 포트원 값이 없으면 개발용 어댑터가 돈을 받지 않고 연다. 그 사실은 어댑터가
+ * 로컬 `next dev` 처럼 포트원 값이 없는 개발 환경(Worker 에서는 `PAYMENT_MODE=dev` 를
+ * 명시한 때만)에서는 개발용 어댑터가 돈을 받지 않고 연다. 그 사실은 어댑터가
  * 알려주고, 구매 기록에도 실제 결제가 아니었음을 남긴다. 포트원이 켜져 있으면
  * 결제창을 열 값만 돌려주고, 기록은 결제를 확인한 뒤에 한다(`confirmPayment`).
  */
@@ -119,6 +121,11 @@ export async function unlockReport(
   // 막아 두지만 요청을 직접 보내는 경우까지 여기서 막는다.
   if (formData.get("consent") !== "on") {
     return { error: getMessages(locale).ui.errors.needConsent };
+  }
+
+  // 없는 결과·궁합의 구매 기록이나 결제창이 만들어지지 않게 한다.
+  if (!(await targetExists({ getReading, getMatch }, product.id, targetId))) {
+    return { error: getMessages(locale).ui.errors.badProduct };
   }
 
   if (await isUnlocked(product.id, targetId)) {
@@ -147,6 +154,7 @@ export async function unlockReport(
  * 결제창을 거친 결제를 서버가 포트원에 다시 물어 확인하고 구매로 기록한다.
  *
  * 브라우저가 알려 준 결제 아이디만 쓰고, 금액과 상태는 서버가 조회해서 판정한다.
+ * 결제 아이디 모양과 대상 존재 확인은 어댑터의 `confirm` 이 포트원을 부르기 전에 한다.
  */
 export async function confirmPayment(input: {
   paymentId: string;
