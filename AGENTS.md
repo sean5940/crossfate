@@ -19,7 +19,7 @@
 - ai-config가 있는 환경: clone 후 `ai-config init-project` 실행 → hook·설정 재생성 + qmd 인덱스 등록.
 - ai-config가 없는 환경(CI 등): 위 설정 없이도 빌드/실행은 정상, hook 자동화만 비활성.
 - 의존성: `corepack pnpm install`. 시스템 pnpm 이 6.x 이하면 workspace 가 붙지 않으므로 `corepack prepare pnpm@10.15.0 --activate` 뒤 `corepack pnpm` 으로 부른다.
-- Node 버전: TBD — `.nvmrc`·`engines` 필드가 없다. 실제로 쓰는 버전을 확인해 적어야 한다(`@types/node` 는 20.x).
+- Node 버전: 22 계열. 루트 `.nvmrc`(`22`)와 `package.json` 의 `engines.node`(`>=22 <23`)가 고정한다. `nvm use` 가 `.nvmrc` 를 읽는다. `engine-strict` 를 켜지 않아 범위 밖 Node 로 설치하면 pnpm 이 경고만 내고 설치는 이어 간다. `@types/node` 는 아직 20.x 다.
 - `.mcp.json` 은 접근 토큰이 들어가므로 올리지 않는다(`.gitignore` 에 이미 있음).
 
 ## 핵심 결정 (ADR)
@@ -99,7 +99,7 @@
 ### 검증
 
 - `corepack pnpm test` — 전체 단위 테스트(루트 `vitest run`, 설정 파일 없이 모든 `*.test.ts`)
-- `corepack pnpm --filter @crossfate/web lint` — ESLint(Next core-web-vitals + typescript). 현재 통과 여부: TBD — 돌려서 확인해야 한다.
+- `corepack pnpm --filter @crossfate/web lint` — ESLint(Next core-web-vitals + typescript). 2026-10-09 기준 오류 0 경고 2(`app/[locale]/layout.tsx` 의 `no-page-custom-font`, `components/TypeArt.tsx` 의 `no-img-element`)다. `--max-warnings` 가 없어 경고가 있어도 통과한다.
 - `corepack pnpm build` — Next 프로덕션 빌드
 - 연기 테스트: `corepack pnpm dev` 를 띄운 뒤 `node scripts/smoke.mjs http://localhost:3000`. 주소를 빼면 `http://localhost:4310` 을 보므로 주소를 꼭 넘긴다. 서버 액션은 curl 로 재현되지 않아 브라우저 흐름은 이 스크립트로만 본다.
 - 저장소·런타임·정적 자산을 건드렸으면 workerd 프리뷰(`cd apps/web && corepack pnpm cf:preview`)에서도 연기 테스트를 돌린다. 프리뷰는 `http://localhost:8787` 에 뜨고 `node scripts/smoke.mjs http://localhost:8787` 로 본다(81/81 통과 확인). `cf:preview` 는 `--local-upstream localhost:8787` 을 고정한다. 빼면 프리뷰의 자기 주소 fetch 가 운영 도메인(`crossfate.app`)으로 나간다.

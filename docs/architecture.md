@@ -32,7 +32,7 @@ superseded-by: null
   - vitest 3.2.7, playwright 1.63.0(연기 테스트), sharp 0.35.4(그림 스크립트)
   - @opennextjs/cloudflare 1.20.6, wrangler 4.139.0
   - eslint 9.39.5, eslint-config-next 16.3.4
-  - Node: TBD — `.nvmrc`·`engines` 가 없어 버전이 고정돼 있지 않다. 실제로 쓰는 버전을 확인해야 한다(`@types/node` 는 20.19.43).
+  - Node 22(루트 `.nvmrc` 의 `22`, `package.json` 의 `engines.node` `>=22 <23`). Node 를 올릴 때는 이 둘과 AGENTS.md 「환경 설정」의 Node 줄을 함께 고친다. `@types/node` 는 20.19.43 이다.
 - 설계 스펙 10.1 이 적은 shadcn/ui 는 의존성에 없다.
 
 ## 2. 글로벌 기본값 오버라이드
