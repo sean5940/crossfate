@@ -67,6 +67,8 @@ export async function processWebhook(input: WebhookInput): Promise<number> {
 
   const payload = parseWebhookPayload(rawBody);
   if (!payload) return 200;
+  // 결제 완료가 아닌 웹훅은 아직 조회하지 않는다.
+  if (payload.kind !== "paid") return 200;
   const { paymentId } = payload;
 
   const fetched = await fetchPayment(paymentId, config.apiSecret, input.fetchImpl);

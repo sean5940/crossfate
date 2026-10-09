@@ -87,15 +87,33 @@ describe("웹훅 서명 검증", () => {
 });
 
 describe("웹훅 본문 읽기", () => {
-  it("결제 완료 웹훅에서 결제 아이디를 꺼낸다", () => {
-    expect(parseWebhookPayload(BODY)).toEqual({ paymentId: "pay-1" });
+  it("결제 완료 웹훅에서 paid 종류와 결제 아이디를 꺼낸다", () => {
+    expect(parseWebhookPayload(BODY)).toEqual({ kind: "paid", paymentId: "pay-1" });
   });
 
-  it("결제 완료가 아닌 type 과 깨진 본문은 null 이다", () => {
-    expect(parseWebhookPayload(JSON.stringify({ type: "Transaction.Cancelled", data: { paymentId: "p" } }))).toBeNull();
+  // 취소와 부분 취소를 한 종류로 합치면 호출한 쪽이 둘을 구분하지 못한다. type 마다 종류를 따로 낸다.
+  it.each([
+    ["Transaction.Cancelled", "cancelled"],
+    ["Transaction.PartialCancelled", "partial_cancelled"],
+  ] as const)("%s 웹훅에서 %s 종류와 결제 아이디를 꺼낸다", (type, kind) => {
+    const body = JSON.stringify({ type, data: { paymentId: "pay-1" } });
+    expect(parseWebhookPayload(body)).toEqual({ kind, paymentId: "pay-1" });
+  });
+
+  // 취소 type 을 받게 된 뒤에도 그 밖의 type 은 조회하지 않고 null 로 넘겨야 한다.
+  it("알 수 없는 type 과 깨진 본문은 null 이다", () => {
+    expect(parseWebhookPayload(JSON.stringify({ type: "Transaction.Ready", data: { paymentId: "p" } }))).toBeNull();
     expect(parseWebhookPayload(JSON.stringify({ type: "Transaction.Paid", data: {} }))).toBeNull();
     expect(parseWebhookPayload("not json")).toBeNull();
   });
+
+  // 결제 아이디가 빈 문자열이면 조회 주소가 `/payments/` 가 되므로 어느 종류든 null 이어야 한다.
+  it.each(["Transaction.Paid", "Transaction.Cancelled", "Transaction.PartialCancelled"])(
+    "%s 웹훅의 결제 아이디가 빈 문자열이면 null 이다",
+    (type) => {
+      expect(parseWebhookPayload(JSON.stringify({ type, data: { paymentId: "" } }))).toBeNull();
+    },
+  );
 });
 
 describe("결제 조회 클라이언트", () => {
