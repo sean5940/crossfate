@@ -114,6 +114,14 @@ export interface LegalSection {
   paragraphs: string[];
 }
 
+/** 바뀌기 전에 적용하던 판. 문서 본문과 같은 모양이고 제목으로 어느 때 판인지 밝힌다. */
+export interface LegalVersion {
+  title: string;
+  updatedAt: string;
+  intro: string;
+  sections: LegalSection[];
+}
+
 export interface LegalDocument {
   slug: string;
   title: string;
@@ -121,6 +129,10 @@ export interface LegalDocument {
   updatedAt: string;
   intro: string;
   sections: LegalSection[];
+  /** 이전 판을 여는 링크 문구. previous 가 있는 문서만 갖는다. */
+  previousLabel?: string;
+  /** 바뀌기 전 판들. 최신순이다. */
+  previous?: LegalVersion[];
 }
 
 /**
@@ -176,12 +188,18 @@ export function editionFor(locale: Locale, visitorCountry?: string | null): Lega
  */
 export function legalDocs(locale: Locale, visitorCountry?: string | null): LegalDocument[] {
   const prices = productList(locale).map((p) => `${p.name} ${p.priceLabel}`).join(", ");
-  return (editionFor(locale, visitorCountry)?.docs ?? []).map((doc) => ({
-    ...doc,
-    sections: doc.sections.map((s) => ({
+  const fill = (sections: LegalSection[]) =>
+    sections.map((s) => ({
       ...s,
       paragraphs: s.paragraphs.map((p) => fmt(p, { prices, email: CONTACT_EMAIL })),
-    })),
+    }));
+  return (editionFor(locale, visitorCountry)?.docs ?? []).map((doc) => ({
+    ...doc,
+    sections: fill(doc.sections),
+    // 이전 판 본문에도 같은 자리 표시가 있다. 이전 판이 없는 문서에는 previous 를 만들지 않는다
+    ...(doc.previous && {
+      previous: doc.previous.map((v) => ({ ...v, sections: fill(v.sections) })),
+    }),
   }));
 }
 

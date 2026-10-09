@@ -51,7 +51,8 @@ describe("약관 판", () => {
         expect(LEGAL_SLUGS as readonly string[]).toContain(doc.slug);
         expect(doc.title && doc.intro && doc.updatedAt).toBeTruthy();
         expect(doc.sections.length).toBeGreaterThan(0);
-        for (const s of doc.sections) {
+        // 이전 판 본문도 같은 자리 표시만 쓴다
+        for (const s of [...doc.sections, ...(doc.previous ?? []).flatMap((v) => v.sections)]) {
           expect(s.heading).toBeTruthy();
           for (const p of s.paragraphs) {
             // 코드가 채우는 자리 표시는 {email} 과 {prices} 뿐이다.
@@ -84,6 +85,33 @@ describe("약관 판", () => {
     expect(cookies.paragraphs).not.toContain("분석 도구나 광고용 쿠키는 쓰지 않습니다.");
     // 비컨 토큰이 들어가면 이 날짜 뒤로 방문 통계를 모은다.
     expect(privacy.updatedAt).toBe("2026-10-09");
+  });
+});
+
+describe("바뀌기 전 약관", () => {
+  it.each([
+    ["이용약관", "terms"],
+    ["취소·환불 정책", "refund"],
+  ])("%s 의 이전 판 본문에는 문의 메일이 채워지고 자리 표시가 남지 않는다", (_, slug) => {
+    const previous = legalDocs("ko").find((d) => d.slug === slug)!.previous!;
+    const text = previous.flatMap((v) => v.sections.flatMap((s) => s.paragraphs)).join(" ");
+    expect(text).toContain(CONTACT_EMAIL);
+    expect(text).not.toMatch(/[{}]/);
+  });
+
+  it("이용약관의 이전 판은 결제 수단이 연결되기 전 2026년 9월 25일 본문이다", () => {
+    const previous = legalDocs("ko").find((d) => d.slug === "terms")!.previous![0]!;
+    const text = previous.sections.flatMap((s) => s.paragraphs).join(" ");
+    expect(previous.updatedAt).toBe("2026-09-25");
+    expect(text).toContain("이 약관은 2026년 9월 25일부터 적용합니다.");
+    expect(text).toContain("결제 수단이 연결되기 전까지는");
+  });
+
+  it("환불 정책의 이전 판은 결제 수단이 연결되지 않아 요금을 받지 않던 2026년 9월 25일 본문이다", () => {
+    const previous = legalDocs("ko").find((d) => d.slug === "refund")!.previous![0]!;
+    const text = previous.sections.flatMap((s) => s.paragraphs).join(" ");
+    expect(previous.updatedAt).toBe("2026-09-25");
+    expect(text).toContain("지금은 결제 수단이 연결되지 않아");
   });
 });
 
