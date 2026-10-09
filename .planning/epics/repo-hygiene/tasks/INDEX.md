@@ -33,9 +33,9 @@ python3 ~/.ai-config/scripts/task_index_sync.py verify repo-hygiene   # 어긋�
 
 | Task | 제목 | 상태 | 의존성 | 검증 항목 수 |
 |---|---|---|---|---|
-| [TASK-1](./TASK-1.md) | Node 버전을 고정하고 문서의 TBD 값(Node·린트·프리뷰 주소)을 채운다 | todo | _N/A_ | 3 |
-| [TASK-2](./TASK-2.md) | main 에 푸시하거나 PR 을 올리면 GitHub Actions 가 테스트·타입 검사·린트를 돌린다 | todo | TASK-1 | 3 |
-| [TASK-3](./TASK-3.md) | 핵심 결정을 docs/adr 로 옮기고 supabase 잔재를 지운다 | todo | TASK-1 | 3 |
+| [TASK-1](./TASK-1.md) | Node 버전을 고정하고 문서의 TBD 값(Node·린트·프리뷰 주소)을 채운다 | done | _N/A_ | 3 |
+| [TASK-2](./TASK-2.md) | main 에 푸시하거나 PR 을 올리면 GitHub Actions 가 테스트·타입 검사·린트를 돌린다 | done | TASK-1 | 3 |
+| [TASK-3](./TASK-3.md) | 핵심 결정을 docs/adr 로 옮기고 supabase 잔재를 지운다 | done | TASK-1 | 3 |
 
 ## 3. 실행 순서
 
