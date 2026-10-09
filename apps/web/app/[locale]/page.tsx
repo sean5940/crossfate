@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { connection } from "next/server";
 
+import { NoticeBanner } from "@/components/NoticeBanner";
 import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { pageContext } from "@/i18n/server";
 import { faqJsonLd, getFaq } from "@/lib/faq";
+import { termsNotice } from "@/lib/legal";
 import { systemGuides } from "@/lib/systemGuide";
 
 type Params = { params: Promise<{ locale: string }> };
@@ -23,7 +26,13 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 }
 
 export default async function Home({ params }: Params) {
+  /**
+   * 개정 공지는 서버 시계로 켜고 끈다. 이 페이지가 빌드 때 정적으로 굳으면 배포 시점의
+   * 판정이 남아 배너가 끝내 안 뜨거나 안 내려간다. 요청 시각으로 그리라고 명시한다.
+   */
+  await connection();
   const { locale, ui } = await pageContext(params);
+  const notice = termsNotice(locale, new Date());
   const t = ui.home;
   const href = (path: string) => localePath(locale, path);
 
@@ -40,6 +49,8 @@ export default async function Home({ params }: Params) {
 
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-col px-6 pt-16 sm:px-8 sm:pt-24">
+      <NoticeBanner notice={notice} />
+
       {/* 검색엔진이 문답을 그대로 읽을 수 있게 구조화해 둔다. */}
       <script
         type="application/ld+json"
