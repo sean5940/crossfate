@@ -19,7 +19,7 @@ export interface SettleStore {
     targetId: string,
     transactionId: string | null,
     settled: boolean,
-    payment?: { amount?: number; paymentId?: string },
+    payment?: { amount?: number; paymentId?: string; consentedAt?: string },
   ): Promise<{ paymentId: string | null } | null>;
 }
 
@@ -37,9 +37,14 @@ function logDuplicate(record: PaymentRecord): void {
   );
 }
 
+/**
+ * `consentedAt` 은 결제에 실려 온 서명된 동의 시각이다. 증거가 없으면 null 이다.
+ * 이때는 기록 호출 인자에서 키째 뺀다.
+ */
 export async function settlePayment(
   store: SettleStore,
   record: PaymentRecord,
+  consentedAt: string | null = null,
 ): Promise<SettleResult> {
   const existing = await store.findPurchase(record.productId, record.targetId);
 
@@ -57,7 +62,7 @@ export async function settlePayment(
     record.targetId,
     record.transactionId,
     true,
-    { amount: record.amount, paymentId: record.paymentId },
+    { amount: record.amount, paymentId: record.paymentId, ...(consentedAt ? { consentedAt } : {}) },
   );
   // 위 조회와 저장 사이에 다른 결제가 먼저 붙었을 수 있다. 저장소는 그 행을 덮지 않고
   // 돌려주므로, 실제 행이 내 결제인지 보고 아니면 중복으로 거절한다.
