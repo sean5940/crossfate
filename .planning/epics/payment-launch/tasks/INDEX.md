@@ -35,7 +35,7 @@ python3 ~/.ai-config/scripts/task_index_sync.py verify payment-launch   # 어긋
 |---|---|---|---|---|
 | [TASK-1](./TASK-1.md) | 사업자 정보를 넣으면 모든 화면 아래에 사업자 정보와 공정위 조회 링크가 나온다 | done | _N/A_ | 4 |
 | [TASK-2](./TASK-2.md) | D1 표 변경을 이관 파일로 운영에 반영하고 구매 기록에 금액·결제 아이디·환불 열을 더한다 | done | _N/A_ | 4 |
-| [TASK-3](./TASK-3.md) | 결제하기를 누르면 포트원 결제창이 열리고 결제가 확인되면 리포트와 계약 내용 화면이 나온다 | in_progress | TASK-1, TASK-2 | 5 |
+| [TASK-3](./TASK-3.md) | 결제하기를 누르면 포트원 결제창이 열리고 결제가 확인되면 리포트와 계약 내용 화면이 나온다 | done | TASK-1, TASK-2 | 5 |
 | [TASK-4](./TASK-4.md) | 운영자가 환불 스크립트를 돌리면 결제가 취소되고 구매 기록에 환불이 남으며 환불한 리포트는 다시 잠긴다 | todo | TASK-2 | 5 |
 | [TASK-5](./TASK-5.md) | 약관·처리방침·환불 정책을 실결제 기준으로 고치고 바뀌기 7일 전부터 첫 화면에 알린다 | todo | TASK-1 | 4 |
 | [TASK-6](./TASK-6.md) | 운영 준비를 마치고 실제 1,000원 결제부터 취소까지 한 번 통과한다 (사람 게이트) | blocked | TASK-3, TASK-4, TASK-5, TASK-7 | 5 |
@@ -44,6 +44,7 @@ python3 ~/.ai-config/scripts/task_index_sync.py verify payment-launch   # 어긋
 | [TASK-9](./TASK-9.md) | 결제 흐름·저장소·개발 서버·결제 보안 정책을 살아있는 문서에 맞춰 고친다 | todo | TASK-3, TASK-4, TASK-7, TASK-8 | 4 |
 | [TASK-10](./TASK-10.md) | 연기 테스트가 포트원 결제 모드를 알아보고 결제 단계를 건너뛴다 (우선순위 낮음) | todo | TASK-5 | 3 |
 | [TASK-11](./TASK-11.md) | 결제 확인 칸을 체크한 시각을 구매 행에 남겨 청약철회 동의 증빙으로 쓴다 (우선순위 낮음) | todo | TASK-7 | 3 |
+| [TASK-12](./TASK-12.md) | 성별을 고르지 않은 결과에서도 상세 리포트로 가는 길을 열고 입력 폼에서 미리 알린다 | todo | _N/A_ | 4 |
 
 ## 3. 실행 순서
 
@@ -64,7 +65,8 @@ TASK-6 [사람 게이트, blocked] (TASK-3, TASK-4, TASK-5, TASK-7)
 ```
 
 - 크리티컬 패스: TASK-2 → TASK-4 → TASK-7 → TASK-6. 단 TASK-6 은 사람 게이트라 TASK-3 모바일 확인, 가맹 승인, 약관 공지 7일이 실제 병목이다.
-- 무인 워커가 집을 수 있는 task: TASK-4, 5, 7, 8, 9, 10, 11. 사람 게이트는 TASK-6 하나(`status: blocked`).
+- TASK-12(성별 없는 결과의 상세 리포트 진입로)는 선행이 없고 결제 전환에 바로 닿아 우선순위가 높다.
+- 무인 워커가 집을 수 있는 task: TASK-4, 5, 7, 8, 9, 10, 11, 12. 사람 게이트는 TASK-6 하나(`status: blocked`).
 - 우선순위 낮음: TASK-10, TASK-11. 다른 task 가 모두 막혔을 때만 집는다.
 - TASK-1 은 PG 가맹 심사 전에 운영에 나가 있어야 한다. 값은 비운 채 먼저 만들고 등록증이 나오면 채워 배포한다.
 
