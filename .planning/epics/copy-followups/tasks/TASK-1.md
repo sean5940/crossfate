@@ -20,16 +20,17 @@ superseded-by: null
 ## 1. 목적
 
 - 연결되는 brief 능력 (Capability): C1, C5
-- 끝나면 사용자가 무엇을 할 수 있어야 하는가: 이용자는 인생 흐름과 10년 단위 흐름, 유료 인생 흐름 리포트에서 어린 시절 구간을 읽을 때 직함·연애·연봉 같은 어른의 일이 아니라 학교·가족·친구 장면을 읽는다.
+- 끝나면 사용자가 무엇을 할 수 있어야 하는가: 이용자는 10년 단위 흐름과 유료 인생 흐름 리포트에서 어린 시절 구간을 읽을 때 직함·연애·연봉 같은 어른의 일이 아니라 학교·가족·친구 장면을 읽는다.
 
 ## 2. 범위
 
 - 영향 모듈·디렉토리 (추정):
-  - `packages/narrate/src/fortune.ts` 의 `luckChapters`·`lifeChapters`, `premium/luckReport.ts` 의 구간 풀이 — 구간 끝 나이가 13 미만이면 어린 구간 문장을 고른다(brief Q1 권고).
+  - `packages/narrate/src/fortune.ts` 의 `luckChapters`, `premium/luckReport.ts` 의 구간 풀이 — 구간 끝 나이가 13 미만이면 어린 구간 문장을 고른다(brief Q1 권고).
+  - 어린 구간 제목은 `fortune.json` 십신별 새 키 `childHeadline`, 본문은 새 키 `childCopy` 에 둔다. 유료 리포트는 `luckReport.json` 십신별 새 키(`childOverview` 등 여섯 칸에 맞춘 `child` 접두 키)에 둔다. 분기는 `luckChapters`·`luckReport` 에만 넣는다 — `lifeChapters` 는 `headline` 을 같이 쓰므로 건드리지 않는다.
   - `packages/narrate/src/locales/ko/fortune.json`·`luckReport.json` 에 십신별 어린 구간 문장.
   - 새 키는 다른 8개 언어 사전에도 넣는다(`scripts/i18n/check-locale.test.mjs`). 번역은 원어민 검수 전 초안이다.
   - 새 검사는 `packages/narrate/src/__tests__/` 아래 새 파일에 둔다.
-- 명시적 제외 (non-goals): 13세 이상 구간 문장, 올해 한 줄(어른만 본다).
+- 명시적 제외 (non-goals): 13세 이상 구간 문장, 올해 한 줄(어른만 본다), 인생 흐름(`lifeChapters`) — 숫자 나이 없이 초년·청년·중년·말년 단계만 쓰고 초년이 "스무 살 무렵까지"라 13세 경계를 걸 수 없다. 초년 문장은 그대로 둔다(2026-10-09 사용자 결정).
 - 건드리면 회귀 나는 것: 13세 이상 구간의 문장과 순서, 지금 구간 표시, 유료 리포트의 전환점.
 
 ## 3. 의존성
