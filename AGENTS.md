@@ -104,6 +104,7 @@
 - 연기 테스트: `corepack pnpm dev` 를 띄운 뒤 `node scripts/smoke.mjs http://localhost:3000`. 주소를 빼면 `http://localhost:4310` 을 보므로 주소를 꼭 넘긴다. 서버 액션은 curl 로 재현되지 않아 브라우저 흐름은 이 스크립트로만 본다.
 - 저장소·런타임·정적 자산을 건드렸으면 workerd 프리뷰(`cd apps/web && corepack pnpm cf:preview`)에서도 연기 테스트를 돌린다. 프리뷰는 `http://localhost:8787` 에 뜨고 `node scripts/smoke.mjs http://localhost:8787` 로 본다(81/81 통과 확인). `cf:preview` 는 `--local-upstream localhost:8787` 을 고정한다. 빼면 프리뷰의 자기 주소 fetch 가 운영 도메인(`crossfate.app`)으로 나간다.
 - `corepack pnpm typecheck` — 루트 `tsconfig.json` 이 패키지 넷과 `apps/web` 을 references 로 묶고 `tsc --build --force` 가 다섯 프로젝트를 모두 검사한다. 통과해야 한다. `noUncheckedIndexedAccess` 가 켜져 있어 배열 구조 분해 값은 `number | undefined` 다. `Number.isFinite` 는 타입을 좁히지 않으므로 `x !== undefined &&` 를 앞에 둔다(`packages/engines/src/julian.ts` 가 이 모양으로 실패했었다).
+- CI: PR 을 올리거나 main 에 푸시하면 GitHub Actions(`.github/workflows/ci.yml`)가 위 `test`·`typecheck`·`lint` 줄의 명령을 그대로 하나씩 따로 돌린다. `build`·연기 테스트·배포는 돌리지 않는다.
 
 ### 배포
 
