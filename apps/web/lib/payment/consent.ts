@@ -85,11 +85,11 @@ export async function readConsentedAt(
   const custom = decodeCustomData(raw);
   if (!custom || typeof raw !== "string" || typeof payment.id !== "string") return null;
 
-  // decodeCustomData 는 p·t 만 돌려주므로 c·s 는 한 번 더 읽는다.
-  const { c, s } = JSON.parse(raw) as { c?: unknown; s?: unknown };
-  if (typeof c !== "string" || typeof s !== "string" || !SIGNATURE_PATTERN.test(s)) return null;
-
   try {
+    // decodeCustomData 는 p·t 만 돌려주므로 c·s 는 한 번 더 읽는다.
+    const { c, s } = JSON.parse(raw) as { c?: unknown; s?: unknown };
+    if (typeof c !== "string" || typeof s !== "string" || !SIGNATURE_PATTERN.test(s)) return null;
+
     const key = await importKey(secret);
     const valid = await crypto.subtle.verify(
       "HMAC",
@@ -99,7 +99,7 @@ export async function readConsentedAt(
     );
     return valid ? c : null;
   } catch {
-    // 비밀이 비어 있는 것처럼 키를 만들 수 없을 때도 결제 확인은 막지 않고 증거만 비운다.
+    // c·s 를 읽거나 키를 만들다 던져도(비밀이 빈 경우 등) 결제 확인은 막지 않고 증거만 비운다.
     return null;
   }
 }

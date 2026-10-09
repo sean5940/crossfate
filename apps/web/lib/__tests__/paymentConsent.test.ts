@@ -80,55 +80,25 @@ describe("청약철회 동의 증거", () => {
     expect(read).toBeNull();
   });
 
-  // 증거를 못 읽는 결제는 흔하다(증거 없이 열린 결제창, 브라우저가 값을 지움, 형식이 이상한 값).
-  // 어떤 모양이어도 던지지 않고 null 이어야 결제 확인이 증거 때문에 막히지 않는다.
+  // 증거를 못 읽는 결제는 흔하다(증거 없이 열린 결제창, 형식이 이상한 값). 던지지 않고 null 이어야
+  // 결제 확인이 증거 때문에 막히지 않는다. 두 행은 서로 다른 가드를 지울 때 던지는 입력이다.
+  // 증거 없음은 c·s 를 확인하는 가드, JSON 이 아님은 customData 를 해석하는 가드다.
+  // 서명이 없거나 모양이 틀린 값, 결제 아이디가 빈 값은 가드를 지워도 서명이 맞지 않아
+  // 같은 null 이 나오므로 행으로 두지 않는다.
   it.each([
     {
       name: "증거 없음",
-      payment: (): PortonePayment => ({
+      payment: {
         id: EVIDENCE.paymentId,
         customData: encodeCustomData(EVIDENCE.productId, EVIDENCE.targetId),
-      }),
-    },
-    {
-      name: "customData 가 null",
-      payment: (): PortonePayment => ({ id: EVIDENCE.paymentId, customData: null }),
+      } satisfies PortonePayment,
     },
     {
       name: "JSON 이 아님",
-      payment: (): PortonePayment => ({ id: EVIDENCE.paymentId, customData: "{not json" }),
-    },
-    {
-      name: "서명 없음",
-      payment: (): PortonePayment => ({
-        id: EVIDENCE.paymentId,
-        customData: JSON.stringify({
-          p: EVIDENCE.productId,
-          t: EVIDENCE.targetId,
-          c: EVIDENCE.consentedAt,
-        }),
-      }),
-    },
-    {
-      name: "서명이 16진수가 아님",
-      payment: (): PortonePayment => ({
-        id: EVIDENCE.paymentId,
-        customData: JSON.stringify({
-          p: EVIDENCE.productId,
-          t: EVIDENCE.targetId,
-          c: EVIDENCE.consentedAt,
-          s: "z".repeat(64),
-        }),
-      }),
-    },
-    {
-      name: "결제 아이디 없음",
-      payment: (customData: string): PortonePayment => ({ customData }),
+      payment: { id: EVIDENCE.paymentId, customData: "{not json" } satisfies PortonePayment,
     },
   ])("증거를 읽을 수 없는 결제($name)는 던지지 않고 null 이다", async ({ payment }) => {
-    const signed = await encodeConsentCustomData(SECRET, EVIDENCE);
-
-    await expect(readConsentedAt(SECRET, payment(signed))).resolves.toBeNull();
+    await expect(readConsentedAt(SECRET, payment)).resolves.toBeNull();
   });
 
   // 비밀이 비면 키를 만들 때 던질 수 있다. 그래도 결제 확인이 막히면 안 된다.
