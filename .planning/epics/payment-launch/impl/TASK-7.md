@@ -1,0 +1,315 @@
+<!-- template: impl-plan/v1.3 -->
+---
+doc-type: impl-plan
+template-version: impl-plan/v1.3
+created: 2026-10-09
+last-reviewed: 2026-10-09
+status: active
+epic-key: payment-launch
+task-id: TASK-7
+input-docs:
+  - .planning/epics/payment-launch/brief.md
+  - .planning/epics/payment-launch/tasks/TASK-7.md
+related: []
+supersedes: null
+superseded-by: null
+---
+
+# Impl: TASK-7 포트원 취소 웹훅을 받으면 구매 기록에 환불이 남고 이중 결제는 운영자가 알아채고 취소할 수 있다
+
+## 판정 요약
+
+- 만드는 것: 포트원 취소·부분 취소 웹훅을 받으면 본문을 믿지 않고 결제 조회로 상태를 다시 본다. 조회가 CANCELLED·PARTIAL_CANCELLED 일 때만 구매 행에 환불 시각을 남겨 리포트를 잠근다. `duplicate_payment` 로 기록을 거절할 때는 결제·상품·대상 아이디 한 줄을 서버 로그에 남긴다. 포트원에는 PAID 인데 D1 에 없는 결제를 읽기 전용으로 찾아 `--orphan` 취소 명령 예시와 함께 보여 주는 대조 스크립트를 더한다. 코드 파일 16개(수정 8, 신규 8), 7 batch.
+- 지금 판정할 것:
+  1. 파서 반환 모양(V1 원문 「`Transaction.Paid` 는 지금처럼 결제 아이디를 내고」): "결제 아이디를 낸다"로 읽어 세 type 모두 `{ kind, paymentId }` 로 통일한다. Paid 의 반환이 `{ paymentId }` 에서 `{ kind: "paid", paymentId }` 로 바뀌므로 기존 `toEqual({ paymentId })` 단언도 바뀐다. 대안은 Paid 모양을 그대로 두고 취소 쪽에만 `kind` 를 붙이는 것인데 유니온이 비대칭이 된다.
+  2. 응답 코드 표(task 「2. 범위」 원문 「서명 실패 401·403, 재시도해야 할 오류 408·429」): 현재 코드는 서명 실패에 400, 포트원 조회가 401·403·408·429·5xx·네트워크 오류면 500(재시도), 404·모양 오류·판정 거절이면 200 을 낸다. "같은 표"를 이 현재 코드의 표로 읽어 취소 경로도 그대로 쓴다. 서명 실패 코드는 바꾸지 않는다.
+  3. 환불 시각은 포트원이 취소한 시각이 아니라 웹훅 처리 시각(`nowSeconds`)이다. 이미 있는 시각은 `markPurchaseRefunded` 계약(첫 시각 유지)이 지킨다.
+  4. 대조 출력이 task 문구(「포트원에는 있는데 D1 에 없는」 결제 표)에 두 가지를 더한다. 하나는 같은 대상에 이미 기록된 다른 결제가 있는지 곁들이는 것이다. 이중 결제와 "결제만 되고 리포트가 안 열린 건"을 가르려는 목적이다. 다른 하나는 기본 `--until` 을 현재보다 10분 앞으로 두는 것이다. 결제 직후 확인 전인 결제를 이중 결제로 오인하지 않으려는 목적이다.
+  5. TASK-4 산출물 `scripts/ops/refund-adapters.mjs` 를 고친다(`PORTONE_BASE` export / wrangler JSON 결과 파싱을 함수로 빼서 export / `createWranglerD1` 이 `query` 도 돌려줌). 동작은 그대로이고 기존 `refund-adapters.test.mjs` 가 손대지 않은 채 통과해야 한다.
+- 남은 위험: 포트원 이름이 문서와 다르면 취소 웹훅이 파서에서 null 로 걸러져 조용히 200 이 되므로 구멍이 그대로 남는다. 포트원 콘솔의 취소 이벤트 켜기(TASK-6)와 대조 스크립트의 첫 운영 실행은 사람 몫이라 모의 데이터로만 검증한다. 결제 확인 직후 취소가 끼어들어 취소 웹훅이 구매 행보다 먼저 도착하는 좁은 경주는 막지 않는다(5절).
+
+| 미결 사안 | 대기처 | 필요한 조치 |
+|---|---|---|
+| 포트원 문서 원문 대조를 못 함: 웹훅 type 이름(`Transaction.Paid`·`Transaction.Cancelled`·`Transaction.PartialCancelled`) / 결제 상태 이름(`PAID`·`CANCELLED`·`PARTIAL_CANCELLED`) / 결제 다건 조회(`GET /payments` 의 `requestBody` 쿼리 / 페이지 번호 시작값 / `items`·`page.totalCount` 응답) | 사람(머지 전). 이 무인 환경은 포트원 문서 도구와 WebFetch 권한이 거부돼 학습 지식과 기존 코드의 이름(`refund-rules.mjs` / 기존 웹훅 테스트)만 썼다 | 포트원 개발자센터 문서로 이름과 요청·응답 모양을 대조하고 다르면 해당 상수와 테스트만 고친다. 실제 취소 이벤트 수신은 TASK-6 의 테스트 키 취소로 확인 |
+| TASK-4 `refund-run.mjs` 의 `describeTarget` 이 포트원 `customData` 를 `productId`·`targetId` 키로 읽는다. 실제 저장 모양(`verify.ts` 의 `encodeCustomData`)은 `p`·`t` 라서 `--orphan` dry-run 의 "대상" 줄이 늘 "읽을 수 없음" 으로 나온다 | TASK-4 쪽(이번 task 범위 밖이라 고치지 않음) | TASK-4 후속에서 키를 `p`·`t` 로 고칠지 정한다. 이번 대조 스크립트는 `p`·`t` 로 읽는다 |
+
+## 1. 가정·전제
+
+- A1: 웹훅 type 과 결제 상태 이름은 task 명세가 적은 대로 쓴다(`Transaction.Paid`·`Transaction.Cancelled`·`Transaction.PartialCancelled` / `PAID`·`CANCELLED`·`PARTIAL_CANCELLED`). 원문 대조는 못 했다(미결 사안 1행). 코드베이스 안에서는 일관된다. 기존 웹훅 테스트가 `Transaction.Cancelled` 를 쓰고 `scripts/ops/refund-rules.mjs` 가 `CANCELLED`·`PARTIAL_CANCELLED` 를 쓴다.
+- A2: 취소 웹훅도 본문의 상태를 믿지 않고 결제 아이디만 쓴다. 조회가 상태의 정본이다(`Transaction.Paid` 경로와 같은 원칙). 거짓 취소 웹훅으로 남의 리포트를 잠그는 길은 서명 검증과 조회 확인 두 겹으로 막는다.
+- A3: 조회 응답의 `id` 가 웹훅의 결제 아이디와 다르면 `verifyPayment` 의 `payment_id` 검사와 같게 거절한다(기록 없이 200 + 로그). task 에 없는 한 줄이지만 Paid 경로와 대칭이라 비용이 없다.
+- A4: 조회까지의 실패 처리(`fetchPayment` 가 실패하면 재시도 가능 여부에 따라 500 또는 200)는 Paid 경로 코드를 그대로 공유한다. 저장소 함수가 예외를 던지면 Paid 경로처럼 잡지 않는다. Next 가 500 을 내므로 포트원이 다시 보낸다.
+- A5: 조회 상태가 CANCELLED·PARTIAL_CANCELLED 가 아니면(PAID 포함) 기록하지 않고 200 이다. 취소 웹훅인데 PAID 이거나 그 밖의 상태면 이상 신호라 `console.error` 로 코드(`not_cancelled`)와 상태를 남긴다.
+- A6: 환불 시각을 이미 가진 행은 덮이지 않는다. 확인한 근거는 `db/types.ts` 계약과 `d1.ts` 의 `update ... where payment_id = ? and refunded_at is null` 과 `file.ts` 의 `if (existing.refundedAt) return existing` 이다. 그래서 웹훅 쪽에서 먼저 조회하거나 분기하지 않고 `markPurchaseRefunded` 를 그대로 부른다. 환불 스크립트와 웹훅이 서로 먼저 쓰는 경주도 이 계약으로 수렴한다(`refund-run.mjs` 가 이미 "이미 기록돼 있어 덮지 않았다" 를 처리한다).
+- A7: `markPurchaseRefunded` 가 null(그 결제 아이디의 구매 행이 없음)을 돌려주면 재시도하지 않고 200 이다. `--orphan` 으로 이중 결제를 취소하면 그 취소 웹훅이 정확히 이 경로로 온다. 500 으로 돌리면 포트원이 의미 없이 다시 보낸다. `console.warn` 한 줄만 남긴다.
+- A8: 부분 취소는 환불로 기록해 잠그고 `console.warn` 으로 부분 취소였다고 남긴다. 부분 환불 기능은 만들지 않는다(task 제외). 웹훅 type 이 `PartialCancelled` 여도 처리와 로그는 조회가 말하는 상태(`PARTIAL_CANCELLED`)를 따른다.
+- A9: 화면이 없는 task 라 컨테이너(라우트·모달·시트) 대안 검토는 해당 없다. 문구도 사용자에게 보이지 않는다(서버 로그와 운영 스크립트 출력).
+- A10: 대조 스크립트는 읽기 전용이다. 포트원에는 GET 만 보내고 D1 에는 고정된 `select` 한 문장만 보낸다. 취소 함수 자체를 이 스크립트의 어댑터에 두지 않는다. 취소는 TASK-4 의 `refund.mjs --orphan` 몫이다.
+- A11: `scripts/ops/*.mjs` 는 Node CLI 라 `node:util`·`node:fs/promises` 를 쓸 수 있다. Workers 금지 규칙(`node:fs`·`node:crypto`)은 `apps/web` 서버 코드에 해당하고 `refund-adapters.mjs` 도 `node:child_process` 를 쓴다. 스크립트끼리의 import 는 기존 `refund-*.mjs` 처럼 `./x.mjs` 로 쓴다.
+- A12: `docs/architecture.md`·`docs/conventions.md` 에 웹훅 처리 서술이 없다(확인함). 살아있는 문서는 이번 task 에서 고치지 않는다.
+
+기존 동작의 구멍을 막는 task 라 근본 원인 표를 채운다.
+
+| 근본 원인 | 내용 |
+|---|---|
+| 증상(재현 조건) | 포트원 콘솔이나 카드사 쪽에서 결제를 취소해도 구매 행에 환불 시각이 남지 않아 결과 페이지가 열린 채 남는다. `scripts/ops/refund.mjs` 로 취소할 때만 잠긴다 |
+| 원인 | `parseWebhookPayload` 가 `Transaction.Paid` 만 받는다(`webhook.ts` 119행). 그 밖의 type 은 null 이라 `processWebhook` 이 조회 없이 200 으로 넘긴다(`webhookOutcome.ts` 68-69행). 환불 시각을 쓰는 곳은 환불 스크립트뿐이다 |
+| 원인 확신도 | 확정. 코드와 현재 테스트가 같은 동작을 고정한다(`paymentWebhook.test.ts` 는 `Transaction.Cancelled` 를 null 로 기대하고 `paymentWebhookOutcome.test.ts` 는 조회 없이 200 을 기대한다) |
+| 수정이 증상 경로에 닿는 근거 | 증상의 경로는 route.ts -> `processWebhookRequest` -> `processWebhook` -> `parseWebhookPayload` 다. 고치는 곳이 이 경로 위에 있다 |
+| 검증 | V2 가 취소 웹훅 본문과 모의 조회로 같은 경로를 밟아 `markPurchaseRefunded` 호출과 200 을 본다. 두 번째 웹훅은 실제 D1 SQL(`sqliteD1`) 위에서 시각이 처음 값으로 남는지 본다 |
+
+## 2. 영향 파일
+
+신규 파일 8개는 아직 없다. 부모 디렉토리 `scripts/ops/` 와 짝이 되는 `refund-*.mjs` 가 실재함을 확인했다. 나머지 경로는 모두 읽어서 실재를 확인했다. task 가 적은 `paymentWebhookOutcome-test.ts` 는 qmd 의 경로 슬러그(점이 대시로 바뀜)이고 실제 파일은 `paymentWebhookOutcome.test.ts` 다.
+
+| 파일 | 변경 종류 | 사유 | 출처 |
+|---|---|---|---|
+| `apps/web/lib/payment/webhook.ts` | 수정 | `parseWebhookPayload` 가 취소·부분 취소 type 도 종류와 함께 낸다 | qmd, read |
+| `apps/web/lib/payment/webhookOutcome.ts` | 수정 | 조회 뒤 취소 분기를 더하고 저장소 타입을 `markPurchaseRefunded` 까지 넓힌다 | qmd, read |
+| `apps/web/lib/payment/settle.ts` | 수정 | `duplicate_payment` 두 지점에 구조화 로그 한 줄 | read |
+| `apps/web/lib/__tests__/paymentWebhook.test.ts` | 수정 | V1. 기존 두 테스트의 기대가 바뀐다 | qmd, read |
+| `apps/web/lib/__tests__/paymentWebhookOutcome.test.ts` | 수정 | V2. 기존 한 테스트의 기대와 저장소 픽스처가 바뀐다 | read |
+| `apps/web/lib/__tests__/paymentWebhookBody.test.ts` | 수정 | 취소 type 을 쓰던 한 테스트와 `deps()` 의 저장소 모양이 바뀐다 | read |
+| `apps/web/lib/__tests__/payment.test.ts` | 수정 | V3. `settlePayment` 중복 결제 로그 | read |
+| `scripts/ops/refund-adapters.mjs` | 수정 | `PORTONE_BASE` export / wrangler 결과 파싱 함수 분리 / `query` 노출 | read |
+| `scripts/ops/reconcile-core.mjs` | 신규 | D1 에 없는 포트원 결제 찾기와 보고·취소 명령 예시 조립(순수) | read |
+| `scripts/ops/reconcile-core.test.mjs` | 신규 | V4 | read |
+| `scripts/ops/reconcile-adapters.mjs` | 신규 | 포트원 PAID 결제 다건 조회(GET)와 D1 읽기(wrangler 또는 파일) | read |
+| `scripts/ops/reconcile-adapters.test.mjs` | 신규 | V4 (GET 만 보내고 취소 주소가 없음) | read |
+| `scripts/ops/reconcile-args.mjs` | 신규 | 인자·기간·D1 대상 해석(순수) | read |
+| `scripts/ops/reconcile-args.test.mjs` | 신규 | V4 (조회 기간과 취소 명령 예시의 D1 대상) | read |
+| `scripts/ops/reconcile-payments.mjs` | 신규 | 진입점과 사용법 머리말 / 흐름 연결 | read |
+| `scripts/ops/reconcile-payments.test.mjs` | 신규 | V4 (끝에서 끝까지 / 취소 호출 없음) | read |
+
+**손대지 말 것**
+
+- `apps/web/app/api/payment/webhook/route.ts`: 고치지 않는다. `store()` 가 돌려주는 `Store` 가 넓힌 `WebhookStore` 를 구조적으로 만족한다.
+- `apps/web/lib/payment/portoneClient.ts`·`verify.ts`: 조회와 Paid 판정은 그대로 둔다. 취소 판정은 `verifyPayment` 를 거치지 않는다(`verifyPayment` 는 PAID 만 통과시킨다).
+- `apps/web/lib/payment/confirm.ts`: 브라우저 확인 경로다. 57행의 early refuse 는 `settlePayment` 를 거치지 않아 로그가 없지만 이번 task 범위(settle.ts 두 지점)가 아니다(5절).
+- `apps/web/lib/db/types.ts`·`d1.ts`·`file.ts`와 `apps/web/lib/purchase.ts`: TASK-4 가 끝낸 `markPurchaseRefunded` 계약과 환불 행 기준 잠금이다. 이번 task 는 부르기만 한다.
+- `readLimitedBody`(64KB 상한)와 `verifyWebhookSignature`(서명 검증): 회귀 금지.
+- `scripts/ops/refund.mjs`·`refund-run.mjs`·`refund-rules.mjs`·`refund-adapters.test.mjs`: 건드리지 않는다. `refund-adapters.test.mjs` 는 `refund-adapters.mjs` 를 고친 뒤에도 그대로 통과해야 하는 회귀 방어선이다.
+
+## 3. Commit 로드맵
+
+첫 커밋은 이 문서다: `chore: TASK-7 취소 웹훅 환불 기록과 이중 결제 대조의 구현 문서를 더함`. 아래는 그 뒤 batch 다. batch 1 -> 2 와 batch 4·5·6 -> 7 은 순서를 지킨다. batch 3 은 어디에 끼어도 된다. 모든 batch 의 검증은 래퍼 한 줄로 돈다(테스트 러너·tsc·lint 를 따로 부르지 않는다).
+
+| Batch | 제목 | 포함 파일 | 검증 |
+|---|---|---|---|
+| 1 | 웹훅 본문 읽기가 취소·부분 취소 type 을 종류와 함께 냄. 커밋: `feat: 웹훅 본문 읽기가 취소·부분 취소 type 을 종류와 함께 냄` | `apps/web/lib/payment/webhook.ts`, `apps/web/lib/payment/webhookOutcome.ts`, `apps/web/lib/__tests__/paymentWebhook.test.ts` | `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base origin/feat/payment-launch-task-4`. 새로 쓰거나 바꾸는 테스트: `paymentWebhook.test.ts` |
+| 2 | 취소 웹훅을 포트원 조회로 확인해 구매 기록에 환불 시각을 남김. 커밋: `feat: 취소 웹훅을 포트원 조회로 확인해 구매 기록에 환불 시각을 남김` | `apps/web/lib/payment/webhookOutcome.ts`, `apps/web/lib/__tests__/paymentWebhookOutcome.test.ts`, `apps/web/lib/__tests__/paymentWebhookBody.test.ts` | `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base origin/feat/payment-launch-task-4`. 새로 쓰거나 바꾸는 테스트: `paymentWebhookOutcome.test.ts`, `paymentWebhookBody.test.ts` |
+| 3 | 중복 결제로 기록을 거절할 때 결제·상품·대상 아이디를 서버 로그에 남김. 커밋: `feat: 중복 결제로 기록을 거절할 때 결제·상품·대상 아이디를 서버 로그에 남김` | `apps/web/lib/payment/settle.ts`, `apps/web/lib/__tests__/payment.test.ts` | `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base origin/feat/payment-launch-task-4`. 새로 쓰는 테스트: `payment.test.ts` |
+| 4 | 결제 대조의 순수 판정(D1 에 없는 포트원 결제 찾기 / 보고와 취소 명령 예시). 커밋: `feat: 결제 대조의 순수 판정(D1 에 없는 포트원 결제 찾기, 보고와 취소 명령 예시)을 더함` | `scripts/ops/reconcile-core.mjs`, `scripts/ops/reconcile-core.test.mjs` | `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base origin/feat/payment-launch-task-4`. 새 테스트: `reconcile-core.test.mjs` |
+| 5 | 결제 대조의 포트원 목록 조회와 D1 읽기 어댑터. 커밋: `feat: 결제 대조의 포트원 결제 목록 조회와 D1 읽기 어댑터를 더함` | `scripts/ops/reconcile-adapters.mjs`, `scripts/ops/reconcile-adapters.test.mjs`, `scripts/ops/refund-adapters.mjs` | `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base origin/feat/payment-launch-task-4`. 새 테스트: `reconcile-adapters.test.mjs`. 회귀: 손대지 않은 `refund-adapters.test.mjs` 통과 |
+| 6 | 결제 대조 스크립트의 인자와 기간 해석. 커밋: `feat: 결제 대조 스크립트의 인자와 기간 해석을 순수 함수로 더함` | `scripts/ops/reconcile-args.mjs`, `scripts/ops/reconcile-args.test.mjs` | `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base origin/feat/payment-launch-task-4`. 새 테스트: `reconcile-args.test.mjs` |
+| 7 | 결제 대조 스크립트 진입점과 사용법 머리말. 커밋: `feat: 결제 대조 스크립트 진입점과 사용법 머리말을 더함` | `scripts/ops/reconcile-payments.mjs`, `scripts/ops/reconcile-payments.test.mjs` | `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base origin/feat/payment-launch-task-4`. 새 테스트: `reconcile-payments.test.mjs` |
+
+결함 종류 다섯 가운데 이 task 가 새로 쓰거나 고치는 것은 null·빈값 처리(결제 아이디 빈 값 / 구매 행 없음 / 목록 응답 모양)와 판정 순서(서명 -> 파싱 -> 조회 -> 상태 판정 -> 기록 / 인자 검증 순서)와 경계값(기간 `from` 과 `until` / 페이지 끝)이다. 각 batch 의 새 테스트 파일은 위 "포함 파일" 에 들어 있다.
+
+### batch 상세
+
+**batch 1: 파서가 취소 type 을 종류와 함께 냄**
+
+- `webhook.ts`
+  - `WebhookPayload` 유니온을 export 한다. 세 갈래 `{ kind: "paid" | "cancelled" | "partial_cancelled"; paymentId: string }` 다.
+  - `parseWebhookPayload(rawBody): WebhookPayload | null`. type 문자열을 `switch` 로 종류에 옮긴다(객체 키 조회는 `constructor` 같은 이름이 걸려 쓰지 않는다). 그 밖의 type 이거나 깨진 JSON 이거나 객체가 아닌 본문이거나 `data` 가 객체가 아니거나 `paymentId` 가 문자열이 아니거나 빈 값이면 null 이다. 이 null 규칙은 지금 그대로다.
+  - 머리 주석을 "결제 완료·취소·부분 취소 웹훅이면 확인할 결제 아이디를 종류와 함께 낸다. 본문은 믿지 않고 아이디만 쓴다" 로 바꾼다.
+- `webhookOutcome.ts`: `parseWebhookPayload` 직후에 `payload.kind !== "paid"` 면 지금처럼 조회 없이 200 을 내는 가드 한 줄을 둔다(주석: 결제 완료가 아닌 웹훅은 아직 조회하지 않는다). 이 커밋만 있어도 응답이 달라지지 않고 기존 outcome·body 테스트가 그대로 통과한다. batch 2 가 이 가드를 취소 처리로 바꾼다.
+- `paymentWebhook.test.ts` (「웹훅 본문 읽기」 describe)
+  - 바뀌는 기존 테스트 「결제 완료 웹훅에서 결제 아이디를 꺼낸다」: `{ kind: "paid", paymentId: "pay-1" }` 를 기대한다.
+  - 바뀌는 기존 테스트 「결제 완료가 아닌 type 과 깨진 본문은 null 이다」: `Transaction.Cancelled` 를 null 로 기대하던 줄을 `Transaction.Ready` 같은 알 수 없는 type 으로 바꾼다. 깨진 JSON(`not json`)과 `data: {}` 케이스는 그대로 둔다.
+  - 새 테스트: `Transaction.Cancelled` 는 `kind: "cancelled"` 로 `Transaction.PartialCancelled` 는 `kind: "partial_cancelled"` 로 결제 아이디와 함께 나온다(`it.each` 한 묶음).
+  - 새 테스트: 세 type 모두 `paymentId` 가 빈 문자열이면 null 이다(`it.each`).
+
+**batch 2: 취소 웹훅 처리**
+
+- `webhookOutcome.ts`
+  - `import type { Store } from "../db/types"` 를 더하고 `export type WebhookStore = SettleStore & Pick<Store, "markPurchaseRefunded">` 를 둔다. `WebhookInput.store` 를 `WebhookStore` 로 바꾼다(`processWebhookRequest` 의 `Omit<WebhookInput, ...>` 가 따라온다).
+  - 조회(`fetchPayment`)와 실패 처리 블록은 두 종류가 공유한다. 그 뒤에서 `kind === "paid"` 면 지금 코드(`verifyPayment` -> `settlePayment`)를 그대로 타고 아니면 `recordCancellation(store, fetched.payment, payload, nowSeconds)` 를 부른 뒤 200 을 낸다. batch 1 의 임시 가드는 이때 지운다.
+  - `recordCancellation` 의 순서(앞이 우선이다):
+    1. `payment.id !== paymentId` 면 `console.error("[payment] 웹훅 취소 확인 거절 {id}: payment_id")` 를 남기고 끝낸다.
+    2. `payment.status` 가 `CANCELLED`·`PARTIAL_CANCELLED` 가 아니면 `console.error("[payment] 웹훅 취소 확인 거절 {id}: not_cancelled ({status})")` 를 남기고 끝낸다. PAID 도 여기에 걸린다.
+    3. `at = new Date(nowSeconds * 1000).toISOString()` 로 `markPurchaseRefunded(paymentId, at)` 를 한 번 부른다. 예외는 잡지 않는다.
+    4. 결과가 null 이면 `console.warn("[payment] 웹훅 취소 대상 구매 없음 {id}")` 를 남기고 끝낸다.
+    5. `payment.status === "PARTIAL_CANCELLED"` 면 `console.warn("[payment] 부분 취소를 환불로 기록 {id}")` 를 남긴다.
+  - 머리 주석의 흐름 설명에 취소 경로를 한 줄 더한다.
+- `paymentWebhookOutcome.test.ts`
+  - 기존 `fakeStore()` 에 `markPurchaseRefunded: vi.fn(async () => null)` 를 더하고 `run()` 의 `store` 타입을 `WebhookStore` 로 바꾼다. `run()` 에 `nowSeconds` 덮어쓰기 선택 인자를 더한다(서명 헤더는 `NOW` 로 만들어도 허용 오차 300초 안이면 통과한다).
+  - 바뀌는 기존 테스트 「결제 완료가 아닌 type 은 조회 없이 200 을 낸다」: `Transaction.Cancelled` 대신 `Transaction.Ready` 로 바꾼다. 취소 type 은 아래 새 테스트가 받는다.
+  - 새 describe 「취소 웹훅 처리」. 조회 응답 픽스처는 `paidBody({ status, amount: { total: 1000, paid: 1000, cancelled: 1000 } })` 처럼 `verifyPayment` 가 거절할 모양으로 만든다. 취소 경로가 그 판정을 거치지 않는다는 것도 함께 보인다. 각 테스트 위에 왜 있는지 주석을 단다.
+    - `Transaction.Cancelled` + 조회 CANCELLED 와 `Transaction.PartialCancelled` + 조회 PARTIAL_CANCELLED(`it.each`): `markPurchaseRefunded` 가 `("pay-1", 웹훅 처리 시각 ISO)` 로 한 번 불리고 200 이다.
+    - 웹훅 type 은 Cancelled 인데 조회가 PAID: 한 번도 불리지 않고 200 이다(본문 상태를 믿지 않는다는 증거).
+    - 조회가 PARTIAL_CANCELLED: 불린다. `console.warn` 스파이가 결제 아이디와 "부분 취소" 를 담은 한 줄을 한 번 받는다.
+    - 같은 웹훅을 `nowSeconds` 를 달리해 두 번 넣는다: 실제 D1 SQL 저장소(`d1Store(sqliteD1())` 에 `recordPurchase` 로 `pay-1` 행을 심는다)를 쓴다. 두 번째 뒤에도 `findPurchase().refundedAt` 이 첫 번째 시각이다. 모의 저장소로는 이 계약을 확인하지 못해 실제 저장소를 쓴다.
+    - 조회 5xx: 500 이고 `markPurchaseRefunded` 는 불리지 않는다. 조회 404: 200 이고 불리지 않는다. (401·403·408·429 전부는 Paid 경로 테스트가 같은 `fetchPayment` 블록으로 받으므로 반복하지 않는다.)
+    - `markPurchaseRefunded` 가 null 을 돌려줌(구매 행 없음): 200 이고 재시도 코드가 아니며 `console.warn` 이 한 줄이다.
+    - 조회 응답의 `id` 가 웹훅 아이디와 다름: 불리지 않고 200 이다.
+    - 서명이 틀린 취소 웹훅: 400 이고 조회도 기록도 없다(위조 취소로 리포트를 잠그지 못한다).
+- `paymentWebhookBody.test.ts`: `deps()` 의 저장소에 `markPurchaseRefunded: vi.fn(async () => null)` 를 더하고 타입을 `WebhookStore` 로 맞춘다. 바뀌는 기존 테스트 「본문이 한도 안이고 서명이 맞으면 처리해서 200 을 낸다」: `Transaction.Cancelled` 본문을 `Transaction.Ready` 로 바꾼다. 바꾸지 않으면 `fetchImpl` 이 `vi.fn()`(undefined 반환)이라 취소 조회에서 TypeError 가 난다. 테스트가 보려는 것(서명이 맞으면 처리해서 200)은 그대로다.
+
+diff 가 200줄에 가까운 batch 다(예상 약 190줄). 넘으면 「취소 웹훅 처리」 describe 의 로그·예외 테스트(구매 행 없음 / id 불일치)를 `test:` 커밋으로 떼어 낸다.
+
+**batch 3: 중복 결제 로그**
+
+- `settle.ts`: 비공개 함수 `logDuplicate(record)` 를 두고 `console.error("[payment] 중복 결제 기록 거절 paymentId={..} productId={..} targetId={..}")` 한 줄만 낸다. `duplicate_payment` 를 반환하는 두 지점(조회에서 다른 결제를 발견 / 저장 직전 경주로 다른 결제가 붙음)에서 반환 직전에 부른다. 반환값과 사용자 응답은 그대로다. 구매자 정보는 `PaymentRecord` 에 없으며 로그에도 이 세 아이디 말고 아무것도 싣지 않는다.
+- `payment.test.ts`: `afterEach`·`vi` 를 import 에 더한다. 「결제 기록 멱등」 describe 에 `console.error` 스파이(`mockImplementation(() => {})`)를 `beforeEach` 로 걸어 기존 중복 테스트가 출력을 어지럽히지 않게 하고 `afterEach` 에서 복원한다.
+  - 새 테스트: 다른 결제 아이디(`pay-0`)가 기록된 대상에 `pay-9` 를 기록하려 하면 `duplicate_payment` 이고 스파이가 `paymentId=pay-9`·`productId=luck-deep`·`targetId=abc` 를 담은 한 줄을 정확히 한 번 받는다. 이 테스트의 `record` 는 구매자 이름·휴대폰·이메일 값(감시용 문자열)을 실은 포트원 결제 객체를 `verifyPayment` 에 넣어 만든다(`PortonePayment` 로 타입 단언). 로그 문자열에 그 값들이 없음을 단언한다.
+  - 새 테스트: 조회 때는 비어 있었지만 저장 직전에 다른 결제가 붙은 경주(기존 「조회 때는 비어 있었지만...」 와 같은 racing 저장소)에서도 로그가 한 번이다.
+  - 새 테스트(양성 대조): 정상 기록(`recorded`)과 같은 결제 재기록(`already`)에서는 스파이가 불리지 않는다.
+
+**batch 4: reconcile-core.mjs (순수)**
+
+- `findUnrecordedPayments(portonePayments, d1Rows)`: 입력은 포트원 결제 배열(`id` / `status` / `amount.total` / `currency` / `channel.type` / `paidAt` / `customData`)과 D1 행 배열(`payment_id` / `product_id` / `target_id`)이다. `status === "PAID"` 인 것만 세고(목록 필터가 어긋나도 오탐을 막으려는 방어) 같은 `id` 는 한 번만 센다. D1 의 `payment_id` 집합에 없는 것을 `missing` 으로 돌린다. 각 항목에 `customData` 를 `JSON.parse` 해 `{p, t}` 로 읽은 대상(읽을 수 없으면 null)을 붙인다. 그 대상(`product_id`·`target_id`)에 D1 이 기록한 다른 결제 아이디(`sameTargetPaymentId` / 없으면 null)도 붙인다. 반환은 `{ checked, missing }` 이다.
+- `orphanCommand(paymentId, d1Target)`: `node scripts/ops/refund.mjs {id} --reason "<사유>" --local 또는 --remote [--env {이름}] --orphan` 문자열을 만든다. 결제 아이디가 `PAYMENT_ID_PATTERN`(`refund-rules.mjs` 에서 import)에 맞지 않으면 null 이다. 포트원 응답의 값을 셸 명령에 그대로 붙여 복사 실행하는 일을 막으려는 것이다.
+- `formatReport({ range, checked, missing, d1Target })`: 줄 배열을 돌려준다. 대조한 기간과 건수 한 줄로 시작한다. 없으면 "D1 에 없는 결제가 없다." 로 끝낸다. 있으면 건수와 표(결제 아이디 / 금액 / 채널 / 결제 시각 / 대상 / 같은 대상에 기록된 결제)와 항목별 명령 예시를 낸다(명령이 null 이면 "형식이 맞지 않아 명령 예시를 만들지 않는다"). 끝에 "dry-run 으로 계획을 먼저 보고 맞으면 `--execute` 를 붙인다. 이 스크립트는 취소하지 않는다." 를 둔다.
+- 같은 대상에 기록된 결제가 있으면 "이중 결제로 보인다" 를 표시한다. 없으면 "기록된 결제 없음: 결제만 되고 리포트가 안 열린 건일 수 있으니 취소 전에 문의 내역을 본다" 를 표시한다.
+- `reconcile-core.test.mjs` 케이스(각 테스트 위에 이유 주석):
+  - V4 본 시나리오: 포트원 `pay-1`·`pay-2`·`pay-3` 과 D1 `pay-1`·`pay-2`. `missing` 이 `pay-3` 하나다. 보고 문자열에 `pay-3` 은 있고 `pay-1`·`pay-2` 는 없다. `--orphan` 이 든 `pay-3` 명령이 있다. `pay-3` 의 대상은 D1 에 없는 대상으로 두어 `pay-1` 이 보고에 새지 않게 한다.
+  - 같은 대상에 다른 결제가 있으면 그 아이디가 표시된다.
+  - PAID 가 아닌 항목과 중복 `id` 는 세지 않는다.
+  - 형식이 맞지 않는 결제 아이디는 표에는 나오되 명령 예시는 없다.
+  - `--local --env dev` 대상이 명령에 들어간다.
+  - 불일치가 없으면 명령 예시 없이 "없다" 한 줄이다.
+  - `customData` 가 없거나 깨지면 대상은 "읽을 수 없음" 이다.
+
+**batch 5: reconcile-adapters.mjs + refund-adapters.mjs 수정**
+
+- `refund-adapters.mjs` (동작 불변): `const PORTONE_BASE` 에 `export` 를 붙인다. `createWranglerD1` 안의 JSON 파싱(출력이 JSON 인지 / 첫 원소의 `success`·`results` 검사)을 `export function parseWranglerResults(stdout)` 로 빼서 `query` 가 그것을 부르게 한다. 반환 객체에 `query` 를 더한다. 던지는 오류 메시지는 한 글자도 바꾸지 않는다.
+- `reconcile-adapters.mjs`
+  - `createPortoneLister({ apiSecret, storeId = null, fetchImpl = fetch, pageSize = 100, maxPages = 50 })` 가 `listPaidPayments({ from, until })` 를 돌려준다. 요청은 `GET {PORTONE_BASE}/payments?requestBody={JSON}` 이며 헤더는 `Authorization: PortOne {apiSecret}` 하나와 타임아웃 30초다. 본문 JSON 은 `{ page: { number, size }, filter: { storeId(있을 때만) / timestampType: "STATUS_CHANGED_AT" / from / until / status: ["PAID"] } }` 이다. 응답 `{ items, page: { totalCount } }` 를 받아 `number` 를 0 부터 올리며 모은 개수가 `totalCount` 에 닿을 때까지 읽는다. 결과는 `{ kind: "ok", payments }` 또는 `{ kind: "error", message }` 다.
+  - 오류로 보는 것은 네트워크 오류 / 2xx 가 아님(메시지는 `HTTP {상태}` 만 담고 비밀은 없음) / JSON 아님 / `items` 가 배열이 아니거나 `page.totalCount` 가 숫자가 아님(빈 목록으로 오판하지 않으려는 것) / `maxPages` 초과다.
+  - `LIST_PURCHASES_SQL` 은 고정된 `select payment_id, product_id, target_id, refunded_at from purchases where payment_id is not null;` 이다. 사용자 입력이 SQL 에 들어가지 않는다.
+  - `readD1RowsViaWrangler(d1)` 는 `d1.query(LIST_PURCHASES_SQL)` 를 부른다. `readD1RowsFromFile(path, readFile = fs.readFile)` 는 `wrangler d1 execute ... --json` 출력을 저장한 파일을 `parseWranglerResults` 로 읽는다. 둘 다 각 행의 `payment_id` 가 문자열인지 검사해 아니면 던진다.
+- `reconcile-adapters.test.mjs` 케이스:
+  - V4 지지(취소 호출이 어디에도 없음): 모의 `fetchImpl` 이 받은 요청이 모두 GET(메서드 미지정 또는 `GET`)이다. URL 어디에도 `/cancel` 이 없다. 어댑터가 돌려준 객체에 취소 함수가 없다.
+  - 요청 본문 JSON 이 위 모양이다. 인증 헤더가 맞다.
+  - 3건이고 `size` 가 2 면 2 페이지를 읽어 3건을 모은다.
+  - 401 은 상태만 담은 오류이고 비밀이 없다. `totalCount` 가 없으면 오류다. `maxPages` 초과는 오류다.
+  - wrangler 경로는 `exec` 모의로 `--command` 가 `select` 로 시작하는지 본다. 파일 경로는 저장된 출력에서 행을 읽고 깨진 파일은 던진다.
+
+**batch 6: reconcile-args.mjs (순수)**
+
+- `parseReconcileArgs(argv, env, now)` (`node:util` `parseArgs` / `strict: true` / 위치 인자 없음). 옵션은 `--from`(필수) / `--until` / `--local` 또는 `--remote`(정확히 하나) / `--env` / `--d1-json` / `--store` / `--help` 다. 환경 변수 `PORTONE_API_SECRET` 이 필수이고 `PORTONE_STORE_ID` 는 `--store` 의 기본값이다.
+- 기간은 `YYYY-MM-DD`(UTC 자정으로 해석) 또는 ISO 8601 시각이다. 해석하지 못하면 거절한다. `until` 기본은 `now` 보다 10분 앞이다. `from` 이 `until` 이상이면 거절한다. 결과 `from`·`until` 은 `toISOString()` 문자열이다.
+- `--local`/`--remote` 는 `--d1-json` 을 줘도 필수다. 그때는 D1 을 파일에서 읽고 이 값은 취소 명령 예시의 대상으로만 쓴다(머리말에 적는다). `--env` 형식은 `refund-rules.mjs` 와 같은 패턴(`^[a-z][a-z0-9_-]{0,31}$`)이다.
+- 반환은 `{ ok: true, help: true }` 또는 `{ ok: true, args }` 또는 `{ ok: false, message }` 로 `refund-rules.mjs` 의 `parseRefundArgs` 와 같은 모양이다.
+- `reconcile-args.test.mjs` 케이스:
+  - 정상 argv 는 args 값을 낸다(기간 ISO / `until` 기본 = `now - 10분` / 대상 local·remote / `--env`).
+  - `--from` 이 없으면 거절한다.
+  - `--local` 과 `--remote` 를 둘 다 주거나 둘 다 안 주면 거절한다.
+  - 날짜 형식이 틀리면 거절한다.
+  - `from >= until` 경계에서 같은 값도 거절한다.
+  - `PORTONE_API_SECRET` 이 없으면 거절한다. `--env` 형식이 틀리면 거절한다. `--help` 는 도움말이다.
+
+**batch 7: reconcile-payments.mjs (진입점)**
+
+- 머리말(사용법)은 `refund.mjs` 머리말의 문체와 모양을 따른다. 담을 것은 다음이다.
+  - 한 줄 요약과 사용 형식 `node scripts/ops/reconcile-payments.mjs --from <날짜> [--until <날짜>] (--local 또는 --remote) [--env <이름>] [--d1-json <파일>] [--store <아이디>]`.
+  - 환경 변수(`PORTONE_API_SECRET` 은 인자로 받지 않는다 / `PORTONE_STORE_ID` 는 선택).
+  - 읽기 전용이며 취소하지 않는다는 말.
+  - 운영 절차: 기간을 정한다 / 실행한다 / 출력을 읽는다(같은 대상에 다른 결제가 있으면 이중 결제이고 없으면 결제만 되고 안 열린 건일 수 있어 문의부터 본다) / 취소할 건은 출력의 `refund.mjs ... --orphan` 을 dry-run 으로 먼저 돌려 보고 맞으면 `--execute` 를 붙인다.
+  - 종료 코드(0 완료 / 1 사용법 오류 / 3 외부 호출 실패)와 「에이전트는 사용자 승인 없이 `--remote` 로 돌리지 않는다」.
+- `main(argv, env, deps)`: `parseReconcileArgs` -> 포트원 목록 조회 -> D1 읽기(파일 또는 wrangler) -> `findUnrecordedPayments` -> `formatReport` 를 이어 `{ exitCode, lines }` 를 돌려준다. `deps` 가 없으면 `createPortoneLister`·`createWranglerD1`·`readD1RowsFromFile` 로 실제 어댑터를 만든다(테스트는 항상 `deps` 를 준다). 포트원 조회 오류나 D1 읽기 예외는 메시지와 종료 코드 3 으로 끝낸다. 불일치가 있어도 종료 코드는 0 이다(읽기 전용 보고).
+- `refund.mjs` 와 같은 `process.argv[1] === fileURLToPath(import.meta.url)` 가드로 직접 실행할 때만 돈다.
+- `reconcile-payments.test.mjs` 케이스:
+  - 포트원 3건과 D1 2건을 `main` 에 넣으면 종료 코드 0 이다. 출력에 D1 에 없는 1건의 `--orphan` 명령 예시가 있고 나머지 둘은 없다. `deps.portone.cancelPayment` 모의는 한 번도 불리지 않는다(V4).
+  - `--from` 이 없으면 종료 코드 1 이고 포트원·D1 모의가 불리지 않는다.
+  - 포트원 조회 오류면 종료 코드 3 이다. D1 읽기가 던져도 종료 코드 3 이다.
+  - `--d1-json` 이면 wrangler 읽기를 부르지 않고 파일 읽기를 부른다.
+  - `--help` 는 사용법을 낸다.
+
+## 4. 검증 매핑
+
+task 파일의 검증 기준이 어느 batch 에서 만족되는지 적는다. 마지막 열은 task 의 V 문구를 그대로 옮겼다. 모든 게이트는 `unit`(vitest / 협력자 모의가 하나뿐이거나 실제 SQLite D1 을 씀)이다. 화면이 없어 `widget`·`device` 는 없다. 검증 명령은 모두 `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base origin/feat/payment-launch-task-4` 한 줄이다.
+
+| Task 검증 (Vn) | Batch | 게이트 | 시나리오 | 사람이 눈으로 확인할 것 |
+|---|---|---|---|---|
+| V1 | 1 | unit | `paymentWebhook.test.ts`: Paid 본문은 `{ kind: "paid", paymentId }` / `Transaction.Cancelled` 는 `kind: "cancelled"` / `Transaction.PartialCancelled` 는 `kind: "partial_cancelled"`. 알 수 없는 type(`Transaction.Ready`)과 `not json` 과 세 type 의 빈 `paymentId` 는 null | `parseWebhookPayload` 단위 테스트에서 `Transaction.Paid` 는 지금처럼 결제 아이디를 내고, `Transaction.Cancelled`·`Transaction.PartialCancelled` 는 각각 종류가 다른 결과를 내며, 알 수 없는 type·깨진 JSON·결제 아이디가 빈 값인 본문은 null 이다. |
+| V2 | 2 | unit | `paymentWebhookOutcome.test.ts` 「취소 웹훅 처리」: 조회 CANCELLED 면 `markPurchaseRefunded("pay-1", ISO)` 한 번과 200 / 조회 PAID 면 0회와 200 / 조회 PARTIAL_CANCELLED 면 호출됨과 부분 취소 `warn` 한 줄 / 같은 웹훅 두 번(`nowSeconds` 를 달리 / 실제 `d1Store(sqliteD1())`) 뒤에도 `refundedAt` 이 첫 시각 / 조회 503 은 500 이고 404 는 200 이며 둘 다 미호출 / 구매 행 없음(null)은 200 / 서명이 틀린 취소 웹훅은 400 | 웹훅 처리 단위 테스트(`paymentWebhookOutcome-test.ts` 모양)에서 모의 포트원 조회가 CANCELLED 를 돌려주면 `markPurchaseRefunded` 가 그 결제 아이디로 한 번 불리고 200 이다. 조회가 PAID 를 돌려주면 한 번도 불리지 않는다. 조회가 PARTIAL_CANCELLED 면 불린다. 같은 웹훅을 두 번 넣어도 시각이 한 번만 기록된다. 조회 호출이 실패하면 재시도 코드(포트원이 다시 보내는 응답)를 낸다. |
+| V3 | 3 | unit | `payment.test.ts`: 다른 결제(`pay-0`)가 있는 대상에 `pay-9` 를 기록하면 `duplicate_payment` 이고 `console.error` 스파이가 `paymentId=pay-9`·`productId=luck-deep`·`targetId=abc` 를 담은 한 줄을 한 번 받는다 / 그 문자열에 감시용 구매자 이름·휴대폰·이메일 값이 없다 / 저장 직전 경주에서도 한 번 / 정상 기록과 같은 결제 재기록은 0회 | `settle.ts` 단위 테스트에서 다른 결제 아이디의 기록이 있는 대상에 결제를 기록하려 하면 기존처럼 `duplicate_payment` 를 내고, 동시에 `console.error` 스파이가 결제 아이디·상품 아이디·대상 아이디를 포함한 한 줄을 한 번 받는다. 그 로그 문자열에 구매자 이름·휴대폰·이메일 값이 없는 것도 확인한다. |
+| V4 | 4 | unit | `reconcile-core.test.mjs`: 포트원 `pay-1`·`pay-2`·`pay-3` 과 D1 `pay-1`·`pay-2` 를 넣으면 `missing` 이 `pay-3` 하나이고 보고에는 `pay-3` 만 나오며 `refund.mjs pay-3 ... --orphan` 명령 예시가 있다 | 대조 스크립트의 핵심 함수에 모의 포트원 목록(결제 아이디 3개)과 모의 D1 목록(그중 2개)을 넣은 단위 테스트에서 D1 에 없는 1개만 출력에 나오고, 취소 호출은 어디에도 일어나지 않는다. 출력에 그 결제 아이디를 넣은 `--orphan` 취소 명령 예시가 있다. |
+| V4 | 5 | unit | `reconcile-adapters.test.mjs`: 모의 `fetchImpl` 이 받은 요청이 모두 GET 이고 URL 에 `/cancel` 이 없으며 어댑터에 취소 함수가 없다. D1 읽기는 `select` 한 문장이다 | 대조 스크립트의 핵심 함수에 모의 포트원 목록(결제 아이디 3개)과 모의 D1 목록(그중 2개)을 넣은 단위 테스트에서 D1 에 없는 1개만 출력에 나오고, 취소 호출은 어디에도 일어나지 않는다. 출력에 그 결제 아이디를 넣은 `--orphan` 취소 명령 예시가 있다. |
+| V4 | 6 | unit | `reconcile-args.test.mjs`: `--local`/`--remote` 가 정확히 하나여야 하고 그 값이 명령 예시의 대상이 된다. 기간 경계(`from >= until` 거절 / `until` 기본은 10분 앞) | 대조 스크립트의 핵심 함수에 모의 포트원 목록(결제 아이디 3개)과 모의 D1 목록(그중 2개)을 넣은 단위 테스트에서 D1 에 없는 1개만 출력에 나오고, 취소 호출은 어디에도 일어나지 않는다. 출력에 그 결제 아이디를 넣은 `--orphan` 취소 명령 예시가 있다. |
+| V4 | 7 | unit | `reconcile-payments.test.mjs`: `main` 에 포트원 3건과 D1 2건 모의를 넣으면 종료 코드 0 이고 출력에 D1 에 없는 1건만 나오며 `deps.portone.cancelPayment` 모의는 0회 호출되고 `--orphan` 명령 예시가 있다 | 대조 스크립트의 핵심 함수에 모의 포트원 목록(결제 아이디 3개)과 모의 D1 목록(그중 2개)을 넣은 단위 테스트에서 D1 에 없는 1개만 출력에 나오고, 취소 호출은 어디에도 일어나지 않는다. 출력에 그 결제 아이디를 넣은 `--orphan` 취소 명령 예시가 있다. |
+
+회귀 금지 항목을 받는 기존 테스트(이번에 바뀌는 기대 외에는 그대로 통과해야 한다):
+
+- 기존 `Transaction.Paid` 웹훅 처리와 응답 코드: `paymentWebhookOutcome.test.ts` 의 404·400·500·200 케이스 전부.
+- 64KB 상한: `paymentWebhookBody.test.ts` 의 본문 크기 제한과 413 케이스.
+- 서명 검증: `paymentWebhook.test.ts` 의 서명 검증 describe 와 `paymentWebhookOutcome.test.ts` 의 400 케이스.
+- 같은 결제의 중복 기록 방지: `payment.test.ts` 의 「결제 기록 멱등」 describe 전체와 `paymentWebhookOutcome.test.ts` 의 「같은 웹훅이 다시 와도...」·「이미 다른 결제가 기록된 대상의...」.
+- 환불 스크립트: `refund-adapters.test.mjs`·`refund-run.test.mjs`·`refund-rules.test.mjs`·`refund.test.mjs` 가 손대지 않은 채 통과.
+
+이번 task 로 의도적으로 바뀌는 기존 테스트 기대:
+
+| 파일 | 테스트 | 지금 기대 | 바뀐 기대 | batch |
+|---|---|---|---|---|
+| `paymentWebhook.test.ts` | 결제 완료 웹훅에서 결제 아이디를 꺼낸다 | `toEqual({ paymentId })` | `toEqual({ kind: "paid", paymentId })` | 1 |
+| `paymentWebhook.test.ts` | 결제 완료가 아닌 type 과 깨진 본문은 null 이다 | `Transaction.Cancelled` 가 null | 알 수 없는 type(`Transaction.Ready`)이 null. 취소 type 은 종류와 함께 나오는 새 테스트가 받는다 | 1 |
+| `paymentWebhookOutcome.test.ts` | 결제 완료가 아닌 type 은 조회 없이 200 을 낸다 | `Transaction.Cancelled` 는 조회 없이 200 | 알 수 없는 type 이 조회 없이 200. 취소 type 은 조회 뒤 기록하는 새 테스트가 받는다 | 2 |
+| `paymentWebhookBody.test.ts` | 본문이 한도 안이고 서명이 맞으면 처리해서 200 을 낸다 | `Transaction.Cancelled` 본문이 조회 없이 200 | 알 수 없는 type 본문으로 바꿔 같은 200 (바꾸지 않으면 모의 `fetchImpl` 이 undefined 를 돌려 TypeError) | 2 |
+| `paymentWebhookOutcome.test.ts` 와 `paymentWebhookBody.test.ts` | 저장소 픽스처 | `SettleStore` | `markPurchaseRefunded` 추가(`WebhookStore`) | 2 |
+
+## 5. 리스크·트레이드오프
+
+- 리스크: 포트원 이름과 API 모양을 문서와 대조하지 못했다(미결 사안 1행). 웹훅 type 이름이 다르면 파서가 null 을 내서 취소 웹훅이 조용히 200 으로 무시되고 구멍이 그대로 남는다. 결제 다건 조회의 요청·응답 모양이 다르면 대조 스크립트가 틀린 결과를 낼 수 있다.
+  - 대응: 대조 스크립트는 응답 모양이 기대와 다르면(`items` 가 배열 아님 / `totalCount` 없음) 빈 목록으로 오판하지 않고 오류로 끝낸다. 취소 웹훅의 실제 수신은 TASK-6 이 테스트 키로 취소한 뒤 D1 `refunded_at` 을 보는 것으로 확인한다. 이름은 상수와 테스트 몇 줄만 고치면 된다.
+- 리스크: 거짓 취소 웹훅으로 남의 리포트를 잠그는 시도.
+  - 대응: 서명 검증이 먼저다(서명이 틀린 취소 웹훅은 400 / 테스트 있음). 본문 상태는 믿지 않고 조회로 CANCELLED·PARTIAL_CANCELLED 를 다시 확인한다. 조회 응답 `id` 도 대조한다.
+- 리스크: `--orphan` 으로 이중 결제를 취소하면 그 취소 웹훅이 오는데 그 결제 아이디의 구매 행이 없다. 이 경로가 500 이면 포트원이 의미 없이 재전송한다. 행을 잘못 닫으면 정상 결제의 리포트가 잠긴다.
+  - 대응: `markPurchaseRefunded` 는 결제 아이디가 같은 행만 바꾸므로 정상 결제의 행은 닫히지 않는다. null 은 200 과 `warn` 으로 끝낸다(테스트 있음).
+- 리스크: 환불 스크립트(TASK-4)와 웹훅이 같은 결제의 환불 시각을 서로 먼저 쓰려 한다.
+  - 대응: 첫 시각 유지 계약(D1·파일 두 구현 / `db.test.ts` 계약 테스트)과 `refund-run.mjs` 의 "이미 기록돼 있어 덮지 않았다" 처리로 수렴한다. 이번 task 의 두 번 넣기 테스트가 실제 SQL 위에서 한 번 더 본다.
+- 리스크: 결제 확인 직후 취소가 끼어들어 취소 웹훅이 구매 행보다 먼저 도착하면(행 없음 -> 200) 이후 만들어진 행에 환불 시각이 남지 않는다. 창은 수 밀리초라 발생 가능성이 낮다.
+  - 대응: 이번 범위에서 막지 않는다. 필요하면 후속으로 「D1 에는 있는데 포트원은 CANCELLED」 방향의 대조를 따로 만든다. 이번 대조 스크립트는 반대 방향(포트원 PAID / D1 없음)만 본다.
+- 리스크: 이중 결제 로그가 `settlePayment` 를 거친 경로에만 남는다. `confirm.ts` 57행의 early refuse(이미 다른 결제가 붙은 대상)는 `settlePayment` 를 거치지 않아 로그가 없다.
+  - 대응: 같은 이중 결제는 Paid 웹훅이 `settlePayment` 로 들어와 로그를 남긴다. 웹훅이 안 오면 대조 스크립트가 잡는다. `confirm.ts` 는 이번 범위가 아니라 고치지 않는다.
+- 리스크: 대조 스크립트가 "포트원에만 있는 결제" 를 전부 이중 결제로 오인할 수 있다(결제만 되고 리포트가 안 열린 건 / 결제 직후 확인 전 건).
+  - 대응: 같은 대상에 기록된 다른 결제 유무를 표에 곁들이고 기본 `--until` 을 10분 앞으로 둔다. 출력에 취소 전 확인 문구와 dry-run 순서를 적는다. 취소는 사람이 `refund.mjs` 로 한다.
+- 리스크: 로그에 대상 아이디가 들어간다.
+  - 대응: 대상 아이디는 무작위 아이디이며 생년월일이 아니다(AGENTS.md 개인정보 규칙). 구매자 이름·휴대폰·이메일은 `PaymentRecord` 에 없고 로그에도 싣지 않는다. V3 테스트가 감시용 값으로 확인한다.
+- 리스크: `refund-adapters.mjs` 는 TASK-4 산출물이라 고치면 환불 스크립트가 깨질 수 있다.
+  - 대응: export 추가와 파싱 함수 분리뿐이며 오류 메시지를 바꾸지 않는다. 손대지 않은 `refund-adapters.test.mjs`(wrangler 어댑터 6개 테스트 포함)가 통과해야 batch 5 가 끝난다.
+- 트레이드오프: 파서 반환에 `kind` 를 붙여 Paid 모양이 바뀐다(판정 요약 1). 호출자는 `webhookOutcome.ts` 한 곳이라 영향이 작다. 대신 세 type 을 한 유니온으로 다룬다.
+- fan-in (graphify): 이 worktree 에는 `graphify-out/graph.json` 이 없어 기본 경로로는 `graph file not found` 였다. 메인 체크아웃의 `.planning/graphify-out/graph.json` 을 `--graph` 로 지정해 `graphify explain` 을 돌렸다. `settlePayment` 와 `parseWebhookPayload` 모두 contains 엣지 하나(Degree 1)뿐이었다. 대조군으로 route.ts 가 부른다고 읽어서 아는 `processWebhookRequest` 를 같은 방식으로 돌렸는데 이것도 contains 하나뿐이었다. 이 그래프는 호출 엣지가 없으며(`settlePayment` 줄 번호 L22 도 현재 L30 과 달라 낡았다) caller 0 은 근거가 못 된다. 그래서 단일 파일 Grep 으로 호출자를 직접 셌다.
+  - `parseWebhookPayload`: 소스 호출자 `webhookOutcome.ts` 1곳 / 테스트 `paymentWebhook.test.ts`. 반환 타입이 바뀌지만 영향은 1곳이다.
+  - `WebhookInput.store`(`processWebhook`·`processWebhookRequest`): 소스 호출자 `route.ts` 1곳(`Store` 전체를 넘겨 호환) / 테스트 `paymentWebhookOutcome.test.ts`·`paymentWebhookBody.test.ts` 두 파일이 픽스처를 맞춘다.
+  - `settlePayment`: 소스 호출자 `confirm.ts`·`webhookOutcome.ts` 2곳 / 테스트 `payment.test.ts`. 반환값이 같고 `console.error` 한 줄만 늘어 호환된다.
+  - `createWranglerD1`(`refund-adapters.mjs`): 호출자 `refund.mjs` 1곳과 `refund-adapters.test.mjs`. 순수 추가라 호환된다.
+  - 모두 5 이하라 batch 분할이나 호환 전략은 따로 필요 없다.
+
+## 6. 자가검증 기록
+
+<!--
+batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하면 그 자리에서 증발해,
+나중에 "규칙을 안 지킨 것"과 "적을 자리가 없던 것"을 못 가른다.
+비어 있으면 `_N/A_` 로 채우지 않는다 — **비어 있다는 것 자체가 미실행 신호**다
+(`templates/_conventions.md` 빈 섹션 규약의 예외).
+조건부로 무엇을 더 적는지는 `skills/impl-worker/SKILL.md` 가 SSoT 다.
+
+`V 대조` 칸: V별 충족/미충족과 실제로 돌린 게이트. 배정을 바꿨으면
+  `V2 충족 · unit test/foo_test.dart (재조정: golden → unit, {사유})`
+`테스트` 칸: `~/.ai-config/references/test-conventions.md` 「보고」의 `테스트:`·`테스트 이름:`·`케이스 판단:`
+(상한 예외면 `모킹:`) 줄에 이어 `주석 문체:` 줄을 `<br>` 로 잇는다. 칸을 새로 만들지 않는다.
+"통과" 한 마디는 점검 기록이 아니다 — 점검하지 않아도 채워진다.
+-->
+
+| batch | V 대조 | graphify | revert-to-red | 테스트 |
+|---|---|---|---|---|
+| 1 | | | | |
+| 2 | | | | |
+| 3 | | | | |
+| 4 | | | | |
+| 5 | | | | |
+| 6 | | | | |
+| 7 | | | | |
+
+## N. Notes
+
+- 착수 지점: `dbc5e5a` (`origin/feat/payment-launch-task-4` 와 같은 커밋이다. TASK-4 의 `markPurchaseRefunded` / 환불 행 기준 `isUnlocked` / 환불 스크립트와 `--orphan` 이 이미 들어 있다). `git rev-parse --short HEAD` 로 확인했다.
+- 이 문서를 쓰는 동안 포트원 문서 도구(MCP)와 WebFetch 권한이 거부돼 포트원 스펙을 원문으로 확인하지 못했다. 쓴 이름과 요청·응답 모양의 출처는 task 명세와 기존 코드(`portoneClient.ts` / `refund-*.mjs` / 기존 테스트)와 학습 지식이다. 머지 전에 사람이 확인한다(판정 요약 미결 사안 1행).
+- 응답 코드 표(판정 요약 2): 서명 실패 400 / 포트원 조회 401·403·408·429·5xx·네트워크 오류 500 / 조회 404·JSON 아님·판정 거절·구매 행 없음 200 / 본문 64KB 초과 413 / 포트원 설정이 아니면 404.
+- 순서: batch 1 -> 2 는 이어서 해야 한다(batch 1 이 임시 가드를 두고 batch 2 가 지운다). batch 3 은 독립이다. batch 4·5·6 이 끝나야 7 을 시작한다.
+- TASK-6 체크리스트에 넘길 것: 포트원 콘솔 웹훅에 취소 이벤트를 켜는 일 / 테스트 키로 결제한 뒤 콘솔에서 취소해 D1 `refunded_at` 이 채워지고 결과 페이지가 잠기는지 보는 일 / 대조 스크립트를 처음 `--remote` 로 돌리는 일(사용자 승인 뒤).
+- 발견(TASK-4 쪽): `refund-run.mjs` 의 `describeTarget` 이 `customData` 키를 `productId`·`targetId` 로 읽는다(미결 사안 2행). 이번 task 는 고치지 않는다.
+- qmd 가 보여 주는 테스트 경로(`...-test.ts`)는 점이 대시로 바뀐 슬러그이고 실제 파일은 `*.test.ts` 다. task 의 `paymentWebhookOutcome-test.ts` 도 같은 현상이다.
