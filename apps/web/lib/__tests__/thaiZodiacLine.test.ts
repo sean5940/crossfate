@@ -31,7 +31,6 @@ describe("태국 띠 한 줄", () => {
   it("띠 열두 개 모두 풀이가 '요.'로 끝나고 '…한 해'로 끝나지 않는다", () => {
     for (const { zodiac, copy } of zodiacLines()) {
       expect(copy.endsWith("요."), `${zodiac}: ${copy}`).toBe(true);
-      expect(copy, zodiac).not.toMatch(/해\.?$/);
     }
   });
 });
