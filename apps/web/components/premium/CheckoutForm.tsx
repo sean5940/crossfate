@@ -2,14 +2,26 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useActionState, useEffect, useRef, useState, type SyntheticEvent } from "react";
+import {
+  useActionState,
+  useEffect,
+  useRef,
+  useState,
+  type RefObject,
+  type SyntheticEvent,
+} from "react";
 
 import type { Product } from "@crossfate/narrate";
 
 import { confirmPayment, type FormState } from "@/app/actions";
 import { useI18n } from "@/i18n/client";
 import { localePath } from "@/i18n/config";
-import { isCheckoutEmail } from "@/lib/checkoutEmail";
+import {
+  isCheckoutEmail,
+  isCheckoutName,
+  isCheckoutPhone,
+  normalizeCheckoutPhone,
+} from "@/lib/checkoutCustomer";
 
 import { LoadingScreen } from "../LoadingScreen";
 
@@ -43,26 +55,40 @@ export function CheckoutForm({ product, targetId, action, live }: Props) {
   const [payError, setPayError] = useState<string | null>(null);
   const startedRef = useRef<string | null>(null);
 
-  // 결제대행사(이니시스)가 결제창을 열 때 요구하는 구매자 이메일이다.
+  // 결제대행사(이니시스)가 결제창을 열 때 요구하는 구매자 이름·휴대폰 번호·이메일이다.
   // 우리 서버로 보내지 않도록 name 을 주지 않고 결제창 호출에만 쓴다.
+  const [fullName, setFullName] = useState("");
+  const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
+  const [nameInvalid, setNameInvalid] = useState(false);
+  const [phoneInvalid, setPhoneInvalid] = useState(false);
   const [emailInvalid, setEmailInvalid] = useState(false);
+  const nameRef = useRef<HTMLInputElement>(null);
+  const phoneRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
 
   const checkout = state.checkout;
   const windowOpen = checkout !== undefined && doneId !== checkout.paymentId;
   const confirming = checkout !== undefined && confirmingId === checkout.paymentId;
 
-  // 이메일이 틀렸으면 보내지 않고 칸 옆에 안내한다.
+  // 구매자 정보가 틀렸으면 보내지 않는다. 틀린 칸마다 안내를 보이고 첫 틀린 칸에
+  // 포커스를 두며, 입력한 값은 그대로 둔다.
   // 궁합은 열리면 화면 전체가 바뀌어 점수와 공유 칸이 맨 위에 온다. 스크롤이
   // 결제 칸 자리에 남으면 본문 한가운데서 시작하므로 보내는 순간 맨 위로 올린다.
   // 계산 중 화면이 덮고 있어 올라가는 모습은 보이지 않는다.
   function onSubmit(e: SyntheticEvent<HTMLFormElement>) {
-    if (live && !isCheckoutEmail(email)) {
-      e.preventDefault();
-      setEmailInvalid(true);
-      emailRef.current?.focus();
-      return;
+    if (live) {
+      const badName = !isCheckoutName(fullName);
+      const badPhone = !isCheckoutPhone(phone);
+      const badEmail = !isCheckoutEmail(email);
+      if (badName || badPhone || badEmail) {
+        e.preventDefault();
+        setNameInvalid(badName);
+        setPhoneInvalid(badPhone);
+        setEmailInvalid(badEmail);
+        (badName ? nameRef : badPhone ? phoneRef : emailRef).current?.focus();
+        return;
+      }
     }
     if (product.id === "match-deep") window.scrollTo({ top: 0 });
   }
@@ -79,7 +105,11 @@ export function CheckoutForm({ product, targetId, action, live }: Props) {
     startedRef.current = checkout.paymentId;
     const { paymentId } = checkout;
     const failMessage = t.payFailedNote;
-    const customerEmail = email.trim();
+    const customer = {
+      fullName: fullName.trim(),
+      phoneNumber: normalizeCheckoutPhone(phone),
+      email: email.trim(),
+    };
 
     async function run(c: NonNullable<FormState["checkout"]>) {
       try {
@@ -93,7 +123,7 @@ export function CheckoutForm({ product, targetId, action, live }: Props) {
           totalAmount: c.totalAmount,
           currency: "KRW",
           payMethod: "CARD",
-          customer: { email: customerEmail },
+          customer,
           customData: JSON.parse(c.customData),
           redirectUrl: `${location.origin}/api/payment/return/${locale}/${product.id}/${encodeURIComponent(targetId)}`,
         });
@@ -122,7 +152,7 @@ export function CheckoutForm({ product, targetId, action, live }: Props) {
       setDoneId(paymentId);
     }
     void run(checkout);
-  }, [checkout, email, locale, product.id, targetId, t.payFailedNote]);
+  }, [checkout, fullName, phone, email, locale, product.id, targetId, t.payFailedNote]);
 
   const busy = pending || windowOpen;
 
@@ -172,37 +202,55 @@ export function CheckoutForm({ product, targetId, action, live }: Props) {
       </label>
 
       {live && (
-        <div className="mt-3">
-          <label htmlFor="payer-email" className="block text-[13px] font-semibold">
-            {t.emailLabel}
-          </label>
-          <input
+        <div className="mt-3 space-y-3">
+          <PayerField
+            id="payer-name"
+            inputRef={nameRef}
+            label={t.nameLabel}
+            error={t.nameInvalid}
+            invalid={nameInvalid}
+            type="text"
+            autoComplete="name"
+            value={fullName}
+            onValueChange={(v) => {
+              setFullName(v);
+              if (nameInvalid && isCheckoutName(v)) setNameInvalid(false);
+            }}
+            onBlur={() => setNameInvalid(fullName !== "" && !isCheckoutName(fullName))}
+          />
+          <PayerField
+            id="payer-phone"
+            inputRef={phoneRef}
+            label={t.phoneLabel}
+            error={t.phoneInvalid}
+            invalid={phoneInvalid}
+            type="tel"
+            inputMode="numeric"
+            autoComplete="tel"
+            value={phone}
+            onValueChange={(v) => {
+              setPhone(v);
+              if (phoneInvalid && isCheckoutPhone(v)) setPhoneInvalid(false);
+            }}
+            onBlur={() => setPhoneInvalid(phone !== "" && !isCheckoutPhone(phone))}
+          />
+          <PayerField
             id="payer-email"
-            ref={emailRef}
+            inputRef={emailRef}
+            label={t.emailLabel}
+            error={t.emailInvalid}
+            invalid={emailInvalid}
             type="email"
-            autoComplete="email"
             inputMode="email"
-            spellCheck={false}
-            required
+            autoComplete="email"
             value={email}
-            onChange={(e) => {
-              setEmail(e.target.value);
-              if (emailInvalid && isCheckoutEmail(e.target.value)) setEmailInvalid(false);
+            onValueChange={(v) => {
+              setEmail(v);
+              if (emailInvalid && isCheckoutEmail(v)) setEmailInvalid(false);
             }}
             onBlur={() => setEmailInvalid(email !== "" && !isCheckoutEmail(email))}
-            aria-invalid={emailInvalid}
-            aria-describedby={emailInvalid ? "payer-email-error" : "payer-email-help"}
-            className="mt-2 h-12 w-full rounded-xl border border-[var(--color-line)] bg-[var(--color-ink-soft)] px-4 text-base outline-none focus:border-[var(--color-gold)]/60 aria-[invalid=true]:border-[var(--color-split)]/60"
           />
-          {emailInvalid ? (
-            <p id="payer-email-error" role="alert" className="mt-2 text-[12px] text-[var(--color-split)]">
-              {t.emailInvalid}
-            </p>
-          ) : (
-            <p id="payer-email-help" className="mt-2 text-[12px] leading-relaxed text-[var(--color-muted)]">
-              {t.emailHelp}
-            </p>
-          )}
+          <p className="text-[12px] leading-relaxed text-[var(--color-muted)]">{t.customerHelp}</p>
         </div>
       )}
 
@@ -232,5 +280,62 @@ export function CheckoutForm({ product, targetId, action, live }: Props) {
         </Link>
       </p>
     </form>
+  );
+}
+
+interface PayerFieldProps {
+  id: string;
+  inputRef: RefObject<HTMLInputElement | null>;
+  label: string;
+  error: string;
+  invalid: boolean;
+  type: "text" | "tel" | "email";
+  inputMode?: "numeric" | "email";
+  autoComplete: string;
+  value: string;
+  onValueChange: (value: string) => void;
+  onBlur: () => void;
+}
+
+/** 결제창에 넘길 구매자 정보 한 칸. name 이 없어 서버로 가지 않는다. */
+function PayerField({
+  id,
+  inputRef,
+  label,
+  error,
+  invalid,
+  type,
+  inputMode,
+  autoComplete,
+  value,
+  onValueChange,
+  onBlur,
+}: PayerFieldProps) {
+  return (
+    <div>
+      <label htmlFor={id} className="block text-[13px] font-semibold">
+        {label}
+      </label>
+      <input
+        id={id}
+        ref={inputRef}
+        type={type}
+        inputMode={inputMode}
+        autoComplete={autoComplete}
+        spellCheck={false}
+        required
+        value={value}
+        onChange={(e) => onValueChange(e.target.value)}
+        onBlur={onBlur}
+        aria-invalid={invalid}
+        aria-describedby={invalid ? `${id}-error` : undefined}
+        className="mt-2 h-12 w-full rounded-xl border border-[var(--color-line)] bg-[var(--color-ink-soft)] px-4 text-base outline-none focus:border-[var(--color-gold)]/60 aria-[invalid=true]:border-[var(--color-split)]/60"
+      />
+      {invalid && (
+        <p id={`${id}-error`} role="alert" className="mt-2 text-[12px] text-[var(--color-split)]">
+          {error}
+        </p>
+      )}
+    </div>
   );
 }

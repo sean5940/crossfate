@@ -258,9 +258,13 @@
     "termsLink": "Terms of Service",
     "refundLink": "Cancellation & Refund Policy",
     "paying": "Confirming your payment",
+    "nameLabel": "Name",
+    "nameInvalid": "Please enter your name (up to 30 characters).",
+    "phoneLabel": "Mobile phone number",
+    "phoneInvalid": "Please check the phone number. Example: 010-1234-5678",
     "emailLabel": "Email",
-    "emailHelp": "Where payment notices are sent. It goes only to the payment provider and is not stored by this service.",
     "emailInvalid": "Please check the email address. Example: name@example.com",
+    "customerHelp": "The payment provider requires these details to open the payment window. They go only to the payment provider and are not stored by this service.",
     "payFailedNote": "The payment didn't go through. If you closed or canceled the payment window, please try again. If you were charged but the report didn't open, email us at the contact address."
   },
   "receipt": {
