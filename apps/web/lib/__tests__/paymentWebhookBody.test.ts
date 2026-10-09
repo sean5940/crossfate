@@ -1,9 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
 import type { PaymentConfig } from "../payment/config";
-import type { SettleStore } from "../payment/settle";
 import { readLimitedBody } from "../payment/webhook";
-import { processWebhookRequest } from "../payment/webhookOutcome";
+import { processWebhookRequest, type WebhookStore } from "../payment/webhookOutcome";
 
 // 테스트용 가짜 비밀. 실제 값이 아니다.
 const KEY_BYTES = new Uint8Array(24).map((_, i) => i + 1);
@@ -51,9 +50,10 @@ function streamPost(stream: ReadableStream<Uint8Array>, headers: Record<string, 
 }
 
 function deps(fetchImpl = vi.fn() as unknown as typeof fetch) {
-  const store: SettleStore = {
+  const store: WebhookStore = {
     findPurchase: async () => null,
     recordPurchase: vi.fn(async () => null),
+    markPurchaseRefunded: vi.fn(async () => null),
   };
   return { config: CONFIG, nowSeconds: NOW, store, priceOf: () => 1000, fetchImpl };
 }
@@ -121,7 +121,7 @@ describe("웹훅 요청 처리", () => {
   });
 
   it("본문이 한도 안이고 서명이 맞으면 처리해서 200 을 낸다", async () => {
-    const body = JSON.stringify({ type: "Transaction.Cancelled", data: { paymentId: "pay-1" } });
+    const body = JSON.stringify({ type: "Transaction.Ready", data: { paymentId: "pay-1" } });
     const request = post(body, { "webhook-signature": await sign(body) });
     expect(await processWebhookRequest(request, deps())).toBe(200);
   });

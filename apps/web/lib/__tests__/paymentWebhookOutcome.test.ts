@@ -1,9 +1,10 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { d1Store } from "../db/d1";
 import type { PaymentConfig } from "../payment/config";
-import type { SettleStore } from "../payment/settle";
 import { encodeCustomData } from "../payment/verify";
-import { processWebhook } from "../payment/webhookOutcome";
+import { processWebhook, type WebhookStore } from "../payment/webhookOutcome";
+import { sqliteD1 } from "./sqliteD1";
 
 // 테스트용 가짜 비밀. 실제 값이 아니다.
 const KEY_BYTES = new Uint8Array(24).map((_, i) => i + 1);
@@ -60,13 +61,14 @@ function fakeFetch(status: number, body: unknown = {}) {
 
 function fakeStore() {
   const rows: { paymentId: string | null; settled: boolean }[] = [];
-  const store: SettleStore = {
+  const store: WebhookStore = {
     findPurchase: async () => rows[0] ?? null,
     recordPurchase: vi.fn(async (_p, _t, _tx, settled, payment) => {
       const row = { paymentId: payment?.paymentId ?? null, settled };
       rows[0] = row;
       return row;
     }),
+    markPurchaseRefunded: vi.fn(async () => null),
   };
   return { store, rows };
 }
@@ -74,16 +76,17 @@ function fakeStore() {
 async function run(over: {
   config?: PaymentConfig;
   fetchImpl?: typeof fetch;
-  store?: SettleStore;
+  store?: WebhookStore;
   rawBody?: string;
   headers?: Awaited<ReturnType<typeof signedHeaders>>;
+  nowSeconds?: number;
 }) {
   const rawBody = over.rawBody ?? BODY;
   return processWebhook({
     config: over.config ?? CONFIG,
     rawBody,
     headers: over.headers ?? (await signedHeaders(rawBody)),
-    nowSeconds: NOW,
+    nowSeconds: over.nowSeconds ?? NOW,
     store: over.store ?? fakeStore().store,
     priceOf: () => 1000,
     fetchImpl: over.fetchImpl ?? fakeFetch(200, paidBody()),
@@ -108,9 +111,9 @@ describe("웹훅 처리 결과의 응답 코드", () => {
     expect(fetchImpl).not.toHaveBeenCalled();
   });
 
-  it("결제 완료가 아닌 type 은 조회 없이 200 을 낸다", async () => {
+  it("알 수 없는 type 은 조회 없이 200 을 낸다", async () => {
     const fetchImpl = fakeFetch(200, paidBody());
-    const rawBody = JSON.stringify({ type: "Transaction.Cancelled", data: { paymentId: "pay-1" } });
+    const rawBody = JSON.stringify({ type: "Transaction.Ready", data: { paymentId: "pay-1" } });
     expect(await run({ rawBody, fetchImpl })).toBe(200);
     expect(fetchImpl).not.toHaveBeenCalled();
   });
@@ -171,5 +174,122 @@ describe("웹훅 처리 결과의 응답 코드", () => {
     expect(await run({ store })).toBe(200);
     expect(rows[0]?.paymentId).toBe("pay-0");
     expect(store.recordPurchase).not.toHaveBeenCalled();
+  });
+});
+
+describe("취소 웹훅 처리", () => {
+  function cancelBody(type: string) {
+    return JSON.stringify({ type, data: { paymentId: "pay-1" } });
+  }
+
+  // 취소된 결제의 조회 응답. 결제 확인 판정(verifyPayment)은 이 모양을 거절한다.
+  // 그래서 환불이 기록되면 취소 웹훅이 그 판정을 거치지 않는다는 증거도 된다.
+  function cancelledPayment(status: string) {
+    return paidBody({ status, amount: { total: 1000, paid: 1000, cancelled: 1000 } });
+  }
+
+  // 구매 행 하나가 든 실제 SQL 저장소. 모의 저장소로는 환불 시각이 처음 값으로 남는지 확인하지 못한다.
+  async function purchasedStore() {
+    const store = d1Store(sqliteD1());
+    await store.recordPurchase("luck-deep", "abc", "tx-1", true, { amount: 1000, paymentId: "pay-1" });
+    return store;
+  }
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  // 시각은 서명 헤더의 시각(NOW)이 아니라 웹훅을 처리한 시각(nowSeconds)으로 남아야 한다.
+  it.each([
+    ["Transaction.Cancelled", "CANCELLED"],
+    ["Transaction.PartialCancelled", "PARTIAL_CANCELLED"],
+  ])(
+    "%s 웹훅에 조회가 %s 를 돌려주면 처리 시각으로 환불을 한 번 기록하고 200 을 낸다",
+    async (type, status) => {
+      const { store } = fakeStore();
+      const fetchImpl = fakeFetch(200, cancelledPayment(status));
+      expect(await run({ rawBody: cancelBody(type), fetchImpl, store, nowSeconds: NOW + 60 })).toBe(
+        200,
+      );
+      expect(store.markPurchaseRefunded).toHaveBeenCalledTimes(1);
+      expect(store.markPurchaseRefunded).toHaveBeenCalledWith("pay-1", "2027-01-15T08:01:00.000Z");
+    },
+  );
+
+  // 웹훅 본문에 취소라고 적혀 있어도 상태는 조회가 정본이다. 거짓 취소로 남의 리포트를 잠그지 못해야 한다.
+  it("웹훅은 취소 type 이어도 조회가 PAID 면 환불을 기록하지 않고 200 을 낸다", async () => {
+    const { store } = fakeStore();
+    const rawBody = cancelBody("Transaction.Cancelled");
+    expect(await run({ rawBody, fetchImpl: fakeFetch(200, paidBody()), store })).toBe(200);
+    expect(store.markPurchaseRefunded).not.toHaveBeenCalled();
+  });
+
+  // 부분 환불 기능이 없어 부분 취소도 환불로 잠근다. 운영자가 알아볼 수 있게 로그에 부분 취소라고 남긴다.
+  it("조회가 PARTIAL_CANCELLED 면 부분 취소를 환불로 기록했다는 로그를 한 줄 남긴다", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const fetchImpl = fakeFetch(200, cancelledPayment("PARTIAL_CANCELLED"));
+    const rawBody = cancelBody("Transaction.PartialCancelled");
+    await run({ rawBody, fetchImpl, store: await purchasedStore() });
+    expect(warn).toHaveBeenCalledTimes(1);
+    const line = String(warn.mock.calls[0]?.[0]);
+    expect(line).toContain("pay-1");
+    expect(line).toContain("부분 취소");
+  });
+
+  // 환불 스크립트가 먼저 기록했거나 포트원이 같은 웹훅을 다시 보내면 같은 취소가 두 번 온다.
+  it("같은 취소 웹훅이 처리 시각을 달리해 두 번 와도 환불 시각은 처음 처리한 시각이다", async () => {
+    const store = await purchasedStore();
+    const rawBody = cancelBody("Transaction.Cancelled");
+    const fetchImpl = fakeFetch(200, cancelledPayment("CANCELLED"));
+    await run({ rawBody, fetchImpl, store, nowSeconds: NOW + 60 });
+    await run({ rawBody, fetchImpl, store, nowSeconds: NOW + 120 });
+    const saved = await store.findPurchase("luck-deep", "abc");
+    expect(saved?.refundedAt).toBe("2027-01-15T08:01:00.000Z");
+  });
+
+  it.each([
+    [503, 500],
+    [404, 200],
+  ])(
+    "취소 웹훅의 결제 조회가 %i 로 실패하면 환불을 기록하지 않고 %i 를 낸다",
+    async (fetchStatus, expected) => {
+      const { store } = fakeStore();
+      const rawBody = cancelBody("Transaction.Cancelled");
+      expect(await run({ rawBody, fetchImpl: fakeFetch(fetchStatus), store })).toBe(expected);
+      expect(store.markPurchaseRefunded).not.toHaveBeenCalled();
+    },
+  );
+
+  // 이중 결제를 --orphan 으로 취소하면 그 결제 아이디의 구매 행이 없다. 500 을 내면 포트원이 의미 없이 다시 보낸다.
+  it("취소된 결제의 구매 행이 없으면 다시 보내지 않도록 200 을 내고 로그를 한 줄 남긴다", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const fetchImpl = fakeFetch(200, cancelledPayment("CANCELLED"));
+    const rawBody = cancelBody("Transaction.Cancelled");
+    expect(await run({ rawBody, fetchImpl, store: d1Store(sqliteD1()) })).toBe(200);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(String(warn.mock.calls[0]?.[0])).toContain("pay-1");
+  });
+
+  it("조회 응답의 결제 아이디가 웹훅과 다르면 환불을 기록하지 않고 200 을 낸다", async () => {
+    const { store } = fakeStore();
+    const fetchImpl = fakeFetch(200, { ...cancelledPayment("CANCELLED"), id: "pay-other" });
+    const rawBody = cancelBody("Transaction.Cancelled");
+    expect(await run({ rawBody, fetchImpl, store })).toBe(200);
+    expect(store.markPurchaseRefunded).not.toHaveBeenCalled();
+  });
+
+  // 서명 확인이 먼저다. 위조한 취소 웹훅으로 남의 리포트를 잠그지 못해야 한다.
+  it("서명이 틀린 취소 웹훅은 조회도 환불 기록도 없이 400 을 낸다", async () => {
+    const { store } = fakeStore();
+    const fetchImpl = fakeFetch(200, cancelledPayment("CANCELLED"));
+    const status = await run({
+      rawBody: cancelBody("Transaction.Cancelled"),
+      headers: { id: "msg-1", timestamp: String(NOW), signature: "v1,AAAA" },
+      fetchImpl,
+      store,
+    });
+    expect(status).toBe(400);
+    expect(fetchImpl).not.toHaveBeenCalled();
+    expect(store.markPurchaseRefunded).not.toHaveBeenCalled();
   });
 });
