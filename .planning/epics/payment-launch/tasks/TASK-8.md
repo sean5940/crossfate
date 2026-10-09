@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-10-09
 last-reviewed: 2026-10-09
-status: todo
+status: done
 epic-key: payment-launch
 task-id: TASK-8
 deps: []
@@ -48,3 +48,4 @@ superseded-by: null
 
 - 이 저장소는 `node:sqlite` 를 `apps/web/lib/__tests__/sqliteD1.ts`(D1 시험 도구)에서 쓴다.
 - `AGENTS.md` 는 시점 박제 문서가 아니라 살아있는 문서라 in-place 로 고친다.
+- 2026-10-09: repo-hygiene TASK-1 의 PR #1(`chore/repo-hygiene-task-1`)이 같은 일을 했다. `.nvmrc` 22, `engines.node` `>=22 <23`, AGENTS.md·`docs/architecture.md` 의 Node TBD 교체가 모두 들어 있다. 같은 파일을 두 번 고치지 않으려고 이 task 는 PR #1 로 대신하고 done 으로 둔다(사용자 결정). `node:sqlite` 무플래그 하한으로 좁히는 일이 필요하면 PR #1 머지 뒤 새 task 로 연다.

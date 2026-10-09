@@ -7,7 +7,7 @@ last-reviewed: 2026-10-09
 status: todo
 epic-key: payment-launch
 task-id: TASK-9
-deps: [TASK-3, TASK-4, TASK-7, TASK-8]
+deps: [TASK-3, TASK-4, TASK-7]
 input-docs:
   - .planning/epics/payment-launch/brief.md
 related:
@@ -39,7 +39,7 @@ superseded-by: null
 
 ## 3. 의존성
 
-- 선행 task: TASK-3(결제 흐름·개발 서버 코드가 확정돼야 문서가 맞다), TASK-4(환불 스크립트·저장소 함수), TASK-7(취소 웹훅·대조 스크립트), TASK-8(같은 두 파일의 Node 줄을 먼저 고친다)
+- 선행 task: TASK-3(결제 흐름·개발 서버 코드가 확정돼야 문서가 맞다), TASK-4(환불 스크립트·저장소 함수), TASK-7(취소 웹훅·대조 스크립트). 착수 전에 repo-hygiene PR #1(Node 줄)과 PR #4(ADR 이관, `docs/architecture.md` 4.3·5절)가 main 에 머지돼 있어야 한다. 두 PR 이 같은 두 파일을 고친다. TASK-8 은 PR #1 이 대신해 의존에서 뺐다(2026-10-09 사용자 결정)
 - 외부 자원·결정: 없음. 코드와 문서가 어긋나면 코드가 맞다.
 
 ## 4. 검증 기준
