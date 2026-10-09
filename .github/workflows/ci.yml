@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  # 브랜치 필터를 두지 않는다. main 이 아닌 브랜치를 base 로 올린 PR 에서도 돈다.
+  pull_request:
+
+# 저장소를 읽기만 한다. 비밀값은 쓰지 않는다.
+permissions:
+  contents: read
+
+# 같은 PR 에 새로 푸시하면 옛 실행을 취소한다. main 푸시는 끝까지 돌려 기록을 남긴다.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    # matrix 항목 이름을 job 이름으로 쓴다. gh pr checks 에 test·typecheck·lint 세 줄로 나온다.
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+    strategy:
+      # 하나가 실패해도 나머지 둘의 결과를 끝까지 본다.
+      fail-fast: false
+      matrix:
+        include:
+          - name: test
+            run: corepack pnpm test
+          - name: typecheck
+            run: corepack pnpm typecheck
+          - name: lint
+            run: corepack pnpm --filter @crossfate/web lint
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          # Node 버전은 .nvmrc 한 곳에서만 고친다.
+          node-version-file: .nvmrc
+          # v5 가 pnpm 을 자동으로 캐시하지 않게 한다. v4 로 내리면 이 줄은 지운다.
+          package-manager-cache: false
+      # setup-node 가 설치한 Node 22 의 corepack 으로 pnpm 을 켠다.
+      - run: corepack enable
+      - run: corepack pnpm install --frozen-lockfile
+      - name: ${{ matrix.name }}
+        run: ${{ matrix.run }}
