@@ -6,7 +6,13 @@
       "relation": "Bạn bè cùng hoàn cảnh tụ lại bên cạnh. Đang là chỗ dựa cho nhau, đến lúc chia phần lại có chuyện buồn lòng.",
       "work": "Hợp với việc tự mình nhận và xoay xở. Ở nhóm chia nhau làm thì thấy bực vì không hợp nhịp.",
       "todo": "Có việc cần tự quyết mà đang gác lại thì hãy làm xong trong giai đoạn này.",
-      "avoid": "Đứng tên giùm cho việc của người khác. Đây là lúc thấy ai cũng tốt nên phán đoán dễ cùn đi."
+      "avoid": "Đứng tên giùm cho việc của người khác. Đây là lúc thấy ai cũng tốt nên phán đoán dễ cùn đi.",
+      "childOverview": "Buông tay bố mẹ và đòi tự mình làm thử. Cả luật chơi lẫn thứ tự làm bài tập đều phải do mình quyết thì mới yên tâm.",
+      "childWealth": "Muốn tiêu tiền tiêu vặt và tiền lì xì theo ý mình. Bạn bè xin mượn thì không từ chối được, nên có khi không đòi lại được.",
+      "childRelation": "Bạn bè cùng tuổi tụ lại bên cạnh. Đang chơi vui mà đến lúc chia đồ chơi thì lại tủi lòng nhau.",
+      "childWork": "Hợp với bài tập hay đồ thủ công tự mình nhận và làm đến cùng. Trong hoạt động nhóm thì thấy bực vì không hợp nhịp.",
+      "childTodo": "Những việc muốn tự quyết, hãy tự tay làm thử từ việc nhỏ. Ngay cả việc chọn quần áo mặc hay món ăn vặt cũng là cách tập.",
+      "childAvoid": "Làm hộ hết bài tập của bạn bè hoặc sẵn lòng cho mượn món đồ mình quý. Thấy bạn nào cũng tốt nên khó mà nói được tiếng không."
     },
     "겁재": {
       "overview": "Hay va chạm với người nhắm cùng một thứ. Được hay mất đều đến qua người khác, nên việc chạy nhanh mà trong tay giữ được ít.",
@@ -14,7 +20,13 @@
       "relation": "Có thể mất lòng với người thân vì chuyện tiền bạc hay vị trí.",
       "work": "Có đối thủ thì thực lực mới lên. Nhưng cũng vì thế mà dễ kiệt sức, nên hãy xếp ngày nghỉ vào lịch trước.",
       "todo": "Trích ngay một phần tiền vào chỗ không động tới được.",
-      "avoid": "Dính dáng tiền bạc với người thân. Góp tiền mua chung hay cho vay khoản lớn cũng tính vào đây."
+      "avoid": "Dính dáng tiền bạc với người thân. Góp tiền mua chung hay cho vay khoản lớn cũng tính vào đây.",
+      "childOverview": "Hay xảy ra chuyện nhiều bạn cùng giành một món đồ chơi. Cuộc chơi nóng lên rất nhanh, nhưng chơi xong nhìn lại thì chỉ phần của mình là nhỏ.",
+      "childWealth": "Tiền tiêu vặt nhận được tiêu hết nhanh vào đồ ăn vặt và đồ ở tiệm văn phòng phẩm. Muốn để dành thì phải bỏ ngay vào heo đất khi vừa nhận.",
+      "childRelation": "Có thể mất lòng với bạn thân hoặc anh chị em vì đồ chơi hay lời khen.",
+      "childWork": "Có bạn để thi chạy hay thi điểm chính tả thì thực lực mới lên. Thi thố dễ mệt, nên hãy định giờ nghỉ trước.",
+      "childTodo": "Với trò chơi đua với bạn bè, hãy để tâm vào việc chơi đến cùng hơn là chuyện thắng hay thua.",
+      "childAvoid": "Dính dáng với bạn thân vì đồ đạc hay tiền tiêu vặt. Rủ nhau mua chung hay cho mượn cũng tính vào đây."
     },
     "식신": {
       "overview": "Không cần gắng ép mà kết quả vẫn đến. Việc đang làm thấy vui nên nét mặt thư thái, và người ta tìm đến vì nét mặt ấy.",
@@ -22,7 +34,13 @@
       "relation": "Gặp ai cũng thấy dễ chịu. Người sẽ gắn bó lâu dài thường xuất hiện vào lúc này.",
       "work": "Hợp với việc làm ra và cho người khác xem. Nếu là việc có sản phẩm thấy được như viết lách, nấu ăn hay thiết kế thì càng tốt.",
       "todo": "Những việc đang gác lại, hãy thật sự làm ra và đưa ra. Thứ ra đời lúc này sẽ ở lại lâu.",
-      "avoid": "Thấy bây giờ dễ chịu mà không chuẩn bị cho việc tiếp theo."
+      "avoid": "Thấy bây giờ dễ chịu mà không chuẩn bị cho việc tiếp theo.",
+      "childOverview": "Không bị ép buộc mà cứ làm là có thành quả. Thấy dáng vẻ hào hứng khi làm, bạn bè dần tụ lại từng người một.",
+      "childWealth": "Tiền tiêu vặt không nhiều nhưng không thiếu đồ ăn đồ chơi. Tiền lì xì dễ bị tiêu trước vào món muốn ăn.",
+      "childRelation": "Có người bạn ở bên thấy dễ chịu. Nhiều người gặp được bạn thân lâu dài vào giai đoạn này.",
+      "childWork": "Hợp với những hoạt động thấy được thành quả như vẽ, làm đồ thủ công và hát. Đến giờ thuyết trình cũng thích đem sản phẩm của mình ra cho mọi người xem.",
+      "childTodo": "Hãy hoàn thành bức vẽ hay món đồ thủ công đang làm dở rồi cho cả nhà xem. Thứ làm ra lúc này sẽ ở lại trong trí nhớ rất lâu.",
+      "childAvoid": "Mải chơi nên cứ gác bài tập và việc chuẩn bị đồ dùng đến phút chót."
     },
     "상관": {
       "overview": "Muốn lật lại cách làm cũ. Là lúc tài năng lộ rõ nhất, cũng là lúc va chạm với người trên nhiều nhất.",
@@ -30,7 +48,13 @@
       "relation": "Lời nói hay quá tay nên dễ sứt mẻ quan hệ. Dù nói đúng mà mất người thì cũng chẳng để làm gì.",
       "work": "Thực lực chắc chắn được biết đến. Còn với người trên thì hay bất đồng ý kiến.",
       "todo": "Hãy bắt đầu việc đã muốn làm. Đây là lúc việc mới bày ra thuận lợi nhất.",
-      "avoid": "Tin nhắn gửi đi lúc đang giận. Quan hệ đứt lúc này rất khó nối lại."
+      "avoid": "Tin nhắn gửi đi lúc đang giận. Quan hệ đứt lúc này rất khó nối lại.",
+      "childOverview": "Cứ muốn hỏi vì sao lại phải làm như thế. Là lúc tài năng lộ rõ nhất, cũng là lúc hay cãi nhau với người lớn nhất.",
+      "childWealth": "Muốn đem đồ tự làm bán cho bạn bè, hoặc thử nhận tiền công chạy việc vặt. Ngày có tiền vào và ngày không chênh nhau nhiều, nên đừng tiêu hết một lần.",
+      "childRelation": "Lời nói hay quá tay nên dễ bất hòa với bạn bè. Dù nói đúng mà mất bạn thì cũng chẳng để làm gì.",
+      "childWork": "Tài năng chắc chắn được thầy cô và các bạn trong lớp biết đến. Ở những giờ học chỉ cho làm theo thứ tự định sẵn thì khó tập trung lâu.",
+      "childTodo": "Hãy tự bắt đầu trò chơi hay món đồ thủ công đã muốn làm. Làm theo cách của mình là lúc thuận lợi nhất.",
+      "childAvoid": "Lời nói với bạn bè khi đang giận. Tình bạn đã sứt mẻ thì khó nối lại."
     },
     "정재": {
       "overview": "Làm bao nhiêu thì thấy tích từng chút bấy nhiêu. Ngày nào cũng na ná nhau nên có thể thấy nhàm.",
@@ -38,7 +62,13 @@
       "relation": "Quan hệ với người đang quen trở nên vững chắc. Những lời hẹn lâu dài thường được nói ra vào lúc này.",
       "work": "Niềm tin được vun đắp ở nơi bạn đang làm. Ở lại có lợi hơn là chuyển đi.",
       "todo": "Hãy bắt đầu một khoản tiết kiệm dài hạn vào lúc này. Bắt đầu nhỏ cũng được, quan trọng là đi đến cùng.",
-      "avoid": "Chạy theo cách kiếm tiền nhanh. Không hợp với giai đoạn này nên dễ thiệt."
+      "avoid": "Chạy theo cách kiếm tiền nhanh. Không hợp với giai đoạn này nên dễ thiệt.",
+      "childOverview": "Mỗi ngày làm một chút thì giỏi lên chừng đó. Thấy được sự tích lũy, như từng ô trên bảng dán sticker được lấp đầy.",
+      "childWealth": "Nhận tiền tiêu vặt vào ngày cố định với số tiền cố định. Từ số tiền dành dụm dần trong heo đất, sau này có thể tự mua món mình mong muốn.",
+      "childRelation": "Quan hệ với bạn cùng lớp ngày càng vững. Lời hứa đã hứa thì cố giữ đến cùng.",
+      "childWork": "Học hay chơi nhạc cụ càng đều đặn lâu dài thì niềm tin của thầy cô càng được vun đắp. Kiên trì một việc có lợi hơn là đổi qua đổi lại.",
+      "childTodo": "Hãy tập thói quen bỏ số tiền cố định vào heo đất vào ngày cố định. Dù số tiền nhỏ, quan trọng là đi đến cùng.",
+      "childAvoid": "Vội mua theo chỉ vì thấy bạn bè có. Chẳng bao lâu sẽ chán và dễ thấy tiếc."
     },
     "편재": {
       "overview": "Cơ hội đến nhiều lần, tiền chi cũng lớn theo. Không để ý thì qua rồi chẳng biết còn lại gì.",

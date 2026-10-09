@@ -6,7 +6,13 @@
       "relation": "Teman-teman yang situasinya mirip berkumpul di sekitarmu. Awalnya saling menguatkan, tapi saat berbagi hasil bisa muncul rasa kecewa.",
       "work": "Pekerjaan yang kamu pegang dan jalankan sendiri cocok untukmu. Dalam tim yang membagi-bagi tugas, kamu gerah karena ritmenya tidak cocok.",
       "todo": "Kalau ada hal yang harus kamu putuskan sendiri tapi terus tertunda, selesaikan di masa ini.",
-      "avoid": "Meminjamkan namamu untuk urusan orang lain. Di masa ini semua orang tampak baik, jadi penilaianmu tumpul."
+      "avoid": "Meminjamkan namamu untuk urusan orang lain. Di masa ini semua orang tampak baik, jadi penilaianmu tumpul.",
+      "childOverview": "Kamu melepaskan tangan orang tua dan bilang ingin mencoba sendiri. Aturan bermain maupun urutan mengerjakan PR harus kamu tentukan sendiri baru terasa lega.",
+      "childWealth": "Kamu ingin memakai uang jajan dan uang angpao sesuka hati. Kalau teman minta pinjam, kamu sulit menolak sehingga kadang tidak dikembalikan.",
+      "childRelation": "Teman-teman sebaya berkumpul di sekitarmu. Saat bermain bersama pun, ada rasa kecewa ketika membagi mainan.",
+      "childWork": "PR atau prakarya yang kamu pegang sendiri sampai selesai cocok untukmu. Dalam kegiatan kelompok, kamu gerah karena kecepatannya tidak cocok.",
+      "childTodo": "Hal yang ingin kamu putuskan sendiri, coba kerjakan sendiri mulai dari yang kecil. Memilih baju atau camilan pun jadi latihan.",
+      "childAvoid": "Mengerjakan semua PR temanmu atau dengan mudah meminjamkan barang kesayanganmu. Semua teman tampak baik, jadi kata tidak jarang keluar."
     },
     "겁재": {
       "overview": "Kamu sering berbenturan dengan orang yang mengincar hal yang sama. Yang kamu dapat dan yang kamu lepaskan sama-sama datang lewat orang, jadi urusan berjalan cepat tapi yang tersisa di tangan sedikit.",
@@ -14,7 +20,13 @@
       "relation": "Bisa terjadi selisih paham dengan orang dekat soal uang atau posisi.",
       "work": "Kemampuanmu tumbuh kalau ada pesaing. Tapi kamu juga cepat lelah, jadi masukkan dulu hari istirahat ke jadwalmu.",
       "todo": "Sisihkan sebagian uang yang masuk ke tempat yang tidak bisa langsung kamu sentuh.",
-      "avoid": "Urusan uang dengan orang dekat, termasuk patungan atau meminjamkan uang dalam jumlah besar."
+      "avoid": "Urusan uang dengan orang dekat, termasuk patungan atau meminjamkan uang dalam jumlah besar.",
+      "childOverview": "Sering terjadi beberapa anak berebut satu mainan. Permainan cepat memanas, tetapi setelah selesai hanya bagianmu yang terlihat kecil.",
+      "childWealth": "Uang jajan yang diterima cepat habis untuk camilan dan barang dari toko alat tulis. Kalau mau menabung, masukkan ke celengan segera setelah menerimanya.",
+      "childRelation": "Bisa terjadi selisih paham dengan sahabat atau saudara soal mainan atau pujian.",
+      "childWork": "Kemampuanmu tumbuh kalau ada teman untuk adu lari atau adu nilai dikte. Bersaing membuat cepat lelah, jadi tentukan dulu waktu istirahat.",
+      "childTodo": "Dalam permainan adu dengan teman, pusatkan hati pada memainkannya sampai selesai, bukan pada menang atau kalah.",
+      "childAvoid": "Terlibat urusan barang atau uang jajan dengan teman dekat. Mengajak patungan beli atau meminjamkan juga termasuk."
     },
     "식신": {
       "overview": "Tanpa dipaksakan pun, hasilnya muncul. Karena menikmati pekerjaan, raut wajahmu jadi santai, dan orang berdatangan karena melihat wajah itu.",
@@ -22,7 +34,13 @@
       "relation": "Orang-orang yang kamu temui terasa nyaman. Banyak yang bertemu orang yang akan lama bersamanya di masa ini.",
       "work": "Pekerjaan membuat dan menunjukkan sesuatu cocok untukmu. Lebih baik lagi kalau hasilnya kelihatan, seperti tulisan, masakan, atau desain.",
       "todo": "Wujudkan dan keluarkan karya yang selama ini tertunda. Yang kamu hasilkan di masa ini akan bertahan lama.",
-      "avoid": "Tidak menyiapkan langkah berikutnya karena merasa sekarang sudah nyaman."
+      "avoid": "Tidak menyiapkan langkah berikutnya karena merasa sekarang sudah nyaman.",
+      "childOverview": "Tanpa dipaksa pun, kalau terus dikerjakan hasilnya muncul. Melihat kamu mengerjakannya dengan gembira, teman-teman berdatangan satu per satu.",
+      "childWealth": "Uang jajan tidak banyak, tetapi makanan dan mainan tidak pernah kurang. Uang angpao mudah dipakai lebih dulu untuk membeli makanan yang diinginkan.",
+      "childRelation": "Kamu mendapat teman yang nyaman diajak bersama. Banyak anak bertemu sahabat yang akan lama bersamanya di masa ini.",
+      "childWork": "Kegiatan yang hasilnya terlihat, seperti menggambar, membuat prakarya, dan bernyanyi, cocok untukmu. Saat presentasi pun kamu suka menunjukkan karyamu.",
+      "childTodo": "Selesaikan gambar atau prakarya yang masih setengah jadi lalu tunjukkan kepada keluarga. Yang kamu buat di masa ini akan lama diingat.",
+      "childAvoid": "Menunda PR dan persiapan perlengkapan sampai menit terakhir karena asyik bermain."
     },
     "상관": {
       "overview": "Kamu ingin membalik cara lama. Ini masa ketika bakatmu paling bersinar, sekaligus masa paling sering berbenturan dengan atasan.",
@@ -30,7 +48,13 @@
       "relation": "Kata-katamu keluar terlalu keras sehingga hubungan mudah retak. Meski kamu benar, tidak ada gunanya kalau kehilangan orang.",
       "work": "Kemampuanmu jelas dikenal orang. Tapi dengan atasan kamu sering beda pendapat.",
       "todo": "Mulailah hal yang ingin kamu kerjakan. Ini masa paling lancar untuk memulai sesuatu yang baru.",
-      "avoid": "Mengirim pesan saat sedang marah. Hubungan yang putus di masa ini sulit disambung lagi."
+      "avoid": "Mengirim pesan saat sedang marah. Hubungan yang putus di masa ini sulit disambung lagi.",
+      "childOverview": "Kamu terus ingin bertanya mengapa harus begitu. Ini masa ketika bakatmu paling bersinar, sekaligus masa paling sering berdebat dengan orang dewasa.",
+      "childWealth": "Kamu ingin menjual barang buatanmu kepada teman atau mencoba menerima upah dari membantu. Hari ada uang masuk dan hari tidak ada berbeda jauh, jadi sebaiknya jangan dipakai sekaligus.",
+      "childRelation": "Kata-katamu keluar terlalu keras sehingga pertemanan mudah retak. Meski benar, tidak ada gunanya kalau kehilangan teman.",
+      "childWork": "Bakatmu pasti dikenal guru dan teman sekelas. Di pelajaran yang menyuruh mengikuti urutan yang sudah ditetapkan, sulit fokus lama.",
+      "childTodo": "Mulailah sendiri permainan atau prakarya yang ingin kamu lakukan. Kalau dilakukan dengan caramu sendiri, hasilnya paling baik.",
+      "childAvoid": "Kata-kata kepada teman saat sedang marah. Pertemanan yang sudah retak sulit diperbaiki lagi."
     },
     "정재": {
       "overview": "Sedikit demi sedikit, hasil usahamu terlihat menumpuk. Hari-hari yang mirip terus berulang, jadi kamu bisa merasa bosan.",
@@ -38,7 +62,13 @@
       "relation": "Hubunganmu dengan orang yang sudah kamu kenal makin kokoh. Janji jangka panjang banyak dibuat di masa ini.",
       "work": "Kepercayaan terhadapmu tumbuh di tempatmu sekarang. Bertahan lebih menguntungkan daripada pindah.",
       "todo": "Mulailah tabungan jangka panjang di masa ini. Meski mulai kecil, yang penting sampai akhir.",
-      "avoid": "Mengejar cara cepat mendapat uang. Tidak cocok dengan masa ini, jadi mudah rugi."
+      "avoid": "Mengejar cara cepat mendapat uang. Tidak cocok dengan masa ini, jadi mudah rugi.",
+      "childOverview": "Sedikit demi sedikit setiap hari akan membuatmu berkembang sebanyak itu. Penumpukannya terlihat, seperti kotak di papan stiker yang terisi satu per satu.",
+      "childWealth": "Kamu menerima uang jajan pada hari yang ditetapkan dengan jumlah yang ditetapkan. Dari uang yang dikumpulkan sedikit demi sedikit di celengan, nanti kamu bisa membeli sendiri barang yang diinginkan.",
+      "childRelation": "Hubunganmu dengan teman sekelas makin kokoh. Janji yang sudah dibuat, kamu berusaha menepatinya sampai akhir.",
+      "childWork": "Makin lama kamu menekuni pelajaran atau alat musik, makin tumbuh kepercayaan guru. Menekuni satu hal dengan tekun lebih menguntungkan daripada berganti-ganti.",
+      "childTodo": "Biasakan memasukkan jumlah yang ditetapkan ke celengan pada hari yang ditetapkan. Meski jumlahnya kecil, yang penting sampai akhir.",
+      "childAvoid": "Buru-buru ikut membeli karena melihat teman punya. Cepat bosan dan mudah terasa sayang."
     },
     "편재": {
       "overview": "Kesempatan datang berkali-kali, dan pengeluaranmu ikut membesar. Kalau tidak dijaga, setelah lewat kamu tidak tahu apa yang tersisa.",
