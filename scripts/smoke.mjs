@@ -5,9 +5,11 @@
  * 실제 브라우저를 띄워 사람이 하는 것과 같은 순서로 눌러본다.
  *
  * 사용법: node scripts/smoke.mjs [베이스URL]
+ * 결제창 방식(포트원) 화면이면 결제 단계는 SKIP 으로 나오고 합계에 건너뜀 개수가 붙는다.
  */
 
 import { chromium } from "playwright";
+import { detectPaymentMode, formatSkipLine, paidStepPlan, summarizeResults } from "./smoke-lib.mjs";
 
 const BASE = process.argv[2] ?? "http://localhost:4310";
 
@@ -15,6 +17,28 @@ const results = [];
 function check(name, ok, detail = "") {
   results.push({ name, ok, detail });
   console.log(`  ${ok ? "통과" : "실패"}  ${name}${detail ? ` — ${detail}` : ""}`);
+}
+
+/**
+ * 돌릴 수 없어 건너뛴 단계를 남긴다. 건너뛴 항목은 실패로 세지 않는다.
+ */
+function skip(name, detail) {
+  results.push({ name, ok: true, skipped: true, detail });
+  console.log(formatSkipLine(name, detail));
+}
+
+/**
+ * 지금 화면의 결제 방식을 알아보고 유료 단계를 돌릴지 정한다.
+ * 결제창 방식 화면이면 건너뛴 사실을 남긴다. 알아볼 수 없으면 실패를 남긴 채 돌린다.
+ */
+async function shouldRunPaidStep(page, label) {
+  const mode = detectPaymentMode(await page.locator("main").innerHTML());
+  const plan = paidStepPlan(mode);
+  if (plan.record === "skip") skip(label, "결제창 방식 화면이라 건너뜀");
+  if (plan.record === "fail") {
+    check(`${label}: 결제 화면 방식을 알아본다`, false, "개발용 화면인지 결제창 방식 화면인지 알 수 없음");
+  }
+  return plan.run;
 }
 
 /**
@@ -304,45 +328,47 @@ try {
 
   console.log("\n[8-4] 유료 리포트");
   await page.goto(resultUrl, { waitUntil: "networkidle" });
-  const locked = await page.locator("main").innerText();
-  check("무료 결과 뒤에 상세 리포트를 안내한다",
-    locked.includes("인생 흐름 상세 리포트") && locked.includes("1,000원"));
-  check("무료로 이미 본 것을 나란히 밝힌다",
-    locked.includes("무료로 이미 보신 것"));
-  check("단순 변심 취소·환불 불가를 미리 알린다",
-    locked.includes("단순 변심으로 취소·환불할 수 없어요"));
-  check("리포트 일부를 미리보기로 보여 준다",
-    locked.includes("미리보기") && locked.includes("이 구간에 할 것"));
-  check("미성년자 취소권과 부가세 포함을 밝힌다",
-    locked.includes("법정대리인") && locked.includes("부가세 포함"));
-  const openButton = page.getByRole("button", { name: /리포트 열어보기|결제하고 열어보기|여는 중/ });
-  check("확인 칸을 체크하기 전에는 열 수 없다", await openButton.isDisabled());
-  await page.locator('input[name="consent"]').check();
-  // 결제 수단이 없는 동안 그 사실을 숨기지 않는다.
-  check("결제 수단이 없다는 것을 밝힌다",
-    locked.includes("아직 결제 수단이 연결되지 않았습니다"));
+  if (await shouldRunPaidStep(page, "유료 리포트")) {
+    const locked = await page.locator("main").innerText();
+    check("무료 결과 뒤에 상세 리포트를 안내한다",
+      locked.includes("인생 흐름 상세 리포트") && locked.includes("1,000원"));
+    check("무료로 이미 본 것을 나란히 밝힌다",
+      locked.includes("무료로 이미 보신 것"));
+    check("단순 변심 취소·환불 불가를 미리 알린다",
+      locked.includes("단순 변심으로 취소·환불할 수 없어요"));
+    check("리포트 일부를 미리보기로 보여 준다",
+      locked.includes("미리보기") && locked.includes("이 구간에 할 것"));
+    check("미성년자 취소권과 부가세 포함을 밝힌다",
+      locked.includes("법정대리인") && locked.includes("부가세 포함"));
+    const openButton = page.getByRole("button", { name: /리포트 열어보기|결제하고 열어보기|여는 중/ });
+    check("확인 칸을 체크하기 전에는 열 수 없다", await openButton.isDisabled());
+    await page.locator('input[name="consent"]').check();
+    // 결제 수단이 없는 동안 그 사실을 숨기지 않는다.
+    check("결제 수단이 없다는 것을 밝힌다",
+      locked.includes("아직 결제 수단이 연결되지 않았습니다"));
 
-  // 여는 순간 서버가 상세를 계산한다. 이때도 계산 중 화면이 떠야 한다.
-  // 로컬에서는 너무 빨리 끝나 놓치므로 이 한 번만 요청을 1.5초 늦춘다.
-  const slowUnlock = async (route) => {
-    if (route.request().method() === "POST") await new Promise((r) => setTimeout(r, 1500));
-    await route.continue();
-  };
-  await page.route("**/result/**", slowUnlock);
-  await page.getByRole("button", { name: /리포트 열어보기|결제하고 열어보기|여는 중/ }).click();
-  const unlocking = page.locator('[role="status"][aria-busy="true"]');
-  await unlocking.waitFor({ state: "visible", timeout: 3000 }).catch(() => {});
-  check("리포트를 여는 동안 계산 중 화면이 뜬다", await unlocking.isVisible(),
-    (await unlocking.isVisible()) ? (await unlocking.innerText()).split("\n")[0] : "안 보임");
-  await settled(page);
-  await page.unroute("**/result/**", slowUnlock);
-  await page.waitForTimeout(1000);
-  const unlockedReport = await page.locator("main").innerText();
-  check("열면 구간별 상세가 나온다",
-    unlockedReport.includes("10년 단위 흐름 상세") &&
-      unlockedReport.includes("이 구간에 할 것"));
-  check("돈을 받지 않았음을 리포트에도 남긴다",
-    unlockedReport.includes("돈을 받지 않았습니다"));
+    // 여는 순간 서버가 상세를 계산한다. 이때도 계산 중 화면이 떠야 한다.
+    // 로컬에서는 너무 빨리 끝나 놓치므로 이 한 번만 요청을 1.5초 늦춘다.
+    const slowUnlock = async (route) => {
+      if (route.request().method() === "POST") await new Promise((r) => setTimeout(r, 1500));
+      await route.continue();
+    };
+    await page.route("**/result/**", slowUnlock);
+    await page.getByRole("button", { name: /리포트 열어보기|결제하고 열어보기|여는 중/ }).click();
+    const unlocking = page.locator('[role="status"][aria-busy="true"]');
+    await unlocking.waitFor({ state: "visible", timeout: 3000 }).catch(() => {});
+    check("리포트를 여는 동안 계산 중 화면이 뜬다", await unlocking.isVisible(),
+      (await unlocking.isVisible()) ? (await unlocking.innerText()).split("\n")[0] : "안 보임");
+    await settled(page);
+    await page.unroute("**/result/**", slowUnlock);
+    await page.waitForTimeout(1000);
+    const unlockedReport = await page.locator("main").innerText();
+    check("열면 구간별 상세가 나온다",
+      unlockedReport.includes("10년 단위 흐름 상세") &&
+        unlockedReport.includes("이 구간에 할 것"));
+    check("돈을 받지 않았음을 리포트에도 남긴다",
+      unlockedReport.includes("돈을 받지 않았습니다"));
+  }
 
   console.log("\n[8-5] 약관과 정책");
   for (const [slug, title] of [
@@ -479,6 +505,6 @@ try {
   await browser.close();
 }
 
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} 통과`);
-process.exit(failed.length === 0 ? 0 : 1);
+const summary = summarizeResults(results);
+console.log(`\n${summary.line}`);
+process.exit(summary.exitCode);
