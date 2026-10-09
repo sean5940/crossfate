@@ -95,6 +95,11 @@ export interface PaymentAdapter {
   }): Promise<ConfirmResult>;
 }
 
+/** 환불한 행은 결제 아이디를 그대로 갖고 있어 새 결제가 기록되지 않는다. 돈이 나가기 전에 여기서 막는다. */
+async function isRefundedTarget(productId: ProductId, targetId: string): Promise<boolean> {
+  return Boolean((await findPurchase(productId, targetId))?.refundedAt);
+}
+
 /**
  * 개발용 어댑터.
  *
@@ -105,7 +110,8 @@ const devAdapter: PaymentAdapter = {
   live: false,
   // 궁합과 상세 리포트에 함께 쓰므로 문구에 어느 한쪽 이름을 넣지 않는다.
   notice: "devNotice",
-  async prepare() {
+  async prepare({ productId, targetId }) {
+    if (await isRefundedTarget(productId, targetId)) return { ok: false };
     return { ok: true, mode: "instant" };
   },
   async confirm({ productId, targetId }) {
@@ -131,6 +137,7 @@ function portoneAdapter(config: Extract<PaymentConfig, { mode: "portone" }>): Pa
     live: true,
     notice: null,
     async prepare({ productId, targetId, orderName, amount }) {
+      if (await isRefundedTarget(productId, targetId)) return { ok: false };
       return {
         ok: true,
         mode: "window",
