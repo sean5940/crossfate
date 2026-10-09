@@ -76,7 +76,13 @@
       "relation": "Kenalanmu bertambah banyak. Masa ketika hubungan yang luas lebih banyak daripada hubungan yang dalam.",
       "work": "Kamu akan menjalankan beberapa hal sekaligus. Melebar lebih cocok daripada menggali satu hal.",
       "todo": "Dari uang yang masuk, sisihkan dulu sesuai persentase yang sudah kamu tentukan.",
-      "avoid": "Utang untuk memperbesar skala. Begitu perputaran uang berhenti, utang itu langsung jadi beban."
+      "avoid": "Utang untuk memperbesar skala. Begitu perputaran uang berhenti, utang itu langsung jadi beban.",
+      "childOverview": "Hal yang ingin kamu lakukan dan tempat yang ingin kamu datangi bertambah sekaligus. Karena terus mencoba permainan baru, kadang kamu bingung sudah melakukan apa saja.",
+      "childWealth": "Uang angpao atau uang jajan habis dalam beberapa hari setelah kamu terima. Kalau kamu catat pemakaiannya di buku catatan uang jajan, kamu bisa melihat ke mana uangnya pergi.",
+      "childRelation": "Teman yang kamu kenal bertambah banyak. Ini masa ketika orang yang sekadar saling menyapa lebih banyak daripada sahabat tempat berbagi isi hati.",
+      "childWork": "Kamu akan mencicipi beberapa kelas setelah sekolah atau klub. Mencoba berbagai hal lebih cocok bagimu daripada menggali satu hal saja.",
+      "childTodo": "Sisihkan sebagian uang yang kamu terima ke celengan sebelum dipakai.",
+      "childAvoid": "Memulai banyak kegiatan baru sekaligus hanya karena ingin. Kalau tidak semuanya selesai, yang tersisa hanya hati yang berat."
     },
     "정관": {
       "overview": "Kamu mendapat nama yang dikenal orang. Masa ketika orang yang tekun bekerja sesuai aturan mendapat pengakuan setimpal.",
@@ -84,7 +90,13 @@
       "relation": "Hubungan lewat perkenalan atau yang dimulai secara resmi cocok untukmu. Hubungan yang menggantung juga akan jelas di masa ini: jadian atau tidak.",
       "work": "Penilaian terhadapmu naik di tempatmu bernaung. Kamu bersinar di tempat yang punya sistem, seperti sekolah atau perusahaan.",
       "todo": "Raih di masa ini hal yang bertahan lama, seperti sertifikasi atau jabatan.",
-      "avoid": "Mengakali aturan. Di masa ini jalan pintas kecil pun bisa berakibat besar."
+      "avoid": "Mengakali aturan. Di masa ini jalan pintas kecil pun bisa berakibat besar.",
+      "childOverview": "Kamu menjadi orang yang dipercaya dan diikuti teman-teman sekelas. Sikapmu yang menaati aturan dan tekun mulai terlihat di masa ini.",
+      "childWealth": "Kalau kamu memakai uang jajan sesuai janji, kepercayaan keluarga bertambah dan uang jajanmu pelan-pelan naik. Tidak melonjak, tapi tidak terputus.",
+      "childRelation": "Orang dewasa senang melihatmu menyapa dengan sopan. Di antara teman, kamu dikenal sebagai anak yang menepati janji.",
+      "childWork": "Kamu bersinar di tempat yang aturan dan urutannya jelas, seperti sekolah. Kamu menyiapkan PR dan perlengkapan dengan teliti, jadi guru menilaimu baik.",
+      "childTodo": "Kumpulkan pengalaman lulus tahap demi tahap, seperti ulangan dikte atau tingkatan renang.",
+      "childAvoid": "Diam-diam melanggar aturan lalu pura-pura tidak tahu. Di masa ini kebohongan kecil pun cepat membesar."
     },
     "편관": {
       "overview": "Banyak hari ketika bertahan saja sudah berat. Setelah melewati dekade ini, tekanan biasa tidak akan membuatmu gentar.",
@@ -92,7 +104,13 @@
       "relation": "Yang bersandar padamu bertambah, tempatmu bersandar berkurang. Makin banyak hal yang harus kamu tanggung sendiri.",
       "work": "Kamu akan memegang peran yang berat. Pengalaman bertahan di masa ini jadi kekuatan besar di dekade berikutnya.",
       "todo": "Jaga tidur dan olahraga lebih dulu. Kalau tubuhmu rusak di masa ini, dampaknya terbawa sampai dekade berikutnya.",
-      "avoid": "Memaksakan diri memulai banyak hal. Sekarang waktunya menjaga yang sudah ada."
+      "avoid": "Memaksakan diri memulai banyak hal. Sekarang waktunya menjaga yang sudah ada.",
+      "childOverview": "Tugasmu lebih banyak daripada anak seusiamu, jadi ada hari-hari yang terasa berat. Setelah melewati masa ini, kebanyakan hal bisa kamu hadapi dengan tenang.",
+      "childWealth": "Meski dapat uang jajan, uangnya lebih dulu habis untuk alat tulis dan perlengkapan sekolah. Ini masa memakai uang untuk yang perlu, bukan menabung.",
+      "childRelation": "Adik dan teman yang bersandar padamu bertambah, tempatmu bersandar berkurang. Makin banyak hal yang kamu tahan sendiri.",
+      "childWork": "Kamu akan memegang peran berat, seperti piket kelas atau ketua kelompok. Pengalaman menuntaskannya di masa ini jadi kekuatan besar meski kamu naik kelas.",
+      "childTodo": "Pecah pekerjaanmu menjadi bagian kecil dan selesaikan satu per satu. Kalau berat, tidak apa-apa meminta tolong orang dewasa lebih dulu.",
+      "childAvoid": "Menanggung semua tugas yang diberikan sendirian. Kalau hanya bertahan diam-diam, nanti kamu lebih capek lagi."
     },
     "정인": {
       "overview": "Di luar tampak tenang, tapi di dalam, bekal untuk dekade berikutnya sedang menumpuk. Hasilnya muncul setelah masa ini berakhir.",
@@ -100,7 +118,13 @@
       "relation": "Muncul sosok senior yang memperhatikanmu. Di masa ini ada orang yang benar-benar menolong saat kamu minta bantuan.",
       "work": "Waktumu tersita untuk belajar dan melengkapi kualifikasi. Hasil yang langsung terlihat masih sedikit.",
       "todo": "Pakai waktumu untuk belajar atau mengambil sertifikasi. Yang kamu pelajari di masa ini paling lama terpakai.",
-      "avoid": "Tidak sabar mengukur hasil. Masa ini memang masa yang hasilnya datang belakangan."
+      "avoid": "Tidak sabar mengukur hasil. Masa ini memang masa yang hasilnya datang belakangan.",
+      "childOverview": "Di luar tampak tenang, tapi di kepalamu apa yang kamu pelajari menumpuk sedikit demi sedikit. Hasil yang terlihat muncul setelah kamu naik kelas.",
+      "childWealth": "Uang jajanmu tidak bertambah banyak. Tempat memakainya juga sedikit, jadi tidak banyak yang perlu dikhawatirkan.",
+      "childRelation": "Muncul orang dewasa yang memperhatikanmu. Wali kelas atau tetangga dewasa yang benar-benar menolong saat kamu minta akan hadir di masa ini.",
+      "childWork": "Waktumu terpakai untuk belajar dan berlatih. Nilai mungkin tidak langsung naik, tapi dasarmu jadi kokoh.",
+      "childTodo": "Pakai waktumu untuk membaca buku dan membangun kebiasaan belajar. Yang kamu pelajari di masa ini paling lama terpakai.",
+      "childAvoid": "Terburu-buru menunjukkan bahwa kamu langsung hebat. Usaha di masa ini memang hasilnya datang belakangan."
     },
     "편인": {
       "overview": "Sekali memegang satu hal, kamu bisa menekuninya berbulan-bulan. Karena itu, hari-hari yang terasa sepi juga bertambah.",
@@ -108,7 +132,13 @@
       "relation": "Orang yang kamu temui berkurang. Masa ketika terlihat siapa yang tetap ada di sampingmu sampai akhir.",
       "work": "Kamu masuk ke bidang yang sempit dan dalam. Tempatmu muncul dari pekerjaan yang tidak dikerjakan orang lain.",
       "todo": "Tentukan satu topik untuk kamu dalami sendiri. Kedalaman yang kamu bangun di masa ini bertahan lama.",
-      "avoid": "Memutus hubungan dengan orang karena sedang merasa sepi. Di masa ini pikiranmu cenderung condong ke satu sisi."
+      "avoid": "Memutus hubungan dengan orang karena sedang merasa sepi. Di masa ini pikiranmu cenderung condong ke satu sisi.",
+      "childOverview": "Sekali kamu tenggelam dalam satu hal, berbulan-bulan sulit melepaskannya. Waktu sendirimu panjang, jadi ada hari-hari kamu merasa sepi.",
+      "childWealth": "Selain hal yang kamu suka, jarang ada yang perlu dibeli, jadi uang jajanmu awet. Saat membeli sesuatu yang kamu suka, kamu memikirkannya lama.",
+      "childRelation": "Teman bermainmu mungkin berkurang, tetapi kamu makin dekat dengan teman yang punya kesukaan sama. Ini masa ketika terlihat siapa sahabat sejatimu.",
+      "childWork": "Kamu tenggelam dalam bidang yang sempit dan dalam. Kalau kamu presentasi tentang topik yang jarang digali orang, seperti serangga atau luar angkasa, kamu menonjol.",
+      "childTodo": "Tentukan satu topik yang ingin kamu pelajari lebih jauh, lalu catat lewat buku atau catatan pengamatan. Yang kamu pahami dalam di masa ini terpakai lama.",
+      "childAvoid": "Menolak ajakan teman terus-menerus karena merasa sepi. Di masa ini pikiranmu cenderung condong ke satu sisi."
     }
   },
   "turnOutIn": "Saatnya mulai menarik kembali hal-hal yang kamu jalankan di luar. Kalau tidak dikurangi sebelum usia ini, dekade berikutnya terasa berat.",
