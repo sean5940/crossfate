@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  defaultPayerName,
   isCheckoutEmail,
   isCheckoutName,
   formatCheckoutPhone,
@@ -33,6 +34,23 @@ describe("결제창에 넘길 이름", () => {
     expect(isCheckoutName("")).toBe(false);
     expect(isCheckoutName("   ")).toBe(false);
     expect(isCheckoutName("가".repeat(31))).toBe(false);
+  });
+});
+
+describe("결제자 이름 칸의 처음 값", () => {
+  it("결과를 만든 브라우저에서는 닉네임을 앞뒤 공백 없이 채운다", () => {
+    expect(defaultPayerName(" 지민 ", true)).toBe("지민");
+  });
+
+  it("링크를 받은 사람에게는 닉네임이 있어도 빈 칸이다", () => {
+    expect(defaultPayerName("지민", false)).toBe("");
+  });
+
+  it("닉네임이 없거나 공백뿐이거나 31자면 빈 칸이다", () => {
+    expect(defaultPayerName(null, true)).toBe("");
+    expect(defaultPayerName(undefined, true)).toBe("");
+    expect(defaultPayerName("  ", true)).toBe("");
+    expect(defaultPayerName("가".repeat(31), true)).toBe("");
   });
 });
 

@@ -1,13 +1,15 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 
 import type { Product } from "@crossfate/narrate";
 
 import type { FormState } from "@/app/actions";
 import { useI18n } from "@/i18n/client";
+import { fmt } from "@/i18n/format";
 
 import { CheckoutForm } from "./premium/CheckoutForm";
+import { StickyBuyBar } from "./StickyBuyBar";
 
 interface Props {
   product: Product;
@@ -18,6 +20,8 @@ interface Props {
   live: boolean;
   /** 리포트의 실제 일부. 서버가 리포트 카드로 그려 넘긴다. */
   preview?: ReactNode;
+  /** 결제자 이름 칸의 처음 값. 결과를 만든 브라우저에서만 닉네임을 넘긴다. */
+  payerName?: string;
 }
 
 /**
@@ -27,17 +31,26 @@ interface Props {
  * 사는 쪽도 사지 않는 쪽도 손해 봤다고 느끼지 않는다. 리포트의 한 부분은
  * 미리보기로 그대로 보여 준다.
  */
-export function Paywall({ product, targetId, action, notice, live, preview }: Props) {
-  const { t: messages } = useI18n();
+export function Paywall({ product, targetId, action, notice, live, preview, payerName }: Props) {
+  const { locale, t: messages } = useI18n();
   const t = messages.paywall;
+  // 상품 문구의 가격(priceLabel)과 천 단위 구분을 맞춘다. 서버와 브라우저가 같은 모양을 내도록 로캘을 고정한다.
+  const thousands = locale === "id" || locale === "vi" ? "de-DE" : "en-US";
+
+  const sectionRef = useRef<HTMLElement>(null);
 
   return (
-    <section className="mt-12 overflow-hidden rounded-3xl border border-[var(--color-gold)]/30 bg-gradient-to-b from-[var(--color-card)] to-[var(--color-ink-soft)]">
+    <>
+    <section
+      ref={sectionRef}
+      tabIndex={-1}
+      className="mt-12 scroll-mt-4 overflow-hidden rounded-3xl border-2 border-[var(--color-gold)]/70 bg-gradient-to-b from-[#262b3d] to-[var(--color-ink-soft)] shadow-[0_0_40px_rgba(216,178,106,0.18)] outline-none"
+    >
       <div className="p-6">
-        <p className="font-display text-[11px] tracking-[0.3em] text-[var(--color-gold)]/70">
+        <p className="font-display text-xs font-bold tracking-[0.3em] text-[var(--color-gold)]">
           {product.eyebrow}
         </p>
-        <h2 className="mt-2 font-display text-2xl font-bold text-[var(--color-gold-soft)]">
+        <h2 className="mt-2 font-display text-3xl font-bold leading-snug break-keep text-[var(--color-gold-soft)]">
           {product.name}
         </h2>
         <p className="mt-2 text-[14px] leading-relaxed text-[var(--color-muted)]">
@@ -86,8 +99,20 @@ export function Paywall({ product, targetId, action, notice, live, preview }: Pr
             {notice}
           </p>
         )}
-        <CheckoutForm product={product} targetId={targetId} action={action} live={live} />
+        <CheckoutForm
+          product={product}
+          targetId={targetId}
+          action={action}
+          live={live}
+          payerName={payerName}
+        />
       </div>
     </section>
+    <StickyBuyBar
+      targetRef={sectionRef}
+      name={product.name}
+      price={fmt(t.stickyPrice, { price: product.price.toLocaleString(thousands) })}
+    />
+    </>
   );
 }

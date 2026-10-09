@@ -247,7 +247,7 @@
   },
   "paywall": {
     "freeAlready": "Những gì bạn đã xem miễn phí",
-    "amount": "Số tiền thanh toán (đã gồm VAT)",
+    "amount": "Số tiền thanh toán",
     "pending": "Đang mở",
     "payAndOpen": "Thanh toán và mở xem",
     "withdrawalNote": "Đây là nội dung số, nên sau khi thanh toán xong và báo cáo đã mở, bạn không thể hủy đơn chỉ vì đổi ý.",
@@ -265,7 +265,8 @@
     "emailLabel": "Email",
     "emailInvalid": "Hãy kiểm tra lại địa chỉ email. Ví dụ: name@example.com",
     "customerHelp": "Tên ở trên sẽ hiển thị trong lịch sử thanh toán và biên lai. Họ tên, số điện thoại và email chỉ được chuyển cho đơn vị cổng thanh toán và dịch vụ này không lưu lại.",
-    "payFailedNote": "Thanh toán chưa hoàn tất. Nếu bạn đã đóng hoặc hủy cửa sổ thanh toán, hãy bấm lại. Nếu đã bị trừ tiền mà báo cáo không mở, hãy báo cho chúng tôi qua email liên hệ."
+    "payFailedNote": "Thanh toán chưa hoàn tất. Nếu bạn đã đóng hoặc hủy cửa sổ thanh toán, hãy bấm lại. Nếu đã bị trừ tiền mà báo cáo không mở, hãy báo cho chúng tôi qua email liên hệ.",
+    "stickyPrice": "₩{price}"
   },
   "receipt": {
     "title": "Nội dung hợp đồng",

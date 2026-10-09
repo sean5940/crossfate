@@ -247,7 +247,7 @@
   },
   "paywall": {
     "freeAlready": "What you've already seen for free",
-    "amount": "Amount (VAT included)",
+    "amount": "Amount",
     "pending": "Unlocking",
     "payAndOpen": "Pay and unlock",
     "withdrawalNote": "Because this is digital content, once payment is complete and the report opens, you can't withdraw from the purchase just because you changed your mind.",
@@ -265,7 +265,8 @@
     "emailLabel": "Email",
     "emailInvalid": "Please check the email address. Example: name@example.com",
     "customerHelp": "The name above appears on your payment history and receipt. Your name, phone number, and email go only to the payment provider and are not stored by this service.",
-    "payFailedNote": "The payment didn't go through. If you closed or canceled the payment window, please try again. If you were charged but the report didn't open, email us at the contact address."
+    "payFailedNote": "The payment didn't go through. If you closed or canceled the payment window, please try again. If you were charged but the report didn't open, email us at the contact address.",
+    "stickyPrice": "₩{price}"
   },
   "receipt": {
     "title": "Purchase details",

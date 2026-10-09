@@ -31,6 +31,8 @@ interface Props {
   targetId: string;
   action: (prev: FormState, formData: FormData) => Promise<FormState>;
   live: boolean;
+  /** 결제자 이름 칸의 처음 값. 고칠 수 있다. */
+  payerName?: string;
 }
 
 /**
@@ -40,12 +42,13 @@ interface Props {
  * 제공해야 한다(전자상거래법 제17조 제6항). 안내를 버튼 앞에 두고 미리 체크하지
  * 않은 확인 칸을 체크해야 버튼이 켜진다. 서버도 한 번 더 확인한다.
  */
-export function CheckoutForm({ product, targetId, action, live }: Props) {
+export function CheckoutForm({ product, targetId, action, live, payerName = "" }: Props) {
   const { locale, t: messages } = useI18n();
   const t = messages.paywall;
   const [state, formAction, pending] = useActionState<FormState, FormData>(action, {});
   const [agreed, setAgreed] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
+  const alertRef = useRef<HTMLParagraphElement>(null);
 
   // 모바일 결제창을 거쳐 돌아온 주소에 ?pay=failed 가 붙으면 결제가 끝나지 않은 것이다.
   const payFailedBack = useSearchParams().get("pay") === "failed";
@@ -58,7 +61,7 @@ export function CheckoutForm({ product, targetId, action, live }: Props) {
 
   // 결제대행사(이니시스)가 결제창을 열 때 요구하는 구매자 이름·휴대폰 번호·이메일이다.
   // 우리 서버로 보내지 않도록 name 을 주지 않고 결제창 호출에만 쓴다.
-  const [fullName, setFullName] = useState("");
+  const [fullName, setFullName] = useState(payerName);
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [nameInvalid, setNameInvalid] = useState(false);
@@ -156,6 +159,12 @@ export function CheckoutForm({ product, targetId, action, live }: Props) {
   }, [checkout, fullName, phone, email, locale, product.id, targetId, t.payFailedNote]);
 
   const busy = pending || windowOpen;
+  const alertMessage = payError ?? state.error ?? (payFailedBack && !busy ? t.payFailedNote : null);
+
+  // 결제창이 닫혔거나 모바일 결제창에서 돌아왔을 때 안내가 화면 밖이면 보이는 곳으로 옮긴다.
+  useEffect(() => {
+    if (payError || payFailedBack) alertRef.current?.scrollIntoView({ block: "center" });
+  }, [payError, payFailedBack]);
 
   return (
     <form ref={formRef} action={formAction} onSubmit={onSubmit} noValidate>
@@ -165,22 +174,13 @@ export function CheckoutForm({ product, targetId, action, live }: Props) {
         <LoadingScreen variant={product.id === "match-deep" ? "match" : "luck"} />
       )}
 
-      {payFailedBack && !busy && !state.error && !payError && (
-        <p
-          role="alert"
-          className="mb-4 rounded-xl border border-[var(--color-split)]/40 bg-[var(--color-split)]/10 px-4 py-3 text-[13px] text-[var(--color-split)]"
-        >
-          {t.payFailedNote}
-        </p>
-      )}
-
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="productId" value={product.id} />
       <input type="hidden" name="targetId" value={targetId} />
 
-      <div className="flex items-baseline justify-between">
-        <span className="text-[13px] text-[var(--color-muted)]">{t.amount}</span>
-        <span className="font-display text-xl font-bold text-[var(--color-gold)]">
+      <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+        <span className="text-[13px] whitespace-nowrap text-[var(--color-muted)]">{t.amount}</span>
+        <span className="font-display text-2xl font-bold break-keep text-[var(--color-gold)] sm:text-right">
           {product.priceLabel}
         </span>
       </div>
@@ -258,19 +258,21 @@ export function CheckoutForm({ product, targetId, action, live }: Props) {
         </div>
       )}
 
-      {(state.error || payError) && (
+      {/* 버튼 바로 위에 둔다. 실패 안내가 폼 위쪽에 있으면 결제 칸을 지나친 사람이 놓친다. */}
+      {alertMessage && (
         <p
+          ref={alertRef}
           role="alert"
-          className="mt-3 rounded-xl border border-[var(--color-split)]/40 bg-[var(--color-split)]/10 px-4 py-3 text-[13px] text-[var(--color-split)]"
+          className="mt-4 rounded-xl border-2 border-[var(--color-split)]/70 bg-[var(--color-split)]/15 px-4 py-3.5 text-[14px] leading-relaxed font-semibold text-[var(--color-split)]"
         >
-          {payError ?? state.error}
+          {alertMessage}
         </p>
       )}
 
       <button
         type="submit"
         disabled={busy || !agreed}
-        className="mt-4 flex h-14 w-full items-center justify-center rounded-full bg-[var(--color-gold)] text-lg font-semibold text-[var(--color-ink)] transition-transform active:scale-[0.98] disabled:opacity-50"
+        className="mt-4 flex h-16 w-full items-center justify-center rounded-full bg-[var(--color-gold)] text-xl font-bold text-[var(--color-ink)] transition-transform active:scale-[0.98] disabled:opacity-50"
       >
         {pending ? t.pending : windowOpen ? t.paying : live ? t.payAndOpen : product.unlockLabel}
       </button>

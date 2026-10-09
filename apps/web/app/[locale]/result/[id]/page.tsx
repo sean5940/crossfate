@@ -34,6 +34,7 @@ import { LuckReportView } from "@/components/PremiumReports";
 import { ShareBar } from "@/components/ShareBar";
 import { localePath } from "@/i18n/config";
 import { pageContext } from "@/i18n/server";
+import { defaultPayerName } from "@/lib/checkoutCustomer";
 import { BUSINESS } from "@/lib/legal";
 import { findPurchase, paymentAdapter } from "@/lib/purchase";
 import { receiptForOwner } from "@/lib/receipt";
@@ -167,6 +168,7 @@ export default async function ResultPage({ params }: Params) {
             action={unlockReport}
             notice={adapter.notice ? ui.purchase[adapter.notice] : ""}
             live={adapter.live}
+            payerName={defaultPayerName(stored.nickname, owner)}
             preview={
               luckReport.chapters[0] && (
                 <LuckChapterCard chapter={luckReport.chapters[0]} t={ui} />

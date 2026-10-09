@@ -247,7 +247,7 @@
   },
   "paywall": {
     "freeAlready": "Yang sudah kamu lihat gratis",
-    "amount": "Jumlah pembayaran (termasuk PPN)",
+    "amount": "Jumlah pembayaran",
     "pending": "Membuka",
     "payAndOpen": "Bayar dan buka",
     "withdrawalNote": "Karena ini konten digital, setelah pembayaran selesai dan laporan terbuka, pembatalan karena berubah pikiran tidak bisa dilakukan.",
@@ -265,7 +265,8 @@
     "emailLabel": "Email",
     "emailInvalid": "Periksa lagi alamat email. Contoh: name@example.com",
     "customerHelp": "Nama di atas tampil di riwayat pembayaran dan bukti pembayaran. Nama, nomor ponsel, dan email hanya diteruskan ke penyedia pembayaran dan tidak disimpan oleh layanan ini.",
-    "payFailedNote": "Pembayaran belum selesai. Kalau kamu menutup atau membatalkan jendela pembayaran, silakan coba lagi. Kalau sudah terpotong tetapi laporan tidak terbuka, kabari kami lewat email kontak."
+    "payFailedNote": "Pembayaran belum selesai. Kalau kamu menutup atau membatalkan jendela pembayaran, silakan coba lagi. Kalau sudah terpotong tetapi laporan tidak terbuka, kabari kami lewat email kontak.",
+    "stickyPrice": "₩{price}"
   },
   "receipt": {
     "title": "Isi kontrak",

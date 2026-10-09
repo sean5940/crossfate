@@ -38,3 +38,14 @@ export function formatCheckoutPhone(value: string): string {
 export function isCheckoutPhone(value: string): boolean {
   return /^01[016789]\d{7,8}$/.test(normalizeCheckoutPhone(value));
 }
+
+/**
+ * 결제자 이름 칸의 처음 값.
+ * 결과를 만든 브라우저에서만 닉네임을 채운다. 링크를 받은 사람에게 남의 닉네임이
+ * 결제자 이름으로 들어가면 안 된다. 닉네임이 없거나 이름 규칙(1~30자)에 맞지 않으면 빈 칸이다.
+ * 기본 이름(초대한 사람 등)은 닉네임이 아니라서 호출하는 쪽이 넘기지 않는다.
+ */
+export function defaultPayerName(nickname: string | null | undefined, owner: boolean): string {
+  if (!owner || nickname == null || !isCheckoutName(nickname)) return "";
+  return nickname.trim();
+}

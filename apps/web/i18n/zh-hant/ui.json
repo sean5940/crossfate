@@ -247,7 +247,7 @@
   },
   "paywall": {
     "freeAlready": "已經免費看過的內容",
-    "amount": "付款金額（含稅）",
+    "amount": "付款金額",
     "pending": "正在解鎖",
     "payAndOpen": "付款並解鎖",
     "withdrawalNote": "這是數位內容，付款完成、報告解鎖後，就不能因為單純改變心意而撤回購買。",
@@ -265,7 +265,8 @@
     "emailLabel": "電子信箱",
     "emailInvalid": "請檢查信箱地址。例如：name@example.com",
     "customerHelp": "付款紀錄和收據上會顯示上面的姓名。姓名、手機號碼和電子郵件只會交給支付服務商，本服務不會儲存。",
-    "payFailedNote": "付款沒有完成。如果你關閉了付款視窗或取消了付款，請再試一次。如果已經扣款但報告沒有開啟，請寄信到聯絡信箱告訴我們。"
+    "payFailedNote": "付款沒有完成。如果你關閉了付款視窗或取消了付款，請再試一次。如果已經扣款但報告沒有開啟，請寄信到聯絡信箱告訴我們。",
+    "stickyPrice": "₩{price}"
   },
   "receipt": {
     "title": "契約內容",

@@ -31,6 +31,7 @@ import { MatchReportView } from "@/components/PremiumReports";
 import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { pageContext } from "@/i18n/server";
+import { defaultPayerName } from "@/lib/checkoutCustomer";
 import { BUSINESS } from "@/lib/legal";
 import { isOwner } from "@/lib/ownership";
 import { findPurchase, paymentAdapter } from "@/lib/purchase";
@@ -137,6 +138,7 @@ export default async function MatchPage({ params }: Params) {
           action={unlockReport}
           notice={adapter.notice ? ui.purchase[adapter.notice] : ""}
           live={adapter.live}
+          payerName={defaultPayerName(ownId === match.a ? a.nickname : b.nickname, ownId !== null)}
           preview={detail.axes[0] && <MatchAxisCard axis={detail.axes[0]} t={ui} />}
         />
         {resultLinks}
