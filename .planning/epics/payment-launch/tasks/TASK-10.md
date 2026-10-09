@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-10-09
 last-reviewed: 2026-10-09
-status: todo
+status: done
 epic-key: payment-launch
 task-id: TASK-10
 deps: [TASK-5]
