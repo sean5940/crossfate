@@ -258,13 +258,13 @@
     "termsLink": "使用條款",
     "refundLink": "取消與退款政策",
     "paying": "正在確認付款",
-    "nameLabel": "姓名",
+    "nameLabel": "付款人姓名（暱稱也可以）",
     "nameInvalid": "請輸入姓名（最多 30 字）。",
     "phoneLabel": "手機號碼",
     "phoneInvalid": "請檢查手機號碼。例如：010-1234-5678",
     "emailLabel": "電子信箱",
     "emailInvalid": "請檢查信箱地址。例如：name@example.com",
-    "customerHelp": "支付服務商開啟付款視窗時需要這些資訊。只會交給支付服務商，本服務不會儲存。",
+    "customerHelp": "付款紀錄和收據上會顯示上面的姓名。姓名、手機號碼和電子郵件只會交給支付服務商，本服務不會儲存。",
     "payFailedNote": "付款沒有完成。如果你關閉了付款視窗或取消了付款，請再試一次。如果已經扣款但報告沒有開啟，請寄信到聯絡信箱告訴我們。"
   },
   "receipt": {
