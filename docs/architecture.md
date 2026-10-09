@@ -206,7 +206,7 @@ Paywall -> 서버 액션 unlockReport
 - 환경 변수: `.env*` 는 전부 Worker 번들에 들어간다. 비밀은 `wrangler secret put`. 로컬 전용 값은 `.env.development.local`.
 - 방문 통계: Cloudflare Web Analytics 수동 비컨. 루트 레이아웃(`app/[locale]/layout.tsx`)이 `lib/webAnalytics.ts` 가 만든 인라인 스크립트를 싣는다. `.env.production` 의 `NEXT_PUBLIC_CF_BEACON_TOKEN` 이 비어 있으면 싣지 않는다. 토큰이 사이트 주소에 묶여 있어 브라우저 주소가 `NEXT_PUBLIC_SITE_URL` 과 같을 때만 비컨을 붙인다(로컬 프리뷰·개발 Worker 에서 CORS 오류로 연기 테스트가 깨지지 않게). 클라이언트 컴포넌트로 붙이면 서버 액션 뒤 결과 화면에서 빌드에 없는 조각 파일을 불러 404 가 났다. 대시보드의 자동 삽입은 켜지 않는다(두 번 센다). 2026-10-09 에 토큰을 채웠고 같은 날 한국 처리방침 「쿠키와 방문 통계」 절이 이 도구를 밝혔다. 그 전의 방문자 수는 대시보드의 도메인 Analytics(엣지 집계)로 본다.
 - 정적 자산 캐시(`apps/web/public/_headers`): `/_next/static/*`, `/types/*` 를 1년 immutable 로. 그림 주소에 `?v=<ART_VERSION>` 를 붙여 그림이 바뀌면 주소가 바뀐다.
-- CI: GitHub Actions(`.github/workflows/ci.yml`)가 PR 과 `main` 푸시마다 `test`·`typecheck`·`lint` 를 돌린다. 연기 테스트와 `next build` 는 돌리지 않고 로컬에서 손으로 돌린다. 운영 배포는 사용자 승인 뒤에만 한다.
+- CI: GitHub Actions(`.github/workflows/ci.yml`)가 PR 과 `main` 푸시마다 `test`·`typecheck`·`lint` 를 돌린다. 연기 테스트와 `next build` 는 돌리지 않고 로컬에서 손으로 돌린다. 운영 배포(`cf:deploy`)도 CI 가 하지 않는다. 사용자 승인 뒤에 로컬에서 부른다.
 - Workers 요금제와 CPU 한도: Workers Paid. `wrangler.jsonc` 에 `limits.cpu_ms: 30000` 을 둔다(`a3364b0`). 무료 요금제의 요청당 10ms 로는 페이지(약 300ms)와 공유 이미지(0.8~3초)가 한도를 넘어 503 이 났다. 무료 계정이면 이 설정 때문에 배포가 거절되므로 유료 적용 여부를 확인하는 구실도 한다.
 
 ## 5. 핵심 ADR 인덱스
