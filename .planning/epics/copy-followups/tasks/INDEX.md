@@ -33,9 +33,9 @@ python3 ~/.ai-config/scripts/task_index_sync.py verify copy-followups   # 어긋
 
 | Task | 제목 | 상태 | 의존성 | 검증 항목 수 |
 |---|---|---|---|---|
-| [TASK-1](./TASK-1.md) | 3~12세 구간에 어른 문장이 나오지 않는다 | todo | _N/A_ | 3 |
-| [TASK-2](./TASK-2.md) | 궁합 근거를 펼치면 축 코드 대신 항목 이름이 나온다 | todo | _N/A_ | 3 |
-| [TASK-3](./TASK-3.md) | 개인 결과에 남은 어색한 문구 다섯 곳을 고친다 | todo | _N/A_ | 4 |
+| [TASK-1](./TASK-1.md) | 3~12세 구간에 어른 문장이 나오지 않는다 | done | _N/A_ | 3 |
+| [TASK-2](./TASK-2.md) | 궁합 근거를 펼치면 축 코드 대신 항목 이름이 나온다 | done | _N/A_ | 3 |
+| [TASK-3](./TASK-3.md) | 개인 결과에 남은 어색한 문구 다섯 곳을 고친다 | done | _N/A_ | 4 |
 
 ## 3. 실행 순서
 
