@@ -194,7 +194,7 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
-| 1 | | | | |
+| 1 | V1 충족 · unit packages/narrate/src/__tests__/retiredPhrases.test.ts (옛 문장 네 개 0건)<br>V2 충족 · unit 같은 파일 (D3 제목·본문의 "알려지" 동시 사용 없음)<br>V4(batch 1 몫) 충족 · `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base origin/main` 5개 검사(install·test·typecheck·lint·build) 모두 ok, `GATE_VERIFY_RESULT=green`. 번역 파일 자리 표시 검사와 `narrate.test.ts`(AI 투·연결어미 쉼표·카드 제목·장면 되풀이)가 이 안에서 통과<br>문장 점검: 3번 절의 새 문장 네 개를 한 글자도 바꾸지 않고 썼다. `narrate.test.ts` 에 걸린 문장 없음 | skip: 변경이 사전 JSON 문자열 네 곳과 신규 테스트 파일뿐이고 export 된 함수·훅·컴포넌트·타입·상수 시그니처를 바꾸지 않았다 | 판별자: `axes.json` 에서 `크게 먹는 판\|알려지면 뛰는 평가` 건수. 새 문장일 때 0, B3 과 D3 제목을 옛 문장으로 되돌리면 2, 복구 뒤 0 (한 회차에 두 곳을 함께 되돌림).<br>되돌린 상태의 래퍼: `GATE_VERIFY_RESULT=red`, test 단계만 실패(`Tests  2 failed \| 457 passed`). 실패한 테스트 둘은 `retiredPhrases.test.ts > 걷어낸 풀이 문장 > 풀이 사전 어디에도 걷어낸 네 문장이 다시 들어오지 않는다`(hits 에 `B3 적극 쪽 점: "크게 먹는 판"`·`D3 카드 제목: "알려지면 뛰는 평가"`)와 `retiredPhrases.test.ts > 걷어낸 풀이 문장 > D3 조심할 카드는 제목과 본문이 '알려지'를 함께 쓰지 않는다`(`expected true to be false`).<br>복구 뒤 래퍼 `GATE_VERIFY_RESULT=green`. 작업 트리 해시가 첫 green 과 같다(`tree=352ecbbd…`) | - 테스트: packages/narrate/src/__tests__/retiredPhrases.test.ts ← V1, V2 — 케이스 2개 / 경계값 0·단위 변환 0·판정 순서 0·null 빈값 0·화면 동작 0. 결함 종류는 문구 회귀(다섯 종류 밖)다. 쓴 근거는 task V1·V2 요구와 `AGENTS.md` 의 문구 버그 규칙이고 모킹은 0개<br>- 테스트 이름: 제목 2개 대조, 걸린 것 없음 ("풀이 사전 어디에도 걷어낸 네 문장이 다시 들어오지 않는다", "D3 조심할 카드는 제목과 본문이 '알려지'를 함께 쓰지 않는다")<br>- 케이스 판단: 시나리오 2개 = 케이스 2개, 모두 V 대응. 둘은 전제가 같아도 결과가 다르다(옛 구절 0건 / 한 카드 안 "알려지" 동시 사용 없음). 제목을 "알려지"가 든 다른 문장으로 바꾸는 변이는 V1 이 못 잡고 V2 만 잡아 합치지 않았다<br>- 주석 문체: 직역·의인화·자리 0건 (파일 주석 1개, 함수 주석 1개, 테스트 위 주석 1개와 테스트 이름 2개를 대조) |
 | 2 | | | | |
 
 ## N. Notes
