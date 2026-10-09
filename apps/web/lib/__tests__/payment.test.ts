@@ -1,5 +1,5 @@
 import type { ProductId } from "@crossfate/narrate";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
 
 import { settlePayment, type SettleStore } from "../payment/settle";
 import {
@@ -231,6 +231,15 @@ function recordOf(over: { paymentId?: string } = {}) {
 }
 
 describe("결제 기록 멱등", () => {
+  // 중복 결제 테스트의 거절 로그가 테스트 출력에 섞이지 않게 막고, 새 테스트가 그 로그를 읽는 데도 쓴다.
+  let errorSpy: MockInstance<typeof console.error>;
+  beforeEach(() => {
+    errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it("브라우저 확인 뒤 같은 결제 아이디로 웹훅이 들어오면 구매 행은 한 줄이고 기록 호출은 한 번이다", async () => {
     const { store, rows, calls } = fakeStore();
 
@@ -315,5 +324,57 @@ describe("결제 기록 멱등", () => {
     expect(results.filter((r) => r.ok)).toHaveLength(1);
     expect(results.filter((r) => !r.ok)).toEqual([{ ok: false, code: "duplicate_payment" }]);
     expect(rows.size).toBe(1);
+  });
+
+  // 운영자는 서버 로그만 보고 이중 결제를 찾는다. 구매자 정보는 로그에 남기면 안 된다.
+  it("다른 결제가 기록된 대상에 결제를 기록하려 하면 결제·상품·대상 아이디만 담은 로그를 한 줄 남긴다", async () => {
+    const buyer = { name: "감시용구매자", phoneNumber: "010-9999-0000", email: "watch-buyer@example.com" };
+    const payment = { ...paid({ id: "pay-9" }), customer: buyer } as PortonePayment;
+    const verified = verifyPayment(payment, ctx({ paymentId: "pay-9" }));
+    if (!verified.ok) throw new Error("픽스처가 판정을 통과하지 못했다");
+    // 구매자 값이 입력에 실제로 들어 있어야 "로그에 없다"는 단언이 의미가 있다.
+    for (const value of Object.values(buyer)) expect(JSON.stringify(payment)).toContain(value);
+    const { store } = fakeStore({ settled: true, paymentId: "pay-0" });
+
+    const r = await settlePayment(store, verified.record);
+
+    expect(r).toEqual({ ok: false, code: "duplicate_payment" });
+    expect(errorSpy).toHaveBeenCalledTimes(1);
+    const logged = JSON.stringify(errorSpy.mock.calls[0]);
+    expect(logged).toContain("paymentId=pay-9");
+    expect(logged).toContain("productId=luck-deep");
+    expect(logged).toContain("targetId=abc");
+    for (const value of Object.values(buyer)) expect(logged).not.toContain(value);
+  });
+
+  // 조회에서는 걸리지 않고 저장 직전에 다른 결제가 붙는 경로도 같은 로그를 남겨야 이중 결제를 놓치지 않는다.
+  it("조회 때는 비어 있었지만 저장 직전에 다른 결제가 붙으면 중복 결제 로그를 한 줄 남긴다", async () => {
+    const { store, rows } = fakeStore();
+    const racing: SettleStore = {
+      findPurchase: async () => null,
+      recordPurchase: async (...args) => {
+        rows.set("luck-deep:abc", { settled: true, paymentId: "pay-0" });
+        return store.recordPurchase(...args);
+      },
+    };
+
+    await settlePayment(racing, recordOf({ paymentId: "pay-9" }));
+
+    expect(errorSpy).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(errorSpy.mock.calls[0])).toContain("paymentId=pay-9");
+  });
+
+  // 거절하기 전에 먼저 로그를 찍는 실수를 막는다. 앞의 두 테스트는 거절하는 경로라 그 실수에도 통과한다.
+  it("정상 결제를 기록하고 같은 결제를 다시 기록해도 중복 결제 로그를 남기지 않는다", async () => {
+    const { store } = fakeStore();
+
+    const first = await settlePayment(store, recordOf());
+    const second = await settlePayment(store, recordOf());
+
+    expect([first, second]).toEqual([
+      { ok: true, status: "recorded" },
+      { ok: true, status: "already" },
+    ]);
+    expect(errorSpy).not.toHaveBeenCalled();
   });
 });
