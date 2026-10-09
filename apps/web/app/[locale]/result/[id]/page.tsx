@@ -36,7 +36,7 @@ import { localePath } from "@/i18n/config";
 import { pageContext } from "@/i18n/server";
 import { defaultPayerName } from "@/lib/checkoutCustomer";
 import { BUSINESS } from "@/lib/legal";
-import { findPurchase, paymentAdapter } from "@/lib/purchase";
+import { findUnlockedPurchase, paymentAdapter } from "@/lib/purchase";
 import { receiptForOwner } from "@/lib/receipt";
 import { isOwner } from "@/lib/ownership";
 import { getReading } from "@/lib/store";
@@ -66,7 +66,7 @@ export default async function ResultPage({ params }: Params) {
 
   // 유료 리포트는 성별을 받아 열 해 흐름을 계산할 수 있을 때만 존재한다.
   const luckReport = buildLuckReport(readings, locale);
-  const purchase = await findPurchase("luck-deep", id);
+  const purchase = await findUnlockedPurchase("luck-deep", id);
   const unlocked = purchase !== null;
   const adapter = paymentAdapter();
   // 계약 내용 줄과 지우기 버튼은 결과를 만든 브라우저에만 보인다.
