@@ -9,7 +9,7 @@
  */
 
 import { chromium } from "playwright";
-import { detectPaymentMode, formatSkipLine, paidStepPlan, summarizeResults } from "./smoke-lib.mjs";
+import { detectPaymentMode, formatSkipLine, paidStepPlan, skipResult, summarizeResults } from "./smoke-lib.mjs";
 
 const BASE = process.argv[2] ?? "http://localhost:4310";
 
@@ -23,7 +23,7 @@ function check(name, ok, detail = "") {
  * 돌릴 수 없어 건너뛴 단계를 남긴다. 건너뛴 항목은 실패로 세지 않는다.
  */
 function skip(name, detail) {
-  results.push({ name, ok: true, skipped: true, detail });
+  results.push(skipResult(name, detail));
   console.log(formatSkipLine(name, detail));
 }
 
@@ -34,7 +34,9 @@ function skip(name, detail) {
 async function shouldRunPaidStep(page, label) {
   const mode = detectPaymentMode(await page.locator("main").innerHTML());
   const plan = paidStepPlan(mode);
-  if (plan.record === "skip") skip(label, "결제창 방식 화면이라 건너뜀");
+  if (plan.record === "skip") {
+    skip(label, "결제창 방식 화면이라 건너뜀 (포트원 설정이 일부 빠진 배포도 같은 화면이니 설정은 따로 확인)");
+  }
   if (plan.record === "fail") {
     check(`${label}: 결제 화면 방식을 알아본다`, false, "개발용 화면인지 결제창 방식 화면인지 알 수 없음");
   }

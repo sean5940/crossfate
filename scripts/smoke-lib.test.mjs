@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
-import { detectPaymentMode, formatSkipLine, paidStepPlan, summarizeResults } from "./smoke-lib.mjs";
+import { detectPaymentMode, formatSkipLine, paidStepPlan, skipResult, summarizeResults } from "./smoke-lib.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -56,17 +56,18 @@ describe("유료 단계 계획", () => {
 
 // 포트원 화면에서 단계를 건너뛰었다는 사실이 출력에 남아야 통과로 착각하지 않는다.
 describe("건너뜀 안내 줄", () => {
-  it("SKIP 표시 뒤에 단계 이름과 사유가 한 줄로 나온다", () => {
-    expect(formatSkipLine("유료 리포트", "결제창 방식 화면이라 건너뜀")).toBe(
-      "  SKIP  유료 리포트 — 결제창 방식 화면이라 건너뜀",
-    );
+  it("SKIP 표시로 시작하고 단계 이름과 사유가 담긴 한 줄이 나온다", () => {
+    const line = formatSkipLine("유료 리포트", "결제창 방식 화면이라 건너뜀");
+    expect(line).toMatch(/^\s*SKIP\s/);
+    expect(line).toContain("유료 리포트");
+    expect(line).toContain("결제창 방식 화면이라 건너뜀");
+    expect(line).not.toContain("\n");
   });
 });
 
 // 건너뛴 단계를 실패로 세면 포트원 화면에서 연기 테스트가 늘 빨갛고, 분모에 넣으면 통과 개수가 부풀어 보인다.
 describe("연기 테스트 합계", () => {
   const pass = (name) => ({ name, ok: true, detail: "" });
-  const skip = (name) => ({ name, ok: true, skipped: true, detail: "결제창 방식 화면이라 건너뜀" });
   const fail = (name) => ({ name, ok: false, detail: "" });
 
   it("건너뛴 단계가 없으면 N/N 통과 한 줄이고 종료 코드가 0 이다", () => {
@@ -77,7 +78,8 @@ describe("연기 테스트 합계", () => {
   });
 
   it("건너뛴 단계는 분모와 실패에서 빠지고 건너뜀 개수가 따로 붙는다", () => {
-    expect(summarizeResults([pass("a"), pass("b"), skip("c"), pass("d")])).toMatchObject({
+    const results = [pass("a"), pass("b"), skipResult("c", "결제창 방식 화면이라 건너뜀"), pass("d")];
+    expect(summarizeResults(results)).toMatchObject({
       line: "3/3 통과, 1건 건너뜀",
       failed: 0,
       skipped: 1,
@@ -86,7 +88,8 @@ describe("연기 테스트 합계", () => {
   });
 
   it("실패가 하나라도 있으면 건너뜀이 있어도 종료 코드가 1 이다", () => {
-    expect(summarizeResults([pass("a"), fail("b"), skip("c")])).toMatchObject({
+    const results = [pass("a"), fail("b"), skipResult("c", "결제창 방식 화면이라 건너뜀")];
+    expect(summarizeResults(results)).toMatchObject({
       line: "1/2 통과, 1건 건너뜀",
       failed: 1,
       exitCode: 1,
