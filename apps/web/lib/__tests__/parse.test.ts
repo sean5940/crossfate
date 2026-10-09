@@ -1,6 +1,28 @@
 import { describe, expect, it } from "vitest";
 
-import { checkAge, parseBirthFields, parseDate, parseTime } from "../parse";
+import { checkAge, errorFieldOf, parseBirthFields, parseDate, parseTime } from "../parse";
+
+describe("오류가 난 칸", () => {
+  it("시간이 틀리면 시간 칸만 고르고 출생지가 틀리면 출생지를 고른다", () => {
+    expect(errorFieldOf("badTime")).toBe("time");
+    expect(errorFieldOf("badPlace")).toBe("place");
+  });
+
+  it("날짜가 틀렸거나 음력이 안 맞거나 만 14세 미만이면 날짜 칸을 고른다", () => {
+    expect(errorFieldOf("badDate")).toBe("date");
+    expect(errorFieldOf("badLunarDate")).toBe("date");
+    expect(errorFieldOf("noLeapMonth")).toBe("date");
+    expect(errorFieldOf("underAge")).toBe("date");
+  });
+
+  it("실제 파싱 결과의 오류에서도 틀린 칸을 찾는다", () => {
+    const time = parseBirthFields({ date: "19940315", time: "2561", unknownTime: false });
+    expect(!time.ok && errorFieldOf(time.error)).toBe("time");
+
+    const date = parseBirthFields({ date: "19940230", time: "0930", unknownTime: false });
+    expect(!date.ok && errorFieldOf(date.error)).toBe("date");
+  });
+});
 
 describe("만 14세 미만", () => {
   const today = new Date("2026-09-25T00:00:00.000Z");

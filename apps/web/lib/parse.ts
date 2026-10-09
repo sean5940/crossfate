@@ -79,6 +79,20 @@ export type ParseError =
   | "badPlace"
   | "underAge";
 
+/** 오류가 난 입력 칸. 화면이 이 칸만 비우고 나머지 값은 남긴다. */
+export type ErrorField = "date" | "time" | "place";
+
+/**
+ * 오류가 어느 칸 때문에 났는지 돌려준다.
+ *
+ * 윤달이 없는 해나 달력에 없는 음력 날짜도 고칠 곳은 날짜 칸이다.
+ */
+export function errorFieldOf(error: ParseError): ErrorField {
+  if (error === "badTime") return "time";
+  if (error === "badPlace") return "place";
+  return "date";
+}
+
 /** 결과를 만들지 않는 나이. 개인정보 보호법 제22조의2 가 법정대리인 동의를 요구하는 나이다. */
 export const MIN_AGE = 14;
 

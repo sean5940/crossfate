@@ -117,10 +117,16 @@ describe("출생지 값", () => {
     expect(parsePlace({ ...busan, city: "abc" })).toBeNull();
   });
 
-  it("접속한 나라가 목록에 있으면 그 나라를 먼저 고른다", () => {
-    expect(defaultCountry("ko", "jp")).toBe("JP");
+  it("한국어 화면은 어느 나라에서 접속해도 대한민국을 고른다", () => {
+    expect(defaultCountry("ko", "jp")).toBe("KR");
     expect(defaultCountry("ko", null)).toBe("KR");
     expect(defaultCountry("ko", "XX")).toBe("KR");
+  });
+
+  it("다른 언어 화면은 접속한 나라가 목록에 있으면 그 나라를 먼저 고른다", () => {
+    expect(defaultCountry("en", "jp")).toBe("JP");
+    expect(defaultCountry("en", null)).toBe("US");
+    expect(defaultCountry("en", "XX")).toBe("US");
   });
 
   it("음력 달력은 태어난 나라를 먼저 따른다", () => {

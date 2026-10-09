@@ -8,12 +8,14 @@ import { DEFAULT_LOCALE, findProduct, type Locale } from "@crossfate/narrate";
 import { isEnabledLocale, localePath } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import { grantOwnership, isOwner, revokeOwnership } from "@/lib/ownership";
-import { checkAge, parseBirthFields, type ParseResult } from "@/lib/parse";
+import { checkAge, errorFieldOf, parseBirthFields, type ErrorField, type ParseResult } from "@/lib/parse";
 import { isUnlocked, paymentAdapter, type PaymentCheckout } from "@/lib/purchase";
 import { deleteReading, saveMatch, saveReading } from "@/lib/store";
 
 export interface FormState {
   error?: string;
+  /** 입력 오류일 때 틀린 칸. 화면이 이 칸만 비운다. 입력값은 서버가 돌려주지 않는다. */
+  errorField?: ErrorField;
   /** 있으면 브라우저가 이 값으로 결제창을 연다. */
   checkout?: PaymentCheckout;
 }
@@ -63,7 +65,9 @@ export async function createReading(
 ): Promise<FormState> {
   const locale = readLocale(formData);
   const parsed = readForm(formData, locale);
-  if (!parsed.ok) return { error: getMessages(locale).ui.errors[parsed.error] };
+  if (!parsed.ok) {
+    return { error: getMessages(locale).ui.errors[parsed.error], errorField: errorFieldOf(parsed.error) };
+  }
 
   const reading = await saveReading(parsed.input, readNickname(formData));
   await grantOwnership(reading.id);
@@ -181,7 +185,7 @@ export async function createMatch(
   if (!inviterId) return { error: errors.badInvite };
 
   const parsed = readForm(formData, locale);
-  if (!parsed.ok) return { error: errors[parsed.error] };
+  if (!parsed.ok) return { error: errors[parsed.error], errorField: errorFieldOf(parsed.error) };
 
   const partner = await saveReading(parsed.input, readNickname(formData));
   await grantOwnership(partner.id);

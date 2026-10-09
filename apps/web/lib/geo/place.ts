@@ -52,8 +52,14 @@ const COUNTRY_BY_LOCALE: Record<Locale, string> = {
   ar: "AE",
 };
 
-/** 처음 골라 둘 나라. 접속한 나라가 목록에 있으면 그 나라다. */
+/**
+ * 처음 골라 둘 나라. 한국어 화면은 늘 대한민국이다.
+ *
+ * 한국어로 쓰는 사람은 해외에서 접속해도 한국에서 태어난 경우가 대부분이라
+ * 접속한 나라를 따르지 않는다. 다른 언어는 접속한 나라가 목록에 있으면 그 나라다.
+ */
 export function defaultCountry(locale: Locale, visitorCountry?: string | null): string {
+  if (locale === "ko") return "KR";
   const code = visitorCountry?.toUpperCase();
   if (code && COUNTRIES.includes(code)) return code;
   return COUNTRY_BY_LOCALE[locale];

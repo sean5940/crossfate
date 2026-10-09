@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useRef, useState } from "react";
 
 import type { FormState } from "@/app/actions";
 import { useI18n } from "@/i18n/client";
@@ -29,8 +29,22 @@ export function BirthForm({
 }: Props) {
   const { locale, t: messages } = useI18n();
   const t = messages.birthForm;
+  const dateRef = useRef<HTMLInputElement>(null);
+  const timeRef = useRef<HTMLInputElement>(null);
   const [state, formAction, pending] = useActionState<FormState, FormData>(
-    action,
+    async (prev, formData) => {
+      const next = await action(prev, formData);
+      // 틀린 칸만 비우고 그 칸으로 돌아간다. 나머지 입력은 그대로 둔다.
+      const wrong =
+        next.errorField === "date" ? dateRef.current
+        : next.errorField === "time" ? timeRef.current
+        : null;
+      if (wrong) {
+        wrong.value = "";
+        wrong.focus();
+      }
+      return next;
+    },
     {},
   );
   const [unknownTime, setUnknownTime] = useState(false);
@@ -38,7 +52,16 @@ export function BirthForm({
   const [calendar, setCalendar] = useState("solar");
 
   return (
-    <form action={formAction} className="mt-8 space-y-6">
+    <form
+      action={formAction}
+      onSubmit={(e) => {
+        // 액션으로 보낸 폼은 끝나면 React 가 비운다. 직접 보내면 성별·달력 같은 선택까지 지워지지 않는다.
+        e.preventDefault();
+        const data = new FormData(e.currentTarget);
+        startTransition(() => formAction(data));
+      }}
+      className="mt-8 space-y-6"
+    >
       {/* 저장하고 결과 페이지로 넘어가 계산이 끝날 때까지 덮어 둔다.
           입력이 잘못돼 되돌아오면 pending 이 풀리며 사라진다. */}
       {pending && <LoadingScreen variant={inviterId ? "match" : "reading"} />}
@@ -163,6 +186,7 @@ export function BirthForm({
         </label>
         <input
           id="date"
+          ref={dateRef}
           name="date"
           type="text"
           inputMode="numeric"
@@ -198,6 +222,7 @@ export function BirthForm({
         </div>
         <input
           id="time"
+          ref={timeRef}
           name="time"
           type="text"
           inputMode="numeric"
