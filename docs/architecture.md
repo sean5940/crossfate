@@ -37,12 +37,12 @@ superseded-by: null
 
 ## 2. 글로벌 기본값 오버라이드
 
-「글로벌 기본」 칸은 `~/.ai-config/stacks/nextjs/_meta.md` 의 기본 라이브러리 표다. 아래는 그 기본값이나 설계 스펙의 처음 선택에서 달라진 결정이다. ADR 문서가 없어 근거 칸에 커밋을 적는다.
+「글로벌 기본」 칸은 `~/.ai-config/stacks/nextjs/_meta.md` 의 기본 라이브러리 표다. 아래는 그 기본값이나 설계 스펙의 처음 선택에서 달라진 결정이다. ADR 이 있는 결정은 근거 칸에 ADR 을 적고 없는 결정은 커밋을 적는다.
 
 | 영역 | 글로벌 기본 | 이 프로젝트 결정 | 근거 ADR |
 |---|---|---|---|
-| 배포 대상 | 프로젝트별 결정 | Cloudflare Workers(OpenNext). 스펙 10.1 은 Vercel | 없음. 커밋 `446a2b0` |
-| 운영 DB | 프로젝트별 결정 | Cloudflare D1. 파일 → Supabase → D1 순으로 옮김 | 없음. 커밋 `c28a345`, `28c9258` |
+| 배포 대상 | 프로젝트별 결정 | Cloudflare Workers(OpenNext). 스펙 10.1 은 Vercel | [ADR-0001](adr/0001-cloudflare-workers-d1.md). 커밋 `446a2b0` |
+| 운영 DB | 프로젝트별 결정 | Cloudflare D1. 파일 → Supabase → D1 순으로 옮김 | [ADR-0001](adr/0001-cloudflare-workers-d1.md). 커밋 `c28a345`, `28c9258` |
 | 서술 문장 | 해당 없음(도메인 결정) | 판정에 따라 고른 고정 문장. 스펙 10.3 의 LLM 생성·캐시는 아직 없음 | 없음. 커밋 `65de058`, README 「아직 없는 것」 |
 | 워크스페이스 패키지 빌드 | 빌드 없이 소스를 내보내고 Turbopack 이 자동 트랜스파일(`transpilePackages` 불필요) | 같은 방식이지만 `transpilePackages` 를 적어 둔다. OpenNext 빌드 경로에서 빼도 되는지는 확인 전 | 없음. `apps/web/next.config.ts` |
 | 스타일 | Tailwind 4 `@theme` | 같음. 컴포넌트 라이브러리 없음(`app/globals.css` 토큰) | 없음 |
@@ -81,6 +81,7 @@ crossfate/
     import-type-art.mjs   유형 그림을 줄여 넣고 그림 해시를 새로 씀
     make-icons.mjs        탭 아이콘(icon.svg·favicon.ico)과 홈 화면 아이콘(apple-icon.png)을 그림
   docs/
+    adr/                  결정 기록(ADR)
     superpowers/specs/    설계 스펙(2026-09-06)
     research/             경쟁 분석(2026-09-06)
     illustration-brief.md 유형 그림 제작 안내
@@ -210,17 +211,19 @@ Paywall -> 서버 액션 unlockReport
 
 ## 5. 핵심 ADR 인덱스
 
-- ADR 문서는 아직 없다. 아래는 커밋 본문과 설계 스펙에 기록된 결정이다. ADR 로 옮길 후보.
+- ADR 다섯 편이 `docs/adr/` 에 있다. 뒤집으면 큰 비용이 드는 결정만 옮겼다(범위는 repo-hygiene 에픽 brief 의 Q2 권고).
+  - [ADR-0001: 배포는 Cloudflare Workers(OpenNext)로 하고 저장은 D1 로 한다](adr/0001-cloudflare-workers-d1.md) — 근거 커밋 `446a2b0` `28c9258` `c28a345` `a3364b0`
+  - [ADR-0002: 결과와 궁합 주소에 생년월일을 넣지 않는다](adr/0002-result-url-without-birthdate.md) — 근거 커밋 `0650c87` `473086a`
+  - [ADR-0003: 교차 비교는 화면의 접힘 안에만 둔다](adr/0003-cross-comparison-in-fold.md) — 근거 커밋 `8c3b7fe` `f2d789f`
+  - [ADR-0004: 약관은 나라 × 언어 판으로 따로 쓴다](adr/0004-legal-by-country-and-language.md) — 근거 커밋 `33b2e83` `ba495b0` `473086a`
+  - [ADR-0005: 영역은 성격 → 애정 → 직업 → 재물 → 시기 순서로 늘어놓는다](adr/0005-domain-order.md) — 근거 커밋 `d51bdaf` `5a55c3d` `8c3b7fe`
+- 아래는 ADR 로 옮기지 않은 결정이다. 커밋 본문과 설계 스펙에 기록돼 있다.
   - 교차 판정 5단계, 갈림을 다수보다 먼저 평가 — `ec03e1d`, 스펙 5.5
   - 엔진은 축을 모르고 축은 화면을 모른다 — `c03e4dc`
-  - 결과 주소에 생년월일을 넣지 않고 개인 결과는 noindex — `0650c87`, 스펙 8
-  - 교차 비교는 접힘 안으로, 화면은 운세 서비스 형태로 — `8c3b7fe`, `f2d789f`
   - 성별을 선택 입력으로 받아 대운 계산 — `5964849`, 스펙 4.0
   - 음력은 변환표 대신 계산 — `fbc7420`, 스펙 15
   - 결제 어댑터는 결제한 척하지 않는다 — `b0f023d`, 스펙 18
   - 궁합을 점수부터 1,000원 유료로(운영자 결정, 2026-09-25) — `3ac6a72`, `packages/narrate/src/products.ts`
-  - 배포를 Vercel 에서 Cloudflare Workers 로 — `446a2b0`
-  - DB 를 Supabase 에서 D1 로 — `28c9258`
   - `.env` 에 비밀을 두지 않는다 — `e1f2bad`
   - 정적 자산 1년 캐시와 그림 해시 — `e9df034`
   - Workers Paid 요금제와 요청당 CPU 30초 — `a3364b0`
@@ -237,7 +240,7 @@ Paywall -> 서버 액션 unlockReport
 - `README.md` 「유료 상품」·「설계 요약」은 "개인 결과와 궁합은 통째로 무료", "연인 궁합 상세 1,000원"이라고 적었다. `3ac6a72` 뒤로 궁합은 점수부터 유료다.
 - `README.md` 의 "단위 테스트 171개", "브라우저 흐름 54개"는 옛 숫자다. 테스트 파일의 `it(` 줄을 세면 180 줄(`badbfcd` 기준), `scripts/smoke.mjs` 에서 `check(` 를 부르는 줄은 60 곳이다(함수 정의 한 줄 제외). `3ac6a72` 본문은 61개 통과라고 적었다. 테스트를 실제로 돌려 센 개수는 아니다.
 - `README.md` 는 `node scripts/smoke.mjs http://localhost:3000` 을 적었는데 스크립트 기본값은 `http://localhost:4310` 이다. 루트 `pnpm smoke` 는 주소 없이 부르므로 4310 을 본다.
-- 설계 스펙(`docs/superpowers/specs/2026-09-06-crossfate-design.md`)의 10.1 스택(Supabase·Vercel·Claude 서술·shadcn/ui), 10.4 데이터 모델(`narratives`·`invites` 표), 18 가격(1,900원·4,900원), 19 미해결(Supabase 연결)이 지금 코드와 다르다. TBD — 스펙이 시점 박제인지 살아있는 문서인지 정해야 한다.
+- 설계 스펙(`docs/superpowers/specs/2026-09-06-crossfate-design.md`)의 10.1 스택(Supabase·Vercel·Claude 서술·shadcn/ui), 10.4 데이터 모델(`narratives`·`invites` 표), 18 가격(1,900원·4,900원), 19 미해결(Supabase 연결)이 지금 코드와 다르다. 스펙은 시점 박제다(frontmatter `status: superseded` / `superseded-by: docs/architecture.md`). 본문을 고치지 않고 지금 동작은 이 문서가 맞다.
 
 ### 근거
 
