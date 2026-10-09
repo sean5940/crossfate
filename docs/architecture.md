@@ -215,7 +215,7 @@ Paywall -> 서버 액션 unlockReport
   - [ADR-0001: 배포는 Cloudflare Workers(OpenNext)로 하고 저장은 D1 로 한다](adr/0001-cloudflare-workers-d1.md) — 근거 커밋 `446a2b0` `28c9258` `c28a345` `a3364b0`
   - [ADR-0002: 결과와 궁합 주소에 생년월일을 넣지 않는다](adr/0002-result-url-without-birthdate.md) — 근거 커밋 `0650c87` `473086a`
   - [ADR-0003: 교차 비교는 화면의 접힘 안에만 둔다](adr/0003-cross-comparison-in-fold.md) — 근거 커밋 `8c3b7fe` `f2d789f`
-  - [ADR-0004: 약관은 나라 × 언어 판으로 따로 쓴다](adr/0004-legal-by-country-and-language.md) — 근거 커밋 `33b2e83` `ba495b0` `473086a`
+  - [ADR-0004: 약관은 나라 × 언어 판으로 따로 쓴다](adr/0004-legal-by-country-and-language.md) — 근거 커밋 `39344f6` `33b2e83` `ba495b0` `473086a`
   - [ADR-0005: 영역은 성격 → 애정 → 직업 → 재물 → 시기 순서로 늘어놓는다](adr/0005-domain-order.md) — 근거 커밋 `d51bdaf` `5a55c3d` `8c3b7fe`
 - 아래는 ADR 로 옮기지 않은 결정이다. 커밋 본문과 설계 스펙에 기록돼 있다.
   - 교차 판정 5단계, 갈림을 다수보다 먼저 평가 — `ec03e1d`, 스펙 5.5
