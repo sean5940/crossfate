@@ -93,6 +93,7 @@ describe("바뀌기 전 약관", () => {
   it.each([
     ["이용약관", "terms"],
     ["취소·환불 정책", "refund"],
+    ["개인정보처리방침", "privacy"],
   ])("%s 의 이전 판 본문에는 문의 메일이 채워지고 자리 표시가 남지 않는다", (_, slug) => {
     const previous = legalDocs("ko").find((d) => d.slug === slug)!.previous!;
     const text = previous.flatMap((v) => v.sections.flatMap((s) => s.paragraphs)).join(" ");
@@ -113,6 +114,28 @@ describe("바뀌기 전 약관", () => {
     const text = previous.sections.flatMap((s) => s.paragraphs).join(" ");
     expect(previous.updatedAt).toBe("2026-09-25");
     expect(text).toContain("지금은 결제 수단이 연결되지 않아");
+  });
+
+  it("처리방침의 이전 판은 최신순으로 10월 9일 판과 9월 25일 판 둘이다", () => {
+    const previous = legalDocs("ko").find((d) => d.slug === "privacy")!.previous!;
+    expect(previous.map((v) => v.updatedAt)).toEqual(["2026-10-09", "2026-09-25"]);
+  });
+
+  it("처리방침의 10월 9일 판은 방문 통계 절과 그날 바뀐 내용을 담고 있다", () => {
+    const previous = legalDocs("ko").find((d) => d.slug === "privacy")!.previous![0]!;
+    const text = previous.sections.flatMap((s) => s.paragraphs).join(" ");
+    expect(previous.sections.map((s) => s.heading)).toContain("쿠키와 방문 통계");
+    expect(text).toContain("2026년 10월 9일에 바뀐 내용");
+  });
+
+  it("처리방침의 9월 25일 판은 쿠키 절만 있고 방문 통계 문단이 없다", () => {
+    const previous = legalDocs("ko").find((d) => d.slug === "privacy")!.previous![1]!;
+    const headings = previous.sections.map((s) => s.heading);
+    const text = previous.sections.flatMap((s) => s.paragraphs).join(" ");
+    expect(headings).toContain("쿠키");
+    expect(headings).not.toContain("쿠키와 방문 통계");
+    expect(text).toContain("분석 도구나 광고용 쿠키는 쓰지 않습니다.");
+    expect(text).not.toContain("Cloudflare Web Analytics");
   });
 });
 
