@@ -6,7 +6,13 @@
       "relation": "Friends in situations much like yours gather around you. You prop each other up, but feelings can get hurt when it's time to split things.",
       "work": "Work you take on and run yourself suits you. On a team where the work is split many ways, the mismatched pace frustrates you.",
       "todo": "If there's a decision only you can make and you've been putting it off, settle it now.",
-      "avoid": "Lending your name to someone else's venture. Everyone looks good to you in this stretch, so your judgment gets dull."
+      "avoid": "Lending your name to someone else's venture. Everyone looks good to you in this stretch, so your judgment gets dull.",
+      "childOverview": "You let go of your parents' hands and insist on trying things yourself. Even the rules of a game and the order of your homework only feel right when you decide them.",
+      "childWealth": "You want to spend your allowance and gift money however you like. When a friend asks to borrow some, you can't say no, and sometimes it never comes back.",
+      "childRelation": "Friends your own age gather around you. Even while you play together, feelings get hurt when it's time to share the toys.",
+      "childWork": "Homework or crafts you take on and finish by yourself suit you. In group projects, the mismatched pace frustrates you.",
+      "childTodo": "Start with the small things you want to decide yourself and do them on your own. Even picking your clothes or your snack is good practice.",
+      "childAvoid": "Doing a friend's homework for them, or readily lending out something you treasure. Every friend looks great to you, so the word no rarely comes out."
     },
     "겁재": {
       "overview": "You often butt heads with people chasing the same thing. Gains and losses both come through people, so things move fast but little stays in your hands.",
@@ -14,7 +20,13 @@
       "relation": "Things can get heated with people close to you over money or position.",
       "work": "You improve when you have a rival. You also tire out just as easily, so put your days off on the calendar first.",
       "todo": "Set part of what comes in aside, somewhere you can't touch it right away.",
-      "avoid": "Getting tangled up in money with people close to you. Group purchases and lending large sums count too."
+      "avoid": "Getting tangled up in money with people close to you. Group purchases and lending large sums count too.",
+      "childOverview": "Several kids reaching for the same toy happens a lot. Play heats up fast, but when it's over, only your own share looks small.",
+      "childWealth": "Your allowance goes quickly on snacks and things from the stationery shop. To save any, you have to put it in your piggy bank the moment you get it.",
+      "childRelation": "Things can get heated with a best friend or a sibling over toys or praise.",
+      "childWork": "You improve when you have a friend to race against in running or spelling quizzes. You also tire out fast from competing, so set your break time first.",
+      "childTodo": "When you play a game that pits you against a friend, keep your mind on seeing it through to the end rather than on who wins or loses.",
+      "childAvoid": "Getting tangled up with a close friend over belongings or allowance. Suggesting to buy something together or lending things counts too."
     },
     "식신": {
       "overview": "Results come without forcing anything. You enjoy what you do, your face relaxes, and people are drawn to you because of it.",
@@ -22,7 +34,13 @@
       "relation": "The people you meet are easy to be around. It's common to meet someone you'll know for a long time in this stretch.",
       "work": "Making things and showing them suits you. It's even better if the results are visible, like writing, cooking or design.",
       "todo": "Actually make and put out the work you've been putting off. What you release in this stretch lasts.",
-      "avoid": "Getting comfortable and not preparing for what comes next."
+      "avoid": "Getting comfortable and not preparing for what comes next.",
+      "childOverview": "Without anyone making you, you keep at it and something finished comes out. Friends gather around one by one when they see how happily you do it.",
+      "childWealth": "Your allowance isn't big, but you never run short of food or things to play with. Gift money tends to go first on something you want to eat.",
+      "childRelation": "You find a friend who is easy to be around. Many people meet their lasting best friend in this stretch.",
+      "childWork": "Activities with visible results, like drawing, making things and singing, suit you. You also love showing what you made during presentation time.",
+      "childTodo": "Finish the drawing or craft you left half done and show it to your family. What you make now stays in memory for a long time.",
+      "childAvoid": "Putting off homework and packing your school things until the last minute because play is so much fun."
     },
     "상관": {
       "overview": "You want to turn the old way of doing things upside down. It's when your talent shows most, and also when you clash most with the people above you.",
@@ -30,7 +48,13 @@
       "relation": "Your words come out sharp, and relationships sour easily. Being right doesn't help if you lose the person.",
       "work": "People take notice of your skills. You and the people above you often disagree.",
       "todo": "Start the thing you've been wanting to do. New ventures go best in this stretch.",
-      "avoid": "Messages sent while you're angry. A relationship cut off now is hard to mend."
+      "avoid": "Messages sent while you're angry. A relationship cut off now is hard to mend.",
+      "childOverview": "You keep wanting to ask why things have to be done that way. It's when your talent shows most, and also when you argue with grown-ups most.",
+      "childWealth": "You try selling things you made to friends or earning errand money. Some days money comes in and some days it doesn't, so it's best not to spend it all at once.",
+      "childRelation": "Your words come out sharp, and friendships go wrong easily. Being right doesn't help if you lose a friend.",
+      "childWork": "Your talent gets noticed for sure by teachers and classmates. In classes that say to follow the set order only, it's hard to stay focused for long.",
+      "childTodo": "Start the game or craft you've been wanting to do, on your own. It goes best when you do it your own way.",
+      "childAvoid": "Words said to a friend while you're angry. Once a friendship goes wrong, it's hard to fix."
     },
     "정재": {
       "overview": "You can see things piling up little by little, in step with your effort. Every day feels much like the last, so it may start to feel dull.",
@@ -38,7 +62,13 @@
       "relation": "Relationships with people you've been seeing firm up. Long-term commitments often get made in this stretch.",
       "work": "Trust builds where you are now. Staying pays off more than moving.",
       "todo": "Start long-term savings now. Starting small is fine; seeing it through is what counts.",
-      "avoid": "Chasing ways to make money fast. They don't fit this stretch, and you're likely to lose out."
+      "avoid": "Chasing ways to make money fast. They don't fit this stretch, and you're likely to lose out.",
+      "childOverview": "Doing a little each day makes you grow by that much. You can see it piling up, like boxes filling in one by one on a sticker chart.",
+      "childWealth": "You get your allowance on a set day in a set amount. With money saved bit by bit in a piggy bank, you can later buy what you wanted yourself.",
+      "childRelation": "Your bond with your classmates grows steadily firmer. A promise once made, you try to keep to the end.",
+      "childWork": "The longer you keep up your studies or an instrument, the more your teacher's trust builds. Sticking with one thing steadily pays off more than switching around.",
+      "childTodo": "Build the habit of putting a set amount into your piggy bank on a set day. Even if the amount is small, seeing it through is what counts.",
+      "childAvoid": "Rushing to buy something just because a friend has it. It soon loses its charm and feels like a waste."
     },
     "편재": {
       "overview": "Chances come around again and again, and your spending grows right along with them. If you don't keep track, you'll look back and have no idea what's left.",
