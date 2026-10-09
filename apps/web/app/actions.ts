@@ -7,6 +7,7 @@ import { DEFAULT_LOCALE, findProduct, type Locale } from "@crossfate/narrate";
 
 import { isEnabledLocale, localePath } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
+import { addGenderReading, readPickRequest } from "@/lib/genderPick";
 import { grantOwnership, isOwner, revokeOwnership } from "@/lib/ownership";
 import { checkAge, errorFieldOf, parseBirthFields, type ErrorField, type ParseResult } from "@/lib/parse";
 import { targetExists } from "@/lib/payment/confirm";
@@ -73,6 +74,37 @@ export async function createReading(
   const reading = await saveReading(parsed.input, readNickname(formData));
   await grantOwnership(reading.id);
   redirect(localePath(locale, `/result/${reading.id}`));
+}
+
+/**
+ * 성별 없이 만든 결과에 성별을 더해 새 결과로 보낸다.
+ *
+ * 서버 액션은 화면 없이 요청을 직접 보내도 실행된다. 그래서 소유자 검사를 `addGenderReading` 안에서
+ * 맨 먼저 하고 요청에서는 결과 아이디와 성별만 읽는다. 새 결과 주소에 `#paywall` 을 붙여 결제 구획이 바로 보이게 한다.
+ */
+export async function pickGender(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const locale = readLocale(formData);
+  const errors = getMessages(locale).ui.errors;
+
+  const result = await addGenderReading(readPickRequest(formData), {
+    isOwner,
+    getReading,
+    saveReading,
+    grantOwnership,
+  });
+  if (!result.ok) {
+    return {
+      error: {
+        not_owner: errors.notOwnerPick,
+        bad_gender: errors.badGender,
+        not_found: errors.readingGone,
+      }[result.code],
+    };
+  }
+  redirect(`${localePath(locale, `/result/${result.id}`)}#paywall`);
 }
 
 /**
