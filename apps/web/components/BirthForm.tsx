@@ -127,6 +127,11 @@ export function BirthForm({
         <p className="mt-1.5 text-[12px] leading-relaxed text-[var(--color-muted)]">
           {t.genderNote}
         </p>
+        {!inviterId && (
+          <p className="mt-1 text-[12px] leading-relaxed text-[var(--color-muted)]">
+            {t.genderReportNote}
+          </p>
+        )}
       </div>
 
       {/* 음력으로 알고 있는 사람이 적지 않다. 받아서 양력으로 바꾼다.
