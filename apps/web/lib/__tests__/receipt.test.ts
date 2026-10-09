@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { Purchase } from "../db";
 import { CONTACT_EMAIL } from "../legal";
-import { receiptFields } from "../receipt";
+import { receiptFields, receiptForOwner } from "../receipt";
 import { getMessages } from "../../i18n/messages";
 
 const PRODUCT = { name: "인생 흐름 상세 리포트" };
@@ -77,5 +77,22 @@ describe("계약 내용 줄", () => {
 
   it("금액이 비어 있는 기록이면 null 을 낸다", () => {
     expect(receiptFields(purchase({ amount: null }), PRODUCT, BUSINESS, "ko")).toBeNull();
+  });
+});
+
+// 결과 주소를 공유받은 사람은 같은 화면을 열 수 있다. 결제 번호와 금액은 만든 사람만 본다.
+describe("소유자에게만 보이는 계약 내용 줄", () => {
+  it("결과를 만든 브라우저가 아니면 결제가 끝난 기록이어도 null 을 낸다", () => {
+    expect(receiptForOwner(false, purchase(), PRODUCT, BUSINESS, "ko")).toBeNull();
+  });
+
+  it("결과를 만든 브라우저면 결제가 끝난 기록의 줄을 낸다", () => {
+    expect(receiptForOwner(true, purchase(), PRODUCT, BUSINESS, "ko")).toEqual(
+      receiptFields(purchase(), PRODUCT, BUSINESS, "ko"),
+    );
+  });
+
+  it("구매 기록이 없으면 소유자여도 null 을 낸다", () => {
+    expect(receiptForOwner(true, null, PRODUCT, BUSINESS, "ko")).toBeNull();
   });
 });

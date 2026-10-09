@@ -36,7 +36,7 @@ import { localePath } from "@/i18n/config";
 import { pageContext } from "@/i18n/server";
 import { BUSINESS } from "@/lib/legal";
 import { findPurchase, paymentAdapter } from "@/lib/purchase";
-import { receiptFields } from "@/lib/receipt";
+import { receiptForOwner } from "@/lib/receipt";
 import { isOwner } from "@/lib/ownership";
 import { getReading } from "@/lib/store";
 import { hasTypeArt } from "@/lib/typeArt";
@@ -68,6 +68,8 @@ export default async function ResultPage({ params }: Params) {
   const purchase = await findPurchase("luck-deep", id);
   const unlocked = purchase !== null;
   const adapter = paymentAdapter();
+  // 계약 내용 줄과 지우기 버튼은 결과를 만든 브라우저에만 보인다.
+  const owner = await isOwner(id);
 
   // 성격, 애정, 직업, 재물 순으로 놓고 시기는 인생 흐름 뒤에 붙인다.
   const ordered = ["A", "C", "D", "B"]
@@ -149,11 +151,13 @@ export default async function ResultPage({ params }: Params) {
           <LuckReportView
             report={luckReport}
             settled={purchase?.settled ?? false}
-            receipt={
-              purchase
-                ? receiptFields(purchase, products(locale)["luck-deep"], BUSINESS, locale)
-                : null
-            }
+            receipt={receiptForOwner(
+              owner,
+              purchase,
+              products(locale)["luck-deep"],
+              BUSINESS,
+              locale,
+            )}
             t={ui}
           />
         ) : (
@@ -210,9 +214,7 @@ export default async function ResultPage({ params }: Params) {
       </div>
 
       {/* 결과를 만든 브라우저에만 보인다. 링크를 공유받은 사람은 지울 수 없다. */}
-      {(await isOwner(id)) && (
-        <DeleteReading readingId={id} locale={locale} t={ui.deleteReading} />
-      )}
+      {owner && <DeleteReading readingId={id} locale={locale} t={ui.deleteReading} />}
     </main>
   );
 }

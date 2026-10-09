@@ -32,6 +32,23 @@ function formatKst(iso: string): string | null {
 }
 
 /**
+ * 결과를 만든 브라우저(소유자)에게만 계약 내용 줄을 낸다.
+ *
+ * 결과·궁합 주소는 공유되고 구매 기록은 주소를 연 누구에게나 보인다. 결제 번호와 금액까지
+ * 링크를 받은 사람에게 보이면 안 되므로 소유자가 아니면 null 이다.
+ */
+export function receiptForOwner(
+  owner: boolean,
+  purchase: Purchase | null,
+  product: Pick<Product, "name">,
+  business: { company: string },
+  locale: Locale,
+): ReceiptField[] | null {
+  if (!owner || !purchase) return null;
+  return receiptFields(purchase, product, business, locale);
+}
+
+/**
  * 계약 내용 줄. 결제가 끝난 기록(settled, 결제 아이디 있음, 환불 없음)에만 만든다.
  * 무료 기간 기록이나 환불된 기록은 null 이다.
  */

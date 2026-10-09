@@ -34,7 +34,7 @@ import { pageContext } from "@/i18n/server";
 import { BUSINESS } from "@/lib/legal";
 import { isOwner } from "@/lib/ownership";
 import { findPurchase, paymentAdapter } from "@/lib/purchase";
-import { receiptFields } from "@/lib/receipt";
+import { receiptForOwner } from "@/lib/receipt";
 import { getMatch, getReading } from "@/lib/store";
 
 type Params = { params: Promise<{ locale: string; id: string }> };
@@ -88,6 +88,7 @@ export default async function MatchPage({ params }: Params) {
 
   // 두 결과 가운데 이 브라우저가 만든 쪽. 초대받아 생일을 넣은 사람은 보통 b 다.
   // 그 사람은 자기 결과 화면을 거치지 않고 여기로 오므로 여기서도 지울 수 있게 한다.
+  // 계약 내용 줄도 둘 중 한 쪽이라도 만든 브라우저에만 보인다. 링크만 받은 사람에게는 가린다.
   const ownId = (await isOwner(match.b)) ? match.b : (await isOwner(match.a)) ? match.a : null;
 
   const resultLinks = (
@@ -194,7 +195,13 @@ export default async function MatchPage({ params }: Params) {
       <MatchReportView
         report={detail}
         settled={purchase.settled}
-        receipt={receiptFields(purchase, products(locale)["match-deep"], BUSINESS, locale)}
+        receipt={receiptForOwner(
+          ownId !== null,
+          purchase,
+          products(locale)["match-deep"],
+          BUSINESS,
+          locale,
+        )}
         t={ui}
       />
 
