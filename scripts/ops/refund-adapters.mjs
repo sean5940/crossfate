@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 
 import { PAYMENT_ID_PATTERN } from "./refund-rules.mjs";
 
-const PORTONE_BASE = "https://api.portone.io";
+export const PORTONE_BASE = "https://api.portone.io";
 const AT_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 const CANCEL_STATUSES = ["SUCCEEDED", "REQUESTED", "FAILED"];
 const WEB_APP_DIR = fileURLToPath(new URL("../../apps/web", import.meta.url));
@@ -98,6 +98,21 @@ function defaultExec(file, args, options) {
   });
 }
 
+/** wrangler d1 execute --json 의 출력에서 첫 문장의 결과 행을 꺼낸다. 실패를 알렸거나 모양이 다르면 던진다. */
+export function parseWranglerResults(stdout) {
+  let parsed;
+  try {
+    parsed = JSON.parse(stdout);
+  } catch {
+    throw new Error("wrangler 출력이 JSON 이 아니다.");
+  }
+  const first = Array.isArray(parsed) ? parsed[0] : undefined;
+  if (!first || first.success !== true || !Array.isArray(first.results)) {
+    throw new Error("wrangler 가 실패를 알렸거나 출력 모양이 다르다.");
+  }
+  return first.results;
+}
+
 export function createWranglerD1({ target, wranglerEnv = null, exec = defaultExec, cwd = WEB_APP_DIR }) {
   async function query(sql) {
     const args = [
@@ -112,18 +127,7 @@ export function createWranglerD1({ target, wranglerEnv = null, exec = defaultExe
       sql,
       "--json",
     ];
-    const stdout = await exec("npx", args, { cwd });
-    let parsed;
-    try {
-      parsed = JSON.parse(stdout);
-    } catch {
-      throw new Error("wrangler 출력이 JSON 이 아니다.");
-    }
-    const first = Array.isArray(parsed) ? parsed[0] : undefined;
-    if (!first || first.success !== true || !Array.isArray(first.results)) {
-      throw new Error("wrangler 가 실패를 알렸거나 출력 모양이 다르다.");
-    }
-    return first.results;
+    return parseWranglerResults(await exec("npx", args, { cwd }));
   }
 
   async function findByPaymentId(id) {
@@ -131,6 +135,7 @@ export function createWranglerD1({ target, wranglerEnv = null, exec = defaultExe
   }
 
   return {
+    query,
     findByPaymentId,
     async markRefunded(id, at) {
       const updated = (await query(markRefundedSql(id, at)))[0];
