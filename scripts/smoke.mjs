@@ -224,42 +224,44 @@ try {
 
   check("궁합도 한 항목을 미리보기로 보여 준다", lockedMatch.includes("미리보기"));
 
-  // 결제 수단이 없는 동안에는 돈을 받지 않고 연다. 취소·환불 안내 확인 칸을 먼저 체크한다.
-  await page.locator('input[name="consent"]').check();
-  await page.getByRole("button", { name: /궁합 열어보기|결제하고 열어보기|여는 중/ }).click();
-  await page.getByText("두 사람의 결").waitFor({ timeout: 15000 });
+  if (await shouldRunPaidStep(page, "궁합 열기")) {
+    // 결제 수단이 없는 동안에는 돈을 받지 않고 연다. 취소·환불 안내 확인 칸을 먼저 체크한다.
+    await page.locator('input[name="consent"]').check();
+    await page.getByRole("button", { name: /궁합 열어보기|결제하고 열어보기|여는 중/ }).click();
+    await page.getByText("두 사람의 결").waitFor({ timeout: 15000 });
 
-  const matchBody = await page.locator("body").innerText();
-  check("두 사람 이름이 나온다",
-    matchBody.includes("지민") && matchBody.includes("현우"));
-  check("궁합 점수와 등급이 나온다",
-    /\d{2}\s*점/.test(matchBody) && /사이/.test(matchBody));
-  // 총평은 "매와 사자는 ~ 사이예요."로 시작한다. 예전의 "~의 만남입니다"는
-  // 모든 궁합에 똑같이 붙어 찍어낸 티가 나서 걷어냈다.
-  check("총평이 나온다",
-    /사이예요\./.test(matchBody) && !matchBody.includes("만남입니다"));
-  // 유형 이름이 조합식에서 고유 이름으로 바뀌어 낱말로는 찾을 수 없다.
-  // 두 사람 카드가 실제로 그려졌는지로 확인한다.
-  check("두 사람 각각의 결이 나온다",
-    matchBody.includes("두 사람의 결") &&
-      (await page.locator("main section a, main section div").filter({ hasText: "지민" }).count()) > 0);
-  // 카드 제목은 축 이름("기질 결합") 대신 생활어로 나온다.
-  check("궁합 여섯 가지가 모두 나온다",
-    ["누가 앞장서는지", "쉬는 날 보내는 법", "속마음 꺼내는 법",
-      "연락과 거리", "돈 쓰는 기준", "각자 바쁜 시기"]
-      .every((s) => matchBody.includes(s)));
-  check("같을수록 좋은 것과 다를수록 좋은 것을 구분해 보여준다",
-    matchBody.includes("같을수록 좋은 것") && matchBody.includes("다를수록 좋은 것"));
-  check("관계 조언이 나온다", matchBody.includes("오래 가려면"));
-  // 생년월일을 다시 넣으면 새 궁합이라 다시 결제해야 한다. 산 궁합을 다시 여는
-  // 길은 이 주소뿐이므로 공유 칸이 있고, 그 이유를 밝혀야 한다.
-  check("연 궁합에 공유 칸과 링크 저장 안내가 있다",
-    matchBody.includes("궁합 결과 공유하기") && matchBody.includes("다시 결제해야 해요") &&
-      (await page.getByRole("button", { name: "링크 복사" }).count()) === 1);
+    const matchBody = await page.locator("body").innerText();
+    check("두 사람 이름이 나온다",
+      matchBody.includes("지민") && matchBody.includes("현우"));
+    check("궁합 점수와 등급이 나온다",
+      /\d{2}\s*점/.test(matchBody) && /사이/.test(matchBody));
+    // 총평은 "매와 사자는 ~ 사이예요."로 시작한다. 예전의 "~의 만남입니다"는
+    // 모든 궁합에 똑같이 붙어 찍어낸 티가 나서 걷어냈다.
+    check("총평이 나온다",
+      /사이예요\./.test(matchBody) && !matchBody.includes("만남입니다"));
+    // 유형 이름이 조합식에서 고유 이름으로 바뀌어 낱말로는 찾을 수 없다.
+    // 두 사람 카드가 실제로 그려졌는지로 확인한다.
+    check("두 사람 각각의 결이 나온다",
+      matchBody.includes("두 사람의 결") &&
+        (await page.locator("main section a, main section div").filter({ hasText: "지민" }).count()) > 0);
+    // 카드 제목은 축 이름("기질 결합") 대신 생활어로 나온다.
+    check("궁합 여섯 가지가 모두 나온다",
+      ["누가 앞장서는지", "쉬는 날 보내는 법", "속마음 꺼내는 법",
+        "연락과 거리", "돈 쓰는 기준", "각자 바쁜 시기"]
+        .every((s) => matchBody.includes(s)));
+    check("같을수록 좋은 것과 다를수록 좋은 것을 구분해 보여준다",
+      matchBody.includes("같을수록 좋은 것") && matchBody.includes("다를수록 좋은 것"));
+    check("관계 조언이 나온다", matchBody.includes("오래 가려면"));
+    // 생년월일을 다시 넣으면 새 궁합이라 다시 결제해야 한다. 산 궁합을 다시 여는
+    // 길은 이 주소뿐이므로 공유 칸이 있고, 그 이유를 밝혀야 한다.
+    check("연 궁합에 공유 칸과 링크 저장 안내가 있다",
+      matchBody.includes("궁합 결과 공유하기") && matchBody.includes("다시 결제해야 해요") &&
+        (await page.getByRole("button", { name: "링크 복사" }).count()) === 1);
 
-  // 궁합에서도 체계 이야기는 접힘 안에만 있어야 한다.
-  check("궁합 화면에 체계 이름이 드러나지 않는다",
-    !/수비학|서양 점성술|체계 합의|체계 갈림/.test(matchBody));
+    // 궁합에서도 체계 이야기는 접힘 안에만 있어야 한다.
+    check("궁합 화면에 체계 이름이 드러나지 않는다",
+      !/수비학|서양 점성술|체계 합의|체계 갈림/.test(matchBody));
+  }
 
   console.log("\n[6-2] 공유 이미지");
   // 공유 이미지는 Satori 가 그리는데, 규칙에 어긋나면(자식이 여럿인 상자에
