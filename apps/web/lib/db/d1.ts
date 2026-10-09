@@ -162,33 +162,51 @@ export function d1Store(db: D1Database): Store {
       transactionId: string | null,
       settled: boolean,
       payment?: { amount?: number; paymentId?: string },
-    ): Promise<Purchase> {
+    ): Promise<Purchase | null> {
       const id = freshId();
       const paidAt = new Date().toISOString();
-      // 같은 것을 두 번 사도 기록은 하나만 남는다.
-      const row = await db
-        .prepare(
-          `insert into purchases (id, product_id, target_id, transaction_id, settled, paid_at, amount, payment_id)
-           values (?, ?, ?, ?, ?, ?, ?, ?)
-           on conflict(product_id, target_id) do update set
-             transaction_id = excluded.transaction_id,
-             settled = excluded.settled,
-             amount = excluded.amount,
-             payment_id = excluded.payment_id
-           returning *`,
-        )
-        .bind(
-          id,
-          productId,
-          targetId,
-          transactionId,
-          settled ? 1 : 0,
-          paidAt,
-          payment?.amount ?? null,
-          payment?.paymentId ?? null,
-        )
+      // 같은 것을 두 번 사도 기록은 하나만 남는다. 이미 결제가 붙은 행은 덮지 않는다
+      // (where 가 거짓이면 갱신도 returning 도 없다). 결제 아이디가 비어 있던 무료 기간
+      // 기록만 결제 기록으로 올라가며 paid_at 도 새로 쓴다.
+      let row: PurchaseRow | null;
+      try {
+        row = await db
+          .prepare(
+            `insert into purchases (id, product_id, target_id, transaction_id, settled, paid_at, amount, payment_id)
+             values (?, ?, ?, ?, ?, ?, ?, ?)
+             on conflict(product_id, target_id) do update set
+               transaction_id = excluded.transaction_id,
+               settled = excluded.settled,
+               paid_at = excluded.paid_at,
+               amount = excluded.amount,
+               payment_id = excluded.payment_id
+             where purchases.payment_id is null
+             returning *`,
+          )
+          .bind(
+            id,
+            productId,
+            targetId,
+            transactionId,
+            settled ? 1 : 0,
+            paidAt,
+            payment?.amount ?? null,
+            payment?.paymentId ?? null,
+          )
+          .first<PurchaseRow>();
+      } catch (error) {
+        // 부분 unique 인덱스: 이 결제 아이디가 다른 대상에 이미 붙어 있다.
+        if (String(error).includes("UNIQUE constraint failed")) return null;
+        throw error;
+      }
+      if (row) return toPurchase(row);
+
+      // 다른 결제가 먼저 붙어 덮지 않았다. 실제로 남은 행을 돌려준다.
+      const current = await db
+        .prepare("select * from purchases where product_id = ? and target_id = ?")
+        .bind(productId, targetId)
         .first<PurchaseRow>();
-      return toPurchase(row!);
+      return current ? toPurchase(current) : null;
     },
 
     async purgeExpired(readingsBefore: string, purchasesBefore: string) {

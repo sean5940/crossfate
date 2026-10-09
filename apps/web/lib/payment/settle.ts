@@ -20,7 +20,7 @@ export interface SettleStore {
     transactionId: string | null,
     settled: boolean,
     payment?: { amount?: number; paymentId?: string },
-  ): Promise<unknown>;
+  ): Promise<{ paymentId: string | null } | null>;
 }
 
 export type SettleResult =
@@ -41,9 +41,15 @@ export async function settlePayment(
     return { ok: false, code: "duplicate_payment" };
   }
 
-  await store.recordPurchase(record.productId, record.targetId, record.transactionId, true, {
-    amount: record.amount,
-    paymentId: record.paymentId,
-  });
+  const saved = await store.recordPurchase(
+    record.productId,
+    record.targetId,
+    record.transactionId,
+    true,
+    { amount: record.amount, paymentId: record.paymentId },
+  );
+  // 위 조회와 저장 사이에 다른 결제가 먼저 붙었을 수 있다. 저장소는 그 행을 덮지 않고
+  // 돌려주므로, 실제 행이 내 결제인지 보고 아니면 중복으로 거절한다.
+  if (saved?.paymentId !== record.paymentId) return { ok: false, code: "duplicate_payment" };
   return { ok: true, status: "recorded" };
 }

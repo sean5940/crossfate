@@ -1,9 +1,11 @@
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { d1Store } from "../db/d1";
 import { fileStore } from "../db/file";
+import { sqliteD1 } from "./sqliteD1";
 
 const DATA = path.join(process.cwd(), ".data");
 
@@ -178,5 +180,107 @@ describe("파일 저장소", () => {
     const a = await s.saveReading({ date: "1994-03-15" });
     await s.purgeExpired("2000-01-01T00:00:00.000Z", "2000-01-01T00:00:00.000Z");
     expect(await s.getReading(a.id)).not.toBeNull();
+  });
+});
+
+/**
+ * 두 구현이 같은 약속을 지키는지 같은 테스트로 고정한다. D1 쪽은 실제 migrations 를 적용한
+ * SQLite 라서 부분 unique 인덱스와 조건부 upsert 가 진짜 SQL 로 돈다.
+ */
+describe.each([
+  ["파일 저장소", () => fileStore()],
+  ["D1 저장소", () => d1Store(sqliteD1())],
+] as const)("구매 기록의 결제 아이디 보호: %s", (_name, make) => {
+  afterEach(async () => {
+    vi.useRealTimers();
+    await rm(path.join(DATA, "store.json"), { force: true });
+  });
+
+  const pay = (id: string, amount = 1000) => ({ amount, paymentId: id });
+
+  it("무료 기간 기록 위에 결제를 기록하면 결제 아이디와 결제 시각으로 바뀌고 행은 하나다", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const s = make();
+    vi.setSystemTime(new Date("2026-09-01T00:00:00.000Z"));
+    await s.recordPurchase("luck-deep", "abc", null, false);
+
+    vi.setSystemTime(new Date("2026-10-08T03:00:00.000Z"));
+    const saved = await s.recordPurchase("luck-deep", "abc", "tx-1", true, pay("pay-1"));
+
+    expect(saved?.paymentId).toBe("pay-1");
+    expect(saved?.paidAt).toBe("2026-10-08T03:00:00.000Z");
+    const found = await s.findPurchase("luck-deep", "abc");
+    expect(found).toMatchObject({ settled: true, amount: 1000, paymentId: "pay-1" });
+    expect(found?.paidAt).toBe("2026-10-08T03:00:00.000Z");
+  });
+
+  it("다른 결제가 이미 붙은 대상에 새 결제를 기록해도 덮지 않고 원래 행을 돌려준다", async () => {
+    const s = make();
+    await s.recordPurchase("luck-deep", "abc", "tx-1", true, pay("pay-1"));
+
+    const saved = await s.recordPurchase("luck-deep", "abc", "tx-2", true, pay("pay-2", 1000));
+
+    expect(saved?.paymentId).toBe("pay-1");
+    expect(await s.findPurchase("luck-deep", "abc")).toMatchObject({
+      transactionId: "tx-1",
+      paymentId: "pay-1",
+    });
+  });
+
+  it("결제가 붙은 대상에 무료 기록을 다시 써도 결제 정보는 지워지지 않는다", async () => {
+    const s = make();
+    await s.recordPurchase("luck-deep", "abc", "tx-1", true, pay("pay-1"));
+
+    await s.recordPurchase("luck-deep", "abc", null, false);
+
+    expect(await s.findPurchase("luck-deep", "abc")).toMatchObject({
+      settled: true,
+      amount: 1000,
+      paymentId: "pay-1",
+    });
+  });
+
+  it("같은 결제를 같은 대상에 다시 기록해도 행과 결제 시각이 그대로다", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const s = make();
+    vi.setSystemTime(new Date("2026-10-08T03:00:00.000Z"));
+    const first = await s.recordPurchase("luck-deep", "abc", "tx-1", true, pay("pay-1"));
+
+    vi.setSystemTime(new Date("2026-10-09T03:00:00.000Z"));
+    const again = await s.recordPurchase("luck-deep", "abc", "tx-1", true, pay("pay-1"));
+
+    expect(again?.id).toBe(first?.id);
+    expect(again?.paidAt).toBe("2026-10-08T03:00:00.000Z");
+  });
+
+  it("같은 결제 아이디를 다른 대상에 기록하려 하면 null 을 돌려주고 그 대상에는 행이 생기지 않는다", async () => {
+    const s = make();
+    await s.recordPurchase("luck-deep", "abc", "tx-1", true, pay("pay-1"));
+
+    expect(await s.recordPurchase("luck-deep", "other", "tx-1", true, pay("pay-1"))).toBeNull();
+    expect(await s.findPurchase("luck-deep", "other")).toBeNull();
+  });
+
+  it("결제 아이디가 없는 무료 기록은 여러 대상에 있어도 서로 걸리지 않는다", async () => {
+    const s = make();
+    await s.recordPurchase("luck-deep", "abc", null, false);
+    await s.recordPurchase("luck-deep", "def", null, false);
+
+    expect(await s.findPurchase("luck-deep", "abc")).not.toBeNull();
+    expect(await s.findPurchase("luck-deep", "def")).not.toBeNull();
+  });
+
+  it("서로 다른 두 결제를 같은 대상에 동시에 기록하면 먼저 쓴 결제 하나만 남고 둘 다 그 행을 돌려받는다", async () => {
+    const s = make();
+
+    const [one, two] = await Promise.all([
+      s.recordPurchase("luck-deep", "abc", "tx-1", true, pay("pay-1")),
+      s.recordPurchase("luck-deep", "abc", "tx-2", true, pay("pay-2")),
+    ]);
+
+    const kept = (await s.findPurchase("luck-deep", "abc"))?.paymentId;
+    expect(kept === "pay-1" || kept === "pay-2").toBe(true);
+    expect(one?.paymentId).toBe(kept);
+    expect(two?.paymentId).toBe(kept);
   });
 });

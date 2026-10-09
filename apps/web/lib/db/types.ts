@@ -52,13 +52,21 @@ export interface Store {
   getMatch(id: string): Promise<StoredMatch | null>;
 
   findPurchase(productId: ProductId, targetId: string): Promise<Purchase | null>;
+  /**
+   * 구매를 기록하고 저장된 실제 행을 돌려준다.
+   *
+   * 이미 결제 아이디가 붙은 행은 덮지 않는다. 그때는 덮지 않은 원래 행을 돌려주므로
+   * 부르는 쪽이 `paymentId` 가 내 것인지 봐야 한다. 결제 아이디가 비어 있는 무료 기간
+   * 기록만 결제 기록으로 올라가고, 이때 `paidAt` 도 새로 쓴다. 같은 결제 아이디가 다른
+   * 대상에 이미 붙어 있으면 null 이다. 구현 둘이 이 약속을 함께 지킨다.
+   */
   recordPurchase(
     productId: ProductId,
     targetId: string,
     transactionId: string | null,
     settled: boolean,
     payment?: { amount?: number; paymentId?: string },
-  ): Promise<Purchase>;
+  ): Promise<Purchase | null>;
 
   /**
    * 보관 기간이 지난 기록을 지운다. 시각은 ISO 문자열이고 그보다 앞선 것을 지운다.

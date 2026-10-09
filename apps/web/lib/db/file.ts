@@ -26,8 +26,6 @@ interface Database {
   purchases: Record<string, Purchase>;
 }
 
-const EMPTY: Database = { readings: {}, matches: {}, purchases: {} };
-
 async function load(): Promise<Database> {
   for (const file of [FILE, path.join(DATA_DIR, "readings.json")]) {
     try {
@@ -56,12 +54,22 @@ async function load(): Promise<Database> {
       // 다음 후보를 본다. 예전 이름으로 저장된 파일도 받아들인다.
     }
   }
-  return { ...EMPTY };
+  // 호출마다 새 객체를 준다. 공유하면 이전 호출이 넣은 기록이 파일이 없는 동안 남는다.
+  return { readings: {}, matches: {}, purchases: {} };
 }
 
 async function save(db: Database): Promise<void> {
   await mkdir(DATA_DIR, { recursive: true });
   await writeFile(FILE, JSON.stringify(db, null, 2), "utf8");
+}
+
+let writing: Promise<unknown> = Promise.resolve();
+
+/** 앞선 호출이 끝난 뒤에 실행한다. 앞선 호출이 실패해도 이어서 돈다. */
+function exclusive<T>(job: () => Promise<T>): Promise<T> {
+  const run = writing.then(job, job);
+  writing = run.catch(() => undefined);
+  return run;
 }
 
 function purchaseKey(productId: ProductId, targetId: string): string {
@@ -130,21 +138,38 @@ export function fileStore(): Store {
       settled: boolean,
       payment?: { amount?: number; paymentId?: string },
     ) {
-      const db = await load();
-      const purchase: Purchase = {
-        id: newId(randomBytes(6)),
-        productId,
-        targetId,
-        transactionId,
-        paidAt: new Date().toISOString(),
-        settled,
-        amount: payment?.amount ?? null,
-        paymentId: payment?.paymentId ?? null,
-        refundedAt: null,
-      };
-      db.purchases[purchaseKey(productId, targetId)] = purchase;
-      await save(db);
-      return purchase;
+      // 읽고 쓰는 사이에 다른 호출이 끼면 한쪽 기록이 사라진다. 한 번에 하나씩 돈다.
+      return exclusive(async () => {
+        const db = await load();
+        const key = purchaseKey(productId, targetId);
+        const existing = db.purchases[key];
+        const paymentId = payment?.paymentId ?? null;
+
+        // D1 의 부분 unique 인덱스와 같은 약속: 같은 결제 아이디는 한 대상에만 붙는다.
+        if (
+          paymentId &&
+          Object.entries(db.purchases).some(([k, p]) => k !== key && p.paymentId === paymentId)
+        ) {
+          return null;
+        }
+        // 이미 결제가 붙은 행은 덮지 않고 그 행을 돌려준다.
+        if (existing?.paymentId) return existing;
+
+        const purchase: Purchase = {
+          id: existing?.id ?? newId(randomBytes(6)),
+          productId,
+          targetId,
+          transactionId,
+          paidAt: new Date().toISOString(),
+          settled,
+          amount: payment?.amount ?? null,
+          paymentId,
+          refundedAt: null,
+        };
+        db.purchases[key] = purchase;
+        await save(db);
+        return purchase;
+      });
     },
 
     async purgeExpired(readingsBefore: string, purchasesBefore: string) {
