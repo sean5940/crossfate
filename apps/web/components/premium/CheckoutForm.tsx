@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState, type SyntheticEvent } from "react";
 
 import type { Product } from "@crossfate/narrate";
 
 import { confirmPayment, type FormState } from "@/app/actions";
 import { useI18n } from "@/i18n/client";
 import { localePath } from "@/i18n/config";
+import { isCheckoutEmail } from "@/lib/checkoutEmail";
 
 import { LoadingScreen } from "../LoadingScreen";
 
@@ -42,14 +43,27 @@ export function CheckoutForm({ product, targetId, action, live }: Props) {
   const [payError, setPayError] = useState<string | null>(null);
   const startedRef = useRef<string | null>(null);
 
+  // 결제대행사(이니시스)가 결제창을 열 때 요구하는 구매자 이메일이다.
+  // 우리 서버로 보내지 않도록 name 을 주지 않고 결제창 호출에만 쓴다.
+  const [email, setEmail] = useState("");
+  const [emailInvalid, setEmailInvalid] = useState(false);
+  const emailRef = useRef<HTMLInputElement>(null);
+
   const checkout = state.checkout;
   const windowOpen = checkout !== undefined && doneId !== checkout.paymentId;
   const confirming = checkout !== undefined && confirmingId === checkout.paymentId;
 
+  // 이메일이 틀렸으면 보내지 않고 칸 옆에 안내한다.
   // 궁합은 열리면 화면 전체가 바뀌어 점수와 공유 칸이 맨 위에 온다. 스크롤이
   // 결제 칸 자리에 남으면 본문 한가운데서 시작하므로 보내는 순간 맨 위로 올린다.
   // 계산 중 화면이 덮고 있어 올라가는 모습은 보이지 않는다.
-  function scrollForMatch() {
+  function onSubmit(e: SyntheticEvent<HTMLFormElement>) {
+    if (live && !isCheckoutEmail(email)) {
+      e.preventDefault();
+      setEmailInvalid(true);
+      emailRef.current?.focus();
+      return;
+    }
     if (product.id === "match-deep") window.scrollTo({ top: 0 });
   }
 
@@ -65,6 +79,7 @@ export function CheckoutForm({ product, targetId, action, live }: Props) {
     startedRef.current = checkout.paymentId;
     const { paymentId } = checkout;
     const failMessage = t.payFailedNote;
+    const customerEmail = email.trim();
 
     async function run(c: NonNullable<FormState["checkout"]>) {
       try {
@@ -78,13 +93,16 @@ export function CheckoutForm({ product, targetId, action, live }: Props) {
           totalAmount: c.totalAmount,
           currency: "KRW",
           payMethod: "CARD",
+          customer: { email: customerEmail },
           customData: JSON.parse(c.customData),
           redirectUrl: `${location.origin}/api/payment/return/${locale}/${product.id}/${encodeURIComponent(targetId)}`,
         });
         // 응답이 없으면 모바일 결제창으로 이동한 것이다. 복귀 라우트가 이어받는다.
         if (!response) return;
-        // 결제창 실패·취소는 기록하지 않고 안내만 보인다. PG 문구는 그대로 쓰지 않는다.
+        // 결제창 실패·취소는 기록하지 않고 안내만 보인다. PG 문구는 화면에 쓰지 않고
+        // 개발 확인용으로 콘솔에만 남긴다.
         if (response.code !== undefined) {
+          console.warn("[portone]", response.code, response.message);
           setPayError(failMessage);
           setDoneId(paymentId);
           return;
@@ -97,18 +115,19 @@ export function CheckoutForm({ product, targetId, action, live }: Props) {
           locale,
         });
         if (result.error) setPayError(result.error);
-      } catch {
+      } catch (error) {
+        console.warn("[portone]", error);
         setPayError(failMessage);
       }
       setDoneId(paymentId);
     }
     void run(checkout);
-  }, [checkout, locale, product.id, targetId, t.payFailedNote]);
+  }, [checkout, email, locale, product.id, targetId, t.payFailedNote]);
 
   const busy = pending || windowOpen;
 
   return (
-    <form ref={formRef} action={formAction} onSubmit={scrollForMatch}>
+    <form ref={formRef} action={formAction} onSubmit={onSubmit} noValidate>
       {/* 여는 순간 서버가 상세 풀이를 계산한다. 버튼 글자만 바뀌면 눌렸는지
           알기 어려워 계산 중 화면을 덮는다. */}
       {(pending || confirming) && (
@@ -116,7 +135,10 @@ export function CheckoutForm({ product, targetId, action, live }: Props) {
       )}
 
       {payFailedBack && !busy && !state.error && !payError && (
-        <p className="mb-4 rounded-xl border border-[var(--color-split)]/40 bg-[var(--color-split)]/10 px-4 py-3 text-[13px] text-[var(--color-split)]">
+        <p
+          role="alert"
+          className="mb-4 rounded-xl border border-[var(--color-split)]/40 bg-[var(--color-split)]/10 px-4 py-3 text-[13px] text-[var(--color-split)]"
+        >
           {t.payFailedNote}
         </p>
       )}
@@ -149,8 +171,46 @@ export function CheckoutForm({ product, targetId, action, live }: Props) {
         <span>{t.consent}</span>
       </label>
 
+      {live && (
+        <div className="mt-3">
+          <label htmlFor="payer-email" className="block text-[13px] font-semibold">
+            {t.emailLabel}
+          </label>
+          <input
+            id="payer-email"
+            ref={emailRef}
+            type="email"
+            autoComplete="email"
+            inputMode="email"
+            spellCheck={false}
+            required
+            value={email}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              if (emailInvalid && isCheckoutEmail(e.target.value)) setEmailInvalid(false);
+            }}
+            onBlur={() => setEmailInvalid(email !== "" && !isCheckoutEmail(email))}
+            aria-invalid={emailInvalid}
+            aria-describedby={emailInvalid ? "payer-email-error" : "payer-email-help"}
+            className="mt-2 h-12 w-full rounded-xl border border-[var(--color-line)] bg-[var(--color-ink-soft)] px-4 text-base outline-none focus:border-[var(--color-gold)]/60 aria-[invalid=true]:border-[var(--color-split)]/60"
+          />
+          {emailInvalid ? (
+            <p id="payer-email-error" role="alert" className="mt-2 text-[12px] text-[var(--color-split)]">
+              {t.emailInvalid}
+            </p>
+          ) : (
+            <p id="payer-email-help" className="mt-2 text-[12px] leading-relaxed text-[var(--color-muted)]">
+              {t.emailHelp}
+            </p>
+          )}
+        </div>
+      )}
+
       {(state.error || payError) && (
-        <p className="mt-3 rounded-xl border border-[var(--color-split)]/40 bg-[var(--color-split)]/10 px-4 py-3 text-[13px] text-[var(--color-split)]">
+        <p
+          role="alert"
+          className="mt-3 rounded-xl border border-[var(--color-split)]/40 bg-[var(--color-split)]/10 px-4 py-3 text-[13px] text-[var(--color-split)]"
+        >
           {payError ?? state.error}
         </p>
       )}

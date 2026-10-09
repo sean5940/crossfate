@@ -258,6 +258,9 @@
     "termsLink": "Syarat & Ketentuan",
     "refundLink": "Kebijakan Pembatalan & Pengembalian Dana",
     "paying": "Memastikan pembayaran",
+    "emailLabel": "Email",
+    "emailHelp": "Alamat untuk menerima info pembayaran. Hanya diteruskan ke penyedia pembayaran dan tidak disimpan oleh layanan ini.",
+    "emailInvalid": "Periksa lagi alamat email. Contoh: name@example.com",
     "payFailedNote": "Pembayaran belum selesai. Kalau kamu menutup atau membatalkan jendela pembayaran, silakan coba lagi. Kalau sudah terpotong tetapi laporan tidak terbuka, kabari kami lewat email kontak."
   },
   "receipt": {

@@ -258,6 +258,9 @@
     "termsLink": "Terms of Service",
     "refundLink": "Cancellation & Refund Policy",
     "paying": "Confirming your payment",
+    "emailLabel": "Email",
+    "emailHelp": "Where payment notices are sent. It goes only to the payment provider and is not stored by this service.",
+    "emailInvalid": "Please check the email address. Example: name@example.com",
     "payFailedNote": "The payment didn't go through. If you closed or canceled the payment window, please try again. If you were charged but the report didn't open, email us at the contact address."
   },
   "receipt": {

@@ -258,6 +258,9 @@
     "termsLink": "使用条款",
     "refundLink": "取消与退款政策",
     "paying": "正在确认付款",
+    "emailLabel": "电子邮箱",
+    "emailHelp": "用来接收付款通知的邮箱。只会交给支付服务商，本服务不会保存。",
+    "emailInvalid": "请检查邮箱地址。例如：name@example.com",
     "payFailedNote": "付款没有完成。如果你关闭了付款窗口或取消了付款，请再试一次。如果已经扣款但报告没有打开，请发邮件到联系邮箱告诉我们。"
   },
   "receipt": {

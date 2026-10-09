@@ -258,6 +258,9 @@
     "termsLink": "Điều khoản sử dụng",
     "refundLink": "Chính sách hủy và hoàn tiền",
     "paying": "Đang xác nhận thanh toán",
+    "emailLabel": "Email",
+    "emailHelp": "Địa chỉ nhận thông báo thanh toán. Chỉ được chuyển cho đơn vị cổng thanh toán và dịch vụ này không lưu lại.",
+    "emailInvalid": "Hãy kiểm tra lại địa chỉ email. Ví dụ: name@example.com",
     "payFailedNote": "Thanh toán chưa hoàn tất. Nếu bạn đã đóng hoặc hủy cửa sổ thanh toán, hãy bấm lại. Nếu đã bị trừ tiền mà báo cáo không mở, hãy báo cho chúng tôi qua email liên hệ."
   },
   "receipt": {

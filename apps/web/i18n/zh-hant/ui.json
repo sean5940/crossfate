@@ -258,6 +258,9 @@
     "termsLink": "使用條款",
     "refundLink": "取消與退款政策",
     "paying": "正在確認付款",
+    "emailLabel": "電子信箱",
+    "emailHelp": "用來接收付款通知的信箱。只會交給支付服務商，本服務不會儲存。",
+    "emailInvalid": "請檢查信箱地址。例如：name@example.com",
     "payFailedNote": "付款沒有完成。如果你關閉了付款視窗或取消了付款，請再試一次。如果已經扣款但報告沒有開啟，請寄信到聯絡信箱告訴我們。"
   },
   "receipt": {
