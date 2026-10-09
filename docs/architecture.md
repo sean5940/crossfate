@@ -84,7 +84,6 @@ crossfate/
     superpowers/specs/    설계 스펙(2026-09-06)
     research/             경쟁 분석(2026-09-06)
     illustration-brief.md 유형 그림 제작 안내
-  supabase/.temp/         Supabase 를 걷어낸 뒤 남은 CLI 흔적(git 추적 중, 쓰는 곳 없음)
 ```
 
 ## 4. 모듈 경계
@@ -177,7 +176,7 @@ Paywall -> 서버 액션 unlockReport
   - 브라우저가 D1 에 닿을 길이 없어 공개 열쇠·행 수준 보안이 없다. 모든 읽기·쓰기는 서버가 중개한다.
   - 바인딩 `DB`, 이름 `crossfate-db`, APAC 지역.
 - 파일(로컬 개발 전용): `apps/web/.data/store.json`(예전 `readings.json` 도 읽는다). 동시 쓰기에 맞지 않는다. 계정 없이 받아서 바로 돌려볼 수 있게 남겨 둔 길이다.
-- Supabase: `28c9258` 에서 어댑터·스키마·스크립트·의존성을 걷어냈다. `supabase/.temp/` 두 파일만 git 에 남아 있다. TBD — 지울지 정해야 한다.
+- Supabase: `28c9258` 에서 어댑터·스키마·스크립트·의존성을 걷어냈다. `supabase/.temp/` 두 파일만 git 에 남아 있었고 이것도 repo-hygiene TASK-3 에서 지웠다.
 - 캐시: OpenNext 증분 캐시(R2·KV)는 붙이지 않았다(`open-next.config.ts`).
 
 ### 4.4 화면(라우트)
