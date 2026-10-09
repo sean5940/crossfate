@@ -62,6 +62,10 @@ export function createPortoneLister({ apiSecret, storeId = null, fetchImpl = fet
         if (page.kind === "error") return page;
         payments.push(...page.items);
         if (payments.length >= page.totalCount) return { kind: "ok", payments };
+        // 빈 쪽 뒤에는 읽을 것이 없다. 더 부르면 maxPages 번을 채우고 쪽 수 초과로 잘못 알리게 된다.
+        if (page.items.length === 0) {
+          return { kind: "error", message: "결제 목록이 totalCount 에 닿기 전에 빈 쪽을 돌려줬다" };
+        }
       }
       return { kind: "error", message: `결제 목록이 ${maxPages}쪽을 넘어 끝까지 읽지 못했다` };
     },

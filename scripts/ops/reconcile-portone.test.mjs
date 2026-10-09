@@ -92,4 +92,15 @@ describe("포트원 결제 목록 조회", () => {
     expect(result.kind).toBe("error");
     expect(fetchImpl).toHaveBeenCalledTimes(3);
   });
+
+  // totalCount 가 5 인데 둘째 쪽이 비어 오면 포트원 응답이 어긋난 것이다. 쪽 수 상한까지 다시 부르지 않고 바로 알려야 한다.
+  it("totalCount 에 닿기 전에 빈 쪽이 오면 더 읽지 않고 빈 쪽 때문이라는 error 를 낸다", async () => {
+    const fetchImpl = vi.fn(async (url) => {
+      const { number } = requestBodyOf(url).page;
+      return jsonResponse({ items: number === 0 ? payments(2) : [], page: { totalCount: 5 } });
+    });
+    const result = await createPortoneLister({ apiSecret: "s", fetchImpl, pageSize: 2 }).listPaidPayments(RANGE);
+    expect(result).toEqual({ kind: "error", message: "결제 목록이 totalCount 에 닿기 전에 빈 쪽을 돌려줬다" });
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+  });
 });
