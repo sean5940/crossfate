@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "cf:build": "opennextjs-cloudflare build",
-    "cf:preview": "pnpm d1:local && opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "cf:preview": "pnpm d1:local && opennextjs-cloudflare build && opennextjs-cloudflare preview --local-upstream localhost:8787",
     "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "d1:local": "wrangler d1 migrations apply crossfate-db --local",
     "d1:remote": "wrangler d1 migrations apply crossfate-db --remote"

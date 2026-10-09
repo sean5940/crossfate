@@ -3,7 +3,7 @@
  *
  * OpenNext 가 만든 처리기 앞에서 접속한 나라만 본다. 막는 나라면 Next 를 거치지
  * 않고 안내 화면을 돌려준다. 정적 자산(그림·도시 목록)은 Worker 앞에서 나가므로
- * 여기까지 오지 않는다.
+ * 여기까지 오지 않는다(그래서 개발 서버의 정적 자산 응답에는 색인 막기 헤더가 붙지 않는다).
  *
  * 매일 한 번 도는 예약 작업(wrangler.jsonc 의 triggers.crons)이 보관 기간이 지난
  * 결과와 구매 기록을 지운다.
@@ -17,13 +17,17 @@ import { default as handler } from "./.open-next/worker.js";
 import { d1Store, type D1Database } from "./lib/db/d1";
 import { purgeExpired } from "./lib/db/retention";
 import { blockedResponse, isBlockedCountry } from "./lib/geo/blocked";
+import { noindexOffProduction } from "./lib/hostPolicy";
 
 type CfRequest = Request & { cf?: { country?: string } };
 
 const worker = {
-  fetch(request: CfRequest, env: unknown, ctx: unknown) {
-    if (isBlockedCountry(request.cf?.country)) return blockedResponse();
-    return handler.fetch(request, env, ctx);
+  async fetch(request: CfRequest, env: unknown, ctx: unknown) {
+    const response = isBlockedCountry(request.cf?.country)
+      ? blockedResponse()
+      : await handler.fetch(request, env, ctx);
+    // 개발 서버와 버전 미리보기 주소는 검색에 잡히지 않게 한다.
+    return noindexOffProduction(request.url, response);
   },
 
   async scheduled(_event: unknown, env: { DB: D1Database }) {
