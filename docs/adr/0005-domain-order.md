@@ -21,7 +21,7 @@ superseded-by: null
 
 - 2026-09-07 `8c3b7fe` 가 결과 화면을 성격·재물운·애정운·직업운·운의 흐름 순서로 짰다. 재물은 두 번째였다.
 - 2026-09-26 사용자가 재물운을 직업운 뒤로 옮기기로 정했다(`d51bdaf`). 이유는 커밋 본문과 conventions.md 에 적혀 있지 않다.
-- `packages/axes/src/definitions.ts` 의 `DOMAINS` 배열 순서가 곧 화면 순서다. 배열에서 재물을 뒤로 보내면 영역별 막대와 영역 풀이가 함께 바뀐다.
+- `d51bdaf` 는 `packages/axes/src/definitions.ts` 의 `DOMAINS` 배열에서 재물을 뒤로 보내 영역별 막대와 영역 풀이를 바꿨다. 결과 화면과 유형 페이지는 순서 목록을 따로 들고 있어 같은 커밋에서 함께 고쳤다.
 - 같은 날 `5a55c3d` 가 이 순서를 conventions.md 의 사용자 노출 문구 규약에 적었다. 이 ADR 은 새 결정이 아니라 이미 코드와 규약에 있는 결정을 옮겨 적는다.
 
 ## 2. Decision
@@ -30,16 +30,16 @@ superseded-by: null
 
 부연:
 
-- 영역 순서의 기준은 `DOMAINS` 배열이다. 배열 순서가 곧 화면 순서다.
+- 영역 순서의 기준은 `DOMAINS` 배열이다. 결과 화면은 `apps/web/app/[locale]/result/[id]/page.tsx` 에 순서 목록(`["A", "C", "D", "B"]`, 시기는 인생 흐름 뒤)을 따로 들고 있어 배열만 바꿔서는 화면 순서가 다 바뀌지 않는다.
 - 영역 아이디 글자(A~E)는 설계 문서의 이름이라 순서와 맞지 않아도 바꾸지 않는다(`definitions.ts` 주석). 지금 배열은 A, C, D, B, E 순서다.
-- 코드 라벨은 성향·관계·일·재물·시기이고 결정 문장과 conventions.md 160행은 성격·애정·직업이라 쓴다. 이 ADR 은 라벨을 바꾸지 않는다.
+- 코드 라벨은 성향·관계·일·재물·시기이고 결정 문장과 `docs/conventions.md` 7절 「사용자 노출 문구 규약」의 영역 순서 항목은 성격·애정·직업이라 쓴다. 이 ADR 은 라벨을 바꾸지 않는다.
 
 ## 3. Consequences
 
 ### Positive
 
-- `DOMAINS` 배열 순서만 바꿔도 영역별 막대와 영역 풀이가 함께 바뀐다(`d51bdaf` 본문).
-- 순서가 conventions.md 160행에 적혀 있어 문구를 새로 쓰는 사람이 영역 순서를 확인할 수 있다(`5a55c3d`).
+- 영역별 막대와 영역 풀이는 `DOMAINS` 배열 순서를 따른다(`d51bdaf` 본문).
+- 순서가 `docs/conventions.md` 7절 「사용자 노출 문구 규약」에 적혀 있어 문구를 새로 쓰는 사람이 영역 순서를 확인할 수 있다(`5a55c3d`).
 
 ### Negative
 
@@ -66,7 +66,7 @@ superseded-by: null
   - `5a55c3d`(2026-09-26): conventions.md 문구 규약에 영역 순서를 적음
   - `8c3b7fe`(2026-09-07): 결과 화면의 처음 영역 순서를 짬
 - 관련 커밋: `e8ab8ab` (한국어 첫 화면 영역 목록과 검색 설명을 같은 순서로 맞춤)
-- 근거 문서: `docs/conventions.md` 160행
+- 근거 문서: `docs/conventions.md` 7절 「사용자 노출 문구 규약」의 영역 순서 항목
 - 코드: `packages/axes/src/definitions.ts` 의 `DOMAINS` 배열과 위쪽 주석
 
 ## 6. 공개 API 시그니처
