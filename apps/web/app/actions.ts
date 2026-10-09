@@ -12,6 +12,7 @@ import { checkAge, errorFieldOf, parseBirthFields, type ErrorField, type ParseRe
 import { targetExists } from "@/lib/payment/confirm";
 import { isUnlocked, paymentAdapter, type PaymentCheckout } from "@/lib/purchase";
 import { deleteReading, getMatch, getReading, saveMatch, saveReading } from "@/lib/store";
+import { unlockCore } from "@/lib/unlock";
 
 export interface FormState {
   error?: string;
@@ -97,55 +98,30 @@ export async function deleteMyReading(
   redirect(localePath(locale, "/deleted"));
 }
 
-/**
- * 유료 리포트를 연다.
- *
- * 로컬 `next dev` 처럼 포트원 값이 없는 개발 환경(Worker 에서는 `PAYMENT_MODE=dev` 를
- * 명시한 때만)에서는 개발용 어댑터가 돈을 받지 않고 연다. 그 사실은 어댑터가
- * 알려주고, 구매 기록에도 실제 결제가 아니었음을 남긴다. 포트원이 켜져 있으면
- * 결제창을 열 값만 돌려주고, 기록은 결제를 확인한 뒤에 한다(`confirmPayment`).
- */
+/** 유료 리포트를 연다. 판정은 `lib/unlock.ts` 의 `unlockCore` 가 하고 여기서는 폼 읽기·오류 문구·화면 갱신만 맡는다. */
 export async function unlockReport(
   _prev: FormState,
   formData: FormData,
 ): Promise<FormState> {
   const locale = readLocale(formData);
-  const productId = String(formData.get("productId") ?? "");
-  const targetId = String(formData.get("targetId") ?? "").trim();
 
-  const product = findProduct(productId, locale);
-  if (!product || !targetId) {
-    return { error: getMessages(locale).ui.errors.badProduct };
-  }
-  // 청약철회 제한과 미리보기를 확인했다는 표시가 있어야 연다. 화면이 버튼을
-  // 막아 두지만 요청을 직접 보내는 경우까지 여기서 막는다.
-  if (formData.get("consent") !== "on") {
-    return { error: getMessages(locale).ui.errors.needConsent };
-  }
+  const result = await unlockCore(
+    {
+      now: () => new Date(),
+      targetExists: (productId, targetId) =>
+        targetExists({ getReading, getMatch }, productId, targetId),
+      isUnlocked,
+      adapter: paymentAdapter,
+    },
+    {
+      product: findProduct(String(formData.get("productId") ?? ""), locale),
+      targetId: String(formData.get("targetId") ?? "").trim(),
+      consent: formData.get("consent") === "on",
+    },
+  );
 
-  // 없는 결과·궁합의 구매 기록이나 결제창이 만들어지지 않게 한다.
-  if (!(await targetExists({ getReading, getMatch }, product.id, targetId))) {
-    return { error: getMessages(locale).ui.errors.badProduct };
-  }
-
-  if (await isUnlocked(product.id, targetId)) {
-    revalidatePath("/");
-    return {};
-  }
-
-  const adapter = paymentAdapter();
-  const prepared = await adapter.prepare({
-    productId: product.id,
-    targetId,
-    orderName: product.name,
-    amount: product.price,
-  });
-
-  if (!prepared.ok) return { error: getMessages(locale).ui.errors.payUnavailable };
-  if (prepared.mode === "window") return { checkout: prepared.checkout };
-
-  const result = await adapter.confirm({ productId: product.id, targetId });
-  if (!result.ok) return { error: getMessages(locale).ui.errors.payFailed };
+  if (!result.ok) return { error: getMessages(locale).ui.errors[result.error] };
+  if (result.checkout) return { checkout: result.checkout };
   revalidatePath("/");
   return {};
 }
