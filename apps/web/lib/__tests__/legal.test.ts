@@ -11,6 +11,7 @@ import {
   ftcBusinessLookupUrl,
   ftcLookupReady,
   legalDocs,
+  termsNotice,
 } from "../legal";
 
 /** 필수·선택 칸을 모두 채운 픽스처. 실제 BUSINESS 를 바꾸지 않고 인자로만 넘긴다. */
@@ -112,6 +113,43 @@ describe("바뀌기 전 약관", () => {
     const text = previous.sections.flatMap((s) => s.paragraphs).join(" ");
     expect(previous.updatedAt).toBe("2026-09-25");
     expect(text).toContain("지금은 결제 수단이 연결되지 않아");
+  });
+});
+
+describe("약관 개정 공지", () => {
+  const EFFECTIVE_DATE = "2026-10-23";
+  const NOTICE = {
+    message:
+      "이용약관, 개인정보처리방침, 취소·환불 정책이 2026년 10월 23일부터 바뀝니다. 이 날부터 유료 리포트 결제를 받기 때문입니다.",
+    linkLabel: "바뀌는 약관 보기",
+    href: "/legal/terms",
+  };
+
+  it.each([
+    { when: "적용일 8일 전 23:59:59", at: "2026-10-15T23:59:59+09:00", result: "나오지 않는다", notice: null },
+    { when: "적용일 7일 전 00:00:00", at: "2026-10-16T00:00:00+09:00", result: "이용약관 화면으로 가는 문구가 나온다", notice: NOTICE },
+    { when: "적용일 23:59:59", at: "2026-10-23T23:59:59+09:00", result: "이용약관 화면으로 가는 문구가 나온다", notice: NOTICE },
+    { when: "적용일 다음 날 00:00:00", at: "2026-10-24T00:00:00+09:00", result: "나오지 않는다", notice: null },
+  ])("적용일이 2026-10-23 이면 한국 판 공지는 $when 에 $result", ({ at, notice }) => {
+    expect(termsNotice("ko", new Date(at), EFFECTIVE_DATE)).toEqual(notice);
+  });
+
+  it("같은 시각에 한국어에는 공지가 나오고 운영 판이 없는 일본어에는 나오지 않는다", () => {
+    const during = new Date("2026-10-20T12:00:00+09:00");
+    expect(termsNotice("ko", during, EFFECTIVE_DATE)).toEqual(NOTICE);
+    expect(termsNotice("ja", during, EFFECTIVE_DATE)).toBeNull();
+  });
+
+  it("일본 판을 운영으로 올려도 약관에 공지 문구가 없으면 공지가 나오지 않는다", () => {
+    const jp = EDITIONS.find((e) => e.country === "JP")!;
+    jp.status = "live";
+    try {
+      // 판이 켜졌는데도 null 이라는 것을 보이려고 먼저 editionFor 가 일본 판을 고르는지 확인한다
+      expect(editionFor("ja")?.country).toBe("JP");
+      expect(termsNotice("ja", new Date("2026-10-20T12:00:00+09:00"), EFFECTIVE_DATE)).toBeNull();
+    } finally {
+      jp.status = "draft";
+    }
   });
 });
 
