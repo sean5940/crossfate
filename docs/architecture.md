@@ -201,6 +201,11 @@ crossfate/
 - `README.md` 「유료 상품」·「설계 요약」은 "개인 결과와 궁합은 통째로 무료", "연인 궁합 상세 1,000원"이라고 적었다. `3ac6a72` 뒤로 궁합은 점수부터 유료다.
 - `README.md` 의 "단위 테스트 171개", "브라우저 흐름 54개"는 옛 숫자다. 테스트 파일의 `it(` 줄을 세면 180 줄(`badbfcd` 기준), `scripts/smoke.mjs` 에서 `check(` 를 부르는 줄은 60 곳이다(함수 정의 한 줄 제외). `3ac6a72` 본문은 61개 통과라고 적었다. 테스트를 실제로 돌려 센 개수는 아니다.
 - `README.md` 는 `node scripts/smoke.mjs http://localhost:3000` 을 적었는데 스크립트 기본값은 `http://localhost:4310` 이다. 루트 `pnpm smoke` 는 주소 없이 부르므로 4310 을 본다.
+- 4.2 데이터 흐름의 세 그림은 2026-09-25 코드 기준이다. 2026-10-10 에 그림을 SVG 로 옮기면서 내용은 그대로 두었고 `apps/web/app/actions.ts` 와 대조해 아래를 확인했다. `/document-release` 로 다시 맞춘다.
+  - 라우트가 `app/[locale]/` 아래로 옮겨졌다(`birth`·`result`·`invite`·`match` 등).
+  - `createReading`·`createMatch` 는 저장 뒤 `grantOwnership` 으로 소유 쿠키를 준다. 서버 액션 `pickGender`(성별을 더한 새 결과)와 `deleteMyReading`(소유자만 지움)이 더해졌다.
+  - `unlockReport` 는 동의 표시(`consent`)와 대상 존재(`targetExists`)를 확인한 뒤 `paymentAdapter().prepare()` 를 부른다. 결제창 방식이면 결제창 값(`checkout`)만 돌려주고 기록은 `confirmPayment` 가 포트원에 다시 조회해 확인한 뒤 한다. 개발 어댑터일 때만 그 자리에서 `confirm` 한다. `charge()` 는 없다.
+  - 결제 경로에 `app/api/payment/return`·`app/api/payment/webhook` 라우트가 있다.
 - 설계 스펙(`docs/superpowers/specs/2026-09-06-crossfate-design.md`)의 10.1 스택(Supabase·Vercel·Claude 서술·shadcn/ui), 10.4 데이터 모델(`narratives`·`invites` 표), 18 가격(1,900원·4,900원), 19 미해결(Supabase 연결)이 지금 코드와 다르다. 스펙은 시점 박제다(frontmatter `status: superseded` / `superseded-by: docs/architecture.md`). 본문을 고치지 않고 지금 동작은 이 문서가 맞다.
 
 ### 근거
