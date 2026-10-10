@@ -9,12 +9,13 @@ function describeD1(args) {
   return `${args.target === "local" ? "--local" : "--remote"}${args.wranglerEnv ? ` --env ${args.wranglerEnv}` : ""}`;
 }
 
+// apps/web/lib/payment/verify.ts 의 encodeCustomData 가 { p: 상품 아이디, t: 대상 아이디 } 로 싣는다. 한쪽만 고치지 않는다.
 function describeTarget(row, payment) {
   if (row) return `${row.product_id} / ${row.target_id}`;
   try {
     const custom = JSON.parse(payment.customData ?? "");
-    if (custom && typeof custom.productId === "string" && typeof custom.targetId === "string") {
-      return `${custom.productId} / ${custom.targetId} (포트원 customData 기준)`;
+    if (custom && typeof custom.p === "string" && typeof custom.t === "string" && custom.t) {
+      return `${custom.p} / ${custom.t} (포트원 customData 기준)`;
     }
   } catch {
     // customData 가 비었거나 JSON 이 아니면 아래 문구로 간다.

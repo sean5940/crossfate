@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
+import { encodeCustomData } from "../../apps/web/lib/payment/verify";
 import { runRefund } from "./refund-run.mjs";
 
 const NOW = new Date("2026-10-09T05:00:00.000Z");
@@ -92,6 +93,16 @@ describe("환불 실행 흐름", () => {
     const { exitCode } = await runRefund({ ...ARGS, execute: true }, deps);
     expect(exitCode).toBe(2);
     expect(portone.cancelPayment).not.toHaveBeenCalled();
+  });
+
+  // 결제 준비가 실제로 싣는 customData 모양을 그대로 쓴다. 키를 손으로 적으면 스크립트와 같이 틀린다.
+  it("--orphan dry-run 은 D1 행이 없어도 포트원 customData 로 상품과 대상을 보여 준다", async () => {
+    const lookup = { kind: "found", payment: { ...PAID.payment, customData: encodeCustomData("luck-deep", "abc") } };
+    const { deps, portone } = setup({ row: null, lookup });
+    const { exitCode, lines } = await runRefund({ ...ARGS, orphan: true }, deps);
+    expect(exitCode).toBe(0);
+    expect(portone.cancelPayment).not.toHaveBeenCalled();
+    expect(lines).toContain("대상: luck-deep / abc (포트원 customData 기준)");
   });
 
   it("--orphan --execute 면 포트원만 취소하고 D1 은 기록하지 않는다", async () => {

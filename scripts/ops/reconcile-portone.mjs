@@ -2,7 +2,7 @@
  * 결제 대조의 포트원 목록 조회: 기간 안에 결제 완료(PAID)가 된 결제를 GET 으로만 읽는다.
  * 취소 함수는 여기에 두지 않는다. 취소는 사람이 refund.mjs --orphan 으로 한다.
  *
- * 다건 조회의 요청·응답 모양은 포트원 문서 원문과 대조하지 못했다.
+ * 다건 조회의 요청(page·filter)과 응답(items·page) 모양은 포트원 V2 문서와 대조해 맞췄다.
  * 실물이 다르면 LIST_SPEC 과 요청 본문을 만드는 부분만 고친다.
  */
 
@@ -61,11 +61,11 @@ export function createPortoneLister({ apiSecret, storeId = null, fetchImpl = fet
         const page = await readPage(number, from, until);
         if (page.kind === "error") return page;
         payments.push(...page.items);
-        if (payments.length >= page.totalCount) return { kind: "ok", payments };
-        // 빈 쪽 뒤에는 읽을 것이 없다. 더 부르면 maxPages 번을 채우고 쪽 수 초과로 잘못 알리게 된다.
-        if (page.items.length === 0) {
-          return { kind: "error", message: "결제 목록이 totalCount 에 닿기 전에 빈 쪽을 돌려줬다" };
-        }
+        // 받은 쪽이 쪽 크기보다 작으면 마지막 쪽이다. 꽉 찬 쪽이면 다음 쪽을 한 번 더 읽고 빈 쪽이 오면 끝난다.
+        // totalCount 로 끝을 정하지 않는다. 포트원 문서는 PageInfo 를 "반환된 페이지 결과 정보"라고만 적어
+        // totalCount 가 전체 건수인지 이 쪽의 건수인지 알 수 없다. 쪽 단위 값이면 첫 쪽에서 멈춰 뒤쪽 결제를 놓친다.
+        // 쪽 크기 비교는 두 해석 모두에서 맞고 포트원 CLI(portone-io/cli)의 쪽 넘김도 같은 방식이다.
+        if (page.items.length < pageSize) return { kind: "ok", payments };
       }
       return { kind: "error", message: `결제 목록이 ${maxPages}쪽을 넘어 끝까지 읽지 못했다` };
     },

@@ -38,7 +38,7 @@ describe("포트원 결제 목록 조회", () => {
     expect(Object.keys(lister)).toEqual(["listPaidPayments"]);
   });
 
-  // 요청 본문의 모양은 문서 원문과 대조하지 못한 가정이다. 가정을 고치면 이 테스트도 같이 고친다.
+  // 요청 본문의 모양은 포트원 V2 문서와 대조해 맞춘 것이다. 모양을 고치면 이 테스트도 같이 고친다.
   // 인증 헤더도 한 요청의 모양이라 함께 본다.
   it("기간·결제 완료 상태·상점 아이디를 담은 requestBody 와 PortOne 인증 헤더로 요청한다", async () => {
     const fetchImpl = pagedFetch([]);
@@ -59,8 +59,8 @@ describe("포트원 결제 목록 조회", () => {
     expect(requestBodyOf(fetchImpl.mock.calls[0][0]).filter).not.toHaveProperty("storeId");
   });
 
-  // 한 쪽에 다 담기지 않으면 totalCount 에 닿을 때까지 쪽 번호를 0 부터 올려 읽어야 뒤쪽 결제를 놓치지 않는다.
-  it("3건이 쪽 크기 2 로 나뉘어 있으면 두 쪽을 읽어 3건을 모두 돌려준다", async () => {
+  // 한 쪽에 다 담기지 않으면 받은 쪽이 쪽 크기보다 작아질 때까지 쪽 번호를 0 부터 올려 읽어야 뒤쪽 결제를 놓치지 않는다.
+  it("3건이 쪽 크기 2 로 나뉘어 있으면 두 쪽을 읽고 짧은 둘째 쪽에서 끝내 3건을 모두 돌려준다", async () => {
     const fetchImpl = pagedFetch(payments(3));
     const result = await createPortoneLister({ apiSecret: "s", fetchImpl, pageSize: 2 }).listPaidPayments(RANGE);
     expect(result).toEqual({ kind: "ok", payments: payments(3) });
@@ -85,22 +85,32 @@ describe("포트원 결제 목록 조회", () => {
     expect(result.kind).toBe("error");
   });
 
-  // 총 건수가 끝없이 커 보여도 요청은 maxPages 번에서 멈추고 끝까지 못 읽었다고 알려야 한다.
-  it("maxPages 쪽을 읽고도 totalCount 에 못 닿으면 error 이고 요청은 maxPages 번에서 멈춘다", async () => {
+  // 쪽마다 꽉 차서 와도 요청은 maxPages 번에서 멈추고 끝까지 못 읽었다고 알려야 한다.
+  it("maxPages 쪽이 모두 꽉 차 있으면 error 이고 요청은 maxPages 번에서 멈춘다", async () => {
     const fetchImpl = vi.fn(async () => jsonResponse({ items: payments(1), page: { totalCount: 100 } }));
     const result = await createPortoneLister({ apiSecret: "s", fetchImpl, pageSize: 1, maxPages: 3 }).listPaidPayments(RANGE);
     expect(result.kind).toBe("error");
     expect(fetchImpl).toHaveBeenCalledTimes(3);
   });
 
-  // totalCount 가 5 인데 둘째 쪽이 비어 오면 포트원 응답이 어긋난 것이다. 쪽 수 상한까지 다시 부르지 않고 바로 알려야 한다.
-  it("totalCount 에 닿기 전에 빈 쪽이 오면 더 읽지 않고 빈 쪽 때문이라는 error 를 낸다", async () => {
+  // 건수가 쪽 크기의 배수면 마지막 꽉 찬 쪽만 보고는 끝인지 모른다. 다음 쪽을 한 번 더 읽어 빈 쪽이 오면 끝낸다.
+  it("4건이 쪽 크기 2 로 꽉 찬 두 쪽이면 셋째 쪽이 비어 올 때 끝내고 4건을 모두 돌려준다", async () => {
+    const fetchImpl = pagedFetch(payments(4));
+    const result = await createPortoneLister({ apiSecret: "s", fetchImpl, pageSize: 2 }).listPaidPayments(RANGE);
+    expect(result).toEqual({ kind: "ok", payments: payments(4) });
+    expect(fetchImpl.mock.calls.map(([url]) => requestBodyOf(url).page.number)).toEqual([0, 1, 2]);
+  });
+
+  // 문서는 totalCount 가 전체 건수인지 그 쪽의 건수인지 밝히지 않는다. 쪽 단위 값으로 와도 첫 쪽에서 멈추면 안 된다.
+  it("totalCount 가 그 쪽의 건수로 와도 짧은 쪽이 올 때까지 읽어 3건을 모두 돌려준다", async () => {
+    const all = payments(3);
     const fetchImpl = vi.fn(async (url) => {
-      const { number } = requestBodyOf(url).page;
-      return jsonResponse({ items: number === 0 ? payments(2) : [], page: { totalCount: 5 } });
+      const { number, size } = requestBodyOf(url).page;
+      const items = all.slice(number * size, (number + 1) * size);
+      return jsonResponse({ items, page: { totalCount: items.length } });
     });
     const result = await createPortoneLister({ apiSecret: "s", fetchImpl, pageSize: 2 }).listPaidPayments(RANGE);
-    expect(result).toEqual({ kind: "error", message: "결제 목록이 totalCount 에 닿기 전에 빈 쪽을 돌려줬다" });
+    expect(result).toEqual({ kind: "ok", payments: all });
     expect(fetchImpl).toHaveBeenCalledTimes(2);
   });
 });
