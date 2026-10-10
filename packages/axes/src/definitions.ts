@@ -1,7 +1,8 @@
 /**
  * 19소축 정의와 발언권.
  *
- * 발언권 매트릭스는 설계 문서 5.3절과 같아야 한다. 서양 점성술은 시기
+ * 발언권 매트릭스는 설계 스펙(2026-09-06, 시점 박제) 5.3절에서 출발했고 지금은
+ * 아래 AXES 의 participants 가 기준이다. 서양 점성술은 시기
  * 축에서 빠지는데, 태양·달·상승궁만으로는 시점을 말할 수 없기 때문이다.
  * 수비학은 갈등 대응과 압박 내성에서 빠진다. 수 하나로 그 둘을 가르면
  * 근거 없이 지어내는 셈이 된다.
@@ -63,7 +64,10 @@ export function axesOfDomain(domain: string): AxisDef[] {
   return AXES.filter((a) => a.domain === domain);
 }
 
-/** 설계 문서가 약속한 규칙 개수. 테스트가 이 값을 검산한다. */
+/**
+ * 규칙 개수. 설계 스펙(2026-09-06, 시점 박제)이 약속한 70개에서 출발했고 지금은
+ * AXES 의 participants 합이 기준이다. 테스트가 이 값을 검산한다.
+ */
 export const EXPECTED_RULE_COUNT = AXES.reduce(
   (sum, a) => sum + a.participants.length,
   0,
