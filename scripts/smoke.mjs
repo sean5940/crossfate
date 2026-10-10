@@ -5,7 +5,8 @@
  * 실제 브라우저를 띄워 사람이 하는 것과 같은 순서로 눌러본다.
  *
  * 사용법: node scripts/smoke.mjs [베이스URL]
- * 결제창 방식(포트원) 화면이면 결제 단계는 SKIP 으로 나오고 합계에 건너뜀 개수가 붙는다.
+ * 결제창 방식(포트원) 화면이면 결제창을 여는 단계만 SKIP 으로 나오고 합계에 건너뜀 개수가 붙는다.
+ * 결제 버튼 앞까지 보이는 가격·고지·입력 칸 검사는 두 방식 모두에서 돈다.
  */
 
 import { chromium } from "playwright";
@@ -28,17 +29,49 @@ function skip(name, detail) {
 }
 
 /**
- * 지금 화면의 결제 방식을 알아보고 유료 단계를 돌릴지 정한다.
- * 결제창 방식 화면이면 건너뛴 사실을 남긴다. 알아볼 수 없으면 실패를 남긴 채 돌린다.
+ * 지금 화면의 결제 방식을 알아본다. 알아볼 수 없으면 실패를 남긴다.
+ * 결제 버튼 앞의 검사는 방식과 상관없이 돌고 결제창을 여는 단계만 shouldOpenCheckout 이 가른다.
  */
-async function shouldRunPaidStep(page, label) {
+async function readPaymentMode(page, label) {
   const mode = detectPaymentMode(await page.locator("main").innerHTML());
+  if (paidStepPlan(mode).record === "fail") {
+    check(`${label}: 결제 화면 방식을 알아본다`, false, "개발용 화면인지 결제창 방식 화면인지 알 수 없음");
+  }
+  return mode;
+}
+
+/**
+ * 결제 버튼 바로 앞이 결제 방식에 맞게 나오는지 본다. 값을 넣거나 버튼을 누르지 않는다.
+ * 개발용 화면은 결제 수단이 없다는 것을 밝혀야 하고 결제창 방식 화면은
+ * 결제창에 넘길 구매자 이름·휴대폰 번호·이메일 칸과 결제 버튼을 보여야 한다.
+ * 방식을 알아보지 못한 화면은 readPaymentMode 가 이미 실패를 남겼으니 넘어간다.
+ */
+async function checkCheckoutArea(page, label, mode) {
+  const main = page.locator("main");
+  if (mode === "dev") {
+    check(`${label}: 결제 수단이 없다는 것을 밝힌다`,
+      (await main.innerText()).includes("아직 결제 수단이 연결되지 않았습니다"));
+  }
+  if (mode === "portone") {
+    const visible = [];
+    for (const id of ["payer-name", "payer-phone", "payer-email"]) {
+      visible.push(await main.locator(`#${id}`).isVisible());
+    }
+    visible.push(await main.getByRole("button", { name: "결제하고 열어보기", exact: true }).isVisible());
+    // 실패하면 이름·휴대폰·이메일·버튼 순으로 보였는지 적는다.
+    const ok = visible.every(Boolean);
+    check(`${label}: 구매자 이름·휴대폰 번호·이메일 칸과 결제 버튼이 보인다`,
+      ok, ok ? "" : visible.join(" "));
+  }
+}
+
+/**
+ * 결제창을 여는 단계를 돌릴지 정한다. 결제창 방식 화면이면 그 단계만 건너뛴 사실을 남긴다.
+ */
+function shouldOpenCheckout(mode, label) {
   const plan = paidStepPlan(mode);
   if (plan.record === "skip") {
-    skip(label, "결제창 방식 화면이라 건너뜀 (포트원 설정이 일부 빠진 배포도 같은 화면이니 설정은 따로 확인)");
-  }
-  if (plan.record === "fail") {
-    check(`${label}: 결제 화면 방식을 알아본다`, false, "개발용 화면인지 결제창 방식 화면인지 알 수 없음");
+    skip(label, "결제창을 열어야 하는 단계라 건너뜀 (포트원 설정이 일부 빠진 배포도 같은 화면이니 설정은 따로 확인)");
   }
   return plan.run;
 }
@@ -226,7 +259,9 @@ try {
 
   check("궁합도 한 항목을 미리보기로 보여 준다", lockedMatch.includes("미리보기"));
 
-  if (await shouldRunPaidStep(page, "궁합 열기")) {
+  const matchMode = await readPaymentMode(page, "궁합 열기");
+  await checkCheckoutArea(page, "궁합", matchMode);
+  if (shouldOpenCheckout(matchMode, "궁합 열기")) {
     // 결제 수단이 없는 동안에는 돈을 받지 않고 연다. 취소·환불 안내 확인 칸을 먼저 체크한다.
     await page.locator('input[name="consent"]').check();
     await page.getByRole("button", { name: /궁합 열어보기|결제하고 열어보기|여는 중/ }).click();
@@ -332,25 +367,28 @@ try {
 
   console.log("\n[8-4] 유료 리포트");
   await page.goto(resultUrl, { waitUntil: "networkidle" });
-  if (await shouldRunPaidStep(page, "유료 리포트")) {
-    const locked = await page.locator("main").innerText();
-    check("무료 결과 뒤에 상세 리포트를 안내한다",
-      locked.includes("인생 흐름 상세 리포트") && locked.includes("1,000원"));
-    check("무료로 이미 본 것을 나란히 밝힌다",
-      locked.includes("무료로 이미 보신 것"));
-    check("단순 변심 취소·환불 불가를 미리 알린다",
-      locked.includes("단순 변심으로 취소·환불할 수 없어요"));
-    check("리포트 일부를 미리보기로 보여 준다",
-      locked.includes("미리보기") && locked.includes("이 구간에 할 것"));
-    check("미성년자 취소권과 부가세 포함을 밝힌다",
-      locked.includes("법정대리인") && locked.includes("부가세 포함"));
-    const openButton = page.getByRole("button", { name: /리포트 열어보기|결제하고 열어보기|여는 중/ });
-    check("확인 칸을 체크하기 전에는 열 수 없다", await openButton.isDisabled());
-    await page.locator('input[name="consent"]').check();
-    // 결제 수단이 없는 동안 그 사실을 숨기지 않는다.
-    check("결제 수단이 없다는 것을 밝힌다",
-      locked.includes("아직 결제 수단이 연결되지 않았습니다"));
+  // 결제 버튼 앞까지는 결제창 방식 화면에서도 같은 가격·고지가 보여야 한다.
+  // 결제창을 여는 단계(버튼을 누른 뒤)만 방식에 따라 건너뛴다.
+  const reportMode = await readPaymentMode(page, "유료 리포트");
+  const locked = await page.locator("main").innerText();
+  check("무료 결과 뒤에 상세 리포트를 안내한다",
+    locked.includes("인생 흐름 상세 리포트") && locked.includes("1,000원"));
+  check("무료로 이미 본 것을 나란히 밝힌다",
+    locked.includes("무료로 이미 보신 것"));
+  check("단순 변심 취소·환불 불가를 미리 알린다",
+    locked.includes("단순 변심으로 취소·환불할 수 없어요"));
+  check("리포트 일부를 미리보기로 보여 준다",
+    locked.includes("미리보기") && locked.includes("이 구간에 할 것"));
+  check("미성년자 취소권과 부가세 포함을 밝힌다",
+    locked.includes("법정대리인") && locked.includes("부가세 포함"));
+  const openButton = page.getByRole("button", { name: /리포트 열어보기|결제하고 열어보기|여는 중/ });
+  check("확인 칸을 체크하기 전에는 열 수 없다", await openButton.isDisabled());
+  await page.locator('input[name="consent"]').check();
+  check("확인 칸을 체크하면 열 수 있다", await openButton.isEnabled());
+  // 결제 수단이 없는 동안 그 사실을 숨기지 않는다. 결제창 방식이면 구매자 정보 칸을 본다.
+  await checkCheckoutArea(page, "유료 리포트", reportMode);
 
+  if (shouldOpenCheckout(reportMode, "유료 리포트 열기")) {
     // 여는 순간 서버가 상세를 계산한다. 이때도 계산 중 화면이 떠야 한다.
     // 로컬에서는 너무 빨리 끝나 놓치므로 이 한 번만 요청을 1.5초 늦춘다.
     const slowUnlock = async (route) => {
