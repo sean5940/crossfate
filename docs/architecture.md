@@ -158,9 +158,9 @@ saveReading (lib/store.ts -> lib/db)   무작위 아이디 발급, 입력(JSON)�
 Paywall (components/Paywall.tsx) -> CheckoutForm (components/premium/CheckoutForm.tsx)
    확인 칸을 체크하고 보내면 서버 액션 unlockReport (app/actions.ts)
    -> unlockCore (lib/unlock.ts)
-        상품·대상 없음 -> badProduct / 확인 칸 없음 -> needConsent
+        모르는 상품·빈 대상 아이디 -> badProduct / 확인 칸 없음 -> needConsent
         서버 시각 consentedAt 을 한 번 읽음
-        대상 없음 -> badProduct / 이미 열렸으면(isUnlocked) 여기서 끝
+        저장소에 대상 없음 -> badProduct / 이미 열렸으면(isUnlocked) 여기서 끝
         -> paymentAdapter().prepare(...)   (lib/purchase.ts)
              개발용  { mode: "instant" } -> confirm -> recordPurchase(productId, targetId, null, settled=false, ...)
              포트원  { mode: "window", checkout } -> 브라우저가 PortOne.requestPayment 로 결제창을 연다
@@ -184,7 +184,7 @@ confirm (lib/payment/confirm.ts)
 - 구매자 이름·휴대폰·이메일 입력 칸 세 개(`PayerField`)에는 `name` 속성이 없어 서버 액션 폼에 실리지 않는다. 값은 `requestPayment` 의 `customer` 인자로만 포트원에 간다. `recordPurchase` 에 넘기는 결제 정보도 금액·결제 아이디·동의 시각뿐이다. 서버는 구매자 정보를 저장하지도 로그에 남기지도 않는다.
 - PC 에서는 결제창 응답을 받은 브라우저가 서버 액션 `confirmPayment`(`apps/web/app/actions.ts`)를 불러 어댑터의 `confirm` 으로 확인한다.
 - 모바일 복귀 라우트(`apps/web/app/api/payment/return/[locale]/[productId]/[targetId]/route.ts`)는 켜지 않은 언어나 모르는 상품이면 404 를 낸다. `code` 쿼리가 있거나 `paymentId` 가 없거나 어댑터가 개발용(`live` 거짓)이면 확인하지 않는다. 이때는 `?pay=failed` 를 붙여 `/result/{id}` 나 `/match/{id}` 로 303 이동한다. 그 밖에는 `confirm` 을 부른다. 성공하면 `?pay=failed` 가 없는 주소로, 실패하면 붙은 주소로 303 이동한다.
-- `confirm`(`apps/web/lib/payment/confirm.ts`)은 포트원을 부르기 전에 결제 아이디 모양과 대상 존재와 이미 열린 대상을 먼저 거른다. 그다음 `fetchPayment`(`apps/web/lib/payment/portoneClient.ts`)로 포트원 조회 API 에서 결제를 받고 `verifyPayment`(`apps/web/lib/payment/verify.ts`)가 대조한다. 대조 항목은 결제 아이디, 상태 `PAID`, `customData` 의 상품·대상이 요청과 같은지, 채널 종류와 키, 통화 `KRW`, 금액이다. 금액은 총액과 실제 낸 금액이 둘 다 상품 가격이고 취소 금액이 0 이어야 통과한다. 브라우저가 보낸 금액과 상태는 믿지 않는다.
+- `confirm`(`apps/web/lib/payment/confirm.ts`)은 포트원을 부르기 전에 결제 아이디 모양과 대상 존재와 그 대상에 이미 기록된 결제 아이디를 먼저 거른다(4.6). 그다음 `fetchPayment`(`apps/web/lib/payment/portoneClient.ts`)로 포트원 조회 API 에서 결제를 받고 `verifyPayment`(`apps/web/lib/payment/verify.ts`)가 대조한다. 대조 항목은 결제 아이디, 상태 `PAID`, `customData` 의 상품·대상이 요청과 같은지, 채널 종류와 키, 통화 `KRW`, 금액이다. 금액은 총액과 실제 낸 금액이 둘 다 상품 가격이고 취소 금액이 0 이어야 통과한다. 브라우저가 보낸 금액과 상태는 믿지 않는다.
 - 통과한 결제는 `settlePayment`(`apps/web/lib/payment/settle.ts`)가 `recordPurchase` 로 한 번만 남긴다. 기록에 넣을 동의 시각은 앞서 `readConsentedAt` 이 결제에 실린 서명을 확인하고 읽는다. 저장소 계약은 4.3 에 있다.
 - 웹훅 `/api/payment/webhook`(`apps/web/app/api/payment/webhook/route.ts`)은 브라우저가 돌아오지 못한 결제도 기록한다. `confirm` 은 거치지 않는다. 서명을 확인하고 결제를 조회한 뒤 같은 `verifyPayment` 와 `settlePayment` 로 `recordPurchase` 에 남긴다. 기대하는 상품·대상이 없어 `customData` 에서 읽는다. 취소·부분 취소 웹훅은 조회한 상태가 맞으면 구매 행에 환불 시각을 남긴다(`apps/web/lib/payment/webhookOutcome.ts`). 응답 코드와 서명 규칙은 4.6 에 있다.
 - 결제가 끝난 기록에는 계약 내용 구획(`apps/web/components/premium/PurchaseReceipt.tsx`)이 보인다. 줄은 `receiptFields`(`apps/web/lib/receipt.ts`)가 만든다. 상호·상품·금액·결제 시각(한국 시각)·거래번호(결제 아이디)·제공 방법·철회 조건·문의처이고 인쇄할 수 있다. `settled` 가 참이고 결제 아이디와 금액이 있고 환불 시각이 없는 기록에만 만든다. 보이는 사람은 결과를 만든 브라우저(소유자)뿐이다. 궁합은 두 결과 가운데 한쪽이라도 만든 브라우저에 보인다. 소유자 판정은 4.6 에 있다.
@@ -279,11 +279,11 @@ confirm (lib/payment/confirm.ts)
 - 값이 하나도 없을 때 개발용(돈을 받지 않고 열어 줌)으로 가는 경우는 둘뿐이다. 하나는 Worker 밖(로컬 `next dev`)이다. 다른 하나는 Worker 바인딩에 정확히 `PAYMENT_MODE=dev` 를 둔 때다. `DEV` 나 빈 값은 개발용으로 가지 않는다. 그 밖에는 비밀을 빠뜨린 배포로 보고 막는다. 운영이나 개발 서버에서 리포트가 공짜로 열리지 않게 하려는 규칙이다.
 - 막은 동안 `prepare` 는 모든 요청을 거절하고 `confirm` 은 다시 시도할 수 없는 거절을 낸다. 웹훅은 본문을 읽지 않고 404 를 돌려준다.
 - `PAYMENT_MODE` 는 Worker 안에서 바인딩 값만 읽는다(`pickPaymentEnv`). `.env.production` 은 빌드 때 번들에 구워져 `process.env` 로 들어오므로 거기에 잘못 섞인 값이 운영을 개발용으로 열면 안 되기 때문이다. 포트원 값 다섯 개(필수 네 개와 `PORTONE_CHANNEL_TYPE`)는 다르다. 바인딩이 먼저이고 비어 있으면 `process.env` 에서 읽는다. `.env*` 의 값을 모두 무시하는 것은 아니다.
-- 확인 요청 남발 방지: 결제 확인 길은 로그인 없이 누구나 부를 수 있다. 그래서 `confirm` 은 포트원 조회 API 를 부르기 전에 요청을 거른다. 결제 아이디가 `^[A-Za-z0-9_-]{1,64}$` 모양인지와 대상(결과 또는 궁합)이 저장소에 있는지를 먼저 본다. 같은 결제로 이미 열린 대상이면 포트원에 다시 묻지 않고 성공으로 끝낸다. 다른 결제가 붙어 있으면 거절한다. 거르지 않으면 임의 문자열이나 없는 대상으로 우리 API 호출 한도를 쓰게 만들 수 있다.
+- 확인 요청 남발 방지: 결제 확인 길은 로그인 없이 누구나 부를 수 있다. 그래서 `confirm` 은 포트원 조회 API 를 부르기 전에 요청을 거른다. 결제 아이디가 `^[A-Za-z0-9_-]{1,64}$` 모양인지와 대상(결과 또는 궁합)이 저장소에 있는지를 먼저 본다. 그 대상의 구매 기록에 같은 결제 아이디가 이미 있으면 포트원에 다시 묻지 않고 성공으로 끝낸다. 이 검사는 환불 시각을 보지 않는다. 환불한 행도 결제 아이디를 그대로 갖고 있어 성공으로 끝나고 리포트는 닫힌 채다. 다른 결제 아이디가 붙어 있으면 거절한다. 거르지 않으면 임의 문자열이나 없는 대상으로 우리 API 호출 한도를 쓰게 만들 수 있다.
 - 웹훅(`POST /api/payment/webhook`)이 직접 돌려주는 코드는 다섯 값이다(`processWebhookRequest`·`processWebhook`).
   - 404: 포트원 결제 설정이 아니면(개발용·막힘) 본문을 읽지 않고 돌려준다.
   - 413: 본문이 64KB 를 넘으면 서명 검증보다 먼저 돌려준다.
-  - 400: 서명이 틀렸을 때다(헤더 누락·시각 오차·서명 불일치).
+  - 400: 서명을 확인하지 못했을 때다(헤더 누락·숫자가 아닌 시각·시각 오차·웹훅 비밀 해독 실패·서명 불일치). 웹훅 비밀을 잘못 넣은 배포는 모든 웹훅이 400 이다.
   - 500: 포트원 조회가 다시 보내면 나을 실패일 때다. 포트원이 같은 웹훅을 다시 보낸다.
   - 200: 그 밖의 모든 경우다. 모르는 type·모양, 다시 보내도 소용없는 조회 실패, 확인 거절, 기록 거절, 이미 기록된 결제, 취소 처리 끝이 여기에 든다.
 - 401·403·408·429 는 웹훅이 돌려주는 코드가 아니다. 웹훅이 포트원 조회 API 를 부를 때 받는 응답이다(`RETRYABLE_STATUS`). 이 응답과 5xx·네트워크 오류가 오면 나중에 나을 수 있다고 보고 웹훅이 500 을 돌려 포트원이 다시 보내게 한다. 200 으로 넘기면 진짜 결제가 영영 열리지 않는다. 404 나 응답 모양 오류는 다시 보내도 소용없어 200 이다. 저장소 예외는 잡지 않아 Next 가 500 을 낸다.
