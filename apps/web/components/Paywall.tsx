@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 import type { Product } from "@crossfate/narrate";
 
@@ -39,6 +39,14 @@ export function Paywall({ product, targetId, action, notice, live, preview, paye
   const thousands = locale === "id" || locale === "vi" ? "de-DE" : "en-US";
 
   const sectionRef = useRef<HTMLElement>(null);
+
+  // 성별을 고르면 서버 액션이 새 결과의 `#paywall` 로 보낸다. 그 사이 loading.tsx 대기 화면이
+  // 먼저 그려지면 Next 는 해시 대상을 못 찾은 채 스크롤을 끝내 버린다. 구획이 실제로 붙은 뒤 한 번 내린다.
+  useEffect(() => {
+    if (window.location.hash !== "#paywall") return;
+    sectionRef.current?.scrollIntoView({ block: "start" });
+    sectionRef.current?.focus({ preventScroll: true });
+  }, []);
 
   return (
     <>
