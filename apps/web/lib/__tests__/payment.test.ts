@@ -378,3 +378,24 @@ describe("결제 기록 멱등", () => {
     expect(errorSpy).not.toHaveBeenCalled();
   });
 });
+
+describe("결제 기록의 동의 시각", () => {
+  // 브라우저 확인과 웹훅이 읽어 온 시각이 저장소 기록 호출에 실려야 구매 행에 남는다.
+  // 시각이 없는 쪽은 위 "결제 기록 멱등" 의 첫 테스트가 받는다. 기록 호출 인자에 동의 시각 키가 없어야 통과한다.
+  it("동의 시각을 주고 결제를 기록하면 저장소에 넘기는 결제 정보에 그 시각이 실린다", async () => {
+    const { store, calls } = fakeStore();
+
+    const r = await settlePayment(store, recordOf(), "2026-10-10T03:04:05.000Z");
+
+    expect(r).toEqual({ ok: true, status: "recorded" });
+    expect(calls).toEqual([
+      [
+        "luck-deep",
+        "abc",
+        "tx-1",
+        true,
+        { amount: 1000, paymentId: "pay-1", consentedAt: "2026-10-10T03:04:05.000Z" },
+      ],
+    ]);
+  });
+});

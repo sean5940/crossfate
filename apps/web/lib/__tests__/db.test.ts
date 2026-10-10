@@ -123,7 +123,7 @@ describe("파일 저장소", () => {
   });
 
   // 열이 생기기 전에 저장한 무료 기간 기록이 파일에 남아 있을 수 있다.
-  it("금액·결제 아이디·환불 시각이 없는 옛 구매 기록은 세 값이 비어 있고 나머지는 그대로 읽힌다", async () => {
+  it("금액·결제 아이디·환불 시각·동의 시각이 없는 옛 구매 기록은 네 값이 비어 있고 나머지는 그대로 읽힌다", async () => {
     await mkdir(DATA, { recursive: true });
     await writeFile(
       path.join(DATA, "store.json"),
@@ -145,6 +145,7 @@ describe("파일 저장소", () => {
     expect(found?.amount).toBeNull();
     expect(found?.paymentId).toBeNull();
     expect(found?.refundedAt).toBeNull();
+    expect(found?.consentedAt).toBeNull();
     expect(found?.paidAt).toBe("2026-01-01T00:00:00.000Z");
     expect(found?.settled).toBe(false);
   });
@@ -328,5 +329,93 @@ describe.each([
 
     expect(await s.markPurchaseRefunded("pay-9", "2026-10-09T01:00:00.000Z")).toBeNull();
     expect(await s.findPurchase("luck-deep", "abc")).toEqual(kept);
+  });
+});
+
+describe("D1 이관", () => {
+  // 0004 가 빠진 채 코드만 배포하면 구매 기록 insert 가 "no such column" 으로 실패한다.
+  // 시험 도구가 migrations 폴더를 이름순으로 모두 적용하므로 DB 를 만드는 것만으로 0001~0004 가 오류 없이 돈다.
+  it("이관을 처음부터 순서대로 적용한 DB 의 구매 표에 동의 시각 열이 있다", async () => {
+    const column = await sqliteD1()
+      .prepare("select name from pragma_table_info('purchases') where name = ?")
+      .bind("consented_at")
+      .first<{ name: string }>();
+
+    expect(column?.name).toBe("consented_at");
+  });
+});
+
+/**
+ * 동의 시각은 청약철회 제한을 확인했다는 증빙이라 값이 사라지거나 바뀌면 안 된다.
+ * 두 구현이 같은 약속을 지키는지 같은 테스트로 고정한다.
+ */
+describe.each([
+  ["파일 저장소", () => fileStore()],
+  ["D1 저장소", () => d1Store(sqliteD1())],
+] as const)("구매 기록의 동의 시각: %s", (_name, make) => {
+  afterEach(async () => {
+    await rm(path.join(DATA, "store.json"), { force: true });
+  });
+
+  const pay = (id: string, consentedAt?: string) => ({
+    amount: 1000,
+    paymentId: id,
+    ...(consentedAt ? { consentedAt } : {}),
+  });
+
+  it("동의 시각을 넣어 구매를 기록하면 다시 찾을 때 같은 시각이 나온다", async () => {
+    const s = make();
+    await s.recordPurchase("luck-deep", "abc", "tx-1", true, pay("pay-1", "2026-10-10T03:04:05.000Z"));
+
+    expect((await s.findPurchase("luck-deep", "abc"))?.consentedAt).toBe(
+      "2026-10-10T03:04:05.000Z",
+    );
+  });
+
+  it("동의 시각을 넣지 않고 구매를 기록하면 다시 찾을 때 동의 시각이 비어 있다", async () => {
+    const s = make();
+    await s.recordPurchase("luck-deep", "abc", "tx-1", true, pay("pay-1"));
+
+    expect((await s.findPurchase("luck-deep", "abc"))?.consentedAt).toBeNull();
+  });
+
+  // 브라우저 확인이 먼저 시각을 남긴 뒤 시각 없는 웹훅이 같은 결제를 다시 기록해도 지우면 안 된다.
+  it("동의 시각이 든 결제를 같은 결제 아이디로 동의 시각 없이 다시 기록해도 처음 시각이 그대로다", async () => {
+    const s = make();
+    await s.recordPurchase("luck-deep", "abc", "tx-1", true, pay("pay-1", "2026-10-10T03:04:05.000Z"));
+
+    const again = await s.recordPurchase("luck-deep", "abc", "tx-1", true, pay("pay-1"));
+
+    expect(again?.consentedAt).toBe("2026-10-10T03:04:05.000Z");
+    expect((await s.findPurchase("luck-deep", "abc"))?.consentedAt).toBe(
+      "2026-10-10T03:04:05.000Z",
+    );
+  });
+
+  // 무료 기간에 남긴 동의는 이 결제에 대한 동의가 아니라서 이어받지 않고 결제 쪽 값으로 바꾼다.
+  it("동의 시각이 든 무료 기간 기록 위에 다른 동의 시각이 든 결제를 기록하면 결제 쪽 시각으로 바뀐다", async () => {
+    const s = make();
+    await s.recordPurchase("luck-deep", "abc", null, false, {
+      consentedAt: "2026-09-01T00:00:00.000Z",
+    });
+
+    await s.recordPurchase("luck-deep", "abc", "tx-1", true, pay("pay-1", "2026-10-10T03:04:05.000Z"));
+
+    expect((await s.findPurchase("luck-deep", "abc"))?.consentedAt).toBe(
+      "2026-10-10T03:04:05.000Z",
+    );
+  });
+
+  // 바로 위 테스트의 짝이다. 결제 쪽에 시각이 없을 때 무료 기간의 시각을 이어받으면 이 결제와 무관한
+  // 시각이 청약철회 동의 증빙처럼 남는다. 증거가 없으면 비어 있어야 한다.
+  it("동의 시각이 든 무료 기간 기록 위에 동의 시각 없는 결제를 기록하면 무료 기간의 시각을 이어받지 않고 비어 있다", async () => {
+    const s = make();
+    await s.recordPurchase("luck-deep", "abc", null, false, {
+      consentedAt: "2026-09-01T00:00:00.000Z",
+    });
+
+    await s.recordPurchase("luck-deep", "abc", "tx-1", true, pay("pay-1"));
+
+    expect((await s.findPurchase("luck-deep", "abc"))?.consentedAt).toBeNull();
   });
 });

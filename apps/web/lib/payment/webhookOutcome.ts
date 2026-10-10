@@ -1,7 +1,7 @@
 /**
  * 웹훅 한 건을 처리하고 HTTP 응답 코드를 정한다.
  *
- * 서명 확인 → 결제 아이디 추출 → 조회 → 판정 → 기록을 잇고, 어디서 멈췄는지로
+ * 서명 확인 → 결제 아이디 추출 → 조회 → 판정 → 동의 증거 읽기 → 기록을 잇고, 어디서 멈췄는지로
  * 코드를 고른다. 취소·부분 취소 웹훅은 판정 대신 조회한 상태가 CANCELLED·PARTIAL_CANCELLED
  * 일 때만 구매 행에 환불 시각을 남긴다. 200 이 아니면 포트원이 같은 웹훅을 다시 보내므로
  * 다시 보내 주면 나을 실패만 500 이다. 조회 5xx·401·403·408·429·네트워크 실패는 이 함수가
@@ -11,6 +11,7 @@
 
 import type { Store } from "../db/types";
 import type { PaymentConfig } from "./config";
+import { readConsentedAt } from "./consent";
 import { fetchPayment } from "./portoneClient";
 import { settlePayment, type SettleStore } from "./settle";
 import { verifyPayment, type PortonePayment } from "./verify";
@@ -97,7 +98,8 @@ export async function processWebhook(input: WebhookInput): Promise<number> {
     return 200;
   }
 
-  const settled = await settlePayment(input.store, verified.record);
+  const consentedAt = await readConsentedAt(config.apiSecret, fetched.payment);
+  const settled = await settlePayment(input.store, verified.record, consentedAt);
   if (!settled.ok) {
     console.error(`[payment] 웹훅 결제 기록 거절 ${paymentId}: ${settled.code}`);
   }

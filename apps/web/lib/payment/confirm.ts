@@ -11,6 +11,7 @@ import { DEFAULT_LOCALE, findProduct, type ProductId } from "@crossfate/narrate"
 
 import type { Store } from "../db/types";
 import type { PaymentConfig } from "./config";
+import { readConsentedAt } from "./consent";
 import { fetchPayment } from "./portoneClient";
 import { settlePayment } from "./settle";
 import { verifyPayment } from "./verify";
@@ -71,7 +72,9 @@ export async function confirmPortonePayment(input: {
     return refused;
   }
 
-  const settled = await settlePayment(store, verified.record);
+  // 동의 증거는 부가 기록이라 결제 확인을 통과한 뒤에만 읽고, 못 읽어도 기록을 막지 않는다.
+  const consentedAt = await readConsentedAt(config.apiSecret, fetched.payment);
+  const settled = await settlePayment(store, verified.record, consentedAt);
   if (!settled.ok) {
     console.error(`[payment] 결제 기록 거절 ${paymentId}: ${settled.code}`);
     return refused;
