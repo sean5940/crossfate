@@ -226,6 +226,7 @@ Paywall -> 서버 액션 unlockReport
   - 정적 자산 1년 캐시와 그림 해시 — `e9df034`
   - Workers Paid 요금제와 요청당 CPU 30초 — `a3364b0`
   - 결과 화면 문구를 AI 투에서 사람과 장면으로(첫 문장 주어·금지 표현·연결어미 쉼표) — `badbfcd`. 궁합·인생 흐름·유료 리포트·안내 문구는 아직 다시 쓰지 않았다고 본문에 적혀 있다
+  - 결제대행사(PG)는 KG이니시스다(포트원 V2 `INICIS_V2` 채널, 운영자 결정 2026-10-09, payment-launch brief Q1). 토스페이먼츠 테스트 채널로 먼저 구현했지만 코드는 포트원 채널 키로만 PG 를 고른다. 이니시스는 결제창에 구매자 정보(`customer`)를 요구하므로 결제 전에 받는 단계와 처리방침 수정이 따른다. 필수값은 `~/.ai-config/references/domains/payments-kr.md`
 
 전체 ADR 목록: `docs/adr/`
 

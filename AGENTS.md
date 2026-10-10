@@ -11,6 +11,7 @@
 - 테스트는 vitest(단위)와 Playwright 스크립트(브라우저 연기 테스트)
 - 정확한 버전과 주요 라이브러리: `docs/architecture.md` 참조
 - 글로벌 스택 지식: `~/.ai-config/stacks/nextjs/`(Next.js 16 App Router 일반 규칙). 이 프로젝트가 다르게 정한 곳은 `docs/architecture.md` 2번 섹션. 화면 작업 때는 `~/.ai-config/stacks/nextjs/ui-guidelines.md` 와 `~/.ai-config/references/design-korean.md` 를 읽는다.
+- 하네스 인프라·도메인 지식: 로컬 프리뷰는 `~/.ai-config/references/infra/cloudflare-workers.md`, 결제는 `~/.ai-config/references/domains/payments-kr.md`, 사업자 표시·통신판매업 신고는 `~/.ai-config/references/domains/commerce-kr-legal.md`. 그 작업 전에 읽는다.
 
 ## 환경 설정 (clone 후)
 
