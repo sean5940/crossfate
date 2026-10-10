@@ -34,7 +34,7 @@ import { pageContext } from "@/i18n/server";
 import { defaultPayerName } from "@/lib/checkoutCustomer";
 import { BUSINESS } from "@/lib/legal";
 import { isOwner } from "@/lib/ownership";
-import { findPurchase, paymentAdapter } from "@/lib/purchase";
+import { findUnlockedPurchase, paymentAdapter } from "@/lib/purchase";
 import { receiptForOwner } from "@/lib/receipt";
 import { getMatch, getReading } from "@/lib/store";
 
@@ -73,7 +73,7 @@ export default async function MatchPage({ params }: Params) {
   );
 
   // 궁합은 점수부터 유료다(products.ts). 한 사람이 열면 같은 링크로 둘 다 본다.
-  const purchase = await findPurchase("match-deep", id);
+  const purchase = await findUnlockedPurchase("match-deep", id);
   const adapter = paymentAdapter();
 
   const header = (

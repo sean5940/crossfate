@@ -15,6 +15,7 @@ related:
   - AGENTS.md
 supersedes: null
 superseded-by: null
+issue: 30
 ---
 
 # TASK-8: Node 버전을 .nvmrc 와 engines 로 고정하고 문서의 Node 버전 TBD 를 지운다

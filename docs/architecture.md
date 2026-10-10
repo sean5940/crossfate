@@ -32,17 +32,17 @@ superseded-by: null
   - vitest 3.2.7, playwright 1.63.0(연기 테스트), sharp 0.35.4(그림 스크립트)
   - @opennextjs/cloudflare 1.20.6, wrangler 4.139.0
   - eslint 9.39.5, eslint-config-next 16.3.4
-  - Node: TBD — `.nvmrc`·`engines` 가 없어 버전이 고정돼 있지 않다. 실제로 쓰는 버전을 확인해야 한다(`@types/node` 는 20.19.43).
+  - Node 22(루트 `.nvmrc` 의 `22`, `package.json` 의 `engines.node` `>=22 <23`). Node 를 올릴 때는 이 둘과 AGENTS.md 「환경 설정」의 Node 줄을 함께 고친다. `@types/node` 는 20.19.43 이다.
 - 설계 스펙 10.1 이 적은 shadcn/ui 는 의존성에 없다.
 
 ## 2. 글로벌 기본값 오버라이드
 
-「글로벌 기본」 칸은 `~/.ai-config/stacks/nextjs/_meta.md` 의 기본 라이브러리 표다. 아래는 그 기본값이나 설계 스펙의 처음 선택에서 달라진 결정이다. ADR 문서가 없어 근거 칸에 커밋을 적는다.
+「글로벌 기본」 칸은 `~/.ai-config/stacks/nextjs/_meta.md` 의 기본 라이브러리 표다. 아래는 그 기본값이나 설계 스펙의 처음 선택에서 달라진 결정이다. ADR 이 있는 결정은 근거 칸에 ADR 을 적고 없는 결정은 커밋을 적는다.
 
 | 영역 | 글로벌 기본 | 이 프로젝트 결정 | 근거 ADR |
 |---|---|---|---|
-| 배포 대상 | 프로젝트별 결정 | Cloudflare Workers(OpenNext). 스펙 10.1 은 Vercel | 없음. 커밋 `446a2b0` |
-| 운영 DB | 프로젝트별 결정 | Cloudflare D1. 파일 → Supabase → D1 순으로 옮김 | 없음. 커밋 `c28a345`, `28c9258` |
+| 배포 대상 | 프로젝트별 결정 | Cloudflare Workers(OpenNext). 스펙 10.1 은 Vercel | [ADR-0001](adr/0001-cloudflare-workers-d1.md). 커밋 `446a2b0` |
+| 운영 DB | 프로젝트별 결정 | Cloudflare D1. 파일 → Supabase → D1 순으로 옮김 | [ADR-0001](adr/0001-cloudflare-workers-d1.md). 커밋 `c28a345`, `28c9258` |
 | 서술 문장 | 해당 없음(도메인 결정) | 판정에 따라 고른 고정 문장. 스펙 10.3 의 LLM 생성·캐시는 아직 없음 | 없음. 커밋 `65de058`, README 「아직 없는 것」 |
 | 워크스페이스 패키지 빌드 | 빌드 없이 소스를 내보내고 Turbopack 이 자동 트랜스파일(`transpilePackages` 불필요) | 같은 방식이지만 `transpilePackages` 를 적어 둔다. OpenNext 빌드 경로에서 빼도 되는지는 확인 전 | 없음. `apps/web/next.config.ts` |
 | 스타일 | Tailwind 4 `@theme` | 같음. 컴포넌트 라이브러리 없음(`app/globals.css` 토큰) | 없음 |
@@ -81,10 +81,10 @@ crossfate/
     import-type-art.mjs   유형 그림을 줄여 넣고 그림 해시를 새로 씀
     make-icons.mjs        탭 아이콘(icon.svg·favicon.ico)과 홈 화면 아이콘(apple-icon.png)을 그림
   docs/
+    adr/                  결정 기록(ADR)
     superpowers/specs/    설계 스펙(2026-09-06)
     research/             경쟁 분석(2026-09-06)
     illustration-brief.md 유형 그림 제작 안내
-  supabase/.temp/         Supabase 를 걷어낸 뒤 남은 CLI 흔적(git 추적 중, 쓰는 곳 없음)
 ```
 
 ## 4. 모듈 경계
@@ -177,7 +177,7 @@ Paywall -> 서버 액션 unlockReport
   - 브라우저가 D1 에 닿을 길이 없어 공개 열쇠·행 수준 보안이 없다. 모든 읽기·쓰기는 서버가 중개한다.
   - 바인딩 `DB`, 이름 `crossfate-db`, APAC 지역.
 - 파일(로컬 개발 전용): `apps/web/.data/store.json`(예전 `readings.json` 도 읽는다). 동시 쓰기에 맞지 않는다. 계정 없이 받아서 바로 돌려볼 수 있게 남겨 둔 길이다.
-- Supabase: `28c9258` 에서 어댑터·스키마·스크립트·의존성을 걷어냈다. `supabase/.temp/` 두 파일만 git 에 남아 있다. TBD — 지울지 정해야 한다.
+- Supabase: `28c9258` 에서 어댑터·스키마·스크립트·의존성을 걷어냈다. `supabase/.temp/` 두 파일만 git 에 남아 있었고 이것도 repo-hygiene TASK-3 에서 지웠다.
 - 캐시: OpenNext 증분 캐시(R2·KV)는 붙이지 않았다(`open-next.config.ts`).
 
 ### 4.4 화면(라우트)
@@ -206,26 +206,29 @@ Paywall -> 서버 액션 unlockReport
 - 환경 변수: `.env*` 는 전부 Worker 번들에 들어간다. 비밀은 `wrangler secret put`. 로컬 전용 값은 `.env.development.local`.
 - 방문 통계: Cloudflare Web Analytics 수동 비컨. 루트 레이아웃(`app/[locale]/layout.tsx`)이 `lib/webAnalytics.ts` 가 만든 인라인 스크립트를 싣는다. `.env.production` 의 `NEXT_PUBLIC_CF_BEACON_TOKEN` 이 비어 있으면 싣지 않는다. 토큰이 사이트 주소에 묶여 있어 브라우저 주소가 `NEXT_PUBLIC_SITE_URL` 과 같을 때만 비컨을 붙인다(로컬 프리뷰·개발 Worker 에서 CORS 오류로 연기 테스트가 깨지지 않게). 클라이언트 컴포넌트로 붙이면 서버 액션 뒤 결과 화면에서 빌드에 없는 조각 파일을 불러 404 가 났다. 대시보드의 자동 삽입은 켜지 않는다(두 번 센다). 2026-10-09 에 토큰을 채웠고 같은 날 한국 처리방침 「쿠키와 방문 통계」 절이 이 도구를 밝혔다. 그 전의 방문자 수는 대시보드의 도메인 Analytics(엣지 집계)로 본다.
 - 정적 자산 캐시(`apps/web/public/_headers`): `/_next/static/*`, `/types/*` 를 1년 immutable 로. 그림 주소에 `?v=<ART_VERSION>` 를 붙여 그림이 바뀌면 주소가 바뀐다.
-- CI: 없다(`.github/` 없음). 테스트와 배포는 로컬에서 손으로 돌린다.
+- CI: GitHub Actions(`.github/workflows/ci.yml`)가 PR 과 `main` 푸시마다 `test`·`typecheck`·`lint` 를 돌린다. 연기 테스트와 `next build` 는 돌리지 않고 로컬에서 손으로 돌린다. 운영 배포(`cf:deploy`)도 CI 가 하지 않는다. 사용자 승인 뒤에 로컬에서 부른다.
 - Workers 요금제와 CPU 한도: Workers Paid. `wrangler.jsonc` 에 `limits.cpu_ms: 30000` 을 둔다(`a3364b0`). 무료 요금제의 요청당 10ms 로는 페이지(약 300ms)와 공유 이미지(0.8~3초)가 한도를 넘어 503 이 났다. 무료 계정이면 이 설정 때문에 배포가 거절되므로 유료 적용 여부를 확인하는 구실도 한다.
 
 ## 5. 핵심 ADR 인덱스
 
-- ADR 문서는 아직 없다. 아래는 커밋 본문과 설계 스펙에 기록된 결정이다. ADR 로 옮길 후보.
+- ADR 다섯 편이 `docs/adr/` 에 있다. 뒤집으면 큰 비용이 드는 결정만 옮겼다(범위는 repo-hygiene 에픽 brief 의 Q2 권고).
+  - [ADR-0001: 배포는 Cloudflare Workers(OpenNext)로 하고 저장은 D1 로 한다](adr/0001-cloudflare-workers-d1.md) — 근거 커밋 `446a2b0` `28c9258` `c28a345` `a3364b0`
+  - [ADR-0002: 결과와 궁합 주소에 생년월일을 넣지 않는다](adr/0002-result-url-without-birthdate.md) — 근거 커밋 `0650c87` `473086a`
+  - [ADR-0003: 교차 비교는 화면의 접힘 안에만 둔다](adr/0003-cross-comparison-in-fold.md) — 근거 커밋 `8c3b7fe` `f2d789f`
+  - [ADR-0004: 약관은 나라 × 언어 판으로 따로 쓴다](adr/0004-legal-by-country-and-language.md) — 근거 커밋 `39344f6` `33b2e83` `ba495b0` `473086a`
+  - [ADR-0005: 영역은 성격 → 애정 → 직업 → 재물 → 시기 순서로 늘어놓는다](adr/0005-domain-order.md) — 근거 커밋 `d51bdaf` `5a55c3d` `8c3b7fe`
+- 아래는 ADR 로 옮기지 않은 결정이다. 커밋 본문과 설계 스펙에 기록돼 있다.
   - 교차 판정 5단계, 갈림을 다수보다 먼저 평가 — `ec03e1d`, 스펙 5.5
   - 엔진은 축을 모르고 축은 화면을 모른다 — `c03e4dc`
-  - 결과 주소에 생년월일을 넣지 않고 개인 결과는 noindex — `0650c87`, 스펙 8
-  - 교차 비교는 접힘 안으로, 화면은 운세 서비스 형태로 — `8c3b7fe`, `f2d789f`
   - 성별을 선택 입력으로 받아 대운 계산 — `5964849`, 스펙 4.0
   - 음력은 변환표 대신 계산 — `fbc7420`, 스펙 15
   - 결제 어댑터는 결제한 척하지 않는다 — `b0f023d`, 스펙 18
   - 궁합을 점수부터 1,000원 유료로(운영자 결정, 2026-09-25) — `3ac6a72`, `packages/narrate/src/products.ts`
-  - 배포를 Vercel 에서 Cloudflare Workers 로 — `446a2b0`
-  - DB 를 Supabase 에서 D1 로 — `28c9258`
   - `.env` 에 비밀을 두지 않는다 — `e1f2bad`
   - 정적 자산 1년 캐시와 그림 해시 — `e9df034`
   - Workers Paid 요금제와 요청당 CPU 30초 — `a3364b0`
   - 결과 화면 문구를 AI 투에서 사람과 장면으로(첫 문장 주어·금지 표현·연결어미 쉼표) — `badbfcd`. 궁합·인생 흐름·유료 리포트·안내 문구는 아직 다시 쓰지 않았다고 본문에 적혀 있다
+  - 결제대행사(PG)는 KG이니시스다(포트원 V2 `INICIS_V2` 채널, 운영자 결정 2026-10-09, payment-launch brief Q1). 토스페이먼츠 테스트 채널로 먼저 구현했지만 코드는 포트원 채널 키로만 PG 를 고른다. 이니시스는 결제창에 구매자 정보(`customer`)를 요구하므로 결제 전에 받는 단계와 처리방침 수정이 따른다. 필수값은 `~/.ai-config/references/domains/payments-kr.md`
 
 전체 ADR 목록: `docs/adr/`
 
@@ -238,7 +241,7 @@ Paywall -> 서버 액션 unlockReport
 - `README.md` 「유료 상품」·「설계 요약」은 "개인 결과와 궁합은 통째로 무료", "연인 궁합 상세 1,000원"이라고 적었다. `3ac6a72` 뒤로 궁합은 점수부터 유료다.
 - `README.md` 의 "단위 테스트 171개", "브라우저 흐름 54개"는 옛 숫자다. 테스트 파일의 `it(` 줄을 세면 180 줄(`badbfcd` 기준), `scripts/smoke.mjs` 에서 `check(` 를 부르는 줄은 60 곳이다(함수 정의 한 줄 제외). `3ac6a72` 본문은 61개 통과라고 적었다. 테스트를 실제로 돌려 센 개수는 아니다.
 - `README.md` 는 `node scripts/smoke.mjs http://localhost:3000` 을 적었는데 스크립트 기본값은 `http://localhost:4310` 이다. 루트 `pnpm smoke` 는 주소 없이 부르므로 4310 을 본다.
-- 설계 스펙(`docs/superpowers/specs/2026-09-06-crossfate-design.md`)의 10.1 스택(Supabase·Vercel·Claude 서술·shadcn/ui), 10.4 데이터 모델(`narratives`·`invites` 표), 18 가격(1,900원·4,900원), 19 미해결(Supabase 연결)이 지금 코드와 다르다. TBD — 스펙이 시점 박제인지 살아있는 문서인지 정해야 한다.
+- 설계 스펙(`docs/superpowers/specs/2026-09-06-crossfate-design.md`)의 10.1 스택(Supabase·Vercel·Claude 서술·shadcn/ui), 10.4 데이터 모델(`narratives`·`invites` 표), 18 가격(1,900원·4,900원), 19 미해결(Supabase 연결)이 지금 코드와 다르다. 스펙은 시점 박제다(frontmatter `status: superseded` / `superseded-by: docs/architecture.md`). 본문을 고치지 않고 지금 동작은 이 문서가 맞다.
 
 ### 근거
 

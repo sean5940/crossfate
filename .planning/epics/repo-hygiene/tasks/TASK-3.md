@@ -15,6 +15,7 @@ related:
   - docs/adr/0000-template.md
 supersedes: null
 superseded-by: null
+issue: 17
 ---
 
 # TASK-3: 핵심 결정을 docs/adr 로 옮기고 supabase 잔재를 지운다

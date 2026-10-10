@@ -64,8 +64,10 @@ export interface LifeChapter {
  *
  * 설명은 쓰는 곳마다 따로 둔다. 인생의 네 구간, 열 해 단위 흐름, 올해가
  * 한 화면에 이어서 나오는데 같은 십신이 자주 겹친다. 같은 문단이 두세 번
- * 나오지 않게 한다. 네 구간과 열 해 단위는 어린 시절에도 걸리므로 월급이나
- * 회의처럼 어른에게만 맞는 장면을 쓰지 않는다.
+ * 나오지 않게 한다. 네 구간은 숫자 나이 없이 단계 이름만 쓰고 어린 시절에도
+ * 걸리므로 월급이나 회의처럼 어른에게만 맞는 장면을 쓰지 않는다. 열 해 단위는
+ * 구간의 끝 나이가 13 미만이면 학교·가족·친구 장면의 어린 구간 제목과 설명을
+ * 따로 쓴다.
  *
  * 문장은 언어별 locales/<언어>/fortune.json 에 있다.
  */
@@ -77,6 +79,10 @@ interface StageMeaning {
   decade: string;
   /** 올해에 쓰는 설명. 제목 뒤에 이어 붙는다. */
   year: string;
+  /** 어린 구간의 열 해 단위 제목. 없으면 headline. */
+  childHeadline?: string;
+  /** 어린 구간의 열 해 단위 설명. 없으면 decade. */
+  childCopy?: string;
 }
 
 function meaningOf(tenGod: string, locale: Locale): StageMeaning {
@@ -137,10 +143,23 @@ export interface LuckChapter {
 }
 
 /**
+ * 구간의 끝 나이가 이 값 미만이면 어린 구간이다. toAge 가 끝 나이를 포함하므로
+ * 3~12세 구간까지 어린 구간이고 4~13세부터는 어른 구간이다.
+ */
+export const CHILD_CHAPTER_BEFORE_AGE = 13;
+
+export function isChildChapter(toAge: number): boolean {
+  return toAge < CHILD_CHAPTER_BEFORE_AGE;
+}
+
+/**
  * 대운을 읽을 수 있는 형태로 옮긴다.
  *
  * 성별을 받지 못했으면 빈 배열이다. 진행 방향을 정할 수 없어 계산 자체가
  * 성립하지 않는다.
+ *
+ * 어린 구간은 제목과 설명을 어린 구간용 문장으로 고른다. 같은 십신이 앞
+ * 구간에 있으면 어린 구간 문장보다 반복 문장이 먼저다.
  */
 export function luckChapters(readings: AllReadings, locale: Locale): LuckChapter[] {
   const t = pack(locale).fortune;
@@ -151,13 +170,14 @@ export function luckChapters(readings: AllReadings, locale: Locale): LuckChapter
 
   return luck.map((p, i) => {
     const meaning = meaningOf(p.tenGod, locale);
+    const child = isChildChapter(p.toAge);
     const prev = lastBefore(luck, i);
     const earlier = luck[prev];
     return {
       fromAge: p.fromAge,
       toAge: p.toAge,
       current: p.fromAge === nowFrom,
-      headline: meaning.headline,
+      headline: child ? (meaning.childHeadline ?? meaning.headline) : meaning.headline,
       copy: earlier
         ? repeatCopy(
             fmt(t.ageRange, { from: earlier.fromAge, to: earlier.toAge }),
@@ -165,7 +185,9 @@ export function luckChapters(readings: AllReadings, locale: Locale): LuckChapter
             t.spanDecade,
             locale,
           )
-        : meaning.decade,
+        : child
+          ? (meaning.childCopy ?? meaning.decade)
+          : meaning.decade,
     };
   });
 }

@@ -13,6 +13,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+issue: 20
 ---
 
 # TASK-2: 궁합 근거를 펼치면 축 코드 대신 항목 이름이 나온다

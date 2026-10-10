@@ -86,7 +86,7 @@ export function MatchCard({ item, t }: { item: MatchNarrative; t: UiMessages }) 
                     {s.score > 0 ? `+${s.score}` : s.score}
                   </span>
                 </div>
-                <p className="mt-0.5 pl-[78px] text-[10px] text-[var(--color-muted)]/60">
+                <p className="mt-0.5 pl-[78px] text-[10px] break-keep text-[var(--color-muted)]/60">
                   {s.basis}
                 </p>
               </div>
