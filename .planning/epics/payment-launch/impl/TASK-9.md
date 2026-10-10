@@ -290,7 +290,7 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
-| 1 | | | | |
+| 1 | V1 충족 · static `grep -n "charge()" docs/architecture.md` 출력 없음(0건). `prepare`·`confirm`·`recordPurchase`·`/api/payment/webhook` 네 낱말이 4.2 구간(115~195행) 안 164~189행에 모두 있음<br>V2(이 batch 구간) 충족 · static 새 구간 백틱 파일 경로 16개를 `test -e` 로 확인해 없는 것 0건. 15개는 `test -e` 종료 코드 0이고 대괄호 경로 하나(`apps/web/app/api/payment/return/[locale]/[productId]/[targetId]/route.ts`)는 Bash 가 거부해 Glob 으로 실재 확인. `/result/{id}`·`/api/payment/webhook` 같은 주소와 `@portone/browser-sdk/v2`(`apps/web/package.json` 의존성에서 확인)는 파일 경로가 아니라 뺌<br>V3·V4 는 이 batch 몫이 아님<br>래퍼 `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base f66f0ab` green (`GATE_VERIFY_RESULT=green checks=5 sha=d0bb4ef`, install·test·typecheck·lint·build 모두 ok) | skip: 코드 파일을 고치지 않는 문서 task 이고 export 변경이 없다(`docs/architecture.md` 만 수정). 이 worktree 에서는 graphify MCP 도 hook 이 막는다 | 판별자는 V1 의 `charge()` 문자열이다. 기준 커밋에서 `git grep -n "charge()" f66f0ab -- docs/architecture.md` 가 160행에서 1건(red). 고친 뒤 `grep -n "charge()" docs/architecture.md` 는 0건(green) | 테스트: 미작성 — 코드를 고치지 않는 문서 task 라 결함 종류 다섯(경계값·단위 변환·판정 순서·null 빈값·화면 동작)을 새로 쓰거나 고치지 않음. 확인은 일회성 `grep`·`test -e` (판정 요약 5)<br>테스트 이름: 제목 0개 대조, 걸린 것 없음 (테스트 파일 없음)<br>케이스 판단: 시나리오 0개 = 케이스 0개<br>주석 문체: 직역·의인화·자리 0건 (새 4.2 구간을 §1 점검표로 훑어 연결어미 뒤 쉼표 2곳을 고쳤고 한자 문자는 0건) |
 | 2 | | | | |
 | 3 | | | | |
 | 4 | | | | |

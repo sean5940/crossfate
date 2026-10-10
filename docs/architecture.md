@@ -3,7 +3,7 @@
 doc-type: project-architecture
 template-version: project-architecture/v1.0
 created: 2026-09-25
-last-reviewed: 2026-09-25
+last-reviewed: 2026-10-10
 status: active
 project: crossfate
 stack: nextjs
@@ -155,12 +155,39 @@ saveReading (lib/store.ts -> lib/db)   무작위 아이디 발급, 입력(JSON)�
 유료 열기:
 
 ```
-Paywall -> 서버 액션 unlockReport
-   findProduct -> isUnlocked 면 revalidatePath 만
-   -> paymentAdapter().charge()   지금은 devAdapter: 돈을 받지 않음, live=false
-   -> recordPurchase(productId, targetId, transactionId=null, settled=false)
-   -> revalidatePath("/")
+Paywall (components/Paywall.tsx) -> CheckoutForm (components/premium/CheckoutForm.tsx)
+   확인 칸을 체크하고 보내면 서버 액션 unlockReport (app/actions.ts)
+   -> unlockCore (lib/unlock.ts)
+        상품·대상 없음 -> badProduct / 확인 칸 없음 -> needConsent
+        서버 시각 consentedAt 을 한 번 읽음
+        대상 없음 -> badProduct / 이미 열렸으면(isUnlocked) 여기서 끝
+        -> paymentAdapter().prepare(...)   (lib/purchase.ts)
+             개발용  { mode: "instant" } -> confirm -> recordPurchase(productId, targetId, null, settled=false, ...)
+             포트원  { mode: "window", checkout } -> 브라우저가 PortOne.requestPayment 로 결제창을 연다
+             거절    { ok: false } -> payUnavailable   (막힘 어댑터이거나 환불한 대상)
+결제창을 거친 뒤 (포트원)
+   PC      브라우저가 서버 액션 confirmPayment (app/actions.ts) 를 부름 -> confirm
+   모바일  포트원이 redirectUrl 로 돌려보냄: GET /api/payment/return/{locale}/{productId}/{targetId} -> confirm -> 303 이동
+   브라우저와 따로  포트원이 POST /api/payment/webhook (confirm 을 거치지 않음)
+                    -> 서명 검증 -> 결제 조회 -> verifyPayment -> settlePayment -> recordPurchase
+confirm (lib/payment/confirm.ts)
+   요청 거르기 -> fetchPayment (포트원 조회 API) -> verifyPayment -> readConsentedAt -> settlePayment -> recordPurchase
 ```
+
+- 결제는 두 단계다. 결제 어댑터(`apps/web/lib/purchase.ts` 의 `PaymentAdapter`)의 `prepare` 는 결제창을 열지 바로 열지 알려 준다. `confirm` 은 결제가 이뤄졌는지 서버가 확인해 `recordPurchase` 로 구매를 남긴다.
+- 어댑터는 포트원·개발용·막힘 셋이고 `paymentAdapter()` 가 `apps/web/lib/payment/env.ts` 의 `readPaymentConfig` 로 설정을 읽어 고른다. 막힘 어댑터는 `live` 가 참이라 화면이 결제창 방식으로 그려지고 `prepare` 가 모든 요청을 거절한다. 어떤 설정이 막힘이 되는지는 4.6 에 있다.
+- 개발용 어댑터는 돈을 받지 않는다. `prepare` 가 `{ mode: "instant" }` 를 돌려주면 `unlockCore` 가 바로 `confirm` 을 불러 `settled` 를 거짓으로 남긴다. `live` 가 거짓이면 결제 화면(`apps/web/components/Paywall.tsx`)이 `devNotice` 문구로 결제가 아님을 밝히고 구매자 정보 칸은 그리지 않는다.
+- 서버 액션 `unlockReport` 는 `apps/web/app/actions.ts` 에 있고 폼에서 `locale`·`productId`·`targetId`·`consent` 만 읽는다. 판정은 `apps/web/lib/unlock.ts` 의 `unlockCore` 가 한다. 확인 칸이 없으면 거절하고 서버 시각 `consentedAt` 을 그 직후 한 번 읽는다. 폼이 보낸 시각은 쓰지 않는다. 대상이 없으면 거절하고 이미 열린 대상이면 어댑터를 부르지 않고 끝낸다.
+- 개발용은 `consentedAt` 을 `confirm` 에 직접 넘기고 포트원은 서명해 결제창 값에 싣는다. 포트원 `prepare` 는 `crypto.randomUUID()` 로 만든 결제 아이디와 `checkout` 값(상점 id·채널 키·주문명·금액·`customData`)을 돌려준다. `customData` 에는 상품과 대상이 실리고 동의 시각이 있으면 시각과 서명도 실린다. 서명은 `apps/web/lib/payment/consent.ts` 가 만들며 설명은 4.6 에 있다.
+- 환불한 행은 결제 아이디를 그대로 갖고 있어 새 결제가 기록되지 않는다. 그래서 `prepare` 는 환불한 대상이면 개발용·포트원 모두 결제창을 열지 않고 거절한다.
+- 브라우저는 `apps/web/components/premium/CheckoutForm.tsx` 에서 `@portone/browser-sdk/v2` 의 `requestPayment` 로 결제창을 연다. 통화는 `KRW` 이고 모바일 결제창은 `redirectUrl` 로 모바일 복귀 주소를 받는다.
+- 구매자 이름·휴대폰·이메일 입력 칸 세 개(`PayerField`)에는 `name` 속성이 없어 서버 액션 폼에 실리지 않는다. 값은 `requestPayment` 의 `customer` 인자로만 포트원에 간다. `recordPurchase` 에 넘기는 결제 정보도 금액·결제 아이디·동의 시각뿐이다. 서버는 구매자 정보를 저장하지도 로그에 남기지도 않는다.
+- PC 에서는 결제창 응답을 받은 브라우저가 서버 액션 `confirmPayment`(`apps/web/app/actions.ts`)를 불러 어댑터의 `confirm` 으로 확인한다.
+- 모바일 복귀 라우트(`apps/web/app/api/payment/return/[locale]/[productId]/[targetId]/route.ts`)는 켜지 않은 언어나 모르는 상품이면 404 를 낸다. `code` 쿼리가 있거나 `paymentId` 가 없거나 어댑터가 개발용(`live` 거짓)이면 확인하지 않는다. 이때는 `?pay=failed` 를 붙여 `/result/{id}` 나 `/match/{id}` 로 303 이동한다. 그 밖에는 `confirm` 을 부른다. 성공하면 `?pay=failed` 가 없는 주소로, 실패하면 붙은 주소로 303 이동한다.
+- `confirm`(`apps/web/lib/payment/confirm.ts`)은 포트원을 부르기 전에 결제 아이디 모양과 대상 존재와 이미 열린 대상을 먼저 거른다. 그다음 `fetchPayment`(`apps/web/lib/payment/portoneClient.ts`)로 포트원 조회 API 에서 결제를 받고 `verifyPayment`(`apps/web/lib/payment/verify.ts`)가 대조한다. 대조 항목은 결제 아이디, 상태 `PAID`, `customData` 의 상품·대상이 요청과 같은지, 채널 종류와 키, 통화 `KRW`, 금액이다. 금액은 총액과 실제 낸 금액이 둘 다 상품 가격이고 취소 금액이 0 이어야 통과한다. 브라우저가 보낸 금액과 상태는 믿지 않는다.
+- 통과한 결제는 `settlePayment`(`apps/web/lib/payment/settle.ts`)가 `recordPurchase` 로 한 번만 남긴다. 기록에 넣을 동의 시각은 앞서 `readConsentedAt` 이 결제에 실린 서명을 확인하고 읽는다. 저장소 계약은 4.3 에 있다.
+- 웹훅 `/api/payment/webhook`(`apps/web/app/api/payment/webhook/route.ts`)은 브라우저가 돌아오지 못한 결제도 기록한다. `confirm` 은 거치지 않는다. 서명을 확인하고 결제를 조회한 뒤 같은 `verifyPayment` 와 `settlePayment` 로 `recordPurchase` 에 남긴다. 기대하는 상품·대상이 없어 `customData` 에서 읽는다. 취소·부분 취소 웹훅은 조회한 상태가 맞으면 구매 행에 환불 시각을 남긴다(`apps/web/lib/payment/webhookOutcome.ts`). 응답 코드와 서명 규칙은 4.6 에 있다.
+- 결제가 끝난 기록에는 계약 내용 구획(`apps/web/components/premium/PurchaseReceipt.tsx`)이 보인다. 줄은 `receiptFields`(`apps/web/lib/receipt.ts`)가 만든다. 상호·상품·금액·결제 시각(한국 시각)·거래번호(결제 아이디)·제공 방법·철회 조건·문의처이고 인쇄할 수 있다. `settled` 가 참이고 결제 아이디와 금액이 있고 환불 시각이 없는 기록에만 만든다. 보이는 사람은 결과를 만든 브라우저(소유자)뿐이다. 궁합은 두 결과 가운데 한쪽이라도 만든 브라우저에 보인다. 소유자 판정은 4.6 에 있다.
 
 공유 이미지: `app/{result,match}/[id]/opengraph-image.tsx` 가 `next/og`(Satori)로 그린다. 유형 그림은 `shareArtSrc` 가 자기 주소의 `/types/<이름>.jpg?v=<해시>` 를 fetch 해 data URL 로 넣고, 못 가져오면 문양으로 물러선다. 열지 않은 궁합은 점수 자리를 "??" 로 둔다.
 
