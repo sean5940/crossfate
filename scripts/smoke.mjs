@@ -237,6 +237,19 @@ try {
   check("궁합 화면에 체계 이름이 드러나지 않는다",
     !/수비학|서양 점성술|체계 합의|체계 갈림/.test(matchBody));
 
+  // 점수 근거 줄은 접힘 안에 있다. 접힘을 모두 연 글에서 "C4 -2 대 -1" 같은
+  // 축 아이디 대신 "필요한 거리 -2 대 -1" 처럼 항목 이름이 나오는지 본다.
+  // 근거 줄이 하나도 안 보이면 접힘이 안 열린 것이라 통과로 치지 않는다.
+  await page.evaluate(() => {
+    document.querySelectorAll("details").forEach((d) => { d.open = true; });
+  });
+  const matchOpened = await page.locator("body").innerText();
+  const evidenceShown = /[가-힣] -?\d 대 -?\d/.test(matchOpened);
+  const leakedAxisId = (matchOpened.match(/[A-E][1-4] -?\d.{0,20}/) ?? [])[0] ?? "";
+  check("궁합 근거를 펼쳐도 축 아이디가 나오지 않는다",
+    evidenceShown && leakedAxisId === "",
+    leakedAxisId || (evidenceShown ? "" : "근거 줄이 보이지 않는다"));
+
   console.log("\n[6-2] 공유 이미지");
   // 공유 이미지는 Satori 가 그리는데, 규칙에 어긋나면(자식이 여럿인 상자에
   // display 가 없다거나 읽지 못하는 그림 형식을 넘기면) 화면은 멀쩡하고
