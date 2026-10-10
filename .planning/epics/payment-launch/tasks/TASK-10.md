@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-10-09
 last-reviewed: 2026-10-09
-status: todo
+status: done
 epic-key: payment-launch
 task-id: TASK-10
 deps: [TASK-5]
@@ -14,6 +14,7 @@ related:
   - scripts/smoke.mjs
 supersedes: null
 superseded-by: null
+issue: 32
 ---
 
 # TASK-10: 연기 테스트가 포트원 결제 모드를 알아보고 결제 단계를 건너뛴다 (우선순위 낮음)

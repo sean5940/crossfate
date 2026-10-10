@@ -74,6 +74,7 @@
     "female": "Perempuan",
     "genderNone": "Tidak ingin menyebutkan",
     "genderNote": "Di Saju, alur peruntungan per sepuluh tahun bergerak berlawanan arah untuk laki-laki dan perempuan. Kalau tidak diisi, bagian itu dilewati.",
+    "genderReportNote": "Laporan detail (alur peruntungan per sepuluh tahun) baru bisa dibuka setelah jenis kelamin dipilih. Kalau belum dipilih sekarang, jenis kelamin bisa dipilih nanti di layar hasil pada browser ini.",
     "calendar": "Kalender",
     "solar": "Masehi",
     "lunar": "Imlek (lunar)",
@@ -383,7 +384,10 @@
     "notOwner": "Hasil ini tidak dibuat di browser ini, jadi tidak bisa dihapus dari sini. Kirim permintaan ke email kontak yang tercantum di Kebijakan Privasi.",
     "deleteConfirm": "Beri tanda bahwa kamu sudah memahami penghapusan tidak bisa dibatalkan.",
     "payFailed": "Kami belum bisa memastikan pembayaranmu. Kalau sudah terpotong tetapi laporan tidak terbuka, kabari kami lewat email kontak.",
-    "payUnavailable": "Saat ini pembayaran belum bisa dilakukan. Coba lagi beberapa saat lagi."
+    "payUnavailable": "Saat ini pembayaran belum bisa dilakukan. Coba lagi beberapa saat lagi.",
+    "notOwnerPick": "Hasil ini tidak dibuat di browser ini, jadi jenis kelamin tidak bisa dipilih dari sini. Masukkan tanggal lahir untuk membuat hasil baru.",
+    "badGender": "Pilih jenis kelamin laki-laki atau perempuan.",
+    "readingGone": "Hasil tidak ditemukan. Mungkin sudah dihapus."
   },
   "purchase": {
     "devNotice": "Metode pembayaran belum terhubung. Untuk sementara, kami membukanya tanpa biaya."
@@ -394,6 +398,11 @@
     "confirm": "Aku paham ini tidak bisa dibatalkan.",
     "submit": "Hapus hasil",
     "pending": "Menghapus"
+  },
+  "genderPick": {
+    "title": "Pilih jenis kelamin dulu",
+    "lead": "Alur peruntungan per sepuluh tahun dihitung dengan arah yang berbeda menurut jenis kelamin, jadi perhitungannya butuh jenis kelamin. Setelah dipilih, hasil baru dibuat dari tanggal lahir yang sama dan laporan detail bisa dibuka di sana.",
+    "note": "Hasil yang sedang dilihat dan tautannya tetap ada. Tanggal lahir tidak perlu dimasukkan lagi."
   },
   "notFound": {
     "title": "Halaman yang kamu cari tidak ada",
