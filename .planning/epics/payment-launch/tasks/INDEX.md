@@ -42,7 +42,7 @@ python3 ~/.ai-config/scripts/task_index_sync.py verify payment-launch   # 어긋
 | [TASK-6](./TASK-6.md) | 운영 준비를 마치고 실제 1,000원 결제부터 취소까지 한 번 통과한다 (사람 게이트) | blocked | TASK-3, TASK-4, TASK-5, TASK-7 | 5 |
 | [TASK-7](./TASK-7.md) | 포트원 취소 웹훅을 받으면 구매 기록에 환불이 남고 이중 결제는 운영자가 알아채고 취소할 수 있다 | done | TASK-4 | 4 |
 | [TASK-8](./TASK-8.md) | Node 버전을 .nvmrc 와 engines 로 고정하고 문서의 Node 버전 TBD 를 지운다 | done | _N/A_ | 3 |
-| [TASK-9](./TASK-9.md) | 결제 흐름·저장소·개발 서버·결제 보안 정책을 살아있는 문서에 맞춰 고친다 | blocked | TASK-3, TASK-4, TASK-7 | 4 |
+| [TASK-9](./TASK-9.md) | 결제 흐름·저장소·개발 서버·결제 보안 정책을 살아있는 문서에 맞춰 고친다 | todo | TASK-3, TASK-4, TASK-7 | 4 |
 | [TASK-10](./TASK-10.md) | 연기 테스트가 포트원 결제 모드를 알아보고 결제 단계를 건너뛴다 (우선순위 낮음) | done | TASK-5 | 3 |
 | [TASK-11](./TASK-11.md) | 결제 확인 칸을 체크한 시각을 구매 행에 남겨 청약철회 동의 증빙으로 쓴다 (우선순위 낮음) | done | TASK-7 | 3 |
 | [TASK-12](./TASK-12.md) | 성별을 고르지 않은 결과에서도 상세 리포트로 가는 길을 열고 입력 폼에서 미리 알린다 | done | _N/A_ | 4 |
