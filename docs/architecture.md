@@ -257,6 +257,19 @@ confirm (lib/payment/confirm.ts)
   - 비밀값은 `wrangler secret put <이름> --env dev` 로 개발 서버에만 넣는다. 이름은 `PORTONE_API_SECRET`·`PORTONE_WEBHOOK_SECRET`·`PORTONE_STORE_ID`·`PORTONE_CHANNEL_KEY`·`PORTONE_CHANNEL_TYPE` 과 `OWNER_SECRET` 이다. 테스트 채널 결제를 받으려면 `PORTONE_CHANNEL_TYPE` 을 `TEST` 로 둔다. 채널 종류가 다르면 결제 확인에서 거절한다. `OWNER_SECRET` 이 없으면 결과 지우기 버튼과 계약 내용 줄이 보이지 않는다.
   - noindex: 요청 호스트가 `crossfate.app`·`www.crossfate.app` 이 아니면 Worker(`apps/web/worker.ts`)가 응답에 `X-Robots-Tag: noindex, nofollow` 를 붙인다(`apps/web/lib/hostPolicy.ts` 의 `noindexOffProduction`). 정적 자산 응답은 Worker 를 거치지 않아 이 헤더가 붙지 않는다.
 
+#### 환불 운영
+
+환불과 결제 대조는 `scripts/ops/` 의 스크립트 둘이 맡는다. 여기에는 요약만 적는다. 사용법과 운영 절차와 종료 코드는 각 스크립트 머리말에 있다.
+
+- `scripts/ops/refund.mjs` 는 결제 아이디 하나로 포트원 결제를 전액 취소하고 D1 구매 행의 `refunded_at` 에 시각을 남긴다. 그러면 `apps/web/lib/purchase.ts` 의 `isUnlocked` 가 거짓이 되어 리포트가 다시 잠긴다. 실행 흐름은 `scripts/ops/refund-run.mjs` 에 있고 포트원 호출과 wrangler 로 부르는 D1 은 `scripts/ops/refund-adapters.mjs` 에 있다.
+- 기본은 dry-run 이다. 포트원 결제와 D1 행을 읽기만 하고 계획(결제 아이디·금액·대상·채널 종류·바뀔 D1 행)을 출력한다. `--execute` 를 붙여야 바뀐다. `--local` 또는 `--remote` 는 꼭 주고 개발 서버 D1 은 `--env dev` 를 더한다. 포트원 API 비밀은 환경 변수 `PORTONE_API_SECRET` 으로 받고 인자로 받지 않는다.
+- `--orphan` 은 D1 에 행이 없는 이중 결제를 포트원 쪽만 취소한다. D1 에 그 결제 아이디의 행이 있으면 거절한다.
+- 종료 코드와 부분 완료(취소 접수만 됐거나 취소 뒤 D1 기록이 안 된 경우) 처리는 `scripts/ops/refund.mjs` 머리말을 본다.
+- 포트원 콘솔처럼 스크립트 밖에서 취소해도 취소 웹훅이 같은 기록을 남긴다(4.6).
+- `scripts/ops/reconcile-payments.mjs` 는 포트원에는 결제 완료인데 D1 에 없는 결제를 찾아 보여 준다. 읽기 전용이라 취소하지 않고 D1 도 바꾸지 않는다. `--from` 이 필수이고 `--until` 을 생략하면 현재보다 10분 앞이다. 결제 직후 아직 확인하지 않은 결제를 이중 결제로 오인하지 않으려는 것이다.
+- 대조 출력에서 같은 대상에 기록된 다른 결제가 있으면 이중 결제로 보이고 없으면 결제만 되고 리포트가 안 열린 건일 수 있다. 출력에는 `scripts/ops/refund.mjs` 에 `--orphan` 을 붙인 취소 명령 예시가 들어간다.
+- 에이전트는 사용자 승인 없이 환불 스크립트를 `--remote --execute` 로 돌리지 않고 대조 스크립트를 `--remote` 로 돌리지 않는다. 두 스크립트 머리말에 같은 규칙이 있다.
+
 ### 4.6 결제 보안 정책
 
 결제 방식을 고르는 규칙과 확인 요청·웹훅이 지키는 규칙이다. 지금 코드의 동작을 적었고 문장이 코드와 다르면 코드가 맞다.
