@@ -5,9 +5,12 @@
  * 실제 브라우저를 띄워 사람이 하는 것과 같은 순서로 눌러본다.
  *
  * 사용법: node scripts/smoke.mjs [베이스URL]
+ * 결제창 방식(포트원) 화면이면 결제창을 여는 단계만 SKIP 으로 나오고 합계에 건너뜀 개수가 붙는다.
+ * 결제 버튼 앞까지 보이는 가격·고지·입력 칸 검사는 두 방식 모두에서 돈다.
  */
 
 import { chromium } from "playwright";
+import { detectPaymentMode, formatSkipLine, paidStepPlan, skipResult, summarizeResults } from "./smoke-lib.mjs";
 
 const BASE = process.argv[2] ?? "http://localhost:4310";
 
@@ -15,6 +18,62 @@ const results = [];
 function check(name, ok, detail = "") {
   results.push({ name, ok, detail });
   console.log(`  ${ok ? "통과" : "실패"}  ${name}${detail ? ` — ${detail}` : ""}`);
+}
+
+/**
+ * 돌릴 수 없어 건너뛴 단계를 남긴다. 건너뛴 항목은 실패로 세지 않는다.
+ */
+function skip(name, detail) {
+  results.push(skipResult(name, detail));
+  console.log(formatSkipLine(name, detail));
+}
+
+/**
+ * 지금 화면의 결제 방식을 알아본다. 알아볼 수 없으면 실패를 남긴다.
+ * 결제 버튼 앞의 검사는 방식과 상관없이 돌고 결제창을 여는 단계만 shouldOpenCheckout 이 가른다.
+ */
+async function readPaymentMode(page, label) {
+  const mode = detectPaymentMode(await page.locator("main").innerHTML());
+  if (paidStepPlan(mode).record === "fail") {
+    check(`${label}: 결제 화면 방식을 알아본다`, false, "개발용 화면인지 결제창 방식 화면인지 알 수 없음");
+  }
+  return mode;
+}
+
+/**
+ * 결제 버튼 바로 앞이 결제 방식에 맞게 나오는지 본다. 값을 넣거나 버튼을 누르지 않는다.
+ * 개발용 화면은 결제 수단이 없다는 것을 밝혀야 하고 결제창 방식 화면은
+ * 결제창에 넘길 구매자 이름·휴대폰 번호·이메일 칸과 결제 버튼을 보여야 한다.
+ * 방식을 알아보지 못한 화면은 readPaymentMode 가 이미 실패를 남겼으니 넘어간다.
+ */
+async function checkCheckoutArea(page, label, mode) {
+  const main = page.locator("main");
+  if (mode === "dev") {
+    check(`${label}: 결제 수단이 없다는 것을 밝힌다`,
+      (await main.innerText()).includes("아직 결제 수단이 연결되지 않았습니다"));
+  }
+  if (mode === "portone") {
+    const visible = [];
+    for (const id of ["payer-name", "payer-phone", "payer-email"]) {
+      visible.push(await main.locator(`#${id}`).isVisible());
+    }
+    visible.push(await main.getByRole("button", { name: "결제하고 열어보기", exact: true }).isVisible());
+    // 실패하면 이름·휴대폰·이메일·버튼 순으로 보였는지 적는다.
+    const ok = visible.every(Boolean);
+    check(`${label}: 구매자 이름·휴대폰 번호·이메일 칸과 결제 버튼이 보인다`,
+      ok, ok ? "" : visible.join(" "));
+  }
+}
+
+/**
+ * 결제창을 여는 단계를 돌릴지 정한다. 결제창 방식 화면이면 그 단계만 건너뛴 사실을 남긴다.
+ */
+function shouldOpenCheckout(mode, label) {
+  const plan = paidStepPlan(mode);
+  if (plan.record === "skip") {
+    skip(label, "결제창을 열어야 하는 단계라 건너뜀 (포트원 설정이 일부 빠진 배포도 같은 화면이니 설정은 따로 확인)");
+  }
+  return plan.run;
 }
 
 /**
@@ -201,42 +260,46 @@ try {
 
   check("궁합도 한 항목을 미리보기로 보여 준다", lockedMatch.includes("미리보기"));
 
-  // 결제 수단이 없는 동안에는 돈을 받지 않고 연다. 취소·환불 안내 확인 칸을 먼저 체크한다.
-  await page.locator('input[name="consent"]').check();
-  await page.getByRole("button", { name: /궁합 열어보기|결제하고 열어보기|여는 중/ }).click();
-  await page.getByText("두 사람의 결").waitFor({ timeout: 15000 });
+  const matchMode = await readPaymentMode(page, "궁합 열기");
+  await checkCheckoutArea(page, "궁합", matchMode);
+  if (shouldOpenCheckout(matchMode, "궁합 열기")) {
+    // 결제 수단이 없는 동안에는 돈을 받지 않고 연다. 취소·환불 안내 확인 칸을 먼저 체크한다.
+    await page.locator('input[name="consent"]').check();
+    await page.getByRole("button", { name: /궁합 열어보기|결제하고 열어보기|여는 중/ }).click();
+    await page.getByText("두 사람의 결").waitFor({ timeout: 15000 });
 
-  const matchBody = await page.locator("body").innerText();
-  check("두 사람 이름이 나온다",
-    matchBody.includes("지민") && matchBody.includes("현우"));
-  check("궁합 점수와 등급이 나온다",
-    /\d{2}\s*점/.test(matchBody) && /사이/.test(matchBody));
-  // 총평은 "매와 사자는 ~ 사이예요."로 시작한다. 예전의 "~의 만남입니다"는
-  // 모든 궁합에 똑같이 붙어 찍어낸 티가 나서 걷어냈다.
-  check("총평이 나온다",
-    /사이예요\./.test(matchBody) && !matchBody.includes("만남입니다"));
-  // 유형 이름이 조합식에서 고유 이름으로 바뀌어 낱말로는 찾을 수 없다.
-  // 두 사람 카드가 실제로 그려졌는지로 확인한다.
-  check("두 사람 각각의 결이 나온다",
-    matchBody.includes("두 사람의 결") &&
-      (await page.locator("main section a, main section div").filter({ hasText: "지민" }).count()) > 0);
-  // 카드 제목은 축 이름("기질 결합") 대신 생활어로 나온다.
-  check("궁합 여섯 가지가 모두 나온다",
-    ["누가 앞장서는지", "쉬는 날 보내는 법", "속마음 꺼내는 법",
-      "연락과 거리", "돈 쓰는 기준", "각자 바쁜 시기"]
-      .every((s) => matchBody.includes(s)));
-  check("같을수록 좋은 것과 다를수록 좋은 것을 구분해 보여준다",
-    matchBody.includes("같을수록 좋은 것") && matchBody.includes("다를수록 좋은 것"));
-  check("관계 조언이 나온다", matchBody.includes("오래 가려면"));
-  // 생년월일을 다시 넣으면 새 궁합이라 다시 결제해야 한다. 산 궁합을 다시 여는
-  // 길은 이 주소뿐이므로 공유 칸이 있고, 그 이유를 밝혀야 한다.
-  check("연 궁합에 공유 칸과 링크 저장 안내가 있다",
-    matchBody.includes("궁합 결과 공유하기") && matchBody.includes("다시 결제해야 해요") &&
-      (await page.getByRole("button", { name: "링크 복사" }).count()) === 1);
+    const matchBody = await page.locator("body").innerText();
+    check("두 사람 이름이 나온다",
+      matchBody.includes("지민") && matchBody.includes("현우"));
+    check("궁합 점수와 등급이 나온다",
+      /\d{2}\s*점/.test(matchBody) && /사이/.test(matchBody));
+    // 총평은 "매와 사자는 ~ 사이예요."로 시작한다. 예전의 "~의 만남입니다"는
+    // 모든 궁합에 똑같이 붙어 찍어낸 티가 나서 걷어냈다.
+    check("총평이 나온다",
+      /사이예요\./.test(matchBody) && !matchBody.includes("만남입니다"));
+    // 유형 이름이 조합식에서 고유 이름으로 바뀌어 낱말로는 찾을 수 없다.
+    // 두 사람 카드가 실제로 그려졌는지로 확인한다.
+    check("두 사람 각각의 결이 나온다",
+      matchBody.includes("두 사람의 결") &&
+        (await page.locator("main section a, main section div").filter({ hasText: "지민" }).count()) > 0);
+    // 카드 제목은 축 이름("기질 결합") 대신 생활어로 나온다.
+    check("궁합 여섯 가지가 모두 나온다",
+      ["누가 앞장서는지", "쉬는 날 보내는 법", "속마음 꺼내는 법",
+        "연락과 거리", "돈 쓰는 기준", "각자 바쁜 시기"]
+        .every((s) => matchBody.includes(s)));
+    check("같을수록 좋은 것과 다를수록 좋은 것을 구분해 보여준다",
+      matchBody.includes("같을수록 좋은 것") && matchBody.includes("다를수록 좋은 것"));
+    check("관계 조언이 나온다", matchBody.includes("오래 가려면"));
+    // 생년월일을 다시 넣으면 새 궁합이라 다시 결제해야 한다. 산 궁합을 다시 여는
+    // 길은 이 주소뿐이므로 공유 칸이 있고, 그 이유를 밝혀야 한다.
+    check("연 궁합에 공유 칸과 링크 저장 안내가 있다",
+      matchBody.includes("궁합 결과 공유하기") && matchBody.includes("다시 결제해야 해요") &&
+        (await page.getByRole("button", { name: "링크 복사" }).count()) === 1);
 
-  // 궁합에서도 체계 이야기는 접힘 안에만 있어야 한다.
-  check("궁합 화면에 체계 이름이 드러나지 않는다",
-    !/수비학|서양 점성술|체계 합의|체계 갈림/.test(matchBody));
+    // 궁합에서도 체계 이야기는 접힘 안에만 있어야 한다.
+    check("궁합 화면에 체계 이름이 드러나지 않는다",
+      !/수비학|서양 점성술|체계 합의|체계 갈림/.test(matchBody));
+  }
 
   // 점수 근거 줄은 접힘 안에 있다. 접힘을 모두 연 글에서 "C4 -2 대 -1" 같은
   // 축 아이디 대신 "필요한 거리 -2 대 -1" 처럼 항목 이름이 나오는지 본다.
@@ -396,6 +459,9 @@ try {
 
   console.log("\n[8-4] 유료 리포트");
   await page.goto(resultUrl, { waitUntil: "networkidle" });
+  // 결제 버튼 앞까지는 결제창 방식 화면에서도 같은 가격·고지가 보여야 한다.
+  // 결제창을 여는 단계(버튼을 누른 뒤)만 방식에 따라 건너뛴다.
+  const reportMode = await readPaymentMode(page, "유료 리포트");
   const locked = await page.locator("main").innerText();
   check("무료 결과 뒤에 상세 리포트를 안내한다",
     locked.includes("인생 흐름 상세 리포트") && locked.includes("1,000원"));
@@ -410,31 +476,33 @@ try {
   const openButton = page.getByRole("button", { name: /리포트 열어보기|결제하고 열어보기|여는 중/ });
   check("확인 칸을 체크하기 전에는 열 수 없다", await openButton.isDisabled());
   await page.locator('input[name="consent"]').check();
-  // 결제 수단이 없는 동안 그 사실을 숨기지 않는다.
-  check("결제 수단이 없다는 것을 밝힌다",
-    locked.includes("아직 결제 수단이 연결되지 않았습니다"));
+  check("확인 칸을 체크하면 열 수 있다", await openButton.isEnabled());
+  // 결제 수단이 없는 동안 그 사실을 숨기지 않는다. 결제창 방식이면 구매자 정보 칸을 본다.
+  await checkCheckoutArea(page, "유료 리포트", reportMode);
 
-  // 여는 순간 서버가 상세를 계산한다. 이때도 계산 중 화면이 떠야 한다.
-  // 로컬에서는 너무 빨리 끝나 놓치므로 이 한 번만 요청을 1.5초 늦춘다.
-  const slowUnlock = async (route) => {
-    if (route.request().method() === "POST") await new Promise((r) => setTimeout(r, 1500));
-    await route.continue();
-  };
-  await page.route("**/result/**", slowUnlock);
-  await page.getByRole("button", { name: /리포트 열어보기|결제하고 열어보기|여는 중/ }).click();
-  const unlocking = page.locator('[role="status"][aria-busy="true"]');
-  await unlocking.waitFor({ state: "visible", timeout: 3000 }).catch(() => {});
-  check("리포트를 여는 동안 계산 중 화면이 뜬다", await unlocking.isVisible(),
-    (await unlocking.isVisible()) ? (await unlocking.innerText()).split("\n")[0] : "안 보임");
-  await settled(page);
-  await page.unroute("**/result/**", slowUnlock);
-  await page.waitForTimeout(1000);
-  const unlockedReport = await page.locator("main").innerText();
-  check("열면 구간별 상세가 나온다",
-    unlockedReport.includes("10년 단위 흐름 상세") &&
-      unlockedReport.includes("이 구간에 할 것"));
-  check("돈을 받지 않았음을 리포트에도 남긴다",
-    unlockedReport.includes("돈을 받지 않았습니다"));
+  if (shouldOpenCheckout(reportMode, "유료 리포트 열기")) {
+    // 여는 순간 서버가 상세를 계산한다. 이때도 계산 중 화면이 떠야 한다.
+    // 로컬에서는 너무 빨리 끝나 놓치므로 이 한 번만 요청을 1.5초 늦춘다.
+    const slowUnlock = async (route) => {
+      if (route.request().method() === "POST") await new Promise((r) => setTimeout(r, 1500));
+      await route.continue();
+    };
+    await page.route("**/result/**", slowUnlock);
+    await page.getByRole("button", { name: /리포트 열어보기|결제하고 열어보기|여는 중/ }).click();
+    const unlocking = page.locator('[role="status"][aria-busy="true"]');
+    await unlocking.waitFor({ state: "visible", timeout: 3000 }).catch(() => {});
+    check("리포트를 여는 동안 계산 중 화면이 뜬다", await unlocking.isVisible(),
+      (await unlocking.isVisible()) ? (await unlocking.innerText()).split("\n")[0] : "안 보임");
+    await settled(page);
+    await page.unroute("**/result/**", slowUnlock);
+    await page.waitForTimeout(1000);
+    const unlockedReport = await page.locator("main").innerText();
+    check("열면 구간별 상세가 나온다",
+      unlockedReport.includes("10년 단위 흐름 상세") &&
+        unlockedReport.includes("이 구간에 할 것"));
+    check("돈을 받지 않았음을 리포트에도 남긴다",
+      unlockedReport.includes("돈을 받지 않았습니다"));
+  }
 
   console.log("\n[8-5] 약관과 정책");
   for (const [slug, title] of [
@@ -571,6 +639,6 @@ try {
   await browser.close();
 }
 
-const failed = results.filter((r) => !r.ok);
-console.log(`\n${results.length - failed.length}/${results.length} 통과`);
-process.exit(failed.length === 0 ? 0 : 1);
+const summary = summarizeResults(results);
+console.log(`\n${summary.line}`);
+process.exit(summary.exitCode);
