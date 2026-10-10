@@ -248,6 +248,32 @@ confirm (lib/payment/confirm.ts)
 - CI: GitHub Actions(`.github/workflows/ci.yml`)가 PR 과 `main` 푸시마다 `test`·`typecheck`·`lint` 를 돌린다. 연기 테스트와 `next build` 는 돌리지 않고 로컬에서 손으로 돌린다. 운영 배포(`cf:deploy`)도 CI 가 하지 않는다. 사용자 승인 뒤에 로컬에서 부른다.
 - Workers 요금제와 CPU 한도: Workers Paid. `wrangler.jsonc` 에 `limits.cpu_ms: 30000` 을 둔다(`a3364b0`). 무료 요금제의 요청당 10ms 로는 페이지(약 300ms)와 공유 이미지(0.8~3초)가 한도를 넘어 503 이 났다. 무료 계정이면 이 설정 때문에 배포가 거절되므로 유료 적용 여부를 확인하는 구실도 한다.
 
+### 4.6 결제 보안 정책
+
+결제 방식을 고르는 규칙과 확인 요청·웹훅이 지키는 규칙이다. 지금 코드의 동작을 적었고 문장이 코드와 다르면 코드가 맞다.
+
+- 포트원 값 네 개(`PORTONE_API_SECRET`·`PORTONE_WEBHOOK_SECRET`·`PORTONE_STORE_ID`·`PORTONE_CHANNEL_KEY`)가 모두 있어야 포트원 결제다(`resolvePaymentConfig`). 빈 문자열은 없는 값으로 본다. `PORTONE_CHANNEL_TYPE` 이 정확히 `TEST` 일 때만 테스트 채널이고 그 밖의 값(소문자 `test` 포함)은 `LIVE` 다. 결제 확인은 이 채널 종류와 채널 키가 같은 결제만 받는다.
+- 기본은 fail-closed 다. 값이 없거나 모자라면 열지 않고 막는다. 일부만 있으면 `PAYMENT_MODE=dev` 가 있어도 막는다. 네 값이 모두 있으면 `PAYMENT_MODE=dev` 가 있어도 포트원 결제다.
+- 값이 하나도 없을 때 개발용(돈을 받지 않고 열어 줌)으로 가는 경우는 둘뿐이다. 하나는 Worker 밖(로컬 `next dev`)이다. 다른 하나는 Worker 바인딩에 정확히 `PAYMENT_MODE=dev` 를 둔 때다. `DEV` 나 빈 값은 개발용으로 가지 않는다. 그 밖에는 비밀을 빠뜨린 배포로 보고 막는다. 운영이나 개발 서버에서 리포트가 공짜로 열리지 않게 하려는 규칙이다.
+- 막은 동안 `prepare` 는 모든 요청을 거절하고 `confirm` 은 다시 시도할 수 없는 거절을 낸다. 웹훅은 본문을 읽지 않고 404 를 돌려준다.
+- `PAYMENT_MODE` 는 Worker 안에서 바인딩 값만 읽는다(`pickPaymentEnv`). `.env.production` 은 빌드 때 번들에 구워져 `process.env` 로 들어오므로 거기에 잘못 섞인 값이 운영을 개발용으로 열면 안 되기 때문이다. 포트원 값 다섯 개(필수 네 개와 `PORTONE_CHANNEL_TYPE`)는 다르다. 바인딩이 먼저이고 비어 있으면 `process.env` 에서 읽는다. `.env*` 의 값을 모두 무시하는 것은 아니다.
+- 확인 요청 남발 방지: 결제 확인 길은 로그인 없이 누구나 부를 수 있다. 그래서 `confirm` 은 포트원 조회 API 를 부르기 전에 요청을 거른다. 결제 아이디가 `^[A-Za-z0-9_-]{1,64}$` 모양인지와 대상(결과 또는 궁합)이 저장소에 있는지를 먼저 본다. 같은 결제로 이미 열린 대상이면 포트원에 다시 묻지 않고 성공으로 끝낸다. 다른 결제가 붙어 있으면 거절한다. 거르지 않으면 임의 문자열이나 없는 대상으로 우리 API 호출 한도를 쓰게 만들 수 있다.
+- 웹훅(`POST /api/payment/webhook`)이 직접 돌려주는 코드는 다섯 값이다(`processWebhookRequest`·`processWebhook`).
+  - 404: 포트원 결제 설정이 아니면(개발용·막힘) 본문을 읽지 않고 돌려준다.
+  - 413: 본문이 64KB 를 넘으면 서명 검증보다 먼저 돌려준다.
+  - 400: 서명이 틀렸을 때다(헤더 누락·시각 오차·서명 불일치).
+  - 500: 포트원 조회가 다시 보내면 나을 실패일 때다. 포트원이 같은 웹훅을 다시 보낸다.
+  - 200: 그 밖의 모든 경우다. 모르는 type·모양, 다시 보내도 소용없는 조회 실패, 확인 거절, 기록 거절, 이미 기록된 결제, 취소 처리 끝이 여기에 든다.
+- 401·403·408·429 는 웹훅이 돌려주는 코드가 아니다. 웹훅이 포트원 조회 API 를 부를 때 받는 응답이다(`RETRYABLE_STATUS`). 이 응답과 5xx·네트워크 오류가 오면 나중에 나을 수 있다고 보고 웹훅이 500 을 돌려 포트원이 다시 보내게 한다. 200 으로 넘기면 진짜 결제가 영영 열리지 않는다. 404 나 응답 모양 오류는 다시 보내도 소용없어 200 이다. 저장소 예외는 잡지 않아 Next 가 500 을 낸다.
+- 웹훅 서명은 Standard Webhooks 규격(`webhook-id`·`webhook-timestamp`·`webhook-signature` 헤더)이다. `{id}.{timestamp}.{본문 원문}` 을 HMAC-SHA256 으로 검증하고 시각 오차가 300초를 넘으면 거부한다. 키는 `whsec_` 뒤 base64 를 해독한 값이다. 서명 헤더에 `v1,<base64>` 가 공백으로 여럿 이어져 있으면 하나만 맞아도 통과한다.
+- 웹훅 본문 상한은 `WEBHOOK_BODY_LIMIT = 64 * 1024`, 곧 64KB(65,536바이트)다. `Content-Length` 를 먼저 보고 읽는 동안에도 센다. 헤더를 속이거나 조각으로 보내도 한도를 넘는 순간 읽기를 멈춘다. 서명 검증은 본문 전체를 HMAC 에 넣으므로 크기를 먼저 막지 않으면 서명 없는 요청이 메모리와 CPU 를 쓰게 된다. 본문은 믿지 않고 결제 아이디만 쓴다. 정본은 서버가 조회한 결제다.
+- 취소 웹훅(`Transaction.Cancelled`·`Transaction.PartialCancelled`)은 조회한 상태가 `CANCELLED`·`PARTIAL_CANCELLED` 일 때만 `markPurchaseRefunded` 를 부른다. 웹훅 본문의 상태는 믿지 않는다. 환불 시각은 포트원이 취소한 때가 아니라 웹훅을 처리한 때다. 구매 행이 없으면 재시도하지 않고 200 에 경고 로그만 남긴다. 이중 결제를 `--orphan` 으로 취소한 때와 결제 확인 직후 취소가 끼어들어 취소 웹훅이 구매 행보다 먼저 온 때가 이 경우다. 뒤의 경우는 환불 시각이 빠진다. 부분 취소도 환불로 기록하고 경고 로그를 남긴다. 이것은 지금 코드의 동작이다.
+- `duplicate_payment` 는 `settlePayment` 의 결과 코드다(4.3). 이 코드로 거절할 때 서버 로그에 남기는 한 줄은 결제·상품·대상 아이디 세 개만 싣고 구매자 정보는 싣지 않는다. 포트원에는 결제 완료인데 D1 에 없는 결제는 `scripts/ops/reconcile-payments.mjs`(읽기 전용)로 찾는다. 사용법은 4.5 의 환불 운영 소절에 있다.
+- 동의 시각은 서버가 잡아 HMAC-SHA256 으로 서명하고 결제창 `customData` 에 싣는다. 키는 포트원 API 비밀이다. 메시지에는 용도 접두사와 결제 아이디·상품·대상·동의 시각이 들어 있어 한 결제의 증거를 다른 결제나 대상에 옮겨 붙일 수 없다. 기록하는 쪽(브라우저 확인·모바일 복귀·웹훅)이 포트원에서 조회한 결제에서 서명을 확인한 뒤 읽는다. 읽지 못해도 결제 확인은 막지 않고 증거만 비운다. 서명값과 비밀은 로그에 싣지 않는다.
+- 계약 내용 줄은 결과를 만든 브라우저에만 보인다. 소유자 판정은 결과 아이디에 대한 HMAC-SHA256 서명 쿠키다. 배포한 Worker 에서 `OWNER_SECRET` 이 없으면 쿠키를 주지 않아 판정이 늘 거짓이고 계약 내용 줄이 보이지 않는다.
+
+근거: `apps/web/lib/payment/config.ts`, `apps/web/lib/payment/env.ts`, `apps/web/lib/purchase.ts`, `apps/web/lib/payment/confirm.ts`, `apps/web/lib/payment/verify.ts`, `apps/web/lib/payment/portoneClient.ts`, `apps/web/lib/payment/webhook.ts`, `apps/web/lib/payment/webhookOutcome.ts`, `apps/web/lib/payment/settle.ts`, `apps/web/lib/payment/consent.ts`, `apps/web/lib/receipt.ts`, `apps/web/lib/ownership.ts`, `apps/web/lib/__tests__/paymentConfig.test.ts`, `apps/web/lib/__tests__/paymentWebhookBody.test.ts`, `apps/web/.env.example`, `scripts/ops/reconcile-payments.mjs`.
+
 ## 5. 핵심 ADR 인덱스
 
 - ADR 다섯 편이 `docs/adr/` 에 있다. 뒤집으면 큰 비용이 드는 결정만 옮겼다(범위는 repo-hygiene 에픽 brief 의 Q2 권고).
