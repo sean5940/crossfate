@@ -14,6 +14,7 @@ related:
   - docs/research/legal/kr-and-global.md
 supersedes: null
 superseded-by: null
+issue: 23
 ---
 
 # TASK-1: 사업자 정보를 넣으면 모든 화면 아래에 사업자 정보와 공정위 조회 링크가 나온다

@@ -15,6 +15,7 @@ related:
   - AGENTS.md
 supersedes: null
 superseded-by: null
+issue: 31
 ---
 
 # TASK-9: 결제 흐름·저장소·개발 서버·결제 보안 정책을 살아있는 문서에 맞춰 고친다

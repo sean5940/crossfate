@@ -14,6 +14,7 @@ related:
   - d1/schema.sql
 supersedes: null
 superseded-by: null
+issue: 24
 ---
 
 # TASK-2: D1 표 변경을 이관 파일로 운영에 반영하고 구매 기록에 금액·결제 아이디·환불 열을 더한다

@@ -17,6 +17,7 @@ related:
   - apps/web/components/Paywall.tsx
 supersedes: null
 superseded-by: null
+issue: 34
 ---
 
 # TASK-12: 성별을 고르지 않은 결과에서도 상세 리포트로 가는 길을 열고 입력 폼에서 미리 알린다

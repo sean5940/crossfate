@@ -17,6 +17,7 @@ related:
   - apps/web/lib/receipt.ts
 supersedes: null
 superseded-by: null
+issue: 27
 ---
 
 # TASK-5: 약관·처리방침·환불 정책을 실결제 기준으로 고치고 바뀌기 7일 전부터 첫 화면에 알린다

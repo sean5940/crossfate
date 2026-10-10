@@ -17,6 +17,7 @@ related:
   - apps/web/lib/db/types.ts
 supersedes: null
 superseded-by: null
+issue: 26
 ---
 
 # TASK-4: 운영자가 환불 스크립트를 돌리면 결제가 취소되고 구매 기록에 환불이 남으며 환불한 리포트는 다시 잠긴다

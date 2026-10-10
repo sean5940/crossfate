@@ -14,6 +14,7 @@ related:
   - apps/web/lib/purchase.ts
 supersedes: null
 superseded-by: null
+issue: 25
 ---
 
 # TASK-3: 결제하기를 누르면 포트원 결제창이 열리고 결제가 확인되면 리포트와 계약 내용 화면이 나온다
