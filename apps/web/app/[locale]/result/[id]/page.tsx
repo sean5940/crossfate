@@ -27,6 +27,7 @@ import {
   StatBoard,
 } from "@/components/FortunePanels";
 import { DeleteReading } from "@/components/DeleteReading";
+import { GenderPick } from "@/components/GenderPick";
 import { Paywall } from "@/components/Paywall";
 import { BirthPlaceRow } from "@/components/place/BirthPlaceRow";
 import { LuckChapterCard } from "@/components/premium/LuckChapterCard";
@@ -35,6 +36,7 @@ import { ShareBar } from "@/components/ShareBar";
 import { localePath } from "@/i18n/config";
 import { pageContext } from "@/i18n/server";
 import { defaultPayerName } from "@/lib/checkoutCustomer";
+import { genderPickView } from "@/lib/genderPick";
 import { BUSINESS } from "@/lib/legal";
 import { findUnlockedPurchase, paymentAdapter } from "@/lib/purchase";
 import { receiptForOwner } from "@/lib/receipt";
@@ -71,6 +73,12 @@ export default async function ResultPage({ params }: Params) {
   const adapter = paymentAdapter();
   // 계약 내용 줄과 지우기 버튼은 결과를 만든 브라우저에만 보인다.
   const owner = await isOwner(id);
+  // 결제 구획을 그릴지, 결과를 만든 브라우저에 성별부터 받을지 정한다.
+  const view = genderPickView({
+    hasLuckReport: luckReport !== null,
+    hasGender: stored.input.gender !== undefined,
+    owner,
+  });
 
   // 성격, 애정, 직업, 재물 순으로 놓고 시기는 인생 흐름 뒤에 붙인다.
   const ordered = ["A", "C", "D", "B"]
@@ -147,7 +155,8 @@ export default async function ResultPage({ params }: Params) {
 
       {/* 열 해 흐름을 계산할 수 있을 때만 상세 리포트를 판다. 성별을 받지
           못했으면 팔 물건 자체가 없다. */}
-      {luckReport &&
+      {view === "paywall" &&
+        luckReport &&
         (unlocked ? (
           <LuckReportView
             report={luckReport}
@@ -176,6 +185,11 @@ export default async function ResultPage({ params }: Params) {
             }
           />
         ))}
+
+      {/* 성별 없이 만든 결과는 결제 구획 대신 성별부터 받는다. 결과를 만든 브라우저에만 보인다. */}
+      {view === "pick" && (
+        <GenderPick readingId={id} product={products(locale)["luck-deep"]} t={ui.genderPick} />
+      )}
 
       {/* 계산 근거는 맨 뒤에 접어둔다. 신뢰를 위한 것이지 읽을거리가 아니다. */}
       <details className="mt-12">

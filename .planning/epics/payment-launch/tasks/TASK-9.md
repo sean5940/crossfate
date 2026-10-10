@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-10-09
 last-reviewed: 2026-10-09
-status: todo
+status: blocked
 epic-key: payment-launch
 task-id: TASK-9
 deps: [TASK-3, TASK-4, TASK-7]
@@ -15,6 +15,7 @@ related:
   - AGENTS.md
 supersedes: null
 superseded-by: null
+issue: 31
 ---
 
 # TASK-9: 결제 흐름·저장소·개발 서버·결제 보안 정책을 살아있는 문서에 맞춰 고친다
@@ -53,3 +54,9 @@ superseded-by: null
 
 - 이 task 는 TASK-6(운영 배포) 전에 끝나는 것이 낫지만 deps 로 걸지는 않았다. 운영에 0003 이 적용됐는지는 문서에 쓸 때 TASK-6 의 상태를 보고 적는다.
 - 살아있는 문서라 in-place 갱신한다. `/document-release` 가 하던 일과 같으므로 그 스킬의 정합성 점검 절차(ADR 충돌 시 멈추고 보고)를 따른다.
+
+### blocked 사유 (2026-10-10)
+
+멈춘 이유: 워커가 사람 판단이 필요하다고 멈췄다 (`needs_human`)
+재개 조건: 워커 로그·PR 본문에 남긴 질문의 답을 정한 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=needs_human · 워커가 적은 이유: 미머지 선행이 두 묶음이라 base 를 하나로 정하지 못함: TASK-4(PR #8)·TASK-7(PR #12) 스택과 task 명세가 착수 전 머지를 요구한 repo-hygiene PR #1·PR #4 스택이 모두 열려 있고, PR #4 가 같은 `docs/architecture.md` 4.3·5절과 `AGENTS.md` 를 고침 · 세션 8cb94e6f-5a29-4397-ba25-d1a102d31e4b · 기록: ultra_run_one (2026-10-10)

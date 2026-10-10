@@ -1,0 +1,24 @@
+{
+  "_note": "이슈 트래킹 설정. 계약: ~/.ai-config/references/its/_contract.md · github 어댑터: ~/.ai-config/references/its/github.md. task 상태의 원본은 task frontmatter 이고 이슈·프로젝트 Status 는 그것을 따라간다. PR 머지 뒤 Done 은 프로젝트 자동 규칙이 옮긴다.",
+  "version": 1,
+  "provider": "github",
+  "github": {
+    "repo": "sean5940/crossfate",
+    "account": "sean5940",
+    "default_branch": "main",
+    "labels": { "epic": "epic", "blocked": "blocked" },
+    "project": {
+      "owner": "sean5940",
+      "number": 2,
+      "status_field": "Status",
+      "status_map": {
+        "backlog": "Backlog",
+        "ready": "Ready",
+        "in_progress": "In progress",
+        "blocked": "Blocked",
+        "done": "In review"
+      },
+      "fields": { "priority": null, "size": null, "estimate": null, "iteration": null }
+    }
+  }
+}

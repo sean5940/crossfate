@@ -15,6 +15,7 @@ related:
   - docs/architecture.md
 supersedes: null
 superseded-by: null
+issue: 15
 ---
 
 # TASK-1: Node 버전을 고정하고 문서의 TBD 값(Node·린트·프리뷰 주소)을 채운다
