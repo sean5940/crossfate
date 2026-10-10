@@ -74,6 +74,7 @@
     "female": "Nữ",
     "genderNone": "Không muốn nêu",
     "genderNote": "Trong Tứ Trụ, dòng vận đổi theo từng chặng mười năm đi theo chiều ngược nhau ở nam và nữ. Nếu không nêu, phần đó sẽ được bỏ qua.",
+    "genderReportNote": "Cần chọn giới tính thì mới mở được báo cáo chi tiết (dòng vận đổi theo từng chặng mười năm). Nếu chưa chọn bây giờ, bạn vẫn có thể chọn sau trên màn hình kết quả ở trình duyệt này.",
     "calendar": "Lịch",
     "solar": "Dương lịch",
     "lunar": "Âm lịch",
@@ -383,7 +384,10 @@
     "notOwner": "Kết quả này không được tạo trên trình duyệt này nên không thể xóa tại đây. Hãy gửi yêu cầu qua email liên hệ ghi trong Chính sách quyền riêng tư.",
     "deleteConfirm": "Hãy đánh dấu xác nhận rằng bạn hiểu đã xóa thì không khôi phục được.",
     "payFailed": "Chúng tôi chưa xác nhận được thanh toán của bạn. Nếu đã bị trừ tiền mà báo cáo không mở, hãy báo cho chúng tôi qua email liên hệ.",
-    "payUnavailable": "Hiện chưa thể thanh toán. Hãy thử lại sau ít phút."
+    "payUnavailable": "Hiện chưa thể thanh toán. Hãy thử lại sau ít phút.",
+    "notOwnerPick": "Kết quả này không được tạo trên trình duyệt này nên không thể chọn giới tính tại đây. Hãy nhập ngày sinh để tạo kết quả mới.",
+    "badGender": "Hãy chọn giới tính là nam hoặc nữ.",
+    "readingGone": "Không tìm thấy kết quả này. Có thể kết quả đã bị xóa."
   },
   "purchase": {
     "devNotice": "Chưa kết nối phương thức thanh toán. Hiện tại chúng tôi mở miễn phí, không thu tiền."
@@ -394,6 +398,11 @@
     "confirm": "Tôi hiểu rằng không thể khôi phục.",
     "submit": "Xóa kết quả",
     "pending": "Đang xóa"
+  },
+  "genderPick": {
+    "title": "Hãy chọn giới tính trước",
+    "lead": "Dòng vận đổi theo từng chặng mười năm được đếm theo chiều khác nhau tùy giới tính, nên cần có giới tính mới tính được. Khi bạn chọn, một kết quả mới sẽ được tạo từ cùng ngày sinh và bạn có thể mở báo cáo chi tiết ở đó.",
+    "note": "Kết quả bạn đang xem và link của nó vẫn được giữ nguyên. Bạn không cần nhập lại ngày sinh."
   },
   "notFound": {
     "title": "Không tìm thấy trang bạn cần",

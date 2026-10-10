@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-10-09
 last-reviewed: 2026-10-09
-status: todo
+status: done
 epic-key: payment-launch
 task-id: TASK-11
 deps: [TASK-7]
@@ -15,6 +15,7 @@ related:
   - apps/web/app/actions.ts
 supersedes: null
 superseded-by: null
+issue: 33
 ---
 
 # TASK-11: 결제 확인 칸을 체크한 시각을 구매 행에 남겨 청약철회 동의 증빙으로 쓴다 (우선순위 낮음)

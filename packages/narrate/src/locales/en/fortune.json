@@ -4,61 +4,81 @@
       "headline": "You decide on your own and own the outcome.",
       "life": "You end up choosing your own path with your own hands. Even when people offer to help, you often end up doing it yourself.",
       "decade": "You meet plenty of people, but the final call is always yours. Wait for someone else to decide for you, and time just slips by.",
-      "year": "Trust your own judgment over other people's opinions. If there's a decision you've been putting off, settle it this year."
+      "year": "Trust your own judgment over other people's opinions. If there's a decision you've been putting off, settle it this year.",
+      "childHeadline": "You step up and say you'll do your own things yourself.",
+      "childCopy": "You get stubborn about packing your own bag and tying your own shoelaces. If someone tries to do it for you, it actually upsets you."
     },
     "겁재": {
       "headline": "There's always a rival right beside you.",
       "life": "You grow up surrounded by people much like you, constantly being compared. Hating to lose makes you try all the harder.",
       "decade": "You often clash with people going after the same spot. Money goes out as fast as it comes in, so little stays in your hands.",
-      "year": "This year, protecting what's yours matters more than winning. If someone asks to borrow money, think it over one more time."
+      "year": "This year, protecting what's yours matters more than winning. If someone asks to borrow money, think it over one more time.",
+      "childHeadline": "You keep competing with a sibling or a seatmate.",
+      "childCopy": "Fights over snacks and toys happen a lot. Not wanting to lose makes you try even harder, so you often feel like you're being compared."
     },
     "식신": {
       "headline": "You get credit for what you make.",
       "life": "You're recognized naturally just by doing what you love. It's an easygoing time when even eating and playing feel good.",
       "decade": "What you make with your own hands turns directly into recognition. With some breathing room in your mind, people gather around on their own.",
-      "year": "Put out the thing you've been wanting to try this year. Showing it early beats polishing it to perfection."
+      "year": "Put out the thing you've been wanting to try this year. Showing it early beats polishing it to perfection.",
+      "childHeadline": "Show off what you made and you get applause.",
+      "childCopy": "Bring in a drawing or something you built and both your teacher and your parents are delighted. Friends who ask you to play naturally grow in number."
     },
     "상관": {
       "headline": "The old way of doing things starts to feel stifling.",
       "life": "Set rules feel confining, so you keep looking for another route. To others you can come across as stubborn.",
       "decade": "Your talents really stand out, but you and the people above you keep talking past each other. Biting your tongue is the hardest thing in this stretch.",
-      "year": "If there's something new you want to start, this is a good year for it. Think twice before you speak to anyone above you."
+      "year": "If there's something new you want to start, this is a good year for it. Think twice before you speak to anyone above you.",
+      "childHeadline": "You keep asking why it has to be that way.",
+      "childCopy": "You tilt your head at set rules and come up with a way of your own. Talking back to your teacher or parents sometimes gets you scolded."
     },
     "정재": {
       "headline": "Steady effort piles up.",
       "life": "Being diligent is your biggest strength in this stretch. The things you keep doing quietly add up.",
       "decade": "Days go by much alike, without big events. It isn't flashy, but this is when the foundation of your life gets built.",
-      "year": "Rather than starting something big, keep going with what you have. Start saving even a little, and you'll see the difference by year's end."
+      "year": "Rather than starting something big, keep going with what you have. Start saving even a little, and you'll see the difference by year's end.",
+      "childHeadline": "A little each day adds up.",
+      "childCopy": "Days go by with no big events, just back and forth between school and home. Practice spelling quizzes or jump rope a little every day and it turns into a skill that lasts."
     },
     "편재": {
       "headline": "Money comes in big and goes out big.",
       "life": "You get around the wide world and try all kinds of things. You spend freely too, so not much piles up.",
       "decade": "Chances to make money come around more than once. Spend it as it comes in, and when it's over there's nothing left.",
-      "year": "This is the year to build the habit of setting money aside before you spend."
+      "year": "This is the year to build the habit of setting money aside before you spend.",
+      "childHeadline": "You start one thing after another, following your curiosity.",
+      "childCopy": "The games you want to play change every day, and you meet plenty of friends. Gift money gets spent as soon as you get it, so the piggy bank hardly ever fills up."
     },
     "정관": {
       "headline": "A title or a qualification comes your way.",
       "life": "This is a time to find your proper place and settle in neatly. Following the rules well turns straight into recognition.",
       "decade": "Things that leave your name on record, like passing an exam or getting promoted, cluster in this stretch. People who've played by the rules get recognized.",
-      "year": "If you have an exam or an interview coming up, this year is a good time for it. Small shortcuts can land you in big trouble, so steer clear."
+      "year": "If you have an exam or an interview coming up, this year is a good time for it. Small shortcuts can land you in big trouble, so steer clear.",
+      "childHeadline": "Following the rules earns you praise.",
+      "childCopy": "You never forget what to bring and you keep your promises, so your teacher trusts you with errands. Recognition you can see, like awards and praise stickers, comes in a cluster now."
     },
     "편관": {
       "headline": "The responsibilities you carry get heavier.",
       "life": "You tend to shoulder burdens early. It's a time of getting tougher by holding on, so look after your body before it wears out.",
       "decade": "There's more to do and fewer people to lean on. Once you've made it through this stretch, not much will shake you.",
-      "year": "Before starting anything new, take care of your sleep and your meals. Getting through this year becomes confidence later."
+      "year": "Before starting anything new, take care of your sleep and your meals. Getting through this year becomes confidence later.",
+      "childHeadline": "There's a lot to do at home and at school.",
+      "childCopy": "You help with chores and take your turn at cleaning duty more often than others. You see things through even when it's hard, so people say you're more mature than kids your age."
     },
     "정인": {
       "headline": "You spend time learning and preparing.",
       "life": "Learning is a joy, and there are elders around who help you. What you pick up now becomes something you draw on for life.",
       "decade": "You're drawn to studies that won't pay off right away. It looks quiet from the outside, but what you prepare now carries you through the next stretch.",
-      "year": "Start at least one thing, whether it's a course or a certification. The results show up after the year turns."
+      "year": "Start at least one thing, whether it's a course or a certification. The results show up after the year turns.",
+      "childHeadline": "Learning is fun, and a grown-up looks out for you.",
+      "childCopy": "Stories you hear from books and in class sink right into your head. Having a homeroom teacher or a neighbor who looks after you makes you feel secure."
     },
     "편인": {
       "headline": "You end up digging deep on your own.",
       "life": "You spend long stretches thinking alone. This is when unusual hobbies and interests take root.",
       "decade": "You start seeing things others don't. Time alone feels better than plans with people, so it's easy to lose touch.",
-      "year": "It's a good year to lose yourself in one thing. Reach out first to the people you've drifted away from."
+      "year": "It's a good year to lose yourself in one thing. Reach out first to the people you've drifted away from.",
+      "childHeadline": "You get absorbed in one thing and play alone.",
+      "childCopy": "You reread dinosaur or insect books again and again and lose track of time. Playing alone feels easier than playing with friends, so you rarely approach others first."
     }
   },
   "plain": {

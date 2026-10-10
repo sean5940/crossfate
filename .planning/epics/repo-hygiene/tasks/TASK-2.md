@@ -13,6 +13,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+issue: 16
 ---
 
 # TASK-2: main 에 푸시하거나 PR 을 올리면 GitHub Actions 가 테스트·타입 검사·린트를 돌린다

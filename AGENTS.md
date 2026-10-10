@@ -11,6 +11,7 @@
 - 테스트는 vitest(단위)와 Playwright 스크립트(브라우저 연기 테스트)
 - 정확한 버전과 주요 라이브러리: `docs/architecture.md` 참조
 - 글로벌 스택 지식: `~/.ai-config/stacks/nextjs/`(Next.js 16 App Router 일반 규칙). 이 프로젝트가 다르게 정한 곳은 `docs/architecture.md` 2번 섹션. 화면 작업 때는 `~/.ai-config/stacks/nextjs/ui-guidelines.md` 와 `~/.ai-config/references/design-korean.md` 를 읽는다.
+- 하네스 인프라·도메인 지식: 로컬 프리뷰는 `~/.ai-config/references/infra/cloudflare-workers.md`, 결제는 `~/.ai-config/references/domains/payments-kr.md`, 사업자 표시·통신판매업 신고는 `~/.ai-config/references/domains/commerce-kr-legal.md`. 그 작업 전에 읽는다.
 
 ## 환경 설정 (clone 후)
 
@@ -19,12 +20,12 @@
 - ai-config가 있는 환경: clone 후 `ai-config init-project` 실행 → hook·설정 재생성 + qmd 인덱스 등록.
 - ai-config가 없는 환경(CI 등): 위 설정 없이도 빌드/실행은 정상, hook 자동화만 비활성.
 - 의존성: `corepack pnpm install`. 시스템 pnpm 이 6.x 이하면 workspace 가 붙지 않으므로 `corepack prepare pnpm@10.15.0 --activate` 뒤 `corepack pnpm` 으로 부른다.
-- Node 버전: TBD — `.nvmrc`·`engines` 필드가 없다. 실제로 쓰는 버전을 확인해 적어야 한다(`@types/node` 는 20.x).
+- Node 버전: 22 계열. 루트 `.nvmrc`(`22`)와 `package.json` 의 `engines.node`(`>=22 <23`)가 고정한다. `nvm use` 가 `.nvmrc` 를 읽는다. `engine-strict` 를 켜지 않아 범위 밖 Node 로 설치하면 pnpm 이 경고만 내고 설치는 이어 간다. `@types/node` 는 아직 20.x 다.
 - `.mcp.json` 은 접근 토큰이 들어가므로 올리지 않는다(`.gitignore` 에 이미 있음).
 
 ## 핵심 결정 (ADR)
 
-- 결정 인덱스: `docs/adr/`. TBD — 아직 폴더가 없다. 지금까지의 결정은 설계 스펙과 커밋 본문에 흩어져 있어 `docs/architecture.md` 5번 섹션에 커밋 해시와 함께 모아 두었다. ADR로 옮길지 정해야 한다.
+- 결정 인덱스: `docs/adr/`. ADR 다섯 편이 있다(0001 Cloudflare Workers + D1 / 0002 결과 주소에 생년월일을 넣지 않음 / 0003 교차 비교는 접힘 안 / 0004 약관은 나라 × 언어 판 / 0005 영역 순서). 옮기지 않은 나머지 결정은 `docs/architecture.md` 5번 섹션에 커밋 해시와 함께 있다.
 - 핵심 결정 요약: `docs/architecture.md` 5번 섹션
 
 ## 컨벤션
@@ -61,7 +62,7 @@
 - 도메인 계산(체계 계산, 축 판정, 궁합 결합, 서술 문장 고르기)은 `packages/` 에 둔다. `apps/web` 은 화면·라우팅·입력 파싱·저장·구매·해설 자료만 맡는다.
 - `packages/engines` 는 순수 함수만 둔다. 외부 의존성 0, 브라우저·Node API를 쓰지 않는다. 현재 시각도 인자로 받는다(`computeAll(input, now)`).
 - 엔진은 축을 모른다. 체계가 전통적으로 말하는 값(`SystemReading.raw`)만 내고, 축 점수로 옮기는 일은 `packages/axes/src/rules/<체계>.ts` 가 한다.
-- 축 점수에는 근거(`basis`)를 반드시 붙인다. 소축 19개·규칙 70개·궁합 축 6개·유형 32개는 테스트가 고정하므로, 바꾸면 설계 문서와 테스트를 함께 고친다.
+- 축 점수에는 근거(`basis`)를 반드시 붙인다. 소축 19개·규칙 70개·궁합 축 6개·유형 32개는 테스트가 고정하므로, 바꾸면 테스트와 `docs/conventions.md` 5번 섹션의 개수 줄을 함께 고친다. 설계 스펙(`docs/superpowers/specs/2026-09-06-crossfate-design.md`)은 시점 박제라 고치지 않는다.
 - 같은 입력이면 같은 판정·같은 문장이 나와야 한다(결정론 테스트가 지킨다).
 - 워크스페이스 패키지는 빌드 없이 TS 소스를 내보낸다(`main: ./src/index.ts`). 새 패키지를 만들면 `apps/web/next.config.ts` 의 `transpilePackages` 에 더한다.
 - import 경로에 `.js` 확장자를 붙이지 않는다. Next 번들러가 풀지 못해 빌드가 깨진 이력이 있다.
@@ -99,11 +100,12 @@
 ### 검증
 
 - `corepack pnpm test` — 전체 단위 테스트(루트 `vitest run`, 설정 파일 없이 모든 `*.test.ts`)
-- `corepack pnpm --filter @crossfate/web lint` — ESLint(Next core-web-vitals + typescript). 현재 통과 여부: TBD — 돌려서 확인해야 한다.
+- `corepack pnpm --filter @crossfate/web lint` — ESLint(Next core-web-vitals + typescript). 2026-10-09 기준 오류 0 경고 2(`app/[locale]/layout.tsx` 의 `no-page-custom-font`, `components/TypeArt.tsx` 의 `no-img-element`)다. `--max-warnings` 가 없어 경고가 있어도 통과한다.
 - `corepack pnpm build` — Next 프로덕션 빌드
 - 연기 테스트: `corepack pnpm dev` 를 띄운 뒤 `node scripts/smoke.mjs http://localhost:3000`. 주소를 빼면 `http://localhost:4310` 을 보므로 주소를 꼭 넘긴다. 서버 액션은 curl 로 재현되지 않아 브라우저 흐름은 이 스크립트로만 본다.
-- 저장소·런타임·정적 자산을 건드렸으면 workerd 프리뷰(`cd apps/web && corepack pnpm cf:preview`)에서도 연기 테스트를 돌린다. 프리뷰는 `http://localhost:8787` 에 뜨고 `node scripts/smoke.mjs http://localhost:8787` 로 본다(81/81 통과 확인). `cf:preview` 는 `--local-upstream localhost:8787` 을 고정한다. 빼면 프리뷰의 자기 주소 fetch 가 운영 도메인(`crossfate.app`)으로 나간다.
+- 저장소·런타임·정적 자산을 건드렸으면 workerd 프리뷰(`cd apps/web && corepack pnpm cf:preview`)에서도 연기 테스트를 돌린다. 프리뷰는 `http://localhost:8787` 에 뜨고 `node scripts/smoke.mjs http://localhost:8787` 로 본다. 이때 `apps/web/.dev.vars` 에 `PAYMENT_MODE=dev` 와 `OWNER_SECRET` 을 두고 포트원 값은 뺀다(81/81). 둘이 없으면 화면이 결제창 방식으로 바뀌어 궁합 열기에서 멈추고(29/30) `OWNER_SECRET` 이 없으면 결과 지우기 버튼이 숨는다(2026-10-10 확인). `cf:preview` 는 `--local-upstream localhost:8787` 을 고정한다. 빼면 프리뷰의 자기 주소 fetch 가 운영 도메인(`crossfate.app`)으로 나간다.
 - `corepack pnpm typecheck` — 루트 `tsconfig.json` 이 패키지 넷과 `apps/web` 을 references 로 묶고 `tsc --build --force` 가 다섯 프로젝트를 모두 검사한다. 통과해야 한다. `noUncheckedIndexedAccess` 가 켜져 있어 배열 구조 분해 값은 `number | undefined` 다. `Number.isFinite` 는 타입을 좁히지 않으므로 `x !== undefined &&` 를 앞에 둔다(`packages/engines/src/julian.ts` 가 이 모양으로 실패했었다).
+- CI: PR 을 올리거나 main 에 푸시하면 GitHub Actions(`.github/workflows/ci.yml`)가 위 `test`·`typecheck`·`lint` 줄의 명령을 그대로 하나씩 따로 돌린다. `build`·연기 테스트·배포는 돌리지 않는다.
 
 ### 배포
 
