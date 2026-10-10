@@ -26,11 +26,21 @@ export async function findPurchase(productId: ProductId, targetId: string) {
   return store().findPurchase(productId, targetId);
 }
 
+/**
+ * 열려 있는 구매의 행. 환불한 구매는 닫혀 있어서 null 이다.
+ * 무료 기간 기록(`settled` 거짓)은 환불하지 않았으면 열린 채다.
+ * 행의 내용(`settled`·영수증)이 필요한 화면은 이 함수로 행을 받는다.
+ */
+export async function findUnlockedPurchase(productId: ProductId, targetId: string) {
+  const purchase = await findPurchase(productId, targetId);
+  return purchase && !purchase.refundedAt ? purchase : null;
+}
+
 export async function isUnlocked(
   productId: ProductId,
   targetId: string,
 ): Promise<boolean> {
-  return (await findPurchase(productId, targetId)) !== null;
+  return (await findUnlockedPurchase(productId, targetId)) !== null;
 }
 
 export async function recordPurchase(
@@ -85,6 +95,11 @@ export interface PaymentAdapter {
   }): Promise<ConfirmResult>;
 }
 
+/** 환불한 행은 결제 아이디를 그대로 갖고 있어 새 결제가 기록되지 않는다. 돈이 나가기 전에 여기서 막는다. */
+async function isRefundedTarget(productId: ProductId, targetId: string): Promise<boolean> {
+  return Boolean((await findPurchase(productId, targetId))?.refundedAt);
+}
+
 /**
  * 개발용 어댑터.
  *
@@ -95,7 +110,8 @@ const devAdapter: PaymentAdapter = {
   live: false,
   // 궁합과 상세 리포트에 함께 쓰므로 문구에 어느 한쪽 이름을 넣지 않는다.
   notice: "devNotice",
-  async prepare() {
+  async prepare({ productId, targetId }) {
+    if (await isRefundedTarget(productId, targetId)) return { ok: false };
     return { ok: true, mode: "instant" };
   },
   async confirm({ productId, targetId }) {
@@ -121,6 +137,7 @@ function portoneAdapter(config: Extract<PaymentConfig, { mode: "portone" }>): Pa
     live: true,
     notice: null,
     async prepare({ productId, targetId, orderName, amount }) {
+      if (await isRefundedTarget(productId, targetId)) return { ok: false };
       return {
         ok: true,
         mode: "window",
