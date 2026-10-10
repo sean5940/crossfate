@@ -1,3 +1,22 @@
+<!-- template: design-doc/v1.0 -->
+---
+doc-type: design-doc
+template-version: design-doc/v1.0
+created: 2026-09-06
+last-reviewed: 2026-10-09
+status: superseded
+project: crossfate
+stack: nextjs
+# 시점 박제. 2026-09-06 에 쓴 설계 스펙이고 본문은 고치지 않는다.
+# 10.1 스택 10.4 데이터 모델 18 가격 19 미해결은 지금 코드와 다르다. 지금 동작은 docs/architecture.md 가 맞다.
+input-docs: []
+related:
+  - docs/architecture.md
+  - docs/conventions.md
+supersedes: null
+superseded-by: docs/architecture.md
+---
+
 # crossfate (교차운세) 설계 문서
 
 - 작성일: 2026-09-06

@@ -1,7 +1,8 @@
 /**
  * 19소축 정의와 발언권.
  *
- * 발언권 매트릭스는 설계 문서 5.3절과 같아야 한다. 서양 점성술은 시기
+ * 발언권 매트릭스는 설계 스펙(2026-09-06, 시점 박제) 5.3절에서 출발했고 지금은
+ * 아래 AXES 의 participants 가 기준이다. 서양 점성술은 시기
  * 축에서 빠지는데, 태양·달·상승궁만으로는 시점을 말할 수 없기 때문이다.
  * 수비학은 갈등 대응과 압박 내성에서 빠진다. 수 하나로 그 둘을 가르면
  * 근거 없이 지어내는 셈이 된다.
@@ -9,7 +10,8 @@
 
 import type { AxisDef, AxisId, Domain } from "./types";
 
-// 배열 순서가 곧 화면에 늘어놓는 순서다. 재물은 애정·직업 뒤에 둔다.
+// 이 배열이 막대와 영역 풀이 순서를 정한다. 재물은 애정·직업 뒤에 둔다.
+// 결과 화면·유형 페이지·유료 인생 흐름 카드는 순서 목록을 따로 들고 있어 함께 고친다(ADR-0005).
 // 아이디 글자(A~E)는 설계 문서의 이름이라 순서와 맞지 않아도 바꾸지 않는다.
 export const DOMAINS: Domain[] = [
   { id: "A", label: "성향", blurb: "타고난 기질이 어느 쪽으로 기울어 있는가" },
@@ -62,7 +64,10 @@ export function axesOfDomain(domain: string): AxisDef[] {
   return AXES.filter((a) => a.domain === domain);
 }
 
-/** 설계 문서가 약속한 규칙 개수. 테스트가 이 값을 검산한다. */
+/**
+ * 규칙 개수. 설계 스펙(2026-09-06, 시점 박제)이 약속한 70개에서 출발했고 지금은
+ * AXES 의 participants 합이 기준이다. 테스트가 이 값을 검산한다.
+ */
 export const EXPECTED_RULE_COUNT = AXES.reduce(
   (sum, a) => sum + a.participants.length,
   0,
