@@ -2,15 +2,18 @@
  * 웹훅 한 건을 처리하고 HTTP 응답 코드를 정한다.
  *
  * 서명 확인 → 결제 아이디 추출 → 조회 → 판정 → 기록을 잇고, 어디서 멈췄는지로
- * 코드를 고른다. 200 이 아니면 포트원이 같은 웹훅을 다시 보내므로 다시 보내 주면
- * 나을 실패(조회 5xx·401·403·408·429·네트워크)만 500 이다. 환경과 저장소는 인자로
- * 받아 Next 없이 테스트한다.
+ * 코드를 고른다. 취소·부분 취소 웹훅은 판정 대신 조회한 상태가 CANCELLED·PARTIAL_CANCELLED
+ * 일 때만 구매 행에 환불 시각을 남긴다. 200 이 아니면 포트원이 같은 웹훅을 다시 보내므로
+ * 다시 보내 주면 나을 실패만 500 이다. 조회 5xx·401·403·408·429·네트워크 실패는 이 함수가
+ * 500 을 돌려주고, 저장소 예외는 잡지 않아 Next 가 500 을 낸다. 환경과 저장소는 인자로 받아
+ * Next 없이 테스트한다.
  */
 
+import type { Store } from "../db/types";
 import type { PaymentConfig } from "./config";
 import { fetchPayment } from "./portoneClient";
 import { settlePayment, type SettleStore } from "./settle";
-import { verifyPayment } from "./verify";
+import { verifyPayment, type PortonePayment } from "./verify";
 import {
   parseWebhookPayload,
   readLimitedBody,
@@ -19,12 +22,15 @@ import {
   type WebhookHeaders,
 } from "./webhook";
 
+/** 웹훅 처리가 쓰는 저장소 함수. 결제 기록(`SettleStore`)에 환불 시각 기록을 더했다. */
+export type WebhookStore = SettleStore & Pick<Store, "markPurchaseRefunded">;
+
 export interface WebhookInput {
   config: PaymentConfig;
   rawBody: string;
   headers: WebhookHeaders;
   nowSeconds: number;
-  store: SettleStore;
+  store: WebhookStore;
   priceOf: Parameters<typeof verifyPayment>[1]["priceOf"];
   fetchImpl?: typeof fetch;
 }
@@ -75,6 +81,11 @@ export async function processWebhook(input: WebhookInput): Promise<number> {
     return fetched.retryable ? 500 : 200;
   }
 
+  if (payload.kind !== "paid") {
+    await recordCancellation(input.store, fetched.payment, paymentId, input.nowSeconds);
+    return 200;
+  }
+
   const verified = verifyPayment(fetched.payment, {
     paymentId,
     priceOf: input.priceOf,
@@ -91,4 +102,41 @@ export async function processWebhook(input: WebhookInput): Promise<number> {
     console.error(`[payment] 웹훅 결제 기록 거절 ${paymentId}: ${settled.code}`);
   }
   return 200;
+}
+
+/**
+ * 취소 웹훅을 조회 결과로 확인하고 구매 행에 환불 시각을 남긴다. 웹훅 본문의 상태는
+ * 믿지 않는다. 시각은 포트원이 취소한 때가 아니라 웹훅을 처리한 때다. 이미 시각이 있는
+ * 행은 저장소가 덮어쓰지 않아 같은 웹훅이 다시 와도 처음 시각이 남는다. 저장소 예외는
+ * 잡지 않으므로 Next 가 500 을 내고 포트원이 다시 보낸다.
+ */
+async function recordCancellation(
+  store: WebhookStore,
+  payment: PortonePayment,
+  paymentId: string,
+  nowSeconds: number,
+): Promise<void> {
+  if (payment.id !== paymentId) {
+    console.error(`[payment] 웹훅 취소 확인 거절 ${paymentId}: payment_id`);
+    return;
+  }
+  if (payment.status !== "CANCELLED" && payment.status !== "PARTIAL_CANCELLED") {
+    console.error(`[payment] 웹훅 취소 확인 거절 ${paymentId}: not_cancelled (${payment.status})`);
+    return;
+  }
+
+  const at = new Date(nowSeconds * 1000).toISOString();
+  const marked = await store.markPurchaseRefunded(paymentId, at);
+  // 구매 행이 없어 이 분기로 오는 경우는 둘이다.
+  // 하나는 이중 결제를 --orphan 으로 취소한 때다. 그 결제 아이디의 행은 처음부터 없고 다시 보내도
+  // 생기지 않으니 재시도하지 않고 200 이다.
+  // 다른 하나는 결제 확인 직후 취소가 끼어들어 취소 웹훅이 구매 행보다 먼저 온 때다. 이때도 200 이라
+  // 환불 시각이 빠진다. 창이 수 밀리초로 좁아 이번 범위에서는 막지 않는다.
+  if (!marked) {
+    console.warn(`[payment] 웹훅 취소 대상 구매 없음 ${paymentId}`);
+    return;
+  }
+  if (payment.status === "PARTIAL_CANCELLED") {
+    console.warn(`[payment] 부분 취소를 환불로 기록 ${paymentId}`);
+  }
 }

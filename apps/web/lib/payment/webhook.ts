@@ -103,11 +103,30 @@ export async function readLimitedBody(request: Request, limit: number): Promise<
   return new TextDecoder().decode(joined);
 }
 
+export interface WebhookPayload {
+  kind: "paid" | "cancelled" | "partial_cancelled";
+  paymentId: string;
+}
+
+function kindOf(type: unknown): WebhookPayload["kind"] | null {
+  switch (type) {
+    case "Transaction.Paid":
+      return "paid";
+    case "Transaction.Cancelled":
+      return "cancelled";
+    case "Transaction.PartialCancelled":
+      return "partial_cancelled";
+    default:
+      return null;
+  }
+}
+
 /**
- * 결제 완료 웹훅이면 확인할 결제 아이디를 낸다. 본문은 믿지 않고 아이디만 쓴다.
- * 그 밖의 type 이나 모양은 null 이고 호출한 쪽이 200 으로 넘긴다.
+ * 결제 완료·취소·부분 취소 웹훅이면 확인할 결제 아이디를 종류와 함께 낸다.
+ * 본문은 믿지 않고 아이디만 쓴다. 그 밖의 type 이나 모양은 null 이고 호출한 쪽이
+ * 200 으로 넘긴다.
  */
-export function parseWebhookPayload(rawBody: string): { paymentId: string } | null {
+export function parseWebhookPayload(rawBody: string): WebhookPayload | null {
   let body: unknown;
   try {
     body = JSON.parse(rawBody);
@@ -116,8 +135,9 @@ export function parseWebhookPayload(rawBody: string): { paymentId: string } | nu
   }
   if (typeof body !== "object" || body === null) return null;
   const { type, data } = body as { type?: unknown; data?: unknown };
-  if (type !== "Transaction.Paid") return null;
+  const kind = kindOf(type);
+  if (!kind) return null;
   if (typeof data !== "object" || data === null) return null;
   const { paymentId } = data as { paymentId?: unknown };
-  return typeof paymentId === "string" && paymentId !== "" ? { paymentId } : null;
+  return typeof paymentId === "string" && paymentId !== "" ? { kind, paymentId } : null;
 }
