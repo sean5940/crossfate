@@ -1,0 +1,148 @@
+# crossfate 온톨로지 T-Box
+
+개념 스키마(T-Box). 사람이 소유한다. 정렬(overlay)·A-Box(graph.json)와 분리한다.
+첫 판은 2026-10-10 에이전트 초안이다(사용자 위임). 출처는 `docs/architecture.md` §4 모듈 경계·§4.4 화면과 README 「구조」다.
+도메인은 이 판에서 끝나지 않는다. 재빌드 원장이 어느 도메인에도 안 걸린 기능 디렉토리를 새 도메인 후보로 올리면
+세션에서 수락(`axiom_ledger.py accept`)하거나 도메인이 아니라고 기록(`ack`)해 키운다.
+
+의존 방향(engines ← axes ← match ← narrate, architecture §4.1)은 공리로 두지 않았다. 지금 그래프는 TypeScript import 엣지가
+없어(contains·doc_contains·links_to 뿐) forbidden_edge 가 늘 위반 0 으로 보이기만 한다. 추출기가 import 를 내면 그때 넣는다.
+
+```toml
+version = 1
+
+# 순서 주의: class 는 첫 매칭에서 멈춘다. 테스트·다국어를 맨 앞에 둬서 각 레이어 안의 __tests__ 와 locales 가
+# 레이어 class 로 잡히지 않게 한다. 둘은 도메인이 없는 공용 계층이라 domain_neutral 이다.
+[[classes]]
+name = "Test"
+synonyms_ko = ["테스트"]
+path_patterns = ["/__tests__/", ".test.ts", ".test.tsx"]
+domain_neutral = true
+
+[[classes]]
+name = "Locale"
+synonyms_ko = ["다국어"]
+path_patterns = ["apps/web/i18n/", "packages/narrate/src/locales/"]
+domain_neutral = true
+
+[[classes]]
+name = "Route"
+synonyms_ko = ["라우트", "서버 액션"]
+path_patterns = ["apps/web/app/[locale]/", "apps/web/app/api/", "apps/web/app/"]
+
+[[classes]]
+name = "Component"
+synonyms_ko = ["화면 조각"]
+path_patterns = ["apps/web/components/"]
+
+[[classes]]
+name = "WebLib"
+synonyms_ko = ["웹 라이브러리"]
+path_patterns = ["apps/web/lib/"]
+
+[[classes]]
+name = "Engine"
+synonyms_ko = ["체계 계산"]
+path_patterns = ["packages/engines/src/"]
+
+[[classes]]
+name = "Axis"
+synonyms_ko = ["소축"]
+path_patterns = ["packages/axes/src/"]
+
+[[classes]]
+name = "MatchRule"
+synonyms_ko = ["결합 규칙"]
+path_patterns = ["packages/match/src/"]
+
+[[classes]]
+name = "Narrative"
+synonyms_ko = ["서술 문장"]
+path_patterns = ["packages/narrate/src/"]
+
+# 도메인도 첫 매칭에서 멈춘다. 체계별 판정 규칙 파일(axes/src/rules/<체계>.ts)이 교차 판정(crossread)보다
+# 먼저 체계 도메인에 잡히도록 체계 넷을 앞에 둔다. 디렉토리 꼴은 끝 슬래시로 닫는다.
+[[domains]]
+name = "saju"
+synonyms_ko = ["사주", "명리"]
+description = "사주 계산(간지·십신·대운)과 사주 판정 규칙."
+path_hints = ["packages/engines/src/saju/", "packages/axes/src/rules/saju.ts"]
+
+[[domains]]
+name = "thai"
+synonyms_ko = ["태국 점성술"]
+description = "태국 점성술 계산(요일·타크사)과 판정 규칙."
+path_hints = ["packages/engines/src/thai/", "packages/axes/src/rules/thai.ts"]
+
+[[domains]]
+name = "western"
+synonyms_ko = ["서양 점성술", "별자리"]
+description = "서양 점성술 계산(태양·달·상승궁 근사식)과 판정 규칙."
+path_hints = ["packages/engines/src/western/", "packages/axes/src/rules/western.ts"]
+
+[[domains]]
+name = "numerology"
+synonyms_ko = ["수비학"]
+description = "수비학 계산과 판정 규칙."
+path_hints = ["packages/engines/src/numerology/", "packages/axes/src/rules/numerology.ts"]
+
+[[domains]]
+name = "lunar"
+synonyms_ko = ["음력", "양력 변환"]
+description = "음력·윤달 입력을 양력으로 바꾸는 삭 시각 계산."
+path_hints = ["packages/engines/src/lunar/"]
+
+[[domains]]
+name = "crossread"
+synonyms_ko = ["교차 판정"]
+description = "엔진 원시 값을 19소축 점수로 옮기고 축마다 체계 사이 일치·갈림을 판정한다."
+path_hints = ["packages/axes/src/"]
+
+[[domains]]
+name = "reading"
+synonyms_ko = ["개인 결과", "생년월일 입력"]
+description = "생년월일 입력부터 개인 결과 화면까지. 입력 파싱·결과 저장·유형과 영역 문단."
+path_hints = ["apps/web/app/[locale]/birth/", "apps/web/app/[locale]/result/", "apps/web/lib/parse.ts", "packages/narrate/src/profile.ts", "packages/narrate/src/fortune.ts"]
+
+[[domains]]
+name = "match"
+synonyms_ko = ["궁합"]
+description = "두 사람의 교차 판정을 궁합 6축으로 결합하고 초대 링크로 상대 입력을 받는다."
+path_hints = ["packages/match/src/", "apps/web/app/[locale]/match/", "apps/web/app/[locale]/invite/", "packages/narrate/src/matchCopy.ts", "packages/narrate/src/matchProfile.ts", "apps/web/components/MatchPanels.tsx"]
+
+[[domains]]
+name = "fortunetype"
+synonyms_ko = ["유형 이름"]
+description = "서른두 유형의 이름·문양과 유형 해설 화면."
+path_hints = ["apps/web/app/[locale]/type/", "packages/narrate/src/names.ts", "packages/narrate/src/typeNames.ts", "packages/narrate/src/emblem.ts"]
+
+[[domains]]
+name = "systemguide"
+synonyms_ko = ["체계 해설", "체계 비교"]
+description = "체계 넷의 해설과 두 체계 비교 화면."
+path_hints = ["apps/web/app/[locale]/system/", "apps/web/app/[locale]/compare/"]
+
+[[domains]]
+name = "premium"
+synonyms_ko = ["유료 리포트"]
+description = "유료로 여는 인생 흐름·궁합 상세 리포트와 잠금 안내."
+path_hints = ["packages/narrate/src/premium/", "apps/web/components/premium/", "apps/web/components/PremiumReports.tsx"]
+
+[[domains]]
+name = "payment"
+synonyms_ko = ["결제", "구매"]
+description = "상품 결제·구매 기록·영수증. PG 연동과 웹훅."
+path_hints = ["apps/web/lib/payment/", "apps/web/app/api/payment/", "apps/web/lib/purchase.ts", "apps/web/lib/checkoutCustomer.ts", "apps/web/lib/receipt.ts"]
+
+[[domains]]
+name = "birthplace"
+synonyms_ko = ["출생지"]
+description = "출생지 검색과 좌표·시간대. 상승궁 계산에 쓰인다."
+path_hints = ["apps/web/components/place/", "apps/web/lib/geo/"]
+
+[[domains]]
+name = "legal"
+synonyms_ko = ["약관", "개인정보처리방침"]
+description = "이용약관·개인정보처리방침·취소 환불 정책 문서와 화면."
+path_hints = ["apps/web/app/[locale]/legal/", "apps/web/lib/legal.ts", "apps/web/i18n/legal/"]
+```
