@@ -33,7 +33,7 @@ superseded-by: null
 부연:
 
 - `apps/web/lib/db/index.ts` 는 D1 바인딩(`DB`)이 있으면 `d1Store` 를 쓰고 없으면(로컬 `next dev`) `fileStore` 를 쓴다. 두 구현은 `apps/web/lib/db/types.ts` 의 `Store` 인터페이스를 함께 지킨다.
-- 표를 바꿀 때는 `apps/web/migrations/` 에 이관 파일을 더한다(`docs/architecture.md` 4.3 과 4.5).
+- 표를 바꿀 때는 `apps/web/migrations/` 에 이관 파일을 더한다(`920aef4`, `docs/architecture.md` 4.3 과 4.5). `d1/schema.sql` 은 `create table if not exists` 라 이미 있는 운영 표에 열을 더해도 반영되지 않았기 때문이다.
 
 ## 3. Consequences
 
@@ -70,7 +70,7 @@ superseded-by: null
 
 ## 5. References
 
-- 근거 커밋: `446a2b0` `28c9258` `c28a345` `a3364b0`
+- 근거 커밋: `446a2b0` `28c9258` `c28a345` `a3364b0` `920aef4`
 - 문서: `docs/superpowers/specs/2026-09-06-crossfate-design.md` 10.1 스택 표(원안) / `docs/architecture.md` 4.3 저장소와 4.5 배포
 - 설정과 진입점: `apps/web/wrangler.jsonc` / `apps/web/worker.ts` / `apps/web/open-next.config.ts`
 - 저장소 코드: `apps/web/lib/db/index.ts` / `apps/web/lib/db/types.ts` / `apps/web/lib/db/d1.ts` / `apps/web/lib/db/file.ts`
