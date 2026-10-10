@@ -196,14 +196,26 @@ confirm (lib/payment/confirm.ts)
 ### 4.3 저장소
 
 - 고르기: `apps/web/lib/db/index.ts` 가 `getCloudflareContext().env.DB` 가 있으면 `d1Store`, 없으면(로컬 `next dev`) `fileStore` 를 쓴다. 한 번 고르면 모듈 안에 캐시한다.
-- 인터페이스: `apps/web/lib/db/types.ts` 의 `Store` — `saveReading`·`getReading`·`deleteReading`·`saveMatch`·`getMatch`·`findPurchase`·`recordPurchase`, `kind: "file" | "d1"`.
-- D1(운영): `apps/web/migrations/`(`0001_init.sql` 표 정의, `0002_purchase_payment.sql` 결제 열 추가)
+- 인터페이스: `apps/web/lib/db/types.ts` 의 `Store` — `saveReading`·`getReading`·`deleteReading`·`saveMatch`·`getMatch`·`findPurchase`·`recordPurchase`·`markPurchaseRefunded`, `kind: "file" | "d1"`.
+- D1(운영·개발 서버): 이관은 `apps/web/migrations/` 의 번호 순서 파일 넷이다.
+  - `apps/web/migrations/0001_init.sql` — 표 정의
+  - `apps/web/migrations/0002_purchase_payment.sql` — 결제 열 `amount`·`payment_id`·`refunded_at` 추가
+  - `apps/web/migrations/0003_purchase_payment_unique.sql` — 결제 아이디 부분 unique 인덱스 `purchases_payment_id_unique`
+  - `apps/web/migrations/0004_purchase_consent.sql` — 동의 시각 열 `consented_at` 추가
   - `readings(id, nickname, input JSON 문자열, created_at)`
   - `matches(id, reading_a, reading_b, created_at)` — 두 참조 모두 `on delete cascade`
-  - `purchases(id, product_id, target_id, transaction_id, settled 0/1, paid_at, amount, payment_id, refunded_at)` — `unique(product_id, target_id)`
+  - `purchases(id, product_id, target_id, transaction_id, settled 0/1, paid_at, amount, payment_id, refunded_at, consented_at)` — `unique(product_id, target_id)` 와, 결제 아이디가 있는 행끼리만 유일한 부분 인덱스 `purchases_payment_id_unique`
+  - `apps/web/lib/db/types.ts` 의 `Purchase` 에서 `amount`·`paymentId`·`refundedAt`·`consentedAt` 은 값이 없으면 null 이다. `amount`·`paymentId` 는 결제 정보를 붙이기 전의 무료 기간 기록과 개발용 어댑터가 남긴 기록(`settled` 거짓)에서 비어 있다. `refundedAt` 은 환불하지 않은 행에서 비어 있다. `consentedAt` 은 동의 증거 없이 기록된 행(0004 이전 기록과 증거 없는 결제)에서 비어 있다.
   - 브라우저가 D1 에 닿을 길이 없어 공개 열쇠·행 수준 보안이 없다. 모든 읽기·쓰기는 서버가 중개한다.
-  - 바인딩 `DB`, 이름 `crossfate-db`, APAC 지역.
+  - 바인딩 `DB`, 운영 이름 `crossfate-db`, APAC 지역. 개발 서버는 `apps/web/wrangler.jsonc` 의 `env.dev` 가 같은 바인딩 `DB` 에 이름 `crossfate-dev-db` 를 건다. 이관 폴더는 운영과 같은 `migrations` 다.
 - 파일(로컬 개발 전용): `apps/web/.data/store.json`(예전 `readings.json` 도 읽는다). 동시 쓰기에 맞지 않는다. 계정 없이 받아서 바로 돌려볼 수 있게 남겨 둔 길이다.
+- 구매 기록 계약: `recordPurchase` 와 `markPurchaseRefunded` 의 약속은 `apps/web/lib/db/types.ts` 주석이 정하고 `apps/web/lib/db/d1.ts` 와 `apps/web/lib/db/file.ts` 가 함께 지킨다.
+  - `recordPurchase` 는 저장된 실제 행을 돌려준다. 새 행이면 그 행이다. 이미 결제 아이디가 붙은 행은 덮지 않고 원래 행을 돌려주므로 같은 결제를 다시 불러도 결과가 같다. 부르는 쪽이 돌려받은 `paymentId` 가 내 것인지 본다.
+  - 결제 아이디가 비어 있던 무료 기간 행만 결제 기록으로 올라가며 이때 `paidAt` 도 새로 쓴다. 같은 결제 아이디가 다른 대상에 이미 붙어 있으면 null 이다. `consentedAt` 은 새로 쓰는 행에만 실리고 덮지 않는 행의 값은 바뀌지 않는다.
+  - 저장소는 `duplicate_payment` 를 내지 않는다. 이 결과 코드는 `settlePayment`(`apps/web/lib/payment/settle.ts`)의 것이다. 같은 결제 아이디가 이미 기록돼 있으면 `already` 로 끝낸다. 무료 기간 행(`settled` 거짓에 결제 아이디 없음)이 아닌 기존 행이 있으면 `duplicate_payment` 로 거절한다. `recordPurchase` 가 null 을 돌려주거나 돌려준 행의 `paymentId` 가 내 것이 아니어도 같다. 이때 서버 로그에 `[payment] 중복 결제 기록 거절 paymentId=… productId=… targetId=…` 한 줄을 남긴다.
+  - `markPurchaseRefunded(paymentId, at)` 는 그 결제 아이디의 구매에서 `refundedAt` 하나만 바꾸고 저장된 행을 돌려준다. 이미 환불 시각이 있으면 덮어쓰지 않고 처음 시각이 든 원래 행을 돌려준다. 부르는 쪽은 돌려받은 `refundedAt` 이 넘긴 `at` 과 같은지 보고 내가 처음 기록했는지 안다. 그 결제 아이디의 행이 없으면 null 이다.
+  - 환불한 행: `apps/web/lib/purchase.ts` 의 `findUnlockedPurchase` 와 `isUnlocked` 는 환불 시각이 있는 행을 닫힌 것으로 본다. 무료 기간 기록(`settled` 거짓)은 환불하지 않았으면 열린 채다. 환불한 행은 결제 아이디를 그대로 갖고 있어 새 결제가 기록되지 않는다. 그래서 `prepare` 는 환불한 대상이면 결제창을 열지 않고 거절한다. 부분 취소 웹훅도 환불로 기록해 대상을 닫는다. 모두 지금 코드의 동작이다.
+- 이관 적용 상태(어느 D1 에 무엇이 들어갔는지)는 쓰는 순간 낡으므로 적지 않는다. 확인은 `wrangler d1 migrations list <DB 이름> --remote` 로 한다. 운영 D1 은 `crossfate-db` 이고 개발 서버 D1 은 `crossfate-dev-db` 에 `--env dev` 를 더 붙인다. 이관 순서와 승인 규칙은 `AGENTS.md` 배포 절에 있다.
 - Supabase: `28c9258` 에서 어댑터·스키마·스크립트·의존성을 걷어냈다. `supabase/.temp/` 두 파일만 git 에 남아 있었고 이것도 repo-hygiene TASK-3 에서 지웠다.
 - 캐시: OpenNext 증분 캐시(R2·KV)는 붙이지 않았다(`open-next.config.ts`).
 
