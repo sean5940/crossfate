@@ -102,11 +102,7 @@ crossfate/
 
 ### 4.1 의존 방향
 
-```
-engines  <-  axes  <-  match  <-  narrate
-   ^          ^         ^           ^
-   +----------+---------+-----------+----  apps/web
-```
+![패키지 의존 방향: narrate 가 match 를, match 가 axes 를, axes 가 engines 를 쓰고 apps/web 은 네 패키지를 모두 쓴다. 화살표는 import 방향이다](diagrams/package-dependencies.svg)
 
 - 역방향 import 는 없다(파일마다 import 대상을 읽어 확인).
 - `engines` 는 외부 의존성이 0 이고 브라우저·Node API를 쓰지 않는다. `axes`·`match`·`narrate` 도 Next 를 import 하지 않는다.
@@ -116,51 +112,15 @@ engines  <-  axes  <-  match  <-  narrate
 
 개인 결과:
 
-```
-/birth  BirthForm
-   |  서버 액션 createReading (app/actions.ts)
-   v
-parseBirthFields (lib/parse.ts)
-   날짜·시간·성별·달력 검증, 음력이면 lunarToSolar 로 양력 변환, 서울 좌표·시간대 고정
-   |  BirthInput
-   v
-saveReading (lib/store.ts -> lib/db)   무작위 아이디 발급, 입력(JSON)과 닉네임만 저장
-   |  redirect /result/{id}
-   v
-/result/[id]  (loading.tsx 가 계산 중 화면을 먼저 띄움)
-   getReading(id)
-   -> computeAll(input)        engines: 네 체계 원시 값
-   -> crossRead(readings)      axes: 19소축 점수 + 판정(none/consensus/split/majority)
-   -> buildProfile(cross, nickname), luckyItems, lifeChapters, luckChapters,
-      thisYearLine, buildLuckReport                     narrate: 유형·문단·흐름
-   -> findPurchase("luck-deep", id) 로 유료 리포트 잠금 여부
-   -> components (ProfileHero, StatBoard, DomainSectionView, LifeFlow, LuckFlow, Paywall ...)
-```
+![개인 결과 흐름: /birth 폼이 서버 액션 createReading 으로 parseBirthFields 를 거쳐 saveReading 에 입력만 저장하고 /result/[id] 로 보낸다. 결과 화면은 그릴 때마다 getReading 뒤 computeAll·crossRead·buildProfile 등으로 계산하고 findPurchase 로 유료 리포트 잠금을 본 뒤 컴포넌트로 그린다](diagrams/reading-flow.svg)
 
 궁합:
 
-```
-/result/{id} 의 초대 버튼 -> /invite/{inviterId}
-   보낸 사람: InviteLink 로 같은 주소를 복사해 상대에게 보냄
-   받은 사람: 같은 주소에서 BirthForm 제출 -> 서버 액션 createMatch: 받은 사람의 입력을 saveReading, saveMatch(inviterId, partnerId)
-   -> /match/{id}
-      두 결과를 각각 computeAll -> crossRead
-      -> matchRead(crossA, crossB)            match: 6축
-      -> buildMatchProfile(...)               narrate: 점수·등급·총평
-      -> findPurchase("match-deep", id)
-           없음: LockedMatchHero + PeopleStrip + Paywall (점수 자리 비움)
-           있음: 점수·여섯 축·조언 + buildMatchReport
-```
+![궁합 흐름: 결과 화면의 초대 버튼이 /invite/{inviterId} 로 가고 보낸 사람이 그 주소를 건네면 받은 사람이 같은 주소에서 생일을 내 createMatch 가 받은 사람 결과와 궁합을 저장한다. /match/{id} 는 두 결과를 계산해 matchRead·buildMatchProfile 로 점수를 만들고 match-deep 구매가 없으면 점수를 가린 Paywall 을, 있으면 점수·여섯 축·조언을 보인다](diagrams/match-flow.svg)
 
 유료 열기:
 
-```
-Paywall -> 서버 액션 unlockReport
-   findProduct -> isUnlocked 면 revalidatePath 만
-   -> paymentAdapter().charge()   지금은 devAdapter: 돈을 받지 않음, live=false
-   -> recordPurchase(productId, targetId, transactionId=null, settled=false)
-   -> revalidatePath("/")
-```
+![유료 열기 흐름: Paywall 이 서버 액션 unlockReport 를 부르고 findProduct 뒤 이미 열렸으면 revalidatePath 만 한다. 아니면 paymentAdapter().charge()(이 문서를 쓴 때는 돈을 받지 않는 devAdapter) 뒤 recordPurchase 로 settled=false 기록을 남기고 revalidatePath 한다](diagrams/unlock-flow.svg)
 
 공유 이미지: `app/{result,match}/[id]/opengraph-image.tsx` 가 `next/og`(Satori)로 그린다. 유형 그림은 `shareArtSrc` 가 자기 주소의 `/types/<이름>.jpg?v=<해시>` 를 fetch 해 data URL 로 넣고, 못 가져오면 문양으로 물러선다. 열지 않은 궁합은 점수 자리를 "??" 로 둔다.
 

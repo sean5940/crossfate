@@ -1,0 +1,19 @@
+%% docs/architecture.md §4.2 데이터 흐름 — 유료 열기
+%% 이 문서를 쓴 시점(2026-09-25)의 흐름이다. 지금 코드와 어긋나는 곳은 문서 N절 「문서 어긋남」에 적었다.
+flowchart TD
+  pay(["Paywall"]):::person
+  unlock["서버 액션 unlockReport"]
+  product["findProduct"]
+  opened{"isUnlocked?"}:::gate
+  only["revalidatePath 만"]
+  charge["paymentAdapter().charge()<br/>지금은 devAdapter: 돈을 받지 않음, live=false"]
+  record[("recordPurchase(productId, targetId,<br/>transactionId=null, settled=false)")]:::store
+  refresh["revalidatePath('/')"]
+
+  pay --> unlock --> product --> opened
+  opened -->|예| only
+  opened -->|아니오| charge --> record --> refresh
+
+  classDef person fill:#ddf4ff,stroke:#0969da,color:#0a3069
+  classDef store fill:#dafbe1,stroke:#1a7f37,color:#0f4d23
+  classDef gate fill:#fff8c5,stroke:#9a6700,color:#4d2d00
