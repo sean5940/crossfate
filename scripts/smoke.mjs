@@ -235,6 +235,7 @@ try {
   await page.getByRole("link", { name: "궁합 보러 가기" }).click();
   await page.waitForURL("**/invite/**", { timeout: 10000 });
   check("초대 화면으로 이동한다", page.url().includes("/invite/"));
+  const inviteUrl = page.url();
 
   console.log("\n[6] 상대 입력과 궁합 결과");
   await page.fill('input[name="nickname"]', "현우");
@@ -300,6 +301,19 @@ try {
       !/수비학|서양 점성술|체계 합의|체계 갈림/.test(matchBody));
   }
 
+  // 점수 근거 줄은 접힘 안에 있다. 접힘을 모두 연 글에서 "C4 -2 대 -1" 같은
+  // 축 아이디 대신 "필요한 거리 -2 대 -1" 처럼 항목 이름이 나오는지 본다.
+  // 근거 줄이 하나도 안 보이면 접힘이 안 열린 것이라 통과로 치지 않는다.
+  await page.evaluate(() => {
+    document.querySelectorAll("details").forEach((d) => { d.open = true; });
+  });
+  const matchOpened = await page.locator("body").innerText();
+  const evidenceShown = /[가-힣] -?\d 대 -?\d/.test(matchOpened);
+  const leakedAxisId = (matchOpened.match(/[A-E][1-4] -?\d.{0,20}/) ?? [])[0] ?? "";
+  check("궁합 근거를 펼쳐도 축 아이디가 나오지 않는다",
+    evidenceShown && leakedAxisId === "",
+    leakedAxisId || (evidenceShown ? "" : "근거 줄이 보이지 않는다"));
+
   console.log("\n[6-2] 공유 이미지");
   // 공유 이미지는 Satori 가 그리는데, 규칙에 어긋나면(자식이 여럿인 상자에
   // display 가 없다거나 읽지 못하는 그림 형식을 넘기면) 화면은 멀쩡하고
@@ -333,6 +347,84 @@ try {
   // 성별을 고르지 않았으므로 대운 자리에 이유가 적혀야 한다.
   check("성별을 밝히지 않으면 빠진 이유를 적는다",
     noTimeBody.includes("성별을 넣지 않아서"));
+  const noGenderUrl = page.url();
+
+  console.log("\n[7-2] 성별 없는 결과에서 상세 리포트로");
+  // 성별 없이 만든 결과도 만든 브라우저에서는 성별을 골라 상세 리포트로 갈 수 있어야 한다.
+  await page.goto(noGenderUrl, { waitUntil: "networkidle" });
+  await settled(page);
+  const pickBox = page.locator("[data-gender-pick]");
+  check("성별 없는 결과에서 소유자에게 성별 고르기 구획이 보인다", await pickBox.isVisible());
+  const pickText = await pickBox.innerText();
+  check("구획에 상품 이름과 가격이 있다",
+    pickText.includes("인생 흐름 상세 리포트") && pickText.includes("1,000원"));
+  check("성별을 고르기 전에는 결제 확인 칸이 없다",
+    (await page.locator('input[name="consent"]').count()) === 0);
+
+  // 390 폭에서 가로로 넘치지 않고 버튼이 누르기 쉬운 크기여야 한다.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await pickBox.scrollIntoViewIfNeeded();
+  check("390 폭에서 가로 넘침이 없다",
+    await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+  const pickButtons = await pickBox.locator('button[name="gender"]').evaluateAll((els) =>
+    els.map((el) => {
+      const r = el.getBoundingClientRect();
+      return { h: r.height, left: r.left, right: r.right };
+    }));
+  check("390 폭에서 남성·여성 버튼이 폭 안에 들어가고 높이가 44 이상이다",
+    pickButtons.length === 2 &&
+      pickButtons.every((b) => b.h >= 44 && b.left >= 0 && b.right <= 390),
+    JSON.stringify(pickButtons));
+  await page.setViewportSize({ width: 1280, height: 720 });
+
+  // 서버 액션 요청에 입력했던 생년월일이 실려 가면 안 된다.
+  const pickPosts = [];
+  const onPickRequest = (req) => {
+    if (req.method() === "POST") pickPosts.push(req.postData() ?? "");
+  };
+  page.on("request", onPickRequest);
+  await pickBox.getByRole("button", { name: "여성" }).click();
+  await page.waitForURL((u) => u.href.includes("/result/") && u.href.split("#")[0] !== noGenderUrl,
+    { timeout: 15000 });
+  await settled(page);
+  page.off("request", onPickRequest);
+  check("성별 선택 요청에 생년월일이 실리지 않는다",
+    pickPosts.length > 0 && pickPosts.every((p) => !p.includes("19881201")),
+    `${pickPosts.length}건`);
+
+  const pickedBody = await page.locator("main").innerText();
+  check("성별을 고르면 다른 결과 주소로 이동한다",
+    page.url().split("#")[0] !== noGenderUrl && /\/result\/[A-Za-z0-9_-]+/.test(page.url()));
+  check("새 결과에 결제 확인 칸과 미리보기가 있다",
+    (await page.locator('input[name="consent"]').count()) === 1 && pickedBody.includes("미리보기"));
+  check("새 결과에는 성별을 넣지 않았다는 문구가 없다", !pickedBody.includes("성별을 넣지 않아서"));
+  check("이동 직후 결제 구획이 화면에 보인다",
+    await page.evaluate(() => {
+      const el = document.getElementById("paywall");
+      if (!el) return false;
+      const r = el.getBoundingClientRect();
+      return r.top < window.innerHeight && r.bottom > 0;
+    }));
+
+  // 쿠키 없는 브라우저에서는 구획이 없고, 성별 있는 결과는 기존처럼 결제 구획이 보인다.
+  const outsider = await browser.newContext();
+  const outsiderPage = await outsider.newPage();
+  await outsiderPage.goto(noGenderUrl, { waitUntil: "networkidle" });
+  check("링크를 받은 사람에게는 성별 고르기 구획과 버튼이 없다",
+    (await outsiderPage.locator("[data-gender-pick]").count()) === 0 &&
+      (await outsiderPage.getByRole("button", { name: "여성" }).count()) === 0);
+  await outsiderPage.goto(resultUrl, { waitUntil: "networkidle" });
+  check("성별 있는 결과는 링크를 받은 사람에게도 결제 구획이 보인다",
+    (await outsiderPage.locator("main").innerText()).includes("인생 흐름 상세 리포트"));
+  await outsider.close();
+
+  // 입력 폼 안내는 개인 결과 폼에만 있다.
+  await page.goto(`${BASE}/birth`, { waitUntil: "networkidle" });
+  check("입력 폼에 상세 리포트에 성별이 필요하다는 안내가 있다",
+    (await page.locator("form").first().innerText()).includes("성별을 골라야 열 수 있"));
+  await page.goto(inviteUrl, { waitUntil: "networkidle" });
+  check("궁합 상대 폼에는 그 안내가 없다",
+    !(await page.locator("form").first().innerText()).includes("성별을 골라야 열 수 있"));
 
   // 발언권과 계산 근거는 접힘 안에 둔다. 신뢰를 위한 정보이지 읽을거리가
   // 아니라서 펼친 사람에게만 보이면 된다.

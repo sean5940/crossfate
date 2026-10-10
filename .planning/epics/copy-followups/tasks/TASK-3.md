@@ -13,6 +13,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+issue: 21
 ---
 
 # TASK-3: 개인 결과에 남은 어색한 문구 다섯 곳을 고친다

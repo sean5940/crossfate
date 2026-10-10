@@ -19,6 +19,7 @@ function purchase(over: Partial<Purchase> = {}): Purchase {
     amount: 1000,
     paymentId: "pay-1",
     refundedAt: null,
+    consentedAt: null,
     ...over,
   };
 }

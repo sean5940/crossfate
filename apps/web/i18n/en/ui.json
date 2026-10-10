@@ -74,6 +74,7 @@
     "female": "Female",
     "genderNone": "Prefer not to say",
     "genderNote": "In Saju, the ten-year luck cycles run in opposite directions for men and women. If you'd rather not say, we'll leave that part out.",
+    "genderReportNote": "The detailed report (the ten-year luck cycles) opens only after you choose a gender. If you skip it now, you can still choose it later on the results page in this browser.",
     "calendar": "Calendar",
     "solar": "Solar",
     "lunar": "Lunar",
@@ -383,7 +384,10 @@
     "notOwner": "These results weren't created in this browser, so you can't delete them here. Please send a request to the contact email listed in the Privacy Policy.",
     "deleteConfirm": "Please confirm that you understand this can't be undone.",
     "payFailed": "We couldn't confirm your payment. If you were charged but the report didn't open, email us at the contact address.",
-    "payUnavailable": "Payment isn't available right now. Please try again in a little while."
+    "payUnavailable": "Payment isn't available right now. Please try again in a little while.",
+    "notOwnerPick": "These results weren't created in this browser, so you can't choose a gender here. Please enter your date of birth to create new results.",
+    "badGender": "Please choose either Male or Female.",
+    "readingGone": "We couldn't find these results. They may have already been deleted."
   },
   "purchase": {
     "devNotice": "No payment method is connected yet. For now, we'll unlock it without charging you."
@@ -394,6 +398,11 @@
     "confirm": "I understand this can't be undone.",
     "submit": "Delete results",
     "pending": "Deleting"
+  },
+  "genderPick": {
+    "title": "Please choose your gender first",
+    "lead": "The ten-year luck cycles are counted in a different direction depending on gender, so a gender is needed to calculate them. Once you choose, new results are made from the same date of birth, and you can open the detailed report there.",
+    "note": "The results you're viewing and their link stay as they are. You don't need to enter your date of birth again."
   },
   "notFound": {
     "title": "We couldn't find that page",

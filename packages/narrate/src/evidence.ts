@@ -7,7 +7,7 @@
  * 신뢰를 만드는 정보라 다른 언어에서도 빠짐없이 옮긴다.
  */
 
-import type { Basis, BasisBody, BasisTerm } from "@crossfate/axes";
+import type { AxisId, Basis, BasisBody, BasisTerm } from "@crossfate/axes";
 import {
   SIGNS,
   THAI_DAYS,
@@ -19,6 +19,7 @@ import {
 import { fmt } from "./format";
 import type { Locale } from "./locale";
 import {
+  axisNames,
   bodyName,
   branchName,
   numberName,
@@ -139,8 +140,11 @@ export function renderBasis(basis: Basis, locale: Locale): string {
         name: numberName(basis.n, locale),
       });
     case "match.pairs":
+      // 근거의 axis 는 궁합 축이 아니라 개인 소축 아이디라 이름 사전의 AxisId 로 읽는다.
       return basis.pairs
-        .map((p) => fmt(t.matchPair, { axis: p.axis, a: p.a, b: p.b }))
+        .map((p) =>
+          fmt(t.matchPair, { axis: axisNames(p.axis as AxisId, locale).label, a: p.a, b: p.b }),
+        )
         .join(t.matchSep);
   }
 }

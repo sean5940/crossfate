@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 import type { Product } from "@crossfate/narrate";
 
@@ -9,6 +9,7 @@ import { useI18n } from "@/i18n/client";
 import { fmt } from "@/i18n/format";
 
 import { CheckoutForm } from "./premium/CheckoutForm";
+import { PRODUCT_SECTION_CLASS } from "./premium/productSection";
 import { StickyBuyBar } from "./StickyBuyBar";
 
 interface Props {
@@ -39,13 +40,17 @@ export function Paywall({ product, targetId, action, notice, live, preview, paye
 
   const sectionRef = useRef<HTMLElement>(null);
 
+  // 성별을 고르면 서버 액션이 새 결과의 `#paywall` 로 보낸다. 그 사이 loading.tsx 대기 화면이
+  // 먼저 그려지면 Next 는 해시 대상을 못 찾은 채 스크롤을 끝내 버린다. 구획이 실제로 붙은 뒤 한 번 내린다.
+  useEffect(() => {
+    if (window.location.hash !== "#paywall") return;
+    sectionRef.current?.scrollIntoView({ block: "start" });
+    sectionRef.current?.focus({ preventScroll: true });
+  }, []);
+
   return (
     <>
-    <section
-      ref={sectionRef}
-      tabIndex={-1}
-      className="mt-12 scroll-mt-4 overflow-hidden rounded-3xl border-2 border-[var(--color-gold)]/70 bg-gradient-to-b from-[#262b3d] to-[var(--color-ink-soft)] shadow-[0_0_40px_rgba(216,178,106,0.18)] outline-none"
-    >
+    <section ref={sectionRef} id="paywall" tabIndex={-1} className={PRODUCT_SECTION_CLASS}>
       <div className="p-6">
         <p className="font-display text-xs font-bold tracking-[0.3em] text-[var(--color-gold)]">
           {product.eyebrow}

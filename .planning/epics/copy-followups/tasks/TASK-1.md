@@ -13,6 +13,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+issue: 19
 ---
 
 # TASK-1: 3~12세 구간에 어른 문장이 나오지 않는다
