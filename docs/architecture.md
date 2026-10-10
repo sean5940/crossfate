@@ -247,6 +247,15 @@ confirm (lib/payment/confirm.ts)
 - 정적 자산 캐시(`apps/web/public/_headers`): `/_next/static/*`, `/types/*` 를 1년 immutable 로. 그림 주소에 `?v=<ART_VERSION>` 를 붙여 그림이 바뀌면 주소가 바뀐다.
 - CI: GitHub Actions(`.github/workflows/ci.yml`)가 PR 과 `main` 푸시마다 `test`·`typecheck`·`lint` 를 돌린다. 연기 테스트와 `next build` 는 돌리지 않고 로컬에서 손으로 돌린다. 운영 배포(`cf:deploy`)도 CI 가 하지 않는다. 사용자 승인 뒤에 로컬에서 부른다.
 - Workers 요금제와 CPU 한도: Workers Paid. `wrangler.jsonc` 에 `limits.cpu_ms: 30000` 을 둔다(`a3364b0`). 무료 요금제의 요청당 10ms 로는 페이지(약 300ms)와 공유 이미지(0.8~3초)가 한도를 넘어 503 이 났다. 무료 계정이면 이 설정 때문에 배포가 거절되므로 유료 적용 여부를 확인하는 구실도 한다.
+- 개발 서버(`apps/web/wrangler.jsonc` 의 `env.dev`): 포트원 테스트 결제와 웹훅을 운영과 떨어진 곳에서 시험하려고 둔다.
+  - 주소는 `crossfate-dev.green5940.workers.dev` 이다. `routes` 를 비워 운영 도메인을 가져가지 않고 `workers_dev` 를 켠다. D1 은 `crossfate-dev-db`(바인딩 `DB`, 이관 폴더는 운영과 같은 `migrations`)다.
+  - 배포: `cd apps/web && corepack pnpm exec opennextjs-cloudflare build && corepack pnpm exec opennextjs-cloudflare deploy --env dev`
+  - 이관: `corepack pnpm exec wrangler d1 migrations apply crossfate-dev-db --env dev --remote`. 대기 목록은 같은 인자로 `corepack pnpm exec wrangler d1 migrations list crossfate-dev-db --env dev --remote` 를 부른다.
+  - `apps/web/package.json` 의 scripts 가운데 `cf:deploy`·`d1:remote` 는 운영(`crossfate-db`)만 가리킨다. 개발 서버용 script 는 없고 개발 서버 명령은 위 CLI 두 줄이다. `cf:preview`·`d1:local` 은 로컬 프리뷰용이다.
+  - 위 두 줄은 실제 개발 서버 배포로 검증하지 않았다. `opennextjs-cloudflare deploy` 가 `--env` 인자를 받는 것과 `migrations list` 가 동작하는 것만 확인했다. 첫 개발 서버 배포 때 사람이 두 줄을 그대로 돌려 보고 다르면 이 절과 `AGENTS.md` 배포 절의 개발 서버 줄을 고친다.
+  - `--env dev` 를 빼먹으면 배포는 운영 Worker 로 나간다. 이관 이름을 `crossfate-db` 로 쓰면 운영 D1 이다.
+  - 비밀값은 `wrangler secret put <이름> --env dev` 로 개발 서버에만 넣는다. 이름은 `PORTONE_API_SECRET`·`PORTONE_WEBHOOK_SECRET`·`PORTONE_STORE_ID`·`PORTONE_CHANNEL_KEY`·`PORTONE_CHANNEL_TYPE` 과 `OWNER_SECRET` 이다. 테스트 채널 결제를 받으려면 `PORTONE_CHANNEL_TYPE` 을 `TEST` 로 둔다. 채널 종류가 다르면 결제 확인에서 거절한다. `OWNER_SECRET` 이 없으면 결과 지우기 버튼과 계약 내용 줄이 보이지 않는다.
+  - noindex: 요청 호스트가 `crossfate.app`·`www.crossfate.app` 이 아니면 Worker(`apps/web/worker.ts`)가 응답에 `X-Robots-Tag: noindex, nofollow` 를 붙인다(`apps/web/lib/hostPolicy.ts` 의 `noindexOffProduction`). 정적 자산 응답은 Worker 를 거치지 않아 이 헤더가 붙지 않는다.
 
 ### 4.6 결제 보안 정책
 

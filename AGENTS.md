@@ -117,6 +117,7 @@
 - 새 열에 쓰는 코드는 그 열을 더하는 이관을 운영 D1 에 적용한 뒤에 배포한다. 거꾸로 하면 구매 기록 insert 가 `table purchases has no column named ...` 로 던져 결제 확인·모바일 복귀·웹훅이 모두 실패한다. 빈 값을 허용하는 `add column` 이관은 옛 코드와 함께 돌아 먼저 적용해도 된다.
 - D1 id 를 바꾸면 로컬 프리뷰는 표 없는 새 DB 를 본다. `cf:preview` 가 `d1:local` 을 먼저 돈다.
 - 유형 그림은 `scripts/import-type-art.mjs` 로만 넣는다. `apps/web/lib/artVersion.ts` 의 해시를 손으로 고치지 않는다(그림은 1년 immutable 캐시라 해시가 틀리면 옛 그림이 남는다).
+- 개발 서버(`apps/web/wrangler.jsonc` 의 `env.dev`) 배포는 `cd apps/web && corepack pnpm exec opennextjs-cloudflare build && corepack pnpm exec opennextjs-cloudflare deploy --env dev`, 이관은 `corepack pnpm exec wrangler d1 migrations apply crossfate-dev-db --env dev --remote` 로 한다. 비밀값도 `wrangler secret put <이름> --env dev` 로 개발 서버에만 넣는다. 절차와 주의는 `docs/architecture.md` 4.5.
 - 운영 배포(`cf:deploy`)와 운영 D1 반영(`d1:remote`)은 사용자 승인을 받은 뒤에 에이전트가 실행한다. 승인 없이 실행하지 않는다(2026-09-25 사용자 결정).
 
 ## 글로벌 기본값에서의 오버라이드
