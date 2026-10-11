@@ -3,7 +3,7 @@
 doc-type: project-architecture
 template-version: project-architecture/v1.0
 created: 2026-09-25
-last-reviewed: 2026-09-25
+last-reviewed: 2026-10-10
 status: active
 project: crossfate
 stack: nextjs
@@ -155,12 +155,39 @@ saveReading (lib/store.ts -> lib/db)   무작위 아이디 발급, 입력(JSON)�
 유료 열기:
 
 ```
-Paywall -> 서버 액션 unlockReport
-   findProduct -> isUnlocked 면 revalidatePath 만
-   -> paymentAdapter().charge()   지금은 devAdapter: 돈을 받지 않음, live=false
-   -> recordPurchase(productId, targetId, transactionId=null, settled=false)
-   -> revalidatePath("/")
+Paywall (components/Paywall.tsx) -> CheckoutForm (components/premium/CheckoutForm.tsx)
+   확인 칸을 체크하고 보내면 서버 액션 unlockReport (app/actions.ts)
+   -> unlockCore (lib/unlock.ts)
+        모르는 상품·빈 대상 아이디 -> badProduct / 확인 칸 없음 -> needConsent
+        서버 시각 consentedAt 을 한 번 읽음
+        저장소에 대상 없음 -> badProduct / 이미 열렸으면(isUnlocked) 여기서 끝
+        -> paymentAdapter().prepare(...)   (lib/purchase.ts)
+             개발용  { mode: "instant" } -> confirm -> recordPurchase(productId, targetId, null, settled=false, ...)
+             포트원  { mode: "window", checkout } -> 브라우저가 PortOne.requestPayment 로 결제창을 연다
+             거절    { ok: false } -> payUnavailable   (막힘 어댑터이거나 환불한 대상)
+결제창을 거친 뒤 (포트원)
+   PC      브라우저가 서버 액션 confirmPayment (app/actions.ts) 를 부름 -> confirm
+   모바일  포트원이 redirectUrl 로 돌려보냄: GET /api/payment/return/{locale}/{productId}/{targetId} -> confirm -> 303 이동
+   브라우저와 따로  포트원이 POST /api/payment/webhook (confirm 을 거치지 않음)
+                    -> 서명 검증 -> 결제 조회 -> verifyPayment -> settlePayment -> recordPurchase
+confirm (lib/payment/confirm.ts)
+   요청 거르기 -> fetchPayment (포트원 조회 API) -> verifyPayment -> readConsentedAt -> settlePayment -> recordPurchase
 ```
+
+- 결제는 두 단계다. 결제 어댑터(`apps/web/lib/purchase.ts` 의 `PaymentAdapter`)의 `prepare` 는 결제창을 열지 바로 열지 알려 준다. `confirm` 은 결제가 이뤄졌는지 서버가 확인해 `recordPurchase` 로 구매를 남긴다.
+- 어댑터는 포트원·개발용·막힘 셋이고 `paymentAdapter()` 가 `apps/web/lib/payment/env.ts` 의 `readPaymentConfig` 로 설정을 읽어 고른다. 막힘 어댑터는 `live` 가 참이라 화면이 결제창 방식으로 그려지고 `prepare` 가 모든 요청을 거절한다. 어떤 설정이 막힘이 되는지는 4.6 에 있다.
+- 개발용 어댑터는 돈을 받지 않는다. `prepare` 가 `{ mode: "instant" }` 를 돌려주면 `unlockCore` 가 바로 `confirm` 을 불러 `settled` 를 거짓으로 남긴다. `live` 가 거짓이면 결제 화면(`apps/web/components/Paywall.tsx`)이 `devNotice` 문구로 결제가 아님을 밝히고 구매자 정보 칸은 그리지 않는다.
+- 서버 액션 `unlockReport` 는 `apps/web/app/actions.ts` 에 있고 폼에서 `locale`·`productId`·`targetId`·`consent` 만 읽는다. 판정은 `apps/web/lib/unlock.ts` 의 `unlockCore` 가 한다. 확인 칸이 없으면 거절하고 서버 시각 `consentedAt` 을 그 직후 한 번 읽는다. 폼이 보낸 시각은 쓰지 않는다. 대상이 없으면 거절하고 이미 열린 대상이면 어댑터를 부르지 않고 끝낸다.
+- 개발용은 `consentedAt` 을 `confirm` 에 직접 넘기고 포트원은 서명해 결제창 값에 싣는다. 포트원 `prepare` 는 `crypto.randomUUID()` 로 만든 결제 아이디와 `checkout` 값(상점 id·채널 키·주문명·금액·`customData`)을 돌려준다. `customData` 에는 상품과 대상이 실리고 동의 시각이 있으면 시각과 서명도 실린다. 서명은 `apps/web/lib/payment/consent.ts` 가 만들며 설명은 4.6 에 있다.
+- 환불한 행은 결제 아이디를 그대로 갖고 있어 새 결제가 기록되지 않는다. 그래서 `prepare` 는 환불한 대상이면 개발용·포트원 모두 결제창을 열지 않고 거절한다.
+- 브라우저는 `apps/web/components/premium/CheckoutForm.tsx` 에서 `@portone/browser-sdk/v2` 의 `requestPayment` 로 결제창을 연다. 통화는 `KRW` 이고 모바일 결제창은 `redirectUrl` 로 모바일 복귀 주소를 받는다.
+- 구매자 이름·휴대폰·이메일 입력 칸 세 개(`PayerField`)에는 `name` 속성이 없어 서버 액션 폼에 실리지 않는다. 값은 `requestPayment` 의 `customer` 인자로만 포트원에 간다. `recordPurchase` 에 넘기는 결제 정보도 금액·결제 아이디·동의 시각뿐이다. 서버는 구매자 정보를 저장하지도 로그에 남기지도 않는다.
+- PC 에서는 결제창 응답을 받은 브라우저가 서버 액션 `confirmPayment`(`apps/web/app/actions.ts`)를 불러 어댑터의 `confirm` 으로 확인한다.
+- 모바일 복귀 라우트(`apps/web/app/api/payment/return/[locale]/[productId]/[targetId]/route.ts`)는 켜지 않은 언어나 모르는 상품이면 404 를 낸다. `code` 쿼리가 있거나 `paymentId` 가 없거나 어댑터가 개발용(`live` 거짓)이면 확인하지 않는다. 이때는 `?pay=failed` 를 붙여 `/result/{id}` 나 `/match/{id}` 로 303 이동한다. 그 밖에는 `confirm` 을 부른다. 성공하면 `?pay=failed` 가 없는 주소로, 실패하면 붙은 주소로 303 이동한다.
+- `confirm`(`apps/web/lib/payment/confirm.ts`)은 포트원을 부르기 전에 결제 아이디 모양과 대상 존재와 그 대상에 이미 기록된 결제 아이디를 먼저 거른다(4.6). 그다음 `fetchPayment`(`apps/web/lib/payment/portoneClient.ts`)로 포트원 조회 API 에서 결제를 받고 `verifyPayment`(`apps/web/lib/payment/verify.ts`)가 대조한다. 대조 항목은 결제 아이디, 상태 `PAID`, `customData` 의 상품·대상이 요청과 같은지, 채널 종류와 키, 통화 `KRW`, 금액이다. 금액은 총액과 실제 낸 금액이 둘 다 상품 가격이고 취소 금액이 0 이어야 통과한다. 브라우저가 보낸 금액과 상태는 믿지 않는다.
+- 통과한 결제는 `settlePayment`(`apps/web/lib/payment/settle.ts`)가 `recordPurchase` 로 한 번만 남긴다. 기록에 넣을 동의 시각은 앞서 `readConsentedAt` 이 결제에 실린 서명을 확인하고 읽는다. 저장소 계약은 4.3 에 있다.
+- 웹훅 `/api/payment/webhook`(`apps/web/app/api/payment/webhook/route.ts`)은 브라우저가 돌아오지 못한 결제도 기록한다. `confirm` 은 거치지 않는다. 서명을 확인하고 결제를 조회한 뒤 같은 `verifyPayment` 와 `settlePayment` 로 `recordPurchase` 에 남긴다. 기대하는 상품·대상이 없어 `customData` 에서 읽는다. 취소·부분 취소 웹훅은 조회한 상태가 맞으면 구매 행에 환불 시각을 남긴다(`apps/web/lib/payment/webhookOutcome.ts`). 응답 코드와 서명 규칙은 4.6 에 있다.
+- 결제가 끝난 기록에는 계약 내용 구획(`apps/web/components/premium/PurchaseReceipt.tsx`)이 보인다. 줄은 `receiptFields`(`apps/web/lib/receipt.ts`)가 만든다. 상호·상품·금액·결제 시각(한국 시각)·거래번호(결제 아이디)·제공 방법·철회 조건·문의처이고 인쇄할 수 있다. `settled` 가 참이고 결제 아이디와 금액이 있고 환불 시각이 없는 기록에만 만든다. 보이는 사람은 결과를 만든 브라우저(소유자)뿐이다. 궁합은 두 결과 가운데 한쪽이라도 만든 브라우저에 보인다. 소유자 판정은 4.6 에 있다.
 
 공유 이미지: `app/{result,match}/[id]/opengraph-image.tsx` 가 `next/og`(Satori)로 그린다. 유형 그림은 `shareArtSrc` 가 자기 주소의 `/types/<이름>.jpg?v=<해시>` 를 fetch 해 data URL 로 넣고, 못 가져오면 문양으로 물러선다. 열지 않은 궁합은 점수 자리를 "??" 로 둔다.
 
@@ -169,14 +196,26 @@ Paywall -> 서버 액션 unlockReport
 ### 4.3 저장소
 
 - 고르기: `apps/web/lib/db/index.ts` 가 `getCloudflareContext().env.DB` 가 있으면 `d1Store`, 없으면(로컬 `next dev`) `fileStore` 를 쓴다. 한 번 고르면 모듈 안에 캐시한다.
-- 인터페이스: `apps/web/lib/db/types.ts` 의 `Store` — `saveReading`·`getReading`·`deleteReading`·`saveMatch`·`getMatch`·`findPurchase`·`recordPurchase`, `kind: "file" | "d1"`.
-- D1(운영): `apps/web/migrations/`(`0001_init.sql` 표 정의, `0002_purchase_payment.sql` 결제 열 추가)
+- 인터페이스: `apps/web/lib/db/types.ts` 의 `Store` — `saveReading`·`getReading`·`deleteReading`·`saveMatch`·`getMatch`·`findPurchase`·`recordPurchase`·`markPurchaseRefunded`, `kind: "file" | "d1"`.
+- D1(운영·개발 서버): 이관은 `apps/web/migrations/` 의 번호 순서 파일 넷이다.
+  - `apps/web/migrations/0001_init.sql` — 표 정의
+  - `apps/web/migrations/0002_purchase_payment.sql` — 결제 열 `amount`·`payment_id`·`refunded_at` 추가
+  - `apps/web/migrations/0003_purchase_payment_unique.sql` — 결제 아이디 부분 unique 인덱스 `purchases_payment_id_unique`
+  - `apps/web/migrations/0004_purchase_consent.sql` — 동의 시각 열 `consented_at` 추가
   - `readings(id, nickname, input JSON 문자열, created_at)`
   - `matches(id, reading_a, reading_b, created_at)` — 두 참조 모두 `on delete cascade`
-  - `purchases(id, product_id, target_id, transaction_id, settled 0/1, paid_at, amount, payment_id, refunded_at)` — `unique(product_id, target_id)`
+  - `purchases(id, product_id, target_id, transaction_id, settled 0/1, paid_at, amount, payment_id, refunded_at, consented_at)` — `unique(product_id, target_id)` 와, 결제 아이디가 있는 행끼리만 유일한 부분 인덱스 `purchases_payment_id_unique`
+  - `apps/web/lib/db/types.ts` 의 `Purchase` 에서 `amount`·`paymentId`·`refundedAt`·`consentedAt` 은 값이 없으면 null 이다. `amount`·`paymentId` 는 결제 정보를 붙이기 전의 무료 기간 기록과 개발용 어댑터가 남긴 기록(`settled` 거짓)에서 비어 있다. `refundedAt` 은 환불하지 않은 행에서 비어 있다. `consentedAt` 은 동의 증거 없이 기록된 행(0004 이전 기록과 증거 없는 결제)에서 비어 있다.
   - 브라우저가 D1 에 닿을 길이 없어 공개 열쇠·행 수준 보안이 없다. 모든 읽기·쓰기는 서버가 중개한다.
-  - 바인딩 `DB`, 이름 `crossfate-db`, APAC 지역.
+  - 바인딩 `DB`, 운영 이름 `crossfate-db`, APAC 지역. 개발 서버는 `apps/web/wrangler.jsonc` 의 `env.dev` 가 같은 바인딩 `DB` 에 이름 `crossfate-dev-db` 를 건다. 이관 폴더는 운영과 같은 `migrations` 다.
 - 파일(로컬 개발 전용): `apps/web/.data/store.json`(예전 `readings.json` 도 읽는다). 동시 쓰기에 맞지 않는다. 계정 없이 받아서 바로 돌려볼 수 있게 남겨 둔 길이다.
+- 구매 기록 계약: `recordPurchase` 와 `markPurchaseRefunded` 의 약속은 `apps/web/lib/db/types.ts` 주석이 정하고 `apps/web/lib/db/d1.ts` 와 `apps/web/lib/db/file.ts` 가 함께 지킨다.
+  - `recordPurchase` 는 저장된 실제 행을 돌려준다. 새 행이면 그 행이다. 이미 결제 아이디가 붙은 행은 덮지 않고 원래 행을 돌려주므로 같은 결제를 다시 불러도 결과가 같다. 부르는 쪽이 돌려받은 `paymentId` 가 내 것인지 본다.
+  - 결제 아이디가 비어 있던 무료 기간 행만 결제 기록으로 올라가며 이때 `paidAt` 도 새로 쓴다. 같은 결제 아이디가 다른 대상에 이미 붙어 있으면 null 이다. `consentedAt` 은 새로 쓰는 행에만 실리고 덮지 않는 행의 값은 바뀌지 않는다.
+  - 저장소는 `duplicate_payment` 를 내지 않는다. 이 결과 코드는 `settlePayment`(`apps/web/lib/payment/settle.ts`)의 것이다. 같은 결제 아이디가 이미 기록돼 있으면 `already` 로 끝낸다. 무료 기간 행(`settled` 거짓에 결제 아이디 없음)이 아닌 기존 행이 있으면 `duplicate_payment` 로 거절한다. `recordPurchase` 가 null 을 돌려주거나 돌려준 행의 `paymentId` 가 내 것이 아니어도 같다. 이때 서버 로그에 `[payment] 중복 결제 기록 거절 paymentId=… productId=… targetId=…` 한 줄을 남긴다.
+  - `markPurchaseRefunded(paymentId, at)` 는 그 결제 아이디의 구매에서 `refundedAt` 하나만 바꾸고 저장된 행을 돌려준다. 이미 환불 시각이 있으면 덮어쓰지 않고 처음 시각이 든 원래 행을 돌려준다. 부르는 쪽은 돌려받은 `refundedAt` 이 넘긴 `at` 과 같은지 보고 내가 처음 기록했는지 안다. 그 결제 아이디의 행이 없으면 null 이다.
+  - 환불한 행: `apps/web/lib/purchase.ts` 의 `findUnlockedPurchase` 와 `isUnlocked` 는 환불 시각이 있는 행을 닫힌 것으로 본다. 무료 기간 기록(`settled` 거짓)은 환불하지 않았으면 열린 채다. 환불한 행은 결제 아이디를 그대로 갖고 있어 새 결제가 기록되지 않는다. 그래서 `prepare` 는 환불한 대상이면 결제창을 열지 않고 거절한다. 부분 취소 웹훅도 환불로 기록해 대상을 닫는다. 모두 지금 코드의 동작이다.
+- 이관 적용 상태(어느 D1 에 무엇이 들어갔는지)는 쓰는 순간 낡으므로 적지 않는다. 확인은 `wrangler d1 migrations list <DB 이름> --remote` 로 한다. 운영 D1 은 `crossfate-db` 이고 개발 서버 D1 은 `crossfate-dev-db` 에 `--env dev` 를 더 붙인다. 이관 순서와 승인 규칙은 `AGENTS.md` 배포 절에 있다.
 - Supabase: `28c9258` 에서 어댑터·스키마·스크립트·의존성을 걷어냈다. `supabase/.temp/` 두 파일만 git 에 남아 있었고 이것도 repo-hygiene TASK-3 에서 지웠다.
 - 캐시: OpenNext 증분 캐시(R2·KV)는 붙이지 않았다(`open-next.config.ts`).
 
@@ -208,6 +247,54 @@ Paywall -> 서버 액션 unlockReport
 - 정적 자산 캐시(`apps/web/public/_headers`): `/_next/static/*`, `/types/*` 를 1년 immutable 로. 그림 주소에 `?v=<ART_VERSION>` 를 붙여 그림이 바뀌면 주소가 바뀐다.
 - CI: GitHub Actions(`.github/workflows/ci.yml`)가 PR 과 `main` 푸시마다 `test`·`typecheck`·`lint` 를 돌린다. 연기 테스트와 `next build` 는 돌리지 않고 로컬에서 손으로 돌린다. 운영 배포(`cf:deploy`)도 CI 가 하지 않는다. 사용자 승인 뒤에 로컬에서 부른다.
 - Workers 요금제와 CPU 한도: Workers Paid. `wrangler.jsonc` 에 `limits.cpu_ms: 30000` 을 둔다(`a3364b0`). 무료 요금제의 요청당 10ms 로는 페이지(약 300ms)와 공유 이미지(0.8~3초)가 한도를 넘어 503 이 났다. 무료 계정이면 이 설정 때문에 배포가 거절되므로 유료 적용 여부를 확인하는 구실도 한다.
+- 개발 서버(`apps/web/wrangler.jsonc` 의 `env.dev`): 포트원 테스트 결제와 웹훅을 운영과 떨어진 곳에서 시험하려고 둔다.
+  - 주소는 `crossfate-dev.green5940.workers.dev` 이다. `routes` 를 비워 운영 도메인을 가져가지 않고 `workers_dev` 를 켠다. D1 은 `crossfate-dev-db`(바인딩 `DB`, 이관 폴더는 운영과 같은 `migrations`)다.
+  - 배포: `cd apps/web && corepack pnpm exec opennextjs-cloudflare build && corepack pnpm exec opennextjs-cloudflare deploy --env dev`
+  - 이관: `corepack pnpm exec wrangler d1 migrations apply crossfate-dev-db --env dev --remote`. 대기 목록은 같은 인자로 `corepack pnpm exec wrangler d1 migrations list crossfate-dev-db --env dev --remote` 를 부른다.
+  - `apps/web/package.json` 의 scripts 가운데 `cf:deploy`·`d1:remote` 는 운영(`crossfate-db`)만 가리킨다. 개발 서버용 script 는 없고 개발 서버 명령은 위 CLI 두 줄이다. `cf:preview`·`d1:local` 은 로컬 프리뷰용이다.
+  - 위 두 줄은 실제 개발 서버 배포로 검증하지 않았다. `opennextjs-cloudflare deploy` 가 `--env` 인자를 받는 것과 `migrations list` 가 동작하는 것만 확인했다. 첫 개발 서버 배포 때 사람이 두 줄을 그대로 돌려 보고 다르면 이 절과 `AGENTS.md` 배포 절의 개발 서버 줄을 고친다.
+  - `--env dev` 를 빼먹으면 배포는 운영 Worker 로 나간다. 이관 이름을 `crossfate-db` 로 쓰면 운영 D1 이다.
+  - 비밀값은 `wrangler secret put <이름> --env dev` 로 개발 서버에만 넣는다. 이름은 `PORTONE_API_SECRET`·`PORTONE_WEBHOOK_SECRET`·`PORTONE_STORE_ID`·`PORTONE_CHANNEL_KEY`·`PORTONE_CHANNEL_TYPE` 과 `OWNER_SECRET` 이다. 테스트 채널 결제를 받으려면 `PORTONE_CHANNEL_TYPE` 을 `TEST` 로 둔다. 채널 종류가 다르면 결제 확인에서 거절한다. `OWNER_SECRET` 이 없으면 결과 지우기 버튼과 계약 내용 줄이 보이지 않는다.
+  - noindex: 요청 호스트가 `crossfate.app`·`www.crossfate.app` 이 아니면 Worker(`apps/web/worker.ts`)가 응답에 `X-Robots-Tag: noindex, nofollow` 를 붙인다(`apps/web/lib/hostPolicy.ts` 의 `noindexOffProduction`). 정적 자산 응답은 Worker 를 거치지 않아 이 헤더가 붙지 않는다.
+
+#### 환불 운영
+
+환불과 결제 대조는 `scripts/ops/` 의 스크립트 둘이 맡는다. 여기에는 요약만 적는다. 사용법과 운영 절차와 종료 코드는 각 스크립트 머리말에 있다.
+
+- `scripts/ops/refund.mjs` 는 결제 아이디 하나로 포트원 결제를 전액 취소하고 D1 구매 행의 `refunded_at` 에 시각을 남긴다. 그러면 `apps/web/lib/purchase.ts` 의 `isUnlocked` 가 거짓이 되어 리포트가 다시 잠긴다. 실행 흐름은 `scripts/ops/refund-run.mjs` 에 있고 포트원 호출과 wrangler 로 부르는 D1 은 `scripts/ops/refund-adapters.mjs` 에 있다.
+- 기본은 dry-run 이다. 포트원 결제와 D1 행을 읽기만 하고 계획(결제 아이디·금액·대상·채널 종류·바뀔 D1 행)을 출력한다. `--execute` 를 붙여야 바뀐다. `--local` 또는 `--remote` 는 꼭 주고 개발 서버 D1 은 `--env dev` 를 더한다. 포트원 API 비밀은 환경 변수 `PORTONE_API_SECRET` 으로 받고 인자로 받지 않는다.
+- `--orphan` 은 D1 에 행이 없는 이중 결제를 포트원 쪽만 취소한다. D1 에 그 결제 아이디의 행이 있으면 거절한다.
+- 종료 코드와 부분 완료(취소 접수만 됐거나 취소 뒤 D1 기록이 안 된 경우) 처리는 `scripts/ops/refund.mjs` 머리말을 본다.
+- 포트원 콘솔처럼 스크립트 밖에서 취소해도 취소 웹훅이 같은 기록을 남긴다(4.6).
+- `scripts/ops/reconcile-payments.mjs` 는 포트원에는 결제 완료인데 D1 에 없는 결제를 찾아 보여 준다. 읽기 전용이라 취소하지 않고 D1 도 바꾸지 않는다. `--from` 이 필수이고 `--until` 을 생략하면 현재보다 10분 앞이다. 결제 직후 아직 확인하지 않은 결제를 이중 결제로 오인하지 않으려는 것이다.
+- 대조 출력에서 같은 대상에 기록된 다른 결제가 있으면 이중 결제로 보이고 없으면 결제만 되고 리포트가 안 열린 건일 수 있다. 출력에는 `scripts/ops/refund.mjs` 에 `--orphan` 을 붙인 취소 명령 예시가 들어간다.
+- 에이전트는 사용자 승인 없이 환불 스크립트를 `--remote --execute` 로 돌리지 않고 대조 스크립트를 `--remote` 로 돌리지 않는다. 두 스크립트 머리말에 같은 규칙이 있다.
+
+### 4.6 결제 보안 정책
+
+결제 방식을 고르는 규칙과 확인 요청·웹훅이 지키는 규칙이다. 지금 코드의 동작을 적었고 문장이 코드와 다르면 코드가 맞다.
+
+- 포트원 값 네 개(`PORTONE_API_SECRET`·`PORTONE_WEBHOOK_SECRET`·`PORTONE_STORE_ID`·`PORTONE_CHANNEL_KEY`)가 모두 있어야 포트원 결제다(`resolvePaymentConfig`). 빈 문자열은 없는 값으로 본다. `PORTONE_CHANNEL_TYPE` 이 정확히 `TEST` 일 때만 테스트 채널이고 그 밖의 값(소문자 `test` 포함)은 `LIVE` 다. 결제 확인은 이 채널 종류와 채널 키가 같은 결제만 받는다.
+- 기본은 fail-closed 다. 값이 없거나 모자라면 열지 않고 막는다. 일부만 있으면 `PAYMENT_MODE=dev` 가 있어도 막는다. 네 값이 모두 있으면 `PAYMENT_MODE=dev` 가 있어도 포트원 결제다.
+- 값이 하나도 없을 때 개발용(돈을 받지 않고 열어 줌)으로 가는 경우는 둘뿐이다. 하나는 Worker 밖(로컬 `next dev`)이다. 다른 하나는 Worker 바인딩에 정확히 `PAYMENT_MODE=dev` 를 둔 때다. `DEV` 나 빈 값은 개발용으로 가지 않는다. 그 밖에는 비밀을 빠뜨린 배포로 보고 막는다. 운영이나 개발 서버에서 리포트가 공짜로 열리지 않게 하려는 규칙이다.
+- 막은 동안 `prepare` 는 모든 요청을 거절하고 `confirm` 은 다시 시도할 수 없는 거절을 낸다. 웹훅은 본문을 읽지 않고 404 를 돌려준다.
+- `PAYMENT_MODE` 는 Worker 안에서 바인딩 값만 읽는다(`pickPaymentEnv`). `.env.production` 은 빌드 때 번들에 구워져 `process.env` 로 들어오므로 거기에 잘못 섞인 값이 운영을 개발용으로 열면 안 되기 때문이다. 포트원 값 다섯 개(필수 네 개와 `PORTONE_CHANNEL_TYPE`)는 다르다. 바인딩이 먼저이고 비어 있으면 `process.env` 에서 읽는다. `.env*` 의 값을 모두 무시하는 것은 아니다.
+- 확인 요청 남발 방지: 결제 확인 길은 로그인 없이 누구나 부를 수 있다. 그래서 `confirm` 은 포트원 조회 API 를 부르기 전에 요청을 거른다. 결제 아이디가 `^[A-Za-z0-9_-]{1,64}$` 모양인지와 대상(결과 또는 궁합)이 저장소에 있는지를 먼저 본다. 그 대상의 구매 기록에 같은 결제 아이디가 이미 있으면 포트원에 다시 묻지 않고 성공으로 끝낸다. 이 검사는 환불 시각을 보지 않는다. 환불한 행도 결제 아이디를 그대로 갖고 있어 성공으로 끝나고 리포트는 닫힌 채다. 다른 결제 아이디가 붙어 있으면 거절한다. 거르지 않으면 임의 문자열이나 없는 대상으로 우리 API 호출 한도를 쓰게 만들 수 있다.
+- 웹훅(`POST /api/payment/webhook`)이 직접 돌려주는 코드는 다섯 값이다(`processWebhookRequest`·`processWebhook`).
+  - 404: 포트원 결제 설정이 아니면(개발용·막힘) 본문을 읽지 않고 돌려준다.
+  - 413: 본문이 64KB 를 넘으면 서명 검증보다 먼저 돌려준다.
+  - 400: 서명을 확인하지 못했을 때다(헤더 누락·숫자가 아닌 시각·시각 오차·웹훅 비밀 해독 실패·서명 불일치). 웹훅 비밀을 잘못 넣은 배포는 모든 웹훅이 400 이다.
+  - 500: 포트원 조회가 다시 보내면 나을 실패일 때다. 포트원이 같은 웹훅을 다시 보낸다.
+  - 200: 그 밖의 모든 경우다. 모르는 type·모양, 다시 보내도 소용없는 조회 실패, 확인 거절, 기록 거절, 이미 기록된 결제, 취소 처리 끝이 여기에 든다.
+- 401·403·408·429 는 웹훅이 돌려주는 코드가 아니다. 웹훅이 포트원 조회 API 를 부를 때 받는 응답이다(`RETRYABLE_STATUS`). 이 응답과 5xx·네트워크 오류가 오면 나중에 나을 수 있다고 보고 웹훅이 500 을 돌려 포트원이 다시 보내게 한다. 200 으로 넘기면 진짜 결제가 영영 열리지 않는다. 404 나 응답 모양 오류는 다시 보내도 소용없어 200 이다. 저장소 예외는 잡지 않아 Next 가 500 을 낸다.
+- 웹훅 서명은 Standard Webhooks 규격(`webhook-id`·`webhook-timestamp`·`webhook-signature` 헤더)이다. `{id}.{timestamp}.{본문 원문}` 을 HMAC-SHA256 으로 검증하고 시각 오차가 300초를 넘으면 거부한다. 키는 `whsec_` 뒤 base64 를 해독한 값이다. 서명 헤더에 `v1,<base64>` 가 공백으로 여럿 이어져 있으면 하나만 맞아도 통과한다.
+- 웹훅 본문 상한은 `WEBHOOK_BODY_LIMIT = 64 * 1024`, 곧 64KB(65,536바이트)다. `Content-Length` 를 먼저 보고 읽는 동안에도 센다. 헤더를 속이거나 조각으로 보내도 한도를 넘는 순간 읽기를 멈춘다. 서명 검증은 본문 전체를 HMAC 에 넣으므로 크기를 먼저 막지 않으면 서명 없는 요청이 메모리와 CPU 를 쓰게 된다. 본문은 믿지 않고 결제 아이디만 쓴다. 정본은 서버가 조회한 결제다.
+- 취소 웹훅(`Transaction.Cancelled`·`Transaction.PartialCancelled`)은 조회한 상태가 `CANCELLED`·`PARTIAL_CANCELLED` 일 때만 `markPurchaseRefunded` 를 부른다. 웹훅 본문의 상태는 믿지 않는다. 환불 시각은 포트원이 취소한 때가 아니라 웹훅을 처리한 때다. 구매 행이 없으면 재시도하지 않고 200 에 경고 로그만 남긴다. 이중 결제를 `--orphan` 으로 취소한 때와 결제 확인 직후 취소가 끼어들어 취소 웹훅이 구매 행보다 먼저 온 때가 이 경우다. 뒤의 경우는 환불 시각이 빠진다. 부분 취소도 환불로 기록하고 경고 로그를 남긴다. 이것은 지금 코드의 동작이다.
+- `duplicate_payment` 는 `settlePayment` 의 결과 코드다(4.3). 이 코드로 거절할 때 서버 로그에 남기는 한 줄은 결제·상품·대상 아이디 세 개만 싣고 구매자 정보는 싣지 않는다. 포트원에는 결제 완료인데 D1 에 없는 결제는 `scripts/ops/reconcile-payments.mjs`(읽기 전용)로 찾는다. 사용법은 4.5 의 환불 운영 소절에 있다.
+- 동의 시각은 서버가 잡아 HMAC-SHA256 으로 서명하고 결제창 `customData` 에 싣는다. 키는 포트원 API 비밀이다. 메시지에는 용도 접두사와 결제 아이디·상품·대상·동의 시각이 들어 있어 한 결제의 증거를 다른 결제나 대상에 옮겨 붙일 수 없다. 기록하는 쪽(브라우저 확인·모바일 복귀·웹훅)이 포트원에서 조회한 결제에서 서명을 확인한 뒤 읽는다. 읽지 못해도 결제 확인은 막지 않고 증거만 비운다. 서명값과 비밀은 로그에 싣지 않는다.
+- 계약 내용 줄은 결과를 만든 브라우저에만 보인다. 소유자 판정은 결과 아이디에 대한 HMAC-SHA256 서명 쿠키다. 배포한 Worker 에서 `OWNER_SECRET` 이 없으면 쿠키를 주지 않아 판정이 늘 거짓이고 계약 내용 줄이 보이지 않는다.
+
+근거: `apps/web/lib/payment/config.ts`, `apps/web/lib/payment/env.ts`, `apps/web/lib/purchase.ts`, `apps/web/lib/payment/confirm.ts`, `apps/web/lib/payment/verify.ts`, `apps/web/lib/payment/portoneClient.ts`, `apps/web/lib/payment/webhook.ts`, `apps/web/lib/payment/webhookOutcome.ts`, `apps/web/lib/payment/settle.ts`, `apps/web/lib/payment/consent.ts`, `apps/web/lib/receipt.ts`, `apps/web/lib/ownership.ts`, `apps/web/lib/__tests__/paymentConfig.test.ts`, `apps/web/lib/__tests__/paymentWebhookBody.test.ts`, `apps/web/.env.example`, `scripts/ops/reconcile-payments.mjs`.
 
 ## 5. 핵심 ADR 인덱스
 
