@@ -1,0 +1,60 @@
+<!-- template: task/v1.0 -->
+---
+doc-type: task
+template-version: task/v1.0
+created: 2026-10-10
+last-reviewed: 2026-10-10
+status: todo
+epic-key: open-to-unlock
+task-id: TASK-1
+deps: [TASK-0m]
+kind: impl
+owner_function: engineer
+risk: high
+implements: [REQ-open-to-unlock-005, REQ-open-to-unlock-014]
+tested-by: [TC-open-to-unlock-009, TC-open-to-unlock-010, TC-open-to-unlock-042]
+input-docs:
+  - .planning/epics/open-to-unlock/brief.md
+  - .planning/epics/open-to-unlock/context/TASK-0a.md
+  - .planning/epics/open-to-unlock/context/TASK-0b.md
+related: []
+supersedes: null
+superseded-by: null
+---
+
+# TASK-1: 구매 기록에 열람·환불 처리 중·문의 접수 시각 칸을 더하고 조건부 갱신 한 문장으로 쓰는 저장소를 둔다
+
+## 1. 목적
+
+- 연결되는 brief 능력 (Capability): REQ-open-to-unlock-005(열람 시각은 구매마다 한 번), REQ-open-to-unlock-014(배포 전 결제 확인 기록 채우기)의 저장 계층. ADR-0001 2절 `markOpened`, ADR-0002 2절 `claimRefund`·`completeRefund`·`releaseRefundClaim`, ADR-0003 2절 스키마 이전과 `backfillOpenedAt`·`listPurchaseTimes`.
+- 끝나면 사용자가 무엇을 할 수 있어야 하는가: 같은 구매에 열어보기 요청이 동시에 와도 열람 시각이 하나만 남고, 열람과 환불 처리 중 표시가 한 구매에 함께 서지 않는다. 서버 판정(TASK-2)·환불(TASK-5)·채우기와 대조(TASK-6)가 이 저장소 하나를 쓴다.
+
+## 2. 범위
+
+- 영향 모듈·디렉토리 (추정):
+  - 마이그레이션 `apps/web/migrations/0005_open_step_columns.sql`: `purchases` 에 `opened_at`·`refund_claimed_at`·`refund_inquiry_at`(null 허용, 기존 시각 칸과 같은 ISO 문자열 꼴)을 문장 하나에 칸 하나씩 더한다. 기존 칸과 값은 바꾸지 않는다.
+  - `apps/web/server/purchases/sql-purchase-store.ts`: `createSqlPurchaseStore` 와 `PURCHASES_TABLE_DDL`. 조건부 갱신 SQL(ADR-0001·0002·0003 2절)은 이 파일에만 둔다. `PurchaseRecord` 칸 대응은 TASK-0a 가 `purchase-store.ts` 머리 주석에 정한 대로 따른다.
+  - `apps/web/server/purchases/purchase-store.ts` 의 `getPurchaseStore`: 운영은 D1 바인딩 위 `SqlClient` 어댑터(자리표시 바꾸기 포함), 로컬 `next dev`(파일 저장소)에서도 돌아야 한다. 기존 `apps/web/lib/db/index.ts` 의 갈림과 같은 기준을 쓴다.
+  - `apps/web/server/purchases/memory-purchase-store.ts`: 같은 조건을 메모리에서 지키고 `snapshot`·`failNext` 를 낸다.
+  - `apps/web/server/time.ts`: `Clock`·`systemClock`·`IsoOffsetError`·`parseIsoWithOffset`·`formatKst`.
+- 명시적 제외 (non-goals): 리포트 표시 판정과 route(TASK-2), 환불 판정과 결제 취소(TASK-5), 채우기 함수 `backfillOpenedAt(deployedAt, deps)` 와 운영 스크립트(TASK-6). 운영 D1 에 마이그레이션 적용(사람, ADR-0003 2절 배포 순서 1).
+- 건드리면 회귀 나는 것 (이미 맞게 도는 코드·설정): `apps/web/lib/db` 의 `Store` 계약 테스트(file·D1 두 구현), `recordPurchase`·`markPurchaseRefunded` 의 기존 동작, 마이그레이션 0001~0004.
+
+## 3. 의존성
+
+- 선행 task: TASK-0m
+- 외부 자원·결정: D1 이 `UPDATE … RETURNING` 의 반환 행을 주는지는 TASK-0a 대응표가 확인한다. 줄 수 없으면 이 task 는 blocked 로 두고 ADR-0001 리스크 표 셋째 행대로 상류로 돌린다.
+
+## 4. 검증 기준
+
+- [ ] V1 [integration]: `corepack pnpm test test/acceptance integration_test/acceptance`(CIC-0002 명령)에서 TC-open-to-unlock-042 가 통과한다. pg-mem 위 `createSqlPurchaseStore` 에서 동시 `markOpened` 둘이 `opened` 하나·`already_opened` 하나와 같은 `openedAt` 을 내고, `claimRefund` 뒤 `markOpened` 가 `not_openable`·`refund_in_progress`, `markOpened` 뒤 `claimRefund` 가 `opened`, `backfillOpenedAt(D)` 가 `{ updated: 2 }` 다음 `{ updated: 0 }`, `markOpened`·`claimRefund`·`backfillOpenedAt` 의 쓰기 문장이 한 번씩이다.
+- [ ] V2 [integration]: 같은 명령에서 TC-open-to-unlock-009·010 의 저장소 단언(`markOpened` 두 번째가 `{ result: 'already_opened', openedAt: T }`, 동시 두 번이 `opened`·`already_opened` 와 같은 `openedAt`)이 메모리 저장소에서 통과한다. 두 TC 의 `openReport` 단언은 TASK-2 가 마친다.
+- [ ] V3 [integration]: 새 비인수 단위 테스트가 기존 `sqliteD1` 시험 도구(또는 같은 SQLite 엔진)로 마이그레이션 0001~0005 를 차례로 적용한 표에 `createSqlPurchaseStore` 를 D1 어댑터로 붙여 V1 의 다섯 동작(동시 열람, 처리 중 뒤 열람, 열람 뒤 처리 중, 채우기 두 번, `completeRefund`·`releaseRefundClaim`)을 같은 기대값으로 통과한다. pg-mem 과 D1 이 같은 SQL 한 벌로 돈다는 확인이다.
+- [ ] V4 [integration]: 같은 단위 테스트에서 0005 적용 뒤 `pragma table_info(purchases)` 에 세 칸이 null 허용으로 있고, 0004 까지 들어 있던 행의 기존 칸 값이 적용 전후 같다.
+- [ ] V5 [integration]: `apps/web/server/time.ts` 비인수 단위 테스트가 `parseIsoWithOffset` 이 `Z`·`+09:00` 꼴을 받고 오프셋 없는 값·꼴 틀린 값에 `IsoOffsetError`(그 `raw` 가 입력 문자열)를 던지며, `formatKst(new Date('2026-11-02T01:00:00Z'))` 가 `process.env.TZ` 를 `UTC`·`America/New_York` 로 바꿔도 `2026-11-02T10:00:00+09:00` 임을 확인하고 통과한다.
+- [ ] V6 [static]: `corepack pnpm install --frozen-lockfile --prefer-offline`, `corepack pnpm test --exclude '**/acceptance/**'`, `corepack pnpm typecheck`, `corepack pnpm --filter @crossfate/web lint`, `corepack pnpm build` 가 이 순서로 모두 종료 코드 0 이다(CIC-0001 명령).
+
+## N. Notes
+
+- 시각은 UTC ISO 문자열(`Date.prototype.toISOString()` 꼴) 한 가지로 쓴다. 기존 `paid_at`·`refunded_at` 이 같은 꼴인지 확인하고 다르면 비교 SQL 이 문자열 비교로 시각 순서를 지키는지 V3 에서 함께 본다.
+- 동시 요청 원자성은 갱신 한 문장이라는 구조에 기댄다. pg-mem 과 SQLite 시험은 조건과 반환 행만 본다(테스트 계획 N절 4).
