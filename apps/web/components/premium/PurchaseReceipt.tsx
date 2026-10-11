@@ -21,7 +21,7 @@ export function PurchaseReceipt({
   return (
     <div
       data-print-area
-      className="mb-10 rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-5"
+      className="mt-10 rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-5"
     >
       <h3 className="font-display text-lg font-bold">{t.title}</h3>
       <dl className="mt-3 space-y-2.5">

@@ -40,7 +40,6 @@ export function LuckReportView({
 
   return (
     <section className="mt-12">
-      {receipt && <PurchaseReceipt fields={receipt} t={t.receipt} />}
       <PaidBadge settled={settled} t={p} />
       <h2 className="mt-3 font-display text-2xl font-bold">{p.luckTitle}</h2>
 
@@ -74,6 +73,8 @@ export function LuckReportView({
           </ul>
         </div>
       )}
+
+      {receipt && <PurchaseReceipt fields={receipt} t={t.receipt} />}
     </section>
   );
 }
@@ -94,7 +95,6 @@ export function MatchReportView({
 
   return (
     <section className="mt-12">
-      {receipt && <PurchaseReceipt fields={receipt} t={t.receipt} />}
       <PaidBadge settled={settled} t={p} />
       <h2 className="mt-3 font-display text-2xl font-bold">{p.matchTitle}</h2>
 
@@ -131,6 +131,8 @@ export function MatchReportView({
           </p>
         </div>
       )}
+
+      {receipt && <PurchaseReceipt fields={receipt} t={t.receipt} />}
     </section>
   );
 }
