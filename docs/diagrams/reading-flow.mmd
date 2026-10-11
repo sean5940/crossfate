@@ -1,0 +1,22 @@
+%% docs/architecture.md §4.2 데이터 흐름 — 개인 결과
+%% 저장하는 것은 입력뿐이고 판정·문장은 /result/[id] 를 그릴 때마다 계산한다.
+flowchart TD
+  form(["/birth BirthForm"]):::person
+  act["서버 액션 createReading<br/>app/actions.ts"]
+  parse["parseBirthFields — lib/parse.ts<br/>날짜·시간·성별·달력 검증<br/>음력이면 lunarToSolar 로 양력 변환<br/>서울 좌표·시간대 고정"]
+  save[("saveReading — lib/store.ts → lib/db<br/>무작위 아이디 발급<br/>입력 JSON 과 닉네임만 저장")]:::store
+  page["/result/[id]<br/>loading.tsx 가 계산 중 화면을 먼저 띄움"]
+  get["getReading(id)"]
+  compute["computeAll(input)<br/>engines: 네 체계 원시 값"]
+  cross["crossRead(readings)<br/>axes: 19소축 점수 + 판정<br/>none·consensus·split·majority"]
+  narrate["buildProfile(cross, nickname) · luckyItems<br/>lifeChapters · luckChapters<br/>thisYearLine · buildLuckReport<br/>narrate: 유형·문단·흐름"]
+  lock["findUnlockedPurchase luck-deep, id<br/>유료 리포트 잠금 여부<br/>환불한 기록은 잠긴 것으로 봄"]
+  view["components<br/>ProfileHero · StatBoard · DomainSectionView<br/>LifeFlow · LuckFlow · Paywall ..."]
+
+  form --> act --> parse
+  parse -->|BirthInput| save
+  save -->|redirect /result/id| page
+  page --> get --> compute --> cross --> narrate --> lock --> view
+
+  classDef person fill:#ddf4ff,stroke:#0969da,color:#0a3069
+  classDef store fill:#dafbe1,stroke:#1a7f37,color:#0f4d23

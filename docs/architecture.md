@@ -102,11 +102,7 @@ crossfate/
 
 ### 4.1 의존 방향
 
-```
-engines  <-  axes  <-  match  <-  narrate
-   ^          ^         ^           ^
-   +----------+---------+-----------+----  apps/web
-```
+![패키지 의존 방향: narrate 가 match 를, match 가 axes 를, axes 가 engines 를 쓰고 apps/web 은 네 패키지를 모두 쓴다. 화살표는 import 방향이다](diagrams/package-dependencies.svg)
 
 - 역방향 import 는 없다(파일마다 import 대상을 읽어 확인).
 - `engines` 는 외부 의존성이 0 이고 브라우저·Node API를 쓰지 않는다. `axes`·`match`·`narrate` 도 Next 를 import 하지 않는다.
@@ -116,63 +112,15 @@ engines  <-  axes  <-  match  <-  narrate
 
 개인 결과:
 
-```
-/birth  BirthForm
-   |  서버 액션 createReading (app/actions.ts)
-   v
-parseBirthFields (lib/parse.ts)
-   날짜·시간·성별·달력 검증, 음력이면 lunarToSolar 로 양력 변환, 서울 좌표·시간대 고정
-   |  BirthInput
-   v
-saveReading (lib/store.ts -> lib/db)   무작위 아이디 발급, 입력(JSON)과 닉네임만 저장
-   |  redirect /result/{id}
-   v
-/result/[id]  (loading.tsx 가 계산 중 화면을 먼저 띄움)
-   getReading(id)
-   -> computeAll(input)        engines: 네 체계 원시 값
-   -> crossRead(readings)      axes: 19소축 점수 + 판정(none/consensus/split/majority)
-   -> buildProfile(cross, nickname), luckyItems, lifeChapters, luckChapters,
-      thisYearLine, buildLuckReport                     narrate: 유형·문단·흐름
-   -> findPurchase("luck-deep", id) 로 유료 리포트 잠금 여부
-   -> components (ProfileHero, StatBoard, DomainSectionView, LifeFlow, LuckFlow, Paywall ...)
-```
+![개인 결과 흐름: /birth 폼이 서버 액션 createReading 으로 parseBirthFields 를 거쳐 saveReading 에 입력만 저장하고 /result/[id] 로 보낸다. 결과 화면은 그릴 때마다 getReading 뒤 computeAll·crossRead·buildProfile 등으로 계산하고 환불한 기록을 잠긴 것으로 보는 findUnlockedPurchase 로 유료 리포트 잠금을 본 뒤 컴포넌트로 그린다](diagrams/reading-flow.svg)
 
 궁합:
 
-```
-/result/{id} 의 초대 버튼 -> /invite/{inviterId}
-   보낸 사람: InviteLink 로 같은 주소를 복사해 상대에게 보냄
-   받은 사람: 같은 주소에서 BirthForm 제출 -> 서버 액션 createMatch: 받은 사람의 입력을 saveReading, saveMatch(inviterId, partnerId)
-   -> /match/{id}
-      두 결과를 각각 computeAll -> crossRead
-      -> matchRead(crossA, crossB)            match: 6축
-      -> buildMatchProfile(...)               narrate: 점수·등급·총평
-      -> findPurchase("match-deep", id)
-           없음: LockedMatchHero + PeopleStrip + Paywall (점수 자리 비움)
-           있음: 점수·여섯 축·조언 + buildMatchReport
-```
+![궁합 흐름: 결과 화면의 초대 버튼이 /invite/{inviterId} 로 가고 보낸 사람이 그 주소를 건네면 받은 사람이 같은 주소에서 생일을 내 createMatch 가 받은 사람 결과와 궁합을 저장한다. /match/{id} 는 두 결과를 계산해 matchRead·buildMatchProfile 로 점수를 만든다. findUnlockedPurchase 가 match-deep 의 열린 구매를 못 찾으면(환불한 기록 포함) 점수를 가린 Paywall 을 보이고 찾으면 점수·여섯 축·조언을 보인다](diagrams/match-flow.svg)
 
 유료 열기:
 
-```
-Paywall (components/Paywall.tsx) -> CheckoutForm (components/premium/CheckoutForm.tsx)
-   확인 칸을 체크하고 보내면 서버 액션 unlockReport (app/actions.ts)
-   -> unlockCore (lib/unlock.ts)
-        모르는 상품·빈 대상 아이디 -> badProduct / 확인 칸 없음 -> needConsent
-        서버 시각 consentedAt 을 한 번 읽음
-        저장소에 대상 없음 -> badProduct / 이미 열렸으면(isUnlocked) 여기서 끝
-        -> paymentAdapter().prepare(...)   (lib/purchase.ts)
-             개발용  { mode: "instant" } -> confirm -> recordPurchase(productId, targetId, null, settled=false, ...)
-             포트원  { mode: "window", checkout } -> 브라우저가 PortOne.requestPayment 로 결제창을 연다
-             거절    { ok: false } -> payUnavailable   (막힘 어댑터이거나 환불한 대상)
-결제창을 거친 뒤 (포트원)
-   PC      브라우저가 서버 액션 confirmPayment (app/actions.ts) 를 부름 -> confirm
-   모바일  포트원이 redirectUrl 로 돌려보냄: GET /api/payment/return/{locale}/{productId}/{targetId} -> confirm -> 303 이동
-   브라우저와 따로  포트원이 POST /api/payment/webhook (confirm 을 거치지 않음)
-                    -> 서명 검증 -> 결제 조회 -> verifyPayment -> settlePayment -> recordPurchase
-confirm (lib/payment/confirm.ts)
-   요청 거르기 -> fetchPayment (포트원 조회 API) -> verifyPayment -> readConsentedAt -> settlePayment -> recordPurchase
-```
+![유료 열기 흐름: CheckoutForm 이 부른 서버 액션 unlockReport 에서 unlockCore 가 상품·확인 칸·대상을 거르고 서버 시각 consentedAt 을 읽은 뒤 paymentAdapter().prepare() 를 부른다. 개발용은 그 자리에서 settled=false 로 기록하고 포트원은 결제창을 연다. 결제 뒤 PC 의 confirmPayment 와 모바일 복귀 라우트는 confirm 으로 결제를 조회하고 웹훅은 따로 조회한다. 둘 다 verifyPayment·readConsentedAt·settlePayment 를 거쳐 recordPurchase 에 남긴다. 취소 웹훅은 markPurchaseRefunded 로 환불 시각을 남겨 다시 잠근다](diagrams/unlock-flow.svg)
 
 - 결제는 두 단계다. 결제 어댑터(`apps/web/lib/purchase.ts` 의 `PaymentAdapter`)의 `prepare` 는 결제창을 열지 바로 열지 알려 준다. `confirm` 은 결제가 이뤄졌는지 서버가 확인해 `recordPurchase` 로 구매를 남긴다.
 - 어댑터는 포트원·개발용·막힘 셋이고 `paymentAdapter()` 가 `apps/web/lib/payment/env.ts` 의 `readPaymentConfig` 로 설정을 읽어 고른다. 막힘 어댑터는 `live` 가 참이라 화면이 결제창 방식으로 그려지고 `prepare` 가 모든 요청을 거절한다. 어떤 설정이 막힘이 되는지는 4.6 에 있다.
@@ -328,6 +276,10 @@ confirm (lib/payment/confirm.ts)
 - `README.md` 「유료 상품」·「설계 요약」은 "개인 결과와 궁합은 통째로 무료", "연인 궁합 상세 1,000원"이라고 적었다. `3ac6a72` 뒤로 궁합은 점수부터 유료다.
 - `README.md` 의 "단위 테스트 171개", "브라우저 흐름 54개"는 옛 숫자다. 테스트 파일의 `it(` 줄을 세면 180 줄(`badbfcd` 기준), `scripts/smoke.mjs` 에서 `check(` 를 부르는 줄은 60 곳이다(함수 정의 한 줄 제외). `3ac6a72` 본문은 61개 통과라고 적었다. 테스트를 실제로 돌려 센 개수는 아니다.
 - `README.md` 는 `node scripts/smoke.mjs http://localhost:3000` 을 적었는데 스크립트 기본값은 `http://localhost:4310` 이다. 루트 `pnpm smoke` 는 주소 없이 부르므로 4310 을 본다.
+- 4.2 데이터 흐름의 개인 결과·궁합 두 그림은 2026-09-25 코드 기준이다. 유료 열기 그림과 두 그림의 잠금 판정(`findUnlockedPurchase`)은 2026-10-11 에 이 문서 본문에 맞췄다. 그 밖의 곳은 `apps/web/app/actions.ts`·`apps/web/lib/parse.ts` 와 대조해 아래가 다르다는 것을 확인했다. `/document-release` 로 다시 맞춘다.
+  - 라우트가 `app/[locale]/` 아래로 옮겨졌다(`birth`·`result`·`invite`·`match` 등).
+  - `createReading`·`createMatch` 는 저장 뒤 `grantOwnership` 으로 소유 쿠키를 준다. 서버 액션 `pickGender`(성별을 더한 새 결과)와 `deleteMyReading`(소유자만 지움)이 더해졌다.
+  - `parseBirthFields` 는 출생지(`place`)를 받으면 그 좌표와 시간대를 쓴다. 서울 값(`SEOUL`)은 출생지가 없을 때만 쓴다. 개인 결과 그림의 "서울 좌표·시간대 고정"은 옛 동작이다.
 - 설계 스펙(`docs/superpowers/specs/2026-09-06-crossfate-design.md`)의 10.1 스택(Supabase·Vercel·Claude 서술·shadcn/ui), 10.4 데이터 모델(`narratives`·`invites` 표), 18 가격(1,900원·4,900원), 19 미해결(Supabase 연결)이 지금 코드와 다르다. 스펙은 시점 박제다(frontmatter `status: superseded` / `superseded-by: docs/architecture.md`). 본문을 고치지 않고 지금 동작은 이 문서가 맞다.
 
 ### 근거

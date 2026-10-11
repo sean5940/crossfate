@@ -1,0 +1,15 @@
+%% docs/architecture.md §4.1 의존 방향
+%% 화살표는 쓰는 쪽 → 쓰이는 쪽(import 방향)이다.
+%% AGENTS.md 의 "engines → axes → match → narrate → apps/web" 은 같은 사슬을 아래층부터 적은 것이다.
+flowchart RL
+  web["apps/web"]
+  narrate["narrate"]
+  match["match"]
+  axes["axes"]
+  engines["engines<br/>외부 의존성 0"]
+
+  narrate --> match --> axes --> engines
+  web --> narrate
+  web --> match
+  web --> axes
+  web --> engines
