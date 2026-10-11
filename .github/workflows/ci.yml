@@ -17,24 +17,15 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  check:
-    # matrix 항목 이름을 job 이름으로 쓴다. gh pr checks 에 test·typecheck·lint 세 줄로 나온다.
-    name: ${{ matrix.name }}
+  # 머지를 막는 필수 체크는 이 job 하나다(ADR-0003 7절 CIC-0001).
+  # 명령은 ultra.config.json 의 gates 와 줄마다 같게 둔다. 앞 단계가 실패하면 뒤 단계는 돌지 않는다.
+  cic-0001-local-gates:
+    name: CIC-0001 local gates
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # 설치부터 빌드까지 직렬로 돈다. 병렬 job 이던 때의 10분보다 길게 잡는다.
+    timeout-minutes: 20
     env:
       COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
-    strategy:
-      # 하나가 실패해도 나머지 둘의 결과를 끝까지 본다.
-      fail-fast: false
-      matrix:
-        include:
-          - name: test
-            run: corepack pnpm test
-          - name: typecheck
-            run: corepack pnpm typecheck
-          - name: lint
-            run: corepack pnpm --filter @crossfate/web lint
     steps:
       - uses: actions/checkout@v5
         with:
@@ -48,6 +39,32 @@ jobs:
           package-manager-cache: false
       # setup-node 가 설치한 Node 의 corepack 으로 pnpm 을 켠다.
       - run: corepack enable
-      - run: corepack pnpm install --frozen-lockfile
-      - name: ${{ matrix.name }}
-        run: ${{ matrix.run }}
+      - run: corepack pnpm install --frozen-lockfile --prefer-offline
+      - run: corepack pnpm test --exclude '**/acceptance/**'
+      - run: corepack pnpm typecheck
+      - run: corepack pnpm --filter @crossfate/web lint
+      - run: corepack pnpm build
+
+  # 인수 테스트 상태를 따로 보는 비필수 job 이다(ADR-0003 7절 CIC-0002). job id 와 이름에 acceptance 가 들어 필수 체크 판정에서 빠진다.
+  # 인수 테스트 파일이 아직 없는 동안에는 vitest 가 종료 코드 1 로 끝나 red 인 것이 정상이다.
+  cic-0002-acceptance:
+    name: CIC-0002 acceptance
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # 푸시할 일이 없으니 토큰을 .git/config 에 남기지 않는다.
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          # Node 버전은 .nvmrc 한 곳에서만 고친다.
+          node-version-file: .nvmrc
+          # v5 의 패키지 매니저 자동 캐시를 끈다. v4 로 내리면 이 줄은 지운다.
+          package-manager-cache: false
+      # setup-node 가 설치한 Node 의 corepack 으로 pnpm 을 켠다.
+      - run: corepack enable
+      - run: corepack pnpm install --frozen-lockfile --prefer-offline
+      - run: corepack pnpm test test/acceptance integration_test/acceptance
