@@ -39,7 +39,7 @@ python3 ~/.ai-config/scripts/task_index_sync.py verify payment-launch   # 어긋
 | [TASK-3](./TASK-3.md) | 결제하기를 누르면 포트원 결제창이 열리고 결제가 확인되면 리포트와 계약 내용 화면이 나온다 | done | TASK-1, TASK-2 | 5 |
 | [TASK-4](./TASK-4.md) | 운영자가 환불 스크립트를 돌리면 결제가 취소되고 구매 기록에 환불이 남으며 환불한 리포트는 다시 잠긴다 | done | TASK-2 | 5 |
 | [TASK-5](./TASK-5.md) | 약관·처리방침·환불 정책을 실결제 기준으로 고치고 바뀌기 7일 전부터 첫 화면에 알린다 | done | TASK-1 | 4 |
-| [TASK-6](./TASK-6.md) | 운영 준비를 마치고 실제 1,000원 결제부터 취소까지 한 번 통과한다 (사람 게이트) | blocked | TASK-3, TASK-4, TASK-5, TASK-7 | 5 |
+| [TASK-6](./TASK-6.md) | 운영 준비를 마치고 실제 1,000원 결제부터 취소까지 한 번 통과한다 (사람 게이트) | done | TASK-3, TASK-4, TASK-5, TASK-7 | 5 |
 | [TASK-7](./TASK-7.md) | 포트원 취소 웹훅을 받으면 구매 기록에 환불이 남고 이중 결제는 운영자가 알아채고 취소할 수 있다 | done | TASK-4 | 4 |
 | [TASK-8](./TASK-8.md) | Node 버전을 .nvmrc 와 engines 로 고정하고 문서의 Node 버전 TBD 를 지운다 | done | _N/A_ | 3 |
 | [TASK-9](./TASK-9.md) | 결제 흐름·저장소·개발 서버·결제 보안 정책을 살아있는 문서에 맞춰 고친다 | done | TASK-3, TASK-4, TASK-7 | 4 |
