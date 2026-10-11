@@ -1,19 +1,50 @@
 %% docs/architecture.md §4.2 데이터 흐름 — 유료 열기
-%% 이 문서를 쓴 시점(2026-09-25)의 흐름이다. 지금 코드와 어긋나는 곳은 문서 N절 「문서 어긋남」에 적었다.
+%% 화살표는 처리 순서다. 점선은 브라우저와 따로 포트원이 부르는 웹훅이다.
+%% 브라우저 쪽 확인(PC·모바일 복귀)과 웹훅은 verifyPayment 부터 같은 함수를 거친다.
 flowchart TD
-  pay(["Paywall"]):::person
-  unlock["서버 액션 unlockReport"]
-  product["findProduct"]
-  opened{"isUnlocked?"}:::gate
-  only["revalidatePath 만"]
-  charge["paymentAdapter().charge()<br/>지금은 devAdapter: 돈을 받지 않음, live=false"]
-  record[("recordPurchase(productId, targetId,<br/>transactionId=null, settled=false)")]:::store
-  refresh["revalidatePath('/')"]
+  pay(["Paywall → CheckoutForm<br/>확인 칸을 체크하고 보냄"]):::person
+  action["서버 액션 unlockReport<br/>app/actions.ts<br/>→ unlockCore lib/unlock.ts"]
+  core{"상품·아이디<br/>확인 칸"}:::gate
+  badInput["모르는 상품·빈 아이디 → badProduct<br/>확인 칸 없음 → needConsent"]:::stop
+  consent["서버 시각 consentedAt 을<br/>한 번 읽음"]
+  target{"대상 있나<br/>isUnlocked"}:::gate
+  badTarget["badProduct"]:::stop
+  done(["여기서 끝"])
+  adapter["paymentAdapter().prepare()<br/>lib/purchase.ts"]
+  prepare{"prepare 결과"}:::gate
+  unavailable["payUnavailable<br/>막힘 어댑터 · 환불한 대상"]:::stop
+  devConfirm["개발용 confirm<br/>돈을 받지 않음"]
+  checkout[["포트원 결제창<br/>브라우저가 PortOne.requestPayment"]]
+  pc["PC: 서버 액션 confirmPayment"]
+  mobile["모바일 복귀 라우트 GET<br/>/api/payment/return/{locale}/<br/>{productId}/{targetId}<br/>확인 뒤 303 이동"]
+  confirm["confirm<br/>lib/payment/confirm.ts<br/>요청 거르기 → fetchPayment<br/>포트원 조회 API"]
+  webhook["POST /api/payment/webhook<br/>서명 검증 → 결제 조회<br/>confirm 을 거치지 않음"]
+  kind{"웹훅 종류"}:::gate
+  refund[("markPurchaseRefunded<br/>환불 시각을 남겨 다시 잠금")]:::store
+  verify["verifyPayment"]
+  readConsent["readConsentedAt<br/>결제에 실린 동의 서명 확인"]
+  settle["settlePayment"]
+  record[("recordPurchase")]:::store
 
-  pay --> unlock --> product --> opened
-  opened -->|예| only
-  opened -->|아니오| charge --> record --> refresh
+  pay --> action --> core
+  core -->|거절| badInput
+  core -->|통과| consent --> target
+  target -->|대상 없음| badTarget
+  target -->|이미 열림| done
+  target -->|아직 안 열림| adapter --> prepare
+  prepare -->|거절| unavailable
+  prepare -->|instant| devConfirm
+  devConfirm -->|settled=false| record
+  prepare -->|window| checkout
+  checkout -->|PC| pc --> confirm
+  checkout -->|모바일 redirectUrl| mobile --> confirm
+  checkout -.->|포트원이 따로| webhook --> kind
+  confirm --> verify
+  kind -->|결제 완료| verify
+  kind -->|취소 · 부분 취소| refund
+  verify --> readConsent --> settle --> record
 
   classDef person fill:#ddf4ff,stroke:#0969da,color:#0a3069
   classDef store fill:#dafbe1,stroke:#1a7f37,color:#0f4d23
   classDef gate fill:#fff8c5,stroke:#9a6700,color:#4d2d00
+  classDef stop fill:#ffebe9,stroke:#cf222e,color:#82071e

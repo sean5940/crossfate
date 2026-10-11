@@ -35,7 +35,7 @@ async function load(): Promise<Database> {
       const parsed = JSON.parse(
         await readFile(/*turbopackIgnore: true*/ file, "utf8"),
       ) as Partial<Database>;
-      // 새 열이 생기기 전에 저장한 구매 기록은 세 값이 없어 null 로 채운다.
+      // 새 열이 생기기 전에 저장한 구매 기록은 네 값이 없어 null 로 채운다.
       const purchases: Record<string, Purchase> = {};
       for (const [key, p] of Object.entries(parsed.purchases ?? {})) {
         purchases[key] = {
@@ -43,6 +43,7 @@ async function load(): Promise<Database> {
           amount: p.amount ?? null,
           paymentId: p.paymentId ?? null,
           refundedAt: p.refundedAt ?? null,
+          consentedAt: p.consentedAt ?? null,
         };
       }
       return {
@@ -136,7 +137,7 @@ export function fileStore(): Store {
       targetId: string,
       transactionId: string | null,
       settled: boolean,
-      payment?: { amount?: number; paymentId?: string },
+      payment?: { amount?: number; paymentId?: string; consentedAt?: string },
     ) {
       // 읽고 쓰는 사이에 다른 호출이 끼면 한쪽 기록이 사라진다. 한 번에 하나씩 돈다.
       return exclusive(async () => {
@@ -165,10 +166,28 @@ export function fileStore(): Store {
           amount: payment?.amount ?? null,
           paymentId,
           refundedAt: null,
+          consentedAt: payment?.consentedAt ?? null,
         };
         db.purchases[key] = purchase;
         await save(db);
         return purchase;
+      });
+    },
+
+    async markPurchaseRefunded(paymentId: string, at: string) {
+      return exclusive(async () => {
+        const db = await load();
+        const entry = Object.entries(db.purchases).find(([, p]) => p.paymentId === paymentId);
+        if (!entry) return null;
+
+        // 이미 환불 시각이 있으면 덮어쓰지 않고 처음 시각의 행을 돌려준다.
+        const [key, existing] = entry;
+        if (existing.refundedAt) return existing;
+
+        const refunded: Purchase = { ...existing, refundedAt: at };
+        db.purchases[key] = refunded;
+        await save(db);
+        return refunded;
       });
     },
 

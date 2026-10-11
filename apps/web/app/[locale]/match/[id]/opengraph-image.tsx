@@ -8,7 +8,7 @@ import { buildMatchProfile, buildProfile, fallbackNames } from "@crossfate/narra
 import { fmt } from "@/i18n/format";
 import { getMessages } from "@/i18n/messages";
 import { pageLocale } from "@/i18n/server";
-import { findPurchase } from "@/lib/purchase";
+import { isUnlocked } from "@/lib/purchase";
 import { getMatch, getReading } from "@/lib/store";
 import { requestOrigin, shareArtSrc } from "@/lib/typeArt";
 
@@ -81,12 +81,11 @@ export default async function MatchOgImage({
     locale,
   );
   const origin = await requestOrigin();
-  const [artA, artB, purchase] = await Promise.all([
+  const [artA, artB, unlocked] = await Promise.all([
     shareArtSrc(profileA.typeArt, origin),
     shareArtSrc(profileB.typeArt, origin),
-    findPurchase("match-deep", id),
+    isUnlocked("match-deep", id),
   ]);
-  const unlocked = purchase !== null;
 
   return new ImageResponse(
     (

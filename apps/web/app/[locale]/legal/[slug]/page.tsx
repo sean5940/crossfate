@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { PreviousVersions } from "@/components/PreviousVersions";
 import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { pageContext } from "@/i18n/server";
@@ -79,6 +80,10 @@ export default async function LegalPage({ params }: Params) {
           </section>
         ))}
       </div>
+
+      {doc.previousLabel && doc.previous && doc.previous.length > 0 && (
+        <PreviousVersions label={doc.previousLabel} versions={doc.previous} />
+      )}
 
       {/* 사업자 정보가 아직 없다는 것을 숨기지 않는다. */}
       <section className="mt-12 rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-5">

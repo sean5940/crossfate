@@ -12,13 +12,14 @@
  * - 무료 화면의 인생 흐름(fortune.ts)과 같은 문장을 쓰지 않는다. 같은 말을
  *   한 번 더 보여 주면 값을 받고 줄 것이 없다. 주어는 사람으로 둔다. 나쁜
  *   말 뒤에 "다만", "대신"으로 달래는 말을 붙이지 않는다.
- * - 같은 십신이 3~12세 구간에도 걸리므로 월급, 회의, 결혼처럼 어른에게만
- *   맞는 장면은 피한다. "윗사람", "들어오는 돈"처럼 나이를 가리지 않는 말을 쓴다.
+ * - 구간의 끝 나이가 13 미만이면(3~12세 구간) 학교와 가족과 친구 장면으로
+ *   쓴 child 접두 문장을 고른다. 13세 이상 구간은 기존 문장을 그대로 쓴다.
  */
 
 import type { AllReadings, TenGod } from "@crossfate/engines";
 
 import { fmt } from "../format";
+import { isChildChapter } from "../fortune";
 import type { Locale } from "../locale";
 import { pack } from "../packs";
 
@@ -54,6 +55,12 @@ interface Detail {
   work: string;
   todo: string;
   avoid: string;
+  childOverview: string;
+  childWealth: string;
+  childRelation: string;
+  childWork: string;
+  childTodo: string;
+  childAvoid: string;
 }
 
 /** 첫 문장. 한국어와 영어는 마침표, 중국어와 일본어는 고리점으로 끊는다. */
@@ -97,17 +104,27 @@ export function buildLuckReport(readings: AllReadings, locale: Locale): LuckRepo
 
   const chapters: LuckChapterDetail[] = luck.map((p) => {
     const d = details[p.tenGod];
+    const text = isChildChapter(p.toAge)
+      ? {
+          overview: d.childOverview,
+          wealth: d.childWealth,
+          relation: d.childRelation,
+          work: d.childWork,
+          todo: d.childTodo,
+          avoid: d.childAvoid,
+        }
+      : d;
     return {
       fromAge: p.fromAge,
       toAge: p.toAge,
       current: p.fromAge === nowFrom,
-      headline: firstSentence(d.overview),
-      overview: d.overview,
-      wealth: d.wealth,
-      relation: d.relation,
-      work: d.work,
-      todo: d.todo,
-      avoid: d.avoid,
+      headline: firstSentence(text.overview),
+      overview: text.overview,
+      wealth: text.wealth,
+      relation: text.relation,
+      work: text.work,
+      todo: text.todo,
+      avoid: text.avoid,
     };
   });
 

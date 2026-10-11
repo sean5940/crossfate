@@ -16,6 +16,7 @@ import type { ProductId } from "@crossfate/narrate";
 
 import { store } from "./db";
 import type { PaymentConfig } from "./payment/config";
+import { encodeConsentCustomData } from "./payment/consent";
 import { confirmPortonePayment, type ConfirmResult } from "./payment/confirm";
 import { readPaymentConfig } from "./payment/env";
 import { encodeCustomData } from "./payment/verify";
@@ -26,11 +27,21 @@ export async function findPurchase(productId: ProductId, targetId: string) {
   return store().findPurchase(productId, targetId);
 }
 
+/**
+ * 열려 있는 구매의 행. 환불한 구매는 닫혀 있어서 null 이다.
+ * 무료 기간 기록(`settled` 거짓)은 환불하지 않았으면 열린 채다.
+ * 행의 내용(`settled`·영수증)이 필요한 화면은 이 함수로 행을 받는다.
+ */
+export async function findUnlockedPurchase(productId: ProductId, targetId: string) {
+  const purchase = await findPurchase(productId, targetId);
+  return purchase && !purchase.refundedAt ? purchase : null;
+}
+
 export async function isUnlocked(
   productId: ProductId,
   targetId: string,
 ): Promise<boolean> {
-  return (await findPurchase(productId, targetId)) !== null;
+  return (await findUnlockedPurchase(productId, targetId)) !== null;
 }
 
 export async function recordPurchase(
@@ -38,7 +49,7 @@ export async function recordPurchase(
   targetId: string,
   transactionId: string | null,
   settled: boolean,
-  payment?: { amount?: number; paymentId?: string },
+  payment?: { amount?: number; paymentId?: string; consentedAt?: string },
 ) {
   return store().recordPurchase(productId, targetId, transactionId, settled, payment);
 }
@@ -76,13 +87,25 @@ export interface PaymentAdapter {
     targetId: string;
     orderName: string;
     amount: number;
+    /** 서버가 확인 칸을 받은 시각(ISO). 있으면 서명해 결제창 값에 싣는다. 없으면 증거 없는 결제창 값이다. */
+    consentedAt?: string;
   }): Promise<PrepareResult>;
   confirm(input: {
     productId: ProductId;
     targetId: string;
     /** 결제창을 거친 결제의 아이디. 개발용은 쓰지 않는다. */
     paymentId?: string;
+    /**
+     * 서버가 확인 칸을 받은 시각(ISO). 개발용만 쓴다. 포트원은 이 값을 믿지 않고
+     * 결제에 실린 서명된 값만 읽는다.
+     */
+    consentedAt?: string;
   }): Promise<ConfirmResult>;
+}
+
+/** 환불한 행은 결제 아이디를 그대로 갖고 있어 새 결제가 기록되지 않는다. 돈이 나가기 전에 여기서 막는다. */
+async function isRefundedTarget(productId: ProductId, targetId: string): Promise<boolean> {
+  return Boolean((await findPurchase(productId, targetId))?.refundedAt);
 }
 
 /**
@@ -95,11 +118,18 @@ const devAdapter: PaymentAdapter = {
   live: false,
   // 궁합과 상세 리포트에 함께 쓰므로 문구에 어느 한쪽 이름을 넣지 않는다.
   notice: "devNotice",
-  async prepare() {
+  async prepare({ productId, targetId }) {
+    if (await isRefundedTarget(productId, targetId)) return { ok: false };
     return { ok: true, mode: "instant" };
   },
-  async confirm({ productId, targetId }) {
-    await recordPurchase(productId, targetId, null, false);
+  async confirm({ productId, targetId, consentedAt }) {
+    await recordPurchase(
+      productId,
+      targetId,
+      null,
+      false,
+      consentedAt ? { consentedAt } : undefined,
+    );
     return { ok: true };
   },
 };
@@ -120,17 +150,26 @@ function portoneAdapter(config: Extract<PaymentConfig, { mode: "portone" }>): Pa
   return {
     live: true,
     notice: null,
-    async prepare({ productId, targetId, orderName, amount }) {
+    async prepare({ productId, targetId, orderName, amount, consentedAt }) {
+      if (await isRefundedTarget(productId, targetId)) return { ok: false };
+      const paymentId = crypto.randomUUID();
       return {
         ok: true,
         mode: "window",
         checkout: {
           storeId: config.storeId,
           channelKey: config.channelKey,
-          paymentId: crypto.randomUUID(),
+          paymentId,
           orderName,
           totalAmount: amount,
-          customData: encodeCustomData(productId, targetId),
+          customData: consentedAt
+            ? await encodeConsentCustomData(config.apiSecret, {
+                paymentId,
+                productId,
+                targetId,
+                consentedAt,
+              })
+            : encodeCustomData(productId, targetId),
         },
       };
     },

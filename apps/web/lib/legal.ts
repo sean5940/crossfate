@@ -14,6 +14,7 @@
 
 import { productList, type Locale } from "@crossfate/narrate";
 
+import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import aeAr from "@/i18n/legal/AE.ar.json";
 import egAr from "@/i18n/legal/EG.ar.json";
@@ -27,6 +28,8 @@ import sgEn from "@/i18n/legal/SG.en.json";
 import thTh from "@/i18n/legal/TH.th.json";
 import twZhHant from "@/i18n/legal/TW.zh-hant.json";
 import vnVi from "@/i18n/legal/VN.vi.json";
+
+import { buildNotice, type Notice, type NoticeText } from "./notice";
 
 /**
  * 문의 창구. 개인정보 보호법이 처리방침에 적게 하는 연락처라 사업자 등록 전에도
@@ -45,7 +48,7 @@ export const BUSINESS = {
   hostingProvider: "Cloudflare, Inc.",
   /** 통신판매업 신고를 마치면 채운다. */
   mailOrderRegistrationNumber: "",
-  paymentProvider: "",
+  paymentProvider: "포트원(PortOne), KG이니시스",
 } as const;
 
 /** businessReady 와 businessFooterFields 가 함께 보는 사업자 정보 최소 형태. */
@@ -114,6 +117,14 @@ export interface LegalSection {
   paragraphs: string[];
 }
 
+/** 바뀌기 전에 적용하던 판. 문서 본문과 같은 모양이고 제목으로 어느 때 판인지 밝힌다. */
+export interface LegalVersion {
+  title: string;
+  updatedAt: string;
+  intro: string;
+  sections: LegalSection[];
+}
+
 export interface LegalDocument {
   slug: string;
   title: string;
@@ -121,6 +132,12 @@ export interface LegalDocument {
   updatedAt: string;
   intro: string;
   sections: LegalSection[];
+  /** 이전 판을 여는 링크 문구. previous 가 있는 문서만 갖는다. */
+  previousLabel?: string;
+  /** 바뀌기 전 판들. 최신순이다. */
+  previous?: LegalVersion[];
+  /** 개정 공지 띠 문구. 첫 화면 띠가 가리키는 이용약관에만 둔다. */
+  notice?: NoticeText;
 }
 
 /**
@@ -176,12 +193,18 @@ export function editionFor(locale: Locale, visitorCountry?: string | null): Lega
  */
 export function legalDocs(locale: Locale, visitorCountry?: string | null): LegalDocument[] {
   const prices = productList(locale).map((p) => `${p.name} ${p.priceLabel}`).join(", ");
-  return (editionFor(locale, visitorCountry)?.docs ?? []).map((doc) => ({
-    ...doc,
-    sections: doc.sections.map((s) => ({
+  const fill = (sections: LegalSection[]) =>
+    sections.map((s) => ({
       ...s,
       paragraphs: s.paragraphs.map((p) => fmt(p, { prices, email: CONTACT_EMAIL })),
-    })),
+    }));
+  return (editionFor(locale, visitorCountry)?.docs ?? []).map((doc) => ({
+    ...doc,
+    sections: fill(doc.sections),
+    // 이전 판 본문에도 같은 자리 표시가 있다. 이전 판이 없는 문서에는 previous 를 만들지 않는다
+    ...(doc.previous && {
+      previous: doc.previous.map((v) => ({ ...v, sections: fill(v.sections) })),
+    }),
   }));
 }
 
@@ -191,4 +214,33 @@ export function findLegal(
   visitorCountry?: string | null,
 ): LegalDocument | undefined {
   return legalDocs(locale, visitorCountry).find((d) => d.slug === slug);
+}
+
+/**
+ * 개정한 약관·처리방침·환불 정책을 적용하는 날(한국 날짜). 임시값이라 결제를 켜는 날이
+ * 정해지면 이 값과 한국 판 JSON 의 적용일 문장·updatedAt 을 함께 고친다.
+ */
+export const TERMS_EFFECTIVE_DATE = "2026-10-23";
+
+/** 적용일 며칠 전부터 첫 화면에 알리는가. 이용자에게 불리한 개정이라 30일이 필요하면 이 값을 고친다. */
+export const TERMS_NOTICE_LEAD_DAYS = 7;
+
+/**
+ * 첫 화면에 띄울 약관 개정 공지. 운영 판의 이용약관에 notice 문구가 있고 지금이
+ * 공지 기간 안일 때만 값을 낸다. 문구의 링크는 이 언어의 이용약관 화면을 가리킨다.
+ * effectiveDate 는 테스트가 날짜를 넣는 용도라 화면은 기본값을 쓴다.
+ */
+export function termsNotice(
+  locale: Locale,
+  now: Date,
+  effectiveDate: string = TERMS_EFFECTIVE_DATE,
+): Notice | null {
+  const text = editionFor(locale)?.docs.find((d) => d.slug === "terms")?.notice;
+  if (!text) return null;
+  return buildNotice(now, {
+    text,
+    href: localePath(locale, "/legal/terms"),
+    effectiveDate,
+    leadDays: TERMS_NOTICE_LEAD_DAYS,
+  });
 }

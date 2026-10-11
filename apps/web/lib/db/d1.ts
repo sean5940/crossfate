@@ -55,6 +55,7 @@ interface PurchaseRow {
   amount: number | null;
   payment_id: string | null;
   refunded_at: string | null;
+  consented_at: string | null;
 }
 
 function freshId(): string {
@@ -81,6 +82,7 @@ function toPurchase(row: PurchaseRow): Purchase {
     amount: row.amount,
     paymentId: row.payment_id,
     refundedAt: row.refunded_at,
+    consentedAt: row.consented_at,
   };
 }
 
@@ -161,7 +163,7 @@ export function d1Store(db: D1Database): Store {
       targetId: string,
       transactionId: string | null,
       settled: boolean,
-      payment?: { amount?: number; paymentId?: string },
+      payment?: { amount?: number; paymentId?: string; consentedAt?: string },
     ): Promise<Purchase | null> {
       const id = freshId();
       const paidAt = new Date().toISOString();
@@ -172,14 +174,15 @@ export function d1Store(db: D1Database): Store {
       try {
         row = await db
           .prepare(
-            `insert into purchases (id, product_id, target_id, transaction_id, settled, paid_at, amount, payment_id)
-             values (?, ?, ?, ?, ?, ?, ?, ?)
+            `insert into purchases (id, product_id, target_id, transaction_id, settled, paid_at, amount, payment_id, consented_at)
+             values (?, ?, ?, ?, ?, ?, ?, ?, ?)
              on conflict(product_id, target_id) do update set
                transaction_id = excluded.transaction_id,
                settled = excluded.settled,
                paid_at = excluded.paid_at,
                amount = excluded.amount,
-               payment_id = excluded.payment_id
+               payment_id = excluded.payment_id,
+               consented_at = excluded.consented_at
              where purchases.payment_id is null
              returning *`,
           )
@@ -192,6 +195,7 @@ export function d1Store(db: D1Database): Store {
             paidAt,
             payment?.amount ?? null,
             payment?.paymentId ?? null,
+            payment?.consentedAt ?? null,
           )
           .first<PurchaseRow>();
       } catch (error) {
@@ -205,6 +209,25 @@ export function d1Store(db: D1Database): Store {
       const current = await db
         .prepare("select * from purchases where product_id = ? and target_id = ?")
         .bind(productId, targetId)
+        .first<PurchaseRow>();
+      return current ? toPurchase(current) : null;
+    },
+
+    async markPurchaseRefunded(paymentId: string, at: string) {
+      // 환불 시각이 비어 있는 행만 바꾼다. 이미 환불됐거나 결제 아이디가 없으면
+      // 갱신도 returning 도 없다.
+      const row = await db
+        .prepare(
+          "update purchases set refunded_at = ? where payment_id = ? and refunded_at is null returning *",
+        )
+        .bind(at, paymentId)
+        .first<PurchaseRow>();
+      if (row) return toPurchase(row);
+
+      // 덮어쓰지 않았다. 이미 환불된 행이 있으면 그 행을, 결제 아이디가 없으면 null 을 돌려준다.
+      const current = await db
+        .prepare("select * from purchases where payment_id = ?")
+        .bind(paymentId)
         .first<PurchaseRow>();
       return current ? toPurchase(current) : null;
     },

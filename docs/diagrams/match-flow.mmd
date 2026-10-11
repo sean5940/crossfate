@@ -10,7 +10,8 @@ flowchart TD
   cross["두 결과를 각각 computeAll → crossRead"]
   match["matchRead(crossA, crossB)<br/>match: 6축"]
   profile["buildMatchProfile(...)<br/>narrate: 점수·등급·총평"]
-  lock{"findPurchase match-deep, id"}:::gate
+  find["findUnlockedPurchase match-deep, id<br/>환불한 기록은 없음으로 봄"]
+  lock{"열린 구매"}:::gate
   locked["LockedMatchHero + PeopleStrip + Paywall<br/>점수 자리 비움"]
   opened["점수·여섯 축·조언 + buildMatchReport"]
 
@@ -18,7 +19,7 @@ flowchart TD
   invite --> sender
   invite --> receiver
   sender -.->|링크| receiver
-  receiver --> create --> page --> cross --> match --> profile --> lock
+  receiver --> create --> page --> cross --> match --> profile --> find --> lock
   lock -->|없음| locked
   lock -->|있음| opened
 

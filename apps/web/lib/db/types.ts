@@ -38,6 +38,11 @@ export interface Purchase {
   paymentId: string | null;
   /** 환불한 시각(ISO). 환불하지 않았으면 비어 있다. */
   refundedAt: string | null;
+  /**
+   * 청약철회 제한을 확인하고 동의한 시각(ISO 서버 시각). 동의 증거 없이 기록된 행
+   * (0004 이전 기록·무료 기간 기록·증거 없는 결제)은 비어 있다.
+   */
+  consentedAt: string | null;
 }
 
 export interface Store {
@@ -58,15 +63,26 @@ export interface Store {
    * 이미 결제 아이디가 붙은 행은 덮지 않는다. 그때는 덮지 않은 원래 행을 돌려주므로
    * 부르는 쪽이 `paymentId` 가 내 것인지 봐야 한다. 결제 아이디가 비어 있는 무료 기간
    * 기록만 결제 기록으로 올라가고, 이때 `paidAt` 도 새로 쓴다. 같은 결제 아이디가 다른
-   * 대상에 이미 붙어 있으면 null 이다. 구현 둘이 이 약속을 함께 지킨다.
+   * 대상에 이미 붙어 있으면 null 이다. `consentedAt` 은 새로 쓰는 행에만 실린다. 덮지
+   * 않는 행의 값은 바뀌지 않는다. 구현 둘이 이 약속을 함께 지킨다.
    */
   recordPurchase(
     productId: ProductId,
     targetId: string,
     transactionId: string | null,
     settled: boolean,
-    payment?: { amount?: number; paymentId?: string },
+    payment?: { amount?: number; paymentId?: string; consentedAt?: string },
   ): Promise<Purchase | null>;
+
+  /**
+   * 그 결제 아이디의 구매에 환불 시각을 남기고 저장된 행을 돌려준다.
+   *
+   * 바뀌는 것은 `refundedAt` 하나이고 다른 열은 그대로다. 이미 환불 시각이 있으면 덮어쓰지
+   * 않고 처음 시각이 든 원래 행을 돌려준다. 부르는 쪽은 돌려받은 `refundedAt` 이 넘긴
+   * `at` 과 같은지 보고 내가 처음 기록했는지 안다. 그 결제 아이디의 행이 없으면 null 이다.
+   * 구현 둘이 이 약속을 함께 지킨다.
+   */
+  markPurchaseRefunded(paymentId: string, at: string): Promise<Purchase | null>;
 
   /**
    * 보관 기간이 지난 기록을 지운다. 시각은 ISO 문자열이고 그보다 앞선 것을 지운다.
