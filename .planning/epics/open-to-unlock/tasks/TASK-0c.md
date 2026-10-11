@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-10-10
 last-reviewed: 2026-10-10
-status: todo
+status: blocked
 epic-key: open-to-unlock
 task-id: TASK-0c
 deps: []
@@ -51,3 +51,9 @@ superseded-by: null
 
 - 이 task 를 두는 이유: 대상 저장소에 CI 가 이미 있어 sdlc-plan 처리 절차 3의 "CI 가 없을 때만" 조건은 성립하지 않는다. 그러나 승인된 ADR-0003 7절이 지금 CI 와 다른 job 구성과 인수 테스트 제외를 정했고, 지금 `test` 체크와 `ultra.config.json` 게이트는 인수 테스트까지 돌아 TASK-0b 의 red 가 진입 웨이브를 막는다(plan-infra-05). CI 와 `ultra.config.json` 은 인프라 소유라 인프라 task 로 둔다.
 - 필수 체크 이름을 바꾸기 전에 이 PR 을 머지하면 옛 필수 체크(`test` 등)가 보고되지 않아 다른 PR 이 대기에 걸릴 수 있다. 사람이 머지와 필수 체크 변경을 같은 때에 한다.
+
+### blocked 사유 (2026-10-11)
+
+멈춘 이유: PR 이 이 task 역할의 소유 범위 밖이나 다른 역할 소유 경로를 바꿨다(또는 세션이 메인 체크아웃·상태를 바꿨다) (`scope_violation`)
+재개 조건: 범위 밖 변경을 PR 에서 빼거나 소유 역할의 task 로 옮긴 뒤 todo 로 되돌린다
+근거: PR #37 · head 22ac901 · scope: {"git_only": [], "own": [".planning/epics/open-to-unlock/impl/TASK-0c.md"], "partial": false, "paths": 2, "role": "infra", "violations": [{"kind": "read_only_wrote", "path": ".planning/epics/payment-launch/measurements/2026-10-11-task6-prod-gate.md", "repo": "source"}, {"kind": "read_only_wrote", "path": ".planning/ontology-tbox.md", "repo": "source"}, {"kind": "read_only_wrote", "path": "apps/web… · 검증: sdlc_task_verify (2026-10-11)

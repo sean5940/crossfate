@@ -34,11 +34,11 @@ oracle 이 device_manual 인 TC 는 테스트 이름 대신 사람이 남기는 
 ```text
 ## 1. 범위와 전략
 
-이 에픽의 위험은 셋이다. 열람 시각 없이 본문이 응답에 담기는 누출(REQ-open-to-unlock-009), 열람 시각이 두 번 쓰이거나 열람한 결제가 환불되는 판정 오류(REQ-open-to-unlock-005·010), 168시간 경계의 한 끗 오류(REQ-open-to-unlock-011·012·020)다. 그래서 서버 판정과 환불 판정은 ADR 6절의 함수를 의존성 주입으로 직접 부르는 integration TC 로 촘촘히 덮고, 조건부 갱신의 SQL 조건은 `createSqlPurchaseStore` 를 pg-mem 에 붙여 따로 덮고, 화면 상태 전환은 widget TC 로 덮고, 운영 문서·운영 지표처럼 코드로 판정할 수 없는 AC 는 device_manual TC 로 사람 서명을 받는다.
+이 에픽의 위험은 셋이다. 열람 시각 없이 본문이 응답에 담기는 누출(REQ-open-to-unlock-009), 열람 시각이 두 번 쓰이거나 열람한 결제가 환불되는 판정 오류(REQ-open-to-unlock-005·010), 168시간 경계의 한 끗 오류(REQ-open-to-unlock-011·012·020)다. 그래서 서버 판정과 환불 판정은 ADR 6절의 함수를 의존성 주입으로 직접 부르는 integration TC 로 촘촘히 덮고, 조건부 갱신의 SQL 조건은 `createD1PurchaseStore` 를 기존 `sqliteD1()` 에 붙이고 같은 판정을 파일 구현에도 돌려 따로 덮고, 화면 상태 전환은 widget TC 로 덮고, 운영 문서·운영 지표처럼 코드로 판정할 수 없는 AC 는 device_manual TC 로 사람 서명을 받는다.
 
 | oracle | 이 계획에서의 뜻 | 쓰는 심볼(ADR 6절) |
 |---|---|---|
-| integration | Node 환경 프로세스 안에서 서버 모듈·route handler·페이지와 opengraph 기본 export·서버 액션·스크립트 순수 함수를 부르고 반환값·저장소 상태·응답 본문을 본다. 저장소는 `createMemoryPurchaseStore` 나 pg-mem 위의 `createSqlPurchaseStore`, 시계는 고정 `Clock`, 결제 취소는 호출을 세는 `PaymentCanceller` 스텁, 접근 판정은 `ReportAccess` 스텁, 리포트 원천은 `report-content-source` 모듈 대체다 | ADR-0001·0002·0003 6절 |
+| integration | Node 환경 프로세스 안에서 서버 모듈·route handler·페이지와 opengraph 기본 export·서버 액션·스크립트 순수 함수를 부르고 반환값·저장소 상태·응답 본문을 본다. 저장소는 `createMemoryPurchaseStore` 나 기존 시험 대역 `sqliteD1()` 위의 `createD1PurchaseStore`·임시 디렉터리 위의 `createFilePurchaseStore`, 시계는 고정 `Clock`, 결제 취소는 호출을 세는 `PaymentCanceller` 스텁, 접근 판정은 `ReportAccess` 스텁, 리포트 원천은 `report-content-source` 모듈 대체다 | ADR-0001·0002·0003 6절 |
 | widget | jsdom 에서 `OpenStepReport`·`OpenedReport`·`ReportArea`·`OpenStepTermsSection` 을 `OPEN_STEP_MESSAGES_KO`·`OPEN_STEP_TERMS_MESSAGES_KO` 를 prop 으로 넘겨 렌더하고 `[data-ux-key="..."]` 로 요소를 찾는다. `fetch` 는 테스트가 바꿔 끼워 `openReport(..., deps)` 와 `httpStatusOf` 로 응답을 만들거나 지연·reject 한다 | `OpenStepReport`·`OpenedReport`·`ReportArea`·`OpenStepTermsSection`·`uxKey`·`UX_KEY_ATTR`·`screenOf`·`openStepReducer`·`OPEN_STEP_MESSAGES_KO`·`OPEN_STEP_TERMS_MESSAGES_KO` |
 | golden | 쓰지 않는다. 화면 배치는 와이어프레임 충실도라(UXDR-0001 N절) 픽셀 비교가 AC 를 더 덮지 않는다 | — |
 | device_manual | 사람이 운영 배포본·운영 문서·운영 지표를 보고 `sdlc sign` 으로 서명한다 | — |
@@ -336,9 +336,9 @@ verifies: AC-open-to-unlock-029; oracle: device_manual
 ### TC-open-to-unlock-042 SQL 저장소의 조건부 갱신이 열람·환불 처리 중·채우기 조건대로 행을 바꾼다
 verifies: AC-open-to-unlock-007, AC-open-to-unlock-018, AC-open-to-unlock-028; oracle: integration
 
-- 전제: pg-mem 에 `PURCHASES_TABLE_DDL` 로 표를 만들고 그 `query` 를 감싼 `SqlClient` 로 `createSqlPurchaseStore(client)` 를 만든다. 행은 TC-open-to-unlock-024 의 다섯 구매와 열기 전 구매 셋(p1·p2·p3)이다.
+- 전제: 같은 동작과 관측을 두 구현에 차례로 돈다. (가) 기존 시험 대역 `sqliteD1()`(`apps/web/lib/__tests__/sqliteD1.ts`. migrations 를 모두 적용한 메모리 SQLite)의 `prepare` 를 감싸 쓰기 문장을 기록하는 `D1Database` 로 `createD1PurchaseStore(db)` 를 만든다. (나) 임시 디렉터리로 `createFilePurchaseStore(dir)` 를 만든다. 행은 TC-open-to-unlock-024 의 다섯 구매와 열기 전 구매 셋(p1·p2·p3)이고 결제 확인은 `settled = 1`·`paid_at` 으로 둔다.
 - 동작: (1) p1 에 `Promise.all` 로 `markOpened(p1, T)`·`markOpened(p1, T + 1ms)` 를 부르고 `findById(p1)` 을 두 번 읽는다. (2) p2 에 `claimRefund(p2, T)` 뒤 `markOpened(p2, T + 1분)` 을 부르고, 다시 `claimRefund(p2, T + 2분)` 을 부른다. (3) p3 에 `markOpened(p3, T)` 뒤 `claimRefund(p3, T + 1분)` 을 부른다. (4) `backfillOpenedAt(D)` 를 두 번 부른다. (5) `completeRefund`·`releaseRefundClaim` 을 각각 처리 중 표시를 잡은 행에 부른다.
-- 관측 결과: (1) 결과가 `opened` 하나와 `already_opened` 하나이고 두 `openedAt` 과 두 번 읽은 값이 같다. (2) `markOpened` 가 `not_openable`·`refund_in_progress`, 두 번째 `claimRefund` 가 `claim_in_progress` 이고 p2 의 `openedAt` 이 null 이다. (3) `claimRefund` 가 `opened` 이고 p3 의 `refundClaimedAt` 이 null 이다. (4) TC-open-to-unlock-024 와 같이 첫 호출 `{ updated: 2 }`, 두 번째 `{ updated: 0 }` 이고 (c)·(d)·(e) 가 그대로다. (5) `completeRefund` 뒤 `refundedAt`·`refundInquiryAt` 이 채워지고 `refundClaimedAt` 이 남는다. `releaseRefundClaim` 뒤 `refundClaimedAt` 만 null 이 된다. 감싼 `query` 기록에서 `markOpened`·`claimRefund`·`backfillOpenedAt` 이 쓰기 문장을 한 번씩만 친다.
+- 관측 결과: (1) 결과가 `opened` 하나와 `already_opened` 하나이고 두 `openedAt` 과 두 번 읽은 값이 같다. (2) `markOpened` 가 `not_openable`·`refund_in_progress`, 두 번째 `claimRefund` 가 `claim_in_progress` 이고 p2 의 `openedAt` 이 null 이다. (3) `claimRefund` 가 `opened` 이고 p3 의 `refundClaimedAt` 이 null 이다. (4) TC-open-to-unlock-024 와 같이 첫 호출 `{ updated: 2 }`, 두 번째 `{ updated: 0 }` 이고 (c)·(d)·(e) 가 그대로다. (5) `completeRefund` 뒤 `refundedAt`·`refundInquiryAt` 이 채워지고 `refundClaimedAt` 이 남는다. `releaseRefundClaim` 뒤 `refundClaimedAt` 만 null 이 된다. (가) 의 감싼 `prepare` 기록에서 `markOpened`·`claimRefund`·`backfillOpenedAt` 이 쓰기 문장을 한 번씩만 친다. (가)·(나) 의 결과와 행 상태가 같다.
 
 ## 3. 비기능 검증
 
@@ -366,9 +366,9 @@ verifies: NFR-open-to-unlock-04, AC-open-to-unlock-026; oracle: integration
 - 실행기: vitest. widget TC 파일은 머리에 `// @vitest-environment jsdom` 을, integration TC 파일은 `// @vitest-environment node` 를 둔다. 공유 설정 파일 없이 테스트 파일 안에서 정한다(N절 7).
 - `server-only`: 테스트 파일에서 `vi.mock('server-only', () => ({}))` 로 빈 모듈로 바꿔 `report-content`·`report-content-source` 를 부를 수 있게 한다.
 - 시간대: integration TC 는 파일 머리에서 시각을 만들기 전에 `process.env.TZ = 'UTC'` 를 두어 `formatKst`·`parseIsoWithOffset` 이 실행 기기 시간대에 기대지 않음을 함께 본다.
-- 시험 DB: TC-open-to-unlock-042 는 pg-mem 을 쓴다. 판은 Source lockfile 로 고정한다(ADR-0001 2절).
+- 시험 DB: TC-open-to-unlock-042 는 기존 시험 대역 `sqliteD1()`(Node 내장 SQLite, 새 의존성 없음)과 임시 디렉터리 파일 저장소를 쓴다(ADR-0001 2절). 운영 D1 과 같은 SQLite 방언이다.
 - 도구 판: Node, vitest, React Testing Library, jsdom 판은 Source lockfile 과 기존 고정 판을 따른다. 기기 수동 확인(device_manual)은 데스크톱 Chrome 최신 안정판 한 대로 한다.
-- 외부 호출: 결제 대행사와 운영 저장소에는 닿지 않는다. 모든 자동 TC 는 `PaymentCanceller` 스텁과 메모리 저장소나 pg-mem 을 쓰고, 기존 코드가 외부로 나가는 경로(서버 액션)는 전역 `fetch` 대체로 막는다.
+- 외부 호출: 결제 대행사와 운영 저장소에는 닿지 않는다. 모든 자동 TC 는 `PaymentCanceller` 스텁과 메모리 저장소나 `sqliteD1()`·임시 파일 저장소를 쓰고, 기존 코드가 외부로 나가는 경로(서버 액션)는 전역 `fetch` 대체로 막는다.
 
 ## 5. 회귀 보존
 
@@ -382,7 +382,7 @@ verifies: NFR-open-to-unlock-04, AC-open-to-unlock-026; oracle: integration
 1. 이번 판에서 ADR 갱신을 따라 고친 것: 경로 머리를 `src/` 에서 `apps/web/` 로 옮겼다. 서버 액션·결제 복귀 경로 호출을 `GuardedRoute.module`·`exportName` 과 6절의 `unlockReport`·`confirmPayment`·`GET` 시그니처로 적었다(옛 N절 1). 페이지·opengraph 의 `params: Promise<…>` 꼴(옛 N절 2), 문구 prop `OPEN_STEP_MESSAGES_KO`·`OPEN_STEP_TERMS_MESSAGES_KO`(옛 N절 3), pg-mem 위 `createSqlPurchaseStore` 로 SQL 조건을 보는 TC-open-to-unlock-042(옛 N절 4), `report-content-source` 모듈 대체 픽스처(옛 N절 5), `ratePercent` 반올림 15.79(옛 N절 8), `parseIsoWithOffset`(TC-open-to-unlock-031), 태그 대신 경로로 가르는 인수 테스트 선택(ADR-0003 7절)을 반영했다. TC-open-to-unlock-040·041 번호는 바꾸지 않고 새 TC 를 042 로 더했다.
 2. `unlockReport(_prev, formData)` 의 `FormData` 필드 이름이 ADR-0001 6절에 없다. TC-open-to-unlock-016 은 반환값에 본문이 없고 `loadReportSections` 가 불리지 않는지를 보므로 필드가 틀려도 거짓 실패는 없지만, 픽스처 구매를 가리키지 못하면 그 경로의 시험이 얕아진다. TASK-0b 는 기존 `unlockReport` 테스트의 입력 꼴을 따르고 없으면 엔지니어 트랙에 묻는다(design-qa-02 후보).
 3. `confirmPayment` 는 결제 대행사 확인을 부를 수 있으나 그 포트가 6절에 없다. TC-open-to-unlock-016 은 전역 `fetch` 를 막아 외부 호출을 끊고 반환값만 본다. 기존 결제 클라이언트가 `fetch` 밖의 길(SDK 소켓 등)로 나가면 TASK-0b 가 그 모듈을 대체해야 한다.
-4. pg-mem 은 운영 PostgreSQL 과 동시성 모델이 다르다(한 프로세스 안에서 문장이 차례로 돈다). TC-open-to-unlock-042 는 SQL 조건과 반환 행을 보고, 동시 요청 원자성은 갱신 한 문장이라는 구조(ADR-0001 2절)에 기댄다. pg-mem 과 운영 DB 의 차이는 ADR-0001 리스크 표가 TASK-0a 에 맡겼다.
+4. 2026-10-11 ADR-0001 이 운영 DB 를 D1(SQLite)로 바로잡아 TC-open-to-unlock-042 의 시험 DB 를 pg-mem 에서 기존 `sqliteD1()` 로 바꾸고 로컬 파일 저장소 구현도 같은 TC 로 돌리게 했다. `sqliteD1()` 도 한 프로세스 안에서 문장이 차례로 돌아 TC-open-to-unlock-042 는 SQL 조건과 반환 행을 보고, 동시 요청 원자성은 갱신 한 문장이라는 구조(ADR-0001 2절)에 기댄다.
 5. 페이지 기본 export 를 `react-dom/server` 로 HTML 로 만드는 일은 페이지 안에 다른 async 서버 컴포넌트가 있으면 스트리밍 렌더(`renderToReadableStream`)가 필요할 수 있다. 어느 것을 쓰든 TC 의 관측(HTML 문자열)은 같다.
 6. device_manual TC 가운데 TC-open-to-unlock-032·034 는 운영 첫 실결제 뒤 한 달이 지나야 서명할 수 있다. AC-open-to-unlock-023·025 의 상위 NFR 우선순위가 각각 should·must 이고 AC-open-to-unlock-025 는 must 라 S5 출구(must AC 전부 pass 또는 면제)와 때가 맞지 않는다. TC-open-to-unlock-029·030·039 도 운영 첫 실결제 시점의 문서라 S5 때 서명할 수 있는지는 운영 일정에 달렸다. PO 가 S5 에서 면제(WVR)로 둘지, 서명 시점을 따로 정할지 판단해야 한다(상류 확인 요청).
 7. Product `pipeline.yaml` 의 QA 소스 쓰기 범위에 `dart_test.yaml`·`flutter_test_config.dart` 가 들어 있다. 이 프로젝트 스택은 nextjs 라 맞지 않는다. 이 계획은 vitest 공유 설정 파일을 쓰지 않고 파일 머리 주석·`vi.mock`·`process.env.TZ` 로 환경을 정해 QA 범위 안에서 끝나게 했다. 그래도 범위 줄은 사람이 고쳐야 한다.
