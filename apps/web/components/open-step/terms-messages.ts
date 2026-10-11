@@ -8,7 +8,8 @@
  * 나라 × 언어 판이라 환불 정책 문서(`apps/web/i18n/legal/KR.ko.json` 의 `refund`)의
  * `openStepTerms` 키를 읽는다.
  *
- * 이 파일은 클라이언트 번들에 들어갈 수 있다.
+ * 약관 문서를 읽는 `getOpenStepTermsMessages` 는 서버 페이지가 불러 결과를 prop 으로
+ * 넘긴다.
  *
  * 이 파일은 스텁이다. 네 칸이 모두 빈 문자열이고 `getOpenStepTermsMessages` 는 로캘과
  * 상관없이 이 상수를 돌려준다. 약관 문서에 문구를 넣는 일은 구현 task 가 맡는다.
