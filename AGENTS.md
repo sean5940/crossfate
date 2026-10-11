@@ -99,7 +99,7 @@
 
 ### 검증
 
-- `corepack pnpm test` — 전체 단위 테스트(루트 `vitest run`, 설정 파일 없이 모든 `*.test.ts`)
+- `corepack pnpm test` — 전체 단위 테스트(루트 `vitest run`, 설정 파일 없이 모든 `*.test.ts`). 다른 세션의 worktree 가 `.worktrees/` 에 있으면 그 사본까지 돌아 파일 저장소 테스트가 서로 부딪혀 거짓 실패한다. 이 작업트리만 볼 때는 `corepack pnpm exec vitest run --exclude '.worktrees/**' --exclude '**/node_modules/**'` 로 돌린다(2026-10-11 58파일 741건 통과).
 - `corepack pnpm --filter @crossfate/web lint` — ESLint(Next core-web-vitals + typescript). 2026-10-09 기준 오류 0 경고 2(`app/[locale]/layout.tsx` 의 `no-page-custom-font`, `components/TypeArt.tsx` 의 `no-img-element`)다. `--max-warnings` 가 없어 경고가 있어도 통과한다.
 - `corepack pnpm build` — Next 프로덕션 빌드
 - 연기 테스트: `corepack pnpm dev` 를 띄운 뒤 `node scripts/smoke.mjs http://localhost:3000`. 주소를 빼면 `http://localhost:4310` 을 보므로 주소를 꼭 넘긴다. 서버 액션은 curl 로 재현되지 않아 브라우저 흐름은 이 스크립트로만 본다.

@@ -130,7 +130,7 @@ path_hints = ["packages/narrate/src/premium/", "apps/web/components/premium/", "
 
 [[domains]]
 name = "payment"
-synonyms_ko = ["결제", "구매", "환불", "포트원", "웹훅", "동의 시각"]
+synonyms_ko = ["결제", "구매", "환불", "포트원", "웹훅", "동의 시각", "계약 내용"]
 description = "상품 결제·구매 기록·영수증. PG 연동과 웹훅."
 path_hints = ["apps/web/lib/payment/", "apps/web/app/api/payment/", "apps/web/lib/purchase.ts", "apps/web/lib/checkoutCustomer.ts", "apps/web/lib/receipt.ts"]
 
