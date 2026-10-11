@@ -130,7 +130,7 @@ path_hints = ["packages/narrate/src/premium/", "apps/web/components/premium/", "
 
 [[domains]]
 name = "payment"
-synonyms_ko = ["결제", "구매"]
+synonyms_ko = ["결제", "구매", "환불", "포트원", "웹훅", "동의 시각"]
 description = "상품 결제·구매 기록·영수증. PG 연동과 웹훅."
 path_hints = ["apps/web/lib/payment/", "apps/web/app/api/payment/", "apps/web/lib/purchase.ts", "apps/web/lib/checkoutCustomer.ts", "apps/web/lib/receipt.ts"]
 
@@ -142,7 +142,7 @@ path_hints = ["apps/web/components/place/", "apps/web/lib/geo/"]
 
 [[domains]]
 name = "legal"
-synonyms_ko = ["약관", "개인정보처리방침"]
+synonyms_ko = ["약관", "개인정보처리방침", "환불 정책", "약관 개정 공지"]
 description = "이용약관·개인정보처리방침·취소 환불 정책 문서와 화면."
 path_hints = ["apps/web/app/[locale]/legal/", "apps/web/lib/legal.ts", "apps/web/i18n/legal/"]
 ```
