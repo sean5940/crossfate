@@ -54,7 +54,7 @@ export function luckReportToContent(report: LuckReport, ui: UiMessages): ReportC
 /**
  * 섹션 순서는 타이밍(값이 있을 때만) 다음에 축마다 하나 그다음에 공통 색과 방향(값이 있을 때만)이다.
  * 축 섹션 제목은 축의 `label` 이다. 본문은 두 사람의 자리 줄 다음에 일상 문장과 이럴 때 할 말 줄을 잇는다.
- * 타이밍은 두 사람의 현재 대운에 따라 있다가 없다가 할 수 있다(impl 5절 R4).
+ * 타이밍은 두 사람의 현재 대운에 따라 있다가 없다가 한다. 목차를 본 뒤 대운이 시작되면 연 뒤 제목이 하나 늘 수 있다.
  */
 export function matchReportToContent(report: MatchReport, ui: UiMessages): ReportContent {
   const p = ui.premium;
