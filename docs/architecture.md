@@ -209,8 +209,8 @@ crossfate/
 
 환불과 결제 대조는 `scripts/ops/` 의 스크립트 둘이 맡는다. 여기에는 요약만 적는다. 사용법과 운영 절차와 종료 코드는 각 스크립트 머리말에 있다.
 
-- `scripts/ops/refund.mjs` 는 결제 아이디 하나로 포트원 결제를 전액 취소하고 D1 구매 행의 `refunded_at` 에 시각을 남긴다. 그러면 `apps/web/lib/purchase.ts` 의 `isUnlocked` 가 거짓이 되어 리포트가 다시 잠긴다. 실행 흐름은 `scripts/ops/refund-run.mjs` 에 있고 포트원 호출과 wrangler 로 부르는 D1 은 `scripts/ops/refund-adapters.mjs` 에 있다.
-- 기본은 dry-run 이다. 포트원 결제와 D1 행을 읽기만 하고 계획(결제 아이디·금액·대상·채널 종류·바뀔 D1 행)을 출력한다. `--execute` 를 붙여야 바뀐다. `--local` 또는 `--remote` 는 꼭 주고 개발 서버 D1 은 `--env dev` 를 더한다. 포트원 API 비밀은 환경 변수 `PORTONE_API_SECRET` 으로 받고 인자로 받지 않는다.
+- `scripts/ops/refund.mjs` 는 결제 아이디와 문의 접수 시각(`--inquiry-at`, 오프셋을 붙인 ISO 8601 시각이며 `--orphan` 만 받지 않는다)을 받아 환불할 수 있는지 판정한 뒤, 환불이면 포트원 결제를 전액 취소하고 D1 구매 행의 `refunded_at` 과 `refund_inquiry_at` 에 시각을 남긴다. 그러면 `apps/web/lib/purchase.ts` 의 `isUnlocked` 가 거짓이 되어 리포트가 다시 잠긴다. 판정은 열람 여부를 먼저 보고(구매자가 이미 열었으면 거절) 그다음 결제 확인 뒤 168시간 안인지 본다. 기간은 스크립트를 돌린 시각이 아니라 문의 접수 시각으로 잰다. 실행 흐름은 `scripts/ops/refund-run.mjs` 에 있고 포트원 호출과 wrangler 로 부르는 D1 은 `scripts/ops/refund-adapters.mjs` 에 있다.
+- 기본은 dry-run 이다. 포트원 결제와 D1 행을 읽기만 하고 계획(결제 아이디·금액·대상·채널 종류·바뀔 D1 행)을 출력한다. 열람함·기간 지남 거절도 dry-run 에서 같게 나온다. `--execute` 를 붙여야 바뀐다. `--local` 또는 `--remote` 는 꼭 주고 개발 서버 D1 은 `--env dev` 를 더한다. 포트원 API 비밀은 환경 변수 `PORTONE_API_SECRET` 으로 받고 인자로 받지 않는다.
 - 개발 서버 리허설처럼 테스트 채널 비밀이 파일에 있으면 `node --env-file=<그 파일> scripts/ops/refund.mjs …` 로 넘긴다. 비밀이 셸 기록과 명령줄에 남지 않는다. 넘기기 전에 그 파일의 `PORTONE_CHANNEL_TYPE` 이 `TEST` 인지 본다(2026-10-11 개발 서버 리허설에서 dry-run·`--execute`·대조 스크립트를 이 방식으로 돌렸다).
 - `--orphan` 은 D1 에 행이 없는 이중 결제를 포트원 쪽만 취소한다. D1 에 그 결제 아이디의 행이 있으면 거절한다.
 - 종료 코드와 부분 완료(취소 접수만 됐거나 취소 뒤 D1 기록이 안 된 경우) 처리는 `scripts/ops/refund.mjs` 머리말을 본다.
