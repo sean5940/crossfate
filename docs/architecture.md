@@ -225,7 +225,7 @@ crossfate/
 
 - `backfill-opened-at.ts` 는 배포 시각 앞에 결제가 확인된 구매의 열람 시각을 배포 시각으로 채운다. 같은 배포 시각으로 다시 돌려도 더 바뀌지 않는다. 채운 값은 지우지 않으므로 배포 시각이 지금보다 뒤면 아무것도 쓰기 전에 종료 코드 1 로 거절한다.
 - `unopened-rate.ts` 는 배포 시각 뒤에 결제된 구매 가운데 결제 확인 뒤 168시간 안에 열지 않은 비율을 잰다. `refunded-after-open.ts` 는 열람 뒤 환불된 건수를 센다. 둘 다 배포 시각 뒤 결제만 센다.
-- 실행은 저장소 뿌리에서 `node apps/web/scripts/ops/<이름>.ts --deployed-at <D> … (--local | --remote) [--env <이름>]` 이다. Node 22 가 타입을 지우고 바로 읽는다. 22.18 부터는 플래그 없이 돌고 그보다 낮은 22.x 는 `--experimental-strip-types` 를 `node` 뒤에 붙인다. 별도 실행 도구는 더하지 않았다. 표준 오류에 `MODULE_TYPELESS_PACKAGE_JSON` 경고가 한 줄 나오는데 `apps/web/package.json` 에 `type` 이 없어서이고 동작에는 영향이 없다.
+- 실행은 저장소 뿌리에서 `node apps/web/scripts/ops/<이름>.ts --deployed-at <D> … (--local | --remote) [--env <이름>]` 이다. Node 22 가 타입을 지우고 바로 읽는다. 22.18 부터는 플래그 없이 돌고 22.6 이상 22.18 미만은 `--experimental-strip-types` 를 `node` 뒤에 붙인다. 별도 실행 도구는 더하지 않았다. 표준 오류에 `MODULE_TYPELESS_PACKAGE_JSON` 경고가 한 줄 나오는데 `apps/web/package.json` 에 `type` 이 없어서이고 동작에는 영향이 없다.
 - `--local` 과 `--remote` 는 정확히 하나를 꼭 준다. 기본 대상이 없다. `--remote` 는 운영 D1 이고 개발 서버 D1 은 `--remote --env dev` 다. `unopened-rate.ts` 는 `--measured-at`(재는 달 1일 00:00+09:00)도 꼭 준다. wrangler 로 D1 을 부르므로 운영자 터미널이 wrangler 로그인 상태여야 하고 자격 값은 스크립트와 문서에 적지 않는다.
 - 배포 시각 D 는 `.planning/epics/open-to-unlock/deploy-checklist.md` 2절 (4) 에서 운영자가 정해 3.4 의 `근거 1` 칸에 적은 값이다. 매달 대조는 3.4 에 마지막으로 적은 D 를 넣고 출력 첫 줄의 D 가 같은지 본다.
 - 에이전트는 사용자 승인 없이 이 스크립트 셋을 `--remote` 로 돌리지 않는다. 채우기는 되돌릴 수 없다. 세 스크립트 머리말에 같은 규칙이 있다.

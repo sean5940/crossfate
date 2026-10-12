@@ -4,10 +4,12 @@
  * 실행 예
  *   node apps/web/scripts/ops/unopened-rate.ts --deployed-at 2026-12-01T00:00:00+09:00 --measured-at 2027-01-01T00:00:00+09:00 --remote
  *
- * Node 22.18 이상이면 위 명령 그대로 돈다. 그보다 낮은 22.x 는 `node --experimental-strip-types apps/web/scripts/ops/...` 로 부른다.
+ * Node 22.18 이상이면 위 명령 그대로 돈다. 22.6 이상 22.18 미만이면 `node --experimental-strip-types apps/web/scripts/ops/...` 로 부른다.
  *
  * 인자
- *   --deployed-at <ISO 8601+오프셋>  열어보기 단계를 배포한 시각이다. 이 시각 뒤에 결제가 확인된 구매만 센다.
+ *   --deployed-at <ISO 8601+오프셋>  운영자가 배포 순서 (4) 를 실행하기 직전에 정해 배포 체크리스트 3.4 에 적은 배포 시각 D 다.
+ *                                    3.4 에 마지막으로 적은 D 를 준다. 새 코드가 운영에 선 시각이나 마이그레이션을 돌린 시각이 아니다.
+ *                                    이 시각 뒤에 결제가 확인된 구매만 센다.
  *   --measured-at <ISO 8601+오프셋>  측정 시각이다. 보통 재는 달 1일 00:00+09:00 을 준다. 두 시각 모두 오프셋이 없으면 사용법 오류다.
  *   --local 또는 --remote            둘 중 하나를 꼭 준다. 기본값이 없다.
  *   --env <이름>                     wrangler 환경이다 (예: dev). 개발용 D1 을 가리킨다.

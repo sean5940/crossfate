@@ -85,7 +85,7 @@ corepack pnpm cf:deploy
 node apps/web/scripts/ops/backfill-opened-at.ts --deployed-at <D> --remote
 ```
 
-저장소 뿌리에서 위 명령 그대로 돌린다. Node 22 가 `.ts` 의 타입을 지우고 바로 읽는다. Node 가 22.18 보다 낮으면 `node --experimental-strip-types …` 로 부른다. 표준 오류에 `MODULE_TYPELESS_PACKAGE_JSON` 경고가 한 줄 나와도 동작에는 영향이 없다. `--remote` 는 운영 D1 이고 `--local` 과 `--remote` 중 하나를 꼭 줘야 한다. 개발 서버 리허설은 `--remote --env dev` 다. `<D>` 가 지금보다 뒤면 아무것도 쓰지 않고 종료 코드 1 로 거절한다. 결제가 확인됐고(`settled = 1`) `paid_at` 이 D 보다 앞서며 `opened_at` 이 비어 있고 `product_id` 가 `luck-deep`·`match-deep` 인 행의 `opened_at` 에 D 가 들어간다. 테스트 결제와 실구매를 구분하지 않는다. 같은 D 로 다시 돌려도 더 바뀌는 행이 없다. 출력의 바꾼 행 수는 3.4 의 `근거 2` 칸에 적는다.
+저장소 뿌리에서 위 명령 그대로 돌린다. Node 22 가 `.ts` 의 타입을 지우고 바로 읽는다. Node 가 22.6 이상 22.18 미만이면 `node --experimental-strip-types …` 로 부른다. 표준 오류에 `MODULE_TYPELESS_PACKAGE_JSON` 경고가 한 줄 나와도 동작에는 영향이 없다. `--remote` 는 운영 D1 이고 `--local` 과 `--remote` 중 하나를 꼭 줘야 한다. 개발 서버 리허설은 `--remote --env dev` 다. `<D>` 가 지금보다 뒤면 아무것도 쓰지 않고 종료 코드 1 로 거절한다. 결제가 확인됐고(`settled = 1`) `paid_at` 이 D 보다 앞서며 `opened_at` 이 비어 있고 `product_id` 가 `luck-deep`·`match-deep` 인 행의 `opened_at` 에 D 가 들어간다. 테스트 결제와 실구매를 구분하지 않는다. 같은 D 로 다시 돌려도 더 바뀌는 행이 없다. 출력의 바꾼 행 수는 3.4 의 `근거 2` 칸에 적는다.
 
 | 칸 | 값 |
 |---|---|
