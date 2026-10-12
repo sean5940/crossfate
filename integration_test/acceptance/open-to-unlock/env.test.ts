@@ -1,6 +1,7 @@
 /**
  * 인수 테스트가 node 환경에서 기대는 사실을 확인하는 파일이다.
  * 시간대를 런타임에 바꿀 수 있는지, server-only 를 대체하면 서버 모듈을 불러올 수 있는지,
+ * report-content-source 를 가짜 리포트 원천으로 바꿔 끼울 수 있는지,
  * 시험용 SQLite(sqliteD1)가 인수 테스트의 SQL 꼴(returning, ?1 자리표시, julianday)을 받는지를 본다.
  */
 
@@ -8,10 +9,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { sqliteD1 } from "@/lib/__tests__/sqliteD1";
 
+import { FIXTURE_SUBJECTS, MISSING_SUBJECT_ID, fixtureReport } from "./support/fixtures";
+
 // 루트 node_modules 에는 server-only 가 없고 apps/web 에만 있다.
 // vi.mock("server-only", ...) 는 키가 어긋나 "This module cannot be imported from a Client Component module" 로 실패한다.
 // 그래서 apps/web 쪽 실제 파일 경로로 대체한다.
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
+vi.mock("@/server/open-step/report-content-source", async () => (await import("./support/report-source-mock")).reportContentSourceModule);
 
 const originalTz = process.env.TZ;
 
@@ -33,6 +37,25 @@ describe("env: node 실행 환경", () => {
     const reportContent = await import("@/server/open-step/report-content");
 
     expect(typeof reportContent.loadReportSections).toBe("function");
+  });
+});
+
+describe("env: 리포트 원천 대체", () => {
+  it("env: report-content-source 를 대체하면 표준 subjectId 는 가짜 리포트 그대로 돌아온다", async () => {
+    const { getReportContentSource } = await import("@/server/open-step/report-content-source");
+    const standardSubjectId = FIXTURE_SUBJECTS["luck-deep"][0];
+
+    const report = await getReportContentSource().report("luck-deep", standardSubjectId);
+
+    expect(report).toEqual(fixtureReport("luck-deep", standardSubjectId));
+  });
+
+  it("env: report-content-source 를 대체하면 없는 subjectId 에는 null 이 돌아온다", async () => {
+    const { getReportContentSource } = await import("@/server/open-step/report-content-source");
+
+    const report = await getReportContentSource().report("luck-deep", MISSING_SUBJECT_ID);
+
+    expect(report).toBeNull();
   });
 });
 
