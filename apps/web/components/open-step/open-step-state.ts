@@ -1,12 +1,11 @@
 /**
  * 열어보기 버튼의 상태와 전이를 정하는 모듈이다 (ADR-0001 6절 `openStepReducer`).
  *
- * 지금은 스텁이다. 이벤트를 받아도 받은 상태를 그대로 돌려준다.
- * 구현 task 는 loading 중의 press 를 무시하고 error·offline 에서의 press 를 loading 으로 바꾸는 전이를 채운다.
+ * 버튼을 누르면(`press`) 처음 상태(`idle`)와 오류·오프라인 상태에서 `loading` 으로 넘어가고, `loading` 중에 또 눌러도 상태를 그대로 둔다.
+ * 응답 결과(`succeeded`·`server_failed`·`network_failed`)는 `loading` 일 때만 받는다. 요청을 보내지 않은 상태에 늦게 온 응답이 화면을 바꾸지 못하게 한다.
+ * 서버가 실패로 답하면 `error`, 요청이 서버에 닿지 못하면 `offline` 이다. 둘 다 다시 누를 수 있다.
  * 클라이언트 번들에 실리는 모듈이라 서버 전용 모듈의 타입은 `import type` 으로만 가져온다.
  */
-
-/* eslint-disable @typescript-eslint/no-unused-vars -- 스텁이다. 구현 task 가 인자를 쓰면 이 줄을 지운다 */
 
 import type { ReportSection } from "@/server/open-step/report-content";
 
@@ -24,5 +23,14 @@ export type OpenStepEvent =
   | { type: "network_failed" };
 
 export function openStepReducer(state: OpenStepState, event: OpenStepEvent): OpenStepState {
-  return state;
+  switch (event.type) {
+    case "press":
+      return state.phase === "idle" || state.phase === "error" || state.phase === "offline" ? { phase: "loading" } : state;
+    case "succeeded":
+      return state.phase === "loading" ? { phase: "opened", sections: event.sections } : state;
+    case "server_failed":
+      return state.phase === "loading" ? { phase: "error" } : state;
+    case "network_failed":
+      return state.phase === "loading" ? { phase: "offline" } : state;
+  }
 }
