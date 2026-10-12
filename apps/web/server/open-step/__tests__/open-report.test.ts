@@ -133,6 +133,37 @@ describe("열어보기 접근·구매 판정", () => {
   });
 });
 
+describe("리포트 존재 확인", () => {
+  // 같은 구매에 리포트가 있으면 위 "열 수 있는 구매" 시험처럼 열린다. 리포트 유무만 다르다.
+  // 리포트가 없는데 열람 시각을 저장하면 구매자는 볼 본문 없이 환불 기회만 잃는다.
+  it("리포트가 없는 구매를 열면 not_found 를 돌려주고 열람 시각을 저장하지 않는다", async () => {
+    source.report = null;
+    const access = accessFake(async () => true);
+    const store = createMemoryPurchaseStore([purchaseRecord()]);
+    const markOpened = vi.spyOn(store, "markOpened");
+
+    const result = await openReport(INPUT, openRequest(), { store, clock: systemClock, access });
+
+    expect(result).toStrictEqual({ status: "error", code: "not_found" });
+    expect(markOpened).not.toHaveBeenCalled();
+    expect(store.snapshot(PURCHASE_ID)?.openedAt).toBeNull();
+  });
+
+  // 리포트 없음만 not_found 다. 원천을 읽다 난 다른 오류까지 not_found 로 답하면 서버 장애가 없는 리포트로 보인다.
+  it("리포트 읽기가 리포트 없음 외의 이유로 실패하면 store_failed 를 돌려주고 열람 시각을 저장하지 않는다", async () => {
+    vi.spyOn(content, "loadReportOutline").mockRejectedValueOnce(new Error("리포트 읽기 실패를 흉내 낸 오류"));
+    const access = accessFake(async () => true);
+    const store = createMemoryPurchaseStore([purchaseRecord()]);
+    const markOpened = vi.spyOn(store, "markOpened");
+
+    const result = await openReport(INPUT, openRequest(), { store, clock: systemClock, access });
+
+    expect(result).toStrictEqual({ status: "error", code: "store_failed" });
+    expect(markOpened).not.toHaveBeenCalled();
+    expect(store.snapshot(PURCHASE_ID)?.openedAt).toBeNull();
+  });
+});
+
 describe("열람 시각 저장 실패", () => {
   // 저장이 실패했는데 본문을 읽어 돌려주면 열람 시각이 없는 채로 본문이 나가 환불 판정과 어긋난다.
   it("열람 시각 저장이 실패하면 store_failed 를 돌려주고 본문을 읽지 않으며 열람 시각을 남기지 않는다", async () => {
@@ -146,5 +177,22 @@ describe("열람 시각 저장 실패", () => {
     expect(result).toStrictEqual({ status: "error", code: "store_failed" });
     expect(readSections).not.toHaveBeenCalled();
     expect(store.snapshot(PURCHASE_ID)?.openedAt).toBeNull();
+  });
+});
+
+describe("본문 읽기 실패", () => {
+  // 열람 시각을 저장한 뒤 본문 읽기가 던지면 열람 시각은 남는다. 구매자가 다시 누르면 같은 본문을 받아야 한다.
+  it("본문 읽기가 실패하면 store_failed 를 돌려주고 열람 시각이 남아 다시 열면 같은 섹션을 받는다", async () => {
+    const access = accessFake(async () => true);
+    const store = createMemoryPurchaseStore([purchaseRecord()]);
+    vi.spyOn(content, "loadReportSections").mockRejectedValueOnce(new Error("본문 읽기 실패를 흉내 낸 오류"));
+
+    const failed = await openReport(INPUT, openRequest(), { store, clock: systemClock, access });
+    const openedAtAfterFailure = store.snapshot(PURCHASE_ID)?.openedAt;
+    const retried = await openReport(INPUT, openRequest(), { store, clock: systemClock, access });
+
+    expect(failed).toStrictEqual({ status: "error", code: "store_failed" });
+    expect(openedAtAfterFailure).toBeInstanceOf(Date);
+    expect(retried).toStrictEqual({ status: "opened", sections: SECTIONS });
   });
 });

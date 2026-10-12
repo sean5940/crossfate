@@ -1,13 +1,16 @@
 /**
  * 열어보기 요청을 처리하는 서비스다 (ADR-0001 6절 `openReport`·`httpStatusOf`).
  *
- * 판정 순서는 입력 검증, 접근 판정, 구매 찾기, 열람 시각 저장, 본문 읽기다.
+ * 판정 순서는 입력 검증, 접근 판정, 구매 찾기, 리포트 존재 확인, 열람 시각 저장, 본문 읽기다.
+ * 존재 확인은 `loadReportOutline` 으로 제목과 목차만 읽는다. 리포트가 없으면 열람 시각을 저장하기 전에 `not_found` 로 끝낸다.
+ * 이 단계가 없으면 결과를 지운 뒤에 누른 구매자가 볼 본문 없이 환불 기회만 잃는다.
  * 본문(`loadReportSections`)은 `markOpened` 가 `opened` 나 `already_opened` 를 돌려준 뒤에만 읽는다.
  * 동시에 온 두 요청이 `opened` 와 `already_opened` 를 하나씩 받아도 둘 다 본문을 받는다.
  * 접근이 막힌 요청은 저장소를 읽지 않는다.
- * 입력이 어긋나면 `invalid_input`, 접근이 막히면 `forbidden`, 구매가 없으면 `not_found`,
- * 열 수 없는 구매이면 `not_openable` 이다. 접근 판정·구매 읽기·열람 시각 저장·본문 읽기가 던지면
+ * 입력이 어긋나면 `invalid_input`, 접근이 막히면 `forbidden`, 구매나 리포트가 없으면 `not_found`,
+ * 열 수 없는 구매이면 `not_openable` 이다. 접근 판정·구매 읽기·존재 확인(리포트 없음 밖의 오류)·열람 시각 저장·본문 읽기가 던지면
  * `store_failed` 이고 서버 로그에 오류 메시지만 남긴다. 본문은 로그에 싣지 않는다.
+ * 본문 읽기가 열람 시각 저장 뒤에 던지면 열람 시각은 남은 채 `store_failed` 가 난다. 다시 누르면 `already_opened` 로 본문을 받는다.
  * `deps` 를 빼면 `getPurchaseStore()`·`systemClock`·`getReportAccess()` 를 쓴다.
  */
 
@@ -19,7 +22,7 @@ import type { Clock } from "@/server/time";
 
 import { getReportAccess } from "./report-access";
 import type { ReportAccess } from "./report-access";
-import { loadReportSections } from "./report-content";
+import { ReportUnavailableError, loadReportOutline, loadReportSections } from "./report-content";
 import type { ReportSection } from "./report-content";
 
 export type OpenReportErrorCode = "invalid_input" | "forbidden" | "not_found" | "not_openable" | "store_failed";
@@ -64,6 +67,13 @@ export async function openReport(
 
     const purchase = await store.findBySubject(input.product, input.subjectId);
     if (purchase === null) return failure("not_found");
+
+    try {
+      await loadReportOutline(input.product, input.subjectId);
+    } catch (error) {
+      if (error instanceof ReportUnavailableError) return failure("not_found");
+      throw error;
+    }
 
     const marked = await store.markOpened(purchase.id, clock.now());
     if (marked.result === "not_openable") return failure("not_openable");
