@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * 인수 테스트가 함께 쓰는 기준 시각(times.ts)·구매 시드(purchase-rows.ts)·결제 취소와 접근 스텁(stubs.ts)이
  * 약속한 값을 내는지 확인하는 파일이다.
@@ -5,7 +6,7 @@
  * 환산 계수가 틀렸을 때 기대값이 같이 움직여 통과하는 일을 막으려는 것이다.
  */
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { PurchaseTimes } from "@/server/purchases/purchase-store";
 
@@ -21,6 +22,27 @@ import {
 } from "./support/purchase-rows";
 import { allowAllAccess, countingCanceller, denyAllAccess } from "./support/stubs";
 import { C, plus } from "./support/times";
+
+// vi.mock 의 factory 는 import 보다 먼저 올라가서 factory 가 쓰는 시험용 저장소를 vi.hoisted 로 만든다.
+const fakePurchaseStore = vi.hoisted(() => ({
+  findBySubject: vi.fn(),
+  findById: vi.fn(),
+  markOpened: vi.fn(),
+  claimRefund: vi.fn(),
+  completeRefund: vi.fn(),
+  releaseRefundClaim: vi.fn(),
+  backfillOpenedAt: vi.fn(),
+  listPurchaseTimes: vi.fn(),
+}));
+
+vi.mock("@/server/open-step/report-access", async () => {
+  const { allowAllAccess, reportAccessModule } = await import("./support/stubs");
+  return reportAccessModule(allowAllAccess);
+});
+vi.mock("@/server/purchases/purchase-store", async () => {
+  const { purchaseStoreModule } = await import("./support/stubs");
+  return purchaseStoreModule(fakePurchaseStore);
+});
 
 const originalTz = process.env.TZ;
 
@@ -181,5 +203,19 @@ describe("env: 결제 취소와 접근 스텁", () => {
     const denied = await denyAllAccess.canView("match-deep", "match-subject-a", request);
 
     expect([allowed, denied]).toEqual([true, false]);
+  });
+});
+
+describe("env: 모듈 대체값", () => {
+  it("env: reportAccessModule 로 report-access 를 대체하면 getReportAccess() 는 넘긴 접근 객체를 그대로 돌려준다", async () => {
+    const { getReportAccess } = await import("@/server/open-step/report-access");
+
+    expect(getReportAccess()).toBe(allowAllAccess);
+  });
+
+  it("env: purchaseStoreModule 로 purchase-store 를 대체하면 getPurchaseStore() 는 넘긴 저장소를 그대로 돌려준다", async () => {
+    const { getPurchaseStore } = await import("@/server/purchases/purchase-store");
+
+    expect(getPurchaseStore()).toBe(fakePurchaseStore);
   });
 });

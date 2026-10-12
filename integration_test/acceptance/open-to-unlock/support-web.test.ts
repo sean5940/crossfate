@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * 인수 테스트가 화면과 요청 시험에 쓰는 도구(web-modules.ts·fetch-swap.ts)가 약속한 대로 움직이는지 확인하는 파일이다.
  * apps/web 의 react 로 만든 요소가 react-dom/server 로 HTML 이 되는지,
@@ -125,5 +126,15 @@ describe("env: stubFetchBlockExternal", () => {
       "http://127.0.0.1:8787/",
     ]);
     expect(blocked).toEqual([]);
+  });
+
+  it("env: 상대 주소로 부른 요청은 바꾸기 전의 fetch 에 http://localhost 기준으로 푼 절대 주소가 넘어간다", async () => {
+    const original = vi.fn<typeof fetch>(async () => new Response("원래 fetch 응답"));
+    vi.stubGlobal("fetch", original);
+    stubFetchBlockExternal();
+
+    await fetch("/api/open-step/open", { method: "POST" });
+
+    expect(original.mock.calls.map(([input]) => String(input))).toEqual(["http://localhost/api/open-step/open"]);
   });
 });

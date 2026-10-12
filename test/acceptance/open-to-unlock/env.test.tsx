@@ -4,11 +4,12 @@
 
 /**
  * jsdom 환경에서 위젯 인수 시험이 쓸 도구가 서는지 확인하는 파일이다.
- * 아래 네 가지를 본다.
+ * 아래 다섯 가지를 본다.
  * - apps/web 에서 빌린 React 로 만든 요소를 @testing-library/react 가 그린다. 훅을 쓰는 컴포넌트도 같은 react 한 벌로 돈다.
  * - cleanup 을 부르면 그린 요소가 문서에서 사라진다.
  * - shared.ts 로 픽스처와 금지 목록 도우미를 가져온다. jsdom 환경 안에서 JSDOM 을 다시 만드는 htmlToText 도 돈다.
  * - jsdom 환경에서 전역 fetch 를 바꿔 끼우고 되돌릴 수 있다.
+ * - jsdom 환경에서 fetchFromOpenReport 로 끼운 fetch 에 POST 하면 가짜 openReport 가 정한 응답이 돌아온다.
  * 루트 vitest 설정에 globals 가 없어서 afterEach(cleanup) 을 직접 둔다.
  * 실제 화면 코드의 동작은 단언하지 않는다. 구현 task 가 채워도 이 파일이 깨지면 안 되기 때문이다.
  */
@@ -16,7 +17,17 @@
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { FIXTURE_SUBJECTS, React, fixtureReport, leakedFragments, splitSentences, stubFetch } from "./support/shared";
+import type { httpStatusOf, openReport } from "@/server/open-step/open-report";
+
+import {
+  FIXTURE_SUBJECTS,
+  React,
+  fetchFromOpenReport,
+  fixtureReport,
+  leakedFragments,
+  splitSentences,
+  stubFetch,
+} from "./support/shared";
 
 afterEach(cleanup);
 afterEach(() => {
@@ -91,5 +102,28 @@ describe("env: jsdom 에서 fetch 바꿔 끼우기", () => {
     vi.unstubAllGlobals();
 
     expect(globalThis.fetch).toBe(original);
+  });
+});
+
+describe("env: jsdom 에서 fetchFromOpenReport", () => {
+  const [standardSubjectId] = FIXTURE_SUBJECTS["luck-deep"];
+
+  it("env: fetchFromOpenReport 로 끼운 fetch 에 POST 하면 가짜 openReport 의 결과가 가짜 httpStatusOf 의 상태 코드와 JSON 으로 돌아온다", async () => {
+    // 요청 본문의 subjectId 가 openReport 까지 닿아야 not_openable 이 나온다.
+    const fakeOpenReport = vi.fn<typeof openReport>(async (input) => ({
+      status: "error",
+      code: input.subjectId === standardSubjectId ? "not_openable" : "not_found",
+    }));
+    const fakeHttpStatusOf = vi.fn<typeof httpStatusOf>(() => 409);
+    stubFetch(fetchFromOpenReport(fakeOpenReport, fakeHttpStatusOf));
+
+    const response = await fetch("/api/open-step/open", {
+      method: "POST",
+      body: JSON.stringify({ product: "luck-deep", subjectId: standardSubjectId }),
+      headers: { "content-type": "application/json" },
+    });
+
+    expect(response.status).toBe(409);
+    expect(await response.json()).toEqual({ status: "error", code: "not_openable" });
   });
 });

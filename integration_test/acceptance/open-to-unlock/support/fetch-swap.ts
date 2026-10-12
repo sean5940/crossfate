@@ -2,15 +2,18 @@
  * 시험에서 전역 `fetch` 를 바꿔 끼우는 도우미다.
  *
  * 전역을 바꾸는 시험은 `afterEach(() => vi.unstubAllGlobals())` 로 되돌린다. 이 파일은 되돌리지 않는다.
- * 모든 도우미는 바꿔 끼운 `vi.fn` 을 돌려줘서 시험이 호출 횟수와 인자를 볼 수 있다.
+ * 전역을 바꾸는 도우미는 바꿔 끼운 `vi.fn` 을 돌려줘서 시험이 호출 횟수와 인자를 볼 수 있다.
+ * 돌려주는 값의 모양은 도우미마다 다르니 아래 목록에서 확인한다.
  *
- * - `stubFetch(handler)`: 전역 `fetch` 를 handler 로 바꾼다.
+ * - `stubFetch(handler)`: 전역 `fetch` 를 handler 로 바꾸고 바꿔 끼운 `vi.fn` 을 돌려준다.
  * - `stubFetchOffline()`: 브라우저가 오프라인일 때처럼 `TypeError('Failed to fetch')` 로 거부한다.
- * - `stubFetchPending()`: `release(response)` 를 부르기 전까지 끝나지 않는다.
- * - `fetchFromOpenReport(openReport, httpStatusOf)`: 열어보기 요청을 `openReport` 로 처리하는 handler 를 만든다.
+ *   `stubFetch` 와 같은 `vi.fn` 을 돌려준다.
+ * - `stubFetchPending()`: `{ fn, release }` 를 돌려준다. `release(response)` 를 부르기 전까지 요청이 끝나지 않는다.
+ * - `fetchFromOpenReport(openReport, httpStatusOf)`: 전역 `fetch` 를 바꾸지 않고 handler 만 만들어 돌려준다.
+ *   시험이 `stubFetch(handler)` 로 끼운다. 열어보기 요청을 `openReport` 로 처리하는 handler 다.
  *   `deps` 는 시험이 클로저로 넘긴다(`(input, request) => openReport(input, request, deps)`).
- * - `stubFetchBlockExternal()`: localhost 와 127.0.0.1 이 아닌 주소는 거부하고 `blocked` 에 남긴다.
- *   나머지는 바꾸기 직전의 `fetch` 로 보낸다.
+ * - `stubFetchBlockExternal()`: `{ fn, blocked }` 를 돌려준다. localhost 와 127.0.0.1 이 아닌 주소는 거부하고
+ *   그 주소를 `blocked` 에 남긴다. 나머지는 바꾸기 직전의 `fetch` 로 보내며 상대 주소는 푼 절대 주소로 보낸다.
  *
  * 앱의 `'/api/open-step/open'` 처럼 상대 주소로 부른 요청은 `http://localhost` 를 기준으로 푼다.
  * apps/web 의 타입은 `import type` 으로만 가져온다.
@@ -74,7 +77,7 @@ export function stubFetchBlockExternal() {
       blocked.push(url.href);
       throw new TypeError(`외부 주소로는 보내지 않는다: ${url.href}`);
     }
-    return original(input, init);
+    return original(input instanceof Request ? input : url.href, init);
   });
   return { fn, blocked };
 }

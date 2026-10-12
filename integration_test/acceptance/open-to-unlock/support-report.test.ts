@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * 인수 테스트가 함께 쓰는 가짜 리포트(fixtures.ts)가 약속한 모양인지 확인하는 파일이다.
  * 섹션 수는 상품과 subjectId 마다 다르다. 섹션마다 서로 다른 문장이 둘 이상 있다.
