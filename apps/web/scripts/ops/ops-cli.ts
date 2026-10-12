@@ -10,6 +10,7 @@
  * `enum`·`namespace`·매개변수 속성·최상위 `await` 도 쓰지 않는다. 지워도 남는 문법만 쓴다.
  */
 
+import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
@@ -128,12 +129,24 @@ export async function runOps<Args extends OpsArgs>(
   }
 }
 
+function isEntryFile(moduleUrl: string): boolean {
+  const entry = process.argv[1];
+  if (entry === undefined) return false;
+  try {
+    return realpathSync(entry) === realpathSync(fileURLToPath(moduleUrl));
+  } catch {
+    return false;
+  }
+}
+
 /**
  * 이 파일을 Node 로 직접 실행했을 때만 `main` 을 돌려 줄을 출력하고 종료 코드를 정한다.
  * 시험이 모듈을 import 할 때는 아무 일도 하지 않는다. 정상 줄과 실패 줄은 모두 표준 출력에 낸다.
+ * `process.argv[1]` 은 심볼릭 링크를 풀지 않은 경로이고 `import.meta.url` 은 실경로다. 링크를 낀 경로로 부르면 둘이 달라
+ * 아무 출력 없이 종료 코드 0 으로 끝나므로 양쪽을 `realpathSync` 로 맞춰 견준다. 경로를 읽을 수 없으면 실행하지 않는다.
  */
 export function runAsEntry(moduleUrl: string, main: (argv: string[]) => Promise<OpsResult>): void {
-  if (process.argv[1] !== fileURLToPath(moduleUrl)) return;
+  if (!isEntryFile(moduleUrl)) return;
   main(process.argv.slice(2)).then(({ exitCode, lines }) => {
     for (const line of lines) console.log(line);
     process.exitCode = exitCode;
