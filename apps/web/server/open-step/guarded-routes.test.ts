@@ -9,7 +9,7 @@ import { OPEN_STEP_GUARDED_ROUTES, type GuardedRoute } from "./guarded-routes";
 /** `apps/web/server/open-step/` 에서 저장소 뿌리까지 네 칸이다. */
 const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url));
 
-/** 종류마다 목록에 있어야 하는 최소 개수다. 숫자는 TASK-0a 의 V4 가 정했다. */
+/** 종류마다 목록에 있어야 하는 최소 개수다. 결과·궁합 두 화면이 페이지와 공유 이미지를 하나씩 갖고 리포트 서버 액션이 둘이라 이 숫자가 된다. */
 const MIN_COUNT_BY_KIND: Record<GuardedRoute["kind"], number> = {
   page: 2,
   opengraph: 2,
@@ -61,12 +61,14 @@ describe("열어보기 보호 경로 목록", () => {
     });
   });
 
+  // 렌더 테스트가 목록의 module 을 불러온다. 파일 이름이 바뀌어 없는 경로가 남으면 그 경로는 검사 없이 빠진다.
   it("보호 경로 목록의 모든 module 파일이 저장소에 있다", () => {
     const missing = OPEN_STEP_GUARDED_ROUTES.filter((route) => !existsSync(path.join(REPO_ROOT, route.module))).map(label);
 
     expect(missing).toEqual([]);
   });
 
+  // 렌더 테스트는 module 에서 exportName 을 꺼내 부른다. 이름이 틀리면 undefined 를 불러 본문 누출을 보지 못한다.
   it("보호 경로 목록의 모든 module 원문에 exportName 의 export 선언이 있다", () => {
     const undeclared = OPEN_STEP_GUARDED_ROUTES.filter((route) => !declaresExport(route)).map(
       (route) => `${label(route)} 의 ${route.exportName}`,
