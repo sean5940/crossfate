@@ -10,14 +10,7 @@ import type { PurchaseRecord } from "@/server/purchases/purchase-store";
 import { registerBackfillCases } from "./support/backfill-cases";
 import { registerOpenCases } from "./support/open-cases";
 import { registerRefundCases } from "./support/refund-cases";
-import {
-  CLAIMED_AT,
-  CONFIRMED_AT,
-  PURCHASE_ID,
-  REFUNDED_AT,
-  purchaseRecord,
-  type SeedStore,
-} from "./support/store-fixtures";
+import { CONFIRMED_AT, PURCHASE_ID, purchaseRecord, type SeedStore } from "./support/store-fixtures";
 
 type FileRow = Record<string, string | number | boolean | null>;
 
@@ -117,31 +110,5 @@ describe("파일 저장소의 행 읽기", () => {
     expect(times).toEqual([
       { product: "luck-deep", paymentConfirmedAt: CONFIRMED_AT, openedAt: null, refundedAt: null, refundClaimedAt: null },
     ]);
-  });
-});
-
-// D1 저장소 시험 파일의 같은 이름 사례와 같은 기대값이다. 세 구현이 같은 판정을 내는지 본다.
-describe("파일 저장소의 환불 선점 조건", () => {
-  it("결제가 확인되지 않은 구매의 환불을 선점하면 already_refunded 를 돌려주고 구매 기록을 바꾸지 않는다", async () => {
-    const unconfirmed = purchaseRecord({ paymentConfirmedAt: null });
-    const store = await seed([unconfirmed]);
-
-    const result = await store.claimRefund(PURCHASE_ID, CLAIMED_AT);
-    const stored = await store.findById(PURCHASE_ID);
-
-    expect(result).toBe("already_refunded");
-    expect(stored).toEqual(unconfirmed);
-  });
-
-  // 배포 전에 환불된 구매는 환불 시각만 있고 처리 중 표시가 없다.
-  it("환불 시각만 있고 처리 중 표시가 없는 구매의 환불을 선점하면 already_refunded 를 돌려주고 구매 기록을 바꾸지 않는다", async () => {
-    const refunded = purchaseRecord({ refundedAt: REFUNDED_AT });
-    const store = await seed([refunded]);
-
-    const result = await store.claimRefund(PURCHASE_ID, CLAIMED_AT);
-    const stored = await store.findById(PURCHASE_ID);
-
-    expect(result).toBe("already_refunded");
-    expect(stored).toEqual(refunded);
   });
 });

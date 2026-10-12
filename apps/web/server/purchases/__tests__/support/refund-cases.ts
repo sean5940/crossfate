@@ -70,6 +70,29 @@ export function registerRefundCases(label: string, seed: SeedStore): void {
       expect(result).toBe("already_refunded");
       expect(stored).toEqual(refunded);
     });
+
+    it("결제가 확인되지 않은 구매의 환불을 선점하면 already_refunded 를 돌려주고 구매 기록을 바꾸지 않는다", async () => {
+      const unconfirmed = purchaseRecord({ paymentConfirmedAt: null });
+      const store = await seed([unconfirmed]);
+
+      const result = await store.claimRefund(PURCHASE_ID, CLAIMED_AT);
+      const stored = await store.findById(PURCHASE_ID);
+
+      expect(result).toBe("already_refunded");
+      expect(stored).toEqual(unconfirmed);
+    });
+
+    // 배포 전에 환불된 구매는 환불 시각만 있고 처리 중 표시가 없다.
+    it("환불 시각만 있고 처리 중 표시가 없는 구매의 환불을 선점하면 already_refunded 를 돌려주고 구매 기록을 바꾸지 않는다", async () => {
+      const refunded = purchaseRecord({ refundedAt: REFUNDED_AT });
+      const store = await seed([refunded]);
+
+      const result = await store.claimRefund(PURCHASE_ID, CLAIMED_AT);
+      const stored = await store.findById(PURCHASE_ID);
+
+      expect(result).toBe("already_refunded");
+      expect(stored).toEqual(refunded);
+    });
   });
 
   describe(`${label}의 completeRefund·releaseRefundClaim`, () => {
