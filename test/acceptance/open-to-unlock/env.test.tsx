@@ -1,0 +1,95 @@
+// @vitest-environment jsdom
+/** @jsxRuntime classic */
+/** @jsx React.createElement */
+
+/**
+ * jsdom 환경에서 위젯 인수 시험이 쓸 도구가 서는지 확인하는 파일이다.
+ * 아래 네 가지를 본다.
+ * - apps/web 에서 빌린 React 로 만든 요소를 @testing-library/react 가 그린다. 훅을 쓰는 컴포넌트도 같은 react 한 벌로 돈다.
+ * - cleanup 을 부르면 그린 요소가 문서에서 사라진다.
+ * - shared.ts 로 픽스처와 금지 목록 도우미를 가져온다. jsdom 환경 안에서 JSDOM 을 다시 만드는 htmlToText 도 돈다.
+ * - jsdom 환경에서 전역 fetch 를 바꿔 끼우고 되돌릴 수 있다.
+ * 루트 vitest 설정에 globals 가 없어서 afterEach(cleanup) 을 직접 둔다.
+ * 실제 화면 코드의 동작은 단언하지 않는다. 구현 task 가 채워도 이 파일이 깨지면 안 되기 때문이다.
+ */
+
+import { cleanup, fireEvent, render } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { FIXTURE_SUBJECTS, React, fixtureReport, leakedFragments, splitSentences, stubFetch } from "./support/shared";
+
+afterEach(cleanup);
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe("env: jsdom 에서 요소 그리기", () => {
+  it("env: div 를 그리고 data-ux-key 로 찾으면 HTMLDivElement 가 나온다", () => {
+    const { container } = render(<div data-ux-key="x" />);
+
+    expect(container.querySelector('[data-ux-key="x"]')).toBeInstanceOf(HTMLDivElement);
+  });
+
+  it("env: cleanup 을 부르면 그려 둔 요소가 문서에서 사라진다", () => {
+    render(<div data-ux-key="x" />);
+    expect(document.querySelector('[data-ux-key="x"]')).not.toBeNull();
+
+    cleanup();
+
+    expect(document.querySelector('[data-ux-key="x"]')).toBeNull();
+  });
+
+  it("env: 상태를 쓰는 컴포넌트의 버튼을 누르면 바뀐 상태가 그려진다", () => {
+    function Counter() {
+      const [count, setCount] = React.useState(0);
+      return (
+        <button type="button" data-ux-key="counter" onClick={() => setCount(count + 1)}>
+          눌린 횟수 {count}
+        </button>
+      );
+    }
+    const { container } = render(<Counter />);
+    const button = container.querySelector('[data-ux-key="counter"]') as HTMLButtonElement;
+
+    fireEvent.click(button);
+
+    expect(button.textContent).toBe("눌린 횟수 1");
+  });
+});
+
+describe("env: shared.ts 로 가져온 지원 모듈", () => {
+  const [standardSubjectId] = FIXTURE_SUBJECTS["luck-deep"];
+
+  it("env: luck-deep 표준 픽스처를 읽으면 섹션 셋을 담은 리포트가 나온다", () => {
+    expect(fixtureReport("luck-deep", standardSubjectId)?.sections).toHaveLength(3);
+  });
+
+  it("env: 그려진 요소의 innerHTML 을 leakedFragments 로 검색하면 첫 섹션 문장 셋이 모두 나온다", () => {
+    const firstBody = fixtureReport("luck-deep", standardSubjectId)?.sections[0]?.body ?? "";
+    const { container } = render(<p>{firstBody}</p>);
+
+    expect(leakedFragments(container.innerHTML)).toEqual(splitSentences(firstBody));
+    expect(splitSentences(firstBody)).toHaveLength(3);
+  });
+});
+
+describe("env: jsdom 에서 fetch 바꿔 끼우기", () => {
+  it("env: stubFetch 로 바꾼 fetch 를 부르면 handler 가 만든 응답이 나온다", async () => {
+    const fn = stubFetch(async () => Response.json({ status: "opened" }));
+
+    const response = await fetch("/api/open-step/open", { method: "POST" });
+
+    expect(await response.json()).toEqual({ status: "opened" });
+    expect(fn).toHaveBeenCalledTimes(1);
+  });
+
+  it("env: unstubAllGlobals 를 부르면 fetch 가 바꾸기 전의 함수로 돌아온다", () => {
+    const original = globalThis.fetch;
+    stubFetch(async () => new Response("가짜 응답"));
+    expect(globalThis.fetch).not.toBe(original);
+
+    vi.unstubAllGlobals();
+
+    expect(globalThis.fetch).toBe(original);
+  });
+});
