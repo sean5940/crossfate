@@ -272,11 +272,15 @@ describe("사업자 정보", () => {
     expect(ftcLookupReady(fixture({ mailOrderRegistrationNumber: "" }))).toBe(false);
   });
 
-  it("실제 BUSINESS 는 신고번호가 비어 있어 조회 링크를 띄우지 않는다", () => {
-    expect(ftcLookupReady(BUSINESS)).toBe(false);
+  it("신고번호가 있어도 공정위 DB 등재를 확인하기 전에는 조회 링크를 띄우지 않는다", () => {
+    expect(ftcLookupReady({ ...FILLED_BUSINESS, ftcListed: false })).toBe(false);
+    expect(ftcLookupReady({ ...FILLED_BUSINESS, ftcListed: true })).toBe(true);
+    // 실제 BUSINESS 는 2026-10-12 신고번호를 받았고 공정위 등재는 아직 확인 전이다
+    expect(BUSINESS.mailOrderRegistrationNumber).toBe("제2026-서울중랑-1270호");
+    expect(ftcLookupReady(BUSINESS)).toBe(BUSINESS.ftcListed);
   });
 
-  it("실제 BUSINESS 값은 준비 판정이 참이고 빈 통신판매업 신고번호 줄만 빠진 일곱 줄이 나온다", () => {
+  it("실제 BUSINESS 값은 준비 판정이 참이고 통신판매업 신고번호까지 여덟 줄이 나온다", () => {
     expect(businessReady(BUSINESS)).toBe(true);
     expect(businessFooterFields(BUSINESS)).toEqual([
       { key: "company", value: BUSINESS.company },
@@ -285,6 +289,7 @@ describe("사업자 정보", () => {
       { key: "phone", value: BUSINESS.phone },
       { key: "email", value: CONTACT_EMAIL },
       { key: "registrationNumber", value: BUSINESS.registrationNumber },
+      { key: "mailOrderRegistrationNumber", value: BUSINESS.mailOrderRegistrationNumber },
       { key: "hostingProvider", value: BUSINESS.hostingProvider },
     ]);
   });

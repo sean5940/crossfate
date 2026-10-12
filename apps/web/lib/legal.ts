@@ -37,7 +37,7 @@ import { buildNotice, type Notice, type NoticeText } from "./notice";
  */
 export const CONTACT_EMAIL = "contact@crossfate.app";
 
-/** 사업자 정보. 통신판매업 신고번호는 받으면 채운다. */
+/** 사업자 정보. */
 export const BUSINESS = {
   serviceName: "교차운세",
   company: "제이콤비네이터(J-Combinator)",
@@ -46,8 +46,14 @@ export const BUSINESS = {
   address: "서울특별시 중랑구 겸재로15길 41-3, 302호 (면목동, 대성쉐르빌)",
   phone: "0502-1922-5940",
   hostingProvider: "Cloudflare, Inc.",
-  /** 통신판매업 신고를 마치면 채운다. */
-  mailOrderRegistrationNumber: "",
+  /** 2026-10-12 중랑구청 통신판매업 신고증의 번호. */
+  mailOrderRegistrationNumber: "제2026-서울중랑-1270호",
+  /**
+   * 공정위 사업자 정보 공개 페이지에 이 신고가 실린 것을 사람이 확인했으면 true 로 바꾼다.
+   * 구청 신고는 공정위 DB 에 며칠 늦게 올라온다. 그 전에 조회 링크를 걸면 캡차 뒤
+   * "검색된 정보가 없습니다" 창만 뜬다.
+   */
+  ftcListed: false,
   paymentProvider: "포트원(PortOne), KG이니시스",
 } as const;
 
@@ -76,12 +82,13 @@ export function businessReady(business: BusinessFields = BUSINESS): boolean {
 /**
  * 공정위 조회 링크를 띄울지 본다. 공정위 페이지는 통신판매업 신고를 마친
  * 사업자만 싣는다. 신고 전에 링크를 걸면 캡차를 넘긴 뒤 "검색된 정보가
- * 없습니다" 창이 뜨고 캡차로 되돌아온다.
+ * 없습니다" 창이 뜨고 캡차로 되돌아온다. 신고번호가 있어도 공정위 DB 에
+ * 실린 것을 확인하기 전(ftcListed 가 false)에는 띄우지 않는다.
  */
 export function ftcLookupReady(
-  business: Pick<BusinessFields, "mailOrderRegistrationNumber"> = BUSINESS,
+  business: Pick<BusinessFields, "mailOrderRegistrationNumber"> & { ftcListed?: boolean } = BUSINESS,
 ): boolean {
-  return Boolean(business.mailOrderRegistrationNumber);
+  return Boolean(business.mailOrderRegistrationNumber) && business.ftcListed !== false;
 }
 
 /** 공정위 사업자 정보 조회 링크. 등록번호의 하이픈을 지우고 붙인다. */
