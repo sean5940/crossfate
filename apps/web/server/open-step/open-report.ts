@@ -1,18 +1,25 @@
 /**
  * 열어보기 요청을 처리하는 서비스다 (ADR-0001 6절 `openReport`·`httpStatusOf`).
  *
- * 지금은 스텁이다. 실수로 연결돼도 본문이 나가지 않도록 `openReport` 는 늘 `store_failed` 를 돌려주고
- * `httpStatusOf` 는 늘 500 을 돌려준다.
- * 접근 확인과 구매 기록의 열기 갱신과 `loadReportSections` 호출은 구현 task 가 채운다.
+ * 판정 순서는 입력 검증, 접근 판정, 구매 찾기, 열람 시각 저장, 본문 읽기다.
+ * 본문(`loadReportSections`)은 `markOpened` 가 `opened` 나 `already_opened` 를 돌려준 뒤에만 읽는다.
+ * 동시에 온 두 요청이 `opened` 와 `already_opened` 를 하나씩 받아도 둘 다 본문을 받는다.
+ * 접근이 막힌 요청은 저장소를 읽지 않는다.
+ * 입력이 어긋나면 `invalid_input`, 접근이 막히면 `forbidden`, 구매가 없으면 `not_found`,
+ * 열 수 없는 구매이면 `not_openable` 이다. 접근 판정·구매 읽기·열람 시각 저장·본문 읽기가 던지면
+ * `store_failed` 이고 서버 로그에 오류 메시지만 남긴다. 본문은 로그에 싣지 않는다.
  * `deps` 를 빼면 `getPurchaseStore()`·`systemClock`·`getReportAccess()` 를 쓴다.
  */
 
-/* eslint-disable @typescript-eslint/no-unused-vars -- 스텁이다. 구현 task 가 인자를 쓰면 이 줄을 지운다 */
-
+import { isPremiumProduct } from "@/server/purchases/purchase-rules";
+import { getPurchaseStore } from "@/server/purchases/purchase-store";
 import type { PremiumProduct, PurchaseStore } from "@/server/purchases/purchase-store";
+import { systemClock } from "@/server/time";
 import type { Clock } from "@/server/time";
 
+import { getReportAccess } from "./report-access";
 import type { ReportAccess } from "./report-access";
+import { loadReportSections } from "./report-content";
 import type { ReportSection } from "./report-content";
 
 export type OpenReportErrorCode = "invalid_input" | "forbidden" | "not_found" | "not_openable" | "store_failed";
@@ -27,14 +34,47 @@ export interface OpenReportDeps {
   access: ReportAccess;
 }
 
+const HTTP_STATUS_OF_ERROR = {
+  invalid_input: 400,
+  forbidden: 403,
+  not_found: 404,
+  not_openable: 409,
+  store_failed: 500,
+} as const;
+
+const failure = (code: OpenReportErrorCode): OpenReportResult => ({ status: "error", code });
+
+/** 요청 본문이 열어보기 입력인지 본다. 상품이 두 상품 안이고 `subjectId` 가 빈 문자열이 아닌 문자열일 때만 참이다. 여분 칸은 무시한다. */
+export function isOpenInput(value: unknown): value is { product: PremiumProduct; subjectId: string } {
+  if (typeof value !== "object" || value === null) return false;
+  const { product, subjectId } = value as { product?: unknown; subjectId?: unknown };
+  return isPremiumProduct(product) && typeof subjectId === "string" && subjectId !== "";
+}
+
 export async function openReport(
   input: { product: PremiumProduct; subjectId: string },
   request: Request,
   deps?: OpenReportDeps,
 ): Promise<OpenReportResult> {
-  return { status: "error", code: "store_failed" };
+  if (!isOpenInput(input)) return failure("invalid_input");
+
+  try {
+    const { store, clock, access } = deps ?? { store: getPurchaseStore(), clock: systemClock, access: getReportAccess() };
+    if (!(await access.canView(input.product, input.subjectId, request))) return failure("forbidden");
+
+    const purchase = await store.findBySubject(input.product, input.subjectId);
+    if (purchase === null) return failure("not_found");
+
+    const marked = await store.markOpened(purchase.id, clock.now());
+    if (marked.result === "not_openable") return failure("not_openable");
+
+    return { status: "opened", sections: await loadReportSections(input.product, input.subjectId) };
+  } catch (error) {
+    console.error("[open-step] store_failed", error instanceof Error ? error.message : String(error));
+    return failure("store_failed");
+  }
 }
 
 export function httpStatusOf(result: OpenReportResult): 200 | 400 | 403 | 404 | 409 | 500 {
-  return 500;
+  return result.status === "opened" ? 200 : HTTP_STATUS_OF_ERROR[result.code];
 }
