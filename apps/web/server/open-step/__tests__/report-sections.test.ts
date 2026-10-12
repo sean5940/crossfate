@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import type { LuckReport } from "@crossfate/narrate";
+import type { LuckReport, MatchReport } from "@crossfate/narrate";
 
 import { getMessages } from "@/i18n/messages";
 
-import { luckReportToContent } from "../report-sections";
+import { luckReportToContent, matchReportToContent } from "../report-sections";
 
 const ui = getMessages("ko").ui;
 
@@ -78,5 +78,56 @@ describe("인생 흐름 상세를 섹션으로 펴기", () => {
       ui.premium.turningTitle,
     ]);
     expect(sections.at(-1)?.body.split("\n")).toStrictEqual(["12세 무렵: 열둘 전환 문장", "34세 무렵: 서른넷 전환 문장"]);
+  });
+});
+
+const TIMING = "두 사람이 같은 시기를 지난다.";
+const SHARED = { color: "보라", direction: "동쪽", note: "둘이 함께 쓰기 좋다." };
+
+function matchAxis(label: string): MatchReport["axes"][number] {
+  return {
+    label,
+    kind: `${label} 종류 표시`,
+    stance: [
+      { name: "지민", side: `${label} 앞쪽` },
+      { name: "현우", side: `${label} 뒤쪽` },
+    ],
+    daily: `${label} 일상 문장`,
+    words: `${label} 할 말 문장`,
+    tier: "high",
+  };
+}
+
+function matchReport(timing: string | null, shared: MatchReport["shared"]): MatchReport {
+  return { axes: [matchAxis("씀씀이"), matchAxis("쉬는 방식")], timing, shared };
+}
+
+describe("궁합 상세를 섹션으로 펴기", () => {
+  it("타이밍과 공통 색이 있으면 섹션이 타이밍, 축들, 공통 색 순서로 나온다", () => {
+    const content = matchReportToContent(matchReport(TIMING, SHARED), ui);
+
+    expect({ title: content.title, toc: content.sections.map((section) => section.title) }).toStrictEqual({
+      title: ui.premium.matchTitle,
+      toc: [ui.premium.timing, "씀씀이", "쉬는 방식", ui.premium.sharedTitle],
+    });
+  });
+
+  // 타이밍이나 공통 색이 빈 리포트에 빈 섹션이 붙으면 목차에 본문 없는 제목이 하나 더 보인다.
+  it("타이밍과 공통 색이 없으면 축 섹션만 남는다", () => {
+    const { sections } = matchReportToContent(matchReport(null, null), ui);
+
+    expect(sections.map((section) => section.title)).toStrictEqual(["씀씀이", "쉬는 방식"]);
+  });
+
+  // 종류 표시(kind)와 등급(tier)은 카드 장식이라 본문에 넣지 않는다. 본문은 정확히 이 네 줄이다.
+  it("축 섹션 본문은 두 사람의 자리 줄, 일상 문장, 이럴 때 할 말 줄 순서로만 이어진다", () => {
+    const { sections } = matchReportToContent(matchReport(null, null), ui);
+
+    expect(sections[0]?.body.split("\n")).toStrictEqual([
+      "지민: 씀씀이 앞쪽",
+      "현우: 씀씀이 뒤쪽",
+      "씀씀이 일상 문장",
+      `${ui.premium.words}: 씀씀이 할 말 문장`,
+    ]);
   });
 });

@@ -2,15 +2,15 @@
  * 구조화된 리포트를 `{ title, sections }` 문자열로 펴는 순수 함수 모음이다.
  *
  * 리포트 영역은 제목·목차·본문을 문자열로만 주고받는다(ADR-0001 2절 `ReportSection`).
- * 지금 카드가 그리는 `LuckReport` 는 이 모양이 아니라서 여기서 문자열로 편다.
+ * 지금 카드가 그리는 `LuckReport`·`MatchReport` 는 이 모양이 아니라서 여기서 문자열로 편다.
  * 규칙은 이렇다.
  *   - 새 문구를 만들지 않는다. 제목과 라벨은 지금 카드가 쓰는 `ui.premium.*`·`ui.fortune.ageRange` 문자열만 쓴다.
  *   - 시각에 따라 달라지는 값은 제목에 넣지 않는다. 구간의 `current` 표시와 `report.now` 는 현재 구간 본문의 첫 줄로 보낸다.
  *     열기 전 목차와 연 뒤 제목이 같아야 하기 때문이다.
- *   - 카드 장식과 영수증은 본문에 넣지 않는다.
+ *   - 카드 장식과 영수증은 본문에 넣지 않는다. 궁합 축의 `kind`·`tier` 가 여기 든다.
  */
 
-import type { LuckReport } from "@crossfate/narrate";
+import type { LuckReport, MatchReport } from "@crossfate/narrate";
 
 import { fmt } from "@/i18n/format";
 import type { UiMessages } from "@/i18n/messages";
@@ -49,4 +49,39 @@ export function luckReportToContent(report: LuckReport, ui: UiMessages): ReportC
   }
 
   return { title: p.luckTitle, sections };
+}
+
+/**
+ * 섹션 순서는 타이밍(값이 있을 때만) 다음에 축마다 하나 그다음에 공통 색과 방향(값이 있을 때만)이다.
+ * 축 섹션 제목은 축의 `label` 이다. 본문은 두 사람의 자리 줄 다음에 일상 문장과 이럴 때 할 말 줄을 잇는다.
+ * 타이밍은 두 사람의 현재 대운에 따라 있다가 없다가 할 수 있다(impl 5절 R4).
+ */
+export function matchReportToContent(report: MatchReport, ui: UiMessages): ReportContent {
+  const p = ui.premium;
+
+  const sections: ReportSection[] = [
+    ...(report.timing ? [{ title: p.timing, body: report.timing }] : []),
+    ...report.axes.map((axis) => ({
+      title: axis.label,
+      body: [
+        ...axis.stance.map((s) => labeled(s.name, s.side)),
+        axis.daily,
+        labeled(p.words, axis.words),
+      ].join("\n"),
+    })),
+    ...(report.shared
+      ? [
+          {
+            title: p.sharedTitle,
+            body: [
+              labeled(p.color, report.shared.color),
+              labeled(p.direction, report.shared.direction),
+              report.shared.note,
+            ].join("\n"),
+          },
+        ]
+      : []),
+  ];
+
+  return { title: p.matchTitle, sections };
 }
