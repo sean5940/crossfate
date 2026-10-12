@@ -1,8 +1,17 @@
 import { describe, expect, it } from "vitest";
 
+import { createD1PurchaseStore } from "../../apps/web/server/purchases/d1-purchase-store";
+import { explainClaimMiss as tsExplainClaimMiss } from "../../apps/web/server/purchases/purchase-rules";
 import { decideRefund as tsDecideRefund } from "../../apps/web/server/refund/decide-refund";
 import { formatKst as tsFormatKst, parseIsoWithOffset as tsParseIsoWithOffset } from "../../apps/web/server/time";
-import { decideRefund, formatKst, parseIsoWithOffset } from "./refund-decision.mjs";
+import {
+  decideRefund,
+  explainClaimMiss,
+  formatKst,
+  hasOpenStepColumns,
+  parseIsoWithOffset,
+  recordFromRow,
+} from "./refund-decision.mjs";
 
 // 이 파일은 refund-decision.mjs 가 TS 정본과 같은 결과를 내는지 같은 입력 표로 견준다.
 // 정본이 바뀌면 이 표가 빨개지므로 그때 .mjs 도 같이 고친다.
@@ -131,5 +140,91 @@ describe("시각 쓰기 사본", () => {
 
   it.each(cases)("$name: TS 쓰기와 같은 문자열을 낸다", ({ date }) => {
     expect(formatKst(date)).toBe(tsFormatKst(date));
+  });
+});
+
+// 결제가 확인됐고 새 칸이 모두 비어 있는 D1 행에서 시작해 필요한 칸만 바꾼다.
+function purchaseRow(overrides = {}) {
+  return {
+    id: "p-1",
+    product_id: "luck-deep",
+    target_id: "s-1",
+    settled: 1,
+    paid_at: "2026-11-02T01:00:00.000Z",
+    amount: 4900,
+    payment_id: "pay-1",
+    opened_at: null,
+    refunded_at: null,
+    refund_inquiry_at: null,
+    refund_claimed_at: null,
+    ...overrides,
+  };
+}
+
+// 0005 이관 전 D1 이 낸 행처럼 칸 이름이 아예 없는 행을 만든다.
+function rowWithout(...columns) {
+  const row = purchaseRow();
+  for (const column of columns) delete row[column];
+  return row;
+}
+
+// TS 저장소의 행 변환은 밖으로 나와 있지 않아 findById 로 부른다. 시험용 D1 은 어떤 문장이 와도 정해 둔 행 하나를 돌려준다.
+function tsRecordFromRow(row) {
+  const db = { prepare: () => ({ bind: () => ({ first: async () => row }) }) };
+  return createD1PurchaseStore(db).findById(row.id);
+}
+
+describe("선점 실패 사유 사본", () => {
+  // 앞 조건에 걸리면 뒤 조건은 보지 않으므로 순서가 바뀌면 같은 구매가 다른 사유를 받는다.
+  const cases = [
+    { name: "구매가 없음", record: null },
+    { name: "결제 확인 전 구매", record: purchase({ paymentConfirmedAt: null }) },
+    {
+      name: "환불 시각·열람 시각·처리 중 표시가 모두 있는 구매",
+      record: purchase({ refundedAt: confirmedPlus(5), openedAt: confirmedPlus(2), refundClaimedAt: confirmedPlus(3) }),
+    },
+    {
+      name: "열람 시각과 처리 중 표시가 함께 있는 구매",
+      record: purchase({ openedAt: confirmedPlus(2), refundClaimedAt: confirmedPlus(3) }),
+    },
+    { name: "처리 중 표시만 있는 구매", record: purchase({ refundClaimedAt: confirmedPlus(3) }) },
+    { name: "아무 표시도 없는 구매", record: purchase() },
+  ];
+
+  it.each(cases)("$name: TS 사유와 같은 값을 낸다", ({ record }) => {
+    expect(explainClaimMiss(record)).toBe(tsExplainClaimMiss(record));
+  });
+});
+
+describe("D1 행 변환 사본", () => {
+  const cases = [
+    { name: "결제가 확인됐고 새 칸이 모두 null 인 행", row: purchaseRow() },
+    { name: "settled 가 0 이고 amount·payment_id 가 null 인 행", row: purchaseRow({ settled: 0, amount: null, payment_id: null }) },
+    { name: "paid_at 이 +09:00 꼴인 행", row: purchaseRow({ paid_at: "2026-11-02T10:00:00+09:00" }) },
+    {
+      name: "열람·환불·문의·처리 중 시각이 모두 든 행",
+      row: purchaseRow({
+        opened_at: "2026-11-03T01:00:00.000Z",
+        refunded_at: "2026-11-04T01:00:00.000Z",
+        refund_inquiry_at: "2026-11-02T05:00:00.000Z",
+        refund_claimed_at: "2026-11-04T00:59:00.000Z",
+      }),
+    },
+    { name: "새 칸 이름이 아예 없는 행", row: rowWithout("opened_at", "refund_claimed_at", "refund_inquiry_at") },
+    { name: "시각 칸이 빈 문자열인 행", row: purchaseRow({ opened_at: "", refunded_at: "" }) },
+  ];
+
+  it.each(cases)("$name: TS 저장소와 같은 구매 기록을 낸다", async ({ row }) => {
+    expect(recordFromRow(row)).toEqual(await tsRecordFromRow(row));
+  });
+
+  it("새 칸 셋이 모두 있으면 값이 null 이어도 0005 이관을 적용한 행으로 본다", () => {
+    expect(hasOpenStepColumns(purchaseRow())).toBe(true);
+  });
+
+  it("새 칸 셋 중 하나라도 이름이 없으면 0005 이관 전 행으로 본다", () => {
+    for (const column of ["opened_at", "refund_claimed_at", "refund_inquiry_at"]) {
+      expect(hasOpenStepColumns(rowWithout(column)), column).toBe(false);
+    }
   });
 });

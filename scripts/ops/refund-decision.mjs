@@ -1,10 +1,12 @@
 /**
- * 환불 판정의 .mjs 사본: 시각 읽기·쓰기, 판정.
+ * 환불 판정의 .mjs 사본: 시각 읽기·쓰기, 판정, D1 행 변환, 선점 실패 사유.
  * 네트워크와 파일을 만지지 않고 가져오는 모듈도 없어 node 가 바로 읽는다.
  *
  * TS 정본은 아래와 같다. .mjs 는 TS 를 import 할 수 없어 따로 썼으니 한쪽을 고치면 다른 쪽도 본다.
  *   - apps/web/server/refund/decide-refund.ts: 판정
  *   - apps/web/server/time.ts: 시각 읽기·쓰기
+ *   - apps/web/server/purchases/d1-purchase-store.ts 의 toRecord: D1 행 변환
+ *   - apps/web/server/purchases/purchase-rules.ts 의 explainClaimMiss: 선점 실패 사유
  * refund-decision.test.mjs 가 같은 입력에 두 구현이 같은 결과를 내는지 견준다.
  */
 
@@ -102,4 +104,58 @@ export function decideRefund(purchase, inquiryAt) {
     return { kind: "reject", reason: "window_expired", paymentConfirmedAt, windowEndsAt, inquiryAt };
   }
   return { kind: "refund", amount: purchase.amount, inquiryAt };
+}
+
+/** 저장된 시각 문자열을 읽는다. 칸이 비었거나 키가 없으면 null 이다. `Z` 꼴과 `+09:00` 꼴은 같은 순간으로 읽힌다. */
+function readStoredTime(value) {
+  if (!value) return null;
+  return new Date(value);
+}
+
+/**
+ * wrangler 가 낸 D1 행(snake_case)을 `decideRefund` 가 받는 구매 기록 꼴로 바꾼다.
+ * 결제 확인 시각은 `settled` 가 1 일 때만 `paid_at` 으로 읽는다. 0005 이관 전 행처럼 키가 없는 칸은 null 이다.
+ * TS 쪽은 상품 칸이 두 상품 밖이면 null 을 돌리지만 이 사본은 보지 않는다. 스크립트는 결제 아이디로 행을 찾고 판정은 상품을 쓰지 않는다.
+ */
+export function recordFromRow(row) {
+  return {
+    id: row.id,
+    product: row.product_id,
+    subjectId: row.target_id,
+    amount: row.amount ?? 0,
+    paymentKey: row.payment_id ?? "",
+    paymentConfirmedAt: row.settled === 1 ? readStoredTime(row.paid_at) : null,
+    openedAt: readStoredTime(row.opened_at),
+    refundedAt: readStoredTime(row.refunded_at),
+    refundInquiryAt: readStoredTime(row.refund_inquiry_at),
+    refundClaimedAt: readStoredTime(row.refund_claimed_at),
+  };
+}
+
+const OPEN_STEP_COLUMNS = ["opened_at", "refund_claimed_at", "refund_inquiry_at"];
+
+/** 읽은 행에 0005 이관이 더한 칸 셋이 모두 있는지 본다. 값이 null 이어도 키가 있으면 있는 것이다. */
+export function hasOpenStepColumns(row) {
+  return OPEN_STEP_COLUMNS.every((column) => Object.hasOwn(row, column));
+}
+
+/**
+ * 선점하지 못했을 때 까닭을 판정한다. 선점할 수 있는 상태면 null 이다.
+ * 구매가 없거나 결제 확인 전인 경우에 맞는 값이 없어 취소 요청이 나가지 않는 쪽인 `already_refunded` 로 답한다.
+ * @returns {"already_refunded" | "opened" | "claim_in_progress" | null}
+ */
+export function explainClaimMiss(record) {
+  if (record === null || record.paymentConfirmedAt === null) {
+    return "already_refunded";
+  }
+  if (record.refundedAt !== null) {
+    return "already_refunded";
+  }
+  if (record.openedAt !== null) {
+    return "opened";
+  }
+  if (record.refundClaimedAt !== null) {
+    return "claim_in_progress";
+  }
+  return null;
 }
