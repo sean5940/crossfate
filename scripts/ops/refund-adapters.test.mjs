@@ -1,11 +1,16 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { d1Store } from "../../apps/web/lib/db/d1";
+import { numberedD1 } from "../../apps/web/lib/__tests__/numberedD1";
 import { sqliteD1 } from "../../apps/web/lib/__tests__/sqliteD1";
+import { createD1PurchaseStore } from "../../apps/web/server/purchases/d1-purchase-store";
 import {
+  claimRefundSql,
+  completeRefundSql,
   createPortoneClient,
   createWranglerD1,
   markRefundedSql,
+  releaseRefundClaimSql,
   selectPurchaseSql,
 } from "./refund-adapters.mjs";
 
@@ -169,5 +174,109 @@ describe("wrangler D1 어댑터", () => {
   it("success 가 거짓이면 던진다", async () => {
     const exec = vi.fn(async () => JSON.stringify([{ success: false, results: [] }]));
     await expect(createWranglerD1({ target: "local", exec }).findByPaymentId("pay-1")).rejects.toThrow();
+  });
+});
+
+const CLAIM_AT = new Date("2026-11-04T01:00:00.000Z");
+const REFUND_AT = new Date("2026-11-04T01:00:05.000Z");
+const INQUIRY_AT = new Date("2026-11-02T05:00:00.000Z");
+
+describe("처리 중 표시 SQL", () => {
+  it.each([
+    ["따옴표와 세미콜론이 든 결제 아이디로 선점하면", () => claimRefundSql("pay-1'; drop table purchases;--", CLAIM_AT)],
+    ["문자열로 준 시각으로 선점하면", () => claimRefundSql("pay-1", "2026-11-04'; --")],
+    ["문자열로 준 문의 시각으로 마무리하면", () => completeRefundSql("pay-1", REFUND_AT, "2026-11-02'; --")],
+    ["따옴표가 든 결제 아이디로 해제하면", () => releaseRefundClaimSql("pay-1' or '1'='1")],
+  ])("%s SQL 을 만들지 않고 던진다", (_name, build) => {
+    expect(build).toThrow();
+  });
+});
+
+describe("처리 중 표시 어댑터", () => {
+  // 평범한 구매, 이미 연 구매, 잡았다 풀 구매, 결제 확인 전 구매, 취소 웹훅이 환불 시각만 먼저 쓴 구매
+  const SEEDS = [
+    { id: "p1", payment_id: "pay-1" },
+    { id: "p2", payment_id: "pay-2", opened_at: "2026-11-03T01:00:00.000Z" },
+    { id: "p3", payment_id: "pay-3" },
+    { id: "p4", payment_id: "pay-4", settled: 0 },
+    { id: "p5", payment_id: "pay-5", refunded_at: "2026-11-03T02:00:00.000Z" },
+  ];
+  const STEPS = [["claim", 1], ["claim", 1], ["complete", 1], ["claim", 1], ["claim", 2], ["claim", 3], ["release", 3], ["complete", 3], ["claim", 4], ["claim", 5]];
+
+  async function seeded(db) {
+    for (const seed of SEEDS) {
+      const row = { product_id: "luck-deep", target_id: `s-${seed.id}`, settled: 1, paid_at: "2026-11-02T01:00:00.000Z", amount: 4900, ...seed };
+      const columns = Object.keys(row);
+      await db
+        .prepare(`insert into purchases (${columns.join(", ")}) values (${columns.map(() => "?").join(", ")})`)
+        .bind(...Object.values(row))
+        .run();
+    }
+    return db;
+  }
+
+  // wrangler 대신 --command 로 받은 SQL 을 시험 SQLite 에 돌리고 첫 행을 wrangler 출력 꼴로 돌려준다.
+  const execOn = (db) => async (_file, args) => {
+    const row = await db.prepare(args[args.indexOf("--command") + 1]).first();
+    return JSON.stringify([{ success: true, results: row ? [row] : [] }]);
+  };
+
+  const viaSql = (db) => {
+    const d1 = createWranglerD1({ target: "local", exec: execOn(db) });
+    return {
+      claim: (n) => d1.claimRefund(`pay-${n}`, CLAIM_AT),
+      complete: async (n) => ((await d1.completeRefund(`pay-${n}`, REFUND_AT, INQUIRY_AT)) ? "completed" : "rejected"),
+      release: (n) => d1.releaseRefundClaim(`pay-${n}`).then(() => "released"),
+    };
+  };
+  const viaStore = (db) => {
+    const store = createD1PurchaseStore(db);
+    return {
+      claim: (n) => store.claimRefund(`p${n}`, CLAIM_AT),
+      complete: (n) => store.completeRefund(`p${n}`, REFUND_AT, INQUIRY_AT).then(() => "completed", () => "rejected"),
+      release: (n) => store.releaseRefundClaim(`p${n}`).then(() => "released"),
+    };
+  };
+
+  async function runSteps(db, ops) {
+    const outcomes = [];
+    for (const [op, n] of STEPS) outcomes.push(await ops[op](n));
+    const { results } = await db.prepare("select id, refund_claimed_at, refunded_at, refund_inquiry_at from purchases order by id").run();
+    return { outcomes, rows: results };
+  }
+
+  it("같은 선점·마무리·해제 순서를 TS D1 저장소로 돌린 결과와 행 상태가 같다", async () => {
+    const storeDb = await seeded(numberedD1());
+    const viaTs = await runSteps(storeDb, viaStore(storeDb));
+    const sqlDb = await seeded(sqliteD1());
+    const viaMjs = await runSteps(sqlDb, viaSql(sqlDb));
+
+    expect(viaMjs).toEqual(viaTs);
+    expect(viaTs.outcomes).toEqual(["claimed", "claim_in_progress", "completed", "already_refunded", "opened", "claimed", "released", "rejected", "already_refunded", "already_refunded"]);
+    expect(viaTs.rows[0]).toMatchObject({ refund_claimed_at: CLAIM_AT.toISOString(), refunded_at: REFUND_AT.toISOString(), refund_inquiry_at: INQUIRY_AT.toISOString() });
+  });
+
+  describe("선점 SQL 이 행을 바꾸지 못했을 때", () => {
+    const row = (extra = {}) => ({ payment_id: "pay-1", settled: 1, paid_at: "2026-11-02T01:00:00.000Z", opened_at: null, refunded_at: null, refund_claimed_at: null, refund_inquiry_at: null, ...extra });
+    function d1With(outputs) {
+      const queue = [...outputs];
+      const exec = vi.fn(async () => JSON.stringify([{ success: true, results: queue.shift() }]));
+      return { exec, d1: createWranglerD1({ target: "local", exec }) };
+    }
+
+    it.each([
+      ["갱신한 행이 있으면 다시 읽지 않고 claimed 를 돌려준다", [[row()]], "claimed"],
+      ["갱신한 행이 없고 열람 시각이 있으면 다시 읽어 opened 를 돌려준다", [[], [row({ opened_at: "2026-11-03T01:00:00.000Z" })]], "opened"],
+      ["갱신한 행이 없고 구매 행도 없으면 다시 읽어 already_refunded 를 돌려준다", [[], []], "already_refunded"],
+    ])("%s", async (_name, outputs, expected) => {
+      const { exec, d1 } = d1With(outputs);
+      expect(await d1.claimRefund("pay-1", CLAIM_AT)).toBe(expected);
+      const sqls = exec.mock.calls.map(([, args]) => args[args.indexOf("--command") + 1]);
+      expect(sqls).toEqual([claimRefundSql("pay-1", CLAIM_AT), selectPurchaseSql("pay-1")].slice(0, outputs.length));
+    });
+
+    it("갱신한 행이 없는데 다시 읽으니 선점할 수 있는 상태면 던진다", async () => {
+      await expect(d1With([[], [row()]]).d1.claimRefund("pay-1", CLAIM_AT)).rejects.toThrow();
+    });
   });
 });

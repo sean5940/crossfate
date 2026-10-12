@@ -10,6 +10,7 @@
 import { execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
+import { explainClaimMiss, recordFromRow } from "./refund-decision.mjs";
 import { PAYMENT_ID_PATTERN } from "./refund-rules.mjs";
 
 export const PORTONE_BASE = "https://api.portone.io";
@@ -37,6 +38,32 @@ export function markRefundedSql(paymentId, at) {
   return `update purchases set refunded_at = '${at}' where payment_id = '${paymentId}' and refunded_at is null returning *;`;
 }
 
+/** `Date` 를 toISOString 한 값으로 바꾸고 형식을 확인한다. 틀린 값은 SQL 에 넣지 않고 던진다. */
+function isoLiteral(at) {
+  const text = at instanceof Date && !Number.isNaN(at.getTime()) ? at.toISOString() : "";
+  if (!AT_PATTERN.test(text)) throw new Error("시각 형식이 맞지 않는다.");
+  return text;
+}
+
+// 아래 셋의 조건은 apps/web/server/purchases/d1-purchase-store.ts 의 같은 이름 메서드와 같다. 한쪽을 고치면 다른 쪽도 본다.
+
+/** 열람·환불·처리 중 표시가 모두 비고 결제가 확인된 구매에만 처리 중 표시를 잡는다. */
+export function claimRefundSql(paymentId, at) {
+  assertPaymentId(paymentId);
+  return `update purchases set refund_claimed_at = '${isoLiteral(at)}' where payment_id = '${paymentId}' and settled = 1 and opened_at is null and refunded_at is null and refund_claimed_at is null returning *;`;
+}
+
+/** 처리 중 표시가 있는 구매에만 환불 시각과 문의 접수 시각을 쓴다. */
+export function completeRefundSql(paymentId, refundedAt, inquiryAt) {
+  assertPaymentId(paymentId);
+  return `update purchases set refunded_at = '${isoLiteral(refundedAt)}', refund_inquiry_at = '${isoLiteral(inquiryAt)}' where payment_id = '${paymentId}' and refund_claimed_at is not null returning *;`;
+}
+
+export function releaseRefundClaimSql(paymentId) {
+  assertPaymentId(paymentId);
+  return `update purchases set refund_claimed_at = null where payment_id = '${paymentId}' returning *;`;
+}
+
 /** 오류 메시지에는 상태 코드와 일반 설명만 담고 비밀은 담지 않는다. */
 export function createPortoneClient({ apiSecret, fetchImpl = fetch }) {
   const headers = { Authorization: `PortOne ${apiSecret}` };
@@ -61,6 +88,7 @@ export function createPortoneClient({ apiSecret, fetchImpl = fetch }) {
       }
     },
 
+    /** 요청 꼴은 apps/web/server/refund/payment-canceller.ts 와 같다. 한쪽을 고치면 다른 쪽도 본다. */
     async cancelPayment(id, { reason, currentCancellableAmount }) {
       let response;
       try {
@@ -141,6 +169,26 @@ export function createWranglerD1({ target, wranglerEnv = null, exec = defaultExe
       const updated = (await query(markRefundedSql(id, at)))[0];
       return updated ?? (await findByPaymentId(id));
     },
+    /** 처리 중 표시를 잡으면 "claimed" 다. 갱신한 행이 없을 때만 다시 읽어 까닭을 판정한다. */
+    async claimRefund(id, at) {
+      if ((await query(claimRefundSql(id, at)))[0]) return "claimed";
+      const row = await findByPaymentId(id);
+      const miss = explainClaimMiss(row === null ? null : recordFromRow(row));
+      if (miss === null) {
+        // 두 문장 사이에 다른 요청이 상태를 바꾼 것이라 던진다. 다시 돌리면 된다.
+        throw new Error(`결제 ${id} 의 처리 중 표시를 쓰지 못했는데 다시 읽으니 선점할 수 있는 상태다.`);
+      }
+      return miss;
+    },
+    /** 처리 중 표시가 없어 갱신하지 못했으면 null 이다. */
+    async completeRefund(id, refundedAt, inquiryAt) {
+      return (await query(completeRefundSql(id, refundedAt, inquiryAt)))[0] ?? null;
+    },
+    async releaseRefundClaim(id) {
+      await query(releaseRefundClaimSql(id));
+    },
     markRefundedSql,
+    completeRefundSql,
+    releaseRefundClaimSql,
   };
 }
