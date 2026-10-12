@@ -8,7 +8,8 @@ import { luckReportToContent, matchReportToContent } from "../report-sections";
 
 const ui = getMessages("ko").ui;
 
-const NOW = "지금은 이 구간을 지나는 중이다.";
+// 실제 `report.now` 문장처럼 카드의 '지금' 배지를 보라고 말하는 안내다. 연 뒤 화면에는 그 배지가 없다.
+const NOW = "지금은 이 구간을 지나는 중이에요. 아래에서 '지금' 표시가 붙은 구간부터 읽어 보세요.";
 
 function chapter(fromAge: number, current: boolean): LuckReport["chapters"][number] {
   return {
@@ -48,12 +49,13 @@ describe("인생 흐름 상세를 섹션으로 펴기", () => {
     expect(outlineOf(10)).toStrictEqual(expected);
   });
 
-  it("현재 구간 본문만 지금 구간 문장으로 시작하고 그 뒤에 개요가 이어진다", () => {
+  it("현재 구간 본문만 지금 표시 줄로 시작하고 배지를 보라는 안내 문장은 어느 본문에도 없다", () => {
     const { sections } = luckReportToContent(luckReport(10), ui);
 
     const firstLines = sections.map((section) => section.body.split("\n")[0]);
-    expect(firstLines).toStrictEqual(["0세 개요", NOW, "20세 개요"]);
+    expect(firstLines).toStrictEqual(["0세 개요", ui.fortune.now, "20세 개요"]);
     expect(sections[1]?.body.split("\n")[1]).toBe("10세 개요");
+    expect(sections.some((section) => section.body.includes(NOW))).toBe(false);
   });
 
   // 전환점이 없는 리포트에 빈 전환점 섹션이 붙으면 목차에 본문 없는 제목이 하나 더 보인다.
