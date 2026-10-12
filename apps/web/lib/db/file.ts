@@ -17,7 +17,7 @@ import type { Purchase, Store, StoredMatch, StoredReading } from "./types";
 import { newId } from "./types";
 
 // 폴더 경로도 빌드가 참조로 보고 폴더를 통째로 결과물에 넣는다. 여기도 막는다.
-const DATA_DIR = path.join(/*turbopackIgnore: true*/ process.cwd(), ".data");
+export const DATA_DIR = path.join(/*turbopackIgnore: true*/ process.cwd(), ".data");
 const FILE = path.join(DATA_DIR, "store.json");
 
 interface Database {

@@ -1,9 +1,8 @@
 /**
  * 구매 기록 포트다 (ADR-0001·0002·0003 6절의 `PurchaseStore` 와 그 타입).
  *
- * 지금은 스텁이다. `getPurchaseStore()` 는 반환 타입의 안전한 기본값만 돌려주는 객체를 낸다.
- * 구매는 찾지 못한다. 열기는 `not_confirmed` 로 거절한다. 환불은 이미 끝난 것으로 답한다.
- * D1 구현과 파일 구현이 `lib/db/index.ts` 가 고른 저장소 위에 붙는 일은 구현 task 가 한다.
+ * `getPurchaseStore()` 는 D1 바인딩이 있으면(운영) D1 구현을, 없으면(로컬 `next dev`) `.data` 폴더의 파일 구현을 낸다.
+ * 어느 쪽을 쓸지는 `lib/db/index.ts` 의 `store()` 와 같은 `d1Binding()` 으로 고른다.
  *
  * `PurchaseRecord` 칸과 `purchases` 표 칸의 대응이다. 63977d6 의 `migrations/0001`·`0002`·`0004` 와
  * `lib/db/d1.ts` 의 `PurchaseRow` 를 읽어 정했다. 시각 칸은 저장된 ISO 문자열을 `Date` 로 읽은 값이다.
@@ -28,6 +27,12 @@
  *   - 새로 쓰는 시각은 기존 `paid_at` 처럼 `Date.prototype.toISOString()` 의 UTC `Z` 꼴이다.
  *   - SQL 안에서 시각을 견줄 때는 문자열끼리 견주지 않고 `julianday(...)` 로 읽어 견준다.
  */
+
+import { d1Binding } from "@/lib/db";
+import { DATA_DIR } from "@/lib/db/file";
+
+import { createD1PurchaseStore } from "./d1-purchase-store";
+import { createFilePurchaseStore } from "./file-purchase-store";
 
 export type PremiumProduct = "luck-deep" | "match-deep";
 
@@ -74,16 +79,8 @@ export interface PurchaseStore {
   listPurchaseTimes(): Promise<PurchaseTimes[]>;
 }
 
-/** `apps/web/lib/db/index.ts` 의 `store()` 가 고른 구현(D1 또는 파일) 위에 얹는다. 지금은 기본값 객체를 낸다. */
+/** D1 바인딩이 있으면 D1 구현을, 없으면 파일 구현을 낸다. 구현 객체가 상태 없이 가벼워 캐시하지 않는다. */
 export function getPurchaseStore(): PurchaseStore {
-  return {
-    findBySubject: async () => null,
-    findById: async () => null,
-    markOpened: async () => ({ result: "not_openable", reason: "not_confirmed" }),
-    claimRefund: async () => "already_refunded",
-    completeRefund: async () => undefined,
-    releaseRefundClaim: async () => undefined,
-    backfillOpenedAt: async () => ({ updated: 0 }),
-    listPurchaseTimes: async () => [],
-  };
+  const db = d1Binding();
+  return db ? createD1PurchaseStore(db) : createFilePurchaseStore(DATA_DIR);
 }

@@ -20,7 +20,7 @@ import type { Store } from "./types";
  * `getCloudflareContext` 는 Worker 밖(로컬 `next dev`)에서 던지므로, 그때는
  * 바인딩이 없다고 보고 파일 저장소로 물러선다.
  */
-function d1Binding(): D1Database | null {
+export function d1Binding(): D1Database | null {
   try {
     const env = getCloudflareContext().env as { DB?: D1Database };
     return env.DB ?? null;
