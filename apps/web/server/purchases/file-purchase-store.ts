@@ -19,8 +19,8 @@
 import { readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-import { explainOpenMiss, isPremiumProduct, readStoredTime } from "./purchase-rules";
-import type { MarkOpenedResult, PurchaseRecord, PurchaseStore } from "./purchase-store";
+import { explainClaimMiss, explainOpenMiss, isBackfillTarget, isPremiumProduct, readStoredTime } from "./purchase-rules";
+import type { ClaimRefundResult, MarkOpenedResult, PurchaseRecord, PurchaseStore } from "./purchase-store";
 
 const STORE_FILE_NAME = "store.json";
 
@@ -111,11 +111,68 @@ export function createFilePurchaseStore(dir: string): PurchaseStore {
       writeDatabase(dir, db);
       return { result: "opened", openedAt: new Date(now.getTime()) };
     },
-    // 아래 다섯 메서드는 아직 스텁이다. 메모리 구현과 같은 규칙으로 채운다.
-    claimRefund: async () => "already_refunded",
-    completeRefund: async () => undefined,
-    releaseRefundClaim: async () => undefined,
-    backfillOpenedAt: async () => ({ updated: 0 }),
-    listPurchaseTimes: async () => [],
+    claimRefund: async (purchaseId, claimedAt) => {
+      const db = readDatabase(dir);
+      const row = findRowById(db, purchaseId);
+      const miss = explainClaimMiss(toRecord(row));
+      if (row === null || miss !== null) {
+        // 없는 구매이면 explainClaimMiss 가 already_refunded 를 돌려주므로 miss 는 null 이 아니다.
+        return miss as ClaimRefundResult;
+      }
+      row.refundClaimedAt = claimedAt.toISOString();
+      writeDatabase(dir, db);
+      return "claimed";
+    },
+    completeRefund: async (purchaseId, refundedAt, inquiryAt) => {
+      const db = readDatabase(dir);
+      const row = findRowById(db, purchaseId);
+      // 처리 중 표시를 쥔 구매만 마무리한다. 조용히 넘어가면 환불 기록이 빠진다.
+      if (row === null || readStoredTime(row.refundClaimedAt) === null) {
+        throw new Error(`환불 처리 중 표시가 없는 구매는 환불을 마무리할 수 없습니다: ${purchaseId}`);
+      }
+      row.refundedAt = refundedAt.toISOString();
+      row.refundInquiryAt = inquiryAt.toISOString();
+      writeDatabase(dir, db);
+    },
+    releaseRefundClaim: async (purchaseId) => {
+      const db = readDatabase(dir);
+      const row = findRowById(db, purchaseId);
+      if (row !== null) {
+        row.refundClaimedAt = null;
+        writeDatabase(dir, db);
+      }
+    },
+    backfillOpenedAt: async (deployedAt) => {
+      const db = readDatabase(dir);
+      let updated = 0;
+      for (const row of Object.values(db.purchases ?? {})) {
+        // 상품 칸이 두 상품 밖인 행은 toRecord 결과가 null 이라 채우지 않는다. D1 구현의 상품 조건과 같다.
+        const record = toRecord(row);
+        if (record !== null && isBackfillTarget(record, deployedAt)) {
+          row.openedAt = deployedAt.toISOString();
+          updated += 1;
+        }
+      }
+      if (updated > 0) {
+        writeDatabase(dir, db);
+      }
+      return { updated };
+    },
+    listPurchaseTimes: async () =>
+      Object.values(readDatabase(dir).purchases ?? {}).flatMap((row) => {
+        const record = toRecord(row);
+        if (record === null) {
+          return [];
+        }
+        return [
+          {
+            product: record.product,
+            paymentConfirmedAt: record.paymentConfirmedAt,
+            openedAt: record.openedAt,
+            refundedAt: record.refundedAt,
+            refundClaimedAt: record.refundClaimedAt,
+          },
+        ];
+      }),
   };
 }
