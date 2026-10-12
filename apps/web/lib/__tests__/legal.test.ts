@@ -275,9 +275,9 @@ describe("사업자 정보", () => {
   it("신고번호가 있어도 공정위 DB 등재를 확인하기 전에는 조회 링크를 띄우지 않는다", () => {
     expect(ftcLookupReady({ ...FILLED_BUSINESS, ftcListed: false })).toBe(false);
     expect(ftcLookupReady({ ...FILLED_BUSINESS, ftcListed: true })).toBe(true);
-    // 실제 BUSINESS 는 2026-10-12 신고번호를 받았고 공정위 등재는 아직 확인 전이다
+    // 실제 BUSINESS 는 2026-10-12 신고번호를 받았고 같은 날 공정위 등재를 확인해 링크를 띄운다
     expect(BUSINESS.mailOrderRegistrationNumber).toBe("제2026-서울중랑-1270호");
-    expect(ftcLookupReady(BUSINESS)).toBe(BUSINESS.ftcListed);
+    expect(ftcLookupReady(BUSINESS)).toBe(true);
   });
 
   it("실제 BUSINESS 값은 준비 판정이 참이고 통신판매업 신고번호까지 여덟 줄이 나온다", () => {
