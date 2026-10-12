@@ -230,7 +230,7 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
-| 1 | | | | |
+| 1 | 이 batch 에 매핑된 V 없음(batch 2 이후의 바탕). 돌린 게이트: G(`gate_verify.sh --base origin/epic/open-to-unlock`) `GATE_VERIFY_RESULT=green checks=5`. T 는 여섯 건 모두 red 유지이고 첫 실패가 `ux-registry.ts:101`(문구 대조)에서 각 TC 의 DOM 단언(`found` null: TC-005 `toc`, TC-006 `pre_open_notice`, TC-008·013·014·015 `open_button`)으로 넘어갔다(진행 확인이며 V 충족 아님) | skip: graphify MCP 연결 실패, worktree 에서는 hook 이 막음. 시그니처·이름·타입 변경 없이 `screenOf`·`getOpenStepMessages` 본문과 `OPEN_STEP_MESSAGES_KO` 값만 바뀌어 4a 필수 대상이 아님. 좁힌 좌표 Grep 으로 호출자를 셌다: `screenOf` 앱 코드 3곳(`ReportArea`·`OpenStepReport`·`OpenedReport`)과 `report-pages.test.ts`, `getOpenStepMessages` 앱 코드 0곳, `OPEN_STEP_MESSAGES_KO` 인수 TC 3곳과 `ux-registry.ts` | 미실행(되돌려 재실행 안 함). 기준선 실측(착수 지점 53729d8, 스텁 상태, 이 문서 N절)으로 갈음: 같은 T 명령이 여섯 건 모두 `ux-registry.ts:101` 에서 멈췄고 문구 사전을 채운 뒤 DOM 단언으로 옮겨 갔다. 판별자는 `OPEN_STEP_MESSAGES_KO` 값이다. `screenOf` 의 match-deep → `"02"` 분기는 이 batch 의 인수 TC 가 닿지 못해(TC-005 는 luck-deep 에서 먼저 멈춘다) 판별하지 못했다. 대응 TC 는 TASK-4 의 `report-pages.test.ts` | 테스트: 미작성 — 인수 TC 가 소유(V1~V3) 폴백·늦은 응답은 가리키는 V 없음<br>테스트 이름: 해당 없음, 새 제목 0개<br>케이스 판단: 시나리오 0개 = 케이스 0개, 새 테스트 없음<br>주석 문체: 직역·의인화·자리 0건 (`messages.ts`·`ux-key.ts` 머리 주석 2건과 `getOpenStepMessages` 주석 1건 점검) |
 | 2 | | | | |
 | 3 | | | | |
 | 4 | | | | |

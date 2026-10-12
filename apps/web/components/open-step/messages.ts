@@ -1,11 +1,11 @@
 /**
  * 열어보기 화면의 문구 모음이다 (ADR-0001 6절 `OpenStepMessages`·`OPEN_STEP_MESSAGES_KO`·`getOpenStepMessages`).
  *
- * 지금은 스텁이다. 여섯 칸이 모두 빈 문자열이다. 실제 문구는 메시지 사전을 만드는 task 가 채운다.
- * `getOpenStepMessages` 는 로캘과 상관없이 `OPEN_STEP_MESSAGES_KO` 를 돌려준다.
+ * 문구는 `i18n/open-step.json` 에서 읽는다. `ko/ui.json` 에 키를 더하면 `UiMessages` 타입 때문에 8개 로캘 파일을 함께 고쳐야 해서 따로 뒀다.
+ * 환불할 수 없다는 안내가 든 문구라 다른 로캘을 켤 때는 그 나라 말로 옮긴 항목을 사전에 더한다. 사전에 없는 로캘은 한국어 문구로 돌린다.
  */
 
-/* eslint-disable @typescript-eslint/no-unused-vars -- 스텁이다. 구현 task 가 인자를 쓰면 이 줄을 지운다 */
+import openStepDictionary from "@/i18n/open-step.json";
 
 export interface OpenStepMessages {
   tocHeading: string;
@@ -16,16 +16,12 @@ export interface OpenStepMessages {
   errorOffline: string;
 }
 
-export const OPEN_STEP_MESSAGES_KO: OpenStepMessages = {
-  tocHeading: "",
-  notice: "",
-  openButton: "",
-  opening: "",
-  errorServer: "",
-  errorOffline: "",
-};
+export const OPEN_STEP_MESSAGES_KO: OpenStepMessages = openStepDictionary.ko;
 
-/** 구현 task 는 메시지 사전의 `openStep.*` 를 읽고 없는 로캘은 ko 로 돌린다. */
+const DICTIONARY: Readonly<Record<string, OpenStepMessages>> = openStepDictionary;
+
+/** 사전에 없는 로캘은 한국어 문구를 돌려준다. */
 export function getOpenStepMessages(locale: string): OpenStepMessages {
-  return OPEN_STEP_MESSAGES_KO;
+  const messages = Object.hasOwn(DICTIONARY, locale) ? DICTIONARY[locale] : undefined;
+  return messages ?? OPEN_STEP_MESSAGES_KO;
 }
