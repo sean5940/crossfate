@@ -3,6 +3,8 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { OpenStepTermsSection } from "@/components/open-step/OpenStepTermsSection";
+import { getOpenStepTermsMessages } from "@/components/open-step/terms-messages";
 import { PreviousVersions } from "@/components/PreviousVersions";
 import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
@@ -19,6 +21,9 @@ import {
 } from "@/lib/legal";
 
 type Params = { params: Promise<{ locale: string; slug: string }> };
+
+/** 열어보기 약관 절을 더하는 문서다. `server/open-step/guarded-routes.ts` 머리 주석의 대응표에 이 문서가 적혀 있다. */
+const REFUND_SLUG = "refund";
 
 /**
  * 약관은 나라마다 따로 쓴다. 한 언어를 여러 나라가 쓰면(번체: 대만·홍콩) 접속한
@@ -79,6 +84,7 @@ export default async function LegalPage({ params }: Params) {
             </div>
           </section>
         ))}
+        {doc.slug === REFUND_SLUG && <OpenStepTermsSection messages={getOpenStepTermsMessages(locale)} />}
       </div>
 
       {doc.previousLabel && doc.previous && doc.previous.length > 0 && (

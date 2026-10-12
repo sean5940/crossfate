@@ -1,11 +1,11 @@
 /**
  * 환불 정책 페이지에 더할 열어보기 약관 절의 문구 모음이다 (ADR-0003 6절 `OpenStepTermsMessages`·`OPEN_STEP_TERMS_MESSAGES_KO`·`getOpenStepTermsMessages`).
  *
- * 지금은 스텁이다. 네 칸이 모두 빈 문자열이다. 실제 문구는 약관 절을 만드는 task 가 채운다.
- * `getOpenStepTermsMessages` 는 로캘과 상관없이 `OPEN_STEP_TERMS_MESSAGES_KO` 를 돌려준다.
+ * 문구는 `i18n/legal/open-step-terms.json` 에서 읽는다. 약관은 나라 법에 맞춰 따로 쓰므로(ADR-0004) 로캘 키는 그 나라 판을 켤 때 더한다.
+ * 사전에 없는 로캘은 한국어 문구로 돌린다.
  */
 
-/* eslint-disable @typescript-eslint/no-unused-vars -- 스텁이다. 구현 task 가 인자를 쓰면 이 줄을 지운다 */
+import termsDictionary from "@/i18n/legal/open-step-terms.json";
 
 export interface OpenStepTermsMessages {
   heading: string;
@@ -14,14 +14,11 @@ export interface OpenStepTermsMessages {
   clauseTocPreview: string;
 }
 
-export const OPEN_STEP_TERMS_MESSAGES_KO: OpenStepTermsMessages = {
-  heading: "",
-  clauseOpenStart: "",
-  clauseRefundWindow: "",
-  clauseTocPreview: "",
-};
+export const OPEN_STEP_TERMS_MESSAGES_KO: OpenStepTermsMessages = termsDictionary.ko;
 
-/** 구현 task 는 메시지 사전의 `openStepTerms.*` 를 읽고 없는 로캘은 ko 로 돌린다. */
+const DICTIONARY: Readonly<Record<string, OpenStepTermsMessages>> = termsDictionary;
+
 export function getOpenStepTermsMessages(locale: string): OpenStepTermsMessages {
-  return OPEN_STEP_TERMS_MESSAGES_KO;
+  const messages = Object.hasOwn(DICTIONARY, locale) ? DICTIONARY[locale] : undefined;
+  return messages ?? OPEN_STEP_TERMS_MESSAGES_KO;
 }
