@@ -1,25 +1,154 @@
 /**
  * D1 위의 `PurchaseStore` 구현이다 (ADR-0001 6절 `createD1PurchaseStore`).
  *
- * 지금은 스텁이다. 조건부 갱신 SQL 은 구현 task 가 이 파일에만 둔다.
- * `D1Database` 는 `lib/db/d1.ts` 의 기존 포트를 그대로 쓴다. 기본값은 `getPurchaseStore()` 와 같다.
+ * 조건부 갱신 SQL 은 이 파일에만 둔다. 열 수 있는 조건은 갱신 문장의 where 절로 걸고, 갱신된 행이 없을 때만
+ * 다시 읽은 행의 까닭을 `purchase-rules.ts` 로 판정한다. 환불 선점도 같은 방식이다.
+ * 환불 마무리, 선점 해제, 열람 시각 채우기는 갱신 문장 하나로 끝나고 구매 시각 목록은 읽기 문장 하나로 끝난다.
+ * `D1Database` 는 `lib/db/d1.ts` 의 기존 포트를 그대로 쓴다.
  */
-
-/* eslint-disable @typescript-eslint/no-unused-vars -- 스텁이다. 구현 task 가 인자를 쓰면 이 줄을 지운다 */
 
 import type { D1Database } from "@/lib/db/d1";
 
-import type { PurchaseStore } from "./purchase-store";
+import { explainClaimMiss, explainOpenMiss, isPremiumProduct, readStoredTime } from "./purchase-rules";
+import type { PremiumProduct, PurchaseRecord, PurchaseStore } from "./purchase-store";
+
+interface PurchaseRow {
+  id: string;
+  product_id: string;
+  target_id: string;
+  settled: number;
+  paid_at: string;
+  amount: number | null;
+  payment_id: string | null;
+  opened_at: string | null;
+  refunded_at: string | null;
+  refund_inquiry_at: string | null;
+  refund_claimed_at: string | null;
+}
+
+/** `listPurchaseTimes` 는 where 절로 두 상품 행만 읽으므로 상품 칸을 `PremiumProduct` 로 적는다. */
+interface PurchaseTimesRow {
+  product_id: PremiumProduct;
+  settled: number;
+  paid_at: string;
+  opened_at: string | null;
+  refunded_at: string | null;
+  refund_claimed_at: string | null;
+}
+
+const PURCHASE_COLUMNS =
+  "id, product_id, target_id, settled, paid_at, amount, payment_id, opened_at, refunded_at, refund_inquiry_at, refund_claimed_at";
+
+/** 상품 칸이 두 상품 밖인 행은 `PurchaseRecord.product` 타입을 지킬 수 없어 null 로 읽는다. */
+function toRecord(row: PurchaseRow | null): PurchaseRecord | null {
+  if (row === null || !isPremiumProduct(row.product_id)) {
+    return null;
+  }
+  return {
+    id: row.id,
+    product: row.product_id,
+    subjectId: row.target_id,
+    amount: row.amount ?? 0,
+    paymentKey: row.payment_id ?? "",
+    paymentConfirmedAt: row.settled === 1 ? readStoredTime(row.paid_at) : null,
+    openedAt: readStoredTime(row.opened_at),
+    refundedAt: readStoredTime(row.refunded_at),
+    refundInquiryAt: readStoredTime(row.refund_inquiry_at),
+    refundClaimedAt: readStoredTime(row.refund_claimed_at),
+  };
+}
 
 export function createD1PurchaseStore(db: D1Database): PurchaseStore {
+  async function findById(purchaseId: string): Promise<PurchaseRecord | null> {
+    const row = await db
+      .prepare(`select ${PURCHASE_COLUMNS} from purchases where id = ?1`)
+      .bind(purchaseId)
+      .first<PurchaseRow>();
+    return toRecord(row);
+  }
+
   return {
-    findBySubject: async () => null,
-    findById: async () => null,
-    markOpened: async () => ({ result: "not_openable", reason: "not_confirmed" }),
-    claimRefund: async () => "already_refunded",
-    completeRefund: async () => undefined,
-    releaseRefundClaim: async () => undefined,
-    backfillOpenedAt: async () => ({ updated: 0 }),
-    listPurchaseTimes: async () => [],
+    findBySubject: async (product, subjectId) => {
+      const row = await db
+        .prepare(`select ${PURCHASE_COLUMNS} from purchases where product_id = ?1 and target_id = ?2`)
+        .bind(product, subjectId)
+        .first<PurchaseRow>();
+      return toRecord(row);
+    },
+    findById,
+    markOpened: async (purchaseId, now) => {
+      // 앞에 읽기 문장을 두지 않는다. 동시에 온 요청이 이 갱신 문장 하나에서 갈려야 열람 시각이 하나로 남는다.
+      const updated = await db
+        .prepare(
+          "update purchases set opened_at = ?1 where id = ?2 and settled = 1 and refunded_at is null and refund_claimed_at is null and opened_at is null returning opened_at",
+        )
+        .bind(now.toISOString(), purchaseId)
+        .first<{ opened_at: string }>();
+      if (updated !== null) {
+        return { result: "opened", openedAt: new Date(updated.opened_at) };
+      }
+      const miss = explainOpenMiss(await findById(purchaseId));
+      if (miss === null) {
+        // 갱신하지 못했는데 다시 읽으니 열 수 있는 상태다. 두 문장 사이에 다른 요청이 상태를 바꾼 것이라
+        // 던져서 저장 실패로 알린다. 사용자가 다시 누르면 열린다.
+        throw new Error(`구매 ${purchaseId} 의 열람 시각을 쓰지 못했는데 다시 읽으니 열 수 있는 상태입니다`);
+      }
+      return miss;
+    },
+    claimRefund: async (purchaseId, claimedAt) => {
+      const updated = await db
+        .prepare(
+          "update purchases set refund_claimed_at = ?1 where id = ?2 and settled = 1 and opened_at is null and refunded_at is null and refund_claimed_at is null returning refund_claimed_at",
+        )
+        .bind(claimedAt.toISOString(), purchaseId)
+        .first<{ refund_claimed_at: string }>();
+      if (updated !== null) {
+        return "claimed";
+      }
+      const miss = explainClaimMiss(await findById(purchaseId));
+      if (miss === null) {
+        // markOpened 와 같다. 두 문장 사이에 다른 요청이 상태를 바꾼 것이라 던져서 저장 실패로 알린다.
+        throw new Error(`구매 ${purchaseId} 의 환불 처리 중 표시를 쓰지 못했는데 다시 읽으니 선점할 수 있는 상태입니다`);
+      }
+      return miss;
+    },
+    completeRefund: async (purchaseId, refundedAt, inquiryAt) => {
+      const { meta } = await db
+        .prepare(
+          "update purchases set refunded_at = ?1, refund_inquiry_at = ?2 where id = ?3 and refund_claimed_at is not null",
+        )
+        .bind(refundedAt.toISOString(), inquiryAt.toISOString(), purchaseId)
+        .run();
+      if (meta.changes === 0) {
+        throw new Error(`구매 ${purchaseId} 에 환불 처리 중 표시가 없어 환불을 마무리하지 못했습니다`);
+      }
+    },
+    releaseRefundClaim: async (purchaseId) => {
+      await db.prepare("update purchases set refund_claimed_at = null where id = ?1").bind(purchaseId).run();
+    },
+    backfillOpenedAt: async (deployedAt) => {
+      // paid_at 은 오프셋 꼴일 수 있어 문자열이 아니라 julianday 로 시각을 견준다.
+      const { meta } = await db
+        .prepare(
+          "update purchases set opened_at = ?1 where settled = 1 and opened_at is null and product_id in ('luck-deep', 'match-deep') and julianday(paid_at) < julianday(?1)",
+        )
+        .bind(deployedAt.toISOString())
+        .run();
+      return { updated: meta.changes };
+    },
+    listPurchaseTimes: async () => {
+      const { results } = await db
+        .prepare(
+          "select product_id, settled, paid_at, opened_at, refunded_at, refund_claimed_at from purchases where product_id in ('luck-deep', 'match-deep')",
+        )
+        .run<PurchaseTimesRow>();
+      return results.map((row) => ({
+        product: row.product_id,
+        paymentConfirmedAt: row.settled === 1 ? readStoredTime(row.paid_at) : null,
+        openedAt: readStoredTime(row.opened_at),
+        refundedAt: readStoredTime(row.refunded_at),
+        refundClaimedAt: readStoredTime(row.refund_claimed_at),
+      }));
+    },
   };
 }

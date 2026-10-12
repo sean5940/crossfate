@@ -13,6 +13,7 @@ import { fileURLToPath } from "node:url";
 import type { D1Database } from "../db/d1";
 
 interface SqliteStatement {
+  all(...values: unknown[]): unknown[];
   get(...values: unknown[]): unknown;
   run(...values: unknown[]): { changes: number | bigint };
 }
@@ -36,10 +37,11 @@ export function sqliteD1(): D1Database {
     const self = {
       bind: (...next: unknown[]) => statement(sql, next),
       first: async <T>() => (sqlite.prepare(sql).get(...values) ?? null) as T | null,
-      run: async <T>() => ({
-        results: [] as T[],
-        meta: { changes: Number(sqlite.prepare(sql).run(...values).changes) },
-      }),
+      // D1 의 run() 은 select 문장이면 읽은 행을 results 에 담는다. select 는 바꾼 행이 없어 changes 는 0 이다.
+      run: async <T>() =>
+        /^\s*select\b/i.test(sql)
+          ? { results: sqlite.prepare(sql).all(...values) as T[], meta: { changes: 0 } }
+          : { results: [] as T[], meta: { changes: Number(sqlite.prepare(sql).run(...values).changes) } },
     };
     return self;
   };
