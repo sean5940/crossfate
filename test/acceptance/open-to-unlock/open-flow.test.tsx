@@ -8,7 +8,8 @@
  * 저장이 실패하면 오류 문구와 눌리는 버튼이 남고 다시 누르면 열린다.
  *
  * fetch 는 openReport 와 httpStatusOf 로 응답하는 대역으로 바꿔 끼운다. 저장소는 메모리 저장소다.
- * openReport 가 리포트 원천을 읽으므로 server-only 와 원천 모듈을 바꾼다. 상대 경로는 이 파일 위치 기준이다.
+ * openReport 가 리포트 원천을 읽으므로 server-only 와 원천 모듈을 바꾼다.
+ * 접근 판정과 구매 저장소를 꺼내는 모듈도 바꿔서 운영 DB 쪽 import 가 수집을 깨뜨리지 않게 한다. 상대 경로는 이 파일 위치 기준이다.
  * 루트 vitest 설정에 globals 가 없어서 afterEach 로 cleanup 과 전역 되돌리기를 직접 부른다.
  */
 
@@ -42,6 +43,11 @@ import {
 
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
 vi.mock("@/server/open-step/report-content-source", async () => (await import("../../../integration_test/acceptance/open-to-unlock/support/report-source-mock")).reportContentSourceModule);
+vi.mock("@/server/open-step/report-access", async () => {
+  const { allowAllAccess, reportAccessModule } = await import("../../../integration_test/acceptance/open-to-unlock/support/stubs");
+  return reportAccessModule(allowAllAccess);
+});
+vi.mock("@/server/purchases/purchase-store", async () => (await import("../../../integration_test/acceptance/open-to-unlock/support/store-holder")).holderPurchaseStoreModule);
 
 afterEach(cleanup);
 afterEach(() => {

@@ -20,8 +20,14 @@ import { C, plus } from "./support/times";
 
 process.env.TZ = "UTC";
 // openReport 가 리포트 원천을 읽는다. 원천 모듈과 server-only 를 대체한다.
+// 접근 판정과 구매 저장소를 꺼내는 모듈도 대체해서 운영 DB 쪽 import 가 수집을 깨뜨리지 않게 한다.
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
 vi.mock("@/server/open-step/report-content-source", async () => (await import("./support/report-source-mock")).reportContentSourceModule);
+vi.mock("@/server/open-step/report-access", async () => {
+  const { allowAllAccess, reportAccessModule } = await import("./support/stubs");
+  return reportAccessModule(allowAllAccess);
+});
+vi.mock("@/server/purchases/purchase-store", async () => (await import("./support/store-holder")).holderPurchaseStoreModule);
 
 describe("환불 실행", () => {
   it("TC-open-to-unlock-018 열람 시각이 있는 구매의 환불은 거절되고 취소 요청이 나가지 않으며 기록이 그대로다", async () => {
