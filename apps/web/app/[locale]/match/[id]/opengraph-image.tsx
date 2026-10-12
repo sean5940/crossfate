@@ -8,9 +8,11 @@ import { buildMatchProfile, buildProfile, fallbackNames } from "@crossfate/narra
 import { fmt } from "@/i18n/format";
 import { getMessages } from "@/i18n/messages";
 import { pageLocale } from "@/i18n/server";
-import { isUnlocked } from "@/lib/purchase";
+import { findUnlockedPurchase } from "@/lib/purchase";
 import { getMatch, getReading } from "@/lib/store";
 import { requestOrigin, shareArtSrc } from "@/lib/typeArt";
+import { paidSummaryVisible } from "@/server/open-step/legacy-body-gate";
+import { getReportView } from "@/server/open-step/report-view";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
@@ -23,9 +25,9 @@ export const alt = getMessages("ko").ui.og.matchAlt;
  * 궁합은 링크를 받은 사람이 열어보는 비율이 개인 결과보다 훨씬 높다.
  * 점수가 썸네일에 보이면 그 비율이 더 오른다.
  *
- * 다만 궁합은 점수부터 유료라, 아직 열지 않은 궁합은 점수 자리를 "??"로
- * 둔다. 미리보기로 점수가 새면 값을 받을 자리가 사라진다. 연 궁합은 점수를
- * 보여준다. 연 사람이 링크를 퍼뜨릴 때 미리보기가 눈길을 끈다.
+ * 다만 궁합은 점수부터 유료라 아직 구매하지 않은 궁합은 점수 자리를 "??"로
+ * 둔다. 미리보기로 점수가 새면 값을 받을 자리가 사라진다. 구매한 궁합은 리포트를
+ * 열어보기 전에도 점수를 보여준다. 구매한 사람이 링크를 퍼뜨릴 때 미리보기가 눈길을 끈다.
  *
  * 가운데에 점수를 두고 양옆에 두 사람의 유형 그림을 놓는다. 이름은 그림
  * 아래에 둔다. 닉네임이 열두 자까지라 한 줄에 "A x B" 로 늘어놓으면 넘친다.
@@ -81,11 +83,15 @@ export default async function MatchOgImage({
     locale,
   );
   const origin = await requestOrigin();
-  const [artA, artB, unlocked] = await Promise.all([
+  // 점수·등급을 보일지는 궁합 페이지 위쪽과 같은 함수로 정한다.
+  // 열어보기 전·후 구매와 무료 기간 기록은 보이고 구매 없음·환불됨은 가려진다.
+  const [artA, artB, view, purchase] = await Promise.all([
     shareArtSrc(profileA.typeArt, origin),
     shareArtSrc(profileB.typeArt, origin),
-    isUnlocked("match-deep", id),
+    getReportView("match-deep", id),
+    findUnlockedPurchase("match-deep", id),
   ]);
+  const unlocked = paidSummaryVisible(view, purchase);
 
   return new ImageResponse(
     (
