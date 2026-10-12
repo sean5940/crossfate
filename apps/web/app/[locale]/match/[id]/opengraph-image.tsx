@@ -8,9 +8,11 @@ import { buildMatchProfile, buildProfile, fallbackNames } from "@crossfate/narra
 import { fmt } from "@/i18n/format";
 import { getMessages } from "@/i18n/messages";
 import { pageLocale } from "@/i18n/server";
-import { isUnlocked } from "@/lib/purchase";
+import { findUnlockedPurchase } from "@/lib/purchase";
 import { getMatch, getReading } from "@/lib/store";
 import { requestOrigin, shareArtSrc } from "@/lib/typeArt";
+import { paidSummaryVisible } from "@/server/open-step/legacy-body-gate";
+import { getReportView } from "@/server/open-step/report-view";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
@@ -81,11 +83,15 @@ export default async function MatchOgImage({
     locale,
   );
   const origin = await requestOrigin();
-  const [artA, artB, unlocked] = await Promise.all([
+  // 점수·등급을 보일지는 궁합 페이지 위쪽과 같은 함수로 정한다.
+  // 열어보기 전·후 구매와 무료 기간 기록은 보이고 구매 없음·환불됨은 가려진다.
+  const [artA, artB, view, purchase] = await Promise.all([
     shareArtSrc(profileA.typeArt, origin),
     shareArtSrc(profileB.typeArt, origin),
-    isUnlocked("match-deep", id),
+    getReportView("match-deep", id),
+    findUnlockedPurchase("match-deep", id),
   ]);
+  const unlocked = paidSummaryVisible(view, purchase);
 
   return new ImageResponse(
     (
