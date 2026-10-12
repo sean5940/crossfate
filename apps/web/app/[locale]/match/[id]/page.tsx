@@ -24,9 +24,12 @@ import {
   PeopleStrip,
 } from "@/components/MatchPanels";
 import { DeleteReading } from "@/components/DeleteReading";
+import { getOpenStepMessages } from "@/components/open-step/messages";
+import { ReportArea } from "@/components/open-step/ReportArea";
 import { Paywall } from "@/components/Paywall";
 import { ShareBar } from "@/components/ShareBar";
 import { MatchAxisCard } from "@/components/premium/MatchAxisCard";
+import { PurchaseReceipt } from "@/components/premium/PurchaseReceipt";
 import { MatchReportView } from "@/components/PremiumReports";
 import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
@@ -37,6 +40,8 @@ import { isOwner } from "@/lib/ownership";
 import { findUnlockedPurchase, paymentAdapter } from "@/lib/purchase";
 import { receiptForOwner } from "@/lib/receipt";
 import { getMatch, getReading } from "@/lib/store";
+import { paidSummaryVisible } from "@/server/open-step/legacy-body-gate";
+import { getReportView } from "@/server/open-step/report-view";
 
 type Params = { params: Promise<{ locale: string; id: string }> };
 
@@ -74,6 +79,8 @@ export default async function MatchPage({ params }: Params) {
 
   // 궁합은 점수부터 유료다(products.ts). 한 사람이 열면 같은 링크로 둘 다 본다.
   const purchase = await findUnlockedPurchase("match-deep", id);
+  // 열기 전인지 연 뒤인지는 이 한 곳에서 정한다.
+  const reportView = await getReportView("match-deep", id);
   const adapter = paymentAdapter();
 
   const header = (
@@ -91,6 +98,13 @@ export default async function MatchPage({ params }: Params) {
   // 그 사람은 자기 결과 화면을 거치지 않고 여기로 오므로 여기서도 지울 수 있게 한다.
   // 계약 내용 줄도 둘 중 한 쪽이라도 만든 브라우저에만 보인다. 링크만 받은 사람에게는 가린다.
   const ownId = (await isOwner(match.b)) ? match.b : (await isOwner(match.a)) ? match.a : null;
+  const receipt = receiptForOwner(
+    ownId !== null,
+    purchase,
+    products(locale)["match-deep"],
+    BUSINESS,
+    locale,
+  );
 
   const resultLinks = (
     <>
@@ -126,7 +140,8 @@ export default async function MatchPage({ params }: Params) {
 
   // 열기 전에는 두 사람이 각자 어떤 사람인지와 리포트의 한 축만 보여준다.
   // 두 사람 소개는 각자의 무료 결과에서 온 것이라 값을 받을 자리가 아니다.
-  if (!purchase) {
+  // 열어보기 전·후 구매와 무료 기간 기록은 아래 구매 레이아웃으로 넘어간다.
+  if (!paidSummaryVisible(reportView, purchase)) {
     return (
       <main className="mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20">
         {header}
@@ -194,18 +209,20 @@ export default async function MatchPage({ params }: Params) {
         </section>
       )}
 
-      <MatchReportView
-        report={detail}
-        settled={purchase.settled}
-        receipt={receiptForOwner(
-          ownId !== null,
-          purchase,
-          products(locale)["match-deep"],
-          BUSINESS,
-          locale,
-        )}
-        t={ui}
-      />
+      {/* 열기 전·연 뒤 구매는 리포트를 ReportArea 로 그린다. 기존 MatchReportView 는 무료 기간 기록만 남는다. */}
+      {reportView.kind !== "unchanged" ? (
+        <>
+          <ReportArea view={reportView} messages={getOpenStepMessages(locale)} />
+          {receipt && <PurchaseReceipt fields={receipt} t={ui.receipt} />}
+        </>
+      ) : (
+        <MatchReportView
+          report={detail}
+          settled={purchase?.settled ?? false}
+          receipt={receipt}
+          t={ui}
+        />
+      )}
 
       {resultLinks}
     </main>
