@@ -1,15 +1,21 @@
 /**
  * 결과·궁합 페이지의 리포트 영역에 무엇을 그릴지 정하는 서비스다 (ADR-0001 6절 `getReportView`).
  *
- * 지금은 스텁이다. 실수로 연결돼도 기존 렌더가 그대로 나가도록 늘 `unchanged` 를 돌려준다.
- * 구현 task 는 열기 전이면 `loadReportOutline` 만, 연 뒤면 `loadReportSections` 를 불러 `pre_open`·`opened` 를 낸다.
+ * 구매 기록 하나로 세 갈래 중 하나를 낸다.
+ *   - `pre_open`: 열 수 있는 상태나 환불 처리 중인 상태다. 제목과 목차만 읽고 본문은 읽지 않는다.
+ *   - `opened`: 열람 시각만 있는 상태다. 제목과 `loadReportSections` 의 본문을 읽는다.
+ *   - `unchanged`: 구매가 없거나 결제 확인 전이거나 환불된 상태다. 기존 렌더가 그대로 나간다.
+ * 환불 처리 중인 구매는 누르면 409 가 나므로 열기 전 표시를 그대로 둔다. 표시와 요청 결과가 어긋나는 경우는 이 하나뿐이다.
+ * 리포트가 없으면 `unchanged` 로 돌린다. 저장소나 본문 읽기가 던지면 `unchanged` 로 바꾸지 않고 그 오류를 그대로 던진다.
+ * `unchanged` 를 받은 페이지는 기존 방식대로 본문을 그리기 때문이다.
  * `deps` 를 빼면 `getPurchaseStore()` 를 쓴다.
  */
 
-/* eslint-disable @typescript-eslint/no-unused-vars -- 스텁이다. 구현 task 가 인자를 쓰면 이 줄을 지운다 */
+import { explainOpenMiss } from "@/server/purchases/purchase-rules";
+import { getPurchaseStore } from "@/server/purchases/purchase-store";
+import type { PremiumProduct, PurchaseRecord, PurchaseStore } from "@/server/purchases/purchase-store";
 
-import type { PremiumProduct, PurchaseStore } from "@/server/purchases/purchase-store";
-
+import { loadReportOutline, loadReportSections, ReportUnavailableError } from "./report-content";
 import type { ReportSection } from "./report-content";
 
 export type ReportView =
@@ -21,10 +27,38 @@ export interface ReportViewDeps {
   store: PurchaseStore;
 }
 
+/**
+ * 구매 기록 하나로 리포트 영역의 갈래를 정한다. 열기 판정 순서(`explainOpenMiss`) 위에 얹는다.
+ * `explainOpenMiss` 가 열람 시각보다 환불 시각을 먼저 보므로 채우기로 열람 시각을 받은 환불 행도 `unchanged` 다.
+ */
+export function viewKindOf(purchase: PurchaseRecord | null): ReportView["kind"] {
+  const miss = explainOpenMiss(purchase);
+  if (miss === null) return "pre_open";
+  if (miss.result !== "not_openable") return "opened";
+  return miss.reason === "refund_in_progress" ? "pre_open" : "unchanged";
+}
+
 export async function getReportView(
   product: PremiumProduct,
   subjectId: string,
   deps?: ReportViewDeps,
 ): Promise<ReportView> {
-  return { kind: "unchanged" };
+  const store = deps?.store ?? getPurchaseStore();
+  const kind = viewKindOf(await store.findBySubject(product, subjectId));
+  if (kind === "unchanged") return { kind };
+
+  try {
+    if (kind === "pre_open") {
+      const { title, toc } = await loadReportOutline(product, subjectId);
+      return { kind, product, subjectId, title, toc };
+    }
+    const [{ title }, sections] = await Promise.all([
+      loadReportOutline(product, subjectId),
+      loadReportSections(product, subjectId),
+    ]);
+    return { kind, product, subjectId, title, sections };
+  } catch (error) {
+    if (error instanceof ReportUnavailableError) return { kind: "unchanged" };
+    throw error;
+  }
 }
