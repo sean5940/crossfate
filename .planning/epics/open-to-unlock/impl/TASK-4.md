@@ -186,7 +186,7 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
-| 1 | | | | |
+| 1 | V5(unit) 충족 · unit apps/web/server/open-step/__tests__/legacy-body-gate.test.ts 9건 통과. 결제 확인 구매에서 `legacyBodyOpen`·`paidSummaryVisible` 이 거짓이고 `pre_open`·`opened` 에서 `paidSummaryVisible` 이 참이다. V5 의 static 행(Grep 6줄)은 batch 4 몫이라 이 batch 에 배정되지 않았다.<br>V6(static) 충족 · `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base 7c19936` 마지막 줄 `GATE_VERIFY_RESULT=green checks=5 sha=b8e4d3e`. `git diff 7c19936 --stat -- '*.test.*'` 출력 없음(기존 테스트 변경 0. 신규 파일은 미추적이라 diff 에 나오지 않는다).<br>V1~V4(integration)는 batch 2·3 몫이라 이 batch 에서 돌리지 않았다(미실행 — batch 2·3 배정). | skip: 신규 export 두 함수만 더하고 기존 공용 심볼의 이름·시그니처를 바꾸지 않는다. 호출하는 곳도 아직 없다. graphify MCP 연결 실패이고 `.planning/graphify-out/graph.json` 도 없다(계획 R8 과 같음). | 가드를 Edit 로 지웠다가 되살리는 3회차. 회차마다 Grep 으로 가드 문자열 개수를 찍어 변형을 확인했다.<br>1회차 `!purchase.settled` 개수 1 → 0: 2건 빨강. `결제가 확인된 구매면`(legacyBodyOpen)과 `기존 렌더 갈래의 결제 확인 구매면`(paidSummaryVisible)이 `expected true to be false`.<br>2회차 `view.kind === "unchanged"` 개수 1 → 0: 1건 빨강. `열기 전 표시가 나가는 무료 기간 기록이면`이 `expected true to be false`.<br>3회차 paidSummaryVisible 의 `view.kind !== "unchanged"` 개수 1 → 0: 2건 빨강. `연 뒤 표시에서는`·`열기 전 표시에서는`이 `expected false to be true`.<br>회차마다 되살린 뒤 Grep 으로 복구를 확인했고 원본은 9건 통과다. 3회차를 잰 뒤 테스트 제목 문체만 고쳤고 단언 논리는 그대로다. | - 테스트: apps/web/server/open-step/__tests__/legacy-body-gate.test.ts ← V5 — 케이스 9개 / 경계값 0·단위 변환 0·판정 순서 7·null 빈값 2·화면 동작 0<br>- 테스트 이름: 제목 9개 대조. 기존 렌더가 본문을 $outcome → 기존 렌더로 본문을 $outcome(주어 제거) / 궁합 점수와 등급이 가린다 → 가려진다(문법)<br>- 케이스 판단: 시나리오 9개 = 케이스 9개, 모두 V·결함 종류 대응<br>- 주석 문체: 직역·의인화·자리 0건 |
 | 2 | | | | |
 | 3 | | | | |
 | 4 | | | | |
