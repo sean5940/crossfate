@@ -1,19 +1,117 @@
 /**
  * 로컬 파일 위의 `PurchaseStore` 구현이다 (ADR-0001 6절 `createFilePurchaseStore`).
  *
- * 지금은 스텁이다. 로컬 `next dev` 의 파일 저장소(`lib/db/file.ts`)와 같은 파일을 읽고 쓰는 일은
- * 구현 task 가 채운다. 그때 D1 구현과 같은 판정을 내야 한다. 기본값은 `getPurchaseStore()` 와 같다.
+ * 로컬 `next dev` 의 파일 저장소(`lib/db/file.ts`)가 쓰는 `<dir>/store.json` 의 `purchases` 객체를 읽고 쓴다.
+ * 키는 `${productId}:${targetId}` 이고 새 시각 칸 셋(`openedAt`·`refundClaimedAt`·`refundInquiryAt`)은
+ * 같은 객체에 ISO 문자열로 더한다. 칸이 없거나 null 이면 null 로 읽는다. 옛 행에는 새 칸이 없다.
+ * 파일이 없으면 구매가 없는 것으로 읽는다. JSON 이 깨졌으면 던진다. 빈 저장소로 읽고 덮어쓰면 기록이 사라진다.
+ *
+ * 읽기·판정·쓰기는 동기 `node:fs` 로 `await` 없이 한 번에 끝낸다. 같은 프로세스에서 두 호출이 겹쳐도 먼저 부른 쪽이
+ * 쓰고 난 뒤에 다음 호출이 읽는다. 쓸 때는 같은 폴더의 임시 파일에 쓰고 이름을 바꿔 붙인다.
+ * 파일이 반쯤 쓰인 순간이 없어야 해서다. `lib/db/file.ts` 의 `load()` 는 파싱에 실패하면 빈 저장소를 돌려주고,
+ * 다음 저장에서 그 빈 저장소가 파일에 쓰인다.
+ * 파싱한 객체 전체를 되쓰고 구매 객체 하나만 바꾼다. `readings`·`matches` 와 모르는 칸은 그대로 남는다.
+ *
+ * `lib/db/file.ts` 의 비동기 쓰기와 같은 순간에 겹치면 한쪽 쓰기가 사라질 수 있다. 로컬 개발 전용이다.
+ * 운영 서버 코드는 `node:fs` 를 쓰지 않으므로 D1 바인딩이 없을 때만 이 구현을 고른다.
  */
 
-/* eslint-disable @typescript-eslint/no-unused-vars -- 스텁이다. 구현 task 가 인자를 쓰면 이 줄을 지운다 */
+import { readFileSync, renameSync, writeFileSync } from "node:fs";
+import path from "node:path";
 
-import type { PurchaseStore } from "./purchase-store";
+import { explainOpenMiss, isPremiumProduct, readStoredTime } from "./purchase-rules";
+import type { MarkOpenedResult, PurchaseRecord, PurchaseStore } from "./purchase-store";
+
+const STORE_FILE_NAME = "store.json";
+
+/** `store.json` 의 구매 객체다. 새 칸 셋과 금액·결제 아이디·환불 시각은 옛 행에 없을 수 있다. */
+interface StoredPurchase {
+  id: string;
+  productId: string;
+  targetId: string;
+  paidAt: string;
+  settled: boolean;
+  amount?: number | null;
+  paymentId?: string | null;
+  refundedAt?: string | null;
+  openedAt?: string | null;
+  refundClaimedAt?: string | null;
+  refundInquiryAt?: string | null;
+}
+
+interface Database {
+  purchases?: Record<string, StoredPurchase>;
+  [other: string]: unknown;
+}
+
+function storeFile(dir: string): string {
+  // 폴더 경로도 참조로 잡혀 폴더째 빌드 결과물에 들어간다. `lib/db/file.ts` 와 같은 까닭으로 막는다.
+  return path.join(/*turbopackIgnore: true*/ dir, STORE_FILE_NAME);
+}
+
+function readDatabase(dir: string): Database {
+  let text: string;
+  try {
+    text = readFileSync(/*turbopackIgnore: true*/ storeFile(dir), "utf8");
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+      return {};
+    }
+    throw error;
+  }
+  return JSON.parse(text) as Database;
+}
+
+function writeDatabase(dir: string, db: Database): void {
+  const file = storeFile(dir);
+  const temp = `${file}.tmp`;
+  writeFileSync(/*turbopackIgnore: true*/ temp, JSON.stringify(db, null, 2), "utf8");
+  renameSync(/*turbopackIgnore: true*/ temp, /*turbopackIgnore: true*/ file);
+}
+
+function findRowById(db: Database, purchaseId: string): StoredPurchase | null {
+  return Object.values(db.purchases ?? {}).find((row) => row.id === purchaseId) ?? null;
+}
+
+/** 상품 칸이 두 상품 밖인 행은 `PurchaseRecord.product` 타입을 지킬 수 없어 null 로 읽는다. D1 구현과 같다. */
+function toRecord(row: StoredPurchase | null): PurchaseRecord | null {
+  if (row === null || !isPremiumProduct(row.productId)) {
+    return null;
+  }
+  return {
+    id: row.id,
+    product: row.productId,
+    subjectId: row.targetId,
+    amount: row.amount ?? 0,
+    paymentKey: row.paymentId ?? "",
+    paymentConfirmedAt: row.settled === true ? readStoredTime(row.paidAt) : null,
+    openedAt: readStoredTime(row.openedAt),
+    refundedAt: readStoredTime(row.refundedAt),
+    refundInquiryAt: readStoredTime(row.refundInquiryAt),
+    refundClaimedAt: readStoredTime(row.refundClaimedAt),
+  };
+}
 
 export function createFilePurchaseStore(dir: string): PurchaseStore {
   return {
-    findBySubject: async () => null,
-    findById: async () => null,
-    markOpened: async () => ({ result: "not_openable", reason: "not_confirmed" }),
+    findBySubject: async (product, subjectId) => {
+      const row = readDatabase(dir).purchases?.[`${product}:${subjectId}`];
+      return toRecord(row ?? null);
+    },
+    findById: async (purchaseId) => toRecord(findRowById(readDatabase(dir), purchaseId)),
+    markOpened: async (purchaseId, now) => {
+      const db = readDatabase(dir);
+      const row = findRowById(db, purchaseId);
+      const miss = explainOpenMiss(toRecord(row));
+      if (row === null || miss !== null) {
+        // 없는 구매이면 explainOpenMiss 가 not_confirmed 를 돌려주므로 miss 는 null 이 아니다.
+        return miss as MarkOpenedResult;
+      }
+      row.openedAt = now.toISOString();
+      writeDatabase(dir, db);
+      return { result: "opened", openedAt: new Date(now.getTime()) };
+    },
+    // 아래 다섯 메서드는 아직 스텁이다. 메모리 구현과 같은 규칙으로 채운다.
     claimRefund: async () => "already_refunded",
     completeRefund: async () => undefined,
     releaseRefundClaim: async () => undefined,
