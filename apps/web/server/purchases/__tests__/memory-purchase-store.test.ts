@@ -2,12 +2,16 @@ import { describe, expect, it } from "vitest";
 
 import { createMemoryPurchaseStore } from "@/server/purchases/memory-purchase-store";
 
+import { registerBackfillCases } from "./support/backfill-cases";
 import { registerOpenCases } from "./support/open-cases";
+import { registerRefundCases } from "./support/refund-cases";
 import { FIRST_OPEN_AT, PURCHASE_ID, purchaseRecord, type SeedStore } from "./support/store-fixtures";
 
 const seed: SeedStore = async (records) => createMemoryPurchaseStore(records);
 
 registerOpenCases("메모리 저장소", seed);
+registerRefundCases("메모리 저장소", seed);
+registerBackfillCases("메모리 저장소", seed);
 
 describe("메모리 저장소의 failNext", () => {
   // 열람 시각 저장이 실패한 뒤 사용자가 다시 누르면 열려야 한다(TASK-2 의 TC-012 가 이 동작에 기댄다).
