@@ -21,7 +21,15 @@ function expectNoWrites({ portone, d1 }) {
   for (const name of ["markRefunded", "claimRefund", "completeRefund", "releaseRefundClaim"]) expect(d1[name]).not.toHaveBeenCalled();
 }
 
-function setup({ row = ROW, lookup = PAID, cancel = { kind: "ok", status: "SUCCEEDED" }, markRefunded } = {}) {
+// 호출 순서를 calls 에 남기고, 결과가 Error 면 던지고 아니면 그 값을 돌려준다.
+const settle = (calls, name, outcome) => async () => {
+  calls.push(name);
+  if (outcome instanceof Error) throw outcome;
+  return outcome;
+};
+
+// reread 는 첫 조회 뒤의 조회 결과다. 선점이 열람함으로 실패한 뒤 다시 읽는 행을 만든다.
+function setup({ row = ROW, reread = row, lookup = PAID, cancel = { kind: "ok", status: "SUCCEEDED" }, claim = "claimed", complete = { ...ROW, refunded_at: AT }, release } = {}) {
   const calls = [];
   const portone = {
     getPayment: vi.fn(async () => lookup),
@@ -31,18 +39,14 @@ function setup({ row = ROW, lookup = PAID, cancel = { kind: "ok", status: "SUCCE
     }),
   };
   const d1 = {
-    findByPaymentId: vi.fn(async () => row),
-    markRefunded: vi.fn(
-      markRefunded ??
-        (async (id, at) => {
-          calls.push("mark");
-          return { ...ROW, refunded_at: at };
-        }),
-    ),
+    findByPaymentId: vi.fn().mockResolvedValueOnce(row).mockResolvedValue(reread),
+    markRefunded: vi.fn(),
     markRefundedSql: vi.fn((id, at) => `update purchases set refunded_at = '${at}' where payment_id = '${id}';`),
-    claimRefund: vi.fn(async () => "claimed"),
-    completeRefund: vi.fn(async () => null),
-    releaseRefundClaim: vi.fn(async () => {}),
+    completeRefundSql: vi.fn((id) => `update purchases set refunded_at = now, refund_inquiry_at = then where payment_id = '${id}';`),
+    releaseRefundClaimSql: vi.fn((id) => `update purchases set refund_claimed_at = null where payment_id = '${id}';`),
+    claimRefund: vi.fn(settle(calls, "claim", claim)),
+    completeRefund: vi.fn(settle(calls, "complete", complete)),
+    releaseRefundClaim: vi.fn(settle(calls, "release", release)),
   };
   return { portone, d1, calls, deps: { portone, d1, now: NOW } };
 }
@@ -61,14 +65,17 @@ describe("환불 실행 흐름", () => {
     for (const column of ["refund_claimed_at", "refunded_at", "refund_inquiry_at"]) expect(text).toContain(column);
   });
 
-  it("--execute 로 돌리면 그 결제 아이디를 취소한 뒤에 D1 에 기록한다", async () => {
+  // 호출 순서가 기록 한 번에서 선점 → 취소 → 마무리로 바뀌고 마무리에 문의 접수 시각이 간다 (ADR-0002 실행 1~3).
+  it("--execute 로 돌리면 처리 중 표시를 잡고 그 결제 아이디를 취소한 뒤 환불 시각과 문의 접수 시각을 기록한다", async () => {
     const { deps, portone, d1, calls } = setup();
-    const { exitCode } = await runRefund({ ...ARGS, execute: true }, deps);
+    const { exitCode, lines } = await runRefund({ ...ARGS, execute: true }, deps);
     expect(exitCode).toBe(0);
-    expect(portone.cancelPayment).toHaveBeenCalledTimes(1);
+    expect(calls).toEqual(["claim", "cancel", "complete"]);
+    expect(d1.claimRefund).toHaveBeenCalledWith("pay-1", NOW);
     expect(portone.cancelPayment).toHaveBeenCalledWith("pay-1", { reason: "중복 결제", currentCancellableAmount: 1000 });
-    expect(d1.markRefunded).toHaveBeenCalledWith("pay-1", AT);
-    expect(calls).toEqual(["cancel", "mark"]);
+    expect(d1.completeRefund).toHaveBeenCalledWith("pay-1", NOW, INQUIRY_AT);
+    expect(lines).toContain("환불: 전액 1000원 취소 요청함");
+    expect(JSON.parse(lines.at(-1))).toMatchObject({ outcome: "refunded", purchaseId: "r1" });
   });
 
   // 아래 두 시험은 종료 코드를 2 에서 1 로 바꿨다. 없는 결제와 이미 환불은 거절이 아니라 입력 오류다 (ADR-0002 2절 판정 1·종료 코드, TASK-0a 대응표).
@@ -140,43 +147,50 @@ describe("환불 실행 흐름", () => {
   // 결제 준비가 실제로 싣는 customData 모양을 그대로 쓴다. 키를 손으로 적으면 스크립트와 같이 틀린다.
   it("--orphan dry-run 은 D1 행이 없어도 포트원 customData 로 상품과 대상을 보여 준다", async () => {
     const lookup = { kind: "found", payment: { ...PAID.payment, customData: encodeCustomData("luck-deep", "abc") } };
-    const { deps, portone } = setup({ row: null, lookup });
+    const { deps, portone, d1 } = setup({ row: null, lookup });
     const { exitCode, lines } = await runRefund({ ...ARGS, orphan: true }, deps);
     expect(exitCode).toBe(0);
-    expect(portone.cancelPayment).not.toHaveBeenCalled();
+    expectNoWrites({ portone, d1 });
     expect(lines).toContain("대상: luck-deep / abc (포트원 customData 기준)");
   });
 
   it("--orphan --execute 면 포트원만 취소하고 D1 은 기록하지 않는다", async () => {
-    const { deps, portone, d1 } = setup({ row: null });
+    const { deps, portone, d1, calls } = setup({ row: null });
     const { exitCode } = await runRefund({ ...ARGS, execute: true, orphan: true }, deps);
     expect(exitCode).toBe(0);
     expect(portone.cancelPayment).toHaveBeenCalledTimes(1);
     expect(d1.markRefunded).not.toHaveBeenCalled();
+    expect(calls).toEqual(["cancel"]);
   });
 
-  it("포트원이 취소를 접수만 했으면 D1 에 기록하지 않고 부분 완료 코드로 끝난다", async () => {
-    const { deps, d1 } = setup({ cancel: { kind: "ok", status: "REQUESTED" } });
-    const { exitCode } = await runRefund({ ...ARGS, execute: true }, deps);
-    expect(exitCode).toBe(4);
-    expect(d1.markRefunded).not.toHaveBeenCalled();
-  });
-
-  it("취소는 끝났는데 D1 기록이 던지면 부분 완료 코드와 직접 실행할 SQL 을 낸다", async () => {
-    const { deps } = setup({
-      markRefunded: async () => {
-        throw new Error("wrangler 실패");
-      },
-    });
+  // 실패 경로의 종료 코드는 3·4 에서 모두 1 로 바꿨다. 환불 스크립트는 0·1·2 만 낸다 (ADR-0002 2절 종료 코드, TASK-0a 대응표 "기존 3·4 는 없앰").
+  // 취소 실패는 표시를 풀고 기록 실패는 표시를 남긴다 (ADR-0002 실행 3, 3절 리스크 표 첫 행). 접수만 된 상태는 ADR 에 줄이 없어 기록하지 않고 표시를 남긴다.
+  // calls 는 선점·취소·마무리·해제가 불린 순서다. ["claim"] 만 있는 행은 취소를 요청하지 않았다는 뜻이다.
+  const BOOM = new Error("wrangler 실패");
+  const CANCEL_ERROR = { kind: "error", message: "HTTP 500" };
+  it.each([
+    ["선점 직전에 열람이 끼면 열람함으로 거절하고 취소를 요청하지 않는다", { claim: "opened", reread: { ...ROW, opened_at: "2026-10-09T04:30:00.000Z" } }, 2, ["거절: 열람함"], ["claim"]],
+    ["선점이 열람함으로 실패했는데 다시 읽을 행이 없으면 취소를 요청하지 않고 열람 시각을 읽지 못했다고 알린다", { claim: "opened", reread: null }, 1, ["열람 시각을 읽지 못했다", "취소 요청은 나가지 않았다"], ["claim"]],
+    ["선점이 던지면 취소를 요청하지 않고 취소 요청은 나가지 않았다고 알린다", { claim: BOOM }, 1, ["취소 요청은 나가지 않았다"], ["claim"]],
+    ["선점할 때 이미 환불돼 있으면 입력 오류로 끝나고 취소를 요청하지 않는다", { claim: "already_refunded" }, 1, ["already_refunded"], ["claim"]],
+    ["선점할 때 다른 환불이 표시를 잡고 있으면 입력 오류로 끝나고 취소를 요청하지 않는다", { claim: "claim_in_progress" }, 1, ["claim_in_progress"], ["claim"]],
+    ["취소 요청이 오류로 끝나면 처리 중 표시를 풀고 입력 오류 코드로 끝난다", { cancel: CANCEL_ERROR }, 1, ["취소됐을 수도 있으니"], ["claim", "cancel", "release"]],
+    ["취소 요청이 오류로 끝나고 표시도 풀지 못하면 직접 실행할 해제 SQL 을 보여 준다", { cancel: CANCEL_ERROR, release: BOOM }, 1, ["set refund_claimed_at = null"], ["claim", "cancel", "release"]],
+    ["포트원이 취소를 접수만 했으면 표시를 남기고 기록 SQL 을 안내한다", { cancel: { kind: "ok", status: "REQUESTED" } }, 1, ["update purchases set refunded_at"], ["claim", "cancel"]],
+    ["취소 뒤 기록이 던지면 구매 id 와 기록 실패를 알리고 직접 실행할 SQL 을 보여 준다", { complete: BOOM }, 1, ["구매 r1: 취소 요청 성공, 기록 실패", "update purchases set refunded_at"], ["claim", "cancel", "complete"]],
+  ])("%s", async (_title, setupPatch, expectedExit, needles, expectedCalls) => {
+    const { deps, d1, calls } = setup(setupPatch);
     const { exitCode, lines } = await runRefund({ ...ARGS, execute: true }, deps);
-    expect(exitCode).toBe(4);
-    expect(lines.join("\n")).toContain("update purchases set refunded_at");
+    expect(exitCode).toBe(expectedExit);
+    for (const needle of needles) expect(lines.join("\n")).toContain(needle);
+    expect(calls).toEqual(expectedCalls);
+    for (const name of ["claimRefund", "completeRefund", "releaseRefundClaim"]) for (const call of d1[name].mock.calls) expect(call[0]).toBe("pay-1");
   });
 
-  it("포트원 취소 호출이 오류면 D1 에 기록하지 않고 외부 호출 실패 코드로 끝난다", async () => {
-    const { deps, d1 } = setup({ cancel: { kind: "error", message: "HTTP 500" } });
-    const { exitCode } = await runRefund({ ...ARGS, execute: true }, deps);
-    expect(exitCode).toBe(3);
-    expect(d1.markRefunded).not.toHaveBeenCalled();
+  it("--orphan --execute 에서 취소 요청이 오류로 끝나면 D1 은 건드리지 않고 입력 오류 코드로 끝난다", async () => {
+    const { deps, calls } = setup({ row: null, cancel: CANCEL_ERROR });
+    const { exitCode } = await runRefund({ ...ARGS, execute: true, orphan: true }, deps);
+    expect(exitCode).toBe(1);
+    expect(calls).toEqual(["cancel"]);
   });
 });

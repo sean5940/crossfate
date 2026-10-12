@@ -1,5 +1,5 @@
 /**
- * 환불 실행 흐름: D1 조회, 포트원 조회, 문의 시각 판정, 계획 출력, (--execute 일 때만) 취소와 D1 기록.
+ * 환불 실행 흐름: D1 조회, 포트원 조회, 문의 시각 판정, 계획 출력, (--execute 일 때만) 처리 중 표시 선점, 취소, D1 기록.
  * 포트원과 D1 은 deps 로 받고, 출력은 줄 배열로 돌려준다.
  */
 
@@ -13,6 +13,8 @@ const EXIT_FAILURE = EXIT.USAGE;
 
 // 거절 코드 가운데 이 둘은 판정이 아니라 입력 오류다 (ADR-0002 2절 판정 1: 없는 결제와 이미 환불은 1).
 const INPUT_ERROR_CODES = new Set(["nothing_found", "already_refunded"]);
+
+const reasonOf = (error) => (error instanceof Error ? error.message : String(error));
 
 function describeD1(args) {
   return `${args.target === "local" ? "--local" : "--remote"}${args.wranglerEnv ? ` --env ${args.wranglerEnv}` : ""}`;
@@ -69,6 +71,32 @@ function stopBeforeWrite(row, inquiryAt, now) {
     );
   }
   return null;
+}
+
+/**
+ * 취소를 요청하기 전에 처리 중 표시를 잡는다. 잡았으면 null 이고, 못 잡았으면 쓰기 없이 끝낼 종료 코드와 줄이다.
+ * 선점이 던지면 취소 요청은 나가지 않은 것이라 그 사실을 밝히고 끝낸다.
+ */
+async function claimBeforeCancel(d1, row, paymentId, now) {
+  try {
+    const claim = await d1.claimRefund(paymentId, now);
+    if (claim === "claimed") return null;
+    if (claim === "opened") {
+      // 판정과 선점 사이에 열람이 끼었다. 다시 읽은 열람 시각으로 거절한다.
+      const reread = await d1.findByPaymentId(paymentId);
+      const openedAt = reread ? recordFromRow(reread).openedAt : null;
+      if (!openedAt) throw new Error("선점이 열람함으로 실패했는데 열람 시각을 읽지 못했다");
+      const decision = { kind: "reject", reason: "opened", openedAt };
+      return { exitCode: EXIT.REFUSED, lines: formatRefundOutcome({ outcome: "rejected", purchaseId: row.id, decision }) };
+    }
+    const message =
+      claim === "already_refunded"
+        ? `구매 ${row.id}: 판정 뒤에 이미 환불됐다`
+        : `구매 ${row.id}: 판정 뒤에 다른 환불이 처리 중 표시를 잡았다. 포트원 콘솔에서 취소 여부를 확인한다`;
+    return { exitCode: EXIT_FAILURE, lines: formatRefundOutcome({ outcome: "error", purchaseId: row.id, code: claim, message }) };
+  } catch (error) {
+    return { exitCode: EXIT_FAILURE, lines: [`처리 중 표시를 잡지 못했다: ${reasonOf(error)}. 취소 요청은 나가지 않았다.`] };
+  }
 }
 
 /**
@@ -132,6 +160,11 @@ export async function runRefund(args, deps) {
     return { exitCode: EXIT.OK, lines };
   }
 
+  if (verdict.mode === "linked") {
+    const stop = await claimBeforeCancel(d1, row, args.paymentId, now);
+    if (stop) return stop;
+  }
+
   const cancel = await portone.cancelPayment(args.paymentId, {
     reason: args.reason,
     currentCancellableAmount: payment.amount.total,
@@ -140,13 +173,21 @@ export async function runRefund(args, deps) {
     lines.push(
       `포트원 취소가 끝나지 않았다: ${cancel.kind === "error" ? cancel.message : "FAILED"}. 취소됐을 수도 있으니 포트원 콘솔에서 확인한다.`,
     );
-    return { exitCode: EXIT.EXTERNAL, lines };
+    if (verdict.mode === "linked") {
+      try {
+        await d1.releaseRefundClaim(args.paymentId);
+      } catch (error) {
+        lines.push(`처리 중 표시를 풀지 못했다: ${reasonOf(error)}. 구매 ${row.id} 는 표시가 남아 구매자가 열 수 없다. 아래 SQL 을 같은 D1 에 직접 실행한다.`);
+        lines.push(d1.releaseRefundClaimSql(args.paymentId));
+      }
+    }
+    return { exitCode: EXIT_FAILURE, lines };
   }
   if (cancel.status === "REQUESTED") {
-    lines.push("포트원이 취소를 접수만 했다. D1 은 바꾸지 않았다.");
+    lines.push(`포트원이 취소를 접수만 했다. ${row ? "환불 시각은 기록하지 않았고 처리 중 표시는 남겼다." : "D1 은 바꾸지 않았다."}`);
     lines.push("포트원 콘솔에서 취소 완료를 확인한 뒤 웹훅이나 아래 SQL 로 기록한다.");
-    if (row) lines.push(d1.markRefundedSql(args.paymentId, at));
-    return { exitCode: EXIT.PARTIAL, lines };
+    if (row) lines.push(d1.completeRefundSql(args.paymentId, now, args.inquiryAt));
+    return { exitCode: EXIT_FAILURE, lines };
   }
 
   lines.push("포트원 취소가 끝났다.");
@@ -154,19 +195,17 @@ export async function runRefund(args, deps) {
 
   let recorded = null;
   try {
-    recorded = await d1.markRefunded(args.paymentId, at);
+    recorded = await d1.completeRefund(args.paymentId, now, args.inquiryAt);
   } catch (error) {
     lines.push(`D1 기록에 실패했다: ${error instanceof Error ? error.message : String(error)}`);
   }
   if (!recorded) {
-    lines.push("포트원 취소는 끝났고 D1 기록만 안 됐다. 아래 SQL 을 같은 D1 에 직접 실행한다.");
-    lines.push(d1.markRefundedSql(args.paymentId, at));
-    return { exitCode: EXIT.PARTIAL, lines };
-  }
-  if (recorded.refunded_at !== at) {
-    lines.push(`이미 기록돼 있어 덮지 않았다 (${recorded.refunded_at}).`);
-    return { exitCode: EXIT.OK, lines };
+    lines.push(`구매 ${row.id}: 취소 요청 성공, 기록 실패. 처리 중 표시는 남아 있다. 아래 SQL 을 같은 D1 에 직접 실행한다.`);
+    lines.push(d1.completeRefundSql(args.paymentId, now, args.inquiryAt));
+    return { exitCode: EXIT_FAILURE, lines };
   }
   lines.push("D1 에 환불 시각을 남겼다. 결과 페이지에서 리포트가 잠겼는지 확인한다.");
+  const refunded = { outcome: "refunded", purchaseId: row.id, amount: payment.amount.total, refundedAt: now, inquiryAt: args.inquiryAt };
+  lines.push(...formatRefundOutcome(refunded));
   return { exitCode: EXIT.OK, lines };
 }
