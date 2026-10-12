@@ -1,0 +1,221 @@
+<!-- template: impl-plan/v1.3 -->
+---
+doc-type: impl-plan
+template-version: impl-plan/v1.3
+created: 2026-10-12
+last-reviewed: 2026-10-12
+status: active
+epic-key: open-to-unlock
+task-id: TASK-0d
+input-docs:
+  - .planning/epics/open-to-unlock/brief.md
+  - .planning/epics/open-to-unlock/tasks/TASK-0d.md
+  - .planning/epics/open-to-unlock/context/TASK-0b.md
+  - .planning/epics/open-to-unlock/context/TASK-0a.md
+related: []
+supersedes: null
+superseded-by: null
+---
+
+# Impl: TASK-0d 인수 테스트가 함께 쓸 실행 환경 확인과 픽스처·지원 모듈을 QA 경로 안에 둔다
+
+## 판정 요약
+
+- 만드는 것: `integration_test/acceptance/open-to-unlock/` 와 `test/acceptance/open-to-unlock/` 아래에 새 파일 17개를 둔다. 지원 모듈이 11개다. 픽스처 리포트·본문 문장 금지 목록·기준 시각 C·구매 시드·결제 취소와 접근 스텁·`sqliteD1()` 감싸기·임시 저장소·`fetch` 바꿔 끼우기·apps/web 의 React 가져오기·jsdom 쪽 재내보냄이다. `env:` 접두 시험 파일은 6개다. 시험 29개 안팎이 V1~V2 를 확인한다. 기존 파일은 한 줄도 고치지 않는다. batch 는 8개다.
+- 지금 판정할 것:
+  1. V4 의 비교 기준을 `main` 이 아니라 이 브랜치를 자른 `origin/epic/open-to-unlock` 으로 읽는다(원문: `tasks/TASK-0d.md` 4절 V4). main 대비 diff 에는 이미 머지된 TASK-0a 등 에픽 변경이 섞여 이 task 의 변경만 볼 수 없다. 이 task 구현 문서 경로 `.planning/epics/open-to-unlock/impl/TASK-0d.md` 한 줄은 QA 규칙상 이 task 소유라 허용으로 친다. 새 파일은 커밋 전에는 `git diff --name-only <ref>` 에 안 잡히므로 마지막 batch 커밋 뒤에 돌린다.
+  2. V1 (b) 의 `vi.mock('server-only', () => ({}))` 문구가 루트 시험 파일에서는 안 먹을 가능성이 높다(원문: `tasks/TASK-0d.md` 4절 V1 (b)와 `context/TASK-0b.md` 2절 실행 환경의 `server-only` 줄). 루트 `node_modules` 에는 `server-only` 가 없고 apps/web 에만 있다. vitest 는 못 푼 이름의 대체를 그 이름 그대로 등록하고 대상 모듈은 푼 절대 경로로 찾아 키가 어긋난다(근거는 5절). batch 1 이 문구 그대로 먼저 시험한다. 실패하면 `vi.mock('@/node_modules/server-only/index.js', () => ({}))` 로 바꾼다. V 의 뜻은 그대로이고 첫 인자만 다르다. 바뀐 형은 지원 모듈 머리 주석과 6절이 TASK-0b 에 알린다. 두 형이 모두 실패하면 이 task 는 blocked 다. 루트 의존성이나 vitest 설정이 필요해 QA 쓰기 범위 밖이기 때문이다.
+  3. 목록에 없던 지원 모듈 `web-modules.ts` 를 더한다(원문: `tasks/TASK-0d.md` 2절 영향 모듈 목록). 루트에서 `react`·`react-dom` 을 풀 수 없어 `.tsx` 시험이 JSX 를 쓰지 못하고 `react-dom/server` 로 페이지 HTML 도 못 만든다. 이 모듈이 apps/web 의 사본을 `createRequire` 로 빌려 `React` 와 `renderToHtml` 을 낸다. 루트 `package.json` 에 의존성을 더하거나 `vitest.config.ts` 에 별칭을 두는 쪽이 더 단순하다. 둘 다 QA 쓰기 범위 밖이라 택하지 않았다.
+  4. V1 (e) 에 숫자 자리표시 `?1`·`?2` 확인을 더하고 새 칸 대신 기존 칸 `refunded_at` 으로 확인한다. `migrations` 는 0004 까지라 `opened_at` 이 아직 없다. ADR-0001 의 SQL 은 `?NNN` 꼴이다. `node:sqlite` 가 이 꼴에 위치 인자를 묶는지는 TASK-0a 가 미확인으로 남겼다. 안 되면 TC-open-to-unlock-042 가 통째로 막혀 이 task 가 먼저 알려야 한다. 안 될 때는 batch 6 의 감싼 D1 이 `?NNN` 을 `?` 로 펼치는 어댑터를 넣는다.
+  5. V2 시험은 `env.test.ts` 한 파일에 몰지 않고 `support-*.test.ts` 로 나눈다(`tasks/TASK-0d.md` 2절은 env 시험 두 파일만 적었다). 한 파일이 다루는 축이 셋을 넘으면 나눈다는 `test-conventions.md` 기준을 따랐다. 금지 목록 검색에는 JSON 이스케이프 꼴을 더하고 픽스처 문장 일부에 `"`·`&`·`'` 를 넣는다. 이스케이프로 문자열이 달라져 놓치는 경우를 이 지원 모듈이 막는지 보려는 것이다. 시계 도우미는 task 목록에 없어 만들지 않는다.
+- 남은 위험:
+  - 환경 사실 세 가지는 vitest·vite 소스를 읽어 세운 추정이다. 루트에서 `react`·`server-only` 를 풀지 못한다는 것과 classic JSX 변환과 `vi.mock` 키 어긋남이다. 무인 워커는 임의 코드 실행이 막혀 계획 단계에서 vitest 를 돌려 보지 못했다. 첫 실행은 batch 1(node)과 batch 8(jsdom)이다.
+  - 루트 `test/`·`integration_test/` 는 어떤 `tsconfig` 에도 들어 있지 않다. 게이트의 `typecheck`·`lint` 가 이 task 의 코드를 보지 않아 타입 오류는 실행에서 걸릴 때만 드러난다. 고치려면 `tsconfig` 변경이 필요해 QA 쓰기 범위 밖이다.
+  - `jsdom` 30.1.2 와 `vitest` 3.2.7 조합은 TASK-0a 의 의존성 커밋이 정한 판이고 batch 8 이 처음 돌린다. 이 조합이 안 서면 의존성을 바꿔야 해서 blocked 다.
+  - `verify_gate_mapping.py open-to-unlock TASK-0d` 가 `GATE_MAPPING=skipped`(`skipped_format=1`)로 끝났다. task 의 V 줄 꼴(`V1 [integration·widget]:`)을 스크립트가 읽지 못해서다. 판정을 안 한 것이라 통과로 세지 않고 4절을 손으로 확인했다. 사유는 5절 마지막 줄에 있다.
+
+| 미결 사안 | 대기처 | 필요한 조치 |
+|---|---|---|
+| 로컬 파일 저장소(`createFilePurchaseStore`)에 시험 행을 넣는 수단이 정해지지 않았다 | TASK-1 (파일 저장소 구현 task) | 데이터 파일 형식이 구현 파일 `lib/db/file.ts` 안에 있어 QA 가 못 읽는다. `PurchaseStore` 포트에도 행을 만드는 메서드가 없다. TASK-1 이 시드 수단(공개 메서드 또는 `dir` 안 파일 형식 문서화)을 정하면 TASK-0b 가 TC-open-to-unlock-042 (나)를 쓴다. 필요하면 후속 batch 로 `temp-store.ts` 에 시드 도우미를 더한다 |
+
+## 1. 가정·전제
+
+- A1: 쓰는 곳은 `test/acceptance/**`·`integration_test/acceptance/**`·이 구현 문서 하나뿐이다. `apps/web/**`·`packages/**`·`vitest.config.ts`·`package.json`·`tsconfig*`·`.github/**` 는 고치지 않는다. 루트 `test/` 와 `integration_test/` 는 2026-10-12 현재 없고 이 task 가 만든다.
+- A2: 읽은 코드는 허용 범위 안이다. TASK-0a 스텁 7개(`purchase-store.ts`·`report-content-source.ts`·`report-content.ts`·`report-access.ts`·`payment-canceller.ts`·`memory-purchase-store.ts`·`file-purchase-store.ts`)와 시험 대역 `sqliteD1.ts`와 `migrations/0001~0004` 와 루트·apps/web `package.json` 과 루트 `tsconfig.json` 이다. 구현 코드는 열지 않았다. 설정 파일 `vitest.config.ts`·`tsconfig.base.json`·`apps/web/tsconfig.json`·`.gitignore` 와 `node_modules` 안의 vite·vitest 소스(모듈 풀이 규칙 확인용)도 읽었다. `sqliteD1` 사용처는 qmd 스니펫으로만 봤다.
+- A3: 환경 사실이다. 코드를 돌리지 못한 채 읽어서 세웠고 batch 1·8 이 확인한다.
+  - 루트 `node_modules` 에는 `jsdom`·`@testing-library/*`·`vitest`·`playwright`·`sharp`·`typescript` 만 있다. `react`·`react-dom`·`server-only`·`next` 는 `apps/web/node_modules` 에만 있다. 루트 시험 파일이 이것들을 이름으로 import 하면 풀리지 않는다.
+  - `@testing-library/react` 와 apps/web 은 같은 `react@19.2.8` 한 벌을 쓴다(`node_modules/.pnpm` 에 react 판이 하나뿐이다). 그래서 apps/web 에서 빌린 `React` 로 만든 요소를 RTL 이 그려도 인스턴스가 갈리지 않는다.
+  - vite 는 `.tsx` 마다 가장 가까운 `tsconfig` 의 `jsx` 를 esbuild 에 넘긴다(`vite/dist/node/chunks/config.js` 6061~6110줄). `apps/web/tsconfig.json` 은 `react-jsx` 라 apps/web 컴포넌트는 automatic 으로 변환된다. 루트 시험 파일에서 가장 가까운 `tsconfig` 는 `jsx` 가 없는 루트 `tsconfig.json` 이라 classic(`React.createElement`)이다. 그래서 시험 파일 머리에 `/** @jsxRuntime classic */` 과 `/** @jsx React.createElement */` 를 두어 설정에 기대지 않게 한다. `React` 는 `web-modules.ts` 에서 가져온다.
+  - RTL 은 전역 `afterEach` 가 있어야 자동 cleanup 을 건다. 루트에 vitest 설정이 없어 `globals` 가 꺼져 있다. 시험 파일이 `afterEach(cleanup)` 을 직접 둔다.
+  - 인수 경로 선택은 경로 이름으로 한다(`acceptance` 디렉터리). 루트 `vitest run` 의 `include` 는 `**/*.{test,spec}.?(c|m)[jt]s?(x)` 라서 지원 모듈은 파일 이름에 `.test.` 를 넣지 않아야 시험으로 돌지 않는다.
+- A4: 시험은 TASK-0a 스텁의 동작을 단언하지 않는다. 구현 task 가 스텁을 채워도 이 시험이 깨지면 안 된다. 스텁이든 구현이든 같은 것만 단언한다. export 존재와 타입 모양과 이 task 가 만든 지원 모듈의 동작이다.
+- A5: 지원 모듈은 apps/web 에서 `import type` 만 가져온다(런타임 import 없음). 예외는 `sqlite.ts`(시험 대역 `sqliteD1`)와 `temp-store.ts`(`createFilePurchaseStore`)다. 그래서 `server-only` 대체가 걸리기 전에 지원 모듈이 `server-only` 모듈을 끌어오지 않는다.
+- A6: 지원 모듈은 import 시점에 로컬 시간대에 기대는 코드를 쓰지 않는다. 시각은 오프셋이 붙은 ISO 문자열이나 밀리초 연산만 쓴다. TASK-0b 시험 파일이 `process.env.TZ = 'UTC'` 를 import 보다 늦게 실행하기 때문이다.
+- A7: 실제 모듈은 `integration_test/.../support/` 한 곳에 둔다. `test/.../support/shared.ts` 가 위젯 시험용으로 다시 내보낸다. 같은 코드를 두 벌 두지 않는다.
+- A8: 이 task 는 UI task 도 결함 수정 task 도 아니어서 컨테이너 대안 표와 근본 원인 표를 두지 않는다. Gate 1(모호성)은 영향 모듈이 파일 단위로 정해져 있고 V1~V4 가 명령과 단언으로 적혀 있어 통과다.
+- A9: 명령은 둘이다. 게이트 전체는 `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base origin/epic/open-to-unlock`(마지막 줄 `GATE_VERIFY_RESULT=green|red`)이다. 인수 경로는 `corepack pnpm test test/acceptance integration_test/acceptance` 를 감싸지 않은 맨 명령으로 부른다. 지금은 파일이 없어 "No test files found" 로 exit 1 이 정상이다. 테스트 러너를 직접 부르지 않고 파이프·리다이렉트·서브셸도 쓰지 않는다.
+
+## 2. 영향 파일
+
+새 파일 17개다. 부모 디렉터리 `test/` 와 `integration_test/` 는 없고 이 task 가 만든다(루트 `ls` 로 없음을 확인했다). 읽기 전용 파일은 모두 `Read` 로 실재와 시그니처를 확인했다.
+
+| 파일 | 변경 종류 | 사유 | 출처 |
+|---|---|---|---|
+| `integration_test/acceptance/open-to-unlock/support/fixtures.ts` | 신규 | `ReportContent` 픽스처. luck-deep 3섹션·match-deep 4섹션·상품마다 subjectId 셋 | read |
+| `integration_test/acceptance/open-to-unlock/support/report-source-mock.ts` | 신규 | `report-content-source` 모듈을 대신할 값과 `vi.mock` 사용법 | read |
+| `integration_test/acceptance/open-to-unlock/support/forbidden.ts` | 신규 | 본문 문장 금지 목록 만들기와 양쪽(원문·HTML 텍스트) 검색 | read |
+| `integration_test/acceptance/open-to-unlock/support/times.ts` | 신규 | 기준 시각 C 와 시간 더하기 | read |
+| `integration_test/acceptance/open-to-unlock/support/purchase-rows.ts` | 신규 | `PurchaseRecord` 시드와 `PurchaseTimes` 행(배포 시각 D 앞뒤 포함) | read |
+| `integration_test/acceptance/open-to-unlock/support/stubs.ts` | 신규 | 호출을 세는 `PaymentCanceller`·언제나 허용하거나 거부하는 `ReportAccess` | read |
+| `integration_test/acceptance/open-to-unlock/support/sqlite.ts` | 신규 | `sqliteD1()` 감싸기(쓰기 문장 기록)와 `purchases` 행 직접 넣기·읽기 | read, qmd |
+| `integration_test/acceptance/open-to-unlock/support/temp-store.ts` | 신규 | 임시 디렉터리 파일 저장소 만들기와 지우기 | read |
+| `integration_test/acceptance/open-to-unlock/support/web-modules.ts` | 신규 | apps/web 의 `react`·`react-dom/server` 를 루트 시험에서 쓰게 함 | read |
+| `integration_test/acceptance/open-to-unlock/support/fetch-swap.ts` | 신규 | 전역 `fetch` 바꿔 끼우기(reject·풀기 전까지 대기·`openReport` 응답·외부 호스트 차단) | read |
+| `test/acceptance/open-to-unlock/support/shared.ts` | 신규 | 위젯 시험이 한 경로로 가져오게 위 모듈을 다시 내보냄 | read |
+| `integration_test/acceptance/open-to-unlock/env.test.ts` | 신규 | node 환경 확인: TZ·`server-only`·원천 대체·SQLite 방언 | read |
+| `integration_test/acceptance/open-to-unlock/support-report.test.ts` | 신규 | 픽스처·금지 목록 확인(V2) | read |
+| `integration_test/acceptance/open-to-unlock/support-seeds.test.ts` | 신규 | 기준 시각 C·구매 시드·스텁 확인(V2) | read |
+| `integration_test/acceptance/open-to-unlock/support-store.test.ts` | 신규 | 감싼 D1·행 넣기·임시 저장소 확인 | read |
+| `integration_test/acceptance/open-to-unlock/support-web.test.ts` | 신규 | `react-dom/server` 가져오기·`fetch` 도우미 확인 | read |
+| `test/acceptance/open-to-unlock/env.test.tsx` | 신규 | jsdom 환경 확인: RTL 렌더·cleanup·공유 모듈·`fetch` 바꿔 끼우기 | read |
+| `apps/web/server/purchases/purchase-store.ts` | 읽기 전용 | `PurchaseRecord`·`PurchaseTimes`·`PremiumProduct` 타입 확인 | read |
+| `apps/web/server/open-step/report-content-source.ts` | 읽기 전용 | `ReportContent`·`ReportContentSource` 타입과 `import 'server-only'` 확인 | read |
+| `apps/web/server/open-step/report-content.ts` | 읽기 전용 | V1 (b)의 import 대상. 스텁은 `server-only` 와 `./report-content-source` 를 import 한다 | read |
+| `apps/web/server/open-step/report-access.ts` | 읽기 전용 | `ReportAccess` 타입 | read |
+| `apps/web/server/refund/payment-canceller.ts` | 읽기 전용 | `PaymentCanceller` 타입 | read |
+| `apps/web/server/purchases/file-purchase-store.ts` | 읽기 전용 | `createFilePurchaseStore(dir)` 시그니처 | read |
+| `apps/web/server/purchases/memory-purchase-store.ts` | 읽기 전용 | `createMemoryPurchaseStore(seed)` 시그니처(이 task 는 부르지 않는다) | read |
+| `apps/web/lib/__tests__/sqliteD1.ts` | 읽기 전용 | 시험 대역. `first()` 는 `get()` 결과를 내고 `run()` 은 `results: []` 와 `changes` 만 낸다 | qmd, read |
+| `apps/web/migrations/0001_init.sql` `0002_purchase_payment.sql` `0003_purchase_payment_unique.sql` `0004_purchase_consent.sql` | 읽기 전용 | `purchases` 칸은 `id`·`product_id`·`target_id`·`settled`·`paid_at`·`amount`·`payment_id`·`refunded_at`·`consented_at` 이다. `product_id`+`target_id` 짝과 `payment_id` 는 유일하다 | read |
+
+**손대지 말 것**: `apps/web/**` 전부와 `packages/**` 와 `vitest.config.ts` 와 루트·apps/web `package.json` 과 `pnpm-lock.yaml` 과 `tsconfig*.json` 과 `.github/workflows/ci.yml` 과 `ultra.config.json` 이다. `docs/**` 도 건드리지 않는다(테스트 위치 줄에 인수 경로를 적는 일은 이 task 쓰기 범위 밖이다). 다른 TASK 의 `tasks/`·`impl/`·`context/` 와 이 task 의 `tasks/TASK-0d.md` 본문도 박제라 고치지 않는다.
+
+## 3. Commit 로드맵
+
+한 batch 는 5파일 이하 200줄 이하다. 줄 수는 시험을 포함한 예상치다. 모든 batch 의 검증은 `corepack pnpm test test/acceptance integration_test/acceptance` 맨 명령이 exit 0 이고 새 `env:` 시험이 모두 통과하는 것이다. 이 명령을 줄여 부르지 않는다. 게이트 전체(래퍼)는 batch 1 시작 전 기준선 1회와 batch 8 끝 최종 1회만 돌린다. 이 task 의 파일은 게이트의 typecheck·lint·build 범위 밖이라 중간에 돌려도 얻는 것이 없다.
+
+| Batch | 제목 | 포함 파일 | 검증 |
+|---|---|---|---|
+| 1 | node 환경 사실 확인: TZ·`server-only`·SQLite 방언 (예상 75줄 1파일) | `integration_test/acceptance/open-to-unlock/env.test.ts` | 착수 전에 기준선을 적는다. 래퍼 1회와 V3 맨 명령 1회의 `Test Files`·`Tests` 줄이다. 이어 V1 명령을 돌린다. 새 시험 파일 `env.test.ts` 의 5개가 통과해야 한다(TZ·`server-only`·`update returning`·`?NNN`·`julianday`). `server-only` 가 실패하면 판정 요약 2번의 대체 형으로 바꿔 다시 돌린다. `?NNN` 이 실패하면 5절 대응을 6절에 적고 batch 6 에 어댑터를 넣는다 |
+| 2 | 리포트 픽스처와 원천 모듈 대체 (예상 150줄 4파일) | `.../support/fixtures.ts` `.../support/report-source-mock.ts` `.../env.test.ts` `.../support-report.test.ts` | V1 명령. 새 시험 파일 `support-report.test.ts`(섹션 수·문장 둘 이상·문장 유일성)와 `env.test.ts` 의 원천 대체 시험이 통과한다. V1 (c)와 V2 앞 둘을 만족한다 |
+| 3 | 본문 문장 금지 목록 (예상 95줄 2파일) | `.../support/forbidden.ts` `.../support-report.test.ts` | V1 명령. `support-report.test.ts` 에 금지 목록 시험 3개가 통과한다(조각 길이와 개수·제목 제외·이스케이프 검색). V2 의 금지 목록 항목을 만족한다 |
+| 4 | 기준 시각 C·구매 시드 (예상 170줄 3파일) | `.../support/times.ts` `.../support/purchase-rows.ts` `.../support-seeds.test.ts` | V1 명령. 새 시험 파일 `support-seeds.test.ts` 4개가 통과한다(C·`plus` 단위 변환·`PurchaseRecord` 시드·배포 시각 앞뒤 행의 밀리초 경계). 170줄을 넘기면 `PurchaseTimes` 쪽을 batch 5 로 넘긴다 |
+| 5 | 결제 취소·접근 스텁 (예상 55줄 2파일) | `.../support/stubs.ts` `.../support-seeds.test.ts` | V1 명령. `support-seeds.test.ts` 에 스텁 시험 2개가 통과한다 |
+| 6 | 저장소 시험 도구: 감싼 D1·행 넣기·임시 저장소 (예상 155줄 3파일) | `.../support/sqlite.ts` `.../support/temp-store.ts` `.../support-store.test.ts` | V1 명령. 새 시험 파일 `support-store.test.ts` 3개가 통과한다(쓰기 문장만 기록·`paid_at` 원문 보존·임시 디렉터리 만들기와 지우기). `?NNN` 이 batch 1 에서 실패했으면 어댑터 시험 1개를 더한다 |
+| 7 | react·fetch 도구 (예상 145줄 3파일) | `.../support/web-modules.ts` `.../support/fetch-swap.ts` `.../support-web.test.ts` | V1 명령. 새 시험 파일 `support-web.test.ts` 5개가 통과한다(`react-dom/server` HTML·reject·대기 후 풀기·`openReport` 응답·외부 호스트 차단) |
+| 8 | jsdom 환경 확인과 위젯 쪽 재내보냄 (예상 75줄 2파일)과 최종 확인 | `test/acceptance/open-to-unlock/support/shared.ts` `test/acceptance/open-to-unlock/env.test.tsx` | V1 명령. 두 환경이 모두 통과해야 하고 V1 (d)를 만족한다. 새 시험 파일 `env.test.tsx` 4개가 통과한다. 이어 V3 맨 명령으로 파일 수와 통과 수가 기준선과 같고 출력에 `acceptance/` 경로가 없는지 본다. 래퍼 최종 1회를 돌린다. 마지막 커밋 뒤 V4 를 돌린다 |
+
+테스트를 받는 batch 는 8개 전부다. 이 task 의 지원 모듈이 결함 종류 중 단위 변환(`plus` 의 일·시·분·초에서 밀리초로)과 경계값(배포 시각 정확히 D 와 D+1ms·10자 조각 길이)과 null·빈값(없는 subjectId 는 null)을 새로 쓴다. 그래서 해당 batch 의 검증 칸에 새 시험 파일을 적었고 같은 batch 포함 파일에도 넣었다.
+
+## 4. 검증 매핑
+
+마지막 칸은 `tasks/TASK-0d.md` 4절의 V 문구 전문이다. 문체 훅이 막는 연결어미 뒤 쉼표 한 곳(V1 (e)의 "돌려주고," 뒤)만 뺐다. V1 은 환경이 둘(node·jsdom)이라 게이트 행을 둘로 나눴다.
+
+| Task 검증 (Vn) | Batch | 게이트 | 시나리오 | 사람이 눈으로 확인할 것 |
+|---|---|---|---|---|
+| V1 | 1·2 | integration | `integration_test/acceptance/open-to-unlock/env.test.ts`. (a) `process.env.TZ` 를 `Asia/Seoul` 로 두면 `getTimezoneOffset()` 이 -540 이고 `UTC` 로 두면 0 이다. (b) `server-only` 대체 뒤 `await import('@/server/open-step/report-content')` 가 던지지 않고 `loadReportSections` 가 함수다. (c) `report-content-source` 를 `vi.mock` 으로 `reportContentSourceModule` 로 바꾼 뒤 `getReportContentSource().report('luck-deep', <표준 subjectId>)` 가 `fixtureReport` 와 같고 `'no-such-subject'` 에는 null 이다. (e) `sqliteD1()` 에 `purchases` 행을 넣고 `update … where id = ?1 … returning refunded_at` 이 바뀐 값을 돌려주며 같은 문장을 다시 부르면 null 이다(익명 `?` 꼴과 `?1`·`?2` 꼴 둘 다). `julianday('2026-12-02T09:30:00+09:00') < julianday('2026-12-02T01:00:00Z')` 가 1 이다. 명령은 `corepack pnpm test test/acceptance integration_test/acceptance` 다. 시험 이름은 `env:` 로 시작하고 TC-ID 를 쓰지 않는다 | `corepack pnpm test test/acceptance integration_test/acceptance`(CIC-0002 명령)에서 `env:` 테스트가 모두 통과한다. 확인하는 것: (a) node 파일에서 `process.env.TZ = 'UTC'` 뒤 `new Date(2026, 0, 1).getTimezoneOffset()` 이 0, (b) `vi.mock('server-only', () => ({}))` 뒤 `apps/web/server/open-step/report-content.ts` 를 import 할 수 있다, (c) `vi.mock` 으로 `apps/web/server/open-step/report-content-source` 를 지원 모듈의 픽스처 원천으로 대체한 뒤 그 모듈을 import 하면 `getReportContentSource().report('luck-deep', <픽스처 subjectId>)` 가 픽스처 `ReportContent` 를, 없는 subjectId 에는 null 을 돌려준다, (d) jsdom 파일에서 `@testing-library/react` 로 `<div data-ux-key="x" />` 를 렌더하고 `[data-ux-key="x"]` 로 찾는다, (e) 기존 `sqliteD1()` 로 migrations 를 적용한 표에서 `update … where … returning` 한 문장이 바뀐 행을 돌려주고 `julianday('2026-12-02T09:30:00+09:00') < julianday('2026-12-02T01:00:00Z')` 가 참이다(TC-open-to-unlock-042 (6) 의 전제). |
+| V1 | 8 | widget | `test/acceptance/open-to-unlock/env.test.tsx`(머리 `// @vitest-environment jsdom`과 classic JSX pragma). (d) `render(<div data-ux-key="x" />)` 뒤 `container.querySelector('[data-ux-key="x"]')` 가 `HTMLDivElement` 다. 같은 파일에 `cleanup` 뒤 요소가 문서에서 사라지는 시험과 `shared.ts` 로 픽스처를 읽는 시험을 둔다. 명령은 같다 | `corepack pnpm test test/acceptance integration_test/acceptance`(CIC-0002 명령)에서 `env:` 테스트가 모두 통과한다. 확인하는 것: (a) node 파일에서 `process.env.TZ = 'UTC'` 뒤 `new Date(2026, 0, 1).getTimezoneOffset()` 이 0, (b) `vi.mock('server-only', () => ({}))` 뒤 `apps/web/server/open-step/report-content.ts` 를 import 할 수 있다, (c) `vi.mock` 으로 `apps/web/server/open-step/report-content-source` 를 지원 모듈의 픽스처 원천으로 대체한 뒤 그 모듈을 import 하면 `getReportContentSource().report('luck-deep', <픽스처 subjectId>)` 가 픽스처 `ReportContent` 를, 없는 subjectId 에는 null 을 돌려준다, (d) jsdom 파일에서 `@testing-library/react` 로 `<div data-ux-key="x" />` 를 렌더하고 `[data-ux-key="x"]` 로 찾는다, (e) 기존 `sqliteD1()` 로 migrations 를 적용한 표에서 `update … where … returning` 한 문장이 바뀐 행을 돌려주고 `julianday('2026-12-02T09:30:00+09:00') < julianday('2026-12-02T01:00:00Z')` 가 참이다(TC-open-to-unlock-042 (6) 의 전제). |
+| V2 | 2·3·4 | integration | `support-report.test.ts`: 표준 subjectId 의 섹션 수가 luck-deep 3·match-deep 4 이고 상품마다 subjectId 셋의 섹션 수가 모두 다르다. 섹션마다 `splitSentences(body)` 가 서로 다른 문장 둘 이상이고 전체 문장이 리포트 안에서 유일하다. 금지 목록은 비어 있지 않고 모든 조각이 10자 이상이며 개수가 문장 수와 같다(10자 거르기에서 빠진 문장이 없다). 섹션 제목과 리포트 제목은 금지 목록에 들지 않고 어떤 조각도 제목의 부분 문자열이 아니다. `support-seeds.test.ts`: `C.toISOString()` 이 `'2026-11-02T01:00:00.000Z'` 다. 명령은 같다 | 지원 모듈 확인 테스트(`env:` 접두)가 픽스처의 섹션 수(luck-deep 3·match-deep 4), 섹션마다 문장 둘 이상, 금지 목록의 모든 조각이 10자 이상이며 비어 있지 않음, 섹션 제목이 금지 목록에 들지 않음, 기준 시각 C 의 `toISOString()` 이 `2026-11-02T01:00:00.000Z` 임을 단언하고 통과한다. |
+| V3 | 8 | static | 기준선(batch 1 전)과 최종(batch 8 뒤)에 `corepack pnpm test --exclude '**/acceptance/**' --reporter=verbose` 를 맨 명령으로 돌린다. 최종 출력이 exit 0 이고 `Test Files`·`Tests` 줄이 기준선과 같으며 출력 어디에도 `acceptance/` 경로가 없다 | `corepack pnpm test --exclude '**/acceptance/**' --reporter=verbose`(CIC-0001 의 테스트 명령)의 실행 파일 목록에 이 task 가 더한 파일이 0개이고 종료 코드 0 이다. |
+| V4 | 8 | static | 마지막 batch 커밋 뒤 `git diff --name-only origin/epic/open-to-unlock`(판정 요약 1번 해석)의 출력이 `test/acceptance/` 또는 `integration_test/acceptance/` 로 시작하는 줄과 `.planning/epics/open-to-unlock/impl/TASK-0d.md` 한 줄뿐이다. 다른 줄이 있으면 통과로 세지 않고 그 경로를 보고한다. 같은 시점 `git status --short` 에 이 두 경로 밖의 미추적 파일이 없는지도 본다. 새 파일은 `git diff` 에 안 잡히기 때문이다 | `git diff --name-only main` 이 `test/acceptance/**`·`integration_test/acceptance/**` 밖의 경로를 담지 않는다. |
+
+`python3 ~/.ai-config/scripts/verify_gate_mapping.py open-to-unlock TASK-0d` 는 이 문서를 쓴 직후 돌렸다. 결과는 5절 마지막 줄에 적었다.
+
+## 5. 리스크·트레이드오프
+
+- 리스크: 루트 시험에서 `server-only` 대체가 안 먹을 수 있다. 근거는 vitest 소스다. `node_modules/vitest/dist/chunks/execute.B7h3T_Hc.js` 의 `resolvePath`(288~309줄)는 이름이 풀리지 않으면 그 이름 그대로를 키로 쓴다. `mockPath`(378~390줄)는 그 키로 등록한다. `requestWithMock`(412~416줄)은 불러오는 쪽이 푼 절대 경로로 찾는다. 루트 시험 파일에서는 `server-only` 가 안 풀려 키가 `'server-only'` 로 등록된다. 반면 `apps/web/server/open-step/report-content.ts` 가 푸는 경로는 `apps/web/node_modules/server-only` 의 실제 위치다. 둘이 달라 진짜 `server-only` 가 로드되고 "cannot be imported from a Client Component module" 오류가 난다.
+- 대응: batch 1 에서 문구 그대로 먼저 시험한다. 이 오류가 나면 `vi.mock('@/node_modules/server-only/index.js', () => ({}))` 로 바꾼다. 별칭 `@` 가 `apps/web` 를 가리키고 vite 가 심볼릭 링크를 실제 경로로 풀어 키가 같아진다. 이것도 같은 오류면 blocked 로 두고 오류 전문을 적는다. 어느 형이 서든 `report-source-mock.ts` 머리 주석에 시험 파일 머리에 복사할 줄을 그대로 적어 TASK-0b 가 쓰게 한다.
+- 리스크: `node:sqlite` 가 `?NNN` 자리표시에 위치 인자를 못 묶을 수 있다. Node 가 위치 인자를 묶을 때 이름 있는 자리표시를 건너뛰는 것으로 알고 있다. SQLite 에서 `?1` 은 이름 `?1` 을 가진다. 맞다면 ADR-0001 의 SQL 꼴과 시험 대역 `sqliteD1()` 이 충돌한다. `sqliteD1()` 은 apps/web 안이라 이 task 가 못 고친다.
+- 대응: batch 1 의 `?NNN` 시험이 증거다. 실패하면 오류 문구를 6절에 적는다. batch 6 의 `createRecordingD1` 에는 `prepare(sql).bind(a, b)` 의 `?NNN` 을 등장 순서대로 익명 `?` 와 값 배열로 펼치는 어댑터를 넣는다. `?1` 이 두 번 나오면 값도 두 번 넣는다. 기록하는 쓰기 문장은 펼치기 전 원문이다. TC-open-to-unlock-042 (가)는 이 감싼 D1 로 돈다. 감싸지 않은 `sqliteD1()` 을 바로 쓰는 시험(TASK-1 의 자체 시험)은 영향을 받으므로 이 사실을 최종 보고 summary 에 올린다.
+- 리스크: 루트 시험의 `.tsx` 변환이 설정에 따라 바뀐다. 지금은 classic 이다.
+- 대응: 시험 파일 머리 pragma(`@jsxRuntime classic`·`@jsx React.createElement`)로 고정하고 `React` 는 `web-modules.ts` 에서 import 한다. batch 8 의 JSX 렌더 시험이 이 가정의 증거다.
+- 리스크: 루트 `test/`·`integration_test/` 는 `tsc --build` 에도 eslint 에도 안 잡힌다.
+- 대응: 지원 모듈 코드를 짧게 두고 모든 모듈을 시험으로 한 번 이상 실행한다. 타입은 `import type` 으로 스텁의 것을 쓴다. 타입 검사까지 하려면 루트 `tsconfig` 변경이 필요하고 그 판단은 사람 몫이다(판정 요약 남은 위험).
+- 리스크: 지원 모듈 API 가 TASK-0b 의 실제 TC 에 안 맞을 수 있다. 이 task 는 TC 를 쓰지 않아 사용 방식을 다 알 수 없다.
+- 대응: N절 설계 표를 TC-open-to-unlock-001~043 본문(`context/TASK-0b.md`)을 읽고 정했다. TASK-0b 가 모자란 도우미를 발견하면 QA 범위 안에서 같은 디렉터리에 더한다. 이 task 가 만든 모듈은 고치지 않고 더하기만 한다는 가정을 둔다.
+- 리스크: `htmlToText` 가 호출마다 `jsdom` 문서를 만들어 느리다. TC-open-to-unlock-016·040 은 경로 열여섯 개 정도를 호출한다.
+- 대응: 호출당 수십 밀리초 수준이라 받아들인다. 느려지면 `JSDOM` 을 한 번 만들고 `innerHTML` 만 바꾸는 방식으로 줄인다.
+- 리스크: 이스케이프된 문장을 찾는 검색이 약하면 `"`·`&`·`'` 를 넣은 픽스처가 오히려 누출을 놓친다.
+- 대응: `support-report.test.ts` 가 "원문만 찾으면 놓치고 HTML 텍스트까지 찾으면 잡는다"를 한 쌍으로 확인한다. JSON 이스케이프 꼴도 같은 방식으로 한 쌍을 둔다.
+- graphify skip 사유: 이 worktree 에서는 graphify MCP 를 쓰지 않는다. 영향 파일 17개가 모두 신규이고 기존 export 는 수정하지 않아 공용 심볼 fan-in 검사 대상이 없다. caller 0 대조군도 해당 없다. 후보 단일성: 시험 대역 후보는 `apps/web/lib/__tests__/sqliteD1.ts` 하나뿐이다(qmd 가 정의 파일로 이것 하나만 돌려줬다).
+- `verify_gate_mapping.py` 결과: 아래 줄에 적는다.
+
+verify_gate_mapping 실행 결과: `GATE_MAPPING=skipped tasks=0 fail=0 warn=0 skipped_format=1 scope=assignment-only`. task 의 V 줄이 `V1 [integration·widget]:` 꼴이라 스크립트의 V 항목 정규식이 읽지 못했다(TASK-0a 와 같은 사유). 판정을 안 한 것이므로 통과로 세지 않고 손으로 확인했다. 4절 표에 V1~V4 가 모두 있고 게이트 칸은 V1 이 integration 과 widget 두 행이며 V2 가 integration 이고 V3·V4 가 static 이다. `out-of-scope`·수동·눈으로 확인 같은 값은 없다. V4 처럼 기계로 받을 수 있는 V 를 사람 확인에 맡긴 행도 없다.
+
+## 6. 자가검증 기록
+
+<!--
+batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하면 그 자리에서 증발해
+나중에 "규칙을 안 지킨 것"과 "적을 자리가 없던 것"을 못 가른다.
+비어 있으면 `_N/A_` 로 채우지 않는다 — **비어 있다는 것 자체가 미실행 신호**다
+(`templates/_conventions.md` 빈 섹션 규약의 예외).
+조건부로 무엇을 더 적는지는 `skills/impl-worker/SKILL.md` 가 SSoT 다.
+
+`V 대조` 칸: V별 충족/미충족과 실제로 돌린 게이트. 배정을 바꿨으면
+  `V2 충족 · unit test/foo_test.dart (재조정: golden → unit, {사유})`
+`테스트` 칸: `~/.ai-config/references/test-conventions.md` 「보고」의 `테스트:`·`테스트 이름:`·`케이스 판단:`
+(상한 예외면 `모킹:`) 줄에 이어 `주석 문체:` 줄을 `<br>` 로 잇는다. 칸을 새로 만들지 않는다.
+"통과" 한 마디는 점검 기록이 아니다 — 점검하지 않아도 채워진다.
+-->
+
+| batch | V 대조 | graphify | revert-to-red | 테스트 |
+|---|---|---|---|---|
+| 1 | | | | |
+| 2 | | | | |
+| 3 | | | | |
+| 4 | | | | |
+| 5 | | | | |
+| 6 | | | | |
+| 7 | | | | |
+| 8 | | | | |
+
+## N. Notes
+
+- 착수 지점: 71d026c
+
+### 지원 모듈 설계 (TASK-0b 가 가져다 쓰는 약속)
+
+모든 지원 모듈은 `integration_test/acceptance/open-to-unlock/support/` 에 있고 위젯 시험은 `test/acceptance/open-to-unlock/support/shared.ts` 로 가져온다. 이름은 구현 때 바꿔도 되지만 책임과 반환 꼴은 유지한다. apps/web 의 타입은 `import type` 으로만 가져온다.
+
+| 파일 | export | 동작 |
+|---|---|---|
+| `fixtures.ts` | `FIXTURE_SUBJECTS` | 상품별 subjectId 셋이다. 앞이 표준이다. luck-deep 은 `luck-subject-a`(섹션 3)·`luck-subject-b`(2)·`luck-subject-c`(4)다. match-deep 은 `match-subject-a`(4)·`match-subject-b`(3)·`match-subject-c`(5)다 |
+| | `MISSING_SUBJECT_ID` | 리포트가 없는 subjectId(`'no-such-subject'`) |
+| | `fixtureReport(product, subjectId)` | 새 사본의 `ReportContent` 를 돌려준다. 상품과 subjectId 가 안 맞으면 null 이다. 섹션 제목은 `<subjectId> 섹션 <n> 제목` 이고 본문은 서로 다른 문장 둘이다. 첫 섹션에는 `"서두름" & '느긋함'` 을 담은 셋째 문장을 더한다. 문장은 전체에서 유일하다 |
+| | `allFixtureReports()` | 여섯 개 모두 |
+| `report-source-mock.ts` | `fixtureReportContentSource`, `reportContentSourceModule` | `ReportContentSource` 와 `vi.mock` 이 돌려줄 모듈 값 `{ getReportContentSource }` 다. 머리 주석에 시험 파일이 복사할 `vi.mock` 두 줄과 `process.env.TZ` 줄을 적는다 |
+| `forbidden.ts` | `splitSentences(body)` | `.`·`!`·`?` 뒤 공백이나 줄바꿈으로 나눈 문장(10자 거르기 전) |
+| | `buildForbiddenSentences(reports)` | 10자 이상 문장만 중복 없이 모은다 |
+| | `FORBIDDEN_SENTENCES` | 픽스처 여섯 개로 만든 목록 |
+| | `htmlToText(html)` | `jsdom` 으로 읽은 텍스트다(엔티티가 풀리고 태그가 빠진다) |
+| | `leakedFragments(haystack, forbidden?)` | 원문과 `htmlToText` 결과 둘에서 조각 원문과 JSON 이스케이프 꼴을 찾아 새는 조각 배열을 돌려준다. TC 는 `expect(leakedFragments(x)).toEqual([])` 로 쓴다 |
+| `times.ts` | `C`, `HOUR_MS`, `DAY_MS`, `plus(base, { days, hours, minutes, seconds, ms })` | `C = new Date('2026-11-02T10:00:00+09:00')` 다. `plus` 는 새 `Date` 를 돌려준다. `C` 자체는 고치지 않는다 |
+| `purchase-rows.ts` | `makePurchaseRecord(overrides)` | 기본은 luck-deep·표준 subjectId·`amount` 9900·결제 확인 C·나머지 null 이다. `id` 는 `purchase-<product>-<subjectId>` 다 |
+| | `preOpenPurchase` `openedPurchase` `unconfirmedPurchase` `refundedPurchase` `refundClaimedPurchase` | 위 시드의 한 줄 변형이다. 시각 인자 기본값은 C + 1시간이다 |
+| | `makePurchaseTimes(overrides)` | 기본은 luck-deep·시각 모두 null 이다 |
+| | `backfilledRow(deployedAt, daysBefore, overrides)` | 결제 확인이 D 보다 n일 앞서고 열람이 D 인 행이다(채우기가 남기는 꼴) |
+| | `rowsAroundDeploy(deployedAt)` | `backfilledWithin168h`(D-3일)·`backfilledAfter168h`(D-10일)·`confirmedAtDeploy`(정확히 D)·`confirmedJustAfterDeploy`(D+1ms) 네 행을 담은 객체다 |
+| `stubs.ts` | `countingCanceller(result?)` | `{ canceller, calls }` 를 돌려준다. `calls` 는 `{ paymentKey, amount, reason }` 배열이다. 기본 결과는 `{ ok: true }` 다 |
+| | `allowAllAccess` `denyAllAccess` | `canView` 가 늘 true 이거나 늘 false 다 |
+| `sqlite.ts` | `isWriteSql(sql)` | `insert`·`update`·`delete`·`replace`·`create`·`alter`·`drop` 으로 시작하면 true 다 |
+| | `createRecordingD1()` | `{ raw, db, writes }` 를 돌려준다. `db` 는 `raw` 를 감싸 `first`·`run` 이 실행될 때 쓰기 문장 원문을 `writes` 에 남긴다. `batch` 도 그대로 지난다. 시드는 `raw` 로 넣어 기록에 섞이지 않게 한다 |
+| | `insertPurchaseRow(d1, row)` | 준 칸만 `insert into purchases (…) values (?1, ?2, …)` 로 넣는다. `paid_at` 등은 원문 문자열 그대로 둔다. 칸 이름은 `/^[a-z_]+$/` 만 받는다. 0005 이후 칸(`opened_at` 등)도 같은 방식으로 넣는다 |
+| | `readPurchaseRow(d1, id)` | `select * from purchases where id = ?1` 의 첫 행 또는 null 이다 |
+| `temp-store.ts` | `createTempFileStore()` | `{ dir, store, dispose }` 를 돌려준다. `dir` 은 `mkdtemp` 한 임시 디렉터리다. `store` 는 `createFilePurchaseStore(dir)` 다. `dispose` 가 디렉터리를 지운다 |
+| `web-modules.ts` | `requireFromWeb`, `React`, `ReactDOMServer`, `renderToHtml(element)` | `createRequire(<저장소 루트>/apps/web/package.json)` 로 빌린 모듈이다. `renderToHtml` 은 `renderToStaticMarkup` 을 부른다 |
+| `fetch-swap.ts` | `stubFetch(handler)` | 전역 `fetch` 를 `vi.fn` 으로 바꾼다. 되돌리기는 `vi.unstubAllGlobals()` 다 |
+| | `stubFetchOffline()` | `TypeError('Failed to fetch')` 로 reject 한다 |
+| | `stubFetchPending()` | `{ fn, release(response) }` 를 돌려준다. 풀어 주기 전까지 끝나지 않는다 |
+| | `fetchFromOpenReport(openReport, httpStatusOf)` | 본문을 읽어 `openReport(input, request)` 를 부르고 `Response.json(result, { status: httpStatusOf(result) })` 를 돌려주는 handler 다. `deps` 는 TC 가 클로저로 넘긴다 |
+| | `stubFetchBlockExternal()` | 호스트가 `localhost`·`127.0.0.1` 이 아니면 reject 하고 막은 주소를 `blocked` 에 남긴다. 나머지는 원래 `fetch` 로 보낸다 |
+| `shared.ts`(test 쪽) | 위 모듈의 재내보냄 | `sqlite.ts` 와 `temp-store.ts` 는 뺀다 |
+
+### TASK-0b 가 알아야 할 환경 사실
+
+확인 결과는 6절에 적힌다. 6절과 다르면 6절이 맞다.
+
+- 루트 시험 파일은 `react`·`react-dom`·`server-only` 를 이름으로 import 하지 못한다. `web-modules.ts` 와 `server-only` 대체 형(batch 1 결과)을 쓴다.
+- `.tsx` 는 classic JSX 다. 파일 머리에 pragma 두 줄과 `import { React } from './support/shared'` 를 둔다.
+- `afterEach(cleanup)` 을 직접 둔다. `@testing-library/user-event` 는 없어서 `fireEvent` 를 쓴다.
+- 새 칸(`opened_at` 등)은 TASK-1 의 0005 이관이 들어온 뒤에 생긴다. 그 전에는 `insertPurchaseRow` 에 새 칸을 넣을 수 없다.
+- `vi.mock` 은 시험 파일마다 두 줄을 복사한다. 지원 모듈에서 대신 걸면 호이스팅 순서를 보장하지 못한다.
