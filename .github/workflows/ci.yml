@@ -20,7 +20,7 @@ jobs:
   # 머지를 막는 필수 체크다(open-step-deployment ADR 7절 CIC-0001). 설치·테스트·타입 검사·린트·빌드를 이 순서로 한 job 에서 돌린다. 하나라도 실패하면 job 이 실패한다.
   # 명령은 로컬 무인 게이트 설정(ultra.config.json 의 gates, 저장소에 올리지 않는 로컬 파일) 다섯 줄과 글자까지 같다. 로컬 게이트가 green 이면 이 job 도 green 이어야 하기 때문이다.
   # 테스트에서는 경로에 acceptance 디렉터리가 든 파일(인수 테스트)을 뺀다. 그쪽은 아래 CIC-0002 가 따로 돈다.
-  # GitHub 의 필수 체크 목록은 저장소 설정이라 이 파일로는 바꿀 수 없다. 머지하는 사람이 test·typecheck·lint 를 이 job 이름 하나로 바꾼다.
+  # GitHub 의 필수 체크 목록은 저장소 설정이라 이 파일로는 바꿀 수 없다. 그 목록에는 이 job 이름 하나만 두고 CIC-0002 는 넣지 않는다.
   cic-0001-local-gates:
     name: CIC-0001 local gates
     runs-on: ubuntu-latest
