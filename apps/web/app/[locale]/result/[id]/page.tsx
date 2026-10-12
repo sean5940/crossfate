@@ -166,8 +166,8 @@ export default async function ResultPage({ params }: Params) {
 
       <LuckyPanel lucky={lucky} t={ui.fortune} />
 
-      {/* 열기 전·연 뒤 구매는 리포트를 여기서 그린다. 아래 결제 구획의 성별·열 해 흐름 조건
-          밖에 둔 것은 성별 없이 만든 결과도 구매가 있으면 그려야 해서다. */}
+      {/* 열기 전·연 뒤 구매는 리포트를 여기서 그린다. 그릴지는 getReportView 하나가 정하므로
+          아래 결제 구획의 성별·열 해 흐름 조건과 묶지 않는다. */}
       {reportView.kind !== "unchanged" && (
         <>
           <ReportArea view={reportView} messages={getOpenStepMessages(locale)} />

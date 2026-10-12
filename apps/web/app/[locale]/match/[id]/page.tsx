@@ -126,7 +126,7 @@ export default async function MatchPage({ params }: Params) {
     </>
   );
 
-  // 상세 리포트는 열기 전에도 계산한다. 첫 축을 결제 화면의 미리보기로 쓴다.
+  // 상세 리포트는 구매 전에도 계산한다. 첫 축을 결제 화면의 미리보기로 쓴다.
   const detail = buildMatchReport(
     [...profile.strengths, ...profile.ordinary, ...profile.frictions, ...profile.neutral],
     crossA,
@@ -138,7 +138,7 @@ export default async function MatchPage({ params }: Params) {
     locale,
   );
 
-  // 열기 전에는 두 사람이 각자 어떤 사람인지와 리포트의 한 축만 보여준다.
+  // 구매 전에는 두 사람이 각자 어떤 사람인지와 리포트의 한 축만 보여준다.
   // 두 사람 소개는 각자의 무료 결과에서 온 것이라 값을 받을 자리가 아니다.
   // 열어보기 전·후 구매와 무료 기간 기록은 아래 구매 레이아웃으로 넘어간다.
   if (!paidSummaryVisible(reportView, purchase)) {
