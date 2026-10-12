@@ -1,11 +1,23 @@
 /**
- * 환불 판정의 .mjs 사본: 시각 읽기·쓰기.
+ * 환불 판정의 .mjs 사본: 시각 읽기·쓰기, 판정.
  * 네트워크와 파일을 만지지 않고 가져오는 모듈도 없어 node 가 바로 읽는다.
  *
  * TS 정본은 아래와 같다. .mjs 는 TS 를 import 할 수 없어 따로 썼으니 한쪽을 고치면 다른 쪽도 본다.
+ *   - apps/web/server/refund/decide-refund.ts: 판정
  *   - apps/web/server/time.ts: 시각 읽기·쓰기
  * refund-decision.test.mjs 가 같은 입력에 두 구현이 같은 결과를 내는지 견준다.
  */
+
+export const REFUND_WINDOW_MS = 168 * 60 * 60 * 1000;
+
+/** 환불 입력이 판정할 수 없는 꼴일 때 던진다. 원인은 `code` 에 담는다. */
+export class RefundInputError extends Error {
+  constructor(code, message = code) {
+    super(message);
+    this.name = "RefundInputError";
+    this.code = code;
+  }
+}
 
 /** 오프셋이 없거나 꼴이 틀린 시각 문자열을 만났을 때 던진다. 받은 원문을 `raw` 에 담는다. */
 export class IsoOffsetError extends Error {
@@ -55,4 +67,39 @@ export function parseIsoWithOffset(raw) {
 /** 'YYYY-MM-DDTHH:mm:ss+09:00' 꼴로 쓴다. 밀리초는 버린다. */
 export function formatKst(date) {
   return `${new Date(date.getTime() + KST_OFFSET_MS).toISOString().slice(0, 19)}+09:00`;
+}
+
+/**
+ * 쓰기 없이 판정만 한다. 입력 오류를 거절보다 먼저 보고, 그다음 열람, 그다음 168시간 기간 순서다.
+ * 열람 시각이 있으면 문의 시각과 견주지 않고 `opened` 로 거절한다. 처리 중 표시는 보지 않고 선점 단계에서 걸러낸다.
+ * 문의 시각이 시계보다 뒤인지는 이 함수가 시계를 받지 않으므로 호출하는 쪽이 본다.
+ * @returns {{ kind: "refund", amount: number, inquiryAt: Date }
+ *   | { kind: "reject", reason: "opened", openedAt: Date }
+ *   | { kind: "reject", reason: "window_expired", paymentConfirmedAt: Date, windowEndsAt: Date, inquiryAt: Date }}
+ */
+export function decideRefund(purchase, inquiryAt) {
+  const { paymentConfirmedAt } = purchase;
+  if (paymentConfirmedAt === null) {
+    throw new RefundInputError("not_confirmed", `구매 ${purchase.id}: 결제가 아직 확인되지 않았다`);
+  }
+  if (purchase.refundedAt !== null) {
+    throw new RefundInputError(
+      "already_refunded",
+      `구매 ${purchase.id}: 이미 환불됐다 (환불 시각 ${formatKst(purchase.refundedAt)})`,
+    );
+  }
+  if (inquiryAt.getTime() < paymentConfirmedAt.getTime()) {
+    throw new RefundInputError(
+      "inquiry_before_confirmation",
+      `구매 ${purchase.id}: 문의 접수 시각 ${formatKst(inquiryAt)} 이 결제 확인 시각 ${formatKst(paymentConfirmedAt)} 보다 이르다`,
+    );
+  }
+  if (purchase.openedAt !== null) {
+    return { kind: "reject", reason: "opened", openedAt: purchase.openedAt };
+  }
+  const windowEndsAt = new Date(paymentConfirmedAt.getTime() + REFUND_WINDOW_MS);
+  if (inquiryAt.getTime() > windowEndsAt.getTime()) {
+    return { kind: "reject", reason: "window_expired", paymentConfirmedAt, windowEndsAt, inquiryAt };
+  }
+  return { kind: "refund", amount: purchase.amount, inquiryAt };
 }
