@@ -82,10 +82,10 @@ corepack pnpm cf:deploy
 시작 조건은 (1)·(2)·(3) 의 끝난 시각이 적혀 있고 3.1 이 `확인됨` 이고 3.2 가 `확인됨` 또는 `해당 없음` 이며 3.3 이 `확인됨` 인 것이다. 운영자가 지금 시각을 D 로 정해 3.4 의 `근거 1 배포 시각 D` 칸에 먼저 적은 뒤 명령에 넣는다. D 는 이 명령을 실행하기 직전의 시각이다. D 는 `+09:00` 이 붙은 초 단위 꼴(`2026-11-02T10:00:00+09:00`)로 적는다. 채우기 스크립트와 대조 도구가 배포 시각을 이 꼴로 다시 보여서 글자 그대로 견줄 수 있다.
 
 ```text
-apps/web/scripts/ops/backfill-opened-at.ts --deployed-at <D>
+node apps/web/scripts/ops/backfill-opened-at.ts --deployed-at <D> --remote
 ```
 
-`.ts` 를 터미널에서 돌리는 방법은 구현 task(TASK-6)가 정한 대로 한다. 결제가 확인됐고(`settled = 1`) `paid_at` 이 D 보다 앞서며 `opened_at` 이 비어 있고 `product_id` 가 `luck-deep`·`match-deep` 인 행의 `opened_at` 에 D 가 들어간다. 테스트 결제와 실구매를 구분하지 않는다. 같은 D 로 다시 돌려도 더 바뀌는 행이 없다. 출력의 바꾼 행 수는 3.4 의 `근거 2` 칸에 적는다.
+저장소 뿌리에서 위 명령 그대로 돌린다. Node 22 가 `.ts` 의 타입을 지우고 바로 읽는다. Node 가 22.6 이상 22.18 미만이면 `node --experimental-strip-types …` 로 부른다. 표준 오류에 `MODULE_TYPELESS_PACKAGE_JSON` 경고가 한 줄 나와도 동작에는 영향이 없다. `--remote` 는 운영 D1 이고 `--local` 과 `--remote` 중 하나를 꼭 줘야 한다. 개발 서버 리허설은 `--remote --env dev` 다. `<D>` 가 지금보다 뒤면 아무것도 쓰지 않고 종료 코드 1 로 거절한다. 결제가 확인됐고(`settled = 1`) `paid_at` 이 D 보다 앞서며 `opened_at` 이 비어 있고 `product_id` 가 `luck-deep`·`match-deep` 인 행의 `opened_at` 에 D 가 들어간다. 테스트 결제와 실구매를 구분하지 않는다. 같은 D 로 다시 돌려도 더 바뀌는 행이 없다. 출력의 바꾼 행 수는 3.4 의 `근거 2` 칸에 적는다.
 
 | 칸 | 값 |
 |---|---|
@@ -186,7 +186,7 @@ D 변경 이력이다. (4) 를 새 D' 로 다시 실행할 때마다 한 줄을 
 2. 롤백은 (2) 만 되돌린다. 마이그레이션 0005 가 더한 열은 지우지 않는다.
 3. (5) 뒤에는 롤백하지 않고 앞으로 고친다. 운영 결제가 열려 있어 옛 코드로 돌아가면 D 뒤에 확인된 실구매에 열람 시각 없이 본문이 나간다(REQ-open-to-unlock-009).
 4. (4) 가 채운 열람 시각은 어느 경우에도 지우지 않는다.
-5. 매달 대조 도구 `apps/web/scripts/ops/unopened-rate.ts` 와 `apps/web/scripts/ops/refunded-after-open.ts` 의 `--deployed-at` 에는 3.4 에 마지막으로 적은 D 를 넣는다. `unopened-rate.ts` 의 `--measured-at` 에는 그 달 1일 00:00+09:00 을 넣는다(TC-open-to-unlock-032). 출력 첫 줄의 D 가 같은지 5절 표에 적는다. 다르면 그 출력을 쓰지 않는다.
+5. 매달 대조 도구는 `node apps/web/scripts/ops/unopened-rate.ts --deployed-at <D> --measured-at <M> --remote` 와 `node apps/web/scripts/ops/refunded-after-open.ts --deployed-at <D> --remote` 로 돌린다. `<D>` 에는 3.4 에 마지막으로 적은 D 를 넣고 `<M>` 에는 그 달 1일 00:00+09:00 을 넣는다(TC-open-to-unlock-032). 출력 첫 줄의 D 가 같은지 5절 표에 적는다. 다르면 그 출력을 쓰지 않는다.
 6. 환불 스크립트 새 판(`scripts/ops/refund.mjs`, TASK-5)은 (1) 뒤에만 `--remote` 로 쓴다. 새 판이 읽고 쓰는 열이 (1) 전에는 운영 D1 에 없다. 새 판의 열람 판정은 ADR-0003 2절 5번대로 (5) 의 배포에 든다. (4) 전에는 D 전 결제의 열람 시각이 비어 있어 이미 본 결제도 열지 않은 결제로 읽힌다.
 
 ## 5. 매달 대조 기록
