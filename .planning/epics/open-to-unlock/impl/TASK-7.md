@@ -179,7 +179,7 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
-| 1 | | | | |
+| 1 | V1 첫 단언은 충족이고 V1 전체는 not-yet 이다. widget test/acceptance/open-to-unlock/terms-section.test.tsx 가 `expectUxKeysMatchRegistry()` 를 통과하고 다음 줄 `expectTermsMessagesMatchUxdr()`(약관 문구 Batch 2 몫)에서 멈춘다. V4 충족 · static `git diff --name-only origin/epic/open-to-unlock` 이 `ux-key.ts` 와 이 문서 둘뿐이다. 참고로 `gate_verify.sh --base origin/epic/open-to-unlock` 은 `GATE_VERIFY_RESULT=green checks=5`(install·test·typecheck·lint·build)였다. V2·V3·V5 판정은 Batch 2 몫이다 | skip: `uxKey` 의 이름·시그니처·export 가 그대로이고 본문 한 줄만 바뀌어 4a 대상이 아니다. graphify MCP 도 끊겨 있다. 참고용 fan-in 은 단일 디렉터리 Grep 으로 앱 호출처 3곳(`ReportArea.tsx` `OpenStepReport.tsx` `OpenedReport.tsx` 모두 스텁)이고 `apps/web/app` 아래에서 `open-step/ux-key` 를 import 하는 파일은 0건이다 | 판별자는 `ux-key.ts` 의 `return "";` 개수다. 고친 본문은 0개이고 `uxKey` 본문만 Edit 로 되돌리면 1개다. 되돌린 상태에서 terms-section.test.tsx 가 36줄 `expectUxKeysMatchRegistry()` 에서 `expected '' to be 'ux.open_to_unlock.01.report_area'` 로 실패했다. 복구 뒤 `return "";` 0개이고 `git diff --stat` 은 1 file 3 insertions 3 deletions(본문 한 줄과 머리 주석 두 줄)이다. 같은 테스트는 37줄 약관 문구 대조에서 멈춘다 | - 테스트: 미작성 — 이 batch 는 문자열 템플릿 한 줄과 머리 주석만 바꾼다. 결함 종류 다섯 어느 것도 새로 쓰거나 고치지 않는다. V1 첫 단언은 이미 인수 테스트(`terms-section.test.tsx` 와 `support/ux-registry.ts` 의 `expectUxKeysMatchRegistry`)가 소유한다<br>- 테스트 이름: 추가·수정한 테스트 0개라 대조할 제목 없음<br>- 케이스 판단: 시나리오 0개 = 케이스 0개 (추가한 케이스 없음)<br>- 주석 문체: 직역·의인화·자리 0건 |
 | 2 | | | | |
 
 ## N. Notes
