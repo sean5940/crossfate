@@ -3,7 +3,7 @@
 doc-type: task
 template-version: task/v1.0
 created: 2026-10-10
-last-reviewed: 2026-10-10
+last-reviewed: 2026-10-12
 status: todo
 epic-key: open-to-unlock
 task-id: TASK-4
@@ -42,7 +42,7 @@ superseded-by: null
 ## 3. 의존성
 
 - 선행 task: TASK-0m, TASK-2(`getReportView`), TASK-3(`ReportArea`·`getOpenStepMessages`)
-- 외부 자원·결정: INDEX N절의 접근 규칙 상류 확인 요청.
+- 외부 자원·결정: 운영 배포는 사람이 ADR-0003 2절 배포 순서 5 로 한다(TASK-8 체크리스트). 이 task 가 머지된 main 을 배포 순서 4(채우기) 앞에 운영에 내면 배포 전 구매자가 열기 전 표시를 본다.
 
 ## 4. 검증 기준
 
@@ -57,3 +57,5 @@ superseded-by: null
 
 - 하나라도 본문 직접 호출이 남으면 누출이다(ADR-0001 3절 Negative). V3·V4 의 렌더 테스트와 V5 의 검색 두 겹으로 본다.
 - 페이지에 다른 async 서버 컴포넌트가 있어 TC 가 스트리밍 렌더를 쓰는 경우에도 관측은 같다(테스트 계획 N절 5).
+- 배포 전에 결제가 확인된 구매가 첫 방문부터 연 뒤 표시로 보이는 것(UX-open-to-unlock-01·02 1절)은 이 task 의 코드가 아니라 채우기(TASK-6)가 열람 시각을 먼저 채운 뒤 배포하는 순서(TASK-8)가 맡는다. 이 task 는 열람 시각이 있으면 `opened` 로 보이는 것(TC-open-to-unlock-011)만 지킨다.
+- 2026-10-12 재계획: 접근 규칙 상류 확인이 닫혀 외부 결정을 배포 순서로 바꿨다. TASK-2 가 TASK-7 뒤로 가서 이 task 도 약관 절 뒤에 머지된다.

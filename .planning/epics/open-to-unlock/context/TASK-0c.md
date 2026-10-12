@@ -3,7 +3,7 @@
 doc-type: task-context
 template-version: null
 created: 2026-10-10
-last-reviewed: 2026-10-10
+last-reviewed: 2026-10-12
 status: active
 epic-key: open-to-unlock
 task-id: TASK-0c
@@ -17,7 +17,7 @@ superseded-by: null
 
 # TASK-0c 맥락: ADR-0003 7절 CI 체크 원문과 지금 CI·게이트
 
-S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 승인된 `decisions/adr/0003-open-step-deployment.md`(입력 사본 sha256 `65d289ea5750dacd6ba3859168577b0b42d40f8b4bc193b8687e9812581cf4b8`)의 7절 전문과 N절의 로컬 게이트 줄을 원문 그대로 옮기고, S4a 계획 세션이 본 지금 Source 의 CI·게이트를 덧붙인다.
+S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 승인된 `decisions/adr/0003-open-step-deployment.md`(S4a 입력 사본 sha256 `04d3aafbce1b85a4e8b7e37ee6132863f88e81d99381db63b5ae318be6d153e9`)의 7절 전문을 원문 그대로 옮기고, S4a 계획 세션이 본 지금 Source 의 CI·게이트를 덧붙인다.
 
 ## 1. ADR-0003 7절 원문
 
@@ -44,7 +44,7 @@ checks: NFR-open-to-unlock-02, NFR-open-to-unlock-04
   3. `corepack pnpm typecheck`
   4. `corepack pnpm --filter @crossfate/web lint`
   5. `corepack pnpm build`
-- 로컬 게이트와 차이: 2만 다르다. 인수 테스트를 빼는 vitest 인자 `--exclude '**/acceptance/**'` 를 붙였다(ADR-0009 의 `--exclude-tags acceptance` 와 같은 뜻을 vitest 로 적은 꼴). N절에 로컬 게이트를 같은 꼴로 맞출 일을 적었다.
+- 로컬 게이트와 차이: 없다. Source `ultra.config.json` 의 `gates` 다섯 명령과 순서·글자가 같다. 2의 `--exclude '**/acceptance/**'` 는 ADR-0009 의 `--exclude-tags acceptance` 와 같은 뜻을 vitest 로 적은 꼴이고 로컬 게이트도 이미 이 꼴이다.
 - checks 범위: NFR-open-to-unlock-02·04 를 재는 TC 는 `acceptance` 태그라 CIC-0002 에서 돈다. 이 체크는 그 응답 경로를 담은 코드의 비인수 단위 테스트·타입 검사·빌드가 머지 때마다 green 인지를 막는 필수 게이트로서 두 NFR 에 잇는다.
 
 ### CIC-0002 인수 테스트
@@ -59,19 +59,14 @@ checks: AC-open-to-unlock-024, AC-open-to-unlock-026
 - 로컬 게이트와 차이: 로컬 게이트에는 이 job 이 없다. 인수 테스트는 S4b 동안 red 일 수 있어 필수 게이트에 넣지 않는다. 2는 단위 테스트를 돌리지 않고 두 인수 테스트 루트 아래 파일만 돌린다. AC-open-to-unlock-024·026 의 TC 가 red 인지 green 인지 이 job 결과로 본다.
 ```
 
-ADR-0003 N절의 로컬 게이트 줄 원문:
+## 2. 지금 Source 의 CI 와 게이트(2026-10-12 main ef654d7)
 
-```text
-- 로컬 게이트 맞춤(인프라): Source `ultra.config.json` 의 `gates` 에 있는 테스트 명령 `corepack pnpm test` 를 7절 CIC-0001 과 같은 `corepack pnpm test --exclude '**/acceptance/**'` 로 맞춰야 한다(뿌리 `test` 스크립트는 7절 정의대로 `vitest run`).
-```
-
-## 2. 지금 Source 의 CI 와 게이트(2026-10-10 main f32c462)
-
-- `.github/workflows/ci.yml`: workflow 이름 `CI`, `push`(main)·`pull_request` 에서 돈다. job 하나 `check` 가 matrix 로 `test`(`corepack pnpm test`)·`typecheck`·`lint` 세 줄을 낸다. 각 줄은 checkout(`persist-credentials: false`) → setup-node(`.nvmrc`) → `corepack enable` → `corepack pnpm install --frozen-lockfile` → 그 명령이다. `permissions: contents: read`, 시크릿 없음. build 단계와 acceptance job 은 없다.
-- `ultra.config.json` `gates`: `corepack pnpm install --frozen-lockfile --prefer-offline`, `corepack pnpm test`, `corepack pnpm typecheck`, `corepack pnpm --filter @crossfate/web lint`, `corepack pnpm build`.
+- `.github/workflows/ci.yml`: workflow 이름 `CI`, `push`(main)·`pull_request` 에서 돈다. job 하나 `check` 가 matrix 로 `test`(`corepack pnpm test`)·`typecheck`·`lint` 세 줄을 낸다. 각 줄은 checkout(`persist-credentials: false`) → setup-node(`.nvmrc`, `package-manager-cache: false`) → `corepack enable` → `corepack pnpm install --frozen-lockfile` → 그 명령이다. `permissions: contents: read`, 시크릿 없음. build 단계와 acceptance job 은 없다.
+- `ultra.config.json` `gates`: `corepack pnpm install --frozen-lockfile --prefer-offline`, `corepack pnpm test --exclude '**/acceptance/**'`, `corepack pnpm typecheck`, `corepack pnpm --filter @crossfate/web lint`, `corepack pnpm build`. 이미 CIC-0001 명령과 같다(ADR-0003 7절 "로컬 게이트도 이미 이 꼴이다").
 - 뿌리 `package.json` 의 `test` 는 `vitest run`(7절 정의와 같다). vitest 는 `^3.2.4` 로 CLI `--exclude` 를 받는다.
-- 지금 `test` 체크는 인수 테스트를 빼지 않는다. TASK-0b 의 red 인수 테스트가 머지 전 PR 에서 `test` 체크를 red 로 만들고, `ultra.config.json` 게이트도 red 가 된다(plan-infra-05 가 막으려는 교착).
+- 지금 CI `test` 체크는 인수 테스트를 빼지 않는다. TASK-0b 의 red 인수 테스트가 머지 전 PR 에서 `test` 체크를 red 로 만든다(plan-infra-05 가 막으려는 교착). 로컬 게이트는 이미 뺀다.
 
 ## N. Notes
 
 - GitHub 저장소 설정의 필수 체크 이름(branch protection)은 저장소 파일 밖이다. job 이름이 `test`·`typecheck`·`lint` 에서 `CIC-0001 local gates` 로 바뀌면 사람이 필수 체크 목록을 고쳐야 한다.
+- 2026-10-12 재계획: ADR-0003 7절이 로컬 게이트와의 차이를 "없다" 로 고쳤고 N절의 로컬 게이트 맞춤 줄을 걷었다. Source `ultra.config.json` 이 이미 그 꼴이라 TASK-0c 는 `ultra.config.json` 을 고치지 않고 같음만 확인한다.

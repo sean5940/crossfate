@@ -3,7 +3,7 @@
 doc-type: task-context
 template-version: null
 created: 2026-10-10
-last-reviewed: 2026-10-10
+last-reviewed: 2026-10-12
 status: active
 epic-key: open-to-unlock
 task-id: TASK-0b
@@ -18,7 +18,7 @@ superseded-by: null
 
 # TASK-0b 맥락: 승인된 테스트 계획 원문
 
-S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 승인된 테스트 계획 `epics/open-to-unlock/test-plan.md`(입력 사본 sha256 `af3730a4a38cac45de3dc5d960167dd74837d0c96a5e503a0492140e8a89d481`, brief.md 승인 blob `0bb8bf5c1b2eacc350d4ba97f292339cdc400643`)의 머리말 규칙과 1~5절·N절을 원문 그대로 옮긴 사본이다. TASK-0b·TASK-0d 와 모든 구현 task 의 V 가 가리키는 TC 본문은 여기서 읽는다. 원문과 이 사본이 다르면 원문(Product)이 이긴다. 시그니처는 `context/TASK-0a.md` 3절에 있다.
+S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 승인된 테스트 계획 `epics/open-to-unlock/test-plan.md`(S4a 입력 사본 sha256 `95dfe3ae2be36feed748e991edb749dbea0916ef35dbeb1724df60026304f3d0`, 승인 blob 은 `brief.md` 4절)의 머리말 규칙과 1~5절·N절을 원문 그대로 옮긴 사본이다. TASK-0b·TASK-0d 와 모든 구현 task 의 V 가 가리키는 TC 본문은 여기서 읽는다. 원문과 이 사본이 다르면 원문(Product)이 이긴다. 시그니처는 `context/TASK-0a.md` 3절에 있다.
 
 ## 1. 머리말 규칙 원문
 
@@ -224,23 +224,23 @@ verifies: AC-open-to-unlock-017; oracle: integration
 ### TC-open-to-unlock-024 배포 때 기존 결제 확인 기록만 배포 시각으로 채워지고 채운 기록은 환불이 거절된다
 verifies: AC-open-to-unlock-018; oracle: integration
 
-- 전제: 배포 시각 D = C + 30일. 구매 다섯. (a) luck-deep 결제 확인 C·열람 없음, (b) match-deep 결제 확인 C + 1일·열람 없음·`amount` 100(테스트 결제와 같은 꼴), (c) 결제 확인 전, (d) 결제 확인 C·`openedAt` = C + 1시간, (e) 결제 확인 D + 1분·열람 없음.
-- 동작: `backfillOpenedAt(D, { store })` 를 부르고 한 번 더 부른다. 이어 (a) 에 문의 접수 시각 C + 1시간으로 `runRefund` 를 부른다.
-- 관측 결과: 첫 호출이 `{ updated: 2 }` 이고 (a)·(b) 의 `openedAt` 이 D 다. (c)·(d)·(e) 는 모든 칸이 그대로다. 두 번째 호출이 `{ updated: 0 }` 이다. 환불은 `rejected`·`opened` 이고 `cancel` 이 0회다. SQL 조건은 TC-open-to-unlock-042 가 같은 픽스처로 본다.
+- 전제: 배포 시각 D = C + 30일. 구매 여섯. (a) luck-deep 결제 확인 C·열람 없음·`amount` 100(테스트 결제와 같은 꼴), (b) match-deep 결제 확인 D - 1시간·열람 없음·`amount` 9900(실구매와 같은 꼴), (c) 결제 확인 전, (d) 결제 확인 C·`openedAt` = C + 1시간, (e) 결제 확인 D + 1분·열람 없음, (h) luck-deep 결제 확인 정확히 D·열람 없음.
+- 동작: `backfillOpenedAt(D, { store })` 를 부르고 한 번 더 부른다. 이어 (b) 에 문의 접수 시각 D + 1시간, 시계 D + 2시간으로 `runRefund` 를 부른다(배포 뒤 문의이고 결제 확인 뒤 168시간 안이라 열람 시각 말고는 거절할 까닭이 없다).
+- 관측 결과: 첫 호출이 `{ updated: 2 }` 이고 (a)·(b) 의 `openedAt` 이 D 다(테스트 결제와 실구매를 가르지 않는다). (c)·(d)·(e)·(h) 는 모든 칸이 그대로다. (h) 는 ADR-0003 2절 배포 순서 4 의 `paid_at < D` 조건대로 채우지 않는다(ADR-0003 N절). 두 번째 호출이 `{ updated: 0 }` 이다. 환불은 `rejected` 이고 `decision.reason` 이 `opened`, `decision.openedAt` 이 D 이며 `cancel` 이 0회이고 (b) 의 `snapshot` 이 환불 실행 전과 같다. SQL 조건은 TC-open-to-unlock-042 가 같은 픽스처로 본다.
 
 ### TC-open-to-unlock-025 미열람 비율 계산이 AC 픽스처에서 분모 20·미열람 3·15%·판정함을 낸다
 verifies: AC-open-to-unlock-019; oracle: integration
 
-- 전제: 측정 시각 M = `2026-12-01T00:00:00+09:00`. `PurchaseTimes` 21행. 결제 확인 뒤 168시간 안에 연 17행, 열지 않은 1행, 열지 않고 환불된 1행, 결제 확인 + 200시간에 연 1행(이 넷의 결제 확인 시각은 M - 168시간보다 앞선다), 결제 확인 시각이 M - 100시간인 1행.
-- 동작: `computeUnopenedRate(rows, M)` 과 `formatUnopenedRate` 를 부른다. 이어 168시간 안에 연 행 하나를 빼고 다시 부른다.
-- 관측 결과: 첫 결과가 `denominator` 20, `unopened` 3, `ratePercent` 15, `verdict` `judged` 이고 출력에 `판정함` 이 있다. 두 번째 결과는 `denominator` 19, `unopened` 3, `ratePercent` 15.79, `verdict` `not_judged` 이고 출력에 비율과 `판정 안 함` 이 있다. `MIN_DENOMINATOR` 가 20, `UNOPENED_WINDOW_MS` 가 604800000 이다. 출력 마지막 줄이 `JSON.parse` 로 읽히는 한 줄이다.
+- 전제: 배포 시각 D = `2026-11-01T10:00:00+09:00`(C - 1일), 측정 시각 M = `2026-12-01T00:00:00+09:00`. `PurchaseTimes` 23행. D 뒤에 결제가 확인된 행(결제 확인 시각 C 부근, 모두 M - 168시간보다 앞선다): 결제 확인 뒤 168시간 안에 연 17행, 열지 않은 1행, 열지 않고 환불된 1행, 결제 확인 + 200시간에 연 1행. 결제 확인 시각이 M - 100시간인 1행. D 전에 결제가 확인돼 `openedAt` = D 로 채워진 2행: 결제 확인 D - 3일(168시간 안에 채워짐) 1행, 결제 확인 D - 10일(168시간이 지난 뒤 채워짐) 1행.
+- 동작: `computeUnopenedRate(rows, M, D)` 와 `formatUnopenedRate` 를 부른다. 이어 D 뒤 168시간 안에 연 행 하나를 빼고 다시 부른다.
+- 관측 결과: 첫 결과가 `denominator` 20, `unopened` 3, `ratePercent` 15, `verdict` `judged` 이고 `deployedAt`·`measuredAt` 이 넣은 D·M 이다. D 전 2행은 분모와 미열람 어디에도 들지 않는다(들면 분모 22 나 미열람 4 가 나온다). 출력 첫 줄에 D 와 M 이 `+09:00` 꼴로 있고 출력에 `판정함` 이 있다. 두 번째 결과는 `denominator` 19, `unopened` 3, `ratePercent` 15.79, `verdict` `not_judged` 이고 출력에 비율과 `판정 안 함` 이 있다. `MIN_DENOMINATOR` 가 20, `UNOPENED_WINDOW_MS` 가 604800000 이다. 출력 마지막 줄이 `JSON.parse` 로 읽히는 한 줄이다.
 
 ### TC-open-to-unlock-026 미열람 비율의 168시간 경계는 정각을 안으로 센다
 verifies: AC-open-to-unlock-019; oracle: integration
 
-- 전제: 측정 시각 M. 결제 확인 시각이 정확히 M - 168시간인 행 하나, M - 168시간 + 1밀리초인 행 하나. 결제 확인 + 정확히 168시간에 연 행 하나와 + 168시간 1밀리초에 연 행 하나(둘 다 결제 확인 M - 200시간). luck-deep·match-deep 밖 상품은 `PurchaseTimes.product` 타입이 막으므로 넣지 않는다. 분모가 없는 행 집합 하나.
-- 동작: 각 집합에 `computeUnopenedRate` 를 부른다.
-- 관측 결과: M - 168시간 행은 분모에 들고 + 1밀리초 행은 들지 않는다. 정각에 연 행은 미열람이 아니고 1밀리초 뒤에 연 행은 미열람이다(용어집 refund_window 의 정각 포함과 같은 경계). 분모 0 이면 `ratePercent` 가 null 이고 `verdict` 가 `not_judged` 다.
+- 전제: TC-open-to-unlock-025 의 D·M. 결제 확인 시각이 정확히 M - 168시간인 행 하나, M - 168시간 + 1밀리초인 행 하나. 결제 확인 + 정확히 168시간에 연 행 하나와 + 168시간 1밀리초에 연 행 하나(둘 다 결제 확인 M - 200시간). 결제 확인 시각이 정확히 D 인 열지 않은 행 하나와 D + 1밀리초인 열지 않은 행 하나. 결제 확인 시각이 null 인 행 하나. luck-deep·match-deep 밖 상품은 `PurchaseTimes.product` 타입이 막으므로 넣지 않는다. 분모가 없는 행 집합 하나.
+- 동작: 경계마다 그 행만 담은 집합으로 `computeUnopenedRate(rows, M, D)` 를 부른다.
+- 관측 결과: M - 168시간 행은 분모에 들고 + 1밀리초 행은 들지 않는다. 정각에 연 행은 미열람이 아니고 1밀리초 뒤에 연 행은 미열람이다(용어집 refund_window 의 정각 포함과 같은 경계). 결제 확인 시각이 정확히 D 인 행은 분모에 들지 않고 D + 1밀리초 행은 분모와 미열람에 든다(ADR-0003 6절 `paymentConfirmedAt > deployedAt`, N절). 결제 확인 시각이 null 인 행은 분모에 들지 않는다. 분모 0 이면 `ratePercent` 가 null 이고 `verdict` 가 `not_judged` 다.
 
 ### TC-open-to-unlock-027 약관 절은 세 문장을 담는다
 verifies: AC-open-to-unlock-020; oracle: widget
@@ -256,47 +256,47 @@ verifies: AC-open-to-unlock-020; oracle: device_manual
 - 동작: 사람이 운영 도메인의 환불 정책 페이지(`apps/web/app/[locale]/legal/[slug]/page.tsx` 의 환불 정책 slug, `ko`)를 브라우저로 연다.
 - 관측 결과: 기존 환불 조항 뒤에 "유료 리포트 열어보기와 환불" 절이 있고 약관 문장 1·2·3 이 모두 보인다. 서명(SGN)에 페이지 URL, 확인 시각, 배포 커밋을 적는다.
 
-### TC-open-to-unlock-029 첫 실결제 체크리스트가 세 항목을 담고 모두 실결제 전에 확인됐다
+### TC-open-to-unlock-029 열어보기 배포 체크리스트가 개정 약관·지침 대조 두 항목을 담고 배포 시각에 둘 다 확인됐다
 verifies: AC-open-to-unlock-021; oracle: device_manual
 
-- 전제: 운영 첫 실결제 시점이다.
-- 동작: 사람이 payment-launch TASK-6 체크리스트를 연다.
-- 관측 결과: 열어보기 단계 운영 배포(ADR-0003 2절 3 채우기 스크립트의 바꾼 행 수를 근거로 적음), 개정 약관 운영 배포, 지침 대조 완료 항목이 있고 셋 모두 확인됨이며 항목마다 확인 시각 칸이 있고 그 시각이 운영 첫 실결제 시각보다 앞선다. 서명에 체크리스트 위치와 세 확인 시각과 첫 실결제 시각을 적는다.
+- 전제: 열어보기 단계가 운영에 배포됐다(ADR-0003 2절 배포 순서 5 가 끝남).
+- 동작: 사람이 이 에픽의 배포 체크리스트(ADR-0003 2절·6절, Source `.planning/epics/open-to-unlock/deploy-checklist.md`. 경로는 S4a 가 맞춘 위치)를 연다.
+- 관측 결과: 열어보기 단계 운영 배포 항목에 배포 시각 D 와 채우기 스크립트의 바꾼 행 수와 새 코드가 선 시각이 있다. 개정 약관 운영 배포 항목과 지침 대조 완료 항목이 있고 둘 다 상태가 확인됨이며 확인 시각이 오프셋이 붙은 ISO 8601 이다. 지침 대조 완료의 확인 시각은 D 보다 앞서고 개정 약관 운영 배포의 확인 시각은 D 보다 늦지 않다. 대조 미충족 요건의 보강안 준비 항목은 TC-open-to-unlock-039 가 본다. 서명에 체크리스트 위치, D, 두 확인 시각을 적는다.
 
-### TC-open-to-unlock-030 지침 대조 기록이 조항·요건별 판정·실결제 전 날짜를 담는다
+### TC-open-to-unlock-030 지침 대조 기록이 조항·요건별 판정·열어보기 단계 운영 배포 전 날짜를 담는다
 verifies: AC-open-to-unlock-022; oracle: device_manual
 
-- 전제: 운영 첫 실결제 시점이다.
-- 동작: 사람이 지침 대조 기록을 연다.
-- 관측 결과: 대조한 공정위 디지털 콘텐츠 청약철회 지침 조항, 고지 요건 판정, 시험 사용 요건 판정(각각 충족·미충족), 운영 첫 실결제보다 앞선 대조 날짜가 있다. 서명에 기록 위치와 대조 날짜를 적는다.
+- 전제: 열어보기 단계가 운영에 배포됐다. 배포 시각 D 는 TC-open-to-unlock-029 의 체크리스트 값이다.
+- 동작: 사람이 체크리스트 지침 대조 완료 항목의 근거 칸이 가리키는 지침 대조 기록을 연다.
+- 관측 결과: 대조한 공정위 디지털 콘텐츠 청약철회 지침 조항, 고지 요건 판정, 시험 사용 요건 판정(각각 충족·미충족), 대조 날짜가 있고 대조 날짜가 D 보다 앞선다(날짜만 적혔으면 D 의 KST 날짜보다 이르거나 같고, 같은 날이면 체크리스트의 지침 대조 완료 확인 시각이 D 보다 앞선다). 서명에 기록 위치, 대조 날짜, D 를 적는다.
 
 ### TC-open-to-unlock-031 월 측정 시각(1일 00:00 KST)으로 미열람 비율 도구가 정의대로 돈다
 verifies: AC-open-to-unlock-023; oracle: integration
 
-- 전제: 분모 25·미열람 5(20%)인 행 집합과 분모 25·미열람 6(24%)인 행 집합. 측정 시각 문자열 `2026-12-01T00:00:00+09:00`. 실행 환경 시간대 UTC.
-- 동작: 측정 시각 문자열을 운영 도구와 같은 `parseIsoWithOffset` 으로 읽어 `computeUnopenedRate` 와 `formatUnopenedRate` 를 부른다. `parseIsoWithOffset('2026-12-01T00:00:00')`(오프셋 없음)도 부른다.
-- 관측 결과: `measuredAt` 이 `2026-11-30T15:00:00Z` 다. 앞 집합은 `ratePercent` 20·`judged`, 뒤 집합은 24·`judged` 다. 사람이 20% 이하 여부를 읽을 수 있게 출력에 비율과 분모가 있다. 오프셋 없는 값은 `IsoOffsetError` 를 던지고 그 `raw` 가 넣은 문자열이다. 이 TC 는 도구가 맞는지만 보고 운영 값은 TC-open-to-unlock-032 가 본다.
+- 전제: 배포 시각 문자열 `2026-11-01T10:00:00+09:00`, 측정 시각 문자열 `2026-12-01T00:00:00+09:00`. D 뒤에 결제가 확인된 분모 25·미열람 5(20%)인 행 집합과 분모 25·미열람 6(24%)인 행 집합. 두 집합 모두에 D 전에 결제가 확인되고 `openedAt` = D 인 행 3개(그 가운데 2개는 결제 확인 뒤 168시간이 지난 뒤 채워진 것)를 더한다. 실행 환경 시간대 UTC.
+- 동작: 두 시각 문자열을 운영 도구와 같은 `parseIsoWithOffset` 으로 읽어 `computeUnopenedRate(rows, measuredAt, deployedAt)` 와 `formatUnopenedRate` 를 부른다. `parseIsoWithOffset('2026-12-01T00:00:00')`(오프셋 없음)도 부른다.
+- 관측 결과: `measuredAt` 이 `2026-11-30T15:00:00Z`, `deployedAt` 이 `2026-11-01T01:00:00Z` 다. 앞 집합은 분모 25·`ratePercent` 20·`judged`, 뒤 집합은 분모 25·24·`judged` 다(D 전 행이 들지 않는다). 출력 첫 줄에 배포 시각과 측정 시각이 넣은 값 그대로(`+09:00` 꼴) 있어 사람이 체크리스트의 D 와 견줄 수 있고, 20% 이하 여부를 읽을 수 있게 출력에 비율과 분모가 있다. 오프셋 없는 값은 `IsoOffsetError` 를 던지고 그 `raw` 가 넣은 문자열이다. 이 TC 는 도구가 맞는지만 보고 운영 값은 TC-open-to-unlock-032 가 본다.
 
-### TC-open-to-unlock-032 운영 첫 실결제 뒤 매달 미열람 비율이 20% 이하다
+### TC-open-to-unlock-032 열어보기 단계 운영 배포 뒤 매달 미열람 비율이 20% 이하다
 verifies: AC-open-to-unlock-023; oracle: device_manual
 
-- 전제: 운영 첫 실결제 뒤 첫 달 1일이 지났다.
-- 동작: 사람이 운영자 터미널에서 `apps/web/scripts/ops/unopened-rate.ts --measured-at <그 달 1일 00:00+09:00>` 을 실행한다.
-- 관측 결과: 분모 20건 이상인 달의 비율이 20% 이하다. 분모 20건 미만이면 판정 안 함으로 적는다. 서명에 측정 시각, 분모, 미열람 수, 비율, 판정을 적는다.
+- 전제: 열어보기 단계 운영 배포 시각 D 뒤 첫 달 1일이 지났다. D 는 체크리스트(TC-open-to-unlock-029)에 마지막으로 적은 값이다.
+- 동작: 사람이 운영자 터미널에서 `apps/web/scripts/ops/unopened-rate.ts --deployed-at <D> --measured-at <그 달 1일 00:00+09:00>` 을 실행한다.
+- 관측 결과: 출력 첫 줄의 배포 시각이 체크리스트의 D 와 같다. 분모 20건 이상인 달의 비율이 20% 이하다. 분모 20건 미만이면 판정 안 함으로 적는다. 서명에 D, 측정 시각, 분모, 미열람 수, 비율, 판정을 적는다.
 
 ### TC-open-to-unlock-033 열람 뒤 환불 대조 계산이 열람 뒤 환불된 결제만 센다
 verifies: AC-open-to-unlock-025; oracle: integration
 
-- 전제: `PurchaseTimes` 다섯 행. 열람 뒤 환불(`refundedAt` > `openedAt`) 1행, 환불 뒤 열람 기록(`openedAt` > `refundedAt`) 1행, 열람만 1행, 환불만 1행, 처리 중 표시만 있고 환불 시각이 빈 1행.
-- 동작: `countRefundedAfterOpen(rows)` 를 부르고, 열람 뒤 환불 행을 뺀 집합에도 부른다.
-- 관측 결과: 첫 결과가 `{ refundedAfterOpen: 1, claimedWithoutRefund: 1 }` 이고 두 번째가 `{ refundedAfterOpen: 0, claimedWithoutRefund: 1 }` 이다.
+- 전제: TC-open-to-unlock-025 의 D. `PurchaseTimes` 일곱 행. D 뒤에 결제가 확인된 다섯 행: 열람 뒤 환불(`refundedAt` > `openedAt`) 1행, 환불 뒤 열람 기록(`openedAt` > `refundedAt`) 1행, 열람만 1행, 환불만 1행, 처리 중 표시만 있고 환불 시각이 빈 1행. D 전에 결제가 확인된 두 행: 열람 뒤 환불 1행, 처리 중 표시만 있고 환불 시각이 빈 1행.
+- 동작: `countRefundedAfterOpen(rows, D)` 와 `formatRefundAfterOpen` 을 부르고, D 뒤의 열람 뒤 환불 행을 뺀 집합에도 부른다.
+- 관측 결과: 첫 결과가 `{ deployedAt: D, refundedAfterOpen: 1, claimedWithoutRefund: 2 }` 이고 두 번째가 `{ deployedAt: D, refundedAfterOpen: 0, claimedWithoutRefund: 2 }` 다. D 전의 열람 뒤 환불 행은 세지 않고 처리 중만 있는 행은 D 와 상관없이 센다(ADR-0003 6절). 출력 첫 줄에 D 가 `+09:00` 꼴로 있고 마지막 줄이 `JSON.parse` 로 읽히는 한 줄이다.
 
-### TC-open-to-unlock-034 운영 첫 실결제 뒤 매달 열람 뒤 환불된 결제가 0건이다
+### TC-open-to-unlock-034 열어보기 단계 운영 배포 뒤 매달 열람 뒤 환불된 결제가 0건이다
 verifies: AC-open-to-unlock-025; oracle: device_manual
 
-- 전제: 운영 첫 실결제 뒤 첫 달이 지났다.
-- 동작: 사람이 운영자 터미널에서 `apps/web/scripts/ops/refunded-after-open.ts` 를 실행한다.
-- 관측 결과: 열람 뒤 환불 수가 0 이다. 서명에 실행 시각, 두 수(열람 뒤 환불, 처리 중만 있는 행)를 적는다.
+- 전제: 열어보기 단계 운영 배포 시각 D 뒤 첫 달이 지났다. D 는 체크리스트(TC-open-to-unlock-029)에 마지막으로 적은 값이다.
+- 동작: 사람이 운영자 터미널에서 `apps/web/scripts/ops/refunded-after-open.ts --deployed-at <D>` 를 실행한다.
+- 관측 결과: 출력 첫 줄의 배포 시각이 체크리스트의 D 와 같고 열람 뒤 환불 수가 0 이다. 서명에 D, 실행 시각, 두 수(열람 뒤 환불, 처리 중만 있는 행)를 적는다.
 
 ### TC-open-to-unlock-035 문의가 168시간 안이면 스크립트를 200시간에 실행해도 환불된다
 verifies: AC-open-to-unlock-027; oracle: integration
@@ -326,19 +326,26 @@ verifies: AC-open-to-unlock-028; oracle: integration
 - 동작: `runRefund` 를 부른다. 별도로 `claimRefund` 를 먼저 잡은 구매에 `markOpened` 를 부른다.
 - 관측 결과: `runRefund` 가 `rejected`·`opened` 이고 `cancel` 이 0회이며 `refundClaimedAt` 이 null 이다. `claimRefund` 를 먼저 잡은 구매의 `markOpened` 는 `{ result: 'not_openable', reason: 'refund_in_progress' }` 이고 `openedAt` 이 null 이다. 어느 쪽이든 한 구매에 열람 시각과 환불 처리 중 표시가 함께 서지 않는다.
 
-### TC-open-to-unlock-039 지침 대조가 미충족이면 체크리스트가 보강안 운영 배포 항목으로 실결제를 막는다
+### TC-open-to-unlock-039 지침 대조가 미충족이면 보강안 준비가 확인되기 전에 열어보기 단계가 운영에 나가지 않는다
 verifies: AC-open-to-unlock-029; oracle: device_manual
 
-- 전제: 운영 첫 실결제 시점, 또는 지침 대조 기록이 확정된 시점이다.
-- 동작: 사람이 지침 대조 기록과 payment-launch TASK-6 체크리스트를 함께 연다.
-- 관측 결과: 대조 기록에 미충족 요건이 있으면 체크리스트에 그 요건의 보강안 운영 배포 항목이 있고, 운영 첫 실결제가 있었다면 그 시각이 그 항목의 확인 시각보다 뒤다. 두 요건이 모두 충족이면 그 항목이 해당 없음으로 적혀 있다. 서명에 대조 판정과 항목 상태와 시각을 적는다.
+- 전제: 지침 대조 기록이 확정됐다. 열어보기 단계가 운영에 배포됐을 수도 아닐 수도 있다.
+- 동작: 사람이 지침 대조 기록과 이 에픽의 배포 체크리스트(TC-open-to-unlock-029 와 같은 문서)를 함께 연다.
+- 관측 결과: 대조 기록에 고지 요건이나 시험 사용 요건이 미충족으로 적혀 있으면 체크리스트에 대조 미충족 요건의 보강안 준비 항목이 있고 근거 칸이 그 요건을 메우는 CR 이나 새 에픽을 가리킨다. 열어보기 단계 운영 배포 항목에 D 가 적혀 있으면 D 가 보강안 준비 항목의 확인 시각보다 뒤다. 보강안 준비 항목이 확인됨이 아니면 열어보기 단계 운영 배포 항목도 확인됨이 아니다. 두 요건이 모두 충족이면 보강안 준비 항목이 해당 없음으로 적혀 있다. 서명에 대조 판정, 항목 상태, 확인 시각, D(있으면)를 적는다.
 
 ### TC-open-to-unlock-042 SQL 저장소의 조건부 갱신이 열람·환불 처리 중·채우기 조건대로 행을 바꾼다
 verifies: AC-open-to-unlock-007, AC-open-to-unlock-018, AC-open-to-unlock-028; oracle: integration
 
-- 전제: 같은 동작과 관측을 두 구현에 차례로 돈다. (가) 기존 시험 대역 `sqliteD1()`(`apps/web/lib/__tests__/sqliteD1.ts`. migrations 를 모두 적용한 메모리 SQLite)의 `prepare` 를 감싸 쓰기 문장을 기록하는 `D1Database` 로 `createD1PurchaseStore(db)` 를 만든다. (나) 임시 디렉터리로 `createFilePurchaseStore(dir)` 를 만든다. 행은 TC-open-to-unlock-024 의 다섯 구매와 열기 전 구매 셋(p1·p2·p3)이고 결제 확인은 `settled = 1`·`paid_at` 으로 둔다.
-- 동작: (1) p1 에 `Promise.all` 로 `markOpened(p1, T)`·`markOpened(p1, T + 1ms)` 를 부르고 `findById(p1)` 을 두 번 읽는다. (2) p2 에 `claimRefund(p2, T)` 뒤 `markOpened(p2, T + 1분)` 을 부르고, 다시 `claimRefund(p2, T + 2분)` 을 부른다. (3) p3 에 `markOpened(p3, T)` 뒤 `claimRefund(p3, T + 1분)` 을 부른다. (4) `backfillOpenedAt(D)` 를 두 번 부른다. (5) `completeRefund`·`releaseRefundClaim` 을 각각 처리 중 표시를 잡은 행에 부른다.
-- 관측 결과: (1) 결과가 `opened` 하나와 `already_opened` 하나이고 두 `openedAt` 과 두 번 읽은 값이 같다. (2) `markOpened` 가 `not_openable`·`refund_in_progress`, 두 번째 `claimRefund` 가 `claim_in_progress` 이고 p2 의 `openedAt` 이 null 이다. (3) `claimRefund` 가 `opened` 이고 p3 의 `refundClaimedAt` 이 null 이다. (4) TC-open-to-unlock-024 와 같이 첫 호출 `{ updated: 2 }`, 두 번째 `{ updated: 0 }` 이고 (c)·(d)·(e) 가 그대로다. (5) `completeRefund` 뒤 `refundedAt`·`refundInquiryAt` 이 채워지고 `refundClaimedAt` 이 남는다. `releaseRefundClaim` 뒤 `refundClaimedAt` 만 null 이 된다. (가) 의 감싼 `prepare` 기록에서 `markOpened`·`claimRefund`·`backfillOpenedAt` 이 쓰기 문장을 한 번씩만 친다. (가)·(나) 의 결과와 행 상태가 같다.
+- 전제: 같은 동작과 관측을 두 구현에 차례로 돈다. (가) 기존 시험 대역 `sqliteD1()`(`apps/web/lib/__tests__/sqliteD1.ts`. migrations 를 모두 적용한 메모리 SQLite)의 `prepare` 를 감싸 쓰기 문장을 기록하는 `D1Database` 로 `createD1PurchaseStore(db)` 를 만든다. (나) 임시 디렉터리로 `createFilePurchaseStore(dir)` 를 만든다. 행은 TC-open-to-unlock-024 의 여섯 구매(배포 시각 D = C + 30일)와 열기 전 구매 넷(p1·p2·p3·p4)이고 결제 확인은 `settled = 1`·`paid_at` 으로 둔다. p1~p4 는 luck-deep, 결제 확인 D + 1일(배포 뒤 결제라 채우기 대상이 아니다)이고 동작의 기준 시각 T 는 D + 2일이다. (가) 에만 두 행을 더 넣는다. (f) 결제 확인 C·열람 없음이고 상품 칸이 luck-deep·match-deep 밖인 행(상품 칸 이름은 ADR-0003 2절의 가정 `product_id` 를 TASK-0a 가 맞춘 이름), (g) 6 단계에서만 쓰는 따로 된 `sqliteD1()` 에 `paid_at` 을 `+09:00` 오프셋 문자열로 둔 luck-deep 결제 확인·열람 없음 행 하나(그 DB 의 유일한 행).
+- 동작: (1) p1 에 `Promise.all` 로 `markOpened(p1, T)`·`markOpened(p1, T + 1ms)` 를 부르고 `findById(p1)` 을 두 번 읽는다. (2) p2 에 `claimRefund(p2, T)` 뒤 `markOpened(p2, T + 1분)` 을 부르고, 다시 `claimRefund(p2, T + 2분)` 을 부른다. (3) p3 에 `markOpened(p3, T)` 뒤 `claimRefund(p3, T + 1분)` 을 부른다. (4) `backfillOpenedAt(D)` 를 두 번 부른다. (5) 처리 중 표시가 선 p2 에 `completeRefund(p2, T + 3분, T - 1시간)` 을 부른다. p4 에 `claimRefund(p4, T + 3분)` 뒤 `releaseRefundClaim(p4)` 를 부르고 이어 `markOpened(p4, T + 4분)` 을 부른다. (6) (가) 에서만, 배포 시각 D' 를 `2026-12-02T01:00:00Z` 로 두고 (g) 의 `paid_at` 을 `2026-12-02T09:30:00+09:00`(D' 30분 앞, 문자열로 견주면 D' 보다 뒤)으로 둔 DB 에 `backfillOpenedAt(D')` 를 부른다.
+- 관측 결과: (1) 결과가 `opened` 하나와 `already_opened` 하나이고 두 `openedAt` 과 두 번 읽은 값이 같다. (2) `markOpened` 가 `not_openable`·`refund_in_progress`, 두 번째 `claimRefund` 가 `claim_in_progress` 이고 p2 의 `openedAt` 이 null 이다. (3) `claimRefund` 가 `opened` 이고 p3 의 `refundClaimedAt` 이 null 이다. (4) TC-open-to-unlock-024 와 같이 첫 호출 `{ updated: 2 }`(a·b), 두 번째 `{ updated: 0 }` 이고 (c)·(d)·(e)·(h) 가 그대로다. p1~p4 도 그대로다(p1·p3 의 `openedAt` 은 (1)·(3) 의 값, p2·p4 의 `openedAt` 은 null). (가) 의 (f) 도 그대로다. (5) p2 의 `refundedAt` 이 T + 3분, `refundInquiryAt` 이 T - 1시간이고 `refundClaimedAt` 이 T 로 남으며 `openedAt` 이 null 이다. p4 는 `releaseRefundClaim` 뒤 `refundClaimedAt` 만 null 이 되고 다른 칸은 그대로이며, 이어 부른 `markOpened` 가 `opened` 이고 `openedAt` 이 T + 4분이다(처리 중 표시를 푼 구매는 다시 열 수 있다). (6) `{ updated: 1 }` 이고 (g) 의 `openedAt` 이 D' 다(시각 비교가 문자열이 아니라 `julianday` 로 됨, ADR-0001 리스크 표). (가) 의 감싼 `prepare` 기록에서 `markOpened`·`claimRefund`·`backfillOpenedAt` 이 쓰기 문장을 한 번씩만 친다. (가) 에서 `select opened_at, refund_claimed_at, refunded_at, refund_inquiry_at from purchases` 로 읽은 새로 쓴 시각 문자열이 모두 `Date.prototype.toISOString()` 꼴(UTC `Z`)이다(ADR-0001 2절). (가)·(나) 의 결과와 행 상태가 같다((f)·(g)·원문 문자열 확인은 (가) 만).
+
+### TC-open-to-unlock-043 환불 전제 밖의 구매(결제 확인 전·환불됨·없음)는 취소 요청 없이 입력 오류로 끝난다
+verifies: AC-open-to-unlock-014; oracle: integration
+
+- 전제: 결제 확인 전 구매(`paymentConfirmedAt` = null), 환불된 구매(`refundedAt` = C + 5시간), 저장소에 없는 구매 id. 문의 접수 시각 C + 10시간, 시계 C + 11시간. 호출을 세는 `PaymentCanceller` 스텁.
+- 동작: 셋 각각에 실행 전 `snapshot` 을 떠 두고 `runRefund` 를 부른다. 앞의 둘에는 `decideRefund` 도 부른다.
+- 관측 결과: `outcome` 이 `error` 이고 `code` 가 차례로 `not_confirmed`·`already_refunded`·`not_found` 이며 `exitCodeOf` 가 1 이다. `decideRefund` 는 같은 `code` 의 `RefundInputError` 를 던진다. `cancel` 이 0회이고 `snapshot` 이 실행 전과 같다. AC-open-to-unlock-014 의 "열람 시각이 없는 구매" 전제가 결제 확인·환불 안 됨까지 갖춰야 취소가 나간다는 것을 경계 밖에서 본다(ADR-0002 2절 판정 1).
 
 ## 3. 비기능 검증
 
@@ -379,23 +386,33 @@ verifies: NFR-open-to-unlock-04, AC-open-to-unlock-026; oracle: integration
 
 ## N. Notes
 
-1. 이번 판에서 ADR 갱신을 따라 고친 것: 경로 머리를 `src/` 에서 `apps/web/` 로 옮겼다. 서버 액션·결제 복귀 경로 호출을 `GuardedRoute.module`·`exportName` 과 6절의 `unlockReport`·`confirmPayment`·`GET` 시그니처로 적었다(옛 N절 1). 페이지·opengraph 의 `params: Promise<…>` 꼴(옛 N절 2), 문구 prop `OPEN_STEP_MESSAGES_KO`·`OPEN_STEP_TERMS_MESSAGES_KO`(옛 N절 3), pg-mem 위 `createSqlPurchaseStore` 로 SQL 조건을 보는 TC-open-to-unlock-042(옛 N절 4), `report-content-source` 모듈 대체 픽스처(옛 N절 5), `ratePercent` 반올림 15.79(옛 N절 8), `parseIsoWithOffset`(TC-open-to-unlock-031), 태그 대신 경로로 가르는 인수 테스트 선택(ADR-0003 7절)을 반영했다. TC-open-to-unlock-040·041 번호는 바꾸지 않고 새 TC 를 042 로 더했다.
-2. `unlockReport(_prev, formData)` 의 `FormData` 필드 이름이 ADR-0001 6절에 없다. TC-open-to-unlock-016 은 반환값에 본문이 없고 `loadReportSections` 가 불리지 않는지를 보므로 필드가 틀려도 거짓 실패는 없지만, 픽스처 구매를 가리키지 못하면 그 경로의 시험이 얕아진다. TASK-0b 는 기존 `unlockReport` 테스트의 입력 꼴을 따르고 없으면 엔지니어 트랙에 묻는다(design-qa-02 후보).
-3. `confirmPayment` 는 결제 대행사 확인을 부를 수 있으나 그 포트가 6절에 없다. TC-open-to-unlock-016 은 전역 `fetch` 를 막아 외부 호출을 끊고 반환값만 본다. 기존 결제 클라이언트가 `fetch` 밖의 길(SDK 소켓 등)로 나가면 TASK-0b 가 그 모듈을 대체해야 한다.
+1. 이번 판에서 ADR 갱신을 따라 고친 것: 경로 머리를 `src/` 에서 `apps/web/` 로 옮겼다. 서버 액션·결제 복귀 경로 호출을 `GuardedRoute.module`·`exportName` 과 6절의 `unlockReport`·`confirmPayment`·`GET` 시그니처로 적었다(옛 N절 1). 페이지·opengraph 의 `params: Promise<…>` 꼴(옛 N절 2), 문구 prop `OPEN_STEP_MESSAGES_KO`·`OPEN_STEP_TERMS_MESSAGES_KO`(옛 N절 3), SQL 조건을 보는 TC-open-to-unlock-042(옛 N절 4. 처음에는 pg-mem 위 `createSqlPurchaseStore` 였고 N절 4 대로 `sqliteD1()` 위 `createD1PurchaseStore` 와 `createFilePurchaseStore` 로 바뀌었다), `report-content-source` 모듈 대체 픽스처(옛 N절 5), `ratePercent` 반올림 15.79(옛 N절 8), `parseIsoWithOffset`(TC-open-to-unlock-031), 태그 대신 경로로 가르는 인수 테스트 선택(ADR-0003 7절)을 반영했다. TC-open-to-unlock-040·041 번호는 바꾸지 않고 새 TC 를 042 로 더했다.
+2. `unlockReport(_prev, formData)` 의 `FormData` 필드 이름이 ADR-0001 6절에 없다. ADR-0001 N절(2026-10-11 22:40 반복)이 이 요청을 받아 S4a TASK-0a 가 기존 `unlockReport` 테스트의 입력 꼴을 읽어 그 N절에 적기로 했다. TASK-0b 는 그 줄을 그대로 쓴다. TC-open-to-unlock-016 은 반환값에 본문이 없고 `loadReportSections` 가 불리지 않는지를 보므로 필드가 틀려도 거짓 실패는 없지만, 픽스처 구매를 가리키지 못하면 그 경로의 시험이 얕아진다.
+3. `confirmPayment` 는 결제 대행사 확인을 부를 수 있으나 그 포트가 6절에 없다. 2와 같이 TASK-0a 가 결제 확인 모듈 경로를 ADR-0001 N절에 적는다. 그때까지 TC-open-to-unlock-016 은 전역 `fetch` 를 막아 외부 호출을 끊고 반환값만 본다. 기존 결제 클라이언트가 `fetch` 밖의 길(SDK 소켓 등)로 나가면 TASK-0b 가 TASK-0a 가 적은 그 모듈을 대체한다.
 4. 2026-10-11 ADR-0001 이 운영 DB 를 D1(SQLite)로 바로잡아 TC-open-to-unlock-042 의 시험 DB 를 pg-mem 에서 기존 `sqliteD1()` 로 바꾸고 로컬 파일 저장소 구현도 같은 TC 로 돌리게 했다. `sqliteD1()` 도 한 프로세스 안에서 문장이 차례로 돌아 TC-open-to-unlock-042 는 SQL 조건과 반환 행을 보고, 동시 요청 원자성은 갱신 한 문장이라는 구조(ADR-0001 2절)에 기댄다.
 5. 페이지 기본 export 를 `react-dom/server` 로 HTML 로 만드는 일은 페이지 안에 다른 async 서버 컴포넌트가 있으면 스트리밍 렌더(`renderToReadableStream`)가 필요할 수 있다. 어느 것을 쓰든 TC 의 관측(HTML 문자열)은 같다.
-6. device_manual TC 가운데 TC-open-to-unlock-032·034 는 운영 첫 실결제 뒤 한 달이 지나야 서명할 수 있다. AC-open-to-unlock-023·025 의 상위 NFR 우선순위가 각각 should·must 이고 AC-open-to-unlock-025 는 must 라 S5 출구(must AC 전부 pass 또는 면제)와 때가 맞지 않는다. TC-open-to-unlock-029·030·039 도 운영 첫 실결제 시점의 문서라 S5 때 서명할 수 있는지는 운영 일정에 달렸다. PO 가 S5 에서 면제(WVR)로 둘지, 서명 시점을 따로 정할지 판단해야 한다(상류 확인 요청).
+6. device_manual TC 가운데 TC-open-to-unlock-032·034 는 열어보기 단계 운영 배포(D) 뒤 한 달이 지나야 서명할 수 있다. AC-open-to-unlock-023·025 의 상위 NFR 우선순위가 각각 should·must 이고 AC-open-to-unlock-025 는 must 라 S5 출구(must AC 전부 pass 또는 면제)와 때가 맞지 않는다. TC-open-to-unlock-028·029·030 도 열어보기 단계 운영 배포(ADR-0003 2절 배포 순서 5) 뒤에야 서명할 수 있어 S5 안에서 서명할 수 있는지는 운영 일정에 달렸다. TC-open-to-unlock-039 는 지침 대조 기록이 확정되면 배포 전에도 서명할 수 있다. PO 가 S5 에서 면제(WVR)로 둘지, 서명 시점을 따로 정할지 판단해야 한다(상류 확인 요청).
 7. Product `pipeline.yaml` 의 QA 소스 쓰기 범위에 `dart_test.yaml`·`flutter_test_config.dart` 가 들어 있다. 이 프로젝트 스택은 nextjs 라 맞지 않는다. 이 계획은 vitest 공유 설정 파일을 쓰지 않고 파일 머리 주석·`vi.mock`·`process.env.TZ` 로 환경을 정해 QA 범위 안에서 끝나게 했다. 그래도 범위 줄은 사람이 고쳐야 한다.
 8. AC-open-to-unlock-018 의 "테스트 결제 포함" 은 `PurchaseRecord` 에 테스트 결제 표시가 없어서 채우기가 결제를 가리지 않는다는 뜻으로 읽었다. TC-open-to-unlock-024 는 소액 결제를 하나 넣어 제외가 없음을 본다.
 9. 환불 스크립트 CLI 진입점 경로는 ADR-0002 N절대로 비어 있다. 이 계획은 `runRefund`·`formatRefundOutcome`·`exitCodeOf`·`parseInquiryAt` 으로 진입점의 몸체를 덮고 인자 해석 자체는 시험하지 않는다. 운영 스크립트 셋(`apps/web/scripts/ops/`)도 같은 이유로 몸체 함수만 시험한다.
-10. 구매자 아닌 사람의 접근 규칙은 PRD AC 가 없고 ADR-0001 N절이 확인을 S4a 앞으로 미뤘다. TC-open-to-unlock-017 은 `canView` 가 false 일 때 403·본문 없음·열람 시각 없음만 본다.
-11. ADR-0003 N절의 상류 확인 요청(채운 기록이 미열람 비율 분모·분자에 드는 문제)은 PRD 정의를 바꾸지 않는 한 TC-open-to-unlock-025·031 의 기대값에 닿지 않는다. PO 가 정의를 바꾸면 그 두 TC 와 TC-open-to-unlock-032 를 고친다.
+10. 구매자 아닌 사람의 접근 규칙은 PRD AC 가 없다. ADR-0001 2절·N절에 따르면 2026-10-11 확인이 끝났고 링크를 가진 사람은 누구나 본문 자리에 들어와 열어보기를 누를 수 있으며 사람이 그 규칙을 그대로 두기로 정했다. 그래서 이 계획은 구매자 아닌 사람을 막는 TC 를 두지 않는다. TC-open-to-unlock-017 은 `canView` 가 false 일 때 403·본문 없음·열람 시각 없음만 보고, `getReportAccess` 가 기존 페이지 판정과 같은지는 회귀 보존(5절)의 기존 페이지 테스트에 기댄다. ADR-0001 N절의 상류 확인 요청(사람 결정을 `questions.md` 에 남김)이 PRD 를 바꾸면 이 줄과 TC 를 다시 본다.
+11. 채운 기록이 미열람 비율 분모·분자에 드는 문제(옛 ADR-0003 N절 상류 확인 요청)는 Q-open-to-unlock-19 답("배포 뒤 결제만 센다")으로 닫혔다. TC-open-to-unlock-025·026·031·033 이 D 전 기록을 픽스처에 넣어 빠지는지 본다.
+12. 2026-10-11 S3 재실행(22:40) QA 반복 1: 직전 findings 는 없었다. 현재 ADR 과 맞춰 고친 것: TC-open-to-unlock-042 에 상품 거르기 행 (f) 와 오프셋 꼴 `paid_at` 의 `julianday` 비교 단계 (6), 새로 쓴 시각의 UTC `Z` 꼴 확인을 더했다(ADR-0001 2절·리스크 표, ADR-0003 2절 3). 환불 판정 1(결제 확인 전·환불됨·구매 없음)을 덮는 TC-open-to-unlock-043 을 더했다. TC-open-to-unlock-029 에 ADR-0003 의 넷째 체크리스트 항목이 TC-open-to-unlock-039 몫임을 적었다. N절 1·2·3·10 을 ADR-0001 N절의 최신 상태(D1·파일 두 구현, TASK-0a 가 채울 입력 꼴, 접근 규칙 확인 끝남)에 맞췄다.
+13. 2026-10-11 S3 재실행(22:40) QA 반복 2: 반복 1 findings(TC-open-to-unlock-042|design-engineer-02)를 고쳤다. ADR-0003 2절 3 의 채우기 조건은 `refund_claimed_at` 을 거르지 않아, p1~p3 의 결제 확인 시각을 정하지 않으면 처리 중인 p2 가 채워져 (4) 가 `{ updated: 3 }` 이 될 수 있었다. p1~p4 의 결제 확인을 D + 1일, 기준 시각 T 를 D + 2일로 정해 채우기 대상에서 빼고 (4) 에서 그대로인지 본다. (5) 는 처리 중 행이 p2 하나뿐이던 것을 p4 를 더해 `completeRefund`(p2)와 `releaseRefundClaim`(p4)을 따로 부르게 하고 기대값을 칸마다 적었다. 채우기가 처리 중·환불된 기존 행도 바꾸는 것은 ADR-0003 의 결정대로 두었다. 배포 전에는 처리 중 표시가 없고, 배포 전에 환불된 행은 `openedAt`(D)이 `refundedAt` 보다 뒤라 TC-open-to-unlock-033 의 열람 뒤 환불 수에 들지 않는다.
+14. 2026-10-12 S3 재실행 QA 반복 1: 직전 findings 는 없었다. 승인된 PRD(2026-10-11 결정, 기준점을 운영 첫 실결제에서 열어보기 단계 운영 배포 D 로 옮김)와 ADR-0003 갱신에 맞춰 고친 것: TC-open-to-unlock-029·030·039 를 payment-launch TASK-6 체크리스트에서 이 에픽의 배포 체크리스트(ADR-0003 2절)와 D 기준으로 바꿨다(AC-open-to-unlock-021·022·029). TC-open-to-unlock-032·034 의 전제와 명령에 `--deployed-at` 을 더했다(AC-open-to-unlock-023·025). TC-open-to-unlock-025·026·031·033 을 `computeUnopenedRate(rows, measuredAt, deployedAt)`·`countRefundedAfterOpen(rows, deployedAt)`·`formatRefundAfterOpen` 시그니처로 고치고 AC-open-to-unlock-019 의 D 전 기록 2건과 D 경계(`paymentConfirmedAt = D` 는 빠짐)를 넣었다. TC-open-to-unlock-024 에 테스트 결제와 실구매 꼴을 함께 두고 결제 확인이 정확히 D 인 행 (h) 를 더했으며, 채운 기록의 환불을 배포 뒤 문의·168시간 안으로 실행해 거절 까닭이 열람 시각뿐이게 했다(AC-open-to-unlock-018 끝 문장). TC-open-to-unlock-042 는 (h) 를 함께 본다. 옛 N절 11 은 Q-open-to-unlock-19 답으로 닫혀 고쳐 적었다. 12·13 의 "ADR-0003 2절 3" 은 당시 판의 번호이고 지금 판의 배포 순서 4(채우기)다.
 ```
 
 ## 3. UX Key 와 문구 상수의 출처
 
 공통 규칙이 말하는 "레지스트리의 Key 문자열" 과 "UXDR-0002 2절 표" 는 `.planning/epics/open-to-unlock/brief.md` 5절(5.1~5.5)에 원문이 옮겨져 있다. 테스트 상수는 그 절에서 읽는다.
 
+## 4. 테스트 계획 N절 2·3 이 TASK-0a 에 맡긴 값
+
+S4a 계획 세션이 2026-10-12 Source 를 읽어 미리 적는다. TASK-0a 가 PR 대응표에서 다시 확인하고 다르면 그 값을 따른다(`context/TASK-0a.md` 4절).
+
+- `unlockReport` 의 `FormData` 필드: `locale`·`productId`·`targetId`·`consent`(`"on"`). 픽스처 구매는 `productId` = 상품, `targetId` = subjectId 로 가리킨다. 함수 끝의 `revalidatePath` 때문에 `next/cache` 대체가 필요할 수 있다.
+- `confirmPayment` 의 결제 확인 모듈: `@/lib/purchase` 의 `paymentAdapter().confirm(...)`. 외부 호출이 `fetch` 밖으로 나가면 이 모듈을 대체한다.
+
 ## N. Notes
 
-_N/A_
+- 2026-10-12 재계획: 테스트 계획 새 판(TC-open-to-unlock-043 추가, TC-024·025·026·029·030·031·032·033·034·039·042 변경)으로 2절을 바꾸고 4절을 더했다.

@@ -3,11 +3,11 @@
 doc-type: task
 template-version: task/v1.0
 created: 2026-10-10
-last-reviewed: 2026-10-10
+last-reviewed: 2026-10-12
 status: todo
 epic-key: open-to-unlock
 task-id: TASK-2
-deps: [TASK-0m, TASK-1]
+deps: [TASK-0m, TASK-1, TASK-7]
 kind: impl
 owner_function: engineer
 risk: high
@@ -41,8 +41,8 @@ superseded-by: null
 
 ## 3. 의존성
 
-- 선행 task: TASK-0m, TASK-1(`PurchaseStore`·메모리 저장소·`Clock` 을 import 한다)
-- 외부 자원·결정: 구매자 아닌 사람의 접근 경로(INDEX N절 상류 확인 요청). 답이 접근 규칙을 바꾸는 쪽이면 `report-access.ts` 를 그 답대로 고치는 CR 을 기다린다.
+- 선행 task: TASK-0m, TASK-1(`PurchaseStore`·메모리 저장소·`Clock` 을 import 한다), TASK-7(ADR-0003 2절 배포 순서 2: 약관 절만 담은 배포에 열어보기 route handler 가 들지 않아야 한다. TASK-7 이 먼저 머지돼야 main 에 "약관 절은 있고 route handler 는 스텁인" 배포할 커밋이 생긴다)
+- 외부 자원·결정: 없음. 접근 규칙은 2026-10-11 사람이 지금처럼 두기로 정했다(ADR-0001 2절).
 
 ## 4. 검증 기준
 
@@ -56,3 +56,5 @@ superseded-by: null
 
 - `loadReportOutline` 이 서버 안에서 본문까지 만든 리포트를 읽더라도 제목만 남겨 돌려준다. 본문 문장이 `pre_open` 뷰나 오류 응답 객체 어디에도 실리지 않게 한다.
 - TC-open-to-unlock-001·002 의 `getReportView` 단언도 이 task 에서 통과하지만, 두 TC 는 페이지 렌더까지 봐야 끝나므로 TASK-4 의 V 로 둔다.
+- 이 task 가 머지된 뒤의 main 은 ADR-0003 2절 배포 순서 2(약관 절만 담은 배포)에 쓰지 않는다. 배포 순서는 TASK-8 체크리스트가 적는다.
+- 2026-10-12 재계획: ADR-0003 이 약관 절을 열어보기 코드보다 먼저 배포하도록 바꿔 TASK-7 을 선행에 더했다. 접근 규칙 상류 확인은 닫혀 외부 결정에서 뺐다.

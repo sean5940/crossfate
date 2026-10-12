@@ -2,16 +2,16 @@
 ---
 doc-type: design-doc
 template-version: design-doc/v1.0
-created: 2026-10-10
-last-reviewed: 2026-10-10
+created: 2026-10-12
+last-reviewed: 2026-10-12
 status: active
 project: crossfate
 stack: null
 epic-key: open-to-unlock
 input-docs:
-  - epics/open-to-unlock/approvals/2P-open-to-unlock-01@0c4f53ac9346f6098b5d6437d7cffe2ef9d801e3.md
-  - epics/open-to-unlock/approvals/DESIGN-open-to-unlock@6471f81466aa2cd9deb9725f93800ef61d090b1f.md
-  - epics/open-to-unlock/approvals/PRD-open-to-unlock@cb7b8ff026c236ca0338a1153e7863ba077ac17d.md
+  - epics/open-to-unlock/approvals/2P-open-to-unlock-01@6f342947f0d9b720d7576fe82120d9506c022fdb.md
+  - epics/open-to-unlock/approvals/DESIGN-open-to-unlock@8729b3725ceef3857d562e104f4432bc56d64b04.md
+  - epics/open-to-unlock/approvals/PRD-open-to-unlock@485bfa45d07765227f34b26e1cf17d62bee7663a.md
 related: []
 supersedes: null
 superseded-by: null
@@ -25,50 +25,50 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 
 | 단계 | 승인 ID | 승인 blob | 승인 기록 |
 |---|---|---|---|
-| S1 | 2P-open-to-unlock-01 | 0c4f53ac9346f6098b5d6437d7cffe2ef9d801e3 | epics/open-to-unlock/approvals/2P-open-to-unlock-01@0c4f53ac9346f6098b5d6437d7cffe2ef9d801e3.md |
-| S2 | PRD-open-to-unlock | cb7b8ff026c236ca0338a1153e7863ba077ac17d | epics/open-to-unlock/approvals/PRD-open-to-unlock@cb7b8ff026c236ca0338a1153e7863ba077ac17d.md |
-| S3 | DESIGN-open-to-unlock | 6471f81466aa2cd9deb9725f93800ef61d090b1f | epics/open-to-unlock/approvals/DESIGN-open-to-unlock@6471f81466aa2cd9deb9725f93800ef61d090b1f.md |
+| S1 | 2P-open-to-unlock-01 | 6f342947f0d9b720d7576fe82120d9506c022fdb | epics/open-to-unlock/approvals/2P-open-to-unlock-01@6f342947f0d9b720d7576fe82120d9506c022fdb.md |
+| S2 | PRD-open-to-unlock | 485bfa45d07765227f34b26e1cf17d62bee7663a | epics/open-to-unlock/approvals/PRD-open-to-unlock@485bfa45d07765227f34b26e1cf17d62bee7663a.md |
+| S3 | DESIGN-open-to-unlock | 8729b3725ceef3857d562e104f4432bc56d64b04 | epics/open-to-unlock/approvals/DESIGN-open-to-unlock@8729b3725ceef3857d562e104f4432bc56d64b04.md |
 
 ## 2. S1 대상 파일
 
 | Product 경로 | blob |
 |---|---|
-| epics/open-to-unlock/two-pager.md | 0c4f53ac9346f6098b5d6437d7cffe2ef9d801e3 |
+| epics/open-to-unlock/two-pager.md | 6f342947f0d9b720d7576fe82120d9506c022fdb |
 
 ## 3. S2 대상 파일
 
 | Product 경로 | blob |
 |---|---|
-| epics/open-to-unlock/prd.md | edb3b413a3b29938cba3f6a19f2f9942b9a93a47 |
-| epics/open-to-unlock/ux/analysis.md | f61617d4fdc809f64db61b55d943bffb059411c2 |
+| epics/open-to-unlock/prd.md | 7fa2cc4969e1faa4f59575f338be73c5e3772a50 |
+| epics/open-to-unlock/ux/analysis.md | e9c32405572fb1b5b694e484e14c9260233fb2e3 |
 
 ## 4. S3 대상 파일
 
 | Product 경로 | blob |
 |---|---|
-| decisions/adr/0001-open-step-server-gate.md | fa56b2a85e5f0950941902eb1b115348e335108e |
-| decisions/adr/0002-refund-decision-by-inquiry-time.md | a75becf5bbf46c1276532bb7214dc70618cbdbbf |
-| decisions/adr/0003-open-step-deployment.md | 35aa7de6a9b2cead91532332f7689accab0e1aa9 |
-| decisions/uxdr/0001-open-step-inline-report-area.md | 27750fc8f866856582e4ef7c3c890f976a71f254 |
-| decisions/uxdr/0002-open-step-notice-and-error-copy.md | 5ef4389f4707a30f2ba37216868e3bc9ea75cf3f |
-| epics/open-to-unlock/test-plan.md | 0bb8bf5c1b2eacc350d4ba97f292339cdc400643 |
-| epics/open-to-unlock/ux/analysis.md | f61617d4fdc809f64db61b55d943bffb059411c2 |
+| decisions/adr/0001-open-step-server-gate.md | 9428c5ba18deb3fefbdb6ed68612b7c2d734e597 |
+| decisions/adr/0002-refund-decision-by-inquiry-time.md | fff21bb4db71dafed870e989a4bea977f06e10a0 |
+| decisions/adr/0003-open-step-deployment.md | a5ef01dd8927ce5b34d2f24b8f04300a2476a802 |
+| decisions/uxdr/0001-open-step-inline-report-area.md | cf37f9b8dc7588e152d2231a07dc0a63f21ae52f |
+| decisions/uxdr/0002-open-step-notice-and-error-copy.md | 7243ab197f49aa653057f52e927565de43311fe2 |
+| epics/open-to-unlock/test-plan.md | de0f7646a1a04ef8b17e6f886980caac338a6f8a |
+| epics/open-to-unlock/ux/analysis.md | e9c32405572fb1b5b694e484e14c9260233fb2e3 |
 | epics/open-to-unlock/ux/flows.json | 7a86621fe1d554c43e0a36942602470d3dc52be8 |
 | epics/open-to-unlock/ux/keys.md | e6d6a83a7168f4b81abb45afaa1d5b7d19e2295b |
 | epics/open-to-unlock/ux/screens/UX-open-to-unlock-01.default.png | f44e00487e991bf35c00820f350a11f166cb4565 |
 | epics/open-to-unlock/ux/screens/UX-open-to-unlock-01.error.png | bfc62bd8a148330188766a2ca6379cfd83c7c889 |
 | epics/open-to-unlock/ux/screens/UX-open-to-unlock-01.loading.png | f3aa168fe3e05f921f5c0c2d3e78294923358589 |
-| epics/open-to-unlock/ux/screens/UX-open-to-unlock-01.md | d24934a7a479cd8e6fa79d9d8547d3841e7c3650 |
+| epics/open-to-unlock/ux/screens/UX-open-to-unlock-01.md | f71fe9fdf75d026cbc5027c8d157d781cb3500a1 |
 | epics/open-to-unlock/ux/screens/UX-open-to-unlock-01.offline.png | 958200f7c0ece9a4a691278397f9c7b06713d918 |
 | epics/open-to-unlock/ux/screens/UX-open-to-unlock-01.opened.png | ba03e8b6c8e79e5e4b3dcb0af2fc24e5d25d5bb9 |
 | epics/open-to-unlock/ux/screens/UX-open-to-unlock-02.default.png | f7b4eabf3f5f3ee16fb63db5112e38050dda3c56 |
 | epics/open-to-unlock/ux/screens/UX-open-to-unlock-02.error.png | bb08066342e9e0dc5d91d40969ff08b482bbc78c |
 | epics/open-to-unlock/ux/screens/UX-open-to-unlock-02.loading.png | 8cbed899eb462bd38de5734f48de423ba2823a42 |
-| epics/open-to-unlock/ux/screens/UX-open-to-unlock-02.md | f4627fe117fffe28e6aa7178e0485108ed3e6223 |
+| epics/open-to-unlock/ux/screens/UX-open-to-unlock-02.md | db4c791f6a11b45eacbeb9e0b235c59300c19692 |
 | epics/open-to-unlock/ux/screens/UX-open-to-unlock-02.offline.png | a715d0f5f57491cb5e3f8aa3c2a6ee14093ed8df |
 | epics/open-to-unlock/ux/screens/UX-open-to-unlock-02.opened.png | 50a7f59e63440c1cd9c64cd609ff5b469f01317b |
 | epics/open-to-unlock/ux/screens/UX-open-to-unlock-03.default.png | c5c91ccd3a44075289c69132016356ac5752adc0 |
-| epics/open-to-unlock/ux/screens/UX-open-to-unlock-03.md | 3c45f9fcd941560be50d58bfb2e12b1b1e34e1f4 |
+| epics/open-to-unlock/ux/screens/UX-open-to-unlock-03.md | a4e1e935a2b388e293df74a28b470812362f97e6 |
 | epics/open-to-unlock/ux/screens/source.json | ef051bcbc65d33ed53f68932b25e73448b2d13fa |
 | epics/open-to-unlock/ux/screens/source/html-file/UX-open-to-unlock-01.default.html | 116458a5624d6bdaff647f0aeeb9a99b221c92a2 |
 | epics/open-to-unlock/ux/screens/source/html-file/UX-open-to-unlock-01.error.html | f84cc8d0c7cad3051aa208e2395c23a87717e11a |
@@ -90,7 +90,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 
 ### 5.1 UX-open-to-unlock-01 결과 페이지 luck-deep 리포트 자리
 
-- 출처: `epics/open-to-unlock/ux/screens/UX-open-to-unlock-01.md` (승인 blob `d24934a7a479cd8e6fa79d9d8547d3841e7c3650`)
+- 출처: `epics/open-to-unlock/ux/screens/UX-open-to-unlock-01.md` (승인 blob `f71fe9fdf75d026cbc5027c8d157d781cb3500a1`)
 - decided-by: UXDR-0001, UXDR-0002
 - `na:` 상태: empty
 
@@ -154,7 +154,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 
 ### 5.2 UX-open-to-unlock-02 궁합 페이지 match-deep 리포트 자리
 
-- 출처: `epics/open-to-unlock/ux/screens/UX-open-to-unlock-02.md` (승인 blob `f4627fe117fffe28e6aa7178e0485108ed3e6223`)
+- 출처: `epics/open-to-unlock/ux/screens/UX-open-to-unlock-02.md` (승인 blob `db4c791f6a11b45eacbeb9e0b235c59300c19692`)
 - decided-by: UXDR-0001, UXDR-0002
 - `na:` 상태: empty
 
@@ -218,7 +218,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 
 ### 5.3 UX-open-to-unlock-03 약관·환불 정책 페이지
 
-- 출처: `epics/open-to-unlock/ux/screens/UX-open-to-unlock-03.md` (승인 blob `3c45f9fcd941560be50d58bfb2e12b1b1e34e1f4`)
+- 출처: `epics/open-to-unlock/ux/screens/UX-open-to-unlock-03.md` (승인 blob `a4e1e935a2b388e293df74a28b470812362f97e6`)
 - decided-by: UXDR-0002
 - `na:` 상태: loading, empty, error, offline
 
@@ -240,7 +240,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 
 ### 5.4 UXDR-0001: 열어보기 단계를 리포트 자리 안의 상태 전환으로 둔다
 
-- 출처: `decisions/uxdr/0001-open-step-inline-report-area.md` (승인 blob `27750fc8f866856582e4ef7c3c890f976a71f254`)
+- 출처: `decisions/uxdr/0001-open-step-inline-report-area.md` (승인 blob `cf37f9b8dc7588e152d2231a07dc0a63f21ae52f`)
 
 Decision 절 원문:
 
@@ -255,10 +255,11 @@ Decision 절 원문:
 > - 연 뒤에는 목차·안내·버튼을 걷고 섹션 제목·본문을 보인다. 방금 연 경우 초점을 첫 섹션 제목으로 옮긴다.
 > - 화면 명세는 열기 전 표시를 필수 다섯 상태로, 연 뒤 표시를 추가 상태 `opened` 로 적는다. 흐름 그래프에는 열어보기 버튼의 같은 화면 replace 간선을 둔다.
 > - 결제 확인 전·환불된 구매의 표시는 바꾸지 않는다(PRD 5절).
+> - 열어보기 단계 운영 배포 전에 결제가 확인된 구매(테스트 결제와 실구매)는 배포 때 열람 시각이 배포 시각으로 채워져(REQ-open-to-unlock-014, Q-open-to-unlock-18) 연 뒤 표시로 바로 보인다. 새 표시 상태나 따로 보일 공지를 두지 않는다.
 
 ### 5.5 UXDR-0002: 열기 전 안내·오류·약관 문구와 안내 문구의 눈에 띄는 표시
 
-- 출처: `decisions/uxdr/0002-open-step-notice-and-error-copy.md` (승인 blob `5ef4389f4707a30f2ba37216868e3bc9ea75cf3f`)
+- 출처: `decisions/uxdr/0002-open-step-notice-and-error-copy.md` (승인 blob `7243ab197f49aa653057f52e927565de43311fe2`)
 
 Decision 절 원문:
 

@@ -3,7 +3,7 @@
 doc-type: task
 template-version: task/v1.0
 created: 2026-10-10
-last-reviewed: 2026-10-10
+last-reviewed: 2026-10-12
 status: todo
 epic-key: open-to-unlock
 task-id: TASK-0m
@@ -39,7 +39,7 @@ superseded-by: null
 ## 4. 검증 기준
 
 - [ ] V1 [static]: TASK-0a·0b·0c·0d 의 PR 이 모두 main 에 머지됐다(`gh pr view <번호> --json state` 가 `MERGED`).
-- [ ] V2 [static]: 넷이 머지된 main 커밋에서 `CIC-0001 local gates` 가 green 이고, `CIC-0002 acceptance` 는 TASK-0b V2 와 같이 36개 TC 가 assertion 실패로 red 이며 `env:` 테스트는 green 이다.
+- [ ] V2 [static]: 넷이 머지된 main 커밋에서 `CIC-0001 local gates` 가 green 이고, `CIC-0002 acceptance` 는 TASK-0b V2 와 같이 37개 TC 가 assertion 실패로 red 이며 `env:` 테스트는 green 이다.
 
 ## N. Notes
 
