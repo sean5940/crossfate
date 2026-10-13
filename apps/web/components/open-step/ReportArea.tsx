@@ -12,11 +12,13 @@ import type { ReportView } from "@/server/open-step/report-view";
 
 import { OpenStepReport } from "./OpenStepReport";
 import { OpenedReport } from "./OpenedReport";
-import type { OpenStepMessages } from "./messages";
+import type { MatchPaidItemsLabels, OpenStepMessages } from "./messages";
 
 export interface ReportAreaProps {
   view: Exclude<ReportView, { kind: "unchanged" }>;
   messages: OpenStepMessages;
+  // 궁합 유료 항목의 이름표다. 구현 task 가 연 뒤 화면에 그릴 때 쓴다.
+  paidItemsLabels?: MatchPaidItemsLabels;
 }
 
 export function ReportArea(props: ReportAreaProps): JSX.Element {
