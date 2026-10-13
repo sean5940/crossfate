@@ -78,7 +78,8 @@ export async function openReport(
     const marked = await store.markOpened(purchase.id, clock.now());
     if (marked.result === "not_openable") return failure("not_openable");
 
-    // 궁합 유료 항목은 구현 task 가 loadMatchPaidItems 로 읽어 채운다. 그 전에는 null 이라 기존 동작과 같다.
+    // 궁합 유료 항목은 구현 task 가 loadMatchPaidItems 로 읽어 채운다. 그 전에는 null 이다.
+    // 열어보기 API 응답 본문에 "paidItems": null 이 새로 실리지만 화면은 아직 이 칸을 읽지 않는다.
     return { status: "opened", sections: await loadReportSections(input.product, input.subjectId), paidItems: null };
   } catch (error) {
     console.error("[open-step] store_failed", error instanceof Error ? error.message : String(error));
