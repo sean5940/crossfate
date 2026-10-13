@@ -16,11 +16,18 @@ import { getPurchaseStore } from "@/server/purchases/purchase-store";
 import type { PremiumProduct, PurchaseRecord, PurchaseStore } from "@/server/purchases/purchase-store";
 
 import { loadReportOutline, loadReportSections, ReportUnavailableError } from "./report-content";
-import type { ReportSection } from "./report-content";
+import type { MatchPaidItems, ReportSection } from "./report-content";
 
 export type ReportView =
   | { kind: "pre_open"; product: PremiumProduct; subjectId: string; title: string; toc: string[] }
-  | { kind: "opened"; product: PremiumProduct; subjectId: string; title: string; sections: ReportSection[] }
+  | {
+      kind: "opened";
+      product: PremiumProduct;
+      subjectId: string;
+      title: string;
+      sections: ReportSection[];
+      paidItems: MatchPaidItems | null;
+    }
   | { kind: "unchanged" };
 
 export interface ReportViewDeps {
@@ -56,7 +63,8 @@ export async function getReportView(
       loadReportOutline(product, subjectId),
       loadReportSections(product, subjectId),
     ]);
-    return { kind, product, subjectId, title, sections };
+    // 궁합 유료 항목은 구현 task 가 loadMatchPaidItems 로 읽어 채운다. 그 전에는 null 이라 기존 동작과 같다.
+    return { kind, product, subjectId, title, sections, paidItems: null };
   } catch (error) {
     if (error instanceof ReportUnavailableError) return { kind: "unchanged" };
     throw error;

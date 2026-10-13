@@ -5,7 +5,7 @@ import type { ReportView } from "../report-view";
 
 const UNCHANGED: ReportView = { kind: "unchanged" };
 const PRE_OPEN: ReportView = { kind: "pre_open", product: "match-deep", subjectId: "s", title: "t", toc: [] };
-const OPENED: ReportView = { kind: "opened", product: "match-deep", subjectId: "s", title: "t", sections: [] };
+const OPENED: ReportView = { kind: "opened", product: "match-deep", subjectId: "s", title: "t", sections: [], paidItems: null };
 
 // 돈을 받지 않고 열어 준 기록은 settled 가 거짓이고 결제가 확인된 구매는 참이다.
 const FREE_PERIOD = { settled: false };
