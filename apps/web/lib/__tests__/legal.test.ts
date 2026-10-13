@@ -109,18 +109,23 @@ describe("실결제 기준 개정", () => {
       .find((d) => d.slug === slug)!
       .sections.flatMap((s) => [s.heading, ...s.paragraphs])
       .join(" ");
+  // 실결제 기준으로 고친 판. 처리방침은 지금 판이다. 이용약관과 환불 정책은 열어보기 개정 뒤 이전 판 맨 앞으로 옮겼다.
+  const paymentRevision = (slug: string) => {
+    const doc = legalDocs("ko").find((d) => d.slug === slug)!;
+    return slug === "privacy" ? doc : doc.previous![0]!;
+  };
 
   it("적용일 상수는 달력에 있는 YYYY-MM-DD 날짜다", () => {
     expect(TERMS_EFFECTIVE_DATE).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(shiftDate(TERMS_EFFECTIVE_DATE, -TERMS_NOTICE_LEAD_DAYS)).not.toBeNull();
   });
 
-  it.each(KO_DOCS)("%s 의 개정일은 적용일 상수와 같다", (_, slug) => {
-    expect(legalDocs("ko").find((d) => d.slug === slug)!.updatedAt).toBe(TERMS_EFFECTIVE_DATE);
+  it.each(KO_DOCS)("%s 의 실결제 개정판 개정일은 적용일 상수와 같다", (_, slug) => {
+    expect(paymentRevision(slug).updatedAt).toBe(TERMS_EFFECTIVE_DATE);
   });
 
-  it.each(KO_DOCS)("%s 는 마지막 절에서 적용일 상수와 같은 날짜부터 적용한다고 밝힌다", (_, slug) => {
-    const sections = legalDocs("ko").find((d) => d.slug === slug)!.sections;
+  it.each(KO_DOCS)("%s 의 실결제 개정판은 마지막 절에서 적용일 상수와 같은 날짜부터 적용한다고 밝힌다", (_, slug) => {
+    const sections = paymentRevision(slug).sections;
     const last = sections[sections.length - 1]!.paragraphs.join(" ");
     expect(last).toContain(`${koreanDate(TERMS_EFFECTIVE_DATE)}부터 적용합니다`);
     expect(last).toContain(`${koreanDate(TERMS_EFFECTIVE_DATE)}에 바뀐 내용`);
@@ -172,19 +177,36 @@ describe("바뀌기 전 약관", () => {
     expect(text).not.toMatch(/[{}]/);
   });
 
-  it("이용약관의 이전 판은 결제 수단이 연결되기 전 2026년 9월 25일 본문이다", () => {
-    const previous = legalDocs("ko").find((d) => d.slug === "terms")!.previous![0]!;
+  it.each([
+    ["이용약관", "terms"],
+    ["취소·환불 정책", "refund"],
+  ])("%s 의 이전 판은 새 판부터 10월 23일 판과 9월 25일 판 둘이다", (_, slug) => {
+    const previous = legalDocs("ko").find((d) => d.slug === slug)!.previous!;
+    expect(previous.map((v) => v.updatedAt)).toEqual(["2026-10-23", "2026-09-25"]);
+  });
+
+  it("이용약관의 9월 25일 판은 결제 수단이 연결되기 전 본문이다", () => {
+    const previous = legalDocs("ko").find((d) => d.slug === "terms")!.previous![1]!;
     const text = previous.sections.flatMap((s) => s.paragraphs).join(" ");
     expect(previous.updatedAt).toBe("2026-09-25");
     expect(text).toContain("이 약관은 2026년 9월 25일부터 적용합니다.");
     expect(text).toContain("결제 수단이 연결되기 전까지는");
   });
 
-  it("환불 정책의 이전 판은 결제 수단이 연결되지 않아 요금을 받지 않던 2026년 9월 25일 본문이다", () => {
-    const previous = legalDocs("ko").find((d) => d.slug === "refund")!.previous![0]!;
+  it("환불 정책의 9월 25일 판은 결제 수단이 연결되지 않아 요금을 받지 않던 본문이다", () => {
+    const previous = legalDocs("ko").find((d) => d.slug === "refund")!.previous![1]!;
     const text = previous.sections.flatMap((s) => s.paragraphs).join(" ");
     expect(previous.updatedAt).toBe("2026-09-25");
     expect(text).toContain("지금은 결제 수단이 연결되지 않아");
+  });
+
+  it.each([
+    ["이용약관", "terms", "리포트는 결제와 동시에 제공이 시작되므로 단순 변심에 의한 청약철회가 제한됩니다."],
+    ["취소·환불 정책", "refund", "결제가 끝나면 디지털 콘텐츠 제공이 시작된 것으로 봅니다."],
+  ])("%s 의 10월 23일 판은 결제가 끝나면 제공이 시작된다던 문장을 그대로 담는다", (_, slug, sentence) => {
+    const previous = legalDocs("ko").find((d) => d.slug === slug)!.previous![0]!;
+    const text = previous.sections.flatMap((s) => s.paragraphs).join(" ");
+    expect(text).toContain(sentence);
   });
 
   it("처리방침의 이전 판은 최신순으로 10월 9일 판과 9월 25일 판 둘이다", () => {
@@ -207,6 +229,54 @@ describe("바뀌기 전 약관", () => {
     expect(headings).not.toContain("쿠키와 방문 통계");
     expect(text).toContain("분석 도구나 광고용 쿠키는 쓰지 않습니다.");
     expect(text).not.toContain("Cloudflare Web Analytics");
+  });
+});
+
+describe("열어보기 기준 개정", () => {
+  const doc = (slug: string) => legalDocs("ko").find((d) => d.slug === slug)!;
+  const paragraphs = (slug: string, heading: string) => doc(slug).sections.find((s) => s.heading === heading)!.paragraphs;
+  const currentText = (slug: string) => doc(slug).sections.flatMap((s) => [s.heading, ...s.paragraphs]).join(" ");
+
+  it.each([
+    ["이용약관", "terms"],
+    ["취소·환불 정책", "refund"],
+  ])("%s 는 마지막 절에서 개정일과 같은 날짜부터 적용하고 그날 바뀐 내용을 밝힌다", (_, slug) => {
+    const { updatedAt, sections } = doc(slug);
+    const last = sections[sections.length - 1]!.paragraphs.join(" ");
+    expect(last).toContain(`${koreanDate(updatedAt)}부터 적용합니다`);
+    expect(last).toContain(`${koreanDate(updatedAt)}에 바뀐 내용`);
+    expect(last).toContain("168시간(7일)");
+    expect(last).toContain("결제가 끝난 때에서 열어보기를 누르는 때로");
+  });
+
+  it("환불 정책은 열어보기를 누르는 때를 제공 시작으로 보고 연 뒤에만 청약철회를 제한한다", () => {
+    expect(paragraphs("refund", "리포트가 열리는 때")).toEqual([
+      "리포트는 결제가 끝나면 열 수 있습니다. 열어보기를 누르는 때 디지털 콘텐츠 제공이 시작된 것으로 봅니다.",
+    ]);
+    expect(paragraphs("refund", "청약철회가 제한되는 경우")[0]).toBe(
+      "리포트를 연 뒤에는 단순 변심에 의한 청약철회가 제한됩니다(전자상거래법 제17조 제2항 제5호). 열기 전 환불은 아래 「유료 리포트 열어보기와 환불」 절을 따릅니다.",
+    );
+  });
+
+  it("이용약관은 열어보기를 누르는 때 제공이 시작되고 연 뒤에 청약철회가 제한된다고 적는다", () => {
+    expect(paragraphs("terms", "유료 콘텐츠")).toContain(
+      "리포트는 열어보기를 누르는 때 제공이 시작되므로 연 뒤에는 단순 변심에 의한 청약철회가 제한됩니다. 결제 전에 미리보기로 내용을 확인해 주세요. 자세한 기준은 취소·환불 정책에 있습니다.",
+    );
+  });
+
+  it.each([
+    ["이용약관", "terms"],
+    ["취소·환불 정책", "refund"],
+  ])("%s 의 지금 판에는 결제가 끝나면 바로 제공이 시작된다는 문장이 없다", (_, slug) => {
+    const text = currentText(slug);
+    for (const phrase of [
+      "결제와 동시에 제공이 시작",
+      "결제가 끝나는 즉시",
+      "결제가 끝나면 디지털 콘텐츠 제공이 시작",
+      "결제가 끝나면 단순 변심에 의한 청약철회가 제한",
+    ]) {
+      expect(text).not.toContain(phrase);
+    }
   });
 });
 

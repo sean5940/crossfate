@@ -51,7 +51,7 @@ describe("환불 정책 화면의 열어보기와 환불 절", () => {
     const html = await render("refund");
 
     expect(refund.sections.map((s) => s.heading)).toEqual(REFUND_HEADINGS);
-    expect(html).toContain("결제가 끝나면 디지털 콘텐츠 제공이 시작된 것으로 봅니다.");
+    expect(html).toContain("열어보기를 누르는 때 디지털 콘텐츠 제공이 시작된 것으로 봅니다.");
     expectInOrder(
       html,
       refund.sections.flatMap((s, i) => [`${i + 1}. ${s.heading}`, ...s.paragraphs]),
