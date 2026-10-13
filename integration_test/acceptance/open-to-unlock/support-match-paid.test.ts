@@ -4,15 +4,21 @@
  * 카드는 강점과 부딪힘이 이 순서로 둘이고 점수는 87이다. 카드 문장과 조언 문장은 모두 10자 이상이고 서로 다르다.
  * 리포트 본문 문장과는 어느 쪽도 상대의 부분 문자열이 아니다. 궁합이 아닌 subjectId 에는 null 이다.
  * 본문 금지 목록 시험이 이 약속 위에 서므로 먼저 고정해 둔다.
+ *
+ * 뒤쪽에는 금지 목록 도우미(match-paid-forbidden.ts)를 확인하는 시험이 있다.
+ * 이름표는 스텁이 아니라 견본을 시험이 직접 넘긴다. 스텁은 빈 이름표를 돌려주고 구현 task 가 채우면 값이 바뀌기 때문이다.
  */
 
 import { describe, expect, it } from "vitest";
 
+import type { MatchPaidItemsLabels } from "@/components/open-step/messages";
 import type { MatchPaidItems } from "@/server/open-step/match-paid-items-source";
+import type { ReportContent } from "@/server/open-step/report-content-source";
 
-import { FIXTURE_SUBJECTS, MISSING_SUBJECT_ID } from "./support/fixtures";
+import { FIXTURE_SUBJECTS, MISSING_SUBJECT_ID, allFixtureReports } from "./support/fixtures";
 import { FORBIDDEN_SENTENCES } from "./support/forbidden";
 import { allFixtureMatchPaidItems, fixtureMatchPaidItems } from "./support/match-paid-items";
+import { buildForbiddenPaidItems, labelProbes, scoreText, titleCollisions } from "./support/match-paid-forbidden";
 
 const sentencesOf = (items: MatchPaidItems) => [...items.cards.map((card) => card.text), items.advice];
 const allSentences = () => allFixtureMatchPaidItems().flatMap(sentencesOf);
@@ -75,5 +81,76 @@ describe("env: 가짜 궁합 유료 항목의 대상", () => {
     first.cards.push({ kind: "strength", text: "더한 카드" });
 
     expect(fixtureMatchPaidItems(subjectId)).toEqual(pristine);
+  });
+});
+
+const SAMPLE_LABELS: MatchPaidItemsLabels = {
+  score: "궁합 점수 {score}점",
+  strength: "잘 맞는 부분",
+  friction: "부딪히는 부분",
+  adviceHeading: "오래 가려면",
+};
+
+describe("env: 궁합 유료 항목 금지 목록", () => {
+  it("env: 금지 목록은 카드 문장 여섯과 조언 문장 셋과 궁합 점수 87점 하나로 이루어진다", () => {
+    const forbidden = buildForbiddenPaidItems(allFixtureMatchPaidItems(), SAMPLE_LABELS);
+
+    expect([...forbidden].sort()).toEqual([...allSentences(), "궁합 점수 87점"].sort());
+  });
+
+  it("env: 궁합 점수 87점은 9자라도 금지 목록에 든다", () => {
+    const score = "궁합 점수 87점";
+    const forbidden = buildForbiddenPaidItems(allFixtureMatchPaidItems(), SAMPLE_LABELS);
+
+    expect({ length: score.length, listed: forbidden.includes(score) }).toEqual({ length: 9, listed: true });
+  });
+});
+
+describe("env: 점수 틀과 이름표 조각", () => {
+  it("env: 점수 틀이 비었거나 {score} 가 없으면 점수 문자열을 만들 때 던진다", () => {
+    expect(() => scoreText("", 87)).toThrow("{score}");
+    expect(() => scoreText("궁합 점수 점", 87)).toThrow("{score}");
+  });
+
+  it("env: 이름표 조각 넷은 강점·부딪힘·조언 머리말 순서이고 마지막은 공백을 뗀 점수 앞 글자 궁합 점수다", () => {
+    expect(labelProbes(SAMPLE_LABELS)).toEqual(["잘 맞는 부분", "부딪히는 부분", "오래 가려면", "궁합 점수"]);
+  });
+
+  it("env: 이름표 네 칸 가운데 하나라도 비면 이름표 조각을 만들 때 던진다", () => {
+    const blanked: MatchPaidItemsLabels[] = [
+      { ...SAMPLE_LABELS, strength: "" },
+      { ...SAMPLE_LABELS, friction: "" },
+      { ...SAMPLE_LABELS, adviceHeading: "" },
+      { ...SAMPLE_LABELS, score: "" },
+      { ...SAMPLE_LABELS, score: "{score}점" },
+    ];
+    const throws = (run: () => unknown) => {
+      try {
+        run();
+        return false;
+      } catch {
+        return true;
+      }
+    };
+
+    const notThrown = blanked.filter((labels) => !throws(() => labelProbes(labels)));
+
+    expect(notThrown).toEqual([]);
+  });
+});
+
+describe("env: 이름표 조각과 리포트 제목", () => {
+  it("env: 견본 이름표 조각은 어느 리포트 제목에도 들어 있지 않다", () => {
+    expect(titleCollisions(labelProbes(SAMPLE_LABELS))).toEqual([]);
+  });
+
+  it("env: 조각이 리포트 제목이나 섹션 제목에 들면 그 제목이 돌아오고 본문에만 있으면 돌아오지 않는다", () => {
+    const first = allFixtureReports()[0] as ReportContent;
+    const sectionTitle = (first.sections[0] as { title: string }).title;
+    const bodyOnly = "아침 지하철";
+
+    const collided = titleCollisions([first.title, sectionTitle, bodyOnly]);
+
+    expect(collided).toEqual([first.title, sectionTitle]);
   });
 });
