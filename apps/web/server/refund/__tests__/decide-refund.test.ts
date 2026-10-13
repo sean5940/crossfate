@@ -137,12 +137,13 @@ describe("환불 기간 경계", () => {
     });
   });
 
-  it("문의가 결제 확인 168시간을 1밀리초 넘기면 window_expired 거절과 세 시각을 돌려준다", () => {
+  it("문의가 결제 확인 168시간을 1밀리초 넘기면 window_expired 거절과 네 시각을 돌려준다", () => {
     expect(decideRefund(purchase(), confirmedPlus(168, 1))).toEqual({
       kind: "reject",
       reason: "window_expired",
       paymentConfirmedAt: CONFIRMED_AT,
       windowEndsAt: confirmedPlus(168),
+      windowLastSecond: confirmedPlus(168, -1000),
       inquiryAt: confirmedPlus(168, 1),
     });
   });
