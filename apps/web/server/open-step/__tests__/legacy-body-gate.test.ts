@@ -25,11 +25,13 @@ describe("기존 렌더 본문 개방 판정", () => {
 });
 
 describe("궁합 점수·등급 노출 판정", () => {
-  // 열기 전과 연 뒤는 구매 행과 상관없이 보인다. 두 행은 서로 다른 갈래를 하나씩 지키려고 나눴다.
+  // 점수는 열어보기를 누르는 순간 제공이 시작되는 유료 항목이라 연 뒤에만 보이고 열기 전에는 구매 행과 상관없이 가려진다.
+  // 열기 전 두 행은 결제 확인 구매와 무료 기간 기록이 둘 다 열기 전 갈래에서 새지 않는지 하나씩 본다.
   // 기존 렌더 갈래에서는 무료 기간 기록만 보이고 구매 기록이 없거나 결제 확인 구매면 가려진다.
   it.each([
     { situation: "연 뒤 표시에서는", view: OPENED, purchase: PAID, outcome: "보인다" },
-    { situation: "열기 전 표시에서는", view: PRE_OPEN, purchase: PAID, outcome: "보인다" },
+    { situation: "열기 전 표시의 결제 확인 구매면", view: PRE_OPEN, purchase: PAID, outcome: "가려진다" },
+    { situation: "열기 전 표시의 무료 기간 기록이면", view: PRE_OPEN, purchase: FREE_PERIOD, outcome: "가려진다" },
     { situation: "기존 렌더 갈래의 무료 기간 기록이면", view: UNCHANGED, purchase: FREE_PERIOD, outcome: "보인다" },
     { situation: "기존 렌더 갈래에 구매 기록이 없으면", view: UNCHANGED, purchase: null, outcome: "가려진다" },
     { situation: "기존 렌더 갈래의 결제 확인 구매면", view: UNCHANGED, purchase: PAID, outcome: "가려진다" },

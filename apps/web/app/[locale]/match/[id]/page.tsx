@@ -126,6 +126,25 @@ export default async function MatchPage({ params }: Params) {
     </>
   );
 
+  // 결제는 끝났고 아직 열어보지 않은 궁합이다. 상품 설명은 궁합 점수부터 유료 항목으로 적었고
+  // 열어보기를 누르는 순간 제공이 시작된다고 알린다. 그래서 점수·강점과 부딪힘 카드·조언은 연 뒤에만 그리고
+  // 여기서는 구매 전과 같은 잠긴 점수 자리 아래에 열어보기 버튼이 있는 리포트 자리를 둔다.
+  // 이미 산 사람이라 결제창은 다시 띄우지 않는다. 공유 막대는 남긴다. 산 궁합을 다시 여는 길이 이 주소뿐이고
+  // 열지 않고 떠났다가 돌아올 사람에게 더 필요하다. 이 분기는 결제창 분기보다 앞에 있어야 한다.
+  if (reportView.kind === "pre_open") {
+    return (
+      <main className="mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20">
+        {header}
+        <LockedMatchHero t={t} />
+        <PeopleStrip profile={profile} />
+        <ShareBar path={`/match/${id}`} kind="match" />
+        <ReportArea view={reportView} messages={getOpenStepMessages(locale)} />
+        {receipt && <PurchaseReceipt fields={receipt} t={ui.receipt} />}
+        {resultLinks}
+      </main>
+    );
+  }
+
   // 상세 리포트는 구매 전에도 계산한다. 첫 축을 결제 화면의 미리보기로 쓴다.
   const detail = buildMatchReport(
     [...profile.strengths, ...profile.ordinary, ...profile.frictions, ...profile.neutral],
@@ -140,7 +159,7 @@ export default async function MatchPage({ params }: Params) {
 
   // 구매 전에는 두 사람이 각자 어떤 사람인지와 리포트의 한 축만 보여준다.
   // 두 사람 소개는 각자의 무료 결과에서 온 것이라 값을 받을 자리가 아니다.
-  // 열어보기 전·후 구매와 무료 기간 기록은 아래 구매 레이아웃으로 넘어간다.
+  // 연 뒤 구매와 무료 기간 기록은 아래 구매 레이아웃으로 넘어간다. 열기 전 구매는 위에서 이미 돌려보냈다.
   if (!paidSummaryVisible(reportView, purchase)) {
     return (
       <main className="mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20">
@@ -209,8 +228,8 @@ export default async function MatchPage({ params }: Params) {
         </section>
       )}
 
-      {/* 열기 전·연 뒤 구매는 리포트를 ReportArea 로 그린다. 기존 MatchReportView 는 무료 기간 기록만 남는다. */}
-      {reportView.kind !== "unchanged" ? (
+      {/* 연 뒤 구매는 리포트를 ReportArea 로 그린다. 기존 MatchReportView 는 무료 기간 기록만 남는다. */}
+      {reportView.kind === "opened" ? (
         <>
           <ReportArea view={reportView} messages={getOpenStepMessages(locale)} />
           {receipt && <PurchaseReceipt fields={receipt} t={ui.receipt} />}
