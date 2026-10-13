@@ -5,6 +5,7 @@
  * report-content-source 를 가짜 리포트 원천으로 바꿔 끼울 수 있는지,
  * match-paid-items-source 를 가짜 궁합 유료 항목 원천으로 바꿔 끼울 수 있는지,
  * node 파일에서 jsdom 의 JSDOM 으로 HTML 을 읽어 data-ux-key 요소를 찾을 수 있는지,
+ * 세션 P·O 의 Request 와 next/headers 대체가 쿠키를 세션마다 다르게 내는지,
  * 시험용 SQLite(sqliteD1)가 인수 테스트의 SQL 꼴(returning, ?1 자리표시, julianday)을 받는지를 본다.
  */
 
@@ -15,6 +16,7 @@ import { sqliteD1 } from "@/lib/__tests__/sqliteD1";
 
 import { FIXTURE_SUBJECTS, MISSING_SUBJECT_ID, fixtureReport } from "./support/fixtures";
 import { fixtureMatchPaidItems } from "./support/match-paid-items";
+import { SESSION_O, requestOf, sessionP, useSession } from "./support/sessions";
 import { setTimeZone, withTimeZone } from "./support/timezone";
 
 // 루트 node_modules 에는 server-only 가 없고 apps/web 에만 있다.
@@ -23,6 +25,7 @@ import { setTimeZone, withTimeZone } from "./support/timezone";
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
 vi.mock("@/server/open-step/report-content-source", async () => (await import("./support/report-source-mock")).reportContentSourceModule);
 vi.mock("@/server/open-step/match-paid-items-source", async () => (await import("./support/match-paid-items")).matchPaidItemsSourceModule);
+vi.mock("@/node_modules/next/headers.js", async () => (await import("./support/sessions")).nextHeadersSessionModule);
 
 const originalTz = process.env.TZ;
 
@@ -136,6 +139,56 @@ describe("env: node 파일의 jsdom", () => {
     const found = document.querySelector('[data-ux-key="x"]');
 
     expect(found?.tagName).toBe("DIV");
+  });
+});
+
+describe("env: 세션 P·O 대체", () => {
+  // 현재 세션은 모듈 상태라 다음 시험이 이어받지 않게 시험마다 세션 O 로 되돌린다.
+  afterEach(() => useSession(SESSION_O));
+
+  it("env: 세션 O 로 만든 Request 에는 cookie 헤더가 없다", () => {
+    const request = requestOf(SESSION_O, "http://localhost/result/luck-subject-a");
+
+    expect(request.headers.get("cookie")).toBeNull();
+  });
+
+  it("env: 세션 P 로 만든 Request 의 cookie 헤더에는 own_luck-subject-a= 로 시작하는 쿠키가 든다", () => {
+    const request = requestOf(sessionP(), "http://localhost/result/luck-subject-a");
+
+    const cookies = request.headers.get("cookie")?.split("; ") ?? [];
+
+    expect(cookies.some((cookie) => cookie.startsWith("own_luck-subject-a="))).toBe(true);
+  });
+
+  it("env: next/headers 를 세션 도우미로 바꾸고 세션 P 를 고르면 cookies().get 이 own_luck-subject-a 쿠키를 돌려준다", async () => {
+    const { cookies } = await import("@/node_modules/next/headers.js");
+    const session = sessionP();
+    useSession(session);
+
+    const cookie = (await cookies()).get("own_luck-subject-a");
+
+    expect(cookie).toEqual({ name: "own_luck-subject-a", value: session.cookies.get("own_luck-subject-a") });
+  });
+
+  it("env: next/headers 를 세션 도우미로 바꾸고 세션 O 를 고르면 cookies().get 이 undefined 를 돌려준다", async () => {
+    const { cookies } = await import("@/node_modules/next/headers.js");
+    useSession(SESSION_O);
+
+    const cookie = (await cookies()).get("own_luck-subject-a");
+
+    expect(cookie).toBeUndefined();
+  });
+
+  it("env: next/headers 를 세션 도우미로 바꾸면 headers() 의 cookie 가 세션 P 에는 있고 세션 O 에는 없다", async () => {
+    const { headers } = await import("@/node_modules/next/headers.js");
+
+    useSession(sessionP());
+    const cookieOfP = (await headers()).get("cookie");
+    useSession(SESSION_O);
+    const cookieOfO = (await headers()).get("cookie");
+
+    expect(cookieOfP).toContain("own_luck-subject-a=");
+    expect(cookieOfO).toBeNull();
   });
 });
 
