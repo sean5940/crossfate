@@ -23,12 +23,12 @@ import type { Clock } from "@/server/time";
 import { getReportAccess } from "./report-access";
 import type { ReportAccess } from "./report-access";
 import { ReportUnavailableError, loadReportOutline, loadReportSections } from "./report-content";
-import type { ReportSection } from "./report-content";
+import type { MatchPaidItems, ReportSection } from "./report-content";
 
 export type OpenReportErrorCode = "invalid_input" | "forbidden" | "not_found" | "not_openable" | "store_failed";
 
 export type OpenReportResult =
-  | { status: "opened"; sections: ReportSection[] }
+  | { status: "opened"; sections: ReportSection[]; paidItems: MatchPaidItems | null }
   | { status: "error"; code: OpenReportErrorCode };
 
 export interface OpenReportDeps {
@@ -78,7 +78,8 @@ export async function openReport(
     const marked = await store.markOpened(purchase.id, clock.now());
     if (marked.result === "not_openable") return failure("not_openable");
 
-    return { status: "opened", sections: await loadReportSections(input.product, input.subjectId) };
+    // 궁합 유료 항목은 구현 task 가 loadMatchPaidItems 로 읽어 채운다. 그 전에는 null 이라 기존 동작과 같다.
+    return { status: "opened", sections: await loadReportSections(input.product, input.subjectId), paidItems: null };
   } catch (error) {
     console.error("[open-step] store_failed", error instanceof Error ? error.message : String(error));
     return failure("store_failed");
