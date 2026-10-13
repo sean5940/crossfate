@@ -4,9 +4,11 @@
  * 시간대를 런타임에 바꿀 수 있는지, server-only 를 대체하면 서버 모듈을 불러올 수 있는지,
  * report-content-source 를 가짜 리포트 원천으로 바꿔 끼울 수 있는지,
  * match-paid-items-source 를 가짜 궁합 유료 항목 원천으로 바꿔 끼울 수 있는지,
+ * node 파일에서 jsdom 의 JSDOM 으로 HTML 을 읽어 data-ux-key 요소를 찾을 수 있는지,
  * 시험용 SQLite(sqliteD1)가 인수 테스트의 SQL 꼴(returning, ?1 자리표시, julianday)을 받는지를 본다.
  */
 
+import { JSDOM } from "jsdom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { sqliteD1 } from "@/lib/__tests__/sqliteD1";
@@ -124,6 +126,16 @@ describe("env: 궁합 유료 항목 원천 대체", () => {
     const items = await getMatchPaidItemsSource().items(MISSING_SUBJECT_ID);
 
     expect(items).toBeNull();
+  });
+});
+
+describe("env: node 파일의 jsdom", () => {
+  it("env: node 파일에서 new JSDOM 으로 읽은 문서에서 data-ux-key 요소를 찾는다", () => {
+    const { document } = new JSDOM('<div data-ux-key="x"></div>').window;
+
+    const found = document.querySelector('[data-ux-key="x"]');
+
+    expect(found?.tagName).toBe("DIV");
   });
 });
 
