@@ -11,6 +11,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { sqliteD1 } from "@/lib/__tests__/sqliteD1";
 
 import { FIXTURE_SUBJECTS, MISSING_SUBJECT_ID, fixtureReport } from "./support/fixtures";
+import { setTimeZone, withTimeZone } from "./support/timezone";
 
 // 루트 node_modules 에는 server-only 가 없고 apps/web 에만 있다.
 // vi.mock("server-only", ...) 는 키가 어긋나 "This module cannot be imported from a Client Component module" 로 실패한다.
@@ -38,6 +39,50 @@ describe("env: node 실행 환경", () => {
     const reportContent = await import("@/server/open-step/report-content");
 
     expect(typeof reportContent.loadReportSections).toBe("function");
+  });
+});
+
+// 실행 환경의 TZ 가 무엇이든 같은 결과가 나오도록 시험마다 바깥 시간대를 먼저 직접 맞춘다.
+// 시험이 끝나면 위 afterEach 가 처음 값으로 되돌린다.
+describe("env: 시간대 도우미", () => {
+  const januaryOffset = () => new Date(2026, 0, 1).getTimezoneOffset();
+
+  it("env: withTimeZone 으로 America/Los_Angeles 를 고르면 구간 안의 1월 로컬 시각 오프셋이 480분이다", async () => {
+    process.env.TZ = "UTC";
+
+    const offsetInside = await withTimeZone("America/Los_Angeles", januaryOffset);
+
+    expect(offsetInside).toBe(480);
+  });
+
+  it("env: UTC 로 맞춰 둔 뒤 withTimeZone 구간이 끝나면 1월 로컬 시각 오프셋이 다시 0분이다", async () => {
+    process.env.TZ = "UTC";
+
+    await withTimeZone("America/Los_Angeles", januaryOffset);
+
+    expect(januaryOffset()).toBe(0);
+  });
+
+  it("env: 원래 TZ 가 없었으면 setTimeZone 이 돌려준 함수를 부를 때 TZ 키가 지워지고 문자열 undefined 도 남지 않는다", () => {
+    delete process.env.TZ;
+    const restore = setTimeZone("America/Los_Angeles");
+
+    restore();
+
+    expect("TZ" in process.env).toBe(false);
+    expect(process.env.TZ).toBeUndefined();
+  });
+
+  it("env: withTimeZone 의 run 이 던져도 TZ 가 원래 값 Asia/Seoul 로 돌아온다", async () => {
+    process.env.TZ = "Asia/Seoul";
+
+    const run = withTimeZone("America/Los_Angeles", () => {
+      throw new Error("run 에서 던짐");
+    });
+
+    await expect(run).rejects.toThrow("run 에서 던짐");
+    expect(process.env.TZ).toBe("Asia/Seoul");
+    expect(januaryOffset()).toBe(-540);
   });
 });
 
