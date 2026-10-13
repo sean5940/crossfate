@@ -3,6 +3,7 @@
  * 인수 테스트가 node 환경에서 기대는 사실을 확인하는 파일이다.
  * 시간대를 런타임에 바꿀 수 있는지, server-only 를 대체하면 서버 모듈을 불러올 수 있는지,
  * report-content-source 를 가짜 리포트 원천으로 바꿔 끼울 수 있는지,
+ * match-paid-items-source 를 가짜 궁합 유료 항목 원천으로 바꿔 끼울 수 있는지,
  * 시험용 SQLite(sqliteD1)가 인수 테스트의 SQL 꼴(returning, ?1 자리표시, julianday)을 받는지를 본다.
  */
 
@@ -11,6 +12,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { sqliteD1 } from "@/lib/__tests__/sqliteD1";
 
 import { FIXTURE_SUBJECTS, MISSING_SUBJECT_ID, fixtureReport } from "./support/fixtures";
+import { fixtureMatchPaidItems } from "./support/match-paid-items";
 import { setTimeZone, withTimeZone } from "./support/timezone";
 
 // 루트 node_modules 에는 server-only 가 없고 apps/web 에만 있다.
@@ -18,6 +20,7 @@ import { setTimeZone, withTimeZone } from "./support/timezone";
 // 그래서 apps/web 쪽 실제 파일 경로로 대체한다.
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
 vi.mock("@/server/open-step/report-content-source", async () => (await import("./support/report-source-mock")).reportContentSourceModule);
+vi.mock("@/server/open-step/match-paid-items-source", async () => (await import("./support/match-paid-items")).matchPaidItemsSourceModule);
 
 const originalTz = process.env.TZ;
 
@@ -102,6 +105,25 @@ describe("env: 리포트 원천 대체", () => {
     const report = await getReportContentSource().report("luck-deep", MISSING_SUBJECT_ID);
 
     expect(report).toBeNull();
+  });
+});
+
+describe("env: 궁합 유료 항목 원천 대체", () => {
+  it("env: match-paid-items-source 를 대체하면 표준 subjectId 는 가짜 궁합 유료 항목 그대로 돌아온다", async () => {
+    const { getMatchPaidItemsSource } = await import("@/server/open-step/match-paid-items-source");
+    const standardSubjectId = FIXTURE_SUBJECTS["match-deep"][0];
+
+    const items = await getMatchPaidItemsSource().items(standardSubjectId);
+
+    expect(items).toEqual(fixtureMatchPaidItems(standardSubjectId));
+  });
+
+  it("env: match-paid-items-source 를 대체하면 없는 subjectId 에는 null 이 돌아온다", async () => {
+    const { getMatchPaidItemsSource } = await import("@/server/open-step/match-paid-items-source");
+
+    const items = await getMatchPaidItemsSource().items(MISSING_SUBJECT_ID);
+
+    expect(items).toBeNull();
   });
 });
 
