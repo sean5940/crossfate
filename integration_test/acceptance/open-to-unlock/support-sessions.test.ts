@@ -2,10 +2,12 @@
 /**
  * 세션 도우미(sessions.ts)가 약속한 대로 동작하는지 확인하는 파일이다.
  * 소유자 쿠키 값의 계산 방식, 세션 P 가 갖는 쿠키, 세션을 고르지 않았을 때의 기본 세션을 본다.
+ * 두 세션이 렌더한 HTML 의 리포트 영역을 뽑아 견주는 도우미(report-area.ts)도 여기서 본다.
  */
 
 import { describe, expect, it, vi } from "vitest";
 
+import { reportAreaHtml, sameReportArea } from "./support/report-area";
 import { ownerCookieValue, sessionP } from "./support/sessions";
 
 describe("env: 소유자 쿠키 값", () => {
@@ -54,5 +56,56 @@ describe("env: 세션 P·O 기본값", () => {
 
     expect(cookie).toBeUndefined();
     expect(header).toBeNull();
+  });
+});
+
+// brief.md 5.1~5.2 의 UX Key 표에서 옮긴 값이다. report-area.ts 의 상수와 따로 적어 서로 대조한다.
+const AREA_KEY_01 = "ux.open_to_unlock.01.report_area";
+const AREA_KEY_02 = "ux.open_to_unlock.02.report_area";
+
+function areaElement(key: string, inner: string): string {
+  return `<div data-ux-key="${key}">${inner}</div>`;
+}
+
+describe("env: 리포트 영역 견주기", () => {
+  it("env: 화면 번호 01 과 02 를 넘기면 reportAreaHtml 이 각각 그 번호 Key 의 요소 HTML 을 돌려준다", () => {
+    const area01 = areaElement(AREA_KEY_01, "<p>일 번 화면 본문</p>");
+    const area02 = areaElement(AREA_KEY_02, "<p>이 번 화면 본문</p>");
+    const html = `<body>${area01}${area02}</body>`;
+
+    expect(reportAreaHtml(html, "01")).toBe(area01);
+    expect(reportAreaHtml(html, "02")).toBe(area02);
+  });
+
+  it("env: 다른 화면 번호의 영역만 있거나 영역이 없는 HTML 에서 reportAreaHtml 은 null 을 돌려준다", () => {
+    const onlyArea02 = `<body>${areaElement(AREA_KEY_02, "<p>이 번 화면 본문</p>")}</body>`;
+    const noArea = "<body><p>영역이 없는 화면</p></body>";
+
+    expect(reportAreaHtml(onlyArea02, "01")).toBeNull();
+    expect(reportAreaHtml(noArea, "01")).toBeNull();
+  });
+
+  it("env: 영역 안이 같고 영역 밖만 다른 두 HTML 에서 sameReportArea 는 true 다", () => {
+    const area = areaElement(AREA_KEY_01, "<p>같은 본문</p>");
+    const htmlP = `<body><header>결제한 브라우저</header>${area}</body>`;
+    const htmlO = `<body><header>결제하지 않은 브라우저</header>${area}</body>`;
+
+    expect(sameReportArea(htmlP, htmlO, "01")).toBe(true);
+  });
+
+  it("env: 영역 밖은 같고 영역 안 문구만 다르면 sameReportArea 는 false 다", () => {
+    const htmlP = `<body><header>같은 머리</header>${areaElement(AREA_KEY_02, "<p>열린 뒤 본문</p>")}</body>`;
+    const htmlO = `<body><header>같은 머리</header>${areaElement(AREA_KEY_02, "<p>열기 전 안내</p>")}</body>`;
+
+    expect(sameReportArea(htmlP, htmlO, "02")).toBe(false);
+  });
+
+  it("env: 한쪽 HTML 에만 영역이 있거나 어느 쪽에도 없으면 sameReportArea 는 false 다", () => {
+    const withArea = `<body>${areaElement(AREA_KEY_01, "<p>본문</p>")}</body>`;
+    const noArea = "<body><p>영역이 없는 화면</p></body>";
+
+    expect(sameReportArea(withArea, noArea, "01")).toBe(false);
+    expect(sameReportArea(noArea, withArea, "01")).toBe(false);
+    expect(sameReportArea(noArea, noArea, "01")).toBe(false);
   });
 });
