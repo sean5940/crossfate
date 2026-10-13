@@ -23,9 +23,10 @@ type StoredOpenStepMessages = Omit<OpenStepMessages, "anyoneOpensNotice">;
 /**
  * 사전에 없는 칸을 빈 문자열로 채워 `OpenStepMessages` 를 만든다. 스텁 단계에서만 쓴다.
  * 구현 task 가 사전에 `anyoneOpensNotice` 키를 넣으면서 이 함수와 `StoredOpenStepMessages` 를 지운다.
+ * 빈 문자열을 앞에 둔다. 지우는 일을 잊어도 사전에 넣은 문구가 이긴다.
  */
 function withStubSlots(stored: StoredOpenStepMessages): OpenStepMessages {
-  return { ...stored, anyoneOpensNotice: "" };
+  return { anyoneOpensNotice: "", ...stored };
 }
 
 export const OPEN_STEP_MESSAGES_KO: OpenStepMessages = withStubSlots(openStepDictionary.ko);
