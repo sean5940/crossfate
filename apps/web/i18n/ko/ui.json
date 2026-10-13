@@ -277,7 +277,7 @@
     "paidAt": "결제 시각",
     "paymentNo": "거래번호",
     "delivery": "제공 방법",
-    "deliveryValue": "결제가 끝나면 바로 이 화면에 열려요. 결과 주소에서 언제든 다시 볼 수 있어요.",
+    "deliveryValue": "결제가 끝나면 이 화면에서 바로 열어볼 수 있어요. 결과 주소에서 언제든 다시 볼 수 있어요.",
     "withdrawal": "청약철회",
     "contact": "문의",
     "print": "인쇄하거나 PDF로 저장"

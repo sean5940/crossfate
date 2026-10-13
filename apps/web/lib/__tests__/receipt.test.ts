@@ -43,6 +43,13 @@ describe("계약 내용 줄", () => {
     ]);
   });
 
+  // 열어보기 단계에서는 결제가 끝나도 열어보기를 눌러야 리포트가 열린다. 저절로 열린다고 쓰지 않는다.
+  it("한국어 제공 방법 줄은 결제가 끝나면 이 화면에서 열어볼 수 있다고 적는다", () => {
+    const delivery = valueOf(receiptFields(purchase(), PRODUCT, BUSINESS, "ko"), "delivery");
+    expect(delivery).toBe("결제가 끝나면 이 화면에서 바로 열어볼 수 있어요. 결과 주소에서 언제든 다시 볼 수 있어요.");
+    expect(delivery).not.toContain("열려요");
+  });
+
   it("UTC 14시 59분에 결제한 기록은 같은 날 한국 시각 23시 59분으로 찍힌다", () => {
     const fields = receiptFields(
       purchase({ paidAt: "2026-10-08T14:59:00.000Z" }),
