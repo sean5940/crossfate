@@ -30,8 +30,9 @@ describe("이관 번호를 지정하는 시험 DB", () => {
   });
 
   // 칸 순서는 0001 이 만든 칸 뒤에 0002·0004·0005 가 `alter table add column` 으로 더한 순서다.
-  it("모든 이관을 적용한 DB 에서 표마다 칸 이름을 정의한 순서대로 낸다", async () => {
-    expect(await tableColumns(sqliteD1())).toEqual({
+  // 적용된 이관은 고치지 않으므로 0005 까지로 고정하면 뒤에 이관이 더해져도 이 기대값은 그대로다.
+  it("0005 까지 적용한 DB 에서 표마다 칸 이름을 정의한 순서대로 낸다", async () => {
+    expect(await tableColumns(sqliteD1UpTo(5))).toEqual({
       readings: ["id", "nickname", "input", "created_at"],
       matches: ["id", "reading_a", "reading_b", "created_at"],
       purchases: [
@@ -55,7 +56,7 @@ describe("이관 번호를 지정하는 시험 DB", () => {
   // `autoincrement` 칸이 있는 표를 만들면 SQLite 가 내부 표 `sqlite_sequence` 를 함께 만든다.
   // wrangler 가 만드는 이관 기록 표 `d1_migrations` 는 이 시험이 직접 만든다. `counters` 는 빠지지 않고 남아야 하는 비교 대상이다.
   it("autoincrement 표와 d1_migrations 표를 더하면 sqlite_sequence 와 d1_migrations 는 빠지고 나머지 표 이름이 모두 나온다", async () => {
-    const db = sqliteD1();
+    const db = sqliteD1UpTo(5);
     await db.prepare("create table counters (id integer primary key autoincrement, label text)").run();
     await db.prepare("create table d1_migrations (name text)").run();
 

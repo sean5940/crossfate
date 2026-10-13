@@ -155,3 +155,18 @@ describe("문의 접수 시각과 지금의 경계", () => {
     expect(store.snapshot("p-1")).toEqual(before);
   });
 });
+
+describe("실행 결과의 실행 시각", () => {
+  // 실행 시각은 시계가 준 지금 시각이어야 한다. 문의 접수 시각이나 빈 시각이 실려도 출력 줄은 그대로라 다른 테스트가 잡지 못한다.
+  it("환불·거절·오류 결과 모두 시계가 준 지금 시각을 실행 시각으로 싣는다", async () => {
+    const refunded = await setup(purchase()).run();
+    const rejected = await setup(purchase({ openedAt: new Date(CONFIRMED_AT.getTime() + HOUR_MS) })).run();
+    const failed = await setup(purchase({ refundClaimedAt: new Date(CONFIRMED_AT.getTime() + HOUR_MS) })).run();
+
+    expect([refunded, rejected, failed].map((result) => [result.outcome, result.ranAt])).toEqual([
+      ["refunded", NOW],
+      ["rejected", NOW],
+      ["error", NOW],
+    ]);
+  });
+});
