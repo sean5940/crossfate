@@ -3,8 +3,8 @@
 doc-type: task
 template-version: task/v1.0
 created: 2026-10-10
-last-reviewed: 2026-10-12
-status: todo
+last-reviewed: 2026-10-13
+status: done
 epic-key: open-to-unlock
 task-id: TASK-1
 deps: [TASK-0m]
@@ -20,6 +20,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-open-to-unlock-TASK-1-af64800c4b81
 ---
 
 # TASK-1: 구매 기록에 열람·환불 처리 중·문의 접수 시각 칸을 더하고 조건부 갱신 한 문장으로 쓰는 저장소를 둔다
@@ -60,4 +61,11 @@ superseded-by: null
 - 동시 요청 원자성은 D1 은 갱신 한 문장, 파일 구현은 `await` 없는 한 번의 판정·쓰기라는 구조에 기댄다. SQLite 시험은 조건과 반환 행만 본다(테스트 계획 N절 4).
 - 채우기 조건은 `refund_claimed_at`·`refunded_at` 을 거르지 않는다(ADR-0003 2절 배포 순서 4, 테스트 계획 N절 13). 배포 전에는 처리 중 표시가 없다.
 - 결제 확인 시각이 정확히 D 인 행은 `julianday(paid_at) < julianday(D)` 에 들지 않아 채우지 않는다(ADR-0003 N절, TC-open-to-unlock-024 (h)).
+- 2026-10-13 재계획: 다시 열지 않고 done 으로 둔다. ADR-0001·0002·0003 2026-10-13 판의 저장소 SQL·스키마 이전 칸·메서드 꼴은 바뀌지 않았고 TC-open-to-unlock-009·042 의 관측도 그대로다. 새로 든 `OPEN_STEP_PURCHASE_COLUMNS` 상수는 TASK-0a 가 값까지 둔다. TC-open-to-unlock-010 은 두 세션 route handler 관측이 더해졌으나 이 task 가 맡은 저장소 단언(V2)은 같고 route 쪽은 TASK-2 가 본다.
 - 2026-10-12 재계획: ADR-0001·0002·0003 새 판의 SQL 꼴(`julianday` 비교, `product_id` 거르기, `claimRefund` 의 `settled = 1`, `completeRefund` 조건)과 테스트 계획의 TC-open-to-unlock-042 새 관측(p4, (f), (g), UTC `Z` 꼴)을 V1·V3 에 반영했다.
+
+### blocked 사유 (2026-10-12)
+
+멈춘 이유: 이 task 의 TC 실행 수가 진입 웨이브에서 얼린 TC 별 테스트 수(잠금 기록 tc_counts)와 다르거나 skip 이 있거나 red 다 (`tc_mismatch`)
+재개 조건: TC 이름 앞머리·skip·실패를 고친 커밋을 PR 브랜치에 올린 뒤 todo 로 되돌린다
+근거: PR #62 · head af64800 · tests: {"assigned": ["TC-open-to-unlock-009", "TC-open-to-unlock-010", "TC-open-to-unlock-042"], "counts": {"TC-open-to-unlock-009": {"run": 1, "skipped": 0}, "TC-open-to-unlock-010": {"run": 1, "skipped": 0}, "TC-open-to-unlock-042": {"run": 3, "skipped": 0}}, "expected": {"TC-open-to-unlock-009": 1, "TC-open-to-unlock-010": 1, "TC-open-to-unlock-042": 3}, "load_errors": [], "mismatch": [], "mode": "tc"… · 검증: sdlc_task_verify (2026-10-12)

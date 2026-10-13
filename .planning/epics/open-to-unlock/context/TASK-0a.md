@@ -3,7 +3,7 @@
 doc-type: task-context
 template-version: null
 created: 2026-10-10
-last-reviewed: 2026-10-12
+last-reviewed: 2026-10-13
 status: active
 epic-key: open-to-unlock
 task-id: TASK-0a
@@ -16,161 +16,188 @@ supersedes: null
 superseded-by: null
 ---
 
-# TASK-0a 맥락: 승인된 설계(ADR-0001·0002·0003)의 결정과 공개 API 시그니처 원문
+# TASK-0a 맥락: 승인된 설계(ADR-0001·0002·0003·0004)의 결정과 공개 API 시그니처 원문
 
-S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 승인된 S3 묶음의 ADR 세 개에서 결정 절(2절)과 공개 API 시그니처 절(6절)을 원문 그대로 옮긴 사본이고, S4a 계획 세션이 Source 를 읽어 확인한 실제 배치를 덧붙인다. TASK-0a 와 모든 구현 task(TASK-1~8)가 이 파일을 설계 정본의 사본으로 읽는다. 원문과 이 사본이 다르면 원문(Product)이 이긴다.
+S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 승인된 S3 묶음의 ADR 네 개에서 결정 절(2절)과 공개 API 시그니처 절(6절)을 원문 그대로 옮긴 사본이고, S4a 계획 세션이 Source 를 읽어 확인한 실제 배치를 덧붙인다. TASK-0a 와 모든 구현 task 가 이 파일을 설계 정본의 사본으로 읽는다. 원문과 이 사본이 다르면 원문(Product)이 이긴다.
 
 ## 1. 출처
 
-승인 blob 은 `brief.md` 4절 표에 있다. 아래 sha256 은 이 사본을 만든 S4a 입력 사본(2026-10-12)의 값이다.
+승인 blob 은 `brief.md` 4절 표에 있다. 아래 sha256 은 이 사본을 만든 S4a 입력 사본(2026-10-13)의 값이다.
 
 | Product 경로 | 입력 사본 sha256 |
 |---|---|
-| decisions/adr/0001-open-step-server-gate.md | b1720fc1111bff25ff115163e08fc9caba4fb2a8e6a58d9a856f11e91a3610c0 |
-| decisions/adr/0002-refund-decision-by-inquiry-time.md | 0577db8993357bc12a3706a84bfd533a56f75ba4b041a536e87d3e9ecc8c00f6 |
-| decisions/adr/0003-open-step-deployment.md | 04d3aafbce1b85a4e8b7e37ee6132863f88e81d99381db63b5ae318be6d153e9 |
+| decisions/adr/0001-open-step-server-gate.md | ccceff89ea42c8c5b26b165c86c807ed9bd281516765882a07e1effd9ec2cb3d |
+| decisions/adr/0002-refund-decision-by-inquiry-time.md | 2dd2a80f044eac664dac137ec775c87ccac014cd7c5e6a19c19dee8f9980373c |
+| decisions/adr/0003-open-step-deployment.md | 4ff1e5f83978d7045ea06444fbae726583b1fb9d70183b7dff85f75e8c4f967a |
+| decisions/adr/0004-checkout-and-contract-copy.md | 743e67a7f5128d2397a8ddca51b77d805d2761afa68e6512b0400b123f6ed1d8 |
 
 ## 2. 결정 원문
 
 ### 2.1 ADR-0001 2절 Decision
 
-```text
-**결정**: 리포트 자리의 표시는 서버 모듈 `getReportView` 하나가 구매 기록으로 판정하고, 열어보기는 경로가 고정된 route handler `POST /api/open-step/open` 이 조건부 갱신 한 번으로 열람 시각을 저장한 뒤에만 본문을 돌려준다.
+> **결정**: 리포트 자리의 표시는 서버 모듈 `getReportView` 하나가 구매 기록으로 판정하고, 열어보기는 경로가 고정된 route handler `POST /api/open-step/open` 이 조건부 갱신 한 번으로 열람 시각을 저장한 뒤에만 본문(match-deep 이면 궁합 유료 항목도)을 돌려준다.
+>
+> 부연:
+>
+> - 구매 기록 접근은 `PurchaseStore` 포트로 감싼다. 실제 구현은 기존 구매 기록 저장소에 붙이고 테스트는 같은 포트의 메모리 구현으로 저장 실패를 주입한다.
+> - 기존 저장소는 운영 D1(SQLite)과 로컬 `next dev` 의 파일 저장소 두 구현이 `apps/web/lib/db/types.ts` 의 `Store` 인터페이스를 함께 지킨다(`apps/web/lib/db/d1.ts`·`file.ts`, 고르는 곳은 `apps/web/lib/db/index.ts` 의 `store()`). 이 저장소 규칙에 따라 열람·환불 처리 중·문의 접수 시각을 다루는 저장 메서드는 두 구현에 함께 더한다. `getPurchaseStore()` 는 `store()` 가 고른 구현 위에 `PurchaseStore` 를 얹는다.
+> - D1 구현의 SQL 은 `createD1PurchaseStore(db: D1Database)` 한 곳에 둔다. `D1Database` 는 기존 포트(`apps/web/lib/db/d1.ts`)다. 테스트는 기존 시험 대역 `sqliteD1()`(`apps/web/lib/__tests__/sqliteD1.ts`. Node 내장 SQLite 에 `apps/web/migrations` 를 차례로 적용한다)을 넘긴다. 운영과 같은 SQLite 방언이라 조건부 갱신의 SQL 조건과 `returning` 을 그대로 시험하고 새 의존성이 필요 없다. 동시 요청 원자성은 갱신 한 문장이라 DB 가 보장하고 테스트는 조건과 반환 행을 본다.
+> - 섹션 데이터는 `ReportContentSource` 포트로, 궁합 유료 항목은 `MatchPaidItemsSource` 포트로 읽는다. 두 포트와 `getReportContentSource()`·`getMatchPaidItemsSource()` 는 각각 따로 된 모듈 `report-content-source.ts`·`match-paid-items-source.ts` 에 두고 앱 코드에서는 `report-content.ts` 만 그 모듈을 import 해 부른다. 테스트는 두 모듈을 통째로 대체(`vi.mock`)해 결정적 픽스처 리포트와 픽스처 궁합 유료 항목을 낸다. 호출자 `loadReportOutline`·`loadReportSections`·`loadMatchPaidItems` 와 대체 대상이 다른 모듈이라 대체가 페이지·opengraph·guarded route 렌더까지 닿는다. 같은 모듈 안 호출은 모듈 대체로 바꿀 수 없어서 모듈을 나눈다.
+> - 화면 문구는 서버 페이지가 `getOpenStepMessages(locale)` 로 골라 컴포넌트 prop `messages` 로 넘긴다. 클라이언트 컴포넌트는 i18n 제공자에 기대지 않아 테스트가 `OPEN_STEP_MESSAGES_KO` 를 바로 넘겨 렌더한다. 궁합 유료 항목의 카드 이름·조언 머리말·점수 표기는 기존 궁합 화면 문구라 `getMatchPaidItemsLabels(locale)` 가 기존 사전에서 읽어 prop `paidItemsLabels` 로 넘긴다.
+> - `getReportView` 는 세 갈래를 낸다. `pre_open`(결제 확인·환불 안 됨·열람 시각 없음)은 리포트 제목과 섹션 제목 목록만 담고 궁합 유료 항목을 담지 않는다. 환불 처리 중(`refund_claimed_at` 있음)인 구매도 환불이 끝나기 전까지는 `pre_open` 이고 그때 누르면 409 가 난다. `opened`(열람 시각 있음)는 섹션 제목과 본문을 담고 match-deep 이면 궁합 유료 항목(`paidItems`)도 담는다. `unchanged`(결제 확인 전·환불됨·구매 없음)는 기존 렌더 경로에 넘겨 지금 동작을 바꾸지 않는다(PRD 5절). 결제하지 않은 궁합 페이지의 궁합 유료 항목 표시도 이 갈래라 그대로다.
+> - 섹션 본문을 읽는 함수(`loadReportSections`)와 궁합 유료 항목을 읽는 함수(`loadMatchPaidItems`)는 `server-only` 모듈에 두고 `getReportView` 와 `openReport` 만 부른다. `getReportView` 는 `opened` 일 때만 두 함수를 부른다. 결과·궁합 페이지, 두 페이지의 opengraph 이미지, 리포트를 다루는 서버 액션은 기존의 본문 직접 호출을 `getReportView` 로 바꾼다. 궁합 페이지의 기존 궁합 유료 항목 렌더는 `unchanged` 갈래에서만 남긴다. 결제 복귀 경로는 리다이렉트만 하고 본문을 읽지 않는다.
+> - 궁합 유료 항목 자리: `opened` 와 방금 연 경우 모두 `MatchPaidItemsView` 가 리포트 자리(`report_area`) 바로 앞, 기존 궁합 영역 아래에 그린다(UX-open-to-unlock-02 opened). 방금 연 경우는 route handler 성공 응답의 `paidItems` 로 `OpenStepReport` 가 본문과 같은 상태 갱신 한 번에 함께 그린다. 페이지 데이터를 다시 받지 않아 주소가 바뀌지 않고 둘이 따로 나타나는 중간 화면이 없다(UXDR-0001 N절).
+> - 궁합 opengraph 이미지는 `pre_open` 일 때 섹션 본문도 궁합 유료 항목도 그리지 않는다. `unchanged`·`opened` 는 기존 이미지 그대로다.
+> - 목차와 리포트 제목은 `loadReportOutline` 이 낸다. 이 함수의 `toc` 와 `loadReportSections(...).map(s => s.title)` 은 같은 `ReportContentSource.report` 결과에서 나와 개수·순서·문자열이 같다(AC-open-to-unlock-003). 서버 안에서 본문까지 만들어진 리포트를 읽더라도 `loadReportOutline` 은 제목만 남겨 돌려준다.
+> - 열람 시각 저장은 `PurchaseStore.markOpened` 의 조건부 갱신 한 문장이다. 꼴은 `update purchases set opened_at = ?1 where id = ?2 and settled = 1 and refunded_at is null and refund_claimed_at is null and opened_at is null returning opened_at` 이다. 결제 확인은 기존 칸 `settled = 1` 이고 그 행의 `paid_at` 이 결제 확인 시각(`PurchaseRecord.paymentConfirmedAt`)이다. 시각 칸은 기존 `paid_at`·`refunded_at` 처럼 ISO 문자열(text)이다. 새로 쓰는 시각은 모두 UTC `Z` 꼴(`Date.prototype.toISOString()`)로 쓰고, SQL 안에서 시각을 견줄 때는 문자열 비교 대신 `julianday(...)` 로 견준다(SQLite 는 `Z`·`±HH:MM` 꼴을 읽는다). 파일 구현은 같은 조건을 읽기·판정·쓰기 사이에 `await` 없이 한 번에 낸다. 로컬 `next dev` 는 Node 프로세스 하나라 그 사이에 다른 요청의 쓰기가 끼지 않는다. 갱신 행이 없으면 다시 읽어 `already_opened`(기존 값 그대로) 또는 `not_openable` 로 나눈다. 동시 요청 둘 가운데 하나만 갱신하고 다른 하나는 `already_opened` 로 본문을 받는다(AC-open-to-unlock-006·007).
+> - `$now` 는 `Clock` 포트의 서버 시각이다. 요청 시작과 응답 사이의 서버 시각이 된다(AC-open-to-unlock-005). 환불 처리 중 표시 `refund_claimed_at` 은 ADR-0002 가 정한다. 이 칸이 있으면 열지 않아 환불과 열람이 같은 구매에 함께 성립하지 않는다.
+> - route handler 응답: 성공은 200 과 `{ status: 'opened', sections, paidItems }`(`paidItems` 는 match-deep 일 때만 값이 있고 luck-deep 은 null). 실패는 저장 실패 500, 접근 불가 403, 구매 없음 404, 열 수 없는 구매 409, 잘못된 입력 400 이고 본문 `{ status: 'error', code }` 에 섹션 본문도 궁합 유료 항목도 담지 않는다.
+> - 클라이언트 컴포넌트 `OpenStepReport` 가 UXDR-0001 의 상태 전환을 맡는다. 누르는 순간 상태를 `loading` 으로 바꿔 버튼을 `disabled` 로 두고 요청을 한 번만 보낸다(AC-open-to-unlock-011). `fetch` 가 reject 되면 offline 문구, 서버가 2xx 밖으로 답하면 error 문구를 보인다. 자동 재전송하지 않는다. 성공 응답의 섹션으로 같은 자리를 `OpenedReport` 로 바꾸고 첫 섹션 제목에 초점을 옮긴다.
+> - 열기 전 표시의 리포트 자리 안 문서 순서는 `report_title` → `toc_heading` → `toc` → `pre_open_notice` → `anyone_opens_notice` → `open_button` → (`open_error`) 이다. `anyone_opens_notice` 는 `open_button` 바로 앞 형제 요소다(UXDR-0003, AC-open-to-unlock-004·032). 두 문구는 어느 브라우저에서나 같은 마크업이다.
+> - UX Key 는 DOM 속성 `data-ux-key` 에 `ux.open_to_unlock.<NN>.<element>` 문자열로 단다. html-file 원본과 같은 속성이다. 01 은 luck-deep, 02 는 match-deep 이고 같은 컴포넌트에 `screen` 값만 바꿔 넘긴다. 궁합 유료 항목 Key(`match_*`)는 02 에만 있다.
+> - 열어보기 요청의 접근 판정은 기존에 그 리포트 본문을 볼 수 있던 사람과 같게 둔다(`ReportAccess.canView`). 결과·궁합 페이지는 구매 기록(`findUnlockedPurchase`)만으로 본문을 보이고 소유자 판정(`isOwner`)은 본문을 가르지 않는다. 그래서 결과 링크를 가진 누구나 어느 브라우저에서나 열어보기를 누를 수 있다. PRD 가 이 규칙을 요구로 정했다(REQ-open-to-unlock-021, PRD 5절). 결제한 브라우저를 알아보는 쿠키·저장 칸·판정은 이 에픽에서 쓰지 않는다. Q-open-to-unlock-22 답을 따라 그런 장치가 Source 에 이미 들어갔으면 S4 가 그 판정과 그에 기대는 표시·거절 오류를 걷는다. 저장 칸이 생겼으면 칸은 지우지 않고 읽지 않는다(ADR-0003 2절 롤백 원칙과 같다).
+> - 본문을 내보내지 않아야 하는 응답 경로 목록을 상수 `OPEN_STEP_GUARDED_ROUTES` 로 둔다. 렌더 테스트(AC-open-to-unlock-012·024·026)가 이 목록을 돈다. 리포트를 다루는 서버 액션이 더 있으면 S4a TASK-0a 가 Source 에서 찾아 이 목록에 더한다. 궁합 유료 항목의 열기 전 부재(AC-open-to-unlock-033)는 이 목록의 궁합 페이지 항목으로 같은 렌더를 한다.
 
-부연:
+ADR-0001 3절 리스크 표 가운데 구현이 지킬 줄(원문):
 
-- 구매 기록 접근은 `PurchaseStore` 포트로 감싼다. 실제 구현은 기존 구매 기록 저장소에 붙이고 테스트는 같은 포트의 메모리 구현으로 저장 실패를 주입한다.
-- 기존 저장소는 운영 D1(SQLite)과 로컬 `next dev` 의 파일 저장소 두 구현이 `apps/web/lib/db/types.ts` 의 `Store` 인터페이스를 함께 지킨다(`apps/web/lib/db/d1.ts`·`file.ts`, 고르는 곳은 `apps/web/lib/db/index.ts` 의 `store()`). 이 저장소 규칙에 따라 열람·환불 처리 중·문의 접수 시각을 다루는 저장 메서드는 두 구현에 함께 더한다. `getPurchaseStore()` 는 `store()` 가 고른 구현 위에 `PurchaseStore` 를 얹는다.
-- D1 구현의 SQL 은 `createD1PurchaseStore(db: D1Database)` 한 곳에 둔다. `D1Database` 는 기존 포트(`apps/web/lib/db/d1.ts`)다. 테스트는 기존 시험 대역 `sqliteD1()`(`apps/web/lib/__tests__/sqliteD1.ts`. Node 내장 SQLite 에 `apps/web/migrations` 를 차례로 적용한다)을 넘긴다. 운영과 같은 SQLite 방언이라 조건부 갱신의 SQL 조건과 `returning` 을 그대로 시험하고 새 의존성이 필요 없다. 동시 요청 원자성은 갱신 한 문장이라 DB 가 보장하고 테스트는 조건과 반환 행을 본다.
-- 섹션 데이터는 `ReportContentSource` 포트로 읽는다. 포트와 `getReportContentSource()` 는 따로 된 모듈 `report-content-source.ts` 에 두고 `report-content.ts` 만 그 모듈을 import 해 부른다. 테스트는 `report-content-source` 모듈을 통째로 대체(`vi.mock`)해 결정적 픽스처 리포트를 낸다. 호출자 `loadReportOutline`·`loadReportSections` 와 대체 대상이 다른 모듈이라 대체가 페이지·opengraph·guarded route 렌더까지 닿는다. 같은 모듈 안 호출은 모듈 대체로 바꿀 수 없어서 두 모듈로 나눈다.
-- 화면 문구는 서버 페이지가 `getOpenStepMessages(locale)` 로 골라 컴포넌트 prop `messages` 로 넘긴다. 클라이언트 컴포넌트는 i18n 제공자에 기대지 않아 테스트가 `OPEN_STEP_MESSAGES_KO` 를 바로 넘겨 렌더한다.
-- `getReportView` 는 세 갈래를 낸다. `pre_open`(결제 확인·환불 안 됨·열람 시각 없음)은 리포트 제목과 섹션 제목 목록만 담는다. 환불 처리 중(`refund_claimed_at` 있음)인 구매도 환불이 끝나기 전까지는 `pre_open` 이고 그때 누르면 409 가 난다. `opened`(열람 시각 있음)는 섹션 제목과 본문을 담는다. `unchanged`(결제 확인 전·환불됨·구매 없음)는 기존 렌더 경로에 넘겨 지금 동작을 바꾸지 않는다(PRD 5절).
-- 섹션 본문을 읽는 함수(`loadReportSections`)는 `server-only` 모듈에 두고 `getReportView` 와 `openReport` 만 부른다. 결과·궁합 페이지, 두 페이지의 opengraph 이미지, 리포트를 다루는 서버 액션은 기존의 본문 직접 호출을 `getReportView` 로 바꾼다. 결제 복귀 경로는 리다이렉트만 하고 본문을 읽지 않는다.
-- 목차와 리포트 제목은 `loadReportOutline` 이 낸다. 이 함수의 `toc` 와 `loadReportSections(...).map(s => s.title)` 은 같은 `ReportContentSource.report` 결과에서 나와 개수·순서·문자열이 같다(AC-open-to-unlock-003). 서버 안에서 본문까지 만들어진 리포트를 읽더라도 `loadReportOutline` 은 제목만 남겨 돌려준다.
-- 열람 시각 저장은 `PurchaseStore.markOpened` 의 조건부 갱신 한 문장이다. 꼴은 `update purchases set opened_at = ?1 where id = ?2 and settled = 1 and refunded_at is null and refund_claimed_at is null and opened_at is null returning opened_at` 이다. 결제 확인은 기존 칸 `settled = 1` 이고 그 행의 `paid_at` 이 결제 확인 시각(`PurchaseRecord.paymentConfirmedAt`)이다. 시각 칸은 기존 `paid_at`·`refunded_at` 처럼 ISO 문자열(text)이다. 새로 쓰는 시각은 모두 UTC `Z` 꼴(`Date.prototype.toISOString()`)로 쓰고, SQL 안에서 시각을 견줄 때는 문자열 비교 대신 `julianday(...)` 로 견준다(SQLite 는 `Z`·`±HH:MM` 꼴을 읽는다). 파일 구현은 같은 조건을 읽기·판정·쓰기 사이에 `await` 없이 한 번에 낸다. 로컬 `next dev` 는 Node 프로세스 하나라 그 사이에 다른 요청의 쓰기가 끼지 않는다. 갱신 행이 없으면 다시 읽어 `already_opened`(기존 값 그대로) 또는 `not_openable` 로 나눈다. 동시 요청 둘 가운데 하나만 갱신하고 다른 하나는 `already_opened` 로 본문을 받는다(AC-open-to-unlock-006·007).
-- `$now` 는 `Clock` 포트의 서버 시각이다. 요청 시작과 응답 사이의 서버 시각이 된다(AC-open-to-unlock-005). 환불 처리 중 표시 `refund_claimed_at` 은 ADR-0002 가 정한다. 이 칸이 있으면 열지 않아 환불과 열람이 같은 구매에 함께 성립하지 않는다.
-- route handler 응답: 성공은 200 과 `{ status: 'opened', sections }`. 실패는 저장 실패 500, 접근 불가 403, 구매 없음 404, 열 수 없는 구매 409, 잘못된 입력 400 이고 본문 `{ status: 'error', code }` 에 섹션 본문을 담지 않는다.
-- 클라이언트 컴포넌트 `OpenStepReport` 가 UXDR-0001 의 상태 전환을 맡는다. 누르는 순간 상태를 `loading` 으로 바꿔 버튼을 `disabled` 로 두고 요청을 한 번만 보낸다(AC-open-to-unlock-011). `fetch` 가 reject 되면 offline 문구, 서버가 2xx 밖으로 답하면 error 문구를 보인다. 자동 재전송하지 않는다. 성공 응답의 섹션으로 같은 자리를 `OpenedReport` 로 바꾸고 첫 섹션 제목에 초점을 옮긴다.
-- UX Key 는 DOM 속성 `data-ux-key` 에 `ux.open_to_unlock.<NN>.<element>` 문자열로 단다. html-file 원본과 같은 속성이다. 01 은 luck-deep, 02 는 match-deep 이고 같은 컴포넌트에 `screen` 값만 바꿔 넘긴다.
-- 열어보기 요청의 접근 판정은 기존에 그 리포트 본문을 볼 수 있던 사람과 같게 둔다(`ReportAccess.canView`). Source 를 보면 결과·궁합 페이지는 구매 기록(`findUnlockedPurchase`)만으로 본문을 보이고 소유자 판정(`isOwner`)은 본문을 가르지 않는다. 그래서 링크를 가진 구매자 아닌 사람도 열어보기를 누를 수 있다. 사람이 2026-10-11 이 규칙을 지금처럼 두기로 정했다(N절). 이 에픽은 접근 규칙을 바꾸지 않는다.
-- 본문을 내보내지 않아야 하는 응답 경로 목록을 상수 `OPEN_STEP_GUARDED_ROUTES` 로 둔다. 렌더 테스트(AC-open-to-unlock-012·024·026)가 이 목록을 돈다. 리포트를 다루는 서버 액션이 더 있으면 S4a TASK-0a 가 Source 에서 찾아 이 목록에 더한다.
-```
-
-ADR-0001 3절 리스크 표 원문:
-
-```text
-| 리스크 | 발현 시 영향 | 모니터링 방법 |
-|---|---|---|
-| 본문을 직접 읽는 기존 호출이 `OPEN_STEP_GUARDED_ROUTES` 밖에 남음 | 열람 시각 없이 본문 누출(NFR-open-to-unlock-02 위반) | `loadReportSections` 를 부르는 파일이 두 모듈뿐이고 `report-content-source` 를 import 하는 앱 파일이 `report-content.ts` 하나뿐인지 S4b 리뷰에서 검색하고, 렌더 테스트가 목록 전체를 돈다 |
-| 링크를 가진 구매자 아닌 사람이 본문 자리에 들어옴(확인됨, 2026-10-11 사람이 받아들임) | 그 사람이 열어보기를 눌러 구매자의 환불 기회를 없앤다 | 환불 문의에서 구매자가 "열지 않았다"고 하는데 열람 시각이 있는 건수를 운영자가 센다. 늘면 접근 규칙을 바꾸는 새 에픽으로 돌린다 |
-| 파일 구현과 D1 구현의 조건부 갱신이 다르게 동작함 | 로컬과 운영에서 열람·환불 판정이 갈린다 | 같은 통합 TC 를 `sqliteD1()` 위 D1 구현과 임시 디렉터리 위 파일 구현에 모두 돌린다 |
-| ISO 문자열 시각 비교가 꼴이 섞이면 틀림 | 168시간 경계 판정이 어긋난다 | 저장하는 시각은 모두 UTC `Z` 꼴 ISO 문자열로 쓰고 비교는 코드에서는 `Date` 로, SQL 에서는 `julianday(...)` 로 읽어서 한다. 기존 `paid_at` 의 실제 꼴은 S4a TASK-0a 가 확인한다 |
-```
-
-ADR-0001 N절 가운데 S4a TASK-0a 에 맡긴 줄 원문:
-
-```text
-- 테스트 계획 N절 2·3 의 요청은 이 반복에서 풀지 못했다. `unlockReport` 의 `FormData` 필드 이름과 `confirmPayment` 가 부르는 결제 대행사 확인 모듈은 Source 를 읽어야 정할 수 있는데 생산 세션 입력에 Source 가 없다. 두 서버 액션의 시그니처는 이 에픽이 바꾸지 않으므로 S4a TASK-0a 가 기존 `unlockReport` 테스트의 입력 꼴과 결제 확인 모듈 경로를 읽어 이 절에 적고 테스트 계획이 그대로 쓴다.
-- 환불된 구매와 결제 확인 전 구매는 `unchanged` 로 기존 렌더에 넘긴다. 기존 렌더가 환불된 구매에 본문을 보이는지는 확인하지 못했다. 보인다면 이 에픽 범위 밖(PRD 5절)이지만 S4a 에서 PO 에게 알린다.
-```
+> | 본문을 직접 읽는 기존 호출이 `OPEN_STEP_GUARDED_ROUTES` 밖에 남음 | 열람 시각 없이 본문 누출(NFR-open-to-unlock-02 위반) | `loadReportSections` 를 부르는 파일이 두 모듈뿐이고 `report-content-source` 를 import 하는 앱 파일이 `report-content.ts` 하나뿐인지 S4b 리뷰에서 검색하고, 렌더 테스트가 목록 전체를 돈다 |
+> | 궁합 페이지가 기존 궁합 계산을 `unchanged` 밖에서도 불러 궁합 유료 항목을 그림 | 열기 전 응답에 점수·카드·조언이 담긴다(REQ-open-to-unlock-023 위반) | `match-paid-items-source` 를 import 하는 앱 파일이 `report-content.ts` 하나뿐이고 궁합 페이지가 기존 계산을 `unchanged` 갈래에서만 부르는지 S4b 리뷰에서 본다. AC-open-to-unlock-033 렌더 테스트가 픽스처 카드·조언 문장을 찾는다 |
+> | Q-open-to-unlock-22 답에 맞춰 넣었던 결제한 브라우저 판정이 Source 에 남음 | 다른 브라우저의 열어보기가 거절돼 REQ-open-to-unlock-021·AC-open-to-unlock-031 을 어긴다 | S4a TASK-0a 가 결제한 브라우저를 알아보는 쿠키·칸·판정을 검색해 걷는 task 를 둔다. AC-open-to-unlock-001·002·007·031 TC 가 결제 기록이 없는 세션으로 연다 |
 
 ### 2.2 ADR-0002 2절 Decision
 
-```text
-**결정**: 환불 스크립트는 `--inquiry-at` 에 오프셋이 붙은 ISO 8601 시각을 필수로 받아 순수 함수 `decideRefund` 로 열람 → 기간 순서로 판정하고, 환불일 때만 `refund_claimed_at` 조건부 갱신으로 처리 중 표시를 잡은 뒤 취소를 요청한다.
+> **결정**: 환불 스크립트는 `--inquiry-at` 에 오프셋이 붙은 ISO 8601 시각을 필수로 받아 순수 함수 `decideRefund` 로 열람 → 기간 순서로 판정하고(기간 끝은 결제 확인 시각의 KST 날짜 + 8일 00:00:00 KST, 그 시각은 기간 밖), 환불일 때만 `refund_claimed_at` 조건부 갱신으로 처리 중 표시를 잡은 뒤 취소를 요청한다.
+>
+> 부연:
+>
+> - 입력: `--inquiry-at 2026-10-10T14:03:00+09:00` 꼴만 받는다. 오프셋이 없거나 결제 확인 시각보다 앞서거나 스크립트 시계보다 뒤면 입력 오류로 끝내고 아무것도 쓰지 않는다.
+> - 환불 기간 끝(`refundWindowEndsAt`): 결제 확인 시각에 9시간을 더한 UTC 날짜를 KST 날짜로 읽고, 그 날짜 + 8일의 00:00:00 KST(= 그 날짜 + 7일의 15:00:00Z)를 낸다. KST 는 일광 절약 시간이 없어 고정 +09:00 으로 셈하고 실행 환경 시간대(`TZ`)를 읽지 않는다. 이 시각은 기간 밖이다.
+>   - 예: 결제 확인 2026-10-01 14:00:00 KST → 끝 2026-10-09 00:00:00 KST. 결제 확인 2026-10-01T15:30:00Z(2026-10-02 00:30:00 KST) → 끝 2026-10-10 00:00:00 KST(AC-open-to-unlock-030).
+>   - 환불 기간 마지막 시각(`refundWindowLastSecond`)은 끝 - 1초다. 출력에만 쓰고 판정에 쓰지 않는다. 23:59:59.5 KST 같은 값도 기간 안이다(PRD N절).
+> - 판정(`decideRefund`, 쓰기 없음):
+>   1. 결제 확인 전이거나 이미 환불됐으면 입력 오류다.
+>   2. 열람 시각이 있으면 사유 `opened`(출력 "열람함")로 거절한다. 문의 접수 시각과 견주지 않는다(REQ-open-to-unlock-010).
+>   3. `inquiryAt < refundWindowEndsAt(paymentConfirmedAt)` 이면 환불, 아니면 사유 `window_expired`(출력 "기간 지남")로 거절한다. 밀리초 단위로 견준다. 7일째 날 23:59:59 KST 는 안이고 8일째 날 00:00:00 KST 는 밖이다(AC-open-to-unlock-015·016). 시계(실행 시각)는 기간 판정에 쓰지 않는다(REQ-open-to-unlock-020).
+> - 실행(`runRefund`):
+>   1. 환불 판정이면 `PurchaseStore.claimRefund` 로 `update purchases set refund_claimed_at = ?1 where id = ?2 and settled = 1 and opened_at is null and refunded_at is null and refund_claimed_at is null returning refund_claimed_at` 을 한 번 친다(D1 구현. 파일 구현은 ADR-0001 2절과 같이 `await` 없이 한 번에 판정·쓰기). 갱신 행이 없으면 다시 읽어 열람 시각이 생겼으면 "열람함" 거절로 바꾼다. 이 경우도 쓰기는 없다.
+>   2. 잡았으면 결제 대행사에 결제 금액 전액(`amount`) 취소를 한 번 요청한다.
+>   3. 성공하면 `completeRefund` 로 `update purchases set refunded_at = ?1, refund_inquiry_at = ?2 where id = ?3 and refund_claimed_at is not null` 을 쓰고 `refund_claimed_at` 은 남긴다. 실패하면 `releaseRefundClaim` 으로 `refund_claimed_at` 을 비우고 오류로 끝낸다.
+>   - 쓰는 시각은 모두 ADR-0001 2절대로 UTC `Z` 꼴 ISO 문자열이다. `$now` 는 `Clock.now()` 다.
+> - 열어보기의 조건부 갱신은 `refund_claimed_at IS NULL` 을 조건에 둔다(ADR-0001). 그래서 같은 구매에 대해 먼저 성공한 쪽만 이긴다. 열람이 먼저면 환불은 거절되고, 처리 중 표시가 먼저면 열어보기는 409 로 열리지 않는다. 환불된 구매는 REQ-open-to-unlock-001 의 열기 전 상태가 아니다. 결제한 브라우저가 아닌 곳에서 누른 열어보기도 같은 갱신이라(REQ-open-to-unlock-021, ADR-0001) 그 뒤 환불은 "열람함" 으로 거절된다(AC-open-to-unlock-031).
+> - 출력: 사람이 읽는 줄과 맨 끝 JSON 한 줄을 표준 출력에 낸다. 시각은 모두 `formatKst` 의 `+09:00` ISO 8601(초 단위)이다.
+>   - 모든 결과(환불·거절·오류)의 첫 줄은 `실행 시각: …` 이다. 값은 `runRefund` 가 시작할 때 읽은 `Clock.now()`(`ranAt`)다. 판정에는 쓰지 않는다(REQ-open-to-unlock-020). 배포 체크리스트가 약관 배포와 열어보기 배포 사이 문의마다 이 값을 채우기 실행 시각과 견준다(AC-open-to-unlock-038, ADR-0003 2절).
+>   - 환불: `환불: 전액 <amount>원 취소 요청함`, `환불 시각: …`, `문의 접수 시각: …`
+>   - 열람 거절: `거절: 열람함`, `열람 시각: …`
+>   - 기간 거절: `거절: 기간 지남`, `결제 확인 시각: …`, `환불 기간 마지막 시각: …`, `문의 접수 시각: …`. AC-open-to-unlock-017 의 예는 `2026-10-01T14:00:00+09:00`, `2026-10-08T23:59:59+09:00`, `2026-10-09T00:00:00+09:00` 이다.
+> - 종료 코드: 환불 0, 거절 2, 입력 오류·취소 실패·저장 실패 1.
+> - 문의 접수 시각은 환불했을 때만 `refund_inquiry_at` 으로 남긴다. 거절은 기록을 바꾸지 않아야 해서 남기지 않고, 근거는 스크립트 출력이 맡는다.
+> - 약관 배포 뒤·열어보기 배포 전에 접수된 문의(REQ-open-to-unlock-027): 판정 규칙을 따로 두지 않는다. 그 문의의 구매는 ADR-0003 배포 순서 4 의 채우기로 열람 시각이 D 가 되므로 이 스크립트가 2절 판정 2 대로 "열람함" 과 열람 시각 D 로 거절한다. 문의 접수 시각이 D 보다 앞서도 같다(판정 2 는 문의 접수 시각과 견주지 않는다, AC-open-to-unlock-037). 채우기 전에 스크립트를 돌리지 않는 것은 운영 절차(ADR-0003 2절)가 맡는다.
+> - 7일 미열람 비율(ADR-0003)의 168시간 경계는 이 기간과 다른 지표 경계라 그대로 둔다(PRD N절). 두 경계는 서로 다른 모듈의 다른 이름(`refundWindowEndsAt`·`UNOPENED_WINDOW_MS`)으로 둔다.
 
-부연:
+ADR-0002 3절 리스크 표 가운데 구현이 지킬 줄(원문):
 
-- 입력: `--inquiry-at 2026-10-10T14:03:00+09:00` 꼴만 받는다. 오프셋이 없거나 결제 확인 시각보다 앞서거나 스크립트 시계보다 뒤면 입력 오류로 끝내고 아무것도 쓰지 않는다.
-- 판정(`decideRefund`, 쓰기 없음):
-  1. 결제 확인 전이거나 이미 환불됐으면 입력 오류다.
-  2. 열람 시각이 있으면 사유 `opened`(출력 "열람함")로 거절한다. 문의 접수 시각과 견주지 않는다(REQ-open-to-unlock-010).
-  3. `inquiryAt <= paymentConfirmedAt + 168시간` 이면 환불, 넘으면 사유 `window_expired`(출력 "기간 지남")로 거절한다. 밀리초 단위로 견주므로 정각은 안이고 1초 넘으면 밖이다(AC-open-to-unlock-015·016). 시계(실행 시각)는 경계 판정에 쓰지 않는다(REQ-open-to-unlock-020).
-- 실행(`runRefund`):
-  1. 환불 판정이면 `PurchaseStore.claimRefund` 로 `update purchases set refund_claimed_at = ?1 where id = ?2 and settled = 1 and opened_at is null and refunded_at is null and refund_claimed_at is null returning refund_claimed_at` 을 한 번 친다(D1 구현. 파일 구현은 ADR-0001 2절과 같이 `await` 없이 한 번에 판정·쓰기). 갱신 행이 없으면 다시 읽어 열람 시각이 생겼으면 "열람함" 거절로 바꾼다. 이 경우도 쓰기는 없다.
-  2. 잡았으면 결제 대행사에 결제 금액 전액(`amount`) 취소를 한 번 요청한다.
-  3. 성공하면 `completeRefund` 로 `update purchases set refunded_at = ?1, refund_inquiry_at = ?2 where id = ?3 and refund_claimed_at is not null` 을 쓰고 `refund_claimed_at` 은 남긴다. 실패하면 `releaseRefundClaim` 으로 `refund_claimed_at` 을 비우고 오류로 끝낸다.
-  - 쓰는 시각은 모두 ADR-0001 2절대로 UTC `Z` 꼴 ISO 문자열이다. `$now` 는 `Clock.now()` 다.
-- 열어보기의 조건부 갱신은 `refund_claimed_at IS NULL` 을 조건에 둔다(ADR-0001). 그래서 같은 구매에 대해 먼저 성공한 쪽만 이긴다. 열람이 먼저면 환불은 거절되고, 처리 중 표시가 먼저면 열어보기는 409 로 열리지 않는다. 환불된 구매는 REQ-open-to-unlock-001 의 열기 전 상태가 아니다.
-- 출력: 사람이 읽는 줄과 맨 끝 JSON 한 줄을 표준 출력에 낸다. 시각은 모두 `+09:00` ISO 8601 이다.
-  - 환불: `환불: 전액 <amount>원 취소 요청함`, `환불 시각: …`, `문의 접수 시각: …`
-  - 열람 거절: `거절: 열람함`, `열람 시각: …`
-  - 기간 거절: `거절: 기간 지남`, `결제 확인 시각: …`, `168시간 경계 시각: …`, `문의 접수 시각: …`
-- 종료 코드: 환불 0, 거절 2, 입력 오류·취소 실패·저장 실패 1.
-- 문의 접수 시각은 환불했을 때만 `refund_inquiry_at` 으로 남긴다. 거절은 기록을 바꾸지 않아야 해서 남기지 않고, 근거는 스크립트 출력이 맡는다.
-```
+> | 기간 끝 계산이 실행 환경 시간대를 읽음 | 운영자 터미널 시간대에 따라 하루가 어긋난다 | 단위 TC 를 `TZ=UTC` 와 `TZ=Asia/Seoul` 두 값으로 돌려 같은 결과인지 본다. 구현은 `Date` 의 지역 시간 메서드(`getDate`·`setHours` 등)를 쓰지 않고 UTC 메서드와 고정 오프셋만 쓴다 |
 
-ADR-0002 3절 리스크 표 원문:
-
-```text
-| 리스크 | 발현 시 영향 | 모니터링 방법 |
-|---|---|---|
-| 취소 성공 뒤 기록 실패로 `refund_claimed_at` 만 있고 `refunded_at` 이 빈 행 | 구매자는 열 수 없고 환불 기록이 빠진다 | 스크립트가 종료 코드 1 과 함께 구매 id 와 "취소 요청 성공, 기록 실패" 를 출력한다. 미열람 비율 쿼리 실행 때 처리 중만 있는 행 수를 함께 낸다(ADR-0003) |
-| 운영자가 문의 접수 시각을 잘못 넣음 | 기간 판정이 틀린다 | 입력이 결제 확인 전이거나 시계보다 뒤면 거절한다. 출력에 넣은 값을 그대로 다시 보인다 |
-| payment-launch TASK-4 의 기존 스크립트 진입점·인자 꼴이 이 결정과 다름 | 인자 이름이 바뀐다 | TASK-0a 가 진입점을 확인하고 `--inquiry-at` 만 더한다 |
-```
+ADR-0002 N절 끝 줄(원문): "결제 확인 시각이 KST 날짜 경계(00:00:00 KST) 정각이면 그 날짜가 결제 확인 날짜다. 다음 날이 1일이라 기간 끝은 그 날짜 + 8일 00:00:00 KST 다."
 
 ### 2.3 ADR-0003 2절 Decision
 
-```text
-**결정**: 칸 추가 이전 → 약관 절 배포 → 배포 체크리스트 확인 → 배포 시각 D 를 정해 `backfill-opened-at --deployed-at D` 실행 → 곧바로 열어보기 코드 배포 순서로 내고, 운영 대조는 D 뒤에 결제가 확인된 기록의 세 시각만 읽는 스크립트 둘로 내며, payment-launch 와 겹치는 일은 이 에픽 task 가 맡는다.
+> **결정**: 칸 추가 이전 → 지금 운영에 선 main 커밋에서 딴 가지에 약관 변경 커밋만 얹어 약관 절과 고친 기존 조항 배포 → 배포 체크리스트 확인 → 배포 시각 D 를 정해 `backfill-opened-at --deployed-at D` 실행 → 곧바로 열어보기 코드 배포 순서로 내고, 약관 배포 뒤 접수된 환불 문의는 열어보기 코드가 선 뒤 새 환불 스크립트로만 판정하며, 운영 대조는 D 뒤에 결제가 확인된 기록의 세 시각만 읽는 스크립트 둘로 내며, payment-launch 와 겹치는 일은 이 에픽 task 가 맡는다.
+>
+> 부연:
+>
+> - 스키마 이전(되돌릴 수 있는 칸 추가만): 구매 기록에 `opened_at`, `refund_claimed_at`, `refund_inquiry_at`(모두 기존 `paid_at`·`refunded_at` 처럼 ISO 문자열 text, null 허용)을 더한다. 기존 칸과 값은 바꾸지 않는다. 운영은 D1 이관 파일 `apps/web/migrations/0005_open_step_columns.sql` 로, 로컬 파일 저장소는 빈 칸을 null 로 읽는 것으로 맞춘다.
+> - 배포 순서:
+>   1. 스키마 이전을 적용한다. 옛 코드는 새 칸을 읽지 않으므로 그대로 돈다.
+>   2. 약관 변경(UX-open-to-unlock-03)만 담은 배포를 낸다. 환불 정책 페이지의 새 절(`OpenStepTermsSection`)과, 환불 정책·이용약관 두 페이지의 고친 기존 조항 문장 넷(`OpenStepClauseSentence`)과 "168시간" 표현 교체가 함께 든다(UXDR-0004 2절 "한 배포에 함께"). 결과·궁합 페이지와 열어보기 route handler 는 아직 바꾸지 않는다. 이 배포가 운영에 선 시각을 체크리스트의 개정 약관 운영 배포 확인 시각으로 적는다. 배포 커밋은 아래 「약관 배포 가지」 대로 만든다(Q-open-to-unlock-30 답대로).
+>   3. 배포 체크리스트(아래)의 지침 대조 완료와 보강안 항목을 확인한다. 둘 가운데 하나라도 확인되지 않으면 4로 가지 않는다(REQ-open-to-unlock-019).
+>   4. 운영자가 지금 시각을 배포 시각 D 로 정해 체크리스트에 적고 `backfill-opened-at --deployed-at D` 를 실행한다. 결제가 확인됐고(`settled = 1`) 결제 확인 시각 `paid_at` 이 D 보다 앞서며 `opened_at` 이 비어 있고 상품(`product_id`)이 luck-deep·match-deep 인 행에 `opened_at = D` 를 한 문장으로 쓴다. 꼴은 `update purchases set opened_at = ?1 where settled = 1 and opened_at is null and product_id in ('luck-deep', 'match-deep') and julianday(paid_at) < julianday(?1)` 이고 `?1` 은 D 의 UTC `Z` 꼴 ISO 문자열이다. 테스트 결제와 실구매를 가르지 않는다(REQ-open-to-unlock-014). 시각 비교는 문자열끼리 하지 않고 `julianday` 로 한다(ADR-0001 2절·리스크 표). 결제 확인 전 기록과 이미 열람 시각이 있는 기록은 바뀌지 않는다(AC-open-to-unlock-018). 같은 D 로 다시 실행해도 더 바뀌는 행이 없다. 상품 칸 이름 `product_id` 는 ADR-0001 N절과 같은 가정이고(`settled`·`paid_at` 만 확인됐다) S4a TASK-0a 가 실제 칸 이름으로 맞춘다. `listPurchaseTimes` 의 상품 거르기도 같다.
+>   5. 4가 끝나면 곧바로 ADR-0001·0002·0004 코드(결과·궁합 페이지의 `getReportView` 와 누구나 열기 고지·궁합 유료 항목 숨김, 열어보기 route handler, 환불 스크립트의 KST 날짜 단위 판정, 결제·계약 내용 화면 문구)를 한 배포로 낸다. 새 코드가 서는 순간 D 전 결제 확인 기록은 모두 열람 시각이 있어 연 뒤 표시로 보이고, 그 뒤에 확인된 결제는 열기 전 표시가 된다. 이 에픽 안의 보강(REQ-open-to-unlock-003·022·024·025·026)이 모두 이 배포에 들어 열어보기 단계와 함께 운영에 나간다(REQ-open-to-unlock-019).
+>   - 4 와 5 사이는 옛 코드가 돈다. 옛 코드는 `opened_at` 을 읽지 않으므로 4가 쓴 값은 화면을 바꾸지 않는다. 이 사이에 옛 코드가 확인한 결제는 `paid_at` 이 D 뒤라 채워지지 않고, 열람 시각 없이 본문을 받은 뒤 새 코드에서 열기 전 표시로 보인다. 이 틈은 4와 5를 한 터미널에서 연달아 실행하는 시간만큼이다(3절 리스크).
+>   - 5가 실패하거나 미뤄지면 4는 그대로 둬도 된다. 다시 배포할 때 4를 새 D' 로 다시 실행하고 체크리스트의 D 를 D' 로 고친다. D 와 D' 사이에 확인된 기록만 D' 로 채워지고 이미 D 로 채운 행은 바뀌지 않는다. 대조 도구가 쓰는 배포 시각은 마지막에 적은 값이다.
+>   - 2를 4·5 와 같은 배포에 넣지 않는 까닭: 같은 배포면 약관이 운영에 선 시각이 D 보다 늦어 AC-open-to-unlock-021 의 "배포 시각보다 늦지 않다" 를 어긴다. 2와 4 사이에는 약관 절과 고친 기존 조항이 아직 운영에 없는 열어보기 단계와 아직 적용되지 않은 날 단위 환불 기간을 적는다(UX-open-to-unlock-03 N절, UXDR-0004 3절 Negative). 고친 기존 조항을 새 절과 떼어 5에 넣지 않는 까닭은 UXDR-0004 2절과 같다. 2와 5 사이에 한 페이지가 새 절(열어보기 기준)과 옛 조항(결제 기준)을 함께 적게 되고, 고친 조항이 D 뒤에 서면 AC-open-to-unlock-041 이 보는 개정 약관이 AC-open-to-unlock-021 의 "배포 시각보다 늦지 않다" 를 어긴다. 2와 4를 같은 날 연달아 내서 그 기간을 줄인다. 그 사이 들어온 환불 문의는 아래 보류 규칙대로 판정한다.
+>   - 약관 배포 뒤 환불 문의 보류(REQ-open-to-unlock-027, Q-open-to-unlock-28): 2가 운영에 선 시각 T 뒤, 5가 운영에 선 시각 전에 접수된 환불 문의는 옛 환불 스크립트로도 새 환불 스크립트로도 바로 판정하지 않고 접수 시각만 적어 둔다. 5가 운영에 선 뒤(그래서 4의 채우기가 이미 끝난 뒤) 문의마다 ADR-0002 의 새 스크립트를 `--inquiry-at <문의 접수 시각>` 으로 돌린다. 5가 서는 시각은 4의 채우기 실행 시각보다 늦으므로 "5 뒤에 돌린다" 하나로 REQ-open-to-unlock-027 의 "채우기를 마친 뒤" 와 "새 환불 스크립트로" 를 함께 지킨다. 그 문의의 구매가 D 전에 결제 확인됐으면 채우기로 열람 시각이 D 라 "열람함" 과 열람 시각 D 로 거절되고 기록은 바뀌지 않는다(AC-open-to-unlock-037, ADR-0002 2절). 4와 5 사이에 접수된 문의도 같은 규칙에 든다. PRD 의 구간 끝 "열어보기 단계가 운영에 나가기 전" 을 5가 선 시각으로 읽은 것이고 D 로 끝을 읽는 것보다 넓다. 그 문의 건수와 문의마다의 스크립트 실행 시각은 배포 체크리스트에 적는다(아래, AC-open-to-unlock-038).
+>   - 결제·계약 내용 화면 문구를 2 에 넣지 않는 까닭: 그 문구("결제가 확인되면 이 화면에 목차와 열어보기 버튼이 보입니다")는 5 전에는 거짓이고 옛 문구는 5 전까지 참이다. AC-open-to-unlock-021 같은 시각 제약도 없다(ADR-0004 4절 B).
+>   - 약관 배포 가지(배포 순서 2, Q-open-to-unlock-30 답 "지금 운영 main 에서"):
+>     - 뿌리 R: 배포 직전에 운영에 서 있는 main 커밋이다. 운영 배포 기록(배포 도구가 보이는 운영 커밋 sha)에서 읽는다. 이 에픽의 첫 판 약관 task 머지 커밋이나 그 밖의 옛 커밋에서 따지 않는다(4절 G).
+>     - 얹는 것: 이 에픽의 약관 task 가 main 에 낸 커밋만 `git cherry-pick -x` 로 R 위에 얹는다. 그 커밋은 아래 약관 파일만 바꿔야 한다. 약관 task 의 PR 이 다른 파일을 함께 바꾸면 따로 얹을 수 없으므로 S4a 는 약관 task 를 다른 task 와 섞지 않는 PR 로 둔다. 얹은 결과가 배포 커밋 P2 다.
+>     - 약관 파일: 6절의 `apps/web/app/[locale]/legal/[slug]/page.tsx`, `apps/web/components/open-step/` 아래 `refund-policy-page.tsx`·`legal-clause-messages.ts`·`OpenStepClauseSentence.tsx`·`terms-messages.ts`·`OpenStepTermsSection.tsx`, `apps/web/messages/<locale>.json`(`openStepTerms.*`·`openStepLegal.*` 키와 고친 기존 약관 본문 값만), TASK-0a 가 찾은 기존 약관 본문 파일, 그리고 이 파일들의 테스트 파일이다.
+>     - 배포 전 확인(셋 다 통과해야 낸다): (1) 운영 배포 기록을 다시 읽어 운영 커밋이 여전히 R 이다. 바뀌었으면 새 운영 커밋을 R 로 삼아 처음부터 다시 한다. (2) `git merge-base --is-ancestor R P2` 가 종료 코드 0 이다. P2 가 운영 커밋의 자손이라 그 전에 운영에 나간 변경(예: 2026-10-12 통신판매업 신고번호·공정위 링크)을 되돌리지 않는다. (3) `git diff --name-only R P2` 가 약관 파일만 내고 `git diff R P2 -- apps/web/messages` 에서 바뀐 키가 위 키뿐이다.
+>     - R·P2 sha, 얹은 커밋 목록, 세 확인 결과를 체크리스트의 개정 약관 운영 배포 항목에 적는다.
+>     - P2 는 main 에 머지하지 않는다. 얹은 커밋의 내용은 이미 main 에 있다.
+>     - 5의 배포 커밋 H(main 에서 딴다)도 2가 선 뒤의 운영을 되돌리지 않아야 한다. P2 는 H 의 조상이 아니므로 대신 두 가지를 확인한다. `git merge-base --is-ancestor R H` 가 종료 코드 0 이고, `git diff --quiet P2 H -- <약관 파일>` 이 종료 코드 0 이다(약관 파일이 P2 와 같다). 5 직전에 운영 배포 기록을 다시 읽어 운영 커밋이 P2 인지도 본다. P2 가 아니면 2와 5 사이에 다른 배포가 선 것이므로 R 대신 그 커밋으로 첫째 확인을 하고 개정 약관이 운영에 남았는지(AC-open-to-unlock-020·041) 다시 확인한다. 결과를 체크리스트의 열어보기 단계 운영 배포 항목에 적는다.
+> - 배포 체크리스트(REQ-open-to-unlock-017·019, AC-open-to-unlock-021·029): 이 에픽 task 가 Source `.planning/epics/open-to-unlock/deploy-checklist.md` 에 둔다(경로는 payment-launch 의 `.planning/epics/payment-launch/` 배치에 맞춘 가정이고 S4a 가 확인한다). 항목마다 상태(확인됨·해당 없음·미확인)와 확인 시각(오프셋이 붙은 ISO 8601)과 근거 칸을 둔다.
+>   - 지침 대조 완료: 근거는 REQ-open-to-unlock-018 의 대조 기록(조항, 고지·시험 사용 요건별 판정, 대조 날짜) 위치다. 확인 시각은 D 보다 앞서야 한다.
+>   - 대조 미충족 요건의 보강안 준비: 대조 기록의 두 요건이 모두 충족이면 해당 없음이다. 미충족이 있으면 그 요건을 메우는 보강안이 열어보기 단계와 함께 운영에 나갈 수 있음을 확인한 시각을 적고 그 시각은 D 보다 앞서야 한다. 보강안이 이 에픽 안의 것(REQ-open-to-unlock-003·022·024·025·026)이면 근거는 5 에 낼 빌드가 그 보강을 담았다는 확인(그 AC 의 TC 결과)이고, CR·새 에픽의 것이면 그 보강의 머지 위치다. 2026-10-13 초안은 고지 요건을 미충족으로 읽었다(A-open-to-unlock-01). 최종 대조가 이 에픽 보강 뒤 충족으로 남으면 해당 없음이 된다.
+>   - 개정 약관 운영 배포: 근거는 2의 배포와 AC-open-to-unlock-020·041 확인이다(환불 정책·이용약관 두 페이지 모두). 2의 뿌리 R 과 배포 커밋 P2 의 sha, 얹은 커밋 목록, 약관 배포 가지의 배포 전 확인 셋의 결과도 적는다(Q-open-to-unlock-30). 확인 시각은 D 보다 늦지 않아야 한다.
+>   - 열어보기 단계 운영 배포: D 와 4의 출력(채우기 실행 시각과 바꾼 행 수)과 5가 운영에 선 시각("새 코드가 선 시각")을 적는다. 5의 배포 커밋 H 의 sha 와 약관 배포 가지 절의 H 확인 결과도 적는다. 결제·계약 내용 화면 문구는 5의 배포에 들므로(ADR-0004) 이 시각이 PRD 의 "새 결제 화면 문구가 운영에 선 시각"(용어집 new_copy_live_at)이다. 오프셋이 붙은 ISO 8601 로 적는다. 결제 확인 칸 동의 문구 판은 결제 확인 칸 체크 시각이 이 시각보다 앞이면 옛 문구, 같거나 뒤면 새 문구에 동의한 것으로 읽는다는 줄과, 이 시각 뒤 30분 안의 결제 확인 칸 체크 건수를 함께 적는다(REQ-open-to-unlock-028, AC-open-to-unlock-039, ADR-0004 2절·3절).
+>   - 약관 배포 뒤 열어보기 배포 전 환불 문의: 위 보류 규칙 한 줄("약관 운영 배포 뒤 열어보기 단계 운영 배포 전에 접수된 환불 문의는 열람 시각 채우기를 마친 뒤 새 환불 스크립트로 판정한다")과 T 와 5가 선 시각 사이 접수된 문의 건수를 적는다. 문의마다 구매 id, 문의 접수 시각, 새 환불 스크립트 출력의 `실행 시각`(ADR-0002 2절)과 결과를 한 줄로 적는다. 각 실행 시각은 열어보기 단계 운영 배포 항목의 채우기 실행 시각보다 뒤여야 한다(AC-open-to-unlock-038). 아직 돌리지 않은 문의는 결과 칸을 미처리로 둔다. 건수가 0 이면 0 이라고 적는다.
+> - 운영 대조 도구(운영자가 터미널에서 실행). 두 스크립트 모두 체크리스트에 적은 D 를 `--deployed-at` 으로 받아 `paid_at` 이 D 보다 뒤인 결제만 센다(Q-open-to-unlock-19). 4가 채운 기록은 `paid_at` 이 D 보다 앞서므로 어디에도 들지 않는다.
+>   - `unopened-rate --deployed-at D --measured-at M`: luck-deep·match-deep 구매의 결제 확인·열람·환불 시각만 읽는다. 분모는 `settled = 1` 이고 `paid_at > D` 이며 `paid_at + 168시간 <= M` 인 결제, 분자는 그 가운데 `opened_at` 이 비었거나 `opened_at > paid_at + 168시간` 인 결제다(열지 않고 환불된 결제와 168시간 뒤에 연 결제 포함). 분모가 20 미만이면 비율과 함께 판정 안 함을 낸다(AC-open-to-unlock-019). 결과는 사람이 읽는 줄과 JSON 한 줄이다.
+>   - `refunded-after-open --deployed-at D`: `paid_at > D` 이고 열람 시각과 환불 시각이 모두 있고 환불 시각이 열람 시각보다 뒤인 결제 수를 낸다(AC-open-to-unlock-025). 처리 중 표시만 있고 환불 시각이 빈 행 수도 D 와 상관없이 함께 낸다(ADR-0002 3절 리스크).
+>   - 계산은 순수 함수에 두고 스크립트는 읽기와 출력만 한다.
+> - payment-launch 와 겹침(PRD N절):
+>   - 환불 스크립트(TASK-4): 판정 바꾸기(열람 우선, KST 날짜 단위 기간)는 이 에픽 task 가 ADR-0002 대로 한다. PR #8 이 S4a 때 머지되지 않았으면 이 에픽의 환불 task 는 그 머지를 기다린다. 판정 바꾸기는 5의 배포에 든다. 4가 채운 기록에 그 뒤 문의가 오면 "열람함" 으로 거절된다(AC-open-to-unlock-018 끝 문장).
+>   - 약관 개정(TASK-5): UX-open-to-unlock-03 의 절 추가와 기존 조항 문장 넷·"168시간" 표현 고치기는 이 에픽 task 가 하고 2의 배포로 낸다. TASK-5(PR #9)의 최종 법률 문장이나 초안 PR #68 문구가 바뀌면 UXDR-0002·0004 대로 화면 명세 표를 먼저 고친다.
+>   - 결제 화면·계약 내용 화면 문구: payment-launch 가 만든 화면이지만 이 에픽 task 가 ADR-0004 대로 고치고 5의 배포로 낸다.
+>   - 결제 확인 시각: 운영 구매 기록에는 `payment_confirmed_at` 칸이 없다. 결제 확인은 기존 칸 `settled = 1` 이고 그 행의 `paid_at` 을 결제 확인 시각으로 쓴다(2026-10-11 Source 확인, `apps/web/migrations/0001_init.sql`). 새 칸을 더하지 않는다.
+>   - 결제 확인 칸 체크 시각(TASK-11): 기록과 칸을 바꾸지 않는다. 스키마 이전은 `opened_at`·`refund_claimed_at`·`refund_inquiry_at` 셋만 더하고 문구 판 칸을 더하지 않는다(REQ-open-to-unlock-028, AC-open-to-unlock-040). 동의 문구 판은 배포 체크리스트의 새 코드가 선 시각(= 새 결제 화면 문구가 운영에 선 시각)으로 가린다(ADR-0004 2절).
+>   - 운영 첫 실결제(TASK-6): 이미 끝났다. 이 에픽은 TASK-6 체크리스트를 고치지 않고 위 배포 체크리스트를 따로 둔다.
+> - 약관·환불 정책 페이지(UX-open-to-unlock-03, UXDR-0002·0004): 기존 라우트 `apps/web/app/[locale]/legal/[slug]/page.tsx` 하나가 두 slug 를 그린다.
+>   - 환불 정책(`REFUND_POLICY_SLUG`, default 상태): 기존 조항 「리포트가 열리는 때」·「청약철회가 제한되는 경우」 의 문장 자리에 `OpenStepClauseSentence`(`refund_clause_open_timing`·`refund_clause_withdrawal_limit`)를 두고, 기존 환불 조항 뒤에 `OpenStepTermsSection` 을 둔다.
+>   - 이용약관(`TERMS_SLUG`, terms 상태): 기존 조항 「유료 콘텐츠」 의 두 문장 자리에 `OpenStepClauseSentence`(`terms_clause_content_kind`·`terms_clause_withdrawal_limit`)를 둔다. 새 절은 두지 않는다(UXDR-0004 2절).
+>   - 고친 문장은 기존 조항 자리에 그대로 둔다. 조항 제목, 같은 조항의 다른 문장, 그 밖의 조항은 바꾸지 않는다(UXDR-0004 2절, PRD 5절 Hold). `OpenStepClauseSentence` 는 기본 `span` 이라 기존 문단 안의 한 문장 자리에도 들어간다.
+>   - 고친 문장 넷과 "168시간" 을 갈 날 단위 구절은 메시지 모듈 `legal-clause-messages.ts` 의 `OPEN_STEP_LEGAL_CLAUSE_MESSAGES_KO` 에 둔다. 값은 UX-open-to-unlock-03 3절 표와 글자 그대로 같다. "168시간" 이 든 기존 문장은 어디인지 아직 모르므로(UXDR-0004 N절) Key 없이 그 문장의 "168시간" 구절 자리를 `refundWindowPhrase` 값으로 갈고 문장의 나머지는 그대로 둔다.
+>   - AC-open-to-unlock-041 의 다섯 문장은 상수 `OPEN_STEP_RETIRED_LEGAL_SENTENCES_KO` 로 둔다. 테스트는 `refundPolicyPageElement`·`termsPageElement` 로 기존 조항까지 담은 두 페이지 전체를 렌더해 이 상수의 문장과 "168시간" 환불 기간 문장이 없는지 본다. S4a TASK-0a 는 같은 상수로 `apps/web/` 아래 약관 본문(메시지 사전·컴포넌트 문자열·MDX 등 기존 약관이 있는 곳)을 검색해 남은 곳을 모두 고친다.
+>   - 다른 로캘 약관은 같은 뜻으로 옮긴다(UXDR-0004 2절). `getOpenStepLegalClauseMessages(locale)` 는 메시지 사전 `openStepLegal.*` 를 읽고 없는 로캘은 ko 로 낸다. 다른 로캘 기존 조항의 결제 기준 문장을 고칠 번역 값은 TASK-0a 가 정해 사전에 둔다. AC-open-to-unlock-041 의 다섯 문장은 한국어 문장이라 시험은 ko 로캘에서 한다.
+> - 운영 항목:
+>   - 롤백: 1·2 는 칸 추가와 약관 절이라 되돌릴 일이 생기면 2만 되돌린다(칸은 지우지 않는다). 5 뒤에는 롤백하지 않고 앞으로 고친다. 운영 결제가 열려 있어 옛 코드로 돌아가면 D 뒤에 확인된 실구매에 열람 시각 없이 본문이 나간다(REQ-open-to-unlock-009). 4가 채운 열람 시각은 어느 경우에도 지우지 않는다.
+>   - 실패 관측: 열어보기 route handler 의 500(`store_failed`)과 409(`not_openable`) 수를 기존 서버 로그로 본다. 채우기 스크립트는 D 와 바꾼 행 수를 출력한다. 환불 스크립트는 종료 코드 1 과 사유를 낸다.
+>   - 실행 환경: 웹은 기존 Next.js 운영 환경 그대로다. 세 스크립트는 운영 저장소 자격으로 운영자 터미널에서 돈다. 자격 값은 문서에 적지 않는다.
 
-부연:
+ADR-0003 3절 리스크 표 가운데 구현이 지킬 줄(원문):
 
-- 스키마 이전(되돌릴 수 있는 칸 추가만): 구매 기록에 `opened_at`, `refund_claimed_at`, `refund_inquiry_at`(모두 기존 `paid_at`·`refunded_at` 처럼 ISO 문자열 text, null 허용)을 더한다. 기존 칸과 값은 바꾸지 않는다. 운영은 D1 이관 파일 `apps/web/migrations/0005_open_step_columns.sql` 로, 로컬 파일 저장소는 빈 칸을 null 로 읽는 것으로 맞춘다.
-- 배포 순서:
-  1. 스키마 이전을 적용한다. 옛 코드는 새 칸을 읽지 않으므로 그대로 돈다.
-  2. 약관 절(UX-open-to-unlock-03, `OpenStepTermsSection`)만 담은 배포를 낸다. 결과·궁합 페이지와 열어보기 route handler 는 아직 바꾸지 않는다. 이 배포가 운영에 선 시각을 체크리스트의 개정 약관 운영 배포 확인 시각으로 적는다.
-  3. 배포 체크리스트(아래)의 지침 대조 완료와 보강안 항목을 확인한다. 둘 가운데 하나라도 확인되지 않으면 4로 가지 않는다(REQ-open-to-unlock-019).
-  4. 운영자가 지금 시각을 배포 시각 D 로 정해 체크리스트에 적고 `backfill-opened-at --deployed-at D` 를 실행한다. 결제가 확인됐고(`settled = 1`) 결제 확인 시각 `paid_at` 이 D 보다 앞서며 `opened_at` 이 비어 있고 상품(`product_id`)이 luck-deep·match-deep 인 행에 `opened_at = D` 를 한 문장으로 쓴다. 꼴은 `update purchases set opened_at = ?1 where settled = 1 and opened_at is null and product_id in ('luck-deep', 'match-deep') and julianday(paid_at) < julianday(?1)` 이고 `?1` 은 D 의 UTC `Z` 꼴 ISO 문자열이다. 테스트 결제와 실구매를 가르지 않는다(REQ-open-to-unlock-014). 시각 비교는 문자열끼리 하지 않고 `julianday` 로 한다(ADR-0001 2절·리스크 표). 결제 확인 전 기록과 이미 열람 시각이 있는 기록은 바뀌지 않는다(AC-open-to-unlock-018). 같은 D 로 다시 실행해도 더 바뀌는 행이 없다. 상품 칸 이름 `product_id` 는 ADR-0001 N절과 같은 가정이고(`settled`·`paid_at` 만 확인됐다) S4a TASK-0a 가 실제 칸 이름으로 맞춘다. `listPurchaseTimes` 의 상품 거르기도 같다.
-  5. 4가 끝나면 곧바로 ADR-0001·0002 코드(결과·궁합 페이지의 `getReportView`, 열어보기 route handler, 환불 스크립트 판정)를 배포한다. 새 코드가 서는 순간 D 전 결제 확인 기록은 모두 열람 시각이 있어 연 뒤 표시로 보이고, 그 뒤에 확인된 결제는 열기 전 표시가 된다.
-  - 4 와 5 사이는 옛 코드가 돈다. 옛 코드는 `opened_at` 을 읽지 않으므로 4가 쓴 값은 화면을 바꾸지 않는다. 이 사이에 옛 코드가 확인한 결제는 `paid_at` 이 D 뒤라 채워지지 않고, 열람 시각 없이 본문을 받은 뒤 새 코드에서 열기 전 표시로 보인다. 이 틈은 4와 5를 한 터미널에서 연달아 실행하는 시간만큼이다(3절 리스크).
-  - 5가 실패하거나 미뤄지면 4는 그대로 둬도 된다. 다시 배포할 때 4를 새 D' 로 다시 실행하고 체크리스트의 D 를 D' 로 고친다. D 와 D' 사이에 확인된 기록만 D' 로 채워지고 이미 D 로 채운 행은 바뀌지 않는다. 대조 도구가 쓰는 배포 시각은 마지막에 적은 값이다.
-  - 2를 4·5 와 같은 배포에 넣지 않는 까닭: 같은 배포면 약관이 운영에 선 시각이 D 보다 늦어 AC-open-to-unlock-021 의 "배포 시각보다 늦지 않다" 를 어긴다. 2와 4 사이에는 약관 절이 아직 운영에 없는 열어보기 단계를 적는다(UX-open-to-unlock-03 N절). 2와 4를 같은 날 연달아 내서 그 기간을 줄인다.
-- 배포 체크리스트(REQ-open-to-unlock-017·019, AC-open-to-unlock-021·029): 이 에픽 task 가 Source `.planning/epics/open-to-unlock/deploy-checklist.md` 에 둔다(경로는 payment-launch 의 `.planning/epics/payment-launch/` 배치에 맞춘 가정이고 S4a 가 확인한다). 항목마다 상태(확인됨·해당 없음·미확인)와 확인 시각(오프셋이 붙은 ISO 8601)과 근거 칸을 둔다.
-  - 지침 대조 완료: 근거는 REQ-open-to-unlock-018 의 대조 기록(조항, 고지·시험 사용 요건별 판정, 대조 날짜) 위치다. 확인 시각은 D 보다 앞서야 한다.
-  - 대조 미충족 요건의 보강안 준비: 두 요건이 모두 충족이면 해당 없음이다. 미충족이 있으면 그 요건을 메우는 CR 이나 새 에픽의 보강안이 열어보기 단계와 함께 운영에 나갈 수 있음을 확인한 시각을 적고 그 시각은 D 보다 앞서야 한다.
-  - 개정 약관 운영 배포: 근거는 2의 배포와 AC-open-to-unlock-020 확인이다. 확인 시각은 D 보다 늦지 않아야 한다.
-  - 열어보기 단계 운영 배포: D 와 4의 출력(바꾼 행 수)과 5가 운영에 선 시각을 적는다.
-- 운영 대조 도구(운영자가 터미널에서 실행). 두 스크립트 모두 체크리스트에 적은 D 를 `--deployed-at` 으로 받아 `paid_at` 이 D 보다 뒤인 결제만 센다(Q-open-to-unlock-19). 4가 채운 기록은 `paid_at` 이 D 보다 앞서므로 어디에도 들지 않는다.
-  - `unopened-rate --deployed-at D --measured-at M`: luck-deep·match-deep 구매의 결제 확인·열람·환불 시각만 읽는다. 분모는 `settled = 1` 이고 `paid_at > D` 이며 `paid_at + 168시간 <= M` 인 결제, 분자는 그 가운데 `opened_at` 이 비었거나 `opened_at > paid_at + 168시간` 인 결제다(열지 않고 환불된 결제와 168시간 뒤에 연 결제 포함). 분모가 20 미만이면 비율과 함께 판정 안 함을 낸다(AC-open-to-unlock-019). 결과는 사람이 읽는 줄과 JSON 한 줄이다.
-  - `refunded-after-open --deployed-at D`: `paid_at > D` 이고 열람 시각과 환불 시각이 모두 있고 환불 시각이 열람 시각보다 뒤인 결제 수를 낸다(AC-open-to-unlock-025). 처리 중 표시만 있고 환불 시각이 빈 행 수도 D 와 상관없이 함께 낸다(ADR-0002 3절 리스크).
-  - 계산은 순수 함수에 두고 스크립트는 읽기와 출력만 한다.
-- payment-launch 와 겹침(PRD N절):
-  - 환불 스크립트(TASK-4): 판정 바꾸기는 이 에픽 task 가 ADR-0002 대로 한다. PR #8 이 S4a 때 머지되지 않았으면 이 에픽의 환불 task 는 그 머지를 기다린다. 판정 바꾸기는 5의 배포에 든다. 4가 채운 기록에 그 뒤 문의가 오면 "열람함" 으로 거절된다(AC-open-to-unlock-018 끝 문장).
-  - 약관 개정(TASK-5): UX-open-to-unlock-03 의 절 추가는 이 에픽 task 가 하고 2의 배포로 낸다. TASK-5(PR #9)의 최종 법률 문장이 바뀌면 UXDR-0002 대로 화면 명세 표를 먼저 고친다.
-  - 결제 확인 시각: 운영 구매 기록에는 `payment_confirmed_at` 칸이 없다. 결제 확인은 기존 칸 `settled = 1` 이고 그 행의 `paid_at` 을 결제 확인 시각으로 쓴다(2026-10-11 Source 확인, `apps/web/migrations/0001_init.sql`). 새 칸을 더하지 않는다.
-  - 운영 첫 실결제(TASK-6): 이미 끝났다. 이 에픽은 TASK-6 체크리스트를 고치지 않고 위 배포 체크리스트를 따로 둔다.
-- 운영 항목:
-  - 롤백: 1·2 는 칸 추가와 약관 절이라 되돌릴 일이 생기면 2만 되돌린다(칸은 지우지 않는다). 5 뒤에는 롤백하지 않고 앞으로 고친다. 운영 결제가 열려 있어 옛 코드로 돌아가면 D 뒤에 확인된 실구매에 열람 시각 없이 본문이 나간다(REQ-open-to-unlock-009). 4가 채운 열람 시각은 어느 경우에도 지우지 않는다.
-  - 실패 관측: 열어보기 route handler 의 500(`store_failed`)과 409(`not_openable`) 수를 기존 서버 로그로 본다. 채우기 스크립트는 D 와 바꾼 행 수를 출력한다. 환불 스크립트는 종료 코드 1 과 사유를 낸다.
-  - 실행 환경: 웹은 기존 Next.js 운영 환경 그대로다. 세 스크립트는 운영 저장소 자격으로 운영자 터미널에서 돈다. 자격 값은 문서에 적지 않는다.
-```
+> | AC-open-to-unlock-041 의 다섯 문장이나 결제 기준 문장이 고친 네 자리 밖(다른 조항, FAQ, 다른 로캘 사전, 시험 진입점이 그리지 않는 약관 조각)에 남음 | 지침 대조가 맞서는 두 기준을 읽고 AC-open-to-unlock-041 이 운영에서 깨진다 | TASK-0a 가 `OPEN_STEP_RETIRED_LEGAL_SENTENCES_KO` 와 "결제가 끝나" ·"결제와 동시에" 로 `apps/web/` 를 검색하고 나온 곳을 N절에 적는다. 같은 조항의 다른 문장이면 UXDR-0004 의 Hold 와 맞서므로 디자이너에게 돌린다. 렌더 TC 가 두 페이지 전체를 본다 |
+> | 약관 배포(2)가 운영보다 오래된 커밋에서 나가거나 약관 밖 파일을 함께 실음 | 그 전에 운영에 나간 변경(예: 2026-10-12 통신판매업 신고번호·공정위 링크)이 운영에서 되돌려지거나, 열어보기 코드 일부가 D 전에 운영에 선다 | 약관 배포 가지의 배포 전 확인 셋(운영 커밋 다시 읽기, `git merge-base --is-ancestor R P2`, `git diff --name-only R P2`)을 배포 직전에 하고 결과를 체크리스트에 적는다. 하나라도 실패하면 내지 않는다 |
+> | 5의 배포가 2가 낸 약관을 되돌림 | AC-open-to-unlock-041 의 다섯 문장이 운영에 다시 서고 개정 약관 확인 시각의 근거가 깨진다 | 5 직전에 `git merge-base --is-ancestor R H` 와 `git diff --quiet P2 H -- <약관 파일>` 을 확인해 체크리스트에 적는다 |
+> | 시험 진입점이 운영 legal 라우트와 다른 약관 본문을 그림 | 렌더 TC 가 green 인데 운영 페이지에 옛 문장이 남는다 | 두 진입점이 `Page` 를 실제 slug 상수로 await 하는지 S4b 리뷰에서 본다. slug 상수 값은 기존 라우트에서 옮긴다 |
 
-ADR-0003 3절 리스크 표 원문:
+ADR-0003 4절 G(원문, 거절안):
 
-```text
-| 리스크 | 발현 시 영향 | 모니터링 방법 |
-|---|---|---|
-| 4와 5 사이가 길어짐 | 그 사이 옛 코드가 확인한 결제(`paid_at` 이 D 뒤)는 열람 시각 없이 본문을 받고, 새 코드에서 열기 전 표시로 보이며 열지 않은 결제로 환불 대상이 된다 | 4와 5를 한 터미널에서 연달아 실행한다. 체크리스트에 5가 선 시각을 적고, `listPurchaseTimes` 로 `paid_at` 이 D 와 그 시각 사이이고 `opened_at` 이 빈 행 수를 세어 함께 적는다 |
-| 4를 빠뜨리고 5를 냄 | 배포 전 구매자가 열기 전 표시를 보고, 이미 본 결제가 열지 않은 것으로 남아 환불 대상이 된다 | 체크리스트의 열어보기 단계 운영 배포 항목이 D 와 4의 출력(바꾼 행 수)을 5보다 먼저 적게 한다 |
-| 대조 도구에 체크리스트와 다른 D 를 넣음 | 채운 기록이 분모에 들거나 배포 뒤 결제가 빠져 비율·건수가 틀린다 | 두 도구가 출력 첫 줄과 JSON 에 넣은 D 를 그대로 다시 보인다. 매달 측정 기록에 체크리스트의 D 와 같은지 적는다 |
-| 조건부 갱신의 반환 행(`returning`)이나 바뀐 행 수를 저장소가 다르게 냄 | ADR-0001·0002 의 원자성 판정과 채운 행 수가 틀린다 | D1 구현은 `sqliteD1()` 위 통합 TC 가, 파일 구현은 임시 디렉터리 위 같은 TC 가 반환 행과 행 수를 본다(ADR-0001 리스크 표) |
-```
+> - 핵심 차이: 2026-10-13 S4a 판의 방법이다. 지금 운영 main 보다 오래된 커밋을 뿌리로 쓴다.
+> - 거절 이유: 그 커밋 뒤에 운영에 나간 변경(예: 2026-10-12 통신판매업 신고번호·공정위 링크)이 약관 배포로 운영에서 되돌려지고 이를 막는 확인이 없다. 사람은 지금 운영 main 에서 따기로 답했다(Q-open-to-unlock-30).
 
-ADR-0003 N절 가운데 구현에 닿는 줄 원문:
+ADR-0003 7절 가운데 P2 줄(원문): "약관 배포 가지의 배포 커밋 P2(2절, Q-open-to-unlock-30 답대로)는 main 으로 가는 pull request 가 아니어서 이 workflow 가 돌지 않는다. P2 에 얹는 커밋은 main 에 머지될 때 CIC-0001 을 통과한 것이고, P2 의 배포 전 확인 셋과 5의 배포 커밋 H 확인은 운영자가 터미널에서 하고 배포 체크리스트에 적는 확인이라 CI 체크로 두지 않는다. P2 에 로컬 게이트를 돌리면 CIC-0001 의 다섯 명령을 같은 순서로 쓴다."
 
-```text
-- 배포 시각과 같은 시각에 결제가 확인된 행(`paid_at = D`)은 채우기(`paid_at < D`)에도 대조 도구(`paid_at > D`)에도 들지 않는다. PRD 의 "배포 전"·"배포 시각보다 뒤" 를 글자대로 따른 결과다. D 는 4를 실행하기 직전 운영자가 정하는 값이라 같은 밀리초에 확인된 결제는 실제로 생기기 어렵다.
-- 배포 체크리스트 경로(`.planning/epics/open-to-unlock/deploy-checklist.md`)와 그 문서가 Product 가 아닌 Source 에 있다는 것은 가정이다. S4a 가 payment-launch 체크리스트의 실제 위치를 보고 맞춘다.
-- REQ-open-to-unlock-018 의 지침 대조 기록 자체는 운영자 문서이고 코드에 닿지 않는다. 이 ADR 은 그 기록을 배포 체크리스트 항목의 확인 근거로 잇기만 한다.
-```
+### 2.4 ADR-0004 2절 Decision
+
+> **결정**: 결제 화면의 다섯 요소는 표시 컴포넌트 `CheckoutOpenStepBlock`, 계약 내용 화면의 제공 방법 칸은 `ContractDeliveryMethod` 가 메시지 모듈 `checkout-messages.ts` 의 문구로 그리고, 두 화면 변경은 ADR-0003 배포 순서 5(열어보기 코드)와 같은 배포에 내며, 결제 확인 칸 동의 기록에는 새 칸도 숨은 값도 더하지 않고 기존 체크 시각을 배포 체크리스트의 "새 코드가 선 시각"(= 새 결제 화면 문구가 운영에 선 시각)과 견줘 문구 판을 가린다.
+>
+> 부연:
+>
+> - `CheckoutOpenStepBlock` 은 기존 결제 화면의 상품 제공 방법·청약철회 안내·결제 확인 칸·결제 버튼 자리를 하나로 바꾼다. 문서 순서는 상품 제공 방법 → 청약철회 안내 → 누구나 열기 고지 → 결제 확인 칸(`label` 이 체크 칸을 품는다) → 결제 버튼이다(UXDR-0003 2절). 기존 상품 정보·가격 영역은 그 위에 그대로 둔다.
+> - 기존 동작은 그대로 넘긴다. 체크 칸의 `name`·`required`·`checked`·`onChange` 등은 `consentInputProps` 로, 결제 버튼의 `type`·`disabled`·`onClick`·`formAction` 등은 `payButtonProps` 로 기존 값을 그대로 받는다. 컴포넌트는 체크 여부나 결제 진행을 스스로 판정하지 않는다. 체크해야 결제할 수 있는지 같은 규칙은 기존 코드 그대로다(UX-open-to-unlock-04 1절).
+> - 청약철회 안내와 누구나 열기 고지는 리포트 자리의 두 문구와 같은 안내 띠 칸 스타일(ADR-0001 의 열기 전 안내 문구와 같은 클래스·토큰)을 쓰고, 결제 확인 칸 문구도 본문 크기로 둔다(UXDR-0003 2절).
+> - luck-deep·match-deep 결제 화면은 같은 메시지와 같은 Key 를 쓴다. 계약 내용 화면도 같다(keys.md N절).
+> - 계약 내용 화면의 기존 칸 마크업(정의 목록인지 표인지)을 모르므로 `ContractDeliveryMethod` 는 칸 이름·값 두 요소를 Fragment 로 내고 태그를 prop 으로 고른다. 칸 이름 문구 `제공 방법` 은 기존 화면 칸 이름과 같다고 가정하고 다르면 기존 이름을 메시지 값으로 둔다(UXDR-0003 N절).
+> - 화면 전체 렌더는 시험 진입점 `checkoutScreenElement`·`contractScreenElement`(6절 `apps/web/components/open-step/__tests__/premium-screens.tsx`)로 한다. 두 함수는 상품·대상·로캘(결제 화면은 표시 단계도)을 받아 기존 화면 컴포넌트를 그 화면이 기대는 i18n 제공자와 픽스처 상품 정보로 감싼 요소를 돌려준다. 시그니처는 이 ADR 이 정하고 몸체만 S4a TASK-0a 가 기존 컴포넌트에 묶는다. 그래서 기존 컴포넌트의 경로·export·props 는 테스트와 스텁의 시그니처에 들지 않는다(ADR-0001 의 `getReportContentSource` 처럼 바뀌는 쪽을 한 모듈 안에 가둔다). 결제 화면의 표시 단계는 결제 시작 전(`idle`), 결제 진행 대기 표시(`pending`), 결제 실패 표시(`failed`) 셋이다. AC-open-to-unlock-034 의 "화면 어디에도" 를 세 표시에서 모두 재기 위해서다.
+> - 지목된 문구 셋은 상수 `OPEN_STEP_RETIRED_PHRASES_KO` 로 둔다. 테스트는 두 상품의 결제 화면을 세 표시 단계로 렌더한 결과 전체(`textContent` 와 `title`·`aria-label`·`placeholder` 속성 값)에 셋이 없는지(AC-open-to-unlock-034), 두 상품의 계약 내용 화면 렌더 결과 전체에 첫째가 없는지(AC-open-to-unlock-035) 이 상수로 찾는다. S4a TASK-0a 는 같은 상수로 `apps/web/` 아래 메시지 사전과 컴포넌트 문자열을 검색한다. 다섯 요소 밖(대기·실패 표시, 툴팁, 접힌 안내 등)에서 나오면 AC-open-to-unlock-034 의 "화면 어디에도" 와 PRD 5절의 "다섯 요소 밖은 바꾸지 않는다" 가 맞서므로 S4b 에 들어가기 전에 PO 질문으로 돌린다.
+> - 배포: 두 화면 변경은 ADR-0003 2절 배포 순서 5 의 배포에 든다. 그래서 운영에서 결제·계약 내용 화면 문구, 리포트 자리의 열어보기 단계, 환불 판정이 한 배포로 함께 바뀐다. 약관 절(배포 순서 2)과 같은 배포에 넣지 않는다(4절 B).
+> - 결제 확인 칸 동의 기록(payment-launch TASK-11, REQ-open-to-unlock-028): 기존 체크 시각 기록과 저장 칸, 그 값을 쓰는 코드 경로를 바꾸지 않는다. 결제 확인과 체크 시각 기록 경로는 ADR-0003 의 새 칸(`OPEN_STEP_PURCHASE_COLUMNS`)을 읽지도 쓰지도 않는다. 그래서 그 경로는 0005 이관 전 스키마에서도 같은 칸에 같은 꼴로 쓴다. 어느 문구에 동의했는지는 체크 시각이 배포 체크리스트의 "새 코드가 선 시각"(ADR-0003 2절 열어보기 단계 운영 배포 항목. 결제 화면 문구가 5의 배포에 들어 PRD 의 "새 결제 화면 문구가 운영에 선 시각" 과 같은 값)보다 앞이면 옛 문구, 같거나 뒤면 새 문구에 동의한 것으로 읽는다. 이 규칙과 그 시각(오프셋이 붙은 ISO 8601)은 배포 체크리스트에 적어 운영자가 문의 대응 때 쓴다(AC-open-to-unlock-039).
+> - 문구 판을 기록에 실어 보낼 길을 만들지 않는다. `CheckoutOpenStepBlock` 은 `input type="hidden"` 과 `data-ux-key` 밖의 `data-*` 속성을 내지 않고, `consentInputProps` 로 받은 체크 칸 속성(`name`·`value` 포함)을 바꾸거나 더하지 않고 그대로 넘긴다(UX-open-to-unlock-04 1절·default, AC-open-to-unlock-040).
+> - AC-open-to-unlock-040 의 시험 길: 시험 도움 함수 `payWithConsentChecked` 가 기존 결제 흐름을 결제 확인 칸을 체크한 채 결제 대행사 대역으로 돌리고 체크 시각이 남은 표·칸·값과 그 행을 돌려준다. 테스트는 같은 입력으로 이관을 모두 적용한 DB(`sqliteD1()`)와 0004 까지만 적용한 DB(`sqliteD1UpTo(4)`)에서 각각 돌려 표·칸 이름과 값이 같은지("같은 칸·같은 꼴"), 두 DB 의 칸 차이(`tableColumns`)가 `purchases` 의 `OPEN_STEP_PURCHASE_COLUMNS` 셋뿐인지("문구 판 칸이 더해지지 않는다") 본다. 두 상품 각각 돈다.
+
+ADR-0004 3절 리스크 표 가운데 구현이 지킬 줄(원문):
+
+> | 기존 체크 칸·결제 버튼의 속성 일부가 `consentInputProps`·`payButtonProps` 로 넘어가지 않음 | 체크 없이 결제되거나 결제 버튼이 동작하지 않는다 | 기존 결제 화면 테스트(payment-launch)를 그대로 돌려 green 인지 본다. S4b 리뷰에서 기존 속성 목록과 넘긴 목록을 견준다 |
+> | 시험 진입점이 기존 화면 대신 새 컴포넌트만 감싸거나 운영 경로와 다른 컴포넌트를 렌더함 | 화면 전체 렌더 TC 가 다섯 요소 밖에 남은 문구를 놓친다 | 진입점 몸체가 운영 경로(결제 화면 route·계약 내용 화면 route)가 렌더하는 것과 같은 컴포넌트를 import 하는지 S4b 리뷰에서 본다. TASK-0a 가 그 컴포넌트 경로를 N절에 적는다 |
+> | 결제 확인·체크 시각 기록 경로가 새 칸이나 `PurchaseStore` 를 거치게 바뀜 | 0004 까지의 스키마에서 그 경로가 돌지 않아 AC-open-to-unlock-040 TC 가 깨지거나, 체크 시각을 쓰는 칸·꼴이 배포 전과 달라진다 | `payWithConsentChecked` 를 두 스키마에서 돌리는 TC 가 막는다. S4b 리뷰에서 결제 확인 경로의 diff 가 문구(메시지) 밖에 없는지 본다 |
 
 ## 3. 공개 API 시그니처 원문
 
 ### 3.1 ADR-0001 6절
 
-머리말 원문: "경로는 Source 저장소 상대 경로이고 TypeScript 시그니처다. Source 의 앱 코드는 `apps/web/` 아래에 있고 App Router 뿌리는 `apps/web/app/` 이다(N절, 확인된 사실). 그 밖의 디렉터리 이름(`server/`·`components/`·`messages/`·`scripts/`)은 가정이다. S4a TASK-0a 는 디렉터리만 실제 배치로 옮기고 심볼 이름·인자·반환 꼴은 유지한다."
+> 경로는 Source 저장소 상대 경로이고 TypeScript 시그니처다. Source 의 앱 코드는 `apps/web/` 아래에 있고 App Router 뿌리는 `apps/web/app/` 이다(N절, 확인된 사실). 그 밖의 디렉터리 이름(`server/`·`components/`·`messages/`·`scripts/`)은 가정이다. S4a TASK-0a 는 디렉터리만 실제 배치로 옮기고 심볼 이름·인자·반환 꼴은 유지한다.
 
 ```text
 apps/web/server/purchases/purchase-store.ts
@@ -201,7 +228,7 @@ apps/web/server/time.ts
   export const systemClock: Clock
   export class IsoOffsetError extends Error { raw: string }
   export function parseIsoWithOffset(raw: string): Date   // 'YYYY-MM-DDTHH:mm[:ss[.sss]](Z|±HH:MM)' 만 받는다. 오프셋이 없거나 꼴이 틀리면 IsoOffsetError. 세 운영 스크립트의 시각 인자가 모두 이 함수로 읽는다
-  export function formatKst(date: Date): string   // 'YYYY-MM-DDTHH:mm:ss+09:00'. 실행 환경 시간대와 상관없다
+  export function formatKst(date: Date): string   // 'YYYY-MM-DDTHH:mm:ss+09:00'. 초 아래는 버린다. 실행 환경 시간대와 상관없다
 
 apps/web/server/open-step/report-content-source.ts   // import 'server-only'. 테스트의 모듈 대체 지점
   export interface ReportSection { title: string; body: string }
@@ -209,27 +236,35 @@ apps/web/server/open-step/report-content-source.ts   // import 'server-only'. �
   export interface ReportContentSource { report(product: PremiumProduct, subjectId: string): Promise<ReportContent | null> }   // 기존 리포트 생성에 붙인다. 리포트가 없으면 null
   export function getReportContentSource(): ReportContentSource   // 앱 코드에서는 report-content.ts 만 import 해 부른다. 테스트는 vi.mock('…/report-content-source') 로 이 모듈을 바꿔 픽스처 리포트를 낸다
 
+apps/web/server/open-step/match-paid-items-source.ts   // import 'server-only'. 테스트의 모듈 대체 지점
+  export interface MatchCard { kind: 'strength' | 'friction'; text: string }
+  export interface MatchPaidItems { score: number; cards: MatchCard[]; advice: string }   // 궁합 점수, 강점·부딪힘 카드 문장, 조언 문장
+  export interface MatchPaidItemsSource { items(subjectId: string): Promise<MatchPaidItems | null> }   // 기존 궁합 계산에 붙인다. 궁합이 없으면 null
+  export function getMatchPaidItemsSource(): MatchPaidItemsSource   // 앱 코드에서는 report-content.ts 만 import 해 부른다. 테스트는 vi.mock('…/match-paid-items-source') 로 픽스처를 낸다
+
 apps/web/server/open-step/report-content.ts   // import 'server-only'
   export type { ReportSection, ReportContent, ReportContentSource } from './report-content-source'   // 다른 모듈은 이 타입을 report-content 에서 가져와도 된다
+  export type { MatchCard, MatchPaidItems } from './match-paid-items-source'
   export function loadReportOutline(product: PremiumProduct, subjectId: string): Promise<{ title: string; toc: string[] }>   // report(...) 에서 제목과 섹션 title 만 남긴다. 본문은 이 함수 밖으로 나가지 않는다
   export function loadReportSectionTitles(product: PremiumProduct, subjectId: string): Promise<string[]>   // loadReportOutline(...).toc
   export function loadReportSections(product: PremiumProduct, subjectId: string): Promise<ReportSection[]>   // 부르는 곳은 report-view.ts·open-report.ts 라 테스트가 이 모듈의 export 를 감시해 호출 수를 셀 수 있다
+  export function loadMatchPaidItems(subjectId: string): Promise<MatchPaidItems | null>   // 부르는 곳은 report-view.ts·open-report.ts 뿐이고 match-deep 이 opened 일 때만 부른다
 
 apps/web/server/open-step/report-access.ts
   export interface ReportAccess { canView(product: PremiumProduct, subjectId: string, request: Request): Promise<boolean> }
-  export function getReportAccess(): ReportAccess   // 기존 페이지 접근 규칙과 같은 판정
+  export function getReportAccess(): ReportAccess   // 기존 페이지 접근 규칙과 같은 판정. 결제한 브라우저인지 보지 않는다(REQ-open-to-unlock-021)
 
 apps/web/server/open-step/report-view.ts
   export type ReportView =
-    | { kind: 'pre_open'; product: PremiumProduct; subjectId: string; title: string; toc: string[] }
-    | { kind: 'opened'; product: PremiumProduct; subjectId: string; title: string; sections: ReportSection[] }
+    | { kind: 'pre_open'; product: PremiumProduct; subjectId: string; title: string; toc: string[] }   // 궁합 유료 항목 칸이 없다
+    | { kind: 'opened'; product: PremiumProduct; subjectId: string; title: string; sections: ReportSection[]; paidItems: MatchPaidItems | null }   // paidItems 는 match-deep 일 때만 값, luck-deep 은 null
     | { kind: 'unchanged' }
   export interface ReportViewDeps { store: PurchaseStore }
-  export function getReportView(product: PremiumProduct, subjectId: string, deps?: ReportViewDeps): Promise<ReportView>   // deps 를 빼면 getPurchaseStore(). pre_open 은 loadReportOutline 만, opened 는 loadReportSections 를 부른다
+  export function getReportView(product: PremiumProduct, subjectId: string, deps?: ReportViewDeps): Promise<ReportView>   // deps 를 빼면 getPurchaseStore(). pre_open 은 loadReportOutline 만, opened 는 loadReportSections 와(match-deep 이면) loadMatchPaidItems 를 부른다
 
 apps/web/server/open-step/open-report.ts
   export type OpenReportErrorCode = 'invalid_input' | 'forbidden' | 'not_found' | 'not_openable' | 'store_failed'
-  export type OpenReportResult = { status: 'opened'; sections: ReportSection[] } | { status: 'error'; code: OpenReportErrorCode }
+  export type OpenReportResult = { status: 'opened'; sections: ReportSection[]; paidItems: MatchPaidItems | null } | { status: 'error'; code: OpenReportErrorCode }   // paidItems 는 match-deep 일 때만 값
   export interface OpenReportDeps { store: PurchaseStore; clock: Clock; access: ReportAccess }
   export function openReport(input: { product: PremiumProduct; subjectId: string }, request: Request, deps?: OpenReportDeps): Promise<OpenReportResult>
   export function httpStatusOf(result: OpenReportResult): 200 | 400 | 403 | 404 | 409 | 500
@@ -250,26 +285,34 @@ apps/web/app/api/payment/return/[locale]/[productId]/[targetId]/route.ts
 
 apps/web/components/open-step/ux-key.ts
   export type OpenStepScreen = '01' | '02'
-  export type OpenStepElement = 'report_area' | 'report_title' | 'toc_heading' | 'toc' | 'toc_item' | 'pre_open_notice' | 'open_button' | 'open_progress' | 'open_error' | 'section_title' | 'section_body'
+  export type OpenStepElement = 'report_area' | 'report_title' | 'toc_heading' | 'toc' | 'toc_item' | 'pre_open_notice' | 'anyone_opens_notice' | 'open_button' | 'open_progress' | 'open_error' | 'section_title' | 'section_body' | 'match_paid_items' | 'match_score' | 'match_card' | 'match_card_label' | 'match_card_text' | 'match_advice_heading' | 'match_advice'   // match_* 는 '02' 에서만 쓴다
   export function uxKey(screen: OpenStepScreen, element: OpenStepElement): string   // 'ux.open_to_unlock.<NN>.<element>'
   export const UX_KEY_ATTR = 'data-ux-key'
   export function screenOf(product: PremiumProduct): OpenStepScreen   // luck-deep → '01', match-deep → '02'
 
 apps/web/components/open-step/open-step-state.ts
-  export type OpenStepState = { phase: 'idle' } | { phase: 'loading' } | { phase: 'error' } | { phase: 'offline' } | { phase: 'opened'; sections: ReportSection[] }
-  export type OpenStepEvent = { type: 'press' } | { type: 'succeeded'; sections: ReportSection[] } | { type: 'server_failed' } | { type: 'network_failed' }
+  export type OpenStepState = { phase: 'idle' } | { phase: 'loading' } | { phase: 'error' } | { phase: 'offline' } | { phase: 'opened'; sections: ReportSection[]; paidItems: MatchPaidItems | null }
+  export type OpenStepEvent = { type: 'press' } | { type: 'succeeded'; sections: ReportSection[]; paidItems: MatchPaidItems | null } | { type: 'server_failed' } | { type: 'network_failed' }
   export function openStepReducer(state: OpenStepState, event: OpenStepEvent): OpenStepState   // loading 중 press 는 상태를 바꾸지 않는다. error·offline 에서 press 는 loading
 
 apps/web/components/open-step/messages.ts
-  export interface OpenStepMessages { tocHeading: string; notice: string; openButton: string; opening: string; errorServer: string; errorOffline: string }
-  export const OPEN_STEP_MESSAGES_KO: OpenStepMessages   // 값은 UXDR-0002 2절 표와 글자 그대로 같다
+  export interface OpenStepMessages { tocHeading: string; notice: string; anyoneOpensNotice: string; openButton: string; opening: string; errorServer: string; errorOffline: string }
+  export const OPEN_STEP_MESSAGES_KO: OpenStepMessages   // 값은 UX-open-to-unlock-01 3절 표(UXDR-0002·0003)와 글자 그대로 같다
   export function getOpenStepMessages(locale: string): OpenStepMessages   // 메시지 사전 openStep.* 를 읽는다. 없는 로캘은 ko
+  export interface MatchPaidItemsLabels { score: string; strength: string; friction: string; adviceHeading: string }   // score 는 '{score}' 자리표시가 든 틀(예: '궁합 점수 {score}점'). 값은 기존 궁합 화면 문구
+  export function getMatchPaidItemsLabels(locale: string): MatchPaidItemsLabels   // 기존 궁합 화면이 쓰던 사전 키를 읽는다. 키 이름은 S4a TASK-0a 가 확인한다
+
+apps/web/components/open-step/MatchPaidItemsView.tsx   // 훅이 없는 표시 컴포넌트. 서버 페이지와 OpenStepReport 가 함께 쓴다
+  export interface MatchPaidItemsViewProps { items: MatchPaidItems; labels: MatchPaidItemsLabels }
+  export function MatchPaidItemsView(props: MatchPaidItemsViewProps): JSX.Element
+    // Key(02): match_paid_items(컨테이너), match_score, match_card(카드마다), match_card_label, match_card_text, match_advice_heading, match_advice
 
 apps/web/components/open-step/OpenStepReport.tsx   // 'use client'
-  export interface OpenStepReportProps { product: PremiumProduct; subjectId: string; title: string; toc: readonly string[]; messages: OpenStepMessages; endpoint?: string }   // endpoint 기본값 '/api/open-step/open'
+  export interface OpenStepReportProps { product: PremiumProduct; subjectId: string; title: string; toc: readonly string[]; messages: OpenStepMessages; paidItemsLabels?: MatchPaidItemsLabels; endpoint?: string }   // endpoint 기본값 '/api/open-step/open'. paidItemsLabels 는 match-deep 일 때 페이지가 넘긴다
   export function OpenStepReport(props: OpenStepReportProps): JSX.Element
-    // Key: report_area, report_title, toc_heading, toc(ol), toc_item(li, 항목마다), pre_open_notice, open_button, open_progress(loading, role=status, open_button 자손), open_error(error·offline, role=alert, open_button 뒤)
+    // Key: report_area, report_title, toc_heading, toc(ol), toc_item(li, 항목마다), pre_open_notice, anyone_opens_notice(open_button 바로 앞 형제), open_button, open_progress(loading, role=status, open_button 자손), open_error(error·offline, role=alert, open_button 뒤)
     // 요청: fetch(endpoint, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ product, subjectId }) }). reject → network_failed, 2xx 밖 → server_failed
+    // opened: 응답 paidItems 가 있으면 MatchPaidItemsView 를 report_area 바로 앞에, OpenedReport 를 같은 상태 갱신에서 그린다
 
 apps/web/components/open-step/OpenedReport.tsx
   export interface OpenedReportProps { product: PremiumProduct; title: string; sections: readonly ReportSection[]; focusFirstSection?: boolean }
@@ -277,8 +320,8 @@ apps/web/components/open-step/OpenedReport.tsx
     // Key: report_area, report_title, section_title(섹션마다, tabindex=-1), section_body(섹션마다)
 
 apps/web/components/open-step/ReportArea.tsx
-  export interface ReportAreaProps { view: Exclude<ReportView, { kind: 'unchanged' }>; messages: OpenStepMessages }
-  export function ReportArea(props: ReportAreaProps): JSX.Element   // pre_open → OpenStepReport, opened → OpenedReport(focusFirstSection 없음)
+  export interface ReportAreaProps { view: Exclude<ReportView, { kind: 'unchanged' }>; messages: OpenStepMessages; paidItemsLabels?: MatchPaidItemsLabels }
+  export function ReportArea(props: ReportAreaProps): JSX.Element   // pre_open → OpenStepReport, opened → (paidItems 가 있으면 MatchPaidItemsView) + OpenedReport(focusFirstSection 없음)
 
 // 아래 네 기본 export 의 인자 꼴은 같은 저장소 결제 복귀 route 의 params: Promise<…> 와 같은 Next.js 판을 따른다
 apps/web/app/[locale]/result/[id]/page.tsx
@@ -287,19 +330,19 @@ apps/web/app/[locale]/result/[id]/page.tsx
 
 apps/web/app/[locale]/match/[id]/page.tsx
   export default async function Page(props: { params: Promise<{ locale: string; id: string }> }): Promise<JSX.Element>
-  // 리포트 자리: getReportView('match-deep', id) 가 unchanged 면 기존 렌더, 아니면 <ReportArea view={...} messages={getOpenStepMessages(locale)} />
+  // getReportView('match-deep', id) 가 unchanged 면 기존 렌더(기존 궁합 유료 항목 포함), 아니면 기존 궁합 유료 항목 렌더를 빼고 그 자리 아래 <ReportArea view={...} messages={getOpenStepMessages(locale)} paidItemsLabels={getMatchPaidItemsLabels(locale)} />
 
 apps/web/app/[locale]/result/[id]/opengraph-image.tsx
 apps/web/app/[locale]/match/[id]/opengraph-image.tsx
-  export default async function Image(props: { params: Promise<{ locale: string; id: string }> }): Promise<Response>   // ImageResponse. 섹션 본문은 getReportView 가 opened 일 때만 쓴다
+  export default async function Image(props: { params: Promise<{ locale: string; id: string }> }): Promise<Response>   // ImageResponse. 섹션 본문은 getReportView 가 opened 일 때만 쓴다. 궁합 이미지는 pre_open 이면 궁합 유료 항목도 그리지 않는다
 
 apps/web/messages/<locale>.json
-  openStep.tocHeading, openStep.notice, openStep.openButton, openStep.opening, openStep.errorServer, openStep.errorOffline   // ko 값은 UX-open-to-unlock-01 3절 표
+  openStep.tocHeading, openStep.notice, openStep.anyoneOpensNotice, openStep.openButton, openStep.opening, openStep.errorServer, openStep.errorOffline   // ko 값은 UX-open-to-unlock-01 3절 표
 ```
 
 ### 3.2 ADR-0002 6절
 
-머리말 원문: "경로 머리 `apps/web/` 는 확인된 앱 뿌리이고 그 아래 디렉터리 이름은 ADR-0001 N절과 같은 가정이다. `Clock`·`systemClock`·`parseIsoWithOffset`·`formatKst` 는 ADR-0001 6절 `apps/web/server/time.ts` 의 것을 쓴다."
+> 경로 머리 `apps/web/` 는 확인된 앱 뿌리이고 그 아래 디렉터리 이름은 ADR-0001 N절과 같은 가정이다. `Clock`·`systemClock`·`parseIsoWithOffset`·`formatKst` 는 ADR-0001 6절 `apps/web/server/time.ts` 의 것을 쓴다.
 
 ```text
 apps/web/server/purchases/purchase-store.ts   // ADR-0001 의 PurchaseStore 에 더한다. D1 SQL 은 ADR-0001 의 createD1PurchaseStore 가, 로컬 파일 판정은 createFilePurchaseStore 가 낸다
@@ -315,23 +358,24 @@ apps/web/server/refund/payment-canceller.ts
   export function getPaymentCanceller(): PaymentCanceller   // 기존 결제 대행사 클라이언트에 붙인다
 
 apps/web/server/refund/decide-refund.ts
-  export const REFUND_WINDOW_MS: number   // 168 * 60 * 60 * 1000
+  export function refundWindowEndsAt(paymentConfirmedAt: Date): Date   // 결제 확인 시각의 KST 날짜 + 8일 00:00:00 KST. 이 시각은 기간 밖. TZ 를 읽지 않는다
+  export function refundWindowLastSecond(paymentConfirmedAt: Date): Date   // refundWindowEndsAt - 1000ms. 출력용(7일째 날 23:59:59 KST)
   export type RefundDecision =
     | { kind: 'refund'; amount: number; inquiryAt: Date }
     | { kind: 'reject'; reason: 'opened'; openedAt: Date }
-    | { kind: 'reject'; reason: 'window_expired'; paymentConfirmedAt: Date; windowEndsAt: Date; inquiryAt: Date }
+    | { kind: 'reject'; reason: 'window_expired'; paymentConfirmedAt: Date; windowEndsAt: Date; windowLastSecond: Date; inquiryAt: Date }   // windowEndsAt 은 refundWindowEndsAt, windowLastSecond 는 refundWindowLastSecond 의 값
   export class RefundInputError extends Error { code: 'not_confirmed' | 'already_refunded' | 'inquiry_before_confirmation' | 'inquiry_in_future' | 'inquiry_without_offset' | 'not_found' }
-  export function decideRefund(purchase: PurchaseRecord, inquiryAt: Date): RefundDecision   // 쓰기 없음. not_confirmed·already_refunded·inquiry_before_confirmation 은 throw
+  export function decideRefund(purchase: PurchaseRecord, inquiryAt: Date): RefundDecision   // 쓰기 없음. inquiryAt < refundWindowEndsAt 이면 refund. not_confirmed·already_refunded·inquiry_before_confirmation 은 throw
 
 apps/web/server/refund/run-refund.ts
-  export type RefundRunResult =
-    | { outcome: 'refunded'; purchaseId: string; amount: number; refundedAt: Date; inquiryAt: Date }
-    | { outcome: 'rejected'; purchaseId: string; decision: Extract<RefundDecision, { kind: 'reject' }> }
-    | { outcome: 'error'; purchaseId: string; code: RefundInputError['code'] | 'cancel_failed' | 'record_failed' | 'claim_in_progress'; message: string }
+  export type RefundRunResult =   // ranAt 은 runRefund 가 시작할 때 읽은 deps.clock.now(). 판정에 쓰지 않고 출력 첫 줄에만 쓴다
+    | { outcome: 'refunded'; purchaseId: string; ranAt: Date; amount: number; refundedAt: Date; inquiryAt: Date }
+    | { outcome: 'rejected'; purchaseId: string; ranAt: Date; decision: Extract<RefundDecision, { kind: 'reject' }> }
+    | { outcome: 'error'; purchaseId: string; ranAt: Date; code: RefundInputError['code'] | 'cancel_failed' | 'record_failed' | 'claim_in_progress'; message: string }
   export interface RefundDeps { store: PurchaseStore; canceller: PaymentCanceller; clock: Clock }
   export function runRefund(args: { purchaseId: string; inquiryAt: Date }, deps: RefundDeps): Promise<RefundRunResult>
   export function parseInquiryAt(raw: string): Date   // parseIsoWithOffset 을 부르고 IsoOffsetError 를 RefundInputError('inquiry_without_offset') 로 바꾼다
-  export function formatRefundOutcome(result: RefundRunResult): string[]   // 2절 출력 줄 + 끝 JSON 한 줄. 시각은 formatKst
+  export function formatRefundOutcome(result: RefundRunResult): string[]   // 첫 줄 '실행 시각: ' + formatKst(ranAt), 이어 2절 출력 줄, 끝 JSON 한 줄(ranAt 포함). 시각은 formatKst. 기간 거절의 둘째 시각 줄은 '환불 기간 마지막 시각: ' + formatKst(windowLastSecond)
   export function exitCodeOf(result: RefundRunResult): 0 | 1 | 2
   export { formatKst } from '../time'   // 테스트가 이 모듈에서도 부를 수 있게 다시 내보낸다
 
@@ -342,10 +386,11 @@ apps/web/server/refund/run-refund.ts
 
 ### 3.3 ADR-0003 6절
 
-머리말 원문: "경로 머리 `apps/web/` 는 확인된 앱 뿌리이고 그 아래 디렉터리 이름(`server/`·`components/`·`scripts/`)은 ADR-0001 N절과 같은 가정이다. 세 운영 스크립트의 시각 인자는 ADR-0001 6절 `parseIsoWithOffset` 으로 읽고 출력 시각은 `formatKst` 로 쓴다."
+> 경로 머리 `apps/web/` 는 확인된 앱 뿌리이고 그 아래 디렉터리 이름(`server/`·`components/`·`scripts/`)은 ADR-0001 N절과 같은 가정이다. 세 운영 스크립트의 시각 인자는 ADR-0001 6절 `parseIsoWithOffset` 으로 읽고 출력 시각은 `formatKst` 로 쓴다.
 
 ```text
 apps/web/server/purchases/purchase-store.ts   // ADR-0001 의 PurchaseStore 에 더한다. D1 SQL 은 ADR-0001 의 createD1PurchaseStore 가, 로컬 파일 판정은 createFilePurchaseStore 가 낸다
+  export const OPEN_STEP_PURCHASE_COLUMNS: readonly ['opened_at', 'refund_claimed_at', 'refund_inquiry_at']   // 0005 이관이 purchases 에 더하는 칸 전부. 이 밖의 칸(문구 판 칸 포함)을 더하지 않는다(AC-open-to-unlock-040)
   export interface PurchaseTimes { product: PremiumProduct; paymentConfirmedAt: Date | null; openedAt: Date | null; refundedAt: Date | null; refundClaimedAt: Date | null }
   interface PurchaseStore {
     backfillOpenedAt(deployedAt: Date): Promise<{ updated: number }>   // 조건은 2절 배포 순서 4. 테스트 결제와 실구매를 가르지 않는다
@@ -371,7 +416,7 @@ apps/web/server/metrics/unopened-rate.ts
   export function formatRefundAfterOpen(result: RefundAfterOpenResult): string[]   // 사람이 읽는 줄 + 끝 JSON 한 줄. 첫 줄에 배포 시각
 
 apps/web/scripts/ops/backfill-opened-at.ts
-  CLI 인자: --deployed-at <ISO 8601 + 오프셋>   // 출력: 넣은 배포 시각(formatKst)과 바꾼 행 수. 종료 코드 0 성공, 1 실패(인자 꼴 오류 포함)
+  CLI 인자: --deployed-at <ISO 8601 + 오프셋>   // 출력: 실행 시각(systemClock.now() 를 formatKst), 넣은 배포 시각(formatKst), 바꾼 행 수. 실행 시각은 체크리스트의 채우기 실행 시각이다(AC-open-to-unlock-038). 종료 코드 0 성공, 1 실패(인자 꼴 오류 포함)
 
 apps/web/scripts/ops/unopened-rate.ts
   CLI 인자: --deployed-at <ISO 8601 + 오프셋> --measured-at <ISO 8601 + 오프셋>   // 둘 다 필수. 출력: formatUnopenedRate. 종료 코드 0 성공, 1 실패
@@ -379,8 +424,33 @@ apps/web/scripts/ops/unopened-rate.ts
 apps/web/scripts/ops/refunded-after-open.ts
   CLI 인자: --deployed-at <ISO 8601 + 오프셋>   // 필수. 출력: formatRefundAfterOpen. 종료 코드 0 성공, 1 실패
 
+// 기본 export 의 인자 꼴은 ADR-0001 6절 결과·궁합 페이지와 같은 Next.js 판을 따른다
 apps/web/app/[locale]/legal/[slug]/page.tsx
-  // 환불 정책 slug 페이지에 <OpenStepTermsSection messages={getOpenStepTermsMessages(locale)} /> 을 기존 환불 조항 뒤에 둔다. 2절 배포 순서 2 의 배포에 든다
+  export default async function Page(props: { params: Promise<{ locale: string; slug: string }> }): Promise<JSX.Element>
+  // slug 가 REFUND_POLICY_SLUG 면 기존 환불 정책 본문을 렌더하되 「리포트가 열리는 때」·「청약철회가 제한되는 경우」 의 문장 자리에 <OpenStepClauseSentence element="refund_clause_open_timing" | "refund_clause_withdrawal_limit" messages={getOpenStepLegalClauseMessages(locale)} /> 를 두고, 기존 환불 조항 뒤에 <OpenStepTermsSection messages={getOpenStepTermsMessages(locale)} /> 을 둔다
+  // slug 가 TERMS_SLUG 면 기존 이용약관 본문을 렌더하되 「유료 콘텐츠」 의 두 문장 자리에 <OpenStepClauseSentence element="terms_clause_content_kind" | "terms_clause_withdrawal_limit" … /> 를 둔다. 새 절은 두지 않는다
+  // 두 slug 모두 기존 본문의 "168시간" 구절은 refundWindowPhrase 값으로 간다. 다른 slug 는 바꾸지 않는다. 2절 배포 순서 2 의 배포에 든다
+
+apps/web/components/open-step/refund-policy-page.tsx   // page.tsx 는 Next.js 가 정한 export 만 둘 수 있어 상수와 시험 진입점을 이 파일에 둔다
+  export const REFUND_POLICY_SLUG: string   // 환불 정책 페이지(UX-open-to-unlock-03 default)의 기존 slug 값. 값은 TASK-0a 가 Source 의 기존 legal 라우트에서 옮긴다(N절). 테스트는 값을 적지 않고 이 상수를 쓴다
+  export const TERMS_SLUG: string   // 이용약관 페이지(UX-open-to-unlock-03 terms)의 기존 slug 값. 옮기는 규칙은 REFUND_POLICY_SLUG 와 같다
+  export function refundPolicyPageElement(locale: string): Promise<JSX.Element>
+    // Page({ params: Promise.resolve({ locale, slug: REFUND_POLICY_SLUG }) }) 를 await 한 페이지 전체(고친 기존 조항 포함 기존 조항 + OpenStepTermsSection)를 그 페이지가 기대는 i18n 제공자와 함께 감싼 요소. 감싸는 규칙은 ADR-0004 6절 checkoutScreenElement 와 같다
+    // 결과를 @testing-library/react render 나 react-dom/server renderToStaticMarkup 에 그대로 넘긴다. AC-open-to-unlock-020 의 세 문장 있음과 "168시간" 환불 기간 문장 없음, AC-open-to-unlock-041 의 다섯 문장 없음은 이 요소의 전체 텍스트로 본다(기존 조항 포함)
+  export function termsPageElement(locale: string): Promise<JSX.Element>
+    // slug 가 TERMS_SLUG 인 것만 다르고 refundPolicyPageElement 와 같다. AC-open-to-unlock-041 의 다섯 문장 없음과 "168시간" 환불 기간 문장 없음은 이 요소의 전체 텍스트로 본다
+
+apps/web/components/open-step/legal-clause-messages.ts
+  export interface OpenStepLegalClauseMessages { refundClauseOpenTiming: string; refundClauseWithdrawalLimit: string; termsClauseContentKind: string; termsClauseWithdrawalLimit: string; refundWindowPhrase: string }
+  export const OPEN_STEP_LEGAL_CLAUSE_MESSAGES_KO: OpenStepLegalClauseMessages   // 값은 UX-open-to-unlock-03 3절 표(UXDR-0004)의 고친 문장 넷과 "168시간" 표현 자리 구절과 글자 그대로 같다
+  export function getOpenStepLegalClauseMessages(locale: string): OpenStepLegalClauseMessages   // 메시지 사전 openStepLegal.* 를 읽는다. 없는 로캘은 ko
+  export const OPEN_STEP_RETIRED_LEGAL_SENTENCES_KO: readonly string[]   // AC-open-to-unlock-041 의 다섯 문장. ['리포트는 결제가 끝나는 즉시 열립니다', '결제가 끝나면 디지털 콘텐츠 제공이 시작된 것으로 봅니다', '결제가 끝나면 단순 변심에 의한 청약철회가 제한됩니다', '리포트는 결제가 끝나는 즉시 화면에 열리는 디지털 콘텐츠입니다', '리포트는 결제와 동시에 제공이 시작되므로 단순 변심에 의한 청약철회가 제한됩니다'] 이 순서. 끝 마침표는 없다(부분 문자열로 찾는다)
+
+apps/web/components/open-step/OpenStepClauseSentence.tsx   // 훅이 없는 표시 컴포넌트
+  export type OpenStepLegalClauseElement = 'refund_clause_open_timing' | 'refund_clause_withdrawal_limit' | 'terms_clause_content_kind' | 'terms_clause_withdrawal_limit'
+  export interface OpenStepClauseSentenceProps { element: OpenStepLegalClauseElement; messages: OpenStepLegalClauseMessages; as?: 'span' | 'p' }   // 기본 span. 기존 조항이 문장마다 문단이면 p
+  export function OpenStepClauseSentence(props: OpenStepClauseSentenceProps): JSX.Element
+    // Key(data-ux-key): ux.open_to_unlock.03.<element>. 글은 element 에 맞는 messages 칸(refund_clause_open_timing → refundClauseOpenTiming 처럼 같은 이름의 camelCase) 하나뿐이다
 
 apps/web/components/open-step/terms-messages.ts
   export interface OpenStepTermsMessages { heading: string; clauseOpenStart: string; clauseRefundWindow: string; clauseTocPreview: string }
@@ -394,38 +464,118 @@ apps/web/components/open-step/OpenStepTermsSection.tsx
 
 apps/web/messages/<locale>.json
   openStepTerms.heading, openStepTerms.clauseOpenStart, openStepTerms.clauseRefundWindow, openStepTerms.clauseTocPreview   // ko 값은 UX-open-to-unlock-03 3절 표
+  openStepLegal.refundClauseOpenTiming, openStepLegal.refundClauseWithdrawalLimit, openStepLegal.termsClauseContentKind, openStepLegal.termsClauseWithdrawalLimit, openStepLegal.refundWindowPhrase   // ko 값은 UX-open-to-unlock-03 3절 표(UXDR-0004)
 
 .planning/epics/open-to-unlock/deploy-checklist.md   // Source 저장소. 경로는 가정(2절 배포 체크리스트)
-  항목: 지침 대조 완료 | 대조 미충족 요건의 보강안 준비 | 개정 약관 운영 배포 | 열어보기 단계 운영 배포
+  항목: 지침 대조 완료 | 대조 미충족 요건의 보강안 준비 | 개정 약관 운영 배포 | 열어보기 단계 운영 배포 | 약관 배포 뒤 열어보기 배포 전 환불 문의
   칸: 상태(확인됨 | 해당 없음 | 미확인), 확인 시각(ISO 8601 + 오프셋), 근거
-  열어보기 단계 운영 배포 항목의 근거 칸: 배포 시각 D, backfill 바꾼 행 수, 새 코드가 선 시각, 그 사이 채워지지 않은 행 수
+  개정 약관 운영 배포 항목의 근거 칸: 2의 배포와 AC-open-to-unlock-020·041 확인, 뿌리 R(배포 직전 운영 커밋) sha, 배포 커밋 P2 sha, 얹은 커밋 목록, 배포 전 확인 셋(운영 커밋이 R 그대로 | `git merge-base --is-ancestor R P2` 종료 코드 0 | `git diff --name-only R P2` 가 약관 파일만)의 결과
+  대조 미충족 요건의 보강안 준비 항목의 근거 칸: 이 에픽 보강이면 5 에 낼 빌드의 커밋과 REQ-open-to-unlock-003·022·024·025·026 AC 의 TC 결과, CR·새 에픽 보강이면 그 머지 위치
+  열어보기 단계 운영 배포 항목의 근거 칸: 배포 시각 D, 5의 배포 커밋 H sha 와 H 확인 결과(`git merge-base --is-ancestor R H` 종료 코드 0 | `git diff --quiet P2 H -- <약관 파일>` 종료 코드 0 | 5 직전 운영 커밋이 P2), backfill 실행 시각과 바꾼 행 수, 새 코드가 선 시각(= 새 결제 화면 문구가 운영에 선 시각, ISO 8601 + 오프셋), 그 사이 채워지지 않은 행 수, 동의 문구 판 규칙 한 줄("결제 확인 칸 체크 시각이 새 결제 화면 문구가 운영에 선 시각보다 앞이면 옛 문구, 같거나 뒤면 새 문구에 동의한 것으로 읽는다"), 새 코드가 선 시각 뒤 30분 안의 결제 확인 칸 체크 건수
+  약관 배포 뒤 열어보기 배포 전 환불 문의 항목의 근거 칸: 처리 규칙 한 줄("약관 운영 배포 뒤 열어보기 단계 운영 배포 전에 접수된 환불 문의는 열람 시각 채우기를 마친 뒤 새 환불 스크립트로 판정한다"), 그 사이 접수된 문의 건수, 문의마다 한 줄(구매 id | 문의 접수 시각 | 새 환불 스크립트 실행 시각 | 결과(환불 | 거절: 열람함 | 거절: 기간 지남 | 오류 | 미처리)). 실행 시각은 backfill 실행 시각보다 뒤
+```
+
+ADR-0003 7절(CI 체크)의 원문 사본은 `context/TASK-0c.md` 1절이다. 2026-10-12 판에 P2 줄 하나(2.3 끝에 옮김)가 더해졌다.
+
+### 3.4 ADR-0004 6절
+
+> 경로 머리 `apps/web/` 는 확인된 앱 뿌리이고 그 아래 디렉터리 이름은 ADR-0001 N절과 같은 가정이다.
+
+```text
+apps/web/components/open-step/checkout-messages.ts
+  export interface OpenStepCheckoutMessages { deliveryMethod: string; withdrawalNotice: string; anyoneOpensNotice: string; consentLabel: string; payButton: string }
+  export const OPEN_STEP_CHECKOUT_MESSAGES_KO: OpenStepCheckoutMessages   // 값은 UX-open-to-unlock-04 3절 표(UXDR-0003)와 글자 그대로 같다
+  export function getOpenStepCheckoutMessages(locale: string): OpenStepCheckoutMessages   // 메시지 사전 openStepCheckout.* 를 읽는다. 없는 로캘은 ko
+  export interface OpenStepContractMessages { deliveryMethodLabel: string; deliveryMethod: string }
+  export const OPEN_STEP_CONTRACT_MESSAGES_KO: OpenStepContractMessages   // 값은 UX-open-to-unlock-05 3절 표와 글자 그대로 같다
+  export function getOpenStepContractMessages(locale: string): OpenStepContractMessages   // 메시지 사전 openStepContract.* 를 읽는다. 없는 로캘은 ko
+  export const OPEN_STEP_RETIRED_PHRASES_KO: readonly string[]   // ['결제하면 바로 이 화면에서 볼 수 있습니다', '결제하고 열어보기', '결제해 리포트가 열린 뒤에는'] 이 순서
+
+apps/web/components/open-step/CheckoutOpenStepBlock.tsx   // 훅이 없는 표시 컴포넌트. 클라이언트 결제 폼 안에서도 쓴다
+  // input type="hidden" 과 data-ux-key 밖의 data-* 속성을 내지 않는다. consentInputProps 는 바꾸거나 더하지 않고 그대로 consent_checkbox 에 넘긴다(AC-open-to-unlock-040)
+  export interface CheckoutOpenStepBlockProps { messages: OpenStepCheckoutMessages; consentInputProps?: Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type'>; payButtonProps?: Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'children'> }   // 두 props 는 기존 체크 칸·결제 버튼 속성을 그대로 넘긴다. 결제 버튼 type 기본값 'submit'
+  export function CheckoutOpenStepBlock(props: CheckoutOpenStepBlockProps): JSX.Element
+    // 문서 순서와 Key(data-ux-key, 04): delivery_method(p) → withdrawal_notice(div, 안내 띠) → anyone_opens_notice(div, 안내 띠) → consent_label(label, 안에 consent_checkbox(input type=checkbox) 와 문구) → pay_button(button)
+
+apps/web/components/open-step/ContractDeliveryMethod.tsx   // 훅이 없는 표시 컴포넌트
+  export interface ContractDeliveryMethodProps { messages: OpenStepContractMessages; labelAs?: 'dt' | 'th' | 'span'; valueAs?: 'dd' | 'td' | 'p' }   // 기본 dt·dd. 기존 칸 마크업에 맞춰 고른다
+  export function ContractDeliveryMethod(props: ContractDeliveryMethodProps): JSX.Element
+    // Fragment 두 요소. Key(05): delivery_method_label(labelAs), delivery_method(valueAs)
+
+apps/web/components/open-step/__tests__/premium-screens.tsx   // 시험 진입점. 테스트 파일 꼴(*.test.tsx)이 아니라 테스트가 import 하는 도움 모듈이다(apps/web/lib/__tests__/sqliteD1.ts 와 같은 자리 규칙)
+  import type { PremiumProduct } from '../../../server/purchases/purchase-store'
+  export type CheckoutScreenPhase = 'idle' | 'pending' | 'failed'   // 결제 시작 전, 기존 결제 진행 대기 표시, 기존 결제 실패 표시
+  export interface CheckoutScreenInput { product: PremiumProduct; subjectId: string; locale: string; phase?: CheckoutScreenPhase }   // phase 기본 'idle'
+  export function checkoutScreenElement(input: CheckoutScreenInput): Promise<JSX.Element>
+    // 운영 결제 화면 route 가 렌더하는 기존 결제 화면 컴포넌트를 그대로 렌더한 요소. 그 화면이 기대는 i18n 제공자와 픽스처 상품 정보(이름·가격)를 함께 감싼다. 서버 컴포넌트면 await 한 결과를 돌려준다
+    // 결과를 @testing-library/react render 나 react-dom/server renderToStaticMarkup 에 그대로 넘긴다. 결제 대행사 호출과 서버 액션은 부르지 않는다(렌더만 한다)
+    // phase 가 'pending'·'failed' 면 기존 대기·실패 표시가 보이는 상태로 렌더한다. 기존 컴포넌트가 그 상태를 밖에서 받을 수 없으면 TASK-0a 가 시험용 초기 상태 prop 을 더한다
+  export interface ContractScreenInput { product: PremiumProduct; subjectId: string; locale: string }
+  export function contractScreenElement(input: ContractScreenInput): Promise<JSX.Element>
+    // 운영 계약 내용 화면 route 가 렌더하는 기존 계약 내용 화면 컴포넌트를 그대로 렌더한 요소. 감싸는 규칙은 checkoutScreenElement 와 같다
+
+apps/web/lib/__tests__/sqliteD1.ts   // 기존 시험 대역에 export 둘을 더한다. 기존 sqliteD1(): D1Database 는 그대로
+  export function sqliteD1UpTo(lastMigration: number): D1Database   // apps/web/migrations 가운데 파일 이름 앞 번호가 lastMigration 이하인 것만 번호 순으로 적용한 메모리 SQLite. sqliteD1UpTo(4) 가 열어보기 단계 배포 전 스키마다
+  export function tableColumns(db: D1Database): Promise<Record<string, string[]>>   // sqlite_master 의 표마다 pragma table_info 칸 이름(정의 순서). sqlite_ 로 시작하는 내부 표와 이관 기록 표는 뺀다
+
+apps/web/server/purchases/__tests__/consent-record.ts   // 시험 도움 모듈(테스트 파일 꼴이 아니다)
+  import type { PremiumProduct } from '../purchase-store'
+  export interface ConsentRecordProbe { table: string; column: string; value: unknown; row: Record<string, unknown> }   // 체크 시각이 남은 표·칸 이름, 그 칸의 값(저장된 그대로), 그 행 전체
+  export function payWithConsentChecked(db: D1Database, input: { product: PremiumProduct; subjectId: string; checkedAt: Date }): Promise<ConsentRecordProbe>
+    // 운영 결제 흐름의 결제 확인 칸 체크 시각 기록 경로(payment-launch TASK-11)를 체크한 상태로, 결제 대행사 대역과 checkedAt 에 고정한 시계로 돌린다. 결제 확인까지 마친 뒤 체크 시각이 남은 행을 읽어 돌려준다
+    // db 는 sqliteD1() 이나 sqliteD1UpTo(4). 두 스키마에서 같은 입력이면 table·column·value 가 같아야 한다. 몸체는 S4a TASK-0a 가 기존 흐름에 묶고 그 경로를 N절에 적는다
+
+// 기존 화면에 붙이는 자리(시그니처 밖). 두 진입점 몸체가 import 하는 기존 컴포넌트가 이것이고 TASK-0a 가 경로를 N절에 적는다
+//   기존 결제 화면 컴포넌트(luck-deep·match-deep 공용, payment-launch): 상품 제공 방법·청약철회 안내·결제 확인 칸·결제 버튼 자리를 <CheckoutOpenStepBlock messages={getOpenStepCheckoutMessages(locale)} consentInputProps={기존 체크 칸 속성} payButtonProps={기존 결제 버튼 속성} /> 하나로 바꾼다. 위쪽 기존 상품 정보·가격 영역과 대기·실패 표시는 그대로
+//   기존 계약 내용 화면 컴포넌트(luck-deep·match-deep 공용): 기존 제공 방법 칸을 <ContractDeliveryMethod messages={getOpenStepContractMessages(locale)} labelAs=… valueAs=… /> 로 바꾼다. 다른 칸은 그대로
+
+apps/web/messages/<locale>.json
+  openStepCheckout.deliveryMethod, openStepCheckout.withdrawalNotice, openStepCheckout.anyoneOpensNotice, openStepCheckout.consentLabel, openStepCheckout.payButton   // ko 값은 UX-open-to-unlock-04 3절 표
+  openStepContract.deliveryMethodLabel, openStepContract.deliveryMethod   // ko 값은 UX-open-to-unlock-05 3절 표
 ```
 
 ## 4. S4a 계획 세션이 Source 에서 확인한 실제 배치
 
-2026-10-10 main(f32c462) 을 읽고 2026-10-12 main(ef654d7) 에서 다시 확인한 것이다. ADR 의 가정과 다른 곳은 TASK-0a 가 정리하고, 심볼 이름·인자·반환 꼴을 그대로 둘 수 없으면 멈추고 상류로 돌린다(ADR-0001 N절).
+2026-10-10 main(f32c462)·2026-10-12 main(ef654d7) 에서 읽은 것에 2026-10-13 작업 디렉터리(main `67387cd` 위, 이 에픽 첫 판 TASK-0a~8 머지 뒤)에서 다시 확인한 것을 더했다. ADR 의 가정과 다른 곳은 TASK-0a 가 정리하고, 심볼 이름·인자·반환 꼴을 그대로 둘 수 없으면 멈추고 상류로 돌린다(ADR-0001 N절).
 
-| ADR 가정 | Source 실제 | 계획의 권고 |
+### 4.1 첫 판(2026-10-12)에서 정한 대응. 머지된 코드가 이 대응을 따른다
+
+| ADR 가정 | Source 실제 | 정한 값 |
 |---|---|---|
-| 새 모듈 디렉터리 `apps/web/server/`·`apps/web/components/open-step/` | 둘 다 아직 없다. 기존 서버 코드는 `apps/web/lib/` 에 있다 | 새 모듈은 ADR 경로 그대로 새로 만든다. 테스트 계획과 경로가 같아진다 |
-| 구매 기록 칸 | Cloudflare D1(SQLite). 저장소 인터페이스 `apps/web/lib/db/types.ts` 의 `Store`, 구현 `lib/db/d1.ts`(D1)·`lib/db/file.ts`(로컬 파일). `purchases` 칸은 `id`·`product_id`·`target_id`·`transaction_id`·`settled`·`paid_at`·`amount`·`payment_id`·`refunded_at`·`consented_at` 이고 `payment_confirmed_at` 칸은 없다(`migrations/0001_init.sql`~`0004`) | `PurchaseRecord` 대응: `product` ← `product_id`, `subjectId` ← `target_id`, `paymentKey` ← `payment_id`, `paymentConfirmedAt` ← `settled = 1` 인 행의 `paid_at`(아니면 null). 무료 기간 기록(`settled = 0`)은 결제 확인 전이라 `unchanged` 다. ADR-0003 2절 배포 순서 4 가 가정으로 둔 상품 칸 `product_id` 는 실제 칸 이름과 같다 |
-| 기존 `paid_at` 의 꼴(ADR-0001 리스크 표가 TASK-0a 에 확인을 맡김) | `lib/db/d1.ts`·`file.ts` 가 `new Date().toISOString()` 으로 쓴다(UTC `Z` 꼴) | 새 칸도 같은 꼴로 쓴다. SQL 시각 비교는 ADR 대로 `julianday(...)` 로 해 다른 꼴이 섞여도 틀리지 않게 한다(TC-open-to-unlock-042 (6)) |
-| SQL 자리표시 | D1 은 `?`·`?NNN` 자리표시를 받고 `returning` 이 된다 | SQL 은 `?NNN` 꼴로 `createD1PurchaseStore` 한 곳에 두고 같은 판정을 `createFilePurchaseStore` 가 `await` 없는 한 번의 판정·쓰기로 낸다. 시험은 기존 `sqliteD1()` 이다 |
-| 마이그레이션 디렉터리 | `apps/web/migrations/000N_*.sql`(현재 0004 까지, wrangler d1 migrations). 운영 적용은 `apps/web` 의 `d1:remote` 스크립트(사람 몫, `ultra.config.json` deny 예시) | `apps/web/migrations/0005_open_step_columns.sql`. SQLite 는 `ALTER TABLE … ADD COLUMN` 을 한 문장에 하나씩 받는다 |
-| 메시지 사전 `apps/web/messages/<locale>.json` | `apps/web/i18n/<locale>/ui.json`(UI 문구), `apps/web/i18n/legal/<국가>.<언어>.json`(약관), 읽기는 `apps/web/i18n/messages.ts`·`server.ts` | `openStep.*` 은 `i18n/<locale>/ui.json`, `openStepTerms.*` 은 `i18n/legal/KR.ko.json` 쪽에 두는 것을 권고. 정확한 자리는 TASK-0a 가 정한다 |
-| 환불 스크립트 진입점(ADR-0002 6절 자리표시) | `scripts/ops/refund.mjs`(본체 `refund-run.mjs`·`refund-rules.mjs`·`refund-adapters.mjs`, 각 `.test.mjs`). 인자는 `<결제 아이디> --reason … (--local | --remote) [--env] [--execute] [--orphan]`, 종료 코드 0~4, D1 은 wrangler CLI 어댑터로 읽고 쓴다 | 진입점은 `scripts/ops/refund.mjs` 로 채운다. ADR 의 `--purchase <id>` 와 기존 위치 인자(결제 아이디)의 대응, 종료 코드 0/1/2 와 기존 3·4 의 대응은 TASK-0a 가 정하고 TASK-5 가 따른다 |
-| 운영 스크립트 `apps/web/scripts/ops/*.ts` | 기존 운영 스크립트는 저장소 뿌리 `scripts/ops/*.mjs` 이고 Node 로 바로 돈다 | 테스트 계획 TC-open-to-unlock-032·034 가 `apps/web/scripts/ops/` 경로를 적었으므로 그 경로를 지킨다. `.ts` 를 운영자 터미널에서 돌리는 방법(Node 22 의 타입 제거 실행 등)은 TASK-6 이 정하고 새 실행 도구 의존성은 사람 승인 뒤에만 더한다 |
-| 결과·궁합 페이지의 본문 판정 | `apps/web/app/[locale]/result/[id]/page.tsx`·`match/[id]/page.tsx` 가 `findUnlockedPurchase` 로 판정하고, `match/[id]/opengraph-image.tsx` 가 `isUnlocked` 를 부른다. `isOwner`(`apps/web/lib/ownership`)는 지우기 버튼·결제자 이름에만 쓰이고 본문 표시를 가르지 않는다 | 링크를 가진 누구나 본문을 볼 수 있는 경로로 읽힌다. 2026-10-11 사람이 이 규칙을 지금처럼 두기로 정했다(ADR-0001 2절) |
-| 환불된 구매의 기존 렌더(ADR-0001 N절 마지막 줄) | payment-launch TASK-4 가 환불 뒤 재잠금을 넣었다(`apps/web/lib/__tests__/purchase.test.ts` 의 `refundedAt` 행 경우들). 환불된 구매는 잠금 판정에서 빠져 본문이 나가지 않는 것으로 읽힌다 | TASK-0a 가 PR 대응표에 확인해 적는다. 본문이 보이면 PO 에게 알린다(INDEX N절) |
-| 서버 액션·결제 복귀 경로 | `apps/web/app/actions.ts` 의 `unlockReport`·`confirmPayment`, `apps/web/app/api/payment/return/[locale]/[productId]/[targetId]/route.ts` 의 `GET` | ADR 6절과 같다 |
-| `unlockReport` 의 `FormData` 필드(테스트 계획 N절 2) | `locale`·`productId`·`targetId`·`consent`(`"on"` 이면 동의). 판정은 `apps/web/lib/unlock.ts` 의 `unlockCore`, 끝에 `revalidatePath("/")` | TASK-0b 는 이 네 필드로 픽스처 구매를 가리킨다. `next/cache` 는 테스트에서 대체가 필요할 수 있다 |
-| `confirmPayment` 가 부르는 결제 확인 모듈(테스트 계획 N절 3) | `@/lib/purchase` 의 `paymentAdapter().confirm(...)`, 대상 확인은 `@/lib/payment/confirm` 의 `targetExists` | 외부 호출이 `fetch` 밖으로 나가면 TASK-0b 가 `@/lib/purchase` 의 `paymentAdapter` 를 대체한다 |
-| 약관 페이지 | `apps/web/app/[locale]/legal/[slug]/page.tsx`, 국가·언어별 약관(`docs/adr/0004-legal-by-country-and-language.md`) | 환불 정책 slug 값은 TASK-0a 가 확인해 `guarded-routes.ts` 와 같은 곳에 주석으로 남긴다 |
-| 배포 체크리스트 경로(ADR-0003 N절 가정) | payment-launch 는 운영 첫 실결제 체크리스트를 `tasks/TASK-6.md` 2절에, 실행 기록을 `.planning/epics/payment-launch/measurements/` 에 두었다. 운영 배포는 사람이 `apps/web` 의 `cf:deploy` 로 한다(무인 워커 deny) | 체크리스트는 ADR 가정대로 `.planning/epics/open-to-unlock/deploy-checklist.md`, 지침 대조 기록 양식은 payment-launch 배치를 따라 `.planning/epics/open-to-unlock/measurements/` 에 둔다(TASK-8) |
-| 테스트 도구 | 뿌리 `vitest.config.ts`(별칭 `@` → `apps/web`), vitest ^3.2.4. `jsdom`·`@testing-library/react`·`server-only` 는 의존성에 없다. 시험 DB 대역 `apps/web/lib/__tests__/sqliteD1.ts`(Node 내장 SQLite)는 이미 있다 | TASK-0a 가 개발 의존성으로 더한다. `ultra.config.json` 의 deny 예시("package.json 의존성 추가") 때문에 사람 승인이 필요하다 |
+| 새 모듈 디렉터리 `apps/web/server/`·`apps/web/components/open-step/` | 첫 판 TASK-0a 가 ADR 경로 그대로 만들었다 | 새 심볼도 ADR 경로 그대로 둔다 |
+| 구매 기록 칸 | D1(SQLite). `apps/web/lib/db/types.ts` 의 `Store`, 구현 `lib/db/d1.ts`·`lib/db/file.ts`. `purchases` 칸은 `id`·`product_id`·`target_id`·`transaction_id`·`settled`·`paid_at`·`amount`·`payment_id`·`refunded_at`·`consented_at`(0001~0004)과 0005 의 `opened_at`·`refund_claimed_at`·`refund_inquiry_at` | `product` ← `product_id`, `subjectId` ← `target_id`, `paymentKey` ← `payment_id`, `paymentConfirmedAt` ← `settled = 1` 인 행의 `paid_at`. 대응은 `apps/web/server/purchases/purchase-store.ts` 머리 주석에 있다 |
+| 기존 `paid_at` 의 꼴 | `new Date().toISOString()`(UTC `Z`) | 새 칸도 같은 꼴, SQL 비교는 `julianday(...)` |
+| 메시지 사전 `apps/web/messages/<locale>.json` | UI 문구 `apps/web/i18n/<locale>/ui.json`, 약관 `apps/web/i18n/legal/<국가>.<언어>.json`, 열어보기 문구 `apps/web/i18n/open-step.json`, 약관 절 문구 `apps/web/i18n/legal/open-step-terms.json`(첫 판 TASK-3·7) | 새 사전 키(`openStep.anyoneOpensNotice`·`openStepLegal.*`·`openStepCheckout.*`·`openStepContract.*`)도 같은 갈래의 파일에 둔다. 정확한 자리는 TASK-0a 가 정해 PR 대응표에 적는다 |
+| 환불 스크립트 진입점(ADR-0002 6절 자리표시) | `scripts/ops/refund.mjs`. 판정·출력은 `scripts/ops/refund-decision.mjs`·`refund-output.mjs`·`refund-run.mjs`·`refund-rules.mjs` 가 TS 판(`apps/web/server/refund/*`)과 같은 규칙을 JS 로 다시 갖고 있고, `refund-decision.test.mjs`·`refund-output.test.mjs` 가 두 판이 같은 값을 내는지 견준다 | 판정·출력 규칙을 바꿀 때는 TS 판과 `.mjs` 판을 함께 바꾸고 대조 테스트를 같이 고친다(TASK-5) |
+| 운영 스크립트 `apps/web/scripts/ops/*.ts` | 첫 판 TASK-6 이 만들었고 Node 22 타입 제거 실행으로 돈다(`deploy-checklist.md` (4)) | 그대로 |
+| 결과·궁합 페이지·opengraph | 첫 판 TASK-4 가 `getReportView` 로 바꿨다(`apps/web/server/open-step/legacy-body-gate.ts` 포함). 궁합 opengraph 이미지는 `getReportView` 결과로 열렸을 때만 `profile.score` 를 그리고 아니면 `"??"` 를 그린다 | ADR-0001 N절의 "궁합 opengraph 이미지가 궁합 점수를 담는지" 는 담는다(연 뒤에만). `pre_open` 에서 점수를 그리지 않는지 TASK-4 가 확인한다 |
+| 접근 규칙 | `isOwner`(`apps/web/lib/ownership`)는 지우기 버튼·결제자 이름에만 쓰이고 본문 표시를 가르지 않는다. `apps/web/server/**` 에 `isOwner`·`cookies()` 호출이 없다 | 링크를 가진 누구나 본다(REQ-open-to-unlock-021). 아래 4.2 의 결제한 브라우저 판정 검색 결과와 같이 읽는다 |
+| `unlockReport` 의 `FormData` 필드 | `locale`·`productId`·`targetId`·`consent` | 그대로 |
+| `confirmPayment` 의 결제 확인 모듈 | `@/lib/purchase` 의 `paymentAdapter().confirm(...)`, 대상 확인은 `@/lib/payment/confirm` 의 `targetExists` | 그대로 |
+| 배포 체크리스트 경로 | 첫 판 TASK-8 이 `.planning/epics/open-to-unlock/deploy-checklist.md` 와 `.planning/epics/open-to-unlock/measurements/ftc-guideline-review.md` 를 만들었다 | 그대로. 이번 판 TASK-8 이 새 항목을 더한다 |
+
+### 4.2 이번 판(2026-10-13)에서 새로 확인한 것. TASK-0a 가 다시 확인해 PR 대응표에 적는다
+
+| ADR 가 TASK-0a 에 맡긴 것 | Source 실제 | 계획의 권고 |
+|---|---|---|
+| 기존 결제 화면 컴포넌트(ADR-0004 N절) | 별도 route 가 없다. 결과·궁합 페이지가 `apps/web/components/Paywall.tsx` 를 그리고 그 안에서 `apps/web/components/premium/CheckoutForm.tsx`(`"use client"`, `useActionState`)가 상품 제공 방법·청약철회 안내·결제 확인 칸·결제 버튼을 그린다. 상품 제공 방법은 `{product.delivery} {t.withdrawalNote}` 한 문단(189행)이고 `product.delivery` 는 `packages/narrate/src/locales/<locale>/products.json` 의 `delivery`, 청약철회 안내·결제 확인 칸·결제 버튼 문구는 `apps/web/i18n/<locale>/ui.json` 의 `paywall.withdrawalNote`·`paywall.consent`·`paywall.payAndOpen` 이다. 결제 버튼은 `pending ? t.pending : windowOpen ? t.paying : live ? t.payAndOpen : product.unlockLabel` 로 이름을 바꾼다 | `checkoutScreenElement` 몸체는 `Paywall`(또는 `CheckoutForm`)을 운영 페이지와 같은 props 로 그린다. 대기·실패 표시는 `useActionState` 의 `pending` 과 `?pay=failed`(`useSearchParams`) 로 고르므로, 밖에서 고를 길이 없으면 ADR-0004 6절대로 시험용 초기 상태 prop 을 더한다(보이는 표시는 바꾸지 않는다) |
+| 지목된 문구 셋의 위치(ADR-0004 2절 검색) | `결제하면 바로 이 화면에서 볼 수 있습니다` 는 `packages/narrate/src/locales/ko/products.json` 의 두 상품 `delivery`(20·39행), `결제하고 열어보기` 는 `ui.json` `paywall.payAndOpen`(253행), `결제해 리포트가 열린 뒤에는` 은 `ui.json` `paywall.withdrawalNote`(254행)에 있다. 셋 다 다섯 요소(상품 제공 방법·청약철회 안내·결제 버튼) 자리다. 대기 표시 문구 `paywall.pending`("여는 중")·`paywall.paying`, 실패 표시 문구 `paywall.payFailedNote` 에는 셋이 없다 | 다섯 요소 밖에서 나오지 않아 PO 질문으로 돌릴 것이 없다. `product.delivery`·`product.unlockLabel`("리포트 열어보기"·"궁합 열어보기")을 다른 화면이 쓰는지 TASK-0a 가 확인해 적는다. 결제 버튼 이름은 `CheckoutOpenStepBlock` 의 `payButton`("결제하기")이 맡는다 |
+| 기존 계약 내용 화면 컴포넌트와 칸 마크업 | 별도 route 가 없다. `apps/web/components/premium/PurchaseReceipt.tsx`(`"use client"`)를 결과·궁합 페이지와 `apps/web/components/PremiumReports.tsx` 가 그린다. 칸은 `dl` 안에 칸마다 `div` 로 감싼 `dt`·`dd` 이고 칸 줄은 서버가 만든 `ReceiptField[]`(`apps/web/lib/receipt.ts`)다. 칸 이름은 `ui.json` `receipt.delivery`("제공 방법"), 값은 `receipt.deliveryValue`("결제가 끝나면 바로 이 화면에 열려요. …") | `labelAs="dt"`·`valueAs="dd"`. 칸 이름 `제공 방법` 이 UXDR-0003 가정과 같다. `contractScreenElement` 몸체는 `PurchaseReceipt` 를 운영 페이지와 같은 `fields`·`t` 로 그린다 |
+| 결제 확인 칸 체크 시각 기록 경로(`payWithConsentChecked` 몸체) | `purchases.consented_at`(이관 `0004_purchase_consent.sql`). 쓰는 곳은 `apps/web/lib/payment/consent.ts` 와 `apps/web/lib/unlock.ts`·`apps/web/lib/payment/confirm.ts`·`settle.ts`, 저장은 `lib/db/d1.ts`·`file.ts` | `payWithConsentChecked` 는 이 경로를 결제 대행사 대역으로 돌리고 `{ table: 'purchases', column: 'consented_at', … }` 를 돌려준다. TASK-0a 가 실제 경로를 PR 대응표에 적는다 |
+| 약관 slug(`REFUND_POLICY_SLUG`·`TERMS_SLUG`) | `apps/web/i18n/legal/KR.ko.json` 의 `slug` 값 `refund`(취소·환불 정책)·`terms`(이용약관) | 두 상수에 이 값을 옮긴다 |
+| 약관 본문이 있는 곳과 다섯 문장의 위치(ADR-0003 2절 검색) | `apps/web/i18n/legal/KR.ko.json`. 이용약관 「유료 콘텐츠」 문단 둘(35·38행), 환불 정책 「리포트가 열리는 때」(601행)·「청약철회가 제한되는 경우」(607행). 같은 다섯 문장이 `previous`(바뀌기 전 판, 136·137·660·666행)에도 있고 legal 페이지가 `PreviousVersions` 로 같은 페이지에 그린다(`page.tsx` 90행) | INDEX N절 상류 확인 요청 1. TASK-7 3절 |
+| "168시간" 이 든 기존 약관 문장(UXDR-0004 N절) | `KR.ko.json` 에는 "168시간" 이 없다. 첫 판 TASK-7 의 새 절 문장 2(`apps/web/i18n/legal/open-step-terms.json` `clauseRefundWindow`)에만 있다 | `refundWindowPhrase` 로 갈 기존 문장이 없다. 새 절 문장 2 는 UXDR-0002 새 문구로 바뀐다(TASK-7) |
+| 기존 조항 안 다른 문장이 AC-open-to-unlock-041 판정(LEGAL_TIMING_PATTERNS)에 걸리는지 | 환불 정책 「청약철회가 제한되는 경우」 둘째 문장 "결제 화면에서 결제 전에 청약철회가 제한된다는 사실을 알리고 …"(608행)와 조항 제목 「청약철회 제한과 관계없이 환불받는 경우」(612행)가 `/청약철회[^.]*제한/` 에 맞고 "열어보기" 를 담지 않는다 | INDEX N절 상류 확인 요청 1. TASK-7 3절 |
+| 결제한 브라우저를 알아보는 장치(ADR-0001 2절·리스크 표) | `apps/web` 에서 `paying_browser`·`payingBrowser`·`paidByThisBrowser`·`isPayer`·`payerOnly`·`buyer_token` 이 나오지 않는다. `apps/web/server/**` 에 `isOwner`·`cookies()` 호출이 없다 | 걷을 장치가 없어 따로 task 를 두지 않는다. TASK-0a 가 더 넓은 검색어로 다시 보고 PR 대응표에 적는다. 나오면 TASK-2 범위에 더한다 |
+| 세션 P 쿠키(테스트 계획 N절 15) | 결제 흐름이 결제한 브라우저에 남기는 쿠키는 `apps/web/lib/ownership` 이 읽는 소유 쿠키다(이름·값은 확인하지 않았다) | TASK-0a 가 쿠키 이름과 시험용 값을 PR 대응표와 TASK-0d 가 쓸 수 있게 적는다. `getReportAccess` 가 읽는 저장소와 그 대체 지점도 같이 적는다 |
+| 기존 궁합 유료 항목의 데이터 꼴과 자리(ADR-0001 N절) | 궁합 페이지와 `ui.json` `match.*` 사전(`points`·`lockedEyebrow`·`lockedNote`·`adviceTitle`·`tryThis` 등)이 점수·카드·조언을 그린다. 정확한 계산 함수와 꼴은 확인하지 않았다 | TASK-0a 가 `getMatchPaidItemsLabels` 가 읽을 기존 키와 기존 계산 결과 → `MatchPaidItems` 대응을 PR 대응표에 적고, 어댑터 몸체는 TASK-2 가 채운다 |
+| 약관 파일(ADR-0003 2절 약관 배포 가지)의 Source 자리 | ADR 의 `apps/web/messages/<locale>.json` 은 Source 에 없고 약관 사전은 `apps/web/i18n/legal/`(국가·언어별 약관 본문 `<국가>.<언어>.json` 과 약관 절 문구 `open-step-terms.json`)이다. `refund-policy-page.tsx`·`legal-clause-messages.ts`·`OpenStepClauseSentence.tsx` 는 2026-10-13 main 에 없고 이번 판 TASK-0a 가 만든다 | 약관 파일 = `apps/web/app/[locale]/legal/**`, `apps/web/components/open-step/{refund-policy-page.tsx,legal-clause-messages.ts,OpenStepClauseSentence.tsx,terms-messages.ts,OpenStepTermsSection.tsx}`, `apps/web/i18n/legal/**`, 그리고 이 파일들을 시험하는 비인수 테스트 파일. TASK-0a 는 세 스텁 파일을 그 세 파일만 바꾸는 따로 된 커밋에 둔다(약관 배포 가지에 얹을 수 있게). TASK-7 PR 은 약관 파일만 바꾼다. 운영 배포 기록(ADR-0003 N절 S4a 몫)은 확정하지 못했다. 운영 배포는 `corepack pnpm cf:deploy` 가 부른 작업트리를 올리고 첫 판 `deploy-checklist.md` 는 그 작업트리의 `git rev-parse HEAD` 를 배포 sha 칸에 적게 한다. 이 체크리스트 밖의 배포(예: 2026-10-12 통신판매업 신고번호)도 sha 를 남겼는지는 보지 못했다. TASK-8 이 R 을 읽을 기록과 명령을 정해 체크리스트에 적고, 기록이 없으면 사람에게 R 을 받는 칸으로 둔다 |
+| 테스트 의존성 | `jsdom`·`@testing-library/react`·`@testing-library/dom`·`server-only` 는 첫 판 TASK-0a 가 더했다 | 이번 판은 새 의존성이 필요 없다. 필요해지면 사람 승인 뒤에만 더한다 |
 
 ## N. Notes
 
-- ADR 원문 6절의 `<payment-launch TASK-4 의 환불 스크립트 진입점>` 자리표시는 원문 그대로 옮겼다. 채운 값은 4절 표와 TASK-0a 의 산출물을 본다.
+- ADR 원문 6절의 `<payment-launch TASK-4 의 환불 스크립트 진입점>` 자리표시는 원문 그대로 옮겼다. 채운 값은 4.1 표와 첫 판 TASK-0a 의 산출물을 본다.
 - 2026-10-11 Product ADR-0001·0002·0003 이 운영 저장소를 D1(SQLite)·로컬 파일 저장소로 바로잡고 접근 규칙 결정(지금처럼 둠)을 적었다.
-- 2026-10-12 재계획: ADR-0001 이 새 시각 쓰기 꼴(UTC `Z`)·SQL 시각 비교(`julianday`)·파일 구현 원자성 근거를, ADR-0002 가 `claimRefund`·`completeRefund` SQL 을, ADR-0003 이 배포 순서(약관 절 선배포 → 체크리스트 → D 로 채우기 → 곧바로 새 코드)·이 에픽의 배포 체크리스트·대조 도구의 `--deployed-at` 과 `deployedAt` 인자·`formatRefundAfterOpen` 을 바꿨다. 1~3절 원문을 새 원문으로 바꾸고 4절에 상품 칸·`paid_at` 꼴·`unlockReport` 입력·결제 확인 모듈·환불된 구매 렌더·체크리스트 배치 행을 더했다.
+- 2026-10-12 재계획: 배포 순서(약관 절 선배포 → 체크리스트 → D 로 채우기 → 곧바로 새 코드)·이 에픽의 배포 체크리스트·대조 도구의 `--deployed-at` 을 반영했다.
+- 2026-10-13 재계획: ADR-0001(누구나 열기 고지, 궁합 유료 항목, 다른 브라우저 요청), ADR-0002(KST 날짜 단위 환불 기간, `ranAt`·`실행 시각` 첫 줄), ADR-0003(약관 기존 조항 고치기, `OPEN_STEP_PURCHASE_COLUMNS`, 체크리스트의 새 항목, 채우기 출력의 실행 시각), 새 ADR-0004(결제·계약 내용 화면 문구, 동의 문구 판)를 2·3절에 새 원문으로 옮기고 4.2 표를 더했다.
+- 2026-10-13 S4a 재기동 반복 2: ADR-0003 이 Q-open-to-unlock-30 답으로 약관 배포 가지(뿌리 R = 배포 직전 운영 main 커밋, 약관 task 커밋만 `git cherry-pick -x`, 배포 전 확인 셋, 5의 배포 커밋 H 확인)를 더한 판(sha256 `4ff1e5f8…`)으로 2.3 원문, 리스크 표 두 줄, 4절 G, 7절 P2 줄, 3.3 체크리스트 근거 칸을 고쳤다. 4.2 표에 약관 파일의 Source 자리 행을 더했다.

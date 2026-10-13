@@ -3,8 +3,8 @@
 doc-type: task
 template-version: task/v1.0
 created: 2026-10-10
-last-reviewed: 2026-10-12
-status: todo
+last-reviewed: 2026-10-13
+status: done
 epic-key: open-to-unlock
 task-id: TASK-0c
 deps: []
@@ -17,6 +17,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-open-to-unlock-TASK-0c-cdf08a7758c9
 ---
 
 # TASK-0c: CI 를 CIC-0001 필수 job 과 CIC-0002 인수 테스트 job 으로 나누고 로컬 게이트와 명령이 같은지 확인한다
@@ -51,4 +52,5 @@ superseded-by: null
 
 - 이 task 를 두는 이유: 대상 저장소에 CI 가 이미 있어 sdlc-plan 처리 절차 3의 "CI 가 없을 때만" 조건은 성립하지 않는다. 그러나 승인된 ADR-0003 7절이 지금 CI 와 다른 job 구성과 인수 테스트 제외를 정했고, 지금 CI `test` 체크는 인수 테스트까지 돌아 TASK-0b 의 red 가 진입 웨이브를 막는다(plan-infra-05). CI 는 인프라 소유라 인프라 task 로 둔다.
 - 필수 체크 이름을 바꾸기 전에 이 PR 을 머지하면 옛 필수 체크(`test` 등)가 보고되지 않아 다른 PR 이 대기에 걸릴 수 있다. 사람이 머지와 필수 체크 변경을 같은 때에 한다.
+- 2026-10-13 재계획: 다시 열지 않고 done 으로 둔다. ADR-0003 2026-10-13 판의 7절(CIC-0001·CIC-0002 명령과 job 이름)은 2026-10-12 판과 같고 첫 판 PR 이 머지돼 GitHub 필수 체크가 `CIC-0001 local gates` 로 바뀌어 있다. 이번 판 TASK-0b 의 red 인수 테스트는 비필수 `CIC-0002 acceptance` 에서만 돈다.
 - 2026-10-11 blocked 사유(이전 계획 판): PR #37(head 22ac901)이 인프라 소유 범위 밖 파일(`.planning/epics/payment-launch/measurements/2026-10-11-task6-prod-gate.md`·`.planning/ontology-tbox.md`·`apps/web/…`)을 함께 바꿔 `scope_violation` 으로 막혔다. 다시 할 때 main 최신에서 새로 갈라 `.github/workflows/ci.yml` 만 바꾼다(V5). `ultra.config.json` 게이트는 그 사이 main 에 들어가 이 task 범위에서 빠졌다.

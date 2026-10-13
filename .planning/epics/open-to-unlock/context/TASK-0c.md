@@ -3,7 +3,7 @@
 doc-type: task-context
 template-version: null
 created: 2026-10-10
-last-reviewed: 2026-10-12
+last-reviewed: 2026-10-13
 status: active
 epic-key: open-to-unlock
 task-id: TASK-0c
@@ -17,12 +17,14 @@ superseded-by: null
 
 # TASK-0c 맥락: ADR-0003 7절 CI 체크 원문과 지금 CI·게이트
 
-S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 승인된 `decisions/adr/0003-open-step-deployment.md`(S4a 입력 사본 sha256 `04d3aafbce1b85a4e8b7e37ee6132863f88e81d99381db63b5ae318be6d153e9`)의 7절 전문을 원문 그대로 옮기고, S4a 계획 세션이 본 지금 Source 의 CI·게이트를 덧붙인다.
+S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 승인된 `decisions/adr/0003-open-step-deployment.md`(S4a 입력 사본 sha256 `4ff1e5f83978d7045ea06444fbae726583b1fb9d70183b7dff85f75e8c4f967a`)의 7절 전문을 원문 그대로 옮기고, S4a 계획 세션이 본 지금 Source 의 CI·게이트를 덧붙인다.
 
 ## 1. ADR-0003 7절 원문
 
 ```text
 workflow 는 `.github/workflows/ci.yml` 하나이고 main 으로 가는 pull request 에서 돈다. 머지를 막는 필수 체크는 CIC-0001 하나다. CIC-0002 는 인수 테스트 job 이라 비필수다(ADR-0009 2.2·2.3). 두 job 은 시크릿·서명 키를 쓰지 않는다. 운영 저장소 자격은 운영자 터미널에만 두고 CI 에 등록하지 않는다(2절 운영 항목).
+
+약관 배포 가지의 배포 커밋 P2(2절, Q-open-to-unlock-30 답대로)는 main 으로 가는 pull request 가 아니어서 이 workflow 가 돌지 않는다. P2 에 얹는 커밋은 main 에 머지될 때 CIC-0001 을 통과한 것이고, P2 의 배포 전 확인 셋과 5의 배포 커밋 H 확인은 운영자가 터미널에서 하고 배포 체크리스트에 적는 확인이라 CI 체크로 두지 않는다. P2 에 로컬 게이트를 돌리면 CIC-0001 의 다섯 명령을 같은 순서로 쓴다.
 
 테스트 실행기와 인수 테스트 거르기:
 
@@ -69,4 +71,6 @@ checks: AC-open-to-unlock-024, AC-open-to-unlock-026
 ## N. Notes
 
 - GitHub 저장소 설정의 필수 체크 이름(branch protection)은 저장소 파일 밖이다. job 이름이 `test`·`typecheck`·`lint` 에서 `CIC-0001 local gates` 로 바뀌면 사람이 필수 체크 목록을 고쳐야 한다.
+- 2026-10-13 S4a 재기동 반복 2: ADR-0003 새 판(sha256 `4ff1e5f8…`, Q-open-to-unlock-30 답 반영)의 7절에 약관 배포 가지 P2 줄이 더해져 1절에 옮겼다. 필수 체크·job·명령은 그대로라 CI·`ultra.config.json` 에 바꿀 것이 없고 TASK-0c 는 done 그대로다. P2 의 로컬 게이트 실행은 TASK-7 V6 과 TASK-8 체크리스트 (2) 가 맡는다.
+- 2026-10-13 재계획: S4a 입력 사본의 ADR-0003 새 판(sha256 `225fdaea5312b9fa7d75ef3fbd974af470c321edf4aa684fdc2ab7569bbe5bb6`)에서 7절을 다시 대조했다. 1절 원문과 글자가 같아 고치지 않았다. 2절은 2026-10-12 main 의 기록이고 그 뒤 첫 판 TASK-0c PR 이 머지돼 CI 는 `cic-0001-local-gates`·`cic-0002-acceptance` 두 job 이다.
 - 2026-10-12 재계획: ADR-0003 7절이 로컬 게이트와의 차이를 "없다" 로 고쳤고 N절의 로컬 게이트 맞춤 줄을 걷었다. Source `ultra.config.json` 이 이미 그 꼴이라 TASK-0c 는 `ultra.config.json` 을 고치지 않고 같음만 확인한다.
