@@ -11,10 +11,12 @@ import "server-only";
 
 import type { PremiumProduct } from "@/server/purchases/purchase-store";
 
+import type { MatchPaidItems } from "./match-paid-items-source";
 import { getReportContentSource } from "./report-content-source";
 import type { ReportContent, ReportSection } from "./report-content-source";
 
 export type { ReportSection, ReportContent, ReportContentSource } from "./report-content-source";
+export type { MatchCard, MatchPaidItems } from "./match-paid-items-source";
 
 /** 원천에 그 리포트가 없을 때 던진다. 결과나 궁합이 없거나 성별이 없어 리포트를 못 만드는 경우다. */
 export class ReportUnavailableError extends Error {
@@ -47,4 +49,13 @@ export async function loadReportSectionTitles(product: PremiumProduct, subjectId
 export async function loadReportSections(product: PremiumProduct, subjectId: string): Promise<ReportSection[]> {
   const report = await readReport(product, subjectId);
   return report.sections.map(({ title, body }) => ({ title, body }));
+}
+
+/**
+ * 궁합 한 건의 유료 항목(점수·카드·조언)을 돌려준다. 유료 항목이 없으면 null 이다.
+ * 지금은 스텁이라 늘 null 이다. 구현 task 가 `getMatchPaidItemsSource()` 로 읽게 채운다.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- 스텁이라 subjectId 를 아직 읽지 않는다. 구현 task 가 포트를 부르게 만들면서 이 줄을 지운다.
+export async function loadMatchPaidItems(subjectId: string): Promise<MatchPaidItems | null> {
+  return null;
 }

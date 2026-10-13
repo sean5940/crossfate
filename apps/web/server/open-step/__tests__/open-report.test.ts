@@ -76,7 +76,7 @@ describe("열어보기 접근·구매 판정", () => {
 
     const result = await openReport(INPUT, openRequest(), { store, clock: systemClock, access });
 
-    expect(result).toStrictEqual({ status: "opened", sections: SECTIONS });
+    expect(result).toStrictEqual({ status: "opened", sections: SECTIONS, paidItems: null });
     expect(store.snapshot(PURCHASE_ID)?.openedAt).toBeInstanceOf(Date);
     expect(access.canView).toHaveBeenCalledTimes(1);
     expect(readSections).toHaveBeenCalledTimes(1);
@@ -193,6 +193,6 @@ describe("본문 읽기 실패", () => {
 
     expect(failed).toStrictEqual({ status: "error", code: "store_failed" });
     expect(openedAtAfterFailure).toBeInstanceOf(Date);
-    expect(retried).toStrictEqual({ status: "opened", sections: SECTIONS });
+    expect(retried).toStrictEqual({ status: "opened", sections: SECTIONS, paidItems: null });
   });
 });

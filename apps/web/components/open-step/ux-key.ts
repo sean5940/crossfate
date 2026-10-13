@@ -16,11 +16,19 @@ export type OpenStepElement =
   | "toc"
   | "toc_item"
   | "pre_open_notice"
+  | "anyone_opens_notice"
   | "open_button"
   | "open_progress"
   | "open_error"
   | "section_title"
-  | "section_body";
+  | "section_body"
+  | "match_paid_items"
+  | "match_score"
+  | "match_card"
+  | "match_card_label"
+  | "match_card_text"
+  | "match_advice_heading"
+  | "match_advice";
 
 export function uxKey(screen: OpenStepScreen, element: OpenStepElement): string {
   return `ux.open_to_unlock.${screen}.${element}`;

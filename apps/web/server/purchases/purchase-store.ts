@@ -36,6 +36,12 @@ import { createFilePurchaseStore } from "./file-purchase-store";
 
 export type PremiumProduct = "luck-deep" | "match-deep";
 
+/**
+ * 0005 이관이 `purchases` 표에 더하는 칸 셋이다.
+ * 0004 까지만 적용한 DB 와 0005 까지 적용한 DB 의 칸을 견주는 시험에서 이 목록으로 차이를 확인한다.
+ */
+export const OPEN_STEP_PURCHASE_COLUMNS = ["opened_at", "refund_claimed_at", "refund_inquiry_at"] as const;
+
 export interface PurchaseRecord {
   id: string;
   product: PremiumProduct;

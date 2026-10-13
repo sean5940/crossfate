@@ -33,6 +33,8 @@ interface Props {
   live: boolean;
   /** 결제자 이름 칸의 처음 값. 고칠 수 있다. */
   payerName?: string;
+  /** 시험용이다. 처음부터 대기나 실패 표시를 띄운다. 운영 화면은 넘기지 않으며 비우면 표시가 달라지지 않는다. */
+  initialPhase?: "idle" | "pending" | "failed";
 }
 
 /**
@@ -42,16 +44,17 @@ interface Props {
  * 제공해야 한다(전자상거래법 제17조 제6항). 안내를 버튼 앞에 두고 미리 체크하지
  * 않은 확인 칸을 체크해야 버튼이 켜진다. 서버도 한 번 더 확인한다.
  */
-export function CheckoutForm({ product, targetId, action, live, payerName = "" }: Props) {
+export function CheckoutForm({ product, targetId, action, live, payerName = "", initialPhase }: Props) {
   const { locale, t: messages } = useI18n();
   const t = messages.paywall;
-  const [state, formAction, pending] = useActionState<FormState, FormData>(action, {});
+  const [state, formAction, actionPending] = useActionState<FormState, FormData>(action, {});
+  const pending = actionPending || initialPhase === "pending";
   const [agreed, setAgreed] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const alertRef = useRef<HTMLParagraphElement>(null);
 
   // 모바일 결제창을 거쳐 돌아온 주소에 ?pay=failed 가 붙으면 결제가 끝나지 않은 것이다.
-  const payFailedBack = useSearchParams().get("pay") === "failed";
+  const payFailedBack = useSearchParams().get("pay") === "failed" || initialPhase === "failed";
   // 결제창이 열린 뒤 끝난 결제 아이디. 현재 결제 아이디와 다르면 결제창이 열려 있거나 열리는 중이다.
   const [doneId, setDoneId] = useState<string | null>(null);
   // 결제창을 닫고 서버가 결제를 확인하는 중인 결제 아이디.

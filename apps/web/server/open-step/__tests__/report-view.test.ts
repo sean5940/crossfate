@@ -104,6 +104,7 @@ describe("리포트 영역 읽기", () => {
         { title: "0~9세", body: FIRST_BODY },
         { title: "10~19세", body: SECOND_BODY },
       ],
+      paidItems: null,
     });
     expect(readSections).toHaveBeenCalledTimes(1);
   });

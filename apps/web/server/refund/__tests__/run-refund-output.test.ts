@@ -45,6 +45,7 @@ describe("문의 접수 시각 읽기", () => {
 const REFUNDED: RefundRunResult = {
   outcome: "refunded",
   purchaseId: "p-1",
+  ranAt: new Date("2026-11-02T08:30:00Z"),
   amount: 9900,
   refundedAt: new Date("2026-11-02T08:30:00Z"),
   inquiryAt: new Date("2026-11-02T05:00:00Z"),
@@ -53,17 +54,20 @@ const REFUNDED: RefundRunResult = {
 const OPENED_REJECTION: RefundRunResult = {
   outcome: "rejected",
   purchaseId: "p-1",
+  ranAt: new Date("2026-11-02T08:30:00Z"),
   decision: { kind: "reject", reason: "opened", openedAt: new Date("2026-11-02T03:00:00Z") },
 };
 
 const EXPIRED_REJECTION: RefundRunResult = {
   outcome: "rejected",
   purchaseId: "p-1",
+  ranAt: new Date("2026-11-09T01:00:02Z"),
   decision: {
     kind: "reject",
     reason: "window_expired",
     paymentConfirmedAt: new Date("2026-11-02T01:00:00Z"),
     windowEndsAt: new Date("2026-11-09T01:00:00Z"),
+    windowLastSecond: new Date("2026-11-09T00:59:59Z"),
     inquiryAt: new Date("2026-11-09T01:00:01Z"),
   },
 };
@@ -71,6 +75,7 @@ const EXPIRED_REJECTION: RefundRunResult = {
 const CANCEL_FAILED: RefundRunResult = {
   outcome: "error",
   purchaseId: "p-1",
+  ranAt: new Date("2026-11-02T08:30:00Z"),
   code: "cancel_failed",
   message: "결제 대행사가 취소를 거절했다",
 };
@@ -158,7 +163,7 @@ describe("환불 결과의 종료 코드", () => {
     ];
 
     for (const code of codes) {
-      expect(exitCodeOf({ outcome: "error", purchaseId: "p-1", code, message: "" }), code).toBe(1);
+      expect(exitCodeOf({ outcome: "error", purchaseId: "p-1", ranAt: new Date("2026-11-02T08:30:00Z"), code, message: "" }), code).toBe(1);
     }
   });
 });

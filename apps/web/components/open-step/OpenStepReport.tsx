@@ -18,7 +18,7 @@ import type { ReportSection } from "@/server/open-step/report-content";
 import type { PremiumProduct } from "@/server/purchases/purchase-store";
 
 import { OpenedReport } from "./OpenedReport";
-import type { OpenStepMessages } from "./messages";
+import type { MatchPaidItemsLabels, OpenStepMessages } from "./messages";
 import { openStepReducer } from "./open-step-state";
 import { UX_KEY_ATTR, screenOf, uxKey, type OpenStepElement } from "./ux-key";
 
@@ -30,6 +30,8 @@ export interface OpenStepReportProps {
   title: string;
   toc: readonly string[];
   messages: OpenStepMessages;
+  // 궁합 유료 항목의 이름표다. 구현 task 가 연 뒤 화면에 그릴 때 쓴다.
+  paidItemsLabels?: MatchPaidItemsLabels;
   endpoint?: string;
 }
 
@@ -77,7 +79,8 @@ export function OpenStepReport(props: OpenStepReportProps): JSX.Element {
         return;
       }
       const sections = response.ok ? await readOpenedSections(response) : null;
-      dispatch(sections === null ? { type: "server_failed" } : { type: "succeeded", sections });
+      // 응답의 paidItems 읽기는 구현 task 가 채운다. 그 전에는 null 이라 기존 동작과 같다.
+      dispatch(sections === null ? { type: "server_failed" } : { type: "succeeded", sections, paidItems: null });
     } finally {
       requesting.current = false;
     }

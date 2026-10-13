@@ -16,11 +16,12 @@ import type { RefundDecision } from "./decide-refund";
 import type { PaymentCanceller } from "./payment-canceller";
 
 export type RefundRunResult =
-  | { outcome: "refunded"; purchaseId: string; amount: number; refundedAt: Date; inquiryAt: Date }
-  | { outcome: "rejected"; purchaseId: string; decision: Extract<RefundDecision, { kind: "reject" }> }
+  | { outcome: "refunded"; purchaseId: string; ranAt: Date; amount: number; refundedAt: Date; inquiryAt: Date }
+  | { outcome: "rejected"; purchaseId: string; ranAt: Date; decision: Extract<RefundDecision, { kind: "reject" }> }
   | {
       outcome: "error";
       purchaseId: string;
+      ranAt: Date;
       code: RefundInputError["code"] | "cancel_failed" | "record_failed" | "claim_in_progress";
       message: string;
     };
@@ -39,7 +40,9 @@ type ErrorCode = Extract<RefundRunResult, { outcome: "error" }>["code"];
 export async function runRefund(args: { purchaseId: string; inquiryAt: Date }, deps: RefundDeps): Promise<RefundRunResult> {
   const { purchaseId, inquiryAt } = args;
   const { store, canceller, clock } = deps;
-  const fail = (code: ErrorCode, message: string): RefundRunResult => ({ outcome: "error", purchaseId, code, message });
+  // 실행을 시작한 시각이다. 환불·거절·오류 결과에 모두 싣는다. `formatRefundOutcome` 은 이 칸을 아직 출력하지 않는다.
+  const ranAt = clock.now();
+  const fail = (code: ErrorCode, message: string): RefundRunResult => ({ outcome: "error", purchaseId, ranAt, code, message });
 
   const purchase = await store.findById(purchaseId);
   if (purchase === null) return fail("not_found", `구매 ${purchaseId}: 구매 기록이 없다`);
@@ -60,14 +63,14 @@ export async function runRefund(args: { purchaseId: string; inquiryAt: Date }, d
       `구매 ${purchaseId}: 문의 접수 시각 ${formatKst(inquiryAt)} 이 지금 ${formatKst(checkedAt)} 보다 늦다`,
     );
   }
-  if (decision.kind === "reject") return { outcome: "rejected", purchaseId, decision };
+  if (decision.kind === "reject") return { outcome: "rejected", purchaseId, ranAt, decision };
 
   const claim = await store.claimRefund(purchaseId, clock.now());
   if (claim === "opened") {
     // 판정과 선점 사이에 열람이 끼었다. 다시 읽은 열람 시각으로 거절한다.
     const openedAt = (await store.findById(purchaseId))?.openedAt;
     if (!openedAt) throw new Error(`구매 ${purchaseId}: 선점이 열람함으로 실패했는데 열람 시각을 읽지 못했다`);
-    return { outcome: "rejected", purchaseId, decision: { kind: "reject", reason: "opened", openedAt } };
+    return { outcome: "rejected", purchaseId, ranAt, decision: { kind: "reject", reason: "opened", openedAt } };
   }
   if (claim === "already_refunded") {
     return fail("already_refunded", `구매 ${purchaseId}: 판정 뒤에 이미 환불됐다`);
@@ -110,7 +113,7 @@ export async function runRefund(args: { purchaseId: string; inquiryAt: Date }, d
       `구매 ${purchaseId}: 취소 요청 성공, 기록 실패 (${describeFailure(error)}). 처리 중 표시는 남겼다. 운영자가 구매 id 로 환불 시각과 문의 접수 시각을 직접 기록한다`,
     );
   }
-  return { outcome: "refunded", purchaseId, amount: decision.amount, refundedAt, inquiryAt };
+  return { outcome: "refunded", purchaseId, ranAt, amount: decision.amount, refundedAt, inquiryAt };
 }
 
 // 오류 메시지의 첫 줄만 쓴다. 출력의 사람이 읽는 줄이 한 줄로 유지돼야 한다.

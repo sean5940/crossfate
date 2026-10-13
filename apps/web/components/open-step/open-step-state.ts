@@ -7,18 +7,19 @@
  * 클라이언트 번들에 실리는 모듈이라 서버 전용 모듈의 타입은 `import type` 으로만 가져온다.
  */
 
-import type { ReportSection } from "@/server/open-step/report-content";
+import type { MatchPaidItems, ReportSection } from "@/server/open-step/report-content";
 
+// `paidItems` 는 궁합 유료 항목이다. 구현 task 가 응답에서 읽어 채우고, 그 전에는 null 이라 기존 동작과 같다.
 export type OpenStepState =
   | { phase: "idle" }
   | { phase: "loading" }
   | { phase: "error" }
   | { phase: "offline" }
-  | { phase: "opened"; sections: ReportSection[] };
+  | { phase: "opened"; sections: ReportSection[]; paidItems: MatchPaidItems | null };
 
 export type OpenStepEvent =
   | { type: "press" }
-  | { type: "succeeded"; sections: ReportSection[] }
+  | { type: "succeeded"; sections: ReportSection[]; paidItems: MatchPaidItems | null }
   | { type: "server_failed" }
   | { type: "network_failed" };
 
@@ -27,7 +28,7 @@ export function openStepReducer(state: OpenStepState, event: OpenStepEvent): Ope
     case "press":
       return state.phase === "idle" || state.phase === "error" || state.phase === "offline" ? { phase: "loading" } : state;
     case "succeeded":
-      return state.phase === "loading" ? { phase: "opened", sections: event.sections } : state;
+      return state.phase === "loading" ? { phase: "opened", sections: event.sections, paidItems: event.paidItems } : state;
     case "server_failed":
       return state.phase === "loading" ? { phase: "error" } : state;
     case "network_failed":

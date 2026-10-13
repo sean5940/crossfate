@@ -12,10 +12,35 @@ import { formatKst } from "@/server/time";
 
 export const REFUND_WINDOW_MS = 168 * 60 * 60 * 1000;
 
+/**
+ * 168시간 경계 시각이다. 지금은 스텁이라 인자를 읽지 않고 에포크 시각을 돌려준다.
+ * `decideRefund` 는 이 함수를 아직 부르지 않고 같은 식을 직접 쓴다. 환불 스크립트 task 가 결제 확인 시각에 `REFUND_WINDOW_MS` 를 더해 채우고 `decideRefund` 가 이 함수를 쓰게 만든다.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- 스텁이라 인자를 아직 읽지 않는다. 구현 task 가 채우면서 이 줄을 지운다.
+export function refundWindowEndsAt(paymentConfirmedAt: Date): Date {
+  return new Date(0);
+}
+
+/**
+ * 168시간 경계 시각보다 1초 앞인, 기간의 마지막 시각이다. 지금은 스텁이라 인자를 읽지 않고 에포크 시각을 돌려준다.
+ * `decideRefund` 는 이 함수를 아직 부르지 않는다. 환불 스크립트 task 가 경계 시각에서 1초를 빼 채운다.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- 스텁이라 인자를 아직 읽지 않는다. 구현 task 가 채우면서 이 줄을 지운다.
+export function refundWindowLastSecond(paymentConfirmedAt: Date): Date {
+  return new Date(0);
+}
+
 export type RefundDecision =
   | { kind: "refund"; amount: number; inquiryAt: Date }
   | { kind: "reject"; reason: "opened"; openedAt: Date }
-  | { kind: "reject"; reason: "window_expired"; paymentConfirmedAt: Date; windowEndsAt: Date; inquiryAt: Date };
+  | {
+      kind: "reject";
+      reason: "window_expired";
+      paymentConfirmedAt: Date;
+      windowEndsAt: Date;
+      windowLastSecond: Date;
+      inquiryAt: Date;
+    };
 
 /** 환불 입력이 판정할 수 없는 꼴일 때 던진다. 원인은 `code` 에 담는다. */
 export class RefundInputError extends Error {
@@ -56,7 +81,8 @@ export function decideRefund(purchase: PurchaseRecord, inquiryAt: Date): RefundD
   }
   const windowEndsAt = new Date(paymentConfirmedAt.getTime() + REFUND_WINDOW_MS);
   if (inquiryAt.getTime() > windowEndsAt.getTime()) {
-    return { kind: "reject", reason: "window_expired", paymentConfirmedAt, windowEndsAt, inquiryAt };
+    const windowLastSecond = new Date(windowEndsAt.getTime() - 1000);
+    return { kind: "reject", reason: "window_expired", paymentConfirmedAt, windowEndsAt, windowLastSecond, inquiryAt };
   }
   return { kind: "refund", amount: purchase.amount, inquiryAt };
 }
