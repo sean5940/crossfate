@@ -3,8 +3,8 @@
 doc-type: task
 template-version: task/v1.0
 created: 2026-10-10
-last-reviewed: 2026-10-13
-status: todo
+last-reviewed: 2026-10-14
+status: done
 epic-key: open-to-unlock
 task-id: TASK-0a
 deps: []
@@ -17,6 +17,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-open-to-unlock-TASK-0a-60e4476f45f0-r1
 ---
 
 # TASK-0a: ADR 6절에 새로 든 공개 API 를 스텁으로 더하고 바뀐 타입을 기존 동작 그대로 맞추며 시험 진입점 몸체를 기존 화면에 묶는다
@@ -58,6 +59,24 @@ superseded-by: null
 ## N. Notes
 
 - 스텁의 기본값은 새 TC 가 assertion 으로 실패하게 하는 값이어야 한다. 예외(throw)를 기본값으로 두면 TASK-0b 의 red-first 가 assertion 실패가 아닌 오류로 잡힌다.
-- 시험 진입점과 `payWithConsentChecked`·`sqliteD1UpTo`·`tableColumns` 를 실제로 묶는 것은 ADR-0003·0004 가 TASK-0a 에 맡긴 일이다. 진입점이 빈 요소를 돌려주면 화면 전체 TC(050·052·053·060·062·063)가 지목된 문구가 남은 기존 화면을 보지 못한다. 그래서 진입점은 지금 화면을 그대로 그리고, 새 TC 는 새 Key·문구가 없어 assertion 으로 실패한다. TC-open-to-unlock-058 은 지금 동작(체크 시각 기록 무변경)을 보는 TC 라 이 task 뒤 green 일 수 있다.
+- 시험 진입점과 `payWithConsentChecked`·`sqliteD1UpTo`·`tableColumns` 를 실제로 묶는 것은 ADR-0003·0004 가 TASK-0a 에 맡긴 일이다. 진입점이 빈 요소를 돌려주면 화면 전체 TC(050·052·053·060·062·063)가 지목된 문구가 남은 기존 화면을 보지 못한다. 그래서 진입점은 지금 화면을 그대로 그리고, 새 TC 는 새 Key·문구가 없어 assertion 으로 실패한다. TC-open-to-unlock-058 은 지금 동작(체크 시각 기록 무변경)을 보는 TC 라 이 task 뒤 green 일 수 있다. 2026-10-14 테스트 계획 새 판이 그 TC 링크 줄에 `baseline: green` 을 달아(ADR-0004 N절 2026-10-14 줄) TASK-0b red-first 가 그 green 을 받아 준다. 이 task 범위·V 는 바뀌지 않는다.
 - 2026-10-13 S4a 반복 2: ADR-0003 2절 약관 배포 가지(Q-open-to-unlock-30 답)가 약관 task 커밋만 운영 main 위에 얹게 해서 약관 스텁 커밋을 따로 두는 규칙(2절, V4)을 더했다.
 - 2026-10-13 재계획: 이 task 는 첫 판에서 done 이었다(evidence `verify-open-to-unlock-TASK-0a-2af8434bbc34`, 의존성·스텁 PR 은 main 에 머지됨). 승인된 설계가 새 심볼과 새 ADR-0004 를 더해 진입 웨이브를 다시 연다. 첫 판 범위(스텁 전부, 개발 의존성, `OPEN_STEP_GUARDED_ROUTES` 실제 목록, `purchase-store.ts` 머리 주석의 칸 대응)는 다시 하지 않는다. 첫 판의 blocked 기록(2026-10-11 의존성 커밋 규모 가드, 2026-10-12 `needs_human`·`ci_red`)은 그 판의 PR 에서 풀렸다.
+
+### blocked 사유 (2026-10-13)
+
+멈춘 이유: 워커가 사람 판단이 필요하다고 멈췄다 (`needs_human`)
+재개 조건: 워커 로그·PR 본문에 남긴 질문의 답을 정한 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=needs_human · 워커가 적은 이유: 인수 TC 10개 회귀를 받아들일지와 약관 두 문장 유지 여부를 사람이 정해야 함 (draft PR #71) · 세션 08de6bc2-4245-44d1-8132-db6f28cd0f75 · 기록: ultra_run_one (2026-10-13)
+
+### blocked 사유 (2026-10-13)
+
+멈춘 이유: 독립 검토의 차단 finding 이 반증에서 살아남았다 (`review_block`)
+재개 조건: 원장 task_verify_blocked 행과 판정 캐시의 차단을 고친 커밋을 올린 뒤 todo 로 되돌린다
+근거: PR #71 · head 7bcb40a · review: {"cached": false, "fallback": "same_runtime", "independence": "process-only", "manifest_sha": "7ffe9b857dae8173f7818e3383d15feecc0bfe9fd4c1de55fdfb4311dfc8b443", "ok": false, "producer": "claude", "producer_source": "actual", "reason": "review_block", "risk": "medium", "runtime": "claude", "slots": ["review/build/s1"], "survivors": [], "verdict": "impossible"} · 검증: sdlc_task_verify (2026-10-13)
+
+### blocked 사유 (2026-10-13)
+
+멈춘 이유: 독립 검토의 차단 finding 이 반증에서 살아남았다 (`review_block`)
+재개 조건: 원장 task_verify_blocked 행과 판정 캐시의 차단을 고친 커밋을 올린 뒤 todo 로 되돌린다
+근거: PR #71 · head fba9646 · review: {"cached": false, "fallback": "same_runtime", "independence": "process-only", "manifest_sha": "302623d5548de1a45f6ec7d21166feca6f750ec7c743b7a2e4c73bae35692a91", "ok": false, "producer": "claude", "producer_source": "actual", "reason": "review_block", "risk": "medium", "runtime": "claude", "slots": ["review/build/s1"], "survivors": [], "verdict": "impossible"} · 검증: sdlc_task_verify (2026-10-13)

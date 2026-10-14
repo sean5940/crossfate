@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-10-10
 last-reviewed: 2026-10-13
-status: todo
+status: done
 epic-key: open-to-unlock
 task-id: TASK-0d
 deps: [TASK-0a]
@@ -18,6 +18,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-open-to-unlock-TASK-0d-24a76fd4aa13-r1
 ---
 
 # TASK-0d: 새 TC 가 함께 쓸 궁합 유료 항목 픽스처·두 세션·문구 패턴·시간대 도우미를 QA 경로의 지원 모듈에 더하고 환경을 확인한다

@@ -3,7 +3,7 @@
 doc-type: task-context
 template-version: null
 created: 2026-10-10
-last-reviewed: 2026-10-13
+last-reviewed: 2026-10-14
 status: active
 epic-key: open-to-unlock
 task-id: TASK-0a
@@ -22,14 +22,14 @@ S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 승인된 S3 
 
 ## 1. 출처
 
-승인 blob 은 `brief.md` 4절 표에 있다. 아래 sha256 은 이 사본을 만든 S4a 입력 사본(2026-10-13)의 값이다.
+승인 blob 은 `brief.md` 4절 표에 있다. 아래 sha256 은 이 사본을 만든 S4a 입력 사본(ADR-0001~0003 은 2026-10-13, ADR-0004 는 2026-10-14)의 값이다.
 
 | Product 경로 | 입력 사본 sha256 |
 |---|---|
 | decisions/adr/0001-open-step-server-gate.md | ccceff89ea42c8c5b26b165c86c807ed9bd281516765882a07e1effd9ec2cb3d |
 | decisions/adr/0002-refund-decision-by-inquiry-time.md | 2dd2a80f044eac664dac137ec775c87ccac014cd7c5e6a19c19dee8f9980373c |
 | decisions/adr/0003-open-step-deployment.md | 4ff1e5f83978d7045ea06444fbae726583b1fb9d70183b7dff85f75e8c4f967a |
-| decisions/adr/0004-checkout-and-contract-copy.md | 743e67a7f5128d2397a8ddca51b77d805d2761afa68e6512b0400b123f6ed1d8 |
+| decisions/adr/0004-checkout-and-contract-copy.md | bae0cfaba75cb9b197049d1fa2d85c3da64de691d0a614ab60c604b499d5cbbd |
 
 ## 2. 결정 원문
 
@@ -192,6 +192,10 @@ ADR-0004 3절 리스크 표 가운데 구현이 지킬 줄(원문):
 > | 기존 체크 칸·결제 버튼의 속성 일부가 `consentInputProps`·`payButtonProps` 로 넘어가지 않음 | 체크 없이 결제되거나 결제 버튼이 동작하지 않는다 | 기존 결제 화면 테스트(payment-launch)를 그대로 돌려 green 인지 본다. S4b 리뷰에서 기존 속성 목록과 넘긴 목록을 견준다 |
 > | 시험 진입점이 기존 화면 대신 새 컴포넌트만 감싸거나 운영 경로와 다른 컴포넌트를 렌더함 | 화면 전체 렌더 TC 가 다섯 요소 밖에 남은 문구를 놓친다 | 진입점 몸체가 운영 경로(결제 화면 route·계약 내용 화면 route)가 렌더하는 것과 같은 컴포넌트를 import 하는지 S4b 리뷰에서 본다. TASK-0a 가 그 컴포넌트 경로를 N절에 적는다 |
 > | 결제 확인·체크 시각 기록 경로가 새 칸이나 `PurchaseStore` 를 거치게 바뀜 | 0004 까지의 스키마에서 그 경로가 돌지 않아 AC-open-to-unlock-040 TC 가 깨지거나, 체크 시각을 쓰는 칸·꼴이 배포 전과 달라진다 | `payWithConsentChecked` 를 두 스키마에서 돌리는 TC 가 막는다. S4b 리뷰에서 결제 확인 경로의 diff 가 문구(메시지) 밖에 없는지 본다 |
+
+ADR-0004 N절 2026-10-14 줄(원문):
+
+> - 2026-10-14 S3 재실행(003) 엔지니어 반복 1: 체크리스트 design-engineer-02 에 `baseline: green` 문장이 더해져 다시 돌았다. PRD·UXDR·화면 명세·questions.md 는 지난 판과 달라진 곳이 없고(마지막 `[S3]` 질문 Q-open-to-unlock-30 은 ADR-0003 에 이미 반영됐다) 결정과 6절 심볼은 바꾸지 않았다. 다만 AC-open-to-unlock-040 은 지금 동작이 그대로인지 보는 기준이라는 것을 적어 둔다. 2절대로 결제 확인·체크 시각 기록 경로는 이 에픽에서 바뀌지 않고 0005 이관은 `OPEN_STEP_PURCHASE_COLUMNS` 셋만 더한다. 그래서 `payWithConsentChecked`·`sqliteD1UpTo`·`tableColumns` 몸체와 0005 이관이 들어간 뒤에는 그 TC 가 다른 구현 task 없이 green 이고, 테스트 계획이 그 TC 에 `baseline: green` 을 다는 근거가 이 2절 문장이다. 같은 AC 의 "`CheckoutOpenStepBlock` 이 숨은 값을 내지 않는다"(2절, 6절 주석)는 새 컴포넌트를 보는 것이라 그 TC 를 따로 두면 baseline 이 아니다.
 
 ## 3. 공개 API 시그니처 원문
 
@@ -579,3 +583,4 @@ apps/web/messages/<locale>.json
 - 2026-10-12 재계획: 배포 순서(약관 절 선배포 → 체크리스트 → D 로 채우기 → 곧바로 새 코드)·이 에픽의 배포 체크리스트·대조 도구의 `--deployed-at` 을 반영했다.
 - 2026-10-13 재계획: ADR-0001(누구나 열기 고지, 궁합 유료 항목, 다른 브라우저 요청), ADR-0002(KST 날짜 단위 환불 기간, `ranAt`·`실행 시각` 첫 줄), ADR-0003(약관 기존 조항 고치기, `OPEN_STEP_PURCHASE_COLUMNS`, 체크리스트의 새 항목, 채우기 출력의 실행 시각), 새 ADR-0004(결제·계약 내용 화면 문구, 동의 문구 판)를 2·3절에 새 원문으로 옮기고 4.2 표를 더했다.
 - 2026-10-13 S4a 재기동 반복 2: ADR-0003 이 Q-open-to-unlock-30 답으로 약관 배포 가지(뿌리 R = 배포 직전 운영 main 커밋, 약관 task 커밋만 `git cherry-pick -x`, 배포 전 확인 셋, 5의 배포 커밋 H 확인)를 더한 판(sha256 `4ff1e5f8…`)으로 2.3 원문, 리스크 표 두 줄, 4절 G, 7절 P2 줄, 3.3 체크리스트 근거 칸을 고쳤다. 4.2 표에 약관 파일의 Source 자리 행을 더했다.
+- 2026-10-14 재계획: ADR-0004 새 판(sha256 `bae0cfab…`)은 결정·리스크 표·6절 심볼을 바꾸지 않고 N절에 `baseline: green` 근거 한 줄만 더했다. 1절 sha256 과 2.4 끝에 그 줄 원문을 옮겼다. ADR-0001~0003 은 입력 사본 sha256 이 지난 판과 같아 고치지 않았다.

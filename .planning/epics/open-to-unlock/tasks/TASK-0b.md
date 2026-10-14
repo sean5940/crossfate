@@ -3,8 +3,8 @@
 doc-type: task
 template-version: task/v1.0
 created: 2026-10-10
-last-reviewed: 2026-10-13
-status: todo
+last-reviewed: 2026-10-14
+status: blocked
 epic-key: open-to-unlock
 task-id: TASK-0b
 deps: [TASK-0a, TASK-0c, TASK-0d]
@@ -46,7 +46,7 @@ superseded-by: null
 ## 4. 검증 기준
 
 - [ ] V1 [static]: `rg -o --no-filename "TC-open-to-unlock-[0-9]{3}" test/acceptance/open-to-unlock integration_test/acceptance/open-to-unlock | sort -u` 출력이 frontmatter `authors` 의 55개 ID 와 정확히 같다(빠짐 0, 남는 것 0). 각 ID 는 `it`/`test` 이름 문자열 앞머리에 있고, widget TC 는 `test/acceptance/`, integration TC 는 `integration_test/acceptance/` 에 있다(테스트 계획 2·3절의 oracle 과 같다).
-- [ ] V2 [integration·widget] red-first: `corepack pnpm test test/acceptance integration_test/acceptance`(CIC-0002 명령)를 이 PR 브랜치에서 돌리면 모듈 import·수집·변환 오류가 0건이다. 새 TC 18개는 TC-open-to-unlock-058 을 빼고 모두 실패하고, 관측이 바뀐 TC 가운데 새 관측(누구나 열기 고지, 새 안내 문구, 궁합 유료 항목, KST 날짜 단위 기간, `실행 시각` 첫 줄, 새 약관 문구)을 단언하는 것은 실패하며, 실패 사유가 모두 assertion 실패(`AssertionError`·`expect` 불일치)다. TC-open-to-unlock-058 과 관측이 바뀌었는데 통과하는 TC 는 지금 main 이 이미 그 관측을 만족하는 까닭(예: 접근 규칙이 브라우저를 가르지 않음, 체크 시각 기록 무변경)을 TC 마다 적는다. vitest 요약과 TC 별 결과·사유 표가 PR 본문에 있다.
+- [ ] V2 [integration·widget] red-first: `corepack pnpm test test/acceptance integration_test/acceptance`(CIC-0002 명령)를 이 PR 브랜치에서 돌리면 모듈 import·수집·변환 오류가 0건이고 skip 이 0건이다. 새 TC 18개(044~055·058~063 가운데 자동 TC)는 TC-open-to-unlock-058 을 빼고 모두 실패하며 실패 사유가 모두 assertion 실패(`AssertionError`·`expect` 불일치)다. 처음부터 green 이어도 되는 새 TC 는 승인된 테스트 계획(S3 승인본, `context/TASK-0b.md` 2절)이 링크 줄에 `baseline: green` 을 단 TC 뿐이고 지금 판에서는 TC-open-to-unlock-058 하나다. 첫 판 TC 37개(001~027·031·033·035~038·040~043 가운데 자동 TC)는 이 웨이브 기준 커밋(마지막 S4a 승인의 Source 커밋)에서 green 이고 이 PR 에서도 green 이면 유지 TC 이고, 이 PR 에서 실패하면(새 관측을 단언해서) assertion 실패여야 하며, 기준에서 red 거나 없던 것은 assertion 실패여야 한다. 새 TC 가 `baseline: green` 없이 스텁·지금 main 에서 통과하면 이 task 에서 예외로 풀지 않는다. 대조군 단언(N절 첫 줄)으로 assertion 실패가 되게 고칠 수 없으면 그 TC 와 통과 까닭을 PR 본문에 적고 S3 테스트 계획을 고칠 상류 결함으로 돌려 이 task 를 blocked 로 둔다(INDEX N절 상류 확인 요청 9). vitest 요약과 TC 별 결과(기준 커밋·이 PR)·사유 표가 PR 본문에 있다.
 - [ ] V3 [integration·widget]: 같은 명령에서 2절 "건드리면 회귀 나는 것" 의 15개 TC 가 통과한다. 이 PR 전 main 결과와 견준 표가 PR 본문에 있다.
 - [ ] V4 [static]: `corepack pnpm install --frozen-lockfile --prefer-offline`, `corepack pnpm test --exclude '**/acceptance/**'`, `corepack pnpm typecheck`, `corepack pnpm --filter @crossfate/web lint`, `corepack pnpm build` 가 이 순서로 모두 종료 코드 0 이고(CIC-0001 명령), 두 번째 명령의 실행 파일 목록(`--reporter=verbose`)에 `acceptance` 가 든 경로가 0개다.
 - [ ] V5 [static]: UX Key 상수와 brief.md 5절 레지스트리 Key(`uxkey:` 를 뗀 값), `OPEN_STEP_MESSAGES_KO`·`OPEN_STEP_TERMS_MESSAGES_KO`·`OPEN_STEP_LEGAL_CLAUSE_MESSAGES_KO`·`OPEN_STEP_CHECKOUT_MESSAGES_KO`·`OPEN_STEP_CONTRACT_MESSAGES_KO` 각 칸과 UXDR-0002·0003·0004 2절 문구, `OPEN_STEP_RETIRED_PHRASES_KO`·`OPEN_STEP_RETIRED_LEGAL_SENTENCES_KO` 와 AC 문장을 먼저 대조하는 단언이 해당 TC 파일마다 있다(`rg -n "uxkey:|UXDR-000[234]" test/acceptance integration_test/acceptance` 결과를 PR 본문에 싣는다). `git diff --name-only main` 이 `test/acceptance/**`·`integration_test/acceptance/**` 밖의 경로를 담지 않는다.
@@ -57,3 +57,28 @@ superseded-by: null
 - 페이지가 다른 async 서버 컴포넌트를 품어 `renderToString` 으로 HTML 이 나오지 않으면 `renderToReadableStream` 을 쓴다(테스트 계획 N절 5).
 - 이 task 가 머지되면 새 관측을 단언하는 TC 가 구현 task 머지 전까지 main 에서 red 다. 그 TC 는 모두 이번 판에 다시 연 구현 task(TASK-2·3·4·5·7)나 새 task(TASK-9)의 `tested-by` 에 있다. done 으로 남긴 TASK-1 과 채우기 출력 한 줄 때문에 다시 연 TASK-6 의 `tested-by` TC 는 관측이 바뀌지 않아 green 으로 남아야 한다(INDEX N절). TASK-8 의 TC 는 모두 device_manual 이다.
 - 2026-10-13 재계획: 이 task 는 첫 판에서 done 이었다(evidence `verify-open-to-unlock-TASK-0b-4a7d4773c9da`, TC 37개). 테스트 계획 새 판이 TC-open-to-unlock-044~064 를 더하고(자동 18개, device_manual 3개) 여러 TC 관측을 바꿔 `authors` 를 37개에서 55개로 늘렸다.
+- 2026-10-14 재계획: 테스트 계획 새 판(sha256 `333e48f8…`)이 머리말에 `baseline: green` 규칙을 두고 TC-open-to-unlock-058 에만 그 칸을 달았다. TC 의 동작·관측은 바뀌지 않아 `authors` 55개와 V 항목 수는 그대로다. V2 의 green 허용을 "PR 본문에 까닭을 적으면 통과" 에서 새 TC 는 "S3 승인본의 `baseline: green` 칸이 있는 TC 만", 첫 판 TC 는 "기준 커밋에서도 green 인 유지 TC" 로 좁혔다. 작성 task 검증의 red-first 가 S3 승인본의 칸(`preserved`)과 기준 커밋 실행(`retained`)만 보고 이 task 글은 보지 않기 때문이다(pipeline.md S4b task 검증). 2026-10-14 blocked 사유 셋째·넷째·다섯째(`red_first_missing`, PR #73)의 TC 별 결과는 이 계획 세션이 보지 못했다. 그 원인이 `baseline: green` 이 없는데 green 인 TC 라면 INDEX N절 상류 확인 요청 9 로 간다.
+
+### blocked 사유 (2026-10-14)
+
+멈춘 이유: PR 이 이 task 역할의 소유 범위 밖이나 다른 역할 소유 경로를 바꿨다(또는 세션이 메인 체크아웃·상태를 바꿨다) (`scope_violation`)
+재개 조건: 범위 밖 변경을 PR 에서 빼거나 소유 역할의 task 로 옮긴 뒤 todo 로 되돌린다
+근거: PR #73 · head 7b294f2 · scope: {"git_only": [], "own": [".planning/epics/open-to-unlock/impl/TASK-0b.md"], "partial": false, "paths": 54, "role": "qa", "violations": [{"kind": "outside_owned", "path": ".planning/epics/open-to-unlock/impl/TASK-0d.md", "repo": "source"}]} · 검증: sdlc_task_verify (2026-10-14)
+
+### blocked 사유 (2026-10-14)
+
+멈춘 이유: 인수 테스트가 assertion 실패로만 red 가 아니거나 테스트가 없는 TC 가 있거나 --exclude-tags acceptance 실행이 green 이 아니다 (`red_first_missing`)
+재개 조건: 인수 테스트를 assertion 실패로 red 가 되게 고치고 나머지 테스트를 green 으로 맞춘 뒤 todo 로 되돌린다
+근거: PR #73 · head 3767de9 · tests: {"counts": {"TC-open-to-unlock-001": 1, "TC-open-to-unlock-002": 1, "TC-open-to-unlock-003": 1, "TC-open-to-unlock-004": 1, "TC-open-to-unlock-005": 1, "TC-open-to-unlock-006": 1, "TC-open-to-unlock-007": 1, "TC-open-to-unlock-008": 1, "TC-open-to-unlock-009": 1, "TC-open-to-unlock-010": 1, "TC-open-to-unlock-011": 1, "TC-open-to-unlock-012": 1, "TC-open-to-unlock-013": 1, "TC-open-to-unlock-014":… · 검증: sdlc_task_verify (2026-10-14)
+
+### blocked 사유 (2026-10-14)
+
+멈춘 이유: 인수 테스트가 assertion 실패로만 red 가 아니거나 테스트가 없는 TC 가 있거나 --exclude-tags acceptance 실행이 green 이 아니다 (`red_first_missing`)
+재개 조건: 인수 테스트를 assertion 실패로 red 가 되게 고치고 나머지 테스트를 green 으로 맞춘 뒤 todo 로 되돌린다
+근거: PR #73 · head 3767de9 · tests: {"counts": {"TC-open-to-unlock-001": 1, "TC-open-to-unlock-002": 1, "TC-open-to-unlock-003": 1, "TC-open-to-unlock-004": 1, "TC-open-to-unlock-005": 1, "TC-open-to-unlock-006": 1, "TC-open-to-unlock-007": 1, "TC-open-to-unlock-008": 1, "TC-open-to-unlock-009": 1, "TC-open-to-unlock-010": 1, "TC-open-to-unlock-011": 1, "TC-open-to-unlock-012": 1, "TC-open-to-unlock-013": 1, "TC-open-to-unlock-014":… · 검증: sdlc_task_verify (2026-10-14)
+
+### blocked 사유 (2026-10-14)
+
+멈춘 이유: 인수 테스트가 assertion 실패로만 red 가 아니거나 테스트가 없는 TC 가 있거나 --exclude-tags acceptance 실행이 green 이 아니다 (`red_first_missing`)
+재개 조건: 인수 테스트를 assertion 실패로 red 가 되게 고치고 나머지 테스트를 green 으로 맞춘 뒤 todo 로 되돌린다
+근거: PR #73 · head 3767de9 · tests: {"counts": {"TC-open-to-unlock-001": 1, "TC-open-to-unlock-002": 1, "TC-open-to-unlock-003": 1, "TC-open-to-unlock-004": 1, "TC-open-to-unlock-005": 1, "TC-open-to-unlock-006": 1, "TC-open-to-unlock-007": 1, "TC-open-to-unlock-008": 1, "TC-open-to-unlock-009": 1, "TC-open-to-unlock-010": 1, "TC-open-to-unlock-011": 1, "TC-open-to-unlock-012": 1, "TC-open-to-unlock-013": 1, "TC-open-to-unlock-014":… · 검증: sdlc_task_verify (2026-10-14)

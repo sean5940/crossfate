@@ -3,7 +3,7 @@
 doc-type: task-context
 template-version: null
 created: 2026-10-10
-last-reviewed: 2026-10-13
+last-reviewed: 2026-10-14
 status: active
 epic-key: open-to-unlock
 task-id: TASK-0b
@@ -18,7 +18,7 @@ superseded-by: null
 
 # TASK-0b 맥락: 승인된 테스트 계획 원문
 
-S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 승인된 테스트 계획 `epics/open-to-unlock/test-plan.md`(S4a 입력 사본 sha256 `a161ca926d265dc0c5e53c1cd2247ffc328928c65b8a88c1837575733e9a4edf`, 승인 blob 은 `brief.md` 4절)의 머리말 규칙과 1~5절·N절을 원문 그대로 옮긴 사본이다. TASK-0b·TASK-0d 와 모든 구현 task 의 V 가 가리키는 TC 본문은 여기서 읽는다. 원문과 이 사본이 다르면 원문(Product)이 이긴다. 시그니처는 `context/TASK-0a.md` 3절에 있다.
+S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 승인된 테스트 계획 `epics/open-to-unlock/test-plan.md`(S4a 입력 사본 sha256 `333e48f855e706a1bdae1d200679620448ab732e59d7f6b4c9e1413d2da6fe9a`, 승인 blob 은 `brief.md` 4절)의 머리말 규칙과 1~5절·N절을 원문 그대로 옮긴 사본이다. TASK-0b·TASK-0d 와 모든 구현 task 의 V 가 가리키는 TC 본문은 여기서 읽는다. 원문과 이 사본이 다르면 원문(Product)이 이긴다. 시그니처는 `context/TASK-0a.md` 3절에 있다.
 
 ## 1. 머리말 규칙 원문
 
@@ -28,6 +28,8 @@ TC 항목은 `### <TC ID> 제목` 줄로 시작하고 제목줄 바로 다음 �
 `verifies` 는 AC·NFR 만 가리킨다. REQ 를 바로 가리키지 않는다. `oracle` 은 필수이고 값은 widget·integration·golden·device_manual 가운데 하나다.
 코드 앵커: TC-ID 를 테스트 이름 문자열 앞머리에 둔다. 예: `it('TC-open-to-unlock-001 luck-deep 열기 전 리포트 자리에 본문이 없다', ...)`. 테스트 태그에는 두지 않는다.
 oracle 이 device_manual 인 TC 는 테스트 이름 대신 사람이 남기는 서명(SGN)이 앵커다.
+지금 동작이 그대로인지 보는 새 TC(예: 이관 전후 같은 값)는 인수 테스트를 쓰자마자 green 이다. 그런 TC 에만 링크 줄 끝에 `; baseline: green` 을 붙인다. 작성 task 검증의 red-first 가 S3 승인본의 이 칸을 보고 green 을 받아 준다. 동작을 바꾸는 TC 에는 붙이지 않는다.
+ID 꼴과 링크 키의 정본은 `references/sdlc-trace-schema.toml` 이다.
 ```
 
 ## 2. 본문 원문
@@ -266,7 +268,7 @@ verifies: AC-open-to-unlock-021; oracle: device_manual
 
 - 전제: 열어보기 단계가 운영에 배포됐다(ADR-0003 2절 배포 순서 5 가 끝남).
 - 동작: 사람이 이 에픽의 배포 체크리스트(ADR-0003 2절·6절, Source `.planning/epics/open-to-unlock/deploy-checklist.md`. 경로는 S4a 가 맞춘 위치)를 연다.
-- 관측 결과: 열어보기 단계 운영 배포 항목에 배포 시각 D 와 채우기 스크립트의 바꾼 행 수와 새 코드가 선 시각이 있다. 개정 약관 운영 배포 항목과 지침 대조 완료 항목이 있고(개정 약관 항목의 근거가 환불 정책·이용약관 두 페이지의 AC-open-to-unlock-020·041 확인, 곧 TC-open-to-unlock-028·064 서명을 가리킨다, ADR-0003 2절) 둘 다 상태가 확인됨이며 확인 시각이 오프셋이 붙은 ISO 8601 이다. 지침 대조 완료의 확인 시각은 D 보다 앞서고 개정 약관 운영 배포의 확인 시각은 D 보다 늦지 않다. 대조 미충족 요건의 보강안 준비 항목은 TC-open-to-unlock-039, 약관 배포 뒤 열어보기 배포 전 환불 문의 항목은 TC-open-to-unlock-056, 동의 문구 판 줄은 TC-open-to-unlock-057 이 본다. 서명에 체크리스트 위치, D, 두 확인 시각을 적는다.
+- 관측 결과: 열어보기 단계 운영 배포 항목에 배포 시각 D 와 채우기 스크립트의 바꾼 행 수와 새 코드가 선 시각이 있다. 개정 약관 운영 배포 항목과 지침 대조 완료 항목이 있고(개정 약관 항목의 근거가 환불 정책·이용약관 두 페이지의 AC-open-to-unlock-020·041 확인, 곧 TC-open-to-unlock-028·064 서명을 가리킨다, ADR-0003 2절) 둘 다 상태가 확인됨이며 확인 시각이 오프셋이 붙은 ISO 8601 이다. 지침 대조 완료의 확인 시각은 D 보다 앞서고 개정 약관 운영 배포의 확인 시각은 D 보다 늦지 않다. 개정 약관 운영 배포 항목의 근거 칸에 약관 배포 가지(ADR-0003 2절, Q-open-to-unlock-30 답대로)의 뿌리 R(배포 직전 운영 커밋) sha, 배포 커밋 P2 sha, 얹은 커밋 목록, 배포 전 확인 셋(운영 커밋이 R 그대로, `git merge-base --is-ancestor R P2` 종료 코드 0, `git diff --name-only R P2` 가 약관 파일만)의 결과가 있고 셋 모두 통과로 적혀 있다. 열어보기 단계 운영 배포 항목의 근거 칸에 배포 커밋 H sha 와 H 확인 결과(`git merge-base --is-ancestor R H` 종료 코드 0, `git diff --quiet P2 H -- <약관 파일>` 종료 코드 0, 5 직전 운영 커밋이 P2)가 있다. 5 직전 운영 커밋이 P2 가 아니라고 적혀 있으면 그 커밋으로 한 첫째 확인 결과와 개정 약관이 운영에 남았는지 다시 본 결과(TC-open-to-unlock-028·064 재확인)가 함께 있다. 대조 미충족 요건의 보강안 준비 항목은 TC-open-to-unlock-039, 약관 배포 뒤 열어보기 배포 전 환불 문의 항목은 TC-open-to-unlock-056, 동의 문구 판 줄은 TC-open-to-unlock-057 이 본다. 서명에 체크리스트 위치, D, 두 확인 시각, R·P2·H sha 를 적는다.
 
 ### TC-open-to-unlock-030 지침 대조 기록이 조항·요건별 판정·열어보기 단계 운영 배포 전 날짜를 담는다
 verifies: AC-open-to-unlock-022; oracle: device_manual
@@ -451,7 +453,7 @@ verifies: AC-open-to-unlock-039; oracle: device_manual
 - 관측 결과: 새 코드가 선 시각(= 새 결제 화면 문구가 운영에 선 시각)이 `^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$` 꼴로 있다. 판독 규칙 줄 "결제 확인 칸 체크 시각이 새 결제 화면 문구가 운영에 선 시각보다 앞이면 옛 문구, 같거나 뒤면 새 문구에 동의한 것으로 읽는다" 가 있다. 그 시각이 같은 항목의 D 와 채우기 실행 시각보다 뒤다(ADR-0003 2절 배포 순서 4 → 5). 그 시각 뒤 30분 안의 결제 확인 칸 체크 건수가 숫자로 있다(ADR-0004 3절 리스크). 서명에 체크리스트 위치, 새 코드가 선 시각, D, 30분 안 체크 건수를 적는다.
 
 ### TC-open-to-unlock-058 결제 확인 칸 체크 시각 기록은 열어보기 이관 전후 같은 표·칸·값이고 문구 판 칸이 더해지지 않는다
-verifies: AC-open-to-unlock-040; oracle: integration
+verifies: AC-open-to-unlock-040; oracle: integration; baseline: green
 
 - 전제: 체크 시각 checkedAt = C. luck-deep·match-deep 각각 subjectId 하나. 상품마다 새 `sqliteD1()`(이관 모두 적용)과 새 `sqliteD1UpTo(4)`(열어보기 단계 배포 전 스키마)를 둔다.
 - 동작: 상품마다 두 DB 각각에 `payWithConsentChecked(db, { product, subjectId, checkedAt })` 를 부른다. 두 DB 에 `tableColumns(db)` 를 부른다.
@@ -497,7 +499,7 @@ verifies: AC-open-to-unlock-041; oracle: device_manual
 
 - 전제: 개정 약관(ADR-0003 2절 배포 순서 2)이 운영에 배포됐다.
 - 동작: 사람이 운영 도메인의 환불 정책 페이지와 이용약관 페이지(`ko`)를 브라우저로 열고 브라우저 찾기로 AC-open-to-unlock-041 의 다섯 문장과 "결제가 끝나", "결제와 동시에" 를 차례로 찾는다.
-- 관측 결과: 다섯 문장이 두 페이지 어디에도 없다. 「리포트가 열리는 때」·「청약철회가 제한되는 경우」(환불 정책)와 「유료 콘텐츠」(이용약관) 조항이 제목 그대로 있고 그 안 문장이 UXDR-0004 2절 표의 고친 문장이다. "결제가 끝나"·"결제와 동시에" 가 나오면 그 문장이 제공 시작·열림·청약철회 제한의 때를 적지 않는지 보고, 적으면 실패로 서명한다. 서명(SGN)에 두 페이지 URL, 확인 시각, 배포 커밋, 찾은 검색어별 건수를 적는다.
+- 관측 결과: 다섯 문장이 두 페이지 어디에도 없다. 「리포트가 열리는 때」·「청약철회가 제한되는 경우」(환불 정책)와 「유료 콘텐츠」(이용약관) 조항이 제목 그대로 있고 그 안 문장이 UXDR-0004 2절 표의 고친 문장이다. "결제가 끝나"·"결제와 동시에" 가 나오면 그 문장이 제공 시작·열림·청약철회 제한의 때를 적지 않는지 보고, 적으면 실패로 서명한다. 같은 확인을 열어보기 단계 운영 배포(배포 순서 5) 뒤에 한 번 더 해서 5의 배포가 개정 약관을 되돌리지 않았는지 본다(ADR-0003 2절 약관 배포 가지·리스크 표). 서명(SGN)에 두 페이지 URL, 두 번의 확인 시각과 그때의 운영 커밋 sha(배포 순서 2 뒤는 P2, 5 뒤는 H), 찾은 검색어별 건수를 적는다. 5 뒤 확인을 아직 못 했으면 서명에 그렇다고 적고 5 뒤에 이어 적는다.
 
 ## 3. 비기능 검증
 
@@ -534,6 +536,7 @@ verifies: NFR-open-to-unlock-04, AC-open-to-unlock-026; oracle: integration
 - 결과·궁합 페이지의 기존 테스트: 결제 확인 전·환불됨·구매 없음은 `unchanged` 로 기존 렌더를 지나야 한다(PRD 5절, TC-open-to-unlock-003). 결제하지 않은 궁합 페이지의 궁합 유료 항목 표시도 기존 그대로다. 기존 페이지 테스트가 깨지면 기존 동작을 바꾼 것이다.
 - payment-launch TASK-4(PR #8) 환불 스크립트 테스트: 판정 규칙(열람 우선, KST 날짜 단위 기간)과 `--inquiry-at` 필수 인자가 이 에픽에서 바뀌므로 그 테스트의 기대값은 ADR-0002 에 맞춰 고쳐야 한다. 168시간 경계를 기대하는 옛 기대값은 지운다. 열람·기간과 상관없는 부분(결제 대행사 호출 꼴, 입력 구매 id 검증)은 그대로 통과해야 한다.
 - payment-launch TASK-5(PR #9) 약관 페이지 테스트: 기존 환불 조항은 제목과 자리가 그대로 있고 그 뒤에 열어보기 절이 더해져야 한다. 기존 조항 네 문장과 "168시간" 구절은 UXDR-0004 로 바뀌므로 그 문장을 기대하는 옛 기대값은 UXDR-0004 2절 표의 고친 문장으로 고친다. 같은 조항의 다른 문장과 그 밖의 조항, 다른 slug 의 페이지는 기존 기대값 그대로 통과해야 한다(ADR-0003 2절, PRD 5절 Hold).
+- 약관 배포 전에 운영에 나간 변경(예: 2026-10-12 통신판매업 신고번호·공정위 링크)과 그 테스트: 약관만 먼저 내는 배포(배포 순서 2)는 지금 운영에 선 main 커밋 R 에서 딴 가지에 약관 task 커밋만 얹어 낸다(Q-open-to-unlock-30 답, ADR-0003 2절·UXDR-0004 2절). 그래서 R 에 있는 그 변경의 테스트는 P2 와 H 에서도 기존 기대값 그대로 통과해야 한다. P2 는 main 으로 가는 pull request 가 아니라 CI 가 돌지 않으므로(ADR-0003 7절) 운영자가 P2 에 로컬 게이트를 돌릴 때 이 테스트가 함께 돈다. 운영에서 그 변경이 남았는지는 TC-open-to-unlock-029 의 배포 전 확인 셋(`git merge-base --is-ancestor R P2`)이 근거다.
 - payment-launch 결제 화면·계약 내용 화면 테스트: 다섯 요소의 문구 기대값은 UXDR-0003 으로 바뀐다. 체크해야 결제할 수 있는지, 결제 진행·대기·실패 동작 같은 기존 규칙은 그대로 통과해야 한다(ADR-0004 2절·3절 리스크 표, TC-open-to-unlock-051).
 - payment-launch TASK-11 결제 확인 칸 체크 시각 테스트: 이 에픽은 체크 시각 기록 경로와 칸을 바꾸지 않으므로(ADR-0004 2절) 기존 기대값 그대로 통과해야 한다. TC-open-to-unlock-058 이 이관 전후 같은 꼴을 따로 본다.
 - 서버 액션 `unlockReport`·`confirmPayment` 와 결제 복귀 경로의 기존 테스트: 이 에픽은 시그니처를 바꾸지 않는다(ADR-0001 6절). 반환값 꼴과 리다이렉트 목적지가 바뀌지 않아야 한다(UXDR-0001 3절).
@@ -579,6 +582,15 @@ verifies: NFR-open-to-unlock-04, AC-open-to-unlock-026; oracle: integration
     - 기존 조항의 "168시간" 이 든 문장은 UXDR-0004 N절대로 아직 모른다. 그래서 이 계획은 두 페이지 전체에서 `/168\s*시간/` 이 없는지와 `refundWindowPhrase` 값만 보고 그 문장 전체를 견주지 않는다. 문장이 확정되면(UXDR-0004 N절 상류 확인 요청) TC-open-to-unlock-061 전제에 그 문장을 더한다.
     - TC-open-to-unlock-062·063 의 조항 제목 확인은 조항 제목 문자열을 담은 요소의 문서 순서로 본다. 기존 약관이 조항 제목을 따로 된 요소로 두지 않으면 이 부분 확인은 S4a TASK-0a 가 ADR-0003 N절에 적는 약관 본문 구조에 맞춰 TASK-0b 가 같은 뜻(Key 요소가 그 조항 안)으로 옮긴다.
     - TC-open-to-unlock-064 도 N절 6 의 device_manual 과 같이 개정 약관 운영 배포(배포 순서 2) 뒤에야 서명할 수 있다.
+20. 2026-10-13 S3 재실행(Q-open-to-unlock-30 답 반영 뒤) QA 반복 1: 직전 findings 는 없었다. 입력 questions.md 의 `[S3]` 질문 Q-open-to-unlock-30 은 답("지금 운영 main 에서")이 있고 ADR-0003 2절이 약관 배포 가지(뿌리 R, 약관 task 커밋만 얹은 P2, 배포 전 확인 셋, 5의 배포 커밋 H 확인)로 옮겼다. 답은 배포 절차만 정하고 PRD 문장이나 새 AC 를 요구하지 않아 상류 결함은 없다. ADR 6절의 코드 심볼은 바뀌지 않아 자동 TC 는 고치지 않았다. Q-open-to-unlock-30 답대로 고친 것:
+    - TC-open-to-unlock-029: 개정 약관 운영 배포 항목 근거의 R·P2 sha·얹은 커밋 목록·배포 전 확인 셋 결과와, 열어보기 단계 운영 배포 항목 근거의 H sha·H 확인 결과를 관측에 더했다(ADR-0003 2절·6절 체크리스트 칸). ADR 결정이 지켜졌는지 사람이 체크리스트에서 확인하는 길이다.
+    - TC-open-to-unlock-064: 5의 배포가 개정 약관을 되돌리지 않았는지 보도록 배포 순서 5 뒤 재확인과 확인마다의 운영 커밋 sha 를 서명에 더했다(ADR-0003 리스크 표 "5의 배포가 2가 낸 약관을 되돌림").
+    - 5절: 약관 배포 전에 운영에 나간 변경(2026-10-12 통신판매업 신고번호·공정위 링크 등)의 테스트가 P2·H 에서 그대로 통과해야 한다는 줄을 더했다(UXDR-0004 2절, ADR-0003 7절 P2 로컬 게이트).
+    - 운영 배포 기록(운영 커밋 sha 를 읽는 도구)은 ADR-0003 N절대로 S4a 가 정한다. 그때까지 TC-open-to-unlock-029·064 의 운영 커밋 sha 는 운영자가 쓰는 배포 도구가 보이는 값을 그대로 옮긴다.
+21. 2026-10-14 S3 재실행(008) QA 반복 1: 직전 findings 는 없었다. 입력 questions.md 의 `[S3]` 질문은 Q-open-to-unlock-30 하나이고 20 대로 이미 반영됐다. PRD·UXDR·UX Key 레지스트리·ADR-0001~0003 은 지난 판과 달라진 곳이 없고 ADR-0004 는 6절 심볼을 바꾸지 않고 N절에 `baseline: green` 근거 한 줄만 더했다. 그래서 TC 의 동작·관측은 고치지 않았다. 고친 것:
+    - 머리말에 템플릿(test-plan/v1.0)의 `baseline: green` 규칙 줄을 옮겼다.
+    - `baseline: green` 은 TC-open-to-unlock-058 하나에만 둔다. 근거는 ADR-0004 2절(결제 확인·체크 시각 기록 경로는 이 에픽에서 바뀌지 않고 0005 이관은 `OPEN_STEP_PURCHASE_COLUMNS` 셋만 더한다)과 N절(2026-10-14 엔지니어 반복 1)이다. 시험 도움 함수 `payWithConsentChecked`·`sqliteD1UpTo`·`tableColumns` 몸체와 0005 이관은 TASK-0a 가 넣으므로 이 TC 는 작성 task 뒤 다른 구현 없이 green 이다. 같은 AC-open-to-unlock-040 을 보는 TC-open-to-unlock-059 는 새 컴포넌트 `CheckoutOpenStepBlock` 을 보므로 붙이지 않는다. TC-open-to-unlock-003(`unchanged` 갈래)·051(기존 속성 넘김)도 지금 동작을 지키는지 보지만 새 심볼(`getReportView`·`CheckoutOpenStepBlock`)을 불러 스텁에서 red 이므로 붙이지 않는다. 5절의 회귀 보존은 기존 테스트라 TC 가 아니다.
+    - N절 15 의 세션 P 쿠키 요청은 ADR-0001 2절이 결제한 브라우저를 알아보는 쿠키를 쓰지 않는다고만 적고 기존 결제 흐름 쿠키의 이름·값은 여전히 적지 않아 그대로 남긴다(상류 확인 요청, 엔지니어).
 ```
 
 ## 3. UX Key 와 문구 상수의 출처
@@ -598,3 +610,4 @@ S4a 계획 세션이 Source 를 읽어 미리 적는다. TASK-0a 가 PR 대응�
 
 - 2026-10-12 재계획: 테스트 계획 새 판(TC-open-to-unlock-043 추가, TC-024·025·026·029·030·031·032·033·034·039·042 변경)으로 2절을 바꾸고 4절을 더했다.
 - 2026-10-13 재계획: 테스트 계획 새 판(TC-open-to-unlock-044~064 추가, 두 세션·누구나 열기 고지·궁합 유료 항목·KST 날짜 단위 환불 기간·`실행 시각` 첫 줄·약관 기존 조항으로 여러 TC 관측 변경)으로 1·2절을 바꾸고 3·4절에 새 화면·약관 구조를 더했다.
+- 2026-10-14 재계획: 테스트 계획 새 판(sha256 `333e48f8…`)으로 1절에 `baseline: green` 규칙 줄과 ID 꼴 정본 줄을, 2절에 TC-open-to-unlock-058 링크 줄의 `baseline: green`, 원문 N절 20·21 을 옮겼다. 지난 사본이 빠뜨린 원문 N절 20 의 반영분(TC-open-to-unlock-029 의 R·P2·H 근거 칸, TC-open-to-unlock-064 의 배포 순서 5 뒤 재확인, 5절 약관 배포 전 운영 변경 회귀 줄)도 함께 옮겼다. 자동 TC 의 동작·관측은 원문에서 바뀌지 않았다.

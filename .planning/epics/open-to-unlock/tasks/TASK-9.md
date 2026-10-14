@@ -59,7 +59,7 @@ superseded-by: null
 
 ## N. Notes
 
-- TC-open-to-unlock-058 은 지금 동작(체크 시각 기록 무변경)을 보는 TC 라 TASK-0a 뒤부터 green 일 수 있다(TASK-0b V2). 이 task 는 그 경로를 바꾸지 않는 것으로 green 을 지킨다.
+- TC-open-to-unlock-058 은 지금 동작(체크 시각 기록 무변경)을 보는 TC 라 TASK-0a 뒤부터 green 일 수 있다(테스트 계획 링크 줄 `baseline: green`, TASK-0b V2). 이 task 는 그 경로를 바꾸지 않는 것으로 green 을 지킨다.
 - 결제 화면 문구는 배포 순서 5 전에는 거짓이고 옛 문구가 참이다(ADR-0003 2절). 그래서 약관 배포 가지(TASK-7 V6)에 넣지 않는다.
 - `payButtonProps` 는 `children` 을 받지 않아 결제 버튼 글은 늘 `결제하기` 다(UX-open-to-unlock-04). 결제 진행 표시를 버튼 글로 하던 기존 화면에서는 V5 가 그 표시의 새 자리를 확인한다.
 - 2026-10-13 재계획에서 새로 만든 task 다. PRD 의 REQ-open-to-unlock-024~026·028(Q-open-to-unlock-24·26·27)과 새 ADR-0004·UXDR-0003·UX-open-to-unlock-04·05 를 맡는다.

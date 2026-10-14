@@ -2,15 +2,15 @@
 ---
 doc-type: design-doc
 template-version: design-doc/v1.0
-created: 2026-10-13
-last-reviewed: 2026-10-13
+created: 2026-10-14
+last-reviewed: 2026-10-14
 status: active
 project: crossfate
 stack: null
 epic-key: open-to-unlock
 input-docs:
   - epics/open-to-unlock/approvals/2P-open-to-unlock-01@185047fdf942811805be806a4d43c5c7253f8148.md
-  - epics/open-to-unlock/approvals/DESIGN-open-to-unlock@d9e88d01ac662f1d1c98a083233aef3fdfb28365.md
+  - epics/open-to-unlock/approvals/DESIGN-open-to-unlock@a9091604e4c461a65dbdd87b3cb9bfefae48d666.md
   - epics/open-to-unlock/approvals/PRD-open-to-unlock@b2921ad3da45537d176dcb0bdf877b6de4b86647.md
 related: []
 supersedes: null
@@ -27,7 +27,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 |---|---|---|---|
 | S1 | 2P-open-to-unlock-01 | 185047fdf942811805be806a4d43c5c7253f8148 | epics/open-to-unlock/approvals/2P-open-to-unlock-01@185047fdf942811805be806a4d43c5c7253f8148.md |
 | S2 | PRD-open-to-unlock | b2921ad3da45537d176dcb0bdf877b6de4b86647 | epics/open-to-unlock/approvals/PRD-open-to-unlock@b2921ad3da45537d176dcb0bdf877b6de4b86647.md |
-| S3 | DESIGN-open-to-unlock | d9e88d01ac662f1d1c98a083233aef3fdfb28365 | epics/open-to-unlock/approvals/DESIGN-open-to-unlock@d9e88d01ac662f1d1c98a083233aef3fdfb28365.md |
+| S3 | DESIGN-open-to-unlock | a9091604e4c461a65dbdd87b3cb9bfefae48d666 | epics/open-to-unlock/approvals/DESIGN-open-to-unlock@a9091604e4c461a65dbdd87b3cb9bfefae48d666.md |
 
 ## 2. S1 대상 파일
 
@@ -49,12 +49,12 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 | decisions/adr/0001-open-step-server-gate.md | c196dd80ca7924241f3df347bd14538a07613179 |
 | decisions/adr/0002-refund-decision-by-inquiry-time.md | 083cbffdd37a0acd71cafc393ae6d6fc64ef8c12 |
 | decisions/adr/0003-open-step-deployment.md | ac409875f31bffbf375edbf4b24ea9dcbeb7cbf4 |
-| decisions/adr/0004-checkout-and-contract-copy.md | 03fd1afff31735f9bfe6ee83737633346f263ca7 |
+| decisions/adr/0004-checkout-and-contract-copy.md | b9e66e087a27c0c2a944436bb6220e08718b8a71 |
 | decisions/uxdr/0001-open-step-inline-report-area.md | 05253a828451c92d2c5e9fb6a7245621ce50974f |
 | decisions/uxdr/0002-open-step-notice-and-error-copy.md | 94144a1a0a7d42927e0f8ea1b29c0f6379dc451e |
 | decisions/uxdr/0003-anyone-opens-notice-and-checkout-copy.md | 1b7704454e80bf029932444f2c191bb9d275b6cf |
 | decisions/uxdr/0004-legal-existing-clauses-open-step.md | 0a546e1bc6a258012ecf71ec99d14e3909e77f29 |
-| epics/open-to-unlock/test-plan.md | 0c64430b77e5c81b60a3b8a6cf4a661c135ec109 |
+| epics/open-to-unlock/test-plan.md | 6484281c8d87d3e07190ab93554625c6c0f82753 |
 | epics/open-to-unlock/ux/analysis.md | 2b744c5df04c17caa0c6f8c590d29fad6eb12c6d |
 | epics/open-to-unlock/ux/flows.json | a67a90110ffebebd5bf0992755d00f552315edbc |
 | epics/open-to-unlock/ux/keys.md | d2eb5ba0d1b295d8d4cbbf05edc6c8a15cbd579c |

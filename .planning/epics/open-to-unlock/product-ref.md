@@ -1,9 +1,9 @@
 ---
 doc-type: product-ref
 product-project: crossfate
-product-commit: 945f88b030f0ddbd4203450ed4f419f574281732
-approval: INDEX-open-to-unlock@414a849f4f9a27bb42cad6f360985285a73947c1
-approved-at: 2026-10-13T19:41:25+09:00
+product-commit: a006097f14d7019af461baab09f2e695a7f45560
+approval: INDEX-open-to-unlock@686447373c3ae9dc2f25c9f74a184dacb15b99c8
+approved-at: 2026-10-14T16:51:04+09:00
 ---
 
 # open-to-unlock Product 참조
