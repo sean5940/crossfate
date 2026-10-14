@@ -114,6 +114,7 @@ it("TC-open-to-unlock-025 미열람 비율 계산이 AC 픽스처에서 분모 2
 });
 
 it("TC-open-to-unlock-026 미열람 비율의 168시간 경계는 정각을 안으로 센다", () => {
+  // 이 168시간은 미열람 비율을 재는 지표 경계다. 날짜 단위로 세는 환불 기간과는 다른 경계라 시간 단위로 그대로 둔다.
   const edge = plus(M, { hours: -168 });
   const confirmedEarly = plus(M, { hours: -200 });
   const cases: { name: string; row: PurchaseTimes; expected: { denominator: number; unopened: number } }[] = [

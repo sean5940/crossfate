@@ -1,7 +1,8 @@
 // @vitest-environment node
 /**
  * 환불 실행(`runRefund`)의 판정을 메모리 저장소와 호출을 세는 결제 취소 대역 위에서 확인한다.
- * 열람한 구매와 168시간을 넘긴 구매는 거절되고 취소 요청이 나가지 않으며 기록이 그대로여야 한다.
+ * 열람한 구매와 환불 기간이 지난 구매는 거절되고 취소 요청이 나가지 않으며 기록이 그대로여야 한다.
+ * 환불 기간은 결제 확인 시각이 속한 KST 날짜로 세어 7일째 날 23:59:59 까지다. 결제 확인 시각에 168시간을 더해 재지 않는다.
  * 열지 않았고 기간 안이면 전액 취소가 한 번 요청되고 환불 시각이 남는다.
  * 취소 요청이 실패한 구매는 이어서 열 수 있어야 해서 `openReport` 도 한 번 부른다.
  */
@@ -9,14 +10,14 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { openReport } from "@/server/open-step/open-report";
-import { decideRefund, REFUND_WINDOW_MS } from "@/server/refund/decide-refund";
+import { decideRefund, refundWindowEndsAt, refundWindowLastSecond } from "@/server/refund/decide-refund";
 import { exitCodeOf, formatRefundOutcome } from "@/server/refund/run-refund";
 
 import { peek, settle, snap } from "./support/assert-helpers";
 import { codeOf, decisionOf, okValue, refundWorld } from "./support/refund-harness";
 import { openedPurchase, preOpenPurchase } from "./support/purchase-rows";
 import { allowAllAccess } from "./support/stubs";
-import { C, plus } from "./support/times";
+import { C, HOUR_MS, plus } from "./support/times";
 
 process.env.TZ = "UTC";
 // openReport 가 리포트 원천을 읽는다. 원천 모듈과 server-only 를 대체한다.
@@ -48,17 +49,19 @@ describe("환불 실행", () => {
     expect(snap(world.store, purchase.id)).toEqual(before);
   });
 
-  it("TC-open-to-unlock-019 열지 않았고 167시간 59분이면 전액 취소가 한 번 요청되고 환불 시각이 남는다", async () => {
-    const purchase = preOpenPurchase({ amount: 9900 });
-    const inquiryAt = plus(C, { hours: 167, minutes: 59 });
-    const now = plus(C, { hours: 170 });
+  it("TC-open-to-unlock-019 열지 않았고 환불 기간 안이면 전액 취소가 한 번 요청되고 환불 시각이 남는다", async () => {
+    const purchase = preOpenPurchase({ amount: 9900, paymentConfirmedAt: new Date("2026-10-01T14:00:00+09:00") });
+    const inquiryAt = new Date("2026-10-05T10:00:00+09:00");
+    const now = new Date("2026-10-05T11:00:00+09:00");
     const world = refundWorld(purchase);
 
     const result = okValue(await world.run(inquiryAt, now), "runRefund");
 
     expect(result.outcome).toBe("refunded");
     expect(exitCodeOf(result)).toBe(0);
-    expect(formatRefundOutcome(result).join("\n")).toContain("환불: 전액 9900원 취소 요청함");
+    const printed = formatRefundOutcome(result).join("\n");
+    expect(printed).toContain("환불: 전액 9900원 취소 요청함");
+    expect(printed).toContain("문의 접수 시각: 2026-10-05T10:00:00+09:00");
     expect(world.calls).toHaveLength(1);
     expect(world.calls[0]).toMatchObject({ amount: 9900, paymentKey: purchase.paymentKey });
     const record = snap(world.store, purchase.id);
@@ -94,29 +97,61 @@ describe("환불 실행", () => {
     expect(reopened.status).toBe("opened");
   });
 
-  it("TC-open-to-unlock-021 168시간 정각은 환불 기간 안이다", async () => {
-    const purchase = preOpenPurchase();
-    const world = refundWorld(purchase);
+  it("TC-open-to-unlock-021 7일째 날 23:59:59 KST 문의는 결제 시각과 상관없이 환불 기간 안이다", async () => {
+    const confirmedA = new Date("2026-10-01T14:00:00+09:00");
+    const confirmedB = new Date("2026-10-01T23:59:59+09:00");
+    const inquiryAt = new Date("2026-10-08T23:59:59+09:00");
+    const now = new Date("2026-10-09T10:00:00+09:00");
+    const a = preOpenPurchase({ subjectId: "luck-subject-a", paymentConfirmedAt: confirmedA });
+    const b = preOpenPurchase({ subjectId: "luck-subject-b", paymentConfirmedAt: confirmedB });
+    // A 와 결제 확인 시각이 같은 따로 된 구매다. 환불 기간 판정만 부른다.
+    const sameDayAsA = preOpenPurchase({ subjectId: "luck-subject-c", paymentConfirmedAt: confirmedA });
+    const world = refundWorld([a, b]);
+    // A 의 문의는 결제 확인 뒤 168시간을 넘겼다. 시간으로 재면 기간 밖이고 KST 날짜로 세어야만 기간 안이다.
+    expect(inquiryAt.getTime() - confirmedA.getTime(), "A 의 문의는 결제 확인 뒤 168시간보다 늦다").toBeGreaterThan(168 * HOUR_MS);
 
-    const result = okValue(await world.run(plus(C, { hours: 168 }), plus(C, { hours: 169 })), "runRefund");
+    const resultA = okValue(await world.run(inquiryAt, now, a.id), "구매 A 의 runRefund");
+    const resultB = okValue(await world.run(inquiryAt, now, b.id), "구매 B 의 runRefund");
 
-    expect(result.outcome).toBe("refunded");
-    expect(world.calls).toHaveLength(1);
-    expect(world.calls[0]).toMatchObject({ amount: purchase.amount });
-    expect(REFUND_WINDOW_MS).toBe(604_800_000);
+    expect(resultA.outcome, "구매 A").toBe("refunded");
+    expect(resultB.outcome, "구매 B").toBe("refunded");
+    expect(world.calls, "구매마다 전액 취소를 한 번씩 요청한다").toMatchObject([
+      { amount: a.amount, paymentKey: a.paymentKey },
+      { amount: b.amount, paymentKey: b.paymentKey },
+    ]);
+    for (const [name, confirmedAt] of [["A", confirmedA], ["B", confirmedB]] as const) {
+      expect(refundWindowEndsAt(confirmedAt).toISOString(), `구매 ${name} 의 환불 기간 끝`).toBe("2026-10-08T15:00:00.000Z");
+      expect(refundWindowLastSecond(confirmedAt).toISOString(), `구매 ${name} 의 환불 기간 마지막 시각`).toBe("2026-10-08T14:59:59.000Z");
+    }
+    // 초 아래도 기간 안이다.
+    const subSecond = okValue(await settle(() => decideRefund(sameDayAsA, new Date("2026-10-08T23:59:59.500+09:00"))), "decideRefund");
+    expect(subSecond).toMatchObject({ kind: "refund" });
   });
 
-  it("TC-open-to-unlock-022 168시간을 1초 넘으면 거절되고 기록이 바뀌지 않는다", async () => {
-    const purchase = preOpenPurchase();
+  it("TC-open-to-unlock-022 8일째 날 00:00:00 KST 문의는 거절되고 기록이 바뀌지 않는다", async () => {
+    const confirmedAt = new Date("2026-10-01T14:00:00+09:00");
+    const inquiryAt = new Date("2026-10-09T00:00:00+09:00");
+    const purchase = preOpenPurchase({ paymentConfirmedAt: confirmedAt });
+    // 같은 결제 확인 시각의 따로 된 구매다. 기간 끝 1밀리초 앞 문의로 판정만 부른다.
+    const justBeforeEnd = preOpenPurchase({ subjectId: "luck-subject-b", paymentConfirmedAt: confirmedAt });
     const world = refundWorld(purchase);
     const before = peek(world.store, purchase.id);
 
-    const result = okValue(await world.run(plus(C, { hours: 168, seconds: 1 }), plus(C, { hours: 169 })), "runRefund");
+    const result = okValue(await world.run(inquiryAt, new Date("2026-10-09T10:00:00+09:00")), "runRefund");
 
     expect(result.outcome).toBe("rejected");
-    expect(decisionOf(result)).toMatchObject({ kind: "reject", reason: "window_expired", windowEndsAt: plus(C, { hours: 168 }) });
+    expect(decisionOf(result)).toMatchObject({
+      kind: "reject",
+      reason: "window_expired",
+      paymentConfirmedAt: confirmedAt,
+      windowEndsAt: new Date("2026-10-08T15:00:00.000Z"),
+      windowLastSecond: new Date("2026-10-08T14:59:59.000Z"),
+      inquiryAt,
+    });
     expect(exitCodeOf(result)).toBe(2);
     expect(world.calls).toHaveLength(0);
     expect(snap(world.store, purchase.id)).toEqual(before);
+    const oneMsBefore = okValue(await settle(() => decideRefund(justBeforeEnd, new Date("2026-10-08T23:59:59.999+09:00"))), "decideRefund");
+    expect(oneMsBefore, "경계 1밀리초 앞 문의는 기간 안이다").toMatchObject({ kind: "refund" });
   });
 });
