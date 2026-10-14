@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 import LegalPage from "../../app/[locale]/legal/[slug]/page";
+import { OPEN_STEP_RETIRED_LEGAL_SENTENCES_KO } from "../../components/open-step/legal-clause-messages";
 import { legalDocs } from "../legal";
 
 // 페이지는 요청 헤더에서 접속 나라를 읽는다. 빈 헤더를 돌려주면 한국어 화면은 한국 판을 보여 준다.
@@ -135,5 +136,78 @@ describe("약관 페이지의 문장 자리 표시 풀이", () => {
     const sentence = html.match(/<p\b[^>]*data-ux-key="ux\.open_to_unlock\.03\.clause_refund_window"[^>]*>([^<]*)<\/p>/)?.[1];
 
     expect(unescapeHtml(sentence ?? "")).toContain("결제가 확인된 날의 다음 날을 1일로 세어 7일째 되는 날이 끝날 때(한국 시각 23:59:59)까지");
+  });
+});
+
+// 아래 세 상수는 인수 시험 지원 모듈(integration_test/acceptance/open-to-unlock/support 의 phrases.ts·legal-checks.ts)에서 값을 옮겨 적었다.
+// 약관 배포 가지에는 그 모듈이 없어서 가져오지 않는다. 그쪽 값을 고치면 이 값도 함께 고친다.
+
+/** phrases.ts 의 LEGAL_TIMING_PATTERNS 다. 제공이 시작되는 때나 청약철회가 제한되는 때를 적은 문장을 고른다. */
+const TIMING_PATTERNS = [/제공이 시작/, /청약철회[^.]*제한/, /청약철회[^.]*할 수 없/];
+
+/** phrases.ts 의 PAYMENT_TIMING_PATTERNS 다. 그 때를 결제 기준으로 적은 표현이다. */
+const PAYMENT_PATTERNS = [/결제가 끝나/, /결제와 동시에/, /결제하면 바로/];
+
+/**
+ * legal-checks.ts 의 HOLD_SENTENCES 다. 때를 적지 않고 조항 이름이나 안내만 말하는 기존 문장이라 판정에서 뺀다.
+ * 셋 모두 환불 정책에만 있다. 조항 제목의 번호는 마침표에서 따로 나뉘므로 제목 글자만 남은 조각과 같다.
+ */
+const HOLD_SENTENCES = [
+  "청약철회가 제한되는 경우",
+  "결제 화면에서 결제 전에 청약철회가 제한된다는 사실을 알리고 리포트 미리보기를 보여 드립니다.",
+  "청약철회 제한과 관계없이 환불받는 경우",
+];
+
+const FOLDED_PAGES = PAGES.filter(([, slug]) => slug !== "privacy");
+
+/** 마크업을 블록 요소(p·li·dd·td·h1~h6)마다 글자만 뽑아 마침표 뒤에서 나눈 문장 조각으로 만든다. phrases.ts 의 splitLegalSentences 와 같은 방식이다. */
+function sentencesIn(markup: string) {
+  return [...markup.matchAll(/<(p|li|dd|td|h[1-6])\b[^>]*>([\s\S]*?)<\/\1>/g)].flatMap(([, , inner]) =>
+    unescapeHtml(inner!.replace(/<[^>]+>/g, ""))
+      .replace(/\s+/g, " ")
+      .split(/(?<=\.)/)
+      .map((piece) => piece.trim())
+      .filter((piece) => piece !== ""),
+  );
+}
+
+/**
+ * 마크업에 남은 결제 기준 문장을 종류별로 문서 순서대로 돌려준다. 빈 배열이면 깨끗하다.
+ * 때를 적은 조각은 「열어보기」 를 담지 않았거나 결제 기준 표현에도 맞으면 걸린다. Hold 문장은 뺀다.
+ */
+function paymentBasedFindings(markup: string) {
+  const sentences = sentencesIn(markup);
+  const retired = OPEN_STEP_RETIRED_LEGAL_SENTENCES_KO.filter((s) => sentences.some((piece) => piece.includes(s)));
+  const notOpenStep = sentences.filter((piece) => {
+    if (!TIMING_PATTERNS.some((pattern) => pattern.test(piece)) || HOLD_SENTENCES.includes(piece)) return false;
+    return !piece.includes("열어보기") || PAYMENT_PATTERNS.some((pattern) => pattern.test(piece));
+  });
+  return [
+    ...retired.map((s) => `옛 문장: ${s}`),
+    ...sentences.filter((piece) => /168\s*시간/.test(piece)).map((piece) => `168시간: ${piece}`),
+    ...notOpenStep.map((piece) => `열어보기 기준 아님: ${piece}`),
+  ];
+}
+
+describe("약관 페이지의 이전 판 접힘 앞 본문", () => {
+  it.each(FOLDED_PAGES)("%s 화면은 접힘 앞 본문에 결제 기준 옛 문장과 168시간과 열어보기 없는 때 문장이 모두 0건이다", async (_, slug) => {
+    const html = await render(slug);
+    const folded = html.indexOf("<details");
+    expect(folded, "이전 판 접힘").toBeGreaterThan(0);
+    const current = html.slice(0, folded);
+
+    // 대조군이다. 옛 문장과 168시간 구절을 붙인 마크업이 판정에 걸리는 것을 먼저 확인해야 아래 0건을 믿을 수 있다.
+    // 페이지 본문에 이미 남은 결함은 맨 아래 단언에서 확인하므로 여기서는 붙인 것만 센다.
+    const retired = OPEN_STEP_RETIRED_LEGAL_SENTENCES_KO.find((s) => s.includes("제공이 시작"))!;
+    const hours = "결제가 확인된 시각부터 168시간(7일) 이내에";
+    const remaining = paymentBasedFindings(current);
+    const withDefects = paymentBasedFindings(`${current}<p>${retired}</p><p>${hours}</p>`);
+    expect(withDefects.filter((finding) => !remaining.includes(finding))).toEqual([
+      `옛 문장: ${retired}`,
+      `168시간: ${hours}`,
+      `열어보기 기준 아님: ${retired}`,
+    ]);
+
+    expect(remaining).toEqual([]);
   });
 });
