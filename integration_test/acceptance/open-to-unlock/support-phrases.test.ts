@@ -2,7 +2,7 @@
 /**
  * 인수 테스트가 함께 쓰는 문구 패턴과 약관 문장 나누기 도우미(phrases.ts)가 약속한 대로 동작하는지 확인하는 파일이다.
  * 패턴 상수가 테스트 계획 원문과 같은지, 대표 문장에만 맞는지, 약관 페이지를 마침표 뒤에서 나눈 조각이 맞게 나오는지 본다.
- * 약관 때 문장 시험(AC-open-to-unlock-041)이 이 도우미 위에 서므로 먼저 고정해 둔다.
+ * 약관 때 문장 시험(AC-open-to-unlock-041)이 이 도우미를 쓰므로 도우미 동작을 먼저 확인한다.
  */
 
 import { describe, expect, it } from "vitest";
@@ -141,6 +141,23 @@ describe("env: 약관 문장 나누기", () => {
     }
   });
 
+  it("env: 블록 요소가 없는 HTML 이나 블록 요소가 없는 루트를 넘기면 조각이 하나도 안 나와 splitLegalSentences 가 던진다", () => {
+    const { document, close } = parseHtml("<div><span>약관 문장.</span></div>");
+
+    try {
+      const span = document.querySelector("span");
+      expect(span).not.toBeNull();
+
+      const fromHtml = () => splitLegalSentences("<div>약관 문장.</div>");
+      const fromElement = () => splitLegalSentences(span as Element);
+
+      expect(fromHtml).toThrow("조각을 하나도 얻지 못했다");
+      expect(fromElement).toThrow("조각을 하나도 얻지 못했다");
+    } finally {
+      close();
+    }
+  });
+
   it("env: 안쪽에 블록이 있는 li 를 루트로 넘기면 li 자신의 문장이 먼저 나오고 안쪽 문장은 한 번만 나온다", () => {
     const { document, close } = parseHtml("<ul><li>가. 나.<ul><li>다.</li></ul></li></ul>");
 
@@ -166,5 +183,16 @@ describe("env: 조각 거르기", () => {
     const matched = sentencesMatching(sentences, LEGAL_TIMING_PATTERNS);
 
     expect(matched).toEqual([first, second]);
+  });
+
+  it("env: g 나 y 플래그가 붙은 정규식을 넘기면 sentencesMatching 이 던진다", () => {
+    // g 플래그 정규식은 test 를 부를 때마다 lastIndex 가 남아 두 번째 조각부터 판정이 달라진다. 던지지 않으면 첫 조각만 조용히 돌려준다.
+    const sentences = ["제공이 시작됩니다.", "제공이 시작된다."];
+
+    const withGlobal = () => sentencesMatching(sentences, [/제공이 시작/g]);
+    const withSticky = () => sentencesMatching(sentences, [/제공이 시작/y]);
+
+    expect(withGlobal).toThrow("플래그");
+    expect(withSticky).toThrow("플래그");
   });
 });

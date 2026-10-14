@@ -9,9 +9,12 @@
  * - `findByKey(root, key)`, `findAllByKey(root, key)`: `[data-ux-key="<key>"]` 요소다. 문서 순서로 돌려주며 없으면 null 과 빈 배열이다.
  * - `visibleStrings(root)`: 루트의 `textContent` 하나와 루트와 자손의 `title`·`aria-label`·`placeholder` 값들이다.
  *   `Document` 를 넘기면 `documentElement` 를 읽는다. `alt` 와 `data-*` 는 모으지 않는다(`data-ux-key` 의 Key 이름이 문구로 잡히면 안 된다).
- *   `textContent` 의 공백과 줄바꿈은 손대지 않는다. 줄바꿈이 낀 문구는 한 줄짜리 needle 로 찾지 못한다.
+ *   `textContent` 의 공백과 줄바꿈은 손대지 않고 그대로 돌려준다.
  * - `phrasesIn(rootOrHtml, needles)`: 문자열 needle 은 부분 문자열로 정규식 needle 은 `test` 로 `visibleStrings` 에서 찾는다.
  *   찾은 needle 만 넘긴 순서대로 돌려준다. HTML 문자열을 넘기면 읽고 닫는다.
+ *   찾기 직전에 화면 문구와 문자열 needle 의 공백류(`\s+`, 줄바꿈과 NBSP 포함)를 한 칸으로 합친다.
+ *   그래서 `결제한&nbsp;사람만` 이나 줄바꿈이 낀 문구도 `결제한 사람만` 으로 찾는다. 금지 문구가 공백만 달라 빠져나가는 일을 막는다.
+ *   정규식 needle 의 패턴은 합치지 않는다. 공백이 든 정규식은 한 칸으로 쓴다.
  *   `g`·`y` 플래그 정규식은 `lastIndex` 가 남아 두 번째 문자열부터 맞는 문구를 놓치므로 던진다.
  */
 
@@ -57,6 +60,11 @@ function stringsOf(rootOrHtml: string | DomRoot): string[] {
   }
 }
 
+/** 공백류(줄바꿈과 NBSP 포함)가 이어진 곳을 한 칸으로 합친다. */
+function collapseSpaces(text: string): string {
+  return text.replace(/\s+/g, " ");
+}
+
 /** 화면 문구에서 찾은 needle 들이다. 찾지 못한 needle 은 넣지 않는다. */
 export function phrasesIn(rootOrHtml: string | DomRoot, needles: readonly (string | RegExp)[]): (string | RegExp)[] {
   for (const needle of needles) {
@@ -64,8 +72,12 @@ export function phrasesIn(rootOrHtml: string | DomRoot, needles: readonly (strin
       throw new Error(`g·y 플래그 정규식은 받지 않는다. lastIndex 가 남아 두 번째 문자열부터 판정이 달라진다: ${needle}`);
     }
   }
-  const strings = stringsOf(rootOrHtml);
-  return needles.filter((needle) =>
-    strings.some((text) => (typeof needle === "string" ? text.includes(needle) : needle.test(text))),
-  );
+  const strings = stringsOf(rootOrHtml).map(collapseSpaces);
+  return needles.filter((needle) => {
+    if (typeof needle === "string") {
+      const collapsed = collapseSpaces(needle);
+      return strings.some((text) => text.includes(collapsed));
+    }
+    return strings.some((text) => needle.test(text));
+  });
 }

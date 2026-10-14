@@ -13,6 +13,8 @@
  * - 블록의 텍스트는 연속 공백과 줄바꿈을 한 칸으로 합친 뒤 나누고, 조각의 앞뒤 공백을 떼고, 빈 조각은 버린다.
  * - 마침표는 숫자 사이(`9.900`)에서도 나눈다.
  * - 블록 요소 밖(`div`·`span` 이 직접 가진) 텍스트는 보지 않는다. 넘긴 루트가 블록 요소(`p` 등)면 루트도 블록으로 세고 문서 순서상 맨 앞에 둔다.
+ * - 조각을 하나도 못 내면 던진다. 블록 요소가 없거나 블록이 모두 비었다는 뜻이다.
+ *   이름표 도우미가 빈 이름표 칸에 던지는 것과 같은 이유다. 빈 배열을 돌려주면 `every` 로 쓴 "모든 조각이 열어보기를 담는다" 검사가 조각 하나 없이도 참이 된다.
  * 한계: 가격 표기가 든 문장은 마침표에서 잘려 `LEGAL_TIMING_PATTERNS` 의 `[^.]*` 때문에 놓칠 수 있다.
  * 약관과 환불 정책의 때 문장은 가격이 아니라 날짜와 기간을 적으므로 영향이 작다고 보고 원문대로 두었다. 사람 확인(TC-open-to-unlock-064)이 받친다.
  *
@@ -57,13 +59,20 @@ function sentencesOf(root: PhraseRoot): string[] {
   const inner = Array.from(root.querySelectorAll(LEGAL_BLOCK_SELECTOR));
   const rootIsBlock = root.nodeType === ELEMENT_NODE_TYPE && (root as Element).matches(LEGAL_BLOCK_SELECTOR);
   const blocks = rootIsBlock ? [root as Element, ...inner] : inner;
-  return blocks.flatMap((block) =>
+  const pieces = blocks.flatMap((block) =>
     ownText(block)
       .replace(/\s+/g, " ")
       .split(/(?<=\.)/)
       .map((piece) => piece.trim())
       .filter((piece) => piece !== ""),
   );
+  if (pieces.length === 0) {
+    throw new Error(
+      `약관 문장 조각을 하나도 얻지 못했다. ${LEGAL_BLOCK_SELECTOR} 요소가 없거나 모두 비었다. ` +
+        "빈 배열로 두면 모든 조각이 어떤 문구를 담는다는 검사가 조각 하나 없이도 참이 된다",
+    );
+  }
+  return pieces;
 }
 
 export function splitLegalSentences(rootOrHtml: string | PhraseRoot): string[] {
@@ -76,7 +85,12 @@ export function splitLegalSentences(rootOrHtml: string | PhraseRoot): string[] {
   }
 }
 
-/** 패턴 가운데 하나라도 맞는 조각만 넘긴 순서대로 돌려준다. */
+/** 패턴 가운데 하나라도 맞는 조각만 넘긴 순서대로 돌려준다. `g`·`y` 플래그 패턴은 받지 않고 던진다. */
 export function sentencesMatching(sentences: readonly string[], patterns: readonly RegExp[]): string[] {
+  for (const pattern of patterns) {
+    if (pattern.global || pattern.sticky) {
+      throw new Error(`g·y 플래그 정규식은 받지 않는다. lastIndex 가 남아 두 번째 조각부터 판정이 달라진다: ${pattern}`);
+    }
+  }
   return sentences.filter((sentence) => patterns.some((pattern) => pattern.test(sentence)));
 }

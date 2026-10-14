@@ -2,7 +2,7 @@
 /**
  * 인수 테스트가 함께 쓰는 DOM 읽기 도우미(dom-reading.ts)가 약속한 대로 동작하는지 확인하는 파일이다.
  * data-ux-key 로 요소를 찾고 화면 문구(텍스트와 title·aria-label·placeholder 값)를 모으고 그 문구에서 needle 을 찾는다.
- * 열기 전 HTML 에 새는 문구가 없다는 시험이 이 도우미 위에 서므로 먼저 고정해 둔다.
+ * 열기 전 HTML 에 새는 문구가 없다는 시험이 이 도우미를 쓰므로 도우미 동작을 먼저 확인한다.
  */
 
 import { describe, expect, it } from "vitest";
@@ -82,6 +82,24 @@ describe("env: 문구 찾기", () => {
     const found = withDocument("<p>결제한 분만 볼 수 있다</p>", (document) => phrasesIn(document, needles));
 
     expect(found).toEqual(["결제한 분", hit]);
+  });
+
+  it("env: 화면 문구에 NBSP·줄바꿈·겹공백이 끼어 있어도 phrasesIn 이 정규식 needle 로 그 문구를 찾는다", () => {
+    const html = "<p>결제한&nbsp;사람만 열 수 있어요</p><p>구매한\n      분만 볼 수 있어요</p><p>구매자만   열 수 있어요</p>";
+    const needles = [/결제한 (사람|분)만/, /구매한 분만/, /구매자만 열/];
+
+    const found = phrasesIn(html, needles);
+
+    expect(found).toEqual(needles);
+  });
+
+  it("env: 화면 문구와 문자열 needle 의 공백 모양이 서로 달라도 phrasesIn 이 문자열 needle 로 그 문구를 찾는다", () => {
+    const html = "<p>결제한&nbsp;사람만 열 수\n      있어요</p>";
+    const needles = ["결제한 사람만 열 수 있어요", "결제한  사람만", "열 수 있어요"];
+
+    const found = phrasesIn(html, needles);
+
+    expect(found).toEqual(needles);
   });
 
   it("env: g 나 y 플래그가 붙은 정규식 needle 을 넘기면 phrasesIn 이 던진다", () => {
