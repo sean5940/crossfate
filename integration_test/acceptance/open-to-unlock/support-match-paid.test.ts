@@ -3,7 +3,7 @@
  * 인수 테스트가 함께 쓰는 가짜 궁합 유료 항목(match-paid-items.ts)이 약속한 모양인지 확인하는 파일이다.
  * 카드는 강점과 부딪힘이 이 순서로 둘이고 점수는 87이다. 카드 문장과 조언 문장은 모두 10자 이상이고 서로 다르다.
  * 리포트 본문 문장과는 어느 쪽도 상대의 부분 문자열이 아니다. 궁합이 아닌 subjectId 에는 null 이다.
- * 본문 금지 목록 시험이 이 약속 위에 서므로 먼저 고정해 둔다.
+ * 본문 금지 목록 시험이 이 픽스처를 쓰므로 약속한 모양을 먼저 확인한다.
  *
  * 뒤쪽에는 금지 목록 도우미(match-paid-forbidden.ts)를 확인하는 시험이 있다.
  * 이름표는 스텁이 아니라 견본을 시험이 직접 넘긴다. 스텁은 빈 이름표를 돌려주고 구현 task 가 채우면 값이 바뀌기 때문이다.
@@ -103,6 +103,10 @@ describe("env: 궁합 유료 항목 금지 목록", () => {
     const forbidden = buildForbiddenPaidItems(allFixtureMatchPaidItems(), SAMPLE_LABELS);
 
     expect({ length: score.length, listed: forbidden.includes(score) }).toEqual({ length: 9, listed: true });
+  });
+
+  it("env: 궁합 유료 항목 배열이 비어 있으면 금지 목록을 만들 때 던진다", () => {
+    expect(() => buildForbiddenPaidItems([], SAMPLE_LABELS)).toThrow("항목 배열이 비었다");
   });
 });
 

@@ -12,6 +12,8 @@
  * 이름표를 쓰는 도우미는 이름표를 인자로 받는다. 스텁 `getMatchPaidItemsLabels` 는 네 칸이 모두 빈 문자열이다.
  * 빈 문자열은 `includes` 가 늘 참이라 던지지 않으면 "새는 것 0건" 이 거짓으로 통과하거나 모든 HTML 이 새는 것으로 보인다.
  * 그래서 빈 칸이나 `{score}` 가 없는 점수 틀에는 던진다.
+ * 항목 배열이 비었을 때도 던진다. 금지 목록이 비면 `leakedFragments` 가 늘 빈 배열을 낸다.
+ * 그러면 TC 가 궁합 항목을 하나도 못 넘겨도(원천 대체가 안 걸려 null 을 걸러내면 빈 배열이 된다) "새는 것 0건" 이 통과한다.
  * 이 도우미들은 모듈 최상위에서 부르지 않는다. `beforeAll` 이나 시험 안에서 부른다.
  *
  * apps/web 의 타입은 `import type` 으로만 가져온다.
@@ -52,10 +54,13 @@ export function labelProbes(labels: MatchPaidItemsLabels): string[] {
 }
 
 /**
- * 카드 문장, 조언 문장, 점수 문자열을 중복 없이 모은다.
+ * 카드 문장, 조언 문장, 점수 문자열을 중복 없이 모은다. 항목 배열이 비었으면 던진다.
  * 10자 거르기를 쓰지 않는다. 점수 문자열(견본 틀로 "궁합 점수 87점")이 9자라서 거르면 빠진다.
  */
 export function buildForbiddenPaidItems(items: readonly MatchPaidItems[], labels: MatchPaidItemsLabels): string[] {
+  if (items.length === 0) {
+    throw new Error("궁합 유료 항목 배열이 비었다: 금지 목록이 비면 새는 것 0건이 늘 참이 된다");
+  }
   const texts = items.flatMap((item) => [
     ...item.cards.map((card) => card.text),
     item.advice,
