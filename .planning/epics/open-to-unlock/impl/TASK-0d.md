@@ -178,6 +178,25 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 - batch 5 리뷰 수정: 넘긴 루트가 블록 요소일 때 루트를 세지 않아 Key 요소 `p` 하나를 넘기면 조각이 0개가 되는 문제를 메인이 찾아 같은 batch 안에서 고쳤다(행 5 의 11·12회차).
 - `verify_reported_tests.py --epic open-to-unlock --base origin/epic/open-to-unlock`: `REPORTED_TESTS=green diff=7 missing=0`. `fallback_docs`·`deleted`·`skipped` 는 나오지 않았다.
 
+### 리뷰 반영 기록 (2026-10-14)
+
+- 1회차 리뷰 지적과 고친 커밋은 아래와 같다.
+  - 세션 P 가 `OWNER_SECRET` 없이 쓰이면 소유자로 안 읽혀 두 세션 비교가 거짓 통과한다(변경필요). R12 가 열쇠는 `OWNER_SECRET` 이고 개발 모드에서만 고정 값이라 적은 데서 나온다. `useSession` 이 열쇠를 시험 값으로 두고 `resetSession` 이 세션과 열쇠를 처음 값으로 되돌린다(1c980b9). batch 8 교차 확인은 수동 `vi.stubEnv` 없이 `useSession` 만으로 선다. 그래서 3절 batch 8 행의 `vi.stubEnv` 문장은 이제 코드와 다르다.
+  - `phrasesIn` 공백 합치기, `splitLegalSentences` 빈 결과 던짐, `sentencesMatching` 의 g·y 가드(818a04c).
+  - `buildForbiddenPaidItems` 빈 항목 던짐, 모르는 시간대 이름 던짐(df1fd97).
+- 2회차 리뷰 지적과 고친 커밋은 아래와 같다.
+  - `phrasesIn` 이 `br` 로 끊긴 문구를 찾고 빈 needle 에 던진다(506be71).
+  - 시간대 도우미가 실제로 적용된 시간대를 확인한다(9d7b59d). macOS 에서 `america/los_angeles` 는 오프셋은 맞지만 Intl 기본 시간대가 비어 던진다.
+  - 세 지원 모듈 머리 주석을 바로잡았다(cf0c9f8).
+- 고치지 않은 지적은 둘이다. 첫 판 파일 `support-report.test.ts:6` 머리 주석의 은유는 이 PR 이 들인 문장이 아니고 2절이 첫 판 시험을 고치지 않기로 해서 두었다. 같은 변이를 다른 시험이 함께 잡는 중복 케이스 4건(제안)도 두었다.
+- 「TASK-0b 가 알아야 할 사실」에 더할 것이 넷이다(정본은 지원 모듈 머리 주석). 첫째, 세션을 고르는 시험 파일은 `afterEach(resetSession)` 을 둔다. `OWNER_SECRET` 은 `useSession` 이 둔다. 둘째, `splitLegalSentences` 는 조각이 0개면 던지므로 평문·`span` 은 `<p>` 로 감싸 넘긴다. 셋째, `buildForbiddenPaidItems` 는 빈 항목 배열에 던진다. 넷째, `phrasesIn` 은 빈 needle 에 던지고 공백류와 `br` 을 한 칸으로 보고 찾는다.
+- 인수 명령 재현 기록(전체 실행). 결과는 아래와 같다.
+  - 1회차(92a8378): 163건 중 148 통과. TC-001·016 이 시간 초과였다.
+  - 2회차(df1fd97, 리뷰어와 동시에 돌림): 176건 중 162 통과. TC-016 이 시간 초과였다.
+  - 3회차(cf0c9f8): 180건 중 166 통과. TC-016 이 5250ms 로 시간 초과였다.
+  - 새 시험 파일 다섯을 뺀 실행(cf0c9f8): 117건 중 103 통과. TC-016 이 5264ms 로 여전히 시간 초과다. TC-016 의 시간 초과는 이 PR 이 더한 시험 파일의 동시 부하 때문이 아니다.
+  - 세 회차 모두 나머지 실패 13건은 착수 지점과 같은 실패다. 이 task 가 더한 시험은 모두 통과한다.
+
 ## N. Notes
 
 - 착수 지점: 60e4476
