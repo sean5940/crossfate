@@ -163,11 +163,12 @@ function inTimeZone(zone, run) {
 }
 
 describe("환불 기간 끝 사본", () => {
-  // 전환이 실제로 먹는지 getTimezoneOffset 으로 먼저 확인한다. 먹지 않으면 지역 시간 메서드로 바꿔도 통과하는 거짓 초록이 된다.
+  // 전환이 실제로 먹는지 Date 의 기본 문자열에 찍힌 오프셋으로 먼저 확인한다. 먹지 않으면 지역 시간 메서드로 바꿔도 통과하는 거짓 초록이 된다.
+  // 지역 시간 메서드는 이 파일에서도 부르지 않는다. 운영 스크립트 경로를 훑는 금지 메서드 검사가 이 파일 이름도 함께 받는다.
   const ZONES = [
-    { zone: "UTC", offsetMinutes: 0 },
-    { zone: "Asia/Seoul", offsetMinutes: -540 },
-    { zone: "America/Los_Angeles", offsetMinutes: 420 },
+    { zone: "UTC", gmt: "GMT+0000" },
+    { zone: "Asia/Seoul", gmt: "GMT+0900" },
+    { zone: "America/Los_Angeles", gmt: "GMT-0700" },
   ];
   // 한국 날짜가 바뀌는 자정 앞뒤와 UTC 날짜가 한국 날짜와 어긋나는 결제 확인 시각이다.
   const PAID_AT = [
@@ -177,9 +178,9 @@ describe("환불 기간 끝 사본", () => {
     "2026-10-01T14:59:59.999Z",
   ];
 
-  it.each(ZONES)("$zone 시간대에서도 기간 끝과 마지막 시각이 TS 와 같다", ({ zone, offsetMinutes }) => {
+  it.each(ZONES)("$zone 시간대에서도 기간 끝과 마지막 시각이 TS 와 같다", ({ zone, gmt }) => {
     const { offset, copy, canonical } = inTimeZone(zone, () => ({
-      offset: new Date("2026-10-01T15:00:00Z").getTimezoneOffset(),
+      offset: String(new Date("2026-10-01T15:00:00Z")).match(/GMT[+-]\d{4}/)?.[0],
       copy: PAID_AT.map((paidAt) => ({
         endsAt: refundWindowEndsAt(new Date(paidAt)),
         lastSecond: refundWindowLastSecond(new Date(paidAt)),
@@ -190,7 +191,7 @@ describe("환불 기간 끝 사본", () => {
       })),
     }));
 
-    expect(offset, "시간대 전환 대조군").toBe(offsetMinutes);
+    expect(offset, "시간대 전환 대조군").toBe(gmt);
     expect(copy).toEqual(canonical);
   });
 });
