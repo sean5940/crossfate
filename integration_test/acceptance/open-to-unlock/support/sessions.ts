@@ -20,11 +20,14 @@
  *   vi.mock("@/node_modules/next/headers.js", async () => (await import("./support/sessions")).nextHeadersSessionModule);
  *
  * 시험은 beforeEach 에서 `useSession(sessionP())` 나 `useSession(SESSION_O)` 로 세션을 고른다. 고르지 않으면 세션 O 다.
+ * 열쇠는 `useSession` 이 둔다. `requestOf(sessionP())` 만 쓰고 `useSession` 을 부르지 않으면 열쇠가 서지 않아 세션 P 도 소유자로 읽히지 않는다.
  * 현재 세션과 OWNER_SECRET 은 모듈과 프로세스의 상태라 같은 시험 파일의 다음 시험으로 이어진다.
  * 그래서 세션을 고르는 시험 파일은 아래 줄도 파일 최상위에 둔다.
  * 이 모듈이 afterEach 를 직접 등록하지는 않는다. vi.mock 의 factory 가 시험 도중에 이 모듈을 불러올 수 있어 그때는 훅 등록이 실패할 수 있다.
  *
  *   afterEach(resetSession);
+ *
+ * 세션을 고르는 시험 파일에서 이 줄을 빠뜨리면 같은 파일의 다음 시험이 앞 시험의 세션과 열쇠를 그대로 이어받는다.
  */
 
 import { createHmac } from "node:crypto";
