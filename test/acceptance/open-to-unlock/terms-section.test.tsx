@@ -6,6 +6,7 @@
  * 환불 정책 페이지에 더하는 열어보기 약관 절을 jsdom 에서 확인한다.
  * 약관 절은 제목 하나와 조항 셋을 정해진 순서로 담는다.
  * 약관 문구의 정본은 화면 명세 default 의 요약 문장이 아니라 UXDR-0002 표다.
+ * 환불 기간은 날 단위로 적으므로 절 안 어디에도 시간 단위(168시간) 표현이 없어야 한다.
  * 이 파일은 openReport 를 부르지 않아서 server-only 나 리포트 원천을 바꿔 끼우지 않는다.
  * 루트 vitest 설정에 globals 가 없어서 afterEach(cleanup) 을 직접 둔다.
  */
@@ -31,8 +32,8 @@ afterEach(cleanup);
 type TermsElement = "open_terms" | "open_terms_heading" | "clause_open_start" | "clause_refund_window" | "clause_toc_preview";
 
 describe("열어보기 약관 절", () => {
-  it("TC-open-to-unlock-027 약관 절은 세 문장을 담는다", () => {
-    // V4 먼저 대조: uxkey: 레지스트리와 UXDR-0002 2절 문구
+  it("TC-open-to-unlock-027 약관 절은 세 문장을 담고 168시간을 환불 기간으로 적지 않는다", () => {
+    // V5 먼저 대조: uxkey: 레지스트리와 UXDR-0002 2절 약관 문구
     expectUxKeysMatchRegistry();
     expectTermsMessagesMatchUxdr();
 
@@ -58,6 +59,10 @@ describe("열어보기 약관 절", () => {
     expect(openStart.textContent, "약관 문장 1").toBe(UXDR_0002.termsClauseOpenStart);
     expect(refundWindow.textContent, "약관 문장 2").toBe(UXDR_0002.termsClauseRefundWindow);
     expect(tocPreview.textContent, "약관 문장 3").toBe(UXDR_0002.termsClauseTocPreview);
+    expect(openStart.textContent, "약관 문장 1 은 단순 변심으로 한정한다").toContain("단순 변심으로는");
+    expect(refundWindow.textContent, "약관 문장 2 는 날 단위로 센다").toContain("다음 날을 1일로 세어 7일째");
+    expect(refundWindow.textContent, "약관 문장 2 는 한국 시각 마감을 적는다").toContain("23:59:59");
+    expect(section.textContent, "절 전체에 168시간 표현이 없다").not.toMatch(/168\s*시간/);
     expect([follows(heading, openStart), follows(openStart, refundWindow), follows(refundWindow, tocPreview)], "제목·문장 1·2·3 순서").toEqual([
       true,
       true,

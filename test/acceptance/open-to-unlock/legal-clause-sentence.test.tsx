@@ -1,0 +1,98 @@
+// @vitest-environment jsdom
+/** @jsxRuntime classic */
+/** @jsx React.createElement */
+
+/**
+ * 약관과 환불 정책에서 고친 기존 조항 문장 넷을 jsdom 에서 확인한다.
+ * 문장 하나를 그리는 컴포넌트는 element 마다 메시지 모듈의 그 칸 값 하나만 그린다. 기본은 span 이고 as="p" 면 p 다.
+ * 문장 값의 정본은 UXDR-0004 2절 표다.
+ * 렌더를 보기 전에 메시지 모듈 다섯 칸이 표와 글자 그대로 같은지 먼저 견주고 옛 문장 다섯 상수가 AC 의 다섯 문장과 같은지도 견준다.
+ * 상수가 비어 있으면 아래 부재 단언이 거짓으로 통과하기 때문이다.
+ * 이 파일은 openReport 를 부르지 않아서 server-only 나 리포트 원천을 바꿔 끼우지 않는다.
+ * 루트 vitest 설정에 globals 가 없어서 afterEach(cleanup) 을 직접 둔다.
+ */
+
+import { cleanup, render } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+
+import { OpenStepClauseSentence } from "@/components/open-step/OpenStepClauseSentence";
+import type { OpenStepLegalClauseElement } from "@/components/open-step/OpenStepClauseSentence";
+import { OPEN_STEP_LEGAL_CLAUSE_MESSAGES_KO, OPEN_STEP_RETIRED_LEGAL_SENTENCES_KO } from "@/components/open-step/legal-clause-messages";
+import type { OpenStepLegalClauseMessages } from "@/components/open-step/legal-clause-messages";
+
+import {
+  LEGAL_TIMING_PATTERNS,
+  PAYMENT_TIMING_PATTERNS,
+  React,
+  UXDR_0004,
+  UX_KEY_REGISTRY,
+  expectLegalClauseMessagesMatchUxdr,
+  found,
+  registryKey,
+  sentencesMatching,
+  splitLegalSentences,
+} from "./support/widget-shared";
+
+afterEach(cleanup);
+
+/** 렌더하는 조항 문장 넷이다. element 마다 메시지 모듈의 어느 칸을 그리는지 짝지었다. */
+const CLAUSES: ReadonlyArray<{
+  element: OpenStepLegalClauseElement;
+  field: Exclude<keyof OpenStepLegalClauseMessages, "refundWindowPhrase">;
+}> = [
+  { element: "refund_clause_open_timing", field: "refundClauseOpenTiming" },
+  { element: "refund_clause_withdrawal_limit", field: "refundClauseWithdrawalLimit" },
+  { element: "terms_clause_content_kind", field: "termsClauseContentKind" },
+  { element: "terms_clause_withdrawal_limit", field: "termsClauseWithdrawalLimit" },
+];
+
+/** 문장 하나를 그리는 두 방식이다. 기본은 span 이고 as="p" 는 p 다. */
+const WRAPPERS = [
+  { as: undefined, tagName: "SPAN", name: "기본" },
+  { as: "p", tagName: "P", name: "as=p" },
+] as const;
+
+describe("약관 기존 조항 문장", () => {
+  it("TC-open-to-unlock-061 고친 기존 조항 문장 넷은 메시지 모듈 값 그대로이고 Key 마다 그 칸 값 하나만 그린다", () => {
+    // V5 먼저 대조: uxkey: 레지스트리와 UXDR-0004 2절 문구
+    for (const { element } of CLAUSES) {
+      expect(UX_KEY_REGISTRY, `레지스트리의 ${registryKey("03", element)}`).toContain(`uxkey:${registryKey("03", element)}`);
+    }
+    expectLegalClauseMessagesMatchUxdr();
+    expect(OPEN_STEP_LEGAL_CLAUSE_MESSAGES_KO.refundWindowPhrase, "환불 기간 구절").not.toMatch(/168\s*시간/);
+
+    let timingPieces = 0;
+    for (const { element, field } of CLAUSES) {
+      for (const wrapper of WRAPPERS) {
+        const label = `${element} ${wrapper.name} 렌더`;
+        const { container } = render(<OpenStepClauseSentence element={element} messages={OPEN_STEP_LEGAL_CLAUSE_MESSAGES_KO} as={wrapper.as} />);
+        const matches = Array.from(container.querySelectorAll(`[data-ux-key="${registryKey("03", element)}"]`));
+        expect(matches, `${label} Key 요소 수`).toHaveLength(1);
+        const node = found(matches[0], `${label} Key 요소`);
+        expect(node.tagName, `${label} 요소 종류`).toBe(wrapper.tagName);
+        expect(node.textContent, `${label} 문장`).toBe(UXDR_0004[field]);
+
+        const rendered = container.textContent ?? "";
+        expect(
+          OPEN_STEP_RETIRED_LEGAL_SENTENCES_KO.filter((sentence) => rendered.includes(sentence)),
+          `${label} 에 남은 옛 문장`,
+        ).toEqual([]);
+        expect(
+          PAYMENT_TIMING_PATTERNS.filter((pattern) => pattern.test(rendered)).map(String),
+          `${label} 에 맞는 결제 기준 표현`,
+        ).toEqual([]);
+
+        if (wrapper.as === "p") {
+          const timing = sentencesMatching(splitLegalSentences(node), LEGAL_TIMING_PATTERNS);
+          timingPieces += timing.length;
+          expect(
+            timing.filter((piece) => !piece.includes("열어보기")),
+            `${label} 의 때를 적은 조각 가운데 열어보기를 담지 않은 것`,
+          ).toEqual([]);
+        }
+        cleanup();
+      }
+    }
+    expect(timingPieces, "제공 시작·청약철회 제한의 때를 적은 조각을 하나 이상 읽었다").toBeGreaterThan(0);
+  });
+});
