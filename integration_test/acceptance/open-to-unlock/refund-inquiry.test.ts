@@ -20,10 +20,11 @@ import { C, plus } from "./support/times";
 process.env.TZ = "UTC";
 
 describe("환불 문의 시각과 경합", () => {
-  it("TC-open-to-unlock-035 문의가 168시간 안이면 스크립트를 200시간에 실행해도 환불된다", async () => {
-    const purchase = preOpenPurchase();
-    const inquiryAt = plus(C, { hours: 167 });
-    const now = plus(C, { hours: 200 });
+  it("TC-open-to-unlock-035 문의가 환불 기간 안이면 스크립트를 기간 뒤에 실행해도 환불된다", async () => {
+    // 결제 확인이 10월 1일(KST)이라 환불 기간은 10월 8일 23:59:59 까지다. 시계는 기간이 끝난 10월 9일 0시 뒤인 10월 12일이다.
+    const purchase = preOpenPurchase({ paymentConfirmedAt: new Date("2026-10-01T14:00:00+09:00") });
+    const inquiryAt = new Date("2026-10-08T22:00:00+09:00");
+    const now = new Date("2026-10-12T10:00:00+09:00");
     const world = refundWorld(purchase);
 
     const result = okValue(await world.run(inquiryAt, now), "runRefund");
@@ -34,8 +35,8 @@ describe("환불 문의 시각과 경합", () => {
     // 판정 함수는 시계를 받지 않는다. 같은 구매와 같은 문의 시각이면 언제 불러도 환불이다.
     expect(okValue(await settle(() => decideRefund(purchase, inquiryAt)), "decideRefund")).toMatchObject({ kind: "refund" });
     const record = snap(world.store, purchase.id);
-    expect(record.refundedAt).toEqual(now);
-    expect(record.refundInquiryAt).toEqual(inquiryAt);
+    expect(record.refundedAt).toEqual(new Date("2026-10-12T01:00:00.000Z"));
+    expect(record.refundInquiryAt).toEqual(new Date("2026-10-08T13:00:00.000Z"));
   });
 
   it("TC-open-to-unlock-036 문의 접수 시각 입력이 꼴에 맞지 않으면 아무것도 쓰지 않고 오류로 끝난다", async () => {

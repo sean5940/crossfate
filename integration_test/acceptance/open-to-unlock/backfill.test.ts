@@ -33,7 +33,7 @@ describe("배포 때 열람 시각 채우기", () => {
     for (const untouched of [c, d, e, h]) expect(snap(store, untouched.id), untouched.id).toEqual(untouched);
     expect(second, "두 번째 호출").toEqual({ ok: true, value: { updated: 0 } });
 
-    // 배포 뒤 문의이고 결제 확인 뒤 168시간 안이라 열람 시각 말고는 거절할 까닭이 없다.
+    // 배포 뒤 문의이고 환불 기간 안이라 열람 시각 말고는 거절할 까닭이 없다.
     const before = found(peek(store, b.id), `환불 실행 전 ${b.id}`);
     const { canceller, calls } = countingCanceller();
     const refund = await settle(() =>
