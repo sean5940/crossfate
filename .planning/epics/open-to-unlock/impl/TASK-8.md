@@ -277,7 +277,7 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
-| 1 | | | | |
+| 1 | V5 batch 1 몫 충족 · static S5-1 (양식에 예시 줄 일곱 줄이 들어갔다. 낱말 검사 넷: `anyone_opens_notice` 29·30행 2줄, `CheckoutOpenStepBlock` 30행 1줄, `ContractDeliveryMethod` 31행 1줄, `OpenStepClauseSentence` 33행 1줄. 빈 칸 검사 둘: 판정 칸 비어 있는 행 2 (기대 2), 대조 날짜·대조한 사람 비어 있는 행 2 (기대 2)). 빈 칸 검사 둘은 무인 실행에서 Bash 의 `grep -cE` 가 권한 거부되어 Grep 도구의 count 모드로 같은 정규식을 돌렸다. V5 의 S5-2 와 device 행은 batch 4 몫이라 이 batch 에서 판정하지 않았다. `gate_verify.sh` 는 문서만 바꾸는 batch 1~3 에서 돌리지 않는다(3절) | skip: 문서 한 파일만 바꿔 export 심볼이 없고 graphify MCP 연결도 끊겨 있다 | 안 돌림: 코드·테스트가 없어 되돌려 빨개질 판별 테스트가 없다. 대신 편집 전 파일을 Read 로 읽어 네 낱말(`anyone_opens_notice` 등)이 없던 것을 확인했고 편집 뒤 위 검사 넷이 1줄 이상 나온다 | 테스트: 미작성 — 마크다운 양식 한 파일의 안내 줄만 더했고 결함 종류 다섯(경계값·단위 변환·판정 순서·null 빈값·화면 동작)을 새로 쓰거나 고친 판정이 없다<br>테스트 이름: 제목 0개 대조, 쓴 테스트가 없어 걸린 것 없음<br>케이스 판단: 시나리오 0개 = 케이스 0개<br>주석 문체: ftc-guideline-review.md:29 `리포트 자리` — 구현 문서 N절 전문 그대로 옮긴 ADR 6절 용어(화면의 리포트 영역)라 고치지 않았다. 그 밖에 직역·의인화 0건 |
 | 2 | | | | |
 | 3 | | | | |
 | 4 | | | | |
