@@ -25,6 +25,13 @@
 
 - 고지 요건의 근거에는 열기 전 안내 문구와 약관 문장의 위치를 적는다.
 - 시험 사용 요건의 근거에는 열기 전 목차 공개를 확인한 위치를 적는다.
+- 근거 칸에 적을 위치의 예시다. 이번 판 보강의 화면 요소를 UX Key(`data-ux-key`)와 문구 출처로 가리킨다. 어느 요건의 근거로 쓸지는 대조하는 사람이 정한다. Key 는 ADR-0001·0003·0004 6절이 정한 이름이고 구현이 서면 코드의 값과 맞는지 대조할 때 함께 본다.
+  - 누구나 열기 고지(리포트 자리): `ux.open_to_unlock.01.anyone_opens_notice`(luck-deep), `ux.open_to_unlock.02.anyone_opens_notice`(match-deep). 표시 컴포넌트는 `apps/web/components/open-step/` 의 `OpenStepReport.tsx` 다.
+  - 결제 화면 문구(`CheckoutOpenStepBlock`): `ux.open_to_unlock.04.delivery_method`·`withdrawal_notice`·`anyone_opens_notice`·`consent_label`·`pay_button`. 문구 출처는 `checkout-messages.ts` 다.
+  - 계약 내용 화면 문구(`ContractDeliveryMethod`): `ux.open_to_unlock.05.delivery_method_label`·`delivery_method`.
+  - 약관 새 절(`OpenStepTermsSection`): `ux.open_to_unlock.03.open_terms` 와 문장 `clause_open_start`·`clause_refund_window`·`clause_toc_preview`.
+  - 약관 기존 조항(`OpenStepClauseSentence`): 환불 정책 「리포트가 열리는 때」 `ux.open_to_unlock.03.refund_clause_open_timing`, 「청약철회가 제한되는 경우」 `ux.open_to_unlock.03.refund_clause_withdrawal_limit`, 이용약관 「유료 콘텐츠」 `ux.open_to_unlock.03.terms_clause_content_kind`·`ux.open_to_unlock.03.terms_clause_withdrawal_limit`. 문장 값은 UXDR-0004 2절 표다.
+  - 열기 전 목차 공개(시험 사용 요건): `ux.open_to_unlock.01.toc`·`ux.open_to_unlock.02.toc`.
 
 ## 4. 대조 날짜와 대조한 사람
 
