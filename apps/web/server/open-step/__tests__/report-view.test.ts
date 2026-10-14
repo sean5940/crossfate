@@ -1,10 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createMemoryPurchaseStore, type MemoryPurchaseStore } from "@/server/purchases/memory-purchase-store";
+import type { PurchaseRecord } from "@/server/purchases/purchase-store";
 import { CLAIMED_AT, FIRST_OPEN_AT, REFUNDED_AT, purchaseRecord } from "@/server/purchases/__tests__/support/store-fixtures";
 
 import * as content from "../report-content";
-import type { ReportContent } from "../report-content";
+import type { MatchPaidItems, ReportContent } from "../report-content";
 import { getReportView, viewKindOf } from "../report-view";
 
 // 리포트 원천은 이 홀더가 든 리포트를 그대로 돌려준다. 비워 두면 원천에 리포트가 없는 상태다.
@@ -39,6 +40,20 @@ function reportWithBodies(): ReportContent {
       { title: "10~19세", body: SECOND_BODY },
     ],
   };
+}
+
+const MATCH_SUBJECT = "match-1";
+const MATCH_ITEMS: MatchPaidItems = {
+  score: 66,
+  cards: [
+    { kind: "strength", text: "서로의 속도를 기다려 줍니다" },
+    { kind: "friction", text: "쉬는 방식이 달라 부딪힙니다" },
+  ],
+  advice: "먼저 말을 꺼내 보세요\n답을 서두르지 마세요",
+};
+
+function matchPurchase(overrides: Partial<PurchaseRecord> = {}): PurchaseRecord {
+  return purchaseRecord({ product: "match-deep", subjectId: MATCH_SUBJECT, ...overrides });
 }
 
 afterEach(() => {
@@ -142,5 +157,80 @@ describe("리포트 영역 읽기", () => {
     fail(store, failure);
 
     await expect(getReportView("luck-deep", "subject-1", { store })).rejects.toBe(failure);
+  });
+});
+
+describe("리포트 영역의 궁합 유료 항목", () => {
+  // 아래 두 시험의 "읽지 않는다"는 단언은 이 시험이 양성 대조다. 같은 궁합 구매에 열람 시각이 있으면 한 번 읽는다.
+  it("열람 시각이 있는 궁합 구매는 궁합 유료 항목을 담아 돌려주고 그 궁합 id 로 한 번 읽는다", async () => {
+    source.report = reportWithBodies();
+    const store = createMemoryPurchaseStore([matchPurchase({ openedAt: FIRST_OPEN_AT })]);
+    const readItems = vi.spyOn(content, "loadMatchPaidItems").mockResolvedValue(MATCH_ITEMS);
+
+    const view = await getReportView("match-deep", MATCH_SUBJECT, { store });
+
+    expect(view).toStrictEqual({
+      kind: "opened",
+      product: "match-deep",
+      subjectId: MATCH_SUBJECT,
+      title: "열 해 구간 리포트",
+      sections: [
+        { title: "0~9세", body: FIRST_BODY },
+        { title: "10~19세", body: SECOND_BODY },
+      ],
+      paidItems: MATCH_ITEMS,
+    });
+    expect(readItems).toHaveBeenCalledTimes(1);
+    expect(readItems).toHaveBeenCalledWith(MATCH_SUBJECT);
+  });
+
+  // 읽기가 항목을 줘도 궁합이 아닌 상품에는 싣지 않는다. 항목을 주는 대체를 걸어 두고 null 인지 본다.
+  it("열람 시각이 있는 운세 구매는 paidItems 가 null 이고 궁합 유료 항목을 읽지 않는다", async () => {
+    source.report = reportWithBodies();
+    const store = createMemoryPurchaseStore([purchaseRecord({ openedAt: FIRST_OPEN_AT })]);
+    const readItems = vi.spyOn(content, "loadMatchPaidItems").mockResolvedValue(MATCH_ITEMS);
+
+    const view = await getReportView("luck-deep", "subject-1", { store });
+
+    expect(view).toMatchObject({ kind: "opened", paidItems: null });
+    expect(readItems).not.toHaveBeenCalled();
+  });
+
+  it("열기 전 궁합 구매는 paidItems 칸 없이 제목과 목차만 돌려주고 궁합 유료 항목을 읽지 않는다", async () => {
+    source.report = reportWithBodies();
+    const store = createMemoryPurchaseStore([matchPurchase()]);
+    const readItems = vi.spyOn(content, "loadMatchPaidItems").mockResolvedValue(MATCH_ITEMS);
+
+    const view = await getReportView("match-deep", MATCH_SUBJECT, { store });
+
+    expect(view).toStrictEqual({
+      kind: "pre_open",
+      product: "match-deep",
+      subjectId: MATCH_SUBJECT,
+      title: "열 해 구간 리포트",
+      toc: ["0~9세", "10~19세"],
+    });
+    expect(readItems).not.toHaveBeenCalled();
+  });
+
+  // 읽기가 null 을 주면(궁합이나 결과가 없을 때) 빈 항목으로 채우지 않고 null 을 그대로 싣는다. 본문 섹션은 그대로 나간다.
+  it("연 뒤 궁합 유료 항목 읽기가 null 을 주면 paidItems 가 null 인 opened 를 돌려준다", async () => {
+    source.report = reportWithBodies();
+    const store = createMemoryPurchaseStore([matchPurchase({ openedAt: FIRST_OPEN_AT })]);
+    vi.spyOn(content, "loadMatchPaidItems").mockResolvedValue(null);
+
+    const view = await getReportView("match-deep", MATCH_SUBJECT, { store });
+
+    expect(view).toMatchObject({ kind: "opened", paidItems: null });
+  });
+
+  // 읽기가 실패했는데 null 이나 unchanged 로 물러서면 페이지가 항목 없이 그린다. 그래서 오류 그대로 거절돼야 한다.
+  it("궁합 유료 항목 읽기가 실패하면 unchanged 를 돌려주지 않고 그 오류로 거절된다", async () => {
+    const failure = new Error("읽기 실패를 흉내 낸 오류");
+    source.report = reportWithBodies();
+    const store = createMemoryPurchaseStore([matchPurchase({ openedAt: FIRST_OPEN_AT })]);
+    vi.spyOn(content, "loadMatchPaidItems").mockRejectedValue(failure);
+
+    await expect(getReportView("match-deep", MATCH_SUBJECT, { store })).rejects.toBe(failure);
   });
 });
