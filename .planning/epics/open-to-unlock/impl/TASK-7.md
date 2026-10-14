@@ -194,11 +194,11 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
-| 1 | | | | |
-| 2 | | | | |
-| 3 | | | | |
-| 4 | | | | |
-| 5 | | | | |
+| 1 | V1(batch 1 몫) 충족 · widget `test/acceptance/open-to-unlock/terms-section.test.tsx` TC-open-to-unlock-027 통과 1/1(`clauseOpenStart` 에 「단순 변심으로는」 1건 · `clauseRefundWindow` 에 「다음 날을 1일로 세어 7일째」·「23:59:59」 · 「168」 0건). V1 의 TC-061 은 batch 2 몫이라 이번에 안 돌림<br>V2 충족 · widget `test/acceptance/open-to-unlock/refund-policy-page.test.tsx` TC-open-to-unlock-060 통과. 같은 파일의 TC-062 는 batch 3 몫이라 실패가 남는다(`OPEN_STEP_LEGAL_CLAUSE_MESSAGES_KO` 다섯 칸이 빈 문자열이라 UXDR-0004 대조에서 멈춤. batch 표가 예상한 모양)<br>V7 충족 · static 래퍼 `GATE_VERIFY_RESULT=green checks=5 sha=5a1bd3a`(install·test·typecheck·lint·build 다섯 ok. `--- format WARN` 줄 없음)<br>V3·V4·V5·V6 은 batch 3~5 몫이라 이 batch 에서 안 돌림 | skip: export 시그니처·이름·props 변경이 없고 JSON 문장 값 둘만 바뀐다(4a 대상 아님). `.planning` 아래 `graph.json` 없음(Glob 0건)이고 graphify MCP 도 끊겨 있다. 값을 읽는 쪽은 5절 fan-in(Grep) 참고 | 회차 1: 옛 값 두 줄 복원(판별자: `open-step-terms.json` 에서 「단순 변심으로는」 0건 · 「168시간」 1건) → TC-027 실패(`expectTermsMessagesMatchUxdr` 의 `OPEN_STEP_TERMS_MESSAGES_KO` toEqual 이 `clauseOpenStart`·`clauseRefundWindow` 두 칸에서 어긋남)<br>회차 2: 문장 2 는 고치고 문장 1 만 복원(판별자: 「단순 변심으로는」 0건 · 「168」 0건) → TC-027 같은 단언에서 `clauseOpenStart` 한 칸 차이로 실패<br>복원 뒤 판별자: 「단순 변심으로는」 1건 · 「168」 0건 → TC-027 통과 · 래퍼 green | 테스트: 미작성 — 사전 JSON 문장 값 둘만 바꾸고 결함 종류 다섯 중 새로 쓰는 것이 없다. 값 정본 대조는 기존 인수 시험 TC-027·060 이 맡아 새 시험 파일을 만들지 않았다<br>실행한 시험: `terms-section.test.tsx` TC-027 통과 · `refund-policy-page.test.tsx` TC-060 통과 · TC-062 실패(예상. batch 3 몫)<br>테스트 이름: 새로 쓴 제목 0개, 걸린 것 없음<br>케이스 판단: 시나리오 0개 = 케이스 0개, 새 케이스 없음<br>주석 문체: 직역·의인화·자리 0건 (이 batch 가 추가한 주석·테스트 이름 없음. 문장 값은 UXDR-0002 원문) |
+| 2 | V1(batch 2 몫) 충족 · widget `test/acceptance/open-to-unlock/legal-clause-sentence.test.tsx` TC-open-to-unlock-061 통과 1/1(구현 전 같은 파일은 다섯 칸이 빈 문자열이라 `OPEN_STEP_LEGAL_CLAUSE_MESSAGES_KO` toEqual 에서 실패했다. 구현 뒤 다섯 칸 UXDR-0004 대조, `getOpenStepLegalClauseMessages('ko'\|'xx')` 대조, 네 element × (`span`, `as="p"`) 여덟 렌더의 Key 하나·칸 값 하나·옛 문장 부재 모두 통과). 같은 V1 의 batch 1 몫 TC-027 은 회귀 없이 통과<br>V7 충족 · static 래퍼 `GATE_VERIFY_RESULT=green checks=5 sha=c962f3f tree=31e7e7cf60852051c947ebdf977e151f809b10bc`(install·test·typecheck·lint·build 다섯 ok. `--- format WARN` 줄 없음). 페이지가 아직 이 컴포넌트를 부르지 않아 화면은 안 바뀌고 `premium-screens.test.ts` 는 래퍼 test 에서 통과<br>V2~V6 은 batch 1(V2 TC-060)·3~5 몫이라 이 batch 에서 안 돌림 | 4a 대상 아님: export 시그니처(`getOpenStepLegalClauseMessages(locale)`)·이름·props(`OpenStepClauseSentenceProps`)·상수 멤버 변경이 없고 스텁 몸체를 채우기만 했다. 그래도 조회함: `graphify explain <심볼> --graph .planning/graphify-out/graph.json`(기본 경로 `graphify-out/graph.json` 은 없어서 `--graph` 필요). `OpenStepClauseSentence` jsx_uses 1건(TC-061, `page.tsx` 는 batch 3 에서 더함). `getOpenStepLegalClauseMessages` caller 0건이지만 대조군 `LegalPage`(테스트가 부르는 것을 아는 심볼)도 caller 0건이라 그래프가 함수 호출 엣지를 못 잡는다 → 호출 수는 판정 불가. 그래프는 줄 번호가 현재 파일과 달라 구판이다. Grep fan-in 은 정의 2파일 + TC-061 + `ux-copy.ts` 로 4파일(5절 fan-in 과 같다) | 회차 1: `open-step-legal.json` 의 `refundClauseOpenTiming` 「열어보기를 누르는 때 디지털 콘텐츠 제공이」 → 「결제가 끝나면 디지털 콘텐츠 제공이」(판별자: 「결제가 끝나면 디지털 콘텐츠 제공이」 0건 → 1건) → TC-061 실패(`OPEN_STEP_LEGAL_CLAUSE_MESSAGES_KO` toEqual 이 `refundClauseOpenTiming` 한 칸에서 어긋남)<br>회차 2: `refundWindowPhrase` 를 「결제가 확인된 시각부터 168시간(7일) 이내에」 로(판별자: 「168시간」 0건 → 1건) → 같은 toEqual 이 `refundWindowPhrase` 한 칸에서 실패<br>회차 3: `getOpenStepLegalClauseMessages` 의 로캘 대체를 지우고 `DICTIONARY[locale]` 을 그대로 반환(판별자: `legal-clause-messages.ts` 의 `Object.hasOwn` 1건 → 0건. 되돌린 상태 Grep 은 glob 조합 오류로 매칭 0을 낸 탓에 판별력이 없어 복원 뒤 `Object.hasOwn` 1건으로 확인) → TC-061 실패(`getOpenStepLegalClauseMessages('xx')` 가 undefined, `ux-copy.ts` 100행)<br>회차 4: `OpenStepClauseSentence.tsx` 의 `terms_clause_content_kind` 칸 짝을 `termsClauseWithdrawalLimit` 로(판별자: `terms_clause_content_kind: "termsClauseWithdrawalLimit"` 1건) → TC-061 실패(`terms_clause_content_kind` 기본 렌더 문장 단언, 73행)<br>회차 5: `as === "p"` 분기를 `as === "div"` 로(판별자: `as === "p"` 0건) → TC-061 실패(`refund_clause_open_timing as=p` 요소 종류 expected 'SPAN' to be 'P', 72행)<br>복원 뒤 판별자: 「결제가 끝나면 디지털 콘텐츠 제공이」·「168시간」 0건, `as === "p"` 와 `terms_clause_content_kind: "termsClauseContentKind"` 합 2건, `Object.hasOwn` 1건 → TC-061 통과 · 래퍼 green | 테스트: 미작성 — 이 batch 의 판정은 로캘 대체(null·빈값)와 element 별 칸 짝·`span`/`p` 선택(화면 동작)이고 모두 기존 인수 시험 TC-061 이 V1 로 이미 단언한다. 새 시험 파일은 같은 케이스를 반복해 변이를 더 물지 못한다(회차 1~5 가 모두 TC-061 만으로 red 가 되었다)<br>실행한 시험: `legal-clause-sentence.test.tsx` TC-061 통과 · `terms-section.test.tsx` TC-027 통과(회귀 확인)<br>테스트 이름: 새로 쓴 제목 0개, 걸린 것 없음<br>케이스 판단: 시나리오 0개 = 케이스 0개, 새 케이스 없음<br>주석 문체: 직역·의인화·자리 0건 (이 batch 가 쓴 주석 3군데 `legal-clause-messages.ts` 머리, `OpenStepClauseSentence.tsx` 머리·상수 둘을 점검했다. 연결어미 뒤 쉼표 한 곳을 문장 둘로 갈랐다) |
+| 3 | V1(재확인) 충족 · widget `test/acceptance/open-to-unlock/terms-section.test.tsx` TC-open-to-unlock-027 통과 · `test/acceptance/open-to-unlock/legal-clause-sentence.test.tsx` TC-open-to-unlock-061 통과<br>V2 충족 · widget `test/acceptance/open-to-unlock/refund-policy-page.test.tsx` TC-open-to-unlock-060 통과<br>V3 not-yet · widget TC-open-to-unlock-062(`refund-policy-page.test.tsx`)와 TC-open-to-unlock-063(`terms-page.test.tsx`) 실패. 계획이 예상한 red 이고 상류 확인 요청 1 을 기다린다(판정 요약 7번). 첫 실패 단언 원문<br>- TC-062 `refund-policy-page.test.tsx:131` `페이지 전체에 남은 결제 기준 옛 문장: expected [ '리포트는 결제가 끝나는 즉시 열립니다', …(2) ] to deeply equal []` 수신한 세 건은 「리포트는 결제가 끝나는 즉시 열립니다」 「결제가 끝나면 디지털 콘텐츠 제공이 시작된 것으로 봅니다」 「결제가 끝나면 단순 변심에 의한 청약철회가 제한됩니다」<br>- TC-063 `terms-page.test.tsx:96` `페이지 전체에 남은 결제 기준 옛 문장: expected [ …(2) ] to deeply equal []` 수신한 두 건은 「리포트는 결제가 끝나는 즉시 화면에 열리는 디지털 콘텐츠입니다」 「리포트는 결제와 동시에 제공이 시작되므로 단순 변심에 의한 청약철회가 제한됩니다」<br>- 가름: `previous` 때문이고 구현 결함이 아니다. 두 TC 는 `retiredSentencesIn(page)` 에서 처음 멈췄다. 그 앞 단언(UXDR-0004 상수와 Hold 문장 대조 / 옛 문장을 덧붙인 대조군 / Key 요소 수 / 고친 문장 텍스트 / open_terms 앞·밖 / 조항 제목 / 타 Key 부재)은 통과했다. 옛 문장 다섯은 `KR.ko.json` 136·137행(이용약관 previous)과 660·666행(환불 정책 previous)에만 남고 지금 판(8~102행·598~648행)에는 Grep 0건이다. 다음 줄 `timingSentenceFailures` 단언에는 닿지 못했다. 접힘 밖 판정은 batch 4 시험이 보인다<br>V4(batch 3 몫) 충족 · integration `apps/web/lib/__tests__/legalPageClauseSentences.test.ts` 11건 · 고친 `legalPageRefundSection.test.ts` 4건 · 고친 `legal.test.ts` 52건 · 안 고친 `previousVersions.test.ts` 모두 래퍼 test 에서 통과. V4 의 기대값 변경 줄 목록(static)은 batch 5 몫<br>- 기대값 변경 줄과 근거: `legalPageRefundSection.test.ts` 54행 옛 문장 `toContain` 삭제 = UXDR-0004 표 행 1(리포트가 열리는 때의 옛 문장은 고치는 문장). 55~58행 문단 대조를 자리 표시를 푼 조각 단위로 = UXDR-0004 2절(문장은 `OpenStepClauseSentence` 가 맡고 문단의 나머지 글자는 그대로). 73~81행 이용약관 행을 따로 떼어 `ux.open_to_unlock.03` 부재 대신 `terms_clause_content_kind`·`terms_clause_withdrawal_limit` Key 둘만 선다고 단언 = UXDR-0004 2절·UX-open-to-unlock-03 terms(이용약관에는 새 절을 겹치지 않고 「유료 콘텐츠」 두 문장만 고친다). 개인정보처리방침 행의 단언은 그대로. `legal.test.ts` 62~65행 지금 판 문단에 한해 자리 표시 이름 넷 허용 = UXDR-0004 2절(고친 문장을 사전 문단에서 풀기 위한 표시). 이전 판은 `{email}`·`{prices}` 만 허용(단언 그대로). 새 절 문장 1·2 는 시험이 사전에서 읽어 기대값 파일 변경 없음. 바뀐 줄에 걸린 제목 셋도 고쳤다<br>- `KR.ko.json`: `git diff -U0 -- apps/web/i18n/legal/KR.ko.json` 이 4 hunk(35·38·601·607행, 4줄 추가 4줄 삭제)이고 `previous` 블록·`updatedAt`·다른 줄은 0줄이다<br>V7 충족 · static 래퍼 `GATE_VERIFY_RESULT=green checks=5 sha=7687af2 tree=a8c5c19cd7de873fdaef88ceee09a58a9e651ddf tests=unset`(install·test·typecheck·lint·build 다섯 ok. `--- format WARN` 줄 없음)<br>전체 인수 명령 `corepack pnpm test test/acceptance integration_test/acceptance` 는 29건 실패다. 출력이 길어 도구가 중간을 잘라서 widget 파일 13개(`vitest run test.tsx`)와 통합 파일(`vitest run integration_test/acceptance`)을 따로 돌려 합쳤다(13+16=29). TASK-7 몫은 TC-027·060·061 통과 / TC-062·063 실패(위). 다른 task 몫 실패 27건은 약관 페이지와 무관하다: widget 005·006·008·013·047·049·050·051·052·053·059 / 통합 001·002·011·012·016·017·021·022·023·035·044·045·046·048·054·055. 그 밖에 통과한 TC 는 004·010·014·018·019·020·036·037·038·040·041·043 과 TC 번호 없는 env·support·backfill·refund-after-open·consent-record 파일들이다<br>V5·V6 은 batch 5 몫이라 이 batch 에서 안 돌림 | 4a 대상 아님: export 시그니처·이름·props 변경 없음(`LegalPage` 기본 export 의 시그니처는 그대로이고 새 `renderParagraph`·`CLAUSE_ELEMENT`·`CLAUSE_PLACEHOLDER` 는 파일 안 심볼). 그래도 조회함: `graphify explain LegalPage --graph .planning/graphify-out/graph.json` → 연결 3개(instance_of 둘 · contains 하나)이고 호출 caller 0건. `LegalPage` 는 테스트가 부르는 심볼인데도 0건이라 그래프가 함수 호출 엣지를 못 잡는다 → 호출 수는 판정 불가(그래프에는 L32 로 적혀 구판). Grep fan-in: `LegalPage` 모듈을 가져오는 파일은 `refund-policy-page.tsx`·`premium-screens.test.ts`·`legalPageRefundSection.test.ts`·새 `legalPageClauseSentences.test.ts` 4개로 5 이하(`guarded-routes.ts` 는 주석 언급뿐) | 변이는 `page.tsx` 를 Edit 로 잠깐 바꾸고 새 시험 파일만 `corepack pnpm exec vitest run` 으로 돌린 뒤 복구했다<br>회차 1: 문단 그리기를 옛 `<p>` 한 줄로 되돌림(판별자: `renderParagraph(p, clauseMessages)` Grep 1건 → 0건) → 3건 실패(「고친 네 문단」 `expected [ '{refundClauseOpenTiming}' ] to deeply equal [ Array(1) ]` · 환불 정책과 이용약관의 「자리 표시를 모두 풀어」 `expected [] to deeply equal [ [ 'p', …(2) ], … ]`)<br>회차 2: `termsClauseContentKind` 를 `terms_clause_withdrawal_limit` 에 짝지음(판별자: `termsClauseContentKind: "terms_clause_content_kind"` 1건 → 0건) → 2건 실패(「고친 네 문단」 이용약관 둘째 문단 문장 어긋남 · 이용약관 「자리 표시를 모두 풀어」 Key 짝 어긋남)<br>회차 3: 문장 하나뿐인 문단 분기 조건을 `pieces.length === 3` → `=== 4`(판별자: 1건 → 0건) → 환불 정책 「자리 표시를 모두 풀어」 1건 실패(`'p'` 기대 대 `'span'` 수신)<br>회차 4: 문장 옆 글자 조각을 버림(`: piece,` → `: null,` 판별자: `messages={messages} /> : piece,` 1건 → 0건) → 「고친 네 문단」 1건 실패(기대 `…제한됩니다.(전자상거래법 제17조 제2항 제5호).` 수신 `…제한됩니다.`)<br>회차 5: 문단 순서를 뒤집음(판별자: `.reverse()` 0건 → 1건) → 5건 실패. 개인정보처리방침의 「고친 문단 밖의 문단」 은 이 변이에서만 실패하고 조항 제목·문단 수 시험은 통과 → 순서는 이 케이스가 소유<br>회차 6: 모든 조항 끝에 문단 하나를 덧붙임(판별자: `덧붙인 문단` 0건 → 1건) → 조항 제목·문단 수 3건과 「고친 네 문단」 실패 / 「고친 문단 밖의 문단」 3건은 통과 → 개수는 조항 제목·문단 수 케이스가 소유<br>회차 7: 열어보기 절 조건을 `doc.slug === "no-such-slug"` 로(판별자: `doc.slug === REFUND_SLUG` 1건 → 0건) → 「열어보기 절 문장 2」 1건 실패(`expected '' to contain '결제가 확인된 날의 다음 날을 …'`)<br>복원 뒤 판별자: `renderParagraph(p, clauseMessages)`·`termsClauseContentKind: "terms_clause_content_kind"`·`pieces.length === 3`·`messages={messages} /> : piece,` 각 1건 / `.reverse()`·`덧붙인 문단`·`no-such-slug` 각 0건 → 새 시험 11건 통과 · 래퍼 green | 테스트: `apps/web/lib/__tests__/legalPageClauseSentences.test.ts`(신규) ← V4 — 케이스 5개 / 경계값 0·단위 변환 1·판정 순서 0·null 빈값 0·화면 동작 4(단위 변환은 새 절 문장 2 의 기간 구절이 시간 단위에서 날 단위로 바뀐 것)<br>고친 기존 시험: `legalPageRefundSection.test.ts`·`legal.test.ts`(위 V4 칸의 기대값 변경 줄)<br>테스트 이름: 제목 새 5개와 고친 기존 3개 대조. 「고친 네 문단은 UXDR-0004 문장에 문단에 남긴 글자를 이어 그린다」 → 「고친 네 문단은 UXDR-0004 문장 뒤에 원래 있던 나머지 글자를 이어 그린다」(연결이 어색함). 「화면은 고친 문장을 Key 하나씩으로 그리고 자리 표시 이름을 글자로 남기지 않는다」 → 「화면은 자리 표시를 모두 풀어 고친 문장을 자기 Key 로 그린다」(결과 둘이 한 제목에 있음). 「환불 정책 화면은 … 고친 문장 자리에는 사전의 문장을 넣는다」 → 「… 고친 문장은 사전에서 풀어 넣는다」(`자리` 를 추상 명사로 씀)<br>케이스 판단: 시나리오 5개 = 케이스 5개(`it.each` 는 입력만 다르고 결과가 같아 한 시나리오), 모두 V4·결함 종류 대응. 케이스마다 회차 2~7 에서 그 케이스만 잡는 변이가 있어 지울 수 없음을 확인했다. 구현 뼈대의 「환불 정책 렌더에 Key 한 번씩 단언을 `legalPageRefundSection.test.ts` 에 더한다」 한 줄은 새 시험의 Key 케이스와 같은 단언이라 옛 파일에는 더하지 않았다<br>협력자 1개(`next/headers`)라 상한 3 미만이고 `모킹:` 줄은 없다<br>주석 문체: 직역·의인화·자리 0건 (`page.tsx` 주석 셋 · `legal.test.ts` 주석 셋 · `legalPageRefundSection.test.ts` 주석 둘 · 새 시험 주석 여섯을 점검했다. `자리 표시` 는 이 task 가 정한 용어라 남겼다. 새 시험의 `termsWithdrawalLimit` 줄은 UXDR-0004 원문의 연결어미 뒤 쉼표라 `style-exempt` 를 달았다)<br>새 시험 파일은 비공백 120줄이라 200줄을 넘지 않아 batch 4 로 넘긴 케이스는 없다 |
+| 4 | V3(batch 4 몫) not-yet · integration `apps/web/lib/__tests__/legalPageClauseSentences.test.ts` 새 `it`(`it.each` 로 이용약관·환불 정책 둘, 파일 13건 모두 통과). `<details` 앞 마크업에서 옛 다섯 문장 0건 · `/168\s*시간/` 0건 · 때를 적은 조각이 모두 「열어보기」 를 담거나 Hold 문장임. 같은 `it` 의 대조군(「결제가 끝나면 디지털 콘텐츠 제공이 시작된 것으로 봅니다」 와 「결제가 확인된 시각부터 168시간(7일) 이내에」 를 붙인 마크업)이 먼저 `옛 문장:`·`168시간:`·`열어보기 기준 아님:` 세 판정을 받는다<br>- 이 시험은 접힘 안 `previous` 에 옛 문장이 남은 채로 통과한다(`KR.ko.json` 136·137·660·666행 Grep 5건, 지금 판 범위 0건). 그래서 TC-062·063 의 red 는 `previous` 때문이고 지금 판 때문이 아니라는 근거다<br>- 인수 TC 두 개는 이 batch 에서도 batch 3 과 같은 줄에서 실패한다. TC-062 `refund-policy-page.test.tsx:131` `페이지 전체에 남은 결제 기준 옛 문장: expected [ '리포트는 결제가 끝나는 즉시 열립니다', …(2) ] to deeply equal []` 수신 세 건. TC-063 `terms-page.test.tsx:96` 같은 단언에 수신 두 건. 두 TC 는 그 뒤 `timingSentenceFailures` 줄(132행·98행)에 닿지 못해서 접힘 밖 때 문장 판정은 새 `it` 이 대신 본다. satisfied 는 not-yet(상류 확인 요청 1 대기)<br>V4(batch 4 몫) 충족 · integration 같은 새 시험 파일이 래퍼 test 에서 통과<br>V7 충족 · static 래퍼 `GATE_VERIFY_RESULT=green checks=5 sha=8351e19 tree=f10e9e8e3df95accfafb977dfe2035b37b8cc59b tests=unset`(install·test·typecheck·lint·build 다섯 ok. `--- format WARN` 줄 없음)<br>V1·V2 는 batch 1~3 몫, V5·V6 은 batch 5 몫이라 이 batch 에서 안 돌림 | 4a 대상 아님: 시험 파일 하나만 바꾸고 export 시그니처·이름·props·상수 변경이 없다. graphify skip 사유: 공용 심볼 변경이 없다 | 시험 파일은 그대로 두고 데이터 파일을 Edit 로 잠깐 바꿔 새 시험 파일만 `corepack pnpm exec vitest run` 으로 돌린 뒤 복구했다<br>회차 1: `KR.ko.json` 35행 `{termsClauseContentKind}` → 옛 문장 「리포트는 결제가 끝나는 즉시 화면에 열리는 디지털 콘텐츠입니다.」(판별자: 이 문장 `"…입니다. 같` 1건 → 2건, previous 136행 포함) → 새 `it` 이용약관 1건 실패(`옛 문장: 리포트는 결제가 끝나는 즉시 화면에 열리는 디지털 콘텐츠입니다`, 대조군은 통과). batch 3 시험 2건도 같이 실패<br>회차 2: 같은 35행 끝에 「문의는 결제 후 168시간 안에 받습니다.」 추가(판별자: `168\s*시간` 0건 → 1건) → 새 `it` 이용약관 1건 실패(`168시간: 문의는 결제 후 168시간 안에 받습니다.`). batch 3 시험 1건도 같이 실패<br>회차 3: `KR.ko.json` 607행 끝에 「구매 후에는 단순 변심에 의한 청약철회가 제한됩니다.」 추가(판별자: 이 문장 0건 → 1건) → 새 `it` 환불 정책 1건 실패(`열어보기 기준 아님: 구매 후에는 …`). batch 3 시험 1건도 같이 실패<br>회차 4: `open-step-terms.json` 4행 `clauseOpenStart` 의 「열어보기를 누르는 때」 → 「구매하는 때」(판별자: `열어보기를 누르는 때 디지털 콘텐츠 제공이` 1건 → 0건, `구매하는 때` 0건 → 1건) → 새 `it` 환불 정책 1건만 실패(`열어보기 기준 아님: 유료 리포트는 구매하는 때 디지털 콘텐츠 제공이 시작되며, …`). 기존 12건은 모두 통과했다. 열어보기 절 문장 1 을 지키는 시험이 이 파일에는 이 `it` 뿐이라는 증거다<br>복원 뒤 판별자: 회차 1·2·3 의 문장 0건(`KR.ko.json` 옛 문장 Grep 은 136·137·660·666행 5건만), 회차 4 `열어보기를 누르는 때 디지털 콘텐츠 제공이` 1건 · `구매하는 때` 0건 → 새 시험 파일 13건 통과 · 래퍼 green · `git diff --stat` 은 이 batch 의 시험 파일과 구현 문서 둘뿐 | 테스트: `apps/web/lib/__tests__/legalPageClauseSentences.test.ts`(수정) ← V3·V4 — 케이스 1개(`it.each` 입력 둘) / 경계값 0·단위 변환 0·판정 순서 0·null 빈값 0·화면 동작 1(렌더한 페이지 문구의 판정이라 다섯 종류 중 화면 동작에 가장 가깝다)<br>실행한 시험: 새 시험 파일 13건 통과 · 인수 TC-062·063 는 batch 3 과 같은 줄에서 실패(위)<br>테스트 이름: 제목 2개 대조(describe 「약관 페이지의 이전 판 접힘 앞 본문」, it 「%s 화면은 접힘 앞 본문에 결제 기준 옛 문장과 168시간과 열어보기 없는 때 문장이 모두 0건이다」), 걸린 것 없음<br>케이스 판단: 시나리오 1개 = 케이스 1개(입력만 다르고 결과가 같은 두 페이지는 한 시나리오). 결과는 「접힘 앞 본문에 결제 기준 결함 0건」 하나이고 옛 문장·168시간·열어보기 없는 때 문장은 그 결함의 세 종류라 나누지 않았다. 대조군은 같은 `it` 의 전제라 케이스로 세지 않는다. 회차 4 가 이 케이스만 잡으므로 지울 수 없다<br>협력자 1개(`next/headers`, 파일 머리의 기존 모킹)라 상한 3 미만이고 `모킹:` 줄은 없다<br>판정 패턴 셋·Hold 문장 셋은 `integration_test/acceptance/open-to-unlock/support/{phrases,legal-checks}.ts` 에서 옮겨 적고 출처 주석을 달았다(A5). 인수 지원 모듈은 가져오지 않았다. `OPEN_STEP_RETIRED_LEGAL_SENTENCES_KO` 는 약관 파일 안 모듈에서 가져왔다. 결제 기준 표현 패턴(`/결제가 끝나/` 등)은 인수 판정과 같게 하려고 함께 옮겼다<br>주석 문체: 직역·의인화·자리 0건 (새 주석 일곱 군데와 제목 둘을 점검했다. 「판정이 잡는다」 꼴을 「판정에 걸린다」 로, 「단언이 밝힌다」 꼴을 「단언에서 확인한다」 로 고쳤다) |
+| 5 | V4(batch 5 몫) 충족 · static `git diff a05dd6f HEAD -- '*.test.*'`·`git diff a05dd6f HEAD -- apps/web/i18n/legal/KR.ko.json`·`git diff --stat a05dd6f HEAD -- test/acceptance integration_test/acceptance`. 기대값 변경 줄과 UXDR-0002·0004 근거는 Notes 「batch 5 확인 결과」 1번 표. `KR.ko.json` 은 4 hunk(35·38·601·607행, 4줄 추가 4줄 삭제)이고 `previous`(104~202·339~589·651~702행)·`updatedAt`·개인정보처리방침(208~590행) 줄이 0이다. 인수 시험 diff 는 0줄<br>V5 static 충족 · `Grep`(`-o`·`-n`)으로 `KR.ko.json` 에서 검색어 8개를 센 결과가 Notes 2번 표. 지금 판에는 옛 다섯 문장·「결제와 동시에」·「168」이 0건이고 「결제가 끝나」 는 Hold 둘(37·630행)뿐이다. `previous` 에는 옛 다섯 문장이 모두 남아 있다(136·137·660·666행). `open-step-terms.json`·`open-step-legal.json` 은 검색어 8개 모두 0건<br>V5 device not-yet · 대기 — device (PR 본문에 적을 두 URL·검색어 목록·캡처 칸 `찍기 전`·사람 확인 칸 `미확인`. 무인 워커라 dev 서버를 띄워 캡처하지 못했다)<br>V6 not-yet(blocked) · static (가) 충족: 커밋 다섯 가운데 구현 문서 커밋 `5a1bd3a` 만 `.planning` 경로이고 `c962f3f`·`7687af2`·`8351e19`·`34c82c5` 는 약관 파일 안에만 있다. (나) 조회 완료: R 후보 `31a9f70` 위 경로 한정 log 가 7커밋을 내고 그 가운데 `e8c6ff2`·`d3bc5bd`·`5bdf20d` 3개가 약관 밖 파일을 함께 바꿨다(계획 단계 조회와 같은 3개). 이 PR 의 `c962f3f`·`7687af2`·`8351e19` 는 약관 파일 안에만 있다. P2' 를 만들지 않았고 (다)(라) 는 미실행(P2' 못 만듦). 상류 확인 요청 8 대기<br>V7 충족 · static 래퍼 `GATE_VERIFY_RESULT=green checks=5 sha=34c82c5 tree=9d7917c74eb80487dfc81331aec2e2d17a96a018 tests=unset`(install·test·typecheck·lint·build 다섯 ok. `--- format WARN` 줄 없음)과 `Grep` 세 경로 줄별 처리표(Notes 5번 표). 지금 판에 남은 때 표현은 Hold 둘(37·630행)과 판정용 상수(`legal-clause-messages.ts`)뿐이고 나머지는 `previous` 블록이다<br>V3 재확인 not-yet · widget `test/acceptance/open-to-unlock/refund-policy-page.test.tsx` TC-062(131행)와 `test/acceptance/open-to-unlock/terms-page.test.tsx` TC-063(96행)이 batch 3·4 와 같은 줄에서 실패한다. 첫 실패 단언 원문은 Notes 6번. `previous` 때문이고 상류 확인 요청 1 을 기다린다<br>V1·V2 재확인 충족 · 전체 인수 명령과 이 task 의 TC 파일 넷을 다시 돌려 TC-027·060·061 통과를 확인했다 | skip: 이 batch 는 코드·시험·사전 파일을 바꾸지 않고 구현 문서 한 개만 고친다(4a 대상 아님) | 해당 없음 — 코드·시험·사전 변경이 0이라 되돌려 볼 판정이 없다. 대신 `Grep` 의 판별력을 대조로 확인했다: 대괄호가 든 경로 `apps/web/app/[locale]/legal` 에 `OpenStepClauseSentence` 를 부르면 `page.tsx` 5건이 나와 경로를 읽는다(그 경로의 V7 0건은 읽고 센 결과). `open-step-*.json` glob 은 `열어보기` 로 두 파일을 모두 읽었다(`open-step-legal.json` 4줄·`open-step-terms.json` 4줄). `KR.ko.json` 은 같은 검색어가 `previous` 줄에서는 걸려서 0건이 아님을 보인다 | 테스트: 미작성 — 이 batch 는 코드·시험을 바꾸지 않는 확인 단계라 결함 종류 다섯 중 새로 쓰는 것이 없다<br>실행한 시험: 래퍼 test(`--exclude '**/acceptance/**'`) 통과 · `terms-section.test.tsx` TC-027 통과 · `legal-clause-sentence.test.tsx` TC-061 통과 · `refund-policy-page.test.tsx` TC-060 통과 TC-062 실패 · `terms-page.test.tsx` TC-063 실패<br>전체 인수 명령 `corepack pnpm test test/acceptance integration_test/acceptance`: 실패 29건(출력의 `[n/29]` 표기). 건수가 batch 3 행의 기록(13+16=29, TASK-7 몫 2건과 다른 task 몫 27건)과 같다. 출력이 중간에서 잘려 이 task 의 TC 파일 넷을 따로 다시 돌렸다<br>테스트 이름: 새로 쓴 제목 0개, 걸린 것 없음<br>케이스 판단: 시나리오 0개 = 케이스 0개, 새 케이스 없음<br>주석 문체: 직역·의인화·자리 0건 (이 batch 가 추가한 주석·테스트 이름 없음) |
 
 ## N. Notes
 
@@ -275,3 +275,163 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 **커밋 메시지 제안.** Batch 1 `feat: 약관 절 문장 1·2 를 열어보기 기준 문구로 고침`, Batch 2 `feat: 약관 기존 조항 문장 사전과 문장 컴포넌트를 채움`, Batch 3 `feat: 환불 정책·이용약관 기존 조항 문장 넷을 열어보기 기준으로 고침`, Batch 4 `test: 이전 판 접힘 밖 현재 판의 결제 기준 문장 부재를 시험함`. 끝에 시스템이 정한 공저자 줄을 붙인다.
 
 **게이트 매핑 검사.** `python3 ~/.ai-config/scripts/verify_gate_mapping.py open-to-unlock TASK-7` 는 이 세션의 Bash 권한 거절로 돌리지 못했다. 첫 판 문서(git 기록)는 같은 스크립트가 task 의 V 줄 꼴(`- [ ] V1 [widget]: …`)을 읽지 못해 `GATE_MAPPING=skipped` 로 끝났다고 적었다. 판정을 안 한 결과라 통과로 세지 않고 손으로 확인했다. V1~V7 이 4절 표에 모두 있고 게이트 칸 값이 widget·integration·static·device 뿐이다. V5 는 `device` 행을 두고 PR 본문 확인 표를 기록 자리로 적었다(task V5 가 정한 자리). `device` 만 받는 부분은 「남은 위험」 에 올렸다. 오케스트레이터가 가능하면 한 번 돌려 본다.
+
+### batch 5 확인 결과
+
+기준은 cut base `a05dd6f` 와 HEAD `34c82c5` 이고 2026-10-14 에 돌렸다. 이 batch 가 고친 파일은 이 구현 문서 한 개뿐이다. 위 「V7 사전표」 는 계획 단계 기록이라 그대로 두었다. 실제 줄 번호로 다시 센 표는 5번에 있다. 확인 중 새 결함은 나오지 않았다. 미충족은 V3(TC-062·063)와 V6 (나)~(라) 둘이다. 둘 다 판정 요약 6·7번이 예측한 상류 대기 항목이다.
+
+**1. V4 (static) 시험 기대값 변경 줄과 UXDR-0002·0004 근거**
+
+`git diff a05dd6f HEAD -- '*.test.*'` 가 시험 파일 3개를 낸다(수정 2·신규 1). `previousVersions.test.ts` 는 목록에 없다. `git diff --stat a05dd6f HEAD -- test/acceptance integration_test/acceptance` 는 출력이 없어서 인수 시험 diff 는 0줄이다.
+
+| 파일·줄 (HEAD 줄, 괄호는 base 줄) | 바뀐 것 | 근거 |
+|---|---|---|
+| `legalPageRefundSection.test.ts` 4·38~45 (신규 줄) | `paragraphPieces` 도우미와 import 한 줄. 문단의 자리 표시 넷을 `getOpenStepLegalClauseMessages("ko")` 값으로 풀어 글자 조각으로 나눈다 | UXDR-0004 2절: 고친 문장은 `OpenStepClauseSentence` 가 맡고 문단의 나머지 글자는 그대로다 |
+| 같은 파일 (54) 삭제 | `expect(html).toContain("결제가 끝나면 디지털 콘텐츠 제공이 시작된 것으로 봅니다.")` 를 없앰 | UXDR-0004 표 행 1: 이 문장은 「리포트가 열리는 때」 에서 고치는 옛 문장이다 |
+| 같은 파일 60·64~67 (50·55~58) | 제목을 「…같은 순서로 그리고 고친 문장은 사전에서 풀어 넣는다」 로 바꾸고 문단 목록을 `s.paragraphs` 에서 `s.paragraphs.flatMap(paragraphPieces)` 로 바꿈 | UXDR-0004 2절 (위와 같음) |
+| 같은 파일 82~88 (73~81) | 이용약관·개인정보처리방침 `it.each` 를 둘로 나눔. 이용약관은 `ux.open_to_unlock.03` 부재 대신 Key `terms_clause_content_kind`·`terms_clause_withdrawal_limit` 둘만 선다는 단언과 새 절 제목 부재 단언 | UXDR-0004 2절·UX-open-to-unlock-03 `terms`: 이용약관에는 새 절을 겹치지 않고 「유료 콘텐츠」 두 문장만 고친다 |
+| 같은 파일 90~95 | 개인정보처리방침 단언 두 줄 | 기대값 변경 없음(base 와 같은 단언이고 분리만 함) |
+| `legal.test.ts` 47~59 (신규 줄) | 상수 `FILLED_HOLES`(email·prices)와 `CLAUSE_HOLES`(자리 표시 이름 넷) | UXDR-0004 2절: 고친 문장을 사전 문단에서 풀기 위한 표시 |
+| 같은 파일 72~85 (58~64) | 자리 표시 검사 루프를 지금 판과 이전 판으로 나눔. 지금 판은 `FILLED_HOLES` 와 `CLAUSE_HOLES` 를 허용하고 이전 판은 `FILLED_HOLES`(email·prices)만 허용 | UXDR-0004 2절. 이전 판 허용 이름은 base 와 같아서 이전 판 기대값은 안 바뀐다 |
+| `legalPageClauseSentences.test.ts` 16~24 (신규 파일) | `SENTENCE` 넷: 환불 정책 둘과 이용약관 둘의 고친 문장 | UXDR-0004 표 「고친 문장」 칸 글자 그대로. TC-061 이 사전과 UXDR-0004 의 일치를 통과로 보인다 |
+| 같은 파일 27~43 | `BEFORE`: 이 PR 전 조항 제목과 조항별 문단 수 | UXDR 값이 아니라 `git show a05dd6f:apps/web/i18n/legal/KR.ko.json` 에서 옮긴 기준선이다. task V4 (1) 의 「이 PR 전과 같다」 를 글자로 고정한다 |
+| 같은 파일 138 | 새 절 문장 2 의 구절 「결제가 확인된 날의 다음 날을 1일로 세어 7일째 되는 날이 끝날 때(한국 시각 23:59:59)까지」 | UXDR-0002 약관 문장 2 (날 단위 기간). TC-027 이 사전과 UXDR-0002 의 일치를 통과로 보인다 |
+| 같은 파일 146~158·192~ | `TIMING_PATTERNS`·`PAYMENT_PATTERNS`·`HOLD_SENTENCES` 와 batch 4 의 접힘 앞 본문 판정(옛 문장·168시간·열어보기 없는 때 문장 0건) | UXDR-0004 2절: 제공 시작·청약철회 제한의 때는 열어보기 기준이어야 한다. 값은 인수 지원 `phrases.ts`·`legal-checks.ts` 에서 옮겼다(AC-open-to-unlock-041) |
+
+`git diff a05dd6f HEAD -- apps/web/i18n/legal/KR.ko.json` 은 4 hunk 이고 4줄 추가 4줄 삭제다. 바뀐 줄은 전부 지금 판이다. 줄 수가 같아서 base 와 HEAD 의 줄 번호가 같다.
+
+| 줄 | 문서·절 | 바뀐 것 |
+|---|---|---|
+| 35 | 이용약관(지금 판 8~102) 「유료 콘텐츠」 둘째 문단 | 앞 문장 「리포트는 결제가 끝나는 즉시 화면에 열리는 디지털 콘텐츠입니다.」 를 `{termsClauseContentKind}` 로. 뒤 문장 「같은 내용은 결과 주소에서 언제든 다시 볼 수 있습니다.」 그대로 |
+| 38 | 이용약관(지금 판) 「유료 콘텐츠」 여섯째 문단 | 앞 문장 「리포트는 결제와 동시에 제공이 시작되므로 단순 변심에 의한 청약철회가 제한됩니다.」 를 `{termsClauseWithdrawalLimit}` 로. 뒤 두 문장 그대로 |
+| 601 | 환불 정책(지금 판 597~649) 「리포트가 열리는 때」 | 두 문장을 `{refundClauseOpenTiming}` 하나로 |
+| 607 | 환불 정책(지금 판) 「청약철회가 제한되는 경우」 첫 문단 | 앞 문장을 `{refundClauseWithdrawalLimit}` 로. 법 조항 괄호 꼬리 `(전자상거래법 제17조 제2항 제5호).` 그대로 |
+
+`previous`(이용약관 104~202·개인정보처리방침 339~589·환불 정책 651~702)·`updatedAt`(6·212·595행)·개인정보처리방침(208~590)·`notice`(203~206)의 변경 줄은 0이다.
+
+**2. V5 (static) 검색어별 건수**
+
+문서와 판을 가른 줄 범위다. `Grep` 으로 `"slug"`·`"previous"` 줄을 얻고 `"sections": [` 줄과 그 블록을 닫는 대괄호 줄로 지금 판의 끝을 확인했다.
+
+| 문서 | 문서 범위 | 지금 판(`sections`) | `previous` |
+|---|---|---|---|
+| 이용약관 `terms` | 2~207 | 8~102 | 104~202 (`notice` 203~206) |
+| 개인정보처리방침 `privacy` | 208~590 | 214~337 | 339~589 |
+| 환불 정책 `refund` | 591~703 | 597~649 | 651~702 |
+
+`KR.ko.json` 에서 `Grep`(`-o`·`-n`)으로 검색어마다 센 건수다. 괄호는 걸린 줄 번호다. 개인정보처리방침 범위에는 걸린 줄이 없다.
+
+| 검색어 | 이용약관 지금 판 | 이용약관 `previous` | 환불 정책 지금 판 | 환불 정책 `previous` |
+|---|---|---|---|---|
+| 「리포트는 결제가 끝나는 즉시 열립니다」 | 0 | 0 | 0 | 1 (660) |
+| 「결제가 끝나면 디지털 콘텐츠 제공이 시작된 것으로 봅니다」 | 0 | 0 | 0 | 1 (660) |
+| 「결제가 끝나면 단순 변심에 의한 청약철회가 제한됩니다」 | 0 | 0 | 0 | 1 (666) |
+| 「리포트는 결제가 끝나는 즉시 화면에 열리는 디지털 콘텐츠입니다」 | 0 | 1 (136) | 0 | 0 |
+| 「리포트는 결제와 동시에 제공이 시작되므로 단순 변심에 의한 청약철회가 제한됩니다」 | 0 | 1 (137) | 0 | 0 |
+| 「결제가 끝나」 | 1 (37) | 1 (136) | 1 (630) | 3 (660 두 건과 666) |
+| 「결제와 동시에」 | 0 | 1 (137) | 0 | 0 |
+| 「168」 | 0 | 0 | 0 | 0 |
+
+- 지금 판에 남은 「결제가 끝나」 둘은 때를 적지 않는 Hold 문장이다. 37행은 계약 내용 화면이 나오는 때를 말하고 630행은 거래번호가 있는 계약 내용 화면이 나오는 때를 말한다.
+- `open-step-terms.json`·`open-step-legal.json` 은 검색어 8개(옛 다섯 문장·「결제가 끝나」·「결제와 동시에」·「168」)가 모두 0건이다. 같은 glob 에 「열어보기」 를 부르면 두 파일 모두 4줄씩 걸려서 파일을 읽고 센 0건이다. `apps/web/i18n/legal` 전체 디렉터리의 「168」 도 0건이다(다른 열한 개 판 포함).
+- 브라우저 찾기는 접힘 안 글자도 세므로 사람이 보는 값은 지금 판과 `previous` 를 더한 값이다. 이용약관 페이지 기대는 옛 문장 4번째 1·5번째 1·「결제가 끝나」 2·「결제와 동시에」 1·「168」 0이다. 환불 정책 페이지 기대는 옛 문장 1·2·3번째 각 1·「결제가 끝나」 4·「결제와 동시에」 0·「168」 0이다. 이 건수는 사전만 센 값이고 레이아웃·사업자 표시 같은 다른 화면 요소의 글자는 세지 않았다. 그 부분은 사람이 브라우저에서 확인한다.
+
+PR 본문에 옮길 V5 device 확인 표다. 캡처 칸은 `찍기 전`, 사람 확인 칸은 `미확인`으로 둔다.
+
+| 페이지 | 운영 URL | 로컬 URL | 캡처 | 사람 확인 |
+|---|---|---|---|---|
+| 환불 정책 | `https://crossfate.app/legal/refund` | `http://localhost:3000/legal/refund` | 찍기 전 | 미확인 |
+| 이용약관 | `https://crossfate.app/legal/terms` | `http://localhost:3000/legal/terms` | 찍기 전 | 미확인 |
+
+한국어는 주소에 로캘 접두어가 없다. 브라우저 찾기 검색어는 옛 다섯 문장·「결제가 끝나」·「결제와 동시에」·「168」이다. 운영 배포본 서명(TC-open-to-unlock-028·064)은 배포 순서 2 뒤 사람이 한다.
+
+**3. V6 (가) 커밋별 파일**
+
+`git log --format='%h %s' a05dd6f..HEAD` 가 커밋 다섯을 낸다. 아래는 `git show --name-only --format= <커밋>` 결과다.
+
+| 커밋 | 제목 | 파일 | 판정 |
+|---|---|---|---|
+| `5a1bd3a` | docs: open-to-unlock TASK-7 재계획 판 구현 문서로 바꿈 | `.planning/epics/open-to-unlock/impl/TASK-7.md` | `.planning` 경로. 구현 문서 커밋이라 판정 요약 4번 (가) 대로 예외 |
+| `c962f3f` | feat: 약관 절 문장 1·2 를 열어보기 기준 문구로 고침 | `apps/web/i18n/legal/open-step-terms.json` | 약관 파일 안 |
+| `7687af2` | feat: 약관 기존 조항 문장 사전과 문장 컴포넌트를 채움 | `apps/web/components/open-step/OpenStepClauseSentence.tsx`·`apps/web/components/open-step/legal-clause-messages.ts`·`apps/web/i18n/legal/open-step-legal.json` | 약관 파일 안 |
+| `8351e19` | feat: 환불 정책·이용약관 기존 조항 문장 넷을 열어보기 기준으로 고침 | `apps/web/app/[locale]/legal/[slug]/page.tsx`·`apps/web/i18n/legal/KR.ko.json`·`apps/web/lib/__tests__/legal.test.ts`·`apps/web/lib/__tests__/legalPageClauseSentences.test.ts`·`apps/web/lib/__tests__/legalPageRefundSection.test.ts` | 약관 파일 안(시험 셋은 가정 A1 의 비인수 시험) |
+| `34c82c5` | test: 이전 판 접힘 밖 현재 판의 결제 기준 문장 부재를 시험함 | `apps/web/lib/__tests__/legalPageClauseSentences.test.ts` | 약관 파일 안 |
+
+`git diff --name-only a05dd6f HEAD` 는 열 개다: `.planning/epics/open-to-unlock/impl/TASK-7.md`·`apps/web/app/[locale]/legal/[slug]/page.tsx`·`apps/web/components/open-step/OpenStepClauseSentence.tsx`·`apps/web/components/open-step/legal-clause-messages.ts`·`apps/web/i18n/legal/KR.ko.json`·`apps/web/i18n/legal/open-step-legal.json`·`apps/web/i18n/legal/open-step-terms.json`·`apps/web/lib/__tests__/legal.test.ts`·`apps/web/lib/__tests__/legalPageClauseSentences.test.ts`·`apps/web/lib/__tests__/legalPageRefundSection.test.ts`. 구현 문서 외 아홉 개가 약관 파일 안이다.
+
+batch 5 가 구현 문서를 또 고쳤다. 지금 working tree 의 구현 문서 변경(batch 4·5 행과 이 소절)은 커밋 전이다. 오케스트레이터가 코드 커밋과 섞지 않고 문서만 담은 커밋으로 낸다(판정 요약 4번 (가)).
+
+**4. V6 (나) R 후보 위 경로 한정 log**
+
+R 후보는 `31a9f70`(`git log -1` 결과 `31a9f70 2026-10-12 Merge pull request #61 from sean5940/chore/ftc-listed`)이고 원격 main 머리일 뿐 운영 배포 기록이 아니다. 지시받은 경로 한정 `git log --reverse --no-merges --format='%h %s' 31a9f70..HEAD -- <약관 경로 일곱>` 이 커밋 7개를 냈다.
+
+| 순서 | 커밋 | 제목 | 약관 밖 파일 |
+|---|---|---|---|
+| 1 | `e8c6ff2` | feat: 열어보기 UX Key·상태 전이·문구 스텁을 더함 | `apps/web/components/open-step/`의 `messages.ts`·`open-step-state.ts`·`ux-key.ts` (3개) |
+| 2 | `d3bc5bd` | feat: 열어보기 컴포넌트 tsx 스텁 네 개를 더함 | `.planning/epics/open-to-unlock/impl/TASK-0a.md`·`apps/web/components/open-step/`의 `OpenStepReport.tsx`·`OpenedReport.tsx`·`ReportArea.tsx` (4개) |
+| 3 | `5bdf20d` | feat: 환불 정책 페이지에 열어보기와 환불 절을 더함 | `.planning/epics/open-to-unlock/impl/TASK-7.md` (1개) |
+| 4 | `a1c88c5` | feat: 약관 시험 진입점과 약관 문장 스텁을 더함 | 없음 |
+| 5 | `c962f3f` | feat: 약관 절 문장 1·2 를 열어보기 기준 문구로 고침 | 없음 |
+| 6 | `7687af2` | feat: 약관 기존 조항 문장 사전과 문장 컴포넌트를 채움 | 없음 |
+| 7 | `8351e19` | feat: 환불 정책·이용약관 기존 조항 문장 넷을 열어보기 기준으로 고침 | 없음 |
+
+- 약관 밖 파일을 함께 바꾼 커밋은 `e8c6ff2`·`d3bc5bd`·`5bdf20d` 셋이다. 계획 단계 「V6 사전 조회」 와 같은 셋이다. 이 PR 의 batch 1~3(`c962f3f`·`7687af2`·`8351e19`)은 약관 파일 안에만 있다.
+- 그래서 `git cherry-pick` 을 하지 않았고 P2' 를 만들지 않았다(task 3절 상류 확인 요청 8).
+- 구현 문서 커밋 `5a1bd3a` 와 batch 4 커밋 `34c82c5`(시험 파일 하나만 고침)는 경로 한정 log 가 고르지 않는다. 약관 배포 가지에는 batch 4 의 접힘 앞 본문 시험이 실리지 않는다.
+- (다) `git merge-base --is-ancestor R P2'`·R 대비 diff·CIC-0001 다섯 명령은 미실행(P2' 못 만듦)이다. (라) R sha·P2' sha·얹은 커밋 목록과 순서도 P2' 가 없어 R 후보와 위 표까지만 적는다. 뿌리 R 의 실제 값은 미결 사안 표 3행이 기다린다.
+
+**5. V7 줄별 처리표 (사전표 갱신, `Grep` 패턴 `결제가 끝나|결제와 동시에|168\s*시간`)**
+
+세 경로에 각각 `output_mode: content`(줄 번호 포함)로 불렀다.
+
+| 경로·줄 | 내용 | 처리 | 계획 사전표 대비 |
+|---|---|---|---|
+| `apps/web/i18n/legal/KR.ko.json:37` | 이용약관 지금 판 「결제가 끝나면 계약 내용 화면이 나옵니다…」 | 때를 적지 않는 Hold 문장(계약 내용 화면이 나오는 때) | 같음 |
+| `KR.ko.json:136` | 이용약관 `previous` 「리포트는 결제가 끝나는 즉시 화면에 열리는 디지털 콘텐츠입니다…」 | `previous` 블록이라 상류 확인 요청 1 대기 | 같음 |
+| `KR.ko.json:137` | 이용약관 `previous` 「리포트는 결제와 동시에 제공이 시작되므로…」 | `previous` 블록이라 상류 확인 요청 1 대기 | 같음 |
+| `KR.ko.json:630` | 환불 정책 지금 판 「거래번호는 결제가 끝나면 나오는 계약 내용 화면에 있습니다」 | 때를 적지 않는 Hold 문장(계약 내용 화면이 나오는 때) | 같음 |
+| `KR.ko.json:660` | 환불 정책 `previous` 「리포트는 결제가 끝나는 즉시 열립니다. 결제가 끝나면 디지털 콘텐츠 제공이 시작된 것으로 봅니다.」 (한 줄에 둘) | `previous` 블록이라 상류 확인 요청 1 대기 | 같음 |
+| `KR.ko.json:666` | 환불 정책 `previous` 「결제가 끝나면 단순 변심에 의한 청약철회가 제한됩니다(전자상거래법 제17조 제2항 제5호).」 | `previous` 블록이라 상류 확인 요청 1 대기 | 같음 |
+| `KR.ko.json:35·38·601·607` 과 `open-step-terms.json:5` | 이번 PR 이 고친 줄 | 고침: 지금은 패턴에 안 걸린다(batch 1 은 문장 2, batch 3 은 자리 표시 넷) | 사전표의 「고침」 행. Grep 에서 사라진 것이 확인 방법이다 |
+| `apps/web/components/open-step/legal-clause-messages.ts:29` | 옛 문장 상수 위의 설명 주석 | 판정용 상수 정의(주석) | 사전표는 30~38 로 적었고 실제는 29~37 이다 |
+| `legal-clause-messages.ts:33~37` | `OPEN_STEP_RETIRED_LEGAL_SENTENCES_KO` 옛 다섯 문장 | 판정용 상수 정의(시험이 읽는 데이터라 남는다) | 같음(줄 번호만 1 앞) |
+| `apps/web/app/[locale]/legal` | 0건 (같은 경로에 `OpenStepClauseSentence` 를 부르면 `page.tsx` 5건이 나와 경로를 읽는다) | 해당 없음 | 같음 |
+
+- `apps/web/components/open-step` 의 다른 파일(`OpenStepTermsSection.tsx`·`terms-messages.ts`·`OpenStepClauseSentence.tsx` 등)은 걸린 줄이 0이다.
+- 다른 열한 개 판 JSON(`AE.ar`·`EG.ar`·`HK.zh-hant`·`ID.id`·`JP.ja`·`MY.en`·`PH.en`·`SG.en`·`TH.th`·`TW.zh-hant`·`VN.vi`)은 이 한국어 패턴에 걸린 줄이 0이고 「168」 도 0이다. 판 상태는 `apps/web/lib/legal.ts` 165~176행에서 `KR.ko` 만 `live` 이고 나머지 열한 개는 모두 `draft` 다. 그래서 이 PR 밖이다(미결 사안 표 6행).
+- 보조 검색이다(V7 패턴이 아니다). 영문 대응 표현 `as soon as payment|once payment is|upon payment|payment is complete` 는 `SG.en.json` 5줄과 `MY.en.json` 6줄에 걸린다. 둘 다 `draft` 라 화면에 나가지 않는다. `SG.en.json` 56·277·282행은 「결제가 끝나는 대로 열린다」 에 해당하는 문장이고 142·283행은 같은 뜻이 아니다. `MY.en.json` 은 줄을 읽지 않았다. 켜는 변경에서 그 나라 법으로 새로 쓰는 몫이라 이 PR 은 안 고친다.
+- V7 의 `previous` 6줄은 모두 이 PR 이 건드리지 않는 접힘 안 이전 판이다. 이 PR 의 지금 판에서 때를 적은 표현은 남지 않았다.
+
+**6. 최종 게이트**
+
+래퍼 `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base a05dd6f` 는 install·test·typecheck·lint·build 다섯이 모두 `--- gate ok` 였다. `--- format WARN` 줄과 `GATE_REPEAT_STOP` 줄은 없다. 마지막 줄 원문이다.
+
+`GATE_VERIFY_RESULT=green checks=5 sha=34c82c5 tree=9d7917c74eb80487dfc81331aec2e2d17a96a018 tests=unset`
+
+전체 인수 명령 `corepack pnpm test test/acceptance integration_test/acceptance` 는 종료 코드 1 이고 실패는 29건이다(출력의 `[n/29]` 표기). 출력이 중간에서 잘려 이 task 의 TC 파일 넷을 `corepack pnpm exec vitest run test/acceptance/open-to-unlock/terms-section.test.tsx test/acceptance/open-to-unlock/legal-clause-sentence.test.tsx test/acceptance/open-to-unlock/refund-policy-page.test.tsx test/acceptance/open-to-unlock/terms-page.test.tsx` 로 다시 돌렸다. 파일은 4개 중 2개가 통과했고 시험은 5건 중 3건이 통과했다.
+
+| TC | 파일 | 결과 |
+|---|---|---|
+| TC-open-to-unlock-027 | `terms-section.test.tsx` | 통과 |
+| TC-open-to-unlock-061 | `legal-clause-sentence.test.tsx` | 통과 |
+| TC-open-to-unlock-060 | `refund-policy-page.test.tsx` | 통과 |
+| TC-open-to-unlock-062 | `refund-policy-page.test.tsx:131` | 실패 |
+| TC-open-to-unlock-063 | `terms-page.test.tsx:96` | 실패 |
+
+첫 실패 단언 원문이다.
+
+- TC-062 `refund-policy-page.test.tsx:131` `페이지 전체에 남은 결제 기준 옛 문장: expected [ '리포트는 결제가 끝나는 즉시 열립니다', …(2) ] to deeply equal []`. 수신한 세 건은 「리포트는 결제가 끝나는 즉시 열립니다」 「결제가 끝나면 디지털 콘텐츠 제공이 시작된 것으로 봅니다」 「결제가 끝나면 단순 변심에 의한 청약철회가 제한됩니다」 이다. <!-- style-exempt: 시험 출력 원문 -->
+- TC-063 `terms-page.test.tsx:96` `페이지 전체에 남은 결제 기준 옛 문장: expected [ …(2) ] to deeply equal []`. 수신한 두 건은 「리포트는 결제가 끝나는 즉시 화면에 열리는 디지털 콘텐츠입니다」 「리포트는 결제와 동시에 제공이 시작되므로 단순 변심에 의한 청약철회가 제한됩니다」 이다. <!-- style-exempt: 시험 출력 원문 -->
+- 까닭: 수신한 다섯 문장이 2번 표의 `previous` 줄(660·666·136·137행)과 하나씩 맞고 같은 문장은 지금 판 범위에서 0건이다. 두 TC 는 batch 3·4 와 같은 줄에서 멈추고 그 뒤 `timingSentenceFailures` 줄에는 닿지 못한다. 접힘 앞 본문의 판정은 batch 4 시험이 통과로 보인다. 그래서 「`previous` 때문에만 red」 이고 상류 확인 요청 1 의 답을 기다린다.
+
+이 task 밖 TC 실패 27건은 안 고쳤다. 출력에서 번호가 보인 것은 통합 035·021·022·054·044·023·055·012·017·048·045 와 widget 052·008·013·049 및 `checkout-screen.test.tsx` 한 건이다. 모두 batch 3 행이 적은 목록 안에 있다. 출력이 잘려 나머지 번호는 이번 실행에서 하나씩 확인하지 못했다. 실패 건수 29건은 batch 3 행의 기록(widget 13 + 통합 16)과 같다. base `a05dd6f` 에서 같은 TC 가 실패했는지는 base 를 체크아웃하는 명령이 허용 목록에 없어 직접 확인하지 못했다. 근거는 둘이다.
+
+- `git diff --name-only a05dd6f HEAD` 의 열 개 파일은 모두 약관 파일과 이 구현 문서다. 실패 메시지가 가리키는 모듈(결제 화면 문구·계약 내용 화면 문구·열어보기 안내 문구·환불 기간 판정·궁합 유료 항목 이름표)은 이 PR 이 건드린 파일 목록에 없다.
+- 실패 메시지가 이 PR 밖 스텁의 빈 값이나 미구현 판정을 가리킨다: `OPEN_STEP_CHECKOUT_MESSAGES_KO` 다섯 칸이 빈 문자열이고 `OPEN_STEP_CONTRACT_MESSAGES_KO.deliveryMethod` 와 `OPEN_STEP_MESSAGES_KO.anyoneOpensNotice` 도 빈 문자열이며 환불 기간 판정은 `rejected` 를 내고 궁합 유료 항목 이름표 `strength` 칸도 비어 있다.
+
+**7. 남긴 가정**
+
+- B5-1: 「V7 사전표」 는 계획 단계 기록이라 고치지 않았다. 갱신한 표는 이 소절 5번에 있다. Notes 본문 수정 금지 쪽으로 읽었다.
+- B5-2: 판정 요약 7번의 「`previous` 때문에만 red」 는 위 6번의 일대일 대응으로 확인했다. 다만 `timingSentenceFailures` 줄(TC-062 132행·TC-063 98행)은 두 TC 가 앞 줄에서 멈춰서 이번 실행에서도 닿지 못했다. 그 줄의 통과 여부는 batch 4 시험이 대신 보인 것까지가 근거다.
+- B5-3: V5 건수는 사전 JSON 만 센 값이다. 렌더된 페이지의 다른 요소는 사람이 브라우저 찾기로 확인한다.
+- B5-4: V3 와 V6 가 미충족이라 SKILL 노출 게이트에 따라 `verification_failed` 로 반환한다. 두 건은 새 결함이 아니라 판정 요약 6·7번이 예측한 상류 대기(확인 요청 1·8)다. 배정받은 V4·V5(static)·V7 과 래퍼는 통과했다.
