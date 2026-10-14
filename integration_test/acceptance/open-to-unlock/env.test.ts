@@ -101,6 +101,16 @@ describe("env: 시간대 도우미", () => {
     await expect(run).rejects.toThrow("America/Los_Angels");
     expect(process.env.TZ).toBe("Asia/Seoul");
   });
+
+  it("env: 대소문자만 다른 시간대 이름 america/los_angeles 를 withTimeZone 에 넘기면 던지고 TZ 는 처음 값 Asia/Seoul 그대로다", async () => {
+    process.env.TZ = "Asia/Seoul";
+
+    const run = withTimeZone("america/los_angeles", januaryOffset);
+
+    await expect(run).rejects.toThrow("america/los_angeles");
+    expect(process.env.TZ).toBe("Asia/Seoul");
+    expect(januaryOffset()).toBe(-540);
+  });
 });
 
 describe("env: 리포트 원천 대체", () => {
