@@ -9,6 +9,14 @@
 
 import "server-only";
 
+import { crossRead } from "@crossfate/axes";
+import { computeAll } from "@crossfate/engines";
+import { matchRead } from "@crossfate/match";
+import { buildMatchProfile, buildProfile, fallbackNames } from "@crossfate/narrate";
+
+import { DEFAULT_LOCALE } from "@/i18n/config";
+import { getMatch, getReading } from "@/lib/store";
+
 export interface MatchCard {
   kind: "strength" | "friction";
   text: string;
@@ -44,6 +52,29 @@ export function toMatchPaidItems(profile: PaidItemsProfile): MatchPaidItems {
   };
 }
 
+// 궁합 페이지의 `buildMatchProfile` 호출과 같은 순서다.
+// 문장 언어는 `DEFAULT_LOCALE` 로 고정한다. 포트에 locale 이 없고 지금 켜진 locale 은 `ko` 하나뿐이다.
+async function matchPaidItems(subjectId: string): Promise<MatchPaidItems | null> {
+  const match = await getMatch(subjectId);
+  if (!match) return null;
+
+  const [a, b] = await Promise.all([getReading(match.a), getReading(match.b)]);
+  if (!a || !b) return null;
+
+  const fallback = fallbackNames(DEFAULT_LOCALE);
+  const crossA = crossRead(computeAll(a.input));
+  const crossB = crossRead(computeAll(b.input));
+
+  const profile = buildMatchProfile(
+    matchRead(crossA, crossB),
+    { name: a.nickname ?? fallback.first, profile: buildProfile(crossA, a.nickname, DEFAULT_LOCALE) },
+    { name: b.nickname ?? fallback.second, profile: buildProfile(crossB, b.nickname, DEFAULT_LOCALE) },
+    DEFAULT_LOCALE,
+  );
+
+  return toMatchPaidItems(profile);
+}
+
 export function getMatchPaidItemsSource(): MatchPaidItemsSource {
-  return { items: async () => null };
+  return { items: matchPaidItems };
 }
