@@ -6,6 +6,8 @@
  * 열어보기 버튼을 누른 뒤의 화면을 jsdom 에서 확인한다.
  * 성공하면 같은 리포트 영역이 본문으로 바뀌고 초점이 첫 섹션 제목으로 간다.
  * 저장이 실패하면 오류 문구와 눌리는 버튼이 남고 다시 누르면 열린다.
+ * 열기 전 안내 문구와 누구나 열기 고지는 연 뒤에 없어지고 저장이 실패한 뒤에는 그대로 남는다.
+ * luck-deep 화면에는 궁합 유료 항목 요소가 생기지 않는다.
  *
  * fetch 는 openReport 와 httpStatusOf 로 응답하는 대역으로 바꿔 끼운다. 저장소는 메모리 저장소다.
  * openReport 가 리포트 원천을 읽으므로 server-only 와 원천 모듈을 바꾼다.
@@ -28,6 +30,7 @@ import {
   UXDR_0002,
   allowAllAccess,
   expectMessagesMatchUxdr,
+  expectNoticeMessagesMatchUxdr,
   expectUxKeysMatchRegistry,
   fetchFromOpenReport,
   fixtureReport,
@@ -89,15 +92,17 @@ function sentBody(init: RequestInit | undefined): unknown {
 
 describe("열어보기 버튼을 누른 뒤", () => {
   it("TC-open-to-unlock-008 버튼을 누르면 같은 리포트 자리가 본문으로 바뀌고 초점이 첫 섹션 제목으로 간다", async () => {
-    // V4 먼저 대조: uxkey: 레지스트리와 UXDR-0002 2절 문구
+    // V5 먼저 대조: uxkey: 레지스트리와 UXDR-0002·0003·0004 문구
     expectUxKeysMatchRegistry();
     expectMessagesMatchUxdr();
+    expectNoticeMessagesMatchUxdr();
 
     const world = openWorld();
     const { purchase, report, store, fetchFn, screen } = world;
     const sectionCount = report.sections.length;
     const { container } = renderOpenStep(world);
     const button = found(keyed(container, screen, "open_button"), "open_button");
+    found(keyed(container, screen, "anyone_opens_notice"), "열기 전 anyone_opens_notice");
 
     fireEvent.click(button);
     await waitFor(() => expect(keyedAll(container, screen, "section_body")).toHaveLength(sectionCount));
@@ -109,7 +114,9 @@ describe("열어보기 버튼을 누른 뒤", () => {
     expect(keyedAll(area, screen, "section_body"), "report_area 안의 section_body").toHaveLength(sectionCount);
     expect(keyed(container, screen, "toc"), "toc").toBeNull();
     expect(keyed(container, screen, "pre_open_notice"), "pre_open_notice").toBeNull();
+    expect(keyed(container, screen, "anyone_opens_notice"), "anyone_opens_notice").toBeNull();
     expect(keyed(container, screen, "open_button"), "open_button").toBeNull();
+    expect(keyed(container, screen, "match_paid_items"), "match_paid_items").toBeNull();
 
     const firstTitle = found(keyedAll(container, screen, "section_title")[0], "첫 section_title");
     await waitFor(() => expect(document.activeElement, "초점").toBe(firstTitle));
@@ -125,9 +132,10 @@ describe("열어보기 버튼을 누른 뒤", () => {
   });
 
   it("TC-open-to-unlock-013 저장 실패 응답을 받은 화면은 오류 문구와 누를 수 있는 버튼을 보이고 다시 누르면 열린다", async () => {
-    // V4 먼저 대조: uxkey: 레지스트리와 UXDR-0002 2절 문구
+    // V5 먼저 대조: uxkey: 레지스트리와 UXDR-0002·0003·0004 문구
     expectUxKeysMatchRegistry();
     expectMessagesMatchUxdr();
+    expectNoticeMessagesMatchUxdr();
 
     const world = openWorld();
     const { report, store, screen } = world;
@@ -145,7 +153,9 @@ describe("열어보기 버튼을 누른 뒤", () => {
     expect(follows(button, error), "오류 문구는 버튼 뒤에 온다").toBe(true);
     expect(button.disabled, "버튼이 눌리는 상태다").toBe(false);
     expect(keyed(container, screen, "pre_open_notice"), "안내 문구가 그대로 있다").not.toBeNull();
+    expect(keyed(container, screen, "anyone_opens_notice"), "누구나 열기 고지가 그대로 있다").not.toBeNull();
     expect(keyedAll(container, screen, "section_body"), "본문이 없다").toHaveLength(0);
+    expect(keyed(container, screen, "match_paid_items"), "궁합 유료 항목이 없다").toBeNull();
 
     fireEvent.click(button);
     await waitFor(() => expect(keyedAll(container, screen, "section_body")).toHaveLength(sectionCount));
