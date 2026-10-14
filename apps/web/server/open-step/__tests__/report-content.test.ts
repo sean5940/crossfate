@@ -1,14 +1,27 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { loadReportOutline, loadReportSectionTitles, loadReportSections, ReportUnavailableError } from "../report-content";
-import type { ReportContent } from "../report-content";
+import {
+  loadMatchPaidItems,
+  loadReportOutline,
+  loadReportSectionTitles,
+  loadReportSections,
+  ReportUnavailableError,
+} from "../report-content";
+import type { MatchPaidItems, ReportContent } from "../report-content";
 
 // 리포트 원천은 이 홀더가 든 리포트를 그대로 돌려준다. 비워 두면 원천에 리포트가 없는 상태다.
+// 궁합 유료 항목 원천은 `paidItems.subjectId` 로 읽을 때만 `paidItems.items` 를 돌려주고 다른 id 에는 null 을 돌려준다.
 const source = vi.hoisted(() => ({ report: null as ReportContent | null }));
+const paidItems = vi.hoisted(() => ({ subjectId: "m-1", items: null as MatchPaidItems | null }));
 
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
 vi.mock("@/server/open-step/report-content-source", () => ({
   getReportContentSource: () => ({ report: async () => source.report }),
+}));
+vi.mock("@/server/open-step/match-paid-items-source", () => ({
+  getMatchPaidItemsSource: () => ({
+    items: async (subjectId: string) => (subjectId === paidItems.subjectId ? paidItems.items : null),
+  }),
 }));
 
 const FIRST_BODY = "첫 구간 본문에만 들어 있는 문장이다.";
@@ -23,8 +36,18 @@ function reportWithBodies(): ReportContent {
   return { title: "열 해 구간 리포트", sections };
 }
 
+const MATCH_ITEMS: MatchPaidItems = {
+  score: 66,
+  cards: [
+    { kind: "strength", text: "서로의 속도를 기다려 줍니다" },
+    { kind: "friction", text: "쉬는 방식이 달라 부딪힙니다" },
+  ],
+  advice: "먼저 말을 꺼내 보세요\n답을 서두르지 마세요",
+};
+
 afterEach(() => {
   source.report = null;
+  paidItems.items = null;
 });
 
 describe("리포트 내용 읽기", () => {
@@ -74,5 +97,25 @@ describe("리포트 내용 읽기", () => {
     source.report = null;
 
     await expect(load("match-deep", "m-1")).rejects.toBeInstanceOf(ReportUnavailableError);
+  });
+});
+
+describe("궁합 유료 항목 읽기", () => {
+  // 연 뒤 응답은 이 값을 그대로 싣는다. 원천에 다른 궁합 id 를 넘기면 원천이 null 을 돌려줘 이 시험이 실패한다.
+  it("원천이 그 궁합의 유료 항목을 주면 같은 항목을 돌려준다", async () => {
+    paidItems.items = MATCH_ITEMS;
+
+    const items = await loadMatchPaidItems("m-1");
+
+    expect(items).toStrictEqual(MATCH_ITEMS);
+  });
+
+  // 궁합이나 결과가 없으면 원천이 null 을 돌려준다. 빈 항목 객체로 물러서면 점수가 있는 항목처럼 읽히므로 null 을 그대로 돌려줘야 한다.
+  it("원천에 그 궁합의 유료 항목이 없으면 null 을 돌려준다", async () => {
+    paidItems.items = null;
+
+    const items = await loadMatchPaidItems("m-1");
+
+    expect(items).toBeNull();
   });
 });
