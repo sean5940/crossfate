@@ -10,6 +10,7 @@ import type { UiMessages } from "@/i18n/messages";
 import { rich } from "@/i18n/rich";
 
 import { TypeArt } from "./TypeArt";
+import { card, cardAccent } from "./ui";
 
 type T = UiMessages["fortune"];
 
@@ -85,7 +86,7 @@ export function StatBoard({ profile, t }: { profile: Profile; t: T }) {
         {profile.stats.map((s) => (
           <li
             key={s.domain}
-            className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] px-4 py-3.5"
+            className={`${card} px-4 py-3.5`}
           >
             <div className="flex items-baseline justify-between gap-2">
               <span className="font-display text-[16px] font-bold">
@@ -116,13 +117,13 @@ export function SeenVsReal({ profile, t }: { profile: Profile; t: T }) {
     <section className="mt-12">
       <h2 className="font-display text-2xl font-bold">{t.seenRealTitle}</h2>
       <div className="mt-5 space-y-3">
-        <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-5">
+        <div className={`${card} p-5`}>
           <p className="text-[11px] font-semibold tracking-wider text-[var(--color-muted)]">
             {t.seen}
           </p>
           <p className="mt-2 text-[15px] leading-relaxed">{profile.seen}</p>
         </div>
-        <div className="rounded-2xl border border-[var(--color-gold)]/25 bg-[var(--color-gold)]/8 p-5">
+        <div className={`${cardAccent} p-5`}>
           <p className="text-[11px] font-semibold tracking-wider text-[var(--color-gold)]">
             {t.real}
           </p>
@@ -145,7 +146,7 @@ export function LifeFlow({ chapters, t }: { chapters: LifeChapter[]; t: T }) {
         {chapters.map((c) => (
           <li
             key={c.stage}
-            className="relative rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-5 pl-6"
+            className={`relative ${card} p-5 pl-6`}
           >
             <span className="absolute left-0 top-5 bottom-5 w-[3px] rounded-full bg-[var(--color-gold)]/50" />
             <div className="flex items-baseline gap-2">
@@ -179,7 +180,7 @@ export function LuckFlow({ chapters, t }: { chapters: LuckChapter[]; t: T }) {
     return (
       <section className="mt-12">
         <h2 className="font-display text-2xl font-bold">{t.luckTitle}</h2>
-        <p className="mt-3 rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] px-4 py-4 text-[14px] leading-relaxed text-[var(--color-muted)]">
+        <p className={`mt-3 ${card} px-4 py-4 text-[14px] leading-relaxed text-[var(--color-muted)]`}>
           {t.luckNoGender}
         </p>
       </section>
@@ -235,7 +236,7 @@ export function LuckyPanel({ lucky, t }: { lucky: LuckyItems; t: T }) {
       </p>
 
       <div className="mt-5 grid grid-cols-2 gap-3">
-        <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-5">
+        <div className={`${card} p-5`}>
           <p className="text-[11px] text-[var(--color-muted)]">{t.luckyColor}</p>
           <div className="mt-2 flex items-center gap-2.5">
             <span
@@ -247,19 +248,19 @@ export function LuckyPanel({ lucky, t }: { lucky: LuckyItems; t: T }) {
             </span>
           </div>
         </div>
-        <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-5">
+        <div className={`${card} p-5`}>
           <p className="text-[11px] text-[var(--color-muted)]">{t.avoidColor}</p>
           <p className="mt-2 font-display text-[18px] font-bold text-[var(--color-muted)]">
             {lucky.avoidColor}
           </p>
         </div>
-        <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-5">
+        <div className={`${card} p-5`}>
           <p className="text-[11px] text-[var(--color-muted)]">{t.luckyDirection}</p>
           <p className="mt-2 font-display text-[18px] font-bold">
             {lucky.direction}
           </p>
         </div>
-        <div className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-5">
+        <div className={`${card} p-5`}>
           <p className="text-[11px] text-[var(--color-muted)]">{t.luckyNumber}</p>
           <p className="mt-2 font-display text-[18px] font-bold tabular-nums">
             {lucky.number}
@@ -267,7 +268,7 @@ export function LuckyPanel({ lucky, t }: { lucky: LuckyItems; t: T }) {
         </div>
       </div>
 
-      <div className="mt-3 rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-5">
+      <div className={`mt-3 ${card} p-5`}>
         <p className="text-[11px] text-[var(--color-muted)]">
           {fmt(t.thaiZodiac, { year: lucky.buddhistYear })}
         </p>

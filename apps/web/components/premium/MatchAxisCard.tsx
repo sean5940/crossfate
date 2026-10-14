@@ -2,6 +2,8 @@ import type { MatchReport } from "@crossfate/narrate";
 
 import type { UiMessages } from "@/i18n/messages";
 
+import { card } from "../ui";
+
 /**
  * 궁합 상세의 축 하나.
  *
@@ -17,7 +19,7 @@ export function MatchAxisCard({
   const p = t.premium;
 
   return (
-    <article className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-5">
+    <article className={`${card} p-5`}>
       <div className="flex items-baseline justify-between gap-3">
         <h3 className="font-display text-lg font-bold">{a.label}</h3>
         <span className="shrink-0 text-[11px] text-[var(--color-gold)]/70">{a.kind}</span>

@@ -3,6 +3,8 @@ import type { AxisNarrative } from "@crossfate/narrate";
 import { fmt } from "@/i18n/format";
 import type { UiMessages } from "@/i18n/messages";
 
+import { card } from "./ui";
+
 /** 판정 종류마다 배지 색. 이름은 문구 사전 verdict 아래에 있다. */
 const KIND = {
   split: { badge: "bg-[var(--color-split)]/15 text-[var(--color-split)]", dot: "var(--color-split)" },
@@ -32,7 +34,7 @@ export function NarrativeCard({
   const style = KIND[verdict.kind];
 
   return (
-    <article className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-5">
+    <article className={`${card} p-5`}>
       <header className="flex items-start justify-between gap-3">
         <div>
           <h3 className="font-display text-lg font-bold">{names.label}</h3>

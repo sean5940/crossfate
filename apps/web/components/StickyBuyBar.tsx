@@ -4,6 +4,8 @@ import { useEffect, useState, type RefObject } from "react";
 
 import { showStickyBuy } from "@/lib/stickyBuy";
 
+import { buttonPrimaryBase } from "./ui";
+
 interface Props {
   /** 눌렀을 때 스크롤해 갈 결제 구획. */
   targetRef: RefObject<HTMLElement | null>;
@@ -69,7 +71,7 @@ export function StickyBuyBar({ targetRef, name, price }: Props) {
         <button
           type="button"
           onClick={goToPaywall}
-          className="flex h-14 w-full touch-manipulation items-center justify-between gap-3 rounded-full bg-[var(--color-gold)] px-6 text-[var(--color-ink)] transition-transform active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-gold-soft)]"
+          className={`${buttonPrimaryBase} w-full justify-between gap-3 px-6`}
         >
           <span className="min-w-0 truncate break-keep text-base font-semibold">{name}</span>
           <span className="flex shrink-0 items-center gap-1.5 text-base font-bold">

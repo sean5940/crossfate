@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { buttonPrimary, card, cardAccent } from "@/components/ui";
+
 import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { getMessages } from "@/i18n/messages";
@@ -110,7 +112,7 @@ export default async function ComparePage({ params }: Params) {
           ].map((side) => (
             <div
               key={side.slug}
-              className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-5"
+              className={`${card} p-5`}
             >
               <p className="font-display text-[16px] font-bold text-[var(--color-gold-soft)]">
                 {side.name}
@@ -127,7 +129,7 @@ export default async function ComparePage({ params }: Params) {
         </div>
       </section>
 
-      <section className="mt-12 rounded-2xl border border-[var(--color-gold)]/25 bg-[var(--color-gold)]/8 p-5">
+      <section className={`mt-12 ${cardAccent} p-5`}>
         <p className="text-[11px] font-semibold tracking-wider text-[var(--color-gold)]">
           {t.togetherTitle}
         </p>
@@ -145,7 +147,7 @@ export default async function ComparePage({ params }: Params) {
                 <li key={c.slug}>
                   <Link
                     href={localePath(locale, `/compare/${c.slug}`)}
-                    className="block rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] px-4 py-3.5"
+                    className={`block ${card} px-4 py-3.5`}
                   >
                     <p className="font-display text-[15px] font-bold text-[var(--color-gold-soft)]">
                       {fmt(t.versus, { left: n.left, right: n.right })}
@@ -162,7 +164,7 @@ export default async function ComparePage({ params }: Params) {
 
       <Link
         href={localePath(locale, "/birth")}
-        className="mt-12 flex h-14 items-center justify-center rounded-full bg-[var(--color-gold)] text-lg font-semibold text-[var(--color-ink)] transition-transform active:scale-[0.98]"
+        className={`mt-12 ${buttonPrimary}`}
       >
         {t.cta}
       </Link>

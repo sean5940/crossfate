@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { PreviousVersions } from "@/components/PreviousVersions";
+import { card } from "@/components/ui";
 import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { pageContext } from "@/i18n/server";
@@ -86,7 +87,7 @@ export default async function LegalPage({ params }: Params) {
       )}
 
       {/* 사업자 정보가 아직 없다는 것을 숨기지 않는다. */}
-      <section className="mt-12 rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-5">
+      <section className={`mt-12 ${card} p-5`}>
         <h2 className="font-display text-[15px] font-bold">{t.businessTitle}</h2>
         {businessReady() ? (
           <>

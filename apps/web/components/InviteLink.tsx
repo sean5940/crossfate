@@ -5,6 +5,8 @@ import { useState } from "react";
 import { useI18n } from "@/i18n/client";
 import { localePath } from "@/i18n/config";
 
+import { card } from "./ui";
+
 /** 초대 링크를 복사해 상대에게 보낸다. */
 export function InviteLink({ readingId }: { readingId: string }) {
   const { locale, t: messages } = useI18n();
@@ -28,7 +30,7 @@ export function InviteLink({ readingId }: { readingId: string }) {
   }
 
   return (
-    <div className="mt-6 rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-5">
+    <div className={`mt-6 ${card} p-5`}>
       <p className="text-[15px] font-semibold">{t.title}</p>
       <p className="mt-1 text-[13px] leading-relaxed text-[var(--color-muted)]">
         {t.body}

@@ -78,6 +78,8 @@ superseded-by: null
 - 운영 서버 코드에서 `node:fs` 를 쓰지 않는다(Workers 에 없다). `node:crypto` 대신 Web Crypto 를 쓴다. 로컬 전용 `lib/db/file.ts` 만 예외다.
 - TypeScript: `tsconfig.base.json` 이 `strict`, `noUncheckedIndexedAccess`, `moduleResolution: Bundler` 를 켠다. 배열 접근 뒤 `!` 를 쓰는 곳이 있다(`parts[0]!`).
 - 스타일: Tailwind 4. 색과 글꼴은 `apps/web/app/globals.css` 의 `@theme` 토큰을 `var(--color-*)` 로 부른다(`text-[var(--color-muted)]`). 갈림은 붉은 계열(`--color-split`), 합의는 푸른 계열(`--color-consensus`), 다수는 `--color-majority`. 글꼴은 Noto Sans KR(본문), Gowun Batang(제목).
+- 여러 화면이 함께 쓰는 클래스 조합(기본 카드 `card`, 강조 카드 `cardAccent`, 주 버튼 `buttonPrimary`·`buttonPrimaryBase`, 입력칸 `field`, 선택지 `choice()`)은 `apps/web/components/ui.ts` 에서 가져다 쓴다. 바깥 여백·안쪽 여백·글자 크기만 쓰는 쪽에서 덧붙인다. 같은 문자열을 화면에 다시 적으면 `lib/__tests__/uiTokens.test.ts` 가 잡는다.
+- 키보드 초점 표시는 `globals.css` 의 기본 층이 링크·버튼·접힘에 한 번에 준다. 컴포넌트마다 `focus-visible:outline-*` 를 다시 적지 않는다. 입력 오류는 `aria-invalid` 로 표시하면 `field` 테두리가 붉어진다.
 
 ## 5. 테스트 규약
 
