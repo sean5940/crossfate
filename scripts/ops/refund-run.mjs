@@ -47,7 +47,7 @@ function stopBeforeWrite(row, inquiryAt, now) {
   }
   const fail = (code, message) => ({
     exitCode: EXIT_FAILURE,
-    lines: formatRefundOutcome({ outcome: "error", purchaseId: row.id, code, message }),
+    lines: formatRefundOutcome({ outcome: "error", purchaseId: row.id, code, message, ranAt: now }),
   });
   const record = recordFromRow(row);
   let decision;
@@ -62,7 +62,7 @@ function stopBeforeWrite(row, inquiryAt, now) {
     return fail("inquiry_in_future", `구매 ${row.id}: 문의 접수 시각 ${formatKst(inquiryAt)} 이 지금 ${formatKst(now)} 보다 늦다`);
   }
   if (decision.kind === "reject") {
-    return { exitCode: EXIT.REFUSED, lines: formatRefundOutcome({ outcome: "rejected", purchaseId: row.id, decision }) };
+    return { exitCode: EXIT.REFUSED, lines: formatRefundOutcome({ outcome: "rejected", purchaseId: row.id, decision, ranAt: now }) };
   }
   if (record.refundClaimedAt !== null) {
     return fail(
@@ -87,13 +87,13 @@ async function claimBeforeCancel(d1, row, paymentId, now) {
       const openedAt = reread ? recordFromRow(reread).openedAt : null;
       if (!openedAt) throw new Error("선점이 열람함으로 실패했는데 열람 시각을 읽지 못했다");
       const decision = { kind: "reject", reason: "opened", openedAt };
-      return { exitCode: EXIT.REFUSED, lines: formatRefundOutcome({ outcome: "rejected", purchaseId: row.id, decision }) };
+      return { exitCode: EXIT.REFUSED, lines: formatRefundOutcome({ outcome: "rejected", purchaseId: row.id, decision, ranAt: now }) };
     }
     const message =
       claim === "already_refunded"
         ? `구매 ${row.id}: 판정 뒤에 이미 환불됐다`
         : `구매 ${row.id}: 판정 뒤에 다른 환불이 처리 중 표시를 잡았다. 포트원 콘솔에서 취소 여부를 확인한다`;
-    return { exitCode: EXIT_FAILURE, lines: formatRefundOutcome({ outcome: "error", purchaseId: row.id, code: claim, message }) };
+    return { exitCode: EXIT_FAILURE, lines: formatRefundOutcome({ outcome: "error", purchaseId: row.id, code: claim, message, ranAt: now }) };
   } catch (error) {
     return { exitCode: EXIT_FAILURE, lines: [`처리 중 표시를 잡지 못했다: ${reasonOf(error)}. 취소 요청은 나가지 않았다.`] };
   }
@@ -205,7 +205,7 @@ export async function runRefund(args, deps) {
     return { exitCode: EXIT_FAILURE, lines };
   }
   lines.push("D1 에 환불 시각을 남겼다. 결과 페이지에서 리포트가 잠겼는지 확인한다.");
-  const refunded = { outcome: "refunded", purchaseId: row.id, amount: payment.amount.total, refundedAt: now, inquiryAt: args.inquiryAt };
+  const refunded = { outcome: "refunded", purchaseId: row.id, amount: payment.amount.total, refundedAt: now, inquiryAt: args.inquiryAt, ranAt: now };
   lines.push(...formatRefundOutcome(refunded));
   return { exitCode: EXIT.OK, lines };
 }

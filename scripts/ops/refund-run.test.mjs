@@ -1,7 +1,14 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { encodeCustomData } from "../../apps/web/lib/payment/verify";
+import { formatRefundOutcome } from "./refund-output.mjs";
 import { runRefund } from "./refund-run.mjs";
+
+// 원래 formatRefundOutcome 을 그대로 부르면서 호출 인자만 남기는 감시 함수로 바꾼다. 아래 실행 시각 시험이 그 인자를 본다.
+vi.mock("./refund-output.mjs", async (importOriginal) => {
+  const actual = await importOriginal();
+  return { ...actual, formatRefundOutcome: vi.fn(actual.formatRefundOutcome) };
+});
 
 const NOW = new Date("2026-10-09T05:00:00.000Z");
 const AT = NOW.toISOString();
@@ -200,5 +207,29 @@ describe("환불 실행 흐름", () => {
     const { exitCode } = await runRefund({ ...ARGS, execute: true, orphan: true }, deps);
     expect(exitCode).toBe(1);
     expect(calls).toEqual(["cancel"]);
+  });
+});
+
+// 결과마다 시계를 새로 읽지 않고, 실행을 시작할 때 읽은 deps.now 하나를 ranAt 으로 싣는다 (ADR-0002 6절 formatRefundOutcome 입력, 구현 문서 5절 R8).
+// 아래 다섯 행은 formatRefundOutcome 을 부르는 다섯 곳이다. 한 곳이 ranAt 을 빠뜨리면 그 행만 빨개진다.
+describe("환불 실행 흐름의 실행 시각", () => {
+  beforeEach(() => {
+    formatRefundOutcome.mockClear();
+  });
+
+  it.each([
+    ["결제 확인 전 구매가 오류로 끝나면 그 결과의 실행 시각은 실행을 시작할 때 읽은 시각이다", { row: { ...ROW, settled: 0 } }, "error"],
+    ["열람 시각이 있는 구매를 거절하면 그 결과의 실행 시각은 실행을 시작할 때 읽은 시각이다", { row: { ...ROW, opened_at: "2026-10-08T09:00:00.000Z" } }, "rejected"],
+    [
+      "선점 직전에 열람이 끼어 거절하면 그 결과의 실행 시각은 실행을 시작할 때 읽은 시각이다",
+      { claim: "opened", reread: { ...ROW, opened_at: "2026-10-09T04:30:00.000Z" } },
+      "rejected",
+    ],
+    ["선점할 때 이미 환불돼 있어 오류로 끝나면 그 결과의 실행 시각은 실행을 시작할 때 읽은 시각이다", { claim: "already_refunded" }, "error"],
+    ["환불이 끝나면 그 결과의 실행 시각은 실행을 시작할 때 읽은 시각이다", {}, "refunded"],
+  ])("%s", async (_title, setupPatch, expectedOutcome) => {
+    const { deps } = setup(setupPatch);
+    await runRefund({ ...ARGS, execute: true }, deps);
+    expect(formatRefundOutcome).toHaveBeenCalledWith(expect.objectContaining({ outcome: expectedOutcome, ranAt: NOW }));
   });
 });
