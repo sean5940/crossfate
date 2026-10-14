@@ -42,10 +42,11 @@ describe("문의 접수 시각 읽기", () => {
   });
 });
 
+// 실행 시각은 환불 시각보다 2초 앞선다. 두 시각을 헷갈려 적으면 첫 줄 단언이 잡는다.
 const REFUNDED: RefundRunResult = {
   outcome: "refunded",
   purchaseId: "p-1",
-  ranAt: new Date("2026-11-02T08:30:00Z"),
+  ranAt: new Date("2026-11-02T08:29:58Z"),
   amount: 9900,
   refundedAt: new Date("2026-11-02T08:30:00Z"),
   inquiryAt: new Date("2026-11-02T05:00:00Z"),
@@ -58,17 +59,18 @@ const OPENED_REJECTION: RefundRunResult = {
   decision: { kind: "reject", reason: "opened", openedAt: new Date("2026-11-02T03:00:00Z") },
 };
 
+// 결제 확인 한국 날짜가 11월 2일이라 기간 끝은 11월 10일 0시(한국 시각)다. 문의가 그 정각에 접수됐다.
 const EXPIRED_REJECTION: RefundRunResult = {
   outcome: "rejected",
   purchaseId: "p-1",
-  ranAt: new Date("2026-11-09T01:00:02Z"),
+  ranAt: new Date("2026-11-09T15:00:02Z"),
   decision: {
     kind: "reject",
     reason: "window_expired",
     paymentConfirmedAt: new Date("2026-11-02T01:00:00Z"),
-    windowEndsAt: new Date("2026-11-09T01:00:00Z"),
-    windowLastSecond: new Date("2026-11-09T00:59:59Z"),
-    inquiryAt: new Date("2026-11-09T01:00:01Z"),
+    windowEndsAt: new Date("2026-11-09T15:00:00Z"),
+    windowLastSecond: new Date("2026-11-09T14:59:59Z"),
+    inquiryAt: new Date("2026-11-09T15:00:00Z"),
   },
 };
 
@@ -85,46 +87,60 @@ describe("환불 결과 출력", () => {
   // 그래서 줄과 JSON 의 기대값을 따로 적어 둘 다 맞는지 본다.
   const cases: { name: string; result: RefundRunResult; lines: string[]; json: Record<string, unknown> }[] = [
     {
-      name: "환불 결과는 환불·환불 시각·문의 접수 시각 줄 뒤에 JSON 한 줄이 붙는다",
+      name: "환불 결과는 실행 시각·환불·환불 시각·문의 접수 시각 줄 뒤에 JSON 한 줄이 붙는다",
       result: REFUNDED,
-      lines: ["환불: 전액 9900원 취소 요청함", "환불 시각: 2026-11-02T17:30:00+09:00", "문의 접수 시각: 2026-11-02T14:00:00+09:00"],
+      lines: [
+        "실행 시각: 2026-11-02T17:29:58+09:00",
+        "환불: 전액 9900원 취소 요청함",
+        "환불 시각: 2026-11-02T17:30:00+09:00",
+        "문의 접수 시각: 2026-11-02T14:00:00+09:00",
+      ],
       json: {
         outcome: "refunded",
         purchaseId: "p-1",
+        ranAt: "2026-11-02T17:29:58+09:00",
         amount: 9900,
         refundedAt: "2026-11-02T17:30:00+09:00",
         inquiryAt: "2026-11-02T14:00:00+09:00",
       },
     },
     {
-      name: "열람 거절은 거절 사유와 열람 시각 줄 뒤에 JSON 한 줄이 붙는다",
+      name: "열람 거절은 실행 시각·거절 사유·열람 시각 줄 뒤에 JSON 한 줄이 붙는다",
       result: OPENED_REJECTION,
-      lines: ["거절: 열람함", "열람 시각: 2026-11-02T12:00:00+09:00"],
-      json: { outcome: "rejected", purchaseId: "p-1", reason: "opened", openedAt: "2026-11-02T12:00:00+09:00" },
+      lines: ["실행 시각: 2026-11-02T17:30:00+09:00", "거절: 열람함", "열람 시각: 2026-11-02T12:00:00+09:00"],
+      json: { outcome: "rejected", purchaseId: "p-1", ranAt: "2026-11-02T17:30:00+09:00", reason: "opened", openedAt: "2026-11-02T12:00:00+09:00" },
     },
     {
-      name: "기간 거절은 거절 사유와 결제 확인·168시간 경계·문의 접수 시각 줄 뒤에 JSON 한 줄이 붙는다",
+      name: "기간 거절은 실행 시각·거절 사유·결제 확인·환불 기간 마지막·문의 접수 시각 줄 뒤에 JSON 한 줄이 붙는다",
       result: EXPIRED_REJECTION,
       lines: [
+        "실행 시각: 2026-11-10T00:00:02+09:00",
         "거절: 기간 지남",
         "결제 확인 시각: 2026-11-02T10:00:00+09:00",
-        "168시간 경계 시각: 2026-11-09T10:00:00+09:00",
-        "문의 접수 시각: 2026-11-09T10:00:01+09:00",
+        "환불 기간 마지막 시각: 2026-11-09T23:59:59+09:00",
+        "문의 접수 시각: 2026-11-10T00:00:00+09:00",
       ],
       json: {
         outcome: "rejected",
         purchaseId: "p-1",
+        ranAt: "2026-11-10T00:00:02+09:00",
         reason: "window_expired",
         paymentConfirmedAt: "2026-11-02T10:00:00+09:00",
-        windowEndsAt: "2026-11-09T10:00:00+09:00",
-        inquiryAt: "2026-11-09T10:00:01+09:00",
+        windowLastSecond: "2026-11-09T23:59:59+09:00",
+        inquiryAt: "2026-11-10T00:00:00+09:00",
       },
     },
     {
-      name: "오류 결과는 오류 줄 뒤에 코드와 메시지를 담은 JSON 한 줄이 붙는다",
+      name: "오류 결과는 실행 시각·오류 줄 뒤에 코드와 메시지를 담은 JSON 한 줄이 붙는다",
       result: CANCEL_FAILED,
-      lines: ["오류: 결제 대행사가 취소를 거절했다"],
-      json: { outcome: "error", purchaseId: "p-1", code: "cancel_failed", message: "결제 대행사가 취소를 거절했다" },
+      lines: ["실행 시각: 2026-11-02T17:30:00+09:00", "오류: 결제 대행사가 취소를 거절했다"],
+      json: {
+        outcome: "error",
+        purchaseId: "p-1",
+        ranAt: "2026-11-02T17:30:00+09:00",
+        code: "cancel_failed",
+        message: "결제 대행사가 취소를 거절했다",
+      },
     },
   ];
 
