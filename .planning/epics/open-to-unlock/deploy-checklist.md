@@ -6,12 +6,13 @@
 
 - 운영 D1 반영(`d1:remote`)과 운영 배포(`cf:deploy`)는 사용자 승인을 받은 뒤에 한다.
 - `wrangler` 와 `corepack pnpm` 명령은 `apps/web` 에서 실행한다. 스크립트 경로는 저장소 뿌리 기준이다.
-- 시각은 오프셋이 붙은 ISO 8601 로 적는다(`2026-11-02T10:00:00+09:00`).
+- 시각은 오프셋이 붙은 ISO 8601 로 적는다(`2026-11-02T10:00:00+09:00`). 시각끼리 견줄 때는 오프셋을 `+09:00` 으로 맞춰 적은 뒤 글자 순서로 본다.
 - 상태 칸에는 `확인됨`, `해당 없음`, `미확인` 셋 중 하나만 적는다. 처음에는 모두 `미확인` 이다.
 - 접근 토큰과 비밀 값은 적지 않는다.
 - 단계의 끝난 시각 칸이 비어 있으면 다음 단계로 가지 않는다.
-- `cf:deploy` 는 그 명령을 부른 작업트리를 빌드해 올린다. (2)·(5) 는 배포할 커밋을 체크아웃하고 `git status --porcelain` 이 아무것도 내지 않는 작업트리에서 한다. 배포 sha 칸에는 그 작업트리의 `git rev-parse HEAD` 값을 적는다.
+- `cf:deploy` 는 그 명령을 부른 작업트리를 빌드해 올린다. (2)·(5) 는 배포할 커밋을 체크아웃하고 `git status --porcelain` 이 아무것도 내지 않는 작업트리에서 한다. 그 작업트리의 `git rev-parse HEAD` 값을 (2) 는 3.3 의 `근거 7 P2 sha` 에 (5) 는 3.4 의 `근거 6 H sha` 에 적는다.
 - 운영에 선 시각은 `cf:deploy` 가 성공으로 끝난 시각이다.
+- 커밋 이름이다. R 은 배포 직전에 운영에 서 있는 main 커밋이다. P2 는 R 위에 약관 커밋만 얹어 (2) 에서 배포하는 커밋이다. H 는 (5) 에서 배포하는 커밋이다. T 는 (2) 의 배포가 운영에 선 시각이다.
 
 ## 2. 배포 순서
 
@@ -38,35 +39,132 @@ npx wrangler d1 execute crossfate-db --remote --command "pragma table_info(purch
 
 ### (2) 약관 절만 담은 배포
 
-배포할 커밋은 TASK-7 머지 커밋과 같거나 그 뒤이고 TASK-2·TASK-4 머지 커밋보다 앞인 main 커밋이다. 결과·궁합 페이지와 열어보기 route handler 는 아직 바뀌지 않은 채 약관 절만 운영에 선다. (4)·(5) 와 같은 배포에 넣지 않는다. 같은 배포면 약관이 운영에 서는 시각이 D 보다 늦어 AC-open-to-unlock-021 의 "배포 시각보다 늦지 않다" 를 어긴다.
+이 배포는 약관 절(새 절 `OpenStepTermsSection`)과 고친 기존 조항만 운영에 낸다. 결과·궁합 페이지와 열어보기 route handler 는 바꾸지 않는다. (4)·(5) 와 같은 배포에 넣지 않는다. 같은 배포면 약관이 운영에 서는 시각이 D 보다 늦어 AC-open-to-unlock-021 의 "배포 시각보다 늦지 않다" 를 어긴다.
+
+main 머리에는 결과·궁합 페이지와 열어보기 route handler 를 바꾼 첫 판 코드가 이미 들어 있다. 그래서 main 머리를 그대로 배포하지 못한다. 대신 지금 운영에 서 있는 main 커밋 R 에서 가지를 따고 그 위에 약관 커밋만 얹은 P2 를 배포한다(ADR-0003 2절 「약관 배포 가지」). 뿌리로 쓰는 것은 R 뿐이다. 이 에픽 첫 판 때의 약관 커밋 같은 옛 커밋에서 가지를 따지 않는다. 그 커밋 뒤에 운영에 나간 변경(예: 2026-10-12 통신판매업 신고번호)이 약관 배포로 운영에서 되돌려지기 때문이다(ADR-0003 4절 G).
+
+아래 명령의 R·P2·H 는 3.3 과 3.4 에 적은 sha 로 바꿔 넣는다.
+
+#### 운영 배포 기록과 뿌리 R
+
+뿌리 R 은 배포 직전 운영 main 커밋이다. 운영에 서 있는 커밋의 sha 를 자동으로 남기는 기록은 없다. 확인한 곳은 이렇다.
+
+- `cf:deploy`(`apps/web/package.json`)는 `opennextjs-cloudflare build && opennextjs-cloudflare deploy` 라서 sha·메시지·태그 인자를 붙이지 않는다.
+- `apps/web/wrangler.jsonc` 에 버전 메타데이터 바인딩이 없다. 빌드 식별자나 커밋 sha 를 Worker 에 넣는 코드도 `apps/web` 에 없다.
+- 배포는 CI 가 아니라 운영자가 로컬에서 부른다(`docs/architecture.md` 4.5).
+
+그래서 이 체크리스트 밖의 배포(예: 2026-10-12 통신판매업 신고번호)의 sha 는 어디에도 남지 않는다. 이 체크리스트 안의 배포는 3.3 의 `근거 7 P2 sha` 와 3.4 의 `근거 6 H sha` 가 남긴다. 그래서 R 은 사람이 배포 직전에 적는다.
+
+1. 가장 나중에 `cf:deploy` 를 부른 때의 그 작업트리 HEAD sha 를 3.3 의 `근거 1 R sha` 에 적는다. 작업트리가 그 뒤 움직였으면 `git reflog --date=iso` 에서 그 배포 날짜의 HEAD 를 찾는다. 작업트리가 없으면 배포한 사람에게 sha 를 받는다.
+2. 어느 작업트리나 누구에게서 어느 날짜 배포의 sha 를 읽었는지를 3.3 의 `근거 2 R 의 출처` 에 적는다.
+3. R 을 정하지 못하면 내지 않고 멈춘다. 배포 시각이 가까운 main 커밋을 짐작해 R 로 적지 않는다.
+
+운영에 다른 배포가 끼지 않았는지는 배포 목록으로 본다.
+
+```text
+npx wrangler deployments list
+```
+
+읽기 전용이다. 가장 위 항목(가장 나중 배포)의 식별 값을 출력에 나오는 그대로 3.3 의 `근거 3` 에 적는다. 배포 id·버전 id·생성 시각 가운데 출력에 있는 것을 모두 적는다. 출력에 커밋 sha 나 메시지가 있으면 그 줄도 `근거 2` 에 적는다. 배포 전 확인 1 과 (5) 직전 확인이 같은 명령을 다시 돌려 이 값이 그대로인지 본다.
+
+R 이 main 에서 온 커밋인지 본다.
+
+```text
+git fetch origin
+git merge-base --is-ancestor R main
+```
+
+종료 코드 0 이어야 한다. 0 이 아니면 R 이 main 에 없는 커밋이므로 내지 않고 멈춘다. 종료 코드는 3.3 의 `근거 4` 에 적는다. 아래 `main` 은 `git fetch origin` 뒤의 최신 main 이다. 로컬 main 이 뒤처졌으면 `origin/main` 으로 바꿔 쓴다.
+
+#### 얹을 커밋과 가지
+
+R 뒤의 main 에서 약관 파일을 바꾼 낱개 커밋을 오래된 것부터 낸다.
+
+```text
+git log --reverse --no-merges --format=%H R..main -- 'apps/web/app/[locale]/legal' apps/web/i18n/legal apps/web/components/open-step/refund-policy-page.tsx apps/web/components/open-step/legal-clause-messages.ts apps/web/components/open-step/OpenStepClauseSentence.tsx apps/web/components/open-step/terms-messages.ts apps/web/components/open-step/OpenStepTermsSection.tsx
+```
+
+`--` 뒤가 `<약관 파일 경로>` 다. 약관 파일은 아래와 같다(이번 판 TASK-7 의 「PR 꼴」).
+
+- `apps/web/app/[locale]/legal/**`
+- `apps/web/i18n/legal/**`
+- `apps/web/components/open-step/refund-policy-page.tsx`
+- `apps/web/components/open-step/legal-clause-messages.ts`
+- `apps/web/components/open-step/OpenStepClauseSentence.tsx`
+- `apps/web/components/open-step/terms-messages.ts`
+- `apps/web/components/open-step/OpenStepTermsSection.tsx`
+- 위 파일들을 시험하는 비인수 테스트 파일. 목록은 TASK-7 의 PR 본문에 있다. 3.3 의 `근거 5` 에 옮겨 적는다.
+
+`git log` 의 경로 인자는 이 가운데 테스트 파일 밖 일곱 경로다. 낸 커밋마다 아래를 돌려 파일이 모두 약관 파일 안에 있는지 본다.
+
+```text
+git show --name-only --format= <커밋>
+```
+
+약관 밖을 함께 바꾼 커밋이 하나라도 있으면 P2 를 만들지 않고 그 커밋과 파일을 적은 채 멈춘다. 낸 커밋 목록은 3.3 의 `근거 6` 에 순서대로 적는다.
+
+가지를 만들어 그 커밋을 위 순서 그대로 얹는다. 다른 세션이 쓰는 체크아웃이면 그 체크아웃의 가지를 바꾸지 말고 `git worktree add -b <가지 이름> <작업트리 경로> R` 로 따로 만든 작업트리에서 한다.
+
+```text
+git switch -c <가지 이름> R
+git cherry-pick -x <커밋 1> <커밋 2> ...
+```
+
+충돌이 나면 `git cherry-pick --abort` 로 멈추고 내지 않는다. 얹은 결과의 머리가 P2 다. P2 는 main 에 머지하지 않는다. 얹은 커밋의 내용은 이미 main 에 있다.
+
+P2 에 로컬 게이트를 돌릴 때는 CIC-0001 의 다섯 명령을 같은 순서로 쓴다(ADR-0003 7절). P2 는 main 으로 가는 pull request 가 아니라 CI 가 돌지 않는다. R 에 있는 변경(예: 2026-10-12 통신판매업 신고번호·공정위 링크)의 테스트도 이 게이트에서 함께 돌아 기존 기대값 그대로 통과해야 한다.
+
+```text
+corepack pnpm install --frozen-lockfile --prefer-offline
+corepack pnpm test --exclude '**/acceptance/**'
+corepack pnpm typecheck
+corepack pnpm --filter @crossfate/web lint
+corepack pnpm build
+```
+
+#### 배포 전 확인 셋과 배포
+
+셋 다 통과해야 `cf:deploy` 를 한다. 하나라도 통과하지 못하면 내지 않는다. 결과는 3.3 의 `근거 8`~`근거 10` 에 종료 코드나 출력 요약과 함께 `통과` 또는 `실패` 로 적는다.
+
+```text
+npx wrangler deployments list
+git merge-base --is-ancestor R P2
+git diff --name-only R P2
+git diff R P2 -- apps/web/i18n/legal
+```
+
+1. 확인 1: 운영 배포 기록을 다시 읽어 운영 커밋이 여전히 R 이다. `npx wrangler deployments list` 의 가장 위 항목이 3.3 의 `근거 3` 과 같아야 한다. 다르면 다른 배포가 끼어든 것이다. 새 운영 커밋을 R 로 삼아 처음부터 다시 한다.
+2. 확인 2: `git merge-base --is-ancestor R P2` 가 종료 코드 0 이다. P2 가 운영 커밋의 자손이라 그 전에 운영에 나간 변경(예: 2026-10-12 통신판매업 신고번호)을 되돌리지 않는다.
+3. 확인 3: `git diff --name-only R P2` 가 약관 파일만 낸다. `git diff R P2 -- apps/web/i18n/legal` 에서 바뀐 값이 약관 절 문구(`open-step-terms.json`)·`openStepLegal.*` 키와 고친 기존 약관 본문 값뿐이다.
+
+세 확인을 마치면 P2 를 체크아웃한 깨끗한 작업트리에서 배포한다.
 
 ```text
 git status --porcelain
 git rev-parse HEAD
-git merge-base --is-ancestor <TASK-7 머지 sha> HEAD
-git merge-base --is-ancestor <TASK-2 머지 sha> HEAD
-git merge-base --is-ancestor <TASK-4 머지 sha> HEAD
 corepack pnpm cf:deploy
 ```
 
-배포할 커밋을 고르기 전에 기존 약관 문장을 열어보기 절과 맞추는 커밋을 main 에 먼저 넣는다(2026-10-12 사용자 결정 "기존 두 문장도 함께 고침", "배포와 함께 바로 시행"). 시행일 7일 전 공지 기간은 두지 않고 이 배포 날짜를 개정일로 적는다.
+`git status --porcelain` 은 아무것도 내지 않아야 하고 `git rev-parse HEAD` 의 값은 P2 와 같다. 값을 3.3 의 `근거 7` 에 적는다. 배포가 성공으로 끝난 시각을 3.3 의 확인 시각(T)에 적고 곧바로 `npx wrangler deployments list` 를 다시 돌려 가장 위 항목을 `근거 11` 에 적는다.
 
-- `apps/web/i18n/legal/KR.ko.json` 의 취소·환불 정책(`refund`)과 이용약관에서 그 시점의 판을 `previous` 맨 앞으로 옮기고 `updatedAt` 을 이 배포 날짜로 바꾼다. 「정책의 변경」 절에 바뀐 날짜와 바뀐 내용(열기 전 168시간 안 문의 전액 환불, 제공 시작 시점이 결제 완료에서 열어보기로 바뀜)을 적는다.
-- 취소·환불 정책 「리포트가 열리는 때」 문장 초안: "리포트는 결제가 끝나면 열 수 있습니다. 리포트 자리에서 열어보기를 누르는 때 디지털 콘텐츠 제공이 시작된 것으로 봅니다."
-- 취소·환불 정책 「청약철회가 제한되는 경우」 첫 문장 초안: "리포트를 연 뒤에는 단순 변심에 의한 청약철회가 제한됩니다(전자상거래법 제17조 제2항 제5호). 열기 전 환불은 아래 「유료 리포트 열어보기와 환불」 절을 따릅니다."
-- 이용약관의 "리포트는 결제와 동시에 제공이 시작되므로 단순 변심에 의한 청약철회가 제한됩니다." 초안: "리포트는 열어보기를 누르는 때 제공이 시작되므로 연 뒤에는 단순 변심에 의한 청약철회가 제한됩니다."
-- 문구는 초안이다. 넣기 전에 UXDR-0002 2절 약관 절 문장과 뜻이 어긋나지 않는지 대조하고 payment-launch TASK-5 약관 페이지 시험(기존 환불 조항이 그대로 있어야 한다)을 함께 고친다.
+#### 두 페이지 확인
 
-`git status --porcelain` 은 아무것도 내지 않아야 하고 `git rev-parse HEAD` 의 값을 배포 sha 칸에 적는다. TASK-7 줄은 종료 코드 0 이고 TASK-2·TASK-4 줄은 1 이어야 한다. TASK-2 나 TASK-4 가 아직 머지되지 않았으면 그 줄은 돌리지 않고 종료 코드 칸에 `머지 전` 이라 적는다. 없는 sha 를 넣으면 1 이 아니라 128 로 끝난다.
+배포 뒤 운영 도메인 `ko` 의 `/legal/refund`·`/legal/terms` 두 페이지를 브라우저로 연다(AC-open-to-unlock-020·041, TC-open-to-unlock-028·064). 이 확인은 (4) 보다 먼저 끝낸다.
 
-(2) 와 (4) 는 같은 날 연달아 낸다. 그 사이 운영 약관은 아직 운영에 없는 열어보기 단계를 설명하기 때문이다(ADR-0003 2절). 배포 뒤 운영 도메인의 환불 정책 페이지(`/legal/refund`, ko)에서 `유료 리포트 열어보기와 환불` 절과 그 아래 세 문장을 확인한다(AC-open-to-unlock-020). 이 확인은 (4) 보다 먼저 끝낸다. 운영에 선 시각과 확인 결과는 3.3 에 적는다.
+- `/legal/refund`: `유료 리포트 열어보기와 환불` 절과 그 아래 세 문장이 있다. 「리포트가 열리는 때」·「청약철회가 제한되는 경우」 조항이 제목 그대로 있고 그 안 문장이 UXDR-0004 2절 표의 고친 문장이다.
+- `/legal/terms`: 「유료 콘텐츠」 조항이 제목 그대로 있고 그 안 문장이 UXDR-0004 2절 표의 고친 문장이다.
+- 두 페이지에서 브라우저 찾기로 AC-open-to-unlock-041 의 다섯 문장과 `결제가 끝나`·`결제와 동시에`·`168` 을 찾아 검색어별 건수를 적는다. 다섯 문장은 `apps/web/components/open-step/legal-clause-messages.ts` 의 `OPEN_STEP_RETIRED_LEGAL_SENTENCES_KO` 에 있다. 다섯 문장과 환불 기간으로 적은 `168시간` 이 없어야 한다. `결제가 끝나`·`결제와 동시에` 가 나오면 그 문장이 제공 시작·열림·청약철회 제한의 때를 적는지 본다. 때를 적으면 실패다.
+
+기존 약관의 고친 문장은 UXDR-0004 2절 표에 있고 이번 판 약관 task(TASK-7)가 코드에 넣는다. 이 문서는 문장을 다시 적지 않는다. 확인 결과는 3.3 의 `근거 12`·`근거 13` 에 적는다.
+
+(2) 와 (4) 는 같은 날 연달아 낸다. 그 사이 운영 약관은 아직 운영에 없는 열어보기 단계를 설명하기 때문이다(ADR-0003 2절).
 
 | 칸 | 값 |
 |---|---|
-| 배포 sha | |
-| TASK-7·TASK-2·TASK-4 머지 sha | |
-| TASK-7·TASK-2·TASK-4 줄의 종료 코드 | |
+| 깨끗한 작업트리 (`git status --porcelain` 이 빈 출력인가) | |
 | 끝난 시각 | |
+
+R·P2·얹은 커밋·확인 셋·두 페이지 결과는 3.3 의 칸에 적는다. 이 표의 끝난 시각은 두 페이지 확인까지 마친 시각이다.
 
 ### (3) 지침 대조 완료와 보강안 준비 확인
 
@@ -141,13 +239,30 @@ corepack pnpm cf:deploy
 
 ### 3.3 개정 약관 운영 배포
 
-근거는 (2) 의 배포 sha 와 AC-open-to-unlock-020 확인(운영 환불 정책 페이지의 절과 세 문장을 본 결과와 시각)이다. 확인 시각은 (2) 의 배포가 운영에 선 시각이고 D 보다 늦지 않아야 한다.
+근거는 (2) 의 약관 배포 가지 기록과 운영 두 페이지 확인(AC-open-to-unlock-020·041)이다. 확인 시각은 (2) 의 배포가 운영에 선 시각이고 D 보다 늦지 않아야 한다. 이 시각이 3.5 의 T 다.
+
+- 근거 1~13 을 채우고 배포 전 확인 셋(근거 8~10)이 모두 `통과` 일 때 `확인됨` 으로 적는다.
+- 근거 8~10 칸에는 종료 코드나 출력 요약과 함께 `통과` 또는 `실패` 를 적는다.
+- 근거 14 는 (5) 뒤에 채운다. `확인됨` 의 조건이 아니다.
 
 | 칸 | 값 |
 |---|---|
 | 상태 | 미확인 |
 | 확인 시각 | |
-| 근거 | |
+| 근거 1 R sha | |
+| 근거 2 R 의 출처 | |
+| 근거 3 R 을 읽을 때 배포 목록 가장 위 항목 | |
+| 근거 4 `git merge-base --is-ancestor R main` 종료 코드 | |
+| 근거 5 약관 시험 파일 목록 (TASK-7 의 PR 본문에서 옮김) | |
+| 근거 6 얹은 커밋 목록 (R 뒤 오래된 것부터. 커밋마다 `git show --name-only` 가 약관 파일 안에만 있었는가) | |
+| 근거 7 P2 sha | |
+| 근거 8 확인 1 운영 커밋이 여전히 R (배포 목록 가장 위 항목이 근거 3 과 같은가) | |
+| 근거 9 확인 2 `git merge-base --is-ancestor R P2` 종료 코드 | |
+| 근거 10 확인 3 `git diff --name-only R P2` 와 `git diff R P2 -- apps/web/i18n/legal` 결과 | |
+| 근거 11 (2) 직후 배포 목록 가장 위 항목 | |
+| 근거 12 환불 정책 페이지 확인 (AC-open-to-unlock-020·041. 확인 시각과 검색어별 건수) | |
+| 근거 13 이용약관 페이지 확인 (AC-open-to-unlock-041. 확인 시각과 검색어별 건수) | |
+| 근거 14 (5) 뒤 재확인 (확인 시각과 그때의 운영 커밋 H sha 와 두 페이지 결과) | |
 
 ### 3.4 열어보기 단계 운영 배포
 
