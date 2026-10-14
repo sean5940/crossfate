@@ -16,7 +16,7 @@ import { sqliteD1 } from "@/lib/__tests__/sqliteD1";
 
 import { FIXTURE_SUBJECTS, MISSING_SUBJECT_ID, fixtureReport } from "./support/fixtures";
 import { fixtureMatchPaidItems } from "./support/match-paid-items";
-import { SESSION_O, requestOf, sessionP, useSession } from "./support/sessions";
+import { SESSION_O, requestOf, resetSession, sessionP, useSession } from "./support/sessions";
 import { setTimeZone, withTimeZone } from "./support/timezone";
 
 // 루트 node_modules 에는 server-only 가 없고 apps/web 에만 있다.
@@ -143,8 +143,8 @@ describe("env: node 파일의 jsdom", () => {
 });
 
 describe("env: 세션 P·O 대체", () => {
-  // 현재 세션은 모듈 상태라 다음 시험이 이어받지 않게 시험마다 세션 O 로 되돌린다.
-  afterEach(() => useSession(SESSION_O));
+  // 현재 세션과 OWNER_SECRET 은 다음 시험으로 이어지므로 시험마다 resetSession 으로 세션 O 와 처음 열쇠로 되돌린다.
+  afterEach(resetSession);
 
   it("env: 세션 O 로 만든 Request 에는 cookie 헤더가 없다", () => {
     const request = requestOf(SESSION_O, "http://localhost/result/luck-subject-a");
