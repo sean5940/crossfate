@@ -75,7 +75,8 @@ describe("환불 실행 흐름", () => {
     expect(portone.cancelPayment).toHaveBeenCalledWith("pay-1", { reason: "중복 결제", currentCancellableAmount: 1000 });
     expect(d1.completeRefund).toHaveBeenCalledWith("pay-1", NOW, INQUIRY_AT);
     expect(lines).toContain("환불: 전액 1000원 취소 요청함");
-    expect(JSON.parse(lines.at(-1))).toMatchObject({ outcome: "refunded", purchaseId: "r1" });
+    // JSON 줄의 ranAt 은 첫 줄 표가 보지 못한다. 첫 줄은 runRefund 가 따로 두기 때문이다.
+    expect(JSON.parse(lines.at(-1))).toMatchObject({ outcome: "refunded", purchaseId: "r1", ranAt: "2026-10-09T14:00:00+09:00" });
   });
 
   // 아래 두 시험은 종료 코드를 2 에서 1 로 바꿨다. 없는 결제와 이미 환불은 거절이 아니라 입력 오류다 (ADR-0002 2절 판정 1·종료 코드, TASK-0a 대응표).
@@ -121,12 +122,20 @@ describe("환불 실행 흐름", () => {
   it.each([
     ["열람 시각이 있는 구매는 --execute 여도 열람함으로 거절한다", { opened_at: "2026-10-08T09:00:00.000Z" }, {}, 2, "거절: 열람함"],
     ["열람 시각이 있는 구매는 dry-run 에서도 열람함으로 거절한다", { opened_at: "2026-10-08T09:00:00.000Z" }, { execute: false }, 2, "거절: 열람함"],
+    // 결제 확인 2026-10-01T00:00Z 는 한국 시각 10월 1일 09:00 이라 기간 끝은 10월 9일 00:00 KST, 곧 2026-10-08T15:00Z 이다.
     [
-      "문의가 결제 확인 168시간을 1초 넘기면 기간 지남으로 거절한다",
+      "문의가 환불 기간 끝 정각이면 기간 지남으로 거절한다",
       { paid_at: "2026-10-01T00:00:00.000Z" },
-      { inquiryAt: new Date("2026-10-08T00:00:01.000Z") },
+      { inquiryAt: new Date("2026-10-08T15:00:00.000Z") },
       2,
       "거절: 기간 지남",
+    ],
+    [
+      "문의가 환불 기간 끝보다 1밀리초 이르면 dry-run 계획을 낸다",
+      { paid_at: "2026-10-01T00:00:00.000Z" },
+      { execute: false, inquiryAt: new Date("2026-10-08T14:59:59.999Z") },
+      0,
+      "dry-run: 아무것도 바꾸지 않았다",
     ],
     ["결제 확인 전 구매는 입력 오류로 끝난다", { settled: 0 }, {}, 1, "not_confirmed"],
     ["문의가 결제 확인보다 이르면 입력 오류로 끝난다", {}, { inquiryAt: new Date("2026-10-06T23:59:59.000Z") }, 1, "inquiry_before_confirmation"],
@@ -192,5 +201,56 @@ describe("환불 실행 흐름", () => {
     const { exitCode } = await runRefund({ ...ARGS, execute: true, orphan: true }, deps);
     expect(exitCode).toBe(1);
     expect(calls).toEqual(["cancel"]);
+  });
+});
+
+// 연결 결제는 어떤 결과로 끝나든 출력의 맨 앞 줄이 실행 시각이다. 운영자가 그 줄을 배포 체크리스트에 옮겨 적는다 (ADR-0002 2절 출력, 구현 문서 판정 요약 1).
+// 환불이 끝나면 계획 줄 뒤에 결과 줄이 붙는다. 그 결과 줄이 같은 실행 시각 줄을 한 번 더 내지 않는지도 이 표가 본다.
+// --orphan 출력은 이전과 같아야 하므로 실행 시각 줄이 없다.
+describe("환불 실행 흐름의 출력 첫 줄", () => {
+  const RAN_AT_LINE = "실행 시각: 2026-10-09T14:00:00+09:00";
+  const isRanAtLine = (line) => line.startsWith("실행 시각");
+  const BOOM = new Error("wrangler 실패");
+  const withoutOpenStepColumns = () => {
+    const row = { ...ROW };
+    for (const column of ["opened_at", "refund_claimed_at", "refund_inquiry_at"]) delete row[column];
+    return row;
+  };
+
+  it.each([
+    [
+      "D1 조회가 실패하면",
+      {},
+      {},
+      ({ d1 }) => {
+        d1.findByPaymentId = vi.fn().mockRejectedValue(BOOM);
+      },
+    ],
+    ["포트원 조회가 실패하면", { lookup: { kind: "error", message: "HTTP 500" } }],
+    ["포트원에서 이미 취소된 결제라 거절하면", { lookup: { kind: "found", payment: { ...PAID.payment, status: "CANCELLED" } } }],
+    ["마이그레이션 0005 를 적용하지 않은 행이라 오류로 끝나면", { row: withoutOpenStepColumns() }],
+    ["열람 시각이 있어 거절하면", { row: { ...ROW, opened_at: "2026-10-08T09:00:00.000Z" } }],
+    ["결제 확인 전 구매라 오류로 끝나면", { row: { ...ROW, settled: 0 } }],
+    ["--execute 없이 계획만 내면", {}, { execute: false }],
+    ["처리 중 표시를 잡다가 던지면", { claim: BOOM }],
+    ["취소 요청이 오류로 끝나면", { cancel: { kind: "error", message: "HTTP 500" } }],
+    ["포트원이 취소를 접수만 했으면", { cancel: { kind: "ok", status: "REQUESTED" } }],
+    ["취소 뒤 기록이 던지면", { complete: BOOM }],
+    ["환불이 끝나면", {}],
+  ])("%s 실행 시각 줄이 맨 앞에 한 번만 나온다", async (_title, setupPatch, argsPatch = {}, prepare = () => {}) => {
+    const mocks = setup(setupPatch);
+    prepare(mocks);
+    const { lines } = await runRefund({ ...ARGS, execute: true, ...argsPatch }, mocks.deps);
+    expect(lines[0]).toBe(RAN_AT_LINE);
+    expect(lines.filter(isRanAtLine)).toEqual([RAN_AT_LINE]);
+  });
+
+  it.each([
+    ["--orphan 으로 계획만 내면", { execute: false }],
+    ["--orphan --execute 로 포트원만 취소하면", { execute: true }],
+  ])("%s 실행 시각 줄이 나오지 않는다", async (_title, argsPatch) => {
+    const { deps } = setup({ row: null });
+    const { lines } = await runRefund({ ...ARGS, orphan: true, ...argsPatch }, deps);
+    expect(lines.filter(isRanAtLine)).toEqual([]);
   });
 });

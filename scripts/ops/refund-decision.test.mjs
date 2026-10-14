@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import { createD1PurchaseStore } from "../../apps/web/server/purchases/d1-purchase-store";
 import { explainClaimMiss as tsExplainClaimMiss } from "../../apps/web/server/purchases/purchase-rules";
-import { decideRefund as tsDecideRefund } from "../../apps/web/server/refund/decide-refund";
+import {
+  decideRefund as tsDecideRefund,
+  refundWindowEndsAt as tsRefundWindowEndsAt,
+  refundWindowLastSecond as tsRefundWindowLastSecond,
+} from "../../apps/web/server/refund/decide-refund";
 import { formatKst as tsFormatKst, parseIsoWithOffset as tsParseIsoWithOffset } from "../../apps/web/server/time";
 import {
   decideRefund,
@@ -11,6 +15,8 @@ import {
   hasOpenStepColumns,
   parseIsoWithOffset,
   recordFromRow,
+  refundWindowEndsAt,
+  refundWindowLastSecond,
 } from "./refund-decision.mjs";
 
 // 이 파일은 refund-decision.mjs 가 TS 정본과 같은 결과를 내는지 같은 입력 표로 견준다.
@@ -86,17 +92,23 @@ describe("판정 사본", () => {
       inquiryAt: confirmedPlus(2),
     },
     {
-      name: "열람 시각이 있고 문의가 168시간을 넘긴 구매",
+      name: "열람 시각이 있고 문의가 환불 기간 끝을 넘긴 구매",
       record: purchase({ openedAt: confirmedPlus(100) }),
-      inquiryAt: confirmedPlus(169),
+      inquiryAt: confirmedPlus(183),
     },
+    // 결제 확인 2026-11-02T01:00Z 의 기간 끝은 한국 시각 11월 10일 00:00 이고 confirmedPlus(182) 와 같다.
     {
-      name: "문의가 결제 확인 168시간 정각인 구매",
+      name: "문의가 환불 기간 끝 정각인 구매",
       record: purchase(),
-      inquiryAt: confirmedPlus(168),
+      inquiryAt: confirmedPlus(182),
     },
     {
-      name: "문의가 결제 확인 168시간을 1밀리초 넘긴 구매",
+      name: "문의가 환불 기간 끝보다 1밀리초 이른 구매",
+      record: purchase(),
+      inquiryAt: confirmedPlus(182, -1),
+    },
+    {
+      name: "문의가 결제 확인 시각에서 7일하고 1밀리초가 지난 구매",
       record: purchase(),
       inquiryAt: confirmedPlus(168, 1),
     },
@@ -105,17 +117,82 @@ describe("판정 사본", () => {
       record: purchase({ amount: 9900, refundClaimedAt: confirmedPlus(5) }),
       inquiryAt: confirmedPlus(2),
     },
+    // 아래 다섯 행은 인수 시험 TC-021·022·044 의 결제 확인·문의 접수 시각 표다. TS 판정 시험(decide-refund.test.ts)에도 같은 시각이 있다.
+    {
+      name: "TC-021: 한국 시각 14:00 에 결제를 확인하고 7일째 날 23:59:59 에 문의한 구매",
+      record: purchase({ paymentConfirmedAt: new Date("2026-10-01T14:00:00+09:00") }),
+      inquiryAt: new Date("2026-10-08T23:59:59+09:00"),
+    },
+    {
+      name: "TC-022: 8일째 날 00:00:00 에 문의한 구매",
+      record: purchase({ paymentConfirmedAt: new Date("2026-10-01T14:00:00+09:00") }),
+      inquiryAt: new Date("2026-10-09T00:00:00+09:00"),
+    },
+    {
+      name: "TC-022: 7일째 날 23:59:59.999 에 문의한 구매",
+      record: purchase({ paymentConfirmedAt: new Date("2026-10-01T14:00:00+09:00") }),
+      inquiryAt: new Date("2026-10-08T23:59:59.999+09:00"),
+    },
+    {
+      name: "TC-044: 한국 시각 10월 2일 00:30 에 결제를 확인한 구매",
+      record: purchase({ paymentConfirmedAt: new Date("2026-10-01T15:30:00Z") }),
+      inquiryAt: new Date("2026-10-09T12:00:00+09:00"),
+    },
+    {
+      name: "TC-044: 한국 시각 10월 1일 23:30 에 결제를 확인한 구매",
+      record: purchase({ paymentConfirmedAt: new Date("2026-10-01T14:30:00Z") }),
+      inquiryAt: new Date("2026-10-09T12:00:00+09:00"),
+    },
   ];
 
-  // TS 정본의 기간 거절에는 windowLastSecond 칸이 새로 생겼는데 .mjs 판에는 아직 없다.
-  // .mjs 판에 이 칸을 더하는 일은 환불 스크립트 task(TASK-5)가 하므로 그때까지 TS 쪽 결과에서 이 칸을 빼고 견준다.
-  // 기간 거절 결과에서만 뺀다. 다른 갈래에 이 칸이 새어 나오면 대조가 그대로 빨개진다.
-  // TASK-5 가 .mjs 판을 고치면 아래 delete 줄을 지운다.
   it.each(cases)("$name: TS 판정과 같은 반환값이나 오류를 낸다", ({ record, inquiryAt }) => {
-    const tsOutcome = outcomeOf(() => tsDecideRefund(record, inquiryAt));
-    if (tsOutcome.returned?.reason === "window_expired") delete tsOutcome.returned.windowLastSecond;
+    expect(outcomeOf(() => decideRefund(record, inquiryAt))).toEqual(outcomeOf(() => tsDecideRefund(record, inquiryAt)));
+  });
+});
 
-    expect(outcomeOf(() => decideRefund(record, inquiryAt))).toEqual(tsOutcome);
+// 시험 중에만 실행 환경의 시간대를 바꾸고 끝나면 원래대로 되돌린다. 원래 TZ 가 없었으면 키를 지운다.
+function inTimeZone(zone, run) {
+  const original = process.env.TZ;
+  process.env.TZ = zone;
+  try {
+    return run();
+  } finally {
+    if (original === undefined) delete process.env.TZ;
+    else process.env.TZ = original;
+  }
+}
+
+describe("환불 기간 끝 사본", () => {
+  // 전환이 실제로 먹는지 Date 의 기본 문자열에 찍힌 오프셋으로 먼저 확인한다. 먹지 않으면 지역 시간 메서드로 바꿔도 통과하는 거짓 초록이 된다.
+  // 지역 시간 메서드는 이 파일에서도 부르지 않는다. 운영 스크립트 경로를 훑는 금지 메서드 검사가 이 파일 이름도 함께 받는다.
+  const ZONES = [
+    { zone: "UTC", gmt: "GMT+0000" },
+    { zone: "Asia/Seoul", gmt: "GMT+0900" },
+    { zone: "America/Los_Angeles", gmt: "GMT-0700" },
+  ];
+  // 한국 날짜가 바뀌는 자정 앞뒤와 UTC 날짜가 한국 날짜와 어긋나는 결제 확인 시각이다.
+  const PAID_AT = [
+    "2026-10-01T15:30:00Z",
+    "2026-10-01T14:30:00Z",
+    "2026-10-01T15:00:00Z",
+    "2026-10-01T14:59:59.999Z",
+  ];
+
+  it.each(ZONES)("$zone 시간대에서도 기간 끝과 마지막 시각이 TS 와 같다", ({ zone, gmt }) => {
+    const { offset, copy, canonical } = inTimeZone(zone, () => ({
+      offset: String(new Date("2026-10-01T15:00:00Z")).match(/GMT[+-]\d{4}/)?.[0],
+      copy: PAID_AT.map((paidAt) => ({
+        endsAt: refundWindowEndsAt(new Date(paidAt)),
+        lastSecond: refundWindowLastSecond(new Date(paidAt)),
+      })),
+      canonical: PAID_AT.map((paidAt) => ({
+        endsAt: tsRefundWindowEndsAt(new Date(paidAt)),
+        lastSecond: tsRefundWindowLastSecond(new Date(paidAt)),
+      })),
+    }));
+
+    expect(offset, "시간대 전환 대조군").toBe(gmt);
+    expect(copy).toEqual(canonical);
   });
 });
 

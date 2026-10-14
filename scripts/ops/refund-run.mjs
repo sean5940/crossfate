@@ -47,7 +47,7 @@ function stopBeforeWrite(row, inquiryAt, now) {
   }
   const fail = (code, message) => ({
     exitCode: EXIT_FAILURE,
-    lines: formatRefundOutcome({ outcome: "error", purchaseId: row.id, code, message }),
+    lines: formatRefundOutcome({ outcome: "error", purchaseId: row.id, code, message, ranAt: now }),
   });
   const record = recordFromRow(row);
   let decision;
@@ -62,7 +62,7 @@ function stopBeforeWrite(row, inquiryAt, now) {
     return fail("inquiry_in_future", `구매 ${row.id}: 문의 접수 시각 ${formatKst(inquiryAt)} 이 지금 ${formatKst(now)} 보다 늦다`);
   }
   if (decision.kind === "reject") {
-    return { exitCode: EXIT.REFUSED, lines: formatRefundOutcome({ outcome: "rejected", purchaseId: row.id, decision }) };
+    return { exitCode: EXIT.REFUSED, lines: formatRefundOutcome({ outcome: "rejected", purchaseId: row.id, decision, ranAt: now }) };
   }
   if (record.refundClaimedAt !== null) {
     return fail(
@@ -87,24 +87,23 @@ async function claimBeforeCancel(d1, row, paymentId, now) {
       const openedAt = reread ? recordFromRow(reread).openedAt : null;
       if (!openedAt) throw new Error("선점이 열람함으로 실패했는데 열람 시각을 읽지 못했다");
       const decision = { kind: "reject", reason: "opened", openedAt };
-      return { exitCode: EXIT.REFUSED, lines: formatRefundOutcome({ outcome: "rejected", purchaseId: row.id, decision }) };
+      return { exitCode: EXIT.REFUSED, lines: formatRefundOutcome({ outcome: "rejected", purchaseId: row.id, decision, ranAt: now }) };
     }
     const message =
       claim === "already_refunded"
         ? `구매 ${row.id}: 판정 뒤에 이미 환불됐다`
         : `구매 ${row.id}: 판정 뒤에 다른 환불이 처리 중 표시를 잡았다. 포트원 콘솔에서 취소 여부를 확인한다`;
-    return { exitCode: EXIT_FAILURE, lines: formatRefundOutcome({ outcome: "error", purchaseId: row.id, code: claim, message }) };
+    return { exitCode: EXIT_FAILURE, lines: formatRefundOutcome({ outcome: "error", purchaseId: row.id, code: claim, message, ranAt: now }) };
   } catch (error) {
     return { exitCode: EXIT_FAILURE, lines: [`처리 중 표시를 잡지 못했다: ${reasonOf(error)}. 취소 요청은 나가지 않았다.`] };
   }
 }
 
 /**
- * @param {object} args parseRefundArgs 가 돌려준 args
- * @param {{ portone: object, d1: object, now: Date }} deps
- * @returns {Promise<{ exitCode: number, lines: string[] }>}
+ * 환불 실행 흐름의 본체. 돌려주는 줄의 맨 앞에 실행 시각 줄을 두는 일은 runRefund 가 한다.
+ * 환불 결과 블록에서는 그 줄을 뺀다(아래 마지막 push).
  */
-export async function runRefund(args, deps) {
+async function runRefundFlow(args, deps) {
   const { portone, d1, now } = deps;
   const lines = [];
   const at = now.toISOString();
@@ -205,7 +204,23 @@ export async function runRefund(args, deps) {
     return { exitCode: EXIT_FAILURE, lines };
   }
   lines.push("D1 에 환불 시각을 남겼다. 결과 페이지에서 리포트가 잠겼는지 확인한다.");
-  const refunded = { outcome: "refunded", purchaseId: row.id, amount: payment.amount.total, refundedAt: now, inquiryAt: args.inquiryAt };
-  lines.push(...formatRefundOutcome(refunded));
+  const refunded = { outcome: "refunded", purchaseId: row.id, amount: payment.amount.total, refundedAt: now, inquiryAt: args.inquiryAt, ranAt: now };
+  // 결과 블록의 첫 줄은 실행 시각이다. 그 줄은 runRefund 가 출력 맨 앞에 두므로 여기서는 뺀다.
+  lines.push(...formatRefundOutcome(refunded).slice(1));
   return { exitCode: EXIT.OK, lines };
+}
+
+/**
+ * @param {object} args parseRefundArgs 가 돌려준 args
+ * @param {{ portone: object, d1: object, now: Date }} deps
+ * @returns {Promise<{ exitCode: number, lines: string[] }>}
+ */
+export async function runRefund(args, deps) {
+  const result = await runRefundFlow(args, deps);
+  // --orphan 출력은 이전과 같다.
+  if (args.orphan) return result;
+  // 운영자가 체크리스트에 옮겨 적는 줄이라 어떤 결과든 맨 앞에 한 번 둔다. formatRefundOutcome 이 만든 결과는 이미 이 줄로 시작한다.
+  const ranAtLine = `실행 시각: ${formatKst(deps.now)}`;
+  if (result.lines[0] === ranAtLine) return result;
+  return { ...result, lines: [ranAtLine, ...result.lines] };
 }

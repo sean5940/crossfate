@@ -1,7 +1,8 @@
 /**
  * 환불 판정이다 (ADR-0002 6절 `decideRefund`).
  *
- * 쓰기 없이 판정만 한다. 입력 오류를 거절보다 먼저 보고, 그다음 열람, 그다음 168시간 기간 순서다.
+ * 쓰기 없이 판정만 한다. 입력 오류를 거절보다 먼저 보고, 그다음 열람, 그다음 환불 기간 순서다.
+ * 환불 기간은 결제 확인 시각의 한국 날짜에 8일을 더한 날 00:00:00 KST 에 끝난다. 끝 시각 정각부터는 기간 밖이다.
  * 결제 확인 전이거나 이미 환불했거나 문의 시각이 결제 확인보다 이르면 `RefundInputError` 를 던진다.
  * 열람 시각이 있으면 문의 시각과 견주지 않고 `opened` 로 거절한다. 처리 중 표시(`refundClaimedAt`)는 보지 않고 선점 단계에서 걸러낸다.
  * 문의 시각이 시계보다 뒤인지는 이 함수가 시계를 받지 않으므로 호출하는 쪽이 본다.
@@ -10,24 +11,23 @@
 import type { PurchaseRecord } from "@/server/purchases/purchase-store";
 import { formatKst } from "@/server/time";
 
-export const REFUND_WINDOW_MS = 168 * 60 * 60 * 1000;
+// 한국 시간은 서머타임이 없어 오프셋이 고정이다. 실행 환경의 시간대를 읽지 않으려고 `Date` 의 지역 시간 메서드 대신 이 상수와 밀리초 산술만 쓴다.
+const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
- * 168시간 경계 시각이다. 지금은 스텁이라 인자를 읽지 않고 에포크 시각을 돌려준다.
- * `decideRefund` 는 이 함수를 아직 부르지 않고 같은 식을 직접 쓴다. 환불 스크립트 task 가 결제 확인 시각에 `REFUND_WINDOW_MS` 를 더해 채우고 `decideRefund` 가 이 함수를 쓰게 만든다.
+ * 환불 기간이 끝나는 시각이다. 결제 확인 시각의 한국 날짜에 8일을 더한 날 00:00:00 KST 다.
+ * 이 시각 정각부터는 기간 밖이다. 문의가 이 시각보다 이르면 환불이다.
+ * 결제 확인이 한국 시각 자정 정각이면 그날을 결제 확인 날짜로 센다.
  */
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- 스텁이라 인자를 아직 읽지 않는다. 구현 task 가 채우면서 이 줄을 지운다.
 export function refundWindowEndsAt(paymentConfirmedAt: Date): Date {
-  return new Date(0);
+  const kstDayStartMs = Math.floor((paymentConfirmedAt.getTime() + KST_OFFSET_MS) / DAY_MS) * DAY_MS - KST_OFFSET_MS;
+  return new Date(kstDayStartMs + 8 * DAY_MS);
 }
 
-/**
- * 168시간 경계 시각보다 1초 앞인, 기간의 마지막 시각이다. 지금은 스텁이라 인자를 읽지 않고 에포크 시각을 돌려준다.
- * `decideRefund` 는 이 함수를 아직 부르지 않는다. 환불 스크립트 task 가 경계 시각에서 1초를 빼 채운다.
- */
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- 스텁이라 인자를 아직 읽지 않는다. 구현 task 가 채우면서 이 줄을 지운다.
+/** 환불 기간의 마지막 시각이다. 끝 시각보다 1초 앞이다. 판정에는 쓰지 않고 사람이 읽는 출력에만 적는다. */
 export function refundWindowLastSecond(paymentConfirmedAt: Date): Date {
-  return new Date(0);
+  return new Date(refundWindowEndsAt(paymentConfirmedAt).getTime() - 1000);
 }
 
 export type RefundDecision =
@@ -79,9 +79,9 @@ export function decideRefund(purchase: PurchaseRecord, inquiryAt: Date): RefundD
   if (purchase.openedAt !== null) {
     return { kind: "reject", reason: "opened", openedAt: purchase.openedAt };
   }
-  const windowEndsAt = new Date(paymentConfirmedAt.getTime() + REFUND_WINDOW_MS);
-  if (inquiryAt.getTime() > windowEndsAt.getTime()) {
-    const windowLastSecond = new Date(windowEndsAt.getTime() - 1000);
+  const windowEndsAt = refundWindowEndsAt(paymentConfirmedAt);
+  if (inquiryAt.getTime() >= windowEndsAt.getTime()) {
+    const windowLastSecond = refundWindowLastSecond(paymentConfirmedAt);
     return { kind: "reject", reason: "window_expired", paymentConfirmedAt, windowEndsAt, windowLastSecond, inquiryAt };
   }
   return { kind: "refund", amount: purchase.amount, inquiryAt };

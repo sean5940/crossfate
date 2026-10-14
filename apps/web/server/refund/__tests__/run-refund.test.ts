@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createMemoryPurchaseStore } from "@/server/purchases/memory-purchase-store";
 import type { PurchaseRecord } from "@/server/purchases/purchase-store";
 import type { PaymentCanceller } from "@/server/refund/payment-canceller";
-import { exitCodeOf, formatRefundOutcome, runRefund } from "@/server/refund/run-refund";
+import { exitCodeOf, formatKst, formatRefundOutcome, runRefund } from "@/server/refund/run-refund";
 
 const CONFIRMED_AT = new Date("2026-11-02T01:00:00.000Z");
 const HOUR_MS = 60 * 60 * 1000;
@@ -114,8 +114,9 @@ describe("취소 요청 뒤 기록 실패와 표시 해제 실패", () => {
 
     expect(exitCodeOf(result)).toBe(1);
     const lines = formatRefundOutcome(result);
-    expect(lines).toHaveLength(2);
-    expect(lines[0]).toMatch(/^오류: 구매 p-1: 취소 요청 성공, 기록 실패 \(저장소 쓰기가 실패했다\)/);
+    expect(lines).toHaveLength(3);
+    expect(lines[0]).toBe("실행 시각: 2026-11-02T20:00:00+09:00");
+    expect(lines[1]).toMatch(/^오류: 구매 p-1: 취소 요청 성공, 기록 실패 \(저장소 쓰기가 실패했다\)/);
     expect(JSON.parse(lines[lines.length - 1] ?? "")).toMatchObject({ outcome: "error", purchaseId: "p-1", code: "record_failed" });
   });
 
@@ -157,16 +158,32 @@ describe("문의 접수 시각과 지금의 경계", () => {
 });
 
 describe("실행 결과의 실행 시각", () => {
-  // 실행 시각은 시계가 준 지금 시각이어야 한다. 문의 접수 시각이나 빈 시각이 실려도 출력 줄은 그대로라 다른 테스트가 잡지 못한다.
-  it("환불·거절·오류 결과 모두 시계가 준 지금 시각을 실행 시각으로 싣는다", async () => {
+  // 환불·거절·오류로 끝나는 구매를 각각 한 번씩 실행한다.
+  async function runThreeOutcomes() {
     const refunded = await setup(purchase()).run();
     const rejected = await setup(purchase({ openedAt: new Date(CONFIRMED_AT.getTime() + HOUR_MS) })).run();
     const failed = await setup(purchase({ refundClaimedAt: new Date(CONFIRMED_AT.getTime() + HOUR_MS) })).run();
+    return [refunded, rejected, failed];
+  }
 
-    expect([refunded, rejected, failed].map((result) => [result.outcome, result.ranAt])).toEqual([
+  // 실행 시각은 시계가 준 지금 시각이어야 한다. 결과에 싣는 값과 출력 첫 줄에 적는 값은 다른 곳에서 정해지므로 테스트를 둘로 나눴다.
+  it("환불·거절·오류 결과 모두 시계가 준 지금 시각을 실행 시각으로 싣는다", async () => {
+    const results = await runThreeOutcomes();
+
+    expect(results.map((result) => [result.outcome, result.ranAt])).toEqual([
       ["refunded", NOW],
       ["rejected", NOW],
       ["error", NOW],
+    ]);
+  });
+
+  it("환불·거절·오류 결과 모두 출력 첫 줄에 시계가 준 지금 시각을 실행 시각으로 적는다", async () => {
+    const results = await runThreeOutcomes();
+
+    expect(results.map((result) => formatRefundOutcome(result)[0])).toEqual([
+      `실행 시각: ${formatKst(NOW)}`,
+      `실행 시각: ${formatKst(NOW)}`,
+      `실행 시각: ${formatKst(NOW)}`,
     ]);
   });
 });

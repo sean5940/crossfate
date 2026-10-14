@@ -10,8 +10,6 @@
  * refund-decision.test.mjs 가 같은 입력에 두 구현이 같은 결과를 내는지 견준다.
  */
 
-export const REFUND_WINDOW_MS = 168 * 60 * 60 * 1000;
-
 /** 환불 입력이 판정할 수 없는 꼴일 때 던진다. 원인은 `code` 에 담는다. */
 export class RefundInputError extends Error {
   constructor(code, message = code) {
@@ -34,6 +32,7 @@ const ISO_WITH_OFFSET =
   /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{3}))?)?(?:Z|([+-])(\d{2}):(\d{2}))$/;
 
 const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
  * 'YYYY-MM-DDTHH:mm[:ss[.sss]](Z|±HH:MM)' 만 받는다.
@@ -72,12 +71,26 @@ export function formatKst(date) {
 }
 
 /**
- * 쓰기 없이 판정만 한다. 입력 오류를 거절보다 먼저 보고, 그다음 열람, 그다음 168시간 기간 순서다.
+ * 환불 기간이 끝나는 시각이다. 결제 확인 시각의 한국 날짜에 8일을 더한 날 00:00:00 KST 다.
+ * 이 시각 정각부터는 기간 밖이다. 한국 시간은 서머타임이 없어 오프셋을 고정 상수로 두고 지역 시간 메서드는 쓰지 않는다.
+ */
+export function refundWindowEndsAt(paymentConfirmedAt) {
+  const kstDayStartMs = Math.floor((paymentConfirmedAt.getTime() + KST_OFFSET_MS) / DAY_MS) * DAY_MS - KST_OFFSET_MS;
+  return new Date(kstDayStartMs + 8 * DAY_MS);
+}
+
+/** 환불 기간의 마지막 시각이다. 끝 시각보다 1초 앞이다. */
+export function refundWindowLastSecond(paymentConfirmedAt) {
+  return new Date(refundWindowEndsAt(paymentConfirmedAt).getTime() - 1000);
+}
+
+/**
+ * 쓰기 없이 판정만 한다. 입력 오류를 거절보다 먼저 보고, 그다음 열람, 그다음 환불 기간 순서다.
  * 열람 시각이 있으면 문의 시각과 견주지 않고 `opened` 로 거절한다. 처리 중 표시는 보지 않고 선점 단계에서 걸러낸다.
  * 문의 시각이 시계보다 뒤인지는 이 함수가 시계를 받지 않으므로 호출하는 쪽이 본다.
  * @returns {{ kind: "refund", amount: number, inquiryAt: Date }
  *   | { kind: "reject", reason: "opened", openedAt: Date }
- *   | { kind: "reject", reason: "window_expired", paymentConfirmedAt: Date, windowEndsAt: Date, inquiryAt: Date }}
+ *   | { kind: "reject", reason: "window_expired", paymentConfirmedAt: Date, windowEndsAt: Date, windowLastSecond: Date, inquiryAt: Date }}
  */
 export function decideRefund(purchase, inquiryAt) {
   const { paymentConfirmedAt } = purchase;
@@ -99,9 +112,10 @@ export function decideRefund(purchase, inquiryAt) {
   if (purchase.openedAt !== null) {
     return { kind: "reject", reason: "opened", openedAt: purchase.openedAt };
   }
-  const windowEndsAt = new Date(paymentConfirmedAt.getTime() + REFUND_WINDOW_MS);
-  if (inquiryAt.getTime() > windowEndsAt.getTime()) {
-    return { kind: "reject", reason: "window_expired", paymentConfirmedAt, windowEndsAt, inquiryAt };
+  const windowEndsAt = refundWindowEndsAt(paymentConfirmedAt);
+  if (inquiryAt.getTime() >= windowEndsAt.getTime()) {
+    const windowLastSecond = refundWindowLastSecond(paymentConfirmedAt);
+    return { kind: "reject", reason: "window_expired", paymentConfirmedAt, windowEndsAt, windowLastSecond, inquiryAt };
   }
   return { kind: "refund", amount: purchase.amount, inquiryAt };
 }

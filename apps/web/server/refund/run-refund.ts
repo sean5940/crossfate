@@ -40,7 +40,7 @@ type ErrorCode = Extract<RefundRunResult, { outcome: "error" }>["code"];
 export async function runRefund(args: { purchaseId: string; inquiryAt: Date }, deps: RefundDeps): Promise<RefundRunResult> {
   const { purchaseId, inquiryAt } = args;
   const { store, canceller, clock } = deps;
-  // 실행을 시작한 시각이다. 환불·거절·오류 결과에 모두 싣는다. `formatRefundOutcome` 은 이 칸을 아직 출력하지 않는다.
+  // 실행을 시작한 시각이다. 환불·거절·오류 결과에 모두 싣고, `formatRefundOutcome` 이 출력 첫 줄에 적는다.
   const ranAt = clock.now();
   const fail = (code: ErrorCode, message: string): RefundRunResult => ({ outcome: "error", purchaseId, ranAt, code, message });
 
@@ -138,18 +138,20 @@ export function parseInquiryAt(raw: string): Date {
 
 /**
  * 사람이 읽는 줄 뒤에 같은 내용의 JSON 한 줄을 붙여 돌려준다. 시각은 모두 `formatKst` 문자열이다.
- * 사람이 읽는 줄에 쓴 시각은 JSON 에도 같은 값으로 든다.
+ * 사람이 읽는 줄에 쓴 시각은 JSON 에도 같은 값으로 든다. 어떤 결과든 첫 줄은 `실행 시각: …` 이다.
  */
 export function formatRefundOutcome(result: RefundRunResult): string[] {
+  const ranAt = formatKst(result.ranAt);
   switch (result.outcome) {
     case "refunded": {
       const refundedAt = formatKst(result.refundedAt);
       const inquiryAt = formatKst(result.inquiryAt);
       return [
+        `실행 시각: ${ranAt}`,
         `환불: 전액 ${result.amount}원 취소 요청함`,
         `환불 시각: ${refundedAt}`,
         `문의 접수 시각: ${inquiryAt}`,
-        JSON.stringify({ outcome: result.outcome, purchaseId: result.purchaseId, amount: result.amount, refundedAt, inquiryAt }),
+        JSON.stringify({ outcome: result.outcome, purchaseId: result.purchaseId, ranAt, amount: result.amount, refundedAt, inquiryAt }),
       ];
     }
     case "rejected": {
@@ -157,33 +159,37 @@ export function formatRefundOutcome(result: RefundRunResult): string[] {
       if (decision.reason === "opened") {
         const openedAt = formatKst(decision.openedAt);
         return [
+          `실행 시각: ${ranAt}`,
           "거절: 열람함",
           `열람 시각: ${openedAt}`,
-          JSON.stringify({ outcome: result.outcome, purchaseId: result.purchaseId, reason: decision.reason, openedAt }),
+          JSON.stringify({ outcome: result.outcome, purchaseId: result.purchaseId, ranAt, reason: decision.reason, openedAt }),
         ];
       }
       const paymentConfirmedAt = formatKst(decision.paymentConfirmedAt);
-      const windowEndsAt = formatKst(decision.windowEndsAt);
+      const windowLastSecond = formatKst(decision.windowLastSecond);
       const inquiryAt = formatKst(decision.inquiryAt);
       return [
+        `실행 시각: ${ranAt}`,
         "거절: 기간 지남",
         `결제 확인 시각: ${paymentConfirmedAt}`,
-        `168시간 경계 시각: ${windowEndsAt}`,
+        `환불 기간 마지막 시각: ${windowLastSecond}`,
         `문의 접수 시각: ${inquiryAt}`,
         JSON.stringify({
           outcome: result.outcome,
           purchaseId: result.purchaseId,
+          ranAt,
           reason: decision.reason,
           paymentConfirmedAt,
-          windowEndsAt,
+          windowLastSecond,
           inquiryAt,
         }),
       ];
     }
     case "error":
       return [
+        `실행 시각: ${ranAt}`,
         `오류: ${result.message}`,
-        JSON.stringify({ outcome: result.outcome, purchaseId: result.purchaseId, code: result.code, message: result.message }),
+        JSON.stringify({ outcome: result.outcome, purchaseId: result.purchaseId, ranAt, code: result.code, message: result.message }),
       ];
   }
 }
