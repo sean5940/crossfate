@@ -2,8 +2,9 @@
 /**
  * 열어보기 서비스의 성공 경로를 확인하는 파일이다.
  * 열기 전 구매를 처음 열면 서버 시각이 열람 시각으로 남고 본문이 돌아온다.
- * 이미 연 구매를 다시 열어도 열람 시각은 그대로다. 동시에 두 번 열어도 열람 시각은 하나만 남는다.
+ * 이미 연 구매를 다시 열어도 열람 시각은 그대로다. 동시에 두 번 열기는 두 세션이 필요해서 open-two-sessions.test.ts 가 본다.
  * 서비스 함수(openReport)와 route(POST)를 모두 부르고 저장소는 메모리 구현을 쓴다.
+ * luck-deep 구매만 열어서 응답의 궁합 유료 항목 칸(paidItems)은 null 이다.
  */
 
 import { expect, it, vi } from "vitest";
@@ -76,11 +77,11 @@ it("TC-open-to-unlock-007 열어보기는 요청 시작과 응답 사이의 서�
   const routeTo = Date.now();
   const routeBody = valueOf(await settle(() => response.json()), "POST 응답 본문 읽기");
 
-  expect(opened).toEqual({ status: "opened", sections: EXPECTED_SECTIONS });
+  expect(opened).toEqual({ status: "opened", sections: EXPECTED_SECTIONS, paidItems: null });
   expect(httpStatusOf(opened)).toBe(200);
   expectOpenedBetween(snap(serviceStore, PURCHASE_ID).openedAt, serviceFrom, serviceTo);
   expect(response.status).toBe(200);
-  expect(routeBody).toEqual({ status: "opened", sections: EXPECTED_SECTIONS });
+  expect(routeBody).toEqual({ status: "opened", sections: EXPECTED_SECTIONS, paidItems: null });
   expectOpenedBetween(snap(routeStore, PURCHASE_ID).openedAt, routeFrom, routeTo);
 });
 
@@ -97,42 +98,7 @@ it("TC-open-to-unlock-009 두 번째 열어보기 요청은 열람 시각을 바
   const second = valueOf(await settle(() => openReport(INPUT, openRequest(), deps)), "두 번째 openReport");
   const direct = valueOf(await settle(() => store.markOpened(purchase.id, now)), "markOpened");
 
-  expect(second).toEqual({ status: "opened", sections: EXPECTED_SECTIONS });
+  expect(second).toEqual({ status: "opened", sections: EXPECTED_SECTIONS, paidItems: null });
   expect(direct).toEqual({ result: "already_opened", openedAt: firstOpenedAt });
   expect(snap(store, purchase.id).openedAt).toEqual(firstOpenedAt);
-});
-
-it("TC-open-to-unlock-010 동시에 온 열어보기 요청 둘은 열람 시각 하나를 남긴다", async () => {
-  const start = plus(C, { hours: 2 });
-  const tickingClock = () => {
-    let tick = 0;
-    return { now: () => new Date(start.getTime() + tick++) };
-  };
-  const openPurchase = preOpenPurchase();
-  const openStore = createMemoryPurchaseStore([openPurchase]);
-  const deps = { store: openStore, clock: tickingClock(), access: allowAllAccess };
-  const opens = await Promise.all([
-    settle(() => openReport(INPUT, openRequest(), deps)),
-    settle(() => openReport(INPUT, openRequest(), deps)),
-  ]);
-
-  const markPurchase = preOpenPurchase();
-  const markStore = createMemoryPurchaseStore([markPurchase]);
-  const markClock = tickingClock();
-  const marks = await Promise.all([
-    settle(() => markStore.markOpened(markPurchase.id, markClock.now())),
-    settle(() => markStore.markOpened(markPurchase.id, markClock.now())),
-  ]);
-
-  const expectedOpened = { status: "opened", sections: EXPECTED_SECTIONS };
-  const [firstOpen, secondOpen] = opens.map((result, index) => valueOf(result, `${index + 1}번째 openReport`));
-  const [firstMark, secondMark] = marks.map((result, index) => valueOf(result, `${index + 1}번째 markOpened`));
-  expect(firstOpen).toEqual(expectedOpened);
-  expect(secondOpen).toEqual(expectedOpened);
-  expect([firstMark?.result, secondMark?.result].sort()).toEqual(["already_opened", "opened"]);
-  const openedAts = [firstMark, secondMark].map((mark) => (mark !== undefined && "openedAt" in mark ? mark.openedAt : null));
-  expect(openedAts[0]).toEqual(openedAts[1]);
-  const firstRead = found(snap(openStore, openPurchase.id).openedAt, "첫 번째 읽은 열람 시각");
-  const secondRead = found(snap(openStore, openPurchase.id).openedAt, "두 번째 읽은 열람 시각");
-  expect(firstRead).toEqual(secondRead);
 });
