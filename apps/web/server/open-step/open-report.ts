@@ -1,16 +1,17 @@
 /**
  * 열어보기 요청을 처리하는 서비스다 (ADR-0001 6절 `openReport`·`httpStatusOf`).
  *
- * 판정 순서는 입력 검증, 접근 판정, 구매 찾기, 리포트 존재 확인, 열람 시각 저장, 본문 읽기다.
+ * 판정 순서는 입력 검증, 접근 판정, 구매 찾기, 리포트 존재 확인, 열람 시각 저장, 본문·궁합 유료 항목 읽기다.
  * 존재 확인은 `loadReportOutline` 으로 제목과 목차만 읽는다. 리포트가 없으면 열람 시각을 저장하기 전에 `not_found` 로 끝낸다.
  * 이 단계가 없으면 결과를 지운 뒤에 누른 구매자가 볼 본문 없이 환불 기회만 잃는다.
  * 본문(`loadReportSections`)은 `markOpened` 가 `opened` 나 `already_opened` 를 돌려준 뒤에만 읽는다.
- * 동시에 온 두 요청이 `opened` 와 `already_opened` 를 하나씩 받아도 둘 다 본문을 받는다.
+ * 궁합이면 같은 때에 유료 항목(`loadMatchPaidItems`)도 읽고 운세는 읽지 않아 `paidItems` 가 null 이다.
+ * 동시에 온 두 요청이 `opened` 와 `already_opened` 를 하나씩 받아도 둘 다 본문과 항목을 받는다.
  * 접근이 막힌 요청은 저장소를 읽지 않는다.
  * 입력이 어긋나면 `invalid_input`, 접근이 막히면 `forbidden`, 구매나 리포트가 없으면 `not_found`,
- * 열 수 없는 구매이면 `not_openable` 이다. 접근 판정·구매 읽기·존재 확인(리포트 없음 밖의 오류)·열람 시각 저장·본문 읽기가 던지면
- * `store_failed` 이고 서버 로그에 오류 메시지만 남긴다. 본문은 로그에 싣지 않는다.
- * 본문 읽기가 열람 시각 저장 뒤에 던지면 열람 시각은 남은 채 `store_failed` 가 난다. 다시 누르면 `already_opened` 로 본문을 받는다.
+ * 열 수 없는 구매이면 `not_openable` 이다. 접근 판정·구매 읽기·존재 확인(리포트 없음 밖의 오류)·열람 시각 저장·본문과 항목 읽기가 던지면
+ * `store_failed` 이고 서버 로그에 오류 메시지만 남긴다. 본문과 항목은 로그에 싣지 않는다.
+ * 본문이나 항목 읽기가 열람 시각 저장 뒤에 던지면 열람 시각은 남은 채 `store_failed` 가 난다. 다시 누르면 `already_opened` 로 둘 다 받는다.
  * `deps` 를 빼면 `getPurchaseStore()`·`systemClock`·`getReportAccess()` 를 쓴다.
  */
 
@@ -22,7 +23,7 @@ import type { Clock } from "@/server/time";
 
 import { getReportAccess } from "./report-access";
 import type { ReportAccess } from "./report-access";
-import { ReportUnavailableError, loadReportOutline, loadReportSections } from "./report-content";
+import { ReportUnavailableError, loadMatchPaidItems, loadReportOutline, loadReportSections } from "./report-content";
 import type { MatchPaidItems, ReportSection } from "./report-content";
 
 export type OpenReportErrorCode = "invalid_input" | "forbidden" | "not_found" | "not_openable" | "store_failed";
@@ -78,9 +79,12 @@ export async function openReport(
     const marked = await store.markOpened(purchase.id, clock.now());
     if (marked.result === "not_openable") return failure("not_openable");
 
-    // 궁합 유료 항목은 구현 task 가 loadMatchPaidItems 로 읽어 채운다. 그 전에는 null 이다.
-    // 열어보기 API 응답 본문에 "paidItems": null 이 새로 실리지만 화면은 아직 이 칸을 읽지 않는다.
-    return { status: "opened", sections: await loadReportSections(input.product, input.subjectId), paidItems: null };
+    const [sections, paidItems] = await Promise.all([
+      loadReportSections(input.product, input.subjectId),
+      // 유료 항목은 궁합에만 있다. 운세는 읽지 않고 null 이다.
+      input.product === "match-deep" ? loadMatchPaidItems(input.subjectId) : Promise.resolve(null),
+    ]);
+    return { status: "opened", sections, paidItems };
   } catch (error) {
     console.error("[open-step] store_failed", error instanceof Error ? error.message : String(error));
     return failure("store_failed");

@@ -7,7 +7,7 @@ import { systemClock } from "@/server/time";
 import { openReport } from "../open-report";
 import type { ReportAccess } from "../report-access";
 import * as content from "../report-content";
-import type { ReportContent } from "../report-content";
+import type { MatchPaidItems, ReportContent } from "../report-content";
 
 // 리포트 원천은 이 홀더가 든 리포트를 그대로 돌려준다. 시험마다 beforeEach 에서 본문이 있는 리포트를 채운다.
 const source = vi.hoisted(() => ({ report: null as ReportContent | null }));
@@ -34,6 +34,18 @@ type OpenInput = Parameters<typeof openReport>[0];
 const INPUT: OpenInput = { product: "luck-deep", subjectId: "subject-1" };
 const BODY = "첫 구간 본문에만 들어 있는 문장이다.";
 const SECTIONS = [{ title: "0~9세", body: BODY }];
+
+const MATCH_INPUT: OpenInput = { product: "match-deep", subjectId: "match-1" };
+const MATCH_ITEMS: MatchPaidItems = {
+  score: 66,
+  cards: [
+    { kind: "strength", text: "서로의 속도를 기다려 줍니다" },
+    { kind: "friction", text: "쉬는 방식이 달라 부딪힙니다" },
+  ],
+  advice: "먼저 말을 꺼내 보세요\n답을 서두르지 마세요",
+};
+
+const matchPurchase = () => purchaseRecord({ product: "match-deep", subjectId: MATCH_INPUT.subjectId });
 
 const openRequest = () => new Request("http://localhost/api/open-step/open", { method: "POST" });
 
@@ -69,10 +81,12 @@ describe("열어보기 입력 검증", () => {
 });
 
 describe("열어보기 접근·구매 판정", () => {
-  it("열 수 있는 구매를 열면 본문 섹션을 돌려주고 열람 시각을 남긴다", async () => {
+  // 항목을 주는 대체를 걸어 두고 paidItems 가 null 인지 본다. 운세에서 항목을 읽으면 이 값이 결과에 실린다.
+  it("열 수 있는 운세 구매를 열면 본문 섹션을 돌려주고 열람 시각을 남기며 궁합 유료 항목은 읽지 않는다", async () => {
     const access = accessFake(async () => true);
     const store = createMemoryPurchaseStore([purchaseRecord()]);
     const readSections = vi.spyOn(content, "loadReportSections");
+    const readItems = vi.spyOn(content, "loadMatchPaidItems").mockResolvedValue(MATCH_ITEMS);
 
     const result = await openReport(INPUT, openRequest(), { store, clock: systemClock, access });
 
@@ -80,6 +94,7 @@ describe("열어보기 접근·구매 판정", () => {
     expect(store.snapshot(PURCHASE_ID)?.openedAt).toBeInstanceOf(Date);
     expect(access.canView).toHaveBeenCalledTimes(1);
     expect(readSections).toHaveBeenCalledTimes(1);
+    expect(readItems).not.toHaveBeenCalled();
   });
 
   it("접근이 막힌 요청은 구매 기록을 읽지 않고 forbidden 을 돌려준다", async () => {
@@ -194,5 +209,53 @@ describe("본문 읽기 실패", () => {
     expect(failed).toStrictEqual({ status: "error", code: "store_failed" });
     expect(openedAtAfterFailure).toBeInstanceOf(Date);
     expect(retried).toStrictEqual({ status: "opened", sections: SECTIONS, paidItems: null });
+  });
+});
+
+describe("열어보기의 궁합 유료 항목", () => {
+  // 아래 시험의 "읽지 않는다" 단언은 이 시험이 양성 대조다. 같은 궁합 구매가 열리면 항목을 한 번 읽는다.
+  it("궁합 구매를 열면 본문 섹션과 궁합 유료 항목을 함께 돌려주고 그 궁합 id 로 한 번 읽는다", async () => {
+    const access = accessFake(async () => true);
+    const store = createMemoryPurchaseStore([matchPurchase()]);
+    const readItems = vi.spyOn(content, "loadMatchPaidItems").mockResolvedValue(MATCH_ITEMS);
+
+    const result = await openReport(MATCH_INPUT, openRequest(), { store, clock: systemClock, access });
+
+    expect(result).toStrictEqual({ status: "opened", sections: SECTIONS, paidItems: MATCH_ITEMS });
+    expect(readItems).toHaveBeenCalledTimes(1);
+    expect(readItems).toHaveBeenCalledWith(MATCH_INPUT.subjectId);
+  });
+
+  // 항목 읽기는 열람 시각 저장 뒤에만 있다. 앞 단계에서 끝나야 할 요청에서 항목을 읽으면 열기 전에 항목이 나갈 수 있다.
+  it.each([
+    { situation: "접근이 막힌 궁합 구매는", canView: false, failMarkOpened: false, code: "forbidden" },
+    { situation: "열람 시각 저장이 실패한 궁합 구매는", canView: true, failMarkOpened: true, code: "store_failed" },
+  ])("$situation $code 로 끝나고 paidItems 칸 없이 궁합 유료 항목을 읽지 않는다", async ({ canView, failMarkOpened, code }) => {
+    const access = accessFake(async () => canView);
+    const store = createMemoryPurchaseStore([matchPurchase()]);
+    if (failMarkOpened) store.failNext("markOpened");
+    const readItems = vi.spyOn(content, "loadMatchPaidItems").mockResolvedValue(MATCH_ITEMS);
+
+    const result = await openReport(MATCH_INPUT, openRequest(), { store, clock: systemClock, access });
+
+    expect(result).toStrictEqual({ status: "error", code });
+    expect(readItems).not.toHaveBeenCalled();
+  });
+
+  // 열람 시각을 저장한 뒤 항목 읽기가 던지면 열람 시각은 남는다. 구매자가 다시 누르면 본문과 항목을 둘 다 받아야 한다.
+  it("궁합 유료 항목 읽기가 실패하면 store_failed 를 돌려주고 열람 시각이 남아 다시 열면 본문과 항목을 받는다", async () => {
+    const access = accessFake(async () => true);
+    const store = createMemoryPurchaseStore([matchPurchase()]);
+    vi.spyOn(content, "loadMatchPaidItems")
+      .mockRejectedValueOnce(new Error("궁합 유료 항목 읽기 실패를 흉내 낸 오류"))
+      .mockResolvedValue(MATCH_ITEMS);
+
+    const failed = await openReport(MATCH_INPUT, openRequest(), { store, clock: systemClock, access });
+    const openedAtAfterFailure = store.snapshot(PURCHASE_ID)?.openedAt;
+    const retried = await openReport(MATCH_INPUT, openRequest(), { store, clock: systemClock, access });
+
+    expect(failed).toStrictEqual({ status: "error", code: "store_failed" });
+    expect(openedAtAfterFailure).toBeInstanceOf(Date);
+    expect(retried).toStrictEqual({ status: "opened", sections: SECTIONS, paidItems: MATCH_ITEMS });
   });
 });

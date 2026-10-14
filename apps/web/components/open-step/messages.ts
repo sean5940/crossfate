@@ -5,6 +5,8 @@
  * 환불할 수 없다는 안내가 든 문구라 다른 로캘을 켤 때는 그 나라 말로 옮긴 항목을 사전에 더한다. 사전에 없는 로캘은 한국어 문구로 돌린다.
  */
 
+import { DEFAULT_LOCALE, isEnabledLocale } from "@/i18n/config";
+import { getMessages } from "@/i18n/messages";
 import openStepDictionary from "@/i18n/open-step.json";
 
 export interface OpenStepMessages {
@@ -51,9 +53,15 @@ export interface MatchPaidItemsLabels {
 
 /**
  * 궁합 유료 항목의 이름표를 돌려준다.
- * 지금은 스텁이라 로캘과 관계없이 네 칸이 모두 빈 문자열이다. 구현 task 가 사전을 읽게 채운다.
+ * 기존 궁합 화면이 쓰던 사전(`ui.match`)의 문구를 그대로 읽는다. 켜지 않은 로캘은 한국어로 돌린다.
+ * 점수 틀은 「궁합 점수 {score}점」 꼴이고 점수를 끼울 자리는 `{score}` 하나다.
  */
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- 스텁이라 locale 을 아직 읽지 않는다. 구현 task 가 사전을 읽게 만들면서 이 줄을 지운다.
 export function getMatchPaidItemsLabels(locale: string): MatchPaidItemsLabels {
-  return { score: "", strength: "", friction: "", adviceHeading: "" };
+  const ui = getMessages(isEnabledLocale(locale) ? locale : DEFAULT_LOCALE).ui.match;
+  return {
+    score: `${ui.lockedEyebrow} {score}${ui.points}`,
+    strength: ui.strengthsTitle,
+    friction: ui.frictionsTitle,
+    adviceHeading: ui.adviceTitle,
+  };
 }
