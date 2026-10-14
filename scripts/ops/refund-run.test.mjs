@@ -233,3 +233,54 @@ describe("환불 실행 흐름의 실행 시각", () => {
     expect(formatRefundOutcome).toHaveBeenCalledWith(expect.objectContaining({ outcome: expectedOutcome, ranAt: NOW }));
   });
 });
+
+// 연결 결제는 어떤 결과로 끝나든 출력의 맨 앞 줄이 실행 시각이다. 운영자가 그 줄을 배포 체크리스트에 옮겨 적는다 (ADR-0002 2절 출력, 구현 문서 판정 요약 1).
+// 환불이 끝나면 계획 줄 뒤에 결과 줄이 붙는다. 그 결과 줄이 같은 실행 시각 줄을 한 번 더 내지 않는지도 이 표가 본다.
+// --orphan 출력은 이전과 같아야 하므로 실행 시각 줄이 없다.
+describe("환불 실행 흐름의 출력 첫 줄", () => {
+  const RAN_AT_LINE = "실행 시각: 2026-10-09T14:00:00+09:00";
+  const isRanAtLine = (line) => line.startsWith("실행 시각");
+  const BOOM = new Error("wrangler 실패");
+  const withoutOpenStepColumns = () => {
+    const row = { ...ROW };
+    for (const column of ["opened_at", "refund_claimed_at", "refund_inquiry_at"]) delete row[column];
+    return row;
+  };
+
+  it.each([
+    [
+      "D1 조회가 실패하면",
+      {},
+      {},
+      ({ d1 }) => {
+        d1.findByPaymentId = vi.fn().mockRejectedValue(BOOM);
+      },
+    ],
+    ["포트원 조회가 실패하면", { lookup: { kind: "error", message: "HTTP 500" } }],
+    ["포트원에서 이미 취소된 결제라 거절하면", { lookup: { kind: "found", payment: { ...PAID.payment, status: "CANCELLED" } } }],
+    ["마이그레이션 0005 를 적용하지 않은 행이라 오류로 끝나면", { row: withoutOpenStepColumns() }],
+    ["열람 시각이 있어 거절하면", { row: { ...ROW, opened_at: "2026-10-08T09:00:00.000Z" } }],
+    ["결제 확인 전 구매라 오류로 끝나면", { row: { ...ROW, settled: 0 } }],
+    ["--execute 없이 계획만 내면", {}, { execute: false }],
+    ["처리 중 표시를 잡다가 던지면", { claim: BOOM }],
+    ["취소 요청이 오류로 끝나면", { cancel: { kind: "error", message: "HTTP 500" } }],
+    ["포트원이 취소를 접수만 했으면", { cancel: { kind: "ok", status: "REQUESTED" } }],
+    ["취소 뒤 기록이 던지면", { complete: BOOM }],
+    ["환불이 끝나면", {}],
+  ])("%s 실행 시각 줄이 맨 앞에 한 번만 나온다", async (_title, setupPatch, argsPatch = {}, prepare = () => {}) => {
+    const mocks = setup(setupPatch);
+    prepare(mocks);
+    const { lines } = await runRefund({ ...ARGS, execute: true, ...argsPatch }, mocks.deps);
+    expect(lines[0]).toBe(RAN_AT_LINE);
+    expect(lines.filter(isRanAtLine)).toEqual([RAN_AT_LINE]);
+  });
+
+  it.each([
+    ["--orphan 으로 계획만 내면", { execute: false }],
+    ["--orphan --execute 로 포트원만 취소하면", { execute: true }],
+  ])("%s 실행 시각 줄이 나오지 않는다", async (_title, argsPatch) => {
+    const { deps } = setup({ row: null });
+    const { lines } = await runRefund({ ...ARGS, orphan: true, ...argsPatch }, deps);
+    expect(lines.filter(isRanAtLine)).toEqual([]);
+  });
+});
