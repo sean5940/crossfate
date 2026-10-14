@@ -3,6 +3,7 @@
  * 인수 테스트가 함께 쓰는 DOM 읽기 도우미(dom-reading.ts)가 약속한 대로 동작하는지 확인하는 파일이다.
  * data-ux-key 로 요소를 찾고 화면 문구(텍스트와 title·aria-label·placeholder 값)를 모으고 그 문구에서 needle 을 찾는다.
  * 열기 전 HTML 에 새는 문구가 없다는 시험이 이 도우미를 쓰므로 도우미 동작을 먼저 확인한다.
+ * 줄바꿈 태그(br)로 끊긴 문구와 빈 문자열 needle 도 여기서 확인한다.
  */
 
 import { describe, expect, it } from "vitest";
@@ -100,6 +101,34 @@ describe("env: 문구 찾기", () => {
     const found = phrasesIn(html, needles);
 
     expect(found).toEqual(needles);
+  });
+
+  it("env: 문구 중간에 br 이 끼어 있어도 phrasesIn 이 br 을 공백으로 보고 문자열과 정규식 needle 로 그 문구를 찾는다", () => {
+    const html = "<p>결제한<br>사람만 열 수 있어요</p><p>구매한<br/>분만 볼 수 있어요</p>";
+    const needles = ["결제한 사람만", /구매한 분만/];
+
+    const found = phrasesIn(html, needles);
+
+    expect(found).toEqual(needles);
+  });
+
+  it("env: br 이 든 루트를 phrasesIn 에 넘겨도 원본 루트의 br 요소와 텍스트가 그대로 남는다", () => {
+    const html = "<p>결제한<br>사람만 열 수 있어요</p>";
+
+    const after = withDocument(html, (document) => {
+      phrasesIn(document.body, ["결제한 사람만"]);
+      return { breaks: document.querySelectorAll("br").length, text: document.body.textContent };
+    });
+
+    expect(after).toEqual({ breaks: 1, text: "결제한사람만 열 수 있어요" });
+  });
+
+  it("env: 빈 문자열이나 공백만 있는 문자열 needle 을 넘기면 phrasesIn 이 던진다", () => {
+    const withEmpty = () => phrasesIn("<p>x</p>", [""]);
+    const withBlank = () => phrasesIn("<p>x</p>", ["문구", " \n"]);
+
+    expect(withEmpty).toThrow("빈 문자열");
+    expect(withBlank).toThrow("빈 문자열");
   });
 
   it("env: g 나 y 플래그가 붙은 정규식 needle 을 넘기면 phrasesIn 이 던진다", () => {
