@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-10-10
 last-reviewed: 2026-10-13
-status: todo
+status: done
 epic-key: open-to-unlock
 task-id: TASK-5
 deps: [TASK-0m, TASK-0b, TASK-1]
@@ -21,6 +21,7 @@ related:
   - .planning/epics/payment-launch/tasks/TASK-4.md
 supersedes: null
 superseded-by: null
+evidence: verify-open-to-unlock-TASK-5-2538d50a305e
 ---
 
 # TASK-5: 환불 스크립트의 기간 판정을 결제 확인 KST 날짜 + 8일 00:00 KST 로 바꾸고 결과마다 첫 줄에 실행 시각을 적는다

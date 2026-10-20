@@ -2,16 +2,16 @@
 ---
 doc-type: design-doc
 template-version: design-doc/v1.0
-created: 2026-10-14
-last-reviewed: 2026-10-14
+created: 2026-10-21
+last-reviewed: 2026-10-21
 status: active
 project: crossfate
 stack: null
 epic-key: open-to-unlock
 input-docs:
   - epics/open-to-unlock/approvals/2P-open-to-unlock-01@185047fdf942811805be806a4d43c5c7253f8148.md
-  - epics/open-to-unlock/approvals/DESIGN-open-to-unlock@a9091604e4c461a65dbdd87b3cb9bfefae48d666.md
-  - epics/open-to-unlock/approvals/PRD-open-to-unlock@b2921ad3da45537d176dcb0bdf877b6de4b86647.md
+  - epics/open-to-unlock/approvals/DESIGN-open-to-unlock@56910b7b9dbce88bfef20597941d346c0b4883c2.md
+  - epics/open-to-unlock/approvals/PRD-open-to-unlock@72fb1a4db612cfdbe57a1e46c245f1a9ea8ae6d4.md
 related: []
 supersedes: null
 superseded-by: null
@@ -26,8 +26,8 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 | 단계 | 승인 ID | 승인 blob | 승인 기록 |
 |---|---|---|---|
 | S1 | 2P-open-to-unlock-01 | 185047fdf942811805be806a4d43c5c7253f8148 | epics/open-to-unlock/approvals/2P-open-to-unlock-01@185047fdf942811805be806a4d43c5c7253f8148.md |
-| S2 | PRD-open-to-unlock | b2921ad3da45537d176dcb0bdf877b6de4b86647 | epics/open-to-unlock/approvals/PRD-open-to-unlock@b2921ad3da45537d176dcb0bdf877b6de4b86647.md |
-| S3 | DESIGN-open-to-unlock | a9091604e4c461a65dbdd87b3cb9bfefae48d666 | epics/open-to-unlock/approvals/DESIGN-open-to-unlock@a9091604e4c461a65dbdd87b3cb9bfefae48d666.md |
+| S2 | PRD-open-to-unlock | 72fb1a4db612cfdbe57a1e46c245f1a9ea8ae6d4 | epics/open-to-unlock/approvals/PRD-open-to-unlock@72fb1a4db612cfdbe57a1e46c245f1a9ea8ae6d4.md |
+| S3 | DESIGN-open-to-unlock | 56910b7b9dbce88bfef20597941d346c0b4883c2 | epics/open-to-unlock/approvals/DESIGN-open-to-unlock@56910b7b9dbce88bfef20597941d346c0b4883c2.md |
 
 ## 2. S1 대상 파일
 
@@ -39,8 +39,8 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 
 | Product 경로 | blob |
 |---|---|
-| epics/open-to-unlock/prd.md | e62241f7c66d30d3e0e716a1ff8759f591b6ddf6 |
-| epics/open-to-unlock/ux/analysis.md | 2b744c5df04c17caa0c6f8c590d29fad6eb12c6d |
+| epics/open-to-unlock/prd.md | 958792aac05563d0a9a3c3006a8026bb6b2e07a3 |
+| epics/open-to-unlock/ux/analysis.md | 37de571cad2c3515b12a2e15139748c574ba2dc2 |
 
 ## 4. S3 대상 파일
 
@@ -48,16 +48,16 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 |---|---|
 | decisions/adr/0001-open-step-server-gate.md | c196dd80ca7924241f3df347bd14538a07613179 |
 | decisions/adr/0002-refund-decision-by-inquiry-time.md | 083cbffdd37a0acd71cafc393ae6d6fc64ef8c12 |
-| decisions/adr/0003-open-step-deployment.md | ac409875f31bffbf375edbf4b24ea9dcbeb7cbf4 |
+| decisions/adr/0003-open-step-deployment.md | 11c2cadfbb1be727378e9fdde8a7275ea2df6c8d |
 | decisions/adr/0004-checkout-and-contract-copy.md | b9e66e087a27c0c2a944436bb6220e08718b8a71 |
 | decisions/uxdr/0001-open-step-inline-report-area.md | 05253a828451c92d2c5e9fb6a7245621ce50974f |
 | decisions/uxdr/0002-open-step-notice-and-error-copy.md | 94144a1a0a7d42927e0f8ea1b29c0f6379dc451e |
 | decisions/uxdr/0003-anyone-opens-notice-and-checkout-copy.md | 1b7704454e80bf029932444f2c191bb9d275b6cf |
-| decisions/uxdr/0004-legal-existing-clauses-open-step.md | 0a546e1bc6a258012ecf71ec99d14e3909e77f29 |
-| epics/open-to-unlock/test-plan.md | 6484281c8d87d3e07190ab93554625c6c0f82753 |
-| epics/open-to-unlock/ux/analysis.md | 2b744c5df04c17caa0c6f8c590d29fad6eb12c6d |
+| decisions/uxdr/0004-legal-existing-clauses-open-step.md | 164154209b6d75152e26f2b2d320511d112b59cd |
+| epics/open-to-unlock/test-plan.md | ff5009da69587ca1419c2518e9ce9bd2eb9bd728 |
+| epics/open-to-unlock/ux/analysis.md | 37de571cad2c3515b12a2e15139748c574ba2dc2 |
 | epics/open-to-unlock/ux/flows.json | a67a90110ffebebd5bf0992755d00f552315edbc |
-| epics/open-to-unlock/ux/keys.md | d2eb5ba0d1b295d8d4cbbf05edc6c8a15cbd579c |
+| epics/open-to-unlock/ux/keys.md | fa1374bc6f00dd461272a54b25c42e45b87627e5 |
 | epics/open-to-unlock/ux/screens/UX-open-to-unlock-01.default.png | 67d3094d01729e8564e283d9e29ac38c98f0c7eb |
 | epics/open-to-unlock/ux/screens/UX-open-to-unlock-01.error.png | 3d955756066b8420261c235996c281536ee77507 |
 | epics/open-to-unlock/ux/screens/UX-open-to-unlock-01.loading.png | 1c13e0cba3358295fbaa94f93dc22ced07088ccd |
@@ -70,9 +70,9 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 | epics/open-to-unlock/ux/screens/UX-open-to-unlock-02.md | ab9b9401407f4f72a5392b067d14453ac1f76180 |
 | epics/open-to-unlock/ux/screens/UX-open-to-unlock-02.offline.png | b79849bbcc5f7f97e120a66d8552bc37699815d6 |
 | epics/open-to-unlock/ux/screens/UX-open-to-unlock-02.opened.png | ed498333405b88512690b7780869c971a865c030 |
-| epics/open-to-unlock/ux/screens/UX-open-to-unlock-03.default.png | 78790446690f4c0bbcff091d21f256f05e7e8594 |
-| epics/open-to-unlock/ux/screens/UX-open-to-unlock-03.md | dd9c99774050319b7ee5e5f10d2458a9de41b4ac |
-| epics/open-to-unlock/ux/screens/UX-open-to-unlock-03.terms.png | 3024046537944cd4cbd2a549a3f275d162146110 |
+| epics/open-to-unlock/ux/screens/UX-open-to-unlock-03.default.png | a6c5b02c70e51c73b6b79294670ee7841c773ece |
+| epics/open-to-unlock/ux/screens/UX-open-to-unlock-03.md | fa97d9d23614087e33337f59dae68bd0790af096 |
+| epics/open-to-unlock/ux/screens/UX-open-to-unlock-03.terms.png | 13ffb0e130391c4086bf8e19aa0080090e6a0c16 |
 | epics/open-to-unlock/ux/screens/UX-open-to-unlock-04.default.png | e4981cc7d626d03148ba264ac67bb8f443f6fcb8 |
 | epics/open-to-unlock/ux/screens/UX-open-to-unlock-04.md | e7b493d29fcd212da30ee28ab44a5137da9656c2 |
 | epics/open-to-unlock/ux/screens/UX-open-to-unlock-05.default.png | c1e9cf24a0a49b0b8f010f15c48f0566e63605f7 |
@@ -88,8 +88,8 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 | epics/open-to-unlock/ux/screens/source/html-file/UX-open-to-unlock-02.loading.html | 47fa5dfe9a1304679296ea361ec8384c150404b9 |
 | epics/open-to-unlock/ux/screens/source/html-file/UX-open-to-unlock-02.offline.html | 104c9734199f31c58526d0683c6a866b8cd7110f |
 | epics/open-to-unlock/ux/screens/source/html-file/UX-open-to-unlock-02.opened.html | 0e12db0c33e97229a443218d5d55a71292ba185b |
-| epics/open-to-unlock/ux/screens/source/html-file/UX-open-to-unlock-03.default.html | 83ec1224f4d87ec5f32eca6b2588dc4e0c601bf6 |
-| epics/open-to-unlock/ux/screens/source/html-file/UX-open-to-unlock-03.terms.html | 543e5f9e55aa4cee40baf73498c1f1f222f4709e |
+| epics/open-to-unlock/ux/screens/source/html-file/UX-open-to-unlock-03.default.html | f4efff69aa8743ad29bccf61315076ab498597a9 |
+| epics/open-to-unlock/ux/screens/source/html-file/UX-open-to-unlock-03.terms.html | 157b77d2e05c4347dc373578e9afd283089f1a70 |
 | epics/open-to-unlock/ux/screens/source/html-file/UX-open-to-unlock-04.default.html | 2e207479eedc4682033f82a6788cdd510220ae93 |
 | epics/open-to-unlock/ux/screens/source/html-file/UX-open-to-unlock-05.default.html | 4c4dc35f8645eecaba09506eb14849ddad91beb7 |
 | epics/open-to-unlock/ux/screens/source/html-file/screens.css | 8133de5d01abfa557be5f0001f494a778c59ca00 |
@@ -241,13 +241,13 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 
 ### 5.3 UX-open-to-unlock-03 약관·환불 정책 페이지
 
-- 출처: `epics/open-to-unlock/ux/screens/UX-open-to-unlock-03.md` (승인 blob `dd9c99774050319b7ee5e5f10d2458a9de41b4ac`)
+- 출처: `epics/open-to-unlock/ux/screens/UX-open-to-unlock-03.md` (승인 blob `fa97d9d23614087e33337f59dae68bd0790af096`)
 - decided-by: UXDR-0002, UXDR-0004
 - `na:` 상태: loading, empty, error, offline
 
 상태별 명세 `default` 원문:
 
-> 환불 정책 페이지. 읽기 순서는 기존 조항 「리포트가 열리는 때」 → 「청약철회가 제한되는 경우」 → 새 절 `유료 리포트 열어보기와 환불` → 그 밖의 기존 조항이다. 새 절은 기존 환불 조항 바로 뒤에 둔다. 정확한 자리는 약관 개정(payment-launch TASK-5)과 함께 정한다.
+> 환불 정책 페이지. 읽기 순서는 기존 조항 「리포트가 열리는 때」 → 「청약철회가 제한되는 경우」 → 새 절 `유료 리포트 열어보기와 환불` → 그 밖의 기존 조항 → 페이지 아래 기존 「이전 판」 접힘이다. 「이전 판」 앞까지가 지금 판 본문이다. 새 절은 기존 환불 조항 바로 뒤에 둔다. 정확한 자리는 약관 개정(payment-launch TASK-5)과 함께 정한다.
 >
 > 고친 기존 조항(AC-open-to-unlock-041):
 >
@@ -260,14 +260,16 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 > 2. 열지 않은 리포트는 결제 확인 날짜의 다음 날을 1일로 쳐서 7일째 날이 끝날 때(한국 시각 23:59:59)까지 문의하면 전액 환불된다. 기간은 문의 접수 시각으로 판단하고(REQ-open-to-unlock-020) 문의 뒤 환불 처리 전에 열면 환불되지 않는다(REQ-open-to-unlock-010, AC-open-to-unlock-028).
 > 3. 열기 전에는 목차(섹션 제목)를 보인다.
 >
-> 페이지 전체(기존 조항 포함)에 아래가 없다(AC-open-to-unlock-020·041).
+> 지금 판 본문(기존 조항 포함, 「이전 판」 접힘 제외)에 아래가 없다(AC-open-to-unlock-020·041).
 >
 > - "168시간" 을 환불 기간으로 적은 문장. 기존 조항에 남은 것은 새 절 문장 2 와 같은 날 단위 표현으로 바꾼다(UXDR-0004).
 > - 결제가 끝나면 리포트가 열리거나 제공이 시작된다는 문장, 결제가 끝나면 단순 변심 청약철회가 제한된다는 문장.
+>
+> 「이전 판」 접힘(기존 요소): 기존 페이지의 자리·접힘 제목·여닫기 동작·판 날짜 표시를 그대로 둔다. 처음에 닫혀 있는지 열려 있는지도 기존 동작 그대로이고 시안은 닫힌 모양으로 그렸다. 안의 지난 판 약관 글은 고치지 않는다(Q-open-to-unlock-31). 이 에픽이 접힘에 더하는 것은 시험이 지금 판 본문과 가를 수 있게 다는 Key 둘뿐이다(4절).
 
 상태별 명세 `terms` 원문:
 
-> 이용약관 페이지(추가 상태). 기존 조항 「유료 콘텐츠」 의 두 문장을 고친다(AC-open-to-unlock-041). 리포트가 어떤 디지털 콘텐츠인지 적은 문장은 결제가 확인된 뒤 열어보기를 눌러야 화면에 열린다고 적고, 제공 시작과 청약철회 제한을 적은 문장은 그 때를 열어보기를 누르는 때와 연 뒤로 적는다. 같은 조항의 다른 문장과 그 밖의 조항은 바꾸지 않는다. "168시간" 을 환불 기간으로 적은 표현이 이 페이지에 남아 있으면 default 와 같게 바꾼다.
+> 이용약관 페이지(추가 상태). 기존 조항 「유료 콘텐츠」 의 두 문장을 고친다(AC-open-to-unlock-041). 리포트가 어떤 디지털 콘텐츠인지 적은 문장은 결제가 확인된 뒤 열어보기를 눌러야 화면에 열린다고 적고, 제공 시작과 청약철회 제한을 적은 문장은 그 때를 열어보기를 누르는 때와 연 뒤로 적는다. 같은 조항의 다른 문장과 그 밖의 조항은 바꾸지 않는다. "168시간" 을 환불 기간으로 적은 표현이 이 페이지의 지금 판 본문에 남아 있으면 default 와 같게 바꾼다. 페이지 아래 기존 「이전 판」 접힘은 default 와 같이 그대로 두고 안의 지난 판 글을 고치지 않는다.
 >
 > 새 절 `유료 리포트 열어보기와 환불` 은 환불 정책 페이지에만 둔다. 이용약관의 고친 문장이 제공 시작과 청약철회 제한의 때를 열어보기 기준으로 말하므로 두 페이지가 맞서지 않는다.
 
@@ -282,6 +284,8 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 | uxkey:ux.open_to_unlock.03.refund_clause_withdrawal_limit | 환불 정책 기존 조항 「청약철회가 제한되는 경우」 의 고친 문장. 연 뒤 단순 변심 청약철회 제한 |
 | uxkey:ux.open_to_unlock.03.terms_clause_content_kind | 이용약관 기존 조항 「유료 콘텐츠」 의 고친 콘텐츠 문장. 열어보기를 눌러야 화면에 열린다 |
 | uxkey:ux.open_to_unlock.03.terms_clause_withdrawal_limit | 이용약관 기존 조항 「유료 콘텐츠」 의 고친 청약철회 제한 문장. 누르는 때 제공 시작, 연 뒤 제한 |
+| uxkey:ux.open_to_unlock.03.previous_versions | 두 페이지 아래의 기존 「이전 판」 접힘 컨테이너. 이 요소와 그 안은 지금 판 본문이 아니고 이 에픽이 고치지 않는다 |
+| uxkey:ux.open_to_unlock.03.previous_versions_label | 기존 「이전 판」 접힘 제목. 누르면 여닫는다 |
 
 ### 5.4 UX-open-to-unlock-04 결제 화면(luck-deep·match-deep)
 
@@ -407,11 +411,11 @@ Decision 절 원문:
 
 ### 5.9 UXDR-0004: 약관·환불 정책 기존 조항의 열어보기 기준 문구
 
-- 출처: `decisions/uxdr/0004-legal-existing-clauses-open-step.md` (승인 blob `0a546e1bc6a258012ecf71ec99d14e3909e77f29`)
+- 출처: `decisions/uxdr/0004-legal-existing-clauses-open-step.md` (승인 blob `164154209b6d75152e26f2b2d320511d112b59cd`)
 
 Decision 절 원문:
 
-> **결정**: 기존 조항의 문장 넷은 문장 자리와 조항 제목을 그대로 두고 "결제가 끝나면/결제와 동시에" 를 "결제가 확인된 뒤 열어보기를 눌러야 / 열어보기를 누르는 때 / 열어보기를 눌러 리포트를 연 뒤" 로 바꾼 문장으로 갈고, 기존 조항의 "168시간" 표현은 새 절 문장 2 와 같은 날 단위 구절로 간다.
+> **결정**: 기존 조항 네 자리의 문장 다섯은 문장 자리와 조항 제목을 그대로 두고 "결제가 끝나면/결제와 동시에" 를 "결제가 확인된 뒤 열어보기를 눌러야 / 열어보기를 누르는 때 / 열어보기를 눌러 리포트를 연 뒤" 로 바꾼 문장으로 갈고, 기존 조항의 "168시간" 표현은 새 절 문장 2 와 같은 날 단위 구절로 간다.
 >
 > 부연:
 >
@@ -427,5 +431,6 @@ Decision 절 원문:
 > - 고친 문장은 기존 조항 자리에 그대로 둔다. 조항을 지우고 새 절로 몰아 두지 않는다. 기존 조항 번호나 제목을 가리키는 다른 문서·화면이 있어도 깨지지 않는다.
 > - 새 절과 고친 조항은 한 배포에 함께 낸다. 새 절만 먼저 내면 한 페이지가 맞서는 두 기준을 적는다.
 > - 고치지 않는 문장과 조항은 배포하는 때 운영에 서 있는 페이지의 것을 그대로 둔다. 약관만 먼저 내는 배포도 지금 운영에 선 main 에서 따므로(Q-open-to-unlock-30 답) 그 전에 운영에 나간 이 두 페이지의 변경은 되돌려지지 않는다. 배포 가지와 그 확인은 ADR-0003 이 정한다.
+> - 고치는 범위는 두 페이지의 지금 판 본문이다. 페이지 아래 기존 「이전 판」 접힘은 자리·접힘 제목·여닫기 동작·판 날짜 표시와 안의 지난 판 글을 모두 그대로 둔다(Q-open-to-unlock-31 답 "지난 판 그대로"). 지난 판 글의 옛 문장과 "168시간" 은 그 판의 기록이라 고치지 않는다. 이 에픽은 시험이 지금 판 본문을 가를 수 있게 접힘과 접힘 제목에 Key(`ux.open_to_unlock.03.previous_versions`·`ux.open_to_unlock.03.previous_versions_label`)만 단다.
 > - "누르는 사람" 을 한정하지 않는다(REQ-open-to-unlock-021). 누구나 열 수 있다는 것을 약관에 따로 적을지는 지침 대조(REQ-open-to-unlock-018)가 본다.
 > - 말투는 기존 약관의 `~습니다` 를 따른다. 다른 언어(`[locale]`) 약관은 같은 뜻으로 옮긴다. 이 결정은 한국어만 정한다.

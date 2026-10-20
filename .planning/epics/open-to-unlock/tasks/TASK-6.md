@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-10-10
 last-reviewed: 2026-10-13
-status: todo
+status: done
 epic-key: open-to-unlock
 task-id: TASK-6
 deps: [TASK-0m, TASK-0b, TASK-1]
@@ -20,6 +20,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-open-to-unlock-TASK-6-05a97e329f84-r1
 ---
 
 # TASK-6: 채우기 스크립트 출력 첫 줄에 실행 시각을 적어 체크리스트의 채우기 실행 시각으로 쓰게 한다
