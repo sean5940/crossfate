@@ -250,10 +250,8 @@
     "freeAlready": "Yang sudah kamu lihat gratis",
     "amount": "Jumlah pembayaran",
     "pending": "Membuka",
-    "payAndOpen": "Bayar dan buka",
     "withdrawalNote": "Karena ini konten digital, setelah pembayaran selesai dan laporan terbuka, pembatalan karena berubah pikiran tidak bisa dilakukan.",
     "minorsNote": "Kalau pengguna di bawah 19 tahun membayar tanpa persetujuan wali yang sah, pengguna atau walinya dapat membatalkan kontrak.",
-    "consent": "Aku sudah memahami bahwa pembatalan dibatasi dan sudah melihat pratinjau di atas.",
     "previewTitle": "Pratinjau",
     "previewNote": "Kami tampilkan satu bagian laporan apa adanya. Bagian lainnya berlanjut dengan susunan yang sama.",
     "termsLink": "Syarat & Ketentuan",
@@ -277,7 +275,6 @@
     "paidAt": "Waktu pembayaran",
     "paymentNo": "Nomor transaksi",
     "delivery": "Cara penyediaan",
-    "deliveryValue": "Begitu pembayaran selesai, laporan langsung terbuka di layar ini. Kamu bisa membukanya lagi kapan saja lewat tautan hasil.",
     "withdrawal": "Pembatalan",
     "contact": "Kontak",
     "print": "Cetak atau simpan sebagai PDF"
