@@ -60,9 +60,9 @@
           "Paid reports: {prices}.",
           "The Compatibility Reading gives two people a compatibility score and summary, the areas where they click or clash, and practical advice. Once one of you unlocks it, you both see it at the same link. The Detailed Life Timeline Report explains each stretch of your life timeline in turn, including turning points and what to do in your current stretch. The payment screen lists everything each report contains before you pay.",
           "Prices are in Korean won (KRW) and include Korean value-added tax. The price shown before you pay is the total amount we charge. We do not add other fees. If your card is billed in another currency, your card issuer may apply its own exchange rate or foreign transaction fee, which we do not control.",
-          "Reports are digital content. Once payment is confirmed, a report opens on your result page only when you press “Open report”. Supply of the digital content begins the moment you press it. You can open it again at your result link at any time while the result is kept.",
+          "Reports are digital content. A report opens on your result page as soon as payment is complete. You can open it again at your result link at any time while the result is kept.",
           "The payment methods you can use will be shown on the payment screen once a payment provider is connected.",
-          "Before you pay, we show you a preview of part of the report and tell you that the report opens only when you press “Open report”, that supply begins at that moment, and that after you open it you cannot withdraw just because you changed your mind. You confirm this by ticking a box that is not ticked in advance.",
+          "Before you pay, we show you a preview of part of the report and tell you that the report opens immediately. You confirm this by ticking a box that is not ticked in advance.",
           "Until a payment method is connected, we open reports without charge. We will never charge you later for a report you opened during this period."
         ]
       },
@@ -132,8 +132,8 @@
           "Alamat laman web: https://crossfate.app. E-mel: {email}.",
           "Ciri utama perkhidmatan: bacaan nasib untuk tujuan hiburan yang dikira secara automatik daripada tarikh lahir menggunakan Saju, astrologi Thai, astrologi Barat dan numerologi. Bacaan asas adalah percuma. Laporan berbayar ialah kandungan digital. Kami tidak menjamin ketepatan bacaan.",
           "Harga: {prices}. Harga dalam won Korea (KRW) dan termasuk cukai nilai tambah Korea. Kami tidak mengenakan caj lain.",
-          "Terma jualan: pembeli mestilah berumur 18 tahun ke atas. Pratonton sebahagian laporan ditunjukkan sebelum pembayaran. Laporan dibuka apabila anda menekan “Buka laporan” selepas pembayaran disahkan dan penyerahan bermula pada saat itu, jadi selepas laporan dibuka, bayaran balik biasanya tidak diberikan hanya kerana berubah fikiran. Bayaran balik penuh diberikan jika laporan gagal dibuka, tidak sepadan dengan penerangannya, atau bayaran dikenakan dua kali atau tersilap. Butiran lanjut dalam Dasar Pembatalan dan Bayaran Balik.",
-          "Masa penyerahan: apabila anda menekan “Buka laporan” pada halaman keputusan anda selepas pembayaran disahkan.",
+          "Terma jualan: pembeli mestilah berumur 18 tahun ke atas. Pratonton sebahagian laporan ditunjukkan sebelum pembayaran. Oleh sebab laporan dibuka serta-merta selepas pembayaran, bayaran balik biasanya tidak diberikan hanya kerana berubah fikiran. Bayaran balik penuh diberikan jika laporan gagal dibuka, tidak sepadan dengan penerangannya, atau bayaran dikenakan dua kali atau tersilap. Butiran lanjut dalam Dasar Pembatalan dan Bayaran Balik.",
+          "Masa penyerahan: serta-merta selepas pembayaran selesai, pada halaman keputusan anda.",
           "Kaedah pembayaran akan dipaparkan di skrin pembayaran selepas penyedia pembayaran disambungkan. Sehingga itu, laporan dibuka tanpa bayaran dan tidak akan dicaj kemudian."
         ]
       }
@@ -311,20 +311,20 @@
     "title": "Cancellation & Refund Policy",
     "description": "When you can cancel a paid report and get a refund.",
     "updatedAt": "2026-09-25",
-    "intro": "Paid reports are digital content that open when you press “Open report” after payment is confirmed. This policy explains when you can cancel and get your money back.",
+    "intro": "Paid reports are digital content that open as soon as payment is complete. This policy explains when you can cancel and get your money back.",
     "sections": [
       {
         "heading": "When a report opens",
         "paragraphs": [
-          "Once payment is confirmed, a report opens on your result page when you press “Open report”. Supply of the digital content begins at the moment you press it.",
+          "A report opens on your result page as soon as payment is complete. From that moment, the digital content has been supplied to you.",
           "Before payment is complete, you can cancel at no cost simply by leaving the payment screen."
         ]
       },
       {
         "heading": "Changing your mind",
         "paragraphs": [
-          "Because supply of a report begins when you press “Open report”, we do not normally refund a report just because you changed your mind after you opened it.",
-          "Before you pay, we show you a preview of part of the report and tell you that it opens only when you press “Open report”, that supply begins at that moment, and that after you open it you cannot withdraw just because you changed your mind. You confirm this by ticking a box that is not ticked in advance.",
+          "Because a report opens immediately, we do not normally refund a report just because you changed your mind after it opened.",
+          "Before you pay, we show you a preview of part of the report and tell you that it opens immediately. You confirm this by ticking a box that is not ticked in advance.",
           "This does not affect the cases below or any rights you have under Malaysian law."
         ]
       },
