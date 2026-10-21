@@ -235,7 +235,7 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
-| 1 | | | | |
+| 1 | V1 부분 충족(batch 1 몫) · unit `apps/web/components/open-step/__tests__/checkout-messages.test.ts` 통과(일곱 칸 글자, 'xx' 폴백, 옛 문구 셋 부재). `support-ux-copy.test.ts`(3건)와 `consent-record.test.ts`(TC-058) green. 화면 렌더가 필요한 TC-050·051·052·053·059 는 요소가 아직 없어 red(batch 2·3 몫)이고 문구 불일치로 깨진 것은 없다. 래퍼 `GATE_VERIFY_RESULT=green checks=5` | skip: 공용 심볼의 시그니처·이름 변경 없음. 스텁이던 `getOpenStepCheckoutMessages`·`getOpenStepContractMessages` 와 상수 둘은 export 이름·타입이 그대로이고 값만 채웠다 | 안 돌림: 새 사전 값을 되돌리면 `support-ux-copy.test.ts` 의 상수 대조가 실패하는 구조라 따로 되돌려 보지 않았다. 대신 첫 래퍼 실행에서 내 테스트 오류(두 칸 이름이 겹쳐 6칸으로 셈)가 red 로 잡혔고 고친 뒤 green | 테스트: `apps/web/components/open-step/__tests__/checkout-messages.test.ts` ← V1 — 케이스 5개 / 경계값 0·단위 변환 0·판정 순서 0·null 빈값 5·화면 동작 0<br>테스트 이름: 제목 5개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 5개 = 케이스 5개, 모두 V·결함 종류 대응(일곱 칸 빈값, 없는 로캘 폴백, `Object.hasOwn` 으로 막은 기본 속성 이름 폴백, 옛 문구 부재와 그 짝인 목록 길이 확인)<br>주석 문체: 직역·의인화·자리 0건 |
 | 2 | | | | |
 | 3 | | | | |
 | 4 | | | | |
