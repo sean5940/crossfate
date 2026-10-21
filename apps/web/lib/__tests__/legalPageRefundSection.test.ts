@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
+import { getOpenStepLegalClauseMessages } from "@/components/open-step/legal-clause-messages";
 import { getOpenStepTermsMessages } from "@/components/open-step/terms-messages";
 
 import LegalPage from "../../app/[locale]/legal/[slug]/page";
@@ -34,6 +35,21 @@ const escapeHtml = (text: string) =>
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#x27;");
 
+// 문단에서 문장 자리 표시를 UXDR-0004 문장으로 풀어 글자 조각으로 나눈다. 자리 표시가 없는 문단은 한 조각 그대로 나온다.
+// 페이지는 풀어 놓은 문장을 태그로 감싸므로 문단 전체가 아니라 조각 단위로 찾는다.
+const clauseSentences = getOpenStepLegalClauseMessages("ko");
+const paragraphPieces = (paragraph: string) =>
+  paragraph
+    .split(/\{(refundClauseOpenTiming|refundClauseWithdrawalLimit|termsClauseContentKind|termsClauseWithdrawalLimit)\}/)
+    .map((piece, i) => (i % 2 === 1 ? clauseSentences[piece as keyof typeof clauseSentences] : piece))
+    .filter((piece) => piece !== "");
+
+// 고친 문장 Key 만 뽑는다. 이전 판 접힘 Key 는 문장 Key 가 아니라서 뺀다.
+const clauseKeys = (html: string) =>
+  [...html.matchAll(/data-ux-key="ux\.open_to_unlock\.03\.(\w+)"/g)]
+    .map((m) => m[1])
+    .filter((key) => key !== "previous_versions" && key !== "previous_versions_label");
+
 // texts 가 html 에서 `from` 이후에 앞에서 뒤로 차례로 나오는지 본다. 못 찾거나 순서가 뒤집히면 그 문장을 짚어 실패한다.
 function expectInOrder(html: string, texts: readonly string[], from = 0) {
   let cursor = from;
@@ -47,15 +63,24 @@ function expectInOrder(html: string, texts: readonly string[], from = 0) {
 describe("환불 정책 화면의 열어보기와 환불 절", () => {
   const refund = legalDocs("ko").find((d) => d.slug === "refund")!;
 
-  it("환불 정책 화면은 기존 환불 조항을 원문 그대로 같은 순서로 그린다", async () => {
+  it("환불 정책 화면은 기존 환불 조항을 같은 순서로 그리고 고친 문장은 사전에서 풀어 넣는다", async () => {
     const html = await render("refund");
 
     expect(refund.sections.map((s) => s.heading)).toEqual(REFUND_HEADINGS);
-    expect(html).toContain("결제가 끝나면 디지털 콘텐츠 제공이 시작된 것으로 봅니다.");
+    expect(html).not.toMatch(/\{\w*Clause\w*\}/);
+    // 옛 문장은 이전 판 접힘 안에만 남는다
+    expect(html.slice(0, html.indexOf("<details"))).not.toContain("결제가 끝나는 즉시 열립니다");
     expectInOrder(
       html,
-      refund.sections.flatMap((s, i) => [`${i + 1}. ${s.heading}`, ...s.paragraphs]),
+      refund.sections.flatMap((s, i) => [`${i + 1}. ${s.heading}`, ...s.paragraphs.flatMap(paragraphPieces)]),
     );
+  });
+
+  it("환불 정책 화면은 「리포트가 열리는 때」 문장을 문단 하나로, 「청약철회가 제한되는 경우」 문장을 문단 안 글자로 그린다", async () => {
+    const html = await render("refund");
+
+    expect(html).toMatch(/<p [^>]*data-ux-key="ux\.open_to_unlock\.03\.refund_clause_open_timing">/);
+    expect(html).toMatch(/<span data-ux-key="ux\.open_to_unlock\.03\.refund_clause_withdrawal_limit">/);
   });
 
   it("환불 정책 화면의 열어보기와 환불 절은 현재 판 마지막 조항 뒤 이전 판 접힘 앞에 한 번 나온다", async () => {
@@ -70,13 +95,19 @@ describe("환불 정책 화면의 열어보기와 환불 절", () => {
     expectInOrder(html, [terms.heading, terms.clauseOpenStart, terms.clauseRefundWindow, terms.clauseTocPreview], termsAt);
   });
 
-  it.each([
-    ["이용약관", "terms"],
-    ["개인정보처리방침", "privacy"],
-  ])("%s 화면에는 열어보기와 환불 절이 나오지 않는다", async (_, slug) => {
-    const html = await render(slug);
+  it("이용약관 화면에는 열어보기와 환불 절이 나오지 않고 유료 콘텐츠 조항의 문장 Key 둘만 나온다", async () => {
+    const html = await render("terms");
 
-    expect(html).not.toContain("ux.open_to_unlock.03");
+    expect(html).not.toMatch(/\{\w*Clause\w*\}/);
+    expect(clauseKeys(html)).toEqual(["terms_clause_content_kind", "terms_clause_withdrawal_limit"]);
+    expect(html).not.toContain(escapeHtml(getOpenStepTermsMessages("ko").heading));
+  });
+
+  it("개인정보처리방침 화면에는 열어보기와 환불 절과 고친 문장 Key 가 나오지 않는다", async () => {
+    const html = await render("privacy");
+
+    expect(clauseKeys(html)).toEqual([]);
+    expect(html).not.toContain(OPEN_TERMS_KEY);
     expect(html).not.toContain(escapeHtml(getOpenStepTermsMessages("ko").heading));
   });
 });

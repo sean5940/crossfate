@@ -44,6 +44,20 @@ function fixture(overrides: Partial<typeof FILLED_BUSINESS>) {
   return { ...FILLED_BUSINESS, ...overrides };
 }
 
+/** 코드가 본문에 채우는 자리 표시다. 지금 판과 이전 판 본문 모두 쓸 수 있다. */
+const FILLED_HOLES = ["email", "prices"];
+
+/**
+ * 약관 페이지가 고친 문장으로 바꿔 그리는 자리 표시 넷이다 (UXDR-0004 2절).
+ * 이전 판 본문은 문장을 그대로 담고 있어서 지금 판 본문에만 허용한다.
+ */
+const CLAUSE_HOLES = [
+  "refundClauseOpenTiming",
+  "refundClauseWithdrawalLimit",
+  "termsClauseContentKind",
+  "termsClauseWithdrawalLimit",
+];
+
 describe("약관 판", () => {
   it.each(EDITIONS.map((e) => [`${e.country}.${e.locale}`, e] as const))(
     "%s 는 약관 화면이 기대하는 모양이다",
@@ -55,13 +69,18 @@ describe("약관 판", () => {
         expect(LEGAL_SLUGS as readonly string[]).toContain(doc.slug);
         expect(doc.title && doc.intro && doc.updatedAt).toBeTruthy();
         expect(doc.sections.length).toBeGreaterThan(0);
-        // 이전 판 본문도 같은 자리 표시만 쓴다
-        for (const s of [...doc.sections, ...(doc.previous ?? []).flatMap((v) => v.sections)]) {
-          expect(s.heading).toBeTruthy();
-          for (const p of s.paragraphs) {
-            // 코드가 채우는 자리 표시는 {email} 과 {prices} 뿐이다.
-            const holes = [...p.matchAll(/\{(\w+)\}/g)].map((m) => m[1]);
-            expect(holes.every((h) => h === "email" || h === "prices"), p.slice(0, 40)).toBe(true);
+        // 지금 판과 이전 판을 따로 훑는다. 이전 판 본문은 {email} 과 {prices} 만 쓴다
+        const versions = [
+          { sections: doc.sections, allowed: [...FILLED_HOLES, ...CLAUSE_HOLES] },
+          ...(doc.previous ?? []).map((v) => ({ sections: v.sections, allowed: FILLED_HOLES })),
+        ];
+        for (const { sections, allowed } of versions) {
+          for (const s of sections) {
+            expect(s.heading).toBeTruthy();
+            for (const p of s.paragraphs) {
+              const holes = [...p.matchAll(/\{(\w+)\}/g)].map((m) => m[1]);
+              expect(holes.every((h) => h !== undefined && allowed.includes(h)), p.slice(0, 40)).toBe(true);
+            }
           }
         }
       }
