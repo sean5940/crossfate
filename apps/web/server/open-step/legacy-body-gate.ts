@@ -1,5 +1,6 @@
 /**
- * 결과·궁합 페이지가 기존 렌더로 본문을 보여도 되는지, 궁합 페이지가 어느 갈래로 그릴지 정하는 판정이다.
+ * 결과·궁합 페이지가 기존 렌더로 본문을 보여도 되는지, 궁합 페이지가 어느 갈래로 그릴지,
+ * 궁합 공유 이미지가 무엇을 보일지 정하는 판정이다.
  *
  * 열어보기 단계가 붙은 뒤에는 `getReportView` 가 `pre_open`·`opened` 를 내면 본문을 `ReportArea` 로 그린다.
  * 기존 렌더(`LuckReportView`·`MatchReportView`)는 `unchanged` 일 때만 남고 그 안에서도 무료 기간 기록(`settled` 거짓)만 본문을 그린다.
@@ -33,10 +34,16 @@ export function matchPageMode(view: ReportView, purchase: { settled: boolean } |
 }
 
 /**
- * 궁합 페이지의 구매 레이아웃과 궁합 공유 이미지의 점수·등급을 보일지 정한다.
- * 열기 전(`pre_open`)과 연 뒤(`opened`)에는 보인다.
- * `unchanged` 에서는 `legacyBodyOpen` 이 참일 때만 보인다.
+ * 궁합 공유 이미지가 무엇을 보일지 정한다. 값은 세 가지이고 `matchPageMode` 에서 나온다.
+ * - `full`: 점수·등급·강점/부딪힘 개수를 모두 보인다. 연 뒤(`opened`)와 무료 기간 기록이다.
+ * - `grade`: 등급만 보인다. 점수 숫자와 개수는 가린다. 열기 전(`pre_open`)이며 등급은 페이지와 같게 보인다.
+ * - `none`: 아무것도 보이지 않는다. 구매 없음·결제 확인 전·환불됨·리포트 원천이 없는 결제 확인 구매다.
  */
-export function paidSummaryVisible(view: ReportView, purchase: { settled: boolean } | null): boolean {
-  return view.kind !== "unchanged" || legacyBodyOpen(view, purchase);
+export type MatchOgReveal = "full" | "grade" | "none";
+
+export function matchOgReveal(view: ReportView, purchase: { settled: boolean } | null): MatchOgReveal {
+  const mode = matchPageMode(view, purchase);
+  if (mode === "locked") return "none";
+  if (mode === "legacy") return "full";
+  return view.kind === "opened" ? "full" : "grade";
 }
