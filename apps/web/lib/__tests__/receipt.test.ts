@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { getOpenStepContractMessages } from "../../components/open-step/checkout-messages";
 import type { Purchase } from "../db";
 import { CONTACT_EMAIL } from "../legal";
 import { receiptFields, receiptForOwner } from "../receipt";
@@ -37,7 +38,7 @@ describe("계약 내용 줄", () => {
       { key: "amount", value: "1,000원" },
       { key: "paidAt", value: "2026-10-08 12:07" },
       { key: "paymentNo", value: "pay-1" },
-      { key: "delivery", value: ui.receipt.deliveryValue },
+      { key: "delivery", value: getOpenStepContractMessages("ko").deliveryMethod },
       { key: "withdrawal", value: ui.paywall.withdrawalNote },
       { key: "contact", value: CONTACT_EMAIL },
     ]);
