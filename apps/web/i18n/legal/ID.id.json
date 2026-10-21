@@ -63,8 +63,8 @@
           "Analisis Kecocokan berisi skor dan ringkasan kecocokan dua orang, bagian-bagian yang cocok dan yang berbenturan, serta saran praktis. Cukup satu orang yang membuka laporan ini, dan kalian berdua dapat melihatnya melalui tautan yang sama. Laporan Detail Alur Hidup menjelaskan setiap rentang dalam alur hidup Anda satu per satu, termasuk titik balik dan hal yang perlu dilakukan pada rentang saat ini. Isi lengkap setiap laporan tercantum di layar pembayaran sebelum Anda membayar.",
           "Harga dicantumkan dalam won Korea (KRW) dan sudah termasuk pajak pertambahan nilai Korea. Harga yang ditampilkan sebelum pembayaran adalah jumlah total yang kami tagih. Kami tidak menambahkan biaya lain. Jika kartu Anda ditagih dalam mata uang lain, penerbit kartu dapat mengenakan kurs dan biaya transaksi luar negeri sendiri yang berada di luar kendali kami.",
           "Metode pembayaran yang dapat digunakan akan ditampilkan di layar pembayaran setelah penyedia jasa pembayaran tersambung.",
-          "Laporan adalah konten digital yang langsung terbuka di halaman hasil setelah pembayaran selesai. Anda dapat membukanya kembali melalui tautan hasil kapan saja selama hasil masih disimpan.",
-          "Sebelum membayar, Anda dapat melihat pratinjau sebagian laporan. Kami memberi tahu bahwa laporan langsung terbuka setelah pembayaran, dan Anda menyatakan telah memahaminya dengan mencentang kotak yang tidak dicentang sebelumnya.",
+          "Laporan adalah konten digital yang baru terbuka di halaman hasil ketika Anda menekan “Buka laporan” setelah pembayaran dikonfirmasi. Penyediaan konten digital dimulai saat Anda menekan tombol itu. Anda dapat membukanya kembali melalui tautan hasil kapan saja selama hasil masih disimpan.",
+          "Sebelum membayar, Anda dapat melihat pratinjau sebagian laporan. Kami memberi tahu bahwa laporan baru terbuka ketika Anda menekan “Buka laporan”, bahwa penyediaan dimulai saat itu, dan bahwa setelah laporan dibuka Anda tidak dapat membatalkan hanya karena berubah pikiran. Anda menyatakan telah memahaminya dengan mencentang kotak yang tidak dicentang sebelumnya.",
           "Setelah pembayaran selesai, kami menampilkan konfirmasi pesanan elektronik yang memuat nama laporan, harga, waktu pembayaran, dan nomor transaksi. Anda dapat menyimpan konfirmasi tersebut.",
           "Selama metode pembayaran belum tersambung, kami membuka laporan tanpa biaya. Laporan yang dibuka dalam masa ini tidak akan ditagih di kemudian hari."
         ]
@@ -288,20 +288,20 @@
     "title": "Kebijakan Pembatalan dan Pengembalian Dana",
     "description": "Kapan Anda dapat membatalkan pembelian laporan berbayar dan menerima pengembalian dana.",
     "updatedAt": "2026-09-25",
-    "intro": "Laporan berbayar adalah konten digital yang langsung terbuka setelah pembayaran selesai. Kebijakan ini menjelaskan tata cara pembatalan dan kapan Anda menerima pengembalian dana. Kebijakan ini tidak menghapus atau mengurangi hak Anda sebagai konsumen menurut peraturan perundang-undangan Indonesia.",
+    "intro": "Laporan berbayar adalah konten digital yang terbuka ketika Anda menekan “Buka laporan” setelah pembayaran dikonfirmasi. Kebijakan ini menjelaskan tata cara pembatalan dan kapan Anda menerima pengembalian dana. Kebijakan ini tidak menghapus atau mengurangi hak Anda sebagai konsumen menurut peraturan perundang-undangan Indonesia.",
     "sections": [
       {
         "heading": "Kapan laporan terbuka",
         "paragraphs": [
-          "Laporan langsung terbuka di halaman hasil setelah pembayaran selesai. Sejak saat itu, konten digital dianggap telah diserahkan kepada Anda.",
+          "Setelah pembayaran dikonfirmasi, laporan terbuka di halaman hasil ketika Anda menekan “Buka laporan”. Sejak saat itu, konten digital dianggap telah diserahkan kepada Anda.",
           "Sebelum pembayaran selesai, Anda dapat membatalkan pesanan tanpa biaya dengan menutup layar pembayaran."
         ]
       },
       {
         "heading": "Pembatalan karena berubah pikiran",
         "paragraphs": [
-          "Karena laporan langsung terbuka, kami pada umumnya tidak mengembalikan dana hanya karena Anda berubah pikiran setelah laporan terbuka.",
-          "Sebelum membayar, kami menampilkan pratinjau sebagian laporan dan memberi tahu bahwa laporan langsung terbuka setelah pembayaran. Anda menyatakan telah memahaminya dengan mencentang kotak yang tidak dicentang sebelumnya.",
+          "Karena penyediaan laporan dimulai ketika Anda menekan “Buka laporan”, kami pada umumnya tidak mengembalikan dana hanya karena Anda berubah pikiran setelah laporan terbuka.",
+          "Sebelum membayar, kami menampilkan pratinjau sebagian laporan dan memberi tahu bahwa laporan baru terbuka ketika Anda menekan “Buka laporan”, bahwa penyediaan dimulai saat itu, dan bahwa setelah laporan dibuka Anda tidak dapat membatalkan hanya karena berubah pikiran. Anda menyatakan telah memahaminya dengan mencentang kotak yang tidak dicentang sebelumnya.",
           "Ketentuan ini tidak berlaku untuk keadaan pada bagian berikut."
         ]
       },
