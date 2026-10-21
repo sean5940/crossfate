@@ -12,7 +12,7 @@
 - 단계의 끝난 시각 칸이 비어 있으면 다음 단계로 가지 않는다.
 - `cf:deploy` 는 그 명령을 부른 작업트리를 빌드해 올린다. (2)·(5) 는 배포할 커밋을 체크아웃하고 `git status --porcelain` 이 아무것도 내지 않는 작업트리에서 한다. 그 작업트리의 `git rev-parse HEAD` 값을 (2) 는 3.3 의 `근거 7 P2 sha` 에 (5) 는 3.4 의 `근거 6 H sha` 에 적는다.
 - 운영에 선 시각은 `cf:deploy` 가 성공으로 끝난 시각이다.
-- 커밋 이름이다. R 은 배포 직전에 운영에 서 있는 main 커밋이다. P2 는 R 위에 약관 커밋만 얹어 (2) 에서 배포하는 커밋이다. H 는 (5) 에서 배포하는 커밋이다. T 는 (2) 의 배포가 운영에 선 시각이다.
+- 커밋 이름이다. R 은 배포 직전에 운영에 서 있는 main 커밋이다. E 는 `git fetch origin` 뒤 원격 epic root(`origin/epic/open-to-unlock`)의 끝 커밋이다. P2 는 R 위에 E 의 약관 파일만 경로로 가져와 커밋 하나로 만든, (2) 에서 배포하는 커밋이다. H 는 epic root 가 main 에 머지된 뒤의 main 에서 따 (5) 에서 배포하는 커밋이다. T 는 (2) 의 배포가 운영에 선 시각이다.
 
 ## 2. 배포 순서
 
@@ -41,9 +41,9 @@ npx wrangler d1 execute crossfate-db --remote --command "pragma table_info(purch
 
 이 배포는 약관 절(새 절 `OpenStepTermsSection`)과 고친 기존 조항만 운영에 낸다. 결과·궁합 페이지와 열어보기 route handler 는 바꾸지 않는다. (4)·(5) 와 같은 배포에 넣지 않는다. 같은 배포면 약관이 운영에 서는 시각이 D 보다 늦어 AC-open-to-unlock-021 의 "배포 시각보다 늦지 않다" 를 어긴다.
 
-main 머리에는 결과·궁합 페이지와 열어보기 route handler 를 바꾼 첫 판 코드가 이미 들어 있다. 그래서 main 머리를 그대로 배포하지 못한다. 대신 지금 운영에 서 있는 main 커밋 R 에서 가지를 따고 그 위에 약관 커밋만 얹은 P2 를 배포한다(ADR-0003 2절 「약관 배포 가지」). 뿌리로 쓰는 것은 R 뿐이다. 이 에픽 첫 판 때의 약관 커밋 같은 옛 커밋에서 가지를 따지 않는다. 그 커밋 뒤에 운영에 나간 변경(예: 2026-10-12 통신판매업 신고번호)이 약관 배포로 운영에서 되돌려지기 때문이다(ADR-0003 4절 G).
+main 머리에는 결과·궁합 페이지와 열어보기 route handler 를 바꾼 첫 판 코드가 이미 들어 있고 epic root 끝에는 이번 판 열어보기 코드까지 들어 있다. 그래서 어느 쪽 머리도 그대로 배포하지 못한다. 대신 지금 운영에 서 있는 main 커밋 R 에서 가지를 따고 그 위에 epic root 끝 E 의 약관 파일만 경로로 가져온 커밋 하나를 얹은 P2 를 배포한다(ADR-0003 2절 「약관 배포 가지」). 뿌리로 쓰는 것은 R 뿐이다. 이 에픽 첫 판 때의 약관 커밋 같은 옛 커밋에서 가지를 따지 않는다. 그 커밋 뒤에 운영에 나간 변경(예: 2026-10-12 통신판매업 신고번호)이 약관 배포로 운영에서 되돌려지기 때문이다(ADR-0003 4절 G).
 
-아래 명령의 R·P2·H 는 3.3 과 3.4 에 적은 sha 로 바꿔 넣는다.
+아래 명령의 R·E·P2·H 는 3.3 과 3.4 에 적은 sha 로 바꿔 넣는다.
 
 #### 운영 배포 기록과 뿌리 R
 
@@ -76,45 +76,86 @@ git fetch origin
 git merge-base --is-ancestor R main
 ```
 
-종료 코드 0 이어야 한다. 0 이 아니면 R 이 main 에 없는 커밋이므로 내지 않고 멈춘다. 종료 코드는 3.3 의 `근거 4` 에 적는다. 아래 `main` 은 `git fetch origin` 뒤의 최신 main 이다. 로컬 main 이 뒤처졌으면 `origin/main` 으로 바꿔 쓴다.
+종료 코드 0 이어야 한다. 0 이 아니면 R 이 main 에 없는 커밋이므로 내지 않고 멈춘다. 종료 코드는 3.3 의 `근거 4` 에 적는다. 위 명령의 `main` 은 `git fetch origin` 뒤의 최신 main 이다. 로컬 main 이 뒤처졌으면 `origin/main` 으로 바꿔 쓴다.
 
-#### 얹을 커밋과 가지
+#### 가져올 곳 E
 
-R 뒤의 main 에서 약관 파일을 바꾼 낱개 커밋을 오래된 것부터 낸다.
+E 는 원격 epic root 의 끝 커밋이다. 이 에픽의 task PR 은 main 이 아니라 epic root 에 머지되므로 약관 task(TASK-7)의 결과는 epic root 에 있다.
 
 ```text
-git log --reverse --no-merges --format=%H R..main -- 'apps/web/app/[locale]/legal' apps/web/i18n/legal apps/web/components/open-step/refund-policy-page.tsx apps/web/components/open-step/legal-clause-messages.ts apps/web/components/open-step/OpenStepClauseSentence.tsx apps/web/components/open-step/terms-messages.ts apps/web/components/open-step/OpenStepTermsSection.tsx
+git fetch origin
+git rev-parse origin/epic/open-to-unlock
 ```
 
-`--` 뒤가 `<약관 파일 경로>` 다. 약관 파일은 아래와 같다(이번 판 TASK-7 의 「PR 꼴」).
+출력이 E 다. 아래 둘을 모두 만족해야 E 로 쓴다. 하나라도 아니면 내지 않고 멈춘다.
 
-- `apps/web/app/[locale]/legal/**`
-- `apps/web/i18n/legal/**`
+1. 약관 task(TASK-7)의 PR 이 epic root 에 머지돼 있다. GitHub PR 페이지에서 머지 표시를 보고 그 머지 커밋이 E 의 조상인지 `git merge-base --is-ancestor <약관 task PR 의 머지 커밋> E` 종료 코드 0 으로 본다.
+2. E 에서 돈 CIC-0002 에서 TC-open-to-unlock-027·060~063 이 green 이다. 결과 링크를 3.3 의 `근거 6` 에 E sha 와 함께 적는다.
+
+#### 약관 파일 목록
+
+`git checkout E --` 뒤와 `git diff --name-only R P2 --` 뒤가 `<약관 파일 경로>` 다. 약관 파일은 아래와 같다. 테스트 파일은 넣지 않는다. 약관 TC 는 E 에서 이미 돌았고 P2 는 main 에 머지하지 않는 배포 커밋이다.
+
+이 목록은 잠정이다. TASK-7 머지 때 맞춤 칸이다. TASK-7 PR 본문이 확정한 목록이 아래와 다르면 그 PR 이 이 줄들을 고친다.
+
+- `apps/web/app/[locale]/legal/[slug]/page.tsx`
+- `apps/web/components/PreviousVersions.tsx`
 - `apps/web/components/open-step/refund-policy-page.tsx`
 - `apps/web/components/open-step/legal-clause-messages.ts`
 - `apps/web/components/open-step/OpenStepClauseSentence.tsx`
 - `apps/web/components/open-step/terms-messages.ts`
 - `apps/web/components/open-step/OpenStepTermsSection.tsx`
-- 위 파일들을 시험하는 비인수 테스트 파일. 목록은 TASK-7 의 PR 본문에 있다. 3.3 의 `근거 5` 에 옮겨 적는다.
+- `apps/web/i18n/legal/*.json`
+- `apps/web/lib/legal.ts`: TASK-7 이 바꿨을 때만 든다. 바꾸지 않았으면 뺀다.
 
-`git log` 의 경로 인자는 이 가운데 테스트 파일 밖 일곱 경로다. 낸 커밋마다 아래를 돌려 파일이 모두 약관 파일 안에 있는지 본다.
+경로 인자는 이렇게 쓴다. 대괄호가 든 첫 경로는 `:(literal)` 을 붙이고 마지막 경로는 따옴표로 감싸 git 이 푼다.
 
 ```text
-git show --name-only --format= <커밋>
+':(literal)apps/web/app/[locale]/legal/[slug]/page.tsx' apps/web/components/PreviousVersions.tsx apps/web/components/open-step/refund-policy-page.tsx apps/web/components/open-step/legal-clause-messages.ts apps/web/components/open-step/OpenStepClauseSentence.tsx apps/web/components/open-step/terms-messages.ts apps/web/components/open-step/OpenStepTermsSection.tsx 'apps/web/i18n/legal/*.json'
 ```
 
-약관 밖을 함께 바꾼 커밋이 하나라도 있으면 P2 를 만들지 않고 그 커밋과 파일을 적은 채 멈춘다. 멈추면 그 커밋 sha 와 약관 밖 파일을 3.3 의 `근거 6` 에 적고 엔지니어에게 넘긴다. 이 절차는 약관 커밋이 main 에 낱개로 남아 있다는 것을 전제로 한다. 에픽을 main 에 squash 로 합치면 약관 커밋이 다른 변경과 한 커밋이 되어 이 자리에서 멈춘다. 낸 커밋 목록은 3.3 의 `근거 6` 에 순서대로 적는다.
+`apps/web/lib/legal.ts` 가 목록에 들면 위 줄 끝에 그 경로를 더한다. 가져온 경로 인자 전체를 3.3 의 `근거 5` 에 적는다.
 
-가지를 만들어 그 커밋을 위 순서 그대로 얹는다. 다른 세션이 쓰는 체크아웃이면 그 체크아웃의 가지를 바꾸지 말고 `git worktree add -b <가지 이름> <작업트리 경로> R` 로 따로 만든 작업트리에서 한다. 그때는 가지가 이미 있으니 아래 `git switch -c` 줄을 건너뛰고 그 작업트리에서 `git cherry-pick -x` 만 돌린다.
+#### 가지와 커밋
+
+R 에서 가지를 따고 E 의 약관 파일만 경로로 가져와 커밋 하나로 만든다. 다른 세션이 쓰는 체크아웃이면 그 체크아웃의 가지를 바꾸지 말고 `git worktree add -b <가지 이름> <작업트리 경로> R` 로 따로 만든 작업트리에서 한다. 그때는 가지가 이미 있으니 아래 `git switch -c` 줄을 건너뛰고 그 작업트리에서 나머지 줄을 돌린다.
 
 ```text
 git switch -c <가지 이름> R
-git cherry-pick -x <커밋 1> <커밋 2> ...
+git checkout E -- <약관 파일 경로>
+git status --short
+git commit -m "<메시지에 E sha>"
 ```
 
-충돌이 나면 `git cherry-pick --abort` 로 멈추고 내지 않는다. 얹은 결과의 머리가 P2 다. P2 는 main 에 머지하지 않는다. 얹은 커밋의 내용은 이미 main 에 있다.
+`git status --short` 가 약관 파일 경로 밖의 경로를 내면 커밋하지 않고 멈춘다. 커밋 메시지에 E 의 전체 sha 를 적는다(예: `약관 파일 가져옴: epic root <E sha>`). 커밋을 만든 뒤 머리가 P2 다.
 
-P2 에 로컬 게이트를 돌릴 때는 CIC-0001 의 다섯 명령을 같은 순서로 쓴다(ADR-0003 7절). P2 는 main 으로 가는 pull request 가 아니라 CI 가 돌지 않는다. R 에 있는 변경(예: 2026-10-12 통신판매업 신고번호·공정위 링크)의 테스트도 이 게이트에서 함께 돌아 기존 기대값 그대로 통과해야 한다.
+`git cherry-pick` 을 쓰지 않는다. 이미 머지된 약관 관련 커밋 셋이 약관 밖 파일도 함께 바꿔 그대로 얹으면 약관 밖 변경이 D 전에 운영에 선다(ADR-0003 4절 H). P2 는 main 에도 epic root 에도 머지하지 않는다. 가져온 내용은 이미 epic root 에 있고 S5 뒤 epic root 와 함께 main 에 들어간다.
+
+#### 메시지 사전
+
+Source 에 `apps/web/messages/<locale>.json` 이 없다. 약관 글은 `apps/web/i18n/legal/` 에 있다. 그래서 사전 키 갈기(jq)와 사전 키 비교는 해당 없음이다. 아래 둘이 모두 빈 출력일 때 해당 없음이다.
+
+```text
+git ls-tree -r --name-only R -- apps/web/messages
+git ls-tree -r --name-only E -- apps/web/messages
+```
+
+결과를 3.3 의 `근거 16` 에 적는다. 빈 출력이 아니면 해당 없음이 아니다. 운영자 터미널에서 `jq --version` 을 먼저 확인하고 ADR-0003 2절의 jq 꼴을 그대로 쓴다. 사전은 파일째 가져오지 않고 약관 키만 E 의 값으로 간다.
+
+```text
+git show E:apps/web/messages/<locale>.json > /tmp/e.json
+jq --slurpfile e /tmp/e.json '.openStepTerms = $e[0].openStepTerms | .openStepLegal = $e[0].openStepLegal' apps/web/messages/<locale>.json
+```
+
+위 출력으로 그 파일을 간다. 기존 약관 본문 키가 사전에 있으면 같은 꼴로 그 키도 간다. 배포 전 확인 3 은 사전마다 아래 `diff` 가 빈 출력인 것도 본다. 기존 약관 본문 키가 있으면 `del` 에 그 키도 넣는다.
+
+```text
+diff <(git show R:<사전> | jq -S 'del(.openStepTerms, .openStepLegal)') <(git show P2:<사전> | jq -S 'del(.openStepTerms, .openStepLegal)')
+```
+
+#### 만든 뒤 빌드
+
+P2 를 체크아웃한 깨끗한 작업트리(`git status --porcelain` 이 빈 출력)에서 CIC-0001 의 다섯 명령을 같은 순서로 돌린다(ADR-0003 2절·7절). 명령마다 종료 코드를 3.3 의 `근거 15` 에 적는다. P2 는 main 으로 가는 pull request 가 아니라 CI 가 돌지 않는다. R 에 있는 변경(예: 2026-10-12 통신판매업 신고번호·공정위 링크)의 테스트도 이 게이트에서 함께 돌아 기존 기대값 그대로 통과해야 한다.
 
 ```text
 corepack pnpm install --frozen-lockfile --prefer-offline
@@ -124,6 +165,9 @@ corepack pnpm --filter @crossfate/web lint
 corepack pnpm build
 ```
 
+- 약관 파일이 R 에 없는 약관 밖 모듈을 불러 깨지면 약관 밖 파일을 P2 에 더하지 않고 멈춰 S4a 로 돌린다. 깨진 명령과 출력 요약을 3.3 의 `근거 15` 에 적고 엔지니어에게 넘긴다.
+- R 의 기존 약관 테스트가 옛 기대값으로 깨지면(예: R 에 `apps/web/lib/__tests__/legalPageRefundSection.test.ts` 가 있고 지금 판 옛 문장이나 이용약관에 `ux.open_to_unlock.03` 이 없기를 기대할 때) 멈추고 상류 확인 요청 10(`tasks/INDEX.md` N절)의 답대로 한다. 어느 테스트가 깨지는지는 TASK-7 PR 의 V6 P2' 기록에 있다. 답 전에는 테스트 파일을 약관 파일 목록에 넣거나 게이트에서 빼지 않는다.
+
 #### 배포 전 확인 셋과 배포
 
 셋 다 통과해야 `cf:deploy` 를 한다. 하나라도 통과하지 못하면 내지 않는다. 결과는 3.3 의 `근거 8`~`근거 10` 에 종료 코드나 출력 요약과 함께 `통과` 또는 `실패` 로 적는다.
@@ -132,12 +176,12 @@ corepack pnpm build
 npx wrangler deployments list
 git merge-base --is-ancestor R P2
 git diff --name-only R P2
-git diff R P2 -- apps/web/i18n/legal
+git diff --name-only R P2 -- <약관 파일 경로>
 ```
 
 1. 확인 1: 운영 배포 기록을 다시 읽어 운영 커밋이 여전히 R 이다. `npx wrangler deployments list` 에서 생성 시각이 가장 늦은 항목이 3.3 의 `근거 3` 과 같아야 한다. 다르면 다른 배포가 끼어든 것이다. 새 운영 커밋을 R 로 삼아 처음부터 다시 한다.
 2. 확인 2: `git merge-base --is-ancestor R P2` 가 종료 코드 0 이다. P2 가 운영 커밋의 자손이라 그 전에 운영에 나간 변경(예: 2026-10-12 통신판매업 신고번호)을 되돌리지 않는다.
-3. 확인 3: `git diff --name-only R P2` 가 약관 파일만 낸다. `git diff R P2 -- apps/web/i18n/legal` 에서 바뀐 값이 약관 절 문구(`open-step-terms.json`)·`openStepLegal.*` 키와 고친 기존 약관 본문 값뿐이다.
+3. 확인 3: `git diff --name-only R P2` 가 약관 파일 목록 안의 경로만 낸다. 테스트 파일이나 목록 밖 경로가 하나라도 있으면 실패다. 아래 `-- <약관 파일 경로>` 를 붙인 출력과 줄이 같으면 통과다. 메시지 사전 키 비교는 위 메시지 사전 소절대로 해당 없음이거나 `diff` 가 빈 출력이다.
 
 세 확인을 마치면 P2 를 체크아웃한 깨끗한 작업트리에서 배포한다.
 
@@ -151,15 +195,18 @@ corepack pnpm cf:deploy
 
 #### 두 페이지 확인
 
-배포 뒤 운영 도메인 `ko` 의 `/legal/refund`·`/legal/terms` 두 페이지를 브라우저로 연다(AC-open-to-unlock-020·041, TC-open-to-unlock-028·064). 이 확인은 (4) 보다 먼저 끝낸다.
+배포 뒤 운영 도메인 `ko` 의 `/legal/refund`·`/legal/terms` 두 페이지를 브라우저로 연다(AC-open-to-unlock-020·041, TC-open-to-unlock-028·064). 이 확인은 (4) 보다 먼저 끝낸다. 확인 범위는 「이전 판」 접힘을 뺀 지금 판 본문이다(ADR-0003 2절). 「이전 판」 접힘은 페이지 아래의 지난 판 글이다.
 
 - `/legal/refund`: `유료 리포트 열어보기와 환불` 절과 그 아래 세 문장이 있다. 「리포트가 열리는 때」·「청약철회가 제한되는 경우」 조항이 제목 그대로 있고 그 안 문장이 UXDR-0004 2절 표의 고친 문장이다.
 - `/legal/terms`: 「유료 콘텐츠」 조항이 제목 그대로 있고 그 안 문장이 UXDR-0004 2절 표의 고친 문장이다.
-- 두 페이지에서 브라우저 찾기로 AC-open-to-unlock-041 의 다섯 문장과 `결제가 끝나`·`결제와 동시에`·`168` 을 찾아 검색어별 건수를 적는다. 다섯 문장은 `apps/web/components/open-step/legal-clause-messages.ts` 의 `OPEN_STEP_RETIRED_LEGAL_SENTENCES_KO` 에 있다. 다섯 문장과 환불 기간으로 적은 `168시간` 이 없어야 한다. `결제가 끝나`·`결제와 동시에` 가 나오면 그 문장이 제공 시작·열림·청약철회 제한의 때를 적는지 본다. 때를 적으면 실패다.
+- 「이전 판」 접힘이 있으면 페이지 아래에 있고 그 안에 고친 조항·새 절이 들지 않는다.
+- 두 페이지에서 브라우저 찾기로 AC-open-to-unlock-041 의 다섯 문장과 `결제가 끝나`·`결제와 동시에`·`168` 을 찾는다. 다섯 문장은 `apps/web/components/open-step/legal-clause-messages.ts` 의 `OPEN_STEP_RETIRED_LEGAL_SENTENCES_KO` 에 있다. 찾은 자리마다 「이전 판」 접힘 안인지 그 밖(지금 판 본문)인지 가르고 검색어별 건수를 두 칸(지금 판 본문, 「이전 판」 접힘 안)으로 나눠 적는다. 브라우저가 찾은 자리를 보이려고 접힘을 스스로 펼치면 그 자리는 접힘 안이다.
+- 지금 판 본문 칸에는 다섯 문장과 환불 기간으로 적은 `168시간` 이 없어야 한다. `결제가 끝나`·`결제와 동시에` 가 지금 판 본문에서 나오면 그 문장이 제공 시작·열림·청약철회 제한의 때를 적는지 본다. 때를 적으면 실패다.
+- 「이전 판」 접힘 안에서 찾은 것은 실패로 세지 않는다. 지난 판 글이라 건수만 따로 센다.
 
 기존 약관의 고친 문장은 UXDR-0004 2절 표에 있고 이번 판 약관 task(TASK-7)가 코드에 넣는다. 이 문서는 문장을 다시 적지 않는다. 확인 결과는 3.3 의 `근거 12`·`근거 13` 에 적는다.
 
-약관 개정일(`apps/web/i18n/legal/KR.ko.json` 의 `updatedAt`)과 바뀌기 전 판(`previous`)을 이 배포 날짜에 맞추는 방법은 아직 정해지지 않았다. P2 는 main 의 약관 커밋을 그대로 얹으므로 개정일은 그 커밋에 적힌 값이다. 정해지기 전에는 이 체크리스트가 개정일을 확인하지 않는다.
+약관 개정일(`apps/web/i18n/legal/KR.ko.json` 의 `updatedAt`)과 바뀌기 전 판(`previous`)을 이 배포 날짜에 맞추는 방법은 아직 정해지지 않았다. P2 는 E 의 약관 파일을 그대로 가져오므로 개정일은 E 에 적힌 값이다. 정해지기 전에는 이 체크리스트가 개정일을 확인하지 않는다.
 
 (2) 와 (4) 는 같은 날 연달아 낸다. 그 사이 운영 약관은 아직 운영에 없는 열어보기 단계를 설명하기 때문이다(ADR-0003 2절).
 
@@ -168,7 +215,7 @@ corepack pnpm cf:deploy
 | 깨끗한 작업트리 (`git status --porcelain` 이 빈 출력인가) | |
 | 끝난 시각 | |
 
-R·P2·얹은 커밋·확인 셋·두 페이지 결과는 3.3 의 칸에 적는다. 이 표의 끝난 시각은 두 페이지 확인까지 마친 시각이다.
+R·E·P2·가져온 파일 목록·로컬 게이트·확인 셋·두 페이지 결과는 3.3 의 칸에 적는다. 이 표의 끝난 시각은 두 페이지 확인까지 마친 시각이다.
 
 ### (3) 지침 대조 완료와 보강안 준비 확인
 
@@ -197,7 +244,7 @@ node apps/web/scripts/ops/backfill-opened-at.ts --deployed-at <D> --remote
 
 ### (5) 열어보기 코드 배포
 
-(4) 를 마친 같은 터미널에서 곧바로 한다. (4) 와 (5) 사이에는 옛 코드가 돌고 그 사이 옛 코드가 확인한 결제는 `paid_at` 이 D 뒤라 채워지지 않는다. 배포할 커밋 H 는 이번 판 TASK-2~7·TASK-9 가 모두 머지된 main 커밋이다(TASK-1 은 첫 판에서 머지). 결제·계약 내용 화면 문구(TASK-9)가 이 배포에 든다(ADR-0004 2절).
+(4) 를 마친 같은 터미널에서 곧바로 한다. (4) 와 (5) 사이에는 옛 코드가 돌고 그 사이 옛 코드가 확인한 결제는 `paid_at` 이 D 뒤라 채워지지 않는다. 배포할 커밋 H 는 epic root 가 main 에 머지된 뒤의 main 커밋이다(ADR-0003 2절, 이 에픽의 task PR 은 epic root 에 머지되고 epic root 는 S5 승인 뒤에 main 에 머지된다). 결제·계약 내용 화면 문구가 이 배포에 든다(ADR-0004 2절).
 
 시작 조건은 (4) 의 끝난 시각과 3.4 의 `근거 1`·`근거 2`·`근거 5` 가 적혀 있는 것이다. (4) 를 빠뜨리고 (5) 를 내면 이미 본 결제가 열지 않은 것으로 남는다(ADR-0003 3절 리스크).
 
@@ -206,27 +253,29 @@ H 를 체크아웃한 깨끗한 작업트리에서 아래를 위에서 아래로
 ```text
 git status --porcelain
 git rev-parse HEAD
-git merge-base --is-ancestor <이번 판 TASK-N 머지 sha> H
+git merge-base --is-ancestor <epic root 머지 커밋> H
 git merge-base --is-ancestor R H
 git diff --quiet P2 H -- <약관 파일 경로>
+git ls-tree -r --name-only H -- apps/web/messages
 npx wrangler deployments list
 corepack pnpm cf:deploy
 ```
 
 - `git status --porcelain` 은 아무것도 내지 않아야 한다. `git rev-parse HEAD` 의 값이 H 다. 3.4 의 `근거 6` 에 적는다. 3.2 의 근거에 이 에픽 보강의 빌드 커밋을 적었으면 그 커밋이 H 와 같아야 한다. 다르면 3.2 의 TC 결과가 H 의 결과가 아니므로 H 에서 돈 CIC-0002 결과로 3.2 를 다시 확인한다.
-- 셋째 줄부터 다섯째 줄(머지 sha 줄과 H 확인 1·2)은 D 와 상관이 없다. (4) 전에 같은 작업트리에서 먼저 돌려 두면 (4) 와 (5) 사이가 짧아진다. 여섯째 줄(H 확인 3)과 `cf:deploy` 는 (4) 뒤에 돌린다.
-- 셋째 줄은 N 이 2·3·4·5·6·7·9 일 때 각각 종료 코드 0 이어야 한다. 머지 sha 는 이번 판 각 task PR 의 머지 커밋이다. 첫 판의 머지 sha 가 아니다. 머지되지 않은 task 가 있으면 이 커밋은 H 가 아니다.
-- H 확인 셋이다. 결과는 3.4 의 `근거 7`~`근거 9` 에 적는다.
+- 셋째 줄부터 여섯째 줄(머지 커밋 줄과 H 확인 1·2·4)은 D 와 상관이 없다. (4) 전에 같은 작업트리에서 먼저 돌려 두면 (4) 와 (5) 사이가 짧아진다. 일곱째 줄(H 확인 3)과 `cf:deploy` 는 (4) 뒤에 돌린다.
+- 셋째 줄의 `<epic root 머지 커밋>` 은 epic root 를 main 에 머지한 PR 의 머지 커밋이다. PR 번호와 그 머지 커밋 sha 를 아래 표에 적는다. 종료 코드 0 이어야 한다. 머지 커밋이 H 의 조상이 아니면 이 커밋은 H 가 아니다.
+- H 확인 넷이다. 결과는 3.4 의 `근거 7`~`근거 9` 와 `근거 12` 에 적는다.
   1. `git merge-base --is-ancestor R H` 가 종료 코드 0 이다.
-  2. `git diff --quiet P2 H -- <약관 파일 경로>` 가 종료 코드 0 이다. 약관 파일이 P2 와 같다. `<약관 파일 경로>` 는 (2) 의 일곱 경로와 3.3 의 `근거 5` 시험 파일이다. 대괄호가 든 `'apps/web/app/[locale]/legal'` 은 (2) 의 `git log` 줄처럼 따옴표로 감싼다.
+  2. `git diff --quiet P2 H -- <약관 파일 경로>` 가 종료 코드 0 이다. 약관 파일이 P2 와 같다. `<약관 파일 경로>` 는 (2) 의 약관 파일 목록이다(3.3 의 `근거 5`). 종료 코드가 1 이면 E 뒤에 epic root 의 약관이 또 바뀐 것이다. (5) 를 하지 않고 (2) 를 새 E 로 처음부터 다시 낸 뒤 두 페이지 확인을 다시 하고 3.3 의 근거를 새 값으로 다시 채운 다음에 (5) 로 간다. 이 확인은 D 와 상관이 없어 (4) 전에 돌려 두면 (4) 뒤에 약관을 다시 내는 일이 없다.
   3. 5 직전에 운영 배포 기록을 다시 읽어 운영 커밋이 P2 인지 본다. `cf:deploy` 직전에 돌리는 `npx wrangler deployments list` 에서 생성 시각이 가장 늦은 항목이 3.3 의 `근거 11` 과 같으면 P2 다.
+  4. 메시지 사전 키 비교다. 위 여섯째 줄이 빈 출력이면 해당 없음이다((2) 의 메시지 사전 소절. P2 에도 사전이 없다). 빈 출력이 아니면 사전마다 `diff <(git show P2:<사전> | jq -S '{openStepTerms, openStepLegal}') <(git show H:<사전> | jq -S '{openStepTerms, openStepLegal}')` 가 빈 출력이어야 한다(기존 약관 본문 키가 있으면 그 키도 고른다. 사전의 다른 키는 H 에서 늘어나는 것이 정상이다).
 - 운영 커밋이 P2 가 아니면 2 와 5 사이에 다른 배포가 선 것이다. 그 배포를 낸 때의 HEAD sha R' 를 R 을 읽는 방법(2절 「운영 배포 기록과 뿌리 R」)대로 적고 R 대신 R' 로 `git merge-base --is-ancestor R' H` 를 다시 한다. 이어서 두 페이지(`/legal/refund`·`/legal/terms`)를 (2) 뒤와 같은 방법으로 다시 확인해 개정 약관이 운영에 남았는지 본다(AC-open-to-unlock-020·041, TC-open-to-unlock-028·064). R'·종료 코드·두 페이지 결과를 3.4 의 `근거 10` 에 적는다.
-- 셋 중 하나라도 통과하지 못하면 (5) 를 하지 않는다. (4) 를 이미 돌렸다면 4절 1번 규칙을 따른다.
+- 머지 커밋 줄과 H 확인 넷 중 하나라도 통과하지 못하면 (5) 를 하지 않는다. (4) 를 이미 돌렸다면 4절 1번 규칙을 따른다.
 - 운영에 선 시각은 3.4 의 `근거 3` 칸에 적는다. 곧바로 3.4 의 `근거 4` 조회를 돌리고 3.3 의 `근거 14`(두 페이지 재확인)를 적는다. 3.4 의 `근거 11` 조회는 근거 3 뒤 30분이 지난 다음에 돌린다. 3.5 의 문의는 이 뒤에 처리한다.
 
 | 칸 | 값 |
 |---|---|
-| 이번 판 TASK-2~7·TASK-9 머지 sha | |
+| epic root 머지 PR 번호와 머지 커밋 sha | |
 | 머지 sha 줄의 종료 코드 | |
 | 끝난 시각 | |
 
@@ -263,10 +312,11 @@ corepack pnpm cf:deploy
 
 ### 3.3 개정 약관 운영 배포
 
-근거는 (2) 의 약관 배포 가지 기록과 운영 두 페이지 확인(AC-open-to-unlock-020·041)이다. 확인 시각은 (2) 의 배포가 운영에 선 시각이고 D 보다 늦지 않아야 한다. 이 시각이 3.5 의 T 다.
+근거는 (2) 의 약관 배포 가지 기록과 운영 두 페이지 확인(AC-open-to-unlock-020·041)이다. 두 페이지 확인은 「이전 판」 접힘을 뺀 지금 판 본문으로 한다. 확인 시각은 (2) 의 배포가 운영에 선 시각이고 D 보다 늦지 않아야 한다. 이 시각이 3.5 의 T 다.
 
-- 근거 1~13 을 채우고 배포 전 확인 셋(근거 8~10)이 모두 `통과` 일 때 `확인됨` 으로 적는다.
+- 근거 1~13 과 근거 15·16 을 채우고 배포 전 확인 셋(근거 8~10)이 모두 `통과` 이고 근거 15 의 다섯 종료 코드가 모두 0 일 때 `확인됨` 으로 적는다.
 - 근거 8~10 칸에는 종료 코드나 출력 요약과 함께 `통과` 또는 `실패` 를 적는다.
+- 근거 12·13 에서 「이전 판」 접힘 안에서 찾은 건수는 실패로 세지 않는다. 지금 판 본문에서 찾은 건수가 실패 기준이다.
 - 근거 14 는 (5) 뒤에 채운다. `확인됨` 의 조건이 아니다.
 
 | 칸 | 값 |
@@ -277,16 +327,18 @@ corepack pnpm cf:deploy
 | 근거 2 R 의 출처 | |
 | 근거 3 R 을 읽을 때 배포 목록에서 생성 시각이 가장 늦은 항목 (그 생성 시각이 근거 2 의 배포 시각과 맞는가) | |
 | 근거 4 `git merge-base --is-ancestor R main` 종료 코드 | |
-| 근거 5 약관 시험 파일 목록 (TASK-7 의 PR 본문에서 옮김) | |
-| 근거 6 얹은 커밋 목록 (R 뒤 오래된 것부터. 커밋마다 `git show --name-only` 가 약관 파일 안에만 있었는가) | |
+| 근거 5 가져온 파일 목록 (E 에서 `git checkout E --` 로 가져온 경로 인자 전체. 테스트 파일과 약관 파일 목록 밖 경로가 없는가. TASK-7 PR 본문이 확정한 목록과 같은가) | |
+| 근거 6 E sha (`git rev-parse origin/epic/open-to-unlock` 값), 약관 task PR 의 머지 커밋, E 에서 돈 CIC-0002 결과 링크 (TC-open-to-unlock-027·060~063 green) | |
 | 근거 7 P2 sha | |
 | 근거 8 확인 1 운영 커밋이 여전히 R (배포 목록에서 생성 시각이 가장 늦은 항목이 근거 3 과 같은가) | |
 | 근거 9 확인 2 `git merge-base --is-ancestor R P2` 종료 코드 | |
-| 근거 10 확인 3 `git diff --name-only R P2` 와 `git diff R P2 -- apps/web/i18n/legal` 결과 | |
+| 근거 10 확인 3 `git diff --name-only R P2` 결과 (약관 파일 목록 안의 경로만 있는가) | |
 | 근거 11 (2) 직후 배포 목록에서 생성 시각이 가장 늦은 항목 | |
-| 근거 12 환불 정책 페이지 확인 (AC-open-to-unlock-020·041. 확인 시각과 검색어별 건수) | |
-| 근거 13 이용약관 페이지 확인 (AC-open-to-unlock-041. 확인 시각과 검색어별 건수) | |
+| 근거 12 환불 정책 페이지 확인 (AC-open-to-unlock-020·041. 확인 시각과 검색어별 건수를 지금 판 본문과 「이전 판」 접힘 안으로 나눠) | |
+| 근거 13 이용약관 페이지 확인 (AC-open-to-unlock-041. 확인 시각과 검색어별 건수를 지금 판 본문과 「이전 판」 접힘 안으로 나눠) | |
 | 근거 14 (5) 뒤 재확인 (확인 시각과 그때의 운영 커밋 H sha 와 두 페이지 결과) | |
+| 근거 15 P2 로컬 게이트 (CIC-0001 다섯 명령의 종료 코드. install, test, typecheck, lint, build 순. P2 를 체크아웃한 깨끗한 작업트리에서) | |
+| 근거 16 메시지 사전 확인 (`git ls-tree -r --name-only R -- apps/web/messages` 와 E 의 결과가 모두 빈 출력이면 `해당 없음`. 아니면 jq 비교 결과) | |
 
 ### 3.4 열어보기 단계 운영 배포
 
@@ -304,12 +356,13 @@ corepack pnpm cf:deploy
 | 근거 3 새 코드가 선 시각 ((5) 가 운영에 선 시각이자 새 결제 화면 문구가 운영에 선 시각) | |
 | 근거 4 `paid_at` 이 D 와 근거 3 의 시각 사이이고 `opened_at` 이 빈 행 수 | |
 | 근거 5 채우기 실행 시각 ((4) 출력 첫 줄의 `실행 시각`) | |
-| 근거 6 H sha ((5) 의 배포 커밋) | |
+| 근거 6 H sha ((5) 의 배포 커밋. epic root 가 main 에 머지된 뒤의 main 커밋) | |
 | 근거 7 H 확인 1 `git merge-base --is-ancestor R H` 종료 코드 | |
 | 근거 8 H 확인 2 `git diff --quiet P2 H -- <약관 파일 경로>` 종료 코드 | |
 | 근거 9 H 확인 3 (5) 직전 운영 커밋이 P2 인가 (`예` 또는 `아니오`) | |
 | 근거 10 근거 9 가 `아니오` 일 때 그 운영 커밋 R' 와 `git merge-base --is-ancestor R' H` 종료 코드와 두 페이지 재확인 결과 (`예` 이면 `해당 없음`) | |
 | 근거 11 근거 3 뒤 30분 안의 결제 확인 칸 체크 건수 | |
+| 근거 12 H 확인 4 메시지 사전 확인 (`git ls-tree -r --name-only H -- apps/web/messages` 가 빈 출력이면 `해당 없음`. 아니면 jq 비교 결과) | |
 
 판독 규칙: 결제 확인 칸 체크 시각이 새 결제 화면 문구가 운영에 선 시각보다 앞이면 옛 문구, 같거나 뒤면 새 문구에 동의한 것으로 읽는다
 
