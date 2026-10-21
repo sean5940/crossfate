@@ -8,6 +8,7 @@
 
 import type { Locale, Product } from "@crossfate/narrate";
 
+import { getOpenStepContractMessages } from "../components/open-step/checkout-messages";
 import type { Purchase } from "./db";
 import { getMessages } from "../i18n/messages";
 import { CONTACT_EMAIL } from "./legal";
@@ -70,7 +71,7 @@ export function receiptFields(
     { key: "amount", value: formatWon(purchase.amount) },
     { key: "paidAt", value: paidAt },
     { key: "paymentNo", value: purchase.paymentId },
-    { key: "delivery", value: ui.receipt.deliveryValue },
+    { key: "delivery", value: getOpenStepContractMessages(locale).deliveryMethod },
     { key: "withdrawal", value: ui.paywall.withdrawalNote },
     { key: "contact", value: CONTACT_EMAIL },
   ];

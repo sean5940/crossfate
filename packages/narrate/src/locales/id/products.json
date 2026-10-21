@@ -2,7 +2,6 @@
   "match-deep": {
     "name": "Analisis Kecocokan",
     "eyebrow": "Kecocokan",
-    "unlockLabel": "Buka analisis kecocokan",
     "tagline": "Di mana kalian nyaman dan di mana kalian berbenturan",
     "priceLabel": "₩1.000 (termasuk PPN)",
     "includes": [
@@ -16,13 +15,11 @@
     "freeAlready": [
       "Tipe masing-masing",
       "Seluruh hasil pribadi masing-masing"
-    ],
-    "delivery": "Setelah membayar, kamu bisa langsung melihatnya di layar ini."
+    ]
   },
   "luck-deep": {
     "name": "Laporan Detail Alur Hidup",
     "eyebrow": "Laporan detail",
-    "unlockLabel": "Buka laporan",
     "tagline": "Apa yang datang dan apa yang perlu dilakukan di tiap rentang sepuluh tahun",
     "priceLabel": "₩1.000 (termasuk PPN)",
     "includes": [
@@ -35,7 +32,6 @@
       "Rentang sepuluh tahunan beserta satu kalimat tentang sifat tiap rentang",
       "Tanda rentang yang sedang kamu lalui",
       "Alur tahun ini"
-    ],
-    "delivery": "Setelah membayar, kamu bisa langsung melihatnya di layar ini."
+    ]
   }
 }
