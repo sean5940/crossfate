@@ -2,9 +2,9 @@
 ---
 doc-type: impl-plan
 template-version: impl-plan/v1.3
-created: 2026-10-12
-last-reviewed: 2026-10-12
-status: active
+created: 2026-10-21
+last-reviewed: 2026-10-21
+status: draft
 epic-key: open-to-unlock
 task-id: TASK-7
 input-docs:
@@ -14,47 +14,71 @@ input-docs:
   - .planning/epics/open-to-unlock/context/TASK-0b.md
 related:
   - .planning/epics/payment-launch/tasks/TASK-5.md
+  - .planning/epics/open-to-unlock/deploy-checklist.md
 supersedes: null
 superseded-by: null
 ---
 
-# Impl: TASK-7 약관·환불 정책 페이지의 기존 환불 조항 뒤에 열어보기와 환불 절 세 문장을 더하고 열어보기 코드보다 먼저 따로 배포할 수 있게 한다
+# Impl: TASK-7 환불 정책·이용약관 지금 판 본문의 결제 기준 문장 넷과 새 절 문장 2 를 열어보기·날 단위 기준으로 갈고 「이전 판」 접힘에 Key 를 달아 약관 파일만 따로 낼 수 있게 한다
+
+이 문서는 2026-10-21 재계획 판이다. 2026-10-13 판 문서(첫 판 새 절 추가 범위)를 대체한다. 지난 시도 `origin/feat/open-to-unlock-TASK-7-r2`(PR #79, 사람 판단으로 멈춤)에서 문장 자리 표시 풀이와 문구 사전 갈래를 가져왔다. 이번 명세는 판정 범위가 지금 판 본문으로 좁혀졌으므로 명세와 대조해 고른 것만 쓴다.
 
 ## 판정 요약
 
 승인자가 표 네 개를 끝까지 읽지 않고도 "지금 내가 정할 것"을 알 수 있게 맨 앞에 둔다.
 
-- 만드는 것: 환불 정책 페이지(`/legal/refund`, 한국어)의 현재 판 조항 맨 끝에 `유료 리포트 열어보기와 환불` 절(제목 하나와 문장 셋)을 더한다. 문구 사전 파일, 문구 모듈, 절 컴포넌트, 페이지 연결, 페이지 렌더 회귀 테스트가 든다. 결과·궁합 페이지와 열어보기 서버 코드는 건드리지 않는다.
+- 만드는 것: 환불 정책(`/legal/refund`)과 이용약관(`/legal/terms`) 지금 판 본문에서 결제 기준 문장 네 자리를 열어보기 기준 문장으로 간다. 환불 정책 새 절 문장 1·2 는 UXDR-0002 새 문구(날 단위 기간 포함)로 바꾼다. 「이전 판」 접힘에 `data-ux-key` 둘을 달고 시험 도우미 `currentVersionBodyText` 몸체를 채운다. 약관 파일이 열어보기 모듈에 기대지 않게 해서 약관 파일만 경로로 가져가는 배포 가지(P2)에 실을 수 있게 한다. V6 에서 그 절차를 P2' 로 미리 돌린다.
 - 지금 판정할 것:
-  1. **`uxKey` 채우기를 이 task 에 넣는다(범위 확장).** TC-open-to-unlock-027(V1)은 첫 줄 `expectUxKeysMatchRegistry()` 에서 화면 01·02 의 모든 요소에 `uxKey` 를 불러 Key 문자열을 대조한다. `uxKey` 는 TASK-0a 스텁이라 빈 문자열을 낸다. 그래서 약관 절만 구현해서는 V1 이 통과할 수 없다. task 선행은 TASK-0m 뿐이고 `uxKey` 를 채우는 task 가 선행에 없다(2026-10-12 재계획이 TASK-3 을 선행에서 뺐다. task N절). 이 계획은 Batch 1 에서 `ux-key.ts` 의 `uxKey` 본문 한 줄만 채운다. 앱 안 호출처는 스텁 컴포넌트 셋뿐이고 어느 페이지도 아직 쓰지 않아 화면 동작은 바뀌지 않는다. 다른 길은 `uxKey` 를 채우는 task 를 선행에 넣고 Batch 1 을 지우는 것이다. 원문 위치: task 2절(범위에 `ux-key.ts` 없음)과 4절 V1, `test/acceptance/open-to-unlock/terms-section.test.tsx` 의 첫 단언, `integration_test/acceptance/open-to-unlock/support/ux-registry.ts` 의 `expectUxKeysMatchRegistry`, `apps/web/components/open-step/ux-key.ts` 의 `uxKey` 스텁.
-  2. **V4 의 비교 기준을 `main` 에서 `origin/epic/open-to-unlock` 으로 바꿔 돌린다.** 에픽 브랜치에는 TASK-0a 스텁이 이미 들어 있다. `git diff --name-only origin/main origin/epic/open-to-unlock -- apps/web/server apps/web/app/api apps/web/app/actions.ts` 가 `apps/web/server/**` 파일 여럿과 `apps/web/app/api/open-step/open/route.ts` 를 낸다(2026-10-12 확인). 글자대로 `main` 기준이면 이 task 와 상관없이 V4 가 실패한다. 그래서 이 task 가 더한 변경분에 금지 경로가 없다는 확인으로 읽는다. 원문 위치: task 4절 V4.
-  3. **문구 사전을 `apps/web/i18n/legal/open-step-terms.json` 새 파일에 둔다(task 권고는 `KR.ko.json`).** `KR.ko.json` 은 최상위가 문서 배열(`slug`·`title`·`sections`)이고 `lib/legal.ts` 의 `LegalEdition.docs: LegalDocument[]` 로 읽힌다. `openStepTerms.*` 네 칸을 끼울 곳이 없다. 문서 객체에 칸을 더하면 기존 약관 JSON 을 건드리게 되어 "기존 환불 조항 불변"을 파일 diff 로 보일 수 없다. 원문 위치: task 2절 메시지 항목과 `context/TASK-0a.md` 4절 메시지 사전 행.
-  4. **"기존 환불 조항 바로 뒤"를 현재 판 마지막 절(`정책의 변경`) 뒤로 읽는다.** 같은 목록 컨테이너 안이고 이전 판 접힘(`PreviousVersions`) 앞이다. 원문 위치: task 2절 `page.tsx` 항목.
-  5. **새 절 제목에는 이웃 절처럼 `N.` 번호가 붙지 않는다.** UXDR-0002 가 제목 문자열을 `유료 리포트 열어보기와 환불` 로 정했고 TC-027 이 `h2` 텍스트가 그 문자열과 같다고 단언한다. 원문 위치: brief 5.5 표 `약관 절 제목`과 TC-open-to-unlock-027.
+  1. **새 절 문장 1 도 바꾼다(task 2절 "제목·문장 1·3 은 그대로" 와 다르게 간다).** 지금 `open-step-terms.json` 의 문장 1 에는 "단순 변심으로는" 이 없다. UXDR-0002 표(brief 5.7)는 문장 1 에 이 말을 넣었고 TC-open-to-unlock-027 이 포함 여부와 UXDR 글자 일치를 단언한다. 안 바꾸면 V1 이 red 다. 제목과 문장 3 은 그대로 둔다. 원문 위치: task 2절 새 절 문장 2 항목, brief 5.7 약관 문장 1, `context/TASK-0b.md` TC-027 관측 결과.
+  2. **문장 자리를 고르는 방법(task 2절이 구현에 맡긴 것).** `KR.ko.json` 지금 판 문단 넷(이용약관 35·38행과 환불 정책 601·607행)에서 갈 문장만 `{refundClauseOpenTiming}` 같은 자리 표시로 바꾸고 페이지가 `OpenStepClauseSentence` 로 푼다. 자리 표시가 문단 전체면 `p`, 문단 일부면 `p` 안의 `span` 이다. 기존 `{prices}`·`{email}` 과 같은 규약이다. `fmt` 가 모르는 이름을 그대로 두므로 `lib/legal.ts` 는 바꾸지 않는다. 배제한 대안은 둘이다. 문단을 통째로 새 문장으로 갈면 같은 문단의 Hold 문장을 옮겨 적어야 하고 Key 를 달 자리도 없다. 조항 제목·문단 번호로 위치를 찾으면 사전이 바뀔 때 조용히 어긋난다. 결과로 `legal.test.ts` 의 "자리 표시는 email·prices 뿐" 단언을 지금 판에 한해 넓히고 이전 판은 그대로 둔다. PR 본문에 이 방법을 적는다.
+  3. **환불 정책 둘째 조항의 마침표 모양.** 원문은 `…제한됩니다(전자상거래법 제17조 제2항 제5호).` 이다. 갈 문장은 마침표 없는 앞부분인데 UXDR-0004 고친 문장은 마침표로 끝난다. 법 조항 괄호는 글자 그대로 두라는 task 2절 때문에 화면은 `…제한됩니다.(전자상거래법 제17조 제2항 제5호).` 가 된다. 괄호 앞 공백이나 마침표를 손대면 Hold 문장 변경이라 하지 않는다. 읽기 어색하면 사람이 CR 로 정한다.
+  4. **약관 파일에서 `./ux-key` 의존을 걷는다(task 2절 영향 목록에 없는 변경).** `OpenStepTermsSection.tsx` 가 열어보기 모듈 `./ux-key` 에서 `UX_KEY_ATTR` 를 가져온다. 그 모듈은 약관 파일이 아니라 운영 main(R)에 없을 가능성이 크고 P2 빌드가 깨진다. task V6 이 "이 PR 에서 그 의존을 걷는다" 를 요구하므로(ADR-0003 2절 「만든 뒤 빌드」) 상수 한 줄로 걷는다. `OpenStepClauseSentence.tsx` 는 처음부터 같은 방식으로 상수를 안에 둔다.
+  5. **새 절 자리는 지금 배치(현재 판 마지막 조항 뒤 「이전 판」 접힘 앞)를 유지한다. brief 5.3 읽기 순서와 어긋난다.** 5.3 default 읽기 순서는 「리포트가 열리는 때」 → 「청약철회가 제한되는 경우」 → 새 절 → 그 밖의 기존 조항이다. 첫 판이 마지막 조항 뒤로 읽었다(ADR-0003 6절 page 주석 "기존 환불 조항 뒤", TC-060 "기존 조항 뒤에 붙음"). TC 는 두 배치 모두 통과한다. 5.3 이 "정확한 자리는 약관 개정과 함께 정한다" 로 열어 두었고 이 task 의 변경 목록에 새 절 이동이 없어 옮기지 않는다.
+  6. **다른 국가·언어 약관 파일(draft 판 11개)은 task 2절대로 같은 뜻으로 고치되 마지막 batch 로 따로 둔다. 프로젝트 ADR-0004 와 긴장한다.** task 2절과 UXDR-0004 는 "같은 뜻의 열어보기 기준 번역" 을 요구한다. `docs/adr/0004-legal-by-country-and-language.md` 는 "약관은 번역하지 않고 나라 법으로 따로 쓴다" 이다. draft 판은 `editionFor` 가 live 만 골라 화면에 나가지 않는다(`lib/legal.ts` EDITIONS). 실제로 `MY.en.json` 63·65·314·319·326·327행에 결제 완료 때 열린다는 뜻의 문장이 있다(2026-10-21 확인). 기본값은 task 2절을 따른다. 사람이 ADR-0004 를 우선하면 batch 6~8 을 빼고 PR 본문 대응 목록(파일·줄)만 남긴다. 이 batch 들은 기계 검증이 없다(V1~V7 은 ko 만 본다).
+  7. **V6 뿌리 R 을 워커가 읽을 수 없다(미결 사안 1).** 운영 배포 기록에 sha 를 남기는 장치가 없다(`deploy-checklist.md` 50~60행). 임시 뿌리로 `origin/main` 끝을 쓰고 출처를 "임시, 사람 확인 전" 으로 적는다.
 - 남은 위험:
-  - V3 는 `device` 만 받는다. 로컬 `next dev` 화면 캡처는 사람이 찍는다. 무인 워커는 dev 서버를 띄우지 못한다. PR 본문의 URL·캡처와 measurements 기록이 없으면 확인하지 않은 것이다.
-  - 약관 절이 열어보기 단계보다 먼저 운영에 서는 동안 이 절은 아직 없는 기능을 적는다(ADR-0003 2절과 UX-open-to-unlock-03 N절). 프로젝트 규칙 "없는 기능을 된다고 쓰지 않는다"와 긴장한다. 그 기간을 줄이는 일은 배포 순서 2 와 4·5 를 같은 날 내는 운영 몫(TASK-8)이다.
-  - 에픽 브랜치째 `main` 에 합치면 TASK-0a 스텁 route(`POST /api/open-step/open`, 500 을 내는 스텁)가 약관 절과 함께 운영에 선다. "약관 절만 담은 배포"를 어느 커밋으로 낼지는 사람이 정한다(미결 사안 표).
-  - `verify_gate_mapping.py` 가 `GATE_MAPPING=skipped` 로 끝났다. task 의 V 줄이 `V1 [widget]:` 꼴이라 스크립트가 V 를 읽지 못한다(task 파일은 시점 박제라 고칠 수 없다). 배정은 손으로 확인했고 자세한 내용은 Notes 의 `게이트 매핑 검사` 항목에 있다.
-  - graphify skip 사유: 이 worktree 에 `graphify-out/graph.json` 이 없고 MCP 연결이 끊겨 있다(`graphify explain` 이 graph file not found). fan-in 은 단일 디렉터리 Grep 으로 5절에 적었다.
+  - V5 에는 `device` 만 받는 부분(로컬 `next dev` 화면 캡처)이 있다. 무인 워커는 dev 서버를 못 띄워 PR 확인 표 `미확인` 으로 남는다. 검색어별 건수는 렌더 텍스트로 세는 테스트(batch 5)가 대신 받는다. 운영 배포본 서명(TC-open-to-unlock-028·064)은 배포 순서 2 뒤와 5 뒤 사람 몫이다.
+  - P2' 에서 R 에 있는 기존 `legal.test.ts` 가 자리 표시 단언 때문에 깨질 것으로 예상한다. 이 PR 이 현재 판 본문에 `{refundClauseOpenTiming}` 등을 넣기 때문이다. 상류 확인 요청 10 의 사례다. 이 task 는 깨진 파일·줄·기대값을 적고 `--exclude` 로 같은 명령이 0 임을 보이는 데까지만 한다.
+  - 약관 절과 고친 조항이 열어보기 단계(배포 순서 5)보다 먼저 운영에 서는 동안 아직 없는 기능을 적는다(ADR-0003 2절, UXDR-0004 3절). 기간을 줄이는 일은 배포 순서 2 와 4 를 같은 날 내는 운영 몫(TASK-8)이다.
+  - 같은 조항의 Hold 문장이 열어보기 기준과 맞서게 읽히는지는 사람이 법무 판단으로 본다. 예: 이용약관 37행 "결제가 끝나면 계약 내용 화면이 나옵니다" 와 환불 정책 둘째 조항 둘째 문장. 둘 다 때 문장 패턴에 걸리지 않아 TC 는 통과한다.
+  - graphify skip 사유: 이 worktree 에서 graphify MCP 가 막혀 있다. fan-in 은 qmd 와 단일 파일 확인으로 5절에 적었다.
 
 | 미결 사안 | 대기처 | 필요한 조치 |
 |---|---|---|
-| 같은 페이지의 기존 문장과 새 절의 뜻이 부딪힌다. 환불 정책 `리포트가 열리는 때`("결제가 끝나면 디지털 콘텐츠 제공이 시작된 것으로 봅니다")와 `청약철회가 제한되는 경우`("결제가 끝나면 단순 변심에 의한 청약철회가 제한됩니다"), 이용약관 `유료 콘텐츠` 절("결제와 동시에 제공이 시작되므로")은 열어보기 코드 배포(ADR-0003 배포 순서 5) 뒤에 사실과 어긋난다. 브리프 5.3 제목은 `약관·환불 정책 페이지` 인데 이 task 는 환불 정책 문서(slug `refund`)에만 절을 더한다 | 사람(법률·약관 판단). payment-launch TASK-5 최종 문장과 UXDR-0002 | 기존 문장을 고치는 CR 을 이 task 밖에서 열지 배포 순서 5 전에 맞출지 정한다. 이용약관에도 절이 필요한지 함께 정한다. 이 task 는 기존 문장을 바꾸지 않는다(task 2절 명시적 제외) |
-| `uxKey` 를 채울 task 가 선행에 없다(판정 요약 1번) | 사람(승인자) | Batch 1 을 받아들이거나 `uxKey` 를 채우는 task 를 선행에 넣고 Batch 1 을 뺀다 |
-| "약관 절만 담은 배포"를 낼 커밋 단위. 에픽 브랜치에는 스텁 route 와 스텁 컴포넌트가 이미 있어 에픽 브랜치째 합치면 운영에 함께 선다 | 사람(TASK-8 체크리스트) | 약관 절 선배포용 커밋(이 task 만 골라 담기 또는 스텁 포함 수용)을 정하고 sha 를 TASK-8 이 가리키게 한다 |
+| 뿌리 R(지금 운영에 선 main 커밋)을 읽을 기록이 없다. 운영에 선 sha 를 남기는 자동 기록이 없다(`cf:deploy` 가 sha 를 안 남김). 배포 직전에 사람이 적는 칸이다 | 사람(가장 나중에 `cf:deploy` 를 부른 작업트리 HEAD 를 아는 운영자) | R sha 와 출처를 받는다. 받기 전 V6 는 `origin/main` 끝(2026-10-21 로컬 ref `31a9f70`. ADR-0003 2절 질문 때 값과 같음)을 임시 뿌리로 시험한다. PR 본문 출처 칸에 "임시, 운영 sha 아님" 이라 적는다. 사람이 다른 sha 를 주면 P2' 를 다시 만든다 |
+| 상류 확인 요청 10: P2 는 테스트 파일을 가져오지 않아 R 의 기존 약관 테스트(`legal.test.ts`)가 옛 기대값으로 P2 로컬 게이트를 깨뜨린다 | 상류(INDEX N절 확인 요청) | 이 task 는 V6 에서 실제로 깨지는 파일·줄·기대값을 적고 그 파일만 `--exclude` 로 뺀 같은 명령이 0 임을 적는다. 그 테스트를 어떻게 처리해 P2 를 낼지는 TASK-8 체크리스트 몫이라 정하지 않는다 |
+| 다른 국가·언어 draft 약관 11개를 번역해 고칠지(task 2절·UXDR-0004)와 고치지 않을지(프로젝트 ADR-0004) | 사람(약관 판단) | batch 6~8 을 받아들이거나 빼고 대응 목록만 PR 본문에 남긴다. 승인 전까지 PR 은 draft |
+| 새 절 자리를 현재 배치로 둘지 brief 5.3 읽기 순서(두 조항 뒤)로 옮길지 | 사람(디자이너·약관 개정 담당) | 현재 배치 유지로 진행한다(지금 판정할 것 5번). 옮기려면 별도 CR 로 task 변경 목록에 더한다 |
+| V5 device: 로컬 화면 캡처와 운영 배포본 서명 | 사람 | PR 확인 표 `미확인` 으로 남은 캡처를 사람이 붙인다. 서명은 배포 순서 2·5 뒤 |
+
+**UX 요지 대조** (brief 5.3·5.7·5.9 대 이 계획. 어긋난 곳은 위 "지금 판정할 것" 번호로 올렸다)
+
+| 항목 | 명세 원문 | 이 계획 | 판정 |
+|---|---|---|---|
+| 읽기 순서 | 5.3 default: 「리포트가 열리는 때」 → 「청약철회가 제한되는 경우」 → 새 절 → 그 밖의 기존 조항 → 「이전 판」 접힘 | 새 절은 마지막 조항 뒤 접힘 앞 | 어긋남. 5번 |
+| 고친 기존 조항 | 5.9 표: 환불 정책 「리포트가 열리는 때」 2문장과 「청약철회가 제한되는 경우」 1문장, 이용약관 「유료 콘텐츠」 2문장. 조항 제목과 같은 조항의 다른 문장과 그 밖의 조항은 그대로 | 갈 문장만 자리 표시로 바꾸고 Key 를 단다. 나머지 글자는 base 와 같다(batch 5 가 본다) | 일치. 마침표 모양 한 가지는 3번 |
+| 새 절 문장 1 | 5.7 표: "그 뒤에는 단순 변심으로는 청약철회(환불)를 할 수 없습니다" 로 끝남 | UXDR 글자 그대로 | task 2절과 다름. 1번 |
+| 새 절 문장 2 | 5.7 표: 결제가 확인된 날의 다음 날을 1일로 세어 7일째 되는 날이 끝날 때(한국 시각 23:59:59)까지 환불. "168시간" 없음 | UXDR 글자 그대로. 끝 구절(문의 뒤 환불 처리 전에 열어보기를 누르면 환불되지 않음)도 둔다 | 일치 |
+| 지금 판 본문에 없어야 할 것 | 5.3: "168시간" 환불 기간 문장과 결제가 끝나면 열림·제공 시작·청약철회 제한 문장 | KR 지금 판 본문의 고친 문장 네 자리. "168시간" 은 새 절 문장 2 에서만 없앤다(`KR.ko.json` 에는 원래 없음) | 일치 |
+| 「이전 판」 접힘 | 5.3·5.9: 자리·접힘 제목·여닫기 동작·판 날짜·안의 지난 판 글 그대로. 더하는 것은 Key 둘뿐 | `<details>`·`<summary>` 에 `data-ux-key` 속성만 더한다 | 일치 |
+| 새 절은 환불 정책에만 | 5.3 terms·5.9: 이용약관에 새 절을 겹쳐 두지 않는다 | 이용약관은 문장 Key 둘만 더하고 `open_terms`·`clause_*` 는 없다 | 일치 |
+| 상태 | 5.3 `na:` loading·empty·error·offline | 서버에서 한 번 그리는 정적 문서 | 일치 |
+| 스타일 | 명세에 없음 | 이웃 문단의 클래스(`text-[14px] leading-relaxed text-[var(--color-text)]/85`)를 쓴다. 새 값을 지어내지 않는다 | 명세 없는 곳은 기존 코드 재사용 |
 
 ## 1. 가정·전제
 
 구현 시작 전 명시화한 가정. 사용자가 동의한 뒤에만 다음 단계 진입.
 
-- A1: 절이 나가는 곳은 환불 정책 문서 하나다. `apps/web/server/open-step/guarded-routes.ts` 머리 주석(TASK-0a 대응표)이 "열어보기 약관 절은 이 페이지의 환불 정책 문서(slug `refund`, 주소 `/legal/refund`)에 들어간다"고 적었다. 한국어 주소에는 로캘 접두어가 없다(`localePath`, 기본 로캘 ko).
-- A2: 약관 판은 지금 `KR.ko` 하나만 `live` 다(`apps/web/lib/legal.ts` 의 `EDITIONS`). `editionFor` 는 `live` 판이 없는 언어에 문서를 주지 않아 다른 언어의 약관 주소는 404 다. 그래서 `getOpenStepTermsMessages` 의 "없는 로캘은 ko" 물러섬은 지금 화면에 드러나지 않는 안전장치다. ADR-0004(약관은 번역이 아니라 나라 법으로 따로 쓴다)를 깨지 않는다.
-- A3: 새 절은 `LegalDocument.sections` 에 넣지 않고 페이지가 `sections` 뒤에 따로 그린다. `legal.test.ts` 가 각 문서의 마지막 절을 적용일 문장("정책의 변경")으로 단언하고 `previous`·`notice` 구조를 고정한다(payment-launch TASK-5). 절을 `sections` 에 넣으면 그 테스트 기대값이 바뀐다.
-- A4: `OpenStepTermsSection` 은 서버에서 그리는 순수 표시 컴포넌트다(`'use client'` 없음. 상태·훅 없음). 문구는 서버 페이지가 `getOpenStepTermsMessages(locale)` 로 골라 prop 으로 넘긴다. ADR-0001 2절의 화면 문구 규칙과 같은 모양이다.
-- A5: 컨테이너 대안. 이 task 는 새 화면이 아니라 기존 라우트 안의 한 절이다. 별도 라우트(`/legal/open-terms` 등)는 TC-028 과 UX-open-to-unlock-03 이 "환불 정책 페이지의 기존 환불 조항 뒤"로 못박았고 `LEGAL_SLUGS` 를 늘려 약관 목록과 내비게이션을 바꾸므로 배제한다. 접힘(`details`)은 TC-028 이 "절 제목과 세 문장이 보인다"를 요구하고 UXDR-0002 가 고지 문구를 접힘으로 두지 않는다고 한 취지와 어긋나 배제한다.
-- A6: V2 테스트는 `apps/web/lib/__tests__/` 에 둔다. 이유는 둘이다. 하나는 V5 의 `--exclude '**/acceptance/**'` 에 걸리지 않아 `gate_verify.sh` 가 돌린다는 것이다. 다른 하나는 `jsdom` 이 루트 개발 의존성이고 타입 선언(`@types/jsdom`)이 의존성 목록에 없어 `apps/web` 타입 검사에서 막힐 수 있다는 것이다. 그래서 DOM 파서 대신 HTML 문자열 검사를 쓴다. 페이지는 `async` 라서 기본 export 를 직접 불러 돌려받은 요소를 `renderToStaticMarkup` 으로 그린다(TASK-0b 의 `page-env.ts` 와 같은 방식이다. `noticeBanner.test.ts` 가 같은 도구로 `next/link` 를 그린다). 자식이 모두 동기 컴포넌트라 이 방식이 된다.
-- A7: 결함 수정 task 가 아니라서 근본 원인 표는 뺀다.
+- A1: 새 화면이 아니라 기존 라우트(`apps/web/app/[locale]/legal/[slug]/page.tsx`) 안의 문장 교체다. 컨테이너 대안(별도 라우트·바텀시트·접힘)은 첫 판이 환불 정책 페이지 안의 한 절로 이미 정했다. TC-open-to-unlock-028 이 "환불 정책 페이지에서 절 제목과 세 문장이 보인다" 를 요구한다. 이번 변경은 문장 자리 교체뿐이라 다시 열지 않는다. 시안의 X 닫기 모양은 근거로 쓰지 않았다.
+- A2: 약관 판은 `KR.ko` 하나만 `live` 다(`apps/web/lib/legal.ts` `EDITIONS`). 나머지 11개는 `draft` 라 화면에 나가지 않는다. 그래서 `getOpenStepLegalClauseMessages` 의 "없는 로캘은 ko" 물러섬은 지금 화면에 드러나지 않는 안전장치다.
+- A3: 자리 표시 풀이는 `lib/legal.ts` 의 `fmt` 뒤에 페이지가 한다. `fmt` 는 `vars` 에 없는 이름을 글자 그대로 둔다(`packages/narrate/src/format.ts` 17행 확인). 그래서 `legalDocs("ko")` 가 내는 문단에 `{refundClauseOpenTiming}` 같은 이름이 남고 페이지가 이를 푼다. `lib/legal.ts` 는 바꾸지 않는다.
+- A4: 이전 판(`previous`)의 글은 어느 로캘에서도 고치지 않는다. 이전 판 문단에는 자리 표시도 넣지 않는다(`previousVersions.test.ts` 20행이 `{`·`}` 없음을 지킨다).
+- A5: 한 문단이 갈 문장 하나뿐이면 `OpenStepClauseSentence as="p"` 가 문단이 된다(환불 정책 「리포트가 열리는 때」). 문단 안 일부면 `span` 이다(나머지 셋). 이 두 모양은 TC-open-to-unlock-061 이 여덟 렌더(기본 `span`·`as="p"`)로 확인한다.
+- A6: 새 비인수 테스트는 `apps/web/lib/__tests__/` 에 둔다. 게이트 래퍼가 `--exclude '**/acceptance/**'` 로 돌리므로 acceptance 밖이어야 래퍼가 돌린다. 약관 배포 가지에는 테스트 파일이 가지 않는다. 그래서 인수 시험 지원 모듈(`integration_test/acceptance/**`)에서 상수를 가져오지 않고 값을 옮겨 적는다.
+- A7: 결함 수정 task 가 아니라 근본 원인 표는 뺀다.
+- A8: V6 의 뿌리 R 은 사람이 준다. 받기 전에는 `origin/main` 끝을 임시 뿌리로 시험한다(미결 사안 1).
+- A9: `refundWindowPhrase`(사전 다섯째 칸)로 갈 기존 "168시간" 문장은 KR 지금 판에 없다(`context/TASK-0a.md` 4.2 표 "168시간이 든 기존 약관 문장" 행). 칸은 UXDR-0004 표와 글자 일치로 둔다(TC-open-to-unlock-061). 새 절 문장 2 가 같은 구절을 담으므로 batch 5 테스트가 둘이 어긋나지 않게 지킨다.
+- A10: 다른 국가·언어 draft 판은 화면에 나가지 않으므로 기계 검증은 `legal.test.ts` 의 판 모양 검사뿐이다. 번역 품질은 현지 검토 때 확인한다(ADR-0004 「draft 판은 현지 검토를 거치지 않았다」).
 
 ## 2. 영향 파일
 
@@ -66,100 +90,114 @@ superseded-by: null
 
 | 파일 | 변경 종류 | 사유 | 출처 |
 |---|---|---|---|
-| `apps/web/app/[locale]/legal/[slug]/page.tsx` | 수정 | 문서가 `refund` 일 때 `sections` 목록 맨 끝(같은 `space-y-8` 컨테이너 안)에 `<OpenStepTermsSection messages={getOpenStepTermsMessages(locale)} />` 를 더한다. 다른 slug 는 그대로다 | qmd, read |
-| `apps/web/components/open-step/OpenStepTermsSection.tsx` | 수정 | 빈 `<section />` 스텁을 `section` 안의 `h2` 하나와 문장 `p` 셋으로 채운다. Key 다섯을 `UX_KEY_ATTR` 로 단다. 클래스는 이웃 절(`page.tsx` 의 현재 판 절)과 같은 것을 쓴다 | read |
-| `apps/web/components/open-step/terms-messages.ts` | 수정 | 네 칸을 사전(`open-step-terms.json`)에서 읽고 없는 로캘은 ko 로 돌린다. `OPEN_STEP_TERMS_MESSAGES_KO` 는 사전의 `ko` 값이다 | read |
-| `apps/web/i18n/legal/open-step-terms.json` | 신규 | 로캘 키 아래 네 칸(`heading`·`clauseOpenStart`·`clauseRefundWindow`·`clauseTocPreview`)을 둔다. 지금은 `ko` 만 있다. `i18n/legal/` 디렉터리는 실재하고 이 파일을 나열하거나 모양을 검사하는 코드는 확인한 범위에 없다(`scripts/i18n/check-locale.mjs` 에는 약관을 번역 대상에서 뺀다는 주석만 있다) | read |
-| `apps/web/components/open-step/ux-key.ts` | 수정 | Batch 1. `uxKey` 본문을 `ux.open_to_unlock.<NN>.<element>` 문자열로 채운다(판정 요약 1번) | read |
-| `apps/web/lib/__tests__/legalPageRefundSection.test.ts` | 신규 | V2 비인수 통합 테스트. 기존 `legal.test.ts` 와 같은 디렉터리에 둔다 | read |
+| `apps/web/i18n/legal/open-step-legal.json` | 신규 | `ko` 아래 다섯 칸(`refundClauseOpenTiming`·`refundClauseWithdrawalLimit`·`termsClauseContentKind`·`termsClauseWithdrawalLimit`·`refundWindowPhrase`)을 UXDR-0004 표 글자 그대로 둔다. `apps/web/i18n/legal/` 안이라 약관 파일만 가져오는 배포 가지에 다른 task 키가 실리지 않는다(`context/TASK-0a.md` 4.3). 지난 시도 r2 의 같은 파일과 값이 같다 | read |
+| `apps/web/i18n/legal/open-step-terms.json` | 수정 | `ko.clauseOpenStart`(단순 변심으로는 추가)와 `ko.clauseRefundWindow`(168시간 구절을 날 단위 구절로)를 UXDR-0002 로 바꾼다. 제목과 문장 3 은 그대로 | read |
+| `apps/web/components/open-step/legal-clause-messages.ts` | 수정 | 스텁(빈 문자열 다섯)을 `open-step-legal.json` 을 읽는 모듈로 채운다. `getOpenStepLegalClauseMessages(locale)` 는 `Object.hasOwn` 으로 자기 속성만 읽고 없으면 ko 를 낸다. `OPEN_STEP_RETIRED_LEGAL_SENTENCES_KO` 와 그 주석은 그대로 둔다(옛 문장 금지 목록이다) | read |
+| `apps/web/components/open-step/OpenStepClauseSentence.tsx` | 수정 | 스텁(빈 Fragment)을 element 에 맞는 칸 하나를 `data-ux-key="ux.open_to_unlock.03.<element>"` 와 함께 `span`(기본)·`p` 로 그리는 표시 컴포넌트로 채운다. 열어보기 모듈을 import 하지 않고 속성 이름·접두어 상수를 파일 안에 둔다 | read |
+| `apps/web/components/open-step/OpenStepTermsSection.tsx` | 수정 | `./ux-key` 의 `UX_KEY_ATTR` import 를 걷고 같은 값 상수(`"data-ux-key"`)를 파일 안에 둔다. 그리는 결과는 같다 | read |
+| `apps/web/components/PreviousVersions.tsx` | 수정 | `<details>` 에 `data-ux-key="ux.open_to_unlock.03.previous_versions"`, `<summary>` 에 `.previous_versions_label` 만 더한다. 자리·`className`·안의 마크업은 그대로 둔다. `refund-policy-page.tsx` 를 import 하지 않고(고리가 생긴다) 리터럴로 둔다 | qmd, read |
+| `apps/web/components/open-step/refund-policy-page.tsx` | 수정 | `currentVersionBodyText` 몸체를 채운다(깊은 복제에서 `[data-ux-key="${PREVIOUS_VERSIONS_UX_KEY}"]` 요소를 모두 떼고 남은 `textContent`. 요소가 없으면 전체. root 무변경). 나머지 export 는 그대로 | read |
+| `apps/web/app/[locale]/legal/[slug]/page.tsx` | 수정 | 지금 판 문단을 그릴 때 자리 표시 넷을 `OpenStepClauseSentence` 로 푼다(`renderParagraph`). 문서 맨 끝 새 절(`REFUND_SLUG` 일 때)과 `PreviousVersions` 자리는 그대로 둔다 | qmd, read |
+| `apps/web/i18n/legal/KR.ko.json` | 수정 | 지금 판 문단 넷의 갈 문장을 자리 표시로 바꾼다(이용약관 35·38행과 환불 정책 601·607행). 이전 판(`previous`) 136·137·660·666행과 같은 문단의 나머지 글자는 건드리지 않는다 | read |
+| `apps/web/i18n/legal/MY.en.json` | 수정(batch 6) | draft 판 지금 판 본문의 결제 기준 문장을 같은 뜻의 열어보기 기준 문장으로 옮긴다(미결 사안 3). 확인한 후보는 63·65·314·319·326·327행 | read |
+| `apps/web/i18n/legal/SG.en.json`, `apps/web/i18n/legal/PH.en.json` | 수정(batch 6) | 같다. 후보 줄은 워커가 파일마다 `refund`·`terms` 문서를 읽어 확정한다 | read |
+| `apps/web/i18n/legal/JP.ja.json`, `apps/web/i18n/legal/TW.zh-hant.json`, `apps/web/i18n/legal/HK.zh-hant.json` | 수정(batch 7) | 같다 | read |
+| `apps/web/i18n/legal/TH.th.json`, `apps/web/i18n/legal/VN.vi.json`, `apps/web/i18n/legal/ID.id.json`, `apps/web/i18n/legal/AE.ar.json`, `apps/web/i18n/legal/EG.ar.json` | 수정(batch 8) | 같다 | read |
+| `apps/web/lib/__tests__/legal.test.ts` | 수정 | 판 모양 단언에서 지금 판 문단에만 고친 문장 자리 표시 넷을 허용하고 이전 판은 `{email}`·`{prices}` 만 허용한다. 기대값이 넓어진 것이라 PR 본문에 근거 줄(UXDR-0004 2절)을 적는다 | read |
+| `apps/web/lib/__tests__/legalPageRefundSection.test.ts` | 수정 | 54행 지금 판 옛 문장 기대와 79행 이용약관 `ux.open_to_unlock.03` 없음 기대를 UXDR-0004 와 UX-open-to-unlock-03 4절 기준으로 고친다. 자리 표시 풀이와 Key 태그 단언을 더한다 | read |
+| `apps/web/lib/__tests__/previousVersions.test.ts` | 수정 | 접힘 컨테이너와 제목에 Key 가 한 번씩 달리는 케이스를 더한다. 기존 케이스 기대값은 바꾸지 않는다 | read |
+| `apps/web/lib/__tests__/legalPageClauseSentences.test.ts` | 신규 | V4·V5 비인수 통합 테스트(base 와 같은 문단·제목, 접힘 HTML 이 속성 둘만 다름, 다른 slug 불변, 검색어별 건수). r2 의 같은 이름 파일에서 문단 풀이 부분만 가져온다. 결제 기준 판정 부분은 acceptance TC-062·063 이 맡으므로 뺀다 | read |
 
-**손대지 말 것**: task 2절 「건드리면 회귀 나는 것」을 이어받는다.
+**손대지 말 것**: task 2절 「건드리면 회귀 나는 것」과 「명시적 제외」를 이어받는다.
 
-- `apps/web/i18n/legal/KR.ko.json` 과 나머지 판 JSON 전부: 기존 환불 조항 불변의 증거다. V2 의 정적 확인이 이 파일들이 diff 에 없음을 본다.
-- `apps/web/lib/legal.ts`: `LegalDocument`·`legalDocs`·`findLegal`·`EDITIONS`. 국가·언어별 약관 선택(`docs/adr/0004-legal-by-country-and-language.md`)을 건드리지 않는다.
-- payment-launch TASK-5 의 약관 테스트 `apps/web/lib/__tests__/legal.test.ts`("실결제 기준 개정" 묶음)와 `previousVersions.test.ts`·`notice.test.ts`·`noticeBanner.test.ts`: 기대값 변경 없이 통과해야 한다.
-- 인수 테스트 `test/acceptance/open-to-unlock/terms-section.test.tsx` 와 `integration_test/acceptance/open-to-unlock/**`: 테스트가 명세다. 고치지 않는다.
-- `apps/web/components/open-step/ux-key.ts` 의 `screenOf`·`OpenStepScreen`·`OpenStepElement`: 다른 task 가 채울 곳이다. 화면 03 Key 는 이 모듈에 더하지 않고 절 컴포넌트 안 문자열 상수로 둔다.
-- `apps/web/components/open-step/messages.ts` 와 `apps/web/i18n/<locale>/ui.json`: TASK-3 영역(`openStep.*`)이다.
-- 결과·궁합 페이지, `apps/web/app/actions.ts`, `apps/web/app/api/**`, `apps/web/server/**`: 열어보기 코드다(task 2절 명시적 제외, V4).
+- `apps/web/lib/legal.ts`: `LegalDocument`·`legalDocs`·`findLegal`·`EDITIONS` 와 `fmt` 호출. 국가·언어별 약관 선택(ADR-0004)을 건드리지 않는다. 이 PR 이 바꾸지 않으므로 약관 파일 목록에는 "바뀌면 든다" 로만 적는다.
+- `apps/web/components/open-step/terms-messages.ts`: 사전 파일을 읽는 모듈이고 값이 JSON 에서 오므로 코드 변경이 없다. 약관 파일 목록에는 든다.
+- `KR.ko.json` 의 `previous`·`previousLabel` 전부, 조항 제목, 같은 조항의 다른 문장(`같은 내용은 결과 주소에서 언제든 다시 볼 수 있습니다`·`결제 전에 미리보기로 내용을 확인해 주세요…`·환불 정책 법 조항 괄호), 그 밖의 조항.
+- 인수 테스트 `test/acceptance/**`, `integration_test/acceptance/**`: 테스트가 명세다. 고치지 않는다.
+- `apps/web/components/open-step/ux-key.ts`·`messages.ts`·`ReportArea.tsx` 등 열어보기 코드: 약관 파일이 아니다. 이 PR 은 약관 파일과 그 파일을 시험하는 비인수 테스트와 이 문서만 바꾼다.
+- 결과·궁합 페이지, `apps/web/app/actions.ts`, `apps/web/app/api/**`, `apps/web/server/**`, `apps/web/i18n/<locale>/ui.json`, `apps/web/i18n/open-step.json`: 다른 task 몫이거나 공용 사전이다.
+- `.planning/epics/open-to-unlock/deploy-checklist.md`: TASK-8 몫이다. 이 task 는 PR 본문에 확정한 약관 파일 목록만 적는다.
 
-**UI 명세 대조** (brief 5.3·5.5 대 이 계획. 어긋난 곳은 판정 요약에 올렸다)
-
-| 항목 | 명세 원문 | 이 계획 | 판정 |
-|---|---|---|---|
-| 상태 | 5.3 `na:` loading·empty·error·offline. `default` 하나 | 서버에서 한 번 그리는 정적 절. 상태 분기 없음 | 일치 |
-| 절 컨테이너 | `ux.open_to_unlock.03.open_terms` | `section`. `data-ux-key` 는 `UX_KEY_ATTR` 로 단다 | 일치 |
-| 절 제목 | 5.5 표 `약관 절 제목`(`유료 리포트 열어보기와 환불`). Key `open_terms_heading` | `h2`. 텍스트는 사전의 `heading`. 번호 없음 | 문자열 일치. 번호 없음은 판정 요약 5번 |
-| 문장 1 | 5.5 표 `약관 문장 1`. Key `clause_open_start` | `p`. 사전 `clauseOpenStart` | 글자 그대로 |
-| 문장 2 | 5.5 표 `약관 문장 2` 전문. Key `clause_refund_window` | `p`. 사전 `clauseRefundWindow` | 글자 그대로 |
-| 문장 3 | 5.5 표 `약관 문장 3`. Key `clause_toc_preview` | `p`. 사전 `clauseTocPreview` | 글자 그대로 |
-| 순서·문단 | 5.3 default: 절 제목 아래 세 문장이 각각 한 문단 | `section` 안에 `h2` 다음 `p` 셋(문단 묶음 `div` 하나 안) | 일치 |
-| 배치 | 5.3 default: 기존 본문에 절이 더해진다. task: 기존 환불 조항 바로 뒤 | 현재 판 마지막 절 뒤 이전 판 접힘 앞 | 해석 한 건(판정 요약 4번) |
-| 문구 정본 | 5.3 default 는 문장 요약이고 5.5 표가 글자 그대로의 정본이다 | 5.5 표 문구를 쓴다 | TC-027 과 같은 판단 |
-| 스타일 | 명세에 없음 | 이웃 절의 클래스(`font-display text-xl font-bold text-[var(--color-gold-soft)]` 제목, `text-[14px] leading-relaxed text-[var(--color-text)]/85` 문단, `mt-3 space-y-2.5` 문단 묶음)를 그대로 쓴다. 새 값을 지어내지 않는다 | 명세 없는 곳은 기존 코드 재사용 |
-| 적용 문서 | 5.3 제목 `약관·환불 정책 페이지` 이고 default 는 `기존 약관·환불 정책 본문` | 환불 정책 문서(`refund`)만 | 미결 사안 표 첫 행 |
-
-**문구 사전 내용** (`apps/web/i18n/legal/open-step-terms.json`. 값은 brief 5.5 표의 `약관 절 제목`과 `약관 문장 1·2·3` 셀을 글자 그대로 옮긴다. 이 문서를 쓸 때 `ux-registry.ts` 의 `UXDR_0002` 상수와 대조했다)
+**문구 사전 내용.** `open-step-legal.json` 의 값은 `integration_test/acceptance/open-to-unlock/support/ux-copy.ts` 의 `UXDR_0004` 객체와 brief 5.9 표를 글자 단위로 대조해 쓴다.
 
 ```json
 {
   "ko": {
-    "heading": "유료 리포트 열어보기와 환불",
-    "clauseOpenStart": "유료 리포트는 열어보기를 누르는 때 디지털 콘텐츠 제공이 시작되며, 그 뒤에는 청약철회(환불)를 할 수 없습니다.",
-    "clauseRefundWindow": "열어보기를 누르지 않은 리포트는 결제 확인 시각부터 168시간(7일) 이내에 문의하시면 결제 금액 전액을 환불해 드립니다. 기간은 문의를 접수한 시각을 기준으로 판단하며, 문의한 뒤 환불 처리 전에 열어보기를 누르면 환불되지 않습니다.",
-    "clauseTocPreview": "열어보기를 누르기 전에는 리포트의 목차(섹션 제목)를 미리 보여 드립니다."
+    "refundClauseOpenTiming": "리포트는 결제가 확인된 뒤 리포트 화면에서 열어보기를 눌러야 열립니다. 열어보기를 누르는 때 디지털 콘텐츠 제공이 시작된 것으로 봅니다.",
+    "refundClauseWithdrawalLimit": "열어보기를 눌러 리포트를 연 뒤에는 단순 변심에 의한 청약철회가 제한됩니다.",
+    "termsClauseContentKind": "리포트는 결제가 확인된 뒤 열어보기를 눌러야 화면에 열리는 디지털 콘텐츠입니다.",
+    "termsClauseWithdrawalLimit": "리포트는 열어보기를 누르는 때 제공이 시작되므로, 열어보기를 눌러 리포트를 연 뒤에는 단순 변심에 의한 청약철회가 제한됩니다.",
+    "refundWindowPhrase": "결제가 확인된 날의 다음 날을 1일로 세어 7일째 되는 날이 끝날 때(한국 시각 23:59:59)까지"
   }
 }
 ```
 
-`ko` 객체에는 이 네 키만 둔다. `terms-section.test.tsx` 가 `toEqual` 로 네 칸만 있는 객체와 견주므로 키를 더하면 실패한다.
+`open-step-terms.json` 은 두 칸만 바꾼다. 제목과 문장 3 은 그대로 두고 `ko` 에는 네 키만 둔다(`terms-section.test.tsx` 가 키 집합을 본다). 값은 `integration_test/acceptance/open-to-unlock/support/ux-registry.ts` 의 `UXDR_0002.termsClauseOpenStart`·`termsClauseRefundWindow` 와 글자 그대로 같다.
+
+`KR.ko.json` 자리 표시 치환(앞뒤 글자는 그대로 둔다):
+
+| 위치 | 지금 | 바꾼 뒤 |
+|---|---|---|
+| 이용약관 「유료 콘텐츠」 둘째 문단 | `리포트는 결제가 끝나는 즉시 화면에 열리는 디지털 콘텐츠입니다. 같은 내용은 …` | `{termsClauseContentKind} 같은 내용은 …` |
+| 이용약관 「유료 콘텐츠」 다섯째 문단 | `리포트는 결제와 동시에 제공이 시작되므로 단순 변심에 의한 청약철회가 제한됩니다. 결제 전에 미리보기로 …` | `{termsClauseWithdrawalLimit} 결제 전에 미리보기로 …` |
+| 환불 정책 「리포트가 열리는 때」 | `리포트는 결제가 끝나는 즉시 열립니다. 결제가 끝나면 디지털 콘텐츠 제공이 시작된 것으로 봅니다.` | `{refundClauseOpenTiming}` |
+| 환불 정책 「청약철회가 제한되는 경우」 첫 문단 | `결제가 끝나면 단순 변심에 의한 청약철회가 제한됩니다(전자상거래법 제17조 제2항 제5호).` | `{refundClauseWithdrawalLimit}(전자상거래법 제17조 제2항 제5호).` |
 
 ## 3. Commit 로드맵
 
 작업을 batch로 쪼갠다. 각 batch는 독립 리뷰·롤백 가능해야 한다.
 
-영향 파일이 다섯 개를 넘어 한 batch 로 낼 수 없다. 나눈 기준은 책임이다. UX Key 문자열 함수(Batch 1)와 약관 절 화면(Batch 2)이다. 절 컴포넌트와 그 화면 배치(페이지 연결)는 한 batch 에 둔다. Batch 1 은 판정 요약 1번의 범위 확장이라 받아들이지 않으면 이 batch 만 빼면 된다.
+나눈 기준은 책임이다. 문구 사전(1), 문장 표시 컴포넌트와 약관 파일의 열어보기 모듈 의존 걷기(2), 「이전 판」 접힘 Key 와 시험 도우미(3), 페이지의 문장 풀이와 `KR.ko.json` 자리 표시와 그 때문에 바뀌는 기존 테스트(4), 회귀 확인 테스트(5), 다른 로캘 draft 약관(6~8)이다. 문장 컴포넌트(2)와 그 화면 배치(4)는 다른 batch 다. 2 는 어느 페이지도 아직 부르지 않아 화면에 아무것도 새로 그리지 않고 4 부터 문장이 화면에 보인다. 각 batch 는 앞 batch 만으로 green 이다. batch 4 가 `legal.test.ts` 를 같이 고쳐 기존 테스트가 red 인 채 커밋되는 일이 없다.
 
 | Batch | 제목 | 포함 파일 | 검증 |
 |---|---|---|---|
-| 1 | 열어보기 UX Key 문자열 함수를 채운다 | `apps/web/components/open-step/ux-key.ts` | `corepack pnpm typecheck`. `corepack pnpm exec vitest run test/acceptance/open-to-unlock/terms-section.test.tsx` 가 첫 단언(화면 01·02 요소 전부의 `uxKey` 대조)을 넘어 약관 문구 대조에서 멈춘다. 문구는 Batch 2 몫이라 이 시점에는 빈 문자열이다 |
-| 2 | 환불 정책 페이지에 열어보기와 환불 절을 더한다 | `apps/web/i18n/legal/open-step-terms.json`, `apps/web/components/open-step/terms-messages.ts`, `apps/web/components/open-step/OpenStepTermsSection.tsx`, `apps/web/app/[locale]/legal/[slug]/page.tsx`, `apps/web/lib/__tests__/legalPageRefundSection.test.ts` | `corepack pnpm exec vitest run test/acceptance/open-to-unlock/terms-section.test.tsx` 통과(V1). 새 테스트 파일 `apps/web/lib/__tests__/legalPageRefundSection.test.ts` 와 기존 약관 테스트를 묶어 `corepack pnpm exec vitest run apps/web/lib/__tests__/legalPageRefundSection.test.ts apps/web/lib/__tests__/legal.test.ts apps/web/lib/__tests__/previousVersions.test.ts apps/web/lib/__tests__/notice.test.ts apps/web/lib/__tests__/noticeBanner.test.ts` 통과(V2). `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base origin/epic/open-to-unlock`(V5) |
+| 1 | 약관 고친 문장 사전과 새 절 문장 1·2 를 UXDR 문구로 채운다 | `apps/web/i18n/legal/open-step-legal.json`, `apps/web/i18n/legal/open-step-terms.json`, `apps/web/components/open-step/legal-clause-messages.ts` | `corepack pnpm exec vitest run test/acceptance/open-to-unlock/terms-section.test.tsx` 통과(TC-open-to-unlock-027, V1 일부). `corepack pnpm typecheck`. 사전을 읽고 없는 로캘은 ko 로 돌리는 물러섬(결함 종류 null 빈값)은 acceptance 의 `getOpenStepLegalClauseMessages('xx')`·`getOpenStepTermsMessages('xx')` 단언이 소유하므로 새 테스트 파일을 만들지 않는다 |
+| 2 | 고친 문장 표시 컴포넌트를 채우고 새 절 컴포넌트가 열어보기 모듈에 기대지 않게 한다 | `apps/web/components/open-step/OpenStepClauseSentence.tsx`, `apps/web/components/open-step/OpenStepTermsSection.tsx` | `corepack pnpm exec vitest run test/acceptance/open-to-unlock/legal-clause-sentence.test.tsx test/acceptance/open-to-unlock/terms-section.test.tsx` 통과(TC-061·027, V1). 단일 파일 `Grep` 으로 두 파일에 `./ux-key`·`@/server` import 가 없음을 확인한다(V6 의 의존 걷기). 렌더 분기(`span`/`p`)는 acceptance TC-061 이 여덟 렌더로 소유한다 |
+| 3 | 「이전 판」 접힘에 Key 둘을 달고 지금 판 본문 시험 도우미 몸체를 채운다 | `apps/web/components/PreviousVersions.tsx`, `apps/web/components/open-step/refund-policy-page.tsx`, `apps/web/lib/__tests__/previousVersions.test.ts` | `corepack pnpm exec vitest run apps/web/lib/__tests__/previousVersions.test.ts` 통과(기존 세 케이스 기대값 그대로와 접힘 컨테이너·제목 Key 케이스). 새 케이스는 결함 종류 「화면 동작 판정」이다(Key 는 접힘이 그려질 때만 달린다). 도우미의 복제·떼기·무변경 판정은 acceptance TC-060·062·063 의 「도우미 확인 셋」이 소유한다 |
+| 4 | 약관 페이지가 지금 판 문단의 고친 문장 자리를 `OpenStepClauseSentence` 로 풀고 기존 테스트 기대값을 맞춘다 | `apps/web/app/[locale]/legal/[slug]/page.tsx`, `apps/web/i18n/legal/KR.ko.json`, `apps/web/lib/__tests__/legal.test.ts`, `apps/web/lib/__tests__/legalPageRefundSection.test.ts` | `corepack pnpm test test/acceptance integration_test/acceptance` 에서 TC-open-to-unlock-027·060·061·062·063 이 통과(V1~V3). 다른 task 몫 TC 가 red 면 이 task 판정에서 뺀다. `corepack pnpm exec vitest run apps/web/lib/__tests__/legalPageRefundSection.test.ts apps/web/lib/__tests__/legal.test.ts apps/web/lib/__tests__/previousVersions.test.ts apps/web/lib/__tests__/notice.test.ts apps/web/lib/__tests__/noticeBanner.test.ts` 통과. `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base origin/feat/open-to-unlock-TASK-0b-r3` 마지막 줄 `GATE_VERIFY_RESULT=green`. 새 판정은 자리 표시 풀이 분기(없음·문단 전체·문단 일부)로 결함 종류 「화면 동작 판정」이다. 테스트는 같은 batch 의 `legalPageRefundSection.test.ts` 케이스가 받는다 |
+| 5 | 약관 세 페이지가 base 와 문단·제목·접힘이 같고 검색어별 건수가 맞는지 보는 회귀 테스트를 더한다 | `apps/web/lib/__tests__/legalPageClauseSentences.test.ts` | `corepack pnpm exec vitest run apps/web/lib/__tests__/legalPageClauseSentences.test.ts` 통과(V4·V5 건수). batch 4 까지의 동작을 고정하는 회귀 확인이고 새 판정을 쓰지 않는다. `gate_verify.sh --base origin/feat/open-to-unlock-TASK-0b-r3` green |
+| 6 | 영어 draft 약관 셋(MY·SG·PH)의 지금 판 본문 결제 기준 문장을 열어보기 기준으로 옮긴다 | `apps/web/i18n/legal/MY.en.json`, `apps/web/i18n/legal/SG.en.json`, `apps/web/i18n/legal/PH.en.json` | 파일마다 `refund`·`terms` 문서의 `intro`·`description`·`sections` 를 읽어 열림·제공 시작·청약철회 제한의 때를 결제 완료로 적은 문장을 찾아 옮긴다. 전·후 줄을 PR 본문 대응표에 적는다. 같은 뜻의 영어 낱말 검색(단일 파일 `Grep -n -i "as soon as payment\|immediately\|upon payment"`) 전·후 건수도 적는다. `corepack pnpm exec vitest run apps/web/lib/__tests__/legal.test.ts` 통과. 새 판정이 없는 문구 교체라 새 테스트 파일은 없다 |
+| 7 | 일본어·번체 draft 약관 셋(JP·TW·HK)을 같은 방식으로 옮긴다 | `apps/web/i18n/legal/JP.ja.json`, `apps/web/i18n/legal/TW.zh-hant.json`, `apps/web/i18n/legal/HK.zh-hant.json` | batch 6 과 같다. 검색 낱말은 그 언어의 "즉시"·"결제 완료 시" 뜻을 워커가 파일을 읽어 정한다 |
+| 8 | 태국어·베트남어·인도네시아어·아랍어 draft 약관 다섯(TH·VN·ID·AE·EG)을 같은 방식으로 옮긴다 | `apps/web/i18n/legal/TH.th.json`, `apps/web/i18n/legal/VN.vi.json`, `apps/web/i18n/legal/ID.id.json`, `apps/web/i18n/legal/AE.ar.json`, `apps/web/i18n/legal/EG.ar.json` | batch 6 과 같다. 마지막 batch 뒤에 `gate_verify.sh --base origin/feat/open-to-unlock-TASK-0b-r3` green 과 V6 P2' 를 돌린다 |
 
-Batch 2 의 판정은 두 가지다. 새로 쓰는 조건부 렌더 게이트(`doc.slug === "refund"` 일 때만 절을 그린다)는 결함 종류 「화면 동작 판정」이라 새 테스트 파일이 포함 파일에 있다. 사전에서 로캘을 찾고 없으면 ko 로 돌리는 폴백(결함 종류 「null 빈값」)은 TASK-0b 의 인수 테스트(`getOpenStepTermsMessages('ko')`·`('xx')`)가 확인하므로 새 파일을 만들지 않는다. 줄 수 추정은 사전 8줄, 문구 모듈 30줄 안팎, 절 컴포넌트 45줄 안팎, 페이지 10줄 안팎, 테스트 85줄 안팎이라 200줄 안쪽이다. 테스트가 90줄을 넘으면 도우미를 줄인다. 판정이 든 batch 에서 테스트를 떼어 내지 않는다.
+줄 수 추정: batch 1 은 사전 10줄과 모듈 25줄이다. batch 2 는 컴포넌트 40줄이다. batch 3 은 20줄이다. batch 4 는 페이지 55줄과 JSON 8줄과 테스트 50줄 안팎으로 약 115줄이다. batch 5 는 테스트 110줄 안팎이다. batch 6~8 은 파일마다 6~12줄이다. 파일 5개나 200줄을 넘기면 로캘 단위로 나눈다. batch 6~8 은 미결 사안 3 에서 사람이 빼도 batch 1~5 에 영향이 없게 독립으로 둔다. 어느 줄이 결제 기준 문장인지 애매하면 바꾸지 않고 PR 본문 대응표에 "미정" 으로 적는다.
 
 ## 4. 검증 매핑
 
 task 파일의 검증 기준이 어느 batch에서 만족되는지. 마지막 열에는 task 파일의 V 문구를 **사용자 의도 그대로** 옮긴다 — 표면 주장으로 바꿔 적으면(예: "썸네일이 카드의 80%를 차지한다"를 "정렬을 바꿨다"로) 승인자가 대조할 원문이 문서에서 사라진다.
 
-게이트 칸에는 `~/.ai-config/references/verification-gates.md` 의 다섯 값(unit·widget·integration·static·device)만 쓴다. 수동·리뷰어 확인·DevTools 로 본다는 게이트가 아니다. 한 V를 게이트 여럿이 받으면 게이트마다 행을 나눠 적는다(정상이다).
+게이트 칸에는 `~/.ai-config/references/verification-gates.md` 의 다섯 값(unit·widget·integration·static·device)만 쓴다. 수동·리뷰어 확인·DevTools 로 본다는 게이트가 아니다. task V 줄이 스스로 범위 밖(deferred)·검증 대상 아님이라고 적은 V 만 `out-of-scope` 로 적고 시나리오 칸에 사유를 쓴다(판정 요약 남은 위험에도 올린다). 한 V를 게이트 여럿이 받으면 게이트마다 행을 나눠 적는다(정상이다).
 
 | Task 검증 (Vn) | Batch | 게이트 | 시나리오 | 사람이 눈으로 확인할 것 |
 |---|---|---|---|---|
-| V1 | 1, 2 | widget | `corepack pnpm exec vitest run test/acceptance/open-to-unlock/terms-section.test.tsx`. TC-open-to-unlock-027 이 `expectUxKeysMatchRegistry()`(Batch 1 몫)와 `expectTermsMessagesMatchUxdr()`(Batch 2 몫)로 Key 와 문구를 먼저 대조한 뒤 `OpenStepTermsSection` 을 `OPEN_STEP_TERMS_MESSAGES_KO` 로 렌더해 `section` 안 `h2`·`p` 셋의 태그와 텍스트와 문서 순서를 단언한다. 전체 묶음 명령 `corepack pnpm test test/acceptance integration_test/acceptance` 는 다른 task 몫 TC 가 아직 실패하므로 이 task 의 판정으로 쓰지 않는다 | `corepack pnpm test test/acceptance integration_test/acceptance`(CIC-0002 명령)에서 TC-open-to-unlock-027 이 통과한다. `OPEN_STEP_TERMS_MESSAGES_KO` 네 칸이 UXDR-0002 문구와 글자 그대로 같고 `getOpenStepTermsMessages('ko')`·`('xx')` 가 그 값이며, 렌더한 절이 `section` 안 `h2` 와 `p` 셋을 그 순서로 담는다 <!-- style-exempt: task V 원문 인용 --> |
-| V2 | 2 | integration | `apps/web/lib/__tests__/legalPageRefundSection.test.ts`. `vi.mock("next/headers")` 로 `headers()` 만 빈 `Headers` 로 바꾼다(대체한 협력자 하나). 페이지 기본 export 를 `locale` ko 로 불러 `renderToStaticMarkup` 한다. 케이스는 셋이다. 첫째 `refund` 는 현재 판 절 제목 목록(원문을 테스트에 고정)과 모든 문단이 원문 그대로 같은 순서로 나온다. 둘째 `refund` 는 `data-ux-key="ux.open_to_unlock.03.open_terms"` 가 한 번 나오고 현재 판 마지막 문단 뒤와 `<details`(이전 판 접힘) 앞에 있으며 제목과 문장 셋이 이 순서다. 셋째 `terms`·`privacy` 에는 `ux.open_to_unlock.03` 도 절 제목도 없다. 둘째가 양성 대조이고 셋째가 음성 쌍이다. 같은 묶음에 기존 `legal.test.ts`·`previousVersions.test.ts`·`notice.test.ts`·`noticeBanner.test.ts` 를 넣어 기대값 변경 없이 통과함을 본다 | 비인수 테스트가 약관 페이지 기본 export 를 환불 정책 slug·`ko` 로 렌더한 HTML 에서 기존 환불 조항 텍스트가 바뀌지 않았고 `ux.open_to_unlock.03.open_terms` 절이 그 조항보다 문서 순서상 뒤에 있음을, 다른 slug 에는 그 절이 없음을 확인하고 통과한다. payment-launch TASK-5 의 기존 약관 테스트가 기대값 변경 없이 통과한다 <!-- style-exempt: task V 원문 인용 --> |
-| V2 | 2 | static | `git diff --name-only origin/epic/open-to-unlock` 출력에 `apps/web/i18n/legal/KR.ko.json` 같은 기존 판 JSON 과 `apps/web/lib/__tests__/legal.test.ts` 가 없다. 기존 환불 조항 문장과 payment-launch TASK-5 테스트 기대값을 이 task 가 손대지 않았다는 확인이다 | 비인수 테스트가 약관 페이지 기본 export 를 환불 정책 slug·`ko` 로 렌더한 HTML 에서 기존 환불 조항 텍스트가 바뀌지 않았고 `ux.open_to_unlock.03.open_terms` 절이 그 조항보다 문서 순서상 뒤에 있음을, 다른 slug 에는 그 절이 없음을 확인하고 통과한다. payment-launch TASK-5 의 기존 약관 테스트가 기대값 변경 없이 통과한다 <!-- style-exempt: task V 원문 인용 --> |
-| V3 | 2 | device | 사람이 PR 마다 한다. `corepack pnpm dev` 로 개발 서버를 띄우고 `http://localhost:3000/legal/refund` 를 브라우저로 열어 절 제목과 세 문장이 기존 조항 뒤에 보이는 화면을 캡처해 PR 에 붙인다. PR 본문에 운영 도메인의 같은 경로 `https://crossfate.app/legal/refund` 를 적는다. 기록 경로 `.planning/epics/open-to-unlock/measurements/YYYY-MM-DD-terms-refund-section.md`. 운영 배포본 서명(TC-open-to-unlock-028)은 열어보기 단계 운영 배포 뒤 사람이 한다 | device_manual TC-open-to-unlock-028 이 열 페이지 URL(운영 도메인의 `ko` 환불 정책 slug 경로)을 PR 본문에 적고, 로컬 `next dev` 에서 같은 경로를 열어 절 제목과 세 문장이 보이는 화면 캡처를 PR 에 붙인다. 운영 배포본 서명은 열어보기 단계 운영 배포 뒤 사람이 한다(테스트 계획 N절 6) <!-- style-exempt: task V 원문 인용 --> |
-| V4 | 1, 2 | static | `git diff --name-only origin/epic/open-to-unlock` 출력(이 task 가 더한 변경분)에 `apps/web/app/[locale]/result/`·`apps/web/app/[locale]/match/`·`apps/web/app/actions.ts`·`apps/web/app/api/`·`apps/web/server/` 아래 경로가 없다. 기준을 `main` 에서 에픽 브랜치로 바꾼 까닭은 판정 요약 2번에 있다. PR 본문 끝의 머지 커밋 sha 는 머지 뒤 사람이 적는다 | `git diff --name-only main` 에 `apps/web/app/[locale]/result/**`·`apps/web/app/[locale]/match/**`·`apps/web/app/actions.ts`·`apps/web/app/api/**`·`apps/web/server/**` 가 없다. 이 task 의 머지 커밋이 ADR-0003 2절 배포 순서 2 의 "약관 절만 담은 배포" 로 쓸 수 있다는 확인이고, 머지 커밋 sha 를 PR 본문 끝에 적어 TASK-8 체크리스트가 가리킬 수 있게 한다 <!-- style-exempt: task V 원문 인용 --> |
-| V5 | 2 | static | `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base origin/epic/open-to-unlock`. 래퍼가 `corepack pnpm install --frozen-lockfile --prefer-offline`, `corepack pnpm test --exclude '**/acceptance/**'`, `corepack pnpm typecheck`, `corepack pnpm --filter @crossfate/web lint`, `corepack pnpm build` 를 이 순서로 돌린다. 마지막 줄 `GATE_VERIFY_RESULT=green` | `corepack pnpm install --frozen-lockfile --prefer-offline`, `corepack pnpm test --exclude '**/acceptance/**'`, `corepack pnpm typecheck`, `corepack pnpm --filter @crossfate/web lint`, `corepack pnpm build` 가 이 순서로 모두 종료 코드 0 이다(CIC-0001 명령) |
+| V1 | 1, 2 | widget | `corepack pnpm test test/acceptance integration_test/acceptance` 에서 TC-open-to-unlock-027(`terms-section.test.tsx`)과 061(`legal-clause-sentence.test.tsx`)을 판정한다. 027 은 `OPEN_STEP_TERMS_MESSAGES_KO` 네 칸이 UXDR-0002 와 일치하고 문장 1 에 "단순 변심으로는", 문장 2 에 "다음 날을 1일로 세어 7일째"·"23:59:59" 가 있고 절에 "168시간" 이 없음을 단언한다. 061 은 다섯 칸이 UXDR-0004 표와 같고 `getOpenStepLegalClauseMessages('ko'\|'xx')` 가 같으며 여덟 렌더가 Key 하나와 그 칸 값 하나를 `span`·`p` 로 그리고 때 문장 셋이 "열어보기" 를 담음을 단언한다. 다른 task 몫 TC 가 아직 red 면 이 task 판정에서 뺀다 | `corepack pnpm test test/acceptance integration_test/acceptance`(CIC-0002 명령)에서 TC-open-to-unlock-027·061 이 통과한다. `OPEN_STEP_TERMS_MESSAGES_KO.clauseRefundWindow` 가 UXDR-0002 새 문장 2 와 같고 "다음 날을 1일로 세어 7일째" 와 "23:59:59" 를 담으며 절에 "168시간" 이 없다. `OPEN_STEP_LEGAL_CLAUSE_MESSAGES_KO` 다섯 칸과 `getOpenStepLegalClauseMessages('ko'\|'xx')` 가 UXDR-0004 표와 같고 `OpenStepClauseSentence` 여덟 렌더가 Key 하나와 그 칸 값 하나를 `span`·`p` 로 그리며, 네 값의 때 문장 셋이 모두 "열어보기" 를 담는다. <!-- style-exempt: task V 원문 인용 --> |
+| V2 | 1, 2, 3, 4 | widget | 같은 명령에서 TC-open-to-unlock-060(`refund-policy-page.test.tsx`). `await refundPolicyPageElement('ko')` 를 렌더하고 `currentVersionBodyText(container)` 로 지금 판 본문 글을 얻는다. 세 문장이 하나씩 있고 `/168\s*시간/` 이 없으며 `open_terms` 앞에 밖 텍스트가 있음을 단언한다. 접힘 자리 확인(접힘 Key 하나와 제목 Key 하나, 접힘 안에 고친 문장·새 절 Key 없음, Key 들이 접힘보다 앞)도 지난다. 접힘 밖 덧붙임 대조는 실패하고 접힘 안 덧붙임 대조는 통과해야 한다(도우미가 접힘을 정말 떼는지 본다) | 같은 명령에서 TC-open-to-unlock-060 이 통과한다. `refundPolicyPageElement('ko')` 의 지금 판 본문 글(`currentVersionBodyText`)에 약관 문장 1·2·3 이 하나씩 있고 `/168\s*시간/` 이 없으며 `open_terms` 앞에 기존 조항 텍스트가 있고 렌더가 테스트 계획 1절 접힘 자리 확인(접힘 Key 하나, 접힘 제목 Key 하나, 접힘 안에 고친 문장·새 절 Key 없음, 그 Key 들이 접힘보다 앞)을 지난다. <!-- style-exempt: task V 원문 인용 --> |
+| V3 | 3, 4 | widget | 같은 명령에서 TC-open-to-unlock-062(`refund-policy-page.test.tsx`)와 063(`terms-page.test.tsx`). 환불 정책은 `refund_clause_open_timing`·`refund_clause_withdrawal_limit` 가 이용약관은 `terms_clause_content_kind`·`terms_clause_withdrawal_limit` 가 하나씩 있다. 각 Key 앞 마지막 조항 제목이 「리포트가 열리는 때」·「청약철회가 제한되는 경우」·「유료 콘텐츠」 이고 결제 기준 다섯 문장이 0건이다. 때 문장은 모두 "열어보기" 를 담고 `PAYMENT_TIMING_PATTERNS` 에 맞지 않는다. 덧붙임 대조 넷이 판정에 맞게 실패·통과해야 한다 | 같은 명령에서 TC-open-to-unlock-062·063 이 통과한다. 두 페이지 지금 판 본문 글에 결제 기준 다섯 문장이 0건이고, `refund_clause_open_timing`·`refund_clause_withdrawal_limit` 는 환불 정책에만, `terms_clause_content_kind`·`terms_clause_withdrawal_limit` 는 이용약관에만 하나씩 있으며 각 Key 앞 마지막 조항 제목이 「리포트가 열리는 때」·「청약철회가 제한되는 경우」·「유료 콘텐츠」 다. 지금 판 본문의 때 문장이 모두 "열어보기" 를 담는다. <!-- style-exempt: task V 원문 인용 --> |
+| V4 | 4, 5 | integration | `apps/web/lib/__tests__/legalPageClauseSentences.test.ts`(batch 5)와 `legalPageRefundSection.test.ts`(batch 4). `vi.mock("next/headers")` 로 `headers()` 만 빈 `Headers` 로 바꾼다(대체한 협력자 하나). 페이지 기본 export 를 `refund`·`terms`·`privacy` 로 `ko` 렌더해 다섯을 단언한다. (가) 조항 제목과 조항별 문단 수가 base(epic root `e630dbe` 의 `KR.ko.json`)와 같다. (나) 자리 표시가 없는 문단은 사전 글자 그대로다. (다) 고친 네 문단은 UXDR 문장 뒤에 원래 있던 나머지 글자를 이어 그린다. (라) 접힘 `<details>` HTML 에서 `data-ux-key` 속성 둘을 떼면 base 마크업(옛 `PreviousVersions` 모양을 테스트 안에 옮겨 적은 것)과 글자 그대로 같다. (마) `privacy` HTML 에 `ux.open_to_unlock.03` 이 없다. 기존 약관 페이지 테스트(`legal.test.ts` 등)는 batch 4 에서 기대값 변경 줄만 고친다 | 비인수 테스트가 약관 페이지 기본 export 를 `refund`·`terms`·그 밖의 slug 하나로 `ko` 렌더해, 고친 네 문장 밖의 지금 판 기존 문단 텍스트와 조항 제목이 이 PR 의 base(epic root) 렌더와 글자 그대로 같고(문단 수·순서 포함), 「이전 판」 접힘 HTML 이 base 와 `data-ux-key` 속성 둘만 다르며(지난 판 글 그대로), 다른 slug 의 HTML 이 바뀌지 않았음을 확인하고 통과한다. 기존 약관 페이지 테스트가 네 문장·새 절 문장 2·새 Key 밖의 기대값 변경 없이 통과한다(`git diff origin/epic/open-to-unlock -- '*.test.*'` 의 기대값 변경 줄마다 UXDR-0002·0004·UX-open-to-unlock-03 4절 근거 줄을 PR 본문에 적는다). <!-- style-exempt: task V 원문 인용 --> |
+| V4 | 5 | static | `git diff origin/epic/open-to-unlock -- '*.test.*'` 출력에서 기대값이 바뀐 줄을 하나씩 뽑아 PR 본문에 「파일:줄 / 옛 기대 / 새 기대 / 근거(UXDR-0002·0004·UX-open-to-unlock-03 4절)」 표로 적는다. 예상 줄은 `legalPageRefundSection.test.ts` 의 옛 문장 기대(54행)와 이용약관 `ux.open_to_unlock.03` 없음 기대(79행) 그리고 `legal.test.ts` 의 자리 표시 허용 목록이다. 새 케이스와 새 파일은 기대값 변경이 아니므로 표에 넣지 않는다 | 기존 약관 페이지 테스트가 네 문장·새 절 문장 2·새 Key 밖의 기대값 변경 없이 통과한다(`git diff origin/epic/open-to-unlock -- '*.test.*'` 의 기대값 변경 줄마다 UXDR-0002·0004·UX-open-to-unlock-03 4절 근거 줄을 PR 본문에 적는다). <!-- style-exempt: task V 원문 인용 --> |
+| V5 | 5 | integration | 검색어별 건수는 렌더 텍스트로 센다. `legalPageClauseSentences.test.ts` 의 한 케이스가 `refund`·`terms` 를 `ko` 렌더해 `<details` 앞(지금 판 본문)과 `<details…</details>`(접힘 안)으로 나눈 텍스트에서 검색어 여덟(옛 문장 다섯과 "결제가 끝나"·"결제와 동시에"·"168")의 등장 횟수를 세어 `toEqual` 로 기대 표와 견준다. 기대 표(예상. 워커가 `KR.ko.json` 줄과 대조해 확정): 지금 판 본문은 옛 문장 다섯 0·"결제와 동시에" 0·"168" 0 이고 "결제가 끝나" 는 이용약관 1(37행)과 환불 정책 1(630행)이다. 접힘 안은 이용약관이 옛 문장 [3]·[4] 각 1과 "결제가 끝나" 1과 "결제와 동시에" 1(136·137행)이다. 환불 정책은 옛 문장 [0]·[1]·[2] 각 1과 "결제가 끝나" 3(660행 둘과 666행 하나)이고 "168" 은 0 이다. 사업자 정보와 내비게이션은 `</details>` 뒤라 어느 쪽에도 세지 않는다 | device_manual TC-open-to-unlock-028·064 가 열 두 URL(운영 도메인 `ko` 의 `/legal/refund`·`/legal/terms`)과 브라우저 찾기 검색어(다섯 문장, "결제가 끝나", "결제와 동시에", "168")를 PR 본문에 적고, 로컬 `next dev` 에서 두 경로를 열어 새 절·고친 조항이 보이는 화면 캡처와 검색어별 건수를 지금 판 본문과 「이전 판」 접힘 안으로 나눠 PR 에 붙인다. 운영 배포본 서명은 배포 순서 2 뒤와 5 뒤에 사람이 한다(테스트 계획 N절 6). <!-- style-exempt: task V 원문 인용 --> |
+| V5 | 5 | device | 사람이 PR 마다 한다. PR 본문에 URL 두 개(운영 `https://crossfate.app/legal/refund`·`https://crossfate.app/legal/terms`. 한국어는 로캘 접두어가 없다)와 검색어를 적는다. 로컬 `corepack pnpm dev` 로 띄운 `http://localhost:3000/legal/refund`·`/legal/terms` 의 새 절·고친 조항 화면 캡처와 브라우저 찾기 건수를 붙인다. 무인 워커는 dev 서버를 못 띄워 PR 확인 표 `미확인` 으로 남긴다. 기록 경로는 `.planning/epics/open-to-unlock/measurements/YYYY-MM-DD-legal-pages-current-version.md` 다. 운영 배포본 서명(TC-open-to-unlock-028·064)은 배포 순서 2 뒤와 5 뒤 사람이 한다 | device_manual TC-open-to-unlock-028·064 가 열 두 URL(운영 도메인 `ko` 의 `/legal/refund`·`/legal/terms`)과 브라우저 찾기 검색어(다섯 문장, "결제가 끝나", "결제와 동시에", "168")를 PR 본문에 적고, 로컬 `next dev` 에서 두 경로를 열어 새 절·고친 조항이 보이는 화면 캡처와 검색어별 건수를 지금 판 본문과 「이전 판」 접힘 안으로 나눠 PR 에 붙인다. 운영 배포본 서명은 배포 순서 2 뒤와 5 뒤에 사람이 한다(테스트 계획 N절 6). <!-- style-exempt: task V 원문 인용 --> |
+| V6 | 8 | static | 약관 배포 가지 P2' 시험이다. 마지막 batch 뒤 PR HEAD 에서 아래 순서로 한다. 세부 명령은 Notes 의 「P2' 명령 모양」에 둔다. (0) `git fetch origin`. (1) R 읽기: `.planning/epics/open-to-unlock/deploy-checklist.md` 「운영 배포 기록과 뿌리 R」(50~60행)을 읽는다. 운영 sha 를 남기는 자동 기록이 없어 워커가 읽을 수 없다. R 은 사람에게 받는다. 받기 전에는 임시 R 로 `git rev-parse origin/main` 을 쓰고 출처를 "임시, origin/main 끝, 운영 sha 확인 전" 으로 적는다. 첫 판 TASK-7 머지 커밋 같은 옛 커밋은 쓰지 않는다. (2) 별도 worktree `.worktrees/wt-open-to-unlock-TASK-7-p2` 를 R 에서 detached 로 만든다. (3) 그 worktree 에서 `git checkout <PR HEAD> -- <약관 파일 목록>` 뒤 커밋 하나를 만든다. 그 커밋이 P2' 다. 머지된 커밋을 cherry-pick 하지 않는다. (4) `git ls-tree -r --name-only <R> -- apps/web/messages` 가 빈 출력이면 사전 키 갈기(jq)는 해당 없음이라고 적는다. (5) `git merge-base --is-ancestor <R> HEAD` 종료 코드 0 과 `git diff --name-only <R> HEAD` 가 약관 파일 안에만 있음을 확인한다. (6) P2' 작업트리에서 CIC-0001 다섯 명령을 이 순서로 돌려 종료 코드를 적는다. (7) 약관 밖 모듈에 기대 깨지면 이 PR 에서 의존을 걷어 다시 돌린다. 못 걷으면 모듈·줄을 적어 blocked 로 둔다. 둘째 명령이 R 의 기존 약관 테스트 옛 기대값으로만 실패하면(예상: `legal.test.ts` 자리 표시 단언) 파일·줄·기대값을 적는다. 그 파일만 `--exclude` 에 더한 같은 명령이 0 임을 함께 적는다. 그 밖의 실패는 0건이다. (8) R sha 와 출처, P2' sha, 가져온 파일 목록, (5) 의 확인과 다섯 명령 결과를 PR 본문 끝에 적는다. 밀어 올리지 않고 어느 가지에도 머지하지 않는다. 같은 칸에 (가) `git diff --name-only origin/epic/open-to-unlock...HEAD` 가 약관 파일·비인수 테스트·이 문서 안에만 있음도 적는다 | 약관 배포 가지(ADR-0003 2절, 7절 P2 단락)로 이 PR 을 낼 수 있는지 P2' 로 본다. (가) `git diff --name-only origin/epic/open-to-unlock...HEAD` 가 2절 「약관 파일」 과 그 파일을 시험하는 비인수 테스트 파일, 이 task 의 구현 문서 `.planning/epics/open-to-unlock/impl/TASK-7.md` 안에만 있다. (나) 뿌리 R 은 지금 운영에 선 main 커밋이다. TASK-8 체크리스트 (2) 가 정한 운영 배포 기록에서 읽고, 워커가 읽을 수 없으면 사람에게 받아 출처와 함께 적는다. 첫 판 TASK-7 머지 커밋이나 그 밖의 옛 커밋을 뿌리로 쓰지 않는다(ADR-0003 4절 G). 가져올 곳은 이 PR 의 HEAD(머지 뒤 E 가 될 약관 파일 상태)다. R 에서 딴 시험 가지에서 `git checkout <PR HEAD> -- <약관 파일 목록>` 으로 가져와 커밋 하나를 만든 것이 P2' 다. 머지된 커밋을 `git cherry-pick` 하지 않는다(ADR-0003 4절 H). `git ls-tree -r --name-only R -- apps/web/messages` 가 빈 출력이면 사전 키 갈기(jq)는 해당 없음이라고 적는다. (다) `git merge-base --is-ancestor R P2'` 가 종료 코드 0 이고 `git diff --name-only R P2'` 가 약관 파일 안에만 있다. P2' 를 체크아웃한 깨끗한 작업트리에서 CIC-0001 다섯 명령(`corepack pnpm install --frozen-lockfile --prefer-offline`, `corepack pnpm test --exclude '**/acceptance/**'`, `corepack pnpm typecheck`, `corepack pnpm --filter @crossfate/web lint`, `corepack pnpm build`)을 이 순서로 돌려 종료 코드를 적는다. 약관 파일이 R 에 없거나 다른 꼴인 약관 밖 모듈을 불러 깨지면 이 PR 에서 그 의존을 걷어 다시 돌리고, 걷을 수 없으면 그 모듈·줄을 PR 본문에 적어 blocked 로 둔다(ADR-0003 2절 「만든 뒤 빌드」). 두 번째 명령이 R 에 있는 기존 약관 테스트의 옛 기대값으로만 실패하면 그 테스트 파일·줄·기대값을 적고, 그 파일만 `--exclude` 에 더한 같은 명령이 종료 코드 0 임을 함께 적는다(상류 확인 요청 10 의 근거. 배포 방법을 정하는 것은 아니다). 그 밖의 실패는 0건이다. (라) R sha 와 그 출처, P2' sha, 가져온 파일 목록, (다) 의 확인과 다섯 명령 결과를 PR 본문 끝에 적는다. P2' 는 밀어 올리지 않고 어느 가지에도 머지하지 않는다. 운영 배포의 P2 는 사람이 배포 직전에 운영 커밋과 E 를 다시 읽어 TASK-8 체크리스트 (2) 대로 새로 만든다(배포 전 확인 (1) 은 그때 한다). <!-- style-exempt: task V 원문 인용 --> |
+| V7 | 4, 5, 6, 7, 8 | static | (1) `rg -n "결제가 끝나\|결제와 동시에\|168\s*시간" apps/web/i18n/legal apps/web/components/open-step apps/web/components/PreviousVersions.tsx 'apps/web/app/[locale]/legal'` 출력의 줄마다 처리를 PR 본문 표에 적는다. 예상 줄은 `KR.ko.json` 37행(이용약관, 계약 내용 화면 안내라 때를 적지 않는 Hold)과 630행(환불 정책 거래번호 안내, Hold)과 이전 판 136·137·660·666행(지난 판 글이라 그대로)이다. `legal-clause-messages.ts` 30행 주석과 34~38행 상수(옛 문장 금지 목록, 시험용이라 그대로)도 나온다. 새로 쓰는 주석과 문서 글에 이 세 낱말을 넣지 않는다. 지금 판 본문 자리에서 고치지 않은 줄은 0 이다. 워커는 재귀 rg 가 hook 에 막히면 단일 파일 `Grep -n` 으로 같은 범위를 읽는다. (2) `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base origin/feat/open-to-unlock-TASK-0b-r3` 한 줄이 `corepack pnpm install --frozen-lockfile --prefer-offline`, `corepack pnpm test --exclude '**/acceptance/**'`, `corepack pnpm typecheck`, `corepack pnpm --filter @crossfate/web lint`, `corepack pnpm build` 를 이 순서로 돌린다. 마지막 줄은 `GATE_VERIFY_RESULT=green` 이다 | `rg -n "결제가 끝나\|결제와 동시에\|168\s*시간" apps/web/i18n/legal apps/web/components/open-step apps/web/components/PreviousVersions.tsx 'apps/web/app/[locale]/legal'` 출력의 줄마다 처리(고침, `previous` 안의 지난 판 글이라 그대로, 때를 적지 않는 Hold 문장)가 PR 본문에 있고 지금 판 본문 자리에서 고치지 않은 줄이 0 이다. `corepack pnpm install --frozen-lockfile --prefer-offline`, `corepack pnpm test --exclude '**/acceptance/**'`, `corepack pnpm typecheck`, `corepack pnpm --filter @crossfate/web lint`, `corepack pnpm build` 가 이 PR 에서 이 순서로 모두 종료 코드 0 이다(CIC-0001 명령). <!-- style-exempt: task V 원문 인용 --> |
 
 ## 5. 리스크·트레이드오프
 
-- 리스크: 약관 절이 열어보기 단계보다 먼저 선다. 운영에 없는 기능을 적는 기간이 생긴다.
-  - 대응: ADR-0003 이 받아들인 순서다. 이 task 에는 기간을 줄일 수단이 없다. TASK-8 체크리스트(배포 순서 2 와 4·5 를 같은 날)가 맡는다. PR 본문에 알린다.
-- 리스크: 같은 페이지의 기존 문장("결제가 끝나면 디지털 콘텐츠 제공이 시작된 것으로 봅니다")과 새 절의 뜻이 부딪힌다.
-  - 대응: 이 task 는 기존 문장을 고치지 않는다(범위 제외). 미결 사안 표 첫 행으로 올렸다. 기존 문장 일부를 `legal.test.ts` 가 고정하므로 CR 이 나오면 그 테스트 기대값도 함께 정한다.
-- 리스크: 다른 판이 `live` 가 되면 `getOpenStepTermsMessages` 가 ko 로 물러서 한국 법 문장이 그 나라 약관 페이지에 뜬다.
-  - 대응: 지금은 `KR.ko` 만 `live` 라 일어나지 않는다. 새 판을 켜는 변경이 그 나라 법으로 약관 절을 새로 써서 `open-step-terms.json` 에 로캘 키를 더한다(번역으로 옮기지 않는다. ADR-0004). 이 task 는 로캘 키를 더하지 않는다.
-- 리스크: 사전에서 읽는 로캘 문자열이 `constructor` 같은 객체 기본 속성 이름이면 함수가 돌아온다.
-  - 대응: 사전에서 읽기 전에 자기 속성인지(`Object.hasOwn`) 보고 아니면 ko 값을 돌려준다. 입력은 `pageLocale` 이 걸러 낸 로캘이라 실제로는 닿지 않는 경로다. `getOpenStepTermsMessages('xx')` 인수 테스트가 폴백을 확인한다.
-- 리스크: V2 테스트의 `next/headers` 모킹 키가 맞지 않으면 `headers()` 가 요청 범위 밖에서 던진다.
-  - 대응: 테스트가 `apps/web` 안에 있어 `vi.mock("next/headers")` 가 페이지가 부르는 모듈과 같은 파일로 풀린다. 안 걸리면 TASK-0b 의 `page-env.ts` 가 쓰는 실제 경로 키 `@/node_modules/next/headers.js` 로 바꾼다. 같은 파일을 가리킨다.
-- 리스크: `uxKey` 를 채우면 스텁 컴포넌트가 `data-ux-key` 에 빈 문자열 대신 값을 낸다.
-  - 대응: fan-in(2026-10-12 기준). 앱 안 호출처는 `ReportArea.tsx`·`OpenStepReport.tsx`·`OpenedReport.tsx` 셋이고 모두 스텁이다. `apps/web/app` 아래 어느 파일도 이 셋을 import 하지 않는다(Grep 확인). 테스트 쪽은 `ux-registry.ts` 한 곳이 `uxKey` 를 부르고 인수 테스트 여러 파일이 `expectUxKeysMatchRegistry` 를 부른다. 앱 안 호출처가 5 이하라 batch 분할은 필요 없다. 다른 task 가 같은 함수를 채워도 본문이 한 줄이라 충돌이 가볍다.
-- 리스크: `terms-messages.ts` 와 `OpenStepTermsSection.tsx` 의 export 를 인수 테스트가 import 한다.
-  - 대응: fan-in(2026-10-12 기준). 앱 코드 호출처는 이번에 더하는 `page.tsx` 하나다. 테스트 호출처는 `terms-section.test.tsx` 와 `ux-registry.ts`(인수 테스트 전체가 가져가는 지원 모듈) 둘이다. export 이름과 시그니처는 바꾸지 않는다. graphify skip 사유: worktree 에 `graphify-out/graph.json` 이 없고 MCP 연결이 끊겼다(`graphify explain` 이 graph file not found). 호출처는 단일 디렉터리 Grep 으로 확인했다.
-- 리스크: 환불 정책 JSON 의 "정책의 변경" 절(적용일과 바뀐 내용 문장)이 새 절을 언급하지 않는다. 약관을 바꿀 때 알리는 규칙(적용일 7일 전 공지. 이용자에게 불리하면 30일 전)이 이 절에 걸리는지는 이 task 가 정하지 않는다.
-  - 대응: 약관 적용일 공지 규칙은 task 2절이 payment-launch TASK-5 몫으로 제외했다. PR 본문에 한 줄로 알려 사람이 판단하게 한다.
+- 리스크: 약관 파일이 R(운영 main)에 없는 약관 밖 모듈에 기대 P2 빌드가 깨진다.
+  - 대응: 확인한 의존이 하나 있다. `OpenStepTermsSection.tsx` 의 `./ux-key`(열어보기 모듈)는 batch 2 에서 걷는다. `page.tsx` 는 `@/i18n/config`·`@/i18n/format`·`@/i18n/server`·`@/lib/legal`·`@/components/PreviousVersions` 를 쓴다. `refund-policy-page.tsx` 는 `@/i18n/client`·`@/i18n/config`·`@/i18n/messages` 를 쓴다. R 에 있는지는 R 을 읽어야 안다. V6 의 P2' 가 이를 본다. 깨지면 약관 밖 파일을 더하지 않고 멈춘다.
+- 리스크: R 의 기존 `legal.test.ts` 가 `{refundClauseOpenTiming}` 같은 자리 표시를 허용하지 않아 P2 로컬 게이트가 깨진다.
+  - 대응: 예상한 실패다. V6 가 파일·줄·기대값을 적고 `--exclude` 로 같은 명령이 0 임을 적는다. 자리 표시를 `{name}` 규약 밖의 표지로 바꿔 R 의 단언을 피하는 대안은 택하지 않았다. 사전 편집자가 두 규약을 헷갈린다. 판단은 상류 확인 요청 10 몫이다.
+- 리스크: 사전과 새 절이 같은 구절을 두 곳에 갖는다(`refundWindowPhrase` 와 `clauseRefundWindow`). 한쪽만 고치면 어긋난다.
+  - 대응: batch 5 테스트가 문장 2 에 `refundWindowPhrase` 값이 들어 있는지 본다.
+- 리스크: 같은 문단의 Hold 문장이 새 기준과 맞서게 읽힌다(이용약관 37행 "결제가 끝나면 계약 내용 화면이 나옵니다"와 환불 정책 둘째 조항 둘째 문장).
+  - 대응: UXDR-0004 Hold 이고 TC 패턴에 걸리지 않는다. PR 본문 V7 표에 Hold 로 적어 법무 판단 때 보이게 한다. 이 task 는 바꾸지 않는다.
+- 리스크: 자리 표시가 풀리지 않고 화면에 `{refundClauseOpenTiming}` 로 새는 일이 생긴다(사전 칸 이름 오타 또는 `CLAUSE_ELEMENT` 에 없는 이름).
+  - 대응: batch 4 와 batch 5 의 테스트가 `html` 에 `/\{\w*Clause\w*\}/` 가 없음을 단언한다.
+- 리스크: 공용 심볼 fan-in. `getOpenStepLegalClauseMessages` 와 `OpenStepClauseSentence` 의 앱 코드 호출처는 이번에 더하는 `page.tsx` 하나다. 나머지는 acceptance 테스트와 `integration_test/acceptance/open-to-unlock/support/ux-copy.ts` 다. `PreviousVersions` 는 qmd 로 `page.tsx` 하나와 `previousVersions.test.ts` 하나를 확인했다(2026-10-21). `currentVersionBodyText` 는 acceptance TC-060·062·063 만 부른다. 시그니처와 export 이름은 바꾸지 않는다. 호출처가 5 이하라 batch 분할이 더 필요 없다.
+  - 대응: graphify skip 사유는 이 worktree 에서 graphify MCP 가 막혀 있다는 것이다. 호출 엣지 대조군을 못 돌려서 caller 0 같은 근거는 쓰지 않았다.
+- 리스크: batch 6~8 번역이 현지 법에 맞지 않거나 ADR-0004 와 어긋난다.
+  - 대응: draft 판이라 화면에 나가지 않고 현지 검토 전이다. 미결 사안 3 으로 사람이 받아들이거나 뺀다. PR 본문에 줄별 전·후 대응표를 남긴다.
+- 리스크: `currentVersionBodyText` 가 접힘을 못 떼서 지난 판 글 때문에 TC 가 거짓 실패한다. 반대로 빈 글을 내서 거짓 통과할 수도 있다.
+  - 대응: TC-060·062·063 의 「도우미 확인 셋」 이 `PREVIOUS_VERSIONS_UX_KEY` 값 일치, 접힘 안 문장 제외와 root 무변경, 접힘 없는 조각 전체 반환을 먼저 단언한다.
 
 ## 6. 자가검증 기록
 
@@ -179,32 +217,74 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
-| 1 | V1 첫 단언은 충족이고 V1 전체는 not-yet 이다. widget test/acceptance/open-to-unlock/terms-section.test.tsx 가 `expectUxKeysMatchRegistry()` 를 통과하고 다음 줄 `expectTermsMessagesMatchUxdr()`(약관 문구 Batch 2 몫)에서 멈춘다. V4 충족 · static `git diff --name-only origin/epic/open-to-unlock` 이 `ux-key.ts` 와 이 문서 둘뿐이다. 참고로 `gate_verify.sh --base origin/epic/open-to-unlock` 은 `GATE_VERIFY_RESULT=green checks=5`(install·test·typecheck·lint·build)였다. V2·V3·V5 판정은 Batch 2 몫이다 | skip: `uxKey` 의 이름·시그니처·export 가 그대로이고 본문 한 줄만 바뀌어 4a 대상이 아니다. graphify MCP 도 끊겨 있다. 참고용 fan-in 은 단일 디렉터리 Grep 으로 앱 호출처 3곳(`ReportArea.tsx` `OpenStepReport.tsx` `OpenedReport.tsx` 모두 스텁)이고 `apps/web/app` 아래에서 `open-step/ux-key` 를 import 하는 파일은 0건이다 | 판별자는 `ux-key.ts` 의 `return "";` 개수다. 고친 본문은 0개이고 `uxKey` 본문만 Edit 로 되돌리면 1개다. 되돌린 상태에서 terms-section.test.tsx 가 36줄 `expectUxKeysMatchRegistry()` 에서 `expected '' to be 'ux.open_to_unlock.01.report_area'` 로 실패했다. 복구 뒤 `return "";` 0개이고 `git diff --stat` 은 1 file 3 insertions 3 deletions(본문 한 줄과 머리 주석 두 줄)이다. 같은 테스트는 37줄 약관 문구 대조에서 멈춘다 | - 테스트: 미작성 — 이 batch 는 문자열 템플릿 한 줄과 머리 주석만 바꾼다. 결함 종류 다섯 어느 것도 새로 쓰거나 고치지 않는다. V1 첫 단언은 이미 인수 테스트(`terms-section.test.tsx` 와 `support/ux-registry.ts` 의 `expectUxKeysMatchRegistry`)가 소유한다<br>- 테스트 이름: 추가·수정한 테스트 0개라 대조할 제목 없음<br>- 케이스 판단: 시나리오 0개 = 케이스 0개 (추가한 케이스 없음)<br>- 주석 문체: 직역·의인화·자리 0건 |
-| 2 | V1 충족 · widget test/acceptance/open-to-unlock/terms-section.test.tsx 1건 통과. TC-open-to-unlock-027 이 `expectUxKeysMatchRegistry()`·`expectTermsMessagesMatchUxdr()`·`section` 안 `h2`+`p` 셋 순서 단언을 모두 넘었다. 전체 묶음 명령은 다른 task 몫 TC 가 실패하는 상태라 계획 4절대로 돌리지 않았다<br>V2 충족 · integration apps/web/lib/__tests__/legalPageRefundSection.test.ts 4건과 기존 legal·previousVersions·notice·noticeBanner 4파일 68건을 합쳐 72건 통과. 기존 약관 테스트 기대값은 고치지 않았다. static `git diff --name-only origin/epic/open-to-unlock` 출력에 `KR.ko.json` 과 `legal.test.ts` 가 없다<br>V3 not-yet · 대기 — device .planning/epics/open-to-unlock/measurements/YYYY-MM-DD-terms-refund-section.md (무인 워커라 dev 서버를 띄우지 않았다. URL 두 개와 화면 캡처는 사람이 PR 에 붙인다)<br>V4 충족 · static `git diff --name-only origin/epic/open-to-unlock` 출력은 impl 문서와 `page.tsx` 와 `OpenStepTermsSection.tsx` 와 `terms-messages.ts` 와 `ux-key.ts`(Batch 1)뿐이다. 아직 추적하지 않는 새 파일 둘(`open-step-terms.json`·`legalPageRefundSection.test.ts`)도 금지 경로 밖이다<br>V5 충족 · static `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base origin/epic/open-to-unlock` 의 마지막 줄 `GATE_VERIFY_RESULT=green checks=5`(install·test·typecheck·lint·build) | 호출은 했으나 caller 수는 판정 불가다. `graphify explain "getOpenStepTermsMessages" --graph .planning/graphify-out/graph.json` 이 호출 엣지 0건을 냈다. 호출처가 있는 대조군 `findLegal`(page.tsx 가 부른다)도 0건이라 그래프가 TS 호출 엣지를 만들지 않는 것으로 본다. 이 batch 는 export 이름·시그니처·props 를 바꾸지 않아 4a 대상은 아니다. 참고용 fan-in 은 단일 디렉터리 Grep 으로 앱 코드 호출처 1곳(`apps/web/app/[locale]/legal/[slug]/page.tsx`)이고 나머지는 이번에 더한 테스트 한 파일이다 | (a) `page.tsx` 의 `doc.slug === REFUND_SLUG &&` 조건을 Edit 로 없앴다. 판별자는 `REFUND_SLUG` 줄 수가 2에서 1로 줄어드는 것이다. 이 상태에서 케이스 3 두 건(이용약관·개인정보처리방침)이 `not to contain 'ux.open_to_unlock.03'` 단언으로 실패했다. 케이스 1·2 는 통과했다. (b) 절을 `sections.map` 앞으로 옮겼다. 케이스 2 가 `현재 판 마지막 조항: expected 4389 to be less than 454` 로 실패했다. 나머지 셋은 통과했다. 두 번 모두 Edit 로 되돌렸다. 복구 뒤 `doc.slug === REFUND_SLUG` 1개와 `REFUND_SLUG` 2개를 확인했고 `git diff -- apps/web/app` 은 import 두 줄과 상수와 렌더 한 줄뿐이다 | - 테스트: apps/web/lib/__tests__/legalPageRefundSection.test.ts ← V2 — 케이스 3개 / 경계값 0·단위 변환 0·판정 순서 0·null 빈값 0·화면 동작 3 (셋째는 `it.each` 가 slug 둘로 펼쳐 실행은 4건이다). 사전에서 로캘을 찾고 없으면 ko 로 돌리는 폴백(null 빈값)은 인수 테스트 `terms-section.test.tsx` 의 `getOpenStepTermsMessages('xx')` 단언이 소유하므로 새 케이스를 만들지 않았다<br>- 테스트 이름: 제목 3개 대조, 걸린 것 없음<br>- 케이스 판단: 시나리오 3개 = 케이스 3개, 모두 V·결함 종류 대응. 대체한 협력자는 `next/headers` 의 `headers()` 하나뿐이라 상한 3 미만이다<br>- 주석 문체: 직역·의인화·자리 0건 |
+| 1 | | | | |
 
 ## N. Notes
 
-착수 지점: 742b716
+**구현 메모(워커용 뼈대).** 코드 그대로가 아니라 모양을 맞추기 위한 것이다. 주석은 한국어로 쓴다. 새 주석과 문서 글에 "결제가 끝나"·"결제와 동시에"·"168시간" 을 넣지 않는다(V7 이 줄을 센다). 지난 시도 r2 의 파일은 `git show origin/feat/open-to-unlock-TASK-7-r2:<경로>` 로 읽을 수 있다.
 
-**구현 메모(워커용 뼈대).** 코드 그대로가 아니라 모양을 맞추기 위한 것이다. 주석은 한국어로 쓴다.
+- Batch 1 `legal-clause-messages.ts`: 머리 주석의 "스텁" 문장을 고친다. `import legalDictionary from "@/i18n/legal/open-step-legal.json"` 로 읽는다. `OPEN_STEP_LEGAL_CLAUSE_MESSAGES_KO` 는 `legalDictionary.ko` 다. `DICTIONARY` 는 같은 객체를 `Readonly<Record<string, OpenStepLegalClauseMessages>>` 로 좁힌 값이다. `getOpenStepLegalClauseMessages(locale)` 는 `Object.hasOwn(DICTIONARY, locale) ? DICTIONARY[locale] : undefined` 를 `?? OPEN_STEP_LEGAL_CLAUSE_MESSAGES_KO` 로 받는다(`terms-messages.ts` 와 같은 꼴). 첫 줄 `eslint-disable` 는 인자를 쓰게 되면 지운다. `OPEN_STEP_RETIRED_LEGAL_SENTENCES_KO` 는 건드리지 않는다. 열어보기 모듈(`./ux-key`·`./messages`)을 import 하지 않는다.
+- Batch 2 `OpenStepClauseSentence.tsx`: 파일 안 상수로 `UX_KEY_ATTR = "data-ux-key"`, `UX_KEY_PREFIX = "ux.open_to_unlock.03."`, element 별 칸 이름 표 `SENTENCE_FIELD`, 이웃 문단 클래스 `PARAGRAPH_CLASS` 를 둔다. `as === "p"` 면 `<p className={PARAGRAPH_CLASS} {...keyAttr}>` 를 그리고 아니면 `<span {...keyAttr}>` 를 그린다. 첫 줄 `eslint-disable` 와 "스텁이라" 설명을 지운다. `OpenStepTermsSection.tsx` 는 `import { UX_KEY_ATTR } from "./ux-key"` 를 지우고 `const UX_KEY_ATTR = "data-ux-key"` 를 파일 안에 둔다. 머리 주석에 "약관 배포 가지에 실리는 파일이라 열어보기 모듈을 가져오지 않는다" 를 한 줄 적는다.
+- Batch 3 `PreviousVersions.tsx`: `<details data-ux-key="ux.open_to_unlock.03.previous_versions" className=…>` 와 `<summary data-ux-key="ux.open_to_unlock.03.previous_versions_label" className=…>` 로 단다. 리터럴로 두고 한 줄 주석으로 `refund-policy-page.tsx` 의 `PREVIOUS_VERSIONS_UX_KEY` 와 값이 같다고 적는다. `refund-policy-page.tsx` 의 `currentVersionBodyText` 는 `const clone = root.cloneNode(true) as ParentNode` 로 복제한다. 이어서 `clone.querySelectorAll(`[data-ux-key="${PREVIOUS_VERSIONS_UX_KEY}"]`).forEach((el) => el.remove())` 로 접힘을 떼고 `clone.textContent ?? ""` 를 돌려준다. `ParentNode` 에는 `cloneNode` 타입이 없으므로 `Node` 로 단언한다. 스텁의 `eslint-disable-next-line` 줄과 설명을 지운다. `previousVersions.test.ts` 새 케이스는 `render("terms")` HTML 에서 `ux.open_to_unlock.03.previous_versions` 가 `<details` 태그에 한 번, `.previous_versions_label` 이 `<summary` 태그에 한 번 있음을 단언한다.
+- Batch 4 `page.tsx`: r2 의 `renderParagraph` 를 가져온다(`CLAUSE_ELEMENT` 표와 `CLAUSE_PLACEHOLDER` 정규식을 쓰고 문단 전체면 `as="p"`, 일부면 `p` 안 `span`). `getOpenStepLegalClauseMessages(locale)` 를 한 번 부르고 `doc.sections.map` 안에서 `s.paragraphs.map((p) => renderParagraph(p, clauseMessages))` 로 바꾼다. 클래스는 기존 문단과 같은 문자열을 상수로 뽑는다. `legal.test.ts` 는 r2 diff 의 `FILLED_HOLES`·`CLAUSE_HOLES` 와 지금 판/이전 판 분리 순회를 그대로 쓴다. `legalPageRefundSection.test.ts` 는 r2 diff 대로 `paragraphPieces` 로 자리 표시를 풀어 순서를 단언하고 54행 옛 문장 기대를 지운다. 79행 기대는 이용약관 Key 가 `terms_clause_content_kind`·`terms_clause_withdrawal_limit` 둘뿐임을 단언하는 케이스로 바꾸고 `privacy` 는 `ux.open_to_unlock.03` 없음 단언으로 둔다. 환불 정책 Key 태그(`refund_clause_open_timing` 은 `p`, `refund_clause_withdrawal_limit` 은 `span`) 단언을 더한다.
+- Batch 5 `legalPageClauseSentences.test.ts`: 머리에 `// @vitest-environment node` 와 `vi.mock("next/headers", () => ({ headers: async () => new Headers() }))` 를 둔다. 케이스는 다섯이다. (1) 세 slug 의 조항 제목과 조항별 문단 수가 `BEFORE` 표(r2 파일의 표를 그대로 쓴다. base 의 `KR.ko.json` 에서 옮긴 값)와 같다. (2) 자리 표시 없는 문단은 사전 글자 그대로다. (3) 고친 네 문단이 UXDR 문장 뒤에 원래 글자를 잇는다(환불 정책 둘째 조항은 판정 요약 3번의 모양). (4) 접힘 `<details…</details>` 에서 `data-ux-key` 속성 둘을 떼면 테스트 안에 옮겨 적은 옛 `PreviousVersions` 마크업(`legalDocs("ko")` 의 `previous` 로 만든 것)과 같고 접힘 안에 `{`·`}` 가 없다. (5) 검색어별 건수 표(V5)와 `clauseRefundWindow` 가 `refundWindowPhrase` 를 담는지 본다. 인수 시험 지원 모듈을 import 하지 않는다. 문장 값은 파일 안 상수로 옮겨 적고 값을 고치면 두 곳을 함께 고친다는 주석을 둔다.
+- Batch 6~8: 파일마다 `refund`·`terms` 문서 객체의 `description`·`intro`·`sections[*].paragraphs` 를 읽는다. 제공 시작·열림·단순 변심 환불 불가를 결제 완료 때로 적은 문장만 "열어보기를 눌러야 열린다. 누르는 때 제공이 시작된다. 연 뒤에는 단순 변심으로는 청약철회가 제한된다" 는 뜻으로 옮긴다. 앱 안 `ui.json` 에 그 언어의 열어보기 버튼 문구가 있으면 그 낱말을 쓴다. 문장 구조와 그 밖의 문장은 건드리지 않는다. `previous` 는 건드리지 않는다. 자리 표시 `{email}`·`{prices}` 는 그대로 둔다.
 
-- Batch 1 `ux-key.ts`: `uxKey` 본문만 `` return `ux.open_to_unlock.${screen}.${element}`; `` 로 바꾸고 머리 주석에서 "`uxKey` 는 빈 문자열을" 부분만 고친다. `screenOf` 와 파일 맨 위 `eslint-disable`(아직 쓰지 않는 인자 `product`)은 그대로 둔다. `UX_KEY_ATTR` 는 이미 실제 값이다.
-- Batch 2 `terms-messages.ts`: 사전 JSON 을 `import termsDictionary from "@/i18n/legal/open-step-terms.json"` 로 읽는다. `OpenStepTermsMessages` 인터페이스는 그대로 둔다. `OPEN_STEP_TERMS_MESSAGES_KO` 는 `termsDictionary.ko` 다. `getOpenStepTermsMessages(locale)` 은 `Object.hasOwn(DICTIONARY, locale) ? DICTIONARY[locale] : undefined` 를 `?? OPEN_STEP_TERMS_MESSAGES_KO` 로 받는다(`DICTIONARY` 는 같은 객체를 `Readonly<Record<string, OpenStepTermsMessages>>` 로 좁힌 값이다). 스텁의 `eslint-disable` 줄은 인자를 쓰게 되면 지운다.
-- Batch 2 `OpenStepTermsSection.tsx`: `import { UX_KEY_ATTR } from "./ux-key"`. 화면 03 Key 다섯을 파일 안 상수(`TERMS_UX_KEY`)로 두고 `const keyAttr = (key: string) => ({ [UX_KEY_ATTR]: key })` 를 `{...keyAttr(...)}` 로 펼쳐 단다. 구조는 `section` 안에 `h2` 하나와 `div.mt-3.space-y-2.5` 안의 `p` 셋이다. 스텁의 `eslint-disable` 줄은 지운다.
-- Batch 2 `page.tsx`: `OpenStepTermsSection` 과 `getOpenStepTermsMessages` 를 import 한다. `doc.sections.map(...)` 바로 뒤 같은 `div` 안에 `{doc.slug === REFUND_SLUG && <OpenStepTermsSection messages={getOpenStepTermsMessages(locale)} />}` 를 둔다. `REFUND_SLUG = "refund"` 는 파일 안 상수이고 주석이 `guarded-routes.ts` 머리 주석을 가리킨다.
+**PR 본문에 적을 것(확정 목록).**
 
-**V2 테스트 뼈대** (`apps/web/lib/__tests__/legalPageRefundSection.test.ts`. 테스트 이름은 한국어 문장이다. 시나리오 셋이 케이스 셋이고 결함 종류는 모두 화면 동작 판정이다).
+1. 약관 파일 목록(TASK-8 이 체크리스트 (2) 로 옮긴다). 이 PR 이 바꾼 것과 바꾸지 않았으나 목록에 드는 것이다.
+   - `apps/web/app/[locale]/legal/[slug]/page.tsx`
+   - `apps/web/components/PreviousVersions.tsx`
+   - `apps/web/components/open-step/` 아래 `refund-policy-page.tsx`·`legal-clause-messages.ts`·`OpenStepClauseSentence.tsx`·`terms-messages.ts`(코드 변경 없음)·`OpenStepTermsSection.tsx`
+   - `apps/web/i18n/legal/*.json`(`open-step-legal.json` 신규, `open-step-terms.json`, `KR.ko.json`, batch 6~8 로 바뀐 draft 판)
+   - `apps/web/lib/legal.ts` 는 이 PR 이 바꾸지 않아 목록에서 뺀다. 테스트 파일은 목록에 들지 않는다.
+2. 문장 자리를 고른 방법(지금 판정할 것 2번) 한 단락.
+3. V4 기대값 변경 줄 표(근거 줄 포함), V5 URL·검색어·건수·캡처 칸(캡처는 `미확인`), V7 줄별 처리 표, V6 끝 절(R 와 출처, P2' sha, 가져온 파일 목록, 확인과 다섯 명령 결과, 깨진 테스트 파일·줄·기대값).
+4. 미결 사안 표 다섯 행을 요약 없이 옮긴다(`판정 요약` 규칙). 세는 행이 1 이상이므로 PR 은 draft 로 보낸다.
+5. 약관 적용일 공지 규칙(payment-launch TASK-5)은 이 task 밖이라고 한 줄 알린다.
 
-- 머리: `// @vitest-environment node`, `vi.mock("next/headers", () => ({ headers: async () => new Headers() }))`, `import LegalPage from "../../app/[locale]/legal/[slug]/page"`(`homeDynamic.test.ts` 가 같은 상대 경로로 `app/` 를 가리킨다), `renderToStaticMarkup`, `legalDocs`, `getOpenStepTermsMessages`.
-- 도우미 둘: `render(slug)` 는 `renderToStaticMarkup(await LegalPage({ params: Promise.resolve({ locale: "ko", slug }) }))` 다. `escapeHtml` 은 React 가 바꾸는 `&`·`<`·`>`·`"`·`'` 만 바꾼다. `renderToStaticMarkup` 은 `{i+1}. {heading}` 사이에 주석 표시를 넣지 않으므로 `7. 정책의 변경` 같은 텍스트로 찾을 수 있다.
-- 케이스 1 `환불 정책 화면은 기존 환불 조항을 원문 그대로 같은 순서로 그린다`: `legalDocs("ko")` 의 `refund` 절 제목 목록이 테스트에 고정한 목록(리포트가 열리는 때, 청약철회가 제한되는 경우, 청약철회 제한과 관계없이 환불받는 경우, 결과에 대한 불만, 환불 방법, 결제를 시작하기 전에 연 리포트, 정책의 변경)과 같다. 각 절의 `N. 제목` 과 문단이 앞 위치 이후에서 차례로 찾아진다. 고정 문장 하나로 "결제가 끝나면 디지털 콘텐츠 제공이 시작된 것으로 봅니다." 도 포함한다.
-- 케이스 2 `환불 정책 화면의 열어보기와 환불 절은 현재 판 마지막 조항 뒤 이전 판 접힘 앞에 한 번 나온다`: `html.split('data-ux-key="ux.open_to_unlock.03.open_terms"')` 길이가 2 이고 그 위치가 마지막 절 마지막 문단 위치보다 뒤이며 `"<details"` 위치보다 앞이다. 사전 `heading` 과 세 문장이 절 안에서 이 순서로 나온다.
-- 케이스 3 `이용약관·개인정보처리방침 화면에는 열어보기와 환불 절이 없다`(`it.each(["terms", "privacy"])`): `ux.open_to_unlock.03` 과 사전 `heading` 이 HTML 에 없다.
+**커밋 메시지 제안(한국어. 끝에 시스템이 정한 공저자 줄을 붙인다).**
 
-**V3 메모.** 무인 워커는 dev 서버를 띄우지 못한다. 워커는 PR 본문 초안에 URL 두 개(운영 `https://crossfate.app/legal/refund`, 로컬 `http://localhost:3000/legal/refund`)와 "캡처는 사람이 붙인다"를 적는다. 한국어는 주소에 로캘 접두어가 없다. 접속 나라 헤더가 없는 로컬에서는 `KR.ko` 판이 나온다.
+1. `약관 고친 문장 사전과 새 절 문장 1·2 를 UXDR 문구로 채움`
+2. `고친 문장 표시 컴포넌트를 채우고 새 절이 열어보기 모듈에 기대지 않게 함`
+3. `이전 판 접힘에 Key 를 달고 지금 판 본문 시험 도우미 몸체를 채움`
+4. `약관 페이지가 지금 판 고친 문장 자리를 풀어 그리고 기존 테스트 기대값을 맞춤`
+5. `약관 페이지 문단·접힘 회귀와 검색어별 건수를 확인하는 테스트를 더함`
+6. `영어 draft 약관의 결제 기준 문장을 열어보기 기준으로 옮김`
+7. `일본어·번체 draft 약관의 결제 기준 문장을 열어보기 기준으로 옮김`
+8. `태국어·베트남어·인도네시아어·아랍어 draft 약관의 결제 기준 문장을 열어보기 기준으로 옮김`
 
-**커밋 메시지 제안.** Batch 1 은 `feat: 열어보기 UX Key 문자열 함수를 채움`, Batch 2 는 `feat: 환불 정책 페이지에 열어보기와 환불 절을 더함` 이다. 끝에 시스템이 정한 공저자 줄을 붙인다.
+**V6 가져올 파일 목록 후보(워커가 PR 에서 확정).** 아래는 후보다.
 
-**2026-10-12 재계획 반영.** task N절은 TASK-3 이 `i18n/<locale>/ui.json` 을 쓰고 이 task 는 다른 사전 파일을 쓴다고 적었다. 이 계획의 `i18n/legal/open-step-terms.json` 도 그 분리를 지킨다.
+```text
+git -C <p2> checkout <PR HEAD> -- 'apps/web/app/[locale]/legal/[slug]/page.tsx' \
+  apps/web/components/PreviousVersions.tsx \
+  apps/web/components/open-step/refund-policy-page.tsx \
+  apps/web/components/open-step/legal-clause-messages.ts \
+  apps/web/components/open-step/OpenStepClauseSentence.tsx \
+  apps/web/components/open-step/terms-messages.ts \
+  apps/web/components/open-step/OpenStepTermsSection.tsx \
+  apps/web/i18n/legal
+```
 
-**게이트 매핑 검사.** `python3 ~/.ai-config/scripts/verify_gate_mapping.py open-to-unlock TASK-7` 의 마지막 줄은 `GATE_MAPPING=skipped tasks=0 fail=0 warn=0 skipped_format=1 scope=assignment-only` 였다(2026-10-12). 이유는 task 의 V 줄이 `- [ ] V1 [widget]: …` 꼴이라 스크립트의 V 항목 정규식(`V{n}` 바로 뒤에 `:`)이 V 를 읽지 못한 것이다. task 파일은 시점 박제라 고칠 수 없다. 판정하지 않은 결과라 통과로 세지 않고 손으로 확인했다. V1~V5 가 모두 4절 표에 있고 게이트 칸 값이 widget·integration·static·device 뿐이며 device 행(V3)에 `measurements/` 기록 경로가 있다. 임시 task 사본으로 스크립트를 다시 돌리는 길은 이 환경의 권한으로 막혔다.
+대괄호 경로가 pathspec 글롭으로 읽혀 안 잡히면 `:(literal)apps/web/app/[locale]/legal/[slug]/page.tsx` 로 바꾼다. R 에 없는 파일(`open-step-terms.json` 등)은 새로 생긴다. `git diff --name-only <R> HEAD` 에 약관 밖 파일이 나오면 멈춘다.
+
+**P2' 명령 모양.** 매 Bash 호출은 이 작업트리 cwd 에서 시작하고 `cd` 를 다른 명령과 잇지 않는다. 그래서 `git -C`·`corepack pnpm -C` 로 P2' 경로를 준다.
+
+```text
+git fetch origin
+git rev-parse origin/main                       # 사람이 R 을 주기 전 임시 R
+git worktree add --detach /Users/green5940/Source/.sdlc/crossfate/.worktrees/wt-open-to-unlock-TASK-7-p2 <R>
+git -C <p2> checkout <PR HEAD> -- <약관 파일 목록>
+git -C <p2> commit -m "<약관 파일 경로 가져오기 시험 커밋>"
+git -C <p2> merge-base --is-ancestor <R> HEAD ; git -C <p2> diff --name-only <R> HEAD
+corepack pnpm -C <p2> install --frozen-lockfile --prefer-offline
+corepack pnpm -C <p2> test --exclude '**/acceptance/**'
+corepack pnpm -C <p2> typecheck
+corepack pnpm -C <p2> --filter @crossfate/web lint
+corepack pnpm -C <p2> build
+```
+
+P2' 작업트리는 PR 본문에 sha 를 적은 뒤에도 사람이 볼 수 있게 남겨 둔다. 지울지는 사람이 정한다.
+
+**게이트 매핑 검사.** `python3 ~/.ai-config/scripts/verify_gate_mapping.py open-to-unlock TASK-7` 을 이 문서를 쓴 세션에서 돌리지 못했다. 이 환경이 Bash 로 python 실행을 허용하지 않았다(2026-10-21). 판정을 안 한 것이라 통과로 세지 않는다. 손으로 확인한 내용은 이렇다. V1~V7 이 모두 4절 표에 있다. 게이트 칸 값은 widget·integration·static·device 뿐이다. device 행(V5)에 측정 절차와 `measurements/` 기록 경로가 있다. 이전 판에서는 task V 줄이 `V1 [widget]:` 꼴이라 이 스크립트가 `GATE_MAPPING=skipped` 로 끝났다. 오케스트레이터가 스크립트를 돌려 마지막 줄을 여기에 덧붙인다.
