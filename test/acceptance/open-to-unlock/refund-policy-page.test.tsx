@@ -15,7 +15,7 @@
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { refundPolicyPageElement } from "@/components/open-step/refund-policy-page";
+import { currentVersionBodyText, refundPolicyPageElement } from "@/components/open-step/refund-policy-page";
 
 import {
   expectHoldSentencesNeutral,
@@ -24,6 +24,7 @@ import {
   timingSentenceFailures,
   withRetiredSentenceAppended,
 } from "../../../integration_test/acceptance/open-to-unlock/support/legal-checks";
+import { expectContrast168, expectCurrentVersionHelper, expectPreviousVersionsPlacement } from "./support/current-version";
 import {
   AC_RETIRED_LEGAL_SENTENCES,
   UXDR_0002,
@@ -35,7 +36,6 @@ import {
   findAllByKey,
   follows,
   found,
-  phrasesIn,
   registryKey,
   settle,
 } from "./support/widget-shared";
@@ -71,21 +71,25 @@ function textOutsideBefore(root: HTMLElement, target: Element): string {
 }
 
 describe("환불 정책 페이지 전체", () => {
-  it("TC-open-to-unlock-060 환불 정책 페이지 전체가 세 문장을 담고 기존 조항 어디에도 168시간이 없다", async () => {
+  it("TC-open-to-unlock-060 환불 정책 페이지의 지금 판 본문이 세 문장을 담고 기존 조항 어디에도 168시간이 없다", async () => {
+    // 도우미 확인 셋을 먼저 돌린다. 도우미가 빈 글을 내면 아래 판정이 거짓으로 통과한다
+    expectCurrentVersionHelper();
     // V5 먼저 대조: uxkey: 레지스트리와 UXDR-0002·0003·0004 문구
     expectUxKeysMatchRegistry();
     expectTermsMessagesMatchUxdr();
 
     const page = await renderRefundPolicyPage();
+    expectPreviousVersionsPlacement(page);
+    expectContrast168(page);
     const openTerms = findAllByKey(page, registryKey("03", "open_terms"));
     expect(openTerms, "open_terms 요소는 하나다").toHaveLength(1);
 
-    const pageText = (page.textContent ?? "").replace(/\s+/g, " ");
+    const bodyText = currentVersionBodyText(page).replace(/\s+/g, " ");
     const clauses = [UXDR_0002.termsClauseOpenStart, UXDR_0002.termsClauseRefundWindow, UXDR_0002.termsClauseTocPreview];
     for (const [index, sentence] of clauses.entries()) {
-      expect(occurrencesIn(pageText, sentence), `약관 문장 ${index + 1} 이 페이지 전체에 나온 횟수`).toBe(1);
+      expect(occurrencesIn(bodyText, sentence), `약관 문장 ${index + 1} 이 지금 판 본문 글에 나온 횟수`).toBe(1);
     }
-    expect(phrasesIn(page, [/168\s*시간/]), "페이지 전체의 168시간 표현").toEqual([]);
+    expect(bodyText.match(/168\s*시간/g) ?? [], "지금 판 본문 글의 168시간 표현").toEqual([]);
 
     const section = found(openTerms[0], "open_terms 요소");
     expect(textOutsideBefore(page, section).trim(), "open_terms 앞에 있는 기존 조항 텍스트").not.toBe("");
