@@ -20,8 +20,8 @@ import type { OpenStepLegalClauseElement } from "@/components/open-step/OpenStep
 import { OPEN_STEP_LEGAL_CLAUSE_MESSAGES_KO, OPEN_STEP_RETIRED_LEGAL_SENTENCES_KO } from "@/components/open-step/legal-clause-messages";
 import type { OpenStepLegalClauseMessages } from "@/components/open-step/legal-clause-messages";
 
+import { expectTimingClassification, sentencesOfText, timingFailuresIn, timingSentencesIn } from "./support/legal-sentences";
 import {
-  LEGAL_TIMING_PATTERNS,
   PAYMENT_TIMING_PATTERNS,
   React,
   UXDR_0004,
@@ -29,7 +29,6 @@ import {
   expectLegalClauseMessagesMatchUxdr,
   found,
   registryKey,
-  sentencesMatching,
   splitLegalSentences,
 } from "./support/widget-shared";
 
@@ -54,6 +53,8 @@ const WRAPPERS = [
 
 describe("약관 기존 조항 문장", () => {
   it("TC-open-to-unlock-061 고친 기존 조항 문장 넷은 메시지 모듈 값 그대로이고 Key 마다 그 칸 값 하나만 그린다", () => {
+    // 때 문장 분류를 상수만으로 먼저 단언한다. 분류가 비면 아래 판정이 거짓으로 통과한다
+    expectTimingClassification();
     // V5 먼저 대조: uxkey: 레지스트리와 UXDR-0004 2절 문구
     for (const { element } of CLAUSES) {
       expect(UX_KEY_REGISTRY, `레지스트리의 ${registryKey("03", element)}`).toContain(`uxkey:${registryKey("03", element)}`);
@@ -61,7 +62,7 @@ describe("약관 기존 조항 문장", () => {
     expectLegalClauseMessagesMatchUxdr();
     expect(OPEN_STEP_LEGAL_CLAUSE_MESSAGES_KO.refundWindowPhrase, "환불 기간 구절").not.toMatch(/168\s*시간/);
 
-    let timingPieces = 0;
+    const timingPieces: string[] = [];
     for (const { element, field } of CLAUSES) {
       for (const wrapper of WRAPPERS) {
         const label = `${element} ${wrapper.name} 렌더`;
@@ -83,16 +84,18 @@ describe("약관 기존 조항 문장", () => {
         ).toEqual([]);
 
         if (wrapper.as === "p") {
-          const timing = sentencesMatching(splitLegalSentences(node), LEGAL_TIMING_PATTERNS);
-          timingPieces += timing.length;
-          expect(
-            timing.filter((piece) => !piece.includes("열어보기")),
-            `${label} 의 때를 적은 조각 가운데 열어보기를 담지 않은 것`,
-          ).toEqual([]);
+          const pieces = splitLegalSentences(node);
+          timingPieces.push(...timingSentencesIn(pieces));
+          expect(timingFailuresIn(pieces), `${label} 의 때 문장 가운데 열어보기를 담지 않았거나 결제 기준 표현에도 맞는 것`).toEqual([]);
         }
         cleanup();
       }
     }
-    expect(timingPieces, "제공 시작·청약철회 제한의 때를 적은 조각을 하나 이상 읽었다").toBeGreaterThan(0);
+    // 네 값의 때 문장은 정확히 셋이다. 개수가 줄거나 늘면 분류나 문구가 바뀐 것이다
+    expect(timingPieces, "네 값을 문장으로 나눈 조각 가운데 때 문장").toEqual([
+      sentencesOfText(UXDR_0004.refundClauseOpenTiming)[1],
+      UXDR_0004.refundClauseWithdrawalLimit,
+      UXDR_0004.termsClauseWithdrawalLimit,
+    ]);
   });
 });
