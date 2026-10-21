@@ -3,7 +3,8 @@
 /** @jsx React.createElement */
 
 /**
- * 이용약관 페이지 전체를 jsdom 에서 읽는다. 기존 조항까지 담은 페이지 텍스트가 대상이다.
+ * 이용약관 페이지 전체를 jsdom 에서 읽는다. 기존 조항까지 담은 지금 판 본문 글(`currentVersionBodyText`)이 대상이다.
+ * 페이지 아래 「이전 판」 접힘의 지난 판 글은 보지 않는다.
  * 결제 기준으로 적힌 옛 문장과 168시간 표현이 없고 「유료 콘텐츠」 조항의 고친 두 문장만 더해진다.
  * 이용약관에는 열어보기 약관 절이나 환불 정책용 문장을 겹쳐 두지 않는다.
  * 시험 진입점 `termsPageElement` 는 약관 라우트의 기본 export 를 그대로 그린 요소를 돌려준다.
@@ -17,22 +18,21 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { termsPageElement } from "@/components/open-step/refund-policy-page";
 
+import { lastHeadingBefore } from "../../../integration_test/acceptance/open-to-unlock/support/legal-checks";
 import {
-  expectHoldSentencesNeutral,
-  lastHeadingBefore,
-  retiredSentencesIn,
-  timingSentenceFailures,
-  withRetiredSentenceAppended,
-} from "../../../integration_test/acceptance/open-to-unlock/support/legal-checks";
+  expectCurrentVersionHelper,
+  expectLegalContrasts,
+  expectPreviousVersionsPlacement,
+  legalVerdictFailures,
+} from "./support/current-version";
+import { expectTimingClassification } from "./support/legal-sentences";
 import {
-  AC_RETIRED_LEGAL_SENTENCES,
   UXDR_0004,
   describeError,
   expectLegalClauseMessagesMatchUxdr,
   expectUxKeysMatchRegistry,
   findAllByKey,
   found,
-  phrasesIn,
   registryKey,
   settle,
 } from "./support/widget-shared";
@@ -53,19 +53,19 @@ async function renderTermsPage(): Promise<HTMLElement> {
 }
 
 describe("이용약관 페이지 전체", () => {
-  it("TC-open-to-unlock-063 이용약관 페이지 전체에 결제 기준 문장과 168시간이 없고 고친 「유료 콘텐츠」 두 문장만 더해진다", async () => {
+  it("TC-open-to-unlock-063 이용약관 페이지의 지금 판 본문에 결제 기준 문장과 168시간이 없고 고친 「유료 콘텐츠」 두 문장만 더해진다", async () => {
+    // 도우미 확인 셋과 때 문장 분류를 먼저 돌린다. 도우미가 빈 글을 내거나 분류가 비면 아래 판정이 거짓으로 통과한다
+    expectCurrentVersionHelper();
+    expectTimingClassification();
     // V5 먼저 대조: uxkey: 레지스트리와 UXDR-0002·0003·0004 문구
     expectUxKeysMatchRegistry();
     expectLegalClauseMessagesMatchUxdr();
-    expectHoldSentencesNeutral();
 
     const page = await renderTermsPage();
-
-    // 옛 문장이 있어도 판정에 잡히지 않는 거짓 통과를 막는다. 같은 렌더 결과에 옛 문장을 덧붙이면 판정이 실패해야 한다.
-    expect(retiredSentencesIn(withRetiredSentenceAppended(page, 0)), "옛 첫째 문장을 덧붙인 렌더").toContain(AC_RETIRED_LEGAL_SENTENCES[0]);
-    expect(timingSentenceFailures(withRetiredSentenceAppended(page, 1)), "옛 둘째 문장을 덧붙인 렌더").toHaveLength(
-      timingSentenceFailures(page).length + 1,
-    );
+    expectPreviousVersionsPlacement(page);
+    // 대조 넷: 같은 렌더 결과에 문장을 덧붙여 판정이 잡을 것을 잡고 지나칠 것을 지나치는지 먼저 본다
+    expectLegalContrasts(page, "terms");
+    expect(legalVerdictFailures(page, { check168: true }), "지금 판 본문의 실패 항목").toEqual([]);
 
     const contentKind = findAllByKey(page, registryKey("03", "terms_clause_content_kind"));
     const withdrawalLimit = findAllByKey(page, registryKey("03", "terms_clause_withdrawal_limit"));
@@ -93,8 +93,5 @@ describe("이용약관 페이지 전체", () => {
     ] as const) {
       expect(findAllByKey(page, registryKey("03", key)), `이용약관 페이지에는 ${key} 가 없다`).toHaveLength(0);
     }
-    expect(retiredSentencesIn(page), "페이지 전체에 남은 결제 기준 옛 문장").toEqual([]);
-    expect(phrasesIn(page, [/168\s*시간/]), "페이지 전체의 168시간 표현").toEqual([]);
-    expect(timingSentenceFailures(page), "때를 적은 문장 가운데 열어보기 기준이 아닌 조각").toEqual([]);
   });
 });
