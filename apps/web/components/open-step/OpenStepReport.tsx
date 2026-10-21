@@ -9,14 +9,16 @@
  * 요청이 나가 있는 동안은 같은 버튼을 막고 안에 `여는 중…` 을 보인다. 화면이 다시 그려지기 전에 연달아 눌러도 요청이 하나만 나가도록 `useRef` 잠금을 함께 둔다.
  * `fetch` 가 거부되면 오프라인 문구를, 응답이 실패이거나 본문이 `{ status: "opened", sections }` 꼴이 아니면 서버 오류 문구를 버튼 바로 아래에 보인다. 어느 쪽이든 버튼은 다시 눌린다.
  * 낙관적 표시와 자동 재전송은 하지 않는다. 저장이 끝난 응답을 받은 뒤에만 `OpenedReport` 로 바꾸고 초점을 첫 섹션 제목으로 옮긴다.
+ * 응답에 궁합 유료 항목(`paidItems`)이 있으면 `MatchPaidItemsView` 를 `OpenedReport` 바로 앞에 같은 렌더로 그린다.
  * 클라이언트 번들에 실리는 모듈이라 서버 전용 모듈의 타입은 `import type` 으로만 가져온다.
  */
 
 import { useReducer, useRef, type JSX } from "react";
 
-import type { ReportSection } from "@/server/open-step/report-content";
+import type { MatchPaidItems, ReportSection } from "@/server/open-step/report-content";
 import type { PremiumProduct } from "@/server/purchases/purchase-store";
 
+import { MatchPaidItemsView } from "./MatchPaidItemsView";
 import { OpenedReport } from "./OpenedReport";
 import type { MatchPaidItemsLabels, OpenStepMessages } from "./messages";
 import { NOTICE_BOX_CLASS } from "./notice-style";
@@ -31,17 +33,43 @@ export interface OpenStepReportProps {
   title: string;
   toc: readonly string[];
   messages: OpenStepMessages;
-  // 궁합 유료 항목의 이름표다. 구현 task 가 연 뒤 화면에 그릴 때 쓴다.
+  // 궁합 유료 항목의 이름표다. 응답에 항목이 있어도 이름표가 없으면 그리지 않는다.
   paidItemsLabels?: MatchPaidItemsLabels;
   endpoint?: string;
 }
 
-/** 응답이 `{ status: "opened", sections: 배열 }` 꼴이면 sections 를, 아니면 null 을 돌려준다. 본문이 JSON 이 아니어도 null 이다. */
-async function readOpenedSections(response: Response): Promise<ReportSection[] | null> {
+/** 궁합 유료 항목 꼴인지 본다. 점수는 숫자, 카드는 `strength`·`friction` 과 문장, 조언은 문자열이어야 한다. */
+function isMatchPaidItems(value: object): value is MatchPaidItems {
+  return (
+    "score" in value &&
+    typeof value.score === "number" &&
+    "cards" in value &&
+    Array.isArray(value.cards) &&
+    value.cards.every(
+      (card: unknown) =>
+        typeof card === "object" &&
+        card !== null &&
+        "kind" in card &&
+        (card.kind === "strength" || card.kind === "friction") &&
+        "text" in card &&
+        typeof card.text === "string",
+    ) &&
+    "advice" in value &&
+    typeof value.advice === "string"
+  );
+}
+
+/**
+ * 응답이 `{ status: "opened", sections: 배열 }` 꼴이면 sections 와 paidItems 를, 아니면 null 을 돌려준다. 본문이 JSON 이 아니어도 null 이다.
+ * paidItems 는 키가 없거나 null 이면 null 로 받는다(luck-deep 응답). 객체인데 꼴이 어긋나면 응답 전체를 실패로 본다.
+ */
+async function readOpenedBody(response: Response): Promise<{ sections: ReportSection[]; paidItems: MatchPaidItems | null } | null> {
   try {
     const body: unknown = await response.json();
     if (typeof body === "object" && body !== null && "status" in body && body.status === "opened" && "sections" in body && Array.isArray(body.sections)) {
-      return body.sections;
+      const paidItems = "paidItems" in body ? body.paidItems : null;
+      if (paidItems === null || paidItems === undefined) return { sections: body.sections, paidItems: null };
+      if (typeof paidItems === "object" && isMatchPaidItems(paidItems)) return { sections: body.sections, paidItems };
     }
   } catch {
     // 본문을 읽지 못한 것은 서버 쪽 문제라 아래에서 null 로 돌려준다.
@@ -71,16 +99,23 @@ export function OpenStepReport(props: OpenStepReportProps): JSX.Element {
         dispatch({ type: "network_failed" });
         return;
       }
-      const sections = response.ok ? await readOpenedSections(response) : null;
-      // 응답의 paidItems 읽기는 구현 task 가 채운다. 그 전에는 null 이라 기존 동작과 같다.
-      dispatch(sections === null ? { type: "server_failed" } : { type: "succeeded", sections, paidItems: null });
+      const opened = response.ok ? await readOpenedBody(response) : null;
+      dispatch(opened === null ? { type: "server_failed" } : { type: "succeeded", sections: opened.sections, paidItems: opened.paidItems });
     } finally {
       requesting.current = false;
     }
   }
 
   if (state.phase === "opened") {
-    return <OpenedReport product={props.product} title={props.title} sections={state.sections} focusFirstSection />;
+    // 궁합 유료 항목과 본문을 한 번의 렌더에 함께 넣어 본문만 먼저 보이는 중간 문서가 없게 한다.
+    return (
+      <>
+        {state.paidItems !== null && props.paidItemsLabels !== undefined ? (
+          <MatchPaidItemsView items={state.paidItems} labels={props.paidItemsLabels} />
+        ) : null}
+        <OpenedReport product={props.product} title={props.title} sections={state.sections} focusFirstSection />
+      </>
+    );
   }
 
   const loading = state.phase === "loading";
