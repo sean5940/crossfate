@@ -250,10 +250,8 @@
     "freeAlready": "已经免费看过的",
     "amount": "支付金额",
     "pending": "正在解锁",
-    "payAndOpen": "付款并解锁",
     "withdrawalNote": "这是数字内容，付款完成、报告解锁后，不能因为单纯改变主意而撤回购买。",
     "minorsNote": "未满19周岁者未经法定代理人同意付款的，本人或法定代理人可以撤销合同。",
-    "consent": "我已了解不能撤回购买，也看过上面的预览。",
     "previewTitle": "预览",
     "previewNote": "原样展示报告里的一部分。其余部分也是同样的结构。",
     "termsLink": "使用条款",
@@ -277,7 +275,6 @@
     "paidAt": "付款时间",
     "paymentNo": "交易编号",
     "delivery": "提供方式",
-    "deliveryValue": "付款完成后，报告会立刻在这个页面打开。你随时可以通过结果链接再次查看。",
     "withdrawal": "撤回购买",
     "contact": "联系方式",
     "print": "打印或保存为 PDF"
