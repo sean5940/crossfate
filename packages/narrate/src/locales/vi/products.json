@@ -2,7 +2,6 @@
   "match-deep": {
     "name": "Luận giải hợp đôi",
     "eyebrow": "Hợp đôi",
-    "unlockLabel": "Mở phần hợp đôi",
     "tagline": "Hai người thấy thoải mái ở đâu và dễ va chạm ở đâu",
     "priceLabel": "₩1.000 (đã gồm VAT)",
     "includes": [
@@ -16,13 +15,11 @@
     "freeAlready": [
       "Kiểu người của mỗi bên",
       "Toàn bộ phần luận giải cá nhân của từng người"
-    ],
-    "delivery": "Thanh toán xong là xem được ngay trên màn hình này."
+    ]
   },
   "luck-deep": {
     "name": "Báo cáo chi tiết dòng vận cuộc đời",
     "eyebrow": "Báo cáo chi tiết",
-    "unlockLabel": "Mở báo cáo",
     "tagline": "Mỗi chặng mười năm sẽ đến điều gì và nên làm gì",
     "priceLabel": "₩1.000 (đã gồm VAT)",
     "includes": [
@@ -35,7 +32,6 @@
       "Các chặng mười năm và một câu tóm tắt tính chất từng chặng",
       "Đánh dấu chặng bạn đang đi qua",
       "Dòng vận năm nay"
-    ],
-    "delivery": "Thanh toán xong là xem được ngay trên màn hình này."
+    ]
   }
 }
