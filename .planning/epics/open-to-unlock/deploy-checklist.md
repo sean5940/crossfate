@@ -114,7 +114,7 @@ git rev-parse origin/epic/open-to-unlock
 ':(literal)apps/web/app/[locale]/legal/[slug]/page.tsx' apps/web/components/PreviousVersions.tsx apps/web/components/open-step/refund-policy-page.tsx apps/web/components/open-step/legal-clause-messages.ts apps/web/components/open-step/OpenStepClauseSentence.tsx apps/web/components/open-step/terms-messages.ts apps/web/components/open-step/OpenStepTermsSection.tsx 'apps/web/i18n/legal/*.json'
 ```
 
-가져온 경로 인자 전체를 3.3 의 `근거 5` 에 적는다.
+`apps/web/lib/legal.ts` 가 목록에 들면 위 줄 끝에 그 경로를 더한다. 가져온 경로 인자 전체를 3.3 의 `근거 5` 에 적는다.
 
 #### 가지와 커밋
 
