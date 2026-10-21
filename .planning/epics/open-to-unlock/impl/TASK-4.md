@@ -242,7 +242,7 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
-| 1 | | | | |
+| 1 | V5(unit 몫) 충족 · unit apps/web/server/open-step/__tests__/legacy-body-gate.test.ts 15건 green(`matchPageMode` 표 6행). V5 static(Grep)은 batch 3 몫이라 미실행. V6 충족 · static gate_verify.sh `GATE_VERIFY_RESULT=green checks=5`. 동작 변경 없음 확인용 인수 TC 여덟: TC-001·002·011·016·040·041·046 green, TC-048 만 red(`연 뒤 match_paid_items 요소: expected null not to be null`. batch 전과 같은 상태). TC-040 `새는 경로 수: 0 / 전체 32`, TC-041 `본문 노출 건수: 0 / 렌더 6` | skip: 새 export `matchPageMode`·`MatchPageMode` 만 추가했고 기존 export 시그니처는 그대로(공용 심볼 변경 없음). 호출자는 아직 없다 | `matchPageMode` 의 `view.kind !== "unchanged"` 분기를 지우자 `궁합 페이지 갈래 판정` 3행 red(`expected 'locked' to be 'open_step'`: 열기 전 결제 확인 구매·열기 전 무료 기간 기록·연 뒤 결제 확인 구매). 되돌리자 15건 green | 테스트: apps/web/server/open-step/__tests__/legacy-body-gate.test.ts ← V5 — 케이스 6개 / 경계값 0·단위 변환 0·판정 순서 5·null 빈값 1·화면 동작 0<br>테스트 이름: 제목 6개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 6개 = 케이스 6개, 모두 V·결함 종류 대응<br>주석 문체: 직역·의인화·자리 0건 |
 | 2 | | | | |
 | 3 | | | | |
 

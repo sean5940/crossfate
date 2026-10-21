@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { legacyBodyOpen, paidSummaryVisible } from "../legacy-body-gate";
+import { legacyBodyOpen, matchPageMode, paidSummaryVisible } from "../legacy-body-gate";
 import type { ReportView } from "../report-view";
 
 const UNCHANGED: ReportView = { kind: "unchanged" };
@@ -21,6 +21,21 @@ describe("기존 렌더 본문 개방 판정", () => {
     { situation: "열기 전 표시가 나가는 무료 기간 기록이면", view: PRE_OPEN, purchase: FREE_PERIOD, outcome: "열지 않는다" },
   ])("$situation 기존 렌더로 본문을 $outcome", ({ view, purchase, outcome }) => {
     expect(legacyBodyOpen(view, purchase)).toBe(outcome === "연다");
+  });
+});
+
+describe("궁합 페이지 갈래 판정", () => {
+  // 갈래는 열어보기 단계(pre_open·opened)가 먼저이고 그다음이 무료 기간 기록 여부다.
+  // 결제 확인 구매가 unchanged 로 떨어지면 잠긴 레이아웃이다. 열기 전 표시는 무료 기간 기록이어도 새 렌더다.
+  it.each([
+    { situation: "구매 기록이 없으면", view: UNCHANGED, purchase: null, mode: "locked" },
+    { situation: "무료 기간 기록이면", view: UNCHANGED, purchase: FREE_PERIOD, mode: "legacy" },
+    { situation: "열람 시각이 없는 결제 확인 구매가 기존 렌더로 떨어지면", view: UNCHANGED, purchase: PAID, mode: "locked" },
+    { situation: "열기 전 표시가 나가는 결제 확인 구매면", view: PRE_OPEN, purchase: PAID, mode: "open_step" },
+    { situation: "열기 전 표시가 나가는 무료 기간 기록이면", view: PRE_OPEN, purchase: FREE_PERIOD, mode: "open_step" },
+    { situation: "연 뒤 표시가 나가는 결제 확인 구매면", view: OPENED, purchase: PAID, mode: "open_step" },
+  ])("$situation 궁합 페이지는 $mode 갈래로 그린다", ({ view, purchase, mode }) => {
+    expect(matchPageMode(view, purchase)).toBe(mode);
   });
 });
 

@@ -1,5 +1,5 @@
 /**
- * 결과·궁합 페이지가 기존 렌더로 본문을 보여도 되는지 정하는 판정 둘이다.
+ * 결과·궁합 페이지가 기존 렌더로 본문을 보여도 되는지, 궁합 페이지가 어느 갈래로 그릴지 정하는 판정이다.
  *
  * 열어보기 단계가 붙은 뒤에는 `getReportView` 가 `pre_open`·`opened` 를 내면 본문을 `ReportArea` 로 그린다.
  * 기존 렌더(`LuckReportView`·`MatchReportView`)는 `unchanged` 일 때만 남고 그 안에서도 무료 기간 기록(`settled` 거짓)만 본문을 그린다.
@@ -17,6 +17,19 @@ import type { ReportView } from "./report-view";
  */
 export function legacyBodyOpen(view: ReportView, purchase: { settled: boolean } | null): boolean {
   return view.kind === "unchanged" && purchase !== null && !purchase.settled;
+}
+
+/**
+ * 궁합 페이지가 어느 갈래로 그릴지 정한다. 갈래는 세 가지다.
+ * - `locked`: `unchanged` 이면서 무료 기간 기록이 아닌 경우(구매 없음·결제 확인 전·환불됨·리포트 원천이 없는 결제 확인 구매). 기존 잠긴 레이아웃을 그린다.
+ * - `legacy`: `unchanged` 이면서 무료 기간 기록인 경우. 기존 전체 렌더를 그대로 그린다.
+ * - `open_step`: `pre_open`·`opened`. `ReportArea` 로 그리고 궁합 유료 항목은 연 뒤에만 나간다.
+ */
+export type MatchPageMode = "locked" | "legacy" | "open_step";
+
+export function matchPageMode(view: ReportView, purchase: { settled: boolean } | null): MatchPageMode {
+  if (view.kind !== "unchanged") return "open_step";
+  return legacyBodyOpen(view, purchase) ? "legacy" : "locked";
 }
 
 /**
