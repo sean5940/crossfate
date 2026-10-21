@@ -57,7 +57,7 @@ async function checkCheckoutArea(page, label, mode) {
     for (const id of ["payer-name", "payer-phone", "payer-email"]) {
       visible.push(await main.locator(`#${id}`).isVisible());
     }
-    visible.push(await main.getByRole("button", { name: "결제하고 열어보기", exact: true }).isVisible());
+    visible.push(await main.getByRole("button", { name: "결제하기", exact: true }).isVisible());
     // 실패하면 이름·휴대폰·이메일·버튼 순으로 보였는지 적는다.
     const ok = visible.every(Boolean);
     check(`${label}: 구매자 이름·휴대폰 번호·이메일 칸과 결제 버튼이 보인다`,
@@ -265,7 +265,7 @@ try {
   if (shouldOpenCheckout(matchMode, "궁합 열기")) {
     // 결제 수단이 없는 동안에는 돈을 받지 않고 연다. 취소·환불 안내 확인 칸을 먼저 체크한다.
     await page.locator('input[name="consent"]').check();
-    await page.getByRole("button", { name: /궁합 열어보기|결제하고 열어보기|여는 중/ }).click();
+    await page.getByRole("button", { name: /결제하기/ }).click();
     await page.getByText("두 사람의 결").waitFor({ timeout: 15000 });
 
     const matchBody = await page.locator("body").innerText();
@@ -468,12 +468,12 @@ try {
   check("무료로 이미 본 것을 나란히 밝힌다",
     locked.includes("무료로 이미 보신 것"));
   check("단순 변심 취소·환불 불가를 미리 알린다",
-    locked.includes("단순 변심으로 취소·환불할 수 없어요"));
+    locked.includes("열어보기를 누른 뒤에는 단순 변심으로는 환불할 수 없습니다"));
   check("리포트 일부를 미리보기로 보여 준다",
     locked.includes("미리보기") && locked.includes("이 구간에 할 것"));
   check("미성년자 취소권과 부가세 포함을 밝힌다",
     locked.includes("법정대리인") && locked.includes("부가세 포함"));
-  const openButton = page.getByRole("button", { name: /리포트 열어보기|결제하고 열어보기|여는 중/ });
+  const openButton = page.getByRole("button", { name: /결제하기/ });
   check("확인 칸을 체크하기 전에는 열 수 없다", await openButton.isDisabled());
   await page.locator('input[name="consent"]').check();
   check("확인 칸을 체크하면 열 수 있다", await openButton.isEnabled());
@@ -488,7 +488,7 @@ try {
       await route.continue();
     };
     await page.route("**/result/**", slowUnlock);
-    await page.getByRole("button", { name: /리포트 열어보기|결제하고 열어보기|여는 중/ }).click();
+    await page.getByRole("button", { name: /결제하기/ }).click();
     const unlocking = page.locator('[role="status"][aria-busy="true"]');
     await unlocking.waitFor({ state: "visible", timeout: 3000 }).catch(() => {});
     check("리포트를 여는 동안 계산 중 화면이 뜬다", await unlocking.isVisible(),
