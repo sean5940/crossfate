@@ -217,7 +217,7 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
-| 1 | | | | |
+| 1 | V1 일부 충족 · widget test/acceptance/open-to-unlock/terms-section.test.tsx (TC-027 통과: 문장 1 "단순 변심으로는", 문장 2 "다음 날을 1일로 세어 7일째"·"23:59:59", 절에 168시간 없음). TC-061 `legal-clause-sentence.test.tsx` 는 `OpenStepClauseSentence` 스텁 때문에 Key 요소 수 단언(71행)에서 red 이고 batch 2 몫이다. 다섯 칸 값 일치와 `getOpenStepLegalClauseMessages('ko'\|'xx')` 단언은 그 앞 단계라 통과 쪽에서 막히지 않았다. 게이트 `gate_verify.sh` green(install·test·typecheck·lint·build 5개) | skip: worktree 에서 graphify MCP 가 막혀 있다. `getOpenStepLegalClauseMessages` 시그니처·이름은 그대로(스텁 본문만 채움), `OPEN_STEP_LEGAL_CLAUSE_MESSAGES_KO` 이름 그대로, 앱 코드 호출처는 아직 0(batch 4 에서 page.tsx 가 처음 부름). qmd 대신 단일 파일 확인 | 안 돌림 — 새 판정 로직이 없고 사전 값 채움과 같은 꼴(`terms-messages.ts`)의 읽기 모듈이다. 판별은 acceptance TC-027·061 의 UXDR 값 대조가 맡는다(옛 값 168시간 구절을 되돌리면 TC-027 이 red) | 테스트: 미작성 — 사전 읽기와 없는 로캘 ko 물러섬(null 빈값)은 acceptance 의 `getOpenStepLegalClauseMessages('xx')`·`getOpenStepTermsMessages('xx')` 단언이 소유한다(impl 3절 batch 1 검증 칸). 새 테스트 파일은 batch 포함 파일에도 없다<br>테스트 이름: 새로 쓰거나 고친 테스트 제목 0개, 걸린 것 없음<br>케이스 판단: 시나리오 0개 = 케이스 0개<br>주석 문체: 직역·의인화·자리 0건 |
 
 ## N. Notes
 
