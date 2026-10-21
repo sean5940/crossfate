@@ -7,6 +7,8 @@
  * - `expectPreviousVersionsPlacement(container)`: 접힘 Key 요소의 자리를 확인한다.
  * - `cloneWithoutFold`·`appendOutsideFold`·`appendInsideFold`: 렌더 결과를 복제해 접힘을 떼거나 접힘 밖과 안에 문장을 덧붙인다.
  * - `contrast168`·`expectContrast168`: 같은 판정이 접힘 밖의 168시간은 잡고 접힘 안의 168시간은 지나치는지 견준다.
+ * - `legalVerdictFailures`: 환불 정책과 이용약관 페이지의 최종 판정이다. 빈 배열이 통과다.
+ * - `legalContrastDeltas`·`expectLegalContrasts`: 판정이 거짓으로 통과하지 않는지 대조 넷(가~라)으로 견준다.
  *
  * 대조는 절대값이 아니라 덧붙이기 전 대비 증분으로 읽는다. 스텁 위에서는 페이지에 접힘 Key 가 없어
  * 지난 판 글이 지금 판 본문 글에 섞이기 때문이다. 접힘 Key 가 달린 페이지에서는 두 읽기가 같다.
@@ -19,7 +21,8 @@ import { expect } from "vitest";
 
 import { PREVIOUS_VERSIONS_UX_KEY, currentVersionBodyText } from "@/components/open-step/refund-policy-page";
 
-import { AC_RETIRED_LEGAL_SENTENCES, findAllByKey, follows } from "./widget-shared";
+import { timingFailuresIn } from "./legal-sentences";
+import { AC_RETIRED_LEGAL_SENTENCES, findAllByKey, follows, splitLegalSentences } from "./widget-shared";
 
 /** brief.md 5.3 표의 접힘 Key 둘이다. `UX_KEY_REGISTRY` 에는 아직 없어 여기에 따로 둔다. */
 export const PREVIOUS_VERSIONS_REGISTRY_KEYS = [
@@ -155,4 +158,91 @@ export function expectContrast168(page: Element): void {
   const { outside, inside } = contrast168(page, currentVersionBodyText);
   expect(outside, "168시간 문장을 접힘 밖에 덧붙였을 때 늘어난 횟수").toBeGreaterThanOrEqual(1);
   expect(inside, "168시간 문장을 접힘 안에 덧붙였을 때 늘어난 횟수").toBe(0);
+}
+
+/** 글에서 `needle` 이 나온 횟수다. 공백류는 한 칸으로 합쳐 센다. */
+function occurrences(text: string, needle: string): number {
+  return text.replace(/\s+/g, " ").split(needle).length - 1;
+}
+
+/** 옛 문장 다섯이 `text` 에 나온 횟수만큼 `label` 을 단 항목을 돌려준다. 같은 문장이 두 번이면 두 항목이다. */
+function retiredSentenceHits(label: string, text: string): string[] {
+  return AC_RETIRED_LEGAL_SENTENCES.flatMap((sentence) => Array.from({ length: occurrences(text, sentence) }, () => `${label}: ${sentence}`));
+}
+
+/**
+ * 약관 페이지 판정이 잡는 실패 항목이다. 빈 배열이 통과다. 항목은 넷이다.
+ * (a) 지금 판 본문 글에 나온 옛 문장 다섯. (b) 접힘 밖 요소의 `title`·`aria-label` 에 나온 옛 문장 다섯.
+ * (c) `check168` 이면 지금 판 본문 글의 168시간 표현. (d) 접힘 밖 문장 조각 가운데 열어보기 기준이 아닌 때 문장.
+ * 증분 비교가 이미 있는 같은 문장에 가려지지 않도록 문장 수가 아니라 나온 횟수만큼 항목을 만든다.
+ */
+export function legalVerdictFailures(root: Element, options: { bodyTextOf?: BodyTextOf; check168: boolean }): string[] {
+  const bodyTextOf = options.bodyTextOf ?? currentVersionBodyText;
+  const bodyText = bodyTextOf(root);
+  const outsideFold = cloneWithoutFold(root);
+  const attributeValues = [outsideFold, ...Array.from(outsideFold.querySelectorAll("*"))].flatMap((element) =>
+    (["title", "aria-label"] as const).map((name) => element.getAttribute(name)).filter((value): value is string => value !== null),
+  );
+
+  return [
+    ...retiredSentenceHits("지금 판 본문 글에 남은 옛 문장", bodyText),
+    ...attributeValues.flatMap((value) => retiredSentenceHits("title·aria-label 에 남은 옛 문장", value)),
+    ...(options.check168 ? Array.from({ length: count168(root, bodyTextOf) }, () => "지금 판 본문 글의 168시간 표현") : []),
+    ...timingFailuresIn(splitLegalSentences(outsideFold)).map((piece) => `열어보기 기준이 아닌 때 문장: ${piece}`),
+  ];
+}
+
+/** 각 대조에서 덧붙이기 전 대비 늘어난 실패 항목 수다. a 는 (가) b 는 (나) c 는 (다) d 는 (라) 대조다. */
+export type LegalContrastDeltas = { a: number; b: number; c: number; d: number };
+
+/**
+ * 페이지 깊은 복제에 문장을 덧붙여 판정이 실패 항목을 얼마나 더 내는지 잰다. 대조마다 복제본을 새로 만든다.
+ * (가) 접힘 밖에 옛 문장 하나. (나) 접힘 안에 같은 문장(terms 는 168시간 문장도). (다) 접힘 밖에 새 결제 기준 때 문장.
+ * (라) 접힘 밖에 조항 제목과 때를 적지 않는 기존 문장(terms 는 「유료 콘텐츠」 제목도).
+ */
+export function legalContrastDeltas(
+  page: Element,
+  options: { variant: "refund" | "terms"; bodyTextOf?: BodyTextOf },
+): LegalContrastDeltas {
+  const doc = page.ownerDocument;
+  const terms = options.variant === "terms";
+  const verdictOptions = { bodyTextOf: options.bodyTextOf ?? currentVersionBodyText, check168: terms };
+  const failureCount = (root: Element) => legalVerdictFailures(root, verdictOptions).length;
+  const base = failureCount(page.cloneNode(true) as Element);
+  const retired = AC_RETIRED_LEGAL_SENTENCES[0];
+
+  const outsideRetired = page.cloneNode(true) as Element;
+  appendOutsideFold(outsideRetired, [textParagraph(doc, retired)]);
+
+  const insideRetired = page.cloneNode(true) as Element;
+  appendInsideFold(insideRetired, [textParagraph(doc, retired), ...(terms ? [textParagraph(doc, WINDOW_168_SENTENCE)] : [])]);
+
+  const outsideNewTiming = page.cloneNode(true) as Element;
+  appendOutsideFold(outsideNewTiming, [textParagraph(doc, "결제 후에는 단순 변심에 의한 청약철회가 제한됩니다.")]);
+
+  const outsideNeutral = page.cloneNode(true) as Element;
+  appendOutsideFold(outsideNeutral, [
+    ...(terms ? [textParagraph(doc, "유료 콘텐츠", "h3")] : []),
+    textParagraph(doc, "청약철회가 제한되는 경우", "h3"),
+    textParagraph(doc, "제7조(청약철회가 제한되는 경우)"),
+    textParagraph(doc, "리포트가 열리는 때", "h3"),
+    textParagraph(doc, "디지털 콘텐츠 제공이 시작된 경우에는 관계 법령에 따릅니다."),
+  ]);
+
+  return {
+    a: failureCount(outsideRetired) - base,
+    b: failureCount(insideRetired) - base,
+    c: failureCount(outsideNewTiming) - base,
+    d: failureCount(outsideNeutral) - base,
+  };
+}
+
+/** 대조 넷을 단언한다. (가)(다) 는 실패 항목이 늘고 (나)(라) 는 그대로여야 한다. 판정보다 먼저 부른다. */
+export function expectLegalContrasts(page: Element, variant: "refund" | "terms"): void {
+  const deltas = legalContrastDeltas(page, { variant });
+  const message = `대조 증분 (가)=${deltas.a} (나)=${deltas.b} (다)=${deltas.c} (라)=${deltas.d}`;
+  expect(deltas.a, `${message}: (가) 접힘 밖에 옛 문장을 덧붙이면 실패 항목이 늘어야 한다`).toBeGreaterThanOrEqual(1);
+  expect(deltas.b, `${message}: (나) 접힘 안에 덧붙이면 실패 항목이 그대로여야 한다`).toBe(0);
+  expect(deltas.c, `${message}: (다) 접힘 밖에 새 결제 기준 때 문장을 덧붙이면 실패 항목이 늘어야 한다`).toBeGreaterThanOrEqual(1);
+  expect(deltas.d, `${message}: (라) 접힘 밖에 조항 제목과 기존 문장을 덧붙여도 실패 항목이 그대로여야 한다`).toBe(0);
 }
