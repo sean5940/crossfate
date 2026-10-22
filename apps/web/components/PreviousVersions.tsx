@@ -6,9 +6,18 @@ import type { LegalVersion } from "@/lib/legal";
  */
 export function PreviousVersions({ label, versions }: { label: string; versions: LegalVersion[] }) {
   if (versions.length === 0) return null;
+  // data-ux-key 값은 refund-policy-page.tsx 의 PREVIOUS_VERSIONS_UX_KEY 와 같다. 그 파일은 페이지를 통해 이 파일을 불러오므로, import 가 서로 맞물리지 않게 리터럴로 쓴다.
   return (
-    <details className="mt-10 rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-5">
-      <summary className="cursor-pointer font-display text-[15px] font-bold">{label}</summary>
+    <details
+      data-ux-key="ux.open_to_unlock.03.previous_versions"
+      className="mt-10 rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-5"
+    >
+      <summary
+        data-ux-key="ux.open_to_unlock.03.previous_versions_label"
+        className="cursor-pointer font-display text-[15px] font-bold"
+      >
+        {label}
+      </summary>
       <div className="mt-5 space-y-10">
         {versions.map((v) => (
           <section key={v.updatedAt}>
