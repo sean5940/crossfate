@@ -46,15 +46,15 @@ export function termsPageElement(locale: string): Promise<JSX.Element> {
   return legalPageElement(locale, TERMS_SLUG);
 }
 
-/** 두 페이지 아래 기존 「이전 판」 접힘 컨테이너의 data-ux-key 값이다 (ADR-0003 6절). 접힘에 이 Key 를 다는 일은 약관 task 가 한다. */
+/** 두 페이지 아래 기존 「이전 판」 접힘 컨테이너의 data-ux-key 값이다 (ADR-0003 6절). KR.ko 판의 환불 정책·이용약관에서 `PreviousVersions` 가 이 Key 를 단다(`components/PreviousVersions.tsx` 는 고리를 피하려고 같은 문자열을 따로 적는다). */
 export const PREVIOUS_VERSIONS_UX_KEY = "ux.open_to_unlock.03.previous_versions";
 
 /**
- * 시험 도우미다 (ADR-0003 6절). 지금은 스텁이라 root 를 읽지 않고 빈 문자열을 돌려준다. throw 하지 않는다.
- * 약관 task 가 몸체를 채운다: root 를 깊은 복제한 뒤 PREVIOUS_VERSIONS_UX_KEY 요소와 그 안을 떼고 남은 textContent 를 낸다.
+ * 시험 도우미다 (ADR-0003 6절). root 를 깊은 복제한 뒤 PREVIOUS_VERSIONS_UX_KEY 요소와 그 안을 떼고 남은 textContent 를 낸다.
  * 그 요소가 없으면 root 의 textContent 전체를 낸다. root 를 바꾸지 않는다.
  */
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- 스텁이라 root 를 아직 읽지 않는다. 약관 task 가 몸체를 채우며 이 줄을 지운다.
 export function currentVersionBodyText(root: ParentNode): string {
-  return "";
+  const copy = (root as unknown as Node).cloneNode(true) as unknown as ParentNode;
+  copy.querySelectorAll(`[data-ux-key="${PREVIOUS_VERSIONS_UX_KEY}"]`).forEach((el) => el.remove());
+  return (copy as unknown as Node).textContent ?? "";
 }
