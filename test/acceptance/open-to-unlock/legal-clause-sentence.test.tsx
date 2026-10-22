@@ -17,9 +17,14 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { OpenStepClauseSentence } from "@/components/open-step/OpenStepClauseSentence";
 import type { OpenStepLegalClauseElement } from "@/components/open-step/OpenStepClauseSentence";
-import { OPEN_STEP_LEGAL_CLAUSE_MESSAGES_KO, OPEN_STEP_RETIRED_LEGAL_SENTENCES_KO } from "@/components/open-step/legal-clause-messages";
+import {
+  OPEN_STEP_LEGAL_CLAUSE_MESSAGES_KO,
+  OPEN_STEP_LEGAL_EDITION,
+  OPEN_STEP_RETIRED_LEGAL_SENTENCES_KO,
+} from "@/components/open-step/legal-clause-messages";
 import type { OpenStepLegalClauseMessages } from "@/components/open-step/legal-clause-messages";
 
+import { expectKrKoControls, expectKrKoUntouched, expectLegalFile } from "./support/legal-files";
 import {
   CITATION_PAREN,
   CITATION_TAIL,
@@ -63,6 +68,11 @@ const WRAPPERS = [
 
 describe("약관 기존 조항 문장", () => {
   it("TC-open-to-unlock-061 고친 기존 조항 문장 넷은 메시지 모듈 값 그대로이고 Key 마다 그 칸 값 하나만 그린다", () => {
+    expect(OPEN_STEP_LEGAL_EDITION, "약관 판").toBe("KR.ko");
+    // 고친 문장 파일의 꼴과 값을 보고 KR.ko.json 판정 대조군을 거친 뒤 실제 KR.ko.json 을 견준다
+    expectLegalFile();
+    expectKrKoControls();
+    expectKrKoUntouched();
     // 때 문장 분류를 상수만으로 먼저 단언한다. 분류가 비면 아래 판정이 거짓으로 통과한다
     expectTimingClassification();
     // 확정 문장 상수의 꼴도 상수만으로 먼저 단언한다. 상수가 비거나 괄호가 밀리면 아래 괄호 관측이 거짓으로 통과한다
