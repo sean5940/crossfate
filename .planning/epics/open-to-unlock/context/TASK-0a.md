@@ -3,7 +3,7 @@
 doc-type: task-context
 template-version: null
 created: 2026-10-10
-last-reviewed: 2026-10-21
+last-reviewed: 2026-10-22
 status: active
 epic-key: open-to-unlock
 task-id: TASK-0a
@@ -22,13 +22,13 @@ S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 승인된 S3 
 
 ## 1. 출처
 
-승인 blob 은 `brief.md` 4절 표에 있다. 아래 sha256 은 이 사본을 만든 S4a 입력 사본(ADR-0001·0002 는 2026-10-13, ADR-0004 는 2026-10-14, ADR-0003 은 2026-10-21)의 값이다. 2026-10-21 입력 사본의 ADR-0001·0002·0004 sha256 은 이 표와 같다.
+승인 blob 은 `brief.md` 4절 표에 있다. 아래 sha256 은 이 사본을 만든 S4a 입력 사본(ADR-0001·0002 는 2026-10-13, ADR-0004 는 2026-10-14, ADR-0003 은 2026-10-22)의 값이다. 2026-10-22 입력 사본의 ADR-0001·0002·0004 sha256 은 이 표와 같다.
 
 | Product 경로 | 입력 사본 sha256 |
 |---|---|
 | decisions/adr/0001-open-step-server-gate.md | ccceff89ea42c8c5b26b165c86c807ed9bd281516765882a07e1effd9ec2cb3d |
 | decisions/adr/0002-refund-decision-by-inquiry-time.md | 2dd2a80f044eac664dac137ec775c87ccac014cd7c5e6a19c19dee8f9980373c |
-| decisions/adr/0003-open-step-deployment.md | b7d2ef7080f43b59b8d08e07048b3af72ab5e7b6280f2cb38a2a60ff3a87c379 |
+| decisions/adr/0003-open-step-deployment.md | 2091b941f9d1e2c8c32f29334434e1bf2324bccb2aea29fa3529fd7d3fe64da5 |
 | decisions/adr/0004-checkout-and-contract-copy.md | bae0cfaba75cb9b197049d1fa2d85c3da64de691d0a614ab60c604b499d5cbbd |
 
 ## 2. 결정 원문
@@ -149,6 +149,7 @@ ADR-0002 N절 끝 줄(원문): "결제 확인 시각이 KST 날짜 경계(00:00:
 >   - 환불 정책(`REFUND_POLICY_SLUG`, default 상태): 기존 조항 「리포트가 열리는 때」·「청약철회가 제한되는 경우」 의 문장 자리에 `OpenStepClauseSentence`(`refund_clause_open_timing`·`refund_clause_withdrawal_limit`)를 두고, 기존 환불 조항 뒤에 `OpenStepTermsSection` 을 둔다.
 >   - 이용약관(`TERMS_SLUG`, terms 상태): 기존 조항 「유료 콘텐츠」 의 두 문장 자리에 `OpenStepClauseSentence`(`terms_clause_content_kind`·`terms_clause_withdrawal_limit`)를 둔다. 새 절은 두지 않는다(UXDR-0004 2절).
 >   - 고친 문장은 기존 조항 자리에 그대로 둔다. 조항 제목, 같은 조항의 다른 문장, 그 밖의 조항은 바꾸지 않는다(UXDR-0004 2절, PRD 5절 Hold). `OpenStepClauseSentence` 는 기본 `span` 이라 기존 문단 안의 한 문장 자리에도 들어간다.
+>   - 환불 정책 「청약철회가 제한되는 경우」 의 법 조항 괄호(Q-open-to-unlock-33 답 "확정 문장에 괄호 넣기", UXDR-0004 2절): 운영 약관이 기존 제한 문장 뒤에 붙여 온 "(전자상거래법 제17조 제2항 제5호)." 는 고친 문장 `refundClauseWithdrawalLimit` 값 안 마침표 앞에 들어 있다. 그래서 `OpenStepClauseSentence`(`refund_clause_withdrawal_limit`)가 기존 문장과 그 뒤 괄호·마침표까지 한 자리로 갈고, 컴포넌트 앞뒤에 괄호나 마침표를 따로 붙이지 않는다. 기존 본문이 괄호를 문장과 다른 문자열(사전 키·JSX 조각)로 두었으면 그 조각을 이 자리에서 뺀다. 괄호는 Key 요소 글 안에 들어 시험이 Key 요소 글을 확정 문장과 글자 그대로 견준다. 이용약관 「유료 콘텐츠」 청약철회 제한 문장은 확정 문장이 바뀌지 않았으므로 그대로다(UXDR-0004 N절 상류 확인 요청이 답을 받으면 같은 규칙을 따른다).
 >   - 고친 문장 넷과 "168시간" 을 갈 날 단위 구절은 메시지 모듈 `legal-clause-messages.ts` 의 `OPEN_STEP_LEGAL_CLAUSE_MESSAGES_KO` 에 둔다. 값은 UX-open-to-unlock-03 3절 표와 글자 그대로 같다. "168시간" 이 든 기존 문장은 어디인지 아직 모르므로(UXDR-0004 N절) Key 없이 그 문장의 "168시간" 구절 자리를 `refundWindowPhrase` 값으로 갈고 문장의 나머지는 그대로 둔다.
 >   - AC-open-to-unlock-041 의 다섯 문장은 상수 `OPEN_STEP_RETIRED_LEGAL_SENTENCES_KO` 로 둔다. 테스트는 `refundPolicyPageElement`·`termsPageElement` 로 기존 조항까지 담은 두 페이지 전체를 렌더하고 `currentVersionBodyText` 로 「이전 판」 접힘(`ux.open_to_unlock.03.previous_versions`)과 그 안을 뺀 지금 판 본문 글을 얻어 이 상수의 문장과 "168시간" 환불 기간 문장이 없는지 본다(AC-open-to-unlock-020·041, Q-open-to-unlock-31). S4a TASK-0a 는 같은 상수로 `apps/web/` 아래 약관 본문(메시지 사전·컴포넌트 문자열·MDX 등 기존 약관이 있는 곳)을 검색해 지금 판 본문에 남은 곳을 모두 고친다. 「이전 판」 접힘이 그리는 지난 판 글에서 나온 것은 고치지 않는다(UXDR-0004 2절). 지난 판 글이 어디에 있는지(사전 키·파일)는 TASK-0a 가 함께 적는다.
 >   - 「이전 판」 접힘(기존 요소)은 자리·접힘 제목·여닫기 동작·판 날짜 표시·안의 지난 판 글을 그대로 두고, 접힘 컨테이너에 `data-ux-key="ux.open_to_unlock.03.previous_versions"` 를, 접힘 제목(누르면 여닫는 요소)에 `data-ux-key="ux.open_to_unlock.03.previous_versions_label"` 을 더하기만 한다(UX-open-to-unlock-03 4절). 접힘을 그리는 기존 파일은 TASK-0a 가 찾고 약관 파일에 넣는다(배포 순서 2). 운영 페이지에 접힘이 없는 판이면 Key 를 달 곳이 없고 페이지 전체가 지금 판 본문이다.
@@ -449,6 +450,7 @@ apps/web/scripts/ops/refunded-after-open.ts
 apps/web/app/[locale]/legal/[slug]/page.tsx
   export default async function Page(props: { params: Promise<{ locale: string; slug: string }> }): Promise<JSX.Element>
   // slug 가 REFUND_POLICY_SLUG 면 기존 환불 정책 본문을 렌더하되 「리포트가 열리는 때」·「청약철회가 제한되는 경우」 의 문장 자리에 <OpenStepClauseSentence element="refund_clause_open_timing" | "refund_clause_withdrawal_limit" messages={getOpenStepLegalClauseMessages(locale)} /> 를 두고, 기존 환불 조항 뒤에 <OpenStepTermsSection messages={getOpenStepTermsMessages(locale)} /> 을 둔다
+  // refund_clause_withdrawal_limit 자리는 기존 문장 뒤의 "(전자상거래법 제17조 제2항 제5호)." 까지 갈고 그 뒤에 괄호·마침표를 붙이지 않는다(2절, Q-open-to-unlock-33)
   // slug 가 TERMS_SLUG 면 기존 이용약관 본문을 렌더하되 「유료 콘텐츠」 의 두 문장 자리에 <OpenStepClauseSentence element="terms_clause_content_kind" | "terms_clause_withdrawal_limit" … /> 를 둔다. 새 절은 두지 않는다
   // 두 slug 모두 지금 판 본문의 "168시간" 구절은 refundWindowPhrase 값으로 간다. 다른 slug 는 바꾸지 않는다. 2절 배포 순서 2 의 배포에 든다
   // 두 slug 모두 페이지 아래 기존 「이전 판」 접힘은 지난 판 글까지 그대로 두고 컨테이너에 data-ux-key="ux.open_to_unlock.03.previous_versions", 접힘 제목에 data-ux-key="ux.open_to_unlock.03.previous_versions_label" 만 더한다(접힘을 그리는 기존 파일이 이 파일 밖이면 그 파일에서)
@@ -467,7 +469,7 @@ apps/web/components/open-step/refund-policy-page.tsx   // page.tsx 는 Next.js �
 
 apps/web/components/open-step/legal-clause-messages.ts
   export interface OpenStepLegalClauseMessages { refundClauseOpenTiming: string; refundClauseWithdrawalLimit: string; termsClauseContentKind: string; termsClauseWithdrawalLimit: string; refundWindowPhrase: string }
-  export const OPEN_STEP_LEGAL_CLAUSE_MESSAGES_KO: OpenStepLegalClauseMessages   // 값은 UX-open-to-unlock-03 3절 표(UXDR-0004)의 고친 문장 넷과 "168시간" 표현 자리 구절과 글자 그대로 같다
+  export const OPEN_STEP_LEGAL_CLAUSE_MESSAGES_KO: OpenStepLegalClauseMessages   // 값은 UX-open-to-unlock-03 3절 표(UXDR-0004)의 고친 문장 넷과 "168시간" 표현 자리 구절과 글자 그대로 같다. refundClauseWithdrawalLimit 은 법 조항 괄호를 마침표 앞에 담아 "…제한됩니다(전자상거래법 제17조 제2항 제5호)." 로 끝난다(Q-open-to-unlock-33)
   export function getOpenStepLegalClauseMessages(locale: string): OpenStepLegalClauseMessages   // 메시지 사전 openStepLegal.* 를 읽는다. 없는 로캘은 ko
   export const OPEN_STEP_RETIRED_LEGAL_SENTENCES_KO: readonly string[]   // AC-open-to-unlock-041 의 다섯 문장. ['리포트는 결제가 끝나는 즉시 열립니다', '결제가 끝나면 디지털 콘텐츠 제공이 시작된 것으로 봅니다', '결제가 끝나면 단순 변심에 의한 청약철회가 제한됩니다', '리포트는 결제가 끝나는 즉시 화면에 열리는 디지털 콘텐츠입니다', '리포트는 결제와 동시에 제공이 시작되므로 단순 변심에 의한 청약철회가 제한됩니다'] 이 순서. 끝 마침표는 없다(부분 문자열로 찾는다)
 
@@ -611,6 +613,15 @@ apps/web/messages/<locale>.json
 | 약관 파일이 기대는 약관 밖 모듈(ADR-0003 2절 「만든 뒤 빌드」) | `page.tsx` 는 `@/i18n/config`·`@/i18n/format`·`@/i18n/server`·`@/lib/legal`·`@/components/PreviousVersions`, `refund-policy-page.tsx` 는 `@/i18n/client`·`@/i18n/config`·`@/i18n/messages`, `OpenStepTermsSection.tsx` 는 이 에픽이 바꾼 `./ux-key`(`UX_KEY_ATTR`)를 import 한다 | 운영 커밋 R 에 그 모듈과 쓰는 export 가 있는지는 R 을 읽어야 안다. TASK-7 V6 의 P2' 시험이 R 위에서 로컬 게이트를 돌려 본다. 깨지면 약관 파일이 약관 밖 변경에 기대지 않게 TASK-7 안에서 고치고, 고칠 수 없으면 ADR-0003 2절대로 멈춘다 |
 | R 의 기존 약관 테스트(테스트 계획 N절 22 상류 확인 요청) | epic root 의 `apps/web/lib/__tests__/legalPageRefundSection.test.ts` 는 인수 테스트 경로 밖이고 54행이 지금 판 옛 문장 "결제가 끝나면 디지털 콘텐츠 제공이 시작된 것으로 봅니다." 를 페이지 HTML 에서 기대하며, 79행이 이용약관 페이지에 `ux.open_to_unlock.03` 이 없기를 기대한다 | 이 파일이 R 에 있으면 P2(테스트 파일을 가져오지 않음) 로컬 게이트의 `corepack pnpm test --exclude '**/acceptance/**'` 가 79행에서 깨질 수 있다(TASK-7 이 이용약관에 `terms_clause_*` Key 를 단다). INDEX N절 상류 확인 요청 10. TASK-7 V6 이 P2' 에서 실제로 깨지는 테스트를 적는다 |
 
+### 4.4 2026-10-22 판(Q-open-to-unlock-33 답)에서 새로 확인한 것
+
+2026-10-22 작업 디렉터리(로컬 `epic/open-to-unlock`)에서 읽었다. 4.3 과 같이 원격 epic root 끝보다 뒤일 수 있어 TASK-7 이 원격 epic root 에서 다시 확인한다.
+
+| ADR 가 TASK-7 에 맡긴 것 | Source 실제 | 계획의 권고 |
+|---|---|---|
+| 운영 환불 정책에서 법 조항 괄호가 기존 제한 문장과 같은 문자열인지 다른 조각인지(ADR-0003 N절 2026-10-22) | `apps/web/i18n/legal/KR.ko.json` 607행 지금 판 문단이 `"결제가 끝나면 단순 변심에 의한 청약철회가 제한됩니다(전자상거래법 제17조 제2항 제5호)."` 한 문자열이다. 괄호는 문장과 같은 문자열 안 마침표 앞에 있다. 666행의 같은 문장은 `previous` 안(지난 판 글)이다 | TASK-7 은 607행 문단의 이 문장을 괄호·마침표까지 통째로 `refund_clause_withdrawal_limit` 자리로 갈고 앞뒤에 괄호·마침표를 남기지 않는다. PR #84 처럼 "결제가 끝나면 … 제한됩니다" 까지만 갈고 뒤 "(전자상거래법 …)." 를 문단에 남기면 마침표가 두 번 찍힌다(Q-open-to-unlock-33 이 나온 까닭). 666행은 고치지 않는다(Q-open-to-unlock-31) |
+| R 의 기존 약관 테스트가 괄호 조각을 따로 기대하는지(테스트 계획 N절 24 끝 줄) | epic root 의 `apps/web/lib/__tests__/legalPageRefundSection.test.ts` 에 "전자상거래법" 을 기대하는 줄은 없다(`rg -n "전자상거래법" apps/web/lib/__tests__`) | 늘어난 위험 자리는 R 을 읽어야 안다. TASK-7 V6 의 P2' 가 그 줄까지 적는다. 상류 확인 요청 10 그대로 |
+
 ## N. Notes
 
 - ADR 원문 6절의 `<payment-launch TASK-4 의 환불 스크립트 진입점>` 자리표시는 원문 그대로 옮겼다. 채운 값은 4.1 표와 첫 판 TASK-0a 의 산출물을 본다.
@@ -620,3 +631,4 @@ apps/web/messages/<locale>.json
 - 2026-10-13 S4a 재기동 반복 2: ADR-0003 이 Q-open-to-unlock-30 답으로 약관 배포 가지(뿌리 R = 배포 직전 운영 main 커밋, 약관 task 커밋만 `git cherry-pick -x`, 배포 전 확인 셋, 5의 배포 커밋 H 확인)를 더한 판(sha256 `4ff1e5f8…`)으로 2.3 원문, 리스크 표 두 줄, 4절 G, 7절 P2 줄, 3.3 체크리스트 근거 칸을 고쳤다. 4.2 표에 약관 파일의 Source 자리 행을 더했다.
 - 2026-10-14 재계획: ADR-0004 새 판(sha256 `bae0cfab…`)은 결정·리스크 표·6절 심볼을 바꾸지 않고 N절에 `baseline: green` 근거 한 줄만 더했다. 1절 sha256 과 2.4 끝에 그 줄 원문을 옮겼다. ADR-0001~0003 은 입력 사본 sha256 이 지난 판과 같아 고치지 않았다.
 - 2026-10-21 재계획: ADR-0003 새 판(sha256 `b7d2ef70…`, Q-open-to-unlock-31·32 답)으로 2.3 원문(결정 줄, 배포 순서 2 끝, 약관 배포 가지 전체, 개정 약관 운영 배포 항목, AC-open-to-unlock-041 줄, 「이전 판」 접힘 줄), 리스크 표(바뀐 셋과 새 둘), 4절 H·I, 7절 P2 단락, 3.3 의 `Page` 주석·`PREVIOUS_VERSIONS_UX_KEY`·`currentVersionBodyText`·체크리스트 근거 칸을 원문대로 고쳤다. 4.2 의 두 행을 닫고 4.3 을 더했다. ADR-0001·0002·0004 는 입력 사본 sha256 이 1절 표와 같아 고치지 않았다.
+- 2026-10-22 재계획: ADR-0003 새 판(sha256 `2091b941…`, Q-open-to-unlock-33 답 "확정 문장에 괄호 넣기")으로 2.3 약관 페이지 부연에 법 조항 괄호 줄을, 3.3 `Page` 주석에 `refund_clause_withdrawal_limit` 자리 줄을, `OPEN_STEP_LEGAL_CLAUSE_MESSAGES_KO` 주석에 괄호 끝 꼴을 원문대로 더하고 1절 sha256 을 고쳤다. 심볼 이름·인자·Key 는 바뀌지 않아 TASK-0a 는 다시 열지 않는다. ADR-0003 N절의 배포 영향 줄(2를 아직 내지 않았으면 이 변경이 머지된 E 에서 P2 를 만든다, 냈으면 H 확인이 차이를 내 새 E 로 2를 다시 낸다)과 다른 로캘 번역 값 줄은 TASK-7·8 이 따른다. 4.4 를 더했다. ADR-0001·0002·0004 는 입력 사본 sha256 이 1절 표와 같다.

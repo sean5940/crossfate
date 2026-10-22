@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-10-10
 last-reviewed: 2026-10-13
-status: todo
+status: done
 epic-key: open-to-unlock
 task-id: TASK-3
 deps: [TASK-0m, TASK-0b, TASK-2]
@@ -20,6 +20,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-open-to-unlock-TASK-3-c9c92784cd42
 ---
 
 # TASK-3: 리포트 자리 컴포넌트에 누구나 열기 고지와 새 안내 문구를 넣고 방금 연 match-deep 은 궁합 유료 항목을 본문과 같은 갱신에 그린다

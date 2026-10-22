@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-10-10
 last-reviewed: 2026-10-13
-status: todo
+status: done
 epic-key: open-to-unlock
 task-id: TASK-4
 deps: [TASK-0m, TASK-0b, TASK-2, TASK-3]
@@ -20,6 +20,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-open-to-unlock-TASK-4-f7e5bd895f7b
 ---
 
 # TASK-4: 궁합 페이지가 기존 궁합 유료 항목을 unchanged 갈래에서만 그리고 두 페이지가 고지·궁합 라벨을 넘기며 두 세션 보호 경로 렌더가 누출 0 을 보고한다

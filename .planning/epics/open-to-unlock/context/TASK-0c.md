@@ -77,6 +77,7 @@ checks: AC-open-to-unlock-024, AC-open-to-unlock-026
 
 ## N. Notes
 
+- 2026-10-22 재계획: ADR-0003 새 판(sha256 `2091b941…`, Q-open-to-unlock-33 답)은 2절 약관 페이지 부연과 6절 주석만 바꾸고 7절은 고치지 않았다(ADR-0003 N절 "7절은 인프라 트랙 몫이라 고치지 않았다"). 1절 원문과 3절 판단은 그대로이고 TASK-0c 는 done 그대로다.
 - 2026-10-21 재계획: ADR-0003 새 판(sha256 `b7d2ef70…`)의 7절 머리 단락(epic root 로 가는 task PR, 두 대상 가지 필수)과 P2 단락(경로 가져오기, P2 로컬 게이트)을 1절에 옮기고 3절을 더했다. CIC-0001·0002 의 job·명령·필수 여부는 바뀌지 않아 TASK-0c 는 done 그대로다.
 - GitHub 저장소 설정의 필수 체크 이름(branch protection)은 저장소 파일 밖이다. job 이름이 `test`·`typecheck`·`lint` 에서 `CIC-0001 local gates` 로 바뀌면 사람이 필수 체크 목록을 고쳐야 한다.
 - 2026-10-13 S4a 재기동 반복 2: ADR-0003 새 판(sha256 `4ff1e5f8…`, Q-open-to-unlock-30 답 반영)의 7절에 약관 배포 가지 P2 줄이 더해져 1절에 옮겼다. 필수 체크·job·명령은 그대로라 CI·`ultra.config.json` 에 바꿀 것이 없고 TASK-0c 는 done 그대로다. P2 의 로컬 게이트 실행은 TASK-7 V6 과 TASK-8 체크리스트 (2) 가 맡는다.

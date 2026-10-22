@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-10-10
 last-reviewed: 2026-10-21
-status: todo
+status: done
 epic-key: open-to-unlock
 task-id: TASK-8
 deps: [TASK-0m, TASK-0b]
@@ -21,6 +21,7 @@ related:
   - .planning/epics/payment-launch/tasks/TASK-6.md
 supersedes: null
 superseded-by: null
+evidence: verify-open-to-unlock-TASK-8-4c3586849c2d-r1
 ---
 
 # TASK-8: 배포 체크리스트 (2) 의 약관 배포 가지를 epic root 끝 약관 파일 경로 가져오기·P2 로컬 게이트로 바꾸고 개정 약관 확인을 지금 판 본문으로 좁힌다
