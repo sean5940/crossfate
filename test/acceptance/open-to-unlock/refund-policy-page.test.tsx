@@ -23,15 +23,17 @@ import {
   expectContrast168,
   expectCurrentVersionHelper,
   expectLegalContrasts,
+  expectParenthesisControls,
   expectPreviousVersionsPlacement,
+  expectRenderedContrastE,
   legalVerdictFailures,
+  parenthesisFailures,
 } from "./support/current-version";
-import { expectTimingClassification } from "./support/legal-sentences";
+import { CONFIRMED_REFUND_WITHDRAWAL_LIMIT, expectLegalClauseMessagesMatchConfirmed, expectTimingClassification } from "./support/legal-sentences";
 import {
   UXDR_0002,
   UXDR_0004,
   describeError,
-  expectLegalClauseMessagesMatchUxdr,
   expectTermsMessagesMatchUxdr,
   expectUxKeysMatchRegistry,
   findAllByKey,
@@ -97,17 +99,21 @@ describe("환불 정책 페이지 전체", () => {
   });
 
   it("TC-open-to-unlock-062 환불 정책 페이지의 지금 판 본문에 결제 기준 다섯 문장이 없고 고친 조항 두 문장이 기존 조항 자리에 있다", async () => {
+    // 괄호 판정을 손으로 짠 조각 일곱에 먼저 돌린다. 페이지 없이 돌고, 판정이 빈 입력이나 틀린 조각에 거짓으로 통과하면 여기서 멈춘다
+    expectParenthesisControls();
     // 도우미 확인 셋과 때 문장 분류를 먼저 돌린다. 도우미가 빈 글을 내거나 분류가 비면 아래 판정이 거짓으로 통과한다
     expectCurrentVersionHelper();
     expectTimingClassification();
     // V5 먼저 대조: uxkey: 레지스트리와 UXDR-0002·0003·0004 문구
     expectUxKeysMatchRegistry();
-    expectLegalClauseMessagesMatchUxdr();
+    expectLegalClauseMessagesMatchConfirmed();
 
     const page = await renderRefundPolicyPage();
     expectPreviousVersionsPlacement(page);
     // 대조 넷: 같은 렌더 결과에 문장을 덧붙여 판정이 잡을 것을 잡고 지나칠 것을 지나치는지 먼저 본다
     expectLegalContrasts(page, "refund");
+    // 대조 (마): 법 조항 괄호 판정이 요소 바로 뒤의 괄호 조각과 마침표를 잡는지 최종 괄호 판정보다 먼저 본다
+    expectRenderedContrastE(page);
     expect(legalVerdictFailures(page, { check168: false }), "지금 판 본문의 실패 항목").toEqual([]);
 
     const openTiming = findAllByKey(page, registryKey("03", "refund_clause_open_timing"));
@@ -119,7 +125,7 @@ describe("환불 정책 페이지 전체", () => {
     const section = found(openTerms[0], "open_terms 요소");
     const clauseElements = [
       ["리포트가 열리는 때", found(openTiming[0], "refund_clause_open_timing 요소"), UXDR_0004.refundClauseOpenTiming],
-      ["청약철회가 제한되는 경우", found(withdrawalLimit[0], "refund_clause_withdrawal_limit 요소"), UXDR_0004.refundClauseWithdrawalLimit],
+      ["청약철회가 제한되는 경우", found(withdrawalLimit[0], "refund_clause_withdrawal_limit 요소"), CONFIRMED_REFUND_WITHDRAWAL_LIMIT],
     ] as const;
 
     for (const [title, element, sentence] of clauseElements) {
@@ -133,5 +139,7 @@ describe("환불 정책 페이지 전체", () => {
     for (const key of ["terms_clause_content_kind", "terms_clause_withdrawal_limit"] as const) {
       expect(findAllByKey(page, registryKey("03", key)), `환불 정책 페이지에는 ${key} 가 없다`).toHaveLength(0);
     }
+
+    expect(parenthesisFailures(page), "청약철회 제한 문장의 법 조항 괄호 판정 실패 항목").toEqual([]);
   });
 });

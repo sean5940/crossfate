@@ -25,11 +25,10 @@ import {
   expectPreviousVersionsPlacement,
   legalVerdictFailures,
 } from "./support/current-version";
-import { expectTimingClassification } from "./support/legal-sentences";
+import { expectLegalClauseMessagesMatchConfirmed, expectTimingClassification } from "./support/legal-sentences";
 import {
   UXDR_0004,
   describeError,
-  expectLegalClauseMessagesMatchUxdr,
   expectUxKeysMatchRegistry,
   findAllByKey,
   found,
@@ -59,11 +58,12 @@ describe("이용약관 페이지 전체", () => {
     expectTimingClassification();
     // V5 먼저 대조: uxkey: 레지스트리와 UXDR-0002·0003·0004 문구
     expectUxKeysMatchRegistry();
-    expectLegalClauseMessagesMatchUxdr();
+    expectLegalClauseMessagesMatchConfirmed();
 
     const page = await renderTermsPage();
     expectPreviousVersionsPlacement(page);
-    // 대조 넷: 같은 렌더 결과에 문장을 덧붙여 판정이 잡을 것을 잡고 지나칠 것을 지나치는지 먼저 본다
+    // 대조 넷(가~라): 같은 렌더 결과에 문장을 덧붙여 판정이 잡을 것을 잡고 지나칠 것을 지나치는지 먼저 본다.
+    // 법 조항 괄호 판정과 대조 (마) 는 환불 정책 페이지만의 결정이라 이 TC 에는 없다
     expectLegalContrasts(page, "terms");
     expect(legalVerdictFailures(page, { check168: true }), "지금 판 본문의 실패 항목").toEqual([]);
 

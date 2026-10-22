@@ -3,7 +3,7 @@
 doc-type: impl-plan
 template-version: impl-plan/v1.3
 created: 2026-10-21
-last-reviewed: 2026-10-21
+last-reviewed: 2026-10-22
 status: draft
 epic-key: open-to-unlock
 task-id: TASK-0b
@@ -17,172 +17,150 @@ supersedes: null
 superseded-by: null
 ---
 
-# Impl: TASK-0b 테스트 계획 2026-10-21 판대로 약관 TC 넷(060~063)을 지금 판 본문·때 문장 판정으로 고쳐 스텁 대상으로 assertion 실패하는지 확인한다
+# Impl: TASK-0b 테스트 계획 2026-10-22 판대로 TC-061·062 에 법 조항 괄호 판정과 대조 (마)를 더해 스텁 대상으로 assertion 실패하는지 확인한다
 
-2026-10-21 재계획 판이다. 2026-10-14 판(PR #73, TC 55개 작성)은 epic root 에 머지돼 있다. 이 판은 그 위에서 TC-open-to-unlock-060~063 네 개만 다시 쓴다. 나머지 51개 TC 본문은 건드리지 않는다.
+2026-10-22 재계획 판이다. 2026-10-21 판(TC-060~063 을 지금 판 본문·때 문장 판정으로 고침)은 epic root 에 머지돼 있고 그 도구(`support/legal-sentences.ts`·`support/current-version.ts`)가 이미 있다. 이 판은 그 위에서 TC-061·062 를 고친다. TC-063 은 대조 이름과 도우미 호출만 맞춘다. 나머지 TC 본문은 건드리지 않는다. 옛 판의 임시 탐침 파일 방식은 쓰지 않고 테스트 안 대조군 단언으로 V3 표를 얻는다.
 
 ## 판정 요약
 
-- 만드는 것: 약관 TC 넷(060·061·062·063)을 테스트 계획 새 판 글자대로 고친다. 지금 판 본문 글(`currentVersionBodyText`)로 판정한다. 판정 앞에 도우미 확인 셋·접힘 자리 확인·때 문장 분류 단언·대조를 둔다. 판정 도구는 새 지원 모듈 둘(`support/legal-sentences.ts`, `support/current-version.ts`)에 담는다. 쓰기는 `test/acceptance/**` 와 이 문서뿐이다.
-- 지금 판정할 것: 아래 셋은 테스트 계획 글자와 다르게 읽은 곳이라 원문 위치와 함께 올린다.
-  - D1 대조 넷과 접힘 대조의 "실패/통과"를 절대값이 아니라 덧붙이기 전 대비 증분으로 읽는다(계획 원문 TC-062 대조 (나) "이 판정이 그대로 통과한다", TC-060 "그대로 통과함"). 스텁 위에서는 페이지에 접힘 Key 가 없어 `previous` 의 옛 문장이 지금 판 본문 글에 섞인다. 절대값으로 읽으면 (나)·(라) 가 늘 실패해 V3 표((가)(다) 실패 (나)(라) 통과)를 낼 수 없다. TASK-7 이 접힘 Key 를 달아 페이지가 깨끗해지면 두 읽기는 같은 결과다. 진짜 페이지의 최종 판정은 절대값(실패 0건)으로 단언한다.
-  - D2 새 패턴 두 상수(`LEGAL_TIMING_PATTERNS`·`TIME_MARKER_PATTERNS`)를 TASK-0d 소유 `integration_test/acceptance/open-to-unlock/support/phrases.ts` 가 아니라 `test/acceptance/` 안 새 모듈에 둔다(계획 1절 "테스트 안 상수"). 거기 있는 옛 `LEGAL_TIMING_PATTERNS` 는 `support-phrases.test.ts` 가 옛 글자로 고정해 두었고 이 task 는 `support/**` 를 고치지 않는다. 같은 까닭으로 `legal-checks.ts` 의 `timingSentenceFailures`·`expectHoldSentencesNeutral`·`withRetiredSentenceAppended` 는 고친 TC 가 더 부르지 않는다.
-  - D3 대조에 쓰는 옛 문장은 `OPEN_STEP_RETIRED_LEGAL_SENTENCES_KO[0]` 대신 `AC_RETIRED_LEGAL_SENTENCES[0]`(`support/ux-copy.ts`)다. 두 배열이 같은지는 `expectLegalClauseMessagesMatchUxdr` 가 이미 단언한다. 구현 상수에 기대지 않는 기존 지원 모듈의 방침을 따른다. 관측은 같다.
-- 남은 위험: 고친 넷은 TASK-7 이 접힘에 Key 를 달고 `currentVersionBodyText` 몸체를 채워야 green 이 된다. 그 전까지 epic root 에서 red 다(계획 N절대로 넷 모두 TASK-7 의 `tested-by`). 패턴 밖 표현으로 때를 적은 문장은 자동 판정이 놓치고 TC-open-to-unlock-064 의 사람 확인이 받친다. 기준 커밋에서 이미 red 인 `support-ux-registry.test.ts` 는 아래 미결 사안이다. `verify_gate_mapping.py open-to-unlock TASK-0b` 는 `GATE_MAPPING=skipped` 를 냈다. task 파일의 V 줄이 `V1 [static]:` 꼴이라 스크립트의 V 항목 형식(`V1:`) 밖이기 때문이다. 판정을 하지 않은 것이라 통과로 세지 않고 V1~V5 배정 누락 없음과 게이트 값 다섯 이내를 4절 표로 손으로 확인했다.
+- 만드는 것: 확정 문장 "열어보기를 눌러 리포트를 연 뒤에는 단순 변심에 의한 청약철회가 제한됩니다(전자상거래법 제17조 제2항 제5호)." 를 `test/acceptance/open-to-unlock/support/legal-sentences.ts` 한 곳의 상수로 둔다. TC-061 에 값과 괄호 끝 꼴 관측을 더한다. TC-062 에 법 조항 괄호 판정과 대조 (마) 두 갈래를 더한다. TC-063 은 대조 이름을 (가)~(라)로 맞춘다. 쓰기는 `test/acceptance/**` 와 이 문서뿐이다.
+- 지금 판정할 것: 아래 셋은 task 글자에 없는 변경이거나 방법을 내가 고른 곳이다.
+  - D1 TC-063 을 "이름만 맞춘다"(task 2절·테스트 계획 N절 24)보다 한 가지 더 고친다. 지금 TC-061·062·063 은 `expectLegalClauseMessagesMatchUxdr()`(`integration_test/acceptance/open-to-unlock/support/ux-copy.ts` 97~100줄)를 부른다. 이 함수는 메시지 모듈 전체를 `UXDR_0004`(같은 파일 54줄 `refundClauseWithdrawalLimit`. 괄호 없는 옛 값)와 `toEqual` 로 견준다. TASK-7 이 확정 문장을 채우면 이 단언이 반드시 실패한다. 그러면 세 TC 가 green 이 될 수 없다. 그 파일은 TASK-0d 소유 `support/**` 라 범위 밖이다. 그래서 `test/acceptance` 안에 확정 문장 기준 새 도우미(`expectLegalClauseMessagesMatchConfirmed`)를 두고 세 TC 가 그것을 부르게 바꾼다. TC-063 은 이 호출 교체와 대조 이름 맞춤만 한다. 괄호 판정과 대조 (마)는 063 에 넣지 않는다. 원문 위치는 task 2절 TC-063 줄과 `context/TASK-0b.md` TC-062·063 본문과 N절 24 이다.
+  - D2 `UXDR_0004.refundClauseWithdrawalLimit` 를 쓰는 test/acceptance 안 세 곳(`refund-policy-page.test.tsx` 122줄·`legal-clause-sentence.test.tsx` 97줄·`support/legal-sentences.ts` 67줄)을 새 상수로 바꾼다. V5 가 상수 한 곳과 옛 값 기대값 0건을 요구하기 때문이다. `UXDR_0004` 자체는 고치지 않는다.
+  - D3 V3 의 결과를 얻는 방법으로 임시 탐침 파일 대신 TC-062 맨 앞에서 도는 대조군 단언(`expectParenthesisControls`)을 쓴다. 손으로 짠 올바른 조각·PR #84 꼴 조각·올바른 조각에 대조 (마) 두 갈래를 넣은 조각·빈 입력에 판정을 돌려 단언한다. 같은 결과 표를 `console.log` 로 낸다. PR 본문 표는 vitest 출력에서 옮긴다. task V3 는 방법을 정하지 않는다.
+- 남은 위험: TC-061·062 는 TASK-7 이 확정 문장을 채우고 문단의 괄호 조각을 걷기 전까지 epic root 에서 red 다. 둘 다 TASK-7 `tested-by` 에 있다. 괄호 판정의 「가장 가까운 블록 요소」는 TASK-7 의 문단 구조에 걸려 있다(5절). `verify_gate_mapping.py open-to-unlock TASK-0b` 는 `GATE_MAPPING=skipped` 를 냈다. task 의 V 줄이 `V1 [static]:` 꼴이라 스크립트 형식(`V1:`) 밖이기 때문이다. 판정을 하지 않은 것이라 통과로 세지 않고 V1~V5 배정 누락 없음과 게이트 값 다섯 이내를 4절 표로 손으로 확인했다. 아래 미결 사안은 TASK-0d 소유 파일에 옛 값이 남는 일이다.
 
 | 미결 사안 | 대기처 | 필요한 조치 |
 |---|---|---|
-| `integration_test/acceptance/open-to-unlock/support-ux-registry.test.ts` 가 기준 커밋에서 이미 red 다("UX Key 상수 48개" 대 brief.md 표 50줄). brief.md 5.3 이 `previous_versions`·`previous_versions_label` 두 줄을 더했는데 TASK-0d 소유 `support/ux-registry.ts` 의 `UX_KEY_REGISTRY` 는 48개 그대로다. TC 가 아니라 V2 의 TC 판정에는 영향이 없다. 인수 명령 전체 종료 코드는 이 red 하나 때문에도 1 이다 | 오케스트레이터(TASK-0d 재오픈 또는 이 task 의 `support/**` 제외 해제 결정) | `UX_KEY_REGISTRY` 에 두 Key 를 brief.md 순서대로 더하고 테스트의 48 을 50 으로 고친다. 이 task 는 V5 를 채우려고 두 레지스트리 문자열을 새 모듈 상수로 따로 두며 `support/**` 는 고치지 않는다 |
+| `integration_test/acceptance/open-to-unlock/support/ux-copy.ts` 의 `UXDR_0004.refundClauseWithdrawalLimit` 가 괄호 없는 옛 값이다. 그 값으로 `expectLegalClauseMessagesMatchUxdr`(97줄)와 `support-ux-copy.test.ts`(40줄 brief 5.9 표 행을 옛 값으로 찾음)가 돈다. brief.md 5.9 는 이미 확정 문장이다. 이 PR 은 `support/**` 를 고치지 않아 두 곳이 옛 값으로 남는다. `support-ux-copy.test.ts` 는 기준 커밋에서 이미 red 일 수 있다(TC 가 아니라 V2 TC 판정에는 영향 없음) | 오케스트레이터(TASK-0d 재오픈 또는 이 task 의 `support/**` 제외 해제 결정) | `UXDR_0004.refundClauseWithdrawalLimit` 를 확정 문장으로 고친다. 그러면 이 task 의 새 도우미를 `expectLegalClauseMessagesMatchUxdr` 로 되돌릴 수 있다. 그 전까지 새 도우미로 우회한다(D1) |
 
 ## 1. 가정·전제
 
-- A1: 정본은 TASK-0b 명세(2026-10-21 재계획 판)와 `context/TASK-0b.md`(테스트 계획 sha256 `3db35a33…` 사본)다. TC 번호·`verifies`·`oracle`·`baseline` 은 바뀌지 않았고 새 TC 는 없다. `authors` 55개는 그대로다.
-- A2: 이 task 는 QA(`owner_function: qa`)라 쓰기 범위가 `test/acceptance/**`·`integration_test/acceptance/**`·이 문서다. 이 계획의 코드 변경은 모두 `test/acceptance/open-to-unlock/` 아래다. `apps/web/**`·`packages/**`·`scripts/**`·CI·`vitest.config.ts`·`integration_test/acceptance/open-to-unlock/support/**` 는 고치지 않는다. 구현 코드는 읽지 않았다. 읽은 구현 쪽 파일은 TASK-0a 스텁 `apps/web/components/open-step/refund-policy-page.tsx` 의 export 시그니처뿐이다.
-- A3: 스텁 시그니처는 `PREVIOUS_VERSIONS_UX_KEY = "ux.open_to_unlock.03.previous_versions"` 와 `currentVersionBodyText(root: ParentNode): string` 이다. 스텁은 `""` 를 돌려주고 throw 하지 않는다. 접힘 Key 둘의 레지스트리 문자열은 `uxkey:ux.open_to_unlock.03.previous_versions`·`uxkey:ux.open_to_unlock.03.previous_versions_label` 이고 brief.md 5.3 표 287~288줄과 글자가 같다.
-- A4: 기준 커밋(이 브랜치가 갈라진 `origin/feat/open-to-unlock-TASK-0a-r3`)에서 `corepack pnpm test test/acceptance integration_test/acceptance` 를 돌려 본 결과는 2026-10-21 계획 작성 중 실측으로 44개 파일 중 14개 실패 21건 실패 180건 통과다. 실패 21건은 TC 20건(001·002·006·008·011·013·027·046·047·048·049·050·051·052·053·059·060·061·062·063)과 TC 가 아닌 `support-ux-registry.test.ts` 1건이다. 이 PR 은 그 가운데 060~063 의 실패 사유만 바꾼다. 나머지 17건의 결과는 바꾸지 않는다.
-- A5: 스텁 위에서 넷이 assertion 으로 red 인 까닭이 둘로 갈린다. 060·062·063 은 새로 두는 도우미 확인 (2)(스텁이 `""` 를 내 밖 문장을 못 담음)에서 먼저 `AssertionError` 가 난다. 061 은 렌더 전에 있는 `expectLegalClauseMessagesMatchUxdr()`(메시지 모듈 스텁이 빈 문자열)에서 `AssertionError` 가 난다. 지금도 그렇다. 061 은 도우미를 쓰지 않는 컴포넌트 TC 라 새 도우미 확인이 red 를 만들지 않는다. 이 차이를 PR 본문 사유 표에 적고 061 의 red 를 새 판정이 만든다고 쓰지 않는다.
-- A6: 도우미 확인과 분류 단언은 진짜 페이지 판정보다 앞에 둔다. 그중 렌더가 필요 없는 확인은 문구 상수 확인보다도 앞에 둔다. 그래야 스텁 위에서 새 확인이 자기 힘으로 red 를 낸다.
-- A7: V5 의 변경 경로 확인(`git diff --name-only origin/epic/open-to-unlock...HEAD`)은 이 브랜치가 머지 전인 TASK-0a-r3 위에서 잘렸으므로 TASK-0a 의 `apps/web/**` 변경이 함께 잡힌다. 워커는 `git diff --name-only origin/feat/open-to-unlock-TASK-0a-r3...HEAD` 로 범위를 확인해 PR 본문에 적는다. TASK-0a 머지로 PR base 가 바뀌면 epic 기준으로 다시 확인한다.
+- A1: 정본은 TASK-0b 명세(2026-10-22 판)와 `context/TASK-0b.md`(테스트 계획 sha256 `bd2e92ec…` 사본)다. TC 번호·`verifies`·`oracle`·`baseline` 은 바뀌지 않았고 `authors` 55개도 그대로다. 코드 판정이 바뀐 자동 TC 는 TC-061·062 둘이다.
+- A2: QA 역할이라 `apps/web` 의 실제 구현을 읽지 않았다. 입력은 테스트 계획·`context/TASK-0a.md` 시그니처·brief.md 5.9·기존 인수 테스트 파일뿐이다. 읽은 `integration_test/.../support/ux-copy.ts` 는 기존 인수 지원 파일이다. 쓰기는 `test/acceptance/open-to-unlock/**` 와 이 문서다. `apps/web/**`·`packages/**`·`scripts/**`·CI·`vitest.config.ts`·`integration_test/acceptance/open-to-unlock/support/**` 는 고치지 않는다.
+- A3: 스텁 시그니처는 `PREVIOUS_VERSIONS_UX_KEY`·`currentVersionBodyText(root): string`(스텁은 `""`)·`OpenStepClauseSentence`·`OPEN_STEP_LEGAL_CLAUSE_MESSAGES_KO` 다. 스텁 메시지 모듈은 확정 문장이 아닌 값을 내고 스텁 페이지에는 `refund_clause_withdrawal_limit` 요소가 없다.
+- A4: 확정 문장은 brief.md 5.9 와 `context/TASK-0b.md` TC-061 전제의 글자가 같다. 상수 한 곳은 `support/legal-sentences.ts` 다. 괄호 조각은 그 상수에서 잘라 쓰고 글자로 다시 적지 않는다. 예외는 판정 정규식 `/다\.\s*\(전자상거래법/` 한 줄이다. 계획 원문 글자라 정규식 리터럴로 적으며 V5 의 `rg` 결과에 같이 나온다.
+- A5: red-first 순서. TC-061 은 새 상수 확인이 통과하고 `expectLegalClauseMessagesMatchConfirmed` 에서 `AssertionError` 로 red 다. TC-062 는 맨 앞 `expectParenthesisControls()`(상수와 손으로 짠 조각만 써서 통과)를 지나 `expectCurrentVersionHelper()` (2) 에서 `AssertionError` 로 red 다. 둘 다 import 오류·skip·예외가 아니다. TC-063 은 도우미 확인 (2) 에서 같은 사유로 red 다. TC-060 은 건드리지 않고 이미 같은 사유로 red 다.
+- A6: 기준 커밋은 `origin/epic/open-to-unlock`(7bfba86)이다. 2026-10-21 판의 실패 21건 수치는 낡았다. 워커가 batch 1 시작 전에 기준 커밋에서 `corepack pnpm test test/acceptance integration_test/acceptance` 를 한 번 돌려 TC 별 결과(기준)를 PR 본문 표에 먼저 적는다.
+- A7: V5 의 `git diff --name-only origin/epic/open-to-unlock...HEAD` 는 이 브랜치가 그 위에서 잘렸으므로 그대로 쓴다.
 - A8: 새 화면·뷰가 없다. UI 명세 표도 없다(테스트만).
 
 ## 2. 영향 파일
 
 | 파일 | 변경 종류 | 사유 | 출처 |
 |---|---|---|---|
-| `test/acceptance/open-to-unlock/refund-policy-page.test.tsx` | 수정 | TC-060·062 를 지금 판 본문 규칙·접힘 자리 확인·대조로 고친다. 이름 문자열 앞머리 ID 는 그대로 | read |
-| `test/acceptance/open-to-unlock/legal-clause-sentence.test.tsx` | 수정 | TC-061 의 때 문장 판정을 새 패턴·분류 단언으로 고친다 | read |
-| `test/acceptance/open-to-unlock/terms-page.test.tsx` | 수정 | TC-063 을 062 와 같은 규칙에 `h3` "유료 콘텐츠"·접힘 안 "168시간" 대조를 더해 고친다 | read |
-| `test/acceptance/open-to-unlock/support/legal-sentences.ts` | 신규 | 새 `LEGAL_TIMING_PATTERNS`·`TIME_MARKER_PATTERNS`와 때 문장 판정·분류 단언을 둔다. 061·062·063 이 쓴다. 앱 모듈을 import 하지 않아 061 이 페이지 모듈을 끌고 오지 않는다 | read |
-| `test/acceptance/open-to-unlock/support/current-version.ts` | 신규 | 도우미 확인 셋·접힘 자리 확인·접힘 뗀 복제·덧붙이기 대조 러너·지금 판 판정 함수를 둔다. 스텁 모듈의 `PREVIOUS_VERSIONS_UX_KEY`·`currentVersionBodyText` 를 import 한다. 060·062·063 이 쓴다 | read |
+| `test/acceptance/open-to-unlock/support/legal-sentences.ts` | 수정 | 확정 문장 상수·괄호 조각·확정 문장 기준 메시지 견주기 도우미를 더하고 분류 단언 67줄의 `UXDR_0004.refundClauseWithdrawalLimit` 를 새 상수로 바꾼다 | read |
+| `test/acceptance/open-to-unlock/legal-clause-sentence.test.tsx` | 수정 | TC-061 의 기대값 출처를 새 상수로 바꾸고 괄호 끝 꼴과 `as="p"` 요소 텍스트 관측을 더한다 | read |
+| `test/acceptance/open-to-unlock/support/current-version.ts` | 수정 | 괄호 판정 함수·대조 (마)·손으로 짠 대조군 단언을 더한다 | read |
+| `test/acceptance/open-to-unlock/refund-policy-page.test.tsx` | 수정 | TC-062 에 대조군 단언·괄호 판정·렌더 결과 대조 (마)를 더하고 122줄 기대값을 새 상수로 바꾸며 도우미 호출을 교체한다 | read |
+| `test/acceptance/open-to-unlock/terms-page.test.tsx` | 수정 | TC-063 의 도우미 호출 교체와 대조 이름 (가)~(라) 맞춤만 한다 | read |
 
-**손대지 말 것**: 명세 2절 "명시적 제외"와 "건드리면 회귀 나는 것"을 이어받는다.
+다섯 경로 모두 Read 로 실재를 확인했다. 새 파일은 없다.
 
-- 관측이 바뀌지 않은 TC 51개의 본문과 이 PR 대상이 아닌 테스트 파일.
-- `test/acceptance/open-to-unlock/support/shared.ts`·`support/widget-shared.ts`. 새 모듈은 `widget-shared.ts` 에서 다시 내보내지 않는다. `widget-shared.ts` 가 `phrases.ts` 의 옛 `LEGAL_TIMING_PATTERNS` 를 `export *` 로 내보내므로 같은 이름을 더 내보내면 충돌한다. 새 모듈은 시험 파일이 직접 import 한다.
-- `integration_test/acceptance/open-to-unlock/support/**`(TASK-0d 소유). `legal-checks.ts`·`phrases.ts`·`ux-registry.ts`와 `support-phrases.test.ts`·`support-ux-registry.test.ts` 를 포함한다. 고친 TC 가 `legal-checks.ts` 도우미 일부를 더 부르지 않아 쓰는 곳이 없어지는 일은 Notes 에 적는다.
-- `apps/web/**`·`packages/**`·`scripts/**`·CI·`vitest.config.ts`. 스텁 `refund-policy-page.tsx` 도 읽기만 한다.
-- `.planning/epics/open-to-unlock/impl/` 의 다른 task 구현 문서(2026-10-14 `scope_violation` 사유).
+**손대지 말 것**: task 2절 「명시적 제외」와 「건드리면 회귀 나는 것」을 이어받는다.
+
+- 관측이 바뀌지 않은 TC(060 포함)의 본문. 060 은 `refund-policy-page.test.tsx` 같은 파일 안이지만 그 블록을 건드리지 않는다.
+- `support/widget-shared.ts`·`support/shared.ts`. `widget-shared.ts` 가 `export *` 로 내보내는 이름과 겹치지 않게 새 이름(`expectLegalClauseMessagesMatchConfirmed`·`CONFIRMED_REFUND_WITHDRAWAL_LIMIT` 등)을 쓴다.
+- `integration_test/acceptance/open-to-unlock/support/**`(TASK-0d 소유). 위 미결 사안.
+- `apps/web/**`·`packages/**`·`scripts/**`·CI·`vitest.config.ts`. 다른 task 의 구현 문서(`.planning/epics/open-to-unlock/impl/TASK-*.md`)와 Product 저장소 경로.
+- TC-063 에 괄호 판정과 대조 (마)를 더하지 않는다(테스트 계획 N절 24).
 
 ## 3. Commit 로드맵
 
-`corepack pnpm test test/acceptance integration_test/acceptance` 는 고친 TC 가 TASK-7 전까지 red 라 종료 코드가 1 이다. batch 마다 기대는 같다. red 는 A4 의 21건과 같은 집합이고 고친 넷의 실패 사유는 assertion 이며 수집·import 오류 0건 skip 0건이다. `gate_verify.sh` 는 인수 테스트를 빼고 돌리므로 batch 마다 green 이어야 한다.
+`corepack pnpm test test/acceptance integration_test/acceptance` 는 고친 TC 가 TASK-7 전까지 red 라 종료 코드가 1 이다. batch 마다 기대는 같다. 고친 TC 의 실패 사유는 모두 assertion 이고 수집·import 오류 0건 skip 0건이다. 기준(A6)에서 green 이던 TC 는 green 을 유지한다. `gate_verify.sh` 는 인수 테스트를 빼고 돌리므로 batch 마다 green 이어야 한다.
 
 | Batch | 제목 | 포함 파일 | 검증 |
 |---|---|---|---|
-| 1 | 때 문장 판정 도구를 두고 TC-061 을 고친다 | `test/acceptance/open-to-unlock/support/legal-sentences.ts`(신규) `test/acceptance/open-to-unlock/legal-clause-sentence.test.tsx` | `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base origin/feat/open-to-unlock-TASK-0a-r3` 와 `corepack pnpm test test/acceptance integration_test/acceptance`(061 이 assertion 으로 red 이고 나머지는 기준과 같다) |
-| 2 | 지금 판 본문 도우미 확인·접힘 자리 확인을 두고 TC-060 을 고친다 | `test/acceptance/open-to-unlock/support/current-version.ts`(신규) `test/acceptance/open-to-unlock/refund-policy-page.test.tsx`(060 블록) | 같은 두 명령. 060 이 도우미 확인 (2) 의 assertion 으로 red |
-| 3 | 대조 러너·지금 판 판정 함수를 더하고 TC-062 를 고친다 | `test/acceptance/open-to-unlock/support/current-version.ts` `test/acceptance/open-to-unlock/refund-policy-page.test.tsx`(062 블록) | 같은 두 명령. 062 가 assertion 으로 red |
-| 4 | TC-063 을 고치고 V3 대조 표를 만든다 | `test/acceptance/open-to-unlock/terms-page.test.tsx` | 같은 두 명령. 063 이 assertion 으로 red. 이어 V3 탐침(아래 batch 4 지침)을 돌려 표를 얻고 탐침 파일을 지운다 |
+| 1 | 확정 문장 상수를 한 곳에 두고 TC-061 에 값과 괄호 끝 꼴 관측을 더한다 | `test/acceptance/open-to-unlock/support/legal-sentences.ts` `test/acceptance/open-to-unlock/legal-clause-sentence.test.tsx` | `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base origin/epic/open-to-unlock` 와 `corepack pnpm test test/acceptance integration_test/acceptance`(061 이 메시지 견주기 `AssertionError` 로 red 이고 나머지는 기준과 같음) |
+| 2 | 괄호 판정과 대조 (마)를 더하고 TC-062 를 고친다 | `test/acceptance/open-to-unlock/support/current-version.ts` `test/acceptance/open-to-unlock/refund-policy-page.test.tsx` | 같은 두 명령. 062 가 도우미 확인 (2) `AssertionError` 로 red 이고 stdout 에 대조군 표가 찍힌다 |
+| 3 | TC-063 의 도우미 호출을 교체하고 대조 이름을 (가)~(라)로 맞춘다 | `test/acceptance/open-to-unlock/terms-page.test.tsx` | 같은 두 명령. 063 이 도우미 확인 (2) `AssertionError` 로 red 이고 괄호 판정과 대조 (마)가 063 안에 없다 |
 
-### Batch 1 지침 (`support/legal-sentences.ts`, `legal-clause-sentence.test.tsx`)
+batch 1·2 는 결함 종류 「판정 순서」(대조가 판정보다 먼저 돎)를 새로 쓰므로 고친 TC 파일이 포함 파일에 있다. 새 테스트 파일은 없고 고친 TC 가 그 테스트다.
 
-`legal-sentences.ts`(앱 모듈 import 없음 / 정규식에 플래그 없음):
+### Batch 1 지침 (`support/legal-sentences.ts`·`legal-clause-sentence.test.tsx`)
 
-- `LEGAL_TIMING_PATTERNS = [/제공이 시작/, /단순 변심[^.]*청약철회[^.]*제한/, /단순 변심[^.]*청약철회[^.]*할 수 없/]`.
-- `TIME_MARKER_PATTERNS = [/때(?!문)/, /뒤/, /후/, /즉시/, /동시에/, /순간/, /(끝나|되|하|누르)면/]`(원문 일곱 패턴).
-- `isTimingSentence(piece)`: 두 패턴 집합에 각각 하나 이상 맞을 때만 참.
-- `timingSentencesIn(pieces)`: 참인 조각을 순서대로 거른다(중복 유지).
-- `timingFailuresIn(pieces)`: `timingSentencesIn` 결과 중 「열어보기」 를 담지 않은 조각이나 `PAYMENT_TIMING_PATTERNS` 에도 맞는 조각을 돌려준다. `PAYMENT_TIMING_PATTERNS` 는 기존 지원 모듈 `./shared` 에서 받는다.
-- `sentencesOfText(text)`: 마침표 뒤(`(?<=\.)`)에서 나눠 앞뒤 공백을 떼고 빈 조각을 버린다. DOM 이 필요 없다.
-- `expectTimingClassification()` 은 다음을 단언한다. 단언 메시지에 어느 문장이 틀렸는지 넣는다.
-  - 때 문장이다: `AC_RETIRED_LEGAL_SENTENCES` 의 `[1]`·`[2]`·`[4]`, `UXDR_0004.refundClauseOpenTiming` 을 나눈 둘째 조각, `UXDR_0004.refundClauseWithdrawalLimit`, `UXDR_0004.termsClauseWithdrawalLimit`, `UXDR_0002.termsClauseOpenStart`(이상 일곱) 그리고 "결제 후에는 단순 변심에 의한 청약철회가 제한됩니다."(대조 (다) 용 여덟째).
-  - 때 문장이 아니다: "청약철회가 제한되는 경우", "리포트가 열리는 때", "제7조(청약철회가 제한되는 경우)", "디지털 콘텐츠 제공이 시작된 경우에는 관계 법령에 따릅니다."
+`legal-sentences.ts` 에 더한다.
+
+- `CONFIRMED_REFUND_WITHDRAWAL_LIMIT`: 확정 문장 전체를 글자로 한 번만 적은 상수다. `test/acceptance` 의 유일한 정본이다.
+- `CITATION_TAIL`·`CITATION_PAREN`: 상수에서 `"(전자상거래법"` 위치부터 끝까지 자른 값(마침표 포함)과 마침표를 뺀 괄호 값이다. 글자로 다시 적지 않는다.
+- `confirmedClauseMessages()`: `UXDR_0004` 를 펼치고 `refundClauseWithdrawalLimit` 칸만 `CONFIRMED_REFUND_WITHDRAWAL_LIMIT` 로 덮은 객체를 돌려준다. 다른 네 칸은 기존 `UXDR_0004` 값 그대로다.
+- `expectLegalClauseMessagesMatchConfirmed()`: `ux-copy.ts` 97~101줄과 같은 네 줄을 `confirmedClauseMessages()` 기준으로 쓴다. `OPEN_STEP_LEGAL_CLAUSE_MESSAGES_KO` 와 `getOpenStepLegalClauseMessages('ko')`·`('xx')` 가 같고 `OPEN_STEP_RETIRED_LEGAL_SENTENCES_KO` 가 `AC_RETIRED_LEGAL_SENTENCES` 와 같다. 이 모듈은 페이지 모듈을 import 하지 않는다.
+- `expectConfirmedSentenceShape()`: 상수만으로 단언한다. 끝이 `CITATION_TAIL` 이고 `/\.\s*\(/`·`/\.\s*\.$/` 가 맞지 않으며 마침표가 하나뿐이다. 상수가 비거나 괄호가 밀려 거짓 통과하는 일을 막는 대조군이다.
+- `expectTimingClassification()` 67줄의 `UXDR_0004.refundClauseWithdrawalLimit` 를 `CONFIRMED_REFUND_WITHDRAWAL_LIMIT` 로 바꾼다. 확정 문장은 여전히 때 문장이어야 한다.
 
 `legal-clause-sentence.test.tsx`(TC-061):
 
-- 머리에서 `expectTimingClassification()` 을 먼저 부른다. `widget-shared` 에서 `LEGAL_TIMING_PATTERNS`·`sentencesMatching` 을 더 받지 않는다(이름 충돌 방지). 새 모듈에서 받는다.
-- 기존 레지스트리·문구 상수 확인은 그대로 둔다. `expectLegalClauseMessagesMatchUxdr` 가 `OPEN_STEP_RETIRED_LEGAL_SENTENCES_KO` 와 AC 다섯 문장의 순서 일치와 `getOpenStepLegalClauseMessages('ko'/'xx')` 일치도 본다.
-- 여덟 렌더(네 element × 기본·`as="p"`)의 Key 요소 하나·텍스트 일치·태그·옛 문장 부분 문자열 없음·`PAYMENT_TIMING_PATTERNS` 불일치는 그대로다.
-- 때 문장 판정을 고친다. `as="p"` 네 렌더에서 `splitLegalSentences(node)` 조각 중 `timingSentencesIn` 이 고른 것이 정확히 셋이다. 순서대로 `refundClauseOpenTiming` 둘째 문장·`refundClauseWithdrawalLimit`·`termsClauseWithdrawalLimit` 와 같고 셋 모두 「열어보기」 를 담는다. 기존 `toBeGreaterThan(0)` 은 정확히 셋 단언으로 바꾼다.
+- 머리 순서: `expectTimingClassification()` → `expectConfirmedSentenceShape()` → 기존 레지스트리 확인 → `expectLegalClauseMessagesMatchConfirmed()`(기존 `expectLegalClauseMessagesMatchUxdr` 호출을 교체) → 기존 `refundWindowPhrase` 168 확인 → 여덟 렌더.
+- `as="p"` 로 렌더한 `refund_clause_withdrawal_limit` 요소에 관측을 더한다. 텍스트가 `CITATION_TAIL` 로 끝나고 `CITATION_PAREN` 을 담는다(괄호가 Key 요소 글 안에 든다). 기본 렌더(`span`)도 같은 텍스트다.
+- 기대 문장 출처: 74줄 `UXDR_0004[field]` 는 `confirmedClauseMessages()[field]` 로 바꾸고 97줄은 `CONFIRMED_REFUND_WITHDRAWAL_LIMIT` 로 바꾼다. 때 문장 정확히 셋 단언은 그대로다.
+- 이름 문자열 앞머리 `TC-open-to-unlock-061` 은 그대로다.
 
-### Batch 2 지침 (`support/current-version.ts` 1부, TC-060)
+### Batch 2 지침 (`support/current-version.ts`·`refund-policy-page.test.tsx`)
 
-`current-version.ts` 에 둔다. 스텁 모듈 `@/components/open-step/refund-policy-page` 의 `PREVIOUS_VERSIONS_UX_KEY`·`currentVersionBodyText` 를 import 한다. 이 모듈을 쓰는 시험 파일은 `next/headers` 대체와 시간 제한을 이미 갖고 있다.
+`current-version.ts` 에 더한다. 앱 import 는 지금 그대로다.
 
-- `PREVIOUS_VERSIONS_REGISTRY_KEYS`: `uxkey:ux.open_to_unlock.03.previous_versions` 와 `uxkey:ux.open_to_unlock.03.previous_versions_label` 두 문자열 상수다. brief.md 5.3 에서 옮긴다. TASK-0d 판 `UX_KEY_REGISTRY` 에는 이 둘이 없다. `PREVIOUS_VERSIONS_LABEL_KEY` 는 `uxkey:` 를 뗀 값이다.
-- `expectCurrentVersionHelper()` 는 계획 1절 도우미 확인 셋을 `AssertionError` 로 단언한다.
-  - (1) `PREVIOUS_VERSIONS_UX_KEY` 가 첫 레지스트리 문자열에서 `uxkey:` 를 뗀 값과 같다. 이것이 V5 의 레지스트리 Key 대조 단언이다.
-  - (2) 손으로 만든 조각(루트 `div` 안에 접힘 Key `div` 와 그 안의 `AC_RETIRED_LEGAL_SENTENCES[0]`, 밖에 다른 문장 `p`)에서 `currentVersionBodyText(조각)` 결과가 밖 문장을 담고 안 문장을 담지 않는다. 호출 뒤 조각 `textContent` 는 호출 전과 같다.
-  - (3) 접힘 Key 요소가 없는 조각에서 결과가 조각 `textContent` 전체와 같다.
-  - 메시지로 어느 확인이 틀렸는지 구분한다.
-- `expectPreviousVersionsPlacement(container)` 는 `data-ux-key` 가 접힘 Key 인 요소를 센다. 0개나 1개가 아니면 실패한다. 1개면 `previous_versions_label` Key 요소가 정확히 1개다. 접힘 안에 Key 가 `ux.open_to_unlock.03.` 로 시작해 `open_terms`·`clause_`·`refund_clause_`·`terms_clause_` 로 이어지는 요소가 없다. 그런 Key 요소는 모두 문서 순서에서 접힘 요소보다 앞이다(`follows(키 요소, 접힘)`). 0개면 `console.log` 로 "접힘 Key 요소 0개: 페이지 전체를 지금 판 본문으로 본다" 한 줄을 낸다. 접힘 요소 수를 돌려준다.
-- `cloneWithoutFold(root)`: 깊은 복제에서 접힘 Key 요소를 모두 떼어 돌려준다. `title`·`aria-label` 값 검사와 문장 나누기는 이 복제본만 본다(원문 "접힘 요소와 그 안을 뺀 요소만").
-- 덧붙이기 도구: `appendOutsideFold(clone, nodes)` 는 `clone.prepend(...nodes)`(container 첫 자식 앞)다. `appendInsideFold(clone, nodes)` 는 접힘 Key 요소가 있으면 그 안에 덧붙인다. 없으면 `clone` 끝에 `data-ux-key` 가 `PREVIOUS_VERSIONS_UX_KEY` 인 `div` 를 더해 그 안에 덧붙인다. 노드는 `clone.ownerDocument.createElement` 로 `p`·`h3` 를 만든다.
-- `count168(root, bodyTextOf)`: `bodyTextOf(root)` 에서 `/168\s*시간/g` 일치 수.
-- `contrast168(page, bodyTextOf)`: 깊은 복제 셋(덧붙이지 않은 것·접힘 밖에 덧붙인 것·접힘 안에 덧붙인 것)의 `count168` 으로 `{ outside, inside }` 증분을 돌려준다. 덧붙이는 `p` 는 "결제 확인 시각부터 168시간 안에 문의하면 환불합니다." 다.
-- `expectContrast168(page)`: `contrast168(page, currentVersionBodyText)` 의 `outside` 가 1 이상이고 `inside` 가 0 임을 단언한다.
-
-`refund-policy-page.test.tsx`(TC-060):
-
-- 순서: `expectCurrentVersionHelper()` → 기존 `expectUxKeysMatchRegistry()`·`expectTermsMessagesMatchUxdr()` → 렌더 → `expectPreviousVersionsPlacement(page)` → `expectContrast168(page)` → 판정.
-- 판정: `currentVersionBodyText(page)` 를 공백 한 칸으로 합친 글에서 약관 문장 1·2·3(`UXDR_0002.termsClauseOpenStart`·`termsClauseRefundWindow`·`termsClauseTocPreview`)이 글자 그대로 한 번씩 나온다. `/168\s*시간/` 이 맞지 않는다. `open_terms` Key 요소는 하나이고 기존 `textOutsideBefore` 로 `open_terms` 앞에 `open_terms` 밖 텍스트가 있다. 기존 `phrasesIn(page, [/168/])` 는 페이지 전체를 보므로 접힘 안 지난 판 글까지 잡는다. 지금 판 본문 글 판정으로 바꾼다.
-- `describe` 와 이름 문자열 앞머리 `TC-open-to-unlock-060` 은 그대로 둔다.
-
-### Batch 3 지침 (`support/current-version.ts` 2부, TC-062)
-
-`current-version.ts` 에 더한다.
-
-- `legalVerdictFailures(root, { bodyTextOf = currentVersionBodyText, check168 })` 는 문자열 배열을 돌려준다. 빈 배열이 통과다. 항목은 넷이다. 횟수로 세는 까닭은 증분 비교가 "이미 있는 같은 문장" 에 가려지지 않게 하려는 것이다.
-  - (a) `bodyTextOf(root)` 에서 `AC_RETIRED_LEGAL_SENTENCES` 다섯 문장이 나온 횟수만큼(공백을 한 칸으로 합친 글에서 센다).
-  - (b) `cloneWithoutFold(root)` 모든 요소의 `title`·`aria-label` 값에서 옛 다섯 문장이 나온 횟수만큼.
-  - (c) `check168` 이면 `bodyTextOf(root)` 의 `/168\s*시간/g` 일치 수만큼.
-  - (d) `splitLegalSentences(cloneWithoutFold(root))` 조각에 `timingFailuresIn` 을 적용한 결과(중복 유지).
-- `legalContrastDeltas(page, { variant, bodyTextOf = currentVersionBodyText })`: 대조마다 `page` 깊은 복제를 새로 만든다. `legalVerdictFailures(복제본)` 길이에서 덧붙이지 않은 복제본의 길이를 뺀 증분 `{ a, b, c, d }` 를 돌려준다. `variant` 는 `"refund"`(062) 나 `"terms"`(063)이다. `check168` 은 terms 일 때만 참이다. 덧붙이는 노드:
-  - (가) 접힘 밖: `p` 에 `AC_RETIRED_LEGAL_SENTENCES[0]`.
-  - (나) 접힘 안: 같은 `p`. terms 는 "결제 확인 시각부터 168시간 안에 문의하면 환불합니다." `p` 를 함께 넣는다.
-  - (다) 접힘 밖: `p` "결제 후에는 단순 변심에 의한 청약철회가 제한됩니다."
-  - (라) 접힘 밖: `h3` "청약철회가 제한되는 경우", `p` "제7조(청약철회가 제한되는 경우)", `h3` "리포트가 열리는 때", `p` "디지털 콘텐츠 제공이 시작된 경우에는 관계 법령에 따릅니다." terms 는 `h3` "유료 콘텐츠" 도 함께 넣는다.
-- `expectLegalContrasts(page, variant)`: 기본 `bodyTextOf` 로 `a >= 1`, `b === 0`, `c >= 1`, `d === 0` 을 단언한다. 메시지에 네 증분을 적는다. 판정보다 먼저 부른다.
+- `parenthesisFailures(root: Element): string[]`: 빈 배열이 통과다. 대상은 `registryKey("03","refund_clause_withdrawal_limit")` Key 요소(`findAllByKey`)다. 정규식에 플래그를 붙이지 않는다.
+  - (a) 요소 수가 1 이 아니면 실패 항목을 하나 쌓고 바로 돌려준다. 빈 입력이나 요소 없음이 거짓 통과하지 않게 맨 앞에 둔다.
+  - (b) 요소 텍스트가 `CITATION_TAIL` 로 끝나지 않는다.
+  - (c) 문서 순서에서 그 요소 밖 뒤로 처음 오는 비지 않은 텍스트 노드를 `createTreeWalker(SHOW_TEXT)` 로 찾는다. 요소 안 텍스트 노드는 건너뛴다. 앞 공백을 뗀 글이 `(` 나 `.` 로 시작한다. 뒤 노드가 없으면 통과다.
+  - (d) 가장 가까운 블록 요소(`p`·`li`·`dd`·`td`. 요소 자신이 `p` 면 `parentElement` 에서 `closest`)의 텍스트가 `/다\.\s*\(전자상거래법/` 에 맞는다. 블록을 못 찾으면 `parentElement` 의 텍스트를 쓴다.
+  - (e) 같은 블록 텍스트가 `/\)\.\s*\./` 에 맞는다.
+- `buildFragment(kind)`: 손으로 짠 `div` 루트 조각을 만든다.
+  - `correct`: `p` 안에 Key `span` 이 `CONFIRMED_REFUND_WITHDRAWAL_LIMIT` 전체를 담고 그 뒤에 텍스트 " 다음 문장입니다." 가 이어진다.
+  - `pr84`: `span` 이 상수에서 `CITATION_TAIL` 을 뗀 "…제한됩니다." 로 끝나고 그 뒤에 텍스트 노드 `CITATION_TAIL` 이 남는다.
+  - `empty`: 빈 `div`.
+  - `asP`: 부모 `div` 안에 Key 가 달린 `p` 자신이 상수 전체를 담고 다음 형제 `p` 가 다른 문장을 담는다.
+- `appendSiblingText(root, text)`: Key 요소 바로 뒤 형제 자리에 텍스트 노드를 넣는다. 요소가 없으면 `AssertionError` 를 던진다. 대조 (마)의 입력이 실재함을 단언하는 몫이다.
+- `parenthesisControlRows()`: 결과를 `{ label, failures, expected }` 행으로 돌려준다. 행은 아홉이다.
+  1. 올바른 조각은 통과.
+  2. PR #84 꼴 틀린 조각은 실패.
+  3. 올바른 조각에 대조 (마) 갈래 1(요소 바로 뒤에 `CITATION_TAIL` 텍스트 노드)은 실패.
+  4. 올바른 조각에 대조 (마) 갈래 2(요소 바로 뒤에 "." 텍스트 노드)는 실패.
+  5. 빈 입력(요소 없음)은 실패.
+  6. 올바른 조각에서 요소 바로 뒤에 공백 텍스트 노드만 더한 것은 통과(공백 건너뛰기가 거짓 실패를 내지 않는다).
+  7. `asP` 조각은 통과(요소가 `p` 일 때 부모에서 블록을 찾는 갈래).
+  8. `blockDotParen` 조각은 실패. 요소 글과 바로 뒤 글은 맞고 블록의 떨어진 자리에 "다. (전자상거래법…" 이 있어 (d) 만 잡는다.
+  9. `blockDoubleDot` 조각은 실패. 같은 꼴로 블록의 떨어진 자리에 "). ." 이 있어 (e) 만 잡는다. 8·9 는 리뷰 지적(두 정규식을 지워도 대조가 통과하는 구멍)으로 더했다.
+- `expectParenthesisControls()`: 아홉 행을 줄마다 `expect` 로 단언하고 `| 대조 | 판정 | 기대 |` 표를 `console.log` 로 낸다. V3 PR 표의 원천이다.
+- `expectRenderedContrastE(page: Element)`: 렌더 결과의 깊은 복제 둘에 `appendSiblingText` 로 갈래 1·2 를 넣고 `parenthesisFailures` 항목 수가 넣기 전보다 늘었음을 단언한다. 렌더 결과에 요소가 없으면 `appendSiblingText` 가 `AssertionError` 로 멈춘다.
 
 `refund-policy-page.test.tsx`(TC-062):
 
-- 순서: `expectCurrentVersionHelper()` → `expectTimingClassification()` → 기존 `expectUxKeysMatchRegistry()`·`expectLegalClauseMessagesMatchUxdr()` → 렌더 → `expectPreviousVersionsPlacement(page)` → `expectLegalContrasts(page, "refund")` → 판정.
-- 판정: `legalVerdictFailures(page, { check168: false })` 가 빈 배열이다. `refund_clause_open_timing`·`refund_clause_withdrawal_limit` 요소가 하나씩 있다. 텍스트는 `UXDR_0004` 값과 같다. 둘 다 `open_terms` 밖이고 문서 순서에서 앞이다. 각 요소 앞 마지막 조항 제목은 차례로 「리포트가 열리는 때」·「청약철회가 제한되는 경우」 다(기존 `lastHeadingBefore`). `terms_clause_*` Key 는 없다.
-- 기존 `retiredSentencesIn(withRetiredSentenceAppended(...))`·`timingSentenceFailures(...)`·`expectHoldSentencesNeutral()` 호출은 새 규칙으로 대체되므로 지운다.
+- 순서: `expectParenthesisControls()`(맨 앞이고 페이지 없이 돈다) → `expectCurrentVersionHelper()` → `expectTimingClassification()` → 기존 `expectUxKeysMatchRegistry()` → `expectLegalClauseMessagesMatchConfirmed()`(교체) → 렌더 → `expectPreviousVersionsPlacement(page)` → `expectLegalContrasts(page, "refund")` → `expectRenderedContrastE(page)` → 기존 `legalVerdictFailures` 빈 배열 판정 → 기존 요소·`open_terms` 앞뒤·조항 제목 단언 → 새로 `parenthesisFailures(page)` 가 빈 배열이다.
+- 122줄 기대 문장을 `CONFIRMED_REFUND_WITHDRAWAL_LIMIT` 로 바꾼다. `UXDR_0004.refundClauseOpenTiming` 은 그대로다.
+- 이름 문자열 앞머리 `TC-open-to-unlock-062` 은 그대로다.
 
-### Batch 4 지침 (TC-063, V3 탐침)
+### Batch 3 지침 (`terms-page.test.tsx`)
 
-`terms-page.test.tsx`(TC-063): 순서와 판정은 062 와 같다. `variant` 는 `"terms"` 이고 `check168` 은 참이다. `terms_clause_content_kind`·`terms_clause_withdrawal_limit` 이 하나씩 있고 텍스트가 `UXDR_0004` 값과 같다. 각 요소 앞 마지막 조항 제목은 「유료 콘텐츠」 다. `open_terms`·`open_terms_heading`·`clause_*`·`refund_clause_*` Key 는 없다(기존 목록 그대로).
-
-V3 탐침(PR 본문 표용이며 커밋하지 않는다):
-
-1. `test/acceptance/open-to-unlock/zz-probe-v3.test.tsx` 를 만든다. 파일 머리는 `refund-policy-page.test.tsx` 와 같은 jsdom pragma·`vi.mock("@/node_modules/next/headers.js", ...)`·시간 제한을 쓴다. 이름 문자열에 `TC-open-to-unlock-` 앞머리를 쓰지 않는다.
-2. 손으로 짠 같은 뜻의 함수 `handmade(root)` 를 시험 안에 둔다. 루트를 깊은 복제해 접힘 Key 요소를 떼고 남은 `textContent` 를 낸다.
-3. 환불 정책·이용약관 페이지를 렌더해 두 `bodyTextOf`(스텁 `currentVersionBodyText` 와 `handmade`)로 `contrast168`(060)·`legalContrastDeltas(refund)`(062)·`legalContrastDeltas(terms)`(063)을 돌린다. (가)~(라) 증분을 "실패(증분 1 이상)" 나 "통과(증분 0)" 로 적은 표를 `console.log` 로 낸다.
-4. 기대: `handmade` 줄은 060 에서 접힘 밖 실패 접힘 안 통과다. 062·063 에서는 (가) 실패 (나) 통과 (다) 실패 (라) 통과다. 스텁 줄은 (가) 와 060 접힘 밖의 증분이 0 이라 실패를 못 잡는다. 스텁의 빈 글이 거짓 통과를 낳는다는 증거이고 도우미 확인 (2) 를 판정 앞에 두는 까닭이다. (다)·(라) 는 판정이 지금 판 본문 글이 아니라 접힘 뗀 복제의 문장 나누기를 쓰므로 스텁 줄에서도 같은 결과여야 한다.
-5. `corepack pnpm test test/acceptance/open-to-unlock/zz-probe-v3.test.tsx` 로 돌려 출력 표를 PR 본문에 옮긴다.
-6. `git add test/acceptance/open-to-unlock/zz-probe-v3.test.tsx` 뒤 `git rm -f test/acceptance/open-to-unlock/zz-probe-v3.test.tsx` 로 작업트리와 인덱스에서 함께 지운다. 커밋 목록에 들어가지 않는다. 지운 뒤 `git status` 로 탐침이 남지 않았는지 본다.
+- 62줄 `expectLegalClauseMessagesMatchUxdr()` 를 `expectLegalClauseMessagesMatchConfirmed()` 로 바꾸고 32줄 import 를 맞춘다.
+- 대조 이름: 파일 안 대조 설명 주석에서 대조를 (가)~(라)로 부른다. 괄호 판정과 대조 (마)는 환불 정책 자리만의 결정이라 이 TC 에 없다고 한 줄 적는다. `expectLegalContrasts` 의 단언 메시지는 이미 (가)~(라)다.
+- 이 파일이 `parenthesis`·`expectRenderedContrastE`·`expectParenthesisControls` 를 import 하거나 부르지 않는다. 워커가 `rg "parenthesis|expectRenderedContrastE" test/acceptance/open-to-unlock/terms-page.test.tsx` 0건으로 확인한다.
 
 ## 4. 검증 매핑
 
+task V 문구를 그대로 옮긴 열이라 쉼표가 든 줄에 style-exempt 표시를 단다.
+
 | Task 검증 (Vn) | Batch | 게이트 | 시나리오 | 사람이 눈으로 확인할 것 |
 |---|---|---|---|---|
-| V1 | 4 | static | `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base origin/feat/open-to-unlock-TASK-0a-r3` 가 green 이다. TC-ID 55개 대조는 읽기 명령으로 ID 목록을 만들어 PR 본문에 싣는다. 이 PR 은 `it`/`test` 이름 앞머리 ID 를 바꾸지 않는다 | `rg -o --no-filename "TC-open-to-unlock-[0-9]{3}" test/acceptance/open-to-unlock integration_test/acceptance/open-to-unlock \| sort -u` 출력이 frontmatter `authors` 의 55개 ID 와 정확히 같다(빠짐 0, 남는 것 0). 각 ID 는 `it`/`test` 이름 문자열 앞머리에 있고 widget TC 는 `test/acceptance/`, integration TC 는 `integration_test/acceptance/` 에 있다(테스트 계획 2·3절 oracle 과 같다). |
-| V2 | 1 | widget | `corepack pnpm test test/acceptance integration_test/acceptance` 에서 TC-061 이 메시지 모듈 대조(`expectLegalClauseMessagesMatchUxdr`)의 `AssertionError` 로 red 다. 수집·import 오류 0건 skip 0건 | `corepack pnpm test test/acceptance integration_test/acceptance`(CIC-0002 명령)를 이 PR 브랜치에서 돌리면 모듈 import·수집·변환 오류가 0건이고 skip 이 0건이다. 고친 TC 넷(TC-open-to-unlock-060·061·062·063)은 모두 실패하고 실패 사유가 모두 assertion 실패(`AssertionError`·`expect` 불일치)다. |
-| V2 | 2 | widget | 같은 명령에서 TC-060 이 도우미 확인 (2) 의 `AssertionError`(스텁이 빈 글을 내 밖 문장을 못 담음)로 red 다 | 위 행과 같은 문구. |
-| V2 | 3 | widget | 같은 명령에서 TC-062 가 도우미 확인 (2) 의 `AssertionError` 로 red 다 | 위 행과 같은 문구. |
-| V2 | 4 | widget | 같은 명령에서 TC-063 이 도우미 확인 (2) 의 `AssertionError` 로 red 다. 넷 모두 assertion 실패이고 수집·import 오류 0건 skip 0건이다 | 위 행과 같은 문구. |
-| V2 | 4 | integration | 같은 명령에서 integration TC 파일은 이 PR 이 건드리지 않으므로 기준(A4)과 결과가 같다. 나머지 TC 는 기준에서 green 이면 이 PR 에서도 green 이고(유지 TC) 기준에서 red 거나 없던 TC 는 assertion 실패다. TC-058 만 `baseline: green` 이라 처음부터 green 이어도 된다. vitest 요약과 TC 별 결과(기준 커밋·이 PR)·사유 표를 PR 본문에 싣는다 | 나머지 TC 는 이 웨이브 기준 커밋에서 green 이고 이 PR 에서도 green 이면 유지 TC 이고 기준에서 red 거나 없던 것은 이 PR 에서 assertion 실패여야 한다. 처음부터 green 이어도 되는 새 TC 는 승인된 테스트 계획(S3 승인본 `context/TASK-0b.md` 2절)이 링크 줄에 `baseline: green` 을 단 TC 뿐이고 지금 판에서는 TC-open-to-unlock-058 하나다. 고친 TC 가 `baseline: green` 없이 스텁·지금 epic root 에서 통과하면 이 task 에서 예외로 풀지 않는다. 대조군 단언(도우미 확인 셋·분류 단언·대조 넷)으로 assertion 실패가 되게 고칠 수 없으면 그 TC 와 통과 까닭을 PR 본문에 적고 S3 테스트 계획을 고칠 상류 결함으로 돌려 이 task 를 blocked 로 둔다(INDEX N절 상류 확인 요청 9). vitest 요약과 TC 별 결과(기준 커밋·이 PR)·사유 표가 PR 본문에 있다. |
-| V3 | 2 | widget | TC-060 안에서 도우미 확인 셋·접힘 자리 확인·168시간 접힘 밖/안 대조(`expectContrast168`)가 판정보다 먼저 돈다. 탐침(batch 4)의 `handmade` 줄에서 접힘 밖 실패 접힘 안 통과가 나온다 | 고친 넷의 테스트 안에서 1절 도우미 확인 셋, 때 문장 분류 단언, TC-open-to-unlock-062·063 의 대조 넷, TC-open-to-unlock-060 의 접힘 밖·안 대조가 판정보다 먼저 돈다. 대조 넷과 접힘 대조는 `currentVersionBodyText` 를 손으로 짠 같은 뜻의 시험 안 함수(접힘 요소를 뗀 깊은 복제의 `textContent`)로 바꿔 돌렸을 때 (가)·(다) 는 실패, (나)·(라) 는 통과를 내는지 PR 본문 표에 적는다(스텁이 빈 글을 내 대조가 판정 함수의 거짓 통과를 못 잡는 일을 막는다). |
-| V3 | 3 | widget | TC-062 안에서 도우미 확인 셋·분류 단언·접힘 자리 확인·대조 넷(`expectLegalContrasts(page, "refund")`)이 판정보다 먼저 돈다 | 위 행과 같은 문구. |
-| V3 | 4 | widget | TC-061 머리의 분류 단언과 TC-063 의 도우미 확인 셋·분류 단언·대조 넷(`h3` "유료 콘텐츠"·접힘 안 "168시간" 포함)이 판정보다 먼저 돈다. 탐침 표(060·062·063 × 스텁·`handmade`)를 PR 본문에 싣고 탐침 파일을 `git add` 뒤 `git rm -f` 로 지운다 | 위 행과 같은 문구. |
-| V4 | 4 | static | `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base origin/feat/open-to-unlock-TASK-0a-r3` 가 설정된 게이트 다섯(`pnpm install --frozen-lockfile --prefer-offline`, `pnpm test --exclude '**/acceptance/**'`, `typecheck`, `lint`, `build`)을 이 순서로 돌려 green 이다. 두 번째 게이트는 `--exclude` 로 인수 테스트를 돌리지 않는다 | `corepack pnpm install --frozen-lockfile --prefer-offline`, `corepack pnpm test --exclude '**/acceptance/**'`, `corepack pnpm typecheck`, `corepack pnpm --filter @crossfate/web lint`, `corepack pnpm build` 가 이 순서로 모두 종료 코드 0 이고(CIC-0001 명령) 두 번째 명령의 실행 파일 목록(`--reporter=verbose`)에 `acceptance` 가 든 경로가 0개다. |
-| V5 | 2 | static | 레지스트리 문자열 두 개와 `PREVIOUS_VERSIONS_UX_KEY` 대조 단언(`expectCurrentVersionHelper` (1))이 `support/current-version.ts` 에 있고 060·062·063 이 부른다. 게이트 래퍼 결과 줄이 green 이다 | 고친 TC 파일에 `PREVIOUS_VERSIONS_UX_KEY` 와 레지스트리 Key 문자열 `uxkey:ux.open_to_unlock.03.previous_versions`·`uxkey:ux.open_to_unlock.03.previous_versions_label` 을 대조하는 단언이 있다(`rg -n "previous_versions" test/acceptance` 결과를 PR 본문에 싣는다). `git diff --name-only origin/epic/open-to-unlock...HEAD` 가 `test/acceptance/**`·`integration_test/acceptance/**` 와 이 task 의 구현 문서 `.planning/epics/open-to-unlock/impl/TASK-0b.md` 밖의 경로를 담지 않는다. |
-| V5 | 4 | static | 변경 경로 확인은 A7 대로 `git diff --name-only origin/feat/open-to-unlock-TASK-0a-r3...HEAD` 가 `test/acceptance/open-to-unlock/` 아래 다섯 파일(수정 셋 신규 둘)과 이 문서뿐이다. 탐침 파일은 없다 | 위 행과 같은 문구. |
+| V1 | 3 | static | `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base origin/epic/open-to-unlock` 가 green 이다. TC-ID 55개 대조는 `rg -o --no-filename "TC-open-to-unlock-[0-9]{3}" test/acceptance/open-to-unlock integration_test/acceptance/open-to-unlock \| sort -u` 로 목록을 만들어 frontmatter `authors` 와 견주고 PR 본문에 싣는다. 이 PR 은 `it` 이름 앞머리 ID 를 바꾸지 않는다 | `rg -o --no-filename "TC-open-to-unlock-[0-9]{3}" test/acceptance/open-to-unlock integration_test/acceptance/open-to-unlock \| sort -u` 출력이 frontmatter `authors` 의 55개 ID 와 정확히 같다(빠짐 0, 남는 것 0). 각 ID 는 `it`/`test` 이름 문자열 앞머리에 있고 widget TC 는 `test/acceptance/`, integration TC 는 `integration_test/acceptance/` 에 있다(테스트 계획 2·3절 oracle 과 같다). <!-- style-exempt: task V 원문 인용 --> |
+| V2 | 1 | widget | `corepack pnpm test test/acceptance integration_test/acceptance`(맨 명령)에서 TC-061 이 `expectLegalClauseMessagesMatchConfirmed` 의 `AssertionError` 로 red 다. 수집·import 오류 0건 skip 0건 | `corepack pnpm test test/acceptance integration_test/acceptance`(CIC-0002 명령)를 이 PR 브랜치에서 돌리면 모듈 import·수집·변환 오류가 0건이고 skip 이 0건이다. 고친 둘(TC-open-to-unlock-061·062)은 모두 실패하고 실패 사유가 모두 assertion 실패(`AssertionError`·`expect` 불일치)다. |
+| V2 | 2 | widget | 같은 명령에서 TC-062 가 도우미 확인 (2) `expected '' to contain '접힘 밖에 있는 다른 문장입니다.'` 의 `AssertionError` 로 red 다. 앞선 `expectParenthesisControls()` 는 통과한다 | 위 행과 같은 문구. |
+| V2 | 3 | widget | 같은 명령에서 TC-063 이 도우미 확인 (2) 의 `AssertionError` 로 red 다. 나머지 TC 는 기준(A6) 커밋에서 green 이면 이 PR 에서도 green 이다. 기준에서 red 거나 없던 TC(060 등)는 assertion 실패다. TC-058 만 `baseline: green` 이라 처음부터 green 이어도 된다. 고친 TC 가 `baseline: green` 없이 통과하면 예외로 풀지 않고 blocked 로 돌린다. vitest 요약과 TC 별 결과(기준·이 PR)와 사유 표를 PR 본문에 싣는다 | 나머지 TC 는 이 웨이브 기준 커밋에서 green 이고 이 PR 에서도 green 이면 유지 TC 이고, 기준에서 red 거나 없던 것(TASK-7 머지 전이라 TC-open-to-unlock-060·063 이 여기 든다)은 이 PR 에서 assertion 실패여야 한다. 처음부터 green 이어도 되는 TC 는 승인된 테스트 계획(S3 승인본, `context/TASK-0b.md` 2절)이 링크 줄에 `baseline: green` 을 단 TC 뿐이고 지금 판에서는 TC-open-to-unlock-058 하나다. 고친 TC 가 `baseline: green` 없이 스텁·지금 epic root 에서 통과하면 이 task 에서 예외로 풀지 않는다. 대조군 단언으로 assertion 실패가 되게 고칠 수 없으면 그 TC 와 통과 까닭을 PR 본문에 적고 S3 테스트 계획을 고칠 상류 결함으로 돌려 이 task 를 blocked 로 둔다(INDEX N절 상류 확인 요청 9). vitest 요약과 TC 별 결과(기준 커밋·이 PR)·사유 표가 PR 본문에 있다. <!-- style-exempt: task V 원문 인용 --> |
+| V3 | 2 | widget | TC-062 맨 앞 `expectParenthesisControls()` 가 올바른 조각(통과)·PR #84 꼴 조각(실패)·올바른 조각에 대조 (마) 갈래 1·2(둘 다 실패)·빈 입력(실패)에 판정을 돌려 단언하고 표를 `console.log` 로 낸다. 렌더 결과에는 `expectRenderedContrastE` 가 (마) 두 갈래를 최종 괄호 판정보다 먼저 돌린다. vitest 출력의 표를 PR 본문에 옮긴다 | TC-open-to-unlock-062 테스트 안에서 대조 (마) 두 갈래가 괄호 판정보다 먼저 돈다. 스텁 렌더에는 `refund_clause_withdrawal_limit` 요소가 없을 수 있으므로, 손으로 짠 같은 뜻의 올바른 조각(`p` 안에 Key `ux.open_to_unlock.03.refund_clause_withdrawal_limit` 인 `span` 이 확정 문장 전체를 담고 그 뒤에 다른 문장이 오는 꼴)과 PR #84 꼴의 틀린 조각(`span` 이 "…제한됩니다." 로 끝나고 뒤에 "(전자상거래법 제17조 제2항 제5호)." 텍스트 노드가 남은 꼴)에 괄호 판정을 돌린 결과(올바른 조각 통과, 틀린 조각 실패, 올바른 조각에 대조 (마) 두 갈래를 넣으면 둘 다 실패)를 PR 본문 표에 적는다. 판정 함수가 빈 입력이나 요소 없음에서 거짓 통과하지 않는지 보는 근거다. <!-- style-exempt: task V 원문 인용 --> |
+| V4 | 3 | static | `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base origin/epic/open-to-unlock` 가 설정된 게이트 다섯(`pnpm install --frozen-lockfile --prefer-offline`·`pnpm test --exclude '**/acceptance/**'`·`typecheck`·`lint`·`build`)을 이 순서로 돌려 green 이다. 두 번째 게이트가 인수 테스트를 돌리지 않는다. 래퍼 결과 줄을 PR 본문에 싣는다 | `corepack pnpm install --frozen-lockfile --prefer-offline`, `corepack pnpm test --exclude '**/acceptance/**'`, `corepack pnpm typecheck`, `corepack pnpm --filter @crossfate/web lint`, `corepack pnpm build` 가 이 순서로 모두 종료 코드 0 이고(CIC-0001 명령), 두 번째 명령의 실행 파일 목록(`--reporter=verbose`)에 `acceptance` 가 든 경로가 0개다. <!-- style-exempt: task V 원문 인용 --> |
+| V5 | 1 | static | `rg -n "전자상거래법\|refundClauseWithdrawalLimit" test/acceptance` 결과를 PR 본문에 싣는다. 확정 문장 글자가 `support/legal-sentences.ts` 한 곳에만 있고(정규식 리터럴 한 줄은 A4 대로 따로 센다) 옛 값 「…제한됩니다.」 로 끝나는 기대값이 0건이다 | 고친 TC 파일에 확정 문장 "열어보기를 눌러 리포트를 연 뒤에는 단순 변심에 의한 청약철회가 제한됩니다(전자상거래법 제17조 제2항 제5호)." 상수가 한 곳에만 있고 옛 값 "…제한됩니다." 로 끝나는 `refundClauseWithdrawalLimit` 기대값이 0건이다(`rg -n "전자상거래법\|refundClauseWithdrawalLimit" test/acceptance` 결과를 PR 본문에 싣는다). |
+| V5 | 3 | static | `git diff --name-only origin/epic/open-to-unlock...HEAD` 가 `test/acceptance/open-to-unlock/` 아래 다섯 파일과 이 문서뿐이다. `integration_test/acceptance/open-to-unlock/support/**` 가 없고 세션이 Product 저장소에 쓴 파일이 0개다 | `git diff --name-only origin/epic/open-to-unlock...HEAD` 가 `test/acceptance/**`·`integration_test/acceptance/**` 와 이 task 의 구현 문서 `.planning/epics/open-to-unlock/impl/TASK-0b.md` 밖의 경로를 담지 않고, 세션이 Product 저장소에 쓴 파일이 0개다. <!-- style-exempt: task V 원문 인용 --> |
 
 task 의 V 는 V1~V5 다섯이며 모두 배정했다(`out-of-scope` 없음).
 
 ## 5. 리스크·트레이드오프
 
-- 리스크: 스텁 위 red 의 사유가 TC 마다 다르다. 061 은 새 판정이 아니라 메시지 모듈 스텁에서 red 다. TASK-7 이 메시지를 채운 뒤에야 새 때 문장 판정에 닿는다. 대응: 061 의 분류 단언과 정확히 셋 단언은 앱 코드 없이 상수로 돈다. 그래서 TASK-7 전에도 때 문장 분류 자체는 굳어 있다. PR 본문 사유 표에 적는다.
-- 리스크: 증분 읽기가 최종 판정을 느슨하게 만들 수 있다. 대응: 대조(증분)와 최종 판정(절대값)을 분리한다. 최종 판정은 항상 `legalVerdictFailures(page)` 가 빈 배열이어야 한다.
-- 리스크: `currentVersionBodyText` 는 접힘이 없으면 `textContent` 전체를 내므로 TASK-7 이 Key 를 달지 않으면 `previous` 의 옛 문장 때문에 넷이 계속 red 다(`context/TASK-0b.md` 4절). 대응: 의도된 red 다. 접힘 자리 확인이 "0개" 한 줄을 출력해 원인을 보인다.
-- 리스크: 패턴 밖 표현(예: "제공이 개시")으로 때를 적은 문장은 자동 판정이 못 잡는다. 대응: TC-open-to-unlock-064 의 사람 확인이 받친다(계획 N절 23). 이 task 의 범위가 아니다.
-- 리스크: `splitLegalSentences` 는 마침표로 나누므로 가격 표기가 든 문장이 잘린다(기존 한계, `phrases.ts` 주석). 약관의 때 문장은 날짜와 기간을 적어 영향이 작다.
-- 리스크: `current-version.ts` 가 `@/components/open-step/refund-policy-page` 를 import 하므로 이 모듈을 쓰는 시험 파일은 `next/headers` 대체를 가져야 한다. 대응: 060·062·063 파일은 이미 대체를 갖고 있다. 061 파일은 쓰지 않도록 도구를 `legal-sentences.ts`(앱 import 없음)와 `current-version.ts` 로 갈랐다.
-- 리스크: 이름이 같은 두 `LEGAL_TIMING_PATTERNS`(`phrases.ts` 옛 판과 `legal-sentences.ts` 새 판)가 한 저장소에 공존해 잘못 import 할 수 있다. 대응: 고친 TC 세 파일이 `widget-shared` 에서 옛 상수를 받지 않게 하고 `legal-sentences.ts` 머리 주석에 옛 상수와 다른 판임을 적는다. 옛 상수는 `support-phrases.test.ts` 가 고정하므로 이 task 가 지울 수 없다.
-- 공용 심볼 fan-in: 이 task 가 export 를 바꾸는 앱·공용 심볼은 없다. 새 export 는 `test/acceptance/open-to-unlock/support/` 의 신규 모듈 둘뿐이고 쓰는 곳은 고친 TC 세 파일이다(caller 3). graphify skip 사유: 변경이 테스트 파일과 신규 지원 모듈뿐이고 worktree 에서 graphify MCP 가 막혀 있다. 탐색은 단일 파일 Read 로 했다.
-- 트레이드오프: 대조 러너가 `bodyTextOf` 를 주입받게 해 탐침이 손으로 짠 함수를 끼울 수 있다. 시험 도구에 주입 지점이 하나 늘지만 V3 의 "함수를 바꿔 돌려 본다" 요구를 만족시키는 가장 작은 모양이다.
+- 리스크: 괄호 판정의 「가장 가까운 블록 요소」가 TASK-7 의 문단 구조에 걸려 있다. 요소가 `span` 이고 `p` 안이면 그 `p` 를 본다. `p` 자신이면 부모를 본다. 부모가 페이지 전체 `div` 면 블록 텍스트가 커져 `/\)\.\s*\./` 가 다른 곳의 우연한 일치를 잡을 수 있다. 대응: 블록을 못 찾을 때의 대체를 `parentElement` 로 두고 대조군 7번이 `p` 자신 갈래를 돌린다. 구현 뒤 거짓 실패가 나면 TASK-7 이 문단 구조를 맞추거나 S3 테스트 계획의 판정 범위를 고친다.
+- 리스크: 고친 TC 의 스텁 위 red 사유가 TC 마다 다르다. 061 은 메시지 견주기이고 062·063 은 도우미 확인 (2) 다. 새 괄호 판정이 스텁 위에서 자기 힘으로 red 를 만들지는 않는다. 대응: `expectParenthesisControls()` 를 062 맨 앞에 두어 판정 함수 자체를 스텁과 무관하게 검증한다. 렌더 쪽 새 단언은 도우미 확인 통과 뒤 요소 수 단언으로 assertion 이 된다. 이 차이를 PR 사유 표에 적는다.
+- 리스크: `UXDR_0004` 의 옛 값이 `integration_test` 지원 파일에 남는다(미결 사안). 대응: 새 도우미로 우회한다. 지원 파일이 고쳐지면 override 를 걷는다.
+- 리스크: 정규식 리터럴 `/다\.\s*\(전자상거래법/` 가 `test/acceptance` 에 법 조항 낱말을 한 번 더 둔다. V5 `rg` 가 두 줄을 내므로 PR 본문에 한 줄 설명을 단다.
+- 공용 심볼 fan-in: 앱·공용 export 를 바꾸지 않는다. 새 export 는 `support/legal-sentences.ts`·`support/current-version.ts` 의 시험 지원 심볼이고 쓰는 곳은 고친 TC 세 파일(061·062·063)이다(caller 3). 기존 `expectTimingClassification` 은 같은 파일들이 부르고 의미가 바뀌지 않는다. graphify skip 사유: 변경이 테스트 파일과 시험 지원 모듈뿐이고 worktree 에서 graphify MCP 가 막혀 있다. 탐색은 단일 파일 Read 와 파일별 Grep 으로 했다.
+- 트레이드오프: 확정 문장이 테스트 안 상수와 `integration_test` 지원 파일 두 곳에 있게 된다(새 값과 옛 값). V5 가 `test/acceptance` 안 한 곳을 요구하고 지원 파일이 범위 밖이라 이중을 받아들인다.
 
 ## 6. 자가검증 기록
 
@@ -202,15 +180,15 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
-| 1 | V2 부분 충족 · widget `test/acceptance/open-to-unlock/legal-clause-sentence.test.tsx`: TC-061 이 `expectLegalClauseMessagesMatchUxdr` 의 AssertionError 로 red(스텁 메시지 모듈이 빈 문자열). 새 분류 단언은 그 앞에서 통과함. 수집·import 오류 0, skip 0. V4 는 이 batch 래퍼 실행이 `GATE_VERIFY_RESULT=green checks=5` (static) | skip: 앱 export 변경 없음. 새 export 는 `support/legal-sentences.ts` 의 시험 지원 심볼뿐(caller 1: TC-061). worktree 에서 graphify MCP 가 막혀 있음 | 분류 단언을 변이로 확인함: `TIME_MARKER_PATTERNS` 에서 `/후/` 를 빼면 `expectTimingClassification` 이 "때 문장이어야 한다: 결제 후 단순 변심 청약철회 제한 문장" 으로 실패. 원복 후 통과. (`LEGAL_TIMING_PATTERNS` 둘째를 옛 `/청약철회[^.]*제한/` 로 바꾸는 변이는 때 표현이 없는 제목이라 분류가 그대로여서 안 잡힘. 제목을 거르는 몫은 두 패턴 교집합이라 이 변이는 정상) | 테스트: test/acceptance/open-to-unlock/legal-clause-sentence.test.tsx ← V2 — 케이스 1개 / 경계값 0·단위 변환 0·판정 순서 1·null 빈값 0·화면 동작 0<br>테스트 이름: 제목 1개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 1개 = 케이스 1개, 모두 V·결함 종류 대응<br>주석 문체: 직역·의인화·자리 0건 |
-| 2 | V2 부분 충족 · widget `test/acceptance/open-to-unlock/refund-policy-page.test.tsx`: TC-060 이 `expectCurrentVersionHelper` 도우미 확인 (2) "접힘 밖 문장을 담아야 한다" 의 AssertionError 로 red(스텁이 빈 글). 수집·import 오류 0, skip 0. V3(060) 부분 충족 · widget 같은 파일: 도우미 확인 셋·접힘 자리 확인·`expectContrast168` 이 판정보다 앞에 놓임. 접힘 밖 실패 접힘 안 통과를 `handmade` 로 바꿔 돌리는 표는 batch 4 탐침에서 낸다(미실행). V5 충족 · static: `expectCurrentVersionHelper` (1) 이 `PREVIOUS_VERSIONS_UX_KEY` 와 `uxkey:ux.open_to_unlock.03.previous_versions` 를 대조함(`support/current-version.ts`). V4 는 이 batch 래퍼 `GATE_VERIFY_RESULT=green checks=5` | skip: 앱 export 변경 없음. 새 export 는 `support/current-version.ts` 의 시험 지원 심볼뿐(caller 1: TC-060, batch 3 에서 062 추가). worktree 에서 graphify MCP 가 막혀 있음 | 도우미 확인 (2) 를 스텁 위에서 돌려 `expected '' to contain '접힘 밖에 있는 다른 문장입니다.'` 로 실패함(스텁이 빈 글을 내는 거짓 통과를 막는 판별자) | 테스트: test/acceptance/open-to-unlock/refund-policy-page.test.tsx ← V2·V3·V5 — 케이스 1개(060 블록) / 경계값 0·단위 변환 0·판정 순서 1·null 빈값 0·화면 동작 0<br>테스트 이름: 제목 1개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 1개 = 케이스 1개, 모두 V·결함 종류 대응<br>주석 문체: 직역·의인화·자리 0건 |
-| 3 | V2 부분 충족 · widget `test/acceptance/open-to-unlock/refund-policy-page.test.tsx`: TC-062 가 도우미 확인 (2) 의 AssertionError 로 red(`expected '' to contain '접힘 밖에 있는 다른 문장입니다.'`). 수집·import 오류 0, skip 0. V3(062) 부분 충족 · widget 같은 파일: 도우미 확인 셋·분류 단언·접힘 자리 확인·`expectLegalContrasts(page, "refund")` 가 판정보다 앞에 놓임. 대조 넷을 `currentVersionBodyText` 대신 손으로 짠 함수로 바꿔 돌린 결과는 임시 탐침으로 확인함: (가) 실패(증분 1) (나) 통과(증분 0) (다) 실패(증분 1) (라) 통과(증분 0). 스텁 줄은 (가) 증분 0(거짓 통과)이라 도우미 확인을 앞에 둠. 최종 표는 batch 4. V4 는 이 batch 래퍼 `GATE_VERIFY_RESULT=green checks=5` (static) | skip: 앱 export 변경 없음. 새 export 는 `support/current-version.ts` 의 시험 지원 심볼뿐(caller 1: TC-062, batch 4 에서 063 추가). worktree 에서 graphify MCP 가 막혀 있음 | 도우미 확인 (2) 를 스텁 위에서 돌려 062 가 판정 앞에서 AssertionError 로 멈춤을 확인함. 판정 함수는 손으로 짠 `bodyTextOf` 를 끼운 탐침에서 (가)(다) 실패 (나)(라) 통과로 판별함 | 테스트: test/acceptance/open-to-unlock/refund-policy-page.test.tsx ← V2·V3 — 케이스 1개(062 블록) / 경계값 0·단위 변환 0·판정 순서 1·null 빈값 0·화면 동작 0<br>테스트 이름: 제목 1개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 1개 = 케이스 1개, 모두 V·결함 종류 대응<br>주석 문체: 직역·의인화·자리 0건 |
-| 4 | V2 충족 · widget `test/acceptance/open-to-unlock/terms-page.test.tsx` 외 셋: `corepack pnpm test test/acceptance integration_test/acceptance` 결과 201건 중 통과 180 실패 21 skip 0, 수집·import 오류 파일 0. 실패 21건은 기준(A4)과 같은 집합(TC 20건 001·002·006·008·011·013·027·046·047·048·049·050·051·052·053·059·060·061·062·063 과 TC 가 아닌 `support-ux-registry.test.ts` 1건). 고친 TC 사유: 060·062·063 은 도우미 확인 (2) `expected '' to contain '접힘 밖에 있는 다른 문장입니다.'`, 061 은 `OPEN_STEP_LEGAL_CLAUSE_MESSAGES_KO` 대조 AssertionError(기준도 같은 곳에서 red). 나머지 16 TC 의 사유는 이 PR 이 파일을 건드리지 않아 기준과 같다. V3 충족 · widget: 063 도 도우미 확인 셋·분류 단언·접힘 자리 확인·대조 넷(`h3` 유료 콘텐츠·접힘 안 168시간 포함)이 판정 앞에 놓임. 탐침 표(손으로 짠 함수 `handmade` = 접힘 요소를 뗀 깊은 복제의 textContent): 060 환불 정책 접힘 밖 실패(증분 1)·접힘 안 통과(증분 0) / 062 (가) 실패(1) (나) 통과(0) (다) 실패(1) (라) 통과(0) / 063 (가) 실패(1) (나) 통과(0) (다) 실패(1) (라) 통과(0). 같은 탐침의 스텁 줄: 060 접힘 밖 통과(0)·접힘 안 통과(0) / 062·063 (가) 통과(0) (나) 통과(0) (다) 실패(1) (라) 통과(0). 스텁은 (가)와 060 접힘 밖을 못 잡는 거짓 통과이고 (다)(라)는 판정이 접힘 뗀 복제의 문장 나누기를 써서 두 줄이 같다. V1 부분 충족 · static: 래퍼 green 이고 `it` 이름 앞머리 TC ID 는 `test/acceptance/` 에 widget 18개 `integration_test/acceptance/` 에 integration 37개로 서로 다른 ID 55개다(TC-042 는 `it` 셋에 같은 ID). 이 PR 은 앞머리 ID 를 바꾸지 않았다. frontmatter `authors` 55개 ID 와 항목별 대조는 하지 않았다. V4 충족 · static: 래퍼 `GATE_VERIFY_RESULT=green checks=5`. V5 충족 · static: `previous_versions` 는 `support/current-version.ts` 29·30줄 레지스트리 문자열 둘이고 `expectCurrentVersionHelper` (1) 이 대조하며 060·062·063 이 부름. 변경 경로는 A7 대로 `git diff --name-only origin/feat/open-to-unlock-TASK-0a-r3...HEAD` 로 확인 | skip: 앱 export 변경 없음. 새 export 는 `support/current-version.ts`·`support/legal-sentences.ts` 의 시험 지원 심볼뿐(caller 3: TC-060·062·063 과 061). worktree 에서 graphify MCP 가 막혀 있음 | 판별자는 batch 2·3 행 참고. batch 4 는 탐침 `handmade` 줄이 063 의 (가)(다) 실패 (나)(라) 통과를 낸 것으로 판별함. 063 판정 함수는 062 와 같은 `legalVerdictFailures` 라 새 변이는 돌리지 않음 | 테스트: test/acceptance/open-to-unlock/terms-page.test.tsx ← V2·V3 — 케이스 1개(063) / 경계값 0·단위 변환 0·판정 순서 1·null 빈값 0·화면 동작 0<br>테스트 이름: 제목 1개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 1개 = 케이스 1개, 모두 V·결함 종류 대응. 이 task 가 쓰거나 고친 테스트는 TC-open-to-unlock-060·061·062·063 넷<br>주석 문체: 직역·의인화·자리 0건 |
+| 1 | V2 부분 충족(061 몫) · widget legal-clause-sentence.test.tsx — 061 이 expectLegalClauseMessagesMatchConfirmed 의 AssertionError 로 red, 수집·import 오류 0 skip 0<br>V5 충족 · static `rg -n "전자상거래법\|refundClauseWithdrawalLimit" test/acceptance` (batch 1 몫: legal-sentences.ts 상수·061 기대값. 122줄 기대값은 batch 2) | skip: 변경이 시험 지원 모듈과 TC 파일뿐이고 worktree 에서 graphify MCP 가 막힘. 새 export 의 caller 는 061 하나 | 안 돌림: red-first 신규 단언이라 스텁에서 red 인 것이 판별자(061 이 Confirmed 도우미에서 AssertionError) | 테스트: legal-clause-sentence.test.tsx ← V2 — 케이스 1개 / 경계값 0·단위 변환 0·판정 순서 1·null 빈값 0·화면 동작 0<br>테스트 이름: 제목 1개 대조, 걸린 것 없음(이름 불변)<br>케이스 판단: 시나리오 1개 = 케이스 1개, 모두 V·결함 종류 대응<br>주석 문체: 직역·의인화·자리 0건 |
+| 2 | V2 충족(062 몫) · widget refund-policy-page.test.tsx — 062 이 도우미 확인 (2) 의 AssertionError 로 red, 앞선 expectParenthesisControls 는 통과, 수집·import 오류 0 skip 0<br>V3 충족 · widget refund-policy-page.test.tsx — 062 맨 앞 대조군 표 일곱 행이 기대와 같고(올바른 조각 통과·PR #84 꼴 실패·대조 (마) 갈래 1·2 실패·빈 입력 실패·공백 노드 통과·p 자신 통과) 렌더 결과에는 expectRenderedContrastE 가 최종 괄호 판정보다 먼저 돈다 | skip: 변경이 시험 지원 모듈과 TC 파일뿐이고 worktree 에서 graphify MCP 가 막힘. 새 export 의 caller 는 062 하나 | 안 돌림: 대조군 단언이 판정 함수의 변이(빈 입력 통과·공백 건너뛰기 누락)를 직접 무는 구조라 별도 되돌리기 생략. 062 는 스텁에서 red 가 판별자 | 테스트: refund-policy-page.test.tsx ← V2·V3 — 케이스 1개(062 수정) / 경계값 0·단위 변환 0·판정 순서 1·null 빈값 0·화면 동작 0<br>테스트 이름: 제목 1개 대조, 걸린 것 없음(이름 불변)<br>케이스 판단: 시나리오 1개 = 케이스 1개, 모두 V·결함 종류 대응<br>주석 문체: 직역·의인화·자리 0건 |
+| 3 | V2 충족(063 몫) · widget terms-page.test.tsx — 063 이 도우미 확인 (2) 의 AssertionError 로 red, 괄호 판정과 대조 (마) 가 063 에 없음(terms-page.test.tsx 에서 `parenthesis`·`expectRenderedContrastE` 0건)<br>V4 충족 · static `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base origin/epic/open-to-unlock` → GATE_VERIFY_RESULT=green checks=5<br>V5 충족 · static `rg -n "전자상거래법\|refundClauseWithdrawalLimit" test/acceptance` — 확정 문장 글자는 legal-sentences.ts 29줄 한 곳, 정규식 리터럴 한 줄(current-version.ts), 나머지는 필드 이름·괄호 시작 글자 조각이고 옛 값 기대값 0건<br>V1 부분 · TC-ID 이름 앞머리를 바꾸지 않음(`it` 이름 불변). 55개 대조는 오케스트레이터 PR 본문 몫<br>V5(파일 범위) 확인은 오케스트레이터가 `git diff --name-only` 로 | skip: 변경이 시험 지원 모듈과 TC 파일뿐이고 worktree 에서 graphify MCP 가 막힘 | 안 돌림: 호출 교체와 주석만 바꿨고 관측이 안 바뀜 | 테스트: terms-page.test.tsx ← V2 — 케이스 1개(063 은 도우미 호출 교체) / 경계값 0·단위 변환 0·판정 순서 0·null 빈값 0·화면 동작 0 (새 케이스 없음)<br>테스트 이름: 제목 1개 대조, 걸린 것 없음(이름 불변)<br>케이스 판단: 시나리오 1개 = 케이스 1개, 모두 V·결함 종류 대응<br>주석 문체: 직역·의인화·자리 0건 |
+| 리뷰 반영 | V3 충족 · widget refund-policy-page.test.tsx — 062 맨 앞 대조군 표 아홉 행이 기대와 같다(새 8·9 행은 (d)·(e) 정규식만 잡는 조각이고 둘 다 실패). 062 는 여전히 도우미 확인 (2) 의 AssertionError 로 red<br>V4 · `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base origin/epic/open-to-unlock` 재실행 | skip: 변경이 시험 지원 모듈 한 파일이고 worktree 에서 graphify MCP 가 막힘 | 안 돌림: 새 행 자체가 (d)·(e) 두 줄을 지우는 변이를 무는 대조다 | 테스트: refund-policy-page.test.tsx ← V3 — 케이스 1개(062 안 대조 행 2개 추가) / 경계값 0·단위 변환 0·판정 순서 0·null 빈값 0·화면 동작 0<br>테스트 이름: 제목 1개 대조, 걸린 것 없음(이름 불변)<br>케이스 판단: 새 행 둘은 각각 (d)·(e) 의 변이 하나씩에 대응<br>주석 문체: 직역·의인화·자리 0건 |
 
 ## N. Notes
 
-- 이 문서는 2026-10-21 재계획 판이다. 2026-10-14 판(evidence `verify-open-to-unlock-TASK-0b-3767de9d2b0d-r1`, PR #73)의 내용은 이 판이 갈아 썼다.
-- 이 task 가 머지되면 고친 넷은 TASK-7 머지 전까지 epic root 에서 red 다. 넷은 모두 TASK-7 의 `tested-by` 에 있다. 다른 구현 task 의 `tested-by` TC 는 관측이 바뀌지 않았다.
-- 정리 거리(이 PR 이 하지 않는다): 고친 TC 가 `legal-checks.ts` 의 `timingSentenceFailures`·`expectHoldSentencesNeutral`·`withRetiredSentenceAppended`·`retiredSentencesIn`·`HOLD_SENTENCES` 를 더 부르지 않아 쓰는 곳이 없어진다(`lastHeadingBefore` 는 계속 쓴다). `support/**` 는 TASK-0d 소유라 지우려면 그쪽 결정이 필요하다.
-- 탐침 `zz-probe-v3.test.tsx` 는 batch 4 에서 만들고 같은 batch 안에서 지우므로 영향 파일 표(실재 경로만)에는 없다. 워커의 편집 경계에는 batch 4 한정으로 그 경로를 연다.
-- 이 TC 넷은 `render(element)` 의 DOM 을 읽는다. 페이지 HTML 문자열을 만들지 않으므로 `renderToReadableStream` 은 필요 없다.
+- 이 문서는 2026-10-22 재계획 판이다. 2026-10-21 판(TC-060~063 을 지금 판 본문·때 문장 판정으로 고침)과 2026-10-14 판(PR #73)은 epic root 에 머지돼 있고 그 도구를 이 판이 이어받는다.
+- 이 task 가 머지되면 고친 둘(TC-061·062)은 TASK-7 머지 전까지 epic root 에서 red 다. 둘은 TASK-7 의 `tested-by` 에 있다. TC-063 은 관측이 바뀌지 않았고 도우미 호출과 대조 이름만 바뀐다.
+- TC-063 에 괄호 판정이 없는 까닭: 이용약관 「유료 콘텐츠」 청약철회 제한 문장 뒤 괄호는 UXDR-0004 N절 상류 확인 요청(디자이너 몫)이 묻고 있다. 답으로 terms 문장이 바뀌면 S3 테스트 계획이 먼저 바뀌고 이 task 가 다시 열린다.
+- 정리 거리(이 PR 이 하지 않는다): `UXDR_0004.refundClauseWithdrawalLimit` 를 확정 문장으로 고치면(TASK-0d) `confirmedClauseMessages` 의 override 를 걷고 `expectLegalClauseMessagesMatchUxdr` 로 되돌린다.
+- 임시 탐침 파일을 만들지 않는다. 영향 파일 표의 다섯 경로 밖에 쓰지 않는다.

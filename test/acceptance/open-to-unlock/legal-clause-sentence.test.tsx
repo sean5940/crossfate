@@ -20,13 +20,23 @@ import type { OpenStepLegalClauseElement } from "@/components/open-step/OpenStep
 import { OPEN_STEP_LEGAL_CLAUSE_MESSAGES_KO, OPEN_STEP_RETIRED_LEGAL_SENTENCES_KO } from "@/components/open-step/legal-clause-messages";
 import type { OpenStepLegalClauseMessages } from "@/components/open-step/legal-clause-messages";
 
-import { expectTimingClassification, sentencesOfText, timingFailuresIn, timingSentencesIn } from "./support/legal-sentences";
+import {
+  CITATION_PAREN,
+  CITATION_TAIL,
+  CONFIRMED_REFUND_WITHDRAWAL_LIMIT,
+  confirmedClauseMessages,
+  expectConfirmedSentenceShape,
+  expectLegalClauseMessagesMatchConfirmed,
+  expectTimingClassification,
+  sentencesOfText,
+  timingFailuresIn,
+  timingSentencesIn,
+} from "./support/legal-sentences";
 import {
   PAYMENT_TIMING_PATTERNS,
   React,
   UXDR_0004,
   UX_KEY_REGISTRY,
-  expectLegalClauseMessagesMatchUxdr,
   found,
   registryKey,
   splitLegalSentences,
@@ -55,11 +65,13 @@ describe("약관 기존 조항 문장", () => {
   it("TC-open-to-unlock-061 고친 기존 조항 문장 넷은 메시지 모듈 값 그대로이고 Key 마다 그 칸 값 하나만 그린다", () => {
     // 때 문장 분류를 상수만으로 먼저 단언한다. 분류가 비면 아래 판정이 거짓으로 통과한다
     expectTimingClassification();
+    // 확정 문장 상수의 꼴도 상수만으로 먼저 단언한다. 상수가 비거나 괄호가 밀리면 아래 괄호 관측이 거짓으로 통과한다
+    expectConfirmedSentenceShape();
     // V5 먼저 대조: uxkey: 레지스트리와 UXDR-0004 2절 문구
     for (const { element } of CLAUSES) {
       expect(UX_KEY_REGISTRY, `레지스트리의 ${registryKey("03", element)}`).toContain(`uxkey:${registryKey("03", element)}`);
     }
-    expectLegalClauseMessagesMatchUxdr();
+    expectLegalClauseMessagesMatchConfirmed();
     expect(OPEN_STEP_LEGAL_CLAUSE_MESSAGES_KO.refundWindowPhrase, "환불 기간 구절").not.toMatch(/168\s*시간/);
 
     const timingPieces: string[] = [];
@@ -71,7 +83,12 @@ describe("약관 기존 조항 문장", () => {
         expect(matches, `${label} Key 요소 수`).toHaveLength(1);
         const node = found(matches[0], `${label} Key 요소`);
         expect(node.tagName, `${label} 요소 종류`).toBe(wrapper.tagName);
-        expect(node.textContent, `${label} 문장`).toBe(UXDR_0004[field]);
+        expect(node.textContent, `${label} 문장`).toBe(confirmedClauseMessages()[field]);
+        if (element === "refund_clause_withdrawal_limit") {
+          // 법 조항 괄호가 Key 요소 글 안에 들어 있고 요소 글이 괄호와 마침표로 끝난다
+          expect(node.textContent, `${label} 의 법 조항 괄호`).toContain(CITATION_PAREN);
+          expect(node.textContent?.endsWith(CITATION_TAIL), `${label} 의 끝 꼴`).toBe(true);
+        }
 
         const rendered = container.textContent ?? "";
         expect(
@@ -94,7 +111,7 @@ describe("약관 기존 조항 문장", () => {
     // 네 값의 때 문장은 정확히 셋이다. 개수가 줄거나 늘면 분류나 문구가 바뀐 것이다
     expect(timingPieces, "네 값을 문장으로 나눈 조각 가운데 때 문장").toEqual([
       sentencesOfText(UXDR_0004.refundClauseOpenTiming)[1],
-      UXDR_0004.refundClauseWithdrawalLimit,
+      CONFIRMED_REFUND_WITHDRAWAL_LIMIT,
       UXDR_0004.termsClauseWithdrawalLimit,
     ]);
   });
