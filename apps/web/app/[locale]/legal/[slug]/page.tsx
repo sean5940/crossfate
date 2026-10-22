@@ -3,6 +3,14 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { OpenStepClauseSentence } from "@/components/open-step/OpenStepClauseSentence";
+import { OpenStepTermsSection } from "@/components/open-step/OpenStepTermsSection";
+import {
+  getOpenStepLegalClauseMessages,
+  isOpenStepLegalEdition,
+  splitClauseParagraph,
+} from "@/components/open-step/legal-clause-messages";
+import { getOpenStepTermsMessages } from "@/components/open-step/terms-messages";
 import { PreviousVersions } from "@/components/PreviousVersions";
 import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
@@ -12,6 +20,7 @@ import {
   CONTACT_EMAIL,
   businessFooterFields,
   businessReady,
+  editionFor,
   findLegal,
   ftcBusinessLookupUrl,
   ftcLookupReady,
@@ -19,6 +28,10 @@ import {
 } from "@/lib/legal";
 
 type Params = { params: Promise<{ locale: string; slug: string }> };
+
+/** 열어보기 약관 절을 더하는 문서다. `server/open-step/guarded-routes.ts` 머리 주석의 대응표에 이 문서가 적혀 있다. */
+const REFUND_SLUG = "refund";
+const TERMS_SLUG = "terms";
 
 /**
  * 약관은 나라마다 따로 쓴다. 한 언어를 여러 나라가 쓰면(번체: 대만·홍콩) 접속한
@@ -44,6 +57,10 @@ export default async function LegalPage({ params }: Params) {
   const doc = findLegal(locale, slug, country);
   if (!doc) notFound();
 
+  // 열어보기 문장·새 절·접힘 Key 는 KR.ko 판에서만 그린다. 다른 판은 원문 그대로다.
+  const openStep = isOpenStepLegalEdition(editionFor(locale, country));
+  const clauseMessages = openStep ? getOpenStepLegalClauseMessages(locale) : null;
+
   const business = businessFooterFields().filter((field) => field.key !== "email");
 
   return (
@@ -68,21 +85,39 @@ export default async function LegalPage({ params }: Params) {
               {i + 1}. {s.heading}
             </h2>
             <div className="mt-3 space-y-2.5">
-              {s.paragraphs.map((p) => (
-                <p
-                  key={p}
-                  className="text-[14px] leading-relaxed text-[var(--color-text)]/85"
-                >
-                  {p}
-                </p>
-              ))}
+              {s.paragraphs.map((p) => {
+                const split = clauseMessages ? splitClauseParagraph(doc.slug, p) : null;
+                return (
+                  <p
+                    key={p}
+                    className="text-[14px] leading-relaxed text-[var(--color-text)]/85"
+                  >
+                    {clauseMessages && split ? (
+                      <>
+                        {split.before}
+                        <OpenStepClauseSentence element={split.element} messages={clauseMessages} />
+                        {split.after}
+                      </>
+                    ) : (
+                      p
+                    )}
+                  </p>
+                );
+              })}
             </div>
           </section>
         ))}
+        {openStep && doc.slug === REFUND_SLUG && (
+          <OpenStepTermsSection messages={getOpenStepTermsMessages(locale)} />
+        )}
       </div>
 
       {doc.previousLabel && doc.previous && doc.previous.length > 0 && (
-        <PreviousVersions label={doc.previousLabel} versions={doc.previous} />
+        <PreviousVersions
+          label={doc.previousLabel}
+          versions={doc.previous}
+          openStepKeys={openStep && (doc.slug === REFUND_SLUG || doc.slug === TERMS_SLUG)}
+        />
       )}
 
       {/* 사업자 정보가 아직 없다는 것을 숨기지 않는다. */}
