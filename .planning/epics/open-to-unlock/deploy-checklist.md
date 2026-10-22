@@ -33,9 +33,9 @@ npx wrangler d1 execute crossfate-db --remote --command "pragma table_info(purch
 
 | 칸 | 값 |
 |---|---|
-| time-travel 북마크 | |
-| 새 열 세 개가 보였는가 | |
-| 끝난 시각 | |
+| time-travel 북마크 | 000000bc-00000000-0000510c-e81b7e12c3511d42104bc32c4df6005c |
+| 새 열 세 개가 보였는가 | 예(`opened_at`·`refund_claimed_at`·`refund_inquiry_at`, 대기 목록은 0005 하나) |
+| 끝난 시각 | 2026-10-22T23:47:34+09:00 |
 
 ### (2) 약관 절만 담은 배포
 
