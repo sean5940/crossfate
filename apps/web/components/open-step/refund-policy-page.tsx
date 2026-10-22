@@ -50,11 +50,11 @@ export function termsPageElement(locale: string): Promise<JSX.Element> {
 export const PREVIOUS_VERSIONS_UX_KEY = "ux.open_to_unlock.03.previous_versions";
 
 /**
- * 시험 도우미다 (ADR-0003 6절). 지금은 스텁이라 root 를 읽지 않고 빈 문자열을 돌려준다. throw 하지 않는다.
- * 약관 task 가 몸체를 채운다: root 를 깊은 복제한 뒤 PREVIOUS_VERSIONS_UX_KEY 요소와 그 안을 떼고 남은 textContent 를 낸다.
+ * 시험 도우미다 (ADR-0003 6절). root 를 깊은 복제한 뒤 PREVIOUS_VERSIONS_UX_KEY 요소와 그 안을 떼고 남은 textContent 를 낸다.
  * 그 요소가 없으면 root 의 textContent 전체를 낸다. root 를 바꾸지 않는다.
  */
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- 스텁이라 root 를 아직 읽지 않는다. 약관 task 가 몸체를 채우며 이 줄을 지운다.
 export function currentVersionBodyText(root: ParentNode): string {
-  return "";
+  const clone = (root as Node).cloneNode(true) as ParentNode;
+  clone.querySelectorAll(`[data-ux-key="${PREVIOUS_VERSIONS_UX_KEY}"]`).forEach((el) => el.remove());
+  return clone.textContent ?? "";
 }

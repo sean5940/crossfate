@@ -28,6 +28,16 @@ describe("바뀌기 전 약관 보기", () => {
     expect(older).toBeGreaterThan(newer);
   });
 
+  it("이전 판이 있으면 접힘 컨테이너와 접힘 제목에 열어보기 Key 가 한 번씩 달린다", () => {
+    const html = render("terms");
+    const details = html.match(/<details[^>]*>/)![0];
+    const summary = html.match(/<summary[^>]*>/)![0];
+    expect(details).toContain('data-ux-key="ux.open_to_unlock.03.previous_versions"');
+    expect(summary).toContain('data-ux-key="ux.open_to_unlock.03.previous_versions_label"');
+    expect(html.match(/ux\.open_to_unlock\.03\.previous_versions"/g)).toHaveLength(1);
+    expect(html.match(/ux\.open_to_unlock\.03\.previous_versions_label"/g)).toHaveLength(1);
+  });
+
   it("이전 판이 하나도 없으면 아무것도 그리지 않는다", () => {
     expect(renderToStaticMarkup(createElement(PreviousVersions, { label: "바뀌기 전 약관 보기", versions: [] }))).toBe("");
   });
