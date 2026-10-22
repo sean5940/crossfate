@@ -179,7 +179,7 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
 | 1 | V2 부분 충족(061 몫) · widget legal-clause-sentence.test.tsx — 061 이 expectLegalClauseMessagesMatchConfirmed 의 AssertionError 로 red, 수집·import 오류 0 skip 0<br>V5 충족 · static `rg -n "전자상거래법\|refundClauseWithdrawalLimit" test/acceptance` (batch 1 몫: legal-sentences.ts 상수·061 기대값. 122줄 기대값은 batch 2) | skip: 변경이 시험 지원 모듈과 TC 파일뿐이고 worktree 에서 graphify MCP 가 막힘. 새 export 의 caller 는 061 하나 | 안 돌림: red-first 신규 단언이라 스텁에서 red 인 것이 판별자(061 이 Confirmed 도우미에서 AssertionError) | 테스트: legal-clause-sentence.test.tsx ← V2 — 케이스 1개 / 경계값 0·단위 변환 0·판정 순서 1·null 빈값 0·화면 동작 0<br>테스트 이름: 제목 1개 대조, 걸린 것 없음(이름 불변)<br>케이스 판단: 시나리오 1개 = 케이스 1개, 모두 V·결함 종류 대응<br>주석 문체: 직역·의인화·자리 0건 |
-| 2 | | | | |
+| 2 | V2 충족(062 몫) · widget refund-policy-page.test.tsx — 062 이 도우미 확인 (2) 의 AssertionError 로 red, 앞선 expectParenthesisControls 는 통과, 수집·import 오류 0 skip 0<br>V3 충족 · widget refund-policy-page.test.tsx — 062 맨 앞 대조군 표 일곱 행이 기대와 같고(올바른 조각 통과·PR #84 꼴 실패·대조 (마) 갈래 1·2 실패·빈 입력 실패·공백 노드 통과·p 자신 통과) 렌더 결과에는 expectRenderedContrastE 가 최종 괄호 판정보다 먼저 돈다 | skip: 변경이 시험 지원 모듈과 TC 파일뿐이고 worktree 에서 graphify MCP 가 막힘. 새 export 의 caller 는 062 하나 | 안 돌림: 대조군 단언이 판정 함수의 변이(빈 입력 통과·공백 건너뛰기 누락)를 직접 무는 구조라 별도 되돌리기 생략. 062 는 스텁에서 red 가 판별자 | 테스트: refund-policy-page.test.tsx ← V2·V3 — 케이스 1개(062 수정) / 경계값 0·단위 변환 0·판정 순서 1·null 빈값 0·화면 동작 0<br>테스트 이름: 제목 1개 대조, 걸린 것 없음(이름 불변)<br>케이스 판단: 시나리오 1개 = 케이스 1개, 모두 V·결함 종류 대응<br>주석 문체: 직역·의인화·자리 0건 |
 | 3 | | | | |
 
 ## N. Notes

@@ -9,6 +9,9 @@
  * - `contrast168`·`expectContrast168`: 같은 판정이 접힘 밖의 168시간은 잡고 접힘 안의 168시간은 지나치는지 견준다.
  * - `legalVerdictFailures`: 환불 정책과 이용약관 페이지의 최종 판정이다. 빈 배열이 통과다.
  * - `legalContrastDeltas`·`expectLegalContrasts`: 판정이 거짓으로 통과하지 않는지 대조 넷(가~라)으로 견준다.
+ * - `parenthesisFailures`: 환불 정책 확정 문장의 법 조항 괄호가 Key 요소 글 안에 있는지 보는 판정이다. 빈 배열이 통과다.
+ * - `parenthesisControlRows`·`expectParenthesisControls`·`expectRenderedContrastE`: 괄호 판정이 거짓으로 통과하지 않는지
+ *   손으로 짠 조각 일곱과 렌더 결과의 대조 (마) 두 갈래로 견준다. 환불 정책 페이지만 쓴다.
  *
  * 대조는 절대값이 아니라 덧붙이기 전 대비 증분으로 읽는다. 스텁 위에서는 페이지에 접힘 Key 가 없어
  * 지난 판 글이 지금 판 본문 글에 섞이기 때문이다. 접힘 Key 가 달린 페이지에서는 두 읽기가 같다.
@@ -21,8 +24,8 @@ import { expect } from "vitest";
 
 import { PREVIOUS_VERSIONS_UX_KEY, currentVersionBodyText } from "@/components/open-step/refund-policy-page";
 
-import { timingFailuresIn } from "./legal-sentences";
-import { AC_RETIRED_LEGAL_SENTENCES, findAllByKey, follows, splitLegalSentences } from "./widget-shared";
+import { CITATION_TAIL, CONFIRMED_REFUND_WITHDRAWAL_LIMIT, timingFailuresIn } from "./legal-sentences";
+import { AC_RETIRED_LEGAL_SENTENCES, findAllByKey, follows, registryKey, splitLegalSentences } from "./widget-shared";
 
 /** brief.md 5.3 표의 접힘 Key 둘이다. `UX_KEY_REGISTRY` 에는 아직 없어 여기에 따로 둔다. */
 export const PREVIOUS_VERSIONS_REGISTRY_KEYS = [
@@ -235,6 +238,137 @@ export function legalContrastDeltas(
     c: failureCount(outsideNewTiming) - base,
     d: failureCount(outsideNeutral) - base,
   };
+}
+
+/** 청약철회 제한 확정 문장을 담는 Key 요소의 Key 다. */
+const WITHDRAWAL_LIMIT_KEY = registryKey("03", "refund_clause_withdrawal_limit");
+
+/** 문장 하나를 이루는 블록 요소의 선택자다. */
+const BLOCK_SELECTOR = "p, li, dd, td";
+
+/** Key 요소가 속한 가장 가까운 블록 요소다. 요소 자신이 블록이면 부모에서 찾는다. 못 찾으면 null 이다. */
+function nearestBlock(element: Element): Element | null {
+  return (element.matches(BLOCK_SELECTOR) ? element.parentElement : element)?.closest(BLOCK_SELECTOR) ?? null;
+}
+
+/** 문서 순서에서 `element` 밖 뒤로 처음 오는 비지 않은 텍스트 노드의 글이다. 앞뒤 공백은 뗀다. 없으면 null 이다. */
+function nextTextOutside(root: Element, element: Element): string | null {
+  const walker = root.ownerDocument.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+    if (element.contains(node) || !follows(element, node)) continue;
+    const text = (node.textContent ?? "").trim();
+    if (text !== "") return text;
+  }
+  return null;
+}
+
+/**
+ * 환불 정책 확정 문장의 법 조항 괄호가 Key 요소 글 안에 있는지 보는 판정이다. 빈 배열이 통과다. 정규식에는 플래그를 붙이지 않는다.
+ * (a) Key 요소가 하나가 아니면 항목 하나를 쌓고 바로 돌려준다. 빈 입력이 거짓으로 통과하지 않게 맨 앞에 둔다.
+ * (b) 요소 글이 괄호와 마침표로 끝나지 않는다. (c) 요소 밖 바로 뒤 글이 `(` 나 `.` 로 시작한다.
+ * (d) 블록 글에서 마침표 뒤에 괄호가 온다. (e) 블록 글에서 괄호 뒤 마침표가 겹친다.
+ */
+export function parenthesisFailures(root: Element): string[] {
+  const elements = findAllByKey(root, WITHDRAWAL_LIMIT_KEY);
+  const element = elements[0];
+  if (elements.length !== 1 || element === undefined) return [`청약철회 제한 Key 요소 수가 1이 아니다: ${elements.length}`];
+
+  const failures: string[] = [];
+  if (!(element.textContent ?? "").endsWith(CITATION_TAIL)) failures.push("요소 글이 법 조항 괄호와 마침표로 끝나지 않는다");
+
+  const after = nextTextOutside(root, element);
+  if (after !== null && /^[(.]/.test(after)) failures.push(`요소 밖 바로 뒤 글이 괄호나 마침표로 시작한다: ${after}`);
+
+  const blockText = (nearestBlock(element) ?? element.parentElement)?.textContent ?? "";
+  if (/다\.\s*\(전자상거래법/.test(blockText)) failures.push("블록 글에서 마침표 뒤에 법 조항 괄호가 온다");
+  if (/\)\.\s*\./.test(blockText)) failures.push("블록 글에서 괄호 뒤 마침표가 겹친다");
+  return failures;
+}
+
+type FragmentKind = "correct" | "pr84" | "empty" | "asP";
+
+/** Key 가 달린 요소를 만든다. */
+function keyedElement(doc: Document, tag: "span" | "p", text: string): Element {
+  const element = doc.createElement(tag);
+  element.setAttribute("data-ux-key", WITHDRAWAL_LIMIT_KEY);
+  element.textContent = text;
+  return element;
+}
+
+/**
+ * 손으로 짠 `div` 루트 조각이다.
+ * correct 는 `p` 안 Key `span` 이 확정 문장 전체를 담고 뒤에 다른 문장이 오는 꼴이다.
+ * pr84 는 `span` 이 괄호 앞에서 끝나고 괄호 조각이 뒤 텍스트 노드로 남은 꼴이다.
+ * empty 는 빈 `div` 다. asP 는 Key 가 `p` 자신에 달리고 다음 형제 `p` 가 다른 문장을 담는 꼴이다.
+ */
+function buildFragment(kind: FragmentKind): Element {
+  const doc = document;
+  const root = doc.createElement("div");
+  if (kind === "empty") return root;
+  if (kind === "asP") {
+    root.append(keyedElement(doc, "p", CONFIRMED_REFUND_WITHDRAWAL_LIMIT), textParagraph(doc, "다음 문장입니다."));
+    return root;
+  }
+  const paragraph = doc.createElement("p");
+  if (kind === "correct") {
+    paragraph.append(keyedElement(doc, "span", CONFIRMED_REFUND_WITHDRAWAL_LIMIT), doc.createTextNode(" 다음 문장입니다."));
+  } else {
+    const beforeCitation = `${CONFIRMED_REFUND_WITHDRAWAL_LIMIT.slice(0, -CITATION_TAIL.length)}.`;
+    paragraph.append(keyedElement(doc, "span", beforeCitation), doc.createTextNode(CITATION_TAIL));
+  }
+  root.append(paragraph);
+  return root;
+}
+
+/** Key 요소 바로 뒤에 텍스트 노드를 넣는다. Key 요소가 없으면 단언이 실패한다. 대조 (마) 의 입력이 실재함을 보장한다. */
+export function appendSiblingText(root: Element, text: string): void {
+  const element = findAllByKey(root, WITHDRAWAL_LIMIT_KEY)[0];
+  expect(element, "대조 (마): 텍스트 노드를 붙일 청약철회 제한 Key 요소").toBeDefined();
+  (element as Element).after(root.ownerDocument.createTextNode(text));
+}
+
+type ControlRow = { label: string; failures: string[]; expected: "통과" | "실패" };
+
+/** 괄호 판정을 손으로 짠 조각 일곱에 돌린 결과다. */
+export function parenthesisControlRows(): ControlRow[] {
+  const withSibling = (text: string): Element => {
+    const fragment = buildFragment("correct");
+    appendSiblingText(fragment, text);
+    return fragment;
+  };
+  const rows: ReadonlyArray<readonly [string, Element, "통과" | "실패"]> = [
+    ["올바른 조각", buildFragment("correct"), "통과"],
+    ["PR #84 꼴 틀린 조각(괄호가 요소 밖 텍스트 노드)", buildFragment("pr84"), "실패"],
+    ["올바른 조각 + 대조 (마) 갈래 1(요소 바로 뒤에 괄호 조각 텍스트 노드)", withSibling(CITATION_TAIL), "실패"],
+    ["올바른 조각 + 대조 (마) 갈래 2(요소 바로 뒤에 마침표 텍스트 노드)", withSibling("."), "실패"],
+    ["빈 입력(요소 없음)", buildFragment("empty"), "실패"],
+    ["올바른 조각 + 요소 바로 뒤 공백 텍스트 노드", withSibling("\n  "), "통과"],
+    ["Key 가 p 자신에 달린 올바른 조각", buildFragment("asP"), "통과"],
+  ];
+  return rows.map(([label, root, expected]) => ({ label, failures: parenthesisFailures(root), expected }));
+}
+
+/** 괄호 판정이 올바른 조각은 통과시키고 틀린 조각·대조 (마)·빈 입력은 잡는지 단언한다. 결과 표는 로그로 낸다. 판정보다 먼저 부른다. */
+export function expectParenthesisControls(): void {
+  const rows = parenthesisControlRows();
+  const lines = rows.map((row) => `| ${row.label} | ${row.failures.length === 0 ? "통과" : "실패"} | ${row.expected} |`);
+  console.log(["| 대조 | 판정 | 기대 |", "|---|---|---|", ...lines].join("\n"));
+  for (const row of rows) {
+    expect(row.failures.length === 0 ? "통과" : "실패", `괄호 판정 대조 「${row.label}」 실패 항목: ${row.failures.join(" / ")}`).toBe(row.expected);
+  }
+}
+
+/** 렌더 결과 복제에 대조 (마) 두 갈래를 넣으면 괄호 판정의 실패 항목이 넣기 전보다 늘어남을 단언한다. 최종 괄호 판정보다 먼저 부른다. */
+export function expectRenderedContrastE(page: Element): void {
+  const baseCount = parenthesisFailures(page).length;
+  for (const [branch, text] of [
+    ["갈래 1(괄호 조각 텍스트 노드)", CITATION_TAIL],
+    ["갈래 2(마침표 텍스트 노드)", "."],
+  ] as const) {
+    const clone = page.cloneNode(true) as Element;
+    appendSiblingText(clone, text);
+    expect(parenthesisFailures(clone).length, `대조 (마) ${branch}: 요소 바로 뒤에 붙이면 괄호 판정 실패 항목이 늘어야 한다`).toBeGreaterThan(baseCount);
+  }
 }
 
 /** 대조 넷을 단언한다. (가)(다) 는 실패 항목이 늘고 (나)(라) 는 그대로여야 한다. 판정보다 먼저 부른다. */
