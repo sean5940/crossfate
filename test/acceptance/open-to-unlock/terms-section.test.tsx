@@ -15,8 +15,10 @@ import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { OpenStepTermsSection } from "@/components/open-step/OpenStepTermsSection";
+import { OPEN_STEP_LEGAL_EDITION } from "@/components/open-step/legal-clause-messages";
 import { OPEN_STEP_TERMS_MESSAGES_KO } from "@/components/open-step/terms-messages";
 
+import { expectTermsFile } from "./support/legal-files";
 import {
   React,
   UXDR_0002,
@@ -33,6 +35,9 @@ type TermsElement = "open_terms" | "open_terms_heading" | "clause_open_start" | 
 
 describe("열어보기 약관 절", () => {
   it("TC-open-to-unlock-027 약관 절은 세 문장을 담고 168시간을 환불 기간으로 적지 않는다", () => {
+    expect(OPEN_STEP_LEGAL_EDITION, "약관 판").toBe("KR.ko");
+    // 약관 절 문구 파일의 꼴과 값을 렌더 전에 견준다
+    expectTermsFile();
     // V5 먼저 대조: uxkey: 레지스트리와 UXDR-0002 2절 약관 문구
     expectUxKeysMatchRegistry();
     expectTermsMessagesMatchUxdr();

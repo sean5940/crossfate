@@ -16,6 +16,7 @@
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { OPEN_STEP_LEGAL_EDITION } from "@/components/open-step/legal-clause-messages";
 import { termsPageElement } from "@/components/open-step/refund-policy-page";
 
 import { lastHeadingBefore } from "../../../integration_test/acceptance/open-to-unlock/support/legal-checks";
@@ -53,6 +54,7 @@ async function renderTermsPage(): Promise<HTMLElement> {
 
 describe("이용약관 페이지 전체", () => {
   it("TC-open-to-unlock-063 이용약관 페이지의 지금 판 본문에 결제 기준 문장과 168시간이 없고 고친 「유료 콘텐츠」 두 문장만 더해진다", async () => {
+    expect(OPEN_STEP_LEGAL_EDITION, "약관 판").toBe("KR.ko");
     // 도우미 확인 셋과 때 문장 분류를 먼저 돌린다. 도우미가 빈 글을 내거나 분류가 비면 아래 판정이 거짓으로 통과한다
     expectCurrentVersionHelper();
     expectTimingClassification();
