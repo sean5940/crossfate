@@ -12,9 +12,27 @@
 
 import { expect } from "vitest";
 
+import {
+  getOpenStepLegalClauseMessages,
+  OPEN_STEP_LEGAL_CLAUSE_MESSAGES_KO,
+  OPEN_STEP_RETIRED_LEGAL_SENTENCES_KO,
+} from "@/components/open-step/legal-clause-messages";
+
 import { PAYMENT_TIMING_PATTERNS } from "../../../../integration_test/acceptance/open-to-unlock/support/phrases";
 import { AC_RETIRED_LEGAL_SENTENCES, UXDR_0004 } from "../../../../integration_test/acceptance/open-to-unlock/support/ux-copy";
 import { UXDR_0002 } from "../../../../integration_test/acceptance/open-to-unlock/support/ux-registry";
+
+/**
+ * 환불 정책 「청약철회가 제한되는 경우」 조항의 확정 문장이다. brief.md 5.9 의 글자와 같고 test/acceptance 의 유일한 정본이다.
+ * UXDR-0004 의 같은 칸은 괄호가 없는 옛 값이라 이 상수로 덮어 쓴다.
+ */
+export const CONFIRMED_REFUND_WITHDRAWAL_LIMIT = "열어보기를 눌러 리포트를 연 뒤에는 단순 변심에 의한 청약철회가 제한됩니다(전자상거래법 제17조 제2항 제5호).";
+
+/** 확정 문장에서 법 조항 괄호부터 끝 마침표까지 자른 값이다. */
+export const CITATION_TAIL = CONFIRMED_REFUND_WITHDRAWAL_LIMIT.slice(CONFIRMED_REFUND_WITHDRAWAL_LIMIT.indexOf("(전자상거래법"));
+
+/** 법 조항 괄호만 남기고 끝 마침표를 뗀 값이다. */
+export const CITATION_PAREN = CITATION_TAIL.slice(0, -1);
 
 /** 제공 시작이나 단순 변심 청약철회 제한을 말하는 패턴이다. */
 export const LEGAL_TIMING_PATTERNS: readonly RegExp[] = [/제공이 시작/, /단순 변심[^.]*청약철회[^.]*제한/, /단순 변심[^.]*청약철회[^.]*할 수 없/];
@@ -64,7 +82,7 @@ export function expectTimingClassification(): void {
     ["옛 문장 [2]", retiredSentenceAt(2)],
     ["옛 문장 [4]", retiredSentenceAt(4)],
     ["refundClauseOpenTiming 둘째 문장", openTimingSecond as string],
-    ["refundClauseWithdrawalLimit", UXDR_0004.refundClauseWithdrawalLimit],
+    ["refundClauseWithdrawalLimit", CONFIRMED_REFUND_WITHDRAWAL_LIMIT],
     ["termsClauseWithdrawalLimit", UXDR_0004.termsClauseWithdrawalLimit],
     ["약관 문장 1(termsClauseOpenStart)", UXDR_0002.termsClauseOpenStart],
     ["결제 후 단순 변심 청약철회 제한 문장", "결제 후에는 단순 변심에 의한 청약철회가 제한됩니다."],
@@ -82,4 +100,30 @@ export function expectTimingClassification(): void {
   for (const [label, sentence] of notTiming) {
     expect(isTimingSentence(sentence), `때 문장이 아니어야 한다: ${label} — ${sentence}`).toBe(false);
   }
+}
+
+/**
+ * UXDR-0004 의 메시지 칸 다섯에서 환불 정책 청약철회 제한 칸만 확정 문장으로 바꾼 값이다. 다른 네 칸은 UXDR-0004 그대로다.
+ * UXDR-0004 가 확정 문장으로 고쳐지면(TASK-0d) 이 덮어쓰기를 걷고 `expectLegalClauseMessagesMatchUxdr` 로 되돌린다.
+ */
+export function confirmedClauseMessages(): Record<keyof typeof UXDR_0004, string> {
+  return { ...UXDR_0004, refundClauseWithdrawalLimit: CONFIRMED_REFUND_WITHDRAWAL_LIMIT };
+}
+
+/** 메시지 모듈의 조항 문장 다섯 칸과 옛 문장 다섯이 확정 문장 기준 값과 같은지 견준다. 지원하지 않는 로캘은 한국어로 돌아와야 한다. */
+export function expectLegalClauseMessagesMatchConfirmed(): void {
+  const confirmed = confirmedClauseMessages();
+  expect(OPEN_STEP_LEGAL_CLAUSE_MESSAGES_KO, "OPEN_STEP_LEGAL_CLAUSE_MESSAGES_KO").toEqual(confirmed);
+  expect(getOpenStepLegalClauseMessages("ko"), "getOpenStepLegalClauseMessages('ko')").toEqual(confirmed);
+  expect(getOpenStepLegalClauseMessages("xx"), "getOpenStepLegalClauseMessages('xx')").toEqual(confirmed);
+  expect(OPEN_STEP_RETIRED_LEGAL_SENTENCES_KO, "OPEN_STEP_RETIRED_LEGAL_SENTENCES_KO").toEqual([...AC_RETIRED_LEGAL_SENTENCES]);
+}
+
+/** 확정 문장 상수의 꼴을 상수만으로 단언한다. 상수가 비거나 괄호가 밀려 아래 판정이 거짓으로 통과하는 일을 막는다. */
+export function expectConfirmedSentenceShape(): void {
+  expect(CONFIRMED_REFUND_WITHDRAWAL_LIMIT.endsWith(CITATION_TAIL), "확정 문장은 법 조항 괄호와 마침표로 끝난다").toBe(true);
+  expect(CITATION_TAIL.startsWith("(전자상거래법"), "괄호 조각은 괄호로 시작한다").toBe(true);
+  expect(CONFIRMED_REFUND_WITHDRAWAL_LIMIT, "마침표 뒤에 괄호가 오면 안 된다").not.toMatch(/\.\s*\(/);
+  expect(CONFIRMED_REFUND_WITHDRAWAL_LIMIT, "마침표가 겹치면 안 된다").not.toMatch(/\.\s*\.$/);
+  expect(CONFIRMED_REFUND_WITHDRAWAL_LIMIT.split(".").length - 1, "마침표는 문장 끝에 하나뿐이다").toBe(1);
 }
