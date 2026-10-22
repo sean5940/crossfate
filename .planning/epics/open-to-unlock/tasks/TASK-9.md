@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-10-13
 last-reviewed: 2026-10-13
-status: todo
+status: done
 epic-key: open-to-unlock
 task-id: TASK-9
 deps: [TASK-0m, TASK-0b, TASK-3]
@@ -21,6 +21,7 @@ related:
   - .planning/epics/payment-launch/tasks/INDEX.md
 supersedes: null
 superseded-by: null
+evidence: verify-open-to-unlock-TASK-9-52df80a9a9bb
 ---
 
 # TASK-9: 결제 화면의 다섯 요소와 계약 내용 화면의 제공 방법 칸을 열어보기 흐름 문구로 바꾸고 동의 기록 경로는 그대로 둔다

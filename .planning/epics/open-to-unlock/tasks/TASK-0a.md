@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-10-10
 last-reviewed: 2026-10-21
-status: todo
+status: done
 epic-key: open-to-unlock
 task-id: TASK-0a
 deps: []
@@ -17,6 +17,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-open-to-unlock-TASK-0a-769cb1c858d1-r1
 ---
 
 # TASK-0a: ADR-0003 6절에 새로 든 지금 판 본문 시험 도우미 둘을 스텁으로 더하고 「이전 판」 접힘·약관 파일의 Source 대응을 적는다
