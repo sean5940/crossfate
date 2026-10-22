@@ -271,9 +271,9 @@ corepack pnpm cf:deploy
 
 | 칸 | 값 |
 |---|---|
-| 상태 | 미확인 |
-| 확인 시각 | |
-| 근거 | `.planning/epics/open-to-unlock/measurements/ftc-guideline-review.md` 대조 날짜: |
+| 상태 | 확인됨 |
+| 확인 시각 | 2026-10-22T23:44:11+09:00 |
+| 근거 | `.planning/epics/open-to-unlock/measurements/ftc-guideline-review.md` 대조 날짜: 2026-10-22 |
 
 ### 3.2 대조 미충족 요건의 보강안 준비
 
@@ -288,9 +288,9 @@ corepack pnpm cf:deploy
 
 | 칸 | 값 |
 |---|---|
-| 상태 | 미확인 |
-| 확인 시각 | |
-| 근거 | |
+| 상태 | 해당 없음 |
+| 확인 시각 | 2026-10-22T23:44:11+09:00 |
+| 근거 | 지침 대조 기록 3절에서 고지 요건·시험 사용 요건이 모두 충족이다 |
 
 ### 3.3 개정 약관 운영 배포
 
