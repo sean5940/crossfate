@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
+import { getOpenStepLegalClauseMessages } from "@/components/open-step/legal-clause-messages";
 import { getOpenStepTermsMessages } from "@/components/open-step/terms-messages";
 
 import LegalPage from "../../app/[locale]/legal/[slug]/page";
@@ -51,10 +52,21 @@ describe("환불 정책 화면의 열어보기와 환불 절", () => {
     const html = await render("refund");
 
     expect(refund.sections.map((s) => s.heading)).toEqual(REFUND_HEADINGS);
-    expect(html).toContain("결제가 끝나면 디지털 콘텐츠 제공이 시작된 것으로 봅니다.");
+    // 열어보기 기준(UXDR-0004)으로 고친 두 문단은 원문 대신 새 문장을 기대한다. 문단 앞뒤 글은 없는 문단이다.
+    const clauses = getOpenStepLegalClauseMessages("ko");
+    const paragraphAfterChange = (p: string) =>
+      p.startsWith("리포트는 결제가 끝나는 즉시 열립니다.")
+        ? clauses.refundClauseOpenTiming
+        : p.startsWith("결제가 끝나면 단순 변심에 의한 청약철회가 제한됩니다")
+          ? clauses.refundClauseWithdrawalLimit
+          : p;
+
+    expect(html).toContain("열어보기를 누르는 때 디지털 콘텐츠 제공이 시작된 것으로 봅니다.");
+    // 이전 판 접힘 안에는 옛 문장이 그대로 남으므로 현재 판 본문(접힘 앞)에서만 본다.
+    expect(html.slice(0, html.indexOf("<details"))).not.toContain("결제가 끝나면 디지털 콘텐츠 제공이 시작된 것으로 봅니다.");
     expectInOrder(
       html,
-      refund.sections.flatMap((s, i) => [`${i + 1}. ${s.heading}`, ...s.paragraphs]),
+      refund.sections.flatMap((s, i) => [`${i + 1}. ${s.heading}`, ...s.paragraphs.map(paragraphAfterChange)]),
     );
   });
 
@@ -70,13 +82,21 @@ describe("환불 정책 화면의 열어보기와 환불 절", () => {
     expectInOrder(html, [terms.heading, terms.clauseOpenStart, terms.clauseRefundWindow, terms.clauseTocPreview], termsAt);
   });
 
-  it.each([
-    ["이용약관", "terms"],
-    ["개인정보처리방침", "privacy"],
-  ])("%s 화면에는 열어보기와 환불 절이 나오지 않는다", async (_, slug) => {
-    const html = await render(slug);
+  it("개인정보처리방침 화면에는 열어보기와 환불 절이 나오지 않는다", async () => {
+    const html = await render("privacy");
 
     expect(html).not.toContain("ux.open_to_unlock.03");
     expect(html).not.toContain(escapeHtml(getOpenStepTermsMessages("ko").heading));
+  });
+
+  // 이용약관에는 새 절과 환불 정책 쪽 Key 가 없다. 고친 문장 둘의 Key 만 하나씩 있다 (UX-open-to-unlock-03 4절).
+  it("이용약관 화면에는 열어보기 절이 나오지 않고 고친 문장 Key 둘만 하나씩 나온다", async () => {
+    const html = await render("terms");
+
+    expect(html).not.toContain("open_terms");
+    expect(html).not.toContain("refund_clause_");
+    expect(html).not.toContain(escapeHtml(getOpenStepTermsMessages("ko").heading));
+    expect(html.split("ux.open_to_unlock.03.terms_clause_content_kind")).toHaveLength(2);
+    expect(html.split("ux.open_to_unlock.03.terms_clause_withdrawal_limit")).toHaveLength(2);
   });
 });
