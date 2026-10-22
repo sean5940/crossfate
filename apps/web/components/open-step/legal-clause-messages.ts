@@ -1,10 +1,14 @@
-/* eslint-disable @typescript-eslint/no-unused-vars -- 스텁이라 locale 을 아직 읽지 않는다. 구현 task 가 사전을 읽게 만들면서 이 줄을 지운다. */
 /**
  * 약관에서 고친 문장과 환불 기간 구절의 문구 모음이다 (ADR-0003 6절 `OpenStepLegalClauseMessages`·`OPEN_STEP_LEGAL_CLAUSE_MESSAGES_KO`·`getOpenStepLegalClauseMessages`).
  *
- * 지금은 스텁이다. 다섯 칸이 모두 빈 문자열이고 로캘과 관계없이 한국어 상수를 돌려준다. 문장 값은 약관 task 가 UXDR-0004 의 글자 그대로 채운다.
+ * 문구는 `i18n/legal/open-step-legal.json` 에서 읽는다. 값은 UXDR-0004 표의 글자 그대로다.
+ * `refundClauseWithdrawalLimit` 은 운영 약관이 문장 뒤에 붙여 온 법 조항 괄호를 마침표 앞에 담아 "…(전자상거래법 제17조 제2항 제5호)." 로 끝난다.
+ * 약관 페이지는 이 문장 뒤에 괄호나 마침표를 따로 붙이지 않는다.
+ * 약관은 나라 법에 맞춰 따로 쓰므로(ADR-0004) 로캘 키는 그 나라 판을 켤 때 더한다. 사전에 없는 로캘은 한국어 문구로 돌린다.
  * 이 파일은 약관 배포 가지에 따로 옮겨질 수 있어서 열어보기 모듈(`./ux-key`·`./messages` 등)을 가져오지 않는다.
  */
+
+import legalDictionary from "@/i18n/legal/open-step-legal.json";
 
 export interface OpenStepLegalClauseMessages {
   refundClauseOpenTiming: string;
@@ -14,16 +18,13 @@ export interface OpenStepLegalClauseMessages {
   refundWindowPhrase: string;
 }
 
-export const OPEN_STEP_LEGAL_CLAUSE_MESSAGES_KO: OpenStepLegalClauseMessages = {
-  refundClauseOpenTiming: "",
-  refundClauseWithdrawalLimit: "",
-  termsClauseContentKind: "",
-  termsClauseWithdrawalLimit: "",
-  refundWindowPhrase: "",
-};
+export const OPEN_STEP_LEGAL_CLAUSE_MESSAGES_KO: OpenStepLegalClauseMessages = legalDictionary.ko;
+
+const DICTIONARY: Readonly<Record<string, OpenStepLegalClauseMessages>> = legalDictionary;
 
 export function getOpenStepLegalClauseMessages(locale: string): OpenStepLegalClauseMessages {
-  return OPEN_STEP_LEGAL_CLAUSE_MESSAGES_KO;
+  const messages = Object.hasOwn(DICTIONARY, locale) ? DICTIONARY[locale] : undefined;
+  return messages ?? OPEN_STEP_LEGAL_CLAUSE_MESSAGES_KO;
 }
 
 /**
