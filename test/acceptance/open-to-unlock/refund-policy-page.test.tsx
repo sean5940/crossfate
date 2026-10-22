@@ -16,6 +16,7 @@
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { OPEN_STEP_LEGAL_EDITION } from "@/components/open-step/legal-clause-messages";
 import { currentVersionBodyText, refundPolicyPageElement } from "@/components/open-step/refund-policy-page";
 
 import { lastHeadingBefore } from "../../../integration_test/acceptance/open-to-unlock/support/legal-checks";
@@ -75,6 +76,7 @@ function textOutsideBefore(root: HTMLElement, target: Element): string {
 
 describe("환불 정책 페이지 전체", () => {
   it("TC-open-to-unlock-060 환불 정책 페이지의 지금 판 본문이 세 문장을 담고 기존 조항 어디에도 168시간이 없다", async () => {
+    expect(OPEN_STEP_LEGAL_EDITION, "약관 판").toBe("KR.ko");
     // 도우미 확인 셋을 먼저 돌린다. 도우미가 빈 글을 내면 아래 판정이 거짓으로 통과한다
     expectCurrentVersionHelper();
     // V5 먼저 대조: uxkey: 레지스트리와 UXDR-0002·0003·0004 문구
@@ -99,6 +101,7 @@ describe("환불 정책 페이지 전체", () => {
   });
 
   it("TC-open-to-unlock-062 환불 정책 페이지의 지금 판 본문에 결제 기준 다섯 문장이 없고 고친 조항 두 문장이 기존 조항 자리에 있다", async () => {
+    expect(OPEN_STEP_LEGAL_EDITION, "약관 판").toBe("KR.ko");
     // 괄호 판정을 손으로 짠 조각 일곱에 먼저 돌린다. 페이지 없이 돌고, 판정이 빈 입력이나 틀린 조각에 거짓으로 통과하면 여기서 멈춘다
     expectParenthesisControls();
     // 도우미 확인 셋과 때 문장 분류를 먼저 돌린다. 도우미가 빈 글을 내거나 분류가 비면 아래 판정이 거짓으로 통과한다
