@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { splitClauseParagraph } from "@/components/open-step/legal-clause-messages";
+import { PREVIOUS_VERSIONS_UX_KEY } from "@/components/open-step/refund-policy-page";
 
 import LegalPage from "../../app/[locale]/legal/[slug]/page";
 import { EDITIONS, legalDocs } from "../legal";
@@ -93,6 +94,9 @@ describe("약관 화면의 KR.ko 판 렌더", () => {
     const withoutKeys = detailsOf(html).replace(/ data-ux-key="ux\.open_to_unlock\.03\.previous_versions(_label)?"/g, "");
 
     expect(countOf(detailsOf(html), "data-ux-key=")).toBe(2);
+    // PreviousVersions 는 고리를 피하려고 Key 를 따로 적는다. 지금 판 본문 도우미가 쓰는 상수와 어긋나면 여기서 잡는다
+    expect(detailsOf(html).startsWith("<details")).toBe(true);
+    expect(detailsOf(html).slice(0, detailsOf(html).indexOf(">"))).toContain(`data-ux-key="${PREVIOUS_VERSIONS_UX_KEY}"`);
     expect(withoutKeys).toBe(detailsOf(baseline));
   });
 
