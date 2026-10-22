@@ -285,7 +285,13 @@ export function parenthesisFailures(root: Element): string[] {
   return failures;
 }
 
-type FragmentKind = "correct" | "pr84" | "empty" | "asP";
+type FragmentKind = "correct" | "pr84" | "empty" | "asP" | "blockDotParen" | "blockDoubleDot";
+
+/** 요소 글과 바로 뒤 글은 맞고 블록 글의 떨어진 자리에만 틀린 꼴이 있는 조각의 뒤 글이다. (d)(e) 두 줄만 잡는다. */
+const BLOCK_ONLY_TAILS: Record<"blockDotParen" | "blockDoubleDot", string> = {
+  blockDotParen: ` 다음 문장입니다. ${CITATION_TAIL}`,
+  blockDoubleDot: " 다음 문장입니다(참고). .",
+};
 
 /** Key 가 달린 요소를 만든다. */
 function keyedElement(doc: Document, tag: "span" | "p", text: string): Element {
@@ -300,6 +306,7 @@ function keyedElement(doc: Document, tag: "span" | "p", text: string): Element {
  * correct 는 `p` 안 Key `span` 이 확정 문장 전체를 담고 뒤에 다른 문장이 오는 꼴이다.
  * pr84 는 `span` 이 괄호 앞에서 끝나고 괄호 조각이 뒤 텍스트 노드로 남은 꼴이다.
  * empty 는 빈 `div` 다. asP 는 Key 가 `p` 자신에 달리고 다음 형제 `p` 가 다른 문장을 담는 꼴이다.
+ * blockDotParen·blockDoubleDot 은 correct 와 같되 뒤 문장에 (d)·(e) 가 잡을 꼴이 하나씩 든다.
  */
 function buildFragment(kind: FragmentKind): Element {
   const doc = document;
@@ -312,6 +319,8 @@ function buildFragment(kind: FragmentKind): Element {
   const paragraph = doc.createElement("p");
   if (kind === "correct") {
     paragraph.append(keyedElement(doc, "span", CONFIRMED_REFUND_WITHDRAWAL_LIMIT), doc.createTextNode(" 다음 문장입니다."));
+  } else if (kind === "blockDotParen" || kind === "blockDoubleDot") {
+    paragraph.append(keyedElement(doc, "span", CONFIRMED_REFUND_WITHDRAWAL_LIMIT), doc.createTextNode(BLOCK_ONLY_TAILS[kind]));
   } else {
     const beforeCitation = `${CONFIRMED_REFUND_WITHDRAWAL_LIMIT.slice(0, -CITATION_TAIL.length)}.`;
     paragraph.append(keyedElement(doc, "span", beforeCitation), doc.createTextNode(CITATION_TAIL));
@@ -329,7 +338,7 @@ export function appendSiblingText(root: Element, text: string): void {
 
 type ControlRow = { label: string; failures: string[]; expected: "통과" | "실패" };
 
-/** 괄호 판정을 손으로 짠 조각 일곱에 돌린 결과다. */
+/** 괄호 판정을 손으로 짠 조각 아홉에 돌린 결과다. */
 export function parenthesisControlRows(): ControlRow[] {
   const withSibling = (text: string): Element => {
     const fragment = buildFragment("correct");
@@ -344,6 +353,8 @@ export function parenthesisControlRows(): ControlRow[] {
     ["빈 입력(요소 없음)", buildFragment("empty"), "실패"],
     ["올바른 조각 + 요소 바로 뒤 공백 텍스트 노드", withSibling("\n  "), "통과"],
     ["Key 가 p 자신에 달린 올바른 조각", buildFragment("asP"), "통과"],
+    ["블록의 떨어진 자리에 마침표 뒤 법 조항 괄호", buildFragment("blockDotParen"), "실패"],
+    ["블록의 떨어진 자리에 괄호 뒤 마침표 겹침", buildFragment("blockDoubleDot"), "실패"],
   ];
   return rows.map(([label, root, expected]) => ({ label, failures: parenthesisFailures(root), expected }));
 }

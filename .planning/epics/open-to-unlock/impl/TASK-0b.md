@@ -111,7 +111,7 @@ batch 1·2 는 결함 종류 「판정 순서」(대조가 판정보다 먼저 �
   - `empty`: 빈 `div`.
   - `asP`: 부모 `div` 안에 Key 가 달린 `p` 자신이 상수 전체를 담고 다음 형제 `p` 가 다른 문장을 담는다.
 - `appendSiblingText(root, text)`: Key 요소 바로 뒤 형제 자리에 텍스트 노드를 넣는다. 요소가 없으면 `AssertionError` 를 던진다. 대조 (마)의 입력이 실재함을 단언하는 몫이다.
-- `parenthesisControlRows()`: 결과를 `{ label, failures, expected }` 행으로 돌려준다. 행은 일곱이다.
+- `parenthesisControlRows()`: 결과를 `{ label, failures, expected }` 행으로 돌려준다. 행은 아홉이다.
   1. 올바른 조각은 통과.
   2. PR #84 꼴 틀린 조각은 실패.
   3. 올바른 조각에 대조 (마) 갈래 1(요소 바로 뒤에 `CITATION_TAIL` 텍스트 노드)은 실패.
@@ -119,7 +119,9 @@ batch 1·2 는 결함 종류 「판정 순서」(대조가 판정보다 먼저 �
   5. 빈 입력(요소 없음)은 실패.
   6. 올바른 조각에서 요소 바로 뒤에 공백 텍스트 노드만 더한 것은 통과(공백 건너뛰기가 거짓 실패를 내지 않는다).
   7. `asP` 조각은 통과(요소가 `p` 일 때 부모에서 블록을 찾는 갈래).
-- `expectParenthesisControls()`: 일곱 행을 줄마다 `expect` 로 단언하고 `| 대조 | 판정 | 기대 |` 표를 `console.log` 로 낸다. V3 PR 표의 원천이다.
+  8. `blockDotParen` 조각은 실패. 요소 글과 바로 뒤 글은 맞고 블록의 떨어진 자리에 "다. (전자상거래법…" 이 있어 (d) 만 잡는다.
+  9. `blockDoubleDot` 조각은 실패. 같은 꼴로 블록의 떨어진 자리에 "). ." 이 있어 (e) 만 잡는다. 8·9 는 리뷰 지적(두 정규식을 지워도 대조가 통과하는 구멍)으로 더했다.
+- `expectParenthesisControls()`: 아홉 행을 줄마다 `expect` 로 단언하고 `| 대조 | 판정 | 기대 |` 표를 `console.log` 로 낸다. V3 PR 표의 원천이다.
 - `expectRenderedContrastE(page: Element)`: 렌더 결과의 깊은 복제 둘에 `appendSiblingText` 로 갈래 1·2 를 넣고 `parenthesisFailures` 항목 수가 넣기 전보다 늘었음을 단언한다. 렌더 결과에 요소가 없으면 `appendSiblingText` 가 `AssertionError` 로 멈춘다.
 
 `refund-policy-page.test.tsx`(TC-062):
@@ -181,6 +183,7 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 | 1 | V2 부분 충족(061 몫) · widget legal-clause-sentence.test.tsx — 061 이 expectLegalClauseMessagesMatchConfirmed 의 AssertionError 로 red, 수집·import 오류 0 skip 0<br>V5 충족 · static `rg -n "전자상거래법\|refundClauseWithdrawalLimit" test/acceptance` (batch 1 몫: legal-sentences.ts 상수·061 기대값. 122줄 기대값은 batch 2) | skip: 변경이 시험 지원 모듈과 TC 파일뿐이고 worktree 에서 graphify MCP 가 막힘. 새 export 의 caller 는 061 하나 | 안 돌림: red-first 신규 단언이라 스텁에서 red 인 것이 판별자(061 이 Confirmed 도우미에서 AssertionError) | 테스트: legal-clause-sentence.test.tsx ← V2 — 케이스 1개 / 경계값 0·단위 변환 0·판정 순서 1·null 빈값 0·화면 동작 0<br>테스트 이름: 제목 1개 대조, 걸린 것 없음(이름 불변)<br>케이스 판단: 시나리오 1개 = 케이스 1개, 모두 V·결함 종류 대응<br>주석 문체: 직역·의인화·자리 0건 |
 | 2 | V2 충족(062 몫) · widget refund-policy-page.test.tsx — 062 이 도우미 확인 (2) 의 AssertionError 로 red, 앞선 expectParenthesisControls 는 통과, 수집·import 오류 0 skip 0<br>V3 충족 · widget refund-policy-page.test.tsx — 062 맨 앞 대조군 표 일곱 행이 기대와 같고(올바른 조각 통과·PR #84 꼴 실패·대조 (마) 갈래 1·2 실패·빈 입력 실패·공백 노드 통과·p 자신 통과) 렌더 결과에는 expectRenderedContrastE 가 최종 괄호 판정보다 먼저 돈다 | skip: 변경이 시험 지원 모듈과 TC 파일뿐이고 worktree 에서 graphify MCP 가 막힘. 새 export 의 caller 는 062 하나 | 안 돌림: 대조군 단언이 판정 함수의 변이(빈 입력 통과·공백 건너뛰기 누락)를 직접 무는 구조라 별도 되돌리기 생략. 062 는 스텁에서 red 가 판별자 | 테스트: refund-policy-page.test.tsx ← V2·V3 — 케이스 1개(062 수정) / 경계값 0·단위 변환 0·판정 순서 1·null 빈값 0·화면 동작 0<br>테스트 이름: 제목 1개 대조, 걸린 것 없음(이름 불변)<br>케이스 판단: 시나리오 1개 = 케이스 1개, 모두 V·결함 종류 대응<br>주석 문체: 직역·의인화·자리 0건 |
 | 3 | V2 충족(063 몫) · widget terms-page.test.tsx — 063 이 도우미 확인 (2) 의 AssertionError 로 red, 괄호 판정과 대조 (마) 가 063 에 없음(terms-page.test.tsx 에서 `parenthesis`·`expectRenderedContrastE` 0건)<br>V4 충족 · static `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base origin/epic/open-to-unlock` → GATE_VERIFY_RESULT=green checks=5<br>V5 충족 · static `rg -n "전자상거래법\|refundClauseWithdrawalLimit" test/acceptance` — 확정 문장 글자는 legal-sentences.ts 29줄 한 곳, 정규식 리터럴 한 줄(current-version.ts), 나머지는 필드 이름·괄호 시작 글자 조각이고 옛 값 기대값 0건<br>V1 부분 · TC-ID 이름 앞머리를 바꾸지 않음(`it` 이름 불변). 55개 대조는 오케스트레이터 PR 본문 몫<br>V5(파일 범위) 확인은 오케스트레이터가 `git diff --name-only` 로 | skip: 변경이 시험 지원 모듈과 TC 파일뿐이고 worktree 에서 graphify MCP 가 막힘 | 안 돌림: 호출 교체와 주석만 바꿨고 관측이 안 바뀜 | 테스트: terms-page.test.tsx ← V2 — 케이스 1개(063 은 도우미 호출 교체) / 경계값 0·단위 변환 0·판정 순서 0·null 빈값 0·화면 동작 0 (새 케이스 없음)<br>테스트 이름: 제목 1개 대조, 걸린 것 없음(이름 불변)<br>케이스 판단: 시나리오 1개 = 케이스 1개, 모두 V·결함 종류 대응<br>주석 문체: 직역·의인화·자리 0건 |
+| 리뷰 반영 | V3 충족 · widget refund-policy-page.test.tsx — 062 맨 앞 대조군 표 아홉 행이 기대와 같다(새 8·9 행은 (d)·(e) 정규식만 잡는 조각이고 둘 다 실패). 062 는 여전히 도우미 확인 (2) 의 AssertionError 로 red<br>V4 · `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base origin/epic/open-to-unlock` 재실행 | skip: 변경이 시험 지원 모듈 한 파일이고 worktree 에서 graphify MCP 가 막힘 | 안 돌림: 새 행 자체가 (d)·(e) 두 줄을 지우는 변이를 무는 대조다 | 테스트: refund-policy-page.test.tsx ← V3 — 케이스 1개(062 안 대조 행 2개 추가) / 경계값 0·단위 변환 0·판정 순서 0·null 빈값 0·화면 동작 0<br>테스트 이름: 제목 1개 대조, 걸린 것 없음(이름 불변)<br>케이스 판단: 새 행 둘은 각각 (d)·(e) 의 변이 하나씩에 대응<br>주석 문체: 직역·의인화·자리 0건 |
 
 ## N. Notes
 
