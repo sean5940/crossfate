@@ -8,7 +8,9 @@
 import type { JSX } from "react";
 
 import type { OpenStepTermsMessages } from "./terms-messages";
-import { UX_KEY_ATTR } from "./ux-key";
+
+// 이 파일은 약관 배포 가지에 따로 옮겨질 수 있어서 열어보기 모듈(`./ux-key` 등)을 가져오지 않는다.
+const UX_KEY_ATTR = "data-ux-key";
 
 export interface OpenStepTermsSectionProps {
   messages: OpenStepTermsMessages;
