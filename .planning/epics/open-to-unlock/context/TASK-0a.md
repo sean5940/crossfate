@@ -22,13 +22,13 @@ S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 승인된 S3 
 
 ## 1. 출처
 
-승인 blob 은 `brief.md` 4절 표에 있다. 아래 sha256 은 이 사본을 만든 S4a 입력 사본(ADR-0001·0002 는 2026-10-13, ADR-0004 는 2026-10-14, ADR-0003 은 2026-10-22)의 값이다. 2026-10-22 입력 사본의 ADR-0001·0002·0004 sha256 은 이 표와 같다.
+승인 blob 은 `brief.md` 4절 표에 있다. 아래 sha256 은 이 사본을 만든 S4a 입력 사본(ADR-0001·0002 는 2026-10-13, ADR-0004 는 2026-10-14, ADR-0003 은 2026-10-22 Q-open-to-unlock-36 반영판)의 값이다. 2026-10-22 입력 사본의 ADR-0001·0002·0004 sha256 은 이 표와 같다.
 
 | Product 경로 | 입력 사본 sha256 |
 |---|---|
 | decisions/adr/0001-open-step-server-gate.md | ccceff89ea42c8c5b26b165c86c807ed9bd281516765882a07e1effd9ec2cb3d |
 | decisions/adr/0002-refund-decision-by-inquiry-time.md | 2dd2a80f044eac664dac137ec775c87ccac014cd7c5e6a19c19dee8f9980373c |
-| decisions/adr/0003-open-step-deployment.md | 2091b941f9d1e2c8c32f29334434e1bf2324bccb2aea29fa3529fd7d3fe64da5 |
+| decisions/adr/0003-open-step-deployment.md | 2c8ebb6c0d5d12b1507d7af3b7ab45a9f24cb05d18b6a5ba67b1cd7facdb9a06 |
 | decisions/adr/0004-checkout-and-contract-copy.md | bae0cfaba75cb9b197049d1fa2d85c3da64de691d0a614ab60c604b499d5cbbd |
 
 ## 2. 결정 원문
@@ -121,13 +121,13 @@ ADR-0002 N절 끝 줄(원문): "결제 확인 시각이 KST 날짜 경계(00:00:
 >   - 약관 배포 가지(배포 순서 2, Q-open-to-unlock-30 답 "지금 운영 main 에서", Q-open-to-unlock-32 답 "약관 파일만 가져오기"):
 >     - 뿌리 R: 배포 직전에 운영에 서 있는 main 커밋이다. 운영 배포 기록(배포 도구가 보이는 운영 커밋 sha)에서 읽는다. 질문 때 값은 2026-10-12 배포한 main `31a9f70` 이지만 값을 적어 두지 않고 배포 직전에 다시 읽는다. 이 에픽의 첫 판 약관 task 머지 커밋이나 그 밖의 옛 커밋에서 따지 않는다(4절 G).
 >     - 가져올 곳 E: `git fetch origin` 뒤 원격 epic root `origin/epic/open-to-unlock` 의 끝 커밋이다. 이 에픽의 task PR 은 main 이 아니라 epic root 에 머지되고 epic root 는 S5 승인 뒤에 main 에 머지된다(pipeline 3절). E 는 이 에픽의 약관 task PR 이 모두 머지됐고 AC-open-to-unlock-020·041 의 TC 가 green 인 커밋이어야 한다.
->     - 얹는 법: R 에서 가지를 따고 `git checkout E -- <약관 파일>` 로 아래 약관 파일만 경로로 가져와 커밋 하나로 만든다. 커밋 메시지에 E 의 sha 를 적는다. 메시지 사전 `apps/web/messages/<locale>.json` 은 파일째 가져오지 않는다. 파일째 가져오면 다른 task 의 키(결과·궁합·결제 화면 문구)가 함께 실린다. 대신 R 의 파일에서 약관 키만 E 의 값으로 바꾼다. 꼴은 로캘마다 `git show E:apps/web/messages/<locale>.json > /tmp/e.json` 뒤 `jq --slurpfile e /tmp/e.json '.openStepTerms = $e[0].openStepTerms | .openStepLegal = $e[0].openStepLegal' apps/web/messages/<locale>.json` 의 출력으로 그 파일을 갈고, TASK-0a 가 적은 기존 약관 본문 키가 사전에 있으면 같은 꼴로 그 키도 간다. 머지된 커밋을 `git cherry-pick` 하지 않는다. 머지된 약관 관련 커밋 셋이 약관 밖 파일도 함께 바꿔 그대로 얹을 수 없다(Q-open-to-unlock-32, 4절 H·I). 얹은 결과가 배포 커밋 P2 다.
->     - 약관 파일: 6절의 `apps/web/app/[locale]/legal/[slug]/page.tsx`, `apps/web/components/open-step/` 아래 `refund-policy-page.tsx`·`legal-clause-messages.ts`·`OpenStepClauseSentence.tsx`·`terms-messages.ts`·`OpenStepTermsSection.tsx`, `apps/web/messages/<locale>.json`(`openStepTerms.*`·`openStepLegal.*` 키와 고친 기존 약관 본문 키만), TASK-0a 가 찾은 기존 약관 본문 파일과 「이전 판」 접힘을 그리는 기존 파일(Key 둘을 다는 곳)이다. 테스트 파일은 가져오지 않는다. 약관 TC 는 E 에서 이미 돌았고 P2 는 main 에 머지하지 않는 배포 커밋이라, 테스트 파일이 기대는 도우미가 R 에 없으면 타입 검사만 깨진다. 목록은 S4a 가 약관 task 의 실제 파일로 확정해 체크리스트에 옮긴다.
+>     - 얹는 법: R 에서 가지를 따고 `git checkout E -- <약관 파일>` 로 아래 약관 파일만 경로로 가져와 커밋 하나로 만든다. 커밋 메시지에 E 의 sha 를 적는다. 열어보기 약관 문구는 이 에픽만 쓰는 별도 파일 둘 `apps/web/i18n/legal/open-step-terms.json`·`apps/web/i18n/legal/open-step-legal.json` 에 있으므로 다른 약관 파일과 같이 파일째 가져온다(Q-open-to-unlock-36). 한국 약관 판 파일 `apps/web/i18n/legal/KR.ko.json` 은 이 에픽이 바꾸지 않는 파일이라 가져오지도 고치지도 않는다. 고친 기존 조항 문장 넷과 "168시간" 구절은 그 파일의 기존 본문 글을 페이지가 렌더할 때 `open-step-legal.json` 의 값으로 갈아 낸다(아래 약관·환불 정책 페이지 부연). 그래서 R 의 `KR.ko.json` 에 E 에 없는 운영 변경이 있어도 되돌려지지 않고 키를 가르는 jq 단계가 없다. 다른 나라 약관 판 파일(`apps/web/i18n/legal/` 의 KR.ko 밖 파일)과 메시지 사전 `apps/web/messages/<locale>.json` 은 가져오지도 고치지도 않는다(Q-open-to-unlock-34). 머지된 커밋을 `git cherry-pick` 하지 않는다. 머지된 약관 관련 커밋 셋이 약관 밖 파일도 함께 바꿔 그대로 얹을 수 없다(Q-open-to-unlock-32, 4절 H·I). 얹은 결과가 배포 커밋 P2 다.
+>     - 약관 파일: 6절의 `apps/web/app/[locale]/legal/[slug]/page.tsx`, `apps/web/components/open-step/` 아래 `refund-policy-page.tsx`·`legal-clause-messages.ts`·`OpenStepClauseSentence.tsx`·`terms-messages.ts`·`OpenStepTermsSection.tsx`, `apps/web/i18n/legal/open-step-terms.json`·`apps/web/i18n/legal/open-step-legal.json`(Q-open-to-unlock-36), TASK-0a 가 찾은 기존 약관 본문 파일과 「이전 판」 접힘을 그리는 기존 파일(Key 둘을 다는 곳)이다. 테스트 파일은 가져오지 않는다. 약관 TC 는 E 에서 이미 돌았고 P2 는 main 에 머지하지 않는 배포 커밋이라, 테스트 파일이 기대는 도우미가 R 에 없으면 타입 검사만 깨진다. 목록은 S4a 가 약관 task 의 실제 파일로 확정해 체크리스트에 옮긴다.
 >     - 만든 뒤 빌드: P2 에서 로컬 게이트 다섯 명령(7절 CIC-0001 과 같은 순서)을 돌려 통과해야 배포 전 확인으로 간다. 경로로 가져온 약관 파일이 R 에 없는 약관 밖 모듈(다른 task 가 더한 공용 도우미 등)을 부르면 여기서 깨진다. 깨지면 약관 밖 파일을 P2 에 더하지 않고 멈춰 S4a 로 돌린다(약관 파일이 약관 밖 변경에 기대지 않게 나눈다).
->     - 배포 전 확인(셋 다 통과해야 낸다. Q-open-to-unlock-32 답대로 그대로 둔다): (1) 운영 배포 기록을 다시 읽어 운영 커밋이 여전히 R 이다. 바뀌었으면 새 운영 커밋을 R 로 삼아 처음부터 다시 한다. (2) `git merge-base --is-ancestor R P2` 가 종료 코드 0 이다. P2 가 운영 커밋의 자손이라 그 전에 운영에 나간 변경(예: 2026-10-12 통신판매업 신고번호·공정위 링크)을 되돌리지 않는다. (3) `git diff --name-only R P2` 가 약관 파일만 내고, 메시지 사전마다 `diff <(git show R:<사전> | jq -S 'del(.openStepTerms, .openStepLegal)') <(git show P2:<사전> | jq -S 'del(.openStepTerms, .openStepLegal)')` 가 빈 출력이다(기존 약관 본문 키가 있으면 `del` 에 그 키도 넣는다). jq 가 사전 파일의 줄 배치를 바꿔도 키 단위로 견주므로 확인이 흔들리지 않는다.
+>     - 배포 전 확인(셋 다 통과해야 낸다. Q-open-to-unlock-32 답대로 그대로 둔다): (1) 운영 배포 기록을 다시 읽어 운영 커밋이 여전히 R 이다. 바뀌었으면 새 운영 커밋을 R 로 삼아 처음부터 다시 한다. (2) `git merge-base --is-ancestor R P2` 가 종료 코드 0 이다. P2 가 운영 커밋의 자손이라 그 전에 운영에 나간 변경(예: 2026-10-12 통신판매업 신고번호·공정위 링크)을 되돌리지 않는다. (3) `git diff --name-only R P2` 가 약관 파일만 낸다. `apps/web/i18n/legal/KR.ko.json`, 다른 나라 약관 판 파일, 메시지 사전이 하나라도 나오면 실패다. 이 확인은 파일 이름만 견주므로 JSON 도구가 필요 없다(Q-open-to-unlock-36 답 "배포 확인 명령도 그 파일 기준으로").
 >     - R·P2·E sha, 가져온 파일 목록, 빌드 결과, 세 확인 결과를 체크리스트의 개정 약관 운영 배포 항목에 적는다.
 >     - P2 는 main 에도 epic root 에도 머지하지 않는다. 가져온 내용은 이미 epic root 에 있고 S5 뒤 epic root 와 함께 main 에 들어간다.
->     - 5의 배포 커밋 H(epic root 가 머지된 뒤의 main 에서 딴다)도 2가 선 뒤의 운영을 되돌리지 않아야 한다. P2 는 H 의 조상이 아니므로 대신 두 가지를 확인한다. `git merge-base --is-ancestor R H` 가 종료 코드 0 이고, 메시지 사전 밖의 약관 파일은 `git diff --quiet P2 H -- <약관 파일>` 이 종료 코드 0, 메시지 사전은 `diff <(git show P2:<사전> | jq -S '{openStepTerms, openStepLegal}') <(git show H:<사전> | jq -S '{openStepTerms, openStepLegal}')` 가 빈 출력이다(기존 약관 본문 키가 있으면 그 키도 고른다. 약관 파일과 약관 키가 P2 와 같다. 사전의 다른 키는 H 에서 늘어나는 것이 정상이다). 다르면 E 뒤에 epic root 의 약관이 또 바뀐 것이므로 2를 새 E 로 다시 내고 개정 약관 확인을 다시 한 뒤 5로 간다. 5 직전에 운영 배포 기록을 다시 읽어 운영 커밋이 P2 인지도 본다. P2 가 아니면 2와 5 사이에 다른 배포가 선 것이므로 R 대신 그 커밋으로 첫째 확인을 하고 개정 약관이 운영에 남았는지(AC-open-to-unlock-020·041) 다시 확인한다. 결과를 체크리스트의 열어보기 단계 운영 배포 항목에 적는다.
+>     - 5의 배포 커밋 H(epic root 가 머지된 뒤의 main 에서 딴다)도 2가 선 뒤의 운영을 되돌리지 않아야 한다. P2 는 H 의 조상이 아니므로 대신 두 가지를 확인한다. `git merge-base --is-ancestor R H` 가 종료 코드 0 이고, `git diff --quiet P2 H -- <약관 파일>` 이 종료 코드 0 이다(별도 파일 둘을 포함한 약관 파일이 P2 와 같다. `KR.ko.json` 은 약관 파일이 아니라 H 에서 운영 변경으로 바뀔 수 있다). 다르면 E 뒤에 epic root 의 약관이 또 바뀐 것이므로 2를 새 E 로 다시 내고 개정 약관 확인을 다시 한 뒤 5로 간다. 5 직전에 운영 배포 기록을 다시 읽어 운영 커밋이 P2 인지도 본다. P2 가 아니면 2와 5 사이에 다른 배포가 선 것이므로 R 대신 그 커밋으로 첫째 확인을 하고 개정 약관이 운영에 남았는지(AC-open-to-unlock-020·041) 다시 확인한다. 결과를 체크리스트의 열어보기 단계 운영 배포 항목에 적는다.
 > - 배포 체크리스트(REQ-open-to-unlock-017·019, AC-open-to-unlock-021·029): 이 에픽 task 가 Source `.planning/epics/open-to-unlock/deploy-checklist.md` 에 둔다(경로는 payment-launch 의 `.planning/epics/payment-launch/` 배치에 맞춘 가정이고 S4a 가 확인한다). 항목마다 상태(확인됨·해당 없음·미확인)와 확인 시각(오프셋이 붙은 ISO 8601)과 근거 칸을 둔다.
 >   - 지침 대조 완료: 근거는 REQ-open-to-unlock-018 의 대조 기록(조항, 고지·시험 사용 요건별 판정, 대조 날짜) 위치다. 확인 시각은 D 보다 앞서야 한다.
 >   - 대조 미충족 요건의 보강안 준비: 대조 기록의 두 요건이 모두 충족이면 해당 없음이다. 미충족이 있으면 그 요건을 메우는 보강안이 열어보기 단계와 함께 운영에 나갈 수 있음을 확인한 시각을 적고 그 시각은 D 보다 앞서야 한다. 보강안이 이 에픽 안의 것(REQ-open-to-unlock-003·022·024·025·026)이면 근거는 5 에 낼 빌드가 그 보강을 담았다는 확인(그 AC 의 TC 결과)이고, CR·새 에픽의 것이면 그 보강의 머지 위치다. 2026-10-13 초안은 고지 요건을 미충족으로 읽었다(A-open-to-unlock-01). 최종 대조가 이 에픽 보강 뒤 충족으로 남으면 해당 없음이 된다.
@@ -145,15 +145,15 @@ ADR-0002 N절 끝 줄(원문): "결제 확인 시각이 KST 날짜 경계(00:00:
 >   - 결제 확인 시각: 운영 구매 기록에는 `payment_confirmed_at` 칸이 없다. 결제 확인은 기존 칸 `settled = 1` 이고 그 행의 `paid_at` 을 결제 확인 시각으로 쓴다(2026-10-11 Source 확인, `apps/web/migrations/0001_init.sql`). 새 칸을 더하지 않는다.
 >   - 결제 확인 칸 체크 시각(TASK-11): 기록과 칸을 바꾸지 않는다. 스키마 이전은 `opened_at`·`refund_claimed_at`·`refund_inquiry_at` 셋만 더하고 문구 판 칸을 더하지 않는다(REQ-open-to-unlock-028, AC-open-to-unlock-040). 동의 문구 판은 배포 체크리스트의 새 코드가 선 시각(= 새 결제 화면 문구가 운영에 선 시각)으로 가린다(ADR-0004 2절).
 >   - 운영 첫 실결제(TASK-6): 이미 끝났다. 이 에픽은 TASK-6 체크리스트를 고치지 않고 위 배포 체크리스트를 따로 둔다.
-> - 약관·환불 정책 페이지(UX-open-to-unlock-03, UXDR-0002·0004): 기존 라우트 `apps/web/app/[locale]/legal/[slug]/page.tsx` 하나가 두 slug 를 그린다.
+> - 약관·환불 정책 페이지(UX-open-to-unlock-03, UXDR-0002·0004): 기존 라우트 `apps/web/app/[locale]/legal/[slug]/page.tsx` 하나가 두 slug 를 그린다. 아래 바꾸기는 그 라우트가 고른 약관 판이 한국 약관 판(`OPEN_STEP_LEGAL_EDITION`, `KR.ko`)일 때만 한다. 다른 나라 약관 판을 고른 요청은 그 판 본문을 지금 그대로 렌더하고 새 절·고친 문장·Key 를 하나도 두지 않는다(Q-open-to-unlock-34, UXDR-0004 2절).
 >   - 환불 정책(`REFUND_POLICY_SLUG`, default 상태): 기존 조항 「리포트가 열리는 때」·「청약철회가 제한되는 경우」 의 문장 자리에 `OpenStepClauseSentence`(`refund_clause_open_timing`·`refund_clause_withdrawal_limit`)를 두고, 기존 환불 조항 뒤에 `OpenStepTermsSection` 을 둔다.
 >   - 이용약관(`TERMS_SLUG`, terms 상태): 기존 조항 「유료 콘텐츠」 의 두 문장 자리에 `OpenStepClauseSentence`(`terms_clause_content_kind`·`terms_clause_withdrawal_limit`)를 둔다. 새 절은 두지 않는다(UXDR-0004 2절).
 >   - 고친 문장은 기존 조항 자리에 그대로 둔다. 조항 제목, 같은 조항의 다른 문장, 그 밖의 조항은 바꾸지 않는다(UXDR-0004 2절, PRD 5절 Hold). `OpenStepClauseSentence` 는 기본 `span` 이라 기존 문단 안의 한 문장 자리에도 들어간다.
->   - 환불 정책 「청약철회가 제한되는 경우」 의 법 조항 괄호(Q-open-to-unlock-33 답 "확정 문장에 괄호 넣기", UXDR-0004 2절): 운영 약관이 기존 제한 문장 뒤에 붙여 온 "(전자상거래법 제17조 제2항 제5호)." 는 고친 문장 `refundClauseWithdrawalLimit` 값 안 마침표 앞에 들어 있다. 그래서 `OpenStepClauseSentence`(`refund_clause_withdrawal_limit`)가 기존 문장과 그 뒤 괄호·마침표까지 한 자리로 갈고, 컴포넌트 앞뒤에 괄호나 마침표를 따로 붙이지 않는다. 기존 본문이 괄호를 문장과 다른 문자열(사전 키·JSX 조각)로 두었으면 그 조각을 이 자리에서 뺀다. 괄호는 Key 요소 글 안에 들어 시험이 Key 요소 글을 확정 문장과 글자 그대로 견준다. 이용약관 「유료 콘텐츠」 청약철회 제한 문장은 확정 문장이 바뀌지 않았으므로 그대로다(UXDR-0004 N절 상류 확인 요청이 답을 받으면 같은 규칙을 따른다).
->   - 고친 문장 넷과 "168시간" 을 갈 날 단위 구절은 메시지 모듈 `legal-clause-messages.ts` 의 `OPEN_STEP_LEGAL_CLAUSE_MESSAGES_KO` 에 둔다. 값은 UX-open-to-unlock-03 3절 표와 글자 그대로 같다. "168시간" 이 든 기존 문장은 어디인지 아직 모르므로(UXDR-0004 N절) Key 없이 그 문장의 "168시간" 구절 자리를 `refundWindowPhrase` 값으로 갈고 문장의 나머지는 그대로 둔다.
->   - AC-open-to-unlock-041 의 다섯 문장은 상수 `OPEN_STEP_RETIRED_LEGAL_SENTENCES_KO` 로 둔다. 테스트는 `refundPolicyPageElement`·`termsPageElement` 로 기존 조항까지 담은 두 페이지 전체를 렌더하고 `currentVersionBodyText` 로 「이전 판」 접힘(`ux.open_to_unlock.03.previous_versions`)과 그 안을 뺀 지금 판 본문 글을 얻어 이 상수의 문장과 "168시간" 환불 기간 문장이 없는지 본다(AC-open-to-unlock-020·041, Q-open-to-unlock-31). S4a TASK-0a 는 같은 상수로 `apps/web/` 아래 약관 본문(메시지 사전·컴포넌트 문자열·MDX 등 기존 약관이 있는 곳)을 검색해 지금 판 본문에 남은 곳을 모두 고친다. 「이전 판」 접힘이 그리는 지난 판 글에서 나온 것은 고치지 않는다(UXDR-0004 2절). 지난 판 글이 어디에 있는지(사전 키·파일)는 TASK-0a 가 함께 적는다.
+>   - 환불 정책 「청약철회가 제한되는 경우」 의 법 조항 괄호(Q-open-to-unlock-33 답 "확정 문장에 괄호 넣기", UXDR-0004 2절): 운영 약관이 기존 제한 문장 뒤에 붙여 온 "(전자상거래법 제17조 제2항 제5호)." 는 고친 문장 `refundClauseWithdrawalLimit` 값 안 마침표 앞에 들어 있다. 그래서 `OpenStepClauseSentence`(`refund_clause_withdrawal_limit`)가 기존 문장과 그 뒤 괄호·마침표까지 한 자리로 갈고, 컴포넌트 앞뒤에 괄호나 마침표를 따로 붙이지 않는다. 기존 본문이 괄호를 문장과 다른 문자열(`KR.ko.json` 의 다른 글·JSX 조각)로 두었으면 렌더할 때 그 조각을 이 자리에서 뺀다. `KR.ko.json` 의 글 자체는 고치지 않는다. 괄호는 Key 요소 글 안에 들어 시험이 Key 요소 글을 확정 문장과 글자 그대로 견준다. 이용약관 「유료 콘텐츠」 청약철회 제한 문장은 확정 문장이 바뀌지 않았으므로 그대로다(UXDR-0004 N절 상류 확인 요청이 답을 받으면 같은 규칙을 따른다).
+>   - 고친 문장 넷과 "168시간" 을 갈 날 단위 구절은 메시지 모듈 `legal-clause-messages.ts` 의 `OPEN_STEP_LEGAL_CLAUSE_MESSAGES_KO` 에 둔다. 값은 UX-open-to-unlock-03 3절 표와 글자 그대로 같다. 페이지가 읽는 값은 `KR.ko.json` 옆 별도 파일 둘에 같은 글로 둔다(Q-open-to-unlock-36, UXDR-0002·0004 2절). `open-step-terms.json` 은 새 절 문구(`OpenStepTermsMessages` 의 키 넷), `open-step-legal.json` 은 고친 기존 조항 문구(`OpenStepLegalClauseMessages` 의 키 다섯)이고 두 파일 모두 맨 위가 그 키를 칸으로 가진 객체 하나다(6절). 기존 조항 본문은 지금처럼 `KR.ko.json` 에서 읽고 그 파일을 고치지 않는다. 고친 문장 넷은 기존 본문 글의 그 문장 자리(법 조항 괄호 자리 포함)를 렌더할 때 `OpenStepClauseSentence` 로 갈고, "168시간" 이 든 기존 문장은 어디인지 아직 모르므로(UXDR-0004 N절) Key 없이 렌더할 때 그 문장의 "168시간" 구절 자리를 `refundWindowPhrase` 값으로 갈고 문장의 나머지는 그대로 둔다.
+>   - AC-open-to-unlock-041 의 다섯 문장은 상수 `OPEN_STEP_RETIRED_LEGAL_SENTENCES_KO` 로 둔다. 테스트는 `refundPolicyPageElement`·`termsPageElement` 로 기존 조항까지 담은 두 페이지 전체를 렌더하고 `currentVersionBodyText` 로 「이전 판」 접힘(`ux.open_to_unlock.03.previous_versions`)과 그 안을 뺀 지금 판 본문 글을 얻어 이 상수의 문장과 "168시간" 환불 기간 문장이 없는지 본다(AC-open-to-unlock-020·041, Q-open-to-unlock-31). S4a TASK-0a 는 같은 상수로 `apps/web/` 아래 약관 본문(약관 판 파일·컴포넌트 문자열·MDX 등 기존 약관이 있는 곳)을 검색해 KR.ko 판 지금 판 본문에 남은 곳을 모두 찾고, 그 자리를 위 렌더 갈기의 자리로 적는다(`KR.ko.json` 의 글은 고치지 않는다, Q-open-to-unlock-36). 「이전 판」 접힘이 그리는 지난 판 글과 다른 나라 약관 판 파일에서 나온 것은 고치지 않는다(UXDR-0004 2절, Q-open-to-unlock-34). 지난 판 글이 어디에 있는지(사전 키·파일)는 TASK-0a 가 함께 적는다.
 >   - 「이전 판」 접힘(기존 요소)은 자리·접힘 제목·여닫기 동작·판 날짜 표시·안의 지난 판 글을 그대로 두고, 접힘 컨테이너에 `data-ux-key="ux.open_to_unlock.03.previous_versions"` 를, 접힘 제목(누르면 여닫는 요소)에 `data-ux-key="ux.open_to_unlock.03.previous_versions_label"` 을 더하기만 한다(UX-open-to-unlock-03 4절). 접힘을 그리는 기존 파일은 TASK-0a 가 찾고 약관 파일에 넣는다(배포 순서 2). 운영 페이지에 접힘이 없는 판이면 Key 를 달 곳이 없고 페이지 전체가 지금 판 본문이다.
->   - 다른 로캘 약관은 같은 뜻으로 옮긴다(UXDR-0004 2절). `getOpenStepLegalClauseMessages(locale)` 는 메시지 사전 `openStepLegal.*` 를 읽고 없는 로캘은 ko 로 낸다. 다른 로캘 기존 조항의 결제 기준 문장을 고칠 번역 값은 TASK-0a 가 정해 사전에 둔다. AC-open-to-unlock-041 의 다섯 문장은 한국어 문장이라 시험은 ko 로캘에서 한다.
+>   - 다른 나라 약관 판은 옮기지 않는다(Q-open-to-unlock-34 답 "한국 약관만 고침", UXDR-0002·0004 2절). 새 절 문장과 고친 문장의 번역 값을 어느 약관 판 파일에도 두지 않고 다른 판 파일을 이 에픽에서 바꾸지 않는다. `getOpenStepLegalClauseMessages(locale)`·`getOpenStepTermsMessages(locale)` 는 어느 locale 이든 KR.ko 판 값을 낸다. 페이지는 KR.ko 판을 고른 요청에서만 두 함수를 부르므로 다른 판에 한국어 문장이 섞이지 않는다. REQ-open-to-unlock-016·AC-open-to-unlock-020·041 은 KR.ko 판 페이지만 보므로(Q-open-to-unlock-35) 시험은 KR.ko 판을 고르는 locale(`ko`)로 한다. `ko` 가 KR.ko 판을 고른다는 것은 가정이고 라우트가 판을 고르는 규칙은 TASK-0a 가 Source 에서 옮겨 적는다(N절).
 > - 운영 항목:
 >   - 롤백: 1·2 는 칸 추가와 약관 절이라 되돌릴 일이 생기면 2만 되돌린다(칸은 지우지 않는다). 5 뒤에는 롤백하지 않고 앞으로 고친다. 운영 결제가 열려 있어 옛 코드로 돌아가면 D 뒤에 확인된 실구매에 열람 시각 없이 본문이 나간다(REQ-open-to-unlock-009). 4가 채운 열람 시각은 어느 경우에도 지우지 않는다.
 >   - 실패 관측: 열어보기 route handler 의 500(`store_failed`)과 409(`not_openable`) 수를 기존 서버 로그로 본다. 채우기 스크립트는 D 와 바꾼 행 수를 출력한다. 환불 스크립트는 종료 코드 1 과 사유를 낸다.
@@ -161,11 +161,13 @@ ADR-0002 N절 끝 줄(원문): "결제 확인 시각이 KST 날짜 경계(00:00:
 
 ADR-0003 3절 리스크 표 가운데 구현이 지킬 줄(원문):
 
-> | AC-open-to-unlock-041 의 다섯 문장이나 결제 기준 문장이 고친 네 자리 밖(다른 조항, FAQ, 다른 로캘 사전, 시험 진입점이 그리지 않는 약관 조각)의 지금 판 본문에 남음 | 지침 대조가 맞서는 두 기준을 읽고 AC-open-to-unlock-041 이 운영에서 깨진다 | TASK-0a 가 `OPEN_STEP_RETIRED_LEGAL_SENTENCES_KO` 와 "결제가 끝나" ·"결제와 동시에" 로 `apps/web/` 를 검색하고 나온 곳을 지금 판 본문과 「이전 판」 지난 판 글로 나눠 N절에 적는다. 지금 판 본문의 같은 조항 다른 문장이면 UXDR-0004 의 Hold 와 맞서므로 디자이너에게 돌린다. 렌더 TC 가 두 페이지의 지금 판 본문 전체를 본다 |
+> | AC-open-to-unlock-041 의 다섯 문장이나 결제 기준 문장이 고친 네 자리 밖(다른 조항, FAQ, `KR.ko.json` 의 다른 글, 시험 진입점이 그리지 않는 약관 조각)의 KR.ko 판 지금 판 본문에 남음 | 지침 대조가 맞서는 두 기준을 읽고 AC-open-to-unlock-041 이 운영에서 깨진다 | TASK-0a 가 `OPEN_STEP_RETIRED_LEGAL_SENTENCES_KO` 와 "결제가 끝나" ·"결제와 동시에" 로 `apps/web/` 를 검색하고 나온 곳을 지금 판 본문과 「이전 판」 지난 판 글로 나눠 N절에 적는다. 지금 판 본문의 같은 조항 다른 문장이면 UXDR-0004 의 Hold 와 맞서므로 디자이너에게 돌린다. 렌더 TC 가 두 페이지의 지금 판 본문 전체를 본다 |
 > | 「이전 판」 접힘에 Key 가 빠지거나 접힘 밖 지금 판 본문까지 감쌈 | Key 가 빠지면 `currentVersionBodyText` 가 페이지 전체를 지금 판 본문으로 읽어 지난 판 글 때문에 AC-open-to-unlock-020·041 TC 가 red 가 된다. 지금 판 본문까지 감싸면 TC 가 지금 판의 옛 문장을 놓친다 | 렌더 TC 가 Key 요소가 페이지에 하나뿐이고 그 안에 고친 문장 Key 넷과 새 절 Key 가 없는지 함께 본다. S4b 리뷰가 Key 를 단 요소가 기존 접힘 요소인지 본다 |
-> | 약관 배포(2)가 운영보다 오래된 커밋에서 나가거나 약관 밖 파일·키를 함께 실음 | 그 전에 운영에 나간 변경(예: 2026-10-12 통신판매업 신고번호·공정위 링크)이 운영에서 되돌려지거나, 열어보기 코드나 그 문구 일부가 D 전에 운영에 선다 | 약관 배포 가지의 배포 전 확인 셋(운영 커밋 다시 읽기, `git merge-base --is-ancestor R P2`, `git diff --name-only R P2` 와 사전 키 비교)을 배포 직전에 하고 결과를 체크리스트에 적는다. 하나라도 실패하면 내지 않는다 |
+> | 약관 배포(2)가 운영보다 오래된 커밋에서 나가거나 약관 밖 파일·키를 함께 실음 | 그 전에 운영에 나간 변경(예: 2026-10-12 통신판매업 신고번호·공정위 링크)이 운영에서 되돌려지거나, 열어보기 코드나 그 문구 일부가 D 전에 운영에 선다 | 약관 배포 가지의 배포 전 확인 셋(운영 커밋 다시 읽기, `git merge-base --is-ancestor R P2`, `git diff --name-only R P2` 가 약관 파일만이고 `KR.ko.json` 이 없음)을 배포 직전에 하고 결과를 체크리스트에 적는다. 하나라도 실패하면 내지 않는다 |
+> | 다른 나라 약관 판에 새 절·고친 문장이나 그 번역이 실리거나, 페이지가 다른 판 요청에도 한국어 새 절·고친 문장을 그림 | 그 나라 법에 맞춰 따로 쓰는 판에 한국 법 기준 문장이 서서 사람 답(Q-open-to-unlock-34)을 어긴다 | 배포 전 확인 (3) 이 다른 판 파일이 `git diff --name-only R P2` 에 나오면 실패한다. S4b 리뷰가 `Page` 의 바꾸기가 `OPEN_STEP_LEGAL_EDITION` 판에서만 도는지 본다 |
 > | 경로로 가져온 약관 파일이 R 에 없는 약관 밖 모듈에 기댐 | P2 가 빌드되지 않거나, 약관 밖 파일을 함께 실어 위 줄의 위험이 생긴다 | P2 에서 로컬 게이트 다섯 명령을 돌린다. 깨지면 약관 밖 파일을 더하지 않고 멈춰 S4a 로 돌린다. 결과를 체크리스트에 적는다 |
-> | 5의 배포가 2가 낸 약관을 되돌림 | AC-open-to-unlock-041 의 다섯 문장이 운영에 다시 서고 개정 약관 확인 시각의 근거가 깨진다 | 5 직전에 `git merge-base --is-ancestor R H` 와 약관 파일·사전 약관 키의 P2 대 H 비교를 확인해 체크리스트에 적는다 |
+> | 5의 배포가 2가 낸 약관을 되돌림 | AC-open-to-unlock-041 의 다섯 문장이 운영에 다시 서고 개정 약관 확인 시각의 근거가 깨진다 | 5 직전에 `git merge-base --is-ancestor R H` 와 별도 파일 둘을 포함한 약관 파일의 P2 대 H 비교(`git diff --quiet P2 H -- <약관 파일>`)를 확인해 체크리스트에 적는다 |
+> | 고칠 문장이 `KR.ko.json` 에서 렌더할 때 한 글로 잡히지 않음(문장이 여러 글이나 마크업에 걸쳐 나뉨) | 렌더 갈기로 문장 자리를 바꿀 수 없어 `KR.ko.json` 을 고치고 싶어진다. 고치면 약관 배포 가지가 그 파일을 실어야 하고 확인 (3) 이 실패하며, 파일째 실으면 R 의 운영 변경이 되돌려질 수 있다 | TASK-0a 가 고칠 다섯 자리(문장 넷과 "168시간" 구절)가 `KR.ko.json` 의 어느 글 안에 한 덩어리로 있는지 적는다. 한 덩어리가 아닌 자리가 있으면 `KR.ko.json` 을 고치지 않고 S4a 가 이 ADR 로 돌린다 |
 > | 시험 진입점이 운영 legal 라우트와 다른 약관 본문을 그림 | 렌더 TC 가 green 인데 운영 페이지에 옛 문장이 남는다 | 두 진입점이 `Page` 를 실제 slug 상수로 await 하는지 S4b 리뷰에서 본다. slug 상수 값은 기존 라우트에서 옮긴다 |
 
 ADR-0003 4절 G(원문, 거절안):
@@ -184,6 +186,18 @@ ADR-0003 4절 H·I(원문, 거절안):
 >
 > - 핵심 차이: cherry-pick 꼴을 지키고 커밋 단위 출처가 남는다.
 > - 거절 이유: 이미 머지된 epic root 이력을 다시 써야 하거나 나눈 커밋을 새로 만들어야 하고, 나누는 일 자체가 손이 많고 틀리기 쉽다. 경로 가져오기는 E 의 약관 파일 상태를 한 번에 옮기고 배포 전 확인 셋이 결과를 같은 기준으로 본다. 사람은 경로 가져오기를 골랐다(Q-open-to-unlock-32).
+
+ADR-0003 4절 J(원문, 거절안):
+
+> ### J: 열어보기 약관 문구를 `KR.ko.json` 배열 안 해당 문서 항목 안에 둠
+>
+> - 핵심 차이: 한국 약관 판 문구가 파일 하나에 모인다.
+> - 거절 이유: 그 파일은 문서 셋의 배열이라 운영 변경과 이 에픽 문구가 같은 파일에 섞인다. 약관 배포 가지가 파일째 가져오면 R 의 운영 변경이 되돌려지고, 문구만 가르려면 배열 안 자리를 고르는 명령이 필요해 배포 전 확인이 파일 단위로 서지 않는다. 사람은 별도 파일 둘을 골랐다(Q-open-to-unlock-36).
+
+ADR-0003 1절 제약 가운데 2026-10-22 에 더해진 두 줄(원문):
+
+> - 운영 약관은 나라 × 언어 판(`apps/web/i18n/legal/<국가>.<언어>.json`)으로 나뉜다. 사람은 이 에픽에서 한국 약관 판(KR.ko)만 고치고 다른 판은 그 나라 판 작업으로 미루기로 답했고(Q-open-to-unlock-34), PRD 는 REQ-open-to-unlock-016·AC-open-to-unlock-020·041 이 보는 페이지를 KR.ko 판으로 좁혔다(Q-open-to-unlock-35). 새 절과 고친 기존 조항은 KR.ko 판에만 서고 다른 판은 배포하는 때 운영에 선 것 그대로여야 한다(UXDR-0002·0004 2절).
+> - 한국 약관 판 파일 `apps/web/i18n/legal/KR.ko.json` 은 맨 위가 문서 셋(이용약관·환불 정책 등)의 배열이라 맨 위에 열어보기 문구 키를 둘 수 없고 키만 jq 로 갈거나 견줄 수도 없다. 사람은 열어보기 약관 문구를 그 옆 별도 파일 둘(`open-step-terms.json`·`open-step-legal.json`)에 두고 배포 확인 명령도 그 파일 기준으로 고치기로 답했다(Q-open-to-unlock-36, UXDR-0002·0004 2절).
 
 ADR-0003 7절 가운데 P2 단락(원문): "약관 배포 가지의 배포 커밋 P2(2절, Q-open-to-unlock-30·32 답대로)는 운영 커밋 R 위에 epic root 끝 E 의 약관 파일만 경로로 가져와 새로 만든 커밋이고 어느 가지에도 pull request 로 머지하지 않아 이 workflow 가 돌지 않는다. E 의 약관 파일은 task PR 이 epic root 에 머지될 때 CIC-0001 을 통과했지만 R 위에 얹은 조합 P2 는 CI 를 거친 적이 없다. 그래서 2절 「만든 뒤 빌드」 대로 운영자가 P2 에서 CIC-0001 의 다섯 명령을 같은 순서로 로컬 게이트로 돌리고 결과를 배포 체크리스트에 적는다. P2 의 배포 전 확인 셋과 5의 배포 커밋 H 확인도 운영자가 터미널에서 하고 배포 체크리스트에 적는 확인이라 CI 체크로 두지 않는다. H 는 epic root 가 main 에 머지된 뒤의 main 에서 따므로 그 머지 PR 에서 CIC-0001 을 통과한 커밋이다."
 
@@ -449,6 +463,7 @@ apps/web/scripts/ops/refunded-after-open.ts
 // 기본 export 의 인자 꼴은 ADR-0001 6절 결과·궁합 페이지와 같은 Next.js 판을 따른다
 apps/web/app/[locale]/legal/[slug]/page.tsx
   export default async function Page(props: { params: Promise<{ locale: string; slug: string }> }): Promise<JSX.Element>
+  // 아래 바꾸기와 Key 는 기존 라우트가 locale 로 고른 약관 판이 OPEN_STEP_LEGAL_EDITION('KR.ko')일 때만 한다. 다른 나라 약관 판이면 그 판 본문을 지금 그대로 렌더한다(2절, Q-open-to-unlock-34)
   // slug 가 REFUND_POLICY_SLUG 면 기존 환불 정책 본문을 렌더하되 「리포트가 열리는 때」·「청약철회가 제한되는 경우」 의 문장 자리에 <OpenStepClauseSentence element="refund_clause_open_timing" | "refund_clause_withdrawal_limit" messages={getOpenStepLegalClauseMessages(locale)} /> 를 두고, 기존 환불 조항 뒤에 <OpenStepTermsSection messages={getOpenStepTermsMessages(locale)} /> 을 둔다
   // refund_clause_withdrawal_limit 자리는 기존 문장 뒤의 "(전자상거래법 제17조 제2항 제5호)." 까지 갈고 그 뒤에 괄호·마침표를 붙이지 않는다(2절, Q-open-to-unlock-33)
   // slug 가 TERMS_SLUG 면 기존 이용약관 본문을 렌더하되 「유료 콘텐츠」 의 두 문장 자리에 <OpenStepClauseSentence element="terms_clause_content_kind" | "terms_clause_withdrawal_limit" … /> 를 둔다. 새 절은 두지 않는다
@@ -470,7 +485,8 @@ apps/web/components/open-step/refund-policy-page.tsx   // page.tsx 는 Next.js �
 apps/web/components/open-step/legal-clause-messages.ts
   export interface OpenStepLegalClauseMessages { refundClauseOpenTiming: string; refundClauseWithdrawalLimit: string; termsClauseContentKind: string; termsClauseWithdrawalLimit: string; refundWindowPhrase: string }
   export const OPEN_STEP_LEGAL_CLAUSE_MESSAGES_KO: OpenStepLegalClauseMessages   // 값은 UX-open-to-unlock-03 3절 표(UXDR-0004)의 고친 문장 넷과 "168시간" 표현 자리 구절과 글자 그대로 같다. refundClauseWithdrawalLimit 은 법 조항 괄호를 마침표 앞에 담아 "…제한됩니다(전자상거래법 제17조 제2항 제5호)." 로 끝난다(Q-open-to-unlock-33)
-  export function getOpenStepLegalClauseMessages(locale: string): OpenStepLegalClauseMessages   // 메시지 사전 openStepLegal.* 를 읽는다. 없는 로캘은 ko
+  export const OPEN_STEP_LEGAL_EDITION = 'KR.ko'   // 새 절·고친 문장을 두는 유일한 약관 판. 그 문구는 apps/web/i18n/legal/KR.ko.json 이 아니라 옆 별도 파일 둘에 둔다(Q-open-to-unlock-36). 다른 판은 이 에픽에서 바꾸지 않는다(Q-open-to-unlock-34)
+  export function getOpenStepLegalClauseMessages(locale: string): OpenStepLegalClauseMessages   // apps/web/i18n/legal/open-step-legal.json 을 읽는다. locale 과 상관없이 KR.ko 판 값을 낸다. Page 는 KR.ko 판을 고른 요청에서만 부른다
   export const OPEN_STEP_RETIRED_LEGAL_SENTENCES_KO: readonly string[]   // AC-open-to-unlock-041 의 다섯 문장. ['리포트는 결제가 끝나는 즉시 열립니다', '결제가 끝나면 디지털 콘텐츠 제공이 시작된 것으로 봅니다', '결제가 끝나면 단순 변심에 의한 청약철회가 제한됩니다', '리포트는 결제가 끝나는 즉시 화면에 열리는 디지털 콘텐츠입니다', '리포트는 결제와 동시에 제공이 시작되므로 단순 변심에 의한 청약철회가 제한됩니다'] 이 순서. 끝 마침표는 없다(부분 문자열로 찾는다)
 
 apps/web/components/open-step/OpenStepClauseSentence.tsx   // 훅이 없는 표시 컴포넌트
@@ -482,23 +498,26 @@ apps/web/components/open-step/OpenStepClauseSentence.tsx   // 훅이 없는 표�
 apps/web/components/open-step/terms-messages.ts
   export interface OpenStepTermsMessages { heading: string; clauseOpenStart: string; clauseRefundWindow: string; clauseTocPreview: string }
   export const OPEN_STEP_TERMS_MESSAGES_KO: OpenStepTermsMessages   // 값은 UXDR-0002 2절 약관 절 제목·문장 1·2·3 과 글자 그대로 같다
-  export function getOpenStepTermsMessages(locale: string): OpenStepTermsMessages   // 메시지 사전 openStepTerms.* 를 읽는다. 없는 로캘은 ko
+  export function getOpenStepTermsMessages(locale: string): OpenStepTermsMessages   // apps/web/i18n/legal/open-step-terms.json 을 읽는다. locale 과 상관없이 KR.ko 판 값을 낸다(없는 로캘도 같은 값). Page 는 KR.ko 판을 고른 요청에서만 부른다
 
 apps/web/components/open-step/OpenStepTermsSection.tsx
   export interface OpenStepTermsSectionProps { messages: OpenStepTermsMessages }
   export function OpenStepTermsSection(props: OpenStepTermsSectionProps): JSX.Element
     // Key(data-ux-key): ux.open_to_unlock.03.open_terms(section), .open_terms_heading(h2), .clause_open_start(p), .clause_refund_window(p), .clause_toc_preview(p)
 
-apps/web/messages/<locale>.json
-  openStepTerms.heading, openStepTerms.clauseOpenStart, openStepTerms.clauseRefundWindow, openStepTerms.clauseTocPreview   // ko 값은 UX-open-to-unlock-03 3절 표
-  openStepLegal.refundClauseOpenTiming, openStepLegal.refundClauseWithdrawalLimit, openStepLegal.termsClauseContentKind, openStepLegal.termsClauseWithdrawalLimit, openStepLegal.refundWindowPhrase   // ko 값은 UX-open-to-unlock-03 3절 표(UXDR-0004)
+// 한국 약관 판(KR.ko)의 열어보기 약관 문구. KR.ko.json 옆 별도 파일 둘이고 이 에픽만 쓴다(Q-open-to-unlock-36). 맨 위는 아래 키를 칸으로 가진 객체 하나이고 값은 모두 문자열이다
+// apps/web/i18n/legal/KR.ko.json(한국 약관 판 본문, 문서 셋의 배열)은 이 에픽에서 고치지 않는다. 다른 나라 약관 판 파일(apps/web/i18n/legal/<국가>.<언어>.json, KR.ko 밖)과 메시지 사전 apps/web/messages/<locale>.json 에도 아래 키를 두지 않는다
+apps/web/i18n/legal/open-step-terms.json
+  heading, clauseOpenStart, clauseRefundWindow, clauseTocPreview   // OpenStepTermsMessages 와 같은 키. 값은 UX-open-to-unlock-03 3절 표(UXDR-0002)
+apps/web/i18n/legal/open-step-legal.json
+  refundClauseOpenTiming, refundClauseWithdrawalLimit, termsClauseContentKind, termsClauseWithdrawalLimit, refundWindowPhrase   // OpenStepLegalClauseMessages 와 같은 키. 값은 UX-open-to-unlock-03 3절 표(UXDR-0004)
 
 .planning/epics/open-to-unlock/deploy-checklist.md   // Source 저장소. 경로는 가정(2절 배포 체크리스트)
   항목: 지침 대조 완료 | 대조 미충족 요건의 보강안 준비 | 개정 약관 운영 배포 | 열어보기 단계 운영 배포 | 약관 배포 뒤 열어보기 배포 전 환불 문의
   칸: 상태(확인됨 | 해당 없음 | 미확인), 확인 시각(ISO 8601 + 오프셋), 근거
-  개정 약관 운영 배포 항목의 근거 칸: 2의 배포와 AC-open-to-unlock-020·041 확인(「이전 판」 접힘을 뺀 지금 판 본문), 뿌리 R(배포 직전 운영 커밋) sha, 가져올 곳 E(원격 epic root 끝) sha, 배포 커밋 P2 sha, 가져온 파일 목록, P2 로컬 게이트 결과, 배포 전 확인 셋(운영 커밋이 R 그대로 | `git merge-base --is-ancestor R P2` 종료 코드 0 | `git diff --name-only R P2` 가 약관 파일만이고 사전마다 약관 키 밖 차이 없음)의 결과
+  개정 약관 운영 배포 항목의 근거 칸: 2의 배포와 AC-open-to-unlock-020·041 확인(「이전 판」 접힘을 뺀 지금 판 본문), 뿌리 R(배포 직전 운영 커밋) sha, 가져올 곳 E(원격 epic root 끝) sha, 배포 커밋 P2 sha, 가져온 파일 목록, P2 로컬 게이트 결과, 배포 전 확인 셋(운영 커밋이 R 그대로 | `git merge-base --is-ancestor R P2` 종료 코드 0 | `git diff --name-only R P2` 가 약관 파일만(KR.ko.json·다른 나라 약관 판 파일·메시지 사전 없음))의 결과
   대조 미충족 요건의 보강안 준비 항목의 근거 칸: 이 에픽 보강이면 5 에 낼 빌드의 커밋과 REQ-open-to-unlock-003·022·024·025·026 AC 의 TC 결과, CR·새 에픽 보강이면 그 머지 위치
-  열어보기 단계 운영 배포 항목의 근거 칸: 배포 시각 D, 5의 배포 커밋 H sha 와 H 확인 결과(`git merge-base --is-ancestor R H` 종료 코드 0 | 사전 밖 약관 파일 `git diff --quiet P2 H -- <약관 파일>` 종료 코드 0 | 사전마다 약관 키가 P2 와 같음 | 5 직전 운영 커밋이 P2), backfill 실행 시각과 바꾼 행 수, 새 코드가 선 시각(= 새 결제 화면 문구가 운영에 선 시각, ISO 8601 + 오프셋), 그 사이 채워지지 않은 행 수, 동의 문구 판 규칙 한 줄("결제 확인 칸 체크 시각이 새 결제 화면 문구가 운영에 선 시각보다 앞이면 옛 문구, 같거나 뒤면 새 문구에 동의한 것으로 읽는다"), 새 코드가 선 시각 뒤 30분 안의 결제 확인 칸 체크 건수
+  열어보기 단계 운영 배포 항목의 근거 칸: 배포 시각 D, 5의 배포 커밋 H sha 와 H 확인 결과(`git merge-base --is-ancestor R H` 종료 코드 0 | 별도 파일 둘을 포함한 약관 파일 `git diff --quiet P2 H -- <약관 파일>` 종료 코드 0 | 5 직전 운영 커밋이 P2), backfill 실행 시각과 바꾼 행 수, 새 코드가 선 시각(= 새 결제 화면 문구가 운영에 선 시각, ISO 8601 + 오프셋), 그 사이 채워지지 않은 행 수, 동의 문구 판 규칙 한 줄("결제 확인 칸 체크 시각이 새 결제 화면 문구가 운영에 선 시각보다 앞이면 옛 문구, 같거나 뒤면 새 문구에 동의한 것으로 읽는다"), 새 코드가 선 시각 뒤 30분 안의 결제 확인 칸 체크 건수
   약관 배포 뒤 열어보기 배포 전 환불 문의 항목의 근거 칸: 처리 규칙 한 줄("약관 운영 배포 뒤 열어보기 단계 운영 배포 전에 접수된 환불 문의는 열람 시각 채우기를 마친 뒤 새 환불 스크립트로 판정한다"), 그 사이 접수된 문의 건수, 문의마다 한 줄(구매 id | 문의 접수 시각 | 새 환불 스크립트 실행 시각 | 결과(환불 | 거절: 열람함 | 거절: 기간 지남 | 오류 | 미처리)). 실행 시각은 backfill 실행 시각보다 뒤
 ```
 
@@ -622,6 +641,19 @@ apps/web/messages/<locale>.json
 | 운영 환불 정책에서 법 조항 괄호가 기존 제한 문장과 같은 문자열인지 다른 조각인지(ADR-0003 N절 2026-10-22) | `apps/web/i18n/legal/KR.ko.json` 607행 지금 판 문단이 `"결제가 끝나면 단순 변심에 의한 청약철회가 제한됩니다(전자상거래법 제17조 제2항 제5호)."` 한 문자열이다. 괄호는 문장과 같은 문자열 안 마침표 앞에 있다. 666행의 같은 문장은 `previous` 안(지난 판 글)이다 | TASK-7 은 607행 문단의 이 문장을 괄호·마침표까지 통째로 `refund_clause_withdrawal_limit` 자리로 갈고 앞뒤에 괄호·마침표를 남기지 않는다. PR #84 처럼 "결제가 끝나면 … 제한됩니다" 까지만 갈고 뒤 "(전자상거래법 …)." 를 문단에 남기면 마침표가 두 번 찍힌다(Q-open-to-unlock-33 이 나온 까닭). 666행은 고치지 않는다(Q-open-to-unlock-31) |
 | R 의 기존 약관 테스트가 괄호 조각을 따로 기대하는지(테스트 계획 N절 24 끝 줄) | epic root 의 `apps/web/lib/__tests__/legalPageRefundSection.test.ts` 에 "전자상거래법" 을 기대하는 줄은 없다(`rg -n "전자상거래법" apps/web/lib/__tests__`) | 늘어난 위험 자리는 R 을 읽어야 안다. TASK-7 V6 의 P2' 가 그 줄까지 적는다. 상류 확인 요청 10 그대로 |
 
+### 4.5 2026-10-22 판(Q-open-to-unlock-34·35·36 답)에서 새로 확인한 것
+
+2026-10-22 작업 디렉터리(로컬 `epic/open-to-unlock`, `ec73a3a` = PR #88 머지 뒤)에서 읽었다. ADR-0003 N절이 S4a TASK-0a 몫으로 남긴 셋(판 고르기 규칙, 별도 파일 둘의 맨 위 꼴, 고칠 다섯 자리가 `KR.ko.json` 의 한 글 안에 있는지)을 여기서 닫는다. 셋 다 ADR 가정과 맞아 ADR-0003 으로 돌릴 것이 없다. TASK-0a 가 원격 epic root 에서 다시 확인해 PR 대응표에 적는다.
+
+| ADR 가 TASK-0a·S4a 에 맡긴 것 | Source 실제 | 계획의 권고 |
+|---|---|---|
+| 기존 legal 라우트가 locale 로 약관 판을 고르는 규칙과 `ko` 가 KR.ko 판을 고르는지(ADR-0003 2절·N절) | `page.tsx` 는 `findLegal(locale, slug, country)` 를 부르고 `country` 는 `headers()` 의 `cf-ipcountry` 다. `apps/web/lib/legal.ts` 185행 `editionFor(locale, visitorCountry)` 는 `EDITIONS` 에서 `locale` 이 같고 `status === "live"` 인 판 가운데 나라가 맞는 판을, 없으면 첫 판을 고른다. `EDITIONS`(164~177행)의 `ko` 판은 `{ country: "KR", locale: "ko", status: "live", docs: krKo }` 하나이고 다른 열한 판은 모두 `draft` 다 | `ko` 는 헤더와 상관없이 KR.ko 판을 고른다. `refundPolicyPageElement`·`termsPageElement` 에 인자를 더할 일이 없다. TASK-7 의 판 확인은 `editionFor` 결과의 `country`·`locale` 로 `OPEN_STEP_LEGAL_EDITION` 과 견주고(`${country}.${locale}`), 그 확인을 `page.tsx` 안에 두어 약관 밖 모듈(`@/lib/legal`)을 바꾸지 않는다 |
+| 고칠 다섯 자리가 `KR.ko.json` 의 한 글 안에 한 덩어리로 있는지(ADR-0003 리스크 표 새 줄) | 지금 판 본문의 네 문장은 모두 `sections[].paragraphs[]` 문자열 하나 안에 통째로 있다. 이용약관 「유료 콘텐츠」 35행(콘텐츠 문장 + 다음 문장)·38행(제한 문장 + 다음 두 문장), 환불 정책 「리포트가 열리는 때」 601행(문장 둘이 한 문단), 「청약철회가 제한되는 경우」 607행(괄호·마침표까지 한 문자열). "168시간" 은 `KR.ko.json` 에 없다(4.2). 같은 문장의 `previous` 사본은 136·137·660·666행이다 | 렌더 갈기로 다섯 자리를 모두 바꿀 수 있다. `KR.ko.json` 은 고치지 않는다. 38행·35행은 문단 안 한 문장 자리라 `as="span"`, 601행은 문단 전체가 두 문장이라 문단을 `refund_clause_open_timing` 한 자리로 간다. "168시간" 갈기 자리는 없다(`refundWindowPhrase` 는 새 절·결제 화면만 쓴다). `KR.ko.json` 의 37·630행 "결제가 끝나면 …" 은 계약 내용 화면·거래번호를 말하는 Hold 문장이라 고치지 않는다(1절 때 문장 패턴에 들지 않는다) |
+| 별도 파일 둘의 실제 맨 위 꼴(ADR-0003 6절) | `apps/web/i18n/legal/open-step-terms.json` 은 맨 위가 `{ "ko": { heading, clauseOpenStart, clauseRefundWindow, clauseTocPreview } }` 로 로캘 키 한 겹을 감쌌고 값은 첫 판 문구(문장 2 에 "168시간")다. `terms-messages.ts` 가 `termsDictionary.ko` 로 읽는다. `apps/web/i18n/legal/open-step-legal.json` 은 없고 `legal-clause-messages.ts` 는 빈 문자열 스텁 상수를 돌려준다 | TASK-0a 는 `open-step-legal.json` 을 6절 꼴(다섯 키를 바로 칸으로 둔 객체, 값은 빈 문자열)로 만들고 `open-step-terms.json` 은 건드리지 않는다. `open-step-terms.json` 을 6절 꼴로 펴고 값을 UXDR-0002 로 바꾸며 두 getter 가 두 파일을 읽게 하는 일은 TASK-7 이다. 그래야 TASK-0b 의 TC-open-to-unlock-027 파일 판정이 기준에서 red 다 |
+| 다른 나라 약관 판 파일과 다른 로캘 번역(Q-open-to-unlock-34) | `apps/web/i18n/legal/` 의 KR.ko 밖 열한 판 파일에 "열어보기"·`open_to_unlock`·`openStep` 이 0건이다(`rg -c "열어보기|open_to_unlock|openStep" apps/web/i18n/legal`). 2026-10-21 PR #84 의 번역은 epic root 에 머지되지 않았다 | 되돌릴 번역이 epic root 에 없다. TASK-7 은 다른 판 파일을 하나도 바꾸지 않는다 |
+| 약관 파일 목록(ADR-0003 2절 "목록은 S4a 가 약관 task 의 실제 파일로 확정해 체크리스트에 옮긴다", 4.3 행을 대신함) | 4.3 목록의 `apps/web/i18n/legal/*.json` 은 `KR.ko.json` 과 다른 나라 판 열한 파일을 담아 새 확인 (3)(그 파일이 나오면 실패)과 맞지 않는다 | `apps/web/app/[locale]/legal/[slug]/page.tsx`, `apps/web/components/PreviousVersions.tsx`, `apps/web/components/open-step/{refund-policy-page.tsx,legal-clause-messages.ts,OpenStepClauseSentence.tsx,terms-messages.ts,OpenStepTermsSection.tsx}`, `apps/web/i18n/legal/open-step-terms.json`, `apps/web/i18n/legal/open-step-legal.json`. `KR.ko.json`·다른 판 파일·`apps/web/lib/legal.ts`·테스트 파일은 들지 않는다. TASK-7 이 PR 본문에 실제 목록을 확정하고 TASK-8 이 체크리스트 「약관 파일 목록」 과 (2)·(5) 에 옮긴다 |
+| 새 심볼 `OPEN_STEP_LEGAL_EDITION`(ADR-0003 6절) | `apps/web/components/open-step/legal-clause-messages.ts` 에 없다. Source 어디에도 없다 | TASK-0a 가 시그니처 값 그대로 `'KR.ko'` 로 더한다(값이 시그니처에 정해진 상수라 스텁 기본값이 곧 그 값이다) |
+
 ## N. Notes
 
 - ADR 원문 6절의 `<payment-launch TASK-4 의 환불 스크립트 진입점>` 자리표시는 원문 그대로 옮겼다. 채운 값은 4.1 표와 첫 판 TASK-0a 의 산출물을 본다.
@@ -632,3 +664,4 @@ apps/web/messages/<locale>.json
 - 2026-10-14 재계획: ADR-0004 새 판(sha256 `bae0cfab…`)은 결정·리스크 표·6절 심볼을 바꾸지 않고 N절에 `baseline: green` 근거 한 줄만 더했다. 1절 sha256 과 2.4 끝에 그 줄 원문을 옮겼다. ADR-0001~0003 은 입력 사본 sha256 이 지난 판과 같아 고치지 않았다.
 - 2026-10-21 재계획: ADR-0003 새 판(sha256 `b7d2ef70…`, Q-open-to-unlock-31·32 답)으로 2.3 원문(결정 줄, 배포 순서 2 끝, 약관 배포 가지 전체, 개정 약관 운영 배포 항목, AC-open-to-unlock-041 줄, 「이전 판」 접힘 줄), 리스크 표(바뀐 셋과 새 둘), 4절 H·I, 7절 P2 단락, 3.3 의 `Page` 주석·`PREVIOUS_VERSIONS_UX_KEY`·`currentVersionBodyText`·체크리스트 근거 칸을 원문대로 고쳤다. 4.2 의 두 행을 닫고 4.3 을 더했다. ADR-0001·0002·0004 는 입력 사본 sha256 이 1절 표와 같아 고치지 않았다.
 - 2026-10-22 재계획: ADR-0003 새 판(sha256 `2091b941…`, Q-open-to-unlock-33 답 "확정 문장에 괄호 넣기")으로 2.3 약관 페이지 부연에 법 조항 괄호 줄을, 3.3 `Page` 주석에 `refund_clause_withdrawal_limit` 자리 줄을, `OPEN_STEP_LEGAL_CLAUSE_MESSAGES_KO` 주석에 괄호 끝 꼴을 원문대로 더하고 1절 sha256 을 고쳤다. 심볼 이름·인자·Key 는 바뀌지 않아 TASK-0a 는 다시 열지 않는다. ADR-0003 N절의 배포 영향 줄(2를 아직 내지 않았으면 이 변경이 머지된 E 에서 P2 를 만든다, 냈으면 H 확인이 차이를 내 새 E 로 2를 다시 낸다)과 다른 로캘 번역 값 줄은 TASK-7·8 이 따른다. 4.4 를 더했다. ADR-0001·0002·0004 는 입력 사본 sha256 이 1절 표와 같다.
+- 2026-10-22 재계획(Q-open-to-unlock-34·35·36): ADR-0003 새 판(sha256 `2c8ebb6c…`)으로 2.3 의 얹는 법·약관 파일·배포 전 확인 (3)·H 확인, 약관 페이지 부연 머리(KR.ko 판에서만)·괄호 줄·문구 파일 줄·AC-041 줄·다른 판 줄을 원문대로 고치고, 리스크 표에 두 줄(다른 판에 문장이 실림, 고칠 문장이 `KR.ko.json` 의 한 글로 잡히지 않음)을 더하고 두 줄을 고쳤으며, 4절 J 와 1절 제약 두 줄을 옮겼다. 3.3 에 `OPEN_STEP_LEGAL_EDITION`, `Page` 의 판 조건 주석, 두 getter 가 읽는 파일, 메시지 사전 키 줄을 대신한 별도 파일 둘의 키 줄, 체크리스트 근거 칸 둘을 원문대로 고쳤다. 4.5 를 더했다. 위 4.3 의 "메시지 사전과 jq" 행과 4.4 의 "사전 키·JSX 조각" 은 4.5 와 2.3 이 대신한다. ADR-0001·0002·0004 는 입력 사본 sha256 이 1절 표와 같다.

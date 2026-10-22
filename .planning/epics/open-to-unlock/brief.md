@@ -10,8 +10,8 @@ stack: null
 epic-key: open-to-unlock
 input-docs:
   - epics/open-to-unlock/approvals/2P-open-to-unlock-01@185047fdf942811805be806a4d43c5c7253f8148.md
-  - epics/open-to-unlock/approvals/DESIGN-open-to-unlock@5f3b32b788d307e9e242c50bc00add9a0f1699cd.md
-  - epics/open-to-unlock/approvals/PRD-open-to-unlock@72fb1a4db612cfdbe57a1e46c245f1a9ea8ae6d4.md
+  - epics/open-to-unlock/approvals/DESIGN-open-to-unlock@235233c82bb27a08a72e0fbb154e91fb0e2c2b7c.md
+  - epics/open-to-unlock/approvals/PRD-open-to-unlock@dca983737f117c7a92a2bd60addd86ab4cccfa31.md
 related: []
 supersedes: null
 superseded-by: null
@@ -26,8 +26,8 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 | 단계 | 승인 ID | 승인 blob | 승인 기록 |
 |---|---|---|---|
 | S1 | 2P-open-to-unlock-01 | 185047fdf942811805be806a4d43c5c7253f8148 | epics/open-to-unlock/approvals/2P-open-to-unlock-01@185047fdf942811805be806a4d43c5c7253f8148.md |
-| S2 | PRD-open-to-unlock | 72fb1a4db612cfdbe57a1e46c245f1a9ea8ae6d4 | epics/open-to-unlock/approvals/PRD-open-to-unlock@72fb1a4db612cfdbe57a1e46c245f1a9ea8ae6d4.md |
-| S3 | DESIGN-open-to-unlock | 5f3b32b788d307e9e242c50bc00add9a0f1699cd | epics/open-to-unlock/approvals/DESIGN-open-to-unlock@5f3b32b788d307e9e242c50bc00add9a0f1699cd.md |
+| S2 | PRD-open-to-unlock | dca983737f117c7a92a2bd60addd86ab4cccfa31 | epics/open-to-unlock/approvals/PRD-open-to-unlock@dca983737f117c7a92a2bd60addd86ab4cccfa31.md |
+| S3 | DESIGN-open-to-unlock | 235233c82bb27a08a72e0fbb154e91fb0e2c2b7c | epics/open-to-unlock/approvals/DESIGN-open-to-unlock@235233c82bb27a08a72e0fbb154e91fb0e2c2b7c.md |
 
 ## 2. S1 대상 파일
 
@@ -39,8 +39,8 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 
 | Product 경로 | blob |
 |---|---|
-| epics/open-to-unlock/prd.md | 958792aac05563d0a9a3c3006a8026bb6b2e07a3 |
-| epics/open-to-unlock/ux/analysis.md | 37de571cad2c3515b12a2e15139748c574ba2dc2 |
+| epics/open-to-unlock/prd.md | 2b8a0e825bc8ea67e48986aeab046c8eaa121228 |
+| epics/open-to-unlock/ux/analysis.md | 80c71b8da0e80ea7a78bc5428af9116a5805b2d8 |
 
 ## 4. S3 대상 파일
 
@@ -48,14 +48,14 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 |---|---|
 | decisions/adr/0001-open-step-server-gate.md | c196dd80ca7924241f3df347bd14538a07613179 |
 | decisions/adr/0002-refund-decision-by-inquiry-time.md | 083cbffdd37a0acd71cafc393ae6d6fc64ef8c12 |
-| decisions/adr/0003-open-step-deployment.md | f990f1c17540a38a273b124963b815967ea627a9 |
+| decisions/adr/0003-open-step-deployment.md | 3948d30551950b8cb1a45609b5d22c59b0ac3cda |
 | decisions/adr/0004-checkout-and-contract-copy.md | b9e66e087a27c0c2a944436bb6220e08718b8a71 |
 | decisions/uxdr/0001-open-step-inline-report-area.md | 05253a828451c92d2c5e9fb6a7245621ce50974f |
-| decisions/uxdr/0002-open-step-notice-and-error-copy.md | 94144a1a0a7d42927e0f8ea1b29c0f6379dc451e |
+| decisions/uxdr/0002-open-step-notice-and-error-copy.md | 17cecc14129396cef109d8ee405cc6baacd902ed |
 | decisions/uxdr/0003-anyone-opens-notice-and-checkout-copy.md | 1b7704454e80bf029932444f2c191bb9d275b6cf |
-| decisions/uxdr/0004-legal-existing-clauses-open-step.md | 17d958ba36b48960b496f957432e4e5db7fde5e4 |
-| epics/open-to-unlock/test-plan.md | d7436460b8eaca8c184eeef3826b41c34d2ee4f1 |
-| epics/open-to-unlock/ux/analysis.md | 37de571cad2c3515b12a2e15139748c574ba2dc2 |
+| decisions/uxdr/0004-legal-existing-clauses-open-step.md | a6335a23a8cccf348513b57f1eeabcd181f0c284 |
+| epics/open-to-unlock/test-plan.md | e79faefad19b00d33e9a8ed12d1fe9d26baf1ff1 |
+| epics/open-to-unlock/ux/analysis.md | 80c71b8da0e80ea7a78bc5428af9116a5805b2d8 |
 | epics/open-to-unlock/ux/flows.json | a67a90110ffebebd5bf0992755d00f552315edbc |
 | epics/open-to-unlock/ux/keys.md | fa1374bc6f00dd461272a54b25c42e45b87627e5 |
 | epics/open-to-unlock/ux/screens/UX-open-to-unlock-01.default.png | 67d3094d01729e8564e283d9e29ac38c98f0c7eb |
@@ -71,7 +71,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 | epics/open-to-unlock/ux/screens/UX-open-to-unlock-02.offline.png | b79849bbcc5f7f97e120a66d8552bc37699815d6 |
 | epics/open-to-unlock/ux/screens/UX-open-to-unlock-02.opened.png | ed498333405b88512690b7780869c971a865c030 |
 | epics/open-to-unlock/ux/screens/UX-open-to-unlock-03.default.png | 7525cd8b5a4aaa106da512df4b682836b0ecc691 |
-| epics/open-to-unlock/ux/screens/UX-open-to-unlock-03.md | f440dfa05353b4437b9ca2bba5a3060b208c118d |
+| epics/open-to-unlock/ux/screens/UX-open-to-unlock-03.md | aace97f67e489654cd4b5d5a3948c6150dffec21 |
 | epics/open-to-unlock/ux/screens/UX-open-to-unlock-03.terms.png | 13ffb0e130391c4086bf8e19aa0080090e6a0c16 |
 | epics/open-to-unlock/ux/screens/UX-open-to-unlock-04.default.png | e4981cc7d626d03148ba264ac67bb8f443f6fcb8 |
 | epics/open-to-unlock/ux/screens/UX-open-to-unlock-04.md | e7b493d29fcd212da30ee28ab44a5137da9656c2 |
@@ -241,7 +241,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 
 ### 5.3 UX-open-to-unlock-03 약관·환불 정책 페이지
 
-- 출처: `epics/open-to-unlock/ux/screens/UX-open-to-unlock-03.md` (승인 blob `f440dfa05353b4437b9ca2bba5a3060b208c118d`)
+- 출처: `epics/open-to-unlock/ux/screens/UX-open-to-unlock-03.md` (승인 blob `aace97f67e489654cd4b5d5a3948c6150dffec21`)
 - decided-by: UXDR-0002, UXDR-0004
 - `na:` 상태: loading, empty, error, offline
 
@@ -357,7 +357,7 @@ Decision 절 원문:
 
 ### 5.7 UXDR-0002: 열기 전 안내·오류·약관 문구와 안내 문구의 눈에 띄는 표시
 
-- 출처: `decisions/uxdr/0002-open-step-notice-and-error-copy.md` (승인 blob `94144a1a0a7d42927e0f8ea1b29c0f6379dc451e`)
+- 출처: `decisions/uxdr/0002-open-step-notice-and-error-copy.md` (승인 blob `17cecc14129396cef109d8ee405cc6baacd902ed`)
 
 Decision 절 원문:
 
@@ -379,7 +379,8 @@ Decision 절 원문:
 >
 > - 안내 문구 표시: 글자 크기는 본문 크기(`--font-size-body`) 이상, 굵게, 왼쪽 색 띠와 옅은 배경의 칸. 글자색과 배경의 대비는 WCAG AA(4.5:1) 이상이다. 작은 회색 각주나 접힘으로 두지 않는다.
 > - 오류 문구는 `role="alert"` 로 나타날 때 읽히고, 진행 중 문구는 `role="status"` 로 알린다.
-> - 다른 언어(`[locale]`)의 문구는 같은 뜻으로 옮긴다. 이 결정은 한국어만 정한다.
+> - 리포트 자리 문구(안내 문구·버튼·진행 중 표시·오류 문구)는 다른 언어(`[locale]`)로 같은 뜻으로 옮긴다. 이 결정은 한국어만 정한다.
+> - 약관 절 제목과 약관 문장 1~3 은 한국 약관 판(KR.ko)에만 둔다. 다른 나라 약관 판은 이 에픽에서 고치지 않는다(Q-open-to-unlock-34, UXDR-0004 2절). 문구를 담는 파일은 `apps/web/i18n/legal/KR.ko.json` 옆 별도 파일 둘(`open-step-terms.json`·`open-step-legal.json`)이고 파일 자리는 ADR-0003 이 정한다(Q-open-to-unlock-36 답 "별도 파일 둘").
 
 ### 5.8 UXDR-0003: 누구나 열기 고지와 결제·계약 내용 화면 문구
 
@@ -411,7 +412,7 @@ Decision 절 원문:
 
 ### 5.9 UXDR-0004: 약관·환불 정책 기존 조항의 열어보기 기준 문구
 
-- 출처: `decisions/uxdr/0004-legal-existing-clauses-open-step.md` (승인 blob `17d958ba36b48960b496f957432e4e5db7fde5e4`)
+- 출처: `decisions/uxdr/0004-legal-existing-clauses-open-step.md` (승인 blob `a6335a23a8cccf348513b57f1eeabcd181f0c284`)
 
 Decision 절 원문:
 
@@ -434,4 +435,5 @@ Decision 절 원문:
 > - 고치는 범위는 두 페이지의 지금 판 본문이다. 페이지 아래 기존 「이전 판」 접힘은 자리·접힘 제목·여닫기 동작·판 날짜 표시와 안의 지난 판 글을 모두 그대로 둔다(Q-open-to-unlock-31 답 "지난 판 그대로"). 지난 판 글의 옛 문장과 "168시간" 은 그 판의 기록이라 고치지 않는다. 이 에픽은 시험이 지금 판 본문을 가를 수 있게 접힘과 접힘 제목에 Key(`ux.open_to_unlock.03.previous_versions`·`ux.open_to_unlock.03.previous_versions_label`)만 단다.
 > - "누르는 사람" 을 한정하지 않는다(REQ-open-to-unlock-021). 누구나 열 수 있다는 것을 약관에 따로 적을지는 지침 대조(REQ-open-to-unlock-018)가 본다.
 > - 고친 문장 뒤에 운영 약관이 법 조항 괄호를 붙여 온 자리는 그 괄호를 확정 문장 안 마침표 앞에 넣어 확정한다. 지금 그런 자리는 환불 정책 「청약철회가 제한되는 경우」 의 "(전자상거래법 제17조 제2항 제5호)" 하나다(Q-open-to-unlock-33 답 "확정 문장에 괄호 넣기"). 구현은 확정 문장 뒤에 괄호를 따로 붙이지 않는다.
-> - 말투는 기존 약관의 `~습니다` 를 따른다. 다른 언어(`[locale]`) 약관은 같은 뜻으로 옮긴다. 이 결정은 한국어만 정한다.
+> - 말투는 기존 약관의 `~습니다` 를 따른다.
+> - 고치는 약관 판은 한국 약관 판(KR.ko) 하나다. 이 판의 열어보기 문구를 담는 파일은 `apps/web/i18n/legal/KR.ko.json` 옆 별도 파일 둘(`open-step-terms.json`·`open-step-legal.json`)이고 파일 자리와 배포 확인 명령은 ADR-0003 이 정한다(Q-open-to-unlock-36 답 "별도 파일 둘"). 다른 나라 약관 판(`apps/web/i18n/legal/<국가>.<언어>.json`, KR.ko 밖 판)은 이 에픽에서 고치지 않고 번역도 하지 않는다. 그 판은 그 나라 법에 맞춰 따로 쓰는 판이라(ADR-0004) 열어보기 기준으로 바꾸는 일은 그 나라 판 작업으로 미룬다(Q-open-to-unlock-34 답 "한국 약관만 고침"). 다른 판은 배포하는 때 운영에 선 것을 그대로 둔다. REQ-open-to-unlock-016·AC-open-to-unlock-020·041 도 KR.ko 판 페이지만 보므로(Q-open-to-unlock-35 답 "한국 판만 본다") 다른 판에 다섯 문장이나 "168시간" 이 남아도 요구를 어기지 않는다.
