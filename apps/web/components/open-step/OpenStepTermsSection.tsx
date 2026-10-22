@@ -3,12 +3,14 @@
  *
  * 제목 하나와 조항 세 개를 정해진 순서로 그린다. 서버에서 한 번 그리는 표시 컴포넌트라 상태도 훅도 없다.
  * 클래스는 같은 페이지의 이웃 절과 같다. 이웃 절과 달리 제목 앞에 번호를 붙이지 않는다(UXDR-0002 가 제목 문자열을 정했다).
+ * 이 파일은 약관 배포 가지에 실리는 파일이라 열어보기 모듈(`./ux-key`)을 가져오지 않는다.
  */
 
 import type { JSX } from "react";
 
 import type { OpenStepTermsMessages } from "./terms-messages";
-import { UX_KEY_ATTR } from "./ux-key";
+
+const UX_KEY_ATTR = "data-ux-key";
 
 export interface OpenStepTermsSectionProps {
   messages: OpenStepTermsMessages;
