@@ -55,5 +55,5 @@ superseded-by: null
 
 ## N. Notes
 
-- 같은 기간에 결제 확인 구매가 둘이면 고르기 규칙의 한 행만 열고 다른 행은 열기 전으로 남는다(Q-fortune-calendar-39 답). TC-fortune-calendar-017 이 페이지까지 보므로 TASK-6 의 V 다.
+- 이관 0006 의 유일 색인 `purchases_period_uq` 아래에서 같은 상품·대상·기간(·멤버)에 환불 안 된 행은 많아야 하나라 `findPeriodPurchase` 의 고르기 규칙은 그 행을 고르는 것과 같다(ADR-0006 2절, Q-fortune-calendar-55 답). 같은 주를 거의 같이 시작한 두 결제가 한 행·한 자리로 보이는 것은 TC-fortune-calendar-017 이 결제 확인 서버 액션까지 보므로 TASK-7 의 V 다.
 - 열어보기 route handler 는 단계 표지를 보지 않는다(ADR-0008 2절, 이미 산 구매는 단계와 상관없이 연다).

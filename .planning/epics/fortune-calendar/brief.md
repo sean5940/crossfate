@@ -2,15 +2,15 @@
 ---
 doc-type: design-doc
 template-version: design-doc/v1.0
-created: 2026-10-22
-last-reviewed: 2026-10-22
+created: 2026-10-23
+last-reviewed: 2026-10-23
 status: active
 project: crossfate
 stack: null
 epic-key: fortune-calendar
 input-docs:
   - epics/fortune-calendar/approvals/2P-fortune-calendar-01@cfbe04cc3c112fae2c846b73937e622a888d63cc.md
-  - epics/fortune-calendar/approvals/DESIGN-fortune-calendar@06fbb2dcf2840d2645ee6ee2a7276723cca545b0.md
+  - epics/fortune-calendar/approvals/DESIGN-fortune-calendar@205eb80f4f89438fbd07d7ad80af9ec0c7e30a04.md
   - epics/fortune-calendar/approvals/PRD-fortune-calendar@88af073e698070a28d0e21d720557526232acc83.md
 related: []
 supersedes: null
@@ -27,7 +27,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 |---|---|---|---|
 | S1 | 2P-fortune-calendar-01 | cfbe04cc3c112fae2c846b73937e622a888d63cc | epics/fortune-calendar/approvals/2P-fortune-calendar-01@cfbe04cc3c112fae2c846b73937e622a888d63cc.md |
 | S2 | PRD-fortune-calendar | 88af073e698070a28d0e21d720557526232acc83 | epics/fortune-calendar/approvals/PRD-fortune-calendar@88af073e698070a28d0e21d720557526232acc83.md |
-| S3 | DESIGN-fortune-calendar | 06fbb2dcf2840d2645ee6ee2a7276723cca545b0 | epics/fortune-calendar/approvals/DESIGN-fortune-calendar@06fbb2dcf2840d2645ee6ee2a7276723cca545b0.md |
+| S3 | DESIGN-fortune-calendar | 205eb80f4f89438fbd07d7ad80af9ec0c7e30a04 | epics/fortune-calendar/approvals/DESIGN-fortune-calendar@205eb80f4f89438fbd07d7ad80af9ec0c7e30a04.md |
 
 ## 2. S1 대상 파일
 
@@ -47,15 +47,15 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 | Product 경로 | blob |
 |---|---|
 | decisions/adr/0005-kst-period-and-deterministic-content.md | a20dd60c6847b43a0cffe9e42d5966325610d7dc |
-| decisions/adr/0006-period-products-and-open-step.md | 18dcdeb0a223539e788c498decd3275fab3df75a |
+| decisions/adr/0006-period-products-and-open-step.md | f55350ea68a8abc1f9b8b3b60455e8472a679ae2 |
 | decisions/adr/0007-work-group.md | 7d6571dab7e35b6bb40a719795ac8ac7c3c874e9 |
-| decisions/adr/0008-weekly-views-and-deployment.md | 53869c96e4f12f9e2724b5745ae9118625caed99 |
+| decisions/adr/0008-weekly-views-and-deployment.md | 5e9608f4cab7e5158706115aeddcbc85d7db5034 |
 | decisions/uxdr/0005-week-and-year-areas.md | 3e8e1a64bddf4a59ab01f8a3e4c10b32625aefad |
 | decisions/uxdr/0006-new-product-open-and-checkout-copy.md | 1c422effb6a47f00deaa6fa5b36d3007b3befb1a |
 | decisions/uxdr/0007-work-group-screens.md | e132c46dfc106fce96a35d10e1d8d4fdc7d93288 |
 | decisions/uxdr/0008-group-deep-year-split-and-kept-panels.md | 6e71a9bca783858f277901da1904f836075f10f3 |
 | decisions/uxdr/0009-claude-design-canvas.md | 91ac3cf0038f46c41fce19c48a30ab2c519625db |
-| epics/fortune-calendar/test-plan.md | 6f234165e860dc821cbe0a88430a7134f854cfbd |
+| epics/fortune-calendar/test-plan.md | 3c7e4d032081b5c392de9000ebd8ca37fb0aea31 |
 | epics/fortune-calendar/ux/analysis.md | c15ec0e6120001191a0aab66663f7327b4bfd03b |
 | epics/fortune-calendar/ux/flows.json | 4b6b9b634b88bae45a35fda8268c1e7d4f81f336 |
 | epics/fortune-calendar/ux/keys.md | 7937b245824fa23a9abc936df3c4f5375392c320 |

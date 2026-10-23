@@ -19,7 +19,7 @@ superseded-by: null
 
 # TASK-0b 맥락: 승인된 테스트 계획 원문
 
-S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 승인된 테스트 계획 `epics/fortune-calendar/test-plan.md`(입력 사본 sha256 `b511ac9216d043b9fc9d473a21cc7497ded1329506e611029c52a96228053962`, brief.md 승인 blob `6f234165e860dc821cbe0a88430a7134f854cfbd`)의 머리말 규칙과 1~5절·N절을 원문 그대로 옮긴 사본이다. TASK-0b·TASK-0d 와 모든 구현 task 의 V 가 가리키는 TC 본문은 여기서 읽는다. 원문과 이 사본이 다르면 원문(Product)이 이긴다. 시그니처는 `context/TASK-0a.md` 3절, 화면 문구와 Key 표는 `context/TASK-5.md` 에 있다.
+S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 승인된 테스트 계획 `epics/fortune-calendar/test-plan.md`(입력 사본 sha256 `0595fd34b8f5893e34fe98f3d9458430d17cf7d0482e88e9b4c79bd0f33e714a`, brief.md 승인 blob `3c7e4d032081b5c392de9000ebd8ca37fb0aea31`)의 머리말 규칙과 1~5절·N절을 원문 그대로 옮긴 사본이다. TASK-0b·TASK-0d 와 모든 구현 task 의 V 가 가리키는 TC 본문은 여기서 읽는다. 원문과 이 사본이 다르면 원문(Product)이 이긴다. 시그니처는 `context/TASK-0a.md` 3절, 화면 문구와 Key 표는 `context/TASK-5.md` 에 있다.
 
 ## 1. 머리말 규칙 원문
 
@@ -39,7 +39,7 @@ ID 꼴과 링크 키의 정본은 `references/sdlc-trace-schema.toml` 이다.
 ````text
 ## 1. 범위와 전략
 
-이 에픽의 위험은 여덟이다. 첫째, KST 주·해 경계의 한 끗 오류와 기준 시각에 따라 같은 주의 콘텐츠가 달라지는 비결정(REQ-fortune-calendar-001·011·013·016). 둘째, 사지 않았거나 다른 기간·다른 멤버 기준으로 산 상세 본문이 페이지·opengraph·서버 액션 응답에 담기는 누출(REQ-fortune-calendar-004·009·046·049). 셋째, 경계를 넘긴 결제의 기간이 확인 시각으로 정해지는 오류(REQ-fortune-calendar-042). 넷째, 그룹의 열 명 조건·나가기·지우기·결과 지우기가 동시 요청과 실패에서 상태를 어긋나게 두는 일(REQ-fortune-calendar-024·028~032·050). 다섯째, 그룹이 지워지거나 산 멤버가 나간 뒤 남는 그룹 상세(남은 판)가 그때의 동료로 굳지 않거나, 그 뒤 나가거나 결과를 지운 동료가 빠지지 않거나, 환불된 뒤에도 보이는 일(REQ-fortune-calendar-052~055·058·062·063). 여섯째, 그룹 상세의 축 부분과 해마다의 요령 부분이 해가 바뀔 때 잘못 열리거나 닫히는 일(REQ-fortune-calendar-046·047·064). 일곱째, 해가 바뀔 때 이미 판 luck-deep·match-deep 본문과 6축 점수가 바뀌거나 한국어가 아닌 화면이 바뀌는 회귀(REQ-fortune-calendar-020·041·044)와 로또 문구의 금지 표현·운영 배포 전 대조 기록(REQ-fortune-calendar-015·034). 여덟째, 마지막 멤버가 나가거나 결과를 지워 멤버가 0명이 된 그룹이 저장소에 남아 다시 들어올 수 있거나, 그 그룹에서 나간 멤버가 산 그룹 상세가 함께 사라지는 일(REQ-fortune-calendar-065).
+이 에픽의 위험은 여덟이다. 첫째, KST 주·해 경계의 한 끗 오류와 기준 시각에 따라 같은 주의 콘텐츠가 달라지는 비결정(REQ-fortune-calendar-001·011·013·016). 둘째, 사지 않았거나 다른 기간·다른 멤버 기준으로 산 상세 본문이 페이지·opengraph·서버 액션 응답에 담기는 누출(REQ-fortune-calendar-004·009·046·049). 셋째, 경계를 넘긴 결제의 기간이 확인 시각으로 정해지는 오류(REQ-fortune-calendar-042)와, 같은 기간을 거의 같이 시작한 두 결제가 두 번 청구되거나 환불된 기간을 다시 사지 못하는 일(Q-fortune-calendar-55 답의 구매 표 유일성, REQ-fortune-calendar-005·006). 넷째, 그룹의 열 명 조건·나가기·지우기·결과 지우기가 동시 요청과 실패에서 상태를 어긋나게 두는 일(REQ-fortune-calendar-024·028~032·050). 다섯째, 그룹이 지워지거나 산 멤버가 나간 뒤 남는 그룹 상세(남은 판)가 그때의 동료로 굳지 않거나, 그 뒤 나가거나 결과를 지운 동료가 빠지지 않거나, 환불된 뒤에도 보이는 일(REQ-fortune-calendar-052~055·058·062·063). 여섯째, 그룹 상세의 축 부분과 해마다의 요령 부분이 해가 바뀔 때 잘못 열리거나 닫히는 일(REQ-fortune-calendar-046·047·064). 일곱째, 해가 바뀔 때 이미 판 luck-deep·match-deep 본문과 6축 점수가 바뀌거나 한국어가 아닌 화면이 바뀌는 회귀(REQ-fortune-calendar-020·041·044)와 로또 문구의 금지 표현·운영 배포 전 대조 기록(REQ-fortune-calendar-015·034). 여덟째, 마지막 멤버가 나가거나 결과를 지워 멤버가 0명이 된 그룹이 저장소에 남아 다시 들어올 수 있거나, 그 그룹에서 나간 멤버가 산 그룹 상세가 함께 사라지는 일(REQ-fortune-calendar-065).
 
 그래서 기간 판정과 콘텐츠 계산은 ADR-0005 6절의 순수 함수를 바로 부르는 integration TC 로 손계산 기대값 표와 견주고, 결제 시작·상세 자리 판정·열어보기·그룹 동작·남은 판은 ADR-0006·0007 6절의 함수와 route handler 를 메모리 저장소로 부르는 integration TC 로 덮고, 페이지 응답의 누출과 배치는 페이지·opengraph 기본 export 를 렌더한 HTML 로 보며, 화면 상태 전환·문구·순서는 widget TC 로, 이 에픽 전 렌더와 같아야 하는 화면은 HTML 골든 파일로, 운영 기록으로만 판정할 수 있는 AC 는 device_manual TC 로 사람 서명을 받는다.
 
@@ -72,7 +72,7 @@ ID 꼴과 링크 키의 정본은 `references/sdlc-trace-schema.toml` 이다.
   - 축 점수 기대값(ADR-0007 2절 식, 손계산): B 와 A 는 75·45·100·91, 종합 78. B 와 C 는 65·60·85·75, 종합 71. B 와 D 는 90·55·85·96, 종합 82(81.5 를 올림). C 와 A 는 40·85·85·84, 종합 74.
 - 두 세션: "결제한 브라우저와 다른 브라우저" 를 말하는 이번 주·올해 상세 TC 는 open-to-unlock 테스트 계획 1절의 세션 P·세션 O 규칙을 그대로 쓴다. 세션 P 는 기존 결제 흐름이 결제한 브라우저에 남기는 쿠키를 담고 세션 O 는 쿠키와 헤더가 비어 있다.
 - 저장소 대체: 페이지·opengraph·route handler·서버 액션은 `deps` 를 받지 않으므로 `getPurchaseStore`·`getGroupStore`·`getWeeklyViewStore`·`getResultCreator`·`getPaymentRequester`·`getPersonSource` 를 메모리 구현이나 스텁을 돌려주도록 모듈 대체한다. `getOwnershipReader` 는 대체하지 않고 실제 구현에 `ownershipCookieHeader` 로 만든 헤더를 준다(소유 쿠키 판정 자체가 시험 대상이라서다). `getResultCreator` 는 `create` 마다 새 결과 id 와 그 id 의 `ownershipCookieHeader` 값을 `setCookie` 로 내고 `create`·`remove` 호출을 세는 대역이다(N절 4).
-- 구매 픽스처: 메모리 구매 저장소 seed 로 행을 넣는다. 상태 이름은 이렇게 쓴다. 결제 확인 전 = settled 0. 결제 확인 = settled 1·환불 없음. 열기 전 = 결제 확인·열람 시각 null. 연 구매 = 결제 확인·열람 시각 있음. 환불됨 = 환불 시각 있음. 세 상품 행에는 `periodKey` 와(그룹 상세면) `viewerResultId` 를 채운다. 따로 적지 않으면 그룹 상세 구매는 `periodKey` `2027`, `paid_at` 2027-03-01 10:00:00 KST 다.
+- 구매 픽스처: 메모리 구매 저장소 seed 로 행을 넣는다. 상태 이름은 이렇게 쓴다. 결제 확인 전 = settled 0. 결제 확인 = settled 1·환불 없음. 열기 전 = 결제 확인·열람 시각 null. 연 구매 = 결제 확인·열람 시각 있음. 환불됨 = 환불 시각 있음. 세 상품 행에는 `periodKey` 와(그룹 상세면) `viewerResultId` 를 채운다. 따로 적지 않으면 그룹 상세 구매는 `periodKey` `2027`, `paid_at` 2027-03-01 10:00:00 KST 다. 같은 상품·대상·기간(·멤버)에 환불 안 된 행은 한 seed 에 많아야 하나만 둔다. 이관 0006 의 유일 색인 `purchases_period_uq` 가 그런 두 행을 막고 메모리·파일 구현도 같은 판정을 내기 때문이다(Q-fortune-calendar-55 답, ADR-0006 2절 구매 표 유일성). 같은 기간 행이 둘 이상 필요한 TC(환불 뒤 다시 사기)는 환불 안 된 행을 하나만 둔다. 같은 상품의 두 번째 구매가 필요한 TC 는 새 저장소나 다른 기간에 둔다.
 - 본문 금지 목록: 누출을 보는 TC 가 응답 원문과 HTML 에서 뽑은 텍스트 둘 다에서 찾는 문자열이다.
   - 이번 주 상세: 테스트가 `weeklyDeepSections(pair, matchId, week)` 를 직접 불러 얻은 상세 풀이 문장(마침표로 나눈 10자 이상 조각), `dateCourse.text`, `formatLottoLine` 으로 만든 다섯 줄, 다섯 줄의 JSON 배열 꼴(`[3,11,19,24,32,41]`).
   - 올해 상세: `yearDeepSections(person, year)` 의 섹션 본문 조각.
@@ -140,7 +140,7 @@ verifies: AC-fortune-calendar-005; oracle: integration
 
 - 전제: 고정 `Clock` 2026-10-14 12:00:00 KST, 메모리 구매 저장소, 호출을 세는 `PaymentRequester` 스텁, 전역 `fetch` 감시(외부 호출을 막고 센다).
 - 동작: `startPeriodPurchase({ product: 'week-deep', subjectId: 'm-fc-x', locale: 'ko' }, null, deps)` 를 부른다.
-- 관측 결과: 결과가 `status: 'started'`, `periodKey: '2026-10-12'` 다. `requestSinglePayment` 가 한 번, `amount` 1000 으로 불렸다. `PaymentRequester` 에 다른 메서드가 없고 전역 `fetch` 호출이 0회다(빌링키·정기 결제 요청 0회). 저장소에 결제 확인 전 행이 하나이고 `product` 가 `week-deep`, `subjectId` 가 `m-fc-x`, `periodKey` 가 `2026-10-12`, `viewerResultId` 가 null, 금액이 1000 이다. `PERIOD_PRODUCT_PRICE` 가 1000 이고 `periodKeyOf('week-deep', 2026-10-14 12:00:00 KST)` 가 `2026-10-12` 다.
+- 관측 결과: 결과가 `status: 'started'`, `periodKey: '2026-10-12'` 다. `requestSinglePayment` 가 한 번, `amount` 1000 으로 불렸고 그 `orderId` 가 결과의 `purchaseId` 와 같다. `PaymentRequester` 에 다른 메서드가 없고 전역 `fetch` 호출이 0회다(빌링키·정기 결제 요청 0회). 저장소에 결제 확인 전 행이 하나이고 `product` 가 `week-deep`, `subjectId` 가 `m-fc-x`, `periodKey` 가 `2026-10-12`, `viewerResultId` 가 null, 금액이 1000 이다. `PERIOD_PRODUCT_PRICE` 가 1000 이고 `periodKeyOf('week-deep', 2026-10-14 12:00:00 KST)` 가 `2026-10-12` 다.
 
 ### TC-fortune-calendar-006 세 상품의 결제 화면이 금액·대상 줄·다섯 요소 순서를 지키고 경계 알림이 없다
 verifies: AC-fortune-calendar-005, AC-fortune-calendar-018, AC-fortune-calendar-027; oracle: widget
@@ -159,9 +159,9 @@ verifies: AC-fortune-calendar-006; oracle: integration
 ### TC-fortune-calendar-008 산 주에 직접 보낸 결제 시작 요청은 결제 요청을 내지 않는다
 verifies: AC-fortune-calendar-006; oracle: integration
 
-- 전제: TC-fortune-calendar-007 의 열기 전 구매. 같은 주의 결제 확인 전 행만 있는 경우와 환불된 행만 있는 경우를 따로 둔다.
-- 동작: 경우마다 고정 `Clock` 2026-10-15 12:00:00 KST 로 `startPeriodPurchase({ product: 'week-deep', subjectId: 'm-fc-x', locale: 'ko' }, null, deps)` 를 부른다.
-- 관측 결과: 결제 확인 구매가 있으면 `{ status: 'error', code: 'already_bought' }` 이고 `requestSinglePayment` 호출과 새 행이 0이다. 결제 확인 전 행만 있는 경우와 환불된 경우는 `started` 이고 요청이 한 번 나간다.
+- 전제: 세 경우를 따로 둔다. (가) TC-fortune-calendar-007 의 열기 전 구매. (나) 같은 주의 결제 확인 전 행 P1 만 있음. (다) 같은 주의 환불된 행 P2(열람 시각 있음)만 있음. 구매 저장소는 메모리 구현, `sqliteD1()`(0006 까지 적용) 위 `createD1PurchaseStore`, `createFilePurchaseStore(임시 디렉터리)` 세 가지로 같은 단언을 돈다(Q-fortune-calendar-55 답, ADR-0006 2절 결제 시작).
+- 동작: 경우마다 고정 `Clock` 2026-10-15 12:00:00 KST 로 `startPeriodPurchase({ product: 'week-deep', subjectId: 'm-fc-x', locale: 'ko' }, null, deps)` 를 부른다. (다)는 이어서 받은 구매 id 로 `confirmPeriodPayment` 를 부르고 `findPeriodPurchase({ product: 'week-deep', subjectId: 'm-fc-x', periodKey: '2026-10-12' })` 와 궁합 페이지(`ko`)를 본다.
+- 관측 결과: (가) `{ status: 'error', code: 'already_bought' }` 이고 `requestSinglePayment` 호출과 새 행이 0이다. (나) `started` 이고 `purchaseId` 가 P1 이며 요청이 한 번, `orderId` P1 로 나간다. `listPeriodPurchases({ product: 'week-deep', subjectId: 'm-fc-x' })` 가 P1 하나 그대로다(결제 창을 닫고 다시 누른 경우의 `reused`). (다) `started` 이고 `purchaseId` 가 P2 가 아닌 새 id 이며 요청이 한 번, 그 새 id 로 나간다. 행이 둘(P2 환불됨, 새 행 결제 확인 전)이고 P2 의 칸은 그대로다. 확인 뒤 `findPeriodPurchase` 가 새 행이고 궁합 페이지의 이번 주 `01.deep_area` 가 열기 전 표시다(환불된 기간을 다시 산다).
 
 ### TC-fortune-calendar-009 결제하지 않은 브라우저에서도 연 주의 상세가 같은 문자열로 보인다
 verifies: AC-fortune-calendar-007; oracle: integration
@@ -216,15 +216,23 @@ verifies: AC-fortune-calendar-013; oracle: integration
 verifies: AC-fortune-calendar-014; oracle: integration
 
 - 전제: `PAIR_X` 궁합의 2026-10-12 주 결제 확인 직후 구매(열기 전). 기준 시각 2026-10-14 12:00:00 KST.
-- 동작: 궁합 페이지(`ko`)를 렌더한다. `POST /api/fortune-calendar/open` 에 그 구매 키를 보낸다. 같은 요청을 한 번 더 보낸다. ADR-0002 환불 스크립트(`runRefund`)를 그 구매에, 그리고 따로 둔 열지 않은 같은 상품 구매에 결제 확인 뒤 3일 시각을 문의 접수 시각으로 넣어 돈다. 환불 처리 중 표시가 있는 열기 전 구매에도 열어보기를 보낸다.
+- 동작: 궁합 페이지(`ko`)를 렌더한다. `POST /api/fortune-calendar/open` 에 그 구매 키를 보낸다. 같은 요청을 한 번 더 보낸다. ADR-0002 환불 스크립트(`runRefund`)를 그 구매에, 그리고 새 저장소에 따로 둔 같은 주 열기 전 구매에 결제 확인 뒤 3일 시각을 문의 접수 시각으로 넣어 돈다(같은 기간 환불 안 된 행은 한 저장소에 하나뿐이다, 1절 구매 픽스처). 환불 처리 중 표시가 있는 열기 전 구매에도 열어보기를 보낸다.
 - 관측 결과: 렌더의 이번 주 `01.deep_area` 에 `deep_title` → `toc_heading` → `toc`(`toc_item` 셋, `deepOutline('week-deep')` 와 같음) → `pre_open_notice` → `anyone_opens_notice` → `open_button` 이 이 순서로 있고 고지가 버튼 바로 앞 형제다. `pre_open_notice` 텍스트가 `열어보면 단순 변심으로는 환불할 수 없어요. 열어보기를 누르는 순간 이번 주 상세 제공이 시작돼요.` 이고 고지 텍스트가 UXDR-0006 2절 표의 이번 주 상세 열기 전 고지다. 금지 목록이 0건이다. 열어보기 첫 응답이 200 이고 `status: 'opened'` 와 본문을 담는다. 둘째 응답도 200 이고 저장소 열람 시각이 첫 값 그대로다. 연 구매의 환불이 사유 `열람함` 으로 거절되고 취소 대역 호출이 0회다. 열지 않은 구매는 1,000원 전액 취소 요청이 1회다. 환불 처리 중 구매의 열어보기는 409 이고 본문이 없다.
 
-### TC-fortune-calendar-017 같은 주 상세가 두 건 확인되면 한 자리로 보이고 남은 열지 않은 구매는 문의 환불로 전액 돌아간다
-verifies: AC-fortune-calendar-014; oracle: integration
+### TC-fortune-calendar-017 같은 주를 거의 같이 시작한 두 결제는 구매 행 하나와 주문 id 하나를 쓰고 두 번째 확인은 승인 없이 끝난다
+verifies: AC-fortune-calendar-005, AC-fortune-calendar-014; oracle: integration
 
-- 전제: `PAIR_X` 궁합의 2026-10-12 주에 결제 확인 열기 전 구매 둘(P1 `paid_at` 2026-10-14 10:00:00 KST, P2 10:01:00 KST). Q-fortune-calendar-39 `[S3]` 답(두 번째 결제는 구매자 문의를 기다려 환불)과 ADR-0006 2절 고르기 규칙.
-- 동작: 기준 시각 2026-10-14 12:00:00 KST 에 궁합 페이지를 렌더하고 열어보기를 보낸 뒤 다시 렌더한다. P2 에 결제 확인 뒤 1일 시각을 문의 접수 시각으로 넣어 환불 스크립트를 돈다. P1 에도 돈다. 기준 시각 2026-10-21 에 `listBoughtPastPeriods` 를 부르고 궁합 페이지를 렌더한다.
-- 관측 결과: 첫 렌더에 이번 주 `01.deep_area` 가 하나이고 열기 전 표시다. 열어보기 뒤 P1 에만 열람 시각이 있고 P2 는 null 이다. 둘째 렌더에 본문이 한 벌만 있다. P2 환불은 1,000원 전액 취소 요청 1회이고 P1 환불은 `열람함` 으로 거절되며 취소 0회다. 환불 뒤에도 그 주 상세가 P1 으로 연 뒤 표시다. 2026-10-21 의 `listBoughtPastPeriods` 가 `['2026-10-12']` 하나이고 `past_week_item` 도 하나다.
+- 전제: `PAIR_X` 궁합의 2026-10-12 주에 구매가 없다. Q-fortune-calendar-55 `[S3]` 답(0006 에서 구매 표를 다시 만들어 `(product_id, target_id, period_key, viewer_result_id)` 유일 색인으로 바꿈)과 Q-fortune-calendar-39 `[S3]` 답(두 번째 청구는 구매자 문의를 기다려 환불하고 결제 확인 때 자동 취소하지 않음), ADR-0006 2절 결제 시작·같은 기간의 구매가 둘·고르기 규칙. 구매 저장소는 메모리 구현, `sqliteD1()`(0006 까지 적용) 위 `createD1PurchaseStore`, `createFilePurchaseStore(임시 디렉터리)` 세 가지로 같은 단언을 돈다. 호출을 세는 `PaymentRequester` 스텁, 기존 `confirmPayment` 가 부르는 결제 대행사 승인의 호출을 세는 대역(N절 4), 환불 취소 포트 대역.
+- 동작:
+  - (가) 세션 P 에서 고정 `Clock` 2026-10-14 10:00:00 KST 로 `startPeriodPurchase({ product: 'week-deep', subjectId: 'm-fc-x', locale: 'ko' }, …)` 를, 세션 O 에서 10:00:20 KST 로 같은 요청을 부른다. 새 저장소에서 같은 두 요청을 `Promise.all` 로 한 번 더 보낸다.
+  - (나) (가) 첫 경우의 구매 id 로 `precheckPeriodPayment` → `confirmPeriodPayment({ purchaseId, paymentKey: 'pk-1' })` 를 10:01:00 KST 에 부르고, 같은 id 로 `precheckPeriodPayment` 와 `confirmPeriodPayment({ purchaseId, paymentKey: 'pk-2' })` 를 10:01:30 KST 에 다시 부른다. 새 저장소에서 (가)를 다시 만들어 기존 서버 액션 `confirmPayment` 를 그 구매 id 로 두 번 차례로 부른다.
+  - (다) (나) 뒤 10:05:00 KST 에 세션 O 로 같은 결제 시작을 다시 부른다. 저장소의 `createPendingPeriodPurchase` 를 같은 상품·대상·기간으로 직접 부른다.
+  - (라) 기준 시각 2026-10-14 12:00:00 KST 에 궁합 페이지(`ko`)를 렌더하고 열어보기를 보낸 뒤 다시 렌더한다. 기준 시각 2026-10-21 에 `listBoughtPastPeriods` 를 부르고 궁합 페이지를 렌더한다.
+- 관측 결과:
+  - (가) 두 결과 모두 `status: 'started'`, `periodKey: '2026-10-12'` 이고 `purchaseId` 가 같다. `requestSinglePayment` 가 두 번 불렸고 두 호출의 `orderId` 가 그 구매 id 로 같으며 `amount` 가 1000 이다. `listPeriodPurchases({ product: 'week-deep', subjectId: 'm-fc-x' })` 가 결제 확인 전 행 하나다. `Promise.all` 경우도 행이 하나이고 두 `purchaseId` 가 같다.
+  - (나) 첫 precheck 가 `approvable`, 첫 확인이 `settled` 다. 둘째 precheck 와 둘째 확인이 `already_settled` 이고 행의 결제 키가 `pk-1`, `paid_at` 이 10:01:00 KST 그대로다. `confirmPayment` 두 호출 동안 결제 대행사 승인 대역 호출이 1회이고 둘째 호출은 승인을 부르지 않는다. 확인하는 동안 환불 취소 포트 호출이 0회다(결제 확인 때 자동 취소 없음).
+  - (다) `{ status: 'error', code: 'already_bought' }` 이고 `requestSinglePayment` 호출이 더 늘지 않으며 행이 하나 그대로다. 직접 부른 `createPendingPeriodPurchase` 가 `already_bought` 이고 그 행을 돌려준다.
+  - (라) 첫 렌더에 이번 주 `01.deep_area` 가 하나이고 열기 전 표시다. 열어본 뒤 렌더에 본문이 한 벌만 있다. 2026-10-21 의 `listBoughtPastPeriods` 가 `['2026-10-12']` 하나이고 `past_week_item` 도 하나다. 그 구매의 환불 판정은 TC-fortune-calendar-016 과 같다(Q-fortune-calendar-39 답의 문의 환불이 따로 길을 두지 않는다).
 
 ### TC-fortune-calendar-018 상세 자리 컴포넌트가 세 상품에서 같은 상태 전환과 상품별 고지 Key 를 쓴다
 verifies: AC-fortune-calendar-014, AC-fortune-calendar-021, AC-fortune-calendar-056; oracle: widget
@@ -752,7 +760,7 @@ verifies: NFR-fortune-calendar-05, AC-fortune-calendar-046; oracle: integration
 - `server-only`: 테스트 파일에서 `vi.mock('server-only', () => ({}))` 로 빈 모듈로 바꿔 `person-source`·`now-source`·`deep-content`·`ownership`·`result-creator`·`payment-requester` 를 부를 수 있게 한다.
 - 시간대: 테스트는 `TZ` 를 정하지 않는다. CI 실행기는 UTC, 로컬 게이트는 KST 로 같은 시험을 돌아 한쪽만 red 면 시간대 의존 결함이다(ADR-0008 7절). 모든 시각은 오프셋을 붙인 ISO 문자열로 만든다.
 - 단계 표지: job 환경에 `FORTUNE_CALENDAR_PHASES` 가 없다. 테스트가 `release` 모듈 대체나 `process.env` 로 정하고 되돌린다.
-- 시험 DB: TC-fortune-calendar-030·035·084·085 는 기존 시험 대역 `sqliteD1()`(0006 까지 적용된 메모리 SQLite, 새 의존성 없음)을 쓰고, TC-fortune-calendar-030·085 는 `createFileGroupStore(임시 디렉터리)` 로도 돈다(ADR-0007 2절 두 구현이 같은 판정). 다른 TC 는 메모리 구현이다.
+- 시험 DB: TC-fortune-calendar-008·017·030·035·084·085 는 기존 시험 대역 `sqliteD1()`(0006 까지 적용된 메모리 SQLite, 새 의존성 없음)을 쓰고, TC-fortune-calendar-030·085 는 `createFileGroupStore(임시 디렉터리)`, TC-fortune-calendar-008·017 은 `createFilePurchaseStore(임시 디렉터리)` 로도 돈다(ADR-0006·0007 2절 구현마다 같은 판정). 다른 TC 는 메모리 구현이다.
 - 도구 판: Node, vitest, React Testing Library, jsdom 판은 Source lockfile 과 기존 고정 판을 따른다. device_manual 확인은 데스크톱 Chrome 최신 안정판 한 대와 운영자 터미널로 한다.
 - 외부 호출: 결제 대행사와 운영 저장소에는 닿지 않는다. `PaymentRequester` 와 환불 취소 포트는 스텁이고 전역 `fetch` 는 integration TC 에서 막고 센다. `periodCheckoutScreenElement` 는 렌더만 한다(ADR-0006 6절).
 
@@ -764,13 +772,14 @@ verifies: NFR-fortune-calendar-05, AC-fortune-calendar-046; oracle: integration
 - 환불 스크립트 테스트(ADR-0002): 판정이 상품을 보지 않으므로 기존 기대값 그대로다. 진입점이 상품 id 를 거르다 세 id 를 더한 경우 기존 두 상품의 거르기 기대값은 그대로다.
 - 서버 액션 `unlockReport`·`confirmPayment` 와 결제 복귀 경로의 기존 테스트: 두 기존 상품의 반환값 꼴과 리다이렉트 목적지가 바뀌지 않아야 한다. 세 상품 분기만 더해진다.
 - 기존 결과 지우기 테스트: `onResultDeleted` 를 부르는 줄이 더해질 뿐 결과·소유 쿠키 처리 기대값은 그대로다.
-- 이관 테스트: 0006 은 칸·표 추가만 하므로 0005 까지의 칸과 값 기대값이 그대로다(ADR-0008 1절).
+- 이관 테스트: 0006 은 `purchases` 다시 만들기(Q-fortune-calendar-55 답) 하나와 칸·표 추가를 한다. 다시 만들어도 0005 까지의 칸 이름·꼴·값과 행 수가 그대로이고 luck-deep·match-deep 행은 대상마다 한 행인 유일성이 그대로다(ADR-0008 1절·2절). 이 두 가지를 보는 저장소 시험(0006 적용 전후 `pragma table_info(purchases)`·색인·트리거 목록 견주기)은 ADR-0008 7절대로 `acceptance` 디렉터리 밖에 두어 필수 CIC-0001 에서 돌므로 이 계획의 TC 로 두지 않는다. 그 시험이 green 이어야 위 open-to-unlock TC 와 이 계획의 `sqliteD1()` 위 TC 가 기댈 바닥이 선다.
+- open-to-unlock 의 AC-open-to-unlock-040 시험: 0006 의 두 칸 때문에 이 에픽 머지 뒤 red 가 된다. ADR-0008 7절·N절대로 TASK-0a 가 그 시험을 `sqliteD1UpTo(5)` 로 묶어 같은 PR 에 담고, CIC-0002 에서 open-to-unlock TC 가 다시 green 인지 본다. 시험의 뜻(문구 판 칸을 더하지 않음)은 그대로다.
 
 ## N. Notes
 
 0. 2026-10-22 실행 첫 반복(입력 사본에 findings 없음). 지난 실행이 남긴 이 미추적 판을 고쳤다. (1) 그때 초안이던 결정 기록이 번호를 받아 입력 사본에 ADR-0005~0008·UXDR-0005~0008 로 들어왔으므로 남아 있던 임시 ID 참조(1절·N절의 ADR·UXDR 범위 끝)를 그 번호로 바꿨다. UXDR-0009(시안 원본을 Claude Design 캔버스로 옮김)은 화면·상태·문구를 바꾸지 않아 TC 기대값에 닿지 않는다. (2) Q-fortune-calendar-53 답으로 PRD 에 더해진 REQ-fortune-calendar-065 와 AC-fortune-calendar-074·075 를 TC-fortune-calendar-085·086 으로, 그 답을 따른 ADR-0007 의 마지막 멤버 확인 창(`isLastMember`·`confirm_last_notice`)을 TC-fortune-calendar-087 로 덮었다. (3) ADR-0007 6절에서 바뀐 꼴을 따랐다. `LeaveGroupResult` 의 `groupDeleted` 칸(TC-fortune-calendar-034·059·063), `GroupActionsProps.isLastMember`(TC-fortune-calendar-039·073). 그 밖의 기존 TC 는 멤버가 남는 나가기만 다뤄 REQ-fortune-calendar-065 로 기대값이 바뀌지 않는다는 것을 하나씩 확인했다(TC-fortune-calendar-036·063·071·072·076·078·079 의 그룹에는 나간 뒤에도 멤버가 남는다). 기존 TC 번호는 바꾸지 않았다. 새 TC 는 088 부터 쓴다.
 1. (지난 실행) 그 실행의 첫 반복은 입력 사본에 findings 가 없었다(둘째 반복에서 고친 것은 10). 그보다 앞 실행이 남긴 미추적 판은 이 입력 사본에 없는 번호 붙은 ADR-0005~0008·UXDR-0005~0007 을 인용했고 그 뒤 승인된 PRD 의 AC-fortune-calendar-059~073 이 빠져 있었으며 AC-fortune-calendar-041·047·052 의 바뀐 문장을 따르지 않았다. 그래서 그때의 초안 결정 기록(지금의 ADR-0005~0008·UXDR-0005~0008)과 그때 PRD 로 다시 썼다. 승인된 적이 없는 판이라 TC 번호를 AC 순서로 새로 매겼다(2절 AC 순서, 3절 NFR). 기존 번호는 바꾸지 않는다.
-2. `[S3]` 표지 질문의 답을 이렇게 반영했다. Q-fortune-calendar-38(결제 화면에 경계 표시를 두지 않고 결제 복귀가 산 기간을 보인다)은 TC-fortune-calendar-006(대상 줄 바로 다음이 금액 줄)과 TC-fortune-calendar-055·075(복귀 주소와 `paid_notice`)다. Q-fortune-calendar-39(같은 주·해 상세의 두 번째 결제는 구매자 문의를 기다려 환불)는 TC-fortune-calendar-017 이다. 두 답 모두 PRD 문장을 바꾸거나 새 AC 를 요구하지 않는다고 보았다. 결제 확인 문구는 AC-fortune-calendar-047 의 복귀 흐름, 중복 구매는 AC-fortune-calendar-014 의 환불 판정 아래에서 시험한다. Q-fortune-calendar-54(답: 중립값으로 승인하고 디자인 기준은 뒤에 따로 정함)는 색·글꼴 기준이라 이 계획의 오라클(Key·문구·순서·상태, 픽셀 비교 없음)에 닿지 않는다.
+2. `[S3]` 표지 질문의 답을 이렇게 반영했다. Q-fortune-calendar-38(결제 화면에 경계 표시를 두지 않고 결제 복귀가 산 기간을 보인다)은 TC-fortune-calendar-006(대상 줄 바로 다음이 금액 줄)과 TC-fortune-calendar-055·075(복귀 주소와 `paid_notice`)다. Q-fortune-calendar-39(같은 주·해 상세의 두 번째 결제는 구매자 문의를 기다려 환불)는 TC-fortune-calendar-017 이다. 두 답 모두 PRD 문장을 바꾸거나 새 AC 를 요구하지 않는다고 보았다. 결제 확인 문구는 AC-fortune-calendar-047 의 복귀 흐름, 중복 구매는 AC-fortune-calendar-014 의 환불 판정 아래에서 시험한다. Q-fortune-calendar-54(답: 중립값으로 승인하고 디자인 기준은 뒤에 따로 정함)는 색·글꼴 기준이라 이 계획의 오라클(Key·문구·순서·상태, 픽셀 비교 없음)에 닿지 않는다. Q-fortune-calendar-55(답: 0006 에서 구매 표를 다시 만들어 네 칸 유일 색인으로 바꿈)는 1절 구매 픽스처 규칙, TC-fortune-calendar-005·008·016·017, 5절 회귀 보존이다(N절 13).
 3. 1절 날짜 기대값 표는 ADR-0005 2절 식으로 손계산했다. 일진식이 기존 사주 모듈과 다르면 ADR-0005 이 기존 모듈을 정본으로 고치기로 했으므로(3절 리스크) 그때는 표의 순번·일진·관계·주된 관계·좋은 날·판 안 순번 칸을 고친 식으로 다시 계산해야 한다. 개인 주 수·세운·십신 칸은 일진식과 상관없다.
 4. ADR 6절에 없어 S4a TASK-0a 가 확인해 ADR N절에 적어야 TC 가 끝까지 닿는 것(엔지니어 확인 요청):
    - 기존 결과 지우기의 진입점(함수나 route). TC-fortune-calendar-036·066·071·076·078 은 AC 의 "지금의 결과 지우기" 를 `onResultDeleted` 와 `PersonSource` 대역으로 덮는다. 진입점이 정해지면 그 진입점으로 한 번 더 돌아 기존 경로가 `onResultDeleted` 를 부르는지(ADR-0007 3절 리스크)를 본다.
@@ -778,6 +787,7 @@ verifies: NFR-fortune-calendar-05, AC-fortune-calendar-046; oracle: integration
    - 세션 P 쿠키의 이름·값은 open-to-unlock 테스트 계획과 같은 출처를 쓴다.
    - 결제 복귀 `GET` 이 구매 행을 찾는 열쇠(ADR-0006 N절). 정해지기 전까지 TC-fortune-calendar-055·075 는 `periodReturnPath` 와 복귀 주소 인자의 페이지 렌더로 본다.
    - 환불 스크립트의 결제 취소 포트 이름과 대역 자리(ADR-0002 6절, 이 입력 사본 밖). TC 는 그 포트의 호출 수와 금액만 본다.
+   - 기존 `confirmPayment` 가 부르는 결제 대행사 승인 호출의 대체 자리(ADR-0006 2절 같은 기간의 구매가 둘, 6절 `confirmPayment` 주석). TC-fortune-calendar-017 (나)가 그 호출 수를 센다. 정해지기 전까지 (나)는 `precheckPeriodPayment`·`confirmPeriodPayment` 의 반환값과 행 칸으로 판정한다.
    - `ResultCreator` 실제 구현으로 들어오기를 끝까지 돌리는 시험은 기존 결과 저장이 메모리 대역을 받는지에 달렸다. 지금은 대역으로 쓰고(1절 공통 규칙), TASK-0a 가 대역 자리를 적으면 TC-fortune-calendar-029 하나를 실제 구현으로 한 번 더 돈다.
 5. 상류 확인 요청(엔지니어, 제안 표지 `[S3]`): ADR-0005 2절은 `YEAR_FORTUNE_LINES` 와 `WEEKLY_LINE_POOLS` 의 자리 식을 적었지만 `YEAR_MATCH_LINES`·`WORK_YEAR_LINES`·`WORK_TIP_LINES` 의 자리 식은 "무리 둘과 개인년 수(합의 reduce)로 고른다" 까지만 적었다. AC-fortune-calendar-049·050·052·073 의 골든 문자열을 손계산 자리로 고정하려면 판 안 순번 식(예: `(groupIndex(gA) * 5 + groupIndex(gB)) * 9 + (reduce(PYa + PYb) − 1)` 을 사전 길이로 나눈 나머지)이 필요하다. 선택지: ADR-0005 2절에 세 사전의 순번 식을 적는다 / 지금처럼 함수 값·사전 소속·연도 머리·해마다 다름으로만 판정한다. 식이 나오기 전까지 TC-fortune-calendar-057·058·060·081 은 뒤쪽으로 판정한다. TC-fortune-calendar-057 의 두 해 문장이 다르다는 단언은 `PAIR_X` 의 2026·2027 무리(a output·b peer 두 해 같음)와 개인년 합(3·5)이 다르다는 것에 기대므로 식이 개인년 합을 쓰지 않으면 이 단언을 고쳐야 한다. TC-fortune-calendar-060·081 의 두 해 요령이 다르다는 것은 테스트가 전제로 먼저 확인한다.
 6. 상류 확인 요청(엔지니어, 제안 표지 `[S3]`): ADR-0006 2절과 UXDR-0007 2절은 그룹 상세 결제 화면에 noindex 를 단다고 했지만 ADR-0006 6절에는 그 값을 내는 심볼(결제 화면 route 의 `generateMetadata` 나 본문이 직접 내는 meta)이 없다. `periodCheckoutScreenElement` 는 요소만 돌려주어 프레임워크 metadata 를 담지 않는다. 선택지: 결제 화면 route 의 `generateMetadata` 시그니처를 6절에 적는다 / `PeriodCheckoutBlock` 이 group-deep 일 때 `<meta name="robots" content="noindex">` 를 본문에 낸다고 적는다. AC-fortune-calendar-035 가 요구하는 것은 그룹 페이지·들어오기 페이지 두 곳이라 지금 TC-fortune-calendar-043 으로 AC 는 덮인다.
@@ -787,6 +797,7 @@ verifies: NFR-fortune-calendar-05, AC-fortune-calendar-046; oracle: integration
 10. (지난 실행) 둘째 반복에서 findings 지문 TC-fortune-calendar-082|design-engineer-02 를 고쳤다. 이전 대조군(두 판을 합친 한 목록에서 같은 식으로 고르기)은 ADR-0005 2절 식에서 같은 해 안 연속 주의 판 안 순번 차가 늘 9로 나눈 나머지 1이라, 목록 길이가 3의 배수면 해를 넘는 비교에서만 같은 문장이 나올 수 있었다. 그래서 올바른 구현에서도 n > 0 이 보장되지 않았다. 지금 대조군 둘은 사전 길이와 그 식에 기대지 않는 고정 문자열 `pick` 이라 기대값이 n = m 과 n = 17 로 정확히 정해진다.
 11. AC 마다 TC 가 하나 이상 있다(AC-fortune-calendar-001~075 전부). NFR-fortune-calendar-01·02·05 는 3절 TC, 03·04 는 PRD 의 `verification: manual` 이다. PRD 문장을 바꾸거나 새 AC 를 요구하는 상류 결함은 찾지 못했다.
 12. (지난 실행) 셋째 반복에서 findings 지문 셋을 고쳤다. TC-fortune-calendar-004|design-engineer-02 와 TC-fortune-calendar-059|design-engineer-02: 열기 전 경우의 열어보기는 ADR-0006·0007 대로 200 과 본문을 돌려주고, 그룹 나가기·지우기는 굳히기에서 `loadGroupDeepBody` 를 부르므로 "모든 응답 0건" 과 "열어보기 전 호출 0회" 가 올바른 구현에서 지켜질 수 없었다. 1절에 호출 격리 규칙(경우·세션·경로마다 저장소를 새로 seed)을 두고, 열기 전 경우의 열어보기 응답을 금지 목록 단언에서 빼고 상태만 보며, 읽기 감시 0회는 열어보기·나가기·만든 사람의 지우기 밖의 호출에만 단언했다. 지우기·나가기 뒤 결과 페이지는 차례가 정해진 묶음으로 따로 돈다. TC-fortune-calendar-060 도 같은 route handler 넷을 차례로 부르므로 같은 격리를 적었다. TC-fortune-calendar-051|design-engineer-02: 골든 비교를 골든과 같은 대상(`m-fc-x`·`r-x`)에 이 에픽 상품 행 하나만 둔 경우 넷의 세션 O 렌더로 좁히고, 세션 P 렌더와 `r-b` 렌더는 새 Key 부재·금지 목록·읽기 감시만 단언한다.
+13. 2026-10-23 실행 첫 반복(입력 사본에 findings 없음). S4b TASK-0a 가 spec_gap 으로 멈춘 구매 표 제약에 `[S3]` 표지 질문 Q-fortune-calendar-55 답(표 다시 만들기)이 나와 ADR-0006·0008 이 바뀌었고, 이 판은 그 변경과 ADR-0006 N절의 테스트 계획 확인 요청을 따랐다. (1) TC-fortune-calendar-017 은 같은 주에 결제 확인·환불 안 된 구매 둘을 전제로 두었는데 유일 색인 뒤에는 어느 저장소도 그런 두 행을 담지 못한다. 그래서 두 번째 시작이 `reused` 로 같은 주문 id 를 받고 두 번째 확인이 `precheckPeriodPayment` 의 `already_settled` 로 승인 없이 끝나는 꼴로 다시 썼다. 번호와 제목줄 자리는 그대로 두고 제목과 `verifies` 에 AC-fortune-calendar-005(단건 결제 요청)를 더했다. (2) TC-fortune-calendar-008 의 결제 확인 전 경우를 `reused`(같은 행·같은 주문 id), 환불된 경우를 `created`(새 행) 로 나눠 단언하고 환불 뒤 다시 산 행이 열기 전 표시로 보이는 것까지 본다(AC-fortune-calendar-006 의 환불 뒤 다시 사기). 두 TC 는 메모리·D1·파일 저장소 세 구현으로 돈다. (3) TC-fortune-calendar-005 에 주문 id 가 구매 id 라는 단언을 더했다. (4) TC-fortune-calendar-016 의 두 번째 열기 전 구매를 새 저장소에 두게 고쳤다(TC-fortune-calendar-026·064 가 이 동작을 따른다). (5) 1절 구매 픽스처에 같은 기간 환불 안 된 행은 한 seed 에 하나라는 규칙을 두고, 나머지 TC 의 seed 를 하나씩 보았다. 그룹 상세 구매가 둘인 TC(TC-fortune-calendar-068·086)는 그룹이나 멤버가 달라 색인에 걸리지 않고, TC-fortune-calendar-080 의 대조군은 따로 둔 상태다. (6) 5절에 `purchases` 다시 만들기의 회귀 범위와 AC-open-to-unlock-040 시험의 처리를 적었다. 답은 저장 방식이라 PRD 문장을 바꾸거나 새 AC 를 요구하지 않는다고 보았다(ADR-0006 N절과 같은 판단). 새 TC 번호는 쓰지 않았다. 다음 새 TC 는 088 부터다.
 ````
 
 S4a 계획 세션 메모: 원문 N절 9 는 S3 입력 사본에 화면 명세가 없었다고 적었다. S4a 입력 사본에는 화면 명세 01~09 가 있어 그 3절 문구 표와 4절 Key 표를 `context/TASK-5.md` 에 옮겼다. 원문 N절 9 의 규칙대로 화면 명세가 문구의 정본이다.

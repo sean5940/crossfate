@@ -12,7 +12,7 @@ kind: impl
 owner_function: engineer
 risk: high
 implements: [REQ-fortune-calendar-003, REQ-fortune-calendar-006, REQ-fortune-calendar-007, REQ-fortune-calendar-008, REQ-fortune-calendar-009, REQ-fortune-calendar-013, REQ-fortune-calendar-014, REQ-fortune-calendar-039, REQ-fortune-calendar-040, REQ-fortune-calendar-041, REQ-fortune-calendar-044, UX-fortune-calendar-01]
-tested-by: [TC-fortune-calendar-001, TC-fortune-calendar-003, TC-fortune-calendar-007, TC-fortune-calendar-009, TC-fortune-calendar-010, TC-fortune-calendar-011, TC-fortune-calendar-013, TC-fortune-calendar-016, TC-fortune-calendar-017, TC-fortune-calendar-048, TC-fortune-calendar-057]
+tested-by: [TC-fortune-calendar-001, TC-fortune-calendar-003, TC-fortune-calendar-007, TC-fortune-calendar-008, TC-fortune-calendar-009, TC-fortune-calendar-010, TC-fortune-calendar-011, TC-fortune-calendar-013, TC-fortune-calendar-016, TC-fortune-calendar-048, TC-fortune-calendar-057]
 decided-by: [ADR-0005, ADR-0006, ADR-0008, UXDR-0005]
 input-docs:
   - .planning/epics/fortune-calendar/brief.md
@@ -42,17 +42,17 @@ superseded-by: null
 ## 3. 의존성
 
 - 선행 task: TASK-0m, TASK-4(`getMatchWeekView`·열어보기 route), TASK-5(컴포넌트·문구)
-- 외부 자원·결정: TC-fortune-calendar-016·017 의 환불 스크립트가 세 상품 id 를 받는 것은 TASK-0a 가 진입점에 더한 값을 쓴다.
+- 외부 자원·결정: TC-fortune-calendar-016 의 환불 스크립트가 세 상품 id 를 받는 것은 TASK-0a 가 진입점에 더한 값을 쓴다. TC-fortune-calendar-008 의 D1·파일 구매 저장소 갈래는 TASK-0a 의 이관 0006(유일 색인 `purchases_period_uq`)과 TASK-3 의 세 구현을 쓴다.
 
 ## 4. 검증 기준
 
 - [ ] V1 [integration]: `corepack pnpm test test/acceptance integration_test/acceptance`(CIC-0002 명령)에서 TC-fortune-calendar-001·003·048·057 이 통과한다. 이번 주 영역이 기존 궁합 내용의 첫 블록보다 앞이고, 한 줄 운세가 함수 값과 같으며, 다음 월요일 안내 날짜가 맞고, 그해 문장이 6축 점수 바로 앞이며 6축 점수 outerHTML 과 match-deep 본문이 두 해와 단계 닫힌 렌더에서 같다.
 - [ ] V2 [integration]: 같은 명령에서 TC-fortune-calendar-007·009·010·011·013 이 통과한다. 산 주 구매 버튼 없음과 환불 뒤 다시 보임, 세션 P·O 의 같은 상세 문자열, 지난 주 목록과 `?week=` 고른 자리의 스냅숏 문자열, 다른 주·match-deep·다른 궁합 비노출, 네 렌더의 로또 다섯 줄이 같다.
-- [ ] V3 [integration]: 같은 명령에서 TC-fortune-calendar-016·017 이 통과한다. 열기 전 자리의 문서 순서와 문구, 열어보기 200 두 번과 열람 시각 불변, 연 구매 환불 거절·열지 않은 구매 1,000원 전액, 환불 처리 중 409, 같은 주 두 구매가 한 자리로 보인다.
+- [ ] V3 [integration]: 같은 명령에서 TC-fortune-calendar-008·016 이 통과한다. 메모리·D1·파일 세 구매 저장소에서 결제 확인 구매가 있으면 `already_bought`·결제 요청 0, 결제 확인 전 행만 있으면 같은 행 id 로 결제 요청 한 번(`reused`), 환불된 행만 있으면 새 행으로 결제 요청 한 번이고 확인 뒤 궁합 페이지의 이번 주 상세 자리가 열기 전 표시다. 열기 전 자리의 문서 순서와 문구, 열어보기 200 두 번과 열람 시각 불변, 연 구매 환불 거절·새 저장소의 열지 않은 구매 1,000원 전액, 환불 처리 중 409 다.
 - [ ] V4 [static]: 새 비인수 단위 테스트가 한국어가 아닌 로캘과 `week` 단계가 닫힌 경우 궁합 페이지 렌더 동안 `getMatchWeekView` 호출이 0회임을 `vi.spyOn` 으로 확인하고 통과한다. `rg -n "fortune-calendar" apps/web/app/[locale]/match/[id]/opengraph-image.tsx` 출력이 0줄이다.
 - [ ] V5 [static]: `corepack pnpm install --frozen-lockfile --prefer-offline`, `corepack pnpm test --exclude '**/acceptance/**'`, `corepack pnpm typecheck`, `corepack pnpm --filter @crossfate/web lint`, `corepack pnpm build` 가 이 순서로 모두 종료 코드 0 이다(CIC-0001 명령). 같은 실행에서 기존 궁합 페이지 테스트의 통과 수가 착수 전과 같다.
 
 ## N. Notes
 
-- TC-fortune-calendar-004·014(보호 경로 누출, 결제 화면과 지역 입력)는 서버 액션·결제 복귀·결제 화면까지 봐야 끝나므로 TASK-7 의 V 다.
+- TC-fortune-calendar-004·014(보호 경로 누출, 결제 화면과 지역 입력)와 TC-fortune-calendar-017(같은 주를 거의 같이 시작한 두 결제, 기존 `confirmPayment` 의 승인 전 확인)은 서버 액션·결제 복귀·결제 화면까지 봐야 끝나므로 TASK-7 의 V 다.
 - 페이지는 요청마다 `getNow()` 를 한 번만 부르고 그 값을 뷰 함수에 넘긴다(ADR-0005 2절 기준 시각).

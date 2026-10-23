@@ -57,4 +57,5 @@ superseded-by: null
 
 - 스텁이 어떤 TC 를 우연히 통과시키면(예: 누출 0 을 보는 TC-fortune-calendar-004·059 가 스텁의 빈 응답으로 통과) 테스트 계획이 적은 대조군(연 구매로 바꾸면 금지 목록이 보인다, 금지 목록 조각이 상품마다 하나 이상이다)을 먼저 단언해 assertion 으로 실패하게 한다. 관측을 테스트 계획보다 약하게 바꾸지 않는다.
 - 골든 두 TC 가 처음부터 red 이면(기존 luck-deep·match-deep 생성이 시계를 읽음) TASK-0a 가 시계를 고정하지 못한 것이다. 테스트 계획 N절 7 대로 엔지니어 트랙에 돌린다.
+- TC-fortune-calendar-008·017 은 메모리·D1·파일 세 구매 저장소로 같은 단언을 돌고(테스트 계획 4절 시험 DB), TC-fortune-calendar-017 (나)는 기존 `confirmPayment` 가 부르는 결제 대행사 승인 호출 수를 TASK-0d 의 대역으로 센다. 그 대체 자리가 TASK-0a 대응표에 없으면 테스트 계획 N절 4 대로 `precheckPeriodPayment`·`confirmPeriodPayment` 의 반환값과 행 칸으로 판정한다. 같은 기간 환불 안 된 행은 한 seed 에 하나만 둔다(테스트 계획 1절 구매 픽스처).
 - 페이지가 async 서버 컴포넌트를 품어 `renderToString` 으로 HTML 이 나오지 않으면 `renderToReadableStream` 을 쓴다(open-to-unlock TASK-0b 와 같다).
