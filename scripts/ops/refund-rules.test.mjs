@@ -6,11 +6,15 @@ const ENV = { PORTONE_API_SECRET: "dummy-secret" };
 const ROW = { id: "r1", product_id: "luck-deep", target_id: "abc", amount: 1000, payment_id: "pay-1", refunded_at: null };
 const PAID = { kind: "found", payment: { id: "pay-1", status: "PAID", amount: { total: 1000 } } };
 const NOT_FOUND = { kind: "not_found" };
+const INQUIRY_AT = ["--inquiry-at", "2026-10-10T14:03:00+09:00"];
 
 describe("환불 인자 해석", () => {
   it("--execute 없이 --local 로 부르면 dry-run 인자가 나온다", () => {
-    const result = parseRefundArgs(["pay-1", "--reason", "중복 결제", "--local"], ENV);
-    expect(result).toMatchObject({ ok: true, args: { paymentId: "pay-1", target: "local", execute: false, orphan: false } });
+    const result = parseRefundArgs(["pay-1", "--reason", "중복 결제", "--local", ...INQUIRY_AT], ENV);
+    expect(result).toMatchObject({
+      ok: true,
+      args: { paymentId: "pay-1", target: "local", execute: false, orphan: false, inquiryAt: new Date("2026-10-10T05:03:00.000Z") },
+    });
   });
 
   it("--local 과 --remote 가 둘 다 없으면 거절한다", () => {
@@ -43,6 +47,35 @@ describe("환불 인자 해석", () => {
   it("알 수 없는 플래그는 거절한다", () => {
     const result = parseRefundArgs(["pay-1", "--reason", "x", "--local", "--force"], ENV);
     expect(result.ok).toBe(false);
+  });
+});
+
+describe("문의 접수 시각 인자", () => {
+  it("연결 결제에 --inquiry-at 을 주지 않으면 그 인자가 필요하다고 알리고 거절한다", () => {
+    const result = parseRefundArgs(["pay-1", "--reason", "x", "--local"], ENV);
+    expect(result).toMatchObject({ ok: false });
+    expect(result.message).toContain("--inquiry-at 이 필요하다");
+    expect(result.message).toContain("2026-10-10T14:03:00+09:00");
+  });
+
+  it.each([
+    ["--inquiry-at 이 오프셋 없는 시각이면 받은 값을 되풀이하며 거절한다", "2026-10-10T14:03:00"],
+    ["--inquiry-at 이 달력에 없는 날이면 받은 값을 되풀이하며 거절한다", "2026-02-30T10:00:00+09:00"],
+  ])("%s", (_, raw) => {
+    const result = parseRefundArgs(["pay-1", "--reason", "x", "--local", "--inquiry-at", raw], ENV);
+    expect(result).toMatchObject({ ok: false });
+    expect(result.message).toContain(raw);
+  });
+
+  it("--orphan 은 --inquiry-at 없이 통과하고 문의 시각이 비어 있다", () => {
+    const result = parseRefundArgs(["pay-1", "--reason", "x", "--local", "--orphan"], ENV);
+    expect(result).toMatchObject({ ok: true, args: { orphan: true, inquiryAt: null } });
+  });
+
+  it("--orphan 에 --inquiry-at 을 함께 주면 쓰이지 않는 값이라 거절한다", () => {
+    const result = parseRefundArgs(["pay-1", "--reason", "x", "--local", "--orphan", ...INQUIRY_AT], ENV);
+    expect(result).toMatchObject({ ok: false });
+    expect(result.message).toContain("--inquiry-at");
   });
 });
 

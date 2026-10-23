@@ -209,8 +209,8 @@ crossfate/
 
 환불과 결제 대조는 `scripts/ops/` 의 스크립트 둘이 맡는다. 여기에는 요약만 적는다. 사용법과 운영 절차와 종료 코드는 각 스크립트 머리말에 있다.
 
-- `scripts/ops/refund.mjs` 는 결제 아이디 하나로 포트원 결제를 전액 취소하고 D1 구매 행의 `refunded_at` 에 시각을 남긴다. 그러면 `apps/web/lib/purchase.ts` 의 `isUnlocked` 가 거짓이 되어 리포트가 다시 잠긴다. 실행 흐름은 `scripts/ops/refund-run.mjs` 에 있고 포트원 호출과 wrangler 로 부르는 D1 은 `scripts/ops/refund-adapters.mjs` 에 있다.
-- 기본은 dry-run 이다. 포트원 결제와 D1 행을 읽기만 하고 계획(결제 아이디·금액·대상·채널 종류·바뀔 D1 행)을 출력한다. `--execute` 를 붙여야 바뀐다. `--local` 또는 `--remote` 는 꼭 주고 개발 서버 D1 은 `--env dev` 를 더한다. 포트원 API 비밀은 환경 변수 `PORTONE_API_SECRET` 으로 받고 인자로 받지 않는다.
+- `scripts/ops/refund.mjs` 는 결제 아이디와 문의 접수 시각(`--inquiry-at`, 오프셋을 붙인 ISO 8601 시각이며 `--orphan` 만 받지 않는다)을 받아 환불할 수 있는지 판정한 뒤, 환불이면 포트원 결제를 전액 취소하고 D1 구매 행의 `refunded_at` 과 `refund_inquiry_at` 에 시각을 남긴다. 그러면 `apps/web/lib/purchase.ts` 의 `isUnlocked` 가 거짓이 되어 리포트가 다시 잠긴다. 판정은 열람 여부를 먼저 보고(구매자가 이미 열었으면 거절) 그다음 문의 접수 시각이 환불 기간(결제 확인 날짜의 다음 날을 1일로 센 7일째 날 23:59:59 KST 까지) 안인지 본다. 기간은 스크립트를 돌린 시각이 아니라 문의 접수 시각으로 잰다. 실행 흐름은 `scripts/ops/refund-run.mjs` 에 있고 포트원 호출과 wrangler 로 부르는 D1 은 `scripts/ops/refund-adapters.mjs` 에 있다.
+- 기본은 dry-run 이다. 포트원 결제와 D1 행을 읽기만 하고 계획(결제 아이디·금액·대상·채널 종류·바뀔 D1 행)을 출력한다. 열람함·기간 지남 거절도 dry-run 에서 같게 나온다. `--execute` 를 붙여야 바뀐다. `--local` 또는 `--remote` 는 꼭 주고 개발 서버 D1 은 `--env dev` 를 더한다. 포트원 API 비밀은 환경 변수 `PORTONE_API_SECRET` 으로 받고 인자로 받지 않는다.
 - 개발 서버 리허설처럼 테스트 채널 비밀이 파일에 있으면 `node --env-file=<그 파일> scripts/ops/refund.mjs …` 로 넘긴다. 비밀이 셸 기록과 명령줄에 남지 않는다. 넘기기 전에 그 파일의 `PORTONE_CHANNEL_TYPE` 이 `TEST` 인지 본다(2026-10-11 개발 서버 리허설에서 dry-run·`--execute`·대조 스크립트를 이 방식으로 돌렸다).
 - `--orphan` 은 D1 에 행이 없는 이중 결제를 포트원 쪽만 취소한다. D1 에 그 결제 아이디의 행이 있으면 거절한다.
 - 종료 코드와 부분 완료(취소 접수만 됐거나 취소 뒤 D1 기록이 안 된 경우) 처리는 `scripts/ops/refund.mjs` 머리말을 본다.
@@ -218,6 +218,18 @@ crossfate/
 - `scripts/ops/reconcile-payments.mjs` 는 포트원에는 결제 완료인데 D1 에 없는 결제를 찾아 보여 준다. 읽기 전용이라 취소하지 않고 D1 도 바꾸지 않는다. `--from` 이 필수이고 `--until` 을 생략하면 현재보다 10분 앞이다. 결제 직후 아직 확인하지 않은 결제를 이중 결제로 오인하지 않으려는 것이다.
 - 대조 출력에서 같은 대상에 기록된 다른 결제가 있으면 이중 결제로 보이고 없으면 결제만 되고 리포트가 안 열린 건일 수 있다. 출력에는 `scripts/ops/refund.mjs` 에 `--orphan` 을 붙인 취소 명령 예시가 들어간다.
 - 에이전트는 사용자 승인 없이 환불 스크립트를 `--remote --execute` 로 돌리지 않고 대조 스크립트를 `--remote` 로 돌리지 않는다. 두 스크립트 머리말에 같은 규칙이 있다.
+
+#### 열어보기 운영 스크립트
+
+열어보기 단계를 배포할 때 한 번 돌리는 채우기와 그 뒤 매달 재는 대조 둘은 `apps/web/scripts/ops/` 의 `.ts` 스크립트 셋이 맡는다. 여기에는 요약만 적는다. 사용법과 종료 코드는 각 스크립트 머리말에 있다.
+
+- `backfill-opened-at.ts` 는 배포 시각 앞에 결제가 확인된 구매의 열람 시각을 배포 시각으로 채운다. 같은 배포 시각으로 다시 돌려도 더 바뀌지 않는다. 채운 값은 지우지 않으므로 배포 시각이 지금보다 뒤면 아무것도 쓰기 전에 종료 코드 1 로 거절한다.
+- `unopened-rate.ts` 는 배포 시각 뒤에 결제된 구매 가운데 결제 확인 뒤 168시간 안에 열지 않은 비율을 잰다. `refunded-after-open.ts` 는 열람 뒤 환불된 건수를 센다. 둘 다 배포 시각 뒤 결제만 센다.
+- 실행은 저장소 뿌리에서 `node apps/web/scripts/ops/<이름>.ts --deployed-at <D> … (--local | --remote) [--env <이름>]` 이다. Node 22 가 타입을 지우고 바로 읽는다. 22.18 부터는 플래그 없이 돌고 22.6 이상 22.18 미만은 `--experimental-strip-types` 를 `node` 뒤에 붙인다. 별도 실행 도구는 더하지 않았다. 표준 오류에 `MODULE_TYPELESS_PACKAGE_JSON` 경고가 한 줄 나오는데 `apps/web/package.json` 에 `type` 이 없어서이고 동작에는 영향이 없다.
+- `--local` 과 `--remote` 는 정확히 하나를 꼭 준다. 기본 대상이 없다. `--remote` 는 운영 D1 이고 개발 서버 D1 은 `--remote --env dev` 다. `unopened-rate.ts` 는 `--measured-at`(재는 달 1일 00:00+09:00)도 꼭 준다. wrangler 로 D1 을 부르므로 운영자 터미널이 wrangler 로그인 상태여야 하고 자격 값은 스크립트와 문서에 적지 않는다.
+- 배포 시각 D 는 `.planning/epics/open-to-unlock/deploy-checklist.md` 2절 (4) 에서 운영자가 정해 3.4 의 `근거 1` 칸에 적은 값이다. 매달 대조는 3.4 에 마지막으로 적은 D 를 넣고 출력 첫 줄의 D 가 같은지 본다.
+- 에이전트는 사용자 승인 없이 이 스크립트 셋을 `--remote` 로 돌리지 않는다. 채우기는 되돌릴 수 없다. 세 스크립트 머리말에 같은 규칙이 있다.
+- 이 스크립트가 읽는 파일 그래프만 상대 import 에 `.ts` 확장자를 붙이고 `@/` 를 쓰지 않는다(`docs/conventions.md` 4절). `apps/web/scripts/ops/__tests__/node-entry.test.ts` 가 세 파일을 Node 프로세스로 인자 없이 돌려 그래프를 끝까지 읽고 사용법 줄과 종료 코드 1 을 내는지 본다.
 
 ### 4.6 결제 보안 정책
 

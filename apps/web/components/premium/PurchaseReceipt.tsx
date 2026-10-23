@@ -1,5 +1,8 @@
 "use client";
 
+import { ContractDeliveryMethod } from "@/components/open-step/ContractDeliveryMethod";
+import { getOpenStepContractMessages } from "@/components/open-step/checkout-messages";
+import { useI18n } from "@/i18n/client";
 import type { ReceiptField } from "@/lib/receipt";
 import type { UiMessages } from "@/i18n/messages";
 
@@ -18,6 +21,7 @@ export function PurchaseReceipt({
   fields: ReceiptField[];
   t: Labels;
 }) {
+  const { locale } = useI18n();
   return (
     <div
       data-print-area
@@ -27,10 +31,16 @@ export function PurchaseReceipt({
       <dl className="mt-3 space-y-2.5">
         {fields.map((f) => (
           <div key={f.key} className="flex gap-3">
-            <dt className="w-20 shrink-0 text-[12px] text-[var(--color-muted)]">
-              {t[f.key as keyof Labels]}
-            </dt>
-            <dd className="min-w-0 break-keep [overflow-wrap:anywhere] text-[14px] leading-relaxed">{f.value}</dd>
+            {f.key === "delivery" ? (
+              <ContractDeliveryMethod messages={getOpenStepContractMessages(locale)} labelAs="dt" valueAs="dd" />
+            ) : (
+              <>
+                <dt className="w-20 shrink-0 text-[12px] text-[var(--color-muted)]">
+                  {t[f.key as keyof Labels]}
+                </dt>
+                <dd className="min-w-0 break-keep [overflow-wrap:anywhere] text-[14px] leading-relaxed">{f.value}</dd>
+              </>
+            )}
           </div>
         ))}
       </dl>
