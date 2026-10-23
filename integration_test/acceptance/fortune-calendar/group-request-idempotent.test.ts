@@ -1,14 +1,14 @@
 // @vitest-environment node
 /**
  * TC-fortune-calendar-041: 같은 요청 id 로 다시 온 만들기·들어오기는 그룹·멤버를 하나 더 만들지 않고 서버가 받은 요청은 한 번이다.
- * 만들기는 차례로 둘과 동시에 둘, 들어오기는 차례로 둘을 route handler 로 보낸다. 이어서 TC-fortune-calendar-040 의 화면 흐름
+ * 만들기는 차례로 둘과 동시에 둘, 들어오기는 차례로 둘을 route handler 로 보낸다. 이어서 처리 중 위젯 시험과 같은 화면 흐름
  * (누른 뒤 응답 전에 같은 자리를 세 번 더 누름)을 `fetch` 가 route handler 를 부르도록 이어 돌린다.
  * 화면 흐름은 jsdom 창을 직접 만들어(support/b15-dom.ts) 누른다. 그룹 저장소는 메모리 구현이다.
  *
  * Key 는 레지스트리와 먼저 맞춘다. 눌러 보는 요소만 적었다.
  *   uxkey:ux.fortune_calendar.05.create_button  uxkey:ux.fortune_calendar.06.birth_input  uxkey:ux.fortune_calendar.06.join_button
  *   uxkey:ux.fortune_calendar.07.leave_button  uxkey:ux.fortune_calendar.07.delete_button  uxkey:ux.fortune_calendar.07.confirm_ok
- * 문구는 시험이 읽지 않고 화면에 그대로 넘기는 구현의 한국어 상수다(UXDR-0007). 문구 정본 대조는 TC-fortune-calendar-039 가 맡는다.
+ * 문구는 시험이 읽지 않고 화면에 그대로 넘기는 구현의 한국어 상수다(UXDR-0007). 문구 정본 대조는 실패·오프라인 위젯 시험(test/acceptance/fortune-calendar/group-action-failure.test.tsx)이 맡는다.
  */
 
 import { afterEach, beforeEach, expect, it, vi } from "vitest";

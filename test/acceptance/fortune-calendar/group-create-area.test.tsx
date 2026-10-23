@@ -4,7 +4,7 @@
 
 /**
  * 결과 페이지 그룹 자리(화면 05)에서 그룹 만들기가 성공하면 같은 자리에 그룹 주소와 초대 링크가 서는지 jsdom 에서 확인한다.
- * TC-fortune-calendar-028. `fetch` 는 TC-fortune-calendar-027 (가) 의 성공 응답을 낸다.
+ * TC-fortune-calendar-028. `fetch` 는 그룹 만들기 시험(integration 쪽) (가) 경우의 성공 응답을 낸다.
  *
  * Key 는 화면 명세 05 의 레지스트리와, 문구는 UXDR-0007 2절 표(화면 명세 6절 문구)와 먼저 맞춰 본다.
  *   uxkey:ux.fortune_calendar.05.group_area 부터 uxkey:ux.fortune_calendar.05.invite_link 까지 KEY_PAIRS 에 글자 그대로 적었다.
