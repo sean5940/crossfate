@@ -1,0 +1,142 @@
+<!-- template: task-index/v1.0 -->
+---
+doc-type: task-index
+template-version: task-index/v1.0
+created: 2026-10-23
+last-reviewed: 2026-10-23
+status: active
+epic-key: fortune-calendar
+input-docs:
+  - .planning/epics/fortune-calendar/brief.md
+related:
+  - .planning/epics/fortune-calendar/context/TASK-0a.md
+  - .planning/epics/fortune-calendar/context/TASK-0b.md
+  - .planning/epics/fortune-calendar/context/TASK-5.md
+  - .planning/epics/open-to-unlock/tasks/INDEX.md
+supersedes: null
+superseded-by: null
+---
+
+# fortune-calendar — Task Index
+
+## 1. 개요
+
+궁합·결과 페이지에 KST 주(월요일 0시)와 해(1월 1일 0시) 축을 넣는다. 한국어 궁합 페이지 맨 앞에 체계가 그 주를 계산한 이번 주 한 줄 운세를 무료로 보이고 이번 주 상세(상세 풀이·데이트 코스·로또 번호 5게임)를 천 원 단건으로 팔며, 6축 점수 앞에 그해 궁합 문장을 더한다. 결과 페이지의 올해 운세를 그해 값으로 바꾸고 올해 상세를 해마다 판다. 결과에서 직장 그룹을 만들어 최대 10명이 자기 기준 일하는 방식 축 궁합을 보고 그룹 상세를 해 단위로 사며, 그룹이 지워지거나 산 멤버가 나가면 산 상세를 그때의 동료로 굳혀 결과 페이지에 남긴다. 세 새 상품은 open-to-unlock 의 열어보기·환불 규칙을 그대로 쓰고 결제를 시작한 시각의 기간을 산다. 주소마다 주간 첫 열람을 남겨 운영 스크립트가 재열람 비율을 낸다. 진입 웨이브(TASK-0a·0b·0d)가 스텁·이관 0006·인수 테스트·테스트 환경을 깔고 머지 게이트 TASK-0m 뒤에 구현 task 열일곱이 이번 주 → 올해 → 그룹 단계 순으로 돈다. 세 단계는 단계 표지 `FORTUNE_CALENDAR_PHASES` 로 따로 운영에 연다(ADR-0008).
+
+- brief: [brief.md](../brief.md)
+- 설계 사본(S4b 워커용): [context/TASK-0a.md](../context/TASK-0a.md)(ADR-0005~0008 2·6절과 ADR-0008 7절 원문, TASK-0a 가 확인할 Source 배치), [context/TASK-0b.md](../context/TASK-0b.md)(테스트 계획 원문), [context/TASK-5.md](../context/TASK-5.md)(화면 명세 01~09 의 보이는 문구와 Key 표 원문)
+- 리뷰: _N/A_
+
+## 2. Task 목록
+
+상태·의존성·검증 항목 수는 각 `tasks/TASK-N.md`에서 파생된다. 표를 손으로 고치지 말고 task 파일을 고친 뒤 아래를 돌린다.
+
+```bash
+python3 ~/.ai-config/scripts/task_index_sync.py sync fortune-calendar     # 세 컬럼을 task에 맞춘다
+python3 ~/.ai-config/scripts/task_index_sync.py verify fortune-calendar   # 어긋난 셀 0건이어야 한다
+```
+
+| Task | 제목 | 상태 | 의존성 | 검증 항목 수 |
+|---|---|---|---|---|
+| [TASK-0a](./TASK-0a.md) | ADR-0005~0008 6절 공개 API 와 이관 0006 을 epic root 에 스텁으로 두고 ADR N절이 맡긴 Source 배치를 확인해 적는다 | todo | _N/A_ | 6 |
+| [TASK-0b](./TASK-0b.md) | 테스트 계획의 자동 TC 83개를 인수 테스트로 쓰고 스텁 대상으로 assertion 실패를 확인한다 | todo | TASK-0a, TASK-0d | 5 |
+| [TASK-0d](./TASK-0d.md) | 인수 테스트가 함께 쓸 픽스처·모듈 대체·실행 환경 확인을 QA 경로 안에 둔다 | todo | TASK-0a | 4 |
+| [TASK-0m](./TASK-0m.md) | 진입 웨이브(스텁·인수 테스트·테스트 환경)가 epic root 에 머지된 것을 확인하는 머지 게이트 | todo | TASK-0a, TASK-0b, TASK-0d | 2 |
+| [TASK-1](./TASK-1.md) | KST 주·해 판정과 일진·십신·개인 주 수 계산, 기준 시각과 사람 입력 포트를 순수 함수로 둔다 | todo | TASK-0m | 5 |
+| [TASK-2](./TASK-2.md) | 이번 주 한 줄 운세·상세 풀이·데이트 코스·로또 번호와 올해·그해 문장의 사전과 생성 함수를 둔다 | todo | TASK-0m, TASK-1 | 5 |
+| [TASK-3](./TASK-3.md) | 구매 저장소에 기간 키·멤버 칸과 스냅숏을 더하고 결제 시작 때 서버 시각의 기간으로 결제 확인 전 행을 만든다 | todo | TASK-0m, TASK-1 | 6 |
+| [TASK-4](./TASK-4.md) | 이번 주·올해 상세 자리를 기간까지 맞는 구매로 판정하고 열어보기가 열람 시각과 스냅숏을 남긴 뒤에만 본문을 돌려준다 | todo | TASK-0m, TASK-1, TASK-2, TASK-3 | 5 |
+| [TASK-5](./TASK-5.md) | 상세 자리·이번 주 영역·올해 영역의 공용 컴포넌트와 한국어 문구를 화면 명세대로 둔다 | todo | TASK-0m, TASK-4 | 5 |
+| [TASK-6](./TASK-6.md) | 한국어 궁합 페이지 맨 앞에 이번 주 영역·이번 주 상세 자리·지난 주 목록을, 6축 점수 바로 앞에 그해 궁합 문장을 조립한다 | todo | TASK-0m, TASK-4, TASK-5 | 5 |
+| [TASK-7](./TASK-7.md) | 기존 결제 시작·확인·복귀에 세 상품 갈래를 붙이고 이번 주·올해 상세 결제 화면과 로또 문구 시험을 둔다 | todo | TASK-0m, TASK-3, TASK-5, TASK-6 | 6 |
+| [TASK-8](./TASK-8.md) | 한국어 결과 페이지의 기존 올해 문장 자리에 올해 영역·올해 상세 자리·지난해 목록을 조립한다 | todo | TASK-0m, TASK-4, TASK-5, TASK-7 | 5 |
+| [TASK-9](./TASK-9.md) | 궁합·결과 페이지가 주간 첫 열람을 주소·주마다 한 행으로 남기고 운영 스크립트가 주간·해 단위 재열람 비율과 빠진 월요일을 낸다 | todo | TASK-0m, TASK-1, TASK-6, TASK-8 | 5 |
+| [TASK-10](./TASK-10.md) | 배포 체크리스트에 이관·로또 대조·세 단계 배포·개정 방침 대조·운영 항목·배포 뒤 서명 칸을 둔다 | todo | TASK-0m | 4 |
+| [TASK-11](./TASK-11.md) | 그룹 저장소 세 구현과 소유 쿠키 판정·결과 만들기 포트·결과 지우기 정리, 일하는 방식 축 계산을 둔다 | todo | TASK-0m, TASK-1 | 5 |
+| [TASK-12](./TASK-12.md) | 그룹 상세 본문을 해와 상관없는 축 부분과 그 판의 해 요령 부분으로 나눠 만들고 본문 길을 하나로 모은다 | todo | TASK-0m, TASK-2, TASK-4, TASK-11 | 4 |
+| [TASK-13](./TASK-13.md) | 그룹 만들기·들어오기·나가기·지우기 route handler 넷과 굳히기, 그룹 상세의 결제 시작·확인·열어보기 접근을 둔다 | todo | TASK-0m, TASK-3, TASK-4, TASK-11, TASK-12 | 5 |
+| [TASK-14](./TASK-14.md) | 그룹 자리·들어오기·그룹 페이지·남은 판의 화면 컴포넌트와 그룹 문구를 처리 중·실패·확인 창 규칙대로 둔다 | todo | TASK-0m, TASK-5, TASK-13 | 4 |
+| [TASK-15](./TASK-15.md) | 그룹 페이지·들어오기 페이지를 그룹 없음·들어오기·멤버 세 갈래로 조립하고 간단판 카드와 그룹 동작, 주간 열람 기록을 붙인다 | todo | TASK-0m, TASK-9, TASK-13, TASK-14 | 6 |
+| [TASK-16](./TASK-16.md) | 그룹 페이지의 내 기준 그룹 상세 자리를 축 부분과 요령 부분으로 판정해 붙이고 지난해 요령·그룹 상세 결제 화면·결제 복귀의 그룹 갈래를 둔다 | todo | TASK-0m, TASK-7, TASK-8, TASK-15 | 6 |
+| [TASK-17](./TASK-17.md) | 한국어 결과 페이지에 그룹 자리(만들기·지금 든 그룹 링크)와 남은 그룹 상세 자리를 붙이고 세 상품의 한국어가 아닌 화면·환불 흐름을 끝까지 맞춘다 | todo | TASK-0m, TASK-8, TASK-9, TASK-16 | 6 |
+
+## 3. 실행 순서
+
+의존성 그래프. 위에서 아래 = 선행. 병렬 가능한 task는 같은 줄.
+
+```
+[전제] open-to-unlock 이 든 main 을 epic/fortune-calendar 에 머지 (사람)
+  ↓
+TASK-0a (스텁·이관 0006·Source 배치 확인)
+  ↓
+TASK-0d (테스트 환경)
+  ↓
+TASK-0b (인수 테스트 83개)
+  ↓
+TASK-0m [머지 게이트]
+  ↓
+TASK-1 (기간·계산)  ‖  TASK-10 (배포 체크리스트)
+  ↓
+TASK-2 (콘텐츠)  ‖  TASK-3 (구매 저장소·결제 시작)  ‖  TASK-11 (그룹 저장소·축)
+  ↓
+TASK-4 (상세 자리 판정·열어보기, 2·3)
+  ↓
+TASK-5 (공용 컴포넌트)  ‖  TASK-12 (그룹 상세 본문, 2·4·11)
+  ↓                          ↓
+TASK-6 (궁합 페이지)    TASK-13 (그룹 동작, 3·4·11·12)
+  ↓                          ↓
+TASK-7 (결제 연결·결제 화면)  ‖  TASK-14 (그룹 컴포넌트, 5·13)
+  ↓
+TASK-8 (결과 페이지 올해)
+  ↓
+TASK-9 (열람 기록·재열람 집계, 6·8)
+  ↓
+TASK-15 (그룹 페이지·들어오기, 9·13·14)
+  ↓
+TASK-16 (그룹 상세 자리·그룹 결제, 7·8·15)
+  ↓
+TASK-17 (결과 페이지 그룹 자리·남은 판, 8·9·16)
+```
+
+- 크리티컬 패스: 전제 → TASK-0a → TASK-0d → TASK-0b → TASK-0m → TASK-1 → TASK-3 → TASK-4 → TASK-5 → TASK-6 → TASK-7 → TASK-8 → TASK-9 → TASK-15 → TASK-16 → TASK-17.
+- 단계와 task: 이번 주 단계는 TASK-1~7·9·10, 올해 단계는 TASK-8, 그룹 단계는 TASK-11~17 이다. 단계 표지가 닫힌 단계의 코드를 운영에서 닫아 두므로 머지 순서와 운영 공개 순서는 따로다(ADR-0008 2절).
+- 사람 대기: 전제 머지(open-to-unlock → main → epic root), TASK-0m 머지, TASK-0a·3·11 이 ADR 결정을 바꿔야 하는 Source 사실을 찾으면 그 상류 수정, TASK-10 의 대조와 배포 뒤 서명.
+
+### 커버리지
+
+| 대상 | task V |
+|---|---|
+| REQ-fortune-calendar-001·002·016 | TASK-1, TASK-6(001), TASK-4(016) |
+| REQ-fortune-calendar-010~013, NFR-fortune-calendar-01 | TASK-2, TASK-6(013), TASK-7(012) |
+| REQ-fortune-calendar-003·006~009·014·039·040·044 | TASK-6, TASK-4(008·009·014), TASK-3·7(006) |
+| REQ-fortune-calendar-004·005·018·042, NFR-fortune-calendar-02 | TASK-3, TASK-7, TASK-16(042) |
+| REQ-fortune-calendar-017·019~021·043 | TASK-8, TASK-2(017), TASK-4(019·021) |
+| REQ-fortune-calendar-015·034, NFR-fortune-calendar-03 | TASK-10 |
+| REQ-fortune-calendar-036~038, NFR-fortune-calendar-04·05 | TASK-9, TASK-15(036·NFR-05), TASK-10(NFR-04) |
+| REQ-fortune-calendar-022~024·026·028~030·032·050·055·065 | TASK-11, TASK-13, TASK-15, TASK-17(022·065) |
+| REQ-fortune-calendar-025·031·035·045·049·057·059·061 | TASK-15, TASK-2(045), TASK-16(059) |
+| REQ-fortune-calendar-027·046~048·051·058·064 | TASK-16, TASK-12(048·064), TASK-17(058) |
+| REQ-fortune-calendar-033·060 | TASK-14 |
+| REQ-fortune-calendar-041·052~054·056·062·063 | TASK-17, TASK-6·8(041), TASK-13(062·063) |
+| UX-fortune-calendar-01·03 | TASK-5, TASK-6(01), TASK-8(03) |
+| UX-fortune-calendar-02·04 | TASK-7 |
+| UX-fortune-calendar-05·06·07·09 | TASK-14, TASK-15(06·07), TASK-16(07), TASK-17(05·09) |
+| UX-fortune-calendar-08 | TASK-16 |
+| TC-fortune-calendar-001~018 | TASK-1(002), TASK-2(012), TASK-3(005·008), TASK-4(015), TASK-5(018), TASK-6(001·003·007·009·010·011·013·016·017), TASK-7(004·014), TASK-16(006) |
+| TC-fortune-calendar-019·042·052·053(device_manual) | TASK-10 |
+| TC-fortune-calendar-020~026·049·050·056 | TASK-4(020), TASK-3(022), TASK-8(021·023·024·025·026·049·050·056) |
+| TC-fortune-calendar-027~041·043 | TASK-11(032), TASK-13(038), TASK-14(028·039·040), TASK-15(029·030·031·035·036·037·041·043), TASK-16(033·034), TASK-17(027) |
+| TC-fortune-calendar-044~048·054·055·057·058 | TASK-15(044·058), TASK-9(045·046·047·054), TASK-6(048·057), TASK-16(055) |
+| TC-fortune-calendar-051·059~081 | TASK-17(051·059·065~067·069·071·075~080), TASK-16(060·061·064·072), TASK-15(062·063·070·074), TASK-13(068), TASK-14(073), TASK-12(081) |
+| TC-fortune-calendar-082~087 | TASK-2(082), TASK-7(083), TASK-15(084·085), TASK-17(086), TASK-14(087) |
+
+테스트 계획의 TC 87개는 모두 어느 task 의 V 에 있다. 자동 TC 83개는 TASK-0b 가 쓰고(`authors`), device_manual TC 넷(019·042·052·053)은 TASK-10 의 V 가 서명 근거 칸을 맡는다. 승인된 PRD 의 AC-fortune-calendar-001~075 는 모두 그 AC 를 verifies 하는 TC 가 하나 이상 있고(테스트 계획 N절 11) 그 TC 가 위 task V 에 있으므로, must AC 전부와 should AC(should REQ 를 refines 하는 AC-fortune-calendar-006·031·033·061·063·065·066, should NFR 의 AC-fortune-calendar-045)가 모두 어느 task V 에 든다.
+
+## N. Notes
+
+- TASK-0c 를 두지 않은 이유: 대상 저장소에 CI 가 있다(sdlc-plan 처리 절차 3의 "CI 가 없을 때만" 이 아니다). ADR-0008 7절은 이 에픽이 새 CI 체크와 job 을 두지 않고 ADR-0003 7절의 CIC-0001(필수, `--exclude '**/acceptance/**'`)·CIC-0002(비필수 acceptance)를 그대로 쓴다고 정했고, 그 workflow 가 epic root 에 있어야 한다는 전제를 "S4a 는 epic root 를 open-to-unlock 머지 뒤의 main 에서 따거나 TASK-0a 에서 main 을 epic root 에 먼저 머지" 로 적었다. 계획 세션이 본 지금의 epic root 에는 그 workflow 가 아직 없다(옛 matrix job `test` 가 `corepack pnpm test` 전체를 돈다). 그래서 TASK-0a 3절 외부 자원에 전제 머지를 걸고 V1 이 두 job·`ultra.config.json` 게이트가 ADR-0008 7절과 같은지 본다. 전제 머지 뒤에도 workflow 나 게이트가 7절과 다르면 그것은 open-to-unlock TASK-0c 의 결함이라 이 계획을 고쳐 인프라 task 를 더한다(plan-infra-05).
+- 상류 전제(사람 확인): 이 에픽은 open-to-unlock 이 만든 ADR-0001~0004 의 모듈(`PurchaseStore`·`markOpened`·환불 스크립트·결제 화면 다섯 요소)과 이관 0005 위에 선다. open-to-unlock epic root 가 main 에 머지되기 전에는 진입 웨이브를 시작하지 않는다. PRD N절 A-fortune-calendar-06 대로, 올해 단계(TASK-8 까지)가 2026-12-28 목표일 안에 epic root 에 머지되기 어려워 보이면 사람에게 출시 순서를 다시 묻는다. 2026-10-23 기준으로 올해 단계 머지까지 남은 task 는 진입 웨이브 넷(0a·0b·0d·0m)과 TASK-1~8 여덟이다.
+- 상류 확인 요청(테스트 계획 N절 5·6, ADR-0007 N절)은 계획이 권고대로 두고 진행한다. 세 사전의 판 안 순번 식은 TASK-2 가 ADR-0005 2절 문장 안에서 정해 적고, 그룹 상세 결제 화면 noindex 는 TASK-16 이 결제 화면 route 의 `generateMetadata` 로 둔다. 새 페이지 둘의 첫 로딩 표시는 기존 `loading.tsx` 꼴(TASK-15)이다. 답이 다르면 해당 task 를 blocked 로 두고 고친다.
+- 각 TC 는 green 이 되는 마지막 task 의 `tested-by` 에 둔다. 앞선 task 가 같은 TC 의 일부 단언을 먼저 통과시켜도 그 task 의 V 로 두지 않고 Notes 에 적었다(예: TASK-1 N절의 TC-fortune-calendar-001·020).
+- S4b 워커는 Product 를 읽지 못해 설계·테스트 계획·화면 명세 원문을 `context/` 세 파일에 옮겼다. 원문과 다르면 원문이 이긴다.
+- 다른 에픽 파일: TASK-0a 는 open-to-unlock 이 둔 환불 스크립트 진입점의 상품 id 거르기에 세 상품 id 를 더한다(ADR-0006 2절 환불이 TASK-0a 에 맡긴 일).
