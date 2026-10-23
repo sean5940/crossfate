@@ -115,9 +115,15 @@ describe("env: 세 구현 구매 저장소", () => {
 });
 
 // 기간 행을 저장하는 대역 저장소다. 부른 메서드를 순서대로 남긴다.
-function fakePeriodStore(saves: boolean): { store: PurchaseStore; log: string[] } {
+// findPeriodPurchase 는 실제 저장소처럼 결제 확인 전 행에 null 을 내고 부를 때마다 reads 에 id 를 남긴다.
+function fakePeriodStore(
+  saves: boolean,
+  createStatus: "created" | "already_bought" = "created",
+): { store: PurchaseStore; log: string[]; periodReads: string[] } {
   const log: string[] = [];
+  const periodReads: string[] = [];
   const created = new Map<string, PurchaseRecord>();
+  const settledIds = new Set<string>();
   let counter = 0;
   const keyOf = (product: string, subjectId: string, periodKey: string) => [product, subjectId, periodKey].join("|");
   const store = {
@@ -126,12 +132,17 @@ function fakePeriodStore(saves: boolean): { store: PurchaseStore; log: string[] 
       const purchase = { ...purchaseSeed(input.product, "pending"), id: `fake-${counter}`, subjectId: input.subjectId, periodKey: input.periodKey };
       log.push(`create fake-${counter}`);
       if (saves) created.set(keyOf(input.product, input.subjectId, input.periodKey), purchase);
-      return { status: "created" as const, purchase };
+      return { status: createStatus, purchase };
     },
-    findPeriodPurchase: async (query: { product: string; subjectId: string; periodKey: string }) =>
-      created.get(keyOf(query.product, query.subjectId, query.periodKey)) ?? null,
+    findById: async (purchaseId: string) => [...created.values()].find((row) => row.id === purchaseId) ?? null,
+    findPeriodPurchase: async (query: { product: string; subjectId: string; periodKey: string }) => {
+      const row = created.get(keyOf(query.product, query.subjectId, query.periodKey)) ?? null;
+      if (row !== null) periodReads.push(row.id);
+      return row !== null && settledIds.has(row.id) ? row : null;
+    },
     settlePeriodPurchase: async (input: { purchaseId: string }) => {
       log.push(`settle ${input.purchaseId}`);
+      settledIds.add(input.purchaseId);
       return { settled: true };
     },
     markOpened: async (purchaseId: string, openedAt: Date) => {
@@ -146,7 +157,7 @@ function fakePeriodStore(saves: boolean): { store: PurchaseStore; log: string[] 
       log.push(`complete ${purchaseId}`);
     },
   } as unknown as PurchaseStore;
-  return { store, log };
+  return { store, log, periodReads };
 }
 
 describe("env: 기간 행을 공개 메서드로 seed 하는 도우미", () => {
@@ -185,6 +196,35 @@ describe("env: 기간 행을 공개 메서드로 seed 하는 도우미", () => {
     const seeding = seedPeriodRowsThroughStore(store, [row]);
 
     await expect(seeding).rejects.toThrow(`저장소가 기간 행을 저장하지 않았다: week-deep m-fc-x 2026-10-12 - (${row.id})`);
+  });
+
+  it("env: 결제 확인 전 기간 행을 seed 하면 던지지 않고 그 행에 findPeriodPurchase 를 부르지 않는다", async () => {
+    const row = purchaseSeed("week-deep", "pending");
+    const { store, periodReads } = fakePeriodStore(true);
+
+    const ids = await seedPeriodRowsThroughStore(store, [row]);
+
+    expect(ids.get(row.id)).toBe("fake-1");
+    expect(periodReads).toEqual([]);
+  });
+
+  it("env: 열기 전·연·환불됨 기간 행은 결제 확인 뒤에만 findPeriodPurchase 로 읽고 던지지 않는다", async () => {
+    const rows = [purchaseSeed("week-deep", "preOpen"), purchaseSeed("year-deep", "opened"), purchaseSeed("group-deep", "refunded")];
+    const { store, periodReads } = fakePeriodStore(true);
+
+    const ids = await seedPeriodRowsThroughStore(store, rows);
+
+    expect([...ids.keys()].sort()).toEqual(rows.map((row) => row.id).sort());
+    expect(periodReads).toHaveLength(3);
+  });
+
+  it("env: 저장소가 새 행을 만들지 않으면 행과 만들기 결과를 밝히고 던진다", async () => {
+    const row = purchaseSeed("week-deep", "pending");
+    const { store } = fakePeriodStore(true, "already_bought");
+
+    const seeding = seedPeriodRowsThroughStore(store, [row]);
+
+    await expect(seeding).rejects.toThrow(new RegExp(`week-deep m-fc-x 2026-10-12 - \\(${row.id}\\).*만들기 결과 already_bought`));
   });
 });
 
