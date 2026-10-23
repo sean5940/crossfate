@@ -23,6 +23,11 @@ import { describeThrown, startDeps, valueOrThrown } from "./support/b11-deep-rea
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
 vi.mock("@/server/fortune-calendar/release", async (importOriginal) => (await import("./support/module-mocks")).releaseModuleOf(await importOriginal<object>()));
 vi.mock("@/node_modules/next/headers.js", async () => (await import("./support/module-mocks")).nextHeadersFortuneModule);
+// 결과 r-x 만 `unlockReport` 의 대상 확인 저장에 넣는다(support/target-seed.ts 머리 주석).
+vi.mock("@/lib/db", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  ...(await import("./support/target-seed")).unlockTargetsModule({ matches: [], results: ["r-x"] }),
+}));
 
 afterEach(() => {
   resetFortuneCalendar();
