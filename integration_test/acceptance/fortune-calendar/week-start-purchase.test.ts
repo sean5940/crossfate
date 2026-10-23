@@ -76,6 +76,7 @@ describe("이번 주 상세 결제 시작", () => {
 
     const byId = await settle(() => store.findById(purchaseId));
     const found = byId.ok ? byId.value : null;
+    expect(found?.id, "findById 로 읽은 행이 저장된 그 행").toBe(saved[0]?.id);
     expect(found, "findById 로 읽은 행").toMatchObject({
       product: "week-deep",
       subjectId: PAIR_X.matchId,

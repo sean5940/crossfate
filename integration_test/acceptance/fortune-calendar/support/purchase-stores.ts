@@ -13,8 +13,8 @@
  *   파일    luck-deep·match-deep 행은 `<dir>/store.json` 의 `purchases["상품:대상"]` 에 직접 쓴다. 기간 행은 키 형식이
  *           저장소 구현의 몫이라 공개 메서드(`createPendingPeriodPurchase`·`settlePeriodPurchase`·`markOpened`·`claimRefund`·
  *           `completeRefund`)로만 만든다. 저장소가 기간 행을 저장하지 않으면 사유를 밝힌 오류로 실패한다.
- *           저장 확인은 만든 직후 `findById` 로 한다. `findPeriodPurchase` 는 결제 확인 전 행에 null 을 내므로
- *           `settlePeriodPurchase` 뒤에만 부른다(ADR-0006).
+ *           저장 확인은 만든 직후 `findById` 로 한다. 기간으로 찾는 조회는 결제 확인 전 행에 null 을 내므로
+ *           결제 확인 처리 뒤에만 부른다(ADR-0006).
  *           환불됨 행을 먼저 만들어 같은 기간의 살아 있는 행이 새 행으로 서게 한다. 열람한 뒤 환불된 행은 공개 메서드로 만들 수 없어 던진다.
  *
  * 파일 구현의 행 id 는 저장소가 정한다. 시험은 `world.idOf(seed 행 id)` 로 그 저장소 안의 id 를 얻는다. 메모리·D1 은 그대로다.
@@ -128,7 +128,7 @@ export async function seedPeriodRowsThroughStore(store: PurchaseStore, rows: rea
         `저장소가 기간 행을 저장하지 않았다: ${label}. 기간 행 저장은 구매 저장소 구현(TASK-3)이 채운 뒤에 seed 할 수 있다 ` +
           `(만들기 결과 ${created.status}, 다시 읽기 ${readBack})`,
       );
-    // 결제 확인 전 행은 findPeriodPurchase 가 null 을 내므로 id 로 읽는다.
+    // 결제 확인 전 행은 기간으로 찾는 조회가 null 을 내므로 id 로 읽는다.
     const stored = created.status === "created" ? await store.findById(created.purchase.id) : null;
     if (created.status !== "created" || stored === null) throw notStored(stored === null ? "없음" : stored.id);
     const id = created.purchase.id;
