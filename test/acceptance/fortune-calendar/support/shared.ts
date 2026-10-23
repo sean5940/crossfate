@@ -18,6 +18,8 @@
 export * from "../../../../integration_test/acceptance/fortune-calendar/support/dates";
 export * from "../../../../integration_test/acceptance/fortune-calendar/support/forbidden";
 export * from "../../../../integration_test/acceptance/fortune-calendar/support/groups";
+export * from "../../../../integration_test/acceptance/fortune-calendar/support/key-check";
+export * from "../../../../integration_test/acceptance/fortune-calendar/support/observe";
 export * from "../../../../integration_test/acceptance/fortune-calendar/support/pairs";
 export * from "../../../../integration_test/acceptance/fortune-calendar/support/purchases";
 export { areaTextByTitle, uxKeysInOrder } from "../../../../integration_test/acceptance/fortune-calendar/support/render";

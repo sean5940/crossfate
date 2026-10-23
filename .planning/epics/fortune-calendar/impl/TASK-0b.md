@@ -289,7 +289,7 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
-| 1 | | | | |
+| 1 | V1 해당 없음(batch 25 에서 대조) · V2 해당 없음(TC 아님, 도우미 `env:` 시험 9개가 green 이 정상) · V4 도우미 준비 충족 · static `gate_verify.sh --base origin/epic/fortune-calendar` green + `corepack pnpm test integration_test/acceptance/fortune-calendar/support-observe-keys.test.ts` 9/9 | skip: 신규 파일과 jsdom 재노출 두 줄뿐이고 기존 export 를 바꾸지 않음. worktree 에서 graphify MCP 차단 | `settle` 의 catch 를 `throw thrown` 으로 바꾸고 `expectKeysEqualRegistry` 의 다름 판정을 항상 거짓으로 바꿔 돌림: 9개 중 4개 red(동기 던짐·비동기 거절·목록에 없는 페이지 3개는 던짐이 새어 나옴, 쌍이 다른 경우는 던지지 않음). 되돌린 뒤 9/9 green | 테스트: `integration_test/acceptance/fortune-calendar/support-observe-keys.test.ts` ← V4 — 케이스 9개 / 경계값 0·단위 변환 0·판정 순서 0·null 빈값 0·화면 동작 0 (도우미 계약 시험이라 다섯 종류 밖, task 가 batch 1 에 둔 `env:` 시험)<br>테스트 이름: 제목 9개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 9개 = 케이스 9개, 모두 도우미 계약(던짐을 값으로 받음 / 쌍이 다르면 던짐 / 문구가 다르면 던짐)에 대응<br>주석 문체: 직역·의인화·자리 0건 |
 
 ## N. Notes
 
