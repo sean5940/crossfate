@@ -28,9 +28,12 @@ import {
 } from "@/components/FortunePanels";
 import { DeleteReading } from "@/components/DeleteReading";
 import { GenderPick } from "@/components/GenderPick";
+import { getOpenStepMessages } from "@/components/open-step/messages";
+import { ReportArea } from "@/components/open-step/ReportArea";
 import { Paywall } from "@/components/Paywall";
 import { BirthPlaceRow } from "@/components/place/BirthPlaceRow";
 import { LuckChapterCard } from "@/components/premium/LuckChapterCard";
+import { PurchaseReceipt } from "@/components/premium/PurchaseReceipt";
 import { LuckReportView } from "@/components/PremiumReports";
 import { ShareBar } from "@/components/ShareBar";
 import { localePath } from "@/i18n/config";
@@ -43,6 +46,8 @@ import { receiptForOwner } from "@/lib/receipt";
 import { isOwner } from "@/lib/ownership";
 import { getReading } from "@/lib/store";
 import { hasTypeArt } from "@/lib/typeArt";
+import { legacyBodyOpen } from "@/server/open-step/legacy-body-gate";
+import { getReportView } from "@/server/open-step/report-view";
 
 type Params = { params: Promise<{ locale: string; id: string }> };
 
@@ -69,10 +74,18 @@ export default async function ResultPage({ params }: Params) {
   // 유료 리포트는 성별을 받아 열 해 흐름을 계산할 수 있을 때만 존재한다.
   const luckReport = buildLuckReport(readings, locale);
   const purchase = await findUnlockedPurchase("luck-deep", id);
-  const unlocked = purchase !== null;
+  // 열기 전인지 연 뒤인지는 이 한 곳에서 정한다.
+  const reportView = await getReportView("luck-deep", id);
   const adapter = paymentAdapter();
   // 계약 내용 줄과 지우기 버튼은 결과를 만든 브라우저에만 보인다.
   const owner = await isOwner(id);
+  const receipt = receiptForOwner(
+    owner,
+    purchase,
+    products(locale)["luck-deep"],
+    BUSINESS,
+    locale,
+  );
   // 결제 구획을 그릴지, 결과를 만든 브라우저에 성별부터 받을지 정한다.
   const view = genderPickView({
     hasLuckReport: luckReport !== null,
@@ -153,21 +166,25 @@ export default async function ResultPage({ params }: Params) {
 
       <LuckyPanel lucky={lucky} t={ui.fortune} />
 
+      {/* 열기 전·연 뒤 구매는 리포트를 여기서 그린다. 그릴지는 getReportView 하나가 정하므로
+          아래 결제 구획의 성별·열 해 흐름 조건과 묶지 않는다. */}
+      {reportView.kind !== "unchanged" && (
+        <>
+          <ReportArea view={reportView} messages={getOpenStepMessages(locale)} />
+          {receipt && <PurchaseReceipt fields={receipt} t={ui.receipt} />}
+        </>
+      )}
+
       {/* 열 해 흐름을 계산할 수 있을 때만 상세 리포트를 판다. 성별을 받지
           못했으면 팔 물건 자체가 없다. */}
-      {view === "paywall" &&
+      {reportView.kind === "unchanged" &&
+        view === "paywall" &&
         luckReport &&
-        (unlocked ? (
+        (legacyBodyOpen(reportView, purchase) ? (
           <LuckReportView
             report={luckReport}
             settled={purchase?.settled ?? false}
-            receipt={receiptForOwner(
-              owner,
-              purchase,
-              products(locale)["luck-deep"],
-              BUSINESS,
-              locale,
-            )}
+            receipt={receipt}
             t={ui}
           />
         ) : (

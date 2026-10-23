@@ -250,10 +250,8 @@
     "freeAlready": "Những gì bạn đã xem miễn phí",
     "amount": "Số tiền thanh toán",
     "pending": "Đang mở",
-    "payAndOpen": "Thanh toán và mở xem",
     "withdrawalNote": "Đây là nội dung số, nên sau khi thanh toán xong và báo cáo đã mở, bạn không thể hủy đơn chỉ vì đổi ý.",
     "minorsNote": "Theo luật Hàn Quốc, nếu người dưới 19 tuổi tròn thanh toán mà không có sự đồng ý của người đại diện theo pháp luật, người đó hoặc người đại diện có thể hủy hợp đồng.",
-    "consent": "Tôi đã xem phần xem trước ở trên và hiểu rằng không thể hủy đơn sau khi mở.",
     "previewTitle": "Xem trước",
     "previewNote": "Đây là nguyên văn một phần của báo cáo. Phần còn lại cũng theo bố cục như vậy.",
     "termsLink": "Điều khoản sử dụng",
@@ -277,7 +275,6 @@
     "paidAt": "Thời điểm thanh toán",
     "paymentNo": "Mã giao dịch",
     "delivery": "Cách cung cấp",
-    "deliveryValue": "Khi thanh toán xong, báo cáo mở ngay trên màn hình này. Bạn có thể xem lại bất cứ lúc nào qua liên kết kết quả.",
     "withdrawal": "Hủy đơn",
     "contact": "Liên hệ",
     "print": "In hoặc lưu thành PDF"

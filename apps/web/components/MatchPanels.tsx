@@ -4,8 +4,21 @@ import type { UiMessages } from "@/i18n/messages";
 
 type T = UiMessages["match"];
 
-/** 궁합 점수와 총평. 궁합에서 사람들이 제일 먼저 보는 것이다. */
-export function MatchHero({ profile, t }: { profile: MatchProfile; t: T }) {
+/**
+ * 궁합 점수와 총평. 궁합에서 사람들이 제일 먼저 보는 것이다.
+ *
+ * 점수 숫자와 게이지는 궁합 유료 항목이라 `scoreVisible` 이 거짓이면 그리지 않는다.
+ * 제목·등급·총평은 값에 상관없이 그린다.
+ */
+export function MatchHero({
+  profile,
+  t,
+  scoreVisible = true,
+}: {
+  profile: MatchProfile;
+  t: T;
+  scoreVisible?: boolean;
+}) {
   return (
     <section className="overflow-hidden rounded-3xl border border-[var(--color-line)] bg-gradient-to-b from-[var(--color-card)] to-[var(--color-ink-soft)]">
       <div className="p-7 text-center">
@@ -16,20 +29,24 @@ export function MatchHero({ profile, t }: { profile: MatchProfile; t: T }) {
           {profile.title}
         </h2>
 
-        <div className="mt-6 flex items-baseline justify-center gap-1">
-          <span className="font-display text-6xl font-bold tabular-nums text-[var(--color-gold)]">
-            {profile.score}
-          </span>
-          <span className="text-[15px] text-[var(--color-muted)]">{t.points}</span>
-        </div>
+        {scoreVisible && (
+          <div className="mt-6 flex items-baseline justify-center gap-1">
+            <span className="font-display text-6xl font-bold tabular-nums text-[var(--color-gold)]">
+              {profile.score}
+            </span>
+            <span className="text-[15px] text-[var(--color-muted)]">{t.points}</span>
+          </div>
+        )}
         <p className="mt-2 font-display text-[17px] font-bold">{profile.grade}</p>
 
-        <div className="mt-5 h-2 overflow-hidden rounded-full bg-[var(--color-line)]">
-          <div
-            className="h-full rounded-full bg-gradient-to-r from-[var(--color-split)] via-[var(--color-majority)] to-[var(--color-consensus)]"
-            style={{ width: `${profile.score}%` }}
-          />
-        </div>
+        {scoreVisible && (
+          <div className="mt-5 h-2 overflow-hidden rounded-full bg-[var(--color-line)]">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-[var(--color-split)] via-[var(--color-majority)] to-[var(--color-consensus)]"
+              style={{ width: `${profile.score}%` }}
+            />
+          </div>
+        )}
       </div>
 
       <div className="border-t border-[var(--color-line)] px-6 py-5">

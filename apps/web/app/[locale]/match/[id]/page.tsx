@@ -24,9 +24,12 @@ import {
   PeopleStrip,
 } from "@/components/MatchPanels";
 import { DeleteReading } from "@/components/DeleteReading";
+import { getMatchPaidItemsLabels, getOpenStepMessages } from "@/components/open-step/messages";
+import { ReportArea } from "@/components/open-step/ReportArea";
 import { Paywall } from "@/components/Paywall";
 import { ShareBar } from "@/components/ShareBar";
 import { MatchAxisCard } from "@/components/premium/MatchAxisCard";
+import { PurchaseReceipt } from "@/components/premium/PurchaseReceipt";
 import { MatchReportView } from "@/components/PremiumReports";
 import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
@@ -37,6 +40,8 @@ import { isOwner } from "@/lib/ownership";
 import { findUnlockedPurchase, paymentAdapter } from "@/lib/purchase";
 import { receiptForOwner } from "@/lib/receipt";
 import { getMatch, getReading } from "@/lib/store";
+import { matchPageMode } from "@/server/open-step/legacy-body-gate";
+import { getReportView } from "@/server/open-step/report-view";
 
 type Params = { params: Promise<{ locale: string; id: string }> };
 
@@ -74,6 +79,9 @@ export default async function MatchPage({ params }: Params) {
 
   // 궁합은 점수부터 유료다(products.ts). 한 사람이 열면 같은 링크로 둘 다 본다.
   const purchase = await findUnlockedPurchase("match-deep", id);
+  // 열기 전인지 연 뒤인지는 이 한 곳에서 정한다.
+  const reportView = await getReportView("match-deep", id);
+  const mode = matchPageMode(reportView, purchase);
   const adapter = paymentAdapter();
 
   const header = (
@@ -91,6 +99,13 @@ export default async function MatchPage({ params }: Params) {
   // 그 사람은 자기 결과 화면을 거치지 않고 여기로 오므로 여기서도 지울 수 있게 한다.
   // 계약 내용 줄도 둘 중 한 쪽이라도 만든 브라우저에만 보인다. 링크만 받은 사람에게는 가린다.
   const ownId = (await isOwner(match.b)) ? match.b : (await isOwner(match.a)) ? match.a : null;
+  const receipt = receiptForOwner(
+    ownId !== null,
+    purchase,
+    products(locale)["match-deep"],
+    BUSINESS,
+    locale,
+  );
 
   const resultLinks = (
     <>
@@ -112,21 +127,26 @@ export default async function MatchPage({ params }: Params) {
     </>
   );
 
-  // 상세 리포트는 열기 전에도 계산한다. 첫 축을 결제 화면의 미리보기로 쓴다.
-  const detail = buildMatchReport(
-    [...profile.strengths, ...profile.ordinary, ...profile.frictions, ...profile.neutral],
-    crossA,
-    crossB,
-    readingsA,
-    readingsB,
-    nameA,
-    nameB,
-    locale,
-  );
+  // 상세 리포트는 결제 화면의 미리보기와 무료 기간 기록의 기존 렌더에만 쓴다.
+  // 열어보기 단계 뒤 구매는 ReportArea 가 그리므로 계산하지 않는다.
+  const detail =
+    reportView.kind === "unchanged"
+      ? buildMatchReport(
+          [...profile.strengths, ...profile.ordinary, ...profile.frictions, ...profile.neutral],
+          crossA,
+          crossB,
+          readingsA,
+          readingsB,
+          nameA,
+          nameB,
+          locale,
+        )
+      : null;
 
-  // 열기 전에는 두 사람이 각자 어떤 사람인지와 리포트의 한 축만 보여준다.
+  // 구매 전에는 두 사람이 각자 어떤 사람인지와 리포트의 한 축만 보여준다.
   // 두 사람 소개는 각자의 무료 결과에서 온 것이라 값을 받을 자리가 아니다.
-  if (!purchase) {
+  // 열어보기 전·후 구매와 무료 기간 기록은 아래 구매 레이아웃으로 넘어간다.
+  if (mode === "locked") {
     return (
       <main className="mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20">
         {header}
@@ -139,30 +159,35 @@ export default async function MatchPage({ params }: Params) {
           notice={adapter.notice ? ui.purchase[adapter.notice] : ""}
           live={adapter.live}
           payerName={defaultPayerName(ownId === match.a ? a.nickname : b.nickname, ownId !== null)}
-          preview={detail.axes[0] && <MatchAxisCard axis={detail.axes[0]} t={ui} />}
+          preview={detail?.axes[0] && <MatchAxisCard axis={detail.axes[0]} t={ui} />}
         />
         {resultLinks}
       </main>
     );
   }
 
+  // paid 가 참인 구획(강점 카드·부딪힘 카드)과 아래 조언은 궁합 유료 항목이다.
+  // 열어보기 단계를 지나는 구매는 이 항목을 ReportArea 가 연 뒤에만 그린다.
+  const legacy = mode === "legacy";
   const sections = [
-    { items: profile.strengths, title: t.strengthsTitle, intro: t.strengthsIntro },
-    { items: profile.frictions, title: t.frictionsTitle, intro: t.frictionsIntro },
-    { items: profile.ordinary, title: t.ordinaryTitle, intro: t.ordinaryIntro },
+    { items: profile.strengths, title: t.strengthsTitle, intro: t.strengthsIntro, paid: true },
+    { items: profile.frictions, title: t.frictionsTitle, intro: t.frictionsIntro, paid: true },
+    { items: profile.ordinary, title: t.ordinaryTitle, intro: t.ordinaryIntro, paid: false },
   ];
 
   return (
     <main className="mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20">
       {header}
 
-      <MatchHero profile={profile} t={t} />
+      {/* 점수 숫자와 게이지는 궁합 유료 항목이라 무료 기간 기록만 그린다. 제목·등급·총평은 늘 보인다. */}
+      <MatchHero profile={profile} t={t} scoreVisible={legacy} />
       <PeopleStrip profile={profile} />
-      {/* 산 궁합을 다시 여는 길은 이 주소뿐이다. 맨 아래에 두면 놓치므로 점수 바로 밑에 둔다. */}
+      {/* 산 궁합을 다시 여는 길은 이 주소뿐이다. 맨 아래에 두면 놓치므로 상단 소개 바로 밑에 둔다. */}
       <ShareBar path={`/match/${id}`} kind="match" />
 
       {sections.map(
         (s) =>
+          (legacy || !s.paid) &&
           s.items.length > 0 && (
             <section key={s.title} className="mt-12">
               <h2 className="font-display text-2xl font-bold">{s.title}</h2>
@@ -178,7 +203,7 @@ export default async function MatchPage({ params }: Params) {
           ),
       )}
 
-      <AdvicePanel items={profile.advice} t={t} />
+      {legacy && <AdvicePanel items={profile.advice} t={t} />}
 
       {profile.neutral.length > 0 && (
         <section className="mt-12">
@@ -194,18 +219,27 @@ export default async function MatchPage({ params }: Params) {
         </section>
       )}
 
-      <MatchReportView
-        report={detail}
-        settled={purchase.settled}
-        receipt={receiptForOwner(
-          ownId !== null,
-          purchase,
-          products(locale)["match-deep"],
-          BUSINESS,
-          locale,
-        )}
-        t={ui}
-      />
+      {/* 열기 전·연 뒤 구매는 리포트를 ReportArea 로 그린다. 기존 MatchReportView 는 무료 기간 기록만 남는다. */}
+      {/* 이름표는 열기 전에도 넘긴다. 방금 연 구매가 같은 화면에서 궁합 유료 항목을 그리려면 미리 받아야 한다. */}
+      {reportView.kind !== "unchanged" ? (
+        <>
+          <ReportArea
+            view={reportView}
+            messages={getOpenStepMessages(locale)}
+            paidItemsLabels={getMatchPaidItemsLabels(locale)}
+          />
+          {receipt && <PurchaseReceipt fields={receipt} t={ui.receipt} />}
+        </>
+      ) : (
+        detail && (
+          <MatchReportView
+            report={detail}
+            settled={purchase?.settled ?? false}
+            receipt={receipt}
+            t={ui}
+          />
+        )
+      )}
 
       {resultLinks}
     </main>

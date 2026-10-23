@@ -72,6 +72,7 @@ superseded-by: null
 - 워크스페이스 의존은 `"workspace:*"` 로 적는다.
 - 패키지 사이는 패키지 이름(`@crossfate/axes`)으로, 패키지 안은 상대 경로로 부른다. 확장자(`.js`)를 붙이지 않는다.
 - `apps/web` 안은 `@/` 별칭을 쓴다(`@/lib/store`, `@/components/Paywall`).
+- 예외: 운영자가 `node apps/web/scripts/ops/<이름>.ts` 로 직접 읽는 ops 스크립트 그래프(진입 스크립트와 `ops-cli.ts`·`ops-store.ts`, 그 안에서 값으로 가져오는 `server/time.ts`·`server/purchases/purchase-rules.ts`·`server/metrics/unopened-rate.ts`)만 상대 import 에 `.ts` 확장자를 붙이고 `@/` 를 쓰지 않는다. Node 가 확장자 없는 상대 경로와 `@/` 별칭을 못 읽기 때문이다. 타입만 가져오는 import 는 Node 가 지우므로 `purchase-rules.ts` 는 기존 모양 그대로 둔다. 위 `.js` 금지 규칙은 그대로다. `.ts` 확장자 import 를 쓰는 파일은 모두 Next 의 import 그래프 밖이라 번들러에 걸리지 않는다.
 - import 묶음 순서(관찰): 프레임워크(`next`, `react`) → `@crossfate/*` → `@/app` → `@/components` → `@/lib`. 묶음 사이에 빈 줄을 둔다.
 - 타입만 가져올 때는 `import type` 을 쓴다.
 - `packages/engines` 에 외부 의존성을 더하지 않는다(의존성 0 이 설계 전제).
