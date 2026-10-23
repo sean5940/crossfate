@@ -101,7 +101,35 @@ export const YEAR_ADVICE_LINES: Readonly<Record<TenGodGroup, string>> = {
   officer: "맡은 일의 범위를 먼저 정하고 도움이 필요하면 일찍 말하세요.",
 };
 
-export const YEAR_MATCH_LINES: readonly string[] = [];
+/** 무리 순서(`TEN_GOD_GROUP_ORDER`)대로 다섯 문장이다. 그해 천간이 그 사람의 일간과 맺는 무리에 대응한다. */
+const MATCH_PERSON_CLAUSES: readonly [string, string, string, string, string] = [
+  "배우고 쉬면서 마음을 채우는 시간이 늘어요.",
+  "친구와 동료를 만나며 힘을 얻는 일이 많아져요.",
+  "하고 싶은 말과 만들고 싶은 것이 많아져요.",
+  "손에 잡히는 일을 하나씩 해내는 시간이 늘어요.",
+  "맡은 일과 약속이 촘촘하게 이어져요.",
+];
+
+/** 두 사람의 개인년 수를 더해 한 자리로 줄인 값의 홀짝으로 고르는 마무리 둘이다. */
+const MATCH_CLOSINGS: readonly [string, string] = [
+  "서로 한 번 더 물어보고 움직이면 잘 맞아요.",
+  "함께하는 시간을 미리 정해 두면 마음이 편해요.",
+];
+
+function buildMatchLines(): readonly string[] {
+  const lines: string[] = [];
+  for (const first of MATCH_PERSON_CLAUSES) {
+    for (const second of MATCH_PERSON_CLAUSES) {
+      for (const closing of MATCH_CLOSINGS) {
+        lines.push(`${YEAR_PLACEHOLDER}년에는 앞에 적힌 분은 ${first} 뒤에 적힌 분은 ${second} ${closing}`);
+      }
+    }
+  }
+  return lines;
+}
+
+/** 쉰 문장이다. 순서는 (앞 사람 무리 × 5 + 뒤 사람 무리) × 2 + 마무리 번호다. 모두 `{year}년에는 ` 로 시작한다. */
+export const YEAR_MATCH_LINES: readonly string[] = buildMatchLines();
 
 export const WORK_YEAR_LINES: readonly string[] = [];
 
