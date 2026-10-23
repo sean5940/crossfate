@@ -1,0 +1,116 @@
+// @vitest-environment jsdom
+
+/**
+ * TC-fortune-calendar-050: 한국어가 아닌 궁합·결과 페이지는 세 단계를 열어도 이 에픽 전 렌더와 같다.
+ *
+ * baseline: green 이다. 골든 파일(__golden__/<로캘>.match.html, <로캘>.result.html)은 이 에픽 전 렌더로 남기고,
+ * 평소에는 vitest 파일 스냅샷(toMatchFileSnapshot)으로 글자 그대로 견준다.
+ * 처음 쓸 때만 `-u` 를 붙여 돌린다. `-u` 가 아니면 파일이 있는지 먼저 단언해, 없을 때 조용히 새로 쓰지 않고 실패한다.
+ * 로캘은 LOCALE_SETTINGS 키에서 ko 를 뺀 전부를 시험이 읽어서 돈다. 켜진 로캘만 세면 0개라, 페이지에 params.locale 을 직접 넘기고 NEXT_PUBLIC_PREVIEW_LOCALES=all 로 꺼 둔 로캘의 404 를 푼다.
+ * 단계는 FORTUNE_CALENDAR_PHASES 를 week,year,group 으로 정해 연다. 기준 시각은 가짜 타이머(Date 만)로 고정한다.
+ * 궁합 m-fc-x 와 결과 r-x 에는 구매가 없고 세션 O(소유 쿠키 없음)에서 그린다.
+ * 이 파일은 Key 와 문구 상수를 쓰지 않아 key-check 도우미 대조가 없다(`ux.fortune_calendar.` 접두 Key 가 없다는 단언만 둔다).
+ */
+
+import { existsSync } from "node:fs";
+
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { LOCALE_SETTINGS } from "@/i18n/config";
+import { createMemoryPurchaseStore } from "@/server/purchases/memory-purchase-store";
+
+import { useStore } from "../../../integration_test/acceptance/open-to-unlock/support/store-holder";
+import { SESSION_O, resetSession, useSession } from "../../../integration_test/acceptance/open-to-unlock/support/sessions";
+import { usePurchases } from "../../../integration_test/acceptance/fortune-calendar/support/holders";
+import { settleRender, uxKeysInOrder } from "./support/shared";
+
+// 페이지는 켜지 않은 로캘이면 404 로 보낸다(pageLocale). 환경 설정은 config.ts 를 불러올 때 한 번 읽히므로 import 보다 먼저 정한다.
+vi.hoisted(() => {
+  process.env.NEXT_PUBLIC_PREVIEW_LOCALES = "all";
+});
+
+vi.mock("@/node_modules/server-only/index.js", () => ({}));
+vi.mock("@/node_modules/next/headers.js", async () => (await import("../../../integration_test/acceptance/open-to-unlock/support/sessions")).nextHeadersSessionModule);
+vi.mock("@/node_modules/next/navigation.js", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  ...(await import("../../../integration_test/acceptance/open-to-unlock/support/page-env")).navigationHooks,
+}));
+vi.mock("@/node_modules/next/cache.js", async () => (await import("../../../integration_test/acceptance/open-to-unlock/support/page-env")).nextCacheModule);
+vi.mock("@/lib/db", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  ...(await import("../../../integration_test/acceptance/open-to-unlock/support/page-env")).libDbModule,
+}));
+vi.mock("@/server/purchases/purchase-store", async (importOriginal) =>
+  (await import("../../../integration_test/acceptance/fortune-calendar/support/module-mocks")).purchaseStoreModuleOf(await importOriginal<object>()),
+);
+
+const MOMENTS = ["2026-10-14T12:00:00+09:00", "2027-01-01T00:00:00+09:00"] as const;
+
+const NON_KOREAN_LOCALES = Object.keys(LOCALE_SETTINGS).filter((locale) => locale !== "ko");
+
+// jsdom 환경의 import.meta.url 은 http 주소라 파일 경로로 못 바꾼다. vitest 를 저장소 루트에서 돌리므로 루트 기준 경로를 쓴다.
+const GOLDEN_DIR = `${process.cwd()}/test/acceptance/fortune-calendar/__golden__/`;
+
+beforeEach(() => {
+  vi.stubEnv("FORTUNE_CALENDAR_PHASES", "week,year,group");
+  vi.useFakeTimers({ toFake: ["Date"] });
+  const store = createMemoryPurchaseStore([]);
+  usePurchases(store);
+  useStore(store);
+  useSession(SESSION_O);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllEnvs();
+  resetSession();
+});
+
+async function renderAt(moment: string, name: "match-page" | "result-page", locale: string, id: string) {
+  vi.setSystemTime(new Date(moment));
+  return settleRender(name, { locale, id });
+}
+
+// vitest 가 -u 로 돌았는지 본다. 공개 API 가 없어 스냅샷 상태의 갱신 설정("all")을 읽는다.
+function isUpdatingSnapshots(): boolean {
+  const state = expect.getState() as { snapshotState?: { _updateSnapshot?: string } };
+  return state.snapshotState?._updateSnapshot === "all";
+}
+
+// 골든이 없으면 vitest 가 조용히 새로 쓰므로, -u 가 아닐 때는 파일이 있는지 먼저 단언한다.
+async function expectGolden(html: string, path: string) {
+  if (!isUpdatingSnapshots()) expect(existsSync(path), `골든 파일이 없다: ${path}`).toBe(true);
+  await expect(html).toMatchFileSnapshot(path);
+}
+
+describe("한국어가 아닌 궁합·결과 페이지", () => {
+  it("TC-fortune-calendar-050 한국어가 아닌 궁합·결과 페이지는 단계를 열어도 이 에픽 전 렌더와 같다", async () => {
+    expect(NON_KOREAN_LOCALES.length).toBeGreaterThan(0);
+
+    for (const locale of NON_KOREAN_LOCALES) {
+      const matches = [];
+      const results = [];
+      for (const moment of MOMENTS) {
+        matches.push(await renderAt(moment, "match-page", locale, "m-fc-x"));
+        results.push(await renderAt(moment, "result-page", locale, "r-x"));
+      }
+
+      expect(matches.map((one) => one.thrown), `${locale} 궁합`).toEqual([null, null]);
+      expect(results.map((one) => one.thrown), `${locale} 결과`).toEqual([null, null]);
+
+      const matchHtml = matches.map((one) => one.html);
+      const resultHtml = results.map((one) => one.html);
+      expect(matchHtml[0]?.length, `${locale} 궁합 HTML`).toBeGreaterThan(0);
+      expect(resultHtml[0]?.length, `${locale} 결과 HTML`).toBeGreaterThan(0);
+      for (const html of [...matchHtml, ...resultHtml]) {
+        expect(uxKeysInOrder(html).filter((key) => key.startsWith("ux.fortune_calendar."))).toEqual([]);
+      }
+
+      expect(matchHtml[1], `${locale} 궁합 두 시각`).toBe(matchHtml[0]);
+      expect(resultHtml[1], `${locale} 결과 두 시각`).toBe(resultHtml[0]);
+
+      await expectGolden(matchHtml[0] ?? "", `${GOLDEN_DIR}${locale}.match.html`);
+      await expectGolden(resultHtml[0] ?? "", `${GOLDEN_DIR}${locale}.result.html`);
+    }
+  });
+});
