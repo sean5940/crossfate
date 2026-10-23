@@ -1,8 +1,10 @@
 import "server-only";
 
 /**
- * 기존 결과·궁합 계산에서 사람 입력을 읽는 포트의 스텁이다 (ADR-0005 6절 `person-source.ts`). TASK-1 이 채운다.
+ * 기존 결과·궁합 저장소에서 사람 입력을 읽는 포트다 (ADR-0005 6절 `person-source.ts`).
  * 테스트가 `vi.mock` 으로 바꿔 끼우는 지점이다.
+ * `person`·`pair` 는 저장된 결과를 읽어 일간과 생년월일을 낸다. `subAxes` 는 아직 채우지 않고 null 을 돌려준다.
+ * 개인 소축 값(-2~+2 평균)을 0~100 으로 옮기는 식이 ADR 에 없어 정해질 때까지 유보한다. 식이 정해지면 TASK-11 이 채운다.
  *
  * Source 배치 확인(impl 문서 N절 행 1·2):
  *   - 일간은 `SajuRaw.dayStem` (한글 한 글자 문자열) 이다 (`packages/engines/src/saju/index.ts:53,104,110`). 일주는 `standardCivil` 날짜로 세우고 자시 이월이 없다.
@@ -10,6 +12,9 @@ import "server-only";
  *   - 소축 한 칸의 값은 `AxisVerdict.average` (체계 점수 평균, -2~+2 실수) 이고 0~100 이 아니다. 0~100 으로 옮기는 식은 미정이다 (impl 문서 미결 사안 3).
  */
 
+import { COMPUTE_ALL_REFERENCE_NOW_ISO, computeSaju } from "@crossfate/engines";
+import { getMatch, getReading } from "@/lib/store";
+import type { StoredReading } from "@/lib/db/types";
 import type { BirthDate, Stem } from "./calendar-math";
 
 export interface FortunePerson {
@@ -33,10 +38,32 @@ export interface PersonSource {
   subAxes(resultId: string): Promise<SubAxisValues | null>;
 }
 
+const STEM_NAMES = ["갑", "을", "병", "정", "무", "기", "경", "신", "임", "계"];
+
+/** 일간은 기존 사주 계산을 그대로 따른다. 기준 시각은 일간에 쓰이지 않아도 현재 시각을 읽지 않게 고정 값을 넘긴다 */
+function toPerson(reading: StoredReading): FortunePerson {
+  const [year = 0, month = 1, day = 1] = reading.input.date.split("-").map(Number);
+  const dayStem = computeSaju(reading.input, new Date(COMPUTE_ALL_REFERENCE_NOW_ISO)).raw.dayStem;
+  const dayMaster = STEM_NAMES.indexOf(dayStem);
+  // 엔진 반환형이 string 이라 타입으로는 못 막는다. 모르는 글자를 갑으로 읽어 엉뚱한 운세를 내지 않게 여기서 멈춘다
+  if (dayMaster < 0) throw new Error(`알 수 없는 일간: ${dayStem}`);
+  return { birth: { year, month, day }, dayMaster: dayMaster as Stem };
+}
+
+async function readPerson(resultId: string): Promise<FortunePerson | null> {
+  const reading = await getReading(resultId);
+  return reading ? toPerson(reading) : null;
+}
+
 export function getPersonSource(): PersonSource {
   return {
-    person: async (_resultId) => null,
-    pair: async (_matchId) => null,
+    person: readPerson,
+    pair: async (matchId) => {
+      const match = await getMatch(matchId);
+      if (!match) return null;
+      const [a, b] = await Promise.all([readPerson(match.a), readPerson(match.b)]);
+      return a && b ? { a, b } : null;
+    },
     subAxes: async (_resultId) => null,
   };
 }
