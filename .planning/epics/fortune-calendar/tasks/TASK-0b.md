@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-10-23
 last-reviewed: 2026-10-23
-status: todo
+status: done
 epic-key: fortune-calendar
 task-id: TASK-0b
 deps: [TASK-0a, TASK-0d]
@@ -20,6 +20,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-fortune-calendar-TASK-0b-3240dad868c5
 ---
 
 # TASK-0b: 테스트 계획의 자동 TC 83개를 인수 테스트로 쓰고 스텁 대상으로 assertion 실패를 확인한다

@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-10-23
 last-reviewed: 2026-10-23
-status: todo
+status: in_progress
 epic-key: fortune-calendar
 task-id: TASK-11
 deps: [TASK-0m, TASK-1]

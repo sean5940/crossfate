@@ -1,11 +1,11 @@
 ---
 doc-type: product-ref
 product-project: crossfate
-product-commit: 09ac84e76110cbab5d006ec052513f905d22c4b2
-approval: INDEX-fortune-calendar@e936b5351a8af2019010ff0ce89bb5afa64f35b3
-approved-at: 2026-10-23T11:09:48+09:00
+product-commit: d8fd0694ae368271072df4b36add0c00c00ea7e4
+approval: INDEX-fortune-calendar@33ba335440269772d7be99e4cfeaf272812e5a29
+approved-at: 2026-10-23T19:02:08+09:00
 ---
 
 # fortune-calendar Product 참조
 
-이 에픽의 brief.md·tasks·context 스냅샷이 어느 Product 커밋에서 왔는지 가리킨다. 사람이 별도 터미널에서 실행한 sdlc approve 가 S4a INDEX 승인 때 쓰고 같은 커밋에 담는다. 손으로 고치지 않는다.
+이 에픽의 brief.md·tasks·context 스냅샷이 어느 Product 커밋에서 왔는지 가리킨다. sdlc approve 승인 경로(터미널·채팅·자동)가 S4a INDEX 승인 때 쓰고 같은 커밋에 담는다. 손으로 고치지 않는다.

@@ -19,16 +19,16 @@ superseded-by: null
 
 # TASK-0a 맥락: 승인된 설계(ADR-0005·0006·0007·0008)의 결정·공개 API 시그니처·CI 체크 원문
 
-S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 승인된 S3 묶음의 ADR 네 개에서 결정 절(2절)과 공개 API 시그니처 절(6절), ADR-0008 의 CI 체크 절(7절)을 원문 그대로 옮긴 사본이고, S4a 계획 세션이 Source 를 읽어 본 것과 TASK-0a 가 확인할 목록을 덧붙인다. TASK-0a 와 모든 구현 task(TASK-1~17)가 이 파일을 설계 정본의 사본으로 읽는다. 원문과 이 사본이 다르면 원문(Product)이 이긴다. ADR 이 인용하는 ADR-0001~0004 는 open-to-unlock 의 설계이고 그 사본은 `.planning/epics/open-to-unlock/context/TASK-0a.md` 에 있다.
+S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 승인된 S3 묶음의 ADR 네 개에서 결정 절(2절)과 공개 API 시그니처 절(6절), ADR-0008 의 CI 체크 절(7절)을 원문 그대로 옮긴 사본이고, S4a 계획 세션이 Source 를 읽어 본 것과 TASK-0a 가 확인할 목록을 덧붙인다. TASK-0a 와 모든 구현 task(TASK-1~17), QA task TASK-18 이 이 파일을 설계 정본의 사본으로 읽는다. 원문과 이 사본이 다르면 원문(Product)이 이긴다. ADR 이 인용하는 ADR-0001~0004 는 open-to-unlock 의 설계이고 그 사본은 `.planning/epics/open-to-unlock/context/TASK-0a.md` 에 있다.
 
 ## 1. 출처
 
 | Product 경로 | 입력 사본 sha256 | brief.md 승인 blob |
 |---|---|---|
 | decisions/adr/0005-kst-period-and-deterministic-content.md | a52223ce9c39587538113ee21b7197c0698e5600fef65dd7c6eb2430e4665adb | a20dd60c6847b43a0cffe9e42d5966325610d7dc |
-| decisions/adr/0006-period-products-and-open-step.md | 05e5e8864222dd97b2957cc295cb6afaff2e021ada9750a42de37322edff79ab | f55350ea68a8abc1f9b8b3b60455e8472a679ae2 |
+| decisions/adr/0006-period-products-and-open-step.md | 89b69e621f9791d9b6b8e0031d312cbaaea25b94ce8f0d072ccbbffe4b07e31b | d7e7864bfc97521cef1953d8fbd59f3f7adcfdfe |
 | decisions/adr/0007-work-group.md | e21f96239983a1b9b88af36e92cc4f8b2c1e0b18162ad046453e0221a8e3bf1d | 7d6571dab7e35b6bb40a719795ac8ac7c3c874e9 |
-| decisions/adr/0008-weekly-views-and-deployment.md | 8e4263bf17ebb0d37762bc8949c8be7e8bac073d744aa0068b8e8c2cf8e76961 | 5e9608f4cab7e5158706115aeddcbc85d7db5034 |
+| decisions/adr/0008-weekly-views-and-deployment.md | e5e6ae414d41dc5505cf9ac6a92210b9253c1d00cec26b0e0a187d435dc64867 | 498bfbe9685fca2949fa1941dd61b96fae83fe43 |
 
 ## 2. 결정 원문
 
@@ -77,6 +77,8 @@ S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 승인된 S3 
 - 기간 키. `week-deep` 은 `WeekKey`, 나머지는 `'YYYY'` 다(ADR-0005). 결제 시작은 결제 버튼을 눌러 서버의 결제 시작 처리(기존 `unlockReport` 서버 액션이 부르는 `startPeriodPurchase`)가 요청을 받은 때이고, 그 서버 시각으로 `periodKeyOf(product, startedAt)` 을 구해 결제 확인 전 구매 행(`settled = 0`)에 쓴다. 행 쓰기는 `createPendingPeriodPurchase` 한 번이다. 같은 기간 키에 환불 안 된 행이 없으면 새 행을 넣고(`created`), 결제 확인 전 행이 있으면 새 행 없이 그 행을 그대로 돌려주며(`reused`, 결제 창을 닫고 다시 누른 경우), 결제 확인 행이 있으면 `already_bought` 다. D1 구현은 `insert … on conflict (product_id, target_id, coalesce(period_key, ''), coalesce(viewer_result_id, '')) where period_key is null or refunded_at is null do nothing` 뒤 같은 조건으로 그 행을 한 번 읽는다. `reused` 면 그 행의 id 가 결제 대행사 주문 id 그대로라 같은 주문 id 로 결제 요청을 다시 낸다. 결제 확인(기존 `confirmPayment` 가 부르는 `confirmPeriodPayment`)은 그 행의 `settled`·`paid_at`·결제 키만 바꾸고 기간 키를 다시 구하지 않는다. 그래서 2026-10-18 23:59:30 KST 에 시작해 2026-10-19 00:00:30 KST 에 확인된 구매의 기간은 `2026-10-12` 다(AC-fortune-calendar-047). 클라이언트가 보낸 기간 값은 받지 않는다. 사지 않은 지난 기간을 파는 길이 생기지 않는다(PRD 5절).
   - 화면을 띄워 둔 채 경계를 넘겨 누르면 결제 화면 대상 줄(렌더 시각의 기간)과 산 기간이 어긋난다. Q-fortune-calendar-38 답대로 결제 화면에는 알리는 표시를 두지 않고 결제 복귀가 산 기간을 고른 상세 자리와 결제 확인 문구로 보인다(아래 결제 복귀). PRD 의 "결제를 시작한 시각" 을 글자대로 따르고 클라이언트 시각을 믿지 않으려고 화면을 연 때가 아니라 누른 때를 골랐다(4절 A).
 - 결제 시작 거절. 같은 상품·대상·기간(·멤버)에 결제 확인되고 환불되지 않은 구매가 있으면 `already_bought` 로 결제 요청을 내지 않는다(REQ-fortune-calendar-006 의 버튼 숨김 뒤 남은 직접 요청). 그룹 상세는 그룹 행이 없으면(만든 사람이 지웠거나 멤버가 0명이 되어 지워짐, REQ-fortune-calendar-029·065) `not_found`, 요청한 브라우저의 소유 쿠키로 그 그룹의 지금 멤버를 찾지 못하면 `forbidden`, 지금 멤버가 한 명뿐이면 `solo_group` 이다(REQ-fortune-calendar-059 의 버튼 숨김 뒤 남은 직접 요청, ADR-0007). 한국어가 아닌 로캘이면 `not_korean`(REQ-fortune-calendar-041), 그 상품 단계가 운영에 열리지 않았으면 `not_released`(ADR-0008)다.
+  - 판정 차례(Q-fortune-calendar-56 답대로 그대로 둠). `startPeriodPurchase` 는 `invalid_input`(상품 id·대상 id 꼴) → `not_korean` → `not_released`(`isPhaseReleased(phaseOf(product))`) → 그룹 상세면 `not_found`·`forbidden`·`solo_group` → `createPendingPeriodPurchase`(`already_bought`·`store_failed`) → 결제 요청 차례로 보고 앞에서 걸리면 뒤를 보지 않는다. 그래서 단계 표지가 닫혀 있으면 대상이 있어도 `not_released` 이고 저장소에 쓰지 않는다.
+  - 대상 존재. 이번 주 상세의 궁합과 올해 상세의 결과가 있는지는 `startPeriodPurchase` 가 보지 않는다. 기존 `unlockReport` 서버 액션이 match-deep·luck-deep 결제 시작에서 하던 대상 확인을 세 상품에도 먼저 하고, 대상이 없으면 이 함수를 부르지 않고 기존 오류 길로 돌려보낸다. 그룹 상세만 그룹 행·멤버 판정이 결제 시작 규칙(REQ-fortune-calendar-059·065)에 들어 있어 이 함수가 `GroupStore` 로 본다. 그래서 이 함수를 바로 부르는 시험은 단계 표지를 연 채(ADR-0008 N절의 `release.ts` 대체나 환경 값) 있는 궁합·결과로 불러야 `started` 를 받는다. 없는 대상 id 로 부르면 `started` 가 나올 수 있지만 그것은 서버 액션을 거치지 않은 시험만의 길이고 판정 근거로 쓰지 않는다.
 - 같은 기간의 구매가 둘(PRD N절, Q-fortune-calendar-39·55): Q-fortune-calendar-55 답의 유일 색인 때문에 같은 기간 키에 환불 안 된 구매 행은 둘이 될 수 없다. 두 사람이 거의 같은 때 시작하면 뒤에 시작한 쪽이 앞 사람의 결제 확인 전 행을 `reused` 로 받아 두 결제 창이 같은 주문 id 를 쓴다. 결제 확인은 먼저 온 쪽 하나만 된다. `confirmPayment` 는 세 상품이면 결제 대행사 승인을 부르기 전에 `findById(주문 id)` 로 행을 읽고, 이미 `settled = 1` 이면 승인을 부르지 않고 `already_settled` 로 끝내 기존 결제 실패 길로 돌려보낸다. 승인하지 않은 결제는 결제 대행사에서 청구되지 않는다. 두 확인이 그 읽기를 함께 지나도 결제 대행사가 한 주문 id 를 한 번만 승인하므로(N절 TASK-0a 확인 항목) 두 번째 승인은 실패한다. 그래서 Q-fortune-calendar-39 가 다룬 "결제가 두 건 확인되는" 경우는 이 저장 방식에서 생기지 않는다. Q-fortune-calendar-39 답은 환불 규칙으로 그대로 둔다. 운영자가 그런 두 번째 청구를 알게 되어도 먼저 찾아 돌려주지 않고 구매자 문의를 기다리며, 결제 확인 때의 자동 취소를 두지 않는다(4절 E). 화면 표시는 구매 하나가 있는 것과 같다(UXDR-0006 N절).
 - 고르기 규칙(`findPeriodPurchase`): 같은 상품·대상·기간(·멤버)의 행 가운데 (1) 결제 확인·환불 안 됨·열람 시각 있음인 행이 있으면 열람 시각이 가장 이른 행, (2) 없으면 결제 확인·환불 안 됨인 행 가운데 `paid_at` 이 가장 이른 행, (3) 없으면 null 이다. 결제 확인 전 행과 환불된 행(열람 시각이 있어도)만 있으면 null 이라 사지 않은 표시다(AC-fortune-calendar-004·006·072). 유일 색인 아래에서 (1)·(2) 에 드는 행은 많아야 하나라 규칙은 그 행을 고르는 것과 같다. 규칙을 그대로 두는 것은 메모리·파일 구현이 같은 판정을 내게 하려는 것이다.
 - 상세 자리 판정(`getPeriodDeepView`, 이번 주·올해 상세). ADR-0001 의 `getReportView` 와 같은 세 갈래를 낸다. `not_bought` 는 담긴 것 항목 이름만, `pre_open` 은 목차만 담고 본문 칸이 없다(환불 처리 중인 행도 `pre_open` 이고 그때 열면 409 다, ADR-0001 2절과 같다). `opened` 만 본문을 담는다. 본문을 만드는 함수(ADR-0005 의 `weeklyDeepSections`·`yearDeepSections`)는 `deep-content.ts` 의 `loadPeriodDeepBody` 하나로만 부르고 그 함수를 부르는 곳은 `period-deep-view.ts`·`open-period-deep.ts` 둘뿐이다. 그룹 상세 본문의 길은 ADR-0007 이 같은 방식으로 `deep-content.ts` 의 `loadGroupDeepBody` 하나로 모은다.
@@ -335,7 +337,7 @@ apps/web/server/purchases/purchase-store.ts   // ADR-0001 의 모듈에 더한�
   interface PurchaseStore {
     createPendingPeriodPurchase(input: PendingPeriodPurchase): Promise<CreatePendingPeriodPurchaseResult>   // 같은 기간 키에 환불 안 된 행이 없을 때만 settled = 0 행을 넣는다(2절 결제 시작). id 는 결제 대행사 주문 id 로 쓴다. startedAt 은 기존 행 생성 시각 칸이 있으면 그 칸에 쓴다. reused 는 그 행을 바꾸지 않는다. 메모리·파일 구현도 유일 색인과 같은 판정을 낸다
     settlePeriodPurchase(input: { purchaseId: string; paymentKey: string; paidAt: Date }): Promise<{ settled: boolean }>   // settled = 0 인 행만 settled = 1·paid_at·결제 키. period_key 를 바꾸지 않는다. 이미 1 이면 settled false
-    findPeriodPurchase(query: PeriodPurchaseQuery): Promise<PurchaseRecord | null>   // 2절 고르기 규칙. 결제 확인 전 행은 돌려주지 않는다
+    findPeriodPurchase(query: PeriodPurchaseQuery): Promise<PurchaseRecord | null>   // 2절 고르기 규칙. 결제 확인 전 행은 돌려주지 않는다(D1·파일·메모리 모두 null). 결제 확인 전 행은 createPendingPeriodPurchase 가 돌려준 purchase 나 기존 findById 로 읽는다(Q-fortune-calendar-56)
     listPeriodPurchases(query: Omit<PeriodPurchaseQuery, 'periodKey'>): Promise<PurchaseRecord[]>   // 기간 상관없이 그 대상(·멤버)의 모든 행(결제 확인 전·환불됨 포함). 정렬은 periodKey 내림차순, 같은 기간은 paid_at 오름차순
     listGroupDeepPurchases(groupId: string): Promise<PurchaseRecord[]>   // 그 그룹 id 의 group-deep 행 전부. ADR-0007 의 지우기·나가기가 쓴다
     getDeepSnapshot(purchaseId: string): Promise<string | null>
@@ -367,6 +369,7 @@ apps/web/server/fortune-calendar/start-purchase.ts
   export type StartPeriodPurchaseResult = { status: 'started'; purchaseId: string; periodKey: string; checkout: CheckoutRequest } | { status: 'error'; code: StartPeriodPurchaseErrorCode }
   export interface StartPeriodPurchaseDeps { store: PurchaseStore; clock: Clock; owners: OwnershipReader; payments: PaymentRequester; groups: GroupStore }
   export function startPeriodPurchase(input: { product: PeriodProduct; subjectId: string; locale: string }, cookieHeader: string | null, deps?: StartPeriodPurchaseDeps): Promise<StartPeriodPurchaseResult>
+    // 판정 차례는 2절: invalid_input → not_korean → not_released → (group-deep) not_found·forbidden·solo_group → createPendingPeriodPurchase. week-deep·year-deep 대상(궁합·결과)이 있는지는 보지 않는다. 부르는 쪽(unlockReport)이 먼저 본다(Q-fortune-calendar-56)
     // periodKey = periodKeyOf(product, deps.clock.now()). group-deep 의 viewerResultId 는 소유 쿠키의 결과 가운데 그 그룹 지금 멤버(ADR-0007 resolveViewer). 결제 요청은 createPendingPeriodPurchase 가 created·reused 일 때 그 행 id 를 주문 id 로 한 번. already_bought 면 결제 요청 없이 already_bought. 기존 unlockReport 가 productId 가 세 상품이면 이 함수를 부른다
   export type PeriodPaymentPrecheck = { status: 'approvable'; purchase: PurchaseRecord } | { status: 'already_settled'; purchase: PurchaseRecord } | { status: 'error'; code: 'not_found' | 'store_failed' }
   export function precheckPeriodPayment(input: { purchaseId: string }, deps?: { store: PurchaseStore }): Promise<PeriodPaymentPrecheck>
@@ -874,7 +877,7 @@ NFR 과의 관계: 두 job 의 `checks:` 줄은 ADR-0003 의 것이고 이 에�
 이 에픽이 지킬 전제:
 
 - workflow 가 epic root 에 있어야 한다. PR 의 workflow 는 그 PR 의 가지에 있는 `.github/workflows/ci.yml` 로 돈다. `epic/fortune-calendar` 를 open-to-unlock epic root 가 main 에 머지되기 전의 main 에서 따면 그 파일이 없어 체크가 하나도 서지 않고 task 검증이 `ci_red` 로 막는다(pipeline 「CI 필수 체크」 GCIF). S4a 는 epic root 를 open-to-unlock 머지 뒤의 main 에서 따거나 TASK-0a 에서 main 을 epic root 에 먼저 머지하고 두 job 이 `epic/fortune-calendar` PR 에서 도는지 본다.
-- 단계 표지 `FORTUNE_CALENDAR_PHASES` 는 두 job 의 환경에 넣지 않는다. 값이 없으면 어느 단계도 열리지 않으므로 단계가 열린 동작을 보는 테스트는 `release.ts` 를 `vi.mock` 으로 바꾸거나 테스트 안에서 값을 정하고 되돌린다(N절). 빌드 결과물은 단계 값에 기대지 않는다(N절).
+- 단계 표지 `FORTUNE_CALENDAR_PHASES` 는 두 job 의 환경에 넣지 않는다. 값이 없으면 어느 단계도 열리지 않으므로 단계가 열린 동작을 보는 테스트는 `release.ts` 를 `vi.mock` 으로 바꾸거나 테스트 안에서 값을 정하고 되돌린다(N절). Q-fortune-calendar-56 답대로 결제 시작이 `started` 를 내기를 보는 TC 도 전제에서 그 단계를 이 꼴로 연다. job 환경에 값을 넣어 열면 닫힌 단계의 `not_released` 를 보는 TC 가 CI 에서만 깨진다. 빌드 결과물은 단계 값에 기대지 않는다(N절).
 - `TZ` 는 job 환경에 넣지 않는다. GitHub 호스트 실행기의 기본 UTC 로 돌고 로컬 게이트는 운영자 터미널의 KST 로 돌아서, 주·해 경계가 실행기 시간대에 기대는 코드(ADR-0005 은 KST 를 `getNow()` 와 고정 오프셋으로 셈한다)는 둘 가운데 한쪽에서 깨진다. 한쪽만 red 면 시간대 의존으로 보고 코드를 고친다. 테스트가 `TZ` 를 정하지 않는다.
 - 이관 0006 은 CI 에서 어느 D1 에도 적용하지 않는다. 운영 적용은 2절 배포 순서 1 의 운영자 몫이다. 이관 SQL 을 읽는 저장소 시험을 두면 비인수 단위 테스트로 CIC-0001 의 2에서 돈다. 이관 SQL 만 보는 별도 job 은 로컬 게이트에 없어 두지 않는다.
 - `purchases` 다시 만들기(Q-fortune-calendar-55 답대로, 2절 이관)를 지키는 시험은 필수 체크에서 돌아야 한다. 3절 리스크 표의 저장소 시험(0001~0005 를 적용한 시험 DB 와 0006 적용 뒤의 `pragma table_info(purchases)`·`purchases` 색인·트리거 목록 견주기)과 luck-deep·match-deep 행의 유일성이 그대로인지 보는 시험은 `acceptance` 디렉터리 밖에 둬 CIC-0001 의 2에서 돌게 한다. 인수 경로에 두면 비필수 CIC-0002 에서만 돌아 옛 칸 정의를 잘못 옮긴 이관이 머지를 막지 못한다.
@@ -914,6 +917,9 @@ ADR 네 개의 N절이 "S4a TASK-0a 가 확인해 이 절에 적는다" 고 맡�
 | 23 | 기존 `confirmPayment` 가 부르는 결제 대행사 승인 호출의 함수·모듈과 시험에서 바꿔 끼울 자리 | ADR-0006 6절 `confirmPayment` 주석, 테스트 계획 N절 4 | TASK-0d, TASK-7, TC-fortune-calendar-017 |
 | 24 | 다른 표가 `purchases` 를 외래 키로 가리키는지, D1 이 이관 파일 하나를 한 트랜잭션으로 적용하는지(중간 실패 때 옛 표가 남는지) | ADR-0008 2절 이관·N절 | TASK-0a 이관 |
 | 25 | 파일 구매 저장소(`server/purchases/file-purchase-store.ts`)의 `store.json` 키 꼴과, 세 상품 행을 기간·멤버마다 담을 키 | ADR-0006 6절 `createPendingPeriodPurchase` 주석 | TASK-3 |
+| 26 | 기존 `unlockReport` 가 대상(궁합·결과)이 있는지 볼 때 읽는 저장과 시험에서 그 저장에 `m-fc-x`·`r-x` 를 seed 할 자리 | ADR-0006 2절 대상 존재(Q-fortune-calendar-56), 테스트 계획 1절 결제 시작 전제·N절 4 | TASK-18, TASK-7 |
+
+S4a 다시 돌기(2026-10-23 둘째) 메모: TASK-0a 는 행 1~25 를 확인하고 끝났다(done). 행 22 는 저장소 안 근거가 없어 "미확인" 으로 남았고 사람이 포트원 연동 문서 구절이나 시험 결제 기록으로 닫는다(TASK-3 3절). 행 26 은 Q-fortune-calendar-56 답으로 테스트 계획 N절 4 에 새로 든 항목이라 TASK-0a 가 보지 않았다. TASK-18 이 Source 에서 찾아 그 PR 본문에 적고, 찾기 전까지는 테스트 계획 N절 4 대로 open-to-unlock 인수 시험이 match-deep·luck-deep 대상을 넣는 길을 쓴다.
 
 ## 6. 계획 세션이 본 Source(2026-10-23, `epic/fortune-calendar` 의 4c52d73)
 

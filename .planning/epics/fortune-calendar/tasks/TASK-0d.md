@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-10-23
 last-reviewed: 2026-10-23
-status: todo
+status: done
 epic-key: fortune-calendar
 task-id: TASK-0d
 deps: [TASK-0a]
@@ -18,6 +18,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-fortune-calendar-TASK-0d-42e7d1e46337
 ---
 
 # TASK-0d: 인수 테스트가 함께 쓸 픽스처·모듈 대체·실행 환경 확인을 QA 경로 안에 둔다
@@ -62,3 +63,9 @@ superseded-by: null
 
 - nextjs 스택에서는 테스트 실행 환경 파일(`dart_test.yaml`·`flutter_test_config.dart`)에 해당하는 공유 설정을 두지 않는다. 테스트 계획이 환경을 파일 머리 주석·`vi.mock`·모듈 대체로 정했기 때문이다. 대신 그 환경이 이 저장소에서 실제로 서는지와 공통 픽스처를 이 task 가 맡는다.
 - 테스트 계획 1절 짝 픽스처의 생년월일 식(1990-01-01 + 41i 일 등)은 KST 날짜 산술로 만들고 `Date` 의 지역 시간 메서드를 쓰지 않는다. CI 실행기(UTC)와 로컬 게이트(KST)에서 같은 값이어야 한다(테스트 계획 4절 시간대).
+
+### blocked 사유 (2026-10-23)
+
+멈춘 이유: PR 이 이 task 역할의 소유 범위 밖이나 다른 역할 소유 경로를 바꿨다(또는 세션이 메인 체크아웃·상태를 바꿨다) (`scope_violation`)
+재개 조건: 범위 밖 변경을 PR 에서 빼거나 소유 역할의 task 로 옮긴 뒤 todo 로 되돌린다
+근거: PR #124 · head 11c51ab · scope: {"git_only": [], "own": [".planning/epics/fortune-calendar/impl/TASK-0d.md"], "partial": false, "paths": 122, "role": "qa", "violations": [{"kind": "outside_owned", "path": ".planning/epics/fortune-calendar/impl/TASK-0a.md", "repo": "source"}, {"kind": "outside_owned", "path": "apps/web/app/[locale]/group/[id]/join/loading.tsx", "repo": "source"}, {"kind": "outside_owned", "path": "apps/web/app/[l… · 검증: sdlc_task_verify (2026-10-23)
