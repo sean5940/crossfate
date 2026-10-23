@@ -209,7 +209,7 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
 | 1 | 이 batch 에 매핑된 V 없음(V1 은 B6 에서 인수 시험 통과). 선행 조각 전이표·화면 매핑을 unit 두 파일로 확인, 래퍼 green | skip: 이 worktree 에 graph.json 이 없고 MCP 가 막힘. 대신 Grep 으로 `./ux-key`·`./period-open-state` 를 부르는 컴포넌트 0곳(스텁이 시그니처를 그대로 두었고 export 이름·타입 변경 없음, 추가는 `fcKeyAttr` 하나) | 성공 응답의 `loading` 가드를 지우자 `period-open-state.test.ts` 의 "idle 상태에 늦게 온 성공 응답은 무시한다"가 `expected { phase: 'opened' } to be { phase: 'idle' }` 로 실패(GATE_VERIFY_RESULT=red). 되돌린 뒤 green | 테스트: ux-key.test.ts ← 매핑 선행 조각 — 케이스 4개 / 단위 변환 0·판정 순서 0·화면 동작 4 (Key 문자열·상품별 화면 번호·고지 요소 분기)<br>테스트: period-open-state.test.ts ← V1 선행 조각 — 케이스 7개(it.each 3칸 포함) / 판정 순서 7<br>테스트 이름: 제목 11개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 11개 = 케이스 11개, 모두 V·결함 종류 대응<br>주석 문체: 직역·의인화·자리 0건 |
-| 2 | | | | |
+| 2 | V2 충족 · unit apps/web/components/fortune-calendar/__tests__/messages.test.ts (재조정: 매핑 표의 unit 그대로, 변경 없음). 래퍼 green | skip: 이 worktree 에 graph.json 이 없고 MCP 가 막힘. 대신 Grep 으로 messages.ts 의 export 를 본 결과 `PeriodDeepMessages`·`PreOpenMessages`·`NotBoughtMessages`·`periodCheckoutMessagesKo` 시그니처 불변, 추가는 `WEEK_DEEP_TITLES_KO`·`LOTTO_NOTE_KO` 둘뿐(import 하는 컴포넌트 9곳은 모두 import type 이라 영향 없음) | `pastItem` 의 `formatMonthDayKo(key)` 를 `key` 로 바꾸자 "지난 주 항목은 월이 한 자리든 두 자리든 날짜 뒤에 주가 붙는다"가 `expected '2026-10-05 주' to be '10월 5일 주'` 로 실패(GATE_VERIFY_RESULT=red). 되돌린 뒤 green(tree 해시가 첫 green 과 같음) | 테스트: messages.test.ts ← V2 — 케이스 11개 / 경계값 0·단위 변환 3·판정 순서 0·null 빈값 0·화면 동작 0 (나머지 8개는 표의 문구를 글자 대조하는 값 대조라 다섯 종류 밖이나 V2 가 요구함)<br>테스트 이름: 제목 11개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 11개 = 케이스 11개, 모두 V2 대응. 단위 변환(날짜 -> M월 D일) 케이스는 월 한 자리·두 자리·연도 포함<br>주석 문체: 직역·의인화·자리 0건 |
 | 3 | | | | |
 | 4 | | | | |
 | 5 | | | | |
