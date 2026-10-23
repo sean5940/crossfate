@@ -1,6 +1,6 @@
 /**
  * 일진·세운·십신 무리·개인 수 계산이다 (ADR-0005 6절 `calendar-math.ts`).
- * 일진·세운·십신은 채웠고 개인 수 함수는 아직 스텁이다. 스텁 함수는 반환 타입의 기본값만 돌려주고 throw 하지 않는다.
+ * 마스터 수(11·22)는 두지 않는다. 개인 수는 모두 한 자리(1~9)까지 줄인다.
  * Source 배치 확인(impl 문서 N절 행 1): 기존 일주 식이 ADR 식과 같다. 일주는 `pillarFromIndex(julianDayNumber(y,m,d) + 49)` 이고
  * 순번은 `((n % 60) + 60) % 60`, 천간은 `i % 10`, 지지는 `i % 12` 다. 근거는 `packages/engines/src/saju/ganzhi.ts:58-69`·`julian.ts:80-93`.
  * `@crossfate/engines` 루트는 `dayPillar`·`STEMS` 를 값으로 내보내지 않는다. 열네 날 대조는 `day-pillar-crosscheck.test.ts` 가 맡는다.
@@ -100,8 +100,17 @@ const TEN_GODS_BY_GROUP: Record<TenGodGroup, readonly [TenGod, TenGod]> = {
 };
 
 /** 1~9 */
-export function reduceDigits(_n: number): number {
-  return 0;
+export function reduceDigits(n: number): number {
+  if (!Number.isInteger(n) || n < 1) throw new RangeError(`1 이상의 정수여야 한다: ${n}`);
+  let current = n;
+  while (current > 9) current = digitSum(current);
+  return current;
+}
+
+function digitSum(n: number): number {
+  return String(n)
+    .split("")
+    .reduce((sum, digit) => sum + Number(digit), 0);
 }
 
 /** 양력 */
@@ -111,15 +120,20 @@ export interface BirthDate {
   day: number;
 }
 
-export function personalYearNumber(_birth: BirthDate, _year: number): number {
-  return 0;
+/** reduce(생월 자릿수 합 + 생일 자릿수 합 + 해 자릿수 합) */
+export function personalYearNumber(birth: BirthDate, year: number): number {
+  return reduceDigits(digitSum(birth.month) + digitSum(birth.day) + digitSum(year));
 }
 
-export function personalWeekNumber(_birth: BirthDate, _week: WeekKey): number {
-  return 0;
+/** 그 주 월요일의 KST 연도를 개인년으로 쓰고 그해 1월 1일부터 7일씩 센 주 순번을 더한다 */
+export function personalWeekNumber(birth: BirthDate, week: WeekKey): number {
+  const [year = 0, month = 1, day = 1] = week.split("-").map(Number);
+  const dayOfYear = (Date.UTC(year, month - 1, day) - Date.UTC(year, 0, 1)) / 86_400_000 + 1;
+  const weekOfYear = Math.floor((dayOfYear - 1) / 7) + 1;
+  return reduceDigits(personalYearNumber(birth, year) + weekOfYear);
 }
 
 /** reduce(PY + month) */
-export function personalMonthNumber(_birth: BirthDate, _year: number, _month: number): number {
-  return 0;
+export function personalMonthNumber(birth: BirthDate, year: number, month: number): number {
+  return reduceDigits(personalYearNumber(birth, year) + month);
 }
