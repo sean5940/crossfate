@@ -12,6 +12,8 @@ import type { ReactElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { PeriodDeepArea } from "@/components/fortune-calendar/PeriodDeepArea";
+import { YearMatchLine } from "@/components/fortune-calendar/YearMatchLine";
+import { Paywall } from "@/components/Paywall";
 import * as matchWeekView from "@/server/fortune-calendar/match-week-view";
 import * as nowSource from "@/server/fortune-calendar/now-source";
 
@@ -107,6 +109,21 @@ function findAll(node: unknown, type: unknown, found: ReactElement[] = []): Reac
   return found;
 }
 
+/** type 요소 바로 다음에 오는 형제를 찾는다. 자식 배열 안에서 이웃한 것만 본다. */
+function siblingAfter(node: unknown, type: unknown): unknown {
+  if (Array.isArray(node)) {
+    const at = node.findIndex((child) => isValidElement(child) && child.type === type);
+    if (at >= 0) return node[at + 1];
+    for (const child of node) {
+      const found = siblingAfter(child, type);
+      if (found !== undefined) return found;
+    }
+  } else if (isValidElement(node)) {
+    return siblingAfter((node.props as { children?: unknown }).children, type);
+  }
+  return undefined;
+}
+
 describe("궁합 페이지 이번 주 자리 게이트", () => {
   it("한국어가 아닌 로캘에서 단계가 열려 있어도 이번 주 뷰와 기준 시각을 부르지 않는다", async () => {
     await prepareStores({});
@@ -155,5 +172,19 @@ describe("궁합 페이지 이번 주 자리 게이트", () => {
     );
     expect(areas).toHaveLength(2);
     expect(functionProps).toEqual([]);
+  });
+
+  it("구매 전 화면에서 그해 궁합 문장 바로 다음 형제는 결제 안내다", async () => {
+    await prepareStores({});
+    const element = await renderPage("ko");
+    const next = siblingAfter(element, YearMatchLine);
+    expect(findAll(element, YearMatchLine)).toHaveLength(1);
+    expect(isValidElement(next) ? next.type : next).toBe(Paywall);
+  });
+
+  it("이번 주 단계가 닫혀 있으면 구매 전 화면에 그해 궁합 문장이 없다", async () => {
+    await prepareStores({ released: false });
+    const element = await renderPage("ko");
+    expect(findAll(element, YearMatchLine)).toHaveLength(0);
   });
 });

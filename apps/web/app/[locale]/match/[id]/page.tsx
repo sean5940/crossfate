@@ -28,6 +28,7 @@ import { DeleteReading } from "@/components/DeleteReading";
 import { PastPeriodList } from "@/components/fortune-calendar/PastPeriodList";
 import { PeriodDeepArea } from "@/components/fortune-calendar/PeriodDeepArea";
 import { WeekArea } from "@/components/fortune-calendar/WeekArea";
+import { YearMatchLine } from "@/components/fortune-calendar/YearMatchLine";
 import { periodDeepMessagesKo, WEEK_AREA_MESSAGES_KO } from "@/components/fortune-calendar/messages";
 import { getMatchPaidItemsLabels, getOpenStepMessages } from "@/components/open-step/messages";
 import { ReportArea } from "@/components/open-step/ReportArea";
@@ -149,6 +150,10 @@ export default async function MatchPage({ params, searchParams }: Params) {
     );
   }
 
+  // 그해 궁합 문장은 6축 점수가 그려지는(또는 들어올) 구획 바로 앞 형제다. 결제와 상관없이 단계가 열리면 늘 그린다.
+  const yearMatchBlock =
+    weekView !== null ? <YearMatchLine year={weekView.yearMatch.year} line={weekView.yearMatch.line} /> : null;
+
   const header = (
     <>
       <p className="font-display text-xs tracking-[0.35em] text-[var(--color-gold)]/70">
@@ -218,6 +223,7 @@ export default async function MatchPage({ params, searchParams }: Params) {
         {header}
         <LockedMatchHero t={t} />
         <PeopleStrip profile={profile} />
+        {yearMatchBlock}
         <Paywall
           product={products(locale)["match-deep"]}
           targetId={id}
@@ -285,6 +291,8 @@ export default async function MatchPage({ params, searchParams }: Params) {
           </div>
         </section>
       )}
+
+      {yearMatchBlock}
 
       {/* 열기 전·연 뒤 구매는 리포트를 ReportArea 로 그린다. 기존 MatchReportView 는 무료 기간 기록만 남는다. */}
       {/* 이름표는 열기 전에도 넘긴다. 방금 연 구매가 같은 화면에서 궁합 유료 항목을 그리려면 미리 받아야 한다. */}
