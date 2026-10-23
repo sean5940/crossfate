@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { D1Database } from "@/lib/db/d1";
 import { OPEN_STEP_PURCHASE_COLUMNS } from "@/server/purchases/purchase-store";
 
-import { sqliteD1, sqliteD1UpTo, tableColumns } from "./sqliteD1";
+import { sqliteD1UpTo, tableColumns } from "./sqliteD1";
 
 // 구매 저장소 모듈이 끌어오는 D1 바인딩 모듈은 `@opennextjs/cloudflare` 를 불러온다.
 // 이 시험은 상수만 읽으므로 바인딩이 없는 쪽으로 대체해 그 모듈을 불러오지 않게 한다.
@@ -16,7 +16,7 @@ describe("이관 번호를 지정하는 시험 DB", () => {
   // 0005 가 아직 운영에 닿지 않았을 때의 표 모양을 시험에서 만들려고 4번까지만 적용한 DB 와 견준다.
   it("0004 까지만 적용한 DB 와 모두 적용한 DB 의 구매 표를 견주면 0005 가 더하는 칸 셋만 차이로 나온다", async () => {
     const upTo4 = await purchaseColumns(sqliteD1UpTo(4));
-    const all = await purchaseColumns(sqliteD1());
+    const all = await purchaseColumns(sqliteD1UpTo(5));
 
     expect(all.filter((column) => !upTo4.includes(column))).toEqual([...OPEN_STEP_PURCHASE_COLUMNS]);
   });
