@@ -55,8 +55,11 @@ const PURCHASE_COLUMNS =
 export const PERIOD_CONFLICT_CLAUSE =
   "on conflict (product_id, target_id, coalesce(period_key, ''), coalesce(viewer_result_id, '')) where period_key is null or refunded_at is null do nothing";
 
-/** 기간 행 목록의 정렬이다. 기간 키 내림차순, 같은 기간은 `paid_at` 오름차순이다(`comparePeriodRows` 와 같다). */
-const PERIOD_ORDER = "order by period_key desc, julianday(paid_at) asc";
+/**
+ * 기간 행 목록의 정렬이다. 기간 키 내림차순, 같은 기간은 `paid_at` 오름차순이다(`comparePeriodRows` 와 같다).
+ * `paid_at` 까지 같으면 넣은 차례(`rowid`)로 둔다. 메모리·파일 구현의 안정 정렬과 같은 순서가 된다.
+ */
+const PERIOD_ORDER = "order by period_key desc, julianday(paid_at) asc, rowid asc";
 
 /** 상품 칸이 다섯 상품 밖인 행은 `PurchaseRecord.product` 타입을 지킬 수 없어 null 로 읽는다. */
 function toRecord(row: PurchaseRow | null): PurchaseRecord | null {

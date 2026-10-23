@@ -1,5 +1,6 @@
 /**
- * 기간 상품 규칙의 스텁이다 (ADR-0006 6절 `products.ts`). TASK-3 이 채운다.
+ * 기간 상품 규칙이다 (ADR-0006 6절 `products.ts`). 가격·기간 키·로캘·지금 기간 판정은 TASK-3 이 채웠고,
+ * 결제 복귀 표지(`PaidMarker`·`formatPaidMarker`·`parsePaidMarker`)와 `periodReturnPath` 는 TASK-7 이 채울 스텁으로 남아 있다.
  *
  * Source 배치 확인(impl 문서 N절 행 7·10): 결제 복귀 경로는 `/api/payment/return/[locale]/[productId]/[targetId]` 이다
  * (`app/api/payment/return/[locale]/[productId]/[targetId]/route.ts:23-41`). 한국어 코드는 `ko` 이고 한국어 주소는 접두어 없이
