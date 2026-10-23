@@ -49,7 +49,8 @@ export async function getResultYearView(
 
   const picked = query?.year;
   const selected =
-    picked !== undefined && isYearKey(picked) && pastYears.includes(Number(picked))      ? await getPeriodDeepView({ product: "year-deep", subjectId: resultId, periodKey: picked }, resolved)
+    picked !== undefined && isYearKey(picked) && pastYears.includes(Number(picked))
+      ? await getPeriodDeepView({ product: "year-deep", subjectId: resultId, periodKey: picked }, resolved)
       : null;
 
   return {

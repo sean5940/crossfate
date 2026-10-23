@@ -57,7 +57,8 @@ export async function getMatchWeekView(
 
   const picked = query?.week;
   const selected =
-    picked !== undefined && isWeekKey(picked) && pastWeeks.includes(picked)      ? await getPeriodDeepView({ product: "week-deep", subjectId: matchId, periodKey: picked }, deps)
+    picked !== undefined && isWeekKey(picked) && pastWeeks.includes(picked)
+      ? await getPeriodDeepView({ product: "week-deep", subjectId: matchId, periodKey: picked }, deps)
       : null;
 
   return {
