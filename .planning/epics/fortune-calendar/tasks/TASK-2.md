@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-10-23
 last-reviewed: 2026-10-23
-status: todo
+status: done
 epic-key: fortune-calendar
 task-id: TASK-2
 deps: [TASK-0m, TASK-1]
@@ -22,6 +22,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-fortune-calendar-TASK-2-9b8dcfd06b0b
 ---
 
 # TASK-2: 이번 주 한 줄 운세·상세 풀이·데이트 코스·로또 번호와 올해·그해 문장의 사전과 생성 함수를 둔다

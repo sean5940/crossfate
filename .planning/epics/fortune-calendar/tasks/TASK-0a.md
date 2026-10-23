@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-10-23
 last-reviewed: 2026-10-23
-status: todo
+status: done
 epic-key: fortune-calendar
 task-id: TASK-0a
 deps: []
@@ -20,6 +20,7 @@ related:
   - .planning/epics/open-to-unlock/tasks/INDEX.md
 supersedes: null
 superseded-by: null
+evidence: verify-fortune-calendar-TASK-0a-99363172aadf
 ---
 
 # TASK-0a: ADR-0005~0008 6절 공개 API 와 구매 표를 다시 만드는 이관 0006 을 epic root 에 스텁으로 두고 ADR N절이 맡긴 Source 배치를 확인해 적는다

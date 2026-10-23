@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-10-23
 last-reviewed: 2026-10-23
-status: todo
+status: done
 epic-key: fortune-calendar
 task-id: TASK-1
 deps: [TASK-0m]
@@ -21,6 +21,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-fortune-calendar-TASK-1-9f288caff466
 ---
 
 # TASK-1: KST 주·해 판정과 일진·십신·개인 주 수 계산, 기준 시각과 사람 입력 포트를 순수 함수로 둔다
