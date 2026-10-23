@@ -1,0 +1,35 @@
+import "server-only";
+
+import type { BirthInput } from "@crossfate/engines";
+
+/**
+ * 기존 1:1 초대 결과 만들기에 붙이는 포트의 스텁이다 (ADR-0007 6절 `result-creator.ts`). TASK-11 이 채운다.
+ *
+ * Source 배치 확인(impl 문서 N절 행 12·20): 초대 입력 칸은 `date`·`time`·`unknownTime`·`gender`·`calendar`·`leapMonth`·
+ * `placeCountry`·`placeCity`·`placeName`·`placeLat`·`placeLon`·`placeTz`·`locale`·`nickname` 이다 (`app/actions.ts:35-62`).
+ * `parseForm` 은 `"use server"` 파일 안에 있어 밖에서 못 쓴다. 공개 해석 함수는 `lib/parse.ts` 의 `parseBirthFields`(`:159`)·`checkAge`(`:105`) 다.
+ * 결과 저장은 `saveReading(input, nickname)` (`lib/store`) 이고 소유 쿠키 발급은 `lib/ownership.ts` 변경이 필요해 TASK-11 몫이다.
+ * 시험은 `vi.mock("@/lib/store")` 나 `vi.mock("@/server/groups/result-creator")` 로 바꿔 끼운다.
+ */
+
+/** 기존 1:1 초대 입력 꼴이다. */
+export type JoinBirthInput = BirthInput;
+
+/** 한 사람 분만 받는다. 꼴이 틀리면 null 이다. */
+export function parseJoinInput(_form: FormData): JoinBirthInput | null {
+  return null;
+}
+
+export interface ResultCreator {
+  /** 새 결과 저장과 그 결과의 소유 쿠키 Set-Cookie 값 */
+  create(input: JoinBirthInput, locale: string): Promise<{ resultId: string; setCookie: string }>;
+  /** 들어오기 보상이다. 기존 결과 지우기와 같은 경로이고 `onResultDeleted` 를 부른다. */
+  remove(resultId: string): Promise<void>;
+}
+
+export function getResultCreator(): ResultCreator {
+  return {
+    create: async (_input, _locale) => ({ resultId: "", setCookie: "" }),
+    remove: async (_resultId) => undefined,
+  };
+}
