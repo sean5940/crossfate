@@ -6,20 +6,34 @@
  * Worker 에서 `process.env` 가 채워지는지는 확인하지 못했으므로 TASK-10 이 두 곳을 다 읽는다.
  */
 
+import { getCloudflareContext } from "@opennextjs/cloudflare";
+
 import type { PeriodProduct } from "@/server/purchases/purchase-store";
 
 export type FortuneCalendarPhase = "week" | "year" | "group";
 
 /** `process.env.FORTUNE_CALENDAR_PHASES` 를 요청마다 읽는다. 모르는 이름은 버린다. 값이 없으면 빈 집합 */
 export function releasedPhases(): ReadonlySet<FortuneCalendarPhase> {
-  return new Set();
+  let bound: { FORTUNE_CALENDAR_PHASES?: string } | null = null;
+  try {
+    bound = getCloudflareContext().env as { FORTUNE_CALENDAR_PHASES?: string };
+  } catch {
+    // Worker 밖이다. 환경 변수를 본다.
+  }
+  const raw = bound?.FORTUNE_CALENDAR_PHASES || process.env.FORTUNE_CALENDAR_PHASES || "";
+  const phases = raw
+    .split(",")
+    .map((name) => name.trim())
+    .filter((name): name is FortuneCalendarPhase => name === "week" || name === "year" || name === "group");
+  return new Set(phases);
 }
 
-export function isPhaseReleased(_phase: FortuneCalendarPhase): boolean {
-  return false;
+export function isPhaseReleased(phase: FortuneCalendarPhase): boolean {
+  return releasedPhases().has(phase);
 }
 
 /** week-deep -> week, year-deep -> year, group-deep -> group */
-export function phaseOf(_product: PeriodProduct): FortuneCalendarPhase {
-  return "week";
+export function phaseOf(product: PeriodProduct): FortuneCalendarPhase {
+  if (product === "week-deep") return "week";
+  return product === "year-deep" ? "year" : "group";
 }

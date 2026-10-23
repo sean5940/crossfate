@@ -8,26 +8,26 @@
 
 import type { PeriodProduct } from "@/server/purchases/purchase-store";
 
-import type { WeekKey } from "./kst-period";
+import { kstWeekKey, kstYear, type WeekKey } from "./kst-period";
 
 export const PERIOD_PRODUCT_PRICE = 1000;
 
 /** week-deep -> `kstWeekKey(at)` 이고 나머지는 `String(kstYear(at))` 다. */
-export function periodKeyOf(_product: PeriodProduct, _at: Date): string {
-  return "";
+export function periodKeyOf(product: PeriodProduct, at: Date): string {
+  return product === "week-deep" ? kstWeekKey(at) : String(kstYear(at));
 }
 
-export function isPeriodProduct(_raw: string): _raw is PeriodProduct {
-  return false;
+export function isPeriodProduct(raw: string): raw is PeriodProduct {
+  return raw === "week-deep" || raw === "year-deep" || raw === "group-deep";
 }
 
-export function isKoreanLocale(_locale: string): boolean {
-  return false;
+export function isKoreanLocale(locale: string): boolean {
+  return locale === "ko";
 }
 
 /** `periodKey === periodKeyOf(product, now)` */
-export function isCurrentPeriod(_product: PeriodProduct, _periodKey: string, _now: Date): boolean {
-  return false;
+export function isCurrentPeriod(product: PeriodProduct, periodKey: string, now: Date): boolean {
+  return periodKey === periodKeyOf(product, now);
 }
 
 export type PaidMarker =
