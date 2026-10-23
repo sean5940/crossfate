@@ -216,7 +216,7 @@ export function createD1PurchaseStore(db: D1Database): PurchaseStore {
     findPeriodPurchase: async (query) =>
       pickPeriodPurchase(
         await readRecords(
-          `select ${PURCHASE_COLUMNS} from purchases where product_id = ?1 and target_id = ?2 and period_key = ?3 and coalesce(viewer_result_id, '') = ?4`,
+          `select ${PURCHASE_COLUMNS} from purchases where product_id = ?1 and target_id = ?2 and period_key = ?3 and coalesce(viewer_result_id, '') = ?4 order by rowid`,
           query.product,
           query.subjectId,
           query.periodKey,

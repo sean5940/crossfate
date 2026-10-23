@@ -29,7 +29,7 @@ export interface MemoryPurchaseStore extends PurchaseStore {
 
 const UNKNOWN_SORT_TIME = new Date(8.64e15);
 
-const copyTime =(time: Date | null): Date | null => (time === null ? null : new Date(time.getTime()));
+const copyTime = (time: Date | null): Date | null => (time === null ? null : new Date(time.getTime()));
 
 function copyRecord(record: PurchaseRecord): PurchaseRecord {
   return {

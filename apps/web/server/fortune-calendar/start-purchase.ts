@@ -82,8 +82,9 @@ export async function startPeriodPurchase(
   const { store, clock, payments } = deps ?? defaultDeps();
   const now = clock.now();
   const periodKey = periodKeyOf(product, now);
+  let pending: Awaited<ReturnType<PurchaseStore["createPendingPeriodPurchase"]>>;
   try {
-    const pending = await store.createPendingPeriodPurchase({
+    pending = await store.createPendingPeriodPurchase({
       product,
       subjectId,
       periodKey,
@@ -91,8 +92,13 @@ export async function startPeriodPurchase(
       amount: PERIOD_PRODUCT_PRICE,
       startedAt: now,
     });
-    if (pending.status === "already_bought") return { status: "error", code: "already_bought" };
-    const purchaseId = pending.purchase.id;
+  } catch (error) {
+    console.error("[fortune-calendar] store_failed", product, error instanceof Error ? error.message : String(error));
+    return { status: "error", code: "store_failed" };
+  }
+  if (pending.status === "already_bought") return { status: "error", code: "already_bought" };
+  const purchaseId = pending.purchase.id;
+  try {
     const checkout = await payments.requestSinglePayment({
       orderId: purchaseId,
       amount: PERIOD_PRODUCT_PRICE,
@@ -100,7 +106,13 @@ export async function startPeriodPurchase(
       returnPath: periodReturnPath({ product, subjectId, locale, periodKey, now }),
     });
     return { status: "started", purchaseId, periodKey, checkout };
-  } catch {
+  } catch (error) {
+    console.error(
+      "[fortune-calendar] payment_request_failed",
+      product,
+      purchaseId,
+      error instanceof Error ? error.message : String(error),
+    );
     return { status: "error", code: "store_failed" };
   }
 }
