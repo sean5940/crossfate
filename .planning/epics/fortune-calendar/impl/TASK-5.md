@@ -208,7 +208,7 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
-| 1 | | | | |
+| 1 | 이 batch 에 매핑된 V 없음(V1 은 B6 에서 인수 시험 통과). 선행 조각 전이표·화면 매핑을 unit 두 파일로 확인, 래퍼 green | skip: 이 worktree 에 graph.json 이 없고 MCP 가 막힘. 대신 Grep 으로 `./ux-key`·`./period-open-state` 를 부르는 컴포넌트 0곳(스텁이 시그니처를 그대로 두었고 export 이름·타입 변경 없음, 추가는 `fcKeyAttr` 하나) | 성공 응답의 `loading` 가드를 지우자 `period-open-state.test.ts` 의 "idle 상태에 늦게 온 성공 응답은 무시한다"가 `expected { phase: 'opened' } to be { phase: 'idle' }` 로 실패(GATE_VERIFY_RESULT=red). 되돌린 뒤 green | 테스트: ux-key.test.ts ← 매핑 선행 조각 — 케이스 4개 / 단위 변환 0·판정 순서 0·화면 동작 4 (Key 문자열·상품별 화면 번호·고지 요소 분기)<br>테스트: period-open-state.test.ts ← V1 선행 조각 — 케이스 7개(it.each 3칸 포함) / 판정 순서 7<br>테스트 이름: 제목 11개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 11개 = 케이스 11개, 모두 V·결함 종류 대응<br>주석 문체: 직역·의인화·자리 0건 |
 | 2 | | | | |
 | 3 | | | | |
 | 4 | | | | |
