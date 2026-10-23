@@ -14,6 +14,7 @@ import { targetExists } from "@/lib/payment/confirm";
 import { isUnlocked, paymentAdapter, type PaymentCheckout } from "@/lib/purchase";
 import { deleteReading, getMatch, getReading, saveMatch, saveReading } from "@/lib/store";
 import { unlockCore } from "@/lib/unlock";
+import { onResultDeleted } from "@/server/groups/on-result-deleted";
 
 export interface FormState {
   error?: string;
@@ -126,6 +127,12 @@ export async function deleteMyReading(
   if (formData.get("confirm") !== "on") return { error: errors.deleteConfirm };
 
   await deleteReading(id);
+  try {
+    await onResultDeleted(id);
+  } catch (error) {
+    // 정리가 실패해도 지우기 응답은 막지 않는다. 남은 멤버 행은 볼 때 거른다.
+    console.error("결과 지우기 뒤 그룹 정리에 실패했다", error);
+  }
   await revokeOwnership(id);
   redirect(localePath(locale, "/deleted"));
 }
