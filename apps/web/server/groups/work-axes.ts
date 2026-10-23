@@ -44,8 +44,14 @@ export class MissingSubAxisError extends Error {
 }
 
 /** 묶인 소축 평균의 `Math.round` 다. 없는 소축이면 `MissingSubAxisError` 를 던진다. */
-export function workAxisValue(_values: SubAxisValues, _axis: WorkAxisDef): number {
-  return 0;
+export function workAxisValue(values: SubAxisValues, axis: WorkAxisDef): number {
+  let sum = 0;
+  for (const subAxis of axis.subAxes) {
+    const value = values[subAxis];
+    if (value === undefined) throw new MissingSubAxisError(subAxis);
+    sum += value;
+  }
+  return Math.round(sum / axis.subAxes.length);
 }
 
 export interface WorkAxisScore {
@@ -57,11 +63,22 @@ export interface WorkAxisScore {
 }
 
 /** `WORK_AXES` 순서다. score = 100 - |viewerValue - peerValue| */
-export function workAxisScores(_viewer: SubAxisValues, _peer: SubAxisValues): WorkAxisScore[] {
-  return [];
+export function workAxisScores(viewer: SubAxisValues, peer: SubAxisValues): WorkAxisScore[] {
+  return WORK_AXES.map((axis) => {
+    const viewerValue = workAxisValue(viewer, axis);
+    const peerValue = workAxisValue(peer, axis);
+    return {
+      id: axis.id,
+      label: axis.label,
+      score: 100 - Math.abs(viewerValue - peerValue),
+      viewerValue,
+      peerValue,
+    };
+  });
 }
 
 /** 평균의 `Math.round` 다. */
-export function overallWorkScore(_scores: readonly WorkAxisScore[]): number {
-  return 0;
+export function overallWorkScore(scores: readonly WorkAxisScore[]): number {
+  const total = scores.reduce((sum, item) => sum + item.score, 0);
+  return Math.round(total / scores.length);
 }
