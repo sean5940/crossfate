@@ -142,7 +142,7 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
 | 1 | V1 미충족 확인 · 미실행 — integration_test/acceptance/fortune-calendar/work-axis-scores.test.ts (gate_verify 가 acceptance 를 제외하고 vitest 직접 호출은 막혀 돌리지 못함. 75·45·100·91·종합 78 은 손계산만)<br>V4 충족 · unit apps/web/server/groups/__tests__/group-ids.test.ts (gate_verify green)<br>V5 충족 · static gate_verify green(install·test·typecheck·lint·build) | skip: 공용 시그니처 변경 없음(스텁 본문 채우기). 위 2절 graphify skip 사유와 같음 | 안 돌림 — 새 판정은 스텁 본문 채우기라 되돌릴 기준 구현 없음, 인수 테스트 미실행 | 테스트: apps/web/server/groups/__tests__/group-ids.test.ts ← V4 — 케이스 3개 / 경계값 0·단위 변환 0·판정 순서 0·null 빈값 0·화면 동작 0 (글자 집합 판정 2·주소 꼴 1)<br>테스트 이름: 제목 3개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 3개 = 케이스 3개, 모두 V4 대응(id 꼴 / 중복 없음 / 주소 꼴)<br>주석 문체: 직역·의인화·자리 0건 |
-| 2 | | | | |
+| 2 | V2 메모리 몫 충족 · unit apps/web/server/groups/__tests__/memory-group-store.test.ts (공통 케이스 13 + failNext 5 + 시드 1, 19개 통과. D1·파일은 batch 3·4)<br>V5 충족 · static gate_verify green(install·test·typecheck·lint·build) | skip: export 심볼의 시그니처 변경 없음(스텁 본문 채우기, `MemoryGroupStore`·`createMemoryGroupStore` 인자 그대로). 위 2절 graphify skip 사유와 같음 | 안 돌림 — 스텁 본문 채우기라 되돌릴 기준 구현 없음 | 테스트: apps/web/server/groups/__tests__/memory-group-store.test.ts + support/group-store-cases.ts ← V2 — 케이스 19개 / 경계값 2(열 번째 자리·마지막 멤버)·단위 변환 0·판정 순서 4·null 빈값 3·화면 동작 0 (나머지 10은 저장 상태 판정으로 분류 어려움)<br>테스트 이름: 제목 19개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 19개 = 케이스 19개, 모두 V2 대응<br>주석 문체: 직역·의인화·자리 0건 |
 | 3 | | | | |
 | 4 | | | | |
 | 5 | | | | |
