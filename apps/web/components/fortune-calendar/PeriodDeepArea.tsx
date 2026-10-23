@@ -22,7 +22,7 @@ import { deepScreenOf, fcKeyAttr } from "./ux-key";
 
 export interface PeriodDeepAreaProps {
   view: PeriodDeepView;
-  messages: PeriodDeepMessages;
+  messages: Omit<PeriodDeepMessages, "pastItem">;
   buyHref: string;
   showPaidNotice?: boolean;
   endpoint?: string;
