@@ -170,7 +170,7 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
-| 1 | | | | |
+| 1 | batch 1 에 매핑된 V 없음(V2~V5 의 기반 규칙). 고르기·유일 키·정렬 규칙은 purchase-rules.test.ts 로 unit 통과, gate_verify.sh green(install·test·typecheck·lint·build) | skip: 신규 export 추가뿐이라 기존 호출자 영향 없음(R5). graphify 는 worktree 에서 MCP 가 막혀 쓰지 못함 | `pickPeriodPurchase` 끝줄 `opened ?? confirmed` 를 `confirmed ?? opened` 로 뒤집음 → 「열람한 행이 있으면 결제가 더 이른 행이 있어도…」 1건 실패(expected 'early-opened', received 'early-paid'). 되돌린 뒤 green | - 테스트: apps/web/server/purchases/__tests__/purchase-rules.test.ts ← V2·V3·V5 기반 — 신규 케이스 17개 / 경계값 2·단위 변환 0·판정 순서 6·null 빈값 9·화면 동작 0<br>- 테스트 이름: 제목 17개 대조, 걸린 것 없음<br>- 케이스 판단: 시나리오 17개 = 케이스 17개, 모두 V·결함 종류 대응<br>- 주석 문체: 직역·의인화·자리 0건 |
 | 2 | | | | |
 | 3 | | | | |
 | 4 | | | | |
