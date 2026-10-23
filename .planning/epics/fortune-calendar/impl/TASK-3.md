@@ -32,19 +32,18 @@ superseded-by: null
   - (b) 구매 행 id 는 ASCII 다. 기존 `newId(crypto.getRandomValues(new Uint8Array(6)))`(`lib/db/types.ts:98` 의 base64url 과 `lib/db/d1.ts:61-63` 의 `freshId`)와 같은 식으로 만든 8글자 `[A-Za-z0-9_-]` 다. `PAYMENT_ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/`(`lib/payment/confirm.ts:27`)를 통과한다. 새 id 생성기를 만들지 않고 이 식을 `purchase-rules.ts` 의 `newPurchaseId()` 한 곳에 둔다.
   - (c) task·ADR 이 정하지 않은 값을 가정으로 정했다. `group-deep` 갈래는 TASK-13 몫이라 `ko` 로캘·열린 단계에서도 `invalid_input` 을 돌려준다(A5). 결제창 `orderName` 은 "운세 달력 이번 주 상세"·"운세 달력 올해 상세" 로 둔다(A6). 대상(궁합·결과) 존재 확인은 `startPeriodPurchase` 에 두지 않고 서버 액션(TASK-7)에 남긴다(A4). 결제 요청기가 던지면 `store_failed` 로 낸다(A7). 파일 저장소의 기간 행 키는 `period:<구매 id>` 다(A8).
   - (d) V2~V5 는 task 가 `[static]` 으로 적었으나 실제 수단은 vitest 단위 테스트라 게이트 칸에는 `unit` 으로 적는다. V6 만 `static` 이다.
-  - (e) 인수 테스트 도우미 `seedPeriodRowsThroughStore`(`integration_test/acceptance/fortune-calendar/support/purchase-stores.ts:116-131`)는 행을 만든 직후 `findPeriodPurchase` 가 같은 행을 돌려주기를 요구한다. ADR-0006 고르기 규칙(그리고 이 task 의 V3)은 결제 확인 전 행을 돌려주지 않는다. 도우미는 결제 확인 전에 그 검사를 하므로 파일 저장소 seed 가 항상 던진다. 이 task 는 ADR 규칙을 따르고 도우미를 고치지 않는다. 결과는 파일 구현을 쓰는 인수 테스트(TC-008·017 의 file 갈래)가 이 task 뒤에도 red 로 남는다는 것이다. V1 의 TC-005·022 는 메모리 저장소만 쓰므로 영향이 없다.
+  - (e) 지난 시도(PR #129 첫 판)를 막은 두 가지는 TASK-18(PR #132)이 인수 테스트를 고쳐 풀었다. TC-fortune-calendar-005 는 이제 단계를 연 채 대상이 있는 궁합으로 부르고, 도우미 `seedPeriodRowsThroughStore` 는 결제 확인 전 행을 `findById` 로 읽고 `findPeriodPurchase` 는 결제 확인 뒤에만 부른다. 그래서 이 task 의 구현(판정 차례와 결제 확인 전 행에 null 을 내는 고르기 규칙)을 바꾸지 않고 V1 이 통과한다. 이 브랜치는 TASK-18 머지 전 에픽 끝에서 잘렸고 무인 경로에 병합 명령이 없어 에픽 끝을 다시 합치지 않았다. 바뀐 파일이 겹치지 않아 PR 은 그대로 병합된다. V1 은 TASK-18 의 테스트 파일을 얹은 임시 사본에서 돌렸다(6절 batch 8).
+  - (f) 포트원 확인(TASK-0a 대응표 행 22)은 task 3절대로 TASK-7 머지 전 사람 확인으로 옮겨졌다. 이 PR 에서 판정할 것은 아니다.
 - 남은 위험:
   - 운영 D1 에 0006 이관이 먼저 적용돼야 한다. `toRecord`·`PURCHASE_COLUMNS` 가 `period_key`·`viewer_result_id` 를 읽으므로 0006 적용 전 운영에 올리면 기존 구매 조회가 `no such column` 으로 깨진다(AGENTS.md 배포 규칙). 배포 순서는 TASK-0a·TASK-10 몫이나 이 task 의 읽기 변경이 그 순서에 걸린다.
   - D1 `insert … on conflict (표현식 목록) where … do nothing` 문법을 `node:sqlite` 가 받는지는 batch 3에서 처음 확인한다. 거절하면 5절 R2 의 대안으로 간다.
-  - 포트원 둘째 전제는 원문 직접 열람 전이다((a)).
-  - 도우미 불일치((e))로 인수 테스트 중 파일 저장소 갈래는 이 task 의 완료 기준(V1)에 들어 있지 않으나 이후 task 의 인수 통과를 막을 수 있다.
+  - 포트원 둘째 전제는 원문 직접 열람 전이다((a)). 사람 확인은 TASK-7 머지 전에 받는다((f)). "아니오" 면 이 task 와 TASK-7 이 spec_gap 으로 돌아간다.
+  - 개발용 결제 모드·설정 불완전 모드에서 결제 요청기는 던지고 `startPeriodPurchase` 는 `store_failed` 를 낸다(A7). 모드별 화면 갈래는 TASK-7 이 서버 액션에서 정한다.
   - graphify 는 이 worktree 에 `.planning/graphify-out/graph.json` 이 없고 MCP 가 hook 으로 막혀 쓰지 못했다. 이 세션은 Bash 도 거부돼 `verify_gate_mapping.py` 를 돌리지 못했다. 4절을 손으로 대조했고 워커가 첫 batch 전에 `GATE_MAPPING` 을 돌려 확인한다.
 
 | 미결 사안 | 대기처 | 필요한 조치 |
 |---|---|---|
-| 포트원이 한 paymentId 를 한 번만 승인하고 미승인 paymentId 로 결제 요청을 다시 받는지 공식 문서 원문 직접 확인 | 사람 | 위 URL 원문에서 구절을 읽고 TASK-0a 대응표 22행과 `payment-requester.ts` 머리 주석을 "원문 확인함" 으로 바꾼다. 반대면 TASK-3 을 spec_gap 으로 돌려 ADR-0006 2절 "같은 기간의 구매가 둘" 을 고친다 |
-| 인수 테스트 도우미 `seedPeriodRowsThroughStore` 가 결제 확인 전 행을 만든 직후 `findPeriodPurchase` 가 그 행을 돌려주기를 요구해 ADR-0006 고르기 규칙과 어긋남. 파일 저장소 seed 가 항상 던짐 | TASK-0b 담당(인수 테스트 소유) | 도우미를 settle 뒤에 읽도록 고치거나 ADR 규칙을 바꾼다. 엔지니어 task 는 인수 테스트를 고치지 않으므로 이 task 는 ADR 규칙대로 구현하고 이 사실을 PR 본문에 적는다 |
-| 개발용 결제 모드·설정 불완전 모드에서 새 3상품의 결제 요청기가 무엇을 돌려줘야 하는지 | TASK-7 (서버 액션이 모드별 갈래를 정함) | batch 6은 포트원 모드만 결제창 값을 채우고 나머지 모드는 던진다(A7). TASK-7 이 dev 모드 화면 갈래를 정하면 그 던짐을 받는다 |
+| 없음 | - | 포트원 확인과 개발용 모드 갈래는 TASK-7 몫으로 옮겨졌다(남은 위험), 도우미 불일치는 TASK-18 이 풀었다((e)) |
 
 ## 1. 가정·전제
 
@@ -149,7 +148,7 @@ task 파일 V 문구는 사용자 의도 그대로 마지막 열에 옮겼다. �
 - R7 (결제 키 중복): `settlePeriodPurchase` 가 이미 다른 행에 붙은 `paymentKey` 로 확인하려 하면 `purchases_payment_id_unique` 위반으로 던진다. `confirmPeriodPayment` 는 이를 `store_failed` 로 받는다.
 - R8 (id 충돌): 6바이트(48비트) 무작위 id 의 충돌 확률은 무시할 수 있어 재시도하지 않는다. 기존 `freshId` 와 같은 길이다.
 - R9 (메모리 seed 거절이 기존 테스트를 깨는 경우): 기존 메모리 저장소 테스트가 같은 상품·대상의 luck-deep 행을 두 번 seed 하면 새 거절 규칙에 걸린다. 대응은 batch 2 첫 단계에서 `memory-purchase-store.test.ts` 와 `support/*-cases.ts` 의 seed 를 읽어 확인하는 것이다. 있으면 기존 테스트를 고치지 않고 거절 범위를 "기간 키가 있는 세 상품 행의 같은 키" 로 좁혀 원래 동작을 유지한다. 좁힌 이유는 Notes 에 적는다.
-- R10 (인수 도우미 불일치): 판정 요약 (e) 와 같다. 구현을 고르기 규칙에서 벗어나게 바꿔 도우미에 맞추지 않는다. 고르기 규칙은 V3 가 직접 요구한다.
+- R10 (인수 도우미 불일치): TASK-18 이 도우미를 고쳐 풀었다(판정 요약 (e)). 구현은 고르기 규칙 그대로다.
 - 트레이드오프: 파일 저장소 스냅숏을 별도 파일에 두면 파일이 하나 늘지만 `lib/db/file.ts` 의 되쓰기에 지워지지 않는다. 계약 테스트를 `period-cases.ts` 한 곳에 두면 세 구현이 같은 단언을 갖는다. 구현별 세부(SQL 문장 글자나 파일 키 꼴)는 각 테스트 파일의 한정 시험으로 나눈다.
 
 ## 6. 자가검증 기록
@@ -177,7 +176,7 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 | 5 | V4 앞부분 충족 · unit release.test.ts(없음·빈 문자열·week·`week, year,group`·`week,unknown` 다섯 입력과 되돌리기). 기간 키 경계 충족 · unit products.test.ts. V4 뒷부분(startPeriodPurchase)은 batch 7. gate_verify.sh green(install·test·typecheck·lint·build) | graphify: skip: 기존 스텁 몸체 교체뿐이고 export 시그니처 불변. worktree 에서 MCP 막힘 | `releasedPhases` 의 `name.trim()` 을 제거 → 「쉼표 뒤 공백이 있어도 세 단계를 모두 연다」 1건 실패(expected [group,week,year] received [group,week]). 되돌린 뒤 green | - 테스트: apps/web/server/fortune-calendar/release.test.ts ← V4 — 케이스 8개 / 경계값 0·단위 변환 0·판정 순서 0·null 빈값 5·화면 동작 0(나머지 3은 되돌리기 1·단계 열림 판정 1·상품-단계 대응 1)<br>- 테스트: products.test.ts ← V4 — 케이스 9개 / 경계값 5(주 2·연 2·지금 기간 비교 쌍 포함 아님)·null 빈값 0<br>- 테스트 이름: 제목 17개 대조, 걸린 것 없음<br>- 케이스 판단: 시나리오 17개 = 케이스 17개, 모두 V·결함 종류 대응<br>- 주석 문체: 직역·의인화·자리 0건 |
 | 6 | V1 일부(결제 요청기 쪽) 충족 · unit payment-requester.test.ts(포트원 모드 paymentId·orderId = 입력 orderId, totalAmount = amount, 객체 키 `["requestSinglePayment"]`, 전역 fetch 0회). 인수 테스트 TC-005·022 자체는 batch 7 에서 돈다(여기서는 포트 꼴만 맞춤). gate_verify.sh green(install·test·typecheck·lint·build). 머리 주석의 "미확인" 문장을 문서 URL·구절과 "원문 직접 열람 전"·되돌릴 조건으로 교체 | graphify: skip: 스텁 몸체 교체뿐이고 export 시그니처(`PaymentRequester`·`CheckoutRequest`·`getPaymentRequester`) 불변. worktree 에서 MCP 막힘 | `paymentId: input.orderId` 를 `input.orderName` 으로 바꿈 → 「포트원 모드에서 요청하면 주문 id 가 결제 id 로…」 1건 실패(toEqual 불일치). 되돌린 뒤 green. 같은 회차에 batch 5 의 release.test.ts 1건도 red 였으나 batch 5 중간 상태라 무시 | - 테스트: apps/web/server/fortune-calendar/payment-requester.test.ts ← V1 — 케이스 6개 / 경계값 0·단위 변환 0·판정 순서 1·null 빈값 5(포트원 값 채움 1·dev 던짐 1·불완전 던짐 1·fetch 0회 1·메서드 키 1)·화면 동작 0. 판정 순서 1 = 한글 id 를 설정 읽기 전에 거절<br>- 테스트 이름: 제목 6개 대조, 걸린 것 없음<br>- 케이스 판단: 시나리오 6개 = 케이스 6개, 모두 V·결함 종류 대응<br>- 모킹: 설정 읽기(`readPaymentConfig`) ← V1 (협력자 1개)<br>- 주석 문체: 직역·의인화·자리 0건 |
 | 7 | V1 미충족 · integration week-start-purchase.test.ts(TC-005) 실패: 이 테스트가 단계를 열지 않아(`useReleased`·env 없음) 단계 닫힘 검사에 걸려 `not_released` 가 나온다. year-start-purchase.test.ts(TC-022)는 통과. 인수 테스트를 고치지 않는 규칙과 「단계 닫힘 검사가 저장소·결제 요청보다 앞」 규칙이 충돌한다. V3(precheck 세 갈래+store_failed·confirm)·V4(not_released·not_korean·already_bought·started·reused 같은 id) 충족 · unit start-purchase.test.ts. gate_verify.sh green(install·test·typecheck·lint·build) | graphify: skip: 기존 스텁 3개의 몸체 교체뿐이고 export 시그니처·이름 불변. worktree 에서 MCP 막힘. 비테스트 caller 없음(TASK-7 서버 액션이 연결 예정) | 단계 검사와 로캘 검사 순서를 뒤집음 → 「한국어가 아니고 단계도 닫혀 있으면 not_korean 이 먼저 나온다」 1건 실패(expected not_korean received not_released). 되돌린 뒤 green | - 테스트: apps/web/server/fortune-calendar/start-purchase.test.ts ← V3·V4 — 케이스 17개 / 경계값 0·단위 변환 0·판정 순서 4(단계 닫힘·비한국어·group-deep 앞 검사·이미 구매)·null 빈값 13(오류 갈래·reused·precheck·confirm)<br>- 테스트 이름: 제목 17개 대조, 걸린 것 없음<br>- 케이스 판단: 시나리오 17개 = 케이스 17개, 모두 V·결함 종류 대응<br>- 주석 문체: 직역·의인화·자리 0건 |
-| 8 | | | | |
+| 8 | V1 충족 · integration week-start-purchase.test.ts(TC-005)·year-start-purchase.test.ts(TC-022) 2건 통과. 이 브랜치에는 TASK-18 의 고친 인수 테스트가 없어 HEAD 46c7c8d 의 임시 사본에 epic 끝(426ed68)의 `week-start-purchase.test.ts`·`year-start-purchase.test.ts`·`support/target-seed.ts`·`support-target-seed.test.ts` 를 그대로 얹고 `support/purchase-stores.ts` 의 seed 도우미 고침을 옮겨 `corepack pnpm exec vitest run` 으로 돌렸다(support-target-seed 4건 포함 6/6). 같은 사본에서 fortune-calendar 인수 테스트 전체의 나머지 red 는 화면 Key 스텁(TASK-5 이후)·열람 기록(TASK-9)·누출 막기(TASK-4) 몫이다. V5 충족 · integration open-to-unlock 인수 테스트 169/171 통과, 실패 2건(support-ux-copy·support-ux-registry)은 open-to-unlock brief.md 원문 대조라 이 브랜치가 바꾼 파일과 겹치지 않는다. 기존 저장소 테스트·`lib/__tests__/db.test.ts`·`purchase-recreate` 는 unit 게이트 안에서 통과. V6 충족 · static gate_verify.sh green(install·test·typecheck·lint·build, sha 46c7c8d) | skip: 코드 변경 없음 | 해당 없음: 코드 변경 없는 회귀 확인 batch | - 테스트: 새로 쓴 테스트 없음(회귀 확인만)<br>- 테스트 이름: 해당 없음<br>- 케이스 판단: 해당 없음<br>- 주석 문체: 해당 없음 |
 
 ## N. Notes
 
