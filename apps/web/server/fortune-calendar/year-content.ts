@@ -7,13 +7,22 @@
 
 import type { ReportSection } from "@/server/open-step/report-content-source";
 
+import { personalYearNumber, tenGod, yearPillar } from "./calendar-math";
 import type { FortunePair, FortunePerson } from "./person-source";
+import { YEAR_FORTUNE_LINES, YEAR_PLACEHOLDER } from "./year-dictionary";
 
 export const YEAR_DEEP_SECTION_TITLES = ["올해의 큰 흐름", "달마다 흐름", "올해의 조언"] as const;
 
-/** '<year>년은 …' */
-export function yearFortune(_person: FortunePerson, _year: number): string {
-  return "";
+/** 사전 문장의 `{year}` 자리를 그해 숫자로 바꾼다. */
+function fillYear(sentence: string, year: number): string {
+  return sentence.split(YEAR_PLACEHOLDER).join(String(year));
+}
+
+/** '<year>년은 …'. 그해 천간과 일간의 십신 열에서 개인년 수 번째 문장을 꺼낸다. */
+export function yearFortune(person: FortunePerson, year: number): string {
+  const god = tenGod(person.dayMaster, yearPillar(year).stem);
+  const sentence = YEAR_FORTUNE_LINES[god][personalYearNumber(person.birth, year) - 1];
+  return sentence === undefined ? "" : fillYear(sentence, year);
 }
 
 /** 세 섹션이고 제목은 `YEAR_DEEP_SECTION_TITLES` 순서다. ADR-0006 `deep-content.ts` 만 부른다. */
