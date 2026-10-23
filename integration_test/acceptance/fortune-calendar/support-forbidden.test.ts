@@ -103,4 +103,8 @@ describe("env: 새는 글 찾기", () => {
     expect(leakedIn(forbidden, clean)).toEqual([]);
     expect(leakedIn(forbidden, `${clean}<p>3 · 11 · 19 · 24 · 32 · 41</p>`)).toHaveLength(1);
   });
+
+  it("env: 금지 조각을 빈 배열로 넘기면 누출 없음으로 답하지 않고 던진다", () => {
+    expect(() => leakedIn([], "<p>아무 본문</p>")).toThrow(/조각 0개/);
+  });
 });

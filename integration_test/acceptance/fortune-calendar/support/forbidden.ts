@@ -67,6 +67,8 @@ function jsonEscaped(fragment: string): string {
 
 export function leakedIn(forbidden: PeriodForbidden | readonly string[], haystack: string): string[] {
   const fragments = "fragments" in forbidden ? forbidden.fragments : forbidden;
+  // 빈 목록이면 무엇을 넣어도 빈 배열이 나와 누출 없음 단언이 거짓 통과한다.
+  if (fragments.length === 0) throw new Error("leakedIn: 금지 조각 0개로는 누출 여부를 가를 수 없다");
   const texts = [haystack, htmlToText(haystack)];
   return fragments.filter((fragment) => {
     const forms = [fragment, jsonEscaped(fragment)];
