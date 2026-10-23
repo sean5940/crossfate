@@ -44,7 +44,10 @@ const STEM_NAMES = ["갑", "을", "병", "정", "무", "기", "경", "신", "임
 function toPerson(reading: StoredReading): FortunePerson {
   const [year = 0, month = 1, day = 1] = reading.input.date.split("-").map(Number);
   const dayStem = computeSaju(reading.input, new Date(COMPUTE_ALL_REFERENCE_NOW_ISO)).raw.dayStem;
-  return { birth: { year, month, day }, dayMaster: STEM_NAMES.indexOf(dayStem) as Stem };
+  const dayMaster = STEM_NAMES.indexOf(dayStem);
+  // 엔진 반환형이 string 이라 타입으로는 못 막는다. 모르는 글자를 갑으로 읽어 엉뚱한 운세를 내지 않게 여기서 멈춘다
+  if (dayMaster < 0) throw new Error(`알 수 없는 일간: ${dayStem}`);
+  return { birth: { year, month, day }, dayMaster: dayMaster as Stem };
 }
 
 async function readPerson(resultId: string): Promise<FortunePerson | null> {
