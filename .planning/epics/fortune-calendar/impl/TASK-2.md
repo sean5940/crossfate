@@ -168,7 +168,7 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
 | 1 | V4 충족 · static content-determinism.test.ts (다섯 파일 0줄, 래퍼 안에서 실행). V3 의 사전 규약 검사는 copy-rules.test.ts 가 받음. V5 래퍼 결과는 batch 4 보고에 적음 | skip: export 시그니처 변경 없음(테스트 파일만 신규) | 해당 없음: 새 판정 코드가 없는 가드 테스트. 대신 금지 낱말·시계 호출이 든 대조 문자열이 걸리는지 먼저 단언함 | 테스트: apps/web/server/fortune-calendar/content-determinism.test.ts, copy-rules.test.ts ← V4·V3 — 케이스 11개 / 결함 종류 다섯 밖의 규칙 검사 11개(계획 batch 1 설명대로)<br>테스트 이름: 제목 11개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 11개 = 케이스 11개, 모두 V 대응<br>주석 문체: 직역·의인화·자리 0건 |
-| 2 |  |  |  |  |
+| 2 | V1 충족 · integration integration_test/acceptance/fortune-calendar/lotto-lines.test.ts (TC-012 통과, 단일 실행) · unit apps/web/server/fortune-calendar/lotto.test.ts (11건 통과) | skip: 기존 export 이름·시그니처 불변, 새 export 는 drawLottoLines 하나뿐이라 caller 가 없음. worktree 에서 graphify MCP 가 막혀 있음 | 안 돌림: 알고리즘 한 줄을 일부러 깨 보는 검사는 하지 않음. 대신 고정 값 테스트가 알고리즘 변경에 깨지는 구조 | 테스트: apps/web/server/fortune-calendar/lotto.test.ts ← V1 — 케이스 11개 / 경계값 2·단위 변환 0·판정 순서 2·null 빈값 0·화면 동작 0 (나머지 7개는 결정론·형식 회귀)<br>테스트 이름: 제목 11개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 11개 = 케이스 11개, 모두 V 대응<br>주석 문체: 직역·의인화·자리 0건 |
 | 3 |  |  |  |  |
 | 4 |  |  |  |  |
 | 5 |  |  |  |  |
