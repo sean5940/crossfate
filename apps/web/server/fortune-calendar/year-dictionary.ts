@@ -4,7 +4,7 @@
  * 이미 연 해는 TASK-4 의 스냅숏이 지킨다.
  */
 
-import type { TenGod } from "./calendar-math";
+import type { TenGod, TenGodGroup } from "./calendar-math";
 
 /** 사전 문장 안에서 해(연도)가 들어갈 자리다. 사전 항목을 꺼낼 때 그해 숫자로 바꾼다. */
 export const YEAR_PLACEHOLDER = "{year}";
@@ -48,6 +48,58 @@ function buildYearFortuneLines(): Readonly<Record<TenGod, readonly string[]>> {
 
 /** 십신 열 가지마다 개인년 1~9 에 해당하는 아홉 문장이다. 모두 `{year}년은 ` 으로 시작한다. */
 export const YEAR_FORTUNE_LINES: Readonly<Record<TenGod, readonly string[]>> = buildYearFortuneLines();
+
+/**
+ * 올해 상세 「올해의 큰 흐름」 앞부분이다. 십신 열 가지마다 한 문장이다.
+ * 올해 상세 문장은 연속한 두 해에 겹치지 않는다. 한 사람의 연속한 두 해는 십신이 서로 다르므로 이 사전의 두 문장은 겹치지 않는다.
+ */
+export const YEAR_FLOW_GOD_LINES: Readonly<Record<TenGod, string>> = {
+  bigyeon: "올해는 취향과 속도가 비슷한 사람들 곁에서 마음이 놓여요.",
+  geopjae: "올해는 가까운 사람과 같은 것을 두고 다투다가 서로의 속마음을 알게 돼요.",
+  siksin: "올해는 좋아하는 일을 꾸준히 이어 갈수록 하루하루가 즐거워져요.",
+  sanggwan: "올해는 하고 싶은 말을 솔직하게 꺼내는 일이 많아요.",
+  pyeonjae: "올해는 새로운 만남과 제안이 잇따라 들어와요.",
+  jeongjae: "올해는 아끼고 모은 것이 차분히 불어나는 모습을 보게 돼요.",
+  pyeongwan: "올해는 어깨가 무거워지는 책임을 맡을 일이 생겨요.",
+  jeonggwan: "올해는 약속과 규칙을 잘 지켜서 믿음을 얻어요.",
+  pyeonin: "올해는 해 보지 않은 분야에 호기심이 생겨 책이나 강의를 찾게 돼요.",
+  jeongin: "올해는 믿고 기댈 만한 어른의 조언이 큰 도움이 돼요.",
+};
+
+/** 「올해의 큰 흐름」 뒷부분이다. 개인년 1~9 마다 한 문장이다. */
+export const YEAR_FLOW_NUMBER_LINES: readonly string[] = [
+  "초반에 마음먹은 일 하나가 한 해를 끌고 가요.",
+  "혼자 앞서가기보다 곁에 있는 사람과 속도를 맞추면 일이 순조로워요.",
+  "표현하고 나누는 기쁨이 커져서 모임이 많아져요.",
+  "눈에 띄지 않아도 기초를 튼튼히 해 두면 나중에 편해져요.",
+  "이사나 이직처럼 환경이 바뀔 만한 일이 생겨요.",
+  "가족과 가까운 사람에게 쓰는 시간이 길어져요.",
+  "겉으로 바쁘지 않아도 속으로 생각이 깊어지는 해예요.",
+  "해 온 일의 결과가 숫자나 평가로 돌아와요.",
+  "오래 붙들던 일 하나를 내려놓고 새 출발을 준비해요.",
+];
+
+/** 「달마다 흐름」 열두 줄이 쓰는 문장이다. 그 달의 개인월 수 1~9 마다 한 문장이고 앞에 `<월>월 ` 이 붙는다. */
+export const YEAR_MONTH_LINES: readonly string[] = [
+  "새로 시작할 일을 작게 꺼내 보기 좋은 달이에요.",
+  "한 걸음 물러서서 사람들 이야기를 들어 주는 달이에요.",
+  "약속이 늘어서 즐겁게 바쁜 달이에요.",
+  "집이나 일터를 정돈하기에 알맞은 달이에요.",
+  "계획에 없던 일이 생겨서 일정을 바꾸게 되는 달이에요.",
+  "가까운 사람과 보낼 시간을 따로 챙기는 달이에요.",
+  "혼자 조용히 쉬며 생각을 정리하기 좋은 달이에요.",
+  "미뤄 둔 일을 끝내고 성과를 확인하는 달이에요.",
+  "한 가지를 마무리하고 다음 일을 가볍게 그려 보는 달이에요.",
+];
+
+/** 「올해의 조언」 에서 `<해>년에는 ` 뒤에 붙는 문장이다. 그해 천간이 내 일간과 맺는 무리마다 한 문장이다. */
+export const YEAR_ADVICE_LINES: Readonly<Record<TenGodGroup, string>> = {
+  resource: "배우고 쉬는 시간을 일정에 먼저 넣어 두세요.",
+  peer: "친구나 동료에게 먼저 연락해서 함께할 일을 만들어 보세요.",
+  output: "머릿속에만 있던 생각을 글이나 말로 꺼내 보세요.",
+  wealth: "큰 목표 하나보다 이번 달 안에 끝낼 일을 하나씩 정해 보세요.",
+  officer: "맡은 일의 범위를 먼저 정하고 도움이 필요하면 일찍 말하세요.",
+};
 
 export const YEAR_MATCH_LINES: readonly string[] = [];
 

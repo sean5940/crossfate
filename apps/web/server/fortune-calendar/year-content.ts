@@ -7,9 +7,16 @@
 
 import type { ReportSection } from "@/server/open-step/report-content-source";
 
-import { personalYearNumber, tenGod, yearPillar } from "./calendar-math";
+import { personalMonthNumber, personalYearNumber, tenGod, tenGodGroup, yearPillar } from "./calendar-math";
 import type { FortunePair, FortunePerson } from "./person-source";
-import { YEAR_FORTUNE_LINES, YEAR_PLACEHOLDER } from "./year-dictionary";
+import {
+  YEAR_ADVICE_LINES,
+  YEAR_FLOW_GOD_LINES,
+  YEAR_FLOW_NUMBER_LINES,
+  YEAR_FORTUNE_LINES,
+  YEAR_MONTH_LINES,
+  YEAR_PLACEHOLDER,
+} from "./year-dictionary";
 
 export const YEAR_DEEP_SECTION_TITLES = ["올해의 큰 흐름", "달마다 흐름", "올해의 조언"] as const;
 
@@ -26,8 +33,20 @@ export function yearFortune(person: FortunePerson, year: number): string {
 }
 
 /** 세 섹션이고 제목은 `YEAR_DEEP_SECTION_TITLES` 순서다. ADR-0006 `deep-content.ts` 만 부른다. */
-export function yearDeepSections(_person: FortunePerson, _year: number): readonly ReportSection[] {
-  return [];
+export function yearDeepSections(person: FortunePerson, year: number): readonly ReportSection[] {
+  const yearStem = yearPillar(year).stem;
+  const god = tenGod(person.dayMaster, yearStem);
+  const number = personalYearNumber(person.birth, year);
+  const months = Array.from({ length: 12 }, (_, i) => {
+    const month = i + 1;
+    return `${month}월 ${YEAR_MONTH_LINES[personalMonthNumber(person.birth, year, month) - 1]}`;
+  });
+  const [flowTitle, monthTitle, adviceTitle] = YEAR_DEEP_SECTION_TITLES;
+  return [
+    { title: flowTitle, body: `${YEAR_FLOW_GOD_LINES[god]} ${YEAR_FLOW_NUMBER_LINES[number - 1]}` },
+    { title: monthTitle, body: months.join("\n") },
+    { title: adviceTitle, body: `${year}년에는 ${YEAR_ADVICE_LINES[tenGodGroup(person.dayMaster, yearStem)]}` },
+  ];
 }
 
 /** '<year>년에는 …' */
