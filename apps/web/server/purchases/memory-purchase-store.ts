@@ -8,7 +8,7 @@
  * 여덟 메서드가 모두 이 오류를 받는다.
  */
 
-import { explainClaimMiss, explainOpenMiss, isBackfillTarget } from "./purchase-rules";
+import { explainClaimMiss, explainOpenMiss, isBackfillTarget, isPremiumProduct } from "./purchase-rules";
 import type { ClaimRefundResult, MarkOpenedResult, PurchaseRecord, PurchaseStore } from "./purchase-store";
 
 export interface MemoryPurchaseStore extends PurchaseStore {
@@ -112,14 +112,44 @@ export function createMemoryPurchaseStore(seed: readonly PurchaseRecord[]): Memo
     },
     listPurchaseTimes: async () => {
       throwIfPending("listPurchaseTimes");
-      return [...records.values()].map((record) => ({
-        product: record.product,
-        paymentConfirmedAt: copyTime(record.paymentConfirmedAt),
-        openedAt: copyTime(record.openedAt),
-        refundedAt: copyTime(record.refundedAt),
-        refundClaimedAt: copyTime(record.refundClaimedAt),
-      }));
+      return [...records.values()].flatMap((record) =>
+        isPremiumProduct(record.product)
+          ? [
+              {
+                product: record.product,
+                paymentConfirmedAt: copyTime(record.paymentConfirmedAt),
+                openedAt: copyTime(record.openedAt),
+                refundedAt: copyTime(record.refundedAt),
+                refundClaimedAt: copyTime(record.refundClaimedAt),
+              },
+            ]
+          : [],
+      );
     },
+    // 아래 일곱 메서드는 TASK-3 이 채우는 스텁이다. 저장하지 않고 반환 타입의 기본값을 돌려준다.
+    createPendingPeriodPurchase: async (input) => ({
+      status: "created",
+      purchase: {
+        id: "",
+        product: input.product,
+        subjectId: input.subjectId,
+        periodKey: input.periodKey,
+        viewerResultId: input.viewerResultId,
+        amount: input.amount,
+        paymentKey: "",
+        paymentConfirmedAt: null,
+        openedAt: null,
+        refundedAt: null,
+        refundInquiryAt: null,
+        refundClaimedAt: null,
+      },
+    }),
+    settlePeriodPurchase: async (_input) => ({ settled: false }),
+    findPeriodPurchase: async (_query) => null,
+    listPeriodPurchases: async (_query) => [],
+    listGroupDeepPurchases: async (_groupId) => [],
+    getDeepSnapshot: async (_purchaseId) => null,
+    putDeepSnapshot: async (_purchaseId, _content, _at) => undefined,
     snapshot: read,
     failNext: (method, error = new Error("메모리 저장소에 지정해 둔 실패가 났습니다")) => {
       pendingErrors.set(method, error);
