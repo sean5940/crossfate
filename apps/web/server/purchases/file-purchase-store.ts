@@ -161,7 +161,7 @@ export function createFilePurchaseStore(dir: string): PurchaseStore {
     listPurchaseTimes: async () =>
       Object.values(readDatabase(dir).purchases ?? {}).flatMap((row) => {
         const record = toRecord(row);
-        if (record === null) {
+        if (record === null || !isPremiumProduct(record.product)) {
           return [];
         }
         return [
@@ -174,5 +174,29 @@ export function createFilePurchaseStore(dir: string): PurchaseStore {
           },
         ];
       }),
+    // 아래 일곱 메서드는 TASK-3 이 채우는 스텁이다. 저장하지 않고 반환 타입의 기본값을 돌려준다.
+    createPendingPeriodPurchase: async (input) => ({
+      status: "created",
+      purchase: {
+        id: "",
+        product: input.product,
+        subjectId: input.subjectId,
+        periodKey: input.periodKey,
+        viewerResultId: input.viewerResultId,
+        amount: input.amount,
+        paymentKey: "",
+        paymentConfirmedAt: null,
+        openedAt: null,
+        refundedAt: null,
+        refundInquiryAt: null,
+        refundClaimedAt: null,
+      },
+    }),
+    settlePeriodPurchase: async (_input) => ({ settled: false }),
+    findPeriodPurchase: async (_query) => null,
+    listPeriodPurchases: async (_query) => [],
+    listGroupDeepPurchases: async (_groupId) => [],
+    getDeepSnapshot: async (_purchaseId) => null,
+    putDeepSnapshot: async (_purchaseId, _content, _at) => undefined,
   };
 }

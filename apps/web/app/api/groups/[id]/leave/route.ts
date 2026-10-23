@@ -1,0 +1,11 @@
+/**
+ * 그룹 나가기 요청을 받는 route 의 스텁이다 (ADR-0007 6절 `POST /api/groups/[id]/leave`). TASK-11 이후 채운다.
+ * 스텁은 요청을 읽지 않고 저장소 오류 응답만 돌려준다. 채울 때 본문은 없다.
+ */
+
+import type { LeaveGroupResult } from "@/server/groups/group-actions";
+
+export async function POST(_request: Request, _ctx: { params: Promise<{ id: string }> }): Promise<Response> {
+  const result: LeaveGroupResult = { status: "error", code: "store_failed" };
+  return Response.json(result, { status: 500 });
+}
