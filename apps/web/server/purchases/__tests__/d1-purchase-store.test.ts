@@ -1,12 +1,17 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
 import { describe, expect, it } from "vitest";
 
 import { numberedD1 } from "@/lib/__tests__/numberedD1";
 import type { D1Database } from "@/lib/db/d1";
-import { createD1PurchaseStore } from "@/server/purchases/d1-purchase-store";
-import type { PurchaseRecord } from "@/server/purchases/purchase-store";
+import { PERIOD_CONFLICT_CLAUSE, createD1PurchaseStore } from "@/server/purchases/d1-purchase-store";
+import { PURCHASES_PERIOD_UNIQUE_INDEX, type PurchaseRecord } from "@/server/purchases/purchase-store";
 
 import { registerBackfillCases } from "./support/backfill-cases";
+import { registerMixedProductCases } from "./support/mixed-product-cases";
 import { registerOpenCases } from "./support/open-cases";
+import { registerPeriodCases } from "./support/period-cases";
 import { registerRefundCases } from "./support/refund-cases";
 import { CONFIRMED_AT, PURCHASE_ID, purchaseRecord, type SeedStore } from "./support/store-fixtures";
 
@@ -28,6 +33,8 @@ function rowOf(record: PurchaseRecord): SeedRow {
     refunded_at: isoOrNull(record.refundedAt),
     refund_inquiry_at: isoOrNull(record.refundInquiryAt),
     refund_claimed_at: isoOrNull(record.refundClaimedAt),
+    period_key: record.periodKey ?? null,
+    viewer_result_id: record.viewerResultId ?? null,
   };
 }
 
@@ -53,6 +60,18 @@ const seed: SeedStore = (records) => storeWith(records.map(rowOf));
 registerOpenCases("D1 저장소", seed);
 registerRefundCases("D1 저장소", seed);
 registerBackfillCases("D1 저장소", seed);
+registerPeriodCases("D1 저장소", () => seed([]), { seed });
+registerMixedProductCases("D1 저장소", seed);
+
+// on conflict 대상이 0006 의 유일 색인과 글자까지 다르면 부분 색인을 충돌 대상으로 잡지 못해 insert 가 던진다.
+describe("D1 저장소의 기간 행 충돌 대상", () => {
+  it("on conflict 문장이 0006 이관의 유일 색인과 같은 칸·같은 조건이다", () => {
+    const migration = readFileSync(fileURLToPath(new URL("../../../migrations/0006_fortune_calendar.sql", import.meta.url)), "utf8");
+    const index = new RegExp(`create unique index ${PURCHASES_PERIOD_UNIQUE_INDEX} on purchases (\\(.*\\)) where (.*);`).exec(migration);
+
+    expect(PERIOD_CONFLICT_CLAUSE).toBe(`on conflict ${index?.[1]} where ${index?.[2]} do nothing`);
+  });
+});
 
 describe("D1 저장소의 행 읽기", () => {
   // 무료 기간 기록은 amount·payment_id 가 null 이다. paid_at 에 값이 남아 있어도 settled 가 0 이면 결제 확인으로 읽으면 안 된다.
