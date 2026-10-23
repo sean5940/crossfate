@@ -131,7 +131,69 @@ function buildMatchLines(): readonly string[] {
 /** 쉰 문장이다. 순서는 (앞 사람 무리 × 5 + 뒤 사람 무리) × 2 + 마무리 번호다. 모두 `{year}년에는 ` 로 시작한다. */
 export const YEAR_MATCH_LINES: readonly string[] = buildMatchLines();
 
-export const WORK_YEAR_LINES: readonly string[] = [];
+/** 문장 둘을 무리 순서(`TEN_GOD_GROUP_ORDER`)로 곱하고 마무리 둘을 곱해 쉰 문장을 만든다. 순서는 (앞 무리 × 5 + 뒤 무리) × 2 + 마무리 번호다. */
+function buildWorkLines(
+  firsts: readonly string[],
+  seconds: readonly string[],
+  closings: readonly string[],
+): readonly string[] {
+  return firsts.flatMap((first) =>
+    seconds.flatMap((second) => closings.map((closing) => `${first} ${second} ${closing}`)),
+  );
+}
 
-/** `WORK_YEAR_LINES` 와 같은 문자열이 없다. */
-export const WORK_TIP_LINES: readonly string[] = [];
+const WORK_YEAR_VIEWER_CLAUSES: readonly string[] = [
+  "올해 나는 배우고 정리하는 쪽에 힘이 실려요.",
+  "올해 나는 사람들과 어울려 일할 때 힘이 나요.",
+  "올해 나는 아이디어를 말하고 만드는 일에 힘이 실려요.",
+  "올해 나는 눈앞의 일을 하나씩 끝낼 때 힘이 나요.",
+  "올해 나는 맡은 책임을 지는 쪽에 힘이 실려요.",
+];
+
+const WORK_YEAR_PEER_CLAUSES: readonly string[] = [
+  "이 동료는 차분히 준비하고 챙겨 주는 쪽이에요.",
+  "이 동료는 같이 부딪히며 의견을 나누는 쪽이에요.",
+  "이 동료는 새 아이디어를 쏟아 내는 쪽이에요.",
+  "이 동료는 일정과 결과를 꼼꼼히 챙기는 쪽이에요.",
+  "이 동료는 기준과 마감을 중요하게 여기는 쪽이에요.",
+];
+
+const WORK_YEAR_CLOSINGS: readonly string[] = [
+  "서로 맞춰 가면 일이 부드럽게 풀려요.",
+  "서로 속도를 확인하면서 가면 편해요.",
+];
+
+/** 연도를 담지 않는다. 앞의 `<YYYY>년:` 머리는 화면 틀이 붙인다. 쉰 문장이다. */
+export const WORK_YEAR_LINES: readonly string[] = buildWorkLines(
+  WORK_YEAR_VIEWER_CLAUSES,
+  WORK_YEAR_PEER_CLAUSES,
+  WORK_YEAR_CLOSINGS,
+);
+
+const WORK_TIP_VIEWER_CLAUSES: readonly string[] = [
+  "먼저 자료와 배경을 충분히 읽어 두세요.",
+  "혼자 정하지 말고 먼저 의견을 물어보세요.",
+  "아이디어를 말하기 전에 한 줄로 정리해 보세요.",
+  "일의 순서와 마감을 먼저 적어서 보여 주세요.",
+  "맡은 범위를 먼저 말해서 서로 기대를 맞춰 보세요.",
+];
+
+const WORK_TIP_PEER_CLAUSES: readonly string[] = [
+  "동료가 준비할 시간이 필요하면 하루쯤 기다려 주세요.",
+  "동료가 편하게 말하도록 회의 전에 가볍게 안부를 물어보세요.",
+  "동료가 낸 아이디어는 먼저 끝까지 들어 보세요.",
+  "동료가 정한 일정은 가능한 한 그대로 지켜 주세요.",
+  "동료가 기준을 말하면 이유를 한 번 되물어 보세요.",
+];
+
+const WORK_TIP_CLOSINGS: readonly string[] = [
+  "그러면 올해 같이 일하기가 한결 수월해요.",
+  "이렇게 하면 오해가 눈에 띄게 줄어요.",
+];
+
+/** `WORK_YEAR_LINES` 와 같은 문자열이 없다. 쉰 문장이다. */
+export const WORK_TIP_LINES: readonly string[] = buildWorkLines(
+  WORK_TIP_VIEWER_CLAUSES,
+  WORK_TIP_PEER_CLAUSES,
+  WORK_TIP_CLOSINGS,
+);

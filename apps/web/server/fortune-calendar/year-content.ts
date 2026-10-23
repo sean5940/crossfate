@@ -29,6 +29,8 @@ import {
   YEAR_MATCH_LINES,
   YEAR_MONTH_LINES,
   YEAR_PLACEHOLDER,
+  WORK_TIP_LINES,
+  WORK_YEAR_LINES,
 } from "./year-dictionary";
 
 export const YEAR_DEEP_SECTION_TITLES = ["올해의 큰 흐름", "달마다 흐름", "올해의 조언"] as const;
@@ -83,11 +85,11 @@ export function yearMatchLine(pair: FortunePair, year: number): string {
 }
 
 /** 앞의 '<YYYY>년: ' 은 붙이지 않는다. */
-export function workYearLine(_viewer: FortunePerson, _peer: FortunePerson, _year: number): string {
-  return "";
+export function workYearLine(viewer: FortunePerson, peer: FortunePerson, year: number): string {
+  return WORK_YEAR_LINES[groupSentenceIndex(viewer, peer, year)] ?? "";
 }
 
 /** `WORK_TIP_LINES` 에서 고른다. ADR-0007 `group-deep-content.ts` 만 부른다. */
-export function workTipYearLine(_viewer: FortunePerson, _peer: FortunePerson, _year: number): string {
-  return "";
+export function workTipYearLine(viewer: FortunePerson, peer: FortunePerson, year: number): string {
+  return WORK_TIP_LINES[groupSentenceIndex(viewer, peer, year)] ?? "";
 }
