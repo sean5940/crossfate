@@ -169,12 +169,15 @@ export interface GatedCreator {
   creator: ResultCreator;
   creates: { input: JoinBirthInput; locale: string; resultId: string }[];
   removes: string[];
+  /** 둘이 모이지 못해 `GATE_TIMEOUT_MS` 뒤에 첫 호출을 자동으로 풀었으면 참이다. 동시 경우를 검증하는 시험은 이 값이 거짓임을 단언한다. */
+  readonly timedOut: boolean;
 }
 
 /** `create` 둘이 모일 때까지 첫 호출을 붙잡는 대역이다. 결과 id 는 `r-new-<생년월일>` 이다. */
 export function gatedCreator(): GatedCreator {
   const creates: GatedCreator["creates"] = [];
   const removes: string[] = [];
+  let timedOut = false;
   let open: () => void = () => undefined;
   const bothArrived = new Promise<void>((resolve) => {
     open = resolve;
@@ -184,12 +187,29 @@ export function gatedCreator(): GatedCreator {
       const resultId = `r-new-${input.date}`;
       creates.push({ input, locale, resultId });
       if (creates.length >= 2) open();
-      else await Promise.race([bothArrived, new Promise<void>((resolve) => setTimeout(resolve, GATE_TIMEOUT_MS))]);
+      else {
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        const expired = new Promise<void>((resolve) => {
+          timer = setTimeout(() => {
+            timedOut = true;
+            resolve();
+          }, GATE_TIMEOUT_MS);
+        });
+        await Promise.race([bothArrived, expired]);
+        clearTimeout(timer);
+      }
       return { resultId, setCookie: `${ownerCookieName(resultId)}=${ownerCookieValue(resultId)}` };
     },
     remove: async (resultId) => {
       removes.push(resultId);
     },
   };
-  return { creator, creates, removes };
+  return {
+    creator,
+    creates,
+    removes,
+    get timedOut() {
+      return timedOut;
+    },
+  };
 }

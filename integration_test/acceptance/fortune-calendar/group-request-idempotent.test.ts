@@ -179,6 +179,7 @@ async function runFlow(spec: FlowSpec) {
   const cookie = asMember(spec.cookieOf);
   const received: Record<ActionKey, number> = { create: 0, join: 0, leave: 0, delete: 0 };
   let finished = 0;
+  let answered = true;
   let release: () => void = () => undefined;
   const gate = new Promise<void>((resolve) => {
     release = resolve;
@@ -212,11 +213,15 @@ async function runFlow(spec: FlowSpec) {
     for (let index = 0; index < 3; index += 1) spec.pressAgain(rtl, container);
     await tick(30);
     release();
-    await rtl.waitFor(() => expect(finished).toBeGreaterThan(0), { timeout: 500 }).catch(() => undefined);
+    await rtl
+      .waitFor(() => expect(finished).toBeGreaterThanOrEqual(1), { timeout: 5000 })
+      .catch(() => {
+        answered = false;
+      });
     await tick(30);
     return null;
   });
-  return { drawn: outcome, received, changed: await spec.changed(made.store), creates: creator.creates.length };
+  return { drawn: outcome, answered, received, changed: await spec.changed(made.store), creates: creator.creates.length };
 }
 
 it("TC-fortune-calendar-041 같은 요청 id 로 다시 온 만들기·들어오기는 그룹·멤버를 하나 더 만들지 않고 서버가 받은 요청은 한 번이다", async () => {
@@ -262,6 +267,7 @@ it("TC-fortune-calendar-041 같은 요청 id 로 다시 온 만들기·들어오
   for (const spec of FLOWS) {
     const flow = await runFlow(spec);
     expect(flow.drawn.ok, `[${spec.key}] 화면을 그리지 못했다: ${flow.drawn.ok ? "" : String((flow.drawn as { thrown: unknown }).thrown)}`).toBe(true);
+    expect(flow.answered, `[${spec.key}] 응답이 시한 안에 끝나지 않았다`).toBe(true);
     expect(flow.received, `[${spec.key}] 서버가 받은 요청 수`).toEqual({ create: 0, join: 0, leave: 0, delete: 0, [spec.key]: 1 });
     expect(flow.changed, `[${spec.key}] 서버 상태 변화`).toEqual(spec.expectedChange);
     if (spec.key === "join") expect(flow.creates, "화면 들어오기에서 결과를 만든 횟수").toBe(1);

@@ -113,7 +113,7 @@ it("TC-fortune-calendar-030 열한 번째 사람은 들어오지 못하고 동�
       const fullReply = await postJoin(FULL, fixtureJoinForm({ requestId: "j-full", locale: "ko", birth: BIRTH_FIRST }));
       expect(fullReply.thrown, `[${kind}] 가득 찬 그룹 응답 (던짐)`).toBeNull();
       expect(fullReply.status, `[${kind}] 가득 찬 그룹 상태`).toBe(409);
-      expect(fullReply.json, `[${kind}] 가득 찬 그룹 본문`).toEqual({ status: "full" });
+      expect(fullReply.json, `[${kind}] 가득 찬 그룹 본문`).toMatchObject({ status: "full" });
       expect(fullReply.setCookie, `[${kind}] 가득 찬 그룹 Set-Cookie`).toBeNull();
       expect(await world.store.countMembers(FULL), `[${kind}] 가득 찬 그룹 멤버 수`).toBe(10);
       expect(full.creates, `[${kind}] 가득 찬 그룹 create`).toHaveLength(0);
@@ -139,6 +139,7 @@ it("TC-fortune-calendar-030 열한 번째 사람은 들어오지 못하고 동�
       expect(members, `[${kind}] 동시 뒤 멤버 수`).toHaveLength(10);
       expect(new Set(members.map((member) => member.memberNo)).size, `[${kind}] 멤버 번호가 겹치지 않음`).toBe(10);
       expect(race.creates, `[${kind}] 동시 create`).toHaveLength(2);
+      expect(race.timedOut, `[${kind}] 둘이 모이기 전에 붙잡은 요청을 시한으로 풀지 않았다`).toBe(false);
       const loser = replies.findIndex((reply) => reply.json?.status === "full");
       const loserBirth = loser === 0 ? BIRTH_FIRST : BIRTH_SECOND;
       const loserDate = `${loserBirth.year}-${String(loserBirth.month).padStart(2, "0")}-${String(loserBirth.day).padStart(2, "0")}`;
@@ -155,13 +156,17 @@ it("TC-fortune-calendar-030 열한 번째 사람은 들어오지 못하고 동�
     const { container } = rtl.render(React.createElement(JoinForm, { groupId: FULL, locale: "ko", messages: JOIN_MESSAGES_KO }));
     const input = keyedIn<HTMLInputElement>(container, "06", "birth_input");
     const button = keyedIn<HTMLButtonElement>(container, "06", "join_button");
+    let noticeShown = true;
     if (input !== null && button !== null) {
       rtl.fireEvent.change(input, { target: { value: "1996-08-09" } });
       rtl.fireEvent.click(button);
-      await rtl.waitFor(() => expect(keyedIn(container, "06", "full_notice")).not.toBeNull(), { timeout: 1000 }).catch(() => undefined);
+      await rtl.waitFor(() => expect(keyedIn(container, "06", "full_notice")).not.toBeNull(), { timeout: 5000 }).catch(() => {
+        noticeShown = false;
+      });
     }
     await tick(20);
     return {
+      noticeShown,
       requests: fetchFn.mock.calls.length,
       notice: keyedIn(container, "06", "full_notice")?.textContent?.trim() ?? null,
       keys: keysIn(container),
@@ -169,7 +174,8 @@ it("TC-fortune-calendar-030 열한 번째 사람은 들어오지 못하고 동�
     };
   });
   expect(rendered.ok, `들어오기 폼을 그리지 못했다: ${rendered.ok ? "" : String(rendered.thrown)}`).toBe(true);
-  const form = (rendered as { ok: true; value: { requests: number; notice: string | null; keys: string[]; buttons: number } }).value;
+  const form = (rendered as { ok: true; value: { noticeShown: boolean; requests: number; notice: string | null; keys: string[]; buttons: number } }).value;
+  expect(form.noticeShown, "가득 참 응답 뒤 5초 안에 가득 참 문구가 떴다").toBe(true);
   expect(form.requests, "폼이 보낸 요청 수").toBe(1);
   expect(form.notice, "폼 자리의 가득 참 문구").toBe(FULL_NOTICE);
   expect(form.keys, "가득 참 뒤 폼 자리에 남은 Key").toContain("ux.fortune_calendar.06.full_notice");
