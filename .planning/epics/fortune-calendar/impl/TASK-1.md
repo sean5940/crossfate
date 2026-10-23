@@ -137,7 +137,7 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
 | 1 | V2 충족 · unit apps/web/server/fortune-calendar/kst-period.test.ts (래퍼 green. TZ 두 번 실행은 래퍼 밖 명령이라 안 돌림 — batch 8 정적 검사로 갈음, PR 본문에 미확인 표기) | skip: worktree 에서 graphify MCP 가 막힘. export 이름·시그니처는 불변이라 호환 영향 없음 | 미실행 — 래퍼 밖 러너 호출 금지라 구현을 되돌려 돌리지 못함. 대신 기준 스텁(빈 문자열·0 반환)에서는 새 테스트 기대값이 전부 달라 실패함을 코드로 대조함 | - 테스트: apps/web/server/fortune-calendar/kst-period.test.ts ← V2 — 케이스 22개 / 경계값 16·단위 변환 6·판정 순서 0·null 빈값 0·화면 동작 0<br>- 테스트 이름: 제목 22개 대조, 걸린 것 없음<br>- 케이스 판단: 시나리오 22개 = 케이스 22개, 모두 V·결함 종류 대응<br>- 주석 문체: 직역·의인화·자리 0건 |
-| 2 | | | | |
+| 2 | V5 충족 · static 래퍼 GATE_VERIFY_RESULT=green. 이 batch 에 따로 매핑된 V 는 없음(날짜 틀 문구 기대값은 계획 batch 표 기준) | skip: worktree 에서 graphify MCP 가 막힘. export 이름·시그니처는 불변 | 미실행 — 래퍼 밖 러너 호출 금지. 스텁은 빈 문자열을 돌려줘 새 테스트 기대값과 모두 다름을 코드로 대조함 | - 테스트: apps/web/server/fortune-calendar/kst-period-format.test.ts ← V5(배정 V 없음. 계획 batch 2 표) — 케이스 7개 / 경계값 3·단위 변환 4·판정 순서 0·null 빈값 0·화면 동작 0<br>- 테스트 이름: 제목 7개 대조, 걸린 것 없음<br>- 케이스 판단: 시나리오 7개 = 케이스 7개, 모두 결함 종류 대응<br>- 주석 문체: 직역·의인화·자리 0건 |
 | 3 | | | | |
 | 4 | | | | |
 | 5 | | | | |

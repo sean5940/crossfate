@@ -1,7 +1,6 @@
 /**
- * KST 기간 판정 모듈이다 (ADR-0005 6절 `kst-period.ts`). 기간 키 판정은 채웠고 한국어 날짜 틀 다섯은 아직 스텁이다.
+ * KST 기간 판정 모듈이다 (ADR-0005 6절 `kst-period.ts`). 기간 키 판정과 한국어 날짜 틀 다섯을 둔다.
  *
- * 스텁 함수는 반환 타입의 기본값만 돌려주고 throw 하지 않는다.
  * Source 배치 확인(impl 문서 N절 행 10): 켜진 로캘은 `ko` 하나이고 한국어 주소는 접두어 없이 `/result/<id>` 다
  * (`apps/web/i18n/config.ts:14,24-36,57-61`).
  * 기간 판정은 `Date` 의 지역 시간 메서드를 쓰지 않는다. 에포크 밀리초에 9시간을 더한 값을 하루 길이로 나눈
@@ -102,27 +101,37 @@ export function isYearKey(raw: string): boolean {
   return /^\d{4}$/.test(raw);
 }
 
+/** 월요일이 첫 칸이다 */
+const WEEKDAY_NAMES_KO = ["월", "화", "수", "목", "금", "토", "일"] as const;
+
+function weekdayShortKo(date: DateKey): string {
+  return WEEKDAY_NAMES_KO[weekdayIndex(keyToDayNumber(date))] ?? "";
+}
+
 /** '10월 12일(월) ~ 10월 18일(일)' */
-export function formatWeekRangeKo(_week: WeekKey): string {
-  return "";
+export function formatWeekRangeKo(week: WeekKey): string {
+  const days = weekDays(week);
+  return `${formatMonthDayWeekdayKo(days[0] ?? week)} ~ ${formatMonthDayWeekdayKo(days[6] ?? week)}`;
 }
 
 /** '10월 19일' */
-export function formatMonthDayKo(_date: DateKey): string {
-  return "";
+export function formatMonthDayKo(date: DateKey): string {
+  const [, month, day] = date.split("-").map(Number);
+  return `${month}월 ${day}일`;
 }
 
 /** '10월 12일(월)' */
-export function formatMonthDayWeekdayKo(_date: DateKey): string {
-  return "";
+export function formatMonthDayWeekdayKo(date: DateKey): string {
+  return `${formatMonthDayKo(date)}(${weekdayShortKo(date)})`;
 }
 
 /** KST 날짜로 '2026년 10월 14일'. 그룹 만든 날짜 표시 */
-export function formatYearMonthDayKo(_at: Date): string {
-  return "";
+export function formatYearMonthDayKo(at: Date): string {
+  const [year, month, day] = kstDateKey(at).split("-").map(Number);
+  return `${year}년 ${month}월 ${day}일`;
 }
 
 /** '월요일' … '일요일' */
-export function weekdayKo(_date: DateKey): string {
-  return "";
+export function weekdayKo(date: DateKey): string {
+  return `${weekdayShortKo(date)}요일`;
 }
