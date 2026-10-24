@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-10-23
 last-reviewed: 2026-10-23
-status: todo
+status: done
 epic-key: fortune-calendar
 task-id: TASK-18
 deps: [TASK-0m]
@@ -21,6 +21,7 @@ related:
   - .planning/epics/fortune-calendar/tasks/TASK-0d.md
 supersedes: null
 superseded-by: null
+evidence: verify-fortune-calendar-TASK-18-6b507cb6be97
 ---
 
 # TASK-18: Q-fortune-calendar-56 답대로 고친 테스트 계획에 맞춰 TC-fortune-calendar-005 와 기간 행 seed 도우미, 결제 시작을 바로 부르는 TC 의 전제를 고친다

@@ -3,7 +3,7 @@
 doc-type: task-context
 template-version: null
 created: 2026-10-23
-last-reviewed: 2026-10-23
+last-reviewed: 2026-10-24
 status: active
 epic-key: fortune-calendar
 task-id: TASK-0a
@@ -19,16 +19,18 @@ superseded-by: null
 
 # TASK-0a 맥락: 승인된 설계(ADR-0005·0006·0007·0008)의 결정·공개 API 시그니처·CI 체크 원문
 
-S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 승인된 S3 묶음의 ADR 네 개에서 결정 절(2절)과 공개 API 시그니처 절(6절), ADR-0008 의 CI 체크 절(7절)을 원문 그대로 옮긴 사본이고, S4a 계획 세션이 Source 를 읽어 본 것과 TASK-0a 가 확인할 목록을 덧붙인다. TASK-0a 와 모든 구현 task(TASK-1~17), QA task TASK-18 이 이 파일을 설계 정본의 사본으로 읽는다. 원문과 이 사본이 다르면 원문(Product)이 이긴다. ADR 이 인용하는 ADR-0001~0004 는 open-to-unlock 의 설계이고 그 사본은 `.planning/epics/open-to-unlock/context/TASK-0a.md` 에 있다.
+S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 승인된 S3 묶음의 ADR 네 개에서 결정 절(2절)과 공개 API 시그니처 절(6절), ADR-0008 의 CI 체크 절(7절)을 원문 그대로 옮긴 사본이고, S4a 계획 세션이 Source 를 읽어 본 것과 TASK-0a 가 확인할 목록을 덧붙인다. TASK-0a 와 모든 구현 task(TASK-1~17), QA task TASK-18·19 가 이 파일을 설계 정본의 사본으로 읽는다. 원문과 이 사본이 다르면 원문(Product)이 이긴다. ADR 이 인용하는 ADR-0001~0004 는 open-to-unlock 의 설계이고 그 사본은 `.planning/epics/open-to-unlock/context/TASK-0a.md` 에 있다.
 
 ## 1. 출처
 
 | Product 경로 | 입력 사본 sha256 | brief.md 승인 blob |
 |---|---|---|
 | decisions/adr/0005-kst-period-and-deterministic-content.md | a52223ce9c39587538113ee21b7197c0698e5600fef65dd7c6eb2430e4665adb | a20dd60c6847b43a0cffe9e42d5966325610d7dc |
-| decisions/adr/0006-period-products-and-open-step.md | 89b69e621f9791d9b6b8e0031d312cbaaea25b94ce8f0d072ccbbffe4b07e31b | d7e7864bfc97521cef1953d8fbd59f3f7adcfdfe |
+| decisions/adr/0006-period-products-and-open-step.md | 6c4355c1031998265da581221d21b143554d36d46bfd7cea1f5c5f11927d6c1f | 이번 판 S3 재승인 blob(brief.md 참조. 앞 판 d7e7864bfc97521cef1953d8fbd59f3f7adcfdfe) |
 | decisions/adr/0007-work-group.md | e21f96239983a1b9b88af36e92cc4f8b2c1e0b18162ad046453e0221a8e3bf1d | 7d6571dab7e35b6bb40a719795ac8ac7c3c874e9 |
-| decisions/adr/0008-weekly-views-and-deployment.md | e5e6ae414d41dc5505cf9ac6a92210b9253c1d00cec26b0e0a187d435dc64867 | 498bfbe9685fca2949fa1941dd61b96fae83fe43 |
+| decisions/adr/0008-weekly-views-and-deployment.md | 03e0986b9a98ac9822227fe250b4ca30481318ac0743c69505fecf9abf6378b7 | 이번 판 S3 재승인 blob(brief.md 참조. 앞 판 498bfbe9685fca2949fa1941dd61b96fae83fe43) |
+
+2026-10-24 판: Q-fortune-calendar-57 답으로 ADR-0006 은 1절·2절 열람 스냅숏의 스냅숏 꼴 한 항목·5절·6절 `getDeepSnapshot`·`putDeepSnapshot`·`DeepBody` 주석·N절이, ADR-0008 은 7절 CIC-0002 「이 에픽에서 덮는 것」 끝 문장이 바뀌었다. 결정은 둘 다 그대로다. 이 사본은 2·6·7절의 바뀐 곳을 옮겼다.
 
 ## 2. 결정 원문
 
@@ -82,7 +84,8 @@ S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 승인된 S3 
 - 같은 기간의 구매가 둘(PRD N절, Q-fortune-calendar-39·55): Q-fortune-calendar-55 답의 유일 색인 때문에 같은 기간 키에 환불 안 된 구매 행은 둘이 될 수 없다. 두 사람이 거의 같은 때 시작하면 뒤에 시작한 쪽이 앞 사람의 결제 확인 전 행을 `reused` 로 받아 두 결제 창이 같은 주문 id 를 쓴다. 결제 확인은 먼저 온 쪽 하나만 된다. `confirmPayment` 는 세 상품이면 결제 대행사 승인을 부르기 전에 `findById(주문 id)` 로 행을 읽고, 이미 `settled = 1` 이면 승인을 부르지 않고 `already_settled` 로 끝내 기존 결제 실패 길로 돌려보낸다. 승인하지 않은 결제는 결제 대행사에서 청구되지 않는다. 두 확인이 그 읽기를 함께 지나도 결제 대행사가 한 주문 id 를 한 번만 승인하므로(N절 TASK-0a 확인 항목) 두 번째 승인은 실패한다. 그래서 Q-fortune-calendar-39 가 다룬 "결제가 두 건 확인되는" 경우는 이 저장 방식에서 생기지 않는다. Q-fortune-calendar-39 답은 환불 규칙으로 그대로 둔다. 운영자가 그런 두 번째 청구를 알게 되어도 먼저 찾아 돌려주지 않고 구매자 문의를 기다리며, 결제 확인 때의 자동 취소를 두지 않는다(4절 E). 화면 표시는 구매 하나가 있는 것과 같다(UXDR-0006 N절).
 - 고르기 규칙(`findPeriodPurchase`): 같은 상품·대상·기간(·멤버)의 행 가운데 (1) 결제 확인·환불 안 됨·열람 시각 있음인 행이 있으면 열람 시각이 가장 이른 행, (2) 없으면 결제 확인·환불 안 됨인 행 가운데 `paid_at` 이 가장 이른 행, (3) 없으면 null 이다. 결제 확인 전 행과 환불된 행(열람 시각이 있어도)만 있으면 null 이라 사지 않은 표시다(AC-fortune-calendar-004·006·072). 유일 색인 아래에서 (1)·(2) 에 드는 행은 많아야 하나라 규칙은 그 행을 고르는 것과 같다. 규칙을 그대로 두는 것은 메모리·파일 구현이 같은 판정을 내게 하려는 것이다.
 - 상세 자리 판정(`getPeriodDeepView`, 이번 주·올해 상세). ADR-0001 의 `getReportView` 와 같은 세 갈래를 낸다. `not_bought` 는 담긴 것 항목 이름만, `pre_open` 은 목차만 담고 본문 칸이 없다(환불 처리 중인 행도 `pre_open` 이고 그때 열면 409 다, ADR-0001 2절과 같다). `opened` 만 본문을 담는다. 본문을 만드는 함수(ADR-0005 의 `weeklyDeepSections`·`yearDeepSections`)는 `deep-content.ts` 의 `loadPeriodDeepBody` 하나로만 부르고 그 함수를 부르는 곳은 `period-deep-view.ts`·`open-period-deep.ts` 둘뿐이다. 그룹 상세 본문의 길은 ADR-0007 이 같은 방식으로 `deep-content.ts` 의 `loadGroupDeepBody` 하나로 모은다.
-- 열람 스냅숏. `week-deep`·`year-deep` 은 열람 시각을 저장한 직후 그 본문을 JSON 문자열로 `period_deep_snapshots` 에 한 번 넣는다(`insert … on conflict do nothing`). `opened` 판정은 스냅숏이 있으면 그것을 돌려주고, 없으면(넣기가 실패했거나 이 결정 전 행) 본문을 만들어 같은 문장으로 넣은 뒤 돌려준다. 그래서 산 주·해의 판은 사전 문장이 그 뒤에 바뀌어도 연 때의 문자열로 남는다(REQ-fortune-calendar-008·019, AC-fortune-calendar-008·019). `group-deep` 은 이 표를 쓰지 않는다. 지금 그룹의 판은 산 뒤 들어온 동료를 더하고 나간 동료를 빼야 하므로(REQ-fortune-calendar-028·048) 볼 때마다 지금 멤버로 만들고, 그룹 밖에 남는 판은 ADR-0007 이 굳혀 남긴다.
+- 열람 스냅숏. `week-deep`·`year-deep` 은 열람 시각을 저장한 직후 그 본문을 JSON 문자열로 `period_deep_snapshots` 에 한 번 넣는다(`insert … on conflict do nothing`). `opened` 판정은 스냅숏이 있으면 그것을 돌려주고, 없으면(넣기가 실패했거나 이 결정 전 행) 본문을 만들어 같은 문장으로 넣은 뒤 돌려준다. 그래서 산 주·해의 판은 사전 문장이 그 뒤에 바뀌어도 연 때의 문자열로 남는다(REQ-fortune-calendar-008·019, AC-fortune-calendar-008·019).
+  - 스냅숏 꼴(Q-fortune-calendar-57 답대로 그대로 둠). `content` 는 `PeriodDeepBody` 를 `JSON.stringify` 한 문자열이다. 이번 주 상세의 로또는 `WeeklyDeepSections.lotto`(ADR-0005 `LottoLine` 다섯, 숫자 여섯씩 오름차순)로 숫자 배열 그대로 담기고 화면 글자(`formatLottoLine` 의 `'3 · 11 · 19 · 24 · 32 · 41'`)를 담지 않는다. 화면 글자는 `DeepBody` 가 그릴 때마다 `formatLottoLine` 으로 만든다. 숫자가 고정되면 같은 판의 로또 글자도 같으므로 REQ-fortune-calendar-008·011 이 숫자 배열로 성립한다. 글자를 스냅숏에 함께 담으면 한 판에 같은 값이 두 꼴로 있어 어긋날 길이 생긴다. 상세 풀이와 데이트 코스 문장은 사전 문장이 바뀌는 대상이라 문자열 그대로 담긴다. `group-deep` 은 이 표를 쓰지 않는다. 지금 그룹의 판은 산 뒤 들어온 동료를 더하고 나간 동료를 빼야 하므로(REQ-fortune-calendar-028·048) 볼 때마다 지금 멤버로 만들고, 그룹 밖에 남는 판은 ADR-0007 이 굳혀 남긴다.
 - 열어보기. `POST /api/fortune-calendar/open` 의 본문은 `{ product, subjectId, periodKey, viewerResultId? }` 다. `viewerResultId` 는 `group-deep` 에서만 필수이고 서버가 요청 브라우저의 소유 쿠키가 가리키는 결과에 그 id 가 있는지 본다(없으면 403). 서버가 `findPeriodPurchase` 로 행을 찾고 ADR-0001 의 `markOpened(purchaseId, now)` 를 한 번 부른다. 성공과 `already_opened` 면 본문을 돌려주고, 상태 코드·오류 꼴은 ADR-0001 2절과 같다(500 저장 실패, 403 접근 불가, 404 구매 없음, 409 열 수 없음, 400 잘못된 입력). 오류 응답에는 본문이 없다. 이번 주·올해 상세의 접근 판정은 링크를 가진 누구나다(ADR-0001 의 `ReportAccess` 와 같은 규칙). 그룹 상세의 접근 판정과 본문(지금 그룹의 판인지 남은 판인지)은 ADR-0007 `resolveGroupDeepOpen` 이 정한다. ADR-0001 의 `/api/open-step/open` 은 바꾸지 않는다(4절 B).
 - 환불. ADR-0002 의 환불 스크립트를 그대로 쓴다. 판정은 상품을 보지 않으므로 세 상품에도 열람 우선·날 단위 7일 기간·전액(`amount` 1,000원) 취소가 같다(AC-fortune-calendar-014·021·056·059·060). 페이지 언어와 상관없이 구매에 적용한다(PRD N절). 진입점이 상품 id 를 거르면 S4a TASK-0a 가 세 id 를 더한다. 그룹이 지워졌거나 산 멤버가 나간 그룹 상세 구매도 같은 길이다(REQ-fortune-calendar-055).
 - 지난 기간 목록(UXDR-0005). `listBoughtPastPeriods` 는 결제 확인·환불 안 됨인 행의 기간 가운데 지금 기간이 아닌 것을 최근부터 낸다(열람 시각을 남긴 채 환불된 기간은 없다, AC-fortune-calendar-072). 지난 기간 항목은 같은 페이지에 고른 기간 인자(`?week=YYYY-MM-DD`·`?year=YYYY`)를 단 링크다. 페이지는 인자가 꼴에 맞고 그 기간이 목록에 있을 때만 고른 상세 자리를 그리고, 아니면 인자를 무시한다. 고른 상세 자리도 `getPeriodDeepView` 로 판정하고 열어보기 요청에 그 기간 키를 싣는다. 인자에는 생년월일이 없다.
@@ -340,8 +343,8 @@ apps/web/server/purchases/purchase-store.ts   // ADR-0001 의 모듈에 더한�
     findPeriodPurchase(query: PeriodPurchaseQuery): Promise<PurchaseRecord | null>   // 2절 고르기 규칙. 결제 확인 전 행은 돌려주지 않는다(D1·파일·메모리 모두 null). 결제 확인 전 행은 createPendingPeriodPurchase 가 돌려준 purchase 나 기존 findById 로 읽는다(Q-fortune-calendar-56)
     listPeriodPurchases(query: Omit<PeriodPurchaseQuery, 'periodKey'>): Promise<PurchaseRecord[]>   // 기간 상관없이 그 대상(·멤버)의 모든 행(결제 확인 전·환불됨 포함). 정렬은 periodKey 내림차순, 같은 기간은 paid_at 오름차순
     listGroupDeepPurchases(groupId: string): Promise<PurchaseRecord[]>   // 그 그룹 id 의 group-deep 행 전부. ADR-0007 의 지우기·나가기가 쓴다
-    getDeepSnapshot(purchaseId: string): Promise<string | null>
-    putDeepSnapshot(purchaseId: string, content: string, at: Date): Promise<void>   // insert … on conflict(purchase_id) do nothing
+    getDeepSnapshot(purchaseId: string): Promise<string | null>   // 넣은 content 그대로. JSON.parse 하면 PeriodDeepBody
+    putDeepSnapshot(purchaseId: string, content: string, at: Date): Promise<void>   // insert … on conflict(purchase_id) do nothing. content = JSON.stringify(PeriodDeepBody), week-deep 의 lotto 는 LottoLine 숫자 배열(화면 글자 아님, Q-fortune-calendar-57)
   }
 
 apps/web/server/fortune-calendar/products.ts
@@ -472,7 +475,7 @@ apps/web/components/fortune-calendar/PreOpenBlock.tsx   // 'use client'
 apps/web/components/fortune-calendar/DeepBody.tsx   // 훅이 없는 표시 컴포넌트
   export interface DeepBodyProps { body: PeriodDeepBody; focusFirst?: boolean }
   export function DeepBody(props: DeepBodyProps): JSX.Element
-    // week-deep(01): section_title 셋(tabindex=-1 은 첫째), deep_reading, date_course, lotto_lines > lotto_line 다섯(문서 순서가 생성 순서, 글은 formatLottoLine), lotto_note
+    // week-deep(01): section_title 셋(tabindex=-1 은 첫째), deep_reading, date_course, lotto_lines > lotto_line 다섯(문서 순서가 body.sections.lotto 순서, 글은 그 줄의 숫자를 formatLottoLine 으로 그린 것), lotto_note
     // year-deep(03): section_title·section_body 섹션마다
 
 apps/web/components/fortune-calendar/PeriodDeepArea.tsx   // 'use client'. 이번 주·올해 상세 자리
@@ -870,7 +873,7 @@ apps/web/scripts/ops/revisit-mondays.ts
     1. `corepack pnpm install --frozen-lockfile --prefer-offline`
     2. `corepack pnpm test test/acceptance integration_test/acceptance`
   - 로컬 게이트와 차이: 로컬 게이트에는 이 job 이 없다. 인수 테스트는 S4b 동안 red 일 수 있어 필수 게이트에 넣지 않는다(ADR-0009 2.2·2.3).
-  - 이 에픽에서 덮는 것: 이 에픽 자동 TC 는 `test/acceptance/`·`integration_test/acceptance/` 아래(하위 디렉터리는 테스트 계획 4절이 정한다)에 있어야 이 job 에서 돌고 CIC-0001 에서 빠진다. 경로에 `acceptance` 디렉터리가 없는 곳에 둔 TC 는 CIC-0001 에서 돌아 red 일 때 task PR 을 모두 막는다. 같은 job 이 open-to-unlock 인수 테스트도 함께 돌린다.
+  - 이 에픽에서 덮는 것: 이 에픽 자동 TC 는 `test/acceptance/`·`integration_test/acceptance/` 아래(하위 디렉터리는 테스트 계획 4절이 정한다)에 있어야 이 job 에서 돌고 CIC-0001 에서 빠진다. 경로에 `acceptance` 디렉터리가 없는 곳에 둔 TC 는 CIC-0001 에서 돌아 red 일 때 task PR 을 모두 막는다. 같은 job 이 open-to-unlock 인수 테스트도 함께 돌린다. `[S3]` 표지 질문 Q-fortune-calendar-56·57 의 답(테스트 계획을 고치고 설계는 그대로)으로 고친 TC-fortune-calendar-005·010 도 이 경로의 인수 TC 라 이 job 에서 돌고, 두 답은 job·명령·필수 여부를 바꾸지 않는다.
 
 NFR 과의 관계: 두 job 의 `checks:` 줄은 ADR-0003 의 것이고 이 에픽 NFR 을 잇지 않는다. NFR-fortune-calendar-01·02·05 는 테스트 계획의 TC 가 `verifies` 로 잇고 그 TC 는 CIC-0002 에서 돈다. NFR-fortune-calendar-03·04 는 `verification: manual` 이고 배포 체크리스트와 `revisit_reports` 기록으로 판정해(2절) CI 체크로 두지 않는다.
 
