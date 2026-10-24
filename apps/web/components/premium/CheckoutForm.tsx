@@ -170,6 +170,11 @@ export function CheckoutForm({ product, targetId, action, live, payerName = "", 
           locale,
         });
         if (result.error) setPayError(result.error);
+        // 기간 상품 결제 화면은 따로 떨어진 주소라 산 기간의 상세 자리로 옮겨 간다. 옮겨 가는 동안 계산 중 화면을 그대로 둔다.
+        if (result.redirectTo) {
+          window.location.assign(result.redirectTo);
+          return;
+        }
       } catch (error) {
         console.warn("[portone]", error);
         setPayError(failMessage);

@@ -14,6 +14,7 @@ const mocks = vi.hoisted(() => ({
   confirm: vi.fn(),
   fetchPayment: vi.fn(),
   revalidatePath: vi.fn(),
+  readPaymentConfig: vi.fn(),
 }));
 
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
@@ -32,6 +33,9 @@ vi.mock("@/lib/purchase", () => ({
 }));
 vi.mock("@/lib/ownership", () => ({ grantOwnership: vi.fn(), isOwner: vi.fn(), revokeOwnership: vi.fn() }));
 vi.mock("@/lib/payment/portoneClient", () => ({ fetchPayment: mocks.fetchPayment }));
+vi.mock("@/lib/payment/env", () => ({ readPaymentConfig: mocks.readPaymentConfig }));
+// 결제 확인 시각을 2026-10-14 12:00 KST 로 둔다. 그 주의 열쇠는 2026-10-12 다.
+vi.mock("@/server/time", () => ({ systemClock: { now: () => new Date("2026-10-14T03:00:00Z") } }));
 vi.mock("@/server/fortune-calendar/start-purchase", () => ({
   startPeriodPurchase: mocks.start,
   precheckPeriodPayment: mocks.precheck,
@@ -56,6 +60,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.getMatch.mockResolvedValue(null);
   mocks.getReading.mockResolvedValue(null);
+  mocks.readPaymentConfig.mockReturnValue({ mode: "dev" });
 });
 
 describe("unlockReport 의 기간 상품 갈래", () => {
@@ -107,5 +112,43 @@ describe("confirmPayment 의 기간 상품 갈래", () => {
 
     expect(mocks.confirm).not.toHaveBeenCalled();
     expect(state).toEqual({ error: ERRORS.payFailed });
+  });
+
+  // PC 결제창은 결제 화면 주소에 그대로 남는다. 확인이 끝나면 모바일 복귀와 같은 산 기간 자리로 보내야 한다.
+  it.each([
+    ["week-deep", "m-1", "2026-10-12", "/ko/match/m-1?paid=week:2026-10-12"],
+    ["year-deep", "r-1", "2026", "/ko/result/r-1?paid=year:2026"],
+    ["week-deep", "m-1", "2026-10-05", "/ko/match/m-1?paid=week:2026-10-05&week=2026-10-05"],
+  ])("%s 결제가 확인되면 산 기간 자리 주소(%s·%s)를 돌려준다", async (productId, targetId, periodKey, expected) => {
+    const purchase = {
+      id: "pay-1",
+      product: productId,
+      subjectId: targetId,
+      periodKey,
+      amount: 1000,
+    } as PurchaseRecord;
+    mocks.precheck.mockResolvedValue({ status: "approvable", purchase });
+    mocks.readPaymentConfig.mockReturnValue({
+      mode: "portone",
+      apiSecret: "secret",
+      channelKey: "ch-1",
+      channelType: "TEST",
+    });
+    mocks.fetchPayment.mockResolvedValue({
+      ok: true,
+      payment: {
+        id: "pay-1",
+        status: "PAID",
+        channel: { type: "TEST", key: "ch-1" },
+        currency: "KRW",
+        amount: { total: 1000, paid: 1000, cancelled: 0 },
+      },
+    });
+    mocks.confirm.mockResolvedValue({ status: "settled", purchase });
+
+    const state = await confirmPayment({ paymentId: "pay-1", productId, targetId, locale: "ko" });
+
+    expect(mocks.confirm).toHaveBeenCalledTimes(1);
+    expect(state).toEqual({ redirectTo: expected });
   });
 });
