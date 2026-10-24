@@ -165,19 +165,67 @@ export interface PeriodCheckoutMessages {
   payButton: string;
 }
 
-/** target 은 periodKey 로 채운다. */
-export function periodCheckoutMessagesKo(_product: PeriodProduct, _periodKey: string): PeriodCheckoutMessages {
-  return {
-    productName: "",
-    target: "",
-    price: "",
-    description: "",
-    deliveryMethodHeading: "",
-    deliveryMethod: "",
-    withdrawalHeading: "",
-    withdrawalNotice: "",
-    openNotice: "",
-    consentLabel: "",
-    payButton: "",
+const CHECKOUT_PRICE_KO = "1,000원 · 한 번만 결제";
+const CHECKOUT_DELIVERY_HEADING_KO = "상품 제공 방법";
+const CHECKOUT_WITHDRAWAL_HEADING_KO = "청약철회 안내";
+const CHECKOUT_WITHDRAWAL_NOTICE_KO =
+  "열어보기를 누르기 전에는 결제가 확인된 날의 다음 날을 1일로 세어 7일째 되는 날이 끝날 때(한국 시각 23:59:59)까지 문의하시면 결제 금액 전액을 환불해 드립니다. 열어보기를 누른 뒤에는 단순 변심으로는 환불할 수 없습니다.";
+const CHECKOUT_PAY_BUTTON_KO = "결제하기";
+
+/** 결제 화면 문구다 (화면 명세 02·04·08 3절 표). target 은 periodKey 로 채운다. */
+export function periodCheckoutMessagesKo(product: PeriodProduct, periodKey: string): PeriodCheckoutMessages {
+  const common = {
+    price: CHECKOUT_PRICE_KO,
+    deliveryMethodHeading: CHECKOUT_DELIVERY_HEADING_KO,
+    withdrawalHeading: CHECKOUT_WITHDRAWAL_HEADING_KO,
+    withdrawalNotice: CHECKOUT_WITHDRAWAL_NOTICE_KO,
+    payButton: CHECKOUT_PAY_BUTTON_KO,
   };
+  switch (product) {
+    case "week-deep":
+      return {
+        ...common,
+        productName: "이번 주 상세",
+        target: `대상: 이 궁합 · ${formatMonthDayKo(periodKey)}(월)부터 시작하는 주`,
+        description:
+          "상세 풀이, 데이트 코스, 로또 번호 5게임(1부터 45까지의 수 가운데 6개씩 5줄, 재미로 보는 번호)이 담깁니다.",
+        deliveryMethod:
+          "결제가 확인되면 궁합 화면에 이번 주 상세 목차와 열어보기 버튼이 보입니다. 열어보기를 눌러야 이번 주 상세가 열리며, 그때 제공이 시작됩니다. 산 주가 지난 뒤에도 같은 내용을 다시 볼 수 있습니다.",
+        openNotice:
+          "결제가 확인되면 이 궁합 링크를 가진 사람은 짝을 포함해 누구나 어느 브라우저에서나 열어보기를 누를 수 있으며, 누가 열든 그때부터 단순 변심으로는 환불할 수 없습니다.",
+        consentLabel:
+          "열어보기를 누르면 이번 주 상세 제공이 시작되며, 그 뒤에는 단순 변심으로는 청약철회(환불)를 할 수 없다는 데 동의합니다.",
+      };
+    case "year-deep":
+      return {
+        ...common,
+        productName: "올해 상세",
+        target: `대상: 이 결과 · ${Number(periodKey)}년`,
+        description: "이 결과의 그해 세운과 개인년으로 풀어 쓴 한 해의 상세가 담깁니다.",
+        deliveryMethod:
+          "결제가 확인되면 결과 화면에 올해 상세 목차와 열어보기 버튼이 보입니다. 열어보기를 눌러야 올해 상세가 열리며, 그때 제공이 시작됩니다. 해가 바뀐 뒤에도 산 해의 상세를 다시 볼 수 있고, 새해의 올해 상세는 따로 삽니다.",
+        openNotice:
+          "결제가 확인되면 이 결과 링크를 가진 사람은 누구나 어느 브라우저에서나 열어보기를 누를 수 있으며, 누가 열든 그때부터 단순 변심으로는 환불할 수 없습니다.",
+        consentLabel:
+          "열어보기를 누르면 올해 상세 제공이 시작되며, 그 뒤에는 단순 변심으로는 청약철회(환불)를 할 수 없다는 데 동의합니다.",
+      };
+    case "group-deep":
+      return {
+        ...common,
+        productName: "그룹 상세",
+        target: `대상: 이 그룹의 내 기준 · ${Number(periodKey)}년`,
+        description:
+          "그룹 동료마다 일하는 방식 축별 점수와 풀이, 그해 같이 일하는 요령이 담깁니다. 축별 점수와 풀이는 해가 바뀌어도 같고, 같이 일하는 요령은 산 해의 것만 열립니다. 산 뒤 들어오는 동료도 추가 결제 없이 더해집니다.",
+        deliveryMethod:
+          "결제가 확인되면 그룹 화면에 내 기준 그룹 상세 목차와 열어보기 버튼이 보입니다. 열어보기를 눌러야 그룹 상세가 열리며, 그때 제공이 시작됩니다. 해가 바뀐 뒤에도 산 해의 상세를 다시 볼 수 있습니다. 그룹이 지워지거나 내가 그룹에서 나가도 산 상세는 그때의 동료로 내 결과 화면에서 계속 볼 수 있습니다.",
+        openNotice:
+          "결제가 확인되면 내 기준 그룹 상세는 내 결과가 저장된 이 브라우저에서만 열 수 있으며, 열면 그때부터 단순 변심으로는 환불할 수 없습니다. 다른 동료에게는 내 기준 상세가 열리지 않습니다.",
+        consentLabel:
+          "열어보기를 누르면 그룹 상세 제공이 시작되며, 그 뒤에는 단순 변심으로는 청약철회(환불)를 할 수 없다는 데 동의합니다.",
+      };
+    default: {
+      const unreachable: never = product;
+      return unreachable;
+    }
+  }
 }
