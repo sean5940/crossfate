@@ -155,12 +155,12 @@ describe("지난 주 다시 보기", () => {
     expect(recorded.length, "기록한 문자열 수(상세 풀이 1·데이트 코스 1·로또 5)").toBe(7);
     const [recordedReading, recordedDateCourse, ...recordedLotto] = recorded;
     const parsed = parseSnapshot(snapshot.ok ? snapshot.value : null);
+    const sections = parsed?.sections ?? {};
     expect(parsed?.product, "스냅숏의 상품").toBe("week-deep");
-    expect(parsed?.sections?.reading, "스냅숏의 상세 풀이").toBe(recordedReading);
-    expect(parsed?.sections?.dateCourse?.text, "스냅숏의 데이트 코스").toBe(recordedDateCourse);
-    const lotto = parsed?.sections?.lotto;
-    expect(isLottoArray(lotto), "스냅숏의 로또는 숫자 여섯씩 다섯 줄").toBe(true);
-    const lottoRows = isLottoArray(lotto) ? lotto : [];
+    expect(sections.reading, "스냅숏의 상세 풀이").toBe(recordedReading);
+    expect(sections.dateCourse?.text, "스냅숏의 데이트 코스").toBe(recordedDateCourse);
+    expect(isLottoArray(sections.lotto), "스냅숏의 로또는 숫자 여섯씩 다섯 줄").toBe(true);
+    const lottoRows = isLottoArray(sections.lotto) ? sections.lotto : [];
     expect(lottoRows.map(formatLottoLine), "스냅숏 로또 줄을 formatLottoLine 한 글").toEqual(recordedLotto);
     expect(lottoRows, "스냅숏 로또 숫자").toEqual(lottoLines("m-fc-x", "2026-10-12"));
 
