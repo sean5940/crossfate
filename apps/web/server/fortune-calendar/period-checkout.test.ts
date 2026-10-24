@@ -6,9 +6,16 @@ import type { PortonePayment } from "@/lib/payment/verify";
 import { createMemoryPurchaseStore } from "@/server/purchases/memory-purchase-store";
 import type { PeriodProduct, PurchaseRecord, PurchaseStore } from "@/server/purchases/purchase-store";
 
-import { approvePeriodPayment, confirmPeriodCheckout } from "./period-checkout";
-import type { ConfirmPeriodCheckoutDeps } from "./period-checkout";
+import {
+  approvePeriodPayment,
+  canShowPeriodCheckout,
+  confirmPeriodCheckout,
+  startPeriodCheckout,
+} from "./period-checkout";
+import type { ConfirmPeriodCheckoutDeps, StartPeriodCheckoutDeps } from "./period-checkout";
+import type { CheckoutRequest } from "./payment-requester";
 import { confirmPeriodPayment, precheckPeriodPayment } from "./start-purchase";
+import type { StartPeriodPurchaseResult } from "./start-purchase";
 
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
 
@@ -252,5 +259,131 @@ describe("기간 상품 결제 확인", () => {
 
     expect(result).toMatchObject({ status: "failed", reason: "already_settled" });
     expect((await store.findById(purchase.id))?.paymentKey).toBe("pk-1");
+  });
+});
+
+const CHECKOUT = { orderId: "p-1" } as unknown as CheckoutRequest;
+
+function startDeps(patch: { exists?: boolean; start?: StartPeriodCheckoutDeps["start"] }) {
+  const start = vi.fn(
+    patch.start ??
+      (async (): Promise<StartPeriodPurchaseResult> => ({
+        status: "started",
+        purchaseId: "p-1",
+        periodKey: "2026-10-12",
+        checkout: CHECKOUT,
+      })),
+  );
+  const deps: StartPeriodCheckoutDeps = { targetExists: async () => patch.exists ?? true, start };
+  return { deps, start };
+}
+
+const START_INPUT = { targetId: "s-1", locale: "ko", consent: true };
+
+describe("기간 상품 결제 시작", () => {
+  it.each(["week-deep", "year-deep"])("%s 의 대상이 저장소에 없으면 시작을 부르지 않고 badProduct 이다", async (productId) => {
+    const { deps, start } = startDeps({ exists: false });
+
+    const result = await startPeriodCheckout({ ...START_INPUT, productId }, deps);
+
+    expect(result).toEqual({ ok: false, error: "badProduct" });
+    expect(start).not.toHaveBeenCalled();
+  });
+
+  it.each(["week-deep", "year-deep"])("%s 의 대상이 있으면 시작을 한 번 부르고 결제 요청을 돌려준다", async (productId) => {
+    const { deps, start } = startDeps({});
+
+    const result = await startPeriodCheckout({ ...START_INPUT, productId }, deps);
+
+    expect(result).toEqual({ ok: true, checkout: CHECKOUT });
+    expect(start).toHaveBeenCalledTimes(1);
+    expect(start).toHaveBeenCalledWith({ product: productId, subjectId: "s-1", locale: "ko" }, null);
+  });
+
+  it("확인 칸을 체크하지 않았으면 대상 조회와 시작 없이 needConsent 이다", async () => {
+    const { deps, start } = startDeps({});
+    const targetExists = vi.fn(deps.targetExists);
+
+    const result = await startPeriodCheckout(
+      { ...START_INPUT, productId: "week-deep", consent: false },
+      { ...deps, targetExists },
+    );
+
+    expect(result).toEqual({ ok: false, error: "needConsent" });
+    expect(targetExists).not.toHaveBeenCalled();
+    expect(start).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["기간 상품이 아닌 상품", "luck-deep", "s-1"],
+    ["빈 상품", "", "s-1"],
+    ["빈 대상", "week-deep", ""],
+  ])("%s 이면 확인 칸을 체크하지 않았어도 badProduct 이고 시작을 부르지 않는다", async (_name, productId, targetId) => {
+    const { deps, start } = startDeps({});
+
+    const result = await startPeriodCheckout({ ...START_INPUT, productId, targetId, consent: false }, deps);
+
+    expect(result).toEqual({ ok: false, error: "badProduct" });
+    expect(start).not.toHaveBeenCalled();
+  });
+
+  it.each(["invalid_input", "not_found", "forbidden", "solo_group", "not_korean", "not_released", "already_bought"] as const)(
+    "시작이 %s 로 끝나면 badProduct 이다",
+    async (code) => {
+      const { deps } = startDeps({ start: async () => ({ status: "error", code }) });
+
+      const result = await startPeriodCheckout({ ...START_INPUT, productId: "week-deep" }, deps);
+
+      expect(result).toEqual({ ok: false, error: "badProduct" });
+    },
+  );
+
+  it("시작이 store_failed 로 끝나면 payUnavailable 이다", async () => {
+    const { deps } = startDeps({ start: async () => ({ status: "error", code: "store_failed" }) });
+
+    const result = await startPeriodCheckout({ ...START_INPUT, productId: "year-deep" }, deps);
+
+    expect(result).toEqual({ ok: false, error: "payUnavailable" });
+  });
+});
+
+describe("기간 상품 결제 화면 열림 판정", () => {
+  const open = { targetExists: async () => true, phaseOpen: () => true };
+
+  it("한국어이고 단계가 열렸고 대상이 있으면 연다", async () => {
+    expect(await canShowPeriodCheckout({ product: "week-deep", locale: "ko", subjectId: "s-1" }, open)).toBe(true);
+  });
+
+  it("한국어가 아니면 대상 조회 없이 열지 않는다", async () => {
+    const targetExists = vi.fn(async () => true);
+
+    const shown = await canShowPeriodCheckout(
+      { product: "week-deep", locale: "en", subjectId: "s-1" },
+      { ...open, targetExists },
+    );
+
+    expect(shown).toBe(false);
+    expect(targetExists).not.toHaveBeenCalled();
+  });
+
+  it("단계가 닫혔으면 대상 조회 없이 열지 않는다", async () => {
+    const targetExists = vi.fn(async () => true);
+
+    const shown = await canShowPeriodCheckout(
+      { product: "year-deep", locale: "ko", subjectId: "s-1" },
+      { phaseOpen: () => false, targetExists },
+    );
+
+    expect(shown).toBe(false);
+    expect(targetExists).not.toHaveBeenCalled();
+  });
+
+  it("대상이 없으면 열지 않는다", async () => {
+    const shown = await canShowPeriodCheckout(
+      { product: "week-deep", locale: "ko", subjectId: "s-x" },
+      { ...open, targetExists: async () => false },
+    );
+
+    expect(shown).toBe(false);
   });
 });
