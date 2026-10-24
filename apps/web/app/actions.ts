@@ -14,6 +14,7 @@ import { targetExists } from "@/lib/payment/confirm";
 import { isUnlocked, paymentAdapter, type PaymentCheckout } from "@/lib/purchase";
 import { deleteReading, getMatch, getReading, saveMatch, saveReading } from "@/lib/store";
 import { unlockCore } from "@/lib/unlock";
+import { isPeriodProduct } from "@/server/fortune-calendar/products";
 
 export interface FormState {
   error?: string;
@@ -137,6 +138,20 @@ export async function unlockReport(
 ): Promise<FormState> {
   const locale = readLocale(formData);
 
+  const rawProductId = String(formData.get("productId") ?? "");
+  if (isPeriodProduct(rawProductId)) {
+    // 기간 상품 코어는 server-only 모듈을 끌어온다. 결제 폼 시험이 이 모듈을 불러도 깨지지 않게 갈래 안에서 불러온다.
+    const { startPeriodCheckout } = await import("@/server/fortune-calendar/period-checkout");
+    const started = await startPeriodCheckout({
+      productId: rawProductId,
+      targetId: String(formData.get("targetId") ?? "").trim(),
+      locale,
+      consent: formData.get("consent") === "on",
+    });
+    if (!started.ok) return { error: getMessages(locale).ui.errors[started.error] };
+    return { checkout: started.checkout };
+  }
+
   const result = await unlockCore(
     {
       now: () => new Date(),
@@ -171,6 +186,20 @@ export async function confirmPayment(input: {
   locale: string;
 }): Promise<FormState> {
   const locale = isEnabledLocale(input.locale) ? input.locale : DEFAULT_LOCALE;
+  if (isPeriodProduct(input.productId)) {
+    const { confirmPeriodCheckout } = await import("@/server/fortune-calendar/period-checkout");
+    const confirmed = await confirmPeriodCheckout({
+      paymentId: input.paymentId,
+      productId: input.productId,
+      targetId: input.targetId,
+    });
+    if (confirmed.status === "confirmed") {
+      revalidatePath("/");
+      return {};
+    }
+    const errors = getMessages(locale).ui.errors;
+    return { error: confirmed.reason === "bad_input" ? errors.badProduct : errors.payFailed };
+  }
   const product = findProduct(input.productId, locale);
   if (!product || !input.targetId || !input.paymentId) {
     return { error: getMessages(locale).ui.errors.badProduct };
