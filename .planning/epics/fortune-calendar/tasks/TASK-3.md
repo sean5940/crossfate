@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-10-23
 last-reviewed: 2026-10-23
-status: todo
+status: done
 epic-key: fortune-calendar
 task-id: TASK-3
 deps: [TASK-0m, TASK-1, TASK-18]
@@ -21,6 +21,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-fortune-calendar-TASK-3-768286e35a56
 ---
 
 # TASK-3: 구매 저장소에 기간 키·멤버 칸과 스냅숏을 더하고 결제 시작 때 서버 시각의 기간으로 결제 확인 전 행을 만들거나 다시 쓴다
@@ -65,3 +66,9 @@ superseded-by: null
 - 같은 기간 키의 환불 안 된 행은 저장소 유일성으로 하나뿐이라 같은 주를 거의 같이 시작한 두 사람은 같은 주문 id 를 쓰고, 두 번째 결제는 결제 대행사의 한 주문 id 한 번 승인으로 막힌다(ADR-0006 2절 같은 기간의 구매가 둘). 잠금이나 자동 취소는 두지 않는다(Q-fortune-calendar-39 답, ADR-0006 4절 E).
 
 - 지난 blocked(2026-10-23, PR #129, `needs_human`)의 두 사유를 이렇게 풀었다. (1) TC-fortune-calendar-005 가 단계 표지를 열지 않고 없는 궁합으로 `started` 를 기대하던 것과 도우미가 결제 확인 전 행을 `findPeriodPurchase` 로 다시 읽던 것은 Q-fortune-calendar-56 답(테스트 계획을 고치고 설계는 그대로)으로 TASK-18 이 인수 테스트를 고친다. 설계의 판정 차례와 고르기 규칙(결제 확인 전 행에 null)은 그대로 구현한다. (2) 포트원 확인(행 22)은 3절대로 TASK-7 머지 전 사람 확인으로 옮겼다. PR #129 의 구현은 고친 TC 에 맞춰 이어 쓴다.
+
+### blocked 사유 (2026-10-23)
+
+멈춘 이유: 이 task 의 TC 실행 수가 진입 웨이브에서 얼린 TC 별 테스트 수(잠금 기록 tc_counts)와 다르거나 skip 이 있거나 red 다 (`tc_mismatch`)
+재개 조건: TC 이름 앞머리·skip·실패를 고친 커밋을 PR 브랜치에 올린 뒤 todo 로 되돌린다
+근거: PR #129 · head 05ea0fb · tests: {"assigned": ["TC-fortune-calendar-005", "TC-fortune-calendar-022"], "counts": {"TC-fortune-calendar-002": {"run": 1, "skipped": 0}, "TC-fortune-calendar-005": {"run": 1, "skipped": 0}, "TC-fortune-calendar-012": {"run": 1, "skipped": 0}, "TC-fortune-calendar-022": {"run": 1, "skipped": 0}, "TC-fortune-calendar-082": {"run": 1, "skipped": 0}}, "expected": {"TC-fortune-calendar-005": 1, "TC-fortune… · 검증: sdlc_task_verify (2026-10-23)

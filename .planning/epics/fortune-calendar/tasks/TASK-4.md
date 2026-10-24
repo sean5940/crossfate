@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-10-23
 last-reviewed: 2026-10-23
-status: todo
+status: done
 epic-key: fortune-calendar
 task-id: TASK-4
 deps: [TASK-0m, TASK-1, TASK-2, TASK-3]
@@ -21,6 +21,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-fortune-calendar-TASK-4-bd43234ef399
 ---
 
 # TASK-4: 이번 주·올해 상세 자리를 기간까지 맞는 구매로 판정하고 열어보기가 열람 시각과 스냅숏을 남긴 뒤에만 본문을 돌려준다

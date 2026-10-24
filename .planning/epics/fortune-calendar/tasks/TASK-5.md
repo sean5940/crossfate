@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-10-23
 last-reviewed: 2026-10-23
-status: todo
+status: done
 epic-key: fortune-calendar
 task-id: TASK-5
 deps: [TASK-0m, TASK-4]
@@ -22,6 +22,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-fortune-calendar-TASK-5-233927b4b8ce
 ---
 
 # TASK-5: 상세 자리·이번 주 영역·올해 영역의 공용 컴포넌트와 한국어 문구를 화면 명세대로 둔다

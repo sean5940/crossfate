@@ -11,6 +11,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { fcKey } from "@/components/fortune-calendar/ux-key";
+import { formatLottoLine, type LottoLine, lottoLines } from "@/server/fortune-calendar/lotto";
 import { openPeriodDeep } from "@/server/fortune-calendar/open-period-deep";
 import { listBoughtPastPeriods } from "@/server/fortune-calendar/period-deep-view";
 import { createMemoryGroupStore } from "@/server/groups/memory-group-store";
@@ -85,6 +86,30 @@ function deepAreaByTitle(html: string, title: string): DeepArea | null {
   }
 }
 
+interface ParsedSnapshot {
+  product?: unknown;
+  sections?: { reading?: unknown; dateCourse?: { text?: unknown }; lotto?: unknown };
+}
+
+/** 스냅숏 문자열을 JSON 으로 읽는다. 비었거나 JSON 이 아니면 null 이라 단언이 기대값 불일치로 실패한다. */
+function parseSnapshot(raw: unknown): ParsedSnapshot | null {
+  if (typeof raw !== "string") return null;
+  try {
+    const value: unknown = JSON.parse(raw);
+    return value !== null && typeof value === "object" ? (value as ParsedSnapshot) : null;
+  } catch {
+    return null;
+  }
+}
+
+function isLottoArray(value: unknown): value is LottoLine[] {
+  return (
+    Array.isArray(value) &&
+    value.length === 5 &&
+    value.every((row) => Array.isArray(row) && row.length === 6 && row.every((n) => typeof n === "number" && Number.isInteger(n)))
+  );
+}
+
 function deepAreaCount(html: string): number {
   const { document, close } = parseHtml(html);
   try {
@@ -128,7 +153,16 @@ describe("지난 주 다시 보기", () => {
     expect(opened.ok && opened.value.status, "열어보기 결과").toBe("opened");
     expect(snapshot.ok ? snapshot.value : null, "열기 직후 스냅숏").not.toBeNull();
     expect(recorded.length, "기록한 문자열 수(상세 풀이 1·데이트 코스 1·로또 5)").toBe(7);
-    for (const text of recorded) expect(snapshot.ok ? snapshot.value : "", "스냅숏 JSON 의 본문").toContain(text);
+    const [recordedReading, recordedDateCourse, ...recordedLotto] = recorded;
+    const parsed = parseSnapshot(snapshot.ok ? snapshot.value : null);
+    const sections = parsed?.sections ?? {};
+    expect(parsed?.product, "스냅숏의 상품").toBe("week-deep");
+    expect(sections.reading, "스냅숏의 상세 풀이").toBe(recordedReading);
+    expect(sections.dateCourse?.text, "스냅숏의 데이트 코스").toBe(recordedDateCourse);
+    expect(isLottoArray(sections.lotto), "스냅숏의 로또는 숫자 여섯씩 다섯 줄").toBe(true);
+    const lottoRows = isLottoArray(sections.lotto) ? sections.lotto : [];
+    expect(lottoRows.map(formatLottoLine), "스냅숏 로또 줄을 formatLottoLine 한 글").toEqual(recordedLotto);
+    expect(lottoRows, "스냅숏 로또 숫자").toEqual(lottoLines("m-fc-x", "2026-10-12"));
 
     useNow(NEXT_WEEK_AT);
     const nextWeek = await settleRender("match-page", { id: PAIR_X.matchId });
