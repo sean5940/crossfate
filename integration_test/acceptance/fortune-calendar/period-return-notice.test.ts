@@ -25,6 +25,7 @@ import type { PeriodProduct, PurchaseStore } from "@/server/purchases/purchase-s
 
 import { findByKey, parseHtml } from "../open-to-unlock/support/dom-reading";
 import { weekForbidden } from "./support/b08-week-deep";
+import { confirmViaAction, redirectOfRow, stubPortoneEnv } from "./support/b26-confirm-redirect";
 import { prepareStores, registryKey, renderMatchPage, renderResultPage, textsOfKey } from "./support/b07-page";
 import {
   WEEK_DEEP_CANON,
@@ -69,7 +70,18 @@ vi.mock("@/lib/db", async (importOriginal) => ({
   ...(await import("../open-to-unlock/support/page-env")).libDbModule,
 }));
 
-afterEach(resetFortuneCalendar);
+// 결제 대행사 승인 조회(`fetchPayment`)를 대역으로 바꾼다(support/approval.ts 머리 주석).
+const approval = vi.hoisted(() => ({ current: null as null | ReturnType<typeof import("./support/approval").countingApprovalModule> }));
+vi.mock("@/lib/payment/portoneClient", async (importOriginal) => {
+  const { countingApprovalModule } = await import("./support/approval");
+  approval.current = countingApprovalModule({ ok: false, retryable: true });
+  return { ...(await importOriginal<object>()), ...approval.current.overrides };
+});
+
+afterEach(() => {
+  resetFortuneCalendar();
+  vi.unstubAllEnvs();
+});
 
 beforeEach(() => {
   useSession(SESSION_O);
@@ -144,6 +156,34 @@ async function crossBoundary(input: CrossingInput): Promise<Crossing> {
     settled: row?.paymentConfirmedAt != null,
     path: path.ok ? path.value : describeThrown(path.thrown),
   };
+}
+
+interface ActionCrossing {
+  keys: unknown;
+  redirectTo: unknown;
+  fromRow: string;
+}
+
+/** 경계 전에 시작하고 경계 뒤에 서버 액션 `confirmPayment` 로 확인해 반환값과 같은 행의 `periodConfirmRedirect` 값을 읽는다. */
+async function crossBoundaryByAction(input: CrossingInput & { actions: Parameters<typeof confirmViaAction>[0] }): Promise<ActionCrossing> {
+  const started = await settle(() => startPeriodPurchase({ product: input.product, subjectId: input.subjectId, locale: "ko" }, input.cookie, input.deps));
+  const purchaseId = started.ok && started.value.status === "started" ? started.value.purchaseId : "";
+  const confirmed = await confirmViaAction(input.actions, approval.current, { purchaseId, product: input.product, targetId: input.subjectId, at: input.confirmAt });
+  const value = confirmed.ok ? confirmed.value : describeThrown(confirmed.thrown);
+  const viewer = input.viewerResultId;
+  const rows = await settle(() => input.store.listPeriodPurchases({ product: input.product, subjectId: input.subjectId, ...(viewer === undefined ? {} : { viewerResultId: viewer }) }));
+  const row = rows.ok ? (rows.value.find((one) => one.id === purchaseId) ?? rows.value[0] ?? null) : null;
+  return {
+    keys: typeof value === "object" && value !== null ? Object.keys(value) : value,
+    redirectTo: typeof value === "object" && value !== null && "redirectTo" in value ? (value as { redirectTo: unknown }).redirectTo : undefined,
+    fromRow: await redirectOfRow(row, input.confirmAt, input.groups),
+  };
+}
+
+/** 복귀 주소의 쿼리를 페이지 인자로 읽는다. 쿼리가 없거나 문자열이 아니면 빈 인자다. */
+function paramsOfRedirect(redirectTo: unknown): Record<string, string> {
+  if (typeof redirectTo !== "string" || !redirectTo.includes("?")) return {};
+  return Object.fromEntries(new URLSearchParams(redirectTo.slice(redirectTo.indexOf("?") + 1)));
 }
 
 function roleOfKey(html: string, key: string): string | null {
@@ -292,6 +332,91 @@ describe("결제 복귀 안내", () => {
       { action: action.ok ? "returned" : describeThrown(action.thrown), keys: forgedRows.ok ? forgedRows.value.map((row) => row.periodKey) : describeThrown(forgedRows.thrown) },
       "(라) 폼에 실은 기간 값과 저장된 기간 키",
     ).toEqual({ action: "returned", keys: ["2026-10-12"] });
+
+    // (마) 새 저장소에서 (가)~(다)의 시작을 다시 하고 확인을 서버 액션 confirmPayment 로 한다. 반환값의 redirectTo 로 페이지를 그린다.
+    stubPortoneEnv();
+    const actionModule = await settle(() => import("@/app/actions"));
+    expect(actionModule.ok, `(마) 서버 액션을 불러오지 못했다: ${actionModule.ok ? "" : describeThrown(actionModule.thrown)}`).toBe(true);
+    if (!actionModule.ok) return;
+    const actions = actionModule.value;
+
+    const weekActionStore = prepareStores({ now: weekStart });
+    const weekByAction = await crossBoundaryByAction({
+      store: weekActionStore,
+      deps: startDeps(weekActionStore, weekStart, requester),
+      product: "week-deep",
+      subjectId: PAIR_X.matchId,
+      cookie: null,
+      startAt: weekStart,
+      confirmAt: kstAt("2026-10-19", "00:00:30"),
+      paymentKey: "pk-055-week-action",
+      actions,
+    });
+    useNow(monday);
+    const weekActionPaid = await renderMatchPage(paramsOfRedirect(weekByAction.redirectTo));
+    expect(weekByAction, "(마) 이번 주 상세 서버 액션 반환값").toEqual({ keys: ["redirectTo"], redirectTo: week.path, fromRow: week.path });
+    expect(
+      {
+        keys: deepAreaOf(weekActionPaid.html, "01", "10월 12일 주 상세")?.keys ?? [],
+        texts: textsOfKey(weekActionPaid.html, WEEK_PAID),
+        previous: previousSiblingKeyOf(weekActionPaid.html, WEEK_PAID),
+        role: roleOfKey(weekActionPaid.html, WEEK_PAID),
+        count: countKey(weekActionPaid.html, WEEK_PAID),
+      },
+      "(마) 이번 주 상세 반환 주소의 인자 렌더",
+    ).toEqual({
+      keys: expect.arrayContaining([WEEK_OPEN]),
+      texts: [WEEK_PAID_TEXT],
+      previous: keyOf("01", "deep_title"),
+      role: "status",
+      count: 1,
+    });
+
+    const yearActionStore = prepareStores({ now: yearStart });
+    const yearByAction = await crossBoundaryByAction({
+      store: yearActionStore,
+      deps: startDeps(yearActionStore, yearStart, requester),
+      product: "year-deep",
+      subjectId: "r-x",
+      cookie: null,
+      startAt: yearStart,
+      confirmAt: kstAt("2027-01-01", "00:00:30"),
+      paymentKey: "pk-055-year-action",
+      actions,
+    });
+    useNow(kstAt("2027-01-01", "00:01:00"));
+    const yearActionPaid = await renderResultPage(paramsOfRedirect(yearByAction.redirectTo));
+    expect(yearByAction, "(마) 올해 상세 서버 액션 반환값").toEqual({ keys: ["redirectTo"], redirectTo: year.path, fromRow: year.path });
+    expect(
+      { texts: textsInDeepArea(yearActionPaid.html, "03", "2026년 올해 상세", "paid_notice"), pageCount: countKey(yearActionPaid.html, YEAR_PAID) },
+      "(마) 올해 상세 반환 주소의 결과 페이지",
+    ).toEqual({ texts: ["결제가 확인됐어요. 2026년 올해 상세예요."], pageCount: 1 });
+
+    const groupActionStore = createMemoryGroupStore({
+      groups: [{ id: GROUP_IDS.G, creatorResultId: "r-a", createdAt: kstAt("2026-12-01", "10:00:00"), nextMemberNo: 3 }],
+      members: [
+        { groupId: GROUP_IDS.G, resultId: "r-a", memberNo: 1, joinedAt: GROUP_CREATED_AT },
+        { groupId: GROUP_IDS.G, resultId: "r-b", memberNo: 2, joinedAt: GROUP_CREATED_AT },
+      ],
+    });
+    const groupActionPurchases = prepareStores({ now: yearStart });
+    useGroups(groupActionStore);
+    const groupByAction = await crossBoundaryByAction({
+      store: groupActionPurchases,
+      deps: { ...startDeps(groupActionPurchases, yearStart, requester), groups: groupActionStore, owners: { ownedResultIds: async () => ["r-b"] } },
+      product: "group-deep",
+      subjectId: GROUP_IDS.G,
+      viewerResultId: "r-b",
+      cookie: cookie.ok ? cookie.value : null,
+      startAt: yearStart,
+      confirmAt: kstAt("2027-01-01", "00:00:30"),
+      paymentKey: "pk-055-group-action",
+      groups: groupActionStore,
+      actions,
+    });
+    expect(groupByAction, "(마) 그룹 상세 서버 액션 반환값").toEqual({ keys: ["redirectTo"], redirectTo: group.path, fromRow: group.path });
+    // 아래 블록은 (다)까지와 같은 그룹 저장소에서 돈다.
+    useGroups(groupStore);
 
     // 사지 않은 주를 가리키거나 꼴이 깨진 표지에는 결제 확인 문구가 없다.
     usePurchases(weekStore);
