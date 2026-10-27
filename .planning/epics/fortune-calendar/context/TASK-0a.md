@@ -26,11 +26,13 @@ S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 승인된 S3 
 | Product 경로 | 입력 사본 sha256 | brief.md 승인 blob |
 |---|---|---|
 | decisions/adr/0005-kst-period-and-deterministic-content.md | a52223ce9c39587538113ee21b7197c0698e5600fef65dd7c6eb2430e4665adb | a20dd60c6847b43a0cffe9e42d5966325610d7dc |
-| decisions/adr/0006-period-products-and-open-step.md | 6c4355c1031998265da581221d21b143554d36d46bfd7cea1f5c5f11927d6c1f | 이번 판 S3 재승인 blob(brief.md 참조. 앞 판 d7e7864bfc97521cef1953d8fbd59f3f7adcfdfe) |
+| decisions/adr/0006-period-products-and-open-step.md | ad7fbd73213f44c0bb4b2ff219b7522b32b85d8bf50685b657785fe609b6f49d | 이번 판 S3 재승인 blob(brief.md 참조. 앞 판 사본 sha256 6c4355c1…) |
 | decisions/adr/0007-work-group.md | e21f96239983a1b9b88af36e92cc4f8b2c1e0b18162ad046453e0221a8e3bf1d | 7d6571dab7e35b6bb40a719795ac8ac7c3c874e9 |
-| decisions/adr/0008-weekly-views-and-deployment.md | 03e0986b9a98ac9822227fe250b4ca30481318ac0743c69505fecf9abf6378b7 | 이번 판 S3 재승인 blob(brief.md 참조. 앞 판 498bfbe9685fca2949fa1941dd61b96fae83fe43) |
+| decisions/adr/0008-weekly-views-and-deployment.md | 11b9b2170870960bb261aee3c819e9961074a1cd05459c4c8a17e73c917bdf78 | 이번 판 S3 재승인 blob(brief.md 참조. 앞 판 사본 sha256 03e0986b…) |
 
-2026-10-24 판: Q-fortune-calendar-57 답으로 ADR-0006 은 1절·2절 열람 스냅숏의 스냅숏 꼴 한 항목·5절·6절 `getDeepSnapshot`·`putDeepSnapshot`·`DeepBody` 주석·N절이, ADR-0008 은 7절 CIC-0002 「이 에픽에서 덮는 것」 끝 문장이 바뀌었다. 결정은 둘 다 그대로다. 이 사본은 2·6·7절의 바뀐 곳을 옮겼다.
+2026-10-24 둘째 판: Q-fortune-calendar-58 답으로 ADR-0006 은 1절·2절 결제 복귀 아래 「결제 확인 서버 액션의 복귀 주소」 항목·5절·6절 `periodConfirmRedirect`·`confirmPayment` 주석·`PeriodConfirmPaymentActionResult`·결제 복귀 route 주석·N절이, ADR-0008 은 7절 CIC-0002 「이 에픽에서 덮는 것」 끝 문장이 바뀌었다. 결제 시작·확인 차례와 기간 키 규칙은 그대로다. 이 사본은 2·6·7절의 바뀐 곳을 옮겼다.
+
+앞 2026-10-24 판: Q-fortune-calendar-57 답으로 ADR-0006 은 1절·2절 열람 스냅숏의 스냅숏 꼴 한 항목·5절·6절 `getDeepSnapshot`·`putDeepSnapshot`·`DeepBody` 주석·N절이, ADR-0008 은 7절 CIC-0002 「이 에픽에서 덮는 것」 끝 문장이 바뀌었다. 결정은 둘 다 그대로다. 이 사본은 2·6·7절의 바뀐 곳을 옮겼다.
 
 ## 2. 결정 원문
 
@@ -90,6 +92,7 @@ S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 승인된 S3 
 - 환불. ADR-0002 의 환불 스크립트를 그대로 쓴다. 판정은 상품을 보지 않으므로 세 상품에도 열람 우선·날 단위 7일 기간·전액(`amount` 1,000원) 취소가 같다(AC-fortune-calendar-014·021·056·059·060). 페이지 언어와 상관없이 구매에 적용한다(PRD N절). 진입점이 상품 id 를 거르면 S4a TASK-0a 가 세 id 를 더한다. 그룹이 지워졌거나 산 멤버가 나간 그룹 상세 구매도 같은 길이다(REQ-fortune-calendar-055).
 - 지난 기간 목록(UXDR-0005). `listBoughtPastPeriods` 는 결제 확인·환불 안 됨인 행의 기간 가운데 지금 기간이 아닌 것을 최근부터 낸다(열람 시각을 남긴 채 환불된 기간은 없다, AC-fortune-calendar-072). 지난 기간 항목은 같은 페이지에 고른 기간 인자(`?week=YYYY-MM-DD`·`?year=YYYY`)를 단 링크다. 페이지는 인자가 꼴에 맞고 그 기간이 목록에 있을 때만 고른 상세 자리를 그리고, 아니면 인자를 무시한다. 고른 상세 자리도 `getPeriodDeepView` 로 판정하고 열어보기 요청에 그 기간 키를 싣는다. 인자에는 생년월일이 없다.
 - 결제 복귀(Q-fortune-calendar-38 답대로, UXDR-0005·0007). 기존 결제 복귀 경로(`/api/payment/return/[locale]/[productId]/[targetId]`)는 세 상품이면 결제 확인 뒤 그 구매 행의 기간 키를 읽어 `periodReturnPath` 로 303 이동한다. 산 기간이 지금 기간이면 기간 인자 없이 그 페이지, 경계를 넘겼으면 산 기간을 고른 인자를 단 페이지다. 그룹 상세는 결제 확인 때 그 그룹이 있고 결제한 멤버가 지금 멤버면 그룹 페이지, 아니면 그 멤버의 한국어 결과 페이지다(ADR-0007 이 `groupStillMember` 를 정한다). 이동 주소에는 결제 확인 표지 `paid=<표지>` 를 단다. 표지는 `week:<WeekKey>`·`year:<YYYY>`·`group:<YYYY>`·`kept:<groupId>:<YYYY>` 넷 가운데 하나이고 생년월일이 없다. 페이지는 표지가 가리키는 상세 자리가 `pre_open` 이나 `opened` 일 때만 그 자리 제목 바로 아래에 `paid_notice` 를 한 번 그리고, 표지가 틀리거나 그 자리가 `not_bought` 면 무시한다(결제가 아직 확인 전이면 사지 않은 표시다, UXDR-0005 N절). 표시 컴포넌트 `PaidNotice` 는 그린 뒤 `history.replaceState` 로 주소에서 `paid` 인자만 걷어 같은 페이지를 다시 열면 문구가 없다. 응답 본문이 없다.
+  - 결제 확인 서버 액션의 복귀 주소(Q-fortune-calendar-58 답대로). PC 팝업 결제처럼 결제 대행사 화면이 결제 화면 밖에서 끝나 결제 복귀 경로를 거치지 않고 결제 화면이 `confirmPayment` 를 바로 부르는 길에서도 같은 자리로 간다. `confirmPayment` 는 세 상품이고 이번 호출이 `confirmPeriodPayment` 의 `settled` 로 끝나면 `{ redirectTo }` 를 돌려준다. `redirectTo` 는 위 결제 복귀 경로가 303 으로 보내는 주소와 같은 값이다. 둘 다 `periodConfirmRedirect` 하나로 구하고 그 함수는 구매 행의 기간 키·대상·멤버와 그룹 상세면 `isCurrentMember` 로 `periodReturnPath` 를 부른다. 그래서 경계를 넘긴 결제는 산 기간을 고른 인자가, 그룹 밖 결제 확인은 결과 페이지 남은 판 표지가 붙는다. 주소는 같은 사이트 안의 경로(`/` 로 시작, 스킴·호스트 없음)이고 기간 키·대상 id·`paid` 표지 밖의 값이 없어 생년월일과 본문이 들지 않는다. 결제 화면은 `redirectTo` 를 받으면 `window.location.assign(redirectTo)` 로 옮겨 서버 렌더가 `paid` 표지를 읽게 한다(클라이언트 라우터 이동은 쓰지 않는다). `already_settled`·`not_found`·`store_failed` 와 결제 대행사 승인 실패는 지금처럼 기존 결제 실패 길이고 `redirectTo` 가 없다. luck-deep·match-deep 의 반환값은 지금 그대로다.
 - 페이지 조립. 한국어 궁합 페이지는 `getMatchWeekView` 로 이번 주 영역·이번 주 상세 자리·지난 주 목록·고른 지난 주 자리를 기존 궁합 내용보다 앞에 그리고, 기존 궁합 내용 안 6축 점수 바로 위에 `YearMatchLine` 을 둔다(UXDR-0005 2절 표, AC-fortune-calendar-003). 한국어 결과 페이지는 기존 올해 문장 자리에 `getResultYearView` 의 올해 영역·올해 상세 자리·지난해 목록·고른 지난해 자리를 둔다. 한국어가 아닌 로캘과 그 단계가 아직 운영에 나가지 않은 경우(ADR-0008 `isPhaseReleased`)에는 두 함수를 부르지 않고 지금 렌더 그대로다. 이미 산 상세(연 것과 열지 않은 것)도 한국어가 아닌 페이지에는 그리지 않는다(REQ-fortune-calendar-041, AC-fortune-calendar-041). match-deep·luck-deep 자리는 ADR-0001 대로 그대로다.
 - 한국어 판정은 `isKoreanLocale(locale)` 하나로 한다. 값은 기존 로캘 목록의 한국어 코드(`ko`)다.
 - 컴포넌트. 상세 자리 안의 조각은 네 화면(01·03·07·09)이 같이 쓴다: 사지 않은 표시 `NotBoughtBlock`(01·03·07), 열기 전 표시와 열어보기 `PreOpenBlock`(01·03·07·09, 클라이언트), 결제 확인 문구 `PaidNotice`. 이번 주·올해 상세 자리는 `PeriodDeepArea` 가 이 조각과 본문 `DeepBody` 를 묶는다. `PreOpenBlock` 은 ADR-0001 의 `OpenStepReport` 와 같은 상태 전환(누르는 순간 `loading`·`disabled`·`aria-busy`, 요청 한 번, `fetch` reject 는 offline, 2xx 밖은 error, 자동 재전송 없음, 성공하면 부모가 같은 자리를 본문으로 바꾸고 첫 섹션 제목에 초점)을 하되 Key 를 `ux.fortune_calendar.<screen>.<element>` 로 내고 고지 Key 를 상품마다 고른다(`week-deep`·`year-deep` 은 `anyone_opens_notice`, `group-deep` 은 `open_notice`, UXDR-0006). 열기 전 자리 안 문서 순서는 `deep_title` → (`paid_notice`) → `toc_heading` → `toc` → `pre_open_notice` → 고지 → `open_button` → (`open_error`) 이고 고지는 버튼 바로 앞 형제다. 사지 않은 자리는 `deep_title` → `deep_intro` → `contents` → `buy_button` 이다.
@@ -356,6 +359,8 @@ apps/web/server/fortune-calendar/products.ts
   export type PaidMarker = { kind: 'week'; week: WeekKey } | { kind: 'year'; year: number } | { kind: 'group'; year: number } | { kind: 'kept'; groupId: string; year: number }
   export function formatPaidMarker(marker: PaidMarker): string   // 'week:2026-10-12' · 'year:2026' · 'group:2027' · 'kept:<groupId>:2027'
   export function parsePaidMarker(raw: string | undefined): PaidMarker | null   // 꼴이 틀리면 null
+  export function periodConfirmRedirect(input: { purchase: PurchaseRecord; locale: string; now: Date }, deps?: { groups: GroupStore }): Promise<string>
+    // 결제 확인된 세 상품 구매 행의 복귀 주소. group-deep 이면 ADR-0007 isCurrentMember(subjectId, viewerResultId) 로 groupStillMember 를 정해 periodReturnPath 를 부른다. 결제 복귀 route 의 303 Location 과 confirmPayment 의 redirectTo 가 이 값 하나다(Q-fortune-calendar-58)
   export function periodReturnPath(input: { product: PeriodProduct; subjectId: string; locale: string; periodKey: string; now: Date; viewerResultId?: string; groupStillMember?: boolean }): string
     // week-deep: '/<locale>/match/<id>?paid=week:<periodKey>' 에 지금 주가 아니면 '&week=<periodKey>'
     // year-deep: '/<locale>/result/<id>?paid=year:<periodKey>' 에 지금 해가 아니면 '&year=<periodKey>'
@@ -522,8 +527,10 @@ apps/web/app/[locale]/result/[id]/page.tsx
 apps/web/app/actions.ts
   unlockReport(_prev, formData)   // productId 가 세 상품이면 startPeriodPurchase 를 부르고 { checkout } 이나 { error } 를 돌려준다. 본문을 싣지 않는다
   confirmPayment(input)   // 세 상품이면 precheckPeriodPayment → (approvable 일 때만) 결제 대행사 승인 → confirmPeriodPayment 차례다. already_settled 면 승인하지 않고 기존 결제 실패 길로 돌려보낸다. period_key 를 다시 구하지 않는다
+    // 세 상품이고 confirmPeriodPayment 가 settled 면 반환값은 { redirectTo: string }(= periodConfirmRedirect, '/' 로 시작하는 같은 사이트 경로, 본문 없음). 그 밖의 결과는 기존 반환 꼴 그대로이고 redirectTo 가 없다. luck-deep·match-deep 은 지금 반환값 그대로(Q-fortune-calendar-58)
+  export type PeriodConfirmPaymentActionResult = { redirectTo: string }   // 세 상품 성공 반환 꼴. 결제 화면 클라이언트는 받으면 window.location.assign(redirectTo)
 apps/web/app/api/payment/return/[locale]/[productId]/[targetId]/route.ts
-  GET   // 세 상품이면 그 구매 행의 periodKey 로 periodReturnPath 에 303. group-deep 의 groupStillMember 는 ADR-0007 isCurrentMember(groupId, viewerResultId). 본문 없음
+  GET   // 세 상품이면 periodConfirmRedirect 의 값으로 303. group-deep 의 groupStillMember 는 ADR-0007 isCurrentMember(groupId, viewerResultId). 본문 없음
 ```
 
 ### 3.3 ADR-0007 6절
@@ -873,7 +880,7 @@ apps/web/scripts/ops/revisit-mondays.ts
     1. `corepack pnpm install --frozen-lockfile --prefer-offline`
     2. `corepack pnpm test test/acceptance integration_test/acceptance`
   - 로컬 게이트와 차이: 로컬 게이트에는 이 job 이 없다. 인수 테스트는 S4b 동안 red 일 수 있어 필수 게이트에 넣지 않는다(ADR-0009 2.2·2.3).
-  - 이 에픽에서 덮는 것: 이 에픽 자동 TC 는 `test/acceptance/`·`integration_test/acceptance/` 아래(하위 디렉터리는 테스트 계획 4절이 정한다)에 있어야 이 job 에서 돌고 CIC-0001 에서 빠진다. 경로에 `acceptance` 디렉터리가 없는 곳에 둔 TC 는 CIC-0001 에서 돌아 red 일 때 task PR 을 모두 막는다. 같은 job 이 open-to-unlock 인수 테스트도 함께 돌린다. `[S3]` 표지 질문 Q-fortune-calendar-56·57 의 답(테스트 계획을 고치고 설계는 그대로)으로 고친 TC-fortune-calendar-005·010 도 이 경로의 인수 TC 라 이 job 에서 돌고, 두 답은 job·명령·필수 여부를 바꾸지 않는다.
+  - 이 에픽에서 덮는 것: 이 에픽 자동 TC 는 `test/acceptance/`·`integration_test/acceptance/` 아래(하위 디렉터리는 테스트 계획 4절이 정한다)에 있어야 이 job 에서 돌고 CIC-0001 에서 빠진다. 경로에 `acceptance` 디렉터리가 없는 곳에 둔 TC 는 CIC-0001 에서 돌아 red 일 때 task PR 을 모두 막는다. 같은 job 이 open-to-unlock 인수 테스트도 함께 돌린다. `[S3]` 표지 질문 Q-fortune-calendar-56·57 의 답(테스트 계획을 고치고 설계는 그대로)으로 고친 TC-fortune-calendar-005·010 도 이 경로의 인수 TC 라 이 job 에서 돌고, 두 답은 job·명령·필수 여부를 바꾸지 않는다. `[S3]` 표지 질문 Q-fortune-calendar-58 의 답(기간 상품 `confirmPayment` 가 성공 때 복귀 주소를 돌려주고 TC-fortune-calendar-017 이 그 주소를 보게 고침)도 같다. TC-fortune-calendar-017 은 integration TC 라 `integration_test/acceptance/` 아래에서 이 job 으로 돌고 job·명령·필수 여부는 그대로다.
 
 NFR 과의 관계: 두 job 의 `checks:` 줄은 ADR-0003 의 것이고 이 에픽 NFR 을 잇지 않는다. NFR-fortune-calendar-01·02·05 는 테스트 계획의 TC 가 `verifies` 로 잇고 그 TC 는 CIC-0002 에서 돈다. NFR-fortune-calendar-03·04 는 `verification: manual` 이고 배포 체크리스트와 `revisit_reports` 기록으로 판정해(2절) CI 체크로 두지 않는다.
 

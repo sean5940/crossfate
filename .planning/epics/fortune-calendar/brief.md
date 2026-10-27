@@ -10,7 +10,7 @@ stack: null
 epic-key: fortune-calendar
 input-docs:
   - epics/fortune-calendar/approvals/2P-fortune-calendar-01@cfbe04cc3c112fae2c846b73937e622a888d63cc.md
-  - epics/fortune-calendar/approvals/DESIGN-fortune-calendar@75d3cf27035e34fdbc4b002ae3b11eac6ed0960c.md
+  - epics/fortune-calendar/approvals/DESIGN-fortune-calendar@920caa50cfffca31cf7b674e5fab2a89b755060c.md
   - epics/fortune-calendar/approvals/PRD-fortune-calendar@88af073e698070a28d0e21d720557526232acc83.md
 related: []
 supersedes: null
@@ -27,7 +27,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 |---|---|---|---|
 | S1 | 2P-fortune-calendar-01 | cfbe04cc3c112fae2c846b73937e622a888d63cc | epics/fortune-calendar/approvals/2P-fortune-calendar-01@cfbe04cc3c112fae2c846b73937e622a888d63cc.md |
 | S2 | PRD-fortune-calendar | 88af073e698070a28d0e21d720557526232acc83 | epics/fortune-calendar/approvals/PRD-fortune-calendar@88af073e698070a28d0e21d720557526232acc83.md |
-| S3 | DESIGN-fortune-calendar | 75d3cf27035e34fdbc4b002ae3b11eac6ed0960c | epics/fortune-calendar/approvals/DESIGN-fortune-calendar@75d3cf27035e34fdbc4b002ae3b11eac6ed0960c.md |
+| S3 | DESIGN-fortune-calendar | 920caa50cfffca31cf7b674e5fab2a89b755060c | epics/fortune-calendar/approvals/DESIGN-fortune-calendar@920caa50cfffca31cf7b674e5fab2a89b755060c.md |
 
 ## 2. S1 대상 파일
 
@@ -47,15 +47,15 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 | Product 경로 | blob |
 |---|---|
 | decisions/adr/0005-kst-period-and-deterministic-content.md | a20dd60c6847b43a0cffe9e42d5966325610d7dc |
-| decisions/adr/0006-period-products-and-open-step.md | b7c0953aef40c2d4298e247b01e9b200fac5dbcc |
+| decisions/adr/0006-period-products-and-open-step.md | f4dd56c0fd080282fc0e51383c32be92b16a89eb |
 | decisions/adr/0007-work-group.md | 7d6571dab7e35b6bb40a719795ac8ac7c3c874e9 |
-| decisions/adr/0008-weekly-views-and-deployment.md | 4feae895b05773a5eb265f3f216c8c1bc1867c93 |
-| decisions/uxdr/0005-week-and-year-areas.md | 3e8e1a64bddf4a59ab01f8a3e4c10b32625aefad |
+| decisions/adr/0008-weekly-views-and-deployment.md | 996338ad0b7468001bec749cc2826eebc9484a99 |
+| decisions/uxdr/0005-week-and-year-areas.md | af30e50db27a9746e91ae5debeba9c3d2dabdf51 |
 | decisions/uxdr/0006-new-product-open-and-checkout-copy.md | 1c422effb6a47f00deaa6fa5b36d3007b3befb1a |
 | decisions/uxdr/0007-work-group-screens.md | e132c46dfc106fce96a35d10e1d8d4fdc7d93288 |
 | decisions/uxdr/0008-group-deep-year-split-and-kept-panels.md | 6e71a9bca783858f277901da1904f836075f10f3 |
 | decisions/uxdr/0009-claude-design-canvas.md | 91ac3cf0038f46c41fce19c48a30ab2c519625db |
-| epics/fortune-calendar/test-plan.md | 22dcfaed8545b8bda0bf123a1c8f24dbf9d2ae67 |
+| epics/fortune-calendar/test-plan.md | 96e95dbe499cfe33043ba57f68a6ce61288437b9 |
 | epics/fortune-calendar/ux/analysis.md | c15ec0e6120001191a0aab66663f7327b4bfd03b |
 | epics/fortune-calendar/ux/flows.json | 4b6b9b634b88bae45a35fda8268c1e7d4f81f336 |
 | epics/fortune-calendar/ux/keys.md | 7937b245824fa23a9abc936df3c4f5375392c320 |
@@ -68,7 +68,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 | epics/fortune-calendar/ux/screens/UX-fortune-calendar-01.offline.png | 4d96e1c15a6b2108da6dcb115340c84b447c200f |
 | epics/fortune-calendar/ux/screens/UX-fortune-calendar-01.opened.png | e737f41cd6cc7f73b0aabaf5c51e2c29cd8dbb84 |
 | epics/fortune-calendar/ux/screens/UX-fortune-calendar-02.default.png | 19353b1ab6cbb1c6519ff69025b7b7bc6a583a1e |
-| epics/fortune-calendar/ux/screens/UX-fortune-calendar-02.md | 26db11cc94d880cb87f8284596f5f233d6f27088 |
+| epics/fortune-calendar/ux/screens/UX-fortune-calendar-02.md | 4615787af547cdc1c56d68a75faae566adcb5052 |
 | epics/fortune-calendar/ux/screens/UX-fortune-calendar-03.default.png | f192eb66c0b8cb04e3a2b3a6f5ea91400fd8f146 |
 | epics/fortune-calendar/ux/screens/UX-fortune-calendar-03.error.png | 92a6745f1f31d0e01c26a2def58f5c407329af67 |
 | epics/fortune-calendar/ux/screens/UX-fortune-calendar-03.history.png | 9acb85f7651a443c8eb9f5a6c415964e073986e9 |
@@ -78,7 +78,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 | epics/fortune-calendar/ux/screens/UX-fortune-calendar-03.offline.png | 81c9f061974b8c9854b5d9e86d26ca3e545b626f |
 | epics/fortune-calendar/ux/screens/UX-fortune-calendar-03.opened.png | d00fad039b3e2cf3041a39f17c1deaa8c1617e01 |
 | epics/fortune-calendar/ux/screens/UX-fortune-calendar-04.default.png | f51232686c4dac39464f23e10bf2eaf17774b275 |
-| epics/fortune-calendar/ux/screens/UX-fortune-calendar-04.md | c4dd3d75bf31bd43a108b65de220009c41724a9c |
+| epics/fortune-calendar/ux/screens/UX-fortune-calendar-04.md | f973609840371053e35387ce04d661a6e5ea082c |
 | epics/fortune-calendar/ux/screens/UX-fortune-calendar-05.created.png | 1b78648e380e28a589a2e82ec1d2a4afd2b54d80 |
 | epics/fortune-calendar/ux/screens/UX-fortune-calendar-05.default.png | 751c7eb90c5a511c108dcc8d594eb316357c75ee |
 | epics/fortune-calendar/ux/screens/UX-fortune-calendar-05.empty.png | c1bc695272c28b615f99e6abee12519475522209 |
@@ -110,7 +110,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 | epics/fortune-calendar/ux/screens/UX-fortune-calendar-07.offline.png | ab313e028b77d6da59e25ddbb875ecf3e40a1641 |
 | epics/fortune-calendar/ux/screens/UX-fortune-calendar-07.opened.png | 67dfe83a99c0ddcace1bae81de543c2b49c9b72f |
 | epics/fortune-calendar/ux/screens/UX-fortune-calendar-08.default.png | 438c09401fe37ed6d2ed5c68c0c51b7577ad7249 |
-| epics/fortune-calendar/ux/screens/UX-fortune-calendar-08.md | 4204a9b4f3a4245187d8c37dce961cc49c53d4a5 |
+| epics/fortune-calendar/ux/screens/UX-fortune-calendar-08.md | dcb7281a3a07814b6e8ebac5ae0eb00e37519bd4 |
 | epics/fortune-calendar/ux/screens/UX-fortune-calendar-09.default.png | 929344543e65c68dc5583c96931a347f230ed30d |
 | epics/fortune-calendar/ux/screens/UX-fortune-calendar-09.empty.png | caa23f8394dc76865db47138b27f8d964f58b8d5 |
 | epics/fortune-calendar/ux/screens/UX-fortune-calendar-09.error.png | 689557c3e72e7cbcefc1312e1cfcedcb9b2d98df |
@@ -288,7 +288,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 
 ### 5.2 UX-fortune-calendar-02 이번 주 상세 결제 화면
 
-- 출처: `epics/fortune-calendar/ux/screens/UX-fortune-calendar-02.md` (승인 blob `26db11cc94d880cb87f8284596f5f233d6f27088`)
+- 출처: `epics/fortune-calendar/ux/screens/UX-fortune-calendar-02.md` (승인 blob `4615787af547cdc1c56d68a75faae566adcb5052`)
 - decided-by: UXDR-0005, UXDR-0006, UXDR-0009
 - `na:` 상태: loading, empty, error, offline
 
@@ -405,7 +405,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 
 ### 5.4 UX-fortune-calendar-04 올해 상세 결제 화면
 
-- 출처: `epics/fortune-calendar/ux/screens/UX-fortune-calendar-04.md` (승인 blob `c4dd3d75bf31bd43a108b65de220009c41724a9c`)
+- 출처: `epics/fortune-calendar/ux/screens/UX-fortune-calendar-04.md` (승인 blob `f973609840371053e35387ce04d661a6e5ea082c`)
 - decided-by: UXDR-0005, UXDR-0006, UXDR-0009
 - `na:` 상태: loading, empty, error, offline
 
@@ -746,7 +746,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 
 ### 5.8 UX-fortune-calendar-08 그룹 상세 결제 화면
 
-- 출처: `epics/fortune-calendar/ux/screens/UX-fortune-calendar-08.md` (승인 blob `4204a9b4f3a4245187d8c37dce961cc49c53d4a5`)
+- 출처: `epics/fortune-calendar/ux/screens/UX-fortune-calendar-08.md` (승인 blob `dcb7281a3a07814b6e8ebac5ae0eb00e37519bd4`)
 - decided-by: UXDR-0005, UXDR-0006, UXDR-0007, UXDR-0009
 - `na:` 상태: loading, empty, error, offline
 
@@ -840,7 +840,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 
 ### 5.10 UXDR-0005: 이번 주·올해 영역의 배치, 지난 기간 상세를 다시 보는 길, 결제 복귀가 산 기간을 보이는 방식
 
-- 출처: `decisions/uxdr/0005-week-and-year-areas.md` (승인 blob `3e8e1a64bddf4a59ab01f8a3e4c10b32625aefad`)
+- 출처: `decisions/uxdr/0005-week-and-year-areas.md` (승인 blob `af30e50db27a9746e91ae5debeba9c3d2dabdf51`)
 
 Decision 절 원문:
 
