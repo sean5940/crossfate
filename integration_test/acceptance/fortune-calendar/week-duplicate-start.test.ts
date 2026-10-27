@@ -28,6 +28,9 @@ import { settle, settleRender } from "./support/observe";
 import { ALL_STORE_KINDS } from "./support/purchase-stores";
 import { countingCanceller } from "./support/approval";
 import { countingRequester } from "./support/stubs";
+import { weekForbidden } from "./support/b08-week-deep";
+import { confirmViaAction, redirectOfRow, redirectShapeProblems, stubPortoneEnv } from "./support/b26-confirm-redirect";
+import { PAIR_X } from "./support/pairs";
 import {
   SESSION_O,
   resetFortuneCalendar,
@@ -121,31 +124,6 @@ beforeEach(() => {
   useSession(SESSION_O);
 });
 
-/** 승인 조회가 통과하도록 포트원 설정을 켠다. 값은 모두 시험용이다. */
-function stubPortoneEnv(): void {
-  vi.stubEnv("PORTONE_API_SECRET", "test-secret");
-  vi.stubEnv("PORTONE_WEBHOOK_SECRET", "test-webhook");
-  vi.stubEnv("PORTONE_STORE_ID", "test-store");
-  vi.stubEnv("PORTONE_CHANNEL_KEY", "test-channel");
-  vi.stubEnv("PORTONE_CHANNEL_TYPE", "TEST");
-}
-
-function paidPayment(purchaseId: string) {
-  return {
-    ok: true as const,
-    payment: {
-      id: purchaseId,
-      status: "PAID",
-      transactionId: "tx-1",
-      amount: { total: 1000, paid: 1000, cancelled: 0 },
-      currency: "KRW",
-      channel: { type: "TEST", key: "test-channel" },
-      customData: JSON.stringify({ p: "week-deep", t: "m-fc-x" }),
-      paidAt: "2026-10-14T01:01:00Z",
-    },
-  };
-}
-
 function startedIdOf(value: unknown): string {
   return typeof value === "object" && value !== null && "purchaseId" in value ? String((value as { purchaseId: unknown }).purchaseId) : "";
 }
@@ -210,12 +188,24 @@ it("TC-fortune-calendar-017 같은 주를 거의 같이 시작한 두 결제는 
         const actions = await settle(() => import("@/app/actions"));
         expect(actions.ok, `${tag} (나) 서버 액션을 불러오지 못했다: ${actions.ok ? "" : describeThrown(actions.thrown)}`).toBe(true);
         const calledBefore = approval.current?.calls.length ?? 0;
-        approval.current?.setResult(paidPayment(actionId));
-        const input = { paymentId: actionId, productId: "week-deep", targetId: "m-fc-x", locale: "ko" };
-        const confirmFirst = actions.ok ? await settle(() => actions.value.confirmPayment(input)) : null;
-        const confirmSecond = actions.ok ? await settle(() => actions.value.confirmPayment(input)) : null;
-        expect(confirmFirst === null ? null : valueOrThrown(confirmFirst), `${tag} (나) 서버 액션 첫 호출`).toEqual({});
+        const firstAt = kstAt("2026-10-14", "10:01:00");
+        const confirmFirst = actions.ok ? await confirmViaAction(actions.value, approval.current, { purchaseId: actionId, product: "week-deep", targetId: "m-fc-x", at: firstAt }) : null;
+        const confirmSecond = actions.ok ? await confirmViaAction(actions.value, approval.current, { purchaseId: actionId, product: "week-deep", targetId: "m-fc-x", at: kstAt("2026-10-14", "10:01:30") }) : null;
+        const confirmedRow = (await viaAction.store.listPeriodPurchases(QUERY))[0];
+        const firstValue = confirmFirst === null ? null : valueOrThrown(confirmFirst);
+        const redirectTo = typeof firstValue === "object" && firstValue !== null && "redirectTo" in firstValue ? (firstValue as { redirectTo: unknown }).redirectTo : undefined;
+        expect(firstValue === null || typeof firstValue !== "object" ? firstValue : Object.keys(firstValue), `${tag} (나) 서버 액션 첫 호출 반환값의 키`).toEqual(["redirectTo"]);
+        expect(redirectTo, `${tag} (나) 서버 액션 첫 호출 복귀 주소`).toBe(`/ko/match/m-fc-x?paid=week:${WEEK}`);
+        expect(redirectTo, `${tag} (나) 복귀 주소가 periodConfirmRedirect 값과 같다`).toBe(await redirectOfRow(confirmedRow, firstAt));
+        const products: Record<string, unknown> = await import("@/server/fortune-calendar/products");
+        const returnPath = typeof products.periodReturnPath === "function" ? await settle(() => (products.periodReturnPath as (arg: unknown) => unknown)({ product: "week-deep", subjectId: "m-fc-x", locale: "ko", periodKey: WEEK, now: firstAt })) : null;
+        expect(redirectTo, `${tag} (나) 복귀 주소가 periodReturnPath 값과 같다`).toBe(returnPath === null ? "periodReturnPath 없음" : returnPath.ok ? returnPath.value : describeThrown(returnPath.thrown));
+        expect(redirectShapeProblems(redirectTo, weekForbidden(PAIR_X.matchId, PAIR_X.pair, WEEK)), `${tag} (나) 복귀 주소 꼴`).toEqual([]);
         expect(confirmSecond === null ? null : "ok" in confirmSecond, `${tag} (나) 서버 액션 둘째 호출이 돌아왔다`).toBe(true);
+        const secondValue = confirmSecond === null || !confirmSecond.ok ? null : confirmSecond.value;
+        expect(typeof secondValue === "object" && secondValue !== null && "redirectTo" in secondValue, `${tag} (나) 서버 액션 둘째 호출에는 redirectTo 가 없다`).toBe(false);
+        // 기존 결제 실패 길의 꼴은 `{ error: string }` 이다.
+        expect(typeof secondValue === "object" && secondValue !== null && typeof (secondValue as { error?: unknown }).error === "string", `${tag} (나) 서버 액션 둘째 호출은 결제 실패 길의 꼴이다`).toBe(true);
         expect((approval.current?.calls.length ?? 0) - calledBefore, `${tag} (나) 승인 호출 수`).toBe(1);
         const actionRows = await viaAction.store.listPeriodPurchases(QUERY);
         expect(actionRows.map((actionRow) => actionRow.id), `${tag} (나) 서버 액션 뒤 행`).toEqual([actionId]);
