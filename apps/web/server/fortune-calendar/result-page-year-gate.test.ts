@@ -201,4 +201,36 @@ describe("결과 페이지 올해 영역 게이트", () => {
     const element = await renderPage("ko");
     expect(findAll(element, PeriodDeepArea)).toHaveLength(1);
   });
+
+  it("?year= 가 올해이면 산 지난해가 있어도 올해 상세 자리 하나만 그리고 고른 해 자리는 없다", async () => {
+    const { kstAt } = await import(/* @vite-ignore */ `${ACCEPTANCE}fortune-calendar/support/dates.ts`);
+    await prepareStores({ now: kstAt("2027-01-10"), boughtYears: ["2026"] });
+    const element = await renderPage("ko", { year: "2027" });
+    const areas = findAll(element, PeriodDeepArea);
+    expect(areas.map((area) => (area.props as { view: { periodKey: string } }).view.periodKey)).toEqual(["2027"]);
+  });
+
+  it("?year= 가 산 적 없는 지난해이면 올해 상세 자리 하나만 그린다", async () => {
+    const { kstAt } = await import(/* @vite-ignore */ `${ACCEPTANCE}fortune-calendar/support/dates.ts`);
+    await prepareStores({ now: kstAt("2027-01-10"), boughtYears: ["2026"] });
+    const element = await renderPage("ko", { year: "2025" });
+    const areas = findAll(element, PeriodDeepArea);
+    expect(areas.map((area) => (area.props as { view: { periodKey: string } }).view.periodKey)).toEqual(["2027"]);
+  });
+
+  it("올해 연 표지는 올해 상세 자리에만 결제 확인 문구를 켠다", async () => {
+    const { kstAt } = await import(/* @vite-ignore */ `${ACCEPTANCE}fortune-calendar/support/dates.ts`);
+    await prepareStores({ now: kstAt("2027-01-10"), boughtYears: ["2027", "2026"] });
+    const element = await renderPage("ko", { year: "2026", paid: "year:2027" });
+    const areas = findAll(element, PeriodDeepArea);
+    expect(areas.map((area) => (area.props as { showPaidNotice: boolean }).showPaidNotice)).toEqual([true, false]);
+  });
+
+  it("지난해 연 표지는 고른 해 상세 자리에만 결제 확인 문구를 켠다", async () => {
+    const { kstAt } = await import(/* @vite-ignore */ `${ACCEPTANCE}fortune-calendar/support/dates.ts`);
+    await prepareStores({ now: kstAt("2027-01-10"), boughtYears: ["2027", "2026"] });
+    const element = await renderPage("ko", { year: "2026", paid: "year:2026" });
+    const areas = findAll(element, PeriodDeepArea);
+    expect(areas.map((area) => (area.props as { showPaidNotice: boolean }).showPaidNotice)).toEqual([false, true]);
+  });
 });
