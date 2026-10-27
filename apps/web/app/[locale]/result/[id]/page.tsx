@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { ReactNode } from "react";
 
 import { crossRead } from "@crossfate/axes";
 import { computeAll } from "@crossfate/engines";
@@ -36,6 +37,10 @@ import { LuckChapterCard } from "@/components/premium/LuckChapterCard";
 import { PurchaseReceipt } from "@/components/premium/PurchaseReceipt";
 import { LuckReportView } from "@/components/PremiumReports";
 import { ShareBar } from "@/components/ShareBar";
+import { PastPeriodList } from "@/components/fortune-calendar/PastPeriodList";
+import { PeriodDeepArea } from "@/components/fortune-calendar/PeriodDeepArea";
+import { YearArea } from "@/components/fortune-calendar/YearArea";
+import { periodDeepMessagesKo, YEAR_AREA_MESSAGES_KO } from "@/components/fortune-calendar/messages";
 import { localePath } from "@/i18n/config";
 import { pageContext } from "@/i18n/server";
 import { defaultPayerName } from "@/lib/checkoutCustomer";
@@ -47,9 +52,17 @@ import { isOwner } from "@/lib/ownership";
 import { getReading } from "@/lib/store";
 import { hasTypeArt } from "@/lib/typeArt";
 import { legacyBodyOpen } from "@/server/open-step/legacy-body-gate";
+import { getNow } from "@/server/fortune-calendar/now-source";
+import { isKoreanLocale, periodCheckoutPath } from "@/server/fortune-calendar/products";
+import { isPhaseReleased } from "@/server/fortune-calendar/release";
+import { getResultYearView } from "@/server/fortune-calendar/result-year-view";
+import type { ResultYearView } from "@/server/fortune-calendar/result-year-view";
 import { getReportView } from "@/server/open-step/report-view";
 
-type Params = { params: Promise<{ locale: string; id: string }> };
+type Params = {
+  params: Promise<{ locale: string; id: string }>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+};
 
 /** 개인 결과는 검색에 잡히면 안 된다. 남의 결과가 색인되는 건 사고다. */
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
@@ -57,12 +70,20 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   return { title: ui.result.metaTitle, robots: { index: false, follow: false } };
 }
 
-export default async function ResultPage({ params }: Params) {
+export default async function ResultPage({ params, searchParams }: Params) {
   const { locale, ui } = await pageContext(params);
   const t = ui.result;
   const { id } = await params;
   const stored = await getReading(id);
   if (!stored) notFound();
+
+  // 한국어이고 올해 단계가 열렸을 때만 올해 자리를 만든다. 기준 시각은 요청마다 한 번만 읽는다.
+  let yearView: ResultYearView | null = null;
+  if (isKoreanLocale(locale) && isPhaseReleased("year")) {
+    const query = await searchParams;
+    const stringOf = (value: string | string[] | undefined) => (typeof value === "string" ? value : undefined);
+    yearView = await getResultYearView(id, getNow(), { year: stringOf(query?.year), paid: stringOf(query?.paid) });
+  }
 
   const readings = computeAll(stored.input);
   const cross = crossRead(readings);
@@ -99,6 +120,53 @@ export default async function ResultPage({ params }: Params) {
     .filter((s): s is NonNullable<typeof s> => Boolean(s));
   const timing = profile.sections.find((s) => s.domain === "E");
 
+  let yearBlock: ReactNode = null;
+  if (yearView !== null) {
+    const paidYear = yearView.paid?.kind === "year" ? String(yearView.paid.year) : null;
+    // pastItem 은 함수라 클라이언트 컴포넌트로 넘기지 못한다. 서버에서 떼고 나머지만 넘긴다.
+    const { pastItem, ...currentMessages } = periodDeepMessagesKo("year-deep", String(yearView.year), true);
+    const buyHref = periodCheckoutPath({ product: "year-deep", subjectId: id, locale });
+    const resultPath = localePath(locale, `/result/${id}`);
+    const items = yearView.pastYears.map((year) => ({
+      periodKey: String(year),
+      label: pastItem(String(year)),
+      href: `${resultPath}?year=${year}`,
+    }));
+    const selected = yearView.selected;
+    const { pastItem: _unusedPastItem, ...selectedMessages } = periodDeepMessagesKo(
+      "year-deep",
+      selected?.periodKey ?? String(yearView.year),
+      false,
+    );
+    yearBlock = (
+      <>
+        <YearArea view={yearView} messages={YEAR_AREA_MESSAGES_KO} />
+        <PeriodDeepArea
+          key={String(yearView.year)}
+          view={yearView.current}
+          messages={currentMessages}
+          buyHref={buyHref}
+          showPaidNotice={paidYear === yearView.current.periodKey}
+        />
+        <PastPeriodList
+          screen="03"
+          heading={currentMessages.pastHeading}
+          items={items}
+          selected={selected?.periodKey}
+        />
+        {selected !== null && (
+          <PeriodDeepArea
+            key={selected.periodKey}
+            view={selected}
+            messages={selectedMessages}
+            buyHref={buyHref}
+            showPaidNotice={paidYear === selected.periodKey}
+          />
+        )}
+      </>
+    );
+  }
+
   return (
     <main className="mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20">
       <p className="font-display text-xs tracking-[0.35em] text-[var(--color-gold)]/70">
@@ -131,14 +199,16 @@ export default async function ResultPage({ params }: Params) {
       <LifeFlow chapters={chapters} t={ui.fortune} />
       <LuckFlow chapters={luck} t={ui.fortune} />
 
-      <section className="mt-10 rounded-2xl border border-[var(--color-gold)]/25 bg-[var(--color-gold)]/8 p-5">
-        <p className="text-[11px] font-semibold tracking-wider text-[var(--color-gold)]">
-          {t.thisYear}
-        </p>
-        <p className="mt-2 text-[15px] leading-relaxed">
-          {thisYearLine(readings, locale)}
-        </p>
-      </section>
+      {yearBlock ?? (
+        <section className="mt-10 rounded-2xl border border-[var(--color-gold)]/25 bg-[var(--color-gold)]/8 p-5">
+          <p className="text-[11px] font-semibold tracking-wider text-[var(--color-gold)]">
+            {t.thisYear}
+          </p>
+          <p className="mt-2 text-[15px] leading-relaxed">
+            {thisYearLine(readings, locale)}
+          </p>
+        </section>
+      )}
 
       {timing && <DomainSectionView section={timing} t={ui.verdict} />}
 
