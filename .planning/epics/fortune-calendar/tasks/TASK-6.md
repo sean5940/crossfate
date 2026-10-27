@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-10-23
 last-reviewed: 2026-10-24
-status: todo
+status: done
 epic-key: fortune-calendar
 task-id: TASK-6
 deps: [TASK-0m, TASK-4, TASK-5, TASK-19]
@@ -22,6 +22,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-fortune-calendar-TASK-6-3116f2800057
 ---
 
 # TASK-6: 한국어 궁합 페이지 맨 앞에 이번 주 영역·이번 주 상세 자리·지난 주 목록을, 6축 점수 바로 앞에 그해 궁합 문장을 조립한다
@@ -63,3 +64,9 @@ superseded-by: null
 멈춘 이유: 워커가 사람 판단이 필요하다고 멈췄다 (`needs_human`)
 재개 조건: 워커 로그·PR 본문에 남긴 질문의 답을 정한 뒤 todo 로 되돌린다
 근거: 워커 마커 BLOCK_REASON=needs_human · 워커가 적은 이유: TC-fortune-calendar-010 의 131줄 단언(스냅숏 JSON 에 화면 로또 글자 포함)이 설계의 숫자 배열 스냅숏과 맞지 않아 사람 판정이 필요합니다. · 세션 f02a34e4-ceae-48ca-9097-449bfebbf6f2 · 기록: ultra_run_one (2026-10-24)
+
+### blocked 사유 (2026-10-24)
+
+멈춘 이유: 이 task 의 TC 실행 수가 진입 웨이브에서 얼린 TC 별 테스트 수(잠금 기록 tc_counts)와 다르거나 skip 이 있거나 red 다 (`tc_mismatch`)
+재개 조건: TC 이름 앞머리·skip·실패를 고친 커밋을 PR 브랜치에 올린 뒤 todo 로 되돌린다
+근거: PR #136 · head 57ed3d9 · tests: {"assigned": ["TC-fortune-calendar-001", "TC-fortune-calendar-003", "TC-fortune-calendar-007", "TC-fortune-calendar-008", "TC-fortune-calendar-009", "TC-fortune-calendar-010", "TC-fortune-calendar-011", "TC-fortune-calendar-013", "TC-fortune-calendar-016", "TC-fortune-calendar-048", "TC-fortune-calendar-057"], "counts": {"TC-fortune-calendar-001": {"run": 1, "skipped": 0}, "TC-fortune-calendar-002… · 검증: sdlc_task_verify (2026-10-24)

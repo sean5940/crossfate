@@ -3,7 +3,7 @@
 doc-type: task
 template-version: task/v1.0
 created: 2026-10-23
-last-reviewed: 2026-10-23
+last-reviewed: 2026-10-24
 status: todo
 epic-key: fortune-calendar
 task-id: TASK-17
@@ -49,7 +49,7 @@ superseded-by: null
 
 - [ ] V1 [integration]: `corepack pnpm test test/acceptance integration_test/acceptance`(CIC-0002 명령)에서 TC-fortune-calendar-027·069 가 통과한다. 소유 브라우저만 만들기와 그룹 자리, 지금 든 그룹 G1 링크 하나와 역할 문구, 쿠키 없는 브라우저의 `getResultGroupArea` null.
 - [ ] V2 [integration]: 같은 명령에서 TC-fortune-calendar-065·066·067·071 이 통과한다. 지운 그룹의 판이 지운 때의 문자열, 쿠키 없음·사지 않은 멤버·환불 뒤 0건, 동료 결과를 지우면 그 동료만 빠짐, 열지 않은 판의 열기 전 표시와 열어보기 뒤 굳힌 내용, 동료 0명 판의 문구.
-- [ ] V3 [integration]: 같은 명령에서 TC-fortune-calendar-075·076·077·078·086 이 통과한다. 결제 확인 전에 지워지거나 나간 뒤 확인된 판의 복귀 주소 `/ko/result/r-b?paid=kept:G1:2027` 와 결제 확인 문구, 나간 뒤 들어온 동료가 빠짐, 그 뒤 나가거나 결과를 지운 동료가 빠짐, 멤버 0명으로 지워진 그룹의 두 판이 `all_left` 이고 그룹 링크 없음·취소 0회.
+- [ ] V3 [integration]: 같은 명령에서 TC-fortune-calendar-075·076·077·078·086 이 통과한다. 결제 확인 전에 지워지거나 나간 뒤 확인된 판의 복귀 주소 `/ko/result/r-b?paid=kept:G1:2027` 와 결제 확인 문구, 같은 행의 `periodConfirmRedirect` 값과 기존 `confirmPayment` 반환값의 `redirectTo` 가 그 주소이고 반환값에 다른 키가 없음(Q-fortune-calendar-58 답), 나간 뒤 들어온 동료가 빠짐, 그 뒤 나가거나 결과를 지운 동료가 빠짐, 멤버 0명으로 지워진 그룹의 두 판이 `all_left` 이고 그룹 링크 없음·취소 0회.
 - [ ] V4 [integration]: 같은 명령에서 TC-fortune-calendar-059·079·080 이 통과한다. 그룹 쪽 보호 경로와 지우기·나가기 뒤 결과 페이지에 사지 않은 기준의 금지 목록 0건, 해가 바뀐 뒤 남은 판에 새해 구매 버튼 없음, 세 상품의 환불된 구매가 연 적이 있어도 보이지 않음.
 - [ ] V5 [integration]: 같은 명령에서 TC-fortune-calendar-051 이 통과한다. 한국어가 아닌 궁합·결과 페이지가 산 상세·그룹 링크·남은 판·열기 전 표시를 그리지 않고 그 동안 `getKeptDeepPanels`·`getResultGroupArea`·`loadPeriodDeepBody` 0회, 세션 O 렌더가 골든과 같으며, 세 상품 결제 시작이 `not_korean` 이다.
 - [ ] V6 [static]: `rg -n "getKeptDeepPanels|getResultGroupArea" apps/web --glob '!**/*.test.*'` 의 호출이 결과 페이지와 정의 파일뿐이고 결과 opengraph 이미지에 없다(PR 본문에 출력). `corepack pnpm install --frozen-lockfile --prefer-offline`, `corepack pnpm test --exclude '**/acceptance/**'`, `corepack pnpm typecheck`, `corepack pnpm --filter @crossfate/web lint`, `corepack pnpm build` 가 이 순서로 모두 종료 코드 0 이다(CIC-0001 명령).
@@ -58,3 +58,4 @@ superseded-by: null
 
 - 이 task 가 epic root 에 머지되면 테스트 계획의 자동 TC 83개가 모두 green 이어야 한다. 그날 CIC-0002 요약 줄을 PR 본문에 싣는다.
 - 산 멤버 자신이 결과를 지우면 그 판은 결과와 함께 사라진다(PRD N절 Q-fortune-calendar-37·50). 굳히지 않는다.
+- 2026-10-24 S4a 넷째 다시 돌기: Q-fortune-calendar-58 답으로 TC-fortune-calendar-075 (가)에 그룹 밖 결제 확인의 `redirectTo` 단언이 더해졌다. 인수 테스트 고침은 TASK-20 이 맡고 이 task 는 TASK-16·7 을 거쳐 그 뒤에 선다. V3 에 그 단언을 더했다. `periodConfirmRedirect` 의 group-deep 갈래는 TASK-16 이 둔다.

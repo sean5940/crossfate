@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-10-24
 last-reviewed: 2026-10-24
-status: todo
+status: done
 epic-key: fortune-calendar
 task-id: TASK-19
 deps: [TASK-0m]
@@ -21,6 +21,7 @@ related:
   - .planning/epics/fortune-calendar/tasks/TASK-6.md
 supersedes: null
 superseded-by: null
+evidence: verify-fortune-calendar-TASK-19-1418070d1eee
 ---
 
 # TASK-19: Q-fortune-calendar-57 답대로 고친 테스트 계획에 맞춰 TC-fortune-calendar-010 의 스냅숏 단언을 숫자 배열 꼴로 고치고 TC-fortune-calendar-013 을 대조한다
