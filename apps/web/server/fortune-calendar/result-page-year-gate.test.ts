@@ -11,6 +11,7 @@ import type { ReactElement } from "react";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { PastPeriodList } from "@/components/fortune-calendar/PastPeriodList";
 import { PeriodDeepArea } from "@/components/fortune-calendar/PeriodDeepArea";
 import { YearArea } from "@/components/fortune-calendar/YearArea";
 import * as nowSource from "@/server/fortune-calendar/now-source";
@@ -76,9 +77,11 @@ afterEach(async () => {
   resetFortuneCalendar();
 });
 
-async function prepareStores(options: { released?: boolean }): Promise<void> {
+async function prepareStores(options: { released?: boolean; now?: Date; boughtYears?: string[] }): Promise<void> {
   const { prepareStores: prepare } = await import(/* @vite-ignore */ `${ACCEPTANCE}fortune-calendar/support/b07-page.ts`);
-  prepare({ now: NOW, released: options.released, purchases: [] });
+  const { purchaseSeed } = await import(/* @vite-ignore */ `${ACCEPTANCE}fortune-calendar/support/purchases.ts`);
+  const purchases = (options.boughtYears ?? []).map((periodKey) => purchaseSeed("year-deep", "opened", { periodKey }));
+  prepare({ now: options.now ?? NOW, released: options.released, purchases });
 }
 
 async function renderPage(locale: string, searchParams?: SearchParams): Promise<ReactElement> {
@@ -165,5 +168,37 @@ describe("결과 페이지 올해 영역 게이트", () => {
     await prepareStores({ released: false });
     const element = await renderPage("ko");
     expect(findAll(element, YearArea)).toHaveLength(0);
+  });
+
+  it("지난해에 산 해가 있으면 지난해 목록 항목이 그 해를 고르는 같은 페이지 링크를 가진다", async () => {
+    const { kstAt } = await import(/* @vite-ignore */ `${ACCEPTANCE}fortune-calendar/support/dates.ts`);
+    await prepareStores({ now: kstAt("2027-01-10"), boughtYears: ["2026"] });
+    const element = await renderPage("ko");
+    const lists = findAll(element, PastPeriodList);
+    expect(lists).toHaveLength(1);
+    const props = lists[0]!.props as { items: { periodKey: string; label: string; href: string }[] };
+    expect(props.items.map((item) => item.periodKey)).toEqual(["2026"]);
+    expect(props.items[0]!.href).toBe("/result/r-x?year=2026");
+    expect(typeof props.items[0]!.label).toBe("string");
+  });
+
+  it("산 지난해를 ?year= 로 고르면 올해 상세 자리 아래에 그 해 상세 자리가 하나 더 붙고 어느 자리에도 함수 props 가 없다", async () => {
+    const { kstAt } = await import(/* @vite-ignore */ `${ACCEPTANCE}fortune-calendar/support/dates.ts`);
+    await prepareStores({ now: kstAt("2027-01-10"), boughtYears: ["2026"] });
+    const element = await renderPage("ko", { year: "2026" });
+    const areas = findAll(element, PeriodDeepArea);
+    expect(areas.map((area) => (area.props as { view: { periodKey: string } }).view.periodKey)).toEqual(["2027", "2026"]);
+    const functionProps = areas.flatMap((area) => {
+      const props = area.props as { messages: Record<string, unknown> } & Record<string, unknown>;
+      return [...Object.values(props), ...Object.values(props.messages)].filter((value) => typeof value === "function");
+    });
+    expect(functionProps).toHaveLength(0);
+  });
+
+  it("고르지 않은 채 지난해 목록만 있으면 올해 상세 자리 하나만 그린다", async () => {
+    const { kstAt } = await import(/* @vite-ignore */ `${ACCEPTANCE}fortune-calendar/support/dates.ts`);
+    await prepareStores({ now: kstAt("2027-01-10"), boughtYears: ["2026"] });
+    const element = await renderPage("ko");
+    expect(findAll(element, PeriodDeepArea)).toHaveLength(1);
   });
 });

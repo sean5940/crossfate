@@ -37,6 +37,7 @@ import { LuckChapterCard } from "@/components/premium/LuckChapterCard";
 import { PurchaseReceipt } from "@/components/premium/PurchaseReceipt";
 import { LuckReportView } from "@/components/PremiumReports";
 import { ShareBar } from "@/components/ShareBar";
+import { PastPeriodList } from "@/components/fortune-calendar/PastPeriodList";
 import { PeriodDeepArea } from "@/components/fortune-calendar/PeriodDeepArea";
 import { YearArea } from "@/components/fortune-calendar/YearArea";
 import { periodDeepMessagesKo, YEAR_AREA_MESSAGES_KO } from "@/components/fortune-calendar/messages";
@@ -123,7 +124,20 @@ export default async function ResultPage({ params, searchParams }: Params) {
   if (yearView !== null) {
     const paidYear = yearView.paid?.kind === "year" ? String(yearView.paid.year) : null;
     // pastItem 은 함수라 클라이언트 컴포넌트로 넘기지 못한다. 서버에서 떼고 나머지만 넘긴다.
-    const { pastItem: _pastItem, ...currentMessages } = periodDeepMessagesKo("year-deep", String(yearView.year), true);
+    const { pastItem, ...currentMessages } = periodDeepMessagesKo("year-deep", String(yearView.year), true);
+    const buyHref = periodCheckoutPath({ product: "year-deep", subjectId: id, locale });
+    const resultPath = localePath(locale, `/result/${id}`);
+    const items = yearView.pastYears.map((year) => ({
+      periodKey: String(year),
+      label: pastItem(String(year)),
+      href: `${resultPath}?year=${year}`,
+    }));
+    const selected = yearView.selected;
+    const { pastItem: _unusedPastItem, ...selectedMessages } = periodDeepMessagesKo(
+      "year-deep",
+      selected?.periodKey ?? String(yearView.year),
+      false,
+    );
     yearBlock = (
       <>
         <YearArea view={yearView} messages={YEAR_AREA_MESSAGES_KO} />
@@ -131,9 +145,24 @@ export default async function ResultPage({ params, searchParams }: Params) {
           key={String(yearView.year)}
           view={yearView.current}
           messages={currentMessages}
-          buyHref={periodCheckoutPath({ product: "year-deep", subjectId: id, locale })}
+          buyHref={buyHref}
           showPaidNotice={paidYear === yearView.current.periodKey}
         />
+        <PastPeriodList
+          screen="03"
+          heading={currentMessages.pastHeading}
+          items={items}
+          selected={selected?.periodKey}
+        />
+        {selected !== null && (
+          <PeriodDeepArea
+            key={selected.periodKey}
+            view={selected}
+            messages={selectedMessages}
+            buyHref={buyHref}
+            showPaidNotice={paidYear === selected.periodKey}
+          />
+        )}
       </>
     );
   }
