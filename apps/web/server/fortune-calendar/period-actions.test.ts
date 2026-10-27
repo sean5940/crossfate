@@ -15,6 +15,7 @@ const mocks = vi.hoisted(() => ({
   fetchPayment: vi.fn(),
   revalidatePath: vi.fn(),
   readPaymentConfig: vi.fn(),
+  adapterConfirm: vi.fn(),
 }));
 
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
@@ -29,7 +30,7 @@ vi.mock("@/lib/store", () => ({
 }));
 vi.mock("@/lib/purchase", () => ({
   isUnlocked: vi.fn(),
-  paymentAdapter: () => ({ prepare: async () => ({ ok: false }) }),
+  paymentAdapter: () => ({ prepare: async () => ({ ok: false }), confirm: mocks.adapterConfirm }),
 }));
 vi.mock("@/lib/ownership", () => ({ grantOwnership: vi.fn(), isOwner: vi.fn(), revokeOwnership: vi.fn() }));
 vi.mock("@/lib/payment/portoneClient", () => ({ fetchPayment: mocks.fetchPayment }));
@@ -150,5 +151,30 @@ describe("confirmPayment 의 기간 상품 갈래", () => {
 
     expect(mocks.confirm).toHaveBeenCalledTimes(1);
     expect(state).toEqual({ redirectTo: expected });
+  });
+
+  it.each([
+    ["luck-deep", "r-1"],
+    ["match-deep", "m-1"],
+  ])("%s 결제 확인 성공 반환값에는 redirectTo 키가 없다", async (productId, targetId) => {
+    mocks.adapterConfirm.mockResolvedValue({ ok: true });
+
+    const state = await confirmPayment({ paymentId: "pay-1", productId, targetId, locale: "ko" });
+
+    expect(mocks.adapterConfirm).toHaveBeenCalledTimes(1);
+    expect(state).not.toHaveProperty("redirectTo");
+    expect(state).toEqual({});
+  });
+
+  it("기간 상품 결제 확인 실패 반환값에는 redirectTo 키가 없다", async () => {
+    mocks.precheck.mockResolvedValue({
+      status: "already_settled",
+      purchase: { id: "pay-1", product: "week-deep", subjectId: "m-1", periodKey: "2026-10-12" } as PurchaseRecord,
+    });
+
+    const state = await confirmPayment({ paymentId: "pay-1", productId: "week-deep", targetId: "m-1", locale: "ko" });
+
+    expect(state).toEqual({ error: ERRORS.payFailed });
+    expect(state).not.toHaveProperty("redirectTo");
   });
 });

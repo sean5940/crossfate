@@ -14,7 +14,7 @@ import { targetExists } from "@/lib/payment/confirm";
 import { isUnlocked, paymentAdapter, type PaymentCheckout } from "@/lib/purchase";
 import { deleteReading, getMatch, getReading, saveMatch, saveReading } from "@/lib/store";
 import { unlockCore } from "@/lib/unlock";
-import { isPeriodProduct, periodReturnPath } from "@/server/fortune-calendar/products";
+import { isPeriodProduct, periodConfirmRedirect } from "@/server/fortune-calendar/products";
 import { systemClock } from "@/server/time";
 
 export interface FormState {
@@ -26,6 +26,9 @@ export interface FormState {
   /** 있으면 브라우저가 이 주소로 옮겨 간다. 기간 상품 결제 확인이 산 기간의 상세 자리를 싣는다. */
   redirectTo?: string;
 }
+
+/** 기간 상품(week-deep·year-deep) 결제 확인 성공 때 `confirmPayment` 가 돌려주는 값이다. 키는 `redirectTo` 하나다. */
+export type PeriodConfirmPaymentActionResult = { redirectTo: string };
 
 /** 폼이 보낸 언어. 없거나 켜지 않은 언어면 기본 언어로 본다. */
 function readLocale(formData: FormData): Locale {
@@ -198,19 +201,16 @@ export async function confirmPayment(input: {
     });
     if (confirmed.status === "confirmed") {
       revalidatePath("/");
-      // 결제 화면은 궁합·결과 페이지와 떨어진 주소라 다시 그려도 폼이 남는다. 모바일 복귀 route 와 같은 주소로 보낸다.
+      // 결제 화면은 궁합·결과 페이지와 떨어진 주소라 다시 그려도 폼이 남는다. 모바일 복귀 route 와 같은 함수로 주소를 받는다.
       // group-deep 의 복귀 주소는 그룹 판정이 필요해 TASK-16 이 붙인다.
-      const { periodKey } = confirmed.purchase;
-      if (input.productId === "group-deep" || !periodKey) return {};
-      return {
-        redirectTo: periodReturnPath({
-          product: input.productId,
-          subjectId: input.targetId,
-          locale,
-          periodKey,
-          now: systemClock.now(),
-        }),
-      };
+      if (input.productId === "group-deep") return {};
+      const redirectTo = await periodConfirmRedirect({
+        purchase: confirmed.purchase,
+        locale,
+        now: systemClock.now(),
+      });
+      const result: PeriodConfirmPaymentActionResult = { redirectTo };
+      return result;
     }
     const errors = getMessages(locale).ui.errors;
     return { error: confirmed.reason === "bad_input" ? errors.badProduct : errors.payFailed };

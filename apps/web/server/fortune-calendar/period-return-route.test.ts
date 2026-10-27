@@ -14,6 +14,7 @@ vi.mock("@/server/fortune-calendar/period-checkout", () => ({ confirmPeriodCheck
 vi.mock("@/server/time", () => ({ systemClock: { now: () => new Date("2026-10-14T12:00:00+09:00") } }));
 
 import { GET } from "@/app/api/payment/return/[locale]/[productId]/[targetId]/route";
+import { periodConfirmRedirect } from "@/server/fortune-calendar/products";
 
 const THIS_WEEK = "2026-10-12";
 
@@ -22,8 +23,8 @@ function callReturn(productId: string, targetId: string, search: string): Promis
   return GET(request, { params: Promise.resolve({ locale: "ko", productId, targetId }) });
 }
 
-function purchaseOf(paymentKey: string | undefined): PurchaseRecord {
-  return { id: "pay-1", periodKey: THIS_WEEK, paymentKey } as PurchaseRecord;
+function purchaseOf(paymentKey: string | undefined, periodKey = THIS_WEEK): PurchaseRecord {
+  return { id: "pay-1", product: "week-deep", subjectId: "m-1", periodKey, paymentKey } as PurchaseRecord;
 }
 
 beforeEach(() => {
@@ -77,6 +78,16 @@ describe("결제 복귀 route 의 기간 상품 갈래", () => {
     expect(response.status).toBe(303);
     expect(response.headers.get("Location")).toBe(`/ko/match/m-1?paid=week:${THIS_WEEK}`);
     expect(response.body).toBeNull();
+  });
+
+  it.each([THIS_WEEK, "2026-10-05"])("구매 행의 기간이 %s 이면 303 Location 이 같은 행의 periodConfirmRedirect 값과 같다", async (periodKey) => {
+    const purchase = purchaseOf("pay-1", periodKey);
+    mocks.confirm.mockResolvedValue({ status: "confirmed", purchase });
+
+    const response = await callReturn("week-deep", "m-1", "?paymentId=pay-1");
+
+    const expected = await periodConfirmRedirect({ purchase, locale: "ko", now: new Date("2026-10-14T12:00:00+09:00") });
+    expect(response.headers.get("Location")).toBe(expected);
   });
 
   it("이미 확정된 구매의 저장된 결제 키가 요청의 결제 번호와 같으면 성공 주소로 보낸다", async () => {

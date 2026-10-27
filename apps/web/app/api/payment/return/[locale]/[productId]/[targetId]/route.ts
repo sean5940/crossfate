@@ -12,7 +12,7 @@ import { findProduct, type Locale } from "@crossfate/narrate";
 import { isEnabledLocale, localePath } from "@/i18n/config";
 import { paymentAdapter } from "@/lib/purchase";
 import { confirmPeriodCheckout } from "@/server/fortune-calendar/period-checkout";
-import { isPeriodProduct, periodReturnPath } from "@/server/fortune-calendar/products";
+import { isPeriodProduct, periodConfirmRedirect } from "@/server/fortune-calendar/products";
 import type { PeriodProduct } from "@/server/purchases/purchase-store";
 import { systemClock } from "@/server/time";
 
@@ -46,15 +46,7 @@ async function periodReturn(
     (confirmed.reason === "already_settled" && purchase?.paymentKey === paymentId);
   if (!succeeded || !purchase?.periodKey) return redirectTo(failed);
 
-  return redirectTo(
-    periodReturnPath({
-      product: productId,
-      subjectId: targetId,
-      locale,
-      periodKey: purchase.periodKey,
-      now: systemClock.now(),
-    }),
-  );
+  return redirectTo(await periodConfirmRedirect({ purchase, locale, now: systemClock.now() }));
 }
 
 export async function GET(

@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { formatPaidMarker, parsePaidMarker, periodCheckoutPath, periodReturnPath, type PaidMarker } from "./products";
+import type { PeriodProduct, PurchaseRecord } from "@/server/purchases/purchase-store";
+
+import {
+  formatPaidMarker,
+  parsePaidMarker,
+  periodCheckoutPath,
+  periodConfirmRedirect,
+  periodReturnPath,
+  type PaidMarker,
+} from "./products";
 
 // 2026-10-14 12:00 KST. 지금 주는 2026-10-12, 지금 해는 2026
 const NOW = new Date("2026-10-14T03:00:00Z");
@@ -105,6 +114,41 @@ describe("periodReturnPath", () => {
     expect(() =>
       periodReturnPath({ product: "group-deep", subjectId: "g-1", locale: "ko", periodKey: "2027", now: NOW }),
     ).toThrow();
+  });
+});
+
+describe("periodConfirmRedirect", () => {
+  const rowOf = (product: PeriodProduct, subjectId: string, periodKey: string | null): PurchaseRecord =>
+    ({ id: "pay-1", product, subjectId, periodKey }) as PurchaseRecord;
+
+  it.each([
+    ["week-deep", "m-1", "2026-10-12"],
+    ["week-deep", "m-1", "2026-10-05"],
+    ["year-deep", "r-1", "2026"],
+    ["year-deep", "r-1", "2025"],
+  ] as const)("%s 결제 확인 행(%s·%s)은 같은 시각의 periodReturnPath 와 같은 같은 사이트 경로를 낸다", async (product, subjectId, periodKey) => {
+    const redirect = await periodConfirmRedirect({ purchase: rowOf(product, subjectId, periodKey), locale: "ko", now: NOW });
+
+    expect(redirect).toBe(periodReturnPath({ product, subjectId, locale: "ko", periodKey, now: NOW }));
+    expect(redirect.startsWith("/")).toBe(true);
+    expect(redirect).not.toContain("//");
+    expect(redirect).not.toMatch(/^[a-z][a-z0-9+.-]*:/i);
+  });
+
+  it("지금 주를 넘긴 행은 지난 주 자리 표시를 붙이고 지금 주 행은 붙이지 않는다", async () => {
+    const past = await periodConfirmRedirect({ purchase: rowOf("week-deep", "m-1", "2026-10-05"), locale: "ko", now: NOW });
+    const current = await periodConfirmRedirect({ purchase: rowOf("week-deep", "m-1", "2026-10-12"), locale: "ko", now: NOW });
+
+    expect(past).toBe("/ko/match/m-1?paid=week:2026-10-05&week=2026-10-05");
+    expect(current).toBe("/ko/match/m-1?paid=week:2026-10-12");
+  });
+
+  it("group-deep·기간 상품이 아닌 행·periodKey 없는 행은 던진다", async () => {
+    await expect(periodConfirmRedirect({ purchase: rowOf("group-deep", "g-1", "2026"), locale: "ko", now: NOW })).rejects.toThrow("TASK-16");
+    await expect(
+      periodConfirmRedirect({ purchase: { id: "p", product: "luck-deep", subjectId: "r-1" } as PurchaseRecord, locale: "ko", now: NOW }),
+    ).rejects.toThrow("기간 상품이 아니라");
+    await expect(periodConfirmRedirect({ purchase: rowOf("week-deep", "m-1", null), locale: "ko", now: NOW })).rejects.toThrow("periodKey");
   });
 });
 

@@ -1,13 +1,15 @@
 /**
  * 기간 상품 규칙이다 (ADR-0006 6절 `products.ts`). 가격·기간 키·로캘·지금 기간 판정은 TASK-3 이 채웠고,
- * 결제 복귀 표지(`PaidMarker`·`formatPaidMarker`·`parsePaidMarker`)와 `periodReturnPath` 는 TASK-7 이 채울 스텁으로 남아 있다.
+ * 결제 복귀 표지(`PaidMarker`·`formatPaidMarker`·`parsePaidMarker`)와 `periodReturnPath`·`periodConfirmRedirect` 는 TASK-7 이 채웠다.
+ * `periodConfirmRedirect` 의 group-deep 갈래만 TASK-16 이 붙인다.
  *
  * Source 배치 확인(impl 문서 N절 행 7·10): 결제 복귀 경로는 `/api/payment/return/[locale]/[productId]/[targetId]` 이다
  * (`app/api/payment/return/[locale]/[productId]/[targetId]/route.ts:23-41`). 한국어 코드는 `ko` 이고 한국어 주소는 접두어 없이
  * `/result/<id>` 이며 `/ko/…` 도 같은 페이지에 닿는다 (`apps/web/i18n/config.ts:14,24-36,57-61`·`next.config.ts:8-12`).
  */
 
-import type { PeriodProduct } from "@/server/purchases/purchase-store";
+import type { GroupStore } from "@/server/groups/group-store";
+import type { PeriodProduct, PurchaseRecord } from "@/server/purchases/purchase-store";
 
 import { isWeekKey, isYearKey, kstWeekKey, kstYear, type WeekKey } from "./kst-period";
 
@@ -110,4 +112,26 @@ export function periodReturnPath(input: {
   const path = `${base}/${CHECKOUT_SEGMENT[product]}/${encodeURIComponent(subjectId)}?paid=${marker}`;
   if (isCurrentPeriod(product, periodKey, now)) return path;
   return `${path}&${product === "week-deep" ? "week" : "year"}=${periodKey}`;
+}
+
+/**
+ * 결제가 확인된 기간 상품 구매 행의 복귀 주소다. 서버 액션 `confirmPayment` 와 모바일 복귀 route 가 이 함수 한 곳에서 주소를 받는다.
+ * group-deep 은 isCurrentMember 판정이 필요해 TASK-16 이 붙인다. 그 전에는 던진다.
+ */
+export async function periodConfirmRedirect(
+  input: { purchase: PurchaseRecord; locale: string; now: Date },
+  _deps?: { groups: GroupStore },
+): Promise<string> {
+  const { purchase, locale, now } = input;
+  const { product, periodKey } = purchase;
+  if (!isPeriodProduct(product)) {
+    throw new Error(`기간 상품이 아니라 복귀 주소를 만들 수 없다: ${product}`);
+  }
+  if (product === "group-deep") {
+    throw new Error("group-deep 복귀 주소는 TASK-16 이 붙인다");
+  }
+  if (!periodKey) {
+    throw new Error("periodKey 가 없는 구매 행이라 복귀 주소를 만들 수 없다");
+  }
+  return periodReturnPath({ product, subjectId: purchase.subjectId, locale, periodKey, now });
 }
