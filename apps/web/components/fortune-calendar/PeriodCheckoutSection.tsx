@@ -1,0 +1,35 @@
+/**
+ * 세 상품 결제 화면 한 구획이다. 결제 화면 route 와 시험 진입점(`periodCheckoutScreenElement`)이 같이 그린다.
+ * 문구는 지금 기간 키로 만들고 폼은 기존 `CheckoutForm` 에 `period` 를 넘겨 그린다.
+ */
+
+import type { FormState } from "@/app/actions";
+import { CheckoutForm } from "@/components/premium/CheckoutForm";
+import { PERIOD_PRODUCT_PRICE, periodKeyOf } from "@/server/fortune-calendar/products";
+import type { PeriodProduct } from "@/server/purchases/purchase-store";
+
+import { periodCheckoutMessagesKo } from "./messages";
+
+export interface PeriodCheckoutSectionProps {
+  product: PeriodProduct;
+  subjectId: string;
+  locale: string;
+  now: Date;
+  live: boolean;
+  payerName?: string;
+  action: (prev: FormState, formData: FormData) => Promise<FormState>;
+}
+
+export function PeriodCheckoutSection({ product, subjectId, now, live, payerName, action }: PeriodCheckoutSectionProps) {
+  const messages = periodCheckoutMessagesKo(product, periodKeyOf(product, now));
+  return (
+    <CheckoutForm
+      product={{ id: product, priceLabel: `${PERIOD_PRODUCT_PRICE.toLocaleString("en-US")}원` }}
+      targetId={subjectId}
+      action={action}
+      live={live}
+      payerName={payerName}
+      period={{ product, messages }}
+    />
+  );
+}

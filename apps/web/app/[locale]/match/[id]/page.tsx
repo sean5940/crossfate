@@ -49,7 +49,7 @@ import { getMatch, getReading } from "@/lib/store";
 import { getMatchWeekView } from "@/server/fortune-calendar/match-week-view";
 import type { MatchWeekView } from "@/server/fortune-calendar/match-week-view";
 import { getNow } from "@/server/fortune-calendar/now-source";
-import { isKoreanLocale } from "@/server/fortune-calendar/products";
+import { isKoreanLocale, periodCheckoutPath } from "@/server/fortune-calendar/products";
 import { isPhaseReleased } from "@/server/fortune-calendar/release";
 import { matchPageMode } from "@/server/open-step/legacy-body-gate";
 import { getReportView } from "@/server/open-step/report-view";
@@ -109,8 +109,7 @@ export default async function MatchPage({ params, searchParams }: Params) {
   let weekBlock: ReactNode = null;
   if (weekView !== null) {
     const matchPath = localePath(locale, `/match/${id}`);
-    // TASK-7 이 결제 화면 주소를 정하면 이 한 줄만 바꾼다.
-    const buyHref = localePath(locale, `/match/${id}/checkout?product=week-deep`);
+    const buyHref = periodCheckoutPath({ product: "week-deep", subjectId: id, locale });
     const paidWeek = weekView.paid?.kind === "week" ? weekView.paid.week : null;
     // pastItem 은 함수라 클라이언트 컴포넌트로 넘기지 못한다. 목록 라벨은 여기서 만든다.
     const { pastItem, ...currentMessages } = periodDeepMessagesKo("week-deep", weekView.current.periodKey, true);
