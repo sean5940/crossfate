@@ -415,6 +415,8 @@ describe("결제 복귀 안내", () => {
       actions,
     });
     expect(groupByAction, "(마) 그룹 상세 서버 액션 반환값").toEqual({ keys: ["redirectTo"], redirectTo: group.path, fromRow: group.path });
+    // 아래 블록은 (다)까지와 같은 그룹 저장소에서 돈다.
+    useGroups(groupStore);
 
     // 사지 않은 주를 가리키거나 꼴이 깨진 표지에는 결제 확인 문구가 없다.
     usePurchases(weekStore);

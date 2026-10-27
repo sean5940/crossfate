@@ -46,7 +46,7 @@ import { kstAt } from "./support/dates";
 import { buildPeriodForbidden, leakedIn } from "./support/forbidden";
 import { GROUP_IDS } from "./support/groups";
 import { expectKeysEqualRegistry, expectMessagesEqual } from "./support/key-check";
-import { resetFortuneCalendar, useGroups, useNow, usePurchases, useSession } from "./support/module-mocks";
+import { resetFortuneCalendar, useNow, useSession } from "./support/module-mocks";
 import { settle } from "./support/observe";
 import { watchDeepReads } from "./support/read-watch";
 import type { DeepReadWatch } from "./support/read-watch";
@@ -196,35 +196,6 @@ it("TC-fortune-calendar-075 결제 확인 전에 그룹이 지워지거나 나�
   expect(leakedIn(forbiddenB.value, afterOpenB.html), "(가) 열어본 뒤 B 쿠키 화면에 B 기준 조각이 보인다").not.toEqual([]);
   const recordB = keptRecord(openedAreaB);
 
-  // (가) 새 저장소에서 같은 차례(시작 → A 가 지움)를 다시 만들어 확인을 서버 액션 confirmPayment 로 한다.
-  stubPortoneEnv();
-  const redirectWorld = setupKeptWorld(watch, { groups: [{ groupId: G1, members: ["A", "B", "C"] }], now: START });
-  try {
-    const redirectPurchase = await startGroupDeep(redirectWorld, "B", G1, START);
-    expect(redirectPurchase, "(가) 서버 액션용 B 의 G1 결제 시작에서 받은 구매 id").not.toBe("");
-    await callGroupRoute("groups-delete", G1, sessionOf("A"));
-    useSession(sessionOf("B"));
-    const actions = await settle(() => import("@/app/actions"));
-    expect(actions.ok, `(가) 서버 액션을 불러오지 못했다: ${actions.ok ? "" : describeThrown(actions.thrown)}`).toBe(true);
-    if (!actions.ok) return;
-    const confirmed = await confirmViaAction(actions.value, approval.current, { purchaseId: redirectPurchase, product: "group-deep", targetId: G1, at: START });
-    const confirmedValue = confirmed.ok ? confirmed.value : describeThrown(confirmed.thrown);
-    expect(
-      {
-        keys: typeof confirmedValue === "object" && confirmedValue !== null ? Object.keys(confirmedValue) : confirmedValue,
-        redirectTo: typeof confirmedValue === "object" && confirmedValue !== null && "redirectTo" in confirmedValue ? (confirmedValue as { redirectTo: unknown }).redirectTo : undefined,
-        fromRow: await redirectOfRow(await redirectWorld.purchases.findById(redirectPurchase), START, redirectWorld.groups),
-      },
-      "(가) 서버 액션 confirmPayment 반환값과 periodConfirmRedirect 값",
-    ).toEqual({ keys: ["redirectTo"], redirectTo: `/ko/result/r-b?paid=kept:${G1}:2027`, fromRow: `/ko/result/r-b?paid=kept:${G1}:2027` });
-  } finally {
-    // setupKeptWorld 가 바꾼 전역 저장소를 (나) 이후 블록이 쓰는 기존 world 로 되돌린다.
-    usePurchases(world.purchases);
-    useGroups(world.groups);
-    useNow(START);
-    useSession(sessionOf());
-  }
-
   // (나) C 가 시작하고 G2 에서 나가고 D 가 들어온 뒤 확인된다.
   const purchaseC = await startGroupDeep(world, "C", G2, START);
   expect(purchaseC, "(나) C 의 G2 결제 시작에서 받은 구매 id").not.toBe("");
@@ -274,4 +245,26 @@ it("TC-fortune-calendar-075 결제 확인 전에 그룹이 지워지거나 나�
   const afterRefund = await renderResultOf("B", "r-b");
   expect(keptAreasOf(afterRefund.html), "(라) 환불 뒤 결과 페이지의 남은 판").toHaveLength(0);
   expect(leakedIn(forbiddenB.value, afterRefund.html), "(라) 환불 뒤 B 기준 금지 조각").toEqual([]);
+
+  // (가) 새 저장소에서 같은 차례(시작 → A 가 지움)를 다시 만들어 확인을 서버 액션 confirmPayment 로 한다.
+  // setupKeptWorld 가 전역 대역을 모두 새로 걸므로 (나)~(라)를 흐리지 않게 맨 끝에 둔다.
+  stubPortoneEnv();
+  const redirectWorld = setupKeptWorld(watch, { groups: [{ groupId: G1, members: ["A", "B", "C"] }], now: START });
+  const redirectPurchase = await startGroupDeep(redirectWorld, "B", G1, START);
+  expect(redirectPurchase, "(가) 서버 액션용 B 의 G1 결제 시작에서 받은 구매 id").not.toBe("");
+  await callGroupRoute("groups-delete", G1, sessionOf("A"));
+  useSession(sessionOf("B"));
+  const actions = await settle(() => import("@/app/actions"));
+  expect(actions.ok, `(가) 서버 액션을 불러오지 못했다: ${actions.ok ? "" : describeThrown(actions.thrown)}`).toBe(true);
+  if (!actions.ok) return;
+  const confirmed = await confirmViaAction(actions.value, approval.current, { purchaseId: redirectPurchase, product: "group-deep", targetId: G1, at: START });
+  const confirmedValue = confirmed.ok ? confirmed.value : describeThrown(confirmed.thrown);
+  expect(
+    {
+      keys: typeof confirmedValue === "object" && confirmedValue !== null ? Object.keys(confirmedValue) : confirmedValue,
+      redirectTo: typeof confirmedValue === "object" && confirmedValue !== null && "redirectTo" in confirmedValue ? (confirmedValue as { redirectTo: unknown }).redirectTo : undefined,
+      fromRow: await redirectOfRow(await redirectWorld.purchases.findById(redirectPurchase), START, redirectWorld.groups),
+    },
+    "(가) 서버 액션 confirmPayment 반환값과 periodConfirmRedirect 값",
+  ).toEqual({ keys: ["redirectTo"], redirectTo: `/ko/result/r-b?paid=kept:${G1}:2027`, fromRow: `/ko/result/r-b?paid=kept:${G1}:2027` });
 });
