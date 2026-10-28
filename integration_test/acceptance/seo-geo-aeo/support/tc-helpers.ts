@@ -7,7 +7,10 @@
 import { JSDOM } from "jsdom";
 import { vi } from "vitest";
 
+import type { SeoRecords } from "@/server/seo-ops/records";
+
 import { absoluteModulePath } from "../../open-to-unlock/support/page-env";
+import { firstCommitOf } from "../fixtures/records";
 import { LAYOUT_MODULE, pageCall, renderUrl } from "./page-call";
 
 export type Attempt<T> = { ok: true; value: T; error: null } | { ok: false; value: null; error: unknown };
@@ -205,4 +208,67 @@ export async function llmsBody(): Promise<string> {
 export function blockType(block: Record<string, unknown>): string {
   const type = block["@type"];
   return typeof type === "string" ? type : "";
+}
+
+export type RecordStage = "baseline" | "deployed" | "judged";
+
+export type EditableRecords = { -readonly [K in keyof SeoRecords]: SeoRecords[K] extends readonly (infer U)[] ? U[] : SeoRecords[K] };
+
+/** 운영 기록을 복사한 뒤 `change` 로 한 곳만 바꾼 사본을 낸다. 원본은 그대로다. */
+export function mutate(base: SeoRecords, change: (copy: EditableRecords) => void): SeoRecords {
+  const copy = structuredClone(base) as EditableRecords;
+  change(copy);
+  return copy;
+}
+
+export interface ProblemView {
+  ac: string;
+  file: string;
+  message: string;
+}
+
+/** 기록 검사기를 불러 문제 목록을 값으로 낸다. 스텁이나 구현이 던지면 `ok` 가 거짓이다. */
+export async function problemsOf(records: SeoRecords, stage: RecordStage): Promise<Attempt<ProblemView[]>> {
+  return attempt(async () => {
+    const mod = await import("@/server/seo-ops/records");
+    const found = mod.checkSeoRecords(records, { stage: stage as never, firstCommitOf });
+    return found.map((p) => ({ ac: p.ac, file: (p as { file?: string }).file ?? "", message: p.message }));
+  });
+}
+
+export interface RecordVariant {
+  name: string;
+  stage: RecordStage;
+  records: SeoRecords;
+  ac: string;
+  /** 참이면 그 AC 의 문제가 하나 이상이어야 하고 거짓(대조군)이면 0건이어야 한다. */
+  expectProblem: boolean;
+  files?: readonly string[];
+  messageIncludes?: readonly string[];
+}
+
+/** 변형마다 기대와 어긋난 점을 글로 모은다. 어긋남이 없으면 빈 배열이다. */
+export async function recordMisses(variants: readonly RecordVariant[]): Promise<string[]> {
+  const misses: string[] = [];
+  for (const v of variants) {
+    const result = await problemsOf(v.records, v.stage);
+    if (!result.ok) {
+      misses.push(`${v.name} [${v.stage}]: 검사기 호출 실패 ${errorText(result.error)}`);
+      continue;
+    }
+    const mine = result.value.filter((p) => p.ac === v.ac);
+    if (!v.expectProblem) {
+      if (mine.length > 0) misses.push(`${v.name} [${v.stage}]: 대조군인데 ${v.ac} 문제 ${mine.length}건`);
+      continue;
+    }
+    if (mine.length === 0) {
+      misses.push(`${v.name} [${v.stage}]: ${v.ac} 문제 0건`);
+      continue;
+    }
+    if (v.files && !mine.some((p) => v.files?.includes(p.file))) misses.push(`${v.name} [${v.stage}]: file 이 ${v.files.join("·")} 가 아님(${mine.map((p) => p.file).join(",")})`);
+    for (const part of v.messageIncludes ?? []) {
+      if (!mine.some((p) => p.message.includes(part))) misses.push(`${v.name} [${v.stage}]: 문제 문장에 ${part} 없음`);
+    }
+  }
+  return misses;
 }
