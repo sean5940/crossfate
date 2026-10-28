@@ -8,6 +8,8 @@ import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { pageContext } from "@/i18n/server";
 import { SYSTEM_SLUGS, findGuide, systemGuides } from "@/lib/systemGuide";
+import { alternatesMetadata } from "@/server/seo/alternates";
+import { findPublicPage } from "@/server/seo/public-pages";
 
 type Params = { params: Promise<{ locale: string; slug: string }> };
 
@@ -21,6 +23,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const guide = findGuide(locale, (await params).slug);
   if (!guide) return { title: ui.meta.notFoundTitle };
 
+  const page = findPublicPage(`system:${guide.slug}`);
   // 한국어 틀은 "사주이란", "사주을"이 나오지 않게 받침을 보고 조사를 고른다.
   return {
     title: fmt(ui.systemPage.metaTitle, { name: guide.name }),
@@ -28,6 +31,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       name: guide.name,
       tagline: guide.tagline,
     }),
+    alternates: page ? alternatesMetadata(page, locale) : undefined,
   };
 }
 

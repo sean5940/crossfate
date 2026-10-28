@@ -1,6 +1,16 @@
-/* eslint-disable @typescript-eslint/no-unused-vars -- 스텁 */
-// TASK-0a 스텁, 몸체는 TASK-7 이 채운다.
-import type { SiteLocale } from "./locales";
+import { typeNames } from "@crossfate/narrate";
+
+import { enabledLocales, isSupportedLocale } from "@/i18n/config";
+import { getMessages } from "@/i18n/messages";
+import { publicPath } from "@/i18n/public-path";
+import { findCompare } from "@/lib/compareGuide";
+import { LEGAL_SLUGS, legalDocs } from "@/lib/legal";
+import { findGuide, SYSTEM_SLUGS } from "@/lib/systemGuide";
+import { toSlug } from "@/lib/typeSlug";
+import { getGuideArticles } from "@/server/guides/guide-source";
+
+import { SITE_LOCALES, type SiteLocale } from "./locales";
+import { isIndexingReleased } from "./release";
 
 export type PublicPageKind = "home" | "system" | "compare" | "type" | "legal" | "guide_index" | "guide";
 
@@ -12,16 +22,82 @@ export interface PublicPage {
   lastModified: string | null;
 }
 
-export function listPublicPages(env?: Readonly<Record<string, string | undefined>>): readonly PublicPage[] {
-  return [];
+type Env = Readonly<Record<string, string | undefined>>;
+
+function entry(
+  key: string,
+  kind: PublicPageKind,
+  slug: string | null,
+  paths: Map<SiteLocale, string>,
+): PublicPage {
+  return { key, kind, slug, paths, lastModified: null };
 }
 
-export function findPublicPage(key: string, env?: Readonly<Record<string, string | undefined>>): PublicPage | null {
-  return null;
+/**
+ * 공개 페이지 등록표. 켜진 언어와 한국어·영어의 교집합 언어마다 경로를 둔다.
+ * 순서는 홈, 체계 해설, 비교, 유형, 약관, 해설 글 목록, 해설 글이다.
+ * 해설 글 갈래는 표지가 켜졌을 때만 만든다.
+ */
+export function listPublicPages(env?: Env): readonly PublicPage[] {
+  const enabled = enabledLocales(env);
+  const locales = SITE_LOCALES.filter((l) => enabled.includes(l));
+  const pages: PublicPage[] = [];
+
+  pages.push(entry("home", "home", null, new Map(locales.map((l) => [l, publicPath(l, "")]))));
+
+  for (const slug of SYSTEM_SLUGS) {
+    const paths = new Map<SiteLocale, string>();
+    for (const l of locales) if (findGuide(l, slug)) paths.set(l, publicPath(l, `/system/${slug}`));
+    pages.push(entry(`system:${slug}`, "system", slug, paths));
+  }
+
+  for (const compare of getMessages("ko").compares) {
+    const paths = new Map<SiteLocale, string>();
+    for (const l of locales) if (findCompare(l, compare.slug)) paths.set(l, publicPath(l, `/compare/${compare.slug}`));
+    pages.push(entry(`compare:${compare.slug}`, "compare", compare.slug, paths));
+  }
+
+  for (const [typeKey, koType] of Object.entries(typeNames("ko"))) {
+    const paths = new Map<SiteLocale, string>();
+    for (const l of locales) {
+      const name = typeNames(l)[typeKey]?.name;
+      if (name !== undefined) paths.set(l, publicPath(l, `/type/${toSlug(name)}`));
+    }
+    pages.push(entry(`type:${typeKey}`, "type", toSlug(koType.name), paths));
+  }
+
+  for (const slug of LEGAL_SLUGS) {
+    const paths = new Map<SiteLocale, string>();
+    for (const l of locales) if (legalDocs(l).some((d) => d.slug === slug)) paths.set(l, publicPath(l, `/legal/${slug}`));
+    if (paths.size > 0) pages.push(entry(`legal:${slug}`, "legal", slug, paths));
+  }
+
+  if (isIndexingReleased()) {
+    const articles = getGuideArticles().filter((a) => locales.includes(a.lang));
+    const indexPaths = new Map<SiteLocale, string>();
+    for (const l of locales) if (articles.some((a) => a.lang === l)) indexPaths.set(l, publicPath(l, "/guides"));
+    if (indexPaths.size > 0) pages.push(entry("guide_index", "guide_index", null, indexPaths));
+
+    for (const slug of new Set(articles.map((a) => a.slug))) {
+      const paths = new Map<SiteLocale, string>();
+      for (const l of locales) if (articles.some((a) => a.slug === slug && a.lang === l)) paths.set(l, publicPath(l, `/guides/${slug}`));
+      pages.push(entry(`guide:${slug}`, "guide", slug, paths));
+    }
+  }
+
+  return pages;
+}
+
+export function findPublicPage(key: string, env?: Env): PublicPage | null {
+  return listPublicPages(env).find((p) => p.key === key) ?? null;
 }
 
 export const PRIVATE_PATH_SEGMENTS: readonly ["result", "match", "invite"] = ["result", "match", "invite"];
 
+/** 비공개 경로인가. 앞의 언어 접두어는 켜졌는지와 상관없이 떼어 내고 본다. */
 export function isPrivatePath(pathname: string): boolean {
-  return false;
+  const parts = pathname.split("/").filter(Boolean);
+  const first = parts[0];
+  const head = first !== undefined && isSupportedLocale(first) ? parts[1] : first;
+  return (PRIVATE_PATH_SEGMENTS as readonly string[]).includes(head ?? "");
 }

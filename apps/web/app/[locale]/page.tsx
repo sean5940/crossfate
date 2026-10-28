@@ -9,14 +9,22 @@ import { pageContext } from "@/i18n/server";
 import { faqJsonLd, getFaq } from "@/lib/faq";
 import { termsNotice } from "@/lib/legal";
 import { systemGuides } from "@/lib/systemGuide";
+import { alternatesMetadata } from "@/server/seo/alternates";
+import { homeDescription } from "@/server/seo/page-seo";
+import { findPublicPage } from "@/server/seo/public-pages";
+import { siteVerificationMetadata } from "@/server/seo/verification";
 
 type Params = { params: Promise<{ locale: string }> };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
-  const { ui } = await pageContext(params);
+  const { locale, ui } = await pageContext(params);
+  const page = findPublicPage("home");
+  const verification = siteVerificationMetadata();
   return {
     title: ui.home.metaTitle,
-    description: ui.home.metaDescription,
+    description: homeDescription(locale),
+    alternates: page ? alternatesMetadata(page, locale) : undefined,
+    ...(verification ? { verification } : {}),
     openGraph: {
       title: ui.home.metaTitle,
       description: ui.home.ogDescription,
