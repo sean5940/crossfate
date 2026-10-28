@@ -42,6 +42,7 @@ import { receiptForOwner } from "@/lib/receipt";
 import { getMatch, getReading } from "@/lib/store";
 import { matchPageMode } from "@/server/open-step/legacy-body-gate";
 import { getReportView } from "@/server/open-step/report-view";
+import { shouldOmitPaidOffer } from "@/server/paid-sale/paid-sale-gate";
 
 type Params = { params: Promise<{ locale: string; id: string }> };
 
@@ -82,6 +83,7 @@ export default async function MatchPage({ params }: Params) {
   // 열기 전인지 연 뒤인지는 이 한 곳에서 정한다.
   const reportView = await getReportView("match-deep", id);
   const mode = matchPageMode(reportView, purchase);
+  const omitPaidOffer = shouldOmitPaidOffer(locale, purchase !== null);
   const adapter = paymentAdapter();
 
   const header = (
@@ -152,15 +154,17 @@ export default async function MatchPage({ params }: Params) {
         {header}
         <LockedMatchHero t={t} />
         <PeopleStrip profile={profile} />
-        <Paywall
-          product={products(locale)["match-deep"]}
-          targetId={id}
-          action={unlockReport}
-          notice={adapter.notice ? ui.purchase[adapter.notice] : ""}
-          live={adapter.live}
-          payerName={defaultPayerName(ownId === match.a ? a.nickname : b.nickname, ownId !== null)}
-          preview={detail?.axes[0] && <MatchAxisCard axis={detail.axes[0]} t={ui} />}
-        />
+        {!omitPaidOffer && (
+          <Paywall
+            product={products(locale)["match-deep"]}
+            targetId={id}
+            action={unlockReport}
+            notice={adapter.notice ? ui.purchase[adapter.notice] : ""}
+            live={adapter.live}
+            payerName={defaultPayerName(ownId === match.a ? a.nickname : b.nickname, ownId !== null)}
+            preview={detail?.axes[0] && <MatchAxisCard axis={detail.axes[0]} t={ui} />}
+          />
+        )}
         {resultLinks}
       </main>
     );

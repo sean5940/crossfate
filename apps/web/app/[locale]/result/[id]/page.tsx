@@ -28,6 +28,7 @@ import {
 } from "@/components/FortunePanels";
 import { DeleteReading } from "@/components/DeleteReading";
 import { GenderPick } from "@/components/GenderPick";
+import { shouldOmitPaidOffer } from "@/server/paid-sale/paid-sale-gate";
 import { getOpenStepMessages } from "@/components/open-step/messages";
 import { ReportArea } from "@/components/open-step/ReportArea";
 import { Paywall } from "@/components/Paywall";
@@ -74,6 +75,7 @@ export default async function ResultPage({ params }: Params) {
   // 유료 리포트는 성별을 받아 열 해 흐름을 계산할 수 있을 때만 존재한다.
   const luckReport = buildLuckReport(readings, locale);
   const purchase = await findUnlockedPurchase("luck-deep", id);
+  const omitPaidOffer = shouldOmitPaidOffer(locale, purchase !== null);
   // 열기 전인지 연 뒤인지는 이 한 곳에서 정한다.
   const reportView = await getReportView("luck-deep", id);
   const adapter = paymentAdapter();
@@ -188,23 +190,25 @@ export default async function ResultPage({ params }: Params) {
             t={ui}
           />
         ) : (
-          <Paywall
-            product={products(locale)["luck-deep"]}
-            targetId={id}
-            action={unlockReport}
-            notice={adapter.notice ? ui.purchase[adapter.notice] : ""}
-            live={adapter.live}
-            payerName={defaultPayerName(stored.nickname, owner)}
-            preview={
-              luckReport.chapters[0] && (
-                <LuckChapterCard chapter={luckReport.chapters[0]} t={ui} />
-              )
-            }
-          />
+          !omitPaidOffer && (
+            <Paywall
+              product={products(locale)["luck-deep"]}
+              targetId={id}
+              action={unlockReport}
+              notice={adapter.notice ? ui.purchase[adapter.notice] : ""}
+              live={adapter.live}
+              payerName={defaultPayerName(stored.nickname, owner)}
+              preview={
+                luckReport.chapters[0] && (
+                  <LuckChapterCard chapter={luckReport.chapters[0]} t={ui} />
+                )
+              }
+            />
+          )
         ))}
 
       {/* 성별 없이 만든 결과는 결제 구획 대신 성별부터 받는다. 결과를 만든 브라우저에만 보인다. */}
-      {view === "pick" && (
+      {view === "pick" && !omitPaidOffer && (
         <GenderPick readingId={id} product={products(locale)["luck-deep"]} t={ui.genderPick} />
       )}
 
