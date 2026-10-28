@@ -147,3 +147,15 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 비어 있으면 `_N/A_` 
   - V2: CIC-0002 명령(`corepack pnpm test test/acceptance integration_test/acceptance`)을 cut base(73d320d)와 이 브랜치(6a28b81)에서 돌렸다. 둘 다 318건이고 실패는 base 36건, 이 브랜치 34건이다. 실패에서 통과로 바뀐 것은 TC-011·012 둘이고 통과에서 실패로 바뀐 TC 는 없다. TC-013·014·015·032 는 양쪽 모두 통과다.
   - V3: 표지를 끈(`isIndexingReleased` 거짓) 한국어 홈을 인수 테스트의 `renderUrl` 로 양쪽에서 렌더해 견줬다. 차이는 FAQ 목록 div 하나와 문답 7개의 `details`·`summary`·`p` 에 붙은 `data-faq-*` 속성뿐이고 문구·순서·클래스는 같다. 탐침 시험 파일은 커밋하지 않았다.
   - 게이트 래퍼: `GATE_VERIFY_RESULT=green checks=5 sha=6a28b81`.
+
+## 오케스트레이터 후속 (2026-10-29)
+
+- 병합: `origin/epic/seo-geo-aeo` 를 이 브랜치에 병합했다(병합 커밋 0343394). 에픽 브랜치에는 인수 테스트가 테스트 계획 원문대로 고쳐져 들어와 있었다. TC-011 은 이제 홈 `WebSite.url`·`Organization.url` 이 `siteRootUrl()` 과 같고 두 언어 홈의 Organization 원문이 바이트로 같으며 홈마다 Organization 원문이 하나이길 요구한다.
+- 병합 뒤 `json-ld-pages`·`json-ld-quality` 실행 결과: TC-012·013·014·016 통과. TC-011 은 `ko 홈 Organization 원문 수: expected [ …(2) ] to have a length of 1 but got 2` 로 실패한다. TC-051 은 사이트맵 0건이라 실패하며 TASK-7 몫이다.
+- 원인: 구현이 아니라 테스트 쪽이다. 테스트가 Organization 원문을 `jsonLdRaws(html).filter(raw => /"@type"\s*:\s*"Organization"/.test(raw))` 로 거른다(`json-ld-pages.test.ts:158`). 이 정규식은 `WebSite` 블록 원문도 잡는다. `WebSite.publisher` 가 `organizationRef()` 이고 그 값이 `"@type":"Organization"` 을 담기 때문이다. 같은 테스트가 `WebSite.publisher` 를 `organizationRef()` 와 같게 요구하므로(`json-ld-pages.test.ts:149`) 구현이 어떻게 해도 원문 수가 2 가 된다. 블록 수는 `blockType` 으로 세어 1 이 맞다(`:130`).
+- 고친 것: 없다. `apps/web/**` 에서 고칠 곳이 없다. `publisher` 를 빼면 같은 테스트의 다른 단언과 TC-013 의 `organizationRef` 정의가 깨진다. 인수 테스트는 QA 소유라 손대지 않았다. 판정은 테스트 계획 원문 TC-011 의 "`Organization` 블록 원문이 바이트 단위로 같다" 가 블록 단위라는 점이다. 필터를 최상위 `@type` 으로 바꾸는 수정이 필요하며 QA 에 넘긴다.
+- 명령별 결과:
+  - V1: TC-012 통과. TC-011 은 위 한 단언(원문 수)만 실패하고 그 앞의 WebSite·Organization 블록 단언(url·`@id`·publisher·description·inLanguage)은 모두 통과했다.
+  - V2: `vitest run test/acceptance integration_test/acceptance` 를 이 브랜치와 `origin/epic/seo-geo-aeo` 에서 돌렸다. 둘 다 318건이다. base 는 36건 실패 282건 통과였고 이 브랜치는 35건 실패 283건 통과다. 차이는 TC-012 가 실패에서 통과로 바뀐 한 건이고 base 에서 통과하던 TC 가 실패로 바뀐 것은 없다. TC-013·014·015 통과.
+  - V3: `apps/web/app` 의 `getFaq(` 는 `[locale]/page.tsx` 에서 0건이다. `data-faq-*` 넷은 `apps/web/components/FaqList.tsx` 에 모두 있다. HTML 차이 확인은 위 「메인 확인」 절 기록과 같고 이번 병합으로 바뀌지 않았다.
+  - V4: 전체 `vitest run --exclude '.worktrees/**' --exclude '**/node_modules/**'` 는 183파일 1728건 중 35건 실패(모두 위 인수 테스트의 base 실패와 같은 집합과 TC-011 한 건). `corepack pnpm typecheck` 종료 코드 0. `corepack pnpm --filter @crossfate/web lint` 오류 0 경고 3. `git diff --name-only origin/epic/seo-geo-aeo...HEAD` 는 task 2절 경로 여덟 개와 이 문서뿐이다.
