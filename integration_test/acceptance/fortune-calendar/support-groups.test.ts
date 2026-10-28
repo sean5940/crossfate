@@ -44,6 +44,33 @@ describe("env: 그룹 픽스처 입력 표", () => {
     ]);
   });
 
+  it("env: 결과 넷의 소축 원값 열여섯 칸이 표와 같다", () => {
+    const rows = Object.values(GROUP_RESULTS).map((result) => AXIS_ORDER.map((axis) => result.subAxisRaw[axis]));
+
+    expect(rows).toEqual([
+      [1.2, -0.6, 0.4, 0],
+      [0.2, 1.6, 0.4, -0.36],
+      [-1.2, 0, 1, 0.64],
+      [-0.2, -0.2, -0.2, -0.2],
+    ]);
+  });
+
+  it("env: 소축 원값 열여섯 칸은 모두 -2 이상 2 이하다", () => {
+    const values = Object.values(GROUP_RESULTS).flatMap((result) => AXIS_ORDER.map((axis) => result.subAxisRaw[axis]));
+
+    expect(values).toHaveLength(16);
+    for (const value of values) {
+      expect(value).toBeGreaterThanOrEqual(-2);
+      expect(value).toBeLessThanOrEqual(2);
+    }
+  });
+
+  it("env: 소축 원값에 2 를 더해 25 를 곱한 값의 반올림이 옮긴 값 칸과 같다", () => {
+    for (const result of Object.values(GROUP_RESULTS)) {
+      for (const axis of AXIS_ORDER) expect(Math.round((result.subAxisRaw[axis] + 2) * 25)).toBe(result.axes[axis]);
+    }
+  });
+
   it("env: 그룹 id 넷은 서로 다르고 모두 소문자 base32 열 글자다", () => {
     const ids = Object.values(GROUP_IDS);
 
@@ -58,20 +85,20 @@ describe("env: 그룹 픽스처 입력 표", () => {
 });
 
 describe("env: 소축 값 만들기", () => {
-  it("env: 축에 묶인 모든 소축 id 에 그 축의 값이 들어가고 다른 id 는 없다", () => {
-    const values = subAxisValuesOf(GROUP_RESULTS.B.axes);
+  it("env: 축에 묶인 모든 소축 id 에 그 축의 원값이 들어가고 다른 id 는 없다", () => {
+    const values = subAxisValuesOf(GROUP_RESULTS.B.subAxisRaw);
 
     for (const axis of WORK_AXES) {
-      for (const subAxis of axis.subAxes) expect(values[subAxis]).toBe(GROUP_RESULTS.B.axes[axis.id]);
+      for (const subAxis of axis.subAxes) expect(values[subAxis]).toBe(GROUP_RESULTS.B.subAxisRaw[axis.id]);
     }
     expect(Object.keys(values)).toHaveLength(WORK_AXES.flatMap((axis) => axis.subAxes).length);
   });
 
   it("env: 축 값이 하나 빠지면 그 축 이름을 밝히고 던지며 빠지지 않은 입력은 던지지 않는다", () => {
-    const { decision: _removed, ...withoutDecision } = GROUP_RESULTS.A.axes;
+    const { decision: _removed, ...withoutDecision } = GROUP_RESULTS.A.subAxisRaw;
 
     expect(() => subAxisValuesOf(withoutDecision)).toThrow("decision");
-    expect(() => subAxisValuesOf(GROUP_RESULTS.A.axes)).not.toThrow();
+    expect(() => subAxisValuesOf(GROUP_RESULTS.A.subAxisRaw)).not.toThrow();
   });
 
   it("env: 사전의 축 순서는 pace, structure, communication, decision 이다", () => {
@@ -105,7 +132,7 @@ describe("env: 그룹 사람 출처", () => {
     const source = groupPersonSource({ missing: ["r-c"] });
 
     expect(await source.person("r-a")).toEqual({ birth: { year: 1990, month: 5, day: 17 }, dayMaster: 6 });
-    expect(await source.subAxes("r-b")).toEqual(subAxisValuesOf(GROUP_RESULTS.B.axes));
+    expect(await source.subAxes("r-b")).toEqual(subAxisValuesOf(GROUP_RESULTS.B.subAxisRaw));
     expect(await source.person("r-c")).toBeNull();
     expect(await source.subAxes("r-c")).toBeNull();
   });

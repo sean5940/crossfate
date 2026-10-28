@@ -199,7 +199,7 @@ export function memberViewOf(settled: Settled<GroupView>): MemberView | null {
 }
 
 export function partyOf(key: GroupMemberKey): GroupPartyInput {
-  return { person: groupPerson(key), subAxes: subAxisValuesOf(GROUP_RESULTS[key].axes) };
+  return { person: groupPerson(key), subAxes: subAxisValuesOf(GROUP_RESULTS[key].subAxisRaw) };
 }
 
 export interface ForbiddenSpec {
