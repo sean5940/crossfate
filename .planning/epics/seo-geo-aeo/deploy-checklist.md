@@ -11,7 +11,7 @@
 - 날짜는 KST `YYYY-MM-DD` 로 적는다. 배포 `finished_at` 은 `2026-11-02T15:00:00+09:00` 꼴이다.
 - 접근 토큰과 소유 확인 값과 비밀 값과 운영자 이름은 이 문서와 기록 표에 적지 않는다.
 - 매 단계 끝에 `seo-records-check` 를 돌려 기록 꼴을 확인한다. 문제가 나오면 다음 단계로 가지 않는다.
-- 단계와 `--stage` 대응: 3 끝은 `baseline`, 4~6 끝은 `deployed`, 7 끝은 `judged` 다.
+- 단계와 `--stage` 대응: 0~6 끝은 `baseline`, 7 에서 배포 뒤 네 주 값을 다 적은 뒤는 `deployed`, 판정까지 적은 뒤는 `judged` 다. `deployed` 는 배포 뒤 9~12주째 값과 영어 유입 네 주까지 요구하므로 배포 B 직후(4~6)에 돌리면 아직 없는 기록 때문에 늘 실패한다. 그래서 4~6 끝에도 `baseline` 을 돌리고, 그 단계에서 적은 사이트맵 제출 칸은 7 의 `deployed` 가 본다.
 - 서명할 TC 는 device_manual 이다(019 / 046 / 047 / 048 / 058). 단계 배정은 추정이라 각 단계 칸에 `추정` 이라고 적었다.
 
 ## 2. 환경값
@@ -68,7 +68,7 @@
 - 명령: 2절 배포 B 환경값을 셸에 주고 `cd apps/web && corepack pnpm cf:deploy`
 - 기록할 표: `ops-log.md` 「배포」 (name `B`, indexing `on`, locales `ko,en`)
 - 서명할 TC: 048 (추정: 표지와 영어가 켜지는 배포)
-- 단계 끝: `node apps/web/scripts/ops/seo-records-check.ts --stage deployed`
+- 단계 끝: `node apps/web/scripts/ops/seo-records-check.ts --stage baseline` (배포 B 가 기준 넷째 주 다음 월요일 이후인지 여기서 본다)
 
 ### 5. 영어 운영 확인
 
@@ -77,7 +77,7 @@
 - 명령 3: 시험 결과를 지운다. 결과 지우기에는 `OWNER_SECRET` 이 필요하다. 지우면 그 결과를 쓴 궁합도 함께 지워진다.
 - 기록할 표: `ops-log.md` 「영어 확인」 (check 는 `page` / `paid_entry` / `result_flow`. 스크립트 줄은 by `script`, 브라우저로 본 것은 `browser`)
 - 서명할 TC: 046 (추정: 영어 운영 확인)
-- 단계 끝: `node apps/web/scripts/ops/seo-records-check.ts --stage deployed`
+- 단계 끝: `node apps/web/scripts/ops/seo-records-check.ts --stage baseline`
 
 ### 6. 사이트맵 제출 / 앞단 설정 확인 / 크롤러 확인
 
@@ -86,7 +86,7 @@
 - 할 일: 앞단(Cloudflare) 설정을 화면에서 확인해 적는다.
 - 기록할 표: `ops-log.md` 「검색 도구」 (sitemap_url / sitemap_status / submitted_on. 제출일은 배포 B 날짜 이상) 「앞단 설정」 「크롤러 확인」 「robots 대조」 「미리보기」
 - 서명할 TC: 047 (추정: 사이트맵 / 앞단 / 크롤러 확인)
-- 단계 끝: `node apps/web/scripts/ops/seo-records-check.ts --stage deployed`
+- 단계 끝: `node apps/web/scripts/ops/seo-records-check.ts --stage baseline`. 검사기는 앞단 설정 / 크롤러 확인 / robots 대조 / 미리보기 / 영어 확인 표의 값을 검사하지 않는다. 이 표들은 사람이 도구 화면·스크립트 출력과 대조한다.
 
 ### 7. 배포 뒤 9~12주째 측정과 판정
 
@@ -94,7 +94,8 @@
 - 할 일: 네 주의 값과 AI 인용을 적는다. 이어짐(해설 글 방문 / 생년월일 입력 / 결과)과 영어 유입도 적은 뒤 판정한다. 배포 뒤 평균이 기준 평균과 같으면 `성공 아님` 이다.
 - 기록할 표: `metrics.md` 「주별 값」 「주 평균」 「AI 인용」 (phase `after`) 「이어짐」 「판정」 「영어 유입」 「영어 판정」
 - 서명할 TC: 058 (추정: 판정 단계)
-- 단계 끝: `node apps/web/scripts/ops/seo-records-check.ts --stage judged`
+- 네 주 값과 이어짐·영어 유입을 다 적은 뒤: `node apps/web/scripts/ops/seo-records-check.ts --stage deployed`
+- 판정과 영어 판정까지 적은 뒤: `node apps/web/scripts/ops/seo-records-check.ts --stage judged`
 
 ## 4. 롤백
 
@@ -102,4 +103,4 @@
 - 두 값 가운데 하나만 바꾼 판을 중간 상태로 두지 않는다. 되돌릴 때도 둘을 함께 끈다.
 - 기록할 표: `ops-log.md` 「배포」 에 되돌린 배포를 새 행으로 더한다(name `indexing_off` 또는 `locales_change`). 지난 행은 고치지 않는다.
 - 서명할 TC: 없음
-- 끝: `node apps/web/scripts/ops/seo-records-check.ts --stage deployed`
+- 끝: `node apps/web/scripts/ops/seo-records-check.ts --stage baseline`
