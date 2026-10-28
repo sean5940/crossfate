@@ -21,7 +21,7 @@ superseded-by: null
 
 - 만드는 것: TASK-0a 스텁 일곱 모듈(`server/guides/*`)과 컴포넌트 넷, 글·목록 라우트 둘의 몸체. 홈의 해설 글 목록 링크. `next.config.ts` 의 `redirects()` 끝에 언어판 이동 규칙을 잇는 한 줄. 새 단위 테스트 다섯 파일. 글 데이터 배열은 비워 둔다(TASK-5).
 - 지금 판정할 것:
-  1. TC-seo-geo-aeo-026 은 이 task 로 닫히지 않는다. `docs/conventions.md` 7번 섹션에 영어 AI 투 규칙이 없고(`impl/TASK-0a.md` L7) 인수 테스트 `EN_AITONE_PHRASES` 가 빈 배열이라 첫 단언에서 red 다. task V2 는 026 을 포함하므로 task V 와 다르게 가는 결정이다(원문: `tasks/TASK-4.md` 3절 외부 자원, 4절 V2). 검사 함수에는 영어 AI 투 표현 목록 상수를 한 곳(`EN_AI_TONE_PHRASES`, 빈 배열)에 두고 규칙이 생기면 그것만 채운다. 표현은 지어내지 않는다.
+  1. (2026-10-28 닫힘, 아래 미결 사안 1행과 6.1 참조) TC-seo-geo-aeo-026 은 이 task 로 닫히지 않는다. `docs/conventions.md` 7번 섹션에 영어 AI 투 규칙이 없고(`impl/TASK-0a.md` L7) 인수 테스트 `EN_AITONE_PHRASES` 가 빈 배열이라 첫 단언에서 red 다. task V2 는 026 을 포함하므로 task V 와 다르게 가는 결정이다(원문: `tasks/TASK-4.md` 3절 외부 자원, 4절 V2). 검사 함수에는 영어 AI 투 표현 목록 상수를 한 곳(`EN_AI_TONE_PHRASES`, 빈 배열)에 두고 규칙이 생기면 그것만 채운다. 표현은 지어내지 않는다.
   2. 한국어 금지어 범위. 7번 섹션 금지어 표(126-133줄)를 글에 그대로 쓰면 고정 문구 `체계별 비교`(UXDR-0010, 인수 테스트 `FIXED_COPY`)가 `체계` 에 걸리고, 글이 이름으로 말해야 하는 `사주는`·`수비학` 도 걸린다. 그래서 `conventionsCopyCheck` 는 표 첫 행(개인 결과 유형 한 줄 행)의 낱말 가운데 체계 이름인 `사주는`·`수비학` 을 뺀 `체계`·`갈림`·`일치`·`축 가운데` 를 "금지어"로, AI 투 행의 낱말을 "AI 투"로 쓴다. 고정 문구 `체계별 비교` 한 줄만 검사 전에 지운다. 쉼표 행(연결어미 뒤 쉼표)은 결과 겉면 전용이라 글에 쓰지 않는다. 이 범위는 TASK-5 글 20편이 지킬 선이라 사람이 확인한다. 인수 테스트가 보장하는 것은 `체계` 가 걸리는 것(`copy-fixture-violation`)뿐이다.
   3. 글 출처 검사 규칙(`validateGuideArticles`). ADR-0010 2절 원문을 이 세션이 읽지 못했다(Product 접근 없음, `context/TASK-0a.md` 는 시그니처만). 규칙은 타입·픽스처·인수 테스트에서 도출했다(A3). 원문과 다르면 원문이 이긴다.
   4. 목록 페이지 `description` 메타는 두지 않는다. 목록용 고정 문구가 UXDR-0010 에 없다(`GuideUiCopy` 에 칸 없음). 문구를 지어내지 않는다. 제목만 단다.
@@ -30,7 +30,7 @@ superseded-by: null
 
 | 미결 사안 | 대기처 | 필요한 조치 |
 |---|---|---|
-| 영어 AI 투 규칙이 없어 TC-seo-geo-aeo-026 이 닫히지 않고 task V2 가 충족되지 않는다 | 사람(문서 소유자) | 둘 중 하나: (가) `docs/conventions.md` 7번 섹션에 영어 AI 투 표현 목록을 더하는 문서 변경 후 `EN_AI_TONE_PHRASES` 와 인수 테스트 `EN_AITONE_PHRASES` 를 채움, (나) 026 의 AC 를 "금지어 영어 글" 로 바꾸는 CR. ADR-0010 N절 상류 확인 요청 |
+| (2026-10-28 닫힘) 영어 AI 투 규칙이 없어 TC-seo-geo-aeo-026 이 닫히지 않고 task V2 가 충족되지 않는다 | 닫힘 | (가)로 닫았다. 오케스트레이터가 (가)를 골랐고(비용·법·되돌릴 수 없는 해가 없어 모델 판단, ADR-0024) 에픽 브랜치 `ad04159` 가 `docs/conventions.md` 7번 섹션 표에 영어 해설 글 줄과 금지 구절 10개를 더하고 인수 테스트 `EN_AITONE_PHRASES` 를 같은 목록으로 채웠다. 이 브랜치 `0b33a72` 가 `EN_AI_TONE_PHRASES` 를 같은 목록으로 채웠다. 아래 6.1 의 실행에서 TC-026 이 통과한다 |
 | 한국어 금지어에서 `사주는`·`수비학` 을 빼고 `체계별 비교` 를 예외로 두는 범위 | 사람(PO) | 승인 또는 다른 범위 지시. 달라지면 `GUIDE_BANNED_EXEMPT`(guide-copy.ts) 한 곳만 고친다 |
 | 글 출처 검사 규칙 목록이 ADR-0010 2절 원문과 같은지 | 사람(상류 ADR 접근자) | 원문 대조 후 `guide-validate.ts` 규칙 표 수정 |
 
@@ -139,6 +139,13 @@ CIC-0002 명령은 `.github/workflows/ci.yml` 83줄 `corepack pnpm test test/acc
 | 6 | V2 일부 충족 · integration guide-pages.test.ts TC-025 통과, canonical-alternates.test.ts TC-007 통과, guide-redirects.test.ts TC-044 통과. TC-043 은 사이트맵 항목 0(글 0편)이라 red, TC-040 은 en 판 글 없음 red, TC-020·023·027·013·005·050·016·051 도 글 0편 사유로 red(TASK-5·7 몫). V3 충족 · static: 시험 글(`v3-banned-probe`, shortAnswer 에 `체계`)을 articles.ko.ts 에 잠시 더해 `corepack pnpm exec vitest run apps/web/server/guides/__tests__/guide-copy.test.ts` 를 돌리자 `guide copy ko/v3-banned-probe` 실패(메시지 `shortAnswer: 금지어: 체계`)와 종료 코드 1, 나머지 세 개(target count·ui ko·ui en) 통과. 되돌린 뒤 `git status --porcelain` 에서 articles.ko.ts 가 빠짐. V4 충족 · static: 변경 파일에 result·match·invite·`i18n/*.json` 없음, `components/guides` 에 details·summary 없음. V5 충족 · static: `gate_verify.sh` 5단계 모두 ok(GATE_VERIFY_RESULT=green), 골든 TC-010(golden-private)·TC-015(golden-body-text) 통과 | skip: export 시그니처 변경 없음. 라우트 파일의 기본 export·`generateStaticParams`·`generateMetadata` 는 스텁과 같은 모양이고 홈은 import 와 조건 렌더만 더함. graphify-out 없음 | 판정 로직 없는 라우트 조립이라 안 돌림. 인수 테스트(TC-025·007)가 판별자 | 테스트: 새 테스트 없음. 판정은 batch 1·2 에 있다<br>테스트 이름: 새로 쓴 이름 없음<br>케이스 판단: 해당 없음<br>주석 문체: 직역·의인화·자리 0건 |
 
 | 5 후속 | V1 충족 · widget guide-components.test.tsx TC-017·024·029 모두 통과. batch 5 의 TC-017 red 를 메인이 고쳤다: `articleJsonLd` 가 받은 대표 주소의 origin 을 `organizationRef(origin)` 에 넘긴다(`server/seo/json-ld.ts`). 다른 호출은 인자 없이 예전처럼 환경값을 읽는다. 회귀: json-ld-pages TC-011·012·014 통과, `server/seo` 단위 68개 통과(013·016·051 은 글 0편·사이트맵 0 사유로 이전과 같은 red). `gate_verify.sh` 5단계 모두 ok. GATE_VERIFY_RESULT=green | skip 아님: `organizationRef` 시그니처에 선택 인자가 붙음. caller 는 단일 파일 Grep 으로 `json-ld.ts` 자신·`json-ld.test.ts`·`guides/[slug]/page.tsx` 셋, 모두 호환 | 고치기 전 상태가 곧 red 였다(TC-017 첫 단언 실패, 환경값 없음 오류) | 테스트: 새 테스트 없음. 인수 TC-017 이 판별자 |
+
+### 6.1 오케스트레이터 후속 (2026-10-28, head `0b33a72`)
+
+- 미결 사안 1행(영어 AI 투 규칙)을 (가)로 닫았다. 에픽 브랜치 `ad04159` 가 `docs/conventions.md` 7번 섹션에 영어 금지 구절 10개(`unlock your potential`·`embark on a journey`·`delve into`·`in today's fast-paced world`·`it's important to note`·`navigate the complexities`·`harness the power`·`rich tapestry`·`elevate your`·`the stars align`)를 더하고 인수 테스트 `EN_AITONE_PHRASES` 를 채웠다. 이 브랜치가 그것을 병합하고 `EN_AI_TONE_PHRASES` 를 같은 목록으로 채웠다.
+- 단위 테스트 `guide-copy-check.test.ts` 의 "영어 목록이 빈 배열이면 위반 0" 가정을 고쳤다. 지금은 `Delve into` 가 `AI 투 표현: delve into` 로 지목되고 낱말 하나인 `unlock` 은 지목되지 않는지 본다.
+- V2 충족 · integration: `corepack pnpm exec vitest run integration_test/acceptance/seo-geo-aeo/copy-check.test.ts` 에서 TC-seo-geo-aeo-026 통과. 같은 파일의 TC-052 는 글 20편이 없어 실패하고 TASK-5 몫이다(이 task 배정 TC 가 아니다).
+- 게이트: install 0 · `corepack pnpm test --exclude '**/acceptance/**'` 0(116파일 1380건 통과) · typecheck 0 · lint 0(경고 2는 기존).
 
 ## N. Notes
 
