@@ -36,7 +36,7 @@ export function absoluteUrl(path: string): string {
   return getSiteOrigin() + path;
 }
 
-// TASK-0a 스텁, 몸체(absoluteUrl('/'))는 TASK-9 가 채운다.
+/** WebSite.url 과 Organization.url 이 쓰는 홈 주소. 언어와 상관없이 운영 주소 하나다. */
 export function siteRootUrl(): string {
-  return "";
+  return absoluteUrl("/");
 }

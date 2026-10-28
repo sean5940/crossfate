@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { GuideArticle } from "@/server/guides/guide-types";
 
-import { findPublicPage, isPrivatePath, listPublicPages, type PublicPage } from "../public-pages";
+import { countPublicPages, findPublicPage, isPrivatePath, listPublicPages, type PublicPage } from "../public-pages";
 
 const state = vi.hoisted(() => ({ released: false, articles: [] as GuideArticle[] }));
 
@@ -92,6 +92,15 @@ describe("등록표 구성", () => {
 
   it("없는 키를 찾으면 null 이다", () => {
     expect(findPublicPage("system:nothing", KO_EN)).toBeNull();
+  });
+});
+
+describe("공개 페이지 수", () => {
+  it("그 언어 경로가 있는 항목만 세고 영어를 끄면 영어는 0이다", () => {
+    // 위 등록표 구성 시험의 경로 합 89 = 한국어 46 + 영어 43 (약관 3개는 한국어만)
+    expect(countPublicPages("ko", KO_EN)).toBe(46);
+    expect(countPublicPages("en", KO_EN)).toBe(43);
+    expect(countPublicPages("en", { ENABLED_LOCALES: "ko" })).toBe(0);
   });
 });
 

@@ -88,9 +88,9 @@ describe("빌더가 채우는 값", () => {
     expect(block).toMatchObject({ name: "crossfate", url: `${ORIGIN}/`, description: "홈 설명", inLanguage: "ko", publisher: organizationRef() });
   });
 
-  it("영어 WebSite 의 주소는 영어 홈 경로다", () => {
+  it("영어 WebSite 의 주소도 운영 주소 홈 하나다", () => {
     const block = JSON.parse(websiteJsonLd({ locale: "en", description: "d" })) as Record<string, unknown>;
-    expect(block).toMatchObject({ url: `${ORIGIN}/en`, inLanguage: "en" });
+    expect(block).toMatchObject({ url: `${ORIGIN}/`, inLanguage: "en" });
   });
 
   it("Organization 은 운영 주소로 만든 아이디와 홈 주소를 낸다", () => {
