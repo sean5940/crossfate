@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
@@ -51,6 +52,7 @@ import type { MatchWeekView } from "@/server/fortune-calendar/match-week-view";
 import { getNow } from "@/server/fortune-calendar/now-source";
 import { isKoreanLocale, periodCheckoutPath } from "@/server/fortune-calendar/products";
 import { isPhaseReleased } from "@/server/fortune-calendar/release";
+import { getWeeklyViewStore, recordWeeklyView } from "@/server/metrics/weekly-views";
 import { matchPageMode } from "@/server/open-step/legacy-body-gate";
 import { getReportView } from "@/server/open-step/report-view";
 
@@ -73,6 +75,16 @@ export default async function MatchPage({ params, searchParams }: Params) {
 
   const [a, b] = await Promise.all([getReading(match.a), getReading(match.b)]);
   if (!a || !b) notFound();
+
+  // 이번 주 단계가 열렸으면 기준 시각을 요청마다 한 번만 읽어 열람 기록과 이번 주 뷰가 같이 쓴다.
+  // 열람 기록은 로캘과 상관없고 실패해도 던지지 않는다.
+  const now = isPhaseReleased("week") ? getNow() : null;
+  if (now !== null) {
+    await recordWeeklyView(
+      { kind: "match", targetId: id, now, headers: await headers() },
+      { store: getWeeklyViewStore() },
+    );
+  }
 
   const fallback = fallbackNames(locale);
   const nameA = a.nickname ?? fallback.first;
@@ -98,12 +110,12 @@ export default async function MatchPage({ params, searchParams }: Params) {
   const mode = matchPageMode(reportView, purchase);
   const adapter = paymentAdapter();
 
-  // 한국어이고 이번 주 단계가 열렸을 때만 이번 주 자리를 만든다. 기준 시각은 요청마다 한 번만 읽는다.
+  // 한국어이고 이번 주 단계가 열렸을 때만 이번 주 자리를 만든다.
   let weekView: MatchWeekView | null = null;
-  if (isKoreanLocale(locale) && isPhaseReleased("week")) {
+  if (isKoreanLocale(locale) && now !== null) {
     const query = await searchParams;
     const stringOf = (value: string | string[] | undefined) => (typeof value === "string" ? value : undefined);
-    weekView = await getMatchWeekView(id, getNow(), { week: stringOf(query?.week), paid: stringOf(query?.paid) });
+    weekView = await getMatchWeekView(id, now, { week: stringOf(query?.week), paid: stringOf(query?.paid) });
   }
 
   let weekBlock: ReactNode = null;
