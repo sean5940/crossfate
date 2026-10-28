@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 import { defaultLocaleRewrites, enabledLocalesBuildEnv } from "./i18n/config";
+import { guideRedirectsForConfig } from "./server/guides/guide-redirects";
 
 const nextConfig: NextConfig = {
   /**
@@ -28,13 +29,14 @@ const nextConfig: NextConfig = {
    * 그대로 목적지에 남았다.
    */
   async redirects() {
-    return ["www\\.crossfate\\.app", "crossfate\\.green5940\\.workers\\.dev"].flatMap((host) => {
+    const hostRules = ["www\\.crossfate\\.app", "crossfate\\.green5940\\.workers\\.dev"].flatMap((host) => {
       const has = [{ type: "host" as const, value: `^${host}$` }];
       return [
         { source: "/", has, destination: "https://crossfate.app/", permanent: true },
         { source: "/:path+", has, destination: "https://crossfate.app/:path+", permanent: true },
       ];
     });
+    return [...hostRules, ...guideRedirectsForConfig()];
   },
 
   /**

@@ -1,4 +1,4 @@
-// TASK-0a 스텁, 고정 문구는 TASK-4 가 채운다.
+// 해설 글 화면의 고정 문구(UXDR-0010 2절). 글마다 바뀌지 않는 문구라 글 데이터와 따로 둔다.
 import type { GuideLang } from "./guide-types";
 
 export interface GuideUiCopy {
@@ -11,17 +11,23 @@ export interface GuideUiCopy {
   startLink: string;
 }
 
-const EMPTY_COPY: GuideUiCopy = {
-  indexTitle: "",
-  homeLink: "",
-  compareHeading: "",
-  compareBasedOn: "",
-  compareLooksAt: "",
-  startLead: "",
-  startLink: "",
-};
-
 export const GUIDE_UI_COPY: Readonly<Record<GuideLang, GuideUiCopy>> = {
-  ko: EMPTY_COPY,
-  en: EMPTY_COPY,
+  ko: {
+    indexTitle: "해설 글 모음",
+    homeLink: "해설 글 모음 보기",
+    compareHeading: "체계별 비교",
+    compareBasedOn: "기준:",
+    compareLooksAt: "보는 것:",
+    startLead: "내 생년월일로 무료 결과를 만들어 볼 수 있습니다.",
+    startLink: "무료 결과 만들기",
+  },
+  en: {
+    indexTitle: "Guides",
+    homeLink: "Browse guides",
+    compareHeading: "Compare the systems",
+    compareBasedOn: "Based on:",
+    compareLooksAt: "Looks at:",
+    startLead: "You can make a free result from your birth date.",
+    startLink: "Make my free result",
+  },
 };

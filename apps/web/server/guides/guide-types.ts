@@ -1,12 +1,11 @@
-/* eslint-disable @typescript-eslint/no-unused-vars -- 스텁 */
-// TASK-0a 스텁, 몸체는 TASK-4 가 채운다. next.config 가 읽는 모듈이라 상대 import 만 쓴다.
+// next.config 가 읽는 모듈이라 상대 import 만 쓴다.
 
 export type GuideLang = "ko" | "en";
 
 export const GUIDE_LANGS: readonly ["ko", "en"] = ["ko", "en"];
 
 export function isGuideLang(raw: string): raw is GuideLang {
-  return false;
+  return (GUIDE_LANGS as readonly string[]).includes(raw);
 }
 
 export interface GuideCompareRow {

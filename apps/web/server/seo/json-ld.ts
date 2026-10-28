@@ -3,7 +3,7 @@ import type { GuideArticle } from "@/server/guides/guide-types";
 
 import { hreflangOf, type SiteLocale } from "./locales";
 import { findPublicPage } from "./public-pages";
-import { absoluteUrl } from "./site-origin";
+import { absoluteUrl, getSiteOrigin } from "./site-origin";
 
 export type JsonLdType = "WebSite" | "Organization" | "FAQPage" | "Article" | "WebPage";
 
@@ -32,12 +32,13 @@ export const JSONLD_REQUIRED: Readonly<Record<JsonLdType, readonly string[]>> = 
 
 const SITE_NAME = "crossfate";
 
-export function organizationRef(): { "@type": "Organization"; "@id": string; name: "crossfate"; url: string } {
+/** origin 을 주지 않으면 운영 주소 환경값을 읽는다. 글 JSON-LD 는 대표 주소의 origin 을 넘긴다. */
+export function organizationRef(origin: string = getSiteOrigin()): { "@type": "Organization"; "@id": string; name: "crossfate"; url: string } {
   return {
     "@type": "Organization",
-    "@id": absoluteUrl("/#organization"),
+    "@id": `${origin}/#organization`,
     name: SITE_NAME,
-    url: absoluteUrl("/"),
+    url: `${origin}/`,
   };
 }
 
@@ -84,6 +85,8 @@ export function faqPageJsonLd(input: { locale: SiteLocale; items: readonly FaqIt
 
 export function articleJsonLd(input: { article: GuideArticle; canonical: string }): string {
   const { article, canonical } = input;
+  // 대표 주소는 이미 운영 주소로 만든 절대 주소라 그 origin 을 쓴다. 환경값을 다시 읽지 않는다.
+  const origin = new URL(canonical).origin;
   return serializeJsonLd({
     "@context": SCHEMA_ORG_CONTEXT,
     "@type": "Article",
@@ -93,8 +96,8 @@ export function articleJsonLd(input: { article: GuideArticle; canonical: string 
     inLanguage: hreflangOf(article.lang),
     datePublished: article.datePublished,
     dateModified: article.dateModified,
-    author: organizationRef(),
-    publisher: organizationRef(),
+    author: organizationRef(origin),
+    publisher: organizationRef(origin),
     description: article.summary,
   });
 }
