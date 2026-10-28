@@ -112,5 +112,6 @@ describe("한국어가 아닌 궁합·결과 페이지", () => {
       await expectGolden(matchHtml[0] ?? "", `${GOLDEN_DIR}${locale}.match.html`);
       await expectGolden(resultHtml[0] ?? "", `${GOLDEN_DIR}${locale}.result.html`);
     }
-  });
+    // 여러 언어 페이지를 렌더해 혼자서도 4초를 넘긴다. 전체 실행 부하에서 기본 5초를 넘겨 거짓 실패가 났다.
+  }, 30_000);
 });
