@@ -83,7 +83,7 @@ batch 1 은 판정 로직이 없고 사전 완전성만 테스트로 지킨다. 
 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
-| 1 | | | | |
+| 1 | V2 중 풀이 사전 아홉 문장 항목 충족 · unit apps/web/server/groups/__tests__/group-deep-content.test.ts (나머지 V2·V1·V3·V4 는 batch 3 몫. 래퍼 GATE_VERIFY_RESULT=green) | skip: export 상수 두 개 신설뿐이고 기존 심볼 변경이 없다 | 안 돌림: 판정 로직이 없는 사전 완전성 테스트라 되돌릴 판정이 없다. 첫 회차에서 `편인데` 가 금지어 `편인` 에 걸려 빨개졌고 문장을 고쳐 green | 테스트: group-deep-content.test.ts ← V2 — 케이스 5개 / 경계값 0·단위 변환 0·판정 순서 0·null 빈값 0·화면 동작 0 (사전 완전성·금지어 검사라 다섯 종류 밖. batch 1 은 판정이 없고 사전 완전성만 지킨다는 impl 문서 3절 판단을 따름)<br>테스트 이름: 제목 5개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 5개 = 케이스 5개, 모두 V2 대응<br>주석 문체: 직역·의인화·자리 0건 |
 | 2 | | | | |
 | 3 | | | | |
 
