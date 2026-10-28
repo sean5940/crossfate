@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { publicPageHeading } from "../page-seo";
+import { getGuideArticles } from "../../guides/guide-source";
+import { GUIDE_UI_COPY } from "../../guides/guide-ui-copy";
+import { publicPageHeading, publicPageTitle } from "../page-seo";
 import type { PublicPage } from "../public-pages";
 
 const COMPARE: PublicPage = {
@@ -18,5 +20,25 @@ describe("비교 페이지 제목", () => {
 
   it("영어 제목도 짝 제목과 질문 사이에 공백이 없다", () => {
     expect(publicPageHeading(COMPARE, "en")).toMatch(/:What's the difference\?$/);
+  });
+});
+
+describe("해설 글 목록과 글의 페이지 제목", () => {
+  const GUIDE_INDEX: PublicPage = { key: "guide_index", kind: "guide_index", slug: null, paths: new Map(), lastModified: null };
+
+  it("목록 제목은 그 언어 해설 문구의 목록 제목과 같다", () => {
+    expect(publicPageTitle(GUIDE_INDEX, "ko")).toBe(GUIDE_UI_COPY.ko.indexTitle);
+    expect(publicPageTitle(GUIDE_INDEX, "en")).toBe(GUIDE_UI_COPY.en.indexTitle);
+  });
+
+  it("글 제목은 그 언어판 글의 title 과 같다", () => {
+    const article = getGuideArticles().find((a) => a.lang === "en")!;
+    const page: PublicPage = { key: `guide:${article.slug}`, kind: "guide", slug: article.slug, paths: new Map(), lastModified: null };
+    expect(publicPageTitle(page, "en")).toBe(article.title);
+  });
+
+  it("그 언어판이 없는 글 이름이면 던진다", () => {
+    const page: PublicPage = { key: "guide:no-such-guide", kind: "guide", slug: "no-such-guide", paths: new Map(), lastModified: null };
+    expect(() => publicPageTitle(page, "ko")).toThrow();
   });
 });

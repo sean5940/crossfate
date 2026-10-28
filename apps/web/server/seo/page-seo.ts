@@ -5,6 +5,9 @@ import { fmt } from "@/i18n/format";
 import { findCompare, compareNames } from "@/lib/compareGuide";
 import { findLegal } from "@/lib/legal";
 import { findGuide } from "@/lib/systemGuide";
+import { getGuideArticles } from "@/server/guides/guide-source";
+import { isGuideLang } from "@/server/guides/guide-types";
+import { GUIDE_UI_COPY } from "@/server/guides/guide-ui-copy";
 
 import type { SiteLocale } from "./locales";
 import type { PublicPage } from "./public-pages";
@@ -46,6 +49,14 @@ export function publicPageTitle(page: PublicPage, locale: SiteLocale): string {
       const doc = findLegal(locale, page.slug ?? "");
       if (!doc) throw missing(page, locale);
       return `${doc.title}${ui.meta.titleSuffix}`;
+    }
+    case "guide_index":
+      if (!isGuideLang(locale)) throw missing(page, locale);
+      return GUIDE_UI_COPY[locale].indexTitle;
+    case "guide": {
+      const article = getGuideArticles().find((a) => a.lang === locale && a.slug === page.slug);
+      if (!article) throw missing(page, locale);
+      return article.title;
     }
     default:
       throw new Error(`${page.kind} 의 제목은 해설 글 문구 파일 몫입니다`);
