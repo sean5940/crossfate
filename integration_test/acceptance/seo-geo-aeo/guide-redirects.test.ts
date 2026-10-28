@@ -10,9 +10,10 @@ import { getGuideArticles } from "@/server/guides/guide-source";
 
 import { ENV_JA, ENV_OPS, PROD_ORIGIN } from "./support/constants";
 import { G_EN_ONLY, G_KO_ONLY, G_PAIR } from "./fixtures/guides";
+import { pathOf, underPath } from "./support/paths";
 import { pp } from "./support/public-urls";
 import { resetRequestHost, setRequestHost } from "./support/request-host";
-import { attempt, errorText, firstH1Text, llmsBody, metadataOf, renderOutcome, sitemapLocs, stubEnvs } from "./support/tc-helpers";
+import { attempt, errorText, firstH1Text, llmsBody, mdLinks, metadataOf, renderOutcome, sitemapLocs, stubEnvs } from "./support/tc-helpers";
 
 const mode = vi.hoisted(() => ({ fixture: false, released: true }));
 
@@ -52,10 +53,6 @@ afterEach(() => {
 });
 
 const KEY = (name: string) => `ux.seo_geo_aeo.${name}`;
-
-function pathnameOf(address: string): string {
-  return address.startsWith("/") ? address : new URL(address).pathname;
-}
 
 describe("일본어를 더 켠 설정의 해설 글 이동", () => {
   it("TC-seo-geo-aeo-040 일본어를 더 켠 설정에서 일본어 해설 글·목록 경로가 영어판으로 308 이동한다", async () => {
@@ -99,9 +96,9 @@ describe("일본어를 더 켠 설정의 해설 글 이동", () => {
       languages.push(...Object.values(meta.ok ? (meta.value.alternates?.languages ?? {}) : {}).map(String));
     }
     expect(languages.length, "20편 대체 주소 수").toBeGreaterThan(0);
-    const underJa = (address: string) => pathnameOf(address).startsWith("/ja/guides");
+    const underJa = (address: string) => underPath(pathOf(address), "/ja/guides");
     expect(locs.filter(underJa), "사이트맵 안 /ja/guides").toEqual([]);
-    expect(llms.includes("/ja/guides"), "llms.txt 안 /ja/guides").toBe(false);
+    expect(mdLinks(llms).filter((l) => underJa(l.url)), "llms.txt 안 /ja/guides").toEqual([]);
     expect(languages.filter(underJa), "대체 주소 안 /ja/guides").toEqual([]);
   }, 300_000);
 });
@@ -153,10 +150,19 @@ describe("한쪽 언어판만 있는 해설 글의 이동", () => {
       languages.push(...values);
     }
     for (const request of requests) {
-      expect(locs.filter((u) => pathnameOf(u) === request), `사이트맵 안 ${request}`).toEqual([]);
-      expect(llms.includes(request), `llms.txt 안 ${request}`).toBe(false);
-      expect(languages.filter((u) => pathnameOf(u) === request), `대체 주소 안 ${request}`).toEqual([]);
+      expect(locs.filter((u) => pathOf(u) === request), `사이트맵 안 ${request}`).toEqual([]);
+      expect(mdLinks(llms).filter((l) => pathOf(l.url) === request), `llms.txt 안 ${request}`).toEqual([]);
+      expect(languages.filter((u) => pathOf(u) === request), `대체 주소 안 ${request}`).toEqual([]);
     }
+
+    // 대조: 있는 언어판 주소는 사이트맵 loc 에 하나 있고 그 항목의 languages 에도 하나 있다.
+    const control = `${PROD_ORIGIN}/en/guides/fixture-en-only`;
+    const entries = await attempt(async () => (await import("@/app/sitemap")).default() as { url: string; alternates?: { languages?: Record<string, unknown> } }[]);
+    expect(entries.ok, `사이트맵 호출 ${entries.ok ? "" : errorText(entries.error)}`).toBe(true);
+    const listed = entries.ok ? entries.value : [];
+    expect(listed.filter((e) => e.url === control), `사이트맵 loc 안 ${control}`).toHaveLength(1);
+    const controlLanguages = Object.values(listed.find((e) => e.url === control)?.alternates?.languages ?? {}).map(String);
+    expect(controlLanguages.filter((u) => u === control), `fixture-en-only 항목 languages 안 ${control}`).toHaveLength(1);
   }, 120_000);
 });
 
