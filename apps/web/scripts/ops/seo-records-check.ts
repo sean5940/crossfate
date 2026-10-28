@@ -9,6 +9,7 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
 import { runAsEntry } from "./ops-cli.ts";
@@ -21,8 +22,20 @@ const DEFAULT_DIR = ".planning/epics/seo-geo-aeo";
 const STAGES = ["baseline", "deployed", "judged"] as const;
 type Stage = (typeof STAGES)[number];
 
+/** 저장소 뿌리다. 운영자가 어느 디렉터리에서 돌려도 git 경로가 같은 파일을 가리키게 한다. */
+const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url));
+
+/** 첫 커밋 날짜를 못 읽은 글이다. 검사기는 이 글의 날짜 검사를 건너뛰므로 끝에 경고로 알린다. */
+const unreadable = new Set<string>();
+
 /** 해설 글 소스에서 그 slug 가 처음 들어간 커밋의 KST 날짜다. 값이 안 나오면 null 이다. */
 function firstCommitOf(slug: string, lang: "ko" | "en"): string | null {
+  const date = readFirstCommit(slug, lang);
+  if (date === null) unreadable.add(`${slug} (${lang})`);
+  return date;
+}
+
+function readFirstCommit(slug: string, lang: "ko" | "en"): string | null {
   try {
     const out = execFileSync(
       "git",
@@ -36,7 +49,7 @@ function firstCommitOf(slug: string, lang: "ko" | "en"): string | null {
         "--",
         `apps/web/content/guides/articles.${lang}.ts`,
       ],
-      { encoding: "utf8", env: { ...process.env, TZ: "Asia/Seoul" }, stdio: ["ignore", "pipe", "ignore"] },
+      { cwd: REPO_ROOT, encoding: "utf8", env: { ...process.env, TZ: "Asia/Seoul" }, stdio: ["ignore", "pipe", "ignore"] },
     );
     return out.split("\n")[0]?.trim() || null;
   } catch {
@@ -62,7 +75,7 @@ export async function main(argv: string[]): Promise<OpsResult> {
     return { exitCode: 1, lines: ["--stage 는 baseline, deployed, judged 중 하나여야 한다.", USAGE] };
   }
 
-  const dir = values.dir ?? DEFAULT_DIR;
+  const dir = values.dir ?? join(REPO_ROOT, DEFAULT_DIR);
   let files;
   try {
     files = {
@@ -75,8 +88,12 @@ export async function main(argv: string[]): Promise<OpsResult> {
   }
 
   const problems = checkSeoRecords(parseSeoRecords(files), { stage: stage as Stage, firstCommitOf });
-  if (problems.length === 0) return { exitCode: 0, lines: [`문제 없음 (stage=${stage})`] };
-  return { exitCode: 1, lines: problems.map((p) => `${p.ac} ${p.file}: ${p.message}`) };
+  const warning =
+    unreadable.size === 0
+      ? []
+      : [`경고: 글 ${unreadable.size}편의 첫 커밋 날짜를 git 에서 읽지 못해 researched_on 날짜 검사를 건너뛰었다: ${[...unreadable].join(", ")}`];
+  if (problems.length === 0) return { exitCode: 0, lines: [`문제 없음 (stage=${stage})`, ...warning] };
+  return { exitCode: 1, lines: [...problems.map((p) => `${p.ac} ${p.file}: ${p.message}`), ...warning] };
 }
 
 runAsEntry(import.meta.url, main);
