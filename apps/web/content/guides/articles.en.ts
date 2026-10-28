@@ -190,4 +190,169 @@ export const GUIDE_ARTICLES_EN: readonly GuideArticle[] = [
       },
     ],
   },
+  {
+    slug: "five-elements",
+    lang: "en",
+    title: "What are the five elements in the Chinese zodiac?",
+    summary:
+      "The five elements of wood, fire, earth, metal, and water, how each saju character carries one, and how a reading uses the count.",
+    shortAnswer:
+      "They are wood, fire, earth, metal, and water. Every one of the eight characters in a saju chart belongs to one of them.",
+    targetQuery: "What are the five elements in the Chinese zodiac",
+    datePublished: "2026-10-28",
+    dateModified: "2026-10-28",
+    body: [
+      { kind: "heading", text: "Five qualities" },
+      {
+        kind: "paragraph",
+        text: "The five elements are wood, fire, earth, metal, and water. Older East Asian thinking described change in the world as these five qualities supporting and pushing against each other. Saju puts that idea onto its characters.",
+      },
+      { kind: "heading", text: "Each character carries one" },
+      {
+        kind: "paragraph",
+        text: "The ten stems and twelve branches each belong to an element. The stems Gap and Eul are wood, Byeong and Jeong are fire, Mu and Gi are earth, Gyeong and Sin are metal, and Im and Gye are water. Convert a chart's eight characters this way and you can count how many of each element it holds.",
+      },
+      { kind: "heading", text: "How a reading uses them" },
+      {
+        kind: "paragraph",
+        text: "Readers describe wood as feeding fire and water as damping fire. A reading looks at which elements appear often, which are scarce, and which sit next to each other in the chart.",
+      },
+      {
+        kind: "paragraph",
+        text: "The count is a clue for reading, not a figure that fixes anyone's day or future. The same chart can be worded a little differently by different readers.",
+      },
+    ],
+  },
+  {
+    slug: "day-master",
+    lang: "en",
+    title: "What is my day master?",
+    summary:
+      "Where the day master sits in a saju chart, the ten stems it can be, and why readers treat it as the starting point for the other seven characters.",
+    shortAnswer:
+      "Your day master is the top character of your day pillar, the pillar for the day you were born. Saju readings treat it as the point that stands for you.",
+    targetQuery: "What is my day master",
+    datePublished: "2026-10-28",
+    dateModified: "2026-10-28",
+    body: [
+      { kind: "heading", text: "The top character of the day pillar" },
+      {
+        kind: "paragraph",
+        text: "The day pillar has two characters, a stem on top and a branch below. The stem is the day master. If your day pillar is Gap-ja, your day master is Gap.",
+      },
+      { kind: "heading", text: "Ten possible day masters" },
+      {
+        kind: "paragraph",
+        text: "There are ten stems, Gap, Eul, Byeong, Jeong, Mu, Gi, Gyeong, Sin, Im, and Gye, so a day master is one of ten. Each carries one element and one polarity. Gap is yang wood, Eul is yin wood, Byeong is yang fire, and the rest pair up the same way.",
+      },
+      { kind: "heading", text: "Why it is the reference point" },
+      {
+        kind: "paragraph",
+        text: "A chart has eight characters, and their relations only make sense once one of them is the fixed point. Saju takes the stem of the birth day as the self and asks what position the other seven hold relative to it.",
+      },
+      {
+        kind: "paragraph",
+        text: "Finding it needs only the day pillar, and the day pillar comes from the birth date. You can know your day master even if you do not know your birth time.",
+      },
+    ],
+  },
+  {
+    slug: "rising-sign",
+    lang: "en",
+    title: "What is a rising sign?",
+    summary:
+      "What the rising sign or ascendant is, why it shifts about every two hours, and why a birth time is needed to find it.",
+    shortAnswer:
+      "Your rising sign is the zodiac sign that was rising over the eastern horizon when you were born. It needs a birth time, and the birth place matters as well.",
+    targetQuery: "What is a rising sign",
+    datePublished: "2026-10-28",
+    dateModified: "2026-10-28",
+    body: [
+      { kind: "heading", text: "The sign on the eastern horizon" },
+      {
+        kind: "paragraph",
+        text: "The Earth turns once a day, so the twelve zodiac signs rise over the eastern horizon one after another. The sign that had risen at your moment of birth is your rising sign, also called the ascendant.",
+      },
+      { kind: "heading", text: "Time and place both matter" },
+      {
+        kind: "paragraph",
+        text: "One sign stays above the horizon for a little over two hours, so a small change in birth time can change the rising sign. Location matters too, because at the same clock time a different latitude and longitude shows a different sign on the horizon.",
+      },
+      { kind: "heading", text: "Not the same as a Sun sign" },
+      {
+        kind: "paragraph",
+        text: "The sign people usually quote is the Sun sign, which depends only on the birth date. Two people born on the same day share a Sun sign but can have different rising signs.",
+      },
+      {
+        kind: "paragraph",
+        text: "Without a birth time the rising sign cannot be worked out. In that case Crossfate leaves it out and builds the result from the rest.",
+      },
+    ],
+  },
+  {
+    slug: "life-path-number",
+    lang: "en",
+    title: "How to calculate life path number",
+    summary:
+      "The steps for adding a birth date down to a life path number, the master numbers 11, 22, and 33 where you stop, and two worked dates.",
+    shortAnswer:
+      "Add every digit of your birth date, then keep adding until one digit is left. If you reach 11, 22, or 33, stop there.",
+    targetQuery: "How to calculate life path number",
+    datePublished: "2026-10-28",
+    dateModified: "2026-10-28",
+    body: [
+      { kind: "heading", text: "The steps" },
+      {
+        kind: "paragraph",
+        text: "In numerology the life path number comes from the birth date. Write out the digits of the year, month, and day and add them all. If the total has two or more digits, add its digits again, and repeat until one digit remains.",
+      },
+      { kind: "heading", text: "Stop at 11, 22, and 33" },
+      {
+        kind: "paragraph",
+        text: "If a total comes out as 11, 22, or 33, it is not reduced further. These three are called master numbers, and by convention 11 is not turned into 1+1=2.",
+      },
+      { kind: "heading", text: "Two worked dates" },
+      {
+        kind: "paragraph",
+        text: "Take May 14, 1990. The digits are 1, 9, 9, 0, 0, 5, 1, 4 and they add up to 29. Adding 2+9 gives 11, which is a master number, so the life path number is 11.",
+      },
+      {
+        kind: "paragraph",
+        text: "Take March 27, 1985. The digits 1+9+8+5+0+3+2+7 add up to 35, and 3+5 is 8, so the life path number is 8. To check your own, add the digits a second time and see that you get the same value.",
+      },
+    ],
+  },
+  {
+    slug: "compatibility",
+    lang: "en",
+    title: "What is saju compatibility?",
+    summary:
+      "What saju compatibility compares between two people, which parts of the charts it looks at, and why it stops short of calling a pair good or bad.",
+    shortAnswer:
+      "It sets two people's saju charts side by side and reads how their characters and elements relate. It does not rule on whether a pair is right or wrong.",
+    targetQuery: "What is saju compatibility",
+    datePublished: "2026-10-28",
+    dateModified: "2026-10-28",
+    body: [
+      { kind: "heading", text: "Two charts side by side" },
+      {
+        kind: "paragraph",
+        text: "Compatibility needs both birth dates. Each person gets a chart of eight characters, and the reading looks at how one person's characters connect to the other's.",
+      },
+      { kind: "heading", text: "What gets compared" },
+      {
+        kind: "paragraph",
+        text: "Readers look at whether the elements support or clash with each other, and whether one person supplies an element the other lacks. The relation between the two day masters is another common point.",
+      },
+      { kind: "heading", text: "Not a verdict" },
+      {
+        kind: "paragraph",
+        text: "Saying a pair fits well means they find many things easy, and a mismatch somewhere does not mean they should not be together. The reading is most useful for seeing where two people understand each other quickly and where they move differently.",
+      },
+      {
+        kind: "paragraph",
+        text: "It is fun to read, but it is too thin a basis for deciding whether two people should stay together.",
+      },
+    ],
+  },
 ];
