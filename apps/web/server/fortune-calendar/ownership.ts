@@ -9,6 +9,8 @@ import "server-only";
  * 서명 함수 `sign` 은 비공개이고 검증 `isOwner` 는 `cookies()` (next/headers) 를 읽는다 (`apps/web/lib/ownership.ts:18-66`).
  */
 
+import { ownedIdsFromCookieHeader } from "@/lib/ownership";
+
 export interface OwnershipReader {
   /** 기존 HMAC 소유 쿠키를 검증해 그 브라우저가 가진 결과 id 를 낸다. 서명이 틀린 쿠키는 뺀다. */
   ownedResultIds(cookieHeader: string | null): Promise<readonly string[]>;
@@ -16,5 +18,5 @@ export interface OwnershipReader {
 
 /** 기존 결과 지우기가 쓰는 판정과 같다. */
 export function getOwnershipReader(): OwnershipReader {
-  return { ownedResultIds: async (_cookieHeader) => [] };
+  return { ownedResultIds: ownedIdsFromCookieHeader };
 }
