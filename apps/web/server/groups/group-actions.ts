@@ -96,17 +96,30 @@ export function groupHttpStatus(
   return 500;
 }
 
-/** 10자 소문자 base32 */
+// 헷갈리는 i·l·o 를 빼고 숫자는 2-9 만 쓴 31자다. 256 을 31 로 나눈 나머지 때문에 생기는 쏠림을 피하려고 248 이상인 바이트는 버린다.
+const GROUP_ID_CHARS = "abcdefghjkmnpqrstuvwxyz23456789";
+const GROUP_ID_LENGTH = 10;
+const GROUP_ID_BYTE_LIMIT = 248;
+
+/** 10자. 글자는 `a-z` 에서 i·l·o 를 뺀 것과 `2-9` 다. Web Crypto 로 뽑는다. */
 export function newGroupId(): string {
-  return "";
+  let id = "";
+  while (id.length < GROUP_ID_LENGTH) {
+    for (const byte of crypto.getRandomValues(new Uint8Array(GROUP_ID_LENGTH))) {
+      if (byte >= GROUP_ID_BYTE_LIMIT) continue;
+      id += GROUP_ID_CHARS[byte % GROUP_ID_CHARS.length];
+      if (id.length === GROUP_ID_LENGTH) break;
+    }
+  }
+  return id;
 }
 
 /** `/<locale>/group/<id>` */
-export function groupPath(_locale: string, _groupId: string): string {
-  return "";
+export function groupPath(locale: string, groupId: string): string {
+  return `/${locale}/group/${groupId}`;
 }
 
 /** `/<locale>/group/<id>/join` */
-export function invitePath(_locale: string, _groupId: string): string {
-  return "";
+export function invitePath(locale: string, groupId: string): string {
+  return `/${locale}/group/${groupId}/join`;
 }
