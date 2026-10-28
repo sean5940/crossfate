@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { useI18n } from "@/i18n/client";
-import { localePath } from "@/i18n/config";
+import { publicPath } from "@/i18n/public-path";
 
 /**
  * 결과와 궁합 공유.
@@ -20,7 +20,7 @@ export function ShareBar({ path, kind = "result" }: { path: string; kind?: "resu
 
   // 받은 사람도 보낸 사람과 같은 언어로 연다.
   const url =
-    typeof window === "undefined" ? "" : `${window.location.origin}${localePath(locale, path)}`;
+    typeof window === "undefined" ? "" : `${window.location.origin}${publicPath(locale, path)}`;
 
   async function copy() {
     try {

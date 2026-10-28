@@ -31,7 +31,7 @@ import { ShareBar } from "@/components/ShareBar";
 import { MatchAxisCard } from "@/components/premium/MatchAxisCard";
 import { PurchaseReceipt } from "@/components/premium/PurchaseReceipt";
 import { MatchReportView } from "@/components/PremiumReports";
-import { localePath } from "@/i18n/config";
+import { publicPath } from "@/i18n/public-path";
 import { fmt } from "@/i18n/format";
 import { pageContext } from "@/i18n/server";
 import { defaultPayerName } from "@/lib/checkoutCustomer";
@@ -113,13 +113,13 @@ export default async function MatchPage({ params }: Params) {
     <>
       <div className="mt-14 flex gap-2">
         <Link
-          href={localePath(locale, `/result/${match.a}`)}
+          href={publicPath(locale, `/result/${match.a}`)}
           className="flex h-12 flex-1 items-center justify-center rounded-full border border-[var(--color-line)] text-[14px] font-semibold"
         >
           {fmt(t.resultLink, { name: honor(nameA, locale) })}
         </Link>
         <Link
-          href={localePath(locale, `/result/${match.b}`)}
+          href={publicPath(locale, `/result/${match.b}`)}
           className="flex h-12 flex-1 items-center justify-center rounded-full border border-[var(--color-line)] text-[14px] font-semibold"
         >
           {fmt(t.resultLink, { name: honor(nameB, locale) })}

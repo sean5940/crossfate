@@ -5,8 +5,9 @@ import { redirect } from "next/navigation";
 
 import { DEFAULT_LOCALE, findProduct, type Locale } from "@crossfate/narrate";
 
-import { isEnabledLocale, localePath } from "@/i18n/config";
+import { isEnabledLocale } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
+import { publicPath } from "@/i18n/public-path";
 import { addGenderReading, readPickRequest } from "@/lib/genderPick";
 import { grantOwnership, isOwner, revokeOwnership } from "@/lib/ownership";
 import { checkAge, errorFieldOf, parseBirthFields, type ErrorField, type ParseResult } from "@/lib/parse";
@@ -75,7 +76,7 @@ export async function createReading(
 
   const reading = await saveReading(parsed.input, readNickname(formData));
   await grantOwnership(reading.id);
-  redirect(localePath(locale, `/result/${reading.id}`));
+  redirect(publicPath(locale, `/result/${reading.id}`));
 }
 
 /**
@@ -106,7 +107,7 @@ export async function pickGender(
       }[result.code],
     };
   }
-  redirect(`${localePath(locale, `/result/${result.id}`)}#paywall`);
+  redirect(`${publicPath(locale, `/result/${result.id}`)}#paywall`);
 }
 
 /**
@@ -128,7 +129,7 @@ export async function deleteMyReading(
 
   await deleteReading(id);
   await revokeOwnership(id);
-  redirect(localePath(locale, "/deleted"));
+  redirect(publicPath(locale, "/deleted"));
 }
 
 /** 유료 리포트를 연다. 판정은 `lib/unlock.ts` 의 `unlockCore` 가 하고 여기서는 폼 읽기·오류 문구·화면 갱신만 맡는다. */
@@ -212,5 +213,5 @@ export async function createMatch(
   await grantOwnership(partner.id);
   const match = await saveMatch(inviterId, partner.id);
 
-  redirect(localePath(locale, `/match/${match.id}`));
+  redirect(publicPath(locale, `/match/${match.id}`));
 }
