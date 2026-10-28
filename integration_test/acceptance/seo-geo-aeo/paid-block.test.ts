@@ -157,6 +157,12 @@ describe("유료 결제 판정", () => {
     }
     if (!gate.ok || !entry.ok) return;
 
+    // 진입점 선택자 목록을 맨 앞에서 본다. 결제 링크 표본이 비면 아래 결제 주소 단언이 비어 스텁에서도 통과하므로 첫 실패가 PAID_ENTRY_SITES 스텁 값에서 나오게 한다.
+    const sites = entry.value.PAID_ENTRY_SITES;
+    expect(sites.length, "구매 진입점 선택자 목록 PAID_ENTRY_SITES 길이(스텁이면 0)").toBeGreaterThan(0);
+    expect(sites.some((s) => s.page === "result"), "result 진입점").toBe(true);
+    expect(sites.some((s) => s.page === "match"), "match 진입점").toBe(true);
+
     // 결제 주소 판정은 표본과 그 표본에 운영 주소를 붙인 절대 주소 전부가 참이고 결제 화면이 아닌 주소는 거짓이다. 표본이 없으면 앞 단언은 비어 있다.
     const notJudged = [...CHECKOUT_HREF_SAMPLES, ...CHECKOUT_HREF_SAMPLES.map((href) => PROD_ORIGIN + href)].filter((href) => !entry.value.isCheckoutHref(href));
     expect(notJudged, `결제 주소로 판정되지 않은 표본 (CHECKOUT_LINK_PATTERNS ${entry.value.CHECKOUT_LINK_PATTERNS.length}개)`).toEqual([]);
@@ -178,10 +184,6 @@ describe("유료 결제 판정", () => {
     }
     expect(gate.value.PAID_LOCALE_CLOSED, "PAID_LOCALE_CLOSED").toBe("paid_locale_closed");
 
-    const sites = entry.value.PAID_ENTRY_SITES;
-    expect(sites.length, "구매 진입점 선택자 목록").toBeGreaterThan(0);
-    expect(sites.some((s) => s.page === "result"), "result 진입점").toBe(true);
-    expect(sites.some((s) => s.page === "match"), "match 진입점").toBe(true);
     const unreadable = sites.filter((s) => countMatches(new JSDOM("<body></body>").window.document, s.selector) < 0).map((s) => s.selector);
     expect(unreadable, "querySelectorAll 이 던지는 선택자").toEqual([]);
 
