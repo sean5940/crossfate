@@ -201,3 +201,28 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 - 영어 locale 이 결제 복귀 쪽에 닿는 길(고치지 않고 사실만. 웨이브 1 S5): `confirmPayment`(`actions.ts:167`)는 `isEnabledLocale(input.locale)` 이 참이면 그 locale 로 `paymentAdapter().confirm` 을 부릅니다. `/api/payment/return/[locale]/[productId]/[targetId]/route.ts:24` 의 GET 도 `isEnabledLocale` 만 검사해 영어가 통과합니다. 둘 다 이번 거절(`unlockReport` 첫 문장) 밖입니다. 영어 화면에는 결제 폼이 없어 정상 경로로는 닿지 않습니다. PR 본문에 같은 사실을 적어 해외 출시 에픽이 결제를 열 때 가드 위치를 정하게 합니다.
 - 영어 문구 빈 키는 채우지 않습니다(웨이브 1 L10. 빈 값 0건). `type/[slug]/page.tsx` `DOMAIN_ORDER` 의 한국어 자리 의심은 PR 본문에 옮깁니다.
 - UI 명세 표: 없음. 화면 문구와 배치를 새로 정하는 task 가 아니라 영어 응답에서 기존 구획을 빼는 task 입니다. brief 5.5 `en` 상태와 대조하면 결제 화면 자리 하나를 빼고 아래 구획이 당겨지며 대체 문구가 없고 체계 비교 접힘은 유지되고 한국어 default 는 지금 코드 그대로여서 일치합니다. 다르게 간 곳은 판정 요약의 `data-` 속성 미사용과 `GenderPick` 포함입니다.
+
+## 6.3 오케스트레이터 후속 2 (2026-10-29, TC-059·060 닫힘)
+
+- 대역 저장소 결함은 QA 몫으로 에픽 브랜치에서 고쳤다(PR #179 머지). 결과 `r-seo` 에 성별을 넣었고 저장한 결과·궁합을 같은 시험 안에서 다시 읽게 했다. 결과 골든(TC-010)은 에픽 전 코드 c19c19d 에서 새 대역으로 다시 만들었다. 스텁 대상에서는 TC-059·060·061 이 여전히 실패해 red-first 가 유지된다.
+- 6.1·6.2 의 "TC-059·060 실패" 는 이 고침 전 기록이다. 에픽 브랜치(TASK-9 머지 뒤 0a16f22)를 이 브랜치에 병합했다(병합 커밋 f7bd528). 앞선 regression 기록(head 15e203c)의 `ratchet_red` 는 TC-011·012 였고 TASK-9 구현이 이 브랜치에 없어서였다. 병합 뒤 둘 다 통과한다.
+- V1·V3 CIC-0002 TC 별 결과(base `origin/epic/seo-geo-aeo` 0a16f22 와 이 PR f7bd528 에서 같은 명령 `corepack pnpm exec vitest run test/acceptance integration_test/acceptance --exclude '**/node_modules/**' --reporter=json` 을 돌려 TC 단위로 비교. 오케스트레이터가 별도 worktree 에서 base 를 돌렸다):
+
+| TC | base | 이 PR |
+|---|---|---|
+| TC-seo-geo-aeo-059 | failed | passed |
+| TC-seo-geo-aeo-060 | failed | passed |
+| TC-seo-geo-aeo-061 | failed | passed |
+| 그 밖의 TC 53개 | 같음 | 같음 |
+
+  seo-geo-aeo TC 56개 가운데 base 통과 24 · 이 PR 통과 27 이다. base 에서 통과하던 TC 가 이 PR 에서 실패로 바뀐 것은 0개다. 이전 에픽(open-to-unlock·fortune-calendar·result-expectation-gap) 결제 TC 도 같은 실행에 들어 있고 base 와 결과가 같다. TC-010(골든)은 양쪽 모두 통과다.
+- V4 `unlockReport` 폼 표:
+
+| 부르는 곳 | 폼 컴포넌트 | `name="locale"` 칸 |
+|---|---|---|
+| `app/[locale]/result/[id]/page.tsx` 의 `Paywall action={unlockReport}` | `components/premium/CheckoutForm.tsx` | 있음(184행 hidden input) |
+| `app/[locale]/match/[id]/page.tsx` 의 `Paywall action={unlockReport}` | `components/premium/CheckoutForm.tsx` | 있음(같은 컴포넌트) |
+
+  두 곳 모두 `Paywall` 을 거쳐 같은 `CheckoutForm` 으로 제출한다. 결제 화면 자리는 `omitPaidOffer` 가 참이면 렌더하지 않고 CSS 숨김을 쓰지 않는다.
+- Refs: PR 본문 67행 `Refs: TASK-seo-geo-aeo-6`. 구현 커밋 b417359~e351a66 은 트레일러가 없고 PR 본문 Refs 로 덮는다(판정 입력은 트레일러와 PR 본문의 합집합이다).
+- 같은 런타임 검토: 이 task 는 `risk: high` 이고 워커와 독립 검토가 모두 claude 런타임이다(교차 런타임 아님). 판정 이력에 그대로 남긴다.
