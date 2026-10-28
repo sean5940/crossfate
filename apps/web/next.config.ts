@@ -28,13 +28,22 @@ const nextConfig: NextConfig = {
    * (<버전>-crossfate.green5940.workers.dev)까지 걸린다. 첫 화면은 규칙을 따로
    * 둔다. `/:path*` 하나로 받으면 빈 경로가 치환되지 않고 `/:path*` 가 글자
    * 그대로 목적지에 남았다.
+   *
+   * 사이트맵·robots.txt·llms.txt 는 어느 호스트에서도 그 자리에서 응답한다.
+   * 이동 규칙의 source 가 이 셋에 맞으면 안 되므로 rewrite 와 같은 `:first/:rest*`
+   * 꼴로 나눠 첫 칸에서 뺀다.
    */
   async redirects() {
     const hostRules = ["www\\.crossfate\\.app", "crossfate\\.green5940\\.workers\\.dev"].flatMap((host) => {
       const has = [{ type: "host" as const, value: `^${host}$` }];
       return [
         { source: "/", has, destination: "https://crossfate.app/", permanent: true },
-        { source: "/:path+", has, destination: "https://crossfate.app/:path+", permanent: true },
+        {
+          source: "/:first((?!(?:robots\\.txt|sitemap\\.xml|llms\\.txt)$)[^/]+)/:rest*",
+          has,
+          destination: "https://crossfate.app/:first/:rest*",
+          permanent: true,
+        },
       ];
     });
     return [...hostRules, ...guideRedirectsForConfig()];
