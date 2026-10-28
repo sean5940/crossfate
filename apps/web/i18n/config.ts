@@ -47,7 +47,8 @@ export const ENABLED_LOCALES = (Object.keys(LOCALE_SETTINGS) as Locale[]).filter
   (l) => LOCALE_SETTINGS[l].enabled || PREVIEW.includes("all") || PREVIEW.includes(l),
 );
 
-export function isEnabledLocale(value: string): value is Locale {
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- TASK-0a 스텁. env 는 TASK-1 이 쓴다
+export function isEnabledLocale(value: string, env?: Readonly<Record<string, string | undefined>>): value is Locale {
   return (ENABLED_LOCALES as string[]).includes(value);
 }
 
@@ -79,4 +80,40 @@ export function defaultLocaleRewrites() {
       destination: `/${DEFAULT_LOCALE}/:first/:rest*`,
     },
   ];
+}
+
+// --- TASK-0a 스텁. 아래 몸체는 TASK-1 이 채운다 ---
+
+export type SupportedLocale = Locale;
+
+/** 지원 언어 9개. narrate 의 LOCALES 와 같은 순서다. next.config 가 읽으므로 런타임 import 없이 적는다. */
+export const SUPPORTED_LOCALES: readonly SupportedLocale[] = [
+  "ko",
+  "en",
+  "ja",
+  "zh-hant",
+  "zh-hans",
+  "th",
+  "vi",
+  "id",
+  "ar",
+];
+
+export const ENABLED_LOCALES_ENV = "ENABLED_LOCALES";
+
+export class EnabledLocalesError extends Error {}
+
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- TASK-0a 스텁
+export function parseEnabledLocales(raw: string | undefined): readonly SupportedLocale[] {
+  return [];
+}
+
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- TASK-0a 스텁
+export function enabledLocales(env?: Readonly<Record<string, string | undefined>>): readonly SupportedLocale[] {
+  return [];
+}
+
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- TASK-0a 스텁
+export function isSupportedLocale(raw: string): raw is SupportedLocale {
+  return false;
 }
