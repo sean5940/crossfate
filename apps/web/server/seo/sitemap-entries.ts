@@ -1,6 +1,29 @@
-// TASK-0a 스텁, 몸체는 TASK-7 이 채운다.
 import type { MetadataRoute } from "next";
 
+import { enabledLocales } from "@/i18n/config";
+import { publicPath } from "@/i18n/public-path";
+import { getGuideArticles } from "@/server/guides/guide-source";
+
+import { SITE_LOCALES } from "./locales";
+import { listPublicPages } from "./public-pages";
+import { absoluteUrl } from "./site-origin";
+
+/**
+ * 공개 페이지 등록표의 켜진 언어판 주소를 운영 주소로 낸다. 해설 글만 수정일을 단다.
+ * 등록표는 한국어·영어만 다루므로 그 밖에 켜진 언어(일본어 등)는 홈 주소만 따로 더한다.
+ */
 export function buildSitemap(): MetadataRoute.Sitemap {
-  return [];
+  const articles = getGuideArticles();
+  const entries: MetadataRoute.Sitemap = [];
+  for (const page of listPublicPages()) {
+    for (const [lang, path] of page.paths) {
+      const url = absoluteUrl(path);
+      const article = page.kind === "guide" ? articles.find((a) => a.slug === page.slug && a.lang === lang) : undefined;
+      entries.push(article === undefined ? { url } : { url, lastModified: article.dateModified });
+    }
+  }
+  for (const locale of enabledLocales()) {
+    if (!(SITE_LOCALES as readonly string[]).includes(locale)) entries.push({ url: absoluteUrl(publicPath(locale, "")) });
+  }
+  return entries;
 }
