@@ -1,0 +1,94 @@
+/**
+ * 인수 테스트 파일들이 함께 쓰는 도우미.
+ * 스텁이나 구현을 부르는 호출은 `attempt` 로 감싸 예외를 값으로 받는다.
+ * 그래야 스텁 위에서 예외가 아니라 assertion 실패로 빨개진다.
+ */
+
+import { JSDOM } from "jsdom";
+import { vi } from "vitest";
+
+export type Attempt<T> = { ok: true; value: T; error: null } | { ok: false; value: null; error: unknown };
+
+/** 동기·비동기 호출을 모두 받아 예외를 `{ ok: false, error }` 로 바꾼다. */
+export async function attempt<T>(run: () => T | Promise<T>): Promise<Attempt<T>> {
+  try {
+    return { ok: true, value: await run(), error: null };
+  } catch (error) {
+    return { ok: false, value: null, error };
+  }
+}
+
+/** 실패 메시지에 붙일 짧은 오류 설명이다. */
+export function errorText(error: unknown): string {
+  return error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+}
+
+export interface ParsedXml {
+  ok: boolean;
+  rootName: string;
+  rootNamespace: string;
+  doc: Document | null;
+}
+
+/** XML 글을 jsdom XML 파서로 읽는다. 읽기에 실패하면 `ok` 가 거짓이다. */
+export function parseXml(xml: string): ParsedXml {
+  try {
+    const dom = new JSDOM(xml, { contentType: "text/xml" });
+    const root = dom.window.document.documentElement;
+    return { ok: true, rootName: root.localName, rootNamespace: root.namespaceURI ?? "", doc: dom.window.document };
+  } catch {
+    return { ok: false, rootName: "", rootNamespace: "", doc: null };
+  }
+}
+
+/** 사이트맵 XML 의 `url > loc` 값을 문서 순서대로 낸다. 읽기에 실패하면 빈 배열이다. */
+export function locsOf(xml: string): string[] {
+  const { doc } = parseXml(xml);
+  if (doc === null) return [];
+  return [...doc.querySelectorAll("url > loc")].map((node) => node.textContent ?? "");
+}
+
+/** `loc` 마다 `lastmod` 값을 낸다. `lastmod` 가 없으면 null 이다. */
+export function lastmodOf(xml: string): Map<string, string | null> {
+  const out = new Map<string, string | null>();
+  const { doc } = parseXml(xml);
+  if (doc === null) return out;
+  for (const url of doc.querySelectorAll("url")) {
+    const loc = url.querySelector("loc")?.textContent ?? "";
+    out.set(loc, url.querySelector("lastmod")?.textContent ?? null);
+  }
+  return out;
+}
+
+export interface MdLink {
+  title: string;
+  url: string;
+}
+
+/** `- [글](주소)` 줄을 문서 순서대로 모은다. */
+export function mdLinks(text: string): MdLink[] {
+  const links: MdLink[] = [];
+  for (const line of text.split("\n")) {
+    const match = /^- \[(.*)\]\((\S+)\)\s*$/.exec(line);
+    if (match) links.push({ title: match[1] ?? "", url: match[2] ?? "" });
+  }
+  return links;
+}
+
+/** 환경값을 정한다. 값이 undefined 면 비운다. 끝에서 `vi.unstubAllEnvs()` 로 되돌린다. */
+export function stubEnvs(values: Readonly<Record<string, string | undefined>>): void {
+  for (const [key, value] of Object.entries(values)) {
+    if (value === undefined) vi.stubEnv(key, undefined as unknown as string);
+    else vi.stubEnv(key, value);
+  }
+}
+
+/** 집합이 같은지 비교하고 다르면 차이를 글로 낸다. 같으면 빈 문자열이다. */
+export function setDiff(actual: readonly string[], expected: readonly string[]): string {
+  const a = new Set(actual);
+  const e = new Set(expected);
+  const missing = [...e].filter((x) => !a.has(x));
+  const extra = [...a].filter((x) => !e.has(x));
+  if (missing.length === 0 && extra.length === 0) return "";
+  return `빠짐 ${missing.length}건 ${missing.slice(0, 3).join(", ")} / 남음 ${extra.length}건 ${extra.slice(0, 3).join(", ")}`;
+}
