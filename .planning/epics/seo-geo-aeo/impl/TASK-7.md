@@ -184,3 +184,11 @@ NEXT_PUBLIC_SITE_URL=https://crossfate.app SEO_GEO_AEO_INDEXING=on ENABLED_LOCAL
 
 - 인수 시험 실행 형식: `corepack pnpm exec vitest run <파일> --exclude '.worktrees/**'`.
 - robots.txt 로 막힌 비공개 주소가 외부 링크로 주소만 색인될 위험과 링크 미리보기 봇 영향은 ADR-0009 3절에서 받아들였습니다. 그룹 경로를 막을지는 ADR-0009 N절 상류 확인 요청의 답을 기다립니다.
+
+## 오케스트레이터 후속 (2026-10-29, TC-033·049 닫힘)
+
+- 워커가 찾은 인수 시험 결함(`sitemap.test.ts`·`private-release.test.ts` 에만 `next/server` 의 `connection` 대체 줄이 없음)은 QA 몫으로 에픽 브랜치에서 고쳤다(PR #182 머지). 에픽 브랜치(이 task 전)에서 두 파일은 여전히 실패한다.
+- 에픽 브랜치를 이 브랜치에 병합했다(병합 커밋 373d7cf). 이 head 에서 `corepack pnpm exec vitest run test/acceptance integration_test/acceptance --exclude '**/node_modules/**'` 결과 318건 중 304건 통과 14건 실패다. 실패 TC 는 021·022·034·035·036·037·038·039·041·042·062·063 이고 모두 TASK-8 배정 TC 다. 이 task 의 V1·V2 TC(001·002·003·004·005·008·009·016·018·031·033·040·043·049·050·051·055·056·057)는 모두 통과한다.
+- 호스트 이동 규칙 판정(오케스트레이터): www·workers.dev 호스트에서 `/robots.txt`·`/sitemap.xml`·`/llms.txt` 를 본 주소로 옮기지 않고 그 자리에서 응답하게 바뀐 것은 TC-002(테스트 계획 107행 "언어판 이동과 한국어 rewrite 를 거치지 않는다")가 요구하는 동작이다. 다른 경로의 이동 목적지는 옛 규칙과 같다(워커가 Next 목적지 함수로 시험함). 의도한 변경으로 승인한다.
+- 옛 PR #172 는 이 PR(#180)이 대신해 닫았다.
+- 색인 표지를 켠 두 빌드와 curl 확인은 S5 전 배포 체크리스트 단계에서 오케스트레이터가 돌린다.
