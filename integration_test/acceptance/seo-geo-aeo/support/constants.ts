@@ -1,7 +1,12 @@
 /**
  * seo-geo-aeo 인수 테스트가 함께 쓰는 상수.
- * 기대값은 구현 모듈에서 계산하지 않고 리터럴로 둔다.
+ * 기대값은 구현(`server/seo`·`server/guides`)에서 계산하지 않는다. 기존 slug 목록 모듈(유형·체계 해설·비교)만 원문 1절대로 직접 읽는다.
  */
+
+import { typeNames } from "../../../../packages/narrate/src/index";
+import { getMessages } from "../../../../apps/web/i18n/messages";
+import { SYSTEM_SLUGS as SYSTEM_SLUGS_SOURCE } from "../../../../apps/web/lib/systemGuide";
+import { toSlug } from "../../../../apps/web/lib/typeSlug";
 
 export const PROD_ORIGIN = "https://crossfate.example";
 export const OTHER_ORIGIN = "https://preview.crossfate-staging.example";
@@ -28,83 +33,19 @@ export const ROBOTS_UAS = [
   "Yeti",
 ] as const;
 
-// 출처: packages/narrate/src/locales/{ko,en}/types.json 의 names.*.name (32개씩)
+// 원문 테스트 계획 1절 「slug 목록」: 기존 slug 목록 모듈을 직접 읽는다(에픽 전 코드에도 있는 모듈이라 골든 렌더에서도 읽힌다).
+// 유형 이름은 packages/narrate 의 typeNames, slug 규칙은 apps/web/lib/typeSlug 의 toSlug 다.
 export const TYPE_NAMES: Record<"ko" | "en", readonly string[]> = {
-  ko: [
-    "구름을 딛는 매",
-    "새벽의 제비",
-    "노을빛 표범",
-    "불꽃 수탉",
-    "저녁의 두루미",
-    "봄바람 나비",
-    "서리 맞은 학",
-    "아침의 사슴",
-    "금빛 사자",
-    "이른 볕의 말",
-    "옥빛 공작",
-    "첫 봄의 범",
-    "늦가을 기러기",
-    "아침 강의 잉어",
-    "겨울 소나무 까치",
-    "돌 위의 황금 벌",
-    "안개 속 여우",
-    "이슬 젖은 수달",
-    "밤의 부엉이",
-    "댓잎 그늘 고양이",
-    "구름 아래 담비",
-    "봄 여울 다람쥐",
-    "깊은 못의 구렁이",
-    "새벽 뜰의 두꺼비",
-    "무쇠빛 오소리",
-    "이른 서리 살쾡이",
-    "묵은 바위 거북",
-    "첫눈의 다람쥐",
-    "산그늘 곰",
-    "이른 들녘 소",
-    "천년 못의 조개",
-    "옛 뜰의 반딧불이",
-  ],
-  en: [
-    "Cloudstride Hawk",
-    "Dawn Swallow",
-    "Dusk Leopard",
-    "Flame Rooster",
-    "Evening Crane",
-    "Spring Breeze Butterfly",
-    "Frostwing Crane",
-    "Morning Deer",
-    "Golden Lion",
-    "Early Sun Horse",
-    "Jade Peacock",
-    "First Spring Tiger",
-    "Late Autumn Goose",
-    "Morning River Carp",
-    "Winter Pine Magpie",
-    "Golden Stone Bee",
-    "Mist Fox",
-    "Dewdrop Otter",
-    "Midnight Owl",
-    "Bamboo Shade Cat",
-    "Cloudshadow Marten",
-    "Spring Brook Squirrel",
-    "Deep Pool Serpent",
-    "Dawn Garden Toad",
-    "Iron Badger",
-    "Early Frost Lynx",
-    "Old Rock Turtle",
-    "First Snow Squirrel",
-    "Mountain Shade Bear",
-    "Early Field Ox",
-    "Ancient Pond Clam",
-    "Old Garden Firefly",
-  ],
+  ko: Object.values(typeNames("ko")).map((t) => t.name),
+  en: Object.values(typeNames("en")).map((t) => t.name),
 };
 
-/** type/[slug]/page.tsx 의 toSlug 사본. 규칙은 같지만 코드는 따로 둔다. */
-export function toSlug(name: string): string {
-  return encodeURIComponent(name.replace(/\s+/g, "-"));
-}
+export { toSlug };
 
+/**
+ * 유형 페이지 slug. 한국어판은 한국어 이름, 영어판은 영어 이름으로 만든다(실제 라우트가 그렇다).
+ * 원문 1절은 언어 공통 목록 하나로 적었다. `publicPageSlugs('type')` 는 한국어 이름 기준이라 `TYPE_SLUGS.ko` 와 견준다.
+ */
 export const TYPE_SLUGS: Record<"ko" | "en", readonly string[]> = {
   ko: TYPE_NAMES.ko.map(toSlug),
   en: TYPE_NAMES.en.map(toSlug),
@@ -119,18 +60,11 @@ export const LEGAL_PATHS: Record<string, readonly string[]> = {
 /** 지원 언어 9개. 구현의 목록을 읽지 않고 리터럴로 둔다. */
 export const SUPPORTED_LOCALES_LIT: readonly string[] = ["ko", "en", ...OFF_LOCALES];
 
-// 출처: apps/web/lib/systemGuide.ts 의 SYSTEM_SLUGS. 같은지는 env 테스트가 본다.
-export const SYSTEM_SLUGS: readonly string[] = ["saju", "thai", "western", "numerology"];
+// 출처: apps/web/lib/systemGuide.ts 의 SYSTEM_SLUGS 를 직접 읽는다.
+export const SYSTEM_SLUGS: readonly string[] = [...SYSTEM_SLUGS_SOURCE];
 
-// 출처: apps/web/i18n/ko/compares.json 의 slug. 같은지는 env 테스트가 본다.
-export const COMPARE_SLUGS: readonly string[] = [
-  "saju-vs-thai",
-  "saju-vs-western",
-  "thai-vs-western",
-  "saju-vs-numerology",
-  "thai-vs-numerology",
-  "western-vs-numerology",
-];
+// 출처: 한국어 비교 메시지(apps/web/i18n/ko/compares.json)의 slug 를 직접 읽는다.
+export const COMPARE_SLUGS: readonly string[] = getMessages("ko").compares.map((c) => c.slug);
 
 export const N_SYS = SYSTEM_SLUGS.length;
 export const N_CMP = COMPARE_SLUGS.length;

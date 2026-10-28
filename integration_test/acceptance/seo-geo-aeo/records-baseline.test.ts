@@ -181,7 +181,7 @@ describe("기준값 기록", () => {
       },
       {
         name: "라 배포 B 가 가장 이른 색인 배포 날짜보다 앞",
-        records: mutate(RECORDS_BASELINE, (r) => void r.deploys.push({ name: "B", commit: "early-b", finishedAt: "2026-12-06T10:00:00+09:00", indexing: "on", locales: "ko,en" })),
+        records: mutate(RECORDS_BASELINE, (r) => void (r.deploys.find((d) => d.name === "B")!.finishedAt = "2026-12-06T10:00:00+09:00")),
         expectProblem: true,
         files: either,
       },

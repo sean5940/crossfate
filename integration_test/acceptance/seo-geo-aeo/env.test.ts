@@ -133,12 +133,13 @@ describe("env: slug 목록", () => {
     expect(N_CMP).toBeGreaterThan(0);
   });
 
-  it("env: SYSTEM_SLUGS 는 lib/systemGuide 의 목록과 같고 COMPARE_SLUGS 는 한국어 비교 메시지의 slug 와 같다", async () => {
-    const guide = await import("@/lib/systemGuide");
-    const messages = await import("@/i18n/messages");
-
-    expect([...guide.SYSTEM_SLUGS]).toEqual(SYSTEM_SLUGS);
-    expect(messages.getMessages("ko").compares.map((c) => c.slug)).toEqual(COMPARE_SLUGS);
+  it("env: slug 목록 상수는 기존 slug 목록 모듈에서 직접 읽은 값이라 각 언어 유형 slug 가 32개씩 겹치지 않는다", () => {
+    for (const l of ["ko", "en"] as const) {
+      expect(TYPE_SLUGS[l], l).toHaveLength(32);
+      expect(new Set(TYPE_SLUGS[l]).size, l).toBe(32);
+    }
+    expect(new Set(SYSTEM_SLUGS).size).toBe(N_SYS);
+    expect(new Set(COMPARE_SLUGS).size).toBe(N_CMP);
   });
 });
 
@@ -426,13 +427,17 @@ describe("env: 운영 기록 픽스처", () => {
     expect(firstCommitOf()).toBe("2026-10-27");
   });
 
-  it("env: 기준 단계 기록에는 배포 A 한 행과 기준 주 값만 있고 사이트맵 제출 칸이 비어 있다", () => {
-    expect(RECORDS_BASELINE.deploys).toHaveLength(1);
-    expect(RECORDS_BASELINE.deploys[0]?.indexing).toBe("off");
-    expect(RECORDS_BASELINE.tools.every((t) => t.sitemapStatus === "" && t.submittedOn === "")).toBe(true);
+  it("env: 기준 단계 기록은 RECORDS_OK 에서 배포 뒤 값·판정·영어 기록만 뺀 것이다", () => {
+    expect(RECORDS_BASELINE.deploys).toEqual(RECORDS_OK.deploys);
+    expect(RECORDS_BASELINE.tools).toEqual(RECORDS_OK.tools);
+    expect(RECORDS_BASELINE.queries).toEqual(RECORDS_OK.queries);
     expect(new Set(RECORDS_BASELINE.weekly.map((r) => r.weekStart))).toEqual(new Set(BASELINE_WEEKS));
-    expect(RECORDS_BASELINE.citations).toHaveLength(0);
+    expect(RECORDS_BASELINE.averages.every((r) => r.phase === "baseline")).toBe(true);
+    expect(RECORDS_BASELINE.citations).toHaveLength(4 * 40);
+    expect(new Set(RECORDS_BASELINE.citations.map((r) => r.weekStart))).toEqual(new Set(BASELINE_WEEKS));
+    expect(RECORDS_BASELINE.funnel).toHaveLength(0);
     expect(RECORDS_BASELINE.judgments).toHaveLength(0);
+    expect(RECORDS_BASELINE.englishVisits).toHaveLength(0);
   });
 
   it("env: 배포 행은 이름·언어 칸을 갖고 영어 판정은 한 객체이며 지표 여섯 쌍마다 판정 행이 있다", () => {

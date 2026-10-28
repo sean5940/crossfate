@@ -19,18 +19,18 @@
  */
 
 import { holderPurchaseStoreModule } from "../../open-to-unlock/support/store-holder";
-import { PROD_ORIGIN } from "../support/constants";
 
 import { recordPurchaseCalls } from "./private-pages";
 
 export { countingCanceller } from "../../open-to-unlock/support/stubs";
 
 /**
- * 결제 화면으로 가는 주소 표본이다. 결제 화면 전용 route 는 없어서 결제 폼 자리 앵커·그 자리를 여는 쿼리·결제 복귀 주소가 권한 꼴이다.
- * 상대 주소 세 개와 그 절대 주소 세 개다.
+ * 결제 화면으로 가는 링크의 실제 href 표본이다(원문 1절: ADR-0021 N절에 TASK-0a 가 적은 `CHECKOUT_LINK_PATTERNS` 마다 하나).
+ * TASK-0a 는 결제 링크가 화면의 `a[href]` 에 0건이고 `CHECKOUT_LINK_PATTERNS` 를 빈 배열로 둔다고 적었다
+ * (결제 화면 전용 route 가 없다, 구현 문서 TASK-0a). 원문대로 표본이 없으면 빈 배열이다.
+ * 패턴이 생기면 TASK-6 이 ADR-0021 N절에 표본을 적고 이 상수를 채운다.
  */
-const CHECKOUT_PATHS = ["/ko/result/x#paywall", "/result/x?pay=failed", "/api/payment/return/ko/luck-deep/x"] as const;
-export const CHECKOUT_HREF_SAMPLES: readonly string[] = [...CHECKOUT_PATHS, ...CHECKOUT_PATHS.map((path) => PROD_ORIGIN + path)];
+export const CHECKOUT_HREF_SAMPLES: readonly string[] = [];
 
 export interface CountingPayment {
   readonly live: false;

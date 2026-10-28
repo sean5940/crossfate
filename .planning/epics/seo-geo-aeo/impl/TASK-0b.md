@@ -25,22 +25,22 @@ superseded-by: null
 
 - 만드는 것: 테스트 계획에서 바뀐 TC 17개(001·003·009·010·011·012·014·015·018·031·040·043·051·057·060·061·062)의 단언과 그 밑의 지원 모듈(slug 목록·경로 비교 도우미·`expectedCount`·운영 기록 픽스처·결제 표본)을 고친다. 새 파일은 `support/paths.ts` 하나다. `it` 은 56개 그대로이고 TC ID 는 늘지도 줄지도 않는다. TC-015 골든 84개는 이 에픽 전 코드(main 과 epic root 의 merge-base)에서 다시 렌더해 파일 이름만 새 꼴로 바꾼다. 결과 표 수집은 코드가 아니라 절차(4절)다.
 - 지금 판정할 것(사본·task·계획 원문과 달라지거나 추정으로 정한 것):
-  - 정본 Product `test-plan.md` 가 이 기기에 없다. `context/TASK-0b.md` 2·3절을 바뀐 단언의 입력으로 삼았다. 바뀌지 않은 TC 원문은 웨이브 1 테스트 파일이 옮긴 그대로 둔다(이전 판은 `git show bd26cfa:.planning/epics/seo-geo-aeo/context/TASK-0b.md`). 사본 3절은 TC-001·018·057 등을 한 줄로만 적어 세부는 워커가 웨이브 1 테스트와 3절 메모로 정한다. 원문 sha256 `0e48e76b…` 대조는 사람 몫이다.
+  - 정본 Product `test-plan.md`(sha256 `0e48e76b67166d62fcd91dbb5bbc944ddd065aa49f5a3114275f54b4adc0f6a4`)를 2026-10-29 에 오케스트레이터가 이 기기의 `/Users/green5940/Product/crossfate/epics/seo-geo-aeo/test-plan.md` 로 직접 대조했다(task 명세가 요구한 해시와 같다). 대조 결과는 「원문 대조 (2026-10-29, 오케스트레이터)」 절에 있다. 워커가 쓴 `context/TASK-0b.md` 사본 기반 단언 가운데 원문과 다른 곳은 그 절에 적은 대로 고쳤다.
   - TC-015 의 `publicPageSlugs` 머리 확인은 TC 안에 두지 않고 `env.test.ts` 의 `env:` 테스트로 옮긴다. TC-015 는 이 에픽 전 코드에서 골든을 만들어 돌아야 하는데(baseline green) 그 코드에는 `publicPageSlugs` 가 없기 때문이다. 계획 1절의 "모든 slug 기반 TC 의 머리" 와 다르다. 나머지 slug 기반 TC 는 계획대로 머리에서 본다.
-  - slug 목록 `SYSTEM_SLUGS`·`COMPARE_SLUGS` 는 리터럴로 두고 기존 목록 모듈과 같은지는 `env:` 테스트가 본다(`SYSTEM_SLUGS` 는 `apps/web/lib/systemGuide.ts:36`. 비교는 `getMessages('ko').compares` 의 slug 줄). 계획 1절의 "기존 slug 목록 모듈을 직접 읽어" 를 같은 강도의 동일성 검사로 바꾼 것이다. 상수 모듈이 `@/` 를 읽으면 에픽 전 코드 골든 렌더에서 import 가 꼬일 수 있어서다. `TYPE_SLUGS` 는 웨이브 1 대로 언어별(ko·en 이름이 달라 slug 도 다르다)이고 `publicPageSlugs('type')` 은 ko 목록과 견준다. 이 견줄 대상은 추정이다.
+  - slug 목록 `SYSTEM_SLUGS`·`COMPARE_SLUGS`·`TYPE_SLUGS` 는 원문 1절대로 기존 slug 목록 모듈에서 `constants.ts` 가 직접 읽는다(`SYSTEM_SLUGS` 는 `apps/web/lib/systemGuide.ts`, 비교는 `getMessages('ko').compares` 의 slug 줄, 유형은 `packages/narrate` 의 `typeNames` 이름과 `apps/web/lib/typeSlug.ts` 의 `toSlug`). 에픽 전 코드에도 있는 모듈이라 골든 렌더에서 읽어도 꼬이지 않는다(재대조에서 확인). `TYPE_SLUGS` 는 실제 라우트대로 언어별(ko·en 이름이 달라 slug 도 다르다)이고 `publicPageSlugs('type')` 은 한국어 목록 `TYPE_SLUGS.ko` 와 견준다. 원문 1절은 언어 공통 목록 하나로 적었으므로 이 언어별 구분은 원문과 다르게 둔 곳이다.
   - TC-015 골든 파일 이름을 계획 원문 꼴 `body-text/<locale>/<kind>-<slug>.txt` 로 바꾼다(웨이브 1 은 `<kind>__<slug>.txt`). 내용은 같아야 하므로 git 에서 이름 변경으로 보인다. 개수는 `2 × (32 + N_SYS + N_CMP)` 로 지금 84다(N_SYS 4 N_CMP 6).
-  - `CHECKOUT_HREF_SAMPLES` 는 TASK-0a 대응표 C1 이 권한 세 꼴(`/ko/result/x#paywall` `/result/x?pay=failed` `/api/payment/return/ko/luck-deep/x`)과 그 절대 주소를 직접 둔다. 사본 3절의 "`CHECKOUT_LINK_PATTERNS` 마다 하나" 로 만들면 스텁 값이 빈 배열이라 표본이 0개가 되어 단언이 공허해진다.
-  - 지표 여섯 쌍(`METRIC_ROWS`)은 ADR-0011 6절 `MetricId`·`Instrument` 원문 이름으로 `indexed_pages×google_search_console` `indexed_pages×naver_search_advisor` `ai_cited_queries×ai_citation_check` `search_clicks×google_search_console` `search_clicks×naver_search_advisor` `search_visits×cloudflare_web_analytics` 로 짝지었다. 짝과 차례는 추정이다(AC-026 원문 미수신). 어긋나면 TASK-8 에서 운영 기록 TC 가 green 이 되지 않는다.
+  - `CHECKOUT_HREF_SAMPLES` 는 원문 1절·TC-061 대로 TASK-0a 가 ADR-0021 N절에 적는 실제 href 표본을 옮긴다. TASK-0a 기록은 결제 링크가 화면 `a[href]` 에 0건이고 `CHECKOUT_LINK_PATTERNS` 가 빈 배열이라고 적었으므로 원문의 "표본이 없으면 빈 배열" 대로 빈 배열이다(r2 의 지어낸 세 꼴 `/ko/result/x#paywall` 등은 걷었다. `/ko` 접두 표본이 AC-039 와도 어긋났다). TC-061 의 조각 기대값은 표본이 없을 때 1(요소 하나, 결제 주소가 아닌 `a` 는 세지 않음), 표본이 있을 때 2(요소 + 밖의 결제 주소 `a`, 안의 `a` 는 요소와 겹쳐 한 번)로 갈린다. TASK-6 이 패턴을 채우면 표본도 함께 채운다.
+  - 지표 여섯 쌍(`METRIC_ROWS`)은 PRD AC-seo-geo-aeo-026 문장(색인 페이지 수는 서치 콘솔·서치어드바이저, 인용 질문 수는 AI 인용 측정, 주간 검색 클릭 수는 서치 콘솔·서치어드바이저, 주간 검색 유입 방문 수는 Cloudflare 방문 통계)과 ADR-0011 6절 `METRIC_ROWS` 주석(AC-026 순서)으로 확인했다. `indexed_pages×google_search_console` `indexed_pages×naver_search_advisor` `ai_cited_queries×ai_citation_check` `search_clicks×google_search_console` `search_clicks×naver_search_advisor` `search_visits×cloudflare_web_analytics` 가 원문과 같다.
 - 남은 위험:
-  - 이 세션은 Bash 로 테스트를 돌리지 못해 기준(base) 결과를 직접 보지 못했다. "기준에서 red 였는데 이 PR 에서 green 이 되는 TC" 를 미리 가리지 못했다. 후보는 미결 사안 첫 줄이다.
+  - 2026-10-29 재대조에서 base(`origin/epic/seo-geo-aeo`)와 PR 의 seo-geo-aeo 테스트를 같은 명령으로 돌려 TC 별 결과를 견줬다. base 에서 red 였다가 green 으로 뒤집힌 TC 는 0개다. 거꾸로 base 에서 green 이던 TC-011 은 `WebSite.url` 이 원문 대로 `siteRootUrl()` 이 되어 red 로 바뀌었다(스텁 `siteRootUrl()` 은 빈 문자열).
   - TC-015 를 에픽 전 코드에서 돌리려면 그 테스트가 닿는 지원 모듈(`constants.ts` `paths.ts` `page-call.ts` `request-host.ts` `tc-helpers.ts` `fixtures/records.ts`)이 에픽에서 새로 생긴 `apps/web` 모듈을 런타임 import 하면 안 된다. 지금 `public-urls.ts` 가 `server/guides/guide-source` 를 런타임 import 하므로 `pp` 를 `paths.ts` 로 뗀다.
   - 운영 기록 픽스처 칸 이름을 `SeoRecords` 원문으로 바꾸면 `tc-helpers.ts` 의 `mutate`·`problemsOf` 도 바뀐다. 기록 TC 11개가 전부 닿으므로 batch 3·4 를 한 번에 돌려 AssertionError 인지 본다.
 
 | 미결 사안 | 대기처 | 필요한 조치 |
 |---|---|---|
-| base 측정 전이라 "기준 red 인데 PR green" 으로 뒤집히는 TC 를 가리지 못함. 후보는 경로 비교로 바뀌는 003·009·031·040·043 과 개수를 `countPublicPages` 에 묶은 001·057(스텁 0 이라 red 로 묶임). 031·040 은 TASK-4 가 글 출처를 채워 base 에서 이미 green 일 수 있다 | batch 12 워커의 base/PR 표 | 뒤집힌 TC 가 있으면 task 글로 풀지 말고 이 표와 PR 본문에 적고 멈춘다(`plan-qa-04` S3 테스트 계획의 상류 결함) |
-| 정본 `test-plan.md`(sha256 `0e48e76b…`) 부재 | 사람(PO) | 원문과 사본 2·3절이 다르면 해당 TC 단언만 원문으로 고친다 |
-| 지표 여섯 쌍의 짝과 차례 추정 | ADR-0011 6절·AC-026 원문(TASK-8 착수 때) | 원문이 다르면 `fixtures/records.ts` 의 `METRIC_ROWS` 리터럴만 고친다 |
+| (처리됨 2026-10-29) base 측정 | 오케스트레이터 | base 와 PR 결과를 견줬고 뒤집힌 TC 는 0개다(「원문 대조」 절) |
+| (처리됨 2026-10-29) 정본 `test-plan.md`(sha256 `0e48e76b…`) 부재 | 오케스트레이터 | 원문을 읽어 TC 별로 대조했고 다른 곳은 원문대로 고쳤다 |
+| (처리됨 2026-10-29) 지표 여섯 쌍의 짝과 차례 | PRD AC-026·ADR-0011 6절 | 원문과 같음을 확인했다 |
 
 ## 1. 가정·전제
 
@@ -174,7 +174,7 @@ B11: 명령은 4절 「TC-015 골든 재생성」을 따른다. 테스트 쪽 �
 - 뒤집힘(기준 red 인데 PR green): 경로 비교와 개수 셈만 고쳐서 이미 done 인 구현으로 green 이 되는 TC 가 있을 수 있다. 대응은 batch 12 표와 미결 첫 줄이다. 비목표 때문에 단언을 더해 억지로 red 로 만들지 않는다.
 - 스텁 값이 메시지에 안 보이는 경우(V3): 구현이 이미 맞는 단언이 앞에 있으면 스텁 값 단언까지 가지 못해 메시지가 다른 데서 난다. A3 순서로 줄인다. 안 되면 6절에 TC 와 첫 실패 메시지를 적는다.
 - `slugHead()` 중복: slug 머리 확인을 TC 마다 부르면 실패 원인이 한 곳(`publicPageSlugs`)이라 TC 전체가 한꺼번에 red 로 묶일 수 있다. `publicPageSlugs` 는 스텁 예외로 실제 몸체라 기준에서 통과한다.
-- 지표 쌍 추정은 미결 셋째 줄이다.
+- 지표 쌍은 2026-10-29 에 AC-026 과 ADR-0011 로 확인했다.
 - 공용 심볼 fan-in: 이 task 는 export 되는 운영 코드를 고치지 않는다. 테스트 지원 모듈의 export(`pp` `expectedPublicUrls` `SYSTEM_PATHS` `COMPARE_PATHS` `mutate`)는 이름과 반환을 유지해 호환한다(`pp` 는 `public-urls.ts` 가 다시 내보낸다). 이 디렉토리 밖에서 import 하는 곳은 `TA` 의 `widget-shared.ts` 와 골든 두 테스트뿐이다(Grep). graphify skip 사유: worktree 라 MCP 를 쓰지 않았고 변경이 시험 파일뿐이다.
 - 실행 시간: 결과 표 수집은 인수 시험 전체(자식 vitest 포함)를 두 번 돌리므로 길다. 한 번씩만 돌린다.
 
@@ -203,7 +203,78 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 
 ## N. Notes
 
-- 정본 출처: `test-plan.md`(sha256 `0e48e76b…`)는 이 기기에 없다. `context/TASK-0b.md` 1~3절을 입력으로 삼았다.
+- 정본 출처: `test-plan.md`(sha256 `0e48e76b67166d62fcd91dbb5bbc944ddd065aa49f5a3114275f54b4adc0f6a4`)를 2026-10-29 에 원문으로 직접 읽어 대조했다. `context/TASK-0b.md` 사본과 원문의 차이는 「원문 대조」 절에 있다.
 - 웨이브 1 에서 이어받는 것: TC-026 은 영어 AI 투 규칙이 `docs/conventions.md` 에 없어 `G_AITONE_EN` 전제가 서지 않는다. 계획에서도 바뀌지 않았으므로 웨이브 1 판 그대로 둔다(항상 red). TC-033 `LEGACY_*` 단언은 웨이브 1 에서 올린 상류 결함 후보로 남는다.
 - 위 batch 목록은 impl-worker 의 편집 경계다. 목록 밖 파일(예: `canonical-alternates.test.ts`)은 지원 모듈 호환을 지키면 건드릴 필요가 없다.
-- 조회는 단일 파일 Read·Glob·Grep 으로 했다. 이 세션은 테스트 실행(Bash)이 거부되어 기준 결과를 측정하지 못했다.
+- 조회는 단일 파일 Read·Glob·Grep 으로 했다. 워커 세션은 테스트 실행(Bash)이 거부되어 기준 결과를 측정하지 못했다. 2026-10-29 오케스트레이터가 base 와 PR 을 돌려 견줬다(아래 절).
+
+## 원문 대조 (2026-10-29, 오케스트레이터)
+
+- 원문: `/Users/green5940/Product/crossfate/epics/seo-geo-aeo/test-plan.md`, sha256 `0e48e76b67166d62fcd91dbb5bbc944ddd065aa49f5a3114275f54b4adc0f6a4`(task 명세 TASK-0b.md:43 이 요구한 해시와 같다). 읽기만 했다.
+- 배경: 워커가 원문 없이 `context/TASK-0b.md` 사본과 추정으로 TC 17개 단언과 운영 기록 픽스처를 고쳐 독립 검토가 차단했다. 위 판정 요약 28·33·206줄의 "원문 미수신·추정" 문장은 이제 원문으로 확인했다는 문장으로 고쳤다.
+
+### TC 별 대조 결과
+
+| TC | 결과 | 원문과 달랐던 곳과 고친 내용 |
+|---|---|---|
+| 001 | 고침 | 원문은 유형 `2 × 32`, 체계 해설 `2 × N_SYS`, 비교 `2 × N_CMP`, 해설 글, 목록 2 를 먼저 확인하고 `url` 수가 `expectedCount('ko') + expectedCount('en')` 이라 한다. 유형 개수를 `TYPE_SLUGS.ko.length` 로 셌고 체계·비교 개수와 `url` 수 합이 없었다. 셋을 더했다. |
+| 003 | 일치 | 경로 비교(`privateLike`·`underPath`·`pathOf`)와 `isPrivatePath`·꺼진 언어·운영 밖·목록 밖 단언이 원문과 같다. |
+| 009 | 고침 | 원문은 `isPrivatePath` 가 여섯 경로에 참, 유형 두 경로와 첫 ko·en 글 경로에 거짓이라 한다. 유형 확인을 걷고 `privateLike` 와의 일치로 바꿨던 것을 유형 두 경로와 첫 글 두 경로의 거짓을 직접 단언하도록 되살렸다. 열 경로와 `expectedPublicUrls()` 전체의 일치 비교는 원문대로 있다. |
+| 010 | 일치 | FAQ 표지 속성 넷만 지우고 견주기, 골든 파일 이름(`private-<kind>.ko.html`). base 와 PR 모두 green(baseline). |
+| 011 | 고침 | `WebSite.url`·`Organization.url` 이 `siteRootUrl()` 과 같고 `new URL(…).href` 가 `PROD_ORIGIN` 과 같다는 단언 중 Organization 쪽 href 비교와 "두 언어 홈의 Organization 블록 원문이 바이트 단위로 같다" 가 없었다. 더했다. 영어 홈 블록에 `PROD_ORIGIN/en` 이 든 칸이 없다는 단언은 원문대로 있다. |
+| 012 | 고침 | 원문은 FAQ 없는 대조 페이지 `F` 를 `ko`·`en` 으로 렌더해 `FAQPage` 블록과 `[data-faq-list]` 가 0개라 한다. `F` 의 영어판이 FAQ 를 내면 건너뛰던 조건을 없애고 두 언어 모두 단언한다. 나머지(`listFaqPages`, 독립 `screenFaq`, `normalizeFaqText`, `FAQ_DOM_ATTRS`)는 원문과 같다. |
+| 014 | 일치 | 렌더 수 `2 × (32 + N_SYS + N_CMP)`. |
+| 015 | 일치 | 골든 파일 이름 `body-text/<locale>/<kind>-<slug>.txt`, 개수 `2 × (32 + N_SYS + N_CMP)`, 파일 이름 집합 일치, 영어는 레이아웃 상수를 모듈 대체해 렌더(N절 11). `publicPageSlugs` 머리 확인은 TC-015 안이 아니라 `env.test.ts` 에 있다. 원문 1절은 `publicPageSlugs` 가 이 에픽 전 코드에 없다고 적어(TC-015 전제) 이 위치가 원문과 어긋나지 않는다. base 와 PR 모두 green(baseline). |
+| 018 | 일치 | 링크 수 `expectedCount(l) - LEGAL_PATHS[l].length`, 경로 비교, 홈 → 체계 해설 → 비교 → 유형 → 목록 → 글 차례. |
+| 031 | 일치 | 경로 비교로 `no-such-guide` 주소를 센다. |
+| 040 | 일치 | `underPath(pathOf(주소), '/ja/guides')` 비교. |
+| 043 | 일치 | 요청 경로와 `pathOf` 가 같은 주소 0건, 정상 영어판 주소는 사이트맵과 `fixture-en-only` 의 `languages` 에 하나씩 있다는 대조가 원문대로 있다. |
+| 051 | 일치 | `faqItemsFor` 가 `null` 이 아닌 페이지에만 `FAQPage` 1 블록. |
+| 057 | 일치 | 렌더 수 `1 + 32 + N_SYS + N_CMP + 1 + 10`, `countPublicPages('en', ENV_OPS) - LEGAL_PATHS.en.length` 와 같다. |
+| 060 | 고침 | 한국어 대조군 "지금 길로 넘어간다" 를 원문은 `purchasesCreated` 1 이상이거나 `result` 에 `checkout` 이라 한다. `providerCalls` 를 조건에 넣었던 것을 뺐다. 영어 일곱 화면, `en`·`null`·`''` 거절, 한국어 결과·궁합 대조는 원문과 같다. |
+| 061 | 고침 | `CHECKOUT_HREF_SAMPLES` 를 빈 배열로 되돌렸다(위 판정 요약 32줄). 표본과 그 절대 주소의 판정, 조각의 기대값(표본 유무에 따라 1 또는 2)을 원문 문구대로 맞췄다. |
+| 062 | 일치 | `page` 대상 경로 집합 = `expectedPublicUrls(['en'])` 에서 `LEGAL_PATHS.en` 을 뺀 것, `paid_entry` 두 경로, 결과 경로를 준 호출은 한 줄만 더한다. |
+
+운영 기록 검사기 TC(022·034·035·036·037·038·039·041·042·063)의 변형 (가)~(차)는 원문과 대조했다. 변형 내용은 일치하고 아래 픽스처 두 곳만 고쳤다.
+
+### 운영 기록 픽스처(`fixtures/records.ts`) 대조
+
+- 지표 여섯 쌍: AC-026 문장과 ADR-0011 6절 `METRIC_ROWS` 주석 순서와 같다(일치). 주석의 "추정" 표기를 걷었다.
+- 주별 값 `[3,4,4,4]`→`3.75`, `[10,12,12,14]`→`12`, `ai_cited_queries` `[1,2,2,3]`→`2`·`[4,5,5,6]`→`5`, 인용 "예" 행 검색어 수 = 그 주 값, `measuredOn` 은 그 주 다음 날, AI 인용 `askedOn` 은 수요일, 이어짐 셋째 주만 `볼 수 없음`, 영어 유입 `[0,1,2,1]`, 판정·영어 판정 `2027-03-09`: 일치.
+- `RECORDS_BASELINE`: 고침. 원문은 `RECORDS_OK` 에서 배포 뒤 주별 값·주 평균·AI 인용·이어짐·판정·영어 유입·영어 판정만 뺀 것이다. 워커는 배포 B 행을 빼고 도구 행의 사이트맵 칸을 비웠으며 AI 인용을 모두 비웠다. 배포 A·B 와 도구 행은 `RECORDS_OK` 그대로, AI 인용은 기준 네 주(160행)를 남기도록 고쳤다. 이에 맞춰 TC-036 변형 (라)를 "배포 B 를 `2026-12-06T10:00:00+09:00` 로" 바꾸는 방식(기존 B 행 수정)으로 고치고 `env:` 픽스처 검사를 새 정의로 바꿨다.
+
+### 고친 내용(요약)
+
+- `support/constants.ts`: `TYPE_NAMES`·`TYPE_SLUGS`·`SYSTEM_SLUGS`·`COMPARE_SLUGS` 를 리터럴 사본 대신 기존 slug 목록 모듈에서 직접 읽는다. 이전 리터럴과 값이 같음을 임시 비교 테스트로 확인했고 골든 파일 이름이 그대로다.
+- `env.test.ts`: 직접 읽게 되어 동어반복이 된 `SYSTEM_SLUGS`·`COMPARE_SLUGS` 동일성 테스트를 slug 목록 중복 없음 확인으로 바꿨다. `RECORDS_BASELINE` 정의 검사를 새 정의로 바꿨다.
+- `sitemap.test.ts`(001), `private-release.test.ts`(009), `json-ld-pages.test.ts`(011·012), `paid-block.test.ts`(060·061), `fixtures/payment-stub.ts`, `fixtures/records.ts`, `records-baseline.test.ts`(036 변형 라).
+
+### 원문과 다르게 둔 것
+
+- `TYPE_SLUGS` 가 언어별인 것: 원문 1절·TC-006 은 유형 slug `T` 하나를 `/type/T`·`/en/type/T` 에 쓴다고 적었다. 실제 라우트는 영어판이 영어 이름 slug 라(`apps/web/server/seo/public-pages.ts` 가 `typeNames(l)` 로 경로를 만든다) 언어별로 둔다. Q-seo-geo-aeo-20 답("테스트를 실제에 맞춤")에 맞춘 것이고 `publicPageSlugs('type')` 은 한국어 목록과 견준다. TC-006·007·위 TC 의 단언이 원문 `T` 를 쓰는 곳은 TC-005~008 처럼 이번에 바뀌지 않은 파일이라 손대지 않았다.
+- `CHECKOUT_HREF_SAMPLES` 가 빈 배열인 것: 원문이 "표본이 없으면 빈 배열" 이라고 한 경우다. TC-061 의 결제 주소 판정 단언은 TASK-6 이 `CHECKOUT_LINK_PATTERNS` 와 표본을 채울 때까지 공허하다.
+- TC-033 은 스텁 상태에서도 red 로 남는다(`connection` 이 요청 범위 밖이라 홈 렌더가 던진다. base 도 같다). 원문 N절 8 의 "그 밖의 TC 는 작성 직후 red" 에는 맞지만 이유가 단언이 아니라 환경이다. 모듈 대체(`next/server` 의 `connection`)를 더하면 스텁만으로 green 이 되어 red-first 에 어긋나므로 두지 않았다. 웨이브 1 에서 올린 상류 결함 후보다.
+
+### 테스트·타입 확인
+
+- 명령: `corepack pnpm exec vitest run test/acceptance/seo-geo-aeo integration_test/acceptance/seo-geo-aeo --exclude '**/node_modules/**'`. 결과 22개 파일 중 7개 통과·15개 실패, 117개 테스트 중 83개 통과·34개 실패. 실패 34개는 TC 33개와 TC-033 이다. 통과한 TC 는 005·006·007·010·013·014·015·016·017·020·024·026·028·029·030·032·044·052·054 이고(026·052 는 이번에 건드리지 않은 `copy-check.test.ts` 이며 base 에서도 같은 결과다) `env:` 테스트 58개는 모두 통과한다.
+- baseline green 인 TC-010·015 는 통과한다. base(`origin/epic/seo-geo-aeo`)와 비교해 red 에서 green 으로 뒤집힌 TC 는 0개, green 에서 red 로 바뀐 TC 는 011(원문 `siteRootUrl()` 단언) 하나다.
+- 실패 TC 의 원인은 스텁 값이다(사이트맵 항목 0건, `countPublicPages` 0, `siteRootUrl()` 빈 문자열, `listFaqPages` 빈 배열, `isPaidSaleOpen` 거짓, 기록 검사기가 문제를 내지 않음 등). TC-002 는 기존 `next.config.ts` 의 `redirects()` 규칙 `/:path+` 와 한국어 rewrite 가 세 경로에 맞아서 실패한다(구현 쪽 실제 결과다).
+- `corepack pnpm typecheck` 통과.
+
+### V3 다시 잼 (2026-10-29, 오케스트레이터, 표본을 빈 배열로 되돌린 뒤)
+
+batch 9·12 행의 V3 근거는 `CHECKOUT_HREF_SAMPLES` 에 표본 여섯 개가 있을 때 잰 값이다. 표본을 원문대로 비운 뒤에는 TC-061 의 결제 주소 단언이 비어 스텁에서도 통과해 첫 실패가 `isPaidSaleOpen` 표로 옮겨 갔다. V3 가 꼽은 스텁 값에서 첫 실패가 나오도록 TC-061 의 `PAID_ENTRY_SITES` 길이·`result`·`match` 확인을 함수 맨 앞으로 옮겼다(단언 내용은 같고 차례만 바뀌었다, 커밋 5507be3). 지금 head 에서 잰 첫 실패 메시지는 아래와 같다. 이 표가 batch 9·12 행의 V3 근거를 대신한다.
+
+| TC | 첫 실패 메시지 | 나온 스텁 값 |
+|---|---|---|
+| 011 | `ko WebSite url 과 siteRootUrl(): "https://crossfate.example/" (기대 "")`, 같은 꼴의 `Organization url` 줄 | `siteRootUrl` `''` |
+| 012 | `listFaqPages(ko·en) 합 0건 (스텁 [] , 1건 이상 기대)`, `faqItemsFor(홈, ko) 가 null (스텁 null, …)`, `normalizeFaqText(...) = "" (스텁 "", 기대 "a b")` | `faqItemsFor` `null`(같은 스텁 파일의 `listFaqPages`·`normalizeFaqText` 포함) |
+| 060 | `PAID_ENTRY_SITES 길이 0 (스텁 [], 1 이상 기대)`, `ko 결제 시작 관측: purchasesCreated 0, checkout 없음 (스텁 0, …)` | `PAID_ENTRY_SITES` 빈 배열, `runUnlockReportForTest` 의 0 |
+| 061 | `구매 진입점 선택자 목록 PAID_ENTRY_SITES 길이(스텁이면 0): expected 0 to be greater than 0` | `PAID_ENTRY_SITES` 빈 배열 |
+| 062 | `englishSmokeTargets() 가 낸 확인 대상 수(스텁이면 0): expected 0 to be greater than 0` | `englishSmokeTargets` `[]` |
+
+- 명령: `corepack pnpm exec vitest run integration_test/acceptance/seo-geo-aeo/json-ld-pages.test.ts integration_test/acceptance/seo-geo-aeo/paid-block.test.ts integration_test/acceptance/seo-geo-aeo/english-smoke-targets.test.ts --exclude '**/node_modules/**'`. 다섯 TC 모두 AssertionError 로 실패한다. `corepack pnpm typecheck` 종료 코드 0.
+- `CHECKOUT_LINK_PATTERNS` 는 TASK-0a 기록대로 결제 링크가 화면 `a[href]` 에 0건이라 빈 배열이 실제 값과 같다. 그래서 이 스텁 값으로는 실패를 만들 수 없다. V3 의 그 항목은 같은 파일의 `PAID_ENTRY_SITES` 실패로 덮는다.
+- 같은 런타임 검토: 이 task 는 `risk: high` 이고 워커와 독립 검토가 모두 claude 런타임이다(교차 런타임 아님, `fallback: same_runtime`). 판정 이력에 그대로 남긴다.
+- Refs: 5507be3 과 이 문서를 담은 커밋의 메시지 끝에 `Refs: TASK-0b` 가 있다. PR 본문에도 Refs 줄이 있다.

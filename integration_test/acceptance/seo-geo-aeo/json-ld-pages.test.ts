@@ -14,7 +14,7 @@ import { COMPARE_PATHS, ENV_OPS, N_CMP, N_SYS, PROD_ORIGIN, SYSTEM_PATHS, TYPE_S
 import { renderUrl } from "./support/page-call";
 import { pp } from "./support/public-urls";
 import { resetRequestHost, setRequestHost } from "./support/request-host";
-import { attempt, blockType, errorText, firstH1Text, jsonLdValues, metadataOf, stubEnvs, textsOf } from "./support/tc-helpers";
+import { attempt, blockType, errorText, firstH1Text, jsonLdRaws, jsonLdValues, metadataOf, stubEnvs, textsOf } from "./support/tc-helpers";
 
 // 루트 node_modules 에는 next 와 server-only 가 없고 apps/web 에만 있다. 대체 키는 apps/web 쪽 실제 파일 경로다.
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
@@ -119,6 +119,7 @@ describe("홈 JSON-LD", () => {
     const rootCall = await attempt(() => (origin.ok ? origin.value.siteRootUrl() : ""));
     const siteRoot = rootCall.ok ? rootCall.value : `(siteRootUrl 호출 실패 ${errorText(rootCall.error)})`;
 
+    const orgRaws = new Map<Locale, string[]>();
     for (const locale of LOCALES) {
       const url = PROD_ORIGIN + pp(locale, "");
       const rendered = await renderBlocks(url);
@@ -152,8 +153,13 @@ describe("홈 JSON-LD", () => {
       check("WebSite publisher", website[0]?.publisher, ld.ok ? ld.value.organizationRef() : null);
       check("Organization @id", organization[0]?.["@id"], `${PROD_ORIGIN}/#organization`);
       check("Organization url 과 siteRootUrl()", organization[0]?.url, siteRoot);
+      check("Organization url 의 href", hrefOf(organization[0]?.url), new URL(PROD_ORIGIN).href);
       expect(problems, `${locale} 홈 JSON-LD 어긋남`).toEqual([]);
+      orgRaws.set(locale, jsonLdRaws(rendered.html).filter((raw) => /"@type"\s*:\s*"Organization"/.test(raw)));
     }
+    // 두 언어 홈의 Organization 블록 원문이 바이트 단위로 같다.
+    expect(orgRaws.get("ko"), "ko 홈 Organization 원문 수").toHaveLength(1);
+    expect(orgRaws.get("en"), "두 언어 홈의 Organization 블록 원문").toEqual(orgRaws.get("ko"));
   });
 });
 
@@ -206,7 +212,8 @@ describe("FAQ JSON-LD", () => {
     expect(control, "FAQ 를 보이지 않는 유형 페이지(대조 페이지)").toBeDefined();
     for (const locale of LOCALES) {
       const path = control?.paths.get(locale);
-      if (control === undefined || path === undefined || faqItemsFor(control, locale) !== null) continue;
+      expect(path, `${locale} 대조 페이지의 공개 경로`).toBeDefined();
+      if (control === undefined || path === undefined) continue;
       const rendered = await renderBlocks(PROD_ORIGIN + path);
       expect(rendered.error, `${locale} 대조 페이지 렌더 실패 이유`).toBe("");
       expect(rendered.blocks.filter((b) => blockType(b) === "FAQPage"), `${locale} 대조 페이지 FAQPage`).toEqual([]);
