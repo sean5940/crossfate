@@ -28,9 +28,10 @@ export const SEED_INVITE_ID = "i-seo";
 
 const SAVED_AT = "2026-11-02T01:00:00.000Z";
 
+// 성별이 있어야 결과 페이지가 결제 구획을 그린다(성별 없는 결과는 결제 구획이 없어 TC-060 대조군이 서지 않는다).
 const readingOf = (id: string): StoredReading => ({
   id,
-  input: { date: "1990-05-15" } as StoredReading["input"],
+  input: { date: "1990-05-15", gender: "male" } as StoredReading["input"],
   createdAt: SAVED_AT,
 });
 
@@ -51,21 +52,36 @@ function legacyPurchase(record: PurchaseRecord): Purchase {
   };
 }
 
+const SAVED_ID = "saved";
+
 let recordCalls = 0;
+let savedReading = false;
+let savedMatch: StoredMatch | null = null;
 let current: Store = buildStore();
 
 function buildStore(): Store {
   const purchases = createMemoryPurchaseStore([]);
   useStore(purchases);
   recordCalls = 0;
+  savedReading = false;
+  savedMatch = null;
   return {
     kind: "file",
-    saveReading: async () => readingOf("saved"),
-    getReading: async (id) => (READING_IDS.includes(id) ? readingOf(id) : null),
+    // 저장한 결과·궁합은 같은 시험 안에서 다시 읽힌다(TC-059 가 만든 뒤 렌더한다).
+    saveReading: async () => {
+      savedReading = true;
+      return readingOf(SAVED_ID);
+    },
+    getReading: async (id) => (READING_IDS.includes(id) || (savedReading && id === SAVED_ID) ? readingOf(id) : null),
     deleteReading: async () => false,
-    saveMatch: async (a, b) => ({ id: "saved", a, b, createdAt: SAVED_AT }),
-    getMatch: async (id): Promise<StoredMatch | null> =>
-      id === SEED_MATCH_ID ? { id, a: SEED_RESULT_ID, b: SEED_RESULT_B_ID, createdAt: SAVED_AT } : null,
+    saveMatch: async (a, b) => {
+      savedMatch = { id: SAVED_ID, a, b, createdAt: SAVED_AT };
+      return savedMatch;
+    },
+    getMatch: async (id): Promise<StoredMatch | null> => {
+      if (id === SEED_MATCH_ID) return { id, a: SEED_RESULT_ID, b: SEED_RESULT_B_ID, createdAt: SAVED_AT };
+      return savedMatch !== null && id === savedMatch.id ? savedMatch : null;
+    },
     findPurchase: async (productId, targetId) => {
       const record = await purchases.findBySubject(productId as PremiumProduct, targetId);
       return record === null ? null : legacyPurchase(record);
