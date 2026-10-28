@@ -9,9 +9,10 @@ import { getGuideArticles } from "@/server/guides/guide-source";
 
 import { ENV_OPS, OTHER_ORIGIN, PROD_ORIGIN, TYPE_SLUGS } from "./support/constants";
 import { renderUrl } from "./support/page-call";
+import { pathOf } from "./support/paths";
 import { pp } from "./support/public-urls";
 import { resetRequestHost, setRequestHost } from "./support/request-host";
-import { attempt, blockType, errorText, firstH1Text, jsonLdRaws, jsonLdValues, metadataOf, stubEnvs, textsOf } from "./support/tc-helpers";
+import { attempt, blockType, errorText, firstH1Text, jsonLdRaws, jsonLdValues, metadataOf, stubEnvs } from "./support/tc-helpers";
 
 // 루트 node_modules 에는 next 와 server-only 가 없고 apps/web 에만 있다. 대체 키는 apps/web 쪽 실제 파일 경로다.
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
@@ -214,11 +215,10 @@ const SAMPLE_ARTICLE: Record<string, unknown> = {
   description: "예시 요약",
 };
 
-/** 주소 경로로 페이지 종류별 기대 블록 수를 낸다. FAQ 는 화면에 질문이 있을 때만 하나다. */
+/** 주소 경로로 페이지 종류별 기대 블록 수를 낸다. FAQ 는 faqItemsFor 가 목록을 낸 페이지에만 하나다. */
 function expectedTypeCounts(path: string, hasFaq: boolean): Record<string, number> {
   const rest = path.replace(/^\/en(?=\/|$)/, "") || "/";
-  // FAQ 를 보이는 공개 페이지는 홈뿐이다(TC-012). 약관 이전 판 접힘처럼 다른 페이지의 details 는 FAQ 가 아니다.
-  const counts: Record<string, number> = { WebSite: 0, Organization: 0, FAQPage: rest === "/" && hasFaq ? 1 : 0, Article: 0, WebPage: 0 };
+  const counts: Record<string, number> = { WebSite: 0, Organization: 0, FAQPage: hasFaq ? 1 : 0, Article: 0, WebPage: 0 };
   if (rest === "/") {
     counts.WebSite = 1;
     counts.Organization = 1;
@@ -249,6 +249,24 @@ describe("JSON-LD 오류 블록", () => {
     const urls = (entries.ok ? entries.value : []).map((e) => e.url);
     expect(urls.length, "사이트맵 주소 수").toBeGreaterThan(0);
 
+    const pubMod = await attempt(() => import("@/server/seo/public-pages"));
+    const faqMod = await attempt(() => import("@/server/seo/faq-items"));
+    expect(pubMod.ok, pubMod.ok ? "" : errorText(pubMod.error)).toBe(true);
+    expect(faqMod.ok, faqMod.ok ? "" : errorText(faqMod.error)).toBe(true);
+    const pages = pubMod.ok ? pubMod.value.listPublicPages(ENV_OPS) : [];
+    /** 주소가 등록표의 어느 페이지·언어인지 찾아 faqItemsFor 결과를 낸다. 찾지 못하면 FAQ 없음이다. */
+    const faqOf = (url: string): { hasFaq: boolean; shown: string } => {
+      const path = pathOf(url);
+      for (const page of pages) {
+        for (const [locale, pagePath] of page.paths) {
+          if (pathOf(pagePath) !== path) continue;
+          const items = faqMod.ok ? faqMod.value.faqItemsFor(page, locale) : null;
+          return { hasFaq: items !== null, shown: items === null ? "null" : `${items.length}건` };
+        }
+      }
+      return { hasFaq: false, shown: "등록표에 없음" };
+    };
+
     const total: BlockCounts = { blocks: 0, parseFail: 0, contextOff: 0, missing: 0 };
     const problems: string[] = [];
     for (const url of urls) {
@@ -269,11 +287,11 @@ describe("JSON-LD 오류 블록", () => {
         const theirs = judge(block).length > 0;
         if (mine !== theirs) problems.push(`${url}: ${blockType(block)} 필수 속성 판정이 독립 도우미와 다름`);
       }
-      const hasFaq = textsOf(page.value.html, "details > summary").length > 0;
-      const expected = expectedTypeCounts(new URL(url).pathname, hasFaq);
+      const faq = faqOf(url);
+      const expected = expectedTypeCounts(new URL(url).pathname, faq.hasFaq);
       const actual: Record<string, number> = { WebSite: 0, Organization: 0, FAQPage: 0, Article: 0, WebPage: 0 };
       for (const block of jsonLdValues(page.value.html)) actual[blockType(block)] = (actual[blockType(block)] ?? 0) + 1;
-      if (JSON.stringify(actual) !== JSON.stringify(expected)) problems.push(`${url}: 블록 수 ${JSON.stringify(actual)} (기대 ${JSON.stringify(expected)})`);
+      if (JSON.stringify(actual) !== JSON.stringify(expected)) problems.push(`${url}: 블록 수 ${JSON.stringify(actual)} (기대 ${JSON.stringify(expected)}, faqItemsFor ${faq.shown})`);
     }
     console.info(`JSON-LD 블록 ${total.blocks}: 파싱 실패 ${total.parseFail}, context 다름 ${total.contextOff}, 필수 속성 빠짐 ${total.missing}`);
     expect(total.blocks, "JSON-LD 블록 수").toBeGreaterThan(0);

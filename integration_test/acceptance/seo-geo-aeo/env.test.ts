@@ -10,16 +10,18 @@ import { isAbsolute } from "node:path";
 import { JSDOM } from "jsdom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { COMPARE_PATHS, OFF_LOCALES, OFF_LOCALES_JA, OTHER_ORIGIN, PROD_ORIGIN, ROBOTS_UAS, SYSTEM_PATHS, TYPE_NAMES, TYPE_SLUGS } from "./support/constants";
+import { COMPARE_PATHS, COMPARE_SLUGS, LEGAL_PATHS, N_CMP, N_SYS, OFF_LOCALES, OFF_LOCALES_JA, OTHER_ORIGIN, PROD_ORIGIN, ROBOTS_UAS, SYSTEM_PATHS, SYSTEM_SLUGS, TYPE_NAMES, TYPE_SLUGS } from "./support/constants";
 import { collectJsonLd } from "./support/json-ld";
 import { HOME_MODULE, REST_MODULE, TYPE_MODULE, htmlLangOf, pageCall, renderLocaleLayout, renderUrl } from "./support/page-call";
-import { expectedPublicUrls, pp } from "./support/public-urls";
+import { pathOf, privateLike, restOf, underPath } from "./support/paths";
+import { expectedCount, expectedPublicUrls, pp } from "./support/public-urls";
+import { attempt } from "./support/tc-helpers";
 import { resetRequestHost, setRequestHost } from "./support/request-host";
 import { robotsAllows, robotsSitemaps } from "./support/robots";
 import { resolveSitemap, robotsText, sitemapXml } from "./support/serialize";
 import { GUIDE_FIXTURES, G_EN_ONLY, G_KO_ONLY, G_PAIR } from "./fixtures/guides";
 import { addDays, AFTER_WEEKS, BASELINE_WEEKS, METRIC_PAIRS, RECORDS_BASELINE, RECORDS_OK, firstCommitOf } from "./fixtures/records";
-import { SEED_INVITE_ID, SEED_MATCH_ID, SEED_PAID_RESULT_ID, SEED_RESULT_ID, recordPurchaseCalls, resetSeoStore, seoStoreModule } from "./fixtures/private-pages";
+import { SEED_INVITE_ID, SEED_MATCH_ID, SEED_RESULT_ID, recordPurchaseCalls, resetSeoStore, seoStoreModule } from "./fixtures/private-pages";
 import { countingPayment, paymentAdapterModule, recordedPurchases, resetPayment, storedPurchases } from "./fixtures/payment-stub";
 import copyFixtureConfig from "./fixtures/copy-fixture.config";
 import { COPY_FIXTURE_ARTICLES, withCopyFixtures } from "./fixtures/copy-fixture.articles";
@@ -82,6 +84,15 @@ describe("env: 공개 경로 도우미", () => {
     expect(withoutGuides(expectedPublicUrls(["en"], []))).toHaveLength(43);
   });
 
+  it("env: 언어별 기대 주소 수는 expectedCount 와 같고 글 출처 대역의 글 수만큼 늘어난다", () => {
+    for (const l of ["ko", "en"]) {
+      expect(expectedPublicUrls([l]), l).toHaveLength(expectedCount(l));
+    }
+    expect(expectedCount("ko")).toBe(1 + N_SYS + N_CMP + 32 + LEGAL_PATHS.ko!.length + 1 + 2);
+    expect(expectedCount("en")).toBe(1 + N_SYS + N_CMP + 32 + 0 + 1 + 2);
+    expect(expectedCount("ja")).toBe(1 + N_SYS + N_CMP + 32);
+  });
+
   it("env: 해설 글 목록과 그 언어 글만 기대 주소에 더해진다", () => {
     const article = (slug: string, lang: "ko" | "en") => ({
       slug,
@@ -105,6 +116,54 @@ describe("env: 공개 경로 도우미", () => {
     const urls = expectedPublicUrls(["ja"], []);
     expect(urls).toHaveLength(1 + 4 + 6);
     expect(urls).toContain(`${PROD_ORIGIN}/ja`);
+  });
+});
+
+describe("env: slug 목록", () => {
+  it("env: publicPageSlugs 는 유형(ko)·체계·비교 목록과 차례까지 같고 유형은 32개다", async () => {
+    const mod = await attempt(() => import("@/server/seo/public-pages"));
+    expect(mod.ok, "public-pages 불러오기").toBe(true);
+    if (!mod.ok) return;
+
+    expect(mod.value.publicPageSlugs("type")).toEqual(TYPE_SLUGS.ko);
+    expect(mod.value.publicPageSlugs("system")).toEqual(SYSTEM_SLUGS);
+    expect(mod.value.publicPageSlugs("compare")).toEqual(COMPARE_SLUGS);
+    expect(TYPE_SLUGS.ko).toHaveLength(32);
+    expect(N_SYS).toBeGreaterThan(0);
+    expect(N_CMP).toBeGreaterThan(0);
+  });
+
+  it("env: slug 목록 상수는 기존 slug 목록 모듈에서 직접 읽은 값이라 각 언어 유형 slug 가 32개씩 겹치지 않는다", () => {
+    for (const l of ["ko", "en"] as const) {
+      expect(TYPE_SLUGS[l], l).toHaveLength(32);
+      expect(new Set(TYPE_SLUGS[l]).size, l).toBe(32);
+    }
+    expect(new Set(SYSTEM_SLUGS).size).toBe(N_SYS);
+    expect(new Set(COMPARE_SLUGS).size).toBe(N_CMP);
+  });
+});
+
+describe("env: 경로 비교 도우미", () => {
+  it("env: pathOf 는 호스트와 쿼리를 떼고 끝 슬래시 하나만 뗀다", () => {
+    expect(pathOf(`${PROD_ORIGIN}/en/guides/`)).toBe("/en/guides");
+    expect(pathOf("/en/guides?x=1")).toBe("/en/guides");
+    expect(pathOf(`${PROD_ORIGIN}/`)).toBe("/");
+  });
+
+  it("env: underPath 는 같은 경로이거나 base 뒤 슬래시로 이어질 때만 참이다", () => {
+    expect(underPath("/result", "/result")).toBe(true);
+    expect(underPath("/result/x", "/result")).toBe(true);
+    expect(underPath("/results", "/result")).toBe(false);
+  });
+
+  it("env: restOf 는 ko 가 아닌 지원 언어 조각만 떼고 privateLike 는 그 나머지의 첫 조각으로 가른다", () => {
+    expect(restOf("/en/result/x")).toBe("/result/x");
+    expect(restOf("/en")).toBe("/");
+    expect(restOf("/ko/result/x")).toBe("/ko/result/x");
+    expect(privateLike("/en/result/x")).toBe(true);
+    expect(privateLike("/match/x")).toBe(true);
+    expect(privateLike("/en/guides/result-x")).toBe(false);
+    expect(privateLike("/ko/result/x")).toBe(false);
   });
 });
 
@@ -313,29 +372,31 @@ describe("env: 운영 기록 픽스처", () => {
   });
 
   it("env: 주별 값의 주 시작일은 기준 4주와 배포 뒤 4주뿐이고 측정일은 다음 주 월요일이다", () => {
-    const weeks = new Set(RECORDS_OK.weeklyValues.map((r) => r.weekStart));
+    const weeks = new Set(RECORDS_OK.weekly.map((r) => r.weekStart));
     expect([...weeks].sort()).toEqual([...BASELINE_WEEKS, ...AFTER_WEEKS]);
-    expect(RECORDS_OK.weeklyValues).toHaveLength(METRIC_PAIRS.length * 8);
-    for (const row of RECORDS_OK.weeklyValues) {
+    expect(RECORDS_OK.weekly).toHaveLength(METRIC_PAIRS.length * 8);
+    for (const row of RECORDS_OK.weekly) {
       expect(row.measuredOn).toBe(addDays(row.weekStart, 7));
+      expect(row.weekEnd).toBe(addDays(row.weekStart, 6));
       expect(dayOfWeek(row.measuredOn)).toBe(1);
     }
   });
 
   it("env: 평균 행은 지표마다 기준 3.75·배포 뒤 12 이고 AI 인용은 2·5 이다", () => {
-    const average = (metric: string, phase: string) => RECORDS_OK.weeklyAverages.find((r) => r.metric === metric && r.phase === phase)?.average;
+    const average = (metric: string, instrument: string, phase: string) =>
+      RECORDS_OK.averages.find((r) => r.metric === metric && r.instrument === instrument && r.phase === phase)?.average;
 
-    expect(RECORDS_OK.weeklyAverages).toHaveLength(METRIC_PAIRS.length * 2);
-    expect(average("ai_cited_queries", "기준")).toBe(2);
-    expect(average("ai_cited_queries", "배포 뒤")).toBe(5);
-    expect(average("metric-2", "기준")).toBe(3.75);
-    expect(average("metric-2", "배포 뒤")).toBe(12);
+    expect(RECORDS_OK.averages).toHaveLength(METRIC_PAIRS.length * 2);
+    expect(average("ai_cited_queries", "ai_citation_check", "baseline")).toBe(2);
+    expect(average("ai_cited_queries", "ai_citation_check", "after")).toBe(5);
+    expect(average("indexed_pages", "google_search_console", "baseline")).toBe(3.75);
+    expect(average("indexed_pages", "google_search_console", "after")).toBe(12);
   });
 
   it("env: AI 인용 행은 여덟 주 곱하기 40 이고 askedOn 은 그 주 수요일이다", () => {
-    expect(RECORDS_OK.aiCitations).toHaveLength(320);
+    expect(RECORDS_OK.citations).toHaveLength(320);
     for (const week of [...BASELINE_WEEKS, ...AFTER_WEEKS]) {
-      const rows = RECORDS_OK.aiCitations.filter((r) => r.weekStart === week);
+      const rows = RECORDS_OK.citations.filter((r) => r.weekStart === week);
       expect(rows, week).toHaveLength(40);
       expect(new Set(rows.map((r) => r.engine))).toEqual(new Set(["chatgpt", "perplexity"]));
       expect(new Set(rows.map((r) => r.askedOn))).toEqual(new Set([addDays(week, 2)]));
@@ -344,59 +405,77 @@ describe("env: 운영 기록 픽스처", () => {
   });
 
   it("env: 예로 답한 서로 다른 검색어 수가 그 주 ai_cited_queries 값과 같고 예 행만 글 주소를 가진다", () => {
-    for (const row of RECORDS_OK.weeklyValues.filter((r) => r.metric === "ai_cited_queries")) {
-      const cited = RECORDS_OK.aiCitations.filter((r) => r.weekStart === row.weekStart && r.cited === "예");
+    for (const row of RECORDS_OK.weekly.filter((r) => r.metric === "ai_cited_queries")) {
+      const cited = RECORDS_OK.citations.filter((r) => r.weekStart === row.weekStart && r.cited === "예");
       expect(new Set(cited.map((r) => r.query)).size, row.weekStart).toBe(row.value);
       expect(cited.every((r) => r.citedRef.startsWith(`${PROD_ORIGIN}/`))).toBe(true);
     }
-    expect(RECORDS_OK.aiCitations.filter((r) => r.cited !== "예").every((r) => r.citedRef === "")).toBe(true);
+    expect(RECORDS_OK.citations.filter((r) => r.cited !== "예").every((r) => r.citedRef === "")).toBe(true);
   });
 
   it("env: 이어짐 행은 배포 뒤 네 주이고 셋째 주만 볼 수 없음이다", () => {
     expect(RECORDS_OK.funnel.map((r) => r.weekStart)).toEqual([...AFTER_WEEKS]);
-    expect(RECORDS_OK.funnel.map((r) => r.resultFromBirthInput)).toEqual(["볼 수 있음", "볼 수 있음", "볼 수 없음", "볼 수 있음"]);
+    expect(RECORDS_OK.funnel.map((r) => r.resultFromBirthInput)).toEqual([5, 6, "볼 수 없음", 8]);
     expect(RECORDS_OK.funnel[2]?.screens).toBe("Web Analytics › Referrers");
   });
 
   it("env: 검색어 조사는 20행이고 질문 문장이 모두 다르며 영어 유입은 0·1·2·1 이다", () => {
-    expect(RECORDS_OK.queryResearch).toHaveLength(20);
-    expect(new Set(RECORDS_OK.queryResearch.map((r) => r.targetQuery)).size).toBe(20);
-    expect(RECORDS_OK.queryResearch.every((r) => r.source !== "" && r.researchedOn === "2026-10-26")).toBe(true);
+    expect(RECORDS_OK.queries).toHaveLength(20);
+    expect(new Set(RECORDS_OK.queries.map((r) => r.targetQuery)).size).toBe(20);
+    expect(RECORDS_OK.queries.every((r) => r.source !== "" && r.researchedOn === "2026-10-26")).toBe(true);
     expect(RECORDS_OK.englishVisits.map((r) => r.value)).toEqual([0, 1, 2, 1]);
     expect(firstCommitOf()).toBe("2026-10-27");
   });
 
-  it("env: 기준 단계 기록에는 배포 A 한 행과 기준 주 값만 있고 사이트맵 제출 칸이 비어 있다", () => {
-    expect(RECORDS_BASELINE.deploys).toHaveLength(1);
-    expect(RECORDS_BASELINE.deploys[0]?.indexing).toBe("off");
-    expect(RECORDS_BASELINE.tools.every((t) => t.sitemapStatus === "" && t.submittedOn === "")).toBe(true);
-    expect(new Set(RECORDS_BASELINE.weeklyValues.map((r) => r.weekStart))).toEqual(new Set(BASELINE_WEEKS));
-    expect(RECORDS_BASELINE.aiCitations).toHaveLength(0);
+  it("env: 기준 단계 기록은 RECORDS_OK 에서 배포 뒤 값·판정·영어 기록만 뺀 것이다", () => {
+    expect(RECORDS_BASELINE.deploys).toEqual(RECORDS_OK.deploys);
+    expect(RECORDS_BASELINE.tools).toEqual(RECORDS_OK.tools);
+    expect(RECORDS_BASELINE.queries).toEqual(RECORDS_OK.queries);
+    expect(new Set(RECORDS_BASELINE.weekly.map((r) => r.weekStart))).toEqual(new Set(BASELINE_WEEKS));
+    expect(RECORDS_BASELINE.averages.every((r) => r.phase === "baseline")).toBe(true);
+    expect(RECORDS_BASELINE.citations).toHaveLength(4 * 40);
+    expect(new Set(RECORDS_BASELINE.citations.map((r) => r.weekStart))).toEqual(new Set(BASELINE_WEEKS));
+    expect(RECORDS_BASELINE.funnel).toHaveLength(0);
     expect(RECORDS_BASELINE.judgments).toHaveLength(0);
+    expect(RECORDS_BASELINE.englishVisits).toHaveLength(0);
+  });
+
+  it("env: 배포 행은 이름·언어 칸을 갖고 영어 판정은 한 객체이며 지표 여섯 쌍마다 판정 행이 있다", () => {
+    expect(RECORDS_OK.deploys.map((d) => [d.name, d.locales])).toEqual([
+      ["A", "ko"],
+      ["B", "ko,en"],
+    ]);
+    expect(RECORDS_OK.tools.map((t) => [t.tool, t.verification])).toEqual([
+      ["google_search_console", "확인됨"],
+      ["naver_search_advisor", "확인됨"],
+    ]);
+    expect(RECORDS_OK.robotsMatch).toBeNull();
+    expect(RECORDS_OK.englishJudgment).toMatchObject({ afterAverage: 1, judgment: "성공", judgedOn: "2027-03-09" });
+    expect(RECORDS_OK.judgments.map((j) => [j.metric, j.instrument])).toEqual(METRIC_PAIRS.map((p) => [p.metric, p.instrument]));
+    expect(RECORDS_BASELINE.englishJudgment).toBeNull();
   });
 });
 
 describe("env: 비공개 페이지 시드와 결제 대역", () => {
   afterEach(resetPayment);
 
-  it("env: 시드 id 네 개는 조회되고 그 밖의 id 는 null 이다", async () => {
+  it("env: 시드 id 세 개는 조회되고 그 밖의 id 는 null 이다", async () => {
     resetSeoStore();
     const store = seoStoreModule.store();
 
     expect((await store.getReading(SEED_RESULT_ID))?.id).toBe(SEED_RESULT_ID);
     expect((await store.getReading(SEED_INVITE_ID))?.id).toBe(SEED_INVITE_ID);
     expect((await store.getMatch(SEED_MATCH_ID))?.a).toBe(SEED_RESULT_ID);
-    expect((await store.getReading(SEED_PAID_RESULT_ID))?.id).toBe(SEED_PAID_RESULT_ID);
     expect(await store.getReading("nope")).toBeNull();
     expect(await store.getMatch("nope")).toBeNull();
   });
 
-  it("env: 결제 확인된 구매는 r-paid 에만 있고 r-seo 에는 없다", async () => {
+  it("env: r-seo 와 m-seo 에는 결제 확인된 구매가 없다", async () => {
     resetSeoStore();
     const store = seoStoreModule.store();
 
-    expect((await store.findPurchase("luck-deep", SEED_PAID_RESULT_ID))?.settled).toBe(true);
     expect(await store.findPurchase("luck-deep", SEED_RESULT_ID)).toBeNull();
+    expect(await store.findPurchase("match-deep", SEED_MATCH_ID)).toBeNull();
   });
 
   it("env: 결제 대역은 요청 값 생성 0회·새 구매 기록 0건으로 시작하고 prepare 를 부르면 1회가 된다", async () => {
@@ -405,7 +484,7 @@ describe("env: 비공개 페이지 시드와 결제 대역", () => {
 
     expect(paymentAdapterModule.paymentAdapter().prepareCalls()).toBe(0);
     expect(recordedPurchases()).toBe(0);
-    expect(await storedPurchases()).toBe(1);
+    expect(await storedPurchases()).toBe(0);
 
     await paymentAdapterModule.paymentAdapter().prepare();
     await seoStoreModule.store().recordPurchase("luck-deep", SEED_RESULT_ID, null, false);

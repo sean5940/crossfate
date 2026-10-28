@@ -10,7 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getGuideArticles } from "@/server/guides/guide-source";
 
 import { absoluteModulePath } from "../open-to-unlock/support/page-env";
-import { COMPARE_PATHS, EN_HEADING_KEYS, ENV_OPS, PROD_ORIGIN, SYSTEM_PATHS, TYPE_SLUGS } from "./support/constants";
+import { COMPARE_PATHS, EN_HEADING_KEYS, ENV_OPS, LEGAL_PATHS, N_CMP, N_SYS, PROD_ORIGIN, SYSTEM_PATHS, TYPE_SLUGS } from "./support/constants";
 import { renderLocaleLayout, htmlLangOf } from "./support/page-call";
 import { pp } from "./support/public-urls";
 import { resetRequestHost, setRequestHost } from "./support/request-host";
@@ -80,6 +80,12 @@ describe("영어 공개 페이지", () => {
     const ui = await attempt(() => JSON.parse(readFileSync(absoluteModulePath("apps/web/i18n/en/ui.json"), "utf8")) as unknown);
     expect(ui.ok, `영어 문구 파일 읽기 ${ui.ok ? "" : errorText(ui.error)}`).toBe(true);
 
+    // 홈 + 유형 32 + 체계 해설 + 비교 + 해설 글 목록 + 영어 해설 글. 영어판 약관은 렌더 대상이 아니다.
+    const expectedRenders = 1 + 32 + N_SYS + N_CMP + 1 + englishGuides.length;
+    const counted = await attempt(() => (pub.ok ? pub.value.countPublicPages("en", ENV_OPS) : -1));
+    expect(counted.ok, `countPublicPages 호출 ${counted.ok ? "" : errorText(counted.error)}`).toBe(true);
+    expect((counted.ok ? counted.value : -1) - (LEGAL_PATHS.en ?? []).length, "countPublicPages('en') 에서 약관 몫을 뺀 수(스텁이면 0)").toBe(expectedRenders);
+
     const paths = [
       pp("en", ""),
       ...TYPE_SLUGS.en.map((s) => pp("en", `/type/${s}`)),
@@ -115,7 +121,8 @@ describe("영어 공개 페이지", () => {
       }
     }
     expect(problems.slice(0, 10), `영어 렌더 어긋남 ${problems.length}건 (앞 10건)`).toEqual([]);
-    expect(rendered, "렌더 수").toBe(45);
+    expect(rendered, "렌더 수").toBe(expectedRenders);
+    expect(paths.length, "렌더 대상 수").toBe(expectedRenders);
 
     const lang = await htmlLangOfLayout("en");
     expect(lang, "html lang").toBe(locales.ok ? locales.value.hreflangOf("en") : "(locales 불러오기 실패)");

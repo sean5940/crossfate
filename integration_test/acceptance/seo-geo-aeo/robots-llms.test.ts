@@ -7,7 +7,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { requireFromWeb } from "../open-to-unlock/support/web-modules";
 import { ENV_JA, ENV_KO, ENV_OPS, PROD_ORIGIN, ROBOTS_UAS, LEGAL_PATHS } from "./support/constants";
-import { expectedPublicUrls } from "./support/public-urls";
+import { pathOf, privateLike, restOf, underPath } from "./support/paths";
+import { expectedCount, expectedPublicUrls } from "./support/public-urls";
 import { robotsAllows, robotsSitemaps } from "./support/robots";
 import { robotsText } from "./support/serialize";
 import { attempt, errorText, mdLinks, setDiff, stubEnvs } from "./support/tc-helpers";
@@ -136,13 +137,13 @@ describe("robots.txt", () => {
 
 /** 링크 주소를 llms.txt 에서 나뉜 순서의 등급으로 바꾼다: 홈 0 → 체계 해설 1 → 비교 2 → 유형 3 → 목록 4 → 글 5. */
 function rankOf(url: string): number {
-  const path = new URL(url).pathname.replace(/^\/en(?=\/|$)/, "") || "/";
+  const path = restOf(pathOf(url));
   if (path === "/") return 0;
-  if (path.startsWith("/system/")) return 1;
-  if (path.startsWith("/compare/")) return 2;
-  if (path.startsWith("/type/")) return 3;
+  if (underPath(path, "/system") && path !== "/system") return 1;
+  if (underPath(path, "/compare") && path !== "/compare") return 2;
+  if (underPath(path, "/type") && path !== "/type") return 3;
   if (path === "/guides") return 4;
-  if (path.startsWith("/guides/")) return 5;
+  if (underPath(path, "/guides")) return 5;
   return 9;
 }
 
@@ -194,19 +195,20 @@ describe("llms.txt", () => {
     for (const [lang, heading] of [["ko", "## 한국어"], ["en", "## English"]] as const) {
       const links = mdLinks(sections.get(heading) ?? "");
       const expected = expectedPublicUrls([lang]).filter((u) => !legal.has(u));
-      expect(setDiff(links.map((l) => l.url), expected), `${heading} 절 링크 집합의 차이`).toBe("");
+      expect(links.length, `${heading} 절 링크 수(기대 개수에서 약관 몫을 뺀 값)`).toBe(expectedCount(lang) - LEGAL_PATHS[lang]!.length);
+      expect(setDiff(links.map((l) => pathOf(l.url)), expected.map(pathOf)), `${heading} 절 링크 경로 집합의 차이`).toBe("");
       const ranks = links.map((l) => rankOf(l.url));
       expect(ranks, `${heading} 절 링크 차례`).toEqual([...ranks].sort((a, b) => a - b));
       if (lang === "ko") expect(links[0]?.url).toBe(`${PROD_ORIGIN}/`);
 
       for (const link of links) {
-        const page = pages.find((p) => PROD_ORIGIN + (p.paths.get(lang) ?? "\0") === link.url);
+        const page = pages.find((p) => pathOf(PROD_ORIGIN + (p.paths.get(lang) ?? "/\0")) === pathOf(link.url));
         const title = seo.ok && page !== undefined ? seo.value.publicPageTitle(page, lang) : "(등록표에 없는 주소)";
         expect(link.title, `${link.url} 의 링크 글`).toBe(title);
       }
     }
 
-    expect(/\/(result|match|invite)\//.test(text), "비공개 경로").toBe(false);
+    expect(mdLinks(text).filter((l) => privateLike(pathOf(l.url))), "비공개 경로 링크").toEqual([]);
     for (const url of legal) expect(text.includes(url), `약관 ${url}`).toBe(false);
     expect(text.endsWith("\n")).toBe(true);
 

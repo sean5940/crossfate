@@ -24,9 +24,11 @@ const AC_016 = "AC-seo-geo-aeo-016";
 const AC_025 = "AC-seo-geo-aeo-025";
 const AC_026 = "AC-seo-geo-aeo-026";
 
-/** 테스트 계획의 지표 이름 대신 픽스처 여섯 쌍의 자리 이름을 쓴다(지표 id 는 TASK-8 이 정한다). */
-const PAIR_VISITS = METRIC_PAIRS[5].id;
-const PAIR_INDEXED = METRIC_PAIRS[1].id;
+/** 픽스처 여섯 쌍 가운데 방문 쌍과 구글 색인 쌍이다. 같은 지표가 도구마다 있어 쌍으로 가린다. */
+const PAIR_VISITS = METRIC_PAIRS[5];
+const PAIR_INDEXED = METRIC_PAIRS[0];
+type Pair = { metric: string; instrument: string };
+const isPair = (row: Pair, pair: Pair) => row.metric === pair.metric && row.instrument === pair.instrument;
 
 describe("검색어 조사 기록", () => {
   it("TC-seo-geo-aeo-021 검색어 조사 기록 20행이 해설 글 20편과 하나씩 맞고 제목이 대상 검색어를 담는다", async () => {
@@ -62,11 +64,11 @@ describe("검색어 조사 기록", () => {
 
     const file = ["query-research.md"];
     const variants: RecordVariant[] = [
-      { name: "가 한 행을 지움", records: mutate(RECORDS_OK, (r) => void r.queryResearch.splice(0, 1)), expectProblem: true },
-      { name: "나 source 를 빈칸으로", records: mutate(RECORDS_OK, (r) => void (r.queryResearch[0]!.source = "")), expectProblem: true },
-      { name: "다 researchedOn 이 첫 커밋 다음 날", records: mutate(RECORDS_OK, (r) => void (r.queryResearch[0]!.researchedOn = "2026-10-28")), expectProblem: true },
-      { name: "라 같은 (slug, lang) 행을 하나 더 둠", records: mutate(RECORDS_OK, (r) => void r.queryResearch.push({ ...r.queryResearch[0]! })), expectProblem: true },
-      { name: "대조군 researchedOn 이 첫 커밋과 같은 날", records: mutate(RECORDS_OK, (r) => void (r.queryResearch[0]!.researchedOn = "2026-10-27")), expectProblem: false },
+      { name: "가 한 행을 지움", records: mutate(RECORDS_OK, (r) => void r.queries.splice(0, 1)), expectProblem: true },
+      { name: "나 source 를 빈칸으로", records: mutate(RECORDS_OK, (r) => void (r.queries[0]!.source = "")), expectProblem: true },
+      { name: "다 researchedOn 이 첫 커밋 다음 날", records: mutate(RECORDS_OK, (r) => void (r.queries[0]!.researchedOn = "2026-10-28")), expectProblem: true },
+      { name: "라 같은 (slug, lang) 행을 하나 더 둠", records: mutate(RECORDS_OK, (r) => void r.queries.push({ ...r.queries[0]! })), expectProblem: true },
+      { name: "대조군 researchedOn 이 첫 커밋과 같은 날", records: mutate(RECORDS_OK, (r) => void (r.queries[0]!.researchedOn = "2026-10-27")), expectProblem: false },
     ].map((v) => ({ ...v, stage: "baseline" as const, ac: AC_016, files: v.expectProblem ? file : undefined }));
     expect(await recordMisses(variants), "변형별 기대와 어긋난 점").toEqual([]);
 
@@ -89,14 +91,14 @@ describe("검색어 조사 기록", () => {
 
 describe("소유 확인 기록", () => {
   it("TC-seo-geo-aeo-034 검사기가 소유 확인 상태와 날짜 순서 위반을 AC-seo-geo-aeo-025 로 낸다", async () => {
-    const consoleRow = (r: EditableRecords) => r.tools.find((t) => t.tool === "서치 콘솔")!;
-    const advisorRow = (r: EditableRecords) => r.tools.find((t) => t.tool === "서치어드바이저")!;
+    const consoleRow = (r: EditableRecords) => r.tools.find((t) => t.tool === "google_search_console")!;
+    const advisorRow = (r: EditableRecords) => r.tools.find((t) => t.tool === "naver_search_advisor")!;
     const file = ["ops-log.md"];
     const variants: RecordVariant[] = [
-      { name: "가 서치어드바이저 확인 상태가 미확인", records: mutate(RECORDS_OK, (r) => void (advisorRow(r).status = "미확인")), expectProblem: true },
+      { name: "가 서치어드바이저 확인 상태가 미확인", records: mutate(RECORDS_OK, (r) => void (advisorRow(r).verification = "미확인")), expectProblem: true },
       { name: "나 서치 콘솔 verifiedOn 이 배포 A 날짜 앞", records: mutate(RECORDS_OK, (r) => void (consoleRow(r).verifiedOn = "2026-11-01")), expectProblem: true },
       { name: "다 서치어드바이저 verifiedOn 이 배포 B 날짜와 같음", records: mutate(RECORDS_OK, (r) => void (advisorRow(r).verifiedOn = "2026-12-09")), expectProblem: true },
-      { name: "라 서치 콘솔 행을 지움", records: mutate(RECORDS_OK, (r) => void r.tools.splice(r.tools.findIndex((t) => t.tool === "서치 콘솔"), 1)), expectProblem: true },
+      { name: "라 서치 콘솔 행을 지움", records: mutate(RECORDS_OK, (r) => void r.tools.splice(r.tools.findIndex((t) => t.tool === "google_search_console"), 1)), expectProblem: true },
       { name: "대조군 마 서치 콘솔 verifiedOn 이 배포 A 와 같은 날", records: mutate(RECORDS_OK, (r) => void (consoleRow(r).verifiedOn = "2026-11-02")), expectProblem: false },
     ].map((v) => ({ ...v, stage: "deployed" as const, ac: AC_025, files: v.expectProblem ? file : undefined }));
     expect(await recordMisses(variants), "변형별 기대와 어긋난 점").toEqual([]);
@@ -157,41 +159,41 @@ describe("기준값 기록", () => {
 
     const metrics = ["metrics.md"];
     const either = ["ops-log.md", "metrics.md"];
-    const baselineRows = (r: EditableRecords, metric: string) => r.weeklyValues.filter((w) => w.metric === metric && w.phase === PHASE_BASELINE);
+    const baselineRows = (r: EditableRecords, pair: Pair) => r.weekly.filter((w) => isPair(w, pair) && w.phase === PHASE_BASELINE);
     const variants: (Omit<RecordVariant, "stage" | "ac"> & { files: readonly string[] })[] = [
       {
         name: "가 방문 지표 기준 주별 값 네 행을 지움",
-        records: mutate(RECORDS_BASELINE, (r) => void (r.weeklyValues = r.weeklyValues.filter((w) => !(w.metric === PAIR_VISITS && w.phase === PHASE_BASELINE)))),
+        records: mutate(RECORDS_BASELINE, (r) => void (r.weekly = r.weekly.filter((w) => !(isPair(w, PAIR_VISITS) && w.phase === PHASE_BASELINE)))),
         expectProblem: true,
         files: metrics,
       },
       {
         name: "나 한 행 묶음의 weekStart 가 화요일",
-        records: mutate(RECORDS_BASELINE, (r) => r.weeklyValues.filter((w) => w.weekStart === BASELINE_WEEKS[0]).forEach((w) => void (w.weekStart = "2026-11-10"))),
+        records: mutate(RECORDS_BASELINE, (r) => r.weekly.filter((w) => w.weekStart === BASELINE_WEEKS[0]).forEach((w) => void (w.weekStart = "2026-11-10"))),
         expectProblem: true,
         files: metrics,
       },
       {
         name: "다 셋째 주를 12월 7일 주로 바꿔 빈 주를 만듦",
-        records: mutate(RECORDS_BASELINE, (r) => r.weeklyValues.filter((w) => w.weekStart === BASELINE_WEEKS[2]).forEach((w) => void (w.weekStart = "2026-12-07"))),
+        records: mutate(RECORDS_BASELINE, (r) => r.weekly.filter((w) => w.weekStart === BASELINE_WEEKS[2]).forEach((w) => void (w.weekStart = "2026-12-07"))),
         expectProblem: true,
         files: metrics,
       },
       {
         name: "라 배포 B 가 가장 이른 색인 배포 날짜보다 앞",
-        records: mutate(RECORDS_BASELINE, (r) => void r.deploys.push({ finishedAt: "2026-12-06T10:00:00+09:00", indexing: "on", locales: "ko,en" })),
+        records: mutate(RECORDS_BASELINE, (r) => void (r.deploys.find((d) => d.name === "B")!.finishedAt = "2026-12-06T10:00:00+09:00")),
         expectProblem: true,
         files: either,
       },
       {
         name: "마 서치어드바이저 verifiedOn 이 11월 10일",
-        records: mutate(RECORDS_BASELINE, (r) => void (r.tools.find((t) => t.tool === "서치어드바이저")!.verifiedOn = "2026-11-10")),
+        records: mutate(RECORDS_BASELINE, (r) => void (r.tools.find((t) => t.tool === "naver_search_advisor")!.verifiedOn = "2026-11-10")),
         expectProblem: true,
         files: either,
       },
       {
         name: "바 색인 지표 기준 주 평균이 3.7",
-        records: mutate(RECORDS_BASELINE, (r) => void (r.weeklyAverages.find((a) => a.metric === PAIR_INDEXED && a.phase === PHASE_BASELINE)!.average = 3.7)),
+        records: mutate(RECORDS_BASELINE, (r) => void (r.averages.find((a) => isPair(a, PAIR_INDEXED) && a.phase === PHASE_BASELINE)!.average = 3.7)),
         expectProblem: true,
         files: metrics,
         messageIncludes: ["3.7", "3.75"],
@@ -204,19 +206,19 @@ describe("기준값 기록", () => {
       },
       {
         name: "아 한 주 평균이 3.755",
-        records: mutate(RECORDS_BASELINE, (r) => void (r.weeklyAverages.find((a) => a.metric === PAIR_INDEXED && a.phase === PHASE_BASELINE)!.average = 3.755)),
+        records: mutate(RECORDS_BASELINE, (r) => void (r.averages.find((a) => isPair(a, PAIR_INDEXED) && a.phase === PHASE_BASELINE)!.average = 3.755)),
         expectProblem: true,
         files: metrics,
       },
       {
         name: "자 한 행의 measuredOn 이 빈칸",
-        records: mutate(RECORDS_BASELINE, (r) => void (r.weeklyValues[0]!.measuredOn = "")),
+        records: mutate(RECORDS_BASELINE, (r) => void (r.weekly[0]!.measuredOn = "")),
         expectProblem: true,
         files: metrics,
       },
       {
         name: "차 한 쌍의 주 평균 행을 지움",
-        records: mutate(RECORDS_BASELINE, (r) => void (r.weeklyAverages = r.weeklyAverages.filter((a) => !(a.metric === PAIR_VISITS && a.phase === PHASE_BASELINE)))),
+        records: mutate(RECORDS_BASELINE, (r) => void (r.averages = r.averages.filter((a) => !(isPair(a, PAIR_VISITS) && a.phase === PHASE_BASELINE)))),
         expectProblem: true,
         files: metrics,
       },

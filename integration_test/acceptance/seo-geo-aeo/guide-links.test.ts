@@ -9,9 +9,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getGuideArticles } from "@/server/guides/guide-source";
 
 import { ENV_JA, ENV_OPS, PROD_ORIGIN } from "./support/constants";
+import { pathOf } from "./support/paths";
 import { pp } from "./support/public-urls";
 import { resetRequestHost, setRequestHost } from "./support/request-host";
-import { attempt, errorText, llmsBody, renderOutcome, sitemapLocs, stubEnvs } from "./support/tc-helpers";
+import { attempt, errorText, llmsBody, mdLinks, renderOutcome, sitemapLocs, stubEnvs } from "./support/tc-helpers";
 
 // 루트 node_modules 에는 next 와 server-only 가 없고 apps/web 에만 있다. 대체 키는 apps/web 쪽 실제 파일 경로다.
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
@@ -146,9 +147,10 @@ describe("없는 해설 글 이름", () => {
 
     const locs = await sitemapLocs();
     expect(locs.length, "사이트맵 항목 수").toBeGreaterThan(0);
-    expect(locs.filter((u) => u.includes("no-such-guide")), "사이트맵 안 no-such-guide").toEqual([]);
+    const missing = ["/guides/no-such-guide", "/en/guides/no-such-guide"];
+    expect(locs.map(pathOf).filter((p) => missing.includes(p)), "사이트맵 안 없는 글 경로").toEqual([]);
     const llms = await llmsBody();
     expect(llms.length, "llms.txt 본문 길이").toBeGreaterThan(0);
-    expect(llms.includes("no-such-guide"), "llms.txt 안 no-such-guide").toBe(false);
+    expect(mdLinks(llms).map((l) => pathOf(l.url)).filter((p) => missing.includes(p)), "llms.txt 안 없는 글 경로").toEqual([]);
   }, 120_000);
 });

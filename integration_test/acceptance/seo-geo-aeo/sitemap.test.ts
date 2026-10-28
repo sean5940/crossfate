@@ -8,9 +8,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { getGuideArticles } from "@/server/guides/guide-source";
 
-import { ENV_OPS, OFF_LOCALES, OTHER_ORIGIN, PROD_ORIGIN } from "./support/constants";
+import { ENV_OPS, N_CMP, N_SYS, OFF_LOCALES, OTHER_ORIGIN, PROD_ORIGIN } from "./support/constants";
 import { pageCall, renderLocaleLayout, renderUrl } from "./support/page-call";
-import { expectedPublicUrls, pp } from "./support/public-urls";
+import { pathOf, privateLike, restOf, underPath } from "./support/paths";
+import { expectedCount, expectedPublicUrls, pp } from "./support/public-urls";
 import { resetRequestHost, setRequestHost } from "./support/request-host";
 import { resolveSitemap } from "./support/serialize";
 import { attempt, blocksIndex, errorText, layoutMetadataOf, lastmodOf, locsOf, metadataOf, parseXml, setDiff, stubEnvs } from "./support/tc-helpers";
@@ -56,9 +57,21 @@ describe("사이트맵", () => {
   it("TC-seo-geo-aeo-001 사이트맵에 공개 페이지의 모든 켜진 언어판이 운영 주소로 있다", async () => {
     const articles = getGuideArticles();
     const expected = expectedPublicUrls();
-    expect(expected.filter((u) => u.includes("/type/")), "기대 집합의 유형 항목").toHaveLength(2 * 32);
-    expect(expected.filter((u) => /\/guides\/[^/]+$/.test(u)), "기대 집합의 해설 글 항목").toHaveLength(articles.length);
-    expect(expected.filter((u) => /\/guides$/.test(u)), "기대 집합의 목록 항목").toHaveLength(2);
+    const restPaths = expected.map((u) => restOf(pathOf(u)));
+    expect(restPaths.filter((p) => underPath(p, "/type") && p !== "/type"), "기대 집합의 유형 항목").toHaveLength(2 * 32);
+    expect(restPaths.filter((p) => underPath(p, "/system") && p !== "/system"), "기대 집합의 체계 해설 항목").toHaveLength(2 * N_SYS);
+    expect(restPaths.filter((p) => underPath(p, "/compare") && p !== "/compare"), "기대 집합의 비교 항목").toHaveLength(2 * N_CMP);
+    expect(restPaths.filter((p) => p.startsWith("/guides/")), "기대 집합의 해설 글 항목").toHaveLength(articles.length);
+    expect(restPaths.filter((p) => p === "/guides"), "기대 집합의 목록 항목").toHaveLength(2);
+
+    const pub = await attempt(() => import("@/server/seo/public-pages"));
+    expect(pub.ok, `public-pages 불러오기 ${pub.ok ? "" : errorText(pub.error)}`).toBe(true);
+    for (const l of ["ko", "en"] as const) {
+      expect(expectedPublicUrls([l]), `${l} 기대 주소 수`).toHaveLength(expectedCount(l));
+      const counted = await attempt(() => (pub.ok ? pub.value.countPublicPages(l, ENV_OPS) : -1));
+      expect(counted.ok, `countPublicPages(${l}) ${counted.ok ? "" : errorText(counted.error)}`).toBe(true);
+      expect(counted.ok ? counted.value : null, `countPublicPages(${l}, ENV_OPS) 와 expectedCount(${l})`).toBe(expectedCount(l));
+    }
 
     const entries = await sitemapEntries();
     expect(entries.ok, entries.ok ? "" : errorText(entries.error)).toBe(true);
@@ -73,6 +86,7 @@ describe("사이트맵", () => {
     expect(new Set(locs).size, "겹치는 loc").toBe(locs.length);
     expect(locs.every((loc) => loc.startsWith(`${PROD_ORIGIN}/`))).toBe(true);
     expect(locs.some((loc) => loc.includes("?"))).toBe(false);
+    expect(locs, "url 수").toHaveLength(expectedCount("ko") + expectedCount("en"));
     expect(locs).toContain(`${PROD_ORIGIN}/`);
     expect(locs).toContain(`${PROD_ORIGIN}/en`);
 
@@ -95,11 +109,15 @@ describe("사이트맵", () => {
     expect(pub.ok, pub.ok ? "" : errorText(pub.error)).toBe(true);
     const isPrivatePath = pub.ok ? pub.value.isPrivatePath : () => true;
 
-    const paths = locs.map((loc) => new URL(loc).pathname);
-    expect(paths.filter((p) => /\/(result|match|invite)\//.test(p)), "비공개 경로 항목").toEqual([]);
+    const paths = locs.map(pathOf);
+    const privateBases = ["/result", "/match", "/invite"];
+    expect(
+      paths.filter((p) => privateLike(p) || privateBases.some((base) => underPath(p, base) || underPath(p, `/en${base}`))),
+      "비공개 경로 항목",
+    ).toEqual([]);
     expect(paths.filter((p) => isPrivatePath(p)), "isPrivatePath 가 참인 항목").toEqual([]);
     expect(
-      paths.filter((p) => OFF_LOCALES.some((l) => p === `/${l}` || p.startsWith(`/${l}/`))),
+      paths.filter((p) => OFF_LOCALES.some((l) => underPath(p, `/${l}`))),
       "꺼진 언어 접두 항목",
     ).toEqual([]);
     expect(locs.filter((loc) => !loc.startsWith(`${PROD_ORIGIN}/`)), "운영 밖 origin 항목").toEqual([]);
