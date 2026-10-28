@@ -82,8 +82,6 @@ export function defaultLocaleRewrites() {
   ];
 }
 
-// --- TASK-0a 스텁. 아래 몸체는 TASK-1 이 채운다 ---
-
 export type SupportedLocale = Locale;
 
 /** 지원 언어 9개. narrate 의 LOCALES 와 같은 순서다. next.config 가 읽으므로 런타임 import 없이 적는다. */
@@ -101,19 +99,49 @@ export const SUPPORTED_LOCALES: readonly SupportedLocale[] = [
 
 export const ENABLED_LOCALES_ENV = "ENABLED_LOCALES";
 
-export class EnabledLocalesError extends Error {}
+export class EnabledLocalesError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "EnabledLocalesError";
+  }
+}
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- TASK-0a 스텁
+/**
+ * 환경값 문자열에서 켜진 언어를 읽는다. 쉼표로 나눠 앞뒤 공백과 빈 조각을 버리고
+ * 겹침을 합친다. 결과는 SUPPORTED_LOCALES 순서다. 값이 없거나 비면 한국어만 켠다.
+ * 지원하지 않는 언어가 있거나 한국어가 빠져 있으면 EnabledLocalesError 를 던진다.
+ */
 export function parseEnabledLocales(raw: string | undefined): readonly SupportedLocale[] {
-  return [];
+  if (raw === undefined || raw.trim() === "") return [DEFAULT_LOCALE];
+  const parts = raw
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const unknown = parts.filter((p) => !isSupportedLocale(p));
+  if (unknown.length > 0) {
+    throw new EnabledLocalesError(`${ENABLED_LOCALES_ENV} 에 지원하지 않는 언어가 있습니다: ${unknown.join(", ")}`);
+  }
+  const set = new Set(parts);
+  if (!set.has(DEFAULT_LOCALE)) {
+    throw new EnabledLocalesError(`${ENABLED_LOCALES_ENV} 에는 ${DEFAULT_LOCALE} 가 반드시 들어가야 합니다: ${raw}`);
+  }
+  return SUPPORTED_LOCALES.filter((l) => set.has(l));
 }
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- TASK-0a 스텁
+/**
+ * 켜진 언어. env 를 넘기면 그 객체에서, 아니면 process.env 에서 읽는다.
+ * 호출할 때마다 계산한다. 모듈 최상위에 캐시하지 않는다.
+ * process.env.ENABLED_LOCALES 를 글자 그대로 적어야 Next 의 env 설정이 빌드 때 값을 치환한다.
+ */
 export function enabledLocales(env?: Readonly<Record<string, string | undefined>>): readonly SupportedLocale[] {
-  return [];
+  return parseEnabledLocales(env ? env[ENABLED_LOCALES_ENV] : process.env.ENABLED_LOCALES);
 }
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- TASK-0a 스텁
+/** 빌드 때 번들에 박을 환경값. next.config 의 env 에 넘긴다. */
+export function enabledLocalesBuildEnv(): Record<string, string> {
+  return { [ENABLED_LOCALES_ENV]: enabledLocales().join(",") };
+}
+
 export function isSupportedLocale(raw: string): raw is SupportedLocale {
-  return false;
+  return (SUPPORTED_LOCALES as readonly string[]).includes(raw);
 }
