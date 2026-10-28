@@ -24,10 +24,21 @@ const CHILD_TIMEOUT_MS = 55_000;
 const TEST_TIMEOUT_MS = 120_000;
 
 /**
- * 영어 AI 투 표현 목록이다. docs/conventions.md 7번 섹션에는 한국어 규약뿐이고 영어 AI 투 규칙이 없어
- * 표현을 지어내지 않고 비워 둔다. 규칙이 생기면 여기만 채운다.
+ * 영어 AI 투 표현 목록이다. docs/conventions.md 7번 섹션 「사용자 노출 문구 규약」 표의 영어 줄을 같은 순서로 옮겼다.
+ * 시험 글은 첫 표현을 쓴다. 규약 표를 바꾸면 여기와 apps/web/server/guides/guide-copy.ts 의 목록도 함께 고친다.
  */
-const EN_AITONE_PHRASES: readonly string[] = [];
+const EN_AITONE_PHRASES: readonly string[] = [
+  "unlock your potential",
+  "embark on a journey",
+  "delve into",
+  "in today's fast-paced world",
+  "it's important to note",
+  "navigate the complexities",
+  "harness the power",
+  "rich tapestry",
+  "elevate your",
+  "the stars align",
+];
 
 /** 금지어(`체계`)를 짧은 답에 담은 한국어 시험 글이다. */
 const G_BANNED_KO: GuideArticle = {
@@ -117,7 +128,7 @@ const GUIDE_COPY_NAME = /^guide copy (ko|en)\/(.+)$/;
 
 describe("문구 테스트 지목", () => {
   it("TC-seo-geo-aeo-026 문구 테스트가 금지어 한국어 글과 AI 투 영어 글을 지목해 실패하고 대상 수가 글 출처와 같다", async () => {
-    expect(EN_AITONE_PHRASES.length, "영어 AI 투 규칙 상수(docs/conventions.md 7번 섹션에 영어 규칙이 없으면 비어 있음)").toBeGreaterThan(0);
+    expect(EN_AITONE_PHRASES.length, "영어 AI 투 규칙 상수(docs/conventions.md 7번 섹션 영어 줄)").toBeGreaterThan(0);
 
     const copy = await attempt(() => import("@/server/guides/guide-copy"));
     expect(copy.ok, `guide-copy 불러오기 ${copy.ok ? "" : errorText(copy.error)}`).toBe(true);
