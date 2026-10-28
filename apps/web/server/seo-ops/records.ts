@@ -70,8 +70,8 @@ function readTables(markdown: string): Map<string, Row[]> {
 const cell = (row: Row, name: string): string => row[name] ?? "";
 /** 해당 없는 칸 `-` 는 문자열 칸에서 빈 문자열이다. */
 const text = (row: Row, name: string): string => (cell(row, name) === "-" ? "" : cell(row, name));
-/** 못 읽는 숫자는 NaN 으로 두어 검사기가 문제로 낸다. */
-const num = (row: Row, name: string): number => (cell(row, name) === "" ? Number.NaN : Number(cell(row, name)));
+/** 십진 숫자만 읽는다. 천 단위 쉼표·지수·16진 꼴은 NaN 으로 두어 검사기가 문제로 낸다. */
+const num = (row: Row, name: string): number => (/^-?\d+(\.\d+)?$/.test(cell(row, name)) ? Number(cell(row, name)) : Number.NaN);
 const numOrNull = (row: Row, name: string): number | null => (cell(row, name) === "-" ? null : num(row, name));
 const boolOrNull = (row: Row, name: string): boolean | null => {
   const value = cell(row, name);
@@ -81,7 +81,7 @@ const asIs = <T>(row: Row, name: string): T => cell(row, name) as T;
 /** 숫자 또는 `볼 수 없음`. 빈 칸은 빈 문자열로 남겨 검사기가 잡는다. */
 const countOrNote = (row: Row, name: string): number | "볼 수 없음" => {
   const value = cell(row, name);
-  return value === "" || value === "볼 수 없음" ? (value as never) : Number(value);
+  return value === "" || value === "볼 수 없음" ? (value as never) : num(row, name);
 };
 
 export interface QueryResearchRow {
@@ -516,6 +516,7 @@ function checkAiCitations(records: SeoRecords, stage: "baseline" | "deployed" | 
       for (const r of inWeek) {
         const label = `${phase} ${week} ${r.engine} "${r.query}"`;
         if (!isIsoDate(r.askedOn) || r.askedOn < week || r.askedOn > addDays(week, 6)) add(`${label} 의 asked_on ${r.askedOn || "빈칸"} 이 ${week} ~ ${addDays(week, 6)} 안이 아니다`);
+        if (r.cited !== "예" && r.cited !== "아니오") add(`${label} 의 cited 가 예·아니오 가 아니다: ${r.cited || "빈칸"}`);
         if (r.cited === "예" && !r.citedRef.startsWith("http")) add(`${label} 은 인용 예인데 cited_ref 가 http 로 시작하지 않는다: ${r.citedRef || "빈칸"}`);
       }
       const cited = new Set(inWeek.filter((r) => r.cited === "예").map((r) => r.query)).size;
