@@ -1,0 +1,163 @@
+// @vitest-environment node
+/**
+ * 영어 공개 인수 테스트: 영어 공개 페이지가 영어로 열림(057), 영어 생년월일 입력에서 무료 결과·궁합·초대가 영어 공개 경로로 열림(059).
+ */
+
+import { readFileSync } from "node:fs";
+
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { getGuideArticles } from "@/server/guides/guide-source";
+
+import { absoluteModulePath } from "../open-to-unlock/support/page-env";
+import { COMPARE_PATHS, EN_HEADING_KEYS, ENV_OPS, PROD_ORIGIN, SYSTEM_PATHS, TYPE_SLUGS } from "./support/constants";
+import { renderLocaleLayout, htmlLangOf } from "./support/page-call";
+import { pp } from "./support/public-urls";
+import { resetRequestHost, setRequestHost } from "./support/request-host";
+import { attempt, errorText, firstH1Text, renderOutcome, stubEnvs } from "./support/tc-helpers";
+
+// 루트 node_modules 에는 next 와 server-only 가 없고 apps/web 에만 있다. 대체 키는 apps/web 쪽 실제 파일 경로다.
+vi.mock("@/node_modules/server-only/index.js", () => ({}));
+vi.mock("@/node_modules/next/headers.js", async () => (await import("./support/request-host")).nextHeadersHostModule);
+vi.mock("@/node_modules/next/navigation.js", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  ...(await import("../open-to-unlock/support/page-env")).navigationHooks,
+}));
+// 홈이 부르는 connection() 은 요청 범위 밖에서 던지므로 아무것도 하지 않는 함수로 바꾼다.
+vi.mock("@/node_modules/next/server.js", async (importOriginal) => ({ ...(await importOriginal<object>()), connection: async () => undefined }));
+vi.mock("@/node_modules/next/cache.js", async () => (await import("../open-to-unlock/support/page-env")).nextCacheModule);
+vi.mock("@/node_modules/next/og.js", async () => (await import("../open-to-unlock/support/page-env")).nextOgModule);
+vi.mock("@/lib/db", async () => (await import("./fixtures/private-pages")).seoStoreModule);
+vi.mock("@/server/purchases/purchase-store", async () => (await import("../open-to-unlock/support/store-holder")).holderPurchaseStoreModule);
+vi.mock("@/server/seo/release", () => ({ isIndexingReleased: () => true, SEO_INDEXING_ENV: "SEO_GEO_AEO_INDEXING" }));
+
+beforeEach(() => {
+  stubEnvs({ ...ENV_OPS, NEXT_PUBLIC_SITE_URL: PROD_ORIGIN });
+  setRequestHost(PROD_ORIGIN);
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  resetRequestHost();
+});
+
+/** 점으로 이은 키를 JSON 에서 찾는다. 평평한 키와 중첩 키를 모두 본다. 문자열이 아니면 null 이다. */
+function jsonValue(json: unknown, dottedKey: string): string | null {
+  if (json !== null && typeof json === "object" && dottedKey in (json as object)) {
+    const flat = (json as Record<string, unknown>)[dottedKey];
+    return typeof flat === "string" ? flat : null;
+  }
+  let node: unknown = json;
+  for (const part of dottedKey.split(".")) {
+    if (node === null || typeof node !== "object") return null;
+    node = (node as Record<string, unknown>)[part];
+  }
+  return typeof node === "string" ? node : null;
+}
+
+/** 루트 레이아웃을 그 언어로 렌더해 `html[lang]` 을 읽는다. 렌더가 실패하면 실패 이유를 글로 낸다. */
+async function htmlLangOfLayout(locale: string): Promise<string> {
+  const layout = await attempt(() => renderLocaleLayout(locale));
+  if (!layout.ok) return `(레이아웃 렌더 실패 ${errorText(layout.error)})`;
+  if (layout.value.html === null) return "(레이아웃 404)";
+  return htmlLangOf(layout.value.html);
+}
+
+describe("영어 공개 페이지", () => {
+  it("TC-seo-geo-aeo-057 운영 언어 설정에서 영어 공개 페이지가 영어로 열린다", async () => {
+    const englishGuides = getGuideArticles().filter((a) => a.lang === "en");
+    expect(englishGuides.length, "영어 해설 글 수").toBe(10);
+
+    const seo = await attempt(() => import("@/server/seo/page-seo"));
+    const pub = await attempt(() => import("@/server/seo/public-pages"));
+    const locales = await attempt(() => import("@/server/seo/locales"));
+    for (const [name, mod] of [["page-seo", seo], ["public-pages", pub], ["locales", locales]] as const) {
+      expect(mod.ok, `${name} 불러오기 ${mod.ok ? "" : errorText(mod.error)}`).toBe(true);
+    }
+    const pages = pub.ok ? pub.value.listPublicPages(ENV_OPS) : [];
+    expect(pages.length, "등록표 항목 수").toBeGreaterThan(0);
+
+    const ui = await attempt(() => JSON.parse(readFileSync(absoluteModulePath("apps/web/i18n/en/ui.json"), "utf8")) as unknown);
+    expect(ui.ok, `영어 문구 파일 읽기 ${ui.ok ? "" : errorText(ui.error)}`).toBe(true);
+
+    const paths = [
+      pp("en", ""),
+      ...TYPE_SLUGS.en.map((s) => pp("en", `/type/${s}`)),
+      ...SYSTEM_PATHS.map((p) => pp("en", p)),
+      ...COMPARE_PATHS.map((p) => pp("en", p)),
+      pp("en", "/guides"),
+      ...englishGuides.map((a) => pp("en", `/guides/${a.slug}`)),
+    ];
+
+    const problems: string[] = [];
+    let rendered = 0;
+    for (const path of paths) {
+      const page = await renderOutcome(PROD_ORIGIN + path);
+      if (page.state !== "ok") {
+        problems.push(`${path}: ${page.state} ${page.error}`);
+        continue;
+      }
+      rendered += 1;
+      const h1 = firstH1Text(page.html);
+      if (path.startsWith("/en/guides/")) {
+        const article = englishGuides.find((a) => path === pp("en", `/guides/${a.slug}`));
+        if (h1 !== article?.title) problems.push(`${path}: h1 이 글 title 과 다름`);
+      } else if (path === "/en/guides") {
+        if (h1 !== "Guides") problems.push(`${path}: h1 이 Guides 아님 (${h1})`);
+      } else {
+        const entry = pages.find((p) => p.paths.get("en") === path);
+        const heading = entry !== undefined && seo.ok ? seo.value.publicPageHeading(entry, "en") : null;
+        if (h1 !== heading) problems.push(`${path}: h1 이 publicPageHeading 과 다름 (${h1} / ${heading})`);
+        if (path === "/en") {
+          const homeTitle = ui.ok ? jsonValue(ui.value, EN_HEADING_KEYS[0]) : null;
+          if (homeTitle === null || h1 !== homeTitle) problems.push(`${path}: h1 이 문구 파일 home.title 과 다름`);
+        }
+      }
+    }
+    expect(problems.slice(0, 10), `영어 렌더 어긋남 ${problems.length}건 (앞 10건)`).toEqual([]);
+    expect(rendered, "렌더 수").toBe(45);
+
+    const lang = await htmlLangOfLayout("en");
+    expect(lang, "html lang").toBe(locales.ok ? locales.value.hreflangOf("en") : "(locales 불러오기 실패)");
+    expect(lang, "html lang 이 en").toBe("en");
+  }, 300_000);
+});
+
+describe("영어 무료 흐름", () => {
+  it("TC-seo-geo-aeo-059 영어 생년월일 입력에서 무료 결과·궁합·초대가 영어 공개 경로로 열린다", async () => {
+    const routing = await attempt(() => import("@/server/guides/guide-routing"));
+    const flows = await attempt(() => import("@/test-support/locale-flows"));
+    const pathMod = await attempt(() => import("@/i18n/public-path"));
+    for (const [name, mod] of [["guide-routing", routing], ["locale-flows", flows], ["public-path", pathMod]] as const) {
+      expect(mod.ok, `${name} 불러오기 ${mod.ok ? "" : errorText(mod.error)}`).toBe(true);
+    }
+    if (!routing.ok || !flows.ok || !pathMod.ok) return;
+
+    const birthPath = routing.value.birthInputPath("en");
+    expect(birthPath.startsWith("/en"), "birthInputPath('en')").toBe(true);
+    const birth = await renderOutcome(PROD_ORIGIN + birthPath);
+    expect(birth.state, `영어 생년월일 입력 렌더 ${birth.error}`).toBe("ok");
+
+    const en = await attempt(() => flows.value.createFreeResultForTest({ birthDate: "1990-05-17", locale: "en" }));
+    const ko = await attempt(() => flows.value.createFreeResultForTest({ birthDate: "1990-05-17", locale: "ko" }));
+    const match = await attempt(() => flows.value.createMatchForTest({ inviterBirthDate: "1990-05-17", partnerBirthDate: "1992-11-03", locale: "en" }));
+    for (const [name, r] of [["영어 결과", en], ["한국어 결과", ko], ["영어 궁합", match]] as const) {
+      expect(r.ok, `${name} 만들기 ${r.ok ? "" : errorText(r.error)}`).toBe(true);
+    }
+    if (!en.ok || !ko.ok || !match.ok) return;
+
+    expect(en.value.resultId, "영어 결과 id").not.toBe("");
+    expect(en.value.path, "영어 결과 path").toBe(`/en/result/${en.value.resultId}`);
+    expect(ko.value.path, "한국어 대조군 path").toBe(`/result/${ko.value.resultId}`);
+    expect(match.value.invitePath.startsWith("/en/invite/"), "invitePath").toBe(true);
+    expect(match.value.matchPath.startsWith("/en/match/"), "matchPath").toBe(true);
+
+    for (const [name, path] of [["결과", en.value.path], ["초대", match.value.invitePath], ["궁합", match.value.matchPath]] as const) {
+      const page = await renderOutcome(PROD_ORIGIN + path);
+      expect(page.state, `${name} 렌더 ${page.error}`).toBe("ok");
+      expect(pathMod.value.splitPublicPath(path, ENV_OPS)?.locale, `${name} splitPublicPath locale`).toBe("en");
+    }
+
+    expect(await htmlLangOfLayout("en"), "html lang").toBe("en");
+  }, 120_000);
+});
