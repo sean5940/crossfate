@@ -181,6 +181,15 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 - 이전 에픽 인수 시험(`test/acceptance`·`integration_test/acceptance` 에서 seo-geo-aeo 를 뺀 44파일): 199 통과·2 실패. 실패 둘은 `support-ux-copy`·`support-ux-registry` 로 base 에서 이미 실패하던 것과 같다(`impl/TASK-0a.md` 6.1). cut base 를 따로 체크아웃해 돌리는 것은 권한에 막혀 하지 못했다.
 - seo-geo-aeo 의 다른 실패(사이트맵·robots·llms·기록 검사기·공개 페이지 수 등)는 TASK-7·8·9 몫이라 이 task 가 다루지 않는다.
 
+### 6.2 오케스트레이터 후속 (2026-10-29)
+
+- 병합: `origin/epic/seo-geo-aeo` 를 병합했다(adca1a3). 에픽 브랜치의 인수 테스트가 테스트 계획 원문대로 고쳐져 들어왔다.
+- 원인: 6.1 에 적은 것과 같고 구현이 아니라 대역 저장소 쪽이다. 병합 뒤 TC-060 의 첫 실패는 `한국어 결과의 구매 진입점 수: expected 0 to be greater than or equal to 1` 이다. `r-seo` 의 입력이 `{ date: "1990-05-15" }` 뿐이라 성별이 없다. 결과 페이지는 `genderPickView` 가 `paywall` 이 되어야 결제 구획을 그리는데 성별이 없고 소유자 쿠키도 없으면 `none` 이라 구획이 없다. 한국어 결과 HTML 에서 `paywall`·`data-gender-pick`·`productId`·`pay=failed` 가 모두 0건임을 임시 탐침으로 확인했다(탐침 파일은 지움). 궁합 페이지는 성별과 무관해 결제 구획을 그린다.
+- 반증: 시험 쪽 대역을 임시로 `{ date: "1990-05-15", gender: "male" }` 로 바꿔 돌리면 TC-060 과 TC-061 이 모두 통과한다(바꾼 것은 되돌렸고 커밋하지 않았다). 선택자(`PAID_ENTRY_SITES`)와 구현은 맞다.
+- TC-059 도 6.1 과 같은 원인으로 실패한다(`결과 렌더 : expected 'not_found' to be 'ok'`). 대역 저장소 `saveReading` 이 아이디 `"saved"` 를 내지만 `getReading` 은 그 아이디를 모른다.
+- 고친 파일: 없음. 인수 테스트와 대역은 QA 소유라 손대지 않았다. 구현 쪽에서 맞출 길은 없다(성별 없는 결과에 결제 구획을 그리면 기존 한국어 화면이 바뀐다). 대역 `readingOf` 에 성별을 더하고 `saveReading`·`saveMatch` 가 낸 아이디를 `getReading`·`getMatch` 가 알도록 QA 가 고쳐야 한다.
+- 명령별 결과: TC-061 통과, TC-010(골든) 통과(전체 실행에서 실패 목록에 없음), TC-060·059 실패(위 원인). `vitest run --exclude '.worktrees/**' --exclude '**/node_modules/**'` 는 184파일 중 17파일 실패, 1745건 중 35건 실패 1710건 통과다. 실패 35건은 TC-059·060과 TASK-7·8·9 몫(사이트맵·robots·llms·기록 검사기 등) 및 base 에서 이미 실패하던 `support-ux-*` 둘이다. `corepack pnpm typecheck` 통과. `corepack pnpm --filter @crossfate/web lint` 오류 0 경고 2(기존 두 건).
+
 ## N. Notes
 
 - 커밋 메시지 초안(한국어. 끝의 Co-Authored-By 줄은 오케스트레이터 지침을 따릅니다):
