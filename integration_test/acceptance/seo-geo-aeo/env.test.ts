@@ -21,7 +21,7 @@ import { robotsAllows, robotsSitemaps } from "./support/robots";
 import { resolveSitemap, robotsText, sitemapXml } from "./support/serialize";
 import { GUIDE_FIXTURES, G_EN_ONLY, G_KO_ONLY, G_PAIR } from "./fixtures/guides";
 import { addDays, AFTER_WEEKS, BASELINE_WEEKS, METRIC_PAIRS, RECORDS_BASELINE, RECORDS_OK, firstCommitOf } from "./fixtures/records";
-import { SEED_INVITE_ID, SEED_MATCH_ID, SEED_PAID_RESULT_ID, SEED_RESULT_ID, recordPurchaseCalls, resetSeoStore, seoStoreModule } from "./fixtures/private-pages";
+import { SEED_INVITE_ID, SEED_MATCH_ID, SEED_RESULT_ID, recordPurchaseCalls, resetSeoStore, seoStoreModule } from "./fixtures/private-pages";
 import { countingPayment, paymentAdapterModule, recordedPurchases, resetPayment, storedPurchases } from "./fixtures/payment-stub";
 import copyFixtureConfig from "./fixtures/copy-fixture.config";
 import { COPY_FIXTURE_ARTICLES, withCopyFixtures } from "./fixtures/copy-fixture.articles";
@@ -437,24 +437,23 @@ describe("env: 운영 기록 픽스처", () => {
 describe("env: 비공개 페이지 시드와 결제 대역", () => {
   afterEach(resetPayment);
 
-  it("env: 시드 id 네 개는 조회되고 그 밖의 id 는 null 이다", async () => {
+  it("env: 시드 id 세 개는 조회되고 그 밖의 id 는 null 이다", async () => {
     resetSeoStore();
     const store = seoStoreModule.store();
 
     expect((await store.getReading(SEED_RESULT_ID))?.id).toBe(SEED_RESULT_ID);
     expect((await store.getReading(SEED_INVITE_ID))?.id).toBe(SEED_INVITE_ID);
     expect((await store.getMatch(SEED_MATCH_ID))?.a).toBe(SEED_RESULT_ID);
-    expect((await store.getReading(SEED_PAID_RESULT_ID))?.id).toBe(SEED_PAID_RESULT_ID);
     expect(await store.getReading("nope")).toBeNull();
     expect(await store.getMatch("nope")).toBeNull();
   });
 
-  it("env: 결제 확인된 구매는 r-paid 에만 있고 r-seo 에는 없다", async () => {
+  it("env: r-seo 와 m-seo 에는 결제 확인된 구매가 없다", async () => {
     resetSeoStore();
     const store = seoStoreModule.store();
 
-    expect((await store.findPurchase("luck-deep", SEED_PAID_RESULT_ID))?.settled).toBe(true);
     expect(await store.findPurchase("luck-deep", SEED_RESULT_ID)).toBeNull();
+    expect(await store.findPurchase("match-deep", SEED_MATCH_ID)).toBeNull();
   });
 
   it("env: 결제 대역은 요청 값 생성 0회·새 구매 기록 0건으로 시작하고 prepare 를 부르면 1회가 된다", async () => {
@@ -463,7 +462,7 @@ describe("env: 비공개 페이지 시드와 결제 대역", () => {
 
     expect(paymentAdapterModule.paymentAdapter().prepareCalls()).toBe(0);
     expect(recordedPurchases()).toBe(0);
-    expect(await storedPurchases()).toBe(1);
+    expect(await storedPurchases()).toBe(0);
 
     await paymentAdapterModule.paymentAdapter().prepare();
     await seoStoreModule.store().recordPurchase("luck-deep", SEED_RESULT_ID, null, false);

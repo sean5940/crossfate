@@ -189,7 +189,7 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
 | 1 | V1 충족 · static(TC 글자 없음, 이 batch 는 TC 를 안 건드림) / V5 범위 안(허용 경로 파일만) · `env.test.ts` 57개 통과 | skip: 시험 지원 모듈만 바꿨고 공용 운영 심볼 변경 없음(caller 조회 불필요) | 해당 없음(지원 모듈 batch, TC 단언 변경 없음) | 테스트: integration_test/acceptance/seo-geo-aeo/env.test.ts ← V1·V4 — 케이스 6개(env 지원 모듈 확인: 개수 1·slug 동일성 2·경로 비교 3)<br>테스트 이름: 제목 6개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 6개 = 케이스 6개, 모두 V·결함 종류 대응<br>주석 문체: 직역·의인화·자리 0건 |
-| 2 | | | | |
+| 2 | V1 충족 · static: 두 디렉토리에서 `r-paid`·`SEED_PAID` 0건(Grep) / V5 범위 안 · `env.test.ts` 57개 통과 | skip: 시험 픽스처만 바꿨고 운영 심볼 변경 없음 | 해당 없음(픽스처 batch, TC 단언 변경 없음) | 테스트: integration_test/acceptance/seo-geo-aeo/env.test.ts ← V1 — 기존 env 케이스 3개를 r-paid 없는 시드에 맞게 고침(시드 id 조회·구매 없음·결제 대역 시작값 0)<br>테스트 이름: 제목 3개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 3개 = 케이스 3개, 모두 V 대응<br>주석 문체: 직역·의인화·자리 0건 |
 | 3 | | | | |
 | 4 | | | | |
 | 5 | | | | |

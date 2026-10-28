@@ -3,7 +3,7 @@
  *
  * `countingPayment()` 는 `paymentAdapter()` 를 대신하는 객체를 만든다. `prepare` 는 고정 값을 내고 부른 횟수를 센다.
  * `recordedPurchases()` 는 비공개 페이지 대역 저장소의 `recordPurchase` 호출 수이고
- * `storedPurchases()` 는 그 저장소에 들어 있는 구매 기록 수다(시드 `r-paid` 하나로 시작한다).
+ * `storedPurchases()` 는 그 저장소에 들어 있는 구매 기록 수다(시드는 비어 있어 0 으로 시작한다).
  * 결제 취소 대역은 open-to-unlock 의 `countingCanceller` 를 그대로 다시 내보낸다.
  *
  * vi.mock 은 호이스팅 때문에 지원 모듈에서 대신 걸 수 없다. 이 값을 쓰는 시험 파일이 머리에 아래 줄을 복사한다.

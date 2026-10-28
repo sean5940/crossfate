@@ -1,9 +1,9 @@
 /**
- * 비공개 페이지(결과 `r-seo`·`r-paid`, 궁합 `m-seo`, 초대 `i-seo`)를 담은 시험 대역 저장소다.
+ * 비공개 페이지(결과 `r-seo`, 궁합 `m-seo`, 초대 `i-seo`)를 담은 시험 대역 저장소다.
  *
  * open-to-unlock 의 `libDbModule` 은 어떤 id 에도 답해서 시드를 구분하지 못해 쓰지 않는다.
- * 이 저장소는 시드 네 건 말고는 null 을 낸다. 구매 조회는 open-to-unlock `store-holder` 의 `useStore` 로 넣은
- * 저장소를 거친다. `r-paid` 만 결제 확인된 luck-deep 기록이 있고 `r-seo` 에는 구매가 없다.
+ * 이 저장소는 시드 id 말고는 null 을 낸다. 구매 조회는 open-to-unlock `store-holder` 의 `useStore` 로 넣은
+ * 저장소를 거친다. 구매 기록은 비어 있어 결과 `r-seo`·궁합 `m-seo` 는 결제 확인된 구매가 없는 대상이다.
  * `recordPurchase` 는 저장하지 않고 부른 횟수만 센다(`recordPurchaseCalls`).
  *
  * vi.mock 은 호이스팅 때문에 지원 모듈에서 대신 걸 수 없다. 이 값을 쓰는 시험 파일이 머리에 아래 줄을 복사한다.
@@ -25,10 +25,8 @@ export const SEED_RESULT_ID = "r-seo";
 export const SEED_RESULT_B_ID = "r-seo-b";
 export const SEED_MATCH_ID = "m-seo";
 export const SEED_INVITE_ID = "i-seo";
-export const SEED_PAID_RESULT_ID = "r-paid";
 
 const SAVED_AT = "2026-11-02T01:00:00.000Z";
-const CONFIRMED_AT = new Date("2026-11-02T02:00:00+09:00");
 
 const readingOf = (id: string): StoredReading => ({
   id,
@@ -36,20 +34,7 @@ const readingOf = (id: string): StoredReading => ({
   createdAt: SAVED_AT,
 });
 
-const READING_IDS: readonly string[] = [SEED_RESULT_ID, SEED_RESULT_B_ID, SEED_INVITE_ID, SEED_PAID_RESULT_ID];
-
-const paidRecord: PurchaseRecord = {
-  id: "p-paid",
-  product: "luck-deep",
-  subjectId: SEED_PAID_RESULT_ID,
-  amount: 3900,
-  paymentKey: "pay-seed",
-  paymentConfirmedAt: CONFIRMED_AT,
-  openedAt: null,
-  refundedAt: null,
-  refundInquiryAt: null,
-  refundClaimedAt: null,
-};
+const READING_IDS: readonly string[] = [SEED_RESULT_ID, SEED_RESULT_B_ID, SEED_INVITE_ID];
 
 function legacyPurchase(record: PurchaseRecord): Purchase {
   return {
@@ -70,7 +55,7 @@ let recordCalls = 0;
 let current: Store = buildStore();
 
 function buildStore(): Store {
-  const purchases = createMemoryPurchaseStore([paidRecord]);
+  const purchases = createMemoryPurchaseStore([]);
   useStore(purchases);
   recordCalls = 0;
   return {
