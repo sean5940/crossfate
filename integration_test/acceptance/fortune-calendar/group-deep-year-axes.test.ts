@@ -28,7 +28,7 @@ afterEach(resetFortuneCalendar);
 const G = GROUP_IDS.G;
 const VIEWER = GROUP_RESULTS.B.resultId;
 
-const partyOf = (key: GroupMemberKey): GroupPartyInput => ({ person: groupPerson(key), subAxes: subAxisValuesOf(GROUP_RESULTS[key].axes) });
+const partyOf = (key: GroupMemberKey): GroupPartyInput => ({ person: groupPerson(key), subAxes: subAxisValuesOf(GROUP_RESULTS[key].subAxisRaw) });
 const peerOf = (key: GroupMemberKey) => ({ ...partyOf(key), memberNo: GROUP_PEER_NO[key] });
 
 it("TC-fortune-calendar-081 그룹 상세의 축별 점수·풀이는 해가 바뀌어도 같고 같이 일하는 요령은 그해 값이다", async () => {
