@@ -7,8 +7,9 @@ import type { Locale } from "@crossfate/narrate";
  * 깨지지 않게 next.config 의 rewrite 가 안쪽에서 /ko 아래로 돌려 준다.
  * 다른 언어는 /en/result/... 처럼 접두어를 붙인다.
  *
- * 번역을 검수하기 전까지는 enabled 를 끈다. 꺼진 언어 주소는 rewrite 에서
- * 빠지지 않아 /ko 아래로 넘어가고, 거기서 찾을 페이지가 없어 404 가 된다.
+ * 어느 언어를 켤지는 환경값이 정한다(아래 enabledLocales). 번역을 검수하기 전까지는
+ * 켜지 않는다. 꺼진 언어 주소는 rewrite 에서 빠지지 않아 /ko 아래로 넘어가고
+ * 거기서 찾을 페이지가 없어 404 가 된다.
  *
  * next.config 가 이 파일을 읽는다. 런타임 import 를 두지 않는다(타입만).
  */
@@ -18,38 +19,22 @@ interface LocaleSetting {
   /** html lang 과 hreflang 에 쓰는 BCP 47 태그. */
   lang: string;
   dir: "ltr" | "rtl";
-  enabled: boolean;
 }
 
 export const LOCALE_SETTINGS: Record<Locale, LocaleSetting> = {
-  ko: { lang: "ko", dir: "ltr", enabled: true },
-  en: { lang: "en", dir: "ltr", enabled: false },
-  ja: { lang: "ja", dir: "ltr", enabled: false },
-  "zh-hant": { lang: "zh-Hant", dir: "ltr", enabled: false },
-  "zh-hans": { lang: "zh-Hans", dir: "ltr", enabled: false },
-  th: { lang: "th", dir: "ltr", enabled: false },
-  vi: { lang: "vi", dir: "ltr", enabled: false },
-  id: { lang: "id", dir: "ltr", enabled: false },
-  ar: { lang: "ar", dir: "rtl", enabled: false },
+  ko: { lang: "ko", dir: "ltr" },
+  en: { lang: "en", dir: "ltr" },
+  ja: { lang: "ja", dir: "ltr" },
+  "zh-hant": { lang: "zh-Hant", dir: "ltr" },
+  "zh-hans": { lang: "zh-Hans", dir: "ltr" },
+  th: { lang: "th", dir: "ltr" },
+  vi: { lang: "vi", dir: "ltr" },
+  id: { lang: "id", dir: "ltr" },
+  ar: { lang: "ar", dir: "rtl" },
 };
 
-/**
- * 검수용 미리보기. 빌드할 때 `NEXT_PUBLIC_PREVIEW_LOCALES=en,ja`(또는 `all`)를 주면
- * 꺼 둔 언어도 켠 것처럼 동작한다. 원어민 검토자에게 버전 미리보기 주소로 보여
- * 줄 때 쓴다. 운영 배포에서는 주지 않는다. 빌드 때 코드에 박힌다.
- */
-const PREVIEW = (process.env.NEXT_PUBLIC_PREVIEW_LOCALES ?? "")
-  .split(",")
-  .map((s) => s.trim())
-  .filter(Boolean);
-
-export const ENABLED_LOCALES = (Object.keys(LOCALE_SETTINGS) as Locale[]).filter(
-  (l) => LOCALE_SETTINGS[l].enabled || PREVIEW.includes("all") || PREVIEW.includes(l),
-);
-
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- TASK-0a 스텁. env 는 TASK-1 이 쓴다
 export function isEnabledLocale(value: string, env?: Readonly<Record<string, string | undefined>>): value is Locale {
-  return (ENABLED_LOCALES as string[]).includes(value);
+  return (enabledLocales(env) as readonly string[]).includes(value);
 }
 
 /** 언어에 맞는 주소. 한국어는 접두어를 붙이지 않는다. */
@@ -71,7 +56,7 @@ export function localePath(locale: Locale, path: string): string {
  * 받아 줘서 드러나지 않았다.
  */
 export function defaultLocaleRewrites() {
-  const keep = [...ENABLED_LOCALES, "_next", "api", "favicon\\.ico"].join("|");
+  const keep = [...enabledLocales(), "_next", "api", "favicon\\.ico"].join("|");
   const first = `(?!(?:${keep})(?:/|$))[^/]+`;
   return [
     { source: "/", destination: `/${DEFAULT_LOCALE}` },

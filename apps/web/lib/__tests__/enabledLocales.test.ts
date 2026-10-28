@@ -6,8 +6,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   EnabledLocalesError,
   SUPPORTED_LOCALES,
+  defaultLocaleRewrites,
   enabledLocales,
   enabledLocalesBuildEnv,
+  isEnabledLocale,
   localePath,
   parseEnabledLocales,
 } from "../../i18n/config";
@@ -48,6 +50,42 @@ describe("켜진 언어 읽기", () => {
     expect(enabledLocales()).toEqual(["ko", "en"]);
     vi.stubEnv("ENABLED_LOCALES", "ko,ja");
     expect(enabledLocales()).toEqual(["ko", "ja"]);
+  });
+});
+
+/** rewrite 규칙의 첫 칸 정규식으로 접두어 없는 한국어 경로로 돌려지는 주소인지 본다. */
+function rewritten(path: string): boolean {
+  const rule = defaultLocaleRewrites()[1]!;
+  const first = rule.source.match(/^\/:first\((.*)\)\/:rest\*$/)![1]!;
+  return new RegExp(`^/(${first})(?:/.*)?$`).test(path);
+}
+
+describe("켜진 언어 판정은 호출할 때마다 환경값을 읽는다", () => {
+  it("환경값을 바꾸면 isEnabledLocale 결과도 바로 바뀐다", () => {
+    vi.stubEnv("ENABLED_LOCALES", "ko,en");
+    expect(isEnabledLocale("en")).toBe(true);
+    expect(isEnabledLocale("ja")).toBe(false);
+    vi.stubEnv("ENABLED_LOCALES", "ko,ja");
+    expect(isEnabledLocale("en")).toBe(false);
+    expect(isEnabledLocale("ja")).toBe(true);
+  });
+
+  it("env 를 넘기면 isEnabledLocale 은 process.env 가 아니라 그 객체를 따른다", () => {
+    vi.stubEnv("ENABLED_LOCALES", "ko,ja");
+    expect(isEnabledLocale("en", { ENABLED_LOCALES: "ko,en" })).toBe(true);
+    expect(isEnabledLocale("ja", { ENABLED_LOCALES: "ko,en" })).toBe(false);
+  });
+
+  it("환경값에 en 이 있으면 /en 주소는 한국어로 돌리지 않고 /ja 주소는 돌린다", () => {
+    vi.stubEnv("ENABLED_LOCALES", "ko,en");
+    expect(rewritten("/en/birth")).toBe(false);
+    expect(rewritten("/ja/birth")).toBe(true);
+  });
+
+  it("환경값이 없으면 /en 주소도 한국어 경로로 돌려 404 가 되게 한다", () => {
+    vi.stubEnv("ENABLED_LOCALES", "");
+    expect(rewritten("/en/birth")).toBe(true);
+    expect(rewritten("/ko/birth")).toBe(false);
   });
 });
 
