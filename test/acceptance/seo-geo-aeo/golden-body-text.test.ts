@@ -90,9 +90,10 @@ describe("본문 텍스트 골든", () => {
     expect(goldenFiles.size, "골든 파일 수(이름이 겹치지 않는다)").toBe(rendered);
 
     // 실행 전에 있던 골든 파일 이름이 렌더한 페이지에서 계산한 이름과 같다. 옛 이름이나 남는 파일이 있으면 어긋난다.
-    // `-u` 로 처음 만드는 실행은 파일이 실행 뒤에 쓰인다. 실행 전 목록이 비어 있으면 견주지 않는다.
+    // `-u` 로 만드는 실행은 파일이 실행 뒤에 쓰이므로 그때만 견주지 않는다. 골든이 통째로 없을 때도 `-u` 가 아니면 실패한다.
     const computed = [...goldenFiles].map((file) => file.slice(goldenPath("body-text").length + 1)).sort();
-    if (listedBefore.length > 0) expect(listedBefore, "골든 디렉토리의 파일 이름").toEqual(computed);
+    const updating = expect.getState().snapshotState["_updateSnapshot"] === "all";
+    if (!updating) expect(listedBefore, "골든 디렉토리의 파일 이름").toEqual(computed);
     // 84쪽을 한 번에 렌더한다. 구현이 페이지를 무겁게 만들어도 기본 5초에 걸려 끊기지 않게 넉넉히 둔다.
   }, 60_000);
 });
