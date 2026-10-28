@@ -8,7 +8,7 @@ import { JSDOM } from "jsdom";
 import { vi } from "vitest";
 
 import { absoluteModulePath } from "../../open-to-unlock/support/page-env";
-import { LAYOUT_MODULE, pageCall } from "./page-call";
+import { LAYOUT_MODULE, pageCall, renderUrl } from "./page-call";
 
 export type Attempt<T> = { ok: true; value: T; error: null } | { ok: false; value: null; error: unknown };
 
@@ -171,6 +171,34 @@ export function textsOf(html: string, selector: string): string[] {
   const texts = [...dom.window.document.querySelectorAll(selector)].map((node) => (node.textContent ?? "").trim());
   dom.window.close();
   return texts;
+}
+
+export interface RenderOutcome {
+  /** ok: 렌더 성공, not_found: 404, error: 그 밖의 예외 */
+  state: "ok" | "not_found" | "error";
+  html: string;
+  error: string;
+}
+
+/** 주소를 렌더해 성공·404·예외를 값으로 낸다. 호출 쪽이 `state` 로 단언하면 예외도 assertion 실패가 된다. */
+export async function renderOutcome(url: string): Promise<RenderOutcome> {
+  const page = await attempt(() => renderUrl(url));
+  if (!page.ok) return { state: "error", html: "", error: errorText(page.error) };
+  if (page.value.html === null) return { state: "not_found", html: "", error: "" };
+  return { state: "ok", html: page.value.html, error: "" };
+}
+
+/** 사이트맵 항목의 주소 목록이다. 호출에 실패하면 빈 배열이다. */
+export async function sitemapLocs(): Promise<string[]> {
+  const entries = await attempt(async () => (await import("@/app/sitemap")).default() as { url: string }[]);
+  return entries.ok ? entries.value.map((e) => e.url) : [];
+}
+
+/** llms.txt 응답 본문이다. 호출에 실패하거나 200 이 아니면 빈 문자열이다. */
+export async function llmsBody(): Promise<string> {
+  const res = await attempt(async () => (await import("@/app/llms.txt/route")).GET());
+  if (!res.ok || res.value.status !== 200) return "";
+  return res.value.text();
 }
 
 /** 블록의 `@type` 문자열이다. 없으면 빈 문자열이다. */
