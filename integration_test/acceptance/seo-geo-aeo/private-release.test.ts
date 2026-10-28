@@ -7,15 +7,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { getGuideArticles } from "@/server/guides/guide-source";
 
-import { ENV_KO, ENV_OPS, PROD_ORIGIN, ROBOTS_UAS, TYPE_SLUGS } from "./support/constants";
+import { ENV_KO, ENV_OPS, PROD_ORIGIN, ROBOTS_UAS } from "./support/constants";
 import { collectJsonLd } from "./support/json-ld";
 import { renderLocaleLayout, renderUrl } from "./support/page-call";
+import { pathOf, privateLike } from "./support/paths";
 import { resetRequestHost, setRequestHost } from "./support/request-host";
 import { robotsAllows } from "./support/robots";
 import { resolveSitemap, robotsText } from "./support/serialize";
-import { attempt, blocksIndex, errorText, locsOf, metadataOf, stubEnvs } from "./support/tc-helpers";
+import { attempt, blocksIndex, errorText, locsOf, mdLinks, metadataOf, stubEnvs } from "./support/tc-helpers";
 import { SEED_INVITE_ID, SEED_MATCH_ID, SEED_RESULT_ID, resetSeoStore } from "./fixtures/private-pages";
-import { pp } from "./support/public-urls";
+import { expectedPublicUrls, pp } from "./support/public-urls";
 
 const released = vi.hoisted(() => ({ value: true }));
 
@@ -73,15 +74,21 @@ describe("비공개 페이지", () => {
     const robots = await attempt(async () => (await import("@/app/robots")).default());
     expect(robots.ok, robots.ok ? "" : errorText(robots.error)).toBe(true);
     const text = robotsText(robots.ok ? robots.value : {});
-    const privatePaths = targets.map((u) => new URL(u).pathname);
+    const privatePaths = targets.map(pathOf);
     const open = ROBOTS_UAS.flatMap((ua) => privatePaths.filter((p) => robotsAllows(text, ua, p)).map((p) => `${ua} ${p}`));
     expect(open, "허용으로 판정된 (user-agent, 비공개 경로)").toEqual([]);
 
     const pub = await attempt(() => import("@/server/seo/public-pages"));
     expect(pub.ok, pub.ok ? "" : errorText(pub.error)).toBe(true);
-    const isPrivatePath = pub.ok ? pub.value.isPrivatePath : () => false;
-    expect(privatePaths.map((p) => isPrivatePath(p)), "비공개 여섯 경로").toEqual(Array(6).fill(true));
-    expect([`/type/${TYPE_SLUGS.ko[0]}`, `/en/type/${TYPE_SLUGS.en[0]}`].map((p) => isPrivatePath(p)), "유형 두 경로").toEqual([false, false]);
+    const publicPaths = expectedPublicUrls().map(pathOf);
+    const judged = await attempt(() =>
+      [...privatePaths, ...publicPaths].map((p) => ({ p, impl: pub.ok ? pub.value.isPrivatePath(p) : null, own: privateLike(p) })),
+    );
+    expect(judged.ok, `isPrivatePath 호출 ${judged.ok ? "" : errorText(judged.error)}`).toBe(true);
+    const rows = judged.ok ? judged.value : [];
+    expect(rows.filter((r) => r.impl !== r.own).map((r) => r.p), "isPrivatePath 와 privateLike 가 다른 경로").toEqual([]);
+    expect(privatePaths.map(privateLike), "비공개 여섯 경로").toEqual(Array(6).fill(true));
+    expect(publicPaths.filter(privateLike), "공개 경로 가운데 비공개로 판정된 것").toEqual([]);
 
     const sitemap = await attempt(async () => (await import("@/app/sitemap")).default());
     expect(sitemap.ok, sitemap.ok ? "" : errorText(sitemap.error)).toBe(true);
@@ -91,8 +98,9 @@ describe("비공개 페이지", () => {
     expect(llms.ok, llms.ok ? "" : errorText(llms.error)).toBe(true);
     const llmsText = llms.ok ? llms.value : "";
     expect(llmsText.length, "llms.txt 길이").toBeGreaterThan(0);
+    const bodyPaths = [...locsOf(xml), ...mdLinks(llmsText).map((l) => l.url)].map(pathOf);
+    expect(bodyPaths.filter(privateLike), "사이트맵과 llms.txt 의 비공개 경로").toEqual([]);
     for (const body of [xml, llmsText]) {
-      expect(/\/(result|match|invite)\//.test(body)).toBe(false);
       for (const id of [SEED_RESULT_ID, SEED_MATCH_ID, SEED_INVITE_ID]) expect(body.includes(id), id).toBe(false);
     }
   });
