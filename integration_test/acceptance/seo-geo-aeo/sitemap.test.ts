@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { getGuideArticles } from "@/server/guides/guide-source";
 
-import { ENV_OPS, OFF_LOCALES, OTHER_ORIGIN, PROD_ORIGIN, TYPE_SLUGS } from "./support/constants";
+import { ENV_OPS, N_CMP, N_SYS, OFF_LOCALES, OTHER_ORIGIN, PROD_ORIGIN } from "./support/constants";
 import { pageCall, renderLocaleLayout, renderUrl } from "./support/page-call";
 import { pathOf, privateLike, restOf, underPath } from "./support/paths";
 import { expectedCount, expectedPublicUrls, pp } from "./support/public-urls";
@@ -58,7 +58,9 @@ describe("사이트맵", () => {
     const articles = getGuideArticles();
     const expected = expectedPublicUrls();
     const restPaths = expected.map((u) => restOf(pathOf(u)));
-    expect(restPaths.filter((p) => underPath(p, "/type")), "기대 집합의 유형 항목").toHaveLength(2 * TYPE_SLUGS.ko.length);
+    expect(restPaths.filter((p) => underPath(p, "/type") && p !== "/type"), "기대 집합의 유형 항목").toHaveLength(2 * 32);
+    expect(restPaths.filter((p) => underPath(p, "/system") && p !== "/system"), "기대 집합의 체계 해설 항목").toHaveLength(2 * N_SYS);
+    expect(restPaths.filter((p) => underPath(p, "/compare") && p !== "/compare"), "기대 집합의 비교 항목").toHaveLength(2 * N_CMP);
     expect(restPaths.filter((p) => p.startsWith("/guides/")), "기대 집합의 해설 글 항목").toHaveLength(articles.length);
     expect(restPaths.filter((p) => p === "/guides"), "기대 집합의 목록 항목").toHaveLength(2);
 
@@ -84,6 +86,7 @@ describe("사이트맵", () => {
     expect(new Set(locs).size, "겹치는 loc").toBe(locs.length);
     expect(locs.every((loc) => loc.startsWith(`${PROD_ORIGIN}/`))).toBe(true);
     expect(locs.some((loc) => loc.includes("?"))).toBe(false);
+    expect(locs, "url 수").toHaveLength(expectedCount("ko") + expectedCount("en"));
     expect(locs).toContain(`${PROD_ORIGIN}/`);
     expect(locs).toContain(`${PROD_ORIGIN}/en`);
 

@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { getGuideArticles } from "@/server/guides/guide-source";
 
-import { ENV_KO, ENV_OPS, PROD_ORIGIN, ROBOTS_UAS } from "./support/constants";
+import { ENV_KO, ENV_OPS, PROD_ORIGIN, ROBOTS_UAS, TYPE_SLUGS } from "./support/constants";
 import { collectJsonLd } from "./support/json-ld";
 import { renderLocaleLayout, renderUrl } from "./support/page-call";
 import { pathOf, privateLike } from "./support/paths";
@@ -87,6 +87,15 @@ describe("비공개 페이지", () => {
     expect(judged.ok, `isPrivatePath 호출 ${judged.ok ? "" : errorText(judged.error)}`).toBe(true);
     const rows = judged.ok ? judged.value : [];
     expect(rows.filter((r) => r.impl !== r.own).map((r) => r.p), "isPrivatePath 와 privateLike 가 다른 경로").toEqual([]);
+    const publicFour = [
+      pp("ko", `/type/${TYPE_SLUGS.ko[0]}`),
+      pp("en", `/type/${TYPE_SLUGS.en[0]}`),
+      pp("ko", `/guides/${getGuideArticles().find((a) => a.lang === "ko")?.slug}`),
+      pp("en", `/guides/${getGuideArticles().find((a) => a.lang === "en")?.slug}`),
+    ];
+    // 원문: isPrivatePath 는 비공개 여섯 경로에 참, 두 유형 경로와 첫 ko·en 글 경로에 거짓이다.
+    expect(rows.filter((r) => privatePaths.includes(r.p)).map((r) => r.impl), "isPrivatePath 비공개 여섯 경로").toEqual(Array(6).fill(true));
+    expect(publicFour.map((p) => rows.find((r) => r.p === p)?.impl), "isPrivatePath 유형 두 경로와 첫 글 두 경로").toEqual([false, false, false, false]);
     expect(privatePaths.map(privateLike), "비공개 여섯 경로").toEqual(Array(6).fill(true));
     expect(publicPaths.filter(privateLike), "공개 경로 가운데 비공개로 판정된 것").toEqual([]);
 
