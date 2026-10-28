@@ -1,9 +1,9 @@
 /**
- * 골든 파일 읽기·쓰기와 본문 텍스트 정규화.
- * 환경값 `UPDATE_GOLDEN=1` 일 때만 쓴다. 그 밖에는 비교만 한다.
+ * 골든 파일 경로와 본문 텍스트 정규화.
+ * 골든을 쓰고 견주는 일은 vitest 의 `toMatchFileSnapshot` 이 한다.
+ * 만들 때는 시험 명령에 `-u` 를 붙인다. 그 밖에는 견주기만 하며 파일이 없으면 견주기가 실패한다.
  */
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -19,26 +19,10 @@ export function goldenPath(relative: string): string {
   return resolve(GOLDEN_ROOT, relative);
 }
 
-export function goldenExists(relative: string): boolean {
-  return existsSync(goldenPath(relative));
-}
-
-/** 골든 글을 읽는다. 파일이 없으면 null 이다. */
-export function readGolden(relative: string): string | null {
-  return goldenExists(relative) ? readFileSync(goldenPath(relative), "utf8") : null;
-}
-
-export function isUpdatingGolden(): boolean {
-  return process.env.UPDATE_GOLDEN === "1";
-}
-
-/** `UPDATE_GOLDEN=1` 일 때만 파일을 쓴다. 썼으면 참이다. */
-export function writeGolden(relative: string, content: string): boolean {
-  if (!isUpdatingGolden()) return false;
-  const path = goldenPath(relative);
-  mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, content, "utf8");
-  return true;
+/** 주소 경로로 골든 파일 이름을 결정적으로 만든다. `/type/a` 는 `type__a` 가 된다. */
+export function pageName(pathname: string): string {
+  const parts = pathname.split("/").filter((s) => s !== "");
+  return parts.length === 0 ? "home" : parts.join("__");
 }
 
 /** HTML 에서 script 를 모두 뺀 `body` 텍스트를 공백 하나로 다듬어 낸다. */
