@@ -121,7 +121,7 @@ batch 2 는 batch 1 의 값을 쓰는 순서다. 결함 종류 다섯(경계값�
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
 | 1 | V2(unit) 충족 · integration_test/acceptance/fortune-calendar/support-groups.test.ts 13건 green(변경 전 10건). V3 batch 1 몫 충족(static): b17-group-env.ts·group-deep-year-axes.test.ts 의 바뀐 줄은 `.axes` → `.subAxisRaw` 한 줄씩이고 기대값 숫자 변경 0. group-deep-year-axes.test.ts 는 변경 전후 같은 사유로 red(TC-fortune-calendar-081, 그룹 저장소 스텁의 assertion, 수집·import 오류 0) | skip: worktree MCP 차단 | 미실행 — 새 칸 `subAxisRaw` 를 되돌리면 원값 단언 세 건이 undefined 읽기로 실패하는 것이 자명해 되돌려 돌리지 않았다 | 테스트: integration_test/acceptance/fortune-calendar/support-groups.test.ts ← V2 — 추가 3개·수정 3개 / 경계값 1·단위 변환 1·판정 순서 0·null 빈값 0·화면 동작 0 (원값 표 대조 1건은 도우미 입력 표 확인)<br>테스트 이름: 제목 13개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 6개 = 케이스 6개, 모두 V·결함 종류 대응 (표 대조는 종류 없는 픽스처 확인이라 합계 불일치)<br>주석 문체: 직역·의인화·자리 0건 |
-| 2 | | | | |
+| 2 | V1 일부(integration): work-axis-scores.test.ts 9건 모두 AssertionError 로 실패(수집·import 오류 0, 첫 실패 줄이 새 심볼 존재 단언 `subAxisPercent 가 함수로 있음`). 전체 CIC-0002 실행은 batch 3 몫. V2 앞 rg(static) 는 네 심볼이 파일에 모두 있어 충족, 뒤 rg 는 batch 3 몫. 0~100 시험값 80·81·10·10·11 과 기대값 81·10 제거 | skip: worktree MCP 차단, 시험 파일만 바꿨고 운영 export 변경 없음 | 미실행 — QA task 라 운영 코드가 없고 스텁 위 red 자체가 판별 결과(새 심볼 존재 단언 실패) | 테스트: integration_test/acceptance/fortune-calendar/work-axis-scores.test.ts ← V1, V2 — 케이스 9개 / 경계값 3·단위 변환 2·판정 순서 0·null 빈값 1·화면 동작 0 (축 이름 겹침 확인 1·점수 대칭 1은 종류 없는 TC 관측 결과 확인이라 합계 불일치)<br>테스트 이름: 제목 9개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 9개 = 케이스 9개, 원문 관측 결과 하나씩에 대응(원래 한 it 이 여럿을 보던 것을 나눔)<br>주석 문체: 직역·의인화·자리 0건 |
 | 3 | | | | |
 
 ## N. Notes
