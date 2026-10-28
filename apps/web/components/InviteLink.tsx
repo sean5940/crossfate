@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { useI18n } from "@/i18n/client";
-import { localePath } from "@/i18n/config";
+import { publicPath } from "@/i18n/public-path";
 
 /** 초대 링크를 복사해 상대에게 보낸다. */
 export function InviteLink({ readingId }: { readingId: string }) {
@@ -15,7 +15,7 @@ export function InviteLink({ readingId }: { readingId: string }) {
   const url =
     typeof window === "undefined"
       ? ""
-      : `${window.location.origin}${localePath(locale, `/invite/${readingId}`)}`;
+      : `${window.location.origin}${publicPath(locale, `/invite/${readingId}`)}`;
 
   async function copy() {
     try {
