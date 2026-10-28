@@ -168,7 +168,11 @@ export function createD1GroupStore(db: D1Database): GroupStore {
       }
 
       const member = await findMemberByRequest(input.groupId, input.requestId);
-      if (inserted === 0 || member === null) return { result: "full" };
+      if (inserted === 0 || member === null) {
+        // 앞의 확인과 batch 사이에 마지막 멤버가 나가 그룹이 지워졌으면 다른 구현처럼 no_group 이다
+        if ((await findGroup(input.groupId)) === null) return { result: "no_group" };
+        return { result: "full" };
+      }
       return { result: "added", member };
     },
     leaveGroup: (groupId, resultId, panels) => leaveInBatch(db, groupId, resultId, panels),
