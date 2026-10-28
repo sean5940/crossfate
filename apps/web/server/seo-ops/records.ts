@@ -1,5 +1,5 @@
 // TASK-0a 스텁, 몸체는 TASK-8 이 채운다. 칸 이름은 ADR-0011 6절 재승인 원문(웨이브 2)을 따른다.
-import { addDays, baselineWeeks, earliestIndexingDeploy, isIsoDate, weeklyAverage } from "./measurement.ts";
+import { addDays, afterWeeks, baselineWeeks, earliestIndexingDeploy, isIsoDate, judge, judgeEnglish, weeklyAverage } from "./measurement.ts";
 import type { IsoDate, Judgment } from "./measurement.ts";
 
 /** 절 제목마다 표 머리 행의 열 이름이다. 파서가 이 이름으로 칸을 찾고, 기록 양식 머리도 이 글자와 같아야 한다. */
@@ -447,6 +447,23 @@ function checkPhaseAverages(records: SeoRecords, phase: WeeklyValueRow["phase"],
   return out;
 }
 
+/**
+ * 기준 네 주를 세는 기준점이다. 두 검색 도구 소유 확인이 모두 끝난 날(늦은 verified_on)이다.
+ * 소유 확인 기록이 없거나 깨졌으면 AC-025 가 따로 내므로 null 을 주어 주 계산을 건너뛰게 한다.
+ */
+function baselineAnchor(records: SeoRecords): IsoDate | null {
+  const verified = TOOL_NAMES.map((tool) => records.tools.find((t) => t.tool === tool)?.verifiedOn ?? "");
+  return verified.every(isIsoDate) ? verified.reduce((x, y) => (x > y ? x : y)) : null;
+}
+
+/** 조건에 맞는 배포 가운데 가장 이른 날짜다. */
+function earliestDeployDate(records: SeoRecords, pick: (deploy: DeployRow) => boolean): IsoDate | null {
+  const dates = records.deploys.filter(pick).map(deployDate).filter((d): d is IsoDate => d !== null);
+  return dates.length > 0 ? dates.reduce((x, y) => (x < y ? x : y)) : null;
+}
+
+const sameWeeks = (got: readonly string[], want: readonly string[]) => got.length === want.length && [...got].sort().join() === [...want].sort().join();
+
 /** AC-026: 배포 A·B 날짜와 기준값 네 주 */
 function checkBaseline(records: SeoRecords, a: IsoDate | null, b: IsoDate | null): RecordProblem[] {
   const ac = "AC-seo-geo-aeo-026";
@@ -455,11 +472,8 @@ function checkBaseline(records: SeoRecords, a: IsoDate | null, b: IsoDate | null
     if (deployDate(d) === null) out.push(issue("ops-log.md", ac, `배포 ${d.name} 의 finished_at ${d.finishedAt} 이 2026-11-02T15:00:00+09:00 꼴이 아니다`));
   }
   if (!records.deploys.some((d) => d.name === "A")) out.push(issue("ops-log.md", ac, "배포 A 행이 없다"));
-  // 기준 네 주는 두 검색 도구 소유 확인이 모두 끝난 날(늦은 verified_on) 이후 첫 월요일부터 센다.
-  // 소유 확인 기록이 없거나 깨졌으면 AC-025 가 따로 내므로 여기서는 주 계산을 건너뛴다.
-  const verified = TOOL_NAMES.map((tool) => records.tools.find((t) => t.tool === tool)?.verifiedOn ?? "");
-  if (a === null || !verified.every(isIsoDate)) return out;
-  const anchor = verified.reduce((x, y) => (x > y ? x : y));
+  const anchor = baselineAnchor(records);
+  if (a === null || anchor === null) return out;
   const weeks = baselineWeeks(anchor);
   const earliestB = earliestIndexingDeploy(anchor);
   if (b && b < earliestB) out.push(issue("ops-log.md", ac, `배포 B ${b} 는 기준 넷째 주 다음 월요일 ${earliestB} 이후여야 한다`));
@@ -479,6 +493,124 @@ function checkSitemapSubmission(records: SeoRecords, b: IsoDate | null): RecordP
   return out;
 }
 
+const ENGINES = ["chatgpt", "perplexity"] as const;
+
+/** AC-027: AI 인용 기록 */
+function checkAiCitations(records: SeoRecords, stage: "baseline" | "deployed" | "judged", baseline: readonly IsoDate[] | null, after: readonly IsoDate[] | null): RecordProblem[] {
+  const out: RecordProblem[] = [];
+  const add = (message: string, file: RecordProblem["file"] = "metrics.md") => void out.push(issue(file, "AC-seo-geo-aeo-027", message));
+  const targets = new Set(records.queries.map((q) => q.targetQuery));
+  const wanted = [...targets].flatMap((q) => ENGINES.map((e) => `${q}/${e}`));
+  const phases = [{ phase: "baseline", weeks: baseline }, ...(stage === "baseline" ? [] : [{ phase: "after", weeks: after }])];
+  for (const { phase, weeks } of phases) {
+    if (weeks === null) continue;
+    const rows = records.citations.filter((r) => r.phase === phase);
+    const outside = rows.filter((r) => !weeks.includes(r.weekStart)).length;
+    if (outside > 0) add(`${phase} AI 인용에 기대 주(${weeks.join(", ")}) 밖의 행이 ${outside}개 있다`);
+    for (const week of weeks) {
+      const inWeek = rows.filter((r) => r.weekStart === week);
+      const counts = new Map<string, number>();
+      for (const r of inWeek) counts.set(`${r.query}/${r.engine}`, (counts.get(`${r.query}/${r.engine}`) ?? 0) + 1);
+      const bad = wanted.filter((k) => counts.get(k) !== 1).length + [...counts.keys()].filter((k) => !wanted.includes(k)).length;
+      if (bad > 0) add(`${phase} AI 인용 ${week} 주가 ${inWeek.length}행이다. 질문 ${targets.size} × 엔진 ${ENGINES.length} = ${wanted.length}행이 각각 1개여야 하는데 어긋난 (질문, 엔진)이 ${bad}개다`);
+      for (const r of inWeek) {
+        const label = `${phase} ${week} ${r.engine} "${r.query}"`;
+        if (!isIsoDate(r.askedOn) || r.askedOn < week || r.askedOn > addDays(week, 6)) add(`${label} 의 asked_on ${r.askedOn || "빈칸"} 이 ${week} ~ ${addDays(week, 6)} 안이 아니다`);
+        if (r.cited === "예" && !r.citedRef.startsWith("http")) add(`${label} 은 인용 예인데 cited_ref 가 http 로 시작하지 않는다: ${r.citedRef || "빈칸"}`);
+      }
+      const cited = new Set(inWeek.filter((r) => r.cited === "예").map((r) => r.query)).size;
+      const recorded = records.weekly.find((w) => w.phase === phase && w.metric === "ai_cited_queries" && w.weekStart === week);
+      if (recorded && recorded.value !== cited) add(`${phase} ${week} 주 ai_cited_queries 주별 값 ${recorded.value} 이 AI 인용에서 센 인용 질문 수 ${cited} 와 다르다`);
+    }
+  }
+  const first = baseline?.[0];
+  if (first) {
+    for (const q of records.queries) {
+      if (isIsoDate(q.researchedOn) && q.researchedOn >= first) add(`${q.slug} (${q.lang}) 의 researched_on ${q.researchedOn} 이 기준 첫 주 ${first} 보다 앞이어야 한다`, "query-research.md");
+    }
+  }
+  return out;
+}
+
+/** AC-028: 배포 뒤 9~12주째 기록. 판정 행의 after_average 도 여기서 주 평균 표와 견준다. */
+function checkAfterWeeks(records: SeoRecords, onDate: IsoDate | null, judged: boolean): RecordProblem[] {
+  const ac = "AC-seo-geo-aeo-028";
+  if (onDate === null) return [issue("ops-log.md", ac, "색인을 켠 배포(indexing on) 행이 없거나 finished_at 이 날짜 꼴이 아니다")];
+  const out = [...checkPhaseValues(records, "after", afterWeeks(onDate), ac), ...checkPhaseAverages(records, "after", ac)];
+  const asked = new Set(records.citations.filter((r) => r.phase === "after").map((r) => r.query));
+  const targets = new Set(records.queries.map((q) => q.targetQuery));
+  const stray = [...asked].filter((q) => !targets.has(q)).length;
+  const missing = [...targets].filter((q) => !asked.has(q)).length;
+  if (stray + missing > 0) out.push(issue("metrics.md", ac, `배포 뒤 AI 인용 질문이 조사 기록 target_query 와 다르다. 조사 기록에 없는 질문 ${stray}개, 빠진 질문 ${missing}개`));
+  if (judged) {
+    for (const j of records.judgments) {
+      const avg = records.averages.find((a) => a.phase === "after" && a.metric === j.metric && a.instrument === j.instrument)?.average;
+      if (avg !== undefined && !(Math.abs(j.afterAverage - avg) < 1e-9)) out.push(issue("metrics.md", ac, `${j.metric}/${j.instrument} 판정 행의 after_average ${j.afterAverage} 이 배포 뒤 주 평균 ${avg} 와 다르다`));
+    }
+  }
+  return out;
+}
+
+/** AC-035: 판정 기록 */
+function checkJudgments(records: SeoRecords, after: readonly IsoDate[] | null): RecordProblem[] {
+  const out: RecordProblem[] = [];
+  const add = (message: string) => void out.push(issue("metrics.md", "AC-seo-geo-aeo-035", message));
+  const lastEnd = after ? addDays(after[3]!, 6) : null;
+  for (const { metric, instrument } of METRIC_ROWS) {
+    const label = `${metric}/${instrument}`;
+    const rows = records.judgments.filter((j) => j.metric === metric && j.instrument === instrument);
+    if (rows.length !== 1) add(`${label} 판정 행이 ${rows.length}개다. 정확히 1개여야 한다`);
+    const avgOf = (phase: string) => records.averages.find((a) => a.phase === phase && a.metric === metric && a.instrument === instrument)?.average;
+    const base = avgOf("baseline");
+    const aft = avgOf("after");
+    for (const j of rows) {
+      if (j.judgment !== "성공" && j.judgment !== "성공 아님") add(`${label} 의 judgment 가 성공·성공 아님이 아니다: ${j.judgment || "빈칸"}`);
+      else if (base !== undefined && aft !== undefined && j.judgment !== judge(base, aft)) add(`${label} 의 판정 ${j.judgment} 이 기준 평균 ${base}, 배포 뒤 평균 ${aft} 로 낸 ${judge(base, aft)} 와 다르다`);
+      if (base !== undefined && !(Math.abs(j.baselineAverage - base) < 1e-9)) add(`${label} 판정 행의 baseline_average ${j.baselineAverage} 이 기준 주 평균 ${base} 와 다르다`);
+      if (lastEnd !== null && (!isIsoDate(j.judgedOn) || j.judgedOn <= lastEnd)) add(`${label} 의 judged_on ${j.judgedOn || "빈칸"} 이 마지막 배포 뒤 주 끝 ${lastEnd} 보다 뒤 날짜가 아니다`);
+    }
+  }
+  return out;
+}
+
+/** AC-036: 이어짐 기록 */
+function checkFunnel(records: SeoRecords, after: readonly IsoDate[] | null): RecordProblem[] {
+  const out: RecordProblem[] = [];
+  const add = (message: string) => void out.push(issue("metrics.md", "AC-seo-geo-aeo-036", message));
+  if (after && !sameWeeks(records.funnel.map((r) => r.weekStart), after)) add(`이어짐 행의 주가 기대 주 ${after.join(", ")} 와 다르다. 현재 ${records.funnel.length}행: ${records.funnel.map((r) => r.weekStart).join(", ")}`);
+  for (const r of records.funnel) {
+    const counts = [r.guideVisits, r.birthInputFromGuide, r.resultFromBirthInput];
+    if (counts.some((v) => v !== "볼 수 없음" && !(typeof v === "number" && Number.isInteger(v) && v >= 0))) add(`${r.weekStart} 주 이어짐 칸이 0 이상 정수도 볼 수 없음도 아니다: ${counts.join(" / ")}`);
+    if (counts.includes("볼 수 없음") && r.screens.trim() === "") add(`${r.weekStart} 주에 볼 수 없음 칸이 있는데 screens 가 비어 있다`);
+  }
+  return out;
+}
+
+/** AC-043: 영어 유입과 영어 판정. 영어 판정은 judged 에서만 본다. */
+function checkEnglish(records: SeoRecords, enDate: IsoDate | null, judged: boolean): RecordProblem[] {
+  const ac = "AC-seo-geo-aeo-043";
+  if (enDate === null) return [issue("ops-log.md", ac, "locales 에 en 이 든 배포 행이 없거나 finished_at 이 날짜 꼴이 아니다")];
+  const out: RecordProblem[] = [];
+  const add = (message: string) => void out.push(issue("metrics.md", ac, message));
+  const weeks = afterWeeks(enDate);
+  const visits = records.englishVisits;
+  if (!sameWeeks(visits.map((v) => v.weekStart), weeks)) add(`영어 유입 행의 주가 기대 주 ${weeks.join(", ")} 와 다르다. 현재 ${visits.length}행: ${visits.map((v) => v.weekStart).join(", ")}`);
+  for (const v of visits) {
+    if (!isIsoDate(v.weekStart) || v.weekEnd !== addDays(v.weekStart, 6)) add(`영어 유입 ${v.weekStart} 의 week_end ${v.weekEnd} 이 week_start + 6일이 아니다`);
+    if (!isIsoDate(v.measuredOn) || v.measuredOn <= v.weekEnd) add(`영어 유입 ${v.weekStart} 의 measured_on ${v.measuredOn || "빈칸"} 이 week_end ${v.weekEnd} 보다 뒤 날짜가 아니다`);
+    if (!Number.isInteger(v.value) || v.value < 0) add(`영어 유입 ${v.weekStart} 의 value ${v.value} 이 0 이상 정수가 아니다`);
+  }
+  if (!judged) return out;
+  const j = records.englishJudgment;
+  if (j === null) return [...out, issue("metrics.md", ac, "영어 판정 행이 없다")];
+  const mean = weeklyAverage(visits.map((v) => v.value));
+  if (!(Math.abs(j.afterAverage - mean) < 1e-9)) add(`영어 판정의 after_average ${j.afterAverage} 이 영어 유입의 평균 ${mean} 와 다르다`);
+  if (j.judgment !== judgeEnglish(j.afterAverage)) add(`영어 판정 ${j.judgment || "빈칸"} 이 after_average ${j.afterAverage} 로 낸 ${judgeEnglish(j.afterAverage)} 와 다르다`);
+  const lastEnd = addDays(weeks[3]!, 6);
+  if (!isIsoDate(j.judgedOn) || j.judgedOn <= lastEnd) add(`영어 판정의 judged_on ${j.judgedOn || "빈칸"} 이 마지막 영어 유입 주 끝 ${lastEnd} 보다 뒤 날짜가 아니다`);
+  return out;
+}
+
 export function checkSeoRecords(
   records: SeoRecords,
   opts: {
@@ -488,10 +620,18 @@ export function checkSeoRecords(
 ): readonly RecordProblem[] {
   const a = deployDate(records.deploys.find((d) => d.name === "A"));
   const b = deployDate(records.deploys.find((d) => d.name === "B"));
+  const anchor = baselineAnchor(records);
+  const onDate = earliestDeployDate(records, (d) => d.indexing === "on");
+  const baseline = anchor ? baselineWeeks(anchor) : null;
+  const after = onDate ? afterWeeks(onDate) : null;
+  const enDate = earliestDeployDate(records, (d) => d.locales.split(",").map((l) => l.trim()).includes("en"));
+  const judged = opts.stage === "judged";
   return [
     ...checkQueryResearch(records, opts.firstCommitOf),
     ...checkOwnership(records, a, b),
     ...checkBaseline(records, a, b),
-    ...(opts.stage === "baseline" ? [] : checkSitemapSubmission(records, b)),
+    ...checkAiCitations(records, opts.stage, baseline, after),
+    ...(opts.stage === "baseline" ? [] : [...checkAfterWeeks(records, onDate, judged), ...checkSitemapSubmission(records, b), ...checkEnglish(records, enDate, judged)]),
+    ...(judged ? [...checkJudgments(records, after), ...checkFunnel(records, after)] : []),
   ];
 }
