@@ -44,8 +44,9 @@ describe("문구 검사 함수", () => {
     expect(check(ko("체계별 비교와 체계"))).toEqual(["금지어: 체계"]);
   });
 
-  it("영어 글은 영어 표현 목록이 비어 있는 동안 한국어 금지어 규칙을 받지 않아 위반이 없다", () => {
-    expect(check({ id: "en/x#body0", text: "체계 다만 Delve into it", lang: "en", slug: "x" })).toEqual([]);
+  it("영어 글은 한국어 금지어 규칙을 받지 않고 영어 AI 투 구절만 대소문자 없이 지목한다", () => {
+    expect(check({ id: "en/x#body0", text: "체계 다만 Delve into it", lang: "en", slug: "x" })).toEqual(["AI 투 표현: delve into"]);
+    expect(check({ id: "en/x#body1", text: "체계 다만 We unlock the next card.", lang: "en", slug: "x" })).toEqual([]);
   });
 
   it("같은 글을 두 번 검사하면 위반 목록이 같다", () => {

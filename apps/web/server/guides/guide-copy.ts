@@ -22,10 +22,22 @@ export interface CopyViolation {
 export type CopyCheck = (unit: CopyUnit) => readonly string[];
 
 /**
- * 영어 AI 투 표현 목록이다. docs/conventions.md 7번 섹션에는 한국어 규약뿐이고 영어 규칙이 없어
- * 표현을 지어내지 않고 비워 둔다. 규칙이 생기면 여기만 채운다.
+ * 영어 AI 투 표현 목록이다. docs/conventions.md 7번 섹션 「사용자 노출 문구 규약」 표의 영어 줄을 같은 순서로 옮겼다.
+ * 대소문자를 무시하고 구절 단위로 찾는다. 낱말 하나("unlock")를 넣으면 실제 글에서 오탐이 나므로 구절만 둔다.
+ * 규약 표를 바꾸면 여기와 인수 시험(copy-check.test.ts)의 목록도 함께 고친다.
  */
-export const EN_AI_TONE_PHRASES: readonly string[] = [];
+export const EN_AI_TONE_PHRASES: readonly string[] = [
+  "unlock your potential",
+  "embark on a journey",
+  "delve into",
+  "in today's fast-paced world",
+  "it's important to note",
+  "navigate the complexities",
+  "harness the power",
+  "rich tapestry",
+  "elevate your",
+  "the stars align",
+];
 
 /** 금지어 표에 있지만 글이 이름으로 말해야 하는 체계 이름이라 금지어에서 뺀다. */
 const GUIDE_BANNED_EXEMPT: readonly string[] = ["사주는", "수비학"];
