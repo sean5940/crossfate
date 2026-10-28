@@ -134,3 +134,47 @@ export function setDiff(actual: readonly string[], expected: readonly string[]):
   if (missing.length === 0 && extra.length === 0) return "";
   return `빠짐 ${missing.length}건 ${missing.slice(0, 3).join(", ")} / 남음 ${extra.length}건 ${extra.slice(0, 3).join(", ")}`;
 }
+
+/** HTML 의 JSON-LD 스크립트 원문을 문서 순서대로 낸다. 파싱하지 않는다. */
+export function jsonLdRaws(html: string): string[] {
+  const dom = new JSDOM(html);
+  const raws = [...dom.window.document.querySelectorAll('script[type="application/ld+json"]')].map((node) => node.textContent ?? "");
+  dom.window.close();
+  return raws;
+}
+
+/** JSON-LD 원문 가운데 파싱되는 것만 객체로 낸다. 객체가 아닌 값과 파싱 실패는 건너뛴다. */
+export function jsonLdValues(html: string): Record<string, unknown>[] {
+  const out: Record<string, unknown>[] = [];
+  for (const raw of jsonLdRaws(html)) {
+    try {
+      const value = JSON.parse(raw) as unknown;
+      if (value !== null && typeof value === "object") out.push(value as Record<string, unknown>);
+    } catch {
+      // 파싱 실패 블록은 호출한 쪽이 jsonLdRaws 로 따로 센다.
+    }
+  }
+  return out;
+}
+
+/** 첫 `h1` 의 앞뒤 공백을 다듬은 텍스트다. 없으면 빈 문자열이다. */
+export function firstH1Text(html: string): string {
+  const dom = new JSDOM(html);
+  const text = dom.window.document.querySelector("h1")?.textContent?.trim() ?? "";
+  dom.window.close();
+  return text;
+}
+
+/** 선택자에 맞는 요소의 앞뒤 공백을 다듬은 텍스트 목록이다. */
+export function textsOf(html: string, selector: string): string[] {
+  const dom = new JSDOM(html);
+  const texts = [...dom.window.document.querySelectorAll(selector)].map((node) => (node.textContent ?? "").trim());
+  dom.window.close();
+  return texts;
+}
+
+/** 블록의 `@type` 문자열이다. 없으면 빈 문자열이다. */
+export function blockType(block: Record<string, unknown>): string {
+  const type = block["@type"];
+  return typeof type === "string" ? type : "";
+}
