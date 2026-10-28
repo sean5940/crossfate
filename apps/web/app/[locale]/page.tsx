@@ -2,18 +2,19 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 
+import { FaqList } from "@/components/FaqList";
 import { NoticeBanner } from "@/components/NoticeBanner";
 import { GuideIndexLink } from "@/components/guides/GuideIndexLink";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { pageContext } from "@/i18n/server";
-import { getFaq } from "@/lib/faq";
 import { termsNotice } from "@/lib/legal";
 import { systemGuides } from "@/lib/systemGuide";
 import { guideIndexLinkLang } from "@/server/guides/guide-routing";
 import { getGuideArticles } from "@/server/guides/guide-source";
 import { alternatesMetadata } from "@/server/seo/alternates";
+import { faqItemsFor } from "@/server/seo/faq-items";
 import { isIndexingReleased } from "@/server/seo/release";
 import { homeDescription } from "@/server/seo/page-seo";
 import { homeJsonLdBlocks } from "@/server/seo/page-json-ld";
@@ -50,6 +51,10 @@ export default async function Home({ params }: Params) {
   const t = ui.home;
   const href = (path: string) => localePath(locale, path);
 
+  // 화면 FAQ 와 FAQPage 블록이 이 목록 하나를 함께 쓴다.
+  const homePage = findPublicPage("home");
+  const faqItems = homePage === null ? null : faqItemsFor(homePage, locale);
+
   // 해설 글 목록 링크는 표지가 켜지고 그 언어 글이 있을 때만 낸다.
   const guideLinkLang = isIndexingReleased() ? guideIndexLinkLang(locale, getGuideArticles()) : null;
 
@@ -69,10 +74,7 @@ export default async function Home({ params }: Params) {
       <NoticeBanner notice={notice} />
 
       {/* 검색엔진이 사이트·조직·문답을 그대로 읽을 수 있게 구조화해 둔다. 표지가 꺼지면 내지 않는다. */}
-      {homeJsonLdBlocks(
-        locale,
-        getFaq(locale).map(({ q, a }) => ({ question: q, answer: a })),
-      ).map((json) => (
+      {homeJsonLdBlocks(locale, faqItems ?? []).map((json) => (
         <JsonLdScript key={json} json={json} />
       ))}
 
@@ -173,21 +175,7 @@ export default async function Home({ params }: Params) {
 
       <section className="mt-14">
         <h2 className="font-display text-2xl font-bold">{t.faqTitle}</h2>
-        <div className="mt-4 space-y-2.5">
-          {getFaq(locale).map((item) => (
-            <details
-              key={item.q}
-              className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] px-4 py-3.5"
-            >
-              <summary className="cursor-pointer list-none text-[15px] font-semibold">
-                {item.q}
-              </summary>
-              <p className="mt-2.5 text-[14px] leading-relaxed text-[var(--color-text)]/85">
-                {item.a}
-              </p>
-            </details>
-          ))}
-        </div>
+        {faqItems !== null && <FaqList items={faqItems} />}
       </section>
 
       <Link

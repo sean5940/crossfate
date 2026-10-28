@@ -2,8 +2,7 @@
 import type { GuideArticle } from "@/server/guides/guide-types";
 
 import { hreflangOf, type SiteLocale } from "./locales";
-import { findPublicPage } from "./public-pages";
-import { absoluteUrl, getSiteOrigin } from "./site-origin";
+import { getSiteOrigin, siteRootUrl } from "./site-origin";
 
 export type JsonLdType = "WebSite" | "Organization" | "FAQPage" | "Article" | "WebPage";
 
@@ -42,18 +41,12 @@ export function organizationRef(origin: string = getSiteOrigin()): { "@type": "O
   };
 }
 
-function homeUrl(locale: SiteLocale): string {
-  const path = findPublicPage("home")?.paths.get(locale);
-  if (path === undefined) throw new Error(`홈의 ${locale} 판 경로를 등록표에서 찾지 못했습니다`);
-  return absoluteUrl(path);
-}
-
 export function websiteJsonLd(input: { locale: SiteLocale; description: string }): string {
   return serializeJsonLd({
     "@context": SCHEMA_ORG_CONTEXT,
     "@type": "WebSite",
     name: SITE_NAME,
-    url: homeUrl(input.locale),
+    url: siteRootUrl(),
     description: input.description,
     inLanguage: hreflangOf(input.locale),
     publisher: organizationRef(),
