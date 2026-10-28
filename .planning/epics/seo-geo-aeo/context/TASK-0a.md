@@ -9,231 +9,156 @@ input-docs:
 related:
   - .planning/epics/seo-geo-aeo/tasks/TASK-0a.md
   - .planning/epics/seo-geo-aeo/context/TASK-0b.md
+  - .planning/epics/seo-geo-aeo/impl/TASK-0a.md
 supersedes: null
 superseded-by: null
 ---
 
-# seo-geo-aeo 설계 사본 — 스텁 대상 시그니처와 Source 대응
+# seo-geo-aeo 설계 사본 — 웨이브 2 에서 바뀐 6절 시그니처와 지금 코드의 차이
 
-S4b 워커는 Product 를 읽지 못한다. 이 파일은 S3 승인본 ADR 넷의 6절 시그니처 원문과, S4a 세션이 Source 에서 확인한 대응을 옮긴다. 원문과 다르면 원문이 이긴다.
+S4b 워커는 Product 를 읽지 못한다. 이 파일은 S3 재승인본 ADR 넷의 6절 가운데 웨이브 1 뒤에 바뀌거나 새로 생긴 시그니처 원문과, S4a 세션이 epic root 작업 사본에서 확인한 지금 코드와의 차이를 옮긴다. 원문과 다르면 원문이 이긴다. 웨이브 1 의 6절 사본은 git 이력(이 파일의 앞 판)에 있고, 웨이브 1 TASK-0a 가 확인한 Source 대응은 `impl/TASK-0a.md` 「S」·「L」 표가 정본이다. 바뀌지 않은 모듈은 epic root 에 머지된 코드가 기준이다.
 
 ## 1. 입력 sha256
 
 | 문서 | sha256 |
 |---|---|
-| Product `decisions/adr/0009-public-page-registry-and-indexing.md` | `47bec49c7d7e6cc775a8a97e3ab1e892dbb2f473d1b7477a5ebdb6d59cf7ee4d` |
-| Product `decisions/adr/0010-guide-articles-source-and-routing.md` | `738adb2f3779e5baa84f5eea07c457d3a56efcac43608fd83ddb1fc588b74237` |
-| Product `decisions/adr/0011-deployment-and-operator-records.md` | `d4df37a335f656215465ca50e55b35031834a34783f4272032b318e81bb2408e` |
-| Product `decisions/adr/0021-english-locale-and-paid-block.md` | `4feb4265677489c7eb51de20d1475a0c22dc05032c813e0077c2aa4d5d3f9e51` |
-| Product `epics/seo-geo-aeo/test-plan.md` | `0221a91bc4c4e54308253910e8fcce120deeed3dabb67bf0c7d36fce843788ed` |
+| Product `decisions/adr/0009-public-page-registry-and-indexing.md` | `5ddfb5e0e41ebfef87782af93b21427500112e87f2285c96f5599173ba2e0dcf` |
+| Product `decisions/adr/0010-guide-articles-source-and-routing.md` | `9f9c6f5e1c94bb68f53a3287b4f4a8230dcd23a2a77b5773bb6d6d92def59f51` |
+| Product `decisions/adr/0011-deployment-and-operator-records.md` | `d11bcadb124fa86e2986db04b840d4259ae38f39d6b904c4c2c9d3d72cd3dca1` |
+| Product `decisions/adr/0021-english-locale-and-paid-block.md` | `d03e1baa07f99abe1b152d6178c47dab8fb725e13f7969e08fa8e428b1709692` |
+| Product `epics/seo-geo-aeo/test-plan.md` | `0e48e76b67166d62fcd91dbb5bbc944ddd065aa49f5a3114275f54b4adc0f6a4` |
 
-테스트 계획은 ADR-0021 을 옛 임시 번호 `ADR-9001` 로도 부른다. 같은 문서다.
+ADR-0010 6절은 웨이브 1 사본과 같다(바뀐 것은 2절 서술과 N절뿐). 이 파일에 옮기지 않는다.
 
-## 2. 6절 시그니처 원문
+## 2. 바뀌거나 새로 생긴 6절 시그니처 원문
 
-### 2.1 ADR-0021(켜진 언어·공개 경로·유료 결제 막기)
-
-```text
-apps/web/i18n/config.ts   // 기존 파일. 지원 언어 목록과 기본 언어는 그대로 두고 아래를 더한다. 기존 켜진 언어 상수는 걷고 enabledLocales() 로 바꾼다
-  export type SupportedLocale = <기존 지원 언어 9개의 유니언>   // 기존 타입 이름이 있으면 그것을 이 이름으로도 내보낸다
-  export const SUPPORTED_LOCALES: readonly SupportedLocale[]   // 기존 9개, 기존 순서
-  export const DEFAULT_LOCALE: 'ko'   // rewrite 가 접두어 없는 경로에 붙이는 언어. x-default(ADR-0009)
-  export const ENABLED_LOCALES_ENV = 'ENABLED_LOCALES'
-  export class EnabledLocalesError extends Error {}
-  export function parseEnabledLocales(raw: string | undefined): readonly SupportedLocale[]   // 2절 규칙. 비면 ['ko']. 지원 언어 밖 값이나 'ko' 없음은 EnabledLocalesError
-  export function enabledLocales(env?: Readonly<Record<string, string | undefined>>): readonly SupportedLocale[]   // parseEnabledLocales(env.ENABLED_LOCALES). env 기본 process.env
-  export function isSupportedLocale(raw: string): raw is SupportedLocale
-  export function isEnabledLocale(raw: string, env?: Readonly<Record<string, string | undefined>>): raw is SupportedLocale
-
-apps/web/i18n/public-path.ts   // 순수 함수
-  export function publicPath(locale: SupportedLocale, rest: string): string   // rest 는 '' 이거나 '/' 로 시작하고 쿼리가 없다. ko 는 rest 그대로(''면 '/'), 다른 언어는 '/<locale>' + rest
-  export function splitPublicPath(pathname: string, env?: Readonly<Record<string, string | undefined>>): { locale: SupportedLocale; rest: string } | null   // 2절 규칙. '/ko/…' 와 꺼진 언어 경로는 null
-
-apps/web/server/paid-sale/paid-sale-gate.ts   // 순수 함수
-  export function isPaidSaleOpen(locale: string): boolean   // locale === 'ko'
-  export const PAID_LOCALE_CLOSED = 'paid_locale_closed'
-  export function shouldOmitPaidOffer(locale: string, purchased: boolean): boolean   // !isPaidSaleOpen(locale) && !purchased
-  export function paidCheckoutRejection(locale: FormDataEntryValue | string | null | undefined): { error: 'paid_locale_closed' } | null   // 문자열 'ko' 면 null, 그 밖(없음·빈 값·File 포함)은 거절 값
-
-apps/web/server/paid-sale/paid-entry.ts
-  export interface PaidEntrySite { page: 'home' | 'type' | 'system' | 'compare' | 'birth' | 'result' | 'match' | 'invite' | 'guide'; module: string; selector: string }
-  export const PAID_ENTRY_SITES: readonly PaidEntrySite[]   // TASK-0a 가 Source 에서 채운다. 적어도 result·match
-  export const CHECKOUT_PAGE_PATTERNS: readonly RegExp[]   // 기존 결제 화면·계약 내용 화면의 공개 경로 꼴. TASK-0a 가 기존 라우트로 채운다
-  export function isCheckoutHref(href: string): boolean
-  export function checkoutPagePath(locale: SupportedLocale, product: PremiumProduct, subjectId: string): string
-  export function countPaidEntryPoints(root: ParentNode): number   // PAID_ENTRY_SITES 의 selector 에 맞는 요소 수 + isCheckoutHref 인 a[href] 수. 겹친 요소는 한 번만 센다
-
-// 고치는 기존 파일(시그니처는 그대로)
-apps/web/app/actions.ts
-  unlockReport(_prev, formData)   // 첫 문장: const rejected = paidCheckoutRejection(formData.get('locale')); if (rejected) return rejected
-apps/web/app/[locale]/result/[id]/page.tsx · apps/web/app/[locale]/match/[id]/page.tsx
-  유료 안내 자리: shouldOmitPaidOffer(locale, purchased) 가 true 면 그 자리 컴포넌트를 렌더하지 않는다
-<기존 결제 화면 route>·<기존 계약 내용 화면 route>
-  페이지 함수 첫 문장: if (!isPaidSaleOpen(locale)) notFound()
-
-apps/web/test-support/locale-flows.ts   // 시험 진입점(도움 모듈). 운영 코드가 import 하지 않는다
-  export function createFreeResultForTest(input: { birthDate: string; birthTime?: string; locale: SupportedLocale }): Promise<{ resultId: string; path: string }>
-  export function createMatchForTest(input: { inviterBirthDate: string; partnerBirthDate: string; locale: SupportedLocale }): Promise<{ inviteId: string; invitePath: string; matchId: string; matchPath: string }>
-  export function unlockReportFormForTest(input: { product: PremiumProduct; subjectId: string; locale: string | null }): FormData
-```
-
-### 2.2 ADR-0009(등록표·주소·JSON-LD·robots·llms.txt)
+### 2.1 ADR-0009(Q-seo-geo-aeo-20 답, `WebSite.url`, FAQ 표지)
 
 ```text
 apps/web/server/seo/site-origin.ts
-  export class SiteOriginError extends Error {}
-  export function getSiteOrigin(): string   // NEXT_PUBLIC_SITE_URL 의 origin. 끝 '/' 없음. 없거나 http(s) URL 이 아니면 SiteOriginError. 요청 헤더를 읽지 않는다
-  export function absoluteUrl(path: string): string
-
-apps/web/server/seo/locales.ts
-  export type SiteLocale = SupportedLocale
-  export const SITE_LOCALES: readonly SiteLocale[]
-  export const X_DEFAULT_LOCALE: SiteLocale
-  export function isSiteLocale(raw: string): raw is SiteLocale
-  export function hreflangOf(locale: SiteLocale): string
+  export function siteRootUrl(): string   // absoluteUrl('/'). 운영 주소 origin 의 URL 꼴. WebSite.url·Organization.url·organizationRef().url 이 이 값
 
 apps/web/server/seo/public-pages.ts
-  export type PublicPageKind = 'home' | 'system' | 'compare' | 'type' | 'legal' | 'guide_index' | 'guide'
-  export interface PublicPage { key: string; kind: PublicPageKind; slug: string | null; paths: ReadonlyMap<SiteLocale, string>; lastModified: string | null }
-  export function listPublicPages(env?: Readonly<Record<string, string | undefined>>): readonly PublicPage[]
-  export function findPublicPage(key: string, env?: Readonly<Record<string, string | undefined>>): PublicPage | null
-  export const PRIVATE_PATH_SEGMENTS: readonly ['result', 'match', 'invite']
-  export function isPrivatePath(pathname: string): boolean
-
-apps/web/server/seo/alternates.ts
-  export interface PageAlternates { canonical: string; languages: Readonly<Record<string, string>> }
-  export function pageAlternates(page: PublicPage, locale: SiteLocale): PageAlternates
-  export function alternatesMetadata(page: PublicPage, locale: SiteLocale): NonNullable<Metadata['alternates']>
+  // PublicPage.key 는 'home' | 'system:<slug>' | 'compare:<slug>' | 'type:<slug>' | 'legal:<slug>' | 'guide_index' | 'guide:<slug>'
+  export function publicPageSlugs(kind: 'system' | 'compare' | 'type'): readonly string[]   // 기존 slug 목록(기존 순서). 등록표와 시험의 기대 개수가 같은 목록을 읽는다(Q-seo-geo-aeo-20)
+  export function countPublicPages(locale: SiteLocale, env?: Readonly<Record<string, string | undefined>>): number   // listPublicPages(env) 가운데 paths 에 locale 이 있는 항목 수
+  export function isPrivatePath(pathname: string): boolean   // splitPublicPath 의 rest 가 '/<segment>/…' 꼴
 
 apps/web/server/seo/json-ld.ts
-  export type JsonLdType = 'WebSite' | 'Organization' | 'FAQPage' | 'Article' | 'WebPage'
-  export const SCHEMA_ORG_CONTEXT = 'https://schema.org'
-  export const JSONLD_REQUIRED: Readonly<Record<JsonLdType, readonly string[]>>
-  export function organizationRef(): { '@type': 'Organization'; '@id': string; name: 'crossfate'; url: string }
-  export function websiteJsonLd(input: { locale: SiteLocale; description: string }): string
-  export function organizationJsonLd(): string
-  export interface FaqItem { question: string; answer: string }
-  export function faqPageJsonLd(input: { locale: SiteLocale; items: readonly FaqItem[] }): string | null
-  export function articleJsonLd(input: { article: GuideArticle; canonical: string }): string
-  export function webPageJsonLd(input: { locale: SiteLocale; name: string; canonical: string; description: string }): string
-  export function serializeJsonLd(value: Readonly<Record<string, unknown>>): string
-  export function missingJsonLdProperties(block: unknown): readonly string[]
+  export function websiteJsonLd(input: { locale: SiteLocale; description: string }): string   // url 은 언어와 상관없이 siteRootUrl(). description·inLanguage 만 언어마다 다르다
+  export interface FaqItem { question: string; answer: string }   // 화면에 보이는 텍스트(태그를 뗀 것). lib/faq.ts 에서 바꾸는 어댑터는 faq-items.ts 의 faqItemsFor
 
-apps/web/server/seo/page-seo.ts
-  export function homeDescription(locale: SiteLocale): string
-  export function publicPageTitle(page: PublicPage, locale: SiteLocale): string
-  export function publicPageHeading(page: PublicPage, locale: SiteLocale): string
+apps/web/server/seo/faq-items.ts
+  export function faqItemsFor(page: PublicPage, locale: SiteLocale): readonly FaqItem[] | null   // 그 언어판 화면에 보이는 FAQ(lib/faq.ts 를 읽어 화면 순서대로). FAQ 를 보이지 않는 페이지·언어판이면 null. 빈 배열을 내지 않는다. 페이지는 이 값 하나를 FAQ 컴포넌트와 faqPageJsonLd 에 넘긴다
+  export function listFaqPages(locale: SiteLocale, env?: Readonly<Record<string, string | undefined>>): readonly PublicPage[]   // listPublicPages(env) 가운데 paths 에 locale 이 있고 faqItemsFor 가 null 이 아닌 항목. 등록표 순서
+  export const FAQ_DOM_ATTRS: { readonly list: 'data-faq-list'; readonly item: 'data-faq-item'; readonly question: 'data-faq-question'; readonly answer: 'data-faq-answer' }   // 기존 FAQ 컴포넌트가 다는 표지. 값은 빈 문자열. UX Key 가 아니다
+  export function normalizeFaqText(text: string): string   // 공백 문자 연속을 ' ' 하나로 접고 앞뒤 공백을 뗀다. 화면 텍스트와 JSON-LD 문자열을 이 값으로 비교한다
 
-apps/web/server/seo/verification.ts
-  export const SITE_VERIFICATION_ENV: { readonly google: 'GOOGLE_SITE_VERIFICATION'; readonly naver: 'NAVER_SITE_VERIFICATION' }
-  export function siteVerificationMetadata(env?: Readonly<Record<string, string | undefined>>): Metadata['verification'] | undefined
-
-apps/web/server/seo/sitemap-entries.ts
-  export function buildSitemap(): MetadataRoute.Sitemap
-
-apps/web/server/seo/robots-rules.ts
-  export function privateDisallowPaths(env?: Readonly<Record<string, string | undefined>>): readonly string[]
-  export function buildRobots(): MetadataRoute.Robots
-
-apps/web/server/seo/llms-txt.ts
-  export const LLMS_TXT_CONTENT_TYPE = 'text/markdown; charset=utf-8'
-  export const LLMS_TXT_SECTIONS: readonly [{ lang: 'ko'; heading: '## 한국어' }, { lang: 'en'; heading: '## English' }]
-  export function buildLlmsTxt(): string
-
-apps/web/app/sitemap.ts      export default function sitemap(): MetadataRoute.Sitemap
-apps/web/app/robots.ts       export default function robots(): MetadataRoute.Robots
-apps/web/app/llms.txt/route.ts
-  export const dynamic = 'force-static'
-  export function GET(): Response   // 표지가 켜지면 200 buildLlmsTxt(), 꺼지면 404
-apps/web/components/seo/JsonLdScript.tsx
-  export function JsonLdScript(props: { json: string }): JSX.Element
+// 고치는 기존 파일
+apps/web/app/[locale]/page.tsx   // 홈
+  본문: faqItemsFor 가 null 이 아니면 그 값으로 faqPageJsonLd 블록과 FAQ 컴포넌트
+<기존 FAQ 컴포넌트>   // 이름과 경로는 TASK-0a 가 N절에 적는다
+  props 로 faqItemsFor 의 반환값(readonly FaqItem[])을 받는다. lib/faq.ts 를 직접 읽지 않는다. FAQ_DOM_ATTRS 의 속성 넷을 단다. 보이는 문구·순서·접힘 여부는 그대로
 ```
 
-JSON-LD 형식별 필수 속성(ADR-0009 2절 표)은 `JSONLD_REQUIRED` 의 정본이다. 홈 `WebSite`(`@context`·`@type`·`name`·`url`·`description`·`inLanguage`·`publisher`)와 `Organization`(`@context`·`@type`·`@id`·`name`·`url`), FAQ 를 보이는 페이지 `FAQPage`(`@context`·`@type`·`inLanguage`·`mainEntity`), 해설 글 `Article`(`@context`·`@type`·`headline`·`url`·`mainEntityOfPage`·`inLanguage`·`datePublished`·`dateModified`·`author`·`publisher`·`description`), 유형·체계 해설·비교 `WebPage`(`@context`·`@type`·`name`·`url`·`inLanguage`·`description`).
+ADR-0009 2절 부연 요지(원문): 체계 해설·비교는 slug 마다 등록표 항목 하나다. 공개 페이지 수는 고정 개수가 아니라 "유형 32 + 체계 해설 slug 수 + 비교 slug 수 + …" 로 등록표가 센다. 홈의 `WebSite.url`·`Organization.url` 은 켜진 언어 어느 홈에서나 `siteRootUrl()` 하나이고 영어 홈에서도 `<운영 주소>/en` 을 쓰지 않는다. FAQ 묶음 바깥 요소에 `data-faq-list`, 질문·답 한 쌍마다 `data-faq-item`, 질문 글 요소에 `data-faq-question`, 답 글 요소에 `data-faq-answer`(값은 모두 빈 문자열). FAQ 답이 마크업을 담으면 `text` 에는 화면에 보이는 텍스트를 넣는다.
 
-### 2.3 ADR-0010(해설 글)
+### 2.2 ADR-0021(Q-seo-geo-aeo-21 답: 결제 화면 전용 주소 없음)
 
 ```text
-apps/web/server/guides/guide-types.ts
-  export type GuideLang = 'ko' | 'en'
-  export const GUIDE_LANGS: readonly ['ko', 'en']
-  export function isGuideLang(raw: string): raw is GuideLang
-  export interface GuideCompareRow { system: string; basedOn: string; looksAt: string }
-  export type GuideBlock = { kind: 'heading'; text: string } | { kind: 'paragraph'; text: string } | { kind: 'compare'; rows: readonly GuideCompareRow[] }
-  export interface GuideArticle { slug; lang; title; summary; shortAnswer; targetQuery; datePublished; dateModified; body: readonly GuideBlock[] }
-  export const GUIDE_SLUG_PATTERN: RegExp
-apps/web/content/guides/articles.ko.ts   export const GUIDE_ARTICLES_KO: readonly GuideArticle[]
-apps/web/content/guides/articles.en.ts   export const GUIDE_ARTICLES_EN: readonly GuideArticle[]
-apps/web/server/guides/guide-source.ts   export function getGuideArticles(): readonly GuideArticle[]
-apps/web/server/guides/guide-validate.ts export function validateGuideArticles(articles): readonly string[]
-apps/web/server/guides/guide-routing.ts
-  guidePath(lang, slug) · guideIndexPath(lang) · birthInputPath(lang)
-  type GuideAvailability · guideAvailability(articles) · findGuide(articles, lang, slug) · guidesOf(articles, lang)
-  type GuideLocation = render | redirect{to} | not_found
-  resolveGuideLocation(locale, slug | null, availability, enabled): GuideLocation
-apps/web/server/guides/guide-redirects.ts
-  interface GuideRedirectRule { source; destination; permanent: true }
-  buildGuideRedirects({ articles, enabled }) · guideRedirectsForConfig(env?) · guideRedirectFor(publicPathname, env?): { status: 308; location } | null
-apps/web/next.config.ts   async redirects(): 기존 규칙 뒤에 ...guideRedirectsForConfig() 를 잇는다
-apps/web/server/guides/guide-ui-copy.ts   interface GuideUiCopy(indexTitle·homeLink·compareHeading·compareBasedOn·compareLooksAt·startLead·startLink) · GUIDE_UI_COPY
-apps/web/server/guides/guide-copy.ts
-  CopyUnit · CopyViolation · CopyCheck · guideCopyUnits(article) · uiCopyUnits(lang) · guideCopyViolations(articles, check?) · conventionsCopyCheck()
-apps/web/server/guides/__tests__/guide-copy.test.ts   'guide copy <lang>/<slug>' · 'guide copy target count' · 'guide copy ui <lang>'
-apps/web/server/guides/__tests__/guide-validate.test.ts   'guide articles are valid'
-apps/web/components/guides/ux-key.ts   SEO_GEO_AEO_UX_KEYS(01.page_title·short_answer·body·compare_block·compare_heading·start_lead·start_link, 02.page_title·article_list·article_link, 03.guide_index_link)
-apps/web/components/guides/GuideArticleView.tsx · GuideCompareBlock.tsx · GuideIndexList.tsx · GuideIndexLink.tsx   // 서버 컴포넌트
-apps/web/app/[locale]/guides/page.tsx · apps/web/app/[locale]/guides/[slug]/page.tsx   // dynamicParams=false, generateStaticParams, generateMetadata, 기본 export
+apps/web/server/paid-sale/paid-entry.ts
+  export interface PaidEntrySite { page: 'home' | 'type' | 'system' | 'compare' | 'birth' | 'result' | 'match' | 'invite' | 'guide'; module: string; selector: string }   // module 은 Source 상대 경로, selector 는 그 페이지 결제 화면 요소(구매 버튼·결제 폼)의 CSS 선택자
+  export const PAID_ENTRY_SITES: readonly PaidEntrySite[]   // TASK-0a 가 Source 에서 채운다. 적어도 result·match
+  export const CHECKOUT_LINK_PATTERNS: readonly RegExp[]   // 결제 화면으로 가는 링크의 href 꼴(결제 폼 자리 앵커 '#…' 와 그 자리를 여는 쿼리 등). 결제 화면 전용 route 는 없다(Q-seo-geo-aeo-21). TASK-0a 가 기존 링크로 채운다. 없으면 빈 배열
+  export function isCheckoutHref(href: string): boolean   // 절대·상대 주소 모두 받아 CHECKOUT_LINK_PATTERNS 로 본다
+  export function countPaidEntryPoints(root: ParentNode): number   // PAID_ENTRY_SITES 의 selector 에 맞는 요소 수 + unlockReport 를 action 으로 쓰는 form 수 + isCheckoutHref 인 a[href] 수. 겹친 요소는 한 번만 센다. 영어 응답 0, 한국어 결과·궁합 응답 1 이상(AC-seo-geo-aeo-042)
+
+apps/web/test-support/locale-flows.ts   // 시험 진입점(도움 모듈). 운영 코드가 import 하지 않는다
+  export function unlockReportFormForTest(input: { product: PremiumProduct; subjectId: string; locale: string | null }): FormData   // 운영 결제 시작 폼과 같은 칸. locale null 이면 그 칸을 빼고 만든다
+  export interface UnlockReportObservation { result: FormState; purchasesCreated: number; providerCalls: number }
+  export function runUnlockReportForTest(input: { formData: FormData; seed?: readonly PurchaseRecord[] }): Promise<UnlockReportObservation>
+    // 운영 unlockReport 를 createMemoryPurchaseStore(seed)(ADR-0001)와 결제 대행사 대역 아래에서 한 번 부른다.
+    // purchasesCreated 는 부른 뒤 구매 기록 수 - 부르기 전 수, providerCalls 는 대역이 받은 호출 수. 끝에서 대체를 되돌린다.
+    // AC-seo-geo-aeo-042: locale 'en' 이면 result 에 checkout 이 없고 error 가 'paid_locale_closed', purchasesCreated 0, providerCalls 0. locale 'ko' 는 지금 결과 그대로
 ```
 
-고정 문구(UXDR-0010 2절, ADR-0010 6절): ko `해설 글 모음`·`해설 글 모음 보기`·`체계별 비교`·`기준:`·`보는 것:`·`내 생년월일로 무료 결과를 만들어 볼 수 있습니다.`·`무료 결과 만들기`, en `Guides`·`Browse guides`·`Compare the systems`·`Based on:`·`Looks at:`·`You can make a free result from your birth date.`·`Make my free result`.
+걷힌 것: `CHECKOUT_PAGE_PATTERNS`, `checkoutPagePath`, 결제·계약 내용 페이지의 `notFound()`. ADR-0021 2절 원문: "결제 화면은 개인 결과·궁합 페이지 안의 폼이고 따로 여는 route 가 없다. 이 에픽은 그런 route 를 만들지 않고 404 로 둘 결제 경로도 없다. 결제 복귀 route 는 고치지 않는다." `PremiumProduct`·`FormState`·`unlockReport`·`PurchaseRecord`·`createMemoryPurchaseStore` 는 ADR-0001 6절의 것이다.
 
-### 2.4 ADR-0011(표지·운영 기록)
+### 2.3 ADR-0011(영어 운영 확인·운영 기록)
 
 ```text
-apps/web/server/seo/release.ts   SEO_INDEXING_ENV = 'SEO_GEO_AEO_INDEXING' · isIndexingReleased(): boolean
-apps/web/server/seo/legacy.ts    LEGACY_ROBOTS · LEGACY_SITEMAP · legacyAlternates(pathname)
-apps/web/server/seo-ops/measurement.ts   IsoDate · measurementWeekStart · baselineWeeks · earliestIndexingDeploy · afterWeeks · weeklyAverage · Judgment · judge · judgeEnglish
-apps/web/server/seo-ops/records.ts       QueryResearchRow · parseQueryResearch · MetricId · Instrument · METRIC_ROWS · WeeklyValueRow · WeeklyAverageRow · AiCitationRow · FunnelRow · JudgmentRow · DeployRow · EnglishCheckRow · EnglishVisitRow · EnglishJudgmentRow · ToolRow · EdgeSettingRow · CrawlerCheckRow · SeoRecords · parseSeoRecords · RecordProblem · checkSeoRecords
-apps/web/scripts/ops/seo-records-check.ts · seo-crawler-check.ts · seo-english-smoke.ts(englishSmokeTargets)
-.planning/epics/seo-geo-aeo/query-research.md · ops-log.md · metrics.md   // 표 열은 ADR-0011 6절 원문
+apps/web/server/seo-ops/records.ts   // 순수 함수. 마크다운 표를 읽는다
+  export interface QueryResearchRow { slug: string; lang: 'ko' | 'en'; targetQuery: string; source: string; researchedOn: IsoDate }
+  export function parseQueryResearch(markdown: string): readonly QueryResearchRow[]
+  export type MetricId = 'indexed_pages' | 'ai_cited_queries' | 'search_clicks' | 'search_visits'
+  export type Instrument = 'google_search_console' | 'naver_search_advisor' | 'ai_citation_check' | 'cloudflare_web_analytics'
+  export const METRIC_ROWS: readonly { metric: MetricId; instrument: Instrument }[]   // 여섯 쌍(AC-seo-geo-aeo-026 순서)
+  export interface WeeklyValueRow { phase: 'baseline' | 'after'; metric: MetricId; instrument: Instrument; weekStart: IsoDate; weekEnd: IsoDate; value: number; measuredOn: IsoDate }
+  export interface WeeklyAverageRow { phase: 'baseline' | 'after'; metric: MetricId; instrument: Instrument; average: number }
+  export interface AiCitationRow { phase: 'baseline' | 'after'; weekStart: IsoDate; query: string; engine: 'chatgpt' | 'perplexity'; cited: '예' | '아니오'; citedRef: string; askedOn: IsoDate }
+  export interface FunnelRow { weekStart: IsoDate; guideVisits: number | '볼 수 없음'; birthInputFromGuide: number | '볼 수 없음'; resultFromBirthInput: number | '볼 수 없음'; screens: string }
+  export interface JudgmentRow { metric: MetricId; instrument: Instrument; baselineAverage: number; afterAverage: number; judgment: Judgment; judgedOn: IsoDate; note: string }
+  export interface DeployRow { name: 'A' | 'B' | 'indexing_off' | 'indexing_on' | 'locales_change'; commit: string; finishedAt: string; indexing: 'off' | 'on'; locales: string }
+  export interface EnglishCheckRow { check: 'page' | 'paid_entry' | 'result_flow'; url: string; status: number | null; htmlLang: string; headingMatched: boolean | null; paidEntryCount: number | null; by: 'script' | 'browser'; checkedOn: IsoDate }
+  export interface EnglishVisitRow { weekStart: IsoDate; weekEnd: IsoDate; value: number; measuredOn: IsoDate }
+  export interface EnglishJudgmentRow { afterAverage: number; judgment: Judgment; judgedOn: IsoDate; note: string }
+  export interface ToolRow { tool: 'google_search_console' | 'naver_search_advisor'; origin: string; verification: '확인됨' | '미확인'; verifiedOn: IsoDate; sitemapUrl: string; sitemapStatus: string; submittedOn: IsoDate | '' }
+  export interface EdgeSettingRow { setting: string; value: string; checkedOn: IsoDate }
+  export interface CrawlerCheckRow { userAgent: string; url: string; status: number; titleFound: boolean; checkedOn: IsoDate }
+  export interface SeoRecords { queries: readonly QueryResearchRow[]; deploys: readonly DeployRow[]; tools: readonly ToolRow[]; edge: readonly EdgeSettingRow[]; crawler: readonly CrawlerCheckRow[]; robotsMatch: { matched: boolean; checkedOn: IsoDate } | null; weekly: readonly WeeklyValueRow[]; averages: readonly WeeklyAverageRow[]; citations: readonly AiCitationRow[]; funnel: readonly FunnelRow[]; judgments: readonly JudgmentRow[]; englishChecks: readonly EnglishCheckRow[]; englishVisits: readonly EnglishVisitRow[]; englishJudgment: EnglishJudgmentRow | null }
+  export function parseSeoRecords(files: { queryResearch: string; opsLog: string; metrics: string }): SeoRecords
+  export interface RecordProblem { file: 'query-research.md' | 'ops-log.md' | 'metrics.md'; line: number | null; ac: string; message: string }
+  export function checkSeoRecords(records: SeoRecords, opts: { stage: 'baseline' | 'deployed' | 'judged'; firstCommitOf?: (slug: string, lang: 'ko' | 'en') => IsoDate | null }): readonly RecordProblem[]
+
+apps/web/scripts/ops/seo-english-smoke.ts   // 운영자 CLI. AC-seo-geo-aeo-038·042 운영 주소 부분
+  사용: ... seo-english-smoke.ts --origin <운영 주소> [--result-path <영어 개인 결과 공개 경로>]
+  대상: listPublicPages({ ENABLED_LOCALES: 'ko,en' }) 의 영어판 전부(약관은 뺀다), 영어 생년월일 입력(birthInputPath('en')), --result-path 를 주면 그 개인 결과
+  내는 것: 페이지마다 상태·<html lang>·맨 위 제목이 publicPageHeading(해설 글은 글 제목)과 같은지, 홈·생년월일 입력·개인 결과의 countPaidEntryPoints(0 기대). ops-log.md 「영어 확인」 표 줄 꼴. 어긋남이 있으면 1
+  export function englishSmokeTargets(resultPath?: string): readonly { check: EnglishCheckRow['check']; path: string; expectedHeading: string | null }[]   // 순수 함수. 대상 수는 등록표의 영어판 수(약관 제외) + 생년월일 입력 1 + 결과 경로를 주면 1
+
+.planning/epics/seo-geo-aeo/ops-log.md
+  ## 영어 확인   표 열: check | url | status | html_lang | heading_matched | paid_entry_count | by | checked_on   // 해당 없는 칸은 '-'
+.planning/epics/seo-geo-aeo/metrics.md
+  ## 영어 유입   표 열: week_start | week_end | value | measured_on
+  ## 영어 판정   표 열: after_average | judgment | judged_on | note
 ```
 
-ADR-0011 6절의 인터페이스 칸 이름과 타입은 원문이 정본이다. 위 목록은 심볼 이름만 옮겼다. 칸이 필요한 스텁은 TASK-0b 의 테스트 계획 원문 1절 `RECORDS_OK` 가 쓰는 칸 이름과 맞춘다.
+ADR-0011 6절의 나머지 기록 표 열(배포·검색 도구·앞단 설정·크롤러 확인·robots 대조·미리보기, 주별 값·주 평균·AI 인용·이어짐·판정)은 웨이브 1 판과 같다. 실행 방법은 웨이브 1 확인(L12)대로 `node apps/web/scripts/ops/<이름>.ts` 이고 `tsx` 를 들이지 않는다.
 
-## 3. Source 대응(S4a 세션이 2026-10-28 `epic/seo-geo-aeo` 작업 사본에서 확인)
+## 3. 지금 코드와의 차이(S4a 세션이 2026-10-28 epic root 작업 사본에서 확인)
 
-| 항목 | 확인한 것 | 설계 가정과 | TASK-0a 가 할 것 |
+| 원문 심볼 | 지금 코드 | 웨이브 2 TASK-0a | 몸체를 채우는 task |
 |---|---|---|---|
-| 한국어 rewrite 자리 | `apps/web/next.config.ts` 의 `rewrites()` 가 `afterFiles: defaultLocaleRewrites()`(`apps/web/i18n/config.ts`)를 낸다. `worker.ts` 가 아니다 | ADR-0010 2절의 `next.config.ts` 갈래 | `/robots.txt`·`/sitemap.xml`·`/llms.txt` 가 파일 시스템 라우트로 먼저 걸리는지 적는다. 걸리지 않으면 TASK-7 이 keep 목록에 셋을 더한다 |
-| 켜진 언어 판정 | `i18n/config.ts` 의 `LOCALE_SETTINGS[l].enabled`(ko 만 true)와 빌드 환경값 `NEXT_PUBLIC_PREVIEW_LOCALES` 로 만든 `ENABLED_LOCALES` 상수, `isEnabledLocale`, `localePath`. `[locale]/layout.tsx` 의 `generateStaticParams` 가 이 상수를 돈다 | 상수 이름 `ENABLED_LOCALES` 가 ADR-0021 의 환경값 이름과 같다 | 이 상수를 쓰는 곳 목록(`rg -n "ENABLED_LOCALES|isEnabledLocale|localePath" apps/web`)을 적는다. 미리보기 환경값의 처리는 TASK-1 몫이다 |
-| 지원 언어 | `ko`·`en`·`ja`·`zh-hant`·`zh-hans`·`th`·`vi`·`id`·`ar` 9개, 타입 `Locale`(`@crossfate/narrate`). BCP 47 태그는 `LOCALE_SETTINGS[l].lang`(`zh-Hant`·`zh-Hans`) | `hreflangOf` 대응표 | 대응표 값을 적는다 |
-| 체계 해설·비교 | `app/[locale]/system/[slug]`(`SYSTEM_SLUGS`)와 `app/[locale]/compare/[slug]`(`getMessages('ko').compares`) 이고 둘 다 slug 가 여럿이다 | ADR-0009 는 `system`·`compare` 를 페이지 하나로, 테스트 계획은 `pp(l, '/system')`·`pp(l, '/compare')` 와 `2 × 34` 로 적었다 | slug 수와 공개 경로를 적는다. 상류 확인 요청은 INDEX N절 1 |
-| 결제 화면 route | `app/` 아래에 결제 화면·계약 내용 화면 route 가 없다. `CheckoutForm`·`PurchaseReceipt` 는 결과·궁합 페이지 안의 컴포넌트다 | ADR-0021 `CHECKOUT_PAGE_PATTERNS`·`checkoutPagePath` 와 테스트 계획 TC-060·061·062 가 별도 결제 페이지를 가정한다 | 결제 화면이 주소로 열리는 길(쿼리·결제 대행사 창)을 모두 적는다. 상류 확인 요청은 INDEX N절 2 |
-| 생년월일 입력 | `app/[locale]/birth/page.tsx`. 공개 경로는 한국어 `/birth`, 영어 `/en/birth` 로 보인다 | `birthInputPath` | 확인해 적는다 |
-| 없는 경로 | `app/[locale]/[...rest]/page.tsx` 가 `notFound()` 로 `[locale]/not-found.tsx` 를 띄운다 | 기존 없는 페이지 화면 | not-found 화면의 맨 위 제목과 Next 16 의 not-found 오류 판정 함수 이름을 적는다 |
-| 비공개 페이지 noindex | 결과·궁합·초대·지운 결과 페이지가 `robots: { index: false, follow: false }` | ADR-0009 2절 그대로 | 없음 |
-| 운영 밖 호스트 | `apps/web/lib/hostPolicy.ts` 가 `X-Robots-Tag: noindex, nofollow` 를 붙인다(시험 `lib/__tests__/hostPolicy.test.ts`) | ADR-0009 2절 그대로 | 운영 호스트 판정이 `NEXT_PUBLIC_SITE_URL` 을 읽는지 적는다 |
-| 운영 주소 | `apps/web/.env.production` 이 `NEXT_PUBLIC_SITE_URL=https://crossfate.app`, `.env.example` 이 `https://crossfate.example.com`. `[locale]/layout.tsx` 는 값이 없으면 `http://localhost:3000` 으로 물러선다 | CI 빌드에서 `getSiteOrigin()` 이 던질지(ADR-0011 7절) | 빌드가 `.env.production` 을 읽는지 적는다 |
-| 기존 robots·sitemap | `app/robots.ts`·`app/sitemap.ts` 가 없다 | ADR-0011 2절 표의 "지금 없으면" 갈래 | `apps/web/public/` 에 `robots.txt`·`sitemap.xml` 이 있는지 보고 `LEGACY_ROBOTS`(없으면 `User-agent: *`·`Allow: /`)·`LEGACY_SITEMAP`(없으면 `[]`)을 채운다 |
-| CI | `.github/workflows/ci.yml` 에 CIC-0001·CIC-0002 job 이 있고 CIC-0002 에 JSON 리포터·업로드 단계가 없다 | ADR-0011 7절 | TASK-0c 몫이다(인프라 소유) |
+| `siteRootUrl` | 없음 | 스텁(`''`) | TASK-9 |
+| `publicPageSlugs` | 없음. 등록표는 이미 `system:<slug>`·`compare:<slug>` 로 slug 마다 항목을 낸다(`public-pages.ts:48-58`). 출처는 `SYSTEM_SLUGS`(`lib/systemGuide.ts`), `getMessages('ko').compares`, `typeNames('ko')`+`toSlug`(`lib/typeSlug.ts`) | 실제 몸체(아래 4절 예외) | TASK-0a |
+| `countPublicPages` | 없음 | 스텁(`0`) | TASK-9 |
+| `isPrivatePath` | 앞 조각이 지원 언어면 떼고 본다(`public-pages.ts:98-103`). `/ko/result/x` 도 참이다 | 바꾸지 않는다 | TASK-7 이 TC-009 판정 비교에서 어긋나면 `splitPublicPath` 로 맞춘다 |
+| `websiteJsonLd` | `url` 이 그 언어 홈의 대표 주소(`json-ld.ts:45-56` `homeUrl`) | 바꾸지 않는다 | TASK-9 |
+| `faq-items.ts` 넷 | 파일 없음. 홈만 FAQ 를 보인다. 홈 `page.tsx` 가 `getFaq(locale)` 를 직접 읽어 JSON-LD(`page.tsx:74`)와 화면(`page.tsx:175-` 인라인 `details > summary`·`details > p`)에 쓴다. 별도 FAQ 컴포넌트가 없다 | `FAQ_DOM_ATTRS` 는 원문 값, `faqItemsFor` 는 `null`, `listFaqPages` 는 `[]`, `normalizeFaqText` 는 `''` | TASK-9 |
+| `CHECKOUT_LINK_PATTERNS` | 없음. 옛 `CHECKOUT_PAGE_PATTERNS`·`checkoutPagePath` 스텁이 있다(`paid-entry.ts:14-23`) | 새 상수는 `[]`. 옛 둘은 지우지 않고 `@deprecated` 주석만 단다(웨이브 1 인수 테스트가 import 할 수 있다) | TASK-6(옛 둘도 TASK-6 이 지운다) |
+| `UnlockReportObservation`·`runUnlockReportForTest` | 없음 | 스텁(`{ result: {} as FormState, purchasesCreated: 0, providerCalls: 0 }` 꼴의 타입 기본값) | TASK-6 |
+| `englishSmokeTargets` | `(): readonly { path: string }[]`(원문과 다름) | 원문 시그니처로 바꾸고 `[]` | TASK-8 |
+| `records.ts` 타입 | `EnglishCheckRow` 가 `item`·`result`·`checkedOn`, `SeoRecords` 가 `edgeSettings`·`englishJudgments` 등 원문과 다른 칸(`records.ts:65-118`) | 2.3 원문 칸으로 맞춘다. 함수 몸체는 스텁 그대로 | TASK-8 |
 
-## 4. TASK-0a 가 PR 본문 대응표에 더 적을 것
+## 4. 웨이브 2 스텁 규칙
 
-ADR-0009·0010·0011·0021 N절의 확인 목록과 테스트 계획 N절 3 의 목록이다. 행마다 값과 검색 명령·출력을 적는다.
+- 새 함수 몸체는 타입 기본값(빈 문자열·빈 배열·`null`·0·`false`)이다. 새 상수 가운데 값이 설계에 글자로 정해진 것(`FAQ_DOM_ATTRS`)은 그 값이다. 웨이브 1 규칙과 같다.
+- 예외 하나: `publicPageSlugs` 는 기존 slug 목록을 기존 순서 그대로 낸다. 테스트 계획 1절이 모든 slug 기반 TC 의 머리에서 `publicPageSlugs(kind)` 가 기존 목록과 같은지 먼저 본다. 빈 배열이면 웨이브 1 에서 green 이던 TC(014·015 등, done task 몫)가 모두 red 가 되어 그 TC 를 다시 맡을 todo task 가 없다. 이 함수는 기존 목록을 읽기만 해 동작을 바꾸지 않는다(웨이브 1 의 `LEGACY_*` 와 같은 자리다).
+- `countPublicPages` 는 일부러 스텁(0)이다. TC-001·057·062 가 이 값으로 기대 개수를 맞춘다. 실제 값이면 TC-057 처럼 done task 로 이미 동작이 맞는 TC 가 TASK-0b 에서 바로 green 이 되어 red-first 를 깨뜨릴 수 있다.
+- 몸체가 이미 있는 함수(`websiteJsonLd`·`isPrivatePath`·`listPublicPages` 등)와 페이지·컴포넌트는 고치지 않는다.
 
-- 유형 32개 slug 목록의 모듈과 export 이름, 언어별 약관 경로 목록과 영어판이 있는 약관(`LEGAL_PATHS`), 영어 문구 파일과 페이지별 제목 키(`EN_HEADING_KEYS`), 기존 홈 설명 메타 메시지 키
-- `lib/faq.ts` 의 꼴, FAQ 를 보이는 공개 페이지와 질문·답 요소 선택자
-- 결과·궁합·초대 페이지의 시험 대역 저장소와 결과 페이지의 체계 비교 요소 선택자, 구매 저장소·결제 대행사 대역
-- 꺼진 언어 404 를 내는 자리와 루트 레이아웃의 `<html lang>` 자리
-- Next 16 의 사이트맵·robots 직렬화 함수 경로(`resolveSitemap`·`resolveRobots`)와 not-found 오류 판정 함수 이름
-- `splitPublicPath('/')` 의 `rest` 를 `''` 로 할지 `'/'` 로 할지(TASK-0a 가 정하고 스텁 주석에 적는다)
-- `docs/conventions.md` 7번 섹션 문구 검사의 진입 함수와 꼴, 영어 AI 투 규칙이 있는지
-- `unlockReport` 를 부르는 폼마다 `locale` 칸이 있는지, 구매 진입점이 있는 페이지와 요소(`PAID_ENTRY_SITES`), 기간 상품 `not_korean` 을 영어 요청 반환으로 단언하는 기존 시험
-- 생년월일 제출·초대·궁합 만들기 서버 코드의 진입 함수(`locale-flows.ts` 몸체)
-- 영어 문구 파일의 빈 키와 빠진 키 목록, 영어 결과 문장 원천에 한국어만 있는 자리
-- `next.config.ts` 가 앱 TS 모듈(글 출처)을 import 할 수 있는지, `[locale]` 구간의 `loading.tsx` 유무
-- `tsx` 가 이미 의존성에 있는지(없으면 기존 운영 스크립트의 실행 방법)
+## 5. TASK-0a 가 PR 본문 대응표에 더 적을 것
+
+웨이브 1 대응표(`impl/TASK-0a.md`)에 이미 있는 행은 다시 확인만 하고, 아래는 새로 적는다. 행마다 값과 검색 명령·출력을 적는다.
+
+- 결제 화면으로 가는 링크의 실제 `href` 표본(테스트 계획 TC-061 의 `CHECKOUT_HREF_SAMPLES`). 웨이브 1 확인 S5 의 `#paywall` 앵커(`Paywall.tsx:55`·`actions.ts:108`)가 `a[href]` 로 나오는 곳이 있는지, `?pay=failed` 처럼 결제 자리를 여는 쿼리가 링크로 나오는지. `CHECKOUT_LINK_PATTERNS` 권고 값.
+- `PAID_ENTRY_SITES` 권고 행(웨이브 1 L8 의 `section#paywall`·`[data-gender-pick]`·궁합 `Paywall`·`StickyBuyBar`)과 `unlockReport` 를 action 으로 쓰는 form 을 렌더 HTML 에서 고르는 방법(서버 액션 폼의 숨은 칸 이름).
+- FAQ 를 보이지 않는 유형 페이지가 있는지(테스트 계획 N절 3, TC-012 의 대조 페이지 `F`). 홈 밖에 FAQ 를 보이는 공개 페이지가 없음을 다시 확인한다.
+- 홈 FAQ 를 그리는 자리(`page.tsx` 인라인인지 컴포넌트인지)와 TASK-9 가 컴포넌트로 꺼낼 때의 이름 권고.
+- `runUnlockReportForTest` 의 결제 대행사 대역 자리(웨이브 1 L3 의 `paymentAdapter()`, `lib/purchase.ts:186`)와 구매 기록 수를 셀 방법.
+- `confirmPayment`(`actions.ts:167`)와 결제 복귀 GET(`/api/payment/return/...`)이 영어 locale 을 받는 길. ADR-0021 은 결제 복귀 route 를 고치지 않는다고 적었고 `confirmPayment` 는 적지 않았다. 고치지 않고 사실만 적는다.
 
 ## N. Notes
 
 - 이 파일은 S4a 가 쓴다. S4b 워커는 이 파일을 고치지 않고 확인 결과를 PR 본문 대응표와 `impl/TASK-0a.md` 에 남긴다. ADR N절에 옮기는 일은 PO·사람 몫이다.
+- 웨이브 1 판(2026-10-28 첫 S4a)의 6절 전체 사본과 Source 대응 3절은 이 파일의 git 이력에 있다.

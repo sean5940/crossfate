@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-10-28
 last-reviewed: 2026-10-28
-status: todo
+status: done
 epic-key: seo-geo-aeo
 task-id: TASK-0c
 deps: []
@@ -17,6 +17,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-seo-geo-aeo-TASK-0c-2aa98bdca35a
 ---
 
 # TASK-0c: CIC-0002 에 인수 테스트 JSON 리포트를 쓰고 올리는 단계를 더하고 두 job 명령이 로컬 게이트와 같은지 확인한다

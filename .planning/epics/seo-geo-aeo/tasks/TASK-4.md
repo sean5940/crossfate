@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-10-28
 last-reviewed: 2026-10-28
-status: todo
+status: done
 epic-key: seo-geo-aeo
 task-id: TASK-4
 deps: [TASK-0m, TASK-1, TASK-2, TASK-3]
@@ -20,6 +20,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-seo-geo-aeo-TASK-4-b1a105ad6b25
 ---
 
 # TASK-4: 해설 글 출처·검사·언어판 이동 판정·영구 이동 규칙·문구 테스트와 글·목록 페이지·홈 링크를 둔다
@@ -57,3 +58,27 @@ superseded-by: null
 
 - TC-seo-geo-aeo-031·040·043 은 이 task 의 판정을 쓰지만 사이트맵·llms.txt 까지 보므로 TASK-7 이 맡는다. TC-seo-geo-aeo-013·020·023·027·028·030 은 실제 글 20편을 보므로 TASK-5 가 맡는다.
 - 한국어 rewrite 는 `next.config.ts` 의 `afterFiles` 라 Next 가 `redirects` 를 먼저 본다. 이동 규칙의 `source` 는 공개 경로(한국어는 접두어 없음)다(ADR-0010 2절). `worker.ts` 갈래는 쓰지 않는다(`context/TASK-0a.md` 3절).
+
+### blocked 사유 (2026-10-28)
+
+멈춘 이유: 워커가 사람 판단이 필요하다고 멈췄다 (`needs_human`)
+재개 조건: 워커 로그·PR 본문에 남긴 질문의 답을 정한 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=needs_human · 워커가 적은 이유: 미머지 선행이 둘(feat/seo-geo-aeo-TASK-2 #168, feat/seo-geo-aeo-TASK-3 #169)이라 작업트리 기준을 고르지 않았음. TASK-3이 TASK-2를 품고 있어 #168이 머지되면 다시 돌릴 수 있음 · 세션 7c986bd9-8cb4-4a00-9b86-358c8d18baef · 기록: ultra_run_one (2026-10-28)
+
+### blocked 사유 (2026-10-28)
+
+멈춘 이유: 워커가 사람 판단이 필요하다고 멈췄다 (`needs_human`)
+재개 조건: 워커 로그·PR 본문에 남긴 질문의 답을 정한 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=needs_human · 워커가 적은 이유: TC-026 영어 AI 투 규칙이 없어 V2 를 닫지 못함. 7번 섹션에 영어 규칙을 더할지, 인수 기준을 바꿀지 사람이 정해야 함 (draft PR #170). · 세션 fb9a4367-40d6-4f10-a34f-ac6b2ee757cd · 기록: ultra_run_one (2026-10-28)
+
+### blocked 사유 (2026-10-28)
+
+멈춘 이유: 이 task 의 TC 실행 수가 진입 웨이브에서 얼린 TC 별 테스트 수(잠금 기록 tc_counts)와 다르거나 skip 이 있거나 red 다 (`tc_mismatch`)
+재개 조건: TC 이름 앞머리·skip·실패를 고친 커밋을 PR 브랜치에 올린 뒤 todo 로 되돌린다
+근거: PR #170 · head 1d9de42 · tests: {"assigned": ["TC-seo-geo-aeo-007", "TC-seo-geo-aeo-017", "TC-seo-geo-aeo-024", "TC-seo-geo-aeo-025", "TC-seo-geo-aeo-026", "TC-seo-geo-aeo-029", "TC-seo-geo-aeo-044"], "counts": {"TC-seo-geo-aeo-006": {"run": 1, "skipped": 0}, "TC-seo-geo-aeo-007": {"run": 1, "skipped": 0}, "TC-seo-geo-aeo-011": {"run": 1, "skipped": 0}, "TC-seo-geo-aeo-012": {"run": 1, "skipped": 0}, "TC-seo-geo-aeo-014": {"run"… · 검증: sdlc_task_verify (2026-10-28)
+
+### blocked 사유 (2026-10-28)
+
+멈춘 이유: 독립 검토의 차단 finding 이 반증에서 살아남았다 (`review_block`)
+재개 조건: 원장 task_verify_blocked 행과 판정 캐시의 차단을 고친 커밋을 올린 뒤 todo 로 되돌린다
+근거: PR #170 · head 0b33a72 · review: {"cached": false, "fallback": "same_runtime", "independence": "process-only", "manifest_sha": "e351731d09b2b974268ae0e67e4b211efc600c8b04d3e41befee4fd7040f15ee", "ok": false, "producer": "claude", "producer_source": "actual", "reason": "review_block", "risk": "high", "runtime": "claude", "slots": ["review/build/s1"], "survivors": [], "verdict": "impossible"} · 검증: sdlc_task_verify (2026-10-28)

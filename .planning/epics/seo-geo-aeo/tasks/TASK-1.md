@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-10-28
 last-reviewed: 2026-10-28
-status: todo
+status: done
 epic-key: seo-geo-aeo
 task-id: TASK-1
 deps: [TASK-0m]
@@ -20,6 +20,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-seo-geo-aeo-TASK-1-e1369f53413e
 ---
 
 # TASK-1: 켜진 언어를 환경값 `ENABLED_LOCALES` 하나로 읽고 공개 경로 함수를 두며 기존 켜진 언어 판정을 모두 그 함수로 바꾼다

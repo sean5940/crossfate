@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-10-28
 last-reviewed: 2026-10-28
-status: todo
+status: done
 epic-key: seo-geo-aeo
 task-id: TASK-5
 deps: [TASK-0m, TASK-4]
@@ -20,6 +20,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-seo-geo-aeo-TASK-5-a5d74288d1b4
 ---
 
 # TASK-5: 검색어 조사 기록의 대상 검색어로 한국어·영어 해설 글 각 10편을 글 데이터 파일에 쓰고 문구 테스트를 통과시킨다
@@ -51,3 +52,9 @@ superseded-by: null
 
 - 글은 모델이 쓰고 사람 검수 없이 문구 테스트만으로 병합한다(PRD Q-seo-geo-aeo-07). 문구 테스트가 영어 AI 투를 보지 못하면(INDEX N절 4) 영어 글 품질은 기계로 막히지 않는다.
 - 글을 고치는 뒤의 커밋은 `dateModified` 를 손으로 바꾼다(ADR-0010 3절 리스크). 이 task 는 처음 쓰는 판이라 두 날짜가 같아도 된다.
+
+### blocked 사유 (2026-10-28)
+
+멈춘 이유: 워커가 사람 판단이 필요하다고 멈췄다 (`needs_human`)
+재개 조건: 워커 로그·PR 본문에 남긴 질문의 답을 정한 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=needs_human · 워커가 적은 이유: 운영자가 쓰는 검색어 조사 기록 query-research.md 가 origin/epic/seo-geo-aeo 에 없어 첫 글 커밋보다 먼저 머지돼야 한다는 명세 조건을 못 맞춤(git log 출력 없음). · 세션 f73cf76d-db3e-4061-9034-2a5b6185b4a6 · 기록: ultra_run_one (2026-10-28)

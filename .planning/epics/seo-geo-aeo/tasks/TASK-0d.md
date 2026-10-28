@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-10-28
 last-reviewed: 2026-10-28
-status: todo
+status: done
 epic-key: seo-geo-aeo
 task-id: TASK-0d
 deps: [TASK-0a]
@@ -18,6 +18,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-seo-geo-aeo-TASK-0d-94f9a1323b60
 ---
 
 # TASK-0d: 새 TC 가 함께 쓸 주소·렌더·robots 판정 도우미와 글·운영 기록·비공개 페이지 픽스처를 QA 경로 지원 모듈에 두고 환경을 확인한다
@@ -52,3 +53,9 @@ superseded-by: null
 
 - nextjs 스택에는 `dart_test.yaml`·`flutter_test_config.dart` 에 해당하는 공유 설정 파일을 두지 않는다. 테스트 계획이 환경을 파일 머리 주석·`vi.mock`·`vi.stubEnv` 로 정했기 때문이다. 대신 그 환경이 이 저장소에서 실제로 서는지와 공통 픽스처를 이 task 가 맡는다.
 - `RECORDS_OK` 의 칸 이름은 ADR-0011 6절 인터페이스(TASK-0a 스텁 타입)를 따른다. 테스트 계획 원문과 스텁 타입이 다르면 원문 칸 뜻을 지키고 PR 본문에 대응을 적는다.
+
+### blocked 사유 (2026-10-28)
+
+멈춘 이유: PR 이 이 task 역할의 소유 범위 밖이나 다른 역할 소유 경로를 바꿨다(또는 세션이 메인 체크아웃·상태를 바꿨다) (`scope_violation`)
+재개 조건: 범위 밖 변경을 PR 에서 빼거나 소유 역할의 task 로 옮긴 뒤 todo 로 되돌린다
+근거: PR #165 · head 7a17c4d · scope: {"git_only": [], "own": [".planning/epics/seo-geo-aeo/impl/TASK-0d.md"], "partial": false, "paths": 61, "role": "qa", "violations": [{"kind": "outside_owned", "path": ".planning/epics/seo-geo-aeo/impl/TASK-0a.md", "repo": "source"}, {"kind": "outside_owned", "path": "apps/web/app/[locale]/guides/[slug]/page.tsx", "repo": "source"}, {"kind": "outside_owned", "path": "apps/web/app/[locale]/guides/pa… · 검증: sdlc_task_verify (2026-10-28)

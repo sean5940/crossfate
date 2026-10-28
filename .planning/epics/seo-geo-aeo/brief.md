@@ -10,8 +10,8 @@ stack: null
 epic-key: seo-geo-aeo
 input-docs:
   - epics/seo-geo-aeo/approvals/2P-seo-geo-aeo-01@c720de62c25e9a3b8f76624010438e23dc4cea82.md
-  - epics/seo-geo-aeo/approvals/DESIGN-seo-geo-aeo@6b554844ab87104bb03932fe482478555a72bdea.md
-  - epics/seo-geo-aeo/approvals/PRD-seo-geo-aeo@df388e6351addbf9efdf74662e45db0aae141599.md
+  - epics/seo-geo-aeo/approvals/DESIGN-seo-geo-aeo@0e3d558929a395998c7976082169ae10fb6f9aed.md
+  - epics/seo-geo-aeo/approvals/PRD-seo-geo-aeo@8e4efeb4d3871127eefb955556e59e057e83e9da.md
 related: []
 supersedes: null
 superseded-by: null
@@ -26,8 +26,8 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 | 단계 | 승인 ID | 승인 blob | 승인 기록 |
 |---|---|---|---|
 | S1 | 2P-seo-geo-aeo-01 | c720de62c25e9a3b8f76624010438e23dc4cea82 | epics/seo-geo-aeo/approvals/2P-seo-geo-aeo-01@c720de62c25e9a3b8f76624010438e23dc4cea82.md |
-| S2 | PRD-seo-geo-aeo | df388e6351addbf9efdf74662e45db0aae141599 | epics/seo-geo-aeo/approvals/PRD-seo-geo-aeo@df388e6351addbf9efdf74662e45db0aae141599.md |
-| S3 | DESIGN-seo-geo-aeo | 6b554844ab87104bb03932fe482478555a72bdea | epics/seo-geo-aeo/approvals/DESIGN-seo-geo-aeo@6b554844ab87104bb03932fe482478555a72bdea.md |
+| S2 | PRD-seo-geo-aeo | 8e4efeb4d3871127eefb955556e59e057e83e9da | epics/seo-geo-aeo/approvals/PRD-seo-geo-aeo@8e4efeb4d3871127eefb955556e59e057e83e9da.md |
+| S3 | DESIGN-seo-geo-aeo | 0e3d558929a395998c7976082169ae10fb6f9aed | epics/seo-geo-aeo/approvals/DESIGN-seo-geo-aeo@0e3d558929a395998c7976082169ae10fb6f9aed.md |
 
 ## 2. S1 대상 파일
 
@@ -39,54 +39,53 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 
 | Product 경로 | blob |
 |---|---|
-| epics/seo-geo-aeo/prd.md | 6dbdf40d89c8b93a99bc88880902df63334f9346 |
-| epics/seo-geo-aeo/ux/analysis.md | e3a6aae7c73f734ae4bb42b2a7223b4ca219581c |
+| epics/seo-geo-aeo/prd.md | 130fa30473f6d748d131e6e0d268014b2852c259 |
+| epics/seo-geo-aeo/ux/analysis.md | 991f40e875b53b1997e2e7bccbbf5adf1995f4d6 |
 
 ## 4. S3 대상 파일
 
 | Product 경로 | blob |
 |---|---|
-| decisions/adr/0009-public-page-registry-and-indexing.md | 67340a9818f593e8153ad10cd4085ddb751ed2df |
-| decisions/adr/0010-guide-articles-source-and-routing.md | 5138404ed653b0f2f20db4058e81b25b2da3c882 |
-| decisions/adr/0011-deployment-and-operator-records.md | 5075853e5c91e1d915e152efa05283210cee2177 |
-| decisions/adr/0021-english-locale-and-paid-block.md | 37af4cdc4d3f3c72afc3c984cd3f3aa984f7b317 |
+| decisions/adr/0009-public-page-registry-and-indexing.md | 5deb1d80b3b1beb68fae9035f7a10db5e92239da |
+| decisions/adr/0010-guide-articles-source-and-routing.md | 2f53c4b3d3b511720b3fa259378f3ad822b51226 |
+| decisions/adr/0011-deployment-and-operator-records.md | 6b8fb0c104527217837b108ede5ba8fe5fb750fa |
+| decisions/adr/0021-english-locale-and-paid-block.md | 32e086706d88c1ef95c2bba3cef6131360ad6769 |
 | decisions/uxdr/0010-guide-pages-and-home-link.md | eafefe225340f52bfa6eef1ac4784fecb7e45595 |
 | decisions/uxdr/0011-guide-compare-unfolded.md | e3bf1f73662ab3ee2d1cecb5a36d3ec2a2dd38e3 |
-| decisions/uxdr/0018-english-open-no-checkout.md | 5a54fd6baeb2273cd217c32ce357fcb27f943e22 |
+| decisions/uxdr/0018-english-open-no-checkout.md | ed293824e193c2fc207cd8937d7af874b8b2786e |
 | epics/seo-geo-aeo/release.json | 866030ac5634b4a86f072f5f9a04ab889a0071c8 |
-| epics/seo-geo-aeo/test-plan.md | 1c565ff857fbb92c1cee306e0f7a8cb19068676f |
-| epics/seo-geo-aeo/ux/analysis.md | e3a6aae7c73f734ae4bb42b2a7223b4ca219581c |
+| epics/seo-geo-aeo/test-plan.md | 259a087b647bef482010999044291b3421657ebc |
+| epics/seo-geo-aeo/ux/analysis.md | 991f40e875b53b1997e2e7bccbbf5adf1995f4d6 |
 | epics/seo-geo-aeo/ux/flows.json | 4c6deeaa9615a751e00f75bb3d6e537d05c2720a |
-| epics/seo-geo-aeo/ux/keys.md | 022e109aa8aee33dd34518e845040e634698e2e2 |
+| epics/seo-geo-aeo/ux/keys.md | 2e4d65108ed9e44667fc41dea597087770362813 |
 | epics/seo-geo-aeo/ux/screens/UX-seo-geo-aeo-01.default.png | a21c6492bbca507309dbc7ef2d7cd4678962394a |
 | epics/seo-geo-aeo/ux/screens/UX-seo-geo-aeo-01.en.png | a78ed01e4d9c4c0b08f99604e8cf7cd46f3426ba |
 | epics/seo-geo-aeo/ux/screens/UX-seo-geo-aeo-01.error.png | f5e551e23468f3e448251f5f99b7bffe8c28d0b2 |
-| epics/seo-geo-aeo/ux/screens/UX-seo-geo-aeo-01.md | 3bc3dd1970f8e8f3b91e29b6a5bd669067d4ef69 |
+| epics/seo-geo-aeo/ux/screens/UX-seo-geo-aeo-01.md | 524a1c7b5f8c929aa63a6293babdf23591950731 |
 | epics/seo-geo-aeo/ux/screens/UX-seo-geo-aeo-02.default.png | 90533a9c14bc98338bcacc649d6e0578ec5360d0 |
 | epics/seo-geo-aeo/ux/screens/UX-seo-geo-aeo-02.en.png | c1d565466189a23394cce3579896897a5b3a9f8b |
-| epics/seo-geo-aeo/ux/screens/UX-seo-geo-aeo-02.md | 3ce907ca71356940684ff03db50e761fbea31242 |
+| epics/seo-geo-aeo/ux/screens/UX-seo-geo-aeo-02.md | b88df85cf2dcc1f178bc07835fe37419d992e0df |
 | epics/seo-geo-aeo/ux/screens/UX-seo-geo-aeo-03.default.png | 57f5c9d0c0f322ecbef6a55b75a81734c7033341 |
-| epics/seo-geo-aeo/ux/screens/UX-seo-geo-aeo-03.en.png | ebbd7e0153c05bac5674462e2f595c19b53ecdb1 |
-| epics/seo-geo-aeo/ux/screens/UX-seo-geo-aeo-03.md | 7f277c29ae8075b58be10fa76dfed496a8516855 |
-| epics/seo-geo-aeo/ux/screens/UX-seo-geo-aeo-04.md | d8e65ee222ba192a4601d2ff5a5eebc4f8ead04a |
-| epics/seo-geo-aeo/ux/screens/UX-seo-geo-aeo-05.default.png | a30815a5e50f41a59ace6c72dc1592f3cf5e1650 |
-| epics/seo-geo-aeo/ux/screens/UX-seo-geo-aeo-05.en.png | c87c091bac97d0aba9cdc1917dc5243985d639fd |
-| epics/seo-geo-aeo/ux/screens/UX-seo-geo-aeo-05.md | 3629bf2f0dbbcbf7f03092576cf00f2280a50b88 |
-| epics/seo-geo-aeo/ux/screens/UX-seo-geo-aeo-06.md | 3f8cc35bfa42a49c109bf6055db99a226c925f7f |
+| epics/seo-geo-aeo/ux/screens/UX-seo-geo-aeo-03.en.png | abe64da7ba948222f17e7851cae20a1d2d3f204f |
+| epics/seo-geo-aeo/ux/screens/UX-seo-geo-aeo-03.md | 839ca71ce192125bdfe93cf9f137957109e32d52 |
+| epics/seo-geo-aeo/ux/screens/UX-seo-geo-aeo-04.md | 97830b17599ce143271977437381e96c0e2ba694 |
+| epics/seo-geo-aeo/ux/screens/UX-seo-geo-aeo-05.default.png | e9103c8ffa0dc18283897ed4c746a916449885f9 |
+| epics/seo-geo-aeo/ux/screens/UX-seo-geo-aeo-05.en.png | c3954e71b8280e0279fc69ed54a86ef1d5a53237 |
+| epics/seo-geo-aeo/ux/screens/UX-seo-geo-aeo-05.md | 03bccdfa192b0216d9ebb98f025de738fe6aa8b6 |
+| epics/seo-geo-aeo/ux/screens/UX-seo-geo-aeo-06.md | edf21fbecd2701a8ff179de89e3b53108449c1e9 |
 | epics/seo-geo-aeo/ux/screens/UX-seo-geo-aeo-07.error.png | b33fcad0b9cc0217b381fe37a1403ee5294b952f |
-| epics/seo-geo-aeo/ux/screens/UX-seo-geo-aeo-07.md | d58e8613c5614a93686eb98c0c4b9e2e4293758c |
-| epics/seo-geo-aeo/ux/screens/source.json | a39f6598ac0277a7c9f06e897c09fd0b2323b15b |
+| epics/seo-geo-aeo/ux/screens/UX-seo-geo-aeo-07.md | 2155d4e3322013b41363c5d17261cc79380ef4c2 |
+| epics/seo-geo-aeo/ux/screens/source.json | 668b5eba702bf9d848b55d9f4a0431d8117efe17 |
 | epics/seo-geo-aeo/ux/screens/source/claude-design/UX-seo-geo-aeo-01.default.dc.html | 27faf63aba0a8686ea87300bd951be161e31b09c |
 | epics/seo-geo-aeo/ux/screens/source/claude-design/UX-seo-geo-aeo-01.en.dc.html | c304debfd60ae42ec719389164f7af222cca5956 |
 | epics/seo-geo-aeo/ux/screens/source/claude-design/UX-seo-geo-aeo-01.error.dc.html | eec56786a11bb45e0d5a954329484cc12abedd34 |
 | epics/seo-geo-aeo/ux/screens/source/claude-design/UX-seo-geo-aeo-02.default.dc.html | 2bc0ebbc309b5c56455a1a6c72a21d71299fa305 |
 | epics/seo-geo-aeo/ux/screens/source/claude-design/UX-seo-geo-aeo-02.en.dc.html | a7f1ce1f6edc351dfa17a510d6489ab3c3d79096 |
 | epics/seo-geo-aeo/ux/screens/source/claude-design/UX-seo-geo-aeo-03.default.dc.html | 434abc326c116f25674486390f277c9de960aa59 |
-| epics/seo-geo-aeo/ux/screens/source/claude-design/UX-seo-geo-aeo-03.en.dc.html | ae68920ad9f83d94a3f8f0a54736fcc98185d1a0 |
-| epics/seo-geo-aeo/ux/screens/source/claude-design/UX-seo-geo-aeo-05.default.dc.html | 461565d8ecaf979b1724cb25e38cd10a74cfb661 |
-| epics/seo-geo-aeo/ux/screens/source/claude-design/UX-seo-geo-aeo-05.en.dc.html | 118a705780c968e4f2be38dd66d6b6b7482e1f5e |
-| epics/seo-geo-aeo/ux/screens/source/claude-design/UX-seo-geo-aeo-07.error.dc.html | e14f70029a16c2761566fda25fa4776a0669f69b |
-| epics/seo-geo-aeo/ux/screens/source/claude-design/canvas.json | 35578d4da824b66811e85341ae588135057699fe |
+| epics/seo-geo-aeo/ux/screens/source/claude-design/UX-seo-geo-aeo-03.en.dc.html | c212496a834f14ae0e9ee33192a41796d5257f79 |
+| epics/seo-geo-aeo/ux/screens/source/claude-design/UX-seo-geo-aeo-05.default.dc.html | 7f02b1243f0c7689da64ecf8dcda4f20f932c33a |
+| epics/seo-geo-aeo/ux/screens/source/claude-design/UX-seo-geo-aeo-05.en.dc.html | 060aae3aa8f0142ca431ac940d84b476bb3891ec |
+| epics/seo-geo-aeo/ux/screens/source/claude-design/canvas.json | 727ed840bcb88221ac5edac23bd6bd4ebf71011e |
 | epics/seo-geo-aeo/ux/screens/source/claude-design/support.js | 910d9a3fc1c0827f43bc5bdccfd97f774a6e3f3e |
 
 ## 5. UX 요지
@@ -95,7 +94,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 
 ### 5.1 UX-seo-geo-aeo-01 해설 글 페이지
 
-- 출처: `epics/seo-geo-aeo/ux/screens/UX-seo-geo-aeo-01.md` (승인 blob `3bc3dd1970f8e8f3b91e29b6a5bd669067d4ef69`)
+- 출처: `epics/seo-geo-aeo/ux/screens/UX-seo-geo-aeo-01.md` (승인 blob `524a1c7b5f8c929aa63a6293babdf23591950731`)
 - decided-by: UXDR-0010, UXDR-0011, UXDR-0018
 - `na:` 상태: loading, empty, offline
 
@@ -121,7 +120,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 
 상태별 명세 `en` 원문:
 
-> 영어판 글이다(`/en` 경로, REQ-seo-geo-aeo-034, AC-seo-geo-aeo-038). 배치는 default 와 같고 문구만 3절의 영어 칸이다. 결과 만들기 링크는 영어 생년월일 입력(UX-seo-geo-aeo-06 영어판)으로 간다. 영어판만 있는 글을 한국어 경로로 열어 이동해 온 경우도 이 화면이다. 문서 언어 속성은 `en` 이다. 구매 버튼·결제 페이지 링크가 없다(REQ-seo-geo-aeo-038).
+> 영어판 글이다(`/en` 경로, REQ-seo-geo-aeo-034, AC-seo-geo-aeo-038). 배치는 default 와 같고 문구만 3절의 영어 칸이다. 결과 만들기 링크는 영어 생년월일 입력(UX-seo-geo-aeo-06 영어판)으로 간다. 영어판만 있는 글을 한국어 경로로 열어 이동해 온 경우도 이 화면이다. 문서 언어 속성은 `en` 이다. 결제 화면(구매 버튼·결제 폼·결제 화면으로 가는 링크)이 없다(REQ-seo-geo-aeo-038).
 
 | UXKEY | 설명 |
 |---|---|
@@ -135,7 +134,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 
 ### 5.2 UX-seo-geo-aeo-02 해설 글 목록 페이지
 
-- 출처: `epics/seo-geo-aeo/ux/screens/UX-seo-geo-aeo-02.md` (승인 blob `3ce907ca71356940684ff03db50e761fbea31242`)
+- 출처: `epics/seo-geo-aeo/ux/screens/UX-seo-geo-aeo-02.md` (승인 blob `b88df85cf2dcc1f178bc07835fe37419d992e0df`)
 - decided-by: UXDR-0010, UXDR-0018
 - `na:` 상태: loading, empty, error, offline
 
@@ -160,7 +159,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 
 ### 5.3 UX-seo-geo-aeo-03 홈
 
-- 출처: `epics/seo-geo-aeo/ux/screens/UX-seo-geo-aeo-03.md` (승인 blob `7f277c29ae8075b58be10fa76dfed496a8516855`)
+- 출처: `epics/seo-geo-aeo/ux/screens/UX-seo-geo-aeo-03.md` (승인 blob `839ca71ce192125bdfe93cf9f137957109e32d52`)
 - decided-by: UXDR-0010, UXDR-0018
 - `na:` 상태: loading, empty, error, offline
 
@@ -175,7 +174,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 
 상태별 명세 `en` 원문:
 
-> 영어 홈이다(`/en` 경로, 문서 언어 속성 `en`). 배치는 default 와 같고 링크 문구만 3절의 영어 칸이며 링크 대상은 영어 해설 글 목록(UX-seo-geo-aeo-02 en)이다. 나머지 홈 문구는 지금 있는 영어 문구 파일 그대로다(PRD 5절). 구매 버튼과 결제 페이지 링크가 없다(REQ-seo-geo-aeo-038, AC-seo-geo-aeo-042).
+> 영어 홈이다(`/en` 경로, 문서 언어 속성 `en`). 배치는 default 와 같고 링크 문구만 3절의 영어 칸이며 링크 대상은 영어 해설 글 목록(UX-seo-geo-aeo-02 en)이다. 나머지 홈 문구는 지금 있는 영어 문구 파일 그대로다(PRD 5절). 결제 화면(구매 버튼·결제 폼·결제 화면으로 가는 링크)이 없다(REQ-seo-geo-aeo-038, AC-seo-geo-aeo-042).
 
 | UXKEY | 설명 |
 |---|---|
@@ -183,7 +182,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 
 ### 5.4 UX-seo-geo-aeo-04 유형·체계 해설·비교·약관 페이지
 
-- 출처: `epics/seo-geo-aeo/ux/screens/UX-seo-geo-aeo-04.md` (승인 blob `d8e65ee222ba192a4601d2ff5a5eebc4f8ead04a`)
+- 출처: `epics/seo-geo-aeo/ux/screens/UX-seo-geo-aeo-04.md` (승인 blob `97830b17599ce143271977437381e96c0e2ba694`)
 - decided-by: UXDR-0010, UXDR-0018
 - `na:` 상태: default, loading, empty, error, offline
 
@@ -191,47 +190,43 @@ UX Key: 레지스트리에 화면 UX ID UX-seo-geo-aeo-04 행이 없다
 
 ### 5.5 UX-seo-geo-aeo-05 개인 결과·궁합·초대 페이지
 
-- 출처: `epics/seo-geo-aeo/ux/screens/UX-seo-geo-aeo-05.md` (승인 blob `3629bf2f0dbbcbf7f03092576cf00f2280a50b88`)
+- 출처: `epics/seo-geo-aeo/ux/screens/UX-seo-geo-aeo-05.md` (승인 blob `03bccdfa192b0216d9ebb98f025de738fe6aa8b6`)
 - decided-by: UXDR-0011, UXDR-0018
 - `na:` 상태: loading, empty, error, offline
 
 상태별 명세 `default` 원문:
 
-> 한국어판이다. 이 에픽 전과 같다(AC-seo-geo-aeo-042 의 "한국어 개인 결과의 구매 버튼이 보이고").
+> 한국어판이다. 이 에픽 전과 같다(AC-seo-geo-aeo-042 의 "한국어 개인 결과와 궁합 응답에 결제 화면이 있고").
 >
-> - 위에서 아래로 기존 무료 결과 구획, 기존 유료 안내 자리와 구매 버튼, 접힘 요소 안의 체계 비교, 기존 나머지 구획이다. 시안의 순서는 자리를 보이는 것이고 실제 순서는 지금 코드 그대로다.
-> - 구매 버튼은 한국어 결제 페이지(UX-seo-geo-aeo-07)로 간다.
+> - 위에서 아래로 기존 무료 결과 구획, 기존 유료 안내와 페이지 안 결제 화면(구매 버튼·결제 폼), 접힘 요소 안의 체계 비교, 기존 나머지 구획이다. 시안의 순서는 자리를 보이는 것이고 실제 순서는 지금 코드 그대로다.
+> - 궁합 페이지 안의 결제 화면도 지금처럼 있다.
 > - 시안의 점선 칸은 모두 자리표시다. 이 에픽이 그리는 것은 영어판(en)과의 차이다.
 
 상태별 명세 `en` 원문:
 
 > 영어판이다(`/en` 경로, REQ-seo-geo-aeo-037·038, AC-seo-geo-aeo-041·042).
 >
-> - default 에서 유료 안내 자리 하나를 뺀 배치다. 그 아래 구획이 그 자리로 당겨진다.
-> - 구매 버튼, 결제 페이지 링크, 유료 상품 이름·가격 안내가 응답 어디에도 없다.
+> - default 에서 유료 안내와 결제 화면 자리 하나를 뺀 배치다. 그 아래 구획이 그 자리로 당겨진다.
+> - 구매 버튼, 결제 폼, 결제 화면으로 가는 링크, 유료 상품 이름·가격 안내가 응답 HTML 어디에도 없다.
+> - 궁합 페이지 영어판도 같은 규칙으로 결제 화면 자리를 뺀다. 초대 페이지에 결제 화면이 있으면 같다.
 > - 체계 비교는 default 와 같이 접힘 요소 안이다(AC-seo-geo-aeo-018).
-> - 궁합·초대 페이지에 유료 안내 자리가 있으면 같은 규칙으로 뺀다.
-> - 한국어로 결제한 결과를 `/en` 경로로 열었을 때 이미 산 리포트의 열어보기·연 뒤 표시는 구매 진입점이 아니라서 이 결정이 빼지 않는다. 표시는 지금 코드 그대로다(엔지니어 트랙이 코드로 확인한다).
+> - 한국어로 결제한 결과를 `/en` 경로로 열었을 때 이미 산 리포트의 열어보기·연 뒤 표시는 결제 화면이 아니라서 이 결정이 빼지 않는다. 표시는 지금 코드 그대로다(엔지니어 트랙이 코드로 확인한다).
 
 UX Key: 레지스트리에 화면 UX ID UX-seo-geo-aeo-05 행이 없다
 
 ### 5.6 UX-seo-geo-aeo-06 생년월일 입력 페이지
 
-- 출처: `epics/seo-geo-aeo/ux/screens/UX-seo-geo-aeo-06.md` (승인 blob `3f8cc35bfa42a49c109bf6055db99a226c925f7f`)
+- 출처: `epics/seo-geo-aeo/ux/screens/UX-seo-geo-aeo-06.md` (승인 blob `edf21fbecd2701a8ff179de89e3b53108449c1e9`)
 - decided-by: UXDR-0018
 - `na:` 상태: default, loading, empty, error, offline
 
 UX Key: 레지스트리에 화면 UX ID UX-seo-geo-aeo-06 행이 없다
 
-### 5.7 UX-seo-geo-aeo-07 결제 페이지
+### 5.7 UX-seo-geo-aeo-07 결제 페이지 (폐기)
 
-- 출처: `epics/seo-geo-aeo/ux/screens/UX-seo-geo-aeo-07.md` (승인 blob `d58e8613c5614a93686eb98c0c4b9e2e4293758c`)
+- 출처: `epics/seo-geo-aeo/ux/screens/UX-seo-geo-aeo-07.md` (승인 blob `2155d4e3322013b41363c5d17261cc79380ef4c2`)
 - decided-by: UXDR-0018
-- `na:` 상태: default, loading, empty, offline
-
-상태별 명세 `error` 원문:
-
-> 영어판 결제 페이지 경로를 요청하면 기존 없는 페이지 화면이 HTTP 404 로 보인다(REQ-seo-geo-aeo-038, AC-seo-geo-aeo-042). 이 에픽은 그 화면의 문구와 배치를 바꾸지 않고 문서 언어는 영어다. 아트보드는 자리만 보인다. 한국어판 결제 실패 표시는 지금과 같다.
+- `na:` 상태: default, loading, empty, error, offline
 
 UX Key: 레지스트리에 화면 UX ID UX-seo-geo-aeo-07 행이 없다
 
@@ -271,23 +266,23 @@ Decision 절 원문:
 > - 블록의 소제목은 고정 문구이고 묶음 안의 내용은 글 데이터다. 둘 다 문구 테스트(REQ-seo-geo-aeo-019) 대상이다.
 > - 개인 결과 쪽 표시 컴포넌트를 해설 글에서 다시 쓸지는 엔지니어 트랙이 정한다. 다시 쓰면 접힘은 컴포넌트 밖, 개인 결과 페이지 쪽에서 감싸야 한다. 컴포넌트 안에 접힘이 있으면 해설 글에서도 접혀 AC-seo-geo-aeo-018 이 깨진다.
 
-### 5.10 UXDR-0018: 영어 화면은 지금 있는 영어 문구로 열고 유료 안내 자리 전체를 안내 없이 빼며, 언어 바꾸기는 켜진 언어만 보인다
+### 5.10 UXDR-0018: 영어 화면은 지금 있는 영어 문구로 열고 유료 안내와 결제 화면 자리 전체를 안내 없이 빼며, 언어 바꾸기는 켜진 언어만 보인다
 
-- 출처: `decisions/uxdr/0018-english-open-no-checkout.md` (승인 blob `5a54fd6baeb2273cd217c32ce357fcb27f943e22`)
+- 출처: `decisions/uxdr/0018-english-open-no-checkout.md` (승인 blob `ed293824e193c2fc207cd8937d7af874b8b2786e`)
 
 Decision 절 원문:
 
-> **결정**: 영어판 화면은 한국어판과 같은 배치에 지금 있는 영어 문구로 열고, 영어판에서는 유료 안내 자리(상품 안내·가격·구매 버튼·결제 페이지 링크) 전체를 응답에서 빼고 다음 구획을 당기며 대신할 안내를 두지 않고, 영어판 결제 페이지 경로는 기존 없는 페이지 화면(HTTP 404)으로 두며, 사이트의 언어 바꾸기는 켜진 언어(한국어·영어)만 보인다.
+> **결정**: 영어판 화면은 한국어판과 같은 배치에 지금 있는 영어 문구로 열고, 영어판에서는 유료 안내(상품 안내·가격)와 결제 화면(구매 버튼·결제 폼·결제 화면으로 가는 링크)을 담은 자리 전체를 응답에서 빼고 다음 구획을 당기며 대신할 안내를 두지 않고, 사이트의 언어 바꾸기는 켜진 언어(한국어·영어)만 보인다.
 >
 > 부연:
 >
-> - 빼는 범위: 구매 버튼만이 아니라 그 버튼이 놓인 유료 안내 자리 전체다. 살 수 없는 상품의 이름·가격·설명만 남기면 막다른 안내가 되고, 결제로 이어지는 문구도 진입점으로 본다(analysis N절). 개인 결과(UX-seo-geo-aeo-05)가 주 대상이고 홈·유형 등 다른 영어판 화면에 같은 진입점이 있으면 같은 규칙으로 뺀다.
+> - 빼는 범위: 구매 버튼만이 아니라 그 버튼과 결제 폼이 놓인 유료 안내 자리 전체다. 살 수 없는 상품의 이름·가격·설명만 남기면 막다른 안내가 되고, 결제로 이어지는 문구도 결제 화면으로 가는 링크로 본다(analysis N절). 개인 결과·궁합(UX-seo-geo-aeo-05)이 주 대상이고 홈·유형·초대 등 다른 영어판 화면에 같은 요소가 있으면 같은 규칙으로 뺀다.
 > - 빼는 방법: 응답 HTML 에 담지 않는다. CSS 로 숨기거나 비활성 버튼으로 두지 않는다. AC-seo-geo-aeo-042 가 요소 개수 0 을 본다.
 > - 안내 없음: "곧 열림"·"이 나라에서는 살 수 없어요" 같은 문장을 두지 않는다. PRD 가 정하지 않았고 새 문구는 문구 테스트와 해외 출시 에픽의 문구 결정(UXDR-0013)과 겹친다. 무료 결과는 그대로 다 보이므로 사용자가 잃는 것이 없다.
 > - 이미 산 리포트: 한국어로 결제한 결과를 `/en` 경로로 열었을 때 열어보기·연 뒤 표시는 결제가 아니라 진입점이 아니다. 이 결정이 빼지 않고 지금 코드 그대로 둔다.
-> - 영어 결제 페이지 경로: 결제 화면을 그리지 않고 기존 없는 페이지 화면을 HTTP 404 로 보인다(UX-seo-geo-aeo-07 error). 그 화면 문구와 배치는 바꾸지 않는다.
-> - 결제 시작 요청 거절은 서버 동작이라 화면이 없다. 화면에 진입점이 없어 사용자가 이 거절을 볼 길이 없다.
+> - 결제 화면 전용 주소: 두지 않는다. 결제 화면은 지금처럼 개인 결과·궁합 페이지 안의 폼이다(Q-seo-geo-aeo-21). 한국어판의 결제 화면과 결제 진행·실패 표시는 그대로다.
+> - 결제 시작 요청 거절은 서버 동작이라 화면이 없다. 화면에 결제 화면이 없어 사용자가 이 거절을 볼 길이 없다.
 > - 언어 바꾸기: 사이트에 언어 바꾸기가 있으면 켜진 언어(한국어·영어)만 보인다. 꺼진 7개 언어를 보이면 고르는 순간 404 로 간다(REQ-seo-geo-aeo-036). 켜진 언어 목록 하나를 따르게 해 한국어·영어 밖 언어가 켜지면 그 언어도 함께 보인다. 언어 바꾸기가 이미 그 목록을 따르면 바뀌는 것이 없다. 한쪽 언어판만 있는 해설 글에서 다른 언어를 고르면 REQ-seo-geo-aeo-033 의 이동으로 원래 언어판에 머물고 알림을 두지 않는다(UXDR-0010 대안 D).
 > - 문서 언어 속성: 영어판 화면 전부의 `html lang` 은 영어다(AC-seo-geo-aeo-038·041).
 > - 영어 문구 빈 키: 이 결정은 문구를 새로 짓지 않는다. 빈 키가 있으면 엔지니어 트랙이 찾아 알리고 채우는 일은 해외 출시 에픽의 문구 검수와 함께 본다.
-> - 시안: 개인 결과 한국어판(`UX-seo-geo-aeo-05.default`)과 영어판(`UX-seo-geo-aeo-05.en`), 영어 결제 경로(`UX-seo-geo-aeo-07.error`)를 기존 캔버스에 더했다. 모두 점선 자리표시이고 구현 문구가 아니다. 영어 홈(`UX-seo-geo-aeo-03.en`) 자리표시에 구매 진입점 없음 한 줄을 더했다.
+> - 시안: 개인 결과 한국어판(`UX-seo-geo-aeo-05.default`, 페이지 안 결제 화면 자리)과 영어판(`UX-seo-geo-aeo-05.en`, 그 자리 없음)을 기존 캔버스에 두었다. 모두 점선 자리표시이고 구현 문구가 아니다. 영어 홈(`UX-seo-geo-aeo-03.en`) 자리표시에 결제 화면 없음 한 줄을 두었다. 지난 판의 영어 결제 경로 아트보드(`UX-seo-geo-aeo-07.error`)는 캔버스에서 뺐다.

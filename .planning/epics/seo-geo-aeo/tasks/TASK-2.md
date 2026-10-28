@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-10-28
 last-reviewed: 2026-10-28
-status: todo
+status: done
 epic-key: seo-geo-aeo
 task-id: TASK-2
 deps: [TASK-0m, TASK-1]
@@ -20,6 +20,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-seo-geo-aeo-TASK-2-63bc31160feb
 ---
 
 # TASK-2: 운영 주소·표지·지금 동작 값·공개 페이지 등록표를 두고 공개 페이지에 대표 주소·대체 주소와 홈 소유 확인 메타를 단다

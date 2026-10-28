@@ -1,9 +1,9 @@
 ---
 doc-type: product-ref
 product-project: crossfate
-product-commit: 317e2c333f4c04c20c5b5fef834cdd44eb700bda
-approval: INDEX-seo-geo-aeo@5830c80df669355e0a7f3c7f284b0d4648b930ed
-approved-at: 2026-10-28T13:05:17+09:00
+product-commit: 379b164bbfe4a8d7fe526cc3a7afe26cebd587fc
+approval: INDEX-seo-geo-aeo@a8c4de0eeaa94cf1b3dc421c029496d127ecb5e8
+approved-at: 2026-10-28T22:06:56+09:00
 ---
 
 # seo-geo-aeo Product 참조

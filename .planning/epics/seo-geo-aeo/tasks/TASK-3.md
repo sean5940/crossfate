@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-10-28
 last-reviewed: 2026-10-28
-status: todo
+status: done
 epic-key: seo-geo-aeo
 task-id: TASK-3
 deps: [TASK-0m, TASK-2]
@@ -20,6 +20,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-seo-geo-aeo-TASK-3-6c422a70a5dd
 ---
 
 # TASK-3: JSON-LD 빌더와 서버 컴포넌트를 두고 홈·FAQ 페이지·유형·체계 해설·비교에 화면과 같은 값으로 단다
