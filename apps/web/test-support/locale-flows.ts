@@ -36,9 +36,9 @@ export interface UnlockReportObservation {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars -- 스텁
-export async function runUnlockReportForTest(input: {
+export function runUnlockReportForTest(input: {
   formData: FormData;
   seed?: readonly PurchaseRecord[];
 }): Promise<UnlockReportObservation> {
-  return { result: {} as FormState, purchasesCreated: 0, providerCalls: 0 };
+  return Promise.resolve({ result: {} as FormState, purchasesCreated: 0, providerCalls: 0 });
 }
