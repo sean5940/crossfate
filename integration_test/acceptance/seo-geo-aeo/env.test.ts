@@ -16,7 +16,7 @@ import { HOME_MODULE, REST_MODULE, TYPE_MODULE, htmlLangOf, pageCall, renderLoca
 import { expectedPublicUrls, pp } from "./support/public-urls";
 import { resetRequestHost, setRequestHost } from "./support/request-host";
 import { robotsAllows, robotsSitemaps } from "./support/robots";
-import { robotsText, sitemapXml } from "./support/serialize";
+import { resolveSitemap, robotsText, sitemapXml } from "./support/serialize";
 import { GUIDE_FIXTURES, G_EN_ONLY, G_KO_ONLY, G_PAIR } from "./fixtures/guides";
 import { addDays, AFTER_WEEKS, BASELINE_WEEKS, METRIC_PAIRS, RECORDS_BASELINE, RECORDS_OK, firstCommitOf } from "./fixtures/records";
 import { SEED_INVITE_ID, SEED_MATCH_ID, SEED_PAID_RESULT_ID, SEED_RESULT_ID, recordPurchaseCalls, resetSeoStore, seoStoreModule } from "./fixtures/private-pages";
@@ -234,10 +234,11 @@ describe("env: 호스트 대체", () => {
 
 describe("env: 직렬화·JSON-LD", () => {
   it("env: 사이트맵 항목 하나를 직렬화하면 urlset 과 그 주소가 나온다", () => {
-    const xml = sitemapXml([{ url: "https://a.example/" }]);
+    const xml = resolveSitemap([{ url: "https://a.example/" }]);
 
     expect(xml).toContain("<urlset");
     expect(xml).toContain("<loc>https://a.example/</loc>");
+    expect(sitemapXml([{ url: "https://a.example/" }])).toBe(xml);
   });
 
   it("env: robots 객체를 직렬화하면 막은 경로와 Sitemap 줄이 나온다", () => {

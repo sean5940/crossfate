@@ -18,6 +18,9 @@ if (typeof routeData.resolveSitemap !== "function" || typeof routeData.resolveRo
 
 const { resolveSitemap, resolveRobots } = routeData as RouteData;
 
+// 테스트 계획 1절이 부르는 이름 그대로도 쓸 수 있게 내보낸다.
+export { resolveSitemap, resolveRobots };
+
 /** 사이트맵 항목 배열을 `<urlset>` XML 문자열로 만든다. */
 export function sitemapXml(entries: { url: string; lastModified?: string | Date; alternates?: unknown }[]): string {
   return resolveSitemap(entries);

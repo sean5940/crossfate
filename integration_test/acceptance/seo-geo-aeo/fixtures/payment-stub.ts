@@ -8,7 +8,12 @@
  *
  * vi.mock 은 호이스팅 때문에 지원 모듈에서 대신 걸 수 없다. 이 값을 쓰는 시험 파일이 머리에 아래 줄을 복사한다.
  *
- *   vi.mock("@/lib/purchase", async () => (await import("./fixtures/payment-stub")).paymentAdapterModule);
+ *   vi.mock("@/lib/purchase", async (importOriginal) => ({
+ *     ...(await importOriginal<typeof import("@/lib/purchase")>()),
+ *     ...(await import("./fixtures/payment-stub")).paymentAdapterModule,
+ *   }));
+ *
+ * 원래 모듈을 펼친 뒤 `paymentAdapter` 만 덮는다. 결과·궁합 페이지가 같은 모듈의 `findUnlockedPurchase` 도 쓰기 때문이다.
  *
  * 한 번 만든 대역은 모듈 안에서 계속 쓰인다. 시험마다 `resetPayment()` 로 횟수를 0 으로 되돌린다.
  */
