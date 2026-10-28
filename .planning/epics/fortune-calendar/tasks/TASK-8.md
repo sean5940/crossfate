@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-10-23
 last-reviewed: 2026-10-23
-status: todo
+status: done
 epic-key: fortune-calendar
 task-id: TASK-8
 deps: [TASK-0m, TASK-4, TASK-5, TASK-7]
@@ -22,6 +22,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-fortune-calendar-TASK-8-851b1e68bb06
 ---
 
 # TASK-8: 한국어 결과 페이지의 기존 올해 문장 자리에 올해 영역·올해 상세 자리·지난해 목록을 조립한다
@@ -55,3 +56,9 @@ superseded-by: null
 ## N. Notes
 
 - 올해 단계 운영 배포는 2027-01-01 00:00 KST 전이어야 한다(NFR-fortune-calendar-03). 배포 체크리스트 목표일 2026-12-28 까지 이 task 가 epic root 에 머지되지 않을 것 같으면 사람에게 출시 순서를 다시 묻는다(ADR-0008 2절 배포 순서 3, PRD N절 A-fortune-calendar-06).
+
+### blocked 사유 (2026-10-28)
+
+멈춘 이유: 커밋 트레일러와 PR 본문 Refs 가 다른 TASK 를 가리킨다 (`refs_conflict`)
+재개 조건: 두 Refs 를 같은 TASK 로 맞춘 뒤 todo 로 되돌린다
+근거: PR #142 · head dd30efd · ref_lines: {"codes": [{"code": "refs_conflict", "detail": "트레일러 ['TASK-fortune-calendar-7'] 와 PR 본문 ['TASK-fortune-calendar-8'] 의 TASK 가 다르다", "severity": "ERROR"}, {"code": "refs_multi_task", "detail": "TASK 가 2개다: ['TASK-fortune-calendar-7', 'TASK-fortune-calendar-8']", "severity": "WARNING"}], "commits": 23, "pr": ["TASK-fortune-calendar-8"], "trailer": ["TASK-fortune-calendar-7"]} · 검증: sdlc_task_verify (2026-10-28)

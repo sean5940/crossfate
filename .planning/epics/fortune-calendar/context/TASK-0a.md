@@ -3,7 +3,7 @@
 doc-type: task-context
 template-version: null
 created: 2026-10-23
-last-reviewed: 2026-10-24
+last-reviewed: 2026-10-28
 status: active
 epic-key: fortune-calendar
 task-id: TASK-0a
@@ -19,16 +19,18 @@ superseded-by: null
 
 # TASK-0a 맥락: 승인된 설계(ADR-0005·0006·0007·0008)의 결정·공개 API 시그니처·CI 체크 원문
 
-S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 승인된 S3 묶음의 ADR 네 개에서 결정 절(2절)과 공개 API 시그니처 절(6절), ADR-0008 의 CI 체크 절(7절)을 원문 그대로 옮긴 사본이고, S4a 계획 세션이 Source 를 읽어 본 것과 TASK-0a 가 확인할 목록을 덧붙인다. TASK-0a 와 모든 구현 task(TASK-1~17), QA task TASK-18·19 가 이 파일을 설계 정본의 사본으로 읽는다. 원문과 이 사본이 다르면 원문(Product)이 이긴다. ADR 이 인용하는 ADR-0001~0004 는 open-to-unlock 의 설계이고 그 사본은 `.planning/epics/open-to-unlock/context/TASK-0a.md` 에 있다.
+S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 승인된 S3 묶음의 ADR 네 개에서 결정 절(2절)과 공개 API 시그니처 절(6절), ADR-0008 의 CI 체크 절(7절)을 원문 그대로 옮긴 사본이고, S4a 계획 세션이 Source 를 읽어 본 것과 TASK-0a 가 확인할 목록을 덧붙인다. TASK-0a 와 모든 구현 task(TASK-1~17·22), QA task TASK-18~21 이 이 파일을 설계 정본의 사본으로 읽는다. 원문과 이 사본이 다르면 원문(Product)이 이긴다. ADR 이 인용하는 ADR-0001~0004 는 open-to-unlock 의 설계이고 그 사본은 `.planning/epics/open-to-unlock/context/TASK-0a.md` 에 있다.
 
 ## 1. 출처
 
 | Product 경로 | 입력 사본 sha256 | brief.md 승인 blob |
 |---|---|---|
-| decisions/adr/0005-kst-period-and-deterministic-content.md | a52223ce9c39587538113ee21b7197c0698e5600fef65dd7c6eb2430e4665adb | a20dd60c6847b43a0cffe9e42d5966325610d7dc |
-| decisions/adr/0006-period-products-and-open-step.md | ad7fbd73213f44c0bb4b2ff219b7522b32b85d8bf50685b657785fe609b6f49d | 이번 판 S3 재승인 blob(brief.md 참조. 앞 판 사본 sha256 6c4355c1…) |
-| decisions/adr/0007-work-group.md | e21f96239983a1b9b88af36e92cc4f8b2c1e0b18162ad046453e0221a8e3bf1d | 7d6571dab7e35b6bb40a719795ac8ac7c3c874e9 |
-| decisions/adr/0008-weekly-views-and-deployment.md | 11b9b2170870960bb261aee3c819e9961074a1cd05459c4c8a17e73c917bdf78 | 이번 판 S3 재승인 blob(brief.md 참조. 앞 판 사본 sha256 03e0986b…) |
+| decisions/adr/0005-kst-period-and-deterministic-content.md | 89b61f91a9dd2a94a65922d997eaa4988e4d58c9a79f97628874481ba61e4aa7 | 이번 판 S3 재승인 blob(brief.md 참조. 앞 판 사본 sha256 a52223ce…) |
+| decisions/adr/0006-period-products-and-open-step.md | ad7fbd73213f44c0bb4b2ff219b7522b32b85d8bf50685b657785fe609b6f49d | 2026-10-24 둘째 판 S3 재승인 blob(앞 판 사본 sha256 6c4355c1…) |
+| decisions/adr/0007-work-group.md | 389669e4e615bb63149fc52bcfc2d208a7cb67b8ee2b9452dccead112c70ca13 | 이번 판 S3 재승인 blob(brief.md 참조. 앞 판 사본 sha256 e21f9623…) |
+| decisions/adr/0008-weekly-views-and-deployment.md | 716fdda046f50d02b00749db863f23b0c952b949b57340413db4bafdc03a4e60 | 이번 판 S3 재승인 blob(brief.md 참조. 앞 판 사본 sha256 11b9b217…) |
+
+2026-10-28 판: Q-fortune-calendar-59 답("0~100 으로 옮김")으로 ADR-0007 은 2절 일하는 방식 축에 「소축 값 옮기기」 항목이 들고 「한 사람의 축 값」 항목이 바뀌었으며, 6절 `work-axes.ts` 에 `SUB_AXIS_RAW_MIN`·`SUB_AXIS_RAW_MAX`·`SubAxisRangeError`·`subAxisPercent` 가 들고 `workAxisValue` 주석이 바뀌었다. 3절 리스크에 어댑터 몸체와 원값 범위 두 줄이 들었다(이 사본에 3절은 없다. 어댑터 task TASK-22 가 그 시험을 V 로 둔다). ADR-0005 는 6절 `SubAxisValues`·`PersonSource.subAxes` 주석만 바뀌었다(원값 -2~+2, 몸체를 채우는 일은 따로 둔 task). ADR-0008 은 7절이 바뀌었다(CIC-0002 에 인수 테스트 JSON 리포트와 업로드 단계, 운영 항목, 배포 명세 `release.json` 줄. 이 변경은 epic root 의 59e64ef 로 이미 들었다). ADR-0006 은 그대로다. 이 사본은 2·3·4절의 바뀐 곳을 옮겼다.
 
 2026-10-24 둘째 판: Q-fortune-calendar-58 답으로 ADR-0006 은 1절·2절 결제 복귀 아래 「결제 확인 서버 액션의 복귀 주소」 항목·5절·6절 `periodConfirmRedirect`·`confirmPayment` 주석·`PeriodConfirmPaymentActionResult`·결제 복귀 route 주석·N절이, ADR-0008 은 7절 CIC-0002 「이 에픽에서 덮는 것」 끝 문장이 바뀌었다. 결제 시작·확인 차례와 기간 키 규칙은 그대로다. 이 사본은 2·6·7절의 바뀐 곳을 옮겼다.
 
@@ -151,7 +153,8 @@ S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 승인된 S3 
 - 결제 복귀의 갈 곳. ADR-0006 결제 복귀가 `isCurrentMember(groupId, viewerResultId)` 로 그룹 페이지와 결과 페이지 남은 판 가운데 고른다(UXDR-0007).
 - 결과 페이지 그룹 자리(`getResultGroupArea`, UX-fortune-calendar-05). 소유 쿠키에 그 결과가 있을 때만 그 결과가 지금 멤버인 그룹을 최근에 만든 것부터 내고 그룹마다 `creator`(내가 만든 그룹)·`invited`(초대받아 들어간 그룹)를 붙인다. 지워진 그룹과 나간 그룹은 없다(AC-fortune-calendar-061). 소유 쿠키가 없으면 null 이고 자리를 그리지 않는다.
 - 일하는 방식 축(REQ-fortune-calendar-026). 축은 넷이다: `pace` 일의 속도, `structure` 계획과 즉흥, `communication` 말하는 방식, `decision` 정하는 방식. 축마다 `WORK_AXES[i].subAxes` 에 기존 개인 소축 id 를 묶는다. 한 소축은 많아야 한 축에 든다.
-  - 한 사람의 축 값: 그 축 소축 값(0~100)의 산술 평균을 반올림한 정수다. 묶인 소축 값이 하나라도 없으면 오류다.
+  - 소축 값 옮기기(Q-fortune-calendar-59 답대로). 기존 개인 소축 값은 -2~+2 실수다. `PersonSource.subAxes` 는 그 원값을 그대로 내고(ADR-0005 `SubAxisValues`), 축 계산이 소축마다 `subAxisPercent(v) = (v + 2) × 25` 로 0~100 에 곧게 옮긴다. -2 는 0, 0 은 50, +2 는 100 이다. 이 단계에서는 반올림하지 않는다. 원값이 유한한 수가 아니거나 -2~+2 밖이면 `SubAxisRangeError` 다(자르지 않는다. 범위 밖 값은 기존 계산이나 어댑터의 결함이라 그룹 점수로 감추지 않는다).
+  - 한 사람의 축 값: 그 축 소축의 옮긴 값(0~100)의 산술 평균을 반올림한 정수다. 반올림은 평균에 한 번만 한다. 묶인 소축 값이 하나라도 없으면 오류다.
   - 두 사람의 축 점수: `100 - |보는 사람 축 값 - 동료 축 값|` 이다(0~100). 기준은 보는 사람이지만 점수는 대칭이고 풀이·요령이 보는 사람 쪽에서 쓰인다.
   - 종합 점수: 네 축 점수의 산술 평균을 반올림한 정수다. 생년월일과 소축 값만 쓰므로 기준 시각의 해와 상관없이 같다(REQ-fortune-calendar-045, AC-fortune-calendar-050).
   - 축별 풀이: 축마다 보는 사람·동료 축 값을 세 칸(40 미만, 40~59, 60 이상)으로 나눈 아홉 경우의 사전 문장이다. 해를 쓰지 않는다(REQ-fortune-calendar-064).
@@ -267,11 +270,11 @@ apps/web/server/fortune-calendar/person-source.ts   // import 'server-only'. 테
   import type { BirthDate, Stem } from './calendar-math'
   export interface FortunePerson { birth: BirthDate; dayMaster: Stem }
   export interface FortunePair { a: FortunePerson; b: FortunePerson }   // a·b 는 기존 궁합의 두 사람 순서
-  export type SubAxisValues = Readonly<Record<string, number>>   // 기존 개인 소축 id → 0~100(ADR-0007)
+  export type SubAxisValues = Readonly<Record<string, number>>   // 기존 개인 소축 id → 원값 -2~+2 실수. 0~100 으로 옮기는 것은 ADR-0007 work-axes.ts 의 subAxisPercent 다(Q-fortune-calendar-59)
   export interface PersonSource {
     person(resultId: string): Promise<FortunePerson | null>   // 결과가 없거나 지워졌으면 null
     pair(matchId: string): Promise<FortunePair | null>
-    subAxes(resultId: string): Promise<SubAxisValues | null>
+    subAxes(resultId: string): Promise<SubAxisValues | null>   // 기존 결과 계산의 개인 소축 원값을 그대로 낸다. 몸체를 채우는 일은 S4a 가 따로 둔 task 다(ADR-0007 N절)
   }
   export function getPersonSource(): PersonSource   // 기존 결과·궁합 계산에 붙인다. 테스트는 vi.mock('…/person-source') 로 픽스처를 낸다
 
@@ -592,7 +595,11 @@ apps/web/server/groups/work-axes.ts
   export const WORK_AXES: readonly WorkAxisDef[]   // 이 순서. label: '일의 속도' · '계획과 즉흥' · '말하는 방식' · '정하는 방식'. subAxes 는 TASK-0a 가 기존 소축 id 로 채운다
   export const ROMANCE_AXIS_LABELS_KO: readonly string[]   // 기존 연애 6축 이름. 기존 모듈에서 다시 내보낸다
   export class MissingSubAxisError extends Error { subAxis: string }
-  export function workAxisValue(values: SubAxisValues, axis: WorkAxisDef): number   // 묶인 소축 평균의 Math.round. 없는 소축이면 MissingSubAxisError
+  export const SUB_AXIS_RAW_MIN = -2
+  export const SUB_AXIS_RAW_MAX = 2
+  export class SubAxisRangeError extends Error { subAxis: string; value: number }
+  export function subAxisPercent(subAxis: string, raw: number): number   // (raw + 2) * 25. 반올림 없음. 유한하지 않거나 -2~+2 밖이면 SubAxisRangeError(Q-fortune-calendar-59)
+  export function workAxisValue(values: SubAxisValues, axis: WorkAxisDef): number   // 묶인 소축마다 subAxisPercent 로 옮긴 값의 평균을 Math.round. 없는 소축이면 MissingSubAxisError
   export interface WorkAxisScore { id: WorkAxisId; label: string; score: number; viewerValue: number; peerValue: number }
   export function workAxisScores(viewer: SubAxisValues, peer: SubAxisValues): WorkAxisScore[]   // WORK_AXES 순서. score = 100 - |viewerValue - peerValue|
   export function overallWorkScore(scores: readonly WorkAxisScore[]): number   // 평균의 Math.round
@@ -860,7 +867,7 @@ apps/web/scripts/ops/revisit-mondays.ts
 ## 4. CI 체크 원문(ADR-0008 7절)
 
 ```text
-이 에픽은 새 CI 체크와 새 job 을 두지 않는다. ADR-0003 7절이 둔 workflow `.github/workflows/ci.yml` 과 그 job 둘(CIC-0001·CIC-0002)을 그대로 쓴다. 트리거가 `pull_request` 의 `branches: [main, 'epic/**']` 라서 epic root `epic/fortune-calendar` 로 가는 task PR 과 S5 뒤 main 으로 가는 epic root 머지 PR 에서 이미 돈다. 새 CIC-ID 를 두지 않는 까닭: CIC-ID 는 프로젝트 범위라 이 절에 CIC-0001·0002 제목줄을 다시 두면 같은 ID 가 두 ADR 에 정의된다. 새 ID 를 두면 job name 앞머리 앵커 때문에 같은 다섯 명령을 도는 job 을 하나 더 만들어야 해서 PR 마다 같은 검사가 두 번 돈다. 그래서 이 절은 두 job 이 이 에픽에서 무엇을 막는지와 이 에픽이 지킬 전제만 적는다. 두 job 의 정의(명령·필수 여부·실행기·인수 테스트 거르기)의 정본은 ADR-0003 7절이다.
+이 에픽은 새 CI 체크와 새 job 을 두지 않는다. ADR-0003 7절이 둔 workflow `.github/workflows/ci.yml` 과 그 job 둘(CIC-0001·CIC-0002)을 쓰고, CIC-0002 에만 인수 테스트 JSON 리포트를 쓰고 올리는 단계를 더한다(아래 CIC-0002 줄). 트리거가 `pull_request` 의 `branches: [main, 'epic/**']` 라서 epic root `epic/fortune-calendar` 로 가는 task PR 과 S5 뒤 main 으로 가는 epic root 머지 PR 에서 이미 돈다. 새 CIC-ID 를 두지 않는 까닭: CIC-ID 는 프로젝트 범위라 이 절에 CIC-0001·0002 제목줄을 다시 두면 같은 ID 가 두 ADR 에 정의된다. 새 ID 를 두면 job name 앞머리 앵커 때문에 같은 다섯 명령을 도는 job 을 하나 더 만들어야 해서 PR 마다 같은 검사가 두 번 돈다. 그래서 이 절은 두 job 이 이 에픽에서 무엇을 막는지와 이 에픽이 지킬 전제만 적는다. 두 job 의 정의(명령·필수 여부·실행기·인수 테스트 거르기)의 정본은 ADR-0003 7절이다.
 
 이 에픽에서 두 job:
 
@@ -878,8 +885,10 @@ apps/web/scripts/ops/revisit-mondays.ts
   - 필수 여부: 비필수. job id 와 이름에 acceptance 가 들어 `ci_required.py` 의 `ACCEPTANCE_RE` 가 필수 체크에서 빼고 ADR-0003 7절이 `- 필수 여부: 비필수` 로 적었다. 이 에픽 TASK-0b PR 과 그 뒤 구현 task PR 동안 red 가 정상이다.
   - 명령(이 순서로 한 job 에서):
     1. `corepack pnpm install --frozen-lockfile --prefer-offline`
-    2. `corepack pnpm test test/acceptance integration_test/acceptance`
-  - 로컬 게이트와 차이: 로컬 게이트에는 이 job 이 없다. 인수 테스트는 S4b 동안 red 일 수 있어 필수 게이트에 넣지 않는다(ADR-0009 2.2·2.3).
+    2. `corepack pnpm test test/acceptance integration_test/acceptance --reporter=default --reporter=json --outputFile.json=acceptance-report.json`
+    3. 업로드 단계 `actions/upload-artifact@v4`(`if: always()`, `name: ultra-acceptance-report`, `path: acceptance-report.json`, `if-no-files-found: warn`)
+  - 이 에픽이 바꾸는 것: ADR-0003 7절 판의 2는 리포터 인자가 없고 3이 없다. 이 에픽은 2에 JSON 리포터(`--reporter=json --outputFile.json=<파일>`, vitest)를 더하고 3을 더한다. `--reporter=default` 는 job 로그에 지금과 같은 사람이 읽는 출력을 남기려고 함께 둔다. 2가 red 여도 3은 돈다(`if: always()`). 리포트가 있어야 S4b task 검증과 S5 가 골든 TC(테스트 계획의 TC-fortune-calendar-025·050, `oracle: golden`)를 PR head·시험 대상 커밋의 CI 결과로 판정한다(pipeline 골든 TC 판정). 리포트가 없으면 그 두 TC 가 `verify_unavailable` 로 멈춘다. job id·job name·필수 여부·대상 경로는 바꾸지 않는다. 시크릿을 쓰지 않는다(업로드는 workflow 기본 토큰으로 한다).
+  - 로컬 게이트와 차이: 로컬 게이트에는 이 job 이 없다. 인수 테스트는 S4b 동안 red 일 수 있어 필수 게이트에 넣지 않는다(ADR-0009 2.2·2.3). 리포터 인자와 업로드는 CI 에만 있는 단계라 로컬 게이트에 맞출 일이 없다.
   - 이 에픽에서 덮는 것: 이 에픽 자동 TC 는 `test/acceptance/`·`integration_test/acceptance/` 아래(하위 디렉터리는 테스트 계획 4절이 정한다)에 있어야 이 job 에서 돌고 CIC-0001 에서 빠진다. 경로에 `acceptance` 디렉터리가 없는 곳에 둔 TC 는 CIC-0001 에서 돌아 red 일 때 task PR 을 모두 막는다. 같은 job 이 open-to-unlock 인수 테스트도 함께 돌린다. `[S3]` 표지 질문 Q-fortune-calendar-56·57 의 답(테스트 계획을 고치고 설계는 그대로)으로 고친 TC-fortune-calendar-005·010 도 이 경로의 인수 TC 라 이 job 에서 돌고, 두 답은 job·명령·필수 여부를 바꾸지 않는다. `[S3]` 표지 질문 Q-fortune-calendar-58 의 답(기간 상품 `confirmPayment` 가 성공 때 복귀 주소를 돌려주고 TC-fortune-calendar-017 이 그 주소를 보게 고침)도 같다. TC-fortune-calendar-017 은 integration TC 라 `integration_test/acceptance/` 아래에서 이 job 으로 돌고 job·명령·필수 여부는 그대로다.
 
 NFR 과의 관계: 두 job 의 `checks:` 줄은 ADR-0003 의 것이고 이 에픽 NFR 을 잇지 않는다. NFR-fortune-calendar-01·02·05 는 테스트 계획의 TC 가 `verifies` 로 잇고 그 TC 는 CIC-0002 에서 돈다. NFR-fortune-calendar-03·04 는 `verification: manual` 이고 배포 체크리스트와 `revisit_reports` 기록으로 판정해(2절) CI 체크로 두지 않는다.
@@ -893,7 +902,8 @@ NFR 과의 관계: 두 job 의 `checks:` 줄은 ADR-0003 의 것이고 이 에�
 - `purchases` 다시 만들기(Q-fortune-calendar-55 답대로, 2절 이관)를 지키는 시험은 필수 체크에서 돌아야 한다. 3절 리스크 표의 저장소 시험(0001~0005 를 적용한 시험 DB 와 0006 적용 뒤의 `pragma table_info(purchases)`·`purchases` 색인·트리거 목록 견주기)과 luck-deep·match-deep 행의 유일성이 그대로인지 보는 시험은 `acceptance` 디렉터리 밖에 둬 CIC-0001 의 2에서 돌게 한다. 인수 경로에 두면 비필수 CIC-0002 에서만 돌아 옛 칸 정의를 잘못 옮긴 이관이 머지를 막지 못한다.
 - open-to-unlock 의 AC-open-to-unlock-040 시험은 0006 의 두 칸 때문에 이 에픽 머지 뒤 red 가 된다(N절 2026-10-23 판). 그 시험이 인수 경로에 있으면 CIC-0002 만 red 가 되어 머지를 막지 않지만 S5 의 open-to-unlock 회귀로 보이므로, TASK-0a 가 그 시험을 `sqliteD1UpTo(5)` 로 묶는 고침을 같은 PR 에 담아 CIC-0002 에서 open-to-unlock TC 가 다시 green 인지 본다. 인수 경로 밖에 있으면 CIC-0001 이 red 가 되어 TASK-0a PR 부터 막히므로 같은 PR 에서 고쳐야 한다.
 - 시크릿·서명 키: 두 job 은 쓰지 않는다. 운영 D1 자격과 단계 배포 자격은 CI 에 등록하지 않고 운영자 터미널에만 둔다(1절 제약, ADR-0003 2절 운영 항목). 열람 기록·재열람 집계 시험은 `createMemoryWeeklyViewStore` 같은 메모리 구현을 쓴다(6절).
-- 운영 항목: 실행 환경은 ADR-0003 7절의 job 그대로다. 실패는 PR 체크 결과로 보고 task 검증이 원장 ci 칸에 남긴다. 이 에픽이 workflow 를 바꾸지 않으므로 되돌릴 workflow 변경이 없다. S4b 에서 workflow 를 고칠 일이 생기면 그 커밋을 되돌려 ADR-0003 7절 판으로 돌린다.
+- 운영 항목: 실행 환경은 ADR-0003 7절의 job 그대로다(GitHub 호스트 실행기). 실패는 PR 체크 결과로 보고 task 검증이 원장 ci 칸에 남긴다. 인수 리포트를 받지 못한 실행은 그 run 의 artifact 목록에 `ultra-acceptance-report` 가 없는 것으로 보인다. 이 에픽의 workflow 변경은 CIC-0002 의 리포터 인자와 업로드 단계 하나다. 이 변경은 epic root `epic/fortune-calendar` 로 가는 task PR 하나에 담고, 그 PR 의 CIC-0002 실행에 artifact 가 올라왔는지 본다. 되돌릴 때는 그 커밋을 되돌려 ADR-0003 7절 판으로 돌린다. 되돌리면 골든 TC 판정이 다시 `verify_unavailable` 이 된다.
+- 배포 명세(`epics/fortune-calendar/release.json`): `target` 은 `none` 이다. 이 Product 는 venture 산출물이 없는 기존 앱이고 운영은 이미 Cloudflare Worker 와 D1 이다(ADR-0015·0020). 새 대상을 고르지 않는다. 이 에픽의 운영 배포는 이관 0006 을 먼저 적용하고 단계 표지로 세 단계를 차례로 여는 운영자 배포(2절 배포 순서)라서, main 머지 커밋을 한 번에 올리는 S6 경로로 대신할 수 없다. 그래서 `pipeline.yaml` 의 `release.enabled` 를 켜지 않고 S6 대상도 두지 않는다. 이 때문에 design-infra-07~09 의 검색 노출 항목(정적 렌더 근거·메타와 sitemap 생산 주체·스모크 경로)은 이 ADR 에서 해당 없다. 공개 페이지의 검색 노출은 ADR-0009·0011 이 정하고, 이 에픽의 새 주소(그룹·들어오기)는 검색 비노출이다(REQ-fortune-calendar-035). `build.command` 는 CIC-0001 의 5와 같은 `corepack pnpm build` 이다. `db_migrations` 는 빈 목록이다. 이관 0006 은 S6 가 아니라 운영자가 2절 배포 순서 1 로 운영 D1 에 적용하고 그 기록은 배포 체크리스트의 이관 항목에 남으므로, S6 가 돌지 않는 이 에픽의 배포 명세에 적을 이관이 없다. 이 에픽에는 S0 가설·지표가 없어 지표 이벤트 명세와 GA4 설정(`analytics`)을 두지 않는다(design-engineer-08 해당 없음).
 ```
 
 ## 5. TASK-0a 가 Source 에서 확인해 적을 것
@@ -903,7 +913,7 @@ ADR 네 개의 N절이 "S4a TASK-0a 가 확인해 이 절에 적는다" 고 맡�
 | 행 | 확인할 것 | 출처 | 쓰는 곳 |
 |---|---|---|---|
 | 1 | 기존 사주 모듈의 일간·일주 함수와 2026-10-12~25 열네 날 일주 대조(ADR-0005 `(JDN + 49) mod 60`) | ADR-0005 2절·N절 | TASK-1 `calendar-math.ts`, `person-source.ts` |
-| 2 | 개인 소축 값의 id 목록과 범위(0~100 인지), `WORK_AXES.subAxes` 묶음 | ADR-0005 N절, ADR-0007 N절 | TASK-0a `work-axes.ts`, TASK-11 |
+| 2 | 개인 소축 값의 id 목록과 범위(0~100 인지), `WORK_AXES.subAxes` 묶음. 확인됨: id 는 `A1~A4 B1~B4 C1~C4 D1~D4 E1~E3` 열아홉, 값은 `AxisVerdict.average`(-2~+2 실수)라 Q-fortune-calendar-59 답으로 `subAxisPercent` 가 옮긴다 | ADR-0005 N절, ADR-0007 N절 | TASK-0a `work-axes.ts`, TASK-11 |
 | 3 | 기존 결과 화면 올해 문장(십신 고정 문장)의 생성 위치 | ADR-0005 N절 | TASK-8 |
 | 4 | luck-deep·match-deep 본문과 6축 점수 생성이 시계(`Date.now`·`new Date()`)를 읽는지. 읽으면 기준 날짜를 상수로 고정 | ADR-0005 2절·3절 리스크 | TASK-0a, TC-fortune-calendar-025 |
 | 5 | 기존 결제 시작 처리(`unlockReport`)가 결제 확인 전 구매 행(`settled = 0`)을 만드는지와 결제 대행사 주문 id 가 구매 행 id 인지 | ADR-0006 N절·3절 리스크 | TASK-3·7 |
@@ -928,6 +938,9 @@ ADR 네 개의 N절이 "S4a TASK-0a 가 확인해 이 절에 적는다" 고 맡�
 | 24 | 다른 표가 `purchases` 를 외래 키로 가리키는지, D1 이 이관 파일 하나를 한 트랜잭션으로 적용하는지(중간 실패 때 옛 표가 남는지) | ADR-0008 2절 이관·N절 | TASK-0a 이관 |
 | 25 | 파일 구매 저장소(`server/purchases/file-purchase-store.ts`)의 `store.json` 키 꼴과, 세 상품 행을 기간·멤버마다 담을 키 | ADR-0006 6절 `createPendingPeriodPurchase` 주석 | TASK-3 |
 | 26 | 기존 `unlockReport` 가 대상(궁합·결과)이 있는지 볼 때 읽는 저장과 시험에서 그 저장에 `m-fc-x`·`r-x` 를 seed 할 자리 | ADR-0006 2절 대상 존재(Q-fortune-calendar-56), 테스트 계획 1절 결제 시작 전제·N절 4 | TASK-18, TASK-7 |
+| 27 | 기존 결과 계산이 결과 하나(`StoredReading`)에 내는 개인 소축 원값을 읽는 함수·모듈(지금 `person-source.ts` 머리 주석이 `packages/axes/src/definitions.ts` 와 `AxisVerdict.average` 를 적었다)과, 시험에서 기존 결과 계산을 거친 결과를 기존 결과 저장 대역에 넣는 자리 | ADR-0007 3절 리스크·N절(Q-fortune-calendar-59), 테스트 계획 TC-fortune-calendar-088·N절 4 | TASK-21(TC-fortune-calendar-088 의 기대값 출처), TASK-22(`subAxes` 몸체) |
+
+S4a 다시 돌기(2026-10-28) 메모: 행 27 은 Q-fortune-calendar-59 답으로 테스트 계획 N절 4 에 새로 든 항목이다. TASK-0a 는 done 이라 다시 열지 않는다. TASK-21 이 TC-fortune-calendar-088 을 쓰면서 그 함수를 찾아 PR 본문에 적고, TASK-22 가 같은 함수로 `subAxes` 몸체를 채운다. 두 task 가 다른 함수를 고르면 TASK-22 가 blocked 로 두고 맞춘다.
 
 S4a 다시 돌기(2026-10-23 둘째) 메모: TASK-0a 는 행 1~25 를 확인하고 끝났다(done). 행 22 는 저장소 안 근거가 없어 "미확인" 으로 남았고 사람이 포트원 연동 문서 구절이나 시험 결제 기록으로 닫는다(TASK-3 3절). 행 26 은 Q-fortune-calendar-56 답으로 테스트 계획 N절 4 에 새로 든 항목이라 TASK-0a 가 보지 않았다. TASK-18 이 Source 에서 찾아 그 PR 본문에 적고, 찾기 전까지는 테스트 계획 N절 4 대로 open-to-unlock 인수 시험이 match-deep·luck-deep 대상을 넣는 길을 쓴다.
 

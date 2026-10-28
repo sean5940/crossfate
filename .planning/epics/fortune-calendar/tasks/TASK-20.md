@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-10-24
 last-reviewed: 2026-10-24
-status: todo
+status: done
 epic-key: fortune-calendar
 task-id: TASK-20
 deps: [TASK-0m]
@@ -23,6 +23,7 @@ related:
   - .planning/epics/fortune-calendar/tasks/TASK-17.md
 supersedes: null
 superseded-by: null
+evidence: verify-fortune-calendar-TASK-20-785f312973be
 ---
 
 # TASK-20: Q-fortune-calendar-58 답대로 고친 테스트 계획에 맞춰 TC-fortune-calendar-017·055·075 가 세 상품 `confirmPayment` 의 `redirectTo` 를 보게 고친다

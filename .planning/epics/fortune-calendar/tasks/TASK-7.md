@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-10-23
 last-reviewed: 2026-10-24
-status: todo
+status: done
 epic-key: fortune-calendar
 task-id: TASK-7
 deps: [TASK-0m, TASK-3, TASK-5, TASK-6, TASK-20]
@@ -22,6 +22,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-fortune-calendar-TASK-7-e70d3f23ec43
 ---
 
 # TASK-7: 기존 결제 시작·확인·복귀에 세 상품 갈래를 붙이고 이번 주·올해 상세 결제 화면과 로또 문구 시험을 둔다

@@ -1,9 +1,9 @@
 ---
 doc-type: product-ref
 product-project: crossfate
-product-commit: e75affbdaf95837a979a8631514feaa76e743c70
-approval: INDEX-fortune-calendar@a288a49a8104be87935e920205a1e3204e2ac0bc
-approved-at: 2026-10-27T23:01:33+09:00
+product-commit: f0e1da66467f63aea49f0092f3cd4f177bbf00a2
+approval: INDEX-fortune-calendar@d17221e576fecdd25ac4d8ccbe1216d39bc73b4a
+approved-at: 2026-10-28T09:50:40+09:00
 ---
 
 # fortune-calendar Product 참조
