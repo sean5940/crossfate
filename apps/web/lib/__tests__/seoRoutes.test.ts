@@ -11,6 +11,17 @@ const { match } = createRequire(import.meta.url)("next/dist/compiled/path-to-reg
   match: (pattern: string, options?: object) => (target: string) => false | object;
 };
 
+const { prepareDestination } = createRequire(import.meta.url)(
+  "next/dist/shared/lib/router/utils/prepare-destination",
+) as {
+  prepareDestination: (args: {
+    appendParamsToQuery: boolean;
+    destination: string;
+    params: object;
+    query: object;
+  }) => { newUrl: string; parsedDestination: { protocol: string; hostname: string } };
+};
+
 /** Next 가 규칙 source 를 읽는 방식 그대로 주소가 맞는지 본다. */
 function sourceMatches(source: string, path: string): boolean {
   return match(source, { decode: decodeURIComponent })(path) !== false;
@@ -51,6 +62,24 @@ describe("사이트맵·robots.txt·llms.txt 주소", () => {
     const sources = await hostRedirectSources();
     for (const path of ["/birth", "/system/saju", "/en/result/abc"]) {
       expect(sources.some((s) => sourceMatches(s, path)), path).toBe(true);
+    }
+  });
+
+  it("호스트 이동은 목적지를 옛 규칙과 같은 주소로 만든다", async () => {
+    const rules = await nextConfig.redirects!();
+    const rule = rules.find((r) => r.has !== undefined && r.source.startsWith("/:first"))!;
+    for (const path of ["/birth", "/system/saju", "/en/result/abc", "/en"]) {
+      const params = (match(rule.source, { decode: decodeURIComponent })(path) as { params: object }).params;
+      const { newUrl, parsedDestination } = prepareDestination({
+        appendParamsToQuery: false,
+        destination: rule.destination,
+        params,
+        query: {},
+      });
+      // 옛 규칙 `/:path+` → `https://crossfate.app/:path+` 가 냈을 주소.
+      expect(`${parsedDestination.protocol}//${parsedDestination.hostname}${newUrl}`, path).toBe(
+        `https://crossfate.app${path}`,
+      );
     }
   });
 
