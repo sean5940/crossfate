@@ -66,7 +66,7 @@ export function publicPageHeading(page: PublicPage, locale: SiteLocale): string 
     case "compare": {
       const guide = findCompare(locale, page.slug ?? "");
       if (!guide) throw missing(page, locale);
-      return `${fmt(ui.comparePage.titlePair, compareNames(locale, guide))} ${ui.comparePage.titleQuestion}`;
+      return `${fmt(ui.comparePage.titlePair, compareNames(locale, guide))}${ui.comparePage.titleQuestion}`;
     }
     case "type": {
       const type = typeNames(locale)[typeKeyOf(page)];

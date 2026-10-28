@@ -3,14 +3,16 @@ import Link from "next/link";
 import { connection } from "next/server";
 
 import { NoticeBanner } from "@/components/NoticeBanner";
+import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { pageContext } from "@/i18n/server";
-import { faqJsonLd, getFaq } from "@/lib/faq";
+import { getFaq } from "@/lib/faq";
 import { termsNotice } from "@/lib/legal";
 import { systemGuides } from "@/lib/systemGuide";
 import { alternatesMetadata } from "@/server/seo/alternates";
 import { homeDescription } from "@/server/seo/page-seo";
+import { homeJsonLdBlocks } from "@/server/seo/page-json-ld";
 import { findPublicPage } from "@/server/seo/public-pages";
 import { siteVerificationMetadata } from "@/server/seo/verification";
 
@@ -59,11 +61,13 @@ export default async function Home({ params }: Params) {
     <main className="mx-auto flex w-full max-w-2xl flex-col px-6 pt-16 sm:px-8 sm:pt-24">
       <NoticeBanner notice={notice} />
 
-      {/* 검색엔진이 문답을 그대로 읽을 수 있게 구조화해 둔다. */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(locale)) }}
-      />
+      {/* 검색엔진이 사이트·조직·문답을 그대로 읽을 수 있게 구조화해 둔다. 표지가 꺼지면 내지 않는다. */}
+      {homeJsonLdBlocks(
+        locale,
+        getFaq(locale).map(({ q, a }) => ({ question: q, answer: a })),
+      ).map((json) => (
+        <JsonLdScript key={json} json={json} />
+      ))}
 
       <p className="font-display text-xs tracking-[0.35em] text-[var(--color-gold)]/70">
         CROSSFATE

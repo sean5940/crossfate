@@ -1,0 +1,37 @@
+// 페이지가 부르는 JSON-LD 블록 함수. 표지와 등록표를 먼저 따지고, 켜졌을 때만 빌더(운영 주소)를 부른다.
+import { pageAlternates } from "./alternates";
+import {
+  faqPageJsonLd,
+  organizationJsonLd,
+  websiteJsonLd,
+  webPageJsonLd,
+  type FaqItem,
+} from "./json-ld";
+import type { SiteLocale } from "./locales";
+import { homeDescription, publicPageHeading } from "./page-seo";
+import { findPublicPage, type PublicPage } from "./public-pages";
+import { isIndexingReleased } from "./release";
+
+/** 홈에 다는 블록. 표지가 꺼졌거나 홈에 그 언어 경로가 없으면 하나도 내지 않는다. */
+export function homeJsonLdBlocks(locale: SiteLocale, faqItems: readonly FaqItem[]): readonly string[] {
+  if (!isIndexingReleased()) return [];
+  if (findPublicPage("home")?.paths.get(locale) === undefined) return [];
+  const faq = faqPageJsonLd({ locale, items: faqItems });
+  return [
+    websiteJsonLd({ locale, description: homeDescription(locale) }),
+    organizationJsonLd(),
+    ...(faq === null ? [] : [faq]),
+  ];
+}
+
+/** 유형·체계 해설·비교 페이지의 WebPage 블록. 달 수 없는 경우는 null 이다. */
+export function webPageJsonLdBlock(page: PublicPage | null, locale: SiteLocale, description: string): string | null {
+  if (!isIndexingReleased()) return null;
+  if (page === null || page.paths.get(locale) === undefined) return null;
+  return webPageJsonLd({
+    locale,
+    name: publicPageHeading(page, locale),
+    canonical: pageAlternates(page, locale).canonical,
+    description,
+  });
+}
