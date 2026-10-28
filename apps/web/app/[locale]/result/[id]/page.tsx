@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
@@ -51,6 +52,7 @@ import { receiptForOwner } from "@/lib/receipt";
 import { isOwner } from "@/lib/ownership";
 import { getReading } from "@/lib/store";
 import { hasTypeArt } from "@/lib/typeArt";
+import { getWeeklyViewStore, recordWeeklyView } from "@/server/metrics/weekly-views";
 import { legacyBodyOpen } from "@/server/open-step/legacy-body-gate";
 import { getNow } from "@/server/fortune-calendar/now-source";
 import { isKoreanLocale, periodCheckoutPath } from "@/server/fortune-calendar/products";
@@ -77,12 +79,24 @@ export default async function ResultPage({ params, searchParams }: Params) {
   const stored = await getReading(id);
   if (!stored) notFound();
 
-  // 한국어이고 올해 단계가 열렸을 때만 올해 자리를 만든다. 기준 시각은 요청마다 한 번만 읽는다.
+  // 기준 시각은 요청마다 한 번만 읽어 열람 기록과 올해 뷰가 같이 쓴다.
+  // 열람 기록은 이번 주 단계가 열렸을 때 로캘과 상관없이 남기고 실패해도 던지지 않는다.
+  const weekOpen = isPhaseReleased("week");
+  const yearOpen = isKoreanLocale(locale) && isPhaseReleased("year");
+  const now = weekOpen || yearOpen ? getNow() : null;
+  if (weekOpen && now !== null) {
+    await recordWeeklyView(
+      { kind: "result", targetId: id, now, headers: await headers() },
+      { store: getWeeklyViewStore() },
+    );
+  }
+
+  // 한국어이고 올해 단계가 열렸을 때만 올해 자리를 만든다.
   let yearView: ResultYearView | null = null;
-  if (isKoreanLocale(locale) && isPhaseReleased("year")) {
+  if (yearOpen && now !== null) {
     const query = await searchParams;
     const stringOf = (value: string | string[] | undefined) => (typeof value === "string" ? value : undefined);
-    yearView = await getResultYearView(id, getNow(), { year: stringOf(query?.year), paid: stringOf(query?.paid) });
+    yearView = await getResultYearView(id, now, { year: stringOf(query?.year), paid: stringOf(query?.paid) });
   }
 
   const readings = computeAll(stored.input);
