@@ -80,4 +80,10 @@ jobs:
       - name: install
         run: corepack pnpm install --frozen-lockfile --prefer-offline
       - name: acceptance test
-        run: corepack pnpm test test/acceptance integration_test/acceptance
+        run: corepack pnpm test test/acceptance integration_test/acceptance --reporter=default --reporter=json --outputFile.json=acceptance-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ultra-acceptance-report
+          path: acceptance-report.json
+          if-no-files-found: warn
