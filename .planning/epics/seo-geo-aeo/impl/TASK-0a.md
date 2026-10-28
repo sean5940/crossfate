@@ -263,3 +263,158 @@ R2 호출처 7곳: `i18n/server.ts:10` `app/actions.ts:29,173` `app/api/payment/
 | L10 영어 문구 빈 키·한국어만 있는 자리 | 값: `i18n/en/*.json` 의 빈 문자열 값이 0건(`rg -c '"",?$' apps/web/i18n/en`). 빠진 키는 `Messages` 타입이 한국어 기준에서 나오므로 `typecheck` 가 잡는다(`i18n/messages.ts:44-50`). 한국어 하드코딩 의심: `type/[slug]/page.tsx:59-63` `DOMAIN_ORDER` 의 `positive: "발산"` 등과 `narrate/src/packs.ts` 의 `=== "ko"` 분기 1곳. narrate 본문의 한국어 전용 여부는 전수 검사하지 않았다(미확정) | 영어 열기 task 가 전수 검사한다. `DOMAIN_ORDER` 한국어 값이 영어 화면에 새는지는 영어 유형 페이지 렌더로 본다 |
 | L11 `next.config.ts` 의 앱 TS import·`loading.tsx` | 값: 할 수 있다. `next.config.ts:3` 이 이미 `./i18n/config` 를 상대 경로로 읽는다. 조건은 그 모듈과 하위가 `@/` 별칭과 워크스페이스 런타임 import 를 쓰지 않는 것이다. `[locale]` 바로 아래 `loading.tsx` 는 없다. 있는 곳은 `invite/[id]` `match/[id]` `result/[id]` 셋. 명령: `Glob apps/web/app/**/loading.tsx` | `guide-redirects.ts` 와 하위(`content/guides/*` `guide-types` `guide-routing`)는 상대 import 만 쓴다. `server-only` 도 쓰지 않는다 |
 | L12 `tsx` 의존성·기존 스크립트 실행법 | 값: 루트 `package.json` devDependencies 에 `tsx` 가 없고 `node_modules/.bin/tsx` 도 없다. 기존 운영 스크립트는 `node apps/web/scripts/ops/<이름>.ts` 로 돈다(`scripts/ops/ops-cli.ts:11-14`). Node 22 가 타입만 지우고 돌리므로 상대 import 에 `.ts` 를 붙이고 `@/`·`enum`·매개변수 속성·최상위 `await` 를 쓰지 않는다 | `seo-*.ts` 셋이 같은 규칙을 따른다. `package.json` 에 `tsx` 를 더하지 않는다 |
+
+---
+
+## 웨이브 2
+
+S3 재승인(ADR-0009 `WebSite.url`·FAQ 표지 / ADR-0011 영어 확인 / ADR-0021 결제 화면 전용 주소 없음)으로 바뀐 6절을 스텁으로 더한다. 위 웨이브 1 본문(0~6절·N절)은 PR #164 로 머지된 기록이라 고치지 않는다. 입력은 `tasks/TASK-0a.md`(V1~V5)와 `context/TASK-0a.md` 2~5절이다. 2026-10-28 이 worktree(`origin/epic/seo-geo-aeo` 끝 `314753b`)에서 Read·Grep 으로 코드를 확인했다. 빌드와 시험은 돌리지 않았다.
+
+### 웨이브 2 판정 요약
+
+- 만드는 것: 새 파일 1개(`faq-items.ts`)와 기존 파일 6개를 고친다. 더하기만 하는 파일 넷(`public-pages.ts`·`site-origin.ts`·`paid-entry.ts`·`locale-flows.ts`)은 지운 줄이 0이다. `records.ts`·`seo-english-smoke.ts` 는 시그니처를 원문으로 바꾸므로 줄을 지운다. 새 함수 몸체는 타입 기본값이다. `FAQ_DOM_ATTRS` 는 원문 값이다. `publicPageSlugs` 만 기존 slug 목록을 기존 순서로 낸다.
+- 지금 판정할 것(둘 다 task 3절이 허용한 "ADR 와 다름" 표기다. task V 를 바꾸지 않는다):
+  - 결제 링크 표본이 `a[href]` 에 0건이다. ADR-0021 6절은 "결제 폼 자리 앵커 `#…` 와 그 자리를 여는 쿼리" 를 링크 꼴로 가정했다. 코드에서 `#paywall` 은 서버 액션 `redirect` 의 `Location`(`actions.ts:108`)이다. `?pay=failed` 는 결제 복귀 GET 의 303 `Location`(`route.ts:30`)이다. 둘 다 화면 링크로 나오지 않는다(C1). 스텁은 `[]` 로 두고 권고 패턴은 C1 에만 적는다.
+  - `runUnlockReportForTest` 의 구매 기록 수를 ADR 대로 `createMemoryPurchaseStore(seed)` 로 셀 수 없다. 운영 `unlockReport` 는 개발용 어댑터가 `lib/purchase.ts` 의 `recordPurchase` 를 거쳐 `lib/db` 의 `store()` 에 쓴다. `server/purchases` 의 `PurchaseStore` 에는 구매를 만드는 메서드가 없다(C5). 스텁은 `purchasesCreated: 0` 이다. 세는 길은 TASK-6 이 C5 권고에서 고른다.
+- 남은 위험:
+  - 서버 액션 폼의 숨은 칸 이름(`$ACTION_*`)은 렌더 HTML 을 뽑아 보지 않았다. 폼 고르는 방법은 코드의 `productId`·`targetId` 숨은 칸에 근거한다(C2).
+  - `records.ts` 타입이 바뀌어 `integration_test/acceptance/seo-geo-aeo/fixtures/records.ts` 의 옛 칸(`queryResearch`·`weeklyValues` 등)과 어긋난다. 그 폴더는 `apps/web/tsconfig.json` 의 `include`(`**/*.ts`, 기준이 `apps/web`) 밖이다. `typecheck` 는 막히지 않는다. vitest 는 타입을 보지 않아 런타임도 그대로다(5절 리스크 1). TASK-0b 가 픽스처를 맞춘다.
+  - V4 base 비교표를 래퍼가 못 내면 웨이브 1 6.1 처럼 임시 worktree 로 만든다.
+
+| 미결 사안 | 대기처 | 필요한 조치 |
+|---|---|---|
+
+### 웨이브 2 · 1. 가정·전제
+
+- B1: 새 심볼은 `context/TASK-0a.md` 2절 원문 이름·인자·반환 꼴이 정본이다. 원문과 다르면 원문이 이긴다.
+- B2: `paid-entry.ts`·`locale-flows.ts` 는 맨 위 `eslint-disable` 가 이미 있어 그대로 쓴다. `public-pages.ts` 에는 없으므로 `countPublicPages` 시그니처 바로 위에 `// eslint-disable-next-line @typescript-eslint/no-unused-vars -- 스텁` 한 줄을 더한다(더하는 줄이다). `seo-english-smoke.ts` 의 `englishSmokeTargets(resultPath?)` 도 인자가 안 쓰이므로 그 함수 위에 같은 한 줄을 더한다. `records.ts` 는 맨 위 disable 가 이미 있다.
+- B3: 더하기만 하는 네 파일의 import 는 기존 줄을 고치지 않고 새 줄로 더한다(V5). `locale-flows.ts` 는 `import type { FormState } from "@/app/actions";` 와 `import type { PurchaseRecord } from "@/server/purchases/purchase-store";` 를 기존 import 아래에 더한다. 같은 모듈 import 가 두 줄이 되지만 Next ESLint 설정에 `import/no-duplicates` 가 없다. 린트가 막으면 한 줄로 합치지 않는다. 합치면 지운 줄이 생긴다. 판정 요약에 올린다.
+- B4: `seo-english-smoke.ts` 는 `node` 로 직접 도는 파일이다. 새 import 는 `import type { EnglishCheckRow } from "../../server/seo-ops/records.ts";` 한 줄뿐이다. 값 import 를 더하지 않는다.
+- B5: UI 를 바꾸지 않는 task 라 컨테이너 대안 비교와 디자인 명세는 해당 없다. 결함 수정 task 도 아니다.
+
+### 웨이브 2 · 2. 영향 파일
+
+모든 경로를 Read 또는 Grep 으로 확인했다. 신규 `faq-items.ts` 는 부모 디렉토리 `apps/web/server/seo/` 가 있고 같은 이름 파일이 없다.
+
+| 파일 | 변경 종류 | 사유 | 출처 |
+|---|---|---|---|
+| `apps/web/server/seo/faq-items.ts` | 신규 | `faqItemsFor`(null)·`listFaqPages`([])·`FAQ_DOM_ATTRS`(원문 값)·`normalizeFaqText`(''). `FaqItem` 은 `json-ld.ts:67` 에서 `import type` 으로 받는다. `PublicPage` 는 `public-pages.ts` 에서 `import type` 으로 받는다 | read |
+| `apps/web/server/seo/site-origin.ts` | 더하기 | `siteRootUrl(): string` 이 `''` 를 낸다. TASK-9 가 `absoluteUrl('/')` 로 채운다 | read |
+| `apps/web/server/seo/public-pages.ts` | 더하기 | `publicPageSlugs`(실제 몸체)와 `countPublicPages`(0). 이미 import 된 `SYSTEM_SLUGS`·`getMessages`·`typeNames`·`toSlug` 를 재사용한다. 새 import 가 없다 | read |
+| `apps/web/server/paid-sale/paid-entry.ts` | 더하기 | `CHECKOUT_LINK_PATTERNS = []`. 옛 `CHECKOUT_PAGE_PATTERNS`(14줄)와 `checkoutPagePath`(21줄)에 `@deprecated` JSDoc 새 블록을 더한다. 옛 주석 줄은 그대로 둔다 | read |
+| `apps/web/test-support/locale-flows.ts` | 더하기 | `UnlockReportObservation`·`runUnlockReportForTest`(타입 기본값) | read |
+| `apps/web/scripts/ops/seo-english-smoke.ts` | 수정 | `englishSmokeTargets(resultPath?: string): readonly { check: EnglishCheckRow['check']; path: string; expectedHeading: string \| null }[]` 로 시그니처를 바꾸고 `[]` 를 낸다. 8~11줄이 바뀐다 | read |
+| `apps/web/server/seo-ops/records.ts` | 수정 | 타입을 2.3 원문 칸으로 맞춘다. 함수 몸체는 스텁이다 | read |
+| `.planning/epics/seo-geo-aeo/impl/TASK-0a.md` | 수정 | 이 절이다. 승인 뒤 6절 자가검증 기록만 워커가 덧붙인다 | read |
+
+읽기만 한 파일(바꾸지 않음)은 다음과 같다. `apps/web/server/seo-ops/measurement.ts` 는 `records.ts` 에서 `DeployRow` 만 type import 하고 `IsoDate`·`Judgment` 를 내보낸다. 그 밖에 `apps/web/server/seo/json-ld.ts` `apps/web/app/actions.ts` `apps/web/lib/purchase.ts` 홈 `apps/web/app/[locale]/page.tsx` 와 결제 컴포넌트들이 있다.
+
+**records.ts 바꿀 칸(지금 → 2.3 원문)**
+
+| 타입 | 지금 | 원문 |
+|---|---|---|
+| `QueryResearchRow.lang` | `string` | `'ko' \| 'en'` |
+| `MetricId`·`Instrument` | `string` | 문자열 리터럴 합집합 각 넷(2.3 원문) |
+| `METRIC_ROWS` 원소 | `{ id; instrument }` | `{ metric: MetricId; instrument: Instrument }`. 값은 `[]` |
+| `WeeklyValueRow` | `metric phase weekStart value measuredOn` | `instrument`·`weekEnd` 추가. `phase` 는 `'baseline' \| 'after'` |
+| `WeeklyAverageRow` | `metric phase average` | `instrument` 추가 |
+| `AiCitationRow` | `engine: string` `cited: string` | `phase` 추가. `engine: 'chatgpt' \| 'perplexity'` `cited: '예' \| '아니오'` |
+| `FunnelRow` | `weekStart resultFromBirthInput screens` | `guideVisits`·`birthInputFromGuide` 추가. 셋 모두 `number \| '볼 수 없음'` |
+| `JudgmentRow` | `metric judgment judgedOn` | `instrument`·`baselineAverage`·`afterAverage`·`note` 추가 |
+| `DeployRow` | `finishedAt indexing locales` | `name`·`commit` 추가 |
+| `EnglishCheckRow` | `item result checkedOn` | `check url status htmlLang headingMatched paidEntryCount by checkedOn` |
+| `ToolRow` | `tool(string) verifiedOn status origin ...` | `tool` 합집합. `status` 자리에 `verification: '확인됨' \| '미확인'`. `submittedOn: IsoDate \| ''` |
+| `EdgeSettingRow` | `item value checkedOn` | `setting value checkedOn` |
+| `CrawlerCheckRow` | `userAgent page status(string) checkedOn` | `userAgent url status(number) titleFound checkedOn` |
+| `SeoRecords` | `queryResearch weeklyValues weeklyAverages aiCitations crawlerChecks edgeSettings englishJudgments` 등 | `queries weekly averages citations crawler edge robotsMatch englishJudgment` 등 원문 14칸 |
+| `parseSeoRecords` 인자 | `{ ops; metrics; queryResearch }` | `{ queryResearch; opsLog; metrics }`. 스텁은 14칸 모두 빈 값이고 `robotsMatch`·`englishJudgment` 는 `null` |
+| `RecordProblem` | `ac message` | `file line ac message` |
+| `checkSeoRecords` 옵션 | `stage: 'baseline' \| 'judged'` `firstCommitOf` 필수 | `stage` 에 `'deployed'` 추가. `firstCommitOf?` 선택 |
+
+### 웨이브 2 · 3. Commit 로드맵
+
+순서는 B1 → B2 → B3 이다. 앞 batch 가 만든 심볼만 import 하므로 batch 마다 `typecheck` 가 통과한다. 파일은 모두 5개 이하이고 줄 수는 각각 100줄 아래다.
+
+| Batch | 제목 | 포함 파일 | 검증 |
+|---|---|---|---|
+| 1 | 공개 페이지 slug 목록과 FAQ 대조 스텁 | `apps/web/server/seo/faq-items.ts` `apps/web/server/seo/site-origin.ts` `apps/web/server/seo/public-pages.ts` | `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base origin/epic/seo-geo-aeo`. 파일별 export 대조(V1). V2 탐침 출력(아래). 더하기 두 파일의 `git diff` 지운 줄 0 |
+| 2 | 결제 링크 꼴과 결제 시작 시험 도움 스텁 | `apps/web/server/paid-sale/paid-entry.ts` `apps/web/test-support/locale-flows.ts` | 위 래퍼. export 대조. 두 파일의 지운 줄 0 |
+| 3 | 운영 기록 타입과 영어 확인 대상 시그니처 | `apps/web/server/seo-ops/records.ts` `apps/web/scripts/ops/seo-english-smoke.ts` `.planning/epics/seo-geo-aeo/impl/TASK-0a.md` | 위 래퍼 전체. 2.3 원문 칸 이름 대조. 가져오는 쪽 확인(5절 리스크 1). V4 base 비교표. PR 본문에 아래 대응표(C1~C6) 이식 |
+
+커밋 메시지 초안은 다음과 같다.
+
+- B1: `feat: 공개 페이지 slug 목록과 FAQ 대조 스텁을 더함`
+- B2: `feat: 결제 링크 꼴 상수와 결제 시작 시험 도움 스텁을 더함`
+- B3: `feat: 운영 기록 타입과 영어 확인 대상 시그니처를 재승인 원문으로 맞춤`
+
+결함 종류 다섯(경계값·단위 변환·판정 순서·null 빈값·화면 동작 판정)을 새로 쓰거나 고치는 batch 는 없다. `publicPageSlugs` 는 기존 목록을 읽기만 하는 몸체다. 새 판정이 아니라서 새 테스트 파일이 없다. 테스트 추가는 task non-goal 이라 확인은 아래 탐침으로 한다.
+
+**V2 탐침 (커밋하지 않는다)**: 워커가 일회용 파일 `apps/web/server/seo/probe-slugs.test.ts` 를 만들어 출력을 PR 본문에 옮기고 지운다. `git status` 에 남기지 않는다. 비교 대상은 구현과 다른 출처 둘이다. 하나는 원 출처(`typeNames`+`toSlug` 등)이고 다른 하나는 등록표 `listPublicPages` 다.
+
+```ts
+import { typeNames } from "@crossfate/narrate";
+import { it } from "vitest";
+import { getMessages } from "@/i18n/messages";
+import { SYSTEM_SLUGS } from "@/lib/systemGuide";
+import { toSlug } from "@/lib/typeSlug";
+import { listPublicPages, publicPageSlugs } from "@/server/seo/public-pages";
+
+it("probe", () => {
+  const reg = (kind: string) => listPublicPages({ ENABLED_LOCALES: "ko" }).filter((p) => p.kind === kind).map((p) => p.slug);
+  const same = (a: readonly unknown[], b: readonly unknown[]) => JSON.stringify(a) === JSON.stringify(b);
+  const t = publicPageSlugs("type");
+  const s = publicPageSlugs("system");
+  const c = publicPageSlugs("compare");
+  console.log("PROBE", JSON.stringify({
+    type: [t.length, same(t, Object.values(typeNames("ko")).map((x) => toSlug(x.name))), same(t, reg("type"))],
+    system: [s.length, same(s, SYSTEM_SLUGS), same(s, reg("system"))],
+    compare: [c.length, same(c, getMessages("ko").compares.map((x) => x.slug)), same(c, reg("compare"))],
+  }));
+});
+```
+
+기대 출력은 `type` 32·`true`·`true` / `system` 4·`true`·`true` / `compare` 6·`true`·`true` 다. 체계 4와 비교 6은 웨이브 1 S4 가 `lib/systemGuide.ts:36` 과 `i18n/ko/compares.json` 의 slug 줄 여섯으로 확인했다. 유형 32는 AGENTS.md 가 테스트로 고정한다. `node` 한 줄은 `@/` 별칭을 못 풀어 쓸 수 없다. 탐침은 저장소 루트 `vitest.config.ts` 의 별칭을 쓰는 일회 실행이며 검증 명령이 아니다. 길이 32·4·6 은 같은 출처를 읽는 비교에서 빠지는 오류를 잡기 위해 따로 대조한다.
+
+### 웨이브 2 · 4. 검증 매핑
+
+실행 수단은 모두 `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base origin/epic/seo-geo-aeo` 한 줄이다.
+
+| Task 검증 (Vn) | Batch | 게이트 | 시나리오 | 사람이 눈으로 확인할 것 |
+|---|---|---|---|---|
+| V1 | 1~3 | static | batch 마다 바꾼 파일의 `rg -n "^export (const\|function\|class\|type\|interface) [A-Za-z_]+" <파일>` 출력을 `context/TASK-0a.md` 2절 원문 이름과 대조해 빠진 이름 0개. `records.ts` 는 `SeoRecords`·`EnglishCheckRow` 칸 이름까지 2.3 원문과 대조 | `context/TASK-0a.md` 2절 원문의 심볼마다 그 파일에 있다. PR 본문에 파일별 `rg -n "^export (const\|function\|class\|type\|interface) [A-Za-z_]+" <파일>` 출력과 2절 목록 대조표가 있고 빠진 이름이 0개다. `records.ts` 의 `SeoRecords`·`EnglishCheckRow` 칸 이름이 2.3 원문과 같다. |
+| V2 | 1~3 | static | `publicPageSlugs('type')`·`('system')`·`('compare')` 의 길이·차례를 위 탐침 출력으로 확인한다(32·4·6 과 비교 두 개 모두 `true`). 나머지 새 함수의 기본값은 파일을 읽어 대조한다: `countPublicPages` 0 / `faqItemsFor` null / `listFaqPages` [] / `normalizeFaqText` '' / `siteRootUrl` '' / `CHECKOUT_LINK_PATTERNS` [] / `englishSmokeTargets` [] | `publicPageSlugs('type')`·`('system')`·`('compare')` 의 길이·차례가 각각 `typeNames('ko')`+`toSlug`, `SYSTEM_SLUGS`, `getMessages('ko').compares` 의 slug 목록과 같다는 단위 테스트 출력이나 `node` 한 줄 실행 결과가 PR 본문에 있다(유형 32·체계 4·비교 6 으로 웨이브 1 확인 S4 와 같은지). 그 밖의 새 함수는 타입 기본값이다(`countPublicPages` 0, `faqItemsFor` `null`, `listFaqPages` `[]`, `normalizeFaqText` `''`, `siteRootUrl` `''`, `CHECKOUT_LINK_PATTERNS` `[]`, `englishSmokeTargets` `[]`). |
+| V3 | 3 | static | 래퍼가 CIC-0001 다섯 명령을 이 순서로 모두 종료 코드 0 으로 통과한다. vitest 요약 줄 통과 수를 base 와 비교한다 | CIC-0001 다섯 명령(`corepack pnpm install --frozen-lockfile --prefer-offline`, `corepack pnpm test --exclude '**/acceptance/**'`, `corepack pnpm typecheck`, `corepack pnpm --filter @crossfate/web lint`, `corepack pnpm build`)이 이 순서로 모두 종료 코드 0 이다. 머지 전후 vitest 요약 줄의 통과 수가 줄지 않았다. |
+| V4 | 3 | integration | CIC-0002 로 `integration_test/acceptance` 의 TC 별 결과를 base 와 PR 에서 만들어 표로 비교한다. base 통과 TC 가 PR 에서 실패하지 않음을 단언한다 | CIC-0002 명령 `corepack pnpm test test/acceptance integration_test/acceptance` 를 이 PR 의 base 와 이 PR 에서 돌린 TC 별 결과 표가 PR 본문에 있고 base 에서 통과하던 TC 가 이 PR 에서 하나도 실패하지 않는다. |
+| V4 | 3 | widget | 같은 방식으로 `test/acceptance`(위젯 `.test.tsx`)를 base 와 PR 에서 비교한다 | 위 V4 와 같다. |
+| V5 | 1~3 | static | `git diff --name-only origin/epic/seo-geo-aeo...HEAD` 가 2절 파일과 이 문서 밖을 내지 않는다. 더하기 네 파일 `git diff` 의 `^-[^-]` 줄이 0이다. 대응표 C1~C6 이 context 5절 항목마다 값·검색 명령·출력을 가진다 | `git diff --name-only origin/epic/seo-geo-aeo...HEAD` 가 2절 파일과 `.planning/epics/seo-geo-aeo/impl/TASK-0a.md` 밖을 내지 않는다. `git diff origin/epic/seo-geo-aeo...HEAD -- apps/web/server/seo/public-pages.ts apps/web/server/seo/site-origin.ts apps/web/server/paid-sale/paid-entry.ts apps/web/test-support/locale-flows.ts` 의 지운 줄이 0줄이다(더하기와 주석만). PR 본문 대응표에 `context/TASK-0a.md` 5절 항목마다 값·검색 명령·출력이 있다. |
+
+V4 의 `golden` 은 이 task 에 golden 테스트가 없어 행을 두지 않는다. `checkoutPagePath` 를 쓰는 기존 `paid-block.test.ts`(108·109·181·182줄)는 옛 심볼을 지우지 않으므로 base 와 결과가 같다.
+
+### 웨이브 2 · 5. 리스크·트레이드오프
+
+- 리스크 1(가져오는 쪽): 바꾸는 `records.ts`·`seo-english-smoke.ts` 를 import 하는 곳을 `rg -n "seo-ops/records|seo-english-smoke" apps integration_test test` 로 확인한다. 웨이브 2 작성 때 나온 곳은 `apps/web/server/seo-ops/measurement.ts:3`(`DeployRow` type 만. 스텁이라 안전)과 `integration_test/acceptance/seo-geo-aeo/` 의 `records-baseline.test.ts`·`english-smoke-targets.test.ts`·`fixtures/records.ts`·`support/tc-helpers.ts`(10·233줄)다. 대조군으로 같은 질의의 `paid-entry` 는 5곳을 낸다(`english-smoke-targets`·`guide-components`·`paid-block` 등). 시험 쪽은 `apps/web/tsconfig.json` 의 `include` 에 안 걸려 `typecheck` 가 막히지 않는다. 런타임은 타입을 지운 채 스텁 빈 배열만 읽는다. `english-smoke-targets.test.ts` 의 `checkout_404` 단언(TC-062)은 base 에서도 `[]` 때문에 이미 red 라 새 실패가 아니다. 시험 파일은 고치지 못하는 범위(task 2절)라 TASK-0b 가 픽스처와 단언을 원문에 맞춘다. 워커는 `rg -n "queryResearch|weeklyValues|crawlerChecks|edgeSettings" integration_test` 로 어긋나는 칸을 쓰는 곳을 PR 본문에 적는다.
+- 리스크 2(fan-in): 공용 타입 `SeoRecords`·`DeployRow` 의 호출처는 위 5곳이다. 모두 type 이나 스텁 호출이다. 기존 export(`isCheckoutHref`·`countPaidEntryPoints` 등)는 바꾸지 않는다. graphify skip 사유: worktree 라 graphify MCP 를 hook 이 막았다. 신규 심볼이 주이고 변경은 타입 칸뿐이라 grep 으로 셌다.
+- 리스크 3(옛 심볼): `CHECKOUT_PAGE_PATTERNS`·`checkoutPagePath` 는 지우지 않는다. `paid-block.test.ts` 가 import 한다. `@deprecated` JSDoc 만 더한다. 지우는 일은 TASK-6 이다.
+- 리스크 4(린트): `public-pages.ts` 에서 `no-unused-vars` 경고가 늘면 base 의 2건이 불어난다. `countPublicPages` 위 disable 한 줄이 있는지 확인한다.
+- 리스크 5(노드 직접 실행): `seo-english-smoke.ts` 에 값 import 를 더하면 `node` 가 `@/` 별칭을 못 풀어 CLI 가 죽는다. `import type` 한 줄만 더한다. 타입은 Node 가 지운다.
+
+### 웨이브 2 · 6. 자가검증 기록
+
+| batch | V 대조 | graphify | revert-to-red | 테스트 |
+|---|---|---|---|---|
+| 1 | V1 충족 · static(export 대조: faq-items.ts 4개, site-origin.ts siteRootUrl, public-pages.ts publicPageSlugs·countPublicPages)<br>V2 충족 · static(탐침 PROBE type [32,true,true] system [4,true,true] compare [6,true,true]. 나머지 기본값은 파일 대조: faqItemsFor null / listFaqPages [] / normalizeFaqText '' / siteRootUrl '' / countPublicPages 0)<br>V5 batch 1 몫 충족 · site-origin.ts·public-pages.ts git diff 지운 줄 0(18줄 추가)<br>게이트: gate_verify.sh GATE_VERIFY_RESULT=green checks=5 | skip: 신규 심볼만 더함, 기존 export 변경 없음 | 해당 없음(판정을 새로 쓰거나 고치지 않음) | 테스트: 새 테스트 파일 없음(task non-goal). 일회 탐침 vitest 1건만 돌리고 지움<br>케이스 판단: 결함 종류 다섯 해당 없음<br>주석 문체: 직역·의인화·자리 0건 |
+| 2 | | | | |
+| 3 | | | | |
+
+### 웨이브 2 · N. Notes · Source 대응표
+
+방법은 2026-10-28 이 worktree 에서 Read·Grep 으로 확인한 것이다. 명령 칸은 PR 본문에 그대로 옮길 수 있는 `rg -n` 꼴이고 출력은 직접 확인한 줄이다. 웨이브 1 표(S1~S12 / L1~L12)에 있는 행은 다시 확인하지 않았다. 아래 여섯 행만 새로 적는다. 웨이브 1 L8 이 적은 결제 폼 경로는 `apps/web/components/CheckoutForm.tsx` 가 아니라 `apps/web/components/premium/CheckoutForm.tsx` 다(Glob 으로 확인).
+
+| 행 | 값과 명령·출력 | 구현 task 권고 |
+|---|---|---|
+| C1 결제 링크 표본 (ADR 와 다름) | 값: `a[href]` 로 나오는 결제 링크 표본이 0건이다. `#paywall` 은 `Paywall.tsx:55` 의 `<section id="paywall">` 의 id 이며 링크 `href` 가 아니다. 이 앵커를 URL 로 쓰는 곳은 `pickGender` 의 `redirect`(`actions.ts:108`)뿐이다. 응답 `Location` 헤더라 화면 HTML 의 `a[href]` 로 나오지 않는다. `?pay=failed` 는 결제 복귀 GET 이 만드는 303 `Location`(`route.ts:30`)이다. 화면은 읽기만 한다(`CheckoutForm.tsx:60`). 결제 복귀 주소 `/api/payment/return/<locale>/<productId>/<targetId>` 는 대행사 창 `redirectUrl` 문자열(`CheckoutForm.tsx:138`)로만 쓰인다. 결과 페이지의 `Link` 는 초대(`result/[id]/page.tsx:239`)뿐이다. 궁합 페이지는 결과 두 개로 가는 링크(`match/[id]/page.tsx:114` `:120`)뿐이다. 명령과 출력: `rg -n "#paywall" apps/web/app apps/web/components` → `actions.ts:84`(주석) / `actions.ts:108: redirect(\`${localePath(locale, \`/result/${result.id}\`)}#paywall\`);` / `Paywall.tsx:45`(주석) / `Paywall.tsx:48: if (window.location.hash !== "#paywall") return;`. `rg -n "pay=" apps/web/app apps/web/components` → `route.ts:7`(주석) / `route.ts:30: const failed = \`${base}?pay=failed\`;` / `CheckoutForm.tsx:59`(주석) / `CheckoutForm.tsx:60: const payFailedBack = useSearchParams().get("pay") === "failed" \|\| initialPhase === "failed";`. `rg -n "href=" apps/web/components/Paywall.tsx apps/web/components/StickyBuyBar.tsx` → 0건 | `CHECKOUT_LINK_PATTERNS` 스텁은 `[]` 다. TASK-6 권고 값은 방어용 세 개다: `/#paywall$/` / `/[?&]pay=failed(?:[&#]\|$)/` / `/\/api\/payment\/return\//`. 영어 응답에서 `countPaidEntryPoints` 는 0 이어야 한다. 앞으로 해설 글 등이 이 주소로 링크를 걸면 잡는다. TC-061 의 `CHECKOUT_HREF_SAMPLES` 는 지금 코드의 화면 `a[href]` 로 뽑을 수 없다. 위 세 꼴(`/ko/result/x#paywall` / `/result/x?pay=failed` / `/api/payment/return/ko/luck-deep/x`)을 입력 표본으로 직접 쓴다 |
+| C2 `PAID_ENTRY_SITES` 권고 행과 `unlockReport` 폼 고르기 | 값: 구매 진입점은 셋이다. 결과 `section#paywall`(`Paywall.tsx:55` 사용처 `result/[id]/page.tsx:191`) / 결과의 성별 구획 `[data-gender-pick]`(`GenderPick.tsx:37` 사용처 `result/[id]/page.tsx:208`) / 궁합 `section#paywall`(`match/[id]/page.tsx:155`). 고정 구매 막대 `StickyBuyBar` 는 `<button type="button" onClick={goToPaywall}>`(`StickyBuyBar.tsx:69-71`)이며 `id`·`data-` 속성이 없다. 같은 `Paywall` 안에서 같이 나온다. 홈·유형·체계·비교·약관에는 `Paywall` 이 없다. 서버 액션 폼은 `CheckoutForm.tsx:177` 의 `<form action={formAction}>` 하나다. 숨은 칸이 `locale`(184) / `productId`(185) / `targetId`(186)이고 확인 칸은 `name="consent"`(200 `consentInputProps`)다. 다른 서버 액션 폼 `GenderPick.tsx:59` 는 `readingId`·`locale`(63~64)뿐이라 `productId` 가 없다. 명령: `rg -n 'name="(locale\|productId\|targetId)"' apps/web/components/premium/CheckoutForm.tsx apps/web/components/GenderPick.tsx` → `CheckoutForm.tsx:184` `:185` `:186` / `GenderPick.tsx:64`. `rg -n "<Paywall\|<GenderPick" "apps/web/app/[locale]/result/[id]/page.tsx" "apps/web/app/[locale]/match/[id]/page.tsx"` → 결과 `:191` `:208` / 궁합 `:155` | 권고 행: `{ page: 'result', module: 'apps/web/app/[locale]/result/[id]/page.tsx', selector: 'section#paywall' }` / `{ page: 'result', module: 같은 파일, selector: '[data-gender-pick]' }` / `{ page: 'match', module: 'apps/web/app/[locale]/match/[id]/page.tsx', selector: 'section#paywall' }`. `StickyBuyBar` 는 속성이 없어 고를 수 없다. 행에 넣지 않거나 TASK-6 이 `data-sticky-buy` 를 더한다. `unlockReport` form 은 action 속성이나 `$ACTION_*` 숨은 칸 이름으로 고르지 않는다. 서버 액션 참조 이름은 빌드마다 달라질 수 있고 이 세션이 렌더 출력으로 확인하지 못했다. 대신 `Array.from(root.querySelectorAll('form')).filter((f) => f.querySelector('input[type="hidden"][name="productId"]') && f.querySelector('input[type="hidden"][name="targetId"]'))` 로 고른다. `:has()` 는 쓰지 않는다 |
+| C3 FAQ 를 보이는 공개 페이지 | 값: 홈뿐이다. 유형 페이지(`/type/<slug>`)를 포함한 나머지 공개 페이지 코드에 FAQ 렌더가 없다. 명령: `rg -l "getFaq\|faqJsonLd\|FaqItem" apps/web/app apps/web/components` → `apps/web/app/[locale]/page.tsx` 하나(components 는 0건). 따라서 FAQ 가 없는 대조 페이지 `F`(TC-012)는 유형 페이지 어느 것이든 된다. 홈 FAQ 는 ko·en 각 7문항이다: `rg -c '"q":' apps/web/i18n/ko/faq.json apps/web/i18n/en/faq.json` → 각 7. 답은 일반 문자열(`{item.a}`)을 `<p>` 에 그대로 넣어 마크업이 없다 | `faqItemsFor(home, locale)` 만 값을 내고 나머지 kind 는 `null` 이다. 대조 페이지는 `type` kind 의 첫 항목으로 잡는다 |
+| C4 홈 FAQ 를 그리는 자리 | 값: `apps/web/app/[locale]/page.tsx` 에 인라인이다. JSON-LD 는 72~77줄 `homeJsonLdBlocks(locale, getFaq(locale).map(({ q, a }) => ({ question: q, answer: a })))` 이고 화면은 174~191줄 `<section>` 안 `getFaq(locale).map(... <details ...><summary>{item.q}</summary><p>{item.a}</p></details>)`(177~188)다. 별도 FAQ 컴포넌트는 없다. `components/` 아래 FAQ 파일은 0건이다. 명령: `rg -n "getFaq\|<details\|<summary" "apps/web/app/[locale]/page.tsx"` → `11`(import) / `74` / `177: {getFaq(locale).map((item) => (` / `178: <details` / `182: <summary className=...` | TASK-9 는 `apps/web/components/HomeFaq.tsx`(서버 컴포넌트)로 꺼내 `HomeFaq({ title: string; items: readonly FaqItem[] })` 로 받고 `FAQ_DOM_ATTRS` 의 속성 넷을 단다. `list` 는 바깥 `div`(176줄) / `item` 은 `details` / `question` 은 `summary` / `answer` 는 `p` 다. 이름을 `HomeFaq` 로 하는 까닭은 홈만 FAQ 를 보이기 때문이다. 페이지는 `faqItemsFor` 한 번의 반환을 JSON-LD 와 컴포넌트에 같이 넘긴다 |
+| C5 `runUnlockReportForTest` 대역 자리와 구매 기록 수 세기 (ADR 와 다름) | 값: 결제 대행사 자리는 `lib/purchase.ts:186` `paymentAdapter()` 이다. `actions.ts:146` 이 `adapter: paymentAdapter` 로 넘기고 `unlockCore` 는 `deps.adapter()` 로 부른다(`lib/unlock.ts:61`). 개발용 어댑터의 `confirm` 은 `recordPurchase(...)`(`purchase.ts:125-133`)를 부른다. 이것은 `lib/db` 의 `store().recordPurchase`(`purchase.ts:47-55` / `lib/db/index.ts:34`)다. 반면 ADR 가 말한 `createMemoryPurchaseStore(seed)`(`server/purchases/memory-purchase-store.ts:32`)가 만드는 `PurchaseStore`(`purchase-store.ts:72`)는 `findBySubject`·`markOpened` 등 열어보기 쪽 메서드뿐이다. 구매를 만드는 메서드가 없어 그 저장소의 수 차이로는 `unlockReport` 가 만든 구매를 못 센다. 열어보기 시험은 `lib/db` 의 `store()` 를 `page-env.ts:113` `libDbModule` 로 바꿔 풀었다. 그 `recordPurchase` 는 기록을 저장하지 않는다. 명령: `rg -n "adapter: paymentAdapter\|async function unlockReport" apps/web/app/actions.ts` → `134` / `146: adapter: paymentAdapter,`. `rg -n "recordPurchase\|export function paymentAdapter" apps/web/lib/purchase.ts` → `47` / `126` / `186` | 스텁은 `{ result: {}, purchasesCreated: 0, providerCalls: 0 }` 다. TASK-6 몸체 권고는 다음과 같다. `vi.mock` 이나 `vi.spyOn` 으로 `@/lib/purchase` 의 `paymentAdapter` 를 같은 동작을 감싸는 대역으로 바꿔 `prepare`·`confirm` 호출 수를 `providerCalls` 로 센다. `@/lib/db` 의 `store()` 를 세는 대역 `Store` 로 바꿔 `recordPurchase` 호출 수를 `purchasesCreated` 로 잡는다. `seed` 의 `PurchaseRecord` 는 그 대역의 `findPurchase` 가 돌려준다. 이 시험 도움은 운영 코드가 import 하지 않는다. 시그니처는 원문 그대로 둔다 |
+| C6 영어 locale 이 `confirmPayment`·결제 복귀 GET 에 닿는 길 (고치지 않고 사실만) | 값: `confirmPayment`(`actions.ts:167`)는 `input.locale` 을 `isEnabledLocale(input.locale) ? input.locale : DEFAULT_LOCALE`(173줄)로 정한다. `isEnabledLocale` 은 `enabledLocales()` 에 `en` 이 있을 때만 참이다(`i18n/config.ts:36-37`. 환경값 `ENABLED_LOCALES` 가 없으면 `ko` 만). 켜져 있으면 `findProduct(productId, 'en')`(174줄)을 지나 `paymentAdapter().confirm`(179줄)이 구매를 기록한다. 영어를 막는 판정이 `confirmPayment` 안에 없다. 결제 복귀 GET(`route.ts:19-42`)은 24줄 `if (!isEnabledLocale(locale)) return new Response(null, { status: 404 });` 로 꺼진 언어만 404 를 낸다. `en` 이 켜져 있으면 25줄 `findProduct` 를 거쳐 `adapter.confirm`(40줄)까지 간다. `unlockReport`(`actions.ts:134`)도 `readLocale`(138줄)이 같은 판정을 쓴다. 명령: `rg -n "isEnabledLocale" apps/web/app/actions.ts "apps/web/app/api/payment/return/[locale]/[productId]/[targetId]/route.ts"` → `actions.ts:8` `:29` `:173` / `route.ts:12` `:24`. 이 task 는 이 길을 고치지 않는다. ADR-0021 은 결제 복귀 route 를 고치지 않는다고 적었고 `confirmPayment` 는 적지 않았다 | TASK-6 은 `unlockReport` 에 `paid_locale_closed` 가드를 둔다. `confirmPayment`·결제 복귀 GET 도 `isPaidSaleOpen` 으로 막을지는 웨이브 1 S5 의 상류 확인 요청 2 답에 맞춰 정한다. 막지 않으면 영어를 켠 환경에서 이 두 길로 영어 결제가 닿는다 |
