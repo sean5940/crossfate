@@ -1,8 +1,14 @@
 import type { NextConfig } from "next";
 
-import { defaultLocaleRewrites } from "./i18n/config";
+import { defaultLocaleRewrites, enabledLocalesBuildEnv } from "./i18n/config";
 
 const nextConfig: NextConfig = {
+  /**
+   * 켜진 언어 환경값을 빌드 때 번들에 박는다. 운영은 Workers 라 빌드 셸의 환경
+   * 변수가 런타임 process.env 에 없다. 값이 잘못되면 여기서 던져 빌드가 멈춘다.
+   */
+  env: enabledLocalesBuildEnv(),
+
   /**
    * 한국어는 접두어 없는 주소를 그대로 쓴다. 페이지는 app/[locale] 아래에
    * 있으므로 /result/abc 를 안쪽에서 /ko/result/abc 로 돌린다. 미들웨어를
