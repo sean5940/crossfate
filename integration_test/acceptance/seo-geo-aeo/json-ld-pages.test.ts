@@ -155,7 +155,14 @@ describe("홈 JSON-LD", () => {
       check("Organization url 과 siteRootUrl()", organization[0]?.url, siteRoot);
       check("Organization url 의 href", hrefOf(organization[0]?.url), new URL(PROD_ORIGIN).href);
       expect(problems, `${locale} 홈 JSON-LD 어긋남`).toEqual([]);
-      orgRaws.set(locale, jsonLdRaws(rendered.html).filter((raw) => /"@type"\s*:\s*"Organization"/.test(raw)));
+      // 최상위 @type 으로 고른다. WebSite.publisher 안의 Organization 참조는 블록이 아니다.
+      orgRaws.set(locale, jsonLdRaws(rendered.html).filter((raw) => {
+        try {
+          return blockType(JSON.parse(raw)) === "Organization";
+        } catch {
+          return false;
+        }
+      }));
     }
     // 두 언어 홈의 Organization 블록 원문이 바이트 단위로 같다.
     expect(orgRaws.get("ko"), "ko 홈 Organization 원문 수").toHaveLength(1);
