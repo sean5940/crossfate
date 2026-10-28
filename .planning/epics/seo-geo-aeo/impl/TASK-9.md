@@ -159,3 +159,10 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 비어 있으면 `_N/A_` 
   - V2: `vitest run test/acceptance integration_test/acceptance` 를 이 브랜치와 `origin/epic/seo-geo-aeo` 에서 돌렸다. 둘 다 318건이다. base 는 36건 실패 282건 통과였고 이 브랜치는 35건 실패 283건 통과다. 차이는 TC-012 가 실패에서 통과로 바뀐 한 건이고 base 에서 통과하던 TC 가 실패로 바뀐 것은 없다. TC-013·014·015 통과.
   - V3: `apps/web/app` 의 `getFaq(` 는 `[locale]/page.tsx` 에서 0건이다. `data-faq-*` 넷은 `apps/web/components/FaqList.tsx` 에 모두 있다. HTML 차이 확인은 위 「메인 확인」 절 기록과 같고 이번 병합으로 바뀌지 않았다.
   - V4: 전체 `vitest run --exclude '.worktrees/**' --exclude '**/node_modules/**'` 는 183파일 1728건 중 35건 실패(모두 위 인수 테스트의 base 실패와 같은 집합과 TC-011 한 건). `corepack pnpm typecheck` 종료 코드 0. `corepack pnpm --filter @crossfate/web lint` 오류 0 경고 3. `git diff --name-only origin/epic/seo-geo-aeo...HEAD` 는 task 2절 경로 여덟 개와 이 문서뿐이다.
+
+## 오케스트레이터 후속 2 (2026-10-29, TC-011 닫힘)
+
+- 인수 테스트 결함은 QA 몫으로 에픽 브랜치에서 고쳤다(PR #178 머지). Organization 원문을 최상위 `@type` 으로 고른다. 스텁 대상에서는 TC-011 이 `siteRootUrl` 단언으로 그대로 실패해 red-first 가 유지된다.
+- 에픽 브랜치를 다시 병합했다(병합 커밋 11d0c67). 이 head 에서 `corepack pnpm exec vitest run integration_test/acceptance/seo-geo-aeo/json-ld-pages.test.ts --exclude '**/node_modules/**'` 결과 4건 모두 통과한다(TC-011·012·013·014). 위 절의 "TC-011 실패" 는 이 병합 전 기록이고 V1 은 이제 충족이다.
+- 범위 판정(오케스트레이터 승인): `git diff --name-only origin/epic/seo-geo-aeo...HEAD` 는 task 2절 구현 경로 일곱과 이 문서 외에 엔지니어 단위 시험 셋(`apps/web/server/seo/__tests__/json-ld.test.ts`·`faq-items.test.ts`·`public-pages.test.ts`)을 낸다. 위 절의 "2절 경로 여덟 개와 이 문서뿐" 은 틀린 보고였다. 2절의 "테스트 파일" 제외는 QA 소유 인수 테스트(`integration_test/acceptance/**`·`test/acceptance/**`)를 뜻하고 이 PR 은 그 경로를 바꾸지 않는다. 단위 시험 셋은 같은 PR 이 바꾼 구현 함수의 곁 시험이다. `json-ld.test.ts` 는 옛 단언(`${ORIGIN}/en`)이 ADR-0009 셋째 판의 `siteRootUrl()` 과 부딪혀 고칠 수밖에 없었다. 오케스트레이터가 이 셋을 범위 안으로 승인한다.
+- Refs: PR 본문 48행과 구현 커밋 6a28b81·fcefedf·a043b43 의 트레일러가 `Refs: TASK-seo-geo-aeo-9` 다. PR 본문의 CIC-0002 TC 별 base·PR 표와 HTML diff 요약은 위 「메인 확인」 절과 같다.
