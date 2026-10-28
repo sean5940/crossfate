@@ -403,7 +403,7 @@ V4 의 `golden` 은 이 task 에 golden 테스트가 없어 행을 두지 않는
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
 | 1 | V1 충족 · static(export 대조: faq-items.ts 4개, site-origin.ts siteRootUrl, public-pages.ts publicPageSlugs·countPublicPages)<br>V2 충족 · static(탐침 PROBE type [32,true,true] system [4,true,true] compare [6,true,true]. 나머지 기본값은 파일 대조: faqItemsFor null / listFaqPages [] / normalizeFaqText '' / siteRootUrl '' / countPublicPages 0)<br>V5 batch 1 몫 충족 · site-origin.ts·public-pages.ts git diff 지운 줄 0(18줄 추가)<br>게이트: gate_verify.sh GATE_VERIFY_RESULT=green checks=5 | skip: 신규 심볼만 더함, 기존 export 변경 없음 | 해당 없음(판정을 새로 쓰거나 고치지 않음) | 테스트: 새 테스트 파일 없음(task non-goal). 일회 탐침 vitest 1건만 돌리고 지움<br>케이스 판단: 결함 종류 다섯 해당 없음<br>주석 문체: 직역·의인화·자리 0건 |
-| 2 | | | | |
+| 2 | V1 충족 · static(export 대조: paid-entry.ts CHECKOUT_LINK_PATTERNS, locale-flows.ts UnlockReportObservation·runUnlockReportForTest)<br>V2 충족 · static(파일 대조: CHECKOUT_LINK_PATTERNS [] / runUnlockReportForTest 타입 기본값 0·0)<br>V5 batch 2 몫 충족 · paid-entry.ts·locale-flows.ts git diff 지운 줄 0(더하기만)<br>게이트: gate_verify.sh GATE_VERIFY_RESULT=green checks=5 | skip: 신규 심볼만 더함, 기존 export 변경 없음 | 해당 없음(판정을 새로 쓰거나 고치지 않음) | 테스트: 새 테스트 파일 없음(task non-goal)<br>케이스 판단: 결함 종류 다섯 해당 없음<br>주석 문체: 직역·의인화·자리 0건 |
 | 3 | | | | |
 
 ### 웨이브 2 · N. Notes · Source 대응표
