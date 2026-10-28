@@ -1,4 +1,4 @@
-<!-- 열 이름은 ADR-0011 6절 원문을 이 워커가 읽지 못해 영어 세 절(영어 확인) 밖은 칸 이름의 snake_case 로 추정했다. 원문과 어긋나면 apps/web/server/seo-ops/records.ts 의 SECTION_COLUMNS 와 이 양식 머리를 함께 고친다. -->
+<!-- 절 제목과 표 머리 행은 ADR-0011 6절 원문(2026-10-28 판)과 대조해 글자까지 맞췄다(2026-10-29). 고칠 때는 apps/web/server/seo-ops/records.ts 의 SECTION_COLUMNS 와 이 양식 머리를 함께 고친다. -->
 
 # seo-geo-aeo 운영 기록
 
@@ -56,10 +56,11 @@
 
 ## 미리보기
 
-| item | result | checked_on |
-|---|---|---|
+| link_kind | app | preview_shown | checked_on |
+|---|---|---|---|
 
-- 파서가 읽지 않는 메모용 표다. `result` 는 자유 문장.
+- 파서가 읽지 않는 메모용 표다. 결과 링크와 초대 링크 하나씩을 메신저·SNS 에 붙여 본다.
+- `link_kind`: 붙여 본 링크 종류(예: `결과`, `초대`). `app`: 붙인 앱 이름. `preview_shown`: 미리보기가 보였으면 `예`, 아니면 `아니오`.
 
 ## 영어 확인
 

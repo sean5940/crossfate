@@ -1,8 +1,8 @@
-<!-- 이 워커는 ADR-0011 2절 원문을 읽지 못했다. 단계 이름과 순서는 TASK-8 1절 문구에서 가져왔고 롤백 절차는 명령 수준으로만 적었다. 서명할 TC 배정은 TC 이름을 못 읽은 채 단계 성격으로 짚은 추정이다. 원문과 다르면 이 문서를 고친다. -->
+<!-- 단계 0~7 의 이름과 순서, 롤백, 서명할 TC 배정은 ADR-0011 2절 「배포 순서」·「롤백」과 테스트 계획 TC-seo-geo-aeo-019·046·047·048·058 의 전제·동작 줄을 원문과 대조해 맞췄다(2026-10-29). 4절 표의 기대값은 단계마다 기록 상태를 임시 디렉터리에 만들어 seo-records-check 를 실제로 돌려 얻었다. -->
 
 # seo-geo-aeo 배포 체크리스트
 
-운영자가 위에서 아래로 따라가며 기록 표를 채운다. 기록 표는 `ops-log.md`(배포 / 검색 도구 / 앞단 설정 / 크롤러 확인 / robots 대조 / 미리보기 / 영어 확인)와 `metrics.md`(주별 값 / 주 평균 / AI 인용 / 이어짐 / 판정 / 영어 유입 / 영어 판정)에 있다.
+운영자가 위에서 아래로 따라가며 기록 표를 채운다. 기록 표는 `ops-log.md`(배포 / 검색 도구 / 앞단 설정 / 크롤러 확인 / robots 대조 / 미리보기 / 영어 확인)와 `metrics.md`(주별 값 / 주 평균 / AI 인용 / 이어짐 / 판정 / 영어 유입 / 영어 판정)에 있다. 검색어 조사는 `query-research.md` 에 있고 운영자가 쓴다.
 
 ## 1. 쓰는 법
 
@@ -10,9 +10,9 @@
 - `corepack pnpm` 명령은 `apps/web` 에서 실행한다. `node apps/web/scripts/ops/...` 명령은 저장소 뿌리에서 실행한다.
 - 날짜는 KST `YYYY-MM-DD` 로 적는다. 배포 `finished_at` 은 `2026-11-02T15:00:00+09:00` 꼴이다.
 - 접근 토큰과 소유 확인 값과 비밀 값과 운영자 이름은 이 문서와 기록 표에 적지 않는다.
-- 매 단계 끝에 `seo-records-check` 를 돌려 기록 꼴을 확인한다. 문제가 나오면 다음 단계로 가지 않는다.
-- 단계와 `--stage` 대응: 0~6 끝은 `baseline`, 7 에서 배포 뒤 네 주 값을 다 적은 뒤는 `deployed`, 판정까지 적은 뒤는 `judged` 다. `deployed` 는 배포 뒤 9~12주째 값과 영어 유입 네 주까지 요구하므로 배포 B 직후(4~6)에 돌리면 아직 없는 기록 때문에 늘 실패한다. 그래서 4~6 끝에도 `baseline` 을 돌리고, 그 단계에서 적은 사이트맵 제출 칸은 7 의 `deployed` 가 본다.
-- 서명할 TC 는 device_manual 이다(019 / 046 / 047 / 048 / 058). 단계 배정은 추정이라 각 단계 칸에 `추정` 이라고 적었다.
+- 단계 끝에 4절 표의 명령을 돌린다. `seo-records-check` 는 아직 적지 않은 기록도 문제로 내므로 단계마다 나와도 되는 AC 번호가 다르다. 4절 표가 단계별로 어느 `--stage` 를 쓰고 어느 AC 줄을 허용하는지 적는다. 허용한 AC 밖의 줄이 하나라도 나오면 다음 단계로 가지 않고 그 줄을 고친다. 표에서 종료 코드 0 이라고 한 단계는 줄이 하나도 없어야 한다.
+- 위 명령은 Node 가 `MODULE_TYPELESS_PACKAGE_JSON` 경고를 표준 오류로 낸다. 종료 코드에 영향이 없으니 무시한다. 글 첫 커밋 날짜를 git 에서 못 읽었다는 `경고:` 줄도 문제가 아니다(전체 git 이력이 있는 작업 사본에서 돌리면 안 나온다).
+- 서명할 TC 는 device_manual 이다(019 / 046 / 047 / 048 / 058). 단계별 배정은 테스트 계획의 전제·동작 줄을 따른 것이고 5절에 모았다.
 
 ## 2. 환경값
 
@@ -20,87 +20,131 @@
 
 | 이름 | 배포 A | 배포 B |
 |---|---|---|
-| `SEO_GEO_AEO_INDEXING` | 없음(표지 끔) | 켬 값(`server/seo/release.ts` 의 `isIndexingReleased` 가 읽는 값. 이 문서를 쓸 때 아직 정해지지 않아 그 함수가 채워지면 적는다) |
-| `ENABLED_LOCALES` | `ko`(영어 끔) | `ko,en` |
+| `SEO_GEO_AEO_INDEXING` | 없음(표지 끔) | `on` |
+| `ENABLED_LOCALES` | 없음(`ko` 만 켜짐, 영어 끔) | `ko,en` |
 | `GOOGLE_SITE_VERIFICATION` | 구글 서치콘솔이 준 소유 확인 값 | 같은 값 |
 | `NAVER_SITE_VERIFICATION` | 네이버 서치어드바이저가 준 소유 확인 값 | 같은 값 |
 | `NEXT_PUBLIC_SITE_URL` | `https://crossfate.app` | 같은 값 |
 
-- **두 값(`SEO_GEO_AEO_INDEXING`·`ENABLED_LOCALES`) 가운데 하나만 넣은 빌드는 내지 않는다.** A 는 둘 다 끄고 B 는 둘 다 켠다.
+- **두 값(`SEO_GEO_AEO_INDEXING`·`ENABLED_LOCALES`) 가운데 하나만 넣은 빌드는 내지 않는다.** A 는 둘 다 비우고 B 는 둘 다 넣는다.
+- 표지와 `ENABLED_LOCALES` 는 빌드와 실행 둘 다에 같은 값으로 넣는다. 정적 렌더 페이지가 빌드 때 값을 박기 때문이다. 배포 B 는 값만 바꾸는 재시작이 아니라 다시 빌드하는 배포다.
 - 소유 확인 값은 도구 화면에서 받은 그대로 셸에 넣는다. 이 문서에는 적지 않는다.
 - `NEXT_PUBLIC_SITE_URL` 은 `apps/web/.env.production` 이 정한다. 바꾸면 다시 배포한다.
 
 ## 3. 배포 순서
 
-### 0. 준비
+### 0. 검색어 조사
 
-- 명령: `corepack pnpm test` / `corepack pnpm typecheck` / `corepack pnpm --filter @crossfate/web lint`
-- 할 일: 배포할 커밋을 정한다. 조사 기록 `query-research.md` 20행이 채워졌는지 본다. 구글 서치콘솔과 네이버 서치어드바이저에 사이트를 등록해 소유 확인 값을 받는다.
-- 기록할 표: `query-research.md` (운영자가 쓴다. 이 task 가 고치지 않는다)
+- 할 일: 해설 글을 글 출처에 더하는 커밋보다 먼저 그리고 3 의 첫 측정 주 시작보다 먼저 `query-research.md` 에 20행을 남긴다. 글의 `targetQuery` 는 그 행과 같은 문장이다. 두 도구에서 받을 소유 확인 값도 이 단계에서 미리 받아 둔다(사람 몫).
+- 배포 전 확인 명령: `corepack pnpm test` / `corepack pnpm typecheck` / `corepack pnpm --filter @crossfate/web lint`
+- 기록할 표: `query-research.md`
 - 서명할 TC: 없음
-- 단계 끝: 기록이 아직 비어 있어 다른 파일의 문제가 나오는 것이 정상이다. 조사 기록 쪽 줄만 없으면 된다. `node apps/web/scripts/ops/seo-records-check.ts --stage baseline`
+- 단계 끝 검사: 4절 표의 0 줄
 
 ### 1. 배포 A (소유 확인 메타만, 표지 끔, 영어 끔)
 
-- 명령: 2절 배포 A 환경값을 셸에 주고 `cd apps/web && corepack pnpm cf:deploy`
-- 기록할 표: `ops-log.md` 「배포」 (name `A`, indexing `off`, locales `ko`)
+- 명령: 2절 배포 A 환경값을 셸에 주고 에픽을 머지한 main 을 `cd apps/web && corepack pnpm cf:deploy` 로 배포한다.
+- 할 일: 배포 직후 운영 `/llms.txt`·`/guides`·`/en` 이 404 인지 `curl -sI` 로 본다.
+- 기록할 표: `ops-log.md` 「배포」 (name `A`, indexing `off`, locales `ko`). 404 확인 결과는 같은 표 곁에 메모한다.
 - 서명할 TC: 없음
-- 단계 끝: `node apps/web/scripts/ops/seo-records-check.ts --stage baseline`
+- 단계 끝 검사: 4절 표의 1 줄
 
 ### 2. 소유 확인
 
-- 명령: 없음. 구글 서치콘솔과 네이버 서치어드바이저 화면에서 소유 확인을 실행한다.
-- 기록할 표: `ops-log.md` 「검색 도구」 (두 도구 각 한 행, verification `확인됨`, verified_on 은 배포 A 날짜 이상)
-- 서명할 TC: 019 (추정: 소유 확인 단계)
-- 단계 끝: `node apps/web/scripts/ops/seo-records-check.ts --stage baseline`
+- 명령: 없음. 두 도구에 운영 주소를 등록하고 메타 태그 방식으로 확인한다.
+- 기록할 표: `ops-log.md` 「검색 도구」 (두 도구 각 한 행, verification `확인됨`, verified_on 은 배포 A 날짜 이상. 사이트맵 칸 셋은 `-`)
+- 서명할 TC: 없음
+- 단계 끝 검사: 4절 표의 2 줄
 
 ### 3. 기준값 4주
 
-- 명령: 없음. 도구 화면에서 읽어 적는다. 기준 첫 주는 두 도구 소유 확인이 모두 끝난 날 뒤 첫 월요일이다.
-- 할 일: 4주 동안 주마다 지표 여섯 쌍의 값을 적는다. 질문 20개를 엔진 2개(chatgpt / perplexity)에 물은 AI 인용 기록도 적는다.
+- 명령: 없음. 도구 화면에서 읽어 적는다. 기준 첫 주는 두 도구 가운데 늦은 소유 확인 날짜 다음 월요일(그날이 월요일이면 그날)이고 이어진 네 주를 잰다.
+- 할 일: 주마다 AI 인용 측정을 한 번 한다(질문 20개 × 엔진 2개 = 40행). 넷째 주가 끝난 뒤 지표·측정 수단 여섯 쌍의 주별 값과 주 평균을 적는다. 보고서가 지난 날짜를 늦게 채우므로 각 주의 값은 그 주가 끝나고 읽고 읽은 날짜를 `measured_on` 에 적는다.
+- 넷째 기준 주가 끝난 뒤 운영 `/en`·`/guides`·`/llms.txt` 를 `curl -sI` 로 요청해 셋 다 404 인지 본다(기준값에 색인 장치와 영어가 섞이지 않았다는 확인).
 - 기록할 표: `metrics.md` 「주별 값」 「주 평균」 「AI 인용」 (phase `baseline`)
-- 서명할 TC: 없음
-- 단계 끝: `node apps/web/scripts/ops/seo-records-check.ts --stage baseline`
+- 서명할 TC: 046 (4절 표의 3 줄이 종료 코드 0 인 상태에서 도구 화면과 기록 값을 대조한다)
+- 단계 끝 검사: 4절 표의 3 줄
 
 ### 4. 배포 B (표지 켬, 영어 켬)
 
-- 조건: 기준 넷째 주 다음 월요일 이후여야 한다.
+- 조건: 넷째 기준 주가 끝난 뒤(가장 이르게는 그 다음 월요일)여야 한다. 배포 직전 그 빌드에서 AC-seo-geo-aeo-032 의 문구 테스트가 green 인지 본다.
 - 명령: 2절 배포 B 환경값을 셸에 주고 `cd apps/web && corepack pnpm cf:deploy`
-- 기록할 표: `ops-log.md` 「배포」 (name `B`, indexing `on`, locales `ko,en`)
-- 서명할 TC: 048 (추정: 표지와 영어가 켜지는 배포)
-- 단계 끝: `node apps/web/scripts/ops/seo-records-check.ts --stage baseline` (배포 B 가 기준 넷째 주 다음 월요일 이후인지 여기서 본다)
-
-### 5. 영어 운영 확인
-
-- 명령 1 (결과 경로 없이): `node apps/web/scripts/ops/seo-english-smoke.ts --origin https://crossfate.app`
-- 명령 2: 브라우저에서 영어로 시험 결과를 하나 만든다. 그 공개 경로를 넣어 `node apps/web/scripts/ops/seo-english-smoke.ts --origin https://crossfate.app --result-path <그 경로>` 를 돌린다.
-- 명령 3: 시험 결과를 지운다. 결과 지우기에는 `OWNER_SECRET` 이 필요하다. 지우면 그 결과를 쓴 궁합도 함께 지워진다.
-- 기록할 표: `ops-log.md` 「영어 확인」 (check 는 `page` / `paid_entry` / `result_flow`. 스크립트 줄은 by `script`, 브라우저로 본 것은 `browser`)
-- 서명할 TC: 046 (추정: 영어 운영 확인)
-- 단계 끝: `node apps/web/scripts/ops/seo-records-check.ts --stage baseline`
-
-### 6. 사이트맵 제출 / 앞단 설정 확인 / 크롤러 확인
-
-- 명령 1: 두 도구에 `https://crossfate.app/sitemap.xml` 을 제출한다.
-- 명령 2: `node apps/web/scripts/ops/seo-crawler-check.ts --origin https://crossfate.app --compare-origin <cf:preview 주소>`
-- 할 일: 앞단(Cloudflare) 설정을 화면에서 확인해 적는다.
-- 기록할 표: `ops-log.md` 「검색 도구」 (sitemap_url / sitemap_status / submitted_on. 제출일은 배포 B 날짜 이상) 「앞단 설정」 「크롤러 확인」 「robots 대조」 「미리보기」
-- 서명할 TC: 047 (추정: 사이트맵 / 앞단 / 크롤러 확인)
-- 단계 끝: `node apps/web/scripts/ops/seo-records-check.ts --stage baseline`. 검사기는 앞단 설정 / 크롤러 확인 / robots 대조 / 미리보기 / 영어 확인 표의 값을 검사하지 않는다. 이 표들은 사람이 도구 화면·스크립트 출력과 대조한다.
-
-### 7. 배포 뒤 9~12주째 측정과 판정
-
-- 명령: 없음. 도구 화면에서 읽어 적는다. 배포 뒤 첫 주는 색인을 켠 배포 날짜가 속한 주에서 63일 뒤 월요일이다.
-- 할 일: 네 주의 값과 AI 인용을 적는다. 이어짐(해설 글 방문 / 생년월일 입력 / 결과)과 영어 유입도 적은 뒤 판정한다. 배포 뒤 평균이 기준 평균과 같으면 `성공 아님` 이다.
-- 기록할 표: `metrics.md` 「주별 값」 「주 평균」 「AI 인용」 (phase `after`) 「이어짐」 「판정」 「영어 유입」 「영어 판정」
-- 서명할 TC: 058 (추정: 판정 단계)
-- 네 주 값과 이어짐·영어 유입을 다 적은 뒤: `node apps/web/scripts/ops/seo-records-check.ts --stage deployed`
-- 판정과 영어 판정까지 적은 뒤: `node apps/web/scripts/ops/seo-records-check.ts --stage judged`
-
-## 4. 롤백
-
-- 배포를 되돌릴 때는 직전 판의 커밋을 체크아웃한다. 그 판의 환경값(배포 A 값: `SEO_GEO_AEO_INDEXING` 없음과 `ENABLED_LOCALES=ko`)으로 `cd apps/web && corepack pnpm cf:deploy` 를 다시 돌린다. 운영 배포는 사용자 승인 뒤에 한다.
-- 두 값 가운데 하나만 바꾼 판을 중간 상태로 두지 않는다. 되돌릴 때도 둘을 함께 끈다.
-- 기록할 표: `ops-log.md` 「배포」 에 되돌린 배포를 새 행으로 더한다(name `indexing_off` 또는 `locales_change`). 지난 행은 고치지 않는다.
+- 기록할 표: `ops-log.md` 「배포」 (name `B`, indexing `on`, locales `ko,en`). 이 날짜가 든 측정 주가 배포 뒤 0주째다.
 - 서명할 TC: 없음
-- 끝: `node apps/web/scripts/ops/seo-records-check.ts --stage baseline`
+- 단계 끝 검사: 4절 표의 4 줄(배포 B 가 기준 넷째 주 다음 월요일 이후인지 여기서 본다)
+
+### 5. 배포 B 뒤 같은 주 안에 하는 확인 넷
+
+영어 운영 확인 / 사이트맵 제출 / 앞단 설정 확인 / 링크 미리보기 확인을 한 단계로 묶는다.
+
+- 영어 운영 확인
+  - 명령 1 (결과 경로 없이): `node apps/web/scripts/ops/seo-english-smoke.ts --origin https://crossfate.app`
+  - 명령 2: 데스크톱 Chrome 으로 영어 생년월일 입력에 시험 생년월일을 넣어 결과를 만들고 결과 주소가 `/en` 으로 시작하는지 본다. 그 공개 경로를 넣어 `node apps/web/scripts/ops/seo-english-smoke.ts --origin https://crossfate.app --result-path <그 경로>` 를 돌린다.
+  - 명령 3: 만든 시험 결과를 결과 지우기로 지운다. 지우기에는 `OWNER_SECRET` 이 필요하다. 지우면 그 결과를 쓴 궁합도 함께 지워진다.
+  - 어긋나는 줄이 있으면 6절 「롤백」 으로 판단한다.
+  - 기록할 표: `ops-log.md` 「영어 확인」 (check 는 `page` / `paid_entry` / `result_flow` 셋뿐이다. 스크립트 줄은 by `script` 이고 브라우저로 본 것은 `browser` 다)
+- 사이트맵 제출
+  - 명령: 없음. 두 도구에 `https://crossfate.app/sitemap.xml` 을 제출하고 처리 상태가 `성공` 이 된 날 상태와 제출 날짜를 적는다.
+  - 기록할 표: `ops-log.md` 「검색 도구」 (sitemap_url / sitemap_status / submitted_on. 제출일은 배포 B 날짜 이상)
+- 앞단 설정 확인
+  - 할 일: Cloudflare 의 봇 차단(Bot Fight Mode·Super Bot Fight Mode), AI 크롤러 차단(Block AI bots), 관리형 robots.txt(Managed robots.txt), WAF 사용자 정의 규칙 가운데 user-agent 를 보는 규칙의 이름·값·확인 날짜를 화면 이름 그대로 적는다. 공개 페이지에 대한 AI 크롤러 요청을 막거나 robots.txt 에 덧붙이는 설정이 있으면 끄고 끈 값을 적는다.
+  - 명령: `node apps/web/scripts/ops/seo-crawler-check.ts --origin https://crossfate.app --pages /,/en,/type/<유형 하나>,/guides/<첫 글> --compare-robots <cf:preview 주소>`. 여섯 user-agent × 네 페이지 24줄과 robots 대조 한 줄이 나온다.
+  - 기록할 표: `ops-log.md` 「앞단 설정」 「크롤러 확인」 「robots 대조」
+- 링크 미리보기 확인: 결과 링크와 초대 링크 하나씩을 메신저·SNS 에 붙여 미리보기가 보이는지 적는다. 판정 기준이 아니라 상류 확인 요청의 근거다. 기록할 표는 `ops-log.md` 「미리보기」 다.
+- 서명할 TC: 058 (영어 운영 확인), 019 (앞단 설정·크롤러 확인·robots 대조), 047 (사이트맵 제출 기록. `--stage deployed` 종료 코드 0 은 6 이 끝나야 나오므로 서명은 6 끝에 한다)
+- 단계 끝 검사: 4절 표의 5 줄. 검사기는 앞단 설정 / 크롤러 확인 / robots 대조 / 미리보기 / 영어 확인 표의 값을 검사하지 않는다. 이 표들은 사람이 도구 화면·스크립트 출력과 대조한다.
+
+### 6. 배포 뒤 9~12주째 측정
+
+- 명령: 없음. 도구 화면에서 읽어 적는다. 배포 뒤 첫 주는 색인을 켠 배포(B) 날짜가 속한 주에서 63일 뒤 월요일이고 이어진 네 주를 잰다.
+- 할 일: 기준값과 같은 지표·측정 수단·주별 값 정의·질문 목록·엔진 목록으로 잰다. 같은 네 주에 Cloudflare 방문 통계의 이어짐 세 칸(해설 글 방문 / 생년월일 입력 / 결과)과 영어 검색 유입 방문 수(페이지 경로가 `/en` 으로 시작하는 검색 유입 방문의 그 주 7일 합)를 적는다. 영어를 켠 배포가 B 라 두 측정 주가 같다.
+- 매 측정 주에 `seo-crawler-check` 를 돌려 「크롤러 확인」 에 한 줄 남긴다. Cloudflare 설정이 바뀌어 AI 크롤러가 다시 막히는 일을 잡는다.
+- 기록할 표: `metrics.md` 「주별 값」 「주 평균」 「AI 인용」 (phase `after`) 「이어짐」 「영어 유입」
+- 서명할 TC: 047 (4절 표의 6 줄이 종료 코드 0 인 상태에서 두 도구 사이트맵 화면과 대조한다)
+- 단계 끝 검사: 4절 표의 6 줄
+
+### 7. 판정
+
+- 명령: 없음. 12주째가 끝난 뒤 판정을 적는다.
+- 할 일: 기준값 여섯 행마다 판정을 적는다. 배포 뒤 주 평균이 기준 주 평균보다 크면 `성공` 이고 같거나 작으면 `성공 아님` 이다. 두 도구 값을 합치지 않는다. 영어 검색 유입은 기준값 행에 넣지 않고 「영어 판정」 에 한 행을 따로 적는다(네 주의 평균이 0보다 크면 `성공` 이고 0이면 `성공 아님` 이다).
+- 기록할 표: `metrics.md` 「판정」 「영어 판정」
+- 서명할 TC: 048
+- 단계 끝 검사: 4절 표의 7 줄
+
+## 4. 단계 끝 검사 표
+
+명령은 모두 저장소 뿌리에서 `node apps/web/scripts/ops/seo-records-check.ts --stage <단계>` 다. 나온 줄의 맨 앞 `AC-seo-geo-aeo-0NN` 번호를 보고 표의 허용 칸과 견준다. 기대값은 단계마다 기록 상태를 만들어 실제로 돌려 얻었다.
+
+| 단계 끝 | `--stage` | 종료 코드 | 나와도 되는 AC (아직 안 적은 기록) | 나오면 안 되는 AC |
+|---|---|---|---|---|
+| 0 검색어 조사 | `baseline` | 1 | 025 (검색 도구 행이 0개다 두 줄), 026 (`배포 A 행이 없다` 한 줄) | 016, 027 |
+| 1 배포 A | `baseline` | 1 | 025 (검색 도구 행이 0개다 두 줄) | 016, 026, 027 |
+| 2 소유 확인 | `baseline` | 1 | 026 (`baseline 주별 값` 행이 0개다 · `주 평균 행이 0개다`), 027 (`baseline AI 인용` 주가 0행이다) | 016, 025 |
+| 3 기준값 4주 | `baseline` | 0 | 없음 | 모두 |
+| 4 배포 B | `baseline` | 0 | 없음 | 모두 |
+| 5 확인 넷 | `deployed` | 1 | 027 (`after AI 인용` 줄만), 028 (`after 주별 값`·`after 주 평균`·배포 뒤 질문 줄), 043 (영어 유입 주가 다르다 한 줄) | 016, 025, 026, 033, `baseline` 으로 시작하는 027 줄 |
+| 6 배포 뒤 측정 | `deployed` | 0 | 없음 | 모두 |
+| 7 판정 | `judged` | 0 | 없음 | 모두 |
+
+- 3 단계 합격은 `baseline` 종료 코드 0 이다. 1 끝에서 `baseline` 이 종료 코드 1 인 것은 검색 도구 표가 비어서이고 정상이다. 2 에서 검색 도구를 채우면 025 가 사라지고 기준 주 기록이 비었다는 026·027 이 나타난다.
+- 5 끝은 `baseline` 을 돌려도 종료 코드 0 이다(4 와 같은 기록이다). 그러나 사이트맵 제출 규칙(033)은 `deployed` 부터 보므로 5 끝은 `deployed` 로 돌려 033 이 없는지 확인한다. 같은 실행에 배포 뒤 기록이 비어서 나오는 줄은 위 허용 칸이다.
+- 7 에서 판정을 다 적기 전에 `judged` 를 돌리면 035(판정 여섯 줄)와 043(영어 판정 행 없음)이 나온다. 이 둘이 사라질 때까지 판정을 채운다.
+
+## 5. 서명할 TC 배정
+
+| TC | 확인하는 것 | 단계 | `--stage` |
+|---|---|---|---|
+| 019 | AI 크롤러 이름으로 공개 페이지 요청, 앞단 설정 기록 | 5 | 없음 (스크립트 출력과 표 대조) |
+| 046 | 기준값 단계 기록 | 3 (배포 B 전) | `baseline` 종료 코드 0 |
+| 047 | 배포 B 뒤 사이트맵 제출과 배포 기록 | 5 에서 제출 후 6 끝에 서명 | `deployed` 종료 코드 0 |
+| 048 | 판정 단계 기록 | 7 | `judged` 종료 코드 0 |
+| 058 | 운영 주소에서 영어가 열리고 영어 결제가 막힘 | 5 | 없음 (`seo-english-smoke` 두 실행 종료 코드 0) |
+
+## 6. 롤백
+
+- 배포 B 뒤 색인 장치에 결함이 있으면 고친 커밋을 앞으로 배포한다. 이전 판으로 되돌리지 않는다.
+- 표지를 끄는 배포는 해설 글 20편을 404 로 만들고 이미 제출한 사이트맵의 주소를 깨므로 비공개 페이지가 사이트맵·llms.txt·robots 허용에 들어간 경우(REQ-seo-geo-aeo-007 위반)에만 쓴다. 표지를 끈 날과 다시 켠 날을 「배포」 표에 새 행으로 적는다(name `indexing_off` 와 `indexing_on` 이고 지난 행은 고치지 않는다). 배포 뒤 9~12주째 안에 끄면 측정이 그 주에 기대지 못하므로 「판정」 표 `note` 칸에 그 사실을 적는다.
+- 영어 응답에 결제 화면 요소가 남거나 영어 결제 시작이 거절되지 않는 결함(REQ-seo-geo-aeo-038 위반)은 고친 커밋을 앞으로 배포한다. 그 배포 전까지 `ENABLED_LOCALES` 에서 `en` 을 빼는 배포를 쓸 수 있다. 이 배포는 영어 해설 글 10편을 404 로 만들어 제출한 사이트맵의 주소를 깨므로 「배포」 표에 `locales` 를 바꾼 행(name `locales_change`)으로 적는다. 「영어 판정」 표 `note` 칸에도 그 사실을 적는다.
+- 운영 배포는 사용자 승인 뒤에 한다.
+- 서명할 TC: 없음
+- 끝 검사: 그때 단계에 맞는 4절 표의 명령을 다시 돌린다. 배포 행이 늘어도 `indexing` 이 `on` 인 가장 이른 행(B)이 배포 뒤 측정의 기준이다.

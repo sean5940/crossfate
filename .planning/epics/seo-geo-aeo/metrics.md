@@ -1,4 +1,4 @@
-<!-- 열 이름은 ADR-0011 6절 원문을 이 워커가 읽지 못해 영어 세 절(영어 유입·영어 판정) 밖은 칸 이름의 snake_case 로 추정했다. 원문과 어긋나면 apps/web/server/seo-ops/records.ts 의 SECTION_COLUMNS 와 이 양식 머리를 함께 고친다. -->
+<!-- 절 제목과 표 머리 행은 ADR-0011 6절 원문(2026-10-28 판)과 대조해 글자까지 맞췄다(2026-10-29). 고칠 때는 apps/web/server/seo-ops/records.ts 의 SECTION_COLUMNS 와 이 양식 머리를 함께 고친다. -->
 
 # seo-geo-aeo 측정 기록
 

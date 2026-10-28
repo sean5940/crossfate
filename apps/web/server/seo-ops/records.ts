@@ -10,7 +10,7 @@ export const SECTION_COLUMNS = {
   "앞단 설정": ["setting", "value", "checked_on"],
   "크롤러 확인": ["user_agent", "url", "status", "title_found", "checked_on"],
   "robots 대조": ["matched", "checked_on"],
-  미리보기: ["item", "result", "checked_on"],
+  미리보기: ["link_kind", "app", "preview_shown", "checked_on"],
   "영어 확인": ["check", "url", "status", "html_lang", "heading_matched", "paid_entry_count", "by", "checked_on"],
   "주별 값": ["phase", "metric", "instrument", "week_start", "week_end", "value", "measured_on"],
   "주 평균": ["phase", "metric", "instrument", "average"],

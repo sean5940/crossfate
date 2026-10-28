@@ -13,7 +13,7 @@ import { runAsEntry } from "./ops-cli.ts";
 import type { OpsResult } from "./ops-cli.ts";
 
 const USAGE =
-  "사용: node apps/web/scripts/ops/seo-crawler-check.ts --origin <주소> [--compare-origin <주소>] [--pages <경로,경로>]";
+  "사용: node apps/web/scripts/ops/seo-crawler-check.ts --origin <주소> [--compare-robots <주소>] [--pages <경로,경로>]";
 const AI_USER_AGENTS = ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "PerplexityBot", "CCBot"] as const;
 const DEFAULT_PAGES = ["/", "/guides", "/en", "/en/guides"];
 
@@ -28,6 +28,7 @@ export async function main(argv: string[]): Promise<OpsResult> {
       options: {
         origin: { type: "string" },
         "compare-origin": { type: "string" },
+        "compare-robots": { type: "string" },
         pages: { type: "string" },
         help: { type: "boolean" },
       },
@@ -63,9 +64,9 @@ export async function main(argv: string[]): Promise<OpsResult> {
     }
   }
 
-  const compareArg = values["compare-origin"];
+  const compareArg = values["compare-robots"] ?? values["compare-origin"];
   if (compareArg === undefined) {
-    lines.push("robots 대조는 건너뜀: --compare-origin 이 없다.");
+    lines.push("robots 대조는 건너뜀: --compare-robots 가 없다.");
   } else {
     const compareOrigin = compareArg.replace(/\/$/, "");
     try {

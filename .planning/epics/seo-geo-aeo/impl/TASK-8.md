@@ -39,8 +39,8 @@ superseded-by: null
 
 | 미결 사안 | 대기처 | 필요한 조치 |
 |---|---|---|
-| ADR-0011 6절 나머지 기록 표 열 원문(배포·검색 도구·앞단 설정·크롤러 확인·robots 대조·미리보기 / 주별 값·주 평균·AI 인용·이어짐·판정)을 이 워커가 못 읽음. V4 는 표 머리 행이 "ADR 6절과 글자까지 같다" 를 요구 | 오케스트레이터(Product ADR 접근) | batch 5 시작 전 6절 열 원문을 brief 로 주거나 위 판정 4번 추정을 승인. 어긋나면 batch 2 파서 상수와 batch 5 양식 머리를 함께 고친다 |
-| ADR-0011 2절 「배포 순서」 0~7·「롤백」·「기록 검사」·「주 평균 검사」 본문과 환경값 표 원문을 못 읽음. 단계 이름은 task 1절(배포 A → 소유 확인 → 기준값 4주 → 배포 B → 영어 운영 확인·사이트맵 제출·앞단 설정 확인 → 9~12주 측정 → 판정)에서만 도출 가능 | 오케스트레이터 | batch 5 시작 전 2절 원문 사본. 없으면 체크리스트는 task 문구 뼈대로만 쓰고 단계 번호 0~7 대응은 비워 draft PR |
+| ADR-0011 6절 나머지 기록 표 열 원문(배포·검색 도구·앞단 설정·크롤러 확인·robots 대조·미리보기 / 주별 값·주 평균·AI 인용·이어짐·판정)을 이 워커가 못 읽음. V4 는 표 머리 행이 "ADR 6절과 글자까지 같다" 를 요구 | 오케스트레이터(Product ADR 접근) | 닫힘(2026-10-29): 원문 6절과 대조했다. 어긋난 곳은 「미리보기」 열 하나였고 고쳤다. 「오케스트레이터 후속 2」 참고 |
+| ADR-0011 2절 「배포 순서」 0~7·「롤백」·「기록 검사」·「주 평균 검사」 본문과 환경값 표 원문을 못 읽음. 단계 이름은 task 1절(배포 A → 소유 확인 → 기준값 4주 → 배포 B → 영어 운영 확인·사이트맵 제출·앞단 설정 확인 → 9~12주 측정 → 판정)에서만 도출 가능 | 오케스트레이터 | 닫힘(2026-10-29): 2절 원문 0~7·롤백과 대조해 체크리스트 단계 번호를 원문대로 다시 짰다. 「오케스트레이터 후속 2」 참고 |
 | TC-062 의 영어 해설 글 대상이 `isIndexingReleased()` 에 달림. 이 함수는 인자 없는 시그니처(스텁)이고 `listPublicPages(env)` 의 `env` 로 표지를 켤 길이 없을 수 있음. TASK-7 은 이 task 의 deps 에 없음 | 오케스트레이터(TASK-7 순서) | TASK-7 이 `isIndexingReleased` 를 env 인자로 받게 하거나 TC-062 를 TASK-7 뒤로 미룬다. 받는다면 `englishSmokeTargets` 가 `SEO_INDEXING_ENV: "1"` 을 env 에 넣는다(batch 4) |
 | `seo-english-smoke`·`seo-crawler-check` 의 실제(비 `--help`) 실행이 Node 직접 실행으로 가능한지. 등록표 계보(`@/` 별칭·확장자 없는 상대 import·`@crossfate/narrate`)가 Node 로 안 읽히면 운영자가 배포 순서 5 를 돌릴 길이 막힘 | 사람(실행 방식) | batch 4 시작 때 `node apps/web/scripts/ops/seo-english-smoke.ts --origin <주소>` 를 실제로 돌려 확정. 안 읽히면 별도 task(서버 모듈 상대 경로화) 또는 운영자 실행 방식(예: vitest 경유 스크립트) 결정이 필요하다 |
 
@@ -206,3 +206,59 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 비어 있으면 `_N/A_` 
 - 검증이 TC-062 red 로 막았다(`page 대상 경로 집합: 빠짐 11건 /en/guides, /en/guides/birth-time-unknown …`). `englishSmokeTargets()` 가 `listPublicPages` 만 읽는데 등록표는 색인 표지(`isIndexingReleased`)가 꺼지면 해설 글을 뺀다. 이 확인은 표지를 켠 배포 B 뒤에 돌므로 대상이 표지에 기대면 안 된다.
 - 고침: 영어 글 목록(`/en/guides`)과 영어 글 주소를 글 출처(`getGuideArticles`)에서 직접 더하고 이미 있는 경로는 겹쳐 넣지 않는다(`apps/web/scripts/ops/seo-english-smoke.ts`).
 - 에픽 브랜치(TASK-6·9 머지 뒤)를 병합했다. 이 head 에서 인수 시험 318건 중 300건 통과 18건 실패다. 실패 TC 는 001·002·003·004·008·009·018·031·040·043·049·050·051·055·056·057 로 모두 TASK-7(사이트맵·robots·llms.txt) 배정 TC 이고 이 task 배정 TC(021·022·034~039·041·042·062·063)는 모두 통과한다. 전체 단위 시험 1755건 중 실패 18건은 같은 인수 시험이다. `corepack pnpm typecheck` 통과. lint 오류 0 경고 2(기존 두 건). `node apps/web/scripts/ops/seo-english-smoke.ts --help` 는 사용법을 낸다.
+
+## 오케스트레이터 후속 2 (2026-10-29)
+
+PR #181 독립 검토의 차단 한 건과 확인 세 건을 처리했다. Product ADR-0011 원문(2절 배포 순서·롤백, 6절 기록 양식)과 테스트 계획을 읽고 대조했다.
+
+### 1. 차단: 체크리스트대로 따라가면 진행이 막힘
+
+- 원인은 검토 지적대로다. `checkSeoRecords` 의 `baseline` 은 단계가 아니라 검사 범위다. 검색어 조사·검색 도구(AC-025)·배포 A 와 기준 네 주(AC-026·027)를 한 번에 본다. 그래서 1 끝에서는 검색 도구 표가 비어 늘 종료 코드 1 이고 2 끝에서는 아직 안 적은 기준 네 주 행을 문제로 낸다. 옛 체크리스트는 0 단계에만 "문제가 나오는 것이 정상" 예외를 두었다.
+- 옛 체크리스트는 ADR 2절과 단계 번호도 달랐다. 원문은 5 에 영어 운영 확인·사이트맵 제출·앞단 설정 확인·링크 미리보기를 묶고 6 이 배포 뒤 측정이며 7 이 판정이다. 옛 문서는 5 를 영어 확인만으로 하고 6 에 사이트맵·앞단을 두었다. 원문대로 다시 짰다.
+- 고침은 문서 쪽이다. `baseline`/`deployed`/`judged` 의 판정 범위는 인수 시험(`records-baseline`·`records-judged`)과 ADR 6절 「stage 까지 와야 할 칸만 본다」 가 고정하므로 CLI 판정은 건드리지 않았다. 체크리스트 4절에 단계 끝마다 `--stage` 와 "나와도 되는 AC / 나오면 안 되는 AC" 표를 두었다.
+- 단계마다 기록 상태를 임시 디렉터리에 만들어(인수 시험 픽스처 `RECORDS_OK` 를 단계별로 잘라 `ops-log.md`·`metrics.md` 양식에 채움) CLI 를 실제로 돌려 표를 얻었다. 아래는 그 실행 결과다.
+
+| 단계 끝 | `--stage` | 종료 코드 | 나온 AC 줄(개수) |
+|---|---|---|---|
+| 0 조사 20행 | baseline | 1 | 025(2) 026(1: 배포 A 행이 없다) |
+| 1 배포 A | baseline | 1 | 025(2: 검색 도구 행 0개) |
+| 2 소유 확인 | baseline | 1 | 026(30) 027(4) |
+| 3 기준값 4주 | baseline | 0 | 없음 |
+| 4 배포 B | baseline | 0 | 없음 |
+| 5 확인 넷(사이트맵 제출 포함) | deployed | 1 | 027(4: after) 028(31) 043(1) (033 없음) |
+| 6 배포 뒤 4주 | deployed | 0 | 없음 |
+| 6 끝에서 판정 전 judged 를 돌리면 | judged | 1 | 035(6) 043(1: 영어 판정 행이 없다) |
+| 7 판정 | judged | 0 | 없음 |
+
+- 5 끝의 `baseline` 은 종료 코드 0 이지만 사이트맵 제출 규칙(033)은 `deployed` 부터 보므로 표는 5 끝을 `deployed` 로 잡았다.
+- TC-047 의 전제는 "배포 B 와 사이트맵 제출이 끝났다" 이고 관측은 `--stage deployed` 종료 코드 0 이다. 그런데 `deployed` 는 배포 뒤 9~12주째 값을 요구하므로 5 끝에서는 종료 코드 0 이 나올 수 없다. 서명은 6 끝에서 한다고 체크리스트에 적었다. 테스트 계획 TC-047 전제 문구는 QA 소유라 고치지 않았고 이 불일치를 보고에 올린다.
+- 같은 대조 중 크롤러 CLI 의 옵션 이름이 ADR 6절·TC-019 의 `--compare-robots` 와 달랐다(구현은 `--compare-origin`). `parseArgs` 가 strict 라 TC-019 대로 돌리면 인자 오류가 난다. `apps/web/scripts/ops/seo-crawler-check.ts` 가 `--compare-robots` 를 받게 했고 기존 `--compare-origin` 도 그대로 받는다. 사용법 줄은 `--compare-robots` 로 바꿨다.
+
+### 2. 확인: 양식 머리와 서명 TC
+
+- `ops-log.md`·`metrics.md` 의 절 제목 14개와 표 머리 행을 ADR 6절 원문과 글자 단위로 대조했다. 어긋난 곳은 「미리보기」 하나였다(양식 `item | result | checked_on` 을 원문 `link_kind | app | preview_shown | checked_on` 으로). `records.ts` 의 `SECTION_COLUMNS` 도 같이 고쳤다. 파서는 이 표를 읽지 않아 동작은 같다. 두 파일 머리의 "원문을 읽지 못해 추정" 주석은 원문 대조 결과 문장으로 바꿨다.
+- 서명할 TC 배정(원문 대조 결과): 019 는 5(앞단 설정·크롤러 확인·robots 대조), 046 은 3 끝(배포 B 전, `baseline` 종료 코드 0), 047 은 사이트맵 제출(5)과 `deployed` 종료 코드 0(6 끝), 048 은 7(`judged`), 058 은 5(영어 운영 확인). 옛 문서의 "추정" 배정(019=2, 048=4, 047=6, 058=7)은 원문과 달라 고쳤다.
+- 환경값 표의 `SEO_GEO_AEO_INDEXING` 배포 B 값은 ADR 2절 원문대로 `on` 으로 채웠다. 배포 A 의 `ENABLED_LOCALES` 는 원문대로 "비움" 이다. 롤백은 원문대로 "고친 커밋을 앞으로 배포" 이고 표지 끄기와 `en` 빼기는 예외로 두었다(옛 문서는 직전 커밋 체크아웃으로 적었다).
+- impl 미결 사안 1(6절 열 원문)과 2(2절 원문)를 닫았다. 사안 3(TC-062 의 색인 표지)은 오케스트레이터 후속 1 에서 이미 닫혔고 사안 4(CLI 실제 실행)는 TASK-7 쪽 등록표가 `--help` 밖 실행에서 읽히는지에 달린 채 남는다.
+
+### 3. V3: CLI 출력 (node 직접 실행)
+
+- `seo-records-check --stage judged --dir <RECORDS_OK 임시 디렉터리>`: 종료 코드 0, 출력 `문제 없음 (stage=judged)`. 글 첫 커밋 날짜를 git 에서 못 읽었다는 `경고:` 줄이 따라 나온다(픽스처 slug 가 실제 글이 아니라서이며 종료 코드와 무관하다).
+- 같은 디렉터리에서 판정 표 한 행(`indexed_pages | google_search_console | 3.75 | 12 | 성공 | 2027-03-09`)을 지운 판: 종료 코드 1, 출력 `AC-seo-geo-aeo-035 metrics.md: indexed_pages/google_search_console 판정 행이 0개다. 정확히 1개여야 한다`.
+- `seo-records-check --help` 종료 코드 0(`사용: node apps/web/scripts/ops/seo-records-check.ts --stage <baseline|deployed|judged> [--dir <디렉터리>]`), `seo-crawler-check --help` 종료 코드 0(`사용: ... --origin <주소> [--compare-robots <주소>] [--pages <경로,경로>]`), `seo-english-smoke --help` 종료 코드 0(`사용: ... --origin <주소> [--result-path <경로>]`).
+- `seo-crawler-check --origin http://127.0.0.1:1 --pages / --compare-robots http://127.0.0.1:1` 는 인자 오류 없이 요청 실패 줄을 내고 끝난다(새 옵션이 읽힌다는 확인).
+
+### 4. V5: CIC-0001 다섯 명령 (이 head, 위 수정 반영)
+
+| 명령 | 종료 코드 | 요지 |
+|---|---|---|
+| `corepack pnpm install --frozen-lockfile --prefer-offline` | 0 | |
+| `corepack pnpm test --exclude '**/acceptance/**'` | 0 | 124 파일 1471건 통과 |
+| `corepack pnpm typecheck` | 0 | |
+| `corepack pnpm --filter @crossfate/web lint` | 0 | 오류 0 경고 2(기존 두 건) |
+| `corepack pnpm build` | 0 | |
+
+- 인수 시험까지 포함한 전체(`vitest run --exclude '.worktrees/**' --exclude '**/node_modules/**'`)는 190 파일 중 2 파일의 2건만 실패다(1789건 중 1787건 통과). 실패는 `integration_test/acceptance/open-to-unlock/support-ux-copy.test.ts` 와 `support-ux-registry.test.ts` 다. 이 후속 1 의 TASK-7 배정 TC 18건 실패는 에픽 브랜치 병합으로 모두 사라졌다.
+- 원인: `support-ux-registry.test.ts` 는 `.planning/epics/open-to-unlock/brief.md` 의 `| uxkey:` 줄이 48개라고 단언하는데 brief 는 2026-10-21·22 의 승인 커밋으로 50줄이 되었다(상수 파일 `support/ux-registry.ts` 는 2026-10-14 에 48개로 맞춘 뒤 안 바뀜). `support-ux-copy.test.ts` 도 같은 brief 의 5.8·5.9 원문과 상수를 견주는 같은 계열이다.
+- base·main 에서도 같다: 두 시험 입력(brief.md 의 uxkey 줄 50개와 `ux-registry.ts` 상수)이 HEAD·`origin/epic/seo-geo-aeo`·`origin/main` 에서 같고 이 PR 의 변경 파일 목록에 둘 다 없다. base 에서 따로 돌리지는 않았고 입력 동일로 판단했다. 두 시험은 `acceptance` 경로라 CIC-0001 에서 빠지고 CIC-0002(비필수)에서만 돈다. 이 PR 이 건드리지 않았고 고치지 않았다. open-to-unlock 쪽 시험 상수 갱신이 필요하다.
+- `git diff --name-only origin/epic/seo-geo-aeo...HEAD`(이 후속 커밋 전)는 task 2절 경로와 이 문서뿐이다.
