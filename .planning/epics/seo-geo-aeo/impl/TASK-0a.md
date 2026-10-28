@@ -157,6 +157,62 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 | 5 | V1 충족 · static: JsonLdScript, SEO_GEO_AEO_UX_KEYS(11개), 컴포넌트 넷의 export 가 원문 이름과 일치. 래퍼 green | skip: 신규 파일뿐(worktree 라 graphify MCP 사용 불가) | 해당 없음: 스텁이라 판정이 없다 | 테스트: 새 테스트 없음 — 스텁이라 판정이 없고 테스트는 TASK-0b. 래퍼 green<br>주석 문체: 직역·의인화·자리 0건 |
 | 6 | V1 충족 · static: sitemap·robots 기본 export, llms.txt `dynamic`·`GET`, guides 두 페이지의 기본 export·`generateStaticParams`·`dynamicParams`·`generateMetadata` 일치. V2 충족 · static: 래퍼 install·test·typecheck·lint·build 모두 green(`GATE_VERIFY_RESULT=green`). V3 는 base 비교표 미작성(래퍼가 acceptance 비교를 내지 않음, 오케스트레이터 몫). V4·V5 는 오케스트레이터 몫(PR 본문) | skip: 신규 파일뿐(worktree 라 graphify MCP 사용 불가) | 해당 없음: 스텁이라 판정이 없다 | 테스트: 새 테스트 없음 — 스텁이라 판정이 없고 테스트는 TASK-0b. 래퍼 green(tests=unset)<br>주석 문체: 직역·의인화·자리 0건 |
 
+### 6.1 오케스트레이터 검증 (2026-10-28, PR #164)
+
+워커가 PR 생성에서 멈춰 오케스트레이터 세션이 PR 을 열고 batch 6 이 남긴 V2 전후 비교·V3·V4 를 돌렸다. base 는 `origin/epic/seo-geo-aeo` `0c49a83` 을 임시 detached worktree 로, PR 은 head `cbe4b46` 에서 돌렸다. V1·V5 의 파일별 `rg -o` 출력과 대응표 전문은 PR #164 본문에 있다.
+
+- V2 충족. PR head 에서 CIC-0001 명령 다섯을 이 순서로 돌려 모두 종료 코드 0 이다(install 0 · test 0 · typecheck 0 · lint 0, 경고 2건은 기존과 같다 · build 0). vitest 요약 줄은 base `Tests  1252 passed (1252)`, PR `Tests  1252 passed (1252)` 라 통과 수가 줄지 않았다. 빌드 라우트 목록에 `/robots.txt`·`/sitemap.xml`·`/llms.txt`·guides 페이지가 나온다.
+- V3 충족. CIC-0002 명령 `corepack pnpm test test/acceptance integration_test/acceptance --reporter=json` 을 base 와 PR 에서 각각 돌렸다. 둘 다 201 TC 가운데 199 통과·2 실패이고 한쪽에만 있는 TC 는 없다. base 에서 통과하던 TC 가운데 PR 에서 실패한 것은 0건이다. 실패 2건은 base 에서도 같게 실패하는 open-to-unlock 환경 점검이다(`support-ux-copy` "UXDR-0004 다섯 칸은 5.9 표의 고친 문장 칸과 168시간 표현 줄에 글자 그대로 들어 있다", `support-ux-registry` "UX Key 상수 48개는 brief.md 표의 uxkey 줄 48개와 순서까지 같다"). seo-geo-aeo 인수 시험은 아직 없다(TASK-0b 가 쓴다). 그래서 `/robots.txt`·`/sitemap.xml` 이 404 에서 200 으로 바뀌어도 기존 인수 TC 가 깨지지 않는다. 시간 상한(900초)에 걸린 실행은 없다. TC 하나하나의 표는 PR #164 본문 접힘 안에 있고 아래는 파일별로 묶은 표다.
+- V4 충족. `git diff --name-only origin/epic/seo-geo-aeo...HEAD` 가 낸 경로 43개는 모두 2절 새 파일·`apps/web/i18n/config.ts`·이 구현 문서다. `config.ts` 에서 지운 줄은 `isEnabledLocale` 시그니처 한 줄이다. Product 저장소의 seo-geo-aeo·decisions 미커밋 변경은 0줄이다.
+- CLI 스텁 셋을 `node` 로 직접 실행해 모두 종료 코드 1 을 확인했다.
+
+| 파일 | TC 수 | base 통과/실패 | PR 통과/실패 |
+|---|---|---|---|
+| `integration_test/acceptance/open-to-unlock/backfill.test.ts` | 1 | 1/0 | 1/0 |
+| `integration_test/acceptance/open-to-unlock/consent-record.test.ts` | 1 | 1/0 | 1/0 |
+| `integration_test/acceptance/open-to-unlock/env.test.ts` | 21 | 21/0 | 21/0 |
+| `integration_test/acceptance/open-to-unlock/guarded-routes.test.ts` | 2 | 2/0 | 2/0 |
+| `integration_test/acceptance/open-to-unlock/match-paid-items.test.ts` | 1 | 1/0 | 1/0 |
+| `integration_test/acceptance/open-to-unlock/open-report-failure.test.ts` | 2 | 2/0 | 2/0 |
+| `integration_test/acceptance/open-to-unlock/open-report-success.test.ts` | 2 | 2/0 | 2/0 |
+| `integration_test/acceptance/open-to-unlock/open-two-sessions.test.ts` | 2 | 2/0 | 2/0 |
+| `integration_test/acceptance/open-to-unlock/refund-after-open.test.ts` | 1 | 1/0 | 1/0 |
+| `integration_test/acceptance/open-to-unlock/refund-before-deploy.test.ts` | 1 | 1/0 | 1/0 |
+| `integration_test/acceptance/open-to-unlock/refund-inquiry.test.ts` | 5 | 5/0 | 5/0 |
+| `integration_test/acceptance/open-to-unlock/refund-kst-window.test.ts` | 1 | 1/0 | 1/0 |
+| `integration_test/acceptance/open-to-unlock/refund-output.test.ts` | 1 | 1/0 | 1/0 |
+| `integration_test/acceptance/open-to-unlock/refund-ran-at.test.ts` | 1 | 1/0 | 1/0 |
+| `integration_test/acceptance/open-to-unlock/refund-run.test.ts` | 5 | 5/0 | 5/0 |
+| `integration_test/acceptance/open-to-unlock/report-pages.test.ts` | 5 | 5/0 | 5/0 |
+| `integration_test/acceptance/open-to-unlock/report-view.test.ts` | 2 | 2/0 | 2/0 |
+| `integration_test/acceptance/open-to-unlock/store-conditional-update.test.ts` | 3 | 3/0 | 3/0 |
+| `integration_test/acceptance/open-to-unlock/support-dom.test.ts` | 13 | 13/0 | 13/0 |
+| `integration_test/acceptance/open-to-unlock/support-match-paid.test.ts` | 15 | 15/0 | 15/0 |
+| `integration_test/acceptance/open-to-unlock/support-owner-cookie.test.ts` | 4 | 4/0 | 4/0 |
+| `integration_test/acceptance/open-to-unlock/support-phrases.test.ts` | 14 | 14/0 | 14/0 |
+| `integration_test/acceptance/open-to-unlock/support-report.test.ts` | 9 | 9/0 | 9/0 |
+| `integration_test/acceptance/open-to-unlock/support-seeds.test.ts` | 14 | 14/0 | 14/0 |
+| `integration_test/acceptance/open-to-unlock/support-sessions.test.ts` | 17 | 17/0 | 17/0 |
+| `integration_test/acceptance/open-to-unlock/support-store-rows.test.ts` | 2 | 2/0 | 2/0 |
+| `integration_test/acceptance/open-to-unlock/support-store.test.ts` | 9 | 9/0 | 9/0 |
+| `integration_test/acceptance/open-to-unlock/support-ux-copy.test.ts` | 3 | 2/1 | 2/1 |
+| `integration_test/acceptance/open-to-unlock/support-ux-registry.test.ts` | 3 | 2/1 | 2/1 |
+| `integration_test/acceptance/open-to-unlock/support-web.test.ts` | 8 | 8/0 | 8/0 |
+| `integration_test/acceptance/open-to-unlock/unopened-rate.test.ts` | 3 | 3/0 | 3/0 |
+| `test/acceptance/open-to-unlock/anyone-notice.test.tsx` | 1 | 1/0 | 1/0 |
+| `test/acceptance/open-to-unlock/checkout-block.test.tsx` | 2 | 2/0 | 2/0 |
+| `test/acceptance/open-to-unlock/checkout-screen.test.tsx` | 2 | 2/0 | 2/0 |
+| `test/acceptance/open-to-unlock/contract-screen.test.tsx` | 1 | 1/0 | 1/0 |
+| `test/acceptance/open-to-unlock/env.test.tsx` | 12 | 12/0 | 12/0 |
+| `test/acceptance/open-to-unlock/legal-clause-sentence.test.tsx` | 1 | 1/0 | 1/0 |
+| `test/acceptance/open-to-unlock/open-flow.test.tsx` | 2 | 2/0 | 2/0 |
+| `test/acceptance/open-to-unlock/open-match-paid.test.tsx` | 1 | 1/0 | 1/0 |
+| `test/acceptance/open-to-unlock/open-states.test.tsx` | 2 | 2/0 | 2/0 |
+| `test/acceptance/open-to-unlock/refund-policy-page.test.tsx` | 2 | 2/0 | 2/0 |
+| `test/acceptance/open-to-unlock/report-area.test.tsx` | 2 | 2/0 | 2/0 |
+| `test/acceptance/open-to-unlock/terms-page.test.tsx` | 1 | 1/0 | 1/0 |
+| `test/acceptance/open-to-unlock/terms-section.test.tsx` | 1 | 1/0 | 1/0 |
+
 ## N. Notes
 
 ### 스텁 값 결정
