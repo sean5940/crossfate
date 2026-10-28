@@ -371,29 +371,31 @@ describe("env: 운영 기록 픽스처", () => {
   });
 
   it("env: 주별 값의 주 시작일은 기준 4주와 배포 뒤 4주뿐이고 측정일은 다음 주 월요일이다", () => {
-    const weeks = new Set(RECORDS_OK.weeklyValues.map((r) => r.weekStart));
+    const weeks = new Set(RECORDS_OK.weekly.map((r) => r.weekStart));
     expect([...weeks].sort()).toEqual([...BASELINE_WEEKS, ...AFTER_WEEKS]);
-    expect(RECORDS_OK.weeklyValues).toHaveLength(METRIC_PAIRS.length * 8);
-    for (const row of RECORDS_OK.weeklyValues) {
+    expect(RECORDS_OK.weekly).toHaveLength(METRIC_PAIRS.length * 8);
+    for (const row of RECORDS_OK.weekly) {
       expect(row.measuredOn).toBe(addDays(row.weekStart, 7));
+      expect(row.weekEnd).toBe(addDays(row.weekStart, 6));
       expect(dayOfWeek(row.measuredOn)).toBe(1);
     }
   });
 
   it("env: 평균 행은 지표마다 기준 3.75·배포 뒤 12 이고 AI 인용은 2·5 이다", () => {
-    const average = (metric: string, phase: string) => RECORDS_OK.weeklyAverages.find((r) => r.metric === metric && r.phase === phase)?.average;
+    const average = (metric: string, instrument: string, phase: string) =>
+      RECORDS_OK.averages.find((r) => r.metric === metric && r.instrument === instrument && r.phase === phase)?.average;
 
-    expect(RECORDS_OK.weeklyAverages).toHaveLength(METRIC_PAIRS.length * 2);
-    expect(average("ai_cited_queries", "기준")).toBe(2);
-    expect(average("ai_cited_queries", "배포 뒤")).toBe(5);
-    expect(average("metric-2", "기준")).toBe(3.75);
-    expect(average("metric-2", "배포 뒤")).toBe(12);
+    expect(RECORDS_OK.averages).toHaveLength(METRIC_PAIRS.length * 2);
+    expect(average("ai_cited_queries", "ai_citation_check", "baseline")).toBe(2);
+    expect(average("ai_cited_queries", "ai_citation_check", "after")).toBe(5);
+    expect(average("indexed_pages", "google_search_console", "baseline")).toBe(3.75);
+    expect(average("indexed_pages", "google_search_console", "after")).toBe(12);
   });
 
   it("env: AI 인용 행은 여덟 주 곱하기 40 이고 askedOn 은 그 주 수요일이다", () => {
-    expect(RECORDS_OK.aiCitations).toHaveLength(320);
+    expect(RECORDS_OK.citations).toHaveLength(320);
     for (const week of [...BASELINE_WEEKS, ...AFTER_WEEKS]) {
-      const rows = RECORDS_OK.aiCitations.filter((r) => r.weekStart === week);
+      const rows = RECORDS_OK.citations.filter((r) => r.weekStart === week);
       expect(rows, week).toHaveLength(40);
       expect(new Set(rows.map((r) => r.engine))).toEqual(new Set(["chatgpt", "perplexity"]));
       expect(new Set(rows.map((r) => r.askedOn))).toEqual(new Set([addDays(week, 2)]));
@@ -402,24 +404,24 @@ describe("env: 운영 기록 픽스처", () => {
   });
 
   it("env: 예로 답한 서로 다른 검색어 수가 그 주 ai_cited_queries 값과 같고 예 행만 글 주소를 가진다", () => {
-    for (const row of RECORDS_OK.weeklyValues.filter((r) => r.metric === "ai_cited_queries")) {
-      const cited = RECORDS_OK.aiCitations.filter((r) => r.weekStart === row.weekStart && r.cited === "예");
+    for (const row of RECORDS_OK.weekly.filter((r) => r.metric === "ai_cited_queries")) {
+      const cited = RECORDS_OK.citations.filter((r) => r.weekStart === row.weekStart && r.cited === "예");
       expect(new Set(cited.map((r) => r.query)).size, row.weekStart).toBe(row.value);
       expect(cited.every((r) => r.citedRef.startsWith(`${PROD_ORIGIN}/`))).toBe(true);
     }
-    expect(RECORDS_OK.aiCitations.filter((r) => r.cited !== "예").every((r) => r.citedRef === "")).toBe(true);
+    expect(RECORDS_OK.citations.filter((r) => r.cited !== "예").every((r) => r.citedRef === "")).toBe(true);
   });
 
   it("env: 이어짐 행은 배포 뒤 네 주이고 셋째 주만 볼 수 없음이다", () => {
     expect(RECORDS_OK.funnel.map((r) => r.weekStart)).toEqual([...AFTER_WEEKS]);
-    expect(RECORDS_OK.funnel.map((r) => r.resultFromBirthInput)).toEqual(["볼 수 있음", "볼 수 있음", "볼 수 없음", "볼 수 있음"]);
+    expect(RECORDS_OK.funnel.map((r) => r.resultFromBirthInput)).toEqual([5, 6, "볼 수 없음", 8]);
     expect(RECORDS_OK.funnel[2]?.screens).toBe("Web Analytics › Referrers");
   });
 
   it("env: 검색어 조사는 20행이고 질문 문장이 모두 다르며 영어 유입은 0·1·2·1 이다", () => {
-    expect(RECORDS_OK.queryResearch).toHaveLength(20);
-    expect(new Set(RECORDS_OK.queryResearch.map((r) => r.targetQuery)).size).toBe(20);
-    expect(RECORDS_OK.queryResearch.every((r) => r.source !== "" && r.researchedOn === "2026-10-26")).toBe(true);
+    expect(RECORDS_OK.queries).toHaveLength(20);
+    expect(new Set(RECORDS_OK.queries.map((r) => r.targetQuery)).size).toBe(20);
+    expect(RECORDS_OK.queries.every((r) => r.source !== "" && r.researchedOn === "2026-10-26")).toBe(true);
     expect(RECORDS_OK.englishVisits.map((r) => r.value)).toEqual([0, 1, 2, 1]);
     expect(firstCommitOf()).toBe("2026-10-27");
   });
@@ -428,9 +430,24 @@ describe("env: 운영 기록 픽스처", () => {
     expect(RECORDS_BASELINE.deploys).toHaveLength(1);
     expect(RECORDS_BASELINE.deploys[0]?.indexing).toBe("off");
     expect(RECORDS_BASELINE.tools.every((t) => t.sitemapStatus === "" && t.submittedOn === "")).toBe(true);
-    expect(new Set(RECORDS_BASELINE.weeklyValues.map((r) => r.weekStart))).toEqual(new Set(BASELINE_WEEKS));
-    expect(RECORDS_BASELINE.aiCitations).toHaveLength(0);
+    expect(new Set(RECORDS_BASELINE.weekly.map((r) => r.weekStart))).toEqual(new Set(BASELINE_WEEKS));
+    expect(RECORDS_BASELINE.citations).toHaveLength(0);
     expect(RECORDS_BASELINE.judgments).toHaveLength(0);
+  });
+
+  it("env: 배포 행은 이름·언어 칸을 갖고 영어 판정은 한 객체이며 지표 여섯 쌍마다 판정 행이 있다", () => {
+    expect(RECORDS_OK.deploys.map((d) => [d.name, d.locales])).toEqual([
+      ["A", "ko"],
+      ["B", "ko,en"],
+    ]);
+    expect(RECORDS_OK.tools.map((t) => [t.tool, t.verification])).toEqual([
+      ["google_search_console", "확인됨"],
+      ["naver_search_advisor", "확인됨"],
+    ]);
+    expect(RECORDS_OK.robotsMatch).toBeNull();
+    expect(RECORDS_OK.englishJudgment).toMatchObject({ afterAverage: 1, judgment: "성공", judgedOn: "2027-03-09" });
+    expect(RECORDS_OK.judgments.map((j) => [j.metric, j.instrument])).toEqual(METRIC_PAIRS.map((p) => [p.metric, p.instrument]));
+    expect(RECORDS_BASELINE.englishJudgment).toBeNull();
   });
 });
 

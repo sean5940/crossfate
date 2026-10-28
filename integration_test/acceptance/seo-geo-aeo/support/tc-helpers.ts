@@ -231,8 +231,8 @@ export interface ProblemView {
 export async function problemsOf(records: SeoRecords, stage: RecordStage): Promise<Attempt<ProblemView[]>> {
   return attempt(async () => {
     const mod = await import("@/server/seo-ops/records");
-    const found = mod.checkSeoRecords(records, { stage: stage as never, firstCommitOf });
-    return found.map((p) => ({ ac: p.ac, file: (p as { file?: string }).file ?? "", message: p.message }));
+    const found = mod.checkSeoRecords(records, { stage, firstCommitOf });
+    return found.map((p) => ({ ac: p.ac, file: p.file, message: p.message }));
   });
 }
 
