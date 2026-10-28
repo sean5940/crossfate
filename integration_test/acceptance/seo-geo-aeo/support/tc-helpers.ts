@@ -7,6 +7,9 @@
 import { JSDOM } from "jsdom";
 import { vi } from "vitest";
 
+import { absoluteModulePath } from "../../open-to-unlock/support/page-env";
+import { LAYOUT_MODULE, pageCall } from "./page-call";
+
 export type Attempt<T> = { ok: true; value: T; error: null } | { ok: false; value: null; error: unknown };
 
 /** 동기·비동기 호출을 모두 받아 예외를 `{ ok: false, error }` 로 바꾼다. */
@@ -81,6 +84,45 @@ export function stubEnvs(values: Readonly<Record<string, string | undefined>>): 
     if (value === undefined) vi.stubEnv(key, undefined as unknown as string);
     else vi.stubEnv(key, value);
   }
+}
+
+export interface Meta {
+  robots?: unknown;
+  alternates?: { canonical?: unknown; languages?: Record<string, unknown> };
+  verification?: { google?: unknown; other?: Record<string, unknown> };
+  [key: string]: unknown;
+}
+
+type MetaModule = {
+  generateMetadata?: (props: { params: Promise<unknown>; searchParams: Promise<unknown> }) => Promise<Meta> | Meta;
+  metadata?: Meta;
+};
+
+async function metaFromModule(modulePath: string, params: unknown, searchParams: Record<string, string>): Promise<Meta> {
+  const mod = (await import(/* @vite-ignore */ absoluteModulePath(modulePath))) as MetaModule;
+  if (mod.generateMetadata) {
+    return await mod.generateMetadata({ params: Promise.resolve(params), searchParams: Promise.resolve(searchParams) });
+  }
+  return mod.metadata ?? {};
+}
+
+/** 주소를 맡는 페이지 모듈의 메타데이터를 얻는다. `generateMetadata` 가 없으면 `metadata` 를 낸다. */
+export async function metadataOf(url: string, searchParams: Record<string, string> = {}): Promise<Meta> {
+  const { module, params } = pageCall(url);
+  return metaFromModule(module, params, searchParams);
+}
+
+/** `[locale]` 레이아웃의 메타데이터를 얻는다. */
+export async function layoutMetadataOf(locale: string): Promise<Meta> {
+  return metaFromModule(LAYOUT_MODULE, { locale }, {});
+}
+
+/** 메타 `robots` 값이 색인을 막는지 본다(`index: false` 이거나 `noindex` 를 담는다). */
+export function blocksIndex(robots: unknown): boolean {
+  if (robots === undefined || robots === null) return false;
+  if (typeof robots === "string") return robots.includes("noindex");
+  if (typeof robots === "object" && (robots as { index?: unknown }).index === false) return true;
+  return JSON.stringify(robots).includes("noindex");
 }
 
 /** 집합이 같은지 비교하고 다르면 차이를 글로 낸다. 같으면 빈 문자열이다. */
