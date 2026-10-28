@@ -99,10 +99,9 @@ export function publicPageSlugs(kind: "system" | "compare" | "type"): readonly s
   return Object.values(typeNames("ko")).map((t) => toSlug(t.name));
 }
 
-// TASK-0a 스텁, 몸체는 TASK-9 가 채운다.
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- 스텁
+/** 등록표에서 그 언어 경로가 있는 항목 수. */
 export function countPublicPages(locale: SiteLocale, env?: Env): number {
-  return 0;
+  return listPublicPages(env).filter((p) => p.paths.has(locale)).length;
 }
 
 export const PRIVATE_PATH_SEGMENTS: readonly ["result", "match", "invite"] = ["result", "match", "invite"];
