@@ -44,13 +44,15 @@ function isViewKind(raw: string): raw is ViewKind {
   return (VIEW_KINDS as readonly string[]).includes(raw);
 }
 
+// 자리표시는 `?NNN` 이 아니라 익명 `?` 다. 인수 시험(TC-fortune-calendar-084)과 V3 가 `sqliteD1()` 위에서
+// 이 저장소를 돌리는데 그 `node:sqlite` 는 `?NNN` 에 위치 인자를 묶지 못한다(`lib/__tests__/numberedD1.ts`).
 export function createD1WeeklyViewStore(db: D1Database): WeeklyViewStore {
   return {
     async recordFirstView(row) {
       const result = await db
         .prepare(
           `insert into weekly_views (kind, target_id, week_start, first_viewed_at)
-           values (?1, ?2, ?3, ?4)
+           values (?, ?, ?, ?)
            on conflict (kind, target_id, week_start) do nothing`,
         )
         .bind(row.kind, row.targetId, row.week, row.firstViewedAt.toISOString())
@@ -60,7 +62,7 @@ export function createD1WeeklyViewStore(db: D1Database): WeeklyViewStore {
 
     async listViews(weeks) {
       if (weeks.length === 0) return [];
-      const marks = weeks.map((_, index) => `?${index + 1}`).join(", ");
+      const marks = weeks.map(() => "?").join(", ");
       const result = await db
         .prepare(
           `select kind, target_id, week_start, first_viewed_at from weekly_views where week_start in (${marks})`,

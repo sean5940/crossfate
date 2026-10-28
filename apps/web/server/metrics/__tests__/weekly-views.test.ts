@@ -1,7 +1,6 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { numberedD1 } from "../../../lib/__tests__/numberedD1";
 import { sqliteD1, tableColumns } from "../../../lib/__tests__/sqliteD1";
 import {
   WEEKLY_VIEW_COLUMNS,
@@ -23,7 +22,7 @@ afterEach(() => {
 
 describe("D1 열람 저장소", () => {
   it("같은 주소·주를 세 번 기록하면 첫 기록만 들어가고 행이 하나 남는다", async () => {
-    const store = createD1WeeklyViewStore(numberedD1());
+    const store = createD1WeeklyViewStore(sqliteD1());
     const row = { kind: "match" as const, targetId: "m-1", week: "2026-10-12", firstViewedAt: NOW };
 
     const results = [await store.recordFirstView(row), await store.recordFirstView(row), await store.recordFirstView(row)];
@@ -39,7 +38,7 @@ describe("D1 열람 저장소", () => {
   });
 
   it("요청한 주의 행만 읽고 주를 비우면 빈 목록이다", async () => {
-    const store = createD1WeeklyViewStore(numberedD1());
+    const store = createD1WeeklyViewStore(sqliteD1());
     await store.recordFirstView({ kind: "result", targetId: "r-1", week: "2026-10-05", firstViewedAt: NOW });
     await store.recordFirstView({ kind: "result", targetId: "r-1", week: "2026-10-12", firstViewedAt: NOW });
 
