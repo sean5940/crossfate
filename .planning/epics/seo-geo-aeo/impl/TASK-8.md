@@ -200,3 +200,9 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 비어 있으면 `_N/A_` 
 - 이 문서가 읽은 입력: task 파일, `context/TASK-0a.md` 2.3절, 위 인수 테스트, 스텁과 `ops-cli.ts`, `impl/TASK-9.md`(형식 예시), `open-to-unlock/deploy-checklist.md`(형식 참고). brief.md 는 상류 목록이라 열지 않았다. Product ADR 은 읽지 못했다.
 - `spawnSync` 시험 선례는 `node-entry.test.ts` 다. `--experimental-strip-types` 를 항상 앞에 주고(22.6~22.17 대비) 제한 시간 20초를 `spawnSync` 와 시험 둘에 맞춘다.
 - 판정 뒤 표지와 `LEGACY_*` 를 걷는 일은 다음 에픽 몫이다(ADR-0011 3절).
+
+## 오케스트레이터 후속 (2026-10-29, TC-062 닫힘)
+
+- 검증이 TC-062 red 로 막았다(`page 대상 경로 집합: 빠짐 11건 /en/guides, /en/guides/birth-time-unknown …`). `englishSmokeTargets()` 가 `listPublicPages` 만 읽는데 등록표는 색인 표지(`isIndexingReleased`)가 꺼지면 해설 글을 뺀다. 이 확인은 표지를 켠 배포 B 뒤에 돌므로 대상이 표지에 기대면 안 된다.
+- 고침: 영어 글 목록(`/en/guides`)과 영어 글 주소를 글 출처(`getGuideArticles`)에서 직접 더하고 이미 있는 경로는 겹쳐 넣지 않는다(`apps/web/scripts/ops/seo-english-smoke.ts`).
+- 에픽 브랜치(TASK-6·9 머지 뒤)를 병합했다. 이 head 에서 인수 시험 318건 중 300건 통과 18건 실패다. 실패 TC 는 001·002·003·004·008·009·018·031·040·043·049·050·051·055·056·057 로 모두 TASK-7(사이트맵·robots·llms.txt) 배정 TC 이고 이 task 배정 TC(021·022·034~039·041·042·062·063)는 모두 통과한다. 전체 단위 시험 1755건 중 실패 18건은 같은 인수 시험이다. `corepack pnpm typecheck` 통과. lint 오류 0 경고 2(기존 두 건). `node apps/web/scripts/ops/seo-english-smoke.ts --help` 는 사용법을 낸다.
