@@ -1,5 +1,5 @@
-/* eslint-disable @typescript-eslint/no-unused-vars -- 스텁 */
 // TASK-0a 스텁, 몸체는 TASK-8 이 채운다. 칸 이름은 ADR-0011 6절 재승인 원문(웨이브 2)을 따른다.
+import { addDays, baselineWeeks, earliestIndexingDeploy, isIsoDate, weeklyAverage } from "./measurement.ts";
 import type { IsoDate, Judgment } from "./measurement.ts";
 
 /** 절 제목마다 표 머리 행의 열 이름이다. 파서가 이 이름으로 칸을 찾고, 기록 양식 머리도 이 글자와 같아야 한다. */
@@ -359,6 +359,126 @@ export interface RecordProblem {
   message: string;
 }
 
+const issue = (file: RecordProblem["file"], ac: string, message: string): RecordProblem => ({ file, line: null, ac, message });
+
+const QUERY_ROWS = 20;
+const TOOL_NAMES: readonly ToolRow["tool"][] = ["google_search_console", "naver_search_advisor"];
+const KST_FINISHED_AT = /^(\d{4}-\d{2}-\d{2})T\d{2}:\d{2}:\d{2}\+09:00$/;
+
+/** 배포 `finished_at` 의 KST 날짜다. `+09:00` 꼴이 아니거나 달력에 없으면 null 이다. */
+function deployDate(deploy: DeployRow | undefined): IsoDate | null {
+  const date = deploy ? KST_FINISHED_AT.exec(deploy.finishedAt)?.[1] : undefined;
+  return date !== undefined && isIsoDate(date) ? date : null;
+}
+
+/** AC-016: 검색어 조사 기록 */
+function checkQueryResearch(records: SeoRecords, firstCommitOf: ((slug: string, lang: "ko" | "en") => IsoDate | null) | undefined): RecordProblem[] {
+  const out: RecordProblem[] = [];
+  const add = (message: string) => void out.push(issue("query-research.md", "AC-seo-geo-aeo-016", message));
+  if (records.queries.length !== QUERY_ROWS) add(`조사 기록은 ${QUERY_ROWS}행이어야 하는데 ${records.queries.length}행이다`);
+  const seen = new Set<string>();
+  for (const row of records.queries) {
+    const label = `${row.slug} (${row.lang})`;
+    if (seen.has(label)) add(`${label} 행이 두 번 이상 있다`);
+    seen.add(label);
+    if (row.source.trim() === "") add(`${label} 의 source 가 비어 있다`);
+    if (row.targetQuery.trim() === "") add(`${label} 의 target_query 가 비어 있다`);
+    if (!isIsoDate(row.researchedOn)) {
+      add(`${label} 의 researched_on 이 달력 날짜가 아니다: ${row.researchedOn}`);
+      continue;
+    }
+    const first = firstCommitOf?.(row.slug, row.lang);
+    if (first && row.researchedOn > first) add(`${label} 의 researched_on ${row.researchedOn} 이 글 첫 커밋 ${first} 보다 늦다`);
+  }
+  return out;
+}
+
+/** AC-025: 소유 확인 */
+function checkOwnership(records: SeoRecords, a: IsoDate | null, b: IsoDate | null): RecordProblem[] {
+  const out: RecordProblem[] = [];
+  const add = (message: string) => void out.push(issue("ops-log.md", "AC-seo-geo-aeo-025", message));
+  for (const tool of TOOL_NAMES) {
+    const count = records.tools.filter((t) => t.tool === tool).length;
+    if (count !== 1) add(`검색 도구 ${tool} 행이 ${count}개다. 정확히 1개여야 한다`);
+  }
+  for (const row of records.tools) {
+    if (row.verification !== "확인됨") add(`${row.tool} 의 소유 확인이 ${row.verification || "빈칸"} 이다`);
+    if (!isIsoDate(row.verifiedOn)) add(`${row.tool} 의 verified_on 이 달력 날짜가 아니다: ${row.verifiedOn}`);
+    else if (a && row.verifiedOn < a) add(`${row.tool} 의 verified_on ${row.verifiedOn} 이 배포 A ${a} 보다 앞이다`);
+    else if (b && row.verifiedOn >= b) add(`${row.tool} 의 verified_on ${row.verifiedOn} 이 배포 B ${b} 보다 앞서야 한다`);
+  }
+  return out;
+}
+
+/** 한 단계(기준·배포 뒤)의 주별 값 행이 주 × 지표 쌍마다 정확히 하나이고 각 행의 날짜·값이 맞는지 본다. */
+function checkPhaseValues(records: SeoRecords, phase: WeeklyValueRow["phase"], weeks: readonly IsoDate[], ac: string): RecordProblem[] {
+  const out: RecordProblem[] = [];
+  const add = (message: string) => void out.push(issue("metrics.md", ac, message));
+  const rows = records.weekly.filter((r) => r.phase === phase);
+  const keyOf = (metric: string, instrument: string, week: string) => `${metric}/${instrument} ${week}`;
+  const counts = new Map<string, number>();
+  for (const r of rows) counts.set(keyOf(r.metric, r.instrument, r.weekStart), (counts.get(keyOf(r.metric, r.instrument, r.weekStart)) ?? 0) + 1);
+  const expected = new Set(METRIC_ROWS.flatMap((p) => weeks.map((w) => keyOf(p.metric, p.instrument, w))));
+  for (const key of expected) if (counts.get(key) !== 1) add(`${phase} 주별 값 ${key} 행이 ${counts.get(key) ?? 0}개다. 기대 주는 ${weeks.join(", ")} 이고 정확히 1개여야 한다`);
+  for (const key of counts.keys()) if (!expected.has(key)) add(`${phase} 주별 값에 기대한 주·지표 쌍이 아닌 행이 있다: ${key}`);
+  for (const r of rows) {
+    const label = keyOf(r.metric, r.instrument, r.weekStart);
+    if (!isIsoDate(r.weekStart) || r.weekEnd !== addDays(r.weekStart, 6)) add(`${label} 의 week_end ${r.weekEnd} 이 week_start + 6일이 아니다`);
+    if (!isIsoDate(r.measuredOn) || r.measuredOn <= r.weekEnd) add(`${label} 의 measured_on ${r.measuredOn || "빈칸"} 이 week_end ${r.weekEnd} 보다 뒤 날짜가 아니다`);
+    if (!Number.isInteger(r.value) || r.value < 0) add(`${label} 의 value ${r.value} 이 0 이상 정수가 아니다`);
+  }
+  return out;
+}
+
+/** 한 단계의 주 평균 행이 쌍마다 하나이고 주별 값의 평균과 같은지 본다. */
+function checkPhaseAverages(records: SeoRecords, phase: WeeklyValueRow["phase"], ac: string): RecordProblem[] {
+  const out: RecordProblem[] = [];
+  const add = (message: string) => void out.push(issue("metrics.md", ac, message));
+  for (const { metric, instrument } of METRIC_ROWS) {
+    const label = `${phase} ${metric}/${instrument}`;
+    const same = <T extends { phase: string; metric: string; instrument: string }>(r: T) => r.phase === phase && r.metric === metric && r.instrument === instrument;
+    const rows = records.averages.filter(same);
+    if (rows.length !== 1) add(`${label} 주 평균 행이 ${rows.length}개다. 정확히 1개여야 한다`);
+    const values = records.weekly.filter(same).map((r) => r.value);
+    if (values.length === 0) continue;
+    const mean = weeklyAverage(values);
+    for (const r of rows) if (!(Math.abs(r.average - mean) < 1e-9)) add(`${label} 주 평균 ${r.average} 이 주별 값의 평균 ${mean} 와 다르다`);
+  }
+  return out;
+}
+
+/** AC-026: 배포 A·B 날짜와 기준값 네 주 */
+function checkBaseline(records: SeoRecords, a: IsoDate | null, b: IsoDate | null): RecordProblem[] {
+  const ac = "AC-seo-geo-aeo-026";
+  const out: RecordProblem[] = [];
+  for (const d of records.deploys) {
+    if (deployDate(d) === null) out.push(issue("ops-log.md", ac, `배포 ${d.name} 의 finished_at ${d.finishedAt} 이 2026-11-02T15:00:00+09:00 꼴이 아니다`));
+  }
+  if (!records.deploys.some((d) => d.name === "A")) out.push(issue("ops-log.md", ac, "배포 A 행이 없다"));
+  // 기준 네 주는 두 검색 도구 소유 확인이 모두 끝난 날(늦은 verified_on) 이후 첫 월요일부터 센다.
+  // 소유 확인 기록이 없거나 깨졌으면 AC-025 가 따로 내므로 여기서는 주 계산을 건너뛴다.
+  const verified = TOOL_NAMES.map((tool) => records.tools.find((t) => t.tool === tool)?.verifiedOn ?? "");
+  if (a === null || !verified.every(isIsoDate)) return out;
+  const anchor = verified.reduce((x, y) => (x > y ? x : y));
+  const weeks = baselineWeeks(anchor);
+  const earliestB = earliestIndexingDeploy(anchor);
+  if (b && b < earliestB) out.push(issue("ops-log.md", ac, `배포 B ${b} 는 기준 넷째 주 다음 월요일 ${earliestB} 이후여야 한다`));
+  return [...out, ...checkPhaseValues(records, "baseline", weeks, ac), ...checkPhaseAverages(records, "baseline", ac)];
+}
+
+/** AC-033: 사이트맵 제출 */
+function checkSitemapSubmission(records: SeoRecords, b: IsoDate | null): RecordProblem[] {
+  const out: RecordProblem[] = [];
+  const add = (message: string) => void out.push(issue("ops-log.md", "AC-seo-geo-aeo-033", message));
+  for (const row of records.tools) {
+    if (row.sitemapUrl !== `${row.origin}/sitemap.xml`) add(`${row.tool} 의 sitemap_url ${row.sitemapUrl || "빈칸"} 이 ${row.origin}/sitemap.xml 이 아니다`);
+    if (row.sitemapStatus !== "성공") add(`${row.tool} 의 sitemap_status 가 ${row.sitemapStatus || "빈칸"} 이다`);
+    if (!isIsoDate(row.submittedOn)) add(`${row.tool} 의 submitted_on 이 달력 날짜가 아니다: ${row.submittedOn || "빈칸"}`);
+    else if (b && row.submittedOn < b) add(`${row.tool} 의 submitted_on ${row.submittedOn} 이 배포 B ${b} 보다 앞이다`);
+  }
+  return out;
+}
+
 export function checkSeoRecords(
   records: SeoRecords,
   opts: {
@@ -366,5 +486,12 @@ export function checkSeoRecords(
     firstCommitOf?: (slug: string, lang: "ko" | "en") => IsoDate | null;
   },
 ): readonly RecordProblem[] {
-  return [];
+  const a = deployDate(records.deploys.find((d) => d.name === "A"));
+  const b = deployDate(records.deploys.find((d) => d.name === "B"));
+  return [
+    ...checkQueryResearch(records, opts.firstCommitOf),
+    ...checkOwnership(records, a, b),
+    ...checkBaseline(records, a, b),
+    ...(opts.stage === "baseline" ? [] : checkSitemapSubmission(records, b)),
+  ];
 }
