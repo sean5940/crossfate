@@ -84,10 +84,10 @@ export default async function Home({ params }: Params) {
 
       <h1 className="mt-4 font-display text-4xl font-bold leading-tight sm:text-5xl">
         {t.title}
-        <span className="mt-3 block text-lg font-medium leading-snug text-[var(--color-muted)] sm:text-xl">
-          {t.subtitle}
-        </span>
       </h1>
+      <p className="mt-3 font-display text-lg font-medium leading-snug text-[var(--color-muted)] sm:text-xl">
+        {t.subtitle}
+      </p>
 
       <p className="mt-6 text-[17px] font-medium leading-relaxed">{t.lead}</p>
       <p className="mt-3 text-[15px] leading-relaxed text-[var(--color-muted)]">

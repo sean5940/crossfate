@@ -56,7 +56,7 @@ export function localePath(locale: Locale, path: string): string {
  * 받아 줘서 드러나지 않았다.
  */
 export function defaultLocaleRewrites() {
-  const keep = [...enabledLocales(), "_next", "api", "favicon\\.ico"].join("|");
+  const keep = [...enabledLocales(), "_next", "api", "favicon\\.ico", "robots\\.txt", "sitemap\\.xml", "llms\\.txt"].join("|");
   const first = `(?!(?:${keep})(?:/|$))[^/]+`;
   return [
     { source: "/", destination: `/${DEFAULT_LOCALE}` },
