@@ -192,3 +192,32 @@ NEXT_PUBLIC_SITE_URL=https://crossfate.app SEO_GEO_AEO_INDEXING=on ENABLED_LOCAL
 - 호스트 이동 규칙 판정(오케스트레이터): www·workers.dev 호스트에서 `/robots.txt`·`/sitemap.xml`·`/llms.txt` 를 본 주소로 옮기지 않고 그 자리에서 응답하게 바뀐 것은 TC-002(테스트 계획 107행 "언어판 이동과 한국어 rewrite 를 거치지 않는다")가 요구하는 동작이다. 다른 경로의 이동 목적지는 옛 규칙과 같다(워커가 Next 목적지 함수로 시험함). 의도한 변경으로 승인한다.
 - 옛 PR #172 는 이 PR(#180)이 대신해 닫았다.
 - 색인 표지를 켠 두 빌드와 curl 확인은 S5 전 배포 체크리스트 단계에서 오케스트레이터가 돌린다.
+
+## 오케스트레이터 V2·V3·V4 실측 (2026-10-29, head 26fbb71)
+
+앞 절의 "표지 켠 두 빌드·curl 은 S5 전으로 미룬다" 는 거두고 이 PR 안에서 돌렸다. 오케스트레이터가 이 worktree 에서 직접 실행했다.
+
+- V3 표지 켠 빌드
+  - `NEXT_PUBLIC_SITE_URL=https://crossfate.app SEO_GEO_AEO_INDEXING=on ENABLED_LOCALES=ko,en corepack pnpm build` 종료 코드 0
+  - `NEXT_PUBLIC_SITE_URL=https://crossfate.app SEO_GEO_AEO_INDEXING=on ENABLED_LOCALES=ko,en,ja corepack pnpm build` 종료 코드 0
+  - 값 없는 CIC-0001 다섯 명령은 워커 게이트(green)와 검증기 게이트가 돌렸다.
+- V4 로컬 실행 응답 머리 줄(`ko,en` 빌드를 `next start -p 4391` 로 띄우고 `curl -w '%{http_code} %{content_type}'`)
+
+| 경로 | 응답 |
+|---|---|
+| `/sitemap.xml` | 200 application/xml |
+| `/robots.txt` | 200 text/plain |
+| `/llms.txt` | 200 text/markdown; charset=utf-8 |
+| `/` | 200 text/html; charset=utf-8 |
+| `/en` | 200 text/html; charset=utf-8 |
+| `/guides/no-such-guide` | 404 text/html; charset=utf-8 |
+| `/ja` | 404 text/html; charset=utf-8 |
+
+- V2 출력 줄(최신 head)
+  - `사이트맵 주소 111: 200 아님 0, noindex 0, 대표 주소 다름 0`
+  - `ENV_OPS 대체 주소 어긋남 0, 사이트맵 밖 0, 검사 111`
+  - `ENV_JA 대체 주소 어긋남 0, 사이트맵 밖 0, 검사 112`
+  - `JSON-LD 블록 110: 파싱 실패 0, context 다름 0, 필수 속성 빠짐 0`
+  - 앞 절 103행의 "200 아님 2" 는 PR #182 전 기록이다.
+- 검토 제안 F5(끝 슬래시 `/robots.txt/` 가 호스트 이동에 걸림)는 고치지 않는다. 세 주소는 끝 슬래시 꼴을 내지 않고 TC-002·045 가 그 꼴을 보지 않는다. 일관성 정리는 S5 뒤 후속으로 남긴다.
+- Refs: PR 본문 58행 `Refs: TASK-seo-geo-aeo-7`.
