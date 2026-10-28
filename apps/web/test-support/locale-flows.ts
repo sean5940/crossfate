@@ -1,16 +1,30 @@
-/* eslint-disable @typescript-eslint/no-unused-vars -- 스텁 */
-// TASK-0a 스텁, 몸체는 TASK-6 이 채운다. 시험 진입점이라 운영 코드가 import 하지 않는다.
+// 시험 진입점이라 운영 코드가 import 하지 않는다.
+import { vi } from "vitest";
+
 import type { SupportedLocale } from "@/i18n/config";
-import type { PremiumProduct } from "@/server/purchases/purchase-store";
+import { publicPath } from "@/i18n/public-path";
+import * as purchase from "@/lib/purchase";
+import { parseBirthFields } from "@/lib/parse";
+import { saveMatch, saveReading } from "@/lib/store";
+import { createMemoryPurchaseStore } from "@/server/purchases/memory-purchase-store";
+import type { PremiumProduct, PurchaseRecord } from "@/server/purchases/purchase-store";
 import type { FormState } from "@/app/actions";
-import type { PurchaseRecord } from "@/server/purchases/purchase-store";
 
 export async function createFreeResultForTest(input: {
   birthDate: string;
   birthTime?: string;
   locale: SupportedLocale;
 }): Promise<{ resultId: string; path: string }> {
-  return { resultId: "", path: "" };
+  const parsed = parseBirthFields({
+    date: input.birthDate,
+    time: input.birthTime ?? "",
+    unknownTime: input.birthTime === undefined,
+    calendar: "solar",
+    locale: input.locale,
+  });
+  if (!parsed.ok) throw new Error(`생년월일을 읽지 못했습니다: ${parsed.error}`);
+  const saved = await saveReading(parsed.input);
+  return { resultId: saved.id, path: publicPath(input.locale, `/result/${saved.id}`) };
 }
 
 export async function createMatchForTest(input: {
@@ -18,15 +32,29 @@ export async function createMatchForTest(input: {
   partnerBirthDate: string;
   locale: SupportedLocale;
 }): Promise<{ inviteId: string; invitePath: string; matchId: string; matchPath: string }> {
-  return { inviteId: "", invitePath: "", matchId: "", matchPath: "" };
+  const inviter = await createFreeResultForTest({ birthDate: input.inviterBirthDate, locale: input.locale });
+  const partner = await createFreeResultForTest({ birthDate: input.partnerBirthDate, locale: input.locale });
+  const match = await saveMatch(inviter.resultId, partner.resultId);
+  return {
+    inviteId: inviter.resultId,
+    invitePath: publicPath(input.locale, `/invite/${inviter.resultId}`),
+    matchId: match.id,
+    matchPath: publicPath(input.locale, `/match/${match.id}`),
+  };
 }
 
+/** 운영 결제 시작 폼과 같은 칸이다. locale 이 null 이면 locale 칸을 넣지 않는다. */
 export function unlockReportFormForTest(input: {
   product: PremiumProduct;
   subjectId: string;
   locale: string | null;
 }): FormData {
-  return new FormData();
+  const formData = new FormData();
+  formData.set("productId", input.product);
+  formData.set("targetId", input.subjectId);
+  formData.set("consent", "on");
+  if (input.locale !== null) formData.set("locale", input.locale);
+  return formData;
 }
 
 export interface UnlockReportObservation {
@@ -35,10 +63,57 @@ export interface UnlockReportObservation {
   providerCalls: number;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- 스텁
-export function runUnlockReportForTest(input: {
+/**
+ * 메모리 구매 저장소와 결제 대행사 대역 아래에서 운영 unlockReport 를 한 번 부른다.
+ * purchasesCreated 는 대역 confirm 이 쌓은 기록 수다.
+ */
+export async function runUnlockReportForTest(input: {
   formData: FormData;
   seed?: readonly PurchaseRecord[];
 }): Promise<UnlockReportObservation> {
-  return Promise.resolve({ result: {} as FormState, purchasesCreated: 0, providerCalls: 0 });
+  const { unlockReport } = await import("@/app/actions");
+  const memory = createMemoryPurchaseStore(input.seed ?? []);
+  const created: PurchaseRecord[] = [];
+  let providerCalls = 0;
+
+  const adapterSpy = vi.spyOn(purchase, "paymentAdapter").mockImplementation(
+    () =>
+      ({
+        live: false,
+        notice: "devNotice",
+        prepare: async () => {
+          providerCalls += 1;
+          return { ok: true, mode: "instant" };
+        },
+        confirm: async ({ productId, targetId }) => {
+          providerCalls += 1;
+          created.push({
+            id: `stub-${created.length + 1}`,
+            product: productId as PremiumProduct,
+            subjectId: targetId,
+            amount: 0,
+            paymentKey: "",
+            paymentConfirmedAt: null,
+            openedAt: null,
+            refundedAt: null,
+            refundInquiryAt: null,
+            refundClaimedAt: null,
+          });
+          return { ok: true };
+        },
+      }) as ReturnType<typeof purchase.paymentAdapter>,
+  );
+  const unlockedSpy = vi.spyOn(purchase, "isUnlocked").mockImplementation(async (productId, targetId) => {
+    if (created.some((r) => r.product === productId && r.subjectId === targetId)) return true;
+    const found = await memory.findBySubject(productId as PremiumProduct, targetId);
+    return found !== null && found.refundedAt === null;
+  });
+
+  try {
+    const result = await unlockReport({}, input.formData);
+    return { result, purchasesCreated: created.length, providerCalls };
+  } finally {
+    adapterSpy.mockRestore();
+    unlockedSpy.mockRestore();
+  }
 }
