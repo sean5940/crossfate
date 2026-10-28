@@ -81,7 +81,6 @@ jobs:
         run: corepack pnpm install --frozen-lockfile --prefer-offline
       - name: acceptance test
         run: corepack pnpm test test/acceptance integration_test/acceptance --reporter=default --reporter=json --outputFile.json=acceptance-report.json
-      # 인수 테스트가 red 여도 리포트를 올린다. task 검증과 S5 가 이 artifact 로 골든 TC 를 판정한다.
       - uses: actions/upload-artifact@v4
         if: always()
         with:

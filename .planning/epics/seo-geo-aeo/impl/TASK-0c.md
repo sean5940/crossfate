@@ -69,7 +69,7 @@ superseded-by: null
 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
-| 1 | V1 충족 · static: 더한 줄은 리포터 인자 명령 한 줄과 업로드 단계(설명 주석 한 줄 포함)이고 지운 줄은 옛 명령 한 줄이다. job 헤더·`name: CIC-` 줄은 바뀌지 않았다.<br>V3 충족 · static: CIC-0001 test 단계는 `corepack pnpm test --exclude '**/acceptance/**'` 다. 로컬 gates 다섯 줄과 CIC-0001 다섯 단계 명령의 순서·글자가 같다.<br>V2·V4 중 CI 실행 부분은 PR 뒤 GitHub Actions 결과로 확인한다. 로컬 게이트 래퍼는 green(checks=5)이다. | skip: CI 정의 YAML 하나만 바뀌어 코드 심볼이 없다 | 해당 없음: 판정 코드를 바꾸지 않았다 | 테스트: 없음(CI 정의 변경)<br>케이스 판단: 결함 종류 다섯에 드는 판정을 바꾸지 않아 새 테스트를 쓰지 않았다<br>주석 문체: 업로드 단계 주석 한 줄을 파일의 다른 주석과 같은 평서문으로 썼다 |
+| 1 | V1 충족 · static: 더한 줄은 리포터 인자 명령 한 줄과 업로드 단계뿐이고 지운 줄은 옛 명령 한 줄이다. job 헤더·`name: CIC-` 줄은 바뀌지 않았다.<br>V3 충족 · static: CIC-0001 test 단계는 `corepack pnpm test --exclude '**/acceptance/**'` 다. 로컬 gates 다섯 줄과 CIC-0001 다섯 단계 명령의 순서·글자가 같다.<br>V2·V4 중 CI 실행 부분은 PR 뒤 GitHub Actions 결과로 확인한다. 로컬 게이트 래퍼는 green(checks=5)이다. | skip: CI 정의 YAML 하나만 바뀌어 코드 심볼이 없다 | 해당 없음: 판정 코드를 바꾸지 않았다 | 테스트: 없음(CI 정의 변경)<br>케이스 판단: 결함 종류 다섯에 드는 판정을 바꾸지 않아 새 테스트를 쓰지 않았다<br>주석 문체: V1 이 더한 줄을 리포터 인자와 업로드 단계로 한정해 주석을 더하지 않았다(리뷰에서 처음 넣은 주석 한 줄을 뺐다) |
 
 ## N. Notes
 
