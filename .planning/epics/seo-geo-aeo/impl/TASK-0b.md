@@ -261,3 +261,20 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 - baseline green 인 TC-010·015 는 통과한다. base(`origin/epic/seo-geo-aeo`)와 비교해 red 에서 green 으로 뒤집힌 TC 는 0개, green 에서 red 로 바뀐 TC 는 011(원문 `siteRootUrl()` 단언) 하나다.
 - 실패 TC 의 원인은 스텁 값이다(사이트맵 항목 0건, `countPublicPages` 0, `siteRootUrl()` 빈 문자열, `listFaqPages` 빈 배열, `isPaidSaleOpen` 거짓, 기록 검사기가 문제를 내지 않음 등). TC-002 는 기존 `next.config.ts` 의 `redirects()` 규칙 `/:path+` 와 한국어 rewrite 가 세 경로에 맞아서 실패한다(구현 쪽 실제 결과다).
 - `corepack pnpm typecheck` 통과.
+
+### V3 다시 잼 (2026-10-29, 오케스트레이터, 표본을 빈 배열로 되돌린 뒤)
+
+batch 9·12 행의 V3 근거는 `CHECKOUT_HREF_SAMPLES` 에 표본 여섯 개가 있을 때 잰 값이다. 표본을 원문대로 비운 뒤에는 TC-061 의 결제 주소 단언이 비어 스텁에서도 통과해 첫 실패가 `isPaidSaleOpen` 표로 옮겨 갔다. V3 가 꼽은 스텁 값에서 첫 실패가 나오도록 TC-061 의 `PAID_ENTRY_SITES` 길이·`result`·`match` 확인을 함수 맨 앞으로 옮겼다(단언 내용은 같고 차례만 바뀌었다, 커밋 5507be3). 지금 head 에서 잰 첫 실패 메시지는 아래와 같다. 이 표가 batch 9·12 행의 V3 근거를 대신한다.
+
+| TC | 첫 실패 메시지 | 나온 스텁 값 |
+|---|---|---|
+| 011 | `ko WebSite url 과 siteRootUrl(): "https://crossfate.example/" (기대 "")`, 같은 꼴의 `Organization url` 줄 | `siteRootUrl` `''` |
+| 012 | `listFaqPages(ko·en) 합 0건 (스텁 [] , 1건 이상 기대)`, `faqItemsFor(홈, ko) 가 null (스텁 null, …)`, `normalizeFaqText(...) = "" (스텁 "", 기대 "a b")` | `faqItemsFor` `null`(같은 스텁 파일의 `listFaqPages`·`normalizeFaqText` 포함) |
+| 060 | `PAID_ENTRY_SITES 길이 0 (스텁 [], 1 이상 기대)`, `ko 결제 시작 관측: purchasesCreated 0, checkout 없음 (스텁 0, …)` | `PAID_ENTRY_SITES` 빈 배열, `runUnlockReportForTest` 의 0 |
+| 061 | `구매 진입점 선택자 목록 PAID_ENTRY_SITES 길이(스텁이면 0): expected 0 to be greater than 0` | `PAID_ENTRY_SITES` 빈 배열 |
+| 062 | `englishSmokeTargets() 가 낸 확인 대상 수(스텁이면 0): expected 0 to be greater than 0` | `englishSmokeTargets` `[]` |
+
+- 명령: `corepack pnpm exec vitest run integration_test/acceptance/seo-geo-aeo/json-ld-pages.test.ts integration_test/acceptance/seo-geo-aeo/paid-block.test.ts integration_test/acceptance/seo-geo-aeo/english-smoke-targets.test.ts --exclude '**/node_modules/**'`. 다섯 TC 모두 AssertionError 로 실패한다. `corepack pnpm typecheck` 종료 코드 0.
+- `CHECKOUT_LINK_PATTERNS` 는 TASK-0a 기록대로 결제 링크가 화면 `a[href]` 에 0건이라 빈 배열이 실제 값과 같다. 그래서 이 스텁 값으로는 실패를 만들 수 없다. V3 의 그 항목은 같은 파일의 `PAID_ENTRY_SITES` 실패로 덮는다.
+- 같은 런타임 검토: 이 task 는 `risk: high` 이고 워커와 독립 검토가 모두 claude 런타임이다(교차 런타임 아님, `fallback: same_runtime`). 판정 이력에 그대로 남긴다.
+- Refs: 5507be3 과 이 문서를 담은 커밋의 메시지 끝에 `Refs: TASK-0b` 가 있다. PR 본문에도 Refs 줄이 있다.
