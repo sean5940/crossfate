@@ -20,7 +20,7 @@ superseded-by: null
 ## 판정 요약
 
 - 만드는 것: `apps/web/content/guides/articles.ko.ts` 의 `GUIDE_ARTICLES_KO` 10편과 `articles.en.ts` 의 `GUIDE_ARTICLES_EN` 10편. 데이터만 채운다. UI·검사·라우트 코드는 TASK-4 가 끝냈으므로 바꾸지 않는다. 변경 경로는 이 두 파일과 이 문서뿐이다.
-- 지금 판정할 것: task V·brief 와 다르게 가는 결정은 없다. 근거 없이 이 세션이 정한 기본값이 둘 있어 올린다. 첫째 `datePublished`·`dateModified` 를 둘 다 `2026-10-28` 로 둔다(task N절이 처음 쓰는 판은 같아도 된다고 했다). 둘째 `compare` 블록은 사주·점성술·수비학의 차이를 말하는 글(`saju-vs-astrology` `compatibility`)에만 둔다. task 는 개수 상한(많아야 하나)만 정했고 어느 글에 둘지는 정하지 않았다.
+- 지금 판정할 것: task V·brief 와 다르게 가는 결정은 없다. 근거 없이 이 세션이 정한 기본값이 둘 있어 올린다. 첫째 `datePublished`·`dateModified` 를 둘 다 `2026-10-28` 로 둔다(task N절이 처음 쓰는 판은 같아도 된다고 했다). 둘째 `compare` 블록은 사주·점성술·수비학의 차이를 말하는 글, 곧 점성술 사주 차이 글(`saju-vs-astrology`)에만 둔다. task 는 개수 상한(많아야 하나)만 정했고 어느 글에 둘지는 정하지 않았다.
 - 남은 위험: 글은 모델이 쓰고 사람 검수 없이 문구 테스트만으로 병합한다(PRD Q-07). 문구 검사는 부분 문자열 검사라 통과해도 사실 오류나 어색한 문장은 못 막는다. 1절의 서비스 사실 표로 줄인다. `verify_gate_mapping.py` 는 task 「검증 기준」에서 V 항목을 못 읽어 `GATE_MAPPING=skipped` 로 끝났다(판정 안 함). V1~V4 가 모두 4절에 있고 게이트 칸이 integration·static 뿐임은 손으로 확인했다.
 
 | 미결 사안 | 대기처 | 필요한 조치 |
@@ -85,7 +85,7 @@ superseded-by: null
 | day-master | 일간이 무엇이고 왜 기준이 되는지 | 일주의 윗글자다. 사주를 읽는 기준점으로 쓰인다. 열 글자(갑 을 병 정 무 기 경 신 임 계) |
 | rising-sign | 상승궁이 무엇이고 왜 시각이 필요한지 | 태어난 시각과 장소에서 동쪽 지평선에 떠 있던 별자리다. 시각이 있어야 계산된다. 시각을 모르면 서비스는 상승궁을 빼고 본다 |
 | life-path-number | 생명수 계산 방법 | 생년월일 숫자를 모두 더해 한 자리로 줄이되 11 22 33 에서 멈춘다. 계산 예를 하나 들고 검산한다 |
-| compatibility | 사주 궁합이 두 사람의 무엇을 비교하는지 | 두 사람의 사주를 나란히 놓고 본다. 맞다 틀리다로 단정하지 않는다. 가격과 유료 이야기를 쓰지 않는다. 이 글에 `compare` 한 블록을 둘 수 있다 |
+| compatibility | 사주 궁합이 두 사람의 무엇을 비교하는지 | 두 사람의 사주를 나란히 놓고 본다. 맞다 틀리다로 단정하지 않는다. 가격과 유료 이야기를 쓰지 않는다. 이 글에 `compare` 블록을 두지 않는다 |
 
 생명수 예(life-path-number)는 1990-05-14 이다. 1+9+9+0+0+5+1+4 는 29 이고 2+9 는 11 이므로 11 에서 멈춘다. 다른 예를 쓰면 손으로 한 번 더 더해 확인한다.
 
@@ -150,8 +150,8 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 비어 있으면 `_N/A_` 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
 | 1 | V3 중간 확인 충족 · static `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base origin/epic/seo-geo-aeo` (install, test --exclude acceptance, typecheck, lint, build 5개 모두 ok, GATE_VERIFY_RESULT=green). 문구 검사가 ko 10편에 걸리지 않음. verbose 출력의 `guide copy ko/` 개수 집계는 래퍼가 test 출력을 보여주지 않아 따로 세지 못했고 테스트 통과로 갈음. V1·V2 는 batch 2 | skip: export 시그니처 변경 없이 배열 내용만 채움. worktree 에서 graphify MCP 가 막혀 있음 | 안 돌림: 판정 로직 변경 없는 데이터 task | 테스트: 새로 쓰지 않음(데이터 task, TASK-4 의 guide-copy.test.ts·guide-validate.test.ts 가 판별자)<br>테스트 이름: 해당 없음, 통과한 기존 테스트는 `guide copy ko/<slug>` 10개 대상과 `guide articles are valid` (래퍼 test 단계 통과로 확인)<br>케이스 판단: 해당 없음<br>주석 문체: 직역·의인화·자리 0건 |
-| 2 | | | | |
-| 3 | | | | |
+| 2 | V1 충족 · integration `corepack pnpm exec vitest run` guide-pages·guide-links·json-ld-pages·copy-check 4파일, TC-020·023·027·028·030·013·052 통과(13건 중 12건 통과). 실패 1건은 TC-031(사이트맵 항목 수 0)로 TASK-7 몫이라 막지 않음. V3 충족 · static `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base origin/epic/seo-geo-aeo` 5개 ok, GATE_VERIFY_RESULT=green(sha=d7c86b5). verbose 개수 집계는 따로 세지 않고 래퍼 test 단계 통과로 갈음. V2 대조표와 V4 는 PR 단계에서 닫음(미실행). 영어는 앞 5편(birth-time-unknown 외 4)과 뒤 5편(five-elements 외 4)으로 나눠 씀 | skip: export 시그니처 변경 없이 배열 내용만 채움. worktree 에서 graphify MCP 가 막혀 있음 | 안 돌림: 판정 로직 변경 없는 데이터 task | 테스트: 새로 쓰지 않음(데이터 task, TASK-4 의 guide-copy.test.ts·guide-validate.test.ts 가 판별자)<br>테스트 이름: `guide copy en/<slug>` 10개, `guide copy ko/<slug>` 10개, `guide copy target count`, `guide articles are valid` (래퍼 test 단계 통과로 확인), TC-013·020·023·027·028·030·052 통과<br>케이스 판단: 해당 없음<br>주석 문체: 직역·의인화·자리 0건 |
+| 3 | V2 충족 · static `git log --reverse --format='%H %cs' origin/epic/seo-geo-aeo -- .planning/epics/seo-geo-aeo/query-research.md` 첫 줄 `fa66277 2026-10-28`, `git merge-base --is-ancestor fa66277 3c3691c`(이 브랜치 첫 커밋) 종료 코드 0, `researched_on` 20행 모두 2026-10-28 로 첫 커밋 날짜(2026-10-28) 이하, 글 데이터 `(slug, lang, targetQuery)` 20행이 1절 대조표와 다른 행 0. V3 충족 · static `corepack pnpm exec vitest run apps/web/server/guides/__tests__/guide-copy.test.ts apps/web/server/guides/__tests__/guide-validate.test.ts --reporter=verbose` 에서 `guide copy ko/` 10개·`guide copy en/` 10개 통과, `guide copy target count`·`guide articles are valid` 통과, 34건 통과. V4 충족 · static `git diff --name-only origin/epic/seo-geo-aeo...HEAD` 가 두 글 파일과 이 문서 세 줄만 냄, `gate_verify.sh` 5개(install·test·typecheck·lint·build) ok, GATE_VERIFY_RESULT=green(sha=7965199) | skip: export 시그니처 변경 없음 | 안 돌림: 판정 로직 변경 없는 데이터 task | 테스트: 새로 쓰지 않음<br>테스트 이름: `guide copy ko/<slug>` 10개, `guide copy en/<slug>` 10개, `guide copy target count`, `guide articles are valid` (verbose 출력으로 개수 확인)<br>케이스 판단: 해당 없음<br>주석 문체: 해당 없음 |
 
 ## N. Notes
 
