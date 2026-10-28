@@ -220,7 +220,7 @@ describe("언어판 판정 표", () => {
       if (new Set(rules.map((r) => r.source)).size !== rules.length) problems.push(`${settingName}: 규칙 source 가 겹침`);
     }
     expect(problems.slice(0, 12), `판정 어긋남 ${problems.length}건 (앞 12건)`).toEqual([]);
-    expect(redirectCounts, "설정별 redirect 판정 수").toEqual([0, 2, 7]);
+    expect(redirectCounts, "설정별 redirect 판정 수").toEqual([0, 2, 6]);
 
     expect(redirects.value.guideRedirectFor("/type/x", ENV_OPS), "/type/x").toBeNull();
     expect(redirects.value.guideRedirectFor("/guides/a/b", ENV_OPS), "/guides/a/b").toBeNull();

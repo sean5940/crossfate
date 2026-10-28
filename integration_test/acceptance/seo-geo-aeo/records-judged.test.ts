@@ -159,7 +159,15 @@ describe("영어 유입 기록", () => {
       make("사 영어 판정 행을 지움", (r) => void (r.englishJudgments = [])),
       make(
         "아 영어를 켠 배포 날짜가 바뀜",
-        (r) => void r.deploys.push({ finishedAt: "2026-11-20T10:00:00+09:00", indexing: "locales_change" as never, locales: "ko,en" }),
+        // ADR-0011 6절 DeployRow 꼴이다. 스텁 타입에는 name·commit 이 없어 형 변환으로 넣는다.
+        (r) =>
+          void r.deploys.push({
+            name: "locales_change",
+            commit: "locales-change-fixture",
+            finishedAt: "2026-11-20T10:00:00+09:00",
+            indexing: "off",
+            locales: "ko,en",
+          } as never),
         { messageIncludes: ["2027-01-18"] },
       ),
       variant(AC.english, "judged", "대조군 마를 성공 아님으로 고침", zeroVisits("성공 아님"), false),

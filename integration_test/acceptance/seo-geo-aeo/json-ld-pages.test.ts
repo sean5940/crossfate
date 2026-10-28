@@ -107,7 +107,7 @@ describe("홈 JSON-LD", () => {
       const description = seo.ok ? seo.value.homeDescription(locale) : "(page-seo 불러오기 실패)";
       const hreflang = locales.ok ? locales.value.hreflangOf(locale) : "(locales 불러오기 실패)";
       const languages = meta.ok ? (meta.value.alternates?.languages ?? {}) : {};
-      const languageKey = Object.entries(languages).find(([, address]) => address === url)?.[0];
+      const languageKey = Object.entries(languages).find(([key, address]) => key !== "x-default" && address === url)?.[0];
       check("WebSite url", website[0]?.url, locale === "ko" ? `${PROD_ORIGIN}/` : `${PROD_ORIGIN}/en`);
       check("WebSite description", website[0]?.description, description);
       check("메타 description", meta.ok ? meta.value.description : undefined, description);

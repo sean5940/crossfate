@@ -209,3 +209,11 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 - 정본 출처: Product `test-plan.md` HEAD 판을 부분 Read 로 읽었다(sha256 미대조). TC 본문은 이 판 기준이다.
 - 비공개 `renderUrl` 은 스트림 렌더라 Suspense 마커가 HTML 에 남을 수 있다(0d 6.1). 정규화 여부는 B9 에서 정한다.
 - 탐색은 qmd 대신 단일 파일 Read·Glob·Grep 으로 했다. Bash 가 거부돼 `ls`·`wc`·`verify_gate_mapping.py` 를 돌리지 못했다.
+- 리뷰 뒤 고친 것(2026-10-28). 구현이 맞아도 red 로 남던 단언과 구현 꼴에 기대던 단언이다. 고친 뒤 다섯 파일 18개 TC 가 그대로 AssertionError 로만 red 이고 게이트 래퍼는 green 이다.
+  - TC-044: 설정별 redirect 판정 수 기대를 `[0, 2, 7]` 에서 `[0, 2, 6]` 으로 고쳤다. 계획 원문 403행과 같은 파일의 기대 표로 세면 `['ko','en','ja']` 은 ko 1·en 1·ja 4 로 6이다.
+  - TC-055: robots 의 `Sitemap:` 값처럼 메타데이터 라우트 주소(`/sitemap.xml`·`/robots.txt`·`/llms.txt`)를 한국어판 렌더 대상에서 뺐다. 페이지가 아니라 `[...rest]` 로 가서 늘 not-found 였다.
+  - TC-051: FAQPage 기대를 홈에만 건다. 약관 이전 판 접힘처럼 다른 페이지의 `details > summary` 를 FAQ 로 세던 것을 막았다.
+  - TC-011: 대체 주소에서 언어 키를 찾을 때 `x-default` 를 뺀다. 구현이 `x-default` 를 `ko` 앞에 두면 키가 `x-default` 로 잡혔다.
+  - TC-063 (아): 배포 행을 ADR-0011 6절 `DeployRow` 꼴(`name: 'locales_change'`·`commit`·`indexing: 'off'`)로 넣는다. 전에는 `indexing` 칸에 `locales_change` 를 넣었다.
+  - TC-015: `it` 시간 제한을 60초로 두었다(84쪽 렌더).
+- 리뷰에서 남긴 것(PR 본문으로 옮김): TC-026 은 영어 AI 투 규칙이 생길 때까지 구현과 무관하게 red 다. TC-026 (나)에 영어 글 단언이 없다(0d 픽스처에 영어 AI 투 글이 없다). TC-056 은 0d `pageCall` 이 `en`·`ja` 만 언어로 보아 나머지 꺼진 언어 다섯이 `[...rest]` 로 가서 늘 not-found 다(0d 도우미 몸체). TC-060 은 계약 내용 화면을 따로 단언하지 않는다. 스텁 타입(`RecordProblem.file`·`stage: 'deployed'`·`Judgment` 값·`earliestIndexingDeploy` 인자)이 ADR-0011 6절과 달라 테스트가 ADR 을 따르고 형 변환으로 부른다. `private-release.test.ts` 는 표지 대체 값을 TC 사이에 바꾸고 `vi.resetModules` 를 부르지 않는다(표지를 호출 때 평가하는 구현이면 문제없다).

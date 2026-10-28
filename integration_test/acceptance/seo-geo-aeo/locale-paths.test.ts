@@ -189,10 +189,13 @@ describe("/ko 접두어", () => {
     expect(paths.filter((p) => p === "/ko" || p.startsWith("/ko/")), "/ko 접두어 주소").toEqual([]);
 
     const privateDisallow = values.disallow;
+    // robots.txt 의 Sitemap 줄처럼 페이지가 아닌 메타데이터 라우트 주소는 페이지로 렌더하지 않는다.
+    const metadataRoutes = new Set(["/sitemap.xml", "/robots.txt", "/llms.txt"]);
     const koAddresses = [...collected]
       .filter((v) => !v.startsWith("/"))
       .map((v) => new URL(v))
       .filter((u) => u.origin === PROD_ORIGIN && u.pathname.split("/")[1] !== "en")
+      .filter((u) => !metadataRoutes.has(u.pathname))
       .filter((u) => !privateDisallow.some((d) => u.pathname.startsWith(d)));
     expect(koAddresses.length, "한국어판 주소 수").toBeGreaterThan(0);
     const problems: string[] = [];

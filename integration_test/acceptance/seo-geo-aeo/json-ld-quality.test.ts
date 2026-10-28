@@ -217,7 +217,8 @@ const SAMPLE_ARTICLE: Record<string, unknown> = {
 /** 주소 경로로 페이지 종류별 기대 블록 수를 낸다. FAQ 는 화면에 질문이 있을 때만 하나다. */
 function expectedTypeCounts(path: string, hasFaq: boolean): Record<string, number> {
   const rest = path.replace(/^\/en(?=\/|$)/, "") || "/";
-  const counts: Record<string, number> = { WebSite: 0, Organization: 0, FAQPage: hasFaq ? 1 : 0, Article: 0, WebPage: 0 };
+  // FAQ 를 보이는 공개 페이지는 홈뿐이다(TC-012). 약관 이전 판 접힘처럼 다른 페이지의 details 는 FAQ 가 아니다.
+  const counts: Record<string, number> = { WebSite: 0, Organization: 0, FAQPage: rest === "/" && hasFaq ? 1 : 0, Article: 0, WebPage: 0 };
   if (rest === "/") {
     counts.WebSite = 1;
     counts.Organization = 1;
