@@ -15,6 +15,7 @@ import { PastPeriodList } from "@/components/fortune-calendar/PastPeriodList";
 import { PeriodDeepArea } from "@/components/fortune-calendar/PeriodDeepArea";
 import { YearArea } from "@/components/fortune-calendar/YearArea";
 import * as nowSource from "@/server/fortune-calendar/now-source";
+import { createMemoryWeeklyViewStore } from "@/server/metrics/weekly-views";
 import * as resultYearView from "@/server/fortune-calendar/result-year-view";
 
 // 페이지는 켜지 않은 로캘이면 404 로 보낸다. 환경 설정은 config.ts 를 불러올 때 한 번 읽히므로 import 보다 먼저 정한다.
@@ -84,6 +85,14 @@ async function prepareStores(options: { released?: boolean; now?: Date; boughtYe
   prepare({ now: options.now ?? NOW, released: options.released, purchases });
 }
 
+/** 페이지가 쓰는 열람 저장소를 시험이 행을 볼 수 있는 메모리 저장소로 바꿔 낸다. */
+async function swapInMemoryWeeklyViews() {
+  const mocks = await import(/* @vite-ignore */ `${ACCEPTANCE}fortune-calendar/support/module-mocks.ts`);
+  const views = createMemoryWeeklyViewStore();
+  mocks["useWeeklyViews"](views);
+  return views;
+}
+
 async function renderPage(locale: string, searchParams?: SearchParams): Promise<ReactElement> {
   const { absoluteModulePath, renderPageElement } = await import(/* @vite-ignore */ `${ACCEPTANCE}open-to-unlock/support/page-env.ts`);
   const pageModule = (await import(/* @vite-ignore */ absoluteModulePath("apps/web/app/[locale]/result/[id]/page.tsx"))) as PageModule;
@@ -121,11 +130,25 @@ function siblingAfter(node: unknown, type: unknown): unknown {
 }
 
 describe("결과 페이지 올해 영역 게이트", () => {
-  it("한국어가 아닌 로캘에서 단계가 열려 있어도 올해 뷰와 기준 시각을 부르지 않는다", async () => {
+  it("한국어가 아닌 로캘에서 단계가 열려 있으면 올해 뷰는 부르지 않고 기준 시각만 한 번 읽는다", async () => {
     await prepareStores({});
     await renderPage("en");
     expect(yearViewSpy).toHaveBeenCalledTimes(0);
-    expect(nowSpy).toHaveBeenCalledTimes(0);
+    expect(nowSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it("한국어가 아닌 로캘에서도 단계가 열려 있으면 이번 주 열람이 한 행 남는다", async () => {
+    await prepareStores({});
+    const views = await swapInMemoryWeeklyViews();
+    await renderPage("en");
+    expect(views.rows().map((row) => `${row.kind}|${row.targetId}|${row.week}`)).toEqual([`result|${RESULT_ID}|2026-10-12`]);
+  });
+
+  it("단계가 닫혀 있으면 열람이 남지 않는다", async () => {
+    await prepareStores({ released: false });
+    const views = await swapInMemoryWeeklyViews();
+    await renderPage("ko");
+    expect(views.rows()).toEqual([]);
   });
 
   it("한국어에서 올해 단계가 닫혀 있으면 올해 뷰와 기준 시각을 부르지 않는다", async () => {
