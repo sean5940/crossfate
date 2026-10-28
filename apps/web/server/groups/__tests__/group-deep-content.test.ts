@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { GROUP_AXIS_READINGS, GROUP_AXIS_TIPS } from "../group-deep-content";
+import type { Stem } from "@/server/fortune-calendar/calendar-math";
+import { workTipYearLine } from "@/server/fortune-calendar/year-content";
+
+import { GROUP_AXIS_READINGS, GROUP_AXIS_TIPS, groupAxisContent, groupWorkTip } from "../group-deep-content";
+import type { GroupPartyInput } from "../group-deep-content";
 
 /**
  * 그룹 상세 본문의 축별 풀이·요령 사전이 비지 않았고 사용자 노출 문구 규약(docs/conventions.md 7번 섹션)을 지키는지 본다.
@@ -68,5 +72,91 @@ describe("그룹 상세 축별 사전", () => {
     expect(hitsOf(ALL_TEXTS, ADVICE_WORDS)).toEqual([]);
     expect(ALL_TEXTS.filter((text) => ABSTRACT_SUBJECT.test(text))).toEqual([]);
     expect(ALL_TEXTS.filter((text) => COMMA_AFTER_ENDING.test(text))).toEqual([]);
+  });
+});
+
+// 축 값(0~100)을 소축 원값(-2~+2)으로 돌려 네 축이 그 값이 되는 입력을 만든다. 축마다 묶인 두 소축에 같은 값을 넣는다.
+const SUB_AXES_OF = { pace: ["A2", "D4"], structure: ["A3", "D2"], communication: ["A4", "C2"], decision: ["A1", "B3"] } as const;
+
+function partyWith(values: Record<(typeof AXIS_IDS)[number], number>, dayMaster: Stem): GroupPartyInput {
+  const subAxes: Record<string, number> = {};
+  for (const id of AXIS_IDS) {
+    for (const subAxis of SUB_AXES_OF[id]) subAxes[subAxis] = values[id] / 25 - 2;
+  }
+  return { person: { birth: { year: 1990, month: 5, day: 17 }, dayMaster }, subAxes };
+}
+
+const FLAT = { pace: 50, structure: 50, communication: 50, decision: 50 };
+const peerOf = (party: GroupPartyInput) => ({ ...party, memberNo: 3 });
+
+describe("groupAxisContent", () => {
+  it("groupAxisContent 는 네 축의 이름·점수·풀이를 WORK_AXES 순서로 낸다", () => {
+    const viewer = partyWith({ pace: 20, structure: 50, communication: 80, decision: 40 }, 1);
+    const peer = partyWith({ pace: 20, structure: 70, communication: 10, decision: 90 }, 6);
+
+    const content = groupAxisContent(viewer, peerOf(peer));
+
+    expect(content.memberNo).toBe(3);
+    expect(content.axes).toEqual([
+      { id: "pace", label: "일의 속도", score: 100, reading: GROUP_AXIS_READINGS.pace[0] },
+      { id: "structure", label: "계획과 즉흥", score: 80, reading: GROUP_AXIS_READINGS.structure[5] },
+      { id: "communication", label: "말하는 방식", score: 30, reading: GROUP_AXIS_READINGS.communication[6] },
+      { id: "decision", label: "정하는 방식", score: 50, reading: GROUP_AXIS_READINGS.decision[5] },
+    ]);
+  });
+
+  it("groupAxisContent 는 해 인자 없이 같은 값을 낸다", () => {
+    const viewer = partyWith(FLAT, 1);
+    const peer = peerOf(partyWith({ ...FLAT, pace: 90 }, 6));
+
+    expect(groupAxisContent.length).toBe(2);
+    expect(groupAxisContent(viewer, peer)).toEqual(groupAxisContent(viewer, peer));
+  });
+
+  it("경계값 39·40·59·60 에서 풀이 칸이 갈린다", () => {
+    const low = 20;
+    const viewerCells = [39, 40, 59, 60].map((value) => {
+      const content = groupAxisContent(partyWith({ ...FLAT, pace: value }, 1), peerOf(partyWith({ ...FLAT, pace: low }, 6)));
+      return GROUP_AXIS_READINGS.pace.indexOf(content.axes[0]?.reading ?? "");
+    });
+    const peerCells = [39, 40, 59, 60].map((value) => {
+      const content = groupAxisContent(partyWith({ ...FLAT, pace: low }, 1), peerOf(partyWith({ ...FLAT, pace: value }, 6)));
+      return GROUP_AXIS_READINGS.pace.indexOf(content.axes[0]?.reading ?? "");
+    });
+
+    // 보는 사람이 칸 번호에 3 을 곱하고 동료는 그대로 더한다.
+    expect(viewerCells).toEqual([0, 3, 3, 6]);
+    expect(peerCells).toEqual([0, 1, 1, 2]);
+  });
+});
+
+describe("groupWorkTip", () => {
+  it("groupWorkTip 은 가장 낮은 축의 요령 문장 뒤에 workTipYearLine 을 붙인다", () => {
+    const viewer = partyWith({ ...FLAT, decision: 10 }, 1);
+    const peer = peerOf(partyWith({ ...FLAT, decision: 90 }, 6));
+
+    const tip = groupWorkTip(viewer, peer, 2027);
+
+    expect(tip.memberNo).toBe(3);
+    expect(tip.workTip).toBe(`${GROUP_AXIS_TIPS.decision} ${workTipYearLine(viewer.person, peer.person, 2027)}`);
+  });
+
+  it("점수가 같으면 앞선 축의 요령을 고른다", () => {
+    // 속도와 계획 두 축이 모두 60점이고 나머지는 100점이다.
+    const viewer = partyWith({ ...FLAT, pace: 10, structure: 10 }, 1);
+    const peer = peerOf(partyWith({ ...FLAT, pace: 70, structure: 70 }, 6));
+
+    expect(groupWorkTip(viewer, peer, 2027).workTip.startsWith(GROUP_AXIS_TIPS.pace)).toBe(true);
+  });
+
+  it("groupWorkTip 의 앞부분은 해가 달라도 같고 끝만 해 값이다", () => {
+    const viewer = partyWith({ ...FLAT, communication: 10 }, 1);
+    const peer = peerOf(partyWith({ ...FLAT, communication: 90 }, 6));
+
+    for (const year of [2027, 2028]) {
+      const tip = groupWorkTip(viewer, peer, year).workTip;
+      expect(tip.startsWith(`${GROUP_AXIS_TIPS.communication} `)).toBe(true);
+      expect(tip.endsWith(workTipYearLine(viewer.person, peer.person, year))).toBe(true);
+    }
   });
 });

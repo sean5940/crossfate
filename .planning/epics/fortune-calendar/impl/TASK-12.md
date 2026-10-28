@@ -84,7 +84,7 @@ batch 1 은 판정 로직이 없고 사전 완전성만 테스트로 지킨다. 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
 | 1 | V2 중 풀이 사전 아홉 문장 항목 충족 · unit apps/web/server/groups/__tests__/group-deep-content.test.ts (나머지 V2·V1·V3·V4 는 batch 3 몫. 래퍼 GATE_VERIFY_RESULT=green) | skip: export 상수 두 개 신설뿐이고 기존 심볼 변경이 없다 | 안 돌림: 판정 로직이 없는 사전 완전성 테스트라 되돌릴 판정이 없다. 첫 회차에서 `편인데` 가 금지어 `편인` 에 걸려 빨개졌고 문장을 고쳐 green | 테스트: group-deep-content.test.ts ← V2 — 케이스 5개 / 경계값 0·단위 변환 0·판정 순서 0·null 빈값 0·화면 동작 0 (사전 완전성·금지어 검사라 다섯 종류 밖. batch 1 은 판정이 없고 사전 완전성만 지킨다는 impl 문서 3절 판단을 따름)<br>테스트 이름: 제목 5개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 5개 = 케이스 5개, 모두 V2 대응<br>주석 문체: 직역·의인화·자리 0건 |
-| 2 | | | | |
+| 2 | V1·V3·V4 는 batch 3 몫. V2 는 batch 3 단위 테스트 몫이고 이번 batch 는 풀이 칸 나눔·가장 낮은 축 판정만 unit apps/web/server/groups/__tests__/group-deep-content.test.ts 로 확인. 래퍼 GATE_VERIFY_RESULT=green (install·test·typecheck·lint·build 5개) | skip: 기존 export 스텁의 시그니처를 바꾸지 않고 몸체만 채움. caller 는 impl 문서 5절대로 직접 확인 | 돌림: 칸 경계 `<` 를 `<=` 로, 최저 축 `<` 를 `<=` 로 바꾸니 테스트 3건이 빨개졌고(`경계값 39·40·59·60 에서 풀이 칸이 갈린다` 포함, `점수가 같으면 앞선 축의 요령을 고른다`) 되돌려 green | 테스트: group-deep-content.test.ts ← V2 — 케이스 6개 / 경계값 1·단위 변환 0·판정 순서 2·null 빈값 0·화면 동작 0 (나머지 3개는 축 이름·점수·풀이 조립과 해 인자 없음, 요령 이음 확인이라 다섯 종류 밖)<br>테스트 이름: 제목 6개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 6개 = 케이스 6개, 모두 V·결함 종류 대응<br>주석 문체: 직역·의인화·자리 0건 |
 | 3 | | | | |
 
 ## N. Notes

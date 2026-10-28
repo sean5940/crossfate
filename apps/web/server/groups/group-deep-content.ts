@@ -7,7 +7,10 @@
 
 import type { FortunePerson, PersonSource, SubAxisValues } from "@/server/fortune-calendar/person-source";
 
+import { workTipYearLine } from "@/server/fortune-calendar/year-content";
+
 import type { GroupStore } from "./group-store";
+import { workAxisScores } from "./work-axes";
 import type { WorkAxisId } from "./work-axes";
 
 export const GROUP_DEEP_SECTION_TITLES = ["축별 점수", "축별 풀이", "같이 일하는 요령"] as const;
@@ -110,18 +113,36 @@ export interface GroupPartyInput {
   subAxes: SubAxisValues;
 }
 
-/** 해 인자가 없다 (REQ-fortune-calendar-064). */
-export function groupAxisContent(_viewer: GroupPartyInput, peer: GroupPartyInput & { memberNo: number }): GroupAxisMember {
-  return { memberNo: peer.memberNo, axes: [] };
+/** 축 값을 세 칸으로 나눈다. 0=40 미만, 1=40~59, 2=60 이상. */
+function valueBand(value: number): number {
+  if (value < 40) return 0;
+  return value < 60 ? 1 : 2;
 }
 
-/** 가장 낮은 축의 요령 문장 뒤에 `workTipYearLine` 을 붙인다. */
+/** 해 인자가 없다 (REQ-fortune-calendar-064). */
+export function groupAxisContent(viewer: GroupPartyInput, peer: GroupPartyInput & { memberNo: number }): GroupAxisMember {
+  const axes = workAxisScores(viewer.subAxes, peer.subAxes).map((item) => ({
+    id: item.id,
+    label: item.label,
+    score: item.score,
+    reading: GROUP_AXIS_READINGS[item.id][valueBand(item.viewerValue) * 3 + valueBand(item.peerValue)] ?? "",
+  }));
+  return { memberNo: peer.memberNo, axes };
+}
+
+/** 가장 낮은 축의 요령 문장 뒤에 `workTipYearLine` 을 붙인다. 점수가 같으면 `WORK_AXES` 순서가 앞선 축이다. */
 export function groupWorkTip(
-  _viewer: GroupPartyInput,
+  viewer: GroupPartyInput,
   peer: GroupPartyInput & { memberNo: number },
-  _year: number,
+  year: number,
 ): GroupTipMember {
-  return { memberNo: peer.memberNo, workTip: "" };
+  const scores = workAxisScores(viewer.subAxes, peer.subAxes);
+  let lowest = scores[0];
+  for (const item of scores) {
+    if (lowest === undefined || item.score < lowest.score) lowest = item;
+  }
+  const axisTip = lowest === undefined ? "" : GROUP_AXIS_TIPS[lowest.id];
+  return { memberNo: peer.memberNo, workTip: `${axisTip} ${workTipYearLine(viewer.person, peer.person, year)}` };
 }
 
 /** 지금 동료의 축 부분만 만든다. `group-deep-view.ts` 만 부른다. */
