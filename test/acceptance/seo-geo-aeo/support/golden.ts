@@ -19,10 +19,10 @@ export function goldenPath(relative: string): string {
   return resolve(GOLDEN_ROOT, relative);
 }
 
-/** 주소 경로로 골든 파일 이름을 결정적으로 만든다. `/type/a` 는 `type__a` 가 된다. */
+/** 주소 경로로 골든 파일 이름을 결정적으로 만든다. `/type/a` 는 `type-a` 가 된다(`<종류>-<slug>`). */
 export function pageName(pathname: string): string {
   const parts = pathname.split("/").filter((s) => s !== "");
-  return parts.length === 0 ? "home" : parts.join("__");
+  return parts.length === 0 ? "home" : parts.join("-");
 }
 
 /**
