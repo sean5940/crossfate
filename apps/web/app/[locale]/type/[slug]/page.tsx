@@ -9,17 +9,11 @@ import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { pageContext, pageLocale } from "@/i18n/server";
 import { hasTypeArt } from "@/lib/typeArt";
+import { fromSlug, toSlug } from "@/lib/typeSlug";
+import { alternatesMetadata } from "@/server/seo/alternates";
+import { findPublicPage } from "@/server/seo/public-pages";
 
 type Params = { params: Promise<{ locale: string; slug: string }> };
-
-/** 이름을 주소에 넣을 수 있는 형태로 바꾼다. */
-function toSlug(name: string): string {
-  return encodeURIComponent(name.replace(/\s+/g, "-"));
-}
-
-function fromSlug(slug: string): string {
-  return decodeURIComponent(slug).replace(/-/g, " ");
-}
 
 /** 이름으로 축 조합을 되찾는다. 주소에는 그 언어의 유형 이름이 들어간다. */
 function findByName(name: string, locale: Locale) {
@@ -46,12 +40,14 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const found = findByName(fromSlug((await params).slug), locale);
   if (!found) return { title: ui.typePage.notFoundTitle };
 
+  const page = findPublicPage(`type:${found.key}`);
   return {
     title: fmt(ui.typePage.metaTitle, { name: found.type.name }),
     description: fmt(ui.typePage.metaDescription, {
       name: found.type.name,
       blurb: found.type.blurb,
     }),
+    alternates: page ? alternatesMetadata(page, locale) : undefined,
   };
 }
 

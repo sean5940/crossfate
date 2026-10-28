@@ -7,6 +7,8 @@ import { fmt } from "@/i18n/format";
 import { getMessages } from "@/i18n/messages";
 import { pageContext } from "@/i18n/server";
 import { compareGuides, compareNames, findCompare } from "@/lib/compareGuide";
+import { alternatesMetadata } from "@/server/seo/alternates";
+import { findPublicPage } from "@/server/seo/public-pages";
 
 type Params = { params: Promise<{ locale: string; slug: string }> };
 
@@ -21,6 +23,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   if (!guide) return { title: ui.meta.notFoundTitle };
 
   const { left, right } = compareNames(locale, guide);
+  const page = findPublicPage(`compare:${guide.slug}`);
   // 한국어 틀은 "태국 점성술와", "수비학가"가 나오지 않게 받침을 보고 조사를 고른다.
   return {
     title: fmt(ui.comparePage.metaTitle, { left, right }),
@@ -29,6 +32,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       right,
       tagline: guide.tagline,
     }),
+    alternates: page ? alternatesMetadata(page, locale) : undefined,
   };
 }
 
