@@ -116,18 +116,27 @@ export const LEGAL_PATHS: Record<string, readonly string[]> = {
   en: [],
 };
 
-// 출처: apps/web/lib/systemGuide.ts
-export const SYSTEM_PATHS = ["/system/saju", "/system/thai", "/system/western", "/system/numerology"] as const;
+/** 지원 언어 9개. 구현의 목록을 읽지 않고 리터럴로 둔다. */
+export const SUPPORTED_LOCALES_LIT: readonly string[] = ["ko", "en", ...OFF_LOCALES];
 
-// 출처: apps/web/i18n/ko/compares.json 의 slug
-export const COMPARE_PATHS = [
-  "/compare/saju-vs-thai",
-  "/compare/saju-vs-western",
-  "/compare/thai-vs-western",
-  "/compare/saju-vs-numerology",
-  "/compare/thai-vs-numerology",
-  "/compare/western-vs-numerology",
-] as const;
+// 출처: apps/web/lib/systemGuide.ts 의 SYSTEM_SLUGS. 같은지는 env 테스트가 본다.
+export const SYSTEM_SLUGS: readonly string[] = ["saju", "thai", "western", "numerology"];
+
+// 출처: apps/web/i18n/ko/compares.json 의 slug. 같은지는 env 테스트가 본다.
+export const COMPARE_SLUGS: readonly string[] = [
+  "saju-vs-thai",
+  "saju-vs-western",
+  "thai-vs-western",
+  "saju-vs-numerology",
+  "thai-vs-numerology",
+  "western-vs-numerology",
+];
+
+export const N_SYS = SYSTEM_SLUGS.length;
+export const N_CMP = COMPARE_SLUGS.length;
+
+export const SYSTEM_PATHS: readonly string[] = SYSTEM_SLUGS.map((slug) => `/system/${slug}`);
+export const COMPARE_PATHS: readonly string[] = COMPARE_SLUGS.map((slug) => `/compare/${slug}`);
 
 // 출처: apps/web/i18n/en/ui.json 에서 확인한 페이지 제목 키만 둔다.
 export const EN_HEADING_KEYS = ["home.title", "systemPage.title", "comparePage.titlePair", "comparePage.titleQuestion"] as const;

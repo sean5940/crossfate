@@ -5,11 +5,16 @@
 import { getGuideArticles } from "../../../../apps/web/server/guides/guide-source";
 import type { GuideArticle } from "../../../../apps/web/server/guides/guide-types";
 
-import { COMPARE_PATHS, LEGAL_PATHS, PROD_ORIGIN, SYSTEM_PATHS, TYPE_SLUGS } from "./constants";
+import { COMPARE_SLUGS, LEGAL_PATHS, N_CMP, N_SYS, PROD_ORIGIN, SYSTEM_SLUGS, TYPE_SLUGS } from "./constants";
+import { pp } from "./paths";
 
-export function pp(l: string, rest: string): string {
-  if (l === "ko") return rest === "" ? "/" : rest;
-  return `/${l}${rest}`;
+export { pp };
+
+/** 언어 l 의 공개 페이지 수다. 글 출처의 그 언어 글 수만 구현에서 읽는다. */
+export function expectedCount(l: string, articles: readonly GuideArticle[] = getGuideArticles()): number {
+  const base = 1 + N_SYS + N_CMP + 32 + (LEGAL_PATHS[l] ?? []).length;
+  if (l !== "ko" && l !== "en") return base;
+  return base + 1 + articles.filter((a) => a.lang === l).length;
 }
 
 /** 글 출처만 구현에서 읽는다. 기대 주소는 여기서 계산한다. */
@@ -20,8 +25,8 @@ export function expectedPublicUrls(
   const urls: string[] = [];
   for (const l of locales) {
     const paths: string[] = [pp(l, "")];
-    for (const p of SYSTEM_PATHS) paths.push(pp(l, p));
-    for (const p of COMPARE_PATHS) paths.push(pp(l, p));
+    for (const slug of SYSTEM_SLUGS) paths.push(pp(l, `/system/${slug}`));
+    for (const slug of COMPARE_SLUGS) paths.push(pp(l, `/compare/${slug}`));
     const slugs = l === "ko" || l === "en" ? TYPE_SLUGS[l] : [];
     for (const slug of slugs) paths.push(pp(l, `/type/${slug}`));
     for (const p of LEGAL_PATHS[l] ?? []) paths.push(pp(l, p));

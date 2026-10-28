@@ -10,10 +10,12 @@ import { isAbsolute } from "node:path";
 import { JSDOM } from "jsdom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { COMPARE_PATHS, OFF_LOCALES, OFF_LOCALES_JA, OTHER_ORIGIN, PROD_ORIGIN, ROBOTS_UAS, SYSTEM_PATHS, TYPE_NAMES, TYPE_SLUGS } from "./support/constants";
+import { COMPARE_PATHS, COMPARE_SLUGS, LEGAL_PATHS, N_CMP, N_SYS, OFF_LOCALES, OFF_LOCALES_JA, OTHER_ORIGIN, PROD_ORIGIN, ROBOTS_UAS, SYSTEM_PATHS, SYSTEM_SLUGS, TYPE_NAMES, TYPE_SLUGS } from "./support/constants";
 import { collectJsonLd } from "./support/json-ld";
 import { HOME_MODULE, REST_MODULE, TYPE_MODULE, htmlLangOf, pageCall, renderLocaleLayout, renderUrl } from "./support/page-call";
-import { expectedPublicUrls, pp } from "./support/public-urls";
+import { pathOf, privateLike, restOf, underPath } from "./support/paths";
+import { expectedCount, expectedPublicUrls, pp } from "./support/public-urls";
+import { attempt } from "./support/tc-helpers";
 import { resetRequestHost, setRequestHost } from "./support/request-host";
 import { robotsAllows, robotsSitemaps } from "./support/robots";
 import { resolveSitemap, robotsText, sitemapXml } from "./support/serialize";
@@ -82,6 +84,15 @@ describe("env: 공개 경로 도우미", () => {
     expect(withoutGuides(expectedPublicUrls(["en"], []))).toHaveLength(43);
   });
 
+  it("env: 언어별 기대 주소 수는 expectedCount 와 같고 글 출처 대역의 글 수만큼 늘어난다", () => {
+    for (const l of ["ko", "en"]) {
+      expect(expectedPublicUrls([l]), l).toHaveLength(expectedCount(l));
+    }
+    expect(expectedCount("ko")).toBe(1 + N_SYS + N_CMP + 32 + LEGAL_PATHS.ko!.length + 1 + 2);
+    expect(expectedCount("en")).toBe(1 + N_SYS + N_CMP + 32 + 0 + 1 + 2);
+    expect(expectedCount("ja")).toBe(1 + N_SYS + N_CMP + 32);
+  });
+
   it("env: 해설 글 목록과 그 언어 글만 기대 주소에 더해진다", () => {
     const article = (slug: string, lang: "ko" | "en") => ({
       slug,
@@ -105,6 +116,53 @@ describe("env: 공개 경로 도우미", () => {
     const urls = expectedPublicUrls(["ja"], []);
     expect(urls).toHaveLength(1 + 4 + 6);
     expect(urls).toContain(`${PROD_ORIGIN}/ja`);
+  });
+});
+
+describe("env: slug 목록", () => {
+  it("env: publicPageSlugs 는 유형(ko)·체계·비교 목록과 차례까지 같고 유형은 32개다", async () => {
+    const mod = await attempt(() => import("@/server/seo/public-pages"));
+    expect(mod.ok, "public-pages 불러오기").toBe(true);
+    if (!mod.ok) return;
+
+    expect(mod.value.publicPageSlugs("type")).toEqual(TYPE_SLUGS.ko);
+    expect(mod.value.publicPageSlugs("system")).toEqual(SYSTEM_SLUGS);
+    expect(mod.value.publicPageSlugs("compare")).toEqual(COMPARE_SLUGS);
+    expect(TYPE_SLUGS.ko).toHaveLength(32);
+    expect(N_SYS).toBeGreaterThan(0);
+    expect(N_CMP).toBeGreaterThan(0);
+  });
+
+  it("env: SYSTEM_SLUGS 는 lib/systemGuide 의 목록과 같고 COMPARE_SLUGS 는 한국어 비교 메시지의 slug 와 같다", async () => {
+    const guide = await import("@/lib/systemGuide");
+    const messages = await import("@/i18n/messages");
+
+    expect([...guide.SYSTEM_SLUGS]).toEqual(SYSTEM_SLUGS);
+    expect(messages.getMessages("ko").compares.map((c) => c.slug)).toEqual(COMPARE_SLUGS);
+  });
+});
+
+describe("env: 경로 비교 도우미", () => {
+  it("env: pathOf 는 호스트와 쿼리를 떼고 끝 슬래시 하나만 뗀다", () => {
+    expect(pathOf(`${PROD_ORIGIN}/en/guides/`)).toBe("/en/guides");
+    expect(pathOf("/en/guides?x=1")).toBe("/en/guides");
+    expect(pathOf(`${PROD_ORIGIN}/`)).toBe("/");
+  });
+
+  it("env: underPath 는 같은 경로이거나 base 뒤 슬래시로 이어질 때만 참이다", () => {
+    expect(underPath("/result", "/result")).toBe(true);
+    expect(underPath("/result/x", "/result")).toBe(true);
+    expect(underPath("/results", "/result")).toBe(false);
+  });
+
+  it("env: restOf 는 ko 가 아닌 지원 언어 조각만 떼고 privateLike 는 그 나머지의 첫 조각으로 가른다", () => {
+    expect(restOf("/en/result/x")).toBe("/result/x");
+    expect(restOf("/en")).toBe("/");
+    expect(restOf("/ko/result/x")).toBe("/ko/result/x");
+    expect(privateLike("/en/result/x")).toBe(true);
+    expect(privateLike("/match/x")).toBe(true);
+    expect(privateLike("/en/guides/result-x")).toBe(false);
+    expect(privateLike("/ko/result/x")).toBe(false);
   });
 });
 
