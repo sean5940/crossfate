@@ -3,6 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 
 import { NoticeBanner } from "@/components/NoticeBanner";
+import { GuideIndexLink } from "@/components/guides/GuideIndexLink";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
@@ -10,7 +11,10 @@ import { pageContext } from "@/i18n/server";
 import { getFaq } from "@/lib/faq";
 import { termsNotice } from "@/lib/legal";
 import { systemGuides } from "@/lib/systemGuide";
+import { guideIndexLinkLang } from "@/server/guides/guide-routing";
+import { getGuideArticles } from "@/server/guides/guide-source";
 import { alternatesMetadata } from "@/server/seo/alternates";
+import { isIndexingReleased } from "@/server/seo/release";
 import { homeDescription } from "@/server/seo/page-seo";
 import { homeJsonLdBlocks } from "@/server/seo/page-json-ld";
 import { findPublicPage } from "@/server/seo/public-pages";
@@ -45,6 +49,9 @@ export default async function Home({ params }: Params) {
   const notice = termsNotice(locale, new Date());
   const t = ui.home;
   const href = (path: string) => localePath(locale, path);
+
+  // 해설 글 목록 링크는 표지가 켜지고 그 언어 글이 있을 때만 낸다.
+  const guideLinkLang = isIndexingReleased() ? guideIndexLinkLang(locale, getGuideArticles()) : null;
 
   /**
    * 체계 소개는 해설 페이지와 같은 곳에서 가져온다. 두 벌로 두면 한쪽만
@@ -111,6 +118,8 @@ export default async function Home({ params }: Params) {
         {t.cta}
       </Link>
       <p className="mt-3 text-center text-xs text-[var(--color-muted)]">{t.ctaNote}</p>
+
+      {guideLinkLang && <GuideIndexLink lang={guideLinkLang} />}
 
       <section className="mt-16">
         <h2 className="font-display text-2xl font-bold">{t.whyTitle}</h2>
