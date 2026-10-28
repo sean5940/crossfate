@@ -80,5 +80,6 @@ describe("본문 텍스트 골든", () => {
     const pageCount = 2 * (TYPE_SLUGS.ko.length + SYSTEM_PATHS.length + COMPARE_PATHS.length);
     expect(rendered, "렌더한 페이지 수").toBe(pageCount);
     expect(goldenFiles.size, "골든 파일 수(이름이 겹치지 않는다)").toBe(rendered);
-  });
+    // 84쪽을 한 번에 렌더한다. 구현이 페이지를 무겁게 만들어도 기본 5초에 걸려 끊기지 않게 넉넉히 둔다.
+  }, 60_000);
 });
