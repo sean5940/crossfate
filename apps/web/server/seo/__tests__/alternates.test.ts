@@ -71,6 +71,10 @@ describe("표지에 따른 alternates 메타", () => {
     expect(alternatesMetadata(PAIR, "ko")).toEqual({});
   });
 
+  it("표지가 켜져 있어도 등록표에 없는 언어판이면 던지지 않고 빈 객체를 낸다", () => {
+    expect(alternatesMetadata(PAIR, "ja")).toEqual({});
+  });
+
   it("표지가 켜져 있는데 운영 주소가 없으면 SiteOriginError 를 던진다", () => {
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", "");
     expect(() => alternatesMetadata(PAIR, "ko")).toThrow(SiteOriginError);
