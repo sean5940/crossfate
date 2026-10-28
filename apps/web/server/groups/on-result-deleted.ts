@@ -6,9 +6,10 @@
  * "볼 때 거른다" 규칙에 기댄다.
  */
 
-import type { GroupStore } from "./group-store";
+import { getGroupStore, type GroupStore } from "./group-store";
 
 /** 기존 결과 지우기 경로가 결과를 지운 뒤 부른다. 몸체는 `removeResultEverywhere` 다. */
-export async function onResultDeleted(_resultId: string, _deps?: { groups: GroupStore }): Promise<void> {
-  return undefined;
+export async function onResultDeleted(resultId: string, deps?: { groups: GroupStore }): Promise<void> {
+  const groups = deps?.groups ?? getGroupStore();
+  await groups.removeResultEverywhere(resultId);
 }
