@@ -2,7 +2,7 @@
  * 운영 기록 픽스처다. 정의는 테스트 계획 1절의 `RECORDS_OK` 를 따른다(날짜는 KST, 2026-10-12 가 월요일).
  *
  * 주 시작일은 구현의 `baselineWeeks`·`afterWeeks` 로 계산하지 않고 리터럴로 둔다.
- * 지표 여섯 쌍은 ADR-0011 6절의 `MetricId`·`Instrument` 이름으로 짝지었고 짝과 차례는 추정이다.
+ * 지표 여섯 쌍의 짝과 차례는 PRD AC-seo-geo-aeo-026 문장과 ADR-0011 6절 `METRIC_ROWS` 주석(AC-026 순서)을 따른다.
  * 칸 이름은 `server/seo-ops/records.ts` 의 `SeoRecords` 를 따른다. 타입은 `import type` 으로만 가져온다.
  */
 
@@ -16,7 +16,7 @@ export const AFTER_WEEKS = ["2027-02-08", "2027-02-15", "2027-02-22", "2027-03-0
 export const PHASE_BASELINE = "baseline";
 export const PHASE_AFTER = "after";
 
-/** 지표 여섯 쌍이다. 짝과 차례는 AC-026 원문을 못 받아 추정했다. */
+/** 지표 여섯 쌍이다. AC-026 문장 순서: 색인 페이지 수(서치 콘솔·서치어드바이저), 인용 질문 수(AI 인용 측정), 주간 검색 클릭 수(서치 콘솔·서치어드바이저), 주간 검색 유입 방문 수(Cloudflare 방문 통계). */
 export const METRIC_PAIRS = [
   { metric: "indexed_pages", instrument: "google_search_console" },
   { metric: "indexed_pages", instrument: "naver_search_advisor" },
@@ -157,17 +157,20 @@ export const RECORDS_OK: SeoRecords = {
   englishJudgment: { afterAverage: 1, judgment: "성공", judgedOn: "2027-03-09", note: "" },
 };
 
-/** 배포 B 이전에 쌓인 기록이다. 검색어 조사, 배포 A, 사이트맵 제출 전 도구 확인, 기준 네 주와 그 평균만 있다. */
+/**
+ * 원문 1절: RECORDS_OK 에서 배포 뒤 주별 값·주 평균·AI 인용·이어짐·판정·영어 유입·영어 판정을 뺀 것이다.
+ * 배포(A·B)·도구·검색어 조사·기준 네 주(주별 값·주 평균·AI 인용)는 RECORDS_OK 그대로 둔다.
+ */
 export const RECORDS_BASELINE: SeoRecords = {
   queries,
-  deploys: [deploys[0] as DeployRow],
-  tools: tools.map((row) => ({ ...row, sitemapStatus: "", submittedOn: "" })),
+  deploys,
+  tools,
   edge: [],
   crawler: [],
   robotsMatch: null,
   weekly: weekly.filter((row) => row.phase === PHASE_BASELINE),
   averages: averages.filter((row) => row.phase === PHASE_BASELINE),
-  citations: [],
+  citations: citations.filter((row) => row.phase === PHASE_BASELINE),
   funnel: [],
   judgments: [],
   englishChecks: [],

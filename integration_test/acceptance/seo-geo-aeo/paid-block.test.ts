@@ -74,11 +74,11 @@ describe("영어 결제 막기", () => {
     expect(koRun.ok, `locale ko 결제 시작 호출 ${koRun.ok ? "" : errorText(koRun.error)}`).toBe(true);
     if (!koRun.ok) return;
     const koResult = koRun.value.result as Closed;
-    const koMoved = koRun.value.purchasesCreated >= 1 || koRun.value.providerCalls >= 1 || "checkout" in koResult;
+    const koMoved = koRun.value.purchasesCreated >= 1 || "checkout" in koResult;
     const stubProbes: string[] = [];
     if (entry.value.PAID_ENTRY_SITES.length === 0) stubProbes.push("PAID_ENTRY_SITES 길이 0 (스텁 [], 1 이상 기대)");
     if (!koMoved) {
-      stubProbes.push(`ko 결제 시작 관측: purchasesCreated ${koRun.value.purchasesCreated}, providerCalls ${koRun.value.providerCalls}, checkout 없음 (스텁 0, 구매 기록이 늘거나 checkout 이 있어야 함)`);
+      stubProbes.push(`ko 결제 시작 관측: purchasesCreated ${koRun.value.purchasesCreated}, checkout 없음 (스텁 0, 구매 기록이 1 이상이거나 반환에 checkout 이 있어야 함)`);
     }
     expect(stubProbes, "결제 진입점 목록과 한국어 결제 시작이 스텁 값을 낸다").toEqual([]);
     expect(koResult.error, "locale ko 반환이 paid_locale_closed 아님").not.toBe("paid_locale_closed");
@@ -157,8 +157,14 @@ describe("유료 결제 판정", () => {
     }
     if (!gate.ok || !entry.ok) return;
 
-    // 결제 주소 판정은 표본 전부가 참이고 결제 화면이 아닌 주소는 거짓이다. CHECKOUT_LINK_PATTERNS 가 빈 배열이면 표본이 모두 거짓으로 나온다.
-    const notJudged = CHECKOUT_HREF_SAMPLES.filter((href) => !entry.value.isCheckoutHref(href));
+    // 진입점 선택자 목록을 맨 앞에서 본다. 결제 링크 표본이 비면 아래 결제 주소 단언이 비어 스텁에서도 통과하므로 첫 실패가 PAID_ENTRY_SITES 스텁 값에서 나오게 한다.
+    const sites = entry.value.PAID_ENTRY_SITES;
+    expect(sites.length, "구매 진입점 선택자 목록 PAID_ENTRY_SITES 길이(스텁이면 0)").toBeGreaterThan(0);
+    expect(sites.some((s) => s.page === "result"), "result 진입점").toBe(true);
+    expect(sites.some((s) => s.page === "match"), "match 진입점").toBe(true);
+
+    // 결제 주소 판정은 표본과 그 표본에 운영 주소를 붙인 절대 주소 전부가 참이고 결제 화면이 아닌 주소는 거짓이다. 표본이 없으면 앞 단언은 비어 있다.
+    const notJudged = [...CHECKOUT_HREF_SAMPLES, ...CHECKOUT_HREF_SAMPLES.map((href) => PROD_ORIGIN + href)].filter((href) => !entry.value.isCheckoutHref(href));
     expect(notJudged, `결제 주소로 판정되지 않은 표본 (CHECKOUT_LINK_PATTERNS ${entry.value.CHECKOUT_LINK_PATTERNS.length}개)`).toEqual([]);
     const notCheckout = ["/type/x", "/en/result/x", "/en/guides/x", "/"];
     const wronglyJudged = notCheckout.filter((href) => entry.value.isCheckoutHref(href));
@@ -178,25 +184,27 @@ describe("유료 결제 판정", () => {
     }
     expect(gate.value.PAID_LOCALE_CLOSED, "PAID_LOCALE_CLOSED").toBe("paid_locale_closed");
 
-    const sites = entry.value.PAID_ENTRY_SITES;
-    expect(sites.length, "구매 진입점 선택자 목록").toBeGreaterThan(0);
-    expect(sites.some((s) => s.page === "result"), "result 진입점").toBe(true);
-    expect(sites.some((s) => s.page === "match"), "match 진입점").toBe(true);
     const unreadable = sites.filter((s) => countMatches(new JSDOM("<body></body>").window.document, s.selector) < 0).map((s) => s.selector);
     expect(unreadable, "querySelectorAll 이 던지는 선택자").toEqual([]);
 
-    // 선택자에 맞는 요소 하나(안에 결제 주소 a 하나) + 따로 둔 결제 주소 a 하나. 안의 a 는 요소와 겹쳐 한 번만 세어 2다.
+    // 조각: (1) 첫 선택자에 맞는 요소 하나, (2) 표본이 있으면 그 요소 안의 결제 주소 a 하나와 요소 밖의 결제 주소 a 하나, (3) 결제 주소가 아닌 a 하나.
+    // 손으로 센 기대값: 안의 a 는 요소와 겹쳐 한 번만 세고 (3)은 세지 않는다. 표본이 있으면 요소 + 밖의 a 로 2, 없으면 요소 하나로 1이다.
     const dom = new JSDOM("<body></body>");
     const doc = dom.window.document;
     expect(entry.value.countPaidEntryPoints(doc), "빈 문서의 진입점 수").toBe(0);
     const site = elementMatching(doc, sites[0]?.selector ?? "");
-    const inner = doc.createElement("a");
-    inner.setAttribute("href", CHECKOUT_HREF_SAMPLES[0] ?? "");
-    site.appendChild(inner);
-    const loose = doc.createElement("a");
-    loose.setAttribute("href", CHECKOUT_HREF_SAMPLES[1] ?? "");
-    doc.body.append(site, loose);
+    const notCheckoutLink = doc.createElement("a");
+    notCheckoutLink.setAttribute("href", "/type/x");
+    doc.body.append(site, notCheckoutLink);
+    if (CHECKOUT_HREF_SAMPLES.length > 0) {
+      const inner = doc.createElement("a");
+      inner.setAttribute("href", CHECKOUT_HREF_SAMPLES[0] ?? "");
+      site.appendChild(inner);
+      const loose = doc.createElement("a");
+      loose.setAttribute("href", CHECKOUT_HREF_SAMPLES[CHECKOUT_HREF_SAMPLES.length > 1 ? 1 : 0] ?? "");
+      doc.body.append(loose);
+    }
     expect(doc.body.querySelectorAll(sites[0]?.selector ?? "*").length, "조각이 첫 선택자에 맞음").toBeGreaterThanOrEqual(1);
-    expect(entry.value.countPaidEntryPoints(doc), "겹친 요소를 한 번만 센 진입점 수").toBe(2);
+    expect(entry.value.countPaidEntryPoints(doc), "겹친 요소를 한 번만 센 진입점 수").toBe(CHECKOUT_HREF_SAMPLES.length > 0 ? 2 : 1);
   });
 });
