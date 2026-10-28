@@ -43,6 +43,13 @@ export async function englishSmokeTargets(resultPath?: string): Promise<readonly
     else expectedHeading = publicPageHeading(page, "en");
     targets.push({ check: "page", path, expectedHeading });
   }
+  // 등록표는 색인 표지가 꺼지면 해설 글을 빼지만 이 확인은 표지를 켠 배포 뒤에 돈다. 그래서 영어 글 목록과 글을 글 출처에서 직접 더한다.
+  const { publicPath } = await import("../../i18n/public-path.ts");
+  const seen = new Set(targets.map((t) => t.path));
+  const guideTargets: SmokeTarget[] = [];
+  if (englishArticles.length > 0) guideTargets.push({ check: "page", path: publicPath("en", "/guides"), expectedHeading: "Guides" });
+  for (const a of englishArticles) guideTargets.push({ check: "page", path: publicPath("en", `/guides/${a.slug}`), expectedHeading: a.title });
+  for (const t of guideTargets) if (!seen.has(t.path)) targets.push(t);
   targets.push({ check: "paid_entry", path: "/en", expectedHeading: null });
   targets.push({ check: "paid_entry", path: birthInputPath("en"), expectedHeading: null });
   if (resultPath !== undefined) targets.push({ check: "paid_entry", path: resultPath, expectedHeading: null });
