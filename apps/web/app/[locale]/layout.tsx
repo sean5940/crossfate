@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { I18nProvider } from "@/i18n/client";
-import { ENABLED_LOCALES, LOCALE_SETTINGS, localePath } from "@/i18n/config";
+import { LOCALE_SETTINGS, enabledLocales, localePath } from "@/i18n/config";
 import { pickClientMessages } from "@/i18n/messages";
 import { pageContext } from "@/i18n/server";
 import { BUSINESS, CONTACT_EMAIL, businessFooterFields, businessReady, ftcBusinessLookupUrl, ftcLookupReady } from "@/lib/legal";
@@ -12,7 +12,7 @@ import "../globals.css";
 
 /** 켜진 언어마다 정적 페이지(해설·유형·약관)를 미리 만든다. */
 export function generateStaticParams() {
-  return ENABLED_LOCALES.map((locale) => ({ locale }));
+  return enabledLocales().map((locale) => ({ locale }));
 }
 
 /**
