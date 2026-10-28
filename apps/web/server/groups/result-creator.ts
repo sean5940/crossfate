@@ -1,6 +1,14 @@
 import "server-only";
 
 import type { BirthInput } from "@crossfate/engines";
+import { DEFAULT_LOCALE } from "@crossfate/narrate";
+
+import { isEnabledLocale } from "@/i18n/config";
+import { ownershipSetCookieValue } from "@/lib/ownership";
+import { checkAge, parseBirthFields } from "@/lib/parse";
+import { deleteReading, saveReading } from "@/lib/store";
+
+import { onResultDeleted } from "./on-result-deleted";
 
 /**
  * 기존 1:1 초대 결과 만들기에 붙이는 포트의 스텁이다 (ADR-0007 6절 `result-creator.ts`). TASK-11 이 채운다.
@@ -15,9 +23,32 @@ import type { BirthInput } from "@crossfate/engines";
 /** 기존 1:1 초대 입력 꼴이다. */
 export type JoinBirthInput = BirthInput;
 
-/** 한 사람 분만 받는다. 꼴이 틀리면 null 이다. */
-export function parseJoinInput(_form: FormData): JoinBirthInput | null {
-  return null;
+/**
+ * 한 사람 분만 받는다. 꼴이 틀리거나 만 14세 미만이면 null 이다.
+ * 칸 이름과 해석은 기존 결과 만들기 서버 액션과 같다. 닉네임과 둘째 사람 칸은 읽지 않는다.
+ */
+export function parseJoinInput(form: FormData): JoinBirthInput | null {
+  const field = (name: string) => String(form.get(name) ?? "");
+  const locale = field("locale");
+  const parsed = parseBirthFields({
+    date: field("date"),
+    time: field("time"),
+    unknownTime: form.get("unknownTime") === "on",
+    gender: field("gender"),
+    calendar: String(form.get("calendar") ?? "solar"),
+    leapMonth: form.get("leapMonth") === "on",
+    place: {
+      country: field("placeCountry"),
+      city: field("placeCity"),
+      name: field("placeName"),
+      lat: field("placeLat"),
+      lon: field("placeLon"),
+      tz: field("placeTz"),
+    },
+    locale: isEnabledLocale(locale) ? locale : DEFAULT_LOCALE,
+  });
+  if (!parsed.ok || checkAge(parsed.input.date)) return null;
+  return parsed.input;
 }
 
 export interface ResultCreator {
@@ -29,7 +60,19 @@ export interface ResultCreator {
 
 export function getResultCreator(): ResultCreator {
   return {
-    create: async (_input, _locale) => ({ resultId: "", setCookie: "" }),
-    remove: async (_resultId) => undefined,
+    create: async (input, _locale) => {
+      const reading = await saveReading(input);
+      // 결과마다 쿠키 이름이 달라서 이미 가진 다른 결과의 소유 쿠키는 덮이지 않는다.
+      return { resultId: reading.id, setCookie: (await ownershipSetCookieValue(reading.id)) ?? "" };
+    },
+    remove: async (resultId) => {
+      await deleteReading(resultId);
+      try {
+        await onResultDeleted(resultId);
+      } catch (error) {
+        // 보상이 끊기면 들어오기 실패 응답이 500 으로 바뀐다. 남은 멤버 행은 볼 때 거른다.
+        console.error("들어오기 보상 뒤 그룹 정리에 실패했다", error);
+      }
+    },
   };
 }

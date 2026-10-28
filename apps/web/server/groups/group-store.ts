@@ -5,9 +5,14 @@
  * 파일 저장소는 `<DATA_DIR>/store.json` 이다 (`lib/db/file.ts:77`). 그룹 표 네 개는 이관 0006 이 만든다.
  */
 
+import { d1Binding } from "@/lib/db";
+import { DATA_DIR } from "@/lib/db/file";
+
+import { createD1GroupStore } from "./d1-group-store";
+import { createFileGroupStore } from "./file-group-store";
 import type { GroupDeepMemberContent } from "./group-deep-content";
 
-export const GROUP_MAX_MEMBERS = 10;
+export { GROUP_MAX_MEMBERS } from "./group-limits";
 
 export const FORTUNE_CALENDAR_GROUP_TABLES = [
   "work_groups",
@@ -84,27 +89,8 @@ export interface GroupStore {
   listKeptPeers(purchaseId: string): Promise<KeptPeer[]>;
 }
 
-/**
- * `lib/db/index.ts` 의 `store()` 가 고른 구현 위에 얹는다. 구현 셋(d1·file·memory)은 다음 batch 가 만들어서
- * 이 스텁은 아직 어느 구현에도 잇지 않고 기본값만 돌려준다.
- */
+/** D1 바인딩이 있으면 D1 구현을 없으면 파일 구현을 낸다. `getPurchaseStore()` 와 같은 방식이고 구현 객체가 가벼워 캐시하지 않는다. */
 export function getGroupStore(): GroupStore {
-  return {
-    createGroup: async (input) => ({
-      group: { id: input.id, creatorResultId: input.creatorResultId, createdAt: input.now },
-      created: false,
-    }),
-    findGroup: async (_groupId) => null,
-    listMembers: async (_groupId) => [],
-    countMembers: async (_groupId) => 0,
-    findMemberByRequest: async (_groupId, _requestId) => null,
-    listGroupsOfResult: async (_resultId) => [],
-    addMember: async (_input) => ({ result: "no_group" }),
-    leaveGroup: async (_groupId, _resultId, _panels) => ({ removed: false, groupDeleted: false }),
-    deleteGroup: async (_groupId, _panels) => undefined,
-    removeResultEverywhere: async (_resultId) => ({ groupIds: [], deletedGroupIds: [] }),
-    findKeptPanel: async (_purchaseId) => null,
-    listKeptPanels: async (_viewerResultId) => [],
-    listKeptPeers: async (_purchaseId) => [],
-  };
+  const db = d1Binding();
+  return db ? createD1GroupStore(db) : createFileGroupStore(DATA_DIR);
 }
