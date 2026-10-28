@@ -2,6 +2,7 @@
 /**
  * 비공개 페이지(결과·궁합·초대) 골든 인수 테스트.
  * 골든은 이 에픽 전 코드로 `ko` 렌더한 HTML 이다. 만들 때는 명령에 `-u` 를 붙인다.
+ * 견주기 전에 FAQ 표지 속성 넷을 지운다. 이 에픽이 새로 다는 속성이라 그 밖의 차이만 골든과 견준다.
  */
 
 import { JSDOM } from "jsdom";
@@ -17,7 +18,7 @@ import {
   SEED_RESULT_ID,
   resetSeoStore,
 } from "../../../integration_test/acceptance/seo-geo-aeo/fixtures/private-pages";
-import { FIXED_NOW, goldenPath } from "./support/golden";
+import { FIXED_NOW, goldenPath, stripFaqAttrs } from "./support/golden";
 
 // 루트 node_modules 에는 next 와 server-only 가 없고 apps/web 에만 있다. 대체 키는 apps/web 쪽 실제 파일 경로다.
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
@@ -67,7 +68,7 @@ describe("비공개 페이지 골든", () => {
     }
 
     for (const { kind } of KINDS) {
-      await expect(htmls[kind], `${kind} 골든`).toMatchFileSnapshot(goldenPath(`private-${kind}.ko.html`));
+      await expect(stripFaqAttrs(htmls[kind] ?? ""), `${kind} 골든`).toMatchFileSnapshot(goldenPath(`private-${kind}.ko.html`));
     }
 
     const dom = new JSDOM(htmls.result ?? "");

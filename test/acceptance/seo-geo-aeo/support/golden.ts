@@ -25,6 +25,17 @@ export function pageName(pathname: string): string {
   return parts.length === 0 ? "home" : parts.join("__");
 }
 
+/**
+ * FAQ 표지 속성 이름 넷이다. 이 에픽이 FAQ 요소에 새로 다는 속성이라 에픽 전 코드의 골든에는 없다.
+ * 구현의 FAQ_DOM_ATTRS 를 읽지 않고 리터럴로 둔다(에픽 전 코드에는 그 모듈이 없다).
+ */
+const FAQ_ATTR_NAMES = ["data-faq-list", "data-faq-item", "data-faq-question", "data-faq-answer"] as const;
+
+/** HTML 에서 FAQ 표지 속성 넷(앞 공백 포함, 값은 빈 문자열)만 지운다. 다른 차이는 그대로 둔다. */
+export function stripFaqAttrs(html: string): string {
+  return FAQ_ATTR_NAMES.reduce((acc, name) => acc.replaceAll(` ${name}=""`, ""), html);
+}
+
 /** HTML 에서 script 를 모두 뺀 `body` 텍스트를 공백 하나로 다듬어 낸다. */
 export function bodyText(html: string): string {
   const dom = new JSDOM(html);
