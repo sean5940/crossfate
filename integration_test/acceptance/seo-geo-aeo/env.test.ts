@@ -4,6 +4,9 @@
  * 상수와 공개 주소 조립(pp·expectedPublicUrls), RFC 9309 robots 판정을 본다.
  */
 
+import { existsSync, readFileSync } from "node:fs";
+import { isAbsolute } from "node:path";
+
 import { JSDOM } from "jsdom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -18,6 +21,8 @@ import { GUIDE_FIXTURES, G_EN_ONLY, G_KO_ONLY, G_PAIR } from "./fixtures/guides"
 import { addDays, AFTER_WEEKS, BASELINE_WEEKS, METRIC_PAIRS, RECORDS_BASELINE, RECORDS_OK, firstCommitOf } from "./fixtures/records";
 import { SEED_INVITE_ID, SEED_MATCH_ID, SEED_PAID_RESULT_ID, SEED_RESULT_ID, recordPurchaseCalls, resetSeoStore, seoStoreModule } from "./fixtures/private-pages";
 import { countingPayment, paymentAdapterModule, recordedPurchases, resetPayment, storedPurchases } from "./fixtures/payment-stub";
+import copyFixtureConfig from "./fixtures/copy-fixture.config";
+import { COPY_FIXTURE_ARTICLES, withCopyFixtures } from "./fixtures/copy-fixture.articles";
 import { getGuideArticles } from "@/server/guides/guide-source";
 import { GUIDE_SLUG_PATTERN } from "@/server/guides/guide-types";
 
@@ -407,5 +412,61 @@ describe("env: 비공개 페이지 시드와 결제 대역", () => {
     expect(paymentAdapterModule.paymentAdapter().prepareCalls()).toBe(1);
     expect(recordPurchaseCalls()).toBe(1);
     expect(countingPayment().prepareCalls()).toBe(0);
+  });
+});
+
+describe("env: 문구 픽스처 설정", () => {
+  const setupFile = new URL("./fixtures/copy-fixture.setup.ts", import.meta.url);
+
+  it("env: 설정은 apps/web 을 root 로 두고 별칭 @ 를 같은 경로로 풀며 setup 파일이 실재한다", () => {
+    const root = copyFixtureConfig.root as string;
+    const setupFiles = copyFixtureConfig.test?.setupFiles as string[];
+
+    expect(isAbsolute(root)).toBe(true);
+    expect(root.endsWith("/apps/web")).toBe(true);
+    expect(existsSync(`${root}/server/guides`)).toBe(true);
+    expect((copyFixtureConfig.resolve?.alias as Record<string, string>)["@"]).toBe(root);
+    expect(setupFiles).toHaveLength(1);
+    expect(existsSync(setupFiles[0] as string)).toBe(true);
+    expect(setupFiles[0]).toBe(setupFile.pathname);
+  });
+
+  it("env: 설정은 문구 시험 파일 하나만 수집한다", () => {
+    expect(copyFixtureConfig.test?.include).toEqual(["server/guides/__tests__/guide-copy.test.ts"]);
+  });
+
+  it("env: setup 파일은 guide-source 를 withCopyFixtures 로 대체하는 vi.mock 을 건다", () => {
+    const text = readFileSync(setupFile, "utf8");
+
+    expect(text).toContain('vi.mock("@/server/guides/guide-source"');
+    expect(text).toContain("withCopyFixtures");
+  });
+
+  it("env: withCopyFixtures 는 실제 글 뒤에 시험 글 둘을 순서대로 이어 붙이고 나머지 내보내기는 그대로 둔다", () => {
+    const real = { getGuideArticles: () => [G_KO_ONLY], marker: "kept" };
+
+    const merged = withCopyFixtures(real);
+
+    expect(merged.getGuideArticles().map((a) => a.slug)).toEqual(["fixture-ko-only", "copy-fixture-clean", "copy-fixture-violation"]);
+    expect(merged.marker).toBe("kept");
+    expect(withCopyFixtures({ getGuideArticles: () => [] }).getGuideArticles()).toEqual(COPY_FIXTURE_ARTICLES);
+  });
+
+  it("env: 시험 글 둘은 slug 패턴을 지키고 금지어 체계는 violation 글에만 있다", () => {
+    const [clean, violation] = COPY_FIXTURE_ARTICLES;
+    const textOf = (a: typeof clean) => JSON.stringify(a);
+
+    expect(COPY_FIXTURE_ARTICLES.every((a) => GUIDE_SLUG_PATTERN.test(a.slug))).toBe(true);
+    expect(textOf(clean)).not.toContain("체계");
+    expect(textOf(violation)).toContain("체계");
+  });
+
+  it("env: 설정과 setup 파일 이름은 vitest 기본 수집 패턴과 설정 자동 탐색에 걸리지 않는다", () => {
+    const names = ["copy-fixture.config.ts", "copy-fixture.setup.ts", "copy-fixture.articles.ts"];
+
+    for (const name of names) {
+      expect(/\.(test|spec)\.[cm]?[jt]sx?$/.test(name)).toBe(false);
+      expect(/^vitest\.(config|workspace)\./.test(name)).toBe(false);
+    }
   });
 });
