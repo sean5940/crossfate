@@ -38,8 +38,12 @@ describe("사이트맵 항목", () => {
     for (const e of others) expect("lastModified" in e, e.url).toBe(false);
   });
 
-  it("꺼진 언어 ja 는 ENABLED_LOCALES 에 있어도 사이트맵에 없다", () => {
+  it("일본어가 켜지면 일본어 홈 주소만 더해지고 그 아래 페이지는 없다", () => {
     vi.stubEnv("ENABLED_LOCALES", "ko,en,ja");
+    expect(buildSitemap().filter((e) => e.url.startsWith(`${ORIGIN}/ja`))).toEqual([{ url: `${ORIGIN}/ja` }]);
+  });
+
+  it("일본어가 꺼져 있으면 일본어 홈 주소가 없다", () => {
     expect(buildSitemap().filter((e) => e.url.startsWith(`${ORIGIN}/ja`))).toEqual([]);
   });
 
