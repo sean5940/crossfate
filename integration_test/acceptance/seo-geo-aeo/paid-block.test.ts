@@ -10,7 +10,7 @@ import { getGuideArticles } from "@/server/guides/guide-source";
 
 import { ENV_OPS, PROD_ORIGIN, TYPE_SLUGS } from "./support/constants";
 import { resetSeoStore, SEED_INVITE_ID, SEED_MATCH_ID, SEED_RESULT_ID } from "./fixtures/private-pages";
-import { preparedRequests, recordedPurchases, resetPayment, storedPurchases } from "./fixtures/payment-stub";
+import { CHECKOUT_HREF_SAMPLES } from "./fixtures/payment-stub";
 import { pp } from "./support/public-urls";
 import { resetRequestHost, setRequestHost } from "./support/request-host";
 import { attempt, errorText, renderOutcome, stubEnvs } from "./support/tc-helpers";
@@ -29,16 +29,11 @@ vi.mock("@/node_modules/next/og.js", async () => (await import("../open-to-unloc
 vi.mock("@/lib/db", async () => (await import("./fixtures/private-pages")).seoStoreModule);
 vi.mock("@/server/purchases/purchase-store", async () => (await import("../open-to-unlock/support/store-holder")).holderPurchaseStoreModule);
 vi.mock("@/server/seo/release", () => ({ isIndexingReleased: () => true, SEO_INDEXING_ENV: "SEO_GEO_AEO_INDEXING" }));
-vi.mock("@/lib/purchase", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/purchase")>()),
-  ...(await import("./fixtures/payment-stub")).paymentAdapterModule,
-}));
 
 beforeEach(() => {
   stubEnvs({ ...ENV_OPS, NEXT_PUBLIC_SITE_URL: PROD_ORIGIN });
   setRequestHost(PROD_ORIGIN);
   resetSeoStore();
-  resetPayment();
 });
 
 afterEach(() => {
@@ -49,34 +44,68 @@ afterEach(() => {
 /** 기존 유료 상품 하나다. */
 const PRODUCT = "luck-deep" as const;
 
-interface Counts {
-  stored: number;
-  recorded: number;
-  prepared: number;
-}
-
-async function snapshot(): Promise<Counts> {
-  return { stored: await storedPurchases(), recorded: recordedPurchases(), prepared: preparedRequests() };
+/** 선택자에 맞는 요소 수다. 선택자가 잘못돼 던지면 -1 이다. */
+function countMatches(doc: Document, selector: string): number {
+  try {
+    return doc.querySelectorAll(selector).length;
+  } catch {
+    return -1;
+  }
 }
 
 describe("영어 결제 막기", () => {
-  it("TC-seo-geo-aeo-060 영어 화면에는 구매 진입점이 없고 영어 결제 페이지는 404, 영어 결제 시작은 주문·결제 요청 없이 거절된다", async () => {
+  it("TC-seo-geo-aeo-060 영어 화면에는 구매 진입점이 없고 영어 결제 시작은 주문·결제 요청 없이 거절된다", async () => {
     const entry = await attempt(() => import("@/server/paid-sale/paid-entry"));
     const routing = await attempt(() => import("@/server/guides/guide-routing"));
     const flows = await attempt(() => import("@/test-support/locale-flows"));
-    const actions = await attempt(() => import("@/app/actions"));
-    for (const [name, mod] of [["paid-entry", entry], ["guide-routing", routing], ["locale-flows", flows], ["actions", actions]] as const) {
+    for (const [name, mod] of [["paid-entry", entry], ["guide-routing", routing], ["locale-flows", flows]] as const) {
       expect(mod.ok, `${name} 불러오기 ${mod.ok ? "" : errorText(mod.error)}`).toBe(true);
     }
-    if (!entry.ok || !routing.ok || !flows.ok || !actions.ok) return;
+    if (!entry.ok || !routing.ok || !flows.ok) return;
 
-    expect(entry.value.PAID_ENTRY_SITES.length, "구매 진입점 선택자 목록").toBeGreaterThan(0);
+    type Closed = { error?: unknown; checkout?: unknown };
+    const startUnlock = async (locale: string | null) => {
+      const formData = flows.value.unlockReportFormForTest({ product: PRODUCT, subjectId: SEED_RESULT_ID, locale });
+      return attempt(() => flows.value.runUnlockReportForTest({ formData }));
+    };
 
-    // 한국어 대조군: 구매 버튼이 보여야 한다.
-    const koResult = await renderOutcome(PROD_ORIGIN + pp("ko", `/result/${SEED_RESULT_ID}`));
-    expect(koResult.state, `한국어 결과 렌더 ${koResult.error}`).toBe("ok");
-    const koDoc = new JSDOM(koResult.html).window.document;
-    expect(entry.value.countPaidEntryPoints(koDoc), "한국어 결과의 구매 진입점 수").toBeGreaterThanOrEqual(1);
+    // 스텁 값이 한꺼번에 보이도록 먼저 모아서 단언한다.
+    const koRun = await startUnlock("ko");
+    expect(koRun.ok, `locale ko 결제 시작 호출 ${koRun.ok ? "" : errorText(koRun.error)}`).toBe(true);
+    if (!koRun.ok) return;
+    const koResult = koRun.value.result as Closed;
+    const koMoved = koRun.value.purchasesCreated >= 1 || koRun.value.providerCalls >= 1 || "checkout" in koResult;
+    const stubProbes: string[] = [];
+    if (entry.value.PAID_ENTRY_SITES.length === 0) stubProbes.push("PAID_ENTRY_SITES 길이 0 (스텁 [], 1 이상 기대)");
+    if (!koMoved) {
+      stubProbes.push(`ko 결제 시작 관측: purchasesCreated ${koRun.value.purchasesCreated}, providerCalls ${koRun.value.providerCalls}, checkout 없음 (스텁 0, 구매 기록이 늘거나 checkout 이 있어야 함)`);
+    }
+    expect(stubProbes, "결제 진입점 목록과 한국어 결제 시작이 스텁 값을 낸다").toEqual([]);
+    expect(koResult.error, "locale ko 반환이 paid_locale_closed 아님").not.toBe("paid_locale_closed");
+
+    // 영어와 언어 없음·빈 값은 거절하고 기록·결제 요청이 0이다.
+    for (const locale of ["en", null, ""] as const) {
+      const run = await startUnlock(locale);
+      expect(run.ok, `locale ${JSON.stringify(locale)} 결제 시작 호출 ${run.ok ? "" : errorText(run.error)}`).toBe(true);
+      if (!run.ok) continue;
+      const label = `locale ${JSON.stringify(locale)}`;
+      expect(run.value.result, `${label} 반환`).toEqual({ error: "paid_locale_closed" });
+      expect(run.value.result, `${label} 반환에 checkout 없음`).not.toHaveProperty("checkout");
+      expect(run.value.purchasesCreated, `${label} 구매 기록 증가`).toBe(0);
+      expect(run.value.providerCalls, `${label} 결제 대행사 호출`).toBe(0);
+    }
+
+    // 한국어 대조군: 결과·궁합 화면에서 구매 진입점이 보여야 한다.
+    const koScreens: [string, string][] = [
+      ["한국어 결과", pp("ko", `/result/${SEED_RESULT_ID}`)],
+      ["한국어 궁합", pp("ko", `/match/${SEED_MATCH_ID}`)],
+    ];
+    for (const [name, path] of koScreens) {
+      const page = await renderOutcome(PROD_ORIGIN + path);
+      expect(page.state, `${name} 렌더 ${page.error}`).toBe("ok");
+      const doc = new JSDOM(page.html).window.document;
+      expect(entry.value.countPaidEntryPoints(doc), `${name}의 구매 진입점 수`).toBeGreaterThanOrEqual(1);
+    }
 
     const firstEnglishGuide = getGuideArticles().find((a) => a.lang === "en");
     expect(firstEnglishGuide, "첫 영어 해설 글").toBeDefined();
@@ -98,49 +127,13 @@ describe("영어 결제 막기", () => {
       }
       const doc = new JSDOM(page.html).window.document;
       const points = entry.value.countPaidEntryPoints(doc);
+      const selected = entry.value.PAID_ENTRY_SITES.reduce((sum, site) => sum + Math.max(countMatches(doc, site.selector), 0), 0);
       const hrefs = [...doc.querySelectorAll("a[href]")].filter((a) => entry.value.isCheckoutHref(a.getAttribute("href") ?? "")).length;
       if (points !== 0) problems.push(`${name}: 구매 진입점 ${points}개`);
+      if (selected !== 0) problems.push(`${name}: 진입점 선택자에 맞는 요소 ${selected}개`);
       if (hrefs !== 0) problems.push(`${name}: 결제 주소 링크 ${hrefs}개`);
     }
     expect(problems, `영어 화면 어긋남 ${problems.length}건`).toEqual([]);
-
-    // 결제 페이지: 영어는 404, 한국어는 열린다. 계약 내용 화면은 결제 페이지 주소 꼴에 들어 함께 본다.
-    const enCheckout = entry.value.checkoutPagePath("en", PRODUCT, SEED_RESULT_ID);
-    const koCheckout = entry.value.checkoutPagePath("ko", PRODUCT, SEED_RESULT_ID);
-    expect(enCheckout.startsWith("/en"), `영어 결제 페이지 주소 (${enCheckout})`).toBe(true);
-    expect(koCheckout.length, "한국어 결제 페이지 주소 길이").toBeGreaterThan(0);
-    expect(koCheckout.startsWith("/ko"), "한국어 결제 페이지 주소가 /ko 로 시작하지 않음").toBe(false);
-    expect((await renderOutcome(PROD_ORIGIN + enCheckout)).state, "영어 결제 페이지").toBe("not_found");
-    expect((await renderOutcome(PROD_ORIGIN + koCheckout)).state, "한국어 결제 페이지").toBe("ok");
-
-    // 결제 시작: 영어와 언어 없음은 거절하고 기록·결제 요청이 0이다. 한국어는 지금 길로 넘어간다.
-    type Reply = Record<string, unknown> | undefined;
-    const call = async (locale: string | null) => {
-      const before = await attempt(snapshot);
-      const form = flows.value.unlockReportFormForTest({ product: PRODUCT, subjectId: SEED_RESULT_ID, locale });
-      const reply = await attempt(() => actions.value.unlockReport(undefined as never, form) as Promise<Reply>);
-      const after = await attempt(snapshot);
-      return { before, reply, after };
-    };
-    for (const locale of ["en", null] as const) {
-      const run = await call(locale);
-      expect(run.reply.ok, `locale ${String(locale)} 호출 ${run.reply.ok ? "" : errorText(run.reply.error)}`).toBe(true);
-      expect(run.before.ok && run.after.ok, "구매 기록 수 측정").toBe(true);
-      expect(run.reply.value, `locale ${String(locale)} 반환`).toEqual({ error: "paid_locale_closed" });
-      expect(run.reply.value, `locale ${String(locale)} 반환에 checkout 없음`).not.toHaveProperty("checkout");
-      expect(run.after.value?.stored, `locale ${String(locale)} 구매 기록 증가`).toBe(run.before.value?.stored);
-      expect(run.after.value?.recorded, `locale ${String(locale)} 기록 호출 증가`).toBe(run.before.value?.recorded);
-      expect(run.after.value?.prepared, `locale ${String(locale)} 결제 요청 값 생성`).toBe(run.before.value?.prepared);
-    }
-
-    const ko = await call("ko");
-    expect(ko.reply.ok, `locale ko 호출 ${ko.reply.ok ? "" : errorText(ko.reply.error)}`).toBe(true);
-    expect(ko.reply.value?.error, "locale ko 반환이 paid_locale_closed 아님").not.toBe("paid_locale_closed");
-    const moved =
-      (ko.after.value?.stored ?? 0) > (ko.before.value?.stored ?? 0) ||
-      (ko.after.value?.recorded ?? 0) > (ko.before.value?.recorded ?? 0) ||
-      (ko.reply.value !== undefined && "checkout" in ko.reply.value);
-    expect(moved, "locale ko 는 지금 길로 넘어감(구매 기록이 늘거나 반환에 checkout)").toBe(true);
   }, 120_000);
 });
 
@@ -164,6 +157,13 @@ describe("유료 결제 판정", () => {
     }
     if (!gate.ok || !entry.ok) return;
 
+    // 결제 주소 판정은 표본 전부가 참이고 결제 화면이 아닌 주소는 거짓이다. CHECKOUT_LINK_PATTERNS 가 빈 배열이면 표본이 모두 거짓으로 나온다.
+    const notJudged = CHECKOUT_HREF_SAMPLES.filter((href) => !entry.value.isCheckoutHref(href));
+    expect(notJudged, `결제 주소로 판정되지 않은 표본 (CHECKOUT_LINK_PATTERNS ${entry.value.CHECKOUT_LINK_PATTERNS.length}개)`).toEqual([]);
+    const notCheckout = ["/type/x", "/en/result/x", "/en/guides/x", "/"];
+    const wronglyJudged = notCheckout.filter((href) => entry.value.isCheckoutHref(href));
+    expect(wronglyJudged, "결제 주소로 잘못 판정된 주소").toEqual([]);
+
     const open = (l: string) => gate.value.isPaidSaleOpen(l);
     expect([open("ko"), open("en"), open("ja"), open("")], "isPaidSaleOpen ko·en·ja·빈 값").toEqual([true, false, false, false]);
 
@@ -178,28 +178,23 @@ describe("유료 결제 판정", () => {
     }
     expect(gate.value.PAID_LOCALE_CLOSED, "PAID_LOCALE_CLOSED").toBe("paid_locale_closed");
 
-    const koPath = entry.value.checkoutPagePath("ko", PRODUCT, "x");
-    const enPath = entry.value.checkoutPagePath("en", PRODUCT, "x");
-    expect(enPath.startsWith("/en"), `영어 결제 페이지 주소 (${enPath})`).toBe(true);
-    expect(koPath.length, "한국어 결제 페이지 주소 길이").toBeGreaterThan(0);
-    expect(koPath.startsWith("/ko"), "한국어 결제 페이지 주소가 /ko 로 시작하지 않음").toBe(false);
-    const hrefs = [koPath, enPath, PROD_ORIGIN + koPath, PROD_ORIGIN + enPath, "/type/x", "/en/result/x"];
-    expect(hrefs.map((h) => entry.value.isCheckoutHref(h)), "isCheckoutHref 표").toEqual([true, true, true, true, false, false]);
-
     const sites = entry.value.PAID_ENTRY_SITES;
     expect(sites.length, "구매 진입점 선택자 목록").toBeGreaterThan(0);
     expect(sites.some((s) => s.page === "result"), "result 진입점").toBe(true);
     expect(sites.some((s) => s.page === "match"), "match 진입점").toBe(true);
+    const unreadable = sites.filter((s) => countMatches(new JSDOM("<body></body>").window.document, s.selector) < 0).map((s) => s.selector);
+    expect(unreadable, "querySelectorAll 이 던지는 선택자").toEqual([]);
 
     // 선택자에 맞는 요소 하나(안에 결제 주소 a 하나) + 따로 둔 결제 주소 a 하나. 안의 a 는 요소와 겹쳐 한 번만 세어 2다.
     const dom = new JSDOM("<body></body>");
     const doc = dom.window.document;
+    expect(entry.value.countPaidEntryPoints(doc), "빈 문서의 진입점 수").toBe(0);
     const site = elementMatching(doc, sites[0]?.selector ?? "");
     const inner = doc.createElement("a");
-    inner.setAttribute("href", koPath);
+    inner.setAttribute("href", CHECKOUT_HREF_SAMPLES[0] ?? "");
     site.appendChild(inner);
     const loose = doc.createElement("a");
-    loose.setAttribute("href", enPath);
+    loose.setAttribute("href", CHECKOUT_HREF_SAMPLES[1] ?? "");
     doc.body.append(site, loose);
     expect(doc.body.querySelectorAll(sites[0]?.selector ?? "*").length, "조각이 첫 선택자에 맞음").toBeGreaterThanOrEqual(1);
     expect(entry.value.countPaidEntryPoints(doc), "겹친 요소를 한 번만 센 진입점 수").toBe(2);

@@ -19,10 +19,18 @@
  */
 
 import { holderPurchaseStoreModule } from "../../open-to-unlock/support/store-holder";
+import { PROD_ORIGIN } from "../support/constants";
 
 import { recordPurchaseCalls } from "./private-pages";
 
 export { countingCanceller } from "../../open-to-unlock/support/stubs";
+
+/**
+ * 결제 화면으로 가는 주소 표본이다. 결제 화면 전용 route 는 없어서 결제 폼 자리 앵커·그 자리를 여는 쿼리·결제 복귀 주소가 권한 꼴이다.
+ * 상대 주소 세 개와 그 절대 주소 세 개다.
+ */
+const CHECKOUT_PATHS = ["/ko/result/x#paywall", "/result/x?pay=failed", "/api/payment/return/ko/luck-deep/x"] as const;
+export const CHECKOUT_HREF_SAMPLES: readonly string[] = [...CHECKOUT_PATHS, ...CHECKOUT_PATHS.map((path) => PROD_ORIGIN + path)];
 
 export interface CountingPayment {
   readonly live: false;
