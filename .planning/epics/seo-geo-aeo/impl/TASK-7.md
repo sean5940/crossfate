@@ -153,7 +153,7 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
-| 1 | | | | |
+| 1 | V1(batch 1 몫) 충족 · unit apps/web/server/seo/__tests__/release.test.ts, 래퍼 green. V3(batch 1) 충족 · static 래퍼 안의 build 가 표지·사이트 주소 없는 환경에서 종료 코드 0. 재조정: 계획의 `indexingBuildEnv()` 는 두지 않고 next.config.ts 가 `isIndexingReleased()` 로 `SEO_GEO_AEO_INDEXING` 을 "on"/"off" 로 박는다(guide-redirects.test.ts 가 release 모듈을 `isIndexingReleased` 만 담아 대체하는데 next.config 를 불러와, 새 export 를 쓰면 그 시험이 깨진다) | skip: worktree 에 graph.json 없음. `isIndexingReleased` 는 시그니처 그대로 몸체만 바뀜(호출처는 계획 2절의 Grep 집계 그대로). export 는 `SEO_INDEXING_ENV` 유지 | 안 돌림: 판별자는 `.trim().toLowerCase() === "on"` 인데 단위 시험의 ` ON `·`off`·`1`·빈 값·없음 케이스가 직접 가른다. 되돌림 실험은 생략 | 테스트: apps/web/server/seo/__tests__/release.test.ts ← V1 — 케이스 7개 / 경계값 0·단위 변환 0·판정 순서 0·null 빈값 7·화면 동작 0 (it.each 켜짐 2·꺼짐 4·호출마다 읽기 1)<br>테스트 이름: 제목 3개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 3개 = 케이스 7개(표 케이스는 it.each 로 한 시나리오씩), 모두 V·결함 종류 대응<br>주석 문체: 직역·의인화·자리 0건 |
 | 2 | | | | |
 | 3 | | | | |
 | 4 | | | | |
