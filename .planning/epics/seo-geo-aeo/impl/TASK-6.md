@@ -166,6 +166,7 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
 | 1 | V1 충족 · unit paid-sale-gate.test.ts·paid-entry.test.ts (TC-059·060·061 자체는 batch 5 이후 CIC-0002 몫)<br>V3 충족(B1 몫) · static 래퍼 5개 명령 green, apps/web 에 checkoutPagePath·CHECKOUT_PAGE_PATTERNS 0건<br>V4 충족(B1 몫) · unit paid-entry.test.ts 의 hidden 0건·name="locale" 단언 | skip: 스텁 심볼 교체이고 호출처가 시험 파일뿐이라 Grep 으로 셈(옛 두 심볼 호출처 0건). worktree 에서 graphify hook 이 막음 | isPaidSaleOpen 을 false 로 고정하면 paid-sale-gate.test.ts 3건 실패(ko 가 거절되고 ko 의 안내 생략 판정이 어긋남). 되돌린 뒤 래퍼 green | 테스트: apps/web/server/paid-sale/__tests__/paid-sale-gate.test.ts ← V1 — 케이스 7개 / 경계값 0·단위 변환 0·판정 순서 2·null 빈값 3·화면 동작 2<br>테스트: apps/web/server/paid-sale/__tests__/paid-entry.test.ts ← V1·V4 — 케이스 14개 / 경계값 0·단위 변환 0·판정 순서 0·null 빈값 1·화면 동작 13<br>테스트 이름: 제목 21개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 21개 = 케이스 21개, 모두 V·결함 종류 대응(it.each 는 표 행마다 하나로 셈)<br>주석 문체: 직역·의인화·자리 0건 |
+| 2 | V1 일부 · `unlockReport` 첫 문장이 `paidCheckoutRejection(formData.get("locale"))` 이고 `readLocale` 보다 앞(코드 확인). 동작 확인은 batch 5 뒤 TC-060 몫<br>V3 · static 래퍼 5개 명령 green(sha b417359 위 작업트리) | skip: `unlockReport` 한 함수의 첫 문장만 더함. 호출처는 결제 폼 하나라 관계 조회가 필요 없음 | 해당 없음: 이 batch 는 새 테스트를 쓰지 않음. 거절 동작의 빨간불은 TC-060 이 잡음 | 테스트: 새로 쓴 테스트 없음 |
 
 ## N. Notes
 

@@ -14,6 +14,7 @@ import { targetExists } from "@/lib/payment/confirm";
 import { isUnlocked, paymentAdapter, type PaymentCheckout } from "@/lib/purchase";
 import { deleteReading, getMatch, getReading, saveMatch, saveReading } from "@/lib/store";
 import { unlockCore } from "@/lib/unlock";
+import { paidCheckoutRejection } from "@/server/paid-sale/paid-sale-gate";
 
 export interface FormState {
   error?: string;
@@ -135,6 +136,10 @@ export async function unlockReport(
   _prev: FormState,
   formData: FormData,
 ): Promise<FormState> {
+  // 결제가 닫힌 언어의 결제 시작은 구매 기록·결제 대행사 호출 전에 거절한다.
+  const rejected = paidCheckoutRejection(formData.get("locale"));
+  if (rejected) return rejected;
+
   const locale = readLocale(formData);
 
   const result = await unlockCore(
