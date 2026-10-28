@@ -245,21 +245,110 @@ export function parseSeoRecords(files: {
   opsLog: string;
   metrics: string;
 }): SeoRecords {
+  const log = readTables(files.opsLog);
+  const metrics = readTables(files.metrics);
+  const rowsOf = (tables: Map<string, Row[]>, section: string): Row[] => tables.get(section) ?? [];
+
+  const robots = rowsOf(log, "robots 대조")[0];
+  const englishJudgment = rowsOf(metrics, "영어 판정")[0];
+
   return {
-    queries: [],
-    deploys: [],
-    tools: [],
-    edge: [],
-    crawler: [],
-    robotsMatch: null,
-    weekly: [],
-    averages: [],
-    citations: [],
-    funnel: [],
-    judgments: [],
-    englishChecks: [],
-    englishVisits: [],
-    englishJudgment: null,
+    queries: parseQueryResearch(files.queryResearch),
+    deploys: rowsOf(log, "배포").map((r) => ({
+      name: asIs<DeployRow["name"]>(r, "name"),
+      commit: cell(r, "commit"),
+      finishedAt: cell(r, "finished_at"),
+      indexing: asIs<DeployRow["indexing"]>(r, "indexing"),
+      locales: cell(r, "locales"),
+    })),
+    tools: rowsOf(log, "검색 도구").map((r) => ({
+      tool: asIs<ToolRow["tool"]>(r, "tool"),
+      origin: cell(r, "origin"),
+      verification: asIs<ToolRow["verification"]>(r, "verification"),
+      verifiedOn: cell(r, "verified_on"),
+      sitemapUrl: text(r, "sitemap_url"),
+      sitemapStatus: text(r, "sitemap_status"),
+      submittedOn: text(r, "submitted_on"),
+    })),
+    edge: rowsOf(log, "앞단 설정").map((r) => ({
+      setting: cell(r, "setting"),
+      value: cell(r, "value"),
+      checkedOn: cell(r, "checked_on"),
+    })),
+    crawler: rowsOf(log, "크롤러 확인").map((r) => ({
+      userAgent: cell(r, "user_agent"),
+      url: cell(r, "url"),
+      status: num(r, "status"),
+      titleFound: boolOrNull(r, "title_found") === true,
+      checkedOn: cell(r, "checked_on"),
+    })),
+    robotsMatch: robots
+      ? { matched: boolOrNull(robots, "matched") === true, checkedOn: cell(robots, "checked_on") }
+      : null,
+    weekly: rowsOf(metrics, "주별 값").map((r) => ({
+      phase: asIs<WeeklyValueRow["phase"]>(r, "phase"),
+      metric: asIs<MetricId>(r, "metric"),
+      instrument: asIs<Instrument>(r, "instrument"),
+      weekStart: cell(r, "week_start"),
+      weekEnd: cell(r, "week_end"),
+      value: num(r, "value"),
+      measuredOn: cell(r, "measured_on"),
+    })),
+    averages: rowsOf(metrics, "주 평균").map((r) => ({
+      phase: asIs<WeeklyAverageRow["phase"]>(r, "phase"),
+      metric: asIs<MetricId>(r, "metric"),
+      instrument: asIs<Instrument>(r, "instrument"),
+      average: num(r, "average"),
+    })),
+    citations: rowsOf(metrics, "AI 인용").map((r) => ({
+      phase: asIs<AiCitationRow["phase"]>(r, "phase"),
+      weekStart: cell(r, "week_start"),
+      query: cell(r, "query"),
+      engine: asIs<AiCitationRow["engine"]>(r, "engine"),
+      cited: asIs<AiCitationRow["cited"]>(r, "cited"),
+      citedRef: text(r, "cited_ref"),
+      askedOn: cell(r, "asked_on"),
+    })),
+    funnel: rowsOf(metrics, "이어짐").map((r) => ({
+      weekStart: cell(r, "week_start"),
+      guideVisits: countOrNote(r, "guide_visits"),
+      birthInputFromGuide: countOrNote(r, "birth_input_from_guide"),
+      resultFromBirthInput: countOrNote(r, "result_from_birth_input"),
+      screens: text(r, "screens"),
+    })),
+    judgments: rowsOf(metrics, "판정").map((r) => ({
+      metric: asIs<MetricId>(r, "metric"),
+      instrument: asIs<Instrument>(r, "instrument"),
+      baselineAverage: num(r, "baseline_average"),
+      afterAverage: num(r, "after_average"),
+      judgment: asIs<Judgment>(r, "judgment"),
+      judgedOn: cell(r, "judged_on"),
+      note: text(r, "note"),
+    })),
+    englishChecks: rowsOf(log, "영어 확인").map((r) => ({
+      check: asIs<EnglishCheckRow["check"]>(r, "check"),
+      url: cell(r, "url"),
+      status: numOrNull(r, "status"),
+      htmlLang: text(r, "html_lang"),
+      headingMatched: boolOrNull(r, "heading_matched"),
+      paidEntryCount: numOrNull(r, "paid_entry_count"),
+      by: asIs<EnglishCheckRow["by"]>(r, "by"),
+      checkedOn: cell(r, "checked_on"),
+    })),
+    englishVisits: rowsOf(metrics, "영어 유입").map((r) => ({
+      weekStart: cell(r, "week_start"),
+      weekEnd: cell(r, "week_end"),
+      value: num(r, "value"),
+      measuredOn: cell(r, "measured_on"),
+    })),
+    englishJudgment: englishJudgment
+      ? {
+          afterAverage: num(englishJudgment, "after_average"),
+          judgment: asIs<Judgment>(englishJudgment, "judgment"),
+          judgedOn: cell(englishJudgment, "judged_on"),
+          note: text(englishJudgment, "note"),
+        }
+      : null,
   };
 }
 
