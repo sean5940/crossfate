@@ -202,7 +202,7 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
 | 1 | V2 (batch 1 몫: robotsAllows RFC 9309 케이스·pp·유형 32개·중복 없음) 충족 · integration integration_test/acceptance/seo-geo-aeo/env.test.ts 14건 통과(CIC-0002 명령 그대로). V2 의 RECORDS_OK 월요일·8×40 단언은 batch 3 몫이라 미실행 | skip: worktree 라 MCP 를 hook 이 막았고 신규 시험 파일뿐이라 export 심볼 변경·caller 없음 | 미실행: 판별 대상이 신규 지원 모듈과 그 확인 테스트뿐이라 되돌릴 기존 로직이 없다 | 테스트: integration_test/acceptance/seo-geo-aeo/env.test.ts ← V2 — 케이스 14개 / 경계값 2·단위 변환 0·판정 순서 3·null 빈값 2·화면 동작 0 (나머지 7개는 상수 개수·주소 조립 확인)<br>테스트 이름: 제목 14개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 14개 = 케이스 14개, 모두 V·결함 종류 대응<br>주석 문체: 직역·의인화·자리 0건 |
-| 2 | | | | |
+| 2 | V1 (a)(b)(c) 충족 · integration integration_test/acceptance/seo-geo-aeo/env.test.ts 30건 통과(CIC-0002 명령 그대로, test/acceptance/seo-geo-aeo 는 아직 없음). (a) pageCall 홈·en 유형 매핑, (b) 유형 페이지 ko 렌더 h1 과 [...rest] 404 판정, (c) sitemapXml 이 `<urlset` 을 담음. 추가 보강: robotsAllows 에 `*`·`$` 패턴(RFC 9309 2.2.3)과 옥텟 길이 비교. 계획과 다른 점: renderToStaticMarkup 대신 스트림 렌더(이전 에픽 방식). 퍼센트 인코딩 정규화는 하지 않고 robots.ts 주석에 적음 | skip: worktree 라 MCP 를 hook 이 막았고 신규 시험 파일뿐이라 export 심볼 변경·caller 없음. robots.ts 의 robotsAllows 시그니처는 그대로 | 미실행: 신규 지원 모듈과 그 확인 테스트뿐이라 되돌릴 기존 로직이 없다. robotsAllows 패턴 처리는 `$` 와 `*` 케이스가 실제로 접두 비교만 하던 batch 1 판정과 다른 결과를 내므로 새 케이스가 그 변경을 문다 | 테스트: integration_test/acceptance/seo-geo-aeo/env.test.ts ← V1 — 케이스 16개 추가(누적 30개) / 경계값 2·단위 변환 0·판정 순서 3·null 빈값 0·화면 동작 2 (나머지 9개는 표 매핑·직렬화·도우미 동작 확인)<br>테스트 이름: 제목 16개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 16개 = 케이스 16개, 모두 V·결함 종류 대응<br>주석 문체: 직역·의인화·자리 0건 |
 | 3 | | | | |
 | 4 | | | | |
 

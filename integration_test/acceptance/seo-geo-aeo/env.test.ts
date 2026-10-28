@@ -4,11 +4,26 @@
  * 상수와 공개 주소 조립(pp·expectedPublicUrls), RFC 9309 robots 판정을 본다.
  */
 
-import { describe, expect, it } from "vitest";
+import { JSDOM } from "jsdom";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { COMPARE_PATHS, OFF_LOCALES, OFF_LOCALES_JA, PROD_ORIGIN, ROBOTS_UAS, SYSTEM_PATHS, TYPE_NAMES, TYPE_SLUGS } from "./support/constants";
+import { COMPARE_PATHS, OFF_LOCALES, OFF_LOCALES_JA, OTHER_ORIGIN, PROD_ORIGIN, ROBOTS_UAS, SYSTEM_PATHS, TYPE_NAMES, TYPE_SLUGS } from "./support/constants";
+import { collectJsonLd } from "./support/json-ld";
+import { HOME_MODULE, REST_MODULE, TYPE_MODULE, htmlLangOf, pageCall, renderLocaleLayout, renderUrl } from "./support/page-call";
 import { expectedPublicUrls, pp } from "./support/public-urls";
+import { resetRequestHost, setRequestHost } from "./support/request-host";
 import { robotsAllows, robotsSitemaps } from "./support/robots";
+import { robotsText, sitemapXml } from "./support/serialize";
+
+// 루트 node_modules 에는 next 와 server-only 가 없고 apps/web 에만 있다. 대체 키는 apps/web 쪽 실제 파일 경로다.
+vi.mock("@/node_modules/server-only/index.js", () => ({}));
+vi.mock("@/node_modules/next/headers.js", async () => (await import("./support/request-host")).nextHeadersHostModule);
+vi.mock("@/node_modules/next/navigation.js", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  ...(await import("../open-to-unlock/support/page-env")).navigationHooks,
+}));
+vi.mock("@/node_modules/next/cache.js", async () => (await import("../open-to-unlock/support/page-env")).nextCacheModule);
+vi.mock("@/node_modules/next/og.js", async () => (await import("../open-to-unlock/support/page-env")).nextOgModule);
 
 describe("env: 상수", () => {
   it("env: 유형 이름은 언어마다 32개이고 주소 조각에 중복이 없다", () => {
@@ -109,5 +124,129 @@ describe("env: robotsAllows", () => {
     expect(robotsAllows(text, "CCBot", "/p/1")).toBe(false);
     expect(robotsAllows(text, "GPTBot", "/p/1")).toBe(false);
     expect(robotsSitemaps(text)).toEqual(["https://a.example/sitemap.xml"]);
+  });
+});
+
+describe("env: robotsAllows 패턴", () => {
+  it("env: Disallow 끝의 $ 는 경로 끝에서만 막고 뒤에 쿼리가 붙으면 허용한다", () => {
+    const text = "User-agent: *\nDisallow: /*.json$\n";
+    expect(robotsAllows(text, "*", "/a.json")).toBe(false);
+    expect(robotsAllows(text, "*", "/a.json?x")).toBe(true);
+  });
+
+  it("env: Allow 의 * 는 아무 글자열과 맞고 더 긴 규칙이 Disallow 를 이긴다", () => {
+    const text = "User-agent: *\nDisallow: /p\nAllow: /p*q\n";
+    expect(robotsAllows(text, "*", "/pxyzq")).toBe(true);
+    expect(robotsAllows(text, "*", "/pxyz")).toBe(false);
+  });
+
+  it("env: 규칙 길이는 * 를 포함한 글자 수라 더 긴 Disallow 가 짧은 Allow 를 이긴다", () => {
+    const text = "User-agent: *\nAllow: /a*\nDisallow: /a*c\n";
+    expect(robotsAllows(text, "*", "/abc")).toBe(false);
+  });
+});
+
+describe("env: 페이지 호출 표", () => {
+  it("env: 운영 주소의 루트는 홈 모듈과 ko 매개변수로 풀린다", () => {
+    expect(pageCall(`${PROD_ORIGIN}/`)).toEqual({ module: HOME_MODULE, params: { locale: "ko" } });
+  });
+
+  it("env: 영어 접두가 붙은 유형 주소는 유형 모듈과 en·slug 매개변수로 풀린다", () => {
+    expect(pageCall(`${PROD_ORIGIN}/en/type/x`)).toEqual({ module: TYPE_MODULE, params: { locale: "en", slug: "x" } });
+  });
+
+  it("env: 다른 호스트여도 경로가 같으면 같은 결과다", () => {
+    expect(pageCall(`${OTHER_ORIGIN}/en/type/x`)).toEqual(pageCall(`${PROD_ORIGIN}/en/type/x`));
+  });
+
+  it("env: 표에 없는 경로와 조각이 모자란 경로는 나머지 조각을 담아 [...rest] 로 간다", () => {
+    expect(pageCall(`${PROD_ORIGIN}/no-such/page`)).toEqual({ module: REST_MODULE, params: { locale: "ko", rest: ["no-such", "page"] } });
+    expect(pageCall(`${PROD_ORIGIN}/type`)).toEqual({ module: REST_MODULE, params: { locale: "ko", rest: ["type"] } });
+  });
+
+  it("env: ja 접두 목록 주소는 guides 목록 모듈과 ja 매개변수로 풀린다", () => {
+    const { module, params } = pageCall(`${PROD_ORIGIN}/ja/guides`);
+    expect(module.endsWith("/guides/page.tsx")).toBe(true);
+    expect(params).toEqual({ locale: "ja" });
+  });
+});
+
+describe("env: 페이지 렌더", () => {
+  afterEach(resetRequestHost);
+
+  it("env: 유형 페이지를 ko 로 렌더하면 h1 에 그 유형 이름이 나온다", async () => {
+    setRequestHost(PROD_ORIGIN);
+    const name = TYPE_NAMES.ko[0] ?? "";
+
+    const { status, html } = await renderUrl(`${PROD_ORIGIN}/type/${TYPE_SLUGS.ko[0]}`);
+
+    expect(status).toBe(200);
+    const dom = new JSDOM(html ?? "");
+    expect(dom.window.document.querySelector("h1")?.textContent).toBe(name);
+    dom.window.close();
+  });
+
+  it("env: 맞는 경로가 없는 주소를 [...rest] 로 부르면 404 로 판정한다", async () => {
+    setRequestHost(PROD_ORIGIN);
+
+    const rendered = await renderUrl(`${PROD_ORIGIN}/no-such/page`);
+
+    expect(rendered).toEqual({ status: 404, html: null });
+  });
+
+  it("env: 레이아웃을 ko 로 렌더하면 html 요소 lang 이 ko 다", async () => {
+    setRequestHost(PROD_ORIGIN);
+
+    const { html } = await renderLocaleLayout("ko");
+
+    expect(htmlLangOf(html ?? "")).toBe("ko");
+  });
+});
+
+describe("env: 호스트 대체", () => {
+  afterEach(resetRequestHost);
+
+  it("env: setRequestHost 로 정한 호스트가 Host 와 X-Forwarded-Host 로 나오고 초기화하면 비어 있다", async () => {
+    const { headers } = await import("@/node_modules/next/headers.js");
+
+    setRequestHost(OTHER_ORIGIN);
+    const set = await headers();
+    resetRequestHost();
+    const cleared = await headers();
+
+    expect(set.get("host")).toBe("preview.crossfate-staging.example");
+    expect(set.get("x-forwarded-host")).toBe("preview.crossfate-staging.example");
+    expect(cleared.get("host")).toBeNull();
+  });
+});
+
+describe("env: 직렬화·JSON-LD", () => {
+  it("env: 사이트맵 항목 하나를 직렬화하면 urlset 과 그 주소가 나온다", () => {
+    const xml = sitemapXml([{ url: "https://a.example/" }]);
+
+    expect(xml).toContain("<urlset");
+    expect(xml).toContain("<loc>https://a.example/</loc>");
+  });
+
+  it("env: robots 객체를 직렬화하면 막은 경로와 Sitemap 줄이 나온다", () => {
+    const text = robotsText({ rules: { userAgent: "*", disallow: "/result/" }, sitemap: "https://a.example/sitemap.xml" });
+
+    expect(robotsAllows(text, "*", "/result/x")).toBe(false);
+    expect(robotsSitemaps(text)).toEqual(["https://a.example/sitemap.xml"]);
+  });
+
+  it("env: JSON-LD 스크립트마다 원문과 파싱 값을 문서 순서대로 낸다", () => {
+    const html = '<html><head><script type="application/ld+json">{"@type":"A"}</script><script type="application/ld+json"> {"@type":"B"} </script></head></html>';
+
+    const blocks = collectJsonLd(html);
+
+    expect(blocks.map((b) => b.value)).toEqual([{ "@type": "A" }, { "@type": "B" }]);
+    expect(blocks[1]?.raw).toBe(' {"@type":"B"} ');
+  });
+
+  it("env: JSON-LD 본문이 JSON 이 아니면 던진다", () => {
+    const html = '<script type="application/ld+json">{oops</script>';
+
+    expect(() => collectJsonLd(html)).toThrow();
   });
 });

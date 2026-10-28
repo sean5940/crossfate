@@ -35,6 +35,20 @@ function parseGroups(text: string): Group[] {
   return groups;
 }
 
+/**
+ * RFC 9309 2.2.3 의 패턴 일치다. `*` 는 아무 글자열(빈 문자열 포함)이고 끝의 `$` 는 경로 끝이다. 그 밖은 접두 일치다.
+ * 경로와 규칙의 퍼센트 인코딩 정규화(%7E 와 ~ 를 같게 보는 일)는 하지 않는다. 시험 경로는 인코딩이 이미 같은 꼴이다.
+ */
+function ruleMatches(rulePath: string, path: string): boolean {
+  const anchored = rulePath.endsWith("$");
+  const body = anchored ? rulePath.slice(0, -1) : rulePath;
+  const source = body
+    .split("*")
+    .map((part) => part.replace(/[.+?^${}()|[\]\\]/g, "\\$&"))
+    .join(".*");
+  return new RegExp(`^${source}${anchored ? "$" : ""}`, "s").test(path);
+}
+
 export function robotsAllows(text: string, userAgent: string, path: string): boolean {
   const groups = parseGroups(text);
   const name = userAgent.toLowerCase();
@@ -43,8 +57,9 @@ export function robotsAllows(text: string, userAgent: string, path: string): boo
   let best: { allow: boolean; length: number } | null = null;
   for (const g of chosen) {
     for (const rule of g.rules) {
-      if (rule.path === "" || !path.startsWith(rule.path)) continue;
-      const length = rule.path.length;
+      if (rule.path === "" || !ruleMatches(rule.path, path)) continue;
+      // 일치 길이는 규칙 경로의 옥텟 수다. `*`·`$` 도 글자 수에 센다.
+      const length = Buffer.byteLength(rule.path, "utf8");
       if (!best || length > best.length || (length === best.length && rule.allow)) {
         best = { allow: rule.allow, length };
       }
