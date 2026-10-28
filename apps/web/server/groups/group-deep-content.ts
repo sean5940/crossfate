@@ -5,10 +5,12 @@
  * Source 배치 확인(impl 문서 N절 행 2): 소축 값은 체계 점수 평균(-2~+2 실수)이라 0~100 으로 옮기는 식이 정해져야 축 값이 선다.
  */
 
+import { getPersonSource } from "@/server/fortune-calendar/person-source";
 import type { FortunePerson, PersonSource, SubAxisValues } from "@/server/fortune-calendar/person-source";
 
 import { workTipYearLine } from "@/server/fortune-calendar/year-content";
 
+import { getGroupStore } from "./group-store";
 import type { GroupStore } from "./group-store";
 import { workAxisScores } from "./work-axes";
 import type { WorkAxisId } from "./work-axes";
@@ -145,18 +147,61 @@ export function groupWorkTip(
   return { memberNo: peer.memberNo, workTip: `${axisTip} ${workTipYearLine(viewer.person, peer.person, year)}` };
 }
 
+interface GroupDeps {
+  groups: GroupStore;
+  persons: PersonSource;
+}
+
+async function readParty(persons: PersonSource, resultId: string): Promise<GroupPartyInput | null> {
+  const person = await persons.person(resultId);
+  const subAxes = await persons.subAxes(resultId);
+  return person === null || subAxes === null ? null : { person, subAxes };
+}
+
+/**
+ * 보는 사람과 지금 동료를 번호 순으로 읽는다. 보는 사람이나 동료의 사람·소축 값이 없으면 그 쪽을 뺀다.
+ * 보는 사람이 없으면 viewer 가 null 이다. 저장소를 읽다 던진 오류는 가리지 않는다.
+ */
+async function readParties(
+  groupId: string,
+  viewerResultId: string,
+  deps: GroupDeps,
+): Promise<{ viewer: GroupPartyInput; peers: (GroupPartyInput & { memberNo: number })[] } | null> {
+  const viewer = await readParty(deps.persons, viewerResultId);
+  if (viewer === null) return null;
+  const peers: (GroupPartyInput & { memberNo: number })[] = [];
+  for (const member of await deps.groups.listMembers(groupId)) {
+    if (member.resultId === viewerResultId) continue;
+    const party = await readParty(deps.persons, member.resultId);
+    if (party !== null) peers.push({ ...party, memberNo: member.memberNo });
+  }
+  return { viewer, peers };
+}
+
+function defaultDeps(deps?: GroupDeps): GroupDeps {
+  return deps ?? { groups: getGroupStore(), persons: getPersonSource() };
+}
+
 /** 지금 동료의 축 부분만 만든다. `group-deep-view.ts` 만 부른다. */
 export async function groupAxisMembers(
-  _input: { groupId: string; viewerResultId: string },
-  _deps?: { groups: GroupStore; persons: PersonSource },
+  input: { groupId: string; viewerResultId: string },
+  deps?: GroupDeps,
 ): Promise<GroupAxisMember[]> {
-  return [];
+  const parties = await readParties(input.groupId, input.viewerResultId, defaultDeps(deps));
+  if (parties === null) return [];
+  return parties.peers.map((peer) => groupAxisContent(parties.viewer, peer));
 }
 
 /** 지금 멤버 가운데 보는 멤버와 결과가 없는 멤버를 뺀 나머지다. ADR-0006 `deep-content.ts` 만 부른다. */
 export async function groupDeepMembers(
-  _input: { groupId: string; viewerResultId: string; year: number },
-  _deps?: { groups: GroupStore; persons: PersonSource },
+  input: { groupId: string; viewerResultId: string; year: number },
+  deps?: GroupDeps,
 ): Promise<GroupDeepMemberContent[]> {
-  return [];
+  const parties = await readParties(input.groupId, input.viewerResultId, defaultDeps(deps));
+  if (parties === null) return [];
+  return parties.peers.map((peer) => ({
+    memberNo: peer.memberNo,
+    axes: groupAxisContent(parties.viewer, peer).axes,
+    workTip: groupWorkTip(parties.viewer, peer, input.year).workTip,
+  }));
 }

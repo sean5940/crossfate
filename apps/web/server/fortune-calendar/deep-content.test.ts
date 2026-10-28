@@ -9,7 +9,13 @@ const source = vi.hoisted(() => ({
 }));
 vi.mock("./person-source", () => ({ getPersonSource: () => source }));
 
-import { deepOutline, loadPeriodDeepBody } from "./deep-content";
+const groupMembers = vi.hoisted(() => vi.fn());
+vi.mock("@/server/groups/group-deep-content", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/server/groups/group-deep-content")>()),
+  groupDeepMembers: groupMembers,
+}));
+
+import { deepOutline, loadGroupDeepBody, loadPeriodDeepBody } from "./deep-content";
 import type { FortunePair } from "./person-source";
 import { weeklyDeepSections } from "./weekly-content";
 import { yearDeepSections } from "./year-content";
@@ -75,6 +81,19 @@ describe("기간 상세 본문 만들기", () => {
 
     expect(body).toBeNull();
     expect(source.person).not.toHaveBeenCalled();
+  });
+});
+
+describe("그룹 상세 본문 만들기", () => {
+  it("loadGroupDeepBody 는 year 와 groupDeepMembers 결과를 담는다", async () => {
+    const members = [{ memberNo: 2, axes: [], workTip: "요령" }];
+    groupMembers.mockResolvedValue(members);
+    const input = { groupId: "g1", viewerResultId: "r1", year: 2027 };
+
+    const body = await loadGroupDeepBody(input);
+
+    expect(body).toEqual({ year: 2027, members });
+    expect(groupMembers).toHaveBeenCalledWith(input);
   });
 });
 

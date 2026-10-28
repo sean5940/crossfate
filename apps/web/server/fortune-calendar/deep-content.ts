@@ -11,7 +11,7 @@ import type { ReportSection } from "@/server/open-step/report-content-source";
 import type { GroupDeepBody } from "@/server/groups/group-deep-content";
 import type { PeriodProduct } from "@/server/purchases/purchase-store";
 
-import { GROUP_DEEP_SECTION_TITLES } from "@/server/groups/group-deep-content";
+import { GROUP_DEEP_SECTION_TITLES, groupDeepMembers } from "@/server/groups/group-deep-content";
 
 import { isWeekKey, isYearKey } from "./kst-period";
 import { getPersonSource } from "./person-source";
@@ -51,7 +51,7 @@ export async function loadGroupDeepBody(input: {
   viewerResultId: string;
   year: number;
 }): Promise<GroupDeepBody> {
-  return { year: input.year, members: [] };
+  return { year: input.year, members: await groupDeepMembers(input) };
 }
 
 /** 목차·담긴 것 항목 이름이다. week -> `WEEK_DEEP_SECTION_TITLES`, year -> `YEAR_DEEP_SECTION_TITLES`, group -> `GROUP_DEEP_SECTION_TITLES`. */

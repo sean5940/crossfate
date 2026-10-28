@@ -1,10 +1,21 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("@/node_modules/server-only/index.js", () => ({}));
 
 import type { Stem } from "@/server/fortune-calendar/calendar-math";
+import type { PersonSource } from "@/server/fortune-calendar/person-source";
 import { workTipYearLine } from "@/server/fortune-calendar/year-content";
 
-import { GROUP_AXIS_READINGS, GROUP_AXIS_TIPS, groupAxisContent, groupWorkTip } from "../group-deep-content";
+import {
+  GROUP_AXIS_READINGS,
+  GROUP_AXIS_TIPS,
+  groupAxisContent,
+  groupAxisMembers,
+  groupDeepMembers,
+  groupWorkTip,
+} from "../group-deep-content";
 import type { GroupPartyInput } from "../group-deep-content";
+import { createMemoryGroupStore } from "../memory-group-store";
 
 /**
  * 그룹 상세 본문의 축별 풀이·요령 사전이 비지 않았고 사용자 노출 문구 규약(docs/conventions.md 7번 섹션)을 지키는지 본다.
@@ -158,5 +169,107 @@ describe("groupWorkTip", () => {
       expect(tip.startsWith(`${GROUP_AXIS_TIPS.communication} `)).toBe(true);
       expect(tip.endsWith(workTipYearLine(viewer.person, peer.person, year))).toBe(true);
     }
+  });
+});
+
+// 결과 아이디마다 사람과 소축 값을 돌려주는 출처다. 목록에 없으면 둘 다 null 이다.
+function personsOf(parties: Record<string, { person: GroupPartyInput["person"] | null; subAxes: GroupPartyInput["subAxes"] | null }>): PersonSource {
+  return {
+    person: async (resultId) => parties[resultId]?.person ?? null,
+    pair: async () => null,
+    subAxes: async (resultId) => parties[resultId]?.subAxes ?? null,
+  };
+}
+
+const VIEWER = partyWith({ ...FLAT, pace: 10 }, 1);
+const PEER_A = partyWith({ ...FLAT, pace: 90 }, 6);
+const PEER_B = partyWith({ ...FLAT, structure: 90 }, 3);
+const JOINED_AT = new Date("2026-10-01T00:00:00Z");
+
+function memberRow(resultId: string, memberNo: number) {
+  return { groupId: "g1", resultId, memberNo, joinedAt: JOINED_AT };
+}
+
+function groupWith(members: readonly ReturnType<typeof memberRow>[]) {
+  const nextMemberNo = Math.max(...members.map((member) => member.memberNo)) + 1;
+  return createMemoryGroupStore({
+    groups: [{ id: "g1", creatorResultId: "r1", createdAt: JOINED_AT, nextMemberNo }],
+    members,
+  });
+}
+
+const INPUT = { groupId: "g1", viewerResultId: "r1", year: 2027 };
+
+describe("groupDeepMembers", () => {
+  it("groupDeepMembers 는 보는 멤버를 빼고 동료 번호 순으로 낸다", async () => {
+    // 저장소에 들어간 순서와 번호 순서를 어긋나게 둔다.
+    const groups = groupWith([memberRow("r5", 5), memberRow("r1", 1), memberRow("r2", 2)]);
+    const persons = personsOf({ r1: VIEWER, r2: PEER_A, r5: PEER_B });
+
+    const members = await groupDeepMembers(INPUT, { groups, persons });
+
+    expect(members.map((member) => member.memberNo)).toEqual([2, 5]);
+    expect(members[0]).toEqual({
+      memberNo: 2,
+      axes: groupAxisContent(VIEWER, { ...PEER_A, memberNo: 2 }).axes,
+      workTip: groupWorkTip(VIEWER, { ...PEER_A, memberNo: 2 }, 2027).workTip,
+    });
+  });
+
+  it("person 이 null 인 멤버를 뺀다", async () => {
+    const groups = groupWith([memberRow("r1", 1), memberRow("r2", 2), memberRow("r3", 3)]);
+    const persons = personsOf({ r1: VIEWER, r3: PEER_B });
+
+    const members = await groupDeepMembers(INPUT, { groups, persons });
+
+    expect(members.map((member) => member.memberNo)).toEqual([3]);
+  });
+
+  it("소축 값이 null 인 멤버를 뺀다", async () => {
+    const groups = groupWith([memberRow("r1", 1), memberRow("r2", 2), memberRow("r3", 3)]);
+    const persons = personsOf({ r1: VIEWER, r2: { person: PEER_A.person, subAxes: null }, r3: PEER_B });
+
+    const members = await groupDeepMembers(INPUT, { groups, persons });
+
+    expect(members.map((member) => member.memberNo)).toEqual([3]);
+  });
+
+  it("다음 호출에 들어온 동료가 더해진다", async () => {
+    const groups = groupWith([memberRow("r1", 1), memberRow("r2", 2)]);
+    const persons = personsOf({ r1: VIEWER, r2: PEER_A, r3: PEER_B });
+
+    const before = await groupDeepMembers(INPUT, { groups, persons });
+    await groups.addMember({ groupId: "g1", resultId: "r3", requestId: "q-3", now: JOINED_AT });
+    const after = await groupDeepMembers(INPUT, { groups, persons });
+
+    expect(before.map((member) => member.memberNo)).toEqual([2]);
+    expect(after.map((member) => member.memberNo)).toEqual([2, 3]);
+  });
+
+  it("나간 동료가 빠진다", async () => {
+    const groups = groupWith([memberRow("r1", 1), memberRow("r2", 2), memberRow("r3", 3)]);
+    const persons = personsOf({ r1: VIEWER, r2: PEER_A, r3: PEER_B });
+
+    await groups.leaveGroup("g1", "r2", []);
+    const members = await groupDeepMembers(INPUT, { groups, persons });
+
+    expect(members.map((member) => member.memberNo)).toEqual([3]);
+  });
+
+  it("보는 사람의 person 이 null 이면 빈 배열이다", async () => {
+    const groups = groupWith([memberRow("r1", 1), memberRow("r2", 2)]);
+    const persons = personsOf({ r2: PEER_A });
+
+    expect(await groupDeepMembers(INPUT, { groups, persons })).toEqual([]);
+  });
+
+  it("groupAxisMembers 는 groupDeepMembers 의 축 부분과 같다", async () => {
+    const groups = groupWith([memberRow("r1", 1), memberRow("r2", 2), memberRow("r3", 3)]);
+    const persons = personsOf({ r1: VIEWER, r2: PEER_A, r3: PEER_B });
+
+    const axisMembers = await groupAxisMembers({ groupId: "g1", viewerResultId: "r1" }, { groups, persons });
+    const deepMembers = await groupDeepMembers(INPUT, { groups, persons });
+
+    expect(axisMembers).toEqual(deepMembers.map((member) => ({ memberNo: member.memberNo, axes: member.axes })));
   });
 });
