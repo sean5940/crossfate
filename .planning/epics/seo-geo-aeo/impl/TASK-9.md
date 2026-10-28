@@ -143,3 +143,7 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 비어 있으면 `_N/A_` 
 
 - 인수 테스트 파일은 `integration_test/acceptance/seo-geo-aeo/json-ld-pages.test.ts` 다(TC-011 111행, TC-012 161행, TC-013 이후 같은 파일). 이 파일은 고치지 않는다.
 - 인수 테스트는 메인이 돌린다. 워커 batch 검증은 `gate_verify.sh` 한 줄이다.
+- 메인 확인(batch 3 뒤, 2026-10-29):
+  - V2: CIC-0002 명령(`corepack pnpm test test/acceptance integration_test/acceptance`)을 cut base(73d320d)와 이 브랜치(6a28b81)에서 돌렸다. 둘 다 318건이고 실패는 base 36건, 이 브랜치 34건이다. 실패에서 통과로 바뀐 것은 TC-011·012 둘이고 통과에서 실패로 바뀐 TC 는 없다. TC-013·014·015·032 는 양쪽 모두 통과다.
+  - V3: 표지를 끈(`isIndexingReleased` 거짓) 한국어 홈을 인수 테스트의 `renderUrl` 로 양쪽에서 렌더해 견줬다. 차이는 FAQ 목록 div 하나와 문답 7개의 `details`·`summary`·`p` 에 붙은 `data-faq-*` 속성뿐이고 문구·순서·클래스는 같다. 탐침 시험 파일은 커밋하지 않았다.
+  - 게이트 래퍼: `GATE_VERIFY_RESULT=green checks=5 sha=6a28b81`.
