@@ -12,7 +12,7 @@ import { createD1GroupStore } from "./d1-group-store";
 import { createFileGroupStore } from "./file-group-store";
 import type { GroupDeepMemberContent } from "./group-deep-content";
 
-export const GROUP_MAX_MEMBERS = 10;
+export { GROUP_MAX_MEMBERS } from "./group-limits";
 
 export const FORTUNE_CALENDAR_GROUP_TABLES = [
   "work_groups",

@@ -4,7 +4,7 @@
  * `failNext` 로 건 오류는 그 메서드의 다음 호출 한 번이 아무것도 바꾸기 전에 던진다.
  */
 
-import { GROUP_MAX_MEMBERS } from "./group-store";
+import { GROUP_MAX_MEMBERS } from "./group-limits";
 import type { AddMemberResult, GroupMember, GroupStore, KeptPanel, KeptPanelInput, KeptPeer, WorkGroup } from "./group-store";
 
 export interface MemoryGroupStore extends GroupStore {

@@ -4,7 +4,7 @@ import type { D1Database } from "@/lib/db/d1";
 
 import { deleteGroupInBatch, leaveInBatch, removeResultInBatch } from "./d1-group-statements";
 import type { GroupDeepMemberContent } from "./group-deep-content";
-import { GROUP_MAX_MEMBERS } from "./group-store";
+import { GROUP_MAX_MEMBERS } from "./group-limits";
 import type { GroupMember, GroupStore, KeptPanel, KeptPeer, WorkGroup } from "./group-store";
 
 interface GroupRow {

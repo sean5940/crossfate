@@ -19,7 +19,7 @@ import {
   type StoredGroup,
   type StoredMember,
 } from "./file-group-db";
-import { GROUP_MAX_MEMBERS } from "./group-store";
+import { GROUP_MAX_MEMBERS } from "./group-limits";
 import type { AddMemberResult, GroupStore } from "./group-store";
 
 export function createFileGroupStore(dir: string): GroupStore {
