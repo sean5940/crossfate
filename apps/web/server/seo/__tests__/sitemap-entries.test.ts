@@ -38,6 +38,11 @@ describe("사이트맵 항목", () => {
     for (const e of others) expect("lastModified" in e, e.url).toBe(false);
   });
 
+  it("항목의 대체 주소는 같은 페이지의 언어판 주소와 x-default 다", () => {
+    const home = buildSitemap().find((e) => e.url === `${ORIGIN}/en`);
+    expect(home?.alternates?.languages).toEqual({ ko: `${ORIGIN}/`, en: `${ORIGIN}/en`, "x-default": `${ORIGIN}/` });
+  });
+
   it("일본어가 켜지면 일본어 홈 주소만 더해지고 그 아래 페이지는 없다", () => {
     vi.stubEnv("ENABLED_LOCALES", "ko,en,ja");
     expect(buildSitemap().filter((e) => e.url.startsWith(`${ORIGIN}/ja`))).toEqual([{ url: `${ORIGIN}/ja` }]);
