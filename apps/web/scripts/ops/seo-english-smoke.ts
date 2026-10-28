@@ -4,9 +4,15 @@
 
 import { runAsEntry } from "./ops-cli.ts";
 import type { OpsResult } from "./ops-cli.ts";
+import type { EnglishCheckRow } from "../../server/seo-ops/records.ts";
 
-// 반환 꼴 원문이 없어 추정했다. 스텁은 빈 목록이다.
-export function englishSmokeTargets(): readonly { path: string }[] {
+// 스텁은 빈 목록이다. 몸체는 TASK-8 이 채운다.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- 스텁
+export function englishSmokeTargets(resultPath?: string): readonly {
+  check: EnglishCheckRow["check"];
+  path: string;
+  expectedHeading: string | null;
+}[] {
   return [];
 }
 

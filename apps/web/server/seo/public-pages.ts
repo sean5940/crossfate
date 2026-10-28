@@ -92,6 +92,19 @@ export function findPublicPage(key: string, env?: Env): PublicPage | null {
   return listPublicPages(env).find((p) => p.key === key) ?? null;
 }
 
+/** 등록표가 쓰는 slug 출처를 기존 순서 그대로 낸다. */
+export function publicPageSlugs(kind: "system" | "compare" | "type"): readonly string[] {
+  if (kind === "system") return [...SYSTEM_SLUGS];
+  if (kind === "compare") return getMessages("ko").compares.map((c) => c.slug);
+  return Object.values(typeNames("ko")).map((t) => toSlug(t.name));
+}
+
+// TASK-0a 스텁, 몸체는 TASK-9 가 채운다.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- 스텁
+export function countPublicPages(locale: SiteLocale, env?: Env): number {
+  return 0;
+}
+
 export const PRIVATE_PATH_SEGMENTS: readonly ["result", "match", "invite"] = ["result", "match", "invite"];
 
 /** 비공개 경로인가. 앞의 언어 접두어는 켜졌는지와 상관없이 떼어 내고 본다. */

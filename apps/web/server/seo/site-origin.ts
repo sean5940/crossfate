@@ -35,3 +35,8 @@ export function absoluteUrl(path: string): string {
   }
   return getSiteOrigin() + path;
 }
+
+// TASK-0a 스텁, 몸체(absoluteUrl('/'))는 TASK-9 가 채운다.
+export function siteRootUrl(): string {
+  return "";
+}
