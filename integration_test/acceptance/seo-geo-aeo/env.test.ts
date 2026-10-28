@@ -14,6 +14,12 @@ import { expectedPublicUrls, pp } from "./support/public-urls";
 import { resetRequestHost, setRequestHost } from "./support/request-host";
 import { robotsAllows, robotsSitemaps } from "./support/robots";
 import { robotsText, sitemapXml } from "./support/serialize";
+import { GUIDE_FIXTURES, G_EN_ONLY, G_KO_ONLY, G_PAIR } from "./fixtures/guides";
+import { addDays, AFTER_WEEKS, BASELINE_WEEKS, METRIC_PAIRS, RECORDS_BASELINE, RECORDS_OK, firstCommitOf } from "./fixtures/records";
+import { SEED_INVITE_ID, SEED_MATCH_ID, SEED_PAID_RESULT_ID, SEED_RESULT_ID, recordPurchaseCalls, resetSeoStore, seoStoreModule } from "./fixtures/private-pages";
+import { countingPayment, paymentAdapterModule, recordedPurchases, resetPayment, storedPurchases } from "./fixtures/payment-stub";
+import { getGuideArticles } from "@/server/guides/guide-source";
+import { GUIDE_SLUG_PATTERN } from "@/server/guides/guide-types";
 
 // 루트 node_modules 에는 next 와 server-only 가 없고 apps/web 에만 있다. 대체 키는 apps/web 쪽 실제 파일 경로다.
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
@@ -24,6 +30,7 @@ vi.mock("@/node_modules/next/navigation.js", async (importOriginal) => ({
 }));
 vi.mock("@/node_modules/next/cache.js", async () => (await import("../open-to-unlock/support/page-env")).nextCacheModule);
 vi.mock("@/node_modules/next/og.js", async () => (await import("../open-to-unlock/support/page-env")).nextOgModule);
+vi.mock("@/server/guides/guide-source", async () => (await import("./fixtures/guides")).guideSourceModule);
 
 describe("env: 상수", () => {
   it("env: 유형 이름은 언어마다 32개이고 주소 조각에 중복이 없다", () => {
@@ -248,5 +255,157 @@ describe("env: 직렬화·JSON-LD", () => {
     const html = '<script type="application/ld+json">{oops</script>';
 
     expect(() => collectJsonLd(html)).toThrow();
+  });
+});
+
+describe("env: 해설 글 픽스처", () => {
+  it("env: guide-source 를 대체하면 getGuideArticles 가 ko 쌍·en 쌍·ko 단독·en 단독 넷을 낸다", () => {
+    const articles = getGuideArticles();
+
+    expect(articles.map((a) => `${a.slug}:${a.lang}`)).toEqual([
+      "fixture-pair:ko",
+      "fixture-pair:en",
+      "fixture-ko-only:ko",
+      "fixture-en-only:en",
+    ]);
+    expect(articles).toEqual(GUIDE_FIXTURES);
+  });
+
+  it("env: 네 글의 slug 는 패턴에 맞고 title 이 targetQuery 를 담으며 title·summary·shortAnswer 가 모두 다르다", () => {
+    for (const article of GUIDE_FIXTURES) {
+      expect(article.slug).toMatch(GUIDE_SLUG_PATTERN);
+      expect(article.title).toContain(article.targetQuery);
+    }
+    for (const field of ["title", "summary", "shortAnswer"] as const) {
+      expect(new Set(GUIDE_FIXTURES.map((a) => a[field])).size).toBe(4);
+    }
+    expect(new Set(GUIDE_FIXTURES.flatMap((a) => [a.title, a.summary, a.shortAnswer])).size).toBe(12);
+  });
+
+  it("env: 쌍 글은 두 언어 모두 제목·문단·비교·문단 순서이고 비교 행이 둘이며 단독 글에는 비교가 없다", () => {
+    for (const lang of ["ko", "en"] as const) {
+      expect(G_PAIR[lang].body.map((b) => b.kind)).toEqual(["heading", "paragraph", "compare", "paragraph"]);
+      const compare = G_PAIR[lang].body[2];
+      expect(compare?.kind === "compare" ? compare.rows : []).toHaveLength(2);
+    }
+    expect(G_KO_ONLY.body.some((b) => b.kind === "compare")).toBe(false);
+    expect(G_EN_ONLY.body.some((b) => b.kind === "compare")).toBe(false);
+  });
+
+  it("env: 네 글의 발행일은 2026-11-02 이고 수정일은 2026-11-09 다", () => {
+    expect(GUIDE_FIXTURES.map((a) => [a.datePublished, a.dateModified])).toEqual(Array(4).fill(["2026-11-02", "2026-11-09"]));
+  });
+});
+
+describe("env: 운영 기록 픽스처", () => {
+  const dayOfWeek = (date: string) => new Date(`${date}T00:00:00Z`).getUTCDay();
+
+  it("env: 기준 네 주와 배포 뒤 네 주의 시작일과 2026-10-12 는 모두 월요일이다", () => {
+    for (const date of [...BASELINE_WEEKS, ...AFTER_WEEKS, "2026-10-12"]) {
+      expect(dayOfWeek(date), date).toBe(1);
+    }
+  });
+
+  it("env: 주별 값의 주 시작일은 기준 4주와 배포 뒤 4주뿐이고 측정일은 다음 주 월요일이다", () => {
+    const weeks = new Set(RECORDS_OK.weeklyValues.map((r) => r.weekStart));
+    expect([...weeks].sort()).toEqual([...BASELINE_WEEKS, ...AFTER_WEEKS]);
+    expect(RECORDS_OK.weeklyValues).toHaveLength(METRIC_PAIRS.length * 8);
+    for (const row of RECORDS_OK.weeklyValues) {
+      expect(row.measuredOn).toBe(addDays(row.weekStart, 7));
+      expect(dayOfWeek(row.measuredOn)).toBe(1);
+    }
+  });
+
+  it("env: 평균 행은 지표마다 기준 3.75·배포 뒤 12 이고 AI 인용은 2·5 이다", () => {
+    const average = (metric: string, phase: string) => RECORDS_OK.weeklyAverages.find((r) => r.metric === metric && r.phase === phase)?.average;
+
+    expect(RECORDS_OK.weeklyAverages).toHaveLength(METRIC_PAIRS.length * 2);
+    expect(average("ai_cited_queries", "기준")).toBe(2);
+    expect(average("ai_cited_queries", "배포 뒤")).toBe(5);
+    expect(average("metric-2", "기준")).toBe(3.75);
+    expect(average("metric-2", "배포 뒤")).toBe(12);
+  });
+
+  it("env: AI 인용 행은 여덟 주 곱하기 40 이고 askedOn 은 그 주 수요일이다", () => {
+    expect(RECORDS_OK.aiCitations).toHaveLength(320);
+    for (const week of [...BASELINE_WEEKS, ...AFTER_WEEKS]) {
+      const rows = RECORDS_OK.aiCitations.filter((r) => r.weekStart === week);
+      expect(rows, week).toHaveLength(40);
+      expect(new Set(rows.map((r) => r.engine))).toEqual(new Set(["chatgpt", "perplexity"]));
+      expect(new Set(rows.map((r) => r.askedOn))).toEqual(new Set([addDays(week, 2)]));
+      expect(dayOfWeek(addDays(week, 2))).toBe(3);
+    }
+  });
+
+  it("env: 예로 답한 서로 다른 검색어 수가 그 주 ai_cited_queries 값과 같고 예 행만 글 주소를 가진다", () => {
+    for (const row of RECORDS_OK.weeklyValues.filter((r) => r.metric === "ai_cited_queries")) {
+      const cited = RECORDS_OK.aiCitations.filter((r) => r.weekStart === row.weekStart && r.cited === "예");
+      expect(new Set(cited.map((r) => r.query)).size, row.weekStart).toBe(row.value);
+      expect(cited.every((r) => r.citedRef.startsWith(`${PROD_ORIGIN}/`))).toBe(true);
+    }
+    expect(RECORDS_OK.aiCitations.filter((r) => r.cited !== "예").every((r) => r.citedRef === "")).toBe(true);
+  });
+
+  it("env: 이어짐 행은 배포 뒤 네 주이고 셋째 주만 볼 수 없음이다", () => {
+    expect(RECORDS_OK.funnel.map((r) => r.weekStart)).toEqual([...AFTER_WEEKS]);
+    expect(RECORDS_OK.funnel.map((r) => r.resultFromBirthInput)).toEqual(["볼 수 있음", "볼 수 있음", "볼 수 없음", "볼 수 있음"]);
+    expect(RECORDS_OK.funnel[2]?.screens).toBe("Web Analytics › Referrers");
+  });
+
+  it("env: 검색어 조사는 20행이고 질문 문장이 모두 다르며 영어 유입은 0·1·2·1 이다", () => {
+    expect(RECORDS_OK.queryResearch).toHaveLength(20);
+    expect(new Set(RECORDS_OK.queryResearch.map((r) => r.targetQuery)).size).toBe(20);
+    expect(RECORDS_OK.queryResearch.every((r) => r.source !== "" && r.researchedOn === "2026-10-26")).toBe(true);
+    expect(RECORDS_OK.englishVisits.map((r) => r.value)).toEqual([0, 1, 2, 1]);
+    expect(firstCommitOf()).toBe("2026-10-27");
+  });
+
+  it("env: 기준 단계 기록에는 배포 A 한 행과 기준 주 값만 있고 사이트맵 제출 칸이 비어 있다", () => {
+    expect(RECORDS_BASELINE.deploys).toHaveLength(1);
+    expect(RECORDS_BASELINE.deploys[0]?.indexing).toBe("off");
+    expect(RECORDS_BASELINE.tools.every((t) => t.sitemapStatus === "" && t.submittedOn === "")).toBe(true);
+    expect(new Set(RECORDS_BASELINE.weeklyValues.map((r) => r.weekStart))).toEqual(new Set(BASELINE_WEEKS));
+    expect(RECORDS_BASELINE.aiCitations).toHaveLength(0);
+    expect(RECORDS_BASELINE.judgments).toHaveLength(0);
+  });
+});
+
+describe("env: 비공개 페이지 시드와 결제 대역", () => {
+  afterEach(resetPayment);
+
+  it("env: 시드 id 네 개는 조회되고 그 밖의 id 는 null 이다", async () => {
+    resetSeoStore();
+    const store = seoStoreModule.store();
+
+    expect((await store.getReading(SEED_RESULT_ID))?.id).toBe(SEED_RESULT_ID);
+    expect((await store.getReading(SEED_INVITE_ID))?.id).toBe(SEED_INVITE_ID);
+    expect((await store.getMatch(SEED_MATCH_ID))?.a).toBe(SEED_RESULT_ID);
+    expect((await store.getReading(SEED_PAID_RESULT_ID))?.id).toBe(SEED_PAID_RESULT_ID);
+    expect(await store.getReading("nope")).toBeNull();
+    expect(await store.getMatch("nope")).toBeNull();
+  });
+
+  it("env: 결제 확인된 구매는 r-paid 에만 있고 r-seo 에는 없다", async () => {
+    resetSeoStore();
+    const store = seoStoreModule.store();
+
+    expect((await store.findPurchase("luck-deep", SEED_PAID_RESULT_ID))?.settled).toBe(true);
+    expect(await store.findPurchase("luck-deep", SEED_RESULT_ID)).toBeNull();
+  });
+
+  it("env: 결제 대역은 요청 값 생성 0회·새 구매 기록 0건으로 시작하고 prepare 를 부르면 1회가 된다", async () => {
+    resetSeoStore();
+    resetPayment();
+
+    expect(paymentAdapterModule.paymentAdapter().prepareCalls()).toBe(0);
+    expect(recordedPurchases()).toBe(0);
+    expect(await storedPurchases()).toBe(1);
+
+    await paymentAdapterModule.paymentAdapter().prepare();
+    await seoStoreModule.store().recordPurchase("luck-deep", SEED_RESULT_ID, null, false);
+
+    expect(paymentAdapterModule.paymentAdapter().prepareCalls()).toBe(1);
+    expect(recordPurchaseCalls()).toBe(1);
+    expect(countingPayment().prepareCalls()).toBe(0);
   });
 });
