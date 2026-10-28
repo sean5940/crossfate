@@ -171,6 +171,16 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 | 4 | V2 미확인 · integration test/acceptance/seo-geo-aeo/golden-private.test.ts (TC-010). 래퍼가 CIC-0001 만 돌려 이 골든은 이 batch 에서 안 돌았음(gate: 미실행 — 래퍼 밖, CIC-0002 몫). 코드로는 `publicPath` 가 한국어에서 `localePath` 와 같은 문자열을 냄(`public-path.ts:5` 는 비어 있지 않은 rest 를 그대로, `config.ts:43` 도 같음. 호출 인자는 모두 `/` 로 시작)<br>V3 · static 래퍼 5개 명령 green(sha b1248ff 위 작업트리)<br>코드 확인: `localePath(` 호출 10곳을 `publicPath(` 로 교체(actions.ts 4, result page 1, match page 2, ShareBar 1, InviteLink 1·import 교체) | skip: 바꾼 것은 호출 교체와 import 뿐이고 export 시그니처는 그대로. `localePath` 자체는 건드리지 않음(호출처 30곳 이상 중 이 batch 의 10곳만) | 해당 없음: 새 테스트를 쓰지 않음. 한국어 주소 회귀는 TC-010 이, 영어 주소는 batch 5 이후 TC-059 가 잡음 | 테스트: 새로 쓴 테스트 없음<br>주석 문체: 직역·의인화·자리 0건 (주석 추가 없음) |
 | 5 | V1 미확인 · integration integration_test/acceptance/seo-geo-aeo/paid-block.test.ts (TC-060·061)·english-public.test.ts (TC-059). 래퍼가 CIC-0001 만 돌려 이 인수 시험은 이 batch 에서 안 돌았음(gate: 미실행 — 래퍼 밖, 메인이 CIC-0002 로 돌림). 059 는 미결 사안(대역 저장소 아이디 "saved")이 남음<br>V3 · static 래퍼 5개 명령 green(sha 129832c 위 작업트리)<br>V4 · static 두 module 파일과 test/·integration_test/ 는 이 batch 가 건드리지 않음<br>코드 확인: 네 함수 몸체 채움. 시그니처·반환 모양은 스텁과 같고 인수 시험의 호출(`createFreeResultForTest({birthDate, locale})`, `unlockReportFormForTest({product, subjectId, locale})`, `runUnlockReportForTest({formData})`)과 맞음. `vi.spyOn(purchase, "paymentAdapter"/"isUnlocked")` 로 대체하고 finally 에서 mockRestore | skip: 스텁 몸체 채움이라 export 시그니처 변경 없음. 호출처는 인수 시험 둘뿐 | 해당 없음: 새 테스트를 쓰지 않음(시험 진입점 몸체). 동작의 빨간불은 인수 TC-059·060 이 잡음 | 테스트: 새로 쓴 테스트 없음<br>주석 문체: 직역·의인화·자리 0건 |
 
+### 6.1 메인이 batch 5 뒤에 돌린 인수 시험 (sha e351a66)
+
+- TC-seo-geo-aeo-010 통과(`test/acceptance/seo-geo-aeo/golden-private.test.ts`). V2 충족.
+- TC-seo-geo-aeo-061 통과(`integration_test/acceptance/seo-geo-aeo/paid-block.test.ts`).
+- TC-seo-geo-aeo-060 실패. 첫 실패 단언은 "한국어 결과의 구매 진입점 수: expected 0 to be >= 1" 이다. 원인은 대역 저장소다. 시드 결과 `r-seo` 는 입력에 성별이 없고 시험 요청에 소유자 쿠키가 없어 지금 한국어 결과 화면이 원래 결제 구획을 그리지 않는다(`genderPickView` 가 `paywall`·`pick` 둘 다 아님). 한국어는 `omitPaidOffer` 가 항상 거짓이라 이 task 의 분기와 무관하다. TC-010 골든이 한국어 HTML 이 그대로임을 함께 보인다.
+  - 같은 TC 의 나머지 단언은 임시 탐침(커밋 안 함, 지움)으로 따로 돌려 맞음을 봤다. 한국어 결제 시작은 구매 기록 1·대행사 호출 2로 진행됐다. `en`·`null`·`""` 는 `{error:"paid_locale_closed"}` 에 구매 기록 0·대행사 호출 0이다. 영어 일곱 화면(홈·생년월일 입력·결과·궁합·초대·유형·첫 해설 글)의 `countPaidEntryPoints` 는 모두 0이다. 한국어 궁합 `m-seo` 는 `#paywall`·결제 폼·하단 구매 바가 하나씩이다.
+- TC-seo-geo-aeo-059 실패: "결과 렌더 expected 'not_found' to be 'ok'". 미결 사안대로 대역 저장소 `saveReading`·`saveMatch` 가 아이디 `"saved"` 를 내지만 `getReading`·`getMatch` 는 그 아이디를 모른다.
+- 이전 에픽 인수 시험(`test/acceptance`·`integration_test/acceptance` 에서 seo-geo-aeo 를 뺀 44파일): 199 통과·2 실패. 실패 둘은 `support-ux-copy`·`support-ux-registry` 로 base 에서 이미 실패하던 것과 같다(`impl/TASK-0a.md` 6.1). cut base 를 따로 체크아웃해 돌리는 것은 권한에 막혀 하지 못했다.
+- seo-geo-aeo 의 다른 실패(사이트맵·robots·llms·기록 검사기·공개 페이지 수 등)는 TASK-7·8·9 몫이라 이 task 가 다루지 않는다.
+
 ## N. Notes
 
 - 커밋 메시지 초안(한국어. 끝의 Co-Authored-By 줄은 오케스트레이터 지침을 따릅니다):
