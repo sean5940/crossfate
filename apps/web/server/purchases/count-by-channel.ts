@@ -1,6 +1,5 @@
-// 스텁(TASK-0a). 몸체는 구현 task 가 채운다. 시그니처는 ADR-0013 6절 그대로.
 import type { D1Database } from "@/lib/db/d1";
-import type { Currency, PayChannel } from "@/server/payment/channel";
+import { formatMajorAmount, type Currency, type PayChannel } from "@/server/payment/channel";
 
 export interface ChannelCount {
   channel: PayChannel;
@@ -9,7 +8,29 @@ export interface ChannelCount {
   purchases: { id: string; currency: Currency; amount: number; amountMajor: string }[];
 }
 
+interface ChannelRow {
+  id: string;
+  currency: Currency;
+  amount: number | null;
+  refunded_at: string | null;
+}
+
+/** 결제가 확인된 구매를 채널별로 센다. 환불된 구매도 센다. 환불 건수는 `refunded` 에 따로 낸다. */
 export async function countConfirmedByChannel(db: D1Database, channel: PayChannel): Promise<ChannelCount> {
-  void db;
-  return { channel, count: 0, refunded: 0, purchases: [] };
+  // paid_at 은 오프셋이 섞일 수 있어 julianday 로 정렬한다.
+  const { results } = await db
+    .prepare(
+      "select id, currency, amount, refunded_at from purchases where settled = 1 and pay_channel = ?1 order by julianday(paid_at), id",
+    )
+    .bind(channel)
+    .run<ChannelRow>();
+  return {
+    channel,
+    count: results.length,
+    refunded: results.filter((row) => row.refunded_at !== null).length,
+    purchases: results.map((row) => {
+      const amount = row.amount ?? 0;
+      return { id: row.id, currency: row.currency, amount, amountMajor: formatMajorAmount(row.currency, amount) };
+    }),
+  };
 }
