@@ -1,6 +1,6 @@
 /**
  * 그룹 만들기·들어오기·나가기·지우기와 굳히기다 (ADR-0007 6절 `group-actions.ts`).
- * 나가기·지우기·굳히기·`groupHttpStatus` 는 채웠고 만들기·들어오기는 아직 `store_failed` 를 돌려주는 스텁이다.
+ * 만들기·들어오기·나가기·지우기·굳히기·`groupHttpStatus` 를 모두 채웠다.
  *
  * Source 배치 확인(impl 문서 N절 행 10·12·20): 그룹 주소는 `/<locale>/group/<id>` 이고 한국어 `ko` 는 `/ko/…` 로도 닿는다 (`apps/web/i18n/config.ts:14,24-36,57-61`).
  * 초대 입력 칸은 `app/actions.ts:35-62` 의 `date`·`time`·`unknownTime` 등이고 결과 저장은 `saveReading` (`lib/store`)이다.
@@ -15,9 +15,11 @@ import { getPersonSource, type PersonSource } from "@/server/fortune-calendar/pe
 import { getPurchaseStore, type PurchaseStore } from "@/server/purchases/purchase-store";
 import type { Clock } from "@/server/time";
 
-import { getGroupStore } from "./group-store";
+import { ownershipSetCookieValue } from "@/lib/ownership";
+
+import { getGroupStore, GROUP_MAX_MEMBERS } from "./group-store";
 import type { GroupMember, GroupStore, KeptPanelInput, KeptPeer, KeptReason } from "./group-store";
-import { getResultCreator, type ResultCreator } from "./result-creator";
+import { getResultCreator, parseJoinInput, type ResultCreator } from "./result-creator";
 import { resolveViewer } from "./viewer";
 
 export type GroupActionErrorCode = "invalid_input" | "not_korean" | "forbidden" | "store_failed";
@@ -53,19 +55,114 @@ export interface GroupActionDeps {
   newGroupId(): string;
 }
 
-export async function createGroup(
-  _input: { resultId: string; requestId: string; locale: string },
-  _cookieHeader: string | null,
-  _deps?: GroupActionDeps,
-): Promise<CreateGroupResult> {
-  return { status: "error", code: "store_failed" };
+/** 한국어 서비스만 연다. */
+function isKoreanLocale(locale: string): boolean {
+  return locale === "ko";
 }
 
+/**
+ * 입력 거름(빈 값·한국어 아님·소유 쿠키에 없는 결과)을 저장소에 쓰기 전에 끝낸 뒤 그룹 행과 만든 사람 멤버 행을 쓴다.
+ * 던지면 방금 뽑은 id 가 진짜 다른 그룹과 겹쳤을 때만 한 번 다시 뽑는다. 아니면 store_failed 다.
+ */
+export async function createGroup(
+  input: { resultId: string; requestId: string; locale: string },
+  cookieHeader: string | null,
+  deps?: GroupActionDeps,
+): Promise<CreateGroupResult> {
+  if (input.resultId === "" || input.requestId === "") return { status: "error", code: "invalid_input" };
+  if (!isKoreanLocale(input.locale)) return { status: "error", code: "not_korean" };
+  try {
+    const d = deps ?? defaultDeps();
+    const owned = await d.owners.ownedResultIds(cookieHeader);
+    if (!owned.includes(input.resultId)) return { status: "error", code: "forbidden" };
+    const now = d.clock.now();
+    const attempt = (id: string) =>
+      d.groups.createGroup({ id, creatorResultId: input.resultId, requestId: input.requestId, now });
+    let id = d.newGroupId();
+    let written;
+    try {
+      written = await attempt(id);
+    } catch (error) {
+      if ((await d.groups.findGroup(id)) === null) throw error;
+      id = d.newGroupId();
+      written = await attempt(id);
+    }
+    const groupId = written.group.id;
+    return {
+      status: "created",
+      groupId,
+      groupPath: groupPath(input.locale, groupId),
+      invitePath: invitePath(input.locale, groupId),
+    };
+  } catch (error) {
+    logFailure("create", error);
+    return STORE_FAILED;
+  }
+}
+
+/** 들어오기 차례는 ADR-0007 2절이다. 결과를 만든 뒤 멤버 추가가 실패하면 만든 결과를 지운다. */
 export async function joinGroup(
-  _input: { groupId: string; requestId: string; form: FormData; locale: string },
-  _deps?: GroupActionDeps,
+  input: { groupId: string; requestId: string; form: FormData; locale: string },
+  deps?: GroupActionDeps,
 ): Promise<JoinGroupResult> {
-  return { status: "error", code: "store_failed" };
+  const { groupId, requestId } = input;
+  if (groupId === "" || requestId === "") return { status: "error", code: "invalid_input" };
+  if (!isKoreanLocale(input.locale)) return { status: "error", code: "not_korean" };
+  let d: GroupActionDeps | null = null;
+  let createdResultId: string | null = null;
+  const compensate = async (): Promise<void> => {
+    if (d === null || createdResultId === null) return;
+    const resultId = createdResultId;
+    createdResultId = null;
+    try {
+      await d.results.remove(resultId);
+    } catch (error) {
+      logFailure("join_compensate", error);
+    }
+  };
+  try {
+    d = deps ?? defaultDeps();
+    const joined = async (resultId: string, setCookie: string): Promise<JoinGroupResult> => ({
+      status: "joined",
+      groupId,
+      resultId,
+      groupPath: groupPath(input.locale, groupId),
+      setCookie,
+    });
+    const existing = await d.groups.findMemberByRequest(groupId, requestId);
+    if (existing !== null) return joined(existing.resultId, (await ownershipSetCookieValue(existing.resultId)) ?? "");
+
+    if ((await d.groups.findGroup(groupId)) === null) return { status: "no_group" };
+    const members = await d.groups.listMembers(groupId);
+    let anyPerson = false;
+    for (const member of members) {
+      if ((await d.persons.person(member.resultId)) !== null) {
+        anyPerson = true;
+        break;
+      }
+    }
+    if (!anyPerson) return { status: "no_group" };
+    if (members.length >= GROUP_MAX_MEMBERS) return { status: "full" };
+
+    const birth = parseJoinInput(input.form);
+    if (birth === null) return { status: "error", code: "invalid_input" };
+    const created = await d.results.create(birth, input.locale);
+    createdResultId = created.resultId;
+    const added = await d.groups.addMember({ groupId, resultId: created.resultId, requestId, now: d.clock.now() });
+    if (added.result === "added") return joined(created.resultId, created.setCookie);
+    if (added.result === "already_added") {
+      if (added.member.resultId === created.resultId) return joined(created.resultId, created.setCookie);
+      // 같은 요청 id 가 동시에 둘 들어왔다. 나중에 만든 결과를 지우고 먼저 들어온 멤버로 답한다.
+      await compensate();
+      return joined(added.member.resultId, (await ownershipSetCookieValue(added.member.resultId)) ?? "");
+    }
+    await compensate();
+    return { status: added.result };
+  } catch (error) {
+    logFailure("join", error);
+    await compensate();
+    return STORE_FAILED;
+  }
 }
 
 const STORE_FAILED = { status: "error", code: "store_failed" } as const;
