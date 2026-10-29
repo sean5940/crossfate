@@ -15,6 +15,7 @@
  * `deps` 를 빼면 `getPurchaseStore()`·`systemClock`·`getReportAccess()` 를 쓴다.
  */
 
+import type { AppLocale } from "@/i18n/config";
 import { isPremiumProduct } from "@/server/purchases/purchase-rules";
 import { getPurchaseStore } from "@/server/purchases/purchase-store";
 import type { PremiumProduct, PurchaseStore } from "@/server/purchases/purchase-store";
@@ -56,7 +57,8 @@ export function isOpenInput(value: unknown): value is { product: PremiumProduct;
 }
 
 export async function openReport(
-  input: { product: PremiumProduct; subjectId: string },
+  // locale 은 스텁(TASK-0a)이라 읽지 않는다. 구현 task 가 읽기 함수에 넘긴다.
+  input: { product: PremiumProduct; subjectId: string; locale?: AppLocale },
   request: Request,
   deps?: OpenReportDeps,
 ): Promise<OpenReportResult> {
