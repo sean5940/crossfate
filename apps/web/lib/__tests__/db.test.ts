@@ -5,6 +5,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { d1Store } from "../db/d1";
 import { fileStore } from "../db/file";
+import { createD1GroupStore } from "../../server/groups/d1-group-store";
+import { createFileGroupStore } from "../../server/groups/file-group-store";
+import type { KeptPanelInput } from "../../server/groups/group-store";
 import { sqliteD1, sqliteD1UpTo } from "./sqliteD1";
 
 const DATA = path.join(process.cwd(), ".data");
@@ -17,6 +20,7 @@ const DATA = path.join(process.cwd(), ".data");
 describe("파일 저장소", () => {
   afterEach(async () => {
     await rm(path.join(DATA, "store.json"), { force: true });
+    await rm(path.join(DATA, "groups.json"), { force: true });
   });
 
   it("결과를 저장하고 다시 읽는다", async () => {
@@ -181,6 +185,104 @@ describe("파일 저장소", () => {
     const a = await s.saveReading({ date: "1994-03-15" });
     await s.purgeExpired("2000-01-01T00:00:00.000Z", "2000-01-01T00:00:00.000Z");
     expect(await s.getReading(a.id)).not.toBeNull();
+  });
+});
+
+/**
+ * 처리방침은 결과가 지워질 때 그룹 멤버 기록과 남은 그룹 상세도 함께 지운다고 적는다.
+ * 기한 만료로 지울 때도 결과 지우기(`removeResultEverywhere`)와 같은 행이 남아야 한다.
+ */
+describe.each([
+  [
+    "파일 저장소",
+    () => ({ store: fileStore(), groups: createFileGroupStore(DATA) }),
+  ],
+  [
+    "D1 저장소",
+    () => {
+      const db = sqliteD1();
+      return { store: d1Store(db), groups: createD1GroupStore(db) };
+    },
+  ],
+] as const)("기한 만료 삭제의 그룹 정리: %s", (_name, make) => {
+  afterEach(async () => {
+    vi.useRealTimers();
+    await rm(path.join(DATA, "store.json"), { force: true });
+    await rm(path.join(DATA, "groups.json"), { force: true });
+  });
+
+  const OLD = new Date("2020-01-01T00:00:00.000Z");
+  const NEW = new Date("2026-10-01T00:00:00.000Z");
+  const CUTOFF = "2023-10-01T00:00:00.000Z";
+
+  function panel(purchaseId: string, groupId: string, viewer: string, peers: readonly string[]): KeptPanelInput {
+    return {
+      panel: {
+        purchaseId,
+        groupId,
+        groupCreatedAt: NEW,
+        viewerResultId: viewer,
+        viewerMemberNo: 1,
+        year: 2026,
+        reason: "deleted",
+        keptAt: NEW,
+      },
+      peers: peers.map((peerResultId, index) => ({
+        purchaseId,
+        peerResultId,
+        peerMemberNo: index + 2,
+        content: { memberNo: index + 2, axes: [], workTip: "" },
+      })),
+    };
+  }
+
+  it("지운 결과의 멤버 자리와 그 결과가 든 남은 그룹 상세를 지우고 멤버가 없어진 그룹을 지운다", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const { store, groups } = make();
+    vi.setSystemTime(OLD);
+    const old1 = await store.saveReading({ date: "1994-03-15" });
+    const old2 = await store.saveReading({ date: "1991-08-23" });
+    vi.setSystemTime(NEW);
+    const keep = await store.saveReading({ date: "1990-01-01" });
+
+    // 남는 멤버가 있는 그룹과 지울 결과만 든 그룹.
+    await groups.createGroup({ id: "g-mixed", creatorResultId: old1.id, requestId: "c-mixed", now: NEW });
+    await groups.addMember({ groupId: "g-mixed", resultId: keep.id, requestId: "j-keep", now: NEW });
+    await groups.createGroup({ id: "g-old", creatorResultId: old1.id, requestId: "c-old", now: NEW });
+    await groups.addMember({ groupId: "g-old", resultId: old2.id, requestId: "j-old2", now: NEW });
+    // 남은 그룹 상세 둘: 남는 결과가 본 판(동료는 지울 결과)과 지울 결과가 본 판.
+    await groups.createGroup({ id: "g-gone", creatorResultId: keep.id, requestId: "c-gone", now: NEW });
+    await groups.deleteGroup("g-gone", [
+      panel("p-keep", "g-gone", keep.id, [old1.id, old2.id]),
+      panel("p-old", "g-gone", old2.id, [keep.id]),
+    ]);
+
+    const removed = await store.purgeExpired(CUTOFF, "2000-01-01T00:00:00.000Z");
+
+    expect(removed.readings).toBeGreaterThanOrEqual(2);
+    expect(await store.getReading(keep.id)).not.toBeNull();
+    expect((await groups.listMembers("g-mixed")).map((m) => m.resultId)).toEqual([keep.id]);
+    expect(await groups.findGroup("g-mixed")).not.toBeNull();
+    expect(await groups.findGroup("g-old")).toBeNull();
+    expect(await groups.listMembers("g-old")).toEqual([]);
+    expect(await groups.listGroupsOfResult(old1.id)).toEqual([]);
+    expect(await groups.listGroupsOfResult(old2.id)).toEqual([]);
+    expect(await groups.findKeptPanel("p-keep")).not.toBeNull();
+    expect(await groups.listKeptPeers("p-keep")).toEqual([]);
+    expect(await groups.findKeptPanel("p-old")).toBeNull();
+    expect(await groups.listKeptPeers("p-old")).toEqual([]);
+  });
+
+  it("기한이 남은 결과의 그룹 기록은 그대로 둔다", async () => {
+    const { store, groups } = make();
+    const a = await store.saveReading({ date: "1994-03-15" });
+    const b = await store.saveReading({ date: "1991-08-23" });
+    await groups.createGroup({ id: "g1", creatorResultId: a.id, requestId: "c1", now: NEW });
+    await groups.addMember({ groupId: "g1", resultId: b.id, requestId: "j1", now: NEW });
+
+    await store.purgeExpired("2000-01-01T00:00:00.000Z", "2000-01-01T00:00:00.000Z");
+
+    expect((await groups.listMembers("g1")).map((m) => m.resultId)).toEqual([a.id, b.id]);
   });
 });
 
