@@ -146,8 +146,12 @@ export async function createMatchForTest(input: {
   };
 }
 
-/** 운영 폼이 보내는 칸과 같은 이름으로 생년월일 폼을 만든다. 출생지는 있을 때만 넣는다. */
+/**
+ * 운영 폼이 보내는 칸과 같은 이름으로 생년월일 폼을 만든다. 출생지는 있을 때만 넣는다.
+ * 스위치가 꺼져 있으면 제출이 en 을 꺼진 언어로 보고 ko 경로를 내므로 localePageElement 처럼 직접 켠다.
+ */
 function birthForm(input: { birthDate: string; birthTime?: string; birthPlace?: string; locale: AppLocale }): FormData {
+  vi.stubEnv("GLOBAL_LAUNCH", "on");
   const form = new FormData();
   form.set("locale", input.locale);
   form.set("date", input.birthDate);

@@ -11,6 +11,7 @@
  */
 
 import type { JSX } from "react";
+import { vi } from "vitest";
 
 import RootLayout from "@/app/[locale]/layout";
 import InvitePage from "@/app/[locale]/invite/[id]/page";
@@ -37,11 +38,12 @@ async function inRootLayout(locale: AppLocale, page: JSX.Element): Promise<JSX.E
   return RootLayout({ children: page, params: Promise.resolve({ locale }) });
 }
 
-// SaleContext 를 페이지에 넘기는 자리는 비워 둔다(구현 task 가 채운다). country·globalLaunch·store 는 그때 쓴다.
+// SaleContext 를 페이지에 넘기는 자리는 비워 둔다(구현 task 가 채운다). country·store 는 그때 쓴다.
+// 스위치는 localePageElement 처럼 직접 켠다. 꺼 두면 en 이 꺼진 언어라 페이지가 404 를 던진다. 각 시험 파일의 afterEach 가 되돌린다.
 function ignoreSaleInput(input: SaleScreenInput): void {
   void input.country;
-  void input.globalLaunch;
   void input.store;
+  if (input.globalLaunch !== false) vi.stubEnv("GLOBAL_LAUNCH", "on");
 }
 
 export async function resultPageElement(input: SaleScreenInput & { id: string }): Promise<JSX.Element> {
