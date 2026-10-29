@@ -235,3 +235,29 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 - 무인 실행이고 미결 사안 행이 있으므로 PR 은 draft 로 보낸다(SKILL.md 절차 4의 0번).
 - 이 task 는 UI 갈래(리포트 자리 `unconfirmed`·UX-global-launch-02·03)를 포함하지만 새 화면이나 시안 대조 표는 없다. 문구·배치·`role`·버튼 없음은 brief 5.2·5.3·5.9 원문 그대로다.
 - 배정 점검: `python3 ~/.ai-config/scripts/verify_gate_mapping.py global-launch TASK-4` 의 마지막 줄이 `GATE_MAPPING=green` 이어야 한다.
+
+## 오케스트레이터 기록 (2026-10-29)
+
+하네스 검증이 `tc_mismatch` 로 막은 까닭과 고친 곳을 적는다. 이 task 구현 코드는 고치지 않았다.
+
+### 원인
+
+- (나) 가지가 에픽보다 낡았다. 에픽(main 합치기 PR #225, TASK-3·6 머지)을 합쳤다. 충돌 둘은 두 쪽을 살려 풀었다.
+  - `apps/web/app/[locale]/result/[id]/page.tsx`: 이 task 의 `type AppLocale` import 를 살리고 에픽이 초대 링크를 `localePath` 로 바꾸며 쓰지 않게 된 `publicPath` import 를 뺐다.
+  - `apps/web/components/global-launch/ux-key.ts`: 주석 한 줄만 달라 에픽(TASK-6) 쪽을 따랐다.
+- (다) 인수 시험 결함 둘이 TC-global-launch-013·014·015 와 045 둘째 시험을 막았다.
+  - `eximbay-settle.test.ts`·`unconfirmed-report.test.ts` 의 afterEach 머리 단언이 `specEn: true` 로 영어 값 상수 일곱을 모두 화면 명세와 견줬다. 판매·열어보기·결제 화면·공통 영어 약관 상수는 TASK-7~10 이 채우므로 네 시험이 모두 `SALE_MESSAGES_EN.productName` 빈 값으로 실패했다. 테스트 계획 공통 규칙은 그 TC 가 기대값으로 쓰는 상수를 견주라고 하고 두 파일이 쓰는 상수는 결제 미확인 문구 둘뿐이다. `specEn: "unconfirmed"` 를 더해 그 넷만 견주게 했다(PR #231).
+  - TC-global-launch-045 둘째 시험이 결과 전 구매의 리포트 자리 존재를 `found()` 로 요구했다. 이 에픽 전 페이지는 결제 확인 전 구매(`unchanged`)에 리포트 자리를 그리지 않고 대조 구매 D 도 같다. TC 원문은 두 Key 집합이 같기만을 본다. 자리가 없으면 빈 집합으로 보고 안내·문의처 Key 는 페이지 전체에서 없는지 보게 했다(PR #232).
+  - 두 PR 모두 테스트 계획 원문(`context/TASK-0b.md`) TC 절은 바꾸지 않았다.
+
+### 남은 실패(뒤 task 몫, V2 와 INDEX 「나눠 맡은 TC」 그대로)
+
+- TC-global-launch-045 첫째 시험 en 화면: en 결과 페이지가 아직 404 이고 시험 진입점 `sale-screens.tsx` 의 `renderLocale` 이 늘 `"ko"` 를 낸다. 진입점을 en 으로 바꿔 돌려 보면 `NEXT_HTTP_ERROR_FALLBACK;404` 다(TASK-7 영어 결과, 진입점은 TASK-9). `LOCALES` 를 ko 하나로 줄여 돌리면 ko 네 화면 단언은 통과한다(실험이고 커밋하지 않았다).
+- TC-global-launch-046: `apps/web/i18n/legal/GLOBAL.en.json` 이 없다(TASK-8). 그 앞 단언(결제 미확인 판정·문의처 값·`KR.ko.json`)은 지난다.
+
+### 다시 돌린 결과(head `3b3dfe8` 기준)
+
+- `corepack pnpm exec vitest run integration_test/acceptance/global-launch/eximbay-settle.test.ts integration_test/acceptance/global-launch/unconfirmed-report.test.ts` → 6건 중 4건 통과(013·014·015·045 둘째), 2건 실패(045 첫째 en·046, 위 남은 실패).
+- `corepack pnpm typecheck` → 종료 코드 0.
+- `corepack pnpm --filter @crossfate/web lint` → 오류 0 경고 16.
+- `corepack pnpm exec vitest run apps/web` → 211파일 2306건 통과, 실패 0.
