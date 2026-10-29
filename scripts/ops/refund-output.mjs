@@ -13,6 +13,21 @@
 import { formatKst } from "./refund-decision.mjs";
 
 /**
+ * 취소 금액 표기. TS 정본은 apps/web/server/payment/channel.ts 의 `formatMajorAmount` 와
+ * apps/web/server/refund/run-refund.ts 의 `formatRefundAmount` 다. 한쪽을 고치면 다른 쪽도 본다.
+ * 달러는 최소 단위(센트) 정수를 부동소수 나눗셈 없이 정수 나눗셈과 padStart 로 주 단위 문자열로 바꾼다.
+ * 통화가 없거나 KRW 면 원 그대로다.
+ * @param {number} amount
+ * @param {string | undefined} currency
+ * @returns {string}
+ */
+function formatRefundAmount(amount, currency) {
+  if (currency === undefined || currency === "KRW") return `${amount}원`;
+  const cents = String(amount % 100).padStart(2, "0");
+  return `US$${Math.trunc(amount / 100)}.${cents}`;
+}
+
+/**
  * 결과 꼴은 TS `RefundRunResult` 와 같다(시각 칸은 `Date`). 시각은 모두 `formatKst` 문자열로 쓴다.
  * 사람이 읽는 줄에 쓴 시각은 JSON 에도 같은 값으로 든다. 어떤 결과든 첫 줄은 `실행 시각: …` 이다.
  * @param {{ outcome: "refunded" | "rejected" | "error", purchaseId: string, ranAt: Date }} result
@@ -26,10 +41,10 @@ export function formatRefundOutcome(result) {
       const inquiryAt = formatKst(result.inquiryAt);
       return [
         `실행 시각: ${ranAt}`,
-        `환불: 전액 ${result.amount}원 취소 요청함`,
+        `환불: 전액 ${formatRefundAmount(result.amount, result.currency)} 취소 요청함`,
         `환불 시각: ${refundedAt}`,
         `문의 접수 시각: ${inquiryAt}`,
-        JSON.stringify({ outcome: result.outcome, purchaseId: result.purchaseId, ranAt, amount: result.amount, refundedAt, inquiryAt }),
+        JSON.stringify({ outcome: result.outcome, purchaseId: result.purchaseId, ranAt, amount: result.amount, currency: result.currency, refundedAt, inquiryAt }),
       ];
     }
     case "rejected": {

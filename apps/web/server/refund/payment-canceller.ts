@@ -10,19 +10,35 @@
  */
 
 import type { Currency } from "@/server/payment/channel";
+import type { PaymentLookup } from "@/server/payment/payment-lookup";
 
 export interface PaymentCanceller {
-  // currency 는 스텁 단계라 선택 칸이다(ADR-0013 6절은 필수). 환불 구현 task 가 필수로 조인다.
-  cancel(input: { paymentKey: string; amount: number; currency?: Currency; reason: string }): Promise<{ ok: true } | { ok: false; message: string }>;
+  cancel(input: { paymentKey: string; amount: number; currency: Currency; reason: string }): Promise<{ ok: true } | { ok: false; message: string }>;
 }
 
 const PORTONE_BASE = "https://api.portone.io";
 
-export function getPaymentCanceller(): PaymentCanceller {
+export function getPaymentCanceller(deps: { lookup?: PaymentLookup } = {}): PaymentCanceller {
   return {
-    cancel: async ({ paymentKey, amount, reason }) => {
+    cancel: async ({ paymentKey, amount, currency, reason }) => {
       const apiSecret = process.env.PORTONE_API_SECRET;
       if (!apiSecret) return { ok: false, message: "PORTONE_API_SECRET 이 비어 있다" };
+
+      // 달러 취소는 보내기 전에 포트원이 아는 결제 통화와 구매 기록의 통화가 같은지 본다.
+      // payment-lookup 은 Cloudflare 설정 모듈을 끌어오므로 이 갈래에서만 불러온다.
+      if (currency !== "KRW") {
+        let paid;
+        try {
+          const lookup = deps.lookup ?? (await import("@/server/payment/payment-lookup")).createPortOneLookup(apiSecret);
+          paid = await lookup.get(paymentKey);
+        } catch {
+          return { ok: false, message: "결제 통화를 확인하지 못했다" };
+        }
+        if (paid === null) return { ok: false, message: "결제 통화를 확인하지 못했다" };
+        if (paid.currency !== currency) {
+          return { ok: false, message: `결제 통화가 구매 기록과 다르다 (기록 ${currency}, 결제 ${paid.currency})` };
+        }
+      }
 
       let response: Response;
       try {
