@@ -206,3 +206,9 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 - 이동 응답은 `Vary: Accept-Language` 와 `Cache-Control: private, no-store` 를 단다. 같은 주소를 두 Accept-Language 로 연속 요청하는 연기 확인은 TASK-11 의 `smoke.mjs` 몫이다.
 - 상류 확인 요청 2(INDEX N절)의 권고 (가)·(나)를 따랐다. 답이 달라지면 이동 자리·상태 코드·ko 경로 꼴은 `entry-gate.ts` 한 곳에서 바뀐다.
 - PR 본문에 적을 것: 두 빌드의 경로 목록 차이(V2)·미리보기 확인 결과 또는 `미확인`·상류 확인 요청 2 권고대로 간 사실·임시 `match_link` 목적지·CIC-0002 TC 별 결과 표.
+
+## 오케스트레이터 기록 (2026-10-29)
+
+- 위 batch 8 의 "V2(미리보기) 미확인"을 오케스트레이터가 채웠다. 이 가지 head `4994524` 를 스위치 끔(`GLOBAL_LAUNCH` 없음, `.dev.vars` 는 `OWNER_SECRET`·`PAYMENT_MODE=dev` 뿐)으로 `corepack pnpm cf:preview`(workerd, OpenNext 빌드) 에 띄웠다.
+- 결과: `GET /` 200, `GET /result/Y4IsAh6h`(연기 테스트가 만든 결과) 200, `GET /system/saju` 200, `GET /ko` 200, `GET /en` 404(스위치 끔이라 영어 닫힘). 두 칸 이상 경로 rewrite 회귀(task 2절의 `/system/saju` 500)는 나지 않았다.
+- 같은 프리뷰에서 `node scripts/smoke.mjs http://localhost:8787` 97/97 통과. 그래서 V2 둘째 문장은 충족이다.
