@@ -14,8 +14,14 @@ export function fromPortOneAmount(currency: Currency, total: number): number {
   return 0;
 }
 
+/** 최소 단위 정수를 표시용 문자열로 옮긴다. USD 199 는 '1.99' 이고 KRW 는 원 그대로다. */
 export function formatMajorAmount(currency: Currency, minor: number): string {
-  void currency;
-  void minor;
-  return "";
+  if (!Number.isInteger(minor) || minor < 0) {
+    throw new RangeError(`금액은 0 이상의 정수여야 합니다: ${minor}`);
+  }
+  if (currency === "KRW") {
+    return String(minor);
+  }
+  const cents = String(minor % 100).padStart(2, "0");
+  return `${Math.trunc(minor / 100)}.${cents}`;
 }

@@ -30,6 +30,10 @@ const BOUGHT_OPEN: PurchaseRecord = {
   refundedAt: null,
   refundInquiryAt: null,
   refundClaimedAt: null,
+  currency: "KRW",
+  payChannel: "domestic",
+  settleFailure: null,
+  settleCheckedAt: null,
 };
 const BEFORE_OPEN_THIS_YEAR: PurchaseRecord = { ...BOUGHT_OPEN, id: "p-2", periodKey: "2026", openedAt: null };
 const OPENED_THIS_YEAR: PurchaseRecord = { ...BOUGHT_OPEN, id: "p-3", periodKey: "2026" };
