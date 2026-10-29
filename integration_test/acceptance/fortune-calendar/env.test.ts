@@ -10,7 +10,7 @@ import { existsSync } from "node:fs";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { sqliteD1, tableColumns } from "@/lib/__tests__/sqliteD1";
+import { sqliteD1, sqliteD1UpTo, tableColumns } from "@/lib/__tests__/sqliteD1";
 import { ownershipCookieHeader } from "@/server/groups/__tests__/fixtures";
 import { getPersonSource } from "@/server/fortune-calendar/person-source";
 import { getNow } from "@/server/fortune-calendar/now-source";
@@ -176,7 +176,8 @@ describe("env: 시험 DB sqliteD1", () => {
   });
 
   it("env: purchases 에 기간 키와 멤버 칸이 마지막 두 칸으로 더해져 있다", async () => {
-    const columns = await tableColumns(sqliteD1());
+    // 0006 까지만 적용한 표를 본다. 뒤 이관(0007 global-launch)이 칸을 더 붙여도 이 에픽의 사실은 그대로다.
+    const columns = await tableColumns(sqliteD1UpTo(6));
 
     expect(columns.purchases?.slice(-2)).toEqual(["period_key", "viewer_result_id"]);
   });
