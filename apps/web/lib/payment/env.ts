@@ -15,12 +15,17 @@ import {
   type PaymentEnv,
 } from "./config";
 
-export function readPaymentConfig(): PaymentConfig {
-  let bound: PaymentEnv | null = null;
+/** Worker 바인딩만 돌려준다. Worker 밖이면 null 이다. */
+export function readBoundEnv(): Record<string, string | undefined> | null {
   try {
-    bound = getCloudflareContext().env as PaymentEnv;
+    return getCloudflareContext().env as Record<string, string | undefined>;
   } catch {
-    // Worker 밖이다. 환경 변수를 본다.
+    // Worker 밖이다. 호출한 쪽이 환경 변수를 본다.
+    return null;
   }
+}
+
+export function readPaymentConfig(): PaymentConfig {
+  const bound = readBoundEnv() as PaymentEnv | null;
   return resolvePaymentConfig(pickPaymentEnv(bound, process.env), { inWorker: bound !== null });
 }
