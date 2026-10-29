@@ -126,7 +126,11 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 비어 있으면 `_N/A_` 
 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
-| 1 | | | | |
+| 1 | V3 문구 칸 충족 · unit apps/web/components/fortune-calendar/__tests__/group-messages.test.ts (글자 칸은 인수 시험 support 의 정본 상수와 toEqual, 함수 칸은 표 예시 값) | skip: worktree 에서 graphify MCP 가 막혀 Grep 으로 대신. 이 batch 는 칸 값과 함수 몸통만 채우고 시그니처·타입은 그대로 | revert-to-red: 안 돌림 — 문구 상수라 되돌릴 판정이 없다. 정본 대조 시험이 한 글자 차이를 잡는다 | 테스트: group-messages.test.ts ← V3 — 케이스 10개 / 경계값 0·단위 변환 1·판정 순서 0·null 빈값 0·화면 동작 0 (나머지는 문구 정본 대조)<br>테스트 이름: 제목 10개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 10개 = 케이스 10개, 모두 V3 대응. 한국 날짜 변환(UTC 18:00 은 다음 날)이 단위 변환 몫<br>주석 문체: 직역·의인화·자리 0건 |
+| 2 | V1 일부(loading 중 press 불변) 충족 · unit apps/web/components/fortune-calendar/__tests__/group-action-state.test.ts 24건 통과 | skip: 같은 사유. 칸 값과 몸통만 채우고 시그니처 불변, 호출처는 인수 시험 5개와 컴포넌트뿐 | revert-to-red: 리듀서 loading 이 idle 규칙과 case 를 공유하게 바꾸면 6건 red(처리 중 press 불변, 응답 5종 전이). 복구함 | 테스트: group-action-state.test.ts ← V1 — 케이스 24개 / 경계값 0·단위 변환 0·판정 순서 5·null 빈값 1·화면 동작 18<br>테스트 이름: 제목 11개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 11개 = it 11개(it.each 가 24건으로 펼침), 모두 V1 대응<br>주석 문체: 직역·의인화·자리 0건 |
+| 3 | V1 충족 · widget test/acceptance/fortune-calendar/group-create-area.test.tsx (028), group-action-failure.test.tsx (039) 만들기 갈래, group-action-busy.test.tsx (040) 만들기 갈래 통과 | skip: GroupArea 는 props 모양 불변. 호출처 확인은 Grep 으로 대신 | revert-to-red: GroupArea 버튼의 disabled 를 항상 false 로 바꾸면 040 이 "기다리는 동안 버튼" 에서 red. 복구함. 요청 잠금(useRef)만 지우면 040 은 여전히 green(버튼 비활성이 먼저 막는다). 잠금 판별은 batch 2 의 리듀서 시험뿐이다 | 테스트: 새 테스트 없음 — 인수 시험(QA 소유)이 이 batch 의 V1 을 소유한다<br>주석 문체: 직역·의인화·자리 0건 |
+| 4 | V1 충족 · widget group-action-failure(039)·group-action-busy(040) 들어오기 갈래 통과. full·no_group 표시는 batch 10 몫 | skip: JoinForm·NoGroupNotice props 모양 불변 | revert-to-red: 안 돌림 — 같은 인수 시험이 BirthForm 이 아닌 이 폼의 읽기 전용·값 유지·요청 id 를 직접 본다 | 테스트: 새 테스트 없음 — 인수 시험이 소유<br>주석 문체: 직역·의인화·자리 0건 |
+| 5 | V1·V2 충족 · widget group-confirm-dialog(073)·group-confirm-last-member(087)과 039·040 의 나가기·지우기 갈래 통과 | skip: GroupActions props 모양 불변, GroupConfirmDialog 는 신규 | revert-to-red: 안 돌림 — 인수 시험이 요청 수 0·1, 초점, 문장 유무를 직접 단언한다 | 테스트: 새 테스트 없음 — 인수 시험이 소유<br>주석 문체: 직역·의인화·자리 0건 |
 
 ## N. Notes
 
