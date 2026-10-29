@@ -33,11 +33,21 @@ beforeEach(() => {
 });
 
 describe("결제 복귀 route 의 기간 상품 갈래", () => {
-  it("group-deep 으로 돌아오면 구매 확인 없이 404 를 낸다", async () => {
+  it("group-deep 의 결제창이 오류 코드를 붙여 돌려보내면 구매 확인 없이 그룹 결제 화면의 실패 주소로 보낸다", async () => {
+    const response = await callReturn("group-deep", "g-1", "?paymentId=pay-1&code=PAY_PROCESS_CANCELED");
+
+    expect(response.status).toBe(303);
+    expect(response.headers.get("Location")).toBe("/group/g-1/checkout?pay=failed");
+    expect(mocks.confirm).not.toHaveBeenCalled();
+  });
+
+  it("group-deep 의 구매 확인이 실패하면 그룹 결제 화면의 실패 주소로 보낸다", async () => {
+    mocks.confirm.mockResolvedValue({ status: "failed", reason: "bad_input" });
+
     const response = await callReturn("group-deep", "g-1", "?paymentId=pay-1");
 
-    expect(response.status).toBe(404);
-    expect(mocks.confirm).not.toHaveBeenCalled();
+    expect(response.headers.get("Location")).toBe("/group/g-1/checkout?pay=failed");
+    expect(mocks.confirm).toHaveBeenCalledOnce();
   });
 
   it("결제창이 오류 코드를 붙여 돌려보내면 구매 확인 없이 궁합 결제 화면의 실패 주소로 보낸다", async () => {
