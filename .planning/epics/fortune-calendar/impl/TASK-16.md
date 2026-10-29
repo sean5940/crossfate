@@ -144,7 +144,7 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
-| 1 | | | | |
+| 1 | V5 충족 · unit group-deep-view.test.ts. V6 충족 · static gate_verify.sh green. V2(뷰 부분)는 batch 3 의 integration 060 이 닿을 때 최종 확인(이 batch 는 뷰 단위까지) | skip: worktree 에서 graphify MCP 차단, 변경한 두 함수는 스텁 채움이며 시그니처·타입 불변, 운영 호출처 0곳(Grep) | 판별자: 환불 제외 필터와 요령 본문의 열림 분기를 되돌림. 결과: 15건 중 6건 실패(환불 구매를 all_left·axes_open·opened 로 판정, 열기 전 구매에서 loadGroupDeepBody 호출). 복구 후 15건 통과 | 테스트: apps/web/server/groups/__tests__/group-deep-view.test.ts ← V5 — 케이스 15개 / 경계값 0·단위 변환 0·판정 순서 7·null 빈값 6·화면 동작 2<br>테스트 이름: 제목 15개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 15개 = 케이스 15개, 모두 V·결함 종류 대응<br>모킹: loadGroupDeepBody ← V5(호출 0회 관측점), 협력자는 이 하나이고 저장소는 메모리 구현<br>주석 문체: 직역·의인화·자리 0건 |
 | 2 | | | | |
 | 3 | | | | |
 | 4 | | | | |
