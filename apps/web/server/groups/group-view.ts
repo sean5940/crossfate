@@ -5,13 +5,21 @@
  * 소유 쿠키는 결과마다 `own_<결과 id>` 하나다 (`apps/web/lib/ownership.ts:18-66`).
  */
 
+import { kstYear } from "@/server/fortune-calendar/kst-period";
+import { getOwnershipReader } from "@/server/fortune-calendar/ownership";
 import type { OwnershipReader } from "@/server/fortune-calendar/ownership";
-import type { PersonSource } from "@/server/fortune-calendar/person-source";
+import { getPersonSource } from "@/server/fortune-calendar/person-source";
+import type { FortunePerson, PersonSource, SubAxisValues } from "@/server/fortune-calendar/person-source";
 import type { PaidMarker } from "@/server/fortune-calendar/products";
+import { workYearLine } from "@/server/fortune-calendar/year-content";
+import { getPurchaseStore } from "@/server/purchases/purchase-store";
 import type { PurchaseStore } from "@/server/purchases/purchase-store";
 
 import type { GroupDeepView, GroupTipsView } from "./group-deep-view";
-import type { GroupStore } from "./group-store";
+import { invitePath } from "./group-actions";
+import { getGroupStore } from "./group-store";
+import type { GroupMember, GroupStore } from "./group-store";
+import { overallWorkScore, workAxisScores } from "./work-axes";
 
 export interface GroupPeerCard {
   memberNo: number;
@@ -47,11 +55,88 @@ export interface GroupViewDeps {
   persons: PersonSource;
 }
 
-/** 그룹 행이 없거나 결과 있는 멤버가 0명이면 `no_group` 이다. `isLastMember` 는 peers 가 빈 member 다. */
+/**
+ * 그룹 행이 없거나 결과 있는 멤버가 0명이면 `no_group` 이다. `isLastMember` 는 peers 가 빈 member 다.
+ * 결과가 지워졌는데 정리가 빠진 멤버(사람이나 소축 값을 못 읽는 멤버)는 없는 사람으로 센다. 저장소에는 쓰지 않는다.
+ * 쿠키의 결과가 멤버가 아니면 `join` 이다. 쿠키의 결과가 멤버이나 값만 못 읽으면 동료 카드 없는 `member` 다. 그룹 상세 칸(deep·pastYears·selected·paid)은 TASK-16 이 채운다.
+ */
 export async function getGroupView(
-  _input: { groupId: string; locale: string; now: Date; selectedYear?: string; paid?: string },
-  _cookieHeader: string | null,
-  _deps?: GroupViewDeps,
+  input: { groupId: string; locale: string; now: Date; selectedYear?: string; paid?: string },
+  cookieHeader: string | null,
+  deps?: GroupViewDeps,
 ): Promise<GroupView> {
-  return { kind: "no_group" };
+  const { groups, purchases, owners, persons } = deps ?? {
+    groups: getGroupStore(),
+    purchases: getPurchaseStore(),
+    owners: getOwnershipReader(),
+    persons: getPersonSource(),
+  };
+  const { groupId } = input;
+
+  const group = await groups.findGroup(groupId);
+  if (group === null) return { kind: "no_group" };
+
+  // listMembers 는 member_no 오름차순이라 살아 있는 멤버도 그 순서를 지킨다.
+  const owned = new Set(await owners.ownedResultIds(cookieHeader));
+  const alive: { member: GroupMember; person: FortunePerson; subAxes: SubAxisValues }[] = [];
+  let unreadableSelf: GroupMember | null = null;
+  for (const member of await groups.listMembers(groupId)) {
+    const person = await persons.person(member.resultId);
+    const subAxes = person === null ? null : await persons.subAxes(member.resultId);
+    if (person !== null && subAxes !== null) alive.push({ member, person, subAxes });
+    else if (owned.has(member.resultId)) unreadableSelf = member;
+  }
+  if (alive.length === 0) return { kind: "no_group" };
+
+  const self = alive.find((entry) => owned.has(entry.member.resultId));
+  // 값을 못 읽는 자기 멤버 행은 새로 들어와 결과 저장이 뒤따르는 경우와 지워진 결과의 정리가 빠진 경우를 가르지 못한다.
+  // 그래서 동료 카드 없는 멤버 화면만 보여 주고 그룹 지우기는 보여 주지 않는다.
+  if (self === undefined && unreadableSelf !== null) {
+    return {
+      kind: "member",
+      groupId,
+      selfResultId: unreadableSelf.resultId,
+      selfMemberNo: unreadableSelf.memberNo,
+      isCreatorMember: false,
+      isLastMember: false,
+      viewerHasKeepablePurchase: false,
+      invitePath: invitePath(input.locale, groupId),
+      peers: [],
+      deep: null,
+      pastYears: [],
+      selected: null,
+      paid: null,
+    };
+  }
+  if (self === undefined) return { kind: "join", groupId };
+
+  const year = kstYear(input.now);
+  const peers: GroupPeerCard[] = alive
+    .filter((entry) => entry !== self)
+    .map((peer) => ({
+      memberNo: peer.member.memberNo,
+      overallScore: overallWorkScore(workAxisScores(self.subAxes, peer.subAxes)),
+      year,
+      yearLine: workYearLine(self.person, peer.person, year),
+    }));
+
+  const keepable = (await purchases.listGroupDeepPurchases(groupId)).some(
+    (purchase) => purchase.viewerResultId === self.member.resultId && purchase.refundedAt === null,
+  );
+
+  return {
+    kind: "member",
+    groupId,
+    selfResultId: self.member.resultId,
+    selfMemberNo: self.member.memberNo,
+    isCreatorMember: group.creatorResultId === self.member.resultId,
+    isLastMember: peers.length === 0,
+    viewerHasKeepablePurchase: keepable,
+    invitePath: invitePath(input.locale, groupId),
+    peers,
+    deep: null,
+    pastYears: [],
+    selected: null,
+    paid: null,
+  };
 }

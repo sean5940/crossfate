@@ -1,19 +1,91 @@
 /**
- * 그룹 페이지의 스텁이다 (ADR-0007 6절 `/[locale]/group/[id]`). TASK-11 이후 채운다.
- * 스텁은 항상 404 를 낸다. 채울 때 한국어가 아니면 `/ko/group/<id>` 로 보내고 `getGroupView` 결과로 화면을 조립한다.
- * 남의 그룹이 검색에 잡히면 사고라 `robots` 는 스텁 단계부터 막아 둔다.
+ * 그룹 페이지다 (ADR-0007 6절 `/[locale]/group/[id]`).
+ * 단계가 닫혔으면 404 이고 한국어가 아닌 로캘은 저장소를 읽기 전에 한국어 주소로 307 이동한다.
+ * `getGroupView` 가 고른 갈래대로 그룹 없음 문구·들어오기 폼·멤버 화면을 그린다.
+ * 그룹이 있는 갈래는 주마다 첫 열람을 한 행 남기고 그룹 없음은 남기지 않는다.
+ * 남의 그룹이 검색에 잡히면 사고라 `robots` 를 막는다.
  */
 
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { headers } from "next/headers";
+import { notFound, redirect } from "next/navigation";
+
+import { GROUP_PAGE_MESSAGES_KO, JOIN_MESSAGES_KO } from "@/components/fortune-calendar/group-messages";
+import { GroupActions } from "@/components/fortune-calendar/GroupActions";
+import { GroupInviteLink } from "@/components/fortune-calendar/GroupInviteLink";
+import { GroupPeerList } from "@/components/fortune-calendar/GroupPeerList";
+import { JoinForm } from "@/components/fortune-calendar/JoinForm";
+import { NoGroupNotice } from "@/components/fortune-calendar/NoGroupNotice";
+import { fcKeyAttr } from "@/components/fortune-calendar/ux-key";
+import { pageContext } from "@/i18n/server";
+import { getNow } from "@/server/fortune-calendar/now-source";
+import { isKoreanLocale } from "@/server/fortune-calendar/products";
+import { isPhaseReleased } from "@/server/fortune-calendar/release";
+import { koreanGroupRedirectPath } from "@/server/groups/group-redirect";
+import { getGroupView } from "@/server/groups/group-view";
+import { getWeeklyViewStore, recordWeeklyView } from "@/server/metrics/weekly-views";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { robots: { index: false, follow: false } };
 }
 
-export default async function Page(_props: {
+export default async function Page({
+  params,
+  searchParams,
+}: {
   params: Promise<{ locale: string; id: string }>;
   searchParams: Promise<{ year?: string; paid?: string }>;
 }) {
-  notFound();
+  const { locale } = await pageContext(params);
+  if (!isPhaseReleased("group")) notFound();
+  const { id } = await params;
+  const query = await searchParams;
+  if (!isKoreanLocale(locale)) redirect(koreanGroupRedirectPath(id, "group", query));
+
+  const messages = GROUP_PAGE_MESSAGES_KO;
+  const now = getNow();
+  const requestHeaders = await headers();
+  const view = await getGroupView(
+    { groupId: id, locale, now, selectedYear: query?.year, paid: query?.paid },
+    requestHeaders.get("cookie"),
+  );
+
+  if (view.kind === "no_group") {
+    return (
+      <main className="mx-auto w-full max-w-xl px-5 py-10">
+        <NoGroupNotice screen="07" text={messages.noGroup} />
+      </main>
+    );
+  }
+
+  // 열람 기록은 화면보다 덜 중요하다. 저장소를 얻는 줄에서 던져도 그룹 화면은 그린다.
+  try {
+    await recordWeeklyView({ kind: "group", targetId: id, now, headers: requestHeaders }, { store: getWeeklyViewStore() });
+  } catch (error) {
+    console.error(`[weekly-view] 저장소를 얻지 못함: ${error instanceof Error ? error.message : String(error)}`);
+  }
+
+  if (view.kind === "join") return <JoinForm groupId={id} locale={locale} messages={JOIN_MESSAGES_KO} />;
+
+  return (
+    <main className="mx-auto w-full max-w-xl px-5 py-10" {...fcKeyAttr("07", "group_page")}>
+      <h1 className="font-display text-2xl font-bold break-keep" {...fcKeyAttr("07", "group_title")}>
+        {messages.title}
+      </h1>
+      <p className="mt-2 text-[15px] text-[var(--color-muted)]" {...fcKeyAttr("07", "self_label")}>
+        {messages.selfLabel(view.selfMemberNo)}
+      </p>
+      <GroupPeerList peers={view.peers} invitePath={view.invitePath} messages={messages} />
+      {view.peers.length > 0 && <GroupInviteLink invitePath={view.invitePath} label={messages.inviteLinkLabel} />}
+      <div className="mt-10 space-y-3">
+        <GroupActions
+          groupId={view.groupId}
+          isCreatorMember={view.isCreatorMember}
+          isLastMember={view.isLastMember}
+          viewerHasKeepablePurchase={view.viewerHasKeepablePurchase}
+          messages={messages}
+        />
+      </div>
+    </main>
+  );
 }

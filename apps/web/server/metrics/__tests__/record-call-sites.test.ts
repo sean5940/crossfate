@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * 주간 열람 기록 호출이 궁합·결과 페이지에만 있는지 소스를 읽어 센다. task V4.
+ * 주간 열람 기록 호출이 궁합·결과·그룹 페이지에만 있는지 소스를 읽어 센다. task V4.
  * `rg -n "recordWeeklyView" apps/web --glob '!**\/*.test.*'` 와 같은 규칙이다.
  * 미리보기 이미지와 route handler 는 봇이 가장 많이 두드리는 곳이라 호출이 들어가면 재열람 비율이 부푼다.
  */
@@ -43,8 +43,9 @@ describe("주간 열람 기록 호출 위치", () => {
     expect(countNeedle("const nothing = 1;")).toBe(0);
   });
 
-  it("호출은 궁합 페이지와 결과 페이지와 정의 파일에만 있다", () => {
+  it("호출은 그룹 페이지와 궁합 페이지와 결과 페이지와 정의 파일에만 있다", () => {
     expect(filesWithCall()).toEqual([
+      "app/[locale]/group/[id]/page.tsx",
       "app/[locale]/match/[id]/page.tsx",
       "app/[locale]/result/[id]/page.tsx",
       "server/metrics/weekly-views.ts",
