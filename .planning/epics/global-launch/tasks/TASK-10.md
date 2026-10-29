@@ -12,7 +12,7 @@ kind: impl
 owner_function: engineer
 risk: high
 implements: [REQ-global-launch-005, REQ-global-launch-006, REQ-global-launch-010, REQ-global-launch-016, REQ-global-launch-019, REQ-global-launch-022, REQ-global-launch-023, REQ-global-launch-026, NFR-global-launch-01, UX-global-launch-04]
-tested-by: [TC-global-launch-006, TC-global-launch-009, TC-global-launch-010, TC-global-launch-019, TC-global-launch-028, TC-global-launch-032, TC-global-launch-037, TC-global-launch-038, TC-global-launch-040, TC-global-launch-042, TC-global-launch-047, TC-global-launch-048, TC-global-launch-049, TC-global-launch-050]
+tested-by: [TC-global-launch-006, TC-global-launch-009, TC-global-launch-010, TC-global-launch-033, TC-global-launch-019, TC-global-launch-028, TC-global-launch-032, TC-global-launch-037, TC-global-launch-038, TC-global-launch-040, TC-global-launch-042, TC-global-launch-047, TC-global-launch-048, TC-global-launch-049, TC-global-launch-050]
 decided-by: [ADR-0012, ADR-0013, ADR-0014, UXDR-0012, UXDR-0013, UXDR-0014]
 input-docs:
   - .planning/epics/global-launch/brief.md
