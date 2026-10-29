@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { ENABLED_LOCALES } from "@/i18n/config";
+import { enabledLocales } from "@/i18n/config";
 
 import { getMatchPaidItemsLabels } from "../messages";
+
+const ENABLED_LOCALES = enabledLocales();
 
 describe("궁합 유료 항목 이름표", () => {
   // 켜지 않은 로캘 코드가 와도 빈 이름표를 내면 안 된다. 한국어 이름표로 돌아서는지 본다.

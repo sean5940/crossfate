@@ -43,10 +43,28 @@ export type PremiumProduct = "luck-deep" | "match-deep";
  */
 export const OPEN_STEP_PURCHASE_COLUMNS = ["opened_at", "refund_claimed_at", "refund_inquiry_at"] as const;
 
+export type PeriodProduct = "week-deep" | "year-deep" | "group-deep";
+
+export type StoredProduct = PremiumProduct | PeriodProduct;
+
+export const PERIOD_PRODUCTS: readonly PeriodProduct[] = ["week-deep", "year-deep", "group-deep"];
+
+/**
+ * 0006 이관이 `purchases` 에 더하는 칸 전부다. 다시 만든 표의 나머지 칸은 0005 까지의 칸 그대로다.
+ * 대응: `periodKey` <- period_key, `viewerResultId` <- viewer_result_id (luck-deep·match-deep 은 둘 다 null).
+ */
+export const FORTUNE_CALENDAR_PURCHASE_COLUMNS = ["period_key", "viewer_result_id"] as const;
+
+/** 0006 이관이 표 제약 `unique (product_id, target_id)` 대신 두는 유일 색인 이름이다. */
+export const PURCHASES_PERIOD_UNIQUE_INDEX = "purchases_period_uq";
+
 export interface PurchaseRecord {
   id: string;
-  product: PremiumProduct;
+  product: StoredProduct;
   subjectId: string;
+  /** luck-deep·match-deep 행은 칸을 두지 않거나 null 이다. 기존 시험 도우미가 이 칸 없이 레코드를 만들어 옵션으로 둔다. */
+  periodKey?: string | null;
+  viewerResultId?: string | null;
   amount: number;
   paymentKey: string;
   paymentConfirmedAt: Date | null;
@@ -97,6 +115,28 @@ export interface PurchaseTimes {
   refundClaimedAt: Date | null;
 }
 
+/** reused 는 같은 기간 키의 결제 확인 전 행, already_bought 는 같은 기간 키의 결제 확인·환불 안 된 행이다. */
+export type CreatePendingPeriodPurchaseResult =
+  | { status: "created" | "reused"; purchase: PurchaseRecord }
+  | { status: "already_bought"; purchase: PurchaseRecord };
+
+/** viewerResultId 는 group-deep 일 때만 쓰고 그때는 필수다. */
+export interface PeriodPurchaseQuery {
+  product: PeriodProduct;
+  subjectId: string;
+  periodKey: string;
+  viewerResultId?: string;
+}
+
+export interface PendingPeriodPurchase {
+  product: PeriodProduct;
+  subjectId: string;
+  periodKey: string;
+  viewerResultId: string | null;
+  amount: number;
+  startedAt: Date;
+}
+
 export interface PurchaseStore {
   findBySubject(product: PremiumProduct, subjectId: string): Promise<PurchaseRecord | null>;
   findById(purchaseId: string): Promise<PurchaseRecord | null>;
@@ -120,6 +160,13 @@ export interface PurchaseStore {
     failure: SettleFailure,
     checkedAt: Date,
   ): Promise<MarkSettleFailedResult>;
+  createPendingPeriodPurchase(input: PendingPeriodPurchase): Promise<CreatePendingPeriodPurchaseResult>;
+  settlePeriodPurchase(input: { purchaseId: string; paymentKey: string; paidAt: Date }): Promise<{ settled: boolean }>;
+  findPeriodPurchase(query: PeriodPurchaseQuery): Promise<PurchaseRecord | null>;
+  listPeriodPurchases(query: Omit<PeriodPurchaseQuery, "periodKey">): Promise<PurchaseRecord[]>;
+  listGroupDeepPurchases(groupId: string): Promise<PurchaseRecord[]>;
+  getDeepSnapshot(purchaseId: string): Promise<string | null>;
+  putDeepSnapshot(purchaseId: string, content: string, at: Date): Promise<void>;
 }
 
 /** D1 바인딩이 있으면 D1 구현을, 없으면 파일 구현을 낸다. 구현 객체가 상태 없이 가벼워 캐시하지 않는다. */

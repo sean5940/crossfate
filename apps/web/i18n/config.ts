@@ -7,8 +7,9 @@ import type { Locale } from "@crossfate/narrate";
  * 깨지지 않게 next.config 의 rewrite 가 안쪽에서 /ko 아래로 돌려 준다.
  * 다른 언어는 /en/result/... 처럼 접두어를 붙인다.
  *
- * 번역을 검수하기 전까지는 enabled 를 끈다. 꺼진 언어 주소는 rewrite 에서
- * 빠지지 않아 /ko 아래로 넘어가고, 거기서 찾을 페이지가 없어 404 가 된다.
+ * 어느 언어를 켤지는 환경값이 정한다(아래 enabledLocales). 번역을 검수하기 전까지는
+ * 켜지 않는다. 꺼진 언어 주소는 rewrite 에서 빠지지 않아 /ko 아래로 넘어가고
+ * 거기서 찾을 페이지가 없어 404 가 된다.
  *
  * next.config 가 이 파일을 읽는다. 런타임 import 를 두지 않는다(타입만).
  */
@@ -18,37 +19,22 @@ interface LocaleSetting {
   /** html lang 과 hreflang 에 쓰는 BCP 47 태그. */
   lang: string;
   dir: "ltr" | "rtl";
-  enabled: boolean;
 }
 
 export const LOCALE_SETTINGS: Record<Locale, LocaleSetting> = {
-  ko: { lang: "ko", dir: "ltr", enabled: true },
-  en: { lang: "en", dir: "ltr", enabled: false },
-  ja: { lang: "ja", dir: "ltr", enabled: false },
-  "zh-hant": { lang: "zh-Hant", dir: "ltr", enabled: false },
-  "zh-hans": { lang: "zh-Hans", dir: "ltr", enabled: false },
-  th: { lang: "th", dir: "ltr", enabled: false },
-  vi: { lang: "vi", dir: "ltr", enabled: false },
-  id: { lang: "id", dir: "ltr", enabled: false },
-  ar: { lang: "ar", dir: "rtl", enabled: false },
+  ko: { lang: "ko", dir: "ltr" },
+  en: { lang: "en", dir: "ltr" },
+  ja: { lang: "ja", dir: "ltr" },
+  "zh-hant": { lang: "zh-Hant", dir: "ltr" },
+  "zh-hans": { lang: "zh-Hans", dir: "ltr" },
+  th: { lang: "th", dir: "ltr" },
+  vi: { lang: "vi", dir: "ltr" },
+  id: { lang: "id", dir: "ltr" },
+  ar: { lang: "ar", dir: "rtl" },
 };
 
-/**
- * 검수용 미리보기. 빌드할 때 `NEXT_PUBLIC_PREVIEW_LOCALES=en,ja`(또는 `all`)를 주면
- * 꺼 둔 언어도 켠 것처럼 동작한다. 원어민 검토자에게 버전 미리보기 주소로 보여
- * 줄 때 쓴다. 운영 배포에서는 주지 않는다. 빌드 때 코드에 박힌다.
- */
-const PREVIEW = (process.env.NEXT_PUBLIC_PREVIEW_LOCALES ?? "")
-  .split(",")
-  .map((s) => s.trim())
-  .filter(Boolean);
-
-export const ENABLED_LOCALES = (Object.keys(LOCALE_SETTINGS) as Locale[]).filter(
-  (l) => LOCALE_SETTINGS[l].enabled || PREVIEW.includes("all") || PREVIEW.includes(l),
-);
-
-export function isEnabledLocale(value: string): value is Locale {
-  return (ENABLED_LOCALES as string[]).includes(value);
+export function isEnabledLocale(value: string, env?: Readonly<Record<string, string | undefined>>): value is Locale {
+  return (enabledLocales(env) as readonly string[]).includes(value);
 }
 
 // 스텁(TASK-0a). 몸체는 구현 task 가 채운다. 시그니처는 ADR-0014 6절 그대로.
@@ -58,9 +44,7 @@ export function isGlobalLaunchEnabled(): boolean {
   return false;
 }
 
-export function enabledLocales(): readonly AppLocale[] {
-  return [];
-}
+// ADR-0014 6절의 enabledLocales 는 아래 seo-geo-aeo 의 ENABLED_LOCALES 구현을 그대로 쓴다. TASK-6 이 GLOBAL_LAUNCH 와 한 판정으로 묶는다.
 
 export function isLocaleEnabled(locale: string): locale is AppLocale {
   void locale;
@@ -86,7 +70,7 @@ export function localePath(locale: Locale, path: string): string {
  * 받아 줘서 드러나지 않았다.
  */
 export function defaultLocaleRewrites() {
-  const keep = [...ENABLED_LOCALES, "_next", "api", "favicon\\.ico"].join("|");
+  const keep = [...enabledLocales(), "_next", "api", "favicon\\.ico", "robots\\.txt", "sitemap\\.xml", "llms\\.txt"].join("|");
   const first = `(?!(?:${keep})(?:/|$))[^/]+`;
   return [
     { source: "/", destination: `/${DEFAULT_LOCALE}` },
@@ -95,4 +79,68 @@ export function defaultLocaleRewrites() {
       destination: `/${DEFAULT_LOCALE}/:first/:rest*`,
     },
   ];
+}
+
+export type SupportedLocale = Locale;
+
+/** 지원 언어 9개. narrate 의 LOCALES 와 같은 순서다. next.config 가 읽으므로 런타임 import 없이 적는다. */
+export const SUPPORTED_LOCALES: readonly SupportedLocale[] = [
+  "ko",
+  "en",
+  "ja",
+  "zh-hant",
+  "zh-hans",
+  "th",
+  "vi",
+  "id",
+  "ar",
+];
+
+export const ENABLED_LOCALES_ENV = "ENABLED_LOCALES";
+
+export class EnabledLocalesError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "EnabledLocalesError";
+  }
+}
+
+/**
+ * 환경값 문자열에서 켜진 언어를 읽는다. 쉼표로 나눠 앞뒤 공백과 빈 조각을 버리고
+ * 겹침을 합친다. 결과는 SUPPORTED_LOCALES 순서다. 값이 없거나 비면 한국어만 켠다.
+ * 지원하지 않는 언어가 있거나 한국어가 빠져 있으면 EnabledLocalesError 를 던진다.
+ */
+export function parseEnabledLocales(raw: string | undefined): readonly SupportedLocale[] {
+  if (raw === undefined || raw.trim() === "") return [DEFAULT_LOCALE];
+  const parts = raw
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const unknown = parts.filter((p) => !isSupportedLocale(p));
+  if (unknown.length > 0) {
+    throw new EnabledLocalesError(`${ENABLED_LOCALES_ENV} 에 지원하지 않는 언어가 있습니다: ${unknown.join(", ")}`);
+  }
+  const set = new Set(parts);
+  if (!set.has(DEFAULT_LOCALE)) {
+    throw new EnabledLocalesError(`${ENABLED_LOCALES_ENV} 에는 ${DEFAULT_LOCALE} 가 반드시 들어가야 합니다: ${raw}`);
+  }
+  return SUPPORTED_LOCALES.filter((l) => set.has(l));
+}
+
+/**
+ * 켜진 언어. env 를 넘기면 그 객체에서, 아니면 process.env 에서 읽는다.
+ * 호출할 때마다 계산한다. 모듈 최상위에 캐시하지 않는다.
+ * process.env.ENABLED_LOCALES 를 글자 그대로 적어야 Next 의 env 설정이 빌드 때 값을 치환한다.
+ */
+export function enabledLocales(env?: Readonly<Record<string, string | undefined>>): readonly SupportedLocale[] {
+  return parseEnabledLocales(env ? env[ENABLED_LOCALES_ENV] : process.env.ENABLED_LOCALES);
+}
+
+/** 빌드 때 번들에 박을 환경값. next.config 의 env 에 넘긴다. */
+export function enabledLocalesBuildEnv(): Record<string, string> {
+  return { [ENABLED_LOCALES_ENV]: enabledLocales().join(",") };
+}
+
+export function isSupportedLocale(raw: string): raw is SupportedLocale {
+  return (SUPPORTED_LOCALES as readonly string[]).includes(raw);
 }
