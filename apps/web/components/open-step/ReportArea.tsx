@@ -9,20 +9,24 @@
 
 import type { JSX } from "react";
 
-import type { UnconfirmedMessages } from "@/components/global-launch/unconfirmed-messages";
+import { UnconfirmedPaymentNotice } from "@/components/global-launch/UnconfirmedPaymentNotice";
+import { UNCONFIRMED_MESSAGES_KO, type UnconfirmedMessages } from "@/components/global-launch/unconfirmed-messages";
+import { offerScreenOf } from "@/components/global-launch/ux-key";
+import { getRefundContact } from "@/i18n/legal/refund-contact";
 import type { ReportView } from "@/server/open-step/report-view";
 
 import { MatchPaidItemsView } from "./MatchPaidItemsView";
 import { OpenStepReport } from "./OpenStepReport";
 import { OpenedReport } from "./OpenedReport";
 import type { MatchPaidItemsLabels, OpenStepMessages } from "./messages";
+import { UX_KEY_ATTR, screenOf, uxKey } from "./ux-key";
 
 export interface ReportAreaProps {
   view: Exclude<ReportView, { kind: "unchanged" }>;
   messages: OpenStepMessages;
   // 궁합 유료 항목의 이름표다. 항목이 있어도 이름표가 없으면 그리지 않는다.
   paidItemsLabels?: MatchPaidItemsLabels;
-  // 결제 미확인 안내 문구와 문의처다. 스텁(TASK-0a)이라 아직 읽지 않는다. 구현 task 가 unconfirmed 분기와 함께 쓴다.
+  // 결제 미확인 안내 문구와 문의처다. 빼면 한국어 문구와 환불 문의 메일을 쓴다.
   unconfirmedMessages?: UnconfirmedMessages;
   contact?: string;
 }
@@ -43,8 +47,22 @@ export function ReportArea(props: ReportAreaProps): JSX.Element {
     );
   }
 
-  // 스텁(TASK-0a). 구현 task 가 report_area > report_title + UnconfirmedPaymentNotice 로 채운다.
-  if (view.kind === "unconfirmed") return <></>;
+  // 결제 미확인은 제목과 안내와 문의처만 그린다. 목차·열어보기 버튼·구매 버튼은 없다.
+  if (view.kind === "unconfirmed") {
+    const keyAttr = (element: "report_area" | "report_title") => ({ [UX_KEY_ATTR]: uxKey(screenOf(view.product), element) });
+    return (
+      <section className="mt-12" {...keyAttr("report_area")}>
+        <h2 className="font-display text-2xl font-bold break-keep" {...keyAttr("report_title")}>
+          {view.title}
+        </h2>
+        <UnconfirmedPaymentNotice
+          screen={offerScreenOf(view.product)}
+          messages={props.unconfirmedMessages ?? UNCONFIRMED_MESSAGES_KO}
+          contact={props.contact ?? getRefundContact()}
+        />
+      </section>
+    );
+  }
 
   return (
     <>

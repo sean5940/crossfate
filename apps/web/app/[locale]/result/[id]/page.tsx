@@ -32,6 +32,7 @@ import { DeleteReading } from "@/components/DeleteReading";
 import { GenderPick } from "@/components/GenderPick";
 import { shouldOmitPaidOffer } from "@/server/paid-sale/paid-sale-gate";
 import { getOpenStepMessages } from "@/components/open-step/messages";
+import { getUnconfirmedMessages } from "@/components/global-launch/unconfirmed-messages";
 import { ReportArea } from "@/components/open-step/ReportArea";
 import { Paywall } from "@/components/Paywall";
 import { BirthPlaceRow } from "@/components/place/BirthPlaceRow";
@@ -45,7 +46,7 @@ import { PastPeriodList } from "@/components/fortune-calendar/PastPeriodList";
 import { PeriodDeepArea } from "@/components/fortune-calendar/PeriodDeepArea";
 import { YearArea } from "@/components/fortune-calendar/YearArea";
 import { periodDeepMessagesKo, YEAR_AREA_MESSAGES_KO } from "@/components/fortune-calendar/messages";
-import { localePath } from "@/i18n/config";
+import { localePath, type AppLocale } from "@/i18n/config";
 import { pageContext } from "@/i18n/server";
 import { defaultPayerName } from "@/lib/checkoutCustomer";
 import { genderPickView } from "@/lib/genderPick";
@@ -144,7 +145,9 @@ export default async function ResultPage({ params, searchParams }: Params) {
   const purchase = await findUnlockedPurchase("luck-deep", id);
   const omitPaidOffer = shouldOmitPaidOffer(locale, purchase !== null);
   // 열기 전인지 연 뒤인지는 이 한 곳에서 정한다.
-  const reportView = await getReportView("luck-deep", id);
+  // 결제 미확인 갈래의 제목과 안내는 영어와 한국어만 있어 그 밖의 언어는 한국어로 읽는다.
+  const reportLocale: AppLocale = locale === "en" ? "en" : "ko";
+  const reportView = await getReportView("luck-deep", id, undefined, reportLocale);
   const adapter = paymentAdapter();
   // 계약 내용 줄과 지우기 버튼은 결과를 만든 브라우저에만 보인다.
   const owner = await isOwner(id);
@@ -288,7 +291,11 @@ export default async function ResultPage({ params, searchParams }: Params) {
           아래 결제 구획의 성별·열 해 흐름 조건과 묶지 않는다. */}
       {reportView.kind !== "unchanged" && (
         <>
-          <ReportArea view={reportView} messages={getOpenStepMessages(locale)} />
+          <ReportArea
+            view={reportView}
+            messages={getOpenStepMessages(locale)}
+            unconfirmedMessages={getUnconfirmedMessages(reportLocale)}
+          />
           {receipt && <PurchaseReceipt fields={receipt} t={ui.receipt} />}
         </>
       )}

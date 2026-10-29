@@ -253,7 +253,8 @@ export async function confirmPayment(input: {
     return { error: getMessages(locale).ui.errors.badProduct };
   }
 
-  const result = await paymentAdapter().confirm({
+  const { confirmCheckoutPayment } = await import("@/server/payment/confirm-checkout");
+  const result = await confirmCheckoutPayment({
     productId: product.id,
     targetId: input.targetId,
     paymentId: input.paymentId,

@@ -13,6 +13,7 @@ import { isEnabledLocale, localePath } from "@/i18n/config";
 import { paymentAdapter } from "@/lib/purchase";
 import { confirmPeriodCheckout } from "@/server/fortune-calendar/period-checkout";
 import { isPeriodProduct, periodConfirmRedirect } from "@/server/fortune-calendar/products";
+import { confirmCheckoutPayment } from "@/server/payment/confirm-checkout";
 import type { PeriodProduct } from "@/server/purchases/purchase-store";
 import { systemClock } from "@/server/time";
 
@@ -69,6 +70,6 @@ export async function GET(
   const adapter = paymentAdapter();
   if (!adapter.live) return redirectTo(failed);
 
-  const confirmed = await adapter.confirm({ productId: product.id, targetId, paymentId });
+  const confirmed = await confirmCheckoutPayment({ productId: product.id, targetId, paymentId });
   return redirectTo(confirmed.ok ? base : failed);
 }

@@ -1,5 +1,6 @@
-// 스텁(TASK-0a). 몸체는 구현 task 가 채운다. 시그니처는 ADR-0012 6절 그대로.
-// 구현 task 는 lib/legal.ts 의 CONTACT_EMAIL 을 쓴다.
+// 환불 정책 문의 문장의 `{email}` 자리에 들어가는 값과 같은 값이다(`KR.ko.json`, lib/legal.ts).
+import { CONTACT_EMAIL } from "@/lib/legal";
+
 export function getRefundContact(): string {
-  return "";
+  return CONTACT_EMAIL;
 }

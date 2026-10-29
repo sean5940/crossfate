@@ -26,6 +26,29 @@ function pendingRecord(overrides: Parameters<typeof purchaseRecord>[0] = {}) {
 }
 
 export function registerSettleCases(label: string, seed: SeedStore): void {
+  describe(`${label}의 findByPaymentKey`, () => {
+    it("결제 키가 같은 구매를 찾아 그 구매 기록을 돌려준다", async () => {
+      const store = await seed([pendingRecord()]);
+
+      const found = await store.findByPaymentKey(PAYMENT_KEY);
+
+      expect(found).toEqual(await store.findById(PURCHASE_ID));
+      expect(found?.id).toBe(PURCHASE_ID);
+    });
+
+    it("어느 구매에도 없는 결제 키는 null 을 돌려준다", async () => {
+      const store = await seed([pendingRecord()]);
+
+      expect(await store.findByPaymentKey("없는-결제-키")).toBeNull();
+    });
+
+    it("결제 키가 빈 구매가 있어도 빈 결제 키로는 찾지 못한다", async () => {
+      const store = await seed([pendingRecord({ paymentKey: "" })]);
+
+      expect(await store.findByPaymentKey("")).toBeNull();
+    });
+  });
+
   describe(`${label}의 markSettled`, () => {
     it("결제 키가 다른 요청은 payment_mismatch 로 거절하고 구매를 바꾸지 않는다", async () => {
       const store = await seed([pendingRecord()]);

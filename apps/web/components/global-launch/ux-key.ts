@@ -8,6 +8,5 @@ export function uxKeyGL(screen: GlobalLaunchScreen, element: string): string {
 }
 
 export function offerScreenOf(product: PremiumProduct): "02" | "03" {
-  void product;
-  return "02";
+  return product === "match-deep" ? "03" : "02";
 }

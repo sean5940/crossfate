@@ -56,6 +56,17 @@ function matchPurchase(overrides: Partial<PurchaseRecord> = {}): PurchaseRecord 
   return purchaseRecord({ product: "match-deep", subjectId: MATCH_SUBJECT, ...overrides });
 }
 
+// 엑심베이 결제가 금액 대조에서 어긋나 결제 확인 전으로 남은 구매다.
+function unconfirmedRecord(overrides: Partial<PurchaseRecord> = {}): PurchaseRecord {
+  return purchaseRecord({
+    payChannel: "eximbay",
+    currency: "USD",
+    paymentConfirmedAt: null,
+    settleFailure: "amount_mismatch",
+    ...overrides,
+  });
+}
+
 afterEach(() => {
   source.report = null;
   source.error = null;
@@ -79,6 +90,31 @@ describe("리포트 영역의 갈래 판정", () => {
       kind: "pre_open",
     },
     { situation: "열람 시각만 있으면", purchase: purchaseRecord({ openedAt: FIRST_OPEN_AT }), kind: "opened" },
+    {
+      situation: "결제 확인 전 엑심베이 구매에 결제 미확인 기록이 있으면",
+      purchase: unconfirmedRecord(),
+      kind: "unconfirmed",
+    },
+    {
+      situation: "결제 확인 전 엑심베이 구매에 결제 미확인 기록이 없으면",
+      purchase: unconfirmedRecord({ settleFailure: null }),
+      kind: "unchanged",
+    },
+    {
+      situation: "결제 미확인 기록이 있어도 국내 채널 구매면",
+      purchase: unconfirmedRecord({ payChannel: "domestic" }),
+      kind: "unchanged",
+    },
+    {
+      situation: "결제 미확인 기록이 있는 엑심베이 구매가 환불됐으면",
+      purchase: unconfirmedRecord({ refundedAt: REFUNDED_AT }),
+      kind: "unchanged",
+    },
+    {
+      situation: "결제 미확인 기록이 있어도 결제 확인 시각이 있으면",
+      purchase: unconfirmedRecord({ paymentConfirmedAt: CLAIMED_AT }),
+      kind: "pre_open",
+    },
   ] as const)("$situation 리포트 영역은 $kind 로 정해진다", ({ purchase, kind }) => {
     expect(viewKindOf(purchase)).toBe(kind);
   });
@@ -102,6 +138,23 @@ describe("리포트 영역 읽기", () => {
     });
     expect(readSections).not.toHaveBeenCalled();
   });
+
+  // 목차 없음과 본문 읽기 0회는 위 시험(열기 전 구매는 목차를 담고, 열람 시각이 있으면 본문을 한 번 부른다)이 양성 대조다.
+  it.each(["luck-deep", "match-deep"] as const)(
+    "결제 미확인 %s 구매는 제목만 돌려주고 본문과 궁합 유료 항목 읽기를 부르지 않는다",
+    async (product) => {
+      source.report = reportWithBodies();
+      const store = createMemoryPurchaseStore([unconfirmedRecord({ product, subjectId: "subject-1" })]);
+      const readSections = vi.spyOn(content, "loadReportSections");
+      const readItems = vi.spyOn(content, "loadMatchPaidItems");
+
+      const view = await getReportView(product, "subject-1", { store });
+
+      expect(view).toStrictEqual({ kind: "unconfirmed", product, subjectId: "subject-1", title: "열 해 구간 리포트" });
+      expect(readSections).not.toHaveBeenCalled();
+      expect(readItems).not.toHaveBeenCalled();
+    },
+  );
 
   it("열람 시각이 있는 구매는 제목과 본문 섹션을 돌려주고 본문 읽기를 한 번 부른다", async () => {
     source.report = reportWithBodies();
