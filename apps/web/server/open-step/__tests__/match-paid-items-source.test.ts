@@ -126,4 +126,18 @@ describe("궁합 유료 항목 원천", () => {
     );
     expect(items?.advice).toBe(profile.advice.join("\n"));
   });
+
+  // 닉네임이 없는 결과라 기본 이름도 en 이다. 카드 문장과 조언 어디에도 한글이 남으면 안 된다.
+  it("en 으로 부르면 카드 문장과 조언에 한글이 없고 한국어 항목과 문장이 다르다", async () => {
+    putMatch("m1", "ra", "rb");
+    putReading("ra", WITH_GENDER);
+    putReading("rb", OTHER_WITH_GENDER);
+
+    const en = await getMatchPaidItemsSource().items("m1", "en");
+    const ko = await getMatchPaidItemsSource().items("m1");
+
+    expect(en?.cards.length).toBeGreaterThan(0);
+    expect([...(en?.cards.map((card) => card.text) ?? []), en?.advice ?? ""].join("\n")).not.toMatch(/[가-힣]/);
+    expect(en?.advice).not.toBe(ko?.advice);
+  });
 });

@@ -4,16 +4,17 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
-import { DEFAULT_LOCALE, findProduct, type Locale } from "@crossfate/narrate";
+import { DEFAULT_LOCALE, findProduct } from "@crossfate/narrate";
 
 import { isEnabledLocale, isLocaleEnabled, localePath } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import { addGenderReading, readPickRequest } from "@/lib/genderPick";
 import { grantOwnership, isOwner, revokeOwnership } from "@/lib/ownership";
-import { checkAge, errorFieldOf, parseBirthFields, type ErrorField, type ParseResult } from "@/lib/parse";
+import { readLocale, submitMatch, submitReading } from "@/lib/birth-submit";
+import type { ErrorField } from "@/lib/parse";
 import { targetExists } from "@/lib/payment/confirm";
 import { isUnlocked, paymentAdapter, type PaymentCheckout } from "@/lib/purchase";
-import { deleteReading, getMatch, getReading, saveMatch, saveReading } from "@/lib/store";
+import { deleteReading, getMatch, getReading, saveReading } from "@/lib/store";
 import { unlockCore } from "@/lib/unlock";
 import { isPeriodProduct, periodConfirmRedirect } from "@/server/fortune-calendar/products";
 import type { StartCheckoutRejectCode } from "@/server/global-launch/start-checkout";
@@ -38,58 +39,13 @@ export interface FormState {
 /** 기간 상품(week-deep·year-deep) 결제 확인 성공 때 `confirmPayment` 가 돌려주는 값이다. 키는 `redirectTo` 하나다. */
 export type PeriodConfirmPaymentActionResult = { redirectTo: string };
 
-/** 폼이 보낸 언어. 없거나 켜지 않은 언어면 기본 언어로 본다. */
-function readLocale(formData: FormData): Locale {
-  const value = String(formData.get("locale") ?? "");
-  return isEnabledLocale(value) ? value : DEFAULT_LOCALE;
-}
-
-function readForm(formData: FormData, locale: Locale): ParseResult {
-  const parsed = parseForm(formData, locale);
-  if (!parsed.ok) return parsed;
-  const age = checkAge(parsed.input.date);
-  return age ? { ok: false, error: age } : parsed;
-}
-
-function parseForm(formData: FormData, locale: Locale): ParseResult {
-  const field = (name: string) => String(formData.get(name) ?? "");
-  return parseBirthFields({
-    date: field("date"),
-    time: field("time"),
-    unknownTime: formData.get("unknownTime") === "on",
-    gender: field("gender"),
-    calendar: String(formData.get("calendar") ?? "solar"),
-    leapMonth: formData.get("leapMonth") === "on",
-    place: {
-      country: field("placeCountry"),
-      city: field("placeCity"),
-      name: field("placeName"),
-      lat: field("placeLat"),
-      lon: field("placeLon"),
-      tz: field("placeTz"),
-    },
-    locale,
-  });
-}
-
-function readNickname(formData: FormData): string | undefined {
-  const value = String(formData.get("nickname") ?? "").trim();
-  return value || undefined;
-}
-
 export async function createReading(
   _prev: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  const locale = readLocale(formData);
-  const parsed = readForm(formData, locale);
-  if (!parsed.ok) {
-    return { error: getMessages(locale).ui.errors[parsed.error], errorField: errorFieldOf(parsed.error) };
-  }
-
-  const reading = await saveReading(parsed.input, readNickname(formData));
-  await grantOwnership(reading.id);
-  redirect(localePath(locale, `/result/${reading.id}`));
+  const submitted = await submitReading(formData);
+  if (!submitted.ok) return { error: submitted.error, errorField: submitted.errorField };
+  redirect(submitted.path);
 }
 
 /**
@@ -273,17 +229,7 @@ export async function createMatch(
   _prev: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  const locale = readLocale(formData);
-  const errors = getMessages(locale).ui.errors;
-  const inviterId = String(formData.get("inviterId") ?? "").trim();
-  if (!inviterId) return { error: errors.badInvite };
-
-  const parsed = readForm(formData, locale);
-  if (!parsed.ok) return { error: errors[parsed.error], errorField: errorFieldOf(parsed.error) };
-
-  const partner = await saveReading(parsed.input, readNickname(formData));
-  await grantOwnership(partner.id);
-  const match = await saveMatch(inviterId, partner.id);
-
-  redirect(localePath(locale, `/match/${match.id}`));
+  const submitted = await submitMatch(formData);
+  if (!submitted.ok) return { error: submitted.error, errorField: submitted.errorField };
+  redirect(submitted.path);
 }

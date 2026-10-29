@@ -70,6 +70,42 @@ describe("인생 흐름 리포트 원천", () => {
   });
 });
 
+const HANGUL = /[가-힣]/;
+
+// 제목과 모든 섹션의 제목·본문을 한 문자열로 이어 한글이 한 글자라도 남았는지 본다.
+function allText(content: ReportContent | null): string {
+  return [content?.title ?? "", ...(content?.sections ?? []).flatMap((section) => [section.title, section.body])].join("\n");
+}
+
+describe("리포트 원천의 locale 인자", () => {
+  it("인생 흐름 리포트를 en 으로 부르면 영어 제목이고 본문에 한글이 없다", async () => {
+    putReading("r1", WITH_GENDER);
+
+    const content = await getReportContentSource().report("luck-deep", "r1", "en");
+
+    expectFilledReport(content, getMessages("en").ui.premium.luckTitle);
+    expect(allText(content)).not.toMatch(HANGUL);
+  });
+
+  it("궁합 리포트를 en 으로 부르면 영어 제목이고 닉네임이 없어도 본문에 한글이 없다", async () => {
+    putMatch("m1", "ra", "rb");
+    putReading("ra", WITH_GENDER);
+    putReading("rb", OTHER_WITH_GENDER);
+
+    const content = await getReportContentSource().report("match-deep", "m1", "en");
+
+    expectFilledReport(content, getMessages("en").ui.premium.matchTitle);
+    expect(allText(content)).not.toMatch(HANGUL);
+  });
+
+  // 위 en 시험과 짝이다. locale 을 안 넘기면 기존처럼 한국어가 나와야 en 시험이 인자를 읽고 있음이 드러난다.
+  it("locale 을 넘기지 않고 부르면 한국어 제목이다", async () => {
+    putReading("r1", WITH_GENDER);
+
+    expectFilledReport(await getReportContentSource().report("luck-deep", "r1"), ui.premium.luckTitle);
+  });
+});
+
 describe("궁합 리포트 원천", () => {
   it("저장된 궁합이 없으면 리포트가 없다", async () => {
     putReading("ra", WITH_GENDER);
