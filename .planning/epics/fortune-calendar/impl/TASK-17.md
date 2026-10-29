@@ -153,3 +153,12 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 - 선행 확인: `periodConfirmRedirect` 의 group-deep 갈래와 `confirmPayment` 의 `{ redirectTo }` 반환은 이미 코드에 있다(`products.ts` 129~143행과 `actions.ts` 33행). TC-075 (가)의 `redirectTo` 단언은 batch 3 에서 시험 통과로 확인한다. 인수 시험 고침은 TASK-20 소관이다.
 - 이 task 범위 밖에서 발견한 것(고치지 않음): 그룹 페이지 `apps/web/app/[locale]/group/[id]/page.tsx` 가 `"use client"` 인 `GroupDeepArea` 에 `GROUP_PAGE_MESSAGES_KO`(함수 칸 `selfLabel` 등)를 `messages` 로 그대로 넘긴다. J3 과 같은 직렬화 문제라 실제 Next 런타임에서 던질 수 있다. 인수 시험이 못 잡는다. 후속 task 나 TASK-20 에서 확인할 일로 오케스트레이터에 보고한다.
 - 시험 도우미 사실: `renderGroup(세션, 결과 id, { name: "result-page" })` 와 `renderResultFor` 는 한국어(`ko`) 결과 페이지를 소유 쿠키 세션으로 그린다. TC-051 은 `NEXT_PUBLIC_PREVIEW_LOCALES=all` 로 모든 로캘 페이지를 연다.
+
+## 오케스트레이터 기록 (2026-10-29)
+
+- 6절 batch 3 행에서 시험 쪽 원인으로 실패한다고 적은 인수 시험 다섯(TC-fortune-calendar-051·065·076·077·078)은 QA 몫으로 PR #196 이 에픽에 고쳤다. 이 가지는 그 에픽을 합쳤다(머지 커밋 `0a726a3`).
+  - 051: 한국어 대조군 다섯 경우를 `Promise.all` 로 동시에 그려 `arrange()` 의 전역 상태가 덮였다. 차례로 그리게 고쳤다.
+  - 065: 연 구매는 `claimRefund` 가 `opened` 로 거절해 환불 시각을 넣은 저장소 사본으로 갈아끼웠다(원문 "환불 시각을 넣고").
+  - 076·078: 감시 reset 을 opengraph 호출 바로 앞으로 옮겼다.
+  - 077: 두 해 요령 문장이 글자로 같아 2028 금지 목록을 보는 사람마다 만들고 자기 2027 판 문장은 뺐다. 원문 관측 결과는 그대로다.
+- 이 가지 head 에서 다시 돌린 결과: `corepack pnpm exec vitest run integration_test/acceptance/fortune-calendar test/acceptance/fortune-calendar` 가 95파일 222건 모두 통과한다. `non-korean-hidden.test.ts` 의 TC-fortune-calendar-051 도 통과한다. 그래서 V5(051 통과)는 충족이고 페이지 게이트(한국어가 아닌 페이지에서 세 판정 0회)도 이 시험으로 확인된다.
