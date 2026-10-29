@@ -113,8 +113,9 @@ it("TC-fortune-calendar-078 결제 확인 뒤에 나간 멤버의 남은 상세�
   // A 가 나간다.
   const leftA = await callGroupRoute("groups-leave", G1, sessionOf("A"));
   expect(leftA.status, `A 의 G1 나가기 (던짐: ${leftA.thrown ?? "없음"})`).toBe(200);
-  watch.reset();
   const afterA = await renderResultOf("B", "r-b");
+  // 결과 페이지는 남은 판을 읽어야 그린다. opengraph 요청 동안의 호출만 세도록 그 바로 앞에서 감시 수를 비운다.
+  watch.reset();
   const ogAfterA = await callResultOpengraph("B", "r-b");
   expect(keptRecord(keptAreasOf(afterA.html)[0]), `A 가 나간 뒤 B 판(대조군: B 와 C 상세는 기록과 같다) (렌더 던짐: ${describeThrown(afterA.thrown)})`).toEqual(withC);
   expect(leakedIn(onlyA, afterA.html), "A 가 나간 뒤 결과 페이지의 B 와 A 기록 문자열").toEqual([]);
@@ -125,8 +126,8 @@ it("TC-fortune-calendar-078 결제 확인 뒤에 나간 멤버의 남은 상세�
   usePersons(groupPersonSource({ missing: ["r-c"] }));
   const removed = await settle(() => onResultDeleted("r-c", { groups: world.groups }));
   expect(removed.ok, `C 의 결과 지우기 훅 (던짐: ${removed.ok ? "없음" : describeThrown(removed.thrown)})`).toBe(true);
-  watch.reset();
   const afterC = await renderResultOf("B", "r-b");
+  watch.reset();
   const ogAfterC = await callResultOpengraph("B", "r-b");
   const areaAfterC = keptAreasOf(afterC.html)[0];
   expect(areaAfterC?.allLeft ?? [], "C 를 지운 뒤 판의 동료가 모두 떠났다는 문구").toEqual([KEPT_CANON.allLeft]);
