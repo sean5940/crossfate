@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { sqliteD1, sqliteD1UpTo } from "@/lib/__tests__/sqliteD1";
+import { sqliteD1UpTo } from "@/lib/__tests__/sqliteD1";
 import { OPEN_STEP_PURCHASE_COLUMNS, type PremiumProduct } from "@/server/purchases/purchase-store";
 
 import { payWithConsentChecked } from "./consent-record";
@@ -17,7 +17,7 @@ async function payOnBothDatabases(product: PremiumProduct) {
   const input = { product, subjectId: "subject-1", checkedAt: CHECKED_AT };
   return {
     upTo4: await payWithConsentChecked(sqliteD1UpTo(4), input),
-    latest: await payWithConsentChecked(sqliteD1(), input),
+    latest: await payWithConsentChecked(sqliteD1UpTo(5), input),
   };
 }
 

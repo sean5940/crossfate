@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { d1Store } from "../db/d1";
 import { fileStore } from "../db/file";
-import { sqliteD1 } from "./sqliteD1";
+import { sqliteD1, sqliteD1UpTo } from "./sqliteD1";
 
 const DATA = path.join(process.cwd(), ".data");
 
@@ -190,6 +190,7 @@ describe("파일 저장소", () => {
  */
 describe.each([
   ["파일 저장소", () => fileStore()],
+  ["D1 저장소(0005 까지)", () => d1Store(sqliteD1UpTo(5))],
   ["D1 저장소", () => d1Store(sqliteD1())],
 ] as const)("구매 기록의 결제 아이디 보호: %s", (_name, make) => {
   afterEach(async () => {
@@ -292,6 +293,7 @@ describe.each([
  */
 describe.each([
   ["파일 저장소", () => fileStore()],
+  ["D1 저장소(0005 까지)", () => d1Store(sqliteD1UpTo(5))],
   ["D1 저장소", () => d1Store(sqliteD1())],
 ] as const)("구매 기록의 환불 시각: %s", (_name, make) => {
   afterEach(async () => {
@@ -351,6 +353,7 @@ describe("D1 이관", () => {
  */
 describe.each([
   ["파일 저장소", () => fileStore()],
+  ["D1 저장소(0005 까지)", () => d1Store(sqliteD1UpTo(5))],
   ["D1 저장소", () => d1Store(sqliteD1())],
 ] as const)("구매 기록의 동의 시각: %s", (_name, make) => {
   afterEach(async () => {

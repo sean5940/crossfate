@@ -1,6 +1,18 @@
 import { describe, expect, it } from "vitest";
 
-import { explainClaimMiss, explainOpenMiss, isBackfillTarget, readStoredTime } from "@/server/purchases/purchase-rules";
+import {
+  comparePeriodRows,
+  explainClaimMiss,
+  explainOpenMiss,
+  isBackfillTarget,
+  isLivePeriodRow,
+  isPeriodProductValue,
+  isStoredProduct,
+  newPurchaseId,
+  periodUniqueKey,
+  pickPeriodPurchase,
+  readStoredTime,
+} from "@/server/purchases/purchase-rules";
 import type { ClaimRefundResult, MarkOpenedResult, PurchaseRecord } from "@/server/purchases/purchase-store";
 
 const CONFIRMED_AT = new Date("2026-11-02T01:00:00.000Z");
@@ -170,5 +182,111 @@ describe("저장된 시각 읽기", () => {
   it("Z 꼴과 +09:00 꼴로 쓴 같은 순간은 같은 시각으로 읽는다", () => {
     expect(readStoredTime("2026-11-02T01:00:00.000Z")?.toISOString()).toBe("2026-11-02T01:00:00.000Z");
     expect(readStoredTime("2026-11-02T10:00:00+09:00")?.toISOString()).toBe("2026-11-02T01:00:00.000Z");
+  });
+});
+
+describe("기간 행 고르기", () => {
+  const at = (hour: number) => new Date(`2026-11-02T0${hour}:00:00.000Z`);
+  const periodRow = (id: string, overrides: Partial<PurchaseRecord> = {}) =>
+    purchase({ id, product: "week-deep", periodKey: "2026-10-26", paymentConfirmedAt: at(1), ...overrides });
+
+  it("열람한 행이 있으면 결제가 더 이른 행이 있어도 가장 이른 열람 시각의 행을 고른다", () => {
+    const earlyPaid = periodRow("early-paid", { paymentConfirmedAt: at(1) });
+    const lateOpened = periodRow("late-opened", { paymentConfirmedAt: at(2), openedAt: at(5) });
+    const earlyOpened = periodRow("early-opened", { paymentConfirmedAt: at(3), openedAt: at(4) });
+    expect(pickPeriodPurchase([earlyPaid, lateOpened, earlyOpened])?.id).toBe("early-opened");
+  });
+
+  it("열람한 행이 없으면 가장 이른 결제 확인 시각의 행을 고른다", () => {
+    const late = periodRow("late", { paymentConfirmedAt: at(3) });
+    const early = periodRow("early", { paymentConfirmedAt: at(2) });
+    expect(pickPeriodPurchase([late, early])?.id).toBe("early");
+  });
+
+  it("결제 확인 전 행과 환불된 행만 있으면 null 을 돌려준다", () => {
+    const pending = periodRow("pending", { paymentConfirmedAt: null });
+    const refunded = periodRow("refunded", { refundedAt: at(6), openedAt: at(4) });
+    expect(pickPeriodPurchase([pending, refunded])).toBeNull();
+  });
+
+  it("환불된 행의 열람 시각이 더 이르더라도 환불되지 않은 행을 고른다", () => {
+    const refunded = periodRow("refunded", { refundedAt: at(6), openedAt: at(2) });
+    const alive = periodRow("alive", { openedAt: at(4) });
+    expect(pickPeriodPurchase([refunded, alive])?.id).toBe("alive");
+  });
+
+  it("행이 없으면 null 을 돌려준다", () => {
+    expect(pickPeriodPurchase([])).toBeNull();
+  });
+});
+
+describe("기간 행 유일 규칙", () => {
+  it("기간이 다르면 키가 다르다", () => {
+    const a = purchase({ product: "week-deep", periodKey: "2026-10-19" });
+    const b = purchase({ product: "week-deep", periodKey: "2026-10-26" });
+    expect(periodUniqueKey(a)).not.toBe(periodUniqueKey(b));
+  });
+
+  it("멤버만 다르면 키가 다르다", () => {
+    const a = purchase({ product: "group-deep", periodKey: "2026", viewerResultId: "r-1" });
+    const b = purchase({ product: "group-deep", periodKey: "2026", viewerResultId: "r-2" });
+    expect(periodUniqueKey(a)).not.toBe(periodUniqueKey(b));
+  });
+
+  it("기간 칸이 null 이든 비어 있든 같은 키다", () => {
+    const withNull = purchase({ periodKey: null, viewerResultId: null });
+    const withMissing = purchase();
+    expect(periodUniqueKey(withNull)).toBe(periodUniqueKey(withMissing));
+  });
+
+  it("기간 키가 없는 행은 환불돼도 유일 규칙에 든다", () => {
+    expect(isLivePeriodRow(purchase({ refundedAt: MARKED_AT }))).toBe(true);
+  });
+
+  it("기간 키가 있는 행은 환불이 끝나면 유일 규칙에서 빠진다", () => {
+    expect(isLivePeriodRow(purchase({ periodKey: "2027", refundedAt: MARKED_AT }))).toBe(false);
+  });
+
+  it("기간 키가 있어도 환불 처리 중이기만 하면 유일 규칙에 든다", () => {
+    expect(isLivePeriodRow(purchase({ periodKey: "2027", refundClaimedAt: MARKED_AT }))).toBe(true);
+  });
+});
+
+describe("기간 행 정렬", () => {
+  const row = (periodKey: string, hour: number) => ({
+    periodKey,
+    sortTime: new Date(`2026-11-02T0${hour}:00:00.000Z`),
+  });
+
+  it("기간 키가 큰 행이 앞에 온다", () => {
+    const sorted = [row("2026-10-19", 1), row("2026-10-26", 1)].sort(comparePeriodRows);
+    expect(sorted.map((r) => r.periodKey)).toEqual(["2026-10-26", "2026-10-19"]);
+  });
+
+  it("같은 기간이면 시각이 이른 행이 앞에 온다", () => {
+    const sorted = [row("2026-10-26", 3), row("2026-10-26", 1)].sort(comparePeriodRows);
+    expect(sorted.map((r) => r.sortTime.getUTCHours())).toEqual([1, 3]);
+  });
+});
+
+describe("상품 칸 읽기", () => {
+  it("저장하는 다섯 상품은 통과하고 그 밖의 값은 거절한다", () => {
+    expect(["luck-deep", "match-deep", "week-deep", "year-deep", "group-deep"].every(isStoredProduct)).toBe(true);
+    expect(isStoredProduct("month-deep")).toBe(false);
+    expect(isStoredProduct(null)).toBe(false);
+  });
+
+  it("기간 상품 셋만 기간 상품으로 읽는다", () => {
+    expect(isPeriodProductValue("week-deep")).toBe(true);
+    expect(isPeriodProductValue("group-deep")).toBe(true);
+    expect(isPeriodProductValue("luck-deep")).toBe(false);
+  });
+});
+
+describe("구매 행 id", () => {
+  it("8글자 [A-Za-z0-9_-] 이고 두 번 만들면 서로 다르다", () => {
+    const first = newPurchaseId();
+    expect(first).toMatch(/^[A-Za-z0-9_-]{8}$/);
+    expect(newPurchaseId()).not.toBe(first);
   });
 });
