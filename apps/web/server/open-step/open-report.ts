@@ -15,6 +15,7 @@
  * `deps` 를 빼면 `getPurchaseStore()`·`systemClock`·`getReportAccess()` 를 쓴다.
  */
 
+import { isLocaleEnabled } from "@/i18n/config";
 import type { AppLocale } from "@/i18n/config";
 import { isPremiumProduct } from "@/server/purchases/purchase-rules";
 import { getPurchaseStore } from "@/server/purchases/purchase-store";
@@ -56,8 +57,12 @@ export function isOpenInput(value: unknown): value is { product: PremiumProduct;
   return isPremiumProduct(product) && typeof subjectId === "string" && subjectId !== "";
 }
 
+/** 요청 본문의 locale 값을 읽는다. 켜진 로케일 문자열일 때만 그 값이고 없음·타입 어긋남·꺼진 로케일은 ko 다. */
+export function openLocaleOf(value: unknown): AppLocale {
+  return typeof value === "string" && isLocaleEnabled(value) ? value : "ko";
+}
+
 export async function openReport(
-  // locale 은 스텁(TASK-0a)이라 읽지 않는다. 구현 task 가 읽기 함수에 넘긴다.
   input: { product: PremiumProduct; subjectId: string; locale?: AppLocale },
   request: Request,
   deps?: OpenReportDeps,
@@ -71,8 +76,10 @@ export async function openReport(
     const purchase = await store.findBySubject(input.product, input.subjectId);
     if (purchase === null) return failure("not_found");
 
+    const locale = input.locale ?? "ko";
+
     try {
-      await loadReportOutline(input.product, input.subjectId);
+      await loadReportOutline(input.product, input.subjectId, locale);
     } catch (error) {
       if (error instanceof ReportUnavailableError) return failure("not_found");
       throw error;
@@ -82,9 +89,9 @@ export async function openReport(
     if (marked.result === "not_openable") return failure("not_openable");
 
     const [sections, paidItems] = await Promise.all([
-      loadReportSections(input.product, input.subjectId),
+      loadReportSections(input.product, input.subjectId, locale),
       // 유료 항목은 궁합에만 있다. 운세는 읽지 않고 null 이다.
-      input.product === "match-deep" ? loadMatchPaidItems(input.subjectId) : Promise.resolve(null),
+      input.product === "match-deep" ? loadMatchPaidItems(input.subjectId, locale) : Promise.resolve(null),
     ]);
     return { status: "opened", sections, paidItems };
   } catch (error) {

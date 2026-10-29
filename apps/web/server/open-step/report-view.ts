@@ -80,14 +80,14 @@ export async function getReportView(
       return { kind, product, subjectId, title };
     }
     if (kind === "pre_open") {
-      const { title, toc } = await loadReportOutline(product, subjectId);
+      const { title, toc } = await loadReportOutline(product, subjectId, locale ?? "ko");
       return { kind, product, subjectId, title, toc };
     }
     const [{ title }, sections, paidItems] = await Promise.all([
-      loadReportOutline(product, subjectId),
-      loadReportSections(product, subjectId),
+      loadReportOutline(product, subjectId, locale ?? "ko"),
+      loadReportSections(product, subjectId, locale ?? "ko"),
       // 유료 항목은 궁합에만 있다. 운세는 읽지 않고 null 이다.
-      product === "match-deep" ? loadMatchPaidItems(subjectId) : Promise.resolve(null),
+      product === "match-deep" ? loadMatchPaidItems(subjectId, locale ?? "ko") : Promise.resolve(null),
     ]);
     return { kind, product, subjectId, title, sections, paidItems };
   } catch (error) {

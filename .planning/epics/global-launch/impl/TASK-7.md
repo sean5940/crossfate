@@ -194,7 +194,7 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
 | 1 | V1 부분 충족 · unit report-content-source.test.ts·match-paid-items-source.test.ts (래퍼는 batch 1~4 뒤 한 번 실행, 기록은 마지막 docs 커밋에서 확정)<br>V3 static 래퍼 typecheck 대기 | skip: worktree 라 graphify MCP 막힘. 시그니처는 끝 선택 인자(기본 ko)라 호환, Grep 으로 호출처 계수는 5절 | 안 돌림: 래퍼가 작업 중 vitest 직접 실행을 허용하지 않음 | 테스트: apps/web/server/open-step/__tests__/report-content-source.test.ts, match-paid-items-source.test.ts ← V1 — 케이스 4개 / 경계값 0·단위 변환 0·판정 순서 0·null 빈값 4·화면 동작 0 (locale 기본값·인자 전달)<br>테스트 이름: 제목 4개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 4개 = 케이스 4개, 모두 V·결함 종류 대응<br>주석 문체: 직역·의인화·자리 0건 |
-| 2 | | | | |
+| 2 | V1 부분 충족 · unit report-view.test.ts·open-report.test.ts (래퍼는 batch 1~4 뒤 한 번 실행)<br>V3 static 래퍼 typecheck 대기. 기존 caller 단언 두 곳을 `(…, "ko")` 로 고침(읽기 함수가 ko 를 명시해 넘기므로) | skip: worktree 라 graphify MCP 막힘. 호출처는 Grep 으로 셈(route 1, 결과 페이지 3, 궁합 페이지 4, opengraph 1). 새 인자는 모두 끝 선택 인자 | 안 돌림: 래퍼가 vitest 직접 실행을 허용하지 않음 | 테스트: apps/web/server/open-step/__tests__/report-view.test.ts, open-report.test.ts ← V1 — 케이스 10개 / 경계값 0·단위 변환 0·판정 순서 0·null 빈값 10·화면 동작 0 (locale 기본값·켜짐 판정)<br>테스트 이름: 제목 8개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 10개 = 케이스 10개, 모두 V·결함 종류 대응<br>주석 문체: 직역·의인화·자리 0건 |
 | 3 | | | | |
 | 4 | | | | |
 | 5 | | | | |

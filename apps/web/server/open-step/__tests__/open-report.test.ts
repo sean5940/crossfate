@@ -4,7 +4,7 @@ import { createMemoryPurchaseStore } from "@/server/purchases/memory-purchase-st
 import { PURCHASE_ID, REFUNDED_AT, purchaseRecord } from "@/server/purchases/__tests__/support/store-fixtures";
 import { systemClock } from "@/server/time";
 
-import { openReport } from "../open-report";
+import { openLocaleOf, openReport } from "../open-report";
 import type { ReportAccess } from "../report-access";
 import * as content from "../report-content";
 import type { MatchPaidItems, ReportContent } from "../report-content";
@@ -212,6 +212,54 @@ describe("본문 읽기 실패", () => {
   });
 });
 
+describe("열어보기 요청의 locale 읽기", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it.each([
+    { situation: "en 이 켜져 있으면 en 문자열은", launch: "on", value: "en", expected: "en" },
+    { situation: "en 이 꺼져 있으면 en 문자열도", launch: "off", value: "en", expected: "ko" },
+    { situation: "지원하지 않는 문자열은", launch: "on", value: "xx", expected: "ko" },
+    { situation: "숫자는", launch: "on", value: 7, expected: "ko" },
+    { situation: "값이 없으면", launch: "on", value: undefined, expected: "ko" },
+  ])("$situation $expected 로 읽는다", ({ launch, value, expected }) => {
+    vi.stubEnv("GLOBAL_LAUNCH", launch);
+    vi.stubEnv("ENABLED_LOCALES", "ko");
+
+    expect(openLocaleOf(value)).toBe(expected);
+  });
+
+  it("입력 locale 이 en 이면 존재 확인·본문·궁합 유료 항목 읽기가 모두 en 을 받는다", async () => {
+    const access = accessFake(async () => true);
+    const store = createMemoryPurchaseStore([matchPurchase()]);
+    const readOutline = vi.spyOn(content, "loadReportOutline");
+    const readSections = vi.spyOn(content, "loadReportSections");
+    const readItems = vi.spyOn(content, "loadMatchPaidItems").mockResolvedValue(MATCH_ITEMS);
+
+    await openReport({ ...MATCH_INPUT, locale: "en" }, openRequest(), { store, clock: systemClock, access });
+
+    expect(readOutline).toHaveBeenCalledWith(MATCH_INPUT.product, MATCH_INPUT.subjectId, "en");
+    expect(readSections).toHaveBeenCalledWith(MATCH_INPUT.product, MATCH_INPUT.subjectId, "en");
+    expect(readItems).toHaveBeenCalledWith(MATCH_INPUT.subjectId, "en");
+  });
+
+  // 위 시험과 짝이다. 입력에 locale 이 없으면 세 읽기가 ko 를 받는다.
+  it("입력에 locale 이 없으면 세 읽기가 모두 ko 를 받는다", async () => {
+    const access = accessFake(async () => true);
+    const store = createMemoryPurchaseStore([matchPurchase()]);
+    const readOutline = vi.spyOn(content, "loadReportOutline");
+    const readSections = vi.spyOn(content, "loadReportSections");
+    const readItems = vi.spyOn(content, "loadMatchPaidItems").mockResolvedValue(MATCH_ITEMS);
+
+    await openReport(MATCH_INPUT, openRequest(), { store, clock: systemClock, access });
+
+    expect(readOutline).toHaveBeenCalledWith(MATCH_INPUT.product, MATCH_INPUT.subjectId, "ko");
+    expect(readSections).toHaveBeenCalledWith(MATCH_INPUT.product, MATCH_INPUT.subjectId, "ko");
+    expect(readItems).toHaveBeenCalledWith(MATCH_INPUT.subjectId, "ko");
+  });
+});
+
 describe("열어보기의 궁합 유료 항목", () => {
   // 아래 시험의 "읽지 않는다" 단언은 이 시험이 양성 대조다. 같은 궁합 구매가 열리면 항목을 한 번 읽는다.
   it("궁합 구매를 열면 본문 섹션과 궁합 유료 항목을 함께 돌려주고 그 궁합 id 로 한 번 읽는다", async () => {
@@ -223,7 +271,7 @@ describe("열어보기의 궁합 유료 항목", () => {
 
     expect(result).toStrictEqual({ status: "opened", sections: SECTIONS, paidItems: MATCH_ITEMS });
     expect(readItems).toHaveBeenCalledTimes(1);
-    expect(readItems).toHaveBeenCalledWith(MATCH_INPUT.subjectId);
+    expect(readItems).toHaveBeenCalledWith(MATCH_INPUT.subjectId, "ko");
   });
 
   // 항목 읽기는 열람 시각 저장 뒤에만 있다. 앞 단계에서 끝나야 할 요청에서 항목을 읽으면 열기 전에 항목이 나갈 수 있다.
