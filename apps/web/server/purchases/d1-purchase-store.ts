@@ -10,7 +10,7 @@
 import type { D1Database } from "@/lib/db/d1";
 import type { Currency, PayChannel } from "@/server/payment/channel";
 
-import { explainClaimMiss, explainOpenMiss, isPremiumProduct, readStoredTime } from "./purchase-rules";
+import { explainClaimMiss, explainOpenMiss, explainSettleMiss, isPremiumProduct, readStoredTime } from "./purchase-rules";
 import type { PremiumProduct, PurchaseRecord, PurchaseStore, SettleFailure } from "./purchase-store";
 
 interface PurchaseRow {
@@ -159,15 +159,62 @@ export function createD1PurchaseStore(db: D1Database): PurchaseStore {
         refundClaimedAt: readStoredTime(row.refund_claimed_at),
       }));
     },
-    // 스텁(TASK-0a). 몸체는 구현 task 가 채운다. 시그니처는 ADR-0013 6절 그대로.
-    createPending: async () => {
-      throw new Error("not implemented");
+    createPending: async (input, now) => {
+      // 같은 (상품, 대상)의 결제 확인 전 행은 새 행을 만들지 않고 덮어쓴다. 결제 창을 닫고 다시 누르는 흐름이다.
+      // 이미 결제가 확인된 행이면 where 절에 걸려 행이 나오지 않으므로 던진다.
+      const row = await db
+        .prepare(
+          `insert into purchases (id, product_id, target_id, settled, paid_at, amount, payment_id, currency, pay_channel) values (?1, ?2, ?3, 0, ?4, ?5, ?6, ?7, ?8) on conflict(product_id, target_id) do update set paid_at = excluded.paid_at, amount = excluded.amount, payment_id = excluded.payment_id, currency = excluded.currency, pay_channel = excluded.pay_channel, settle_failure = null, settle_checked_at = null where purchases.settled = 0 returning ${PURCHASE_COLUMNS}`,
+        )
+        .bind(
+          crypto.randomUUID(),
+          input.product,
+          input.subjectId,
+          now.toISOString(),
+          input.amount,
+          input.paymentKey,
+          input.currency,
+          input.payChannel,
+        )
+        .first<PurchaseRow>();
+      const created = toRecord(row);
+      if (created === null) {
+        throw new Error(`결제를 시작하지 못했습니다. 이미 결제가 확인된 구매입니다: ${input.product} ${input.subjectId}`);
+      }
+      return created;
     },
-    markSettled: async () => {
-      throw new Error("not implemented");
+    markSettled: async (purchaseId, paymentKey, paidAt) => {
+      const updated = await db
+        .prepare(
+          "update purchases set settled = 1, paid_at = ?1, settle_failure = null where id = ?2 and payment_id = ?3 and settled = 0 and pay_channel = 'eximbay' returning paid_at",
+        )
+        .bind(paidAt.toISOString(), purchaseId, paymentKey)
+        .first<{ paid_at: string }>();
+      if (updated !== null) {
+        return { result: "settled", paidAt: new Date(updated.paid_at) };
+      }
+      const miss = explainSettleMiss(await findById(purchaseId), paymentKey);
+      if (miss === null) {
+        // markOpened 와 같다. 두 문장 사이에 다른 요청이 상태를 바꾼 것이라 던져서 저장 실패로 알린다.
+        throw new Error(`구매 ${purchaseId} 의 결제 확인을 쓰지 못했는데 다시 읽으니 쓸 수 있는 상태입니다`);
+      }
+      return { result: "not_settled", reason: miss };
     },
-    markSettleFailed: async () => {
-      throw new Error("not implemented");
+    markSettleFailed: async (purchaseId, paymentKey, failure, checkedAt) => {
+      const updated = await db
+        .prepare(
+          "update purchases set settle_failure = ?1, settle_checked_at = ?2 where id = ?3 and payment_id = ?4 and settled = 0 and pay_channel = 'eximbay' returning id",
+        )
+        .bind(failure, checkedAt.toISOString(), purchaseId, paymentKey)
+        .first<{ id: string }>();
+      if (updated !== null) {
+        return { result: "recorded" };
+      }
+      const miss = explainSettleMiss(await findById(purchaseId), paymentKey);
+      if (miss === null) {
+        throw new Error(`구매 ${purchaseId} 의 결제 미확인 기록을 쓰지 못했는데 다시 읽으니 쓸 수 있는 상태입니다`);
+      }
+      return { result: "not_recorded", reason: miss };
     },
   };
 }
