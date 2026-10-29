@@ -8,7 +8,7 @@
  * 여덟 메서드가 모두 이 오류를 받는다.
  */
 
-import { explainClaimMiss, explainOpenMiss, isBackfillTarget } from "./purchase-rules";
+import { explainClaimMiss, explainOpenMiss, explainSettleMiss, isBackfillTarget } from "./purchase-rules";
 import type { ClaimRefundResult, MarkOpenedResult, PurchaseRecord, PurchaseStore } from "./purchase-store";
 
 export interface MemoryPurchaseStore extends PurchaseStore {
@@ -123,15 +123,68 @@ export function createMemoryPurchaseStore(seed: readonly PurchaseRecord[]): Memo
         refundClaimedAt: copyTime(record.refundClaimedAt),
       }));
     },
-    // 스텁(TASK-0a). 몸체는 구현 task 가 채운다. 시그니처는 ADR-0013 6절 그대로.
-    createPending: async () => {
-      throw new Error("not implemented");
+    createPending: async (input, now) => {
+      throwIfPending("createPending");
+      let existing: PurchaseRecord | undefined;
+      for (const record of records.values()) {
+        if (record.product === input.product && record.subjectId === input.subjectId) {
+          existing = record;
+        }
+      }
+      if (existing !== undefined) {
+        // 결제 창을 닫고 다시 누르는 흐름이다. 결제 확인 전 행만 결제 키·채널·통화·금액을 새로 받는다.
+        if (existing.paymentConfirmedAt !== null) {
+          throw new Error(`이미 결제가 확인된 구매에는 결제를 새로 시작할 수 없습니다: ${existing.id}`);
+        }
+        existing.paymentKey = input.paymentKey;
+        existing.payChannel = input.payChannel;
+        existing.currency = input.currency;
+        existing.amount = input.amount;
+        existing.settleFailure = null;
+        existing.settleCheckedAt = null;
+        return copyRecord(existing);
+      }
+      const created: PurchaseRecord = {
+        id: crypto.randomUUID(),
+        product: input.product,
+        subjectId: input.subjectId,
+        amount: input.amount,
+        paymentKey: input.paymentKey,
+        paymentConfirmedAt: null,
+        openedAt: null,
+        refundedAt: null,
+        refundInquiryAt: null,
+        refundClaimedAt: null,
+        currency: input.currency,
+        payChannel: input.payChannel,
+        settleFailure: null,
+        settleCheckedAt: null,
+      };
+      records.set(created.id, created);
+      return copyRecord(created);
     },
-    markSettled: async () => {
-      throw new Error("not implemented");
+    markSettled: async (purchaseId, paymentKey, paidAt) => {
+      throwIfPending("markSettled");
+      const stored = records.get(purchaseId);
+      const miss = explainSettleMiss(stored === undefined ? null : copyRecord(stored), paymentKey);
+      if (stored === undefined || miss !== null) {
+        // 없는 구매이면 explainSettleMiss 가 not_found 를 돌려주므로 miss 는 null 이 아니다.
+        return { result: "not_settled", reason: miss as NonNullable<typeof miss> };
+      }
+      stored.paymentConfirmedAt = new Date(paidAt.getTime());
+      stored.settleFailure = null;
+      return { result: "settled", paidAt: new Date(paidAt.getTime()) };
     },
-    markSettleFailed: async () => {
-      throw new Error("not implemented");
+    markSettleFailed: async (purchaseId, paymentKey, failure, checkedAt) => {
+      throwIfPending("markSettleFailed");
+      const stored = records.get(purchaseId);
+      const miss = explainSettleMiss(stored === undefined ? null : copyRecord(stored), paymentKey);
+      if (stored === undefined || miss !== null) {
+        return { result: "not_recorded", reason: miss as NonNullable<typeof miss> };
+      }
+      stored.settleFailure = failure;
+      stored.settleCheckedAt = new Date(checkedAt.getTime());
+      return { result: "recorded" };
     },
     all: () => [...records.values()].map(copyRecord),
     snapshot: read,
