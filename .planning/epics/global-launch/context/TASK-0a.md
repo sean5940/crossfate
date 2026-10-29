@@ -376,7 +376,7 @@ S4a 생산 세션이 로컬 `epic/global-launch`(`f5662a4`)에서 읽은 값이�
 | 국내 채널 키 환경 값 | 이 에픽 전 이름 | `PORTONE_CHANNEL_KEY`(`apps/web/lib/payment/config.ts`, `.env.example`). 같은 파일에 `PORTONE_API_SECRET`·`PORTONE_WEBHOOK_SECRET`·`PORTONE_STORE_ID`·`PORTONE_CHANNEL_TYPE` | 기존 설정 읽기의 필수 값 판정과 `getPortOneConfig` 의 관계 |
 | 결제 확인 경로 | `confirmPayment` 밖(웹훅 등)이 있는지 미상 | 웹훅 경로 있음: `apps/web/app/api/payment/webhook/route.ts`, `apps/web/lib/payment/{webhook,webhookOutcome,settle,confirm,verify}.ts` | `settled = 1` 을 쓰는 곳 전부를 검색해 적는다 |
 | 결제 키 칸 이름 | `<결제 키 칸>` 미상 | 이관 `0002_purchase_payment.sql`·`0003_purchase_payment_unique.sql` 에 있을 것으로 보인다(`settle.ts` 의 `paymentId`) | 칸 이름 확정 |
-| 마지막 이관 번호 | 미상 | `0005_open_step_columns.sql`. 다음은 `0006` | 그때 마지막 번호 |
+| 마지막 이관 번호 | 미상 | `0005_open_step_columns.sql`. 다음은 `0006`(main 을 합친 뒤에는 `0006_fortune_calendar.sql` 이 있어 다음은 `0007`) | 그때 마지막 번호 |
 | `amount` 를 원으로 읽는 곳 | 미상 | S4a 미확인 | 검색해 목록(TASK-2 가 고친다) |
 | 상품 가격표(`domesticPriceKrw`) | `apps/web/lib/purchase.ts` 쪽 | S4a 미확인 | 위치와 값 |
 | 결제 화면 컴포넌트 | ADR-0004 6절 끝 주석 자리 | `apps/web/components/premium/CheckoutForm.tsx`(`channelKey: c.channelKey` 를 보낸다) | 진행·실패 표시가 그리는 자리 |

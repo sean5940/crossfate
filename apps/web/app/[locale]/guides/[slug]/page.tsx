@@ -1,0 +1,60 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+
+import { GuideArticleView } from "@/components/guides/GuideArticleView";
+import { JsonLdScript } from "@/components/seo/JsonLdScript";
+import { enabledLocales, isEnabledLocale } from "@/i18n/config";
+import { findGuide } from "@/server/guides/guide-routing";
+import { getGuideArticles } from "@/server/guides/guide-source";
+import { isGuideLang, type GuideArticle } from "@/server/guides/guide-types";
+import { GUIDE_UI_COPY } from "@/server/guides/guide-ui-copy";
+import { alternatesMetadata, pageAlternates } from "@/server/seo/alternates";
+import { articleJsonLd } from "@/server/seo/json-ld";
+import { findPublicPage } from "@/server/seo/public-pages";
+import { isIndexingReleased } from "@/server/seo/release";
+
+type Params = { params: Promise<{ locale: string; slug: string }> };
+
+/** 표지가 꺼지면 글 주소가 없다. 켜지면 켜진 언어 가운데 한국어·영어 글만 만든다. */
+export const dynamicParams = false;
+
+export function generateStaticParams(): { locale: string; slug: string }[] {
+  if (!isIndexingReleased()) return [];
+  const enabled = enabledLocales();
+  return getGuideArticles()
+    .filter((a) => enabled.includes(a.lang))
+    .map((a) => ({ locale: a.lang, slug: a.slug }));
+}
+
+async function resolveArticle(params: Params["params"]): Promise<GuideArticle> {
+  if (!isIndexingReleased()) notFound();
+  const { locale, slug } = await params;
+  if (!isEnabledLocale(locale) || !isGuideLang(locale)) notFound();
+  const article = findGuide(getGuideArticles(), locale, slug);
+  if (!article) notFound();
+  return article;
+}
+
+export async function generateMetadata({ params }: Params): Promise<Metadata> {
+  const article = await resolveArticle(params);
+  const page = findPublicPage(`guide:${article.slug}`);
+  return {
+    title: article.title,
+    description: article.summary,
+    alternates: page ? alternatesMetadata(page, article.lang) : undefined,
+  };
+}
+
+export default async function GuideArticlePage({ params }: Params) {
+  const article = await resolveArticle(params);
+  const page = findPublicPage(`guide:${article.slug}`);
+  if (!page) notFound();
+  const { canonical } = pageAlternates(page, article.lang);
+
+  return (
+    <main className="mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20">
+      <JsonLdScript json={articleJsonLd({ article, canonical })} />
+      <GuideArticleView article={article} copy={GUIDE_UI_COPY[article.lang]} />
+    </main>
+  );
+}

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
+import type { ReactNode } from "react";
 
 import { crossRead } from "@crossfate/axes";
 import { computeAll } from "@crossfate/engines";
@@ -28,6 +30,7 @@ import {
 } from "@/components/FortunePanels";
 import { DeleteReading } from "@/components/DeleteReading";
 import { GenderPick } from "@/components/GenderPick";
+import { shouldOmitPaidOffer } from "@/server/paid-sale/paid-sale-gate";
 import { getOpenStepMessages } from "@/components/open-step/messages";
 import { ReportArea } from "@/components/open-step/ReportArea";
 import { Paywall } from "@/components/Paywall";
@@ -36,7 +39,14 @@ import { LuckChapterCard } from "@/components/premium/LuckChapterCard";
 import { PurchaseReceipt } from "@/components/premium/PurchaseReceipt";
 import { LuckReportView } from "@/components/PremiumReports";
 import { ShareBar } from "@/components/ShareBar";
+import { GroupArea } from "@/components/fortune-calendar/GroupArea";
+import { KeptDeepPanel } from "@/components/fortune-calendar/KeptDeepPanel";
+import { PastPeriodList } from "@/components/fortune-calendar/PastPeriodList";
+import { PeriodDeepArea } from "@/components/fortune-calendar/PeriodDeepArea";
+import { YearArea } from "@/components/fortune-calendar/YearArea";
+import { periodDeepMessagesKo, YEAR_AREA_MESSAGES_KO } from "@/components/fortune-calendar/messages";
 import { localePath } from "@/i18n/config";
+import { publicPath } from "@/i18n/public-path";
 import { pageContext } from "@/i18n/server";
 import { defaultPayerName } from "@/lib/checkoutCustomer";
 import { genderPickView } from "@/lib/genderPick";
@@ -46,10 +56,21 @@ import { receiptForOwner } from "@/lib/receipt";
 import { isOwner } from "@/lib/ownership";
 import { getReading } from "@/lib/store";
 import { hasTypeArt } from "@/lib/typeArt";
+import { getWeeklyViewStore, recordWeeklyView } from "@/server/metrics/weekly-views";
 import { legacyBodyOpen } from "@/server/open-step/legacy-body-gate";
+import { getNow } from "@/server/fortune-calendar/now-source";
+import { isKoreanLocale, parsePaidMarker, periodCheckoutPath } from "@/server/fortune-calendar/products";
+import { isPhaseReleased } from "@/server/fortune-calendar/release";
+import { getResultYearView } from "@/server/fortune-calendar/result-year-view";
+import type { ResultYearView } from "@/server/fortune-calendar/result-year-view";
+import { getKeptDeepPanels } from "@/server/groups/kept-view";
+import { getResultGroupArea } from "@/server/groups/result-group-area";
 import { getReportView } from "@/server/open-step/report-view";
 
-type Params = { params: Promise<{ locale: string; id: string }> };
+type Params = {
+  params: Promise<{ locale: string; id: string }>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+};
 
 /** 개인 결과는 검색에 잡히면 안 된다. 남의 결과가 색인되는 건 사고다. */
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
@@ -57,12 +78,60 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   return { title: ui.result.metaTitle, robots: { index: false, follow: false } };
 }
 
-export default async function ResultPage({ params }: Params) {
+export default async function ResultPage({ params, searchParams }: Params) {
   const { locale, ui } = await pageContext(params);
   const t = ui.result;
   const { id } = await params;
   const stored = await getReading(id);
   if (!stored) notFound();
+
+  // 기준 시각은 요청마다 한 번만 읽어 열람 기록과 올해 뷰가 같이 쓴다.
+  // 열람 기록은 이번 주 단계가 열렸을 때 로캘과 상관없이 남기고 실패해도 던지지 않는다.
+  const weekOpen = isPhaseReleased("week");
+  const yearOpen = isKoreanLocale(locale) && isPhaseReleased("year");
+  const now = weekOpen || yearOpen ? getNow() : null;
+  if (weekOpen && now !== null) {
+    await recordWeeklyView(
+      { kind: "result", targetId: id, now, headers: await headers() },
+      { store: getWeeklyViewStore() },
+    );
+  }
+
+  // 한국어이고 올해 단계가 열렸을 때만 올해 자리를 만든다.
+  const query = await searchParams;
+  const stringOf = (value: string | string[] | undefined) => (typeof value === "string" ? value : undefined);
+  let yearView: ResultYearView | null = null;
+  if (yearOpen && now !== null) {
+    yearView = await getResultYearView(id, now, { year: stringOf(query?.year), paid: stringOf(query?.paid) });
+  }
+
+  // 한국어이고 그룹 단계가 열렸을 때만 쿠키를 읽어 그룹 자리와 남은 판을 만든다.
+  const groupOpen = isKoreanLocale(locale) && isPhaseReleased("group");
+  let groupAreaBlock: ReactNode = null;
+  if (groupOpen) {
+    const cookieHeader = (await headers()).get("cookie");
+    const groupArea = await getResultGroupArea(id, locale, cookieHeader);
+    const keptPanels = await getKeptDeepPanels(id, cookieHeader);
+    const keptPaid = parsePaidMarker(stringOf(query?.paid));
+    groupAreaBlock = (
+      <>
+        {groupArea !== null && <GroupArea resultId={id} locale={locale} links={groupArea.links} />}
+        {keptPanels.map((panel) => {
+          // pastItem 은 함수라 클라이언트 컴포넌트로 넘기지 못한다. 서버에서 떼고 나머지만 넘긴다.
+          const { pastItem: _unusedPastItem, ...deepMessages } = periodDeepMessagesKo("group-deep", String(panel.year), false);
+          return (
+            <KeptDeepPanel
+              key={panel.purchaseId}
+              resultId={id}
+              panel={panel}
+              deepMessages={deepMessages}
+              showPaidNotice={keptPaid?.kind === "kept" && keptPaid.groupId === panel.groupId && keptPaid.year === panel.year}
+            />
+          );
+        })}
+      </>
+    );
+  }
 
   const readings = computeAll(stored.input);
   const cross = crossRead(readings);
@@ -74,6 +143,7 @@ export default async function ResultPage({ params }: Params) {
   // 유료 리포트는 성별을 받아 열 해 흐름을 계산할 수 있을 때만 존재한다.
   const luckReport = buildLuckReport(readings, locale);
   const purchase = await findUnlockedPurchase("luck-deep", id);
+  const omitPaidOffer = shouldOmitPaidOffer(locale, purchase !== null);
   // 열기 전인지 연 뒤인지는 이 한 곳에서 정한다.
   const reportView = await getReportView("luck-deep", id);
   const adapter = paymentAdapter();
@@ -98,6 +168,53 @@ export default async function ResultPage({ params }: Params) {
     .map((d) => profile.sections.find((s) => s.domain === d))
     .filter((s): s is NonNullable<typeof s> => Boolean(s));
   const timing = profile.sections.find((s) => s.domain === "E");
+
+  let yearBlock: ReactNode = null;
+  if (yearView !== null) {
+    const paidYear = yearView.paid?.kind === "year" ? String(yearView.paid.year) : null;
+    // pastItem 은 함수라 클라이언트 컴포넌트로 넘기지 못한다. 서버에서 떼고 나머지만 넘긴다.
+    const { pastItem, ...currentMessages } = periodDeepMessagesKo("year-deep", String(yearView.year), true);
+    const buyHref = periodCheckoutPath({ product: "year-deep", subjectId: id, locale });
+    const resultPath = localePath(locale, `/result/${id}`);
+    const items = yearView.pastYears.map((year) => ({
+      periodKey: String(year),
+      label: pastItem(String(year)),
+      href: `${resultPath}?year=${year}`,
+    }));
+    const selected = yearView.selected;
+    const { pastItem: _unusedPastItem, ...selectedMessages } = periodDeepMessagesKo(
+      "year-deep",
+      selected?.periodKey ?? String(yearView.year),
+      false,
+    );
+    yearBlock = (
+      <>
+        <YearArea view={yearView} messages={YEAR_AREA_MESSAGES_KO} />
+        <PeriodDeepArea
+          key={String(yearView.year)}
+          view={yearView.current}
+          messages={currentMessages}
+          buyHref={buyHref}
+          showPaidNotice={paidYear === yearView.current.periodKey}
+        />
+        <PastPeriodList
+          screen="03"
+          heading={currentMessages.pastHeading}
+          items={items}
+          selected={selected?.periodKey}
+        />
+        {selected !== null && (
+          <PeriodDeepArea
+            key={selected.periodKey}
+            view={selected}
+            messages={selectedMessages}
+            buyHref={buyHref}
+            showPaidNotice={paidYear === selected.periodKey}
+          />
+        )}
+      </>
+    );
+  }
 
   return (
     <main className="mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20">
@@ -131,14 +248,16 @@ export default async function ResultPage({ params }: Params) {
       <LifeFlow chapters={chapters} t={ui.fortune} />
       <LuckFlow chapters={luck} t={ui.fortune} />
 
-      <section className="mt-10 rounded-2xl border border-[var(--color-gold)]/25 bg-[var(--color-gold)]/8 p-5">
-        <p className="text-[11px] font-semibold tracking-wider text-[var(--color-gold)]">
-          {t.thisYear}
-        </p>
-        <p className="mt-2 text-[15px] leading-relaxed">
-          {thisYearLine(readings, locale)}
-        </p>
-      </section>
+      {yearBlock ?? (
+        <section className="mt-10 rounded-2xl border border-[var(--color-gold)]/25 bg-[var(--color-gold)]/8 p-5">
+          <p className="text-[11px] font-semibold tracking-wider text-[var(--color-gold)]">
+            {t.thisYear}
+          </p>
+          <p className="mt-2 text-[15px] leading-relaxed">
+            {thisYearLine(readings, locale)}
+          </p>
+        </section>
+      )}
 
       {timing && <DomainSectionView section={timing} t={ui.verdict} />}
 
@@ -188,25 +307,29 @@ export default async function ResultPage({ params }: Params) {
             t={ui}
           />
         ) : (
-          <Paywall
-            product={products(locale)["luck-deep"]}
-            targetId={id}
-            action={unlockReport}
-            notice={adapter.notice ? ui.purchase[adapter.notice] : ""}
-            live={adapter.live}
-            payerName={defaultPayerName(stored.nickname, owner)}
-            preview={
-              luckReport.chapters[0] && (
-                <LuckChapterCard chapter={luckReport.chapters[0]} t={ui} />
-              )
-            }
-          />
+          !omitPaidOffer && (
+            <Paywall
+              product={products(locale)["luck-deep"]}
+              targetId={id}
+              action={unlockReport}
+              notice={adapter.notice ? ui.purchase[adapter.notice] : ""}
+              live={adapter.live}
+              payerName={defaultPayerName(stored.nickname, owner)}
+              preview={
+                luckReport.chapters[0] && (
+                  <LuckChapterCard chapter={luckReport.chapters[0]} t={ui} />
+                )
+              }
+            />
+          )
         ))}
 
       {/* 성별 없이 만든 결과는 결제 구획 대신 성별부터 받는다. 결과를 만든 브라우저에만 보인다. */}
-      {view === "pick" && (
+      {view === "pick" && !omitPaidOffer && (
         <GenderPick readingId={id} product={products(locale)["luck-deep"]} t={ui.genderPick} />
       )}
+
+      {groupAreaBlock}
 
       {/* 계산 근거는 맨 뒤에 접어둔다. 신뢰를 위한 것이지 읽을거리가 아니다. */}
       <details className="mt-12">
@@ -236,7 +359,7 @@ export default async function ResultPage({ params }: Params) {
 
       <div className="mt-8">
         <Link
-          href={localePath(locale, `/invite/${id}`)}
+          href={publicPath(locale, `/invite/${id}`)}
           className="flex h-14 items-center justify-center rounded-full bg-[var(--color-gold)] text-lg font-semibold text-[var(--color-ink)] transition-transform active:scale-[0.98]"
         >
           {t.matchCta}

@@ -10,7 +10,15 @@
 import type { D1Database } from "@/lib/db/d1";
 import type { Currency, PayChannel } from "@/server/payment/channel";
 
-import { explainClaimMiss, explainOpenMiss, explainSettleMiss, isPremiumProduct, readStoredTime } from "./purchase-rules";
+import {
+  explainClaimMiss,
+  explainOpenMiss,
+  explainSettleMiss,
+  isStoredProduct,
+  newPurchaseId,
+  pickPeriodPurchase,
+  readStoredTime,
+} from "./purchase-rules";
 import type { PremiumProduct, PurchaseRecord, PurchaseStore, SettleFailure } from "./purchase-store";
 
 interface PurchaseRow {
@@ -25,6 +33,8 @@ interface PurchaseRow {
   refunded_at: string | null;
   refund_inquiry_at: string | null;
   refund_claimed_at: string | null;
+  period_key: string | null;
+  viewer_result_id: string | null;
   currency: Currency;
   pay_channel: PayChannel;
   settle_failure: SettleFailure | null;
@@ -42,14 +52,31 @@ interface PurchaseTimesRow {
 }
 
 const PURCHASE_COLUMNS =
-  "id, product_id, target_id, settled, paid_at, amount, payment_id, opened_at, refunded_at, refund_inquiry_at, refund_claimed_at, currency, pay_channel, settle_failure, settle_checked_at";
+  "id, product_id, target_id, settled, paid_at, amount, payment_id, opened_at, refunded_at, refund_inquiry_at, refund_claimed_at, period_key, viewer_result_id, currency, pay_channel, settle_failure, settle_checked_at";
 
-/** 상품 칸이 두 상품 밖인 행은 `PurchaseRecord.product` 타입을 지킬 수 없어 null 로 읽는다. */
+/**
+ * 기간 행을 만들 때 걸 충돌 대상이다. `migrations/0006` 의 `purchases_period_uq` 와 칸·순서·조건이 글자까지 같아야
+ * 부분 색인을 충돌 대상으로 삼는다. 시험이 이관 파일과 글자를 견준다.
+ */
+export const PERIOD_CONFLICT_CLAUSE =
+  "on conflict (product_id, target_id, coalesce(period_key, ''), coalesce(viewer_result_id, '')) where period_key is null or refunded_at is null do nothing";
+
+/**
+ * 기간 행 목록의 정렬이다. 기간 키 내림차순, 같은 기간은 `paid_at` 오름차순이다(`comparePeriodRows` 와 같다).
+ * `paid_at` 까지 같으면 넣은 차례(`rowid`)로 둔다. 메모리·파일 구현의 안정 정렬과 같은 순서가 된다.
+ */
+const PERIOD_ORDER = "order by period_key desc, julianday(paid_at) asc, rowid asc";
+
+/** 상품 칸이 다섯 상품 밖인 행은 `PurchaseRecord.product` 타입을 지킬 수 없어 null 로 읽는다. */
 function toRecord(row: PurchaseRow | null): PurchaseRecord | null {
-  if (row === null || !isPremiumProduct(row.product_id)) {
+  if (row === null || !isStoredProduct(row.product_id)) {
     return null;
   }
   return {
+    // luck-deep·match-deep 행은 두 칸이 비어 있어 칸 자체를 두지 않는다.
+    ...(row.period_key === null && row.viewer_result_id === null
+      ? {}
+      : { periodKey: row.period_key, viewerResultId: row.viewer_result_id }),
     id: row.id,
     product: row.product_id,
     subjectId: row.target_id,
@@ -68,6 +95,14 @@ function toRecord(row: PurchaseRow | null): PurchaseRecord | null {
 }
 
 export function createD1PurchaseStore(db: D1Database): PurchaseStore {
+  async function readRecords(sql: string, ...values: string[]): Promise<PurchaseRecord[]> {
+    const { results } = await db
+      .prepare(sql)
+      .bind(...values)
+      .run<PurchaseRow>();
+    return results.flatMap((row) => toRecord(row) ?? []);
+  }
+
   async function findById(purchaseId: string): Promise<PurchaseRecord | null> {
     const row = await db
       .prepare(`select ${PURCHASE_COLUMNS} from purchases where id = ?1`)
@@ -215,6 +250,67 @@ export function createD1PurchaseStore(db: D1Database): PurchaseStore {
         throw new Error(`구매 ${purchaseId} 의 결제 미확인 기록을 쓰지 못했는데 다시 읽으니 쓸 수 있는 상태입니다`);
       }
       return { result: "not_recorded", reason: miss };
+    },
+    createPendingPeriodPurchase: async (input) => {
+      // 살아 있는 같은 키 행이 있으면 insert 가 아무것도 쓰지 않는다. 동시에 온 두 요청도 한 행으로 모인다.
+      // 쓴 뒤에는 insert 가 만든 행인지 기존 행인지 가리지 않고 같은 where 로 다시 읽는다.
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        const inserted = await db
+          .prepare(
+            `insert into purchases (id, product_id, target_id, settled, paid_at, amount, period_key, viewer_result_id) values (?1, ?2, ?3, 0, ?4, ?5, ?6, ?7) ${PERIOD_CONFLICT_CLAUSE} returning id`,
+          )
+          .bind(newPurchaseId(), input.product, input.subjectId, input.startedAt.toISOString(), input.amount, input.periodKey, input.viewerResultId)
+          .first<{ id: string }>();
+        const row = await db
+          .prepare(
+            `select ${PURCHASE_COLUMNS} from purchases where product_id = ?1 and target_id = ?2 and period_key = ?3 and coalesce(viewer_result_id, '') = ?4 and refunded_at is null`,
+          )
+          .bind(input.product, input.subjectId, input.periodKey, input.viewerResultId ?? "")
+          .first<PurchaseRow>();
+        const purchase = toRecord(row);
+        if (purchase !== null) {
+          const status = inserted !== null ? "created" : purchase.paymentConfirmedAt === null ? "reused" : "already_bought";
+          return { status, purchase };
+        }
+        // 쓴 뒤 읽기 전에 그 행이 환불됐다면 한 번 더 시도한다.
+      }
+      throw new Error(`기간 구매 행을 만들지 못했습니다: ${input.product} ${input.subjectId} ${input.periodKey}`);
+    },
+    settlePeriodPurchase: async ({ purchaseId, paymentKey, paidAt }) => {
+      const updated = await db
+        .prepare("update purchases set settled = 1, payment_id = ?1, paid_at = ?2 where id = ?3 and settled = 0 returning id")
+        .bind(paymentKey, paidAt.toISOString(), purchaseId)
+        .first<{ id: string }>();
+      return { settled: updated !== null };
+    },
+    findPeriodPurchase: async (query) =>
+      pickPeriodPurchase(
+        await readRecords(
+          `select ${PURCHASE_COLUMNS} from purchases where product_id = ?1 and target_id = ?2 and period_key = ?3 and coalesce(viewer_result_id, '') = ?4 order by rowid`,
+          query.product,
+          query.subjectId,
+          query.periodKey,
+          query.viewerResultId ?? "",
+        ),
+      ),
+    listPeriodPurchases: (query) =>
+      readRecords(
+        `select ${PURCHASE_COLUMNS} from purchases where product_id = ?1 and target_id = ?2 and coalesce(viewer_result_id, '') = ?3 ${PERIOD_ORDER}`,
+        query.product,
+        query.subjectId,
+        query.viewerResultId ?? "",
+      ),
+    listGroupDeepPurchases: (groupId) =>
+      readRecords(`select ${PURCHASE_COLUMNS} from purchases where product_id = 'group-deep' and target_id = ?1 ${PERIOD_ORDER}`, groupId),
+    getDeepSnapshot: async (purchaseId) => {
+      const row = await db.prepare("select content from period_deep_snapshots where purchase_id = ?1").bind(purchaseId).first<{ content: string }>();
+      return row === null ? null : row.content;
+    },
+    putDeepSnapshot: async (purchaseId, content, at) => {
+      await db
+        .prepare("insert into period_deep_snapshots (purchase_id, content, created_at) values (?1, ?2, ?3) on conflict (purchase_id) do nothing")
+        .bind(purchaseId, content, at.toISOString())
+        .run();
     },
   };
 }

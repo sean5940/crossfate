@@ -57,7 +57,13 @@ export interface AllReadings {
   numerology: SystemReading<NumerologyRaw>;
 }
 
-export function computeAll(input: BirthInput, now: Date = new Date()): AllReadings {
+/**
+ * `computeAll` 이 `now` 를 받지 못했을 때 쓰는 기준 시각이다.
+ * 기존 luck-deep·match-deep 본문과 6축 점수가 요청 시각에 따라 바뀌지 않게 2026-09-06 에 고정한다.
+ */
+export const COMPUTE_ALL_REFERENCE_NOW_ISO = "2026-09-06T00:00:00.000Z";
+
+export function computeAll(input: BirthInput, now: Date = new Date(COMPUTE_ALL_REFERENCE_NOW_ISO)): AllReadings {
   return {
     saju: computeSaju(input, now),
     thai: computeThai(input),

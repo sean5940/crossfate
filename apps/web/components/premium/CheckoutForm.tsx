@@ -4,14 +4,13 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
   useActionState,
+  type ChangeEvent,
   useEffect,
   useRef,
   useState,
   type RefObject,
   type SyntheticEvent,
 } from "react";
-
-import type { Product } from "@crossfate/narrate";
 
 import { confirmPayment, type FormState } from "@/app/actions";
 import { useI18n } from "@/i18n/client";
@@ -24,13 +23,18 @@ import {
   normalizeCheckoutPhone,
 } from "@/lib/checkoutCustomer";
 
+import type { PeriodCheckoutMessages } from "@/components/fortune-calendar/messages";
+import { PeriodCheckoutBlock } from "@/components/fortune-calendar/PeriodCheckoutBlock";
+import type { PeriodProduct } from "@/server/purchases/purchase-store";
+
 import { CheckoutOpenStepBlock } from "../open-step/CheckoutOpenStepBlock";
 import { getOpenStepCheckoutMessages } from "../open-step/checkout-messages";
 import { LoadingScreen } from "../LoadingScreen";
 import { checkoutBusyMessage } from "./checkout-busy";
 
 interface Props {
-  product: Product;
+  /** 기간 상품(week-deep)은 `ProductId` 가 아니라서 id 를 문자열로 받는다. */
+  product: { id: string; priceLabel: string };
   targetId: string;
   action: (prev: FormState, formData: FormData) => Promise<FormState>;
   live: boolean;
@@ -38,6 +42,8 @@ interface Props {
   payerName?: string;
   /** 시험용이다. 처음부터 대기나 실패 표시를 띄운다. 운영 화면은 넘기지 않으며 비우면 표시가 달라지지 않는다. */
   initialPhase?: "idle" | "pending" | "failed";
+  /** 이번 주·올해·그룹 상세 결제 화면이다. 있으면 숨은 입력·금액 행·열어보기 블록이 기간 상품 쪽으로 바뀐다. */
+  period?: { product: PeriodProduct; messages: PeriodCheckoutMessages };
 }
 
 /**
@@ -47,10 +53,19 @@ interface Props {
  * 제공해야 한다(전자상거래법 제17조 제6항). 안내를 버튼 앞에 두고 미리 체크하지
  * 않은 확인 칸을 체크해야 버튼이 켜진다. 서버도 한 번 더 확인한다.
  */
-export function CheckoutForm({ product, targetId, action, live, payerName = "", initialPhase }: Props) {
+export function CheckoutForm({ product, targetId, action, live, payerName = "", initialPhase, period }: Props) {
   const { locale, t: messages } = useI18n();
   const t = messages.paywall;
-  const [state, formAction, actionPending] = useActionState<FormState, FormData>(action, {});
+  // 기간 상품은 숨은 입력 대신 제출 직전에 세 값을 FormData 에 더한다.
+  const submit = period
+    ? (prev: FormState, formData: FormData) => {
+        formData.set("locale", locale);
+        formData.set("productId", product.id);
+        formData.set("targetId", targetId);
+        return action(prev, formData);
+      }
+    : action;
+  const [state, formAction, actionPending] = useActionState<FormState, FormData>(submit, {});
   const pending = actionPending || initialPhase === "pending";
   const [agreed, setAgreed] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
@@ -134,7 +149,7 @@ export function CheckoutForm({ product, targetId, action, live, payerName = "", 
           currency: "KRW",
           payMethod: "CARD",
           customer,
-          customData: JSON.parse(c.customData),
+          customData: c.customData === "" ? undefined : JSON.parse(c.customData),
           redirectUrl: `${location.origin}/api/payment/return/${locale}/${product.id}/${encodeURIComponent(targetId)}`,
         });
         // 응답이 없으면 모바일 결제창으로 이동한 것이다. 복귀 라우트가 이어받는다.
@@ -155,6 +170,11 @@ export function CheckoutForm({ product, targetId, action, live, payerName = "", 
           locale,
         });
         if (result.error) setPayError(result.error);
+        // 기간 상품 결제 화면은 따로 떨어진 주소라 산 기간의 상세 자리로 옮겨 간다. 옮겨 가는 동안 계산 중 화면을 그대로 둔다.
+        if (result.redirectTo) {
+          window.location.assign(result.redirectTo);
+          return;
+        }
       } catch (error) {
         console.warn("[portone]", error);
         setPayError(failMessage);
@@ -173,36 +193,16 @@ export function CheckoutForm({ product, targetId, action, live, payerName = "", 
     if (payError || payFailedBack) alertRef.current?.scrollIntoView({ block: "center" });
   }, [payError, payFailedBack]);
 
-  return (
-    <form ref={formRef} action={formAction} onSubmit={onSubmit} noValidate>
-      {/* 여는 순간 서버가 상세 풀이를 계산한다. 버튼 글자만 바뀌면 눌렸는지
-          알기 어려워 계산 중 화면을 덮는다. */}
-      {(pending || confirming) && (
-        <LoadingScreen variant={product.id === "match-deep" ? "match" : "luck"} />
-      )}
+  const consentInputProps = {
+    name: "consent",
+    checked: agreed,
+    onChange: (e: ChangeEvent<HTMLInputElement>) => setAgreed(e.target.checked),
+  };
+  const payButtonProps = { disabled: busy || !agreed };
 
-      <input type="hidden" name="locale" value={locale} />
-      <input type="hidden" name="productId" value={product.id} />
-      <input type="hidden" name="targetId" value={targetId} />
-
-      <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-        <span className="text-[13px] whitespace-nowrap text-[var(--color-muted)]">{t.amount}</span>
-        <span className="font-display text-2xl font-bold break-keep text-[var(--color-gold)] sm:text-right">
-          {product.priceLabel}
-        </span>
-      </div>
-
-      <p className="mt-4 text-[12px] leading-relaxed text-[var(--color-muted)]">{t.minorsNote}</p>
-
-      <CheckoutOpenStepBlock
-        messages={getOpenStepCheckoutMessages(locale)}
-        consentInputProps={{
-          name: "consent",
-          checked: agreed,
-          onChange: (e) => setAgreed(e.target.checked),
-        }}
-        payButtonProps={{ disabled: busy || !agreed }}
-      >
+  // 체크 칸과 결제 버튼 사이에 들어가는 칸이다. 기존 결제 화면과 기간 상품 결제 화면이 함께 쓴다.
+  const betweenConsentAndPay = (
+    <>
         {live && (
           <div className="mt-3 space-y-3">
             <PayerField
@@ -269,7 +269,52 @@ export function CheckoutForm({ product, targetId, action, live, payerName = "", 
             {alertMessage}
           </p>
         )}
-      </CheckoutOpenStepBlock>
+    </>
+  );
+
+  return (
+    <form ref={formRef} action={formAction} onSubmit={onSubmit} noValidate>
+      {/* 여는 순간 서버가 상세 풀이를 계산한다. 버튼 글자만 바뀌면 눌렸는지
+          알기 어려워 계산 중 화면을 덮는다. */}
+      {(pending || confirming) && (
+        <LoadingScreen variant={product.id === "match-deep" ? "match" : "luck"} />
+      )}
+
+      {!period && (
+        <>
+          <input type="hidden" name="locale" value={locale} />
+          <input type="hidden" name="productId" value={product.id} />
+          <input type="hidden" name="targetId" value={targetId} />
+
+          <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+            <span className="text-[13px] whitespace-nowrap text-[var(--color-muted)]">{t.amount}</span>
+            <span className="font-display text-2xl font-bold break-keep text-[var(--color-gold)] sm:text-right">
+              {product.priceLabel}
+            </span>
+          </div>
+        </>
+      )}
+
+      <p className="mt-4 text-[12px] leading-relaxed text-[var(--color-muted)]">{t.minorsNote}</p>
+
+      {period ? (
+        <PeriodCheckoutBlock
+          product={period.product}
+          messages={period.messages}
+          consentInputProps={consentInputProps}
+          payButtonProps={payButtonProps}
+        >
+          {betweenConsentAndPay}
+        </PeriodCheckoutBlock>
+      ) : (
+        <CheckoutOpenStepBlock
+          messages={getOpenStepCheckoutMessages(locale)}
+          consentInputProps={consentInputProps}
+          payButtonProps={payButtonProps}
+        >
+          {betweenConsentAndPay}
+        </CheckoutOpenStepBlock>
+      )}
 
       {/* 결제 버튼 글은 `결제하기` 로 고정이라 진행 표시는 버튼 아래에 따로 보인다. */}
       {busyMessage && (

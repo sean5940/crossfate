@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { D1Database } from "@/lib/db/d1";
 import { OPEN_STEP_PURCHASE_COLUMNS } from "@/server/purchases/purchase-store";
 
-import { sqliteD1, sqliteD1UpTo, tableColumns } from "./sqliteD1";
+import { sqliteD1UpTo, tableColumns } from "./sqliteD1";
 
 // 구매 저장소 모듈이 끌어오는 D1 바인딩 모듈은 `@opennextjs/cloudflare` 를 불러온다.
 // 이 시험은 상수만 읽으므로 바인딩이 없는 쪽으로 대체해 그 모듈을 불러오지 않게 한다.
