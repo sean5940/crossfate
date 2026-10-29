@@ -21,6 +21,10 @@ export interface CheckoutOpenStepBlockProps {
   consentInputProps?: Omit<InputHTMLAttributes<HTMLInputElement>, "type">;
   payButtonProps?: Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children">;
   children?: ReactNode;
+  // 아래 셋은 선언만 있고 아직 읽지 않는다(TASK-0a 스텁, ADR-0012 6절).
+  payButtonAddon?: ReactNode;
+  afterPayButton?: ReactNode;
+  paySlot?: ReactNode;
 }
 
 const UX_KEY_PREFIX = "ux.open_to_unlock.04";
