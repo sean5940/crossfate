@@ -78,3 +78,9 @@ superseded-by: null
 ## N. Notes
 
 - 자율 모드(무인 워커). 승인 게이트 없이 `active` 로 둔다.
+
+## 오케스트레이터 기록 (2026-10-29)
+
+- 위 자가검증의 "V1 부분 충족"은 인수 시험 머리 단언 `isLocaleEnabled('en')` 이 스텁이라 여섯 시험이 afterEach 에서만 실패한 것이다. 이 task 의 판정 코드 때문이 아니다.
+- 에픽에 main 을 합친 PR #225 가 `isLocaleEnabled` 를 설계(TASK-6 명세 37행)대로 `GLOBAL_LAUNCH=on` 스위치나 `ENABLED_LOCALES` 의 en 으로 켜게 채웠다. 이 가지는 그 에픽을 합쳤다(머지 커밋 `7f3cb57`).
+- 이 가지 head 에서 다시 돌린 결과: `corepack pnpm exec vitest run integration_test/acceptance/global-launch/access-classify.test.ts` 가 6건 모두 통과한다(TC-global-launch-021 3건, 022 3건). `corepack pnpm typecheck` 종료 코드 0. 그래서 V1 은 충족이다.
