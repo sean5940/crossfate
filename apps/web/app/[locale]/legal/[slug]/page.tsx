@@ -26,6 +26,8 @@ import {
   ftcLookupReady,
   legalDocs,
 } from "@/lib/legal";
+import { alternatesMetadata } from "@/server/seo/alternates";
+import { findPublicPage } from "@/server/seo/public-pages";
 
 type Params = { params: Promise<{ locale: string; slug: string }> };
 
@@ -46,7 +48,12 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const doc = findLegal(locale, (await params).slug, await visitor());
   if (!doc) return { title: ui.meta.notFoundTitle };
 
-  return { title: `${doc.title}${ui.meta.titleSuffix}`, description: doc.description };
+  const page = findPublicPage(`legal:${doc.slug}`);
+  return {
+    title: `${doc.title}${ui.meta.titleSuffix}`,
+    description: doc.description,
+    alternates: page ? alternatesMetadata(page, locale) : undefined,
+  };
 }
 
 export default async function LegalPage({ params }: Params) {

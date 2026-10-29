@@ -4,7 +4,7 @@
  * 메모리 열람 기록 저장소에 궁합 m-fc-x·결과 r-x·그룹 G(멤버 A·B)의 페이지를 2026-10-13·10-15·10-18 정오 KST 에 한 번씩,
  * 다음 주 2026-10-19 정오에 한 번 그린다. 그룹 페이지는 A 의 쿠키로 열고 사이사이에 쿠키 없는 브라우저로 들어오기 화면을 연다.
  * 영어 궁합 페이지를 10-16 에 한 번 열고 그룹 opengraph 이미지·그룹 route handler·지운 그룹 G3 의 주소를 부른다.
- * 요청 헤더는 일반 브라우저 User-Agent 다. 꺼 둔 로캘의 404 를 풀려고 NEXT_PUBLIC_PREVIEW_LOCALES=all 로 정한다.
+ * 요청 헤더는 일반 브라우저 User-Agent 다. 꺼 둔 로캘의 404 를 풀려고 ENABLED_LOCALES 에 지원 언어를 모두 넣는다.
  *
  * 이 시험은 Key·메시지 상수를 쓰지 않아 먼저 대조하는 단언이 없다(UXDR 문구가 아니라 저장된 행을 본다).
  * 서버 모듈 대체는 TASK-0d module-mocks.ts 머리 주석의 복사용 줄이다. `next/headers` 만 요청 헤더를 얹은 b24-views.ts 의 것을 쓴다.
@@ -25,7 +25,7 @@ import type { DeepReadWatch } from "./support/read-watch";
 
 // 페이지는 켜지 않은 로캘이면 404 로 보낸다. 환경 설정은 config.ts 를 불러올 때 한 번 읽히므로 import 보다 먼저 정한다.
 vi.hoisted(() => {
-  process.env.NEXT_PUBLIC_PREVIEW_LOCALES = "all";
+  process.env.ENABLED_LOCALES = "ko,en,ja,zh-hant,zh-hans,th,vi,id,ar";
 });
 vi.setConfig({ testTimeout: 300_000 }); // 첫 페이지 렌더가 페이지 모듈 전체를 불러온다
 vi.mock("@/node_modules/server-only/index.js", () => ({}));

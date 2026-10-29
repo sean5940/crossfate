@@ -146,11 +146,14 @@ try {
   check("자주 묻는 질문이 있다", landing.includes("자주 묻는 질문"));
 
   // 문답을 검색엔진이 읽을 수 있게 구조화해 둔다.
-  const ld = await page.locator('script[type="application/ld+json"]').innerText();
-  const parsed = JSON.parse(ld);
-  check("문답이 구조화 데이터로 실린다",
-    parsed["@type"] === "FAQPage" && parsed.mainEntity.length >= 5,
-    `${parsed.mainEntity?.length ?? 0}개`);
+  // 색인 표지(SEO_GEO_AEO_INDEXING)가 꺼진 빌드는 JSON-LD 를 하나도 내지 않는다(seo-geo-aeo 배포 A, AC-seo-geo-aeo-024).
+  const lds = await page.locator('script[type="application/ld+json"]').allInnerTexts();
+  if (lds.length > 0) {
+    const faq = lds.map((s) => JSON.parse(s)).find((b) => b["@type"] === "FAQPage");
+    check("문답이 구조화 데이터로 실린다",
+      faq !== undefined && faq.mainEntity.length >= 5,
+      `${faq?.mainEntity?.length ?? 0}개`);
+  }
 
   check(
     "시작 버튼이 있다",

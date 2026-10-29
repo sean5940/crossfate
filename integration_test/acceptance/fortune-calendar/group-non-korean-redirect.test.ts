@@ -3,7 +3,7 @@
  * 한국어가 아닌 언어의 그룹·초대 주소는 한국어 주소로 옮겨지는지 본다. TC-fortune-calendar-070.
  * 멤버 A·B 그룹 G 를 두고 LOCALE_SETTINGS 에서 ko 를 뺀 로캘마다 그룹 페이지와 들어오기 페이지를 A 의 쿠키와 쿠키 없는 브라우저로 부른다.
  * 그룹 페이지는 `searchParams` `{ year: '2026' }` 을 단 경우도 부른다. 기대 동작이 Next.js `redirect` 의 던짐이라
- * `settleRender` 의 `thrown` 에서 주소와 상태를 읽는다. 꺼 둔 로캘의 404 를 풀려고 NEXT_PUBLIC_PREVIEW_LOCALES=all 로 정한다.
+ * `settleRender` 의 `thrown` 에서 주소와 상태를 읽는다. 꺼 둔 로캘의 404 를 풀려고 ENABLED_LOCALES 에 지원 언어를 모두 넣는다.
  *
  * 이 시험은 Key·메시지 상수를 쓰지 않아 먼저 대조하는 단언이 없다(UXDR 문구가 아니라 주소 이동 판정이다).
  * 서버 모듈 대체는 TASK-0d module-mocks.ts 머리 주석의 복사용 줄이다.
@@ -22,7 +22,7 @@ import type { DeepReadWatch } from "./support/read-watch";
 
 // 페이지는 켜지 않은 로캘이면 404 로 보낸다. 환경 설정은 config.ts 를 불러올 때 한 번 읽히므로 import 보다 먼저 정한다.
 vi.hoisted(() => {
-  process.env.NEXT_PUBLIC_PREVIEW_LOCALES = "all";
+  process.env.ENABLED_LOCALES = "ko,en,ja,zh-hant,zh-hans,th,vi,id,ar";
 });
 vi.setConfig({ testTimeout: 300_000 }); // 로캘마다 페이지 둘을 세션 둘로 그린다
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
