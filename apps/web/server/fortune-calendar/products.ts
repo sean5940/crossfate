@@ -1,7 +1,7 @@
 /**
  * 기간 상품 규칙이다 (ADR-0006 6절 `products.ts`). 가격·기간 키·로캘·지금 기간 판정은 TASK-3 이 채웠고,
  * 결제 복귀 표지(`PaidMarker`·`formatPaidMarker`·`parsePaidMarker`)와 `periodReturnPath`·`periodConfirmRedirect` 는 TASK-7 이 채웠다.
- * `periodConfirmRedirect` 의 group-deep 갈래만 TASK-16 이 붙인다.
+ * `periodConfirmRedirect` 의 group-deep 갈래는 TASK-16 이 붙였다.
  *
  * Source 배치 확인(impl 문서 N절 행 7·10): 결제 복귀 경로는 `/api/payment/return/[locale]/[productId]/[targetId]` 이다
  * (`app/api/payment/return/[locale]/[productId]/[targetId]/route.ts:23-41`). 한국어 코드는 `ko` 이고 한국어 주소는 접두어 없이
@@ -116,22 +116,29 @@ export function periodReturnPath(input: {
 
 /**
  * 결제가 확인된 기간 상품 구매 행의 복귀 주소다. 서버 액션 `confirmPayment` 와 모바일 복귀 route 가 이 함수 한 곳에서 주소를 받는다.
- * group-deep 은 isCurrentMember 판정이 필요해 TASK-16 이 붙인다. 그 전에는 던진다.
+ * group-deep 은 구매자가 지금도 그 그룹 멤버인지(`isCurrentMember`)를 보고 그룹 주소와 자기 결과 주소 중 하나를 고른다.
  */
 export async function periodConfirmRedirect(
   input: { purchase: PurchaseRecord; locale: string; now: Date },
-  _deps?: { groups: GroupStore },
+  deps?: { groups: GroupStore },
 ): Promise<string> {
   const { purchase, locale, now } = input;
   const { product, periodKey } = purchase;
   if (!isPeriodProduct(product)) {
     throw new Error(`기간 상품이 아니라 복귀 주소를 만들 수 없다: ${product}`);
   }
-  if (product === "group-deep") {
-    throw new Error("group-deep 복귀 주소는 TASK-16 이 붙인다");
-  }
   if (!periodKey) {
     throw new Error("periodKey 가 없는 구매 행이라 복귀 주소를 만들 수 없다");
+  }
+  if (product === "group-deep") {
+    const { viewerResultId } = purchase;
+    if (!viewerResultId) {
+      throw new Error("viewerResultId 가 없는 group-deep 구매 행이라 복귀 주소를 만들 수 없다");
+    }
+    // 이 파일은 클라이언트 컴포넌트도 import 한다. server-only 를 끌어오는 viewer 는 이 갈래에서만 불러온다.
+    const { isCurrentMember } = await import("@/server/groups/viewer");
+    const groupStillMember = await isCurrentMember(purchase.subjectId, viewerResultId, deps);
+    return periodReturnPath({ product, subjectId: purchase.subjectId, locale, periodKey, now, viewerResultId, groupStillMember });
   }
   return periodReturnPath({ product, subjectId: purchase.subjectId, locale, periodKey, now });
 }

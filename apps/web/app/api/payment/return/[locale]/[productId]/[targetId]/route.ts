@@ -23,15 +23,13 @@ function redirectTo(path: string): Response {
 /**
  * 기간 상품(week-deep·year-deep) 복귀. 요청의 paymentId 는 구매 행 id 다.
  * 이미 확정된 구매라도 저장된 결제 키가 요청의 paymentId 와 같으면 새로고침으로 보고 성공 주소로 보낸다.
- * group-deep 은 TASK-16 이 붙일 때까지 404 다.
+ * group-deep 의 성공 주소는 구매자가 지금도 멤버인지에 따라 `periodConfirmRedirect` 가 정한다.
  */
 async function periodReturn(
   request: Request,
   { locale, productId, targetId }: { locale: Locale; productId: PeriodProduct; targetId: string },
 ): Promise<Response> {
-  if (productId === "group-deep") return new Response(null, { status: 404 });
-
-  const screen = productId === "week-deep" ? "match" : "result";
+  const screen = productId === "week-deep" ? "match" : productId === "year-deep" ? "result" : "group";
   const failed = `${localePath(locale, `/${screen}/${encodeURIComponent(targetId)}/checkout`)}?pay=failed`;
 
   const query = new URL(request.url).searchParams;

@@ -1,5 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import type { GroupStore } from "@/server/groups/group-store";
 import type { PeriodProduct, PurchaseRecord } from "@/server/purchases/purchase-store";
+
+// 그룹 멤버 판정(viewer.ts)이 server-only 를 끌어오므로 route 테스트와 같은 방식으로 비운다. 판정은 메모리 대역 저장소로 본다.
+vi.mock("@/node_modules/server-only/index.js", () => ({}));
 
 import {
   formatPaidMarker,
@@ -143,8 +147,36 @@ describe("periodConfirmRedirect", () => {
     expect(current).toBe("/ko/match/m-1?paid=week:2026-10-12");
   });
 
-  it("group-deep·기간 상품이 아닌 행·periodKey 없는 행은 던진다", async () => {
-    await expect(periodConfirmRedirect({ purchase: rowOf("group-deep", "g-1", "2026"), locale: "ko", now: NOW })).rejects.toThrow("TASK-16");
+  const groupRow = (periodKey: string, viewerResultId?: string): PurchaseRecord =>
+    ({ id: "pay-1", product: "group-deep", subjectId: "g-1", periodKey, viewerResultId }) as PurchaseRecord;
+  const groupsOf = (...resultIds: string[]) =>
+    ({ listMembers: async () => resultIds.map((resultId) => ({ resultId })) }) as unknown as GroupStore;
+
+  it("지금도 그룹 멤버인 구매자는 그룹 주소로 돌아온다", async () => {
+    const redirect = await periodConfirmRedirect(
+      { purchase: groupRow("2026", "r-me"), locale: "ko", now: NOW },
+      { groups: groupsOf("r-other", "r-me") },
+    );
+
+    expect(redirect).toBe("/ko/group/g-1?paid=group:2026");
+  });
+
+  it("그룹을 떠난 구매자는 자기 결과 주소에 kept 표지를 달고 돌아온다", async () => {
+    const redirect = await periodConfirmRedirect(
+      { purchase: groupRow("2026", "r-me"), locale: "ko", now: NOW },
+      { groups: groupsOf("r-other") },
+    );
+
+    expect(redirect).toBe("/ko/result/r-me?paid=kept:g-1:2026");
+  });
+
+  it("viewerResultId 없는 group-deep 행은 던진다", async () => {
+    await expect(periodConfirmRedirect({ purchase: groupRow("2026"), locale: "ko", now: NOW }, { groups: groupsOf("r-me") })).rejects.toThrow(
+      "viewerResultId",
+    );
+  });
+
+  it("기간 상품이 아닌 행·periodKey 없는 행은 던진다", async () => {
     await expect(
       periodConfirmRedirect({ purchase: { id: "p", product: "luck-deep", subjectId: "r-1" } as PurchaseRecord, locale: "ko", now: NOW }),
     ).rejects.toThrow("기간 상품이 아니라");
