@@ -94,10 +94,10 @@ corepack pnpm cf:deploy
 
 | 칸 | 값 |
 |---|---|
-| R sha 와 출처 | |
-| P0 sha | |
-| CIC-0001 다섯 명령 종료 코드 | |
-| 끝난 시각 | |
+| R sha 와 출처 | `df24cbdf70fd53c4a95d51515eda58d0313391d1` — 2026-10-29 08:27 KST seo 배포 A 를 낸 작업트리 `~/Source/.sdlc/crossfate/.worktrees/wt-deploy-seo-a` 의 HEAD(origin/main 조상 확인). `deployments list` 가장 늦은 항목 2026-10-28T23:27:11Z 버전 `d8243f8f` 와 맞음 |
+| P0 sha | `37161dbac3359c1e46fa511fab04df24fc3b463f`(가지 `deploy/fortune-calendar-p0`, R 과의 차이는 `apps/web/lib/db/d1.ts` 하나) |
+| CIC-0001 다섯 명령 종료 코드 | install 0 · test 0(124파일 1471건) · typecheck 0 · lint 0 · build 0 |
+| 끝난 시각 | 2026-10-29T13:52:21+09:00(버전 `62b7df02-8041-4065-8c50-a9eef8fbfe39`, 생성 2026-10-29T04:52:16Z). 운영 연기 테스트 84/85 로 배포 전과 같음(실패 1건은 배포 A 때부터 있던 결제창 단계 뒤 궁합 근거 줄) |
 
 ### (1) 이관 0006 운영 적용
 
@@ -118,8 +118,8 @@ npx wrangler d1 execute crossfate-db --remote --command "select product_id, coun
 
 | 칸 | 값 |
 |---|---|
-| time-travel 북마크 | |
-| 끝난 시각 | |
+| time-travel 북마크 | `000000d3-00000010-00005113-76c1f76872f9840f66a507b4695ee436`(2026-10-29T13:54:33+09:00) |
+| 끝난 시각 | 2026-10-29T13:55:02+09:00(사용자 승인 뒤 적용. 대기 목록은 0006 하나) |
 
 ### (2) 이번 주 단계 (값 `week`)
 
@@ -168,17 +168,17 @@ npx wrangler d1 execute crossfate-db --remote --command "select product_id, coun
 
 | 칸 | 값 |
 |---|---|
-| 상태 | 미확인 |
-| 확인 시각 | |
-| 근거 1 적용 시각 | |
-| 근거 2 적용 전 `purchases` 행 수 (전체) | |
-| 근거 3 적용 전 `purchases` 행 수 (상품별) | |
-| 근거 4 적용 후 `purchases` 행 수 (전체) | |
-| 근거 5 적용 후 `purchases` 행 수 (상품별) | |
-| 근거 6 전후 행 수가 같은가 | |
+| 상태 | 확인됨 |
+| 확인 시각 | 2026-10-29T13:56:00+09:00 |
+| 근거 1 적용 시각 | 2026-10-29T13:55:02+09:00 |
+| 근거 2 적용 전 `purchases` 행 수 (전체) | 46 |
+| 근거 3 적용 전 `purchases` 행 수 (상품별) | luck-deep 25, match-deep 21 |
+| 근거 4 적용 후 `purchases` 행 수 (전체) | 46 |
+| 근거 5 적용 후 `purchases` 행 수 (상품별) | luck-deep 25, match-deep 21 |
+| 근거 6 전후 행 수가 같은가 | 같음. `pragma table_info` 에 `period_key`·`viewer_result_id` 있음. 적용 뒤 운영 연기 테스트 84/85(배포 전과 같음) |
 | 근거 7 배포 순서 0 이 필요했는가 | 필요함(TASK-0a 대응표 21행) |
-| 근거 8 배포 순서 0 의 배포 커밋 sha (P0 sha 와 가져온 커밋 `57a6f2f0c4351544b50dfc5bc1300656f5b9f816`) | |
-| 근거 9 time-travel 북마크 | |
+| 근거 8 배포 순서 0 의 배포 커밋 sha (P0 sha 와 가져온 커밋 `57a6f2f0c4351544b50dfc5bc1300656f5b9f816`) | P0 `37161dbac3359c1e46fa511fab04df24fc3b463f` |
+| 근거 9 time-travel 북마크 | `000000d3-00000010-00005113-76c1f76872f9840f66a507b4695ee436` |
 
 ### 3.2 로또 표시·광고 대조
 
