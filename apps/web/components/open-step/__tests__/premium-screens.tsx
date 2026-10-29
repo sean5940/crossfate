@@ -31,6 +31,10 @@ export interface CheckoutScreenInput {
   locale: string;
   /** 비우면 `idle` 이다. */
   phase?: CheckoutScreenPhase;
+  /** 접속 나라 코드다. 스텁(TASK-0a)이라 아직 읽지 않는다. 구현 task 가 판매 갈래 고르기에 쓴다. */
+  country?: string | null;
+  /** 해외 판매 스위치다. 스텁(TASK-0a)이라 아직 읽지 않는다. 구현 task 가 채운다. */
+  globalLaunch?: boolean;
 }
 
 export interface ContractScreenInput {

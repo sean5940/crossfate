@@ -9,8 +9,11 @@
  * 비밀(PORTONE_API_SECRET)은 호출할 때마다 읽고 메시지에는 변수 이름만 싣는다.
  */
 
+import type { Currency } from "@/server/payment/channel";
+
 export interface PaymentCanceller {
-  cancel(input: { paymentKey: string; amount: number; reason: string }): Promise<{ ok: true } | { ok: false; message: string }>;
+  // currency 는 스텁 단계라 선택 칸이다(ADR-0013 6절은 필수). 환불 구현 task 가 필수로 조인다.
+  cancel(input: { paymentKey: string; amount: number; currency?: Currency; reason: string }): Promise<{ ok: true } | { ok: false; message: string }>;
 }
 
 const PORTONE_BASE = "https://api.portone.io";

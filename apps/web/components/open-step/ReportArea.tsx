@@ -9,6 +9,7 @@
 
 import type { JSX } from "react";
 
+import type { UnconfirmedMessages } from "@/components/global-launch/unconfirmed-messages";
 import type { ReportView } from "@/server/open-step/report-view";
 
 import { MatchPaidItemsView } from "./MatchPaidItemsView";
@@ -21,6 +22,9 @@ export interface ReportAreaProps {
   messages: OpenStepMessages;
   // 궁합 유료 항목의 이름표다. 항목이 있어도 이름표가 없으면 그리지 않는다.
   paidItemsLabels?: MatchPaidItemsLabels;
+  // 결제 미확인 안내 문구와 문의처다. 스텁(TASK-0a)이라 아직 읽지 않는다. 구현 task 가 unconfirmed 분기와 함께 쓴다.
+  unconfirmedMessages?: UnconfirmedMessages;
+  contact?: string;
 }
 
 export function ReportArea(props: ReportAreaProps): JSX.Element {
@@ -38,6 +42,9 @@ export function ReportArea(props: ReportAreaProps): JSX.Element {
       />
     );
   }
+
+  // 스텁(TASK-0a). 구현 task 가 report_area > report_title + UnconfirmedPaymentNotice 로 채운다.
+  if (view.kind === "unconfirmed") return <></>;
 
   return (
     <>

@@ -5,6 +5,7 @@
  * 환불할 수 없다는 안내가 든 문구라 다른 로캘을 켤 때는 그 나라 말로 옮긴 항목을 사전에 더한다. 사전에 없는 로캘은 한국어 문구로 돌린다.
  */
 
+import type { AppLocale } from "@/i18n/config";
 import openStepCheckoutDictionary from "@/i18n/open-step-checkout.json";
 
 export interface OpenStepCheckoutMessages {
@@ -28,6 +29,25 @@ interface OpenStepCheckoutDictionaryEntry {
 export const OPEN_STEP_CHECKOUT_MESSAGES_KO: OpenStepCheckoutMessages = openStepCheckoutDictionary.ko.openStepCheckout;
 
 export const OPEN_STEP_CONTRACT_MESSAGES_KO: OpenStepContractMessages = openStepCheckoutDictionary.ko.openStepContract;
+
+// 스텁(TASK-0a). 값은 구현 task 가 채운다. ADR-0014 6절.
+export const OPEN_STEP_CHECKOUT_MESSAGES_EN: OpenStepCheckoutMessages = {
+  deliveryMethod: "",
+  withdrawalNotice: "",
+  anyoneOpensNotice: "",
+  consentLabel: "",
+  payButton: "",
+};
+
+export interface CheckoutSectionHeadings {
+  deliveryHeading: string;
+  withdrawalHeading: string;
+}
+
+export function getCheckoutSectionHeadings(locale: AppLocale): CheckoutSectionHeadings {
+  void locale;
+  return { deliveryHeading: "", withdrawalHeading: "" };
+}
 
 const DICTIONARY: Readonly<Record<string, OpenStepCheckoutDictionaryEntry>> = openStepCheckoutDictionary;
 

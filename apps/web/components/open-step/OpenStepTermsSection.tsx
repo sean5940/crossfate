@@ -5,7 +5,7 @@
  * 클래스는 같은 페이지의 이웃 절과 같다. 이웃 절과 달리 제목 앞에 번호를 붙이지 않는다(UXDR-0002 가 제목 문자열을 정했다).
  */
 
-import type { JSX } from "react";
+import type { JSX, ReactNode } from "react";
 
 import type { OpenStepTermsMessages } from "./terms-messages";
 
@@ -14,6 +14,7 @@ const UX_KEY_ATTR = "data-ux-key";
 
 export interface OpenStepTermsSectionProps {
   messages: OpenStepTermsMessages;
+  children?: ReactNode;
 }
 
 /** 화면 03(약관 절)의 UX Key 다섯이다. `uxKey` 는 화면 01·02 만 받아서 이 파일 안에 둔다. */
@@ -29,7 +30,7 @@ const keyAttr = (key: string) => ({ [UX_KEY_ATTR]: key });
 
 const CLAUSE_CLASS = "text-[14px] leading-relaxed text-[var(--color-text)]/85";
 
-export function OpenStepTermsSection({ messages }: OpenStepTermsSectionProps): JSX.Element {
+export function OpenStepTermsSection({ messages, children }: OpenStepTermsSectionProps): JSX.Element {
   return (
     <section {...keyAttr(TERMS_UX_KEY.section)}>
       <h2
@@ -49,6 +50,7 @@ export function OpenStepTermsSection({ messages }: OpenStepTermsSectionProps): J
           {messages.clauseTocPreview}
         </p>
       </div>
+      {children}
     </section>
   );
 }

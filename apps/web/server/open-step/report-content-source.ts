@@ -22,6 +22,7 @@ import {
 } from "@crossfate/narrate";
 
 import { DEFAULT_LOCALE } from "@/i18n/config";
+import type { AppLocale } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import { getMatch, getReading } from "@/lib/store";
 import type { PremiumProduct } from "@/server/purchases/purchase-store";
@@ -40,7 +41,7 @@ export interface ReportContent {
 
 export interface ReportContentSource {
   /** 리포트가 없으면 null 이다. */
-  report(product: PremiumProduct, subjectId: string): Promise<ReportContent | null>;
+  report(product: PremiumProduct, subjectId: string, locale?: AppLocale): Promise<ReportContent | null>;
 }
 
 // 결과 페이지의 `buildLuckReport` 호출과 같은 순서다. 성별이 없어 열 해 흐름을 못 만들면 리포트가 없다.

@@ -11,6 +11,7 @@
  * `deps` 를 빼면 `getPurchaseStore()` 를 쓴다.
  */
 
+import type { AppLocale } from "@/i18n/config";
 import { explainOpenMiss } from "@/server/purchases/purchase-rules";
 import { getPurchaseStore } from "@/server/purchases/purchase-store";
 import type { PremiumProduct, PurchaseRecord, PurchaseStore } from "@/server/purchases/purchase-store";
@@ -28,6 +29,8 @@ export type ReportView =
       sections: ReportSection[];
       paidItems: MatchPaidItems | null;
     }
+  // 스텁(TASK-0a). getReportView 는 아직 이 갈래를 내지 않는다. 구현 task 가 판정과 함께 채운다.
+  | { kind: "unconfirmed"; product: PremiumProduct; subjectId: string; title: string }
   | { kind: "unchanged" };
 
 export interface ReportViewDeps {
@@ -49,7 +52,9 @@ export async function getReportView(
   product: PremiumProduct,
   subjectId: string,
   deps?: ReportViewDeps,
+  locale?: AppLocale,
 ): Promise<ReportView> {
+  void locale;
   const store = deps?.store ?? getPurchaseStore();
   const kind = viewKindOf(await store.findBySubject(product, subjectId));
   if (kind === "unchanged") return { kind };

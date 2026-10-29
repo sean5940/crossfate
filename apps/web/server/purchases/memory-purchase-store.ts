@@ -13,6 +13,8 @@ import type { ClaimRefundResult, MarkOpenedResult, PurchaseRecord, PurchaseStore
 
 export interface MemoryPurchaseStore extends PurchaseStore {
   snapshot(purchaseId: string): PurchaseRecord | null;
+  /** 만든 순서의 복사본이다. 새 구매 기록 수를 세는 시험용. */
+  all(): PurchaseRecord[];
   failNext(method: keyof PurchaseStore, error?: Error): void;
 }
 
@@ -26,6 +28,7 @@ function copyRecord(record: PurchaseRecord): PurchaseRecord {
     refundedAt: copyTime(record.refundedAt),
     refundInquiryAt: copyTime(record.refundInquiryAt),
     refundClaimedAt: copyTime(record.refundClaimedAt),
+    ...(record.settleCheckedAt === undefined ? {} : { settleCheckedAt: copyTime(record.settleCheckedAt) }),
   };
 }
 
@@ -120,6 +123,17 @@ export function createMemoryPurchaseStore(seed: readonly PurchaseRecord[]): Memo
         refundClaimedAt: copyTime(record.refundClaimedAt),
       }));
     },
+    // 스텁(TASK-0a). 몸체는 구현 task 가 채운다. 시그니처는 ADR-0013 6절 그대로.
+    createPending: async () => {
+      throw new Error("not implemented");
+    },
+    markSettled: async () => {
+      throw new Error("not implemented");
+    },
+    markSettleFailed: async () => {
+      throw new Error("not implemented");
+    },
+    all: () => [...records.values()].map(copyRecord),
     snapshot: read,
     failNext: (method, error = new Error("메모리 저장소에 지정해 둔 실패가 났습니다")) => {
       pendingErrors.set(method, error);

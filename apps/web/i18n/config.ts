@@ -51,6 +51,22 @@ export function isEnabledLocale(value: string): value is Locale {
   return (ENABLED_LOCALES as string[]).includes(value);
 }
 
+// 스텁(TASK-0a). 몸체는 구현 task 가 채운다. 시그니처는 ADR-0014 6절 그대로.
+export type AppLocale = "ko" | "en";
+
+export function isGlobalLaunchEnabled(): boolean {
+  return false;
+}
+
+export function enabledLocales(): readonly AppLocale[] {
+  return [];
+}
+
+export function isLocaleEnabled(locale: string): locale is AppLocale {
+  void locale;
+  return false;
+}
+
 /** 언어에 맞는 주소. 한국어는 접두어를 붙이지 않는다. */
 export function localePath(locale: Locale, path: string): string {
   const clean = path.startsWith("/") ? path : `/${path}`;

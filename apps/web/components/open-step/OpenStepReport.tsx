@@ -15,6 +15,7 @@
 
 import { useReducer, useRef, type JSX } from "react";
 
+import type { AppLocale } from "@/i18n/config";
 import type { MatchPaidItems, ReportSection } from "@/server/open-step/report-content";
 import type { PremiumProduct } from "@/server/purchases/purchase-store";
 
@@ -36,6 +37,8 @@ export interface OpenStepReportProps {
   // 궁합 유료 항목의 이름표다. 응답에 항목이 있어도 이름표가 없으면 그리지 않는다.
   paidItemsLabels?: MatchPaidItemsLabels;
   endpoint?: string;
+  // 스텁(TASK-0a)이라 요청 본문에 싣지 않는다. 구현 task 가 채운다.
+  locale?: AppLocale;
 }
 
 /** 궁합 유료 항목 꼴인지 본다. 점수는 숫자, 카드는 `strength`·`friction` 과 문장, 조언은 문자열이어야 한다. */

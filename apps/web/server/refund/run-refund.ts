@@ -7,6 +7,7 @@
  * 그러면 구매자가 열 수 없고 운영자가 구매 id 로 기록을 고친다.
  */
 
+import type { Currency } from "@/server/payment/channel";
 import type { PurchaseStore } from "@/server/purchases/purchase-store";
 import { formatKst, IsoOffsetError, parseIsoWithOffset } from "@/server/time";
 import type { Clock } from "@/server/time";
@@ -16,7 +17,8 @@ import type { RefundDecision } from "./decide-refund";
 import type { PaymentCanceller } from "./payment-canceller";
 
 export type RefundRunResult =
-  | { outcome: "refunded"; purchaseId: string; ranAt: Date; amount: number; refundedAt: Date; inquiryAt: Date }
+  // currency 는 스텁 단계라 선택 칸이다(ADR-0013 6절은 필수). 환불 구현 task 가 필수로 조인다.
+  | { outcome: "refunded"; purchaseId: string; ranAt: Date; amount: number; currency?: Currency; refundedAt: Date; inquiryAt: Date }
   | { outcome: "rejected"; purchaseId: string; ranAt: Date; decision: Extract<RefundDecision, { kind: "reject" }> }
   | {
       outcome: "error";
@@ -134,6 +136,13 @@ export function parseInquiryAt(raw: string): Date {
     }
     throw error;
   }
+}
+
+// 스텁(TASK-0a). 몸체는 구현 task 가 채운다. 시그니처는 ADR-0013 6절 그대로.
+export function formatRefundAmount(amount: number, currency: Currency): string {
+  void amount;
+  void currency;
+  return "";
 }
 
 /**
