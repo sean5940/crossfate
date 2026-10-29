@@ -12,7 +12,7 @@ kind: impl
 owner_function: engineer
 risk: high
 implements: [REQ-global-launch-006, REQ-global-launch-011, REQ-global-launch-019, REQ-global-launch-020, REQ-global-launch-023]
-tested-by: [TC-global-launch-011, TC-global-launch-020, TC-global-launch-033]
+tested-by: [TC-global-launch-011, TC-global-launch-020]
 decided-by: [ADR-0012, ADR-0013]
 input-docs:
   - .planning/epics/global-launch/brief.md
@@ -58,3 +58,7 @@ superseded-by: null
 
 - 결제 시작 판정은 결제 화면을 그릴 때가 아니라 그 결제 시작 요청의 나라로 한다(ADR-0012 2절 2)). 화면 쪽 거절 표시는 TASK-10 이다.
 - 국내 키가 비면 이 에픽 전처럼 throw 한다. 엑심베이 키만 비면 null 이다(Q-global-launch-19).
+
+### 오케스트레이터 메모 (2026-10-29)
+
+TC-global-launch-033 셋째 경우(엑심베이 키 없음 거절이 결제 화면 상태를 실패로 보냄)는 `checkoutPayReducer`(TASK-10 몫, 지금 스텁)가 채워져야 green 이다. TASK-10 이 이 task 뒤에 서므로 "green 이 되는 마지막 task" 규칙으로 TC-033 을 TASK-10 의 `tested-by` 로 옮겼다. 이 task 의 키 거절 동작은 TC-033 의 앞 두 경우가 그대로 본다.
