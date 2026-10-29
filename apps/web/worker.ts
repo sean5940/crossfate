@@ -16,18 +16,17 @@ import { default as handler } from "./.open-next/worker.js";
 
 import { d1Store, type D1Database } from "./lib/db/d1";
 import { purgeExpired } from "./lib/db/retention";
-import { withAccessCountryHeader, type AccessCountryEnv } from "./lib/geo/access-country";
-import { blockedResponse, isBlockedCountry } from "./lib/geo/blocked";
+import { decideEntry, type EntryGateEnv } from "./lib/geo/entry-gate";
 import { noindexOffProduction } from "./lib/hostPolicy";
 
 type CfRequest = Request & { cf?: { country?: string } };
 
 const worker = {
-  async fetch(request: CfRequest, env: AccessCountryEnv, ctx: unknown) {
-    // Next 로 넘기는 요청에는 접속 나라 헤더를 늘 다시 써서 손님이 보낸 값을 버린다.
-    const response = isBlockedCountry(request.cf?.country)
-      ? blockedResponse()
-      : await handler.fetch(withAccessCountryHeader(request, request.cf?.country, env), env, ctx);
+  async fetch(request: CfRequest, env: EntryGateEnv, ctx: unknown) {
+    // 막는 나라 -> 나라 헤더 -> 첫 진입 이동 순서는 entry-gate 가 정한다.
+    const decision = decideEntry(request, request.cf?.country, env);
+    const response =
+      decision.kind === "respond" ? decision.response : await handler.fetch(decision.request, env, ctx);
     // 개발 서버와 버전 미리보기 주소는 검색에 잡히지 않게 한다.
     return noindexOffProduction(request.url, response);
   },

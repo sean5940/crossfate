@@ -3,7 +3,8 @@ import Link from "next/link";
 
 import { createReading } from "@/app/actions";
 import { BirthForm } from "@/components/BirthForm";
-import { localePath } from "@/i18n/config";
+import { uxKeyGL } from "@/components/global-launch/ux-key";
+import { isGlobalLaunchEnabled, localePath } from "@/i18n/config";
 import { rich } from "@/i18n/rich";
 import { pageContext } from "@/i18n/server";
 import { visitorCountry } from "@/lib/geo/visitor";
@@ -57,7 +58,29 @@ export default async function BirthPage({ params }: Params) {
         </Link>
       </p>
 
-      <BirthForm action={createReading} submitLabel={t.submit} defaultCountry={country} />
+      <BirthForm
+        action={createReading}
+        submitLabel={t.submit}
+        defaultCountry={country}
+        uxKeys={{
+          form: uxKeyGL("01", "birth_form"),
+          date: uxKeyGL("01", "birth_date_input"),
+          place: uxKeyGL("01", "birth_place_input"),
+          submit: uxKeyGL("01", "submit_button"),
+        }}
+      />
+
+      {/* 결과 없이 갈 수 있는 궁합 시작 화면이 아직 없어 이 입력 화면으로 되돌아온다(PO 확인 대기).
+          스위치를 끈 화면은 이 에픽 전과 같아야 해서 켰을 때만 그린다. */}
+      {isGlobalLaunchEnabled() && (
+        <Link
+          href={localePath(locale, "/birth")}
+          data-ux-key={uxKeyGL("01", "match_link")}
+          className="mt-6 block text-center text-[14px] text-[var(--color-gold)] underline underline-offset-4"
+        >
+          {ui.result.matchCta}
+        </Link>
+      )}
     </main>
   );
 }
