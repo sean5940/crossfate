@@ -21,16 +21,8 @@ export interface OpenStepMessages {
 
 export const OPEN_STEP_MESSAGES_KO: OpenStepMessages = openStepDictionary.ko;
 
-// 스텁(TASK-0a). 값은 구현 task 가 채운다. ADR-0014 6절.
-export const OPEN_STEP_MESSAGES_EN: OpenStepMessages = {
-  tocHeading: "",
-  notice: "",
-  anyoneOpensNotice: "",
-  openButton: "",
-  opening: "",
-  errorServer: "",
-  errorOffline: "",
-};
+// 값의 정본은 UX-global-launch-02 3절 표다. ADR-0014 6절.
+export const OPEN_STEP_MESSAGES_EN: OpenStepMessages = openStepDictionary.en;
 
 const DICTIONARY: Readonly<Record<string, OpenStepMessages>> = openStepDictionary;
 
@@ -50,11 +42,11 @@ export interface MatchPaidItemsLabels {
 
 /**
  * 궁합 유료 항목의 이름표를 돌려준다.
- * 기존 궁합 화면이 쓰던 사전(`ui.match`)의 문구를 그대로 읽는다. 켜지 않은 로캘은 한국어로 돌린다.
+ * 기존 궁합 화면이 쓰던 사전(`ui.match`)의 문구를 그대로 읽는다. en 은 스위치와 무관하게 en 사전을 읽고 켜지 않은 다른 로캘은 한국어로 돌린다.
  * 점수 틀은 「궁합 점수 {score}점」 꼴이고 점수를 끼울 자리는 `{score}` 하나다.
  */
 export function getMatchPaidItemsLabels(locale: string): MatchPaidItemsLabels {
-  const ui = getMessages(isEnabledLocale(locale) ? locale : DEFAULT_LOCALE).ui.match;
+  const ui = getMessages(locale === "en" ? "en" : isEnabledLocale(locale) ? locale : DEFAULT_LOCALE).ui.match;
   return {
     score: `${ui.lockedEyebrow} {score}${ui.points}`,
     strength: ui.strengthsTitle,
