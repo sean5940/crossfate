@@ -98,12 +98,19 @@ it("TC-fortune-calendar-077 결제 확인 뒤에 나간 멤버는 나간 때의 
   expectMessagesEqual(await actualKeptMessages(), KEPT_CANON);
 
   const forbiddenC =await settle(() => buildPeriodForbidden("C 기준 A·B 그룹 상세", groupForbiddenParts({ viewer: "C", peers: ["A", "B"], year: 2027 })));
+  // 2028 요령 금지 목록은 결과 페이지를 보는 멤버 기준으로 따로 만든다.
+  // 요령은 보는 멤버와 해에 따라 문장을 고르므로 B 의 2028 요령 문장이 C 의 2027 판에 정당하게 나올 수 있다.
+  // 그래서 각자 자기 2027 판에 보이는 요령 문장은 금지 조각에서 뺀다(visibleTipYears).
   const forbiddenB2028 = await settle(() =>
-    buildPeriodForbidden("2028 요령", groupForbiddenParts({ viewer: "B", peers: ["A", "C"], year: 2028, tipsOnly: true, visibleTipYears: [2027] })),
+    buildPeriodForbidden("B 기준 2028 요령", groupForbiddenParts({ viewer: "B", peers: ["A", "C"], year: 2028, tipsOnly: true, visibleTipYears: [2027] })),
+  );
+  const forbiddenC2028 = await settle(() =>
+    buildPeriodForbidden("C 기준 2028 요령", groupForbiddenParts({ viewer: "C", peers: ["A", "B"], year: 2028, tipsOnly: true, visibleTipYears: [2027] })),
   );
   expect(forbiddenC.ok, `C 기준 금지 목록 조각이 하나 이상: ${forbiddenC.ok ? "" : describeThrown(forbiddenC.thrown)}`).toBe(true);
-  expect(forbiddenB2028.ok, `2028 요령 금지 조각이 하나 이상: ${forbiddenB2028.ok ? "" : describeThrown(forbiddenB2028.thrown)}`).toBe(true);
-  if (!forbiddenC.ok || !forbiddenB2028.ok) return;
+  expect(forbiddenB2028.ok, `B 기준 2028 요령 금지 조각이 하나 이상: ${forbiddenB2028.ok ? "" : describeThrown(forbiddenB2028.thrown)}`).toBe(true);
+  expect(forbiddenC2028.ok, `C 기준 2028 요령 금지 조각이 하나 이상: ${forbiddenC2028.ok ? "" : describeThrown(forbiddenC2028.thrown)}`).toBe(true);
+  if (!forbiddenC.ok || !forbiddenB2028.ok || !forbiddenC2028.ok) return;
 
   // (가) 연 구매를 두고 B 가 나간 뒤 D 가 들어온다.
   const boughtB = purchaseSeed("group-deep", "opened", { subjectId: G1, viewerResultId: "r-b" });
@@ -164,12 +171,15 @@ it("TC-fortune-calendar-077 결제 확인 뒤에 나간 멤버는 나간 때의 
 
   // (다) 2028-01-01 00:00:00 KST 로 옮겨 다시 그린다.
   useNow(NEW_YEAR_2028);
-  for (const [who, resultId, record] of [["B", "r-b", recordB], ["C", "r-c", recordC]] as const) {
+  for (const [who, resultId, record, forbidden2028] of [
+    ["B", "r-b", recordB, forbiddenB2028.value],
+    ["C", "r-c", recordC, forbiddenC2028.value],
+  ] as const) {
     const later = await renderResultOf(who, resultId);
     const laterArea = keptAreasOf(later.html)[0];
     expect(keptRecord(laterArea), `(다) ${who} 의 2028 렌더는 같은 2027 판`).toEqual(record);
     expect(countKey(later.html, keyOf("09", "buy_button")), `(다) ${who} 의 2028 렌더 구매 버튼 수`).toBe(0);
-    expect(leakedIn(forbiddenB2028.value, later.html), `(다) ${who} 의 2028 렌더에서 2028 요령 조각`).toEqual([]);
+    expect(leakedIn(forbidden2028, later.html), `(다) ${who} 의 2028 렌더에서 ${who} 기준 2028 요령 조각`).toEqual([]);
     const stranger = await renderResultOf(null, resultId);
     expect(keptAreasOf(stranger.html), `(다) 쿠키 없는 브라우저의 ${resultId} 결과 페이지 남은 판`).toHaveLength(0);
   }
