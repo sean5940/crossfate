@@ -21,6 +21,17 @@ export interface OpenStepMessages {
 
 export const OPEN_STEP_MESSAGES_KO: OpenStepMessages = openStepDictionary.ko;
 
+// 스텁(TASK-0a). 값은 구현 task 가 채운다. ADR-0014 6절.
+export const OPEN_STEP_MESSAGES_EN: OpenStepMessages = {
+  tocHeading: "",
+  notice: "",
+  anyoneOpensNotice: "",
+  openButton: "",
+  opening: "",
+  errorServer: "",
+  errorOffline: "",
+};
+
 const DICTIONARY: Readonly<Record<string, OpenStepMessages>> = openStepDictionary;
 
 /** 사전에 없는 로캘은 한국어 문구를 돌려준다. */
