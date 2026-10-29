@@ -30,10 +30,10 @@
 
 import { d1Binding } from "@/lib/db";
 import { DATA_DIR } from "@/lib/db/file";
+import type { Currency, PayChannel } from "@/server/payment/channel";
 
 import { createD1PurchaseStore } from "./d1-purchase-store";
 import { createFilePurchaseStore } from "./file-purchase-store";
-import type { Currency, PayChannel } from "../payment/channel";
 
 export type PremiumProduct = "luck-deep" | "match-deep";
 
