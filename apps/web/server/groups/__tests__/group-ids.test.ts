@@ -1,5 +1,7 @@
 // @vitest-environment node
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("@/node_modules/server-only/index.js", () => ({}));
 
 import { groupPath, invitePath, newGroupId } from "../group-actions";
 

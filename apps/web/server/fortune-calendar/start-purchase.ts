@@ -9,6 +9,7 @@
 
 import type { GroupStore } from "@/server/groups/group-store";
 import { getGroupStore } from "@/server/groups/group-store";
+import { resolveViewer } from "@/server/groups/viewer";
 import { isPeriodProductValue } from "@/server/purchases/purchase-rules";
 import { getPurchaseStore } from "@/server/purchases/purchase-store";
 import type { PeriodProduct, PurchaseRecord, PurchaseStore } from "@/server/purchases/purchase-store";
@@ -61,6 +62,24 @@ function defaultDeps(): StartPeriodPurchaseDeps {
   };
 }
 
+/** 그룹 상세 결제 시작 점검이다 (ADR-0006 2절). 그룹 없음, 멤버 아님, 혼자인 그룹 순으로 거절한다. */
+async function checkGroupDeepStart(
+  groupId: string,
+  cookieHeader: string | null,
+  deps: StartPeriodPurchaseDeps,
+): Promise<{ status: "ok"; viewerResultId: string } | { status: "error"; code: StartPeriodPurchaseErrorCode }> {
+  try {
+    if ((await deps.groups.findGroup(groupId)) === null) return { status: "error", code: "not_found" };
+    const viewer = await resolveViewer(groupId, cookieHeader, { groups: deps.groups, owners: deps.owners });
+    if (viewer === null) return { status: "error", code: "forbidden" };
+    if ((await deps.groups.listMembers(groupId)).length <= 1) return { status: "error", code: "solo_group" };
+    return { status: "ok", viewerResultId: viewer.resultId };
+  } catch (error) {
+    console.error("[fortune-calendar] store_failed", "group-deep", error instanceof Error ? error.message : String(error));
+    return { status: "error", code: "store_failed" };
+  }
+}
+
 /**
  * `periodKey = periodKeyOf(product, deps.clock.now())` 이다. 클라이언트가 보낸 기간 값은 받지 않는다.
  * 단계 닫힘과 비한국어 검사가 저장소·결제 요청보다 앞이라 그 경우 결제 요청도 새 행도 없다.
@@ -69,17 +88,22 @@ function defaultDeps(): StartPeriodPurchaseDeps {
  */
 export async function startPeriodPurchase(
   input: { product: PeriodProduct; subjectId: string; locale: string },
-  _cookieHeader: string | null,
+  cookieHeader: string | null,
   deps?: StartPeriodPurchaseDeps,
 ): Promise<StartPeriodPurchaseResult> {
   const { product, subjectId, locale } = input;
   if (!isPeriodProduct(product) || subjectId === "") return { status: "error", code: "invalid_input" };
   if (!isKoreanLocale(locale)) return { status: "error", code: "not_korean" };
   if (!isPhaseReleased(phaseOf(product))) return { status: "error", code: "not_released" };
-  // group-deep 의 멤버·그룹 확인은 TASK-13 이 이 줄을 대체한다.
-  if (product === "group-deep") return { status: "error", code: "invalid_input" };
 
-  const { store, clock, payments } = deps ?? defaultDeps();
+  const resolved = deps ?? defaultDeps();
+  const { store, clock, payments } = resolved;
+  let viewerResultId: string | null = null;
+  if (product === "group-deep") {
+    const gate = await checkGroupDeepStart(subjectId, cookieHeader, resolved);
+    if (gate.status === "error") return gate;
+    viewerResultId = gate.viewerResultId;
+  }
   const now = clock.now();
   const periodKey = periodKeyOf(product, now);
   let pending: Awaited<ReturnType<PurchaseStore["createPendingPeriodPurchase"]>>;
@@ -88,7 +112,7 @@ export async function startPeriodPurchase(
       product,
       subjectId,
       periodKey,
-      viewerResultId: null,
+      viewerResultId,
       amount: PERIOD_PRODUCT_PRICE,
       startedAt: now,
     });
@@ -103,7 +127,10 @@ export async function startPeriodPurchase(
       orderId: purchaseId,
       amount: PERIOD_PRODUCT_PRICE,
       orderName: ORDER_NAME[product],
-      returnPath: periodReturnPath({ product, subjectId, locale, periodKey, now }),
+      returnPath:
+        viewerResultId === null
+          ? periodReturnPath({ product, subjectId, locale, periodKey, now })
+          : periodReturnPath({ product, subjectId, locale, periodKey, now, viewerResultId, groupStillMember: true }),
     });
     return { status: "started", purchaseId, periodKey, checkout };
   } catch (error) {

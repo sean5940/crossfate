@@ -1,20 +1,24 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import type { GroupDeepBody } from "@/server/groups/group-deep-content";
 import { createMemoryGroupStore } from "@/server/groups/memory-group-store";
 import { createMemoryPurchaseStore } from "@/server/purchases/memory-purchase-store";
 import type { MemoryPurchaseStore } from "@/server/purchases/memory-purchase-store";
 import type { PurchaseRecord } from "@/server/purchases/purchase-store";
 
+import type { Stem } from "./calendar-math";
 import type { PeriodDeepBody } from "./deep-content";
 import { httpStatusOfPeriodOpen, openPeriodDeep } from "./open-period-deep";
 import type { OpenPeriodDeepDeps, OpenPeriodDeepResult } from "./open-period-deep";
+import type { PersonSource } from "./person-source";
 
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
 
-const loader = vi.hoisted(() => ({ loadPeriodDeepBody: vi.fn() }));
+const loader = vi.hoisted(() => ({ loadPeriodDeepBody: vi.fn(), loadGroupDeepBody: vi.fn() }));
 vi.mock("./deep-content", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./deep-content")>()),
   loadPeriodDeepBody: loader.loadPeriodDeepBody,
+  loadGroupDeepBody: loader.loadGroupDeepBody,
 }));
 
 const PAID_AT = new Date("2026-10-01T00:00:00Z");
@@ -166,18 +170,6 @@ describe("기간 상세 열어보기 거절", () => {
     expect(store.snapshot(seed.id)?.openedAt).toBeNull();
   });
 
-  it("그룹 상품은 아직 이 서비스가 열지 못해 400 이다", async () => {
-    const store = createMemoryPurchaseStore([]);
-
-    const result = await openPeriodDeep(
-      { product: "group-deep", subjectId: "g-1", periodKey: "2026", viewerResultId: "r-1" },
-      null,
-      depsOf(store),
-    );
-
-    expect(result).toEqual({ status: "error", code: "invalid_input" });
-  });
-
   it("구매가 없으면 404 이고 오류 응답에 본문 칸이 없고 본문 함수를 읽지 않는다", async () => {
     const store = createMemoryPurchaseStore([]);
 
@@ -248,6 +240,145 @@ describe("기간 상세 열어보기 거절", () => {
 
     expect(httpStatusOfPeriodOpen(result)).toBe(404);
     expect(store.snapshot(seed.id)?.openedAt).toEqual(FIRST_OPEN);
+  });
+});
+
+describe("그룹 상세 열어보기", () => {
+  const GROUP = { product: "group-deep", subjectId: "g-1", periodKey: "2026", viewerResultId: "r-1" } as const;
+  const GROUP_BODY: GroupDeepBody = {
+    year: 2026,
+    members: [{ memberNo: 2, axes: [], workTip: "지금-동료-요령" }],
+  };
+  const KEPT_PEER_CONTENT = { memberNo: 2, axes: [], workTip: "굳힌-동료-요령" };
+
+  function groupPurchase(): PurchaseRecord {
+    return record({ product: "group-deep", subjectId: "g-1", periodKey: "2026", viewerResultId: "r-1" });
+  }
+
+  function groupSetup(over: { memberIds: readonly string[]; owned?: readonly string[]; peerAlive?: boolean; kept?: boolean }) {
+    const seed = groupPurchase();
+    const store = createMemoryPurchaseStore([seed]);
+    const groups = createMemoryGroupStore({
+      groups: [{ id: "g-1", creatorResultId: "r-2", createdAt: PAID_AT, nextMemberNo: 10 }],
+      members: over.memberIds.map((id) => ({ groupId: "g-1", resultId: id, memberNo: Number(id.slice(2)), joinedAt: PAID_AT })),
+      kept: over.kept
+        ? [
+            {
+              panel: {
+                purchaseId: seed.id,
+                groupId: "g-1",
+                groupCreatedAt: PAID_AT,
+                viewerResultId: "r-1",
+                viewerMemberNo: 1,
+                year: 2026,
+                reason: "left",
+                keptAt: PAID_AT,
+              },
+              peers: [{ purchaseId: seed.id, peerResultId: "r-2", peerMemberNo: 2, content: KEPT_PEER_CONTENT }],
+            },
+          ]
+        : [],
+    });
+    const alive = over.peerAlive ?? true;
+    const persons: PersonSource = {
+      person: async (id) => (id === "r-1" || alive ? { birth: { year: 1990, month: 1, day: 1 }, dayMaster: 0 as Stem } : null),
+      pair: async () => null,
+      subAxes: async () => ({ A1: 50 }),
+    };
+    const deps: OpenPeriodDeepDeps = {
+      ...depsOf(store),
+      groups,
+      persons,
+      owners: { ownedResultIds: async () => [...(over.owned ?? ["r-1"])] },
+    };
+    return { seed, store, deps };
+  }
+
+  beforeEach(() => {
+    loader.loadGroupDeepBody.mockReset();
+    loader.loadGroupDeepBody.mockResolvedValue(GROUP_BODY);
+  });
+
+  it("지금 멤버가 동료가 있는 자리를 열면 열람 시각을 저장하고 지금 동료의 본문을 스냅숏 없이 돌려준다", async () => {
+    const { seed, store, deps } = groupSetup({ memberIds: ["r-1", "r-2"] });
+
+    const result = await openPeriodDeep(GROUP, null, deps);
+
+    expect(result).toEqual({ status: "opened", body: { product: "group-deep", body: GROUP_BODY } });
+    expect(store.snapshot(seed.id)?.openedAt).toEqual(FIRST_OPEN);
+    expect(await store.getDeepSnapshot(seed.id)).toBeNull();
+    expect(loader.loadGroupDeepBody).toHaveBeenCalledWith({ groupId: "g-1", viewerResultId: "r-1", year: 2026 });
+  });
+
+  it("나간 멤버가 남은 판을 열면 굳힌 동료 내용을 돌려주고 동료 본문을 새로 만들지 않는다", async () => {
+    const { seed, store, deps } = groupSetup({ memberIds: ["r-2"], kept: true });
+
+    const result = await openPeriodDeep(GROUP, null, deps);
+
+    expect(result).toEqual({
+      status: "opened",
+      body: { product: "group-deep", body: { year: 2026, members: [KEPT_PEER_CONTENT] } },
+    });
+    expect(store.snapshot(seed.id)?.openedAt).toEqual(FIRST_OPEN);
+    expect(loader.loadGroupDeepBody).not.toHaveBeenCalled();
+  });
+
+  it("지금 동료의 본문을 만들다 던지면 500 이고 열람 시각을 저장하지 않는다", async () => {
+    const { seed, store, deps } = groupSetup({ memberIds: ["r-1", "r-2"] });
+    loader.loadGroupDeepBody.mockRejectedValueOnce(new Error("본문 실패 주입"));
+
+    const result = await openPeriodDeep(GROUP, null, deps);
+
+    expect(httpStatusOfPeriodOpen(result)).toBe(500);
+    expect(store.snapshot(seed.id)?.openedAt).toBeNull();
+  });
+
+  it("보는 사람의 결과가 소유 쿠키에 없으면 403 이고 열람 시각을 저장하지 않는다", async () => {
+    const { seed, store, deps } = groupSetup({ memberIds: ["r-1", "r-2"], owned: ["r-9"] });
+
+    const result = await openPeriodDeep(GROUP, null, deps);
+
+    expect(httpStatusOfPeriodOpen(result)).toBe(403);
+    expect(bodyKeyOf(result)).toBe(false);
+    expect(store.snapshot(seed.id)?.openedAt).toBeNull();
+  });
+
+  it("보는 사람의 결과 id 를 빼거나 해가 네 자리가 아니면 400 이다", async () => {
+    const { deps } = groupSetup({ memberIds: ["r-1", "r-2"] });
+
+    const withoutViewer = await openPeriodDeep({ product: "group-deep", subjectId: "g-1", periodKey: "2026" }, null, deps);
+    const badYear = await openPeriodDeep({ ...GROUP, periodKey: "26" }, null, deps);
+
+    expect([httpStatusOfPeriodOpen(withoutViewer), httpStatusOfPeriodOpen(badYear)]).toEqual([400, 400]);
+  });
+
+  it("그 해의 구매가 없으면 404 이다", async () => {
+    const { deps } = groupSetup({ memberIds: ["r-1", "r-2"] });
+
+    const result = await openPeriodDeep({ ...GROUP, periodKey: "2025" }, null, deps);
+
+    expect(httpStatusOfPeriodOpen(result)).toBe(404);
+  });
+
+  it("동료가 없는 자리는 409 이고 열람 시각을 저장하지 않는다", async () => {
+    const { seed, store, deps } = groupSetup({ memberIds: ["r-1"] });
+
+    const result = await openPeriodDeep(GROUP, null, deps);
+
+    expect(httpStatusOfPeriodOpen(result)).toBe(409);
+    expect(store.snapshot(seed.id)?.openedAt).toBeNull();
+    expect(loader.loadGroupDeepBody).not.toHaveBeenCalled();
+  });
+
+  it("남은 판이 없는 나간 멤버는 403 이고 남은 판의 동료 결과가 모두 지워졌으면 409 이다", async () => {
+    const noPanel = groupSetup({ memberIds: ["r-2"] });
+    const peerGone = groupSetup({ memberIds: ["r-2"], kept: true, peerAlive: false });
+
+    const forbidden = await openPeriodDeep(GROUP, null, noPanel.deps);
+    const notOpenable = await openPeriodDeep(GROUP, null, peerGone.deps);
+
+    expect([httpStatusOfPeriodOpen(forbidden), httpStatusOfPeriodOpen(notOpenable)]).toEqual([403, 409]);
+    expect(peerGone.store.snapshot(peerGone.seed.id)?.openedAt).toBeNull();
   });
 });
 

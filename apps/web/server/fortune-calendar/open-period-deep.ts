@@ -12,7 +12,9 @@
  * (`apps/web/lib/ownership.ts:18-66`). group-deep 갈래가 이 쿠키를 쓴다.
  */
 
+import { keptDeepBody, resolveGroupDeepOpen } from "@/server/groups/group-deep-open";
 import type { GroupDeepBody } from "@/server/groups/group-deep-content";
+import { getGroupStore } from "@/server/groups/group-store";
 import type { GroupStore } from "@/server/groups/group-store";
 import type { OpenReportErrorCode } from "@/server/open-step/open-report";
 import { getPurchaseStore } from "@/server/purchases/purchase-store";
@@ -20,9 +22,13 @@ import type { PeriodProduct, PurchaseStore } from "@/server/purchases/purchase-s
 import { systemClock } from "@/server/time";
 import type { Clock } from "@/server/time";
 
+import { loadGroupDeepBody } from "./deep-content";
 import type { PeriodDeepBody } from "./deep-content";
 import { isWeekKey, isYearKey } from "./kst-period";
+import { getOwnershipReader } from "./ownership";
 import type { OwnershipReader } from "./ownership";
+import { getPersonSource } from "./person-source";
+import type { PersonSource } from "./person-source";
 import { resolvePeriodBody } from "./period-deep-view";
 import { isPeriodProduct } from "./products";
 
@@ -37,6 +43,7 @@ export interface OpenPeriodDeepDeps {
   clock: Clock;
   owners: OwnershipReader;
   groups: GroupStore;
+  persons?: PersonSource;
 }
 
 type PeriodOpenInput = { product: PeriodProduct; subjectId: string; periodKey: string; viewerResultId?: string };
@@ -66,18 +73,53 @@ export function isPeriodOpenInput(value: unknown): value is PeriodOpenInput {
 }
 
 /**
- * week·year 는 `findPeriodPurchase` -> `markOpened` -> `putDeepSnapshot` -> 본문 순서다.
- * group-deep 은 TASK-13 이 viewerResultId 소유 판정과 `resolveGroupDeepOpen` 으로 채운다. 그때까지는 `invalid_input` 이다.
+ * group-deep 은 `resolveGroupDeepOpen`(소유 쿠키·구매·멤버 여부·동료 유무) -> 본문 만들기 -> `markOpened` 순서다. 본문은 열람 시각을 남긴 뒤에만 돌려준다.
+ * 본문은 지금 멤버면 `loadGroupDeepBody`, 나간 멤버면 굳힌 동료 행(`keptDeepBody`)이고 스냅숏은 쓰지 않는다(ADR-0006 2절).
  */
+async function openGroupDeep(
+  input: { groupId: string; year: number; viewerResultId: string },
+  cookieHeader: string | null,
+  deps?: OpenPeriodDeepDeps,
+): Promise<OpenPeriodDeepResult> {
+  try {
+    const { store, clock, owners, groups } = deps ?? {
+      store: getPurchaseStore(),
+      clock: systemClock,
+      owners: getOwnershipReader(),
+      groups: getGroupStore(),
+    };
+    const persons = deps?.persons ?? getPersonSource();
+    const access = await resolveGroupDeepOpen(input, cookieHeader, { groups, purchases: store, owners, persons });
+    if (access.access === "denied") return failure(access.code);
+
+    // 본문을 먼저 만든다. 본문 만들기가 던졌는데 열람 시각이 이미 남으면 환불 길이 닫힌다.
+    const body =
+      access.access === "group"
+        ? await loadGroupDeepBody({ groupId: input.groupId, viewerResultId: input.viewerResultId, year: input.year })
+        : await keptDeepBody(access.panel, { groups, persons });
+
+    const marked = await store.markOpened(access.purchase.id, clock.now());
+    if (marked.result === "not_openable") return failure("not_openable");
+    return { status: "opened", body: { product: "group-deep", body } };
+  } catch (error) {
+    console.error("[fortune-calendar] store_failed", error instanceof Error ? error.message : String(error));
+    return failure("store_failed");
+  }
+}
+
+/** week·year 는 `findPeriodPurchase` -> `markOpened` -> `putDeepSnapshot` -> 본문 순서다. */
 export async function openPeriodDeep(
   input: PeriodOpenInput,
-  _cookieHeader: string | null,
+  cookieHeader: string | null,
   deps?: OpenPeriodDeepDeps,
 ): Promise<OpenPeriodDeepResult> {
   if (!isPeriodOpenInput(input)) return failure("invalid_input");
   const { product, subjectId, periodKey } = input;
-  // TASK-13 이 이 줄을 대체한다. 스텁의 store_failed(500)는 다시 시도하라는 뜻으로 읽혀 거짓이라 400 으로 둔다.
-  if (product === "group-deep") return failure("invalid_input");
+  if (product === "group-deep") {
+    const { viewerResultId } = input;
+    if (!isYearKey(periodKey) || typeof viewerResultId !== "string" || viewerResultId === "") return failure("invalid_input");
+    return openGroupDeep({ groupId: subjectId, year: Number(periodKey), viewerResultId }, cookieHeader, deps);
+  }
   if (product === "week-deep" ? !isWeekKey(periodKey) : !isYearKey(periodKey)) return failure("invalid_input");
 
   try {

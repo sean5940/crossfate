@@ -134,14 +134,76 @@ describe("기간 상품 결제 시작", () => {
     expect(result).toMatchObject({ status: "started", periodKey: "2026-10-12" });
   });
 
-  it("group-deep 은 한국어이고 단계가 열려 있어도 invalid_input 이고 결제 요청이 없다", async () => {
-    const store = createMemoryPurchaseStore([]);
-    const { requester, orderIds } = countingRequester();
+  describe("그룹 상세", () => {
+    const GROUP = { product: "group-deep", subjectId: "g-1", locale: "ko" } as const;
 
-    const result = await startPeriodPurchase({ product: "group-deep", subjectId: "g-1", locale: "ko" }, null, depsOf(store, requester));
+    async function groupDeps(memberCount: number, ownedResultId: string | null) {
+      const groups = createMemoryGroupStore({});
+      await groups.createGroup({ id: "g-1", creatorResultId: "r-1", requestId: "q-1", now: NOW });
+      for (let n = 2; n <= memberCount; n += 1) {
+        await groups.addMember({ groupId: "g-1", resultId: `r-${n}`, requestId: `q-${n}`, now: NOW });
+      }
+      const store = createMemoryPurchaseStore([]);
+      const { requester, orderIds } = countingRequester();
+      const deps: StartPeriodPurchaseDeps = {
+        ...depsOf(store, requester),
+        groups,
+        owners: { ownedResultIds: async () => (ownedResultId === null ? [] : [ownedResultId]) },
+      };
+      return { deps, store, orderIds };
+    }
 
-    expect(result).toEqual({ status: "error", code: "invalid_input" });
-    expect(orderIds).toEqual([]);
+    it("그룹이 없으면 not_found 이고 결제 요청도 새 행도 없다", async () => {
+      const { deps, store, orderIds } = await groupDeps(2, "r-1");
+
+      const result = await startPeriodPurchase({ ...GROUP, subjectId: "g-none" }, null, deps);
+
+      expect(result).toEqual({ status: "error", code: "not_found" });
+      expect(orderIds).toEqual([]);
+      expect(await store.listGroupDeepPurchases("g-none")).toHaveLength(0);
+    });
+
+    it("소유 쿠키의 결과가 멤버가 아니면 forbidden 이고 결제 요청도 새 행도 없다", async () => {
+      const { deps, store, orderIds } = await groupDeps(2, "r-stranger");
+
+      const result = await startPeriodPurchase(GROUP, null, deps);
+
+      expect(result).toEqual({ status: "error", code: "forbidden" });
+      expect(orderIds).toEqual([]);
+      expect(await store.listGroupDeepPurchases("g-1")).toHaveLength(0);
+    });
+
+    it("멤버가 한 명뿐인 그룹이면 solo_group 이고 결제 요청도 새 행도 없다", async () => {
+      const { deps, store, orderIds } = await groupDeps(1, "r-1");
+
+      const result = await startPeriodPurchase(GROUP, null, deps);
+
+      expect(result).toEqual({ status: "error", code: "solo_group" });
+      expect(orderIds).toEqual([]);
+      expect(await store.listGroupDeepPurchases("g-1")).toHaveLength(0);
+    });
+
+    it("멤버가 둘 이상이면 started 이고 구매 행에 보는 사람의 결과 id 가 남는다", async () => {
+      const { deps, store, orderIds } = await groupDeps(2, "r-2");
+
+      const result = await startPeriodPurchase(GROUP, null, deps);
+
+      expect(result).toMatchObject({ status: "started", periodKey: "2026" });
+      expect(orderIds).toHaveLength(1);
+      const rows = await store.listGroupDeepPurchases("g-1");
+      expect(rows).toHaveLength(1);
+      expect(rows[0]).toMatchObject({ viewerResultId: "r-2", subjectId: "g-1" });
+    });
+
+    it("그룹 저장소가 던지면 store_failed 이고 결제 요청이 없다", async () => {
+      const { deps, orderIds } = await groupDeps(2, "r-1");
+      const failing = { ...deps, groups: { ...deps.groups, findGroup: async () => Promise.reject(new Error("읽기 실패")) } };
+
+      const result = await startPeriodPurchase(GROUP, null, failing);
+
+      expect(result).toEqual({ status: "error", code: "store_failed" });
+      expect(orderIds).toEqual([]);
+    });
   });
 
   it("알 수 없는 상품이나 빈 대상 id 는 invalid_input 이다", async () => {

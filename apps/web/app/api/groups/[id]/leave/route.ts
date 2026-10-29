@@ -1,11 +1,14 @@
 /**
- * 그룹 나가기 요청을 받는 route 의 스텁이다 (ADR-0007 6절 `POST /api/groups/[id]/leave`). TASK-11 이후 채운다.
- * 스텁은 요청을 읽지 않고 저장소 오류 응답만 돌려준다. 채울 때 본문은 없다.
+ * 그룹 나가기 요청을 받는 route 다 (ADR-0007 6절 `POST /api/groups/[id]/leave`). 본문은 없다.
+ * group 단계가 닫혀 있으면 저장소를 읽지 않고 404 로 답한다.
  */
 
-import type { LeaveGroupResult } from "@/server/groups/group-actions";
+import { isPhaseReleased } from "@/server/fortune-calendar/release";
+import { groupHttpStatus, leaveGroup } from "@/server/groups/group-actions";
 
-export async function POST(_request: Request, _ctx: { params: Promise<{ id: string }> }): Promise<Response> {
-  const result: LeaveGroupResult = { status: "error", code: "store_failed" };
-  return Response.json(result, { status: 500 });
+export async function POST(request: Request, ctx: { params: Promise<{ id: string }> }): Promise<Response> {
+  if (!isPhaseReleased("group")) return new Response(null, { status: 404 });
+  const { id } = await ctx.params;
+  const result = await leaveGroup({ groupId: id }, request.headers.get("cookie"));
+  return Response.json(result, { status: groupHttpStatus(result) });
 }
