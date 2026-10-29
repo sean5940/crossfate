@@ -70,6 +70,30 @@ export function explainClaimMiss(record: PurchaseRecord | null): Exclude<ClaimRe
 }
 
 /**
+ * `markSettled`·`markSettleFailed` 가 갱신하지 못했을 때 까닭을 판정한다. 쓸 수 있는 상태면 null 이다.
+ * 순서는 없음, 채널, 결제 키, 결제 확인 여부다. 국내 행은 결제 키가 같아도 `wrong_channel` 이다.
+ * 결제 확인된 행에 다른 결제 키가 오면 `already_settled` 가 아니라 `payment_mismatch` 로 답해 남의 결제 확인 여부를 알리지 않는다.
+ */
+export function explainSettleMiss(
+  record: PurchaseRecord | null,
+  paymentKey: string,
+): "not_found" | "wrong_channel" | "payment_mismatch" | "already_settled" | null {
+  if (record === null) {
+    return "not_found";
+  }
+  if (record.payChannel !== "eximbay") {
+    return "wrong_channel";
+  }
+  if (record.paymentKey !== paymentKey) {
+    return "payment_mismatch";
+  }
+  if (record.paymentConfirmedAt !== null) {
+    return "already_settled";
+  }
+  return null;
+}
+
+/**
  * 배포 전에 결제가 확인됐고 아직 열람 시각이 없으면 채우기 대상이다.
  * 환불 시각과 처리 중 표시는 거르지 않는다. 배포 시각과 같은 순간에 확인된 결제는 배포 뒤 구매로 본다.
  */

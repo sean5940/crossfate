@@ -124,7 +124,7 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 비어 있으면 미실�
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
 | 1 | V3 충족 · static 래퍼 green(install·test·typecheck·lint·build) · V4 충족 · 래퍼 전체 테스트에서 base 통과분 실패 0 (재조정: 0006 이 모든 이관 적용 DB 의 칸을 늘려 `consent-record.test.ts` 셋째 시험이 깨져 5번까지 적용한 DB 와 견주게 고침. 계획 영향 파일 밖 scope 이탈) | skip: 공용 심볼 변경 없음(신규 SQL과 시험만) | 안 돌림: 이관 SQL 은 신규 파일이라 되돌리면 칸 시험이 칸 없음으로 당연히 실패. 핵심 건은 batch 2·3 | 테스트: purchase-currency-channel-schema.test.ts ← V1·V4 — 케이스 2개 / 경계값 0·단위 변환 0·판정 순서 0·null 빈값 2·화면 동작 0<br>테스트 이름: 제목 2개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 2개 = 케이스 2개, 모두 V·결함 종류 대응<br>주석 문체: 직역·의인화·자리 0건 |
-| 2 | | | | |
+| 2 | 판정 순서 단위 시험 충족 · unit apps/web/server/purchases/__tests__/settle-miss.test.ts · 래퍼 green(V3·V4 이 batch 분 충족) | skip: `explainSettleMiss` 는 신규 export 라 기존 caller 없음 | 래퍼로만 돌릴 수 있어 생략(문서 판별): 채널 검사와 결제 키 검사 순서를 바꾸면 "국내 구매는 결제 키가 달라도 ... wrong_channel" 이 payment_mismatch 로 실패한다. 결제 키 검사를 결제 확인 검사 뒤로 옮기면 "결제 확인된 엑심베이 구매에 다른 결제 키가 오면 ... payment_mismatch" 가 already_settled 로 실패한다 | 테스트: settle-miss.test.ts ← V2 — 케이스 7개 / 경계값 0·단위 변환 0·판정 순서 7·null 빈값 0·화면 동작 0<br>테스트 이름: 제목 7개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 7개 = 케이스 7개, 모두 V·결함 종류 대응<br>주석 문체: 직역·의인화·자리 0건 |
 | 3 | | | | |
 | 4 | | | | |
 | 5 | | | | |
