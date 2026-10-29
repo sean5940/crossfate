@@ -216,9 +216,9 @@ describe("리포트 영역 읽기", () => {
 describe("리포트 영역 읽기의 locale 전달", () => {
   // 인자를 안 넘긴 시험이 곧 ko 대조다. 같은 흐름에서 en 을 넘기면 읽기 함수가 받는 값만 달라진다.
   it.each([
-    { situation: "locale 인자를 en 으로 주면", locale: "en", expected: "en" },
-    { situation: "locale 인자를 빼면", locale: undefined, expected: "ko" },
-  ] as const)("열기 전 구매는 $situation 제목 읽기가 $expected 를 받는다", async ({ locale, expected }) => {
+    { situation: "locale 인자를 en 으로 주면 제목 읽기가 en 을 받는다", locale: "en", expected: "en" },
+    { situation: "locale 인자를 빼면 제목 읽기에도 locale 을 넘기지 않는다", locale: undefined, expected: undefined },
+  ] as const)("열기 전 구매는 $situation", async ({ locale, expected }) => {
     source.report = reportWithBodies();
     const store = createMemoryPurchaseStore([purchaseRecord()]);
     const readOutline = vi.spyOn(content, "loadReportOutline");
@@ -264,7 +264,7 @@ describe("리포트 영역의 궁합 유료 항목", () => {
       paidItems: MATCH_ITEMS,
     });
     expect(readItems).toHaveBeenCalledTimes(1);
-    expect(readItems).toHaveBeenCalledWith(MATCH_SUBJECT, "ko");
+    expect(readItems).toHaveBeenCalledWith(MATCH_SUBJECT);
   });
 
   // 읽기가 항목을 줘도 궁합이 아닌 상품에는 싣지 않는다. 항목을 주는 대체를 걸어 두고 null 인지 본다.

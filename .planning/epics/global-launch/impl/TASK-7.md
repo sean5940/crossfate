@@ -212,3 +212,12 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 - 이 문서는 무인 자율 모드로 썼다. 애매한 곳(판정 요약 1~5번)은 가장 관습적인 선택을 기본값으로 적었다.
 - 선행 구현 문서 `impl/TASK-4.md` 는 배경으로만 읽었다. `getReportView` 4번째 인자와 `unconfirmed` 갈래는 TASK-4 가 이미 머지했다.
 - PR 본문에 적을 것은 여섯이다. (1) V2 시험 결과 표 (2) `open-step.json` 이 `message-keys` 판정 밖이라는 사실과 en 값 자리 (3) 영어 새 문장 없음 (4) 결과·궁합 opengraph 이미지 안 한글 여부(ADR-0014 N절. 고치지 않고 알림) (5) V3 의 `rg` 출력 (6) TC-016 `afterEach` 실패 사유와 선행 시험 고침 PR 번호.
+
+### 오케스트레이터 기록 (2026-10-29, 검토 차단 뒤)
+
+- (가) TC-016 머리 단언(판정 요약 1번)은 시험 고침 PR #236 이 에픽에 머지돼 풀렸다. `report-slot-en.test.ts` 가 `specEn: "openStep"` 으로 열어보기 문구 상수만 견준다. 에픽을 합친 head 에서 `-t "TC-global-launch-0(02|03|16|17|45) "` 8건이 모두 통과했다(016 둘 포함). V1 은 이제 문자 그대로 충족한다.
+- (나) 독립 검토 차단(build-engineer-01): 기존 시험 `open-report.test.ts`·`report-view.test.ts` 의 `loadMatchPaidItems` 호출 단언 두 곳을 `(…, "ko")` 로 고친 것이 task 2절 「고침 없이 green(인자 없이 ko)」을 어겼다. 구현을 바꿔 단언 두 곳을 base 모양으로 되돌렸다.
+  - `open-report.ts`·`report-view.ts` 가 locale 이 없을 때 `"ko"` 를 채워 넘기지 않는다. 본문 읽기에는 `undefined` 를 그대로 넘기고 `loadMatchPaidItems` 는 인자를 빼고 부른다. 읽기 함수와 원천은 locale 이 없으면 ko 로 읽는다.
+  - 이 task 가 새로 더한 "locale 이 없으면" 시험 둘은 `"ko"` 대신 locale 을 넘기지 않는지를 본다.
+  - `git diff origin/epic/global-launch` 에서 두 기존 시험 파일이 지운 줄은 `openLocaleOf` 를 더한 import 한 줄뿐이다. `apps/web/server/open-step` 단위 시험 112건 통과.
+- (다) V3 의 open-to-unlock 인수 시험 실패 2건(support-ux-copy·support-ux-registry)은 이 task 와 무관하다. 두 시험은 `.planning/epics/open-to-unlock/brief.md` 를 읽는데 이 파일이 에픽 기준에도 없다. 두 시험의 입력(`.planning/epics/open-to-unlock`·`integration_test/acceptance/open-to-unlock`)은 `git diff --stat origin/epic/global-launch` 출력이 비어 이 diff 가 건드리지 않았다. Key 를 `06.not_found` 에서 `02.result_error` 로 바꾼 결과 라우트는 이 두 시험이 읽지 않는다.

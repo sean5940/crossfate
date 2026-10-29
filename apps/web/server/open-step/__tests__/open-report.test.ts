@@ -244,8 +244,8 @@ describe("열어보기 요청의 locale 읽기", () => {
     expect(readItems).toHaveBeenCalledWith(MATCH_INPUT.subjectId, "en");
   });
 
-  // 위 시험과 짝이다. 입력에 locale 이 없으면 세 읽기가 ko 를 받는다.
-  it("입력에 locale 이 없으면 세 읽기가 모두 ko 를 받는다", async () => {
+  // 위 시험과 짝이다. 입력에 locale 이 없으면 세 읽기에 locale 을 넘기지 않아 읽기 함수가 ko 로 읽는다.
+  it("입력에 locale 이 없으면 세 읽기에 locale 을 넘기지 않는다", async () => {
     const access = accessFake(async () => true);
     const store = createMemoryPurchaseStore([matchPurchase()]);
     const readOutline = vi.spyOn(content, "loadReportOutline");
@@ -254,9 +254,9 @@ describe("열어보기 요청의 locale 읽기", () => {
 
     await openReport(MATCH_INPUT, openRequest(), { store, clock: systemClock, access });
 
-    expect(readOutline).toHaveBeenCalledWith(MATCH_INPUT.product, MATCH_INPUT.subjectId, "ko");
-    expect(readSections).toHaveBeenCalledWith(MATCH_INPUT.product, MATCH_INPUT.subjectId, "ko");
-    expect(readItems).toHaveBeenCalledWith(MATCH_INPUT.subjectId, "ko");
+    expect(readOutline).toHaveBeenCalledWith(MATCH_INPUT.product, MATCH_INPUT.subjectId, undefined);
+    expect(readSections).toHaveBeenCalledWith(MATCH_INPUT.product, MATCH_INPUT.subjectId, undefined);
+    expect(readItems).toHaveBeenCalledWith(MATCH_INPUT.subjectId);
   });
 });
 
@@ -271,7 +271,7 @@ describe("열어보기의 궁합 유료 항목", () => {
 
     expect(result).toStrictEqual({ status: "opened", sections: SECTIONS, paidItems: MATCH_ITEMS });
     expect(readItems).toHaveBeenCalledTimes(1);
-    expect(readItems).toHaveBeenCalledWith(MATCH_INPUT.subjectId, "ko");
+    expect(readItems).toHaveBeenCalledWith(MATCH_INPUT.subjectId);
   });
 
   // 항목 읽기는 열람 시각 저장 뒤에만 있다. 앞 단계에서 끝나야 할 요청에서 항목을 읽으면 열기 전에 항목이 나갈 수 있다.

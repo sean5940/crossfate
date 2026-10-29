@@ -76,7 +76,8 @@ export async function openReport(
     const purchase = await store.findBySubject(input.product, input.subjectId);
     if (purchase === null) return failure("not_found");
 
-    const locale = input.locale ?? "ko";
+    // 없으면 undefined 그대로 넘긴다. 읽기 함수가 ko 로 읽는다.
+    const locale = input.locale;
 
     try {
       await loadReportOutline(input.product, input.subjectId, locale);
@@ -91,7 +92,12 @@ export async function openReport(
     const [sections, paidItems] = await Promise.all([
       loadReportSections(input.product, input.subjectId, locale),
       // 유료 항목은 궁합에만 있다. 운세는 읽지 않고 null 이다.
-      input.product === "match-deep" ? loadMatchPaidItems(input.subjectId, locale) : Promise.resolve(null),
+      // locale 이 없으면 인자를 빼고 불러 이 에픽 전 호출 모양을 지킨다.
+      input.product !== "match-deep"
+        ? Promise.resolve(null)
+        : locale === undefined
+          ? loadMatchPaidItems(input.subjectId)
+          : loadMatchPaidItems(input.subjectId, locale),
     ]);
     return { status: "opened", sections, paidItems };
   } catch (error) {
