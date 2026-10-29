@@ -1,14 +1,20 @@
 import "server-only";
 
-// 스텁(TASK-0a). 몸체는 구현 task 가 채운다. 시그니처는 ADR-0012 6절 그대로.
-import type { AppLocale } from "@/i18n/config";
+/**
+ * 요청 헤더에서 접속 나라를 읽는 유일한 곳이다. 테스트가 `vi.mock` 으로 이 모듈을
+ * 대체해 나라를 바꾼다(ADR-0012 2절).
+ */
+import { headers } from "next/headers";
+
+import { isGlobalLaunchEnabled, type AppLocale } from "@/i18n/config";
+import { readAccessCountry } from "@/lib/geo/access-country";
 
 import { saleContextFor, type SaleContext } from "./sale-offer";
 
 export async function getAccessCountry(): Promise<string | null> {
-  return null;
+  return readAccessCountry(await headers());
 }
 
 export async function getSaleContext(locale: AppLocale): Promise<SaleContext> {
-  return saleContextFor({ country: null, locale, globalLaunch: false });
+  return saleContextFor({ country: await getAccessCountry(), locale, globalLaunch: isGlobalLaunchEnabled() });
 }
