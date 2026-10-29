@@ -73,7 +73,7 @@ export function isPeriodOpenInput(value: unknown): value is PeriodOpenInput {
 }
 
 /**
- * group-deep 은 `resolveGroupDeepOpen`(소유 쿠키·구매·멤버 여부·동료 유무) -> `markOpened` -> 본문 순서다.
+ * group-deep 은 `resolveGroupDeepOpen`(소유 쿠키·구매·멤버 여부·동료 유무) -> 본문 만들기 -> `markOpened` 순서다. 본문은 열람 시각을 남긴 뒤에만 돌려준다.
  * 본문은 지금 멤버면 `loadGroupDeepBody`, 나간 멤버면 굳힌 동료 행(`keptDeepBody`)이고 스냅숏은 쓰지 않는다(ADR-0006 2절).
  */
 async function openGroupDeep(
@@ -92,13 +92,14 @@ async function openGroupDeep(
     const access = await resolveGroupDeepOpen(input, cookieHeader, { groups, purchases: store, owners, persons });
     if (access.access === "denied") return failure(access.code);
 
-    const marked = await store.markOpened(access.purchase.id, clock.now());
-    if (marked.result === "not_openable") return failure("not_openable");
-
+    // 본문을 먼저 만든다. 본문 만들기가 던졌는데 열람 시각이 이미 남으면 환불 길이 닫힌다.
     const body =
       access.access === "group"
         ? await loadGroupDeepBody({ groupId: input.groupId, viewerResultId: input.viewerResultId, year: input.year })
         : await keptDeepBody(access.panel, { groups, persons });
+
+    const marked = await store.markOpened(access.purchase.id, clock.now());
+    if (marked.result === "not_openable") return failure("not_openable");
     return { status: "opened", body: { product: "group-deep", body } };
   } catch (error) {
     console.error("[fortune-calendar] store_failed", error instanceof Error ? error.message : String(error));

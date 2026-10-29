@@ -323,6 +323,16 @@ describe("그룹 상세 열어보기", () => {
     expect(loader.loadGroupDeepBody).not.toHaveBeenCalled();
   });
 
+  it("지금 동료의 본문을 만들다 던지면 500 이고 열람 시각을 저장하지 않는다", async () => {
+    const { seed, store, deps } = groupSetup({ memberIds: ["r-1", "r-2"] });
+    loader.loadGroupDeepBody.mockRejectedValueOnce(new Error("본문 실패 주입"));
+
+    const result = await openPeriodDeep(GROUP, null, deps);
+
+    expect(httpStatusOfPeriodOpen(result)).toBe(500);
+    expect(store.snapshot(seed.id)?.openedAt).toBeNull();
+  });
+
   it("보는 사람의 결과가 소유 쿠키에 없으면 403 이고 열람 시각을 저장하지 않는다", async () => {
     const { seed, store, deps } = groupSetup({ memberIds: ["r-1", "r-2"], owned: ["r-9"] });
 
