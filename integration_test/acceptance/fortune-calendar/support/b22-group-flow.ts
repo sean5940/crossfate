@@ -89,8 +89,12 @@ export function joinAsD(groupId: string, requestId: string): Promise<JsonRespons
   return postJoinGroup(groupId, fixtureJoinForm({ requestId, locale: "ko", birth: birthOf(GROUP_RESULTS.D.birth) }), null);
 }
 
+// 그룹 상세 열어보기 응답은 OpenPeriodDeepResult 라
+// { status, body: { product: "group-deep", body: { year, members } } } 꼴이다.
 export function membersOf(json: Record<string, unknown> | null): number[] | null {
-  const members = json?.members;
+  const outer = json?.body as Record<string, unknown> | undefined;
+  const inner = outer?.body as Record<string, unknown> | undefined;
+  const members = inner?.members;
   if (!Array.isArray(members)) return null;
   return members.map((member) => Number((member as { memberNo?: unknown }).memberNo));
 }
