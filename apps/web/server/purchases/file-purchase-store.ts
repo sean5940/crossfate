@@ -30,6 +30,7 @@ import {
   comparePeriodRows,
   explainClaimMiss,
   explainOpenMiss,
+  explainSettleMiss,
   isBackfillTarget,
   isLivePeriodRow,
   isPeriodProductValue,
@@ -40,7 +41,9 @@ import {
   pickPeriodPurchase,
   readStoredTime,
 } from "./purchase-rules";
-import type { ClaimRefundResult, MarkOpenedResult, PurchaseRecord, PurchaseStore } from "./purchase-store";
+import type { Currency, PayChannel } from "@/server/payment/channel";
+
+import type { ClaimRefundResult, MarkOpenedResult, PurchaseRecord, PurchaseStore, SettleFailure } from "./purchase-store";
 
 const STORE_FILE_NAME = "store.json";
 const SNAPSHOT_FILE_NAME = "period-deep-snapshots.json";
@@ -64,6 +67,10 @@ interface StoredPurchase {
   refundInquiryAt?: string | null;
   periodKey?: string | null;
   viewerResultId?: string | null;
+  currency?: Currency;
+  payChannel?: PayChannel;
+  settleFailure?: SettleFailure | null;
+  settleCheckedAt?: string | null;
 }
 
 interface Database {
@@ -154,6 +161,11 @@ function toRecord(row: StoredPurchase | null): PurchaseRecord | null {
     refundedAt: readStoredTime(row.refundedAt),
     refundInquiryAt: readStoredTime(row.refundInquiryAt),
     refundClaimedAt: readStoredTime(row.refundClaimedAt),
+    // 칸이 없는 옛 행은 국내 원화 결제다. D1 의 0007 이관 기본값과 같다.
+    currency: row.currency ?? "KRW",
+    payChannel: row.payChannel ?? "domestic",
+    settleFailure: row.settleFailure ?? null,
+    settleCheckedAt: readStoredTime(row.settleCheckedAt),
   };
 }
 
@@ -239,15 +251,68 @@ export function createFilePurchaseStore(dir: string): PurchaseStore {
           },
         ];
       }),
-    // 스텁(TASK-0a). 몸체는 구현 task 가 채운다. 시그니처는 ADR-0013 6절 그대로.
-    createPending: async () => {
-      throw new Error("not implemented");
+    createPending: async (input, now) => {
+      const db = readDatabase(dir);
+      const purchases = (db.purchases ??= {});
+      const key = `${input.product}:${input.subjectId}`;
+      const existing = purchases[key];
+      if (existing === undefined) {
+        const created: StoredPurchase = {
+          id: crypto.randomUUID(),
+          productId: input.product,
+          targetId: input.subjectId,
+          paidAt: now.toISOString(),
+          settled: false,
+          amount: input.amount,
+          paymentId: input.paymentKey,
+          currency: input.currency,
+          payChannel: input.payChannel,
+          settleFailure: null,
+          settleCheckedAt: null,
+        };
+        purchases[key] = created;
+        writeDatabase(dir, db);
+        return toRecord(created) as PurchaseRecord;
+      }
+      // 결제 창을 닫고 다시 누르는 흐름이다. 결제 확인 전 행만 결제 키·채널·통화·금액을 새로 받는다.
+      if (existing.settled === true) {
+        throw new Error(`이미 결제가 확인된 구매에는 결제를 새로 시작할 수 없습니다: ${key}`);
+      }
+      existing.paidAt = now.toISOString();
+      existing.amount = input.amount;
+      existing.paymentId = input.paymentKey;
+      existing.currency = input.currency;
+      existing.payChannel = input.payChannel;
+      existing.settleFailure = null;
+      existing.settleCheckedAt = null;
+      writeDatabase(dir, db);
+      return toRecord(existing) as PurchaseRecord;
     },
-    markSettled: async () => {
-      throw new Error("not implemented");
+    markSettled: async (purchaseId, paymentKey, paidAt) => {
+      const db = readDatabase(dir);
+      const row = findRowById(db, purchaseId);
+      const miss = explainSettleMiss(toRecord(row), paymentKey);
+      if (row === null || miss !== null) {
+        // 없는 구매이면 explainSettleMiss 가 not_found 를 돌려주므로 miss 는 null 이 아니다.
+        return { result: "not_settled", reason: miss as NonNullable<typeof miss> };
+      }
+      row.settled = true;
+      row.paidAt = paidAt.toISOString();
+      row.settleFailure = null;
+      writeDatabase(dir, db);
+      return { result: "settled", paidAt: new Date(paidAt.getTime()) };
     },
-    markSettleFailed: async () => {
-      throw new Error("not implemented");
+    markSettleFailed: async (purchaseId, paymentKey, failure, checkedAt) => {
+      const db = readDatabase(dir);
+      const row = findRowById(db, purchaseId);
+      const miss = explainSettleMiss(toRecord(row), paymentKey);
+      if (row === null || miss !== null) {
+        return { result: "not_recorded", reason: miss as NonNullable<typeof miss> };
+      }
+      row.settleFailure = failure;
+      row.settleCheckedAt = checkedAt.toISOString();
+      writeDatabase(dir, db);
+      return { result: "recorded" };
     },
     // 판정과 쓰기 사이에 await 가 없어서 같은 입력으로 동시에 두 번 불러도 행은 하나다.
     createPendingPeriodPurchase: async (input) => {

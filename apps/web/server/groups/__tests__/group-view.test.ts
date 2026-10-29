@@ -70,6 +70,10 @@ function purchaseOf(
     refundedAt,
     refundClaimedAt: null,
     refundInquiryAt: null,
+    currency: "KRW",
+    payChannel: "domestic",
+    settleFailure: null,
+    settleCheckedAt: null,
   };
 }
 

@@ -59,6 +59,10 @@ function record(over: Partial<PurchaseRecord> = {}): PurchaseRecord {
     refundedAt: null,
     refundInquiryAt: null,
     refundClaimedAt: null,
+    currency: "KRW",
+    payChannel: "domestic",
+    settleFailure: null,
+    settleCheckedAt: null,
     ...over,
   };
 }

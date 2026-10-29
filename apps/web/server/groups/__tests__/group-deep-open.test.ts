@@ -27,6 +27,10 @@ const PURCHASE: PurchaseRecord = {
   refundedAt: null,
   refundInquiryAt: null,
   refundClaimedAt: null,
+  currency: "KRW",
+  payChannel: "domestic",
+  settleFailure: null,
+  settleCheckedAt: null,
 };
 
 const PANEL_OF_R1: KeptPanelInput = {
