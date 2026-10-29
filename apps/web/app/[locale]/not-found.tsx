@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 
+import { uxKeyGL } from "@/components/global-launch/ux-key";
 import { useI18n } from "@/i18n/client";
 import { localePath } from "@/i18n/config";
 
@@ -17,7 +18,7 @@ export default function NotFound() {
   const t = messages.notFound;
 
   return (
-    <main className="mx-auto w-full max-w-md px-6 pt-20 text-center sm:pt-28">
+    <main data-ux-key={uxKeyGL("06", "not_found")} className="mx-auto w-full max-w-md px-6 pt-20 text-center sm:pt-28">
       <p className="font-display text-xs tracking-[0.35em] text-[var(--color-gold)]/70">404</p>
       <h1 className="mt-4 font-display text-3xl font-bold">{t.title}</h1>
       <p className="mt-4 text-[14px] leading-relaxed text-[var(--color-muted)]">{t.body}</p>
