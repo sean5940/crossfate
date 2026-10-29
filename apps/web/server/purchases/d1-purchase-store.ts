@@ -150,5 +150,15 @@ export function createD1PurchaseStore(db: D1Database): PurchaseStore {
         refundClaimedAt: readStoredTime(row.refund_claimed_at),
       }));
     },
+    // 스텁(TASK-0a). 몸체는 구현 task 가 채운다. 시그니처는 ADR-0013 6절 그대로.
+    createPending: async () => {
+      throw new Error("not implemented");
+    },
+    markSettled: async () => {
+      throw new Error("not implemented");
+    },
+    markSettleFailed: async () => {
+      throw new Error("not implemented");
+    },
   };
 }

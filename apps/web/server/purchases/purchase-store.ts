@@ -33,6 +33,7 @@ import { DATA_DIR } from "@/lib/db/file";
 
 import { createD1PurchaseStore } from "./d1-purchase-store";
 import { createFilePurchaseStore } from "./file-purchase-store";
+import type { Currency, PayChannel } from "../payment/channel";
 
 export type PremiumProduct = "luck-deep" | "match-deep";
 
@@ -53,7 +54,34 @@ export interface PurchaseRecord {
   refundedAt: Date | null;
   refundInquiryAt: Date | null;
   refundClaimedAt: Date | null;
+  // 스텁(TASK-0a). ADR-0013 6절에서는 필수 칸이다. 저장소 구현 task 가 필수로 조인다.
+  currency?: Currency;
+  payChannel?: PayChannel;
+  settleFailure?: SettleFailure | null;
+  settleCheckedAt?: Date | null;
 }
+
+export type SettleFailure = "amount_mismatch" | "currency_mismatch";
+
+export interface NewPendingPurchase {
+  product: PremiumProduct;
+  subjectId: string;
+  paymentKey: string;
+  payChannel: PayChannel;
+  currency: Currency;
+  amount: number;
+}
+
+export type MarkSettledResult =
+  | { result: "settled"; paidAt: Date }
+  | { result: "not_settled"; reason: "not_found" | "payment_mismatch" | "already_settled" | "wrong_channel" };
+
+export type MarkSettleFailedResult =
+  | { result: "recorded" }
+  | { result: "not_recorded"; reason: "not_found" | "payment_mismatch" | "already_settled" | "wrong_channel" };
+
+/** 0006 이관이 `purchases` 표에 더하는 칸 넷이다. */
+export const GLOBAL_LAUNCH_PURCHASE_COLUMNS = ["currency", "pay_channel", "settle_failure", "settle_checked_at"] as const;
 
 export type MarkOpenedResult =
   | { result: "opened" | "already_opened"; openedAt: Date }
@@ -83,6 +111,15 @@ export interface PurchaseStore {
   backfillOpenedAt(deployedAt: Date): Promise<{ updated: number }>;
   /** `luck-deep`·`match-deep` 만 돌려준다. 배포 시각으로 거르지 않는다. */
   listPurchaseTimes(): Promise<PurchaseTimes[]>;
+  /** settled = 0, settle_failure null 행 하나. 실패하면 throw 한다. */
+  createPending(input: NewPendingPurchase, now: Date): Promise<PurchaseRecord>;
+  markSettled(purchaseId: string, paymentKey: string, paidAt: Date, channel: "eximbay"): Promise<MarkSettledResult>;
+  markSettleFailed(
+    purchaseId: string,
+    paymentKey: string,
+    failure: SettleFailure,
+    checkedAt: Date,
+  ): Promise<MarkSettleFailedResult>;
 }
 
 /** D1 바인딩이 있으면 D1 구현을, 없으면 파일 구현을 낸다. 구현 객체가 상태 없이 가벼워 캐시하지 않는다. */
