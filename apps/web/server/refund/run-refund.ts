@@ -86,7 +86,7 @@ export async function runRefund(args: { purchaseId: string; inquiryAt: Date }, d
 
   let cancelled: Awaited<ReturnType<PaymentCanceller["cancel"]>>;
   try {
-    cancelled = await canceller.cancel({ paymentKey: purchase.paymentKey, amount: decision.amount, reason: CANCEL_REASON });
+    cancelled = await canceller.cancel({ paymentKey: purchase.paymentKey, amount: decision.amount, currency: purchase.currency, reason: CANCEL_REASON });
   } catch (error) {
     cancelled = { ok: false, message: describeFailure(error) };
   }
@@ -159,7 +159,7 @@ export function formatRefundOutcome(result: RefundRunResult): string[] {
         `환불: 전액 ${formatRefundAmount(result.amount, result.currency ?? "KRW")} 취소 요청함`,
         `환불 시각: ${refundedAt}`,
         `문의 접수 시각: ${inquiryAt}`,
-        JSON.stringify({ outcome: result.outcome, purchaseId: result.purchaseId, ranAt, amount: result.amount, refundedAt, inquiryAt }),
+        JSON.stringify({ outcome: result.outcome, purchaseId: result.purchaseId, ranAt, amount: result.amount, currency: result.currency, refundedAt, inquiryAt }),
       ];
     }
     case "rejected": {
