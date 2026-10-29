@@ -1,11 +1,14 @@
-// 스텁(TASK-0a). 몸체는 구현 task 가 채운다. 시그니처는 ADR-0013 6절 그대로.
+// 시그니처는 ADR-0013 6절 그대로. `customData` 만 필수 칸으로 조였다.
+import { findProduct } from "@crossfate/narrate";
+
 import type { AppLocale } from "@/i18n/config";
+import { encodeCustomData } from "@/lib/payment/verify";
 import type { SaleOffer } from "@/server/global-launch/sale-offer";
 
-import type { Currency } from "./channel";
+import { toPortOneAmount, type Currency } from "./channel";
 import type { PortOneConfig } from "./portone-config";
 
-// payMethod·customData·customer 는 ADR 6절 주석대로 이 에픽 전 국내 요청(CheckoutForm)이 보내던 칸을 옮긴 선택 칸이다.
+// payMethod·customData·customer 는 ADR 6절 주석대로 이 에픽 전 국내 요청(CheckoutForm)이 보내던 칸을 옮긴 칸이다.
 export interface PortOneCheckoutParams {
   storeId: string;
   channelKey: string;
@@ -16,15 +19,39 @@ export interface PortOneCheckoutParams {
   locale?: "EN_US" | "KO_KR";
   redirectUrl: string;
   payMethod?: "CARD";
-  customData?: string;
+  /** 국내는 `encodeCustomData` 값이고 엑심베이는 빈 문자열이다. 결제 폼이 빈 문자열을 "없음" 으로 읽는다. */
+  customData: string;
   customer?: { fullName: string; phoneNumber: string; email: string };
 }
 
+/**
+ * 결제창에 넘길 요청 값을 만든다. `redirectUrl` 은 경로만 담고 브라우저가 `location.origin` 을 앞에 붙인다.
+ * 국내 칸은 이 에픽 전 `CheckoutForm` 이 보내던 값과 같다.
+ */
 export function buildCheckoutParams(
   input: { offer: Extract<SaleOffer, { kind: "sell" }>; paymentId: string; subjectId: string; locale: AppLocale },
   config: PortOneConfig,
 ): PortOneCheckoutParams {
-  void input;
-  void config;
-  return { storeId: "", channelKey: "", paymentId: "", orderName: "", totalAmount: 0, currency: "KRW", redirectUrl: "" };
+  const { offer, paymentId, subjectId, locale } = input;
+  const channelKey = config.channelKeys[offer.channel];
+  if (channelKey === null) {
+    throw new Error(`${offer.channel} 채널 키가 없습니다`);
+  }
+  const product = findProduct(offer.product, locale);
+  if (!product) {
+    throw new Error(`모르는 상품입니다: ${offer.product}`);
+  }
+  const common = {
+    storeId: config.storeId,
+    channelKey,
+    paymentId,
+    orderName: product.name,
+    totalAmount: toPortOneAmount(offer.currency, offer.amount),
+    currency: offer.currency,
+    redirectUrl: `/api/payment/return/${locale}/${offer.product}/${encodeURIComponent(subjectId)}`,
+  };
+  if (offer.channel === "domestic") {
+    return { ...common, payMethod: "CARD", customData: encodeCustomData(offer.product, subjectId) };
+  }
+  return { ...common, locale: locale === "en" ? "EN_US" : "KO_KR", customData: "" };
 }

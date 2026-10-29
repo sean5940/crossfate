@@ -83,8 +83,10 @@ export function startCheckoutForTest(
 }
 
 export function payButtonCount(root: ParentNode): number {
-  void root;
-  return 0;
+  return (
+    root.querySelectorAll('[data-ux-key="ux.open_to_unlock.04.pay_button"]').length +
+    root.querySelectorAll('[data-ux-key$=".buy_button"]').length
+  );
 }
 
 export interface CheckoutFlowScreenInput {
