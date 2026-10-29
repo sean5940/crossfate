@@ -7,11 +7,13 @@ import {
   LEGAL_SLUGS,
   TERMS_EFFECTIVE_DATE,
   TERMS_NOTICE_LEAD_DAYS,
+  UPCOMING_VERSION_ANCHOR,
   businessFooterFields,
   businessReady,
   editionFor,
   ftcBusinessLookupUrl,
   ftcLookupReady,
+  legalDocAt,
   legalDocs,
   termsNotice,
 } from "../legal";
@@ -115,12 +117,18 @@ describe("실결제 기준 개정", () => {
     expect(shiftDate(TERMS_EFFECTIVE_DATE, -TERMS_NOTICE_LEAD_DAYS)).not.toBeNull();
   });
 
-  it.each(KO_DOCS)("%s 의 개정일은 적용일 상수와 같다", (_, slug) => {
-    expect(legalDocs("ko").find((d) => d.slug === slug)!.updatedAt).toBe(TERMS_EFFECTIVE_DATE);
+  // 처리방침은 2026-11-06 판(직장 그룹)이 맨 위에 있어 결제 개정 판은 바로 앞 판(previous 첫째)이다.
+  const paymentRevision = (slug: string) => {
+    const doc = legalDocs("ko").find((d) => d.slug === slug)!;
+    return slug === "privacy" ? doc.previous![0]! : doc;
+  };
+
+  it.each(KO_DOCS)("%s 의 결제 개정 판 개정일은 적용일 상수와 같다", (_, slug) => {
+    expect(paymentRevision(slug).updatedAt).toBe(TERMS_EFFECTIVE_DATE);
   });
 
-  it.each(KO_DOCS)("%s 는 마지막 절에서 적용일 상수와 같은 날짜부터 적용한다고 밝힌다", (_, slug) => {
-    const sections = legalDocs("ko").find((d) => d.slug === slug)!.sections;
+  it.each(KO_DOCS)("%s 의 결제 개정 판은 마지막 절에서 적용일 상수와 같은 날짜부터 적용한다고 밝힌다", (_, slug) => {
+    const sections = paymentRevision(slug).sections;
     const last = sections[sections.length - 1]!.paragraphs.join(" ");
     expect(last).toContain(`${koreanDate(TERMS_EFFECTIVE_DATE)}부터 적용합니다`);
     expect(last).toContain(`${koreanDate(TERMS_EFFECTIVE_DATE)}에 바뀐 내용`);
@@ -187,20 +195,21 @@ describe("바뀌기 전 약관", () => {
     expect(text).toContain("지금은 결제 수단이 연결되지 않아");
   });
 
-  it("처리방침의 이전 판은 최신순으로 10월 9일 판과 9월 25일 판 둘이다", () => {
+  it("처리방침의 이전 판은 최신순으로 10월 23일 판과 10월 9일 판과 9월 25일 판 셋이다", () => {
     const previous = legalDocs("ko").find((d) => d.slug === "privacy")!.previous!;
-    expect(previous.map((v) => v.updatedAt)).toEqual(["2026-10-09", "2026-09-25"]);
+    expect(previous.map((v) => v.updatedAt)).toEqual(["2026-10-23", "2026-10-09", "2026-09-25"]);
+    expect(previous[0]!.title).toBe("2026년 10월 23일부터 적용한 방침");
   });
 
   it("처리방침의 10월 9일 판은 방문 통계 절과 그날 바뀐 내용을 담고 있다", () => {
-    const previous = legalDocs("ko").find((d) => d.slug === "privacy")!.previous![0]!;
+    const previous = legalDocs("ko").find((d) => d.slug === "privacy")!.previous![1]!;
     const text = previous.sections.flatMap((s) => s.paragraphs).join(" ");
     expect(previous.sections.map((s) => s.heading)).toContain("쿠키와 방문 통계");
     expect(text).toContain("2026년 10월 9일에 바뀐 내용");
   });
 
   it("처리방침의 9월 25일 판은 쿠키 절만 있고 방문 통계 문단이 없다", () => {
-    const previous = legalDocs("ko").find((d) => d.slug === "privacy")!.previous![1]!;
+    const previous = legalDocs("ko").find((d) => d.slug === "privacy")!.previous![2]!;
     const headings = previous.sections.map((s) => s.heading);
     const text = previous.sections.flatMap((s) => s.paragraphs).join(" ");
     expect(headings).toContain("쿠키");
@@ -244,6 +253,64 @@ describe("약관 개정 공지", () => {
     } finally {
       jp.status = "draft";
     }
+  });
+});
+
+describe("처리방침 직장 그룹 개정 (2026-11-06)", () => {
+  const privacy = () => legalDocs("ko").find((d) => d.slug === "privacy")!;
+  const textOf = (sections: { heading: string; paragraphs: string[] }[]) =>
+    sections.flatMap((s) => [s.heading, ...s.paragraphs]).join(" ");
+  const NOTICE = {
+    message:
+      "개인정보처리방침이 2026년 11월 6일부터 바뀝니다. 직장 그룹 궁합을 쓸 때 처리하는 항목과 다른 멤버에게 보이는 범위, 그룹에서 나가거나 그룹을 지울 때 지우는 기록, 남은 그룹 상세의 보관을 더합니다. 이 날부터 직장 그룹 궁합을 열기 때문입니다.",
+    linkLabel: "바뀌는 방침 보기",
+    href: `/legal/privacy#${UPCOMING_VERSION_ANCHOR}`,
+  };
+
+  it("새 판의 적용일은 2026-11-06 이고 마지막 절이 그 날짜와 바뀐 내용을 밝힌다", () => {
+    const doc = privacy();
+    expect(doc.updatedAt).toBe("2026-11-06");
+    const last = doc.sections[doc.sections.length - 1]!.paragraphs.join(" ");
+    expect(last).toContain("이 방침은 2026년 11월 6일부터 적용합니다.");
+    expect(last).toContain("2026년 11월 6일에 바뀐 내용");
+  });
+
+  it("새 판은 그룹 처리 항목·공개 범위·나가기와 지우기·남은 그룹 상세를 담고 옛 판에는 그룹 낱말이 없다", () => {
+    const text = textOf(privacy().sections);
+    for (const phrase of ["직장 그룹 궁합을 쓰면", "들어온 순서", "동료 1", "그룹에서 나가면", "남은 그룹 상세", "검색엔진"]) {
+      expect(text).toContain(phrase);
+    }
+    expect(textOf(privacy().previous![0]!.sections)).not.toMatch(/그룹|직장|동료|멤버/);
+  });
+
+  // 처리방침이 "적용일 7일 전부터 이 페이지에 알립니다"라고 약속한다. 예고 전·예고 중·적용 뒤 세 시점을 고정한다.
+  it.each([
+    { when: "예고 전(적용일 8일 전 23:59:59)", at: "2026-10-29T23:59:59+09:00", current: "2026-10-23", upcoming: true, notice: null },
+    { when: "예고 첫 순간(적용일 7일 전 00:00:00)", at: "2026-10-30T00:00:00+09:00", current: "2026-10-23", upcoming: true, notice: NOTICE },
+    { when: "예고 마지막 순간(적용일 전날 23:59:59)", at: "2026-11-05T23:59:59+09:00", current: "2026-10-23", upcoming: true, notice: NOTICE },
+    { when: "적용 뒤(적용일 00:00:00)", at: "2026-11-06T00:00:00+09:00", current: "2026-11-06", upcoming: false, notice: null },
+  ])("$when 에는 지금 판이 $current 판이다", ({ at, current, upcoming, notice }) => {
+    const view = legalDocAt(privacy(), new Date(at), "ko");
+    expect(view.doc.updatedAt).toBe(current);
+    expect(view.notice).toEqual(notice);
+    if (upcoming) {
+      expect(view.upcoming?.updatedAt).toBe("2026-11-06");
+      expect(view.upcoming?.title).toBe("2026년 11월 6일부터 적용할 방침");
+      expect(view.upcoming?.sections).toEqual(privacy().sections);
+      expect(view.doc.sections).toEqual(privacy().previous![0]!.sections);
+      // 지금 판으로 올린 10월 23일 판은 이전 판 목록에서 빠진다.
+      expect(view.doc.previous!.map((v) => v.updatedAt)).toEqual(["2026-10-09", "2026-09-25"]);
+    } else {
+      expect(view.upcoming).toBeNull();
+      expect(view.doc.sections).toEqual(privacy().sections);
+      expect(view.doc.previous!.map((v) => v.updatedAt)).toEqual(["2026-10-23", "2026-10-09", "2026-09-25"]);
+    }
+  });
+
+  it("적용일이 지난 이용약관은 시각과 상관없이 그대로이고 문서 화면 공지를 내지 않는다", () => {
+    const terms = legalDocs("ko").find((d) => d.slug === "terms")!;
+    const view = legalDocAt(terms, new Date("2026-10-30T12:00:00+09:00"), "ko");
+    expect(view).toEqual({ doc: terms, upcoming: null, notice: null });
   });
 });
 

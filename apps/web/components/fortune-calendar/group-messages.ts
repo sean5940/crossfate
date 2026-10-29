@@ -67,6 +67,14 @@ export const JOIN_MESSAGES_KO: JoinMessages = {
   noGroup: "이 그룹은 없어요. 지워졌거나 주소가 맞지 않아요.",
 };
 
+/**
+ * 들어오기 화면(06)에서 `groupExists` 바로 뒤에 붙이는 공개 범위 안내다. Key 는 `06.visibility_notice` 다.
+ * 들어오는 사람이 자기 궁합을 누가 어디까지 보는지 알고 들어오게 한다(처리방침 「결과 주소와 공개 범위」와 같은 내용).
+ * `JoinMessages` 밖에 따로 두는 까닭은 인수 시험이 `JoinMessages` 의 글자 칸을 화면 명세 06 정본과 통째로 견주기 때문이다.
+ */
+export const JOIN_VISIBILITY_NOTICE_KO =
+  "들어오면 그룹 동료들도 나와의 종합 점수와 올해 궁합 한 줄을 보고 그룹 상세를 산 동료는 나와의 축별 점수와 풀이와 같이 일하는 요령까지 봐요.";
+
 export interface GroupPageMessages {
   title: string;
   selfLabel: (memberNo: number) => string;

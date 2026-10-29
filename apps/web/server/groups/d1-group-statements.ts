@@ -110,3 +110,35 @@ export async function removeResultInBatch(
   const dropped = results.slice(fixed.length);
   return { groupIds, deletedGroupIds: groupIds.filter((_, index) => (dropped[index]?.meta.changes ?? 0) > 0) };
 }
+
+/**
+ * 기한이 지나 지울 결과들의 그룹 흔적을 지우는 문장이다. `removeResultInBatch` 를 결과 하나가 아니라
+ * 결과 묶음에 대해 치는 꼴이라 남는 행이 같다. 결과 행을 지우기 전에 같은 batch 안에서 쳐야 한다.
+ *
+ * `expiredSql` 은 지울 결과 id 를 고르는 select 이고 `bind` 는 그 문장 하나에 묶을 값이다.
+ * 결과 하나씩 지울 때는 멤버 행을 지운 뒤 빈 그룹을 지우지만 여기서는 어느 그룹이 비는지 알 수 없어서
+ * 멤버 행을 지우기 전에 "남는 멤버가 없는 그룹"을 먼저 지운다.
+ */
+export function purgeExpiredGroupStatements(db: D1Database, expiredSql: string, bind: readonly unknown[]): Statement[] {
+  return [
+    db
+      .prepare(
+        `delete from group_deep_kept_peers
+         where purchase_id in (select purchase_id from group_deep_kept_panels where viewer_result_id in (${expiredSql}))`,
+      )
+      .bind(...bind),
+    db.prepare(`delete from group_deep_kept_panels where viewer_result_id in (${expiredSql})`).bind(...bind),
+    db.prepare(`delete from group_deep_kept_peers where peer_result_id in (${expiredSql})`).bind(...bind),
+    db
+      .prepare(
+        `delete from work_groups
+         where id in (select group_id from work_group_members where result_id in (${expiredSql}))
+           and not exists (
+             select 1 from work_group_members kept
+             where kept.group_id = work_groups.id and kept.result_id not in (${expiredSql})
+           )`,
+      )
+      .bind(...bind, ...bind),
+    db.prepare(`delete from work_group_members where result_id in (${expiredSql})`).bind(...bind),
+  ];
+}

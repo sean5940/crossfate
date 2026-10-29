@@ -11,6 +11,7 @@ import {
   splitClauseParagraph,
 } from "@/components/open-step/legal-clause-messages";
 import { getOpenStepTermsMessages } from "@/components/open-step/terms-messages";
+import { NoticeBanner } from "@/components/NoticeBanner";
 import { PreviousVersions } from "@/components/PreviousVersions";
 import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
@@ -24,7 +25,9 @@ import {
   findLegal,
   ftcBusinessLookupUrl,
   ftcLookupReady,
+  legalDocAt,
   legalDocs,
+  UPCOMING_VERSION_ANCHOR,
 } from "@/lib/legal";
 import { alternatesMetadata } from "@/server/seo/alternates";
 import { findPublicPage } from "@/server/seo/public-pages";
@@ -61,8 +64,15 @@ export default async function LegalPage({ params }: Params) {
   const t = ui.legalPage;
   const { slug } = await params;
   const country = await visitor();
-  const doc = findLegal(locale, slug, country);
-  if (!doc) notFound();
+  const found = findLegal(locale, slug, country);
+  if (!found) notFound();
+  /**
+   * 적용일이 오지 않은 새 판과 개정 공지는 서버 시계로 가른다. 이 페이지가 빌드 때 정적으로 굳으면
+   * 배포 시점의 판정이 남아 적용일이 지나도 옛 판과 공지가 남는다. 위 `visitor()` 가 요청 헤더를 읽어
+   * 페이지가 요청마다 그려지므로 `connection()` 을 따로 부르지 않는다(첫 화면과 다르다).
+   * 헤더 읽기를 빼면 이 판정도 굳으니 함께 본다.
+   */
+  const { doc, upcoming, notice } = legalDocAt(found, new Date(), locale);
 
   // 열어보기 문장·새 절·접힘 Key 는 KR.ko 판에서만 그린다. 다른 판은 원문 그대로다.
   const openStep = isOpenStepLegalEdition(editionFor(locale, country));
@@ -78,6 +88,12 @@ export default async function LegalPage({ params }: Params) {
       >
         CROSSFATE
       </Link>
+
+      {notice && (
+        <div className="mt-6">
+          <NoticeBanner notice={notice} />
+        </div>
+      )}
 
       <h1 className="mt-4 font-display text-3xl font-bold">{doc.title}</h1>
       <p className="mt-2 text-[12px] text-[var(--color-muted)]">
@@ -118,6 +134,12 @@ export default async function LegalPage({ params }: Params) {
           <OpenStepTermsSection messages={getOpenStepTermsMessages(locale)} />
         )}
       </div>
+
+      {upcoming && doc.upcomingLabel && (
+        <div id={UPCOMING_VERSION_ANCHOR}>
+          <PreviousVersions label={doc.upcomingLabel} versions={[upcoming]} />
+        </div>
+      )}
 
       {doc.previousLabel && doc.previous && doc.previous.length > 0 && (
         <PreviousVersions

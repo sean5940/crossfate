@@ -15,6 +15,9 @@
 import type { BirthInput } from "@crossfate/engines";
 import type { ProductId } from "@crossfate/narrate";
 
+// worker.ts 의 예약 작업도 이 파일을 쓰므로 `@/` 별칭 없이 상대 경로로 가져온다.
+import { purgeExpiredGroupStatements } from "../../server/groups/d1-group-statements";
+
 import type { Purchase, Store, StoredMatch, StoredReading } from "./types";
 import { newId } from "./types";
 
@@ -256,18 +259,22 @@ export function d1Store(db: D1Database): Store {
 
     async purgeExpired(readingsBefore: string, purchasesBefore: string) {
       const expired = "select id from readings where created_at < ?";
+      // 결과를 지울 때 지우는 그룹 흔적(멤버 자리·남은 그룹 상세·빈 그룹)도 같은 batch 에서 지운다.
+      // 결과 행이 남아 있어야 어느 결과가 지울 대상인지 고를 수 있어서 결과 행보다 먼저 친다.
+      const groups = purgeExpiredGroupStatements(db, expired, [readingsBefore]);
       const res = await db.batch([
         db
           .prepare(
             `delete from matches where reading_a in (${expired}) or reading_b in (${expired})`,
           )
           .bind(readingsBefore, readingsBefore),
+        ...groups,
         db.prepare("delete from readings where created_at < ?").bind(readingsBefore),
         db.prepare("delete from purchases where paid_at < ?").bind(purchasesBefore),
       ]);
       return {
-        readings: res[1]?.meta.changes ?? 0,
-        purchases: res[2]?.meta.changes ?? 0,
+        readings: res[1 + groups.length]?.meta.changes ?? 0,
+        purchases: res[2 + groups.length]?.meta.changes ?? 0,
       };
     },
   };

@@ -22,7 +22,13 @@ import { GroupTipsArea } from "../GroupTipsArea";
 import { JoinForm } from "../JoinForm";
 import { KeptDeepPanel } from "../KeptDeepPanel";
 import { NoGroupNotice } from "../NoGroupNotice";
-import { GROUP_AREA_MESSAGES_KO, GROUP_PAGE_MESSAGES_KO, JOIN_MESSAGES_KO, KEPT_PANEL_MESSAGES_KO } from "../group-messages";
+import {
+  GROUP_AREA_MESSAGES_KO,
+  GROUP_PAGE_MESSAGES_KO,
+  JOIN_MESSAGES_KO,
+  JOIN_VISIBILITY_NOTICE_KO,
+  KEPT_PANEL_MESSAGES_KO,
+} from "../group-messages";
 import { periodDeepMessagesKo } from "../messages";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), replace: vi.fn() }) }));
@@ -38,7 +44,8 @@ const TABLES: Record<string, ReadonlySet<string>> = {
     "create_button", "create_progress", "create_error", "created_notice", "group_link_label", "group_link", "invite_link_label", "invite_link",
   ]),
   "06": new Set([
-    "join_area", "join_title", "group_exists_notice", "device_notice", "join_form", "birth_input", "join_button", "join_progress",
+    // visibility_notice 는 처리방침 개정(2026-11-06)과 함께 더한 공개 범위 안내다. 화면 명세 06 표에는 아직 없다.
+    "join_area", "join_title", "group_exists_notice", "visibility_notice", "device_notice", "join_form", "birth_input", "join_button", "join_progress",
     "join_error", "full_notice", "no_group_notice",
   ]),
   "07": new Set([
@@ -125,6 +132,15 @@ describe("06 들어오기", () => {
     fireEvent.submit(keyed(view, "06", "join_form") as HTMLFormElement);
   }
   const renderForm = () => render(createElement(JoinForm, { groupId: "g-1", locale: "ko", messages: JOIN_MESSAGES_KO }));
+
+  it("초대 안내 바로 뒤에 동료가 나와의 궁합을 어디까지 보는지 알리는 문장이 보인다", () => {
+    vi.stubGlobal("fetch", vi.fn(never));
+    const view = renderForm();
+    expect(keyed(view, "06", "visibility_notice")?.textContent).toBe(JOIN_VISIBILITY_NOTICE_KO);
+    const keys = [...view.container.querySelectorAll("[data-ux-key]")].map((el) => el.getAttribute("data-ux-key"));
+    const at = (element: string) => keys.indexOf(`${PREFIX}06.${element}`);
+    expect(at("group_exists_notice") + 1).toBe(at("visibility_notice"));
+  });
 
   it("처음 화면과 처리 중 화면의 Key 가 모두 표 안에 있다", () => {
     vi.stubGlobal("fetch", vi.fn(never));
