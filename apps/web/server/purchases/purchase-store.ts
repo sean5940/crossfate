@@ -98,7 +98,7 @@ export type MarkSettleFailedResult =
   | { result: "recorded" }
   | { result: "not_recorded"; reason: "not_found" | "payment_mismatch" | "already_settled" | "wrong_channel" };
 
-/** 0006 이관이 `purchases` 표에 더하는 칸 넷이다. */
+/** 0007 이관(`0007_purchase_currency_channel.sql`)이 `purchases` 표에 더하는 칸 넷이다. */
 export const GLOBAL_LAUNCH_PURCHASE_COLUMNS = ["currency", "pay_channel", "settle_failure", "settle_checked_at"] as const;
 
 export type MarkOpenedResult =

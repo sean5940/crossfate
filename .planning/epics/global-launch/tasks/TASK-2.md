@@ -32,7 +32,7 @@ superseded-by: null
 ## 2. 범위
 
 - 영향 모듈·디렉토리 (추정):
-  - `apps/web/migrations/<다음 번호>_purchase_currency_channel.sql`: `alter table purchases add column` 넷(6절 그대로). 번호는 그때 마지막 이관 다음이다(S4a 가 본 마지막은 `0005_open_step_columns.sql`, `context/TASK-0a.md` 4절).
+  - `apps/web/migrations/0007_purchase_currency_channel.sql`: `alter table purchases add column` 넷(6절 그대로). 번호는 그때 마지막 이관 다음이다. S4a 가 본 마지막은 `0005_open_step_columns.sql` 이었지만(`context/TASK-0a.md` 4절) main 을 합친 뒤에는 fortune-calendar 의 `0006_fortune_calendar.sql` 이 있고 운영 D1 에도 적용됐다. 그래서 이 에픽 이관은 `0007` 이다. 0006 은 `purchases` 를 다시 만들어 `period_key`·`viewer_result_id` 를 더한 표라 새 칸 넷은 그 표 위에 `add column` 으로 더한다. 0006 파일은 고치지 않는다.
   - `apps/web/server/purchases/purchase-store.ts`: `SettleFailure`·`NewPendingPurchase`·`MarkSettledResult`·`MarkSettleFailedResult`, `PurchaseRecord` 새 칸 넷, 인터페이스 메서드 셋, `GLOBAL_LAUNCH_PURCHASE_COLUMNS`.
   - 세 구현 `d1-purchase-store.ts`·`file-purchase-store.ts`·`memory-purchase-store.ts`: 새 메서드와 새 칸 읽기. D1 은 2절의 갱신 문장 한 번(`… and <결제 키 칸> = ? and settled = 0 and pay_channel = 'eximbay'`)과 갱신 행이 없을 때 같은 `id` 다시 읽어 이유 가르기. 파일 구현은 판정·쓰기를 `await` 없이 한 번에 하고 칸이 없는 옛 행에 같은 기본값을 쓴다. 메모리 구현에 `all()`(만든 순서).
   - `apps/web/server/purchases/count-by-channel.ts`: `countConfirmedByChannel` 의 2절 SQL 한 문장과 `amountMajor`(`formatMajorAmount` 는 TASK-3 의 `channel.ts` 다. 이 task 는 같은 결과를 내는 몸체를 `channel.ts` 에 먼저 채워도 되고 TASK-3 이 그 몸체를 그대로 쓴다).
