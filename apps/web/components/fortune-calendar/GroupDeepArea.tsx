@@ -14,6 +14,7 @@ import { useState, type JSX } from "react";
 import type { GroupAxisMember, GroupDeepBody } from "@/server/groups/group-deep-content";
 import type { GroupDeepView } from "@/server/groups/group-deep-view";
 
+import { GROUP_PAGE_MESSAGES_KO } from "./group-messages";
 import type { GroupPageMessages } from "./group-messages";
 import { GroupTipsArea } from "./GroupTipsArea";
 import type { PeriodDeepMessages } from "./messages";
@@ -26,8 +27,9 @@ export interface GroupDeepAreaProps {
   groupId: string;
   viewerResultId: string;
   view: GroupDeepView;
-  messages: GroupPageMessages;
-  deepMessages: PeriodDeepMessages;
+  /** 생략하면 한국어 상수를 쓴다. 서버 컴포넌트는 함수 칸이 있는 이 객체를 넘길 수 없어 생략한다. */
+  messages?: GroupPageMessages;
+  deepMessages: Omit<PeriodDeepMessages, "pastItem">;
   buyHref: string;
   showPaidNotice?: boolean;
 }
@@ -75,7 +77,8 @@ function AxisCards(props: { members: readonly GroupAxisMember[]; messages: Group
 }
 
 export function GroupDeepArea(props: GroupDeepAreaProps): JSX.Element {
-  const { view, messages, deepMessages } = props;
+  const { view, deepMessages } = props;
+  const messages = props.messages ?? GROUP_PAGE_MESSAGES_KO;
   const [opened, setOpened] = useState<{ year: number; body: GroupDeepBody } | null>(null);
 
   function handleOpened(response: OpenedGroupDeep) {

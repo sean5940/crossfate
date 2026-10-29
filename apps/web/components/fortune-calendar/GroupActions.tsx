@@ -12,6 +12,7 @@ import { useEffect, useRef, type JSX } from "react";
 
 import { useGroupAction, type GroupActionKind } from "./group-action-state";
 import { GroupConfirmDialog } from "./GroupConfirmDialog";
+import { GROUP_PAGE_MESSAGES_KO } from "./group-messages";
 import type { GroupPageMessages } from "./group-messages";
 import { fcKeyAttr } from "./ux-key";
 
@@ -20,14 +21,15 @@ export interface GroupActionsProps {
   isCreatorMember: boolean;
   isLastMember: boolean;
   viewerHasKeepablePurchase: boolean;
-  messages: GroupPageMessages;
+  /** 생략하면 한국어 상수를 쓴다. 서버 컴포넌트는 함수 칸이 있는 이 객체를 넘길 수 없어 생략한다. */
+  messages?: GroupPageMessages;
 }
 
 const BUTTON_CLASS =
   "flex h-14 w-full touch-manipulation items-center justify-center gap-2 rounded-full border border-[var(--color-line)] text-lg font-bold transition-transform active:scale-[0.98] disabled:opacity-50";
 
 export function GroupActions(props: GroupActionsProps): JSX.Element {
-  const { messages } = props;
+  const messages = props.messages ?? GROUP_PAGE_MESSAGES_KO;
   const router = useRouter();
   const { state, dispatch, start } = useGroupAction(["left", "deleted"]);
   const leaveRef = useRef<HTMLButtonElement>(null);
