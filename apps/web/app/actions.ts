@@ -17,7 +17,6 @@ import { isUnlocked, paymentAdapter, type PaymentCheckout } from "@/lib/purchase
 import { deleteReading, getMatch, getReading, saveMatch, saveReading } from "@/lib/store";
 import { unlockCore } from "@/lib/unlock";
 import { isPeriodProduct, periodConfirmRedirect } from "@/server/fortune-calendar/products";
-import { getSaleContext } from "@/server/global-launch/access-country-source";
 import type { StartCheckoutRejectCode } from "@/server/global-launch/start-checkout";
 import { decideUnlockCheckout } from "@/server/global-launch/unlock-checkout";
 import type { PortOneCheckoutParams } from "@/server/payment/checkout-params";
@@ -201,6 +200,8 @@ export async function unlockReport(
   if (result.checkout && product) {
     // 판매 제안이 정해진 두 언어 밖은 이 에픽 전 결제창 값 그대로다.
     if (!isLocaleEnabled(locale)) return { checkout: result.checkout };
+    // 접속 나라 읽기 모듈은 server-only 라 결제 폼 시험이 이 파일을 불러도 깨지지 않게 갈래 안에서 불러온다.
+    const { getSaleContext } = await import("@/server/global-launch/access-country-source");
     const decision = await decideUnlockCheckout(
       { checkout: result.checkout, product: product.id, subjectId: targetId, locale },
       await getSaleContext(locale),
