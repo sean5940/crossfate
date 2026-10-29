@@ -33,6 +33,7 @@ import { YearMatchLine } from "@/components/fortune-calendar/YearMatchLine";
 import { periodDeepMessagesKo, WEEK_AREA_MESSAGES_KO } from "@/components/fortune-calendar/messages";
 import { getMatchPaidItemsLabels, getOpenStepMessages } from "@/components/open-step/messages";
 import { getUnconfirmedMessages } from "@/components/global-launch/unconfirmed-messages";
+import { uxKeyGL } from "@/components/global-launch/ux-key";
 import type { AppLocale } from "@/i18n/config";
 import { ReportArea } from "@/components/open-step/ReportArea";
 import { Paywall } from "@/components/Paywall";
@@ -238,10 +239,12 @@ export default async function MatchPage({ params, searchParams }: Params) {
     return (
       <main className="mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20">
         {weekBlock}
-        {header}
-        <LockedMatchHero t={t} />
-        <PeopleStrip profile={profile} />
-        {yearMatchBlock}
+        <div data-ux-key={uxKeyGL("03", "free_match")}>
+          {header}
+          <LockedMatchHero t={t} />
+          <PeopleStrip profile={profile} />
+          {yearMatchBlock}
+        </div>
         {!omitPaidOffer && (
           <Paywall
             product={products(locale)["match-deep"]}
@@ -270,6 +273,7 @@ export default async function MatchPage({ params, searchParams }: Params) {
   return (
     <main className="mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20">
       {weekBlock}
+      <div data-ux-key={uxKeyGL("03", "free_match")}>
       {header}
 
       {/* 점수 숫자와 게이지는 궁합 유료 항목이라 무료 기간 기록만 그린다. 제목·등급·총평은 늘 보인다. */}
@@ -313,6 +317,7 @@ export default async function MatchPage({ params, searchParams }: Params) {
       )}
 
       {yearMatchBlock}
+      </div>
 
       {/* 열기 전·연 뒤 구매는 리포트를 ReportArea 로 그린다. 기존 MatchReportView 는 무료 기간 기록만 남는다. */}
       {/* 이름표는 열기 전에도 넘긴다. 방금 연 구매가 같은 화면에서 궁합 유료 항목을 그리려면 미리 받아야 한다. */}

@@ -33,6 +33,7 @@ import { GenderPick } from "@/components/GenderPick";
 import { shouldOmitPaidOffer } from "@/server/paid-sale/paid-sale-gate";
 import { getOpenStepMessages } from "@/components/open-step/messages";
 import { getUnconfirmedMessages } from "@/components/global-launch/unconfirmed-messages";
+import { uxKeyGL } from "@/components/global-launch/ux-key";
 import { ReportArea } from "@/components/open-step/ReportArea";
 import { Paywall } from "@/components/Paywall";
 import { BirthPlaceRow } from "@/components/place/BirthPlaceRow";
@@ -227,6 +228,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
         {t.title}
       </h1>
 
+      <div data-ux-key={uxKeyGL("02", "free_result")}>
       <ProfileHero
         profile={profile}
         lucky={lucky}
@@ -286,6 +288,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
       )}
 
       <LuckyPanel lucky={lucky} t={ui.fortune} />
+      </div>
 
       {/* 열기 전·연 뒤 구매는 리포트를 여기서 그린다. 그릴지는 getReportView 하나가 정하므로
           아래 결제 구획의 성별·열 해 흐름 조건과 묶지 않는다. */}
