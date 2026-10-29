@@ -4,6 +4,7 @@
  * 클라이언트 번들에 실리는 모듈이라 서버 전용 모듈의 타입은 `import type` 으로만 가져온다.
  */
 
+import { formatYearMonthDayKo } from "@/server/fortune-calendar/kst-period";
 import type { KeptReason } from "@/server/groups/group-store";
 
 /** UX-fortune-calendar-05. `linkLabel` 은 '<YYYY>년 <M>월 <D>일에 만든 그룹' 이다. */
@@ -24,19 +25,19 @@ export interface GroupAreaMessages {
 }
 
 export const GROUP_AREA_MESSAGES_KO: GroupAreaMessages = {
-  title: "",
-  linksHeading: "",
-  linkLabel: () => "",
-  roleCreator: "",
-  roleInvited: "",
-  intro: "",
-  createButton: "",
-  creating: "",
-  errorServer: "",
-  errorOffline: "",
-  created: "",
-  groupLinkLabel: "",
-  inviteLinkLabel: "",
+  title: "직장 동료와 궁합 보기",
+  linksHeading: "내가 든 그룹",
+  linkLabel: (createdAt) => `${formatYearMonthDayKo(createdAt)}에 만든 그룹`,
+  roleCreator: "내가 만든 그룹",
+  roleInvited: "초대받아 들어간 그룹",
+  intro: "그룹을 만들어 초대 링크를 보내면 동료가 자기 생년월일을 직접 넣고 들어와요. 나를 포함해 10명까지 함께할 수 있어요.",
+  createButton: "그룹 만들기",
+  creating: "만드는 중…",
+  errorServer: "그룹을 만들지 못했어요. 그룹 만들기를 다시 눌러 주세요.",
+  errorOffline: "인터넷에 연결되어 있지 않아 그룹을 만들지 못했어요. 연결을 확인하고 그룹 만들기를 다시 눌러 주세요.",
+  created: "그룹을 만들었어요. 초대 링크를 동료에게 보내 주세요.",
+  groupLinkLabel: "그룹 주소",
+  inviteLinkLabel: "초대 링크",
 };
 
 /** UX-fortune-calendar-06 */
@@ -54,16 +55,16 @@ export interface JoinMessages {
 }
 
 export const JOIN_MESSAGES_KO: JoinMessages = {
-  title: "",
-  groupExists: "",
-  deviceNotice: "",
-  birthLabel: "",
-  joinButton: "",
-  joining: "",
-  errorServer: "",
-  errorOffline: "",
-  full: "",
-  noGroup: "",
+  title: "직장 그룹 궁합 초대",
+  groupExists: "동료가 직장 그룹 궁합에 초대했어요. 내 생년월일을 넣고 들어오면 그룹 동료들과 나 사이의 궁합을 볼 수 있어요.",
+  deviceNotice: "이미 이 그룹에 들어왔다면 처음 들어온 기기에서 그룹을 열어 주세요. 여기서 다시 들어오면 새 동료로 한 번 더 들어가게 돼요.",
+  birthLabel: "생년월일",
+  joinButton: "그룹에 들어가기",
+  joining: "들어가는 중…",
+  errorServer: "그룹에 들어가지 못했어요. 넣은 내용은 그대로 있으니 그룹에 들어가기를 다시 눌러 주세요.",
+  errorOffline: "인터넷에 연결되어 있지 않아 그룹에 들어가지 못했어요. 연결을 확인하고 그룹에 들어가기를 다시 눌러 주세요.",
+  full: "이 그룹은 10명이 모두 들어와 더 들어갈 수 없어요.",
+  noGroup: "이 그룹은 없어요. 지워졌거나 주소가 맞지 않아요.",
 };
 
 export interface GroupPageMessages {
@@ -105,21 +106,21 @@ export interface GroupPageMessages {
 
 /**
  * UX-fortune-calendar-07. selfLabel 은 '나: 동료 <N>', overallScore 는 '종합 <점수>점', yearLine 은 '<YYYY>년: <문장>', axisLine 은 '<축 이름> · <점수>점' 이다.
- * 글자 칸은 UXDR-0007 2절 표대로 채웠다. 나가기·지우기 인수 시험이 맨 앞에서 이 칸을 정본과 견준다. 함수 칸은 아직 스텁이다.
+ * 글자 칸은 UXDR-0007 2절 표대로 채웠다. 나가기·지우기 인수 시험이 맨 앞에서 이 칸을 정본과 견준다. 함수 칸은 TASK-14 가 채웠다.
  */
 export const GROUP_PAGE_MESSAGES_KO: GroupPageMessages = {
   title: "우리 직장 그룹",
-  selfLabel: () => "",
+  selfLabel: (memberNo) => `나: 동료 ${memberNo}`,
   peersHeading: "내 기준 동료 궁합",
-  memberLabel: () => "",
-  overallScore: () => "",
-  yearLine: () => "",
+  memberLabel: (memberNo) => `동료 ${memberNo}`,
+  overallScore: (score) => `종합 ${score}점`,
+  yearLine: (year, line) => `${year}년: ${line}`,
   solo: "지금 그룹에 동료가 없어요. 아래 초대 링크를 보내 동료를 초대해 보세요.",
   inviteLinkLabel: "초대 링크",
   deepTitle: "내 기준 그룹 상세",
-  axisLine: () => "",
-  tipsTitle: () => "",
-  tipsIntro: () => "",
+  axisLine: (label, score) => `${label} · ${score}점`,
+  tipsTitle: (year) => `${year}년 같이 일하는 요령`,
+  tipsIntro: (year) => `${year}년 같이 일하는 요령은 새로 사면 열려요. 축별 점수와 풀이는 해가 바뀌어도 그대로예요.`,
   allLeft: "동료가 모두 떠나 보여 줄 궁합이 없어요. 새 동료가 들어오면 여기에 더해져요.",
   pastHeading: "지난해 같이 일하는 요령",
   leaveButton: "그룹에서 나가기",
@@ -155,10 +156,14 @@ export interface KeptPanelMessages {
 
 /** UX-fortune-calendar-09. groupLine 은 '<YYYY>년 <M>월 <D>일에 만든 그룹 · 지워진 그룹'(또는 '· 내가 나온 그룹') 이다. */
 export const KEPT_PANEL_MESSAGES_KO: KeptPanelMessages = {
-  title: () => "",
-  groupLine: () => "",
-  reasonNotice: () => "",
-  memberLabel: () => "",
-  axisLine: () => "",
-  allLeft: "",
+  title: (year) => `${year}년 내 기준 그룹 상세`,
+  groupLine: (createdAt, reason) =>
+    `${formatYearMonthDayKo(createdAt)}에 만든 그룹 · ${reason === "deleted" ? "지워진 그룹" : "내가 나온 그룹"}`,
+  reasonNotice: (reason) =>
+    reason === "deleted"
+      ? "그룹은 지워졌지만 산 그룹 상세는 지운 때의 동료로 여기서 계속 볼 수 있어요. 내 결과가 저장된 이 브라우저에만 보여요."
+      : "그룹에서 나왔지만 산 그룹 상세는 나온 때의 동료로 여기서 계속 볼 수 있어요. 내 결과가 저장된 이 브라우저에만 보여요.",
+  memberLabel: (memberNo) => `동료 ${memberNo}`,
+  axisLine: (label, score) => `${label} · ${score}점`,
+  allLeft: "동료가 모두 떠나 보여 줄 궁합이 없어요.",
 };
