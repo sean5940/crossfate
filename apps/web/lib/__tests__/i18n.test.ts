@@ -60,6 +60,9 @@ describe("언어 주소", () => {
     vi.stubEnv("ENABLED_LOCALES", "");
     expect(rewritten("/en/birth")).toBe(false);
     expect(rewritten("/birth")).toBe(true);
+    // 켬에서 한국어 링크가 붙이는 /ko 접두어를 다시 /ko/ko 로 돌리면 404 가 난다.
+    expect(rewritten("/ko/birth")).toBe(false);
+    expect(rewritten("/ko/system/saju")).toBe(false);
   });
 
   // OpenNext 는 목적지 매개변수를 한 칸짜리로만 받는다. 두 칸 이상인 주소도
