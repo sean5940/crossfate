@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 
 import { DEFAULT_LOCALE, findProduct, type Locale } from "@crossfate/narrate";
 
-import { isEnabledLocale } from "@/i18n/config";
+import { isEnabledLocale, isLocaleEnabled } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import { publicPath } from "@/i18n/public-path";
 import { addGenderReading, readPickRequest } from "@/lib/genderPick";
@@ -17,7 +17,10 @@ import { isUnlocked, paymentAdapter, type PaymentCheckout } from "@/lib/purchase
 import { deleteReading, getMatch, getReading, saveMatch, saveReading } from "@/lib/store";
 import { unlockCore } from "@/lib/unlock";
 import { isPeriodProduct, periodConfirmRedirect } from "@/server/fortune-calendar/products";
+import { getSaleContext } from "@/server/global-launch/access-country-source";
 import type { StartCheckoutRejectCode } from "@/server/global-launch/start-checkout";
+import { decideUnlockCheckout } from "@/server/global-launch/unlock-checkout";
+import type { PortOneCheckoutParams } from "@/server/payment/checkout-params";
 import { onResultDeleted } from "@/server/groups/on-result-deleted";
 import { paidCheckoutRejection } from "@/server/paid-sale/paid-sale-gate";
 import { systemClock } from "@/server/time";
@@ -27,7 +30,7 @@ export interface FormState {
   /** 입력 오류일 때 틀린 칸. 화면이 이 칸만 비운다. 입력값은 서버가 돌려주지 않는다. */
   errorField?: ErrorField;
   /** 있으면 브라우저가 이 값으로 결제창을 연다. */
-  checkout?: PaymentCheckout;
+  checkout?: PaymentCheckout | PortOneCheckoutParams;
   /** 결제 시작이 거절된 이유 코드. 없으면 기존 { error } 그대로다. */
   rejectCode?: StartCheckoutRejectCode;
   /** 있으면 브라우저가 이 주소로 옮겨 간다. 기간 상품 결제 확인이 산 기간의 상세 자리를 싣는다. */
@@ -177,6 +180,8 @@ export async function unlockReport(
     return { checkout: started.checkout };
   }
 
+  const product = findProduct(rawProductId, locale);
+  const targetId = String(formData.get("targetId") ?? "").trim();
   const result = await unlockCore(
     {
       now: () => new Date(),
@@ -186,14 +191,25 @@ export async function unlockReport(
       adapter: paymentAdapter,
     },
     {
-      product: findProduct(String(formData.get("productId") ?? ""), locale),
-      targetId: String(formData.get("targetId") ?? "").trim(),
+      product,
+      targetId,
       consent: formData.get("consent") === "on",
     },
   );
 
   if (!result.ok) return { error: getMessages(locale).ui.errors[result.error] };
-  if (result.checkout) return { checkout: result.checkout };
+  if (result.checkout && product) {
+    // 판매 제안이 정해진 두 언어 밖은 이 에픽 전 결제창 값 그대로다.
+    if (!isLocaleEnabled(locale)) return { checkout: result.checkout };
+    const decision = await decideUnlockCheckout(
+      { checkout: result.checkout, product: product.id, subjectId: targetId, locale },
+      await getSaleContext(locale),
+    );
+    if (decision.kind === "ready") return { checkout: decision.checkout };
+    const errors = getMessages(locale).ui.errors;
+    const unavailable = decision.code === "sale_unavailable" || decision.code === "channel_unavailable";
+    return { error: unavailable ? errors.payUnavailable : errors.payFailed, rejectCode: decision.code };
+  }
   revalidatePath("/");
   return {};
 }
