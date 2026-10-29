@@ -58,8 +58,17 @@ const PURCHASE_COLUMNS =
  * 기간 행을 만들 때 걸 충돌 대상이다. `migrations/0006` 의 `purchases_period_uq` 와 칸·순서·조건이 글자까지 같아야
  * 부분 색인을 충돌 대상으로 삼는다. 시험이 이관 파일과 글자를 견준다.
  */
-export const PERIOD_CONFLICT_CLAUSE =
-  "on conflict (product_id, target_id, coalesce(period_key, ''), coalesce(viewer_result_id, '')) where period_key is null or refunded_at is null do nothing";
+export const PERIOD_CONFLICT_CLAUSE = `${periodConflictTarget()} do nothing`;
+
+/**
+ * `purchases_period_uq` 를 충돌 대상으로 삼는 `on conflict (...) where ...` 앞부분이다.
+ * 0006 이 표 제약 `unique (product_id, target_id)` 를 없애 `on conflict(product_id, target_id)` 는 던진다.
+ * luck-deep·match-deep 행은 기간 칸 둘이 null 이라 색인의 `period_key is null` 조건에 걸려 같은 (상품, 대상)이 한 행이다.
+ * 그래서 결제 시작(`createPending`)도 이 충돌 대상으로 문장 하나에서 넣기와 덮어쓰기를 가른다.
+ */
+function periodConflictTarget(): string {
+  return "on conflict (product_id, target_id, coalesce(period_key, ''), coalesce(viewer_result_id, '')) where period_key is null or refunded_at is null";
+}
 
 /**
  * 기간 행 목록의 정렬이다. 기간 키 내림차순, 같은 기간은 `paid_at` 오름차순이다(`comparePeriodRows` 와 같다).
@@ -197,9 +206,10 @@ export function createD1PurchaseStore(db: D1Database): PurchaseStore {
     createPending: async (input, now) => {
       // 같은 (상품, 대상)의 결제 확인 전 행은 새 행을 만들지 않고 덮어쓴다. 결제 창을 닫고 다시 누르는 흐름이다.
       // 이미 결제가 확인된 행이면 where 절에 걸려 행이 나오지 않으므로 던진다.
+      // 넣기와 덮어쓰기가 문장 하나라 동시에 온 두 요청도 행 하나로 모인다.
       const row = await db
         .prepare(
-          `insert into purchases (id, product_id, target_id, settled, paid_at, amount, payment_id, currency, pay_channel) values (?1, ?2, ?3, 0, ?4, ?5, ?6, ?7, ?8) on conflict(product_id, target_id) do update set paid_at = excluded.paid_at, amount = excluded.amount, payment_id = excluded.payment_id, currency = excluded.currency, pay_channel = excluded.pay_channel, settle_failure = null, settle_checked_at = null where purchases.settled = 0 returning ${PURCHASE_COLUMNS}`,
+          `insert into purchases (id, product_id, target_id, settled, paid_at, amount, payment_id, currency, pay_channel) values (?1, ?2, ?3, 0, ?4, ?5, ?6, ?7, ?8) ${periodConflictTarget()} do update set paid_at = excluded.paid_at, amount = excluded.amount, payment_id = excluded.payment_id, currency = excluded.currency, pay_channel = excluded.pay_channel, settle_failure = null, settle_checked_at = null where purchases.settled = 0 returning ${PURCHASE_COLUMNS}`,
         )
         .bind(
           crypto.randomUUID(),

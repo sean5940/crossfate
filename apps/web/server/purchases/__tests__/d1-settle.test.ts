@@ -48,6 +48,46 @@ const seed: SeedStore = (records) => storeWith(records);
 
 registerSettleCases("D1 저장소", seed);
 
+// 0006 이 표 제약 unique(product_id, target_id) 를 부분 유일 색인으로 바꿨다. 충돌 대상이 그 색인과 맞지 않으면 문장이 던진다.
+describe("D1 저장소의 createPending 충돌 대상", () => {
+  const STARTED_AT = new Date("2026-11-03T00:00:00.000Z");
+  const pending = (paymentKey: string) =>
+    ({ product: "luck-deep", subjectId: "r-1", paymentKey, payChannel: "eximbay", currency: "USD", amount: 199 }) as const;
+
+  it("같은 대상에 결제 시작 두 번이 동시에 와도 구매 행은 하나만 남고 두 호출이 같은 id 를 돌려준다", async () => {
+    const db = numberedD1();
+    const store = createD1PurchaseStore(db);
+
+    const [first, second] = await Promise.all([
+      store.createPending(pending("pay-a"), STARTED_AT),
+      store.createPending(pending("pay-b"), STARTED_AT),
+    ]);
+    const rows = await db
+      .prepare("select id, payment_id from purchases where product_id = 'luck-deep' and target_id = 'r-1'")
+      .run<{ id: string; payment_id: string }>();
+
+    expect(rows.results).toEqual([{ id: first.id, payment_id: "pay-b" }]);
+    expect(second.id).toBe(first.id);
+  });
+
+  it("같은 대상의 기간 상품 행이 있어도 결제 시작은 그 행과 부딪히지 않고 따로 한 행을 만든다", async () => {
+    const db = numberedD1();
+    const store = createD1PurchaseStore(db);
+    await store.createPendingPeriodPurchase({
+      product: "week-deep",
+      subjectId: "r-1",
+      periodKey: "2026-W45",
+      viewerResultId: null,
+      amount: 2900,
+      startedAt: STARTED_AT,
+    });
+
+    const created = await store.createPending(pending("pay-a"), STARTED_AT);
+
+    expect(await store.findBySubject("luck-deep", "r-1")).toMatchObject({ id: created.id, payChannel: "eximbay", currency: "USD" });
+  });
+});
+
 describe("D1 저장소의 markSettled 갱신 조건", () => {
   const PAID_AT = new Date("2026-11-03T01:00:00.000Z");
 
