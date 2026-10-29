@@ -155,8 +155,12 @@ export const SPEC_EN = {
 export interface HeadOptions extends CounterHelpers {
   /** `GL_KEY_PAIRS` 전부가 `uxKeyGL` 결과와 같은지 견준다. */
   keys?: boolean;
-  /** `SPEC_EN` 과 ADR 영어 상수가 글자 그대로 같은지 견준다. */
-  specEn?: boolean;
+  /**
+   * `SPEC_EN` 과 ADR 영어 상수가 글자 그대로 같은지 견준다.
+   * `'unconfirmed'` 면 결제 미확인 문구 상수(`UNCONFIRMED_MESSAGES_EN`·`UNCONFIRMED_MESSAGES_KO`)만 견준다.
+   * 그 파일의 TC 가 기대값으로 쓰는 상수만 보게 해 다른 task 가 채울 상수에 TC 가 묶이지 않게 한다.
+   */
+  specEn?: boolean | "unconfirmed";
 }
 
 /** 파일 머리 단언이다. `isLocaleEnabled` 를 넘기면 'en' 이 켜졌는지 단언한다. 이 에픽 파일은 모두 넘긴다. */
@@ -165,7 +169,15 @@ export function expectHeads(options: HeadOptions): void {
   const { keys, specEn, ...helpers } = options;
   assertCounterHeads(helpers);
   if (keys) expectKeysMatch();
-  if (specEn) expectSpecEnMatches();
+  if (specEn === "unconfirmed") expectUnconfirmedSpecMatches();
+  else if (specEn) expectSpecEnMatches();
+}
+
+function expectUnconfirmedSpecMatches(): void {
+  expect(UNCONFIRMED_MESSAGES_EN.notice, "UNCONFIRMED_MESSAGES_EN.notice").toBe(SPEC_EN.unconfirmed.notice);
+  expect(UNCONFIRMED_MESSAGES_EN.contactLabel, "UNCONFIRMED_MESSAGES_EN.contactLabel").toContain(SPEC_EN.unconfirmed.contactLabelEn);
+  expect(UNCONFIRMED_MESSAGES_KO.notice, "UNCONFIRMED_MESSAGES_KO.notice").toBe(SPEC_EN.unconfirmed.noticeKo);
+  expect(UNCONFIRMED_MESSAGES_KO.contactLabel, "UNCONFIRMED_MESSAGES_KO.contactLabel").toContain(SPEC_EN.unconfirmed.contactLabelKo);
 }
 
 function expectKeysMatch(): void {
