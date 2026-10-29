@@ -99,12 +99,12 @@ batch 순서는 의존 순서입니다(1·2 → 3 → 4 → 5 → 6·7 → 8). �
 
 | 호출 자리 | 감싸는 함수 | 요청 처리 안인가 | 비고 |
 |---|---|---|---|
-| `apps/web/server/global-launch/start-checkout.ts` | `startCheckout`(async, `deps` 기본값 해소 줄) | 예. `sell` 판정 뒤에만 호출합니다. 빌드·정적 생성이 부르지 않습니다 | 서버 액션 `unlockReport` → `decideUnlockCheckout` 경유 |
-| `apps/web/server/global-launch/unlock-checkout.ts` | `decideUnlockCheckout`(async) | 직접 호출 없음. 엑심베이·판매 불가 갈래에서 `startCheckout` 에 넘길 뿐입니다 | 구현 뒤에도 호출 줄이 없으면 표에서 뺍니다 |
-| `apps/web/server/payment/portone-config.ts` | 정의 | 해당 없음(정의) | 모듈 최상위에서 호출하지 않습니다 |
-| 인수·단위 테스트들 | 시험 본문 | 해당 없음 | `getPortOneConfig({…})` 에 env 를 넘기는 시험 호출 |
+| `apps/web/server/global-launch/start-checkout.ts` 42행 | `startCheckout`(async, `deps` 기본값 해소 줄) | 예. 판매 제안이 `sell` 일 때만 호출합니다(판매 불가는 41행 앞에서 반환). 빌드·정적 생성이 부르지 않습니다 | 서버 액션 `unlockReport` → `decideUnlockCheckout` 경유 |
+| `apps/web/server/global-launch/unlock-checkout.ts` | `decideUnlockCheckout`(async) | 호출 줄 없음. 엑심베이·판매 불가 갈래에서 `startCheckout` 에 넘길 뿐입니다 | 구현 뒤 호출 줄이 없어 표에서 뺍니다 |
+| `apps/web/server/payment/portone-config.ts` 14행 | 정의 | 해당 없음(정의) | 모듈 최상위에서 호출하지 않습니다 |
+| `apps/web/server/payment/__tests__/portone-config.test.ts`, 인수 `start-checkout.test.ts` | 시험 본문 | 해당 없음 | `getPortOneConfig({…})` 에 env 를 넘기는 시험 호출 |
 
-문서를 쓴 시점에 정의 외 실제 호출은 하나도 없습니다(스텁 상태). 구현 뒤 `rg -n "getPortOneConfig\(" apps/web` 결과로 표를 다시 채웁니다.
+구현 뒤 `apps/web` 의 `getPortOneConfig(` 실제 호출은 `start-checkout.ts` 한 곳뿐입니다(정의와 시험 제외).
 
 ## 4. 검증 매핑
 
@@ -142,10 +142,10 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 비어 있으면 `_N/A_` 
 | 2 | V1 단위 충족 · unit apps/web/server/payment/__tests__/portone-config.test.ts. V2 의 getPortOneConfig 는 함수 안에서만 읽음(모듈 최상위 호출 없음), build green | skip: getPortOneConfig 는 이 batch 가 처음 몸체를 채워 caller 0. readBoundEnv 는 신규 export, readPaymentConfig 반환은 그대로(기존 paymentConfig 시험 통과) | 안 돌림(래퍼만 허용). 스텁(빈 키 반환)에서는 throw 단언과 키 값 단언이 실패한다고 코드로 확인 | 테스트: apps/web/server/payment/__tests__/portone-config.test.ts ← V1 — 케이스 9개 / 경계값 0·단위 변환 0·판정 순서 2·null 빈값 7·화면 동작 0<br>테스트 이름: 제목 9개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 9개 = 케이스 9개, 모두 V·결함 종류 대응<br>모킹: readBoundEnv ← V1(바인딩 우선 판정의 유일한 관측점, 1개)<br>주석 문체: 직역·의인화·자리 0건 |
 | 3 | V1 단위 충족 · unit apps/web/server/global-launch/__tests__/sale-offer.test.ts (갈래 5 × 언어 2 × 상품 2, 스위치 꺼짐, 가격 줄 네 갈래, 쉼표) | skip: 다섯 함수 모두 호출하는 곳이 아직 없는 스텁이었음(access-country-source.ts 의 saleContextFor 한 곳은 시그니처 불변) | 안 돌림(래퍼만 허용). 스텁(KRW 0·null·빈 문자열)에서는 USD 199·가격 줄·쉼표 단언이 모두 실패한다고 코드로 확인 | 테스트: apps/web/server/global-launch/__tests__/sale-offer.test.ts ← V1 — 케이스 28개(it.each 전개) / 경계값 4·단위 변환 4·판정 순서 14·null 빈값 6·화면 동작 0<br>테스트 이름: 제목 11개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 11개 = 케이스 11개(표 전개 제외), 모두 V·결함 종류 대응<br>주석 문체: 직역·의인화·자리 0건 |
 | 4 | V1 단위 충족 · unit apps/web/server/payment/__tests__/checkout-params.test.ts. 국내 칸은 CheckoutForm.tsx 143~153행 값과 대조 | skip: buildCheckoutParams 는 호출하는 곳이 아직 없는 스텁. PortOneCheckoutParams.customData 필수화의 소비자는 checkout-start-outcome.ts 하나(타입 합집합이라 컴파일 green) | 안 돌림(래퍼만 허용). 스텁(빈 문자열 반환)에서는 모든 칸 단언이 실패한다고 코드로 확인 | 테스트: apps/web/server/payment/__tests__/checkout-params.test.ts ← V1 — 케이스 4개 / 경계값 0·단위 변환 1·판정 순서 1·null 빈값 2·화면 동작 0<br>테스트 이름: 제목 3개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 3개 = 케이스 4개(엑심베이 언어 둘 전개 포함), 모두 V·결함 종류 대응<br>주석 문체: 직역·의인화·자리 0건 |
-| 5 | | | | |
-| 6 | | | | |
-| 7 | | | | |
-| 8 | | | | |
+| 5 | V1 integration 부분 충족 · TC-011·020·033 의 5건 중 4건 통과. 1건(033 의 리듀서 줄)은 checkoutPayReducer(TASK-10) 의존이라 실패. V1 unit 충족 · start-checkout.test.ts. V2 getPortOneConfig 호출은 start-checkout.ts 한 곳의 sell 판정 뒤이고 build green. V3 unit 충족 · `paymentId 를 뺀 국내 checkout 이 globalLaunch:false 결과와 같다`. 기존 lib/__tests__ 는 고침 없이 래퍼 green | skip: graphify-out/graph.json 없음. startCheckout 은 export 시그니처 불변(스텁 몸체만 채움). caller 는 sale-screens.tsx·인수 테스트·unlock-checkout.ts | 안 돌림(래퍼만 허용). 스텁(늘 store_failed)에서는 sale_unavailable·channel_unavailable·ready 단언이 실패한다. `판매 불가 요청은 …` 시험은 vi.fn 스파이 호출 수 0 을 보고 store 시험은 vi.spyOn(createPending) 호출 수를 본다고 코드로 확인 | 테스트: apps/web/server/global-launch/__tests__/start-checkout.test.ts ← V1·V2·V3 — 케이스 9개 / 경계값 0·단위 변환 0·판정 순서 6·null 빈값 3·화면 동작 0<br>테스트 이름: 제목 9개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 9개 = 케이스 9개, 모두 V·결함 종류 대응<br>모킹: getPortOneConfig 스파이 ← V2, getPurchaseStore 스파이 ← V2 (호출 시점의 유일한 관측점 2개)<br>주석 문체: 직역·의인화·자리 0건 |
+| 6 | V1 integration 의존 · start-outcome 인수 TC-048 줄은 TASK-10 몫. unit 충족 · checkout-start-outcome.test.ts | skip: 두 함수 모두 호출하는 곳이 인수 테스트뿐인 스텁이었음 | 안 돌림(래퍼만 허용). 스텁(늘 unknown)에서는 ready 단언과 code 전달 단언이 실패한다고 코드로 확인 | 테스트: apps/web/components/global-launch/__tests__/checkout-start-outcome.test.ts ← V1 — 케이스 7개 / 경계값 0·단위 변환 0·판정 순서 1·null 빈값 4·화면 동작 2<br>테스트 이름: 제목 7개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 7개 = 케이스 7개, 모두 V·결함 종류 대응<br>주석 문체: 직역·의인화·자리 0건 |
+| 7 | V2 호출 자리 표 반영(위 3절). V3 기존 unlock·unlockGate 시험은 고침 없이 래퍼 green. unit 충족 · unlock-checkout.test.ts | graphify skip: graph.json 없음. FormState.checkout 은 합집합으로만 넓혀 기존 접근을 유지. 읽는 곳은 CheckoutForm·checkout-start-outcome·시험으로 Read 확인 | 안 돌림(래퍼만 허용). 국내 갈래를 늘 startCheckout 으로 보내면 국내 시험의 createPending 0회 단언과 paymentId pay-core 단언이 실패한다고 코드로 확인 | 테스트: apps/web/server/global-launch/__tests__/unlock-checkout.test.ts ← V1·V3 — 케이스 5개 / 경계값 0·단위 변환 0·판정 순서 5·null 빈값 0·화면 동작 0<br>테스트 이름: 제목 5개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 5개 = 케이스 5개, 모두 V·결함 종류 대응<br>모킹: purchase-store 모듈 대체 1개(startCheckout 이 끌어오는 DB 연결을 막으며 판정과 무관)<br>주석 문체: 직역·의인화·자리 0건 |
+| 8 | V1 integration 부분 충족 · afterEach 머리 단언(payButtonCount 2·0, hangulCount 1·1·0)이 통과해 TC-011·020·033 중 4건 green | skip: 시험 도움 모듈 몸체만 채움(export 시그니처 불변) | 안 돌림. 스텁(0 반환)에서는 머리 단언이 실패한다는 것이 문서 판정 5 의 전제 | 테스트: 미작성 — 시험 도움 모듈 몸체이고 인수 테스트 afterEach 의 expectHeads 가 단언한다<br>주석 문체: 직역·의인화·자리 0건 |
 
 ## N. Notes
 
