@@ -9,6 +9,7 @@
 
 import "server-only";
 
+import type { AppLocale } from "@/i18n/config";
 import type { PremiumProduct } from "@/server/purchases/purchase-store";
 
 import { getMatchPaidItemsSource } from "./match-paid-items-source";
@@ -32,27 +33,39 @@ export class ReportUnavailableError extends Error {
   }
 }
 
-async function readReport(product: PremiumProduct, subjectId: string): Promise<ReportContent> {
-  const report = await getReportContentSource().report(product, subjectId);
+async function readReport(product: PremiumProduct, subjectId: string, locale?: AppLocale): Promise<ReportContent> {
+  const report = await getReportContentSource().report(product, subjectId, locale);
   if (report === null) throw new ReportUnavailableError(product, subjectId);
   return report;
 }
 
-export async function loadReportOutline(product: PremiumProduct, subjectId: string): Promise<{ title: string; toc: string[] }> {
-  const report = await readReport(product, subjectId);
+export async function loadReportOutline(
+  product: PremiumProduct,
+  subjectId: string,
+  locale?: AppLocale,
+): Promise<{ title: string; toc: string[] }> {
+  const report = await readReport(product, subjectId, locale);
   return { title: report.title, toc: report.sections.map((section) => section.title) };
 }
 
-export async function loadReportSectionTitles(product: PremiumProduct, subjectId: string): Promise<string[]> {
-  return (await loadReportOutline(product, subjectId)).toc;
+export async function loadReportSectionTitles(
+  product: PremiumProduct,
+  subjectId: string,
+  locale?: AppLocale,
+): Promise<string[]> {
+  return (await loadReportOutline(product, subjectId, locale)).toc;
 }
 
-export async function loadReportSections(product: PremiumProduct, subjectId: string): Promise<ReportSection[]> {
-  const report = await readReport(product, subjectId);
+export async function loadReportSections(
+  product: PremiumProduct,
+  subjectId: string,
+  locale?: AppLocale,
+): Promise<ReportSection[]> {
+  const report = await readReport(product, subjectId, locale);
   return report.sections.map(({ title, body }) => ({ title, body }));
 }
 
 /** 궁합 한 건의 유료 항목(점수·카드·조언)을 돌려준다. 그 궁합이 없거나 결과 하나라도 없으면 null 이다. */
-export async function loadMatchPaidItems(subjectId: string): Promise<MatchPaidItems | null> {
-  return getMatchPaidItemsSource().items(subjectId);
+export async function loadMatchPaidItems(subjectId: string, locale?: AppLocale): Promise<MatchPaidItems | null> {
+  return getMatchPaidItemsSource().items(subjectId, locale);
 }

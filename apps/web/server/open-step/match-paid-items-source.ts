@@ -15,6 +15,7 @@ import { matchRead } from "@crossfate/match";
 import { buildMatchProfile, buildProfile, fallbackNames } from "@crossfate/narrate";
 
 import { DEFAULT_LOCALE } from "@/i18n/config";
+import type { AppLocale } from "@/i18n/config";
 import { getMatch, getReading } from "@/lib/store";
 
 export interface MatchCard {
@@ -30,7 +31,7 @@ export interface MatchPaidItems {
 
 export interface MatchPaidItemsSource {
   /** 그 궁합의 유료 항목을 돌려준다. 궁합이 없으면 null 이다. */
-  items(subjectId: string): Promise<MatchPaidItems | null>;
+  items(subjectId: string, locale?: AppLocale): Promise<MatchPaidItems | null>;
 }
 
 /** `toMatchPaidItems` 가 읽는 프로필 부분이다. narrate 의 `MatchProfile` 을 그대로 넘길 수 있다. */
