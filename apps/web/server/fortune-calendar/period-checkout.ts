@@ -135,17 +135,17 @@ export interface StartPeriodCheckoutDeps {
  * 상품·대상이 비면 badProduct, 확인 칸 미체크면 needConsent, 대상이 저장소에 없으면 badProduct 이고 시작을 부르지 않는다.
  */
 export async function startPeriodCheckout(
-  input: { productId: string; targetId: string; locale: string; consent: boolean },
+  input: { productId: string; targetId: string; locale: string; consent: boolean; cookieHeader?: string | null },
   deps?: StartPeriodCheckoutDeps,
 ): Promise<StartPeriodCheckoutResult> {
-  const { productId, targetId, locale, consent } = input;
+  const { productId, targetId, locale, consent, cookieHeader = null } = input;
   if (!isPeriodProduct(productId) || targetId === "") return { ok: false, error: "badProduct" };
   if (!consent) return { ok: false, error: "needConsent" };
   const { targetExists, start } = deps ?? { targetExists: defaultTargetExists, start: startPeriodPurchase };
   if (!(await targetExists(productId, targetId))) return { ok: false, error: "badProduct" };
 
-  // 쿠키 헤더는 group-deep 소유 판정이 쓰기 전까지 미사용이다.
-  const started: StartPeriodPurchaseResult = await start({ product: productId, subjectId: targetId, locale }, null);
+  // 쿠키 헤더는 group-deep 이 보는 멤버를 정할 때 쓴다. week-deep·year-deep 은 읽지 않는다.
+  const started: StartPeriodPurchaseResult = await start({ product: productId, subjectId: targetId, locale }, cookieHeader);
   if (started.status === "started") return { ok: true, checkout: started.checkout };
   return { ok: false, error: started.code === "store_failed" ? "payUnavailable" : "badProduct" };
 }

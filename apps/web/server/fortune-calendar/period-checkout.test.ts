@@ -300,6 +300,14 @@ describe("기간 상품 결제 시작", () => {
     expect(start).toHaveBeenCalledWith({ product: productId, subjectId: "s-1", locale: "ko" }, null);
   });
 
+  it.each(["week-deep", "year-deep", "group-deep"])("%s 시작에 받은 쿠키 헤더를 그대로 넘긴다", async (productId) => {
+    const { deps, start } = startDeps({});
+
+    await startPeriodCheckout({ ...START_INPUT, productId, cookieHeader: "owner=r-b" }, deps);
+
+    expect(start).toHaveBeenCalledWith({ product: productId, subjectId: "s-1", locale: "ko" }, "owner=r-b");
+  });
+
   it("확인 칸을 체크하지 않았으면 대상 조회와 시작 없이 needConsent 이다", async () => {
     const { deps, start } = startDeps({});
     const targetExists = vi.fn(deps.targetExists);

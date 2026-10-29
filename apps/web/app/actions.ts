@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { DEFAULT_LOCALE, findProduct, type Locale } from "@crossfate/narrate";
@@ -160,6 +161,8 @@ export async function unlockReport(
       targetId: String(formData.get("targetId") ?? "").trim(),
       locale,
       consent: formData.get("consent") === "on",
+      // 쿠키는 group-deep 만 쓴다. week-deep·year-deep 은 헤더를 읽지 않는다.
+      cookieHeader: rawProductId === "group-deep" ? (await headers()).get("cookie") : null,
     });
     if (!started.ok) return { error: getMessages(locale).ui.errors[started.error] };
     return { checkout: started.checkout };
@@ -209,8 +212,6 @@ export async function confirmPayment(input: {
     if (confirmed.status === "confirmed") {
       revalidatePath("/");
       // 결제 화면은 궁합·결과 페이지와 떨어진 주소라 다시 그려도 폼이 남는다. 모바일 복귀 route 와 같은 함수로 주소를 받는다.
-      // group-deep 의 복귀 주소는 그룹 판정이 필요해 TASK-16 이 붙인다.
-      if (input.productId === "group-deep") return {};
       const redirectTo = await periodConfirmRedirect({
         purchase: confirmed.purchase,
         locale,

@@ -1,20 +1,23 @@
 /**
- * 그룹 페이지 판정의 스텁이다 (ADR-0007 6절 `group-view.ts`). TASK-5 가 채운다. 스텁은 `no_group` 을 돌려준다.
+ * 그룹 페이지 판정이다 (ADR-0007 6절 `group-view.ts`).
  *
  * Source 배치 확인(impl 문서 N절 행 10·11): 한국어 주소는 접두어 없이도 `/ko/…` 와 같은 페이지에 닿는다 (`apps/web/i18n/config.ts:14,24-36,57-61`).
  * 소유 쿠키는 결과마다 `own_<결과 id>` 하나다 (`apps/web/lib/ownership.ts:18-66`).
  */
 
-import { kstYear } from "@/server/fortune-calendar/kst-period";
+import { isYearKey, kstYear } from "@/server/fortune-calendar/kst-period";
 import { getOwnershipReader } from "@/server/fortune-calendar/ownership";
 import type { OwnershipReader } from "@/server/fortune-calendar/ownership";
+import { listBoughtPastPeriods } from "@/server/fortune-calendar/period-deep-view";
 import { getPersonSource } from "@/server/fortune-calendar/person-source";
 import type { FortunePerson, PersonSource, SubAxisValues } from "@/server/fortune-calendar/person-source";
+import { parsePaidMarker } from "@/server/fortune-calendar/products";
 import type { PaidMarker } from "@/server/fortune-calendar/products";
 import { workYearLine } from "@/server/fortune-calendar/year-content";
 import { getPurchaseStore } from "@/server/purchases/purchase-store";
 import type { PurchaseStore } from "@/server/purchases/purchase-store";
 
+import { getGroupDeepView, getGroupTipsView } from "./group-deep-view";
 import type { GroupDeepView, GroupTipsView } from "./group-deep-view";
 import { invitePath } from "./group-actions";
 import { getGroupStore } from "./group-store";
@@ -58,7 +61,8 @@ export interface GroupViewDeps {
 /**
  * 그룹 행이 없거나 결과 있는 멤버가 0명이면 `no_group` 이다. `isLastMember` 는 peers 가 빈 member 다.
  * 결과가 지워졌는데 정리가 빠진 멤버(사람이나 소축 값을 못 읽는 멤버)는 없는 사람으로 센다. 저장소에는 쓰지 않는다.
- * 쿠키의 결과가 멤버가 아니면 `join` 이다. 쿠키의 결과가 멤버이나 값만 못 읽으면 동료 카드 없는 `member` 다. 그룹 상세 칸(deep·pastYears·selected·paid)은 TASK-16 이 채운다.
+ * 쿠키의 결과가 멤버가 아니면 `join` 이다. 쿠키의 결과가 멤버이나 값만 못 읽으면 동료 카드 없는 `member` 다. 멤버 화면의 그룹 상세 칸은 보는 멤버 기준이다. deep 은 지금 해 자리이고 pastYears 는 이 멤버가 산 지난해(최근부터)다.
+ * selected 는 `?year=` 가 pastYears 에 있을 때만 받고 paid 는 `?paid=group:YYYY` 의 그 해 자리가 산 상태일 때만 살린다.
  */
 export async function getGroupView(
   input: { groupId: string; locale: string; now: Date; selectedYear?: string; paid?: string },
@@ -124,19 +128,66 @@ export async function getGroupView(
     (purchase) => purchase.viewerResultId === self.member.resultId && purchase.refundedAt === null,
   );
 
+  const viewerResultId = self.member.resultId;
+  const peerCount = peers.length;
+  const deepDeps = { purchases, groups, persons };
+  const deep = await getGroupDeepView({ groupId, viewerResultId, now: input.now, peerCount }, deepDeps);
+  const pastYears = (
+    await listBoughtPastPeriods({ product: "group-deep", subjectId: groupId, viewerResultId, now: input.now }, { store: purchases })
+  ).map(Number);
+
+  const picked = input.selectedYear;
+  const selectedYear = picked !== undefined && isYearKey(picked) && pastYears.includes(Number(picked)) ? Number(picked) : null;
+  const selectedView =
+    selectedYear === null
+      ? null
+      : await getGroupTipsView(
+          { groupId, viewerResultId, year: selectedYear, peerCount, axesOpen: deep?.kind === "axes_open" },
+          deepDeps,
+        );
+  const selected = selectedYear === null || selectedView === null ? null : { year: selectedYear, view: selectedView };
+  // all_left 는 어느 해든 산 구매가 있다는 뜻이라 지금 해를 샀는지는 구매 기록에서 따로 본다.
+  const currentBought =
+    deep?.kind === "all_left"
+      ? (await purchases.listPeriodPurchases({ product: "group-deep", subjectId: groupId, viewerResultId })).some(
+          (row) => row.periodKey === String(year) && row.paymentConfirmedAt !== null && row.refundedAt === null,
+        )
+      : currentYearBought(deep);
+
   return {
     kind: "member",
     groupId,
-    selfResultId: self.member.resultId,
+    selfResultId: viewerResultId,
     selfMemberNo: self.member.memberNo,
-    isCreatorMember: group.creatorResultId === self.member.resultId,
-    isLastMember: peers.length === 0,
+    isCreatorMember: group.creatorResultId === viewerResultId,
+    isLastMember: peerCount === 0,
     viewerHasKeepablePurchase: keepable,
     invitePath: invitePath(input.locale, groupId),
     peers,
-    deep: null,
-    pastYears: [],
-    selected: null,
-    paid: null,
+    deep,
+    pastYears,
+    selected,
+    paid: paidOf(parsePaidMarker(input.paid), year, currentBought, selected),
   };
+}
+
+/** 지금 해의 상세 자리가 산 상태인가. 사지 않았으면 표지를 살리지 않는다. `all_left` 는 부르는 쪽이 구매 기록으로 따로 본다. */
+function currentYearBought(deep: GroupDeepView | null): boolean {
+  if (deep === null) return false;
+  if (deep.kind === "axes_open") return deep.current.kind !== "not_bought";
+  return deep.kind === "pre_open";
+}
+
+/** 그룹 표지이고 그 해의 자리가 산 상태일 때만 표지를 돌려준다. `kept:` 표지와 꼴이 틀린 값은 버린다. */
+function paidOf(
+  marker: PaidMarker | null,
+  currentYear: number,
+  currentBought: boolean,
+  selected: { year: number; view: GroupTipsView | { kind: "all_left" } } | null,
+): PaidMarker | null {
+  if (marker === null || marker.kind !== "group") return null;
+  const hit =
+    (marker.year === currentYear && currentBought) ||
+    (selected !== null && selected.year === marker.year && selected.view.kind !== "not_bought");
+  return hit ? marker : null;
 }
