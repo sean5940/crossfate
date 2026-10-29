@@ -14,6 +14,7 @@ import { targetExists } from "@/lib/payment/confirm";
 import { isUnlocked, paymentAdapter, type PaymentCheckout } from "@/lib/purchase";
 import { deleteReading, getMatch, getReading, saveMatch, saveReading } from "@/lib/store";
 import { unlockCore } from "@/lib/unlock";
+import type { StartCheckoutRejectCode } from "@/server/global-launch/start-checkout";
 
 export interface FormState {
   error?: string;
@@ -21,6 +22,8 @@ export interface FormState {
   errorField?: ErrorField;
   /** 있으면 브라우저가 이 값으로 결제창을 연다. */
   checkout?: PaymentCheckout;
+  /** 결제 시작이 거절된 이유 코드. 없으면 기존 { error } 그대로다. */
+  rejectCode?: StartCheckoutRejectCode;
 }
 
 /** 폼이 보낸 언어. 없거나 켜지 않은 언어면 기본 언어로 본다. */

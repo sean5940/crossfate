@@ -374,9 +374,9 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 | 1 | V2 일부 충족(i18n 심볼 14개 export, 값은 ADR 6절과 대조: ENTRY_REDIRECT_HEADERS·COMMON_ENGLISH_LEGAL_EDITION·PRIVACY_SLUG) · static 게이트 래퍼 green(install·test·typecheck·lint·build). V2 전수 표는 batch 12 | skip: worktree 에서 MCP 차단, qmd 로 소비처 확인. config.ts 는 선언만 더했고 기존 export 변경 없음 | 해당 없음(새 테스트 없는 스텁 task) | 새 테스트 없음(스텁 task. TC 는 TASK-0b)<br>주석 문체: 직역·의인화·자리 0건 |
 | 2 | V2 일부 충족(channel.ts 5개, purchase-store.ts 타입 넷·GLOBAL_LAUNCH_PURCHASE_COLUMNS, 새 메서드 셋, MemoryPurchaseStore.all) · static 게이트 래퍼 green, 기존 server/purchases 시험 수정 0건 통과 | skip: worktree 에서 MCP 차단, qmd 로 소비처 확인. PurchaseRecord 새 칸은 선택 칸이라 호환, PurchaseStore 구현은 d1·file·memory 셋 모두 새 메서드 더함 | 해당 없음(새 테스트 없는 스텁 task) | 새 테스트 없음(스텁 task. TC 는 TASK-0b)<br>주석 문체: 직역·의인화·자리 0건 |
 | 3 | V2 일부 충족(sale-region 8개, access-country 5개, sale-offer 8개, access-country-source 2개 export. USD_PRICE_MINOR·헤더 상수 둘 ADR 값 대조) · static 게이트 래퍼 green | skip: worktree 에서 MCP 차단, qmd 로 소비처 확인. 새 파일만이라 기존 caller 없음 | 해당 없음(새 테스트 없는 스텁 task) | 새 테스트 없음(스텁 task. TC 는 TASK-0b)<br>주석 문체: 직역·의인화·자리 0건 |
-| 4 | | | | |
-| 5 | | | | |
-| 6 | | | | |
+| 4 | V2 일부 충족(portone-config 4개·checkout-params 2개·payment-lookup 3개·settle-eximbay 5개·start-checkout 4개 export. TEST_PORTONE_CONFIG 둘은 ADR-0013 6절 값 대조) · static 게이트 래퍼 green(batch 4~6 합산 1회). getPortOneConfig 는 모듈 최상위에서 부르지 않음 | skip: worktree 에서 MCP 차단. 새 파일만이라 기존 caller 없음 | 해당 없음(새 테스트 없는 스텁 task) | 새 테스트 없음(스텁 task. TC 는 TASK-0b)<br>주석 문체: 직역·의인화·자리 0건 |
+| 5 | V2 일부 충족(formatRefundAmount·ChannelCount·countConfirmedByChannel·eximbayPendingRecord·createFakePaymentLookup export, 환불 세 곳 currency? 선택 칸) · static 게이트 래퍼 green, 기존 server/refund 시험 수정 0건 통과 | skip: worktree 에서 MCP 차단. RefundDecision·PaymentCanceller·RefundRunResult 는 선택 칸 추가라 기존 caller 호환(소비처 확인은 qmd 대신 typecheck 통과로 갈음) | 해당 없음(새 테스트 없는 스텁 task) | 새 테스트 없음(스텁 task. TC 는 TASK-0b)<br>주석 문체: 직역·의인화·자리 0건 |
+| 6 | V2 일부 충족(checkout-start-outcome 3개·ux-key 3개·sale-messages 4개·checkout-payment-messages 3개 export, FormState.rejectCode? 선택 칸. actions.ts export 증가 0) · static 게이트 래퍼 green | skip: worktree 에서 MCP 차단. FormState 는 선택 칸 추가라 기존 { error } 호환, typecheck·build 통과 | 해당 없음(새 테스트 없는 스텁 task) | 새 테스트 없음(스텁 task. TC 는 TASK-0b)<br>주석 문체: 직역·의인화·자리 0건 |
 | 7 | | | | |
 | 8 | | | | |
 | 9 | | | | |
