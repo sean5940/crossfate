@@ -13,7 +13,7 @@ import { useState, type FormEvent, type JSX } from "react";
 import { NOTICE_BOX_CLASS } from "@/components/open-step/notice-style";
 
 import { useGroupAction } from "./group-action-state";
-import type { JoinMessages } from "./group-messages";
+import { JOIN_VISIBILITY_NOTICE_KO, type JoinMessages } from "./group-messages";
 import { NoGroupNotice } from "./NoGroupNotice";
 import { fcKeyAttr } from "./ux-key";
 
@@ -21,6 +21,8 @@ export interface JoinFormProps {
   groupId: string;
   locale: string;
   messages: JoinMessages;
+  /** `groupExists` 뒤에 붙는 공개 범위 안내다. 그룹은 한국어 전용이라 기본값은 `JOIN_VISIBILITY_NOTICE_KO` 다. */
+  visibilityNotice?: string;
   /** 기본값은 '/api/groups/<groupId>/join' 이다. */
   endpoint?: string;
 }
@@ -60,6 +62,9 @@ export function JoinForm(props: JoinFormProps): JSX.Element {
       </h1>
       <p className="mt-4 text-[15px] leading-relaxed break-keep" {...fcKeyAttr("06", "group_exists_notice")}>
         {messages.groupExists}
+      </p>
+      <p className="mt-2 text-[14px] leading-relaxed break-keep text-[var(--color-muted)]" {...fcKeyAttr("06", "visibility_notice")}>
+        {props.visibilityNotice ?? JOIN_VISIBILITY_NOTICE_KO}
       </p>
       {state.phase === "full" ? (
         <p className={`mt-6 ${NOTICE_BOX_CLASS}`} {...fcKeyAttr("06", "full_notice")}>
