@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { createMemoryPurchaseStore } from "@/server/purchases/memory-purchase-store";
+import { eximbayPendingRecord } from "@/server/purchases/__tests__/eximbay-fixtures";
+import { purchaseRecord } from "@/server/purchases/__tests__/support/store-fixtures";
+import type { PurchaseStore } from "@/server/purchases/purchase-store";
+
 import { d1Store } from "../db/d1";
 import type { PaymentConfig } from "../payment/config";
 import { encodeConsentCustomData } from "../payment/consent";
@@ -83,6 +88,7 @@ async function run(over: {
   rawBody?: string;
   headers?: Awaited<ReturnType<typeof signedHeaders>>;
   nowSeconds?: number;
+  purchaseStore?: PurchaseStore;
 }) {
   const rawBody = over.rawBody ?? BODY;
   return processWebhook({
@@ -93,6 +99,7 @@ async function run(over: {
     store: over.store ?? fakeStore().store,
     priceOf: () => 1000,
     fetchImpl: over.fetchImpl ?? fakeFetch(200, paidBody()),
+    purchaseStore: over.purchaseStore,
   });
 }
 
@@ -358,5 +365,78 @@ describe("취소 웹훅 처리", () => {
     expect(status).toBe(400);
     expect(fetchImpl).not.toHaveBeenCalled();
     expect(store.markPurchaseRefunded).not.toHaveBeenCalled();
+  });
+});
+
+describe("웹훅의 엑심베이 결제 확인", () => {
+  const eximbayPaid = (total: number, currency = "USD") =>
+    paidBody({ amount: { total, paid: total, cancelled: 0 }, currency, customData: "" });
+
+  function eximbaySetup() {
+    const purchaseStore = createMemoryPurchaseStore([
+      eximbayPendingRecord({ id: "p1", product: "luck-deep", subjectId: "abc", paymentKey: "pay-1" }),
+    ]);
+    return { purchaseStore, legacy: fakeStore() };
+  }
+
+  it("엑심베이 구매에 99 USD 결제가 알려지면 결제 확인하지 않고 amount_mismatch 를 남기며 200 을 낸다", async () => {
+    const { purchaseStore, legacy } = eximbaySetup();
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    const status = await run({ fetchImpl: fakeFetch(200, eximbayPaid(99)), store: legacy.store, purchaseStore });
+
+    expect(status).toBe(200);
+    const row = await purchaseStore.findById("p1");
+    expect(row?.paymentConfirmedAt).toBeNull();
+    expect(row?.settleFailure).toBe("amount_mismatch");
+    expect(legacy.store.recordPurchase).not.toHaveBeenCalled();
+    error.mockRestore();
+  });
+
+  it("엑심베이 구매에 통화가 KRW 인 결제가 알려지면 currency_mismatch 를 남기고 결제 확인하지 않는다", async () => {
+    const { purchaseStore, legacy } = eximbaySetup();
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    await run({ fetchImpl: fakeFetch(200, eximbayPaid(199, "KRW")), store: legacy.store, purchaseStore });
+
+    const row = await purchaseStore.findById("p1");
+    expect(row?.paymentConfirmedAt).toBeNull();
+    expect(row?.settleFailure).toBe("currency_mismatch");
+    error.mockRestore();
+  });
+
+  it("엑심베이 구매에 199 USD 결제가 알려지면 결제 확인하고 국내 기록 길은 타지 않는다", async () => {
+    const { purchaseStore, legacy } = eximbaySetup();
+
+    const status = await run({ fetchImpl: fakeFetch(200, eximbayPaid(199)), store: legacy.store, purchaseStore });
+
+    expect(status).toBe(200);
+    const row = await purchaseStore.findById("p1");
+    expect(row?.paymentConfirmedAt).toEqual(new Date(NOW * 1000));
+    expect(row?.settleFailure).toBeNull();
+    expect(legacy.store.recordPurchase).not.toHaveBeenCalled();
+  });
+
+  it("국내 구매는 purchaseStore 를 넘겨도 이 에픽 전과 같은 기록 결과를 낸다", async () => {
+    const purchaseStore = createMemoryPurchaseStore([
+      purchaseRecord({ id: "d1", subjectId: "abc", paymentKey: "pay-1" }),
+    ]);
+    const withStore = fakeStore();
+    const without = fakeStore();
+
+    expect(await run({ store: withStore.store, purchaseStore })).toBe(200);
+    expect(await run({ store: without.store })).toBe(200);
+
+    expect(withStore.rows).toEqual([{ paymentId: "pay-1", settled: true }]);
+    expect(withStore.rows).toEqual(without.rows);
+  });
+
+  it("결제 키로 찾은 구매가 없으면 국내 길로 간다", async () => {
+    const purchaseStore = createMemoryPurchaseStore([]);
+    const legacy = fakeStore();
+
+    expect(await run({ store: legacy.store, purchaseStore })).toBe(200);
+
+    expect(legacy.rows).toEqual([{ paymentId: "pay-1", settled: true }]);
   });
 });
