@@ -19,6 +19,15 @@
  *
  * 2. 환경 값. `beforeEach(() => stubGlobalLaunchEnv())`, `afterEach(restoreEnv)` 짝으로 쓴다.
  *    `vi.stubEnv` 로 바꾼 값은 `vi.unstubAllEnvs()` 가 시험 전 값으로 되돌린다.
+ *    vitest 는 `beforeAll` 을 `beforeEach` 보다 먼저 돌린다. `beforeAll` 의 셈 도우미 머리 단언(preflight.ts)도
+ *    켠 스위치를 봐야 하므로 그 안에서 먼저 한 번 켠다. `afterEach(restoreEnv)` 가 되돌려도 다음 시험의 `beforeEach` 가 다시 켠다.
+ *
+ *   beforeAll(() => {
+ *     stubGlobalLaunchEnv();
+ *     assertCounterHeads({ payButtonCount, hangulCount, isLocaleEnabled });
+ *   });
+ *   beforeEach(() => stubGlobalLaunchEnv());
+ *   afterEach(restoreEnv);
  */
 
 import { vi } from "vitest";

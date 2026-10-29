@@ -5,6 +5,7 @@
  * 여기서 더하는 것은 둘이다.
  * - `uxKeySet(root)`: 루트와 자손의 `data-ux-key` 값 집합. 같은 Key 가 여럿이어도 한 번만 든다.
  * - `withHtml(html, read)`: HTML 을 읽어 `read(document)` 를 부르고 창을 닫은 뒤 그 값을 돌려준다. `read` 가 던져도 창을 닫는다.
+ *   창을 닫은 뒤에 돌려주므로 `read` 는 문자열·숫자·집합 같은 값을 뽑아 돌려준다. 요소를 돌려받아 나중에 읽지 않는다.
  */
 
 import { parseHtml } from "../../open-to-unlock/support/dom-reading";

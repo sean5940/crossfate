@@ -13,7 +13,10 @@
  *   import { payButtonCount } from "@/components/global-launch/__tests__/sale-screens";
  *   import { hangulCount } from "@/components/global-launch/__tests__/locale-screens";
  *   import { isLocaleEnabled } from "@/i18n/config";
- *   beforeAll(() => assertCounterHeads({ payButtonCount, hangulCount, isLocaleEnabled }));
+ *   beforeAll(() => {
+ *     stubGlobalLaunchEnv(); // switch.ts. beforeEach 보다 먼저 돌아서 여기서 먼저 켠다
+ *     assertCounterHeads({ payButtonCount, hangulCount, isLocaleEnabled });
+ *   });
  */
 
 import { JSDOM } from "jsdom";

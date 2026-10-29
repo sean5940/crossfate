@@ -12,6 +12,7 @@
  *
  * 이관 파일이 아직 없으면(스텁 단계) `applyGlobalLaunchMigration` 은 아무것도 하지 않고 `{ file: null }` 로 끝난다.
  * 그러면 칸 단언이 예외가 아니라 assertion 으로 실패한다.
+ * 이 에픽 이관은 테스트 계획대로 파일 하나라고 본다. 구현이 이관을 두 번호로 나누면 이 도우미를 함께 고친다.
  *
  * `numberedD1` 은 open-to-unlock `sqlite.ts` 의 `createRecordingD1` 과 같은 방법으로 `?NNN` 을 익명 `?` 로 푼다.
  * 그 도우미는 새 DB 를 직접 만들어서 이미 행을 넣은 DB 를 감쌀 수 없어 여기 따로 둔다. 한계도 같다.
