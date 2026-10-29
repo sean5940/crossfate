@@ -45,7 +45,7 @@ describe("결제 확인 칸 체크 시각 기록", () => {
   });
 
   // 시험이 이 도우미로 두 표 모양을 견주려면 행에서 달라지는 것이 새 칸 셋뿐이어야 한다.
-  // 모든 이관을 적용한 표에는 뒤 이관(0006)의 칸도 있어 5번까지 적용한 표와 견준다.
+  // 모든 이관을 적용한 표에는 뒤 이관(0006·0007)의 칸도 있어 5번까지 적용한 표와 견준다.
   it.each(PRODUCTS)("%s 결제에서 두 DB 의 구매 행은 0005 이관이 더하는 칸 셋만 이름이 다르다", async (product) => {
     const input = { product, subjectId: "subject-1", checkedAt: CHECKED_AT };
     const upTo4 = await payWithConsentChecked(sqliteD1UpTo(4), input);

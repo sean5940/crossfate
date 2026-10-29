@@ -161,7 +161,7 @@ function toRecord(row: StoredPurchase | null): PurchaseRecord | null {
     refundedAt: readStoredTime(row.refundedAt),
     refundInquiryAt: readStoredTime(row.refundInquiryAt),
     refundClaimedAt: readStoredTime(row.refundClaimedAt),
-    // 칸이 없는 옛 행은 국내 원화 결제다. D1 의 0006 이관 기본값과 같다.
+    // 칸이 없는 옛 행은 국내 원화 결제다. D1 의 0007 이관 기본값과 같다.
     currency: row.currency ?? "KRW",
     payChannel: row.payChannel ?? "domestic",
     settleFailure: row.settleFailure ?? null,

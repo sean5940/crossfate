@@ -14,7 +14,7 @@ const purchaseColumns = async (db: D1Database) => (await tableColumns(db)).purch
 describe("이관 번호를 지정하는 시험 DB", () => {
   // 상수가 0005 이관의 실제 칸과 어긋나면 이 비교가 깨진다.
   // 0005 가 아직 운영에 닿지 않았을 때의 표 모양을 시험에서 만들려고 4번까지만 적용한 DB 와 견준다.
-  // 모두 적용한 DB 에는 뒤 이관(0006)의 칸도 있어 5번까지 적용한 DB 와 견준다.
+  // 모두 적용한 DB 에는 뒤 이관(0006·0007)의 칸도 있어 5번까지 적용한 DB 와 견준다.
   it("0004 까지만 적용한 DB 와 0005 까지 적용한 DB 의 구매 표를 견주면 0005 가 더하는 칸 셋만 차이로 나온다", async () => {
     const upTo4 = await purchaseColumns(sqliteD1UpTo(4));
     const upTo5 = await purchaseColumns(sqliteD1UpTo(5));

@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
 
 import type { D1Database } from "@/lib/db/d1";
-import { sqliteD1, sqliteD1UpTo, tableColumns } from "@/lib/__tests__/sqliteD1";
+import { sqliteD1UpTo, tableColumns } from "@/lib/__tests__/sqliteD1";
 import { FORTUNE_CALENDAR_PURCHASE_COLUMNS, PURCHASES_PERIOD_UNIQUE_INDEX } from "@/server/purchases/purchase-store";
 
 // 구매 저장소 모듈이 끌어오는 D1 바인딩 모듈은 `@opennextjs/cloudflare` 를 불러온다.
@@ -88,7 +88,8 @@ const foldSpaces = (sql: string | null) => (sql ?? "").replace(/\s+/g, " ").trim
 describe("purchases 다시 만들기: 표 모양", () => {
   it("0005 까지 적용한 DB 와 0006 까지 적용한 DB 의 구매 표 칸을 견주면 period_key 와 viewer_result_id 만 더 생긴다", async () => {
     const before = await columnInfo(sqliteD1UpTo(5));
-    const after = await columnInfo(sqliteD1());
+    // 뒤 이관(0007)이 칸을 더해도 0006 이 더한 칸만 보도록 6번까지 적용한 DB 와 견준다.
+    const after = await columnInfo(sqliteD1UpTo(6));
 
     const added = after.filter((column) => !before.some((old) => old.name === column.name));
     expect(added.map((column) => column.name)).toEqual([...FORTUNE_CALENDAR_PURCHASE_COLUMNS]);
@@ -97,7 +98,7 @@ describe("purchases 다시 만들기: 표 모양", () => {
 
   it("0005 까지 적용한 DB 와 0006 까지 적용한 DB 의 구매 표 색인을 견주면 새 둘이 생기고 표 제약의 자동 색인만 사라진다", async () => {
     const before = await indexes(sqliteD1UpTo(5));
-    const after = await indexes(sqliteD1());
+    const after = await indexes(sqliteD1UpTo(6));
 
     const names = (list: typeof before) => list.map((index) => index.name);
     expect(names(after).filter((name) => !names(before).includes(name))).toEqual([
@@ -115,11 +116,11 @@ describe("purchases 다시 만들기: 표 모양", () => {
       (await db.prepare(`select name from sqlite_master where type = 'trigger' order by name`).run<{ name: string }>())
         .results;
 
-    expect([await triggers(sqliteD1UpTo(5)), await triggers(sqliteD1())]).toEqual([[], []]);
+    expect([await triggers(sqliteD1UpTo(5)), await triggers(sqliteD1UpTo(6))]).toEqual([[], []]);
   });
 
   it("0006 까지 적용한 DB 의 새 표 일곱은 ADR 6절과 같은 칸 이름을 같은 순서로 가진다", async () => {
-    const columns = await tableColumns(sqliteD1());
+    const columns = await tableColumns(sqliteD1UpTo(6));
 
     const created = Object.fromEntries(
       Object.entries(columns).filter(([table]) => !["purchases", "readings", "matches"].includes(table)),
