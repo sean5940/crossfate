@@ -139,9 +139,8 @@ export async function entryResponseForTest(input: EntryRequestInput): Promise<Re
 }
 
 export function hangulCount(text: string, exclude?: readonly string[]): number {
-  void text;
-  void exclude;
-  return 0;
+  const remaining = (exclude ?? []).reduce((rest, phrase) => (phrase ? rest.split(phrase).join("") : rest), text);
+  return remaining.match(/[ᄀ-ᇿ㄰-㆏가-힯]/g)?.length ?? 0;
 }
 
 export function visibleText(root: ParentNode): string {
