@@ -15,4 +15,4 @@ export function legalHref(locale: AppLocale, slug: string): string {
 }
 
 // 값은 lib/legal.ts 의 LEGAL_SLUGS 에서 옮겼다.
-export const PRIVACY_SLUG ="privacy";
+export const PRIVACY_SLUG = "privacy";
