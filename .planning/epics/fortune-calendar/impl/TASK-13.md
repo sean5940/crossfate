@@ -151,7 +151,7 @@ batch 6 (`group-delete-batch.test.ts`)
 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
-| 1 | | | | |
+| 1 | V3(batch 1 행): 굳히기가 환불 구매 건너뜀·결제 확인 전 구매 굳힘·기존 판 재굳힘 없음·같은 구매 id 한 번만, leaveGroup 마지막 멤버 groupDeleted true, deleteGroup 만든 사람 아님·나간 만든 사람 forbidden, groupHttpStatus 표 모두 단위 테스트로 충족. 게이트 green(5/5) | skip: worktree 에서 graphify 막힘(지시). group-actions 공개 시그니처 불변, 호출처는 route 스텁의 import type 뿐 | 환불 건너뛰기 조건을 지우자 "환불된 구매는 건너뛰고 결제 확인 전 구매는 굳힌다" 가 빨강(expected [p-paid, p-pending, p-refunded] to deeply equal [p-paid, p-pending]), 원복 후 초록 | 테스트: `apps/web/server/groups/__tests__/group-actions-leave.test.ts`. 테스트 이름: describe freezeGroupDeepPanels(환불된 구매는 건너뛰고 결제 확인 전 구매는 굳힌다 / 이미 판이 있는 구매는 다시 굳히지 않는다 / 같은 구매 id 가 두 번 나와도 한 번만 굳힌다 / 기간 키가 해 꼴이 아닌 구매는 굳히지 않는다 / 그룹이 없으면 빈 배열이다), leaveGroup(멤버가 나가면 left 이고 그룹은 남는다 / 마지막 멤버가 나가면 groupDeleted 가 참이다 / 없는 그룹은 no_group 이고 멤버 아닌 쿠키는 forbidden 이다 / 나가는 멤버의 구매를 판으로 남긴다 / 저장소가 던지면 store_failed 로 바꾼다), deleteGroup(4건), groupHttpStatus(결과별 상태 코드 표를 따른다). 케이스 판단: 판정 순서·null 빈값·경계(해 꼴 아닌 키, 그룹 없음)를 새로 씀. 주석 문체: 한국어 평서문. 모킹: deep-content 만 vi.mock(본문 조립은 TASK-9 몫) |
 | 2 | | | | |
 | 3 | | | | |
 | 4 | | | | |
