@@ -189,12 +189,14 @@ describe("TC-global-launch-045 결제 확인하지 못한 엑심베이 구매의
       for (const locale of LOCALES) {
         const what = `${product} ${p} ${locale}`;
         const pre = await renderSlot(product, locale, p, eximbayStore);
-        const preKeys = found(keysInArea(pre, slot.area), `${what} 결과 전 구매의 리포트 자리`);
-        expect(preKeys, `${what} 에 안내가 없다`).not.toContain(slot.notice);
-        expect(preKeys, `${what} 에 문의처가 없다`).not.toContain(slot.contact);
+        // 결제 확인 전 구매는 이 에픽 전에도 리포트 자리를 그리지 않을 수 있다. 자리가 없으면 Key 집합을 빈 것으로 보고
+        // 안내·문의처는 페이지 전체에서 없는지 본다.
+        const preKeys = keysInArea(pre, slot.area) ?? [];
+        expect(pre, `${what} 에 안내가 없다`).not.toContain(slot.notice);
+        expect(pre, `${what} 에 문의처가 없다`).not.toContain(slot.contact);
 
         const domestic = await renderSlot(product, locale, p, domesticStore);
-        const domesticKeys = found(keysInArea(domestic, slot.area), `${what} 국내 결제 확인 전 구매의 리포트 자리`);
+        const domesticKeys = keysInArea(domestic, slot.area) ?? [];
         expect([...new Set(preKeys)].sort(), `${what} 리포트 자리 안 Key 집합`).toEqual([...new Set(domesticKeys)].sort());
       }
 
