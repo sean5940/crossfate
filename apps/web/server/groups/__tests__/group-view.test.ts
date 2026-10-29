@@ -1,7 +1,10 @@
 // @vitest-environment node
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
+
+const loadGroupDeepBody = vi.hoisted(() => vi.fn());
+vi.mock("@/server/fortune-calendar/deep-content", () => ({ loadGroupDeepBody }));
 
 import type { OwnershipReader } from "@/server/fortune-calendar/ownership";
 import type { FortunePerson, PersonSource, SubAxisValues } from "@/server/fortune-calendar/person-source";
@@ -47,17 +50,23 @@ async function groupOfThree() {
   return groups;
 }
 
-function purchaseOf(id: string, viewerResultId: string, refundedAt: Date | null): PurchaseRecord {
+function purchaseOf(
+  id: string,
+  viewerResultId: string,
+  refundedAt: Date | null,
+  periodKey = "2026",
+  openedAt: Date | null = null,
+): PurchaseRecord {
   return {
     id,
     product: "group-deep",
     subjectId: "g1",
-    periodKey: "2026",
+    periodKey,
     viewerResultId,
     amount: 1900,
     paymentKey: `pk-${id}`,
     paymentConfirmedAt: CREATED,
-    openedAt: null,
+    openedAt,
     refundedAt,
     refundClaimedAt: null,
     refundInquiryAt: null,
@@ -73,9 +82,11 @@ async function view(options: {
   groups?: ReturnType<typeof createMemoryGroupStore>;
   now?: Date;
   locale?: string;
+  selectedYear?: string;
+  paid?: string;
 }) {
   return getGroupView(
-    { groupId: "g1", locale: options.locale ?? "ko", now: options.now ?? NOW },
+    { groupId: "g1", locale: options.locale ?? "ko", now: options.now ?? NOW, selectedYear: options.selectedYear, paid: options.paid },
     options.owned === null ? null : "cookie",
     {
       groups: options.groups ?? (await groupOfThree()),
@@ -208,6 +219,80 @@ describe("getGroupView 남길 구매 여부", () => {
     const result = await view({ owned: ["r2"], purchases: [purchaseOf("p1", "r3", null)] });
 
     expect(result).toMatchObject({ viewerHasKeepablePurchase: false });
+  });
+});
+
+describe("getGroupView 지난해 목록과 고른 해", () => {
+  beforeEach(() => {
+    loadGroupDeepBody.mockReset();
+    loadGroupDeepBody.mockResolvedValue({ year: 2025, members: [{ memberNo: 1, axes: [], workTip: "요령-1" }] });
+  });
+
+  const OPENED = new Date("2026-04-01T00:00:00.000Z");
+
+  it("지난해 목록은 보는 멤버가 산 지난해만 최근부터 나오고 지금 해·환불·다른 멤버 구매는 빠진다", async () => {
+    const result = await view({
+      owned: ["r2"],
+      purchases: [
+        purchaseOf("p1", "r2", null, "2024"),
+        purchaseOf("p2", "r2", null, "2025"),
+        purchaseOf("p3", "r2", null, "2026"),
+        purchaseOf("p4", "r2", CREATED, "2023"),
+        purchaseOf("p5", "r3", null, "2022"),
+      ],
+    });
+
+    expect(result.kind === "member" && result.pastYears).toEqual([2025, 2024]);
+  });
+
+  it("?year 가 산 지난해이면 그 해의 요령 부분을 고른 해로 낸다", async () => {
+    const result = await view({
+      owned: ["r2"],
+      purchases: [purchaseOf("p1", "r2", null, "2025", OPENED)],
+      selectedYear: "2025",
+    });
+
+    expect(result.kind === "member" && result.selected).toMatchObject({ year: 2025, view: { kind: "opened", year: 2025 } });
+  });
+
+  it("?year 가 목록 밖의 해·지금 해·꼴이 틀린 값이면 고른 해가 없다", async () => {
+    const purchases = [purchaseOf("p1", "r2", null, "2025", OPENED), purchaseOf("p2", "r2", null, "2026")];
+    const outside = await view({ owned: ["r2"], purchases, selectedYear: "2024" });
+    const current = await view({ owned: ["r2"], purchases, selectedYear: "2026" });
+    const malformed = await view({ owned: ["r2"], purchases, selectedYear: "20x5" });
+
+    expect([outside, current, malformed].map((result) => result.kind === "member" && result.selected)).toEqual([null, null, null]);
+  });
+});
+
+describe("getGroupView 결제 복귀 표지", () => {
+  it("그룹 표지의 해를 산 상태이면 표지를 살린다", async () => {
+    const result = await view({ owned: ["r2"], purchases: [purchaseOf("p1", "r2", null, "2026")], paid: "group:2026" });
+
+    expect(result).toMatchObject({ paid: { kind: "group", year: 2026 } });
+  });
+
+  it("그룹 표지의 해를 사지 않았으면 표지를 버린다", async () => {
+    const result = await view({ owned: ["r2"], purchases: [purchaseOf("p1", "r2", null, "2026")], paid: "group:2027" });
+
+    expect(result).toMatchObject({ paid: null });
+  });
+
+  it("지난해 표지는 그 해를 고른 상태에서만 살아난다", async () => {
+    const purchases = [purchaseOf("p1", "r2", null, "2025")];
+    const picked = await view({ owned: ["r2"], purchases, paid: "group:2025", selectedYear: "2025" });
+    const notPicked = await view({ owned: ["r2"], purchases, paid: "group:2025" });
+
+    expect(picked).toMatchObject({ paid: { kind: "group", year: 2025 } });
+    expect(notPicked).toMatchObject({ paid: null });
+  });
+
+  it("남긴 구매 표지와 꼴이 틀린 표지는 그룹 페이지에서 버린다", async () => {
+    const purchases = [purchaseOf("p1", "r2", null, "2026")];
+    const kept = await view({ owned: ["r2"], purchases, paid: "kept:g1:2026" });
+    const malformed = await view({ owned: ["r2"], purchases, paid: "group:abc" });
+
+    expect([kept, malformed]).toMatchObject([{ paid: null }, { paid: null }]);
   });
 });
 
