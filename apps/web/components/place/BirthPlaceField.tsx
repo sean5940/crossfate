@@ -37,7 +37,7 @@ function useCountryNames(locale: Locale, selected: string) {
   }, [locale, mounted, selected]);
 }
 
-export function BirthPlaceField({ defaultCountry }: { defaultCountry: string }) {
+export function BirthPlaceField({ defaultCountry, uxKey }: { defaultCountry: string; uxKey?: string }) {
   const { locale, t: messages } = useI18n();
   const t = messages.birthForm;
   const [country, setCountry] = useState(defaultCountry);
@@ -88,7 +88,7 @@ export function BirthPlaceField({ defaultCountry }: { defaultCountry: string }) 
   const loading = list.status === "loading";
 
   return (
-    <div>
+    <div data-ux-key={uxKey}>
       <span className="block text-[13px] font-semibold text-[var(--color-text)]">{t.place}</span>
       <div className="mt-2 grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-2">
         <select
