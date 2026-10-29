@@ -138,10 +138,10 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 비어 있으면 `_N/A_` 
 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
-| 1 | | | | |
-| 2 | | | | |
-| 3 | | | | |
-| 4 | | | | |
+| 1 | V1 단위 충족 · unit apps/web/server/payment/__tests__/channel-amount.test.ts (게이트 래퍼 green) | skip: toPortOneAmount·fromPortOneAmount 는 호출하는 곳이 아직 없는 스텁이었고 caller 는 batch 4 의 checkout-params.ts 하나 | 안 돌림(래퍼만 허용). 스텁 몸체(0 반환)에서 USD 199 → 199 단언과 RangeError 단언이 실패한다고 코드로 확인 | 테스트: apps/web/server/payment/__tests__/channel-amount.test.ts ← V1 — 케이스 5개 / 경계값 2·단위 변환 3·판정 순서 0·null 빈값 0·화면 동작 0<br>테스트 이름: 제목 5개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 5개 = 케이스 5개, 모두 V·결함 종류 대응<br>주석 문체: 직역·의인화·자리 0건 |
+| 2 | V1 단위 충족 · unit apps/web/server/payment/__tests__/portone-config.test.ts. V2 의 getPortOneConfig 는 함수 안에서만 읽음(모듈 최상위 호출 없음), build green | skip: getPortOneConfig 는 이 batch 가 처음 몸체를 채워 caller 0. readBoundEnv 는 신규 export, readPaymentConfig 반환은 그대로(기존 paymentConfig 시험 통과) | 안 돌림(래퍼만 허용). 스텁(빈 키 반환)에서는 throw 단언과 키 값 단언이 실패한다고 코드로 확인 | 테스트: apps/web/server/payment/__tests__/portone-config.test.ts ← V1 — 케이스 9개 / 경계값 0·단위 변환 0·판정 순서 2·null 빈값 7·화면 동작 0<br>테스트 이름: 제목 9개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 9개 = 케이스 9개, 모두 V·결함 종류 대응<br>모킹: readBoundEnv ← V1(바인딩 우선 판정의 유일한 관측점, 1개)<br>주석 문체: 직역·의인화·자리 0건 |
+| 3 | V1 단위 충족 · unit apps/web/server/global-launch/__tests__/sale-offer.test.ts (갈래 5 × 언어 2 × 상품 2, 스위치 꺼짐, 가격 줄 네 갈래, 쉼표) | skip: 다섯 함수 모두 호출하는 곳이 아직 없는 스텁이었음(access-country-source.ts 의 saleContextFor 한 곳은 시그니처 불변) | 안 돌림(래퍼만 허용). 스텁(KRW 0·null·빈 문자열)에서는 USD 199·가격 줄·쉼표 단언이 모두 실패한다고 코드로 확인 | 테스트: apps/web/server/global-launch/__tests__/sale-offer.test.ts ← V1 — 케이스 28개(it.each 전개) / 경계값 4·단위 변환 4·판정 순서 14·null 빈값 6·화면 동작 0<br>테스트 이름: 제목 11개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 11개 = 케이스 11개(표 전개 제외), 모두 V·결함 종류 대응<br>주석 문체: 직역·의인화·자리 0건 |
+| 4 | V1 단위 충족 · unit apps/web/server/payment/__tests__/checkout-params.test.ts. 국내 칸은 CheckoutForm.tsx 143~153행 값과 대조 | skip: buildCheckoutParams 는 호출하는 곳이 아직 없는 스텁. PortOneCheckoutParams.customData 필수화의 소비자는 checkout-start-outcome.ts 하나(타입 합집합이라 컴파일 green) | 안 돌림(래퍼만 허용). 스텁(빈 문자열 반환)에서는 모든 칸 단언이 실패한다고 코드로 확인 | 테스트: apps/web/server/payment/__tests__/checkout-params.test.ts ← V1 — 케이스 4개 / 경계값 0·단위 변환 1·판정 순서 1·null 빈값 2·화면 동작 0<br>테스트 이름: 제목 3개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 3개 = 케이스 4개(엑심베이 언어 둘 전개 포함), 모두 V·결함 종류 대응<br>주석 문체: 직역·의인화·자리 0건 |
 | 5 | | | | |
 | 6 | | | | |
 | 7 | | | | |
