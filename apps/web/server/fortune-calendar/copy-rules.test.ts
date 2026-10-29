@@ -92,7 +92,7 @@ describe("문장 사전의 문구 규약", () => {
   });
 
   it("로또 영역에서 피하기로 한 표현이 이번 주 사전에 들어 있지 않다", () => {
-    expect(LOTTO_BANNED_PHRASES_KO).toHaveLength(6);
+    expect(LOTTO_BANNED_PHRASES_KO).toHaveLength(17);
     expect(hitsOf(WEEKLY_TEXTS, LOTTO_BANNED_PHRASES_KO)).toEqual([]);
   });
 
