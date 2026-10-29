@@ -141,7 +141,7 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
-| 1 | | | | |
+| 1 | V2 충족(서버 판정분) · unit apps/web/server/groups/__tests__/kept-view.test.ts 9건 통과. V3·V4 의 서버 판정(구매 조건·동료 거르기·all_left)도 같은 unit 이 받음. 인수 065·066·077 은 페이지 렌더 단언(09.kept_area)이 batch 3 전이라 실패(서버 함수 단언까지 못 닿음) — 화면 쪽 satisfied 는 batch 3 후 확인. V6 static · gate_verify.sh GATE_VERIFY_RESULT=green checks=5 | skip: worktree 에서 graphify MCP 막힘, 스텁 채움(시그니처·이름 불변)이고 운영 호출처 0 (Grep 근거 추정, 대조군 없음) | 환불 조건(`refundedAt !== null`)을 지움 → 새 테스트 "환불된 구매의 판은 열어본 적이 있어도 빠진다" 실패(`expected [ 'u2', 'u1' ] to deeply equal [ 'u2' ]`), 복구 뒤 green. 결제 확인 전·동료 거르기·쿠키 순서 되돌리기는 안 돌림 | 테스트: apps/web/server/groups/__tests__/kept-view.test.ts ← V2 — 케이스 9개 / 경계값 0·단위 변환 0·판정 순서 3·null 빈값 6·화면 동작 0<br>테스트 이름: 제목 9개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 9개 = 케이스 9개, 모두 V·결함 종류 대응<br>주석 문체: 직역·의인화·자리 0건 |
 | 2 | | | | |
 | 3 | | | | |
 
