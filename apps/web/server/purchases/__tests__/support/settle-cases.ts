@@ -41,6 +41,12 @@ export function registerSettleCases(label: string, seed: SeedStore): void {
 
       expect(await store.findByPaymentKey("없는-결제-키")).toBeNull();
     });
+
+    it("결제 키가 빈 구매가 있어도 빈 결제 키로는 찾지 못한다", async () => {
+      const store = await seed([pendingRecord({ paymentKey: "" })]);
+
+      expect(await store.findByPaymentKey("")).toBeNull();
+    });
   });
 
   describe(`${label}의 markSettled`, () => {

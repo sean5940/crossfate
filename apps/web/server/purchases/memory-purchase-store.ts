@@ -103,6 +103,7 @@ export function createMemoryPurchaseStore(seed: readonly PurchaseRecord[]): Memo
     },
     findByPaymentKey: async (paymentKey) => {
       throwIfPending("findByPaymentKey");
+      if (paymentKey === "") return null;
       for (const record of records.values()) {
         if (record.paymentKey === paymentKey) {
           return copyRecord(record);

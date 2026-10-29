@@ -130,6 +130,7 @@ export function createD1PurchaseStore(db: D1Database): PurchaseStore {
     },
     findById,
     findByPaymentKey: async (paymentKey) => {
+      if (paymentKey === "") return null;
       const row = await db
         .prepare(`select ${PURCHASE_COLUMNS} from purchases where payment_id = ?1`)
         .bind(paymentKey)

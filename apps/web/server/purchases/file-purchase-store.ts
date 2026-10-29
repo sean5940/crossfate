@@ -177,6 +177,7 @@ export function createFilePurchaseStore(dir: string): PurchaseStore {
     },
     findById: async (purchaseId) => toRecord(findRowById(readDatabase(dir), purchaseId)),
     findByPaymentKey: async (paymentKey) => {
+      if (paymentKey === "") return null;
       const row = Object.values(readDatabase(dir).purchases ?? {}).find((candidate) => candidate.paymentId === paymentKey);
       return toRecord(row ?? null);
     },
