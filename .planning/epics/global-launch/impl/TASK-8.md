@@ -150,7 +150,7 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 비어 있으면 `_N/A_` 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
 | 1 | V1(데이터 부분: JSON 한글 0·문의처 `{email}`) 충족 · unit apps/web/lib/__tests__/globalEnLegal.test.ts, 래퍼 green. 렌더 비교·pickLegalEdition 은 batch 2~4 몫이라 not-yet. V2 static: KR.ko.json 등 미변경(batch 1 은 신규 JSON 하나). V3 static 래퍼 green | skip: 신규 데이터 파일과 테스트뿐, export 심볼 변경 없음 | JSON 제목에 한글 `이용약관` 을 잠시 넣음 → 래퍼 red(`모든 문자열에 한글이 없다` 실패) → 원복 후 green | 테스트: apps/web/lib/__tests__/globalEnLegal.test.ts ← V1 — 케이스 7개 / 경계값 0·단위 변환 0·판정 순서 0·null 빈값 0·화면 동작 0 (데이터 불변식 검사라 다섯 종류 밖, V1 단위 보강 줄 지목)<br>테스트 이름: 제목 7개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 7개 = 케이스 7개, 모두 V1 단위 보강 대응<br>주석 문체: 직역·의인화·자리 0건 |
-| 2 | | | | |
+| 2 | V1(pickLegalEdition 여섯 값·clauses JSON == 상수 부분) 충족 · unit apps/web/lib/__tests__/legalEditions.test.ts, 래퍼 green. 렌더 비교·인수 TC-027·029 렌더 단언은 batch 3~4 몫이라 not-yet. V2(단위) 충족 · unit legalEditions.test.ts(ko 여섯 나라 == editionFor). V2 static: KR.ko.json·open-step 계열 JSON 미변경. V3 static 래퍼 green | editions.ts: pickLegalEdition·legalHref 는 스텁 몸체 채움(시그니처 불변). 호출자: 인수 테스트·TASK-10 이후 결제 화면 예정, 현 소스 호출 없음(Grep). common-english-legal.ts 는 값 채움, 시그니처 불변. graphify skip: worktree 에서 MCP 차단 | 원본 en 갈래 줄을 잠시 지움 → 래퍼 red(en 여섯 값 케이스 6개 `expected '' to be 'GLOBAL.en'` 실패) → 복구 후 green | 테스트: apps/web/lib/__tests__/legalEditions.test.ts ← V1, V2 — 케이스 4개 / 경계값 0·단위 변환 0·판정 순서 1·null 빈값 2·화면 동작 0 (en 갈래 우선 판정, 나라 null·미등록 나라 처리, 링크 문자열은 판정 아님)<br>테스트 이름: 제목 5개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 5개 = 케이스 5개(it.each 는 한 시나리오), 상수-JSON 일치와 링크 형식은 인수 TC-029·028 이 요구하는 값이라 대응 V1 지목<br>주석 문체: 직역·의인화·자리 0건 |
 | 3 | | | | |
 | 4 | | | | |
 
