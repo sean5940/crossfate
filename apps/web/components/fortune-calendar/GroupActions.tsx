@@ -8,7 +8,7 @@
  */
 
 import { useRouter } from "next/navigation";
-import { useRef, type JSX } from "react";
+import { useEffect, useRef, type JSX } from "react";
 
 import { useGroupAction, type GroupActionKind } from "./group-action-state";
 import { GroupConfirmDialog } from "./GroupConfirmDialog";
@@ -34,6 +34,13 @@ export function GroupActions(props: GroupActionsProps): JSX.Element {
   const deleteRef = useRef<HTMLButtonElement>(null);
   const locked = state.phase === "loading" || state.phase === "done" || state.phase === "no_group";
   const activeAction = "action" in state ? state.action : null;
+  const failedPhase = state.phase === "error" || state.phase === "offline";
+
+  // 확인을 누르면 창이 닫히는 순간 버튼이 잠겨 있어 초점이 돌아가지 못한다. 실패로 버튼이 풀리면 그 버튼에 초점을 다시 준다.
+  useEffect(() => {
+    if (!failedPhase) return;
+    (activeAction === "delete" ? deleteRef : leaveRef).current?.focus();
+  }, [failedPhase, activeAction]);
 
   async function confirm(action: "leave" | "delete") {
     const result = await start({ type: "confirm" }, () => fetch(`/api/groups/${props.groupId}/${action}`, { method: "POST" }));

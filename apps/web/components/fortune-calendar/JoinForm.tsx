@@ -2,7 +2,7 @@
 
 /**
  * 그룹 들어오기 폼(06)이다 (ADR-0007 6절 `JoinForm`).
- * 생년월일 칸 하나와 숨은 `requestId`·`locale`·`unknownTime=on` 을 `fetch(endpoint, { method: "POST", body: FormData })` 로 한 번 보낸다.
+ * 생년월일 칸 하나와 숨은 `locale`·`unknownTime=on`, 제출 때 붙이는 `requestId` 를 `fetch(endpoint, { method: "POST", body: FormData })` 로 한 번 보낸다.
  * 요청 id 는 처음 그릴 때 하나를 만들어 실패 뒤 다시 보낼 때도 그대로 쓴다. 입력 칸은 비제어라 실패해도 값이 남고 처리 중에는 읽기 전용이다.
  * 성공하면 응답의 `groupPath` 로 이동한다. 가득 참과 그룹 없음은 입력 폼 대신 해당 문구만 보인다.
  */
@@ -35,6 +35,8 @@ export function JoinForm(props: JoinFormProps): JSX.Element {
   async function join(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
+    // 요청 id 는 숨은 칸에 그리지 않는다. 서버 렌더와 브라우저가 각자 만든 값이 달라 하이드레이션이 어긋난다.
+    form.set("requestId", requestId);
     const result = await start({ type: "press", action: "join" }, () =>
       fetch(props.endpoint ?? `/api/groups/${props.groupId}/join`, { method: "POST", body: form }),
     );
@@ -69,7 +71,6 @@ export function JoinForm(props: JoinFormProps): JSX.Element {
             {messages.deviceNotice}
           </p>
           <form onSubmit={join} className="mt-6" {...fcKeyAttr("06", "join_form")}>
-            <input type="hidden" name="requestId" value={requestId} />
             <input type="hidden" name="locale" value={props.locale} />
             <input type="hidden" name="unknownTime" value="on" />
             <label htmlFor="join-date" className="block text-[13px] font-semibold">
