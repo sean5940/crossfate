@@ -120,7 +120,7 @@ TC 파일은 모두 `integration_test/acceptance/fortune-calendar/` 아래에 �
 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
-| 1 | | | | |
+| 1 | V2(보조) 충족 · unit apps/web/server/groups/__tests__/group-view.test.ts 18건. V2·V3 뷰 판정 부분은 단위로 충족하고 인수 TC-031·058·062·063·085 는 뷰 단언까지 통과하며 화면 단언은 페이지가 404 라 batch 3 뒤에 확인한다(satisfied: not-yet). V6 static 충족 · gate_verify.sh green checks=5 | skip: 이 worktree 에 graphify-out/graph.json 이 없다. 시그니처·타입 변경 없이 스텁 본문만 채웠고 운영 호출처는 0곳이다 | 되돌리기 2회. (1) 그룹 행 판정을 항상 no_group 으로 바꾸면 18건 중 16건 red. (2) 죽은 멤버 거르기를 항상 통과로 바꾸면 4건 red(지워진 멤버 no_group·지워진 쿠키 join·지워진 동료 카드·동료 없음). 복구 뒤 18건 green | 테스트: apps/web/server/groups/__tests__/group-view.test.ts ← V2·V3 — 케이스 18개 / 경계값 2·단위 변환 0·판정 순서 4·null 빈값 8·화면 동작 4<br>테스트 이름: 제목 18개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 18개 = 케이스 18개, 모두 V·결함 종류 대응<br>주석 문체: 직역·의인화·자리 0건 |
 | 2 | | | | |
 | 3 | | | | |
 | 4 | | | | |
