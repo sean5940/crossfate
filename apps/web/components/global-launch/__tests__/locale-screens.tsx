@@ -13,6 +13,7 @@
  */
 
 import type { JSX } from "react";
+import { vi } from "vitest";
 
 import RootLayout from "@/app/[locale]/layout";
 import BirthPage from "@/app/[locale]/birth/page";
@@ -24,7 +25,7 @@ import TypePage from "@/app/[locale]/type/[slug]/page";
 import { invitePageElement, matchPageElement, resultPageElement } from "@/components/global-launch/__tests__/sale-screens";
 import { checkoutScreenElement } from "@/components/open-step/__tests__/premium-screens";
 import type { AppLocale } from "@/i18n/config";
-import { blockedResponse, isBlockedCountry } from "@/lib/geo/blocked";
+import { decideEntry } from "@/lib/geo/entry-gate";
 
 export type GlobalLaunchPage =
   | "home"
@@ -41,7 +42,21 @@ export type GlobalLaunchPage =
   | "checkout_luck"
   | "checkout_match";
 
-export const EN_PAGES_FOR_HANGUL_CHECK: readonly GlobalLaunchPage[] = [];
+export const EN_PAGES_FOR_HANGUL_CHECK: readonly GlobalLaunchPage[] = [
+  "home",
+  "birth",
+  "result",
+  "invite",
+  "match",
+  "type",
+  "system",
+  "compare",
+  "terms",
+  "privacy",
+  "refund",
+  "checkout_luck",
+  "checkout_match",
+];
 
 export interface LocalePageInput {
   page: GlobalLaunchPage;
@@ -51,17 +66,12 @@ export interface LocalePageInput {
   globalLaunch?: boolean;
 }
 
-// en 은 지금 꺼져 있어 운영 렌더가 404 로 간다. 스텁에서는 ko 로 바꿔 그린다. 구현 task 가 제거한다.
-function renderLocale(locale: AppLocale): "ko" {
-  void locale;
-  return "ko";
-}
-
 export async function localePageElement(input: LocalePageInput): Promise<JSX.Element> {
-  // SaleContext 를 페이지에 넘기는 자리는 비워 둔다(구현 task 가 채운다).
+  // SaleContext 를 페이지에 넘기는 자리는 비워 둔다(결과·결제 화면 task 가 채운다).
   void input.country;
-  void input.globalLaunch;
-  const locale = renderLocale(input.locale);
+  // 시험 본문은 환경 값이 켜지기 전에 돌므로 직접 켠다. 각 시험 파일의 afterEach 가 되돌린다.
+  if (input.globalLaunch !== false) vi.stubEnv("GLOBAL_LAUNCH", "on");
+  const locale = input.locale;
   const id = input.params?.id ?? "";
   const slug = input.params?.slug ?? "";
 
@@ -132,19 +142,45 @@ export interface EntryRequestInput {
 }
 
 export async function entryResponseForTest(input: EntryRequestInput): Promise<Response | "pass"> {
-  void input.url;
-  void input.acceptLanguage;
-  void input.globalLaunch;
-  return isBlockedCountry(input.cfCountry) ? blockedResponse() : "pass";
+  const headers = new Headers();
+  if (input.acceptLanguage !== undefined && input.acceptLanguage !== null) {
+    headers.set("accept-language", input.acceptLanguage);
+  }
+  const request = new Request(`https://example.test${input.url}`, { headers });
+  const env = (input.globalLaunch ?? true) ? { GLOBAL_LAUNCH: "on" } : {};
+  const decision = decideEntry(request, input.cfCountry, env);
+  return decision.kind === "respond" ? decision.response : "pass";
 }
+
+const HANGUL = /[ᄀ-ᇿ㄰-㆏가-힣]/g;
 
 export function hangulCount(text: string, exclude?: readonly string[]): number {
-  void text;
-  void exclude;
-  return 0;
+  let rest = text;
+  for (const piece of exclude ?? []) {
+    if (piece !== "") rest = rest.split(piece).join("");
+  }
+  return rest.match(HANGUL)?.length ?? 0;
 }
 
+const TEXT_ATTRIBUTES = ["title", "aria-label", "placeholder", "alt"] as const;
+
 export function visibleText(root: ParentNode): string {
-  void root;
-  return "";
+  const pieces: string[] = [];
+  const walk = (node: Node): void => {
+    if (node.nodeType === 3) {
+      pieces.push(node.textContent ?? "");
+      return;
+    }
+    if (node.nodeType !== 1) return;
+    const element = node as Element;
+    const tag = element.tagName.toLowerCase();
+    if (tag === "script" || tag === "style") return;
+    for (const name of TEXT_ATTRIBUTES) {
+      const value = element.getAttribute(name);
+      if (value) pieces.push(value);
+    }
+    element.childNodes.forEach(walk);
+  };
+  (root as unknown as Node).childNodes.forEach(walk);
+  return pieces.join("\n");
 }
