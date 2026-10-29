@@ -3,7 +3,7 @@
  * 한국어가 아닌 페이지는 산 상세·그룹 링크·남은 판·새 결제를 그리지 않고 한국어 페이지는 그린다. TC-fortune-calendar-051.
  * 경우 다섯: (가) 이번 주 상세 연 구매 (나) 같은 주 열기 전 구매 (다) 올해 상세 연 구매 (라) 같은 해 열기 전 구매
  * (마) 결과 `r-b` 에 지금 든 그룹 G1 과 지운 그룹 G 의 남은 판이 있는 상태. 경우마다 저장소를 새로 만든다.
- * 한국어가 아닌 로캘은 LOCALE_SETTINGS 에서 ko 를 뺀 전부다. 꺼 둔 로캘의 404 를 풀려고 NEXT_PUBLIC_PREVIEW_LOCALES=all 로 정한다.
+ * 한국어가 아닌 로캘은 LOCALE_SETTINGS 에서 ko 를 뺀 전부다. 꺼 둔 로캘의 404 를 풀려고 ENABLED_LOCALES 에 지원 언어를 모두 넣는다.
  * 골든(test/acceptance/fortune-calendar/__golden__)은 읽기만 한다. 비교는 (가)~(라)의 세션 O 렌더에만 건다.
  *
  * Key 는 화면 명세 01·03·05·09 의 레지스트리와 먼저 맞춰 본다. 상세 자리 제목은 UXDR-0005 2절 표 UXDR-0006 2절 표와 먼저 맞춰 본다.
@@ -51,7 +51,7 @@ import { countingRequester } from "./support/stubs";
 
 // 페이지는 켜지 않은 로캘이면 404 로 보낸다. 환경 설정은 config.ts 를 불러올 때 한 번 읽히므로 import 보다 먼저 정한다.
 vi.hoisted(() => {
-  process.env.NEXT_PUBLIC_PREVIEW_LOCALES = "all";
+  process.env.ENABLED_LOCALES = "ko,en,ja,zh-hant,zh-hans,th,vi,id,ar";
 });
 vi.setConfig({ testTimeout: 300_000 }); // 로캘 여덟에 경우 다섯을 세션별로 그린다
 vi.mock("@/node_modules/server-only/index.js", () => ({}));

@@ -20,7 +20,7 @@ import { createMemoryWeeklyViewStore } from "@/server/metrics/weekly-views";
 
 // 페이지는 켜지 않은 로캘이면 404 로 보낸다. 환경 설정은 config.ts 를 불러올 때 한 번 읽히므로 import 보다 먼저 정한다.
 const { ACCEPTANCE } = vi.hoisted(() => {
-  process.env.NEXT_PUBLIC_PREVIEW_LOCALES = "all";
+  process.env.ENABLED_LOCALES = "ko,en,ja,zh-hant,zh-hans,th,vi,id,ar";
   return { ACCEPTANCE: new URL("../../../../integration_test/acceptance/", import.meta.url).pathname };
 });
 vi.setConfig({ testTimeout: 60_000 }); // 첫 페이지 렌더가 페이지 모듈 전체를 불러온다

@@ -38,7 +38,7 @@ import { ShareBar } from "@/components/ShareBar";
 import { MatchAxisCard } from "@/components/premium/MatchAxisCard";
 import { PurchaseReceipt } from "@/components/premium/PurchaseReceipt";
 import { MatchReportView } from "@/components/PremiumReports";
-import { localePath } from "@/i18n/config";
+import { publicPath } from "@/i18n/public-path";
 import { fmt } from "@/i18n/format";
 import { pageContext } from "@/i18n/server";
 import { defaultPayerName } from "@/lib/checkoutCustomer";
@@ -55,6 +55,7 @@ import { isPhaseReleased } from "@/server/fortune-calendar/release";
 import { getWeeklyViewStore, recordWeeklyView } from "@/server/metrics/weekly-views";
 import { matchPageMode } from "@/server/open-step/legacy-body-gate";
 import { getReportView } from "@/server/open-step/report-view";
+import { shouldOmitPaidOffer } from "@/server/paid-sale/paid-sale-gate";
 
 type Params = {
   params: Promise<{ locale: string; id: string }>;
@@ -108,6 +109,7 @@ export default async function MatchPage({ params, searchParams }: Params) {
   // 열기 전인지 연 뒤인지는 이 한 곳에서 정한다.
   const reportView = await getReportView("match-deep", id);
   const mode = matchPageMode(reportView, purchase);
+  const omitPaidOffer = shouldOmitPaidOffer(locale, purchase !== null);
   const adapter = paymentAdapter();
 
   // 한국어이고 이번 주 단계가 열렸을 때만 이번 주 자리를 만든다.
@@ -120,7 +122,7 @@ export default async function MatchPage({ params, searchParams }: Params) {
 
   let weekBlock: ReactNode = null;
   if (weekView !== null) {
-    const matchPath = localePath(locale, `/match/${id}`);
+    const matchPath = publicPath(locale, `/match/${id}`);
     const buyHref = periodCheckoutPath({ product: "week-deep", subjectId: id, locale });
     const paidWeek = weekView.paid?.kind === "week" ? weekView.paid.week : null;
     // pastItem 은 함수라 클라이언트 컴포넌트로 넘기지 못한다. 목록 라벨은 여기서 만든다.
@@ -192,13 +194,13 @@ export default async function MatchPage({ params, searchParams }: Params) {
     <>
       <div className="mt-14 flex gap-2">
         <Link
-          href={localePath(locale, `/result/${match.a}`)}
+          href={publicPath(locale, `/result/${match.a}`)}
           className="flex h-12 flex-1 items-center justify-center rounded-full border border-[var(--color-line)] text-[14px] font-semibold"
         >
           {fmt(t.resultLink, { name: honor(nameA, locale) })}
         </Link>
         <Link
-          href={localePath(locale, `/result/${match.b}`)}
+          href={publicPath(locale, `/result/${match.b}`)}
           className="flex h-12 flex-1 items-center justify-center rounded-full border border-[var(--color-line)] text-[14px] font-semibold"
         >
           {fmt(t.resultLink, { name: honor(nameB, locale) })}
@@ -235,15 +237,17 @@ export default async function MatchPage({ params, searchParams }: Params) {
         <LockedMatchHero t={t} />
         <PeopleStrip profile={profile} />
         {yearMatchBlock}
-        <Paywall
-          product={products(locale)["match-deep"]}
-          targetId={id}
-          action={unlockReport}
-          notice={adapter.notice ? ui.purchase[adapter.notice] : ""}
-          live={adapter.live}
-          payerName={defaultPayerName(ownId === match.a ? a.nickname : b.nickname, ownId !== null)}
-          preview={detail?.axes[0] && <MatchAxisCard axis={detail.axes[0]} t={ui} />}
-        />
+        {!omitPaidOffer && (
+          <Paywall
+            product={products(locale)["match-deep"]}
+            targetId={id}
+            action={unlockReport}
+            notice={adapter.notice ? ui.purchase[adapter.notice] : ""}
+            live={adapter.live}
+            payerName={defaultPayerName(ownId === match.a ? a.nickname : b.nickname, ownId !== null)}
+            preview={detail?.axes[0] && <MatchAxisCard axis={detail.axes[0]} t={ui} />}
+          />
+        )}
         {resultLinks}
       </main>
     );

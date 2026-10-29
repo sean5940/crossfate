@@ -6,7 +6,7 @@
  * baseline: green 이다. 골든 파일(__golden__/<로캘>.match.html, <로캘>.result.html)은 이 에픽 전 렌더로 남기고,
  * 평소에는 vitest 파일 스냅샷(toMatchFileSnapshot)으로 글자 그대로 견준다.
  * 처음 쓸 때만 `-u` 를 붙여 돌린다. `-u` 가 아니면 파일이 있는지 먼저 단언해, 없을 때 조용히 새로 쓰지 않고 실패한다.
- * 로캘은 LOCALE_SETTINGS 키에서 ko 를 뺀 전부를 시험이 읽어서 돈다. 켜진 로캘만 세면 0개라, 페이지에 params.locale 을 직접 넘기고 NEXT_PUBLIC_PREVIEW_LOCALES=all 로 꺼 둔 로캘의 404 를 푼다.
+ * 로캘은 LOCALE_SETTINGS 키에서 ko 를 뺀 전부를 시험이 읽어서 돈다. 켜진 로캘만 세면 0개라, 페이지에 params.locale 을 직접 넘기고 ENABLED_LOCALES 에 지원 언어를 모두 넣어 꺼 둔 로캘의 404 를 푼다.
  * 단계는 FORTUNE_CALENDAR_PHASES 를 week,year,group 으로 정해 연다. 기준 시각은 가짜 타이머(Date 만)로 고정한다.
  * 궁합 m-fc-x 와 결과 r-x 에는 구매가 없고 세션 O(소유 쿠키 없음)에서 그린다.
  * 이 파일은 Key 와 문구 상수를 쓰지 않아 key-check 도우미 대조가 없다(`ux.fortune_calendar.` 접두 Key 가 없다는 단언만 둔다).
@@ -26,7 +26,7 @@ import { settleRender, uxKeysInOrder } from "./support/shared";
 
 // 페이지는 켜지 않은 로캘이면 404 로 보낸다(pageLocale). 환경 설정은 config.ts 를 불러올 때 한 번 읽히므로 import 보다 먼저 정한다.
 vi.hoisted(() => {
-  process.env.NEXT_PUBLIC_PREVIEW_LOCALES = "all";
+  process.env.ENABLED_LOCALES = "ko,en,ja,zh-hant,zh-hans,th,vi,id,ar";
 });
 
 vi.mock("@/node_modules/server-only/index.js", () => ({}));

@@ -30,6 +30,7 @@ import {
 } from "@/components/FortunePanels";
 import { DeleteReading } from "@/components/DeleteReading";
 import { GenderPick } from "@/components/GenderPick";
+import { shouldOmitPaidOffer } from "@/server/paid-sale/paid-sale-gate";
 import { getOpenStepMessages } from "@/components/open-step/messages";
 import { ReportArea } from "@/components/open-step/ReportArea";
 import { Paywall } from "@/components/Paywall";
@@ -45,6 +46,7 @@ import { PeriodDeepArea } from "@/components/fortune-calendar/PeriodDeepArea";
 import { YearArea } from "@/components/fortune-calendar/YearArea";
 import { periodDeepMessagesKo, YEAR_AREA_MESSAGES_KO } from "@/components/fortune-calendar/messages";
 import { localePath } from "@/i18n/config";
+import { publicPath } from "@/i18n/public-path";
 import { pageContext } from "@/i18n/server";
 import { defaultPayerName } from "@/lib/checkoutCustomer";
 import { genderPickView } from "@/lib/genderPick";
@@ -141,6 +143,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
   // 유료 리포트는 성별을 받아 열 해 흐름을 계산할 수 있을 때만 존재한다.
   const luckReport = buildLuckReport(readings, locale);
   const purchase = await findUnlockedPurchase("luck-deep", id);
+  const omitPaidOffer = shouldOmitPaidOffer(locale, purchase !== null);
   // 열기 전인지 연 뒤인지는 이 한 곳에서 정한다.
   const reportView = await getReportView("luck-deep", id);
   const adapter = paymentAdapter();
@@ -304,23 +307,25 @@ export default async function ResultPage({ params, searchParams }: Params) {
             t={ui}
           />
         ) : (
-          <Paywall
-            product={products(locale)["luck-deep"]}
-            targetId={id}
-            action={unlockReport}
-            notice={adapter.notice ? ui.purchase[adapter.notice] : ""}
-            live={adapter.live}
-            payerName={defaultPayerName(stored.nickname, owner)}
-            preview={
-              luckReport.chapters[0] && (
-                <LuckChapterCard chapter={luckReport.chapters[0]} t={ui} />
-              )
-            }
-          />
+          !omitPaidOffer && (
+            <Paywall
+              product={products(locale)["luck-deep"]}
+              targetId={id}
+              action={unlockReport}
+              notice={adapter.notice ? ui.purchase[adapter.notice] : ""}
+              live={adapter.live}
+              payerName={defaultPayerName(stored.nickname, owner)}
+              preview={
+                luckReport.chapters[0] && (
+                  <LuckChapterCard chapter={luckReport.chapters[0]} t={ui} />
+                )
+              }
+            />
+          )
         ))}
 
       {/* 성별 없이 만든 결과는 결제 구획 대신 성별부터 받는다. 결과를 만든 브라우저에만 보인다. */}
-      {view === "pick" && (
+      {view === "pick" && !omitPaidOffer && (
         <GenderPick readingId={id} product={products(locale)["luck-deep"]} t={ui.genderPick} />
       )}
 
@@ -354,7 +359,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
 
       <div className="mt-8">
         <Link
-          href={localePath(locale, `/invite/${id}`)}
+          href={publicPath(locale, `/invite/${id}`)}
           className="flex h-14 items-center justify-center rounded-full bg-[var(--color-gold)] text-lg font-semibold text-[var(--color-ink)] transition-transform active:scale-[0.98]"
         >
           {t.matchCta}

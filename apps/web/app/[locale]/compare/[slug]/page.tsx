@@ -2,11 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { getMessages } from "@/i18n/messages";
 import { pageContext } from "@/i18n/server";
 import { compareGuides, compareNames, findCompare } from "@/lib/compareGuide";
+import { alternatesMetadata } from "@/server/seo/alternates";
+import { webPageJsonLdBlock } from "@/server/seo/page-json-ld";
+import { findPublicPage } from "@/server/seo/public-pages";
 
 type Params = { params: Promise<{ locale: string; slug: string }> };
 
@@ -15,20 +19,23 @@ export function generateStaticParams() {
   return getMessages("ko").compares.map((c) => ({ slug: c.slug }));
 }
 
+/** 메타 설명과 WebPage 블록의 설명이 같은 문장이도록 한 곳에서 만든다. */
+function descriptionOf(template: string, values: { left: string; right: string; tagline: string }): string {
+  return fmt(template, values);
+}
+
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { locale, ui } = await pageContext(params);
   const guide = findCompare(locale, (await params).slug);
   if (!guide) return { title: ui.meta.notFoundTitle };
 
   const { left, right } = compareNames(locale, guide);
+  const page = findPublicPage(`compare:${guide.slug}`);
   // 한국어 틀은 "태국 점성술와", "수비학가"가 나오지 않게 받침을 보고 조사를 고른다.
   return {
     title: fmt(ui.comparePage.metaTitle, { left, right }),
-    description: fmt(ui.comparePage.metaDescription, {
-      left,
-      right,
-      tagline: guide.tagline,
-    }),
+    description: descriptionOf(ui.comparePage.metaDescription, { left, right, tagline: guide.tagline }),
+    alternates: page ? alternatesMetadata(page, locale) : undefined,
   };
 }
 
@@ -40,9 +47,15 @@ export default async function ComparePage({ params }: Params) {
   if (!guide) notFound();
 
   const { left, right } = compareNames(locale, guide);
+  const ld = webPageJsonLdBlock(
+    findPublicPage(`compare:${guide.slug}`),
+    locale,
+    descriptionOf(t.metaDescription, { left, right, tagline: guide.tagline }),
+  );
 
   return (
     <main className="mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20">
+      {ld && <JsonLdScript json={ld} />}
       <Link
         href={localePath(locale, "/")}
         className="font-display text-xs tracking-[0.35em] text-[var(--color-gold)]/70"
