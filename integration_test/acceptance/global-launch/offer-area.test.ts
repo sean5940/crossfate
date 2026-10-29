@@ -179,7 +179,10 @@ describe("TC-global-launch-025 해외 판매 나라 결제 버튼과 결제 시�
       for (const locale of LOCALES) {
         const what = `${country} ${locale}`;
         const html = await renderOk(`${what} 결과 페이지`, () => resultPageElement({ locale, country, id: "result-025" }));
-        expect(textOfKey(html, GL_KEYS["02.buy_button"]), `${what} 결제 버튼`).not.toBeNull();
+        const buyButton = textOfKey(html, GL_KEYS["02.buy_button"]);
+        expect(buyButton, `${what} 결제 버튼`).not.toBeNull();
+        // 결과 페이지는 운세 리포트(luck-deep)를 판다. 화면 명세 3절의 상품별 버튼 문구를 본다.
+        if (locale === "en") expect(buyButton, `${what} 결제 버튼 글`).toContain(SPEC_EN.buyButton["luck-deep"]);
         expect(payButtonsIn(html), `${what} 결제창을 여는 요소 수`).toBeGreaterThanOrEqual(1);
 
         const started = await startCheckoutForTest({ product: "luck-deep", subjectId: `subject-${what}`, locale, country }, store);

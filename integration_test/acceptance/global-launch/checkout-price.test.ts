@@ -23,7 +23,7 @@ import type { PremiumProduct } from "@/server/purchases/purchase-store";
 
 import { snap } from "../open-to-unlock/support/assert-helpers";
 import { GL_KEYS, SPEC_EN, expectHeads } from "./support/keys";
-import { ready, renderOk, textOfKey } from "./support/b4-8-common";
+import { countOfKey, ready, renderOk, textOfKey } from "./support/b4-8-common";
 import { visibleTextOf } from "./support/render";
 import { crossCombos } from "./support/store";
 import { restoreEnv, stubGlobalLaunchEnv } from "./support/switch";
@@ -96,8 +96,7 @@ describe("TC-global-launch-009 US·SG 결제 화면 가격", () => {
     for (const { country, locale, product } of crossCombos(["US", "SG"], LOCALES, PRODUCTS)) {
       const what = `${country} ${locale} ${product}`;
       const { html, price, text } = await checkoutScreen(what, { product, locale, country });
-      const priceCount = textOfKey(html, PRICE_KEY) === null ? 0 : 1;
-      expect(priceCount, `${what} 가격 자리`).toBe(1);
+      expect(countOfKey(html, PRICE_KEY), `${what} 가격 자리`).toBe(1);
       expect(price, `${what} 가격 글`).toBe(locale === "en" ? SPEC_EN.priceLineOverseas : PRICE_LINE_KO_OVERSEAS);
       expect(price, `${what} 가격 글에 1.99`).toContain("1.99");
       expect(price, `${what} 가격 글에 $`).toContain("$");
