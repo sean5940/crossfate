@@ -33,7 +33,12 @@ import { YearMatchLine } from "@/components/fortune-calendar/YearMatchLine";
 import { periodDeepMessagesKo, WEEK_AREA_MESSAGES_KO } from "@/components/fortune-calendar/messages";
 import { getMatchPaidItemsLabels, getOpenStepMessages } from "@/components/open-step/messages";
 import { getUnconfirmedMessages } from "@/components/global-launch/unconfirmed-messages";
+import { OfferArea } from "@/components/global-launch/OfferArea";
+import { offerCheckoutHref } from "@/components/global-launch/offer-href";
+import { getSaleMessages } from "@/components/global-launch/sale-messages";
 import { uxKeyGL } from "@/components/global-launch/ux-key";
+import { getSaleContext } from "@/server/global-launch/access-country-source";
+import { resolveSaleOffer } from "@/server/global-launch/sale-offer";
 import type { AppLocale } from "@/i18n/config";
 import { ReportArea } from "@/components/open-step/ReportArea";
 import { Paywall } from "@/components/Paywall";
@@ -117,6 +122,9 @@ export default async function MatchPage({ params, searchParams }: Params) {
   const mode = matchPageMode(reportView, purchase);
   const omitPaidOffer = shouldOmitPaidOffer(locale, purchase !== null);
   const adapter = paymentAdapter();
+  // 요청마다 접속 나라로 판매 제안을 정한다. 판매 불가(EU·영국)면 결제 구획을 그리지 않고 안내만 낸다.
+  const offer = resolveSaleOffer(await getSaleContext(reportLocale), "match-deep");
+  const offerUnavailable = offer.kind === "unavailable";
 
   // 한국어이고 이번 주 단계가 열렸을 때만 이번 주 자리를 만든다.
   let weekView: MatchWeekView | null = null;
@@ -246,7 +254,7 @@ export default async function MatchPage({ params, searchParams }: Params) {
         </div>
         {/* 그해 궁합 문장 바로 다음 형제는 결제 안내여야 해서 컨테이너 밖에 둔다. */}
         {yearMatchBlock}
-        {!omitPaidOffer && (
+        {!omitPaidOffer && !offerUnavailable && (
           <Paywall
             product={products(locale)["match-deep"]}
             targetId={id}
@@ -257,6 +265,18 @@ export default async function MatchPage({ params, searchParams }: Params) {
             preview={detail?.axes[0] && <MatchAxisCard axis={detail.axes[0]} t={ui} />}
           />
         )}
+        {/* 그해 궁합 문장 다음 형제 검사(match-page-week-gate)가 Paywall 을 기대해 안내 자리는 그 뒤에 둔다. */}
+        <OfferArea
+          offer={offer}
+          locale={reportLocale}
+          messages={getSaleMessages(reportLocale)}
+          checkoutHref={offerCheckoutHref({
+            locale,
+            product: "match-deep",
+            subjectId: id,
+            paywallRendered: !omitPaidOffer && !offerUnavailable,
+          })}
+        />
         {resultLinks}
       </main>
     );
