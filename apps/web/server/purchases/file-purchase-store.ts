@@ -20,7 +20,9 @@ import { readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { explainClaimMiss, explainOpenMiss, isBackfillTarget, isPremiumProduct, readStoredTime } from "./purchase-rules";
-import type { ClaimRefundResult, MarkOpenedResult, PurchaseRecord, PurchaseStore } from "./purchase-store";
+import type { Currency, PayChannel } from "@/server/payment/channel";
+
+import type { ClaimRefundResult, MarkOpenedResult, PurchaseRecord, PurchaseStore, SettleFailure } from "./purchase-store";
 
 const STORE_FILE_NAME = "store.json";
 
@@ -37,6 +39,10 @@ interface StoredPurchase {
   openedAt?: string | null;
   refundClaimedAt?: string | null;
   refundInquiryAt?: string | null;
+  currency?: Currency;
+  payChannel?: PayChannel;
+  settleFailure?: SettleFailure | null;
+  settleCheckedAt?: string | null;
 }
 
 interface Database {
@@ -89,6 +95,11 @@ function toRecord(row: StoredPurchase | null): PurchaseRecord | null {
     refundedAt: readStoredTime(row.refundedAt),
     refundInquiryAt: readStoredTime(row.refundInquiryAt),
     refundClaimedAt: readStoredTime(row.refundClaimedAt),
+    // 칸이 없는 옛 행은 국내 원화 결제다. D1 의 0006 이관 기본값과 같다.
+    currency: row.currency ?? "KRW",
+    payChannel: row.payChannel ?? "domestic",
+    settleFailure: row.settleFailure ?? null,
+    settleCheckedAt: readStoredTime(row.settleCheckedAt),
   };
 }
 

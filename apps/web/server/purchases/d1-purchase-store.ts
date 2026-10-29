@@ -8,9 +8,10 @@
  */
 
 import type { D1Database } from "@/lib/db/d1";
+import type { Currency, PayChannel } from "@/server/payment/channel";
 
 import { explainClaimMiss, explainOpenMiss, isPremiumProduct, readStoredTime } from "./purchase-rules";
-import type { PremiumProduct, PurchaseRecord, PurchaseStore } from "./purchase-store";
+import type { PremiumProduct, PurchaseRecord, PurchaseStore, SettleFailure } from "./purchase-store";
 
 interface PurchaseRow {
   id: string;
@@ -24,6 +25,10 @@ interface PurchaseRow {
   refunded_at: string | null;
   refund_inquiry_at: string | null;
   refund_claimed_at: string | null;
+  currency: Currency;
+  pay_channel: PayChannel;
+  settle_failure: SettleFailure | null;
+  settle_checked_at: string | null;
 }
 
 /** `listPurchaseTimes` 는 where 절로 두 상품 행만 읽으므로 상품 칸을 `PremiumProduct` 로 적는다. */
@@ -37,7 +42,7 @@ interface PurchaseTimesRow {
 }
 
 const PURCHASE_COLUMNS =
-  "id, product_id, target_id, settled, paid_at, amount, payment_id, opened_at, refunded_at, refund_inquiry_at, refund_claimed_at";
+  "id, product_id, target_id, settled, paid_at, amount, payment_id, opened_at, refunded_at, refund_inquiry_at, refund_claimed_at, currency, pay_channel, settle_failure, settle_checked_at";
 
 /** 상품 칸이 두 상품 밖인 행은 `PurchaseRecord.product` 타입을 지킬 수 없어 null 로 읽는다. */
 function toRecord(row: PurchaseRow | null): PurchaseRecord | null {
@@ -55,6 +60,10 @@ function toRecord(row: PurchaseRow | null): PurchaseRecord | null {
     refundedAt: readStoredTime(row.refunded_at),
     refundInquiryAt: readStoredTime(row.refund_inquiry_at),
     refundClaimedAt: readStoredTime(row.refund_claimed_at),
+    currency: row.currency,
+    payChannel: row.pay_channel,
+    settleFailure: row.settle_failure,
+    settleCheckedAt: readStoredTime(row.settle_checked_at),
   };
 }
 
