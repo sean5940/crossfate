@@ -110,4 +110,10 @@ describe("구매 버튼 주소", () => {
       "/en/match/m1/checkout",
     );
   });
+
+  it("한국어는 결제 폼이 없어도 올해·이번 주 상세 결제 화면으로 보내지 않는다", () => {
+    for (const product of ["luck-deep", "match-deep"] as const) {
+      expect(offerCheckoutHref({ locale: "ko", product, subjectId: "s1", paywallRendered: false })).toBe("#paywall");
+    }
+  });
 });

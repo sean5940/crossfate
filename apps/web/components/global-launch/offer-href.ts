@@ -13,7 +13,9 @@ export interface OfferCheckoutHrefInput {
 }
 
 export function offerCheckoutHref({ locale, product, subjectId, paywallRendered }: OfferCheckoutHrefInput): string {
-  if (paywallRendered) return "#paywall";
+  // 한국어의 /result|match/{id}/checkout 은 올해·이번 주 상세(year-deep·week-deep) 결제 화면이라
+  // 결제 폼이 없는 한국어 결과(성별을 아직 안 받은 결과)도 그쪽으로 보내지 않고 폼 자리를 가리킨다.
+  if (paywallRendered || locale === "ko") return "#paywall";
   const base = product === "match-deep" ? "match" : "result";
   return localePath(locale, `/${base}/${subjectId}/checkout`);
 }
