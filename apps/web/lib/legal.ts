@@ -18,6 +18,7 @@ import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import aeAr from "@/i18n/legal/AE.ar.json";
 import egAr from "@/i18n/legal/EG.ar.json";
+import globalEn from "@/i18n/legal/GLOBAL.en.json";
 import hkZhHant from "@/i18n/legal/HK.zh-hant.json";
 import idId from "@/i18n/legal/ID.id.json";
 import jpJa from "@/i18n/legal/JP.ja.json";
@@ -212,7 +213,9 @@ export function legalDocs(locale: Locale, visitorCountry?: string | null): Legal
       ...s,
       paragraphs: s.paragraphs.map((p) => fmt(p, { prices, email: CONTACT_EMAIL })),
     }));
-  return (editionFor(locale, visitorCountry)?.docs ?? []).map((doc) => ({
+  // 영어 화면은 접속 나라와 무관하게 공통 영어 판 하나를 쓴다(ADR-0014). editions.ts 가 이 파일을 가져오므로 여기서 직접 가른다
+  const docs: LegalDocument[] = locale === "en" ? globalEn : (editionFor(locale, visitorCountry)?.docs ?? []);
+  return docs.map((doc) => ({
     ...doc,
     sections: fill(doc.sections),
     // 이전 판 본문에도 같은 자리 표시가 있다. 이전 판이 없는 문서에는 previous 를 만들지 않는다
