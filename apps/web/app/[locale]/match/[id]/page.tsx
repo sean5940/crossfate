@@ -243,8 +243,9 @@ export default async function MatchPage({ params, searchParams }: Params) {
           {header}
           <LockedMatchHero t={t} />
           <PeopleStrip profile={profile} />
-          {yearMatchBlock}
         </div>
+        {/* 그해 궁합 문장 바로 다음 형제는 결제 안내여야 해서 컨테이너 밖에 둔다. */}
+        {yearMatchBlock}
         {!omitPaidOffer && (
           <Paywall
             product={products(locale)["match-deep"]}
