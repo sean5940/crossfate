@@ -129,6 +129,13 @@ export function createD1PurchaseStore(db: D1Database): PurchaseStore {
       return toRecord(row);
     },
     findById,
+    findByPaymentKey: async (paymentKey) => {
+      const row = await db
+        .prepare(`select ${PURCHASE_COLUMNS} from purchases where payment_id = ?1`)
+        .bind(paymentKey)
+        .first<PurchaseRow>();
+      return toRecord(row);
+    },
     markOpened: async (purchaseId, now) => {
       // 앞에 읽기 문장을 두지 않는다. 동시에 온 요청이 이 갱신 문장 하나에서 갈려야 열람 시각이 하나로 남는다.
       const updated = await db

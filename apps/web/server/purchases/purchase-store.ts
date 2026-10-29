@@ -140,6 +140,8 @@ export interface PendingPeriodPurchase {
 export interface PurchaseStore {
   findBySubject(product: PremiumProduct, subjectId: string): Promise<PurchaseRecord | null>;
   findById(purchaseId: string): Promise<PurchaseRecord | null>;
+  /** 결제 키(`payment_id`)로 구매를 찾는다. 웹훅은 결제 번호만 들고 오기 때문에 쓴다. 결제 키는 표에서 유일하다. */
+  findByPaymentKey(paymentKey: string): Promise<PurchaseRecord | null>;
   /** 조건부 갱신 한 번이다. 실패하면 throw 한다. */
   markOpened(purchaseId: string, now: Date): Promise<MarkOpenedResult>;
   /** 조건부 갱신 한 번이다. */
