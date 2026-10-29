@@ -29,7 +29,7 @@ import thTh from "@/i18n/legal/TH.th.json";
 import twZhHant from "@/i18n/legal/TW.zh-hant.json";
 import vnVi from "@/i18n/legal/VN.vi.json";
 
-import { buildNotice, type Notice, type NoticeText } from "./notice";
+import { buildNotice, koreanDate, kstDate, type Notice, type NoticeText } from "./notice";
 
 /**
  * 문의 창구. 개인정보 보호법이 처리방침에 적게 하는 연락처라 사업자 등록 전에도
@@ -143,8 +143,15 @@ export interface LegalDocument {
   previousLabel?: string;
   /** 바뀌기 전 판들. 최신순이다. */
   previous?: LegalVersion[];
-  /** 개정 공지 띠 문구. 첫 화면 띠가 가리키는 이용약관에만 둔다. */
+  /**
+   * 개정 공지 문구. 이용약관의 문구는 첫 화면 띠가 쓴다(`termsNotice`).
+   * 다른 문서의 문구는 적용일 전 그 문서 화면 맨 위에 뜬다(`legalDocAt`).
+   */
   notice?: NoticeText;
+  /** 적용일 전 새 판을 여는 접힘 문구. 적용일 전에 새 판을 미리 보여 줄 문서만 갖는다. */
+  upcomingLabel?: string;
+  /** 적용일 전 새 판의 제목. {date} 는 적용일로 채운다. */
+  upcomingTitle?: string;
 }
 
 /**
@@ -224,8 +231,8 @@ export function findLegal(
 }
 
 /**
- * 개정한 약관·처리방침·환불 정책을 적용하는 날(한국 날짜). 임시값이라 결제를 켜는 날이
- * 정해지면 이 값과 한국 판 JSON 의 적용일 문장·updatedAt 을 함께 고친다.
+ * 결제를 켜며 개정한 약관·처리방침·환불 정책을 적용한 날(한국 날짜). 첫 화면 띠가 이 날을 쓴다.
+ * 처리방침은 2026-11-06 판(직장 그룹)이 따로 있다. 그 적용일은 판 JSON 의 updatedAt 이고 `legalDocAt` 이 읽는다.
  */
 export const TERMS_EFFECTIVE_DATE = "2026-10-23";
 
@@ -250,4 +257,54 @@ export function termsNotice(
     effectiveDate,
     leadDays: TERMS_NOTICE_LEAD_DAYS,
   });
+}
+
+/** 적용일 전 새 판을 담는 자리의 id. 개정 공지 링크가 이 자리를 가리킨다. */
+export const UPCOMING_VERSION_ANCHOR = "upcoming-version";
+
+/** 한 시각에 화면이 보여 줄 문서. */
+export interface LegalDocumentAt {
+  /** 그 시각에 적용 중인 판을 본문으로 둔 문서. */
+  doc: LegalDocument;
+  /** 적용일이 아직 오지 않은 새 판. 없으면 null 이다. */
+  upcoming: LegalVersion | null;
+  /** 문서 화면 맨 위의 개정 공지. 공지 기간 밖이거나 문구가 없으면 null 이다. */
+  notice: Notice | null;
+}
+
+/**
+ * 판 JSON 의 맨 위 판은 가장 새 판이다. 그 판의 updatedAt(적용일, 한국 날짜)이 아직 오지 않았으면
+ * 바로 앞 판(previous 첫째)을 지금 판으로 보여 주고 새 판은 따로 낸다. 적용일 이전 판정은 서버 시계로 한다.
+ * 적용일 전 TERMS_NOTICE_LEAD_DAYS 일부터는 문서의 notice 문구로 공지를 낸다. 적용일이 되면 새 판이
+ * 지금 판이 되고 공지는 내려간다. 처리방침이 "적용일 7일 전부터 이 페이지에 알립니다"라고 약속한 자리다.
+ */
+export function legalDocAt(doc: LegalDocument, now: Date, locale: Locale): LegalDocumentAt {
+  const today = kstDate(now);
+  const [inForce, ...older] = doc.previous ?? [];
+  if (today === null || today >= doc.updatedAt || inForce === undefined) {
+    return { doc, upcoming: null, notice: null };
+  }
+
+  const upcoming: LegalVersion = {
+    title: fmt(doc.upcomingTitle ?? "{date}", { date: koreanDate(doc.updatedAt) }),
+    updatedAt: doc.updatedAt,
+    intro: doc.intro,
+    sections: doc.sections,
+  };
+  const current: LegalDocument = {
+    ...doc,
+    updatedAt: inForce.updatedAt,
+    intro: inForce.intro,
+    sections: inForce.sections,
+    previous: older,
+  };
+  const notice = doc.notice
+    ? buildNotice(now, {
+        text: doc.notice,
+        href: `${localePath(locale, `/legal/${doc.slug}`)}#${UPCOMING_VERSION_ANCHOR}`,
+        effectiveDate: doc.updatedAt,
+        leadDays: TERMS_NOTICE_LEAD_DAYS,
+      })
+    : null;
+  return { doc: current, upcoming, notice };
 }

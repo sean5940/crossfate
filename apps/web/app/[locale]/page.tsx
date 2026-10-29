@@ -2,21 +2,36 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 
+import { FaqList } from "@/components/FaqList";
 import { NoticeBanner } from "@/components/NoticeBanner";
+import { GuideIndexLink } from "@/components/guides/GuideIndexLink";
+import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { pageContext } from "@/i18n/server";
-import { faqJsonLd, getFaq } from "@/lib/faq";
 import { termsNotice } from "@/lib/legal";
 import { systemGuides } from "@/lib/systemGuide";
+import { guideIndexLinkLang } from "@/server/guides/guide-routing";
+import { getGuideArticles } from "@/server/guides/guide-source";
+import { alternatesMetadata } from "@/server/seo/alternates";
+import { faqItemsFor } from "@/server/seo/faq-items";
+import { isIndexingReleased } from "@/server/seo/release";
+import { homeDescription } from "@/server/seo/page-seo";
+import { homeJsonLdBlocks } from "@/server/seo/page-json-ld";
+import { findPublicPage } from "@/server/seo/public-pages";
+import { siteVerificationMetadata } from "@/server/seo/verification";
 
 type Params = { params: Promise<{ locale: string }> };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
-  const { ui } = await pageContext(params);
+  const { locale, ui } = await pageContext(params);
+  const page = findPublicPage("home");
+  const verification = siteVerificationMetadata();
   return {
     title: ui.home.metaTitle,
-    description: ui.home.metaDescription,
+    description: homeDescription(locale),
+    alternates: page ? alternatesMetadata(page, locale) : undefined,
+    ...(verification ? { verification } : {}),
     openGraph: {
       title: ui.home.metaTitle,
       description: ui.home.ogDescription,
@@ -36,6 +51,13 @@ export default async function Home({ params }: Params) {
   const t = ui.home;
   const href = (path: string) => localePath(locale, path);
 
+  // 화면 FAQ 와 FAQPage 블록이 이 목록 하나를 함께 쓴다.
+  const homePage = findPublicPage("home");
+  const faqItems = homePage === null ? null : faqItemsFor(homePage, locale);
+
+  // 해설 글 목록 링크는 표지가 켜지고 그 언어 글이 있을 때만 낸다.
+  const guideLinkLang = isIndexingReleased() ? guideIndexLinkLang(locale, getGuideArticles()) : null;
+
   /**
    * 체계 소개는 해설 페이지와 같은 곳에서 가져온다. 두 벌로 두면 한쪽만
    * 고치는 일이 생긴다. 랜딩에는 첫 문단만 싣는다.
@@ -51,11 +73,10 @@ export default async function Home({ params }: Params) {
     <main className="mx-auto flex w-full max-w-2xl flex-col px-6 pt-16 sm:px-8 sm:pt-24">
       <NoticeBanner notice={notice} />
 
-      {/* 검색엔진이 문답을 그대로 읽을 수 있게 구조화해 둔다. */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(locale)) }}
-      />
+      {/* 검색엔진이 사이트·조직·문답을 그대로 읽을 수 있게 구조화해 둔다. 표지가 꺼지면 내지 않는다. */}
+      {homeJsonLdBlocks(locale, faqItems ?? []).map((json) => (
+        <JsonLdScript key={json} json={json} />
+      ))}
 
       <p className="font-display text-xs tracking-[0.35em] text-[var(--color-gold)]/70">
         CROSSFATE
@@ -63,10 +84,10 @@ export default async function Home({ params }: Params) {
 
       <h1 className="mt-4 font-display text-4xl font-bold leading-tight sm:text-5xl">
         {t.title}
-        <span className="mt-3 block text-lg font-medium leading-snug text-[var(--color-muted)] sm:text-xl">
-          {t.subtitle}
-        </span>
       </h1>
+      <p className="mt-3 font-display text-lg font-medium leading-snug text-[var(--color-muted)] sm:text-xl">
+        {t.subtitle}
+      </p>
 
       <p className="mt-6 text-[17px] font-medium leading-relaxed">{t.lead}</p>
       <p className="mt-3 text-[15px] leading-relaxed text-[var(--color-muted)]">
@@ -99,6 +120,8 @@ export default async function Home({ params }: Params) {
         {t.cta}
       </Link>
       <p className="mt-3 text-center text-xs text-[var(--color-muted)]">{t.ctaNote}</p>
+
+      {guideLinkLang && <GuideIndexLink lang={guideLinkLang} />}
 
       <section className="mt-16">
         <h2 className="font-display text-2xl font-bold">{t.whyTitle}</h2>
@@ -152,21 +175,7 @@ export default async function Home({ params }: Params) {
 
       <section className="mt-14">
         <h2 className="font-display text-2xl font-bold">{t.faqTitle}</h2>
-        <div className="mt-4 space-y-2.5">
-          {getFaq(locale).map((item) => (
-            <details
-              key={item.q}
-              className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] px-4 py-3.5"
-            >
-              <summary className="cursor-pointer list-none text-[15px] font-semibold">
-                {item.q}
-              </summary>
-              <p className="mt-2.5 text-[14px] leading-relaxed text-[var(--color-text)]/85">
-                {item.a}
-              </p>
-            </details>
-          ))}
-        </div>
+        {faqItems !== null && <FaqList items={faqItems} />}
       </section>
 
       <Link

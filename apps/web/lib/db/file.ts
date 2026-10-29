@@ -13,6 +13,8 @@ import path from "node:path";
 import type { BirthInput } from "@crossfate/engines";
 import type { ProductId } from "@crossfate/narrate";
 
+import { createFileGroupStore } from "../../server/groups/file-group-store";
+
 import type { Purchase, Store, StoredMatch, StoredReading } from "./types";
 import { newId } from "./types";
 
@@ -210,6 +212,10 @@ export function fileStore(): Store {
         }
       }
       await save(db);
+      // 결과를 지울 때와 같은 그룹 정리(멤버 자리·남은 그룹 상세·빈 그룹)를 지운 결과마다 친다.
+      // 그룹은 같은 폴더의 `groups.json` 에 따로 있다. 폴더는 위 save 가 만든다.
+      const groups = createFileGroupStore(DATA_DIR);
+      for (const id of [...expired].sort()) await groups.removeResultEverywhere(id);
       return { readings: expired.size, purchases };
     },
   };
