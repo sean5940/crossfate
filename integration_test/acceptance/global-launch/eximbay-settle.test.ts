@@ -3,7 +3,7 @@
  * 엑심베이 결제 확인 인수 테스트다. TC-global-launch-013·014·015·046 을 본다.
  *
  * 머리 단언: 모든 시험이 끝난 뒤 afterEach 에서 `payButtonCount` 손 조각 2·0, `hangulCount('Life 원 Flow')` 1,
- * `isLocaleEnabled('en')` true, 영어 값 상수가 화면 명세 3절과 같은지 본다.
+ * `isLocaleEnabled('en')` true, 이 파일이 기대값으로 쓰는 결제 미확인 문구 상수가 화면 명세 3절과 같은지 본다.
  * 014 는 결과 페이지를 렌더해 열어보기 버튼 유무를 보고, 046 은 결제 미확인 문구 상수를 견주기 때문이다.
  * 스텁의 `startCheckoutForTest` 는 `ready` 를 내지 않아 구매를 만드는 줄이 먼저 assertion 으로 실패한다.
  */
@@ -67,7 +67,7 @@ vi.setConfig({ testTimeout: 120_000 });
 
 beforeEach(() => stubGlobalLaunchEnv());
 afterEach(restoreEnv);
-afterEach(() => expectHeads({ payButtonCount, hangulCount, isLocaleEnabled, specEn: true }));
+afterEach(() => expectHeads({ payButtonCount, hangulCount, isLocaleEnabled, specEn: "unconfirmed" }));
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const LUCK = FIXTURE_SUBJECTS["luck-deep"];
