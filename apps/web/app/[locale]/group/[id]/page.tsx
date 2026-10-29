@@ -75,12 +75,12 @@ export default async function Page({
 
   if (view.kind === "join") return <JoinForm groupId={id} locale={locale} messages={JOIN_MESSAGES_KO} />;
 
-  // pastItem 은 함수라 클라이언트 컴포넌트로 넘기지 못한다. 서버에서 떼고 나머지만 넘긴다.
-  // 컴포넌트 props 타입이 pastItem 칸을 요구하지만 두 컴포넌트는 그 칸을 읽지 않는다.
+  // 함수는 클라이언트 컴포넌트로 넘기지 못한다(RSC 직렬화가 던진다). pastItem 은 서버에서 떼고 나머지만 넘긴다.
+  // 함수 칸이 있는 그룹 화면 문구(GROUP_PAGE_MESSAGES_KO)는 클라이언트 컴포넌트가 직접 불러 쓰므로 넘기지 않는다.
   const pastLabel = periodDeepMessagesKo("group-deep", String(kstYear(now)), true).pastItem;
-  const stripDeepMessages = (periodKey: string, isCurrent: boolean) => {
+  const stripDeepMessages = (periodKey: string, isCurrent: boolean): Omit<PeriodDeepMessages, "pastItem"> => {
     const { pastItem: _pastItem, ...rest } = periodDeepMessagesKo("group-deep", periodKey, isCurrent);
-    return rest as PeriodDeepMessages;
+    return rest;
   };
   const buyHref = periodCheckoutPath({ product: "group-deep", subjectId: id, locale });
   const groupPath = localePath(locale, `/group/${id}`);
@@ -107,7 +107,6 @@ export default async function Page({
           groupId={view.groupId}
           viewerResultId={view.selfResultId}
           view={view.deep}
-          messages={messages}
           deepMessages={stripDeepMessages(String(currentYear), true)}
           buyHref={buyHref}
           showPaidNotice={paidYear === currentYear}
@@ -127,7 +126,6 @@ export default async function Page({
           year={view.selected.year}
           view={view.selected.view}
           axesOpen={view.deep?.kind === "axes_open"}
-          messages={messages}
           deepMessages={stripDeepMessages(String(view.selected.year), false)}
           showPaidNotice={paidYear === view.selected.year}
         />
@@ -139,7 +137,6 @@ export default async function Page({
           isCreatorMember={view.isCreatorMember}
           isLastMember={view.isLastMember}
           viewerHasKeepablePurchase={view.viewerHasKeepablePurchase}
-          messages={messages}
         />
       </div>
     </main>
