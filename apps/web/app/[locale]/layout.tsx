@@ -101,7 +101,7 @@ export default async function RootLayout({
               {CONTACT_EMAIL}
             </a>
           </p>
-          {businessReady() && (
+          {locale === "ko" && businessReady() && (
             <p className="mt-2 text-center text-[11px] leading-relaxed text-[var(--color-muted)]">
               {businessFooterFields()
                 .filter((field) => field.key !== "email")

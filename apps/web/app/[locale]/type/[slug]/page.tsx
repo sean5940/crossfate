@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { domainCopy, emblemFor, typeNames, type Locale } from "@crossfate/narrate";
 
 import { TypeArt } from "@/components/TypeArt";
+import { uxKeyGL } from "@/components/global-launch/ux-key";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
@@ -82,7 +83,7 @@ export default async function TypePage({ params }: Params) {
   );
 
   return (
-    <main className="mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20">
+    <main data-ux-key={uxKeyGL("06", "content")} className="mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20">
       {ld && <JsonLdScript json={ld} />}
       <Link
         href={localePath(locale, "/")}

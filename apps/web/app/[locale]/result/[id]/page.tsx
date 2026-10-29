@@ -47,7 +47,6 @@ import { PeriodDeepArea } from "@/components/fortune-calendar/PeriodDeepArea";
 import { YearArea } from "@/components/fortune-calendar/YearArea";
 import { periodDeepMessagesKo, YEAR_AREA_MESSAGES_KO } from "@/components/fortune-calendar/messages";
 import { localePath, type AppLocale } from "@/i18n/config";
-import { publicPath } from "@/i18n/public-path";
 import { pageContext } from "@/i18n/server";
 import { defaultPayerName } from "@/lib/checkoutCustomer";
 import { genderPickView } from "@/lib/genderPick";
@@ -366,7 +365,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
 
       <div className="mt-8">
         <Link
-          href={publicPath(locale, `/invite/${id}`)}
+          href={localePath(locale, `/invite/${id}`)}
           className="flex h-14 items-center justify-center rounded-full bg-[var(--color-gold)] text-lg font-semibold text-[var(--color-ink)] transition-transform active:scale-[0.98]"
         >
           {t.matchCta}

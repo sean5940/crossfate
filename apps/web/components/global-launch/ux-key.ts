@@ -1,4 +1,4 @@
-// 시그니처는 ADR-0012 6절 그대로.
+// uxKeyGL 몸체는 TASK-6 이 채웠다. 시그니처는 ADR-0012 6절 그대로.
 import type { PremiumProduct } from "@/server/purchases/purchase-store";
 
 export type GlobalLaunchScreen = "01" | "02" | "03" | "04" | "05" | "06";

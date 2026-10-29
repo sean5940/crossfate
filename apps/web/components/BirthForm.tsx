@@ -19,6 +19,8 @@ interface Props {
   /** 궁합 폼일 때 초대한 사람의 아이디를 함께 보낸다. */
   inviterId?: string;
   nicknameLabel?: string;
+  /** 인수 시험이 요소를 찾는 data-ux-key 값. 넘기지 않으면 속성을 달지 않는다. */
+  uxKeys?: { form?: string; date?: string; place?: string; submit?: string };
 }
 
 export function BirthForm({
@@ -27,6 +29,7 @@ export function BirthForm({
   defaultCountry,
   inviterId,
   nicknameLabel,
+  uxKeys,
 }: Props) {
   const { locale, t: messages } = useI18n();
   const t = messages.birthForm;
@@ -62,6 +65,7 @@ export function BirthForm({
         startTransition(() => formAction(data));
       }}
       className="mt-8 space-y-6"
+      data-ux-key={uxKeys?.form}
     >
       {/* 저장하고 결과 페이지로 넘어가 계산이 끝날 때까지 덮어 둔다.
           입력이 잘못돼 되돌아오면 pending 이 풀리며 사라진다. */}
@@ -183,7 +187,7 @@ export function BirthForm({
         )}
       </div>
 
-      <div>
+      <div data-ux-key={uxKeys?.date}>
         <label
           htmlFor="date"
           className="block text-[13px] font-semibold text-[var(--color-text)]"
@@ -252,7 +256,7 @@ export function BirthForm({
         </p>
       </div>
 
-      <BirthPlaceField defaultCountry={defaultCountry} />
+      <BirthPlaceField defaultCountry={defaultCountry} uxKey={uxKeys?.place} />
 
       {state.error && (
         <p className="rounded-xl border border-[var(--color-split)]/40 bg-[var(--color-split)]/10 px-4 py-3 text-[13px] text-[var(--color-split)]">
@@ -263,6 +267,7 @@ export function BirthForm({
       <button
         type="submit"
         disabled={pending}
+        data-ux-key={uxKeys?.submit}
         className="flex h-14 w-full items-center justify-center rounded-full bg-[var(--color-gold)] text-lg font-semibold text-[var(--color-ink)] transition-transform active:scale-[0.98] disabled:opacity-60"
       >
         {pending ? t.pending : submitLabel}
