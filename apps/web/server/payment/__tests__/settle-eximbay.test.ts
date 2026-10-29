@@ -53,6 +53,17 @@ describe("settleEximbayPayment", () => {
     expect((await store.findById("p1"))?.paymentConfirmedAt).toBeNull();
   });
 
+  it("결제 키가 빈 구매에 빈 결제 번호가 와도 payment_mismatch 로 거절하고 포트원을 부르지 않는다", async () => {
+    const record = eximbayPendingRecord({ id: "p1", product: "luck-deep", subjectId: "s1" });
+    const { store, lookup, deps } = setup(paid({ paymentId: "" }), { ...record, paymentKey: "" });
+
+    const result = await settleEximbayPayment({ purchaseId: "p1", paymentId: "" }, deps);
+
+    expect(result).toEqual({ status: "rejected", code: "payment_mismatch" });
+    expect(lookup.calls).toEqual([]);
+    expect((await store.findById("p1"))?.paymentConfirmedAt).toBeNull();
+  });
+
   it("이미 결제가 확인된 구매는 already_settled 로 거절하고 포트원을 부르지 않는다", async () => {
     const confirmed = { ...eximbayPendingRecord({ id: "p1", product: "luck-deep", subjectId: "s1" }), paymentConfirmedAt: new Date("2026-11-01T00:00:00.000Z") };
     const { lookup, deps } = setup(paid(), confirmed);

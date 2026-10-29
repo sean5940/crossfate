@@ -58,7 +58,8 @@ export async function settleEximbayPayment(
     return { status: "rejected", code: "not_eximbay" };
   }
   // 아래 두 판정은 포트원을 부르기 전에 끝낸다.
-  if (input.paymentId !== record.paymentKey) {
+  // 결제 키가 빈 구매는 빈 결제 번호와도 맞지 않게 막는다.
+  if (record.paymentKey === "" || input.paymentId !== record.paymentKey) {
     return { status: "rejected", code: "payment_mismatch" };
   }
   if (record.paymentConfirmedAt !== null) {
