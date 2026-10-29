@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { DEFAULT_LOCALE, findProduct, type Locale } from "@crossfate/narrate";
@@ -160,6 +161,8 @@ export async function unlockReport(
       targetId: String(formData.get("targetId") ?? "").trim(),
       locale,
       consent: formData.get("consent") === "on",
+      // 쿠키는 group-deep 만 쓴다. week-deep·year-deep 은 헤더를 읽지 않는다.
+      cookieHeader: rawProductId === "group-deep" ? (await headers()).get("cookie") : null,
     });
     if (!started.ok) return { error: getMessages(locale).ui.errors[started.error] };
     return { checkout: started.checkout };
