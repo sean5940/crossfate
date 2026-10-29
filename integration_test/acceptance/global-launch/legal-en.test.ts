@@ -3,7 +3,8 @@
  * 공통 영어 약관 인수 테스트다. TC-global-launch-027·028·029 를 본다.
  *
  * 머리 단언: 모든 시험이 끝난 뒤 afterEach 에서 `hangulCount('Life 원 Flow')` 가 1 이고 `isLocaleEnabled('en')` 이 true 인지,
- * 이 에픽 Key 문자열이 레지스트리와 같은지, 영어 값 상수가 화면 명세 3절과 글자 그대로 같은지 본다.
+ * 이 에픽 Key 문자열이 레지스트리와 같은지, 027·029 가 기대값으로 쓰는 공통 영어 약관 상수가 화면 명세 3절과 글자 그대로 같은지 본다.
+ * 028 의 결제 화면 고지는 렌더한 화면을 `SPEC_EN` 과 바로 견주므로 머리에서 결제 화면 문구 상수를 따로 보지 않는다.
  * 이 파일은 결제창 요소를 세지 않아 `payButtonCount` 는 부르지 않는다.
  * 약관 JSON(`GLOBAL.en.json`·`global-en-clauses.json`)은 구현 task 가 만들기 전이라 없다. 읽기를 `settle` 로 감싸 assertion 으로 실패하게 한다.
  */
@@ -55,7 +56,7 @@ vi.mock("@/server/purchases/purchase-store", async (importOriginal) => ({
 vi.setConfig({ testTimeout: 120_000 });
 
 afterEach(restoreEnv);
-afterEach(() => expectHeads({ hangulCount, isLocaleEnabled, keys: true, specEn: true }));
+afterEach(() => expectHeads({ hangulCount, isLocaleEnabled, keys: true, specEn: "legal" }));
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const HANGUL = /[ㄱ-ㅎㅏ-ㅣ가-힣]/;

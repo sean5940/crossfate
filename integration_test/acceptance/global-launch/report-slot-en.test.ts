@@ -3,7 +3,7 @@
  * en 결제 확인 리포트의 열기 전 자리 인수 테스트다. TC-global-launch-016 을 본다.
  *
  * 머리 단언: 모든 시험이 끝난 뒤 afterEach 에서 `hangulCount('Life 원 Flow')` 가 1 이고 `isLocaleEnabled('en')` 이 true 인지,
- * 영어 값 상수가 화면 명세 3절과 글자 그대로 같은지 본다. 이 파일은 결제창 요소를 세지 않아 `payButtonCount` 는 부르지 않는다.
+ * 이 파일이 기대값으로 쓰는 열어보기 문구 상수가 화면 명세 3절과 글자 그대로 같은지 본다. 이 파일은 결제창 요소를 세지 않아 `payButtonCount` 는 부르지 않는다.
  * 리포트·궁합 유료 항목 원천은 support/report-source.ts 의 대체다. locale 인자가 'en' 이면 영어 픽스처를 내고 어느 locale 로 불렸는지 쌓는다.
  */
 
@@ -56,7 +56,7 @@ vi.setConfig({ testTimeout: 120_000 });
 
 beforeEach(resetSourceCalls);
 afterEach(restoreEnv);
-afterEach(() => expectHeads({ hangulCount, isLocaleEnabled, specEn: true }));
+afterEach(() => expectHeads({ hangulCount, isLocaleEnabled, specEn: "openStep" }));
 
 const SLOT = {
   "luck-deep": { screen: "01", render: resultPageElement },
