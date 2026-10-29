@@ -1,4 +1,4 @@
-// 스텁(TASK-0a). 몸체는 구현 task 가 채운다. 시그니처는 ADR-0014 6절 그대로.
+// 시그니처는 ADR-0014 6절 그대로. 결과·궁합 만들기 몸체는 TASK-7 이 채웠고 나머지 빈 자리는 구현 task 가 채운다.
 /**
  * 언어별 화면과 진입 응답의 시험 진입점이다 (ADR-0014 6절).
  *
@@ -24,7 +24,8 @@ import SystemPage from "@/app/[locale]/system/[slug]/page";
 import TypePage from "@/app/[locale]/type/[slug]/page";
 import { invitePageElement, matchPageElement, resultPageElement } from "@/components/global-launch/__tests__/sale-screens";
 import { checkoutScreenElement } from "@/components/open-step/__tests__/premium-screens";
-import type { AppLocale } from "@/i18n/config";
+import { localePath, type AppLocale } from "@/i18n/config";
+import { submitMatch, submitReading } from "@/lib/birth-submit";
 import { decideEntry } from "@/lib/geo/entry-gate";
 
 export type GlobalLaunchPage =
@@ -121,8 +122,9 @@ export async function createFreeResultForTest(input: {
   birthPlace?: string;
   locale: AppLocale;
 }): Promise<{ resultId: string; path: string }> {
-  void input;
-  return { resultId: "", path: "" };
+  const submitted = await submitReading(birthForm(input));
+  if (!submitted.ok) throw new Error(`결과 만들기 실패: ${submitted.error}`);
+  return { resultId: submitted.id, path: submitted.path };
 }
 
 export async function createMatchForTest(input: {
@@ -130,8 +132,40 @@ export async function createMatchForTest(input: {
   partnerBirthDate: string;
   locale: AppLocale;
 }): Promise<{ inviteId: string; invitePath: string; matchId: string; matchPath: string }> {
-  void input;
-  return { inviteId: "", invitePath: "", matchId: "", matchPath: "" };
+  const inviter = await submitReading(birthForm({ birthDate: input.inviterBirthDate, locale: input.locale }));
+  if (!inviter.ok) throw new Error(`초대한 쪽 결과 만들기 실패: ${inviter.error}`);
+  const form = birthForm({ birthDate: input.partnerBirthDate, locale: input.locale });
+  form.set("inviterId", inviter.id);
+  const match = await submitMatch(form);
+  if (!match.ok) throw new Error(`궁합 만들기 실패: ${match.error}`);
+  return {
+    inviteId: inviter.id,
+    invitePath: localePath(input.locale, `/invite/${inviter.id}`),
+    matchId: match.id,
+    matchPath: match.path,
+  };
+}
+
+/**
+ * 운영 폼이 보내는 칸과 같은 이름으로 생년월일 폼을 만든다. 출생지는 있을 때만 넣는다.
+ * 스위치가 꺼져 있으면 제출이 en 을 꺼진 언어로 보고 ko 경로를 내므로 localePageElement 처럼 직접 켠다.
+ */
+function birthForm(input: { birthDate: string; birthTime?: string; birthPlace?: string; locale: AppLocale }): FormData {
+  vi.stubEnv("GLOBAL_LAUNCH", "on");
+  const form = new FormData();
+  form.set("locale", input.locale);
+  form.set("date", input.birthDate);
+  if (input.birthTime) form.set("time", input.birthTime);
+  else form.set("unknownTime", "on");
+  if (input.birthPlace) {
+    form.set("placeCountry", "KR");
+    form.set("placeCity", "1");
+    form.set("placeName", input.birthPlace);
+    form.set("placeLat", "37.5665");
+    form.set("placeLon", "126.978");
+    form.set("placeTz", "Asia/Seoul");
+  }
+  return form;
 }
 
 export interface EntryRequestInput {

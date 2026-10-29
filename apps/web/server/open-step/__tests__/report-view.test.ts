@@ -213,6 +213,36 @@ describe("리포트 영역 읽기", () => {
   });
 });
 
+describe("리포트 영역 읽기의 locale 전달", () => {
+  // 인자를 안 넘긴 시험이 곧 ko 대조다. 같은 흐름에서 en 을 넘기면 읽기 함수가 받는 값만 달라진다.
+  it.each([
+    { situation: "locale 인자를 en 으로 주면 제목 읽기가 en 을 받는다", locale: "en", expected: "en" },
+    { situation: "locale 인자를 빼면 제목 읽기에도 locale 을 넘기지 않는다", locale: undefined, expected: undefined },
+  ] as const)("열기 전 구매는 $situation", async ({ locale, expected }) => {
+    source.report = reportWithBodies();
+    const store = createMemoryPurchaseStore([purchaseRecord()]);
+    const readOutline = vi.spyOn(content, "loadReportOutline");
+
+    await getReportView("luck-deep", "subject-1", { store }, locale);
+
+    expect(readOutline).toHaveBeenCalledWith("luck-deep", "subject-1", expected);
+  });
+
+  it("열람 시각이 있는 궁합 구매는 locale 인자 en 을 제목·본문·유료 항목 읽기에 모두 넘긴다", async () => {
+    source.report = reportWithBodies();
+    const store = createMemoryPurchaseStore([matchPurchase({ openedAt: FIRST_OPEN_AT })]);
+    const readOutline = vi.spyOn(content, "loadReportOutline");
+    const readSections = vi.spyOn(content, "loadReportSections");
+    const readItems = vi.spyOn(content, "loadMatchPaidItems").mockResolvedValue(MATCH_ITEMS);
+
+    await getReportView("match-deep", MATCH_SUBJECT, { store }, "en");
+
+    expect(readOutline).toHaveBeenCalledWith("match-deep", MATCH_SUBJECT, "en");
+    expect(readSections).toHaveBeenCalledWith("match-deep", MATCH_SUBJECT, "en");
+    expect(readItems).toHaveBeenCalledWith(MATCH_SUBJECT, "en");
+  });
+});
+
 describe("리포트 영역의 궁합 유료 항목", () => {
   // 아래 두 시험의 "읽지 않는다"는 단언은 이 시험이 양성 대조다. 같은 궁합 구매에 열람 시각이 있으면 한 번 읽는다.
   it("열람 시각이 있는 궁합 구매는 궁합 유료 항목을 담아 돌려주고 그 궁합 id 로 한 번 읽는다", async () => {

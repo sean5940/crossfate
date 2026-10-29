@@ -5,7 +5,7 @@
  *
  * 리포트 제목과 목차와 단순 변심 환불 불가 안내 문구와 누구나 열기 고지와 열어보기 버튼을 위에서 아래로 그린다. 본문 문장은 그리지 않는다.
  * 안내 문구와 고지는 서로 다른 요소다. 고지가 버튼 바로 앞 형제다. 둘 다 `NOTICE_BOX_CLASS` 로 본문 크기 이상의 굵은 글씨와 왼쪽 색 띠와 옅은 배경을 쓴다. 확인 창과 동의 칸은 두지 않는다.
- * 버튼을 누르면 `endpoint`(기본값 `/api/open-step/open`)로 `{ product, subjectId }` 를 POST 로 한 번 보낸다.
+ * 버튼을 누르면 `endpoint`(기본값 `/api/open-step/open`)로 `{ product, subjectId }`(`locale` prop 이 있으면 `locale` 도) 를 POST 로 한 번 보낸다.
  * 요청이 나가 있는 동안은 같은 버튼을 막고 안에 `여는 중…` 을 보인다. 화면이 다시 그려지기 전에 연달아 눌러도 요청이 하나만 나가도록 `useRef` 잠금을 함께 둔다.
  * `fetch` 가 거부되면 오프라인 문구를, 응답이 실패이거나 본문이 `{ status: "opened", sections }` 꼴이 아니면 서버 오류 문구를 버튼 바로 아래에 보인다. 어느 쪽이든 버튼은 다시 눌린다.
  * 낙관적 표시와 자동 재전송은 하지 않는다. 저장이 끝난 응답을 받은 뒤에만 `OpenedReport` 로 바꾸고 초점을 첫 섹션 제목으로 옮긴다.
@@ -37,7 +37,7 @@ export interface OpenStepReportProps {
   // 궁합 유료 항목의 이름표다. 응답에 항목이 있어도 이름표가 없으면 그리지 않는다.
   paidItemsLabels?: MatchPaidItemsLabels;
   endpoint?: string;
-  // 스텁(TASK-0a)이라 요청 본문에 싣지 않는다. 구현 task 가 채운다.
+  // 있을 때만 요청 본문에 싣는다. 서버는 없으면 ko 로 읽는다.
   locale?: AppLocale;
 }
 
@@ -96,7 +96,11 @@ export function OpenStepReport(props: OpenStepReportProps): JSX.Element {
         response = await fetch(props.endpoint ?? DEFAULT_ENDPOINT, {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ product: props.product, subjectId: props.subjectId }),
+          body: JSON.stringify({
+            product: props.product,
+            subjectId: props.subjectId,
+            ...(props.locale !== undefined ? { locale: props.locale } : {}),
+          }),
         });
       } catch {
         dispatch({ type: "network_failed" });

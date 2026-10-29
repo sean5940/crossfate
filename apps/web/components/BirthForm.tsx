@@ -20,7 +20,7 @@ interface Props {
   inviterId?: string;
   nicknameLabel?: string;
   /** 인수 시험이 요소를 찾는 data-ux-key 값. 넘기지 않으면 속성을 달지 않는다. */
-  uxKeys?: { form?: string; date?: string; place?: string; submit?: string };
+  uxKeys?: { form?: string; date?: string; place?: string; submit?: string; error?: string };
 }
 
 export function BirthForm({
@@ -259,7 +259,11 @@ export function BirthForm({
       <BirthPlaceField defaultCountry={defaultCountry} uxKey={uxKeys?.place} />
 
       {state.error && (
-        <p className="rounded-xl border border-[var(--color-split)]/40 bg-[var(--color-split)]/10 px-4 py-3 text-[13px] text-[var(--color-split)]">
+        <p
+          data-ux-key={uxKeys?.error}
+          role={uxKeys?.error ? "alert" : undefined}
+          className="rounded-xl border border-[var(--color-split)]/40 bg-[var(--color-split)]/10 px-4 py-3 text-[13px] text-[var(--color-split)]"
+        >
           {state.error}
         </p>
       )}
