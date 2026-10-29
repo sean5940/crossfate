@@ -47,6 +47,7 @@ export interface PurchaseRecord {
   id: string;
   product: PremiumProduct;
   subjectId: string;
+  /** `currency` 통화의 최소 단위 정수다. USD 199 는 1.99달러이고 KRW 는 원이다. */
   amount: number;
   paymentKey: string;
   paymentConfirmedAt: Date | null;
@@ -54,11 +55,10 @@ export interface PurchaseRecord {
   refundedAt: Date | null;
   refundInquiryAt: Date | null;
   refundClaimedAt: Date | null;
-  // 스텁(TASK-0a). ADR-0013 6절에서는 필수 칸이다. 저장소 구현 task 가 필수로 조인다.
-  currency?: Currency;
-  payChannel?: PayChannel;
-  settleFailure?: SettleFailure | null;
-  settleCheckedAt?: Date | null;
+  currency: Currency;
+  payChannel: PayChannel;
+  settleFailure: SettleFailure | null;
+  settleCheckedAt: Date | null;
 }
 
 export type SettleFailure = "amount_mismatch" | "currency_mismatch";
