@@ -147,3 +147,27 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 비어 있으면 미실�
 - 운영 이관 적용 순서와 체크리스트 기록은 TASK-11 이 적는다(task N절). 이 task 는 운영 D1 에 아무것도 적용하지 않는다.
 - 검증 명령: 구현 단계 게이트는 `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base origin/epic/global-launch` 래퍼로만 돌린다. V1 인수 테스트 이름은 `TC-global-launch-018` 이다. V2 단위 시험은 `memory-settle.test.ts`·`d1-settle.test.ts`·`file-settle.test.ts` 이고 통과 수는 PR 본문에 쓴다.
 - 착수 지점: d52581e
+
+## 오케스트레이터 기록 (2026-10-29)
+
+에픽에 main 이 합쳐진 뒤(PR #225) 이 가지가 낡아 TC-global-launch-018 이 red 였다. 에픽 head 를 두 번 합쳤다. 처음은 e5369e4(main 합친 뒤), 두 번째는 작업 중 PR #223(TASK-1)이 들어가 움직인 59d2b7e 다.
+
+### 합치기 충돌
+
+- 충돌 다섯 파일(`sqliteD1UpTo.test.ts`·`purchase-store.ts`·`d1-purchase-store.ts`·`file-purchase-store.ts`·`memory-purchase-store.ts`)은 두 쪽 칸과 import 를 모두 남겨 풀었다.
+- D1 `PURCHASE_COLUMNS` 와 `PurchaseRow`, 파일 `StoredPurchase` 에 기간 칸 둘(`period_key`·`viewer_result_id`)과 새 칸 넷을 함께 둔다.
+- 메모리 저장소의 `createPendingPeriodPurchase` 가 만드는 기간 행은 새 칸 넷을 `KRW`·`domestic`·null·null 로 채운다. 기간 상품은 국내 원화 결제만 받고 D1 이관 기본값·파일 옛 행 읽기와 같은 값이다.
+
+### 원인 셋과 고친 방식
+
+1. 이관 번호 겹침. 운영 D1 에 `0006_fortune_calendar.sql` 이 이미 적용돼 있어 `0006_purchase_currency_channel.sql` 을 `0007_purchase_currency_channel.sql` 로 옮겼다(내용 그대로). `purchase-currency-channel-schema.test.ts` 는 0007 파일을 읽고 `sqliteD1UpTo(6)` 위에 얹어 옛 행이 KRW·domestic 으로 읽히는지 본다. main 의 `purchase-recreate.test.ts` 는 "모두 적용" DB 와 견주던 네 곳을 `sqliteD1UpTo(6)` 으로 바꿨다. 0007 이 칸을 더해 첫 시험이 깨졌다. 0006 을 가리키던 주석 셋도 고쳤다.
+2. D1 `createPending` 의 `on conflict(product_id, target_id)`. 0006 이 표 제약을 없애고 부분 유일 색인 `purchases_period_uq` 로 바꿔 `ON CONFLICT clause does not match any PRIMARY KEY or UNIQUE constraint` 로 던졌다(`d1-settle.test.ts` 의 createPending 사례 2건). 기간 행이 쓰는 충돌 대상 앞부분을 `periodConflictTarget()` 으로 꺼내 `PERIOD_CONFLICT_CLAUSE` 와 `createPending` 이 함께 쓴다. `PERIOD_CONFLICT_CLAUSE` 의 글자는 그대로라 이관 파일과 글자를 견주는 시험이 그대로 지난다. luck-deep·match-deep 행은 기간 칸이 null 이라 색인의 `period_key is null` 조건에 걸린다. 그래서 같은 (상품, 대상)은 한 행이고 넣기와 덮어쓰기가 여전히 문장 하나다. update 뒤 insert 두 문장 방식(`lib/db/d1.ts` 의 `recordPurchase`)은 쓰지 않았다. 문장 하나가 동시성 성질을 더 단순하게 지킨다. `d1-settle.test.ts` 에 시험 둘을 더했다. 동시에 온 결제 시작 둘이 행 하나·같은 id 로 모이는지, 같은 대상의 week-deep 기간 행이 있어도 부딪히지 않는지 본다.
+3. 필수 칸 넷 때문에 typecheck 11건 실패. ADR-0013 6절대로 필수를 유지하고 시험 픽스처에 기본값(`KRW`·`domestic`·null·null)을 넣었다. 대상은 fortune-calendar 시험 넷(`match-week-view`·`open-period-deep`·`period-deep-view`·`result-year-view`), groups 시험 여섯(`group-actions-leave`·`group-deep-open`·`group-deep-view`·`group-delete-batch`·`group-view`·`kept-view`), seo-geo-aeo 의 결제 시작 스텁 `apps/web/test-support/locale-flows.ts` 하나다. 공통 도우미가 없어 파일마다 넣었다. 인수 시험은 고치지 않았다.
+
+### 확인 결과 (head 857a5bf, 기준 에픽 head 59d2b7e)
+
+- `corepack pnpm install --frozen-lockfile --prefer-offline` 통과, `corepack pnpm typecheck` 종료 코드 0, `corepack pnpm --filter @crossfate/web lint` 오류 0 경고 15.
+- `corepack pnpm exec vitest run integration_test/acceptance/global-launch -t "TC-global-launch-018"`: 1 통과(72 건너뜀).
+- 전체 vitest(`--exclude '**/node_modules/**'`, 다른 worktree 없는 사본): head 통과 3118 실패 67, 에픽 head 통과 3048 실패 68. apps/web 아래 실패 0.
+- 에픽 head 대비 새 실패 1건: `integration_test/acceptance/fortune-calendar/env.test.ts` 「purchases 에 기간 키와 멤버 칸이 마지막 두 칸으로 더해져 있다」. `sqliteD1()`(모두 적용) 구매 표의 마지막 두 칸을 `period_key`·`viewer_result_id` 로 단언하는데 0007 이 `add column` 으로 칸 넷을 뒤에 붙여 `settle_failure`·`settle_checked_at` 이 나온다. 적용된 0006 을 고칠 수 없고 칸 순서를 앞으로 당길 수도 없어 이관 쪽으로는 못 고친다. fortune-calendar 인수 시험(QA 소유)이라 이 task 에서 고치지 않았다. 그 시험이 `sqliteD1UpTo(6)` 과 견주도록 QA 가 고쳐야 한다.
+- 에픽 head 대비 새로 통과: TC-global-launch-018, TC-fortune-calendar-073(`group-confirm-dialog.test.tsx`, 이 task 와 관계없어 흔들리는 시험으로 본다).
