@@ -14,6 +14,7 @@ import { useState, type JSX } from "react";
 import type { GroupDeepBody, GroupTipMember } from "@/server/groups/group-deep-content";
 import type { GroupTipsView } from "@/server/groups/group-deep-view";
 
+import { GROUP_PAGE_MESSAGES_KO } from "./group-messages";
 import type { GroupPageMessages } from "./group-messages";
 import type { PeriodDeepMessages } from "./messages";
 import { PaidNotice } from "./PaidNotice";
@@ -26,8 +27,9 @@ export interface GroupTipsAreaProps {
   year: number;
   view: GroupTipsView | { kind: "all_left" };
   axesOpen: boolean;
-  messages: GroupPageMessages;
-  deepMessages: PeriodDeepMessages;
+  /** 생략하면 한국어 상수를 쓴다. 서버 컴포넌트는 함수 칸이 있는 이 객체를 넘길 수 없어 생략한다. */
+  messages?: GroupPageMessages;
+  deepMessages: Omit<PeriodDeepMessages, "pastItem">;
   showPaidNotice?: boolean;
   /** 사지 않은 해의 구매 링크다. 없으면 구매 링크를 그리지 않는다. */
   buyHref?: string;
@@ -38,7 +40,8 @@ interface OpenedGroupDeep {
 }
 
 export function GroupTipsArea(props: GroupTipsAreaProps): JSX.Element {
-  const { view, messages, deepMessages } = props;
+  const { view, deepMessages } = props;
+  const messages = props.messages ?? GROUP_PAGE_MESSAGES_KO;
   const router = useRouter();
   const [openedTips, setOpenedTips] = useState<readonly GroupTipMember[] | null>(null);
 
