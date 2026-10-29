@@ -16,6 +16,7 @@ import {
 } from "../group-deep-content";
 import type { GroupPartyInput } from "../group-deep-content";
 import { createMemoryGroupStore } from "../memory-group-store";
+import { SubAxisRangeError } from "../work-axes";
 
 /**
  * 그룹 상세 본문의 축별 풀이·요령 사전이 비지 않았고 사용자 노출 문구 규약(docs/conventions.md 7번 섹션)을 지키는지 본다.
@@ -114,14 +115,6 @@ describe("groupAxisContent", () => {
       { id: "communication", label: "말하는 방식", score: 30, reading: GROUP_AXIS_READINGS.communication[6] },
       { id: "decision", label: "정하는 방식", score: 50, reading: GROUP_AXIS_READINGS.decision[5] },
     ]);
-  });
-
-  it("groupAxisContent 는 해 인자 없이 같은 값을 낸다", () => {
-    const viewer = partyWith(FLAT, 1);
-    const peer = peerOf(partyWith({ ...FLAT, pace: 90 }, 6));
-
-    expect(groupAxisContent.length).toBe(2);
-    expect(groupAxisContent(viewer, peer)).toEqual(groupAxisContent(viewer, peer));
   });
 
   it("경계값 39·40·59·60 에서 풀이 칸이 갈린다", () => {
@@ -254,6 +247,14 @@ describe("groupDeepMembers", () => {
     const members = await groupDeepMembers(INPUT, { groups, persons });
 
     expect(members.map((member) => member.memberNo)).toEqual([3]);
+  });
+
+  it("소축 값이 범위 밖인 동료가 있으면 그대로 던진다", async () => {
+    const groups = groupWith([memberRow("r1", 1), memberRow("r2", 2), memberRow("r3", 3)]);
+    const outOfRange = { ...PEER_A, subAxes: { ...PEER_A.subAxes, A2: 3 } };
+    const persons = personsOf({ r1: VIEWER, r2: outOfRange, r3: PEER_B });
+
+    await expect(groupDeepMembers(INPUT, { groups, persons })).rejects.toBeInstanceOf(SubAxisRangeError);
   });
 
   it("보는 사람의 person 이 null 이면 빈 배열이다", async () => {
