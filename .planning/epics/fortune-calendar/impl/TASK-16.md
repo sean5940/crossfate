@@ -175,5 +175,5 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 ## 오케스트레이터 기록 (2026-10-29)
 
 - 워커가 PR #190 에서 TC-fortune-calendar-064 하나만 실패한다고 `needs_human` 으로 멈췄다. 원인은 인수 시험 도우미 `membersOf` 가 응답 최상위 `members` 를 읽은 것이다. 설계(`context/TASK-0a.md` 의 `OpenPeriodDeepResult`)의 그룹 상세 열어보기 응답은 `{ status, body: { product, body: { year, members } } }` 다. QA 몫이라 오케스트레이터가 PR #192 로 도우미를 고쳐 에픽에 머지했다.
-- TASK-22 가지가 TASK-16 가지 위에서 만들어져 PR #191(TASK-22) 머지 때 이 task 의 커밋이 에픽에 함께 들어갔다. 그래서 PR #190 은 GitHub 에서 머지됨으로 바뀌어 그 PR 로는 다시 검증할 수 없다. 이 가지(`-r2`)는 이 기록만 더해 검증을 다시 받는다.
+- TASK-22 가지가 TASK-16 가지 위에서 만들어져 PR #191(TASK-22) 머지 때 이 task 의 커밋이 에픽에 함께 들어갔다. 그래서 PR #190 은 GitHub 에서 머지됨으로 바뀌어 그 PR 로는 다시 검증할 수 없다. 이 가지(`-r3`)는 PR #190 head 위에 도우미 고침과 이 기록을 얹고 TASK-16 착수 지점(07ac5ea)을 base 로 둔 임시 가지에 PR 을 올려 TASK-16 구현 diff 전체로 검증을 다시 받는다. 검증 뒤 그 PR 은 닫고 임시 가지는 지운다(코드는 이미 에픽에 있다).
 - 에픽 head `fd8a8c2` 에서 이 task 의 TC 여덟(006·033·034·055·060·061·064·072)이 모두 통과한다. 같은 실행에서 실패한 fortune-calendar TC 는 027·051·059·065~067·069·071·075~079·086 이고 모두 TASK-17 의 `tested-by` 다(결과 페이지 그룹 자리와 남은 판). open-to-unlock 의 support-ux-copy·registry 두 건은 main 에서도 실패하는 기존 결함이다.
