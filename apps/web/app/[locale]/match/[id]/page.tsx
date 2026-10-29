@@ -32,6 +32,8 @@ import { WeekArea } from "@/components/fortune-calendar/WeekArea";
 import { YearMatchLine } from "@/components/fortune-calendar/YearMatchLine";
 import { periodDeepMessagesKo, WEEK_AREA_MESSAGES_KO } from "@/components/fortune-calendar/messages";
 import { getMatchPaidItemsLabels, getOpenStepMessages } from "@/components/open-step/messages";
+import { getUnconfirmedMessages } from "@/components/global-launch/unconfirmed-messages";
+import type { AppLocale } from "@/i18n/config";
 import { ReportArea } from "@/components/open-step/ReportArea";
 import { Paywall } from "@/components/Paywall";
 import { ShareBar } from "@/components/ShareBar";
@@ -107,7 +109,9 @@ export default async function MatchPage({ params, searchParams }: Params) {
   // 궁합은 점수부터 유료다(products.ts). 한 사람이 열면 같은 링크로 둘 다 본다.
   const purchase = await findUnlockedPurchase("match-deep", id);
   // 열기 전인지 연 뒤인지는 이 한 곳에서 정한다.
-  const reportView = await getReportView("match-deep", id);
+  // 결제 미확인 갈래의 제목과 안내는 영어와 한국어만 있어 그 밖의 언어는 한국어로 읽는다.
+  const reportLocale: AppLocale = locale === "en" ? "en" : "ko";
+  const reportView = await getReportView("match-deep", id, undefined, reportLocale);
   const mode = matchPageMode(reportView, purchase);
   const omitPaidOffer = shouldOmitPaidOffer(locale, purchase !== null);
   const adapter = paymentAdapter();
@@ -317,6 +321,7 @@ export default async function MatchPage({ params, searchParams }: Params) {
             view={reportView}
             messages={getOpenStepMessages(locale)}
             paidItemsLabels={getMatchPaidItemsLabels(locale)}
+            unconfirmedMessages={getUnconfirmedMessages(reportLocale)}
           />
           {receipt && <PurchaseReceipt fields={receipt} t={ui.receipt} />}
         </>
