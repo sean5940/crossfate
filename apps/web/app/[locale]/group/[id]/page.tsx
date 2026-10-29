@@ -2,6 +2,7 @@
  * 그룹 페이지다 (ADR-0007 6절 `/[locale]/group/[id]`).
  * 단계가 닫혔으면 404 이고 한국어가 아닌 로캘은 저장소를 읽기 전에 한국어 주소로 307 이동한다.
  * `getGroupView` 가 고른 갈래대로 그룹 없음 문구·들어오기 폼·멤버 화면을 그린다.
+ * 멤버 화면은 간단판 목록 아래에 내 기준 그룹 상세 자리·지난해 목록·고른 지난해 요령 자리를 차례로 놓고 그 아래에 초대 링크와 나가기·지우기를 둔다.
  * 그룹이 있는 갈래는 주마다 첫 열람을 한 행 남기고 그룹 없음은 남기지 않는다.
  * 남의 그룹이 검색에 잡히면 사고라 `robots` 를 막는다.
  */
@@ -12,14 +13,21 @@ import { notFound, redirect } from "next/navigation";
 
 import { GROUP_PAGE_MESSAGES_KO, JOIN_MESSAGES_KO } from "@/components/fortune-calendar/group-messages";
 import { GroupActions } from "@/components/fortune-calendar/GroupActions";
+import { GroupDeepArea } from "@/components/fortune-calendar/GroupDeepArea";
 import { GroupInviteLink } from "@/components/fortune-calendar/GroupInviteLink";
 import { GroupPeerList } from "@/components/fortune-calendar/GroupPeerList";
+import { GroupTipsArea } from "@/components/fortune-calendar/GroupTipsArea";
 import { JoinForm } from "@/components/fortune-calendar/JoinForm";
 import { NoGroupNotice } from "@/components/fortune-calendar/NoGroupNotice";
+import { periodDeepMessagesKo } from "@/components/fortune-calendar/messages";
+import type { PeriodDeepMessages } from "@/components/fortune-calendar/messages";
+import { PastPeriodList } from "@/components/fortune-calendar/PastPeriodList";
 import { fcKeyAttr } from "@/components/fortune-calendar/ux-key";
+import { localePath } from "@/i18n/config";
 import { pageContext } from "@/i18n/server";
+import { kstYear } from "@/server/fortune-calendar/kst-period";
 import { getNow } from "@/server/fortune-calendar/now-source";
-import { isKoreanLocale } from "@/server/fortune-calendar/products";
+import { isKoreanLocale, periodCheckoutPath } from "@/server/fortune-calendar/products";
 import { isPhaseReleased } from "@/server/fortune-calendar/release";
 import { koreanGroupRedirectPath } from "@/server/groups/group-redirect";
 import { getGroupView } from "@/server/groups/group-view";
@@ -67,6 +75,23 @@ export default async function Page({
 
   if (view.kind === "join") return <JoinForm groupId={id} locale={locale} messages={JOIN_MESSAGES_KO} />;
 
+  // pastItem 은 함수라 클라이언트 컴포넌트로 넘기지 못한다. 서버에서 떼고 나머지만 넘긴다.
+  // 컴포넌트 props 타입이 pastItem 칸을 요구하지만 두 컴포넌트는 그 칸을 읽지 않는다.
+  const pastLabel = periodDeepMessagesKo("group-deep", String(kstYear(now)), true).pastItem;
+  const stripDeepMessages = (periodKey: string, isCurrent: boolean) => {
+    const { pastItem: _pastItem, ...rest } = periodDeepMessagesKo("group-deep", periodKey, isCurrent);
+    return rest as PeriodDeepMessages;
+  };
+  const buyHref = periodCheckoutPath({ product: "group-deep", subjectId: id, locale });
+  const groupPath = localePath(locale, `/group/${id}`);
+  const paidYear = view.paid?.kind === "group" ? view.paid.year : null;
+  const currentYear = kstYear(now);
+  const pastItems = view.pastYears.map((year) => ({
+    periodKey: String(year),
+    label: pastLabel(String(year)),
+    href: `${groupPath}?year=${year}`,
+  }));
+
   return (
     <main className="mx-auto w-full max-w-xl px-5 py-10" {...fcKeyAttr("07", "group_page")}>
       <h1 className="font-display text-2xl font-bold break-keep" {...fcKeyAttr("07", "group_title")}>
@@ -76,6 +101,37 @@ export default async function Page({
         {messages.selfLabel(view.selfMemberNo)}
       </p>
       <GroupPeerList peers={view.peers} invitePath={view.invitePath} messages={messages} />
+      {view.deep !== null && (
+        <GroupDeepArea
+          key={currentYear}
+          groupId={view.groupId}
+          viewerResultId={view.selfResultId}
+          view={view.deep}
+          messages={messages}
+          deepMessages={stripDeepMessages(String(currentYear), true)}
+          buyHref={buyHref}
+          showPaidNotice={paidYear === currentYear}
+        />
+      )}
+      <PastPeriodList
+        screen="07"
+        heading={messages.pastHeading}
+        items={pastItems}
+        selected={view.selected === null ? undefined : String(view.selected.year)}
+      />
+      {view.selected !== null && (
+        <GroupTipsArea
+          key={view.selected.year}
+          groupId={view.groupId}
+          viewerResultId={view.selfResultId}
+          year={view.selected.year}
+          view={view.selected.view}
+          axesOpen={view.deep?.kind === "axes_open"}
+          messages={messages}
+          deepMessages={stripDeepMessages(String(view.selected.year), false)}
+          showPaidNotice={paidYear === view.selected.year}
+        />
+      )}
       {view.peers.length > 0 && <GroupInviteLink invitePath={view.invitePath} label={messages.inviteLinkLabel} />}
       <div className="mt-10 space-y-3">
         <GroupActions
