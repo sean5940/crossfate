@@ -136,7 +136,7 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
-| 1 | | | | |
+| 1 | V1 충족 · integration integration_test/acceptance/global-launch/refund-usd.test.ts (TC-030·031 포함 3건 통과) + unit payment-canceller-currency.test.ts·run-refund-usd.test.ts<br>V3 충족 · static gate_verify.sh green (기존 테스트 기대 줄 수정 없음, payment-canceller.test.ts 는 REQUEST 한 줄에 currency 칸만 더함)<br>V4 충족 · gate_verify.sh GATE_VERIFY_RESULT=green checks=5 | skip: worktree 라 MCP 막힘. 구현 문서 5절 리스크 2 의 Grep 집계 그대로 caller 1곳(run-refund.ts, getPaymentCanceller 호출 0곳) | 미실행 — 기존 판별 테스트를 되돌려 다시 돌리는 래퍼 회차를 쓰지 않았다. 통화 비교를 지우면 불일치 테스트가, currency 인자 전달을 지우면 run-refund-usd 첫 테스트가 깨지는 구조다 | 테스트: payment-canceller-currency.test.ts ← V1 — 케이스 6개 / 경계값 0·단위 변환 2(통화 일치·불일치)·판정 순서 2(비밀 확인 먼저·KRW 조회 생략)·null 빈값 2(조회 null·조회 던짐)·화면 동작 0<br>테스트: run-refund-usd.test.ts ← V1 — 케이스 3개 / 경계값 0·단위 변환 3·판정 순서 0·null 빈값 0·화면 동작 0<br>테스트 이름: 제목 9개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 9개 = 케이스 9개, 모두 V·결함 종류 대응<br>주석 문체: 직역·의인화·자리 0건 |
 | 2 | | | | |
 | 3 | | | | |
 
