@@ -3,11 +3,13 @@ import { describe, expect, it } from "vitest";
 
 import {
   DEFAULT_LOCALE,
-  ENABLED_LOCALES,
   LOCALE_SETTINGS,
   defaultLocaleRewrites,
+  enabledLocales,
   localePath,
 } from "../../i18n/config";
+
+const ENABLED_LOCALES = enabledLocales();
 
 /** rewrite 규칙의 source 를 정규식으로 옮겨 어떤 주소가 걸리는지 본다. */
 function rewritten(path: string): boolean {

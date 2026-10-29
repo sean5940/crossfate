@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
+import type { ReactNode } from "react";
 
 import { crossRead } from "@crossfate/axes";
 import { computeAll } from "@crossfate/engines";
@@ -24,6 +26,11 @@ import {
   PeopleStrip,
 } from "@/components/MatchPanels";
 import { DeleteReading } from "@/components/DeleteReading";
+import { PastPeriodList } from "@/components/fortune-calendar/PastPeriodList";
+import { PeriodDeepArea } from "@/components/fortune-calendar/PeriodDeepArea";
+import { WeekArea } from "@/components/fortune-calendar/WeekArea";
+import { YearMatchLine } from "@/components/fortune-calendar/YearMatchLine";
+import { periodDeepMessagesKo, WEEK_AREA_MESSAGES_KO } from "@/components/fortune-calendar/messages";
 import { getMatchPaidItemsLabels, getOpenStepMessages } from "@/components/open-step/messages";
 import { ReportArea } from "@/components/open-step/ReportArea";
 import { Paywall } from "@/components/Paywall";
@@ -31,7 +38,7 @@ import { ShareBar } from "@/components/ShareBar";
 import { MatchAxisCard } from "@/components/premium/MatchAxisCard";
 import { PurchaseReceipt } from "@/components/premium/PurchaseReceipt";
 import { MatchReportView } from "@/components/PremiumReports";
-import { localePath } from "@/i18n/config";
+import { publicPath } from "@/i18n/public-path";
 import { fmt } from "@/i18n/format";
 import { pageContext } from "@/i18n/server";
 import { defaultPayerName } from "@/lib/checkoutCustomer";
@@ -40,17 +47,27 @@ import { isOwner } from "@/lib/ownership";
 import { findUnlockedPurchase, paymentAdapter } from "@/lib/purchase";
 import { receiptForOwner } from "@/lib/receipt";
 import { getMatch, getReading } from "@/lib/store";
+import { getMatchWeekView } from "@/server/fortune-calendar/match-week-view";
+import type { MatchWeekView } from "@/server/fortune-calendar/match-week-view";
+import { getNow } from "@/server/fortune-calendar/now-source";
+import { isKoreanLocale, periodCheckoutPath } from "@/server/fortune-calendar/products";
+import { isPhaseReleased } from "@/server/fortune-calendar/release";
+import { getWeeklyViewStore, recordWeeklyView } from "@/server/metrics/weekly-views";
 import { matchPageMode } from "@/server/open-step/legacy-body-gate";
 import { getReportView } from "@/server/open-step/report-view";
+import { shouldOmitPaidOffer } from "@/server/paid-sale/paid-sale-gate";
 
-type Params = { params: Promise<{ locale: string; id: string }> };
+type Params = {
+  params: Promise<{ locale: string; id: string }>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+};
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { ui } = await pageContext(params);
   return { title: ui.match.metaTitle, robots: { index: false, follow: false } };
 }
 
-export default async function MatchPage({ params }: Params) {
+export default async function MatchPage({ params, searchParams }: Params) {
   const { locale, ui } = await pageContext(params);
   const t = ui.match;
   const { id } = await params;
@@ -59,6 +76,16 @@ export default async function MatchPage({ params }: Params) {
 
   const [a, b] = await Promise.all([getReading(match.a), getReading(match.b)]);
   if (!a || !b) notFound();
+
+  // 이번 주 단계가 열렸으면 기준 시각을 요청마다 한 번만 읽어 열람 기록과 이번 주 뷰가 같이 쓴다.
+  // 열람 기록은 로캘과 상관없고 실패해도 던지지 않는다.
+  const now = isPhaseReleased("week") ? getNow() : null;
+  if (now !== null) {
+    await recordWeeklyView(
+      { kind: "match", targetId: id, now, headers: await headers() },
+      { store: getWeeklyViewStore() },
+    );
+  }
 
   const fallback = fallbackNames(locale);
   const nameA = a.nickname ?? fallback.first;
@@ -82,7 +109,63 @@ export default async function MatchPage({ params }: Params) {
   // 열기 전인지 연 뒤인지는 이 한 곳에서 정한다.
   const reportView = await getReportView("match-deep", id);
   const mode = matchPageMode(reportView, purchase);
+  const omitPaidOffer = shouldOmitPaidOffer(locale, purchase !== null);
   const adapter = paymentAdapter();
+
+  // 한국어이고 이번 주 단계가 열렸을 때만 이번 주 자리를 만든다.
+  let weekView: MatchWeekView | null = null;
+  if (isKoreanLocale(locale) && now !== null) {
+    const query = await searchParams;
+    const stringOf = (value: string | string[] | undefined) => (typeof value === "string" ? value : undefined);
+    weekView = await getMatchWeekView(id, now, { week: stringOf(query?.week), paid: stringOf(query?.paid) });
+  }
+
+  let weekBlock: ReactNode = null;
+  if (weekView !== null) {
+    const matchPath = publicPath(locale, `/match/${id}`);
+    const buyHref = periodCheckoutPath({ product: "week-deep", subjectId: id, locale });
+    const paidWeek = weekView.paid?.kind === "week" ? weekView.paid.week : null;
+    // pastItem 은 함수라 클라이언트 컴포넌트로 넘기지 못한다. 목록 라벨은 여기서 만든다.
+    const { pastItem, ...currentMessages } = periodDeepMessagesKo("week-deep", weekView.current.periodKey, true);
+    const items = weekView.pastWeeks.map((key) => ({ periodKey: key, label: pastItem(key), href: `${matchPath}?week=${key}` }));
+    const selected = weekView.selected;
+    const { pastItem: _unusedPastItem, ...selectedMessages } = periodDeepMessagesKo(
+      "week-deep",
+      selected?.periodKey ?? weekView.current.periodKey,
+      false,
+    );
+    weekBlock = (
+      <>
+        <WeekArea view={weekView} messages={WEEK_AREA_MESSAGES_KO} />
+        <PeriodDeepArea
+          key={weekView.current.periodKey}
+          view={weekView.current}
+          messages={currentMessages}
+          buyHref={buyHref}
+          showPaidNotice={paidWeek === weekView.current.periodKey}
+        />
+        <PastPeriodList
+          screen="01"
+          heading={currentMessages.pastHeading}
+          items={items}
+          selected={selected?.periodKey}
+        />
+        {selected !== null && (
+          <PeriodDeepArea
+            key={selected.periodKey}
+            view={selected}
+            messages={selectedMessages}
+            buyHref={buyHref}
+            showPaidNotice={paidWeek === selected.periodKey}
+          />
+        )}
+      </>
+    );
+  }
+
+  // 그해 궁합 문장은 6축 점수가 그려지는(또는 들어올) 구획 바로 앞 형제다. 결제와 상관없이 단계가 열리면 늘 그린다.
+  const yearMatchBlock =
+    weekView !== null ? <YearMatchLine year={weekView.yearMatch.year} line={weekView.yearMatch.line} /> : null;
 
   const header = (
     <>
@@ -111,13 +194,13 @@ export default async function MatchPage({ params }: Params) {
     <>
       <div className="mt-14 flex gap-2">
         <Link
-          href={localePath(locale, `/result/${match.a}`)}
+          href={publicPath(locale, `/result/${match.a}`)}
           className="flex h-12 flex-1 items-center justify-center rounded-full border border-[var(--color-line)] text-[14px] font-semibold"
         >
           {fmt(t.resultLink, { name: honor(nameA, locale) })}
         </Link>
         <Link
-          href={localePath(locale, `/result/${match.b}`)}
+          href={publicPath(locale, `/result/${match.b}`)}
           className="flex h-12 flex-1 items-center justify-center rounded-full border border-[var(--color-line)] text-[14px] font-semibold"
         >
           {fmt(t.resultLink, { name: honor(nameB, locale) })}
@@ -149,18 +232,22 @@ export default async function MatchPage({ params }: Params) {
   if (mode === "locked") {
     return (
       <main className="mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20">
+        {weekBlock}
         {header}
         <LockedMatchHero t={t} />
         <PeopleStrip profile={profile} />
-        <Paywall
-          product={products(locale)["match-deep"]}
-          targetId={id}
-          action={unlockReport}
-          notice={adapter.notice ? ui.purchase[adapter.notice] : ""}
-          live={adapter.live}
-          payerName={defaultPayerName(ownId === match.a ? a.nickname : b.nickname, ownId !== null)}
-          preview={detail?.axes[0] && <MatchAxisCard axis={detail.axes[0]} t={ui} />}
-        />
+        {yearMatchBlock}
+        {!omitPaidOffer && (
+          <Paywall
+            product={products(locale)["match-deep"]}
+            targetId={id}
+            action={unlockReport}
+            notice={adapter.notice ? ui.purchase[adapter.notice] : ""}
+            live={adapter.live}
+            payerName={defaultPayerName(ownId === match.a ? a.nickname : b.nickname, ownId !== null)}
+            preview={detail?.axes[0] && <MatchAxisCard axis={detail.axes[0]} t={ui} />}
+          />
+        )}
         {resultLinks}
       </main>
     );
@@ -177,6 +264,7 @@ export default async function MatchPage({ params }: Params) {
 
   return (
     <main className="mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20">
+      {weekBlock}
       {header}
 
       {/* 점수 숫자와 게이지는 궁합 유료 항목이라 무료 기간 기록만 그린다. 제목·등급·총평은 늘 보인다. */}
@@ -218,6 +306,8 @@ export default async function MatchPage({ params }: Params) {
           </div>
         </section>
       )}
+
+      {yearMatchBlock}
 
       {/* 열기 전·연 뒤 구매는 리포트를 ReportArea 로 그린다. 기존 MatchReportView 는 무료 기간 기록만 남는다. */}
       {/* 이름표는 열기 전에도 넘긴다. 방금 연 구매가 같은 화면에서 궁합 유료 항목을 그리려면 미리 받아야 한다. */}
