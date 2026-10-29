@@ -294,6 +294,17 @@ describe("getGroupView 결제 복귀 표지", () => {
 
     expect([kept, malformed]).toMatchObject([{ paid: null }, { paid: null }]);
   });
+
+  it("동료가 모두 떠난 자리는 지금 해를 샀을 때만 지금 해 표지를 살린다", async () => {
+    const alone = { r2: 1 };
+    const pastOnly = await view({ owned: ["r2"], alive: alone, purchases: [purchaseOf("p1", "r2", null, "2025")], paid: "group:2026" });
+    const thisYear = await view({ owned: ["r2"], alive: alone, purchases: [purchaseOf("p1", "r2", null, "2026")], paid: "group:2026" });
+
+    expect([pastOnly, thisYear]).toMatchObject([
+      { deep: { kind: "all_left" }, paid: null },
+      { deep: { kind: "all_left" }, paid: { kind: "group", year: 2026 } },
+    ]);
+  });
 });
 
 describe("getGroupView 해 경계", () => {

@@ -146,6 +146,13 @@ export async function getGroupView(
           deepDeps,
         );
   const selected = selectedYear === null || selectedView === null ? null : { year: selectedYear, view: selectedView };
+  // all_left 는 어느 해든 산 구매가 있다는 뜻이라 지금 해를 샀는지는 구매 기록에서 따로 본다.
+  const currentBought =
+    deep?.kind === "all_left"
+      ? (await purchases.listPeriodPurchases({ product: "group-deep", subjectId: groupId, viewerResultId })).some(
+          (row) => row.periodKey === String(year) && row.paymentConfirmedAt !== null && row.refundedAt === null,
+        )
+      : currentYearBought(deep);
 
   return {
     kind: "member",
@@ -160,27 +167,27 @@ export async function getGroupView(
     deep,
     pastYears,
     selected,
-    paid: paidOf(parsePaidMarker(input.paid), year, deep, selected),
+    paid: paidOf(parsePaidMarker(input.paid), year, currentBought, selected),
   };
 }
 
-/** 지금 해의 상세 자리가 산 상태인가. 사지 않았으면 표지를 살리지 않는다. */
+/** 지금 해의 상세 자리가 산 상태인가. 사지 않았으면 표지를 살리지 않는다. `all_left` 는 부르는 쪽이 구매 기록으로 따로 본다. */
 function currentYearBought(deep: GroupDeepView | null): boolean {
   if (deep === null) return false;
   if (deep.kind === "axes_open") return deep.current.kind !== "not_bought";
-  return deep.kind !== "not_bought";
+  return deep.kind === "pre_open";
 }
 
 /** 그룹 표지이고 그 해의 자리가 산 상태일 때만 표지를 돌려준다. `kept:` 표지와 꼴이 틀린 값은 버린다. */
 function paidOf(
   marker: PaidMarker | null,
   currentYear: number,
-  deep: GroupDeepView | null,
+  currentBought: boolean,
   selected: { year: number; view: GroupTipsView | { kind: "all_left" } } | null,
 ): PaidMarker | null {
   if (marker === null || marker.kind !== "group") return null;
   const hit =
-    (marker.year === currentYear && currentYearBought(deep)) ||
+    (marker.year === currentYear && currentBought) ||
     (selected !== null && selected.year === marker.year && selected.view.kind !== "not_bought");
   return hit ? marker : null;
 }
