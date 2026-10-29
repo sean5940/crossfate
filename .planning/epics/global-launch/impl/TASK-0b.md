@@ -149,9 +149,9 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 비어 있다는 것 자�
 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
-| 1 | | | | |
-| 2 | | | | |
-| 3 | | | | |
+| 1 | 지원 모듈 batch 라 매핑 V 없음(계획 3절 TC 없음). 기존 `env:` 27건이 그대로 통과(`vitest run integration_test/acceptance/global-launch/env.test.ts test/acceptance/global-launch/env.test.tsx`). 만든 파일 `support/keys.ts`·`render.ts`·`store.ts`·`widget.ts`. `render.ts`·`keys.ts` 는 batch 2 파일이 불러와 수집·컴파일 확인. `store.ts`·`widget.ts` 는 아직 쓰는 파일이 없어 컴파일 미확인(루트 tsc 범위 밖) | skip: 새 파일만이라 기존 caller 가 바뀌지 않음 | 해당 없음(지원 모듈) | 테스트: 미작성 — 지원 모듈 batch 라 판정을 새로 쓰지 않음 · 대신 batch 2·3 파일이 이 모듈을 불러 assertion 으로 실패하는 것으로 간접 확인<br>주석 문체: 직역·의인화·자리 0건 |
+| 2 | V1 일부(TC 021·022·026·035·036·041) 반영 · gate integration `access-classify.test.ts`·`entry-routing.test.ts` 실행: 10개 테스트 모두 실패(통과 0·건너뜀 0) 실패 사유 모두 AssertionError → V2 충족(이 batch 분). V1 집합 대조는 batch 15 에서 한다(satisfied: not-yet) | skip: 새 테스트 파일만 | 스텁 위 실행이 곧 red 확인. 026 은 본문이 통과하고 머리 단언(`hangulCount('Life 원 Flow')`)만 실패해 failed 로 집계됨. afterEach 머리 단언 방식 실측: afterEach 에서 AssertionError 가 나면 vitest 3.2.7 이 그 테스트를 failed 로 세고 오류 이름이 AssertionError 임(026 단독 실패로 확인) | 테스트: access-classify.test.ts·entry-routing.test.ts ← V1·V2 — 케이스 10개 / 경계값 0·단위 변환 0·판정 순서 0·null 빈값 3(021 셋째, 022 unknown, 041)·화면 동작 7(나머지 판정)<br>테스트 이름: 제목 10개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 10개 = 케이스 10개, 모두 V·결함 종류 대응<br>주석 문체: 직역·의인화·자리 0건 |
+| 3 | V1 일부(TC 004·005·007) 반영 · gate integration `message-keys.test.ts`·`launch-checklist.test.ts` 실행: 5개 테스트 모두 실패(통과 0·건너뜀 0) 실패 사유 모두 AssertionError → V2 충족(이 batch 분). V1 집합 대조는 batch 15 에서 한다(satisfied: not-yet) | skip: 새 테스트 파일만 | 스텁 위 실행이 곧 red 확인. 007 은 체크리스트 열 구성을 `\| 항목 \| 상태 \| 확인 시각 \| 근거 \|` 로 가정(`checklistMarkdown` 한 곳) | 테스트: message-keys.test.ts·launch-checklist.test.ts ← V1·V2 — 케이스 5개 / 경계값 1(007 같은 시각)·단위 변환 0·판정 순서 0·null 빈값 2(004·005)·화면 동작 2(007 나머지)<br>테스트 이름: 제목 5개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 5개 = 케이스 5개, 모두 V·결함 종류 대응<br>주석 문체: 직역·의인화·자리 0건 |
 | 4 | | | | |
 | 5 | | | | |
 | 6 | | | | |
