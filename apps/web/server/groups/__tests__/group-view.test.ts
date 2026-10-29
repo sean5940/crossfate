@@ -111,10 +111,10 @@ describe("getGroupView 갈래 판정", () => {
     expect(Object.keys(result).sort()).toEqual(["groupId", "kind"]);
   });
 
-  it("쿠키의 결과가 지워져 정리가 빠진 멤버이면 join 이다", async () => {
+  it("쿠키의 결과 값만 못 읽는 멤버는 동료 카드 없이 멤버 화면을 본다", async () => {
     const result = await view({ owned: ["r2"], alive: { r1: 0, r3: -1 } });
 
-    expect(result).toEqual({ kind: "join", groupId: "g1" });
+    expect(result).toMatchObject({ kind: "member", selfResultId: "r2", selfMemberNo: 2, peers: [] });
   });
 
   it("쿠키의 결과가 이미 나간 멤버이면 join 이다", async () => {

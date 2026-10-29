@@ -58,7 +58,7 @@ export interface GroupViewDeps {
 /**
  * 그룹 행이 없거나 결과 있는 멤버가 0명이면 `no_group` 이다. `isLastMember` 는 peers 가 빈 member 다.
  * 결과가 지워졌는데 정리가 빠진 멤버(사람이나 소축 값을 못 읽는 멤버)는 없는 사람으로 센다. 저장소에는 쓰지 않는다.
- * 쿠키의 결과가 살아 있는 멤버가 아니면 `join` 이다. 그룹 상세 칸(deep·pastYears·selected·paid)은 TASK-16 이 채운다.
+ * 쿠키의 결과가 멤버가 아니면 `join` 이다. 쿠키의 결과가 멤버이나 값만 못 읽으면 동료 카드 없는 `member` 다. 그룹 상세 칸(deep·pastYears·selected·paid)은 TASK-16 이 채운다.
  */
 export async function getGroupView(
   input: { groupId: string; locale: string; now: Date; selectedYear?: string; paid?: string },
@@ -77,16 +77,36 @@ export async function getGroupView(
   if (group === null) return { kind: "no_group" };
 
   // listMembers 는 member_no 오름차순이라 살아 있는 멤버도 그 순서를 지킨다.
+  const owned = new Set(await owners.ownedResultIds(cookieHeader));
   const alive: { member: GroupMember; person: FortunePerson; subAxes: SubAxisValues }[] = [];
+  let unreadableSelf: GroupMember | null = null;
   for (const member of await groups.listMembers(groupId)) {
     const person = await persons.person(member.resultId);
     const subAxes = person === null ? null : await persons.subAxes(member.resultId);
     if (person !== null && subAxes !== null) alive.push({ member, person, subAxes });
+    else if (owned.has(member.resultId)) unreadableSelf = member;
   }
   if (alive.length === 0) return { kind: "no_group" };
 
-  const owned = new Set(await owners.ownedResultIds(cookieHeader));
   const self = alive.find((entry) => owned.has(entry.member.resultId));
+  // 보는 사람 자신의 값만 아직 못 읽는 멤버(막 들어와 결과 저장이 뒤따르는 경우)는 동료 카드 없이 멤버 화면을 본다.
+  if (self === undefined && unreadableSelf !== null) {
+    return {
+      kind: "member",
+      groupId,
+      selfResultId: unreadableSelf.resultId,
+      selfMemberNo: unreadableSelf.memberNo,
+      isCreatorMember: group.creatorResultId === unreadableSelf.resultId,
+      isLastMember: false,
+      viewerHasKeepablePurchase: false,
+      invitePath: invitePath(input.locale, groupId),
+      peers: [],
+      deep: null,
+      pastYears: [],
+      selected: null,
+      paid: null,
+    };
+  }
   if (self === undefined) return { kind: "join", groupId };
 
   const year = kstYear(input.now);
