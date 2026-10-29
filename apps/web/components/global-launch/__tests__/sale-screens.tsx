@@ -1,9 +1,9 @@
-// 결과·궁합·초대 엘리먼트는 TASK-7 이 채웠다. 결제 화면(TASK-10)과 안내 자리(TASK-9)는 남았다. 시그니처는 ADR-0012 6절 그대로.
+// 결과·궁합·초대 엘리먼트와 안내 자리 연결은 채웠다. 결제 화면(TASK-10)은 남았다. 시그니처는 ADR-0012 6절 그대로.
 /**
  * 판매 화면과 결제 시작의 시험 진입점이다 (ADR-0012 6절).
  *
  * 운영 결과·궁합·초대 페이지와 결제 화면을 운영 route 가 지금 렌더하는 컴포넌트 그대로 그려서 돌려준다.
- * `SaleContext` 를 페이지에 넘기는 자리는 비워 두었다. TASK-9 가 채운다.
+ * 페이지가 읽는 `SaleContext` 는 `country`·`locale`·`globalLaunch` 입력으로 만들어 끼운다.
  *
  * 시험 도움 모듈이라 운영 코드가 불러서는 안 된다.
  * 부르는 시험은 `next/headers`·`next/navigation`(페이지와 결제 폼이 쓴다)과
@@ -20,7 +20,7 @@ import ResultPage from "@/app/[locale]/result/[id]/page";
 import type { PaymentWindowOpener } from "@/components/global-launch/payment-window";
 import { checkoutScreenElement } from "@/components/open-step/__tests__/premium-screens";
 import type { AppLocale } from "@/i18n/config";
-import { saleContextFor } from "@/server/global-launch/sale-offer";
+import { saleContextFor, type SaleContext } from "@/server/global-launch/sale-offer";
 import { startCheckout } from "@/server/global-launch/start-checkout";
 import type { StartCheckoutResult } from "@/server/global-launch/start-checkout";
 import { TEST_PORTONE_CONFIG } from "@/server/payment/portone-config";
@@ -38,28 +38,40 @@ async function inRootLayout(locale: AppLocale, page: JSX.Element): Promise<JSX.E
   return RootLayout({ children: page, params: Promise.resolve({ locale }) });
 }
 
-// SaleContext 를 페이지에 넘기는 자리는 비워 둔다(구현 task 가 채운다). country·store 는 그때 쓴다.
+// 페이지가 요청 헤더 대신 읽는 SaleContext 를 시험 입력으로 바꿔 끼운다.
+// vi.mock 은 이 파일 맨 위로 올라가 페이지 import 보다 먼저 등록된다.
+const currentSale = vi.hoisted(() => ({ ctx: null as SaleContext | null }));
+
+vi.mock("@/server/global-launch/access-country-source", () => ({
+  getSaleContext: async () => {
+    if (currentSale.ctx === null) throw new Error("sale-screens: 시험 진입점을 거치지 않고 getSaleContext 를 불렀다");
+    return currentSale.ctx;
+  },
+  getAccessCountry: async () => currentSale.ctx?.country ?? null,
+}));
+
 // 스위치는 localePageElement 처럼 직접 켠다. 꺼 두면 en 이 꺼진 언어라 페이지가 404 를 던진다. 각 시험 파일의 afterEach 가 되돌린다.
-function ignoreSaleInput(input: SaleScreenInput): void {
-  void input.country;
+// store 는 페이지가 읽지 않는다(구매 기록은 페이지 환경 대체가 정한다).
+function applySaleInput(input: SaleScreenInput): void {
   void input.store;
   if (input.globalLaunch !== false) vi.stubEnv("GLOBAL_LAUNCH", "on");
+  currentSale.ctx = saleContextFor({ country: input.country, locale: input.locale, globalLaunch: input.globalLaunch ?? true });
 }
 
 export async function resultPageElement(input: SaleScreenInput & { id: string }): Promise<JSX.Element> {
-  ignoreSaleInput(input);
+  applySaleInput(input);
   const locale = input.locale;
   return inRootLayout(input.locale, await ResultPage({ params: Promise.resolve({ locale, id: input.id }) }));
 }
 
 export async function matchPageElement(input: SaleScreenInput & { id: string }): Promise<JSX.Element> {
-  ignoreSaleInput(input);
+  applySaleInput(input);
   const locale = input.locale;
   return inRootLayout(input.locale, await MatchPage({ params: Promise.resolve({ locale, id: input.id }) }));
 }
 
 export async function invitePageElement(input: SaleScreenInput & { id: string }): Promise<JSX.Element> {
-  ignoreSaleInput(input);
+  applySaleInput(input);
   const locale = input.locale;
   return inRootLayout(input.locale, await InvitePage({ params: Promise.resolve({ locale, id: input.id }) }));
 }
