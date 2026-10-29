@@ -1,0 +1,111 @@
+// 스텁(TASK-0a). 몸체는 구현 task 가 채운다. 시그니처는 ADR-0012 6절 그대로.
+/**
+ * 판매 화면과 결제 시작의 시험 진입점이다 (ADR-0012 6절).
+ *
+ * 운영 결과·궁합·초대 페이지와 결제 화면을 운영 route 가 지금 렌더하는 컴포넌트 그대로 그려서 돌려준다.
+ * `SaleContext` 를 페이지에 넘기는 자리는 비워 두었다. 구현 task 가 채운다.
+ *
+ * 시험 도움 모듈이라 운영 코드가 불러서는 안 된다.
+ * 부르는 시험은 `next/headers`·`next/navigation`(페이지와 결제 폼이 쓴다)과
+ * `@/app/actions`(결제 폼이 값으로 불러오는 서버 액션 모듈)를 `vi.mock` 으로 대체해야 렌더된다.
+ */
+
+import type { JSX } from "react";
+
+import RootLayout from "@/app/[locale]/layout";
+import InvitePage from "@/app/[locale]/invite/[id]/page";
+import MatchPage from "@/app/[locale]/match/[id]/page";
+import ResultPage from "@/app/[locale]/result/[id]/page";
+import type { PaymentWindowOpener } from "@/components/global-launch/payment-window";
+import { checkoutScreenElement } from "@/components/open-step/__tests__/premium-screens";
+import type { AppLocale } from "@/i18n/config";
+import { saleContextFor } from "@/server/global-launch/sale-offer";
+import { startCheckout } from "@/server/global-launch/start-checkout";
+import type { StartCheckoutResult } from "@/server/global-launch/start-checkout";
+import { TEST_PORTONE_CONFIG } from "@/server/payment/portone-config";
+import type { PremiumProduct, PurchaseStore } from "@/server/purchases/purchase-store";
+
+export interface SaleScreenInput {
+  locale: AppLocale;
+  country: string | null;
+  globalLaunch?: boolean;
+  store?: PurchaseStore;
+}
+
+// en 은 지금 꺼져 있어 운영 렌더가 404 로 간다. 스텁에서는 ko 로 바꿔 그린다. 구현 task 가 제거한다.
+function renderLocale(locale: AppLocale): "ko" {
+  void locale;
+  return "ko";
+}
+
+// 루트 레이아웃(<html lang>)까지 감싼다.
+async function inRootLayout(locale: AppLocale, page: JSX.Element): Promise<JSX.Element> {
+  return RootLayout({ children: page, params: Promise.resolve({ locale: renderLocale(locale) }) });
+}
+
+// SaleContext 를 페이지에 넘기는 자리는 비워 둔다(구현 task 가 채운다). country·globalLaunch·store 는 그때 쓴다.
+function ignoreSaleInput(input: SaleScreenInput): void {
+  void input.country;
+  void input.globalLaunch;
+  void input.store;
+}
+
+export async function resultPageElement(input: SaleScreenInput & { id: string }): Promise<JSX.Element> {
+  ignoreSaleInput(input);
+  const locale = renderLocale(input.locale);
+  return inRootLayout(input.locale, await ResultPage({ params: Promise.resolve({ locale, id: input.id }) }));
+}
+
+export async function matchPageElement(input: SaleScreenInput & { id: string }): Promise<JSX.Element> {
+  ignoreSaleInput(input);
+  const locale = renderLocale(input.locale);
+  return inRootLayout(input.locale, await MatchPage({ params: Promise.resolve({ locale, id: input.id }) }));
+}
+
+export async function invitePageElement(input: SaleScreenInput & { id: string }): Promise<JSX.Element> {
+  ignoreSaleInput(input);
+  const locale = renderLocale(input.locale);
+  return inRootLayout(input.locale, await InvitePage({ params: Promise.resolve({ locale, id: input.id }) }));
+}
+
+let paymentSeq = 0;
+
+export function startCheckoutForTest(
+  input: { product: PremiumProduct; subjectId: string; locale: AppLocale; country: string | null; globalLaunch?: boolean },
+  store: PurchaseStore,
+): Promise<StartCheckoutResult> {
+  const ctx = saleContextFor({ country: input.country, locale: input.locale, globalLaunch: input.globalLaunch ?? true });
+  return startCheckout({ product: input.product, subjectId: input.subjectId, locale: input.locale }, ctx, {
+    store,
+    config: TEST_PORTONE_CONFIG,
+    newPaymentId: () => `pay-test-${++paymentSeq}`,
+  });
+}
+
+export function payButtonCount(root: ParentNode): number {
+  void root;
+  return 0;
+}
+
+export interface CheckoutFlowScreenInput {
+  product: PremiumProduct;
+  subjectId: string;
+  locale: AppLocale;
+  renderCountry: string | null;
+  startCountry?: string | null;
+  store: PurchaseStore;
+  opener: PaymentWindowOpener;
+  startCalls?: { count: number };
+  globalLaunch?: boolean;
+}
+
+export function checkoutFlowScreenElement(input: CheckoutFlowScreenInput): Promise<JSX.Element> {
+  // store·opener·startCalls 등은 CheckoutPayFlow 를 연결하는 구현 task 가 쓴다.
+  void input.renderCountry;
+  void input.startCountry;
+  void input.store;
+  void input.opener;
+  void input.startCalls;
+  void input.globalLaunch;
+  return checkoutScreenElement({ product: input.product, subjectId: input.subjectId, locale: renderLocale(input.locale) });
+}
