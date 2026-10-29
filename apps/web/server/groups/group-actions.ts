@@ -172,7 +172,10 @@ function defaultDeps(): GroupActionDeps {
     groups: getGroupStore(),
     purchases: getPurchaseStore(),
     owners: getOwnershipReader(),
-    results: getResultCreator(),
+    // 결과 만들기·지우기는 들어오기만 쓴다. 다른 동작이 결과 생성기를 만들다 실패하지 않게 쓸 때 읽는다.
+    get results() {
+      return getResultCreator();
+    },
     persons: getPersonSource(),
     clock: { now: getNow },
     newGroupId,
