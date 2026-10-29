@@ -89,14 +89,15 @@ export async function getGroupView(
   if (alive.length === 0) return { kind: "no_group" };
 
   const self = alive.find((entry) => owned.has(entry.member.resultId));
-  // 보는 사람 자신의 값만 아직 못 읽는 멤버(막 들어와 결과 저장이 뒤따르는 경우)는 동료 카드 없이 멤버 화면을 본다.
+  // 값을 못 읽는 자기 멤버 행은 새로 들어와 결과 저장이 뒤따르는 경우와 지워진 결과의 정리가 빠진 경우를 가르지 못한다.
+  // 그래서 동료 카드 없는 멤버 화면만 보여 주고 그룹 지우기는 보여 주지 않는다.
   if (self === undefined && unreadableSelf !== null) {
     return {
       kind: "member",
       groupId,
       selfResultId: unreadableSelf.resultId,
       selfMemberNo: unreadableSelf.memberNo,
-      isCreatorMember: group.creatorResultId === unreadableSelf.resultId,
+      isCreatorMember: false,
       isLastMember: false,
       viewerHasKeepablePurchase: false,
       invitePath: invitePath(input.locale, groupId),

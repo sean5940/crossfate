@@ -117,6 +117,12 @@ describe("getGroupView 갈래 판정", () => {
     expect(result).toMatchObject({ kind: "member", selfResultId: "r2", selfMemberNo: 2, peers: [] });
   });
 
+  it("만든 사람의 결과 값을 못 읽고 다른 멤버가 살아 있으면 동료 카드 없는 멤버 화면이고 그룹 지우기는 보이지 않는다", async () => {
+    const result = await view({ owned: ["r1"], alive: { r2: 1, r3: -1 } });
+
+    expect(result).toMatchObject({ kind: "member", selfResultId: "r1", peers: [], isCreatorMember: false });
+  });
+
   it("쿠키의 결과가 이미 나간 멤버이면 join 이다", async () => {
     const groups = await groupOfThree();
     await groups.leaveGroup("g1", "r2", []);
