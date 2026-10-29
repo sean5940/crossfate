@@ -35,9 +35,11 @@ describe("env: 본문 읽기 감시", () => {
     expect(watch.loadPeriodDeepBody.mock.calls[0]?.[0]).toEqual(input);
   });
 
-  it("env: 그룹 본문 읽기를 부르면 합계에 한 번 더해지고 reset 뒤에는 0 이다", async () => {
+  it("env: 그룹 본문 읽기를 부르면 그룹 본문과 동료 목록 길이 한 번씩 세이고 reset 뒤에는 0 이다", async () => {
     await loadGroupDeepBody({ groupId: "gfcaaaaaa2", viewerResultId: "r-b", year: 2027 });
-    expect(watch.total()).toBe(1);
+    // loadGroupDeepBody 는 ADR-0007 대로 groupDeepMembers 를 불러 본문을 만든다. 감시는 두 길을 다 세므로 합계는 2 다.
+    expect(watch.counts()).toEqual({ loadPeriodDeepBody: 0, loadGroupDeepBody: 1, groupDeepMembers: 1, getKeptDeepPanels: 0 });
+    expect(watch.total()).toBe(2);
 
     watch.reset();
 

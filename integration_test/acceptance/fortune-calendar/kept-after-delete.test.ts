@@ -18,6 +18,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { GROUP_PAGE_MESSAGES_KO, KEPT_PANEL_MESSAGES_KO } from "@/components/fortune-calendar/group-messages";
 import { fcKey } from "@/components/fortune-calendar/ux-key";
+import { createMemoryPurchaseStore } from "@/server/purchases/memory-purchase-store";
 
 import { CANONICAL_GROUP_PAGE, textOnly } from "../../../test/acceptance/fortune-calendar/support/group-canonical";
 import { countKey, describeThrown, keyOf, textOfKey, textsOfKeyAll } from "./support/b11-deep-reading";
@@ -27,7 +28,7 @@ import type { DeepRecord } from "./support/b20-kept";
 import { kstAt } from "./support/dates";
 import { GROUP_CREATED_AT } from "./support/groups";
 import { expectKeysEqualRegistry, expectMessagesEqual } from "./support/key-check";
-import { resetFortuneCalendar } from "./support/module-mocks";
+import { resetFortuneCalendar, usePurchases } from "./support/module-mocks";
 import { watchDeepReads } from "./support/read-watch";
 import type { DeepReadWatch } from "./support/read-watch";
 
@@ -145,7 +146,14 @@ it("TC-fortune-calendar-065 지운 그룹의 상세를 산 멤버는 자기 한�
   expect(watch.getKeptDeepPanels.mock.calls, "opengraph 이미지 요청 동안 getKeptDeepPanels 호출").toHaveLength(0);
 
   // 환불 시각이 생기면 판이 사라진다.
-  await kept.world.purchases.completeRefund(kept.bought.id, kstAt("2027-03-03", "10:00:00"), kstAt("2027-03-03", "09:00:00"));
+  // 연 구매는 저장소 공개 메서드로 환불할 수 없다(claimRefund 가 "opened" 를 낸다). 그래서 지금 행을 복사해 환불 시각만 넣은
+  // 새 구매 저장소로 갈아끼운다. 그룹 저장소(남은 판)는 그대로 둔다.
+  const current = kept.world.purchases.snapshot(kept.bought.id);
+  expect(current, "환불 시각을 넣기 전 B 의 구매 행").not.toBeNull();
+  if (current === null) return;
+  usePurchases(
+    createMemoryPurchaseStore([{ ...current, refundedAt: kstAt("2027-03-03", "10:00:00"), refundInquiryAt: kstAt("2027-03-03", "09:00:00") }]),
+  );
   const refunded = await resultPageOf(sessionOf("B"), "r-b");
   expect(countKey(refunded.html, keyOf("09", "kept_area")), "환불 뒤 B 결과 페이지의 09.kept_area").toBe(0);
   expect(recordedIn(record, refunded.html), "환불 뒤 B 결과 페이지의 기록 글자").toEqual([]);

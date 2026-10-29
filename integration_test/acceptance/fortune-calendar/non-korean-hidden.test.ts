@@ -236,7 +236,11 @@ describe("한국어가 아닌 페이지", () => {
     };
 
     // 대조군: 한국어 렌더는 연 구매가 본문이고 열기 전 구매가 열기 전 표시이며 r-b 는 그룹 링크와 남은 판이 있다.
-    const korean = await Promise.all(CASES.map((one) => renderCase(one, "ko", one.sessions[one.sessions.length - 1] as BrowserSession)));
+    // arrange() 가 전역 저장소·시각·세션을 덮어쓰므로 경우를 하나씩 차례로 그린다. 동시에 그리면 앞 경우가 마지막 경우 상태로 그려진다.
+    const korean: Awaited<ReturnType<typeof renderCase>>[] = [];
+    for (const one of CASES) {
+      korean.push(await renderCase(one, "ko", one.sessions[one.sessions.length - 1] as BrowserSession));
+    }
     const [koWeekOpened, koWeekPreOpen, koYearOpened, koYearPreOpen, koKept] = korean;
     const areaKeys = (html: string | undefined, screen: "01" | "03", title: string) => deepAreaOf(html ?? "", screen, title)?.keys ?? [];
     expect(
