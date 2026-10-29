@@ -1,9 +1,9 @@
-// 스텁(TASK-0a). 몸체는 구현 task 가 채운다. 시그니처는 ADR-0012 6절 그대로.
+// 결과·궁합·초대 엘리먼트는 TASK-7 이 채웠다. 결제 화면(TASK-10)과 안내 자리(TASK-9)는 남았다. 시그니처는 ADR-0012 6절 그대로.
 /**
  * 판매 화면과 결제 시작의 시험 진입점이다 (ADR-0012 6절).
  *
  * 운영 결과·궁합·초대 페이지와 결제 화면을 운영 route 가 지금 렌더하는 컴포넌트 그대로 그려서 돌려준다.
- * `SaleContext` 를 페이지에 넘기는 자리는 비워 두었다. 구현 task 가 채운다.
+ * `SaleContext` 를 페이지에 넘기는 자리는 비워 두었다. TASK-9 가 채운다.
  *
  * 시험 도움 모듈이라 운영 코드가 불러서는 안 된다.
  * 부르는 시험은 `next/headers`·`next/navigation`(페이지와 결제 폼이 쓴다)과
@@ -32,15 +32,9 @@ export interface SaleScreenInput {
   store?: PurchaseStore;
 }
 
-// en 은 지금 꺼져 있어 운영 렌더가 404 로 간다. 스텁에서는 ko 로 바꿔 그린다. 구현 task 가 제거한다.
-function renderLocale(locale: AppLocale): "ko" {
-  void locale;
-  return "ko";
-}
-
 // 루트 레이아웃(<html lang>)까지 감싼다.
 async function inRootLayout(locale: AppLocale, page: JSX.Element): Promise<JSX.Element> {
-  return RootLayout({ children: page, params: Promise.resolve({ locale: renderLocale(locale) }) });
+  return RootLayout({ children: page, params: Promise.resolve({ locale }) });
 }
 
 // SaleContext 를 페이지에 넘기는 자리는 비워 둔다(구현 task 가 채운다). country·globalLaunch·store 는 그때 쓴다.
@@ -52,19 +46,19 @@ function ignoreSaleInput(input: SaleScreenInput): void {
 
 export async function resultPageElement(input: SaleScreenInput & { id: string }): Promise<JSX.Element> {
   ignoreSaleInput(input);
-  const locale = renderLocale(input.locale);
+  const locale = input.locale;
   return inRootLayout(input.locale, await ResultPage({ params: Promise.resolve({ locale, id: input.id }) }));
 }
 
 export async function matchPageElement(input: SaleScreenInput & { id: string }): Promise<JSX.Element> {
   ignoreSaleInput(input);
-  const locale = renderLocale(input.locale);
+  const locale = input.locale;
   return inRootLayout(input.locale, await MatchPage({ params: Promise.resolve({ locale, id: input.id }) }));
 }
 
 export async function invitePageElement(input: SaleScreenInput & { id: string }): Promise<JSX.Element> {
   ignoreSaleInput(input);
-  const locale = renderLocale(input.locale);
+  const locale = input.locale;
   return inRootLayout(input.locale, await InvitePage({ params: Promise.resolve({ locale, id: input.id }) }));
 }
 
@@ -109,5 +103,6 @@ export function checkoutFlowScreenElement(input: CheckoutFlowScreenInput): Promi
   void input.opener;
   void input.startCalls;
   void input.globalLaunch;
-  return checkoutScreenElement({ product: input.product, subjectId: input.subjectId, locale: renderLocale(input.locale) });
+  // 결제 화면의 en 렌더는 TASK-10 이 연결한다. 그때까지 ko 로 그린다.
+  return checkoutScreenElement({ product: input.product, subjectId: input.subjectId, locale: "ko" });
 }
