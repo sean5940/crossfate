@@ -1,0 +1,154 @@
+[
+  {
+    "slug": "terms",
+    "title": "Terms of Service",
+    "description": "The conditions for using Crossfate and how paid reports work.",
+    "updatedAt": "2026-10-23",
+    "intro": "These Terms set out the conditions and steps for using the service Crossfate provides, and the rights and duties of you and the service.",
+    "sections": [
+      {
+        "heading": "What the service is",
+        "paragraphs": [
+          "Crossfate is an entertainment service. It calculates a result from your date of birth using Saju, Thai astrology, Western astrology and numerology.",
+          "What we provide is content to enjoy for fun. It does not replace professional judgment in medicine, law, investment or any other field. Please talk to an expert in that field before making an important decision."
+        ]
+      },
+      {
+        "heading": "How to use it and your result address",
+        "paragraphs": [
+          "You use the service without signing up. You do not need an account to see your result.",
+          "A result is stored at a randomly generated address. Anyone who knows the address can see the result page. The page shows the year and weekday you were born and the age range you are in now. Please choose carefully who you send the address to.",
+          "You must be at least 14 years old to use the service. We do not create results from the date of birth of anyone under 14."
+        ]
+      },
+      {
+        "heading": "What you agree to",
+        "paragraphs": [
+          "Enter another person's date of birth only if that person has allowed it.",
+          "If you create or collect results in bulk with automated tools, we may limit your use. When we do, we tell you why and take your objection at our contact email ({email})."
+        ]
+      },
+      {
+        "heading": "Paid content",
+        "paragraphs": [
+          "The paid products (the \"reports\") are as follows. {prices}.",
+          "A report is digital content. You can see the same content again at your result address at any time.",
+          "Payments are handled by our payment provider. To open the payment window you may need to enter your name, phone number and email address. We handle this information as described in the Privacy Policy.",
+          "After you pay, a contract details screen appears. It shows the business name, the product, the amount paid, the time of payment, the transaction ID, how the report is delivered, the conditions for withdrawing from the purchase and how to contact us. You can print it or save it as a PDF. This screen is visible only in the browser that created the result, not to people who receive the result link.",
+          "Delivery of a report starts when you tap Open report. After that, you cannot withdraw from the purchase for a change of mind. Before you pay, please check the content with the preview. The full conditions are in the Cancellation and Refund Policy.",
+          "If someone who is a minor under the law that applies to them pays without the consent of a legal guardian, the minor or the guardian can cancel the contract.",
+          "We do not charge for a report we opened for free before payment was started."
+        ]
+      },
+      {
+        "heading": "Refunds for money paid by mistake",
+        "paragraphs": [
+          "Money paid by mistake, such as a duplicate payment, is refunded in full to the payment method you used. When the mistake is ours, we do not deduct any fee."
+        ]
+      },
+      {
+        "heading": "Rights to the content",
+        "paragraphs": [
+          "The copyright in the interpretation text and the artwork belongs to Crossfate.",
+          "You are free to take a screenshot of your own result page or share its link. If you want to collect the text or artwork for use in another service or product, please ask for permission first."
+        ]
+      },
+      {
+        "heading": "Limits of our responsibility",
+        "paragraphs": [
+          "Crossfate does not guarantee that a result is accurate or that it will come true.",
+          "Crossfate is not responsible for decisions you make based on a reading or for what follows from them. This does not apply to damage caused by Crossfate's intent or gross negligence, or to responsibility that the law sets.",
+          "If a report you paid for does not open because of an error, or an item listed in the product description is missing, we provide it again or refund you in full. You choose which of the two."
+        ]
+      },
+      {
+        "heading": "Keeping and deleting results",
+        "paragraphs": [
+          "We keep a result for 3 years from the day it was created and then delete it.",
+          "In the browser that created the result, you can delete it at any time with \"Delete this result\" at the bottom of the result page. From another device, please ask us at our contact email ({email}).",
+          "When you delete a result, any compatibility result made from it is deleted too. The other person can no longer see that compatibility result. You also can no longer see a report bought from a deleted result."
+        ]
+      },
+      {
+        "heading": "Changing or ending the service",
+        "paragraphs": [
+          "If we end the service, we post a notice on the home page starting 30 days before the end date.",
+          "You can keep viewing reports bought before the end until the end date."
+        ]
+      },
+      {
+        "heading": "Resolving disputes",
+        "paragraphs": [
+          "Please tell us about any complaint or dispute at our contact email ({email}) first. We reply within 10 days of receiving it.",
+          "If it is not resolved, you can ask for mediation from the Korea Consumer Agency, the Korea Content Dispute Resolution Committee or the Electronic Document and Transactions Dispute Mediation Committee."
+        ]
+      },
+      {
+        "heading": "Jurisdiction",
+        "paragraphs": [
+          "A lawsuit relating to these Terms is brought in the district court that has jurisdiction over your address at the time the suit is filed."
+        ]
+      },
+      {
+        "heading": "Changes to these Terms",
+        "paragraphs": [
+          "When we change these Terms, we post what is changing, the date it applies and the reason on the home page and on this page, starting 7 days before the date it applies. If a change is unfavorable to you, we post it starting 30 days before.",
+          "These Terms apply from October 23, 2026."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "refund",
+    "title": "Cancellation and Refund Policy",
+    "description": "How withdrawal and refunds work for paid reports.",
+    "updatedAt": "2026-10-23",
+    "intro": "A paid report is digital content. This page explains when you can withdraw from a purchase and how refunds work.",
+    "sections": [
+      {
+        "heading": "Limits on withdrawing from a purchase",
+        "paragraphs": [
+          "Once you open a report, you cannot withdraw from the purchase for a change of mind.",
+          "On the payment screen, before you pay, we tell you about this limit and show you a preview of the report. You tick a box to confirm you have read it, and then you pay."
+        ]
+      },
+      {
+        "heading": "Refunds that apply regardless of that limit",
+        "paragraphs": [
+          "Payment went through but the report would not open because of an error: full refund.",
+          "The report differs from the product description: you can ask within 3 months of receiving the report. Please ask within 30 days of the day you found out.",
+          "Money paid by mistake, such as a duplicate payment: full refund.",
+          "A minor, under the law that applies to them, pays without the consent of a legal guardian: the minor or the guardian can cancel the contract."
+        ]
+      },
+      {
+        "heading": "Complaints about a result",
+        "paragraphs": [
+          "We cannot refund a report because its content was not what you expected. We state beforehand that Crossfate is entertainment content and does not guarantee that a reading will come true.",
+          "If what was actually provided differs from the product description, we refund within the period above."
+        ]
+      },
+      {
+        "heading": "How to get a refund",
+        "paragraphs": [
+          "Email us at {email} with your result address and transaction ID. The transaction ID is on the contract details screen that appears after you pay. If you do not know it, write the time of payment. Your withdrawal takes effect on the day you send the email.",
+          "Within 3 business days of receiving your request, we cancel the payment through our payment provider. If we are late, we pay you late-payment damages at 15% per year for the delay.",
+          "It can take a few more days, depending on your card company, before a card cancellation shows on your actual statement.",
+          "After a refund, the report is locked again. To see it again you must pay again, and the contract details screen no longer appears."
+        ]
+      },
+      {
+        "heading": "Reports opened before payment was started",
+        "paragraphs": [
+          "We do not charge for a report we opened for free before payment was started."
+        ]
+      },
+      {
+        "heading": "Changes to this policy",
+        "paragraphs": [
+          "This policy applies from October 23, 2026."
+        ]
+      }
+    ]
+  }
+]
