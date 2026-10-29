@@ -11,6 +11,7 @@ import { useState, type JSX } from "react";
 import type { ResultGroupLink } from "@/server/groups/result-group-area";
 
 import { useGroupAction } from "./group-action-state";
+import { GROUP_AREA_MESSAGES_KO } from "./group-messages";
 import type { GroupAreaMessages } from "./group-messages";
 import { fcKeyAttr } from "./ux-key";
 
@@ -18,7 +19,8 @@ export interface GroupAreaProps {
   resultId: string;
   locale: string;
   links: readonly ResultGroupLink[];
-  messages: GroupAreaMessages;
+  /** 생략하면 한국어 상수를 쓴다. 서버 컴포넌트는 함수 칸이 있는 이 객체를 넘길 수 없어 생략한다. */
+  messages?: GroupAreaMessages;
   /** 기본값은 '/api/groups' 이다. */
   endpoint?: string;
 }
@@ -26,7 +28,7 @@ export interface GroupAreaProps {
 const LINK_CLASS = "break-all font-semibold text-[var(--color-gold)] underline underline-offset-2";
 
 export function GroupArea(props: GroupAreaProps): JSX.Element {
-  const { messages } = props;
+  const messages = props.messages ?? GROUP_AREA_MESSAGES_KO;
   const [requestId] = useState(() => crypto.randomUUID());
   const [created, setCreated] = useState<{ groupPath: string; invitePath: string } | null>(null);
   const { state, start } = useGroupAction(["created"]);

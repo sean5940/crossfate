@@ -38,6 +38,8 @@ import { LuckChapterCard } from "@/components/premium/LuckChapterCard";
 import { PurchaseReceipt } from "@/components/premium/PurchaseReceipt";
 import { LuckReportView } from "@/components/PremiumReports";
 import { ShareBar } from "@/components/ShareBar";
+import { GroupArea } from "@/components/fortune-calendar/GroupArea";
+import { KeptDeepPanel } from "@/components/fortune-calendar/KeptDeepPanel";
 import { PastPeriodList } from "@/components/fortune-calendar/PastPeriodList";
 import { PeriodDeepArea } from "@/components/fortune-calendar/PeriodDeepArea";
 import { YearArea } from "@/components/fortune-calendar/YearArea";
@@ -55,10 +57,12 @@ import { hasTypeArt } from "@/lib/typeArt";
 import { getWeeklyViewStore, recordWeeklyView } from "@/server/metrics/weekly-views";
 import { legacyBodyOpen } from "@/server/open-step/legacy-body-gate";
 import { getNow } from "@/server/fortune-calendar/now-source";
-import { isKoreanLocale, periodCheckoutPath } from "@/server/fortune-calendar/products";
+import { isKoreanLocale, parsePaidMarker, periodCheckoutPath } from "@/server/fortune-calendar/products";
 import { isPhaseReleased } from "@/server/fortune-calendar/release";
 import { getResultYearView } from "@/server/fortune-calendar/result-year-view";
 import type { ResultYearView } from "@/server/fortune-calendar/result-year-view";
+import { getKeptDeepPanels } from "@/server/groups/kept-view";
+import { getResultGroupArea } from "@/server/groups/result-group-area";
 import { getReportView } from "@/server/open-step/report-view";
 
 type Params = {
@@ -92,11 +96,39 @@ export default async function ResultPage({ params, searchParams }: Params) {
   }
 
   // 한국어이고 올해 단계가 열렸을 때만 올해 자리를 만든다.
+  const query = await searchParams;
+  const stringOf = (value: string | string[] | undefined) => (typeof value === "string" ? value : undefined);
   let yearView: ResultYearView | null = null;
   if (yearOpen && now !== null) {
-    const query = await searchParams;
-    const stringOf = (value: string | string[] | undefined) => (typeof value === "string" ? value : undefined);
     yearView = await getResultYearView(id, now, { year: stringOf(query?.year), paid: stringOf(query?.paid) });
+  }
+
+  // 한국어이고 그룹 단계가 열렸을 때만 쿠키를 읽어 그룹 자리와 남은 판을 만든다.
+  const groupOpen = isKoreanLocale(locale) && isPhaseReleased("group");
+  let groupAreaBlock: ReactNode = null;
+  if (groupOpen) {
+    const cookieHeader = (await headers()).get("cookie");
+    const groupArea = await getResultGroupArea(id, locale, cookieHeader);
+    const keptPanels = await getKeptDeepPanels(id, cookieHeader);
+    const keptPaid = parsePaidMarker(stringOf(query?.paid));
+    groupAreaBlock = (
+      <>
+        {groupArea !== null && <GroupArea resultId={id} locale={locale} links={groupArea.links} />}
+        {keptPanels.map((panel) => {
+          // pastItem 은 함수라 클라이언트 컴포넌트로 넘기지 못한다. 서버에서 떼고 나머지만 넘긴다.
+          const { pastItem: _unusedPastItem, ...deepMessages } = periodDeepMessagesKo("group-deep", String(panel.year), false);
+          return (
+            <KeptDeepPanel
+              key={panel.purchaseId}
+              resultId={id}
+              panel={panel}
+              deepMessages={deepMessages}
+              showPaidNotice={keptPaid?.kind === "kept" && keptPaid.groupId === panel.groupId && keptPaid.year === panel.year}
+            />
+          );
+        })}
+      </>
+    );
   }
 
   const readings = computeAll(stored.input);
@@ -291,6 +323,8 @@ export default async function ResultPage({ params, searchParams }: Params) {
       {view === "pick" && (
         <GenderPick readingId={id} product={products(locale)["luck-deep"]} t={ui.genderPick} />
       )}
+
+      {groupAreaBlock}
 
       {/* 계산 근거는 맨 뒤에 접어둔다. 신뢰를 위한 것이지 읽을거리가 아니다. */}
       <details className="mt-12">

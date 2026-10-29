@@ -273,6 +273,32 @@ describe("09 남은 판", () => {
   });
 });
 
+describe("messages 를 넘기지 않은 렌더", () => {
+  it("그룹 자리를 messages 없이 그리면 제목·소개·버튼·링크 라벨·역할이 한국어 상수의 문구다", () => {
+    const createdAt = new Date("2027-02-03T03:00:00+09:00");
+    const view = render(
+      createElement(GroupArea, {
+        resultId: "r-1", locale: "ko", links: [{ groupId: "g-1", groupPath: "/ko/group/g-1", createdAt, role: "creator" }],
+      }),
+    );
+    expect(keyed(view, "05", "group_title")?.textContent).toBe(GROUP_AREA_MESSAGES_KO.title);
+    expect(keyed(view, "05", "group_intro")?.textContent).toBe(GROUP_AREA_MESSAGES_KO.intro);
+    expect(keyed(view, "05", "create_button")?.textContent).toBe(GROUP_AREA_MESSAGES_KO.createButton);
+    expect(keyed(view, "05", "group_link_item")?.textContent).toBe(GROUP_AREA_MESSAGES_KO.linkLabel(createdAt));
+    expect(keyed(view, "05", "group_link_role")?.textContent).toBe(GROUP_AREA_MESSAGES_KO.roleCreator);
+  });
+
+  it("남은 판을 messages 없이 그리면 제목·그룹 줄·까닭 문장·모두 떠남 문구가 한국어 상수의 문구다", () => {
+    const groupCreatedAt = new Date("2027-02-03T03:00:00+09:00");
+    const panel = { purchaseId: "p-1", groupId: "g-1", groupCreatedAt, year: 2027, reason: "left", state: { kind: "all_left" } } as const;
+    const view = render(createElement(KeptDeepPanel, { resultId: "r-1", panel, deepMessages: DEEP_MESSAGES }));
+    expect(keyed(view, "09", "kept_title")?.textContent).toBe(KEPT_PANEL_MESSAGES_KO.title(2027));
+    expect(keyed(view, "09", "kept_group")?.textContent).toBe(KEPT_PANEL_MESSAGES_KO.groupLine(groupCreatedAt, "left"));
+    expect(keyed(view, "09", "kept_notice")?.textContent).toBe(KEPT_PANEL_MESSAGES_KO.reasonNotice("left"));
+    expect(keyed(view, "09", "all_left_notice")?.textContent).toBe(KEPT_PANEL_MESSAGES_KO.allLeft);
+  });
+});
+
 describe("상태 도달 확인", () => {
   it("가득 참·그룹 없음·만든 뒤·확인 창·마지막 멤버·남은 판처럼 따로 만들어야 나오는 상태에 실제로 닿았다", () => {
     const reached = [

@@ -13,6 +13,7 @@ import { useState, type JSX } from "react";
 import type { GroupDeepBody, GroupDeepMemberContent } from "@/server/groups/group-deep-content";
 import type { KeptDeepPanelView } from "@/server/groups/kept-view";
 
+import { KEPT_PANEL_MESSAGES_KO } from "./group-messages";
 import type { KeptPanelMessages } from "./group-messages";
 import type { PeriodDeepMessages } from "./messages";
 import { PaidNotice } from "./PaidNotice";
@@ -22,8 +23,9 @@ import { fcKeyAttr } from "./ux-key";
 export interface KeptDeepPanelProps {
   resultId: string;
   panel: KeptDeepPanelView;
-  messages: KeptPanelMessages;
-  deepMessages: PeriodDeepMessages;
+  /** 생략하면 한국어 상수를 쓴다. 서버 컴포넌트는 함수 칸이 있는 이 객체를 넘길 수 없어 생략한다. */
+  messages?: KeptPanelMessages;
+  deepMessages: Omit<PeriodDeepMessages, "pastItem">;
   showPaidNotice?: boolean;
 }
 
@@ -73,7 +75,8 @@ function MemberCards(props: { members: readonly GroupDeepMemberContent[]; messag
 }
 
 export function KeptDeepPanel(props: KeptDeepPanelProps): JSX.Element {
-  const { panel, messages, deepMessages } = props;
+  const { panel, deepMessages } = props;
+  const messages = props.messages ?? KEPT_PANEL_MESSAGES_KO;
   const [openedMembers, setOpenedMembers] = useState<readonly GroupDeepMemberContent[] | null>(null);
   const { state } = panel;
 
