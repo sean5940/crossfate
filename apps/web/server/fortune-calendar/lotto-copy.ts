@@ -7,8 +7,31 @@ import { LOTTO_NOTE_KO, periodCheckoutMessagesKo, periodDeepMessagesKo } from "@
 
 import { WEEK_DEEP_SECTION_TITLES } from "./weekly-content";
 
-/** 대조 전에는 UXDR-0006 2절의 피할 낱말 여섯이다. */
-export const LOTTO_BANNED_PHRASES_KO: readonly string[] = ["행운 번호", "당첨", "확률", "적중", "분석으로 고른", "운이 좋은 번호"];
+/**
+ * UXDR-0006 2절의 피할 낱말 여섯에 2026-10-29 대조(배포 체크리스트 3.2)에서 뽑은 표현을 더했다.
+ * 공정위 2017-10 로또 예상 번호 업체 제재(적중률·당첨 실적 광고), 2021 경고(조작한 1등 용지),
+ * 동행복권 입장("분석·예측할 수 없다")이 근거다. "대박"·"보장" 은 같은 성격이라 함께 막는다.
+ * 일치는 부분 문자열이라 앞 목록 낱말을 품는 짧은 낱말("행운"·"분석")은 넣지 않는다. 한 표현이 두 번 세진다.
+ */
+export const LOTTO_BANNED_PHRASES_KO: readonly string[] = [
+  "행운 번호",
+  "당첨",
+  "확률",
+  "적중",
+  "분석으로 고른",
+  "운이 좋은 번호",
+  "예측",
+  "예상 번호",
+  "추천 번호",
+  "1등",
+  "2등",
+  "실적",
+  "배출",
+  "과학적",
+  "인증",
+  "대박",
+  "보장",
+];
 
 /** 건강·의료·투자 조언 금지 표현. 첫 목록은 보수적인 제안이다. 운영자의 대조 기록이 나오면 바꾼다. */
 export const ADVICE_BANNED_PHRASES_KO: readonly string[] = ["투자", "주식", "코인", "수익 보장", "원금", "치료", "진단", "처방", "완치", "질병"];
