@@ -295,6 +295,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
             view={reportView}
             messages={getOpenStepMessages(locale)}
             unconfirmedMessages={getUnconfirmedMessages(reportLocale)}
+            locale={reportLocale}
           />
           {receipt && <PurchaseReceipt fields={receipt} t={ui.receipt} />}
         </>

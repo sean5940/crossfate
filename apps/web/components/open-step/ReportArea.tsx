@@ -12,6 +12,7 @@ import type { JSX } from "react";
 import { UnconfirmedPaymentNotice } from "@/components/global-launch/UnconfirmedPaymentNotice";
 import { UNCONFIRMED_MESSAGES_KO, type UnconfirmedMessages } from "@/components/global-launch/unconfirmed-messages";
 import { offerScreenOf } from "@/components/global-launch/ux-key";
+import type { AppLocale } from "@/i18n/config";
 import { getRefundContact } from "@/i18n/legal/refund-contact";
 import type { ReportView } from "@/server/open-step/report-view";
 
@@ -29,6 +30,8 @@ export interface ReportAreaProps {
   // 결제 미확인 안내 문구와 문의처다. 빼면 한국어 문구와 환불 문의 메일을 쓴다.
   unconfirmedMessages?: UnconfirmedMessages;
   contact?: string;
+  // 열어보기 요청 본문에 싣는 언어다. 빼면 싣지 않는다.
+  locale?: AppLocale;
 }
 
 export function ReportArea(props: ReportAreaProps): JSX.Element {
@@ -43,6 +46,7 @@ export function ReportArea(props: ReportAreaProps): JSX.Element {
         toc={view.toc}
         messages={messages}
         paidItemsLabels={props.paidItemsLabels}
+        locale={props.locale}
       />
     );
   }

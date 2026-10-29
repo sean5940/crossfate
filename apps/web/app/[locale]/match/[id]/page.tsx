@@ -323,6 +323,7 @@ export default async function MatchPage({ params, searchParams }: Params) {
             messages={getOpenStepMessages(locale)}
             paidItemsLabels={getMatchPaidItemsLabels(locale)}
             unconfirmedMessages={getUnconfirmedMessages(reportLocale)}
+            locale={reportLocale}
           />
           {receipt && <PurchaseReceipt fields={receipt} t={ui.receipt} />}
         </>
