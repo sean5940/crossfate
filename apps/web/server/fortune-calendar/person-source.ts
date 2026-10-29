@@ -3,19 +3,21 @@ import "server-only";
 /**
  * 기존 결과·궁합 저장소에서 사람 입력을 읽는 포트다 (ADR-0005 6절 `person-source.ts`).
  * 테스트가 `vi.mock` 으로 바꿔 끼우는 지점이다.
- * `person`·`pair` 는 저장된 결과를 읽어 일간과 생년월일을 낸다. `subAxes` 는 아직 채우지 않고 null 을 돌려준다.
- * 개인 소축 값(-2~+2 평균)을 0~100 으로 옮기는 식이 ADR 에 없어 정해질 때까지 유보한다. 식이 정해지면 TASK-11 이 채운다.
+ * `person`·`pair` 는 저장된 결과를 읽어 일간과 생년월일을 낸다. `subAxes` 는 저장된 결과의 입력으로
+ * `crossRead(computeAll(input, 고정 기준 시각))` 를 돌려 `AxisVerdict.average` 를 원값(-2~+2) 그대로 낸다 (`person-sub-axes.ts`).
+ * 점수 척도로 옮기는 일은 `work-axes.ts` 의 `subAxisPercent` 가 한다.
  *
  * Source 배치 확인(impl 문서 N절 행 1·2):
  *   - 일간은 `SajuRaw.dayStem` (한글 한 글자 문자열) 이다 (`packages/engines/src/saju/index.ts:53,104,110`). 일주는 `standardCivil` 날짜로 세우고 자시 이월이 없다.
  *   - 개인 소축 id 는 `A1~A4 B1~B4 C1~C4 D1~D4 E1~E3` 열아홉이다 (`packages/axes/src/definitions.ts:28-57`).
- *   - 소축 한 칸의 값은 `AxisVerdict.average` (체계 점수 평균, -2~+2 실수) 이고 0~100 이 아니다. 0~100 으로 옮기는 식은 미정이다 (impl 문서 미결 사안 3).
+ *   - 소축 한 칸의 값은 `AxisVerdict.average` (체계 점수 평균, -2~+2 실수) 이다.
  */
 
 import { COMPUTE_ALL_REFERENCE_NOW_ISO, computeSaju } from "@crossfate/engines";
 import { getMatch, getReading } from "@/lib/store";
 import type { StoredReading } from "@/lib/db/types";
 import type { BirthDate, Stem } from "./calendar-math";
+import { subAxesOfReading } from "./person-sub-axes";
 
 export interface FortunePerson {
   birth: BirthDate;
@@ -28,7 +30,7 @@ export interface FortunePair {
   b: FortunePerson;
 }
 
-/** 기존 개인 소축 id -> 0~100 (ADR-0007) */
+/** 기존 개인 소축 id -> 원값(-2~+2). 점수 척도로 옮기기는 `subAxisPercent` 한 곳이 한다 (ADR-0007) */
 export type SubAxisValues = Readonly<Record<string, number>>;
 
 export interface PersonSource {
@@ -64,6 +66,6 @@ export function getPersonSource(): PersonSource {
       const [a, b] = await Promise.all([readPerson(match.a), readPerson(match.b)]);
       return a && b ? { a, b } : null;
     },
-    subAxes: async (_resultId) => null,
+    subAxes: async (resultId) => subAxesOfReading(await getReading(resultId)),
   };
 }

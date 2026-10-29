@@ -104,7 +104,7 @@ superseded-by: null
 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
-| 1 | | | | |
+| 1 | V2 충족 · unit person-source.subaxes.test.ts(vi.mock 0줄)와 person-source.test.ts, 래퍼 green. V3 충족 · static rg 두 줄 0줄(person-source.ts), 머리 주석에 crossRead·computeAll·-2~+2. V4 충족 · 래퍼 5개 게이트 green. V1 대기 · integration TC-fortune-calendar-088 은 래퍼가 acceptance 를 빼서 미실행(메인이 따로 봄), legacyRawSubAxes 와 같은 조합을 코드로 대조함 | skip: worktree 에 graph.json 없음. 시그니처 불변, `.subAxes(` 호출처 3곳 | 미실행: 래퍼만 허용돼 구현 되돌려 돌릴 수 없음. red-first 도 같은 사유로 못 봄 | 테스트: apps/web/server/fortune-calendar/person-source.subaxes.test.ts ← V2 — 케이스 7개(it.each 포함) / 경계값 1·단위 변환 0·판정 순서 0·null 빈값 1·화면 동작 0 (나머지 5개는 키 집합·throw 없음·출처 대조·결정론·시각 비의존으로 V2 요구 직접 대응)<br>테스트: person-source.test.ts ← V2 — 케이스 2개 / null 빈값 2<br>테스트 이름: 제목 9개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 9개 = 케이스 9개, 모두 V·결함 종류 대응<br>주석 문체: 직역·의인화·자리 0건 |
 
 ## N. Notes
 
