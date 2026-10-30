@@ -160,9 +160,10 @@ export interface HeadOptions extends CounterHelpers {
    * `'unconfirmed'` 면 결제 미확인 문구 상수(`UNCONFIRMED_MESSAGES_EN`·`UNCONFIRMED_MESSAGES_KO`)만 견준다.
    * `'openStep'` 이면 리포트 자리 열어보기 문구 상수(`OPEN_STEP_MESSAGES_EN`)만 견준다.
    * `'legal'` 이면 공통 영어 약관 상수(`COMMON_ENGLISH_LEGAL_MESSAGES`)만 견준다.
+   * `'sale'` 이면 판매 문구 상수(`SALE_MESSAGES_EN`)만 견준다.
    * 그 파일의 TC 가 기대값으로 쓰는 상수만 보게 해 다른 task 가 채울 상수에 TC 가 묶이지 않게 한다.
    */
-  specEn?: boolean | "unconfirmed" | "openStep" | "legal";
+  specEn?: boolean | "unconfirmed" | "openStep" | "legal" | "sale";
 }
 
 /** 파일 머리 단언이다. `isLocaleEnabled` 를 넘기면 'en' 이 켜졌는지 단언한다. 이 에픽 파일은 모두 넘긴다. */
@@ -174,7 +175,14 @@ export function expectHeads(options: HeadOptions): void {
   if (specEn === "unconfirmed") expectUnconfirmedSpecMatches();
   else if (specEn === "openStep") expectOpenStepSpecMatches();
   else if (specEn === "legal") expectLegalSpecMatches();
+  else if (specEn === "sale") expectSaleSpecMatches();
   else if (specEn) expectSpecEnMatches();
+}
+
+function expectSaleSpecMatches(): void {
+  expect(SALE_MESSAGES_EN.productName, "SALE_MESSAGES_EN.productName").toEqual(SPEC_EN.productName);
+  expect(SALE_MESSAGES_EN.unavailableNotice, "SALE_MESSAGES_EN.unavailableNotice").toBe(SPEC_EN.unavailableNotice);
+  expect(Object.values(SPEC_EN.buyButton), "SALE_MESSAGES_EN.buyButton").toContain(SALE_MESSAGES_EN.buyButton);
 }
 
 function expectOpenStepSpecMatches(): void {
@@ -210,9 +218,7 @@ function expectKeysMatch(): void {
 }
 
 function expectSpecEnMatches(): void {
-  expect(SALE_MESSAGES_EN.productName, "SALE_MESSAGES_EN.productName").toEqual(SPEC_EN.productName);
-  expect(SALE_MESSAGES_EN.unavailableNotice, "SALE_MESSAGES_EN.unavailableNotice").toBe(SPEC_EN.unavailableNotice);
-  expect(Object.values(SPEC_EN.buyButton), "SALE_MESSAGES_EN.buyButton").toContain(SALE_MESSAGES_EN.buyButton);
+  expectSaleSpecMatches();
   expectOpenStepSpecMatches();
   expect(OPEN_STEP_CHECKOUT_MESSAGES_EN, "OPEN_STEP_CHECKOUT_MESSAGES_EN").toEqual(SPEC_EN.openStepCheckout);
   expect(CHECKOUT_PAYMENT_MESSAGES_EN, "CHECKOUT_PAYMENT_MESSAGES_EN").toEqual(SPEC_EN.checkoutPayment);
