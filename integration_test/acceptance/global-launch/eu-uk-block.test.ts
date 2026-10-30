@@ -40,10 +40,21 @@ vi.mock("@/node_modules/next/navigation.js", async (importOriginal) => ({
 }));
 vi.mock("@/node_modules/next/cache.js", async () => (await import("../open-to-unlock/support/page-env")).nextCacheModule);
 vi.mock("@/node_modules/next/og.js", async () => (await import("../open-to-unlock/support/page-env")).nextOgModule);
-vi.mock("@/lib/db", async (importOriginal) => ({
-  ...(await importOriginal<object>()),
-  ...(await import("../open-to-unlock/support/page-env")).libDbModule,
-}));
+vi.mock("@/lib/db", async (importOriginal) => {
+  const { libDbModule } = await import("../open-to-unlock/support/page-env");
+  // 성별을 넣은 결과여야 이 에픽 전 한국어 결과 페이지가 결제 구획을 그린다. 대조 KR ko 결과가 결제 요소를 갖는 조건이다.
+  const store = () => {
+    const base = libDbModule.store();
+    return {
+      ...base,
+      getReading: async (id: string) => {
+        const reading = await base.getReading(id);
+        return { ...reading, input: { ...reading.input, gender: "female" } };
+      },
+    };
+  };
+  return { ...(await importOriginal<object>()), ...libDbModule, store };
+});
 vi.mock("@/app/actions", () => ({ confirmPayment: async () => undefined, unlockReport: async () => undefined }));
 vi.mock("@/node_modules/next/server.js", async (importOriginal) => ({
   ...(await importOriginal<object>()),
