@@ -12,6 +12,7 @@ import {
   TEST_COUNTRY_HEADER,
   buildControlTargets,
   buildEuUkTargets,
+  buildInjectedPayingTarget,
   checkEnFirstScreen,
   compareRedirects,
   countPayElements,
@@ -175,6 +176,23 @@ describe("연기 테스트 인자", () => {
     expect(parseSmokeArgs(argv("--base-url", "http://x", "--eu-uk", "--en-first-screen"))).toHaveProperty("error");
     expect(parseSmokeArgs(argv("--base-url", "http://x"))).toHaveProperty("error");
     expect(parseSmokeArgs(argv("--base-url", "http://x", "--eu-uk"))).toMatchObject({ mode: "eu-uk", base: "http://x" });
+  });
+
+  it("--inject-paying-page 는 값 없이 켜고 빼면 켜지지 않는다", () => {
+    expect(parseSmokeArgs(argv("--base-url", "http://x", "--eu-uk", "--inject-paying-page"))).toMatchObject({
+      mode: "eu-uk",
+      injectPayingPage: true,
+    });
+    expect(parseSmokeArgs(argv("--base-url", "http://x", "--eu-uk"))).not.toHaveProperty("injectPayingPage");
+  });
+
+  it("일부러 넣은 결제 페이지는 EU 대상으로 세는 미국 en 결과 페이지다", () => {
+    expect(buildInjectedPayingTarget({ resultId: "r1", matchId: "m1" })).toMatchObject({
+      kind: "eu_uk",
+      country: "US",
+      locale: "en",
+      path: "/en/result/r1",
+    });
   });
 });
 

@@ -14,6 +14,7 @@ import {
   TEST_COUNTRY_HEADER,
   buildControlTargets,
   buildEuUkTargets,
+  buildInjectedPayingTarget,
   checkEnFirstScreen,
   compareRedirects,
   countPayElements,
@@ -70,7 +71,8 @@ async function createGlobalFixtures(base) {
     browser = await chromium.launch();
   }
   try {
-    const page = await browser.newPage();
+    // 스위치를 켠 빌드는 로케일 없는 주소를 Accept-Language 로 옮긴다. 아래 한국어 라벨을 누르려면 한국어로 연다.
+    const page = await browser.newPage({ locale: "ko-KR" });
     await page.goto(`${base}/birth`, { waitUntil: "networkidle" });
     await page.fill('input[name="nickname"]', "지민");
     await page.fill('input[name="date"]', "19940315");
@@ -117,7 +119,11 @@ async function runGlobalMode(args) {
   // --eu-uk: 브라우저 없이 서버가 그린 HTML 만 읽는다.
   const ids =
     args.resultId && args.matchId ? { resultId: args.resultId, matchId: args.matchId } : await createGlobalFixtures(base);
-  const targets = [...buildEuUkTargets(ids), ...buildControlTargets(ids)];
+  const targets = [
+    ...buildEuUkTargets(ids),
+    ...buildControlTargets(ids),
+    ...(args.injectPayingPage ? [buildInjectedPayingTarget(ids)] : []),
+  ];
   const observations = await mapLimited(targets, GLOBAL_CONCURRENCY, async (t) => {
     const res = await fetchGlobal(base, t.path, { [TEST_COUNTRY_HEADER]: t.country, "accept-language": t.locale });
     return { ...t, status: res.status, payElements: countPayElements(res.html) };

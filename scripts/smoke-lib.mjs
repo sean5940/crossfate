@@ -108,6 +108,8 @@ export const PAY_BUTTON_KEY_PATTERNS = [
 const LOCALES = ["en", "ko"];
 const MODE_FLAGS = { "--eu-uk": "eu-uk", "--locale-redirect": "locale-redirect", "--en-first-screen": "en-first-screen" };
 const VALUE_FLAGS = { "--base-url": "base", "--result-id": "resultId", "--match-id": "matchId", "--path": "path" };
+// 값 없이 켜는 플래그다. --inject-paying-page 는 결제 버튼이 있는 페이지를 일부러 EU 대상에 넣어 판정이 1 로 끝나는지 본다.
+const BOOL_FLAGS = { "--inject-paying-page": "injectPayingPage" };
 
 /**
  * 명령줄 인자를 읽는다. `--` 낱말이 하나도 없으면 기존 연기 테스트 인자(위치 하나)다.
@@ -131,6 +133,8 @@ export function parseSmokeArgs(argv) {
       if (value === undefined || value.startsWith("--")) return { error: `${word} 값이 없습니다` };
       values[VALUE_FLAGS[word]] = value;
       i += 1;
+    } else if (word in BOOL_FLAGS) {
+      values[BOOL_FLAGS[word]] = true;
     } else {
       return { error: `알 수 없는 인자 ${word}` };
     }
@@ -165,6 +169,15 @@ export function buildEuUkTargets(ids) {
       pagePaths(locale, ids).map(({ page, path }) => ({ kind: "eu_uk", country, locale, page, path })),
     ),
   );
+}
+
+/**
+ * 결제 버튼이 있는 미국 en 결과 페이지를 EU 대상으로 꾸민 것이다. 판정이 결제 요소를 실제로 세어 1 로 끝나는지 보는 음성 대조다.
+ *
+ * @param {{ resultId: string }} ids
+ */
+export function buildInjectedPayingTarget({ resultId }) {
+  return { kind: "eu_uk", country: "US", locale: "en", page: "result(일부러 넣은 결제 페이지)", path: `/en/result/${resultId}` };
 }
 
 /**

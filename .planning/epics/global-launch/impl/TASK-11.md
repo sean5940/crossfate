@@ -169,3 +169,14 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 - TC-global-launch-051 의 나라 정보 없음 접속은 검증 배포에서 만들 수 없어 XX·T1 만 사람이 본다. 체크리스트 `검증 배포 확인` 근거 칸도 XX·T1 두 값으로 적는다.
 - device_manual TC 서명 시점: 012·039·043·051 은 검증 배포 뒤. 008 은 영어판 켜기 배포 뒤. 044 는 그 뒤 90일째 날이다. 008·044 는 S5 안에서 서명할 수 없을 수 있어 PO 가 S5 에서 면제나 서명 시점을 정한다.
 - 이 체크리스트는 open-to-unlock 판과 달리 시각을 글자 순서가 아니라 `parseIsoWithOffset` 로 견준다.
+
+## 오케스트레이터 기록 (2026-10-30, 독립 검토 차단 뒤)
+
+검토가 V3 실서버 두 실행이 없다는 점(F1)을 차단으로 올렸고 반증에서도 살아남았다. 오케스트레이터가 V3 를 원문대로 돌렸다.
+
+- `next start` 는 Worker 진입점(`worker.ts`)을 거치지 않아 시험 나라 헤더가 접속 나라로 옮겨지지 않는다. 그래서 V3 원문의 다른 길인 OpenNext 미리보기(`cf:preview`, `.dev.vars` 에 `GLOBAL_LAUNCH=on`·`ALLOW_TEST_COUNTRY=1`·`PAYMENT_MODE=dev`)로 돌렸다.
+- 첫 실행 `node scripts/smoke.mjs --base-url http://localhost:8787 --eu-uk`: 실패 줄 0, 끝 두 줄 `eu_uk_payment_window_opened=0`·`control_payment_elements_ok=true`, 종료 코드 0.
+- 둘째 실행: 결제 버튼이 있는 페이지를 EU 대상에 일부러 넣는 길이 없었다. `--inject-paying-page` 플래그를 더했다(미국 en 결과 페이지를 EU 대상으로 센다). `... --eu-uk --inject-paying-page` 는 `eu_uk_payment_window_opened=1`·종료 코드 1.
+- F2: 픽스처를 만드는 브라우저를 `ko-KR` 로 연다. 스위치를 켠 빌드가 로케일 없는 주소를 Accept-Language 로 옮겨도 한국어 라벨을 찾는다. 위 두 실행이 이 고침 뒤에 픽스처를 만들었다.
+- F3: 이 브랜치는 TASK-10 위에 쌓여 있다. TASK-10(PR #239) 머지 뒤 에픽을 합치면 범위 밖 파일이 빠진다.
+- `smoke-lib.test.mjs` 28건 통과.
