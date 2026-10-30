@@ -1,0 +1,78 @@
+/**
+ * 열어보기 블록의 선택 prop 넷(headings·payButtonAddon·afterPayButton·paySlot)이
+ * 있을 때와 없을 때 그리는 요소를 본다. 모두 없으면 이 에픽 전 마크업이어야 한다.
+ */
+
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+
+import { CheckoutOpenStepBlock } from "../CheckoutOpenStepBlock";
+import { getOpenStepCheckoutMessages } from "../checkout-messages";
+
+const messages = getOpenStepCheckoutMessages("ko");
+const HEADINGS = { deliveryHeading: "How the report is delivered", withdrawalHeading: "Cancellation and refunds" };
+
+function html(props: Partial<Parameters<typeof CheckoutOpenStepBlock>[0]> = {}): string {
+  return renderToStaticMarkup(<CheckoutOpenStepBlock messages={messages} {...props} />);
+}
+
+function keysOf(markup: string): string[] {
+  return [...markup.matchAll(/data-ux-key="([^"]+)"/g)].map((m) => m[1] as string);
+}
+
+describe("CheckoutOpenStepBlock 선택 prop", () => {
+  it("선택 prop 이 모두 없으면 다섯 요소만 정해진 순서로 그리고 머리말은 그리지 않는다", () => {
+    const markup = html();
+    expect(keysOf(markup)).toEqual([
+      "ux.open_to_unlock.04.delivery_method",
+      "ux.open_to_unlock.04.withdrawal_notice",
+      "ux.open_to_unlock.04.anyone_opens_notice",
+      "ux.open_to_unlock.04.consent_label",
+      "ux.open_to_unlock.04.consent_checkbox",
+      "ux.open_to_unlock.04.pay_button",
+    ]);
+    expect(markup).not.toContain("<h3");
+  });
+
+  it("빈 문자열 머리말은 h3 를 그리지 않고 마크업이 선택 prop 없을 때와 같다", () => {
+    expect(html({ headings: { deliveryHeading: "", withdrawalHeading: "" } })).toBe(html());
+  });
+
+  it("머리말을 넘기면 제공 방법 앞과 청약철회 안내 앞에 h3 를 그린다", () => {
+    const markup = html({ headings: HEADINGS });
+    const delivery = markup.indexOf(HEADINGS.deliveryHeading);
+    const deliveryBody = markup.indexOf("delivery_method");
+    const withdrawal = markup.indexOf(HEADINGS.withdrawalHeading);
+    const withdrawalBody = markup.indexOf("withdrawal_notice");
+    expect(markup.match(/<h3/g)).toHaveLength(2);
+    expect(delivery).toBeLessThan(deliveryBody);
+    expect(withdrawal).toBeGreaterThan(deliveryBody);
+    expect(withdrawal).toBeLessThan(withdrawalBody);
+  });
+
+  it("payButtonAddon 은 결제 버튼 안 글 뒤에 붙는다", () => {
+    const markup = html({ payButtonAddon: <span data-testid="addon">진행</span> });
+    const button = markup.slice(markup.indexOf("<button"), markup.indexOf("</button>"));
+    expect(button).toContain(`${messages.payButton}<span data-testid="addon">진행</span>`);
+  });
+
+  it("afterPayButton 은 결제 버튼 바로 다음 형제로 붙는다", () => {
+    const markup = html({ afterPayButton: <p role="alert">실패</p> });
+    expect(markup).toContain('</button><p role="alert">실패</p>');
+  });
+
+  it("paySlot 을 넘기면 동의 체크 칸과 결제 버튼 대신 그것만 그리고 addon 과 afterPayButton 은 그리지 않는다", () => {
+    const markup = html({
+      paySlot: <div role="status">닫힘</div>,
+      payButtonAddon: <span>addon</span>,
+      afterPayButton: <p>after</p>,
+    });
+    expect(markup).toContain('<div role="status">닫힘</div>');
+    expect(markup).not.toContain("consent_label");
+    expect(markup).not.toContain("consent_checkbox");
+    expect(markup).not.toContain("pay_button");
+    expect(markup).not.toContain("addon");
+    expect(markup).not.toContain("after");
+    expect(markup).toContain("delivery_method");
+  });
+});
