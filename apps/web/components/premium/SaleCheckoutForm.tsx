@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { type ChangeEvent, useState } from "react";
+import { type ChangeEvent, useEffect, useRef, useState } from "react";
 
 import { confirmPayment, type FormState } from "@/app/actions";
 import { useI18n } from "@/i18n/client";
@@ -54,6 +54,12 @@ export function SaleCheckoutForm({
   const [confirmError, setConfirmError] = useState<string | null>(null);
 
   const buyer = useSaleBuyerFields(live && sale.channel === "domestic", payerName);
+  const confirmErrorRef = useRef<HTMLParagraphElement>(null);
+
+  // 결제 확인 실패 안내가 화면 밖이면 보이는 곳으로 옮긴다.
+  useEffect(() => {
+    if (confirmError) confirmErrorRef.current?.scrollIntoView?.({ block: "center" });
+  }, [confirmError]);
 
   async function baseStart(): Promise<CheckoutStartOutcome> {
     if (payFlowDeps) return payFlowDeps.start();
@@ -63,7 +69,11 @@ export function SaleCheckoutForm({
     formData.set("targetId", targetId);
     formData.set("consent", "on");
     // 서버가 접속 나라로 다시 판정하므로 화면을 그릴 때의 판매 제안과 달라도 서버 결과가 이긴다.
-    return checkoutStartOutcomeOf(await action({}, formData));
+    const state = await action({}, formData);
+    // 개발용 어댑터는 결제창 없이 구매를 기록하고 화면 갱신(revalidatePath)만 남긴다. 실패가 아니므로
+    // 갱신된 화면이 이 구획을 갈아 끼울 때까지 진행 중 상태를 풀지 않는다.
+    if (!state.checkout && !state.error) return new Promise<CheckoutStartOutcome>(() => {});
+    return checkoutStartOutcomeOf(state);
   }
 
   async function start(): Promise<CheckoutStartOutcome> {
@@ -152,6 +162,7 @@ export function SaleCheckoutForm({
 
       {confirmError && (
         <p
+          ref={confirmErrorRef}
           role="alert"
           className="mt-4 rounded-xl border-2 border-[var(--color-split)]/70 bg-[var(--color-split)]/15 px-4 py-3.5 text-[14px] leading-relaxed font-semibold text-[var(--color-split)]"
         >

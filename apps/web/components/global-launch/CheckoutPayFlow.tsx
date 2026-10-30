@@ -1,6 +1,6 @@
 "use client";
 // 열어보기 다섯 요소에 결제 시작·결제창·진행 중 표시·실패 안내·거절 뒤 결제 불가 안내를 잇는다. 시그니처는 ADR-0012 6절 그대로.
-import { useReducer, useRef, useState, type InputHTMLAttributes, type JSX, type ReactNode } from "react";
+import { useEffect, useReducer, useRef, useState, type InputHTMLAttributes, type JSX, type ReactNode } from "react";
 
 import type { CheckoutSectionHeadings, OpenStepCheckoutMessages } from "@/components/open-step/checkout-messages";
 import { CheckoutOpenStepBlock } from "@/components/open-step/CheckoutOpenStepBlock";
@@ -48,8 +48,16 @@ export function CheckoutPayFlow({
   // 같은 틱에 두 번 눌려도 리듀서 상태가 바뀌기 전이라 막히지 않으므로 참조로 한 번 더 막는다.
   const runningRef = useRef(false);
 
+  const errorRef = useRef<HTMLParagraphElement>(null);
+
   const checked = consentInputProps?.checked ?? ownChecked;
   const busy = state.phase === "starting" || state.phase === "window_open" || state.phase === "paid";
+  const showError = state.phase === "failed" || (payFailedBack === true && state.phase === "idle");
+
+  // 실패 안내나 모바일 결제창 복귀 안내가 화면 밖이면 보이는 곳으로 옮긴다.
+  useEffect(() => {
+    if (showError) errorRef.current?.scrollIntoView?.({ block: "center" });
+  }, [showError]);
 
   if (state.phase === "unavailable") {
     return (
@@ -89,8 +97,6 @@ export function CheckoutPayFlow({
     runningRef.current = false;
   }
 
-  const showError = state.phase === "failed" || (payFailedBack === true && state.phase === "idle");
-
   return (
     <CheckoutOpenStepBlock
       messages={checkoutMessages}
@@ -125,6 +131,7 @@ export function CheckoutPayFlow({
       afterPayButton={
         showError ? (
           <p
+            ref={errorRef}
             role="alert"
             data-ux-key={uxKeyGL("04", "pay_error")}
             className="mt-3 rounded-xl border-2 border-[var(--color-split)]/70 bg-[var(--color-split)]/15 px-4 py-3.5 text-[14px] leading-relaxed font-semibold text-[var(--color-split)]"
