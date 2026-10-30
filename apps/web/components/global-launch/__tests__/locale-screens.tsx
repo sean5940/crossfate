@@ -68,8 +68,6 @@ export interface LocalePageInput {
 }
 
 export async function localePageElement(input: LocalePageInput): Promise<JSX.Element> {
-  // SaleContext 를 페이지에 넘기는 자리는 비워 둔다(결과·결제 화면 task 가 채운다).
-  void input.country;
   // 시험 본문은 환경 값이 켜지기 전에 돌므로 직접 켠다. 각 시험 파일의 afterEach 가 되돌린다.
   if (input.globalLaunch !== false) vi.stubEnv("GLOBAL_LAUNCH", "on");
   const locale = input.locale;
@@ -84,9 +82,9 @@ export async function localePageElement(input: LocalePageInput): Promise<JSX.Ele
     case "invite":
       return invitePageElement({ locale: input.locale, country: input.country, globalLaunch: input.globalLaunch, id });
     case "checkout_luck":
-      return checkoutScreenElement({ product: "luck-deep", subjectId: id, locale });
+      return checkoutScreenElement({ product: "luck-deep", subjectId: id, locale, country: input.country, globalLaunch: input.globalLaunch });
     case "checkout_match":
-      return checkoutScreenElement({ product: "match-deep", subjectId: id, locale });
+      return checkoutScreenElement({ product: "match-deep", subjectId: id, locale, country: input.country, globalLaunch: input.globalLaunch });
     default:
       break;
   }

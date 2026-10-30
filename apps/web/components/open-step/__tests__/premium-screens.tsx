@@ -14,7 +14,9 @@ import { products, type Locale } from "@crossfate/narrate";
 
 import { withI18nProvider } from "@/components/open-step/refund-policy-page";
 import { Paywall } from "@/components/Paywall";
+import { toAppLocale, type PayFlowDeps } from "@/components/premium/sale-checkout";
 import { PurchaseReceipt } from "@/components/premium/PurchaseReceipt";
+import { resolveSaleOffer, saleContextFor } from "@/server/global-launch/sale-offer";
 import { isEnabledLocale } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import type { Purchase } from "@/lib/db";
@@ -31,10 +33,14 @@ export interface CheckoutScreenInput {
   locale: string;
   /** 비우면 `idle` 이다. */
   phase?: CheckoutScreenPhase;
-  /** 접속 나라 코드다. 스텁(TASK-0a)이라 아직 읽지 않는다. 구현 task 가 판매 갈래 고르기에 쓴다. */
+  /** 접속 나라 코드다. 비우면 한국(`KR`)이다. `phase` 를 넘기면 판매 제안을 만들지 않아 읽지 않는다. */
   country?: string | null;
-  /** 해외 판매 스위치다. 스텁(TASK-0a)이라 아직 읽지 않는다. 구현 task 가 채운다. */
+  /** 해외 판매 스위치다. 비우면 켠 것으로 본다. `phase` 를 넘기면 읽지 않는다. */
   globalLaunch?: boolean;
+  /** 결제 시작과 결제창 대역이다. 판매 제안 흐름을 시험이 이끌 때만 넘긴다. */
+  payFlowDeps?: PayFlowDeps;
+  /** 구매자 정보 검증이 결제 시작을 막지 않게 하려면 false 로 그린다. 비우면 true 다. */
+  live?: boolean;
 }
 
 export interface ContractScreenInput {
@@ -58,6 +64,18 @@ const unusedAction = async () => ({});
  */
 export async function checkoutScreenElement(input: CheckoutScreenInput): Promise<JSX.Element> {
   const locale = enabledLocale(input.locale);
+  // 상태를 고른 시험(`phase`)은 이 에픽 전 마크업을 본다. 판매 제안은 상태를 고르지 않은 화면에만 단다.
+  const sale =
+    input.phase === undefined
+      ? resolveSaleOffer(
+          saleContextFor({
+            country: input.country === undefined ? "KR" : input.country,
+            locale: toAppLocale(locale),
+            globalLaunch: input.globalLaunch ?? true,
+          }),
+          input.product,
+        )
+      : undefined;
   return withI18nProvider(
     locale,
     <Paywall
@@ -65,9 +83,11 @@ export async function checkoutScreenElement(input: CheckoutScreenInput): Promise
       targetId={input.subjectId}
       action={unusedAction}
       notice=""
-      live={true}
+      live={input.live ?? true}
       payerName=""
-      initialPhase={input.phase ?? "idle"}
+      initialPhase={input.phase}
+      sale={sale}
+      payFlowDeps={input.payFlowDeps}
     />,
   );
 }

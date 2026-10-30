@@ -58,6 +58,20 @@ export const BUSINESS = {
   paymentProvider: "포트원(PortOne), KG이니시스",
 } as const;
 
+/**
+ * 영어 약관 아래 사업자 칸에 쓰는 영문 표기다. 2026-10-30 사용자가 영문 값으로 채우라고 정하고 표기는 에이전트에게 맡겼다.
+ * 대표자는 로마자로 옮기고 주소는 도로명 주소 영문 표기 순서(호·번지·도로명·구·시·나라)로 적었다.
+ */
+export const BUSINESS_EN = {
+  company: "J-Combinator",
+  representative: "Sungil Jung",
+  registrationNumber: BUSINESS.registrationNumber,
+  address: "302, 41-3, Gyeomjae-ro 15-gil, Jungnang-gu, Seoul, Republic of Korea",
+  phone: BUSINESS.phone,
+  hostingProvider: BUSINESS.hostingProvider,
+  mailOrderRegistrationNumber: "No. 2026-Seoul Jungnang-1270",
+} as const;
+
 /** businessReady 와 businessFooterFields 가 함께 보는 사업자 정보 최소 형태. */
 interface BusinessFields {
   company: string;

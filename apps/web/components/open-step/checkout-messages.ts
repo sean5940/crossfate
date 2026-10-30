@@ -30,13 +30,17 @@ export const OPEN_STEP_CHECKOUT_MESSAGES_KO: OpenStepCheckoutMessages = openStep
 
 export const OPEN_STEP_CONTRACT_MESSAGES_KO: OpenStepContractMessages = openStepCheckoutDictionary.ko.openStepContract;
 
-// 스텁(TASK-0a). 값은 구현 task 가 채운다. ADR-0014 6절.
+/** UX-global-launch-04 3절 영어 값이다. ADR-0014 6절. */
 export const OPEN_STEP_CHECKOUT_MESSAGES_EN: OpenStepCheckoutMessages = {
-  deliveryMethod: "",
-  withdrawalNotice: "",
-  anyoneOpensNotice: "",
-  consentLabel: "",
-  payButton: "",
+  deliveryMethod:
+    "Once payment is confirmed, your result page shows the report's contents and an Open report button. The report opens, and delivery starts, only when you tap Open report.",
+  withdrawalNotice:
+    "Before you tap Open report, you can get a full refund by contacting us by the end of day 7 (23:59:59 KST, Korea time), counting the day after payment is confirmed as day 1. After you tap Open report, no refund is available for a change of mind.",
+  anyoneOpensNotice:
+    "Once payment is confirmed, anyone with this result link can tap Open report in any browser, and once anyone opens it, no refund is available for a change of mind.",
+  consentLabel:
+    "I agree that delivery starts when Open report is tapped and that I can't cancel for a refund for a change of mind after that.",
+  payButton: "Pay now",
 };
 
 export interface CheckoutSectionHeadings {
@@ -44,8 +48,11 @@ export interface CheckoutSectionHeadings {
   withdrawalHeading: string;
 }
 
+/** ko 는 이 에픽 전에 머리말이 없었으므로 빈 문자열이다. */
 export function getCheckoutSectionHeadings(locale: AppLocale): CheckoutSectionHeadings {
-  void locale;
+  if (locale === "en") {
+    return { deliveryHeading: "How the report is delivered", withdrawalHeading: "Cancellation and refunds" };
+  }
   return { deliveryHeading: "", withdrawalHeading: "" };
 }
 
@@ -53,6 +60,7 @@ const DICTIONARY: Readonly<Record<string, OpenStepCheckoutDictionaryEntry>> = op
 
 /** 사전에 없는 로캘은 한국어 문구를 돌려준다. */
 export function getOpenStepCheckoutMessages(locale: string): OpenStepCheckoutMessages {
+  if (locale === "en") return OPEN_STEP_CHECKOUT_MESSAGES_EN;
   const entry = Object.hasOwn(DICTIONARY, locale) ? DICTIONARY[locale] : undefined;
   return entry?.openStepCheckout ?? OPEN_STEP_CHECKOUT_MESSAGES_KO;
 }
