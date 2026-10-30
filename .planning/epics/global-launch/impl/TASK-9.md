@@ -138,3 +138,29 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 비어 있으면 `_N/A_` 
 - TC-global-launch-010(안내 자리 가격 줄과 결제 화면 가격)·019(EU·영국 결제 화면)는 TASK-10 의 V 입니다. `checkoutScreenElement` 가 `04.price` Key 를 내는 일도 TASK-10 입니다. 이 task 는 `offer_price` 쪽만 냅니다.
 - 결제 불가 안내는 구매 버튼 자리에 보이는 글(`p`)이고 screen 02·03 은 `role` 이 없습니다(ADR-0012 6절).
 - 무인 경로라 사람에게 묻지 않고 판정 요약의 기본값으로 정했습니다. 미결 사안 표가 2행이라 PR 은 draft 로 보내는 것이 맞습니다.
+
+### 오케스트레이터 기록 (2026-10-30, 검토 차단 뒤)
+
+독립 검토가 이 task 를 막았습니다. 결과·궁합 페이지가 기존 `Paywall` 을 그대로 두고 `OfferArea` 를 스위치와 상관없이 하나 더 그려서 스위치를 끈 한국어 페이지에도 이 에픽 전에 없던 section(상품 이름 h2 와 '결제하기' 링크)이 생겼습니다. 상품 이름도 두 번 나왔습니다. 2절 「건드리면 회귀 나는 것」과 V3 의 "이 에픽 전 표시 그대로"를 어긴 것입니다. 함께 나온 확인필요 지적은 `omitPaidOffer` 가 참이어도 구매 링크가 그려지는 것이었습니다.
+
+고친 것:
+
+- 국내 판매(`offer.kind === "sell" && offer.channel === "domestic"`, 즉 스위치 끔·한국 접속·나라 모름 ko)에서 이 에픽 전 판매 구획을 그리는 페이지는 `OfferArea` 를 그리지 않습니다. 결과 페이지는 결제 구획(`Paywall`)이나 성별 고르기(`GenderPick`)가 그려질 때, 궁합 페이지는 `Paywall` 이 그려질 때입니다. 이때는 그 구획이 곧 이 에픽 전 안내 자리라 마크업이 base(`origin/epic/global-launch`)와 같습니다.
+- 국내 판매이고 `omitPaidOffer` 가 참이면(한국어 밖 언어처럼 국내 판매를 닫은 페이지) `OfferArea` 를 그리지 않습니다. 스위치를 끈 en 페이지나 다른 언어 페이지에 이 에픽 전 없던 구매 링크가 생기던 것을 막습니다. 해외 판매(엑심베이) 갈래의 en 페이지는 `omitPaidOffer` 가 참이어도 새 결제 화면으로 파는 길이라 그대로 그립니다. TC-025·034 en 이 그 구매 버튼을 요구합니다.
+- 판매 불가 갈래는 손대지 않았습니다. 판매 불가 안내는 구매 링크가 없어 `omitPaidOffer` 와 상관이 없고 TC-024 가 ko·en 모두에서 그 안내를 요구합니다.
+
+인수 시험 계약을 확인한 방법: 대상 TC 를 정의한 파일(`offer-area.test.ts`·`start-outcome.test.ts`·`english-pages.test.ts`·`report-slot-en.test.ts`·`legal-en.test.ts`·`unconfirmed-report.test.ts`·`eximbay-settle.test.ts`·`open-report-en.test.tsx`)을 읽었습니다. 국내 갈래에서 `buy_button` 을 요구하는 것은 TC-034 의 나라 모름 ko 결과 페이지 하나뿐이었습니다. TC-025 의 ko 는 해외 판매 나라(US 등)라 엑심베이 갈래입니다. 궁합 페이지의 국내 갈래 구매 버튼을 요구하는 TC 는 없습니다.
+
+남은 충돌: TC-034 가 렌더하는 나라 모름 ko 결과는 성별 없이 만든 남의 결과라 이 에픽 전에는 판매 구획이 아예 없었습니다(`genderPickView` 가 `none`). 이 상태에서는 TC-034 의 구매 버튼 요구와 "이 에픽 전 표시 그대로"를 함께 지킬 수 없습니다. V1 이 TC-034 통과를 요구하므로 이 상태(국내 판매인데 결제 구획도 성별 고르기도 없는 한국어 결과)에만 `OfferArea` 를 그립니다. 이때 구매 링크는 `#paywall` 이라 같은 페이지에 갈 곳이 없습니다. 한국어의 `/result/{id}/checkout` 은 올해 상세 결제 화면이라 그쪽으로 보낼 수도 없습니다. 링크 목적지는 결제 화면 task(TASK-10)나 명세 쪽 결정이 필요합니다.
+
+시험: `offer-area-pages.test.tsx` 를 고쳤습니다. 켬·끔 비교는 안내 자리 HTML 과 결제 구획 유무를 함께 견주고 성별 있는 결과도 돌립니다. 새 describe 는 결제 구획이 그려지는 국내 판매 한국어 결과·궁합 페이지(KR·null × 스위치 켬·끔)에 `#paywall` 이 하나, `offer_area`·`buy_button` 이 0, 상품 이름 h2 가 하나라고 단언합니다. 성별 있는 결과는 시험 안 `@/lib/db` 대체가 id `gendered-` 에 성별을 넣어 만듭니다. 두 페이지를 고치기 전(HEAD)으로 잠시 되돌리자 새 describe 8건이 모두 실패했고(8 failed, 8 passed) 원복 뒤 16건이 모두 통과했습니다.
+
+검증(이 worktree):
+
+| 명령 | 결과 |
+|---|---|
+| `vitest run integration_test/acceptance/global-launch test/acceptance/global-launch -t "TC-global-launch-0(02\|03\|23\|24\|25\|34\|45\|46\|27\|29\|16\|17) "` | 16 통과, 84 건너뜀, 실패 0 |
+| `vitest run --exclude '**/acceptance/**' --exclude '.worktrees/**' --exclude '**/node_modules/**'` | 251 파일 2825 통과, 실패 0 |
+| `corepack pnpm typecheck` | 종료 코드 0 |
+| `corepack pnpm --filter @crossfate/web lint` | 오류 0, 경고 18(고친 두 페이지의 경고는 기존 `_unusedPastItem` 뿐) |
+| global-launch·open-to-unlock 인수 시험 전체를 고치기 전후로 | 둘 다 34 실패 237 통과, 실패 목록이 같음(다른 task 몫의 red) |

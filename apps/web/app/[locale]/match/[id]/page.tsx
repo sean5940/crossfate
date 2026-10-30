@@ -125,6 +125,11 @@ export default async function MatchPage({ params, searchParams }: Params) {
   // 요청마다 접속 나라로 판매 제안을 정한다. 판매 불가(EU·영국)면 결제 구획을 그리지 않고 안내만 낸다.
   const offer = resolveSaleOffer(await getSaleContext(reportLocale), "match-deep");
   const offerUnavailable = offer.kind === "unavailable";
+  const paywallShown = !omitPaidOffer && !offerUnavailable;
+  // 국내 판매(스위치 끔·한국 접속·나라 모름 ko)는 이 에픽 전 표시 그대로다. 결제 구획이 곧 안내 자리라 안내 자리를 하나 더 그리지 않는다.
+  // 한국어 밖 언어처럼 국내 판매를 닫은 페이지(omitPaidOffer)에도 구매 링크를 내지 않는다.
+  const domesticOffer = offer.kind === "sell" && offer.channel === "domestic";
+  const showOffer = !(domesticOffer && (omitPaidOffer || paywallShown));
 
   // 한국어이고 이번 주 단계가 열렸을 때만 이번 주 자리를 만든다.
   let weekView: MatchWeekView | null = null;
@@ -254,7 +259,7 @@ export default async function MatchPage({ params, searchParams }: Params) {
         </div>
         {/* 그해 궁합 문장 바로 다음 형제는 결제 안내여야 해서 컨테이너 밖에 둔다. */}
         {yearMatchBlock}
-        {!omitPaidOffer && !offerUnavailable && (
+        {paywallShown && (
           <Paywall
             product={products(locale)["match-deep"]}
             targetId={id}
@@ -266,17 +271,19 @@ export default async function MatchPage({ params, searchParams }: Params) {
           />
         )}
         {/* 그해 궁합 문장 다음 형제 검사(match-page-week-gate)가 Paywall 을 기대해 안내 자리는 그 뒤에 둔다. */}
-        <OfferArea
-          offer={offer}
-          locale={reportLocale}
-          messages={getSaleMessages(reportLocale)}
-          checkoutHref={offerCheckoutHref({
-            locale,
-            product: "match-deep",
-            subjectId: id,
-            paywallRendered: !omitPaidOffer && !offerUnavailable,
-          })}
-        />
+        {showOffer && (
+          <OfferArea
+            offer={offer}
+            locale={reportLocale}
+            messages={getSaleMessages(reportLocale)}
+            checkoutHref={offerCheckoutHref({
+              locale,
+              product: "match-deep",
+              subjectId: id,
+              paywallRendered: paywallShown,
+            })}
+          />
+        )}
         {resultLinks}
       </main>
     );

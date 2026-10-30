@@ -158,8 +158,6 @@ export default async function ResultPage({ params, searchParams }: Params) {
   // 요청마다 접속 나라로 판매 제안을 정한다. 판매 불가(EU·영국)면 결제 구획을 그리지 않고 안내만 낸다.
   const offer = resolveSaleOffer(await getSaleContext(reportLocale), "luck-deep");
   const offerUnavailable = offer.kind === "unavailable";
-  // 구매 기록이 있으면 리포트 자리 판정이 따로 가므로 안내 자리는 열기 전 리포트가 없는 결과에만 낸다.
-  const showOffer = reportView.kind === "unchanged" && !legacyBodyOpen(reportView, purchase);
   // 계약 내용 줄과 지우기 버튼은 결과를 만든 브라우저에만 보인다.
   const owner = await isOwner(id);
   const receipt = receiptForOwner(
@@ -175,6 +173,15 @@ export default async function ResultPage({ params, searchParams }: Params) {
     hasGender: stored.input.gender !== undefined,
     owner,
   });
+  // 이 에픽 전부터 있던 한국어 판매 구획(결제 구획·성별 고르기)을 그리는지 본다. 아래 렌더 조건과 같다.
+  const reportUnopened = reportView.kind === "unchanged" && !legacyBodyOpen(reportView, purchase);
+  const paywallShown = reportUnopened && view === "paywall" && luckReport !== null && !omitPaidOffer && !offerUnavailable;
+  const genderPickShown = view === "pick" && !omitPaidOffer && !offerUnavailable;
+  // 국내 판매(스위치 끔·한국 접속·나라 모름 ko)는 이 에픽 전 표시 그대로다. 결제 구획이나 성별 고르기가 곧 안내 자리라
+  // 안내 자리를 하나 더 그리지 않는다. 한국어 밖 언어처럼 국내 판매를 닫은 페이지(omitPaidOffer)에도 구매 링크를 내지 않는다.
+  // 둘 다 없는 한국어 결과(성별 없이 만든 남의 결과)만 인수 시험 TC-034 가 구매 버튼을 요구해 안내 자리를 그린다.
+  const domesticOffer = offer.kind === "sell" && offer.channel === "domestic";
+  const showOffer = reportUnopened && !(domesticOffer && (omitPaidOffer || paywallShown || genderPickShown));
 
   // 성격, 애정, 직업, 재물 순으로 놓고 시기는 인생 흐름 뒤에 붙인다.
   const ordered = ["A", "C", "D", "B"]
@@ -314,7 +321,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
         </>
       )}
 
-      {/* 안내 자리는 접속 나라로 정한 판매 제안을 보인다. 성별과 상관없이 그린다(인수 테스트 TC-024·025·034 계약). */}
+      {/* 안내 자리는 접속 나라로 정한 판매 제안을 보인다. 해외 판매·판매 불가는 성별과 상관없이 그린다(인수 테스트 TC-024·025·034 계약). */}
       {showOffer && (
         <OfferArea
           offer={offer}
@@ -324,7 +331,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
             locale,
             product: "luck-deep",
             subjectId: id,
-            paywallRendered: view === "paywall" && luckReport !== null && !omitPaidOffer && !offerUnavailable,
+            paywallRendered: paywallShown,
           })}
         />
       )}
