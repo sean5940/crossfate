@@ -145,6 +145,17 @@ describe("결제 요소 수 세기와 대상 목록", () => {
     expect(buildControlTargets(ids)).toHaveLength(8);
   });
 
+  it("결제 화면 대상은 en·ko 모두 결제 폼이 든 결과·궁합 페이지이고 한국어 밖에서 404 인 /checkout 을 보지 않는다", () => {
+    const ids = { resultId: "r1", matchId: "m1" };
+    const targets = [...buildEuUkTargets(ids), ...buildControlTargets(ids)];
+    const byPage = (page, locale) => targets.find((t) => t.page === page && t.locale === locale)?.path;
+
+    expect(targets.some((t) => t.path.includes("/checkout"))).toBe(false);
+    expect(byPage("luck-deep-checkout", "en")).toBe("/en/result/r1");
+    expect(byPage("match-deep-checkout", "en")).toBe("/en/match/m1");
+    expect(byPage("luck-deep-checkout", "ko")).toBe("/ko/result/r1");
+  });
+
   it("두 선택자에 걸리는 요소를 합쳐 세고 없으면 0 이다", () => {
     expect(countPayElements(`${PAY_HTML}${BUY_HTML}${BUY_HTML}`)).toBe(3);
     expect(countPayElements('<p data-ux-key="ux.result.02.buy_note">x</p>')).toBe(0);

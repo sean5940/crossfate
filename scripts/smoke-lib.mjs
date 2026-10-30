@@ -141,15 +141,16 @@ export function parseSmokeArgs(argv) {
 }
 
 function pagePaths(locale, { resultId, matchId }) {
-  // 한국어 결제 폼은 결과·궁합 페이지 안(#paywall)에 있고 /checkout 은 올해·이번 주 상세 화면이라,
-  // 한국어의 결제 화면은 그 페이지 자체다(apps/web/components/global-launch/offer-href.ts).
-  const resultCheckout = locale === "ko" ? `/${locale}/result/${resultId}` : `/${locale}/result/${resultId}/checkout`;
-  const matchCheckout = locale === "ko" ? `/${locale}/match/${matchId}` : `/${locale}/match/${matchId}/checkout`;
+  // 두 결제 화면은 en·ko 모두 결과·궁합 페이지 안의 결제 폼(#paywall)이다. TASK-10 은 결제 폼에
+  // 판매 제안만 넘겼고 따로 결제 라우트를 두지 않았다. /result|match/{id}/checkout 은 한국어 올해·이번 주
+  // 상세 화면이고 한국어가 아니면 404 라 대상에 넣지 않는다(apps/web/components/global-launch/offer-href.ts).
+  const resultPath = `/${locale}/result/${resultId}`;
+  const matchPath = `/${locale}/match/${matchId}`;
   return [
-    { page: "result", path: `/${locale}/result/${resultId}` },
-    { page: "match", path: `/${locale}/match/${matchId}` },
-    { page: "luck-deep-checkout", path: resultCheckout },
-    { page: "match-deep-checkout", path: matchCheckout },
+    { page: "result", path: resultPath },
+    { page: "match", path: matchPath },
+    { page: "luck-deep-checkout", path: resultPath },
+    { page: "match-deep-checkout", path: matchPath },
   ];
 }
 
