@@ -218,7 +218,7 @@ describe("TC-global-launch-006 en 주요 화면 한글 0", () => {
       case "checkout_match":
         return { id: "en-subject" };
       case "type": {
-        const { typeNames } = await import("@crossfate/narrate");
+        const { typeNames } = await import("../../../packages/narrate/src/index");
         const first = Object.values(typeNames("en"))[0]?.name ?? "";
         return { slug: encodeURIComponent(first.replace(/\s+/g, "-")) };
       }

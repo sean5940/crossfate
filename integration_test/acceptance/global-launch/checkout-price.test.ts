@@ -70,11 +70,14 @@ async function checkoutScreen(
   return { html, price: textOfKey(html, PRICE_KEY), text: visibleTextOf(html, visibleText) };
 }
 
-/** 이 에픽 전 국내 화면(KR·ko·스위치 끔)과 결제 시작 값이다. 국내 채널·KRW·원화 가격인지 먼저 단언한다. */
-async function domesticBaseline(product: PremiumProduct, store: MemoryPurchaseStore) {
+/**
+ * 이 에픽 전 국내 화면(KR·ko·스위치 끔)과 결제 시작 값이다. 국내 채널·KRW·원화 가격인지 먼저 단언한다.
+ * 결제 요청의 `customData`·`redirectUrl` 에는 대상 id 가 들어가므로 요청끼리 견줄 때는 견줄 쪽과 같은 `subjectId` 를 넘긴다.
+ */
+async function domesticBaseline(product: PremiumProduct, store: MemoryPurchaseStore, subjectId = `base-${product}`) {
   const screen = await checkoutScreen(`기준 ${product}`, { product, locale: "ko", country: "KR", globalLaunch: false });
   const started = ready(
-    await startCheckoutForTest({ product, subjectId: `base-${product}`, locale: "ko", country: "KR", globalLaunch: false }, store),
+    await startCheckoutForTest({ product, subjectId, locale: "ko", country: "KR", globalLaunch: false }, store),
     `기준 ${product}`,
   );
   expect(started.checkout.channelKey, `기준 ${product} 채널 키`).toBe(TEST_PORTONE_CONFIG.channelKeys.domestic);
@@ -120,7 +123,8 @@ describe("TC-global-launch-032 KR 접속 결제 화면과 결제 시작", () => 
     expect(formatKrwDigits(1234567), "formatKrwDigits(1234567)").toBe("1,234,567");
 
     for (const product of PRODUCTS) {
-      const baseline = await domesticBaseline(product, store);
+      // 기준 요청은 따로 둔 저장소에서 KR ko 요청과 같은 대상 id 로 시작해 대상 id 밖의 값만 견준다.
+      const baseline = await domesticBaseline(product, createMemoryPurchaseStore([]), `start-KR ko ${product}`);
       for (const locale of LOCALES) {
         const what = `KR ${locale} ${product}`;
         const { price, text } = await checkoutScreen(what, { product, locale, country: "KR" });

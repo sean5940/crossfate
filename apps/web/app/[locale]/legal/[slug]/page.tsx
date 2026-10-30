@@ -28,6 +28,7 @@ import { fmt } from "@/i18n/format";
 import { pageContext } from "@/i18n/server";
 import {
   BUSINESS,
+  BUSINESS_EN,
   CONTACT_EMAIL,
   businessFooterFields,
   businessReady,
@@ -96,7 +97,8 @@ export default async function LegalPage({ params }: Params) {
   const common = locale === "en";
   const Body = common ? LegalBody : PlainBody;
 
-  const business = businessFooterFields().filter((field) => field.key !== "email");
+  // 영어 화면은 영문 표기를 쓴다. 한글 상호·주소가 남으면 영어 약관에 한글이 섞인다.
+  const business = businessFooterFields(common ? BUSINESS_EN : BUSINESS).filter((field) => field.key !== "email");
 
   return (
     <main className="mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20">
