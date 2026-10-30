@@ -8,8 +8,8 @@ export type CheckoutStartOutcome =
   | { kind: "rejected"; code: StartCheckoutRejectCode | "unknown" };
 
 export function checkoutStartOutcomeOf(state: FormState): CheckoutStartOutcome {
-  // 기간 상품이 쓰던 옛 모양(currency 칸 없음)은 판매 상품 둘의 결제 값이 아니라 ready 로 읽지 않는다.
-  if (state.checkout && "currency" in state.checkout) return { kind: "ready", checkout: state.checkout };
+  // ADR-0012 6절: checkout 값이 있으면 currency 칸이 없어도 ready 로 읽는다.
+  if (state.checkout) return { kind: "ready", checkout: state.checkout as PortOneCheckoutParams };
   if (state.error) return { kind: "rejected", code: state.rejectCode ?? "unknown" };
   return { kind: "rejected", code: "unknown" };
 }

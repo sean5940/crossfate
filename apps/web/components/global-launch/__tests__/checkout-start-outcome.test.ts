@@ -35,9 +35,9 @@ describe("checkoutStartOutcomeOf", () => {
     expect(checkoutStartOutcomeOf({})).toEqual({ kind: "rejected", code: "unknown" });
   });
 
-  it("currency 칸이 없는 옛 모양의 결제 값은 ready 가 아니라 unknown 인 rejected 다", () => {
+  it("currency 칸이 없는 결제 값도 ready 로 읽는다", () => {
     const { currency: _currency, ...legacy } = CHECKOUT;
-    expect(checkoutStartOutcomeOf({ checkout: legacy })).toEqual({ kind: "rejected", code: "unknown" });
+    expect(checkoutStartOutcomeOf({ checkout: legacy })).toEqual({ kind: "ready", checkout: legacy });
   });
 });
 

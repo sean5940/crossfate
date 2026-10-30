@@ -156,7 +156,7 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
-| 1 | | | | |
+| 1 | V1 batch 1 충족 · unit apps/web/components/global-launch/__tests__/checkout-pay-state.test.ts + integration TC-global-launch-048 초록(보조 명령). V1 전체(TC-006 등)는 batch 7·8 몫이라 미평가 | skip: 이 worktree 에서 graphify MCP 차단. 공용 export 시그니처 변경 없음(몸체만 채움). 리듀서는 인수 테스트 2곳과 이 task 가 쓰는 곳이 호출자 | 리듀서에서 `sale_unavailable` 분기를 `failed` 로 되돌리자 `시작이 sale_unavailable 로 거절되면 ...` 가 `expected 'failed' to be 'unavailable'` 로 실패, 복원 뒤 통과 | 테스트: apps/web/components/global-launch/__tests__/checkout-pay-state.test.ts ← V1 — 케이스 10개 / 경계값 0·단위 변환 0·판정 순서 10·null 빈값 0·화면 동작 0 (수정: checkout-start-outcome.test.ts 마지막 it 을 ADR-0012 6절대로 ready 기대로 뒤집음)<br>테스트 이름: 제목 11개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 10개 = 케이스 10개, 모두 V·결함 종류 대응<br>주석 문체: 직역·의인화·자리 0건 |
 | 2 | | | | |
 | 3 | | | | |
 | 4 | | | | |
