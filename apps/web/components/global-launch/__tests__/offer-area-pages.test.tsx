@@ -101,9 +101,10 @@ const productTitleCount = (html: string, name: string): number =>
     Array.from(document.querySelectorAll("h2")).filter((h2) => (h2.textContent ?? "").trim() === name).length,
   );
 
-describe("한국어 결과·궁합 페이지의 안내 자리는 글로벌 출시 스위치와 상관없다", () => {
+// V3 은 한국 접속을 본다. 나라 모름은 스위치를 켜면 성별 없는 결과에 안내 자리가 생겨(TC-034) 아래 describe 에서 따로 본다.
+describe("한국 접속 한국어 결과·궁합 페이지의 안내 자리는 글로벌 출시 스위치와 상관없다", () => {
   for (const page of PAGES) {
-    for (const { label: countryLabel, country } of COUNTRIES) {
+    for (const { label: countryLabel, country } of COUNTRIES.filter((c) => c.country === "KR")) {
       for (const id of ["offer-pages", "gendered-offer-pages"]) {
         it(`${page.label} 페이지(${id})를 ${countryLabel} 한국어로 열면 스위치를 켜든 끄든 안내 자리와 결제 구획이 같다`, async () => {
           const areaKey = support.glKeys[`${page.screen}.offer_area`] as string;
@@ -147,5 +148,26 @@ describe("국내 판매 한국어 페이지에 결제 구획이 있으면 이 �
         });
       }
     }
+  }
+});
+
+describe("성별 없이 만든 남의 한국어 결과는 스위치를 켠 나라 모름 접속에만 안내 자리가 있다", () => {
+  // 이 에픽 전에는 결제 구획도 성별 고르기도 없던 상태다. 스위치를 켠 나라 모름만 TC-034 가 구매 버튼을 요구한다.
+  const CASES = [
+    { country: "KR", globalLaunch: false, expected: 0 },
+    { country: "KR", globalLaunch: true, expected: 0 },
+    { country: null, globalLaunch: false, expected: 0 },
+    { country: null, globalLaunch: true, expected: 1 },
+  ] as const;
+
+  for (const { country, globalLaunch, expected } of CASES) {
+    it(`${country ?? "나라 모름"} 스위치 ${globalLaunch ? "켬" : "끔"}이면 안내 자리가 ${expected}개다`, async () => {
+      const what = `결과 ${country ?? "null"} 스위치 ${globalLaunch ? "켬" : "끔"}`;
+      const html = await support.renderOk(what, () => resultPageElement({ locale: "ko", country, id: "offer-nogender", globalLaunch }));
+
+      expect(html.split('id="paywall"').length - 1, `${what} 결제 구획 수`).toBe(0);
+      expect(support.countOfKey(html, support.glKeys["02.offer_area"] as string), `${what} 안내 자리 수`).toBe(expected);
+      expect(support.countOfKey(html, support.glKeys["02.buy_button"] as string), `${what} 구매 버튼 수`).toBe(expected);
+    });
   }
 });
