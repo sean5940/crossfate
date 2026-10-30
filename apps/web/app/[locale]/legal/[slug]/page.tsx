@@ -2,7 +2,17 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { ReactNode } from "react";
 
+import {
+  GoverningLawClause,
+  LegalBody,
+  RefundSameCurrencySentence,
+} from "@/components/global-launch/CommonEnglishLegalParts";
+import {
+  COMMON_ENGLISH_LEGAL_MESSAGES,
+  getCommonEnglishTermsMessages,
+} from "@/components/global-launch/common-english-legal";
 import { OpenStepClauseSentence } from "@/components/open-step/OpenStepClauseSentence";
 import { OpenStepTermsSection } from "@/components/open-step/OpenStepTermsSection";
 import {
@@ -37,6 +47,10 @@ type Params = { params: Promise<{ locale: string; slug: string }> };
 /** 열어보기 약관 절을 더하는 문서다. `server/open-step/guarded-routes.ts` 머리 주석의 대응표에 이 문서가 적혀 있다. */
 const REFUND_SLUG = "refund";
 const TERMS_SLUG = "terms";
+
+function PlainBody({ children }: { children: ReactNode }) {
+  return <div className="mt-10 space-y-8">{children}</div>;
+}
 
 /**
  * 약관은 나라마다 따로 쓴다. 한 언어를 여러 나라가 쓰면(번체: 대만·홍콩) 접속한
@@ -78,6 +92,10 @@ export default async function LegalPage({ params }: Params) {
   const openStep = isOpenStepLegalEdition(editionFor(locale, country));
   const clauseMessages = openStep ? getOpenStepLegalClauseMessages(locale) : null;
 
+  // 영어 화면은 접속 나라와 무관한 공통 영어 판이다. 본문 컨테이너에 Key 를 달고 끝 요소를 더한다.
+  const common = locale === "en";
+  const Body = common ? LegalBody : PlainBody;
+
   const business = businessFooterFields().filter((field) => field.key !== "email");
 
   return (
@@ -101,7 +119,7 @@ export default async function LegalPage({ params }: Params) {
       </p>
       <p className="mt-5 text-[15px] leading-relaxed">{doc.intro}</p>
 
-      <div className="mt-10 space-y-8">
+      <Body>
         {doc.sections.map((s, i) => (
           <section key={s.heading}>
             <h2 className="font-display text-xl font-bold text-[var(--color-gold-soft)]">
@@ -133,7 +151,18 @@ export default async function LegalPage({ params }: Params) {
         {openStep && doc.slug === REFUND_SLUG && (
           <OpenStepTermsSection messages={getOpenStepTermsMessages(locale)} />
         )}
-      </div>
+        {common && doc.slug === REFUND_SLUG && (
+          <OpenStepTermsSection messages={getCommonEnglishTermsMessages()}>
+            <RefundSameCurrencySentence text={COMMON_ENGLISH_LEGAL_MESSAGES.refundSameCurrency} />
+          </OpenStepTermsSection>
+        )}
+        {common && doc.slug === TERMS_SLUG && (
+          <GoverningLawClause
+            heading={COMMON_ENGLISH_LEGAL_MESSAGES.governingLawHeading}
+            text={COMMON_ENGLISH_LEGAL_MESSAGES.governingLaw}
+          />
+        )}
+      </Body>
 
       {upcoming && doc.upcomingLabel && (
         <div id={UPCOMING_VERSION_ANCHOR}>
