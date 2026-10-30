@@ -26,7 +26,7 @@ superseded-by: null
   - `--result-id`·`--match-id` 를 뺄 때의 픽스처 생성. 서버에 픽스처 전용 경로가 없다. 기존 smoke.mjs 의 `[4] 결과 생성`부터 궁합 결과 이동까지(약 182~250행) 브라우저 흐름을 함수로 추출해 쓰는 것으로 가정했다. 추출이 기존 출력 줄 순서를 흔들면 새 모드 쪽에 복제한다.
   - 체크리스트 근거 칸에 어느 TC 서명을 둘지. 008 은 `영어판 켜기 배포` 에 둔다. 012·039·043·051 은 `검증 배포 확인` 에 둔다. 044 는 `90일 해외 결제 건수` 에 둔다. task N절의 서명 시점으로 배정했다. TC 별 의미(테스트 계획)는 입력에 없어 이 배정은 가정이다.
   - `.mjs` 가 TS 를 import 할 수 없다. `EU_UK_COUNTRY_CODES`·`TEST_COUNTRY_HEADER`·결제 버튼 선택자를 `smoke-lib.mjs` 에 값으로 옮긴다. 단위 테스트가 `apps/web/lib/geo/*.ts` 와 `sale-screens.tsx` 의 값과 같음을 묶는다.
-- 남은 위험: V3 실서버 실행은 PR 본문 증빙이라 무인 게이트가 받지 못한다(사람 몫). `count-purchases-by-channel` 진입점 파일이 이 베이스(`origin/feat/global-launch-TASK-10`)의 `apps/web/scripts` 아래에 아직 없다(TASK-5 산출). 체크리스트 90일 행에는 TASK-5 PR 이 정한 경로를 워커가 `git ls-files` 로 확인해 적는다. 없으면 ADR-0013 이름 `count-purchases-by-channel --channel eximbay` 만 적는다. 시험 나라 헤더와 EU 대조는 검증 배포에서만 의미가 있다.
+- 남은 위험: V3 실서버 실행은 PR 본문 증빙이라 무인 게이트가 받지 못한다(사람 몫). `count-purchases-by-channel` 진입점은 `apps/web/scripts` 가 아니라 저장소 뿌리 `scripts/ops/count-purchases-by-channel.mjs` 에 있다(TASK-5 산출, 구현 중 `git ls-files` 로 확인). 체크리스트 90일 행에 이 경로와 `--channel eximbay` 를 적었다. 시험 나라 헤더와 EU 대조는 검증 배포에서만 의미가 있다.
 
 | 미결 사안 | 대기처 | 필요한 조치 |
 |---|---|---|
@@ -161,7 +161,7 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
 | 1 | V1 충족 · integration integration_test/acceptance/global-launch/launch-checklist.test.ts 3건 통과(TZ=UTC)<br>V2 충족 · unit apps/web/scripts/lib/launch-checklist.test.ts 가 실제 deploy-checklist.md 를 읽어 상수 순서와 미확인과 null 을 단언합니다. static 은 TC 여섯 ID 를 같은 테스트가 근거 칸 글에서 ID 별로 단언해 받았습니다<br>V4 의 batch 1 몫 충족 · gate_verify.sh GATE_VERIFY_RESULT=green checks=5<br>가정: 체크리스트 90일 행에 `scripts/ops/count-purchases-by-channel.mjs --channel eximbay` 경로를 적었습니다(TASK-5 산출물로 실재 확인). 모델 검수 대상 중 무료 결과·궁합·리포트 영어 문장 원천 파일은 TASK-7 문서를 읽지 않아 확인하지 못했고 7절에 운영자 확인 줄로 남겼습니다 | skip: 시그니처를 바꾸지 않고 스텁 몸체만 채웠습니다. export 추가나 이름 변경이 없습니다 | 안 돌림: 판정 몸체를 처음 채우는 변경이라 되돌릴 이전 구현이 없습니다. 스텁 상태에서 빨강이던 acceptance 3건이 몸체를 채운 뒤 통과한 것이 정방향 증거입니다 | 테스트: apps/web/scripts/lib/launch-checklist.test.ts ← V1·V2 — 케이스 10개 / 경계값 2·단위 변환 1·판정 순서 3·null 빈값 4·화면 동작 0<br>테스트 이름: 제목 10개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 10개 = 케이스 10개, 모두 V·결함 종류 대응<br>주석 문체: 직역·의인화·자리 0건 |
-| 2 | | | | |
+| 2 | V3 판정 로직 충족 · unit scripts/smoke-lib.test.mjs(25건 통과, 기존 12건 포함. 정상 0·true·종료 0, EU 결제 요소 1 이면 종료 1, 대조 0 이면 false·종료 1)<br>V3 실서버 두 실행은 미실행 — 사람 몫(검증 배포에서 --eu-uk 실행, PR 본문에 출력 붙이기). satisfied: not-yet<br>V4 충족 · gate_verify.sh GATE_VERIFY_RESULT=green checks=5<br>가정 1: 한국어의 결제 화면은 `/{locale}/result|match/{id}/checkout`(올해·이번 주 상세 화면, offer-href.ts 주석)이 아니라 결과·궁합 페이지 자체다(결제 폼이 #paywall 로 그 안에 있음). 그래서 ko 의 luck-deep·match-deep 결제 화면 대상은 결과·궁합 주소와 같다. en 만 /checkout 이다<br>가정 2: 픽스처 생성은 기존 흐름([4]~[6])을 추출하지 않고 smoke.mjs 에 최소 복제했다(기존 출력 줄 순서 보존). 한국어 폼 문구를 쓰므로 브라우저 로케일이 ko 로 열리는 환경을 전제한다<br>가정 3: 모드 분기를 `BASE` 앞에 두었고 기존 줄은 고치지 않았다. `--` 플래그가 있는데 인자가 틀리면 종료 코드 2 | graphify skip: 기존 export 는 건드리지 않고 smoke-lib.mjs 에 신규 export 만 더했다. caller 는 smoke.mjs 와 테스트뿐이다. graphify MCP 는 이 worktree 에서 hook 으로 막혀 있다 | 안 돌림: 신규 순수 함수 추가라 되돌릴 이전 구현이 없다. 판정 로직을 뒤집으면 EU 결제 요소 1 테스트가 빨개지는 구조다 | 테스트: scripts/smoke-lib.test.mjs ← V3 — 케이스 13개 / 경계값 2·단위 변환 0·판정 순서 5·null 빈값 2·화면 동작 4<br>테스트 이름: 제목 13개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 13개 = 케이스 13개, 모두 V·결함 종류 대응<br>주석 문체: 직역·의인화·자리 0건 |
 
 ## N. Notes
 

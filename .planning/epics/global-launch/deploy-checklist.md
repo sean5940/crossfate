@@ -63,5 +63,7 @@
 
 - `apps/web/i18n/en/*.json` (compares·faq·systems·ui)
 - `apps/web/i18n/legal/GLOBAL.en.json` 과 `apps/web/i18n/legal/global-en-clauses.json`
-- 무료 결과·궁합·리포트의 영어 문장 원천. 파일은 TASK-7 PR 본문이 적은 목록을 운영자가 확인해 이 줄 아래에 더한다.
+- 무료 결과·궁합·리포트의 영어 문장 원천. TASK-7(PR #234)은 새 영어 문장을 쓰지 않고 이미 locale 을 받는 narrate 팩을 영어 화면에 넘겼다. 검수 대상은 그 팩이다.
+  - `packages/narrate/src/locales/en/*.json` (axes·basis·domains·fortune·luckReport·match·matchReport·names·products·profile·types)
+  - `apps/web/i18n/open-step.json` 의 영어 칸(열어보기 단계 문구)
 - 화면 명세 3절 표(결제 미확인 안내, 문의처 머리말, 결제 불가 안내). 검수가 문구를 고치면 화면 명세 3절을 먼저 고친다.
