@@ -17,6 +17,7 @@ import RootLayout from "@/app/[locale]/layout";
 import InvitePage from "@/app/[locale]/invite/[id]/page";
 import MatchPage from "@/app/[locale]/match/[id]/page";
 import ResultPage from "@/app/[locale]/result/[id]/page";
+import { checkoutStartOutcomeOfResult } from "@/components/global-launch/checkout-start-outcome";
 import type { PaymentWindowOpener } from "@/components/global-launch/payment-window";
 import { checkoutScreenElement } from "@/components/open-step/__tests__/premium-screens";
 import type { AppLocale } from "@/i18n/config";
@@ -110,13 +111,28 @@ export interface CheckoutFlowScreenInput {
 }
 
 export function checkoutFlowScreenElement(input: CheckoutFlowScreenInput): Promise<JSX.Element> {
-  // store·opener·startCalls 등은 CheckoutPayFlow 를 연결하는 구현 task 가 쓴다.
-  void input.renderCountry;
-  void input.startCountry;
-  void input.store;
-  void input.opener;
-  void input.startCalls;
-  void input.globalLaunch;
-  // 결제 화면의 en 렌더는 TASK-10 이 연결한다. 그때까지 ko 로 그린다.
-  return checkoutScreenElement({ product: input.product, subjectId: input.subjectId, locale: "ko" });
+  // 결제 시작은 접속 나라를 다시 판정하므로 그릴 때의 나라(renderCountry)와 달라도 서버 판정(startCountry)이 이긴다.
+  const start = async () => {
+    if (input.startCalls) input.startCalls.count += 1;
+    const result = await startCheckoutForTest(
+      {
+        product: input.product,
+        subjectId: input.subjectId,
+        locale: input.locale,
+        country: input.startCountry === undefined ? input.renderCountry : input.startCountry,
+        globalLaunch: input.globalLaunch,
+      },
+      input.store,
+    );
+    return checkoutStartOutcomeOfResult(result);
+  };
+  return checkoutScreenElement({
+    product: input.product,
+    subjectId: input.subjectId,
+    locale: input.locale,
+    country: input.renderCountry,
+    globalLaunch: input.globalLaunch,
+    live: false,
+    payFlowDeps: { start, opener: input.opener },
+  });
 }
