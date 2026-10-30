@@ -266,6 +266,7 @@ export default async function MatchPage({ params, searchParams }: Params) {
             action={unlockReport}
             notice={adapter.notice ? ui.purchase[adapter.notice] : ""}
             live={adapter.live}
+            sale={offer}
             payerName={defaultPayerName(ownId === match.a ? a.nickname : b.nickname, ownId !== null)}
             preview={detail?.axes[0] && <MatchAxisCard axis={detail.axes[0]} t={ui} />}
           />

@@ -362,6 +362,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
               action={unlockReport}
               notice={adapter.notice ? ui.purchase[adapter.notice] : ""}
               live={adapter.live}
+              sale={offer}
               payerName={defaultPayerName(stored.nickname, owner)}
               preview={
                 luckReport.chapters[0] && (
