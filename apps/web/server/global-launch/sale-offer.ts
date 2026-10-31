@@ -66,10 +66,19 @@ export function resolveSaleOffer(ctx: SaleContext, product: PremiumProduct): Sal
 
 export function formatPriceLine(offer: Extract<SaleOffer, { kind: "sell" }>, locale: AppLocale): string | null {
   if (offer.currency === "USD") {
-    const price = `US$${formatMajorAmount("USD", offer.amount)}`;
+    const price = formatPrice("USD", offer.amount, locale);
     return locale === "ko" ? `${price} · 한 번만 결제` : `${price} · One-time payment`;
   }
-  return locale === "ko" ? null : `₩${formatKrwDigits(offer.amount)} · One-time payment`;
+  return locale === "ko" ? null : `${formatPrice("KRW", offer.amount, locale)} · One-time payment`;
+}
+
+/**
+ * 최소 단위 정수 금액 하나를 화면 표기로 옮긴다. 판매 제안 가격 줄과 계약 내용(영수증) 금액이 함께 쓴다.
+ * USD 는 언어와 상관없이 "US$1.99" 다. KRW 는 한국어면 "1,000원" 이고 그 밖의 언어면 "₩1,000" 이다.
+ */
+export function formatPrice(currency: Currency, amount: number, locale: string): string {
+  if (currency === "USD") return `US$${formatMajorAmount("USD", amount)}`;
+  return locale === "ko" ? `${formatKrwDigits(amount)}원` : `₩${formatKrwDigits(amount)}`;
 }
 
 /** 뒤에서부터 세 자리마다 쉼표를 넣는다. Intl 은 서버와 브라우저 결과가 갈릴 수 있어 쓰지 않는다. */

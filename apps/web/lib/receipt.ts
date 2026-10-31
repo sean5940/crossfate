@@ -11,6 +11,7 @@ import type { Locale, Product } from "@crossfate/narrate";
 import { getOpenStepContractMessages } from "../components/open-step/checkout-messages";
 import type { Purchase } from "./db";
 import { getMessages } from "../i18n/messages";
+import { formatPrice } from "../server/global-launch/sale-offer";
 import { CONTACT_EMAIL } from "./legal";
 
 export interface ReceiptField {
@@ -20,9 +21,12 @@ export interface ReceiptField {
 
 const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
 
-/** 1000 을 "1,000원" 으로 찍는다. */
-function formatWon(amount: number): string {
-  return `${String(amount).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}원`;
+/**
+ * 구매 기록의 통화로 금액을 찍는다. 판매 제안 가격 줄(`formatPriceLine`)과 같은 표기다.
+ * USD 는 "US$1.99" 다. KRW 는 영어 화면이면 "₩1,000" 이고 그 밖의 언어는 지금까지처럼 "1,000원" 이다.
+ */
+function formatPaidAmount(purchase: Purchase, amount: number, locale: Locale): string {
+  return formatPrice(purchase.currency ?? "KRW", amount, locale === "en" ? "en" : "ko");
 }
 
 /** UTC 기준 ISO 시각을 한국 시각 "YYYY-MM-DD HH:mm" 으로 바꾼다. 읽을 수 없으면 null. */
@@ -68,7 +72,7 @@ export function receiptFields(
   return [
     { key: "company", value: business.company },
     { key: "product", value: product.name },
-    { key: "amount", value: formatWon(purchase.amount) },
+    { key: "amount", value: formatPaidAmount(purchase, purchase.amount, locale) },
     { key: "paidAt", value: paidAt },
     { key: "paymentNo", value: purchase.paymentId },
     { key: "delivery", value: getOpenStepContractMessages(locale).deliveryMethod },

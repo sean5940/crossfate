@@ -82,6 +82,29 @@ describe("계약 내용 줄", () => {
   });
 });
 
+// 해외 결제(엑심베이)는 USD 최소 단위(센트)로 기록된다. 199 를 원화로 찍으면 "199원" 이 나온다.
+describe("결제 통화로 찍는 금액", () => {
+  it("USD 199 로 기록된 결제는 영어 화면에서 US$1.99 로 찍힌다", () => {
+    const fields = receiptFields(purchase({ amount: 199, currency: "USD" }), PRODUCT, BUSINESS, "en");
+    expect(valueOf(fields, "amount")).toBe("US$1.99");
+  });
+
+  it("USD 결제는 한국어 화면에서도 원화가 아니라 US$1.99 로 찍힌다", () => {
+    const fields = receiptFields(purchase({ amount: 199, currency: "USD" }), PRODUCT, BUSINESS, "ko");
+    expect(valueOf(fields, "amount")).toBe("US$1.99");
+  });
+
+  it("통화 칸이 비어 있는 옛 기록과 KRW 기록은 한국어 화면에서 지금처럼 1,000원으로 찍힌다", () => {
+    expect(valueOf(receiptFields(purchase(), PRODUCT, BUSINESS, "ko"), "amount")).toBe("1,000원");
+    expect(valueOf(receiptFields(purchase({ currency: "KRW" }), PRODUCT, BUSINESS, "ko"), "amount")).toBe("1,000원");
+  });
+
+  it("KRW 결제는 영어 화면에서 판매 제안 가격 줄과 같은 ₩1,000 으로 찍힌다", () => {
+    const fields = receiptFields(purchase({ currency: "KRW" }), PRODUCT, BUSINESS, "en");
+    expect(valueOf(fields, "amount")).toBe("₩1,000");
+  });
+});
+
 // 결과 주소를 공유받은 사람은 같은 화면을 열 수 있다. 결제 번호와 금액은 만든 사람만 본다.
 describe("소유자에게만 보이는 계약 내용 줄", () => {
   it("결과를 만든 브라우저가 아니면 결제가 끝난 기록이어도 null 을 낸다", () => {
