@@ -17,8 +17,8 @@
 
 | 항목 | 상태 | 확인 시각 | 근거 |
 |---|---|---|---|
-| 이관 적용 | 미확인 | | 적을 것: 이관 파일 이름, 적용 시각. 적용 순서는 3절 순서 1을 따른다 |
-| 스위치 끈 코드 배포 | 미확인 | | 적을 것: 배포 커밋 sha, 국내 결제 연기 테스트 결과(`node scripts/smoke.mjs <주소>` 합계 줄) |
+| 이관 적용 | 확인됨 | 2026-10-31T19:11:40+09:00 | `0007_purchase_currency_channel.sql` 을 운영 D1 crossfate-db 에 적용했다. 대기 목록은 0007 하나였고 적용 전 북마크는 `000000d9-00000000-00005115-fa3b86de8e1e10396ebb352fdc0ba1fd` 다. 원격 pragma 로 currency(기본 'KRW')·pay_channel(기본 'domestic')·settle_failure·settle_checked_at 네 열을 확인했다 |
+| 스위치 끈 코드 배포 | 확인됨 | 2026-10-31T19:14:07+09:00 | main `9a80aa5`(PR #245 에픽 머지)를 `GLOBAL_LAUNCH` 없이 `cf:deploy` 로 냈다. 버전 `919b4180-760c-4174-9286-584381351ecd`, 롤백 지점 `fdcfe88e-60bf-47e5-96b8-4bdc42599209`. 운영 비밀에 GLOBAL_LAUNCH·ALLOW_TEST_COUNTRY 가 없다. `node scripts/smoke.mjs https://crossfate.app` 합계 줄 `84/85 통과, 2건 건너뜀`(실패 1건은 10/29 배포 때와 같은 궁합 근거 줄 확인). 운영 한국어 결과에서 LIVE KG이니시스 결제창이 1,000원으로 열리는 것을 결제 직전까지 확인했다. `/` `/ko` `/legal/terms` 200, `/en` 404 |
 | 검증 배포 확인 | 미확인 | | 적을 것: 미리보기 주소, 커밋 sha, `--eu-uk` 끝 두 줄, AC-global-launch-009·030·036 사람 확인 결과, 결제창 금액 표시 US$1.99. TC-global-launch-012 서명(미리보기 주소·커밋 sha·`--eu-uk` 끝 두 줄), TC-global-launch-039 서명(결제창 금액 US$1.99), TC-global-launch-043 서명(사람 확인 결과), TC-global-launch-051 서명(나라 정보 없음 접속은 만들 수 없어 XX 와 T1 두 값만 본 결과) |
 | 엑심베이 가맹 승인과 운영 채널 키 | 미확인 | | 적을 것: 승인 결과와 조건, `PORTONE_EXIMBAY_CHANNEL_KEY` 등록 시각(값은 적지 않는다) |
 | 모델 검수 | 미확인 | | 적을 것: 검수한 대상 목록(7절), 고친 내용 또는 고친 커밋, 검수 날짜, 검수한 커밋 sha |
