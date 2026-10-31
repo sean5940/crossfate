@@ -45,9 +45,21 @@ export function koreanDate(date: string): string {
   return `${year}년 ${Number(month)}월 ${Number(day)}일`;
 }
 
+const ENGLISH_MONTHS = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+];
+
+/** "2026-11-06" 을 영어 약관 표기 "November 6, 2026" 으로 바꾼다. 영어 판 본문이 쓰는 꼴이다. */
+export function englishDate(date: string): string {
+  const [year, month, day] = date.split("-");
+  return `${ENGLISH_MONTHS[Number(month) - 1] ?? month} ${Number(day)}, ${year}`;
+}
+
 /**
  * 적용일 leadDays 일 전 0시부터 적용일 끝까지(양쪽 날짜 포함) 공지를 낸다.
  * 그 밖의 시각이거나 날짜를 읽을 수 없으면 null 이라 띠가 안 그려진다.
+ * formatDate 는 문구의 {date} 를 찍는 꼴이다. 영어 판은 englishDate 를 넘긴다.
  */
 export function buildNotice(
   now: Date,
@@ -56,14 +68,21 @@ export function buildNotice(
     href,
     effectiveDate,
     leadDays,
-  }: { text: NoticeText; href: string; effectiveDate: string; leadDays: number },
+    formatDate = koreanDate,
+  }: {
+    text: NoticeText;
+    href: string;
+    effectiveDate: string;
+    leadDays: number;
+    formatDate?: (date: string) => string;
+  },
 ): Notice | null {
   const today = kstDate(now);
   const start = shiftDate(effectiveDate, -leadDays);
   if (today === null || start === null) return null;
   if (today < start || today > effectiveDate) return null;
   return {
-    message: fmt(text.message, { date: koreanDate(effectiveDate) }),
+    message: fmt(text.message, { date: formatDate(effectiveDate) }),
     linkLabel: text.linkLabel,
     href,
   };
