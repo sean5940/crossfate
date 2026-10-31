@@ -149,7 +149,6 @@ export default async function ResultPage({ params, searchParams }: Params) {
   // 유료 리포트는 성별을 받아 열 해 흐름을 계산할 수 있을 때만 존재한다.
   const luckReport = buildLuckReport(readings, locale);
   const purchase = await findUnlockedPurchase("luck-deep", id);
-  const omitPaidOffer = shouldOmitPaidOffer(locale, purchase !== null);
   // 열기 전인지 연 뒤인지는 이 한 곳에서 정한다.
   // 결제 미확인 갈래의 제목과 안내는 영어와 한국어만 있어 그 밖의 언어는 한국어로 읽는다.
   const reportLocale: AppLocale = locale === "en" ? "en" : "ko";
@@ -158,6 +157,8 @@ export default async function ResultPage({ params, searchParams }: Params) {
   // 요청마다 접속 나라로 판매 제안을 정한다. 판매 불가(EU·영국)면 결제 구획을 그리지 않고 안내만 낸다.
   const saleContext = await getSaleContext(reportLocale);
   const offer = resolveSaleOffer(saleContext, "luck-deep");
+  // 영어 판매는 해외 판매 스위치가 켜졌을 때만 연다. 켜졌으면 영어에서도 결제 구획(#paywall)을 그린다.
+  const omitPaidOffer = shouldOmitPaidOffer(locale, purchase !== null, saleContext.globalLaunch);
   const offerUnavailable = offer.kind === "unavailable";
   // 계약 내용 줄과 지우기 버튼은 결과를 만든 브라우저에만 보인다.
   const owner = await isOwner(id);

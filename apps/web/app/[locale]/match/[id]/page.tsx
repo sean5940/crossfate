@@ -120,10 +120,12 @@ export default async function MatchPage({ params, searchParams }: Params) {
   const reportLocale: AppLocale = locale === "en" ? "en" : "ko";
   const reportView = await getReportView("match-deep", id, undefined, reportLocale);
   const mode = matchPageMode(reportView, purchase);
-  const omitPaidOffer = shouldOmitPaidOffer(locale, purchase !== null);
   const adapter = paymentAdapter();
   // 요청마다 접속 나라로 판매 제안을 정한다. 판매 불가(EU·영국)면 결제 구획을 그리지 않고 안내만 낸다.
-  const offer = resolveSaleOffer(await getSaleContext(reportLocale), "match-deep");
+  const saleContext = await getSaleContext(reportLocale);
+  const offer = resolveSaleOffer(saleContext, "match-deep");
+  // 영어 판매는 해외 판매 스위치가 켜졌을 때만 연다. 켜졌으면 영어에서도 결제 구획(#paywall)을 그린다.
+  const omitPaidOffer = shouldOmitPaidOffer(locale, purchase !== null, saleContext.globalLaunch);
   const offerUnavailable = offer.kind === "unavailable";
   const paywallShown = !omitPaidOffer && !offerUnavailable;
   // 국내 판매(스위치 끔·한국 접속·나라 모름 ko)는 이 에픽 전 표시 그대로다. 결제 구획이 곧 안내 자리라 안내 자리를 하나 더 그리지 않는다.
