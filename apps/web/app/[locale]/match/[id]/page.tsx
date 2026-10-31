@@ -51,10 +51,9 @@ import { publicPath } from "@/i18n/public-path";
 import { fmt } from "@/i18n/format";
 import { pageContext } from "@/i18n/server";
 import { defaultPayerName } from "@/lib/checkoutCustomer";
-import { BUSINESS } from "@/lib/legal";
 import { isOwner } from "@/lib/ownership";
 import { findUnlockedPurchase, paymentAdapter } from "@/lib/purchase";
-import { receiptForOwner } from "@/lib/receipt";
+import { receiptBusiness, receiptForOwner } from "@/lib/receipt";
 import { getMatch, getReading } from "@/lib/store";
 import { getMatchWeekView } from "@/server/fortune-calendar/match-week-view";
 import type { MatchWeekView } from "@/server/fortune-calendar/match-week-view";
@@ -207,7 +206,7 @@ export default async function MatchPage({ params, searchParams }: Params) {
     ownId !== null,
     purchase,
     products(locale)["match-deep"],
-    BUSINESS,
+    receiptBusiness(locale),
     locale,
   );
 

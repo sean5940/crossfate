@@ -1,9 +1,10 @@
+import { products } from "@crossfate/narrate";
 import { describe, expect, it } from "vitest";
 
 import { getOpenStepContractMessages } from "../../components/open-step/checkout-messages";
 import type { Purchase } from "../db";
-import { CONTACT_EMAIL } from "../legal";
-import { receiptFields, receiptForOwner } from "../receipt";
+import { BUSINESS as LEGAL_BUSINESS, BUSINESS_EN, CONTACT_EMAIL } from "../legal";
+import { receiptBusiness, receiptFields, receiptForOwner } from "../receipt";
 import { getMessages } from "../../i18n/messages";
 
 const PRODUCT = { name: "인생 흐름 상세 리포트" };
@@ -102,6 +103,39 @@ describe("결제 통화로 찍는 금액", () => {
   it("KRW 결제는 영어 화면에서 판매 제안 가격 줄과 같은 ₩1,000 으로 찍힌다", () => {
     const fields = receiptFields(purchase({ currency: "KRW" }), PRODUCT, BUSINESS, "en");
     expect(valueOf(fields, "amount")).toBe("₩1,000");
+  });
+});
+
+// 영어 영수증에 한국어 상호와 한국어 제공 방법 문장이 섞여 나온 결함을 막는다.
+describe("영어 계약 내용 줄", () => {
+  const HANGUL = /[ㄱ-ㆎ가-힣]/;
+
+  it("영어 화면은 영문 상호를 쓰고 그 밖의 언어는 한국어 상호를 쓴다", () => {
+    expect(receiptBusiness("en")).toBe(BUSINESS_EN);
+    expect(receiptBusiness("ko")).toBe(LEGAL_BUSINESS);
+  });
+
+  it.each(["luck-deep", "match-deep"] as const)("%s 영어 USD 영수증의 모든 줄에 한글이 없다", (productId) => {
+    const product = products("en")[productId];
+    const fields = receiptForOwner(
+      true,
+      purchase({ productId, amount: 199, currency: "USD" }),
+      product,
+      receiptBusiness("en"),
+      "en",
+    );
+    expect(fields).not.toBeNull();
+    for (const field of fields ?? []) {
+      expect(field.value, `${field.key} 줄`).not.toMatch(HANGUL);
+    }
+    expect(valueOf(fields, "company")).toBe(BUSINESS_EN.company);
+    expect(valueOf(fields, "delivery")).toBe(getOpenStepContractMessages("en").deliveryMethod);
+  });
+
+  it("영어 제공 방법 칸 이름과 값에 한글이 없다", () => {
+    const messages = getOpenStepContractMessages("en");
+    expect(messages.deliveryMethodLabel).not.toMatch(HANGUL);
+    expect(messages.deliveryMethod).not.toMatch(HANGUL);
   });
 });
 

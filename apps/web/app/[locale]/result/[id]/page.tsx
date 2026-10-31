@@ -56,9 +56,8 @@ import { localePath, type AppLocale } from "@/i18n/config";
 import { pageContext } from "@/i18n/server";
 import { defaultPayerName } from "@/lib/checkoutCustomer";
 import { genderPickView } from "@/lib/genderPick";
-import { BUSINESS } from "@/lib/legal";
 import { findUnlockedPurchase, paymentAdapter } from "@/lib/purchase";
-import { receiptForOwner } from "@/lib/receipt";
+import { receiptBusiness, receiptForOwner } from "@/lib/receipt";
 import { isOwner } from "@/lib/ownership";
 import { getReading } from "@/lib/store";
 import { hasTypeArt } from "@/lib/typeArt";
@@ -166,7 +165,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
     owner,
     purchase,
     products(locale)["luck-deep"],
-    BUSINESS,
+    receiptBusiness(locale),
     locale,
   );
   // 결제 구획을 그릴지, 결과를 만든 브라우저에 성별부터 받을지 정한다.

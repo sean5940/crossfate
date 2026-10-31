@@ -12,7 +12,7 @@ import { getOpenStepContractMessages } from "../components/open-step/checkout-me
 import type { Purchase } from "./db";
 import { getMessages } from "../i18n/messages";
 import { formatPrice } from "../server/global-launch/sale-offer";
-import { CONTACT_EMAIL } from "./legal";
+import { BUSINESS, BUSINESS_EN, CONTACT_EMAIL } from "./legal";
 
 export interface ReceiptField {
   key: string;
@@ -20,6 +20,14 @@ export interface ReceiptField {
 }
 
 const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
+
+/**
+ * 계약 내용 줄에 적을 사업자. 영어 화면은 영어 약관과 같은 영문 표기(`BUSINESS_EN`)를 쓰고
+ * 그 밖의 언어는 한국어 표기를 쓴다.
+ */
+export function receiptBusiness(locale: Locale): { company: string } {
+  return locale === "en" ? BUSINESS_EN : BUSINESS;
+}
 
 /**
  * 구매 기록의 통화로 금액을 찍는다. 판매 제안 가격 줄(`formatPriceLine`)과 같은 표기다.
