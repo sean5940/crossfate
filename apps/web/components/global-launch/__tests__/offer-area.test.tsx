@@ -101,14 +101,12 @@ describe("결제 불가 안내", () => {
 });
 
 describe("구매 버튼 주소", () => {
-  it("같은 페이지에 결제 폼이 그려지면 폼 위치로 가고 아니면 상품별 결제 화면으로 간다", () => {
-    expect(offerCheckoutHref({ locale: "en", product: "luck-deep", subjectId: "s1", paywallRendered: true })).toBe("#paywall");
-    expect(offerCheckoutHref({ locale: "en", product: "luck-deep", subjectId: "s1", paywallRendered: false })).toBe(
-      "/en/result/s1/checkout",
-    );
-    expect(offerCheckoutHref({ locale: "en", product: "match-deep", subjectId: "m1", paywallRendered: false })).toBe(
-      "/en/match/m1/checkout",
-    );
+  it("영어는 결제 폼 유무와 상관없이 폼 위치로 가고 404 인 /checkout 으로 보내지 않는다", () => {
+    for (const product of ["luck-deep", "match-deep"] as const) {
+      for (const paywallRendered of [true, false]) {
+        expect(offerCheckoutHref({ locale: "en", product, subjectId: "s1", paywallRendered })).toBe("#paywall");
+      }
+    }
   });
 
   it("한국어는 결제 폼이 없어도 올해·이번 주 상세 결제 화면으로 보내지 않는다", () => {
