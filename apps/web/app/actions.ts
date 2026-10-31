@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 
 import { DEFAULT_LOCALE, findProduct } from "@crossfate/narrate";
 
-import { isEnabledLocale, isLocaleEnabled, localePath } from "@/i18n/config";
+import { isEnabledLocale, isGlobalLaunchEnabled, isLocaleEnabled, localePath } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import { addGenderReading, readPickRequest } from "@/lib/genderPick";
 import { grantOwnership, isOwner, revokeOwnership } from "@/lib/ownership";
@@ -113,7 +113,8 @@ export async function unlockReport(
   formData: FormData,
 ): Promise<FormState> {
   // 결제가 닫힌 언어의 결제 시작은 구매 기록·결제 대행사 호출 전에 거절한다.
-  const rejected = paidCheckoutRejection(formData.get("locale"));
+  // 영어는 해외 판매 스위치가 켜졌을 때만 지나간다. EU·영국 접속은 아래 decideUnlockCheckout 이 sale_unavailable 로 거절한다.
+  const rejected = paidCheckoutRejection(formData.get("locale"), isGlobalLaunchEnabled());
   if (rejected) return rejected;
 
   const locale = readLocale(formData);
