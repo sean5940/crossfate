@@ -436,6 +436,60 @@ describe.each([
   });
 });
 
+/**
+ * 해외 결제는 엑심베이 구매 저장소가 같은 구매 행에 통화(USD)를 쓴다. 결과 화면의 계약 내용 줄은 이 저장소로
+ * 구매를 읽으므로 통화를 놓치면 USD 199 가 "199원" 으로 찍힌다. 칸이 없던 DB 와 옛 기록은 원화로 읽는다.
+ */
+describe("구매 기록의 결제 통화", () => {
+  afterEach(async () => {
+    await rm(path.join(DATA, "store.json"), { force: true });
+  });
+
+  it("D1 저장소는 currency 칸이 USD 인 행을 USD 로 읽고 국내 결제 행은 KRW 로 읽는다", async () => {
+    const db = sqliteD1();
+    const s = d1Store(db);
+    await s.recordPurchase("luck-deep", "usd", "tx-1", true, { amount: 199, paymentId: "pay-usd" });
+    await s.recordPurchase("luck-deep", "krw", "tx-2", true, { amount: 1000, paymentId: "pay-krw" });
+    await db.prepare("update purchases set currency = 'USD' where payment_id = ?").bind("pay-usd").run();
+
+    expect((await s.findPurchase("luck-deep", "usd"))?.currency).toBe("USD");
+    expect((await s.findPurchase("luck-deep", "krw"))?.currency).toBe("KRW");
+  });
+
+  it("0007 이관 전 D1 저장소는 칸이 없어도 KRW 로 읽는다", async () => {
+    const s = d1Store(sqliteD1UpTo(5));
+    await s.recordPurchase("luck-deep", "old", "tx-1", true, { amount: 1000, paymentId: "pay-old" });
+
+    expect((await s.findPurchase("luck-deep", "old"))?.currency).toBe("KRW");
+  });
+
+  it("파일 저장소는 같은 객체에 적힌 USD 를 읽고 통화가 없는 옛 기록은 KRW 로 읽는다", async () => {
+    const base = {
+      transactionId: null,
+      paidAt: "2026-10-30T00:00:00.000Z",
+      settled: true,
+      refundedAt: null,
+      consentedAt: null,
+    };
+    await mkdir(DATA, { recursive: true });
+    await writeFile(
+      path.join(DATA, "store.json"),
+      JSON.stringify({
+        readings: {},
+        matches: {},
+        purchases: {
+          "luck-deep:usd": { ...base, id: "p1", productId: "luck-deep", targetId: "usd", amount: 199, paymentId: "pay-usd", currency: "USD" },
+          "luck-deep:old": { ...base, id: "p2", productId: "luck-deep", targetId: "old", amount: 1000, paymentId: "pay-old" },
+        },
+      }),
+    );
+    const s = fileStore();
+
+    expect((await s.findPurchase("luck-deep", "usd"))?.currency).toBe("USD");
+    expect((await s.findPurchase("luck-deep", "old"))?.currency).toBe("KRW");
+  });
+});
+
 describe("D1 이관", () => {
   // 0004 가 빠진 채 코드만 배포하면 구매 기록 insert 가 "no such column" 으로 실패한다.
   // 시험 도구가 migrations 폴더를 이름순으로 모두 적용하므로 DB 를 만드는 것만으로 0001~0004 가 오류 없이 돈다.

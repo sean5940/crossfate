@@ -59,6 +59,8 @@ interface PurchaseRow {
   payment_id: string | null;
   refunded_at: string | null;
   consented_at: string | null;
+  /** 0007 이관 전 DB 에는 칸이 없다. */
+  currency?: string | null;
 }
 
 function freshId(): string {
@@ -83,6 +85,7 @@ function toPurchase(row: PurchaseRow): Purchase {
     paidAt: row.paid_at,
     settled: row.settled !== 0,
     amount: row.amount,
+    currency: row.currency === "USD" ? "USD" : "KRW",
     paymentId: row.payment_id,
     refundedAt: row.refunded_at,
     consentedAt: row.consented_at,
