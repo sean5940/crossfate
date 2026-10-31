@@ -1,16 +1,157 @@
 import { describe, expect, it } from "vitest";
 
-import { PAYMENT_PROVIDERS_EFFECTIVE_DATE, applyRevision, legalDocs, termsNotice } from "../legal";
+import globalEn from "@/i18n/legal/GLOBAL.en.json";
+import krKo from "@/i18n/legal/KR.ko.json";
+import type { AppLocale } from "@/i18n/config";
+import { resolveSaleOffer, saleContextFor } from "@/server/global-launch/sale-offer";
+import type { PayChannel } from "@/server/payment/channel";
+
+import {
+  PAYMENT_PROVIDERS_EFFECTIVE_DATE,
+  TERMS_NOTICE_LEAD_DAYS,
+  applyRevision,
+  legalDocAt,
+  legalDocs,
+  termsNotice,
+  type LegalDocument,
+} from "../legal";
+import { shiftDate } from "../notice";
+
+/**
+ * 결제대행사 개정(엑심베이 추가) 판. 적용일은 엑심베이 실가맹 승인에 묶여 아직 모르므로
+ * 테스트는 가상의 적용일을 넣어 새 판을 만든다. 운영 화면은 PAYMENT_PROVIDERS_EFFECTIVE_DATE 가 null 인 동안 지금 판 그대로다.
+ */
+const DATE = "2026-12-01";
+
+const textOf = (doc: Pick<LegalDocument, "sections">, heading?: string) =>
+  doc.sections
+    .filter((s) => heading === undefined || s.heading === heading)
+    .flatMap((s) => [s.heading, ...s.paragraphs])
+    .join(" ");
+
+const doc = (locale: AppLocale, slug: string, date: string | null = DATE) =>
+  legalDocs(locale, undefined, date).find((d) => d.slug === slug)!;
+
+/** 결제 갈래마다 문구에 나와야 할 결제사 이름. 포트원은 두 갈래가 함께 거친다. */
+const PROVIDER_NAMES: Record<AppLocale, Record<PayChannel, string[]>> = {
+  ko: { domestic: ["포트원(PortOne)", "KG이니시스"], eximbay: ["포트원(PortOne)", "엑심베이(Eximbay)"] },
+  en: { domestic: ["PortOne", "KG Inicis"], eximbay: ["PortOne", "Eximbay"] },
+};
+
+/** 각 언어 화면에서 스위치를 켰을 때 실제로 닿는 결제 갈래. 판매 제안 판정을 그대로 돌려 모은다. */
+function reachableChannels(locale: AppLocale): PayChannel[] {
+  const channels = new Set<PayChannel>();
+  for (const country of ["KR", "US", "JP", "XX", null]) {
+    const offer = resolveSaleOffer(saleContextFor({ country, locale, globalLaunch: true }), "match-deep");
+    if (offer.kind === "sell") channels.add(offer.channel);
+  }
+  return [...channels].sort();
+}
+
+/** 결제를 말하는 절. 한국어·영어 판의 이용약관 「유료 콘텐츠」 절과 처리방침 「처리 위탁」 절이다. */
+const PAYMENT_SECTIONS: Record<AppLocale, { terms: string; privacy: string }> = {
+  ko: { terms: "유료 콘텐츠", privacy: "처리 위탁" },
+  en: { terms: "Paid content", privacy: "Processors" },
+};
 
 describe("결제대행사 개정 판의 켜고 끄기", () => {
-  it("적용일 상수가 아직 null 이라 운영 화면은 지금 판 그대로다", () => {
-    expect(PAYMENT_PROVIDERS_EFFECTIVE_DATE).toBeNull();
-    expect(legalDocs("ko")).toEqual(legalDocs("ko", undefined, null));
-    expect(termsNotice("ko", new Date("2026-11-28T12:00:00+09:00"))).toBeNull();
+  it("적용일 상수가 null 이면 새 판 문장도 공지도 나오지 않는다", () => {
+    for (const locale of ["ko", "en"] as const) {
+      for (const slug of ["terms", "privacy"]) {
+        expect(textOf(doc(locale, slug, null))).not.toMatch(/엑심베이|Eximbay/);
+      }
+      expect(termsNotice(locale, new Date("2026-11-28T12:00:00+09:00"), undefined, null)).toBeNull();
+    }
+  });
+
+  it("지금 화면이 쓰는 기본값은 상수를 따른다", () => {
+    const top = legalDocs("ko").find((d) => d.slug === "terms")!;
+    if (PAYMENT_PROVIDERS_EFFECTIVE_DATE === null) {
+      expect(top.updatedAt).toBe(krKo[0]!.updatedAt);
+      expect(textOf(top)).not.toContain("엑심베이");
+    } else {
+      expect(top.updatedAt).toBe(PAYMENT_PROVIDERS_EFFECTIVE_DATE);
+      expect(textOf(top)).toContain("엑심베이");
+    }
+  });
+
+  it("적용일을 넣으면 예고 시작일이 바탕 판 적용일보다 늦어야 한다", () => {
+    // 예고가 바탕 판(처리방침 2026-11-06 판 등) 적용 전에 시작하면 아직 적용 전인 판을 지금 판으로 보이게 된다.
+    const bases = [...krKo, ...globalEn].filter((d) => d.slug === "terms" || d.slug === "privacy").map((d) => d.updatedAt);
+    for (const date of [DATE, PAYMENT_PROVIDERS_EFFECTIVE_DATE].filter((d): d is string => d !== null)) {
+      const start = shiftDate(date, -TERMS_NOTICE_LEAD_DAYS);
+      expect(start).not.toBeNull();
+      for (const base of bases) expect(start! >= base).toBe(true);
+    }
+  });
+});
+
+describe("결제 갈래별 결제사 이름", () => {
+  it("스위치를 켜면 한국어·영어 화면 모두 국내 갈래와 엑심베이 갈래에 닿는다", () => {
+    // 해외 접속 한국어 화면도 엑심베이로 간다. 영어 화면도 한국에서 접속하면 KG이니시스로 간다.
+    expect(reachableChannels("ko")).toEqual(["domestic", "eximbay"]);
+    expect(reachableChannels("en")).toEqual(["domestic", "eximbay"]);
+  });
+
+  it.each([
+    ["ko", "terms"],
+    ["ko", "privacy"],
+    ["en", "terms"],
+    ["en", "privacy"],
+  ] as const)("%s %s 의 결제 절에 닿는 갈래마다 결제사 이름이 모두 있다", (locale, slug) => {
+    const section = textOf(doc(locale, slug), PAYMENT_SECTIONS[locale][slug]);
+    for (const channel of reachableChannels(locale)) {
+      for (const name of PROVIDER_NAMES[locale][channel]) expect(section).toContain(name);
+    }
+  });
+
+  it("영어 판 결제 문장과 처리 위탁에 이름 없는 'our payment provider' 가 남지 않는다", () => {
+    expect(textOf(doc("en", "terms"), "Paid content")).not.toContain("our payment provider");
+    expect(textOf(doc("en", "privacy"), "Processors")).not.toContain("our payment provider");
+  });
+
+  it("해외 결제는 이름과 이메일만 받는다고 적는다(결제 폼의 해외 구매자 칸과 같다)", () => {
+    expect(textOf(doc("ko", "terms"))).toContain("엑심베이(Eximbay)가 미국 달러로 결제를 처리하고 결제창을 열려면 결제자 이름과 이메일이 필요합니다");
+    expect(textOf(doc("ko", "privacy"))).toContain("한국 밖에서 접속해 결제하면 휴대폰 번호는 받지 않습니다");
+    expect(textOf(doc("en", "terms"))).toContain("Eximbay processes the payment in US dollars, and to open the payment window you enter your name and email address");
+  });
+
+  it("처리방침 처리 위탁은 주식회사 엑심베이를 밝힌다", () => {
+    expect(textOf(doc("ko", "privacy"), "처리 위탁")).toContain("주식회사 엑심베이(Eximbay)");
+  });
+});
+
+describe("결제대행사 개정 판의 모양", () => {
+  it.each([
+    ["ko", "terms", "2026년 10월 23일부터 적용한 약관", "2026-10-23"],
+    ["ko", "privacy", "2026년 11월 6일부터 적용한 방침", "2026-11-06"],
+    ["en", "terms", "Version applied from October 23, 2026", "2026-10-23"],
+    ["en", "privacy", "Version applied from November 6, 2026", "2026-11-06"],
+  ] as const)("%s %s 는 새 판이 맨 위에 오고 바탕 판은 본문 그대로 이전 판 맨 앞으로 간다", (locale, slug, title, base) => {
+    const before = doc(locale, slug, null);
+    const after = doc(locale, slug);
+    expect(after.updatedAt).toBe(DATE);
+    expect(after.previous![0]).toEqual({ title, updatedAt: base, intro: before.intro, sections: before.sections });
+    expect(after.previous!.slice(1)).toEqual(before.previous ?? []);
+    expect(after.previousLabel).toBeTruthy();
+    expect(after.upcomingLabel).toBeTruthy();
+  });
+
+  it.each([
+    ["ko", "terms", "이 약관은 2026년 12월 1일부터 적용합니다.", "2026년 12월 1일에 바뀐 내용"],
+    ["ko", "privacy", "이 방침은 2026년 12월 1일부터 적용합니다.", "2026년 12월 1일에 바뀐 내용"],
+    ["en", "terms", "These Terms apply from December 1, 2026.", "Changes on December 1, 2026"],
+    ["en", "privacy", "This policy applies from December 1, 2026.", "Changes on December 1, 2026"],
+  ] as const)("%s %s 의 마지막 절이 적용일과 바뀐 내용을 그 언어 날짜로 밝힌다", (locale, slug, applies, changes) => {
+    const d = doc(locale, slug);
+    const last = d.sections[d.sections.length - 1]!.paragraphs.join(" ");
+    expect(last).toContain(applies);
+    expect(last).toContain(changes);
+    expect(textOf(d)).not.toContain("{effectiveDate}");
   });
 
   it("바탕 문단을 찾지 못하면 조용히 넘어가지 않고 던진다", () => {
-    const base = legalDocs("ko", undefined, null).find((d) => d.slug === "terms")!;
+    const base = doc("ko", "terms", null);
     const patch = {
       previousTitle: "{date}",
       upcomingLabel: "",
@@ -18,6 +159,43 @@ describe("결제대행사 개정 판의 켜고 끄기", () => {
       notice: { message: "", linkLabel: "" },
       replace: [{ from: "없는 문단", to: ["새 문단"] }],
     };
-    expect(() => applyRevision(base, patch, "2026-12-01", "ko")).toThrow(/바탕 문단/);
+    expect(() => applyRevision(base, patch, DATE, "ko")).toThrow(/바탕 문단/);
+  });
+});
+
+describe("결제대행사 개정 예고", () => {
+  const at = (iso: string) => new Date(iso);
+
+  it.each([
+    { when: "예고 전(8일 전 23:59:59)", iso: "2026-11-23T23:59:59+09:00", current: "2026-11-06", notice: false },
+    { when: "예고 첫 순간(7일 전 00:00:00)", iso: "2026-11-24T00:00:00+09:00", current: "2026-11-06", notice: true },
+    { when: "적용일 전날 23:59:59", iso: "2026-11-30T23:59:59+09:00", current: "2026-11-06", notice: true },
+    { when: "적용일 00:00:00", iso: "2026-12-01T00:00:00+09:00", current: DATE, notice: false },
+  ])("한국어 처리방침은 $when 에 $current 판이 본문이다", ({ iso, current, notice }) => {
+    const view = legalDocAt(doc("ko", "privacy"), at(iso), "ko");
+    expect(view.doc.updatedAt).toBe(current);
+    expect(view.notice !== null).toBe(notice);
+    if (notice) {
+      expect(view.notice!.message).toContain("개인정보처리방침이 2026년 12월 1일부터 바뀝니다.");
+      expect(view.upcoming?.title).toBe("2026년 12월 1일부터 적용할 방침");
+    }
+  });
+
+  it("영어 판 공지와 미리 보기 제목은 영어 날짜를 쓴다", () => {
+    const view = legalDocAt(doc("en", "terms"), at("2026-11-28T12:00:00+09:00"), "en");
+    expect(view.doc.updatedAt).toBe("2026-10-23");
+    expect(view.notice?.message).toContain("change on December 1, 2026");
+    expect(view.notice?.href).toBe("/en/legal/terms#upcoming-version");
+    expect(view.upcoming?.title).toBe("Version that applies from December 1, 2026");
+  });
+
+  it("첫 화면 띠는 예고 기간에만 그 언어 문구로 뜬다", () => {
+    const during = at("2026-11-28T12:00:00+09:00");
+    expect(termsNotice("ko", during, undefined, DATE)?.message).toBe(
+      "이용약관과 개인정보처리방침이 2026년 12월 1일부터 바뀝니다. 한국 밖에서 접속해 결제하면 엑심베이(Eximbay)가 미국 달러로 결제를 처리한다는 점을 더합니다. 이 날부터 한국 밖에서 접속한 이용자의 결제를 엑심베이가 처리하기 때문입니다.",
+    );
+    expect(termsNotice("en", during, undefined, DATE)?.message).toContain("change on December 1, 2026");
+    expect(termsNotice("ko", at("2026-11-23T12:00:00+09:00"), undefined, DATE)).toBeNull();
+    expect(termsNotice("ko", at("2026-12-02T00:00:00+09:00"), undefined, DATE)).toBeNull();
   });
 });
