@@ -8,16 +8,18 @@
  */
 
 import type { D1Database } from "@/lib/db/d1";
+import type { Currency, PayChannel } from "@/server/payment/channel";
 
 import {
   explainClaimMiss,
   explainOpenMiss,
+  explainSettleMiss,
   isStoredProduct,
   newPurchaseId,
   pickPeriodPurchase,
   readStoredTime,
 } from "./purchase-rules";
-import type { PremiumProduct, PurchaseRecord, PurchaseStore } from "./purchase-store";
+import type { PremiumProduct, PurchaseRecord, PurchaseStore, SettleFailure } from "./purchase-store";
 
 interface PurchaseRow {
   id: string;
@@ -33,6 +35,10 @@ interface PurchaseRow {
   refund_claimed_at: string | null;
   period_key: string | null;
   viewer_result_id: string | null;
+  currency: Currency;
+  pay_channel: PayChannel;
+  settle_failure: SettleFailure | null;
+  settle_checked_at: string | null;
 }
 
 /** `listPurchaseTimes` 는 where 절로 두 상품 행만 읽으므로 상품 칸을 `PremiumProduct` 로 적는다. */
@@ -46,14 +52,23 @@ interface PurchaseTimesRow {
 }
 
 const PURCHASE_COLUMNS =
-  "id, product_id, target_id, settled, paid_at, amount, payment_id, opened_at, refunded_at, refund_inquiry_at, refund_claimed_at, period_key, viewer_result_id";
+  "id, product_id, target_id, settled, paid_at, amount, payment_id, opened_at, refunded_at, refund_inquiry_at, refund_claimed_at, period_key, viewer_result_id, currency, pay_channel, settle_failure, settle_checked_at";
 
 /**
  * 기간 행을 만들 때 걸 충돌 대상이다. `migrations/0006` 의 `purchases_period_uq` 와 칸·순서·조건이 글자까지 같아야
  * 부분 색인을 충돌 대상으로 삼는다. 시험이 이관 파일과 글자를 견준다.
  */
-export const PERIOD_CONFLICT_CLAUSE =
-  "on conflict (product_id, target_id, coalesce(period_key, ''), coalesce(viewer_result_id, '')) where period_key is null or refunded_at is null do nothing";
+export const PERIOD_CONFLICT_CLAUSE = `${periodConflictTarget()} do nothing`;
+
+/**
+ * `purchases_period_uq` 를 충돌 대상으로 삼는 `on conflict (...) where ...` 앞부분이다.
+ * 0006 이 표 제약 `unique (product_id, target_id)` 를 없애 `on conflict(product_id, target_id)` 는 던진다.
+ * luck-deep·match-deep 행은 기간 칸 둘이 null 이라 색인의 `period_key is null` 조건에 걸려 같은 (상품, 대상)이 한 행이다.
+ * 그래서 결제 시작(`createPending`)도 이 충돌 대상으로 문장 하나에서 넣기와 덮어쓰기를 가른다.
+ */
+function periodConflictTarget(): string {
+  return "on conflict (product_id, target_id, coalesce(period_key, ''), coalesce(viewer_result_id, '')) where period_key is null or refunded_at is null";
+}
 
 /**
  * 기간 행 목록의 정렬이다. 기간 키 내림차순, 같은 기간은 `paid_at` 오름차순이다(`comparePeriodRows` 와 같다).
@@ -81,6 +96,10 @@ function toRecord(row: PurchaseRow | null): PurchaseRecord | null {
     refundedAt: readStoredTime(row.refunded_at),
     refundInquiryAt: readStoredTime(row.refund_inquiry_at),
     refundClaimedAt: readStoredTime(row.refund_claimed_at),
+    currency: row.currency,
+    payChannel: row.pay_channel,
+    settleFailure: row.settle_failure,
+    settleCheckedAt: readStoredTime(row.settle_checked_at),
   };
 }
 
@@ -110,6 +129,14 @@ export function createD1PurchaseStore(db: D1Database): PurchaseStore {
       return toRecord(row);
     },
     findById,
+    findByPaymentKey: async (paymentKey) => {
+      if (paymentKey === "") return null;
+      const row = await db
+        .prepare(`select ${PURCHASE_COLUMNS} from purchases where payment_id = ?1`)
+        .bind(paymentKey)
+        .first<PurchaseRow>();
+      return toRecord(row);
+    },
     markOpened: async (purchaseId, now) => {
       // 앞에 읽기 문장을 두지 않는다. 동시에 온 요청이 이 갱신 문장 하나에서 갈려야 열람 시각이 하나로 남는다.
       const updated = await db
@@ -183,6 +210,64 @@ export function createD1PurchaseStore(db: D1Database): PurchaseStore {
         refundedAt: readStoredTime(row.refunded_at),
         refundClaimedAt: readStoredTime(row.refund_claimed_at),
       }));
+    },
+    createPending: async (input, now) => {
+      // 같은 (상품, 대상)의 결제 확인 전 행은 새 행을 만들지 않고 덮어쓴다. 결제 창을 닫고 다시 누르는 흐름이다.
+      // 이미 결제가 확인된 행이면 where 절에 걸려 행이 나오지 않으므로 던진다.
+      // 넣기와 덮어쓰기가 문장 하나라 동시에 온 두 요청도 행 하나로 모인다.
+      const row = await db
+        .prepare(
+          `insert into purchases (id, product_id, target_id, settled, paid_at, amount, payment_id, currency, pay_channel) values (?1, ?2, ?3, 0, ?4, ?5, ?6, ?7, ?8) ${periodConflictTarget()} do update set paid_at = excluded.paid_at, amount = excluded.amount, payment_id = excluded.payment_id, currency = excluded.currency, pay_channel = excluded.pay_channel, settle_failure = null, settle_checked_at = null where purchases.settled = 0 returning ${PURCHASE_COLUMNS}`,
+        )
+        .bind(
+          crypto.randomUUID(),
+          input.product,
+          input.subjectId,
+          now.toISOString(),
+          input.amount,
+          input.paymentKey,
+          input.currency,
+          input.payChannel,
+        )
+        .first<PurchaseRow>();
+      const created = toRecord(row);
+      if (created === null) {
+        throw new Error(`결제를 시작하지 못했습니다. 이미 결제가 확인된 구매입니다: ${input.product} ${input.subjectId}`);
+      }
+      return created;
+    },
+    markSettled: async (purchaseId, paymentKey, paidAt) => {
+      const updated = await db
+        .prepare(
+          "update purchases set settled = 1, paid_at = ?1, settle_failure = null where id = ?2 and payment_id = ?3 and settled = 0 and pay_channel = 'eximbay' returning paid_at",
+        )
+        .bind(paidAt.toISOString(), purchaseId, paymentKey)
+        .first<{ paid_at: string }>();
+      if (updated !== null) {
+        return { result: "settled", paidAt: new Date(updated.paid_at) };
+      }
+      const miss = explainSettleMiss(await findById(purchaseId), paymentKey);
+      if (miss === null) {
+        // markOpened 와 같다. 두 문장 사이에 다른 요청이 상태를 바꾼 것이라 던져서 저장 실패로 알린다.
+        throw new Error(`구매 ${purchaseId} 의 결제 확인을 쓰지 못했는데 다시 읽으니 쓸 수 있는 상태입니다`);
+      }
+      return { result: "not_settled", reason: miss };
+    },
+    markSettleFailed: async (purchaseId, paymentKey, failure, checkedAt) => {
+      const updated = await db
+        .prepare(
+          "update purchases set settle_failure = ?1, settle_checked_at = ?2 where id = ?3 and payment_id = ?4 and settled = 0 and pay_channel = 'eximbay' returning id",
+        )
+        .bind(failure, checkedAt.toISOString(), purchaseId, paymentKey)
+        .first<{ id: string }>();
+      if (updated !== null) {
+        return { result: "recorded" };
+      }
+      const miss = explainSettleMiss(await findById(purchaseId), paymentKey);
+      if (miss === null) {
+        throw new Error(`구매 ${purchaseId} 의 결제 미확인 기록을 쓰지 못했는데 다시 읽으니 쓸 수 있는 상태입니다`);
+      }
+      return { result: "not_recorded", reason: miss };
     },
     createPendingPeriodPurchase: async (input) => {
       // 살아 있는 같은 키 행이 있으면 insert 가 아무것도 쓰지 않는다. 동시에 온 두 요청도 한 행으로 모인다.

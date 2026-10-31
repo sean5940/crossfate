@@ -8,7 +8,6 @@ import {
   useEffect,
   useRef,
   useState,
-  type RefObject,
   type SyntheticEvent,
 } from "react";
 
@@ -32,6 +31,14 @@ import { getOpenStepCheckoutMessages } from "../open-step/checkout-messages";
 import { LoadingScreen } from "../LoadingScreen";
 import { checkoutBusyMessage } from "./checkout-busy";
 
+import type { SaleOffer } from "@/server/global-launch/sale-offer";
+import { PayerField } from "./PayerField";
+import { SaleCheckoutForm } from "./SaleCheckoutForm";
+import type { PayFlowDeps } from "./sale-checkout";
+
+// 기존 import 경로(Paywall·시험 진입점)가 그대로 닿도록 다시 내보낸다.
+export { saleLegalHref, toAppLocale, type PayFlowDeps } from "./sale-checkout";
+
 interface Props {
   /** 기간 상품(week-deep)은 `ProductId` 가 아니라서 id 를 문자열로 받는다. */
   product: { id: string; priceLabel: string };
@@ -44,6 +51,18 @@ interface Props {
   initialPhase?: "idle" | "pending" | "failed";
   /** 이번 주·올해·그룹 상세 결제 화면이다. 있으면 숨은 입력·금액 행·열어보기 블록이 기간 상품 쪽으로 바뀐다. */
   period?: { product: PeriodProduct; messages: PeriodCheckoutMessages };
+  /** 판매 제안이다. 있고 팔 수 있으면 가격 줄·공용 결제 흐름 갈래를 탄다. 없으면 이 에픽 전 결제 화면 그대로다. */
+  sale?: SaleOffer;
+  /** 시험용이다. 판매 제안 갈래의 결제 시작과 결제창을 대신한다. */
+  payFlowDeps?: PayFlowDeps;
+}
+
+export function CheckoutForm(props: Props) {
+  const { sale, payFlowDeps, ...legacy } = props;
+  if (sale?.kind === "sell" && !legacy.period && legacy.initialPhase === undefined) {
+    return <SaleCheckoutForm {...legacy} sale={sale} payFlowDeps={payFlowDeps} />;
+  }
+  return <LegacyCheckoutForm {...legacy} />;
 }
 
 /**
@@ -53,7 +72,15 @@ interface Props {
  * 제공해야 한다(전자상거래법 제17조 제6항). 안내를 버튼 앞에 두고 미리 체크하지
  * 않은 확인 칸을 체크해야 버튼이 켜진다. 서버도 한 번 더 확인한다.
  */
-export function CheckoutForm({ product, targetId, action, live, payerName = "", initialPhase, period }: Props) {
+function LegacyCheckoutForm({
+  product,
+  targetId,
+  action,
+  live,
+  payerName = "",
+  initialPhase,
+  period,
+}: Omit<Props, "sale" | "payFlowDeps">) {
   const { locale, t: messages } = useI18n();
   const t = messages.paywall;
   // 기간 상품은 숨은 입력 대신 제출 직전에 세 값을 FormData 에 더한다.
@@ -332,62 +359,5 @@ export function CheckoutForm({ product, targetId, action, live, payerName = "", 
         </Link>
       </p>
     </form>
-  );
-}
-
-interface PayerFieldProps {
-  id: string;
-  inputRef: RefObject<HTMLInputElement | null>;
-  label: string;
-  error: string;
-  invalid: boolean;
-  type: "text" | "tel" | "email";
-  inputMode?: "numeric" | "email";
-  autoComplete: string;
-  value: string;
-  onValueChange: (value: string) => void;
-  onBlur: () => void;
-}
-
-/** 결제창에 넘길 구매자 정보 한 칸. name 이 없어 서버로 가지 않는다. */
-function PayerField({
-  id,
-  inputRef,
-  label,
-  error,
-  invalid,
-  type,
-  inputMode,
-  autoComplete,
-  value,
-  onValueChange,
-  onBlur,
-}: PayerFieldProps) {
-  return (
-    <div>
-      <label htmlFor={id} className="block text-[13px] font-semibold">
-        {label}
-      </label>
-      <input
-        id={id}
-        ref={inputRef}
-        type={type}
-        inputMode={inputMode}
-        autoComplete={autoComplete}
-        spellCheck={false}
-        required
-        value={value}
-        onChange={(e) => onValueChange(e.target.value)}
-        onBlur={onBlur}
-        aria-invalid={invalid}
-        aria-describedby={invalid ? `${id}-error` : undefined}
-        className="mt-2 h-12 w-full rounded-xl border border-[var(--color-line)] bg-[var(--color-ink-soft)] px-4 text-base outline-none focus:border-[var(--color-gold)]/60 aria-[invalid=true]:border-[var(--color-split)]/60"
-      />
-      {invalid && (
-        <p id={`${id}-error`} role="alert" className="mt-2 text-[12px] text-[var(--color-split)]">
-          {error}
-        </p>
-      )}
-    </div>
   );
 }

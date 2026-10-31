@@ -37,12 +37,48 @@ export function isEnabledLocale(value: string, env?: Readonly<Record<string, str
   return (enabledLocales(env) as readonly string[]).includes(value);
 }
 
-/** 언어에 맞는 주소. 한국어는 접두어를 붙이지 않는다. */
+// 시그니처는 ADR-0014 6절 그대로다.
+export type AppLocale = "ko" | "en";
+
+/**
+ * 해외 판매 스위치. 환경값 GLOBAL_LAUNCH 가 'on' 일 때만 켠다(TASK-6 명세).
+ * 빌드 때도 같은 값을 보게 next.config 로 넘기는 일과 rewrite·정적 경로를 이 값에 묶는 일은 TASK-6 이 한다.
+ */
+export function isGlobalLaunchEnabled(): boolean {
+  return process.env.GLOBAL_LAUNCH === "on";
+}
+
+// ADR-0014 6절의 enabledLocales 는 아래 seo-geo-aeo 의 ENABLED_LOCALES 구현을 그대로 쓴다. TASK-6 이 GLOBAL_LAUNCH 와 한 판정으로 묶는다.
+
+/**
+ * 이 에픽이 다루는 두 언어가 켜졌는지 본다. ko 는 늘 켜져 있다.
+ * en 은 해외 판매 스위치가 켜졌거나 ENABLED_LOCALES 에 en 이 들었으면 켜진 것으로 본다.
+ */
+export function isLocaleEnabled(locale: string): locale is AppLocale {
+  if (locale === DEFAULT_LOCALE) return true;
+  if (locale !== "en") return false;
+  return (enabledLocales() as readonly string[]).includes(locale);
+}
+
+/**
+ * 언어에 맞는 주소. 한국어는 접두어를 붙이지 않는다.
+ * 해외 판매 스위치가 켜지면 접두어 없는 문서 주소를 첫 진입 이동이 가로채므로 한국어도 /ko 접두어를 붙인다.
+ */
 export function localePath(locale: Locale, path: string): string {
   const clean = path.startsWith("/") ? path : `/${path}`;
-  if (locale === DEFAULT_LOCALE) return clean;
+  if (locale === DEFAULT_LOCALE && !isGlobalLaunchEnabled()) return clean;
   return clean === "/" ? `/${locale}` : `/${locale}${clean}`;
 }
+
+/** 로케일 접두어가 아닌 첫 조각. 첫 진입 이동과 기본 언어 rewrite 가 같이 쓴다. */
+export const NON_LOCALE_FIRST_SEGMENTS: readonly string[] = [
+  "_next",
+  "api",
+  "favicon.ico",
+  "robots.txt",
+  "sitemap.xml",
+  "llms.txt",
+];
 
 /**
  * 접두어 없는 주소를 기본 언어 아래로 돌리는 rewrite 규칙.
@@ -56,7 +92,7 @@ export function localePath(locale: Locale, path: string): string {
  * 받아 줘서 드러나지 않았다.
  */
 export function defaultLocaleRewrites() {
-  const keep = [...enabledLocales(), "_next", "api", "favicon\\.ico", "robots\\.txt", "sitemap\\.xml", "llms\\.txt"].join("|");
+  const keep = [...enabledLocales(), ...NON_LOCALE_FIRST_SEGMENTS.map((s) => s.replace(/\./g, "\\."))].join("|");
   const first = `(?!(?:${keep})(?:/|$))[^/]+`;
   return [
     { source: "/", destination: `/${DEFAULT_LOCALE}` },
@@ -116,15 +152,21 @@ export function parseEnabledLocales(raw: string | undefined): readonly Supported
 /**
  * 켜진 언어. env 를 넘기면 그 객체에서, 아니면 process.env 에서 읽는다.
  * 호출할 때마다 계산한다. 모듈 최상위에 캐시하지 않는다.
- * process.env.ENABLED_LOCALES 를 글자 그대로 적어야 Next 의 env 설정이 빌드 때 값을 치환한다.
+ * 해외 판매 스위치(GLOBAL_LAUNCH=on)가 켜졌으면 ENABLED_LOCALES 와 상관없이 en 을 더한다.
+ * process.env.ENABLED_LOCALES·process.env.GLOBAL_LAUNCH 를 글자 그대로 적어야 Next 의 env 설정이 빌드 때 값을 치환한다.
  */
 export function enabledLocales(env?: Readonly<Record<string, string | undefined>>): readonly SupportedLocale[] {
-  return parseEnabledLocales(env ? env[ENABLED_LOCALES_ENV] : process.env.ENABLED_LOCALES);
+  const base = parseEnabledLocales(env ? env[ENABLED_LOCALES_ENV] : process.env.ENABLED_LOCALES);
+  const launch = (env ? env.GLOBAL_LAUNCH : process.env.GLOBAL_LAUNCH) === "on";
+  if (!launch || base.includes("en")) return base;
+  return SUPPORTED_LOCALES.filter((l) => l === "en" || base.includes(l));
 }
 
-/** 빌드 때 번들에 박을 환경값. next.config 의 env 에 넘긴다. */
+/** 빌드 때 번들에 박을 환경값. next.config 의 env 에 넘긴다. 스위치는 켜졌을 때만 싣는다. */
 export function enabledLocalesBuildEnv(): Record<string, string> {
-  return { [ENABLED_LOCALES_ENV]: enabledLocales().join(",") };
+  const built: Record<string, string> = { [ENABLED_LOCALES_ENV]: enabledLocales().join(",") };
+  if (isGlobalLaunchEnabled()) built.GLOBAL_LAUNCH = "on";
+  return built;
 }
 
 export function isSupportedLocale(raw: string): raw is SupportedLocale {

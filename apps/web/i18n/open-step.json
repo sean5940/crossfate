@@ -7,5 +7,14 @@
     "opening": "여는 중…",
     "errorServer": "리포트를 열지 못했어요. 열어보기를 다시 눌러 주세요.",
     "errorOffline": "인터넷에 연결되어 있지 않아 리포트를 열지 못했어요. 연결을 확인하고 열어보기를 다시 눌러 주세요."
+  },
+  "en": {
+    "tocHeading": "Contents",
+    "notice": "Once you open it, refunds for a change of mind are no longer available. Delivery of the report starts the moment you tap Open report.",
+    "anyoneOpensNotice": "Anyone with this result link can open it, and once anyone does, refunds for a change of mind are no longer available.",
+    "openButton": "Open report",
+    "opening": "Opening…",
+    "errorServer": "We couldn't open the report. Please tap Open report again.",
+    "errorOffline": "You're offline, so we couldn't open the report. Check your connection and tap Open report again."
   }
 }

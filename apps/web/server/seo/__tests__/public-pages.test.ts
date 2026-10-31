@@ -51,7 +51,7 @@ describe("등록표 구성", () => {
     );
     expect(counts).toEqual({ home: 1, system: 4, compare: 6, type: 32, legal: 3 });
     expect(pages).toHaveLength(46);
-    expect(pathTotal).toBe(89);
+    expect(pathTotal).toBe(92);
   });
 
   it("홈, 체계 해설, 비교, 유형, 약관 순서로 나열한다", () => {
@@ -81,8 +81,11 @@ describe("등록표 구성", () => {
     }
   });
 
-  it("약관은 영어판이 없어 한국어 경로만 둔다", () => {
-    expect([...(findPublicPage("legal:terms", KO_EN)?.paths ?? [])]).toEqual([["ko", "/legal/terms"]]);
+  it("약관은 한국어 경로와 공통 영어 판의 영어 경로를 둔다", () => {
+    expect([...(findPublicPage("legal:terms", KO_EN)?.paths ?? [])]).toEqual([
+      ["ko", "/legal/terms"],
+      ["en", "/en/legal/terms"],
+    ]);
   });
 
   it("한국어만 켜면 영어 경로가 없고 한국어·영어 밖 언어가 켜져도 경로를 만들지 않는다", () => {
@@ -97,9 +100,9 @@ describe("등록표 구성", () => {
 
 describe("공개 페이지 수", () => {
   it("그 언어 경로가 있는 항목만 세고 영어를 끄면 영어는 0이다", () => {
-    // 위 등록표 구성 시험의 경로 합 89 = 한국어 46 + 영어 43 (약관 3개는 한국어만)
+    // 위 등록표 구성 시험의 경로 합 92 = 한국어 46 + 영어 46 (약관 3개도 공통 영어 판이 있다)
     expect(countPublicPages("ko", KO_EN)).toBe(46);
-    expect(countPublicPages("en", KO_EN)).toBe(43);
+    expect(countPublicPages("en", KO_EN)).toBe(46);
     expect(countPublicPages("en", { ENABLED_LOCALES: "ko" })).toBe(0);
   });
 });

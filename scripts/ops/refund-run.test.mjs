@@ -79,6 +79,16 @@ describe("환불 실행 흐름", () => {
     expect(JSON.parse(lines.at(-1))).toMatchObject({ outcome: "refunded", purchaseId: "r1", ranAt: "2026-10-09T14:00:00+09:00" });
   });
 
+  it("달러 결제를 --execute 로 환불하면 포트원이 읽어 준 최소 단위 금액으로 취소하고 US$ 금액 줄과 JSON 통화를 남긴다", async () => {
+    const lookup = { kind: "found", payment: { ...PAID.payment, currency: "USD", amount: { total: 199 } } };
+    const { deps, portone } = setup({ row: { ...ROW, amount: 199 }, lookup });
+    const { exitCode, lines } = await runRefund({ ...ARGS, execute: true }, deps);
+    expect(exitCode).toBe(0);
+    expect(portone.cancelPayment).toHaveBeenCalledWith("pay-1", { reason: "중복 결제", currentCancellableAmount: 199 });
+    expect(lines).toContain("환불: 전액 US$1.99 취소 요청함");
+    expect(JSON.parse(lines.at(-1))).toMatchObject({ outcome: "refunded", amount: 199, currency: "USD" });
+  });
+
   // 아래 두 시험은 종료 코드를 2 에서 1 로 바꿨다. 없는 결제와 이미 환불은 거절이 아니라 입력 오류다 (ADR-0002 2절 판정 1·종료 코드, TASK-0a 대응표).
   it("D1 에도 포트원에도 없는 결제 아이디는 아무것도 부르지 않고 0 이 아닌 코드로 끝난다", async () => {
     const { deps, portone, d1 } = setup({ row: null, lookup: { kind: "not_found" } });

@@ -67,6 +67,21 @@ const cases = [
       message: '결제 대행사가 "취소 불가" 로 답했다',
     },
   },
+  {
+    // 199 센트는 1.99 달러다. 센트가 한 자리(5)인 사례는 아래 별도 시험에서 본다.
+    name: "달러 환불 결과는 TS 정본과 같은 줄을 낸다",
+    firstLine: "실행 시각: 2026-11-03T05:30:44+09:00",
+    secondLine: "환불: 전액 US$1.99 취소 요청함",
+    result: {
+      outcome: "refunded",
+      purchaseId: "p-2",
+      ranAt: new Date("2026-11-02T20:30:44.321Z"),
+      amount: 199,
+      currency: "USD",
+      refundedAt: new Date("2026-11-02T20:30:45.678Z"),
+      inquiryAt: new Date("2026-11-02T05:00:00Z"),
+    },
+  },
 ];
 
 describe("환불 결과 출력 사본", () => {
@@ -79,4 +94,22 @@ describe("환불 결과 출력 사본", () => {
       expect(lines[1]).toBe(secondLine);
     });
   }
+
+  it("센트가 한 자리인 달러 환불은 센트를 두 자리로 채워 적고 TS 정본과 같은 줄을 낸다", () => {
+    const result = {
+      outcome: "refunded",
+      purchaseId: "p-3",
+      ranAt: new Date("2026-11-02T20:30:44Z"),
+      amount: 205,
+      currency: "USD",
+      refundedAt: new Date("2026-11-02T20:30:45Z"),
+      inquiryAt: new Date("2026-11-02T05:00:00Z"),
+    };
+
+    const lines = formatRefundOutcome(result);
+
+    expect(lines).toEqual(formatByTs(result));
+    expect(lines[1]).toBe("환불: 전액 US$2.05 취소 요청함");
+    expect(JSON.parse(lines[4])).toMatchObject({ amount: 205, currency: "USD" });
+  });
 });

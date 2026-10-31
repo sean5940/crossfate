@@ -32,6 +32,13 @@ import { DeleteReading } from "@/components/DeleteReading";
 import { GenderPick } from "@/components/GenderPick";
 import { shouldOmitPaidOffer } from "@/server/paid-sale/paid-sale-gate";
 import { getOpenStepMessages } from "@/components/open-step/messages";
+import { getUnconfirmedMessages } from "@/components/global-launch/unconfirmed-messages";
+import { OfferArea } from "@/components/global-launch/OfferArea";
+import { offerCheckoutHref } from "@/components/global-launch/offer-href";
+import { getSaleMessages } from "@/components/global-launch/sale-messages";
+import { uxKeyGL } from "@/components/global-launch/ux-key";
+import { getSaleContext } from "@/server/global-launch/access-country-source";
+import { resolveSaleOffer, withOfferPrice } from "@/server/global-launch/sale-offer";
 import { ReportArea } from "@/components/open-step/ReportArea";
 import { Paywall } from "@/components/Paywall";
 import { BirthPlaceRow } from "@/components/place/BirthPlaceRow";
@@ -45,14 +52,12 @@ import { PastPeriodList } from "@/components/fortune-calendar/PastPeriodList";
 import { PeriodDeepArea } from "@/components/fortune-calendar/PeriodDeepArea";
 import { YearArea } from "@/components/fortune-calendar/YearArea";
 import { periodDeepMessagesKo, YEAR_AREA_MESSAGES_KO } from "@/components/fortune-calendar/messages";
-import { localePath } from "@/i18n/config";
-import { publicPath } from "@/i18n/public-path";
+import { localePath, type AppLocale } from "@/i18n/config";
 import { pageContext } from "@/i18n/server";
 import { defaultPayerName } from "@/lib/checkoutCustomer";
 import { genderPickView } from "@/lib/genderPick";
-import { BUSINESS } from "@/lib/legal";
 import { findUnlockedPurchase, paymentAdapter } from "@/lib/purchase";
-import { receiptForOwner } from "@/lib/receipt";
+import { receiptBusiness, receiptForOwner } from "@/lib/receipt";
 import { isOwner } from "@/lib/ownership";
 import { getReading } from "@/lib/store";
 import { hasTypeArt } from "@/lib/typeArt";
@@ -143,17 +148,26 @@ export default async function ResultPage({ params, searchParams }: Params) {
   // 유료 리포트는 성별을 받아 열 해 흐름을 계산할 수 있을 때만 존재한다.
   const luckReport = buildLuckReport(readings, locale);
   const purchase = await findUnlockedPurchase("luck-deep", id);
-  const omitPaidOffer = shouldOmitPaidOffer(locale, purchase !== null);
   // 열기 전인지 연 뒤인지는 이 한 곳에서 정한다.
-  const reportView = await getReportView("luck-deep", id);
+  // 결제 미확인 갈래의 제목과 안내는 영어와 한국어만 있어 그 밖의 언어는 한국어로 읽는다.
+  const reportLocale: AppLocale = locale === "en" ? "en" : "ko";
+  const reportView = await getReportView("luck-deep", id, undefined, reportLocale);
   const adapter = paymentAdapter();
+  // 요청마다 접속 나라로 판매 제안을 정한다. 판매 불가(EU·영국)면 결제 구획을 그리지 않고 안내만 낸다.
+  const saleContext = await getSaleContext(reportLocale);
+  const offer = resolveSaleOffer(saleContext, "luck-deep");
+  // 궁합 안내 줄의 가격도 같은 접속 나라의 궁합 판매 제안으로 적는다. USD 로 팔 때만 바뀐다.
+  const matchCtaNote = withOfferPrice(t.matchCtaNote, resolveSaleOffer(saleContext, "match-deep"), reportLocale);
+  // 영어 판매는 해외 판매 스위치가 켜졌을 때만 연다. 켜졌으면 영어에서도 결제 구획(#paywall)을 그린다.
+  const omitPaidOffer = shouldOmitPaidOffer(locale, purchase !== null, saleContext.globalLaunch);
+  const offerUnavailable = offer.kind === "unavailable";
   // 계약 내용 줄과 지우기 버튼은 결과를 만든 브라우저에만 보인다.
   const owner = await isOwner(id);
   const receipt = receiptForOwner(
     owner,
     purchase,
     products(locale)["luck-deep"],
-    BUSINESS,
+    receiptBusiness(locale),
     locale,
   );
   // 결제 구획을 그릴지, 결과를 만든 브라우저에 성별부터 받을지 정한다.
@@ -162,6 +176,19 @@ export default async function ResultPage({ params, searchParams }: Params) {
     hasGender: stored.input.gender !== undefined,
     owner,
   });
+  // 이 에픽 전부터 있던 한국어 판매 구획(결제 구획·성별 고르기)을 그리는지 본다. 아래 렌더 조건과 같다.
+  const reportUnopened = reportView.kind === "unchanged" && !legacyBodyOpen(reportView, purchase);
+  const paywallShown = reportUnopened && view === "paywall" && luckReport !== null && !omitPaidOffer && !offerUnavailable;
+  const genderPickShown = view === "pick" && !omitPaidOffer && !offerUnavailable;
+  // 국내 판매(스위치 끔·한국 접속·나라 모름 ko)는 이 에픽 전 표시 그대로다. 결제 구획이나 성별 고르기가 곧 안내 자리라
+  // 안내 자리를 하나 더 그리지 않는다. 한국어 밖 언어처럼 국내 판매를 닫은 페이지(omitPaidOffer)에도 구매 링크를 내지 않는다.
+  // 둘 다 없는 한국어 결과(성별 없이 만든 남의 결과)는 이 에픽 전에 판매 구획이 없었다. 스위치를 켠 나라 모름 접속만
+  // 인수 시험 TC-034 가 구매 버튼을 요구해 안내 자리를 그리고 스위치 끔·한국 접속은 이 에픽 전처럼 비워 둔다.
+  const domesticOffer = offer.kind === "sell" && offer.channel === "domestic";
+  const legacyOfferShown = paywallShown || genderPickShown;
+  const unknownAccessOffer = saleContext.globalLaunch && saleContext.access === "unknown";
+  const showOffer =
+    reportUnopened && !(domesticOffer && (omitPaidOffer || legacyOfferShown || !unknownAccessOffer));
 
   // 성격, 애정, 직업, 재물 순으로 놓고 시기는 인생 흐름 뒤에 붙인다.
   const ordered = ["A", "C", "D", "B"]
@@ -225,6 +252,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
         {t.title}
       </h1>
 
+      <div data-ux-key={uxKeyGL("02", "free_result")}>
       <ProfileHero
         profile={profile}
         lucky={lucky}
@@ -284,14 +312,35 @@ export default async function ResultPage({ params, searchParams }: Params) {
       )}
 
       <LuckyPanel lucky={lucky} t={ui.fortune} />
+      </div>
 
       {/* 열기 전·연 뒤 구매는 리포트를 여기서 그린다. 그릴지는 getReportView 하나가 정하므로
           아래 결제 구획의 성별·열 해 흐름 조건과 묶지 않는다. */}
       {reportView.kind !== "unchanged" && (
         <>
-          <ReportArea view={reportView} messages={getOpenStepMessages(locale)} />
+          <ReportArea
+            view={reportView}
+            messages={getOpenStepMessages(locale)}
+            unconfirmedMessages={getUnconfirmedMessages(reportLocale)}
+            locale={reportLocale}
+          />
           {receipt && <PurchaseReceipt fields={receipt} t={ui.receipt} />}
         </>
+      )}
+
+      {/* 안내 자리는 접속 나라로 정한 판매 제안을 보인다. 해외 판매·판매 불가는 성별과 상관없이 그린다(인수 테스트 TC-024·025·034 계약). */}
+      {showOffer && (
+        <OfferArea
+          offer={offer}
+          locale={reportLocale}
+          messages={getSaleMessages(reportLocale)}
+          checkoutHref={offerCheckoutHref({
+            locale,
+            product: "luck-deep",
+            subjectId: id,
+            paywallRendered: paywallShown,
+          })}
+        />
       )}
 
       {/* 열 해 흐름을 계산할 수 있을 때만 상세 리포트를 판다. 성별을 받지
@@ -307,13 +356,15 @@ export default async function ResultPage({ params, searchParams }: Params) {
             t={ui}
           />
         ) : (
-          !omitPaidOffer && (
+          !omitPaidOffer &&
+          !offerUnavailable && (
             <Paywall
               product={products(locale)["luck-deep"]}
               targetId={id}
               action={unlockReport}
               notice={adapter.notice ? ui.purchase[adapter.notice] : ""}
               live={adapter.live}
+              sale={offer}
               payerName={defaultPayerName(stored.nickname, owner)}
               preview={
                 luckReport.chapters[0] && (
@@ -325,7 +376,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
         ))}
 
       {/* 성별 없이 만든 결과는 결제 구획 대신 성별부터 받는다. 결과를 만든 브라우저에만 보인다. */}
-      {view === "pick" && !omitPaidOffer && (
+      {view === "pick" && !omitPaidOffer && !offerUnavailable && (
         <GenderPick readingId={id} product={products(locale)["luck-deep"]} t={ui.genderPick} />
       )}
 
@@ -359,13 +410,13 @@ export default async function ResultPage({ params, searchParams }: Params) {
 
       <div className="mt-8">
         <Link
-          href={publicPath(locale, `/invite/${id}`)}
+          href={localePath(locale, `/invite/${id}`)}
           className="flex h-14 items-center justify-center rounded-full bg-[var(--color-gold)] text-lg font-semibold text-[var(--color-ink)] transition-transform active:scale-[0.98]"
         >
           {t.matchCta}
         </Link>
         <p className="mt-3 text-center text-xs text-[var(--color-muted)]">
-          {t.matchCtaNote}
+          {matchCtaNote}
         </p>
       </div>
 

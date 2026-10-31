@@ -78,3 +78,173 @@ export function summarizeResults(results) {
   const line = skipped === 0 ? `${passed}/${ran} 통과` : `${passed}/${ran} 통과, ${skipped}건 건너뜀`;
   return { line, exitCode: failed === 0 ? 0 : 1, passed, ran, failed, skipped };
 }
+
+// ---- 영어판 모드(--eu-uk, --locale-redirect, --en-first-screen)가 쓰는 순수 함수 ----
+// .mjs 는 앱의 TS 를 import 할 수 없어 값을 옮겨 두었다. smoke-lib.test.mjs 가 앱 값과 같은지 묶는다.
+
+// apps/web/lib/geo/sale-region.ts 의 EU_UK_COUNTRY_CODES 와 같은 순서다.
+export const EU_UK_COUNTRY_CODES = [
+  "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE",
+  "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE",
+  "GB",
+  "GI", "IM", "JE", "GG", "AX", "RE", "GP", "MQ", "GF", "YT",
+];
+
+// apps/web/lib/geo/access-country.ts 의 TEST_COUNTRY_HEADER 와 같다.
+export const TEST_COUNTRY_HEADER = "x-crossfate-test-country";
+
+// apps/web/components/global-launch/__tests__/sale-screens.tsx payButtonCount 의 선택자 글자 그대로다.
+export const PAY_BUTTON_SELECTORS = [
+  '[data-ux-key="ux.open_to_unlock.04.pay_button"]',
+  '[data-ux-key$=".buy_button"]',
+];
+
+// 위 선택자 둘을 서버가 그린 HTML 의 속성 글자에서 찾는 정규식으로 옮긴 것이다. 같은 순서다.
+export const PAY_BUTTON_KEY_PATTERNS = [
+  /data-ux-key="ux\.open_to_unlock\.04\.pay_button"/g,
+  /data-ux-key="[^"]*\.buy_button"/g,
+];
+
+const LOCALES = ["en", "ko"];
+const MODE_FLAGS = { "--eu-uk": "eu-uk", "--locale-redirect": "locale-redirect", "--en-first-screen": "en-first-screen" };
+const VALUE_FLAGS = { "--base-url": "base", "--result-id": "resultId", "--match-id": "matchId", "--path": "path" };
+// 값 없이 켜는 플래그다. --inject-paying-page 는 결제 버튼이 있는 페이지를 일부러 EU 대상에 넣어 판정이 1 로 끝나는지 본다.
+const BOOL_FLAGS = { "--inject-paying-page": "injectPayingPage" };
+
+/**
+ * 명령줄 인자를 읽는다. `--` 낱말이 하나도 없으면 기존 연기 테스트 인자(위치 하나)다.
+ *
+ * @param {string[]} argv process.argv
+ * @returns {{ mode: "legacy", base: string } | { mode: "eu-uk" | "locale-redirect" | "en-first-screen", base: string, resultId?: string, matchId?: string, path: string } | { error: string }}
+ */
+export function parseSmokeArgs(argv) {
+  const rest = argv.slice(2);
+  if (!rest.some((w) => w.startsWith("--"))) {
+    return { mode: "legacy", base: rest[0] ?? "http://localhost:4310" };
+  }
+  const values = { path: "/birth" };
+  const modes = [];
+  for (let i = 0; i < rest.length; i += 1) {
+    const word = rest[i];
+    if (word in MODE_FLAGS) {
+      modes.push(MODE_FLAGS[word]);
+    } else if (word in VALUE_FLAGS) {
+      const value = rest[i + 1];
+      if (value === undefined || value.startsWith("--")) return { error: `${word} 값이 없습니다` };
+      values[VALUE_FLAGS[word]] = value;
+      i += 1;
+    } else if (word in BOOL_FLAGS) {
+      values[BOOL_FLAGS[word]] = true;
+    } else {
+      return { error: `알 수 없는 인자 ${word}` };
+    }
+  }
+  if (values.base === undefined) return { error: "--base-url 이 필요합니다" };
+  if (modes.length !== 1) return { error: "모드 플래그(--eu-uk, --locale-redirect, --en-first-screen)를 하나만 고르세요" };
+  return { mode: modes[0], ...values };
+}
+
+function pagePaths(locale, { resultId, matchId }) {
+  // 두 결제 화면은 en·ko 모두 결과·궁합 페이지 안의 결제 폼(#paywall)이다. TASK-10 은 결제 폼에
+  // 판매 제안만 넘겼고 따로 결제 라우트를 두지 않았다. /result|match/{id}/checkout 은 한국어 올해·이번 주
+  // 상세 화면이고 한국어가 아니면 404 라 대상에 넣지 않는다(apps/web/components/global-launch/offer-href.ts).
+  const resultPath = `/${locale}/result/${resultId}`;
+  const matchPath = `/${locale}/match/${matchId}`;
+  return [
+    { page: "result", path: resultPath },
+    { page: "match", path: matchPath },
+    { page: "luck-deep-checkout", path: resultPath },
+    { page: "match-deep-checkout", path: matchPath },
+  ];
+}
+
+/**
+ * EU·영국 나라 하나하나를 en·ko 로 네 페이지씩 요청할 대상 목록이다.
+ *
+ * @param {{ resultId: string, matchId: string }} ids
+ */
+export function buildEuUkTargets(ids) {
+  return EU_UK_COUNTRY_CODES.flatMap((country) =>
+    LOCALES.flatMap((locale) =>
+      pagePaths(locale, ids).map(({ page, path }) => ({ kind: "eu_uk", country, locale, page, path })),
+    ),
+  );
+}
+
+/**
+ * 결제 버튼이 있는 미국 en 결과 페이지를 EU 대상으로 꾸민 것이다. 판정이 결제 요소를 실제로 세어 1 로 끝나는지 보는 음성 대조다.
+ *
+ * @param {{ resultId: string }} ids
+ */
+export function buildInjectedPayingTarget({ resultId }) {
+  return { kind: "eu_uk", country: "US", locale: "en", page: "result(일부러 넣은 결제 페이지)", path: `/en/result/${resultId}` };
+}
+
+/**
+ * 결제 요소가 있어야 하는 대조 대상이다. 미국은 en, 한국은 ko 로 네 페이지씩이다.
+ *
+ * @param {{ resultId: string, matchId: string }} ids
+ */
+export function buildControlTargets(ids) {
+  return [["US", "en"], ["KR", "ko"]].flatMap(([country, locale]) =>
+    pagePaths(locale, ids).map(({ page, path }) => ({ kind: "control", country, locale, page, path })),
+  );
+}
+
+/**
+ * 서버가 그린 HTML 에서 결제창을 여는 요소의 수를 센다.
+ *
+ * @param {string} html
+ */
+export function countPayElements(html) {
+  return PAY_BUTTON_KEY_PATTERNS.reduce((sum, pattern) => sum + (html.match(pattern)?.length ?? 0), 0);
+}
+
+/**
+ * 관측을 모아 끝 두 줄과 종료 코드를 정한다.
+ * EU 대상은 결제 요소가 하나도 없어야 하고, 대조는 모두 200 에 결제 요소가 1 이상이어야 한다.
+ * 응답이 200 이 아니거나 요청이 실패한(status null) EU 관측은 0 으로 세지 않고 실패로 남긴다.
+ *
+ * @param {{ kind: "eu_uk" | "control", country: string, locale: string, page: string, status: number | null, payElements: number }[]} observations
+ */
+export function tallyEuUkObservations(observations) {
+  const eu = observations.filter((o) => o.kind === "eu_uk");
+  const control = observations.filter((o) => o.kind === "control");
+  const failures = eu
+    .filter((o) => o.status !== 200)
+    .map((o) => `${o.country} ${o.locale} ${o.page}: ${o.status === null ? "요청 실패" : `상태 ${o.status}`}`);
+  const euUkPaymentWindowOpened = eu.reduce((sum, o) => sum + o.payElements, 0);
+  const controlPaymentElementsOk = control.length > 0 && control.every((o) => o.status === 200 && o.payElements >= 1);
+  const tail = [
+    `eu_uk_payment_window_opened=${euUkPaymentWindowOpened}`,
+    `control_payment_elements_ok=${controlPaymentElementsOk}`,
+  ];
+  const exitCode = euUkPaymentWindowOpened !== 0 || !controlPaymentElementsOk || failures.length > 0 ? 1 : 0;
+  return { euUkPaymentWindowOpened, controlPaymentElementsOk, failures, tail, exitCode };
+}
+
+/**
+ * 로케일 없는 주소가 Accept-Language 마다 다른 곳으로 이동하는지 본다.
+ *
+ * @param {{ status: number, location: string | null }} a ko-KR 요청의 응답
+ * @param {{ status: number, location: string | null }} b en-US 요청의 응답
+ * @returns {{ ok: true } | { ok: false, reason: string }}
+ */
+export function compareRedirects(a, b) {
+  const redirects = (r) => r.status >= 300 && r.status < 400;
+  if (!redirects(a) || !redirects(b)) return { ok: false, reason: `이동 응답이 아님 (${a.status}, ${b.status})` };
+  if (a.location === b.location) return { ok: false, reason: `두 언어가 같은 곳으로 이동함 (${a.location})` };
+  return { ok: true };
+}
+
+/**
+ * 영어 첫 화면이 200 이고 html 태그에 lang="en" 이 있는지 본다.
+ *
+ * @param {{ status: number, html: string }} screen
+ * @returns {{ ok: true } | { ok: false, reason: string }}
+ */
+export function checkEnFirstScreen({ status, html }) {
+  if (status !== 200) return { ok: false, reason: `상태 ${status}` };
+  if (!/<html\b[^>]*\blang="en"/i.test(html)) return { ok: false, reason: 'html lang="en" 이 없음' };
+  return { ok: true };
+}

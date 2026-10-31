@@ -30,6 +30,7 @@
 
 import { d1Binding } from "@/lib/db";
 import { DATA_DIR } from "@/lib/db/file";
+import type { Currency, PayChannel } from "@/server/payment/channel";
 
 import { createD1PurchaseStore } from "./d1-purchase-store";
 import { createFilePurchaseStore } from "./file-purchase-store";
@@ -64,6 +65,7 @@ export interface PurchaseRecord {
   /** luck-deep·match-deep 행은 칸을 두지 않거나 null 이다. 기존 시험 도우미가 이 칸 없이 레코드를 만들어 옵션으로 둔다. */
   periodKey?: string | null;
   viewerResultId?: string | null;
+  /** `currency` 통화의 최소 단위 정수다. USD 199 는 1.99달러이고 KRW 는 원이다. */
   amount: number;
   paymentKey: string;
   paymentConfirmedAt: Date | null;
@@ -71,7 +73,33 @@ export interface PurchaseRecord {
   refundedAt: Date | null;
   refundInquiryAt: Date | null;
   refundClaimedAt: Date | null;
+  currency: Currency;
+  payChannel: PayChannel;
+  settleFailure: SettleFailure | null;
+  settleCheckedAt: Date | null;
 }
+
+export type SettleFailure = "amount_mismatch" | "currency_mismatch";
+
+export interface NewPendingPurchase {
+  product: PremiumProduct;
+  subjectId: string;
+  paymentKey: string;
+  payChannel: PayChannel;
+  currency: Currency;
+  amount: number;
+}
+
+export type MarkSettledResult =
+  | { result: "settled"; paidAt: Date }
+  | { result: "not_settled"; reason: "not_found" | "payment_mismatch" | "already_settled" | "wrong_channel" };
+
+export type MarkSettleFailedResult =
+  | { result: "recorded" }
+  | { result: "not_recorded"; reason: "not_found" | "payment_mismatch" | "already_settled" | "wrong_channel" };
+
+/** 0007 이관(`0007_purchase_currency_channel.sql`)이 `purchases` 표에 더하는 칸 넷이다. */
+export const GLOBAL_LAUNCH_PURCHASE_COLUMNS = ["currency", "pay_channel", "settle_failure", "settle_checked_at"] as const;
 
 export type MarkOpenedResult =
   | { result: "opened" | "already_opened"; openedAt: Date }
@@ -112,6 +140,8 @@ export interface PendingPeriodPurchase {
 export interface PurchaseStore {
   findBySubject(product: PremiumProduct, subjectId: string): Promise<PurchaseRecord | null>;
   findById(purchaseId: string): Promise<PurchaseRecord | null>;
+  /** 결제 키(`payment_id`)로 구매를 찾는다. 웹훅은 결제 번호만 들고 오기 때문에 쓴다. 결제 키는 표에서 유일하다. 빈 결제 키는 어느 구매와도 맞지 않아 null 이다. */
+  findByPaymentKey(paymentKey: string): Promise<PurchaseRecord | null>;
   /** 조건부 갱신 한 번이다. 실패하면 throw 한다. */
   markOpened(purchaseId: string, now: Date): Promise<MarkOpenedResult>;
   /** 조건부 갱신 한 번이다. */
@@ -123,6 +153,15 @@ export interface PurchaseStore {
   backfillOpenedAt(deployedAt: Date): Promise<{ updated: number }>;
   /** `luck-deep`·`match-deep` 만 돌려준다. 배포 시각으로 거르지 않는다. */
   listPurchaseTimes(): Promise<PurchaseTimes[]>;
+  /** settled = 0, settle_failure null 행 하나. 실패하면 throw 한다. */
+  createPending(input: NewPendingPurchase, now: Date): Promise<PurchaseRecord>;
+  markSettled(purchaseId: string, paymentKey: string, paidAt: Date, channel: "eximbay"): Promise<MarkSettledResult>;
+  markSettleFailed(
+    purchaseId: string,
+    paymentKey: string,
+    failure: SettleFailure,
+    checkedAt: Date,
+  ): Promise<MarkSettleFailedResult>;
   createPendingPeriodPurchase(input: PendingPeriodPurchase): Promise<CreatePendingPeriodPurchaseResult>;
   settlePeriodPurchase(input: { purchaseId: string; paymentKey: string; paidAt: Date }): Promise<{ settled: boolean }>;
   findPeriodPurchase(query: PeriodPurchaseQuery): Promise<PurchaseRecord | null>;

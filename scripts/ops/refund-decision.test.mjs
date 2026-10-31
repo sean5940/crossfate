@@ -239,6 +239,10 @@ function purchaseRow(overrides = {}) {
     refunded_at: null,
     refund_inquiry_at: null,
     refund_claimed_at: null,
+    currency: "KRW",
+    pay_channel: "domestic",
+    settle_failure: null,
+    settle_checked_at: null,
     ...overrides,
   };
 }

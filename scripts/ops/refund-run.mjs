@@ -204,7 +204,7 @@ async function runRefundFlow(args, deps) {
     return { exitCode: EXIT_FAILURE, lines };
   }
   lines.push("D1 에 환불 시각을 남겼다. 결과 페이지에서 리포트가 잠겼는지 확인한다.");
-  const refunded = { outcome: "refunded", purchaseId: row.id, amount: payment.amount.total, refundedAt: now, inquiryAt: args.inquiryAt, ranAt: now };
+  const refunded = { outcome: "refunded", purchaseId: row.id, amount: payment.amount.total, currency: payment.currency, refundedAt: now, inquiryAt: args.inquiryAt, ranAt: now };
   // 결과 블록의 첫 줄은 실행 시각이다. 그 줄은 runRefund 가 출력 맨 앞에 두므로 여기서는 뺀다.
   lines.push(...formatRefundOutcome(refunded).slice(1));
   return { exitCode: EXIT.OK, lines };

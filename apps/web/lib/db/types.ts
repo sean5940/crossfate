@@ -32,8 +32,13 @@ export interface Purchase {
   transactionId: string | null;
   paidAt: string;
   settled: boolean;
-  /** 결제 금액(원). 무료 기간 기록은 비어 있다. */
+  /** 결제 금액. `currency` 통화의 최소 단위 정수다(KRW 는 원, USD 199 는 1.99달러). 무료 기간 기록은 비어 있다. */
   amount: number | null;
+  /**
+   * 결제 통화(0007 이관의 `currency` 칸). 칸이 없던 옛 기록과 이 칸을 모르는 시험 도우미는 비워 두고,
+   * 비어 있으면 원화로 읽는다.
+   */
+  currency?: "KRW" | "USD";
   /** 결제대행사가 준 결제 아이디. 무료 기간 기록은 비어 있다. */
   paymentId: string | null;
   /** 환불한 시각(ISO). 환불하지 않았으면 비어 있다. */

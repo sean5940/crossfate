@@ -1,5 +1,5 @@
 import { LOCALES } from "@crossfate/narrate";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   DEFAULT_LOCALE,
@@ -10,6 +10,10 @@ import {
 } from "../../i18n/config";
 
 const ENABLED_LOCALES = enabledLocales();
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
 
 /** rewrite 규칙의 source 를 정규식으로 옮겨 어떤 주소가 걸리는지 본다. */
 function rewritten(path: string): boolean {
@@ -30,6 +34,35 @@ describe("언어 주소", () => {
   it("서술 레이어가 아는 언어마다 화면 설정이 있다", () => {
     expect(Object.keys(LOCALE_SETTINGS).sort()).toEqual([...LOCALES].sort());
     expect(ENABLED_LOCALES).toContain(DEFAULT_LOCALE);
+  });
+
+  it("해외 판매 스위치가 켜지면 한국어 주소에도 /ko 접두어가 붙는다", () => {
+    vi.stubEnv("GLOBAL_LAUNCH", "on");
+    expect(localePath("ko", "/result/abc")).toBe("/ko/result/abc");
+    expect(localePath("ko", "/")).toBe("/ko");
+    expect(localePath("en", "/birth")).toBe("/en/birth");
+  });
+
+  it("스위치가 꺼지면 rewrite 규칙은 이전과 같고 keep 에 en 이 없다", () => {
+    vi.stubEnv("GLOBAL_LAUNCH", "");
+    vi.stubEnv("ENABLED_LOCALES", "");
+    expect(defaultLocaleRewrites()).toEqual([
+      { source: "/", destination: "/ko" },
+      {
+        source: "/:first((?!(?:ko|_next|api|favicon\\.ico|robots\\.txt|sitemap\\.xml|llms\\.txt)(?:/|$))[^/]+)/:rest*",
+        destination: "/ko/:first/:rest*",
+      },
+    ]);
+  });
+
+  it("스위치가 켜지면 rewrite 가 /en 주소를 한국어로 돌리지 않는다", () => {
+    vi.stubEnv("GLOBAL_LAUNCH", "on");
+    vi.stubEnv("ENABLED_LOCALES", "");
+    expect(rewritten("/en/birth")).toBe(false);
+    expect(rewritten("/birth")).toBe(true);
+    // 켬에서 한국어 링크가 붙이는 /ko 접두어를 다시 /ko/ko 로 돌리면 404 가 난다.
+    expect(rewritten("/ko/birth")).toBe(false);
+    expect(rewritten("/ko/system/saju")).toBe(false);
   });
 
   // OpenNext 는 목적지 매개변수를 한 칸짜리로만 받는다. 두 칸 이상인 주소도

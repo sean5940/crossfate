@@ -9,6 +9,8 @@
  * Next 없이 테스트한다.
  */
 
+import type { PurchaseStore } from "@/server/purchases/purchase-store";
+
 import type { Store } from "../db/types";
 import type { PaymentConfig } from "./config";
 import { readConsentedAt } from "./consent";
@@ -34,6 +36,8 @@ export interface WebhookInput {
   store: WebhookStore;
   priceOf: Parameters<typeof verifyPayment>[1]["priceOf"];
   fetchImpl?: typeof fetch;
+  /** 있으면 결제 키로 구매를 찾아 엑심베이 구매를 대조 경로로 보낸다. 없으면 국내 길만 탄다. */
+  purchaseStore?: PurchaseStore;
 }
 
 /**
@@ -84,6 +88,30 @@ export async function processWebhook(input: WebhookInput): Promise<number> {
 
   if (payload.kind !== "paid") {
     await recordCancellation(input.store, fetched.payment, paymentId, input.nowSeconds);
+    return 200;
+  }
+
+  // 엑심베이 구매는 국내 확인 길(verifyPayment·settlePayment)을 타지 않고 USD 199 상수 대조로 보낸다.
+  // 웹훅은 결제 번호만 들고 오므로 결제 키로 구매를 찾는다. 빈 결제 키는 찾지 않는다.
+  const { purchaseStore } = input;
+  const eximbayRecord =
+    purchaseStore && paymentId !== "" ? await purchaseStore.findByPaymentKey(paymentId) : null;
+  if (purchaseStore && eximbayRecord?.payChannel === "eximbay") {
+    // settle-eximbay 는 기본 의존으로 저장소 구현을 끌어오므로 이 갈래에서만 동적으로 불러온다.
+    const { settleEximbayPayment } = await import("@/server/payment/settle-eximbay");
+    const { toPaidPayment } = await import("@/server/payment/payment-lookup");
+    const paid = toPaidPayment(fetched.payment, paymentId);
+    const settled = await settleEximbayPayment(
+      { purchaseId: eximbayRecord.id, paymentId },
+      {
+        store: purchaseStore,
+        lookup: { get: async () => paid },
+        clock: { now: () => new Date(input.nowSeconds * 1000) },
+      },
+    );
+    if (settled.status === "rejected") {
+      console.error(`[payment] 웹훅 엑심베이 결제 확인 거절 ${paymentId}: ${settled.code}`);
+    }
     return 200;
   }
 

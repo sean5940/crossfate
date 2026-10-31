@@ -14,12 +14,13 @@ import { products, type Locale } from "@crossfate/narrate";
 
 import { withI18nProvider } from "@/components/open-step/refund-policy-page";
 import { Paywall } from "@/components/Paywall";
+import { toAppLocale, type PayFlowDeps } from "@/components/premium/sale-checkout";
 import { PurchaseReceipt } from "@/components/premium/PurchaseReceipt";
+import { resolveSaleOffer, saleContextFor } from "@/server/global-launch/sale-offer";
 import { isEnabledLocale } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import type { Purchase } from "@/lib/db";
-import { BUSINESS } from "@/lib/legal";
-import { receiptFields } from "@/lib/receipt";
+import { receiptBusiness, receiptFields } from "@/lib/receipt";
 import type { PremiumProduct } from "@/server/purchases/purchase-store";
 
 /** 결제 화면을 어느 상태로 그릴지 고른다. `CheckoutForm` 의 시험용 `initialPhase` 와 값이 같다. */
@@ -31,12 +32,22 @@ export interface CheckoutScreenInput {
   locale: string;
   /** 비우면 `idle` 이다. */
   phase?: CheckoutScreenPhase;
+  /** 접속 나라 코드다. 비우면 한국(`KR`)이다. `phase` 를 넘기면 판매 제안을 만들지 않아 읽지 않는다. */
+  country?: string | null;
+  /** 해외 판매 스위치다. 비우면 켠 것으로 본다. `phase` 를 넘기면 읽지 않는다. */
+  globalLaunch?: boolean;
+  /** 결제 시작과 결제창 대역이다. 판매 제안 흐름을 시험이 이끌 때만 넘긴다. */
+  payFlowDeps?: PayFlowDeps;
+  /** 구매자 정보 검증이 결제 시작을 막지 않게 하려면 false 로 그린다. 비우면 true 다. */
+  live?: boolean;
 }
 
 export interface ContractScreenInput {
   product: PremiumProduct;
   subjectId: string;
   locale: string;
+  /** 구매 기록의 통화와 금액(최소 단위)이다. 비우면 국내 원화 결제(상품 가격표 값)다. */
+  payment?: { currency: "KRW" | "USD"; amount: number };
 }
 
 // 켜지 않은 언어는 실제 라우트가 404 로 보내는 언어라서 그리지 않고 던진다. `withI18nProvider` 와 같은 기준이다.
@@ -54,6 +65,18 @@ const unusedAction = async () => ({});
  */
 export async function checkoutScreenElement(input: CheckoutScreenInput): Promise<JSX.Element> {
   const locale = enabledLocale(input.locale);
+  // 상태를 고른 시험(`phase`)은 이 에픽 전 마크업을 본다. 판매 제안은 상태를 고르지 않은 화면에만 단다.
+  const sale =
+    input.phase === undefined
+      ? resolveSaleOffer(
+          saleContextFor({
+            country: input.country === undefined ? "KR" : input.country,
+            locale: toAppLocale(locale),
+            globalLaunch: input.globalLaunch ?? true,
+          }),
+          input.product,
+        )
+      : undefined;
   return withI18nProvider(
     locale,
     <Paywall
@@ -61,9 +84,11 @@ export async function checkoutScreenElement(input: CheckoutScreenInput): Promise
       targetId={input.subjectId}
       action={unusedAction}
       notice=""
-      live={true}
+      live={input.live ?? true}
       payerName=""
-      initialPhase={input.phase ?? "idle"}
+      initialPhase={input.phase}
+      sale={sale}
+      payFlowDeps={input.payFlowDeps}
     />,
   );
 }
@@ -84,12 +109,13 @@ export async function contractScreenElement(input: ContractScreenInput): Promise
     transactionId: "tx-test-contract",
     paidAt: PAID_AT,
     settled: true,
-    amount: product.price,
+    amount: input.payment?.amount ?? product.price,
+    currency: input.payment?.currency ?? "KRW",
     paymentId: "pay-test-contract",
     refundedAt: null,
     consentedAt: PAID_AT,
   };
-  const fields = receiptFields(purchase, product, BUSINESS, locale);
+  const fields = receiptFields(purchase, product, receiptBusiness(locale), locale);
   if (fields === null) throw new Error("계약 내용 줄을 만들지 못했습니다. 구매 기록 고정값을 확인하세요.");
   return withI18nProvider(locale, <PurchaseReceipt fields={fields} t={getMessages(locale).ui.receipt} />);
 }

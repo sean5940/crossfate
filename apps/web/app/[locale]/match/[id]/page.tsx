@@ -32,20 +32,28 @@ import { WeekArea } from "@/components/fortune-calendar/WeekArea";
 import { YearMatchLine } from "@/components/fortune-calendar/YearMatchLine";
 import { periodDeepMessagesKo, WEEK_AREA_MESSAGES_KO } from "@/components/fortune-calendar/messages";
 import { getMatchPaidItemsLabels, getOpenStepMessages } from "@/components/open-step/messages";
+import { getUnconfirmedMessages } from "@/components/global-launch/unconfirmed-messages";
+import { OfferArea } from "@/components/global-launch/OfferArea";
+import { offerCheckoutHref } from "@/components/global-launch/offer-href";
+import { getSaleMessages } from "@/components/global-launch/sale-messages";
+import { uxKeyGL } from "@/components/global-launch/ux-key";
+import { getSaleContext } from "@/server/global-launch/access-country-source";
+import { resolveSaleOffer } from "@/server/global-launch/sale-offer";
+import type { AppLocale } from "@/i18n/config";
 import { ReportArea } from "@/components/open-step/ReportArea";
 import { Paywall } from "@/components/Paywall";
 import { ShareBar } from "@/components/ShareBar";
 import { MatchAxisCard } from "@/components/premium/MatchAxisCard";
 import { PurchaseReceipt } from "@/components/premium/PurchaseReceipt";
 import { MatchReportView } from "@/components/PremiumReports";
+import { localePath } from "@/i18n/config";
 import { publicPath } from "@/i18n/public-path";
 import { fmt } from "@/i18n/format";
 import { pageContext } from "@/i18n/server";
 import { defaultPayerName } from "@/lib/checkoutCustomer";
-import { BUSINESS } from "@/lib/legal";
 import { isOwner } from "@/lib/ownership";
 import { findUnlockedPurchase, paymentAdapter } from "@/lib/purchase";
-import { receiptForOwner } from "@/lib/receipt";
+import { receiptBusiness, receiptForOwner } from "@/lib/receipt";
 import { getMatch, getReading } from "@/lib/store";
 import { getMatchWeekView } from "@/server/fortune-calendar/match-week-view";
 import type { MatchWeekView } from "@/server/fortune-calendar/match-week-view";
@@ -107,10 +115,22 @@ export default async function MatchPage({ params, searchParams }: Params) {
   // 궁합은 점수부터 유료다(products.ts). 한 사람이 열면 같은 링크로 둘 다 본다.
   const purchase = await findUnlockedPurchase("match-deep", id);
   // 열기 전인지 연 뒤인지는 이 한 곳에서 정한다.
-  const reportView = await getReportView("match-deep", id);
+  // 결제 미확인 갈래의 제목과 안내는 영어와 한국어만 있어 그 밖의 언어는 한국어로 읽는다.
+  const reportLocale: AppLocale = locale === "en" ? "en" : "ko";
+  const reportView = await getReportView("match-deep", id, undefined, reportLocale);
   const mode = matchPageMode(reportView, purchase);
-  const omitPaidOffer = shouldOmitPaidOffer(locale, purchase !== null);
   const adapter = paymentAdapter();
+  // 요청마다 접속 나라로 판매 제안을 정한다. 판매 불가(EU·영국)면 결제 구획을 그리지 않고 안내만 낸다.
+  const saleContext = await getSaleContext(reportLocale);
+  const offer = resolveSaleOffer(saleContext, "match-deep");
+  // 영어 판매는 해외 판매 스위치가 켜졌을 때만 연다. 켜졌으면 영어에서도 결제 구획(#paywall)을 그린다.
+  const omitPaidOffer = shouldOmitPaidOffer(locale, purchase !== null, saleContext.globalLaunch);
+  const offerUnavailable = offer.kind === "unavailable";
+  const paywallShown = !omitPaidOffer && !offerUnavailable;
+  // 국내 판매(스위치 끔·한국 접속·나라 모름 ko)는 이 에픽 전 표시 그대로다. 결제 구획이 곧 안내 자리라 안내 자리를 하나 더 그리지 않는다.
+  // 한국어 밖 언어처럼 국내 판매를 닫은 페이지(omitPaidOffer)에도 구매 링크를 내지 않는다.
+  const domesticOffer = offer.kind === "sell" && offer.channel === "domestic";
+  const showOffer = !(domesticOffer && (omitPaidOffer || paywallShown));
 
   // 한국어이고 이번 주 단계가 열렸을 때만 이번 주 자리를 만든다.
   let weekView: MatchWeekView | null = null;
@@ -186,7 +206,7 @@ export default async function MatchPage({ params, searchParams }: Params) {
     ownId !== null,
     purchase,
     products(locale)["match-deep"],
-    BUSINESS,
+    receiptBusiness(locale),
     locale,
   );
 
@@ -194,13 +214,13 @@ export default async function MatchPage({ params, searchParams }: Params) {
     <>
       <div className="mt-14 flex gap-2">
         <Link
-          href={publicPath(locale, `/result/${match.a}`)}
+          href={localePath(locale, `/result/${match.a}`)}
           className="flex h-12 flex-1 items-center justify-center rounded-full border border-[var(--color-line)] text-[14px] font-semibold"
         >
           {fmt(t.resultLink, { name: honor(nameA, locale) })}
         </Link>
         <Link
-          href={publicPath(locale, `/result/${match.b}`)}
+          href={localePath(locale, `/result/${match.b}`)}
           className="flex h-12 flex-1 items-center justify-center rounded-full border border-[var(--color-line)] text-[14px] font-semibold"
         >
           {fmt(t.resultLink, { name: honor(nameB, locale) })}
@@ -233,19 +253,37 @@ export default async function MatchPage({ params, searchParams }: Params) {
     return (
       <main className="mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20">
         {weekBlock}
-        {header}
-        <LockedMatchHero t={t} />
-        <PeopleStrip profile={profile} />
+        <div data-ux-key={uxKeyGL("03", "free_match")}>
+          {header}
+          <LockedMatchHero t={t} />
+          <PeopleStrip profile={profile} />
+        </div>
+        {/* 그해 궁합 문장 바로 다음 형제는 결제 안내여야 해서 컨테이너 밖에 둔다. */}
         {yearMatchBlock}
-        {!omitPaidOffer && (
+        {paywallShown && (
           <Paywall
             product={products(locale)["match-deep"]}
             targetId={id}
             action={unlockReport}
             notice={adapter.notice ? ui.purchase[adapter.notice] : ""}
             live={adapter.live}
+            sale={offer}
             payerName={defaultPayerName(ownId === match.a ? a.nickname : b.nickname, ownId !== null)}
             preview={detail?.axes[0] && <MatchAxisCard axis={detail.axes[0]} t={ui} />}
+          />
+        )}
+        {/* 그해 궁합 문장 다음 형제 검사(match-page-week-gate)가 Paywall 을 기대해 안내 자리는 그 뒤에 둔다. */}
+        {showOffer && (
+          <OfferArea
+            offer={offer}
+            locale={reportLocale}
+            messages={getSaleMessages(reportLocale)}
+            checkoutHref={offerCheckoutHref({
+              locale,
+              product: "match-deep",
+              subjectId: id,
+              paywallRendered: paywallShown,
+            })}
           />
         )}
         {resultLinks}
@@ -265,6 +303,7 @@ export default async function MatchPage({ params, searchParams }: Params) {
   return (
     <main className="mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20">
       {weekBlock}
+      <div data-ux-key={uxKeyGL("03", "free_match")}>
       {header}
 
       {/* 점수 숫자와 게이지는 궁합 유료 항목이라 무료 기간 기록만 그린다. 제목·등급·총평은 늘 보인다. */}
@@ -308,6 +347,7 @@ export default async function MatchPage({ params, searchParams }: Params) {
       )}
 
       {yearMatchBlock}
+      </div>
 
       {/* 열기 전·연 뒤 구매는 리포트를 ReportArea 로 그린다. 기존 MatchReportView 는 무료 기간 기록만 남는다. */}
       {/* 이름표는 열기 전에도 넘긴다. 방금 연 구매가 같은 화면에서 궁합 유료 항목을 그리려면 미리 받아야 한다. */}
@@ -317,6 +357,8 @@ export default async function MatchPage({ params, searchParams }: Params) {
             view={reportView}
             messages={getOpenStepMessages(locale)}
             paidItemsLabels={getMatchPaidItemsLabels(locale)}
+            unconfirmedMessages={getUnconfirmedMessages(reportLocale)}
+            locale={reportLocale}
           />
           {receipt && <PurchaseReceipt fields={receipt} t={ui.receipt} />}
         </>

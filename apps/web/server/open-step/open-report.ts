@@ -15,6 +15,8 @@
  * `deps` 를 빼면 `getPurchaseStore()`·`systemClock`·`getReportAccess()` 를 쓴다.
  */
 
+import { isLocaleEnabled } from "@/i18n/config";
+import type { AppLocale } from "@/i18n/config";
 import { isPremiumProduct } from "@/server/purchases/purchase-rules";
 import { getPurchaseStore } from "@/server/purchases/purchase-store";
 import type { PremiumProduct, PurchaseStore } from "@/server/purchases/purchase-store";
@@ -55,8 +57,13 @@ export function isOpenInput(value: unknown): value is { product: PremiumProduct;
   return isPremiumProduct(product) && typeof subjectId === "string" && subjectId !== "";
 }
 
+/** 요청 본문의 locale 값을 읽는다. 켜진 로케일 문자열일 때만 그 값이고 없음·타입 어긋남·꺼진 로케일은 ko 다. */
+export function openLocaleOf(value: unknown): AppLocale {
+  return typeof value === "string" && isLocaleEnabled(value) ? value : "ko";
+}
+
 export async function openReport(
-  input: { product: PremiumProduct; subjectId: string },
+  input: { product: PremiumProduct; subjectId: string; locale?: AppLocale },
   request: Request,
   deps?: OpenReportDeps,
 ): Promise<OpenReportResult> {
@@ -69,8 +76,11 @@ export async function openReport(
     const purchase = await store.findBySubject(input.product, input.subjectId);
     if (purchase === null) return failure("not_found");
 
+    // 없으면 undefined 그대로 넘긴다. 읽기 함수가 ko 로 읽는다.
+    const locale = input.locale;
+
     try {
-      await loadReportOutline(input.product, input.subjectId);
+      await loadReportOutline(input.product, input.subjectId, locale);
     } catch (error) {
       if (error instanceof ReportUnavailableError) return failure("not_found");
       throw error;
@@ -80,9 +90,14 @@ export async function openReport(
     if (marked.result === "not_openable") return failure("not_openable");
 
     const [sections, paidItems] = await Promise.all([
-      loadReportSections(input.product, input.subjectId),
+      loadReportSections(input.product, input.subjectId, locale),
       // 유료 항목은 궁합에만 있다. 운세는 읽지 않고 null 이다.
-      input.product === "match-deep" ? loadMatchPaidItems(input.subjectId) : Promise.resolve(null),
+      // locale 이 없으면 인자를 빼고 불러 이 에픽 전 호출 모양을 지킨다.
+      input.product !== "match-deep"
+        ? Promise.resolve(null)
+        : locale === undefined
+          ? loadMatchPaidItems(input.subjectId)
+          : loadMatchPaidItems(input.subjectId, locale),
     ]);
     return { status: "opened", sections, paidItems };
   } catch (error) {

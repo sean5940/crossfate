@@ -6,6 +6,7 @@ import type { ReportView } from "../report-view";
 const UNCHANGED: ReportView = { kind: "unchanged" };
 const PRE_OPEN: ReportView = { kind: "pre_open", product: "match-deep", subjectId: "s", title: "t", toc: [] };
 const OPENED: ReportView = { kind: "opened", product: "match-deep", subjectId: "s", title: "t", sections: [], paidItems: null };
+const UNCONFIRMED: ReportView = { kind: "unconfirmed", product: "match-deep", subjectId: "s", title: "t" };
 
 // 돈을 받지 않고 열어 준 기록은 settled 가 거짓이고 결제가 확인된 구매는 참이다.
 const FREE_PERIOD = { settled: false };
@@ -49,6 +50,7 @@ describe("궁합 공유 이미지 노출 판정", () => {
     { situation: "기존 렌더 갈래의 무료 기간 기록이면", view: UNCHANGED, purchase: FREE_PERIOD, reveal: "full", outcome: "점수·등급·개수를 모두 보인다" },
     { situation: "기존 렌더 갈래에 구매 기록이 없으면", view: UNCHANGED, purchase: null, reveal: "none", outcome: "아무것도 보이지 않는다" },
     { situation: "기존 렌더 갈래의 결제 확인 구매면", view: UNCHANGED, purchase: PAID, reveal: "none", outcome: "아무것도 보이지 않는다" },
+    { situation: "결제 미확인 표시가 나가는 구매면", view: UNCONFIRMED, purchase: FREE_PERIOD, reveal: "none", outcome: "아무것도 보이지 않는다" },
   ])("$situation 궁합 공유 이미지는 $outcome", ({ view, purchase, reveal }) => {
     expect(matchOgReveal(view, purchase)).toBe(reveal);
   });

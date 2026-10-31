@@ -98,6 +98,10 @@ export async function runUnlockReportForTest(input: {
             refundedAt: null,
             refundInquiryAt: null,
             refundClaimedAt: null,
+            currency: "KRW",
+            payChannel: "domestic",
+            settleFailure: null,
+            settleCheckedAt: null,
           });
           return { ok: true };
         },

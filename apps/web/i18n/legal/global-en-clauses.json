@@ -1,0 +1,11 @@
+{
+  "openTerms": {
+    "heading": "Opening a report and refunds",
+    "clauseOpenStart": "Delivery of a paid report starts when you tap Open report. After that, you cannot withdraw from the purchase for a change of mind.",
+    "clauseRefundWindow": "Before you open a report, you can get a full refund by contacting us by the end of day 7, counting the day after the date your payment was confirmed (Korea Standard Time, KST) as day 1.",
+    "clauseTocPreview": "Before you open a report, you can see its table of contents."
+  },
+  "refundSameCurrency": "Refunds are made in the currency and amount you paid. If you paid in US dollars, you get back the same US dollar amount you paid.",
+  "governingLawHeading": "Governing law",
+  "governingLaw": "These Terms are governed by the laws of the Republic of Korea. This does not take away any protection you have under the mandatory consumer protection laws of the country where you live."
+}

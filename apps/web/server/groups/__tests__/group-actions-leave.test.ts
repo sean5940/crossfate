@@ -40,6 +40,10 @@ function purchase(id: string, viewerResultId: string, overrides: Partial<Purchas
     refundedAt: null,
     refundInquiryAt: null,
     refundClaimedAt: null,
+    currency: "KRW",
+    payChannel: "domestic",
+    settleFailure: null,
+    settleCheckedAt: null,
     ...overrides,
   };
 }

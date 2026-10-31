@@ -9,17 +9,36 @@
  * 비밀(PORTONE_API_SECRET)은 호출할 때마다 읽고 메시지에는 변수 이름만 싣는다.
  */
 
+import type { Currency } from "@/server/payment/channel";
+import type { PaymentLookup } from "@/server/payment/payment-lookup";
+
 export interface PaymentCanceller {
-  cancel(input: { paymentKey: string; amount: number; reason: string }): Promise<{ ok: true } | { ok: false; message: string }>;
+  cancel(input: { paymentKey: string; amount: number; currency: Currency; reason: string }): Promise<{ ok: true } | { ok: false; message: string }>;
 }
 
 const PORTONE_BASE = "https://api.portone.io";
 
-export function getPaymentCanceller(): PaymentCanceller {
+export function getPaymentCanceller(deps: { lookup?: PaymentLookup } = {}): PaymentCanceller {
   return {
-    cancel: async ({ paymentKey, amount, reason }) => {
+    cancel: async ({ paymentKey, amount, currency, reason }) => {
       const apiSecret = process.env.PORTONE_API_SECRET;
       if (!apiSecret) return { ok: false, message: "PORTONE_API_SECRET 이 비어 있다" };
+
+      // 달러 취소는 보내기 전에 포트원이 아는 결제 통화와 구매 기록의 통화가 같은지 본다.
+      // payment-lookup 은 Cloudflare 설정 모듈을 끌어오므로 이 갈래에서만 불러온다.
+      if (currency !== "KRW") {
+        let paid;
+        try {
+          const lookup = deps.lookup ?? (await import("@/server/payment/payment-lookup")).createPortOneLookup(apiSecret);
+          paid = await lookup.get(paymentKey);
+        } catch {
+          return { ok: false, message: "결제 통화를 확인하지 못했다" };
+        }
+        if (paid === null) return { ok: false, message: "결제 통화를 확인하지 못했다" };
+        if (paid.currency !== currency) {
+          return { ok: false, message: `결제 통화가 구매 기록과 다르다 (기록 ${currency}, 결제 ${paid.currency})` };
+        }
+      }
 
       let response: Response;
       try {

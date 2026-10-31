@@ -13,6 +13,7 @@ import {
   comparePeriodRows,
   explainClaimMiss,
   explainOpenMiss,
+  explainSettleMiss,
   isBackfillTarget,
   isLivePeriodRow,
   isPremiumProduct,
@@ -24,6 +25,8 @@ import type { ClaimRefundResult, MarkOpenedResult, PurchaseRecord, PurchaseStore
 
 export interface MemoryPurchaseStore extends PurchaseStore {
   snapshot(purchaseId: string): PurchaseRecord | null;
+  /** 만든 순서의 복사본이다. 새 구매 기록 수를 세는 시험용. */
+  all(): PurchaseRecord[];
   failNext(method: keyof PurchaseStore, error?: Error): void;
 }
 
@@ -39,6 +42,7 @@ function copyRecord(record: PurchaseRecord): PurchaseRecord {
     refundedAt: copyTime(record.refundedAt),
     refundInquiryAt: copyTime(record.refundInquiryAt),
     refundClaimedAt: copyTime(record.refundClaimedAt),
+    ...(record.settleCheckedAt === undefined ? {} : { settleCheckedAt: copyTime(record.settleCheckedAt) }),
   };
 }
 
@@ -96,6 +100,16 @@ export function createMemoryPurchaseStore(seed: readonly PurchaseRecord[]): Memo
     findById: async (purchaseId) => {
       throwIfPending("findById");
       return read(purchaseId);
+    },
+    findByPaymentKey: async (paymentKey) => {
+      throwIfPending("findByPaymentKey");
+      if (paymentKey === "") return null;
+      for (const record of records.values()) {
+        if (record.paymentKey === paymentKey) {
+          return copyRecord(record);
+        }
+      }
+      return null;
     },
     markOpened: async (purchaseId, now) => {
       throwIfPending("markOpened");
@@ -179,6 +193,11 @@ export function createMemoryPurchaseStore(seed: readonly PurchaseRecord[]): Memo
         refundedAt: null,
         refundInquiryAt: null,
         refundClaimedAt: null,
+        // 기간 상품은 국내 원화 결제만 받는다. D1 이관의 칸 기본값·파일 구현의 옛 행 읽기와 같다.
+        currency: "KRW",
+        payChannel: "domestic",
+        settleFailure: null,
+        settleCheckedAt: null,
       };
       const key = periodUniqueKey(record);
       for (const live of records.values()) {
@@ -239,6 +258,70 @@ export function createMemoryPurchaseStore(seed: readonly PurchaseRecord[]): Memo
         snapshots.set(purchaseId, content);
       }
     },
+    createPending: async (input, now) => {
+      throwIfPending("createPending");
+      let existing: PurchaseRecord | undefined;
+      for (const record of records.values()) {
+        if (record.product === input.product && record.subjectId === input.subjectId) {
+          existing = record;
+        }
+      }
+      if (existing !== undefined) {
+        // 결제 창을 닫고 다시 누르는 흐름이다. 결제 확인 전 행만 결제 키·채널·통화·금액을 새로 받는다.
+        if (existing.paymentConfirmedAt !== null) {
+          throw new Error(`이미 결제가 확인된 구매에는 결제를 새로 시작할 수 없습니다: ${existing.id}`);
+        }
+        existing.paymentKey = input.paymentKey;
+        existing.payChannel = input.payChannel;
+        existing.currency = input.currency;
+        existing.amount = input.amount;
+        existing.settleFailure = null;
+        existing.settleCheckedAt = null;
+        return copyRecord(existing);
+      }
+      const created: PurchaseRecord = {
+        id: crypto.randomUUID(),
+        product: input.product,
+        subjectId: input.subjectId,
+        amount: input.amount,
+        paymentKey: input.paymentKey,
+        paymentConfirmedAt: null,
+        openedAt: null,
+        refundedAt: null,
+        refundInquiryAt: null,
+        refundClaimedAt: null,
+        currency: input.currency,
+        payChannel: input.payChannel,
+        settleFailure: null,
+        settleCheckedAt: null,
+      };
+      records.set(created.id, created);
+      return copyRecord(created);
+    },
+    markSettled: async (purchaseId, paymentKey, paidAt) => {
+      throwIfPending("markSettled");
+      const stored = records.get(purchaseId);
+      const miss = explainSettleMiss(stored === undefined ? null : copyRecord(stored), paymentKey);
+      if (stored === undefined || miss !== null) {
+        // 없는 구매이면 explainSettleMiss 가 not_found 를 돌려주므로 miss 는 null 이 아니다.
+        return { result: "not_settled", reason: miss as NonNullable<typeof miss> };
+      }
+      stored.paymentConfirmedAt = new Date(paidAt.getTime());
+      stored.settleFailure = null;
+      return { result: "settled", paidAt: new Date(paidAt.getTime()) };
+    },
+    markSettleFailed: async (purchaseId, paymentKey, failure, checkedAt) => {
+      throwIfPending("markSettleFailed");
+      const stored = records.get(purchaseId);
+      const miss = explainSettleMiss(stored === undefined ? null : copyRecord(stored), paymentKey);
+      if (stored === undefined || miss !== null) {
+        return { result: "not_recorded", reason: miss as NonNullable<typeof miss> };
+      }
+      stored.settleFailure = failure;
+      stored.settleCheckedAt = new Date(checkedAt.getTime());
+      return { result: "recorded" };
+    },
+    all: () => [...records.values()].map(copyRecord),
     snapshot: read,
     failNext: (method, error = new Error("메모리 저장소에 지정해 둔 실패가 났습니다")) => {
       pendingErrors.set(method, error);

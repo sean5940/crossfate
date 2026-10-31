@@ -10,7 +10,146 @@
  */
 
 import { chromium } from "playwright";
-import { detectPaymentMode, formatSkipLine, paidStepPlan, skipResult, summarizeResults } from "./smoke-lib.mjs";
+import {
+  TEST_COUNTRY_HEADER,
+  buildControlTargets,
+  buildEuUkTargets,
+  buildInjectedPayingTarget,
+  checkEnFirstScreen,
+  compareRedirects,
+  countPayElements,
+  detectPaymentMode,
+  formatSkipLine,
+  paidStepPlan,
+  parseSmokeArgs,
+  skipResult,
+  summarizeResults,
+  tallyEuUkObservations,
+} from "./smoke-lib.mjs";
+
+// 영어판 모드(`--` 플래그가 있을 때만). 아래 기존 흐름은 이 분기를 지나쳐 그대로 돈다.
+// 이 분기가 모듈 위쪽에서 돌아, 아래 기존 흐름의 const(BASE·results 등)는 아직 만들어지기 전이라 쓰지 않는다.
+const GLOBAL_CONCURRENCY = 8;
+const GLOBAL_TIMEOUT_MS = 10_000;
+
+async function fetchGlobal(base, path, headers) {
+  try {
+    const res = await fetch(`${base}${path}`, {
+      headers,
+      redirect: "manual",
+      signal: AbortSignal.timeout(GLOBAL_TIMEOUT_MS),
+    });
+    return { status: res.status, location: res.headers.get("location"), html: await res.text() };
+  } catch {
+    return { status: null, location: null, html: "" };
+  }
+}
+
+async function mapLimited(items, limit, fn) {
+  const out = new Array(items.length);
+  let next = 0;
+  const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (next < items.length) {
+      const i = next;
+      next += 1;
+      out[i] = await fn(items[i]);
+    }
+  });
+  await Promise.all(workers);
+  return out;
+}
+
+/**
+ * --result-id·--match-id 를 뺐을 때 브라우저로 결과 하나와 궁합 하나를 만든다.
+ * 기존 흐름([4]~[6])의 최소 복제다. 쓰기 요청을 보내므로 검증 배포의 임시 DB 에서만 쓴다.
+ */
+async function createGlobalFixtures(base) {
+  let browser;
+  try {
+    browser = await chromium.launch({ channel: "chrome" });
+  } catch {
+    browser = await chromium.launch();
+  }
+  try {
+    // 스위치를 켠 빌드는 로케일 없는 주소를 Accept-Language 로 옮긴다. 아래 한국어 라벨을 누르려면 한국어로 연다.
+    const page = await browser.newPage({ locale: "ko-KR" });
+    await page.goto(`${base}/birth`, { waitUntil: "networkidle" });
+    await page.fill('input[name="nickname"]', "지민");
+    await page.fill('input[name="date"]', "19940315");
+    await page.fill('input[name="time"]', "0720");
+    await page.locator('label:has-text("여성")').click();
+    await page.getByRole("button", { name: /내 운세 보기|계산하는 중/ }).click();
+    await page.waitForURL("**/result/**", { timeout: 15000 });
+    const resultId = page.url().split("?")[0].split("#")[0].split("/").pop();
+    await page.getByRole("link", { name: "궁합 보러 가기" }).click();
+    await page.waitForURL("**/invite/**", { timeout: 10000 });
+    await page.fill('input[name="nickname"]', "현우");
+    await page.fill('input[name="date"]', "19910823");
+    await page.fill('input[name="time"]', "1905");
+    await page.getByRole("button", { name: /궁합 보기|계산하는 중/ }).click();
+    await page.waitForURL("**/match/**", { timeout: 15000 });
+    const matchId = page.url().split("?")[0].split("#")[0].split("/").pop();
+    return { resultId, matchId };
+  } finally {
+    await browser.close();
+  }
+}
+
+async function runGlobalMode(args) {
+  const base = args.base.replace(/\/$/, "");
+  const report = (ok, name, detail = "") => {
+    console.log(`  ${ok ? "통과" : "실패"}  ${name}${detail ? ` — ${detail}` : ""}`);
+    return ok ? 0 : 1;
+  };
+
+  if (args.mode === "locale-redirect") {
+    const ask = (lang) => fetchGlobal(base, args.path, { "accept-language": lang });
+    const a = await ask("ko-KR");
+    const b = await ask("en-US");
+    const verdict = compareRedirects(a, b);
+    return report(verdict.ok, `${args.path} 이동이 Accept-Language 마다 다르다`, verdict.ok ? `${a.location} / ${b.location}` : verdict.reason);
+  }
+
+  if (args.mode === "en-first-screen") {
+    const res = await fetchGlobal(base, "/en", { "accept-language": "en-US" });
+    const verdict = checkEnFirstScreen(res);
+    return report(verdict.ok, "/en 첫 화면이 200 이고 html lang=\"en\" 이다", verdict.ok ? "" : verdict.reason);
+  }
+
+  // --eu-uk: 브라우저 없이 서버가 그린 HTML 만 읽는다.
+  const ids =
+    args.resultId && args.matchId ? { resultId: args.resultId, matchId: args.matchId } : await createGlobalFixtures(base);
+  const targets = [
+    ...buildEuUkTargets(ids),
+    ...buildControlTargets(ids),
+    ...(args.injectPayingPage ? [buildInjectedPayingTarget(ids)] : []),
+  ];
+  const observations = await mapLimited(targets, GLOBAL_CONCURRENCY, async (t) => {
+    const res = await fetchGlobal(base, t.path, { [TEST_COUNTRY_HEADER]: t.country, "accept-language": t.locale });
+    return { ...t, status: res.status, payElements: countPayElements(res.html) };
+  });
+  const tally = tallyEuUkObservations(observations);
+  for (const o of observations) {
+    if (o.kind === "eu_uk" && (o.status !== 200 || o.payElements > 0)) {
+      report(false, `${o.country} ${o.locale} ${o.page}`, `상태 ${o.status} 결제 요소 ${o.payElements}`);
+    }
+    if (o.kind === "control" && (o.status !== 200 || o.payElements < 1)) {
+      report(false, `대조 ${o.country} ${o.locale} ${o.page}`, `상태 ${o.status} 결제 요소 ${o.payElements}`);
+    }
+  }
+  // 끝 두 줄은 이 값 둘이어야 하므로 다른 글을 뒤에 붙이지 않는다.
+  for (const line of tally.tail) console.log(line);
+  return tally.exitCode;
+}
+
+const globalArgs = parseSmokeArgs(process.argv);
+if (globalArgs.error) {
+  console.error(globalArgs.error);
+  process.exit(2);
+}
+if (globalArgs.mode !== "legacy") {
+  process.exit(await runGlobalMode(globalArgs));
+}
 
 const BASE = process.argv[2] ?? "http://localhost:4310";
 

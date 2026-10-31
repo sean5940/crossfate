@@ -7,6 +7,7 @@
  * 그러면 구매자가 열 수 없고 운영자가 구매 id 로 기록을 고친다.
  */
 
+import { formatMajorAmount, type Currency } from "@/server/payment/channel";
 import type { PurchaseStore } from "@/server/purchases/purchase-store";
 import { formatKst, IsoOffsetError, parseIsoWithOffset } from "@/server/time";
 import type { Clock } from "@/server/time";
@@ -16,7 +17,8 @@ import type { RefundDecision } from "./decide-refund";
 import type { PaymentCanceller } from "./payment-canceller";
 
 export type RefundRunResult =
-  | { outcome: "refunded"; purchaseId: string; ranAt: Date; amount: number; refundedAt: Date; inquiryAt: Date }
+  // currency 는 스텁 단계라 선택 칸이다(ADR-0013 6절은 필수). 환불 구현 task 가 필수로 조인다.
+  | { outcome: "refunded"; purchaseId: string; ranAt: Date; amount: number; currency?: Currency; refundedAt: Date; inquiryAt: Date }
   | { outcome: "rejected"; purchaseId: string; ranAt: Date; decision: Extract<RefundDecision, { kind: "reject" }> }
   | {
       outcome: "error";
@@ -84,7 +86,7 @@ export async function runRefund(args: { purchaseId: string; inquiryAt: Date }, d
 
   let cancelled: Awaited<ReturnType<PaymentCanceller["cancel"]>>;
   try {
-    cancelled = await canceller.cancel({ paymentKey: purchase.paymentKey, amount: decision.amount, reason: CANCEL_REASON });
+    cancelled = await canceller.cancel({ paymentKey: purchase.paymentKey, amount: decision.amount, currency: purchase.currency, reason: CANCEL_REASON });
   } catch (error) {
     cancelled = { ok: false, message: describeFailure(error) };
   }
@@ -113,7 +115,7 @@ export async function runRefund(args: { purchaseId: string; inquiryAt: Date }, d
       `구매 ${purchaseId}: 취소 요청 성공, 기록 실패 (${describeFailure(error)}). 처리 중 표시는 남겼다. 운영자가 구매 id 로 환불 시각과 문의 접수 시각을 직접 기록한다`,
     );
   }
-  return { outcome: "refunded", purchaseId, ranAt, amount: decision.amount, refundedAt, inquiryAt };
+  return { outcome: "refunded", purchaseId, ranAt, amount: decision.amount, currency: purchase.currency, refundedAt, inquiryAt };
 }
 
 // 오류 메시지의 첫 줄만 쓴다. 출력의 사람이 읽는 줄이 한 줄로 유지돼야 한다.
@@ -136,6 +138,12 @@ export function parseInquiryAt(raw: string): Date {
   }
 }
 
+/** 환불 줄에 쓰는 금액 표기다. KRW 는 `1000원`, USD 는 `US$1.99` 이다. */
+export function formatRefundAmount(amount: number, currency: Currency): string {
+  const major = formatMajorAmount(currency, amount);
+  return currency === "KRW" ? `${major}원` : `US$${major}`;
+}
+
 /**
  * 사람이 읽는 줄 뒤에 같은 내용의 JSON 한 줄을 붙여 돌려준다. 시각은 모두 `formatKst` 문자열이다.
  * 사람이 읽는 줄에 쓴 시각은 JSON 에도 같은 값으로 든다. 어떤 결과든 첫 줄은 `실행 시각: …` 이다.
@@ -148,10 +156,10 @@ export function formatRefundOutcome(result: RefundRunResult): string[] {
       const inquiryAt = formatKst(result.inquiryAt);
       return [
         `실행 시각: ${ranAt}`,
-        `환불: 전액 ${result.amount}원 취소 요청함`,
+        `환불: 전액 ${formatRefundAmount(result.amount, result.currency ?? "KRW")} 취소 요청함`,
         `환불 시각: ${refundedAt}`,
         `문의 접수 시각: ${inquiryAt}`,
-        JSON.stringify({ outcome: result.outcome, purchaseId: result.purchaseId, ranAt, amount: result.amount, refundedAt, inquiryAt }),
+        JSON.stringify({ outcome: result.outcome, purchaseId: result.purchaseId, ranAt, amount: result.amount, currency: result.currency, refundedAt, inquiryAt }),
       ];
     }
     case "rejected": {
