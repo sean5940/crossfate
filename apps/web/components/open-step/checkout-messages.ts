@@ -43,6 +43,15 @@ export const OPEN_STEP_CHECKOUT_MESSAGES_EN: OpenStepCheckoutMessages = {
   payButton: "Pay now",
 };
 
+/**
+ * 영어 계약 내용(영수증)의 "제공 방법" 칸이다. 새 문구를 쓰지 않고 이미 있는 영어 문구를 그대로 쓴다.
+ * 칸 이름은 en 사전의 영수증 칸 이름(`receipt.delivery`)이고 값은 결제 화면의 영어 제공 방법 문장이다.
+ */
+export const OPEN_STEP_CONTRACT_MESSAGES_EN: OpenStepContractMessages = {
+  deliveryMethodLabel: "How it's delivered",
+  deliveryMethod: OPEN_STEP_CHECKOUT_MESSAGES_EN.deliveryMethod,
+};
+
 export interface CheckoutSectionHeadings {
   deliveryHeading: string;
   withdrawalHeading: string;
@@ -67,6 +76,7 @@ export function getOpenStepCheckoutMessages(locale: string): OpenStepCheckoutMes
 
 /** 사전에 없는 로캘은 한국어 문구를 돌려준다. */
 export function getOpenStepContractMessages(locale: string): OpenStepContractMessages {
+  if (locale === "en") return OPEN_STEP_CONTRACT_MESSAGES_EN;
   const entry = Object.hasOwn(DICTIONARY, locale) ? DICTIONARY[locale] : undefined;
   return entry?.openStepContract ?? OPEN_STEP_CONTRACT_MESSAGES_KO;
 }

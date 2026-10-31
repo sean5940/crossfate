@@ -20,8 +20,7 @@ import { resolveSaleOffer, saleContextFor } from "@/server/global-launch/sale-of
 import { isEnabledLocale } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import type { Purchase } from "@/lib/db";
-import { BUSINESS } from "@/lib/legal";
-import { receiptFields } from "@/lib/receipt";
+import { receiptBusiness, receiptFields } from "@/lib/receipt";
 import type { PremiumProduct } from "@/server/purchases/purchase-store";
 
 /** 결제 화면을 어느 상태로 그릴지 고른다. `CheckoutForm` 의 시험용 `initialPhase` 와 값이 같다. */
@@ -47,6 +46,8 @@ export interface ContractScreenInput {
   product: PremiumProduct;
   subjectId: string;
   locale: string;
+  /** 구매 기록의 통화와 금액(최소 단위)이다. 비우면 국내 원화 결제(상품 가격표 값)다. */
+  payment?: { currency: "KRW" | "USD"; amount: number };
 }
 
 // 켜지 않은 언어는 실제 라우트가 404 로 보내는 언어라서 그리지 않고 던진다. `withI18nProvider` 와 같은 기준이다.
@@ -108,12 +109,13 @@ export async function contractScreenElement(input: ContractScreenInput): Promise
     transactionId: "tx-test-contract",
     paidAt: PAID_AT,
     settled: true,
-    amount: product.price,
+    amount: input.payment?.amount ?? product.price,
+    currency: input.payment?.currency ?? "KRW",
     paymentId: "pay-test-contract",
     refundedAt: null,
     consentedAt: PAID_AT,
   };
-  const fields = receiptFields(purchase, product, BUSINESS, locale);
+  const fields = receiptFields(purchase, product, receiptBusiness(locale), locale);
   if (fields === null) throw new Error("계약 내용 줄을 만들지 못했습니다. 구매 기록 고정값을 확인하세요.");
   return withI18nProvider(locale, <PurchaseReceipt fields={fields} t={getMessages(locale).ui.receipt} />);
 }

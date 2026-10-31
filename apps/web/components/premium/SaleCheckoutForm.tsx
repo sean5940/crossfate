@@ -16,7 +16,7 @@ import { checkoutStartOutcomeOf, type CheckoutStartOutcome } from "../global-lau
 import { getPaymentWindowOpener, type PaymentWindowOpener } from "../global-launch/payment-window";
 import { getSaleMessages } from "../global-launch/sale-messages";
 import { uxKeyGL } from "../global-launch/ux-key";
-import { saleLegalHref, toAppLocale, withDomesticDefaults, type PayFlowDeps } from "./sale-checkout";
+import { saleLegalHref, toAppLocale, withDomesticDefaults, withOverseasCustomer, type PayFlowDeps } from "./sale-checkout";
 import { useSaleBuyerFields } from "./useSaleBuyerFields";
 
 export interface SaleCheckoutFormProps {
@@ -33,7 +33,8 @@ export interface SaleCheckoutFormProps {
 /**
  * 판매 제안이 있는 결제 구획이다. 가격 줄에 Key 를 달고 열어보기 다섯 요소를 `CheckoutPayFlow` 로 그린다.
  * 서버 액션 폼 제출 대신 누름마다 결제 시작 → 결제창 → 결제 확인을 클라이언트에서 잇는다.
- * 구매자 정보 칸은 국내 채널에만 그린다(해외 채널은 한국 휴대폰 형식을 요구하지 않는다).
+ * 구매자 정보 칸은 국내 채널이면 이름·휴대폰·이메일, 해외 채널(엑심베이)이면 이름·이메일이다.
+ * 엑심베이는 성명·이메일이 필수이고 전화번호는 선택이라 한국 휴대폰 꼴만 받는 전화 칸을 두지 않는다.
  */
 export function SaleCheckoutForm({
   product,
@@ -53,7 +54,8 @@ export function SaleCheckoutForm({
   const [confirming, setConfirming] = useState(false);
   const [confirmError, setConfirmError] = useState<string | null>(null);
 
-  const buyer = useSaleBuyerFields(live && sale.channel === "domestic", payerName);
+  // 국내 판매는 이름·휴대폰·이메일, 해외 판매(엑심베이)는 이름·이메일만 받는다. 개발용 결제(live 거짓)는 칸이 없다.
+  const buyer = useSaleBuyerFields(live ? (sale.channel === "domestic" ? "domestic" : "overseas") : "off", payerName);
   const confirmErrorRef = useRef<HTMLParagraphElement>(null);
 
   // 결제 확인 실패 안내가 화면 밖이면 보이는 곳으로 옮긴다.
@@ -89,7 +91,7 @@ export function SaleCheckoutForm({
   const opener: PaymentWindowOpener =
     sale.channel === "domestic"
       ? withDomesticDefaults(baseOpener, { locale, productId: product.id, targetId, customer: buyer.customer })
-      : baseOpener;
+      : withOverseasCustomer(baseOpener, buyer.customer);
 
   // 구매자 정보가 틀렸으면 결제를 시작하지 않는다.
   function beforeStart(): boolean {

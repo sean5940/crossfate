@@ -25,7 +25,19 @@ interface DomesticOpenerInput {
   productId: string;
   targetId: string;
   /** 구매자 정보 칸을 그리는 화면만 넘긴다. */
-  customer?: { fullName: string; phoneNumber: string; email: string };
+  customer?: { fullName: string; phoneNumber?: string; email: string };
+}
+
+/**
+ * 해외 판매(엑심베이) 결제창 요청에 구매자 이름·이메일을 싣는다. 엑심베이는 둘이 없으면 결제창을 열지 않는다.
+ * 서버가 만든 결제창 값에는 구매자 칸이 없고 브라우저만 이 값을 안다. 구매자 칸을 그리지 않는 화면은 `customer` 를 넘기지 않는다.
+ */
+export function withOverseasCustomer(
+  baseOpener: PaymentWindowOpener,
+  customer: { fullName: string; email: string } | undefined,
+): PaymentWindowOpener {
+  if (!customer) return baseOpener;
+  return { open: (params) => baseOpener.open({ ...params, customer: { fullName: customer.fullName, email: customer.email } }) };
 }
 
 /** 국내 채널 결제창 요청에 이 에픽 전 결제창 값을 채운다. 서버가 칸을 채워 보냈으면 그 값이 그대로 간다. */

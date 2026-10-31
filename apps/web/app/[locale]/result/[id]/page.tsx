@@ -38,7 +38,7 @@ import { offerCheckoutHref } from "@/components/global-launch/offer-href";
 import { getSaleMessages } from "@/components/global-launch/sale-messages";
 import { uxKeyGL } from "@/components/global-launch/ux-key";
 import { getSaleContext } from "@/server/global-launch/access-country-source";
-import { resolveSaleOffer } from "@/server/global-launch/sale-offer";
+import { resolveSaleOffer, withOfferPrice } from "@/server/global-launch/sale-offer";
 import { ReportArea } from "@/components/open-step/ReportArea";
 import { Paywall } from "@/components/Paywall";
 import { BirthPlaceRow } from "@/components/place/BirthPlaceRow";
@@ -56,9 +56,8 @@ import { localePath, type AppLocale } from "@/i18n/config";
 import { pageContext } from "@/i18n/server";
 import { defaultPayerName } from "@/lib/checkoutCustomer";
 import { genderPickView } from "@/lib/genderPick";
-import { BUSINESS } from "@/lib/legal";
 import { findUnlockedPurchase, paymentAdapter } from "@/lib/purchase";
-import { receiptForOwner } from "@/lib/receipt";
+import { receiptBusiness, receiptForOwner } from "@/lib/receipt";
 import { isOwner } from "@/lib/ownership";
 import { getReading } from "@/lib/store";
 import { hasTypeArt } from "@/lib/typeArt";
@@ -157,6 +156,8 @@ export default async function ResultPage({ params, searchParams }: Params) {
   // 요청마다 접속 나라로 판매 제안을 정한다. 판매 불가(EU·영국)면 결제 구획을 그리지 않고 안내만 낸다.
   const saleContext = await getSaleContext(reportLocale);
   const offer = resolveSaleOffer(saleContext, "luck-deep");
+  // 궁합 안내 줄의 가격도 같은 접속 나라의 궁합 판매 제안으로 적는다. USD 로 팔 때만 바뀐다.
+  const matchCtaNote = withOfferPrice(t.matchCtaNote, resolveSaleOffer(saleContext, "match-deep"), reportLocale);
   // 영어 판매는 해외 판매 스위치가 켜졌을 때만 연다. 켜졌으면 영어에서도 결제 구획(#paywall)을 그린다.
   const omitPaidOffer = shouldOmitPaidOffer(locale, purchase !== null, saleContext.globalLaunch);
   const offerUnavailable = offer.kind === "unavailable";
@@ -166,7 +167,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
     owner,
     purchase,
     products(locale)["luck-deep"],
-    BUSINESS,
+    receiptBusiness(locale),
     locale,
   );
   // 결제 구획을 그릴지, 결과를 만든 브라우저에 성별부터 받을지 정한다.
@@ -415,7 +416,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
           {t.matchCta}
         </Link>
         <p className="mt-3 text-center text-xs text-[var(--color-muted)]">
-          {t.matchCtaNote}
+          {matchCtaNote}
         </p>
       </div>
 

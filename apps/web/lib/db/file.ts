@@ -43,6 +43,8 @@ async function load(): Promise<Database> {
         purchases[key] = {
           ...p,
           amount: p.amount ?? null,
+          // 엑심베이 구매 저장소(`server/purchases/file-purchase-store.ts`)가 같은 객체에 통화를 쓴다.
+          currency: p.currency === "USD" ? "USD" : "KRW",
           paymentId: p.paymentId ?? null,
           refundedAt: p.refundedAt ?? null,
           consentedAt: p.consentedAt ?? null,
@@ -166,6 +168,8 @@ export function fileStore(): Store {
           paidAt: new Date().toISOString(),
           settled,
           amount: payment?.amount ?? null,
+          // D1 의 갱신·삽입처럼 통화 칸은 건드리지 않는다. 새 행이면 칸 기본값인 원화다.
+          currency: existing?.currency === "USD" ? "USD" : "KRW",
           paymentId,
           refundedAt: null,
           consentedAt: payment?.consentedAt ?? null,

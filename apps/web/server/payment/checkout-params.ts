@@ -21,7 +21,8 @@ export interface PortOneCheckoutParams {
   payMethod?: "CARD";
   /** 국내는 `encodeCustomData` 값이고 엑심베이는 빈 문자열이다. 결제 폼이 빈 문자열을 "없음" 으로 읽는다. */
   customData: string;
-  customer?: { fullName: string; phoneNumber: string; email: string };
+  /** 브라우저가 구매자 칸 값으로 채운다. 해외 판매(엑심베이)는 전화번호 없이 이름·이메일만 싣는다. */
+  customer?: { fullName: string; phoneNumber?: string; email: string };
 }
 
 /**
