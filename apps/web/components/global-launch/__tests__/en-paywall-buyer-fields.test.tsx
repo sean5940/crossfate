@@ -191,3 +191,31 @@ describe("KR 접속 한국어 결과의 국내 판매(KG이니시스) 결제 폼
     expect(request.customer).toEqual({ fullName: "지민", phoneNumber: "01012345678", email: "jimin@example.com" });
   });
 });
+
+describe("화면 가격과 서버 판정이 어긋날 때", () => {
+  it("결제 시작 요청에 손님이 본 통화를 싣는다", async () => {
+    const { fill, pay } = await mountResult({ locale: "en", country: "US", channel: "eximbay" });
+
+    fill("#payer-name", "Jane Doe");
+    fill("#payer-email", "jane@example.com");
+    pay();
+
+    await waitFor(() => expect(unlockReport).toHaveBeenCalledTimes(1));
+    const formData = unlockReport.mock.calls[0]?.[1] as FormData;
+    expect(formData.get("offerCurrency")).toBe("USD");
+  });
+
+  it("서버가 offer_changed 로 거절하면 결제창을 열지 않고 화면을 다시 불러 새 가격을 보인다", async () => {
+    const reload = vi.fn();
+    vi.stubGlobal("location", { ...window.location, reload, hash: "" });
+    const { fill, pay } = await mountResult({ locale: "en", country: "US", channel: "eximbay" });
+    unlockReport.mockResolvedValue({ error: "failed", rejectCode: "offer_changed" });
+
+    fill("#payer-name", "Jane Doe");
+    fill("#payer-email", "jane@example.com");
+    pay();
+
+    await waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
+    expect(requestPayment).not.toHaveBeenCalled();
+  });
+});

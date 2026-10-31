@@ -17,8 +17,7 @@ import { isUnlocked, paymentAdapter, type PaymentCheckout } from "@/lib/purchase
 import { deleteReading, getMatch, getReading, saveReading } from "@/lib/store";
 import { unlockCore } from "@/lib/unlock";
 import { isPeriodProduct, periodConfirmRedirect } from "@/server/fortune-calendar/products";
-import type { StartCheckoutRejectCode } from "@/server/global-launch/start-checkout";
-import { decideUnlockCheckout } from "@/server/global-launch/unlock-checkout";
+import { decideUnlockCheckout, type UnlockCheckoutRejectCode } from "@/server/global-launch/unlock-checkout";
 import type { PortOneCheckoutParams } from "@/server/payment/checkout-params";
 import { onResultDeleted } from "@/server/groups/on-result-deleted";
 import { paidCheckoutRejection } from "@/server/paid-sale/paid-sale-gate";
@@ -31,7 +30,7 @@ export interface FormState {
   /** 있으면 브라우저가 이 값으로 결제창을 연다. */
   checkout?: PaymentCheckout | PortOneCheckoutParams;
   /** 결제 시작이 거절된 이유 코드. 없으면 기존 { error } 그대로다. */
-  rejectCode?: StartCheckoutRejectCode;
+  rejectCode?: UnlockCheckoutRejectCode;
   /** 있으면 브라우저가 이 주소로 옮겨 간다. 기간 상품 결제 확인이 산 기간의 상세 자리를 싣는다. */
   redirectTo?: string;
 }
@@ -107,6 +106,12 @@ export async function deleteMyReading(
   redirect(localePath(locale, "/deleted"));
 }
 
+/** 판매 제안 결제 폼이 실어 보낸, 손님이 본 가격의 통화. 모르는 값은 없는 것으로 읽는다. */
+function readShownCurrency(formData: FormData): "KRW" | "USD" | undefined {
+  const value = formData.get("offerCurrency");
+  return value === "KRW" || value === "USD" ? value : undefined;
+}
+
 /** 유료 리포트를 연다. 판정은 `lib/unlock.ts` 의 `unlockCore` 가 하고 여기서는 폼 읽기·오류 문구·화면 갱신만 맡는다. */
 export async function unlockReport(
   _prev: FormState,
@@ -159,7 +164,7 @@ export async function unlockReport(
     // 접속 나라 읽기 모듈은 server-only 라 결제 폼 시험이 이 파일을 불러도 깨지지 않게 갈래 안에서 불러온다.
     const { getSaleContext } = await import("@/server/global-launch/access-country-source");
     const decision = await decideUnlockCheckout(
-      { checkout: result.checkout, product: product.id, subjectId: targetId, locale },
+      { checkout: result.checkout, product: product.id, subjectId: targetId, locale, shownCurrency: readShownCurrency(formData) },
       await getSaleContext(locale),
     );
     if (decision.kind === "ready") return { checkout: decision.checkout };

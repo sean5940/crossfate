@@ -95,6 +95,62 @@ describe("decideUnlockCheckout", () => {
     expect(decision).toEqual({ kind: "rejected", code: "channel_unavailable" });
   });
 
+  it("화면이 US$ 를 보였는데 서버가 국내 판매로 정하면 offer_changed 로 거절하고 결제창 값을 내지 않는다", async () => {
+    const { createPending, deps } = startDeps();
+
+    const decision = await decideUnlockCheckout(
+      { ...INPUT, locale: "en", shownCurrency: "USD" },
+      saleContextFor({ country: "KR", locale: "en", globalLaunch: true }),
+      deps,
+    );
+
+    expect(decision).toEqual({ kind: "rejected", code: "offer_changed" });
+    expect(createPending).toHaveBeenCalledTimes(0);
+  });
+
+  it("화면이 원화를 보였는데 서버가 해외 판매로 정하면 구매 기록을 만들기 전에 offer_changed 로 거절한다", async () => {
+    const { store, deps } = startDeps();
+
+    const decision = await decideUnlockCheckout(
+      { ...INPUT, locale: "en", shownCurrency: "KRW" },
+      saleContextFor({ country: "US", locale: "en", globalLaunch: true }),
+      deps,
+    );
+
+    expect(decision).toEqual({ kind: "rejected", code: "offer_changed" });
+    expect(store.all()).toHaveLength(0);
+  });
+
+  it("본 통화와 서버 판정이 같으면 그대로 진행한다", async () => {
+    const { deps } = startDeps();
+
+    const domestic = await decideUnlockCheckout(
+      { ...INPUT, shownCurrency: "KRW" },
+      saleContextFor({ country: "KR", locale: "ko", globalLaunch: true }),
+      deps,
+    );
+    const overseas = await decideUnlockCheckout(
+      { ...INPUT, locale: "en", shownCurrency: "USD" },
+      saleContextFor({ country: "US", locale: "en", globalLaunch: true }),
+      deps,
+    );
+
+    expect(domestic).toMatchObject({ kind: "ready", checkout: { currency: "KRW" } });
+    expect(overseas).toMatchObject({ kind: "ready", checkout: { currency: "USD" } });
+  });
+
+  it("판매 불가 접속은 본 통화와 상관없이 sale_unavailable 이다", async () => {
+    const { deps } = startDeps();
+
+    const decision = await decideUnlockCheckout(
+      { ...INPUT, locale: "en", shownCurrency: "USD" },
+      saleContextFor({ country: "DE", locale: "en", globalLaunch: true }),
+      deps,
+    );
+
+    expect(decision).toEqual({ kind: "rejected", code: "sale_unavailable" });
+  });
+
   it("스위치가 꺼지면 EU 접속도 국내 결제창 값을 그대로 쓴다", async () => {
     const { createPending, deps } = startDeps();
 

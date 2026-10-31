@@ -10,21 +10,36 @@ import type { ProductId } from "@crossfate/narrate";
 
 import type { AppLocale } from "@/i18n/config";
 import type { PaymentCheckout } from "@/lib/purchase";
+import type { Currency } from "@/server/payment/channel";
 import type { PortOneCheckoutParams } from "@/server/payment/checkout-params";
 
 import { resolveSaleOffer, type SaleContext } from "./sale-offer";
 import { startCheckout, type StartCheckoutDeps, type StartCheckoutRejectCode } from "./start-checkout";
 
+/** `offer_changed` 는 화면이 보여 준 통화와 서버가 지금 정한 통화가 다르다는 뜻이다. 브라우저는 화면을 다시 불러 새 가격을 보인다. */
+export type UnlockCheckoutRejectCode = StartCheckoutRejectCode | "offer_changed";
+
 export type UnlockCheckoutDecision =
   | { kind: "ready"; checkout: PaymentCheckout | PortOneCheckoutParams }
-  | { kind: "rejected"; code: StartCheckoutRejectCode };
+  | { kind: "rejected"; code: UnlockCheckoutRejectCode };
 
 export async function decideUnlockCheckout(
-  input: { checkout: PaymentCheckout; product: ProductId; subjectId: string; locale: AppLocale },
+  input: {
+    checkout: PaymentCheckout;
+    product: ProductId;
+    subjectId: string;
+    locale: AppLocale;
+    /** 손님이 본 가격의 통화. 판매 제안 화면만 넘긴다. 없으면 맞춰 보지 않는다. */
+    shownCurrency?: Currency;
+  },
   ctx: SaleContext,
   startDeps?: StartCheckoutDeps,
 ): Promise<UnlockCheckoutDecision> {
   const offer = resolveSaleOffer(ctx, input.product);
+  // 손님이 본 가격과 다른 통화로 결제창을 열지 않는다. 구매 기록을 만들기 전에 거절한다.
+  if (offer.kind === "sell" && input.shownCurrency && offer.currency !== input.shownCurrency) {
+    return { kind: "rejected", code: "offer_changed" };
+  }
   if (offer.kind === "sell" && offer.channel === "domestic") {
     return {
       kind: "ready",

@@ -70,8 +70,14 @@ export function SaleCheckoutForm({
     formData.set("productId", product.id);
     formData.set("targetId", targetId);
     formData.set("consent", "on");
-    // 서버가 접속 나라로 다시 판정하므로 화면을 그릴 때의 판매 제안과 달라도 서버 결과가 이긴다.
+    // 서버가 접속 나라로 다시 판정한다. 손님이 본 통화를 함께 보내 서버 판정과 다르면 결제창을 열지 않는다.
+    formData.set("offerCurrency", sale.currency);
     const state = await action({}, formData);
+    // 본 가격과 서버가 정한 가격이 다르면 화면을 다시 불러 새 가격을 보인다. 결제는 손님이 다시 누를 때 시작한다.
+    if (state.rejectCode === "offer_changed") {
+      window.location.reload();
+      return new Promise<CheckoutStartOutcome>(() => {});
+    }
     // 개발용 어댑터는 결제창 없이 구매를 기록하고 화면 갱신(revalidatePath)만 남긴다. 실패가 아니므로
     // 갱신된 화면이 이 구획을 갈아 끼울 때까지 진행 중 상태를 풀지 않는다.
     if (!state.checkout && !state.error) return new Promise<CheckoutStartOutcome>(() => {});
