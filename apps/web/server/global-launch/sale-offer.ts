@@ -73,6 +73,16 @@ export function formatPriceLine(offer: Extract<SaleOffer, { kind: "sell" }>, loc
 }
 
 /**
+ * 사전 문장에 박힌 국내 원화 가격(en "₩1,000")을 판매 제안 가격으로 바꾼다. 결과 화면 궁합 안내 줄이 쓴다.
+ * 사전은 아홉 언어가 같은 자리 표시를 지켜야 해서(`scripts/i18n/check-locale`) 가격 자리를 따로 두지 않았다.
+ * USD 로 팔 때만 바꾸고 국내 판매·판매 불가(EU·영국)·스위치 끔은 문장을 그대로 돌려준다.
+ */
+export function withOfferPrice(text: string, offer: SaleOffer, locale: AppLocale): string {
+  if (offer.kind !== "sell" || offer.currency !== "USD") return text;
+  return text.replace(formatPrice("KRW", domesticPriceKrw(offer.product), locale), formatPrice("USD", offer.amount, locale));
+}
+
+/**
  * 최소 단위 정수 금액 하나를 화면 표기로 옮긴다. 판매 제안 가격 줄과 계약 내용(영수증) 금액이 함께 쓴다.
  * USD 는 언어와 상관없이 "US$1.99" 다. KRW 는 한국어면 "1,000원" 이고 그 밖의 언어면 "₩1,000" 이다.
  */
