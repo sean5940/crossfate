@@ -67,7 +67,13 @@ describe("공통 영어 약관 데이터 GLOBAL.en.json", () => {
     expect(bodyOf("terms")).not.toMatch(/governed by|laws of the Republic of Korea/i);
   });
 
-  it("결제대행사 이름을 적지 않는다", () => {
-    expect(allStrings(globalEn).join("\n")).not.toMatch(/portone|inicis|eximbay/i);
+  // 영어 화면에서도 한국 접속자에게 국내 결제가 일어나므로 처리방침 수탁자 칸에 국내 결제 수탁자를 적는다.
+  // 약관 본문은 해외 결제 개정 판이 이름을 넣으므로 여기서는 처리방침만 이름을 허용한다.
+  it("결제대행사 이름은 처리방침 수탁자 칸에만 있고 엑심베이는 없다", () => {
+    const others = docs.filter((doc) => doc.slug !== "privacy");
+    expect(allStrings(others).join("\n")).not.toMatch(/portone|inicis|eximbay/i);
+    const privacyText = allStrings(docs.find((doc) => doc.slug === "privacy")).join("\n");
+    expect(privacyText).toMatch(/PortOne and KG Inicis/);
+    expect(privacyText).not.toMatch(/eximbay/i);
   });
 });

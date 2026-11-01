@@ -72,21 +72,21 @@
       "upcomingLabel": "Preview the upcoming version",
       "upcomingTitle": "Version that applies from {date}",
       "notice": {
-        "message": "This Privacy Policy changes on {date}. We are naming the payment companies we use as processors, PortOne and KG Inicis. Nothing about the information we collect changes. The reason is that the policy should say who receives the information you enter in the payment window.",
+        "message": "This Privacy Policy changes on {date}. We are adding that PortOne and KG Inicis also process payments made from outside Korea. Nothing about the information we collect changes.",
         "linkLabel": "See the new policy"
       },
       "replace": [
         {
-          "from": "We have our payment provider provide the payment window and process payments. The payer name, phone number and email address you enter in the payment window go to the provider and are not stored on our servers.",
+          "from": "We have PortOne and KG Inicis provide the payment window and process payments. The payer name, phone number and email address you enter in the payment window go to PortOne and KG Inicis and are not stored on our servers.",
           "to": [
             "We have PortOne and KG Inicis provide the payment window and process payments, including payments made from outside Korea. The payer name, phone number and email address you enter in the payment window go to PortOne and KG Inicis and are not stored on our servers."
           ]
         },
         {
-          "from": "This policy applies from November 6, 2026.",
+          "from": "This policy applies from November 1, 2026.",
           "to": [
             "This policy applies from {effectiveDate}.",
-            "Changes on {effectiveDate}: under \"Processors\", we now name PortOne and KG Inicis, which provide the payment window and process payments, including payments made from outside Korea. The reason is that the policy should say who receives the information you enter in the payment window. Everything else is the same."
+            "Changes on {effectiveDate}: under \"Processors\", we now say that PortOne and KG Inicis also process payments made from outside Korea. Everything else is the same."
           ]
         }
       ]

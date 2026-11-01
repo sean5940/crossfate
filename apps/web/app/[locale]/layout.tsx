@@ -5,7 +5,7 @@ import { I18nProvider } from "@/i18n/client";
 import { LOCALE_SETTINGS, enabledLocales, localePath } from "@/i18n/config";
 import { pickClientMessages } from "@/i18n/messages";
 import { pageContext } from "@/i18n/server";
-import { BUSINESS, CONTACT_EMAIL, businessFooterFields, businessReady, ftcBusinessLookupUrl, ftcLookupReady } from "@/lib/legal";
+import { BUSINESS, BUSINESS_EN, CONTACT_EMAIL, businessFooterFields, businessReady, ftcBusinessLookupUrl, ftcLookupReady } from "@/lib/legal";
 import { beaconLoaderScript } from "@/lib/webAnalytics";
 
 import "../globals.css";
@@ -52,6 +52,8 @@ export default async function RootLayout({
   const { locale, ui } = await pageContext(params);
   const setting = LOCALE_SETTINGS[locale];
   const href = (path: string) => localePath(locale, path);
+  // 전자상거래법 사업자 표시. 영어 화면에서도 한국 접속자에게 판매가 일어나므로 영문 값으로 같은 자리에 보인다.
+  const footerBusiness = locale === "ko" ? BUSINESS : BUSINESS_EN;
 
   return (
     <html lang={setting.lang} dir={setting.dir}>
@@ -101,9 +103,9 @@ export default async function RootLayout({
               {CONTACT_EMAIL}
             </a>
           </p>
-          {locale === "ko" && businessReady() && (
+          {businessReady(footerBusiness) && (
             <p className="mt-2 text-center text-[11px] leading-relaxed text-[var(--color-muted)]">
-              {businessFooterFields()
+              {businessFooterFields(footerBusiness)
                 .filter((field) => field.key !== "email")
                 .map((field) => `${ui.legalPage[field.key as keyof typeof ui.legalPage]} ${field.value}`)
                 .join(" · ")}

@@ -133,7 +133,7 @@ describe("결제대행사 개정 판의 모양", () => {
   it.each([
     ["ko", "terms", "2026년 10월 23일부터 적용한 약관", "2026-10-23"],
     ["en", "terms", "Version applied from October 23, 2026", "2026-10-23"],
-    ["en", "privacy", "Version applied from November 6, 2026", "2026-11-06"],
+    ["en", "privacy", "Version applied from November 1, 2026", "2026-11-01"],
   ] as const)("%s %s 는 새 판이 맨 위에 오고 바탕 판은 본문 그대로 이전 판 맨 앞으로 간다", (locale, slug, title, base) => {
     const before = doc(locale, slug, null);
     const after = doc(locale, slug);
