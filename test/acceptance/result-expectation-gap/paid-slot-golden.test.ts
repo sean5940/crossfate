@@ -1,0 +1,132 @@
+// @vitest-environment node
+/**
+ * 유료 안내 자리 안 표시가 화면을 바꾸기 전 렌더와 같은지 골든 여섯 파일로 견준다(TC-008).
+ *
+ * 골든은 세 구매 상태(사지 않음·열기 전·연 구매) x 로캘 `ko`·`en` 으로 뽑은 연속 형제 조각이다.
+ * 뽑는 코드와 규칙은 구현 문서 TASK-0b.md 3.1 절에 있고 파일 머리 주석에 뽑은 커밋 sha 와 선택자가 있다.
+ * 새 `01.paid_slot` 의 자식 HTML 에서 `paid_checkout_entry` Key 속성 하나만 지우고 결과 id 를 `__RESULT_ID__` 로 바꿔 골든과 견준다.
+ * `env:` 케이스는 골든 여섯 파일의 모양만 본다. 구현이 없어도 통과해야 한다.
+ */
+
+import { existsSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { expectKeysMatchRegistry, expectLayoutMessages, expectReactionMessages, loadRepresentatives } from "../../../integration_test/acceptance/result-expectation-gap/head-checks";
+import {
+  GOLDEN_RESULT_ID,
+  normalizeSlotHtml,
+  renderResultHtml,
+  resetRenderContext,
+  useRenderContext,
+} from "../../../integration_test/acceptance/result-expectation-gap/page-render";
+import { describeError, settle } from "../../../integration_test/acceptance/open-to-unlock/support/assert-helpers";
+import { creatorContext } from "../../../integration_test/acceptance/result-expectation-gap/support/browser-context";
+import { uxKey } from "../../../integration_test/acceptance/result-expectation-gap/support/copy";
+import { findAllByKey, parseHtml } from "../../../integration_test/acceptance/result-expectation-gap/support/html-reading";
+import { purchaseStoreFor, useStore } from "../../../integration_test/acceptance/result-expectation-gap/support/store-swap";
+import type { PurchaseState } from "../../../integration_test/acceptance/result-expectation-gap/support/store-swap";
+
+vi.hoisted(() => {
+  process.env.NEXT_PUBLIC_PREVIEW_LOCALES = "en";
+});
+vi.setConfig({ testTimeout: 60_000 });
+vi.mock("@/node_modules/server-only/index.js", () => ({}));
+vi.mock("@/server/result-view/result-reading-source", async () => (await import("../../../integration_test/acceptance/result-expectation-gap/support/reading-fixture")).readingSourceModule);
+vi.mock("@/server/result-view/request-cookie", async () => (await import("../../../integration_test/acceptance/result-expectation-gap/support/browser-context")).requestCookieModule);
+vi.mock("@/server/reactions/reaction-store", async (importOriginal) => (await import("../../../integration_test/acceptance/result-expectation-gap/support/store-swap")).reactionStoreModule(await importOriginal()));
+vi.mock("@/server/purchases/purchase-store", async () => (await import("../../../integration_test/acceptance/result-expectation-gap/support/store-swap")).holderPurchaseStoreModule);
+vi.mock("@/server/open-step/report-content-source", async () => (await import("../../../integration_test/acceptance/result-expectation-gap/report-source-ids")).reportContentSourceModule);
+vi.mock("@/node_modules/next/headers.js", async () => (await import("../../../integration_test/acceptance/open-to-unlock/support/sessions")).nextHeadersSessionModule);
+vi.mock("@/node_modules/next/navigation.js", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  ...(await import("../../../integration_test/acceptance/open-to-unlock/support/page-env")).navigationHooks,
+}));
+vi.mock("@/node_modules/next/cache.js", async () => (await import("../../../integration_test/acceptance/open-to-unlock/support/page-env")).nextCacheModule);
+vi.mock("@/node_modules/next/og.js", async () => (await import("../../../integration_test/acceptance/open-to-unlock/support/page-env")).nextOgModule);
+vi.mock("@/lib/db", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  ...(await import("../../../integration_test/acceptance/result-expectation-gap/page-render")).pageLibDbModule,
+}));
+
+afterEach(resetRenderContext);
+
+type GoldenState = "unpurchased" | "locked" | "opened";
+type GoldenLocale = "ko" | "en";
+
+const STATES: readonly GoldenState[] = ["unpurchased", "locked", "opened"];
+const LOCALES: readonly GoldenLocale[] = ["ko", "en"];
+const PURCHASE_OF: Record<GoldenState, PurchaseState> = { unpurchased: "none", locked: "before-open", opened: "opened" };
+
+function goldenPath(state: GoldenState, locale: GoldenLocale): string {
+  return fileURLToPath(new URL(`./__golden__/paid-slot.${state}.${locale}.html`, import.meta.url));
+}
+
+function readGoldenFile(state: GoldenState, locale: GoldenLocale): string {
+  const path = goldenPath(state, locale);
+  expect(existsSync(path), `골든 파일 ${state} ${locale}`).toBe(true);
+  return existsSync(path) ? readFileSync(path, "utf8") : "";
+}
+
+/** 머리 주석과 끝 줄바꿈을 뗀 조각이다. */
+function goldenBody(state: GoldenState, locale: GoldenLocale): string {
+  return readGoldenFile(state, locale).replace(/^<!--[\s\S]*?-->\n/, "").replace(/\n$/, "");
+}
+
+describe("골든 모양", () => {
+  it("env: 골든 여섯 파일이 있고 비지 않았다. 머리 주석에 sha 와 갈라진 main 커밋과 선택자와 결과 id 가 있다. 열기 전·연 구매 조각에 열기 키가 있고 사지 않음 조각에 폼이 있다", () => {
+    for (const locale of LOCALES) {
+      for (const state of STATES) {
+        const text = readGoldenFile(state, locale);
+        const head = text.match(/^<!--[\s\S]*?-->/)?.[0] ?? "";
+        const body = goldenBody(state, locale);
+
+        expect(body.length, `${state} ${locale} 본문 길이`).toBeGreaterThan(0);
+        expect(head, `${state} ${locale} 머리 주석`).toMatch(/뽑은 커밋 sha: [0-9a-f]{40}/);
+        expect(head).toMatch(/epic root 가 갈라진 main 커밋: [0-9a-f]{40}/);
+        expect(head).toMatch(/선택자: \S+/);
+        expect(head).toMatch(/결과 id: \S+/);
+        if (state === "unpurchased") expect(body).toContain("<form");
+        else expect(body).toContain("ux.open_to_unlock.01.");
+      }
+    }
+  });
+});
+
+describe("유료 안내 자리 골든", () => {
+  it("TC-result-expectation-gap-008 유료 안내 자리 안 표시가 바꾸기 전 렌더와 같다", async () => {
+    await expectKeysMatchRegistry();
+    for (const locale of LOCALES) {
+      await expectLayoutMessages(locale);
+      await expectReactionMessages(locale);
+    }
+    const { R_MAIN } = await loadRepresentatives();
+    const resultId = R_MAIN ?? GOLDEN_RESULT_ID;
+    const slotKey = uxKey("01.paid_slot");
+    const mismatches: string[] = [];
+    let compared: { got: string; want: string } | null = null;
+
+    for (const locale of LOCALES) {
+      for (const state of STATES) {
+        useStore(purchaseStoreFor(PURCHASE_OF[state], resultId));
+        useRenderContext(creatorContext(resultId), resultId);
+        const rendered = await settle(() => renderResultHtml(locale, resultId));
+        expect(rendered.ok, rendered.ok ? "" : `${state} ${locale} 렌더: ${describeError(rendered.error)}`).toBe(true);
+        const { document, close } = parseHtml(rendered.ok ? rendered.value : "");
+        const slots = findAllByKey(document, slotKey);
+        expect(slots.length, `${state} ${locale} 의 01.paid_slot 요소 수`).toBe(1);
+        const got = normalizeSlotHtml(slots[0]?.innerHTML ?? "", resultId);
+        close();
+        const want = goldenBody(state, locale);
+        if (got !== want) mismatches.push(`${state} ${locale}`);
+        compared ??= { got, want };
+      }
+    }
+
+    expect(mismatches, "골든과 다른 경우").toEqual([]);
+    // 견줌이 빈 비교가 아님: 골든 한 글자를 바꾼 사본은 렌더 결과와 달라야 한다
+    expect(compared?.want.length ?? 0).toBeGreaterThan(0);
+    expect(compared?.want.replace(/.$/s, "#")).not.toBe(compared?.got);
+  });
+});
