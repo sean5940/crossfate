@@ -6,8 +6,33 @@ import {
   isCheckoutName,
   formatCheckoutPhone,
   isCheckoutPhone,
+  isInternationalPhone,
   normalizeCheckoutPhone,
+  normalizeInternationalPhone,
 } from "../checkoutCustomer";
+
+describe("해외 판매 휴대폰 번호", () => {
+  it.each(["+1 415 555 0123", "+1 (415) 555-0123", "+44 7700 900123", "+81 90-1234-5678", "010-1234-5678", "+82 10 1234 5678", "14155550123"])(
+    "%s 는 국가 번호를 붙인 번호로 받는다",
+    (value) => {
+      expect(isInternationalPhone(value)).toBe(true);
+    },
+  );
+
+  it.each(["", "   ", "1234567", "+1 415 abc 0123", "++14155550123", "1".repeat(16), "+1-415-555-0123 ext 9"])(
+    "%j 는 받지 않는다",
+    (value) => {
+      expect(isInternationalPhone(value)).toBe(false);
+    },
+  );
+
+  it("결제창에는 숫자만 넘기고 국내 휴대폰 번호는 국내 칸과 같은 값으로 넘긴다", () => {
+    expect(normalizeInternationalPhone("+1 (415) 555-0123")).toBe("14155550123");
+    expect(normalizeInternationalPhone(" +44 7700 900123 ")).toBe("447700900123");
+    expect(normalizeInternationalPhone("010-1234-5678")).toBe("01012345678");
+    expect(normalizeInternationalPhone("+82 10-1234-5678")).toBe("01012345678");
+  });
+});
 
 describe("결제창에 넘길 이메일", () => {
   it("앞뒤 공백이 있어도 주소 모양이면 받는다", () => {
