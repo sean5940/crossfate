@@ -95,17 +95,20 @@ export function fileStore(): Store {
   return {
     kind: "file",
 
-    async saveReading(input: BirthInput, nickname?: string) {
-      const db = await load();
-      const reading: StoredReading = {
-        id: newId(randomBytes(6)),
-        ...(nickname ? { nickname } : {}),
-        input,
-        createdAt: new Date().toISOString(),
-      };
-      db.readings[reading.id] = reading;
-      await save(db);
-      return reading;
+    saveReading(input: BirthInput, nickname?: string) {
+      // 반응 저장·지우기와 같은 파일을 쓰므로 한 번에 하나씩 돈다. 끼면 옛 사본이 방금 쓴 반응을 덮는다.
+      return exclusive(async () => {
+        const db = await load();
+        const reading: StoredReading = {
+          id: newId(randomBytes(6)),
+          ...(nickname ? { nickname } : {}),
+          input,
+          createdAt: new Date().toISOString(),
+        };
+        db.readings[reading.id] = reading;
+        await save(db);
+        return reading;
+      });
     },
 
     async getReading(id: string) {
@@ -129,17 +132,20 @@ export function fileStore(): Store {
       });
     },
 
-    async saveMatch(a: string, b: string) {
-      const db = await load();
-      const match: StoredMatch = {
-        id: newId(randomBytes(6)),
-        a,
-        b,
-        createdAt: new Date().toISOString(),
-      };
-      db.matches[match.id] = match;
-      await save(db);
-      return match;
+    saveMatch(a: string, b: string) {
+      // saveReading 과 같은 까닭으로 한 번에 하나씩 돈다.
+      return exclusive(async () => {
+        const db = await load();
+        const match: StoredMatch = {
+          id: newId(randomBytes(6)),
+          a,
+          b,
+          createdAt: new Date().toISOString(),
+        };
+        db.matches[match.id] = match;
+        await save(db);
+        return match;
+      });
     },
 
     async getMatch(id: string) {

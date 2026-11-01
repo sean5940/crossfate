@@ -45,6 +45,10 @@ describe("창작자 판정", () => {
     expect(await isCreator(tampered)).toBe(false);
   });
 
+  it("맞는 서명 뒤에 base64url 밖 글자를 붙인 쿠키는 창작자가 아니다", async () => {
+    expect(await isCreator(`${cookieOf(ID)}!`)).toBe(false);
+  });
+
   it("이름이 같은 쿠키가 둘이면 서명이 맞는 쪽이 하나라도 있을 때 창작자다", async () => {
     expect(await isCreator(`own_${ID}=틀린값; ${cookieOf(ID)}`)).toBe(true);
   });
