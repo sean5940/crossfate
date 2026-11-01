@@ -33,7 +33,7 @@ describe("computeConversion", () => {
       [
         purchase("p1", "c1", { settled: false }),
         purchase("p2", "c2", { refundedAt: new Date(IN) }),
-        purchase("p3", "c3", { amount: 1000 }),
+        purchase("p3", "c3", { amount: 100 }),
         purchase("p4", "c4"),
       ],
       period,
