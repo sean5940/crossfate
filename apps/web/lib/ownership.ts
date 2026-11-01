@@ -56,12 +56,40 @@ export async function grantOwnership(id: string): Promise<void> {
   });
 }
 
-/** 이 브라우저가 그 결과를 만들었는가. */
-export async function isOwner(id: string): Promise<boolean> {
+/** 쿠키 값이 그 결과 id 의 서명과 같은가. 열쇠가 없으면 거짓이다. */
+async function verifyToken(id: string, token: string | undefined): Promise<boolean> {
   const key = secret();
   if (!key) return false;
-  const token = (await cookies()).get(`${PREFIX}${id}`)?.value;
   return Boolean(token) && token === (await sign(id, key));
+}
+
+/** 이 브라우저가 그 결과를 만들었는가. */
+export async function isOwner(id: string): Promise<boolean> {
+  return verifyToken(id, (await cookies()).get(`${PREFIX}${id}`)?.value);
+}
+
+/**
+ * Cookie 헤더 문자열에서 그 결과의 소유 쿠키를 찾아 검증한다.
+ * 이름이 정확히 `own_<id>` 인 항목만 보고 같은 이름이 여럿이면 하나라도 맞으면 참이다.
+ */
+export async function isOwnerInCookieHeader(id: string, header: string | null): Promise<boolean> {
+  if (!header) return false;
+  const name = `${PREFIX}${id}`;
+  for (const part of header.split(";")) {
+    const trimmed = part.trim();
+    const eq = trimmed.indexOf("=");
+    if (eq < 0 || trimmed.slice(0, eq) !== name) continue;
+    if (await verifyToken(id, trimmed.slice(eq + 1))) return true;
+  }
+  return false;
+}
+
+/** 결과 id 마다 `own_<id>=<서명>` 을 `; ` 로 이은 Cookie 헤더 값이다. 열쇠가 없으면 빈 문자열이다. */
+export async function ownerCookieHeader(ids: readonly string[]): Promise<string> {
+  const key = secret();
+  if (!key) return "";
+  const parts = await Promise.all(ids.map(async (id) => `${PREFIX}${id}=${await sign(id, key)}`));
+  return parts.join("; ");
 }
 
 export async function revokeOwnership(id: string): Promise<void> {
