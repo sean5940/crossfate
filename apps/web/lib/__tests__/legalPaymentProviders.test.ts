@@ -14,6 +14,7 @@ import {
   type LegalDocument,
 } from "../legal";
 import { shiftDate } from "../notice";
+import { OVERSEAS_PRICE_USD_REFERENCE } from "@/server/global-launch/sale-offer";
 
 /**
  * 결제대행사 개정(해외 접속 결제의 결제사·가격 명시) 판.
@@ -110,7 +111,17 @@ describe("해외 접속 결제의 결제사와 가격", () => {
     expect(ko).toContain("1,000원 (부가세 포함)");
     expect(ko).toContain("한국 밖에서 접속해 결제하면 리포트 하나에 2,900원(부가세 포함)입니다.");
     expect(en).toContain("₩1,000 (VAT included)");
-    expect(en).toContain("If you pay while connecting from outside Korea, each report costs ₩2,900 (VAT included).");
+    expect(en).toContain(
+      "If you pay while connecting from outside Korea, each report costs ₩2,900 (VAT included) and is charged in Korean won.",
+    );
+  });
+
+  it("영어 이용약관은 결제 화면의 달러 금액이 참고이고 청구는 원화라고 적는다(화면 달러 참고 표시와 같은 값)", () => {
+    const en = textOf(doc("en", "terms"), "Paid content");
+    expect(en).toContain(`The US dollar amount shown on the payment screen (about ${OVERSEAS_PRICE_USD_REFERENCE}) is only a guide.`);
+    expect(en).toContain("the amount on your statement may differ slightly");
+    // 한국어 판은 화면에 달러를 보이지 않으므로 달러를 적지 않는다.
+    expect(textOf(doc("ko", "terms"))).not.toContain("US$");
   });
 
   it("결제창 구매자 칸은 한국·해외 모두 이름·휴대폰·이메일이다(결제 폼과 같다)", () => {

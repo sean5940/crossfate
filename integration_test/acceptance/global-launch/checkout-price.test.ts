@@ -97,7 +97,9 @@ function expectSamePriceAsBaseline(what: string, koPrice: string | null, baselin
 }
 
 describe("TC-global-launch-009 US·SG 결제 화면 가격", () => {
-  it("TC-global-launch-009 US·SG 접속의 en·ko 두 상품 결제 화면 여덟 개는 모두 원화 2,900원이고 국내 가격과 달러 표시가 없다", async () => {
+  // 2026-11-01 사용자 결정으로 en 화면은 달러 참고 금액(About US$2)과 청구 원화를 함께 보인다. 달러로 청구하는 가격(옛 US$1.99)은 없다.
+  // ko 화면은 지금처럼 달러 표시가 없다.
+  it("TC-global-launch-009 US·SG 접속의 en·ko 두 상품 결제 화면 여덟 개는 모두 원화 2,900원으로 청구하고 국내 가격이 없으며 달러는 en 의 참고 표시뿐이다", async () => {
     for (const { country, locale, product } of crossCombos(["US", "SG"], LOCALES, PRODUCTS)) {
       const what = `${country} ${locale} ${product}`;
       const { html, price, text } = await checkoutScreen(what, { product, locale, country });
@@ -108,7 +110,13 @@ describe("TC-global-launch-009 US·SG 결제 화면 가격", () => {
       const krwDigits = formatKrwDigits(domesticPriceKrw(product));
       expect(krwDigits.length, `${what} 국내 원화 숫자 기준값`).toBeGreaterThan(0);
       expect(text.length, `${what} 화면의 보이는 글`).toBeGreaterThan(0);
-      expect(text, `${what} 달러 표시`).not.toContain("US$");
+      if (locale === "en") {
+        expect(text, `${what} 달러 참고 표시`).toContain("About US$2, charged as ₩2,900");
+        expect(text, `${what} 원화 청구 고지`).toContain("Your card is charged ₩2,900 (Korean won).");
+        expect(text, `${what} 옛 달러 청구 가격`).not.toContain("US$1.99");
+      } else {
+        expect(text, `${what} 달러 표시`).not.toContain("US$");
+      }
       expect(text, `${what} 쉼표 있는 국내 원화 숫자`).not.toContain(krwDigits);
     }
   });
@@ -168,7 +176,9 @@ describe("TC-global-launch-040 나라를 알 수 없는 접속", () => {
             expect(price, `${what} 가격 글`).toBe(SPEC_EN.priceLineOverseas);
             expect(text.length, `${what} 화면의 보이는 글`).toBeGreaterThan(0);
             expect(text, `${what} 원 글자`).not.toContain("원");
-            expect(text, `${what} 달러 표시`).not.toContain("US$");
+            // 달러는 참고 표시뿐이고 결제 요청은 원화다(2026-11-01 사용자 결정).
+            expect(text, `${what} 달러 참고 표시`).toContain("About US$2, charged as ₩2,900");
+            expect(text, `${what} 옛 달러 청구 가격`).not.toContain("US$1.99");
             expect(started.checkout.channelKey, `${what} 채널 키`).toBe(TEST_PORTONE_CONFIG.channelKeys.domestic);
             expect(started.checkout.currency, `${what} 통화`).toBe("KRW");
             expect(started.checkout.totalAmount, `${what} 금액`).toBe(OVERSEAS_AMOUNT_KRW);

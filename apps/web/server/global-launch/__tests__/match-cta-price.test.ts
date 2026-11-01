@@ -27,14 +27,17 @@ describe("영어 결과 화면 궁합 안내 줄의 가격", () => {
     expect(enUi.result.matchCtaNote).toContain("₩1,000");
   });
 
-  it("스위치를 켠 US 접속이면 ₩2,900 을 적고 국내 가격은 남지 않는다", () => {
+  // 2026-11-01 사용자 결정: 영어 화면은 달러 참고 금액을 앞에 두고 실제 청구 원화를 함께 적는다.
+  it("스위치를 켠 US 접속이면 달러 참고와 청구 원화 ₩2,900 을 적고 국내 가격은 남지 않는다", () => {
     const text = note(enUi.result.matchCtaNote, "US", "en", true);
-    expect(text).toBe("Send a link and the other person just enters their birthday · Compatibility reading ₩2,900");
+    expect(text).toBe(
+      "Send a link and the other person just enters their birthday · Compatibility reading about US$2, charged as ₩2,900",
+    );
     expect(text).not.toContain("₩1,000");
   });
 
-  it("스위치를 켠 나라 모름 접속은 영어 판매 제안대로 ₩2,900 을 적는다", () => {
-    expect(note(enUi.result.matchCtaNote, null, "en", true)).toContain("₩2,900");
+  it("스위치를 켠 나라 모름 접속은 영어 판매 제안대로 달러 참고와 ₩2,900 을 적는다", () => {
+    expect(note(enUi.result.matchCtaNote, null, "en", true)).toContain("about US$2, charged as ₩2,900");
   });
 
   it.each([
@@ -79,13 +82,13 @@ describe("성별 고르기 구획의 상품 가격", () => {
     return withOfferProduct(products(locale)["luck-deep"], offer, locale);
   }
 
-  it("스위치를 켠 US 접속 en 은 ₩2,900 이다", () => {
+  it("스위치를 켠 US 접속 en 은 달러 참고와 청구 원화 ₩2,900 이다", () => {
     const p = product("US", "en", true);
     expect(p.price).toBe(2900);
-    expect(p.priceLabel).toBe("₩2,900 (VAT included)");
+    expect(p.priceLabel).toBe("About US$2, charged as ₩2,900 (VAT included)");
   });
 
-  it("스위치를 켠 US 접속 ko 는 2,900원이다", () => {
+  it("스위치를 켠 US 접속 ko 는 달러 없이 2,900원이다", () => {
     expect(product("US", "ko", true).priceLabel).toBe("2,900원 (부가세 포함)");
   });
 

@@ -6,9 +6,13 @@ import { BLOCKED_COUNTRY_CODES } from "@/lib/geo/sale-region";
 import {
   domesticPriceKrw,
   formatKrwDigits,
+  formatOfferAmount,
   formatPriceLine,
+  isOverseasKrwOffer,
   isOverseasSalesEnabled,
+  overseasChargeNotice,
   OVERSEAS_PRICE_KRW,
+  OVERSEAS_PRICE_USD_REFERENCE,
   resolveSaleOffer,
   saleContextFor,
   type SaleOffer,
@@ -169,12 +173,77 @@ describe("formatPriceLine", () => {
 
   const overseas: Sell = { kind: "sell", product: "luck-deep", channel: "domestic", currency: "KRW", amount: 2900 };
 
-  it("해외 원화 영어 화면은 ₩2,900 과 일회성 결제 문구다", () => {
-    expect(formatPriceLine(overseas, "en")).toBe("₩2,900 · One-time payment");
+  it("해외 원화 영어 화면은 달러 참고 금액, 청구 원화 ₩2,900, 일회성 결제 문구다", () => {
+    expect(formatPriceLine(overseas, "en")).toBe("About US$2, charged as ₩2,900 · One-time payment");
   });
 
-  it("해외 원화 한국어 화면은 가격표 문구 대신 2,900원 줄을 낸다", () => {
+  it("해외 원화 한국어 화면은 가격표 문구 대신 2,900원 줄을 내고 달러는 없다", () => {
     expect(formatPriceLine(overseas, "ko")).toBe("2,900원 · 한 번만 결제");
+  });
+});
+
+describe("달러 참고 표시", () => {
+  it("달러 참고 금액은 2,900원을 원/달러 1,320~1,610원으로 나눈 값과 10% 안에서 맞는다", () => {
+    const usd = Number(OVERSEAS_PRICE_USD_REFERENCE.replace("US$", ""));
+    expect(OVERSEAS_PRICE_USD_REFERENCE).toMatch(/^US\$\d+$/);
+    // 상수 주석이 적은 환율 범위다. 범위 안에서 참고 금액과 10% 넘게 벌어지지 않아야 "about" 이 정직하다.
+    for (const rate of [1320, 1400, 1610]) {
+      expect(Math.abs(OVERSEAS_PRICE_KRW / rate - usd) / usd).toBeLessThan(0.1);
+    }
+  });
+
+  it("해외 원화 판매만 해외 원화 판매로 본다", () => {
+    for (const product of PRODUCTS) {
+      expect(isOverseasKrwOffer(offerFor("US", "en", product))).toBe(true);
+      expect(isOverseasKrwOffer(offerFor("US", "ko", product))).toBe(true);
+      expect(isOverseasKrwOffer(offerFor("KR", "en", product))).toBe(false);
+      expect(isOverseasKrwOffer(offerFor("US", "en", product, true, false))).toBe(false);
+      expect(isOverseasKrwOffer(offerFor("DE", "en", product))).toBe(false);
+      expect(isOverseasKrwOffer(offerFor("US", "en", product, false))).toBe(false);
+    }
+  });
+
+  it("영어 금액 글은 문장 첫머리면 About, 가운데면 about 으로 시작한다", () => {
+    const overseas = offerFor("US", "en", "luck-deep") as Sell;
+    expect(formatOfferAmount(overseas, "en")).toBe("About US$2, charged as ₩2,900");
+    expect(formatOfferAmount(overseas, "en", false)).toBe("about US$2, charged as ₩2,900");
+    expect(formatOfferAmount(overseas, "ko")).toBe("2,900원");
+  });
+
+  it.each([
+    { label: "KR 영어 국내 판매", country: "KR", locale: "en" as const, expected: "₩1,000" },
+    { label: "KR 한국어 국내 판매", country: "KR", locale: "ko" as const, expected: "1,000원" },
+    { label: "스위치 끔 US 영어", country: "US", locale: "en" as const, expected: "₩1,000", globalLaunch: false },
+  ])("$label 금액 글에는 달러가 없다", ({ country, locale, expected, globalLaunch }) => {
+    const offer = offerFor(country, locale, "luck-deep", globalLaunch ?? true) as Sell;
+    expect(formatOfferAmount(offer, locale)).toBe(expected);
+  });
+
+  it("엑심베이 USD 판매에는 달러 참고를 따로 붙이지 않는다", () => {
+    const usd: Sell = { kind: "sell", product: "luck-deep", channel: "eximbay", currency: "USD", amount: 199 };
+    expect(formatOfferAmount(usd, "en")).toBe("US$1.99");
+    expect(overseasChargeNotice(usd, "en")).toBeNull();
+  });
+
+  it("해외 원화 판매의 환산 고지는 영어·한국어 모두 원화 청구 금액과 명세서 차이를 밝힌다", () => {
+    expect(overseasChargeNotice(offerFor("US", "en", "match-deep"), "en")).toBe(
+      "Your card is charged ₩2,900 (Korean won). Your card company converts it, so the amount on your statement may differ slightly. Your card may also add a foreign transaction fee.",
+    );
+    const ko = overseasChargeNotice(offerFor("US", "ko", "match-deep"), "ko");
+    expect(ko).toContain("결제 금액은 원화 2,900원입니다.");
+    expect(ko).toContain("명세서 금액이 조금 다를 수 있고");
+    expect(ko).not.toContain("US$");
+  });
+
+  it.each([
+    { label: "KR 접속", country: "KR", globalLaunch: true, overseasSales: true },
+    { label: "해외 결제 꺼짐 US 접속", country: "US", globalLaunch: true, overseasSales: false },
+    { label: "EU 접속", country: "DE", globalLaunch: true, overseasSales: true },
+    { label: "영어판 스위치 끔", country: "US", globalLaunch: false, overseasSales: true },
+  ])("$label 은 환산 고지가 없다", ({ country, globalLaunch, overseasSales }) => {
+    for (const locale of LOCALES) {
+      expect(overseasChargeNotice(offerFor(country, locale, "luck-deep", globalLaunch, overseasSales), locale)).toBeNull();
+    }
   });
 });
 
