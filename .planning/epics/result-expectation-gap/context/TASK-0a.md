@@ -24,13 +24,15 @@ S4b 워커는 Product 저장소를 읽지 못한다. S4a 계획 세션이 입력
 |---|---|---|
 | decisions/adr/0016-result-page-assembly.md | a31bdd2aa5f279cfa08dd1abf30b015614c693cd | be8df6953e80f06de71ba79a9b5590b8ed10d9e495ac1f67f691745a65ae9921 |
 | decisions/adr/0017-reaction-store-and-api.md | 8162dfd0292e69349ed5323eff4b3166bb3cba7c | f00fecdb6f357b865dc9a9cda85da57b883554b4ae80d27e31155143cc28abd6 |
-| decisions/adr/0018-operator-tally-and-conversion.md | b34e91e883db01572a5682579c8cbdb491f983c6 | 04c2b6df105922ba6d838237c1feed054806f594fbbac2dbe112ba45ce056cb4 |
+| decisions/adr/0018-operator-tally-and-conversion.md | 07f6f293440f0f264cace84e35a47f5b359da3a4 | bb6a4dfab03aef345a158261a3299e3b948f241c45d2a81fb5677f634441f9e5 |
 | decisions/adr/0019-korean-sentence-rewrite-guard.md | a5a5154a00481650d2532a09cb2323c9c5edeef6 | b38a3f60f26333c36cdc0931e6dc317e48b0f9cfa206c2c1c1fc70adb69d6bea |
-| decisions/adr/0020-deployment.md | b93c1588c8e6dd90eaede875ba965fbd63e9c960 | 416fd4cca1a3075f9e0494dda8304a09bdac2993f03daa6c235ebd7b3b291263 |
+| decisions/adr/0020-deployment.md | be9af38b1771b0bbedb53278d718427a32a3cee2 | 7ddc40d7860157b2fb2f57fd2ddeb297f4f44c554f1f280041b1773347bd83c9 |
 | epics/result-expectation-gap/prd.md | 847a15ea44b984fdea06075acacd04992aa4811d | 21b17e41b7569e414fca96b1ab29e3a0b1755a80d864551284177e13fcf1194d |
-| epics/result-expectation-gap/test-plan.md | 73aa8ae793159ab49337603688c57ab8814f387f | 51dcd5bd169917564ff815482adc12ae06d4752109960a3958d2b6ecb9ec972d |
+| epics/result-expectation-gap/test-plan.md | d3779b39a75de4e2bbc007e92cdee7c624bd55ed | 2a5dbc17d7427468bcd042c187876ae7aeb88b9965e10cc04e1f83c51f192cbc |
 
 2026-11-02 S3 재진입으로 ADR-0020(첫 판 blob `d73934979ef1691077eecc7bd514e7d3e050d9bf`)과 테스트 계획(첫 판 blob `ba6d672be27a99dcca158bca24cccbb45d4e080c`)이 바뀌어 위 값을 새 판으로 고쳤다. 다른 ADR 은 같다.
+
+같은 날 Q-result-expectation-gap-29 답(「기준 999원으로 내림」) 뒤 S3 재진입으로 ADR-0018(앞 판 blob `b34e91e883db01572a5682579c8cbdb491f983c6`), ADR-0020(앞 판 blob `b93c1588c8e6dd90eaede875ba965fbd63e9c960`), 테스트 계획(앞 판 blob `73aa8ae793159ab49337603688c57ab8814f387f`)이 다시 바뀌어 위 값을 그 판으로 고쳤다. 바뀐 것은 테스트 결제 기준값 1000 → 999 와 그에 딸린 문장(2.3 2절·6절, 2.5 배포 순서 2·6절 근거 줄, TC-result-expectation-gap-020·022)뿐이다.
 
 ## 2. ADR 원문
 
@@ -286,7 +288,7 @@ N절 원문 요약: 결과 지우기 메서드 이름·두 구현 생성 함수 
 
 2절 원문:
 
-> **결정**: 운영자 스크립트 `reaction-tally --from S --to E` 와 `conversion-rate --from S --to E` 를 두고, 둘 다 저장소에서 행을 읽어 순수 함수 `tallyReactions`·`computeConversion` 이 반열린 기간 [S, E) 로 세며, 전환 대조는 기존 결과 표와 `purchases` 의 기존 칸만 읽고 테스트 결제는 원화 `amount` 가 `TEST_PAYMENT_MAX_AMOUNT.KRW`(1000) 이하인 구매로 가린다.
+> **결정**: 운영자 스크립트 `reaction-tally --from S --to E` 와 `conversion-rate --from S --to E` 를 두고, 둘 다 저장소에서 행을 읽어 순수 함수 `tallyReactions`·`computeConversion` 이 반열린 기간 [S, E) 로 세며, 전환 대조는 기존 결과 표와 `purchases` 의 기존 칸만 읽고 테스트 결제는 원화 `amount` 가 `TEST_PAYMENT_MAX_AMOUNT.KRW`(999) 이하인 구매로 가린다(Q-result-expectation-gap-29 답대로).
 >
 > - 반응 집계(`tallyReactions`, AC-result-expectation-gap-016). 입력은 ADR-0017 `ReactionStore.listReactionRows()` 의 전체 행과 기간이다. `from <= reactedAt < to` 인 행만 항목 키마다 센다. 출력 줄은 항목 키 오름차순이고 줄마다 `yes`·`no`·`yesRatePercent = Math.round(yes / (yes + no) * 10000) / 100` 이다. 기간 안에 행이 없는 항목 키는 줄이 없다. 지운 반응(ADR-0017 지우기, 결과 지우기)은 저장소에 없으므로 세지 않는다.
 > - 전환 대조(`computeConversion`, AC-result-expectation-gap-017·018·019).
@@ -294,7 +296,7 @@ N절 원문 요약: 결과 지우기 메서드 이름·두 구현 생성 함수 
 >   - 결제 확인 결과 수: 그 결과 가운데 `product_id = 'luck-deep'`, `target_id` 가 그 결과 id, `settled = 1`, `refunded_at is null`(쿼리를 돌리는 시각의 값), `isTestPayment` 가 거짓인 구매가 하나 이상 딸린 결과. 결과마다 한 번만 센다(AC-result-expectation-gap-018). 구매 시각은 보지 않는다(PRD 정의는 그 기간에 만든 결과에 딸렸는지다). 환불 처리 중(`refund_claimed_at` 만 있음, ADR-0002)은 아직 환불되지 않은 결제라 센다.
 >   - 비율: `Math.round(converted / results * 10000) / 100`, 결과 수가 0 이면 null.
 >   - 읽는 것: 결과 표의 아이디·만든 시각과 `purchases` 의 `id`·`product_id`·`target_id`·`settled`·`refunded_at`·`amount`·(있으면)`currency` 뿐이다. `result_reactions` 와 이 에픽이 더하는 어떤 칸·표도 읽지 않는다. 그래서 화면 변경 전 기간과 뒤 기간이 같은 정의이고 AC-result-expectation-gap-019 의 비운 저장소에서도 같은 수가 나온다(REQ-result-expectation-gap-015). 이 성질을 상수 `CONVERSION_READ_COLUMNS` 로 적어 두고 D1 구현의 SQL 이 이 칸만 고른다.
-> - 테스트 결제(`isTestPayment`, 용어집 test_payment). 통화가 `KRW`(칸이 없으면 `KRW`)이고 `amount <= TEST_PAYMENT_MAX_AMOUNT.KRW`(1000)이면 테스트 결제다. 다른 통화는 금액으로 가리지 않는다. 이 기준은 운영 확인용 결제를 소액으로 낸다는 지금까지의 운영 관행(open-to-unlock 테스트 계획의 `amount` 100 꼴)에 기댄 것이고, 실판매가로 낸 운영 테스트 결제는 운영자가 환불 처리해 두면 `refunded_at` 으로 빠진다. 실판매가로 내고 환불하지 않은 테스트 결제는 이 기준으로 가릴 수 없다(3절 리스크, N절 상류 확인 요청). S4a TASK-0a 가 운영 `purchases` 에서 luck-deep 결제 확인 구매의 `amount` 분포(1000 이하 건과 실판매가 최저값)를 읽어 N절에 적고, 실판매가가 1000 이하이거나 1000 초과 소액 테스트 결제가 있으면 이 기준값을 먼저 고친다.
+> - 테스트 결제(`isTestPayment`, 용어집 test_payment). 통화가 `KRW`(칸이 없으면 `KRW`)이고 `amount <= TEST_PAYMENT_MAX_AMOUNT.KRW`(999)이면 테스트 결제다. 실판매가 1000원인 구매는 테스트 결제가 아니다(Q-result-expectation-gap-29 답대로). 다른 통화는 금액으로 가리지 않는다. 이 기준은 운영 확인용 결제를 실판매가보다 작은 소액으로 낸다는 지금까지의 운영 관행(open-to-unlock 테스트 계획의 `amount` 100 꼴)에 기댄 것이고, 실판매가로 낸 운영 테스트 결제는 운영자가 환불 처리해 두면 `refunded_at` 으로 빠진다. 실판매가로 내고 환불하지 않은 테스트 결제는 이 기준으로 가릴 수 없다(3절 리스크). 인수 시험의 전제는 "실판매가는 기준값(999) 초과" 다. S4a TASK-0a 가 운영 `purchases` 에서 luck-deep 결제 확인 구매의 `amount` 분포(999 이하 건과 실판매가 최저값)를 읽어 N절에 적고, 실판매가가 999 이하이거나 실판매가 미만이면서 999 를 넘는 테스트 결제가 있으면 이 기준값을 먼저 고친다.
 > - 결과 지우기와 견줌(PRD N절 "S3 가 확인"). 결과를 지우면 결과 행이 없어져 그 결과는 어느 기간의 분모에도 들지 않는다. 구매 행이 남는지는 Source 에 달렸다(N절). … 대신 `conversion-rate` 가 기간과 상관없이 "결과 행이 없는 결제 확인·환불 안 됨·테스트 아님 luck-deep 구매 수"(`orphanPaid`)를 함께 내어 운영자가 지워진 유료 결과의 규모를 본다. 구매 행이 결과와 함께 지워지는 구현이면 이 값은 늘 0 이다.
 > - 출력. 두 스크립트 모두 첫 줄에 넣은 기간(`formatKst`)을 다시 보이고, 사람이 읽는 줄 뒤에 JSON 한 줄을 낸다. 종료 코드 0 성공, 1 실패(인자 꼴 오류, `from >= to` 포함)다.
 > - 저장소 읽기 포트 `ConversionSource` 는 `getConversionSource()` 가 `store()` 위에 얹는다. 테스트는 `createD1ConversionSource(sqliteD1())` 에 결과·구매 픽스처를 넣거나 순수 함수에 행을 바로 넘긴다.
@@ -327,7 +329,7 @@ apps/web/server/metrics/conversion-source.ts
   export function createFileConversionSource(dir: string): ConversionSource
 
 apps/web/server/metrics/test-payment.ts
-  export const TEST_PAYMENT_MAX_AMOUNT: Readonly<Record<string, number>>   // { KRW: 1000 }. 다른 통화 키는 없다
+  export const TEST_PAYMENT_MAX_AMOUNT: Readonly<Record<string, number>>   // { KRW: 999 }(Q-result-expectation-gap-29). 실판매가 1000 은 테스트 결제가 아니다. 다른 통화 키는 없다
   export function isTestPayment(purchase: { amount: number; currency: string }): boolean   // TEST_PAYMENT_MAX_AMOUNT[currency] 가 있고 amount 가 그 값 이하
 
 apps/web/server/metrics/conversion.ts
@@ -455,7 +457,7 @@ apps/web/components/reactions/privacy-page-element.ts   // page.tsx 는 Next.js 
   이관 운영 적용 근거: 이관 파일 이름, 적용 시각, 적용 뒤 result_reactions 행 수
   영어 개인정보처리방침 열림 근거: global-launch 체크리스트의 「영어판을 연 시각」, 운영 /en/legal/<PRIVACY_SLUG> 응답 상태(200)와 본 시각. 이 항목이 확인됨이 아니면 epic root 의 main 머지와 화면 변경 운영 배포(D)를 하지 않는다. 해당 없음으로 두지 않는다(Q-result-expectation-gap-28)
   처리방침 반응 기록 항목 운영자 확인 근거: 확인한 ko·en 문구와 판마다 놓는 자리, 개정일 처리, 법무 검토 날짜와 결과(받았으면)
-  테스트 결제 금액 분포 근거: luck-deep 결제 확인 구매 가운데 amount 1000 이하 건수, 실판매가 최저값, 읽은 시각
+  테스트 결제 금액 분포 근거: luck-deep 결제 확인 구매 가운데 amount 999 이하 건수, 실판매가 최저값, 읽은 시각
   배포 빌드 확인 근거: 빌드 커밋 sha, 필수 CI 체크 결과, selection-base.json 의 baseCommit 과 epic root 가 갈라진 main 커밋
   화면 변경 운영 배포(D) 근거: 배포 커밋 sha, 운영 배포 기록에서 읽은 배포가 끝난 시각(= D)
   배포 뒤 확인 근거: 결과 페이지 Cache-Control 값, ko·en 처리방침 항목 있음, 결과 없는 반응 행 수(0). D 뒤 운영에서 영어가 꺼지면 꺼진 시각과 PO 에게 알린 시각

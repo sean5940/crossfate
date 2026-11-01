@@ -10,7 +10,7 @@ stack: null
 epic-key: result-expectation-gap
 input-docs:
   - epics/result-expectation-gap/approvals/2P-result-expectation-gap-01@703fa9b348704490a59b5bb114bfa3a2100103a0.md
-  - epics/result-expectation-gap/approvals/DESIGN-result-expectation-gap@e025c93ba92b6946786cf69fbf5949f7c86c3140.md
+  - epics/result-expectation-gap/approvals/DESIGN-result-expectation-gap@845377c7e0dd0151fe9c1e5cfecc95f1aebb7029.md
   - epics/result-expectation-gap/approvals/PRD-result-expectation-gap@9d95104d8c821b50ce3454acdad0b1a84780eb3c.md
 related: []
 supersedes: null
@@ -27,7 +27,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 |---|---|---|---|
 | S1 | 2P-result-expectation-gap-01 | 703fa9b348704490a59b5bb114bfa3a2100103a0 | epics/result-expectation-gap/approvals/2P-result-expectation-gap-01@703fa9b348704490a59b5bb114bfa3a2100103a0.md |
 | S2 | PRD-result-expectation-gap | 9d95104d8c821b50ce3454acdad0b1a84780eb3c | epics/result-expectation-gap/approvals/PRD-result-expectation-gap@9d95104d8c821b50ce3454acdad0b1a84780eb3c.md |
-| S3 | DESIGN-result-expectation-gap | e025c93ba92b6946786cf69fbf5949f7c86c3140 | epics/result-expectation-gap/approvals/DESIGN-result-expectation-gap@e025c93ba92b6946786cf69fbf5949f7c86c3140.md |
+| S3 | DESIGN-result-expectation-gap | 845377c7e0dd0151fe9c1e5cfecc95f1aebb7029 | epics/result-expectation-gap/approvals/DESIGN-result-expectation-gap@845377c7e0dd0151fe9c1e5cfecc95f1aebb7029.md |
 
 ## 2. S1 대상 파일
 
@@ -48,14 +48,14 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 |---|---|
 | decisions/adr/0016-result-page-assembly.md | a31bdd2aa5f279cfa08dd1abf30b015614c693cd |
 | decisions/adr/0017-reaction-store-and-api.md | 8162dfd0292e69349ed5323eff4b3166bb3cba7c |
-| decisions/adr/0018-operator-tally-and-conversion.md | b34e91e883db01572a5682579c8cbdb491f983c6 |
+| decisions/adr/0018-operator-tally-and-conversion.md | 07f6f293440f0f264cace84e35a47f5b359da3a4 |
 | decisions/adr/0019-korean-sentence-rewrite-guard.md | a5a5154a00481650d2532a09cb2323c9c5edeef6 |
-| decisions/adr/0020-deployment.md | b93c1588c8e6dd90eaede875ba965fbd63e9c960 |
+| decisions/adr/0020-deployment.md | be9af38b1771b0bbedb53278d718427a32a3cee2 |
 | decisions/uxdr/0015-fortune-first-and-folded-sections.md | 37e34ed2d53c62e2593449b6c90fd4f869d8dda7 |
 | decisions/uxdr/0016-reaction-item-states.md | 393a4dddd5aaa81c82f6d1c0e4f6f62e8b5e20d2 |
 | decisions/uxdr/0017-reaction-privacy-item-copy.md | 582e565282c297043dc39b59d378b245ac49bd85 |
 | epics/result-expectation-gap/release.json | 94cee109ad4e97914168a85228742937c747768c |
-| epics/result-expectation-gap/test-plan.md | 73aa8ae793159ab49337603688c57ab8814f387f |
+| epics/result-expectation-gap/test-plan.md | d3779b39a75de4e2bbc007e92cdee7c624bd55ed |
 | epics/result-expectation-gap/ux/analysis.md | f0e94b2faa14ee4cc6bf5b325c1cc8a461603cac |
 | epics/result-expectation-gap/ux/flows.json | 80d609e5383fd08e797ab752985036ced15a0cb7 |
 | epics/result-expectation-gap/ux/keys.md | 422c75cd75c8ae90df84031b322f5af3cb38c8b4 |

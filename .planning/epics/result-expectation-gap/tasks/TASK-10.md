@@ -57,3 +57,9 @@ superseded-by: null
 - 이 task 는 TASK-0b 가 쓴 TC-029 첫 판(영어 판이 404 라 red, TASK-7 의 두 번째 막힘)을 재진입 판 테스트 계획 글로 바꾸는 일이다. TASK-0b 는 done 이고 다시 열지 않는다. TC 작성은 QA 소유 경로라 처리방침 항목 task(TASK-7, 엔지니어)와 나눴다. TASK-7 은 이 task 뒤에 그 TC 로 검증한다.
 - 승인된 테스트 계획에 `baseline: green` 이 없다. 이 PR 에서 TC-029 가 green 이면(처리방침 항목이 먼저 epic root 에 들어간 경우) task 글로 풀지 않고 PR 본문에 적어 멈춘다(`plan-qa-04`).
 - PR #278(TASK-7 draft)은 이 task 의 브랜치가 아니다. 그 브랜치의 TC 파일 변경을 가져오지 않는다.
+
+### blocked 사유 (2026-11-02)
+
+멈춘 이유: 워커가 사람 판단이 필요하다고 멈췄다 (`needs_human`)
+재개 조건: 워커 로그·PR 본문에 남긴 질문의 답을 정한 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=needs_human · 워커가 적은 이유: global-launch의 공통 영어 판 약관 파일(GLOBAL.en.json, main 커밋 a08363c)이 epic root origin/epic/result-expectation-gap(0b55509)에 아직 없음. task 명세가 epic root에 main을 들이는 머지를 사람에게 맡겨 둠 · 세션 0806c3a7-2ca1-467c-9092-215129a544b0 · 기록: ultra_run_one (2026-11-02)

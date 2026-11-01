@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-02
 last-reviewed: 2026-11-02
-status: todo
+status: done
 epic-key: result-expectation-gap
 task-id: TASK-11
 deps: [TASK-0m, TASK-9]
@@ -20,6 +20,7 @@ related:
   - .planning/epics/result-expectation-gap/tasks/TASK-9.md
 supersedes: null
 superseded-by: null
+evidence: verify-result-expectation-gap-TASK-11-5e857a58cfba
 ---
 
 # TASK-11: 배포 체크리스트에 「영어 개인정보처리방침 열림」 항목을 더하고 epic root 의 main 머지와 D 를 그 항목에 묶는다

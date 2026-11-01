@@ -3,11 +3,11 @@
 doc-type: task
 template-version: task/v1.0
 created: 2026-11-01
-last-reviewed: 2026-11-01
-status: todo
+last-reviewed: 2026-11-02
+status: blocked
 epic-key: result-expectation-gap
 task-id: TASK-6
-deps: [TASK-0m, TASK-2]
+deps: [TASK-0m, TASK-2, TASK-12]
 kind: impl
 owner_function: engineer
 risk: medium
@@ -40,7 +40,7 @@ superseded-by: null
 
 ## 3. 의존성
 
-- 선행 task: TASK-0m, TASK-2(`ReactionStore.listReactionRows`, 결과 지우기 뒤 반응이 없는 저장소를 TC-019 가 쓴다)
+- 선행 task: TASK-0m, TASK-2(`ReactionStore.listReactionRows`, 결과 지우기 뒤 반응이 없는 저장소를 TC-019 가 쓴다), TASK-12(TC-020·022 를 기준값 999 판 글로 다시 쓴다)
 - 외부 자원·결정: luck-deep 실판매가가 1000 이하이거나 1000 초과 소액 테스트 결제가 있으면 기준값을 먼저 고친다(ADR-0018 2절, 값 확인은 TASK-9 체크리스트와 운영자). ADR-0018 N절 상류 확인 요청(테스트 결제 정의)이 (b)·(c) 로 답해지면 이 task 를 다시 연다.
 
 ## 4. 검증 기준
@@ -66,3 +66,17 @@ superseded-by: null
 멈춘 이유: 이 task 의 TC 실행 수가 진입 웨이브에서 얼린 TC 별 테스트 수(잠금 기록 tc_counts)와 다르거나 skip 이 있거나 red 다 (`tc_mismatch`)
 재개 조건: TC 이름 앞머리·skip·실패를 고친 커밋을 PR 브랜치에 올린 뒤 todo 로 되돌린다
 근거: PR #283 · head a8bde4d · tests: {"assigned": ["TC-result-expectation-gap-019", "TC-result-expectation-gap-020", "TC-result-expectation-gap-021", "TC-result-expectation-gap-022"], "counts": {"TC-result-expectation-gap-012": {"run": 1, "skipped": 0}, "TC-result-expectation-gap-013": {"run": 1, "skipped": 0}, "TC-result-expectation-gap-018": {"run": 1, "skipped": 0}, "TC-result-expectation-gap-019": {"run": 1, "skipped": 0}, "TC-re… · 검증: sdlc_task_verify (2026-11-02)
+
+### blocked 사유 (2026-11-02)
+
+멈춘 이유: 워커가 task 명세의 빈 곳 때문에 멈췄다 (`spec_gap`)
+재개 조건: task 명세를 보강한 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=spec_gap · 워커가 적은 이유: TC-020 and TC-022 assert a real price above 1000 and treat 1000 as a test payment, so they cannot pass with the 999 decision. The test spec needs changing. · 세션 4074d742-3f9e-4ac0-af7f-e107b336d499 · 기록: ultra_run_one (2026-11-02)
+
+### S4a 재계획 (2026-11-02, Q-result-expectation-gap-29 뒤)
+
+- 위 `spec_gap` 의 원인(TC-020·022 의 "실판매가는 1000 초과" 전제와 `isTestPayment(1000)` 참)은 S3 재진입으로 풀렸다. ADR-0018 새 판이 `TEST_PAYMENT_MAX_AMOUNT.KRW` 를 999 로 정했고(Q-result-expectation-gap-29 답), 테스트 계획 새 판이 TC-020·022 를 "기준값 999, 실판매가는 기준값 초과" 와 경계 999 → 참·1000 → 거짓·`LUCK_DEEP_AMOUNT` → 거짓·USD 100 → 거짓으로 고쳤다(`context/TASK-0a.md` 2.3, `context/TASK-0b.md` 2절).
+- 인수 TC 글은 QA 소유라 TASK-12 가 다시 쓴다. 이 task 의 deps 에 TASK-12 를 더했다. 재개 조건은 TASK-12 done 이다. TASK-12 가 epic root 에 머지되면 PR #283 브랜치에 epic root 를 들인 뒤 V1 을 다시 돈다. 이 task 의 PR 에서 TC 파일을 고치지 않는다.
+- 2절 비인수 단위 시험의 `isTestPayment` 경계 값은 「1000·1001·다른 통화」 대신 999(테스트 결제)·1000(실구매, 지금 실판매가)·다른 통화로 읽는다. 위 「테스트 결제 기준값」 소절과 같다.
+- 3절 외부 자원 줄의 기준값 조건은 ADR-0018 새 판대로 「실판매가가 999 이하이거나 실판매가 미만이면서 999 를 넘는 테스트 결제가 있으면 기준값을 먼저 고친다」 로 읽는다. 상류 확인 요청은 (a) 로 닫혀 다시 열 일이 없다.
+- 체크리스트의 같은 기준값(2.4·2.8·2.9 쿼리)은 TASK-13 이 고친다. 이 task 는 체크리스트를 고치지 않는다.

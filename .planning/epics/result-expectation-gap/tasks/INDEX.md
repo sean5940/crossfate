@@ -45,12 +45,14 @@ python3 ~/.ai-config/scripts/task_index_sync.py verify result-expectation-gap   
 | [TASK-3](./TASK-3.md) | 접힌 구획 목록과 불러오는 중 표시를 클라이언트 컴포넌트로 짓고 결과 화면 새 문구를 문구 파일에 둔다 | blocked | TASK-0m, TASK-1 | 4 |
 | [TASK-4](./TASK-4.md) | 반응 항목 묶음을 응답 뒤에만 바뀌는 눌림 버튼 두 개로 짓고 진행 중·오류·오프라인 상태와 문구를 둔다 | done | TASK-0m, TASK-1, TASK-2 | 5 |
 | [TASK-5](./TASK-5.md) | 결과 페이지를 운세 요약 → 유료 안내 자리 → 유형 이름·그림 → (창작자만) 반응 항목 → 접힌 구획 순서로 조립하고 다른 브라우저 응답에서 반응 묶음을 뺀다 | todo | TASK-0m, TASK-1, TASK-2, TASK-3, TASK-4 | 6 |
-| [TASK-6](./TASK-6.md) | 운영자 스크립트 `reaction-tally`·`conversion-rate` 와 그 순수 계산을 짓고 전환 대조가 이 에픽 전부터 있던 칸만 읽게 한다 | todo | TASK-0m, TASK-2 | 4 |
+| [TASK-6](./TASK-6.md) | 운영자 스크립트 `reaction-tally`·`conversion-rate` 와 그 순수 계산을 짓고 전환 대조가 이 에픽 전부터 있던 칸만 읽게 한다 | blocked | TASK-0m, TASK-2, TASK-12 | 4 |
 | [TASK-7](./TASK-7.md) | 개인정보처리방침 지금 판 본문에 결과 반응 기록 항목을 별도 문구 파일에서 끼워 그리고 개정일과 지난 판을 처리한다 | blocked | TASK-0m, TASK-10 | 4 |
 | [TASK-8](./TASK-8.md) | 무료 개인 결과 한국어 문장 사전의 글만 짧고 구체적으로 다시 쓰고 문체 규칙 표와 위반 0 단위 시험을 같은 PR 에 둔다 | done | TASK-0m, TASK-1 | 5 |
 | [TASK-9](./TASK-9.md) | 배포 체크리스트에 이관·배포 전 확인·한 배포와 D·배포 뒤 확인·P·전환 대조·다시 묻기 항목을 둔다 | done | TASK-0m | 4 |
 | [TASK-10](./TASK-10.md) | global-launch 의 공통 영어 판이 epic root 에 든 뒤 TC-result-expectation-gap-029 를 ko·en 둘 다 통과 조건으로 다시 쓴다 | todo | TASK-0m | 4 |
-| [TASK-11](./TASK-11.md) | 배포 체크리스트에 「영어 개인정보처리방침 열림」 항목을 더하고 epic root 의 main 머지와 D 를 그 항목에 묶는다 | todo | TASK-0m, TASK-9 | 4 |
+| [TASK-11](./TASK-11.md) | 배포 체크리스트에 「영어 개인정보처리방침 열림」 항목을 더하고 epic root 의 main 머지와 D 를 그 항목에 묶는다 | done | TASK-0m, TASK-9 | 4 |
+| [TASK-12](./TASK-12.md) | TC-result-expectation-gap-020·022 를 테스트 결제 기준값 999 판 글로 다시 쓴다 | todo | TASK-0m | 4 |
+| [TASK-13](./TASK-13.md) | 배포 체크리스트의 테스트 결제 기준값을 999 로 고쳐 실판매가 1000원 구매를 실구매로 읽게 한다 | todo | TASK-0m, TASK-11 | 4 |
 
 ## 3. 실행 순서
 
@@ -65,11 +67,11 @@ TASK-0b (자동 TC 32개·유료 안내 자리 골든)
   ↓
 TASK-0m [머지 게이트]
   ↓
-TASK-1 (결과 읽기·고르기·선택 골든)  ‖  TASK-9 (체크리스트)  ‖  [global-launch GLOBAL.en 이 main·epic root 에 듦: 사람 대기] → TASK-10 (TC-029 다시 쓰기, QA)
+TASK-1 (결과 읽기·고르기·선택 골든)  ‖  TASK-9 (체크리스트)  ‖  TASK-12 (TC-020·022 다시 쓰기, QA)  ‖  [global-launch GLOBAL.en 이 main·epic root 에 듦: 사람 대기] → TASK-10 (TC-029 다시 쓰기, QA)
   ↓
 TASK-2 (반응 저장소·API·결과 지우기)  ‖  TASK-3 (접힘·불러오는 중, TASK-1 뒤)  ‖  TASK-8 (한국어 다시 쓰기, TASK-1 뒤)  ‖  TASK-11 (체크리스트 영어 열림 항목, TASK-9 뒤)  ‖  TASK-7 (처리방침, TASK-10 뒤)
   ↓
-TASK-4 (반응 항목 화면)  ‖  TASK-6 (운영 스크립트)
+TASK-4 (반응 항목 화면)  ‖  TASK-6 (운영 스크립트, TASK-2·12 뒤)  ‖  TASK-13 (체크리스트 기준값 999, TASK-11 뒤)
   ↓
 TASK-5 (결과 페이지 조립, TASK-1·2·3·4 뒤)
   ↓
@@ -79,6 +81,8 @@ TASK-5 (결과 페이지 조립, TASK-1·2·3·4 뒤)
 - 크리티컬 패스: TASK-0a → TASK-0d → TASK-0b → TASK-0m → TASK-1 → TASK-2 → TASK-4 → TASK-5. 바깥 대기가 길면 global-launch 머지 → TASK-10 → TASK-7 이 더 길다.
 - TASK-10 을 TASK-7 과 나눈 까닭: 재진입 판 테스트 계획이 TC-029 를 global-launch `GLOBAL.en` 뒤에 다시 쓰라고 했고(작성 시점) TC 작성은 QA 소유 경로(`integration_test/acceptance/**`)다. 처리방침 항목은 엔지니어 소유라 TASK-7 이 TASK-10 뒤에 그 TC 로 검증한다. TASK-10 은 진입 웨이브가 아니라 TASK-0m 에 들지 않는다(TASK-0m 은 done 이다).
 - TASK-11 을 둔 까닭: 재진입 판 ADR-0020 6절이 체크리스트 항목을 열로 늘렸고(「영어 개인정보처리방침 열림」) TASK-9 는 done 이다. 같은 파일이라 TASK-9 뒤에 둔다.
+- TASK-12 를 TASK-6 과 나눈 까닭: Q-result-expectation-gap-29 뒤 판 테스트 계획이 TC-020·022 의 기준값 전제와 경계 값을 바꿨고 TC 작성은 QA 소유 경로다. TASK-6 은 TASK-12 뒤에 그 TC 로 검증한다. TASK-12 는 진입 웨이브가 아니라 TASK-0m 에 들지 않는다.
+- TASK-13 을 둔 까닭: 같은 판 ADR-0020 배포 순서 2·6절 근거 줄이 기준값을 999 로 고쳤고 TASK-9·11 은 done 이다. 체크리스트의 `amount > 1000` 쿼리는 실판매가 1000원 구매를 놓쳐 P 를 잘못 읽는다. 같은 파일이라 TASK-11 뒤에 둔다.
 - TASK-0c 를 두지 않는 까닭: 대상 저장소에 `.github/workflows/ci.yml`(CIC-0001 필수·CIC-0002 acceptance 비필수, `pull_request` 가지 필터 없음)이 있고 ADR-0020 7절이 이 에픽에서 새 CI 체크와 job 을 두지 않기로 했다. CIC-0001 테스트 명령은 이미 `--exclude '**/acceptance/**'` 꼴이다(`context/TASK-0a.md` 3절).
 - TASK-0d 를 두는 까닭: 테스트 계획이 integration 층을 배정했다(TC 19개).
 - TASK-1 이 TASK-8 앞인 까닭: ADR-0019 2절 골든 만드는 순서. 골든은 사전 글이 바뀌기 전 판정·자리·`en` 글로 뽑혀야 하고, 골든 단위 시험이 TASK-1 PR 에서 green 으로 필수 체크에 들어가야 다시 쓰기 PR 이 고르기를 바꿀 때 막힌다.
@@ -97,23 +101,23 @@ TASK-5 (결과 페이지 조립, TASK-1·2·3·4 뒤)
 | REQ-result-expectation-gap-009·017·019 | TASK-1, TASK-8(017·019 유지) |
 | REQ-result-expectation-gap-010·011, UX-result-expectation-gap-03 | TASK-4 |
 | REQ-result-expectation-gap-012·020 | TASK-2 |
-| REQ-result-expectation-gap-013·014·015 | TASK-6 |
+| REQ-result-expectation-gap-013·014·015 | TASK-6(TC-020·022 작성은 TASK-12) |
 | REQ-result-expectation-gap-018 | TASK-8 |
 | REQ-result-expectation-gap-021, UX-result-expectation-gap-04 | TASK-7(화면), TASK-11(영어 판이 열린 뒤에만 내는 운영 조건) |
 | REQ-result-expectation-gap-022 | TASK-4(화면 상태), TASK-5(페이지가 저장 값을 넘김) |
-| NFR-result-expectation-gap-01·02·03 | TASK-9, TASK-11(NFR-03 의 D 조건) |
+| NFR-result-expectation-gap-01·02·03 | TASK-9, TASK-11(NFR-03 의 D 조건), TASK-13(NFR-03 의 P·전환 대조 기준값) |
 | AC-result-expectation-gap-001·002·003·006·007·008·026·030·033 | TASK-5(TC-001·002·003·006·007·008·009·028·033·035) |
 | AC-result-expectation-gap-004·005·020 | TASK-3(TC-004·005·023) |
 | AC-result-expectation-gap-009·010·012·013·014·032 | TASK-4(TC-010·011·014·015·016·017), TASK-2(TC-012) |
 | AC-result-expectation-gap-011·015·024 | TASK-2(TC-013·018·027) |
-| AC-result-expectation-gap-016~019 | TASK-6(TC-019~022) |
+| AC-result-expectation-gap-016~019 | TASK-6(TC-019~022), TASK-12(TC-020·022 다시 쓰기) |
 | AC-result-expectation-gap-021·023 | TASK-1(TC-024·026), TASK-8(TC-024·026 유지), TASK-5(TC-001·003 의 en 배치) |
 | AC-result-expectation-gap-022 | TASK-8(TC-025) |
 | AC-result-expectation-gap-025 | TASK-7(TC-029, 작성은 TASK-10) |
-| AC-result-expectation-gap-027·028·029 | TASK-9(TC-030·031·032), TASK-11(TC-032) |
+| AC-result-expectation-gap-027·028·029 | TASK-9(TC-030·031·032), TASK-11(TC-032), TASK-13(TC-032) |
 | AC-result-expectation-gap-031 | TASK-5(TC-034) |
 
-테스트 계획의 TC 35개(001~035)는 모두 어느 task 의 V 에 있다. 자동 TC 32개는 TASK-0b 가 쓰고(`authors`, TC-029 는 재진입 판 글로 TASK-10 이 다시 쓴다), device_manual TC 셋(030·031·032)은 TASK-9 의 V 가 서명 근거 자리를 맡는다. `baseline: green` 을 단 TC 는 없다. PRD 의 must AC 는 모두 위 표의 task V 에 있다. 범위 밖(PRD 5절) 항목을 구현하는 task 는 없다.
+테스트 계획의 TC 35개(001~035)는 모두 어느 task 의 V 에 있다. 자동 TC 32개는 TASK-0b 가 쓰고(`authors`, TC-029 는 재진입 판 글로 TASK-10 이, TC-020·022 는 Q-29 뒤 판 글로 TASK-12 가 다시 쓴다), device_manual TC 셋(030·031·032)은 TASK-9 의 V 가 서명 근거 자리를 맡는다. `baseline: green` 을 단 TC 는 없다. PRD 의 must AC 는 모두 위 표의 task V 에 있다. 범위 밖(PRD 5절) 항목을 구현하는 task 는 없다.
 
 ## N. Notes
 
@@ -136,4 +140,12 @@ TASK-5 (결과 페이지 조립, TASK-1·2·3·4 뒤)
   - `context/TASK-0a.md` 1절 sha·2.5(ADR-0020 새 판)·3절 마지막 행(`en` 약관 404 자리와 `GLOBAL.en` 없음, ADR N절이 TASK-0a 에 맡긴 Q-28 확인 둘)과 `context/TASK-0b.md`(테스트 계획 새 판의 TC-029·5절·N절)를 고쳤다.
   - 상류 확인 요청 2(로캘과 처리방침 판)는 처리방침 쪽이 Q-28 답과 ADR-0020 으로 정해졌다(`ko` 판 목록과 `GLOBAL.en`). 결과 화면 새 문구의 다른 로캘 값(TASK-3·4)은 그대로 열려 있다.
   - 이 계획 세션은 Source 작업 트리(HEAD `9010ae6`)의 task 파일 상태(done·blocked·todo)를 고치지 않았다. TASK-6 은 파일 상태가 todo 이고 N절에 2026-11-02 blocked 사유가 있다. 상태 전이는 L0 몫이다.
+- 2026-11-02 S4a 재진입(Q-result-expectation-gap-29 답 뒤) 반복 1. 입력 사본에 `findings/` 가 없어 고칠 지문이 없었다. 상류가 S3 재진입으로 바뀌었다: ADR-0018(`TEST_PAYMENT_MAX_AMOUNT.KRW` 1000 → 999, 인수 시험 전제 "실판매가는 기준값 초과"), ADR-0020(배포 순서 2·6절 근거 줄의 기준값 999), 테스트 계획 TC-020·022(기준값 999 확인, 경계 999 → 참·1000 → 거짓, 결제 확인 행 금액 `LUCK_DEEP_AMOUNT`)와 N절 9 끝·11. 다른 ADR·UXDR·PRD 는 같다. 바꾼 것:
+  - TASK-12(QA, `authors` TC-020·022)를 더했다. 첫 판은 TASK-0b(done)가 썼고 999 기준으로는 통과할 수 없어 TASK-6 이 `spec_gap` 으로 멈췄다. 각 TC 는 `it` 하나로 두어 얼린 TC 별 테스트 수를 바꾸지 않는다. TASK-6 이 epic root 에 없으므로 스텁(`{ KRW: 1000 }`) 위에서 기준값 단언으로 red 다.
+  - TASK-6 의 deps 와 3절 선행 task 에 TASK-12 를 더하고 N절에 재계획 소절을 덧붙였다(경계 값과 기준값 조건을 새 판으로 읽는다). 상태는 blocked 그대로이고 재개 조건은 TASK-12 done 이다.
+  - TASK-13(엔지니어)을 더했다. done 인 TASK-9·11 의 체크리스트 2.4·2.8·2.9 쿼리와 설명이 `amount <= 1000`·`amount > 1000` 이라 실판매가 1000원 구매를 테스트 결제로 세고 P 를 찾지 못한다.
+  - `context/TASK-0a.md` 1절 sha(ADR-0018·0020·테스트 계획)와 2.3(ADR-0018 2절 결정·테스트 결제, 6절 주석)·2.5(체크리스트 근거 줄)를, `context/TASK-0b.md` 머리·1절 표·TC-020·022·원문 N절 9·11 을 새 판으로 고쳤다.
+  - 상류 확인 요청 5(테스트 결제 정의)는 Q-29 답으로 (a) 소액 기준이 쓰여 닫혔다.
+  - INDEX 표의 TASK-6(blocked)·TASK-11(done) 상태를 task 파일에 맞췄다. 이 세션은 task 파일 상태를 고치지 않았다.
+  - 같은 날 새 단계 루프 실행(입력 매니페스트 created 2026-11-02T08:47:01+0900)의 반복 1에서 다시 대조했다. 입력 사본의 sha256 이 `context/TASK-0a.md` 1절 값과 모두 같고 `findings/` 가 없었다. TASK-12·13 범위는 테스트 계획 TC-020·022 원문, 그리고 체크리스트 2.4(97·101·102·108행)·2.8(201행)·2.9(229행)의 1000 기준 줄과 맞는다. task 와 context 는 바꾸지 않았다.
 - 운영 위험(task 없음): 결과 페이지가 공유 캐시에 실리면 창작자 응답이 다른 브라우저에 나간다(ADR-0016 3절). TASK-5 가 요청 쿠키를 읽어 동적 렌더로 두고 TASK-9 체크리스트의 배포 뒤 확인이 운영 `Cache-Control` 을 본다.

@@ -15,7 +15,7 @@ superseded-by: null
 
 # result-expectation-gap 테스트 계획 사본 (S4b 워커용, QA 트랙)
 
-S4b 워커는 Product 저장소를 읽지 못한다. S4a 계획 세션이 승인된 테스트 계획(Product `epics/result-expectation-gap/test-plan.md`, 첫 판 git blob `ba6d672be27a99dcca158bca24cccbb45d4e080c`, 2026-11-02 S3 재진입 판 git blob `73aa8ae793159ab49337603688c57ab8814f387f`, sha256 `51dcd5bd169917564ff815482adc12ae06d4752109960a3958d2b6ecb9ec972d`)의 본문을 2절에 옮겼다. 재진입 판에서 바뀐 것은 TC-result-expectation-gap-029 의 전제·작성 시점·관측 결과, 5절 global-launch 약관 시험 보존 줄, N절 4 의 번호와 N절 10 이고 2절 사본도 그 글로 고쳤다. 원문과 다르면 원문이 이긴다. 심볼의 시그니처는 `context/TASK-0a.md` 2절, UX 원문은 brief.md 5절이다. 이 계획에서 `baseline: green` 을 단 TC 는 없다.
+S4b 워커는 Product 저장소를 읽지 못한다. S4a 계획 세션이 승인된 테스트 계획(Product `epics/result-expectation-gap/test-plan.md`, 첫 판 git blob `ba6d672be27a99dcca158bca24cccbb45d4e080c`, 2026-11-02 S3 재진입 판 git blob `73aa8ae793159ab49337603688c57ab8814f387f`, 2026-11-02 Q-result-expectation-gap-29 뒤 재진입 판 git blob `d3779b39a75de4e2bbc007e92cdee7c624bd55ed`, sha256 `2a5dbc17d7427468bcd042c187876ae7aeb88b9965e10cc04e1f83c51f192cbc`)의 본문을 2절에 옮겼다. 첫 재진입 판에서 바뀐 것은 TC-result-expectation-gap-029 의 전제·작성 시점·관측 결과, 5절 global-launch 약관 시험 보존 줄, N절 4 의 번호와 N절 10 이다. Q-29 뒤 판에서 바뀐 것은 TC-result-expectation-gap-020·022 의 전제(기준값 999, 실판매가는 기준값 초과)·`isTestPayment` 경계 값·결제 확인 행 금액과 N절 9 끝·N절 11 이다. 2절 사본도 그 글로 고쳤다. 원문과 다르면 원문이 이긴다. 심볼의 시그니처는 `context/TASK-0a.md` 2절, UX 원문은 brief.md 5절이다. 이 계획에서 `baseline: green` 을 단 TC 는 없다.
 
 ## 1. TC 와 task
 
@@ -27,7 +27,8 @@ S4b 워커는 Product 저장소를 읽지 못한다. S4a 계획 세션이 승인
 | 010·011·014·015·016·017 | widget | TASK-0b | TASK-4 |
 | 034 | widget | TASK-0b | TASK-5 |
 | 012·013·018·027 | integration | TASK-0b | TASK-2 |
-| 019·020·021·022 | integration | TASK-0b | TASK-6 |
+| 019·021 | integration | TASK-0b | TASK-6 |
+| 020·022 | integration | TASK-0b(첫 판), TASK-12(Q-29 뒤 판 글로 다시 씀) | TASK-6 |
 | 024·026 | golden | TASK-0b | TASK-1(TASK-8 이 green 유지) |
 | 025 | integration | TASK-0b | TASK-8 |
 | 029 | integration | TASK-0b(첫 판), TASK-10(global-launch `GLOBAL.en` 뒤 다시 씀) | TASK-7 |
@@ -213,9 +214,9 @@ verifies: AC-result-expectation-gap-016; oracle: integration
 #### TC-result-expectation-gap-020 전환 대조 쿼리가 결제 확인된 luck-deep 구매만 센다
 verifies: AC-result-expectation-gap-017; oracle: integration
 
-- 전제: S·E 는 TC-result-expectation-gap-019 와 같다. `sqliteD1()` 에 기존 결과 저장 메서드로 개인 결과를 만들고 기존 구매 저장소(`createD1PurchaseStore`, ADR-0001)의 메서드로 구매 행을 만든다. 실판매가 `LUCK_DEEP_AMOUNT` 는 기존 luck-deep 가격 상수이고 1000 보다 큰지 먼저 확인한다. 기간 안 결과 c01~c10(`2026-11-03T12:00:00+09:00` 부터 한 시간 간격). c01·c02 에 결제 확인 luck-deep(`LUCK_DEEP_AMOUNT`), c03 에 결제 확인 전 luck-deep, c04 에 결제 확인 뒤 환불 시각이 있는 luck-deep, c05 에 결제 확인 luck-deep `amount` 100(테스트 결제), c06~c10 은 구매 없음. c00 은 `2026-11-01T23:59:59+09:00` 에 만들고 결제 확인 luck-deep 을 단다. c11 은 `2026-11-09T00:00:00+09:00`(= E) 에 만든다.
-- 동작: `src = createD1ConversionSource(db)` 로 `computeConversion(await src.listPersonalResults(), await src.listLuckDeepPurchases(), parsePeriod(S, E))` 와 `formatConversion` 을 부른다. `isTestPayment` 를 `{ amount: 1000, currency: 'KRW' }`·`{ amount: 1001, currency: 'KRW' }`·`{ amount: 100, currency: 'USD' }` 로 부른다.
-- 관측 결과: `results` 10, `convertedResults` 2, `ratePercent` 20, `orphanPaid` 0 이다. 마지막 줄 JSON 이 같은 값이다. `isTestPayment` 가 차례로 true·false·false 다. `listLuckDeepPurchases` 가 c03·c04·c05 행도 담는다(거르기가 함수 안에서 일어남).
+- 전제: S·E 는 TC-result-expectation-gap-019 와 같다. `sqliteD1()` 에 기존 결과 저장 메서드로 개인 결과를 만들고 기존 구매 저장소(`createD1PurchaseStore`, ADR-0001)의 메서드로 구매 행을 만든다. 실판매가 `LUCK_DEEP_AMOUNT` 는 기존 luck-deep 가격 상수다(지금 1000). 먼저 `TEST_PAYMENT_MAX_AMOUNT.KRW` 가 999 이고 `LUCK_DEEP_AMOUNT` 가 그 기준값보다 큰지 확인한다(전제는 "실판매가는 기준값 초과", Q-result-expectation-gap-29 답대로). 따로 적지 않은 결제 확인 luck-deep 행의 `amount` 는 `LUCK_DEEP_AMOUNT` 다. 기간 안 결과 c01~c10(`2026-11-03T12:00:00+09:00` 부터 한 시간 간격). c01·c02 에 결제 확인 luck-deep(`LUCK_DEEP_AMOUNT`), c03 에 결제 확인 전 luck-deep, c04 에 결제 확인 뒤 환불 시각이 있는 luck-deep, c05 에 결제 확인 luck-deep `amount` 100(테스트 결제), c06~c10 은 구매 없음. c00 은 `2026-11-01T23:59:59+09:00` 에 만들고 결제 확인 luck-deep 을 단다. c11 은 `2026-11-09T00:00:00+09:00`(= E) 에 만든다.
+- 동작: `src = createD1ConversionSource(db)` 로 `computeConversion(await src.listPersonalResults(), await src.listLuckDeepPurchases(), parsePeriod(S, E))` 와 `formatConversion` 을 부른다. `isTestPayment` 를 `{ amount: 999, currency: 'KRW' }`·`{ amount: 1000, currency: 'KRW' }`·`{ amount: LUCK_DEEP_AMOUNT, currency: 'KRW' }`·`{ amount: 100, currency: 'USD' }` 로 부른다.
+- 관측 결과: `results` 10, `convertedResults` 2, `ratePercent` 20, `orphanPaid` 0 이다. 마지막 줄 JSON 이 같은 값이다. `isTestPayment` 가 차례로 true·false·false·false 다(999 는 테스트 결제, 실판매가 1000 은 실구매). `listLuckDeepPurchases` 가 c03·c04·c05 행도 담는다(거르기가 함수 안에서 일어남).
 
 #### TC-result-expectation-gap-021 한 결과에 결제 확인 구매가 둘이어도 결과 하나로 센다
 verifies: AC-result-expectation-gap-018; oracle: integration
@@ -227,7 +228,7 @@ verifies: AC-result-expectation-gap-018; oracle: integration
 #### TC-result-expectation-gap-022 화면 변경 배포 전 기간도 이 에픽 기록 없이 같은 수를 낸다
 verifies: AC-result-expectation-gap-019; oracle: integration
 
-- 전제: TC-result-expectation-gap-020 의 픽스처를 기간 S′ = `2026-10-12T00:00:00+09:00`, E′ = `2026-10-19T00:00:00+09:00` 로 같은 간격만큼 옮긴다. db 는 이 에픽 이관 바로 앞 번호까지 적용한 `sqliteD1UpTo(<이 에픽 이관 번호 − 1>)` 다(N절 3).
+- 전제: TC-result-expectation-gap-020 의 픽스처를 기간 S′ = `2026-10-12T00:00:00+09:00`, E′ = `2026-10-19T00:00:00+09:00` 로 같은 간격만큼 옮긴다. 금액도 그대로다(결제 확인 행은 `LUCK_DEEP_AMOUNT`, c05 는 `amount` 100). TC-result-expectation-gap-020 의 기준값 확인(`TEST_PAYMENT_MAX_AMOUNT.KRW` 999 < `LUCK_DEEP_AMOUNT`)을 이 TC 에서도 먼저 한다. db 는 이 에픽 이관 바로 앞 번호까지 적용한 `sqliteD1UpTo(<이 에픽 이관 번호 − 1>)` 다(N절 3).
 - 동작: 그 db 의 `sqlite_master` 에서 `result_reactions` 를 찾는다. `pragma table_info` 로 결과 표와 `purchases` 칸 목록을 읽어 `CONVERSION_READ_COLUMNS` 와 견준다. `createD1ConversionSource(db)` 로 TC-result-expectation-gap-020 과 같은 계산을 한다. 대조로 같은 픽스처를 `sqliteD1()`(이관 적용) 에 넣고 반응 기록 다섯 건을 c01~c05 에 더해 다시 센다.
 - 관측 결과: `result_reactions` 가 없다. `CONVERSION_READ_COLUMNS.results`·`.purchases` 의 칸이 모두 그 db 에 있다(`currency` 는 칸이 없으면 빼고 본다). 결과가 `results` 10, `convertedResults` 2, `ratePercent` 20 이다. 대조의 값도 같다.
 
@@ -366,11 +367,13 @@ verifies: NFR-result-expectation-gap-04, AC-result-expectation-gap-026; oracle: 
 6. TC-result-expectation-gap-023 은 Next.js 가 응답을 기다리는 동안 `loading.tsx` 를 보인다는 프레임워크 동작에 기대어 그 표시 자체만 렌더한다. 실제 지연 이동은 jsdom 에서 재현하지 않는다. `Loading` 이 인자와 결과 데이터를 받지 않는다는 것이 담을 길이 없다는 근거다(ADR-0016 2절).
 7. TC-result-expectation-gap-028 은 HTML 만 본다. `react-dom/server` 는 RSC 페이로드를 만들지 않으므로 페이로드 쪽은 `listReactions` 호출 0회와 `ReactionList` 가 렌더 트리에 없다는 것으로 판정한다(ADR-0016 2절 창작자가 아닐 때의 응답). 운영 응답의 `Cache-Control` 은 ADR-0020 배포 뒤 확인 몫이다.
 8. `baseline: green` 은 붙이지 않았다. 바꾸기 전과 같음을 보는 TC 셋(008·024·026)도 새 Key(`01.paid_slot`)나 새 심볼(`dumpSelection`·골든 파일)에 기대어 작성 직후 red 다. 골든 task(ADR-0019)가 TASK-0b 보다 먼저 머지되면 TC-result-expectation-gap-024·026 은 작성 직후 green 일 수 있다. 그때는 S4a 순서를 보고 이 두 TC 에 `baseline: green` 을 붙이는 판을 다시 승인받는다.
-9. 상류 결함은 찾지 못했다. PRD 문장을 바꾸거나 새 AC 를 요구하는 것이 없다. ADR-0016 N절(fortune-calendar 자리)·ADR-0018 N절(테스트 결제 정의)의 상류 확인 요청은 답이 와도 이 계획의 기대값(덩어리 수, 10·2·20%)을 바꾸지 않는다. ADR-0018 의 (b)·(c) 가 골라지면 TC-result-expectation-gap-020·022 의 테스트 결제 픽스처를 고친다.
+9. 상류 결함은 찾지 못했다. PRD 문장을 바꾸거나 새 AC 를 요구하는 것이 없다. ADR-0016 N절(fortune-calendar 자리)·ADR-0018 N절(테스트 결제 정의)의 상류 확인 요청은 답이 와도 이 계획의 기대값(덩어리 수, 10·2·20%)을 바꾸지 않는다. ADR-0018 의 (b)·(c) 가 골라지면 TC-result-expectation-gap-020·022 의 테스트 결제 픽스처를 고친다(Q-result-expectation-gap-29 답으로 (a) 소액 기준이 쓰여 지금은 해당 없다, N절 11).
 10. 2026-11-02 S3 재진입 반복 1(QA 트랙). 입력 사본에 findings 가 없었다. `[S3]` 표지 질문 Q-result-expectation-gap-28 답(「영어 판이 열릴 때까지 이 항목 작업을 기다린다」, [log:29])을 옮겼다. TC-result-expectation-gap-029 는 `ko`·`en` 둘 다 통과 조건으로 두고(한국어 판만으로 통과시키지 않는다), 작성 시점을 global-launch 의 `GLOBAL.en` 판 코드가 epic root 에 든 뒤로 묶었으며(ADR-0020 2절 「작업 대기」), `en` 문맥은 `isGlobalLaunchEnabled` 모듈 대체로 만든다고 적었다. 5절에 global-launch 약관 시험 보존 줄을 더했다. 1절 문구 정본과 N절 4 에 남아 있던 임시 번호(9002·9003·9005)를 붙은 번호(UXDR-0016·0017, ADR-0017·0020)로 고쳤다. 이 답은 AC-result-expectation-gap-025 의 언어 판 범위를 바꾸지 않아 상류 결함이 아니고 다른 TC 의 기대값도 그대로다. 운영 배포 대기(D 가 영어 처리방침 열림 뒤)는 TC-result-expectation-gap-030~032 의 서명 시점을 늦출 뿐 판정 기준을 바꾸지 않는다.
+11. 2026-11-02 S3 재진입(Q-result-expectation-gap-29 답 뒤) 반복 1(QA 트랙). 입력 사본에 findings 가 없었다. `[S3]` 표지 질문 Q-result-expectation-gap-29 답(「기준 999원으로 내림」, [log:30])과 그에 맞춘 ADR-0018 의 `TEST_PAYMENT_MAX_AMOUNT.KRW` 999 를 옮겼다. 상세 리포트 실판매가가 1000원이라 옛 TC-result-expectation-gap-020 의 "실판매가는 1000 초과" 전제와 `isTestPayment` 경계(1000 → 참)는 실구매를 테스트 결제로 쳤다. 고친 것: TC-result-expectation-gap-020 전제를 "`TEST_PAYMENT_MAX_AMOUNT.KRW` 가 999 이고 실판매가는 그 기준값 초과" 확인으로 바꾸고 결제 확인 행의 기본 금액을 `LUCK_DEEP_AMOUNT` 로 적었다. 경계 시험 값을 999 → 참, 1000 → 거짓, `LUCK_DEEP_AMOUNT` → 거짓, USD 100 → 거짓으로 바꿨다. TC-result-expectation-gap-022 에 같은 금액과 기준값 확인을 적었다. 테스트 결제 픽스처 c05(`amount` 100)와 기대 수(10·2·20%)는 그대로다. 이 답은 REQ-result-expectation-gap-014·AC-result-expectation-gap-017·019 의 문장을 바꾸지 않아 상류 결함이 아니다. 다른 TC 는 바꾸지 않았다.
 
 ## N. Notes
 
 - 원문 머리 줄 수준을 한 단계씩 내렸다(이 사본의 2절 안에 넣으려고). 글은 바꾸지 않았다.
 - 원문 N절 8 대로 이 계획은 골든 task(TASK-1)를 TASK-0b 뒤(TASK-0m 뒤)에 두어 TC-result-expectation-gap-024·026 이 작성 직후 red 다.
 - 2026-11-02 S4a 재계획: 재진입 판 TC-result-expectation-gap-029 는 TASK-0b 가 쓴 첫 판(영어 판이 404 라 red)을 TASK-10(QA)이 global-launch `GLOBAL.en` 판 코드가 epic root 에 든 뒤 다시 쓴다. TASK-10 은 TC-029 를 지금처럼 `it` 하나로 두어 진입 웨이브에서 얼린 TC 별 테스트 수(1)를 바꾸지 않는다. TASK-7 은 TASK-10 뒤에 그 TC 로 검증한다.
+- 2026-11-02 S4a 재계획(Q-29 뒤): Q-29 뒤 판 TC-result-expectation-gap-020·022 는 TASK-0b 가 쓴 첫 판(실판매가 1000 초과 전제, `isTestPayment(1000)` 참)을 TASK-12(QA)가 다시 쓴다. 각 TC 를 지금처럼 `it` 하나로 두어 얼린 TC 별 테스트 수를 바꾸지 않는다. TASK-6 은 TASK-12 뒤에 두 TC 로 검증한다.
