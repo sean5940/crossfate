@@ -1,0 +1,214 @@
+// @vitest-environment node
+/**
+ * 결과 본문의 덩어리 순서(TC-001)와 처음 렌더에서 구획이 접힌 상태(TC-003)를 서버 렌더 HTML 로 본다.
+ *
+ * 로캘 `ko`·`en`, 창작자 문맥과 다른 브라우저 문맥 (가) 를 모두 돈다.
+ * 던질 수 있는 호출은 settle 로 감싸 assertion 실패로 끝나게 한다.
+ */
+
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import type { Locale as AppLocale } from "@crossfate/narrate";
+
+import { createMemoryReactionStore } from "@/server/reactions/memory-reaction-store";
+
+import { describeError, found, settle } from "../open-to-unlock/support/assert-helpers";
+import {
+  expectFixturesReady,
+  expectKeysMatchRegistry,
+  expectLayoutMessages,
+  expectReactionMessages,
+  loadRepresentatives,
+} from "./head-checks";
+import { renderResultHtml, resetRenderContext, useRenderContext } from "./page-render";
+import { creatorContext, otherBrowserContexts } from "./support/browser-context";
+import type { BrowserContext } from "./support/browser-context";
+import { LAYOUT_EN, LAYOUT_KO, uxKey } from "./support/copy";
+import { childKeys, findAllByKey, isBefore, isHidden, parseHtml, textsByKey } from "./support/html-reading";
+import { createReadingSource, useReadingSource } from "./support/reading-fixture";
+import { purchaseStoreFor, useReactionStore, useStore } from "./support/store-swap";
+
+vi.hoisted(() => {
+  process.env.NEXT_PUBLIC_PREVIEW_LOCALES = "en";
+});
+vi.setConfig({ testTimeout: 60_000 });
+vi.mock("@/node_modules/server-only/index.js", () => ({}));
+vi.mock("@/server/result-view/result-reading-source", async () => (await import("./support/reading-fixture")).readingSourceModule);
+vi.mock("@/server/result-view/request-cookie", async () => (await import("./support/browser-context")).requestCookieModule);
+vi.mock("@/server/reactions/reaction-store", async (importOriginal) => (await import("./support/store-swap")).reactionStoreModule(await importOriginal()));
+vi.mock("@/server/purchases/purchase-store", async () => (await import("./support/store-swap")).holderPurchaseStoreModule);
+vi.mock("@/server/open-step/report-content-source", async () => (await import("./report-source-ids")).reportContentSourceModule);
+vi.mock("@/node_modules/next/headers.js", async () => (await import("../open-to-unlock/support/sessions")).nextHeadersSessionModule);
+vi.mock("@/node_modules/next/navigation.js", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  ...(await import("../open-to-unlock/support/page-env")).navigationHooks,
+}));
+vi.mock("@/node_modules/next/cache.js", async () => (await import("../open-to-unlock/support/page-env")).nextCacheModule);
+vi.mock("@/node_modules/next/og.js", async () => (await import("../open-to-unlock/support/page-env")).nextOgModule);
+vi.mock("@/lib/db", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  ...(await import("./page-render")).pageLibDbModule,
+}));
+
+afterEach(resetRenderContext);
+
+const LOCALES: readonly AppLocale[] = ["ko", "en"];
+
+type Cases = { label: string; locale: AppLocale; context: BrowserContext; isCreator: boolean }[];
+
+function casesFor(resultId: string): Cases {
+  const other = otherBrowserContexts(resultId)[0] as BrowserContext;
+  return LOCALES.flatMap((locale) => [
+    { label: `${locale} 창작자`, locale, context: creatorContext(resultId), isCreator: true },
+    { label: `${locale} 다른 브라우저(가)`, locale, context: other, isCreator: false },
+  ]);
+}
+
+async function headChecks(): Promise<void> {
+  await expectKeysMatchRegistry();
+  for (const locale of LOCALES) {
+    await expectLayoutMessages(locale);
+    await expectReactionMessages(locale);
+  }
+  await expectFixturesReady();
+}
+
+/** 사지 않음 상태로 결과 페이지를 렌더해 읽는다. 렌더가 던지면 assertion 실패다. */
+async function renderDoc(locale: AppLocale, resultId: string, context: BrowserContext) {
+  useStore(purchaseStoreFor("none", resultId));
+  useReactionStore(createMemoryReactionStore());
+  useReadingSource(createReadingSource({}));
+  useRenderContext(context, resultId);
+  const rendered = await settle(() => renderResultHtml(locale, resultId));
+  expect(rendered.ok, rendered.ok ? "" : `${locale} 렌더: ${describeError(rendered.error)}`).toBe(true);
+  return parseHtml(rendered.ok ? rendered.value : "");
+}
+
+function firstByKey(root: ParentNode, shortKey: string): Element {
+  const all = findAllByKey(root, uxKey(shortKey));
+  expect(all.length, `${shortKey} 요소 수`).toBeGreaterThanOrEqual(1);
+  return found(all[0], shortKey);
+}
+
+describe("결과 본문 배치", () => {
+  it("TC-result-expectation-gap-001 결과 본문 첫 덩어리가 운세 요약이고 유형 이름·성격 설명은 유료 안내 자리 뒤에 온다", async () => {
+    await headChecks();
+    const { R_MAIN } = await loadRepresentatives();
+    const resultId = found(R_MAIN, "R_MAIN");
+    const { buildResultReading } = await import("@/server/result-view/result-reading");
+    const { SELECTION_FIXTURE_INPUTS, SELECTION_REFERENCE_TIME } = await import("@/server/results/selection-snapshot");
+    const fixtureInput = found(
+      SELECTION_FIXTURE_INPUTS.find((entry) => `r-reg-${entry.id}` === resultId),
+      "R_MAIN 입력",
+    );
+
+    for (const { label, locale, context, isCreator } of casesFor(resultId)) {
+      const reading = await buildResultReading(fixtureInput.input, locale, SELECTION_REFERENCE_TIME);
+      const messages = locale === "ko" ? LAYOUT_KO : LAYOUT_EN;
+      const { document, close } = await renderDoc(locale, resultId, context);
+
+      const bodies = findAllByKey(document, uxKey("01.result_body"));
+      expect(bodies.length, `${label} 의 01.result_body 요소 수`).toBe(1);
+      const keys = childKeys(found(bodies[0], "result_body"));
+      expect(keys.slice(0, 3), `${label} 의 첫 세 덩어리`).toEqual([
+        uxKey("01.fortune_summary"),
+        uxKey("01.paid_slot"),
+        uxKey("01.type_block"),
+      ]);
+      if (isCreator) expect(keys[3], `${label} 의 네 번째 덩어리`).toBe(uxKey("03.reaction_list"));
+      else expect(keys[3], `${label} 의 네 번째 덩어리`).toBe(uxKey("02.section_list"));
+      expect(keys[keys.length - 1], `${label} 의 마지막 덩어리`).toBe(uxKey("02.section_list"));
+
+      const summary = firstByKey(document, "01.fortune_summary");
+      const slot = firstByKey(document, "01.paid_slot");
+      const later = [
+        firstByKey(document, "01.type_name"),
+        firstByKey(document, "01.type_image"),
+        firstByKey(document, "02.section_toggle"),
+        firstByKey(document, "02.section_body"),
+      ];
+      for (const element of later) {
+        expect(isBefore(summary, element), `${label} 운세 요약이 ${element.getAttribute("data-ux-key")} 보다 앞`).toBe(true);
+        expect(isBefore(slot, element), `${label} 유료 안내 자리가 ${element.getAttribute("data-ux-key")} 보다 앞`).toBe(true);
+      }
+      expect(textsByKey(document, uxKey("02.section_toggle"))[0], `${label} 첫 구획 제목`).toBe(messages.personalityTitle);
+      expect(textsByKey(document, uxKey("01.fortune_summary_title"))[0], `${label} 운세 요약 제목`).toBe(messages.fortuneSummaryTitle);
+      expect(textsByKey(document, uxKey("01.type_name"))[0], `${label} 유형 이름`).toBe(reading.typeBlock.name);
+      close();
+    }
+  });
+});
+
+describe("접힘 처음 상태", () => {
+  it("TC-result-expectation-gap-003 처음 렌더에서 나머지 구획은 제목만 보이고 본문은 숨어 있다", async () => {
+    await headChecks();
+    const { R_MAIN } = await loadRepresentatives();
+    const resultId = found(R_MAIN, "R_MAIN");
+    const { buildResultReading } = await import("@/server/result-view/result-reading");
+    const { SELECTION_FIXTURE_INPUTS, SELECTION_REFERENCE_TIME } = await import("@/server/results/selection-snapshot");
+    const { assembleResultBody, PERSONALITY_SECTION_ID } = await import("@/server/result-view/assemble");
+    const { pickReactionItems } = await import("@/server/result-view/reaction-items");
+    const { getResultLayoutMessages } = await import("@/components/result-layout/messages");
+    const fixtureInput = found(
+      SELECTION_FIXTURE_INPUTS.find((entry) => `r-reg-${entry.id}` === resultId),
+      "R_MAIN 입력",
+    );
+
+    for (const { label, locale, context, isCreator } of casesFor(resultId)) {
+      const reading = await buildResultReading(fixtureInput.input, locale, SELECTION_REFERENCE_TIME);
+      const model = assembleResultBody({
+        reading,
+        isCreator,
+        saved: {},
+        messages: getResultLayoutMessages(locale),
+      });
+      const { document, close } = await renderDoc(locale, resultId, context);
+
+      const toggles = findAllByKey(document, uxKey("02.section_toggle"));
+      const bodies = findAllByKey(document, uxKey("02.section_body"));
+      expect(model.sections.length, `${label} 의 구획 수`).toBeGreaterThanOrEqual(1);
+      expect(toggles.length, `${label} 의 02.section_toggle 수`).toBe(model.sections.length);
+      expect(toggles.map((toggle) => toggle.textContent), `${label} 의 구획 제목 차례`).toEqual(model.sections.map((section) => section.title));
+      expect(toggles[0]?.textContent, `${label} 첫 구획 제목`).toBe(getResultLayoutMessages(locale).personalityTitle);
+
+      for (const toggle of toggles) {
+        expect(toggle.tagName, `${label} 토글 요소`).toBe("BUTTON");
+        expect(toggle.getAttribute("aria-expanded"), `${label} 토글 aria-expanded`).toBe("false");
+        const controlled = document.getElementById(toggle.getAttribute("aria-controls") ?? "");
+        expect(controlled?.getAttribute("data-ux-key"), `${label} aria-controls 대상`).toBe(uxKey("02.section_body"));
+      }
+      expect(bodies.length, `${label} 의 02.section_body 수`).toBe(toggles.length);
+      for (const body of bodies) expect(body.hasAttribute("hidden"), `${label} 본문 hidden`).toBe(true);
+      for (const sentence of findAllByKey(document, uxKey("02.section_sentence"))) {
+        expect(isHidden(sentence) && sentence.closest(`[data-ux-key="${uxKey("02.section_body")}"]`) !== null, `${label} 문장이 숨은 본문 안`).toBe(true);
+      }
+
+      for (const section of reading.sections) {
+        if (section.kind !== "sentences") continue;
+        const index = model.sections.findIndex((entry) => entry.id === section.id);
+        expect(index, `${label} 구획 ${section.id} 의 모델 위치`).toBeGreaterThanOrEqual(0);
+        const bodyText = bodies[index]?.textContent ?? "";
+        for (const sentence of section.sentences) expect(bodyText.includes(sentence.text), `${label} ${section.id} 문장 ${sentence.text}`).toBe(true);
+      }
+
+      const personalityIndex = model.sections.findIndex((entry) => entry.id === PERSONALITY_SECTION_ID);
+      expect(personalityIndex, `${label} 성격 설명 구획 위치`).toBeGreaterThanOrEqual(0);
+      const personalityBody = found(bodies[personalityIndex], "성격 설명 본문");
+      const reactionCount = pickReactionItems(reading.personality.features).length;
+      const features = isCreator ? reading.personality.features.slice(reactionCount) : reading.personality.features;
+      const expectedSentences = [...features, ...reading.personality.others].map((sentence) => sentence.text);
+      expect(
+        textsByKey(personalityBody, uxKey("02.section_sentence")),
+        `${label} 성격 설명 본문 문장`,
+      ).toEqual(expectedSentences);
+
+      for (const shortKey of ["01.fortune_summary", "01.paid_slot", "01.type_block"]) {
+        expect(isHidden(firstByKey(document, shortKey)), `${label} ${shortKey} 숨김 여부`).toBe(false);
+      }
+      const reactionLists = findAllByKey(document, uxKey("03.reaction_list"));
+      expect(reactionLists.length, `${label} 의 03.reaction_list 수`).toBe(isCreator ? 1 : 0);
+      for (const list of reactionLists) expect(isHidden(list), `${label} 반응 목록 숨김 여부`).toBe(false);
+      close();
+    }
+  });
+});
