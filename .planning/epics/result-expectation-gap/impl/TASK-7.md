@@ -113,7 +113,7 @@ batch 3: `deploy-checklist.md` 2.2절의 줄 내용을 고칩니다. 자리 줄�
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
 | 1 | V1(unit 부분) 충족 · unit reaction-privacy-item.test.ts (Key 다섯, 번호 머리, 폴백) / V2 충족 · static 판 JSON 무변경, 신규 JSON 만 추가 / V4 충족 · gate_verify green 5 | skip: 호출처가 스텁 채움과 신규 파일뿐, export 시그니처 변경은 TASK-0a 스텁의 타입 좁힘(Partial) 하나 | 안 돌림: 화면에 아직 안 끼우는 컴포넌트라 batch 2 인수 테스트에서 확인 | 테스트: apps/web/components/reactions/__tests__/reaction-privacy-item.test.ts ← V1 — 케이스 5개 / 경계값 0·단위 변환 0·판정 순서 0·null 빈값 3·화면 동작 2<br>테스트 이름: 제목 5개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 5개 = 케이스 5개, 모두 V·결함 종류 대응<br>주석 문체: 직역·의인화·자리 0건 |
-| 2 | | | | |
+| 2 | V1 integration 부분 충족 · ko 판은 통과, en MY 는 404 로 실패(en 판이 모두 draft) / V1 unit 충족 · privacy-placement.test.ts, reaction-privacy-page.test.ts / V3 충족 · 메인이 기존 apps/web/lib/__tests__/legalPageEdition.test.ts 의 처리방침 전체 문자열 비교를 「반응 기록 항목과 조항 번호를 빼면 판 조건이 꺼진 렌더와 문자열 전체가 같다」로 고침(가짜 판 XX 는 자리 표에 없어 항목이 본문 끝에 붙으므로 전체 비교가 원리상 깨진다) / V4 충족 · gate_verify green 5 | skip: LegalPage default export 시그니처 그대로, 신규 모듈만 추가 | 안 돌림: 무인 워커는 dev 서버를 띄우지 않는다 | 테스트: apps/web/components/reactions/__tests__/privacy-placement.test.ts ← V1 — 케이스 9개 / 경계값 0·단위 변환 0·판정 순서 0·null 빈값 5·화면 동작 4, apps/web/components/reactions/__tests__/reaction-privacy-page.test.ts ← V1, V3 — 케이스 4개 / 화면 동작 4, apps/web/lib/__tests__/legalPageEdition.test.ts 「개인정보처리방침 화면은 반응 기록 항목과 조항 번호를 빼면 판 조건이 꺼진 렌더와 문자열 전체가 같다」 ← V3 (기존 시험 고침)<br>테스트 이름: 제목 13개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 13개 = 케이스 13개, 모두 V·결함 종류 대응<br>주석 문체: 직역·의인화·자리 0건 |
 | 3 | | | | |
 
 ## N. Notes

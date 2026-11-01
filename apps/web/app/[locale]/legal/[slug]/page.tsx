@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Fragment } from "react";
 
 import { OpenStepClauseSentence } from "@/components/open-step/OpenStepClauseSentence";
 import { OpenStepTermsSection } from "@/components/open-step/OpenStepTermsSection";
@@ -12,6 +13,14 @@ import {
 } from "@/components/open-step/legal-clause-messages";
 import { getOpenStepTermsMessages } from "@/components/open-step/terms-messages";
 import { PreviousVersions } from "@/components/PreviousVersions";
+import { getReactionPrivacyMessages } from "@/components/reactions/privacy-messages";
+import {
+  PRIVACY_REACTION_REVISED_AT,
+  koPreviousTitle,
+  reactionItemIndex,
+  withReactionPrivacyRevision,
+} from "@/components/reactions/privacy-placement";
+import { ReactionPrivacyItem } from "@/components/reactions/ReactionPrivacyItem";
 import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { pageContext } from "@/i18n/server";
@@ -54,8 +63,16 @@ export default async function LegalPage({ params }: Params) {
   const t = ui.legalPage;
   const { slug } = await params;
   const country = await visitor();
-  const doc = findLegal(locale, slug, country);
-  if (!doc) notFound();
+  const found = findLegal(locale, slug, country);
+  if (!found) notFound();
+
+  // 처리방침은 반응 기록 항목을 끼우고, 개정일이 정해졌으면 지금 판 글을 이전 판에 더한다.
+  const isPrivacy = slug === "privacy";
+  const doc = isPrivacy ? withReactionPrivacyRevision(found, PRIVACY_REACTION_REVISED_AT, koPreviousTitle) : found;
+  const edition = editionFor(locale, country);
+  const insertIndex =
+    isPrivacy && edition ? reactionItemIndex(edition.country, edition.locale, doc.sections.length) : -1;
+  const reactionItem = <ReactionPrivacyItem messages={getReactionPrivacyMessages(locale)} clauseNumberPrefix={`${insertIndex + 1}. `} />;
 
   // 열어보기 문장·새 절·접힘 Key 는 KR.ko 판에서만 그린다. 다른 판은 원문 그대로다.
   const openStep = isOpenStepLegalEdition(editionFor(locale, country));
@@ -80,9 +97,11 @@ export default async function LegalPage({ params }: Params) {
 
       <div className="mt-10 space-y-8">
         {doc.sections.map((s, i) => (
-          <section key={s.heading}>
+          <Fragment key={s.heading}>
+          {i === insertIndex && reactionItem}
+          <section>
             <h2 className="font-display text-xl font-bold text-[var(--color-gold-soft)]">
-              {i + 1}. {s.heading}
+              {i + 1 + (insertIndex >= 0 && i >= insertIndex ? 1 : 0)}. {s.heading}
             </h2>
             <div className="mt-3 space-y-2.5">
               {s.paragraphs.map((p) => {
@@ -106,7 +125,9 @@ export default async function LegalPage({ params }: Params) {
               })}
             </div>
           </section>
+          </Fragment>
         ))}
+        {insertIndex === doc.sections.length && reactionItem}
         {openStep && doc.slug === REFUND_SLUG && (
           <OpenStepTermsSection messages={getOpenStepTermsMessages(locale)} />
         )}

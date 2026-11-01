@@ -100,11 +100,20 @@ describe("약관 화면의 KR.ko 판 렌더", () => {
     expect(withoutKeys).toBe(detailsOf(baseline));
   });
 
-  it("개인정보처리방침 화면은 판 조건이 꺼진 렌더와 문자열 전체가 같다", async () => {
+  // 결과 반응 기록 항목은 판마다 자리가 달라(KR.ko 는 4번 뒤, 자리 표에 없는 XX 는 본문 끝) 그 구획과 조항 번호를 걷어 내고 견준다.
+  // 항목 자리와 번호는 components/reactions/__tests__ 의 시험이 따로 본다.
+  const withoutReactionItem = (html: string) =>
+    html
+      .replace(/<section data-ux-key="ux\.result_expectation_gap\.04\.reaction_privacy_item">.*?<\/section>/, "")
+      .replace(/(<h2 class="[^"]*">)\d+\. /g, "$1");
+
+  it("개인정보처리방침 화면은 반응 기록 항목과 조항 번호를 빼면 판 조건이 꺼진 렌더와 문자열 전체가 같다", async () => {
     const html = await render("privacy");
     const baseline = await baselineHtml("privacy");
 
-    expect(html).toBe(baseline);
+    expect(countOf(html, "ux.result_expectation_gap.04.reaction_privacy_item")).toBe(1);
+    expect(countOf(baseline, "ux.result_expectation_gap.04.reaction_privacy_item")).toBe(1);
+    expect(withoutReactionItem(html)).toBe(withoutReactionItem(baseline));
   });
 
   it("환불 정책 화면의 현재 판 본문에 전자상거래법 조항 괄호가 한 번만 나온다", async () => {
