@@ -25,6 +25,11 @@ export interface VerifyContext {
   /** 우리가 확인하려고 조회한 결제 아이디. */
   paymentId: string;
   priceOf(productId: ProductId): number | undefined;
+  /**
+   * 상품 가격표 말고도 받아들이는 원화 금액. 해외 접속 판매가(`OVERSEAS_PRICE_KRW`)가 국내와 같은
+   * KG이니시스 채널로 들어오므로 결제 확인과 웹훅이 이 값을 넘긴다. 없으면 가격표 가격만 받는다.
+   */
+  extraPrices?: readonly number[];
   /** 기록을 받아들일 채널 종류. 운영은 LIVE 다. */
   channelType: "LIVE" | "TEST";
   /** 결제창에 실어 보낸 채널 키. 다른 채널로 낸 결제는 받지 않는다. */
@@ -98,12 +103,14 @@ export function verifyPayment(payment: PortonePayment, ctx: VerifyContext): Veri
 
   // 총액(total)만 보면 쿠폰·포인트로 덜 낸 결제나 이미 취소된 결제도 통과한다.
   // 실제로 낸 돈(paid)이 상품 가격이고 취소된 금액이 0 이어야 한다. 필드가 없으면 거절한다.
+  // 가격표 가격이 없는 상품은 덧붙인 금액만으로 받아들이지 않는다.
   const total = payment.amount?.total;
   const price = ctx.priceOf(custom.productId);
+  const accepted = price === undefined ? [] : [price, ...(ctx.extraPrices ?? [])];
   if (
     total === undefined ||
-    total !== price ||
-    payment.amount?.paid !== price ||
+    !accepted.includes(total) ||
+    payment.amount?.paid !== total ||
     payment.amount?.cancelled !== 0
   ) {
     return { ok: false, code: "amount" };
