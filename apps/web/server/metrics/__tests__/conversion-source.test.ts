@@ -42,7 +42,7 @@ describe("전환 대조 소스의 D1 읽기", () => {
   });
 
   it("D1 문장이 이 에픽이 만든 반응 표 이름을 담지 않는다", () => {
-    expect(Object.values(CONVERSION_SQL).join(" ")).not.toContain(["result", "reactions"].join("_"));
+    expect(Object.values(CONVERSION_SQL).join(" ")).not.toContain("result_reactions");
   });
 
   it("금액이 비어 있는 구매는 금액 0 원으로 읽고 통화는 KRW 로 채운다", async () => {
