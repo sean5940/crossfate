@@ -1,0 +1,12 @@
+{
+  "ko": {
+    "fortuneSummaryTitle": "올해와 이달의 운세",
+    "personalityTitle": "성격 설명",
+    "loading": "결과를 불러오고 있어요"
+  },
+  "en": {
+    "fortuneSummaryTitle": "Your year and month ahead",
+    "personalityTitle": "Personality",
+    "loading": "Loading your result"
+  }
+}
