@@ -40,7 +40,9 @@ describe("로케일 없는 주소의 첫 진입 이동 위치", () => {
   it("스위치가 켜지면 홈은 고른 언어 홈으로 하위 경로는 접두어를 붙여 질의를 이어 이동한다", () => {
     expect(entryRedirectLocation(new URL("https://x/"), EN, true)).toBe("/en");
     expect(entryRedirectLocation(new URL("https://x/?ref=x"), EN, true)).toBe("/en?ref=x");
-    expect(entryRedirectLocation(new URL("https://x/result/abc?a=1"), "ko", true)).toBe("/ko/result/abc?a=1");
+    expect(entryRedirectLocation(new URL("https://x/result/abc?a=1"), EN, true)).toBe("/en/result/abc?a=1");
+    // 한국어로 고른 접속은 이동하지 않고 접두어 없는 주소에서 그린다(ADR-0022).
+    expect(entryRedirectLocation(new URL("https://x/result/abc?a=1"), "ko", true)).toBeNull();
   });
 
   it("스위치가 꺼지면 이동하지 않는다", () => {
