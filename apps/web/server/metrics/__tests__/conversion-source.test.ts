@@ -86,6 +86,16 @@ describe("전환 대조 소스의 D1 읽기", () => {
     expect(results.map((result) => [result.id, result.createdAt.toISOString()])).toEqual([["c1", "2026-11-03T03:00:00.000Z"]]);
   });
 
+  it("생성 시각을 읽지 못하는 결과가 있으면 기간 밖으로 빼지 않고 던진다", async () => {
+    const db = sqliteD1();
+    await db
+      .prepare("insert into readings (id, nickname, input, created_at) values (?, ?, ?, ?)")
+      .bind("c1", null, "{}", "not-a-time")
+      .run();
+
+    await expect(createD1ConversionSource(db).listPersonalResults()).rejects.toThrow("c1 의 created_at");
+  });
+
   // 인수 TC-020 의 가격 단언 뒤 부분(시드 → 소스 → 읽기)이 예외 없이 도는지는 가격과 무관하게 여기서 지킨다.
   it("결과와 구매를 시드한 뒤 소스로 읽어도 예외 없이 결과 열 건과 구매 목록을 낸다", async () => {
     const db = sqliteD1();

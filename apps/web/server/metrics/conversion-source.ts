@@ -15,7 +15,7 @@ export const CONVERSION_READ_COLUMNS = {
 
 /**
  * D1 에서 읽는 문장이다. `purchases` 에는 `currency` 칸이 없다(이관 0001~0005).
- * 그래서 고르지 않고 행마다 `KRW` 로 채운다. 칸 이름은 `CONVERSION_READ_COLUMNS` 와 같고 시험이 두 쪽을 맞춰 본다.
+ * 그래서 고르지 않고 행마다 `KRW` 로 채운다. 고르는 칸은 `CONVERSION_READ_COLUMNS` 에서 `currency` 만 뺀 것과 같고 시험이 두 쪽을 맞춰 본다.
  */
 export const CONVERSION_SQL = {
   results: "select id, created_at from readings",
@@ -55,6 +55,13 @@ interface PurchaseSqlRow {
   amount: number | null;
 }
 
+/** 읽지 못하는 시각은 기간 밖으로 조용히 빠지지 않게 바로 던진다. */
+function toDate(value: string, field: string, id: string): Date {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) throw new Error(`${id} 의 ${field} 를 시각으로 읽지 못했다: ${value}`);
+  return date;
+}
+
 /** 무료 기간 기록은 금액이 비어 있다. 0 으로 읽어 테스트 결제로 빠지게 한다. */
 function toPurchaseRow(
   id: string,
@@ -67,7 +74,7 @@ function toPurchaseRow(
     id,
     targetId,
     settled,
-    refundedAt: refundedAt === null ? null : new Date(refundedAt),
+    refundedAt: refundedAt === null ? null : toDate(refundedAt, "refunded_at", id),
     amount: amount ?? 0,
     currency: "KRW",
   };
@@ -77,7 +84,7 @@ export function createD1ConversionSource(db: D1Database): ConversionSource {
   return {
     async listPersonalResults() {
       const res = await db.prepare(CONVERSION_SQL.results).run<ResultSqlRow>();
-      return res.results.map((row) => ({ id: row.id, createdAt: new Date(row.created_at) }));
+      return res.results.map((row) => ({ id: row.id, createdAt: toDate(row.created_at, "created_at", row.id) }));
     },
     async listLuckDeepPurchases() {
       const res = await db.prepare(CONVERSION_SQL.purchases).run<PurchaseSqlRow>();
@@ -93,7 +100,10 @@ export function createFileConversionSource(dir: string): ConversionSource {
   return {
     async listPersonalResults() {
       const db = await load();
-      return Object.values(db.readings).map((reading) => ({ id: reading.id, createdAt: new Date(reading.createdAt) }));
+      return Object.values(db.readings).map((reading) => ({
+        id: reading.id,
+        createdAt: toDate(reading.createdAt, "createdAt", reading.id),
+      }));
     },
     async listLuckDeepPurchases() {
       const db = await load();
