@@ -60,6 +60,7 @@ describe("결과 화면 진입점", () => {
   });
 
   // 빈 요소를 내는 진입점이 빈 화면끼리의 비교로 통과하지 못하게, 지금 페이지가 그려졌고 새 본문은 아직 없음을 본다.
+  // 결과 페이지에 새 본문을 붙이는 구현 task 가 마지막 단언을 toContain 으로 뒤집는다.
   it("진입점은 지금 결과 페이지를 그리고 새 결과 본문 구획은 아직 그리지 않는다", async () => {
     const html = renderToStaticMarkup(await resultPageElement("ko", "result-fixture-1"));
 
