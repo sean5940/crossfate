@@ -116,7 +116,7 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 비어 있으면 `_N/A_` 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
 | 1 | V4 부분 충족 · static `gate_verify.sh` (GATE_VERIFY_RESULT=green, 다섯 명령 통과, 변경 경로는 체크리스트와 이 문서뿐). V3 의 낱말 중 `result_reactions` 는 2.1 에서 확인, `conversion-rate`·`reaction-tally`·`Cache-Control` 은 batch 2 범위라 미해당. 비밀 낱말 rg 는 0건. V1 은 소절 2.1~2.5 까지 확인(2.6~2.9 는 batch 2). V2 는 batch 2 | skip: 변경이 신규 문서뿐이고 export 심볼을 바꾸지 않음 | 해당 없음: 테스트 대상 판정 없음(문서만) | 테스트: 미작성, 결함 종류 다섯을 새로 쓰거나 고치지 않는 문서 batch<br>주석 문체: 직역·의인화·자리 0건 |
-| 2 | | | | |
+| 2 | V1 소절 2.1~2.9 제목이 ADR-0020 6절 항목과 같음 · static rg `^### 2\.`. V2 static 칸 존재 확인(2.9 에 물은 날짜·지인 수·바꾸기 전·뒤·출처, 2.7·2.8 에 실행 시각·종료 코드·%p·미환불 운영 테스트 결제 수) · device 서명은 D 뒤 사람 몫(gate: 대기 — device, satisfied: not-yet). V3 static 네 낱말 모두 1줄 이상, 비밀 낱말은 설명 문장뿐. V4 static `gate_verify.sh` 결과는 최종 보고에 적음 | skip: 변경이 문서뿐이고 export 심볼을 바꾸지 않음 | 해당 없음: 테스트 대상 판정 없음(문서만) | 테스트: 미작성, 결함 종류 다섯을 새로 쓰거나 고치지 않는 문서 batch<br>주석 문체: 직역·의인화·자리 0건 |
 
 ## N. Notes
 
