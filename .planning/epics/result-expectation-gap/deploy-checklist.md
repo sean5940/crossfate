@@ -47,11 +47,11 @@ npx wrangler d1 execute crossfate-db --remote --command "select count(*) from re
 운영자가 2.4 에서 정하는 빌드 B 를 로컬에서 띄우거나 개발 서버(`apps/web/wrangler.jsonc` 의 `env.dev`)에 올려 ko·en 처리방침 페이지를 연다. 처리방침 문구가 B 에 들어 있어야 그 문구를 볼 수 있으므로 B 가 정해진 뒤에 한다.
 
 - 항목 제목과 수집 항목과 목적과 보유 문구가 UX-result-expectation-gap-04 3절 표의 ko·en 문구와 글자가 같은가.
-- 놓은 자리가 맞는가. 한국 처리방침 ko 판은 4번 「결과 주소와 공개 범위」 뒤이고 5번 「보유 기간과 파기」 앞이다. 나머지 열한 판은 판마다 TASK-7 이 정한 위치를 적는다.
+- 놓은 자리가 맞는가. 한국 처리방침 ko 판은 4번 「결과 주소와 공개 범위」 뒤에 「5. 결과 반응 기록」으로 놓이고 「보유 기간과 파기」부터 뒤 조항 번호가 하나씩 밀린다(6~15번). 나머지 열한 판은 모두 draft 라 화면에 나가지 않는다. 판마다 보관·파기 조항 바로 앞에 놓으며 자리 표는 `apps/web/components/reactions/privacy-placement.ts` 의 `REACTION_PLACEMENT` 다. 판 JSON 의 조항 수가 표와 다르면 본문 끝에 놓인다.
 - 「이전 판」 접힘 안에는 이 항목이 없는가.
-- 개정일(`updatedAt`)과 지난 판 더하기가 맞는가. ADR-0020 2절과 TASK-0a 조사 결과대로 `updatedAt` 을 D 의 KST 날짜로 바꾸고 지금 판 글을 `previous` 맨 앞에 더한다.
+- 개정일(`updatedAt`)과 지난 판 더하기가 맞는가. 약관 판 JSON 은 고치지 않는다. `apps/web/components/reactions/privacy-placement.ts` 의 `PRIVACY_REACTION_REVISED_AT` 에 날짜(`YYYY-MM-DD`)를 넣으면 화면이 개정일을 그 날짜로 바꾸고 바꾸기 전 지금 판 글을 「YYYY년 M월 D일부터 적용한 방침」 제목으로 이전 판 맨 앞에 더한다. 값이 `null` 이면 개정일과 이전 판은 그대로다. 이전 판 접힘이 있는 KR.ko 처리방침에만 적용된다.
 
-개정일은 순서가 맞물린다. D 는 배포가 끝나야 알 수 있는데 개정일은 배포할 코드 안에 들어 있어야 한다. 그래서 배포 전에 배포 예정일(KST)을 개정일로 넣는다. 배포가 끝난 시각의 KST 날짜가 개정일과 다르면(자정을 넘긴 경우) 개정일만 고쳐 다시 내고 그 배포가 끝난 시각을 D 로 삼는다. 다시 내는 절차는 3절 운영 규칙을 따른다. 이 풀이는 task 명세의 "다시 내면 그 배포가 끝난 시각을 D 로" 에서 끌어낸 것이다.
+개정일은 순서가 맞물린다. D 는 배포가 끝나야 알 수 있는데 개정일은 배포할 코드 안에 들어 있어야 한다. 그래서 배포 전에 배포 예정일(KST)을 `PRIVACY_REACTION_REVISED_AT` 에 넣는 커밋을 B 에 담는다. 배포가 끝난 시각의 KST 날짜가 개정일과 다르면(자정을 넘긴 경우) 개정일만 고쳐 다시 내고 그 배포가 끝난 시각을 D 로 삼는다. 다시 내는 절차는 3절 운영 규칙을 따른다. 이 풀이는 task 명세의 "다시 내면 그 배포가 끝난 시각을 D 로" 에서 끌어낸 것이다.
 
 | 칸 | 값 |
 |---|---|
@@ -62,7 +62,7 @@ npx wrangler d1 execute crossfate-db --remote --command "select count(*) from re
 | 근거 법무 검토 날짜와 결과(받았으면) | |
 | TASK-7 자리 대조 | |
 
-「TASK-7 자리 대조」 칸은 TASK-7 이 머지된 뒤 채운다. 이 작업트리의 `apps/web/app/[locale]/legal/[slug]/page.tsx` 에는 반응 항목이 아직 없어 TASK-7 이 개정일을 넣는 자리가 위 설명과 같은지 확인하지 못했다. 다르면 위 개정일 줄을 TASK-7 의 자리에 맞게 고친다.
+「TASK-7 자리 대조」 칸은 B 의 처리방침 화면이 위 자리·개정일 설명과 같은지 보고 채운다. 위 자리와 개정일 줄은 TASK-7 이 맞춰 고쳤다.
 
 ### 2.3 테스트 결제 금액 분포
 
