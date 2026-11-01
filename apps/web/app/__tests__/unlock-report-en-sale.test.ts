@@ -3,6 +3,7 @@
  * 영어 결제 시작(`unlockReport`)이 해외 판매 스위치를 따르는지 본다.
  * 스위치를 켜면 영어도 판매 제안 판정(`decideUnlockCheckout`)까지 가고, 끄면 seo-geo-aeo 때처럼 paid_locale_closed 로 거절한다.
  * EU·영국 접속은 스위치를 켜도 sale_unavailable 로 거절하고 구매 기록을 만들지 않는다.
+ * 2026-11-01 부터 해외 접속은 해외 결제 스위치(OVERSEAS_SALES)가 켜졌을 때만 국내 채널 원화 2,900원으로 판다.
  * 결제창 모드 어댑터를 꽂아야 `unlockCore` 가 결제창 값을 내고 판매 제안 갈래에 닿는다.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -80,28 +81,39 @@ vi.mock("@/server/purchases/purchase-store", async (importOriginal) => ({
 
 import { unlockReport } from "../actions";
 
-function formOf(locale: string, productId: string): FormData {
+function formOf(locale: string, productId: string, shown?: { currency: string; amount: string }): FormData {
   const form = new FormData();
   form.set("locale", locale);
   form.set("productId", productId);
   form.set("targetId", "subject-1");
   form.set("consent", "on");
+  if (shown) {
+    form.set("offerCurrency", shown.currency);
+    form.set("offerAmount", shown.amount);
+  }
   return form;
 }
 
-/** 스위치와 접속 나라를 정하고 결제 시작을 한 번 부른다. */
+/** 두 스위치와 접속 나라를 정하고 결제 시작을 한 번 부른다. 해외 결제 스위치는 따로 정하지 않으면 켠다. */
 async function start(input: {
   globalLaunch: boolean;
+  overseasSales?: boolean;
   country: string;
   locale: string;
   product: string;
+  shown?: { currency: string; amount: string };
 }): Promise<FormState> {
   vi.stubEnv("GLOBAL_LAUNCH", input.globalLaunch ? "on" : "");
   // 스위치를 끈 경우에도 en 은 켜진 언어로 둔다. 거절이 언어 꺼짐이 아니라 판매 막기에서 나오는지 보려는 것이다.
   vi.stubEnv("ENABLED_LOCALES", "ko,en");
   const appLocale = input.locale === "en" ? "en" : "ko";
-  state.ctx = saleContextFor({ country: input.country, locale: appLocale, globalLaunch: input.globalLaunch });
-  return unlockReport({}, formOf(input.locale, input.product));
+  state.ctx = saleContextFor({
+    country: input.country,
+    locale: appLocale,
+    globalLaunch: input.globalLaunch,
+    overseasSales: input.overseasSales ?? true,
+  });
+  return unlockReport({}, formOf(input.locale, input.product, input.shown));
 }
 
 beforeEach(() => {
@@ -123,19 +135,49 @@ afterEach(() => {
 
 describe("영어 결제 시작과 해외 판매 스위치", () => {
   for (const product of ["luck-deep", "match-deep"]) {
-    it(`스위치를 켠 US 접속 영어 ${product} 결제 시작은 거절 없이 엑심베이 USD 1.99 결제창 값을 낸다`, async () => {
+    it(`두 스위치를 켠 US 접속 영어 ${product} 결제 시작은 거절 없이 국내 채널 원화 2,900원 영어 결제창 값을 낸다`, async () => {
       const result = await start({ globalLaunch: true, country: "US", locale: "en", product });
 
       expect(result.error, "거절 문구").toBeUndefined();
       expect(result.rejectCode, "거절 코드").toBeUndefined();
       expect(result.checkout, "결제창 값").toMatchObject({
-        channelKey: "channel-eximbay-test",
-        currency: "USD",
-        totalAmount: 199,
+        channelKey: "channel-domestic-test",
+        currency: "KRW",
+        totalAmount: 2900,
+        locale: "EN_US",
       });
-      expect(state.createPendingCalls, "결제 확인 전 구매 기록").toBe(1);
+      // 국내 채널은 결제 확인 전 구매 기록을 만들지 않는다.
+      expect(state.createPendingCalls, "결제 확인 전 구매 기록").toBe(0);
     });
   }
+
+  it("해외 결제 스위치를 끈 US 접속 영어 결제 시작은 sale_unavailable 로 거절하고 결제창 값을 내지 않는다", async () => {
+    const result = await start({ globalLaunch: true, overseasSales: false, country: "US", locale: "en", product: "luck-deep" });
+
+    expect(result.checkout, "결제창 값").toBeUndefined();
+    expect(result.rejectCode, "거절 코드").toBe("sale_unavailable");
+    expect(state.createPendingCalls, "구매 기록").toBe(0);
+  });
+
+  it("해외 결제 스위치를 꺼도 한국 접속 영어 결제 시작은 국내 1,000원 결제창 값을 낸다", async () => {
+    const result = await start({ globalLaunch: true, overseasSales: false, country: "KR", locale: "en", product: "luck-deep" });
+
+    expect(result.error, "거절 문구").toBeUndefined();
+    expect(result.checkout, "결제창 값").toMatchObject({ currency: "KRW", totalAmount: 1000 });
+  });
+
+  it("화면이 ₩1,000 을 보였는데 서버가 해외 2,900원으로 정하면 offer_changed 로 거절한다", async () => {
+    const result = await start({
+      globalLaunch: true,
+      country: "US",
+      locale: "en",
+      product: "luck-deep",
+      shown: { currency: "KRW", amount: "1000" },
+    });
+
+    expect(result.checkout, "결제창 값").toBeUndefined();
+    expect(result.rejectCode, "거절 코드").toBe("offer_changed");
+  });
 
   it("스위치를 켠 한국 접속 영어 결제 시작은 국내 채널 원화 결제창 값을 낸다", async () => {
     const result = await start({ globalLaunch: true, country: "KR", locale: "en", product: "luck-deep" });

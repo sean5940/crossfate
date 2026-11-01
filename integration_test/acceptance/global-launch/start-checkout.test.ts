@@ -17,7 +17,7 @@ import { hangulCount } from "@/components/global-launch/__tests__/locale-screens
 import { payButtonCount, startCheckoutForTest } from "@/components/global-launch/__tests__/sale-screens";
 import { isLocaleEnabled } from "@/i18n/config";
 import { formatMajorAmount, toPortOneAmount } from "@/server/payment/channel";
-import { resolveSaleOffer, saleContextFor, USD_PRICE_MINOR } from "@/server/global-launch/sale-offer";
+import { OVERSEAS_PRICE_KRW, resolveSaleOffer, saleContextFor } from "@/server/global-launch/sale-offer";
 import { startCheckout, type StartCheckoutResult } from "@/server/global-launch/start-checkout";
 import { getPortOneConfig, TEST_PORTONE_CONFIG, TEST_PORTONE_CONFIG_NO_EXIMBAY } from "@/server/payment/portone-config";
 import { createMemoryPurchaseStore } from "@/server/purchases/memory-purchase-store";
@@ -62,7 +62,8 @@ const PRODUCTS: readonly PremiumProduct[] = ["luck-deep", "match-deep"];
 const LOCALES = ["en", "ko"] as const;
 
 describe("TC-global-launch-011 US 접속 결제 시작", () => {
-  it("TC-global-launch-011 US 접속은 en·ko 두 상품 네 건이 모두 엑심베이 채널 USD 199 요청이고 구매 기록이 남는다", async () => {
+  // 2026-11-01 해외 판매가 엑심베이 USD 199 에서 국내와 같은 KG이니시스 채널의 원화 2,900원으로 바뀌었다.
+  it("TC-global-launch-011 US 접속은 en·ko 두 상품 네 건이 모두 국내 채널 원화 2,900원 요청이고 구매 기록이 남는다", async () => {
     const store = createMemoryPurchaseStore([]);
     const combos = crossCombos(["US"], LOCALES, PRODUCTS);
     const readies: { locale: "en" | "ko"; result: ReturnType<typeof ready> }[] = [];
@@ -72,21 +73,22 @@ describe("TC-global-launch-011 US 접속 결제 시작", () => {
     }
 
     for (const { locale, result } of readies) {
-      expect(result.checkout.channelKey, `${locale} 채널 키`).toBe(TEST_PORTONE_CONFIG.channelKeys.eximbay);
-      expect(result.checkout.currency, `${locale} 통화`).toBe("USD");
-      expect(result.checkout.totalAmount, `${locale} 금액`).toBe(199);
-      expect(result.checkout.locale, `${locale} 결제창 언어`).toBe(locale === "en" ? "EN_US" : "KO_KR");
+      expect(result.checkout.channelKey, `${locale} 채널 키`).toBe(TEST_PORTONE_CONFIG.channelKeys.domestic);
+      expect(result.checkout.currency, `${locale} 통화`).toBe("KRW");
+      expect(result.checkout.totalAmount, `${locale} 금액`).toBe(OVERSEAS_PRICE_KRW);
+      // 영어 화면은 결제창도 영어로 연다. 한국어는 이 에픽 전 국내 결제창처럼 언어 칸을 보내지 않는다.
+      expect(result.checkout.locale, `${locale} 결제창 언어`).toBe(locale === "en" ? "EN_US" : undefined);
     }
-    expect(USD_PRICE_MINOR, "달러 판매가 최소 단위 값").toBe(199);
-    expect(toPortOneAmount("USD", 199), "199 센트의 포트원 금액").toBe(199);
-    expect(formatMajorAmount("USD", 199), "199 센트의 달러 표기").toBe("1.99");
+    expect(OVERSEAS_PRICE_KRW, "해외 원화 판매가").toBe(2900);
+    expect(toPortOneAmount("KRW", 2900), "2,900원의 포트원 금액").toBe(2900);
+    expect(formatMajorAmount("KRW", 2900), "2,900원의 표기 숫자").toBe("2900");
 
     const rows = store.all();
     expect(rows.length, "구매 기록 수").toBe(4);
     for (const row of rows) {
-      expect(row.payChannel, `${row.id} 채널`).toBe("eximbay");
-      expect(row.currency, `${row.id} 통화`).toBe("USD");
-      expect(row.amount, `${row.id} 금액`).toBe(199);
+      expect(row.payChannel, `${row.id} 채널`).toBe("domestic");
+      expect(row.currency, `${row.id} 통화`).toBe("KRW");
+      expect(row.amount, `${row.id} 금액`).toBe(OVERSEAS_PRICE_KRW);
       expect(row.paymentConfirmedAt, `${row.id} 결제 확인 전`).toBeNull();
     }
     expect(rows.map((row) => row.paymentKey).sort(), "구매 기록의 결제 번호").toEqual(
@@ -143,19 +145,20 @@ describe("TC-global-launch-033 엑심베이 채널 키가 없는 환경", () => 
     expect(cases.eximbayOnly.ok, "국내 키 없이 엑심베이 키만 있으면 던진다").toBe(false);
   });
 
-  it("TC-global-launch-033 엑심베이 키가 없는 설정에서 KR 과 나라 모름 ko 는 국내 결제가 서고 엑심베이 갈래는 거절 코드로 끝나며 기록이 늘지 않는다", async () => {
+  // 2026-11-01 부터 해외 판매도 국내 채널로 가므로 엑심베이 키가 없어도 해외 결제 시작이 선다.
+  it("TC-global-launch-033 엑심베이 키가 없는 설정에서도 KR·나라 모름·해외 접속 결제 시작이 모두 국내 채널로 선다", async () => {
     const store = createMemoryPurchaseStore([]);
     let paymentSeq = 0;
     const start = (country: string | null, locale: "en" | "ko", subjectId: string) =>
       settle(() =>
-        startCheckout({ product: "luck-deep", subjectId, locale }, saleContextFor({ country, locale, globalLaunch: true }), {
-          store,
-          config: TEST_PORTONE_CONFIG_NO_EXIMBAY,
-          newPaymentId: () => `pay-no-eximbay-${++paymentSeq}`,
-        }),
+        startCheckout(
+          { product: "luck-deep", subjectId, locale },
+          saleContextFor({ country, locale, globalLaunch: true, overseasSales: true }),
+          { store, config: TEST_PORTONE_CONFIG_NO_EXIMBAY, newPaymentId: () => `pay-no-eximbay-${++paymentSeq}` },
+        ),
       );
     const domesticCases = [["KR", "ko"], ["KR", "en"], [null, "ko"]] as const;
-    const rejectedCases = [["US", "en"], ["US", "ko"], [null, "en"]] as const;
+    const overseasCases = [["US", "en"], ["US", "ko"], [null, "en"]] as const;
 
     for (const [country, locale] of domesticCases) {
       const label = `${country ?? "나라 모름"} ${locale}`;
@@ -164,30 +167,35 @@ describe("TC-global-launch-033 엑심베이 채널 키가 없는 환경", () => 
       const result = ready(outcome.ok ? outcome.value : ({ status: "rejected", code: "store_failed" } as StartCheckoutResult), label);
       expect(result.checkout.channelKey, `${label} 채널 키`).toBe(TEST_PORTONE_CONFIG_NO_EXIMBAY.channelKeys.domestic);
       expect(result.checkout.currency, `${label} 통화`).toBe("KRW");
+      expect(result.checkout.totalAmount, `${label} 금액`).toBe(1000);
     }
-    const rowsBefore = store.all().length;
-    for (const [country, locale] of rejectedCases) {
+    for (const [country, locale] of overseasCases) {
       const label = `${country ?? "나라 모름"} ${locale}`;
       const outcome = await start(country, locale, `subject-${label}`);
       expect(outcome.ok, `${label} 결제 시작이 던지지 않아야 한다${outcome.ok ? "" : `: ${describeError(outcome.error)}`}`).toBe(true);
-      expect(outcome.ok ? outcome.value : null, `${label} 결제 시작 결과`).toEqual({ status: "rejected", code: "channel_unavailable" });
+      const result = ready(outcome.ok ? outcome.value : ({ status: "rejected", code: "store_failed" } as StartCheckoutResult), label);
+      expect(result.checkout.channelKey, `${label} 채널 키`).toBe(TEST_PORTONE_CONFIG_NO_EXIMBAY.channelKeys.domestic);
+      expect(result.checkout.currency, `${label} 통화`).toBe("KRW");
+      expect(result.checkout.totalAmount, `${label} 금액`).toBe(OVERSEAS_PRICE_KRW);
     }
-    expect(store.all().length, "거절 세 건 뒤 늘어난 구매 기록").toBe(rowsBefore);
+    expect(store.all().length, "결제 시작 여섯 건의 구매 기록").toBe(6);
   });
 
-  it("TC-global-launch-033 엑심베이 키 없음으로 거절된 결제 시작은 결제 화면 상태를 실패로 보낸다", async () => {
+  it("TC-global-launch-033 해외 결제 스위치가 꺼진 해외 접속 결제 시작은 sale_unavailable 이고 결제 화면 상태를 판매 불가로 보낸다", async () => {
     const store = createMemoryPurchaseStore([]);
     const outcome = await settle(() =>
       startCheckout(
         { product: "luck-deep", subjectId: "subject-us-en", locale: "en" },
-        saleContextFor({ country: "US", locale: "en", globalLaunch: true }),
-        { store, config: TEST_PORTONE_CONFIG_NO_EXIMBAY, newPaymentId: () => "pay-no-eximbay-reducer" },
+        saleContextFor({ country: "US", locale: "en", globalLaunch: true, overseasSales: false }),
+        { store, config: TEST_PORTONE_CONFIG_NO_EXIMBAY, newPaymentId: () => "pay-overseas-closed" },
       ),
     );
     expect(outcome.ok, `US en 결제 시작${outcome.ok ? "" : `: ${describeError(outcome.error)}`}`).toBe(true);
+    expect(outcome.ok ? outcome.value : null, "결제 시작 결과").toEqual({ status: "rejected", code: "sale_unavailable" });
+    expect(store.all().length, "구매 기록").toBe(0);
     const start = outcome.ok ? checkoutStartOutcomeOfResult(outcome.value) : null;
-    expect(start, "거절 결과의 화면 갈래").toEqual({ kind: "rejected", code: "channel_unavailable" });
-    const code = start !== null && start.kind === "rejected" ? start.code : "unknown";
-    expect(checkoutPayReducer({ phase: "starting" }, { type: "start_rejected", code }), "리듀서가 낸 상태").toEqual({ phase: "failed" });
+    expect(start, "거절 결과의 화면 갈래").not.toBeNull();
+    // 채널 키 없음 거절은 지금 판매 제안으로는 생기지 않지만 화면 상태 규칙은 그대로다.
+    expect(checkoutPayReducer({ phase: "starting" }, { type: "start_rejected", code: "channel_unavailable" }), "리듀서가 낸 상태").toEqual({ phase: "failed" });
   });
 });

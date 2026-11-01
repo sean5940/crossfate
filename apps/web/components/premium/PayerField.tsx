@@ -7,7 +7,7 @@ interface PayerFieldProps {
   error: string;
   invalid: boolean;
   type: "text" | "tel" | "email";
-  inputMode?: "numeric" | "email";
+  inputMode?: "numeric" | "tel" | "email";
   autoComplete: string;
   value: string;
   onValueChange: (value: string) => void;

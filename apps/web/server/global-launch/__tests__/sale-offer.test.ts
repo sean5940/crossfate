@@ -7,6 +7,8 @@ import {
   domesticPriceKrw,
   formatKrwDigits,
   formatPriceLine,
+  isOverseasSalesEnabled,
+  OVERSEAS_PRICE_KRW,
   resolveSaleOffer,
   saleContextFor,
   type SaleOffer,
@@ -18,21 +20,28 @@ const LOCALES: AppLocale[] = ["en", "ko"];
 
 type Sell = Extract<SaleOffer, { kind: "sell" }>;
 
-function offerFor(country: string | null, locale: AppLocale, product: PremiumProduct, globalLaunch = true) {
-  return resolveSaleOffer(saleContextFor({ country, locale, globalLaunch }), product);
+function offerFor(
+  country: string | null,
+  locale: AppLocale,
+  product: PremiumProduct,
+  globalLaunch = true,
+  overseasSales = true,
+) {
+  return resolveSaleOffer(saleContextFor({ country, locale, globalLaunch, overseasSales }), product);
 }
 
 describe("resolveSaleOffer", () => {
   it.each(PRODUCTS.flatMap((product) => LOCALES.map((locale) => ({ product, locale }))))(
-    "$product $locale 에서 해외 접속은 엑심베이 USD 199 로 판다",
+    "$product $locale 에서 해외 접속은 국내와 같은 KG이니시스 채널로 원화 2,900원에 판다",
     ({ product, locale }) => {
       expect(offerFor("US", locale, product)).toEqual({
         kind: "sell",
         product,
-        channel: "eximbay",
-        currency: "USD",
-        amount: 199,
+        channel: "domestic",
+        currency: "KRW",
+        amount: 2900,
       });
+      expect(OVERSEAS_PRICE_KRW).toBe(2900);
     },
   );
 
@@ -49,10 +58,38 @@ describe("resolveSaleOffer", () => {
     },
   );
 
-  it("나라를 모르면 영어 화면은 엑심베이 USD 로 판다", () => {
+  it("나라를 모르면 영어 화면은 해외 원화 2,900원으로 판다", () => {
     const offer = offerFor(null, "en", "luck-deep") as Sell;
-    expect(offer.channel).toBe("eximbay");
-    expect(offer.currency).toBe("USD");
+    expect(offer.channel).toBe("domestic");
+    expect(offer.currency).toBe("KRW");
+    expect(offer.amount).toBe(OVERSEAS_PRICE_KRW);
+  });
+
+  // 영어판 스위치(GLOBAL_LAUNCH) × 해외 결제 스위치(OVERSEAS_SALES) 네 조합을 한국·해외·EU 접속으로 고정한다.
+  describe.each([
+    { globalLaunch: false, overseasSales: false, kr: "domestic", us: "domestic", de: "domestic" },
+    { globalLaunch: false, overseasSales: true, kr: "domestic", us: "domestic", de: "domestic" },
+    { globalLaunch: true, overseasSales: false, kr: "domestic", us: "overseas_closed", de: "eu_uk" },
+    { globalLaunch: true, overseasSales: true, kr: "domestic", us: "overseas", de: "eu_uk" },
+  ] as const)("영어판 $globalLaunch · 해외 결제 $overseasSales", ({ globalLaunch, overseasSales, kr, us, de }) => {
+    function verdict(country: string, locale: AppLocale): string {
+      const offer = offerFor(country, locale, "luck-deep", globalLaunch, overseasSales);
+      if (offer.kind === "unavailable") return offer.reason;
+      expect(offer.channel).toBe("domestic");
+      expect(offer.currency).toBe("KRW");
+      return offer.amount === OVERSEAS_PRICE_KRW ? "overseas" : "domestic";
+    }
+
+    it.each(LOCALES)("%s 화면의 한국·해외·EU 접속 판정이 표와 같다", (locale) => {
+      expect(verdict("KR", locale)).toBe(kr);
+      expect(verdict("US", locale)).toBe(us);
+      expect(verdict("DE", locale)).toBe(de);
+    });
+  });
+
+  it("해외 결제 스위치를 넘기지 않으면 해외 접속은 판매 불가다", () => {
+    const offer = resolveSaleOffer(saleContextFor({ country: "US", locale: "en", globalLaunch: true }), "luck-deep");
+    expect(offer).toEqual({ kind: "unavailable", product: "luck-deep", reason: "overseas_closed" });
   });
 
   it("나라를 모르면 한국어 화면은 국내 KRW 로 판다", () => {
@@ -127,6 +164,28 @@ describe("formatPriceLine", () => {
 
   it("KRW 한국어 화면은 가격 줄이 없다", () => {
     expect(formatPriceLine(krw, "ko")).toBeNull();
+  });
+
+  const overseas: Sell = { kind: "sell", product: "luck-deep", channel: "domestic", currency: "KRW", amount: 2900 };
+
+  it("해외 원화 영어 화면은 ₩2,900 과 일회성 결제 문구다", () => {
+    expect(formatPriceLine(overseas, "en")).toBe("₩2,900 · One-time payment");
+  });
+
+  it("해외 원화 한국어 화면은 가격표 문구 대신 2,900원 줄을 낸다", () => {
+    expect(formatPriceLine(overseas, "ko")).toBe("2,900원 · 한 번만 결제");
+  });
+});
+
+describe("isOverseasSalesEnabled", () => {
+  it.each([
+    { value: "on", expected: true },
+    { value: "ON", expected: false },
+    { value: "1", expected: false },
+    { value: "", expected: false },
+    { value: undefined, expected: false },
+  ])("OVERSEAS_SALES=$value 이면 $expected", ({ value, expected }) => {
+    expect(isOverseasSalesEnabled({ OVERSEAS_SALES: value })).toBe(expected);
   });
 });
 

@@ -112,6 +112,13 @@ function readShownCurrency(formData: FormData): "KRW" | "USD" | undefined {
   return value === "KRW" || value === "USD" ? value : undefined;
 }
 
+/** 판매 제안 결제 폼이 실어 보낸, 손님이 본 가격의 금액(최소 단위 정수). 0 이상 정수가 아니면 없는 것으로 읽는다. */
+function readShownAmount(formData: FormData): number | undefined {
+  const value = formData.get("offerAmount");
+  if (typeof value !== "string" || !/^\d{1,9}$/.test(value)) return undefined;
+  return Number(value);
+}
+
 /** 유료 리포트를 연다. 판정은 `lib/unlock.ts` 의 `unlockCore` 가 하고 여기서는 폼 읽기·오류 문구·화면 갱신만 맡는다. */
 export async function unlockReport(
   _prev: FormState,
@@ -164,7 +171,14 @@ export async function unlockReport(
     // 접속 나라 읽기 모듈은 server-only 라 결제 폼 시험이 이 파일을 불러도 깨지지 않게 갈래 안에서 불러온다.
     const { getSaleContext } = await import("@/server/global-launch/access-country-source");
     const decision = await decideUnlockCheckout(
-      { checkout: result.checkout, product: product.id, subjectId: targetId, locale, shownCurrency: readShownCurrency(formData) },
+      {
+        checkout: result.checkout,
+        product: product.id,
+        subjectId: targetId,
+        locale,
+        shownCurrency: readShownCurrency(formData),
+        shownAmount: readShownAmount(formData),
+      },
       await getSaleContext(locale),
     );
     if (decision.kind === "ready") return { checkout: decision.checkout };
