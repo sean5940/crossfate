@@ -31,6 +31,8 @@ export interface SaleScreenInput {
   locale: AppLocale;
   country: string | null;
   globalLaunch?: boolean;
+  /** 해외 결제 스위치(OVERSEAS_SALES)다. 비우면 켠 것으로 본다. */
+  overseasSales?: boolean;
   store?: PurchaseStore;
 }
 
@@ -56,7 +58,12 @@ vi.mock("@/server/global-launch/access-country-source", () => ({
 function applySaleInput(input: SaleScreenInput): void {
   void input.store;
   if (input.globalLaunch !== false) vi.stubEnv("GLOBAL_LAUNCH", "on");
-  currentSale.ctx = saleContextFor({ country: input.country, locale: input.locale, globalLaunch: input.globalLaunch ?? true });
+  currentSale.ctx = saleContextFor({
+    country: input.country,
+    locale: input.locale,
+    globalLaunch: input.globalLaunch ?? true,
+    overseasSales: input.overseasSales ?? true,
+  });
 }
 
 export async function resultPageElement(input: SaleScreenInput & { id: string }): Promise<JSX.Element> {
@@ -80,10 +87,22 @@ export async function invitePageElement(input: SaleScreenInput & { id: string })
 let paymentSeq = 0;
 
 export function startCheckoutForTest(
-  input: { product: PremiumProduct; subjectId: string; locale: AppLocale; country: string | null; globalLaunch?: boolean },
+  input: {
+    product: PremiumProduct;
+    subjectId: string;
+    locale: AppLocale;
+    country: string | null;
+    globalLaunch?: boolean;
+    overseasSales?: boolean;
+  },
   store: PurchaseStore,
 ): Promise<StartCheckoutResult> {
-  const ctx = saleContextFor({ country: input.country, locale: input.locale, globalLaunch: input.globalLaunch ?? true });
+  const ctx = saleContextFor({
+    country: input.country,
+    locale: input.locale,
+    globalLaunch: input.globalLaunch ?? true,
+    overseasSales: input.overseasSales ?? true,
+  });
   return startCheckout({ product: input.product, subjectId: input.subjectId, locale: input.locale }, ctx, {
     store,
     config: TEST_PORTONE_CONFIG,
@@ -108,6 +127,7 @@ export interface CheckoutFlowScreenInput {
   opener: PaymentWindowOpener;
   startCalls?: { count: number };
   globalLaunch?: boolean;
+  overseasSales?: boolean;
 }
 
 export function checkoutFlowScreenElement(input: CheckoutFlowScreenInput): Promise<JSX.Element> {
@@ -121,6 +141,7 @@ export function checkoutFlowScreenElement(input: CheckoutFlowScreenInput): Promi
         locale: input.locale,
         country: input.startCountry === undefined ? input.renderCountry : input.startCountry,
         globalLaunch: input.globalLaunch,
+        overseasSales: input.overseasSales,
       },
       input.store,
     );
@@ -132,6 +153,7 @@ export function checkoutFlowScreenElement(input: CheckoutFlowScreenInput): Promi
     locale: input.locale,
     country: input.renderCountry,
     globalLaunch: input.globalLaunch,
+    overseasSales: input.overseasSales,
     live: false,
     payFlowDeps: { start, opener: input.opener },
   });

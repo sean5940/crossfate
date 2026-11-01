@@ -19,8 +19,10 @@ import { SALE_MESSAGES_EN, SALE_MESSAGES_KO } from "../sale-messages";
 
 afterEach(cleanup);
 
-const OVERSEAS: SaleOffer = { kind: "sell", product: "luck-deep", channel: "eximbay", currency: "USD", amount: 199 };
-const DOMESTIC_MATCH: SaleOffer = { kind: "sell", product: "match-deep", channel: "domestic", currency: "KRW", amount: 3900 };
+// 2026-11-01 부터 해외 판매는 국내와 같은 KG이니시스 채널에서 원화 2,900원이다.
+const OVERSEAS: SaleOffer = { kind: "sell", product: "luck-deep", channel: "domestic", currency: "KRW", amount: 2900 };
+// 국내 판매는 상품 가격표 값(1,000원)이다. 가격표와 다른 금액이면 한국어 화면도 가격 줄을 직접 낸다.
+const DOMESTIC_MATCH: SaleOffer = { kind: "sell", product: "match-deep", channel: "domestic", currency: "KRW", amount: 1000 };
 const EU_LUCK: SaleOffer = { kind: "unavailable", product: "luck-deep", reason: "eu_uk" };
 const EU_MATCH: SaleOffer = { kind: "unavailable", product: "match-deep", reason: "eu_uk" };
 
@@ -40,7 +42,7 @@ describe("유료 상품 안내 자리", () => {
       "ux.global_launch.02.buy_button",
     ]);
     expect(container.querySelector("a")?.getAttribute("href")).toBe("/en/result/r1/checkout");
-    expect(container.textContent).toContain("US$1.99 · One-time payment");
+    expect(container.textContent).toContain("₩2,900 · One-time payment");
   });
 
   it("궁합 판매 제안이면 03 화면 Key 와 궁합 구매 버튼 글이 나온다", () => {
@@ -69,15 +71,33 @@ describe("유료 상품 안내 자리", () => {
 
   it("한국어 국내 제안은 넘긴 옛 가격 줄이 있을 때만 가격 줄이 나온다", () => {
     const withLegacy = render(
-      <OfferArea offer={DOMESTIC_MATCH} locale="ko" messages={SALE_MESSAGES_KO} checkoutHref="#paywall" legacyKoPrice="3,900원" />,
+      <OfferArea offer={DOMESTIC_MATCH} locale="ko" messages={SALE_MESSAGES_KO} checkoutHref="#paywall" legacyKoPrice="1,000원" />,
     );
-    expect(withLegacy.container.querySelector('[data-ux-key$="offer_price"]')?.textContent).toBe("3,900원");
+    expect(withLegacy.container.querySelector('[data-ux-key$="offer_price"]')?.textContent).toBe("1,000원");
     cleanup();
     const without = render(
       <OfferArea offer={DOMESTIC_MATCH} locale="ko" messages={SALE_MESSAGES_KO} checkoutHref="#paywall" />,
     );
     expect(without.container.querySelector('[data-ux-key$="offer_price"]')).toBeNull();
     expect(without.container.querySelector('[data-ux-key$="buy_button"]')).not.toBeNull();
+  });
+
+  it("한국어 화면이라도 해외 원화 가격이면 옛 가격 줄 대신 2,900원 줄을 낸다", () => {
+    const { container } = render(
+      <OfferArea offer={OVERSEAS} locale="ko" messages={SALE_MESSAGES_KO} checkoutHref="#paywall" legacyKoPrice="1,000원" />,
+    );
+    expect(container.querySelector('[data-ux-key$="offer_price"]')?.textContent).toBe("2,900원 · 한 번만 결제");
+  });
+
+  it("해외 결제가 닫힌 제안이면 EU·영국과 같은 결제 불가 안내만 나온다", () => {
+    const closed: SaleOffer = { kind: "unavailable", product: "luck-deep", reason: "overseas_closed" };
+    const { container } = render(
+      <OfferArea offer={closed} locale="en" messages={SALE_MESSAGES_EN} checkoutHref="#paywall" />,
+    );
+    expect(container.querySelectorAll("a, button")).toHaveLength(0);
+    expect(container.querySelector('[data-ux-key$="eu_unavailable_notice"]')?.textContent).toBe(
+      SALE_MESSAGES_EN.unavailableNotice,
+    );
   });
 
   it("궁합 결제 불가 제안이면 안내 Key 가 03 화면 번호로 나온다", () => {

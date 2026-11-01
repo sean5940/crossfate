@@ -11,13 +11,45 @@ export interface SaleContext {
   country: string | null;
   locale: AppLocale;
   globalLaunch: boolean;
+  /**
+   * 해외 결제 스위치(`OVERSEAS_SALES=on`). 영어판 스위치(`globalLaunch`)가 켜졌을 때만 뜻이 있다.
+   * 꺼져 있거나 없으면 한국 밖 접속은 판매 불가(`overseas_closed`)다.
+   */
+  overseasSales?: boolean;
 }
+
+/**
+ * 판매 불가 이유. `overseas_closed` 는 해외 결제 스위치가 꺼져 한국 밖 접속에 팔지 않는다는 뜻이다.
+ * 화면은 이유와 상관없이 같은 결제 불가 안내를 보인다.
+ */
+export type SaleUnavailableReason = "eu_uk" | "blocked" | "overseas_closed";
 
 export type SaleOffer =
   | { kind: "sell"; product: PremiumProduct; channel: PayChannel; currency: Currency; amount: number }
-  | { kind: "unavailable"; product: PremiumProduct; reason: "eu_uk" | "blocked" };
+  | { kind: "unavailable"; product: PremiumProduct; reason: SaleUnavailableReason };
 
+/** 해외 결제 스위치 환경값 이름. */
+export const OVERSEAS_SALES_ENV = "OVERSEAS_SALES";
+
+/**
+ * 해외 결제 스위치. 환경값 `OVERSEAS_SALES` 가 'on' 일 때만 켠다. 서버(판매 제안 판정)만 읽는다.
+ * KG이니시스 해외카드 특약 승인 뒤에 켠다(2026-11-01 사용자 결정). 영어판 스위치 `GLOBAL_LAUNCH` 와 따로 켠다.
+ */
+export function isOverseasSalesEnabled(env?: Readonly<Record<string, string | undefined>>): boolean {
+  return (env ? env[OVERSEAS_SALES_ENV] : process.env.OVERSEAS_SALES) === "on";
+}
+
+/**
+ * 엑심베이(USD) 판매가. 2026-11-01 해외 갈래를 KG이니시스 원화로 바꾸면서 판매 제안은 이 값을 더 내지 않는다.
+ * 이미 만들어진 엑심베이 구매의 대조(`settle-eximbay`)와 나중에 엑심베이로 돌아갈 때를 위해 남긴다.
+ */
 export const USD_PRICE_MINOR = 199;
+
+/**
+ * 해외 접속(EU·영국·막는 나라 제외)에 파는 원화 가격. 두 상품이 같다(2026-11-01 사용자 결정).
+ * 국내와 같은 KG이니시스 채널로 결제하므로 결제 확인(`verifyPayment`)이 이 금액도 받아들인다.
+ */
+export const OVERSEAS_PRICE_KRW = 2900;
 
 /** 국내 가격은 상품 가격표에서 읽는다. 가격은 언어와 상관없다. */
 export function domesticPriceKrw(product: PremiumProduct): number {
@@ -28,16 +60,22 @@ export function saleContextFor(input: {
   country: string | null | undefined;
   locale: AppLocale;
   globalLaunch: boolean;
+  overseasSales?: boolean;
 }): SaleContext {
   return {
     access: classifyAccess(input.country),
     country: normalizeCountry(input.country),
     locale: input.locale,
     globalLaunch: input.globalLaunch,
+    overseasSales: input.overseasSales === true,
   };
 }
 
-/** 스위치가 꺼졌으면 어느 갈래든 국내 KRW 로 판다. 켜졌으면 ADR-0012 2절 표를 따른다. */
+/**
+ * 영어판 스위치가 꺼졌으면 어느 갈래든 국내 KRW 로 판다(이 에픽 전 그대로. 해외 결제 스위치는 보지 않는다).
+ * 켜졌으면 ADR-0012 2절 표를 따르되 해외 갈래는 엑심베이 USD 대신 국내와 같은 KG이니시스 채널에서
+ * 원화 `OVERSEAS_PRICE_KRW` 로 판다(2026-11-01). 해외 결제 스위치가 꺼져 있으면 해외 갈래는 판매 불가다.
+ */
 export function resolveSaleOffer(ctx: SaleContext, product: PremiumProduct): SaleOffer {
   const domestic: SaleOffer = {
     kind: "sell",
@@ -61,25 +99,36 @@ export function resolveSaleOffer(ctx: SaleContext, product: PremiumProduct): Sal
     case "overseas":
       break;
   }
-  return { kind: "sell", product, channel: "eximbay", currency: "USD", amount: USD_PRICE_MINOR };
+  if (!ctx.overseasSales) return { kind: "unavailable", product, reason: "overseas_closed" };
+  return { kind: "sell", product, channel: "domestic", currency: "KRW", amount: OVERSEAS_PRICE_KRW };
 }
 
+/** 국내 가격표 가격과 다른 값으로 파는가. 해외 원화 가격이나 USD 로 팔 때 참이다. */
+export function isOffListPrice(offer: Extract<SaleOffer, { kind: "sell" }>): boolean {
+  return offer.currency !== "KRW" || offer.amount !== domesticPriceKrw(offer.product);
+}
+
+/**
+ * 판매 제안 가격 줄. 한국어 화면에서 국내 가격으로 팔 때는 null 이고 화면이 상품 가격표 문구를 그대로 쓴다.
+ * 국내 가격표와 다른 가격(해외 원화·USD)은 한국어 화면에서도 줄을 낸다.
+ */
 export function formatPriceLine(offer: Extract<SaleOffer, { kind: "sell" }>, locale: AppLocale): string | null {
-  if (offer.currency === "USD") {
-    const price = formatPrice("USD", offer.amount, locale);
-    return locale === "ko" ? `${price} · 한 번만 결제` : `${price} · One-time payment`;
-  }
-  return locale === "ko" ? null : `${formatPrice("KRW", offer.amount, locale)} · One-time payment`;
+  if (locale === "ko" && !isOffListPrice(offer)) return null;
+  const price = formatPrice(offer.currency, offer.amount, locale);
+  return locale === "ko" ? `${price} · 한 번만 결제` : `${price} · One-time payment`;
 }
 
 /**
  * 사전 문장에 박힌 국내 원화 가격(en "₩1,000")을 판매 제안 가격으로 바꾼다. 결과 화면 궁합 안내 줄이 쓴다.
  * 사전은 아홉 언어가 같은 자리 표시를 지켜야 해서(`scripts/i18n/check-locale`) 가격 자리를 따로 두지 않았다.
- * USD 로 팔 때만 바꾸고 국내 판매·판매 불가(EU·영국)·스위치 끔은 문장을 그대로 돌려준다.
+ * 국내 가격표와 다른 가격으로 팔 때만 바꾸고 국내 판매·판매 불가(EU·영국)·스위치 끔은 문장을 그대로 돌려준다.
  */
 export function withOfferPrice(text: string, offer: SaleOffer, locale: AppLocale): string {
-  if (offer.kind !== "sell" || offer.currency !== "USD") return text;
-  return text.replace(formatPrice("KRW", domesticPriceKrw(offer.product), locale), formatPrice("USD", offer.amount, locale));
+  if (offer.kind !== "sell" || !isOffListPrice(offer)) return text;
+  return text.replace(
+    formatPrice("KRW", domesticPriceKrw(offer.product), locale),
+    formatPrice(offer.currency, offer.amount, locale),
+  );
 }
 
 /**

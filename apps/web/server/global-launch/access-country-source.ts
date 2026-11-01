@@ -9,12 +9,17 @@ import { headers } from "next/headers";
 import { isGlobalLaunchEnabled, type AppLocale } from "@/i18n/config";
 import { readAccessCountry } from "@/lib/geo/access-country";
 
-import { saleContextFor, type SaleContext } from "./sale-offer";
+import { isOverseasSalesEnabled, saleContextFor, type SaleContext } from "./sale-offer";
 
 export async function getAccessCountry(): Promise<string | null> {
   return readAccessCountry(await headers());
 }
 
 export async function getSaleContext(locale: AppLocale): Promise<SaleContext> {
-  return saleContextFor({ country: await getAccessCountry(), locale, globalLaunch: isGlobalLaunchEnabled() });
+  return saleContextFor({
+    country: await getAccessCountry(),
+    locale,
+    globalLaunch: isGlobalLaunchEnabled(),
+    overseasSales: isOverseasSalesEnabled(),
+  });
 }
