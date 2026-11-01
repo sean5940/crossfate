@@ -134,11 +134,13 @@ async function mountResult(input: {
 }
 
 describe("US 접속 영어 결과의 해외 판매(KG이니시스 해외카드) 결제 폼", () => {
-  it("₩2,900 가격과 이름·휴대폰(국가 번호 포함)·이메일 세 칸을 그리고 한국 휴대폰 예시가 없다", async () => {
+  it("달러 참고와 청구 원화 ₩2,900 가격과 이름·휴대폰(국가 번호 포함)·이메일 세 칸을 그리고 한국 휴대폰 예시가 없다", async () => {
     const { paywall } = await mountResult({ locale: "en", country: "US", channel: "overseas" });
 
-    expect(paywall.textContent).toContain("₩2,900");
-    expect(paywall.textContent ?? "").not.toContain("US$");
+    // 2026-11-01 사용자 결정: 달러는 참고로만 보이고 청구는 원화다. 옛 엑심베이 달러 가격은 남지 않는다.
+    expect(paywall.textContent).toContain("About US$2, charged as ₩2,900");
+    expect(paywall.textContent).toContain("Your card is charged ₩2,900 (Korean won).");
+    expect(paywall.textContent ?? "").not.toContain("US$1.99");
     expect(paywall.querySelector("#payer-name")).not.toBeNull();
     expect(paywall.querySelector("#payer-phone")).not.toBeNull();
     expect(paywall.querySelector("#payer-email")).not.toBeNull();

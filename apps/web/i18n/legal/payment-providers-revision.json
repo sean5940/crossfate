@@ -48,7 +48,7 @@
         {
           "from": "The paid products (the \"reports\") are as follows. {prices}.",
           "to": [
-            "The paid products (the \"reports\") are as follows. {prices}. If you pay while connecting from outside Korea, each report costs ₩2,900 (VAT included)."
+            "The paid products (the \"reports\") are as follows. {prices}. If you pay while connecting from outside Korea, each report costs ₩2,900 (VAT included) and is charged in Korean won. The US dollar amount shown on the payment screen (about US$2) is only a guide. Your card company converts the won amount, so the amount on your statement may differ slightly."
           ]
         },
         {
@@ -61,7 +61,7 @@
           "from": "These Terms apply from October 23, 2026.",
           "to": [
             "These Terms apply from {effectiveDate}.",
-            "Changes on {effectiveDate}: in \"Paid content\", we now name the companies that process your payment. Payments go through PortOne and KG Inicis processes them in Korean won, including payments made from outside Korea. We also added that a report costs ₩2,900 when you pay from outside Korea. The reason is that from this date we set a separate price for people connecting from outside Korea. Everything else is the same."
+            "Changes on {effectiveDate}: in \"Paid content\", we now name the companies that process your payment. Payments go through PortOne and KG Inicis processes them in Korean won, including payments made from outside Korea. We also added that a report costs ₩2,900 when you pay from outside Korea and that the US dollar amount shown on the payment screen is only a guide. The reason is that from this date we set a separate price for people connecting from outside Korea. Everything else is the same."
           ]
         }
       ]

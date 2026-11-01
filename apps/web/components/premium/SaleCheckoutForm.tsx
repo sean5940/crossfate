@@ -6,7 +6,7 @@ import { type ChangeEvent, useEffect, useRef, useState } from "react";
 
 import { confirmPayment, type FormState } from "@/app/actions";
 import { useI18n } from "@/i18n/client";
-import { formatPriceLine, isOffListPrice, type SaleOffer } from "@/server/global-launch/sale-offer";
+import { formatPriceLine, isOffListPrice, overseasChargeNotice, type SaleOffer } from "@/server/global-launch/sale-offer";
 
 import { LoadingScreen } from "../LoadingScreen";
 import { getCheckoutSectionHeadings, getOpenStepCheckoutMessages } from "../open-step/checkout-messages";
@@ -142,6 +142,8 @@ export function SaleCheckoutForm({
   }
 
   const priceText = formatPriceLine(sale, appLocale) ?? product.priceLabel;
+  // 해외 원화 판매는 결제 버튼 바로 위에 원화 청구와 카드사 환산을 밝힌다. 국내 판매는 null 이라 그리지 않는다.
+  const chargeNotice = overseasChargeNotice(sale, appLocale);
   // 시험이 결제 시작을 대신 꽂을 때는 덮개를 그리지 않는다. 덮개의 진행 표시가 흐름의 진행 표시와 섞이지 않게 한다.
   const showCover = !payFlowDeps && (starting || confirming);
 
@@ -174,7 +176,19 @@ export function SaleCheckoutForm({
         start={start}
         opener={opener}
         onPaid={(result) => void onPaid(result)}
-        betweenConsentAndPay={buyer.fields}
+        betweenConsentAndPay={
+          <>
+            {buyer.fields}
+            {chargeNotice && (
+              <p
+                data-ux-key={uxKeyGL("04", "charge_notice")}
+                className="mt-4 text-[12px] leading-relaxed text-[var(--color-muted)]"
+              >
+                {chargeNotice}
+              </p>
+            )}
+          </>
+        }
         beforeStart={beforeStart}
         payFailedBack={payFailedBack}
       />

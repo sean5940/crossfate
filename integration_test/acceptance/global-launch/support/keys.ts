@@ -105,7 +105,8 @@ export const SPEC_EN = {
   buyButton: { "luck-deep": "Get the full reading", "match-deep": "Get the full compatibility reading" },
   unavailableNotice: "Paid readings aren't available for purchase in your country. Your free reading is still fully available.",
   // 2026-11-01 해외 판매가 엑심베이 US$1.99 에서 KG이니시스 원화 2,900원으로 바뀌었다.
-  priceLineOverseas: "₩2,900 · One-time payment",
+  // 같은 날 사용자 결정으로 영어 화면은 달러 참고 금액을 앞에 두고 실제 청구 원화를 함께 적는다.
+  priceLineOverseas: "About US$2, charged as ₩2,900 · One-time payment",
   openStep: {
     tocHeading: "Contents",
     notice:

@@ -51,6 +51,14 @@ export const USD_PRICE_MINOR = 199;
  */
 export const OVERSEAS_PRICE_KRW = 2900;
 
+/**
+ * 해외 원화 가격(`OVERSEAS_PRICE_KRW`)의 달러 참고 금액. 영어 화면이 실제 청구 원화 앞에 "About US$2" 로 붙인다(2026-11-01 사용자 결정).
+ * KG이니시스 해외카드는 원화로만 승인·정산돼 달러로 청구할 수 없다. 그래서 이 값은 청구 금액이 아니라 참고이고 실시간 환율도 받지 않는다.
+ * 2,900원은 원/달러 1,400원 안팎(2025~2026)에서 US$2.07 쯤이라 "about" 을 붙여 US$2 로 적는다.
+ * 원화 가격을 바꾸거나 환율이 1,320원 아래·1,610원 위로 움직여 US$2 와 10% 넘게 벌어지면 이 값을 고친다.
+ */
+export const OVERSEAS_PRICE_USD_REFERENCE = "US$2";
+
 /** 국내 가격은 상품 가격표에서 읽는다. 가격은 언어와 상관없다. */
 export function domesticPriceKrw(product: PremiumProduct): number {
   return products("ko")[product].price;
@@ -111,13 +119,46 @@ export function isOffListPrice(offer: Extract<SaleOffer, { kind: "sell" }>): boo
   return offer.currency !== "KRW" || offer.amount !== domesticPriceKrw(offer.product);
 }
 
+/** 해외 원화 가격(2,900원)으로 파는 제안인가. 달러 참고 표시와 환산 고지는 이 갈래에만 붙는다. */
+export function isOverseasKrwOffer(offer: SaleOffer): offer is Extract<SaleOffer, { kind: "sell" }> {
+  return offer.kind === "sell" && offer.currency === "KRW" && offer.amount === OVERSEAS_PRICE_KRW && isOffListPrice(offer);
+}
+
+/**
+ * 판매 제안 금액 글. 영어 화면의 해외 원화 판매는 달러 참고 금액을 앞에 두고 실제 청구 원화를 함께 적는다
+ * ("About US$2, charged as ₩2,900"). 달러만 적으면 달러로 청구한다고 읽히기 때문이다.
+ * 한국어 화면과 그 밖의 판매는 `formatPrice` 그대로다. 문장 가운데에 넣을 때는 `sentenceStart` 를 거짓으로 넘긴다.
+ */
+export function formatOfferAmount(
+  offer: Extract<SaleOffer, { kind: "sell" }>,
+  locale: AppLocale,
+  sentenceStart = true,
+): string {
+  const price = formatPrice(offer.currency, offer.amount, locale);
+  if (locale === "ko" || !isOverseasKrwOffer(offer)) return price;
+  return `${sentenceStart ? "About" : "about"} ${OVERSEAS_PRICE_USD_REFERENCE}, charged as ${price}`;
+}
+
+/**
+ * 해외 원화 판매의 결제 직전 환산 고지. 결제 버튼 바로 위에 둔다. 해외 원화 판매가 아니면 null 이다.
+ * 영어 화면은 달러로 보고 들어온 손님에게 실제 청구가 원화이고 명세서 금액이 다를 수 있다는 것을 밝힌다.
+ * 한국어 화면도 해외 접속이면 해외 발급 카드로 낼 수 있어 같은 내용을 적는다. 국내 발급 카드는 환산이 없어 조건을 붙였다.
+ */
+export function overseasChargeNotice(offer: SaleOffer, locale: AppLocale): string | null {
+  if (!isOverseasKrwOffer(offer)) return null;
+  const price = formatPrice("KRW", offer.amount, locale);
+  return locale === "ko"
+    ? `결제 금액은 원화 ${price}입니다. 해외에서 발급한 카드는 카드사가 그 나라 돈으로 바꿔 청구해서 명세서 금액이 조금 다를 수 있고 해외 결제 수수료가 붙을 수 있어요.`
+    : `Your card is charged ${price} (Korean won). Your card company converts it, so the amount on your statement may differ slightly. Your card may also add a foreign transaction fee.`;
+}
+
 /**
  * 판매 제안 가격 줄. 한국어 화면에서 국내 가격으로 팔 때는 null 이고 화면이 상품 가격표 문구를 그대로 쓴다.
  * 국내 가격표와 다른 가격(해외 원화·USD)은 한국어 화면에서도 줄을 낸다.
  */
 export function formatPriceLine(offer: Extract<SaleOffer, { kind: "sell" }>, locale: AppLocale): string | null {
   if (locale === "ko" && !isOffListPrice(offer)) return null;
-  const price = formatPrice(offer.currency, offer.amount, locale);
+  const price = formatOfferAmount(offer, locale);
   return locale === "ko" ? `${price} · 한 번만 결제` : `${price} · One-time payment`;
 }
 
@@ -125,6 +166,7 @@ export function formatPriceLine(offer: Extract<SaleOffer, { kind: "sell" }>, loc
  * 사전 문장에 박힌 국내 원화 가격(en "₩1,000")을 판매 제안 가격으로 바꾼다. 결과 화면 궁합 안내 줄이 쓴다.
  * 사전은 아홉 언어가 같은 자리 표시를 지켜야 해서(`scripts/i18n/check-locale`) 가격 자리를 따로 두지 않았다.
  * 국내 가격표와 다른 가격으로 팔 때만 바꾸고 국내 판매·스위치 끔은 문장을 그대로 돌려준다.
+ * 영어 화면의 해외 원화 판매는 `formatOfferAmount` 대로 달러 참고와 청구 원화를 함께 넣는다.
  * 판매 불가(EU·영국·막는 나라·해외 결제 꺼짐)면 가격이 든 ` · ` 조각을 떼어 낸다. 살 수 없는 손님에게 가격을 보이면
  * 살 수 있다고 읽히기 때문이다(2026-11-01 영어 문구 검수).
  */
@@ -132,7 +174,7 @@ export function withOfferPrice(text: string, offer: SaleOffer, locale: AppLocale
   const domesticPrice = formatPrice("KRW", domesticPriceKrw(offer.product), locale);
   if (offer.kind === "unavailable") return withoutPriceSegment(text, domesticPrice);
   if (!isOffListPrice(offer)) return text;
-  return text.replace(domesticPrice, formatPrice(offer.currency, offer.amount, locale));
+  return text.replace(domesticPrice, formatOfferAmount(offer, locale, text.startsWith(domesticPrice)));
 }
 
 /** ` · ` 로 나눈 조각 가운데 가격이 든 조각을 뺀다. 가격 조각이 없거나 문장 전체가 가격이면 그대로 둔다. */
