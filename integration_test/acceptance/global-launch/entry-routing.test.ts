@@ -84,15 +84,21 @@ describe("TC-global-launch-035 로케일 없는 첫 화면 경로", () => {
     { acceptLanguage: "en-US;q=0.5,ko;q=0.9", locale: "ko" },
   ] as const;
 
-  it("TC-global-launch-035 Accept-Language 네 값은 en·en·ko·ko 첫 화면으로 이동하고 응답 머리에 Vary 와 캐시 금지가 있다", async () => {
+  // 2026-11-01 바뀜: 한국어로 고른 접속은 이동하지 않고 접두어 없는 한국어 주소에서 그대로 그린다.
+  // 사이트맵·대표 주소(seo-geo-aeo)가 접두어 없는 주소라 /ko 로 보내면 대표 주소가 307 을 낸다.
+  it("TC-global-launch-035 Accept-Language 네 값 가운데 en 둘은 /en 으로 이동하고 응답 머리에 Vary 와 캐시 금지가 있으며 ko 둘은 그대로 통과한다", async () => {
     for (const { acceptLanguage, locale } of CASES) {
       const response = await entryResponseForTest({ url: "/", acceptLanguage });
+      expect(pickEntryLocale(acceptLanguage), `${acceptLanguage} 고른 언어`).toBe(locale);
+      if (locale === "ko") {
+        expect(response, `${acceptLanguage} 통과`).toBe("pass");
+        continue;
+      }
       const target = redirectTarget(response, acceptLanguage);
 
       expect(target.pathname, `${acceptLanguage} 이동 경로`).toBe(`/${locale}`);
       expect((response as Response).headers.get("vary"), `${acceptLanguage} Vary`).toBe("Accept-Language");
       expect((response as Response).headers.get("cache-control"), `${acceptLanguage} Cache-Control`).toBe("private, no-store");
-      expect(pickEntryLocale(acceptLanguage), `${acceptLanguage} 고른 언어`).toBe(locale);
     }
     expect(ENTRY_REDIRECT_HEADERS, "이동 응답 머리 상수").toEqual({ Vary: "Accept-Language", "Cache-Control": "private, no-store" });
     const withQuery = redirectTarget(await entryResponseForTest({ url: "/?ref=x", acceptLanguage: "en-US,en;q=0.9" }), "질의 문자열");
@@ -118,10 +124,11 @@ describe("TC-global-launch-036 로케일이 있는 경로", () => {
 });
 
 describe("TC-global-launch-041 브라우저 언어가 없는 경로", () => {
-  it("TC-global-launch-041 Accept-Language 가 없거나 비었으면 /ko 로 이동하고 고를 언어가 없는 값은 ko 다", async () => {
+  // 2026-11-01 바뀜: 고를 언어가 없으면 ko 다. ko 는 이동하지 않고 접두어 없는 주소에서 그대로 그린다(검색 로봇이 여기에 든다).
+  it("TC-global-launch-041 Accept-Language 가 없거나 비었으면 이동 없이 통과하고 고를 언어가 없는 값은 ko 다", async () => {
     for (const acceptLanguage of [undefined, ""]) {
-      const target = redirectTarget(await entryResponseForTest({ url: "/", acceptLanguage }), `Accept-Language ${JSON.stringify(acceptLanguage)}`);
-      expect(target.pathname, `Accept-Language ${JSON.stringify(acceptLanguage)} 이동 경로`).toBe("/ko");
+      const response = await entryResponseForTest({ url: "/", acceptLanguage });
+      expect(response, `Accept-Language ${JSON.stringify(acceptLanguage)} 통과`).toBe("pass");
     }
     const noLanguage = [null, undefined, "", "   ", "en;q=0"];
     expect(noLanguage.map((value) => pickEntryLocale(value)), "고른 언어").toEqual(noLanguage.map(() => "ko"));

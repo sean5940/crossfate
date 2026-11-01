@@ -232,12 +232,13 @@ describe("EU·영국 모드 집계", () => {
 });
 
 describe("비파괴 확인 모드 판정", () => {
-  it("로케일 없는 주소 이동이 Accept-Language 마다 달라야 통과하고 같거나 3xx 가 아니면 실패다", () => {
-    const ko = { status: 307, location: "/ko/birth" };
+  it("로케일 없는 주소는 한국어가 그 자리에서 200 이고 영어가 /en 으로 이동해야 통과한다", () => {
+    const ko = { status: 200, location: null };
     const en = { status: 307, location: "/en/birth" };
     expect(compareRedirects(ko, en)).toEqual({ ok: true });
-    expect(compareRedirects(ko, ko).ok).toBe(false);
+    expect(compareRedirects({ status: 307, location: "/ko/birth" }, en).ok).toBe(false);
     expect(compareRedirects(ko, { status: 200, location: null }).ok).toBe(false);
+    expect(compareRedirects(ko, { status: 307, location: "/ko/birth" }).ok).toBe(false);
   });
 
   it('en 첫 화면은 200 이고 html lang="en" 일 때만 통과한다', () => {

@@ -53,8 +53,12 @@ export function entryRedirectLocation(
   if ((enabledLocales({ GLOBAL_LAUNCH: "on" }) as readonly string[]).includes(first)) return null;
   if (NON_LOCALE_FIRST_SEGMENTS.includes(first)) return null;
   if (last.includes(".")) return null;
+  // 한국어로 고른 접속은 이동하지 않고 접두어 없는 주소에서 그대로 그린다(next.config 의 기본 언어 rewrite).
+  // 사이트맵·대표 주소가 접두어 없는 한국어 주소라서 /ko 로 보내면 검색 로봇이 대표 주소에서 307 을 받는다(2026-11-01 운영).
+  const locale = pickEntryLocale(acceptLanguage);
+  if (locale === "ko") return null;
   const rest = url.pathname === "/" ? "" : url.pathname;
-  return `/${pickEntryLocale(acceptLanguage)}${rest}${url.search}`;
+  return `/${locale}${rest}${url.search}`;
 }
 
 export const ENTRY_REDIRECT_HEADERS: Readonly<Record<string, string>> = {
