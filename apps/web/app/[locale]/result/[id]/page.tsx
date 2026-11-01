@@ -38,7 +38,7 @@ import { offerCheckoutHref } from "@/components/global-launch/offer-href";
 import { getSaleMessages } from "@/components/global-launch/sale-messages";
 import { uxKeyGL } from "@/components/global-launch/ux-key";
 import { getSaleContext } from "@/server/global-launch/access-country-source";
-import { isOffListPrice, resolveSaleOffer, withOfferPrice } from "@/server/global-launch/sale-offer";
+import { isOffListPrice, resolveSaleOffer, withOfferPrice, withOfferProduct } from "@/server/global-launch/sale-offer";
 import { ReportArea } from "@/components/open-step/ReportArea";
 import { Paywall } from "@/components/Paywall";
 import { BirthPlaceRow } from "@/components/place/BirthPlaceRow";
@@ -378,7 +378,12 @@ export default async function ResultPage({ params, searchParams }: Params) {
 
       {/* 성별 없이 만든 결과는 결제 구획 대신 성별부터 받는다. 결과를 만든 브라우저에만 보인다. */}
       {view === "pick" && !omitPaidOffer && !offerUnavailable && (
-        <GenderPick readingId={id} product={products(locale)["luck-deep"]} t={ui.genderPick} />
+        <GenderPick
+          readingId={id}
+          // 해외 접속이면 결제 구획과 같은 해외 가격(2,900원)을 보인다. 국내 가격표 그대로 두면 1,000원을 보고 들어가 2,900원을 낸다.
+          product={withOfferProduct(products(locale)["luck-deep"], offer, reportLocale)}
+          t={ui.genderPick}
+        />
       )}
 
       {groupAreaBlock}
