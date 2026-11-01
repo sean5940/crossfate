@@ -16,6 +16,8 @@ export function createReadonlyD1(query: ReadonlyQuery): D1Database {
   return {
     prepare(sql: string) {
       if (!/^\s*select\b/i.test(sql)) throw new Error("읽기 전용 D1 은 select 문장만 받는다.");
+      // wrangler `--command` 는 세미콜론 뒤 문장도 돌리므로 끝 세미콜론 말고는 받지 않는다.
+      if (sql.replace(/;\s*$/, "").includes(";")) throw new Error("읽기 전용 D1 은 select 문장 하나만 받는다.");
       const statement = {
         bind(...values: unknown[]) {
           if (values.length > 0) throw new Error("읽기 전용 D1 은 값 묶음을 받지 않는다.");

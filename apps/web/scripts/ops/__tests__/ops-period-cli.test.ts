@@ -91,6 +91,13 @@ describe("createReadonlyD1", () => {
     expect(called).toBe(false);
   });
 
+  it("select 뒤에 세미콜론으로 다른 문장을 이으면 던지고 끝 세미콜론 하나는 받는다", () => {
+    const db = createReadonlyD1(async () => []);
+
+    expect(() => db.prepare("select id from readings; delete from readings")).toThrow("하나만");
+    expect(() => db.prepare("select id from readings;")).not.toThrow();
+  });
+
   it("값을 묶거나 batch 를 부르면 던진다", async () => {
     const db = createReadonlyD1(async () => []);
 
