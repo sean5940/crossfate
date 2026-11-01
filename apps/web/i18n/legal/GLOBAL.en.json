@@ -102,7 +102,7 @@
     "slug": "privacy",
     "title": "Privacy Policy",
     "description": "What information Crossfate receives and how it is handled.",
-    "updatedAt": "2026-11-06",
+    "updatedAt": "2026-11-01",
     "intro": "Crossfate receives only the information it needs to calculate your reading. This page describes how we handle that information.",
     "sections": [
       {
@@ -173,7 +173,7 @@
         "paragraphs": [
           "We have Cloudflare, Inc. provide the servers and database that run the service, and count site visits. We also have it forward contact emails to the operator's mailbox. Cloudflare only forwards the mail and does not store it.",
           "We have Google LLC receive and store contact emails (Gmail).",
-          "We have our payment provider provide the payment window and process payments. The payer name, phone number and email address you enter in the payment window go to the provider and are not stored on our servers."
+          "We have PortOne and KG Inicis provide the payment window and process payments. The payer name, phone number and email address you enter in the payment window go to PortOne and KG Inicis and are not stored on our servers."
         ]
       },
       {
@@ -233,7 +233,7 @@
         "heading": "Changes to this policy",
         "paragraphs": [
           "When we change this policy, we post it on this page starting 7 days before the date it applies.",
-          "This policy applies from November 6, 2026."
+          "This policy applies from November 1, 2026."
         ]
       }
     ]
