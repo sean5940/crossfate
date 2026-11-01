@@ -166,11 +166,12 @@ describe("TC-global-launch-050 나라를 알 수 없는 접속의 en 결제창 �
 
         expectErrorBesideButton(root, error, SPEC_EN.checkoutPayment.error);
         expect(hangulCount(visibleText(error)), "실패 안내의 한글 글자 수").toBe(0);
-        const eximbayRow = found(
-          store.all().find((record) => record.payChannel === "eximbay"),
-          "엑심베이 구매 기록",
+        // 2026-11-01 부터 해외 판매는 국내 채널(KG이니시스) 원화 2,900원이다.
+        const overseasRow = found(
+          store.all().find((record) => record.payChannel === "domestic" && record.amount === 2900),
+          "해외 판매 구매 기록",
         );
-        expect(eximbayRow.paymentConfirmedAt, "결제 확인 시각").toBeNull();
+        expect(overseasRow.paymentConfirmedAt, "결제 확인 시각").toBeNull();
         await pressAgainAndExpectReopen(root, opener);
       });
     }

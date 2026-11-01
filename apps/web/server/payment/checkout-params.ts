@@ -52,7 +52,13 @@ export function buildCheckoutParams(
     redirectUrl: `/api/payment/return/${locale}/${offer.product}/${encodeURIComponent(subjectId)}`,
   };
   if (offer.channel === "domestic") {
-    return { ...common, payMethod: "CARD", customData: encodeCustomData(offer.product, subjectId) };
+    // 영어 화면은 KG이니시스 결제창도 영어(EN_US)로 연다. 한국어는 이 에픽 전처럼 locale 칸 없이 보낸다.
+    return {
+      ...common,
+      payMethod: "CARD",
+      ...(locale === "en" ? { locale: "EN_US" as const } : {}),
+      customData: encodeCustomData(offer.product, subjectId),
+    };
   }
   return { ...common, locale: locale === "en" ? "EN_US" : "KO_KR", customData: "" };
 }

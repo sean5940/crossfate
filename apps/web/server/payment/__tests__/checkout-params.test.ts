@@ -33,6 +33,23 @@ describe("buildCheckoutParams", () => {
     expect(params).not.toHaveProperty("locale");
   });
 
+  // 2026-11-01 부터 해외 판매도 국내 채널(KG이니시스) 원화 2,900원이다. 영어 화면이면 결제창을 영어로 연다.
+  it("국내 채널의 영어 화면 요청은 결제창 언어를 EN_US 로 싣고 판매 제안 금액을 그대로 쓴다", () => {
+    const overseas: Sell = { ...DOMESTIC, amount: 2900 };
+    const params = buildCheckoutParams(
+      { offer: overseas, paymentId: "pay-4", subjectId: "res 1", locale: "en" },
+      TEST_PORTONE_CONFIG,
+    );
+    expect(params).toMatchObject({
+      channelKey: "channel-domestic-test",
+      totalAmount: 2900,
+      currency: "KRW",
+      payMethod: "CARD",
+      locale: "EN_US",
+      customData: JSON.stringify({ p: "luck-deep", t: "res 1" }),
+    });
+  });
+
   it.each([
     { locale: "en", expected: "EN_US" },
     { locale: "ko", expected: "KO_KR" },
