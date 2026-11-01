@@ -121,14 +121,40 @@ export function formatPriceLine(offer: Extract<SaleOffer, { kind: "sell" }>, loc
 /**
  * 사전 문장에 박힌 국내 원화 가격(en "₩1,000")을 판매 제안 가격으로 바꾼다. 결과 화면 궁합 안내 줄이 쓴다.
  * 사전은 아홉 언어가 같은 자리 표시를 지켜야 해서(`scripts/i18n/check-locale`) 가격 자리를 따로 두지 않았다.
- * 국내 가격표와 다른 가격으로 팔 때만 바꾸고 국내 판매·판매 불가(EU·영국)·스위치 끔은 문장을 그대로 돌려준다.
+ * 국내 가격표와 다른 가격으로 팔 때만 바꾸고 국내 판매·스위치 끔은 문장을 그대로 돌려준다.
+ * 판매 불가(EU·영국·막는 나라·해외 결제 꺼짐)면 가격이 든 ` · ` 조각을 떼어 낸다. 살 수 없는 손님에게 가격을 보이면
+ * 살 수 있다고 읽히기 때문이다(2026-11-01 영어 문구 검수).
  */
 export function withOfferPrice(text: string, offer: SaleOffer, locale: AppLocale): string {
-  if (offer.kind !== "sell" || !isOffListPrice(offer)) return text;
-  return text.replace(
-    formatPrice("KRW", domesticPriceKrw(offer.product), locale),
-    formatPrice(offer.currency, offer.amount, locale),
-  );
+  const domesticPrice = formatPrice("KRW", domesticPriceKrw(offer.product), locale);
+  if (offer.kind === "unavailable") return withoutPriceSegment(text, domesticPrice);
+  if (!isOffListPrice(offer)) return text;
+  return text.replace(domesticPrice, formatPrice(offer.currency, offer.amount, locale));
+}
+
+/** ` · ` 로 나눈 조각 가운데 가격이 든 조각을 뺀다. 가격 조각이 없거나 문장 전체가 가격이면 그대로 둔다. */
+function withoutPriceSegment(text: string, price: string): string {
+  const segments = text.split(" · ");
+  const kept = segments.filter((segment) => !segment.includes(price));
+  if (kept.length === segments.length || kept.length === 0) return text;
+  return kept.join(" · ");
+}
+
+/**
+ * 상품 가격표를 판매 제안 가격으로 맞춘다. 성별 고르기 구획처럼 판매 제안을 받지 않고 상품 가격표를 그리는 화면이 쓴다.
+ * 국내 가격표와 다른 원화 가격(해외 2,900원)으로 팔 때만 `price` 와 `priceLabel` 을 바꾸고 나머지는 그대로 돌려준다.
+ */
+export function withOfferProduct<T extends { price: number; priceLabel: string }>(
+  product: T,
+  offer: SaleOffer,
+  locale: AppLocale,
+): T {
+  if (offer.kind !== "sell" || offer.currency !== "KRW" || !isOffListPrice(offer)) return product;
+  return {
+    ...product,
+    price: offer.amount,
+    priceLabel: withOfferPrice(product.priceLabel, offer, locale),
+  };
 }
 
 /**
