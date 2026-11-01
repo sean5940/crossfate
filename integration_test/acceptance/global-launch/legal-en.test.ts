@@ -204,7 +204,9 @@ describe("TC-global-launch-029 en 환불 정책 문장", () => {
     expect(SPEC_EN.legal.clauseRefundWindow, "환불 기간 문장 뜻").toMatch(/7/);
     expect(SPEC_EN.legal.clauseRefundWindow, "환불 기간 문장 뜻").toMatch(/full refund/i);
     expect(SPEC_EN.legal.refundSameCurrency, "결제 통화 그대로 환불 문장 뜻").toMatch(/currency/i);
-    expect(SPEC_EN.legal.refundSameCurrency, "결제 통화 그대로 환불 문장 뜻").toMatch(/(US\$|USD|dollar)/i);
+    // 2026-11-01 해외 결제를 KG이니시스 원화로 바꿔 환불도 원화다. 엑심베이 USD 문장이 남지 않게 막는다.
+    expect(SPEC_EN.legal.refundSameCurrency, "결제 통화 그대로 환불 문장 뜻").toMatch(/Korean won/i);
+    expect(SPEC_EN.legal.refundSameCurrency, "결제 통화 그대로 환불 문장에 USD 가 없다").not.toMatch(/(US\$|USD|dollar)/i);
 
     for (const [key] of sentences) {
       const visible = found(
