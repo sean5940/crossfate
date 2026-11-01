@@ -57,14 +57,10 @@ export const BUSINESS = {
    */
   ftcListed: true,
   /**
-   * 결제 갈래별 결제대행사. 국내 갈래(한국 접속, 또는 나라를 모르는 한국어 화면)는 KG이니시스가 원화로,
-   * 해외 갈래(GLOBAL_LAUNCH=on 일 때 한국 밖 접속)는 엑심베이가 미국 달러로 처리한다(`server/global-launch/sale-offer.ts`).
+   * 결제대행사. 한국 밖에서 접속해 결제해도 포트원을 거쳐 KG이니시스(해외카드 특약)가 원화로 처리한다(2026-11-01 결정).
    * 화면에 그리지 않는 기록용 값이다. 화면 문구는 약관 판 JSON 이 갖는다.
    */
-  paymentProviders: {
-    domestic: "포트원(PortOne), KG이니시스",
-    eximbay: "포트원(PortOne), 주식회사 엑심베이(Eximbay)",
-  },
+  paymentProvider: "포트원(PortOne), KG이니시스",
 } as const;
 
 /**
@@ -226,9 +222,12 @@ export function editionFor(locale: Locale, visitorCountry?: string | null): Lega
 }
 
 /**
- * 결제대행사 개정(엑심베이 추가) 판의 적용일(한국 날짜 "YYYY-MM-DD"). 이 한 값이 그 판을 켜고 끈다.
+ * 결제대행사 개정(해외 접속 결제의 결제사·가격 명시) 판의 적용일(한국 날짜 "YYYY-MM-DD"). 이 한 값이 그 판을 켜고 끈다.
  *
- * 적용일은 엑심베이 실가맹 승인 날짜에 묶여 아직 모른다. null 인 동안에는 새 판도 개정 공지도 어느 화면에도
+ * 한국어 이용약관에는 한국 밖에서 접속하면 리포트가 2,900원이고 이때도 KG이니시스가 원화로 처리한다는 점을,
+ * 영어 이용약관·처리방침에는 결제사 이름(PortOne·KG Inicis)과 해외 가격을 더한다.
+ * 적용일은 KG이니시스 해외카드 특약 승인과 해외 결제 스위치(OVERSEAS_SALES)를 켜는 날에 묶여 아직 모른다.
+ * null 인 동안에는 새 판도 개정 공지도 어느 화면에도
  * 나오지 않고 지금 판이 그대로 나간다. 날짜를 넣으면 `payment-providers-revision.json` 의 바뀐 문장을 지금
  * 맨 위 판에 갈아 끼운 새 판이 맨 위로 오고 지금 판은 이전 판(previous 첫째)으로 내려간다. 그 뒤는 처리방침
  * 2026-11-06 판과 같다. 적용일 전 TERMS_NOTICE_LEAD_DAYS 일부터 첫 화면 띠와 문서 화면 공지가 뜨고
