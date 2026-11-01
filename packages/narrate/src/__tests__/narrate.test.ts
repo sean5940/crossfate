@@ -767,7 +767,7 @@ describe("인생 흐름", () => {
       const year = thisYearLine(r);
       expect(new Set(copies).size, x.date).toBe(copies.length);
       expect(copies.filter((c) => year.includes(c)), x.date).toEqual([]);
-      repeated += copies.filter((c) => c.includes("같은 흐름")).length;
+      repeated += copies.filter((c) => c.includes("비슷한 일")).length;
     }
     // 겹치는 십신이 실제로 있어야 이 검사가 헛돌지 않는다.
     expect(repeated).toBeGreaterThan(0);
