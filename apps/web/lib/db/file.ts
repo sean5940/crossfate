@@ -18,16 +18,25 @@ import { newId } from "./types";
 
 // 폴더 경로도 빌드가 참조로 보고 폴더를 통째로 결과물에 넣는다. 여기도 막는다.
 export const DATA_DIR = path.join(/*turbopackIgnore: true*/ process.cwd(), ".data");
-const FILE = path.join(DATA_DIR, "store.json");
 
-interface Database {
+/** 결과 화면 반응 한 건. 시각은 ISO 문자열(UTC)로 둔다. */
+export interface StoredReaction {
+  resultId: string;
+  itemKey: string;
+  value: "yes" | "no";
+  reactedAt: string;
+}
+
+export interface Database {
   readings: Record<string, StoredReading>;
   matches: Record<string, StoredMatch>;
   purchases: Record<string, Purchase>;
+  reactions: StoredReaction[];
 }
 
-async function load(): Promise<Database> {
-  for (const file of [FILE, path.join(DATA_DIR, "readings.json")]) {
+/** 반응 저장소도 같은 파일을 읽고 쓰므로 폴더를 받아 내보낸다. */
+export async function loadFileDb(dir: string = DATA_DIR): Promise<Database> {
+  for (const file of [path.join(dir, "store.json"), path.join(dir, "readings.json")]) {
     try {
       // 저장 파일은 실행 중에 쓰고 읽는 데이터라 빌드 결과물에 넣지 않는다.
       // 주석이 없으면 빌드가 경로를 알 수 없어 프로젝트 전체를 추적하고,
@@ -50,24 +59,29 @@ async function load(): Promise<Database> {
         readings: parsed.readings ?? {},
         matches: parsed.matches ?? {},
         purchases,
+        // 반응 칸이 생기기 전에 저장한 파일에는 없다.
+        reactions: parsed.reactions ?? [],
       };
     } catch {
       // 다음 후보를 본다. 예전 이름으로 저장된 파일도 받아들인다.
     }
   }
   // 호출마다 새 객체를 준다. 공유하면 이전 호출이 넣은 기록이 파일이 없는 동안 남는다.
-  return { readings: {}, matches: {}, purchases: {} };
+  return { readings: {}, matches: {}, purchases: {}, reactions: [] };
 }
 
-async function save(db: Database): Promise<void> {
-  await mkdir(DATA_DIR, { recursive: true });
-  await writeFile(FILE, JSON.stringify(db, null, 2), "utf8");
+export async function saveFileDb(db: Database, dir: string = DATA_DIR): Promise<void> {
+  await mkdir(dir, { recursive: true });
+  await writeFile(path.join(dir, "store.json"), JSON.stringify(db, null, 2), "utf8");
 }
+
+const load = loadFileDb;
+const save = saveFileDb;
 
 let writing: Promise<unknown> = Promise.resolve();
 
 /** 앞선 호출이 끝난 뒤에 실행한다. 앞선 호출이 실패해도 이어서 돈다. */
-function exclusive<T>(job: () => Promise<T>): Promise<T> {
+export function exclusive<T>(job: () => Promise<T>): Promise<T> {
   const run = writing.then(job, job);
   writing = run.catch(() => undefined);
   return run;
@@ -81,47 +95,57 @@ export function fileStore(): Store {
   return {
     kind: "file",
 
-    async saveReading(input: BirthInput, nickname?: string) {
-      const db = await load();
-      const reading: StoredReading = {
-        id: newId(randomBytes(6)),
-        ...(nickname ? { nickname } : {}),
-        input,
-        createdAt: new Date().toISOString(),
-      };
-      db.readings[reading.id] = reading;
-      await save(db);
-      return reading;
+    saveReading(input: BirthInput, nickname?: string) {
+      // 반응 저장·지우기와 같은 파일을 쓰므로 한 번에 하나씩 돈다. 끼면 옛 사본이 방금 쓴 반응을 덮는다.
+      return exclusive(async () => {
+        const db = await load();
+        const reading: StoredReading = {
+          id: newId(randomBytes(6)),
+          ...(nickname ? { nickname } : {}),
+          input,
+          createdAt: new Date().toISOString(),
+        };
+        db.readings[reading.id] = reading;
+        await save(db);
+        return reading;
+      });
     },
 
     async getReading(id: string) {
       return (await load()).readings[id] ?? null;
     },
 
-    async deleteReading(id: string) {
-      const db = await load();
-      if (!db.readings[id]) return false;
+    deleteReading(id: string) {
+      // 반응 저장과 서로 끼지 않게 한 번에 하나씩 돈다.
+      return exclusive(async () => {
+        const db = await load();
+        if (!db.readings[id]) return false;
 
-      delete db.readings[id];
-      // 그 결과를 쓴 궁합도 함께 지운다. 한쪽이 없으면 열리지 않는다.
-      for (const [key, m] of Object.entries(db.matches)) {
-        if (m.a === id || m.b === id) delete db.matches[key];
-      }
-      await save(db);
-      return true;
+        delete db.readings[id];
+        // 그 결과를 쓴 궁합도 함께 지운다. 한쪽이 없으면 열리지 않는다.
+        for (const [key, m] of Object.entries(db.matches)) {
+          if (m.a === id || m.b === id) delete db.matches[key];
+        }
+        db.reactions = db.reactions.filter((r) => r.resultId !== id);
+        await save(db);
+        return true;
+      });
     },
 
-    async saveMatch(a: string, b: string) {
-      const db = await load();
-      const match: StoredMatch = {
-        id: newId(randomBytes(6)),
-        a,
-        b,
-        createdAt: new Date().toISOString(),
-      };
-      db.matches[match.id] = match;
-      await save(db);
-      return match;
+    saveMatch(a: string, b: string) {
+      // saveReading 과 같은 까닭으로 한 번에 하나씩 돈다.
+      return exclusive(async () => {
+        const db = await load();
+        const match: StoredMatch = {
+          id: newId(randomBytes(6)),
+          a,
+          b,
+          createdAt: new Date().toISOString(),
+        };
+        db.matches[match.id] = match;
+        await save(db);
+        return match;
+      });
     },
 
     async getMatch(id: string) {
@@ -191,26 +215,29 @@ export function fileStore(): Store {
       });
     },
 
-    async purgeExpired(readingsBefore: string, purchasesBefore: string) {
-      const db = await load();
-      const expired = new Set(
-        Object.values(db.readings)
-          .filter((r) => r.createdAt < readingsBefore)
-          .map((r) => r.id),
-      );
-      for (const id of expired) delete db.readings[id];
-      for (const [key, m] of Object.entries(db.matches)) {
-        if (expired.has(m.a) || expired.has(m.b)) delete db.matches[key];
-      }
-      let purchases = 0;
-      for (const [key, p] of Object.entries(db.purchases)) {
-        if (p.paidAt < purchasesBefore) {
-          delete db.purchases[key];
-          purchases += 1;
+    purgeExpired(readingsBefore: string, purchasesBefore: string) {
+      return exclusive(async () => {
+        const db = await load();
+        const expired = new Set(
+          Object.values(db.readings)
+            .filter((r) => r.createdAt < readingsBefore)
+            .map((r) => r.id),
+        );
+        for (const id of expired) delete db.readings[id];
+        for (const [key, m] of Object.entries(db.matches)) {
+          if (expired.has(m.a) || expired.has(m.b)) delete db.matches[key];
         }
-      }
-      await save(db);
-      return { readings: expired.size, purchases };
+        db.reactions = db.reactions.filter((r) => !expired.has(r.resultId));
+        let purchases = 0;
+        for (const [key, p] of Object.entries(db.purchases)) {
+          if (p.paidAt < purchasesBefore) {
+            delete db.purchases[key];
+            purchases += 1;
+          }
+        }
+        await save(db);
+        return { readings: expired.size, purchases };
+      });
     },
   };
 }

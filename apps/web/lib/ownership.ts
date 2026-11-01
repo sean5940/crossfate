@@ -31,15 +31,18 @@ function secret(): string | null {
   return process.env.NODE_ENV === "development" ? DEV_KEY : null;
 }
 
-async function sign(id: string, key: string): Promise<string> {
-  const k = await crypto.subtle.importKey(
+function hmacKey(key: string, usage: "sign" | "verify"): Promise<CryptoKey> {
+  return crypto.subtle.importKey(
     "raw",
     new TextEncoder().encode(key),
     { name: "HMAC", hash: "SHA-256" },
     false,
-    ["sign"],
+    [usage],
   );
-  const mac = await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(id));
+}
+
+async function sign(id: string, key: string): Promise<string> {
+  const mac = await crypto.subtle.sign("HMAC", await hmacKey(key, "sign"), new TextEncoder().encode(id));
   return Buffer.from(mac).toString("base64url");
 }
 
@@ -56,12 +59,45 @@ export async function grantOwnership(id: string): Promise<void> {
   });
 }
 
+/** 쿠키 값이 그 결과 id 의 서명과 같은가. 열쇠가 없으면 거짓이다. */
+async function verifyToken(id: string, token: string | undefined): Promise<boolean> {
+  const key = secret();
+  if (!key || !token) return false;
+  // base64url 해석은 모르는 글자를 건너뛰므로 다시 인코딩해 같은 꼴인 값만 받는다.
+  // 이 비교는 요청이 보낸 값끼리라 열쇠에 관한 시간 정보가 새지 않는다.
+  const mac = Buffer.from(token, "base64url");
+  if (mac.toString("base64url") !== token) return false;
+  // 서명 비교는 Web Crypto 의 verify 에 맡겨 응답 시간으로 서명을 맞춰 보지 못하게 한다.
+  return crypto.subtle.verify("HMAC", await hmacKey(key, "verify"), mac, new TextEncoder().encode(id));
+}
+
 /** 이 브라우저가 그 결과를 만들었는가. */
 export async function isOwner(id: string): Promise<boolean> {
+  return verifyToken(id, (await cookies()).get(`${PREFIX}${id}`)?.value);
+}
+
+/**
+ * Cookie 헤더 문자열에서 그 결과의 소유 쿠키를 찾아 검증한다.
+ * 이름이 정확히 `own_<id>` 인 항목만 보고 같은 이름이 여럿이면 하나라도 맞으면 참이다.
+ */
+export async function isOwnerInCookieHeader(id: string, header: string | null): Promise<boolean> {
+  if (!header) return false;
+  const name = `${PREFIX}${id}`;
+  for (const part of header.split(";")) {
+    const trimmed = part.trim();
+    const eq = trimmed.indexOf("=");
+    if (eq < 0 || trimmed.slice(0, eq) !== name) continue;
+    if (await verifyToken(id, trimmed.slice(eq + 1))) return true;
+  }
+  return false;
+}
+
+/** 결과 id 마다 `own_<id>=<서명>` 을 `; ` 로 이은 Cookie 헤더 값이다. 열쇠가 없으면 빈 문자열이다. */
+export async function ownerCookieHeader(ids: readonly string[]): Promise<string> {
   const key = secret();
-  if (!key) return false;
-  const token = (await cookies()).get(`${PREFIX}${id}`)?.value;
-  return Boolean(token) && token === (await sign(id, key));
+  if (!key) return "";
+  const parts = await Promise.all(ids.map(async (id) => `${PREFIX}${id}=${await sign(id, key)}`));
+  return parts.join("; ");
 }
 
 export async function revokeOwnership(id: string): Promise<void> {
