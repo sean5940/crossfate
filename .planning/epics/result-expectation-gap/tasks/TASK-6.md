@@ -1,0 +1,55 @@
+<!-- template: task/v1.0 -->
+---
+doc-type: task
+template-version: task/v1.0
+created: 2026-11-01
+last-reviewed: 2026-11-01
+status: todo
+epic-key: result-expectation-gap
+task-id: TASK-6
+deps: [TASK-0m, TASK-2]
+kind: impl
+owner_function: engineer
+risk: medium
+implements: [REQ-result-expectation-gap-013, REQ-result-expectation-gap-014, REQ-result-expectation-gap-015]
+tested-by: [TC-result-expectation-gap-019, TC-result-expectation-gap-020, TC-result-expectation-gap-021, TC-result-expectation-gap-022]
+input-docs:
+  - .planning/epics/result-expectation-gap/brief.md
+  - .planning/epics/result-expectation-gap/context/TASK-0a.md
+  - .planning/epics/result-expectation-gap/context/TASK-0b.md
+related: []
+supersedes: null
+superseded-by: null
+---
+
+# TASK-6: 운영자 스크립트 `reaction-tally`·`conversion-rate` 와 그 순수 계산을 짓고 전환 대조가 이 에픽 전부터 있던 칸만 읽게 한다
+
+## 1. 목적
+
+- 연결되는 brief 능력 (Capability): ADR-0018 2절 반응 집계·전환 대조·테스트 결제·출력(`context/TASK-0a.md` 2.3). REQ-result-expectation-gap-013(항목 키별 맞다·아니다 수), 014(기간별 무료 결과 대비 luck-deep 결제 비율), 015(화면 변경 전 기간도 같은 정의).
+- 끝나면 사용자가 무엇을 할 수 있어야 하는가: 운영자가 기간 [S, E) 를 주고 터미널에서 두 스크립트를 돌려 항목 키별 수·비율과 결과 수·결제 확인 결과 수·비율·`orphanPaid` 를 사람이 읽는 줄과 JSON 한 줄로 받는다. NFR-result-expectation-gap-03 측정(TASK-9 체크리스트)이 이 출력을 쓴다.
+
+## 2. 범위
+
+- 영향 모듈·디렉토리 (추정):
+  - `apps/web/server/metrics/period.ts`(`parsePeriod` 는 `parseIsoWithOffset` 으로 읽고 `from >= to` 면 throw, `ratePercent` 가 기존 공용 모듈에 있으면 다시 내보낸다), `reaction-tally.ts`, `conversion.ts`, `test-payment.ts`, `conversion-source.ts`(D1 SQL 은 `CONVERSION_READ_COLUMNS` 칸만 고르고 `result_reactions` 를 읽지 않는다. 결과 표는 TASK-0a 대응표의 `readings`. `currency` 칸이 없으면 `'KRW'`. 파일 구현은 기존 파일 저장소에서 같은 칸을 읽는다).
+  - `apps/web/scripts/ops/reaction-tally.ts`·`conversion-rate.ts`: `--from`·`--to` 필수, 첫 줄에 기간(`formatKst`), 끝 줄 JSON, 종료 코드 0 성공·1 실패. 운영 저장소 자격은 운영자 터미널의 기존 방식을 따르고 코드·문서에 값을 적지 않는다. 기존 운영 스크립트(`scripts/ops/refund*` 등)의 실행 꼴과 맞춘다.
+  - 비인수 단위 시험: 기간 경계(시작 포함·끝 제외), `isTestPayment` 경계(1000·1001·다른 통화), 결과당 한 번, `orphanPaid`, CLI 인자 오류 종료 코드 1.
+- 명시적 제외 (non-goals): 새 분석 도구·이벤트 수집(PRD 5절), 테스트 결제 표지 칸 더하기(ADR-0018 4절 A), 운영 저장소에 대고 돌리기(운영자 몫, TASK-9).
+- 건드리면 회귀 나는 것 (이미 맞게 도는 코드·설정): 기존 운영 스크립트와 그 시험(ADR-0003 `ratePercent` 기대값), `purchases`·`readings` 표.
+
+## 3. 의존성
+
+- 선행 task: TASK-0m, TASK-2(`ReactionStore.listReactionRows`, 결과 지우기 뒤 반응이 없는 저장소를 TC-019 가 쓴다)
+- 외부 자원·결정: luck-deep 실판매가가 1000 이하이거나 1000 초과 소액 테스트 결제가 있으면 기준값을 먼저 고친다(ADR-0018 2절, 값 확인은 TASK-9 체크리스트와 운영자). ADR-0018 N절 상류 확인 요청(테스트 결제 정의)이 (b)·(c) 로 답해지면 이 task 를 다시 연다.
+
+## 4. 검증 기준
+
+- [ ] V1 [integration]: `corepack pnpm test test/acceptance integration_test/acceptance`(CIC-0002 명령)에서 TC-result-expectation-gap-019·020·021·022 가 통과한다.
+- [ ] V2 [integration]: 2절의 비인수 단위 시험이 `corepack pnpm test --exclude '**/acceptance/**'` 에서 돌아 통과하고, 두 스크립트를 `--from` 만 주거나 `--from` 이 `--to` 이상인 인자로 돌리면 종료 코드 1 이다.
+- [ ] V3 [static]: `rg -n "result_reactions" apps/web/server/metrics/conversion*.ts` 결과가 0줄이고, D1 전환 대조 SQL 의 `select` 칸이 `CONVERSION_READ_COLUMNS` 와 같다는 대조를 PR 본문에 적는다.
+- [ ] V4 [static]: `corepack pnpm install --frozen-lockfile --prefer-offline`, `corepack pnpm test --exclude '**/acceptance/**'`, `corepack pnpm typecheck`, `corepack pnpm --filter @crossfate/web lint`, `corepack pnpm build` 가 이 순서로 모두 종료 코드 0 이다(CIC-0001 명령).
+
+## N. Notes
+
+- 시간대는 정하지 않는다. 시각은 오프셋이 붙은 ISO 로 받고 `formatKst` 로 낸다. UTC 실행기·KST 터미널 한쪽만 red 면 코드를 고친다(ADR-0020 7절).

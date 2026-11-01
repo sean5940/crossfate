@@ -1,0 +1,63 @@
+<!-- template: task/v1.0 -->
+---
+doc-type: task
+template-version: task/v1.0
+created: 2026-11-01
+last-reviewed: 2026-11-01
+status: todo
+epic-key: result-expectation-gap
+task-id: TASK-5
+deps: [TASK-0m, TASK-1, TASK-2, TASK-3, TASK-4]
+kind: impl
+owner_function: engineer
+risk: high
+implements: [REQ-result-expectation-gap-001, REQ-result-expectation-gap-002, REQ-result-expectation-gap-003, REQ-result-expectation-gap-006, REQ-result-expectation-gap-007, REQ-result-expectation-gap-022, REQ-result-expectation-gap-024, NFR-result-expectation-gap-04, UX-result-expectation-gap-01, UX-result-expectation-gap-02]
+tested-by: [TC-result-expectation-gap-001, TC-result-expectation-gap-002, TC-result-expectation-gap-003, TC-result-expectation-gap-006, TC-result-expectation-gap-007, TC-result-expectation-gap-008, TC-result-expectation-gap-009, TC-result-expectation-gap-028, TC-result-expectation-gap-033, TC-result-expectation-gap-034, TC-result-expectation-gap-035]
+input-docs:
+  - .planning/epics/result-expectation-gap/brief.md
+  - .planning/epics/result-expectation-gap/context/TASK-0a.md
+  - .planning/epics/result-expectation-gap/context/TASK-0b.md
+related: []
+supersedes: null
+superseded-by: null
+---
+
+# TASK-5: 결과 페이지를 운세 요약 → 유료 안내 자리 → 유형 이름·그림 → (창작자만) 반응 항목 → 접힌 구획 순서로 조립하고 다른 브라우저 응답에서 반응 묶음을 뺀다
+
+## 1. 목적
+
+- 연결되는 brief 능력 (Capability): ADR-0016 2절 페이지 조립·접힌 구획 목록·결과 본문 밖·저장된 반응 읽기 실패·창작자가 아닐 때의 응답·덩어리 세기, UXDR-0015, brief.md 5.1·5.2. REQ-result-expectation-gap-001·002·003·006·007·022·024, NFR-result-expectation-gap-04.
+- 끝나면 사용자가 무엇을 할 수 있어야 하는가: 결과를 열면 첫머리에 그 결과의 운세 요약 3줄, 바로 뒤 유료 안내, 그 아래 유형 이름·그림이 보이고 나머지는 제목 줄로 접혀 있다. 결과를 만든 브라우저에서만 반응 항목이 보이고 저장된 반응이 고른 상태로 나온다. 링크를 받은 사람의 응답에는 반응 묶음이 없다.
+
+## 2. 범위
+
+- 영향 모듈·디렉토리 (추정):
+  - `apps/web/server/result-view/assemble.ts` 의 `assembleResultBody`(성격 설명 첫 구획, 창작자면 반응 항목이 된 특징 문장 앞 n 개를 뺌, 다른 브라우저면 특징 문장 전체를 맨 앞, 본문이 빈 구획 없음, `saved` 는 지금 항목 키만).
+  - `ResultBody.tsx`(서버 컴포넌트): `result_body` 직계 자식은 `fortune_summary`·`paid_slot`·`type_block`·(창작자이고 항목 3개 이상이면) `ReactionList`·`FoldedSectionList` 뿐이다. 운세 요약은 연한 바탕 칸, `ul > li` 3줄, `--fs-lead` 크기. `paid_slot` 안은 지금 리포트 자리(`ReportArea`·`PurchaseReceipt` 또는 `Paywall`/`LuckReportView`·`GenderPick`)를 마크업·문구·동작 그대로 넣고 사기 전 결제 진입 요소에 `paid_checkout_entry` Key 만 더한다. 문장 구획 본문의 문장마다 `section_sentence` Key.
+  - `apps/web/app/[locale]/result/[id]/page.tsx`: 결과 읽기 → `getCreatorCheck().isCreator(id, await readRequestCookieHeader())` → 창작자면 `listReactions`(throw 면 `{}` 와 서버 로그), 아니면 반응 저장소를 부르지 않는다. 요청 쿠키를 읽어 동적 렌더다. 운세 요약 `short`·반응 항목 3개 미만이면 결과 id 로 서버 로그 한 줄.
+  - 지금 본문 구획(성격 설명 밖 영역 구획, 인생·대운 흐름, 올해 칸, 시기, 조심할 것, 행운 칸, 계산 근거 `details`)을 지금 순서·제목 그대로 접힌 구획으로 옮긴다. 계산 근거(교차 비교) `details` 는 같은 접힘 모양의 한 구획이 된다. 머리 요소는 머리줄 한 줄로 줄이고, `ShareBar`·궁합 초대 링크·`DeleteReading` 같은 페이지 끝 요소는 `result_body` 밖 `section_list` 뒤에 조작만 둔다. 실제 구획·요소 목록은 TASK-0a 대응표를 따른다.
+  - `result-page-element.ts` 는 새 페이지를 그대로 감싼다(몸체 그대로).
+  - Source `docs/adr` 의 구획 순서 ADR(ADR-0005)과 교차 비교 접힘 ADR(ADR-0003)에 Product ADR-0016 을 가리키는 줄을 더한다(ADR-0016 N절).
+  - 회귀: 기존 교차 비교 `details` 시험을 새 접힘 모양으로 고치고 뜻(처음에 접혀 있다)은 남긴다. open-to-unlock 인수 TC 가 리포트 자리의 문서 위치를 단언하면 위치만 고치고 Key·문구·상태 단언은 그대로 둔다(테스트 계획 5절).
+  - 디자인 값은 UXDR-0015 와 `~/.ai-config/references/ui-quality.md` 를 따른다.
+- 명시적 제외 (non-goals): 리포트 자리 안 표시·결제 흐름 바꾸기(REQ-result-expectation-gap-006), 문장 고르기와 사전 글(TASK-1·8), fortune-calendar 쪽 Key 와 동작 바꾸기(그 에픽 자리는 INDEX N절 상류 확인 요청 4 의 답 전까지 ADR-0016 2절 규칙대로 접힌 구획 안에 두되, fortune-calendar 가 epic root 에 없으면 해당 없음). 없는 결과·서버 오류 화면(PRD 5절).
+- 건드리면 회귀 나는 것 (이미 맞게 도는 코드·설정): open-to-unlock 인수 TC 의 리포트 자리 Key·문구·상태 단언, `/api/open-step/open`, 결제 진입·`GenderPick`·결과 지우기·공유·궁합 초대 동작, 개인 결과 `robots` noindex 메타, 궁합 페이지.
+
+## 3. 의존성
+
+- 선행 task: TASK-0m, TASK-1(결과 읽기·고르기), TASK-2(창작자 판정·`getReactionStore`), TASK-3(`FoldedSectionList`·결과 문구), TASK-4(`ReactionList`·반응 문구)
+- 외부 자원·결정: 이달 운세 문장이 없거나 합이 3 미만인 결과가 있으면 TC-002 가 green 이 될 수 없다(INDEX N절 상류 확인 요청 1). 그 답이 CR 이면 이 task 를 blocked 로 두고 재계획을 기다린다. fortune-calendar 자리 답(상류 확인 요청 4).
+
+## 4. 검증 기준
+
+- [ ] V1 [integration]: `corepack pnpm test test/acceptance integration_test/acceptance`(CIC-0002 명령)에서 TC-result-expectation-gap-001·002·003·006·007·009·028·033·035 가 통과한다. TC-035 출력의 열두 줄 `접힘 밖 덩어리: <n> (<경우>)` 를 PR 본문에 싣는다.
+- [ ] V2 [golden]: 같은 명령에서 TC-result-expectation-gap-008 이 여섯 경우 모두 통과한다(리포트 자리 안 HTML 이 바꾸기 전 골든과 같다).
+- [ ] V3 [widget]: 같은 명령에서 TC-result-expectation-gap-034 가 통과한다.
+- [ ] V4 [integration]: open-to-unlock 인수 TC 전부가 이 PR 에서 green 이다. 위치 단언을 고친 TC 가 있으면 고친 줄과 까닭(위치만, Key·문구·상태 단언 그대로)을 PR 본문 표에 적는다.
+- [ ] V5 [static]: `rg -n "listReactions" apps/web/app` 의 호출이 창작자 분기 안 하나뿐이다. `python3 ~/.ai-config/scripts/sdlc/ui_lint.py apps/web` 에서 이 task 가 고친 파일의 위반이 0이다. 375px·1280px 에서 결과 페이지를 띄워 가로 넘침 0, 첫 화면(폭 375)에 운세 요약 3줄과 유료 안내 자리 윗부분이 들어오는지, 키보드로 구획을 펼치고 반응을 고를 수 있는지 본 결과를 PR 본문에 적는다.
+- [ ] V6 [static]: `corepack pnpm install --frozen-lockfile --prefer-offline`, `corepack pnpm test --exclude '**/acceptance/**'`, `corepack pnpm typecheck`, `corepack pnpm --filter @crossfate/web lint`, `corepack pnpm build` 가 이 순서로 모두 종료 코드 0 이다(CIC-0001 명령).
+
+## N. Notes
+
+- stack_references: `~/.ai-config/stacks/nextjs/*.md`, `~/.ai-config/references/ui-quality.md`
+- 결과 페이지가 공유 캐시에 실리면 창작자 응답이 다른 브라우저에 나간다(ADR-0016 3절 리스크). 운영 `Cache-Control` 은 TASK-9 체크리스트의 배포 뒤 확인이 본다.
