@@ -192,7 +192,7 @@ superseded-by: null
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
 | 1 | V1(e) 충족 · integration integration_test/acceptance/result-expectation-gap/env.test.ts (맨 명령 5건 통과). 래퍼 green. V2·V3 은 batch 3 에서 대조 | skip: 신규 파일뿐이고 기존 export 를 바꾸지 않음. 워크트리에서 graphify MCP 가 막혀 있음 | 안 돌림: 스텁 위 환경 확인이라 되돌릴 구현 변경이 없음 | 테스트: integration_test/acceptance/result-expectation-gap/env.test.ts ← V1(e) — 케이스 5개 / 경계값 0·단위 변환 0·판정 순서 0·null 빈값 1·화면 동작 4 (환경 확인이라 결함 종류는 가장 가까운 것으로 대응)<br>테스트 이름: 제목 5개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 5개 = 케이스 5개, 모두 V 대응. 계획 밖으로 더했던 uxKey 머리 확인 케이스 1개는 자명해 삭제<br>주석 문체: 직역·의인화·자리 0건 |
-| 2 | | | | |
+| 2 | V1(a) 충족 · integration integration_test/acceptance/result-expectation-gap/env.test.ts<br>V1(b) 충족 · 같은 파일<br>V1(c) 충족(재조정: failNext 한 번 실패 단언은 구매 저장소로 대체, 반응 저장소는 넘긴 저장소 그대로 내기와 failNext 가 함수인지까지. 사유: 스텁 failNext 가 빈 몸체) · 같은 파일. 맨 명령 16건 통과, 래퍼 green | skip: 신규 파일뿐이고 기존 export 를 바꾸지 않음. 워크트리에서 graphify MCP 가 막혀 있음 | 안 돌림: 스텁 위 환경 확인이라 되돌릴 구현 변경이 없음 | 테스트: integration_test/acceptance/result-expectation-gap/env.test.ts ← V1(a)(b)(c) — 이번 batch 추가 케이스 11개 / 경계값 0·단위 변환 0·판정 순서 0·null 빈값 5·화면 동작 6 (환경 확인이라 가장 가까운 종류로 적음)<br>테스트 이름: 제목 11개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 11개 = 케이스 11개. 계획에는 한 개로 적힌 대표 결과 고르기를 시나리오 셋(4개 우선·3개 물러남·빈 목록)으로 나눔. 계획 밖으로 OWNER_SECRET 되돌리기 케이스 1개 더함<br>주석 문체: 직역·의인화·자리 0건 |
 | 3 | | | | |
 
 ## N. Notes

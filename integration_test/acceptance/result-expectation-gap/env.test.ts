@@ -2,14 +2,44 @@
 /**
  * 결과 읽기 인수 테스트가 node 환경에서 기대는 사실을 확인하는 파일이다.
  * HTML 문자열을 JSDOM 으로 읽어 data-ux-key 요소를 찾고 문서 순서·숨김을 판정하는지,
- * 문구 상수 견주기가 다른 값과 없는 키를 항목으로 내는지를 본다.
+ * 문구 상수 견주기가 다른 값과 없는 키를 항목으로 내는지,
+ * result-reading-source 를 대체하면 모르는 id 에 null 을 내고 픽스처 id 에 만들기 함수를 부르는지,
+ * request-cookie 대체가 문맥마다 다른 값을 내고 다른 브라우저 문맥 셋이 서로 다른지,
+ * reaction-store 대체가 넘긴 저장소를 그대로 내는지와 구매 저장소 failNext·구매 상태 셋이 선 대로 도는지,
+ * 대표 결과 고르기가 반응 항목 수로 R_MAIN·R_SECOND·k1·k2 를 고르는지를 본다.
  * 구현 task 가 스텁을 채워도 이 파일이 깨지면 안 되므로 스텁 몸체에 기대는 단언은 두지 않는다.
+ * 입력 목록·만들기 함수·고르기 함수를 직접 넘겨 지원 모듈 자체의 동작만 본다.
  */
 
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import type { ReactionItem } from "@/server/result-view/reaction-items";
+import type { ResultReading } from "@/server/result-view/result-reading-source";
 
 import { LAYOUT_KO, diffCopy } from "./support/copy";
 import { attributeValues, childKeys, countByKeyPrefix, findByKey, isBefore, isHidden, parseHtml, textsByKey } from "./support/html-reading";
+import {
+  creatorContext,
+  otherBrowserContexts,
+  restoreOwnerSecret,
+  tamperLastChar,
+  useBrowserContext,
+  useOwnerSecret,
+} from "./support/browser-context";
+import { createReadingSource, pickRepresentatives, readingIdOf, useReadingSource } from "./support/reading-fixture";
+import { purchaseStoreFor, useReactionStore } from "./support/store-swap";
+import { createMemoryReactionStore } from "@/server/reactions/memory-reaction-store";
+
+// 루트 node_modules 에는 server-only 가 없고 apps/web 에만 있다. 앞 에픽 env.test.ts 와 같이 실제 파일 경로로 대체한다.
+vi.mock("@/node_modules/server-only/index.js", () => ({}));
+vi.mock("@/server/result-view/result-reading-source", async () => (await import("./support/reading-fixture")).readingSourceModule);
+vi.mock("@/server/result-view/request-cookie", async () => (await import("./support/browser-context")).requestCookieModule);
+vi.mock("@/server/reactions/reaction-store", async (importOriginal) =>
+  (await import("./support/store-swap")).reactionStoreModule(await importOriginal()),
+);
+vi.mock("@/server/purchases/purchase-store", async () => (await import("./support/store-swap")).holderPurchaseStoreModule);
+
+afterEach(restoreOwnerSecret);
 
 describe("env: HTML 읽기 도우미", () => {
   it("env: node 파일에서 HTML 문자열을 JSDOM 으로 읽어 [data-ux-key=\"x\"] 를 찾는다", () => {
@@ -72,5 +102,156 @@ describe("env: 문구 상수 견주기", () => {
       'fortuneSummaryTitle: 기대 "올해와 이달의 운세" 실제 (없음)',
       'personalityTitle: 기대 "성격 설명" 실제 "성격"',
     ]);
+  });
+});
+
+const stubReading = (resultId: string): ResultReading => ({
+  resultId,
+  locale: "ko",
+  typeBlock: { name: "", imageSrc: "", imageAlt: "" },
+  yearFortune: [],
+  monthFortune: [],
+  personality: { features: [], others: [] },
+  sections: [],
+});
+
+describe("env: 읽기 원천 대체", () => {
+  const inputs = [{ id: "a", input: { marker: "입력 a" } as never }];
+
+  it("env: 읽기 원천을 대체하면 모르는 id 에 null 을 내고 만들기 함수를 부르지 않는다", async () => {
+    const build = vi.fn(async () => stubReading("x"));
+    useReadingSource(createReadingSource({ inputs, build }));
+    const { getResultReadingSource } = await import("@/server/result-view/result-reading-source");
+
+    const unknown = await getResultReadingSource().reading("r-unknown", "ko");
+    const missingInput = await getResultReadingSource().reading(readingIdOf("b"), "ko");
+
+    expect({ unknown, missingInput, calls: build.mock.calls.length }).toEqual({ unknown: null, missingInput: null, calls: 0 });
+  });
+
+  it("env: 읽기 원천을 대체하면 픽스처 id 에 만들기 함수를 입력·로캘·기준 시각으로 부른다", async () => {
+    const built = stubReading("r-reg-a");
+    const build = vi.fn(async () => built);
+    useReadingSource(createReadingSource({ inputs, build }));
+    const { getResultReadingSource } = await import("@/server/result-view/result-reading-source");
+    const { SELECTION_REFERENCE_TIME } = await import("@/server/results/selection-snapshot");
+
+    const reading = await getResultReadingSource().reading(readingIdOf("a"), "en");
+
+    expect(reading).toBe(built);
+    expect(build.mock.calls).toEqual([[inputs[0]?.input, "en", SELECTION_REFERENCE_TIME]]);
+  });
+});
+
+describe("env: 브라우저 문맥 대체", () => {
+  it("env: 요청 쿠키 대체가 문맥마다 다른 값을 낸다", async () => {
+    const { readRequestCookieHeader } = await import("@/server/result-view/request-cookie");
+    const [none, otherResult] = otherBrowserContexts("r-main");
+
+    useBrowserContext(creatorContext("r-main"));
+    const creator = await readRequestCookieHeader();
+    useBrowserContext(none ?? null);
+    const noCookie = await readRequestCookieHeader();
+    useBrowserContext(otherResult ?? null);
+    const other = await readRequestCookieHeader();
+
+    expect(creator).toMatch(/^own_r-main=/);
+    expect(noCookie).toBeNull();
+    expect(other).toMatch(/^own_r-other=/);
+  });
+
+  it("env: 다른 브라우저 문맥 셋은 서로 다르고 (다)는 창작자 값과 끝 글자 하나만 다르다", () => {
+    const creator = creatorContext("r-main").cookie as string;
+    const [none, otherResult, tampered] = otherBrowserContexts("r-main");
+
+    expect(new Set([none?.cookie, otherResult?.cookie, tampered?.cookie]).size).toBe(3);
+    expect(tampered?.cookie).not.toBe(creator);
+    expect(tampered?.cookie?.slice(0, -1)).toBe(creator.slice(0, -1));
+    expect(tamperLastChar("abcA")).toBe("abcB");
+    expect(tamperLastChar("abcd")).toBe("abcA");
+  });
+
+  it("env: 시험 열쇠를 두고 되돌리면 OWNER_SECRET 이 처음 값으로 돌아온다", () => {
+    const before = process.env.OWNER_SECRET;
+
+    useOwnerSecret();
+    const during = process.env.OWNER_SECRET;
+    restoreOwnerSecret();
+
+    expect(during).toBe("open-to-unlock-test-owner-secret");
+    expect(process.env.OWNER_SECRET).toBe(before);
+  });
+});
+
+describe("env: 저장소 대체", () => {
+  it("env: 반응 저장소 대체는 넘긴 메모리 저장소를 그대로 내고 failNext 가 함수다", async () => {
+    const store = createMemoryReactionStore();
+    useReactionStore(store);
+    const { getReactionStore } = await import("@/server/reactions/reaction-store");
+
+    const swapped = getReactionStore();
+
+    expect(swapped).toBe(store);
+    expect(typeof store.failNext).toBe("function");
+  });
+
+  it("env: 구매 저장소 failNext 는 다음 호출 하나만 던진다", async () => {
+    const store = purchaseStoreFor("none", "r-main");
+    store.failNext("findBySubject");
+
+    const first = store.findBySubject("luck-deep", "r-main");
+    const second = await store.findBySubject("luck-deep", "r-main");
+
+    await expect(first).rejects.toThrow();
+    expect(second).toBeNull();
+  });
+
+  it("env: 구매 상태 셋이 사지 않음·열기 전·연 구매를 가른다", async () => {
+    const none = await purchaseStoreFor("none", "r-main").findBySubject("luck-deep", "r-main");
+    const beforeOpen = await purchaseStoreFor("before-open", "r-main").findBySubject("luck-deep", "r-main");
+    const opened = await purchaseStoreFor("opened", "r-main").findBySubject("luck-deep", "r-main");
+
+    expect(none).toBeNull();
+    expect(beforeOpen?.paymentConfirmedAt).not.toBeNull();
+    expect(beforeOpen?.openedAt).toBeNull();
+    expect(opened?.openedAt).not.toBeNull();
+  });
+});
+
+describe("env: 대표 결과 고르기", () => {
+  // 반응 항목 수가 특징 문장 수와 같은 고르기 대역이다. itemKey 는 `k<차례>-<id>` 꼴이다.
+  const entry = (id: string, featureCount: number) => ({
+    id,
+    reading: {
+      ...stubReading(id),
+      personality: {
+        features: Array.from({ length: featureCount }, (_, index) => ({
+          text: `문장 ${index}`,
+          source: { system: "s", verdict: "v", slot: index },
+        })),
+        others: [],
+      },
+    } satisfies ResultReading,
+  });
+  const pick = (features: ResultReading["personality"]["features"]): readonly ReactionItem[] =>
+    features.map((feature, index) => ({ itemKey: `k${index}`, text: feature.text, source: feature.source }));
+
+  it("env: 대표 결과 고르기는 반응 항목 4개인 첫 결과를 R_MAIN 으로 고른다", () => {
+    const picked = pickRepresentatives([entry("a", 3), entry("b", 4), entry("c", 4), entry("d", 3)], pick);
+
+    expect(picked).toEqual({ R_MAIN: "b", R_SECOND: "c", k1: "k0", k2: "k1" });
+  });
+
+  it("env: 대표 결과 고르기는 4개인 결과가 없으면 3개인 첫 결과로 물러난다", () => {
+    const picked = pickRepresentatives([entry("a", 2), entry("b", 3), entry("c", 3)], pick);
+
+    expect(picked).toEqual({ R_MAIN: "b", R_SECOND: "c", k1: "k0", k2: "k1" });
+  });
+
+  it("env: 대표 결과 고르기는 읽기 목록이 비었거나 해당이 없으면 전부 null 이다", () => {
+    const nothing = { R_MAIN: null, R_SECOND: null, k1: null, k2: null };
+
+    expect(pickRepresentatives([], pick)).toEqual(nothing);
+    expect(pickRepresentatives([entry("a", 2)], pick)).toEqual(nothing);
   });
 });
