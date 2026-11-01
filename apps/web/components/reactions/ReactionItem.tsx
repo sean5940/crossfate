@@ -1,0 +1,165 @@
+"use client";
+
+/**
+ * 반응 항목 하나다. 특징 문장 아래에 맞다·아니다 버튼 둘과 처리 상태 표시를 그린다.
+ *
+ * 새 모양은 서버 응답을 받은 뒤에만 그린다(낙관적 표시 없음). 같은 버튼을 다시 누르면 저장한 답을 지운다.
+ * 화면이 다시 그려지기 전에 연달아 눌러도 요청이 하나만 나가도록 `useRef` 잠금을 함께 둔다.
+ * 처리가 끝나면 누른 버튼으로 초점을 되돌린다. 처리 중 두 버튼이 `disabled` 가 되면서 초점을 잃을 수 있어서다.
+ * 클라이언트 번들에 실리는 모듈이라 서버 전용 모듈은 `import type` 으로만 가져오고 엔드포인트 값은 지역 상수로 둔다.
+ */
+
+import { useEffect, useId, useReducer, useRef, type JSX } from "react";
+
+import { resultUxKey, type ResultElement03 } from "@/components/result-layout/ux-key";
+import type { ReactionRequest } from "@/server/reactions/handle-reaction";
+import type { ReactionValue } from "@/server/reactions/reaction-store";
+
+import type { ReactionMessages } from "./messages";
+import { reactionItemReducer, requestFor } from "./reaction-state";
+
+const DEFAULT_ENDPOINT = "/api/result-reactions";
+
+export interface ReactionItemProps {
+  resultId: string;
+  itemKey: string;
+  text: string;
+  saved: ReactionValue | null;
+  messages: ReactionMessages;
+  endpoint?: string;
+}
+
+const keyAttr = (element: ResultElement03) => ({ "data-ux-key": resultUxKey("03", element) });
+
+const BUTTON_BASE =
+  "inline-flex min-h-11 min-w-[88px] touch-manipulation items-center justify-center gap-1.5 rounded-full border px-5 text-[15px] font-bold transition-transform active:scale-[0.98] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-gold)]";
+const BUTTON_IDLE = "border-[var(--color-line)] bg-[var(--color-card)] text-[var(--color-text)]";
+const BUTTON_SAVED = "border-[var(--color-gold)] bg-[var(--color-gold)] text-[var(--color-ink)]";
+
+/** 응답 본문이 저장 성공이면 저장된 값을, 지우기 성공이면 null 을, 그 밖이면 undefined 를 돌려준다. */
+async function readResult(response: Response): Promise<ReactionValue | null | undefined> {
+  try {
+    const body: unknown = await response.json();
+    if (typeof body !== "object" || body === null || !("status" in body)) return undefined;
+    if (body.status === "cleared") return null;
+    if (body.status === "saved" && "value" in body && (body.value === "yes" || body.value === "no")) return body.value;
+  } catch {
+    // 본문을 읽지 못한 것은 서버 쪽 문제라 undefined 로 돌려준다.
+  }
+  return undefined;
+}
+
+function CheckIcon(): JSX.Element {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 8.5l3.2 3.2L13 4.8" />
+    </svg>
+  );
+}
+
+export function ReactionItem(props: ReactionItemProps): JSX.Element {
+  const [state, dispatch] = useReducer(reactionItemReducer, { saved: props.saved, phase: "idle" });
+  const requesting = useRef(false);
+  const pressedRef = useRef<HTMLButtonElement | null>(null);
+  const previousPhase = useRef(state.phase);
+  const textId = useId();
+  const hintId = useId();
+  const loading = state.phase === "loading";
+
+  useEffect(() => {
+    if (previousPhase.current === "loading" && state.phase !== "loading") pressedRef.current?.focus();
+    previousPhase.current = state.phase;
+  }, [state.phase]);
+
+  async function onPress(value: ReactionValue, button: HTMLButtonElement) {
+    if (requesting.current || loading) return;
+    requesting.current = true;
+    pressedRef.current = button;
+    const op = requestFor(state, value);
+    dispatch({ type: "press", value });
+    const request: ReactionRequest =
+      op === "save"
+        ? { resultId: props.resultId, itemKey: props.itemKey, op: "save", value }
+        : { resultId: props.resultId, itemKey: props.itemKey, op: "clear" };
+    try {
+      let response: Response;
+      try {
+        response = await fetch(props.endpoint ?? DEFAULT_ENDPOINT, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(request),
+        });
+      } catch {
+        dispatch({ type: "network_failed" });
+        return;
+      }
+      const result = response.ok ? await readResult(response) : undefined;
+      if (result === undefined) dispatch({ type: "server_failed" });
+      else dispatch(result === null ? { type: "cleared" } : { type: "saved", value: result });
+    } finally {
+      requesting.current = false;
+    }
+  }
+
+  const choices: readonly { value: ReactionValue; label: string; element: ResultElement03 }[] = [
+    { value: "yes", label: props.messages.yes, element: "reaction_yes" },
+    { value: "no", label: props.messages.no, element: "reaction_no" },
+  ];
+
+  return (
+    <div
+      role="group"
+      aria-labelledby={textId}
+      aria-busy={loading ? true : undefined}
+      className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-4"
+      {...keyAttr("reaction_item")}
+    >
+      <p id={textId} className="text-[15px] leading-relaxed break-keep" {...keyAttr("reaction_text")}>
+        {props.text}
+      </p>
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        {choices.map(({ value, label, element }) => {
+          const isSaved = state.saved === value;
+          return (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={isSaved}
+              aria-describedby={isSaved ? hintId : undefined}
+              disabled={loading}
+              onClick={(event) => void onPress(value, event.currentTarget)}
+              className={`${BUTTON_BASE} ${isSaved ? BUTTON_SAVED : BUTTON_IDLE}`}
+              {...keyAttr(element)}
+            >
+              {isSaved ? <CheckIcon /> : null}
+              {label}
+            </button>
+          );
+        })}
+        {loading ? (
+          <span role="status" className="inline-flex items-center gap-2 text-[14px] text-[var(--color-muted)]" {...keyAttr("reaction_progress")}>
+            <span
+              aria-hidden="true"
+              className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none"
+            />
+            {props.messages.processing}
+          </span>
+        ) : state.saved !== null ? (
+          <span className="text-[14px] font-semibold text-[var(--color-muted)]" {...keyAttr("reaction_saved")}>
+            {props.messages.saved}
+          </span>
+        ) : null}
+      </div>
+      {state.saved !== null ? (
+        <span id={hintId} className="sr-only" {...keyAttr("reaction_clear_hint")}>
+          {props.messages.clearHint}
+        </span>
+      ) : null}
+      {state.phase === "error" || state.phase === "offline" ? (
+        <p role="alert" className="mt-3 text-[14px] leading-relaxed font-semibold break-keep text-[var(--color-split)]" {...keyAttr("reaction_error")}>
+          {state.phase === "error" ? props.messages.errorServer : props.messages.errorOffline}
+        </p>
+      ) : null}
+    </div>
+  );
+}
