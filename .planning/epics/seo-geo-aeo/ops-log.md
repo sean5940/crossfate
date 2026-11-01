@@ -15,6 +15,7 @@
 
 | name | commit | finished_at | indexing | locales |
 |---|---|---|---|---|
+| A | ffd1857 | 2026-10-29T08:27:11+09:00 | off | ko |
 
 - `name`: `A`·`B`·`indexing_off`·`indexing_on`·`locales_change` 가운데 하나.
 - `finished_at`: 배포가 성공으로 끝난 시각. `2026-11-02T15:00:00+09:00` 꼴(초까지, 오프셋 `+09:00`).
@@ -25,6 +26,8 @@
 
 | tool | origin | verification | verified_on | sitemap_url | sitemap_status | submitted_on |
 |---|---|---|---|---|---|---|
+| google_search_console | https://crossfate.app | 확인됨 | 2026-11-01 | - | - | - |
+| naver_search_advisor | https://crossfate.app | 확인됨 | 2026-11-01 | - | - | - |
 
 - `tool`: `google_search_console` 또는 `naver_search_advisor`. 각 정확히 한 행.
 - `verification`: `확인됨` 또는 `미확인`.
