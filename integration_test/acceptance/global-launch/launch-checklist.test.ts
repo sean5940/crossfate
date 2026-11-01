@@ -14,6 +14,7 @@ import { isLocaleEnabled } from "@/i18n/config";
 import {
   GLOBAL_LAUNCH_CHECKLIST_ITEMS,
   checkLaunchReadiness,
+  checkOverseasSalesReadiness,
   parseLaunchChecklist,
 } from "@/scripts/lib/launch-checklist";
 
@@ -32,16 +33,22 @@ afterEach(() => expectHeads({ isLocaleEnabled }));
 const LAUNCH_AT = new Date("2026-11-10T09:00:00+09:00");
 const BEFORE_LAUNCH = "2026-11-09T09:00:00+09:00";
 
-/** 영어판 켜기 전에 확인돼야 하는 앞 일곱 항목이다. 구현 상수를 읽지 않고 따로 적었다. */
+/**
+ * 영어판 켜기 전에 확인돼야 하는 앞 여섯 항목이다. 구현 상수를 읽지 않고 따로 적었다.
+ * 2026-11-01 해외 결제가 엑심베이에서 KG이니시스 해외카드로 바뀌고 영어판을 특약 승인 전에 먼저 열기로 해서
+ * `엑심베이 가맹 승인과 운영 채널 키` 는 빠지고 `이니시스 해외카드 특약 승인` 은 영어판 켜기 뒤 해외 결제 켜기의 조건이 됐다.
+ */
 const REQUIRED_BEFORE_LAUNCH = [
   "이관 적용",
   "스위치 끈 코드 배포",
   "검증 배포 확인",
-  "엑심베이 가맹 승인과 운영 채널 키",
   "모델 검수",
   "운영자 훑어봄",
   "공통 영어 약관 운영자 확인",
 ] as const;
+
+/** 영어판을 켠 뒤에 채우는 항목이다. */
+const AFTER_LAUNCH = ["영어판 켜기 배포", "이니시스 해외카드 특약 승인", "해외 결제 켜기 배포", "90일 해외 결제 건수"] as const;
 
 interface Row {
   name: string;
@@ -49,10 +56,10 @@ interface Row {
   at: string;
 }
 
-/** 앞 일곱 항목이 모두 영어판 켜기 전에 확인됨이고 뒤 두 항목은 아직 미확인인 행이다. */
+/** 앞 여섯 항목이 모두 영어판 켜기 전에 확인됨이고 뒤 네 항목은 아직 미확인인 행이다. */
 function readyRows(): Row[] {
   const rows: Row[] = REQUIRED_BEFORE_LAUNCH.map((name) => ({ name, status: "확인됨", at: BEFORE_LAUNCH }));
-  rows.push({ name: "영어판 켜기 배포", status: "미확인", at: "" }, { name: "90일 해외 결제 건수", status: "미확인", at: "" });
+  rows.push(...AFTER_LAUNCH.map((name): Row => ({ name, status: "미확인", at: "" })));
   return rows;
 }
 
@@ -67,10 +74,10 @@ function readinessOf(rows: readonly Row[]) {
 }
 
 describe("TC-global-launch-007 배포 준비 판정", () => {
-  it("TC-global-launch-007 앞 일곱 항목이 모두 영어판 켜기 시각보다 앞서 확인됨이면 ready 다", () => {
+  it("TC-global-launch-007 앞 여섯 항목이 모두 영어판 켜기 시각보다 앞서 확인됨이면 이니시스 특약 승인 전이라도 ready 다", () => {
     const { items, readiness } = readinessOf(readyRows());
 
-    expect(items, "읽은 체크리스트 항목").toHaveLength(9);
+    expect(items, "읽은 체크리스트 항목").toHaveLength(10);
     expect(readiness).toEqual({ ready: true });
     expect(GLOBAL_LAUNCH_CHECKLIST_ITEMS, "체크리스트 항목 이름").toEqual(expect.arrayContaining(["모델 검수", "운영자 훑어봄"]));
   });
@@ -80,7 +87,7 @@ describe("TC-global-launch-007 배포 준비 판정", () => {
 
     const { items, readiness } = readinessOf(rows);
 
-    expect(items, "읽은 체크리스트 항목").toHaveLength(9);
+    expect(items, "읽은 체크리스트 항목").toHaveLength(10);
     expect(readiness.ready, "ready").toBe(false);
     expect(readiness.ready ? [] : readiness.blocking, "막는 항목").toContain("모델 검수");
   });
@@ -90,8 +97,24 @@ describe("TC-global-launch-007 배포 준비 판정", () => {
 
     const { items, readiness } = readinessOf(rows);
 
-    expect(items, "읽은 체크리스트 항목").toHaveLength(9);
+    expect(items, "읽은 체크리스트 항목").toHaveLength(10);
     expect(readiness.ready, "ready").toBe(false);
     expect(readiness.ready ? [] : readiness.blocking, "막는 항목").toContain("운영자 훑어봄");
+  });
+
+  it("TC-global-launch-007 해외 결제 켜기는 이니시스 특약 승인 전이면 특약 승인이 막고 승인 뒤에는 ready 다", () => {
+    const salesAt = new Date("2026-11-20T09:00:00+09:00");
+    const launched = readyRows().map((row): Row =>
+      row.name === "영어판 켜기 배포" ? { ...row, status: "확인됨", at: "2026-11-10T09:00:00+09:00" } : row,
+    );
+    const approved = launched.map((row): Row =>
+      row.name === "이니시스 해외카드 특약 승인" ? { ...row, status: "확인됨", at: "2026-11-15T09:00:00+09:00" } : row,
+    );
+
+    const before = checkOverseasSalesReadiness(parseLaunchChecklist(checklistMarkdown(launched)), salesAt);
+    const after = checkOverseasSalesReadiness(parseLaunchChecklist(checklistMarkdown(approved)), salesAt);
+
+    expect(before, "특약 승인 전").toEqual({ ready: false, blocking: ["이니시스 해외카드 특약 승인"] });
+    expect(after, "특약 승인 뒤").toEqual({ ready: true });
   });
 });
