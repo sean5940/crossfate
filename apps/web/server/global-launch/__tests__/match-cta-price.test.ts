@@ -55,8 +55,9 @@ describe("영어 결과 화면 궁합 안내 줄의 가격", () => {
     expect(text).not.toContain("₩");
   });
 
-  it("한국어 결과에 해외 결제를 끈 US 접속이면 가격 조각을 뗀다", () => {
-    expect(note(koUi.result.matchCtaNote, "US", "ko", true, false)).toBe("링크를 보내면 상대는 생일만 넣으면 돼요");
+  // 해외 결제를 열기 전 한국어 화면의 해외 접속은 국내 1,000원으로 판다. 안내 줄도 사전 문장 그대로다
+  it("한국어 결과에 해외 결제를 끈 US 접속이면 사전 문장 그대로다", () => {
+    expect(note(koUi.result.matchCtaNote, "US", "ko", true, false)).toBe(koUi.result.matchCtaNote);
   });
 
   it("한국어 결과의 안내 줄은 KR·나라 모름 접속과 스위치 끔에서 사전 문장 그대로다", () => {

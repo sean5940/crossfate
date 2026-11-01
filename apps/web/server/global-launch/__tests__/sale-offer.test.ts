@@ -82,7 +82,8 @@ describe("resolveSaleOffer", () => {
 
     it.each(LOCALES)("%s 화면의 한국·해외·EU 접속 판정이 표와 같다", (locale) => {
       expect(verdict("KR", locale)).toBe(kr);
-      expect(verdict("US", locale)).toBe(us);
+      // 해외 결제를 열기 전 한국어 화면의 해외 접속은 영어판 전과 같이 국내로 판다
+      expect(verdict("US", locale)).toBe(us === "overseas_closed" && locale === "ko" ? "domestic" : us);
       expect(verdict("DE", locale)).toBe(de);
     });
   });

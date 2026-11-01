@@ -99,7 +99,10 @@ export function resolveSaleOffer(ctx: SaleContext, product: PremiumProduct): Sal
     case "overseas":
       break;
   }
-  if (!ctx.overseasSales) return { kind: "unavailable", product, reason: "overseas_closed" };
+  // 해외 결제를 열기 전에는 한국어 화면의 해외 접속(여행 중이거나 해외에 사는 한국 카드 사용자)을 영어판을 켜기 전처럼 국내 1,000원으로 판다(2026-11-01)
+  if (!ctx.overseasSales) {
+    return ctx.locale === "ko" ? domestic : { kind: "unavailable", product, reason: "overseas_closed" };
+  }
   return { kind: "sell", product, channel: "domestic", currency: "KRW", amount: OVERSEAS_PRICE_KRW };
 }
 
