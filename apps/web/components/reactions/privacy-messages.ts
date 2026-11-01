@@ -1,5 +1,6 @@
-// TASK-0a 스텁. 몸체는 구현 task 가 채운다(ADR-0020 6절).
 import type { Locale as AppLocale } from "@crossfate/narrate";
+
+import messages from "@/i18n/legal/result-reaction-privacy.json";
 
 export interface ReactionPrivacyMessages {
   heading: string;
@@ -8,8 +9,11 @@ export interface ReactionPrivacyMessages {
   retention: string;
 }
 
-export const REACTION_PRIVACY_MESSAGES = {} as Readonly<Record<AppLocale, ReactionPrivacyMessages>>;
+export const REACTION_PRIVACY_MESSAGES: Readonly<Partial<Record<AppLocale, ReactionPrivacyMessages>>> = {
+  ko: messages.ko,
+  en: messages.en,
+};
 
-export function getReactionPrivacyMessages(_locale: AppLocale): ReactionPrivacyMessages {
-  return { heading: "", fields: "", purpose: "", retention: "" };
+export function getReactionPrivacyMessages(locale: AppLocale): ReactionPrivacyMessages {
+  return REACTION_PRIVACY_MESSAGES[locale] ?? messages.en;
 }
