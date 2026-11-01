@@ -112,17 +112,21 @@ export function fileStore(): Store {
       return (await load()).readings[id] ?? null;
     },
 
-    async deleteReading(id: string) {
-      const db = await load();
-      if (!db.readings[id]) return false;
+    deleteReading(id: string) {
+      // 반응 저장과 서로 끼지 않게 한 번에 하나씩 돈다.
+      return exclusive(async () => {
+        const db = await load();
+        if (!db.readings[id]) return false;
 
-      delete db.readings[id];
-      // 그 결과를 쓴 궁합도 함께 지운다. 한쪽이 없으면 열리지 않는다.
-      for (const [key, m] of Object.entries(db.matches)) {
-        if (m.a === id || m.b === id) delete db.matches[key];
-      }
-      await save(db);
-      return true;
+        delete db.readings[id];
+        // 그 결과를 쓴 궁합도 함께 지운다. 한쪽이 없으면 열리지 않는다.
+        for (const [key, m] of Object.entries(db.matches)) {
+          if (m.a === id || m.b === id) delete db.matches[key];
+        }
+        db.reactions = db.reactions.filter((r) => r.resultId !== id);
+        await save(db);
+        return true;
+      });
     },
 
     async saveMatch(a: string, b: string) {
@@ -205,26 +209,29 @@ export function fileStore(): Store {
       });
     },
 
-    async purgeExpired(readingsBefore: string, purchasesBefore: string) {
-      const db = await load();
-      const expired = new Set(
-        Object.values(db.readings)
-          .filter((r) => r.createdAt < readingsBefore)
-          .map((r) => r.id),
-      );
-      for (const id of expired) delete db.readings[id];
-      for (const [key, m] of Object.entries(db.matches)) {
-        if (expired.has(m.a) || expired.has(m.b)) delete db.matches[key];
-      }
-      let purchases = 0;
-      for (const [key, p] of Object.entries(db.purchases)) {
-        if (p.paidAt < purchasesBefore) {
-          delete db.purchases[key];
-          purchases += 1;
+    purgeExpired(readingsBefore: string, purchasesBefore: string) {
+      return exclusive(async () => {
+        const db = await load();
+        const expired = new Set(
+          Object.values(db.readings)
+            .filter((r) => r.createdAt < readingsBefore)
+            .map((r) => r.id),
+        );
+        for (const id of expired) delete db.readings[id];
+        for (const [key, m] of Object.entries(db.matches)) {
+          if (expired.has(m.a) || expired.has(m.b)) delete db.matches[key];
         }
-      }
-      await save(db);
-      return { readings: expired.size, purchases };
+        db.reactions = db.reactions.filter((r) => !expired.has(r.resultId));
+        let purchases = 0;
+        for (const [key, p] of Object.entries(db.purchases)) {
+          if (p.paidAt < purchasesBefore) {
+            delete db.purchases[key];
+            purchases += 1;
+          }
+        }
+        await save(db);
+        return { readings: expired.size, purchases };
+      });
     },
   };
 }
