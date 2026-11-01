@@ -145,10 +145,10 @@ batch 2~5 의 V 대조 칸에는 키·배열 길이 대조 결과(같음/다름)
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
 | 1 | 다시 쓰기 전 위반 글 수 N=0 (위반 key 없음). 단위 시험 "모든 문장에 문체 규칙 위반이 없다"가 첫 래퍼 실행에서 통과했습니다.<br>V3 충족 · unit apps/web/server/results/__tests__/korean-style.test.ts<br>V1 · V2 는 이 batch 에서 인수 명령을 따로 돌리지 않았습니다. 게이트 한 줄만 돌렸고 green 입니다. 인수 TC-025 는 미실행<br>V4 충족 · static: 머리 주석 sha 가 `git log -1 --format=%H -- docs/conventions.md` 결과와 같고 사전 JSON 은 건드리지 않았습니다<br>V5 충족 · 게이트 green | skip: worktree 에서 graphify MCP 가 막혀 있습니다. 스텁 시그니처 그대로 몸체만 채웠고 호출부는 인수 시험과 새 단위 시험뿐입니다 | 안 돌림: 위반이 0 이라 되돌릴 수정이 없습니다. 위반을 잡는지는 대조 글 케이스가 받습니다 | - 테스트: apps/web/server/results/__tests__/korean-style.test.ts ← V3 — 케이스 9개 / 경계값 0·단위 변환 0·판정 순서 1·null 빈값 3·화면 동작 0 (나머지 5개는 출현 전수 찾기·쉼표 패턴·결정론·규칙별 대조·범위 제외)<br>- 테스트 이름: 제목 9개 대조, 걸린 것 없음<br>- 케이스 판단: 시나리오 9개 = 케이스 9개, 모두 V3 대응<br>- 주석 문체: 직역·의인화·자리 0건 |
-| 2 | | | | |
-| 3 | | | | |
-| 4 | | | | |
-| 5 | | | | |
+| 2 | V3 충족 · unit 게이트 한 줄 green (단위 시험 위반 글 0, 유형 설명 끝맺음 시험 포함)<br>V1 · V2 는 인수 명령을 따로 돌리지 않았고 게이트 한 줄만 돌렸습니다. 인수 TC 는 미실행<br>V4 구현 반영 · types.json 값 10개, profile.json 값 1개를 값 줄만 바꿨습니다. `git diff --stat` 의 + 와 - 가 같습니다. 키·배열 길이 대조 스크립트는 Bash 제한으로 돌리지 않았고 diff 로 값 줄만 바뀐 것을 확인했습니다<br>V5 충족 · 게이트 green | skip: JSON 값만 바꿨고 export 심볼 변경이 없습니다 | 안 돌림: 되돌릴 위반이 없습니다 | 없음, 기존 시험 green<br>주석 문체: 직역·의인화·자리 0건 |
+| 3 | V3 충족 · unit 게이트 한 줄 green<br>V1 · V2 는 인수 명령을 따로 돌리지 않았습니다. 게이트 한 줄만 green<br>V4 구현 반영 · domains.json 값 10개를 값 줄만 바꿨고 + 와 - 줄 수가 같습니다. 키·배열 대조 스크립트는 안 돌림<br>V5 충족 · 게이트 green | skip: JSON 값만 바꿨습니다 | 안 돌림: 되돌릴 위반이 없습니다 | 없음, 기존 시험 green<br>주석 문체: 직역·의인화·자리 0건 |
+| 4 | V3 충족 · unit 게이트 한 줄 green (첫 회차 red 후 시험 기대값 수정으로 green)<br>V1 · V2 는 인수 명령을 따로 돌리지 않았습니다<br>V4 구현 반영 · fortune.json 값 16개를 값 줄만 바꿨고 + 와 - 줄 수가 같습니다. 키·배열 대조 스크립트는 안 돌림<br>V5 충족 · 게이트 green | skip: JSON 값만 바꿨습니다 | revert-to-red: 첫 회차에서 `repeatAdjacent`·`repeatLater` 틀의 "같은 흐름"을 "비슷한 일"로 바꾸자 narrate.test.ts 가 red 가 됐고 기대값을 새 글로 고쳐 green | 테스트: packages/narrate/src/__tests__/narrate.test.ts ← 기대값 수정<br>테스트 이름: 인생 흐름 > 한 화면 안에서 같은 설명을 되풀이하지 않는다 (겹침 확인용 낱말 "같은 흐름" → "비슷한 일")<br>케이스 판단: 기존 케이스의 문자열 한 곳만 수정, 판정 기대값 불변<br>주석 문체: 직역·의인화·자리 0건 |
+| 5 | V3 충족 · unit 게이트 한 줄 green<br>V1 · V2 는 인수 명령을 따로 돌리지 않았습니다<br>V4 구현 반영 · axes.json 값 13개(`about` 제외)를 값 줄만 바꿨고 + 와 - 줄 수가 같습니다. 키·배열 대조 스크립트는 안 돌림<br>V5 충족 · 게이트 green | skip: JSON 값만 바꿨습니다 | 안 돌림: 되돌릴 위반이 없습니다 | 없음, 기존 시험 green<br>주석 문체: 직역·의인화·자리 0건 |
 
 ## N. Notes
 
