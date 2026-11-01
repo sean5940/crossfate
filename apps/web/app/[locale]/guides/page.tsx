@@ -13,8 +13,11 @@ import { isIndexingReleased } from "@/server/seo/release";
 
 type Params = { params: Promise<{ locale: string }> };
 
-/** 표지가 꺼지면 목록 주소가 없다. 켜지면 글이 있는 한국어·영어 목록만 만든다. */
-export const dynamicParams = false;
+/**
+ * 표지가 꺼지면 목록 주소가 없다. 켜지면 글이 있는 한국어·영어 목록만 만든다.
+ * dynamicParams 를 false 로 두지 않는다. OpenNext 에 증분 캐시를 붙이지 않아 미리 만든 판을 찾지 못하면
+ * 404 로 떨어진다(2026-11-01 운영). 없는 주소는 resolveLang 의 notFound 가 막는다.
+ */
 
 export function generateStaticParams(): { locale: string }[] {
   if (!isIndexingReleased()) return [];
