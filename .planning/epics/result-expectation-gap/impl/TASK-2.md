@@ -139,7 +139,7 @@ V4 표 초안(PR 본문용). `delete from readings` 는 `apps`·`scripts`·`docs
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
 | 1 | 대응 V 없음(저장소 구현 batch, V1·V2 는 batch 2·3 에서 대조). 돌린 게이트: vitest reaction-stores.test.ts 5건 통과 | skip: 스텁 몸체 채우기뿐이고 export 시그니처 변경 없음 | 안 돌림 — 배정된 V 가 없고 몸체가 새로 생긴 코드라 되돌릴 이전 동작이 없음 | 테스트: apps/web/server/reactions/__tests__/reaction-stores.test.ts ← V2 — 케이스 3개(구현 둘에 같은 케이스 반복) / 경계값 0·단위 변환 0·판정 순서 0·null 빈값 1·화면 동작 0 (덮어쓰기·지우기 멱등·failNext 는 기본 키 충돌 판정이라 null 빈값 칸에 가까운 쪽으로 분류)<br>테스트 이름: 제목 3개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 3개 = 케이스 3개, 모두 V2 대응<br>주석 문체: 직역·의인화·자리 0건 |
-| 2 | | | | |
+| 2 | V1 일부(TC-012) 충족 · integration integration_test/acceptance/result-expectation-gap/reaction-store.test.ts 통과 (V1 전체 satisfied 는 batch 3·5 게이트까지 본 뒤 batch 5 에서 확정) / db.test.ts 44건 기존 시험 통과 / reaction-stores.test.ts 9건 통과 | skip: file.ts 는 export 추가뿐이다 (Database·loadFileDb·saveFileDb·exclusive·StoredReaction). 기존 export(fileStore·DATA_DIR) 시그니처는 그대로다. worktree 에 graph.json 없음 | 안 돌림 — 새 코드라 되돌릴 이전 동작이 없다. 반응 보존 시험은 load 가 reactions 를 버리게 바꾸면 실패하는 구조지만 손으로 확인하지 않았다 | 테스트: apps/web/server/reactions/__tests__/reaction-stores.test.ts ← V2 — 이번 batch 추가 케이스 2개(옛 파일 빈 배열·결과 저장 뒤 반응 보존)와 기존 케이스 2개에 파일 구현 추가 / 경계값 0·단위 변환 0·판정 순서 0·null 빈값 3(옛 파일 칸 없음 포함)·화면 동작 0<br>테스트 이름: 제목 5개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 5개 = 케이스 5개, 모두 V2 대응<br>주석 문체: 직역·의인화·자리 0건 |
 | 3 | | | | |
 | 4 | | | | |
 | 5 | | | | |

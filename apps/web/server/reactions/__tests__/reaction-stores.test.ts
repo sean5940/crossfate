@@ -1,9 +1,14 @@
 // @vitest-environment node
-import { describe, expect, it } from "vitest";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+
+import { afterAll, describe, expect, it, vi } from "vitest";
 
 import { sqliteD1 } from "@/lib/__tests__/sqliteD1";
 
 import { createD1ReactionStore } from "../d1-reaction-store";
+import { createFileReactionStore } from "../file-reaction-store";
 import { createMemoryReactionStore } from "../memory-reaction-store";
 import type { ReactionStore } from "../reaction-store";
 
@@ -11,9 +16,20 @@ const T1 = new Date("2026-11-03T01:00:00.000Z");
 const T2 = new Date("2026-11-03T01:05:00.000Z");
 const ITEM = "type32:a:0";
 
+const tempDirs: string[] = [];
+function tempDir(): string {
+  const dir = mkdtempSync(path.join(tmpdir(), "reaction-stores-"));
+  tempDirs.push(dir);
+  return dir;
+}
+afterAll(() => {
+  for (const dir of tempDirs) rmSync(dir, { recursive: true, force: true });
+});
+
 const implementations: { name: string; make: () => Promise<ReactionStore> | ReactionStore }[] = [
   { name: "메모리", make: () => createMemoryReactionStore() },
   { name: "D1", make: () => createD1ReactionStore(sqliteD1()) },
+  { name: "파일", make: () => createFileReactionStore(tempDir()) },
 ];
 
 describe.each(implementations)("$name 반응 저장소", ({ make }) => {
@@ -35,6 +51,33 @@ describe.each(implementations)("$name 반응 저장소", ({ make }) => {
     expect(await store.clearReaction("r-x", ITEM)).toEqual({ removed: true });
     expect(await store.clearReaction("r-x", ITEM)).toEqual({ removed: false });
     expect(await store.listReactions("r-y")).toEqual({ [ITEM]: "yes" });
+  });
+});
+
+describe("파일 반응 저장소와 결과 저장 파일", () => {
+  it("반응 칸이 없는 옛 저장 파일에서는 반응 목록이 빈 배열이다", async () => {
+    const dir = tempDir();
+    writeFileSync(path.join(dir, "store.json"), JSON.stringify({ readings: {}, matches: {}, purchases: {} }));
+
+    expect(await createFileReactionStore(dir).listReactionRows()).toEqual([]);
+  });
+
+  it("반응을 저장한 뒤 결과를 새로 저장해도 반응이 그대로 남는다", async () => {
+    const originalCwd = process.cwd();
+    const dir = tempDir();
+    try {
+      process.chdir(dir);
+      vi.resetModules();
+      const { DATA_DIR, fileStore } = await import("@/lib/db/file");
+      const reactions = createFileReactionStore(DATA_DIR);
+      await reactions.saveReaction("r-x", ITEM, "yes", T1);
+
+      await fileStore().saveReading({ date: "1990-05-15", gender: "female" }, "x");
+
+      expect(await reactions.listReactions("r-x")).toEqual({ [ITEM]: "yes" });
+    } finally {
+      process.chdir(originalCwd);
+    }
   });
 });
 
