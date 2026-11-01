@@ -27,10 +27,15 @@ export function creatorCookieHeaderFor(ids: readonly string[]): string {
   return ids.map((id) => `${ownerCookieName(id)}=${ownerCookieValue(id, OWNER_SECRET_FOR_TESTS)}`).join("; ");
 }
 
-/** 마지막 글자 하나만 다른 글자로 바꾼다(`A` 면 `B`, 아니면 `A`). base64url 문자라 꼴은 유효하다. */
+/**
+ * 마지막 글자 하나만 다른 글자로 바꾼다(`A` 면 `Q`, 아니면 `A`). base64url 문자라 꼴은 유효하다.
+ * 32바이트 HMAC 의 base64url 43번째 글자는 아래 2비트가 버려지는 채움 비트다.
+ * `A`(000000)를 `B`(000001)로 바꾸면 디코드한 바이트가 같아 바이트 비교 검증을 통과해 버리므로
+ * 위쪽 비트가 다른 `Q`(010000)를 쓴다. `A` 와 다른 마지막 글자는 위쪽 4비트 중 하나가 서 있어 `A` 로 바꾸면 바이트가 달라진다.
+ */
 export function tamperLastChar(header: string): string {
   const last = header.slice(-1);
-  return `${header.slice(0, -1)}${last === "A" ? "B" : "A"}`;
+  return `${header.slice(0, -1)}${last === "A" ? "Q" : "A"}`;
 }
 
 export function creatorContext(resultId: string): BrowserContext {

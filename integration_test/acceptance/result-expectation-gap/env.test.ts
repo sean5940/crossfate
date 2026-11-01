@@ -167,7 +167,7 @@ describe("env: 브라우저 문맥 대체", () => {
     expect(new Set([none?.cookie, otherResult?.cookie, tampered?.cookie]).size).toBe(3);
     expect(tampered?.cookie).not.toBe(creator);
     expect(tampered?.cookie?.slice(0, -1)).toBe(creator.slice(0, -1));
-    expect(tamperLastChar("abcA")).toBe("abcB");
+    expect(tamperLastChar("abcA")).toBe("abcQ");
     expect(tamperLastChar("abcd")).toBe("abcA");
   });
 
