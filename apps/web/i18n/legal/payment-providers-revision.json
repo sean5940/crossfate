@@ -1,0 +1,95 @@
+{
+  "KR.ko": {
+    "terms": {
+      "previousTitle": "{date}부터 적용한 약관",
+      "upcomingLabel": "바뀌는 약관 미리 보기",
+      "upcomingTitle": "{date}부터 적용할 약관",
+      "notice": {
+        "message": "이용약관이 {date}부터 바뀝니다. 한국 밖에서 접속해 결제하면 리포트 하나에 2,900원(부가세 포함)이고 이때도 포트원을 거쳐 KG이니시스가 원화로 결제를 처리한다는 점을 더합니다. 이 날부터 한국 밖에서 접속한 이용자의 가격을 따로 정하기 때문입니다.",
+        "linkLabel": "바뀌는 약관 보기"
+      },
+      "replace": [
+        {
+          "from": "유료 상품(이하 '리포트')은 다음과 같습니다. {prices}.",
+          "to": [
+            "유료 상품(이하 '리포트')은 다음과 같습니다. {prices}. 한국 밖에서 접속해 결제하면 리포트 하나에 2,900원(부가세 포함)입니다."
+          ]
+        },
+        {
+          "from": "결제는 결제대행사 포트원(PortOne)을 거쳐 KG이니시스가 처리합니다. 결제창을 열려면 결제자 이름, 휴대폰 번호, 이메일이 필요하며 이 정보는 개인정보처리방침에 적은 대로 다룹니다.",
+          "to": [
+            "결제는 결제대행사 포트원(PortOne)을 거쳐 KG이니시스가 원화로 처리합니다. 한국 밖에서 접속해 결제해도 같습니다. 결제창을 열려면 결제자 이름, 휴대폰 번호, 이메일이 필요하며 이 정보는 개인정보처리방침에 적은 대로 다룹니다."
+          ]
+        },
+        {
+          "from": "이 약관은 2026년 10월 23일부터 적용합니다.",
+          "to": ["이 약관은 {effectiveDate}부터 적용합니다."]
+        },
+        {
+          "from": "2026년 10월 23일에 바뀐 내용: 유료 리포트를 결제대행사 포트원과 KG이니시스를 거쳐 결제한다는 점과 결제창에 필요한 정보와 결제 뒤 계약 내용 화면을 「유료 콘텐츠」 절에 더했습니다. 결제를 시작하기 전에 연 리포트에 관한 문장은 지금 상태를 말하던 것에서 청구하지 않는다는 약속으로 고쳤습니다. 바꾸는 이유는 이 날부터 유료 리포트의 결제를 받기 때문입니다. 나머지 내용은 같습니다.",
+          "to": [
+            "{effectiveDate}에 바뀐 내용: 「유료 콘텐츠」 절에 한국 밖에서 접속해 결제하면 리포트 하나에 2,900원(부가세 포함)이라는 점과 이때도 포트원을 거쳐 KG이니시스가 원화로 결제를 처리한다는 점을 더했습니다. 한국에서 접속한 이용자의 가격과 결제 방법은 같습니다. 바꾸는 이유는 이 날부터 한국 밖에서 접속한 이용자의 가격을 따로 정하기 때문입니다. 나머지 내용은 같습니다."
+          ]
+        }
+      ]
+    }
+  },
+  "GLOBAL.en": {
+    "terms": {
+      "previousTitle": "Version applied from {date}",
+      "previousLabel": "See earlier versions",
+      "upcomingLabel": "Preview the upcoming version",
+      "upcomingTitle": "Version that applies from {date}",
+      "notice": {
+        "message": "These Terms and the Privacy Policy change on {date}. We are naming the companies that process your payment, PortOne and KG Inicis, and adding that a report costs ₩2,900 when you pay from outside Korea. The reason is that from this date we set a separate price for people connecting from outside Korea.",
+        "linkLabel": "See the new Terms"
+      },
+      "replace": [
+        {
+          "from": "The paid products (the \"reports\") are as follows. {prices}.",
+          "to": [
+            "The paid products (the \"reports\") are as follows. {prices}. If you pay while connecting from outside Korea, each report costs ₩2,900 (VAT included) and is charged in Korean won. The US dollar amount shown on the payment screen (about US$2) is only a guide. Your card company converts the won amount, so the amount on your statement may differ slightly."
+          ]
+        },
+        {
+          "from": "Payments are handled by our payment provider. To open the payment window you may need to enter your name, phone number and email address. We handle this information as described in the Privacy Policy.",
+          "to": [
+            "Payments go through the payment service PortOne and are processed by KG Inicis in Korean won, including when you connect from outside Korea. To open the payment window you enter your name, phone number and email address. We handle this information as described in the Privacy Policy."
+          ]
+        },
+        {
+          "from": "These Terms apply from October 23, 2026.",
+          "to": [
+            "These Terms apply from {effectiveDate}.",
+            "Changes on {effectiveDate}: in \"Paid content\", we now name the companies that process your payment. Payments go through PortOne and KG Inicis processes them in Korean won, including payments made from outside Korea. We also added that a report costs ₩2,900 when you pay from outside Korea and that the US dollar amount shown on the payment screen is only a guide. The reason is that from this date we set a separate price for people connecting from outside Korea. Everything else is the same."
+          ]
+        }
+      ]
+    },
+    "privacy": {
+      "previousTitle": "Version applied from {date}",
+      "previousLabel": "See earlier versions",
+      "upcomingLabel": "Preview the upcoming version",
+      "upcomingTitle": "Version that applies from {date}",
+      "notice": {
+        "message": "This Privacy Policy changes on {date}. We are adding that PortOne and KG Inicis also process payments made from outside Korea. Nothing about the information we collect changes.",
+        "linkLabel": "See the new policy"
+      },
+      "replace": [
+        {
+          "from": "We have PortOne and KG Inicis provide the payment window and process payments. The payer name, phone number and email address you enter in the payment window go to PortOne and KG Inicis and are not stored on our servers.",
+          "to": [
+            "We have PortOne and KG Inicis provide the payment window and process payments, including payments made from outside Korea. The payer name, phone number and email address you enter in the payment window go to PortOne and KG Inicis and are not stored on our servers."
+          ]
+        },
+        {
+          "from": "This policy applies from November 1, 2026.",
+          "to": [
+            "This policy applies from {effectiveDate}.",
+            "Changes on {effectiveDate}: under \"Processors\", we now say that PortOne and KG Inicis also process payments made from outside Korea. Everything else is the same."
+          ]
+        }
+      ]
+    }
+  }
+}

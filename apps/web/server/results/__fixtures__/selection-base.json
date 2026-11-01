@@ -1,5 +1,5 @@
 {
-  "baseCommit": "f5662a4058d7f2c23a48933848804d98dc6cd92d",
+  "baseCommit": "5a7e733f596673699158f032936b8dd89c65b29d",
   "referenceTime": "2026-09-06T03:00:00.000Z",
   "snapshots": {
     "t01": {
@@ -550,7 +550,7 @@
             ],
             "texts": [
               "When you're in the room, the air changes.",
-              "You're the one who speaks up first and raises a hand first. Sitting through an hour of silent meeting actually drains you.",
+              "You're the one who speaks up first and raises a hand first. Sitting through an hour-long meeting where nobody talks actually drains you.",
               "You're a different person depending on where you are. Your coworkers say you're outgoing, while your family says you barely talk."
             ]
           },
@@ -1508,7 +1508,7 @@
             ],
             "texts": [
               "When you're in the room, the air changes.",
-              "You're the one who speaks up first and raises a hand first. Sitting through an hour of silent meeting actually drains you.",
+              "You're the one who speaks up first and raises a hand first. Sitting through an hour-long meeting where nobody talks actually drains you.",
               "You're a different person depending on where you are. Your coworkers say you're outgoing, while your family says you barely talk."
             ]
           },
@@ -1671,8 +1671,8 @@
               "Money tends to pour in all at once and then go quiet for a while. Leave it sitting in the bank and it somehow leaks away; put it into something that keeps it turning, like a side hustle or a small business, and it grows.",
               "Judge you by your bank account at twenty-five and you'd get it wrong.",
               "After forty, the gap between your assets and your peers' starts to widen.",
-              "Leave it sitting in the bank and it somehow leaks away.",
-              "You ride the flow of money going out and coming back in well.",
+              "Your bank balance always looks thin, but the money you've put here and there adds up.",
+              "Oddly, whatever you spend tends to find its way back to you.",
               "One salary always feels like it's not quite enough.",
               "When it comes to money, your approach swings a lot from one period to the next. The person who was saving last year is spending big this year."
             ]
@@ -1883,7 +1883,7 @@
               "Yours is the kind of luck that blooms late and lasts.",
               "Around thirty, you may feel behind your friends and get anxious. But get together after forty and you'll find you're on firmer ground than the friends who used to be ahead.",
               "It's a good time to pull out the plans you've been putting off.",
-              "Luck comes with meeting people and starting things.",
+              "Whatever you put your hand to pays off faster than before.",
               "You find your footing a few years later than your peers.",
               "Veering off in a new direction out of early impatience is the costliest mistake you can make.",
               "A time comes when everything you've built up pays off all at once.",
@@ -3493,7 +3493,7 @@
             ],
             "texts": [
               "When you're in the room, the air changes.",
-              "You're the one who speaks up first and raises a hand first. Sitting through an hour of silent meeting actually drains you."
+              "You're the one who speaks up first and raises a hand first. Sitting through an hour-long meeting where nobody talks actually drains you."
             ]
           },
           {
@@ -4346,7 +4346,7 @@
             ],
             "texts": [
               "When you're in the room, the air changes.",
-              "You're the one who speaks up first and raises a hand first. Sitting through an hour of silent meeting actually drains you.",
+              "You're the one who speaks up first and raises a hand first. Sitting through an hour-long meeting where nobody talks actually drains you.",
               "You're a different person depending on where you are. Your coworkers say you're outgoing, while your family says you barely talk."
             ]
           },
@@ -7122,7 +7122,7 @@
             ],
             "texts": [
               "When you're in the room, the air changes.",
-              "You're the one who speaks up first and raises a hand first. Sitting through an hour of silent meeting actually drains you.",
+              "You're the one who speaks up first and raises a hand first. Sitting through an hour-long meeting where nobody talks actually drains you.",
               "You're a different person depending on where you are. Your coworkers say you're outgoing, while your family says you barely talk."
             ]
           },
@@ -7279,8 +7279,8 @@
               "Money tends to pour in all at once and then go quiet for a while. Leave it sitting in the bank and it somehow leaks away; put it into something that keeps it turning, like a side hustle or a small business, and it grows.",
               "Judge you by your bank account at twenty-five and you'd get it wrong.",
               "After forty, the gap between your assets and your peers' starts to widen.",
-              "Leave it sitting in the bank and it somehow leaks away.",
-              "You ride the flow of money going out and coming back in well.",
+              "Your bank balance always looks thin, but the money you've put here and there adds up.",
+              "Oddly, whatever you spend tends to find its way back to you.",
               "Long odds with a big payoff always catch your eye.",
               "When it comes to money, your approach swings a lot from one period to the next. The person who was saving last year is spending big this year."
             ]
@@ -7388,7 +7388,7 @@
               "Yours is the kind of luck that blooms late and lasts.",
               "Around thirty, you may feel behind your friends and get anxious. But get together after forty and you'll find you're on firmer ground than the friends who used to be ahead.",
               "It's a good time to pull out the plans you've been putting off.",
-              "Luck comes with meeting people and starting things.",
+              "Whatever you put your hand to pays off faster than before.",
               "What didn't work out in your twenties becomes the groundwork for later.",
               "After your forties, the shape of your life changes noticeably.",
               "Opportunities come from new people and new places."
@@ -8211,8 +8211,8 @@
             "texts": [
               "Your money grows when you keep it moving, not when you lock it away.",
               "Money tends to pour in all at once and then go quiet for a while. Leave it sitting in the bank and it somehow leaks away; put it into something that keeps it turning, like a side hustle or a small business, and it grows.",
-              "Leave it sitting in the bank and it somehow leaks away.",
-              "You ride the flow of money going out and coming back in well.",
+              "Your bank balance always looks thin, but the money you've put here and there adds up.",
+              "Oddly, whatever you spend tends to find its way back to you.",
               "One salary always feels like it's not quite enough.",
               "Fast-moving things like reselling or side gigs are where money actually lands in your hands.",
               "You buy something big the month a bonus comes in, then scrimp for the next three, and the cycle repeats.",
@@ -9008,7 +9008,7 @@
             ],
             "texts": [
               "When you're in the room, the air changes.",
-              "You're the one who speaks up first and raises a hand first. Sitting through an hour of silent meeting actually drains you.",
+              "You're the one who speaks up first and raises a hand first. Sitting through an hour-long meeting where nobody talks actually drains you.",
               "You're a different person depending on where you are. Your coworkers say you're outgoing, while your family says you barely talk."
             ]
           },
@@ -9117,7 +9117,7 @@
               "Doing lots of things a little leaves you with nothing to show.",
               "In the end, the work flows to the person who's dug into one field the longest.",
               "Stick with it for three years and people in your field start to know your name.",
-              "Proof like certifications and experience gives you leverage in salary talks.",
+              "Things you can show, like certifications and experience, help when you negotiate pay.",
               "Moving around a lot usually works against you.",
               "What you want from work won't settle into one thing. You want stability and you want something new, so a job offer can leave you torn for a long time."
             ]
@@ -9868,7 +9868,7 @@
             ],
             "texts": [
               "When you're in the room, the air changes.",
-              "You're the one who speaks up first and raises a hand first. Sitting through an hour of silent meeting actually drains you.",
+              "You're the one who speaks up first and raises a hand first. Sitting through an hour-long meeting where nobody talks actually drains you.",
               "You're a different person depending on where you are. Your coworkers say you're outgoing, while your family says you barely talk."
             ]
           },
@@ -10145,7 +10145,7 @@
               "Yours is the kind of luck that blooms late and lasts.",
               "Around thirty, you may feel behind your friends and get anxious. But get together after forty and you'll find you're on firmer ground than the friends who used to be ahead.",
               "It's a good time to pull out the plans you've been putting off.",
-              "Luck comes with meeting people and starting things.",
+              "Whatever you put your hand to pays off faster than before.",
               "You find your footing a few years later than your peers.",
               "Veering off in a new direction out of early impatience is the costliest mistake you can make.",
               "A time comes when everything you've built up pays off all at once.",
@@ -10832,7 +10832,7 @@
             ],
             "texts": [
               "When you're in the room, the air changes.",
-              "You're the one who speaks up first and raises a hand first. Sitting through an hour of silent meeting actually drains you.",
+              "You're the one who speaks up first and raises a hand first. Sitting through an hour-long meeting where nobody talks actually drains you.",
               "You're a different person depending on where you are. Your coworkers say you're outgoing, while your family says you barely talk."
             ]
           },
@@ -10941,7 +10941,7 @@
               "When the higher-ups push hard, you freeze up.",
               "With plenty of time, you deliver more than anyone expected.",
               "Stick with it for three years and people in your field start to know your name.",
-              "Proof like certifications and experience gives you leverage in salary talks.",
+              "Things you can show, like certifications and experience, help when you negotiate pay.",
               "Moving around a lot usually works against you.",
               "What you want from work won't settle into one thing. You want stability and you want something new, so a job offer can leave you torn for a long time."
             ]
@@ -12075,7 +12075,7 @@
               "Opportunities come from new people and new places.",
               "If you just stay home, this stretch will slip right past you.",
               "It's a good time to pull out the plans you've been putting off.",
-              "Luck comes with meeting people and starting things.",
+              "Whatever you put your hand to pays off faster than before.",
               "You find your footing a few years later than your peers.",
               "The good stretches don't all come at once. It's best to plan assuming things rise and fall every few years."
             ]
@@ -12754,7 +12754,7 @@
             ],
             "texts": [
               "When you're in the room, the air changes.",
-              "You're the one who speaks up first and raises a hand first. Sitting through an hour of silent meeting actually drains you.",
+              "You're the one who speaks up first and raises a hand first. Sitting through an hour-long meeting where nobody talks actually drains you.",
               "You're a different person depending on where you are. Your coworkers say you're outgoing, while your family says you barely talk."
             ]
           },
@@ -13125,7 +13125,7 @@
               "Opportunities come from new people and new places.",
               "If you just stay home, this stretch will slip right past you.",
               "It's a good time to pull out the plans you've been putting off.",
-              "Luck comes with meeting people and starting things.",
+              "Whatever you put your hand to pays off faster than before.",
               "You find your footing a few years later than your peers.",
               "The good stretches don't all come at once. It's best to plan assuming things rise and fall every few years."
             ]
@@ -15709,7 +15709,7 @@
             ],
             "texts": [
               "When you're in the room, the air changes.",
-              "You're the one who speaks up first and raises a hand first. Sitting through an hour of silent meeting actually drains you."
+              "You're the one who speaks up first and raises a hand first. Sitting through an hour-long meeting where nobody talks actually drains you."
             ]
           },
           {
@@ -15867,7 +15867,7 @@
               "One month is comfortable and the next is tight, and that happens a lot.",
               "Judge you by your bank account at twenty-five and you'd get it wrong.",
               "After forty, the gap between your assets and your peers' starts to widen.",
-              "Leave it sitting in the bank and it somehow leaks away.",
+              "Your bank balance always looks thin, but the money you've put here and there adds up.",
               "When it comes to money, your approach swings a lot from one period to the next. The person who was saving last year is spending big this year."
             ]
           },
@@ -16077,7 +16077,7 @@
               "Yours is the kind of luck that blooms late and lasts.",
               "Around thirty, you may feel behind your friends and get anxious. But get together after forty and you'll find you're on firmer ground than the friends who used to be ahead.",
               "It's a good time to pull out the plans you've been putting off.",
-              "Luck comes with meeting people and starting things.",
+              "Whatever you put your hand to pays off faster than before.",
               "Opportunities come from new people and new places.",
               "If you just stay home, this stretch will slip right past you.",
               "You find your footing a few years later than your peers.",
@@ -17141,7 +17141,7 @@
               "Opportunities come from new people and new places.",
               "If you just stay home, this stretch will slip right past you.",
               "It's a good time to pull out the plans you've been putting off.",
-              "Luck comes with meeting people and starting things.",
+              "Whatever you put your hand to pays off faster than before.",
               "You find your footing a few years later than your peers.",
               "The good stretches don't all come at once. It's best to plan assuming things rise and fall every few years."
             ]
@@ -17803,7 +17803,7 @@
             ],
             "texts": [
               "When you're in the room, the air changes.",
-              "You're the one who speaks up first and raises a hand first. Sitting through an hour of silent meeting actually drains you."
+              "You're the one who speaks up first and raises a hand first. Sitting through an hour-long meeting where nobody talks actually drains you."
             ]
           },
           {
@@ -18166,7 +18166,7 @@
               "Yours is the kind of luck that blooms late and lasts.",
               "Around thirty, you may feel behind your friends and get anxious. But get together after forty and you'll find you're on firmer ground than the friends who used to be ahead.",
               "It's a good time to pull out the plans you've been putting off.",
-              "Luck comes with meeting people and starting things.",
+              "Whatever you put your hand to pays off faster than before.",
               "Opportunities come from new people and new places.",
               "If you just stay home, this stretch will slip right past you.",
               "You find your footing a few years later than your peers."
@@ -18846,7 +18846,7 @@
             ],
             "texts": [
               "When you're in the room, the air changes.",
-              "You're the one who speaks up first and raises a hand first. Sitting through an hour of silent meeting actually drains you.",
+              "You're the one who speaks up first and raises a hand first. Sitting through an hour-long meeting where nobody talks actually drains you.",
               "You're a different person depending on where you are. Your coworkers say you're outgoing, while your family says you barely talk."
             ]
           },
@@ -20849,7 +20849,7 @@
             ],
             "texts": [
               "When you're in the room, the air changes.",
-              "You're the one who speaks up first and raises a hand first. Sitting through an hour of silent meeting actually drains you."
+              "You're the one who speaks up first and raises a hand first. Sitting through an hour-long meeting where nobody talks actually drains you."
             ]
           },
           {
@@ -21003,8 +21003,8 @@
             "texts": [
               "Your money grows when you keep it moving, not when you lock it away.",
               "Money tends to pour in all at once and then go quiet for a while. Leave it sitting in the bank and it somehow leaks away; put it into something that keeps it turning, like a side hustle or a small business, and it grows.",
-              "Leave it sitting in the bank and it somehow leaks away.",
-              "You ride the flow of money going out and coming back in well.",
+              "Your bank balance always looks thin, but the money you've put here and there adds up.",
+              "Oddly, whatever you spend tends to find its way back to you.",
               "What you make after hours or on weekends often pays off better.",
               "One month is comfortable and the next is tight, and that happens a lot.",
               "One salary always feels like it's not quite enough.",
@@ -21702,7 +21702,7 @@
             ],
             "texts": [
               "When you're in the room, the air changes.",
-              "You're the one who speaks up first and raises a hand first. Sitting through an hour of silent meeting actually drains you.",
+              "You're the one who speaks up first and raises a hand first. Sitting through an hour-long meeting where nobody talks actually drains you.",
               "You're a different person depending on where you are. Your coworkers say you're outgoing, while your family says you barely talk."
             ]
           },
@@ -23722,7 +23722,7 @@
             ],
             "texts": [
               "When you're in the room, the air changes.",
-              "You're the one who speaks up first and raises a hand first. Sitting through an hour of silent meeting actually drains you.",
+              "You're the one who speaks up first and raises a hand first. Sitting through an hour-long meeting where nobody talks actually drains you.",
               "You're a different person depending on where you are. Your coworkers say you're outgoing, while your family says you barely talk."
             ]
           },
@@ -26000,7 +26000,7 @@
               "One month is comfortable and the next is tight, and that happens a lot.",
               "Judge you by your bank account at twenty-five and you'd get it wrong.",
               "After forty, the gap between your assets and your peers' starts to widen.",
-              "Leave it sitting in the bank and it somehow leaks away."
+              "Your bank balance always looks thin, but the money you've put here and there adds up."
             ]
           },
           {
@@ -26211,7 +26211,7 @@
               "What didn't work out in your twenties becomes the groundwork for later.",
               "After your forties, the shape of your life changes noticeably.",
               "It's a good time to pull out the plans you've been putting off.",
-              "Luck comes with meeting people and starting things.",
+              "Whatever you put your hand to pays off faster than before.",
               "You find your footing a few years later than your peers.",
               "The good stretches don't all come at once. It's best to plan assuming things rise and fall every few years."
             ]
@@ -26907,7 +26907,7 @@
               "Places where you have to package yourself well work against you.",
               "Where things are proven in numbers, recognition comes fast.",
               "Stick with it for three years and people in your field start to know your name.",
-              "Proof like certifications and experience gives you leverage in salary talks.",
+              "Things you can show, like certifications and experience, help when you negotiate pay.",
               "Moving around a lot usually works against you.",
               "What you want from work won't settle into one thing. You want stability and you want something new, so a job offer can leave you torn for a long time."
             ]
@@ -27075,7 +27075,7 @@
               "Yours is the kind of luck that blooms late and lasts.",
               "Around thirty, you may feel behind your friends and get anxious. But get together after forty and you'll find you're on firmer ground than the friends who used to be ahead.",
               "It's a good time to pull out the plans you've been putting off.",
-              "Luck comes with meeting people and starting things.",
+              "Whatever you put your hand to pays off faster than before.",
               "You find your footing a few years later than your peers.",
               "Veering off in a new direction out of early impatience is the costliest mistake you can make.",
               "A time comes when everything you've built up pays off all at once.",
@@ -27745,7 +27745,7 @@
             ],
             "texts": [
               "When you're in the room, the air changes.",
-              "You're the one who speaks up first and raises a hand first. Sitting through an hour of silent meeting actually drains you."
+              "You're the one who speaks up first and raises a hand first. Sitting through an hour-long meeting where nobody talks actually drains you."
             ]
           },
           {
@@ -27847,7 +27847,7 @@
               "Doing lots of things a little leaves you with nothing to show.",
               "In the end, the work flows to the person who's dug into one field the longest.",
               "Stick with it for three years and people in your field start to know your name.",
-              "Proof like certifications and experience gives you leverage in salary talks.",
+              "Things you can show, like certifications and experience, help when you negotiate pay.",
               "Moving around a lot usually works against you.",
               "What you want from work won't settle into one thing. You want stability and you want something new, so a job offer can leave you torn for a long time."
             ]
@@ -31926,7 +31926,7 @@
             ],
             "texts": [
               "When you're in the room, the air changes.",
-              "You're the one who speaks up first and raises a hand first. Sitting through an hour of silent meeting actually drains you.",
+              "You're the one who speaks up first and raises a hand first. Sitting through an hour-long meeting where nobody talks actually drains you.",
               "You're a different person depending on where you are. Your coworkers say you're outgoing, while your family says you barely talk."
             ]
           },
@@ -32087,8 +32087,8 @@
             "texts": [
               "Your money grows when you keep it moving, not when you lock it away.",
               "Money tends to pour in all at once and then go quiet for a while. Leave it sitting in the bank and it somehow leaks away; put it into something that keeps it turning, like a side hustle or a small business, and it grows.",
-              "Leave it sitting in the bank and it somehow leaks away.",
-              "You ride the flow of money going out and coming back in well.",
+              "Your bank balance always looks thin, but the money you've put here and there adds up.",
+              "Oddly, whatever you spend tends to find its way back to you.",
               "One salary always feels like it's not quite enough.",
               "Fast-moving things like reselling or side gigs are where money actually lands in your hands.",
               "You buy something big the month a bonus comes in, then scrimp for the next three, and the cycle repeats.",
@@ -32977,7 +32977,7 @@
             ],
             "texts": [
               "When you're in the room, the air changes.",
-              "You're the one who speaks up first and raises a hand first. Sitting through an hour of silent meeting actually drains you."
+              "You're the one who speaks up first and raises a hand first. Sitting through an hour-long meeting where nobody talks actually drains you."
             ]
           },
           {
@@ -33137,8 +33137,8 @@
             "texts": [
               "Your money grows when you keep it moving, not when you lock it away.",
               "Money tends to pour in all at once and then go quiet for a while. Leave it sitting in the bank and it somehow leaks away; put it into something that keeps it turning, like a side hustle or a small business, and it grows.",
-              "Leave it sitting in the bank and it somehow leaks away.",
-              "You ride the flow of money going out and coming back in well.",
+              "Your bank balance always looks thin, but the money you've put here and there adds up.",
+              "Oddly, whatever you spend tends to find its way back to you.",
               "One salary always feels like it's not quite enough.",
               "Fast-moving things like reselling or side gigs are where money actually lands in your hands.",
               "You buy something big the month a bonus comes in, then scrimp for the next three, and the cycle repeats.",
@@ -34880,7 +34880,7 @@
             ],
             "texts": [
               "When you're in the room, the air changes.",
-              "You're the one who speaks up first and raises a hand first. Sitting through an hour of silent meeting actually drains you.",
+              "You're the one who speaks up first and raises a hand first. Sitting through an hour-long meeting where nobody talks actually drains you.",
               "You're a different person depending on where you are. Your coworkers say you're outgoing, while your family says you barely talk."
             ]
           },
@@ -35036,8 +35036,8 @@
             "texts": [
               "Your money grows when you keep it moving, not when you lock it away.",
               "Money tends to pour in all at once and then go quiet for a while. Leave it sitting in the bank and it somehow leaks away; put it into something that keeps it turning, like a side hustle or a small business, and it grows.",
-              "Leave it sitting in the bank and it somehow leaks away.",
-              "You ride the flow of money going out and coming back in well.",
+              "Your bank balance always looks thin, but the money you've put here and there adds up.",
+              "Oddly, whatever you spend tends to find its way back to you.",
               "Judge you by your bank account at twenty-five and you'd get it wrong.",
               "After forty, the gap between your assets and your peers' starts to widen.",
               "One salary always feels like it's not quite enough."
@@ -35246,7 +35246,7 @@
               "Opportunities come from new people and new places.",
               "If you just stay home, this stretch will slip right past you.",
               "It's a good time to pull out the plans you've been putting off.",
-              "Luck comes with meeting people and starting things.",
+              "Whatever you put your hand to pays off faster than before.",
               "You find your footing a few years later than your peers."
             ]
           },
@@ -35832,7 +35832,7 @@
             ],
             "texts": [
               "When you're in the room, the air changes.",
-              "You're the one who speaks up first and raises a hand first. Sitting through an hour of silent meeting actually drains you.",
+              "You're the one who speaks up first and raises a hand first. Sitting through an hour-long meeting where nobody talks actually drains you.",
               "You're a different person depending on where you are. Your coworkers say you're outgoing, while your family says you barely talk."
             ]
           },
@@ -35995,8 +35995,8 @@
               "Money tends to pour in all at once and then go quiet for a while. Leave it sitting in the bank and it somehow leaks away; put it into something that keeps it turning, like a side hustle or a small business, and it grows.",
               "What you make after hours or on weekends often pays off better.",
               "One month is comfortable and the next is tight, and that happens a lot.",
-              "Leave it sitting in the bank and it somehow leaks away.",
-              "You ride the flow of money going out and coming back in well.",
+              "Your bank balance always looks thin, but the money you've put here and there adds up.",
+              "Oddly, whatever you spend tends to find its way back to you.",
               "Long odds with a big payoff always catch your eye.",
               "When it comes to money, your approach swings a lot from one period to the next. The person who was saving last year is spending big this year."
             ]
@@ -36893,7 +36893,7 @@
               "Doing lots of things a little leaves you with nothing to show.",
               "In the end, the work flows to the person who's dug into one field the longest.",
               "Stick with it for three years and people in your field start to know your name.",
-              "Proof like certifications and experience gives you leverage in salary talks.",
+              "Things you can show, like certifications and experience, help when you negotiate pay.",
               "Moving around a lot usually works against you.",
               "What you want from work won't settle into one thing. You want stability and you want something new, so a job offer can leave you torn for a long time."
             ]
@@ -37159,7 +37159,7 @@
               "Yours is the kind of luck that blooms late and lasts.",
               "Around thirty, you may feel behind your friends and get anxious. But get together after forty and you'll find you're on firmer ground than the friends who used to be ahead.",
               "It's a good time to pull out the plans you've been putting off.",
-              "Luck comes with meeting people and starting things.",
+              "Whatever you put your hand to pays off faster than before.",
               "You find your footing a few years later than your peers.",
               "Veering off in a new direction out of early impatience is the costliest mistake you can make.",
               "A time comes when everything you've built up pays off all at once.",
@@ -37719,7 +37719,7 @@
             ],
             "texts": [
               "When you're in the room, the air changes.",
-              "You're the one who speaks up first and raises a hand first. Sitting through an hour of silent meeting actually drains you."
+              "You're the one who speaks up first and raises a hand first. Sitting through an hour-long meeting where nobody talks actually drains you."
             ]
           },
           {
@@ -37873,8 +37873,8 @@
             "texts": [
               "Your money grows when you keep it moving, not when you lock it away.",
               "Money tends to pour in all at once and then go quiet for a while. Leave it sitting in the bank and it somehow leaks away; put it into something that keeps it turning, like a side hustle or a small business, and it grows.",
-              "Leave it sitting in the bank and it somehow leaks away.",
-              "You ride the flow of money going out and coming back in well.",
+              "Your bank balance always looks thin, but the money you've put here and there adds up.",
+              "Oddly, whatever you spend tends to find its way back to you.",
               "What you make after hours or on weekends often pays off better.",
               "One month is comfortable and the next is tight, and that happens a lot.",
               "Long odds with a big payoff always catch your eye.",
@@ -37984,7 +37984,7 @@
               "Yours is the kind of luck that blooms late and lasts.",
               "Around thirty, you may feel behind your friends and get anxious. But get together after forty and you'll find you're on firmer ground than the friends who used to be ahead.",
               "It's a good time to pull out the plans you've been putting off.",
-              "Luck comes with meeting people and starting things.",
+              "Whatever you put your hand to pays off faster than before.",
               "You find your footing a few years later than your peers.",
               "Veering off in a new direction out of early impatience is the costliest mistake you can make.",
               "A time comes when everything you've built up pays off all at once."

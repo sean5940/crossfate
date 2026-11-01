@@ -39,6 +39,28 @@ export function isCheckoutPhone(value: string): boolean {
   return /^01[016789]\d{7,8}$/.test(normalizeCheckoutPhone(value));
 }
 
+/** 해외 번호에 흔히 섞는 꾸밈 글자. 맨 앞 `+` 하나는 따로 본다. */
+const PHONE_DECORATION = /[\s\-().]/g;
+
+/**
+ * 해외 판매(KG이니시스 해외카드) 휴대폰 번호인지 본다. 나라마다 자릿수가 달라 국가 번호를 포함한 숫자 8~15자리
+ * (국제 번호 체계 E.164 의 최대 15자리)만 본다. 맨 앞 `+` 와 공백·하이픈·괄호·점은 허용한다.
+ * 국내 휴대폰 번호(010-1234-5678)도 통과한다.
+ */
+export function isInternationalPhone(value: string): boolean {
+  const compact = value.trim().replace(PHONE_DECORATION, "");
+  return /^\+?\d{8,15}$/.test(compact);
+}
+
+/**
+ * 해외 판매 결제창에 넘길 번호. 국내 휴대폰 번호로 읽히면 국내 칸과 같은 값(`01012345678`)이고
+ * 그 밖에는 `+` 와 꾸밈 글자를 뺀 숫자만 넘긴다(`+1 415-555-0123` → `14155550123`).
+ */
+export function normalizeInternationalPhone(value: string): string {
+  if (isCheckoutPhone(value)) return normalizeCheckoutPhone(value);
+  return value.trim().replace(PHONE_DECORATION, "").replace(/^\+/, "");
+}
+
 /**
  * 결제자 이름 칸의 처음 값.
  * 결과를 만든 브라우저에서만 닉네임을 채운다. 링크를 받은 사람에게 남의 닉네임이

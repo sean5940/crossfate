@@ -1,0 +1,151 @@
+// @vitest-environment node
+/**
+ * 영어 결과·궁합 페이지가 해외 판매 스위치를 켜면 결제 폼(`#paywall`)을 그리고, 구매 버튼이 404 인 `/checkout` 이 아니라
+ * 그 폼을 가리키는지 본다(TC-global-launch-012 실패 수정). 스위치를 끄거나 EU·영국 접속이면 지금처럼 결제 폼과 구매 버튼이 없다.
+ * 대체 머리는 offer-area-pages.test.tsx 와 같다. 다만 `@/i18n/config` 는 대체하지 않고 환경 값으로 스위치를 켜고 끈다.
+ * 스위치를 끈 경우를 보려면 `isGlobalLaunchEnabled` 가 실제로 거짓을 내야 하기 때문이다.
+ */
+
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { matchPageElement, resultPageElement } from "@/components/global-launch/__tests__/sale-screens";
+
+const { ACCEPTANCE } = vi.hoisted(() => ({
+  ACCEPTANCE: new URL("../../../../../integration_test/acceptance/", import.meta.url).pathname,
+}));
+
+process.env.TZ = "UTC";
+
+vi.mock("server-only", () => ({}));
+vi.mock("@/node_modules/server-only/index.js", () => ({}));
+vi.mock("@/node_modules/next/headers.js", async () => (await import(/* @vite-ignore */ `${ACCEPTANCE}open-to-unlock/support/page-env.ts`)).nextHeadersModule);
+vi.mock("@/node_modules/next/navigation.js", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  ...(await import(/* @vite-ignore */ `${ACCEPTANCE}open-to-unlock/support/page-env.ts`)).navigationHooks,
+}));
+vi.mock("@/node_modules/next/cache.js", async () => (await import(/* @vite-ignore */ `${ACCEPTANCE}open-to-unlock/support/page-env.ts`)).nextCacheModule);
+vi.mock("@/node_modules/next/og.js", async () => (await import(/* @vite-ignore */ `${ACCEPTANCE}open-to-unlock/support/page-env.ts`)).nextOgModule);
+vi.mock("@/lib/db", async (importOriginal) => {
+  const { libDbModule } = await import(/* @vite-ignore */ `${ACCEPTANCE}open-to-unlock/support/page-env.ts`);
+  // 성별이 있어야 열 해 흐름 리포트가 생기고 결과 페이지가 결제 구획을 그린다.
+  const store = () => {
+    const base = libDbModule.store();
+    return {
+      ...base,
+      getReading: async (id: string) => {
+        const reading = await base.getReading(id);
+        return id.startsWith("gendered-") ? { ...reading, input: { ...reading.input, gender: "female" } } : reading;
+      },
+    };
+  };
+  return { ...(await importOriginal<object>()), store };
+});
+vi.mock("@/app/actions", () => ({ confirmPayment: async () => undefined, unlockReport: async () => undefined }));
+vi.mock("@/node_modules/next/server.js", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  ...(await import(/* @vite-ignore */ `${ACCEPTANCE}global-launch/support/render.ts`)).nextServerConnection,
+}));
+
+vi.setConfig({ testTimeout: 120_000 });
+
+afterEach(() => vi.unstubAllEnvs());
+
+interface Support {
+  glKeys: Record<string, string>;
+  renderOk: (what: string, make: () => Promise<unknown>) => Promise<string>;
+  countOfKey: (html: string, key: string) => number;
+  withHtml: <T>(html: string, read: (document: Document) => T) => T;
+}
+
+async function loadSupport(): Promise<Support> {
+  const common = await import(/* @vite-ignore */ `${ACCEPTANCE}global-launch/support/b4-8-common.ts`);
+  const dom = await import(/* @vite-ignore */ `${ACCEPTANCE}global-launch/support/dom.ts`);
+  const keys = await import(/* @vite-ignore */ `${ACCEPTANCE}global-launch/support/keys.ts`);
+  return { glKeys: keys.GL_KEYS, renderOk: common.renderOk, countOfKey: common.countOfKey, withHtml: dom.withHtml };
+}
+
+const PAGES = [
+  { label: "결과", screen: "02", id: "gendered-en-paywall", render: resultPageElement },
+  { label: "궁합", screen: "03", id: "en-paywall", render: matchPageElement },
+] as const;
+
+/** 스위치를 켜거나 끄고 영어 페이지를 그린다. 끈 경우에도 en 은 켜진 언어로 둔다(꺼지면 페이지가 404 다). */
+async function renderEn(
+  support: Support,
+  page: (typeof PAGES)[number],
+  input: { country: string; globalLaunch: boolean; id?: string },
+): Promise<string> {
+  vi.stubEnv("ENABLED_LOCALES", "ko,en");
+  vi.stubEnv("GLOBAL_LAUNCH", input.globalLaunch ? "on" : "");
+  const what = `영어 ${page.label} ${input.country} 스위치 ${input.globalLaunch ? "켬" : "끔"}`;
+  return support.renderOk(what, () =>
+    page.render({ locale: "en", country: input.country, id: input.id ?? page.id, globalLaunch: input.globalLaunch }),
+  );
+}
+
+/** `/checkout` 이 든 링크 주소 목록이다. 영어에서는 그 주소가 모두 404 다. */
+const checkoutLinks = (support: Support, html: string): string[] =>
+  support.withHtml(html, (document) =>
+    Array.from(document.querySelectorAll("a[href]"))
+      .map((a) => a.getAttribute("href") ?? "")
+      .filter((href) => href.includes("/checkout")),
+  );
+
+const buyHref = (support: Support, html: string, screen: string): string | null =>
+  support.withHtml(html, (document) =>
+    document.querySelector(`[data-ux-key="${support.glKeys[`${screen}.buy_button`]}"]`)?.getAttribute("href") ?? null,
+  );
+
+describe("해외 판매 스위치를 켠 영어 결과·궁합 페이지는 결제 폼을 그린다", () => {
+  for (const page of PAGES) {
+    it(`US 접속 영어 ${page.label} 페이지에 결제 폼 하나와 ₩2,900 가격 줄이 있고 구매 버튼이 폼을 가리킨다`, async () => {
+      const support = await loadSupport();
+      const html = await renderEn(support, page, { country: "US", globalLaunch: true });
+
+      expect(html.split('id="paywall"').length - 1, "결제 폼 수").toBe(1);
+      expect(support.countOfKey(html, support.glKeys["04.price"] as string), "결제 폼 가격 줄 수").toBe(1);
+      expect(html, "해외 판매 가격").toContain("₩2,900");
+      expect(html, "옛 달러 가격").not.toContain("US$1.99");
+      expect(buyHref(support, html, page.screen), "구매 버튼 주소").toBe("#paywall");
+      expect(checkoutLinks(support, html), "/checkout 링크").toEqual([]);
+    });
+
+    it(`KR 접속 영어 ${page.label} 페이지는 국내 판매 결제 폼을 그린다`, async () => {
+      const support = await loadSupport();
+      const html = await renderEn(support, page, { country: "KR", globalLaunch: true });
+
+      expect(html.split('id="paywall"').length - 1, "결제 폼 수").toBe(1);
+      expect(html, "해외 판매 가격").not.toContain("₩2,900");
+      expect(checkoutLinks(support, html), "/checkout 링크").toEqual([]);
+    });
+  }
+
+  it("성별 없이 만든 영어 결과의 구매 버튼도 404 인 /checkout 으로 가지 않는다", async () => {
+    const support = await loadSupport();
+    const html = await renderEn(support, PAGES[0], { country: "US", globalLaunch: true, id: "en-nogender" });
+
+    expect(checkoutLinks(support, html), "/checkout 링크").toEqual([]);
+  });
+});
+
+describe("스위치를 끄거나 EU·영국 접속이면 영어 페이지는 지금처럼 결제 폼과 구매 버튼이 없다", () => {
+  const CASES = [
+    { country: "US", globalLaunch: false },
+    { country: "DE", globalLaunch: true },
+    { country: "GB", globalLaunch: true },
+  ] as const;
+
+  for (const page of PAGES) {
+    for (const { country, globalLaunch } of CASES) {
+      it(`${country} 스위치 ${globalLaunch ? "켬" : "끔"} 영어 ${page.label} 페이지`, async () => {
+        const support = await loadSupport();
+        const html = await renderEn(support, page, { country, globalLaunch });
+
+        expect(html.split('id="paywall"').length - 1, "결제 폼 수").toBe(0);
+        expect(support.countOfKey(html, support.glKeys[`${page.screen}.buy_button`] as string), "구매 버튼 수").toBe(0);
+        expect(support.countOfKey(html, "ux.open_to_unlock.04.pay_button"), "결제 버튼 수").toBe(0);
+        expect(checkoutLinks(support, html), "/checkout 링크").toEqual([]);
+      });
+    }
+  }
+});

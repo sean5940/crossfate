@@ -1,0 +1,153 @@
+import { typeNames } from "@crossfate/narrate";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import type { GuideArticle } from "@/server/guides/guide-types";
+
+import { countPublicPages, findPublicPage, isPrivatePath, listPublicPages, type PublicPage } from "../public-pages";
+
+const state = vi.hoisted(() => ({ released: false, articles: [] as GuideArticle[] }));
+
+vi.mock("../release", () => ({ isIndexingReleased: () => state.released }));
+vi.mock("@/server/guides/guide-source", () => ({ getGuideArticles: () => state.articles }));
+
+const KO_EN = { ENABLED_LOCALES: "ko,en" };
+
+function article(slug: string, lang: "ko" | "en"): GuideArticle {
+  return {
+    slug,
+    lang,
+    title: slug,
+    summary: "",
+    shortAnswer: "",
+    targetQuery: "",
+    datePublished: "2026-10-01",
+    dateModified: "2026-10-01",
+    body: [],
+  };
+}
+
+function countByKind(pages: readonly PublicPage[]): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const p of pages) counts[p.kind] = (counts[p.kind] ?? 0) + 1;
+  return counts;
+}
+
+beforeEach(() => {
+  state.released = false;
+  state.articles = [];
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+
+describe("등록표 구성", () => {
+  it("한국어·영어가 켜져 있고 글이 없으면 종류별 항목 수와 경로 수가 정해진 값이다", () => {
+    const pages = listPublicPages(KO_EN);
+    const counts = countByKind(pages);
+    const pathTotal = pages.reduce((sum, p) => sum + p.paths.size, 0);
+    console.info(
+      `listPublicPages ko,en: ${Object.entries(counts).map(([k, n]) => `${k} ${n}`).join(", ")}, guide_index 0, guide 0, 합 ${pages.length}, paths 합 ${pathTotal}`,
+    );
+    expect(counts).toEqual({ home: 1, system: 4, compare: 6, type: 32, legal: 3 });
+    expect(pages).toHaveLength(46);
+    expect(pathTotal).toBe(92);
+  });
+
+  it("홈, 체계 해설, 비교, 유형, 약관 순서로 나열한다", () => {
+    const kinds = listPublicPages(KO_EN).map((p) => p.kind);
+    const firstIndex = (kind: string) => kinds.indexOf(kind as PublicPage["kind"]);
+    expect(firstIndex("home")).toBeLessThan(firstIndex("system"));
+    expect(firstIndex("system")).toBeLessThan(firstIndex("compare"));
+    expect(firstIndex("compare")).toBeLessThan(firstIndex("type"));
+    expect(firstIndex("type")).toBeLessThan(firstIndex("legal"));
+  });
+
+  it("한국어 경로는 접두어가 없고 영어 경로는 en 접두어가 붙는다", () => {
+    const home = findPublicPage("home", KO_EN);
+    expect([...(home?.paths ?? [])]).toEqual([["ko", "/"], ["en", "/en"]]);
+    expect(findPublicPage("system:saju", KO_EN)?.paths.get("en")).toBe("/en/system/saju");
+  });
+
+  it("유형 32개의 한국어·영어 경로가 이름을 공백은 하이픈으로 바꿔 인코딩한 값과 같다", () => {
+    const ko = typeNames("ko");
+    const en = typeNames("en");
+    expect(Object.keys(en).sort()).toEqual(Object.keys(ko).sort());
+    for (const key of Object.keys(ko)) {
+      const page = findPublicPage(`type:${key}`, KO_EN);
+      const encode = (name: string) => encodeURIComponent(name.replace(/\s+/g, "-"));
+      expect(page?.paths.get("ko")).toBe(`/type/${encode(ko[key]!.name)}`);
+      expect(page?.paths.get("en")).toBe(`/en/type/${encode(en[key]!.name)}`);
+    }
+  });
+
+  it("약관은 한국어 경로와 공통 영어 판의 영어 경로를 둔다", () => {
+    expect([...(findPublicPage("legal:terms", KO_EN)?.paths ?? [])]).toEqual([
+      ["ko", "/legal/terms"],
+      ["en", "/en/legal/terms"],
+    ]);
+  });
+
+  it("한국어만 켜면 영어 경로가 없고 한국어·영어 밖 언어가 켜져도 경로를 만들지 않는다", () => {
+    expect([...(findPublicPage("home", { ENABLED_LOCALES: "ko" })?.paths ?? [])]).toEqual([["ko", "/"]]);
+    expect([...(findPublicPage("home", { ENABLED_LOCALES: "ko,en,ja" })?.paths.keys() ?? [])]).toEqual(["ko", "en"]);
+  });
+
+  it("없는 키를 찾으면 null 이다", () => {
+    expect(findPublicPage("system:nothing", KO_EN)).toBeNull();
+  });
+});
+
+describe("공개 페이지 수", () => {
+  it("그 언어 경로가 있는 항목만 세고 영어를 끄면 영어는 0이다", () => {
+    // 위 등록표 구성 시험의 경로 합 92 = 한국어 46 + 영어 46 (약관 3개도 공통 영어 판이 있다)
+    expect(countPublicPages("ko", KO_EN)).toBe(46);
+    expect(countPublicPages("en", KO_EN)).toBe(46);
+    expect(countPublicPages("en", { ENABLED_LOCALES: "ko" })).toBe(0);
+  });
+});
+
+describe("해설 글 항목", () => {
+  it("표지가 꺼져 있으면 글이 있어도 해설 글과 목록 항목을 만들지 않는다", () => {
+    state.articles = [article("pair", "ko")];
+    const kinds = listPublicPages(KO_EN).map((p) => p.kind);
+    expect(kinds).not.toContain("guide");
+    expect(kinds).not.toContain("guide_index");
+  });
+
+  it("표지가 켜져 있어도 글이 0편이면 목록 항목을 만들지 않는다", () => {
+    state.released = true;
+    expect(listPublicPages(KO_EN).map((p) => p.kind)).not.toContain("guide_index");
+  });
+
+  it("표지가 켜져 있으면 글의 언어판만 경로에 담고 목록은 글이 있는 언어에 둔다", () => {
+    state.released = true;
+    state.articles = [article("ko-only", "ko"), article("pair", "ko"), article("pair", "en")];
+    expect([...(findPublicPage("guide:ko-only", KO_EN)?.paths ?? [])]).toEqual([["ko", "/guides/ko-only"]]);
+    expect([...(findPublicPage("guide:pair", KO_EN)?.paths ?? [])]).toEqual([
+      ["ko", "/guides/pair"],
+      ["en", "/en/guides/pair"],
+    ]);
+    expect([...(findPublicPage("guide_index", KO_EN)?.paths ?? [])]).toEqual([["ko", "/guides"], ["en", "/en/guides"]]);
+  });
+
+  it("영어가 꺼져 있으면 영어 글의 경로를 만들지 않는다", () => {
+    state.released = true;
+    state.articles = [article("pair", "ko"), article("pair", "en")];
+    expect([...(findPublicPage("guide:pair", { ENABLED_LOCALES: "ko" })?.paths.keys() ?? [])]).toEqual(["ko"]);
+  });
+});
+
+describe("비공개 경로 판정", () => {
+  it.each([
+    ["/result/abc", true],
+    ["/en/match/abc", true],
+    ["/ja/invite/abc", true],
+    ["/type/abc", false],
+    ["/en", false],
+    ["/", false],
+    ["/results", false],
+  ])("%s 의 비공개 여부는 %s 이다", (pathname, expected) => {
+    expect(isPrivatePath(pathname)).toBe(expected);
+  });
+});

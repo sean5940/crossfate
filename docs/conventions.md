@@ -131,8 +131,11 @@ superseded-by: null
 | 자주 묻는 질문 답 | `정재`, `편재`, `십신`, `타크사`, `아야남사` | `apps/web/lib/__tests__/faq.test.ts` "답변에 전문 용어를 그대로 쓰지 않는다" |
 | 결과 겉면(유형 설명·장면, 축 결론·짚어줄 점·갈림 설명·카드 제목, 영역 풀이) | AI 투 표현: `뜻입니다`, `로 봅니다`, `형태예요`, `형태입니다`, `타고났습니다`, `유일한`, `드문 유형`, `이 유형`, `최대의 적`, `관건`, `커리어`, `번아웃`, `능력치`, `협상력`, `다만` | `narrate.test.ts` "걷어낸 표현이 다시 들어오지 않는다" |
 | 위와 같은 결과 겉면 | 연결어미 뒤 쉼표(`다가, `, `는데, `, `지만, `, `면서, `, `어서, `, `아서, `, `니까, `, `고, `) | `narrate.test.ts` "연결어미 뒤에 쉼표를 찍지 않는다" |
+| 영어 해설 글(제목·요약·짧은 답·본문)과 영어 고정 화면 문구 | 영어 AI 투 표현(대소문자 무시): `unlock your potential`, `embark on a journey`, `delve into`, `in today's fast-paced world`, `it's important to note`, `navigate the complexities`, `harness the power`, `rich tapestry`, `elevate your`, `the stars align` | `apps/web/server/guides/__tests__/guide-copy.test.ts` 의 글마다 도는 "guide copy en/<slug>" 와 "guide copy ui en" |
 
 축 설명(`about`)은 접힌 곳에서 무엇을 보는지 밝히는 말이라 AI 투 검사에서 빠진다("~봅니다"로 끝나도 된다). `badbfcd` 본문에 따르면 궁합·인생 흐름·유료 리포트·안내 문구는 아직 이 기준으로 다시 쓰지 않았고 검사도 그쪽을 보지 않는다.
+
+영어 문구도 한국어와 같은 원칙을 따른다. 누구에게나 들어맞는 칭찬("unlock your potential"), 서비스가 스스로를 설명하는 말, 경영서 어휘("harness the power", "navigate the complexities"), 별·운명·여정을 주어로 세운 추상 은유("the stars align", "embark on a journey")를 쓰지 않고 사람과 장면으로 쓴다. 표의 영어 목록은 실제 글 문장과 우연히 겹치지 않도록 한 낱말이 아니라 구절만 담는다. "unlock"·"journey" 같은 낱말 하나는 막지 않는다. 검사 코드(`apps/web/server/guides/guide-copy.ts` 의 `EN_AI_TONE_PHRASES`)와 인수 시험(`integration_test/acceptance/seo-geo-aeo/copy-check.test.ts` 의 `EN_AITONE_PHRASES`)이 이 목록을 따로 들고 있어 목록을 바꾸면 셋을 함께 고친다.
 
 - 목록에 없는 내부어도 같다. 우리 지표 이름 대신 사용자가 궁금한 말로 바꾼다: "체계 합의도" → "기운의 세기"(`8c3b7fe`), "판정하지 않는 축" → "정답이 없는 축"(`2b6d1f7`).
 - 십신·타크사 궁 이름 같은 전문어는 근거로 쓸모가 있어 접힘 안에만 남긴다.

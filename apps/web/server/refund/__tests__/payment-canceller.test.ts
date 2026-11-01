@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getPaymentCanceller } from "@/server/refund/payment-canceller";
 
 const FAKE_SECRET = "test-secret-do-not-leak";
-const REQUEST = { paymentKey: "pay_1", amount: 4900, reason: "고객 환불" };
+const REQUEST = { paymentKey: "pay_1", amount: 4900, currency: "KRW" as const, reason: "고객 환불" };
 
 // 바깥으로 나가는 호출은 전역 fetch 하나뿐이라 그것만 바꾼다. 실제 네트워크는 부르지 않는다.
 const fetchMock = vi.fn();

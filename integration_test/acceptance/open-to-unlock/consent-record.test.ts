@@ -7,7 +7,7 @@
 
 import { expect, it, vi } from "vitest";
 
-import { sqliteD1, sqliteD1UpTo, tableColumns } from "@/lib/__tests__/sqliteD1";
+import { sqliteD1UpTo, tableColumns } from "@/lib/__tests__/sqliteD1";
 import { payWithConsentChecked } from "@/server/purchases/__tests__/consent-record";
 import type { ConsentRecordProbe } from "@/server/purchases/__tests__/consent-record";
 import { OPEN_STEP_PURCHASE_COLUMNS } from "@/server/purchases/purchase-store";
@@ -35,7 +35,7 @@ it("TC-open-to-unlock-058 결제 확인 칸 체크 시각 기록은 열어보기
 
   for (const product of PRODUCTS) {
     const input = { product, subjectId: SUBJECT_ID, checkedAt: C };
-    const latestDb = sqliteD1();
+    const latestDb = sqliteD1UpTo(5);
     const beforeDb = sqliteD1UpTo(4);
     const latest = okValue(await settle(() => payWithConsentChecked(latestDb, input)), `${product}: 이관을 모두 적용한 DB 의 체크 시각 기록`);
     const before = okValue(await settle(() => payWithConsentChecked(beforeDb, input)), `${product}: 0004 까지 적용한 DB 의 체크 시각 기록`);

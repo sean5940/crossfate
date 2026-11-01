@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 
 import { createMatch } from "@/app/actions";
 import { BirthForm } from "@/components/BirthForm";
+import { uxKeyGL } from "@/components/global-launch/ux-key";
 import { InviteLink } from "@/components/InviteLink";
 import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
@@ -93,6 +94,12 @@ export default async function InvitePage({ params }: Params) {
         defaultCountry={country}
         inviterId={id}
         nicknameLabel={t.partnerNickname}
+        uxKeys={{
+          form: uxKeyGL("03", "partner_form"),
+          date: uxKeyGL("03", "partner_birth_input"),
+          submit: uxKeyGL("03", "partner_submit"),
+          error: uxKeyGL("03", "partner_error"),
+        }}
       />
     </main>
   );
