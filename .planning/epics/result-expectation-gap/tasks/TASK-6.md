@@ -53,3 +53,16 @@ superseded-by: null
 ## N. Notes
 
 - 시간대는 정하지 않는다. 시각은 오프셋이 붙은 ISO 로 받고 `formatKst` 로 낸다. UTC 실행기·KST 터미널 한쪽만 red 면 코드를 고친다(ADR-0020 7절).
+
+### 테스트 결제 기준값 (2026-11-02 대화 세션이 ADR-0018 규칙대로 정함)
+
+- 막힌 까닭: luck-deep 실판매가가 1000원이라 `amount <= 1000` 기준이 실구매를 모두 테스트 결제로 빼고 전환 대조 인수 TC 셋이 red 다(PR #283 「먼저 볼 곳」).
+- ADR-0018 2절은 "실판매가가 1000 이하이면 이 기준값을 먼저 고친다"고 정해 두었다. 사람 판단 거리가 아니다. 가격은 바꾸지 않는다.
+- 고칠 것: `TEST_PAYMENT_MAX_AMOUNT.KRW` 를 실판매가보다 작은 999 로 둔다. 비교는 그대로 `amount <= TEST_PAYMENT_MAX_AMOUNT.KRW` 다. 지금까지 운영 확인 결제는 100원 꼴이라 계속 빠진다. 상수 옆 주석에 "실판매가(1000)보다 작아야 한다, 가격이 내려가면 함께 내린다"를 적는다.
+- 경계 단위 시험에 999(테스트)·1000(실구매) 두 값을 둔다. 인수 TC 는 고치지 않는다. PR #283 브랜치에 커밋을 올리고 PR 본문 「먼저 볼 곳」 첫 줄을 이 결정으로 바꾼다.
+
+### blocked 사유 (2026-11-02)
+
+멈춘 이유: 이 task 의 TC 실행 수가 진입 웨이브에서 얼린 TC 별 테스트 수(잠금 기록 tc_counts)와 다르거나 skip 이 있거나 red 다 (`tc_mismatch`)
+재개 조건: TC 이름 앞머리·skip·실패를 고친 커밋을 PR 브랜치에 올린 뒤 todo 로 되돌린다
+근거: PR #283 · head a8bde4d · tests: {"assigned": ["TC-result-expectation-gap-019", "TC-result-expectation-gap-020", "TC-result-expectation-gap-021", "TC-result-expectation-gap-022"], "counts": {"TC-result-expectation-gap-012": {"run": 1, "skipped": 0}, "TC-result-expectation-gap-013": {"run": 1, "skipped": 0}, "TC-result-expectation-gap-018": {"run": 1, "skipped": 0}, "TC-result-expectation-gap-019": {"run": 1, "skipped": 0}, "TC-re… · 검증: sdlc_task_verify (2026-11-02)

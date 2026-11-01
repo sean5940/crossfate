@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-01
 last-reviewed: 2026-11-01
-status: todo
+status: done
 epic-key: result-expectation-gap
 task-id: TASK-4
 deps: [TASK-0m, TASK-1, TASK-2]
@@ -20,6 +20,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-result-expectation-gap-TASK-4-6d1b7a917c23
 ---
 
 # TASK-4: 반응 항목 묶음을 응답 뒤에만 바뀌는 눌림 버튼 두 개로 짓고 진행 중·오류·오프라인 상태와 문구를 둔다
@@ -56,3 +57,20 @@ superseded-by: null
 
 - stack_references: `~/.ai-config/stacks/nextjs/*.md`, `~/.ai-config/references/ui-quality.md`
 - 응답을 잃은 지우기를 다시 누르면 서버가 `cleared` 로 답해 화면이 고르지 않은 모양이 된다(ADR-0017 2절).
+
+### 반응 문구 en 값 (2026-11-01 대화 세션이 승인본에서 옮김)
+
+INDEX N절 상류 확인 요청 3 의 답이다. 출처는 Product `epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-03.md` 3절이다. 지금 파일의 blob `c5615ee7b8d6b53c82f2060219a96485efe2ba62` 이 brief.md 5.3 의 승인 blob 과 같다. 2절의 "사람이 그 값을 PR 에 주기 전에는 blocked" 조건은 이 소절로 채워졌다. V3 대조표의 출처 줄에 이 소절을 적는다.
+
+| 키 | ko(참고) | en |
+|---|---|---|
+| heading | 이 특징이 나와 맞나요? | Does this sound like you? |
+| yes | 맞다 | That's me |
+| no | 아니다 | Not me |
+| saved | 저장됨 | Saved |
+| clearHint(스크린 리더) | 같은 답을 다시 누르면 저장한 답을 지워요 | Tap the same answer again to remove it |
+| processing | 처리하는 중… | Processing… |
+| errorServer | 처리하지 못했어요. 다시 눌러 주세요. | We couldn't process that. Please tap again. |
+| errorOffline | 인터넷에 연결되어 있지 않아 처리하지 못했어요. 연결을 확인하고 다시 눌러 주세요. | You're offline, so we couldn't process that. Check your connection and tap again. |
+
+- ko 값의 정본은 2절대로 `context/TASK-0a.md` 2.2 끝 줄과 UXDR-0016 2절이다. 위 ko 열과 다르면 그쪽을 따르고 PR 본문에 다른 줄을 적는다.

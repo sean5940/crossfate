@@ -4,10 +4,10 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-01
 last-reviewed: 2026-11-01
-status: todo
+status: blocked
 epic-key: result-expectation-gap
 task-id: TASK-3
-deps: [TASK-0m]
+deps: [TASK-0m, TASK-1]
 kind: impl
 owner_function: engineer
 risk: low
@@ -41,7 +41,7 @@ superseded-by: null
 
 ## 3. 의존성
 
-- 선행 task: TASK-0m
+- 선행 task: TASK-0m, TASK-1(TC-023 이 TASK-1 의 결과 읽기 픽스처를 쓴다. N절 2026-11-01 대화 세션 줄)
 - 외부 자원·결정: 켠 로캘이 ko·en 밖에도 있으면 그 로캘 문구 값을 어떻게 둘지(INDEX N절 상류 확인 요청 2). 답 전에는 ko·en 값만 두고 다른 로캘은 기존 로캘 대체 규칙 그대로 두며 PR 본문에 적는다.
 
 ## 4. 검증 기준
@@ -54,3 +54,16 @@ superseded-by: null
 ## N. Notes
 
 - stack_references: `~/.ai-config/stacks/nextjs/*.md`, `~/.ai-config/references/ui-quality.md`
+- 선행에 TASK-1 을 더했다(2026-11-01 대화 세션). TC-023 이 TASK-1 의 결과 읽기 픽스처를 쓰므로 TASK-1 이 epic root 에 머지된 뒤 draft PR #275 브랜치를 epic root 위로 다시 올리고 TC-023 을 다시 돌린다. 사람에게 물을 판단은 없다. 화면 확인(375·1280 폭, 키보드, 동작 줄이기)과 `ui_lint.py` 는 V3 대로 워커가 직접 하고 결과를 PR 본문에 적은 뒤 draft 를 푼다.
+
+### blocked 사유 (2026-11-01)
+
+멈춘 이유: 워커가 사람 판단이 필요하다고 멈췄다 (`needs_human`)
+재개 조건: 워커 로그·PR 본문에 남긴 질문의 답을 정한 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=needs_human · 워커가 적은 이유: TC-023 이 TASK-3 선행에 없는 TASK-1 의 결과 읽기 픽스처에 걸려 red 다. 화면 확인과 `ui_lint.py` 도 미확인이라 draft PR(#275)로 두고 사람 판단을 기다린다. · 세션 8b3efe4f-5dc6-4bc1-bace-5c1787202109 · 기록: ultra_run_one (2026-11-01)
+
+### blocked 사유 (2026-11-01)
+
+멈춘 이유: 독립 검토의 차단 finding 이 반증에서 살아남았다 (`review_block`)
+재개 조건: 원장 task_verify_blocked 행과 판정 캐시의 차단을 고친 커밋을 올린 뒤 todo 로 되돌린다
+근거: PR #281 · head c7146c8 · review: {"cached": false, "fallback": "same_runtime", "independence": "process-only", "manifest_sha": "fa24d027cb70d0f6a5837cbebd62c021940c87ae300dab41da77d85a8344ac06", "ok": false, "producer": "claude", "producer_source": "actual", "reason": "review_block", "risk": "low", "runtime": "claude", "slots": ["review/build/s1", "refute/build/31c9d8fcc21b"], "survivors": ["TASK-result-expectation-gap-3|build-en… · 검증: sdlc_task_verify (2026-11-01)

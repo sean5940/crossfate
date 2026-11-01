@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-01
 last-reviewed: 2026-11-01
-status: todo
+status: done
 epic-key: result-expectation-gap
 task-id: TASK-9
 deps: [TASK-0m]
@@ -20,6 +20,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-result-expectation-gap-TASK-9-5c525901fa0c
 ---
 
 # TASK-9: 배포 체크리스트에 이관·배포 전 확인·한 배포와 D·배포 뒤 확인·P·전환 대조·다시 묻기 항목을 둔다
