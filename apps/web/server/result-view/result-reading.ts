@@ -15,6 +15,7 @@ import type { BirthFixtureInput } from "../results/selection-snapshot";
 import type {
   ReadingCustomSection,
   ReadingSection,
+  ReadingSentence,
   ResultReading,
 } from "./result-reading-source";
 import {
@@ -71,9 +72,10 @@ export function buildReadingBundle(
   const features = personality
     ? personality.points.map((text, i) => ({ text, source: personality.pointSources[i]! }))
     : [];
-  const others = personalitySentences.filter(
-    (s) => !features.some((f) => f.source === s.source),
-  );
+  // 같은 객체인지가 아니라 자리 값으로 견준다. 한쪽이 복사본을 만들어도 특징 문장이 다시 끼지 않게 한다.
+  const sourceKey = (s: ReadingSentence["source"]) => `${s.system}:${s.verdict}:${s.slot}`;
+  const featureKeys = new Set(features.map((f) => sourceKey(f.source)));
+  const others = personalitySentences.filter((s) => !featureKeys.has(sourceKey(s.source)));
 
   const currentTenGod = readings.saju.raw.currentYear.tenGod;
   const yearFortune = [

@@ -317,7 +317,12 @@ export function buildProfile(
     typeName,
     typeKey: key
       .split("-")
-      .map((part) => TYPE_PART_CODE[part])
+      .map((part) => {
+        const code = TYPE_PART_CODE[part];
+        // 표에 없는 방향 이름이면 빈 조각으로 이어 붙이지 않고 바로 알린다.
+        if (code === undefined) throw new Error(`유형 방향 코드가 없다: ${part}`);
+        return code;
+      })
       .join("-"),
     emblem: emblemFor(key),
     typeArt: type.art,
