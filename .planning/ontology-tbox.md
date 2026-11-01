@@ -145,4 +145,10 @@ name = "legal"
 synonyms_ko = ["약관", "개인정보처리방침", "환불 정책", "약관 개정 공지"]
 description = "이용약관·개인정보처리방침·취소 환불 정책 문서와 화면."
 path_hints = ["apps/web/app/[locale]/legal/", "apps/web/lib/legal.ts", "apps/web/i18n/legal/"]
+
+[[domains]]
+name = "open-step"
+synonyms_ko = ["열어보기", "열기 단계", "결과 열기"]
+description = "결제 전 결과를 단계별로 열어 보는 흐름(open-step API 와 화면 컴포넌트)"
+path_hints = ["apps/web/app/api/open-step/", "apps/web/components/open-step/"]
 ```
