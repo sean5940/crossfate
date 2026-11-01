@@ -1,7 +1,10 @@
-// TASK-0a 스텁. 몸체는 구현 task 가 채운다(ADR-0016 6절).
 import "server-only";
 
 import type { Locale as AppLocale } from "@crossfate/narrate";
+
+import { getReading } from "@/lib/store";
+
+import { buildResultReading } from "./result-reading";
 
 export interface SentenceSource {
   system: string;
@@ -42,5 +45,12 @@ export interface ResultReadingSource {
 }
 
 export function getResultReadingSource(): ResultReadingSource {
-  return { reading: async () => null };
+  return {
+    reading: async (resultId, locale) => {
+      const stored = await getReading(resultId);
+      if (!stored) return null;
+      const reading = await buildResultReading(stored.input, locale, new Date());
+      return { ...reading, resultId };
+    },
+  };
 }
