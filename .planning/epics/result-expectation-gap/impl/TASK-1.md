@@ -202,7 +202,7 @@ Refs: TASK-result-expectation-gap-1
 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
-| 1 | | | | |
+| 1 | V2 충족 · unit apps/web/server/result-view/__tests__/fortune-summary.test.ts·reaction-items.test.ts 래퍼 green(GATE_VERIFY_RESULT=green checks=5). 골든 단위 시험(batch 4)은 이 batch 밖 | skip: worktree 에 graphify-out/graph.json 없음(impl-plan 2절과 같음). 두 함수는 스텁 시그니처 그대로 몸체만 채웠고 export 이름·인자 변경 없음 | 안 돌림 — 래퍼 밖 러너 직접 호출 금지라 되돌려 빨개지는지 확인하지 못함 | 테스트: fortune-summary.test.ts, reaction-items.test.ts ← V2 — 케이스 12개 / 경계값 8·단위 변환 0·판정 순서 2·null 빈값 2·화면 동작 0 (상수 값 케이스 2개는 경계값에 셈)<br>테스트 이름: 제목 12개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 12개 = 케이스 12개, 상수 확인 2개는 구현 상수를 되읽는 성격이라 메인이 지워도 무방<br>주석 문체: 직역·의인화·자리 0건 |
 | 2 | | | | |
 | 3 | | | | |
 | 4 | | | | |
