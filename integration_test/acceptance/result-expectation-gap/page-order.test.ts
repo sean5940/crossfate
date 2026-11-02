@@ -6,7 +6,7 @@
  * 던질 수 있는 호출은 settle 로 감싸 assertion 실패로 끝나게 한다.
  */
 
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 
 import type { Locale as AppLocale } from "@crossfate/narrate";
 
@@ -25,13 +25,13 @@ import { creatorContext, otherBrowserContexts } from "./support/browser-context"
 import type { BrowserContext } from "./support/browser-context";
 import { LAYOUT_EN, LAYOUT_KO, uxKey } from "./support/copy";
 import { childKeys, findAllByKey, isBefore, isHidden, parseHtml, textsByKey } from "./support/html-reading";
-import { createReadingSource, useReadingSource } from "./support/reading-fixture";
+import { createReadingSource, loadReadings, resetReadingVariants, useReadingSource, withReading } from "./support/reading-fixture";
 import { purchaseStoreFor, useReactionStore, useStore } from "./support/store-swap";
 
-vi.hoisted(() => {
-  process.env.NEXT_PUBLIC_PREVIEW_LOCALES = "en";
-});
 vi.setConfig({ testTimeout: 60_000 });
+vi.mock("@/i18n/config", async (importOriginal) =>
+  (await import("./support/english-context")).englishConfigModule(await importOriginal<typeof import("@/i18n/config")>()),
+);
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
 vi.mock("@/server/result-view/result-reading-source", async () => (await import("./support/reading-fixture")).readingSourceModule);
 vi.mock("@/server/result-view/request-cookie", async () => (await import("./support/browser-context")).requestCookieModule);
@@ -51,7 +51,12 @@ vi.mock("@/lib/db", async (importOriginal) => ({
 }));
 
 afterEach(resetRenderContext);
+afterAll(() => {
+  vi.doUnmock("@/i18n/config");
+  vi.resetModules();
+});
 
+const LONG_TIMEOUT = 300_000;
 const LOCALES: readonly AppLocale[] = ["ko", "en"];
 
 type Cases = { label: string; locale: AppLocale; context: BrowserContext; isCreator: boolean }[];
@@ -110,17 +115,18 @@ describe("결과 본문 배치", () => {
       const bodies = findAllByKey(document, uxKey("01.result_body"));
       expect(bodies.length, `${label} 의 01.result_body 요소 수`).toBe(1);
       const keys = childKeys(found(bodies[0], "result_body"));
-      expect(keys.slice(0, 3), `${label} 의 첫 세 덩어리`).toEqual([
-        uxKey("01.fortune_summary"),
-        uxKey("01.paid_slot"),
-        uxKey("01.type_block"),
-      ]);
-      if (isCreator) expect(keys[3], `${label} 의 네 번째 덩어리`).toBe(uxKey("03.reaction_list"));
-      else expect(keys[3], `${label} 의 네 번째 덩어리`).toBe(uxKey("02.section_list"));
-      expect(keys[keys.length - 1], `${label} 의 마지막 덩어리`).toBe(uxKey("02.section_list"));
+      const expectedKeys = isCreator
+        ? ["01.fortune_summary", "01.paid_slot", "01.type_block", "03.reaction_list", "02.section_list"]
+        : ["01.fortune_summary", "01.paid_slot", "01.type_block", "02.section_list"];
+      expect(keys, `${label} 의 직계 자식 덩어리`).toEqual(expectedKeys.map(uxKey));
 
       const summary = firstByKey(document, "01.fortune_summary");
       const slot = firstByKey(document, "01.paid_slot");
+      if (locale === "en") {
+        expect(slot.getAttribute("data-empty"), `${label} 유료 안내 자리 data-empty`).toBe("true");
+        expect(slot.children.length, `${label} 유료 안내 자리 자식 요소 수`).toBe(0);
+        expect((slot.textContent ?? "").trim(), `${label} 유료 안내 자리 글`).toBe("");
+      }
       const later = [
         firstByKey(document, "01.type_name"),
         firstByKey(document, "01.type_image"),
@@ -210,5 +216,59 @@ describe("접힘 처음 상태", () => {
       for (const list of reactionLists) expect(isHidden(list), `${label} 반응 목록 숨김 여부`).toBe(false);
       close();
     }
-  });
+
+    // 문장이 0개인 문장 구획 하나를 빈 목록으로 바꾼 변형은 그 구획만 빠진다.
+    const baseReading = await buildResultReading(fixtureInput.input, "ko", SELECTION_REFERENCE_TIME);
+    const emptied = found(
+      baseReading.sections.find((section) => section.kind === "sentences" && section.id !== PERSONALITY_SECTION_ID),
+      "R_EMPTY_SECTION",
+    );
+    const baseModel = assembleResultBody({ reading: baseReading, isCreator: true, saved: {}, messages: getResultLayoutMessages("ko") });
+    const emptiedTitle = found(
+      baseModel.sections.find((section) => section.id === emptied.id),
+      "R_EMPTY_SECTION 제목",
+    ).title;
+    const variantId = withReading(resultId, (base) => ({
+      sections: base.sections.map((section) => (section.id === emptied.id && section.kind === "sentences" ? { ...section, sentences: [] } : section)),
+    }));
+    try {
+      const variantReading = found(await createReadingSource({}).reading(variantId, "ko"), "변형 읽기");
+      const variantModel = assembleResultBody({ reading: variantReading, isCreator: true, saved: {}, messages: getResultLayoutMessages("ko") });
+      const { document, close } = await renderDoc("ko", variantId, creatorContext(variantId));
+      const variantTitles = textsByKey(document, uxKey("02.section_toggle"));
+      const variantBodies = findAllByKey(document, uxKey("02.section_body"));
+      close();
+
+      const expectedIds = baseModel.sections.map((section) => section.id).filter((id) => id !== emptied.id);
+      expect.soft(
+        variantModel.sections.map((section) => section.id),
+        "빈 구획을 뺀 구획 차례(모델)",
+      ).toEqual(expectedIds);
+      expect.soft(variantTitles.filter((title) => title === emptiedTitle).length, "빈 구획 제목의 02.section_toggle 수").toBe(0);
+      expect.soft(variantTitles.length, "나머지 구획 토글 수").toBe(expectedIds.length);
+      expect.soft(variantBodies.filter((body) => (body.textContent ?? "").trim() === "").length, "빈 02.section_body 수").toBe(0);
+      const customIds = baseReading.sections.filter((section) => section.kind === "custom").map((section) => section.id);
+      for (const id of customIds) expect.soft(variantModel.sections.some((section) => section.id === id), `custom 구획 ${id} 유지`).toBe(true);
+    } finally {
+      resetReadingVariants();
+    }
+
+    // 모든 결과의 렌더에서 문장 구획 본문에는 문장이 하나 이상 있다.
+    const problems: string[] = [];
+    for (const entry of await loadReadings(["ko"])) {
+      const reading = found(entry.readings.ko, `${entry.id} ko 읽기`);
+      const entryModel = assembleResultBody({ reading, isCreator: true, saved: {}, messages: getResultLayoutMessages("ko") });
+      const { document, close } = await renderDoc("ko", entry.id, creatorContext(entry.id));
+      const entryBodies = findAllByKey(document, uxKey("02.section_body"));
+      for (const section of reading.sections) {
+        if (section.kind !== "sentences") continue;
+        const index = entryModel.sections.findIndex((candidate) => candidate.id === section.id);
+        if (index < 0) continue;
+        const sentenceCount = entryBodies[index] === undefined ? 0 : findAllByKey(entryBodies[index], uxKey("02.section_sentence")).length;
+        if (sentenceCount === 0) problems.push(`${entry.id}: 문장 없는 문장 구획 본문 ${section.id}`);
+      }
+      close();
+    }
+    expect.soft(problems, "문장 없는 문장 구획 본문").toEqual([]);
+  }, LONG_TIMEOUT);
 });

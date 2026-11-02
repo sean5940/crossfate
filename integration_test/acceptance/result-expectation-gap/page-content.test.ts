@@ -1,12 +1,12 @@
 // @vitest-environment node
 /**
- * 운세 요약 줄(TC-002)과 반응 항목 구성(TC-009)을 입력 목록 전체에 대해 서버 렌더 HTML 로 본다.
+ * 운세 요약 줄(TC-002, 올해 운세 글을 문장으로 나눈 앞쪽 문장)과 반응 항목 구성(TC-009)을 입력 목록 전체에 대해 서버 렌더 HTML 로 본다.
  *
  * 입력 목록이 비면 순회가 빈 채로 통과하므로 맨 처음 expectFixturesReady 로 길이를 단언한다.
  * 결과마다 위반을 모아 한 번에 단언해서 어느 결과가 어긋났는지 메시지에 남긴다.
  */
 
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 
 import type { Locale as AppLocale } from "@crossfate/narrate";
 
@@ -19,18 +19,19 @@ import {
   expectKeysMatchRegistry,
   expectLayoutMessages,
   expectReactionMessages,
+  loadRepresentatives,
 } from "./head-checks";
 import { renderResultHtml, resetRenderContext, useRenderContext } from "./page-render";
 import { creatorContext } from "./support/browser-context";
-import { uxKey } from "./support/copy";
-import { findAllByKey, parseHtml, textsByKey } from "./support/html-reading";
-import { createReadingSource, loadReadings, useReadingSource } from "./support/reading-fixture";
+import { LAYOUT_KO, uxKey } from "./support/copy";
+import { findAllByKey, isBefore, parseHtml, textsByKey } from "./support/html-reading";
+import { createReadingSource, loadReadings, resetReadingVariants, useReadingSource, withReading } from "./support/reading-fixture";
 import { purchaseStoreFor, useReactionStore, useStore } from "./support/store-swap";
 
-vi.hoisted(() => {
-  process.env.NEXT_PUBLIC_PREVIEW_LOCALES = "en";
-});
 vi.setConfig({ testTimeout: 60_000 });
+vi.mock("@/i18n/config", async (importOriginal) =>
+  (await import("./support/english-context")).englishConfigModule(await importOriginal<typeof import("@/i18n/config")>()),
+);
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
 vi.mock("@/server/result-view/result-reading-source", async () => (await import("./support/reading-fixture")).readingSourceModule);
 vi.mock("@/server/result-view/request-cookie", async () => (await import("./support/browser-context")).requestCookieModule);
@@ -50,6 +51,10 @@ vi.mock("@/lib/db", async (importOriginal) => ({
 }));
 
 afterEach(resetRenderContext);
+afterAll(() => {
+  vi.doUnmock("@/i18n/config");
+  vi.resetModules();
+});
 
 const LOCALES: readonly AppLocale[] = ["ko", "en"];
 const LONG_TIMEOUT = 300_000;
@@ -79,11 +84,67 @@ function sentence(text: string, slot: number): ReadingSentence {
 }
 
 describe("운세 요약 줄", () => {
-  it("TC-result-expectation-gap-002 운세 요약은 3줄이고 줄마다 그 결과에 고른 올해·이달 운세 문장이다", async () => {
+  it("TC-result-expectation-gap-002 운세 요약 줄은 그 결과 올해 운세 글을 문장으로 나눈 앞쪽 문장을 순서대로 최대 3개 담는다", async () => {
     await headChecks();
-    const { pickFortuneSummary, FORTUNE_SUMMARY_LINES } = await import("@/server/result-view/fortune-summary");
+    const { pickFortuneSummary, splitFortuneSentences, FORTUNE_SUMMARY_LINES } = await import("@/server/result-view/fortune-summary");
     const entries = await loadReadings(["ko"]);
     expect(entries.length, "READINGS 길이").toBeGreaterThanOrEqual(32);
+    const { R_MAIN } = await loadRepresentatives();
+    const mainId = found(R_MAIN, "R_MAIN");
+
+    // 문장 경계는 사람이 적은 목록이다. splitFortuneSentences 로 만들지 않는다.
+    const FOUR_TEXT = '상반기에는 일이 많이 몰려요. 7월쯤 1.5배 바빠져요! 쉬는 날을 먼저 정해 두세요. "올해는 거절도 일이에요."';
+    const HUMAN_FOUR = ["상반기에는 일이 많이 몰려요.", "7월쯤 1.5배 바빠져요!", "쉬는 날을 먼저 정해 두세요.", '"올해는 거절도 일이에요."'];
+    const TWO_TEXTS = ["돈이 들어오는 길이 넓어져요.", "다만 큰 지출은 가을 뒤로 미루세요"];
+    const HUMAN_TWO = ["돈이 들어오는 길이 넓어져요.", "다만 큰 지출은 가을 뒤로 미루세요"];
+
+    try {
+      const R_FOUR = withReading(mainId, (base) => ({
+        yearFortune: [{ text: FOUR_TEXT, source: found(base.yearFortune[0], "base yearFortune").source }],
+      }));
+      const twoPatch = (base: { yearFortune: readonly ReadingSentence[] }, birthTimeKnown: boolean) => ({
+        yearFortune: TWO_TEXTS.map((text) => ({ text, source: found(base.yearFortune[0], "base yearFortune").source })),
+        birthTimeKnown,
+      });
+      const R_TWO = withReading(mainId, (base) => twoPatch(base, true));
+      const R_TWO_NO_BIRTH = withReading(mainId, (base) => twoPatch(base, false));
+
+      const four = await renderDoc("ko", R_FOUR);
+      const fourLines = textsByKey(four.document, uxKey("01.fortune_summary_line"));
+      four.close();
+      expect.soft(fourLines, "R_FOUR 요약 줄").toEqual(HUMAN_FOUR.slice(0, 3));
+
+      const two = await renderDoc("ko", R_TWO);
+      const twoLines = textsByKey(two.document, uxKey("01.fortune_summary_line"));
+      const twoNotices = findAllByKey(two.document, uxKey("01.birth_time_notice")).length;
+      two.close();
+      expect.soft(twoLines, "R_TWO 요약 줄").toEqual(HUMAN_TWO);
+      expect.soft(twoNotices, "출생 시각을 아는 R_TWO 의 01.birth_time_notice 수").toBe(0);
+
+      const noBirth = await renderDoc("ko", R_TWO_NO_BIRTH);
+      const notices = findAllByKey(noBirth.document, uxKey("01.birth_time_notice"));
+      const noBirthLines = textsByKey(noBirth.document, uxKey("01.fortune_summary_line"));
+      expect.soft(notices.length, "출생 시각 없음 R_TWO 의 01.birth_time_notice 수").toBe(1);
+      const notice = notices[0];
+      const summaryBox = findAllByKey(noBirth.document, uxKey("01.fortune_summary"))[0];
+      const list = summaryBox?.querySelector("ul") ?? null;
+      expect.soft(notice !== undefined && summaryBox !== undefined && summaryBox.contains(notice), "안내가 01.fortune_summary 안").toBe(true);
+      expect.soft(notice !== undefined && list !== null && isBefore(list, notice), "안내가 요약 목록(ul) 뒤").toBe(true);
+      expect.soft(notice?.closest("li") ?? null, "안내가 li 안이 아님").toBeNull();
+      expect.soft(notice?.closest(`[data-ux-key="${uxKey("01.fortune_summary_line")}"]`) ?? null, "안내가 요약 줄 Key 안이 아님").toBeNull();
+      expect.soft(notice?.textContent, "안내 글").toBe(LAYOUT_KO.birthTimeNotice);
+      expect.soft(noBirthLines, "출생 시각 없음 R_TWO 요약 줄").toEqual(HUMAN_TWO);
+      noBirth.close();
+
+      const summaryFour = await settle(() => pickFortuneSummary([sentence(FOUR_TEXT, 1)]));
+      expect.soft(summaryFour.ok ? summaryFour.value.lines : null, "pickFortuneSummary R_FOUR 줄").toEqual(HUMAN_FOUR.slice(0, 3));
+      expect.soft(summaryFour.ok ? summaryFour.value.sentenceCount : null, "pickFortuneSummary R_FOUR 문장 수").toBe(4);
+      const summaryTwo = await settle(() => pickFortuneSummary(TWO_TEXTS.map((text, index) => sentence(text, index + 1))));
+      expect.soft(summaryTwo.ok ? summaryTwo.value.lines : null, "pickFortuneSummary R_TWO 줄").toEqual(HUMAN_TWO);
+      expect.soft(summaryTwo.ok ? summaryTwo.value.sentenceCount : null, "pickFortuneSummary R_TWO 문장 수").toBe(2);
+    } finally {
+      resetReadingVariants();
+    }
 
     const problems: string[] = [];
     for (const entry of entries) {
@@ -91,34 +152,25 @@ describe("운세 요약 줄", () => {
       const { document, close } = await renderDoc("ko", entry.id);
       const lines = textsByKey(document, uxKey("01.fortune_summary_line"));
       close();
-      const pool = [...reading.yearFortune, ...reading.monthFortune].map((item) => item.text);
-      if (lines.length !== 3) problems.push(`${entry.id}: 줄 수 ${lines.length}`);
-      const outsiders = lines.filter((line) => !pool.includes(line));
-      if (outsiders.length > 0) problems.push(`${entry.id}: 올해·이달 글에 없는 줄 ${outsiders.length}개`);
-      const summary = await settle(() => pickFortuneSummary(reading.yearFortune, reading.monthFortune));
-      if (!summary.ok) problems.push(`${entry.id}: pickFortuneSummary 던짐 ${describeError(summary.error)}`);
-      else if (summary.value.short) problems.push(`${entry.id}: short 가 true`);
+      const joined = reading.yearFortune.map((item) => item.text).join("\n");
+      if (lines.length < 1 || lines.length > 3) problems.push(`${entry.id}: 줄 수 ${lines.length}`);
+      let from = 0;
+      for (const line of lines) {
+        const at = joined.indexOf(line, from);
+        if (at < 0) problems.push(`${entry.id}: 올해 운세 글에 없거나 순서가 어긋난 줄 ${line}`);
+        else from = at + line.length;
+      }
+      if (lines[0] !== undefined && !joined.trimStart().startsWith(lines[0])) problems.push(`${entry.id}: 첫 줄이 올해 운세 글의 처음이 아님`);
     }
-    expect(problems, "어긋난 결과").toEqual([]);
+    expect.soft(problems, "어긋난 결과").toEqual([]);
 
-    const year3 = [sentence("y1", 1), sentence("y2", 2), sentence("y3", 3)];
-    const month2 = [sentence("m1", 1), sentence("m2", 2)];
-    const first = await settle(() => pickFortuneSummary(year3, month2));
-    expect(first.ok, "(가) 호출").toBe(true);
-    expect(first.ok ? first.value.lines.map((line) => line.text) : null, "(가) 줄").toEqual(["y1", "m1", "y2"]);
-    expect(first.ok ? first.value.short : null, "(가) short").toBe(false);
-
-    const second = await settle(() => pickFortuneSummary([sentence("y1", 1)], [sentence("m1", 1), sentence("m2", 2), sentence("m3", 3)]));
-    expect(second.ok, "(나) 호출").toBe(true);
-    expect(second.ok ? second.value.lines.map((line) => line.text) : null, "(나) 줄").toEqual(["y1", "m1", "m2"]);
-    expect(second.ok ? second.value.short : null, "(나) short").toBe(false);
-
-    const third = await settle(() => pickFortuneSummary([sentence("y1", 1)], []));
-    expect(third.ok, "(다) 호출").toBe(true);
-    expect(third.ok ? third.value.lines.map((line) => line.text) : null, "(다) 줄").toEqual(["y1"]);
-    expect(third.ok ? third.value.short : null, "(다) short").toBe(true);
-
-    expect(FORTUNE_SUMMARY_LINES, "FORTUNE_SUMMARY_LINES").toBe(3);
+    // 문장 경계 사례
+    expect.soft(splitFortuneSentences("첫째 문장이에요.\n둘째 줄은 부호가 없어요"), "(가)").toEqual(["첫째 문장이에요.", "둘째 줄은 부호가 없어요"]);
+    expect.soft(splitFortuneSentences("그럴까요? 그렇죠!"), "(나)").toEqual(["그럴까요?", "그렇죠!"]);
+    expect.soft(splitFortuneSentences("숫자 3.5는 끊지 않아요. 끝."), "(다)").toEqual(["숫자 3.5는 끊지 않아요.", "끝."]);
+    expect.soft(splitFortuneSentences("말끝을 흐려요… 그래도 한 문장이에요."), "(라)").toEqual(["말끝을 흐려요… 그래도 한 문장이에요."]);
+    expect.soft(splitFortuneSentences("  "), "(마)").toEqual([]);
+    expect.soft(FORTUNE_SUMMARY_LINES, "FORTUNE_SUMMARY_LINES").toBe(3);
   }, LONG_TIMEOUT);
 });
 
