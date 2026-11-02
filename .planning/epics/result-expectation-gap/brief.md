@@ -10,8 +10,8 @@ stack: null
 epic-key: result-expectation-gap
 input-docs:
   - epics/result-expectation-gap/approvals/2P-result-expectation-gap-01@703fa9b348704490a59b5bb114bfa3a2100103a0.md
-  - epics/result-expectation-gap/approvals/DESIGN-result-expectation-gap@2c808c19e318f7aa21527fb5e738ba20e7b738a5.md
-  - epics/result-expectation-gap/approvals/PRD-result-expectation-gap@9d95104d8c821b50ce3454acdad0b1a84780eb3c.md
+  - epics/result-expectation-gap/approvals/DESIGN-result-expectation-gap@e8d84b107f13673e0503164d5abe6ca057a253c9.md
+  - epics/result-expectation-gap/approvals/PRD-result-expectation-gap@929658495fe3b0e54eb0a36fe9ce36e4bb1c2a75.md
 related: []
 supersedes: null
 superseded-by: null
@@ -26,8 +26,8 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 | 단계 | 승인 ID | 승인 blob | 승인 기록 |
 |---|---|---|---|
 | S1 | 2P-result-expectation-gap-01 | 703fa9b348704490a59b5bb114bfa3a2100103a0 | epics/result-expectation-gap/approvals/2P-result-expectation-gap-01@703fa9b348704490a59b5bb114bfa3a2100103a0.md |
-| S2 | PRD-result-expectation-gap | 9d95104d8c821b50ce3454acdad0b1a84780eb3c | epics/result-expectation-gap/approvals/PRD-result-expectation-gap@9d95104d8c821b50ce3454acdad0b1a84780eb3c.md |
-| S3 | DESIGN-result-expectation-gap | 2c808c19e318f7aa21527fb5e738ba20e7b738a5 | epics/result-expectation-gap/approvals/DESIGN-result-expectation-gap@2c808c19e318f7aa21527fb5e738ba20e7b738a5.md |
+| S2 | PRD-result-expectation-gap | 929658495fe3b0e54eb0a36fe9ce36e4bb1c2a75 | epics/result-expectation-gap/approvals/PRD-result-expectation-gap@929658495fe3b0e54eb0a36fe9ce36e4bb1c2a75.md |
+| S3 | DESIGN-result-expectation-gap | e8d84b107f13673e0503164d5abe6ca057a253c9 | epics/result-expectation-gap/approvals/DESIGN-result-expectation-gap@e8d84b107f13673e0503164d5abe6ca057a253c9.md |
 
 ## 2. S1 대상 파일
 
@@ -39,62 +39,64 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 
 | Product 경로 | blob |
 |---|---|
-| epics/result-expectation-gap/prd.md | 847a15ea44b984fdea06075acacd04992aa4811d |
-| epics/result-expectation-gap/ux/analysis.md | f0e94b2faa14ee4cc6bf5b325c1cc8a461603cac |
+| epics/result-expectation-gap/prd.md | b22ff1b16271617b06ee420cae6ea5add86d2fef |
+| epics/result-expectation-gap/ux/analysis.md | 38eeb9816475d44873bc9e25f1416ef65b9b8f5c |
 
 ## 4. S3 대상 파일
 
 | Product 경로 | blob |
 |---|---|
-| DESIGN.md | 84fa9288ec7a983c75bcf6dc0e6d3eac89072347 |
-| decisions/adr/0016-result-page-assembly.md | afde389ec9fab0e8247b9d6227cc0c24743b0196 |
-| decisions/adr/0017-reaction-store-and-api.md | 185bfb0c8083a2eeaf575f3cd6d39a4a4fde33a1 |
-| decisions/adr/0018-operator-tally-and-conversion.md | 79508bc53e4359396677034acc1ee2e9215f45ad |
-| decisions/adr/0019-korean-sentence-rewrite-guard.md | 65cb35302fe1975824b14972ac8fa6f2c56b8398 |
-| decisions/adr/0020-deployment.md | c8b8e42671e5e0f875e3e00dc11ac160a55f72c8 |
-| decisions/uxdr/0015-fortune-first-and-folded-sections.md | 37e34ed2d53c62e2593449b6c90fd4f869d8dda7 |
+| DESIGN.md | 5c682be6b2c9a89986e5f47a341385422031a13e |
+| decisions/adr/0016-result-page-assembly.md | 124130dc02f5563641ea65393df61863e5d55aff |
+| decisions/adr/0017-reaction-store-and-api.md | f6bd8d142328e97071d0db87605c18399c18e038 |
+| decisions/adr/0018-operator-tally-and-conversion.md | 4f6934156868b52552d7c41ae04a7090e5a53f85 |
+| decisions/adr/0019-korean-sentence-rewrite-guard.md | c2911e764ca4147be3cc982f4323c9e1baf5c1a8 |
+| decisions/adr/0020-deployment.md | bae5b686d22179b937d19eda858eb81511425f2a |
+| decisions/uxdr/0015-fortune-first-and-folded-sections.md | 2ed29219b6ddfc2112c8a6f135afb113fe24e701 |
 | decisions/uxdr/0016-reaction-item-states.md | 393a4dddd5aaa81c82f6d1c0e4f6f62e8b5e20d2 |
 | decisions/uxdr/0017-reaction-privacy-item-copy.md | 582e565282c297043dc39b59d378b245ac49bd85 |
 | epics/result-expectation-gap/release.json | 94cee109ad4e97914168a85228742937c747768c |
-| epics/result-expectation-gap/test-plan.md | 731c4abb8808e671ffc67b71ab38f857e70413f9 |
-| epics/result-expectation-gap/ux/analysis.md | f0e94b2faa14ee4cc6bf5b325c1cc8a461603cac |
+| epics/result-expectation-gap/test-plan.md | 61eb6c7c77bc766ed182ea7f64d09fe28218d822 |
+| epics/result-expectation-gap/ux/analysis.md | 38eeb9816475d44873bc9e25f1416ef65b9b8f5c |
 | epics/result-expectation-gap/ux/flows.json | 80d609e5383fd08e797ab752985036ced15a0cb7 |
-| epics/result-expectation-gap/ux/keys.md | 422c75cd75c8ae90df84031b322f5af3cb38c8b4 |
-| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.default.png | a1e7675c0b21acf54256b0c5cf46fc3faa65f4e3 |
-| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.loading.png | ed8ae9081080102516ab117907c9db1e596c781d |
-| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.md | 59f094a8e6bed9ab72bb742468492e8444a69c94 |
-| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.opened.png | 52dd5b8a00f3618062e43fe2f5e54b4943615b9c |
-| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.purchased.png | d7be7f86c425bf7395771afe55772c9df63b5961 |
-| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.shared.png | 17e2e0e441321ff992c0790782dcd86dde93ad1b |
-| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-02.default.png | 4dd542c08daf7091ad1bef2f8c9c1163f293cd56 |
-| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-02.expanded.png | d1dfca5a1c8c906718763ae70c0ce7c4b26c4795 |
-| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-02.md | 721aedf61b71a4ea88eac6b572997af8b6e13c28 |
-| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-02.offline.png | 6324d481d66afe0e36662dbece06e48eab9093da |
-| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-02.shared.png | 00ff500ce8466f52b28210a58831b114f8d5caf5 |
-| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-03.default.png | 9b43cd5d128d8a5afa39d60f825137ca0c1d9f85 |
-| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-03.error.png | 2d5deacda7078fdb2feef67fe268aa3c2fbce0d2 |
-| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-03.loading.png | ff180e795e14a8da8a768c6a17648a636a498ba2 |
+| epics/result-expectation-gap/ux/keys.md | 08932066265b7c929b54846a1be6b07e78c29644 |
+| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.default.png | ea73f3732313ce466d2a420aeaf0d77f42d87baa |
+| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.loading.png | 77666b664b64307f8a5d14676f439960a20c2eaa |
+| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.md | e4b3e68c6e2236ff24ae2086aba63e98a24e96a2 |
+| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.notime.png | 8cd40de326fec4a22536e8fad7e1f8f6bbc3dbf2 |
+| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.opened.png | a6befd39f26f44122e497012c050e059771bbe62 |
+| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.purchased.png | b3e17963403a6e13dde123005ca1745c2538e149 |
+| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.shared.png | 962ada583872688e9359cf9887e042a51853cf31 |
+| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-02.default.png | cb4b8b82c36f39b54d42adf77b7c4b71fdac288f |
+| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-02.expanded.png | 2cc19e9104a38799ff6335346983a48d7b6f416d |
+| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-02.md | 677c6a8839f3759861a39b21c5d5a9c7786f736d |
+| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-02.offline.png | 08a7691a3ee1041e1c5c51cfa13db667e294e884 |
+| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-02.shared.png | 84fa99c0a425fc8e8e1c2bfa53b84aa1e9f00c07 |
+| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-03.default.png | d3dba02aec03155aea955fce159cb7a96904ff49 |
+| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-03.error.png | edb5cb33006d00df644a68a4e06094d410b2630e |
+| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-03.loading.png | a2d0586d11cf56eb867cd9e57e6f1742c00ca07a |
 | epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-03.md | c5615ee7b8d6b53c82f2060219a96485efe2ba62 |
-| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-03.offline.png | afccf4aeada2873f6edfccdf7537f8b44a1c491c |
-| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-04.default.png | c61e11504dbf7e36199ae1761da390e90dbc25bd |
+| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-03.offline.png | a573b076b986418cc92d64687a2b4d3cbb8d2984 |
+| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-04.default.png | 1cfb98ef4e44623ed650459edbab5e3c8f97d386 |
 | epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-04.md | a531faa227108fa6c571776815ee5a1ebf28b4b1 |
-| epics/result-expectation-gap/ux/screens/source.json | af048d943707fb42955dd1fb4e1d34466dfd2c08 |
-| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-01.default.dc.html | a6e14b3753f61595afad7bd961eac8f896291567 |
-| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-01.loading.dc.html | 18d051d0ceb9c5b1054457245340e9eee6f67971 |
-| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-01.opened.dc.html | ec32514deebdf3f565323627c2ce4705b0de9070 |
-| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-01.purchased.dc.html | f3a26cbd19e2c6e071dec7dc9675ee4c64caf1fe |
-| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-01.shared.dc.html | 2cfe06b3a50c48bde4b4cb28b3129c237ea11be2 |
-| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-02.default.dc.html | 010221ab6aafc0cd972b86bcd651d06c5bdec7dd |
-| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-02.expanded.dc.html | b456cf760f1293f94302f76dfc78aed9f59ad29e |
-| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-02.offline.dc.html | 0728f9359bfbb25b1933d0f7fdfbd2e0982ca0b1 |
-| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-02.shared.dc.html | 110b856496a1503aed35e1a24f348c158282ffea |
-| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-03.default.dc.html | ab7a844d20c297c156fc6acc3ea844159756f937 |
-| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-03.error.dc.html | ce95e746167db064aec19ebd4d3720c7e65e5d7f |
-| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-03.loading.dc.html | e5e7915ffab14a8b91c791544c6e5ec949b02a7b |
-| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-03.offline.dc.html | f7b6b491baa5c731e9fa27a7ff9ef5486a5d1a8f |
-| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-04.default.dc.html | c4b7a3e56966725df75936499d531fe5ec5e7063 |
-| epics/result-expectation-gap/ux/screens/source/claude-design/canvas.json | b539159bb934129f4bf70a57b21d91f42ca62cd5 |
-| epics/result-expectation-gap/ux/screens/source/claude-design/support.js | 08e782a46316487f327f66f66c925f62a162df24 |
+| epics/result-expectation-gap/ux/screens/source.json | d41449efe8d29e219a2fbdd25dcc45e2875b8ac5 |
+| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-01.default.dc.html | b032dad0aacb7f4ab34d47f3129aa2241160acc1 |
+| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-01.loading.dc.html | 65e706da0329f7c66b5f5e71a566c2fb729def55 |
+| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-01.notime.dc.html | 49360650c871da1a56f654c9305bfb70d337f1e1 |
+| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-01.opened.dc.html | 08bd783b79951cf4d626188b4dde9a46ae78fcdf |
+| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-01.purchased.dc.html | 97c9025cca9dd10cae6728fd7035e56bf39a864d |
+| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-01.shared.dc.html | c4d3ba8d8d57fe145300ee2bbb4a2012029b92bc |
+| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-02.default.dc.html | 677e81b91756d9ac76020592f177dad25c19ae9c |
+| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-02.expanded.dc.html | 47a70a1e82d40213c038d7ba5d15943db7717c9e |
+| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-02.offline.dc.html | 72b56cebc7726a0562b79670c1c05edb9f987026 |
+| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-02.shared.dc.html | 2aa8b483db38458ece7f413a7b039e2897a4fa96 |
+| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-03.default.dc.html | a4e56ce15e783f0244b6ca2a036f4de6b669f391 |
+| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-03.error.dc.html | 8dbf34271763fa712e263fd0bb249a20f82f766d |
+| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-03.loading.dc.html | ae7e2a507eb92932730447cd206be8e692731838 |
+| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-03.offline.dc.html | de63be14e59b52867914cbc0adb259e01113da98 |
+| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-04.default.dc.html | 430fc4043587d47ede36624c60836cc49afb437f |
+| epics/result-expectation-gap/ux/screens/source/claude-design/canvas.json | 9f62e7cfb6f8a8830ac7f573f9f4f277f59654e2 |
+| epics/result-expectation-gap/ux/screens/source/claude-design/support.js | 910d9a3fc1c0827f43bc5bdccfd97f774a6e3f3e |
 
 ## 5. UX 요지
 
@@ -102,27 +104,31 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 
 ### 5.1 UX-result-expectation-gap-01 결과 페이지 첫머리와 배치
 
-- 출처: `epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.md` (승인 blob `59f094a8e6bed9ab72bb742468492e8444a69c94`)
+- 출처: `epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.md` (승인 blob `e4b3e68c6e2236ff24ae2086aba63e98a24e96a2`)
 - decided-by: UXDR-0015
 - `na:` 상태: empty, error, offline
 
 상태별 명세 `default` 원문:
 
-> 결과를 만든 브라우저, 유료 상품을 사기 전(REQ-result-expectation-gap-001·002·003·006, AC-result-expectation-gap-001·002·003·006·026).
+> 결과를 만든 브라우저, 유료 상품을 사기 전, 출생 시각 있음(REQ-result-expectation-gap-001·002·003·006, AC-result-expectation-gap-001·002·003·006·026).
 >
-> - 결과 본문의 첫 자식이 운세 요약이다. 제목 `올해와 이달의 운세` 아래 3줄을 순서 있는 목록 대신 글머리 목록(`ul`/`li`)으로 보인다. 줄마다 그 결과에 문장 고르는 규칙이 고른 올해·이달 운세 문장 한 개를 그대로 쓴다. 화면이 줄이거나 덧붙이거나 줄을 합치지 않는다.
-> - 운세 요약 글은 본문보다 한 단계 큰 글씨(`--fs-lead` 18px)이고 연한 바탕 칸에 둔다. 페이지에서 강조 칸은 운세 요약과 유료 안내 자리 둘뿐이다.
+> - 결과 본문의 첫 자식이 운세 요약이다. 제목 `올해의 운세` 아래 요약 줄을 글머리 목록(`ul`/`li`)으로 보인다.
+> - 요약 줄은 그 결과에 문장 고르는 규칙이 고른 올해 운세 글을 문장 단위로 나눈 목록에서 앞에서부터 순서대로 최대 3개다. 한 줄에 한 문장이고 나눈 문장을 그대로 쓴다. 화면이 줄이거나 덧붙이거나 합치지 않는다(Q-result-expectation-gap-30 답, [log:31]).
+> - 글이 3문장보다 적으면 있는 줄만 보인다. 빈 줄 자리, 채움 문장, 줄 수를 알리는 표시를 두지 않는다. 운세 요약 칸의 높이는 줄 수만큼 줄고 유료 안내 자리가 그만큼 위로 올라온다.
+> - 운세 요약 줄은 본문보다 한 단계 큰 글씨(18px)이고 올린 면(raised) 바탕 칸에 둔다. 제목은 24px 굵은 글씨다. 페이지에서 강조 칸은 운세 요약과 유료 안내 자리 둘뿐이다.
 > - 운세 요약 바로 다음 형제가 유료 안내 자리다. 어느 접힌 구획 안에도 들지 않는다. 사기 전에는 기존 유료 상품 안내와 결제 화면 진입(`paid_checkout_entry`)이 펼침 조작 없이 보인다. 자리 안의 문구·요소·동작은 바뀌기 전과 같다. 진입을 누르면 그 결과의 기존 결제 화면이 열린다.
 > - 그다음 유형 그림(72px 원)과 유형 이름이 한 줄로 놓인다.
 > - 그다음 반응 항목 묶음(UX-result-expectation-gap-03), 그다음 접힌 구획 목록(UX-result-expectation-gap-02)이다.
-> - 폭 360~390 의 첫 화면에 운세 요약 3줄 전체와 유료 안내 자리의 윗부분이 들어온다(analysis.md N절의 한 화면 분량).
+> - 폭 360~390 의 첫 화면에 운세 요약 덩어리 전체와 유료 안내 자리의 윗부분이 들어온다(analysis.md N절의 한 화면 분량).
 > - 덩어리 사이 간격(24px)을 덩어리 안 줄 간격(8px)보다 넓혀 덩어리가 나뉘어 보이게 한다.
+> - 색·서체·간격은 Product 루트 `DESIGN.md` 의 역할 값을 쓴다(UXDR-0015).
 
 상태별 명세 `loading` 원문:
 
 > 결과 페이지 응답을 기다리는 동안이다(REQ-result-expectation-gap-016, AC-result-expectation-gap-020).
 >
-> - 불러오는 중 표시(`loading_indicator`)만 보인다. 맨 위에 진행 표시와 `결과를 불러오고 있어요` 가 `role="status"` 로 놓이고, 그 아래 운세 요약 칸·유료 안내 자리·구획 제목 줄을 본뜬 회색 자리표시가 놓인다.
+> - 불러오는 중 표시(`loading_indicator`)만 보인다. 맨 위에 진행 표시와 `결과를 불러오고 있어요` 가 `role="status"` 로 놓이고, 그 아래 운세 요약 칸·유료 안내 자리·구획 제목 줄을 본뜬 자리표시가 놓인다.
+> - 운세 요약 자리표시는 줄을 그리지 않은 칸 하나다. 응답 전에는 요약 줄 수(1~3)를 모르므로 줄 수를 흉내 내지 않는다.
 > - 이 화면에는 그 결과의 유형 이름·그림과 성격 설명 문장이 없다. 반응 항목 자리표시도 두지 않는다. 결과를 만든 브라우저와 다른 브라우저가 같은 표시다.
 > - 지금 `loading.tsx` 가 유형 이름이나 그림을 담고 있으면 걷어 내고 이 표시로 바꾼다.
 
@@ -149,12 +155,23 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 > - 유료 안내 자리가 운세 요약 바로 다음이고 그 안은 UX-open-to-unlock-01 opened(리포트 제목과 섹션 제목·본문)와 같다. 이 본문은 접지 않는다. 자리 안의 줄 수와 상관없이 덩어리 하나로 센다(NFR-result-expectation-gap-04).
 > - 나머지 순서는 default(또는 shared)와 같다.
 
+상태별 명세 `notime` 원문:
+
+> 출생 시각을 넣지 않은 결과다. 시안은 고른 올해 운세 글이 2문장인 경우를 함께 보인다(REQ-result-expectation-gap-002, AC-result-expectation-gap-002·026, Q-result-expectation-gap-32 답 [log:33]).
+>
+> - 운세 요약 칸 안에 요약 줄 2개가 보이고 세 번째 줄 자리는 없다.
+> - 요약 목록(`ul`) 아래, 같은 칸 안에 정확도 안내 한 줄(`birth_time_notice`)이 가는 구분선 아래 보조 전경색(ink-muted) 본문 크기 문단으로 놓인다. 글머리가 없고 목록 밖 `p` 라 요약 줄로 세지 않는다. 스크린 리더도 요약 목록을 2개 항목으로 읽는다.
+> - 안내 줄은 접힘 밖이다. 계산 근거 구획 안으로 접어 넣지 않는다(Q-result-expectation-gap-32 답). 운세 요약 덩어리 안이라 접힘 밖 덩어리 수는 그대로다.
+> - 출생 시각을 넣은 결과에는 이 줄이 없다. 요약 줄이 3개인 결과에도 같은 자리에 같은 모양으로 붙는다.
+> - 나머지 순서는 default(또는 shared·purchased·opened)와 같다.
+
 | UXKEY | 설명 |
 |---|---|
 | uxkey:ux.result_expectation_gap.01.result_body | 결과 본문 영역. 자식 순서가 운세 요약 → 유료 안내 자리 → 유형 이름·그림 → (결과를 만든 브라우저만) 반응 항목 묶음 → 접힌 구획 목록이다 |
 | uxkey:ux.result_expectation_gap.01.fortune_summary | 운세 요약 덩어리. 결과 본문의 첫 구획 |
 | uxkey:ux.result_expectation_gap.01.fortune_summary_title | 운세 요약 제목 |
-| uxkey:ux.result_expectation_gap.01.fortune_summary_line | 운세 요약 줄. 늘 3개이고 그 결과에 고른 올해·이달 운세 문장 그대로다 |
+| uxkey:ux.result_expectation_gap.01.fortune_summary_line | 운세 요약 줄. 1~3개이고 그 결과에 고른 올해 운세 글을 문장 단위로 나눈 앞쪽 문장 그대로다 |
+| uxkey:ux.result_expectation_gap.01.birth_time_notice | 출생 시각 없음 정확도 안내 한 줄. 출생 시각을 넣지 않은 결과에만 운세 요약 안, 요약 목록 밖에 있다. 요약 줄로 세지 않는다 |
 | uxkey:ux.result_expectation_gap.01.paid_slot | 유료 안내 자리. 운세 요약 바로 다음 형제이고 어느 접힌 구획 안에도 들지 않는다 |
 | uxkey:ux.result_expectation_gap.01.paid_checkout_entry | 유료 상품을 사기 전의 결제 화면 진입. 기존 진입 요소에 다는 Key 다 |
 | uxkey:ux.result_expectation_gap.01.type_block | 32개 유형 이름·그림 덩어리 |
@@ -164,7 +181,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 
 ### 5.2 UX-result-expectation-gap-02 접힌 구획
 
-- 출처: `epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-02.md` (승인 blob `721aedf61b71a4ea88eac6b572997af8b6e13c28`)
+- 출처: `epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-02.md` (승인 blob `677c6a8839f3759861a39b21c5d5a9c7786f736d`)
 - decided-by: UXDR-0015
 - `na:` 상태: loading, empty, error
 
@@ -285,11 +302,11 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 
 ### 5.5 UXDR-0015: 결과 페이지는 운세 요약 칸을 맨 앞에 두고 나머지 구획을 한 가지 접힘 모양으로 묶는다
 
-- 출처: `decisions/uxdr/0015-fortune-first-and-folded-sections.md` (승인 blob `37e34ed2d53c62e2593449b6c90fd4f869d8dda7`)
+- 출처: `decisions/uxdr/0015-fortune-first-and-folded-sections.md` (승인 blob `2ed29219b6ddfc2112c8a6f135afb113fe24e701`)
 
 Decision 절 원문:
 
-> **결정**: 결과 본문 맨 앞에 제목 `올해와 이달의 운세` 를 단 연한 바탕 칸에 운세 문장 3줄을 본문보다 한 단계 큰 글씨로 두고, 유료 안내 자리를 그 바로 다음 칸으로 옮기며, 유형 이름·그림 아래의 나머지 구획(교차 비교 포함)은 전부 같은 모양의 제목 버튼 한 줄(높이 48px 이상, 오른쪽 화살표, `aria-expanded`)로 접는다.
+> **결정**: 결과 본문 맨 앞에 제목 `올해의 운세` 를 단 올린 면 바탕 칸에 올해 운세 글 앞쪽 1~3문장을 본문보다 한 단계 큰 글씨로 두고(출생 시각이 없으면 같은 칸 안 목록 밖에 정확도 안내 한 줄), 유료 안내 자리를 그 바로 다음 칸으로 옮기며, 유형 이름·그림 아래의 나머지 구획(교차 비교 포함)은 전부 같은 모양의 제목 버튼 한 줄(높이 48px 이상, 오른쪽 화살표, `aria-expanded`)로 접는다.
 >
 > 부연:
 >
@@ -299,7 +316,10 @@ Decision 절 원문:
 > - 접힌 본문은 처음 렌더에 담고 `hidden` 으로 숨긴다. 펼침은 서버를 부르지 않는다(REQ-result-expectation-gap-005).
 > - 펼침·접힘을 따로 읽어 주는 화면 문구는 두지 않고 `aria-expanded` 로 알린다. 화면 분석 N절이 새 문구로 들었던 "구획 펼침·접힘 상태의 스크린 리더 글" 을 이것으로 갈음한다.
 > - 기존 머리 요소는 머리줄 한 줄로 줄이고 본문 문단을 두지 않는다. 페이지 끝 기존 요소는 접힌 목록 뒤에 조작만 남긴다. 그래서 AC-result-expectation-gap-026 이 세는 덩어리가 결과를 만든 브라우저 넷, 다른 브라우저 셋에서 늘지 않는다.
-> - 불러오는 중 표시는 `결과를 불러오고 있어요` 와 운세 요약·유료 안내·구획 줄을 본뜬 회색 자리표시이고 유형 이름·그림과 반응 항목 자리표시를 두지 않는다.
+> - 요약 줄이 1~2개면 칸 높이가 줄고 빈 줄 자리나 채움 문장을 두지 않는다(Q-result-expectation-gap-30 답).
+> - 출생 시각 없음 안내는 요약 목록(`ul`) 밖 `p` 로 가는 구분선 아래 보조 전경색 본문 크기 한 줄이다. 글머리가 없어 화면에서도 스크린 리더에서도 요약 줄과 갈린다. 접힘 밖이고 운세 요약 덩어리 안이라 덩어리 수가 그대로다(Q-result-expectation-gap-32 답).
+> - 결과 문장이 0개인 구획은 제목째 목록에서 뺀다(Q-result-expectation-gap-31 답).
+> - 불러오는 중 표시는 `결과를 불러오고 있어요` 와 운세 요약·유료 안내·구획 줄을 본뜬 자리표시이고 유형 이름·그림과 반응 항목 자리표시를 두지 않는다. 운세 요약 자리표시는 응답 전에 줄 수를 모르므로 줄을 그리지 않은 칸 하나다.
 > - 유료 안내 자리 안은 시안에서 자리표시 칸으로 그렸다. 문구·Key·상태는 UX-open-to-unlock-01 의 것을 그대로 쓴다.
 > - 새 화면 문구의 영어 판은 UXDR-0013 규칙대로 화면 명세 3절에 적었다.
 > - 흐름 그래프는 네 화면을 모두 진입 화면으로 둔다. UX-result-expectation-gap-02·03 은 결과 페이지를 열면 함께 그려지는 영역이라 UX-01 에서 가는 간선(그 Key)이 따로 없다.

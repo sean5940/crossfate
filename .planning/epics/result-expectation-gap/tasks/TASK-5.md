@@ -7,7 +7,7 @@ last-reviewed: 2026-11-01
 status: blocked
 epic-key: result-expectation-gap
 task-id: TASK-5
-deps: [TASK-0m, TASK-1, TASK-2, TASK-3, TASK-4]
+deps: [TASK-0m, TASK-1, TASK-2, TASK-3, TASK-4, TASK-14, TASK-15]
 kind: impl
 owner_function: engineer
 risk: high
@@ -45,7 +45,7 @@ superseded-by: null
 
 ## 3. 의존성
 
-- 선행 task: TASK-0m, TASK-1(결과 읽기·고르기), TASK-2(창작자 판정·`getReactionStore`), TASK-3(`FoldedSectionList`·결과 문구), TASK-4(`ReactionList`·반응 문구)
+- 선행 task: TASK-0m, TASK-1(결과 읽기·고르기), TASK-2(창작자 판정·`getReactionStore`), TASK-3(`FoldedSectionList`·결과 문구), TASK-4(`ReactionList`·반응 문구), TASK-14(운세 요약 문장 나누기·`birthTimeKnown`·새 문구·조립 모델 꼴), TASK-15(Q-30~33 뒤 판 인수 TC·영어 문맥·`ko` 골든)
 - 외부 자원·결정: 이달 운세 문장이 없거나 합이 3 미만인 결과가 있으면 TC-002 가 green 이 될 수 없다(INDEX N절 상류 확인 요청 1). 그 답이 CR 이면 이 task 를 blocked 로 두고 재계획을 기다린다. fortune-calendar 자리 답(상류 확인 요청 4).
 
 ## 4. 검증 기준
@@ -68,3 +68,14 @@ superseded-by: null
 멈춘 이유: 워커가 사람 판단이 필요하다고 멈췄다 (`needs_human`)
 재개 조건: 워커 로그·PR 본문에 남긴 질문의 답을 정한 뒤 todo 로 되돌린다
 근거: 워커 마커 BLOCK_REASON=needs_human · 워커가 적은 이유: 인수 시험 하네스가 base 와 어긋나고(영어 판 404, 옛 결제 폼 골든), 이달 운세 문장이 없고, TC-003 과 명세의 빈 구획 규칙이 충돌해 사람 판단이 필요합니다. · 세션 156fbce4-ea64-4f94-9540-d8b24a45b799 · 기록: ultra_run_one (2026-11-02)
+
+### S4a 재계획 (2026-11-02, Q-result-expectation-gap-30~33 뒤)
+
+- 위 `needs_human` 의 넷은 S3 재진입으로 풀렸다(`context/TASK-0a.md` 2.1, `context/TASK-0b.md` 2절). (1) 이달 운세 없음 → Q-30: 운세 요약은 올해 운세 글을 `splitFortuneSentences` 로 나눈 앞쪽 1~3줄이다. (2) `en` 결과 페이지 404 → Q-33: 인수 시험이 ADR-0021 `enabledLocales()` 를 시험 안에서 대체해 `en` 을 연다. (3) 옛 결제 폼 골든 → Q-33: 골든을 지금 main 결제 화면(`CheckoutOpenStepBlock`) 판 `ko` 세 상태로 다시 뽑는다. (4) TC-003 과 빈 구획 → Q-31: 문장이 0개인 구획은 제목째 뺀다, TC-003 이 그것을 단언한다. 새 심볼은 TASK-14, 다시 쓴 TC·도우미·골든은 TASK-15 가 맡아 deps 에 더했다. 재개 조건은 TASK-14·TASK-15 done 이다. 이 task 의 PR 에서 TC 파일과 골든을 고치지 않는다.
+- 2절·4절을 새 판으로 이렇게 읽는다.
+  - 운세 요약: `ul > li` 는 3줄이 아니라 1~3줄이고 빈 줄 자리·채움 글이 없다. `short` 로그 대신 0문장일 때만 결과 id 로 서버 로그 한 줄이고 그때 운세 요약 덩어리는 제목만 그린다. 출생 시각을 넣지 않은 결과는 운세 요약 덩어리 안, `ul` 뒤에 `birth_time_notice`(`p`) 한 줄을 둔다. 지금 `ProfileHero` 뒤에 있는 시각 없음 안내 `p` 는 이 자리로 옮기고 결과 본문 밖에 남기지 않는다(문구 비교는 TASK-14 V3 표). V5 의 「첫 화면에 운세 요약 3줄」 은 「운세 요약 줄 전부(1~3)」 로 읽는다.
+  - `paid_slot`: `isPaidSaleOpen(locale)`(지금 `en` 은 거짓)이 거짓이면 안을 렌더하지 않는 빈 요소 `data-empty="true"` 로 같은 자리에 두고 테두리·여백을 그리지 않는다. 지금 페이지의 `shouldOmitPaidOffer`·`OfferArea`·`CheckoutOpenStepBlock` 갈래는 자리 안 표시라 그대로 넣는다. `assembleResultBody` 는 `paidSaleOpen` 을 받아 모델에 싣는다.
+  - 접힌 구획: 결과 문장이 0개인 구획은 제목째 `sections` 에서 뺀다(`kind: 'custom'` 은 빼지 않는다). fortune-calendar 의 `YearArea`·`PeriodDeepArea`·`PastPeriodList` 는 올해 운세 구획 본문 안에, 그룹 자리와 남은 판 자리는 각각 접힌 구획 하나로 목록 끝에 둔다(지금 페이지에서는 `GroupArea`·`KeptDeepPanel` 로 보인다. 컴포넌트와 ADR-0016 의 자리 이름 대응을 PR 본문에 적는다)(ADR-0016 2절 「fortune-calendar 자리」, 지금 epic root 에 그 자리가 있어 해당한다). fortune-calendar 쪽 Key 와 동작은 바꾸지 않는다. 2절 명시적 제외의 「fortune-calendar 가 epic root 에 없으면 해당 없음」 은 더 쓰지 않는다.
+  - V4: 이 PR 이 깨뜨린 `result-expectation-gap` 밖 인수 시험(open-to-unlock·fortune-calendar·seo-geo-aeo·global-launch)은 QA 소유 경로라 이 PR 에서 고치지 않는다. PR 본문에 그 시험 이름과 실패한 단언 줄을 표로 적고, 고치는 일은 TASK-16 이 이 task 뒤에 한다. 위치·접힘 밖 노출 단언이 아닌 실패(Key·문구·상태·결제 동작)는 회귀라 이 PR 에서 코드로 고친다.
+  - V1 의 `en` 경우는 TASK-15 의 영어 문맥 대체로 렌더된다. TC-035 출력은 열네 줄이다.
+- 결과 읽기의 `yearFortune` 이 fortune-calendar 올해 단계(`yearFortuneLine`)를 따르는 분기를 TASK-14 가 어댑터에 두지 못했으면(TASK-14 V3 한 줄) 이 task 가 페이지에서 그 글을 `yearFortune` 으로 넘긴다.

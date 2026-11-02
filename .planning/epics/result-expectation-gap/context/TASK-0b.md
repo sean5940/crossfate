@@ -15,22 +15,23 @@ superseded-by: null
 
 # result-expectation-gap 테스트 계획 사본 (S4b 워커용, QA 트랙)
 
-S4b 워커는 Product 저장소를 읽지 못한다. S4a 계획 세션이 승인된 테스트 계획(Product `epics/result-expectation-gap/test-plan.md`, 첫 판 git blob `ba6d672be27a99dcca158bca24cccbb45d4e080c`, 2026-11-02 S3 재진입 판 git blob `73aa8ae793159ab49337603688c57ab8814f387f`, 2026-11-02 Q-result-expectation-gap-29 뒤 재진입 판 git blob `d3779b39a75de4e2bbc007e92cdee7c624bd55ed`, 같은 날 S3 재실행 판 git blob `731c4abb8808e671ffc67b71ab38f857e70413f9`, sha256 `72030504696616ea1bb2ca8b9f1f0618fd2b838ea3222e5b9efc5e25ba573a80`)의 본문을 2절에 옮겼다. S3 재실행 판에서 바뀐 것은 N절 12(새 답·새 질문 없음, TC 기대값 그대로) 한 줄이다. 첫 재진입 판에서 바뀐 것은 TC-result-expectation-gap-029 의 전제·작성 시점·관측 결과, 5절 global-launch 약관 시험 보존 줄, N절 4 의 번호와 N절 10 이다. Q-29 뒤 판에서 바뀐 것은 TC-result-expectation-gap-020·022 의 전제(기준값 999, 실판매가는 기준값 초과)·`isTestPayment` 경계 값·결제 확인 행 금액과 N절 9 끝·N절 11 이다. 2절 사본도 그 글로 고쳤다. 원문과 다르면 원문이 이긴다. 심볼의 시그니처는 `context/TASK-0a.md` 2절, UX 원문은 brief.md 5절이다. 이 계획에서 `baseline: green` 을 단 TC 는 없다.
+S4b 워커는 Product 저장소를 읽지 못한다. S4a 계획 세션이 승인된 테스트 계획(Product `epics/result-expectation-gap/test-plan.md`, 첫 판 git blob `ba6d672be27a99dcca158bca24cccbb45d4e080c`, 2026-11-02 S3 재진입 판 git blob `73aa8ae793159ab49337603688c57ab8814f387f`, 2026-11-02 Q-result-expectation-gap-29 뒤 재진입 판 git blob `d3779b39a75de4e2bbc007e92cdee7c624bd55ed`, 같은 날 S3 재실행 판 git blob `731c4abb8808e671ffc67b71ab38f857e70413f9`, 같은 날 Q-result-expectation-gap-30~33 답 뒤 재진입 판 git blob `61eb6c7c77bc766ed182ea7f64d09fe28218d822`, sha256 `0d8efa89c6cb699aeaa94f58541db12764a3fd326a338bcc1b1e36e4dcb9e9c3`)의 본문을 2절에 옮겼다. Q-30~33 뒤 판에서 바뀐 것은 1절 공통 규칙(「읽기 변형 `withReading`」·「영어 문맥」 두 줄을 더함, `RESULT_LAYOUT_MESSAGES` 값), TC-result-expectation-gap-001(`en` 의 빈 `01.paid_slot`, 직계 자식 다섯)·002(올해 운세 글 문장 나누기, 경계 사례, 출생 시각 없음 안내로 새로 씀)·003(빈 구획 빼기)·006·007(`en` 은 빈 자리)·008(골든을 `ko` 세 상태로, 지금 main 결제 화면 판)·035(빈 `paid_slot` 은 세지 않음, 출생 시각 없음 두 경우, 기준값), 5절 fortune-calendar·seo-geo-aeo 줄과 global-launch 줄, 원문 N절 13 이다. S3 재실행 판에서 바뀐 것은 N절 12(새 답·새 질문 없음, TC 기대값 그대로) 한 줄이다. 첫 재진입 판에서 바뀐 것은 TC-result-expectation-gap-029 의 전제·작성 시점·관측 결과, 5절 global-launch 약관 시험 보존 줄, N절 4 의 번호와 N절 10 이다. Q-29 뒤 판에서 바뀐 것은 TC-result-expectation-gap-020·022 의 전제(기준값 999, 실판매가는 기준값 초과)·`isTestPayment` 경계 값·결제 확인 행 금액과 N절 9 끝·N절 11 이다. 2절 사본도 그 글로 고쳤다. 원문과 다르면 원문이 이긴다. 심볼의 시그니처는 `context/TASK-0a.md` 2절, UX 원문은 brief.md 5절이다. 이 계획에서 `baseline: green` 을 단 TC 는 없다.
 
 ## 1. TC 와 task
 
 | TC | oracle | 작성(`authors`) | 검증(`tested-by`) |
 |---|---|---|---|
-| 001·002·003·006·007·009·028·033·035 | integration | TASK-0b | TASK-5 |
-| 008 | golden | TASK-0b | TASK-5 |
+| 001·002·003·006·007·009·028·035 | integration | TASK-0b(첫 판), TASK-15(Q-30~33 뒤 판 글로 다시 씀) | TASK-5 |
+| 033 | integration | TASK-0b | TASK-5 |
+| 008 | golden | TASK-0b(첫 판), TASK-15(`ko` 세 상태 골든을 지금 main 판으로 다시 뽑음) | TASK-5 |
 | 004·005·023 | widget | TASK-0b | TASK-3 |
 | 010·011·014·015·016·017 | widget | TASK-0b | TASK-4 |
 | 034 | widget | TASK-0b | TASK-5 |
 | 012·013·018·027 | integration | TASK-0b | TASK-2 |
 | 019·021 | integration | TASK-0b | TASK-6 |
 | 020·022 | integration | TASK-0b(첫 판), TASK-12(Q-29 뒤 판 글로 다시 씀) | TASK-6 |
-| 024·026 | golden | TASK-0b | TASK-1(TASK-8 이 green 유지) |
-| 025 | integration | TASK-0b | TASK-8 |
+| 024·026 | golden | TASK-0b | TASK-1(TASK-8·TASK-14 가 green 유지) |
+| 025 | integration | TASK-0b | TASK-8(TASK-14 가 green 유지) |
 | 029 | integration | TASK-0b(첫 판), TASK-10(global-launch `GLOBAL.en` 뒤 다시 씀) | TASK-7 |
 | 030·031·032 | device_manual | — | TASK-9 |
 
@@ -64,13 +65,15 @@ ID 꼴과 링크 키의 정본은 `references/sdlc-trace-schema.toml` 이다.
 - Key 표기: 이 문서는 Key 를 `<NN>.<element>` 로 줄여 적는다. 실제 값은 머리 `ux.result_expectation_gap.` 를 붙인 문자열이다(예: `01.paid_slot` = `ux.result_expectation_gap.01.paid_slot`). 테스트는 `resultUxKey(screen, element)` 로 만든 문자열과 레지스트리 Key(`uxkey:` 를 뗀 값)를 둘 다 상수로 두고 같은지 먼저 확인한 뒤 쓴다. 유료 안내 자리 안 요소는 UX-open-to-unlock-01 의 Key(`ux.open_to_unlock.01.*`, keys.md N절)를 open-to-unlock 테스트 계획이 쓰는 상수 그대로 쓴다.
 - `server-only`: 테스트 파일에서 `vi.mock('server-only', () => ({}))` 로 빈 모듈로 바꾼다.
 - 결과 읽기 픽스처(`READINGS`): ADR-0019 `SELECTION_FIXTURE_INPUTS` 의 입력마다 결과 id `r-reg-<입력 id>` 를 둔다. `vi.mock('…/server/result-view/result-reading-source')` 로 `getResultReadingSource().reading(id, locale)` 가 그 입력의 `buildResultReading(input, locale, SELECTION_REFERENCE_TIME)` 을, 모르는 id 에는 null 을 내게 한다. `buildResultReading` 은 대체하지 않는다(실제 고르기 결과가 AC 의 "그 결과에 고른 문장" 이다). 32개 유형을 모두 덮는 입력 목록이라 AC 의 "픽스처 여러 개" 를 이 목록 전부로 돈다.
+- 읽기 변형(`withReading(id, patch)`): `READINGS` 의 한 결과 읽기에 칸 몇 개만 바꾼 읽기를 새 결과 id 로 같은 모듈 대체에 더하는 테스트 파일 안 도우미다. 사람이 문장 경계를 적어 둔 올해 운세 글(`yearFortune`), 출생 시각 없음(`birthTimeKnown: false`), 문장이 0개인 문장 구획처럼 실제 입력으로 만들기 어려운 경우에만 쓴다. 다른 칸은 실제 고르기 결과 그대로다.
+- 영어 문맥: `en` 결과 페이지와 `en` 개인정보처리방침은 지금 main 의 영어 켜기 방식으로 연다(Q-result-expectation-gap-33 답대로 [log:34], ADR-0016 「기존 인수 시험 맞추기」, ADR-0020 7절 전제). 테스트 파일 안에서 ADR-0021 의 `enabledLocales()` 를 `vi.mock` 해 `['ko', 'en']` 을 내게 하고, main 에 `isGlobalLaunchEnabled`(ADR-0015) 스위치가 남아 있으면 그것도 true 로 대체하며, 파일 끝에서 되돌린다. CI job 환경 값(`ENABLED_LOCALES`·`GLOBAL_LAUNCH`)에 기대지 않는다. `isPaidSaleOpen` 은 대체하지 않는다(영어 화면은 유료 판매가 닫힌 것이 지금 운영 동작이다, ADR-0021).
 - 대표 결과 `R_MAIN`: `READINGS` 가운데 `pickReactionItems(personality.features)` 가 4개인 첫 결과다(없으면 3개인 첫 결과). `R_SECOND` 는 그다음 결과다. `k1`·`k2` 는 `R_MAIN` 반응 항목의 첫째·둘째 `itemKey` 다.
 - 브라우저 문맥: `vi.mock('…/server/result-view/request-cookie')` 로 `readRequestCookieHeader()` 를 바꾼다. 창작자 문맥은 `creatorCookieHeader([그 결과 id])` 값이다. 다른 브라우저 문맥은 셋이다. (가) null, (나) `creatorCookieHeader(['r-other'])`(다른 결과의 소유 쿠키), (다) 창작자 쿠키 값의 서명 끝 글자 하나를 바꾼 값. 따로 적지 않으면 다른 브라우저 TC 는 셋을 모두 돈다. `getCreatorCheck` 는 대체하지 않는다(소유 쿠키 판정 자체가 시험 대상이라서다).
 - 저장소 대체: 페이지는 deps 를 받지 않으므로 `getReactionStore` 를 `createMemoryReactionStore(seed)` 를, `getPurchaseStore`(ADR-0001)를 `createMemoryPurchaseStore` 를 내게 모듈 대체한다. `listReactions` 에 `vi.spyOn` 을 걸어 호출 수를 센다. SQL 을 보는 TC 는 기존 시험 대역 `sqliteD1()`(이 에픽 이관까지 적용) 위 `createD1ReactionStore`·`createD1ConversionSource` 를, 파일 구현은 임시 디렉터리 위 `createFileReactionStore` 를 쓴다.
 - 구매 상태: 사지 않음 = luck-deep 행 없음. 열기 전 = luck-deep 결제 확인·열람 시각 null. 연 구매 = 결제 확인·열람 시각 있음. 행 꼴과 리포트 섹션 본문 금지 목록은 open-to-unlock 테스트 계획 1절의 luck-deep 픽스처와 같다.
 - 반응 다리(`reactionBridge`): widget TC 가 전역 `fetch` 를 바꿔 끼우는 테스트 파일 안 도우미다. `(url, init)` 를 받아 `new Request('http://localhost' + url, { method, headers: { ...init.headers, cookie: <그 TC 의 문맥 Cookie 헤더> }, body })` 를 만들고 `handleReactionRequest(request, deps)` 를 부른 뒤 `new Response(JSON.stringify(result), { status: httpStatusOfReaction(result) })` 를 돌려준다. deps 는 `{ store: <그 TC 의 메모리 저장소>, clock: <부를 때마다 실제 시각을 내고 그 값을 기록하는 Clock>, creators: getCreatorCheck(), readings: <READINGS 를 내는 ResultReadingSource> }` 다. 본문의 `itemKey` 마다 부른 수를 센다. `hold()` 를 켜면 테스트가 `release()` 할 때까지 응답을 미룬다. `offline()` 을 켜면 처리기를 부르지 않고 `TypeError('Failed to fetch')` 로 reject 하며 `navigator.onLine` 을 false 로 둔다.
 - 문구: 판정의 정본은 UXDR-0015·0016·0017 의 문장과 ADR-0016·0017·0020 6절 메시지 주석이다(화면 명세 3절 표는 이 입력 사본에 없다, N절 4). widget·integration 파일은 머리에서 메시지 상수가 아래 값과 글자 그대로 같은지 먼저 확인한다.
-  - `RESULT_LAYOUT_MESSAGES_KO`: `올해와 이달의 운세`, `성격 설명`, `결과를 불러오고 있어요`. `_EN`: `Your year and month ahead`, `Personality`, `Loading your result`.
+  - `RESULT_LAYOUT_MESSAGES_KO`: fortuneSummaryTitle `올해의 운세`, birthTimeNotice `출생 시각을 넣지 않아 시간에 따라 달라지는 풀이는 빼고 봤어요.`, personalityTitle `성격 설명`, loading `결과를 불러오고 있어요`. `_EN`: `Your year ahead`, `You left out your birth time, so readings that depend on the hour are not included.`, `Personality`, `Loading your result`(ADR-0016 6절 메시지 주석).
   - `REACTION_MESSAGES_KO`: heading `이 특징이 나와 맞나요?`, yes `맞다`, no `아니다`, saved `저장됨`, clearHint `같은 답을 다시 누르면 저장한 답을 지워요`, processing `처리하는 중…`, errorServer `처리하지 못했어요. 다시 눌러 주세요.`, errorOffline `인터넷에 연결되어 있지 않아 처리하지 못했어요. 연결을 확인하고 다시 눌러 주세요.` `REACTION_MESSAGES_EN` 의 yes·no 는 `That's me`·`Not me`.
   - `REACTION_PRIVACY_MESSAGES.ko`: heading `결과 반응 기록`, fields·purpose·retention 이 각각 `모으는 항목:`·`쓰는 목적:`·`보관 기간:` 로 시작한다.
 - 시각: 모든 시각은 오프셋을 붙인 ISO 문자열로 만든다. 테스트는 `TZ` 를 정하지 않는다(ADR-0020 7절).
@@ -83,14 +86,17 @@ verifies: AC-result-expectation-gap-001, AC-result-expectation-gap-023; oracle: 
 
 - 전제: `R_MAIN`, 사지 않음. 로캘 `ko`·`en`, 창작자 문맥과 다른 브라우저 문맥 (가).
 - 동작: 경우마다 `resultPageElement(locale, R_MAIN)` 을 렌더한다.
-- 관측 결과: `01.result_body` 가 하나다. 그 첫 요소 자식이 `01.fortune_summary` 이고 다음 형제가 `01.paid_slot`, 그다음이 `01.type_block` 이다. 창작자 문맥은 그다음이 `03.reaction_list`, 마지막이 `02.section_list` 이고, 다른 브라우저 문맥은 `01.type_block` 다음이 `02.section_list` 다. `01.type_name`·`01.type_image` 와 첫 `02.section_toggle`(텍스트가 그 로캘 `personalityTitle`) 및 그 `02.section_body` 가 모두 `01.fortune_summary`·`01.paid_slot` 보다 뒤다. `01.fortune_summary_title` 텍스트가 그 로캘 `fortuneSummaryTitle` 이고 `01.type_name` 텍스트가 그 읽기의 `typeBlock.name` 이다. `en` 렌더도 같은 순서다(AC-result-expectation-gap-023 의 배치).
+- 관측 결과: `01.result_body` 가 하나다. 그 첫 요소 자식이 `01.fortune_summary` 이고 다음 형제가 `01.paid_slot`, 그다음이 `01.type_block` 이다. 창작자 문맥은 그다음이 `03.reaction_list`, 마지막이 `02.section_list` 이고, 다른 브라우저 문맥은 `01.type_block` 다음이 `02.section_list` 다. `01.type_name`·`01.type_image` 와 첫 `02.section_toggle`(텍스트가 그 로캘 `personalityTitle`) 및 그 `02.section_body` 가 모두 `01.fortune_summary`·`01.paid_slot` 보다 뒤다. `01.fortune_summary_title` 텍스트가 그 로캘 `fortuneSummaryTitle` 이고 `01.type_name` 텍스트가 그 읽기의 `typeBlock.name` 이다. `en` 렌더도 같은 순서다(AC-result-expectation-gap-023 의 배치). `en` 은 유료 판매가 닫혀 `01.paid_slot` 이 `data-empty="true"` 인 빈 요소로 같은 자리에 있다(ADR-0016 2절 페이지 조립 2, ADR-0021). `01.result_body` 의 직계 자식은 위 다섯 Key 요소뿐이다.
 
-#### TC-result-expectation-gap-002 운세 요약은 3줄이고 줄마다 그 결과에 고른 올해·이달 운세 문장이다
+#### TC-result-expectation-gap-002 운세 요약 줄은 그 결과 올해 운세 글을 문장으로 나눈 앞쪽 문장을 순서대로 최대 3개 담는다
 verifies: AC-result-expectation-gap-002; oracle: integration
 
-- 전제: `READINGS` 전부, 로캘 `ko`, 사지 않음, 창작자 문맥.
-- 동작: 결과마다 결과 페이지를 렌더해 `01.fortune_summary_line` 텍스트 목록을 얻고 그 읽기의 `yearFortune`·`monthFortune` 글 목록과 견준다. 따로 `pickFortuneSummary` 를 손으로 만든 목록으로 부른다: (가) 올해 `y1,y2,y3`·이달 `m1,m2`, (나) 올해 `y1`·이달 `m1,m2,m3`, (다) 올해 `y1`·이달 없음.
-- 관측 결과: 결과마다 줄 수가 3이고 올해·이달 글 목록 어디에도 없는 줄이 0개다. 결과마다 `pickFortuneSummary(yearFortune, monthFortune).short` 가 false 다. (가) 줄이 `y1,m1,y2` 이고 `short` false, (나) `y1,m1,m2` 이고 false, (다) `y1` 하나이고 true 다(ADR-0016 2절 번갈아 모으기). `FORTUNE_SUMMARY_LINES` 가 3이다.
+- 전제: 로캘 `ko`, 사지 않음, 창작자 문맥. 문장 경계의 기대값은 사람이 적어 둔 목록이고 `splitFortuneSentences` 를 오라클로 다시 쓰지 않는다(ADR-0016 2절 문장 경계). 픽스처 둘을 `withReading` 으로 만든다.
+  - `R_FOUR`: `R_MAIN` 에 `yearFortune` 한 항목 `상반기에는 일이 많이 몰려요. 7월쯤 1.5배 바빠져요! 쉬는 날을 먼저 정해 두세요. "올해는 거절도 일이에요."` 를 준다. 사람이 적은 문장 목록은 넷이다: `상반기에는 일이 많이 몰려요.` / `7월쯤 1.5배 바빠져요!` / `쉬는 날을 먼저 정해 두세요.` / `"올해는 거절도 일이에요."`.
+  - `R_TWO`: `R_MAIN` 에 `yearFortune` 두 항목 `돈이 들어오는 길이 넓어져요.` 와 `다만 큰 지출은 가을 뒤로 미루세요` 를 준다(둘째는 끝 부호가 없다). 사람이 적은 문장 목록은 둘이다: `돈이 들어오는 길이 넓어져요.` / `다만 큰 지출은 가을 뒤로 미루세요`.
+- 동작: 두 픽스처의 결과 페이지를 렌더해 `01.fortune_summary_line` 텍스트 목록을 얻고 사람이 적은 목록과 견준다. `READINGS` 전부도 렌더한다. 따로 `splitFortuneSentences` 를 사람이 적은 경계 사례로 부른다: (가) `첫째 문장이에요.\n둘째 줄은 부호가 없어요` (나) `그럴까요? 그렇죠!` (다) `숫자 3.5는 끊지 않아요. 끝.` (라) `말끝을 흐려요… 그래도 한 문장이에요.` (마) `  ` (마는 공백만이다).
+- 관측 결과: `R_FOUR` 의 요약 줄이 3개이고 사람이 적은 목록의 첫 3문장과 순서까지 같다. `R_TWO` 의 요약 줄이 2개이고 두 문장과 순서까지 같으며 빈 `li` 나 채움 글이 없다. 두 픽스처 모두 사람이 적은 목록에 없는 요약 줄이 0개다. `READINGS` 결과마다 요약 줄이 1개 이상 3개 이하이고, 줄마다 그 읽기 `yearFortune` 글을 문서 순서로 이은 글 안에 그대로 있으며 그 안의 위치가 줄 순서대로 늘고, 첫 줄이 첫 `yearFortune` 글의 앞(앞 공백을 걷은 첫 글자부터)에서 시작한다. 경계 사례는 (가) 두 문장, (나) `그럴까요?`·`그렇죠!`, (다) `숫자 3.5는 끊지 않아요.`·`끝.`, (라) 한 문장, (마) 빈 목록이다. `pickFortuneSummary` 에 `R_FOUR`·`R_TWO` 의 `yearFortune` 을 넘기면 `lines` 가 위 요약 줄과 같고 `sentenceCount` 가 각각 4·2 다. `FORTUNE_SUMMARY_LINES` 가 3이다.
+- 출생 시각 없음 안내(Q-result-expectation-gap-32 답대로 [log:33]): `R_TWO` 에 `birthTimeKnown: false` 를 더한 변형을 렌더하면 `01.birth_time_notice` 가 하나이고 `01.fortune_summary` 안, 요약 목록(`ul`) 뒤에 있으며 `li` 가 아니고 `01.fortune_summary_line` Key 가 없고 텍스트가 `RESULT_LAYOUT_MESSAGES_KO.birthTimeNotice` 다. 요약 줄은 여전히 2개다(안내 줄은 요약 줄로 세지 않는다). `birthTimeKnown` 이 참인 `R_TWO` 렌더에는 `01.birth_time_notice` 가 없다.
 
 #### TC-result-expectation-gap-003 처음 렌더에서 나머지 구획은 제목만 보이고 본문은 숨어 있다
 verifies: AC-result-expectation-gap-003, AC-result-expectation-gap-023; oracle: integration
@@ -98,6 +104,7 @@ verifies: AC-result-expectation-gap-003, AC-result-expectation-gap-023; oracle: 
 - 전제: `R_MAIN`, 사지 않음. 로캘 `ko`·`en`, 창작자 문맥과 다른 브라우저 문맥 (가).
 - 동작: 결과 페이지를 렌더한다. 같은 입력으로 `assembleResultBody` 를 불러 `sections` 를 얻는다.
 - 관측 결과: `02.section_toggle` 수와 차례별 텍스트가 `sections` 의 제목 목록과 같고 첫째가 그 로캘 `personalityTitle` 이다. 모든 `02.section_toggle` 이 `button` 이고 `aria-expanded="false"` 이며 `aria-controls` 가 가리키는 id 의 요소가 `02.section_body` 다. 모든 `02.section_body` 에 `hidden` 이 있고 모든 `02.section_sentence` 가 숨은 `02.section_body` 안에 있다. 읽기의 문장 구획마다 그 문장 글이 그 구획 `section_body` 안에 모두 있다(본문은 처음 HTML 에 담긴다). 성격 설명 본문은 창작자 문맥이면 특징 문장 앞 n 개(반응 항목 수)를 뺀 나머지와 `others` 이고, 다른 브라우저 문맥이면 특징 문장 전부와 `others` 이며 둘 다 원래 순서다. `01.fortune_summary`·`01.paid_slot`·`01.type_block`·`03.reaction_list` 와 그 조상에는 `hidden` 이 없다. `en` 렌더도 같다(AC-result-expectation-gap-023 의 접힘).
+- 빈 구획(Q-result-expectation-gap-31 답대로 [log:32]): `withReading` 으로 `R_MAIN` 의 문장 구획 하나(`R_EMPTY_SECTION`, 그 id 와 제목을 적어 둔다)의 `sentences` 를 빈 목록으로 바꾼 변형을 렌더하고 `assembleResultBody` 도 부른다. 그 구획 id 가 `sections` 에 없고 그 제목의 `02.section_toggle` 이 0개이며 빈 `02.section_body` 가 0개다. 나머지 구획 수와 차례는 원래 읽기에서 그 구획 하나만 뺀 것과 같다. `kind: 'custom'` 구획은 빠지지 않는다. `READINGS` 전부의 렌더에서도 `02.section_sentence` 가 0개인 문장 구획 본문이 없다.
 
 #### TC-result-expectation-gap-004 구획 하나를 펼쳐도 다른 구획은 접힌 채이고 다시 누르면 접힌다
 verifies: AC-result-expectation-gap-004; oracle: widget
@@ -118,21 +125,23 @@ verifies: AC-result-expectation-gap-006; oracle: integration
 
 - 전제: `R_MAIN`, 사지 않음. 로캘 `ko`·`en`, 창작자 문맥과 다른 브라우저 문맥 (가). TC-result-expectation-gap-008 의 골든 파일.
 - 동작: 결과 페이지를 렌더한다.
-- 관측 결과: `01.fortune_summary` 의 다음 요소 형제가 `01.paid_slot` 이다. `01.paid_slot` 의 조상에 `02.section_list`·`02.section_body` 와 `hidden` 이 없다. `01.paid_slot` 안에 `01.paid_checkout_entry` 가 정확히 하나 있고 숨어 있지 않으며 유료 상품 안내 글이 골든의 사지 않음 조각과 같다. 진입이 링크면 `href` 가, 폼이면 `action` 과 숨은 입력 칸이 골든의 같은 진입 요소 값과 같고 그 값이 `R_MAIN` 결과 id 를 담는다(누르면 바꾸기 전과 같은 그 결과의 결제 화면이 열린다).
+- 관측 결과: 모든 경우 `01.fortune_summary` 의 다음 요소 형제가 `01.paid_slot` 이고 `01.paid_slot` 의 조상에 `02.section_list`·`02.section_body` 와 `hidden` 이 없다.
+  - `ko`: `01.paid_slot` 안에 `01.paid_checkout_entry` 가 정확히 하나 있고 숨어 있지 않으며 유료 상품 안내 글이 골든의 사지 않음 조각과 같다. 진입이 링크면 `href` 가, 폼이면 `action` 과 숨은 입력 칸이 골든의 같은 진입 요소 값과 같고 그 값이 `R_MAIN` 결과 id 를 담는다(누르면 바꾸기 전과 같은 그 결과의 결제 화면이 열린다).
+  - `en`: `isPaidSaleOpen('en')` 이 거짓이라 `01.paid_slot` 이 `data-empty="true"` 이고 자식 요소와 공백 밖 텍스트가 0개이며 `01.paid_checkout_entry` 가 페이지에 0개다(ADR-0016 2절 페이지 조립 2, ADR-0021). 영어 화면에 유료 안내를 보이는지는 ADR-0016 N절 상류 확인 요청의 답이 정하고, 답이 (a)·(c) 면 이 기대값 그대로다.
 
 #### TC-result-expectation-gap-007 산 결과의 유료 리포트 자리가 운세 요약 바로 뒤에 있고 열기 전에는 본문이 응답에 없다
 verifies: AC-result-expectation-gap-007; oracle: integration
 
 - 전제: `R_MAIN` 은 열기 전, `R_SECOND` 는 연 구매다. 경우마다 메모리 구매 저장소를 새로 seed 한다. 리포트 섹션 본문 금지 목록(1절 구매 상태).
 - 동작: 로캘 `ko`·`en`, 창작자 문맥과 다른 브라우저 문맥 (가)로 두 결과의 결과 페이지를 렌더한다.
-- 관측 결과: 두 결과 모두 `01.fortune_summary` 의 다음 요소 형제가 `01.paid_slot` 이다. `R_MAIN` 은 `01.paid_slot` 안에 UX-open-to-unlock-01 의 목차·열기 전 안내 문구·열어보기 버튼 Key 요소가 있고, HTML 원문과 텍스트 어디에도 금지 목록 문자열이 0건이다. `R_SECOND` 는 열어보기 버튼 Key 요소가 없고 섹션 본문 Key 요소가 있으며 그 텍스트에 금지 목록 문자열이 보인다(금지 목록이 비어 거짓 통과하는 일을 막는 대조). 두 결과 모두 `ux.open_to_unlock.01.*` Key 요소가 `01.paid_slot` 밖에 0개다.
+- 관측 결과: 두 결과 모두 `01.fortune_summary` 의 다음 요소 형제가 `01.paid_slot` 이다. 아래는 `ko` 렌더의 기대값이다. `en` 렌더는 두 결과 모두 `01.paid_slot` 이 `data-empty="true"` 인 빈 요소이고 `ux.open_to_unlock.01.*` Key 요소가 페이지에 0개이며 HTML 원문에 금지 목록 문자열이 0건이다(TC-result-expectation-gap-006 의 `en` 과 같은 근거). `ko` 에서 `R_MAIN` 은 `01.paid_slot` 안에 UX-open-to-unlock-01 의 목차·열기 전 안내 문구·열어보기 버튼 Key 요소가 있고, HTML 원문과 텍스트 어디에도 금지 목록 문자열이 0건이다. `R_SECOND` 는 열어보기 버튼 Key 요소가 없고 섹션 본문 Key 요소가 있으며 그 텍스트에 금지 목록 문자열이 보인다(금지 목록이 비어 거짓 통과하는 일을 막는 대조). 두 결과 모두 `ux.open_to_unlock.01.*` Key 요소가 `01.paid_slot` 밖에 0개다.
 
 #### TC-result-expectation-gap-008 유료 안내 자리 안 표시가 바꾸기 전 렌더와 같다
 verifies: AC-result-expectation-gap-006, AC-result-expectation-gap-007; oracle: golden
 
-- 전제: 작성 task(TASK-0b)가 이 에픽의 epic root 가 갈라진 main 커밋에서 `R_MAIN` 을 세 구매 상태(사지 않음·열기 전·연 구매)로, 로캘 `ko`·`en` 마다 결과 페이지를 렌더해 리포트 자리 조각을 뽑아 `test/acceptance/result-expectation-gap/__golden__/paid-slot.<상태>.<locale>.html` 로 커밋한다. 조각은 `ux.open_to_unlock.01.` Key 요소를 모두 담는 가장 작은 공통 조상의 `outerHTML` 이고, 사지 않음은 기존 결제 진입 요소를 담는 기존 리포트 자리 요소다. TASK-0b 는 고른 선택자와 뽑은 커밋 sha 를 골든 파일 머리 주석에 적는다.
-- 동작: 지금 판에서 같은 여섯 경우를 창작자 문맥으로 렌더해 `01.paid_slot` 의 자식 HTML 을 얻는다. `data-ux-key="ux.result_expectation_gap.01.paid_checkout_entry"` 속성 하나만 지운 뒤 견준다.
-- 관측 결과: 여섯 경우 모두 골든과 글자 그대로 같다. 대조로 골든 하나의 글자 하나를 바꾼 사본과 견주면 다르다고 나온다(견줌이 빈 비교가 아님).
+- 전제: 작성 task(TASK-0b)가 이 에픽의 epic root 가 갈라진 main 커밋에서 `R_MAIN` 을 세 구매 상태(사지 않음·열기 전·연 구매)로, 로캘 `ko` 로 결과 페이지를 렌더해 리포트 자리 조각을 뽑아 `test/acceptance/result-expectation-gap/__golden__/paid-slot.<상태>.ko.html` 로 커밋한다. 그 커밋은 ADR-0023 의 결제 화면(`CheckoutOpenStepBlock`)을 담은 지금 main 이고, 옛 결제 화면으로 뽑은 골든이 있으면 이 판으로 바꾼다(Q-result-expectation-gap-33 답대로 [log:34], ADR-0016 「기존 인수 시험 맞추기」). 조각은 `ux.open_to_unlock.01.` Key 요소를 모두 담는 가장 작은 공통 조상의 `outerHTML` 이고, 사지 않음은 기존 결제 진입 요소를 담는 기존 리포트 자리 요소다. TASK-0b 는 고른 선택자와 뽑은 커밋 sha 를 골든 파일 머리 주석에 적는다. `en` 은 그 커밋에서도 유료 판매가 닫혀 자리 안이 비므로 골든을 두지 않고 TC-result-expectation-gap-006·007 이 빈 자리를 본다.
+- 동작: 지금 판에서 같은 세 경우를 창작자 문맥으로 렌더해 `01.paid_slot` 의 자식 HTML 을 얻는다. `data-ux-key="ux.result_expectation_gap.01.paid_checkout_entry"` 속성 하나만 지운 뒤 견준다. 골든 머리 주석의 커밋 sha 가 비어 있지 않은지 본다.
+- 관측 결과: 세 경우 모두 골든과 글자 그대로 같다. 대조로 골든 하나의 글자 하나를 바꾼 사본과 견주면 다르다고 나온다(견줌이 빈 비교가 아님).
 
 #### TC-result-expectation-gap-009 반응 항목은 성격 설명 앞에서부터 이어진 특징 문장 3~4개이고 항목마다 선택지 둘이 있다
 verifies: AC-result-expectation-gap-008; oracle: integration
@@ -327,8 +336,8 @@ NFR 은 TC, CI 체크(CIC), 수동 검증 가운데 하나로 덮는다. 수동�
 #### TC-result-expectation-gap-035 처음 렌더에서 접힘 밖 덩어리가 모든 언어 판·구매 상태·브라우저 문맥에서 5개 이하다
 verifies: NFR-result-expectation-gap-04, AC-result-expectation-gap-026; oracle: integration
 
-- 측정 방법: 결과 `R_MAIN` 을 세 구매 상태(사지 않음·열기 전·연 구매) × 로캘 `ko`·`en` × 창작자 문맥·다른 브라우저 문맥 (가) 열두 경우마다 메모리 저장소를 새로 seed 해 렌더한다. 경우마다 (1) `01.result_body` 의 직계 자식 가운데 `data-ux-key` 가 `RESULT_BODY_CHUNK_ELEMENTS` 에 드는 요소 수, (2) `01.result_body` 직계 자식 가운데 그 넷과 `02.section_list` 밖의 요소 수, (3) 페이지 본문(`main`) 안에서 `01.result_body` 밖이고 숨은 조상이 없는 `p`·`li`·`blockquote`·`article` 요소 수를 센다. 덩어리 수는 (1) + (2) + (3) 이고 `접힘 밖 덩어리: <n> (<경우>)` 한 줄로 출력한다. 접힌 구획의 제목(`02.section_toggle`)은 세지 않는다. 먼저 `RESULT_BODY_CHUNK_ELEMENTS` 가 `01.fortune_summary`·`01.paid_slot`·`01.type_block`·`03.reaction_list` 넷인지 본다. 대조로 연 구매 경우의 `01.paid_slot` 안 `li`·`p` 수가 1 이상인지 본다(덩어리 안 줄 수가 개수를 바꾸지 않는다는 세는 법이 실제 많은 줄에서 돈다는 확인).
-- 기준값: 열두 경우 모두 덩어리 수 n ≤ 5 이다. 창작자 문맥은 (1) = 4, 다른 브라우저 문맥은 (1) = 3 이고 (2) = 0 이다.
+- 측정 방법: 결과 `R_MAIN` 을 세 구매 상태(사지 않음·열기 전·연 구매) × 로캘 `ko`·`en` × 창작자 문맥·다른 브라우저 문맥 (가) 열두 경우마다 메모리 저장소를 새로 seed 해 렌더한다. 출생 시각 없음 안내가 덩어리 수를 바꾸지 않는지 보려고 `R_MAIN` 에 `birthTimeKnown: false` 를 준 변형(`withReading`)으로 사지 않음 × `ko` × 두 문맥 두 경우를 더한다(Q-result-expectation-gap-32 답). 경우마다 (1) `01.result_body` 의 직계 자식 가운데 `data-ux-key` 가 `RESULT_BODY_CHUNK_ELEMENTS` 에 들고 `data-empty="true"` 가 아닌 요소 수(빈 `01.paid_slot` 은 보이는 글이 없어 세지 않는다, ADR-0016 2절 접힘 밖 덩어리 세기), (2) `01.result_body` 직계 자식 가운데 그 넷과 `02.section_list` 밖의 요소 수, (3) 페이지 본문(`main`) 안에서 `01.result_body` 밖이고 숨은 조상이 없는 `p`·`li`·`blockquote`·`article` 요소 수를 센다. 덩어리 수는 (1) + (2) + (3) 이고 `접힘 밖 덩어리: <n> (<경우>)` 한 줄로 출력한다. 접힌 구획의 제목(`02.section_toggle`)은 세지 않는다. 먼저 `RESULT_BODY_CHUNK_ELEMENTS` 가 `01.fortune_summary`·`01.paid_slot`·`01.type_block`·`03.reaction_list` 넷인지 본다. 대조로 연 구매 경우의 `01.paid_slot` 안 `li`·`p` 수가 1 이상인지 본다(덩어리 안 줄 수가 개수를 바꾸지 않는다는 세는 법이 실제 많은 줄에서 돈다는 확인).
+- 기준값: 열네 경우 모두 덩어리 수 n ≤ 5 이다. `ko` 는 창작자 문맥 (1) = 4, 다른 브라우저 문맥 (1) = 3 이고, `en` 은 빈 `01.paid_slot` 을 빼서 각각 3·2 다. 모든 경우 (2) = 0 이다. 출생 시각 없음 변형의 (1)·(2)·(3) 은 같은 문맥의 `ko` 사지 않음 경우와 같다(`01.birth_time_notice` 는 `01.fortune_summary` 안이라 (3) 에 들지 않는다).
 
 ### 4. 실행 환경
 
@@ -344,13 +353,13 @@ verifies: NFR-result-expectation-gap-04, AC-result-expectation-gap-026; oracle: 
 ### 5. 회귀 보존
 
 - open-to-unlock 인수 테스트 전부: 유료 리포트 자리 안의 열기 전·열어보기·연 뒤 표시, `/api/open-step/open`, 결제 진입 동작을 이 에픽은 바꾸지 않는다(REQ-result-expectation-gap-006, ADR-0016 2절 `paid_slot`). 그 TC 가 결과 페이지에서 자리의 문서 위치(예: 결과 본문의 몇째 블록)를 단언하면 위치만 고치고 Key·문구·상태 단언은 그대로 둔다.
-- fortune-calendar 인수 테스트 가운데 한국어 결과 페이지의 올해 영역·올해 상세 자리·지난해 목록·그룹 자리·남은 판 자리를 보는 것: ADR-0016 2절이 이들을 접힌 구획 안에 두기로 했다(N절 상류 확인 요청). HTML 에 담겼는지 보는 단언은 그대로 서고, "보인다" 를 보는 단언은 구획을 펼친 뒤로 옮겨야 한다. 그 답이 나오기 전까지 이 에픽 task 는 fortune-calendar TC 의 Key 와 동작 단언을 바꾸지 않는다.
+- fortune-calendar·seo-geo-aeo 인수 테스트 가운데 결과 페이지 안 위치나 접힘 밖 노출을 단언하는 것(Q-result-expectation-gap-33 답대로 [log:34], ADR-0016 「기존 인수 시험 맞추기」): 이 에픽 task 가 새 배치(본문 순서, 접힘, 빈 구획 빼기)에 맞춰 그 단언 줄만 고친다. 그 TC 가 보는 AC 의 뜻(무엇이 페이지에 있는가, 무엇이 응답에 없는가)과 TC-ID 앞머리·시험 이름은 바꾸지 않는다. fortune-calendar 의 올해 영역·올해 상세 자리·지난해 목록·그룹 자리·남은 판 자리는 ADR-0016 2절이 접힌 구획 안에 두기로 했다(ADR-0016 N절 상류 확인 요청). HTML 에 담겼는지 보는 단언은 그대로 서고 "보인다" 를 보는 단언은 그 구획을 펼친 뒤로 옮긴다. 고치면 AC 의 뜻이 바뀌는 단언은 고치지 않고 TASK-0a 가 그 에픽의 CR 거리로 올린다. 고친 시험 파일과 단언 목록은 TASK-0a 가 ADR-0016 N절에 적는다. 이 에픽의 S5 는 CIC-0002 리포트와 로컬 실행으로 판정하므로 그 시험들이 S4b 안에서 green 이어야 한다(ADR-0020 7절).
 - 기존 교차 비교 `details` 접힘 시험: 새 접힘 모양으로 바뀌어 이 에픽 task 가 고친다(ADR-0016 3절 Negative). 시험의 뜻(교차 비교는 처음에 접혀 있다)은 그대로 남긴다.
 - 기준 시각을 2026-09-06 으로 고정한 기존 결과 계산·문장 고르기 시험: 고르는 규칙을 바꾸지 않으므로 판정 기대값은 그대로다. 한국어 문장 글을 기대값으로 담은 시험은 다시 쓰기 task 가 새 글로 고치고 `en` 기대값은 그대로다.
 - 기존 결과 지우기 시험: 반응 지우기가 같은 batch 에 더해질 뿐 결과 행·소유 쿠키·`onResultDeleted` 기대값은 그대로다(ADR-0017 2절).
 - 운영 스크립트 시험(ADR-0003 `ratePercent` 등): 같은 계산을 다시 내보내면 기존 기대값 그대로다(ADR-0018 N절).
 - 약관 페이지 시험(UXDR-0004 「이전 판」 접힘, ADR-0014 판 고르기): 이용약관·환불 정책은 그대로다. 개인정보처리방침은 개정일과 지난 판이 하나 늘 수 있어 그 기대값만 이 에픽 task 가 고친다(ADR-0020 2절).
-- global-launch 약관 시험(영어가 꺼진 지금 운영 동작, `en` 약관 페이지 404): TC-result-expectation-gap-029 의 `isGlobalLaunchEnabled` 모듈 대체는 그 테스트 파일 안에서만 걸고 끝에서 되돌린다. 영어가 꺼진 문맥을 보는 기존 시험의 기대값은 그대로다(ADR-0020 7절 전제).
+- global-launch 약관 시험과 영어 화면 시험(영어가 꺼진 지금 운영 동작, `en` 약관 페이지 404, ADR-0021 의 영어 유료 판매 닫힘): 1절 「영어 문맥」 의 `enabledLocales()`·`isGlobalLaunchEnabled` 모듈 대체는 이 에픽 테스트 파일 안에서만 걸고 끝에서 되돌린다. 영어가 꺼진 문맥을 보는 기존 시험의 기대값은 그대로다(ADR-0020 7절 전제).
 - 이관 시험: 이 에픽 이관은 표 하나와 색인 하나만 더한다. 그 앞 번호까지의 칸·표 목록이 그대로여야 TC-result-expectation-gap-022 가 기대는 "이 에픽 전 저장소" 가 선다.
 
 ### N. Notes(원문)
@@ -371,6 +380,13 @@ verifies: NFR-result-expectation-gap-04, AC-result-expectation-gap-026; oracle: 
 10. 2026-11-02 S3 재진입 반복 1(QA 트랙). 입력 사본에 findings 가 없었다. `[S3]` 표지 질문 Q-result-expectation-gap-28 답(「영어 판이 열릴 때까지 이 항목 작업을 기다린다」, [log:29])을 옮겼다. TC-result-expectation-gap-029 는 `ko`·`en` 둘 다 통과 조건으로 두고(한국어 판만으로 통과시키지 않는다), 작성 시점을 global-launch 의 `GLOBAL.en` 판 코드가 epic root 에 든 뒤로 묶었으며(ADR-0020 2절 「작업 대기」), `en` 문맥은 `isGlobalLaunchEnabled` 모듈 대체로 만든다고 적었다. 5절에 global-launch 약관 시험 보존 줄을 더했다. 1절 문구 정본과 N절 4 에 남아 있던 임시 번호(9002·9003·9005)를 붙은 번호(UXDR-0016·0017, ADR-0017·0020)로 고쳤다. 이 답은 AC-result-expectation-gap-025 의 언어 판 범위를 바꾸지 않아 상류 결함이 아니고 다른 TC 의 기대값도 그대로다. 운영 배포 대기(D 가 영어 처리방침 열림 뒤)는 TC-result-expectation-gap-030~032 의 서명 시점을 늦출 뿐 판정 기준을 바꾸지 않는다.
 11. 2026-11-02 S3 재진입(Q-result-expectation-gap-29 답 뒤) 반복 1(QA 트랙). 입력 사본에 findings 가 없었다. `[S3]` 표지 질문 Q-result-expectation-gap-29 답(「기준 999원으로 내림」, [log:30])과 그에 맞춘 ADR-0018 의 `TEST_PAYMENT_MAX_AMOUNT.KRW` 999 를 옮겼다. 상세 리포트 실판매가가 1000원이라 옛 TC-result-expectation-gap-020 의 "실판매가는 1000 초과" 전제와 `isTestPayment` 경계(1000 → 참)는 실구매를 테스트 결제로 쳤다. 고친 것: TC-result-expectation-gap-020 전제를 "`TEST_PAYMENT_MAX_AMOUNT.KRW` 가 999 이고 실판매가는 그 기준값 초과" 확인으로 바꾸고 결제 확인 행의 기본 금액을 `LUCK_DEEP_AMOUNT` 로 적었다. 경계 시험 값을 999 → 참, 1000 → 거짓, `LUCK_DEEP_AMOUNT` → 거짓, USD 100 → 거짓으로 바꿨다. TC-result-expectation-gap-022 에 같은 금액과 기준값 확인을 적었다. 테스트 결제 픽스처 c05(`amount` 100)와 기대 수(10·2·20%)는 그대로다. 이 답은 REQ-result-expectation-gap-014·AC-result-expectation-gap-017·019 의 문장을 바꾸지 않아 상류 결함이 아니다. 다른 TC 는 바꾸지 않았다.
 12. 2026-11-02 S3 재실행 반복 1(QA 트랙). 입력 사본에 findings 가 없었다. `[S3]` 표지 질문은 Q-result-expectation-gap-28·29 둘뿐이고 답([log:29]·[log:30])은 N절 10·11 에서 이미 옮겼다. 그 뒤 새 답이나 새 질문은 없다. 이번 입력의 ADR-0016~0020 6절 시그니처(`resultPageElement`·`creatorCookieHeader`·`readRequestCookieHeader`, `createMemoryReactionStore` 의 `failNext`, `CONVERSION_READ_COLUMNS`·`TEST_PAYMENT_MAX_AMOUNT.KRW` 999, `dumpSelection`·`selection-base.json`, `privacyPageElement`)와 7절의 골든 TC 목록(008·024·026), UXDR-0016 2절 문구를 이 계획 1절·2절과 다시 대조했고 어긋난 곳이 없어 TC 기대값을 바꾸지 않았다. AC-result-expectation-gap-001~033 은 모두 TC 로, NFR-result-expectation-gap-04 는 TC-result-expectation-gap-035 로 덮인다. N절 3 의 엔지니어 확인 요청은 ADR 6절에 아직 들지 않아 그대로 남긴다.
+13. 2026-11-02 S3 재진입(Q-result-expectation-gap-30~33 답 뒤) 반복 1(QA 트랙). 입력 사본에 findings 가 없었다. 옮긴 것:
+   - Q-30(S2 표지, 재승인된 PRD 로 들어옴): TC-result-expectation-gap-002 를 새로 썼다. AC-result-expectation-gap-002 의 4문장·2문장 픽스처를 `withReading` 으로 사람이 경계를 적은 글로 만들고, 이달 운세(`monthFortune`)·번갈아 모으기·`short` 를 뺐다. `pickFortuneSummary(year)` 의 `{ lines, sentenceCount }`(ADR-0016 6절)를 본다. 문장 경계 기대값은 사람이 적은 목록이고 `splitFortuneSentences` 를 오라클로 쓰지 않는다(ADR-0016 2절). 소수점·줄바꿈·끝 부호 없음·줄임표·공백만 경계 사례를 더했다. 1절 문구의 운세 요약 제목을 `올해의 운세`·`Your year ahead` 로 고쳤다.
+   - Q-31: TC-result-expectation-gap-003 에 문장이 0개인 구획을 빼는 단언을 더했다.
+   - Q-32: TC-result-expectation-gap-002 에 `01.birth_time_notice` 의 자리(운세 요약 안, 요약 목록 밖)와 요약 줄로 세지 않음을, TC-result-expectation-gap-035 에 출생 시각 없음 변형의 덩어리 수가 그대로임을 더했다. 1절 문구에 birthTimeNotice 를 더했다.
+   - Q-33: 1절 「영어 문맥」 을 더해 `en` 렌더를 ADR-0021 `enabledLocales()` 모듈 대체로 연다(TC-result-expectation-gap-029 도 이것을 따른다). ADR-0021 로 영어 화면의 유료 판매가 닫혀 `en` 의 `01.paid_slot` 은 `data-empty="true"` 빈 요소다(ADR-0016 2절). 그래서 TC-result-expectation-gap-006·007 의 `en` 기대값을 빈 자리로, TC-result-expectation-gap-008 골든을 `ko` 세 상태로 줄였고(지금 main 의 `CheckoutOpenStepBlock` 판), TC-result-expectation-gap-035 의 `en` 덩어리 수를 창작자 3·다른 브라우저 2 로 적었다. 5절에 fortune-calendar·seo-geo-aeo 인수 시험을 이 에픽에서 고치는 범위를 적었다.
+   - 상류 결함: 없다. 다만 AC-result-expectation-gap-006 은 「유료 상품 안내와 결제 화면 진입이 펼침 조작 없이 보인다」 고 언어 판을 가리지 않는데, `en` 에서는 ADR-0021 때문에 진입이 없다. 이것은 ADR-0016 N절 상류 확인 요청(영어 화면의 유료 안내 자리)과 같은 것이고 그 답이 (a)·(c) 면 이 계획 그대로, (b) 면 AC 가 로캘별로 바뀌어 `[S2]` CR 이다. 이 계획은 제안 (a) 를 따랐다.
+   - TC 번호와 `verifies` 는 바꾸지 않았다. 다음 새 TC 는 036 부터다.
 
 ## N. Notes
 
@@ -378,3 +394,4 @@ verifies: NFR-result-expectation-gap-04, AC-result-expectation-gap-026; oracle: 
 - 원문 N절 8 대로 이 계획은 골든 task(TASK-1)를 TASK-0b 뒤(TASK-0m 뒤)에 두어 TC-result-expectation-gap-024·026 이 작성 직후 red 다.
 - 2026-11-02 S4a 재계획: 재진입 판 TC-result-expectation-gap-029 는 TASK-0b 가 쓴 첫 판(영어 판이 404 라 red)을 TASK-10(QA)이 global-launch `GLOBAL.en` 판 코드가 epic root 에 든 뒤 다시 쓴다. TASK-10 은 TC-029 를 지금처럼 `it` 하나로 두어 진입 웨이브에서 얼린 TC 별 테스트 수(1)를 바꾸지 않는다. TASK-7 은 TASK-10 뒤에 그 TC 로 검증한다.
 - 2026-11-02 S4a 재계획(Q-29 뒤): Q-29 뒤 판 TC-result-expectation-gap-020·022 는 TASK-0b 가 쓴 첫 판(실판매가 1000 초과 전제, `isTestPayment(1000)` 참)을 TASK-12(QA)가 다시 쓴다. 각 TC 를 지금처럼 `it` 하나로 두어 얼린 TC 별 테스트 수를 바꾸지 않는다. TASK-6 은 TASK-12 뒤에 두 TC 로 검증한다.
+- 2026-11-02 S4a 재계획(Q-30~33 뒤): TC-result-expectation-gap-001·002·003·006·007·008·009·028·035 는 TASK-15(QA)가 새 판 글과 1절 「영어 문맥」·「읽기 변형」 으로 다시 쓴다. 009·028 은 글이 그대로지만 `en` 렌더가 1절 「영어 문맥」 을 따라야 404 로 끝나지 않는다. 각 TC 를 지금처럼 `it` 하나로 두어 얼린 TC 별 테스트 수를 바꾸지 않는다. TC-029 는 TASK-10 판이 이미 `enabledLocales()`(ko·en)와 `isGlobalLaunchEnabled` 를 대체해 1절 「영어 문맥」 과 맞아 다시 쓰지 않는다. TASK-15 는 새 심볼(`splitFortuneSentences`·`pickFortuneSummary(year)`·`birthTimeKnown`·`birthTimeNotice`)을 두는 TASK-14 뒤에 둔다. 그래야 새 TC 가 import 오류가 아니라 assertion 으로 red 다. 다른 에픽 인수 시험(5절)은 TASK-5 의 배치가 들어온 뒤 TASK-16(QA)이 고친다.

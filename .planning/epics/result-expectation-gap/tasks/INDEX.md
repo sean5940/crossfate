@@ -19,7 +19,7 @@ superseded-by: null
 
 ## 1. 개요
 
-개인 무료 결과 페이지의 첫머리를 그 결과의 올해·이달 운세 요약 3줄로 바꾸고 바로 뒤에 유료 안내 자리, 그 아래 유형 이름·그림을 두며 나머지 구획은 한 가지 모양으로 접는다(ADR-0016, UXDR-0015). 결과를 만든 브라우저에서만 성격 설명 특징 문장 3~4개에 맞다·아니다를 고르게 하고 항목마다 마지막 선택만 서버에 남기며, 결과를 지우면 반응도 지운다(ADR-0017, UXDR-0016). 운영자는 저장소 기록만으로 반응 집계와 무료 결과 대비 luck-deep 결제 비율을 센다(ADR-0018). 한국어 결과 문장 글만 다시 쓰고 판정·고른 자리·영어 글은 골든으로 지킨다(ADR-0019). 처리방침에 반응 기록 항목을 더해 한 배포로 내고 그 배포 시각 D 로 앞뒤 기간을 견준다(ADR-0020, UXDR-0017).
+개인 무료 결과 페이지의 첫머리를 그 결과의 올해 운세 글을 문장으로 나눈 앞쪽 1~3줄 요약(출생 시각이 없으면 같은 칸 안 정확도 안내 한 줄)으로 바꾸고 바로 뒤에 유료 안내 자리, 그 아래 유형 이름·그림을 두며 나머지 구획은 한 가지 모양으로 접는다(ADR-0016, UXDR-0015). 결과를 만든 브라우저에서만 성격 설명 특징 문장 3~4개에 맞다·아니다를 고르게 하고 항목마다 마지막 선택만 서버에 남기며, 결과를 지우면 반응도 지운다(ADR-0017, UXDR-0016). 운영자는 저장소 기록만으로 반응 집계와 무료 결과 대비 luck-deep 결제 비율을 센다(ADR-0018). 한국어 결과 문장 글만 다시 쓰고 판정·고른 자리·영어 글은 골든으로 지킨다(ADR-0019). 처리방침에 반응 기록 항목을 더해 한 배포로 내고 그 배포 시각 D 로 앞뒤 기간을 견준다(ADR-0020, UXDR-0017).
 
 - brief: [brief.md](../brief.md)
 - 설계 사본(S4b 워커용): [context/TASK-0a.md](../context/TASK-0a.md)(ADR-0016~0020 2·6절 원문, N절 확인 항목, ADR-0020 7절, S4a 가 Source 에서 본 것), [context/TASK-0b.md](../context/TASK-0b.md)(테스트 계획 원문, TC 와 task 짝)
@@ -44,7 +44,7 @@ python3 ~/.ai-config/scripts/task_index_sync.py verify result-expectation-gap   
 | [TASK-2](./TASK-2.md) | 반응 저장소 세 구현과 창작자 판정, `POST /api/result-reactions` 를 짓고 결과를 지우는 모든 길이 그 결과의 반응을 같은 묶음에서 지우게 한다 | done | TASK-0m, TASK-1 | 5 |
 | [TASK-3](./TASK-3.md) | 접힌 구획 목록과 불러오는 중 표시를 클라이언트 컴포넌트로 짓고 결과 화면 새 문구를 문구 파일에 둔다 | done | TASK-0m, TASK-1 | 4 |
 | [TASK-4](./TASK-4.md) | 반응 항목 묶음을 응답 뒤에만 바뀌는 눌림 버튼 두 개로 짓고 진행 중·오류·오프라인 상태와 문구를 둔다 | done | TASK-0m, TASK-1, TASK-2 | 5 |
-| [TASK-5](./TASK-5.md) | 결과 페이지를 운세 요약 → 유료 안내 자리 → 유형 이름·그림 → (창작자만) 반응 항목 → 접힌 구획 순서로 조립하고 다른 브라우저 응답에서 반응 묶음을 뺀다 | blocked | TASK-0m, TASK-1, TASK-2, TASK-3, TASK-4 | 6 |
+| [TASK-5](./TASK-5.md) | 결과 페이지를 운세 요약 → 유료 안내 자리 → 유형 이름·그림 → (창작자만) 반응 항목 → 접힌 구획 순서로 조립하고 다른 브라우저 응답에서 반응 묶음을 뺀다 | blocked | TASK-0m, TASK-1, TASK-2, TASK-3, TASK-4, TASK-14, TASK-15 | 6 |
 | [TASK-6](./TASK-6.md) | 운영자 스크립트 `reaction-tally`·`conversion-rate` 와 그 순수 계산을 짓고 전환 대조가 이 에픽 전부터 있던 칸만 읽게 한다 | blocked | TASK-0m, TASK-2, TASK-12 | 4 |
 | [TASK-7](./TASK-7.md) | 개인정보처리방침 지금 판 본문에 결과 반응 기록 항목을 별도 문구 파일에서 끼워 그리고 개정일과 지난 판을 처리한다 | blocked | TASK-0m, TASK-10 | 4 |
 | [TASK-8](./TASK-8.md) | 무료 개인 결과 한국어 문장 사전의 글만 짧고 구체적으로 다시 쓰고 문체 규칙 표와 위반 0 단위 시험을 같은 PR 에 둔다 | done | TASK-0m, TASK-1 | 5 |
@@ -53,6 +53,9 @@ python3 ~/.ai-config/scripts/task_index_sync.py verify result-expectation-gap   
 | [TASK-11](./TASK-11.md) | 배포 체크리스트에 「영어 개인정보처리방침 열림」 항목을 더하고 epic root 의 main 머지와 D 를 그 항목에 묶는다 | done | TASK-0m, TASK-9 | 4 |
 | [TASK-12](./TASK-12.md) | TC-result-expectation-gap-020·022 를 테스트 결제 기준값 999 판 글로 다시 쓴다 | done | TASK-0m | 4 |
 | [TASK-13](./TASK-13.md) | 배포 체크리스트의 테스트 결제 기준값을 999 로 고쳐 실판매가 1000원 구매를 실구매로 읽게 한다 | done | TASK-0m, TASK-11 | 4 |
+| [TASK-14](./TASK-14.md) | 운세 요약을 올해 운세 글 문장 나누기로 바꾸고 결과 읽기·결과 문구·조립 모델의 꼴을 ADR-0016 새 판에 맞추며 올해 운세 글 문장 수와 기존 정확도 안내를 센다 | todo | TASK-0m, TASK-1, TASK-3, TASK-8 | 5 |
+| [TASK-15](./TASK-15.md) | 결과 페이지 인수 시험을 Q-30~33 뒤 판 글로 다시 쓰고 영어 문맥·읽기 변형 도우미를 두며 유료 안내 자리 골든을 지금 main 판 `ko` 세 상태로 다시 뽑는다 | todo | TASK-0m, TASK-14 | 4 |
+| [TASK-16](./TASK-16.md) | 결과 페이지 새 배치로 깨진 다른 에픽 인수 시험의 위치·접힘 밖 노출 단언만 새 배치에 맞추고 고친 단언 목록을 남긴다 | todo | TASK-5 | 4 |
 
 ## 3. 실행 순서
 
@@ -71,14 +74,19 @@ TASK-1 (결과 읽기·고르기·선택 골든)  ‖  TASK-9 (체크리스트) 
   ↓
 TASK-2 (반응 저장소·API·결과 지우기)  ‖  TASK-3 (접힘·불러오는 중, TASK-1 뒤)  ‖  TASK-8 (한국어 다시 쓰기, TASK-1 뒤)  ‖  TASK-11 (체크리스트 영어 열림 항목, TASK-9 뒤)  ‖  TASK-7 (처리방침, TASK-10 뒤)
   ↓
-TASK-4 (반응 항목 화면)  ‖  TASK-6 (운영 스크립트, TASK-2·12 뒤)  ‖  TASK-13 (체크리스트 기준값 999, TASK-11 뒤)
+TASK-4 (반응 항목 화면)  ‖  TASK-6 (운영 스크립트, TASK-2·12 뒤)  ‖  TASK-13 (체크리스트 기준값 999, TASK-11 뒤)  ‖  TASK-14 (운세 요약 문장 나누기·새 꼴, TASK-1·3·8 뒤)
   ↓
-TASK-5 (결과 페이지 조립, TASK-1·2·3·4 뒤)
+TASK-15 (결과 페이지 인수 TC 다시 쓰기·영어 문맥·ko 골든, QA, TASK-14 뒤)
+  ↓
+TASK-5 (결과 페이지 조립, TASK-1·2·3·4·14·15 뒤)
+  ↓
+TASK-16 (다른 에픽 인수 시험의 위치·접힘 단언 맞추기, QA, TASK-5 뒤)
   ↓
 [S5 뒤 epic root 의 main 머지와 운영 배포 D: 체크리스트 「영어 개인정보처리방침 열림」 확인됨 뒤, 사람]
 ```
 
-- 크리티컬 패스: TASK-0a → TASK-0d → TASK-0b → TASK-0m → TASK-1 → TASK-2 → TASK-4 → TASK-5. 바깥 대기가 길면 global-launch 머지 → TASK-10 → TASK-7 이 더 길다.
+- 크리티컬 패스: TASK-0a → TASK-0d → TASK-0b → TASK-0m → TASK-1 → TASK-2 → TASK-4 → TASK-5. 2026-11-02 Q-30~33 재계획 뒤 남은 길은 TASK-14 → TASK-15 → TASK-5 → TASK-16 이다. 바깥 대기가 길면 global-launch 머지 → TASK-10 → TASK-7 이 더 길다.
+- TASK-14·15·16 을 둔 까닭(Q-30~33 재계획): TASK-5 가 멈춘 넷(이달 운세 없음, `en` 404, 옛 결제 폼 골든, 빈 구획 충돌)이 S3 재진입으로 풀렸지만 새 심볼(엔지니어)과 TC 글(QA)이 바뀌었다. TASK-14 가 새 심볼을 먼저 두어 TASK-15 가 다시 쓴 TC 가 import 오류가 아니라 assertion 으로 red 다. TASK-16 은 TASK-5 의 배치가 들어와야 무엇이 깨지는지 보이고 그 쓰기 범위가 QA 소유라 따로 둔다. 셋 다 진입 웨이브가 아니라 TASK-0m 에 들지 않는다.
 - TASK-10 을 TASK-7 과 나눈 까닭: 재진입 판 테스트 계획이 TC-029 를 global-launch `GLOBAL.en` 뒤에 다시 쓰라고 했고(작성 시점) TC 작성은 QA 소유 경로(`integration_test/acceptance/**`)다. 처리방침 항목은 엔지니어 소유라 TASK-7 이 TASK-10 뒤에 그 TC 로 검증한다. TASK-10 은 진입 웨이브가 아니라 TASK-0m 에 들지 않는다(TASK-0m 은 done 이다).
 - TASK-11 을 둔 까닭: 재진입 판 ADR-0020 6절이 체크리스트 항목을 열로 늘렸고(「영어 개인정보처리방침 열림」) TASK-9 는 done 이다. 같은 파일이라 TASK-9 뒤에 둔다.
 - TASK-12 를 TASK-6 과 나눈 까닭: Q-result-expectation-gap-29 뒤 판 테스트 계획이 TC-020·022 의 기준값 전제와 경계 값을 바꿨고 TC 작성은 QA 소유 경로다. TASK-6 은 TASK-12 뒤에 그 TC 로 검증한다. TASK-12 는 진입 웨이브가 아니라 TASK-0m 에 들지 않는다.
@@ -95,29 +103,29 @@ TASK-5 (결과 페이지 조립, TASK-1·2·3·4 뒤)
 
 | 대상 | task V |
 |---|---|
-| REQ-result-expectation-gap-001·002·003·006·007·024, NFR-result-expectation-gap-04, UX-result-expectation-gap-01 | TASK-5 |
+| REQ-result-expectation-gap-001·002·003·006·007·024, NFR-result-expectation-gap-04, UX-result-expectation-gap-01 | TASK-5(REQ-002 의 문장 나누기·요약 줄 고르기는 TASK-14 도) |
 | REQ-result-expectation-gap-004·005·016, UX-result-expectation-gap-02 | TASK-3(UX-02 는 TASK-5 도) |
 | REQ-result-expectation-gap-008·023 | TASK-2(서버), TASK-4(화면) |
 | REQ-result-expectation-gap-009·017·019 | TASK-1, TASK-8(017·019 유지) |
 | REQ-result-expectation-gap-010·011, UX-result-expectation-gap-03 | TASK-4 |
 | REQ-result-expectation-gap-012·020 | TASK-2 |
 | REQ-result-expectation-gap-013·014·015 | TASK-6(TC-020·022 작성은 TASK-12) |
-| REQ-result-expectation-gap-018 | TASK-8 |
+| REQ-result-expectation-gap-018 | TASK-8, TASK-14(올해 운세 글 1문장 이상) |
 | REQ-result-expectation-gap-021, UX-result-expectation-gap-04 | TASK-7(화면), TASK-11(영어 판이 열린 뒤에만 내는 운영 조건) |
 | REQ-result-expectation-gap-022 | TASK-4(화면 상태), TASK-5(페이지가 저장 값을 넘김) |
 | NFR-result-expectation-gap-01·02·03 | TASK-9, TASK-11(NFR-03 의 D 조건), TASK-13(NFR-03 의 P·전환 대조 기준값) |
-| AC-result-expectation-gap-001·002·003·006·007·008·026·030·033 | TASK-5(TC-001·002·003·006·007·008·009·028·033·035) |
+| AC-result-expectation-gap-001·002·003·006·007·008·026·030·033 | TASK-5(TC-001·002·003·006·007·008·009·028·033·035, Q-30~33 뒤 판 글은 TASK-15 가 다시 씀) |
 | AC-result-expectation-gap-004·005·020 | TASK-3(TC-004·005·023) |
 | AC-result-expectation-gap-009·010·012·013·014·032 | TASK-4(TC-010·011·014·015·016·017), TASK-2(TC-012) |
 | AC-result-expectation-gap-011·015·024 | TASK-2(TC-013·018·027) |
 | AC-result-expectation-gap-016~019 | TASK-6(TC-019~022), TASK-12(TC-020·022 다시 쓰기) |
-| AC-result-expectation-gap-021·023 | TASK-1(TC-024·026), TASK-8(TC-024·026 유지), TASK-5(TC-001·003 의 en 배치) |
-| AC-result-expectation-gap-022 | TASK-8(TC-025) |
+| AC-result-expectation-gap-021·023 | TASK-1(TC-024·026), TASK-8·TASK-14(TC-024·026 유지), TASK-5(TC-001·003 의 en 배치) |
+| AC-result-expectation-gap-022 | TASK-8(TC-025), TASK-14(TC-025 유지) |
 | AC-result-expectation-gap-025 | TASK-7(TC-029, 작성은 TASK-10) |
 | AC-result-expectation-gap-027·028·029 | TASK-9(TC-030·031·032), TASK-11(TC-032), TASK-13(TC-032) |
 | AC-result-expectation-gap-031 | TASK-5(TC-034) |
 
-테스트 계획의 TC 35개(001~035)는 모두 어느 task 의 V 에 있다. 자동 TC 32개는 TASK-0b 가 쓰고(`authors`, TC-029 는 재진입 판 글로 TASK-10 이, TC-020·022 는 Q-29 뒤 판 글로 TASK-12 가 다시 쓴다), device_manual TC 셋(030·031·032)은 TASK-9 의 V 가 서명 근거 자리를 맡는다. `baseline: green` 을 단 TC 는 없다. PRD 의 must AC 는 모두 위 표의 task V 에 있다. 범위 밖(PRD 5절) 항목을 구현하는 task 는 없다.
+테스트 계획의 TC 35개(001~035)는 모두 어느 task 의 V 에 있다. 자동 TC 32개는 TASK-0b 가 쓰고(`authors`, TC-029 는 재진입 판 글로 TASK-10 이, TC-020·022 는 Q-29 뒤 판 글로 TASK-12 가, TC-001·002·003·006·007·008·009·028·035 는 Q-30~33 뒤 판 글로 TASK-15 가 다시 쓴다), device_manual TC 셋(030·031·032)은 TASK-9 의 V 가 서명 근거 자리를 맡는다. `baseline: green` 을 단 TC 는 없다. PRD 의 must AC 는 모두 위 표의 task V 에 있다. 범위 밖(PRD 5절) 항목을 구현하는 task 는 없다.
 
 ## N. Notes
 
@@ -154,4 +162,12 @@ TASK-5 (결과 페이지 조립, TASK-1·2·3·4 뒤)
   - INDEX 표 상태를 task 파일에 맞췄다(TASK-3·10·12·13 done, TASK-5 blocked). task 파일 상태는 고치지 않았다.
   - TASK-7 재개 조건(TASK-10 done, epic root 에 `apps/web/i18n/legal/GLOBAL.en.json` 있음)이 채워졌다. todo 로 되돌리는 것은 L0 몫이다.
   - TASK-5 는 2026-11-02 `needs_human` 으로 멈췄다. 워커가 든 넷은 계획으로 풀 수 없는 상류·사람 판단이라 task 를 나누거나 V 를 고치지 않았다. (1) 이달 운세 문장 없음 → 위 상류 확인 요청 1(TC-002 의 줄 수 3, PRD REQ-002 CR 또는 ADR-0016 `yearFortune` 정의). (2) 인수 시험 하네스의 `en` 결과 페이지가 404 → TC-001·003·006·007·035 가 `en` 렌더를 요구한다. global-launch `GLOBAL.en` 코드가 epic root 에 들어온 지금도 결과 페이지 `en` 이 열리는지는 TASK-5 워커가 다시 본다. 막히면 QA 가 테스트 계획에 `en` 문맥 주는 방식(TC-029 의 `isGlobalLaunchEnabled` 모듈 대체와 같은 꼴)을 적는 S3 수정이 필요하다. (3) TC-008 골든이 옛 결제 폼 마크업으로 뽑혔다는 지적 → 골든 파일은 TASK-0b(QA) 소유라 QA·사람이 골든 재추출 여부를 정한다. (4) TC-003(`section_toggle` 목록 = `assembleResultBody` 의 `sections`)과 ADR-0016 「본문이 빈 구획은 목록에 두지 않는다」 의 충돌 → 워커 PR 본문의 구체 예를 보고 QA(테스트 계획)나 엔지니어(ADR-0016)가 S3 에서 고친다. 이 넷의 답이 오면 TASK-5 를 그 답대로 다시 연다.
+- 2026-11-02 S4a 재진입(Q-result-expectation-gap-30~33 답 뒤) 반복 1(입력 매니페스트 created 2026-11-02T14:20:39+0900). 입력 사본에 `findings/` 가 없어 고칠 지문이 없었다. 상류가 S3 재진입(PRD 재승인 포함)으로 바뀌었다: ADR-0016(운세 요약은 올해 운세 글을 `splitFortuneSentences` 로 나눈 앞쪽 1~3줄, `pickFortuneSummary(year)` 의 `{ lines, sentenceCount }`, `monthFortune` 빼고 `birthTimeKnown`, `birth_time_notice`, `en` 의 빈 `paid_slot`(ADR-0021), 빈 구획 빼기, 기존 인수 시험 맞추기, 새 문구), ADR-0019(올해 운세 글 1문장 이상, `listYearFortuneTexts`), ADR-0020(0문장 로그, `privacyPageElement` 의 영어 켜기 방식), 테스트 계획(1절 「읽기 변형」·「영어 문맥」, TC-001·002·003·006·007·008·035, 5절, N절 13). ADR-0017·0018 은 N절 기록만 바뀌었다. 바꾼 것:
+  - TASK-14(엔지니어)를 더했다. 새 심볼과 문구, 결과 읽기 꼴, 조립 모델 꼴, 불러오는 중 자리표시, `listYearFortuneTexts` 와 1문장 이상 단위 시험, ADR N절이 TASK-0a 에 새로 맡긴 확인(올해 운세 글 문장 수, 출생 시각 칸, 지금 정확도 안내 문구)을 맡는다. 선택 스냅숏의 `month_fortune` 빈 구획은 골든 비교 때문에 남긴다.
+  - TASK-15(QA, `authors` TC-001·002·003·006·007·008·009·028·035)를 더했다. 009·028 은 글이 그대로지만 `en` 렌더가 새 영어 문맥을 따라야 한다. TC-029 는 TASK-10 판이 이미 `enabledLocales()`(ko·en)와 `isGlobalLaunchEnabled` 를 대체해 다시 쓰지 않는다. 유료 안내 자리 골든은 `en` 셋을 지우고 `ko` 셋을 merge-base 판으로 다시 뽑는다.
+  - TASK-16(QA)을 더했다. TASK-5 배치로 깨지는 open-to-unlock·fortune-calendar·seo-geo-aeo·global-launch 인수 시험의 위치·접힘 밖 노출 단언만 고친다(Q-33). 엔지니어 쓰기 범위 밖이라 TASK-5 에서 떼었다.
+  - TASK-5 의 deps 와 3절 선행 task 에 TASK-14·15 를 더하고 N절에 재계획 소절을 덧붙였다(운세 요약 1~3줄과 출생 시각 없음 안내, `en` 의 빈 `paid_slot`, 빈 구획 빼기, epic root 에 이미 있는 fortune-calendar 자리를 접힌 구획 안에, V4 의 다른 에픽 시험은 목록만 적고 TASK-16 이 고침). 상태는 blocked 그대로이고 재개 조건은 TASK-14·15 done 이다.
+  - `context/TASK-0a.md` 1절 sha·2.1·2.4·2.5·3절과 `context/TASK-0b.md` 머리·1절 표·2절 사본(1절 두 줄과 문구, TC-001·002·003·006·007·008·035, 5절, 원문 N절 13)을 새 판으로 고쳤다.
+  - 상류 확인 요청 1(이달 운세)은 Q-30 답으로 닫혔다. 요청 4(fortune-calendar 자리)는 fortune-calendar 가 epic root 에 들어와 지금 해당한다. ADR-0016 N절 제안 (a)(접힌 구획 안)대로 TASK-5 가 짓고 답이 다르면 TASK-5·16 을 다시 연다. ADR-0016 N절에 새로 생긴 요청(영어 화면의 유료 안내 자리, 제안 (a) 빈 `paid_slot`)도 같은 꼴이다. 답이 (b) 면 `[S2]` CR 이라 TASK-15·5 를 다시 연다.
+  - 이 세션은 task 파일 상태를 고치지 않았다. INDEX 표의 상태는 task 파일 그대로다.
 - 운영 위험(task 없음): 결과 페이지가 공유 캐시에 실리면 창작자 응답이 다른 브라우저에 나간다(ADR-0016 3절). TASK-5 가 요청 쿠키를 읽어 동적 렌더로 두고 TASK-9 체크리스트의 배포 뒤 확인이 운영 `Cache-Control` 을 본다.
