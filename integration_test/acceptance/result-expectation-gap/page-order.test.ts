@@ -237,18 +237,16 @@ describe("접힘 처음 상태", () => {
       close();
     }
 
-    // 문장이 0개인 문장 구획 하나를 빈 목록으로 바꾼 변형은 그 구획만 빠진다.
-    // READINGS 24건이 모두 성별이 있어 성별 없는 입력이 없으므로, 대운(luck_flow) 구획 문장을 비운 변형으로 대신한다.
-    // 첫 반복은 첫 비성격 문장 구획, 둘째 반복이 대운 구획이다.
+    // 문장이 0개인 문장 구획 하나를 빈 목록으로 바꾼 변형은 그 구획만 빠진다(Q-result-expectation-gap-31·35).
+    // R_MAIN 은 성별 없는 입력이라 대운(luck_flow) 구획이 처음부터 비어 있을 수 있다. 그래서 고정 id 대신
+    // 문장이 1개 이상인 비성격 문장 구획 앞쪽 둘을 차례로 비운다.
     const baseReading = await buildResultReading(fixtureInput.input, "ko", SELECTION_REFERENCE_TIME);
-    const firstEmptied = found(
-      baseReading.sections.find((section) => section.kind === "sentences" && section.id !== PERSONALITY_SECTION_ID),
-      "R_EMPTY_SECTION",
+    const emptiable = baseReading.sections.filter(
+      (section) => section.kind === "sentences" && section.id !== PERSONALITY_SECTION_ID && section.sentences.length >= 1,
     );
-    const luckSection = baseReading.sections.find((section) => section.id === "luck_flow");
-    expect(luckSection?.kind === "sentences" && luckSection.sentences.length >= 1, "luck_flow 문장 구획이 읽기에 있고 문장이 1개 이상").toBe(true);
+    expect(emptiable.length, "문장이 있는 비성격 문장 구획이 둘 이상").toBeGreaterThanOrEqual(2);
     const baseModel = assembleResultBody({ reading: baseReading, isCreator: true, saved: {}, messages: getResultLayoutMessages("ko"), paidSlotShown: true });
-    for (const emptiedId of [firstEmptied.id, "luck_flow"]) {
+    for (const emptiedId of emptiable.slice(0, 2).map((section) => section.id)) {
       const emptiedTitle = found(
         baseModel.sections.find((section) => section.id === emptiedId),
         `${emptiedId} 제목`,
