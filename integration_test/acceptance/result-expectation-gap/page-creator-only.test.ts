@@ -6,7 +6,7 @@
  * 다른 브라우저 문맥은 (가) 쿠키 없음 (나) 다른 결과의 소유 쿠키 (다) 서명을 한 글자 바꾼 쿠키 셋을 모두 돈다.
  */
 
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 
 import type { Locale as AppLocale } from "@crossfate/narrate";
 
@@ -30,10 +30,10 @@ import { countByKeyPrefix, findAllByKey, parseHtml } from "./support/html-readin
 import { createReadingSource, useReadingSource } from "./support/reading-fixture";
 import { purchaseStoreFor, spyListReactions, useReactionStore, useStore } from "./support/store-swap";
 
-vi.hoisted(() => {
-  process.env.NEXT_PUBLIC_PREVIEW_LOCALES = "en";
-});
 vi.setConfig({ testTimeout: 60_000 });
+vi.mock("@/i18n/config", async (importOriginal) =>
+  (await import("./support/english-context")).englishConfigModule(await importOriginal<typeof import("@/i18n/config")>()),
+);
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
 vi.mock("@/server/result-view/result-reading-source", async () => (await import("./support/reading-fixture")).readingSourceModule);
 vi.mock("@/server/result-view/request-cookie", async () => (await import("./support/browser-context")).requestCookieModule);
@@ -53,6 +53,10 @@ vi.mock("@/lib/db", async (importOriginal) => ({
 }));
 
 afterEach(resetRenderContext);
+afterAll(() => {
+  vi.doUnmock("@/i18n/config");
+  vi.resetModules();
+});
 
 const LOCALES: readonly AppLocale[] = ["ko", "en"];
 const REACTED_AT = new Date("2026-11-03T10:00:00+09:00");

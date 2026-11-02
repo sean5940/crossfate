@@ -9,10 +9,11 @@
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 
 import type { Locale as AppLocale } from "@crossfate/narrate";
 
+import { isPaidSaleOpen } from "@/server/paid-sale/paid-sale-gate";
 import { createMemoryReactionStore } from "@/server/reactions/memory-reaction-store";
 
 import { describeError, found, settle } from "../open-to-unlock/support/assert-helpers";
@@ -32,10 +33,10 @@ import { createReadingSource, useReadingSource } from "./support/reading-fixture
 import { FORBIDDEN_SENTENCES, leakedFragments, purchaseStoreFor, useReactionStore, useStore } from "./support/store-swap";
 import type { PurchaseState } from "./support/store-swap";
 
-vi.hoisted(() => {
-  process.env.NEXT_PUBLIC_PREVIEW_LOCALES = "en";
-});
 vi.setConfig({ testTimeout: 60_000 });
+vi.mock("@/i18n/config", async (importOriginal) =>
+  (await import("./support/english-context")).englishConfigModule(await importOriginal<typeof import("@/i18n/config")>()),
+);
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
 vi.mock("@/server/result-view/result-reading-source", async () => (await import("./support/reading-fixture")).readingSourceModule);
 vi.mock("@/server/result-view/request-cookie", async () => (await import("./support/browser-context")).requestCookieModule);
@@ -55,6 +56,10 @@ vi.mock("@/lib/db", async (importOriginal) => ({
 }));
 
 afterEach(resetRenderContext);
+afterAll(() => {
+  vi.doUnmock("@/i18n/config");
+  vi.resetModules();
+});
 
 const LOCALES: readonly AppLocale[] = ["ko", "en"];
 
@@ -84,10 +89,10 @@ async function renderHtml(locale: AppLocale, resultId: string, state: PurchaseSt
   return rendered.ok ? rendered.value : "";
 }
 
-/** 사지 않음 골든의 본문이다. 머리 주석과 끝 줄바꿈을 뗀다. 파일이 없으면 assertion 실패다. */
-function unpurchasedGolden(locale: AppLocale): string {
-  const path = fileURLToPath(new URL(`../../../test/acceptance/result-expectation-gap/__golden__/paid-slot.unpurchased.${locale}.html`, import.meta.url));
-  expect(existsSync(path), `골든 파일 unpurchased ${locale}`).toBe(true);
+/** 사지 않음 골든의 본문이다. 머리 주석과 끝 줄바꿈을 뗀다. 파일이 없으면 assertion 실패다. 골든은 한국어 판뿐이다. */
+function unpurchasedGolden(): string {
+  const path = fileURLToPath(new URL("../../../test/acceptance/result-expectation-gap/__golden__/paid-slot.unpurchased.ko.html", import.meta.url));
+  expect(existsSync(path), "골든 파일 unpurchased ko").toBe(true);
   return existsSync(path) ? readFileSync(path, "utf8").replace(/^<!--[\s\S]*?-->\n/, "").replace(/\n$/, "") : "";
 }
 
@@ -109,14 +114,24 @@ function entryTargets(entry: Element, resultId: string): string[] {
   return [`href=${swap(entry.getAttribute("href"))}`];
 }
 
+/** 영어 화면의 빈 유료 안내 자리다. data-empty 이고 자식 요소와 공백 밖 글이 없으며 페이지에 열기 Key 가 없다. */
+function expectEmptySlot(slot: Element, document: Document, label: string): void {
+  expect(slot.getAttribute("data-empty"), `${label} 유료 안내 자리 data-empty`).toBe("true");
+  expect(slot.children.length, `${label} 유료 안내 자리 자식 요소 수`).toBe(0);
+  expect(squash(slot.textContent), `${label} 유료 안내 자리 안 글`).toBe("");
+  expect(document.querySelectorAll('[data-ux-key^="ux.open_to_unlock.01."]').length, `${label} 페이지의 ux.open_to_unlock.01.* 요소 수`).toBe(0);
+}
+
 describe("유료 안내 자리 위치", () => {
   it("TC-result-expectation-gap-006 사지 않은 결과에서 운세 요약 바로 뒤 접힘 밖에 유료 안내와 결제 화면 진입이 있다", async () => {
     await headChecks();
     const { R_MAIN } = await loadRepresentatives();
     const resultId = found(R_MAIN, "R_MAIN");
 
+    expect(isPaidSaleOpen("en"), "영어 유료 판매 열림").toBe(false);
+
     for (const locale of LOCALES) {
-      const golden = parseHtml(unpurchasedGolden(locale));
+      const golden = parseHtml(unpurchasedGolden());
       for (const { label, context } of contextsFor(resultId)) {
         const html = await renderHtml(locale, resultId, "none", context);
         const { document, close } = parseHtml(html);
@@ -130,6 +145,13 @@ describe("유료 안내 자리 위치", () => {
         expect(slot.closest(`[data-ux-key="${uxKey("02.section_list")}"]`), `${locale} ${label} 접힘 구획 목록 안`).toBeNull();
         expect(slot.closest(`[data-ux-key="${uxKey("02.section_body")}"]`), `${locale} ${label} 접힘 본문 안`).toBeNull();
         expect(isHidden(slot), `${locale} ${label} 유료 안내 자리 숨김`).toBe(false);
+
+        if (locale === "en") {
+          expectEmptySlot(slot, document, `${locale} ${label}`);
+          expect(findAllByKey(document, uxKey("01.paid_checkout_entry")).length, `${locale} ${label} 페이지의 결제 진입 요소 수`).toBe(0);
+          close();
+          continue;
+        }
 
         const entries = findAllByKey(slot, uxKey("01.paid_checkout_entry"));
         expect(entries.length, `${locale} ${label} 의 결제 진입 요소 수`).toBe(1);
@@ -181,6 +203,17 @@ describe("열기 전 본문 누출", () => {
         const lockedHtml = await renderHtml(locale, mainId, "before-open", context);
         const locked = parseHtml(lockedHtml);
         const lockedSlot = slotOf(locked.document, `${label} 열기 전`);
+        if (locale === "en") {
+          expectEmptySlot(lockedSlot, locked.document, `${label} 열기 전`);
+          expect(leakedFragments(lockedHtml), `${label} 열기 전 HTML 의 금지 문장`).toEqual([]);
+          locked.close();
+          const openedEn = await renderHtml(locale, secondId, "opened", contextsFor(secondId)[contextLabel === "창작자" ? 0 : 1]?.context as BrowserContext);
+          const openedEnDoc = parseHtml(openedEn);
+          expectEmptySlot(slotOf(openedEnDoc.document, `${label} 연 구매`), openedEnDoc.document, `${label} 연 구매`);
+          expect(leakedFragments(openedEn), `${label} 연 구매 HTML 의 금지 문장`).toEqual([]);
+          openedEnDoc.close();
+          continue;
+        }
         for (const key of ["ux.open_to_unlock.01.toc", "ux.open_to_unlock.01.pre_open_notice", "ux.open_to_unlock.01.open_button"]) {
           expect(findAllByKey(lockedSlot, key).length, `${label} 열기 전 ${key} 수`).toBeGreaterThanOrEqual(1);
         }
