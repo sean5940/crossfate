@@ -51,6 +51,7 @@ import { KeptDeepPanel } from "@/components/fortune-calendar/KeptDeepPanel";
 import { PastPeriodList } from "@/components/fortune-calendar/PastPeriodList";
 import { PeriodDeepArea } from "@/components/fortune-calendar/PeriodDeepArea";
 import { YearArea } from "@/components/fortune-calendar/YearArea";
+import { GROUP_AREA_MESSAGES_KO, KEPT_PANEL_MESSAGES_KO } from "@/components/fortune-calendar/group-messages";
 import { periodDeepMessagesKo, YEAR_AREA_MESSAGES_KO } from "@/components/fortune-calendar/messages";
 import { resultUxKey } from "@/components/result-layout/ux-key";
 import { localePath, type AppLocale } from "@/i18n/config";
@@ -72,6 +73,10 @@ import type { ResultYearView } from "@/server/fortune-calendar/result-year-view"
 import { getKeptDeepPanels } from "@/server/groups/kept-view";
 import { getResultGroupArea } from "@/server/groups/result-group-area";
 import { getReportView } from "@/server/open-step/report-view";
+import { getReactionStore, type ReactionValue } from "@/server/reactions/reaction-store";
+import { getCreatorCheck } from "@/server/result-view/creator-check";
+import { readRequestCookieHeader } from "@/server/result-view/request-cookie";
+import { getResultReadingSource } from "@/server/result-view/result-reading-source";
 
 type Params = {
   params: Promise<{ locale: string; id: string }>;
@@ -90,6 +95,19 @@ export default async function ResultPage({ params, searchParams }: Params) {
   const { id } = await params;
   const stored = await getReading(id);
   if (!stored) notFound();
+  const baseReading = await getResultReadingSource().reading(id, locale);
+  if (!baseReading) notFound();
+
+  // 요청 쿠키로 결과를 만든 브라우저인지 정한다. 반응 저장소는 창작자일 때만 읽는다.
+  const isCreator = await getCreatorCheck().isCreator(id, await readRequestCookieHeader());
+  let savedReactions: Readonly<Record<string, ReactionValue>> = {};
+  if (isCreator) {
+    try {
+      savedReactions = await getReactionStore().listReactions(id);
+    } catch (error) {
+      console.error("result-view: 저장된 반응을 읽지 못해 빈 값으로 그린다", id, error);
+    }
+  }
 
   // 기준 시각은 요청마다 한 번만 읽어 열람 기록과 올해 뷰가 같이 쓴다.
   // 열람 기록은 이번 주 단계가 열렸을 때 로캘과 상관없이 남기고 실패해도 던지지 않는다.
@@ -111,32 +129,46 @@ export default async function ResultPage({ params, searchParams }: Params) {
     yearView = await getResultYearView(id, now, { year: stringOf(query?.year), paid: stringOf(query?.paid) });
   }
 
+  // 올해 단계가 열렸으면 운세 요약의 글을 fortune-calendar 올해 글로 바꾼다. 조립 모델은 출처(source)를 쓰지 않아
+  // 첫 항목의 출처를 그대로 재사용해도 안전하다. 모델이 출처를 쓰게 되면 이 교체를 다시 봐야 한다.
+  const firstYearSentence = baseReading.yearFortune[0];
+  const reading =
+    yearView !== null && firstYearSentence
+      ? { ...baseReading, yearFortune: [{ text: yearView.fortune, source: firstYearSentence.source }] }
+      : baseReading;
+
   // 한국어이고 그룹 단계가 열렸을 때만 쿠키를 읽어 그룹 자리와 남은 판을 만든다.
   const groupOpen = isKoreanLocale(locale) && isPhaseReleased("group");
-  let groupAreaBlock: ReactNode = null;
+  let groupBlock: ReactNode = null;
+  let keptBlock: ReactNode = null;
+  let keptTitle = "";
   if (groupOpen) {
     const cookieHeader = (await headers()).get("cookie");
     const groupArea = await getResultGroupArea(id, locale, cookieHeader);
     const keptPanels = await getKeptDeepPanels(id, cookieHeader);
     const keptPaid = parsePaidMarker(stringOf(query?.paid));
-    groupAreaBlock = (
-      <>
-        {groupArea !== null && <GroupArea resultId={id} locale={locale} links={groupArea.links} />}
-        {keptPanels.map((panel) => {
-          // pastItem 은 함수라 클라이언트 컴포넌트로 넘기지 못한다. 서버에서 떼고 나머지만 넘긴다.
-          const { pastItem: _unusedPastItem, ...deepMessages } = periodDeepMessagesKo("group-deep", String(panel.year), false);
-          return (
-            <KeptDeepPanel
-              key={panel.purchaseId}
-              resultId={id}
-              panel={panel}
-              deepMessages={deepMessages}
-              showPaidNotice={keptPaid?.kind === "kept" && keptPaid.groupId === panel.groupId && keptPaid.year === panel.year}
-            />
-          );
-        })}
-      </>
-    );
+    if (groupArea !== null) groupBlock = <GroupArea resultId={id} locale={locale} links={groupArea.links} />;
+    const firstPanel = keptPanels[0];
+    if (firstPanel) {
+      keptTitle = KEPT_PANEL_MESSAGES_KO.title(firstPanel.year);
+      keptBlock = (
+        <>
+          {keptPanels.map((panel) => {
+            // pastItem 은 함수라 클라이언트 컴포넌트로 넘기지 못한다. 서버에서 떼고 나머지만 넘긴다.
+            const { pastItem: _unusedPastItem, ...deepMessages } = periodDeepMessagesKo("group-deep", String(panel.year), false);
+            return (
+              <KeptDeepPanel
+                key={panel.purchaseId}
+                resultId={id}
+                panel={panel}
+                deepMessages={deepMessages}
+                showPaidNotice={keptPaid?.kind === "kept" && keptPaid.groupId === panel.groupId && keptPaid.year === panel.year}
+              />
+            );
+          })}
+        </>
+      );
+    }
   }
 
   const readings = computeAll(stored.input);
@@ -391,7 +423,8 @@ export default async function ResultPage({ params, searchParams }: Params) {
         />
       )}
 
-      {groupAreaBlock}
+      {groupBlock}
+      {keptBlock}
 
       {/* 계산 근거는 맨 뒤에 접어둔다. 신뢰를 위한 것이지 읽을거리가 아니다. */}
       <details className="mt-12">
