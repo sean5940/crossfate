@@ -55,6 +55,8 @@ interface Props {
   sale?: SaleOffer;
   /** 시험용이다. 판매 제안 갈래의 결제 시작과 결제창을 대신한다. */
   payFlowDeps?: PayFlowDeps;
+  /** 결제 진입 `<form>` 에 달 data-ux-key 다. 결과 페이지의 사기 전 결제 자리만 넘기며 없으면 속성이 없다. */
+  entryUxKey?: string;
 }
 
 export function CheckoutForm(props: Props) {
@@ -80,6 +82,7 @@ function LegacyCheckoutForm({
   payerName = "",
   initialPhase,
   period,
+  entryUxKey,
 }: Omit<Props, "sale" | "payFlowDeps">) {
   const { locale, t: messages } = useI18n();
   const t = messages.paywall;
@@ -300,7 +303,7 @@ function LegacyCheckoutForm({
   );
 
   return (
-    <form ref={formRef} action={formAction} onSubmit={onSubmit} noValidate>
+    <form ref={formRef} action={formAction} onSubmit={onSubmit} noValidate data-ux-key={entryUxKey}>
       {/* 여는 순간 서버가 상세 풀이를 계산한다. 버튼 글자만 바뀌면 눌렸는지
           알기 어려워 계산 중 화면을 덮는다. */}
       {(pending || confirming) && (
