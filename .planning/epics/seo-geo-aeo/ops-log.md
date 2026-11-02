@@ -41,8 +41,12 @@
 
 | setting | value | checked_on |
 |---|---|---|
+| 봇 차단(Bot Fight 모드) | 끔 | 2026-11-02 |
+| AI 크롤러 차단(AI 봇 정책 구성: 검색·학습·에이전트) | 셋 모두 허용(차단 안 함) | 2026-11-02 |
+| 관리형 robots.txt(봇 기본 설정 동기화 활성화) | 끔 | 2026-11-02 |
+| AI Labyrinth | 끔 | 2026-11-02 |
 
-- 2026-11-02 메모: 아직 비어 있다. 셸의 API 토큰과 wrangler 로그인 토큰 모두 `bot_management`·WAF ruleset API 에서 `Authentication error` 를 받아 값을 읽지 못했다. 대시보드에서 화면 이름 그대로 확인해 적는다.
+- 2026-11-02 메모: API 토큰 두 개가 `bot_management`·WAF ruleset API 에서 `Authentication error` 를 받아, 17시께 사용자가 로그인한 Chrome 대시보드(crossfate.app → 보안 → 설정 → 봇 트래픽)에서 화면 이름 그대로 읽었다. 값은 바꾸지 않았다. Cloudflare 관리 규칙 집합은 무료 요금제에서 항상 켜져 있다.
 - 앞단(Cloudflare) 설정 이름과 확인한 값을 한 줄씩 적는다.
 
 ## 크롤러 확인
