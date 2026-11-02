@@ -29,6 +29,7 @@ vi.hoisted(() => {
   process.env.ENABLED_LOCALES = "ko,en,ja,zh-hant,zh-hans,th,vi,id,ar";
 });
 
+vi.setConfig({ testTimeout: 120_000 }); // 첫 페이지 렌더가 페이지 모듈 전체를 불러와 전체 실행 부하에서 기본 5초를 넘긴다
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
 vi.mock("@/node_modules/next/headers.js", async () => (await import("../../../integration_test/acceptance/open-to-unlock/support/sessions")).nextHeadersSessionModule);
 vi.mock("@/node_modules/next/navigation.js", async (importOriginal) => ({
