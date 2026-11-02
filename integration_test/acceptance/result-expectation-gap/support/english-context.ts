@@ -4,7 +4,9 @@
  * 결과 페이지의 404 는 켜진 언어 판정(`enabledLocales`·`isEnabledLocale`·`isLocaleEnabled`) 한 곳에서 난다.
  * 그 셋을 ko·en 켬으로 바꾸면 영어 렌더가 열린다. 환경 값(`ENABLED_LOCALES`·`GLOBAL_LAUNCH`)은 건드리지 않는다.
  * `isGlobalLaunchEnabled` 는 `options.globalLaunch` 가 참일 때만 true 로 바꾼다.
- * 켜면 `ko` 링크에 `/ko` 접두어가 붙고 영어 유료 판매가 열려 결과 페이지 시험의 기대값과 어긋나므로 기본은 끈 채로 둔다.
+ * 기본은 끈 채로 둔다. 페이지가 이 값을 `isPaidSaleOpen(locale, globalLaunch)` 에 넘기면 영어 유료 판매가 열려
+ * `en` 의 빈 `01.paid_slot` 기대값(테스트 계획 TC-001·006·007·035, ADR-0021)과 어긋난다.
+ * 모듈 대체는 밖에서 부르는 export 만 바꾼다. 같은 모듈 안의 `localePath` 가 부르는 `isGlobalLaunchEnabled` 는 원래 값 그대로다.
  *
  * 시험 파일은 머리에 아래 두 줄을 복사한다.
  *

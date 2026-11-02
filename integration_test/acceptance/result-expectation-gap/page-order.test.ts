@@ -245,7 +245,10 @@ describe("접힘 처음 상태", () => {
         "빈 구획을 뺀 구획 차례(모델)",
       ).toEqual(expectedIds);
       expect.soft(variantTitles.filter((title) => title === emptiedTitle).length, "빈 구획 제목의 02.section_toggle 수").toBe(0);
-      expect.soft(variantTitles.length, "나머지 구획 토글 수").toBe(expectedIds.length);
+      expect.soft(
+        variantTitles,
+        "나머지 구획 토글 제목과 차례",
+      ).toEqual(baseModel.sections.filter((section) => section.id !== emptied.id).map((section) => section.title));
       expect.soft(variantBodies.filter((body) => (body.textContent ?? "").trim() === "").length, "빈 02.section_body 수").toBe(0);
       const customIds = baseReading.sections.filter((section) => section.kind === "custom").map((section) => section.id);
       for (const id of customIds) expect.soft(variantModel.sections.some((section) => section.id === id), `custom 구획 ${id} 유지`).toBe(true);
