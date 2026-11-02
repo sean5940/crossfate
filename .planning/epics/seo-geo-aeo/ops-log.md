@@ -42,13 +42,39 @@
 | setting | value | checked_on |
 |---|---|---|
 
+- 2026-11-02 메모: 아직 비어 있다. 셸의 API 토큰과 wrangler 로그인 토큰 모두 `bot_management`·WAF ruleset API 에서 `Authentication error` 를 받아 값을 읽지 못했다. 대시보드에서 화면 이름 그대로 확인해 적는다.
 - 앞단(Cloudflare) 설정 이름과 확인한 값을 한 줄씩 적는다.
 
 ## 크롤러 확인
 
 | user_agent | url | status | title_found | checked_on |
 |---|---|---|---|---|
+| GPTBot | https://crossfate.app/ | 200 | 예 | 2026-11-02 |
+| OAI-SearchBot | https://crossfate.app/ | 200 | 예 | 2026-11-02 |
+| ChatGPT-User | https://crossfate.app/ | 200 | 예 | 2026-11-02 |
+| ClaudeBot | https://crossfate.app/ | 200 | 예 | 2026-11-02 |
+| PerplexityBot | https://crossfate.app/ | 200 | 예 | 2026-11-02 |
+| CCBot | https://crossfate.app/ | 200 | 예 | 2026-11-02 |
+| GPTBot | https://crossfate.app/en | 200 | 예 | 2026-11-02 |
+| OAI-SearchBot | https://crossfate.app/en | 200 | 예 | 2026-11-02 |
+| ChatGPT-User | https://crossfate.app/en | 200 | 예 | 2026-11-02 |
+| ClaudeBot | https://crossfate.app/en | 200 | 예 | 2026-11-02 |
+| PerplexityBot | https://crossfate.app/en | 200 | 예 | 2026-11-02 |
+| CCBot | https://crossfate.app/en | 200 | 예 | 2026-11-02 |
+| GPTBot | https://crossfate.app/type/%EA%B5%AC%EB%A6%84%EC%9D%84-%EB%94%9B%EB%8A%94-%EB%A7%A4 | 404 | 예 | 2026-11-02 |
+| OAI-SearchBot | https://crossfate.app/type/%EA%B5%AC%EB%A6%84%EC%9D%84-%EB%94%9B%EB%8A%94-%EB%A7%A4 | 404 | 예 | 2026-11-02 |
+| ChatGPT-User | https://crossfate.app/type/%EA%B5%AC%EB%A6%84%EC%9D%84-%EB%94%9B%EB%8A%94-%EB%A7%A4 | 404 | 예 | 2026-11-02 |
+| ClaudeBot | https://crossfate.app/type/%EA%B5%AC%EB%A6%84%EC%9D%84-%EB%94%9B%EB%8A%94-%EB%A7%A4 | 404 | 예 | 2026-11-02 |
+| PerplexityBot | https://crossfate.app/type/%EA%B5%AC%EB%A6%84%EC%9D%84-%EB%94%9B%EB%8A%94-%EB%A7%A4 | 404 | 예 | 2026-11-02 |
+| CCBot | https://crossfate.app/type/%EA%B5%AC%EB%A6%84%EC%9D%84-%EB%94%9B%EB%8A%94-%EB%A7%A4 | 404 | 예 | 2026-11-02 |
+| GPTBot | https://crossfate.app/guides/birth-time-unknown | 200 | 예 | 2026-11-02 |
+| OAI-SearchBot | https://crossfate.app/guides/birth-time-unknown | 200 | 예 | 2026-11-02 |
+| ChatGPT-User | https://crossfate.app/guides/birth-time-unknown | 200 | 예 | 2026-11-02 |
+| ClaudeBot | https://crossfate.app/guides/birth-time-unknown | 200 | 예 | 2026-11-02 |
+| PerplexityBot | https://crossfate.app/guides/birth-time-unknown | 200 | 예 | 2026-11-02 |
+| CCBot | https://crossfate.app/guides/birth-time-unknown | 200 | 예 | 2026-11-02 |
 
+- 2026-11-02 메모: 위 24줄은 09:13 KST 실행 그대로다(종료 코드 1). 유형 페이지 6줄 404 의 원인은 크롤러 차단이 아니다. 스크립트의 Node fetch 가 `accept-language: *` 를 보내고, 운영 Worker 의 첫 진입 이동이 `*` 를 영어로 보아 한국어 유형 주소를 `/en/type/<한국어 slug>` 로 307 이동시킨다. 유형 slug 는 언어마다 달라 그 주소가 404 다. 홈과 해설 글 줄도 같은 이동으로 영어판을 받고 200 이 났다. `accept-language` 없이 curl 로 같은 6 × 4 를 받으면 24건 모두 200 이고 제목이 있다. 영어 브라우저로 한국어 유형 링크를 열어도 같은 404 가 나므로 따로 고칠 결함이다.
 - `seo-crawler-check` 가 내는 줄을 옮긴다. `title_found` 는 `예` 또는 `아니오`.
 - user-agent 는 `GPTBot`·`OAI-SearchBot`·`ChatGPT-User`·`ClaudeBot`·`PerplexityBot`·`CCBot` 여섯.
 
@@ -56,6 +82,9 @@
 
 | matched | checked_on |
 |---|---|
+| 예 | 2026-11-02 |
+
+- 2026-11-02 메모: 비교 주소는 `cf:preview` 대신 TC-seo-geo-aeo-045 의 로컬 운영 빌드(`next start`, `NEXT_PUBLIC_SITE_URL=https://crossfate.app`·`SEO_GEO_AEO_INDEXING=on`·`ENABLED_LOCALES=ko,en`, `http://localhost:3100`)다.
 
 - `matched` 는 `예` 또는 `아니오`. 운영과 `cf:preview` 의 `/robots.txt` 바이트가 같으면 `예`.
 
@@ -71,7 +100,69 @@
 
 | check | url | status | html_lang | heading_matched | paid_entry_count | by | checked_on |
 |---|---|---|---|---|---|---|---|
+| page | https://crossfate.app/en | 200 | en | 예 | 0 | script | 2026-11-02 |
+| page | https://crossfate.app/en/system/saju | 200 | en | 예 | 0 | script | 2026-11-02 |
+| page | https://crossfate.app/en/system/thai | 200 | en | 예 | 0 | script | 2026-11-02 |
+| page | https://crossfate.app/en/system/western | 200 | en | 예 | 0 | script | 2026-11-02 |
+| page | https://crossfate.app/en/system/numerology | 200 | en | 예 | 0 | script | 2026-11-02 |
+| page | https://crossfate.app/en/compare/saju-vs-thai | 200 | en | 예 | 0 | script | 2026-11-02 |
+| page | https://crossfate.app/en/compare/saju-vs-western | 200 | en | 예 | 0 | script | 2026-11-02 |
+| page | https://crossfate.app/en/compare/thai-vs-western | 200 | en | 예 | 0 | script | 2026-11-02 |
+| page | https://crossfate.app/en/compare/saju-vs-numerology | 200 | en | 예 | 0 | script | 2026-11-02 |
+| page | https://crossfate.app/en/compare/thai-vs-numerology | 200 | en | 예 | 0 | script | 2026-11-02 |
+| page | https://crossfate.app/en/compare/western-vs-numerology | 200 | en | 예 | 0 | script | 2026-11-02 |
+| page | https://crossfate.app/en/type/Cloudstride-Hawk | 200 | en | 예 | 0 | script | 2026-11-02 |
+| page | https://crossfate.app/en/type/Dawn-Swallow | 200 | en | 예 | 0 | script | 2026-11-02 |
+| page | https://crossfate.app/en/type/Dusk-Leopard | 200 | en | 예 | 0 | script | 2026-11-02 |
+| page | https://crossfate.app/en/type/Flame-Rooster | 200 | en | 예 | 0 | script | 2026-11-02 |
+| page | https://crossfate.app/en/type/Evening-Crane | 200 | en | 예 | 0 | script | 2026-11-02 |
+| page | https://crossfate.app/en/type/Spring-Breeze-Butterfly | 200 | en | 예 | 0 | script | 2026-11-02 |
+| page | https://crossfate.app/en/type/Frostwing-Crane | 200 | en | 예 | 0 | script | 2026-11-02 |
+| page | https://crossfate.app/en/type/Morning-Deer | 200 | en | 예 | 0 | script | 2026-11-02 |
+| page | https://crossfate.app/en/type/Golden-Lion | 200 | en | 예 | 0 | script | 2026-11-02 |
+| page | https://crossfate.app/en/type/Early-Sun-Horse | 200 | en | 예 | 0 | script | 2026-11-02 |
+| page | https://crossfate.app/en/type/Jade-Peacock | 200 | en | 예 | 0 | script | 2026-11-02 |
+| page | https://crossfate.app/en/type/First-Spring-Tiger | 200 | en | 예 | 0 | script | 2026-11-02 |
+| page | https://crossfate.app/en/type/Late-Autumn-Goose | 200 | en | 예 | 0 | script | 2026-11-02 |
+| page | https://crossfate.app/en/type/Morning-River-Carp | 200 | en | 예 | 0 | script | 2026-11-02 |
+| page | https://crossfate.app/en/type/Winter-Pine-Magpie | 200 | en | 예 | 0 | script | 2026-11-02 |
+| page | https://crossfate.app/en/type/Golden-Stone-Bee | 200 | en | 예 | 0 | script | 2026-11-02 |
+| page | https://crossfate.app/en/type/Mist-Fox | 200 | en | 예 | 0 | script | 2026-11-02 |
+| page | https://crossfate.app/en/type/Dewdrop-Otter | 200 | en | 예 | 0 | script | 2026-11-02 |
+| page | https://crossfate.app/en/type/Midnight-Owl | 200 | en | 예 | 0 | script | 2026-11-02 |
+| page | https://crossfate.app/en/type/Bamboo-Shade-Cat | 200 | en | 예 | 0 | script | 2026-11-02 |
+| page | https://crossfate.app/en/type/Cloudshadow-Marten | 200 | en | 예 | 0 | script | 2026-11-02 |
+| page | https://crossfate.app/en/type/Spring-Brook-Squirrel | 200 | en | 예 | 0 | script | 2026-11-02 |
+| page | https://crossfate.app/en/type/Deep-Pool-Serpent | 200 | en | 예 | 0 | script | 2026-11-02 |
+| page | https://crossfate.app/en/type/Dawn-Garden-Toad | 200 | en | 예 | 0 | script | 2026-11-02 |
+| page | https://crossfate.app/en/type/Iron-Badger | 200 | en | 예 | 0 | script | 2026-11-02 |
+| page | https://crossfate.app/en/type/Early-Frost-Lynx | 200 | en | 예 | 0 | script | 2026-11-02 |
+| page | https://crossfate.app/en/type/Old-Rock-Turtle | 200 | en | 예 | 0 | script | 2026-11-02 |
+| page | https://crossfate.app/en/type/First-Snow-Squirrel | 200 | en | 예 | 0 | script | 2026-11-02 |
+| page | https://crossfate.app/en/type/Mountain-Shade-Bear | 200 | en | 예 | 0 | script | 2026-11-02 |
+| page | https://crossfate.app/en/type/Early-Field-Ox | 200 | en | 예 | 0 | script | 2026-11-02 |
+| page | https://crossfate.app/en/type/Ancient-Pond-Clam | 200 | en | 예 | 0 | script | 2026-11-02 |
+| page | https://crossfate.app/en/type/Old-Garden-Firefly | 200 | en | 예 | 0 | script | 2026-11-02 |
+| page | https://crossfate.app/en/guides | 200 | en | 예 | 0 | script | 2026-11-02 |
+| page | https://crossfate.app/en/guides/birth-time-unknown | 200 | en | 예 | 0 | script | 2026-11-02 |
+| page | https://crossfate.app/en/guides/what-is-saju | 200 | en | 예 | 0 | script | 2026-11-02 |
+| page | https://crossfate.app/en/guides/saju-vs-astrology | 200 | en | 예 | 0 | script | 2026-11-02 |
+| page | https://crossfate.app/en/guides/lunar-or-solar-birthday | 200 | en | 예 | 0 | script | 2026-11-02 |
+| page | https://crossfate.app/en/guides/zodiac-year-cutoff | 200 | en | 예 | 0 | script | 2026-11-02 |
+| page | https://crossfate.app/en/guides/five-elements | 200 | en | 예 | 0 | script | 2026-11-02 |
+| page | https://crossfate.app/en/guides/day-master | 200 | en | 예 | 0 | script | 2026-11-02 |
+| page | https://crossfate.app/en/guides/rising-sign | 200 | en | 예 | 0 | script | 2026-11-02 |
+| page | https://crossfate.app/en/guides/life-path-number | 200 | en | 예 | 0 | script | 2026-11-02 |
+| page | https://crossfate.app/en/guides/compatibility | 200 | en | 예 | 0 | script | 2026-11-02 |
+| paid_entry | https://crossfate.app/en | 200 | en | - | 0 | script | 2026-11-02 |
+| paid_entry | https://crossfate.app/en/birth | 200 | en | - | 0 | script | 2026-11-02 |
+| paid_entry | https://crossfate.app/en/result/1riD6Wuz | 200 | en | - | 0 | script | 2026-11-02 |
+| result_flow | https://crossfate.app/en/birth | 200 | en | - | - | browser | 2026-11-02 |
+| result_flow | https://crossfate.app/en/result/1riD6Wuz | 200 | en | - | - | browser | 2026-11-02 |
 
+- 2026-11-02 메모: `page`·`paid_entry` 줄은 `--result-path /en/result/1riD6Wuz` 를 준 둘째 실행(09:19 KST) 그대로다. 결과 경로 없는 첫 실행(09:17)은 `page` 54줄과 `paid_entry` 두 줄(`/en`·`/en/birth`)이 둘째 실행과 글자까지 같아 다시 옮기지 않았다.
+- 2026-11-02 메모: 체크리스트 명령 그대로(`node apps/web/scripts/ops/seo-english-smoke.ts ...`)는 두 실행 모두 종료 코드 1 로 돌지 못했다(`Cannot find package '@/i18n' imported from .../server/seo/public-pages.ts`). 스크립트가 동적으로 가져오는 모듈이 `@/` 별칭·확장자 없는 import·속성 없는 JSON import 를 써서 순수 node 로 풀리지 않는다. 위 줄은 이 셋만 푸는 resolve/load hook 을 `node --import` 로 끼워 같은 스크립트를 돌린 결과다(두 실행 모두 종료 코드 0). 스크립트 실행 결함은 따로 고친다.
+- 2026-11-02 메모: `result_flow` 는 Chrome(Playwright 로 몬 headless)으로 영어 생년월일 입력에 시험 생년월일 1990-01-01 을 넣어 만든 결과다. 같은 브라우저에서 결과 지우기로 지웠고 지운 뒤 그 주소는 없는 결과 화면을 낸다.
 - `check`: `page`·`paid_entry`·`result_flow` 셋 가운데 하나.
 - `by`: `script` 또는 `browser`.
 - `heading_matched`: `예` 또는 `아니오`. `paid_entry_count`: 0 이상 정수. 해당 없으면 `-`.
