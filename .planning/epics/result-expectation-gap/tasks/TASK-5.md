@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-01
 last-reviewed: 2026-11-01
-status: blocked
+status: todo
 epic-key: result-expectation-gap
 task-id: TASK-5
 deps: [TASK-0m, TASK-1, TASK-2, TASK-3, TASK-4, TASK-14, TASK-15, TASK-17]
@@ -96,3 +96,9 @@ superseded-by: null
   - 접힌 구획: 앞 소절 그대로 문장 0개 구획은 제목째 뺀다. 대운 구획이 만들어지지 않는 결과에서 그 구획이 목록에 없어야 한다(TC-003).
   - 결제 진입: 사기 전 결제 진입 요소(`paid_checkout_entry`)의 마크업·`href`·`action` 은 merge-base 판 그대로다. TC-006 의 「진입 값이 `R_MAIN` 결과 id 를 담는다」 를 세우려고 진입 마크업을 바꾸지 않는다(Q-35 「구현을 시험에 맞추지 않는다」, AC-result-expectation-gap-007).
 - PR #311(draft)을 이 판에 맞춰 이어 쓰거나 새로 연다. V1 의 TC-001·003·006·007·035 와 V2 의 TC-008 은 TASK-17 판으로 판정한다.
+
+### S4a 재계획 (2026-11-02, Q-result-expectation-gap-36·37 뒤)
+
+- 상류가 다시 바뀌었다(`context/TASK-0a.md` 2.1 「기존 인수 시험 맞추기」 결제 진입 줄·3절 결제 진입 행, `context/TASK-0b.md` 2절 TC-006·008). Q-36: 사지 않은 결과의 결제 진입은 결과 id 를 마크업에 담지 않는 지금 폼 그대로이고 TC-006·008 의 결과 id 단언이 빠졌다. 사지 않음 골든은 지금 렌더 그대로다. 앞 소절의 「결제 진입 마크업은 merge-base 판 그대로, 진입 마크업을 바꾸지 않는다」 는 그대로다. Q-37 은 이 에픽 시험 폴더의 대입 검사 범위라 이 task 의 코드와 상관없다. 재개 조건은 앞 소절대로 TASK-17 done 이다.
+- V1 의 TC-006 에 「진입을 누른 결과」 단언이 더해졌다: 진입을 제출하면 luck-deep 결제 화면이 열리고 그 흐름의 구매 기록 `target_id` 가 그 결과 id 다. 지금은 페이지가 `Paywall` 에 `targetId={id}`·`action={unlockReport}` 를 넘기고 `SaleCheckoutForm` 이 그 prop 으로 `FormData` 를 만들어 서버 액션을 부르는 길로 선다. 리포트 자리를 `paid_slot` 안으로 옮길 때 이 prop 둘과 `sale`·`payerName`·`preview` 를 바꾸지 않는다. `paid_checkout_entry` Key 는 진입 요소에 속성 하나로만 더한다(TC-008 이 그 속성을 지운 뒤 골든과 견준다).
+- ADR-0016 N절이 TASK-0a 에 맡긴 Q-36 확인(결과 id 를 넘기는 길, 구매 기록 `target_id`)은 계획 세션이 길을 `context/TASK-0a.md` 3절에 적었고 `target_id` 관측은 TASK-17 의 TC-006 이 한다. 이 task 의 PR 본문에는 TC-006 의 그 단언이 이 PR head 에서 green 인 것만 적는다.

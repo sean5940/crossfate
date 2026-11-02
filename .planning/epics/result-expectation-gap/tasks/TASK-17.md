@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-02
 last-reviewed: 2026-11-02
-status: todo
+status: blocked
 epic-key: result-expectation-gap
 task-id: TASK-17
 deps: [TASK-0m, TASK-15]
@@ -63,3 +63,20 @@ superseded-by: null
 - 승인된 테스트 계획에 `baseline: green` 이 없다. 이 PR 에서 여섯 TC 가운데 green 인 것이 있으면 task 글로 풀지 않고 PR 본문에 적어 멈춘다(`plan-qa-04`).
 - TC-003 의 `assembleResultBody` 호출은 ADR-0016 6절 새 인자 `paidSlotShown` 을 그 경우의 구매 상태·로캘로 정한 값(`ko` 는 참, `en` 은 산 결과만 참)으로 넘긴다. epic root 스텁은 아직 `paidSaleOpen` 을 받지만 인수 시험은 CIC-0001 타입 검사 대상이 아니라 실행에 영향이 없다. 이름 바꾸기는 TASK-5 가 한다.
 - 지금 결과 페이지는 `shouldOmitPaidOffer(locale, purchase !== null, saleContext.globalLaunch)` 를 이미 부른다(`apps/web/server/paid-sale/paid-sale-gate.ts`). 결제 확인 전·환불 구매가 `purchase` 로 잡히는지는 TASK-5 가 ADR-0016 3절 리스크(`purchased` 는 `getReportView` 한 번의 결과에서만)대로 맞춘다. 이 task 는 그 경우를 TC-006 `en` 으로만 본다.
+
+### blocked 사유 (2026-11-02)
+
+멈춘 이유: 워커가 사람 판단이 필요하다고 멈췄다 (`needs_human`)
+재개 조건: 워커 로그·PR 본문에 남긴 질문의 답을 정한 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=needs_human · 워커가 적은 이유: 결제 진입에 결과 아이디가 없어 골든을 다시 뽑지 못함 — TC-006·008 결과 아이디 단언을 사람이 다시 정해야 함 (draft PR https://github.com/sean5940/crossfate/pull/313) · 세션 7da7d872-6993-4e31-aa65-a718f415dc4d · 기록: ultra_run_one (2026-11-02)
+
+### S4a 재계획 (2026-11-02, Q-result-expectation-gap-36·37 뒤)
+
+- 위 `needs_human` 은 S3 재진입으로 풀렸다(`context/TASK-0a.md` 2.1 「기존 인수 시험 맞추기」 결제 진입 줄, `context/TASK-0b.md` 2절 TC-006·008·1절 「영어 문맥」·4절·5절, 원문 N절 15). Q-36 「단언을 빼고 골든 재추출」 [log:37]: 사지 않은 결과의 결제 진입은 결과 id 를 마크업에 담지 않는 지금 폼 그대로이고, TC-006·008 의 결과 id 단언을 빼며, 사지 않음 골든은 지금 렌더 그대로 다시 뽑는다. AC-result-expectation-gap-006 의 「그 결과의 결제 화면」 은 TC-006 의 새 「진입을 누른 결과」 단언(제출 뒤 결제 화면과 구매 기록 `target_id`)이 본다. Q-37 「이 에픽 폴더로 좁힘」 [log:38]: `process.env.ENABLED_LOCALES` 대입 0줄 조건은 이 에픽 두 인수 시험 폴더에만 건다. 재개 조건(답이 정해짐)은 채워졌다. todo 로 되돌리는 것은 L0 몫이다. PR #313(draft)을 이 판으로 이어 쓴다.
+- 2절·3절·4절을 새 판으로 이렇게 읽는다.
+  - TC-006 `ko`: 2절의 「그 값이 `R_MAIN` 결과 id 를 담는다」 는 더 쓰지 않는다. 진입이 링크면 `href`, 폼이면 `action` 과 입력 칸(이름·값)이 골든의 같은 진입 요소 값과 같다는 단언만 둔다. 그 위에 「진입을 누른 결과」 단언을 같은 `it` 안에 더한다: `R_MAIN` 결과 페이지 문맥에서 진입을 제출하는 길대로 서버 액션을 부르고 메모리 구매 저장소를 대체한 채 결제 화면 표시까지 돌아, 응답이 luck-deep 결제 화면(`CheckoutOpenStepBlock` 의 결제 화면 Key 요소)이고 그 흐름이 만든 구매 기록이 1건이며 상품 luck-deep·`target_id` 가 `R_MAIN` 이다. 같은 길을 `R_SECOND` 결과 페이지 문맥에서 돌면 `target_id` 가 `R_SECOND` 다. 제출 길은 `context/TASK-0a.md` 3절 「사지 않은 결과의 결제 진입이 결과 id 를 넘기는 길」 행이다: 페이지가 `Paywall` 에 `targetId={id}`·`action={unlockReport}` 를 넘기고 `SaleCheckoutForm.baseStart()` 가 그 prop 으로 `FormData` 를 만들어 `unlockReport` 를 부른다. 결과 id 는 시험이 손으로 넣지 말고 그 결과 페이지 렌더(렌더 트리의 진입 컴포넌트 prop, 또는 jsdom 에서 진입을 실제로 누른 요청)에서 얻는다. 어떤 방식을 썼는지 시험 안 주석과 PR 본문에 적는다. 결제 대행사에는 닿지 않는다(개발용 결제 어댑터나 기존 시험의 결제 대역을 쓴다, 테스트 계획 4절 외부 호출).
+  - TC-008: 사지 않음 골든 `paid-slot.unpurchased.ko.html` 을 2절의 merge-base 커밋에서 지금 렌더 그대로 다시 뽑는다(TASK-15 가 뽑은 판과 같으면 다시 커밋하지 않아도 된다. 그때는 PR 본문에 같다는 diff 출력을 적는다). 2절의 「골든 본문에 `R_MAIN` 결과 id 가 1건 이상」 단언과 결과 id 를 자리표시로 바꾸는 규칙은 더 쓰지 않는다. 열기 전·연 구매 골든은 그대로다.
+  - 3절 외부 자원: 「merge-base 렌더에 `R_MAIN` 결과 id 가 든 결제 진입이 없으면 멈춘다」 는 더 쓰지 않는다. 대신 「진입을 누른 결과」 에서 결과 id 가 서버 액션에 닿지 않거나 구매 기록 `target_id` 가 그 결과 id 가 아니면 단언을 `skip`·`todo` 로 두지 않고 멈춘다(`needs_human`, ADR-0016 N절 상류 확인 요청 「AC-result-expectation-gap-006 관측」). PR 본문에 제출한 값과 저장된 구매 행을 적는다. 결제 진입 폼이나 `unlockReport` 를 고치지 않는다.
+  - V2 red-first: 「진입을 누른 결과」 부분은 base 에서도 설 수 있지만 TC-006 의 `it` 은 `01.paid_slot` Key 단언(스텁 조립)에서 먼저 assertion 으로 실패해야 한다. `it` 하나 그대로라 TC 별 판정은 바뀌지 않는다.
+  - V3: 「`paid-slot.unpurchased.ko.html` 머리 주석을 뺀 본문에 `R_MAIN` 결과 id 문자열이 1건 이상」 은 더 쓰지 않는다(머리 주석 sha 가 merge-base 와 같다는 확인은 그대로). `rg -n "process\.env\.(ENABLED_LOCALES|GLOBAL_LAUNCH)\s*="` 의 대상은 `test/acceptance integration_test/acceptance` 전체가 아니라 `test/acceptance/result-expectation-gap integration_test/acceptance/result-expectation-gap` 두 폴더다(Q-37). 대입이 남은 fortune-calendar 인수 시험 파일은 이 task 가 고치지 않는다.
+  - TC-001·003·007·035 와 2절 마지막 항목(판매가 닫힌 `en` 산 결과 자리 단언)은 Q-34·35 판 그대로다.

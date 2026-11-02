@@ -10,7 +10,7 @@ stack: null
 epic-key: result-expectation-gap
 input-docs:
   - epics/result-expectation-gap/approvals/2P-result-expectation-gap-01@703fa9b348704490a59b5bb114bfa3a2100103a0.md
-  - epics/result-expectation-gap/approvals/DESIGN-result-expectation-gap@f7d6d6d64996e1dfa75a4b1b0310fffe5419f3bb.md
+  - epics/result-expectation-gap/approvals/DESIGN-result-expectation-gap@a31cbc56f123ff55052a4e661f121fc5a30de17d.md
   - epics/result-expectation-gap/approvals/PRD-result-expectation-gap@929658495fe3b0e54eb0a36fe9ce36e4bb1c2a75.md
 related: []
 supersedes: null
@@ -27,7 +27,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 |---|---|---|---|
 | S1 | 2P-result-expectation-gap-01 | 703fa9b348704490a59b5bb114bfa3a2100103a0 | epics/result-expectation-gap/approvals/2P-result-expectation-gap-01@703fa9b348704490a59b5bb114bfa3a2100103a0.md |
 | S2 | PRD-result-expectation-gap | 929658495fe3b0e54eb0a36fe9ce36e4bb1c2a75 | epics/result-expectation-gap/approvals/PRD-result-expectation-gap@929658495fe3b0e54eb0a36fe9ce36e4bb1c2a75.md |
-| S3 | DESIGN-result-expectation-gap | f7d6d6d64996e1dfa75a4b1b0310fffe5419f3bb | epics/result-expectation-gap/approvals/DESIGN-result-expectation-gap@f7d6d6d64996e1dfa75a4b1b0310fffe5419f3bb.md |
+| S3 | DESIGN-result-expectation-gap | a31cbc56f123ff55052a4e661f121fc5a30de17d | epics/result-expectation-gap/approvals/DESIGN-result-expectation-gap@a31cbc56f123ff55052a4e661f121fc5a30de17d.md |
 
 ## 2. S1 대상 파일
 
@@ -47,23 +47,23 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 | Product 경로 | blob |
 |---|---|
 | DESIGN.md | 5c682be6b2c9a89986e5f47a341385422031a13e |
-| decisions/adr/0016-result-page-assembly.md | 28be33af9db792f351f40a0225a82820e6c5b8ff |
+| decisions/adr/0016-result-page-assembly.md | 948688d1674ec019e01f5f9417a6278ac46f8924 |
 | decisions/adr/0017-reaction-store-and-api.md | f6bd8d142328e97071d0db87605c18399c18e038 |
 | decisions/adr/0018-operator-tally-and-conversion.md | 4f6934156868b52552d7c41ae04a7090e5a53f85 |
 | decisions/adr/0019-korean-sentence-rewrite-guard.md | c2911e764ca4147be3cc982f4323c9e1baf5c1a8 |
-| decisions/adr/0020-deployment.md | a22e892f3f6bd72d488fa561f7c9ae3eacf8b844 |
+| decisions/adr/0020-deployment.md | a310c53bf1166956b185a9d008a666177599013a |
 | decisions/uxdr/0015-fortune-first-and-folded-sections.md | 2ed29219b6ddfc2112c8a6f135afb113fe24e701 |
 | decisions/uxdr/0016-reaction-item-states.md | 393a4dddd5aaa81c82f6d1c0e4f6f62e8b5e20d2 |
 | decisions/uxdr/0017-reaction-privacy-item-copy.md | 582e565282c297043dc39b59d378b245ac49bd85 |
 | decisions/uxdr/0020-paid-slot-for-buyers-when-sales-off.md | c7886b4cfd95f4285771c910f91d17444c2a0361 |
 | epics/result-expectation-gap/release.json | 94cee109ad4e97914168a85228742937c747768c |
-| epics/result-expectation-gap/test-plan.md | 1f088af6fe9da1b80db55bec488087cb6d361ea9 |
+| epics/result-expectation-gap/test-plan.md | 6b2cee75dfe8afcab72ddf61e7cc3ead4f570684 |
 | epics/result-expectation-gap/ux/analysis.md | 38eeb9816475d44873bc9e25f1416ef65b9b8f5c |
 | epics/result-expectation-gap/ux/flows.json | 80d609e5383fd08e797ab752985036ced15a0cb7 |
 | epics/result-expectation-gap/ux/keys.md | 08932066265b7c929b54846a1be6b07e78c29644 |
 | epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.default.png | ea73f3732313ce466d2a420aeaf0d77f42d87baa |
 | epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.loading.png | 77666b664b64307f8a5d14676f439960a20c2eaa |
-| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.md | 40ce44b4f0b58b6e29459357ee38c06b7b473f94 |
+| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.md | 936239baaed0ccdbd1efd770e19710bfe8ec8f31 |
 | epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.notime.png | 8cd40de326fec4a22536e8fad7e1f8f6bbc3dbf2 |
 | epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.opened.png | a6befd39f26f44122e497012c050e059771bbe62 |
 | epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.purchased.png | b3e17963403a6e13dde123005ca1745c2538e149 |
@@ -105,7 +105,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 
 ### 5.1 UX-result-expectation-gap-01 결과 페이지 첫머리와 배치
 
-- 출처: `epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.md` (승인 blob `40ce44b4f0b58b6e29459357ee38c06b7b473f94`)
+- 출처: `epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.md` (승인 blob `936239baaed0ccdbd1efd770e19710bfe8ec8f31`)
 - decided-by: UXDR-0015, UXDR-0020
 - `na:` 상태: empty, error, offline
 
@@ -117,7 +117,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 > - 요약 줄은 그 결과에 문장 고르는 규칙이 고른 올해 운세 글을 문장 단위로 나눈 목록에서 앞에서부터 순서대로 최대 3개다. 한 줄에 한 문장이고 나눈 문장을 그대로 쓴다. 화면이 줄이거나 덧붙이거나 합치지 않는다(Q-result-expectation-gap-30 답, [log:31]).
 > - 글이 3문장보다 적으면 있는 줄만 보인다. 빈 줄 자리, 채움 문장, 줄 수를 알리는 표시를 두지 않는다. 운세 요약 칸의 높이는 줄 수만큼 줄고 유료 안내 자리가 그만큼 위로 올라온다.
 > - 운세 요약 줄은 본문보다 한 단계 큰 글씨(18px)이고 올린 면(raised) 바탕 칸에 둔다. 제목은 24px 굵은 글씨다. 페이지에서 강조 칸은 운세 요약과 유료 안내 자리 둘뿐이다.
-> - 운세 요약 바로 다음 형제가 유료 안내 자리다. 어느 접힌 구획 안에도 들지 않는다. 사기 전에는 기존 유료 상품 안내와 결제 화면 진입(`paid_checkout_entry`)이 펼침 조작 없이 보인다. 자리 안의 문구·요소·동작은 바뀌기 전과 같다. 진입을 누르면 그 결과의 기존 결제 화면이 열린다.
+> - 운세 요약 바로 다음 형제가 유료 안내 자리다. 어느 접힌 구획 안에도 들지 않는다. 사기 전에는 기존 유료 상품 안내와 결제 화면 진입(`paid_checkout_entry`)이 펼침 조작 없이 보인다. 자리 안의 문구·요소·동작은 바뀌기 전과 같다. 진입을 누르면 지금과 같은 진입 폼·주소로 기존 결제 화면이 열린다. 이 에픽은 진입 요소에 결과 아이디를 더하지 않는다(Q-result-expectation-gap-36 답 [log:37]).
 > - 그다음 유형 그림(72px 원)과 유형 이름이 한 줄로 놓인다.
 > - 그다음 반응 항목 묶음(UX-result-expectation-gap-03), 그다음 접힌 구획 목록(UX-result-expectation-gap-02)이다.
 > - 폭 360~390 의 첫 화면에 운세 요약 덩어리 전체와 유료 안내 자리의 윗부분이 들어온다(analysis.md N절의 한 화면 분량).

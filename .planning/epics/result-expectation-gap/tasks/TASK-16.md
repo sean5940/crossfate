@@ -52,3 +52,8 @@ superseded-by: null
 
 - 다른 에픽 시험을 고치는 쓰기 범위는 QA 소유 경로(`integration_test/acceptance/**`·`test/acceptance/**`)라 엔지니어 task(TASK-5)가 하지 않고 이 task 가 맡는다. TASK-5 PR 은 깨진 시험 목록만 적는다(TASK-5 N절 재계획 소절).
 - 이 task 는 이 에픽 TC 를 쓰지 않아 `authors` 가 없다. 깨진 시험이 하나도 없으면 V2 표를 「없음」 으로 두고 V1·V3·V4 만 확인해 끝낸다.
+
+### S4a 재계획 (2026-11-02, Q-result-expectation-gap-36·37 뒤)
+
+- Q-37 「이 에픽 폴더로 좁힘」 [log:38]: 「`process.env.ENABLED_LOCALES` 대입 0줄」 조건은 이 에픽 인수 시험 폴더에만 걸린다(`context/TASK-0b.md` 2절 1절 「영어 문맥」·4절·5절). fortune-calendar 인수 시험 파일을 위치·접힘 단언 때문에 고칠 때도 그 파일의 `process.env.ENABLED_LOCALES` 대입 줄은 지우거나 `vi.mock` 으로 바꾸지 않고 그대로 둔다. V3 의 diff 에서 대입 줄이 바뀌지 않았다는 확인을 PR 본문에 한 줄 적는다.
+- Q-36 은 이 에픽 TC-006·008 몫이라 이 task 범위가 바뀌지 않는다.
