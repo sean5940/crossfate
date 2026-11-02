@@ -8,6 +8,7 @@
  * 시험이 englishSmokeTargets 를 import 해도 종료 코드가 바뀌지 않게 직접 실행할 때만 main 을 돈다.
  */
 
+import { register } from "node:module";
 import { parseArgs } from "node:util";
 
 import { runAsEntry } from "./ops-cli.ts";
@@ -112,4 +113,8 @@ export async function main(argv: string[]): Promise<OpsResult> {
   }
 }
 
-runAsEntry(import.meta.url, main);
+// 직접 실행할 때만 별칭 해석 hook 을 건다. 동적으로 가져오는 등록표·문구 모듈이 `@/` 별칭을 쓴다(alias-hook.mjs).
+runAsEntry(import.meta.url, (argv) => {
+  register(new URL("./alias-hook.mjs", import.meta.url));
+  return main(argv);
+});
