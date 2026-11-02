@@ -61,12 +61,12 @@
 | ClaudeBot | https://crossfate.app/en | 200 | 예 | 2026-11-02 |
 | PerplexityBot | https://crossfate.app/en | 200 | 예 | 2026-11-02 |
 | CCBot | https://crossfate.app/en | 200 | 예 | 2026-11-02 |
-| GPTBot | https://crossfate.app/type/%EA%B5%AC%EB%A6%84%EC%9D%84-%EB%94%9B%EB%8A%94-%EB%A7%A4 | 404 | 예 | 2026-11-02 |
-| OAI-SearchBot | https://crossfate.app/type/%EA%B5%AC%EB%A6%84%EC%9D%84-%EB%94%9B%EB%8A%94-%EB%A7%A4 | 404 | 예 | 2026-11-02 |
-| ChatGPT-User | https://crossfate.app/type/%EA%B5%AC%EB%A6%84%EC%9D%84-%EB%94%9B%EB%8A%94-%EB%A7%A4 | 404 | 예 | 2026-11-02 |
-| ClaudeBot | https://crossfate.app/type/%EA%B5%AC%EB%A6%84%EC%9D%84-%EB%94%9B%EB%8A%94-%EB%A7%A4 | 404 | 예 | 2026-11-02 |
-| PerplexityBot | https://crossfate.app/type/%EA%B5%AC%EB%A6%84%EC%9D%84-%EB%94%9B%EB%8A%94-%EB%A7%A4 | 404 | 예 | 2026-11-02 |
-| CCBot | https://crossfate.app/type/%EA%B5%AC%EB%A6%84%EC%9D%84-%EB%94%9B%EB%8A%94-%EB%A7%A4 | 404 | 예 | 2026-11-02 |
+| GPTBot | https://crossfate.app/type/%EA%B5%AC%EB%A6%84%EC%9D%84-%EB%94%9B%EB%8A%94-%EB%A7%A4 | 200 | 예 | 2026-11-02 |
+| OAI-SearchBot | https://crossfate.app/type/%EA%B5%AC%EB%A6%84%EC%9D%84-%EB%94%9B%EB%8A%94-%EB%A7%A4 | 200 | 예 | 2026-11-02 |
+| ChatGPT-User | https://crossfate.app/type/%EA%B5%AC%EB%A6%84%EC%9D%84-%EB%94%9B%EB%8A%94-%EB%A7%A4 | 200 | 예 | 2026-11-02 |
+| ClaudeBot | https://crossfate.app/type/%EA%B5%AC%EB%A6%84%EC%9D%84-%EB%94%9B%EB%8A%94-%EB%A7%A4 | 200 | 예 | 2026-11-02 |
+| PerplexityBot | https://crossfate.app/type/%EA%B5%AC%EB%A6%84%EC%9D%84-%EB%94%9B%EB%8A%94-%EB%A7%A4 | 200 | 예 | 2026-11-02 |
+| CCBot | https://crossfate.app/type/%EA%B5%AC%EB%A6%84%EC%9D%84-%EB%94%9B%EB%8A%94-%EB%A7%A4 | 200 | 예 | 2026-11-02 |
 | GPTBot | https://crossfate.app/guides/birth-time-unknown | 200 | 예 | 2026-11-02 |
 | OAI-SearchBot | https://crossfate.app/guides/birth-time-unknown | 200 | 예 | 2026-11-02 |
 | ChatGPT-User | https://crossfate.app/guides/birth-time-unknown | 200 | 예 | 2026-11-02 |
@@ -74,7 +74,8 @@
 | PerplexityBot | https://crossfate.app/guides/birth-time-unknown | 200 | 예 | 2026-11-02 |
 | CCBot | https://crossfate.app/guides/birth-time-unknown | 200 | 예 | 2026-11-02 |
 
-- 2026-11-02 메모: 위 24줄은 09:13 KST 실행 그대로다(종료 코드 1). 유형 페이지 6줄 404 의 원인은 크롤러 차단이 아니다. 스크립트의 Node fetch 가 `accept-language: *` 를 보내고, 운영 Worker 의 첫 진입 이동이 `*` 를 영어로 보아 한국어 유형 주소를 `/en/type/<한국어 slug>` 로 307 이동시킨다. 유형 slug 는 언어마다 달라 그 주소가 404 다. 홈과 해설 글 줄도 같은 이동으로 영어판을 받고 200 이 났다. `accept-language` 없이 curl 로 같은 6 × 4 를 받으면 24건 모두 200 이고 제목이 있다. 영어 브라우저로 한국어 유형 링크를 열어도 같은 404 가 나므로 따로 고칠 결함이다.
+- 2026-11-02 10:20 KST 다시 확인: #297(유형 페이지가 다른 언어 이름으로 들어온 주소를 그 언어 주소로 308 이동)을 운영에 낸 뒤(main `ce67abf5`, 버전 dabfb70f) 같은 명령을 다시 돌려 종료 코드 0, 24줄 모두 200·제목 있음이다. 위 표는 이 실행 결과다. 아래는 첫 실행(09:13 KST, 종료 코드 1)의 기록이다.
+- 첫 실행 메모: 유형 페이지 6줄 404 의 원인은 크롤러 차단이 아니다. 스크립트의 Node fetch 가 `accept-language: *` 를 보내고, 운영 Worker 의 첫 진입 이동이 `*` 를 영어로 보아 한국어 유형 주소를 `/en/type/<한국어 slug>` 로 307 이동시킨다. 유형 slug 는 언어마다 달라 그 주소가 404 다. 홈과 해설 글 줄도 같은 이동으로 영어판을 받고 200 이 났다. `accept-language` 없이 curl 로 같은 6 × 4 를 받으면 24건 모두 200 이고 제목이 있다. 영어 브라우저로 한국어 유형 링크를 열어도 같은 404 가 나므로 따로 고칠 결함이다.
 - `seo-crawler-check` 가 내는 줄을 옮긴다. `title_found` 는 `예` 또는 `아니오`.
 - user-agent 는 `GPTBot`·`OAI-SearchBot`·`ChatGPT-User`·`ClaudeBot`·`PerplexityBot`·`CCBot` 여섯.
 
