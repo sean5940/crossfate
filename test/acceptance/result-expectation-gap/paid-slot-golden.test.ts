@@ -2,10 +2,10 @@
 /**
  * 유료 안내 자리 안 표시가 화면을 바꾸기 전 렌더와 같은지 골든 여섯 파일로 견준다(TC-008).
  *
- * 골든은 세 구매 상태(사지 않음·열기 전·연 구매) x 로캘 `ko`·`en` 으로 뽑은 연속 형제 조각이다.
- * 뽑는 코드와 규칙은 구현 문서 TASK-0b.md 3.1 절에 있고 파일 머리 주석에 뽑은 커밋 sha 와 선택자가 있다.
+ * 골든은 세 구매 상태(사지 않음·열기 전·연 구매) 로캘 `ko` 로 뽑은 연속 형제 조각이다. `en` 은 유료 판매가 닫혀 골든을 두지 않는다.
+ * 뽑는 코드와 규칙은 구현 문서 TASK-15.md 3절 batch 3 에 있고 파일 머리 주석에 뽑은 커밋 sha 와 선택자가 있다.
  * 새 `01.paid_slot` 의 자식 HTML 에서 `paid_checkout_entry` Key 속성 하나만 지우고 결과 id 를 `__RESULT_ID__` 로 바꿔 골든과 견준다.
- * `env:` 케이스는 골든 여섯 파일의 모양만 본다. 구현이 없어도 통과해야 한다.
+ * `env:` 케이스는 골든 세 파일의 모양과 `en` 골든이 없음을 본다. 구현이 없어도 통과해야 한다.
  */
 
 import { existsSync, readFileSync } from "node:fs";
@@ -28,9 +28,6 @@ import { findAllByKey, parseHtml } from "../../../integration_test/acceptance/re
 import { purchaseStoreFor, useStore } from "../../../integration_test/acceptance/result-expectation-gap/support/store-swap";
 import type { PurchaseState } from "../../../integration_test/acceptance/result-expectation-gap/support/store-swap";
 
-vi.hoisted(() => {
-  process.env.NEXT_PUBLIC_PREVIEW_LOCALES = "en";
-});
 vi.setConfig({ testTimeout: 60_000 });
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
 vi.mock("@/server/result-view/result-reading-source", async () => (await import("../../../integration_test/acceptance/result-expectation-gap/support/reading-fixture")).readingSourceModule);
@@ -53,10 +50,10 @@ vi.mock("@/lib/db", async (importOriginal) => ({
 afterEach(resetRenderContext);
 
 type GoldenState = "unpurchased" | "locked" | "opened";
-type GoldenLocale = "ko" | "en";
+type GoldenLocale = "ko";
 
 const STATES: readonly GoldenState[] = ["unpurchased", "locked", "opened"];
-const LOCALES: readonly GoldenLocale[] = ["ko", "en"];
+const LOCALES: readonly GoldenLocale[] = ["ko"];
 const PURCHASE_OF: Record<GoldenState, PurchaseState> = { unpurchased: "none", locked: "before-open", opened: "opened" };
 
 function goldenPath(state: GoldenState, locale: GoldenLocale): string {
@@ -75,7 +72,10 @@ function goldenBody(state: GoldenState, locale: GoldenLocale): string {
 }
 
 describe("골든 모양", () => {
-  it("env: 골든 여섯 파일이 있고 비지 않았다. 머리 주석에 sha 와 갈라진 main 커밋과 선택자와 결과 id 가 있다. 열기 전·연 구매 조각에 열기 키가 있고 사지 않음 조각에 폼이 있다", () => {
+  it("env: ko 골든 세 파일이 있고 비지 않았다. 머리 주석에 sha 와 갈라진 main 커밋과 선택자와 결과 id 가 있다. 열기 전·연 구매 조각에 열기 키가 있고 사지 않음 조각에 폼이 있다. en 골든 파일은 없다", () => {
+    for (const state of STATES) {
+      expect(existsSync(fileURLToPath(new URL(`./__golden__/paid-slot.${state}.en.html`, import.meta.url))), `${state} en 골든 파일 없음`).toBe(false);
+    }
     for (const locale of LOCALES) {
       for (const state of STATES) {
         const text = readGoldenFile(state, locale);
@@ -97,7 +97,7 @@ describe("골든 모양", () => {
 describe("유료 안내 자리 골든", () => {
   it("TC-result-expectation-gap-008 유료 안내 자리 안 표시가 바꾸기 전 렌더와 같다", async () => {
     await expectKeysMatchRegistry();
-    for (const locale of LOCALES) {
+    for (const locale of ["ko", "en"] as const) {
       await expectLayoutMessages(locale);
       await expectReactionMessages(locale);
     }
