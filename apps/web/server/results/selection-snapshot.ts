@@ -38,7 +38,7 @@ export function dumpSelection(
     crossVerdicts,
     sections: [
       section("year_fortune", reading.yearFortune),
-      section("month_fortune", reading.monthFortune),
+      section("month_fortune", []),
       section("personality_features", reading.personality.features),
       section("personality_others", reading.personality.others),
       ...reading.sections.flatMap((s) => (s.kind === "sentences" ? [section(s.id, s.sentences)] : [])),

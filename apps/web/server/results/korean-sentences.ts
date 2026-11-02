@@ -46,7 +46,6 @@ export function listKoreanResultSentences(): readonly KoreanSentence[] {
     const { reading } = buildReadingBundle(input, "ko", SELECTION_REFERENCE_TIME);
     const sections: [string, readonly { text: string }[]][] = [
       ["year_fortune", reading.yearFortune],
-      ["month_fortune", reading.monthFortune],
       ["personality_features", reading.personality.features],
       ["personality_others", reading.personality.others],
       ...reading.sections.flatMap((s): [string, readonly { text: string }[]][] =>
