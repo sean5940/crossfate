@@ -274,6 +274,23 @@ describe("env: 저장소 대체", () => {
     expect(beforeOpen?.openedAt).toBeNull();
     expect(opened?.openedAt).not.toBeNull();
   });
+
+  it("env: 구매 상태 셋에 결제 확인 전은 확인 시각이 없는 행이고 환불은 환불 시각이 있는 확인된 행이다", async () => {
+    const unconfirmed = await purchaseStoreFor("unconfirmed", "r-main").findBySubject("luck-deep", "r-main");
+    const refunded = await purchaseStoreFor("refunded", "r-main").findBySubject("luck-deep", "r-main");
+
+    expect({
+      unconfirmed: { product: unconfirmed?.product, confirmedAt: unconfirmed?.paymentConfirmedAt, refundedAt: unconfirmed?.refundedAt },
+      refundedProduct: refunded?.product,
+      refundedConfirmed: refunded?.paymentConfirmedAt !== null,
+      refundedAtSet: refunded?.refundedAt !== null,
+    }).toEqual({
+      unconfirmed: { product: "luck-deep", confirmedAt: null, refundedAt: null },
+      refundedProduct: "luck-deep",
+      refundedConfirmed: true,
+      refundedAtSet: true,
+    });
+  });
 });
 
 describe("env: 대표 결과 고르기", () => {
