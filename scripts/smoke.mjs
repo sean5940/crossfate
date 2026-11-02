@@ -227,6 +227,29 @@ async function settled(page) {
 }
 
 /**
+ * 결과 페이지의 접힌 구획을 제목 버튼으로 모두 연다. 본문은 접혀도 DOM 에 남지만
+ * `hidden` 이라 innerText 에 잡히지 않는다. 구획 안에 남은 details 도 함께 연다.
+ */
+const SECTION_TOGGLE = '[data-ux-key="ux.result_expectation_gap.02.section_toggle"]';
+async function openResultSections(page) {
+  const toggles = page.locator(SECTION_TOGGLE);
+  const count = await toggles.count();
+  for (let i = 0; i < count; i++) {
+    if ((await toggles.nth(i).getAttribute("aria-expanded")) === "true") continue;
+    await toggles.nth(i).click();
+    await page.waitForFunction(
+      ([selector, index]) =>
+        document.querySelectorAll(selector)[index]?.getAttribute("aria-expanded") === "true",
+      [SECTION_TOGGLE, i],
+      { timeout: 5000 },
+    );
+  }
+  await page.evaluate(() => {
+    document.querySelectorAll("details").forEach((d) => { d.open = true; });
+  });
+}
+
+/**
  * footer 에 사업자등록번호가 있고, 공정위 조회 링크는 통신판매업 신고번호가
  * 있을 때만 나온다. 공정위 페이지는 신고한 사업자만 싣기 때문이다.
  */
@@ -349,6 +372,9 @@ try {
     resultUrl.split("/").pop(),
   );
 
+  // 접힌 채의 글은 표면에 드러난 것만 담는다. 용어 검사는 이 글로 한다.
+  const closedBody = await page.locator("body").innerText();
+  await openResultSections(page);
   const body = await page.locator("body").innerText();
   // 첫 문장은 "지민님은 ~이에요. <장면>" 이다. 예전의 "~을 타고났습니다"는
   // 누구에게나 들어맞는 말투라 걷어냈다.
@@ -368,10 +394,10 @@ try {
 
   // 십신이나 체계 이름은 접힘 안에만 있어야 한다. 펼치기 전에는 안 보인다.
   check("전문 용어가 표면에 드러나지 않는다",
-    !/정재|편재|정관|편관|식신|상관|타크사|보리완|깔라끼니/.test(body),
-    (body.match(/정재|편재|정관|편관|식신|상관|타크사|보리완|깔라끼니/) ?? [])[0] ?? "");
+    !/정재|편재|정관|편관|식신|상관|타크사|보리완|깔라끼니/.test(closedBody),
+    (closedBody.match(/정재|편재|정관|편관|식신|상관|타크사|보리완|깔라끼니/) ?? [])[0] ?? "");
   check("체계 이름이 표면에 드러나지 않는다",
-    !/수비학|서양 점성술/.test(body));
+    !/수비학|서양 점성술/.test(closedBody));
 
   console.log("\n[5] 궁합 초대");
   await page.getByRole("link", { name: "궁합 보러 가기" }).click();
@@ -482,7 +508,8 @@ try {
   await page.getByRole("button", { name: /내 운세 보기|계산하는 중/ }).click();
   await page.waitForURL("**/result/**", { timeout: 15000 });
   await settled(page);
-  const noTimeBody = await page.locator("body").innerText();
+  await openResultSections(page);
+  const noTimeBody =await page.locator("body").innerText();
   check("시간이 없으면 정밀도가 떨어진다고 밝힌다",
     noTimeBody.includes("태어난 시간을 넣지 않아"));
 
@@ -581,9 +608,7 @@ try {
   await page.getByRole("button", { name: /내 운세 보기|계산하는 중/ }).click();
   await page.waitForURL("**/result/**", { timeout: 15000 });
   await settled(page);
-  await page.evaluate(() => {
-    document.querySelectorAll("details").forEach((d) => { d.open = true; });
-  });
+  await openResultSections(page);
   const lunarBody = await page.locator("body").innerText();
   // 음력 1994년 2월 4일은 양력 1994년 3월 15일이고, 그날의 일간은 경이다.
   check("음력이 양력으로 바뀌어 계산된다",
@@ -719,9 +744,7 @@ try {
   await page.getByRole("button", { name: /내 운세 보기|계산하는 중/ }).click();
   await page.waitForURL("**/result/**", { timeout: 15000 });
   await settled(page);
-  await page.evaluate(() => {
-    document.querySelectorAll("details").forEach((d) => { d.open = true; });
-  });
+  await openResultSections(page);
   const placeBody = await page.locator("body").innerText();
   check("결과에 출생지와 그때 시차를 밝힌다",
     placeBody.includes("뉴욕 · 미국 · UTC-4"),
@@ -734,11 +757,8 @@ try {
   // 해설 페이지를 거쳤으니 결과 화면으로 돌아온다. 영역 접힘 안에 축
   // 접힘이 또 들어 있어 한 번 눌러서는 안쪽까지 열리지 않는다.
   await page.goto(resultUrl, { waitUntil: "networkidle" });
-  await page.evaluate(() => {
-    document.querySelectorAll("details").forEach((d) => {
-      d.open = true;
-    });
-  });
+  await settled(page);
+  await openResultSections(page);
   const opened = await page.locator("body").innerText();
   check("펼치면 판정 근거가 나온다", /정재|편재|타크사|보리완|생명수|일간/.test(opened));
   check("펼치면 발언하지 않는 체계도 밝힌다",
