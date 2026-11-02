@@ -115,18 +115,23 @@ describe("결과 본문 배치", () => {
       const bodies = findAllByKey(document, uxKey("01.result_body"));
       expect(bodies.length, `${label} 의 01.result_body 요소 수`).toBe(1);
       const keys = childKeys(found(bodies[0], "result_body"));
+      // 판매가 닫힌 영어 화면에서 사지 않은 결과는 유료 안내 자리가 요소째 없다
+      const slotKeys = locale === "ko" ? ["01.paid_slot"] : [];
       const expectedKeys = isCreator
-        ? ["01.fortune_summary", "01.paid_slot", "01.type_block", "03.reaction_list", "02.section_list"]
-        : ["01.fortune_summary", "01.paid_slot", "01.type_block", "02.section_list"];
+        ? ["01.fortune_summary", ...slotKeys, "01.type_block", "03.reaction_list", "02.section_list"]
+        : ["01.fortune_summary", ...slotKeys, "01.type_block", "02.section_list"];
       expect(keys, `${label} 의 직계 자식 덩어리`).toEqual(expectedKeys.map(uxKey));
 
       const summary = firstByKey(document, "01.fortune_summary");
-      const slot = firstByKey(document, "01.paid_slot");
       if (locale === "en") {
-        expect(slot.getAttribute("data-empty"), `${label} 유료 안내 자리 data-empty`).toBe("true");
-        expect(slot.children.length, `${label} 유료 안내 자리 자식 요소 수`).toBe(0);
-        expect((slot.textContent ?? "").trim(), `${label} 유료 안내 자리 글`).toBe("");
+        expect(findAllByKey(document, uxKey("01.paid_slot")).length, `${label} 의 01.paid_slot 요소 수`).toBe(0);
+        expect(document.querySelectorAll("[data-empty]").length, `${label} 의 [data-empty] 요소 수`).toBe(0);
+        expect(
+          summary.nextElementSibling?.getAttribute("data-ux-key"),
+          `${label} 운세 요약의 다음 형제 Key`,
+        ).toBe(uxKey("01.type_block"));
       }
+      const slot = locale === "ko" ? firstByKey(document, "01.paid_slot") : null;
       const later = [
         firstByKey(document, "01.type_name"),
         firstByKey(document, "01.type_image"),
@@ -135,7 +140,9 @@ describe("결과 본문 배치", () => {
       ];
       for (const element of later) {
         expect(isBefore(summary, element), `${label} 운세 요약이 ${element.getAttribute("data-ux-key")} 보다 앞`).toBe(true);
-        expect(isBefore(slot, element), `${label} 유료 안내 자리가 ${element.getAttribute("data-ux-key")} 보다 앞`).toBe(true);
+        if (slot !== null) {
+          expect(isBefore(slot, element), `${label} 유료 안내 자리가 ${element.getAttribute("data-ux-key")} 보다 앞`).toBe(true);
+        }
       }
       expect(textsByKey(document, uxKey("02.section_toggle"))[0], `${label} 첫 구획 제목`).toBe(messages.personalityTitle);
       expect(textsByKey(document, uxKey("01.fortune_summary_title"))[0], `${label} 운세 요약 제목`).toBe(messages.fortuneSummaryTitle);
@@ -167,6 +174,8 @@ describe("접힘 처음 상태", () => {
         isCreator,
         saved: {},
         messages: getResultLayoutMessages(locale),
+        // 사지 않은 결과라 유료 안내 자리는 ko 에만 있다
+        paidSlotShown: locale === "ko",
       });
       const { document, close } = await renderDoc(locale, resultId, context);
 
@@ -189,9 +198,19 @@ describe("접힘 처음 상태", () => {
         expect(isHidden(sentence) && sentence.closest(`[data-ux-key="${uxKey("02.section_body")}"]`) !== null, `${label} 문장이 숨은 본문 안`).toBe(true);
       }
 
+      // 기대 구획 목록: 문장이 1개 이상인 문장 구획과 custom 구획, 그리고 맨 앞 성격 설명 구획
+      const expectedSectionIds = [
+        PERSONALITY_SECTION_ID,
+        ...reading.sections.filter((section) => section.kind === "custom" || section.sentences.length >= 1).map((section) => section.id),
+      ];
+      expect(new Set(model.sections.map((entry) => entry.id)), `${label} 의 모델 구획 목록`).toEqual(new Set(expectedSectionIds));
       for (const section of reading.sections) {
         if (section.kind !== "sentences") continue;
         const index = model.sections.findIndex((entry) => entry.id === section.id);
+        if (section.sentences.length === 0) {
+          expect(index, `${label} 문장 없는 구획 ${section.id} 의 모델 위치`).toBeLessThan(0);
+          continue;
+        }
         expect(index, `${label} 구획 ${section.id} 의 모델 위치`).toBeGreaterThanOrEqual(0);
         const bodyText = bodies[index]?.textContent ?? "";
         for (const sentence of section.sentences) expect(bodyText.includes(sentence.text), `${label} ${section.id} 문장 ${sentence.text}`).toBe(true);
@@ -208,7 +227,8 @@ describe("접힘 처음 상태", () => {
         `${label} 성격 설명 본문 문장`,
       ).toEqual(expectedSentences);
 
-      for (const shortKey of ["01.fortune_summary", "01.paid_slot", "01.type_block"]) {
+      // 판매가 닫힌 en 의 사지 않은 결과에는 유료 안내 자리가 없다
+      for (const shortKey of locale === "ko" ? ["01.fortune_summary", "01.paid_slot", "01.type_block"] : ["01.fortune_summary", "01.type_block"]) {
         expect(isHidden(firstByKey(document, shortKey)), `${label} ${shortKey} 숨김 여부`).toBe(false);
       }
       const reactionLists = findAllByKey(document, uxKey("03.reaction_list"));
@@ -218,49 +238,55 @@ describe("접힘 처음 상태", () => {
     }
 
     // 문장이 0개인 문장 구획 하나를 빈 목록으로 바꾼 변형은 그 구획만 빠진다.
+    // READINGS 24건이 모두 성별이 있어 성별 없는 입력이 없으므로, 대운(luck_flow) 구획 문장을 비운 변형으로 대신한다.
+    // 첫 반복은 첫 비성격 문장 구획, 둘째 반복이 대운 구획이다.
     const baseReading = await buildResultReading(fixtureInput.input, "ko", SELECTION_REFERENCE_TIME);
-    const emptied = found(
+    const firstEmptied = found(
       baseReading.sections.find((section) => section.kind === "sentences" && section.id !== PERSONALITY_SECTION_ID),
       "R_EMPTY_SECTION",
     );
-    const baseModel = assembleResultBody({ reading: baseReading, isCreator: true, saved: {}, messages: getResultLayoutMessages("ko") });
-    const emptiedTitle = found(
-      baseModel.sections.find((section) => section.id === emptied.id),
-      "R_EMPTY_SECTION 제목",
-    ).title;
-    const variantId = withReading(resultId, (base) => ({
-      sections: base.sections.map((section) => (section.id === emptied.id && section.kind === "sentences" ? { ...section, sentences: [] } : section)),
-    }));
-    try {
-      const variantReading = found(await createReadingSource({}).reading(variantId, "ko"), "변형 읽기");
-      const variantModel = assembleResultBody({ reading: variantReading, isCreator: true, saved: {}, messages: getResultLayoutMessages("ko") });
-      const { document, close } = await renderDoc("ko", variantId, creatorContext(variantId));
-      const variantTitles = textsByKey(document, uxKey("02.section_toggle"));
-      const variantBodies = findAllByKey(document, uxKey("02.section_body"));
-      close();
+    const luckSection = baseReading.sections.find((section) => section.id === "luck_flow");
+    expect(luckSection?.kind === "sentences" && luckSection.sentences.length >= 1, "luck_flow 문장 구획이 읽기에 있고 문장이 1개 이상").toBe(true);
+    const baseModel = assembleResultBody({ reading: baseReading, isCreator: true, saved: {}, messages: getResultLayoutMessages("ko"), paidSlotShown: true });
+    for (const emptiedId of [firstEmptied.id, "luck_flow"]) {
+      const emptiedTitle = found(
+        baseModel.sections.find((section) => section.id === emptiedId),
+        `${emptiedId} 제목`,
+      ).title;
+      const variantId = withReading(resultId, (base) => ({
+        sections: base.sections.map((section) => (section.id === emptiedId && section.kind === "sentences" ? { ...section, sentences: [] } : section)),
+      }));
+      try {
+        const variantReading = found(await createReadingSource({}).reading(variantId, "ko"), "변형 읽기");
+        const variantModel = assembleResultBody({ reading: variantReading, isCreator: true, saved: {}, messages: getResultLayoutMessages("ko"), paidSlotShown: true });
+        const { document, close } = await renderDoc("ko", variantId, creatorContext(variantId));
+        const variantTitles = textsByKey(document, uxKey("02.section_toggle"));
+        const variantBodies = findAllByKey(document, uxKey("02.section_body"));
+        close();
 
-      const expectedIds = baseModel.sections.map((section) => section.id).filter((id) => id !== emptied.id);
-      expect.soft(
-        variantModel.sections.map((section) => section.id),
-        "빈 구획을 뺀 구획 차례(모델)",
-      ).toEqual(expectedIds);
-      expect.soft(variantTitles.filter((title) => title === emptiedTitle).length, "빈 구획 제목의 02.section_toggle 수").toBe(0);
-      expect.soft(
-        variantTitles,
-        "나머지 구획 토글 제목과 차례",
-      ).toEqual(baseModel.sections.filter((section) => section.id !== emptied.id).map((section) => section.title));
-      expect.soft(variantBodies.filter((body) => (body.textContent ?? "").trim() === "").length, "빈 02.section_body 수").toBe(0);
-      const customIds = baseReading.sections.filter((section) => section.kind === "custom").map((section) => section.id);
-      for (const id of customIds) expect.soft(variantModel.sections.some((section) => section.id === id), `custom 구획 ${id} 유지`).toBe(true);
-    } finally {
-      resetReadingVariants();
+        const expectedIds = baseModel.sections.map((section) => section.id).filter((id) => id !== emptiedId);
+        expect.soft(
+          variantModel.sections.map((section) => section.id),
+          `${emptiedId} 를 뺀 구획 차례(모델)`,
+        ).toEqual(expectedIds);
+        expect.soft(variantTitles.filter((title) => title === emptiedTitle).length, `${emptiedId} 제목의 02.section_toggle 수`).toBe(0);
+        expect.soft(
+          variantTitles,
+          `${emptiedId} 변형의 나머지 구획 토글 제목과 차례`,
+        ).toEqual(baseModel.sections.filter((section) => section.id !== emptiedId).map((section) => section.title));
+        expect.soft(variantBodies.filter((body) => (body.textContent ?? "").trim() === "").length, `${emptiedId} 변형의 빈 02.section_body 수`).toBe(0);
+        const customIds = baseReading.sections.filter((section) => section.kind === "custom").map((section) => section.id);
+        for (const id of customIds) expect.soft(variantModel.sections.some((section) => section.id === id), `custom 구획 ${id} 유지`).toBe(true);
+      } finally {
+        resetReadingVariants();
+      }
     }
 
     // 모든 결과의 렌더에서 문장 구획 본문에는 문장이 하나 이상 있다.
     const problems: string[] = [];
     for (const entry of await loadReadings(["ko"])) {
       const reading = found(entry.readings.ko, `${entry.id} ko 읽기`);
-      const entryModel = assembleResultBody({ reading, isCreator: true, saved: {}, messages: getResultLayoutMessages("ko") });
+      const entryModel = assembleResultBody({ reading, isCreator: true, saved: {}, messages: getResultLayoutMessages("ko"), paidSlotShown: true });
       const { document, close } = await renderDoc("ko", entry.id, creatorContext(entry.id));
       const entryBodies = findAllByKey(document, uxKey("02.section_body"));
       for (const section of reading.sections) {
