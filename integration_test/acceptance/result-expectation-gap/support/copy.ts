@@ -16,15 +16,17 @@ export function uxKey(shortKey: string): string {
 }
 
 export const LAYOUT_KO = {
-  fortuneSummaryTitle: "올해와 이달의 운세",
+  fortuneSummaryTitle: "올해의 운세",
   personalityTitle: "성격 설명",
   loading: "결과를 불러오고 있어요",
+  birthTimeNotice: "출생 시각을 넣지 않아 시간에 따라 달라지는 풀이는 빼고 봤어요.",
 } as const;
 
 export const LAYOUT_EN = {
-  fortuneSummaryTitle: "Your year and month ahead",
+  fortuneSummaryTitle: "Your year ahead",
   personalityTitle: "Personality",
   loading: "Loading your result",
+  birthTimeNotice: "You left out your birth time, so readings that depend on the hour are not included.",
 } as const;
 
 export const REACTION_KO = {
