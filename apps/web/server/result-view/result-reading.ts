@@ -147,8 +147,8 @@ export function buildReadingBundle(
       imageAlt: profile.typeName,
     },
     yearFortune,
-    monthFortune: [],
     personality: { features, others },
+    birthTimeKnown: Boolean(input.time),
     sections: [
       ...domainSection("C"),
       ...domainSection("D"),

@@ -13,6 +13,7 @@ export interface ResultLayoutMessages {
   fortuneSummaryTitle: string;
   personalityTitle: string;
   loading: string;
+  birthTimeNotice: string;
 }
 
 export const RESULT_LAYOUT_MESSAGES_KO: ResultLayoutMessages = resultLayoutDictionary.ko;

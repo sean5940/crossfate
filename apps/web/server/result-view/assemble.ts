@@ -13,7 +13,8 @@ export type FoldedSectionModel =
   | { id: string; title: string; kind: "custom" };
 
 export interface ResultBodyModel {
-  fortuneSummary: { title: string; lines: readonly string[] };
+  fortuneSummary: { title: string; lines: readonly string[]; birthTimeNotice: string | null };
+  paidSaleOpen: boolean;
   typeBlock: ResultReading["typeBlock"];
   reactions: { items: readonly ReactionItem[]; saved: Readonly<Record<string, ReactionValue>> } | null;
   sections: readonly FoldedSectionModel[];
@@ -24,9 +25,11 @@ export function assembleResultBody(input: {
   isCreator: boolean;
   saved: Readonly<Record<string, ReactionValue>>;
   messages: ResultLayoutMessages;
+  paidSaleOpen: boolean;
 }): ResultBodyModel {
   return {
-    fortuneSummary: { title: "", lines: [] },
+    fortuneSummary: { title: "", lines: [], birthTimeNotice: null },
+    paidSaleOpen: false,
     typeBlock: input.reading.typeBlock,
     reactions: null,
     sections: [],

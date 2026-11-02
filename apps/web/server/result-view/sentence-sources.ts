@@ -71,7 +71,6 @@ export function domainSentences(section: DomainSection, average: number): Readin
 export function assertSourcesValid(reading: ResultReading): void {
   const all: SentenceSource[] = [
     ...reading.yearFortune,
-    ...reading.monthFortune,
     ...reading.personality.features,
     ...reading.personality.others,
     ...reading.sections.flatMap((s) => (s.kind === "sentences" ? s.sentences : [])),

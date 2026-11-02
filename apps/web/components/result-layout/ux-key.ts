@@ -5,6 +5,7 @@ export type ResultElement01 =
   | "fortune_summary"
   | "fortune_summary_title"
   | "fortune_summary_line"
+  | "birth_time_notice"
   | "paid_slot"
   | "paid_checkout_entry"
   | "type_block"

@@ -23,7 +23,7 @@ const statusText = () => screen.getByRole("status").textContent;
 
 it("messages 를 직접 넘기면 주소의 로캘과 상관없이 그 문구가 나온다", () => {
   nav.params = { locale: "en" };
-  render(<ResultLoadingIndicator messages={{ fortuneSummaryTitle: "", personalityTitle: "", loading: "넘긴 문구" }} />);
+  render(<ResultLoadingIndicator messages={{ fortuneSummaryTitle: "", personalityTitle: "", loading: "넘긴 문구", birthTimeNotice: "" }} />);
 
   expect(statusText()).toBe("넘긴 문구");
 });
@@ -47,6 +47,18 @@ it("주소의 로캘이 사전에 없는 값이면 한국어 문구가 나온다
   render(<ResultLoadingIndicator />);
 
   expect(statusText()).toBe("결과를 불러오고 있어요");
+});
+
+it("자리표시 첫 칸은 줄을 그리지 않은 빈 칸 하나이고 구획 줄은 셋이다", () => {
+  nav.params = { locale: "ko" };
+  render(<ResultLoadingIndicator />);
+
+  const placeholders = screen.getByRole("status").nextElementSibling;
+  expect(placeholders?.getAttribute("aria-hidden")).toBe("true");
+  const blocks = Array.from(placeholders?.children ?? []);
+  expect(blocks).toHaveLength(3);
+  expect(blocks[0]?.children).toHaveLength(0);
+  expect(blocks[2]?.children).toHaveLength(3);
 });
 
 it("진행 문구 요소에 global-launch 첫 로딩 Key 가 그대로 붙는다", () => {
