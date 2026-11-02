@@ -4,30 +4,12 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import type { JSX, ReactNode } from "react";
 
-import { crossRead } from "@crossfate/axes";
 import { computeAll } from "@crossfate/engines";
-import {
-  buildLuckReport,
-  buildProfile,
-  lifeChapters,
-  luckChapters,
-  luckyItems,
-  products,
-  systemSummaries,
-  thisYearLine,
-} from "@crossfate/narrate";
+import { buildLuckReport, luckyItems, products, systemSummaries } from "@crossfate/narrate";
 
 import { unlockReport } from "@/app/actions";
 
-import { DomainSectionView } from "@/components/DomainSection";
-import {
-  LifeFlow,
-  LuckFlow,
-  LuckyPanel,
-  ProfileHero,
-  SeenVsReal,
-  StatBoard,
-} from "@/components/FortunePanels";
+import { LuckyPanel } from "@/components/FortunePanels";
 import { DeleteReading } from "@/components/DeleteReading";
 import { GenderPick } from "@/components/GenderPick";
 import { shouldOmitPaidOffer } from "@/server/paid-sale/paid-sale-gate";
@@ -65,7 +47,6 @@ import { findUnlockedPurchase, paymentAdapter } from "@/lib/purchase";
 import { receiptBusiness, receiptForOwner } from "@/lib/receipt";
 import { isOwner } from "@/lib/ownership";
 import { getReading } from "@/lib/store";
-import { hasTypeArt } from "@/lib/typeArt";
 import { getWeeklyViewStore, recordWeeklyView } from "@/server/metrics/weekly-views";
 import { legacyBodyOpen } from "@/server/open-step/legacy-body-gate";
 import { getNow } from "@/server/fortune-calendar/now-source";
@@ -177,11 +158,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
   }
 
   const readings = computeAll(stored.input);
-  const cross = crossRead(readings);
-  const profile = buildProfile(cross, stored.nickname, locale);
   const lucky = luckyItems(readings, locale);
-  const chapters = lifeChapters(readings, locale);
-  const luck = luckChapters(readings, locale);
 
   // 유료 리포트는 성별을 받아 열 해 흐름을 계산할 수 있을 때만 존재한다.
   const luckReport = buildLuckReport(readings, locale);
@@ -232,12 +209,6 @@ export default async function ResultPage({ params, searchParams }: Params) {
   const unknownAccessOffer = saleContext.globalLaunch && saleContext.access === "unknown";
   const showOffer =
     reportUnopened && !(domesticOffer && (omitPaidOffer || legacyOfferShown || !unknownAccessOffer));
-
-  // 성격, 애정, 직업, 재물 순으로 놓고 시기는 인생 흐름 뒤에 붙인다.
-  const ordered = ["A", "C", "D", "B"]
-    .map((d) => profile.sections.find((s) => s.domain === d))
-    .filter((s): s is NonNullable<typeof s> => Boolean(s));
-  const timing = profile.sections.find((s) => s.domain === "E");
 
   let yearBlock: ReactNode = null;
   if (yearView !== null) {
