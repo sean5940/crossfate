@@ -1,4 +1,4 @@
-import { pack } from "@crossfate/narrate";
+import { fmt, pack, type Locale } from "@crossfate/narrate";
 
 import { buildReadingBundle } from "../result-view/result-reading";
 import { SELECTION_FIXTURE_INPUTS, SELECTION_REFERENCE_TIME } from "./selection-snapshot";
@@ -6,6 +6,30 @@ import { SELECTION_FIXTURE_INPUTS, SELECTION_REFERENCE_TIME } from "./selection-
 export interface KoreanSentence {
   key: string;
   text: string;
+}
+
+interface YearMeaning {
+  headline: string;
+  year: string;
+}
+
+/**
+ * 올해 운세 글로 고를 수 있는 모든 완성 글. 십신별 값 열 개와 대체 값 하나다.
+ * thisYearLine 과 같은 식으로 만들고 연도는 선택 기준 시각의 해를 쓴다.
+ */
+export function listYearFortuneTexts(locale: Locale): readonly KoreanSentence[] {
+  const f = pack(locale).fortune;
+  const year = SELECTION_REFERENCE_TIME.getFullYear();
+  const meanings: [string, YearMeaning][] = [
+    ...Object.entries(f.stages as Record<string, YearMeaning>).map(
+      ([tenGod, meaning]): [string, YearMeaning] => [`fortune.stages.${tenGod}`, meaning],
+    ),
+    ["fortune.plain", f.plain],
+  ];
+  return meanings.map(([key, meaning]) => ({
+    key,
+    text: fmt(f.thisYear, { year, headline: meaning.headline, body: meaning.year }),
+  }));
 }
 
 let cached: readonly KoreanSentence[] | undefined;
