@@ -52,6 +52,7 @@ import { PastPeriodList } from "@/components/fortune-calendar/PastPeriodList";
 import { PeriodDeepArea } from "@/components/fortune-calendar/PeriodDeepArea";
 import { YearArea } from "@/components/fortune-calendar/YearArea";
 import { periodDeepMessagesKo, YEAR_AREA_MESSAGES_KO } from "@/components/fortune-calendar/messages";
+import { resultUxKey } from "@/components/result-layout/ux-key";
 import { localePath, type AppLocale } from "@/i18n/config";
 import { pageContext } from "@/i18n/server";
 import { defaultPayerName } from "@/lib/checkoutCustomer";
@@ -158,8 +159,11 @@ export default async function ResultPage({ params, searchParams }: Params) {
   const offer = resolveSaleOffer(saleContext, "luck-deep");
   // 궁합 안내 줄의 가격도 같은 접속 나라의 궁합 판매 제안으로 적는다. 국내 가격표와 다른 가격(해외 2,900원)일 때만 바뀐다.
   const matchCtaNote = withOfferPrice(t.matchCtaNote, resolveSaleOffer(saleContext, "match-deep"), reportLocale);
-  // 영어 판매는 해외 판매 스위치가 켜졌을 때만 연다. 켜졌으면 영어에서도 결제 구획(#paywall)을 그린다.
-  const omitPaidOffer = shouldOmitPaidOffer(locale, purchase !== null, saleContext.globalLaunch);
+  // 산 결과인지는 getReportView 결과 하나로만 본다. 결제 확인되고 환불되지 않은 구매만 pre_open·opened 다.
+  // findUnlockedPurchase 는 결제 확인 전 구매에도 값을 내므로 이 판정에 쓰지 않는다(ADR-0016 3절).
+  const purchased = reportView.kind === "pre_open" || reportView.kind === "opened";
+  // 영어 판매는 해외 판매 스위치가 켜졌을 때만 연다. 판매가 닫힌 언어 판이어도 산 결과에는 유료 안내 자리를 둔다(UXDR-0020).
+  const omitPaidOffer = shouldOmitPaidOffer(locale, purchased, saleContext.globalLaunch);
   const offerUnavailable = offer.kind === "unavailable";
   // 계약 내용 줄과 지우기 버튼은 결과를 만든 브라우저에만 보인다.
   const owner = await isOwner(id);
@@ -366,6 +370,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
               notice={adapter.notice ? ui.purchase[adapter.notice] : ""}
               live={adapter.live}
               sale={offer}
+              entryUxKey={resultUxKey("01", "paid_checkout_entry")}
               payerName={defaultPayerName(stored.nickname, owner)}
               preview={
                 luckReport.chapters[0] && (
