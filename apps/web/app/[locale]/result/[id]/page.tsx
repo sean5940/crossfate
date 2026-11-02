@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
-import type { ReactNode } from "react";
+import type { JSX, ReactNode } from "react";
 
 import { crossRead } from "@crossfate/axes";
 import { computeAll } from "@crossfate/engines";
@@ -53,6 +53,9 @@ import { PeriodDeepArea } from "@/components/fortune-calendar/PeriodDeepArea";
 import { YearArea } from "@/components/fortune-calendar/YearArea";
 import { GROUP_AREA_MESSAGES_KO, KEPT_PANEL_MESSAGES_KO } from "@/components/fortune-calendar/group-messages";
 import { periodDeepMessagesKo, YEAR_AREA_MESSAGES_KO } from "@/components/fortune-calendar/messages";
+import { getReactionMessages } from "@/components/reactions/messages";
+import { ResultBody } from "@/components/result-layout/ResultBody";
+import { getResultLayoutMessages } from "@/components/result-layout/messages";
 import { resultUxKey } from "@/components/result-layout/ux-key";
 import { localePath, type AppLocale } from "@/i18n/config";
 import { pageContext } from "@/i18n/server";
@@ -74,7 +77,9 @@ import { getKeptDeepPanels } from "@/server/groups/kept-view";
 import { getResultGroupArea } from "@/server/groups/result-group-area";
 import { getReportView } from "@/server/open-step/report-view";
 import { getReactionStore, type ReactionValue } from "@/server/reactions/reaction-store";
+import { assembleResultBody, insertSectionAfter } from "@/server/result-view/assemble";
 import { getCreatorCheck } from "@/server/result-view/creator-check";
+import { REACTION_ITEMS_MIN } from "@/server/result-view/reaction-items";
 import { readRequestCookieHeader } from "@/server/result-view/request-cookie";
 import { getResultReadingSource } from "@/server/result-view/result-reading-source";
 
@@ -196,6 +201,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
   const purchased = reportView.kind === "pre_open" || reportView.kind === "opened";
   // 영어 판매는 해외 판매 스위치가 켜졌을 때만 연다. 판매가 닫힌 언어 판이어도 산 결과에는 유료 안내 자리를 둔다(UXDR-0020).
   const omitPaidOffer = shouldOmitPaidOffer(locale, purchased, saleContext.globalLaunch);
+  const paidSlotShown = !omitPaidOffer;
   const offerUnavailable = offer.kind === "unavailable";
   // 계약 내용 줄과 지우기 버튼은 결과를 만든 브라우저에만 보인다.
   const owner = await isOwner(id);
@@ -280,77 +286,48 @@ export default async function ResultPage({ params, searchParams }: Params) {
     );
   }
 
-  return (
-    <main className="mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20">
-      <p className="font-display text-xs tracking-[0.35em] text-[var(--color-gold)]/70">
-        CROSSFATE
-      </p>
-      <h1 className="mt-3 mb-7 font-display text-2xl font-bold text-[var(--color-muted)]">
-        {t.title}
-      </h1>
+  // 올해 구획은 올해 단계가 열렸을 때만 `luck_flow` 뒤에 끼운다. 그룹 자리와 남은 판은 있을 때만 목록 끝에 붙인다.
+  let model = assembleResultBody({
+    reading,
+    isCreator,
+    saved: savedReactions,
+    messages: getResultLayoutMessages(locale),
+    paidSlotShown,
+  });
+  if (yearBlock !== null) model = insertSectionAfter(model, "luck_flow", { id: "year_fortune", title: t.thisYear, kind: "custom" });
+  if (groupBlock !== null) {
+    model = insertSectionAfter(model, "", { id: "group_area", title: GROUP_AREA_MESSAGES_KO.title, kind: "custom" });
+  }
+  if (keptBlock !== null) model = insertSectionAfter(model, "", { id: "kept_deep", title: keptTitle, kind: "custom" });
+  if (model.fortuneSummary.lines.length === 0) console.error("result-view: 운세 요약 줄이 없다", id);
+  if (isCreator && model.reactions === null) console.warn(`result-view: 반응 항목이 ${REACTION_ITEMS_MIN}개보다 적다`, id);
 
-      <div data-ux-key={uxKeyGL("02", "free_result")}>
-      <ProfileHero
-        profile={profile}
-        lucky={lucky}
-        artAvailable={hasTypeArt(profile.typeArt)}
-        t={ui.fortune}
-      />
-
-      {!stored.input.time && (
-        <p className="mt-4 rounded-xl border border-[var(--color-majority)]/30 bg-[var(--color-majority)]/10 px-4 py-3 text-[12px] leading-relaxed text-[var(--color-majority)]">
-          {t.noTime}
-        </p>
-      )}
-
-      <StatBoard profile={profile} t={ui.fortune} />
-      <SeenVsReal profile={profile} t={ui.fortune} />
-
-      {ordered.map((section) => (
-        <DomainSectionView key={section.domain} section={section} t={ui.verdict} />
-      ))}
-
-      <LifeFlow chapters={chapters} t={ui.fortune} />
-      <LuckFlow chapters={luck} t={ui.fortune} />
-
-      {yearBlock ?? (
-        <section className="mt-10 rounded-2xl border border-[var(--color-gold)]/25 bg-[var(--color-gold)]/8 p-5">
-          <p className="text-[11px] font-semibold tracking-wider text-[var(--color-gold)]">
-            {t.thisYear}
-          </p>
-          <p className="mt-2 text-[15px] leading-relaxed">
-            {thisYearLine(readings, locale)}
-          </p>
-        </section>
-      )}
-
-      {timing && <DomainSectionView section={timing} t={ui.verdict} />}
-
-      {profile.cautions.length > 0 && (
-        <section className="mt-12">
-          <h2 className="font-display text-2xl font-bold">{t.cautionsTitle}</h2>
-          <p className="mt-2 text-[13px] leading-relaxed text-[var(--color-muted)]">
-            {t.cautionsIntro}
-          </p>
-          <ul className="mt-4 space-y-2.5">
-            {profile.cautions.map((c) => (
-              <li
-                key={c.title}
-                className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] px-4 py-3.5"
-              >
-                <p className="text-[14px] font-semibold text-[var(--color-gold-soft)]">
-                  {c.title}
-                </p>
-                <p className="mt-1.5 text-[14px] leading-relaxed">{c.body}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <LuckyPanel lucky={lucky} t={ui.fortune} />
+  // 접힌 구획 가운데 문장이 아니라 화면 조각으로 그리는 본문이다.
+  const customSectionBodies: Record<string, JSX.Element> = {
+    lucky_items: <LuckyPanel lucky={lucky} t={ui.fortune} />,
+    cross_compare: (
+      <div className="space-y-2 pb-4">
+        <p className="text-[13px] leading-relaxed text-[var(--color-muted)]">{t.howBody}</p>
+        <BirthPlaceRow input={stored.input} locale={locale} t={t} />
+        {systemSummaries(readings, locale).map((s) => (
+          <div
+            key={s.system}
+            className="flex items-baseline gap-3 rounded-xl border border-[var(--color-line)] bg-[var(--color-card)] px-4 py-2.5"
+          >
+            <span className="w-20 shrink-0 text-[12px] text-[var(--color-muted)]">{s.name}</span>
+            <span className="text-[13px]">{s.summary}</span>
+          </div>
+        ))}
       </div>
+    ),
+  };
+  if (yearBlock !== null) customSectionBodies.year_fortune = <>{yearBlock}</>;
+  if (groupBlock !== null) customSectionBodies.group_area = <>{groupBlock}</>;
+  if (keptBlock !== null) customSectionBodies.kept_deep = <>{keptBlock}</>;
 
+  // 자리를 두지 않는 결과(판매가 닫힌 언어 판의 사지 않은 결과)는 리포트 자리를 만들지 않는다.
+  const paidSlot = !paidSlotShown ? null : (
+    <>
       {/* 열기 전·연 뒤 구매는 리포트를 여기서 그린다. 그릴지는 getReportView 하나가 정하므로
           아래 결제 구획의 성별·열 해 흐름 조건과 묶지 않는다. */}
       {reportView.kind !== "unchanged" && (
@@ -422,33 +399,26 @@ export default async function ResultPage({ params, searchParams }: Params) {
           t={ui.genderPick}
         />
       )}
+    </>
+  );
 
-      {groupBlock}
-      {keptBlock}
+  return (
+    <main className="mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20">
+      <header className="mb-7 flex items-baseline justify-between gap-4">
+        <span className="font-display text-xs tracking-[0.35em] text-[var(--color-gold)]/70">CROSSFATE</span>
+        <h1 className="font-display text-2xl font-bold text-[var(--color-muted)]">{t.title}</h1>
+      </header>
 
-      {/* 계산 근거는 맨 뒤에 접어둔다. 신뢰를 위한 것이지 읽을거리가 아니다. */}
-      <details className="mt-12">
-        <summary className="cursor-pointer list-none rounded-full border border-[var(--color-line)] px-4 py-2.5 text-center text-[13px] font-semibold text-[var(--color-muted)]">
-          {t.howSummary}
-        </summary>
-        <div className="mt-4 space-y-2">
-          <p className="text-[13px] leading-relaxed text-[var(--color-muted)]">
-            {t.howBody}
-          </p>
-          <BirthPlaceRow input={stored.input} locale={locale} t={t} />
-          {systemSummaries(readings, locale).map((s) => (
-            <div
-              key={s.system}
-              className="flex items-baseline gap-3 rounded-xl border border-[var(--color-line)] bg-[var(--color-card)] px-4 py-2.5"
-            >
-              <span className="w-20 shrink-0 text-[12px] text-[var(--color-muted)]">
-                {s.name}
-              </span>
-              <span className="text-[13px]">{s.summary}</span>
-            </div>
-          ))}
-        </div>
-      </details>
+      <div data-ux-key={uxKeyGL("02", "free_result")}>
+        <ResultBody
+          model={model}
+          resultId={id}
+          locale={locale}
+          paidSlot={paidSlot}
+          customSectionBodies={customSectionBodies}
+          reactionMessages={getReactionMessages(locale)}
+        />
+      </div>
 
       <ShareBar path={`/result/${id}`} />
 
@@ -459,9 +429,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
         >
           {t.matchCta}
         </Link>
-        <p className="mt-3 text-center text-xs text-[var(--color-muted)]">
-          {matchCtaNote}
-        </p>
+        <span className="mt-3 block text-center text-xs text-[var(--color-muted)]">{matchCtaNote}</span>
       </div>
 
       {/* 결과를 만든 브라우저에만 보인다. 링크를 공유받은 사람은 지울 수 없다. */}
