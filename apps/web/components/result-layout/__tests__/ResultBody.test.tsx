@@ -1,0 +1,83 @@
+// @vitest-environment jsdom
+/** @jsxRuntime classic */
+/** @jsx React.createElement */
+
+import * as React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
+
+import { REACTION_MESSAGES_KO } from "@/components/reactions/messages";
+import { ResultBody } from "@/components/result-layout/ResultBody";
+import type { ResultBodyModel } from "@/server/result-view/assemble";
+
+const ITEMS = ["a", "b", "c"].map((k, i) => ({
+  itemKey: `axis:v:${i}`,
+  text: `특징${k}`,
+  source: { system: "axis", verdict: "v", slot: i },
+}));
+
+function modelWith(reactions: boolean): ResultBodyModel {
+  return {
+    fortuneSummary: { title: "운세", lines: ["올해 문장"] },
+    typeBlock: { name: "유형 이름", imageSrc: "/types/a.jpg", imageAlt: "유형 그림" },
+    reactions: reactions ? { items: ITEMS, saved: {} } : null,
+    sections: [
+      { id: "p", title: "성격 설명", kind: "sentences", sentences: ["기타 문장"] },
+      { id: "lucky_items", title: "행운", kind: "custom" },
+    ],
+  };
+}
+
+function render(model: ResultBodyModel, custom: Record<string, React.JSX.Element> = { lucky_items: <i>행운 본문</i> }): Document {
+  const html = renderToStaticMarkup(
+    <ResultBody
+      model={model}
+      resultId="r1"
+      locale="ko"
+      paidSlot={<b>안내</b>}
+      customSectionBodies={custom}
+      reactionMessages={REACTION_MESSAGES_KO}
+    />,
+  );
+  return new DOMParser().parseFromString(html, "text/html");
+}
+
+function childKeys(doc: Document): (string | null)[] {
+  const body = doc.querySelector('[data-ux-key="ux.result_expectation_gap.01.result_body"]');
+  return Array.from(body?.children ?? []).map((c) => c.getAttribute("data-ux-key"));
+}
+
+describe("결과 본문 직계 자식", () => {
+  it("창작자는 요약·안내 자리·유형·반응 묶음·구획 목록 순서로 다섯 덩어리가 나온다", () => {
+    expect(childKeys(render(modelWith(true)))).toEqual([
+      "ux.result_expectation_gap.01.fortune_summary",
+      "ux.result_expectation_gap.01.paid_slot",
+      "ux.result_expectation_gap.01.type_block",
+      "ux.result_expectation_gap.03.reaction_list",
+      "ux.result_expectation_gap.02.section_list",
+    ]);
+  });
+
+  it("반응 묶음이 없는 모델은 네 덩어리가 나오고 반응 요소가 하나도 없다", () => {
+    const doc = render(modelWith(false));
+    expect(childKeys(doc)).toHaveLength(4);
+    expect(doc.querySelectorAll('[data-ux-key*=".03."]')).toHaveLength(0);
+  });
+});
+
+describe("접힌 구획 목록", () => {
+  it("서버 렌더에서 구획마다 접힌 버튼 하나와 hidden 본문이 나온다", () => {
+    const doc = render(modelWith(false));
+    const toggles = Array.from(doc.querySelectorAll("button"));
+    expect(toggles.map((b) => b.getAttribute("aria-expanded"))).toEqual(["false", "false"]);
+    expect(doc.querySelectorAll('[data-ux-key$=".02.section_body"][hidden]')).toHaveLength(2);
+  });
+
+  it("직접 그리는 구획의 본문을 넘겨 주지 않으면 그 구획만 빠지고 오류를 남긴다", () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const doc = render(modelWith(false), {});
+    expect(doc.querySelectorAll("button")).toHaveLength(1);
+    expect(spy).toHaveBeenCalledTimes(1);
+    spy.mockRestore();
+  });
+});
