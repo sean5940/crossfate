@@ -10,7 +10,7 @@ stack: nextjs
 adr-id: '0003'
 input-docs:
   - docs/superpowers/specs/2026-09-06-crossfate-design.md
-related: []
+related: [product:decisions/adr/0016-result-page-assembly.md]
 supersedes: null
 superseded-by: null
 ---
