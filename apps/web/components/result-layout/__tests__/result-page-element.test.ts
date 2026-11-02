@@ -34,7 +34,11 @@ vi.mock("@/lib/store", () => ({
       ? { id, nickname: "시험", input: { date: "1990-05-17", time: "09:30" }, createdAt: "2026-09-06T00:00:00.000Z" }
       : null,
 }));
-vi.mock("@/lib/ownership", () => ({ isOwner: async () => false }));
+vi.mock("@/lib/ownership", () => ({
+  isOwner: async () => false,
+  isOwnerInCookieHeader: async () => false,
+  ownerCookieHeader: async () => "",
+}));
 vi.mock("@/lib/purchase", () => ({
   findUnlockedPurchase: async () => null,
   paymentAdapter: () => ({ live: false, notice: null }),
@@ -59,12 +63,11 @@ describe("결과 화면 진입점", () => {
     expect(renderToStaticMarkup(await resultPageElement("ko", "result-fixture-1"))).toBe(direct);
   });
 
-  // 빈 요소를 내는 진입점이 빈 화면끼리의 비교로 통과하지 못하게, 지금 페이지가 그려졌고 새 본문은 아직 없음을 본다.
-  // 결과 페이지에 새 본문을 붙이는 구현 task 가 마지막 단언을 toContain 으로 뒤집는다.
-  it("진입점은 지금 결과 페이지를 그리고 새 결과 본문 구획은 아직 그리지 않는다", async () => {
+  // 빈 요소를 내는 진입점이 빈 화면끼리의 비교로 통과하지 못하게, 페이지가 그려졌고 새 본문이 들어 있음을 본다.
+  it("진입점은 결과 페이지를 그리고 새 결과 본문 구획을 그린다", async () => {
     const html = renderToStaticMarkup(await resultPageElement("ko", "result-fixture-1"));
 
     expect(html).toContain("CROSSFATE");
-    expect(html).not.toContain("ux.result_expectation_gap.01.result_body");
+    expect(html).toContain("ux.result_expectation_gap.01.result_body");
   });
 });
