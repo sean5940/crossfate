@@ -26,7 +26,15 @@ import {
   useBrowserContext,
   useOwnerSecret,
 } from "./support/browser-context";
-import { createReadingSource, pickRepresentatives, readingIdOf, useReadingSource } from "./support/reading-fixture";
+import { englishConfigModule } from "./support/english-context";
+import {
+  createReadingSource,
+  pickRepresentatives,
+  readingIdOf,
+  resetReadingVariants,
+  useReadingSource,
+  withReading,
+} from "./support/reading-fixture";
 import { purchaseStoreFor, useReactionStore } from "./support/store-swap";
 import { createMemoryReactionStore } from "@/server/reactions/memory-reaction-store";
 
@@ -39,7 +47,10 @@ vi.mock("@/server/reactions/reaction-store", async (importOriginal) =>
 );
 vi.mock("@/server/purchases/purchase-store", async () => (await import("./support/store-swap")).holderPurchaseStoreModule);
 
-afterEach(restoreOwnerSecret);
+afterEach(() => {
+  restoreOwnerSecret();
+  resetReadingVariants();
+});
 
 describe("env: HTML 읽기 도우미", () => {
   it("env: node 파일에서 HTML 문자열을 JSDOM 으로 읽어 [data-ux-key=\"x\"] 를 찾는다", () => {
@@ -95,11 +106,15 @@ describe("env: HTML 읽기 도우미", () => {
 describe("env: 문구 상수 견주기", () => {
   it("env: diffCopy 는 같은 값이면 빈 배열이고 다른 값과 없는 키는 항목으로 낸다", () => {
     const same = diffCopy(LAYOUT_KO, { ...LAYOUT_KO });
-    const different = diffCopy(LAYOUT_KO, { personalityTitle: "성격", loading: LAYOUT_KO.loading });
+    const different = diffCopy(LAYOUT_KO, {
+      personalityTitle: "성격",
+      loading: LAYOUT_KO.loading,
+      birthTimeNotice: LAYOUT_KO.birthTimeNotice,
+    });
 
     expect(same).toEqual([]);
     expect(different).toEqual([
-      'fortuneSummaryTitle: 기대 "올해와 이달의 운세" 실제 (없음)',
+      'fortuneSummaryTitle: 기대 "올해의 운세" 실제 (없음)',
       'personalityTitle: 기대 "성격 설명" 실제 "성격"',
     ]);
   });
@@ -110,7 +125,7 @@ const stubReading = (resultId: string): ResultReading => ({
   locale: "ko",
   typeBlock: { name: "", imageSrc: "", imageAlt: "" },
   yearFortune: [],
-  monthFortune: [],
+  birthTimeKnown: true,
   personality: { features: [], others: [] },
   sections: [],
 });
@@ -140,6 +155,49 @@ describe("env: 읽기 원천 대체", () => {
 
     expect(reading).toBe(built);
     expect(build.mock.calls).toEqual([[inputs[0]?.input, "en", SELECTION_REFERENCE_TIME]]);
+  });
+});
+
+describe("env: 읽기 변형과 영어 문맥", () => {
+  const inputs = [{ id: "a", input: { marker: "입력 a" } as never }];
+  const base: ResultReading = { ...stubReading("r-reg-a"), typeBlock: { name: "기본 이름", imageSrc: "/a.jpg", imageAlt: "그림" } };
+  const source = () => createReadingSource({ inputs, build: async () => base });
+
+  it("env: 읽기 변형은 patch 한 칸만 바꾸고 나머지는 base 와 같으며 resultId 는 변형 id 다", async () => {
+    const variantId = withReading(readingIdOf("a"), { birthTimeKnown: false });
+
+    const variant = await source().reading(variantId, "ko");
+
+    expect(variantId).not.toBe(readingIdOf("a"));
+    expect(variant).toEqual({ ...base, birthTimeKnown: false, resultId: variantId });
+  });
+
+  it("env: 읽기 변형의 함수 patch 는 base 읽기와 로캘을 받는다", async () => {
+    const variantId = withReading(readingIdOf("a"), (given, locale) => ({
+      typeBlock: { ...given.typeBlock, name: `${given.typeBlock.name}-${locale}` },
+    }));
+
+    const variant = await source().reading(variantId, "en");
+
+    expect(variant?.typeBlock.name).toBe("기본 이름-en");
+  });
+
+  it("env: 모르는 base 의 읽기 변형은 null 이다", async () => {
+    const variantId = withReading(readingIdOf("missing"), { birthTimeKnown: false });
+
+    expect(await source().reading(variantId, "ko")).toBeNull();
+  });
+
+  it("env: 영어 문맥은 enabledLocales 에 en 을 담고 globalLaunch 는 옵션이 참일 때만 true 를 낸다", async () => {
+    const original = await vi.importActual<typeof import("@/i18n/config")>("@/i18n/config");
+
+    const byDefault = englishConfigModule(original);
+    const launched = englishConfigModule(original, { globalLaunch: true });
+
+    expect(byDefault.enabledLocales()).toContain("en");
+    expect(byDefault.isEnabledLocale("en")).toBe(true);
+    expect(byDefault.isGlobalLaunchEnabled()).toBe(original.isGlobalLaunchEnabled());
+    expect(launched.isGlobalLaunchEnabled()).toBe(true);
   });
 });
 

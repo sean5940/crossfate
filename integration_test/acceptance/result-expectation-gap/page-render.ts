@@ -8,9 +8,11 @@
  * `vi.mock` 은 호이스팅 때문에 도우미가 대신 걸 수 없다. 시험 파일이 머리에 아래 줄을 복사한다.
  * 상대 경로는 integration_test/acceptance/result-expectation-gap/ 바로 아래 시험 파일 기준이다.
  * test/acceptance/result-expectation-gap/ 아래 파일은 `./` 를 `../../../integration_test/acceptance/result-expectation-gap/` 로 바꾼다.
- * 이 base 에서 `en` 은 꺼져 있어 `resultPageElement("en", …)` 가 던진다. 첫 줄이 검수용 미리보기로 켠다(`i18n/config.ts` 가 import 때 읽는다).
+ * 이 base 에서 `en` 은 꺼져 있어 `resultPageElement("en", …)` 가 던진다. 영어를 렌더하는 시험은 영어 문맥 도우미로 켠다.
+ *   (`./support/english-context` 의 `englishConfigModule` 을 `@/i18n/config` 대체로 걸고 `afterAll` 에서 되돌린다. 환경 값 대입은 쓰지 않는다.)
  *
- *   vi.hoisted(() => { process.env.NEXT_PUBLIC_PREVIEW_LOCALES = "en"; });
+ *   vi.mock("@/i18n/config", async (importOriginal) => (await import("./support/english-context")).englishConfigModule(await importOriginal()));
+ *   afterAll(() => { vi.doUnmock("@/i18n/config"); vi.resetModules(); });
  *   vi.mock("@/node_modules/server-only/index.js", () => ({}));
  *   vi.mock("@/server/result-view/result-reading-source", async () => (await import("./support/reading-fixture")).readingSourceModule);
  *   vi.mock("@/server/result-view/request-cookie", async () => (await import("./support/browser-context")).requestCookieModule);

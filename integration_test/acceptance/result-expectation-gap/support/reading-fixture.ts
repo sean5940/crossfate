@@ -32,13 +32,39 @@ export function readingIdOf(inputId: string): string {
   return `${READING_ID_PREFIX}${inputId}`;
 }
 
-/** `r-reg-` 로 시작하는 id 의 입력이 목록에 있으면 읽기를, 아니면 null 을 내는 원천이다. */
+export type ReadingPatch = Partial<ResultReading> | ((base: ResultReading, locale: AppLocale) => Partial<ResultReading>);
+
+const variants = new Map<string, { baseId: string; patch: ReadingPatch }>();
+
+/** `withReading` 이 만든 변형 id 를 모두 지운다. TC 가 `finally` 에서 부른다. */
+export function resetReadingVariants(): void {
+  variants.clear();
+}
+
+/**
+ * base 결과 읽기에서 patch 한 칸만 바꾼 변형 id 를 돌려준다. 변형 읽기의 `resultId` 는 변형 id 다.
+ * patch 는 부분 읽기이거나 base 읽기와 로캘을 받아 부분 읽기를 내는 함수다.
+ */
+export function withReading(baseId: string, patch: ReadingPatch): string {
+  const variantId = `${baseId}-v${variants.size + 1}`;
+  variants.set(variantId, { baseId, patch });
+  return variantId;
+}
+
+/** `r-reg-` 로 시작하는 id 의 입력이 목록에 있으면 읽기를, 아니면 null 을 내는 원천이다. 변형 id 는 base 읽기에 patch 를 얹어 낸다. */
 export function createReadingSource({
   inputs,
   build,
 }: { inputs?: readonly FixtureInput[]; build?: BuildReading } = {}): ResultReadingSource {
-  return {
+  const source: ResultReadingSource = {
     reading: async (resultId, locale) => {
+      const variant = variants.get(resultId);
+      if (variant !== undefined) {
+        const base = await source.reading(variant.baseId, locale);
+        if (base === null) return null;
+        const patch = typeof variant.patch === "function" ? variant.patch(base, locale) : variant.patch;
+        return { ...base, ...patch, resultId };
+      }
       if (!resultId.startsWith(READING_ID_PREFIX)) return null;
       const snapshot = await import("@/server/results/selection-snapshot");
       const list = inputs ?? snapshot.SELECTION_FIXTURE_INPUTS;
@@ -48,6 +74,7 @@ export function createReadingSource({
       return builder(found.input, locale, snapshot.SELECTION_REFERENCE_TIME);
     },
   };
+  return source;
 }
 
 let current: ResultReadingSource | null = null;
