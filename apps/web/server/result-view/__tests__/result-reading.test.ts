@@ -11,7 +11,6 @@ const WITHOUT_GENDER = { date: "1985-11-02", time: "07:10" };
 function allSentences(reading: ResultReading): ReadingSentence[] {
   return [
     ...reading.yearFortune,
-    ...reading.monthFortune,
     ...reading.personality.features,
     ...reading.personality.others,
     ...reading.sections.flatMap((s) => (s.kind === "sentences" ? s.sentences : [])),
@@ -45,10 +44,32 @@ describe("결과 읽기 어댑터", () => {
     }
   });
 
-  it("이달 운세 문장은 없고 올해 문장은 하나다", async () => {
+  it("올해 문장은 하나이고 결과 읽기에 이달 운세 칸이 없다", async () => {
     const reading = await buildResultReading(WITH_GENDER, "ko", REFERENCE);
-    expect(reading.monthFortune).toEqual([]);
     expect(reading.yearFortune).toHaveLength(1);
+    expect(Object.keys(reading).sort()).toEqual([
+      "birthTimeKnown",
+      "locale",
+      "personality",
+      "resultId",
+      "sections",
+      "typeBlock",
+      "yearFortune",
+    ]);
+  });
+
+  it("출생 시각을 넣으면 birthTimeKnown 이 참이고 자정 00:00 도 참이다", async () => {
+    for (const time of ["14:30", "00:00"]) {
+      const reading = await buildResultReading({ ...WITH_GENDER, time }, "ko", REFERENCE);
+      expect(reading.birthTimeKnown).toBe(true);
+    }
+  });
+
+  it("출생 시각이 없거나 빈 문자열이면 birthTimeKnown 이 거짓이다", async () => {
+    const noTime = await buildResultReading({ date: "1990-05-15" }, "ko", REFERENCE);
+    const emptyTime = await buildResultReading({ date: "1990-05-15", time: "" }, "ko", REFERENCE);
+    expect(noTime.birthTimeKnown).toBe(false);
+    expect(emptyTime.birthTimeKnown).toBe(false);
   });
 
   it("성별을 넣지 않으면 10년 흐름 문장이 비고 넣으면 채워진다", async () => {

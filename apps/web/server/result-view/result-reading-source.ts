@@ -35,8 +35,8 @@ export interface ResultReading {
   locale: AppLocale;
   typeBlock: { name: string; imageSrc: string; imageAlt: string };
   yearFortune: readonly ReadingSentence[];
-  monthFortune: readonly ReadingSentence[];
   personality: { features: readonly ReadingSentence[]; others: readonly ReadingSentence[] };
+  birthTimeKnown: boolean;
   sections: readonly (ReadingSection | ReadingCustomSection)[];
 }
 
