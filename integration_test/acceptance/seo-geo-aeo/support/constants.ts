@@ -51,10 +51,11 @@ export const TYPE_SLUGS: Record<"ko" | "en", readonly string[]> = {
   en: TYPE_NAMES.en.map(toSlug),
 };
 
-// 근거: lib/legal.ts 의 live 판이 KR/ko 하나뿐이다.
+// 근거: lib/legal.ts 의 live 판. 처음에는 KR/ko 하나뿐이었고 global-launch TASK-8(c2eaf248)이
+// 영어 약관 세 페이지를 공통 영어 판(GLOBAL.en)으로 열어 en 에도 같은 세 경로가 생겼다.
 export const LEGAL_PATHS: Record<string, readonly string[]> = {
   ko: ["/legal/terms", "/legal/privacy", "/legal/refund"],
-  en: [],
+  en: ["/legal/terms", "/legal/privacy", "/legal/refund"],
 };
 
 /** 지원 언어 9개. 구현의 목록을 읽지 않고 리터럴로 둔다. */
