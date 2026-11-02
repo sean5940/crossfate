@@ -509,7 +509,7 @@ try {
   await page.waitForURL("**/result/**", { timeout: 15000 });
   await settled(page);
   await openResultSections(page);
-  const noTimeBody =await page.locator("body").innerText();
+  const noTimeBody = await page.locator("body").innerText();
   check("시간이 없으면 정밀도가 떨어진다고 밝힌다",
     noTimeBody.includes("태어난 시간을 넣지 않아"));
 
