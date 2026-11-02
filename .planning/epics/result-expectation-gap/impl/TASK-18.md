@@ -98,9 +98,9 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 비어 있다는 것 자�
 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
-| 1 | | | | |
-| 2 | | | | |
-| 3 | | | | |
+| 1 | V1: 바뀐 경로가 `apps/web/test-support/**` 와 이 문서뿐. 기존 인자만 넘긴 호출은 `prepare` 가 `undefined` 라 instant 를 그대로 받는다. V3: seo-geo-aeo·global-launch 인수 시험이 이 브랜치와 base(1c30802) 모두 4 실패·179 통과로 같다(실패 4건은 사이트맵 영어 약관 수로 base 에서도 난다) | skip: 작업트리에 `graphify-out/graph.json` 없음 | 미실시(선택 인자 추가라 기존 호출 동작이 바뀌지 않음) | 기존 인수 시험 재사용, 새 시험 없음 |
+| 2 | V2(읽기 순서) | skip: 같은 사유 | 미실시 | `apps/web/test-support/__tests__/checkout-target.test.ts` 4건 통과 |
+| 3 | V2·V3·V4: 게이트 래퍼 `GATE_VERIFY_RESULT=green checks=5 sha=e8937a3`. export 는 `PaidEntryCheckoutObservation`·`submitPaidCheckoutEntryForTest` 둘. 운영 코드에서 `test-support` 를 가리키는 줄 0 | skip: 같은 사유 | 미실시 | `apps/web/test-support/__tests__/paid-entry-flow.test.ts` 4건 통과 |
 
 ## N. Notes
 
