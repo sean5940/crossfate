@@ -10,7 +10,8 @@ stack: nextjs
 adr-id: '0003'
 input-docs:
   - docs/superpowers/specs/2026-09-06-crossfate-design.md
-related: []
+related:
+  - Product ADR-0016 (result-expectation-gap 결과 페이지 접힌 구획 목록)
 supersedes: null
 superseded-by: null
 ---
