@@ -115,18 +115,23 @@ describe("결과 본문 배치", () => {
       const bodies = findAllByKey(document, uxKey("01.result_body"));
       expect(bodies.length, `${label} 의 01.result_body 요소 수`).toBe(1);
       const keys = childKeys(found(bodies[0], "result_body"));
+      // 판매가 닫힌 영어 화면에서 사지 않은 결과는 유료 안내 자리가 요소째 없다
+      const slotKeys = locale === "ko" ? ["01.paid_slot"] : [];
       const expectedKeys = isCreator
-        ? ["01.fortune_summary", "01.paid_slot", "01.type_block", "03.reaction_list", "02.section_list"]
-        : ["01.fortune_summary", "01.paid_slot", "01.type_block", "02.section_list"];
+        ? ["01.fortune_summary", ...slotKeys, "01.type_block", "03.reaction_list", "02.section_list"]
+        : ["01.fortune_summary", ...slotKeys, "01.type_block", "02.section_list"];
       expect(keys, `${label} 의 직계 자식 덩어리`).toEqual(expectedKeys.map(uxKey));
 
       const summary = firstByKey(document, "01.fortune_summary");
-      const slot = firstByKey(document, "01.paid_slot");
       if (locale === "en") {
-        expect(slot.getAttribute("data-empty"), `${label} 유료 안내 자리 data-empty`).toBe("true");
-        expect(slot.children.length, `${label} 유료 안내 자리 자식 요소 수`).toBe(0);
-        expect((slot.textContent ?? "").trim(), `${label} 유료 안내 자리 글`).toBe("");
+        expect(findAllByKey(document, uxKey("01.paid_slot")).length, `${label} 의 01.paid_slot 요소 수`).toBe(0);
+        expect(document.querySelectorAll("[data-empty]").length, `${label} 의 [data-empty] 요소 수`).toBe(0);
+        expect(
+          summary.nextElementSibling?.getAttribute("data-ux-key"),
+          `${label} 운세 요약의 다음 형제 Key`,
+        ).toBe(uxKey("01.type_block"));
       }
+      const slot = locale === "ko" ? firstByKey(document, "01.paid_slot") : null;
       const later = [
         firstByKey(document, "01.type_name"),
         firstByKey(document, "01.type_image"),
@@ -135,7 +140,9 @@ describe("결과 본문 배치", () => {
       ];
       for (const element of later) {
         expect(isBefore(summary, element), `${label} 운세 요약이 ${element.getAttribute("data-ux-key")} 보다 앞`).toBe(true);
-        expect(isBefore(slot, element), `${label} 유료 안내 자리가 ${element.getAttribute("data-ux-key")} 보다 앞`).toBe(true);
+        if (slot !== null) {
+          expect(isBefore(slot, element), `${label} 유료 안내 자리가 ${element.getAttribute("data-ux-key")} 보다 앞`).toBe(true);
+        }
       }
       expect(textsByKey(document, uxKey("02.section_toggle"))[0], `${label} 첫 구획 제목`).toBe(messages.personalityTitle);
       expect(textsByKey(document, uxKey("01.fortune_summary_title"))[0], `${label} 운세 요약 제목`).toBe(messages.fortuneSummaryTitle);

@@ -121,7 +121,7 @@ describe("접힘 밖 덩어리 수", () => {
       const children = Array.from(body.children);
       const keyOf = (element: Element) => element.getAttribute("data-ux-key") ?? "";
 
-      const chunks = children.filter((child) => chunkKeys.includes(keyOf(child)) && child.getAttribute("data-empty") !== "true").length;
+      const chunks = children.filter((child) => chunkKeys.includes(keyOf(child))).length;
       const strays = children.filter((child) => !chunkKeys.includes(keyOf(child)) && keyOf(child) !== uxKey("02.section_list")).length;
       const main = found(document.querySelector("main"), `${label} 의 main`);
       const outside = Array.from(main.querySelectorAll("p, li, blockquote, article")).filter(
@@ -130,7 +130,9 @@ describe("접힘 밖 덩어리 수", () => {
       const total = chunks + strays + outside;
       console.log(`접힘 밖 덩어리: ${total} (${label})`);
 
-      const want = (locale === "ko" ? 4 : 3) - (isCreator ? 0 : 1);
+      // 판매가 닫힌 영어 화면의 사지 않은 결과만 유료 안내 자리가 없어 덩어리가 하나 적다
+      const want = (locale === "en" && state === "none" ? 3 : 4) - (isCreator ? 0 : 1);
+      expect(document.querySelectorAll("[data-empty]").length, `${label} 의 [data-empty] 요소 수`).toBe(0);
       expect(chunks, `${label} 덩어리 Key 직계 자식 수`).toBe(want);
       expect(strays, `${label} 덩어리·구획 목록 밖 직계 자식 수`).toBe(0);
       expect(total, `${label} 접힘 밖 덩어리 수`).toBeLessThanOrEqual(MAX_CHUNKS);

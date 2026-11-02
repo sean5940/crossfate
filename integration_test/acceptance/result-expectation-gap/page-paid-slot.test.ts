@@ -29,6 +29,7 @@ import { creatorContext, otherBrowserContexts } from "./support/browser-context"
 import type { BrowserContext } from "./support/browser-context";
 import { uxKey } from "./support/copy";
 import { findAllByKey, isHidden, parseHtml } from "./support/html-reading";
+import { LUCK_DEEP_AMOUNT } from "./ops-conversion-rows";
 import { createReadingSource, useReadingSource } from "./support/reading-fixture";
 import { FORBIDDEN_SENTENCES, leakedFragments, purchaseStoreFor, useReactionStore, useStore } from "./support/store-swap";
 import type { PurchaseState } from "./support/store-swap";
@@ -114,12 +115,18 @@ function entryTargets(entry: Element, resultId: string): string[] {
   return [`href=${swap(entry.getAttribute("href"))}`];
 }
 
-/** 영어 화면의 빈 유료 안내 자리다. data-empty 이고 자식 요소와 공백 밖 글이 없으며 페이지에 열기 Key 가 없다. */
-function expectEmptySlot(slot: Element, document: Document, label: string): void {
-  expect(slot.getAttribute("data-empty"), `${label} 유료 안내 자리 data-empty`).toBe("true");
-  expect(slot.children.length, `${label} 유료 안내 자리 자식 요소 수`).toBe(0);
-  expect(squash(slot.textContent), `${label} 유료 안내 자리 안 글`).toBe("");
-  expect(document.querySelectorAll('[data-ux-key^="ux.open_to_unlock.01."]').length, `${label} 페이지의 ux.open_to_unlock.01.* 요소 수`).toBe(0);
+/**
+ * 판매가 닫힌 영어 화면에서 사지 않은 결과(결제 확인 전·환불 포함)의 모습이다.
+ * 유료 안내 자리·결제 진입·열기 Key 요소가 0개이고 [data-empty] 요소가 0개이며 운세 요약 바로 다음이 유형 블록이다.
+ */
+function expectNoPaidSlot(document: Document, label: string): void {
+  expect.soft(findAllByKey(document, uxKey("01.paid_slot")).length, `${label} 의 01.paid_slot 요소 수`).toBe(0);
+  expect.soft(findAllByKey(document, uxKey("01.paid_checkout_entry")).length, `${label} 의 결제 진입 요소 수`).toBe(0);
+  expect.soft(document.querySelectorAll('[data-ux-key^="ux.open_to_unlock.01."]').length, `${label} 페이지의 ux.open_to_unlock.01.* 요소 수`).toBe(0);
+  expect.soft(document.querySelectorAll("[data-empty]").length, `${label} 의 [data-empty] 요소 수`).toBe(0);
+  const summaries = findAllByKey(document, uxKey("01.fortune_summary"));
+  expect.soft(summaries.length, `${label} 의 01.fortune_summary 수`).toBe(1);
+  expect.soft(summaries[0]?.nextElementSibling?.getAttribute("data-ux-key"), `${label} 운세 요약의 다음 형제 Key`).toBe(uxKey("01.type_block"));
 }
 
 describe("유료 안내 자리 위치", () => {
@@ -130,7 +137,16 @@ describe("유료 안내 자리 위치", () => {
 
     expect(isPaidSaleOpen("en"), "영어 유료 판매 열림").toBe(false);
 
-    for (const locale of LOCALES) {
+    for (const { label, context } of contextsFor(resultId)) {
+      for (const state of ["none", "unconfirmed", "refunded"] as const) {
+        const html = await renderHtml("en", resultId, state, context);
+        const { document, close } = parseHtml(html);
+        expectNoPaidSlot(document, `en ${label} ${state}`);
+        close();
+      }
+    }
+
+    for (const locale of ["ko"] as const) {
       const golden = parseHtml(unpurchasedGolden());
       for (const { label, context } of contextsFor(resultId)) {
         const html = await renderHtml(locale, resultId, "none", context);
@@ -145,13 +161,6 @@ describe("유료 안내 자리 위치", () => {
         expect(slot.closest(`[data-ux-key="${uxKey("02.section_list")}"]`), `${locale} ${label} 접힘 구획 목록 안`).toBeNull();
         expect(slot.closest(`[data-ux-key="${uxKey("02.section_body")}"]`), `${locale} ${label} 접힘 본문 안`).toBeNull();
         expect(isHidden(slot), `${locale} ${label} 유료 안내 자리 숨김`).toBe(false);
-
-        if (locale === "en") {
-          expectEmptySlot(slot, document, `${locale} ${label}`);
-          expect(findAllByKey(document, uxKey("01.paid_checkout_entry")).length, `${locale} ${label} 페이지의 결제 진입 요소 수`).toBe(0);
-          close();
-          continue;
-        }
 
         const entries = findAllByKey(slot, uxKey("01.paid_checkout_entry"));
         expect(entries.length, `${locale} ${label} 의 결제 진입 요소 수`).toBe(1);
@@ -196,6 +205,11 @@ describe("열기 전 본문 누출", () => {
       return found(slots[0], "paid_slot");
     };
 
+    // 같은 구매 상태·문맥의 ko 자리 안 data-ux-key 목록(문서 순서)이다. LOCALES 순서가 ko 먼저라는 데 기댄다.
+    const koSlotKeys = new Map<string, string[]>();
+    const slotKeyList = (slot: Element) => Array.from(slot.querySelectorAll("[data-ux-key]")).map((element) => element.getAttribute("data-ux-key") ?? "");
+    const amountForms = [LUCK_DEEP_AMOUNT.toLocaleString("en-US"), String(LUCK_DEEP_AMOUNT)];
+
     for (const locale of LOCALES) {
       for (const { label: contextLabel, context } of contextsFor(mainId)) {
         const label = `${locale} ${contextLabel}`;
@@ -203,16 +217,17 @@ describe("열기 전 본문 누출", () => {
         const lockedHtml = await renderHtml(locale, mainId, "before-open", context);
         const locked = parseHtml(lockedHtml);
         const lockedSlot = slotOf(locked.document, `${label} 열기 전`);
-        if (locale === "en") {
-          expectEmptySlot(lockedSlot, locked.document, `${label} 열기 전`);
-          expect(leakedFragments(lockedHtml), `${label} 열기 전 HTML 의 금지 문장`).toEqual([]);
-          locked.close();
-          const openedEn = await renderHtml(locale, secondId, "opened", contextsFor(secondId)[contextLabel === "창작자" ? 0 : 1]?.context as BrowserContext);
-          const openedEnDoc = parseHtml(openedEn);
-          expectEmptySlot(slotOf(openedEnDoc.document, `${label} 연 구매`), openedEnDoc.document, `${label} 연 구매`);
-          expect(leakedFragments(openedEn), `${label} 연 구매 HTML 의 금지 문장`).toEqual([]);
-          openedEnDoc.close();
-          continue;
+        if (locale === "ko") {
+          koSlotKeys.set(`before-open|${contextLabel}`, slotKeyList(lockedSlot));
+        } else {
+          const want = koSlotKeys.get(`before-open|${contextLabel}`) ?? [];
+          expect.soft(want.length, `${label} ko 열기 전 자리 안 Key 목록 길이(비교 전제)`).toBeGreaterThan(0);
+          expect.soft(slotKeyList(lockedSlot), `${label} 열기 전 자리 안 Key 목록(ko 와 같음)`).toEqual(want);
+          const slotText = lockedSlot.textContent ?? "";
+          for (const form of amountForms) {
+            expect.soft(slotText.includes(form), `${label} 열기 전 자리 글에 가격 숫자 ${form}`).toBe(false);
+          }
+          expect.soft(findAllByKey(locked.document, uxKey("01.paid_checkout_entry")).length, `${label} 열기 전 페이지의 결제 진입 요소 수`).toBe(0);
         }
         for (const key of ["ux.open_to_unlock.01.toc", "ux.open_to_unlock.01.pre_open_notice", "ux.open_to_unlock.01.open_button"]) {
           expect(findAllByKey(lockedSlot, key).length, `${label} 열기 전 ${key} 수`).toBeGreaterThanOrEqual(1);
@@ -224,6 +239,11 @@ describe("열기 전 본문 누출", () => {
         const openedHtml = await renderHtml(locale, secondId, "opened", contextsFor(secondId)[contextLabel === "창작자" ? 0 : 1]?.context as BrowserContext);
         const opened = parseHtml(openedHtml);
         const openedSlot = slotOf(opened.document, `${label} 연 구매`);
+        if (locale === "ko") {
+          koSlotKeys.set(`opened|${contextLabel}`, slotKeyList(openedSlot));
+        } else {
+          expect.soft(slotKeyList(openedSlot), `${label} 연 구매 자리 안 Key 목록(ko 와 같음)`).toEqual(koSlotKeys.get(`opened|${contextLabel}`) ?? []);
+        }
         expect(findAllByKey(openedSlot, "ux.open_to_unlock.01.open_button").length, `${label} 연 구매의 열어보기 버튼 수`).toBe(0);
         expect(findAllByKey(openedSlot, "ux.open_to_unlock.01.section_body").length, `${label} 연 구매의 섹션 본문 수`).toBeGreaterThanOrEqual(1);
         expect(
