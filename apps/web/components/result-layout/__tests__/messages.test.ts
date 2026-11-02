@@ -8,19 +8,21 @@ import { describe, expect, it } from "vitest";
 import { getResultLayoutMessages, getResultLayoutMessagesForParam, RESULT_LAYOUT_MESSAGES_KO } from "@/components/result-layout/messages";
 
 describe("결과 화면 문구", () => {
-  it("로캘이 ko 이면 한국어 문구 세 개가 나온다", () => {
+  it("로캘이 ko 이면 한국어 문구 네 개가 나온다", () => {
     expect(getResultLayoutMessages("ko")).toEqual({
-      fortuneSummaryTitle: "올해와 이달의 운세",
+      fortuneSummaryTitle: "올해의 운세",
       personalityTitle: "성격 설명",
       loading: "결과를 불러오고 있어요",
+      birthTimeNotice: "출생 시각을 넣지 않아 시간에 따라 달라지는 풀이는 빼고 봤어요.",
     });
   });
 
-  it("로캘이 en 이면 영어 문구 세 개가 나온다", () => {
+  it("로캘이 en 이면 영어 문구 네 개가 나온다", () => {
     expect(getResultLayoutMessages("en")).toEqual({
-      fortuneSummaryTitle: "Your year and month ahead",
+      fortuneSummaryTitle: "Your year ahead",
       personalityTitle: "Personality",
       loading: "Loading your result",
+      birthTimeNotice: "You left out your birth time, so readings that depend on the hour are not included.",
     });
   });
 
