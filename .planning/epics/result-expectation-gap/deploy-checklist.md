@@ -94,18 +94,19 @@ curl -sI https://crossfate.app/en/legal/privacy
 운영 D1 읽기 전용 쿼리 한 문장이다. 테스트 결제 금액의 상한(`TEST_PAYMENT_MAX_AMOUNT.KRW`)이 실판매가와 겹치지 않는지 본다.
 
 ```text
-npx wrangler d1 execute crossfate-db --remote --command "select count(case when amount <= 1000 then 1 end) as test_rows, min(case when amount > 1000 then amount end) as min_real from purchases where product_id = 'luck-deep' and settled = 1"
+npx wrangler d1 execute crossfate-db --remote --command "select count(case when amount <= 999 then 1 end) as test_rows, min(case when amount > 999 then amount end) as min_real from purchases where product_id = 'luck-deep' and settled = 1"
 ```
 
 - 운영 D1 `purchases` 에 `currency` 칸이 있으면 `where` 절 끝에 `and currency = 'KRW'` 을 더한다. 칸이 없으면 위 문장 그대로 쓴다. 운영에 칸이 있는지는 `pragma table_info(purchases)` 로 먼저 본다.
-- 출력의 `test_rows` 가 amount 1000 이하 건수이고 `min_real` 이 실판매가 최저값이다.
-- 1000 을 넘는 소액 테스트 결제가 있거나 실판매가가 1000 이하이면 `TEST_PAYMENT_MAX_AMOUNT.KRW` 를 먼저 고쳐야 한다(ADR-0018 2절). 고치기 전에는 이 항목을 `확인됨` 으로 적지 않는다.
+- 기준값은 `TEST_PAYMENT_MAX_AMOUNT.KRW`(999, Q-result-expectation-gap-29)다. 실판매가 1000원 구매는 테스트 결제가 아니다.
+- 출력의 `test_rows` 가 amount 999 이하 건수이고 `min_real` 이 실판매가 최저값이다.
+- 실판매가가 999 이하이거나 실판매가 미만이면서 999 를 넘는 테스트 결제가 있으면 `TEST_PAYMENT_MAX_AMOUNT.KRW` 를 먼저 고친다(ADR-0018 2절). 고치기 전에는 이 항목을 `확인됨` 으로 적지 않는다.
 
 | 칸 | 값 |
 |---|---|
 | 상태 | 미확인 |
 | 확인 시각 | |
-| 근거 `luck-deep` 결제 확인 구매 가운데 amount 1000 이하 건수 | |
+| 근거 `luck-deep` 결제 확인 구매 가운데 amount 999 이하 건수 | |
 | 근거 실판매가 최저값 | |
 | 근거 읽은 시각 | |
 
@@ -198,7 +199,7 @@ P 는 전환 대조에서 앞 기간의 시작이다. 근거는 둘 중 하나�
 - 첫 비테스트 결제 확인 행의 id 와 `paid_at`. 아래 쿼리로 읽는다.
 
 ```text
-npx wrangler d1 execute crossfate-db --remote --command "select id, paid_at from purchases where product_id = 'luck-deep' and settled = 1 and amount > 1000 order by paid_at limit 1"
+npx wrangler d1 execute crossfate-db --remote --command "select id, paid_at from purchases where product_id = 'luck-deep' and settled = 1 and amount > 999 order by paid_at limit 1"
 ```
 
 P 가 D 보다 늦거나 같으면 2.9 의 전환 대조를 하지 않는다. 그때는 2.9 를 `해당 없음` 으로 두고 이유를 이 항목 근거에 적는다.
@@ -226,7 +227,7 @@ npx wrangler deployments list
 - 각 출력에서 결과 수, 결제 확인 결과 수, 비율, `orphanPaid` 를 옮긴다.
 - 두 실행의 종료 코드를 적는다. 0 이 아니면 이 항목을 `확인됨` 으로 적지 않는다.
 - 뒤 비율에서 앞 비율을 뺀 값을 %p 로 소수 둘째 자리까지 적는다.
-- 실판매가로 내고 환불하지 않은 운영 테스트 결제 수를 적는다. 운영자가 아는 테스트 결제 id 목록으로 센다(`amount > 1000` 으로 거르지 않는다). 0 이 아니면 서명 근거에 그 사실을 적는다(ADR-0018 3절 리스크).
+- 실판매가로 내고 환불하지 않은 운영 테스트 결제 수를 적는다. 운영자가 아는 테스트 결제 id 목록으로 센다(`amount > 999` 로 거르지 않는다). 0 이 아니면 서명 근거에 그 사실을 적는다(ADR-0018 3절 리스크).
 - 뒤 기간 안에 다른 배포가 있었는지 `npx wrangler deployments list` 로 보고 있으면 그 커밋과 시각을 적는다.
 - 비율이 null(결과 수 0)이면 상태를 `확인됨` 으로 적지 않는다.
 
