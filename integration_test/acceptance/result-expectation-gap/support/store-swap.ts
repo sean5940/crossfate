@@ -21,7 +21,7 @@ import type { MemoryPurchaseStore } from "@/server/purchases/memory-purchase-sto
 import { createMemoryReactionStore } from "@/server/reactions/memory-reaction-store";
 import type { ReactionStore } from "@/server/reactions/reaction-store";
 
-import { openedPurchase, preOpenPurchase } from "../../open-to-unlock/support/purchase-rows";
+import { openedPurchase, preOpenPurchase, refundedPurchase, unconfirmedPurchase } from "../../open-to-unlock/support/purchase-rows";
 import { C, plus } from "../../open-to-unlock/support/times";
 
 export { FORBIDDEN_SENTENCES, leakedFragments } from "../../open-to-unlock/support/forbidden";
@@ -50,11 +50,16 @@ export function spyListReactions(store: ReactionStore) {
   return vi.spyOn(store, "listReactions");
 }
 
-export type PurchaseState = "none" | "before-open" | "opened";
+export type PurchaseState = "none" | "before-open" | "opened" | "unconfirmed" | "refunded";
 
-/** 구매 상태에 맞게 luck-deep 행을 seed 한 메모리 구매 저장소다. none 은 빈 저장소, opened 는 C 한 시간 뒤에 열린 행이다. */
+/**
+ * 구매 상태에 맞게 luck-deep 행을 seed 한 메모리 구매 저장소다. none 은 빈 저장소, opened 는 C 한 시간 뒤에 열린 행이다.
+ * unconfirmed 는 결제 확인 시각이 없는 행, refunded 는 C 한 시간 뒤에 환불된 행이다.
+ */
 export function purchaseStoreFor(state: PurchaseState, resultId: string): MemoryPurchaseStore {
   if (state === "none") return createMemoryPurchaseStore([]);
   if (state === "before-open") return createMemoryPurchaseStore([preOpenPurchase({ subjectId: resultId })]);
+  if (state === "unconfirmed") return createMemoryPurchaseStore([unconfirmedPurchase({ subjectId: resultId })]);
+  if (state === "refunded") return createMemoryPurchaseStore([refundedPurchase(plus(C, { hours: 1 }), { subjectId: resultId })]);
   return createMemoryPurchaseStore([openedPurchase(plus(C, { hours: 1 }), { subjectId: resultId })]);
 }
