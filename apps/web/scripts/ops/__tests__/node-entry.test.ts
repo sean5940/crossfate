@@ -18,7 +18,13 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 const REPO_ROOT = fileURLToPath(new URL("../../../../../", import.meta.url));
-const SCRIPT_NAMES = ["backfill-opened-at", "unopened-rate", "refunded-after-open"];
+const SCRIPT_NAMES = [
+  "backfill-opened-at",
+  "unopened-rate",
+  "refunded-after-open",
+  "reaction-tally",
+  "conversion-rate",
+];
 
 describe("운영 스크립트를 Node 로 직접 실행", () => {
   it.each(SCRIPT_NAMES)(
