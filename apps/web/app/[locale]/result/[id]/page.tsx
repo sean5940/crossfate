@@ -4,29 +4,12 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import type { JSX, ReactNode } from "react";
 
-import { crossRead } from "@crossfate/axes";
 import { computeAll } from "@crossfate/engines";
-import {
-  buildLuckReport,
-  buildProfile,
-  lifeChapters,
-  luckChapters,
-  luckyItems,
-  products,
-  systemSummaries,
-} from "@crossfate/narrate";
+import { buildLuckReport, luckyItems, products, systemSummaries } from "@crossfate/narrate";
 
 import { unlockReport } from "@/app/actions";
 
-import { DomainSectionView } from "@/components/DomainSection";
-import {
-  LifeFlow,
-  LuckFlow,
-  LuckyPanel,
-  ProfileHero,
-  SeenVsReal,
-  StatBoard,
-} from "@/components/FortunePanels";
+import { LuckyPanel } from "@/components/FortunePanels";
 import { DeleteReading } from "@/components/DeleteReading";
 import { GenderPick } from "@/components/GenderPick";
 import { shouldOmitPaidOffer, isPaidSaleOpen } from "@/server/paid-sale/paid-sale-gate";
@@ -50,7 +33,7 @@ import { KeptDeepPanel } from "@/components/fortune-calendar/KeptDeepPanel";
 import { PastPeriodList } from "@/components/fortune-calendar/PastPeriodList";
 import { PeriodDeepArea } from "@/components/fortune-calendar/PeriodDeepArea";
 import { YearArea } from "@/components/fortune-calendar/YearArea";
-import { GROUP_AREA_MESSAGES_KO } from "@/components/fortune-calendar/group-messages";
+import { GROUP_AREA_MESSAGES_KO, KEPT_PANEL_MESSAGES_KO } from "@/components/fortune-calendar/group-messages";
 import { periodDeepMessagesKo, YEAR_AREA_MESSAGES_KO } from "@/components/fortune-calendar/messages";
 import { getReactionMessages } from "@/components/reactions/messages";
 import { ResultBody } from "@/components/result-layout/ResultBody";
@@ -64,7 +47,6 @@ import { findUnlockedPurchase, paymentAdapter } from "@/lib/purchase";
 import { receiptBusiness, receiptForOwner } from "@/lib/receipt";
 import { isOwner } from "@/lib/ownership";
 import { getReading } from "@/lib/store";
-import { hasTypeArt } from "@/lib/typeArt";
 import { getWeeklyViewStore, recordWeeklyView } from "@/server/metrics/weekly-views";
 import { legacyBodyOpen } from "@/server/open-step/legacy-body-gate";
 import { getNow } from "@/server/fortune-calendar/now-source";
@@ -143,38 +125,40 @@ export default async function ResultPage({ params, searchParams }: Params) {
 
   // 한국어이고 그룹 단계가 열렸을 때만 쿠키를 읽어 그룹 자리와 남은 판을 만든다.
   const groupOpen = isKoreanLocale(locale) && isPhaseReleased("group");
-  let groupAreaBlock: ReactNode = null;
+  let groupBlock: ReactNode = null;
+  let keptBlock: ReactNode = null;
+  let keptTitle = "";
   if (groupOpen) {
     const cookieHeader = (await headers()).get("cookie");
     const groupArea = await getResultGroupArea(id, locale, cookieHeader);
     const keptPanels = await getKeptDeepPanels(id, cookieHeader);
     const keptPaid = parsePaidMarker(stringOf(query?.paid));
-    groupAreaBlock = (
-      <>
-        {groupArea !== null && <GroupArea resultId={id} locale={locale} links={groupArea.links} />}
-        {keptPanels.map((panel) => {
-          // pastItem 은 함수라 클라이언트 컴포넌트로 넘기지 못한다. 서버에서 떼고 나머지만 넘긴다.
-          const { pastItem: _unusedPastItem, ...deepMessages } = periodDeepMessagesKo("group-deep", String(panel.year), false);
-          return (
-            <KeptDeepPanel
-              key={panel.purchaseId}
-              resultId={id}
-              panel={panel}
-              deepMessages={deepMessages}
-              showPaidNotice={keptPaid?.kind === "kept" && keptPaid.groupId === panel.groupId && keptPaid.year === panel.year}
-            />
-          );
-        })}
-      </>
-    );
+    if (groupArea !== null) groupBlock = <GroupArea resultId={id} locale={locale} links={groupArea.links} />;
+    const firstPanel = keptPanels[0];
+    if (firstPanel) {
+      keptTitle = KEPT_PANEL_MESSAGES_KO.title(firstPanel.year);
+      keptBlock = (
+        <>
+          {keptPanels.map((panel) => {
+            // pastItem 은 함수라 클라이언트 컴포넌트로 넘기지 못한다. 서버에서 떼고 나머지만 넘긴다.
+            const { pastItem: _unusedPastItem, ...deepMessages } = periodDeepMessagesKo("group-deep", String(panel.year), false);
+            return (
+              <KeptDeepPanel
+                key={panel.purchaseId}
+                resultId={id}
+                panel={panel}
+                deepMessages={deepMessages}
+                showPaidNotice={keptPaid?.kind === "kept" && keptPaid.groupId === panel.groupId && keptPaid.year === panel.year}
+              />
+            );
+          })}
+        </>
+      );
+    }
   }
 
   const readings = computeAll(stored.input);
-  const cross = crossRead(readings);
-  const profile = buildProfile(cross, stored.nickname, locale);
   const lucky = luckyItems(readings, locale);
-  const chapters = lifeChapters(readings, locale);
-  const luck = luckChapters(readings, locale);
 
   // 유료 리포트는 성별을 받아 열 해 흐름을 계산할 수 있을 때만 존재한다.
   const luckReport = buildLuckReport(readings, locale);
@@ -222,12 +206,6 @@ export default async function ResultPage({ params, searchParams }: Params) {
   const unknownAccessOffer = saleContext.globalLaunch && saleContext.access === "unknown";
   const showOffer =
     reportUnopened && !(domesticOffer && (omitPaidOffer || legacyOfferShown || !unknownAccessOffer));
-
-  // 성격, 애정, 직업, 재물 순으로 놓고 시기는 인생 흐름 뒤에 붙인다.
-  const ordered = ["A", "C", "D", "B"]
-    .map((d) => profile.sections.find((s) => s.domain === d))
-    .filter((s): s is NonNullable<typeof s> => Boolean(s));
-  const timing = profile.sections.find((s) => s.domain === "E");
 
   let yearBlock: ReactNode = null;
   if (yearView !== null) {
@@ -285,7 +263,10 @@ export default async function ResultPage({ params, searchParams }: Params) {
     paidSaleOpen,
   });
   if (yearBlock !== null) model = insertSectionAfter(model, "luck_flow", { id: "year_fortune", title: t.thisYear, kind: "custom" });
-  if (groupAreaBlock !== null) model = insertSectionAfter(model, "", { id: "groups", title: GROUP_AREA_MESSAGES_KO.title, kind: "custom" });
+  if (groupBlock !== null) {
+    model = insertSectionAfter(model, "", { id: "group_area", title: GROUP_AREA_MESSAGES_KO.title, kind: "custom" });
+  }
+  if (keptBlock !== null) model = insertSectionAfter(model, "", { id: "kept_deep", title: keptTitle, kind: "custom" });
   if (model.fortuneSummary.lines.length === 0) console.error("result-view: 운세 요약 줄이 없다", id);
   if (isCreator && model.reactions === null) console.warn(`result-view: 반응 항목이 ${REACTION_ITEMS_MIN}개보다 적다`, id);
 
@@ -309,7 +290,8 @@ export default async function ResultPage({ params, searchParams }: Params) {
     ),
   };
   if (yearBlock !== null) customSectionBodies.year_fortune = <>{yearBlock}</>;
-  if (groupAreaBlock !== null) customSectionBodies.groups = <>{groupAreaBlock}</>;
+  if (groupBlock !== null) customSectionBodies.group_area = <>{groupBlock}</>;
+  if (keptBlock !== null) customSectionBodies.kept_deep = <>{keptBlock}</>;
 
   const paidSlot = (
     <>
