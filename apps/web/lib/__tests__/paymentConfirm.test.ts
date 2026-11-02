@@ -121,6 +121,23 @@ describe("결제 확인 요청 걸러내기", () => {
     expect(fetchImpl).not.toHaveBeenCalled();
   });
 
+  // 2026-11-01 부터 해외 접속 판매(원화 2,900원)도 같은 KG이니시스 채널로 들어온다.
+  it("해외 판매가 2,900원 결제는 확인하고 그 금액을 구매 행에 남긴다", async () => {
+    const { store, rows } = fakeStore();
+    const body = { ...paidBody(), amount: { total: 2900, paid: 2900, cancelled: 0 } };
+
+    expect(await confirm({ store, fetchImpl: fakeFetch(body) })).toEqual({ ok: true });
+    expect(rows[0]?.amount).toBe(2900);
+  });
+
+  it("국내가도 해외 판매가도 아닌 금액은 거절한다", async () => {
+    const { store, rows } = fakeStore();
+    const body = { ...paidBody(), amount: { total: 1999, paid: 1999, cancelled: 0 } };
+
+    expect(await confirm({ store, fetchImpl: fakeFetch(body) })).toEqual({ ok: false, retryable: false });
+    expect(rows).toHaveLength(0);
+  });
+
   it("결제 아이디가 64자면 통과한다", async () => {
     const fetchImpl = fakeFetch(paidBody("a".repeat(64)));
     expect(await confirm({ paymentId: "a".repeat(64), fetchImpl })).toEqual({ ok: true });

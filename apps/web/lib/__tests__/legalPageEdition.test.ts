@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -5,7 +8,7 @@ import { splitClauseParagraph } from "@/components/open-step/legal-clause-messag
 import { PREVIOUS_VERSIONS_UX_KEY } from "@/components/open-step/refund-policy-page";
 
 import LegalPage from "../../app/[locale]/legal/[slug]/page";
-import { EDITIONS, legalDocs } from "../legal";
+import { EDITIONS, legalDocAt, legalDocs } from "../legal";
 
 // 접속 나라를 테스트마다 바꾼다. 비어 있으면 한국어 화면은 한국 판을 보여 준다.
 const visitor = vi.hoisted(() => ({ country: "" }));
@@ -121,7 +124,8 @@ describe("약관 화면의 KR.ko 밖 판 렌더", () => {
   });
 
   it.each(["refund", "terms", "privacy"])("%s 화면에는 열어보기 Key 가 하나도 없고 모든 문단이 원문 그대로 나온다", async (slug) => {
-    const doc = legalDocs("ko", "XX").find((d) => d.slug === slug)!;
+    // 처리방침처럼 적용일이 오지 않은 새 판이 있으면 화면은 그 시각에 적용 중인 판을 본문으로 그린다.
+    const doc = legalDocAt(legalDocs("ko", "XX").find((d) => d.slug === slug)!, new Date(), "ko").doc;
     const html = await render(slug);
 
     expect(countOf(html, "ux.open_to_unlock.03")).toBe(0);
@@ -130,5 +134,64 @@ describe("약관 화면의 KR.ko 밖 판 렌더", () => {
       html,
       doc.sections.flatMap((s, i) => [`${i + 1}. ${s.heading}`, ...s.paragraphs]),
     );
+  });
+});
+
+/**
+ * 처리방침은 "적용일 7일 전부터 이 페이지에 알립니다"라고 약속한다. 2026-11-06 판(직장 그룹)을 두고
+ * 예고 전·예고 중·적용 뒤 세 시점에 화면이 무엇을 본문으로 그리고 공지를 띄우는지 고정한다.
+ */
+describe("처리방침 화면의 개정 예고", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("판 판정 전에 요청 헤더를 읽어 페이지가 빌드 때 굳지 않는다", () => {
+    const source = readFileSync(fileURLToPath(new URL("../../app/[locale]/legal/[slug]/page.tsx", import.meta.url)), "utf8");
+    const body = source.slice(source.indexOf("export default async function LegalPage"));
+    const headerAt = body.indexOf("await visitor()");
+    const judgeAt = body.indexOf("legalDocAt(");
+    expect(source).toMatch(/\(await headers\(\)\)\.get\("cf-ipcountry"\)/);
+    expect(headerAt).toBeGreaterThan(-1);
+    expect(judgeAt).toBeGreaterThan(headerAt);
+  });
+
+  const renderAt = async (at: string) => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(at));
+    return render("privacy");
+  };
+  const NOTICE_START = "개인정보처리방침이 2026년 11월 6일부터 바뀝니다.";
+  const GROUP_ITEM = "직장 그룹 궁합을 쓰면: 그룹 아이디";
+  const OLD_LINE = "이 방침은 2026년 10월 23일부터 적용합니다.";
+  const NEW_LINE = "이 방침은 2026년 11월 6일부터 적용합니다.";
+  const UPCOMING_SUMMARY = "바뀌는 방침 미리 보기";
+
+  it("예고 전에는 10월 23일 판을 본문으로 그리고 공지를 띄우지 않는다", async () => {
+    const html = await renderAt("2026-10-29T23:59:59+09:00");
+    expect(countOf(html, NOTICE_START)).toBe(0);
+    expect(html.indexOf(OLD_LINE)).toBeLessThan(html.indexOf(UPCOMING_SUMMARY));
+    // 새 판은 미리 보기 접힘 안에만 있다.
+    expect(html.indexOf(GROUP_ITEM)).toBeGreaterThan(html.indexOf(UPCOMING_SUMMARY));
+  });
+
+  it("예고 중에는 본문 위에 공지를 띄우고 링크가 미리 보기 접힘을 가리킨다", async () => {
+    const html = await renderAt("2026-11-02T12:00:00+09:00");
+    const noticeAt = html.indexOf(NOTICE_START);
+    expect(noticeAt).toBeGreaterThan(-1);
+    expect(noticeAt).toBeLessThan(html.indexOf("<h1"));
+    expect(html).toContain('href="/legal/privacy#upcoming-version"');
+    expect(html).toContain('id="upcoming-version"');
+    expect(html.indexOf(OLD_LINE)).toBeLessThan(html.indexOf(UPCOMING_SUMMARY));
+    expect(html.indexOf(GROUP_ITEM)).toBeGreaterThan(html.indexOf(UPCOMING_SUMMARY));
+  });
+
+  it("적용일이 되면 새 판이 본문이 되고 공지와 미리 보기가 내려가며 10월 23일 판은 이전 판 접힘으로 간다", async () => {
+    const html = await renderAt("2026-11-06T00:00:00+09:00");
+    expect(countOf(html, NOTICE_START)).toBe(0);
+    expect(countOf(html, UPCOMING_SUMMARY)).toBe(0);
+    expect(html.indexOf(NEW_LINE)).toBeGreaterThan(-1);
+    expect(html.indexOf(GROUP_ITEM)).toBeLessThan(html.indexOf("<details"));
+    expect(html.indexOf(OLD_LINE)).toBeGreaterThan(html.indexOf("<details"));
   });
 });

@@ -3,11 +3,11 @@
 doc-type: task
 template-version: task/v1.0
 created: 2026-11-01
-last-reviewed: 2026-11-01
-status: todo
+last-reviewed: 2026-11-02
+status: blocked
 epic-key: result-expectation-gap
 task-id: TASK-7
-deps: [TASK-0m]
+deps: [TASK-0m, TASK-10]
 kind: impl
 owner_function: engineer
 risk: medium
@@ -43,8 +43,8 @@ superseded-by: null
 
 ## 3. 의존성
 
-- 선행 task: TASK-0m
-- 외부 자원·결정: UX-result-expectation-gap-04 3절 문구(INDEX N절 상류 확인 요청 3), 처리방침이 있는 약관 판 목록과 켠 로캘(상류 확인 요청 2). 문구가 법무상 충분한지는 배포 전 운영자 확인(TASK-9)이다.
+- 선행 task: TASK-0m, TASK-10(재진입 판 TC-result-expectation-gap-029 를 ko·en 통과 조건으로 다시 쓴다)
+- 외부 자원·결정: global-launch 의 공통 영어 판 약관 코드(`GLOBAL.en` 판 고르기, `GLOBAL.en.json`)가 main 에 머지되고 epic root 가 그것을 담은 뒤에 시작한다(ADR-0020 2절 「작업 대기」, Q-result-expectation-gap-28). 한국어 판만 먼저 머지하지 않는다. UX-result-expectation-gap-04 3절 문구(INDEX N절 상류 확인 요청 3, N절 소절로 채워짐), 처리방침이 있는 약관 판 목록과 켠 로캘(상류 확인 요청 2). 문구가 법무상 충분한지는 배포 전 운영자 확인(TASK-9)이다.
 
 ## 4. 검증 기준
 
@@ -57,3 +57,46 @@ superseded-by: null
 
 - stack_references: `~/.ai-config/stacks/nextjs/*.md`, `~/.ai-config/references/ui-quality.md`
 - 처리방침 항목과 반응 저장은 같은 운영 배포로 나간다(ADR-0020 2절 배포 순서 3). 이 task 는 epic root 머지까지이고 배포는 사람이 체크리스트대로 한다.
+
+### 처리방침 항목 문구 (2026-11-01 대화 세션이 승인본에서 옮김)
+
+INDEX N절 상류 확인 요청 3 의 답이다. 출처는 Product `epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-04.md` 3절이다. 지금 파일의 blob `67571267a2226f7e4b7c94c5771624b63a3c287a` 이 brief.md 5.4 의 승인 blob 과 같다. 아래 값을 그대로 `result-reaction-privacy.json` 의 ko·en 값으로 쓰고 V2 대조표의 출처 줄에 이 소절을 적는다. 2절의 "사람이 그 표를 PR 에 주기 전에는 blocked" 조건은 이 소절로 채워졌다.
+
+원문 머리말: ko 는 한국어 판 정본이고 처리방침의 기존 합니다체를 따른다. en 은 UXDR-0013 규칙대로 뜻을 옮긴 영어 판 정본이다. 그 밖의 지원 언어 판은 같은 규칙으로 옮긴다(켠 로캘 범위는 상류 확인 요청 2 와 TASK-0a 대응표를 따른다).
+
+| 자리 | 문구 |
+|---|---|
+| 항목 제목 | 결과 반응 기록 |
+| 항목 제목(en) | Result reaction records |
+| 모으는 항목 | 모으는 항목: 결과 아이디, 반응 항목 키, 고른 값(맞다 또는 아니다), 저장 시각 |
+| 모으는 항목(en) | What we collect: result ID, reaction item key, your answer (That's me or Not me), and the time it was saved |
+| 쓰는 목적 | 쓰는 목적: 결과 문장이 이용자에게 맞는지 살펴 결과 계산과 문장을 고치는 데 씁니다. |
+| 쓰는 목적(en) | Why we use it: to check whether result sentences fit our users and to improve how results are calculated and written. |
+| 보관 기간 | 보관 기간: 결과를 지우면 그 결과의 반응 기록도 함께 지웁니다. 고른 답을 다시 눌러 지운 반응 기록은 그때 바로 지웁니다. |
+| 보관 기간(en) | How long we keep it: when you delete a result, we delete its reaction records too. If you tap your answer again to remove it, we delete that record right away. |
+
+- 문구가 법무상 충분한지는 이 task 가 정하지 않는다. 배포 전 운영자 확인(TASK-9)이다.
+
+### 영어 판 처리방침 대기 (2026-11-01 사람 답)
+
+- 두 번째 막힘(`tc_mismatch`)은 영어 약관 판이 모두 초안이라 영어 처리방침이 404 여서 TC-result-expectation-gap-029 의 영어 판이 red 인 것이다. 한국어 판은 통과했다(PR #278).
+- Q-result-expectation-gap-28 답은 "영어 판 열릴 때까지 대기"다. 시험 범위를 줄이지 않는다. global-launch 로 영어 처리방침 판이 열리고 epic root 가 그 위로 다시 따진 뒤 이 task 를 todo 로 되돌린다. 그 전에는 blocked 로 둔다. PR #278 은 draft 로 둔다.
+
+### S4a 재계획 (2026-11-02, ADR-0020 S3 재진입 판)
+
+- ADR-0020 2절 「작업 대기」 와 재진입 판 테스트 계획 TC-029 가 위 「영어 판 처리방침 대기」 의 사람 답을 설계로 옮겼다. 이 task 는 TASK-10 뒤에 시작한다. TASK-10 은 global-launch `GLOBAL.en` 판 코드가 epic root 에 든 뒤 TC-029 를 ko·en 둘 다 통과 조건으로 다시 쓰고 `en` 문맥을 `isGlobalLaunchEnabled` 모듈 대체로 만든다.
+- 재개 조건: TASK-10 이 done 이고 epic root 에 `GLOBAL.en.json` 이 있다. 그때 PR #278 브랜치를 epic root 위로 다시 올리고 todo 로 되돌린다.
+- `en` 은 공통 영어 판 `GLOBAL.en` 의 개인정보처리방침이다. 항목을 그리는 코드는 로캘 `en` 이 켜졌는지 따로 읽지 않는다(ADR-0020 2절 그리는 곳). V1 의 "TASK-0a 대응표의 개인정보처리방침 판마다" 는 `ko` 판 목록과 `GLOBAL.en` 이다. `MY.en`·`SG.en`·`PH.en` 이 그때도 draft 면 화면에 나가지 않으므로 대상이 아니다.
+- 개정일·지난 판 처리는 `GLOBAL.en` 판에도 같은 규칙이다. 그 판에 개정일 표시가 없으면 PR 본문에 적는다.
+
+### blocked 사유 (2026-11-01)
+
+멈춘 이유: 워커가 task 명세의 빈 곳 때문에 멈췄다 (`spec_gap`)
+재개 조건: task 명세를 보강한 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=spec_gap · 워커가 적은 이유: 멈춘 이유: TASK-7 의 처리방침 항목 문구(UX-result-expectation-gap-04 3절 ko·en 표, INDEX 상류 확인 요청 3)가 brief·epic root 어디에도 없고 명세가 그 값이 오기 전 blocked 를 지시함 · 세션 3626b3f1-927a-4364-9279-c404cbf79cdb · 기록: ultra_run_one (2026-11-01)
+
+### blocked 사유 (2026-11-01)
+
+멈춘 이유: 이 task 의 TC 실행 수가 진입 웨이브에서 얼린 TC 별 테스트 수(잠금 기록 tc_counts)와 다르거나 skip 이 있거나 red 다 (`tc_mismatch`)
+재개 조건: TC 이름 앞머리·skip·실패를 고친 커밋을 PR 브랜치에 올린 뒤 todo 로 되돌린다
+근거: PR #278 · head b592d95 · tests: {"assigned": ["TC-result-expectation-gap-029"], "counts": {"TC-result-expectation-gap-029": {"run": 1, "skipped": 0}}, "expected": {"TC-result-expectation-gap-029": 1}, "load_errors": [], "mismatch": [], "mode": "tc", "red": ["TC-result-expectation-gap-029"], "signed": []} · 검증: sdlc_task_verify (2026-11-01)

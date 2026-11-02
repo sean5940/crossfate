@@ -14,7 +14,7 @@ import { computeAll } from "@crossfate/engines";
 import { matchRead } from "@crossfate/match";
 import { buildMatchProfile, buildProfile, fallbackNames } from "@crossfate/narrate";
 
-import { DEFAULT_LOCALE } from "@/i18n/config";
+import type { AppLocale } from "@/i18n/config";
 import { getMatch, getReading } from "@/lib/store";
 
 export interface MatchCard {
@@ -30,7 +30,7 @@ export interface MatchPaidItems {
 
 export interface MatchPaidItemsSource {
   /** 그 궁합의 유료 항목을 돌려준다. 궁합이 없으면 null 이다. */
-  items(subjectId: string): Promise<MatchPaidItems | null>;
+  items(subjectId: string, locale?: AppLocale): Promise<MatchPaidItems | null>;
 }
 
 /** `toMatchPaidItems` 가 읽는 프로필 부분이다. narrate 의 `MatchProfile` 을 그대로 넘길 수 있다. */
@@ -53,23 +53,23 @@ export function toMatchPaidItems(profile: PaidItemsProfile): MatchPaidItems {
 }
 
 // 궁합 페이지의 `buildMatchProfile` 호출과 같은 순서다.
-// 문장 언어는 `DEFAULT_LOCALE` 로 고정한다. 포트에 locale 이 없고 지금 켜진 locale 은 `ko` 하나뿐이다.
-async function matchPaidItems(subjectId: string): Promise<MatchPaidItems | null> {
+// 문장 언어는 끝 선택 인자 `locale` 로 정하고 없으면 `ko` 다.
+async function matchPaidItems(subjectId: string, locale: AppLocale = "ko"): Promise<MatchPaidItems | null> {
   const match = await getMatch(subjectId);
   if (!match) return null;
 
   const [a, b] = await Promise.all([getReading(match.a), getReading(match.b)]);
   if (!a || !b) return null;
 
-  const fallback = fallbackNames(DEFAULT_LOCALE);
+  const fallback = fallbackNames(locale);
   const crossA = crossRead(computeAll(a.input));
   const crossB = crossRead(computeAll(b.input));
 
   const profile = buildMatchProfile(
     matchRead(crossA, crossB),
-    { name: a.nickname ?? fallback.first, profile: buildProfile(crossA, a.nickname, DEFAULT_LOCALE) },
-    { name: b.nickname ?? fallback.second, profile: buildProfile(crossB, b.nickname, DEFAULT_LOCALE) },
-    DEFAULT_LOCALE,
+    { name: a.nickname ?? fallback.first, profile: buildProfile(crossA, a.nickname, locale) },
+    { name: b.nickname ?? fallback.second, profile: buildProfile(crossB, b.nickname, locale) },
+    locale,
   );
 
   return toMatchPaidItems(profile);

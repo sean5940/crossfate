@@ -5,21 +5,18 @@ import { notFound } from "next/navigation";
 import { domainCopy, emblemFor, typeNames, type Locale } from "@crossfate/narrate";
 
 import { TypeArt } from "@/components/TypeArt";
+import { uxKeyGL } from "@/components/global-launch/ux-key";
+import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { pageContext, pageLocale } from "@/i18n/server";
 import { hasTypeArt } from "@/lib/typeArt";
+import { fromSlug, toSlug } from "@/lib/typeSlug";
+import { alternatesMetadata } from "@/server/seo/alternates";
+import { webPageJsonLdBlock } from "@/server/seo/page-json-ld";
+import { findPublicPage } from "@/server/seo/public-pages";
 
 type Params = { params: Promise<{ locale: string; slug: string }> };
-
-/** 이름을 주소에 넣을 수 있는 형태로 바꾼다. */
-function toSlug(name: string): string {
-  return encodeURIComponent(name.replace(/\s+/g, "-"));
-}
-
-function fromSlug(slug: string): string {
-  return decodeURIComponent(slug).replace(/-/g, " ");
-}
 
 /** 이름으로 축 조합을 되찾는다. 주소에는 그 언어의 유형 이름이 들어간다. */
 function findByName(name: string, locale: Locale) {
@@ -41,17 +38,21 @@ export async function generateStaticParams({
   }));
 }
 
+/** 메타 설명과 WebPage 블록의 설명이 같은 문장이도록 한 곳에서 만든다. */
+function descriptionOf(template: string, type: { name: string; blurb: string }): string {
+  return fmt(template, { name: type.name, blurb: type.blurb });
+}
+
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { locale, ui } = await pageContext(params);
   const found = findByName(fromSlug((await params).slug), locale);
   if (!found) return { title: ui.typePage.notFoundTitle };
 
+  const page = findPublicPage(`type:${found.key}`);
   return {
     title: fmt(ui.typePage.metaTitle, { name: found.type.name }),
-    description: fmt(ui.typePage.metaDescription, {
-      name: found.type.name,
-      blurb: found.type.blurb,
-    }),
+    description: descriptionOf(ui.typePage.metaDescription, found.type),
+    alternates: page ? alternatesMetadata(page, locale) : undefined,
   };
 }
 
@@ -75,8 +76,15 @@ export default async function TypePage({ params }: Params) {
     return { id: d.id, copy: domainCopy(d.id, side, locale) };
   });
 
+  const ld = webPageJsonLdBlock(
+    findPublicPage(`type:${found.key}`),
+    locale,
+    descriptionOf(t.metaDescription, found.type),
+  );
+
   return (
-    <main className="mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20">
+    <main data-ux-key={uxKeyGL("06", "content")} className="mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20">
+      {ld && <JsonLdScript json={ld} />}
       <Link
         href={localePath(locale, "/")}
         className="font-display text-xs tracking-[0.35em] text-[var(--color-gold)]/70"

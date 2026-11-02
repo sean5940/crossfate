@@ -11,6 +11,7 @@
  * `deps` 를 빼면 `getPurchaseStore()` 를 쓴다.
  */
 
+import type { AppLocale } from "@/i18n/config";
 import { explainOpenMiss } from "@/server/purchases/purchase-rules";
 import { getPurchaseStore } from "@/server/purchases/purchase-store";
 import type { PremiumProduct, PurchaseRecord, PurchaseStore } from "@/server/purchases/purchase-store";
@@ -28,6 +29,8 @@ export type ReportView =
       sections: ReportSection[];
       paidItems: MatchPaidItems | null;
     }
+  // 엑심베이 결제가 금액·통화 대조에서 어긋나 결제 확인 전으로 남은 구매다. 제목만 읽고 본문·목차는 읽지 않는다.
+  | { kind: "unconfirmed"; product: PremiumProduct; subjectId: string; title: string }
   | { kind: "unchanged" };
 
 export interface ReportViewDeps {
@@ -35,10 +38,26 @@ export interface ReportViewDeps {
 }
 
 /**
+ * 엑심베이 결제가 대조에서 어긋나 결제 확인 전으로 남았는지 본다.
+ * 결제 전 엑심베이 행(`settleFailure` 없음)은 아직 결과를 받기 전이라 해당하지 않는다.
+ */
+export function isUnconfirmedPurchase(purchase: PurchaseRecord | null): boolean {
+  return (
+    purchase !== null &&
+    purchase.payChannel === "eximbay" &&
+    purchase.paymentConfirmedAt === null &&
+    purchase.refundedAt === null &&
+    purchase.settleFailure !== null
+  );
+}
+
+/**
  * 구매 기록 하나로 리포트 영역의 갈래를 정한다. 열기 판정 순서(`explainOpenMiss`) 위에 얹는다.
  * `explainOpenMiss` 가 열람 시각보다 환불 시각을 먼저 보므로 채우기로 열람 시각을 받은 환불 행도 `unchanged` 다.
+ * 결제 미확인 판정은 그 앞에서 먼저 본다.
  */
 export function viewKindOf(purchase: PurchaseRecord | null): ReportView["kind"] {
+  if (isUnconfirmedPurchase(purchase)) return "unconfirmed";
   const miss = explainOpenMiss(purchase);
   if (miss === null) return "pre_open";
   if (miss.result !== "not_openable") return "opened";
@@ -49,21 +68,31 @@ export async function getReportView(
   product: PremiumProduct,
   subjectId: string,
   deps?: ReportViewDeps,
+  locale?: AppLocale,
 ): Promise<ReportView> {
   const store = deps?.store ?? getPurchaseStore();
   const kind = viewKindOf(await store.findBySubject(product, subjectId));
   if (kind === "unchanged") return { kind };
 
   try {
+    if (kind === "unconfirmed") {
+      const { title } = await loadReportOutline(product, subjectId, locale);
+      return { kind, product, subjectId, title };
+    }
     if (kind === "pre_open") {
-      const { title, toc } = await loadReportOutline(product, subjectId);
+      const { title, toc } = await loadReportOutline(product, subjectId, locale);
       return { kind, product, subjectId, title, toc };
     }
     const [{ title }, sections, paidItems] = await Promise.all([
-      loadReportOutline(product, subjectId),
-      loadReportSections(product, subjectId),
+      loadReportOutline(product, subjectId, locale),
+      loadReportSections(product, subjectId, locale),
       // 유료 항목은 궁합에만 있다. 운세는 읽지 않고 null 이다.
-      product === "match-deep" ? loadMatchPaidItems(subjectId) : Promise.resolve(null),
+      // locale 이 없으면 인자를 빼고 불러 이 에픽 전 호출 모양을 지킨다.
+      product !== "match-deep"
+        ? Promise.resolve(null)
+        : locale === undefined
+          ? loadMatchPaidItems(subjectId)
+          : loadMatchPaidItems(subjectId, locale),
     ]);
     return { kind, product, subjectId, title, sections, paidItems };
   } catch (error) {

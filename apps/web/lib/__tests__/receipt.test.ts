@@ -1,9 +1,10 @@
+import { products } from "@crossfate/narrate";
 import { describe, expect, it } from "vitest";
 
 import { getOpenStepContractMessages } from "../../components/open-step/checkout-messages";
 import type { Purchase } from "../db";
-import { CONTACT_EMAIL } from "../legal";
-import { receiptFields, receiptForOwner } from "../receipt";
+import { BUSINESS as LEGAL_BUSINESS, BUSINESS_EN, CONTACT_EMAIL } from "../legal";
+import { receiptBusiness, receiptFields, receiptForOwner } from "../receipt";
 import { getMessages } from "../../i18n/messages";
 
 const PRODUCT = { name: "인생 흐름 상세 리포트" };
@@ -79,6 +80,73 @@ describe("계약 내용 줄", () => {
 
   it("금액이 비어 있는 기록이면 null 을 낸다", () => {
     expect(receiptFields(purchase({ amount: null }), PRODUCT, BUSINESS, "ko")).toBeNull();
+  });
+});
+
+// 해외 결제(엑심베이)는 USD 최소 단위(센트)로 기록된다. 199 를 원화로 찍으면 "199원" 이 나온다.
+describe("결제 통화로 찍는 금액", () => {
+  it("USD 199 로 기록된 결제는 영어 화면에서 US$1.99 로 찍힌다", () => {
+    const fields = receiptFields(purchase({ amount: 199, currency: "USD" }), PRODUCT, BUSINESS, "en");
+    expect(valueOf(fields, "amount")).toBe("US$1.99");
+  });
+
+  it("USD 결제는 한국어 화면에서도 원화가 아니라 US$1.99 로 찍힌다", () => {
+    const fields = receiptFields(purchase({ amount: 199, currency: "USD" }), PRODUCT, BUSINESS, "ko");
+    expect(valueOf(fields, "amount")).toBe("US$1.99");
+  });
+
+  it("통화 칸이 비어 있는 옛 기록과 KRW 기록은 한국어 화면에서 지금처럼 1,000원으로 찍힌다", () => {
+    expect(valueOf(receiptFields(purchase(), PRODUCT, BUSINESS, "ko"), "amount")).toBe("1,000원");
+    expect(valueOf(receiptFields(purchase({ currency: "KRW" }), PRODUCT, BUSINESS, "ko"), "amount")).toBe("1,000원");
+  });
+
+  it("KRW 결제는 영어 화면에서 판매 제안 가격 줄과 같은 ₩1,000 으로 찍힌다", () => {
+    const fields = receiptFields(purchase({ currency: "KRW" }), PRODUCT, BUSINESS, "en");
+    expect(valueOf(fields, "amount")).toBe("₩1,000");
+  });
+
+  // 계약 내용은 실제 청구 금액이 주인공이다. 결제 화면의 달러 참고(About US$2)는 영수증에 옮기지 않는다.
+  // 달러를 함께 적으면 청구 금액이 둘로 읽히고 카드 명세서의 환산 금액과도 어긋나기 때문이다(2026-11-01).
+  it("해외 원화 2,900원 결제는 영어 화면에서 ₩2,900 만 찍히고 달러가 없다", () => {
+    const en = receiptFields(purchase({ amount: 2900, currency: "KRW" }), PRODUCT, BUSINESS, "en");
+    expect(valueOf(en, "amount")).toBe("₩2,900");
+    expect(en?.map((f) => f.value).join(" ")).not.toContain("US$");
+    expect(valueOf(receiptFields(purchase({ amount: 2900, currency: "KRW" }), PRODUCT, BUSINESS, "ko"), "amount")).toBe(
+      "2,900원",
+    );
+  });
+});
+
+// 영어 영수증에 한국어 상호와 한국어 제공 방법 문장이 섞여 나온 결함을 막는다.
+describe("영어 계약 내용 줄", () => {
+  const HANGUL = /[ㄱ-ㆎ가-힣]/;
+
+  it("영어 화면은 영문 상호를 쓰고 그 밖의 언어는 한국어 상호를 쓴다", () => {
+    expect(receiptBusiness("en")).toBe(BUSINESS_EN);
+    expect(receiptBusiness("ko")).toBe(LEGAL_BUSINESS);
+  });
+
+  it.each(["luck-deep", "match-deep"] as const)("%s 영어 USD 영수증의 모든 줄에 한글이 없다", (productId) => {
+    const product = products("en")[productId];
+    const fields = receiptForOwner(
+      true,
+      purchase({ productId, amount: 199, currency: "USD" }),
+      product,
+      receiptBusiness("en"),
+      "en",
+    );
+    expect(fields).not.toBeNull();
+    for (const field of fields ?? []) {
+      expect(field.value, `${field.key} 줄`).not.toMatch(HANGUL);
+    }
+    expect(valueOf(fields, "company")).toBe(BUSINESS_EN.company);
+    expect(valueOf(fields, "delivery")).toBe(getOpenStepContractMessages("en").deliveryMethod);
+  });
+
+  it("영어 제공 방법 칸 이름과 값에 한글이 없다", () => {
+    const messages = getOpenStepContractMessages("en");
+    expect(messages.deliveryMethodLabel).not.toMatch(HANGUL);
+    expect(messages.deliveryMethod).not.toMatch(HANGUL);
   });
 });
 

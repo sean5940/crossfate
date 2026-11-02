@@ -12,7 +12,7 @@
 
 import type { ButtonHTMLAttributes, InputHTMLAttributes, JSX, ReactNode } from "react";
 
-import type { OpenStepCheckoutMessages } from "./checkout-messages";
+import type { CheckoutSectionHeadings, OpenStepCheckoutMessages } from "./checkout-messages";
 import { NOTICE_BOX_CLASS } from "./notice-style";
 import { UX_KEY_ATTR } from "./ux-key";
 
@@ -21,6 +21,14 @@ export interface CheckoutOpenStepBlockProps {
   consentInputProps?: Omit<InputHTMLAttributes<HTMLInputElement>, "type">;
   payButtonProps?: Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children">;
   children?: ReactNode;
+  /** 결제 버튼 안, 버튼 글 뒤에 붙는다. */
+  payButtonAddon?: ReactNode;
+  /** 결제 버튼 바로 뒤 형제로 붙는다. */
+  afterPayButton?: ReactNode;
+  /** 있으면 동의 체크 칸과 결제 버튼 대신 이것을 그리고 `payButtonAddon`·`afterPayButton` 은 무시한다. */
+  paySlot?: ReactNode;
+  /** 제공 방법·청약철회 고지 위 머리말. 비어 있는 문자열은 그리지 않는다(ADR-0012 6절, impl D6). */
+  headings?: CheckoutSectionHeadings;
 }
 
 const UX_KEY_PREFIX = "ux.open_to_unlock.04";
@@ -30,9 +38,16 @@ export function CheckoutOpenStepBlock({
   consentInputProps,
   payButtonProps,
   children,
+  payButtonAddon,
+  afterPayButton,
+  paySlot,
+  headings,
 }: CheckoutOpenStepBlockProps): JSX.Element {
   return (
     <>
+      {headings?.deliveryHeading ? (
+        <h3 className="mt-4 text-sm font-semibold">{headings.deliveryHeading}</h3>
+      ) : null}
       <p
         {...{ [UX_KEY_ATTR]: `${UX_KEY_PREFIX}.delivery_method` }}
         className="mt-4 text-[12px] leading-relaxed text-[var(--color-muted)]"
@@ -40,6 +55,9 @@ export function CheckoutOpenStepBlock({
         {messages.deliveryMethod}
       </p>
 
+      {headings?.withdrawalHeading ? (
+        <h3 className="mt-3 text-sm font-semibold">{headings.withdrawalHeading}</h3>
+      ) : null}
       <div {...{ [UX_KEY_ATTR]: `${UX_KEY_PREFIX}.withdrawal_notice` }} className={`mt-3 ${NOTICE_BOX_CLASS}`}>
         {messages.withdrawalNotice}
       </div>
@@ -48,24 +66,32 @@ export function CheckoutOpenStepBlock({
         {messages.anyoneOpensNotice}
       </div>
 
-      <label
-        {...{ [UX_KEY_ATTR]: `${UX_KEY_PREFIX}.consent_label` }}
-        className="mt-3 flex cursor-pointer items-start gap-2 rounded-xl border border-[var(--color-line)] bg-[var(--color-ink-soft)] px-4 py-3 text-base leading-relaxed [&>input]:mt-1 [&>input]:accent-[var(--color-gold)]"
-      >
-        <input type="checkbox" {...consentInputProps} {...{ [UX_KEY_ATTR]: `${UX_KEY_PREFIX}.consent_checkbox` }} />
-        <span>{messages.consentLabel}</span>
-      </label>
+      {paySlot !== undefined ? (
+        paySlot
+      ) : (
+        <>
+          <label
+            {...{ [UX_KEY_ATTR]: `${UX_KEY_PREFIX}.consent_label` }}
+            className="mt-3 flex cursor-pointer items-start gap-2 rounded-xl border border-[var(--color-line)] bg-[var(--color-ink-soft)] px-4 py-3 text-base leading-relaxed [&>input]:mt-1 [&>input]:accent-[var(--color-gold)]"
+          >
+            <input type="checkbox" {...consentInputProps} {...{ [UX_KEY_ATTR]: `${UX_KEY_PREFIX}.consent_checkbox` }} />
+            <span>{messages.consentLabel}</span>
+          </label>
 
-      {children}
+          {children}
 
-      <button
-        type="submit"
-        {...payButtonProps}
-        {...{ [UX_KEY_ATTR]: `${UX_KEY_PREFIX}.pay_button` }}
-        className="mt-4 flex h-16 w-full items-center justify-center rounded-full bg-[var(--color-gold)] text-xl font-bold text-[var(--color-ink)] transition-transform active:scale-[0.98] disabled:opacity-50"
-      >
-        {messages.payButton}
-      </button>
+          <button
+            type="submit"
+            {...payButtonProps}
+            {...{ [UX_KEY_ATTR]: `${UX_KEY_PREFIX}.pay_button` }}
+            className="mt-4 flex h-16 w-full items-center justify-center rounded-full bg-[var(--color-gold)] text-xl font-bold text-[var(--color-ink)] transition-transform active:scale-[0.98] disabled:opacity-50"
+          >
+            {messages.payButton}
+            {payButtonAddon}
+          </button>
+          {afterPayButton}
+        </>
+      )}
     </>
   );
 }

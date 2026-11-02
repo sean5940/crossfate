@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-01
 last-reviewed: 2026-11-01
-status: todo
+status: blocked
 epic-key: result-expectation-gap
 task-id: TASK-5
 deps: [TASK-0m, TASK-1, TASK-2, TASK-3, TASK-4]
@@ -61,3 +61,10 @@ superseded-by: null
 
 - stack_references: `~/.ai-config/stacks/nextjs/*.md`, `~/.ai-config/references/ui-quality.md`
 - 결과 페이지가 공유 캐시에 실리면 창작자 응답이 다른 브라우저에 나간다(ADR-0016 3절 리스크). 운영 `Cache-Control` 은 TASK-9 체크리스트의 배포 뒤 확인이 본다.
+- TASK-3 V3 에서 옮겨 온 확인(2026-11-02 대화 세션): 접힌 구획 목록은 이 task 가 페이지에 끼운 뒤에야 그려지므로 375·1280 폭, 키보드만(Tab·Enter·Space), 동작 줄이기에서 접힘 목록을 띄워 본 결과(가로 넘침 없음, 포커스 늘 보임)를 이 PR 본문에 적는다. `python3 ~/.ai-config/scripts/ultra/web_shot.py --out .shots/TASK-5 /ko/result/<픽스처 결과 아이디>` 로 찍고 끝 줄과 장마다 한 줄을 옮긴다. 키보드 확인처럼 래퍼가 재지 않는 항목은 미확인으로 적는다.
+
+### blocked 사유 (2026-11-02)
+
+멈춘 이유: 워커가 사람 판단이 필요하다고 멈췄다 (`needs_human`)
+재개 조건: 워커 로그·PR 본문에 남긴 질문의 답을 정한 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=needs_human · 워커가 적은 이유: 인수 시험 하네스가 base 와 어긋나고(영어 판 404, 옛 결제 폼 골든), 이달 운세 문장이 없고, TC-003 과 명세의 빈 구획 규칙이 충돌해 사람 판단이 필요합니다. · 세션 156fbce4-ea64-4f94-9540-d8b24a45b799 · 기록: ultra_run_one (2026-11-02)

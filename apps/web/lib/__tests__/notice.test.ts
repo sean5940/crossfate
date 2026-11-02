@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
 
-import { buildNotice, type NoticeText } from "../notice";
+import { buildNotice, englishDate, type NoticeText } from "../notice";
+
+describe("englishDate", () => {
+  it.each([
+    ["2026-10-23", "October 23, 2026"],
+    ["2026-11-06", "November 6, 2026"],
+    ["2027-01-01", "January 1, 2027"],
+  ])("%s 는 %s 다", (date, text) => {
+    expect(englishDate(date)).toBe(text);
+  });
+});
 
 const TEXT: NoticeText = {
   message: "{date}부터 약관이 바뀝니다.",

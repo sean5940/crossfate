@@ -100,6 +100,33 @@ export async function ownerCookieHeader(ids: readonly string[]): Promise<string>
   return parts.join("; ");
 }
 
+/**
+ * `Cookie` 헤더 문자열에서 서명이 맞는 소유 쿠키의 결과 id 만 낸다.
+ * `cookies()` 를 못 쓰는 곳(헤더 문자열만 받는 판정)을 위한 것이다. 열쇠가 없으면 빈 배열이다.
+ */
+export async function ownedIdsFromCookieHeader(header: string | null): Promise<string[]> {
+  const key = secret();
+  if (!key || !header) return [];
+  const owned: string[] = [];
+  for (const part of header.split(";")) {
+    const eq = part.indexOf("=");
+    if (eq < 0) continue;
+    const name = part.slice(0, eq).trim();
+    if (!name.startsWith(PREFIX)) continue;
+    const id = name.slice(PREFIX.length);
+    if (id && part.slice(eq + 1).trim() === (await sign(id, key))) owned.push(id);
+  }
+  return owned;
+}
+
+/** 새 결과의 소유 쿠키를 `Set-Cookie` 헤더 값 한 줄로 만든다. 열쇠가 없으면 null 이다. */
+export async function ownershipSetCookieValue(id: string): Promise<string | null> {
+  const key = secret();
+  if (!key) return null;
+  const maxAge = READING_RETENTION_YEARS * 365 * 24 * 60 * 60;
+  return `${PREFIX}${id}=${await sign(id, key)}; Max-Age=${maxAge}; Path=/; HttpOnly; Secure; SameSite=Lax`;
+}
+
 export async function revokeOwnership(id: string): Promise<void> {
   (await cookies()).delete(`${PREFIX}${id}`);
 }

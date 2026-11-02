@@ -33,6 +33,10 @@ export function purchaseRecord(overrides: Partial<PurchaseRecord> = {}): Purchas
     refundedAt: null,
     refundInquiryAt: null,
     refundClaimedAt: null,
+    currency: "KRW",
+    payChannel: "domestic",
+    settleFailure: null,
+    settleCheckedAt: null,
     ...overrides,
   };
 }

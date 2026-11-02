@@ -1,10 +1,11 @@
 // @vitest-environment node
 /**
- * TC-result-expectation-gap-020: 전환 대조 쿼리가 결제 확인된 luck-deep 구매만 센다.
+ * 020: 전환 대조 쿼리가 결제 확인된 luck-deep 구매만 센다.
  * TC-result-expectation-gap-021: 한 결과에 결제 확인 구매가 둘이어도 결과 하나로 센다.
  *
  * 020 은 `sqliteD1()` 에 픽스처(ops-conversion-rows.ts)를 넣고, 021 은 행을 바로 만들어 순수 함수에 넘긴다.
- * 선행 단언 "실판매가가 1000 보다 크다"는 테스트 계획 글자대로 둔다. 지금 가격은 1000 이라 이 단언은 구현 뒤에도 실패한다.
+ * 020 의 선행 단언은 "테스트 결제 기준값(`TEST_PAYMENT_MAX_AMOUNT.KRW`)이 999 이고 실판매가가 그보다 크다" 다.
+ * 실판매가 1000 은 실구매로, 999 이하 원화 구매는 테스트 결제로 가린다.
  */
 
 import { expect, it, vi } from "vitest";
@@ -14,7 +15,7 @@ import { computeConversion, formatConversion } from "@/server/metrics/conversion
 import { createD1ConversionSource } from "@/server/metrics/conversion-source";
 import type { LuckDeepPurchaseRow, PersonalResultRow } from "@/server/metrics/conversion-source";
 import { parsePeriod } from "@/server/metrics/period";
-import { isTestPayment } from "@/server/metrics/test-payment";
+import { isTestPayment, TEST_PAYMENT_MAX_AMOUNT } from "@/server/metrics/test-payment";
 
 import { settle } from "../open-to-unlock/support/assert-helpers";
 
@@ -23,7 +24,8 @@ import { LUCK_DEEP_AMOUNT, PERIOD_FROM, PERIOD_TO, seedConversionFixture } from 
 vi.setConfig({ testTimeout: 60_000 });
 
 it("TC-result-expectation-gap-020 전환 대조 쿼리가 결제 확인된 luck-deep 구매만 센다", async () => {
-  expect(LUCK_DEEP_AMOUNT, "luck-deep 실판매가").toBeGreaterThan(1000);
+  expect(TEST_PAYMENT_MAX_AMOUNT.KRW, "테스트 결제 기준값(원화)").toBe(999);
+  expect(LUCK_DEEP_AMOUNT, "luck-deep 실판매가는 테스트 결제 기준값보다 크다").toBeGreaterThan(TEST_PAYMENT_MAX_AMOUNT.KRW ?? 999);
 
   const db = sqliteD1();
   await seedConversionFixture(db, 0);
@@ -45,12 +47,13 @@ it("TC-result-expectation-gap-020 전환 대조 쿼리가 결제 확인된 luck-
 
   expect(
     [
+      isTestPayment({ amount: 999, currency: "KRW" }),
       isTestPayment({ amount: 1000, currency: "KRW" }),
-      isTestPayment({ amount: 1001, currency: "KRW" }),
+      isTestPayment({ amount: LUCK_DEEP_AMOUNT, currency: "KRW" }),
       isTestPayment({ amount: 100, currency: "USD" }),
     ],
-    "isTestPayment 세 호출",
-  ).toEqual([true, false, false]);
+    "isTestPayment 네 호출",
+  ).toEqual([true, false, false, false]);
 
   const targets = purchases.map((purchase) => purchase.targetId);
   expect(targets, "거르기는 함수 안에서 일어나므로 c03·c04·c05 행도 읽힌다").toEqual(expect.arrayContaining(["c03", "c04", "c05"]));

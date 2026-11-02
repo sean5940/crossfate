@@ -87,8 +87,11 @@ export function LoadingOrbit({ size = 148 }: { size?: number }) {
 
 export function LoadingScreen({
   variant = "reading",
+  uxKey,
 }: {
   variant?: LoadingVariant;
+  /** 인수 시험이 요소를 찾는 data-ux-key 값. 넘기지 않으면 속성을 달지 않는다. */
+  uxKey?: string;
 }) {
   const { t } = useI18n();
   const steps = t.loading.steps[variant];
@@ -116,6 +119,7 @@ export function LoadingScreen({
       role="status"
       aria-live="polite"
       aria-busy="true"
+      data-ux-key={uxKey}
       className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[var(--color-ink)]/95 px-6 backdrop-blur-sm"
     >
       <LoadingOrbit />

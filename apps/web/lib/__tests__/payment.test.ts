@@ -65,6 +65,31 @@ describe("결제 확인 판정", () => {
     });
   });
 
+  // 2026-11-01 부터 해외 접속 판매(원화 2,900원)도 국내와 같은 KG이니시스 채널로 들어온다.
+  it("덧붙여 받는 금액(해외 판매가)으로 낸 결제는 그 금액으로 기록하고 그 밖의 금액은 거절한다", () => {
+    const amountOf = (n: number) => ({ total: n, paid: n, cancelled: 0 });
+    const withOverseas = ctx({ expected: EXPECTED, extraPrices: [2900] });
+
+    const overseas = verifyPayment(paid({ amount: amountOf(2900) }), withOverseas);
+    expect(overseas.ok && overseas.record.amount).toBe(2900);
+    expect(verifyPayment(paid({ amount: amountOf(PRICE) }), withOverseas).ok).toBe(true);
+    expect(verifyPayment(paid({ amount: amountOf(1999) }), withOverseas)).toEqual({ ok: false, code: "amount" });
+    expect(verifyPayment(paid({ amount: { total: 2900, paid: PRICE, cancelled: 0 } }), withOverseas)).toEqual({
+      ok: false,
+      code: "amount",
+    });
+    // 덧붙인 금액이 없으면 해외 판매가는 받지 않는다.
+    expect(verifyPayment(paid({ amount: amountOf(2900) }), ctx())).toEqual({ ok: false, code: "amount" });
+  });
+
+  it("가격표에 없는 상품은 덧붙인 금액과 같아도 거절한다", () => {
+    const r = verifyPayment(
+      paid({ amount: { total: 2900, paid: 2900, cancelled: 0 } }),
+      ctx({ priceOf: () => undefined, extraPrices: [2900] }),
+    );
+    expect(r).toEqual({ ok: false, code: "amount" });
+  });
+
   // 쿠폰·포인트로 total 은 1,000원이지만 실제로 낸 돈(paid)은 적은 결제다.
   it("총액은 상품 가격이지만 실제 결제 금액이 그보다 적으면 amount 로 거절한다", () => {
     const discounted = paid({ amount: { total: PRICE, paid: 1, cancelled: 0 } });

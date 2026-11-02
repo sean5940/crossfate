@@ -1,0 +1,65 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { GET } from "../../../app/llms.txt/route";
+import { buildLlmsTxt, LLMS_TXT_CONTENT_TYPE } from "../llms-txt";
+import { homeDescription } from "../page-seo";
+
+const ORIGIN = "https://crossfate.app";
+
+beforeEach(() => {
+  vi.stubEnv("NEXT_PUBLIC_SITE_URL", ORIGIN);
+  vi.stubEnv("ENABLED_LOCALES", "ko,en");
+  vi.stubEnv("SEO_GEO_AEO_INDEXING", "on");
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+
+describe("llms.txt 본문", () => {
+  it("첫 줄은 서비스 이름이고 이어서 영어 홈 설명이 인용문으로 나온다", () => {
+    const lines = buildLlmsTxt().split("\n");
+    expect(lines[0]).toBe("# crossfate");
+    expect(lines[1]).toBe("");
+    expect(lines[2]).toBe(`> ${homeDescription("en")}`);
+  });
+
+  it("한국어 절이 영어 절보다 앞서고 각 절의 첫 링크는 그 언어 홈이다", () => {
+    const text = buildLlmsTxt();
+    const ko = text.indexOf("## 한국어");
+    const en = text.indexOf("## English");
+    expect(ko).toBeGreaterThan(0);
+    expect(en).toBeGreaterThan(ko);
+    expect(text.slice(ko).split("\n").find((l) => l.startsWith("- ["))).toContain(`](${ORIGIN}/)`);
+    expect(text.slice(en).split("\n").find((l) => l.startsWith("- ["))).toContain(`](${ORIGIN}/en)`);
+  });
+
+  it("약관과 비공개 경로 링크는 싣지 않는다", () => {
+    const text = buildLlmsTxt();
+    expect(text).not.toMatch(/\/legal\//);
+    expect(text).not.toMatch(/\/(result|match|invite)\//);
+    expect(text.endsWith("\n")).toBe(true);
+  });
+
+  it("영어가 꺼진 설정이면 영어 절이 없다", () => {
+    vi.stubEnv("ENABLED_LOCALES", "ko");
+    const text = buildLlmsTxt();
+    expect(text).toContain("## 한국어");
+    expect(text).not.toContain("## English");
+  });
+});
+
+describe("llms.txt 라우트", () => {
+  it("표지가 켜지면 마크다운 형식으로 본문을 200 으로 낸다", async () => {
+    const res = GET();
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toBe(LLMS_TXT_CONTENT_TYPE);
+    expect(await res.text()).toBe(buildLlmsTxt());
+  });
+
+  it("표지가 꺼지면 사이트 주소 환경값이 없어도 404 를 낸다", () => {
+    vi.stubEnv("SEO_GEO_AEO_INDEXING", "off");
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "");
+    expect(GET().status).toBe(404);
+  });
+});

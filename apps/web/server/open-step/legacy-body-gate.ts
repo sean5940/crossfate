@@ -37,11 +37,12 @@ export function matchPageMode(view: ReportView, purchase: { settled: boolean } |
  * 궁합 공유 이미지가 무엇을 보일지 정한다. 값은 세 가지이고 `matchPageMode` 에서 나온다.
  * - `full`: 점수·등급·강점/부딪힘 개수를 모두 보인다. 연 뒤(`opened`)와 무료 기간 기록이다.
  * - `grade`: 등급만 보인다. 점수 숫자와 개수는 가린다. 열기 전(`pre_open`)이며 등급은 페이지와 같게 보인다.
- * - `none`: 아무것도 보이지 않는다. 구매 없음·결제 확인 전·환불됨·리포트 원천이 없는 결제 확인 구매다.
+ * - `none`: 아무것도 보이지 않는다. 구매 없음·결제 확인 전·환불됨·리포트 원천이 없는 결제 확인 구매·결제 미확인(`unconfirmed`)이다.
  */
 export type MatchOgReveal = "full" | "grade" | "none";
 
 export function matchOgReveal(view: ReportView, purchase: { settled: boolean } | null): MatchOgReveal {
+  if (view.kind === "unconfirmed") return "none";
   const mode = matchPageMode(view, purchase);
   if (mode === "locked") return "none";
   if (mode === "legacy") return "full";

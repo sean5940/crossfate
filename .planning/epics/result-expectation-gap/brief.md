@@ -2,15 +2,15 @@
 ---
 doc-type: design-doc
 template-version: design-doc/v1.0
-created: 2026-10-23
-last-reviewed: 2026-10-23
+created: 2026-11-02
+last-reviewed: 2026-11-02
 status: active
 project: crossfate
 stack: null
 epic-key: result-expectation-gap
 input-docs:
   - epics/result-expectation-gap/approvals/2P-result-expectation-gap-01@703fa9b348704490a59b5bb114bfa3a2100103a0.md
-  - epics/result-expectation-gap/approvals/DESIGN-result-expectation-gap@9e8c912c2b71c1f3bf173540f2ea3342f8d7f380.md
+  - epics/result-expectation-gap/approvals/DESIGN-result-expectation-gap@2c808c19e318f7aa21527fb5e738ba20e7b738a5.md
   - epics/result-expectation-gap/approvals/PRD-result-expectation-gap@9d95104d8c821b50ce3454acdad0b1a84780eb3c.md
 related: []
 supersedes: null
@@ -27,7 +27,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 |---|---|---|---|
 | S1 | 2P-result-expectation-gap-01 | 703fa9b348704490a59b5bb114bfa3a2100103a0 | epics/result-expectation-gap/approvals/2P-result-expectation-gap-01@703fa9b348704490a59b5bb114bfa3a2100103a0.md |
 | S2 | PRD-result-expectation-gap | 9d95104d8c821b50ce3454acdad0b1a84780eb3c | epics/result-expectation-gap/approvals/PRD-result-expectation-gap@9d95104d8c821b50ce3454acdad0b1a84780eb3c.md |
-| S3 | DESIGN-result-expectation-gap | 9e8c912c2b71c1f3bf173540f2ea3342f8d7f380 | epics/result-expectation-gap/approvals/DESIGN-result-expectation-gap@9e8c912c2b71c1f3bf173540f2ea3342f8d7f380.md |
+| S3 | DESIGN-result-expectation-gap | 2c808c19e318f7aa21527fb5e738ba20e7b738a5 | epics/result-expectation-gap/approvals/DESIGN-result-expectation-gap@2c808c19e318f7aa21527fb5e738ba20e7b738a5.md |
 
 ## 2. S1 대상 파일
 
@@ -46,15 +46,17 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 
 | Product 경로 | blob |
 |---|---|
-| decisions/adr/0016-result-page-assembly.md | a31bdd2aa5f279cfa08dd1abf30b015614c693cd |
-| decisions/adr/0017-reaction-store-and-api.md | 8162dfd0292e69349ed5323eff4b3166bb3cba7c |
-| decisions/adr/0018-operator-tally-and-conversion.md | b34e91e883db01572a5682579c8cbdb491f983c6 |
-| decisions/adr/0019-korean-sentence-rewrite-guard.md | a5a5154a00481650d2532a09cb2323c9c5edeef6 |
-| decisions/adr/0020-deployment.md | d73934979ef1691077eecc7bd514e7d3e050d9bf |
+| DESIGN.md | 84fa9288ec7a983c75bcf6dc0e6d3eac89072347 |
+| decisions/adr/0016-result-page-assembly.md | afde389ec9fab0e8247b9d6227cc0c24743b0196 |
+| decisions/adr/0017-reaction-store-and-api.md | 185bfb0c8083a2eeaf575f3cd6d39a4a4fde33a1 |
+| decisions/adr/0018-operator-tally-and-conversion.md | 79508bc53e4359396677034acc1ee2e9215f45ad |
+| decisions/adr/0019-korean-sentence-rewrite-guard.md | 65cb35302fe1975824b14972ac8fa6f2c56b8398 |
+| decisions/adr/0020-deployment.md | c8b8e42671e5e0f875e3e00dc11ac160a55f72c8 |
 | decisions/uxdr/0015-fortune-first-and-folded-sections.md | 37e34ed2d53c62e2593449b6c90fd4f869d8dda7 |
 | decisions/uxdr/0016-reaction-item-states.md | 393a4dddd5aaa81c82f6d1c0e4f6f62e8b5e20d2 |
-| decisions/uxdr/0017-reaction-privacy-item-copy.md | e587c1a78a4691eb7aaa5e7cec6be10571ac585d |
-| epics/result-expectation-gap/test-plan.md | ba6d672be27a99dcca158bca24cccbb45d4e080c |
+| decisions/uxdr/0017-reaction-privacy-item-copy.md | 582e565282c297043dc39b59d378b245ac49bd85 |
+| epics/result-expectation-gap/release.json | 94cee109ad4e97914168a85228742937c747768c |
+| epics/result-expectation-gap/test-plan.md | 731c4abb8808e671ffc67b71ab38f857e70413f9 |
 | epics/result-expectation-gap/ux/analysis.md | f0e94b2faa14ee4cc6bf5b325c1cc8a461603cac |
 | epics/result-expectation-gap/ux/flows.json | 80d609e5383fd08e797ab752985036ced15a0cb7 |
 | epics/result-expectation-gap/ux/keys.md | 422c75cd75c8ae90df84031b322f5af3cb38c8b4 |
@@ -75,7 +77,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 | epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-03.md | c5615ee7b8d6b53c82f2060219a96485efe2ba62 |
 | epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-03.offline.png | afccf4aeada2873f6edfccdf7537f8b44a1c491c |
 | epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-04.default.png | c61e11504dbf7e36199ae1761da390e90dbc25bd |
-| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-04.md | 67571267a2226f7e4b7c94c5771624b63a3c287a |
+| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-04.md | a531faa227108fa6c571776815ee5a1ebf28b4b1 |
 | epics/result-expectation-gap/ux/screens/source.json | af048d943707fb42955dd1fb4e1d34466dfd2c08 |
 | epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-01.default.dc.html | a6e14b3753f61595afad7bd961eac8f896291567 |
 | epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-01.loading.dc.html | 18d051d0ceb9c5b1054457245340e9eee6f67971 |
@@ -261,7 +263,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 
 ### 5.4 UX-result-expectation-gap-04 개인정보 처리방침 반응 기록 항목
 
-- 출처: `epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-04.md` (승인 blob `67571267a2226f7e4b7c94c5771624b63a3c287a`)
+- 출처: `epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-04.md` (승인 blob `a531faa227108fa6c571776815ee5a1ebf28b4b1`)
 - decided-by: UXDR-0017
 - `na:` 상태: loading, empty, error, offline
 
@@ -323,7 +325,7 @@ Decision 절 원문:
 
 ### 5.7 UXDR-0017: 처리방침의 결과 반응 기록 항목은 제목 하나와 머리말 붙은 세 문단으로 쓴다
 
-- 출처: `decisions/uxdr/0017-reaction-privacy-item-copy.md` (승인 blob `e587c1a78a4691eb7aaa5e7cec6be10571ac585d`)
+- 출처: `decisions/uxdr/0017-reaction-privacy-item-copy.md` (승인 blob `582e565282c297043dc39b59d378b245ac49bd85`)
 
 Decision 절 원문:
 

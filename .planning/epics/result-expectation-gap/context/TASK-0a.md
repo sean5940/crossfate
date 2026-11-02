@@ -2,7 +2,7 @@
 ---
 doc-type: context
 created: 2026-11-01
-last-reviewed: 2026-11-01
+last-reviewed: 2026-11-02
 status: active
 epic-key: result-expectation-gap
 input-docs:
@@ -22,13 +22,19 @@ S4b 워커는 Product 저장소를 읽지 못한다. S4a 계획 세션이 입력
 
 | Product 경로 | git blob | sha256 |
 |---|---|---|
-| decisions/adr/0016-result-page-assembly.md | a31bdd2aa5f279cfa08dd1abf30b015614c693cd | be8df6953e80f06de71ba79a9b5590b8ed10d9e495ac1f67f691745a65ae9921 |
-| decisions/adr/0017-reaction-store-and-api.md | 8162dfd0292e69349ed5323eff4b3166bb3cba7c | f00fecdb6f357b865dc9a9cda85da57b883554b4ae80d27e31155143cc28abd6 |
-| decisions/adr/0018-operator-tally-and-conversion.md | b34e91e883db01572a5682579c8cbdb491f983c6 | 04c2b6df105922ba6d838237c1feed054806f594fbbac2dbe112ba45ce056cb4 |
-| decisions/adr/0019-korean-sentence-rewrite-guard.md | a5a5154a00481650d2532a09cb2323c9c5edeef6 | b38a3f60f26333c36cdc0931e6dc317e48b0f9cfa206c2c1c1fc70adb69d6bea |
-| decisions/adr/0020-deployment.md | d73934979ef1691077eecc7bd514e7d3e050d9bf | cfa1949540188f1efda818b05f37231707936c946e3829101dfc1730bc7e972f |
+| decisions/adr/0016-result-page-assembly.md | afde389ec9fab0e8247b9d6227cc0c24743b0196 | 08f6594e39d83aa7aa5f24e98b41016f1497d7cf29a52808da8363ead111d68e |
+| decisions/adr/0017-reaction-store-and-api.md | 185bfb0c8083a2eeaf575f3cd6d39a4a4fde33a1 | 55cdf720dfccd860fdb05c6fd8747d98aa478500d3847c17d98140a005e8b59f |
+| decisions/adr/0018-operator-tally-and-conversion.md | 79508bc53e4359396677034acc1ee2e9215f45ad | 9f2b189fc9f2c00146e41839f7456038d6b42ae6de6bc73b1db0854dafeab9ea |
+| decisions/adr/0019-korean-sentence-rewrite-guard.md | 65cb35302fe1975824b14972ac8fa6f2c56b8398 | b9130a7fa73b1a0c6af15cc4ca969f8cc07f466ab70efde02be25a2635562ec0 |
+| decisions/adr/0020-deployment.md | c8b8e42671e5e0f875e3e00dc11ac160a55f72c8 | 2221378d2d0f3f7022feb85fe6a6b30302376dc0ba1a05061ed9335db1ff1b04 |
 | epics/result-expectation-gap/prd.md | 847a15ea44b984fdea06075acacd04992aa4811d | 21b17e41b7569e414fca96b1ab29e3a0b1755a80d864551284177e13fcf1194d |
-| epics/result-expectation-gap/test-plan.md | ba6d672be27a99dcca158bca24cccbb45d4e080c | a4be4c55555cd465cec79073e01204af763412d32a92c4e74e3ad77a9bd13f63 |
+| epics/result-expectation-gap/test-plan.md | 731c4abb8808e671ffc67b71ab38f857e70413f9 | 72030504696616ea1bb2ca8b9f1f0618fd2b838ea3222e5b9efc5e25ba573a80 |
+
+2026-11-02 S3 재진입으로 ADR-0020(첫 판 blob `d73934979ef1691077eecc7bd514e7d3e050d9bf`)과 테스트 계획(첫 판 blob `ba6d672be27a99dcca158bca24cccbb45d4e080c`)이 바뀌어 위 값을 새 판으로 고쳤다. 다른 ADR 은 같다.
+
+같은 날 Q-result-expectation-gap-29 답(「기준 999원으로 내림」) 뒤 S3 재진입으로 ADR-0018(앞 판 blob `b34e91e883db01572a5682579c8cbdb491f983c6`), ADR-0020(앞 판 blob `b93c1588c8e6dd90eaede875ba965fbd63e9c960`), 테스트 계획(앞 판 blob `73aa8ae793159ab49337603688c57ab8814f387f`)이 다시 바뀌어 위 값을 그 판으로 고쳤다. 바뀐 것은 테스트 결제 기준값 1000 → 999 와 그에 딸린 문장(2.3 2절·6절, 2.5 배포 순서 2·6절 근거 줄, TC-result-expectation-gap-020·022)뿐이다.
+
+같은 날 S3 재실행(새 답·새 질문 없음) 뒤 ADR-0016~0020(앞 판 blob 은 위 표의 옛 값 `a31bdd2…`·`8162dfd…`·`07f6f29…`·`a5a5154…`·`be9af38…`)과 테스트 계획(앞 판 blob `d3779b39a75de4e2bbc007e92cdee7c624bd55ed`)이 다시 바뀌어 위 값을 그 판으로 고쳤다. S4a 계획 세션이 이 사본의 2.1~2.5 인용(2절 결정·부연, 6절 시그니처)을 새 판과 대조했고 다른 곳이 없었다. 바뀐 것은 ADR 1절 제약과 N절의 「`[S3]` 질문 Q-result-expectation-gap-28·29 가 이 ADR 에 닿지 않는다」 기록, ADR-0018 N절의 기준값 글(999), ADR-0020 N절과 7절 원문 범위(아래 2.5 의 7절 요약을 원문에 맞춰 리포트 단계를 적었다), 테스트 계획 N절 12(TC 기대값 그대로)다.
 
 ## 2. ADR 원문
 
@@ -284,7 +290,7 @@ N절 원문 요약: 결과 지우기 메서드 이름·두 구현 생성 함수 
 
 2절 원문:
 
-> **결정**: 운영자 스크립트 `reaction-tally --from S --to E` 와 `conversion-rate --from S --to E` 를 두고, 둘 다 저장소에서 행을 읽어 순수 함수 `tallyReactions`·`computeConversion` 이 반열린 기간 [S, E) 로 세며, 전환 대조는 기존 결과 표와 `purchases` 의 기존 칸만 읽고 테스트 결제는 원화 `amount` 가 `TEST_PAYMENT_MAX_AMOUNT.KRW`(1000) 이하인 구매로 가린다.
+> **결정**: 운영자 스크립트 `reaction-tally --from S --to E` 와 `conversion-rate --from S --to E` 를 두고, 둘 다 저장소에서 행을 읽어 순수 함수 `tallyReactions`·`computeConversion` 이 반열린 기간 [S, E) 로 세며, 전환 대조는 기존 결과 표와 `purchases` 의 기존 칸만 읽고 테스트 결제는 원화 `amount` 가 `TEST_PAYMENT_MAX_AMOUNT.KRW`(999) 이하인 구매로 가린다(Q-result-expectation-gap-29 답대로).
 >
 > - 반응 집계(`tallyReactions`, AC-result-expectation-gap-016). 입력은 ADR-0017 `ReactionStore.listReactionRows()` 의 전체 행과 기간이다. `from <= reactedAt < to` 인 행만 항목 키마다 센다. 출력 줄은 항목 키 오름차순이고 줄마다 `yes`·`no`·`yesRatePercent = Math.round(yes / (yes + no) * 10000) / 100` 이다. 기간 안에 행이 없는 항목 키는 줄이 없다. 지운 반응(ADR-0017 지우기, 결과 지우기)은 저장소에 없으므로 세지 않는다.
 > - 전환 대조(`computeConversion`, AC-result-expectation-gap-017·018·019).
@@ -292,7 +298,7 @@ N절 원문 요약: 결과 지우기 메서드 이름·두 구현 생성 함수 
 >   - 결제 확인 결과 수: 그 결과 가운데 `product_id = 'luck-deep'`, `target_id` 가 그 결과 id, `settled = 1`, `refunded_at is null`(쿼리를 돌리는 시각의 값), `isTestPayment` 가 거짓인 구매가 하나 이상 딸린 결과. 결과마다 한 번만 센다(AC-result-expectation-gap-018). 구매 시각은 보지 않는다(PRD 정의는 그 기간에 만든 결과에 딸렸는지다). 환불 처리 중(`refund_claimed_at` 만 있음, ADR-0002)은 아직 환불되지 않은 결제라 센다.
 >   - 비율: `Math.round(converted / results * 10000) / 100`, 결과 수가 0 이면 null.
 >   - 읽는 것: 결과 표의 아이디·만든 시각과 `purchases` 의 `id`·`product_id`·`target_id`·`settled`·`refunded_at`·`amount`·(있으면)`currency` 뿐이다. `result_reactions` 와 이 에픽이 더하는 어떤 칸·표도 읽지 않는다. 그래서 화면 변경 전 기간과 뒤 기간이 같은 정의이고 AC-result-expectation-gap-019 의 비운 저장소에서도 같은 수가 나온다(REQ-result-expectation-gap-015). 이 성질을 상수 `CONVERSION_READ_COLUMNS` 로 적어 두고 D1 구현의 SQL 이 이 칸만 고른다.
-> - 테스트 결제(`isTestPayment`, 용어집 test_payment). 통화가 `KRW`(칸이 없으면 `KRW`)이고 `amount <= TEST_PAYMENT_MAX_AMOUNT.KRW`(1000)이면 테스트 결제다. 다른 통화는 금액으로 가리지 않는다. 이 기준은 운영 확인용 결제를 소액으로 낸다는 지금까지의 운영 관행(open-to-unlock 테스트 계획의 `amount` 100 꼴)에 기댄 것이고, 실판매가로 낸 운영 테스트 결제는 운영자가 환불 처리해 두면 `refunded_at` 으로 빠진다. 실판매가로 내고 환불하지 않은 테스트 결제는 이 기준으로 가릴 수 없다(3절 리스크, N절 상류 확인 요청). S4a TASK-0a 가 운영 `purchases` 에서 luck-deep 결제 확인 구매의 `amount` 분포(1000 이하 건과 실판매가 최저값)를 읽어 N절에 적고, 실판매가가 1000 이하이거나 1000 초과 소액 테스트 결제가 있으면 이 기준값을 먼저 고친다.
+> - 테스트 결제(`isTestPayment`, 용어집 test_payment). 통화가 `KRW`(칸이 없으면 `KRW`)이고 `amount <= TEST_PAYMENT_MAX_AMOUNT.KRW`(999)이면 테스트 결제다. 실판매가 1000원인 구매는 테스트 결제가 아니다(Q-result-expectation-gap-29 답대로). 다른 통화는 금액으로 가리지 않는다. 이 기준은 운영 확인용 결제를 실판매가보다 작은 소액으로 낸다는 지금까지의 운영 관행(open-to-unlock 테스트 계획의 `amount` 100 꼴)에 기댄 것이고, 실판매가로 낸 운영 테스트 결제는 운영자가 환불 처리해 두면 `refunded_at` 으로 빠진다. 실판매가로 내고 환불하지 않은 테스트 결제는 이 기준으로 가릴 수 없다(3절 리스크). 인수 시험의 전제는 "실판매가는 기준값(999) 초과" 다. S4a TASK-0a 가 운영 `purchases` 에서 luck-deep 결제 확인 구매의 `amount` 분포(999 이하 건과 실판매가 최저값)를 읽어 N절에 적고, 실판매가가 999 이하이거나 실판매가 미만이면서 999 를 넘는 테스트 결제가 있으면 이 기준값을 먼저 고친다.
 > - 결과 지우기와 견줌(PRD N절 "S3 가 확인"). 결과를 지우면 결과 행이 없어져 그 결과는 어느 기간의 분모에도 들지 않는다. 구매 행이 남는지는 Source 에 달렸다(N절). … 대신 `conversion-rate` 가 기간과 상관없이 "결과 행이 없는 결제 확인·환불 안 됨·테스트 아님 luck-deep 구매 수"(`orphanPaid`)를 함께 내어 운영자가 지워진 유료 결과의 규모를 본다. 구매 행이 결과와 함께 지워지는 구현이면 이 값은 늘 0 이다.
 > - 출력. 두 스크립트 모두 첫 줄에 넣은 기간(`formatKst`)을 다시 보이고, 사람이 읽는 줄 뒤에 JSON 한 줄을 낸다. 종료 코드 0 성공, 1 실패(인자 꼴 오류, `from >= to` 포함)다.
 > - 저장소 읽기 포트 `ConversionSource` 는 `getConversionSource()` 가 `store()` 위에 얹는다. 테스트는 `createD1ConversionSource(sqliteD1())` 에 결과·구매 픽스처를 넣거나 순수 함수에 행을 바로 넘긴다.
@@ -325,7 +331,7 @@ apps/web/server/metrics/conversion-source.ts
   export function createFileConversionSource(dir: string): ConversionSource
 
 apps/web/server/metrics/test-payment.ts
-  export const TEST_PAYMENT_MAX_AMOUNT: Readonly<Record<string, number>>   // { KRW: 1000 }. 다른 통화 키는 없다
+  export const TEST_PAYMENT_MAX_AMOUNT: Readonly<Record<string, number>>   // { KRW: 999 }(Q-result-expectation-gap-29). 실판매가 1000 은 테스트 결제가 아니다. 다른 통화 키는 없다
   export function isTestPayment(purchase: { amount: number; currency: string }): boolean   // TEST_PAYMENT_MAX_AMOUNT[currency] 가 있고 amount 가 그 값 이하
 
 apps/web/server/metrics/conversion.ts
@@ -394,12 +400,19 @@ N절 원문 요약: 결과 문장 사전의 파일 자리와 꼴, 기존 생년�
 
 2절 결정 원문:
 
-> **결정**: 이관 `<다음 번호>_result_reactions.sql` 적용 → 배포 전 확인(처리방침 문구 운영자 확인, 테스트 결제 금액 분포 확인) → 처리방침 반응 기록 항목·결과 페이지 배치·반응 저장·한국어 다시 쓰기를 담은 한 배포 → 배포가 끝난 시각을 D 로 체크리스트에 적고 배포 뒤 확인 순서로 내며, 처리방침 항목은 모든 약관 판의 개인정보처리방침에 요청 로캘의 문구로 넣고, D 뒤에는 되돌리지 않고 앞으로 고친다.
+> **결정**: 이관 `<다음 번호>_result_reactions.sql` 적용 → 배포 전 확인(영어 개인정보처리방침 운영 열림, 처리방침 문구 운영자 확인, 테스트 결제 금액 분포 확인) → 처리방침 반응 기록 항목·결과 페이지 배치·반응 저장·한국어 다시 쓰기를 담은 한 배포 → 배포가 끝난 시각을 D 로 체크리스트에 적고 배포 뒤 확인 순서로 내며, 처리방침 항목은 모든 약관 판의 개인정보처리방침에 요청 로캘의 문구로 넣고, 영어 개인정보처리방침이 운영에서 열리기 전에는 그 배포를 내지 않으며(Q-result-expectation-gap-28 답대로), D 뒤에는 되돌리지 않고 앞으로 고친다.
+
+2절 부연 「영어 판을 기다리는 일」 원문(2026-11-02 S3 재진입 판, Product ADR-0020 git blob `b93c1588c8e6dd90eaede875ba965fbd63e9c960`):
+
+> - 배포 대기: 2절 배포 순서 3 은 운영 `/en/legal/<PRIVACY_SLUG>` 가 200 이고 공통 영어 판 `GLOBAL.en` 본문을 보일 때만 낸다. 그 근거는 global-launch 체크리스트의 「영어판을 연 시각」(ADR-0015 2절 6)이고 그 시각이 3 의 배포 시각보다 앞서야 한다. 한국어 판만 먼저 내지 않는다. 처리방침 항목과 반응 저장은 REQ-result-expectation-gap-021 대로 한 배포라 반응 저장도 함께 기다린다. 배치·한국어 다시 쓰기도 같은 배포에 묶어 함께 기다린다(4절 D). 그래서 D 는 영어 처리방침이 열린 뒤의 시각이다.
+> - 작업 대기: 처리방침 반응 기록 항목을 그리는 task 와 그 인수 TC(AC-result-expectation-gap-025)는 global-launch 의 공통 영어 판 약관 코드(ADR-0014 `GLOBAL.en` 판 고르기와 `GLOBAL.en.json`)가 main 에 머지되고 epic root 가 그것을 담은 뒤에 시작한다. 그 전에는 `en` 개인정보처리방침 페이지를 시험에서 렌더할 길이 없어 `en` 쪽 AC 를 확인할 수 없다. S4a 계획은 이 task 를 global-launch 머지를 기다리는 task 로 두고(deps 또는 사람 대기), 나머지 task(배치·반응 저장·집계·다시 쓰기)는 기다리지 않는다. 한국어 판만 먼저 구현해 머지해 두는 일도 하지 않는다.
+> - 대기 중의 상태: 영어 판이 열리기 전에 S4b·S5 가 끝나도 운영 배포(3)는 열림을 기다린다. epic root 를 main 에 머지하는 것은 배포가 아니라 이 대기에 걸리지 않는다. 다만 main 에서 이 에픽 코드를 담은 빌드가 다른 배포로 먼저 나가면 반응 저장이 처리방침 `en` 항목 없이 켜진다. 그래서 epic root 의 main 머지도 영어 처리방침 운영 열림 뒤로 미룬다(3절 Risks).
+> - 영어가 다시 꺼지는 경우: 운영에서 영어(ADR-0015 롤백, ADR-0011 의 `en` 빼기 배포)가 꺼지면 `en` 처리방침 항목도 함께 사라진다. 그때 반응 저장은 이미 켜진 채이므로 운영자가 그 사실과 시각을 체크리스트 「배포 뒤 확인」 에 적고 PO 에게 알린다. 이 에픽은 그 경우 반응 저장을 따로 끄는 장치를 두지 않는다(4절 C).
 
 2절 부연 원문 가운데 S4 가 짓는 것:
 
 > - 이관(되돌릴 수 있는 표 추가만): `apps/web/migrations/<다음 번호>_result_reactions.sql` 이 ADR-0017 2절의 표 `result_reactions` 와 색인 `result_reactions_reacted_idx` 를 만든다. 기존 표와 칸은 바꾸지 않는다. 번호는 머지 때 `apps/web/migrations/` 의 마지막 번호 다음이다. fortune-calendar(0006)·global-launch(ADR-0013 이관)와 같은 번호를 잡으면 나중에 머지되는 쪽이 번호를 올린다. 로컬 파일 저장소는 반응이 없는 파일을 빈 목록으로 읽는다(ADR-0017).
-> - 그리는 곳: 기존 약관 라우트 `apps/web/app/[locale]/legal/[slug]/page.tsx` 가 slug 가 `PRIVACY_SLUG` 일 때 고른 약관 판과 상관없이 지금 판 본문 안에 `ReactionPrivacyItem` 을 둔다. 문구는 요청 로캘(`ko`·`en`)로 고른다. 그래서 `KR.ko`, 다른 `<국가>.ko` 판, `GLOBAL.en` 모두에 항목이 있다(REQ-result-expectation-gap-021 "지원하는 언어 판마다"). 「이전 판」 접힘 안의 지난 판 글에는 넣지 않는다.
+> - 그리는 곳: 기존 약관 라우트 `apps/web/app/[locale]/legal/[slug]/page.tsx` 가 slug 가 `PRIVACY_SLUG` 일 때 고른 약관 판과 상관없이 지금 판 본문 안에 `ReactionPrivacyItem` 을 둔다. 문구는 요청 로캘(`ko`·`en`)로 고른다. 그래서 `KR.ko`, 다른 `<국가>.ko` 판, `GLOBAL.en` 모두에 항목이 있다(REQ-result-expectation-gap-021 "지원하는 언어 판마다"). 「이전 판」 접힘 안의 지난 판 글에는 넣지 않는다. 항목을 그리는 코드는 로캘 `en` 이 켜졌는지 따로 읽지 않는다. `en` 약관 페이지가 열리는지는 global-launch 의 스위치(ADR-0014·0015)가 정하고, 열린 페이지에는 늘 항목이 있다.
 > - 문구 파일: 약관 판 본문 파일(`KR.ko.json`·`GLOBAL.en.json` 등)을 고치지 않고 옆 별도 파일 `apps/web/i18n/legal/result-reaction-privacy.json`(`{ ko: {...}, en: {...} }`)에 둔다.
 > - 자리: 지금 판 본문의 수집 항목 조항들 뒤, 보관·파기 조항 앞이다(UXDR-0017 2절 권고). 렌더할 때 그 두 조항 사이에 끼운다. 두 조항을 가를 수 없는 판이면 지금 판 본문 끝(「이전 판」 접힘 앞)에 둔다. 조항 번호가 매겨진 판이면 항목 제목 앞에 그 판의 다음 번호 꼴을 붙이고 뒤 조항 번호는 렌더에서 하나씩 민다. 번호 꼴과 끼울 자리는 S4a TASK-0a 가 판마다 N절에 적는다. 제목 글은 그대로다(UX-result-expectation-gap-04 N절).
 > - 개정일·판: 개인정보처리방침에 개정일(시행일) 표시가 있으면 이 배포의 D 의 KST 날짜로 바꾸고 바꾸기 전 지금 판 글을 기존 「이전 판」 접힘의 방식대로 지난 판에 더한다. 이 배포에서 바뀌는 문서는 개인정보처리방침 하나라 이용약관·환불 정책의 판은 그대로다. 앱 안에 따로 띄우는 개정 공지 화면은 두지 않는다.
@@ -407,7 +420,7 @@ N절 원문 요약: 결과 문장 사전의 파일 자리와 꼴, 기존 생년�
 > - 롤백: 이관은 되돌리지 않는다(표는 지우지 않는다). 3 뒤에는 롤백하지 않고 앞으로 고친다.
 > - 실패 관측: `/api/result-reactions` 의 500(`store_failed`)·403·400(`unknown_item`) 수, 결과 페이지의 운세 요약 `short`·반응 항목 3개 미만 로그 수(ADR-0016)를 기존 서버 로그로 본다.
 
-배포 순서 원문 요약: 1 이관 운영 적용(적용 시각·행 수 0) → 2 배포 전 확인 셋(처리방침 문구·자리·개정일 운영자 확인, 테스트 결제 금액 분포, 빌드 커밋 필수 CI green 과 골든 `baseCommit`) → 3 한 배포, 끝난 시각 = D → 4 배포 뒤 확인(D 뒤 1시간 안: `Cache-Control` 이 `private`·`no-store`, ko·en 처리방침 항목, 결과 없는 반응 행 0). 측정: P(payment-launch TASK-6 체크리스트 줄 또는 첫 비테스트 결제 `paid_at`), 전환 대조(D + (D − P) 뒤 같은 날 두 기간 `conversion-rate`), 다시 묻기 기록, 반응 집계(필요할 때).
+배포 순서 원문 요약: 1 이관 운영 적용(적용 시각·행 수 0) → 2 배포 전 확인 넷(영어 개인정보처리방침 운영 열림: global-launch 체크리스트 「영어판을 연 시각」 과 운영 `/en/legal/<PRIVACY_SLUG>` 200·`GLOBAL.en` 본문을 본 시각, 열리지 않았으면 3 을 내지 않고 기다림 / 처리방침 문구·자리·개정일 운영자 확인 / 테스트 결제 금액 분포 / 빌드 커밋 필수 CI green 과 골든 `baseCommit`) → 3 한 배포, 끝난 시각 = D → 4 배포 뒤 확인(D 뒤 1시간 안: `Cache-Control` 이 `private`·`no-store`, ko·en 처리방침 항목, 결과 없는 반응 행 0). 측정: P(payment-launch TASK-6 체크리스트 줄 또는 첫 비테스트 결제 `paid_at`), 전환 대조(D + (D − P) 뒤 같은 날 두 기간 `conversion-rate`), 다시 묻기 기록, 반응 집계(필요할 때).
 
 6절 원문:
 
@@ -438,22 +451,24 @@ apps/web/app/[locale]/legal/[slug]/page.tsx
 apps/web/components/reactions/privacy-page-element.ts   // page.tsx 는 Next.js 가 정한 export 만 둘 수 있어 시험 진입점을 이 파일에 둔다
   export function privacyPageElement(locale: AppLocale): Promise<JSX.Element>
     // Page({ params: Promise.resolve({ locale, slug: PRIVACY_SLUG }) }) 를 await 한 페이지 전체를 i18n 제공자와 함께 감싼 요소. 감싸는 규칙은 ADR-0003 6절 refundPolicyPageElement 와 같다. ko 판 고르기가 나라에 기대면 그 나라 값은 기존 판 고르기 시험이 주는 방식을 따른다
+    // locale 'en' 은 global-launch 의 GLOBAL.en 판 코드가 epic root 에 든 뒤에만 쓸 수 있다(2절 작업 대기). en 이 켜진 문맥은 그 에픽 시험이 스위치를 주는 방식(ADR-0015 7절의 isGlobalLaunchEnabled vi.mock)을 따르고 CI job 환경 값에 기대지 않는다
 
 .planning/epics/result-expectation-gap/deploy-checklist.md   // Source 저장소. 경로는 가정(2절 배포 체크리스트)
-  항목: 이관 운영 적용 | 처리방침 반응 기록 항목 운영자 확인 | 테스트 결제 금액 분포 | 배포 빌드 확인 | 화면 변경 운영 배포(D) | 배포 뒤 확인 | 실결제를 연 시각(P) | 전환 대조 측정 | 다시 묻기 기록
+  항목: 이관 운영 적용 | 영어 개인정보처리방침 열림 | 처리방침 반응 기록 항목 운영자 확인 | 테스트 결제 금액 분포 | 배포 빌드 확인 | 화면 변경 운영 배포(D) | 배포 뒤 확인 | 실결제를 연 시각(P) | 전환 대조 측정 | 다시 묻기 기록
   칸: 상태(확인됨 | 해당 없음 | 미확인), 확인 시각(ISO 8601 + 오프셋), 근거
   이관 운영 적용 근거: 이관 파일 이름, 적용 시각, 적용 뒤 result_reactions 행 수
+  영어 개인정보처리방침 열림 근거: global-launch 체크리스트의 「영어판을 연 시각」, 운영 /en/legal/<PRIVACY_SLUG> 응답 상태(200)와 본 시각. 이 항목이 확인됨이 아니면 epic root 의 main 머지와 화면 변경 운영 배포(D)를 하지 않는다. 해당 없음으로 두지 않는다(Q-result-expectation-gap-28)
   처리방침 반응 기록 항목 운영자 확인 근거: 확인한 ko·en 문구와 판마다 놓는 자리, 개정일 처리, 법무 검토 날짜와 결과(받았으면)
-  테스트 결제 금액 분포 근거: luck-deep 결제 확인 구매 가운데 amount 1000 이하 건수, 실판매가 최저값, 읽은 시각
+  테스트 결제 금액 분포 근거: luck-deep 결제 확인 구매 가운데 amount 999 이하 건수, 실판매가 최저값, 읽은 시각
   배포 빌드 확인 근거: 빌드 커밋 sha, 필수 CI 체크 결과, selection-base.json 의 baseCommit 과 epic root 가 갈라진 main 커밋
   화면 변경 운영 배포(D) 근거: 배포 커밋 sha, 운영 배포 기록에서 읽은 배포가 끝난 시각(= D)
-  배포 뒤 확인 근거: 결과 페이지 Cache-Control 값, ko·en 처리방침 항목 있음, 결과 없는 반응 행 수(0)
+  배포 뒤 확인 근거: 결과 페이지 Cache-Control 값, ko·en 처리방침 항목 있음, 결과 없는 반응 행 수(0). D 뒤 운영에서 영어가 꺼지면 꺼진 시각과 PO 에게 알린 시각
   실결제를 연 시각(P) 근거: payment-launch TASK-6 체크리스트 줄, 또는 첫 비테스트 결제 확인 행 id 와 paid_at
   전환 대조 측정 근거: 실행 시각, [P, D) 와 [D, D + (D − P)) 의 conversion-rate 출력(결과 수 | 결제 확인 결과 수 | 비율 | orphanPaid), 뒤 비율 − 앞 비율(%p), 실판매가로 내고 환불하지 않은 운영 테스트 결제 수, 뒤 기간 안 다른 배포의 커밋과 시각
   다시 묻기 기록 근거: 물은 날짜, 물은 지인 수, 바꾸기 전·뒤 "운세를 기대했는데 다른 것이 나왔다" 수, 바꾸기 전·뒤 "끝까지 읽기 쉽다" 수, 바꾸기 전 수의 출처
 ```
 
-7절 원문 요약(CI 체크): 이 에픽은 새 CI 체크와 새 job 을 두지 않고 ADR-0003 7절의 `.github/workflows/ci.yml` 두 job 을 그대로 쓴다. CIC-0001 local gates(필수): `corepack pnpm install --frozen-lockfile --prefer-offline`, `corepack pnpm test --exclude '**/acceptance/**'`, `corepack pnpm typecheck`, `corepack pnpm --filter @crossfate/web lint`, `corepack pnpm build`. 로컬 게이트 `ultra.config.json` 의 `gates` 다섯 명령과 순서·글자가 같다. CIC-0002 acceptance(비필수): 설치 뒤 `corepack pnpm test test/acceptance integration_test/acceptance`. 이 에픽이 지킬 전제:
+7절 원문 요약(CI 체크): 이 에픽은 새 CI 체크와 새 job 을 두지 않고 ADR-0003 7절의 `.github/workflows/ci.yml` 두 job 을 그대로 쓴다. CIC-0001 local gates(필수): `corepack pnpm install --frozen-lockfile --prefer-offline`, `corepack pnpm test --exclude '**/acceptance/**'`, `corepack pnpm typecheck`, `corepack pnpm --filter @crossfate/web lint`, `corepack pnpm build`. 로컬 게이트 `ultra.config.json` 의 `gates` 다섯 명령과 순서·글자가 같다. CIC-0002 acceptance(비필수): 설치 뒤 `corepack pnpm test test/acceptance integration_test/acceptance --reporter=default --reporter=json --outputFile.json=acceptance-report.json`, 이어 `actions/upload-artifact@v4`(`if: always()`, `name: ultra-acceptance-report`, `path: acceptance-report.json`, `if-no-files-found: warn`). 리포트 두 단계는 main 에 없을 때만 TASK-0a 가 더한다고 했고, 2026-11-02 재실행 계획 세션이 epic root 의 `.github/workflows/ci.yml` 84~92행에 이미 있는 것을 보았다. 골든 판정 자리는 Product `pipeline.yaml` 의 `ci.golden: local` 이라 골든 TC(008·024·026)는 로컬 실행 결과로 판정한다. 이 에픽이 지킬 전제:
 
 > - ADR-0019 비인수 단위 시험의 머지 순서. 골든 단위 시험은 골든 파일과 같은 PR(골든 task)에서 더하고 그 PR 에서 green 이다. 다시 쓰기 뒤에도 `ko` 문장 글은 견주지 않으므로 green 으로 남는다. 문체 단위 시험은 지금 한국어 사전이 규칙을 어길 수 있어 다시 쓰기 PR 과 같은 PR 이나 그 뒤에 더한다. `STYLE_RULES_KO` 와 `findStyleViolations` 만 먼저 머지하는 PR 이 위반 0 단위 시험까지 담으면 CIC-0001 이 red 가 되어 그 뒤 모든 task PR 이 막힌다. 다시 쓰기를 여러 PR 로 나누면 문체 단위 시험은 마지막 다시 쓰기 PR 에 둔다. 이 순서는 S4a deps 로 적는다.
 > - 골든 시험은 git 을 부르지 않는다. … `dump-selection.ts` 는 CI 에서 돌리지 않는다.
@@ -461,7 +476,7 @@ apps/web/components/reactions/privacy-page-element.ts   // page.tsx 는 Next.js 
 > - `TZ` 는 job 환경에 넣지 않는다. … 한쪽(UTC 실행기·KST 터미널)만 red 면 시간대 의존으로 보고 코드를 고친다.
 > - 시크릿·서명 키: 두 job 은 쓰지 않는다. … 결과 소유 쿠키의 HMAC 키(ADR-0007)는 기존 시험이 쓰는 시험 값 방식을 따르고 이 에픽이 CI 환경 값을 더하지 않는다.
 
-N절이 TASK-0a 에 맡긴 것(원문 요약): `apps/web/migrations/` 의 마지막 번호, `PRIVACY_SLUG` 값, 개인정보처리방침이 있는 약관 판 목록, 판마다 수집 항목 조항과 보관·파기 조항의 자리와 조항 번호 꼴, 개정일 표시와 「이전 판」 접힘에 지난 판을 더하는 방식, 결과 표 이름, payment-launch TASK-6 체크리스트의 실결제 시각 줄.
+N절이 TASK-0a 에 맡긴 것(원문 요약): (Q-result-expectation-gap-28) `en` 약관 페이지가 지금 404 를 내는 자리와 global-launch 의 `GLOBAL.en` 판 코드가 main 에 머지됐는지와 그 커밋, `apps/web/migrations/` 의 마지막 번호, `PRIVACY_SLUG` 값, 개인정보처리방침이 있는 약관 판 목록, 판마다 수집 항목 조항과 보관·파기 조항의 자리와 조항 번호 꼴, 개정일 표시와 「이전 판」 접힘에 지난 판을 더하는 방식, 결과 표 이름, payment-launch TASK-6 체크리스트의 실결제 시각 줄.
 
 ## 3. S4a 가 Source 에서 본 것
 
@@ -484,7 +499,9 @@ S4a 계획 세션이 작업 트리 `epic/result-expectation-gap`(HEAD `f5662a4`,
 | 한국어 결과 문장 사전 | `packages/narrate/src/locales/ko/` 의 `axes`·`basis`·`domains`·`fortune`·`luckReport`·`match`·`matchReport`·`names`·`products`·`profile`·`types` JSON | `luckReport`·`match`·`matchReport`·`products` 는 다시 쓰기 밖(궁합·유료 리포트). 영어 사전은 `locales/en/` 따로다 |
 | 불러오는 중 | `apps/web/app/[locale]/result/[id]/loading.tsx` 가 있다(내용은 TASK-0a 가 적는다) | — |
 | CI | `.github/workflows/ci.yml` 에 `cic-0001-local-gates`(CIC-0001 local gates)·`cic-0002-acceptance`(CIC-0002 acceptance). `pull_request` 에 가지 필터가 없다 | ADR-0020 7절과 같다. TASK-0c 를 두지 않는다 |
+| `en` 약관 404 자리와 `GLOBAL.en`(2026-11-02 재계획, 작업 트리 `epic/result-expectation-gap` HEAD `9010ae6`) | 약관 라우트 `apps/web/app/[locale]/legal/[slug]/page.tsx` 57~58행이 `findLegal(locale, slug, country)` 가 없으면 `notFound()` 다. `apps/web/lib/legal.ts` 161~183행의 판 목록에서 `en` 판(`MY.en`·`SG.en`·`PH.en`)이 모두 `status: "draft"` 라 화면에 나가지 않는다. `apps/web` 아래 `GLOBAL.en`·`GLOBAL_LAUNCH`·`isGlobalLaunchEnabled` 검색 결과 0건, `apps/web/i18n/legal/GLOBAL.en.json` 없음 | global-launch 의 `GLOBAL.en` 판 코드가 이 epic root 에 아직 없다. TASK-10·7 은 그 코드가 main 에 머지되고 epic root 가 그것을 담은 뒤에 시작한다(ADR-0020 2절 「작업 대기」). 들어온 커밋 sha 는 TASK-10 PR 본문에 적는다 |
 
 ## N. Notes
 
+- 2026-11-02 S4a 재계획: ADR-0020 이 S3 재진입(Q-result-expectation-gap-28 답 「영어 판 열릴 때까지 대기」)으로 바뀌어 2.5 의 결정 원문, 「영어 판을 기다리는 일」, 그리는 곳 끝 문장, 배포 순서 요약, 6절 `privacyPageElement` 주석과 체크리스트 항목(「영어 개인정보처리방침 열림」 더함, 열 항목)을 새 판으로 고쳤다. ADR N절이 TASK-0a 에 맡긴 Q-28 확인 둘(`en` 약관이 404 를 내는 자리, `GLOBAL.en` 판 코드의 main 머지 여부)은 TASK-0a 가 이미 done 이라 이 계획 세션이 3절 마지막 행에 적었다.
 - TASK-0a 가 원격 epic root 에서 다시 확인해 PR 본문 대응표에 적을 것: 2.1~2.5 의 "TASK-0a 가 확인" 항목 전부와 3절 표의 행. 권고와 다른 값이 상류 결정을 바꾸는지(이달 운세 없음, 로캘, 특징 문장 수 3 미만)는 INDEX N절 상류 확인 요청대로 처리한다. S4b 는 Product 에 쓰지 못하므로 ADR N절에 옮겨 적는 일은 PO·사람 몫이다.
