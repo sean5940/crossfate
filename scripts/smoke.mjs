@@ -227,6 +227,29 @@ async function settled(page) {
 }
 
 /**
+ * 결과 페이지의 접힌 구획을 제목 버튼으로 모두 연다. 본문은 접혀도 DOM 에 남지만
+ * `hidden` 이라 innerText 에 잡히지 않는다. 구획 안에 남은 details 도 함께 연다.
+ */
+const SECTION_TOGGLE = '[data-ux-key="ux.result_expectation_gap.02.section_toggle"]';
+async function openResultSections(page) {
+  const toggles = page.locator(SECTION_TOGGLE);
+  const count = await toggles.count();
+  for (let i = 0; i < count; i++) {
+    if ((await toggles.nth(i).getAttribute("aria-expanded")) === "true") continue;
+    await toggles.nth(i).click();
+    await page.waitForFunction(
+      ([selector, index]) =>
+        document.querySelectorAll(selector)[index]?.getAttribute("aria-expanded") === "true",
+      [SECTION_TOGGLE, i],
+      { timeout: 5000 },
+    );
+  }
+  await page.evaluate(() => {
+    document.querySelectorAll("details").forEach((d) => { d.open = true; });
+  });
+}
+
+/**
  * footer 에 사업자등록번호가 있고, 공정위 조회 링크는 통신판매업 신고번호가
  * 있을 때만 나온다. 공정위 페이지는 신고한 사업자만 싣기 때문이다.
  */
@@ -581,9 +604,7 @@ try {
   await page.getByRole("button", { name: /내 운세 보기|계산하는 중/ }).click();
   await page.waitForURL("**/result/**", { timeout: 15000 });
   await settled(page);
-  await page.evaluate(() => {
-    document.querySelectorAll("details").forEach((d) => { d.open = true; });
-  });
+  await openResultSections(page);
   const lunarBody = await page.locator("body").innerText();
   // 음력 1994년 2월 4일은 양력 1994년 3월 15일이고, 그날의 일간은 경이다.
   check("음력이 양력으로 바뀌어 계산된다",
@@ -719,9 +740,7 @@ try {
   await page.getByRole("button", { name: /내 운세 보기|계산하는 중/ }).click();
   await page.waitForURL("**/result/**", { timeout: 15000 });
   await settled(page);
-  await page.evaluate(() => {
-    document.querySelectorAll("details").forEach((d) => { d.open = true; });
-  });
+  await openResultSections(page);
   const placeBody = await page.locator("body").innerText();
   check("결과에 출생지와 그때 시차를 밝힌다",
     placeBody.includes("뉴욕 · 미국 · UTC-4"),
@@ -734,11 +753,7 @@ try {
   // 해설 페이지를 거쳤으니 결과 화면으로 돌아온다. 영역 접힘 안에 축
   // 접힘이 또 들어 있어 한 번 눌러서는 안쪽까지 열리지 않는다.
   await page.goto(resultUrl, { waitUntil: "networkidle" });
-  await page.evaluate(() => {
-    document.querySelectorAll("details").forEach((d) => {
-      d.open = true;
-    });
-  });
+  await openResultSections(page);
   const opened = await page.locator("body").innerText();
   check("펼치면 판정 근거가 나온다", /정재|편재|타크사|보리완|생명수|일간/.test(opened));
   check("펼치면 발언하지 않는 체계도 밝힌다",

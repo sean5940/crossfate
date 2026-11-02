@@ -10,7 +10,7 @@ stack: nextjs
 adr-id: '0005'
 input-docs:
   - docs/conventions.md
-related: []
+related: [product:decisions/adr/0016-result-page-assembly.md]
 supersedes: null
 superseded-by: null
 ---
