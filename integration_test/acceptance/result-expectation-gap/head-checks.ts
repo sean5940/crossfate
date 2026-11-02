@@ -2,7 +2,7 @@
  * 모든 TC 가 본문 맨 앞에서 부르는 공통 머리 단언이다.
  *
  * 파일 머리에서 최상위 `expect` 를 부르면 수집 오류가 되어 assertion 실패가 아니게 된다. 그래서 함수로 두고 TC 본문이 부른다.
- * 레지스트리 상수는 brief.md 5.1~5.4 의 `uxkey:` 값 29개를 글자 그대로 옮긴 것이다.
+ * 레지스트리 상수는 brief.md 5.1~5.4 의 `uxkey:` 값 30개를 글자 그대로 옮긴 것이다.
  * apps/web 은 동적 import 로만 읽는다.
  */
 
@@ -18,6 +18,7 @@ export const RESULT_UX_REGISTRY: readonly string[] = [
   "ux.result_expectation_gap.01.fortune_summary",
   "ux.result_expectation_gap.01.fortune_summary_title",
   "ux.result_expectation_gap.01.fortune_summary_line",
+  "ux.result_expectation_gap.01.birth_time_notice",
   "ux.result_expectation_gap.01.paid_slot",
   "ux.result_expectation_gap.01.paid_checkout_entry",
   "ux.result_expectation_gap.01.type_block",
@@ -50,6 +51,7 @@ const ELEMENTS_01 = [
   "fortune_summary",
   "fortune_summary_title",
   "fortune_summary_line",
+  "birth_time_notice",
   "paid_slot",
   "paid_checkout_entry",
   "type_block",
@@ -71,7 +73,7 @@ const ELEMENTS_03 = [
   "reaction_error",
 ] as const;
 
-/** Key 함수가 레지스트리와 같은 값을 내는지, 레지스트리가 29개인지, 덩어리 Key 넷이 레지스트리에 있는지 본다. */
+/** Key 함수가 레지스트리와 같은 값을 내는지, 레지스트리가 30개인지, 덩어리 Key 넷이 레지스트리에 있는지 본다. */
 export async function expectKeysMatchRegistry(): Promise<void> {
   const { RESULT_BODY_CHUNK_ELEMENTS, resultUxKey } = await import("@/components/result-layout/ux-key");
   const fromFunction = [
@@ -81,7 +83,7 @@ export async function expectKeysMatchRegistry(): Promise<void> {
   ];
   const registry = [...RESULT_UX_REGISTRY];
 
-  expect(registry.length, "레지스트리 Key 수").toBe(29);
+  expect(registry.length, "레지스트리 Key 수").toBe(30);
   expect(fromFunction.filter((key) => !registry.includes(key)), "레지스트리에 없는 Key").toEqual([]);
   expect(RESULT_BODY_CHUNK_ELEMENTS.length, "덩어리 Key 수").toBe(4);
   expect(RESULT_BODY_CHUNK_ELEMENTS.filter((key) => !registry.includes(key)), "레지스트리에 없는 덩어리 Key").toEqual([]);
