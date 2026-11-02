@@ -41,6 +41,8 @@ superseded-by: null
   - fortune-calendar `yearFortune` 의 문장 수는 이 task 가 세지 않습니다. 분기를 TASK-5 로 넘겼기 때문입니다.
   - 게이트 배정 검사 스크립트가 `skipped` 였습니다(task 「검증 기준」의 `V{n} [게이트]:` 줄 형식을 못 읽음). 판정을 안 한 것이라 V1~V5 가 4절 표에 모두 있고 게이트 값이 unit·widget·integration·static 뿐임을 손으로 확인했습니다. task 의 `[golden]` 은 선례(TASK-8 V2)대로 `integration` 으로 배정했습니다.
 
+- 미결 1 해소(2026-11-02 대화 세션): 그 한 줄은 이 PR 이 아니라 QA 쪽 별도 PR #308 로 epic root 에 먼저 넣었다(엔지니어 PR 이 인수 시험을 고치면 scope_violation 이라서다). 제목 문구 기대값도 #309 로 먼저 넣었다. epic root 를 이 브랜치에 합친 head(`fb84c4e`)에서 `git diff --stat origin/epic/result-expectation-gap...HEAD -- test integration_test` 가 비어 있고(V2 의 「인수 시험을 고치지 않음」), `selection-golden.test.ts`·`korean-style.test.ts` 3 tests passed 로 TC-024·025·026 이 green 이다. `corepack pnpm typecheck` 종료 코드 0(V5, 인수 시험은 tsc 범위 밖). 남은 red(TC-001·002·003·006·007·009·028·029·033·035, env.test 의 문구 상수 견주기)는 TASK-5·7·15 의 몫이다.
+
 | 미결 사안 | 대기처 | 필요한 조치 |
 |---|---|---|
 | TC-026 이 `test/acceptance/.../selection-golden.test.ts:144` 의 `...read.monthFortune` 때문에 `monthFortune` 을 뺀 뒤 던진다. V2 의 "인수 시험을 고치지 않음"과 2절·V4 의 "필드를 뺀다"가 함께 서지 못한다 | 사람 또는 오케스트레이터(task 수정 권한) | 셋 중 하나를 고른다. (A 권장) 그 한 줄을 지우는 편집만 이 PR 에 허용한다. 인수 시험의 뜻(en 문장이 골든에 있다)은 그대로다. (B) TC-026 수리를 TASK-15 에 넘기고 이 task 의 V2 에서 TC-026 을 뺀다. (C) 필드를 살린 채 V4 의 0줄 기준을 푼다(2절과 반대라 비권장). 답이 없으면 worker 는 batch 3 까지 구현하고 batch 3 끝 게이트의 TC-026 red 를 PR 본문에 적어 draft 로 보낸다 |
