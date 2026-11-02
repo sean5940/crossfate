@@ -30,13 +30,13 @@ export function DeleteReading({ readingId, locale, t }: Props) {
       >
         <input type="hidden" name="readingId" value={readingId} />
         <input type="hidden" name="locale" value={locale} />
-        <p className="text-[13px] leading-relaxed text-[var(--color-text)]/85">{t.body}</p>
+        <div className="text-[13px] leading-relaxed text-[var(--color-text)]/85">{t.body}</div>
         <label className="flex cursor-pointer items-start gap-2 text-[13px]">
           <input type="checkbox" name="confirm" required className="mt-1 accent-[var(--color-gold)]" />
           <span>{t.confirm}</span>
         </label>
         {state.error && (
-          <p className="text-[13px] text-[var(--color-split)]">{state.error}</p>
+          <div className="text-[13px] text-[var(--color-split)]">{state.error}</div>
         )}
         <button
           type="submit"

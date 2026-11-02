@@ -33,6 +33,8 @@ interface Props {
   sale?: SaleOffer;
   /** 시험용이다. `CheckoutForm` 으로 그대로 넘긴다. 운영 페이지는 넘기지 않는다. */
   payFlowDeps?: PayFlowDeps;
+  /** 결제 진입 `<form>` 의 data-ux-key 다. `CheckoutForm` 으로 그대로 넘긴다. */
+  entryUxKey?: string;
 }
 
 /**
@@ -53,6 +55,7 @@ export function Paywall({
   initialPhase,
   sale,
   payFlowDeps,
+  entryUxKey,
 }: Props) {
   const { locale, t: messages } = useI18n();
   const t = messages.paywall;
@@ -157,6 +160,7 @@ export function Paywall({
           initialPhase={initialPhase}
           sale={sale}
           payFlowDeps={payFlowDeps}
+          entryUxKey={entryUxKey}
         />
       </div>
     </section>
