@@ -22,13 +22,14 @@ S4b 워커는 Product 저장소를 읽지 못한다. S4a 계획 세션이 입력
 
 | Product 경로 | git blob | sha256 |
 |---|---|---|
-| decisions/adr/0016-result-page-assembly.md | 124130dc02f5563641ea65393df61863e5d55aff | e122f0aa6f6f2d946610d61d0fe0ae2ed107976be584eab7c9251279ad501944 |
+| decisions/adr/0016-result-page-assembly.md | 28be33af9db792f351f40a0225a82820e6c5b8ff | 06903d697d43d91fdcdbf25fbbf17a82e64226ccca9a04636c34b8fd3a29ad19 |
 | decisions/adr/0017-reaction-store-and-api.md | f6bd8d142328e97071d0db87605c18399c18e038 | dd33494bec1f87302920892ee50c10b52b3e0ec835188264735f85e1d31fc56b |
 | decisions/adr/0018-operator-tally-and-conversion.md | 4f6934156868b52552d7c41ae04a7090e5a53f85 | 07508bcddf2cc846b3bee587c66433cb45368be23bf0374664ea8919a5b45949 |
 | decisions/adr/0019-korean-sentence-rewrite-guard.md | c2911e764ca4147be3cc982f4323c9e1baf5c1a8 | 077756ff00afb9d88b5107661a06554a6ca7c61ac22948b7178468f7f272ee30 |
-| decisions/adr/0020-deployment.md | bae5b686d22179b937d19eda858eb81511425f2a | 70d1d5a1c1afda16c0fc8ac06209d16877fe50ff279484ae51271dfef35ec6c6 |
+| decisions/adr/0020-deployment.md | a22e892f3f6bd72d488fa561f7c9ae3eacf8b844 | f9a1f9602755db8c72b44f615f704e699d466913b10058ae046316a9cd87af08 |
 | epics/result-expectation-gap/prd.md | b22ff1b16271617b06ee420cae6ea5add86d2fef | ad35f32d28d541ae52543e06699eaae730399b98e2791482bb660012cbb19e16 |
-| epics/result-expectation-gap/test-plan.md | 61eb6c7c77bc766ed182ea7f64d09fe28218d822 | 0d8efa89c6cb699aeaa94f58541db12764a3fd326a338bcc1b1e36e4dcb9e9c3 |
+| epics/result-expectation-gap/test-plan.md | 1f088af6fe9da1b80db55bec488087cb6d361ea9 | 6c7728f1600f918762a5b9d5648d8655650701e2c5293af072b23fa00dd19e2b |
+| decisions/uxdr/0020-paid-slot-for-buyers-when-sales-off.md | 97df1cd6c943e9d90a23c14a8becf7ca5908c797 | 459761d9f33b34ccce6d24a3af2640a92ab66b5afbc1c93d87c425944e5e368a |
 
 2026-11-02 S3 재진입으로 ADR-0020(첫 판 blob `d73934979ef1691077eecc7bd514e7d3e050d9bf`)과 테스트 계획(첫 판 blob `ba6d672be27a99dcca158bca24cccbb45d4e080c`)이 바뀌어 위 값을 새 판으로 고쳤다. 다른 ADR 은 같다.
 
@@ -37,6 +38,8 @@ S4b 워커는 Product 저장소를 읽지 못한다. S4a 계획 세션이 입력
 같은 날 S3 재실행(새 답·새 질문 없음) 뒤 ADR-0016~0020(앞 판 blob 은 위 표의 옛 값 `a31bdd2…`·`8162dfd…`·`07f6f29…`·`a5a5154…`·`be9af38…`)과 테스트 계획(앞 판 blob `d3779b39a75de4e2bbc007e92cdee7c624bd55ed`)이 다시 바뀌어 위 값을 그 판으로 고쳤다. S4a 계획 세션이 이 사본의 2.1~2.5 인용(2절 결정·부연, 6절 시그니처)을 새 판과 대조했고 다른 곳이 없었다. 바뀐 것은 ADR 1절 제약과 N절의 「`[S3]` 질문 Q-result-expectation-gap-28·29 가 이 ADR 에 닿지 않는다」 기록, ADR-0018 N절의 기준값 글(999), ADR-0020 N절과 7절 원문 범위(아래 2.5 의 7절 요약을 원문에 맞춰 리포트 단계를 적었다), 테스트 계획 N절 12(TC 기대값 그대로)다.
 
 같은 날 Q-result-expectation-gap-30~33 답 뒤 S3 재진입(PRD 재승인 포함)으로 위 일곱 파일이 모두 바뀌어 위 값을 그 판으로 고쳤다(앞 판 blob 은 이 표의 옛 값 `afde389…`·`185bfb0…`·`79508bc…`·`65cb353…`·`c8b8e42…`·`847a15e…`·`731c4ab…`). 결정·시그니처가 바뀐 곳은 ADR-0016(운세 요약은 올해 운세 글 문장 나누기, `splitFortuneSentences`·`FORTUNE_SENTENCE_*`, `pickFortuneSummary(year)` 의 `{ lines, sentenceCount }`, `ResultReading.monthFortune` 빼고 `birthTimeKnown` 더함, `birth_time_notice`, `ResultBodyModel.paidSaleOpen`·`fortuneSummary.birthTimeNotice`, `en` 의 빈 `paid_slot`, 빈 구획 빼기, 기존 인수 시험 맞추기, 새 문구 값)과 ADR-0019(이달 운세 없음, 올해 운세 글 1문장 이상, `listYearFortuneTexts`)다. 아래 2.1·2.4 인용을 새 판으로 고쳤다. ADR-0017·0018 은 N절 기록만, ADR-0020 은 실패 관측의 0문장 로그와 `privacyPageElement` 주석의 영어 켜기 방식만 바뀌어 2.5 의 그 두 줄을 고쳤다.
+
+같은 날 Q-result-expectation-gap-34(「산 사람에게는 보임」 [log:35])·35(「시험을 고침」 [log:36]) 답 뒤 S3 재진입으로 ADR-0016(앞 판 blob `124130d…`), ADR-0020(앞 판 blob `bae5b68…`), 테스트 계획(앞 판 blob `61eb6c7…`)이 바뀌고 UXDR-0020(판매가 꺼진 언어 판에서도 산 결과에는 유료 안내 자리를 보인다)이 새로 생겨 위 값을 그 판으로 고쳤다. 결정·시그니처가 바뀐 곳은 ADR-0016 하나다: 유료 안내 자리 유무를 `isPaidSaleOpen(locale)` 대신 ADR-0021 의 `shouldOmitPaidOffer(locale, purchased)` 로 정하고(산 결과는 판매가 꺼진 판에서도 자리를 둔다), 사지 않은 결과는 빈 `data-empty` 요소 대신 `paid_slot` 을 렌더 트리에서 뺀다. `ResultBodyModel.paidSaleOpen` → `paidSlotShown`, `assembleResultBody` 인자도 `paidSlotShown`, `ResultBodyProps.paidSlot` 은 `JSX.Element | null`, 덩어리 세기의 `data-empty` 예외가 없어졌고, 「기존 인수 시험 맞추기」 에 Q-34·35 줄이 더해졌다. 아래 2.1 인용을 새 판으로 고쳤다. ADR-0020 은 7절 「다른 에픽 인수 시험」 문단에 Q-34·35 답의 시험 고치기(job 정의는 그대로)만 더해졌다.
 
 ## 2. ADR 원문
 
@@ -59,7 +62,7 @@ S4b 워커는 Product 저장소를 읽지 못한다. S4a 계획 세션이 입력
 > - 결과를 만든 브라우저(`CreatorCheck`). 요청의 Cookie 헤더에서 기존 결과 소유 쿠키를 검증해 그 결과 id 가 들어 있으면 참이다. 기존 결과 지우기와 `isOwner` 가 쓰는 검증 함수를 그대로 부르고 새 쿠키·저장 칸·주소 인자를 더하지 않는다. fortune-calendar 의 `OwnershipReader`(ADR-0007 6절)가 먼저 머지돼 있으면 `ownedResultIds(cookie).includes(resultId)` 로 같은 판정을 낸다. 서명이 틀리거나 쿠키가 없으면 거짓이다. 이 판정은 반응 항목 묶음과 반응 저장·지우기(ADR-0017)만 가르고 결과 본문·유료 안내 자리는 가르지 않는다(ADR-0001 의 접근 규칙 그대로).
 > - 페이지 조립(`assembleResultBody`, 순수 함수). 입력은 결과 읽기, 창작자 여부, 저장된 반응(창작자일 때만), 로캘 문구다. 출력 `ResultBodyModel` 은 아래 순서다. 결과 본문 컨테이너(`result_body`)의 직계 자식은 이 다섯 가지 밖에 없다.
 >   1. `fortune_summary`: 제목(`ResultLayoutMessages.fortuneSummaryTitle`, ko `올해의 운세`)과 `ul > li` 1~3줄, 출생 시각을 넣지 않은 결과면 그 뒤 `p`(`birth_time_notice`) 한 줄.
->   2. `paid_slot`: 기존 리포트 자리를 감싸는 컨테이너. 안은 ADR-0001 대로 `getReportView('luck-deep', id, …)` 가 `unchanged` 면 기존 사기 전 표시(기존 결제 진입 요소에 `paid_checkout_entry` Key 만 더한다), 아니면 `ReportArea` 다. 사기 전 표시의 결제 화면 쪽은 ADR-0023 의 `CheckoutOpenStepBlock` 그대로다. 자리 안 마크업·문구·동작은 바꾸지 않는다(AC-result-expectation-gap-007). `isPaidSaleOpen(locale)` 이 거짓인 로캘(지금 `en`)은 ADR-0021 대로 자리 안을 렌더하지 않는다. 그때도 순서를 지키려고 컨테이너는 두되 안이 비고 테두리·여백을 그리지 않는 빈 요소(`data-empty="true"`)다. 보이는 글이 없어 덩어리 수를 늘리지 않는다(N절 상류 확인 요청).
+>   2. `paid_slot`: 기존 리포트 자리를 감싸는 컨테이너. 안은 ADR-0001 대로 `getReportView('luck-deep', id, …)` 가 `unchanged` 면 기존 사기 전 표시(기존 결제 진입 요소에 `paid_checkout_entry` Key 만 더한다), 아니면 `ReportArea` 다. 사기 전 표시의 결제 화면 쪽은 ADR-0023 의 `CheckoutOpenStepBlock` 그대로다. 자리 안 마크업·문구·동작은 바꾸지 않는다(AC-result-expectation-gap-007). 자리를 둘지는 `shouldOmitPaidOffer(locale, purchased)`(ADR-0021) 하나로 정한다(UXDR-0020). 거짓이면 언어 판과 판매 켜짐 여부에 상관없이 운세 요약 바로 다음에 자리를 두고, 산 결과면 안은 그 구매 상태의 `ReportArea`(열람 시각 없음: 목차·열기 전 안내·열어보기 버튼 / 있음: 본문)다. 산 결과의 자리 안에는 판매가 켜진 판에서도 결제 화면 진입·가격이 없으므로 판매 켜짐 여부로 자리 안이 달라지지 않는다. 참이면(판매가 꺼진 언어 판, 지금 `en` 의 사지 않은 결과) `paid_slot` 컨테이너째 렌더 트리에 넣지 않는다. 빈 요소·자리표시·대신할 안내를 두지 않고 운세 요약 바로 다음이 `type_block` 이다(UXDR-0020 부연, UXDR-0018 대안 A). 결제 확인 전·환불된 구매는 `purchased` 가 거짓이라 사지 않은 결과와 같다. global-launch 가 판매 판정을 `resolveSaleOffer`(ADR-0012)로 바꾸면 그 판정이 `isPaidSaleOpen` 자리를 대신하고 `purchased` 가 참이면 자리를 둔다는 규칙은 그대로다.
 >   3. `type_block`: 기존 유형 그림과 이름을 한 줄로. 유형 이름 글은 지금 문구 그대로다.
 >   4. `reaction_list`(창작자이고 반응 항목이 3개 이상일 때만): ADR-0017 의 `ReactionList` 에 항목·저장 값·문구를 넘긴다.
 >   5. `section_list`: 접힌 구획 목록.
@@ -72,12 +75,14 @@ S4b 워커는 Product 저장소를 읽지 못한다. S4a 계획 세션이 입력
 > - 창작자가 아닐 때의 응답(REQ-result-expectation-gap-024, AC-result-expectation-gap-033). 페이지는 `CreatorCheck` 가 거짓이면 반응 저장소를 부르지 않고 `ReactionList` 를 렌더 트리에 넣지 않는다. 그래서 HTML 과 RSC 페이로드 어디에도 반응 항목·선택지·저장 값이 없다. 숨김 처리로 담지 않는다. 페이지는 요청 쿠키를 읽어 동적 렌더가 되며 공유 캐시에 실리지 않는다(3절 리스크).
 > - UX Key. `data-ux-key` 에 `ux.result_expectation_gap.<NN>.<element>` 를 단다(ADR-0001 의 Key 속성과 같다). 문자열은 `resultUxKey(screen, element)` 한 곳에서 만든다.
 > - 문구. 새 화면 문구(운세 요약 제목, 출생 시각 없음 안내, 성격 설명 제목, 불러오는 중)는 기존 문구 파일 자리(`apps/web/i18n/<locale>/`, ADR-0014 2절)에 키 `resultLayout.*` 로 두고 서버 페이지가 `getResultLayoutMessages(locale)` 로 골라 prop 으로 넘긴다. 값은 UX-result-expectation-gap-01·02 3절 표다. ko·en 둘 다 값이 있고 한쪽 값으로 대신 채우지 않는다(ADR-0014).
-> - 접힘 밖 덩어리 세기(NFR-result-expectation-gap-04, AC-result-expectation-gap-026). 덩어리는 `result_body` 의 직계 자식 가운데 `section_list` 를 뺀 것이다. 창작자 넷, 아닌 곳 셋이다. 테스트가 세는 기준을 상수 `RESULT_BODY_CHUNK_ELEMENTS` 로 둔다. 비어 있는 `paid_slot`(`data-empty="true"`)도 직계 자식이라 목록에는 남지만 보이는 글이 없어 세지 않는다(시험은 `data-empty` 가 참인 덩어리를 뺀다).
+> - 접힘 밖 덩어리 세기(NFR-result-expectation-gap-04, AC-result-expectation-gap-026). 덩어리는 `result_body` 의 직계 자식 가운데 `section_list` 를 뺀 것이다. 창작자 넷, 아닌 곳 셋이다. 유료 안내 자리를 뺀 결과(판매가 꺼진 언어 판의 사지 않은 결과)는 창작자 셋, 아닌 곳 둘이다(UXDR-0020). 테스트가 세는 기준을 상수 `RESULT_BODY_CHUNK_ELEMENTS` 로 둔다. 빈 덩어리 요소가 없으므로 시험은 직계 자식 가운데 `section_list` 밖을 그대로 센다.
 > - 기존 인수 시험 맞추기(Q-result-expectation-gap-33 답대로 [log:34]). 이 에픽 task 가 두 가지를 함께 고친다.
->   - 이 에픽 인수 시험의 도우미와 골든을 지금 main 기준으로 다시 맞춘다. 영어 페이지 문맥은 ADR-0021 의 `enabledLocales()`(환경값 `ENABLED_LOCALES`)를 시험 안에서 `vi.mock` 해 켜고 끝에서 되돌린다. job 환경 값에 기대지 않는다(ADR-0020 7절 전제). 유료 안내 자리 골든은 ADR-0023 이 바꾼 결제 화면(`CheckoutOpenStepBlock`)을 담은 지금 main 의 렌더로 다시 뽑는다. 다시 뽑는 골든은 자리 안 표시가 바꾸기 전과 같다는 AC-result-expectation-gap-007 의 기준이라, 이 에픽이 자리 안을 바꾸기 전 커밋(epic root 가 갈라진 main 커밋)에서 뽑는다.
+>   - 이 에픽 인수 시험의 도우미와 골든을 지금 main 기준으로 다시 맞춘다. 영어 페이지 문맥은 ADR-0021 의 `enabledLocales()`(환경값 `ENABLED_LOCALES`)를 시험 안에서 `vi.mock` 해 켜고 끝에서 되돌린다. job 환경 값에 기대지 않는다(ADR-0020 7절 전제). 유료 안내 자리 골든은 ADR-0023 이 바꾼 결제 화면(`CheckoutOpenStepBlock`)을 담은 지금 main 의 렌더로 다시 뽑는다. 다시 뽑는 골든은 자리 안 표시가 바꾸기 전과 같다는 AC-result-expectation-gap-007 의 기준이라, 이 에픽이 자리 안을 바꾸기 전 커밋(epic root 가 갈라진 main 커밋)에서 뽑는다. 결제 진입 골든은 결과 아이디가 든 결제 화면 진입(`paid_checkout_entry` 가 그 결과의 결제 화면으로 간다, AC-result-expectation-gap-006)을 담은 렌더로 뽑고 결과 아이디가 없는 옛 골든은 버린다(Q-result-expectation-gap-35 답대로 [log:36]). 결과 아이디는 픽스처가 고정한 값이라 골든이 실행마다 흔들리지 않는다.
+>   - 결과 순서 시험은 그 결과에서 만들어지지 않는 구획(성별 없는 결과의 대운 구획 등)을 요구하지 않는다. 요구하는 구획 목록을 그 픽스처의 결과 읽기에서 문장이 1개 이상인 구획으로 정한다(Q-result-expectation-gap-31·35 답대로). 구현을 시험에 맞추지 않는다.
+>   - 판매가 꺼진 영어 판에서 산 결과의 유료 안내 자리가 없기를 단언하는 시험은 UXDR-0020 대로 자리가 운세 요약 바로 다음에 그 구매 상태의 표시로 있고 결제 화면 진입·가격이 0개라는 단언으로 바꾼다(Q-result-expectation-gap-34 답대로 [log:35]). 사지 않은 결과는 자리가 응답에 없다는 단언 그대로다.
 >   - 이 에픽의 구조 변경(본문 순서, 접힘, 빈 구획 빼기)으로 깨지는 fortune-calendar·seo-geo-aeo 의 인수 시험 가운데 결과 페이지 안 위치나 접힘 밖 노출을 단언하는 줄만 새 배치에 맞춘다. 그 시험이 보는 AC 의 뜻(무엇이 페이지에 있는가, 무엇이 응답에 없는가)은 바꾸지 않는다. 고친 시험 파일과 바꾼 단언은 TASK-0a 가 N절에 목록으로 적고, 고치면 그 AC 의 뜻이 바뀌는 단언이 있으면 고치지 않고 그 에픽의 CR 거리로 상류 확인 요청에 올린다. TC-ID 앞머리와 시험 이름은 그 에픽 것을 그대로 둔다.
 
-1절 제약 가운데 이 판에서 더해진 것(원문 요약): 영어 화면은 유료 결제를 열지 않는다. `isPaidSaleOpen(locale)`(`locale === 'ko'`)이 거짓이면 유료 안내와 결제 화면 자리를 렌더하지 않는다(ADR-0021 2절). 켜진 언어는 환경값 `ENABLED_LOCALES` 를 읽는 `enabledLocales()` 하나가 정한다(ADR-0021). 운세 요약은 올해 운세 글을 문장 단위로 나눠 앞에서부터 최대 3줄이고 문장이 3개보다 적으면 있는 만큼만 보인다(REQ-result-expectation-gap-002, Q-result-expectation-gap-30 답 [log:31]). 출생 시각을 넣지 않은 결과는 운세 요약 덩어리 안, 요약 목록 밖에 정확도 안내 한 줄을 둔다(Q-result-expectation-gap-32 답 [log:33]).
+1절 제약 가운데 이 판에서 더해진 것(원문 요약): 영어 화면은 유료 결제를 열지 않는다. 유료 안내 자리는 ADR-0021 의 `shouldOmitPaidOffer(locale, purchased)`(`!isPaidSaleOpen(locale) && !purchased`)가 참이면 렌더하지 않는다. `purchased` 는 그 결과에 결제 확인되고 환불되지 않은 luck-deep 구매가 있는가(`getReportView` 가 `pre_open`·`opened`)다. 판매가 꺼진 언어 판에서도 산 결과는 자리를 보이고 사지 않은 결과만 자리 전체를 응답에서 뺀다(UXDR-0020, Q-result-expectation-gap-34 답 [log:35]). 켜진 언어는 환경값 `ENABLED_LOCALES` 를 읽는 `enabledLocales()` 하나가 정한다(ADR-0021). 운세 요약은 올해 운세 글을 문장 단위로 나눠 앞에서부터 최대 3줄이고 문장이 3개보다 적으면 있는 만큼만 보인다(REQ-result-expectation-gap-002, Q-result-expectation-gap-30 답 [log:31]). 출생 시각을 넣지 않은 결과는 운세 요약 덩어리 안, 요약 목록 밖에 정확도 안내 한 줄을 둔다(Q-result-expectation-gap-32 답 [log:33]).
 
 3절 리스크 표 가운데 S4 가 지킬 줄(원문): 결과 페이지가 공유 캐시에 실리지 않음(요청 쿠키를 읽어 동적 렌더, S4b 리뷰), 접힌 본문 안 대화형 요소는 `display` 대신 `hidden` 속성으로 숨김.
 
@@ -135,12 +140,12 @@ apps/web/server/result-view/assemble.ts
     | { id: string; title: string; kind: 'custom' }
   export interface ResultBodyModel {
     fortuneSummary: { title: string; lines: readonly string[]; birthTimeNotice: string | null }   // lines 는 0~3개(0 은 N절 CR 대상). birthTimeNotice 는 birthTimeKnown 이 거짓일 때만 문구, 아니면 null
-    paidSaleOpen: boolean   // isPaidSaleOpen(locale)(ADR-0021). 거짓이면 paid_slot 은 data-empty 빈 요소
+    paidSlotShown: boolean   // !shouldOmitPaidOffer(locale, purchased)(ADR-0021, UXDR-0020). 거짓이면 paid_slot 을 렌더 트리에 넣지 않는다
     typeBlock: ResultReading['typeBlock']
     reactions: { items: readonly ReactionItem[]; saved: Readonly<Record<string, ReactionValue>> } | null   // 창작자가 아니거나 항목이 3개 미만이면 null
     sections: readonly FoldedSectionModel[]   // 첫째는 PERSONALITY_SECTION_ID. 본문이 빈 구획은 없다
   }
-  export function assembleResultBody(input: { reading: ResultReading; isCreator: boolean; saved: Readonly<Record<string, ReactionValue>>; messages: ResultLayoutMessages; paidSaleOpen: boolean }): ResultBodyModel
+  export function assembleResultBody(input: { reading: ResultReading; isCreator: boolean; saved: Readonly<Record<string, ReactionValue>>; messages: ResultLayoutMessages; paidSlotShown: boolean }): ResultBodyModel
     // 문장이 0개인 구획은 sections 에 넣지 않는다(Q-result-expectation-gap-31)
     // isCreator 가 false 면 saved 를 읽지 않고 reactions 는 null, 성격 설명 본문은 features 전체 + others. true 면 반응 항목이 된 features 앞 n 개를 뺀다. saved 는 지금 항목 키에 있는 값만 남긴다
 
@@ -161,9 +166,9 @@ apps/web/components/result-layout/messages.ts
   export function getResultLayoutMessages(locale: AppLocale): ResultLayoutMessages   // apps/web/i18n/<locale>/ 의 resultLayout.* 를 읽는다
 
 apps/web/components/result-layout/ResultBody.tsx   // 서버 컴포넌트
-  export interface ResultBodyProps { model: ResultBodyModel; resultId: string; locale: AppLocale; paidSlot: JSX.Element; customSectionBodies: Readonly<Record<string, JSX.Element>>; reactionMessages: ReactionMessages }
+  export interface ResultBodyProps { model: ResultBodyModel; resultId: string; locale: AppLocale; paidSlot: JSX.Element | null; customSectionBodies: Readonly<Record<string, JSX.Element>>; reactionMessages: ReactionMessages }
   export function ResultBody(props: ResultBodyProps): JSX.Element
-    // Key: result_body(컨테이너) > fortune_summary(section) > fortune_summary_title(h2), ul > fortune_summary_line(li, 1~3개), (출생 시각 없음이면) birth_time_notice(p, ul 밖) | paid_slot(section, 안은 props.paidSlot 그대로. model.paidSaleOpen 이 거짓이면 빈 요소 data-empty="true") | type_block > type_image(img), type_name | (model.reactions 가 있을 때만) ReactionList | FoldedSectionList
+    // Key: result_body(컨테이너) > fortune_summary(section) > fortune_summary_title(h2), ul > fortune_summary_line(li, 1~3개), (출생 시각 없음이면) birth_time_notice(p, ul 밖) | (model.paidSlotShown 일 때만) paid_slot(section, 안은 props.paidSlot 그대로. 거짓이면 요소 자체가 없고 다음 형제가 type_block) | type_block > type_image(img), type_name | (model.reactions 가 있을 때만) ReactionList | FoldedSectionList
 
 apps/web/components/result-layout/FoldedSectionList.tsx   // 'use client'
   export interface FoldedSectionProps { id: string; title: string; body: React.ReactNode }   // body 는 서버가 만든 노드. 문장 구획이면 문장마다 data-ux-key=section_sentence
@@ -182,7 +187,8 @@ apps/web/app/[locale]/result/[id]/page.tsx
   // reading = getResultReadingSource().reading(id, locale) (null 이면 지금의 없는 결과 동작)
   // isCreator = getCreatorCheck().isCreator(id, await readRequestCookieHeader())
   // saved = isCreator ? ADR-0017 getReactionStore().listReactions(id) : {}   // 거짓이면 부르지 않는다. throw 하면 {} 와 서버 로그
-  // paidSaleOpen = isPaidSaleOpen(locale)(ADR-0021). 거짓이면 paidSlot 을 만들지 않는다
+  // view = getReportView('luck-deep', id, …)(ADR-0001), purchased = view 가 pre_open·opened
+  // paidSlotShown = !shouldOmitPaidOffer(locale, purchased)(ADR-0021, UXDR-0020). 거짓이면 paidSlot 을 만들지 않고 null 을 넘긴다
   // <ResultBody model={assembleResultBody(...)} paidSlot={기존 리포트 자리(ADR-0001)} … />
 
 apps/web/app/[locale]/result/[id]/loading.tsx
@@ -206,7 +212,7 @@ N절이 S4a TASK-0a 에 맡긴 것(원문):
 
 TASK-0a 는 done 이라 2026-11-02 재계획(Q-30~33 뒤)에서 위 확인 가운데 새 것을 맡을 task 를 나눴다: 올해 운세 글 문장 수·출생 시각 칸·정확도 안내 문구는 TASK-14, 다시 뽑은 골든 커밋은 TASK-15, 깨지는 다른 에픽 인수 시험 목록은 TASK-16 이 PR 본문에 적는다.
 
-상류 확인 요청(원문 요약): (1) 영어 화면의 유료 안내 자리 — (a) 빈 `paid_slot` 으로 둔다(이 ADR) / (b) `en` 에서 `paid_slot` 을 빼고 AC-001·026 을 로캘별로 고치는 CR / (c) (a) 와 같되 화면 명세 1절 표에 `en` 줄을 더함. 제안 (a). (2) fortune-calendar 자리 — 선택지 (a) 접힌 구획 안 / (b) 그룹 자리만 접힘 밖 + NFR-04 CR / (c) 한쪽 배포를 미룸. 제안 (a).
+상류 확인 요청(원문 요약): (1) 영어 화면의 유료 안내 자리 — 닫혔다. UXDR-0020 이 사지 않은 결과는 자리를 빼고(옛 선택지 (b) 의 화면 모양) 산 결과는 자리를 두기로 정했고, AC-001·026 은 자리가 없을 때 운세 요약 뒤만 보면 서서 CR 을 요구하지 않는다(ADR-0016 N절). (2) fortune-calendar 자리 — 선택지 (a) 접힌 구획 안 / (b) 그룹 자리만 접힘 밖 + NFR-04 CR / (c) 한쪽 배포를 미룸. 제안 (a).
 
 ### 2.2 ADR-0017 반응 저장소와 API
 
@@ -531,4 +537,5 @@ S4a 계획 세션이 작업 트리 `epic/result-expectation-gap`(HEAD `f5662a4`,
 
 - 2026-11-02 S4a 재계획: ADR-0020 이 S3 재진입(Q-result-expectation-gap-28 답 「영어 판 열릴 때까지 대기」)으로 바뀌어 2.5 의 결정 원문, 「영어 판을 기다리는 일」, 그리는 곳 끝 문장, 배포 순서 요약, 6절 `privacyPageElement` 주석과 체크리스트 항목(「영어 개인정보처리방침 열림」 더함, 열 항목)을 새 판으로 고쳤다. ADR N절이 TASK-0a 에 맡긴 Q-28 확인 둘(`en` 약관이 404 를 내는 자리, `GLOBAL.en` 판 코드의 main 머지 여부)은 TASK-0a 가 이미 done 이라 이 계획 세션이 3절 마지막 행에 적었다.
 - 2026-11-02 S4a 재계획(Q-result-expectation-gap-30~33 답 뒤): 1절 sha 표, 2.1(ADR-0016 결정·운세 요약·문장 경계·0문장 글·출생 시각 없음 안내·페이지 조립 1·2·접힌 구획의 빈 구획·불러오는 중·문구·덩어리 세기·기존 인수 시험 맞추기, 6절 `ResultReading`·`fortune-summary.ts`·`ResultBodyModel`·`assembleResultBody`·`ResultElement01`·`ResultLayoutMessages`·`ResultBody`·`page.tsx`·i18n 줄, N절 확인 항목과 상류 확인 요청 둘), 2.4(다시 쓰는 곳, 올해 운세 글과 운세 요약, `listYearFortuneTexts`, N절), 2.5(실패 관측, `privacyPageElement` 주석), 3절 올해·이달 행과 결과 페이지 지금 꼴 행을 고쳤다.
+- 2026-11-02 S4a 재계획(Q-result-expectation-gap-34·35 답 뒤): 1절 sha 표(UXDR-0020 행 더함)와 2.1(페이지 조립 2 의 `shouldOmitPaidOffer` 규칙, 덩어리 세기, 「기존 인수 시험 맞추기」 의 Q-34·35 세 줄, 1절 제약 요약, 6절 `paidSlotShown`·`paidSlot: JSX.Element | null`·`ResultBody` Key 주석·`page.tsx` 의 `purchased` 줄, 상류 확인 요청 (1) 닫힘)을 고쳤다. 지금 epic root 의 `shouldOmitPaidOffer(locale, purchased, globalLaunch = false)`(`apps/web/server/paid-sale/paid-sale-gate.ts`)는 이미 `!purchased && !isPaidSaleOpen(locale, globalLaunch)` 이고 결과 페이지가 `purchase !== null`(`findUnlockedPurchase`)로 부른다. ADR 의 `purchased`(결제 확인되고 환불되지 않음, `getReportView` 결과)와 같은지는 TASK-5 가 맞춘다.
 - TASK-0a 가 원격 epic root 에서 다시 확인해 PR 본문 대응표에 적을 것: 2.1~2.5 의 "TASK-0a 가 확인" 항목 전부와 3절 표의 행. 권고와 다른 값이 상류 결정을 바꾸는지(이달 운세 없음, 로캘, 특징 문장 수 3 미만)는 INDEX N절 상류 확인 요청대로 처리한다. S4b 는 Product 에 쓰지 못하므로 ADR N절에 옮겨 적는 일은 PO·사람 몫이다.

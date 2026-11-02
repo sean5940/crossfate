@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-02
 last-reviewed: 2026-11-02
-status: todo
+status: done
 epic-key: result-expectation-gap
 task-id: TASK-15
 deps: [TASK-0m, TASK-14]
@@ -21,6 +21,7 @@ related:
   - .planning/epics/result-expectation-gap/tasks/TASK-14.md
 supersedes: null
 superseded-by: null
+evidence: verify-result-expectation-gap-TASK-15-7dbb059b2320
 ---
 
 # TASK-15: 결과 페이지 인수 시험을 Q-30~33 뒤 판 글로 다시 쓰고 영어 문맥·읽기 변형 도우미를 두며 유료 안내 자리 골든을 지금 main 판 `ko` 세 상태로 다시 뽑는다

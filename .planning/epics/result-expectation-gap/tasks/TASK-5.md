@@ -7,7 +7,7 @@ last-reviewed: 2026-11-01
 status: blocked
 epic-key: result-expectation-gap
 task-id: TASK-5
-deps: [TASK-0m, TASK-1, TASK-2, TASK-3, TASK-4, TASK-14, TASK-15]
+deps: [TASK-0m, TASK-1, TASK-2, TASK-3, TASK-4, TASK-14, TASK-15, TASK-17]
 kind: impl
 owner_function: engineer
 risk: high
@@ -45,7 +45,7 @@ superseded-by: null
 
 ## 3. 의존성
 
-- 선행 task: TASK-0m, TASK-1(결과 읽기·고르기), TASK-2(창작자 판정·`getReactionStore`), TASK-3(`FoldedSectionList`·결과 문구), TASK-4(`ReactionList`·반응 문구), TASK-14(운세 요약 문장 나누기·`birthTimeKnown`·새 문구·조립 모델 꼴), TASK-15(Q-30~33 뒤 판 인수 TC·영어 문맥·`ko` 골든)
+- 선행 task: TASK-0m, TASK-1(결과 읽기·고르기), TASK-2(창작자 판정·`getReactionStore`), TASK-3(`FoldedSectionList`·결과 문구), TASK-4(`ReactionList`·반응 문구), TASK-14(운세 요약 문장 나누기·`birthTimeKnown`·새 문구·조립 모델 꼴), TASK-15(Q-30~33 뒤 판 인수 TC·영어 문맥·`ko` 골든), TASK-17(Q-34·35 뒤 판 인수 TC·결과 아이디가 든 사지 않음 골든)
 - 외부 자원·결정: 이달 운세 문장이 없거나 합이 3 미만인 결과가 있으면 TC-002 가 green 이 될 수 없다(INDEX N절 상류 확인 요청 1). 그 답이 CR 이면 이 task 를 blocked 로 두고 재계획을 기다린다. fortune-calendar 자리 답(상류 확인 요청 4).
 
 ## 4. 검증 기준
@@ -79,3 +79,20 @@ superseded-by: null
   - V4: 이 PR 이 깨뜨린 `result-expectation-gap` 밖 인수 시험(open-to-unlock·fortune-calendar·seo-geo-aeo·global-launch)은 QA 소유 경로라 이 PR 에서 고치지 않는다. PR 본문에 그 시험 이름과 실패한 단언 줄을 표로 적고, 고치는 일은 TASK-16 이 이 task 뒤에 한다. 위치·접힘 밖 노출 단언이 아닌 실패(Key·문구·상태·결제 동작)는 회귀라 이 PR 에서 코드로 고친다.
   - V1 의 `en` 경우는 TASK-15 의 영어 문맥 대체로 렌더된다. TC-035 출력은 열네 줄이다.
 - 결과 읽기의 `yearFortune` 이 fortune-calendar 올해 단계(`yearFortuneLine`)를 따르는 분기를 TASK-14 가 어댑터에 두지 못했으면(TASK-14 V3 한 줄) 이 task 가 페이지에서 그 글을 `yearFortune` 으로 넘긴다.
+
+### blocked 사유 (2026-11-02)
+
+멈춘 이유: 워커가 사람 판단이 필요하다고 멈췄다 (`needs_human`)
+재개 조건: 워커 로그·PR 본문에 남긴 질문의 답을 정한 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=needs_human · 워커가 적은 이유: TASK-5 PR #311 은 draft 로 열었고, 인수 시험 둘(결과 순서, 결제 진입)이 시험 쪽 충돌로 남아 시험을 고칠지 사람 판단이 필요해 멈춤 · 세션 91ecd882-c7b9-4274-8373-a86984a7a401 · 기록: ultra_run_one (2026-11-02)
+
+### S4a 재계획 (2026-11-02, Q-result-expectation-gap-34·35 뒤)
+
+- 위 둘째 `needs_human` 의 두 시험 충돌은 S3 재진입으로 풀렸다(`context/TASK-0a.md` 2.1, `context/TASK-0b.md` 2절). 결과 순서 → Q-35: 기대 구획 목록을 그 결과 읽기에서 문장이 1개 이상인 구획으로 만들고 만들어지지 않는 구획(성별 없는 결과의 대운 구획)을 요구하지 않는다(TC-003). 결제 진입 → Q-35: 사지 않음 골든을 결과 아이디가 든 결제 진입 렌더로 다시 뽑는다(TC-006·008). 같은 재진입에서 Q-34·UXDR-0020 이 판매가 닫힌 언어 판의 유료 안내 자리를 바꿨다. 다시 쓴 TC·골든은 TASK-17 이 맡아 deps 에 더했다. 재개 조건은 TASK-17 done 이다. 이 task 의 PR 에서 TC 파일과 골든을 고치지 않는다(앞 소절 그대로).
+- 2절·4절과 앞 소절을 새 판으로 이렇게 읽는다.
+  - `paid_slot`: 앞 소절의 「`isPaidSaleOpen(locale)` 이 거짓이면 빈 요소 `data-empty="true"`」 는 더 쓰지 않는다. 자리를 둘지는 `shouldOmitPaidOffer(locale, purchased)`(ADR-0021) 하나로 정한다. 거짓이면 언어 판·판매 켜짐 여부와 상관없이 운세 요약 바로 다음에 자리를 두고 안은 그 구매 상태의 기존 표시(산 결과는 `ReportArea` 등, 결제 진입·가격 없음)다. 참이면(판매가 닫힌 `en` 의 사지 않은 결과) `paid_slot` 을 렌더 트리에 넣지 않고 운세 요약 다음이 `type_block` 이다. `purchased` 는 결제 확인되고 환불되지 않은 luck-deep 구매가 있는가이고 `getReportView` 한 번의 결과(`pre_open`·`opened`)에서만 얻는다(ADR-0016 3절 리스크). 지금 페이지의 `purchase !== null`(`findUnlockedPurchase`)이 결제 확인 전·환불 구매에서 참이면 이 판정으로 바꾼다. global-launch 스위치 인자(`saleContext.globalLaunch`)는 그대로 넘긴다.
+  - 모델·컴포넌트 꼴: `ResultBodyModel.paidSaleOpen`(TASK-14 가 둔 칸)을 `paidSlotShown` 으로, `assembleResultBody` 인자도 `paidSlotShown` 으로 바꾸고 `ResultBodyProps.paidSlot` 은 `JSX.Element | null` 이다(ADR-0016 6절). 페이지는 `paidSlotShown` 이 거짓이면 리포트 자리를 만들지 않고 `null` 을 넘긴다.
+  - 덩어리 세기: `data-empty` 예외가 없다. `en` 사지 않음은 창작자 3·다른 브라우저 2, 그 밖은 4·3 이다(TC-035 열네 줄).
+  - 접힌 구획: 앞 소절 그대로 문장 0개 구획은 제목째 뺀다. 대운 구획이 만들어지지 않는 결과에서 그 구획이 목록에 없어야 한다(TC-003).
+  - 결제 진입: 사기 전 결제 진입 요소(`paid_checkout_entry`)의 마크업·`href`·`action` 은 merge-base 판 그대로다. TC-006 의 「진입 값이 `R_MAIN` 결과 id 를 담는다」 를 세우려고 진입 마크업을 바꾸지 않는다(Q-35 「구현을 시험에 맞추지 않는다」, AC-result-expectation-gap-007).
+- PR #311(draft)을 이 판에 맞춰 이어 쓰거나 새로 연다. V1 의 TC-001·003·006·007·035 와 V2 의 TC-008 은 TASK-17 판으로 판정한다.

@@ -44,8 +44,8 @@ python3 ~/.ai-config/scripts/task_index_sync.py verify result-expectation-gap   
 | [TASK-2](./TASK-2.md) | 반응 저장소 세 구현과 창작자 판정, `POST /api/result-reactions` 를 짓고 결과를 지우는 모든 길이 그 결과의 반응을 같은 묶음에서 지우게 한다 | done | TASK-0m, TASK-1 | 5 |
 | [TASK-3](./TASK-3.md) | 접힌 구획 목록과 불러오는 중 표시를 클라이언트 컴포넌트로 짓고 결과 화면 새 문구를 문구 파일에 둔다 | done | TASK-0m, TASK-1 | 4 |
 | [TASK-4](./TASK-4.md) | 반응 항목 묶음을 응답 뒤에만 바뀌는 눌림 버튼 두 개로 짓고 진행 중·오류·오프라인 상태와 문구를 둔다 | done | TASK-0m, TASK-1, TASK-2 | 5 |
-| [TASK-5](./TASK-5.md) | 결과 페이지를 운세 요약 → 유료 안내 자리 → 유형 이름·그림 → (창작자만) 반응 항목 → 접힌 구획 순서로 조립하고 다른 브라우저 응답에서 반응 묶음을 뺀다 | blocked | TASK-0m, TASK-1, TASK-2, TASK-3, TASK-4, TASK-14, TASK-15 | 6 |
-| [TASK-6](./TASK-6.md) | 운영자 스크립트 `reaction-tally`·`conversion-rate` 와 그 순수 계산을 짓고 전환 대조가 이 에픽 전부터 있던 칸만 읽게 한다 | blocked | TASK-0m, TASK-2, TASK-12 | 4 |
+| [TASK-5](./TASK-5.md) | 결과 페이지를 운세 요약 → 유료 안내 자리 → 유형 이름·그림 → (창작자만) 반응 항목 → 접힌 구획 순서로 조립하고 다른 브라우저 응답에서 반응 묶음을 뺀다 | blocked | TASK-0m, TASK-1, TASK-2, TASK-3, TASK-4, TASK-14, TASK-15, TASK-17 | 6 |
+| [TASK-6](./TASK-6.md) | 운영자 스크립트 `reaction-tally`·`conversion-rate` 와 그 순수 계산을 짓고 전환 대조가 이 에픽 전부터 있던 칸만 읽게 한다 | done | TASK-0m, TASK-2, TASK-12 | 4 |
 | [TASK-7](./TASK-7.md) | 개인정보처리방침 지금 판 본문에 결과 반응 기록 항목을 별도 문구 파일에서 끼워 그리고 개정일과 지난 판을 처리한다 | blocked | TASK-0m, TASK-10 | 4 |
 | [TASK-8](./TASK-8.md) | 무료 개인 결과 한국어 문장 사전의 글만 짧고 구체적으로 다시 쓰고 문체 규칙 표와 위반 0 단위 시험을 같은 PR 에 둔다 | done | TASK-0m, TASK-1 | 5 |
 | [TASK-9](./TASK-9.md) | 배포 체크리스트에 이관·배포 전 확인·한 배포와 D·배포 뒤 확인·P·전환 대조·다시 묻기 항목을 둔다 | done | TASK-0m | 4 |
@@ -53,9 +53,10 @@ python3 ~/.ai-config/scripts/task_index_sync.py verify result-expectation-gap   
 | [TASK-11](./TASK-11.md) | 배포 체크리스트에 「영어 개인정보처리방침 열림」 항목을 더하고 epic root 의 main 머지와 D 를 그 항목에 묶는다 | done | TASK-0m, TASK-9 | 4 |
 | [TASK-12](./TASK-12.md) | TC-result-expectation-gap-020·022 를 테스트 결제 기준값 999 판 글로 다시 쓴다 | done | TASK-0m | 4 |
 | [TASK-13](./TASK-13.md) | 배포 체크리스트의 테스트 결제 기준값을 999 로 고쳐 실판매가 1000원 구매를 실구매로 읽게 한다 | done | TASK-0m, TASK-11 | 4 |
-| [TASK-14](./TASK-14.md) | 운세 요약을 올해 운세 글 문장 나누기로 바꾸고 결과 읽기·결과 문구·조립 모델의 꼴을 ADR-0016 새 판에 맞추며 올해 운세 글 문장 수와 기존 정확도 안내를 센다 | todo | TASK-0m, TASK-1, TASK-3, TASK-8 | 5 |
-| [TASK-15](./TASK-15.md) | 결과 페이지 인수 시험을 Q-30~33 뒤 판 글로 다시 쓰고 영어 문맥·읽기 변형 도우미를 두며 유료 안내 자리 골든을 지금 main 판 `ko` 세 상태로 다시 뽑는다 | todo | TASK-0m, TASK-14 | 4 |
+| [TASK-14](./TASK-14.md) | 운세 요약을 올해 운세 글 문장 나누기로 바꾸고 결과 읽기·결과 문구·조립 모델의 꼴을 ADR-0016 새 판에 맞추며 올해 운세 글 문장 수와 기존 정확도 안내를 센다 | done | TASK-0m, TASK-1, TASK-3, TASK-8 | 5 |
+| [TASK-15](./TASK-15.md) | 결과 페이지 인수 시험을 Q-30~33 뒤 판 글로 다시 쓰고 영어 문맥·읽기 변형 도우미를 두며 유료 안내 자리 골든을 지금 main 판 `ko` 세 상태로 다시 뽑는다 | done | TASK-0m, TASK-14 | 4 |
 | [TASK-16](./TASK-16.md) | 결과 페이지 새 배치로 깨진 다른 에픽 인수 시험의 위치·접힘 밖 노출 단언만 새 배치에 맞추고 고친 단언 목록을 남긴다 | todo | TASK-5 | 4 |
+| [TASK-17](./TASK-17.md) | 결과 페이지 인수 시험을 Q-34·35 뒤 판 글로 다시 쓴다 — 판매가 닫힌 `en` 은 사지 않은 결과만 유료 안내 자리를 빼고 산 결과는 자리를 두며, 구획 기대 목록을 읽기에서 만들고, 사지 않음 골든을 결과 아이디가 든 렌더로 다시 뽑는다 | todo | TASK-0m, TASK-15 | 4 |
 
 ## 3. 실행 순서
 
@@ -78,15 +79,18 @@ TASK-4 (반응 항목 화면)  ‖  TASK-6 (운영 스크립트, TASK-2·12 뒤)
   ↓
 TASK-15 (결과 페이지 인수 TC 다시 쓰기·영어 문맥·ko 골든, QA, TASK-14 뒤)
   ↓
-TASK-5 (결과 페이지 조립, TASK-1·2·3·4·14·15 뒤)
+TASK-17 (Q-34·35 뒤 판 인수 TC·결과 아이디 든 사지 않음 골든, QA, TASK-15 뒤)
+  ↓
+TASK-5 (결과 페이지 조립, TASK-1·2·3·4·14·15·17 뒤)
   ↓
 TASK-16 (다른 에픽 인수 시험의 위치·접힘 단언 맞추기, QA, TASK-5 뒤)
   ↓
 [S5 뒤 epic root 의 main 머지와 운영 배포 D: 체크리스트 「영어 개인정보처리방침 열림」 확인됨 뒤, 사람]
 ```
 
-- 크리티컬 패스: TASK-0a → TASK-0d → TASK-0b → TASK-0m → TASK-1 → TASK-2 → TASK-4 → TASK-5. 2026-11-02 Q-30~33 재계획 뒤 남은 길은 TASK-14 → TASK-15 → TASK-5 → TASK-16 이다. 바깥 대기가 길면 global-launch 머지 → TASK-10 → TASK-7 이 더 길다.
+- 크리티컬 패스: TASK-0a → TASK-0d → TASK-0b → TASK-0m → TASK-1 → TASK-2 → TASK-4 → TASK-5. 2026-11-02 Q-34·35 재계획 뒤 남은 길은 TASK-17 → TASK-5 → TASK-16 이다. 바깥 대기가 길면 global-launch 머지 → TASK-10 → TASK-7 이 더 길다.
 - TASK-14·15·16 을 둔 까닭(Q-30~33 재계획): TASK-5 가 멈춘 넷(이달 운세 없음, `en` 404, 옛 결제 폼 골든, 빈 구획 충돌)이 S3 재진입으로 풀렸지만 새 심볼(엔지니어)과 TC 글(QA)이 바뀌었다. TASK-14 가 새 심볼을 먼저 두어 TASK-15 가 다시 쓴 TC 가 import 오류가 아니라 assertion 으로 red 다. TASK-16 은 TASK-5 의 배치가 들어와야 무엇이 깨지는지 보이고 그 쓰기 범위가 QA 소유라 따로 둔다. 셋 다 진입 웨이브가 아니라 TASK-0m 에 들지 않는다.
+- TASK-17 을 둔 까닭(Q-34·35 재계획): TASK-5 가 두 번째로 멈춘 두 시험 충돌(결과 순서, 결제 진입)이 Q-35 로, `en` 유료 안내 자리 규칙이 Q-34·UXDR-0020 으로 바뀌어 TASK-15 판 TC 의 글이 다시 바뀌었다. TC 작성은 QA 소유 경로라 엔지니어 task(TASK-5)에서 떼었다. 새 심볼은 없다(`paidSaleOpen` → `paidSlotShown` 이름 바꾸기는 TASK-5 가 몸체와 함께 한다. 인수 시험은 CIC-0001 타입 검사 대상이 아니라 TASK-17 의 red-first 에 영향이 없다). 진입 웨이브가 아니라 TASK-0m 에 들지 않는다.
 - TASK-10 을 TASK-7 과 나눈 까닭: 재진입 판 테스트 계획이 TC-029 를 global-launch `GLOBAL.en` 뒤에 다시 쓰라고 했고(작성 시점) TC 작성은 QA 소유 경로(`integration_test/acceptance/**`)다. 처리방침 항목은 엔지니어 소유라 TASK-7 이 TASK-10 뒤에 그 TC 로 검증한다. TASK-10 은 진입 웨이브가 아니라 TASK-0m 에 들지 않는다(TASK-0m 은 done 이다).
 - TASK-11 을 둔 까닭: 재진입 판 ADR-0020 6절이 체크리스트 항목을 열로 늘렸고(「영어 개인정보처리방침 열림」) TASK-9 는 done 이다. 같은 파일이라 TASK-9 뒤에 둔다.
 - TASK-12 를 TASK-6 과 나눈 까닭: Q-result-expectation-gap-29 뒤 판 테스트 계획이 TC-020·022 의 기준값 전제와 경계 값을 바꿨고 TC 작성은 QA 소유 경로다. TASK-6 은 TASK-12 뒤에 그 TC 로 검증한다. TASK-12 는 진입 웨이브가 아니라 TASK-0m 에 들지 않는다.
@@ -114,7 +118,7 @@ TASK-16 (다른 에픽 인수 시험의 위치·접힘 단언 맞추기, QA, TAS
 | REQ-result-expectation-gap-021, UX-result-expectation-gap-04 | TASK-7(화면), TASK-11(영어 판이 열린 뒤에만 내는 운영 조건) |
 | REQ-result-expectation-gap-022 | TASK-4(화면 상태), TASK-5(페이지가 저장 값을 넘김) |
 | NFR-result-expectation-gap-01·02·03 | TASK-9, TASK-11(NFR-03 의 D 조건), TASK-13(NFR-03 의 P·전환 대조 기준값) |
-| AC-result-expectation-gap-001·002·003·006·007·008·026·030·033 | TASK-5(TC-001·002·003·006·007·008·009·028·033·035, Q-30~33 뒤 판 글은 TASK-15 가 다시 씀) |
+| AC-result-expectation-gap-001·002·003·006·007·008·026·030·033 | TASK-5(TC-001·002·003·006·007·008·009·028·033·035, Q-30~33 뒤 판 글은 TASK-15 가, Q-34·35 뒤 판 글(001·003·006·007·008·035)은 TASK-17 이 다시 씀) |
 | AC-result-expectation-gap-004·005·020 | TASK-3(TC-004·005·023) |
 | AC-result-expectation-gap-009·010·012·013·014·032 | TASK-4(TC-010·011·014·015·016·017), TASK-2(TC-012) |
 | AC-result-expectation-gap-011·015·024 | TASK-2(TC-013·018·027) |
@@ -125,7 +129,7 @@ TASK-16 (다른 에픽 인수 시험의 위치·접힘 단언 맞추기, QA, TAS
 | AC-result-expectation-gap-027·028·029 | TASK-9(TC-030·031·032), TASK-11(TC-032), TASK-13(TC-032) |
 | AC-result-expectation-gap-031 | TASK-5(TC-034) |
 
-테스트 계획의 TC 35개(001~035)는 모두 어느 task 의 V 에 있다. 자동 TC 32개는 TASK-0b 가 쓰고(`authors`, TC-029 는 재진입 판 글로 TASK-10 이, TC-020·022 는 Q-29 뒤 판 글로 TASK-12 가, TC-001·002·003·006·007·008·009·028·035 는 Q-30~33 뒤 판 글로 TASK-15 가 다시 쓴다), device_manual TC 셋(030·031·032)은 TASK-9 의 V 가 서명 근거 자리를 맡는다. `baseline: green` 을 단 TC 는 없다. PRD 의 must AC 는 모두 위 표의 task V 에 있다. 범위 밖(PRD 5절) 항목을 구현하는 task 는 없다.
+테스트 계획의 TC 35개(001~035)는 모두 어느 task 의 V 에 있다. 자동 TC 32개는 TASK-0b 가 쓰고(`authors`, TC-029 는 재진입 판 글로 TASK-10 이, TC-020·022 는 Q-29 뒤 판 글로 TASK-12 가, TC-001·002·003·006·007·008·009·028·035 는 Q-30~33 뒤 판 글로 TASK-15 가, 그 가운데 001·003·006·007·008·035 는 Q-34·35 뒤 판 글로 TASK-17 이 다시 쓴다), device_manual TC 셋(030·031·032)은 TASK-9 의 V 가 서명 근거 자리를 맡는다. `baseline: green` 을 단 TC 는 없다. PRD 의 must AC 는 모두 위 표의 task V 에 있다. 범위 밖(PRD 5절) 항목을 구현하는 task 는 없다.
 
 ## N. Notes
 
@@ -170,4 +174,11 @@ TASK-16 (다른 에픽 인수 시험의 위치·접힘 단언 맞추기, QA, TAS
   - `context/TASK-0a.md` 1절 sha·2.1·2.4·2.5·3절과 `context/TASK-0b.md` 머리·1절 표·2절 사본(1절 두 줄과 문구, TC-001·002·003·006·007·008·035, 5절, 원문 N절 13)을 새 판으로 고쳤다.
   - 상류 확인 요청 1(이달 운세)은 Q-30 답으로 닫혔다. 요청 4(fortune-calendar 자리)는 fortune-calendar 가 epic root 에 들어와 지금 해당한다. ADR-0016 N절 제안 (a)(접힌 구획 안)대로 TASK-5 가 짓고 답이 다르면 TASK-5·16 을 다시 연다. ADR-0016 N절에 새로 생긴 요청(영어 화면의 유료 안내 자리, 제안 (a) 빈 `paid_slot`)도 같은 꼴이다. 답이 (b) 면 `[S2]` CR 이라 TASK-15·5 를 다시 연다.
   - 이 세션은 task 파일 상태를 고치지 않았다. INDEX 표의 상태는 task 파일 그대로다.
+- 2026-11-02 S4a 재진입(Q-result-expectation-gap-34·35 답 뒤) 반복 1(입력 매니페스트 created 2026-11-02T19:13:42+0900). 입력 사본에 `findings/` 가 없어 고칠 지문이 없었다. 상류가 S3 재진입으로 바뀌었다: UXDR-0020 새로 생김(판매가 꺼진 언어 판에서도 산 결과에는 유료 안내 자리를 보이고 사지 않은 결과만 뺀다), ADR-0016(`shouldOmitPaidOffer(locale, purchased)`, `paidSlotShown`, 빈 `data-empty` 요소 걷음, `ResultBodyProps.paidSlot` 은 `JSX.Element | null`, 「기존 인수 시험 맞추기」 에 Q-34·35 줄), ADR-0020(7절 다른 에픽 인수 시험 문단에 Q-34·35 줄만), 테스트 계획(1절 「영어 문맥」, TC-001·003·006·007·008·035, 5절, N절 14). ADR-0017~0019·PRD 는 같다. 바꾼 것:
+  - TASK-17(QA, `authors` TC-001·003·006·007·008·035)을 더했다. TASK-15 판의 `en` 빈 자리(`data-empty`) 기대를 걷고, `en` 사지 않음·결제 확인 전·환불은 자리 없음, `en` 산 결과는 자리 있음과 `ko` 와 같은 Key 목록·가격 없음으로, TC-003 기대 구획 목록을 읽기에서 만들게, 사지 않음 골든을 결과 아이디가 든 렌더로 다시 뽑게 한다. 판매가 닫힌 `en` 산 결과의 자리 없음을 단언하는 다른 에픽 줄이 있으면 그 줄도 고친다.
+  - TASK-5 의 deps 와 3절 선행 task 에 TASK-17 을 더하고 N절에 재계획 소절을 덧붙였다(`shouldOmitPaidOffer` 로 자리 유무, `purchased` 는 `getReportView` 결과에서, `paidSaleOpen` → `paidSlotShown`, 덩어리 세기 예외 없음, 결제 진입 마크업은 merge-base 판 그대로). 상태는 blocked 그대로이고 재개 조건은 TASK-17 done 이다.
+  - `context/TASK-0a.md` 1절 sha 표(ADR-0016·0020·테스트 계획 새 blob, UXDR-0020 행)와 2.1(페이지 조립 2, 덩어리 세기, 기존 인수 시험 맞추기, 1절 제약 요약, 6절 `ResultBodyModel`·`assembleResultBody`·`ResultBodyProps`·`ResultBody` Key 주석·`page.tsx` 주석, 상류 확인 요청 (1) 닫힘)을, `context/TASK-0b.md` 머리·1절 표·2절 사본(1절 「영어 문맥」, TC-001·003·006·007·008·035, 5절 두 줄, 원문 N절 14)을 새 판으로 고쳤다.
+  - INDEX 표 상태를 task 파일에 맞췄다(TASK-6·14·15 done). 이 세션은 task 파일 상태를 고치지 않았다. TASK-7 은 blocked 그대로다(재개 조건 판단은 L0 몫).
+  - ADR-0016 N절의 상류 확인 요청 「영어 화면의 유료 안내 자리」 는 UXDR-0020 으로 닫혔다. 「fortune-calendar 자리」 요청은 그대로 열려 있고 TASK-5·16 은 제안 (a) 대로 간다.
+  - 위험(TASK-17 외부 자원): TASK-15 가 merge-base `5a7e733` 에서 뽑은 사지 않음 골든 본문(`section#paywall`)에는 결과 id 가 없다(결제 폼에 `action`·숨은 입력 칸이 없다). merge-base 의 어느 렌더에도 `R_MAIN` 결과 id 가 든 결제 진입이 없으면 TC-006 `ko` 의 결과 id 단언과 TC-008 의 골든 id 단언은 구현을 바꾸지 않고는 설 수 없다. 그때 TASK-17 은 골든을 뽑지 않고 `needs_human` 으로 멈추며 QA·사람이 두 단언을 S3 에서 다시 정한다. 계획은 진입 마크업을 바꾸는 엔지니어 task 를 두지 않는다(Q-35 「구현을 시험에 맞추지 않는다」, AC-result-expectation-gap-007).
 - 운영 위험(task 없음): 결과 페이지가 공유 캐시에 실리면 창작자 응답이 다른 브라우저에 나간다(ADR-0016 3절). TASK-5 가 요청 쿠키를 읽어 동적 렌더로 두고 TASK-9 체크리스트의 배포 뒤 확인이 운영 `Cache-Control` 을 본다.

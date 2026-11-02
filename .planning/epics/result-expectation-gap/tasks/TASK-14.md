@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-02
 last-reviewed: 2026-11-02
-status: todo
+status: done
 epic-key: result-expectation-gap
 task-id: TASK-14
 deps: [TASK-0m, TASK-1, TASK-3, TASK-8]
@@ -22,6 +22,7 @@ related:
   - .planning/epics/result-expectation-gap/tasks/TASK-5.md
 supersedes: null
 superseded-by: null
+evidence: verify-result-expectation-gap-TASK-14-770dbd267725
 ---
 
 # TASK-14: 운세 요약을 올해 운세 글 문장 나누기로 바꾸고 결과 읽기·결과 문구·조립 모델의 꼴을 ADR-0016 새 판에 맞추며 올해 운세 글 문장 수와 기존 정확도 안내를 센다
@@ -65,3 +66,27 @@ superseded-by: null
 - 이 task 는 TASK-0a 가 done 이라 ADR-0016 N절이 TASK-0a 에 새로 맡긴 확인(올해 운세 글 문장 수, 출생 시각 칸, 지금 정확도 안내 문구)을 V3 로 맡는다. Product ADR N절에 옮겨 적는 일은 사람 몫이다.
 - 인수 시험 TC-002 를 이 task 의 `tested-by` 에 두지 않는다. 그 TC 는 페이지 렌더를 함께 보므로 TASK-5 뒤에야 green 이다. 이 task 는 새 심볼을 먼저 두어 TASK-15 가 다시 쓴 TC 가 import 오류가 아니라 assertion 으로 red 가 되게 한다.
 - `assembleResultBody` 몸체를 이 task 에서 채우지 않는다. 채우면 TASK-15 의 red-first 가 흔들리고 TASK-5 범위와 겹친다.
+
+### blocked 사유 (2026-11-02)
+
+멈춘 이유: 워커가 사람 판단이 필요하다고 멈췄다 (`needs_human`)
+재개 조건: 워커 로그·PR 본문에 남긴 질문의 답을 정한 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=needs_human · 워커가 적은 이유: 결과 읽기에서 monthFortune 을 빼자 인수 시험 TC-026 이 실패함. 명세가 인수 시험 수정을 막아 판정 필요(draft PR https://github.com/sean5940/crossfate/pull/307) · 세션 55488e20-8b7c-4863-864b-4993391ec152 · 기록: ultra_run_one (2026-11-02)
+
+### blocked 사유 (2026-11-02)
+
+멈춘 이유: PR 이 이 task 역할의 소유 범위 밖이나 다른 역할 소유 경로를 바꿨다(또는 세션이 메인 체크아웃·상태를 바꿨다) (`scope_violation`)
+재개 조건: 범위 밖 변경을 PR 에서 빼거나 소유 역할의 task 로 옮긴 뒤 todo 로 되돌린다
+근거: PR #307 · head e4393be · scope: {"git_only": [], "own": [".planning/epics/result-expectation-gap/impl/TASK-14.md"], "partial": false, "paths": 17, "role": "engineer", "violations": [{"kind": "foreign_owned", "path": "test/acceptance/result-expectation-gap/selection-golden.test.ts", "repo": "source"}]} · 검증: sdlc_task_verify (2026-11-02)
+
+### blocked 사유 (2026-11-02)
+
+멈춘 이유: 검증 행이 있는 앞선 task 의 TC 가 이 PR 에서 red 다(래칫) (`regression`)
+재개 조건: 깨뜨린 TC 를 green 으로 돌린 커밋을 PR 브랜치에 올린 뒤 todo 로 되돌린다
+근거: PR #307 · head bed97e7 · tests: {"assigned": ["TC-result-expectation-gap-024", "TC-result-expectation-gap-025", "TC-result-expectation-gap-026"], "counts": {"TC-result-expectation-gap-004": {"run": 1, "skipped": 0}, "TC-result-expectation-gap-005": {"run": 1, "skipped": 0}, "TC-result-expectation-gap-010": {"run": 1, "skipped": 0}, "TC-result-expectation-gap-011": {"run": 1, "skipped": 0}, "TC-result-expectation-gap-012": {"run"… · 검증: sdlc_task_verify (2026-11-02)
+
+### blocked 사유 (2026-11-02)
+
+멈춘 이유: 독립 검토의 차단 finding 이 반증에서 살아남았다 (`review_block`)
+재개 조건: 원장 task_verify_blocked 행과 판정 캐시의 차단을 고친 커밋을 올린 뒤 todo 로 되돌린다
+근거: PR #307 · head fb84c4e · review: {"cached": false, "fallback": "same_runtime", "independence": "process-only", "manifest_sha": "e215b7d948ddb85812ffab09ec1c4dccfc0dc64e2b9ba3fb7aef23a328b1091e", "ok": false, "producer": "claude", "producer_source": "actual", "reason": "review_block", "risk": "medium", "runtime": "claude", "slots": ["review/build/s1"], "survivors": [], "verdict": "impossible"} · 검증: sdlc_task_verify (2026-11-02)

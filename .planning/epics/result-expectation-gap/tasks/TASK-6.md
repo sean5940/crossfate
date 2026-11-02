@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-01
 last-reviewed: 2026-11-02
-status: blocked
+status: done
 epic-key: result-expectation-gap
 task-id: TASK-6
 deps: [TASK-0m, TASK-2, TASK-12]
@@ -20,6 +20,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-result-expectation-gap-TASK-6-63d0cfd9ecf0
 ---
 
 # TASK-6: 운영자 스크립트 `reaction-tally`·`conversion-rate` 와 그 순수 계산을 짓고 전환 대조가 이 에픽 전부터 있던 칸만 읽게 한다
