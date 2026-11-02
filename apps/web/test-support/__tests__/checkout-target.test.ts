@@ -40,6 +40,15 @@ describe("결제창 요청 값에서 상품·대상 읽기", () => {
     expect(readCheckoutTarget(checkout)).toEqual({ productId: "luck-deep", targetId: "a/b" });
   });
 
+  it("redirectUrl 이 절대 주소여도 경로에서 상품과 대상을 읽는다", () => {
+    const checkout = checkoutOf({
+      customData: "",
+      redirectUrl: "https://crossfate.app/api/payment/return/ko/luck-deep/result-abs",
+    });
+
+    expect(readCheckoutTarget(checkout)).toEqual({ productId: "luck-deep", targetId: "result-abs" });
+  });
+
   it("customData 가 깨진 글자이고 redirectUrl 도 없으면 상품과 대상이 모두 null 이다", () => {
     const { redirectUrl: _omitted, ...withoutRedirect } = checkoutOf({ customData: "{깨진" });
 

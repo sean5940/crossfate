@@ -66,6 +66,10 @@ export async function submitPaidCheckoutEntryForTest(input: {
   if (!paywall) {
     throw new Error(`결과 ${input.resultId} 에서 결제 진입(Paywall)을 찾지 못했습니다`);
   }
+  // 판매 불가 접속이면 Paywall 이 결제 불가 안내만 그리고 결제 폼이 없다.
+  if (paywall.sale?.kind === "unavailable") {
+    throw new Error(`결과 ${input.resultId} 의 결제 진입이 판매 불가 안내라 결제 폼이 없습니다`);
+  }
   const { unlockReport } = await import("@/app/actions");
   if (paywall.action !== unlockReport) {
     throw new Error(`결과 ${input.resultId} 의 결제 진입이 운영 unlockReport 를 부르지 않습니다`);

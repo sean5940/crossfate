@@ -19,7 +19,14 @@ export function readCheckoutTarget(checkout: PaymentCheckout | PortOneCheckoutPa
   if (custom) return { productId: custom.productId, targetId: custom.targetId };
 
   if ("redirectUrl" in checkout) {
-    const matched = RETURN_PATH.exec(checkout.redirectUrl);
+    // 지금 국내 갈래는 상대 경로를 싣지만 절대 주소가 와도 경로만 본다.
+    let pathname = checkout.redirectUrl;
+    try {
+      pathname = new URL(checkout.redirectUrl, "http://checkout.invalid").pathname;
+    } catch {
+      // 주소로 읽히지 않으면 원래 글자 그대로 맞춰 본다.
+    }
+    const matched = RETURN_PATH.exec(pathname);
     if (matched?.[1] && matched[2]) {
       try {
         return { productId: matched[1], targetId: decodeURIComponent(matched[2]) };
