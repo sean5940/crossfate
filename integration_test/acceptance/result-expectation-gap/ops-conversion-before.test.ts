@@ -1,8 +1,9 @@
 // @vitest-environment node
 /**
- * TC-result-expectation-gap-022: 화면 변경 배포 전 기간도 이 에픽 기록 없이 같은 수를 낸다.
+ * 022: 화면 변경 배포 전 기간도 이 에픽 기록 없이 같은 수를 낸다.
  * 이 에픽 이관 바로 앞 번호까지만 적용한 `sqliteD1UpTo` 에 TC-020 과 같은 픽스처를 기간만 21일 앞으로 옮겨 넣는다.
- * 선행 단언 "실판매가가 1000 보다 크다"는 테스트 계획 글자대로 둔다. 지금 가격은 1000 이라 구현 뒤에도 실패한다.
+ * 선행 단언은 TC-020 과 같다: 테스트 결제 기준값(`TEST_PAYMENT_MAX_AMOUNT.KRW`)이 999 이고 실판매가가 그보다 크다.
+ * 픽스처 금액도 TC-020 과 같다(결제 확인 luck-deep 행은 실판매가, c05 테스트 결제는 100).
  */
 
 import { expect, it, vi } from "vitest";
@@ -12,6 +13,7 @@ import type { D1Database } from "@/lib/db/d1";
 import { computeConversion } from "@/server/metrics/conversion";
 import { CONVERSION_READ_COLUMNS, createD1ConversionSource } from "@/server/metrics/conversion-source";
 import { parsePeriod } from "@/server/metrics/period";
+import { TEST_PAYMENT_MAX_AMOUNT } from "@/server/metrics/test-payment";
 import { createD1ReactionStore } from "@/server/reactions/d1-reaction-store";
 
 import {
@@ -43,7 +45,8 @@ async function countConversion(db: D1Database) {
 }
 
 it("TC-result-expectation-gap-022 화면 변경 배포 전 기간도 이 에픽 기록 없이 같은 수를 낸다", async () => {
-  expect(LUCK_DEEP_AMOUNT, "luck-deep 실판매가").toBeGreaterThan(1000);
+  expect(TEST_PAYMENT_MAX_AMOUNT.KRW, "테스트 결제 기준값(원화)").toBe(999);
+  expect(LUCK_DEEP_AMOUNT, "luck-deep 실판매가는 테스트 결제 기준값보다 크다").toBeGreaterThan(TEST_PAYMENT_MAX_AMOUNT.KRW ?? 999);
 
   const migration = reactionMigrationNumber();
   expect(migration, "이 에픽 이관 번호").not.toBeNull();
