@@ -208,6 +208,18 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 비어 있으면 `_N/A_` 
 
 래퍼 결과(batch 5 이후): `GATE_VERIFY_RESULT=green checks=5 sha=eca7d9a tests=unset`.
 
+메인 세션 확인(2026-11-02, sha 3e67627):
+
+- 게이트 래퍼 다시 돌림: `GATE_VERIFY_RESULT=green checks=5 sha=3e67627`.
+- 인수 시험(`vitest run integration_test/acceptance test/acceptance`)을 이 브랜치와 base(0929493)에서 함께 돌려 실패 목록을 견줬다.
+  - 이 브랜치에서 새로 통과: TC-001·002·007·008·009·028·033·034·035.
+  - 이 브랜치에서도 실패하는 에픽 TC: TC-003, TC-006, TC-029(처리방침, 이 task 밖).
+  - TC-003: 성별 없는 R_MAIN 은 대운 문장이 0개라 Q-31 대로 `luck_flow` 가 빠진다. 시험 192~198줄은 빈 것까지 모든 문장 구획을 모델에서 찾는다.
+  - TC-006: 골든 결제 폼에 action·숨은 칸이 없다. 170줄 「진입 값에 결과 id」 단언은 169줄 골든 일치 단언과 함께 설 수 없다.
+  - base 대비 새로 깨진 에픽 밖 시험: TC-global-launch-023 하나(`free_result` 래퍼 안에 나라별로 다른 유료 안내 자리가 들어감 — 위치 단언). 나머지 에픽 밖 실패 13건은 base 에서도 같다.
+- `ui_lint.py apps/web`: 이 task 가 고친 파일의 지적은 `page.tsx:375`(`CROSSFATE` 상표 줄, base 에도 있음)와 `CheckoutForm.tsx:180`(`payMethod: "CARD"` 코드 값)뿐이다. 둘 다 이번 변경이 만든 것이 아니다.
+- `web_shot.py`: `/ko/result/r-reg-t01`·`t02`·`t04` 를 375·1280·다크로 찍어 9장 모두 HTTP 200, 가로 넘침 0, 콘솔 오류 0. `/en/result/*` 는 영어판이 꺼져 있어 404(기존 동작). 키보드만 쓰는 확인은 래퍼가 재지 않아 미확인.
+
 ## N. Notes
 
 - 접힘 밖 덩어리 기준(TC-035)은 덩어리 Key 수(`ko` 창작자 4·아닌 곳 3, `en` 은 빈 슬롯을 빼 3·2)와 덩어리·구획 목록 밖 직계 자식(0)과 `main` 안 `result_body` 밖에서 `hidden` 이 아닌 `p·li·blockquote·article` 의 합이 5 이하라는 것이다. 이 계획은 마지막 항을 0으로 만든다.
