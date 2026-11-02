@@ -141,6 +141,7 @@ describe("판정·출처 자리 골든", () => {
       const read = reading.value;
       const sentences = [
         ...read.yearFortune,
+        ...read.monthFortune,
         ...read.personality.features,
         ...read.personality.others,
         ...read.sections.flatMap((section) => (section.kind === "sentences" ? section.sentences : [])),
