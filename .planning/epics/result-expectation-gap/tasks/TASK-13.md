@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-02
 last-reviewed: 2026-11-02
-status: todo
+status: done
 epic-key: result-expectation-gap
 task-id: TASK-13
 deps: [TASK-0m, TASK-11]
@@ -21,6 +21,7 @@ related:
   - .planning/epics/result-expectation-gap/tasks/TASK-11.md
 supersedes: null
 superseded-by: null
+evidence: verify-result-expectation-gap-TASK-13-2af1500b7562
 ---
 
 # TASK-13: 배포 체크리스트의 테스트 결제 기준값을 999 로 고쳐 실판매가 1000원 구매를 실구매로 읽게 한다

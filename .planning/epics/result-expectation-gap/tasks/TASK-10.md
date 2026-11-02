@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-02
 last-reviewed: 2026-11-02
-status: todo
+status: done
 epic-key: result-expectation-gap
 task-id: TASK-10
 deps: [TASK-0m]
@@ -20,6 +20,7 @@ related:
   - .planning/epics/result-expectation-gap/tasks/TASK-7.md
 supersedes: null
 superseded-by: null
+evidence: verify-result-expectation-gap-TASK-10-c99ba624b27f
 ---
 
 # TASK-10: global-launch 의 공통 영어 판이 epic root 에 든 뒤 TC-result-expectation-gap-029 를 ko·en 둘 다 통과 조건으로 다시 쓴다

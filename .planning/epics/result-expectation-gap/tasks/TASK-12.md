@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-02
 last-reviewed: 2026-11-02
-status: todo
+status: done
 epic-key: result-expectation-gap
 task-id: TASK-12
 deps: [TASK-0m]
@@ -20,6 +20,7 @@ related:
   - .planning/epics/result-expectation-gap/tasks/TASK-6.md
 supersedes: null
 superseded-by: null
+evidence: verify-result-expectation-gap-TASK-12-a31b1e78fb36
 ---
 
 # TASK-12: TC-result-expectation-gap-020·022 를 테스트 결제 기준값 999 판 글로 다시 쓴다

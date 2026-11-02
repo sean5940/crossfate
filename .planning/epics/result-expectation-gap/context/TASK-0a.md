@@ -22,17 +22,19 @@ S4b 워커는 Product 저장소를 읽지 못한다. S4a 계획 세션이 입력
 
 | Product 경로 | git blob | sha256 |
 |---|---|---|
-| decisions/adr/0016-result-page-assembly.md | a31bdd2aa5f279cfa08dd1abf30b015614c693cd | be8df6953e80f06de71ba79a9b5590b8ed10d9e495ac1f67f691745a65ae9921 |
-| decisions/adr/0017-reaction-store-and-api.md | 8162dfd0292e69349ed5323eff4b3166bb3cba7c | f00fecdb6f357b865dc9a9cda85da57b883554b4ae80d27e31155143cc28abd6 |
-| decisions/adr/0018-operator-tally-and-conversion.md | 07f6f293440f0f264cace84e35a47f5b359da3a4 | bb6a4dfab03aef345a158261a3299e3b948f241c45d2a81fb5677f634441f9e5 |
-| decisions/adr/0019-korean-sentence-rewrite-guard.md | a5a5154a00481650d2532a09cb2323c9c5edeef6 | b38a3f60f26333c36cdc0931e6dc317e48b0f9cfa206c2c1c1fc70adb69d6bea |
-| decisions/adr/0020-deployment.md | be9af38b1771b0bbedb53278d718427a32a3cee2 | 7ddc40d7860157b2fb2f57fd2ddeb297f4f44c554f1f280041b1773347bd83c9 |
+| decisions/adr/0016-result-page-assembly.md | afde389ec9fab0e8247b9d6227cc0c24743b0196 | 08f6594e39d83aa7aa5f24e98b41016f1497d7cf29a52808da8363ead111d68e |
+| decisions/adr/0017-reaction-store-and-api.md | 185bfb0c8083a2eeaf575f3cd6d39a4a4fde33a1 | 55cdf720dfccd860fdb05c6fd8747d98aa478500d3847c17d98140a005e8b59f |
+| decisions/adr/0018-operator-tally-and-conversion.md | 79508bc53e4359396677034acc1ee2e9215f45ad | 9f2b189fc9f2c00146e41839f7456038d6b42ae6de6bc73b1db0854dafeab9ea |
+| decisions/adr/0019-korean-sentence-rewrite-guard.md | 65cb35302fe1975824b14972ac8fa6f2c56b8398 | b9130a7fa73b1a0c6af15cc4ca969f8cc07f466ab70efde02be25a2635562ec0 |
+| decisions/adr/0020-deployment.md | c8b8e42671e5e0f875e3e00dc11ac160a55f72c8 | 2221378d2d0f3f7022feb85fe6a6b30302376dc0ba1a05061ed9335db1ff1b04 |
 | epics/result-expectation-gap/prd.md | 847a15ea44b984fdea06075acacd04992aa4811d | 21b17e41b7569e414fca96b1ab29e3a0b1755a80d864551284177e13fcf1194d |
-| epics/result-expectation-gap/test-plan.md | d3779b39a75de4e2bbc007e92cdee7c624bd55ed | 2a5dbc17d7427468bcd042c187876ae7aeb88b9965e10cc04e1f83c51f192cbc |
+| epics/result-expectation-gap/test-plan.md | 731c4abb8808e671ffc67b71ab38f857e70413f9 | 72030504696616ea1bb2ca8b9f1f0618fd2b838ea3222e5b9efc5e25ba573a80 |
 
 2026-11-02 S3 재진입으로 ADR-0020(첫 판 blob `d73934979ef1691077eecc7bd514e7d3e050d9bf`)과 테스트 계획(첫 판 blob `ba6d672be27a99dcca158bca24cccbb45d4e080c`)이 바뀌어 위 값을 새 판으로 고쳤다. 다른 ADR 은 같다.
 
 같은 날 Q-result-expectation-gap-29 답(「기준 999원으로 내림」) 뒤 S3 재진입으로 ADR-0018(앞 판 blob `b34e91e883db01572a5682579c8cbdb491f983c6`), ADR-0020(앞 판 blob `b93c1588c8e6dd90eaede875ba965fbd63e9c960`), 테스트 계획(앞 판 blob `73aa8ae793159ab49337603688c57ab8814f387f`)이 다시 바뀌어 위 값을 그 판으로 고쳤다. 바뀐 것은 테스트 결제 기준값 1000 → 999 와 그에 딸린 문장(2.3 2절·6절, 2.5 배포 순서 2·6절 근거 줄, TC-result-expectation-gap-020·022)뿐이다.
+
+같은 날 S3 재실행(새 답·새 질문 없음) 뒤 ADR-0016~0020(앞 판 blob 은 위 표의 옛 값 `a31bdd2…`·`8162dfd…`·`07f6f29…`·`a5a5154…`·`be9af38…`)과 테스트 계획(앞 판 blob `d3779b39a75de4e2bbc007e92cdee7c624bd55ed`)이 다시 바뀌어 위 값을 그 판으로 고쳤다. S4a 계획 세션이 이 사본의 2.1~2.5 인용(2절 결정·부연, 6절 시그니처)을 새 판과 대조했고 다른 곳이 없었다. 바뀐 것은 ADR 1절 제약과 N절의 「`[S3]` 질문 Q-result-expectation-gap-28·29 가 이 ADR 에 닿지 않는다」 기록, ADR-0018 N절의 기준값 글(999), ADR-0020 N절과 7절 원문 범위(아래 2.5 의 7절 요약을 원문에 맞춰 리포트 단계를 적었다), 테스트 계획 N절 12(TC 기대값 그대로)다.
 
 ## 2. ADR 원문
 
@@ -466,7 +468,7 @@ apps/web/components/reactions/privacy-page-element.ts   // page.tsx 는 Next.js 
   다시 묻기 기록 근거: 물은 날짜, 물은 지인 수, 바꾸기 전·뒤 "운세를 기대했는데 다른 것이 나왔다" 수, 바꾸기 전·뒤 "끝까지 읽기 쉽다" 수, 바꾸기 전 수의 출처
 ```
 
-7절 원문 요약(CI 체크): 이 에픽은 새 CI 체크와 새 job 을 두지 않고 ADR-0003 7절의 `.github/workflows/ci.yml` 두 job 을 그대로 쓴다. CIC-0001 local gates(필수): `corepack pnpm install --frozen-lockfile --prefer-offline`, `corepack pnpm test --exclude '**/acceptance/**'`, `corepack pnpm typecheck`, `corepack pnpm --filter @crossfate/web lint`, `corepack pnpm build`. 로컬 게이트 `ultra.config.json` 의 `gates` 다섯 명령과 순서·글자가 같다. CIC-0002 acceptance(비필수): 설치 뒤 `corepack pnpm test test/acceptance integration_test/acceptance`. 이 에픽이 지킬 전제:
+7절 원문 요약(CI 체크): 이 에픽은 새 CI 체크와 새 job 을 두지 않고 ADR-0003 7절의 `.github/workflows/ci.yml` 두 job 을 그대로 쓴다. CIC-0001 local gates(필수): `corepack pnpm install --frozen-lockfile --prefer-offline`, `corepack pnpm test --exclude '**/acceptance/**'`, `corepack pnpm typecheck`, `corepack pnpm --filter @crossfate/web lint`, `corepack pnpm build`. 로컬 게이트 `ultra.config.json` 의 `gates` 다섯 명령과 순서·글자가 같다. CIC-0002 acceptance(비필수): 설치 뒤 `corepack pnpm test test/acceptance integration_test/acceptance --reporter=default --reporter=json --outputFile.json=acceptance-report.json`, 이어 `actions/upload-artifact@v4`(`if: always()`, `name: ultra-acceptance-report`, `path: acceptance-report.json`, `if-no-files-found: warn`). 리포트 두 단계는 main 에 없을 때만 TASK-0a 가 더한다고 했고, 2026-11-02 재실행 계획 세션이 epic root 의 `.github/workflows/ci.yml` 84~92행에 이미 있는 것을 보았다. 골든 판정 자리는 Product `pipeline.yaml` 의 `ci.golden: local` 이라 골든 TC(008·024·026)는 로컬 실행 결과로 판정한다. 이 에픽이 지킬 전제:
 
 > - ADR-0019 비인수 단위 시험의 머지 순서. 골든 단위 시험은 골든 파일과 같은 PR(골든 task)에서 더하고 그 PR 에서 green 이다. 다시 쓰기 뒤에도 `ko` 문장 글은 견주지 않으므로 green 으로 남는다. 문체 단위 시험은 지금 한국어 사전이 규칙을 어길 수 있어 다시 쓰기 PR 과 같은 PR 이나 그 뒤에 더한다. `STYLE_RULES_KO` 와 `findStyleViolations` 만 먼저 머지하는 PR 이 위반 0 단위 시험까지 담으면 CIC-0001 이 red 가 되어 그 뒤 모든 task PR 이 막힌다. 다시 쓰기를 여러 PR 로 나누면 문체 단위 시험은 마지막 다시 쓰기 PR 에 둔다. 이 순서는 S4a deps 로 적는다.
 > - 골든 시험은 git 을 부르지 않는다. … `dump-selection.ts` 는 CI 에서 돌리지 않는다.
