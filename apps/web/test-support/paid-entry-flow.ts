@@ -40,9 +40,10 @@ function findPaywallProps(node: ReactNode): PaywallProps | null {
     }
     return null;
   }
-  if (!isValidElement<{ children?: ReactNode }>(node)) return null;
+  if (!isValidElement<{ children?: ReactNode; paidSlot?: ReactNode }>(node)) return null;
   if (node.type === Paywall) return node.props as PaywallProps;
-  return findPaywallProps(node.props.children);
+  // 결제 진입은 결과 본문(ResultBody)의 paidSlot prop 안에 넘어간다(ADR-0016 2절 유료 안내 자리).
+  return findPaywallProps(node.props.children) ?? findPaywallProps(node.props.paidSlot ?? null);
 }
 
 function paywallFormData(locale: SupportedLocale, props: PaywallProps): FormData {
