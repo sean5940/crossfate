@@ -80,3 +80,27 @@ superseded-by: null
 - 2절 비인수 단위 시험의 `isTestPayment` 경계 값은 「1000·1001·다른 통화」 대신 999(테스트 결제)·1000(실구매, 지금 실판매가)·다른 통화로 읽는다. 위 「테스트 결제 기준값」 소절과 같다.
 - 3절 외부 자원 줄의 기준값 조건은 ADR-0018 새 판대로 「실판매가가 999 이하이거나 실판매가 미만이면서 999 를 넘는 테스트 결제가 있으면 기준값을 먼저 고친다」 로 읽는다. 상류 확인 요청은 (a) 로 닫혀 다시 열 일이 없다.
 - 체크리스트의 같은 기준값(2.4·2.8·2.9 쿼리)은 TASK-13 이 고친다. 이 task 는 체크리스트를 고치지 않는다.
+
+### blocked 사유 (2026-11-02)
+
+멈춘 이유: 워커가 런타임 도구(SDK·네트워크·권한)를 쓰지 못했거나 risk:high 검토에 필요한 교차 런타임을 쓸 수 없다 (`runtime_unavailable`)
+재개 조건: 런타임 환경을 고친 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=runtime_unavailable · 워커가 적은 이유: 멈춘 이유: PR #283(https://github.com/sean5940/crossfate/pull/283) 브랜치에 epic root를 병합하는 git merge·rebase·pull·checkout 이 무인 권한에 막혀 TASK-12 의 새 TC 로 V1 을 다시 돌리지 못함 · 세션 f7361866-7fad-4cfa-b2a6-f9bba3f7eb10 · 기록: ultra_run_one (2026-11-02)
+
+### blocked 사유 (2026-11-02)
+
+멈춘 이유: 독립 검토의 차단 finding 이 반증에서 살아남았다 (`review_block`)
+재개 조건: 원장 task_verify_blocked 행과 판정 캐시의 차단을 고친 커밋을 올린 뒤 todo 로 되돌린다
+근거: PR #283 · head 9ec7951 · review: {"cached": false, "fallback": "same_runtime", "independence": "process-only", "manifest_sha": "f66eda02c9e0adcfa35383c166432ed6dce0bba1285d07731f8941cb7a2e84dc", "ok": false, "producer": "claude", "producer_source": "actual", "reason": "review_block", "risk": "medium", "runtime": "claude", "slots": ["review/build/s1", "refute/build/92080369c18e"], "survivors": ["TASK-result-expectation-gap-6|build… · 검증: sdlc_task_verify (2026-11-02)
+
+### blocked 사유 (2026-11-02)
+
+멈춘 이유: 메인 루트 설정으로 다시 돌린 게이트가 red 다 (`gate_red`)
+재개 조건: 게이트 red 원인을 고친 커밋을 PR 브랜치에 올린 뒤 todo 로 되돌린다
+근거: PR #283 (https://github.com/sean5940/crossfate/pull/283) · head ba75846 · 게이트: GATE_VERIFY_RESULT=red checks=5 sha=ba75846 tree=f2ea3330b32d4acab5290a6bd7fc53c3d13924cf tests=unset · 검증: ultra_verify (2026-11-02)
+
+### blocked 사유 (2026-11-02)
+
+멈춘 이유: 메인 루트 설정으로 다시 돌린 게이트가 red 다 (`gate_red`)
+재개 조건: 게이트 red 원인을 고친 커밋을 PR 브랜치에 올린 뒤 todo 로 되돌린다
+근거: PR #283 (https://github.com/sean5940/crossfate/pull/283) · head ba75846 · 게이트: GATE_VERIFY_RESULT=red checks=5 sha=ba75846 tree=f2ea3330b32d4acab5290a6bd7fc53c3d13924cf tests=unset · 검증: ultra_verify (2026-11-02)

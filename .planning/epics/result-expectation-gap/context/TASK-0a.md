@@ -22,19 +22,21 @@ S4b 워커는 Product 저장소를 읽지 못한다. S4a 계획 세션이 입력
 
 | Product 경로 | git blob | sha256 |
 |---|---|---|
-| decisions/adr/0016-result-page-assembly.md | afde389ec9fab0e8247b9d6227cc0c24743b0196 | 08f6594e39d83aa7aa5f24e98b41016f1497d7cf29a52808da8363ead111d68e |
-| decisions/adr/0017-reaction-store-and-api.md | 185bfb0c8083a2eeaf575f3cd6d39a4a4fde33a1 | 55cdf720dfccd860fdb05c6fd8747d98aa478500d3847c17d98140a005e8b59f |
-| decisions/adr/0018-operator-tally-and-conversion.md | 79508bc53e4359396677034acc1ee2e9215f45ad | 9f2b189fc9f2c00146e41839f7456038d6b42ae6de6bc73b1db0854dafeab9ea |
-| decisions/adr/0019-korean-sentence-rewrite-guard.md | 65cb35302fe1975824b14972ac8fa6f2c56b8398 | b9130a7fa73b1a0c6af15cc4ca969f8cc07f466ab70efde02be25a2635562ec0 |
-| decisions/adr/0020-deployment.md | c8b8e42671e5e0f875e3e00dc11ac160a55f72c8 | 2221378d2d0f3f7022feb85fe6a6b30302376dc0ba1a05061ed9335db1ff1b04 |
-| epics/result-expectation-gap/prd.md | 847a15ea44b984fdea06075acacd04992aa4811d | 21b17e41b7569e414fca96b1ab29e3a0b1755a80d864551284177e13fcf1194d |
-| epics/result-expectation-gap/test-plan.md | 731c4abb8808e671ffc67b71ab38f857e70413f9 | 72030504696616ea1bb2ca8b9f1f0618fd2b838ea3222e5b9efc5e25ba573a80 |
+| decisions/adr/0016-result-page-assembly.md | 124130dc02f5563641ea65393df61863e5d55aff | e122f0aa6f6f2d946610d61d0fe0ae2ed107976be584eab7c9251279ad501944 |
+| decisions/adr/0017-reaction-store-and-api.md | f6bd8d142328e97071d0db87605c18399c18e038 | dd33494bec1f87302920892ee50c10b52b3e0ec835188264735f85e1d31fc56b |
+| decisions/adr/0018-operator-tally-and-conversion.md | 4f6934156868b52552d7c41ae04a7090e5a53f85 | 07508bcddf2cc846b3bee587c66433cb45368be23bf0374664ea8919a5b45949 |
+| decisions/adr/0019-korean-sentence-rewrite-guard.md | c2911e764ca4147be3cc982f4323c9e1baf5c1a8 | 077756ff00afb9d88b5107661a06554a6ca7c61ac22948b7178468f7f272ee30 |
+| decisions/adr/0020-deployment.md | bae5b686d22179b937d19eda858eb81511425f2a | 70d1d5a1c1afda16c0fc8ac06209d16877fe50ff279484ae51271dfef35ec6c6 |
+| epics/result-expectation-gap/prd.md | b22ff1b16271617b06ee420cae6ea5add86d2fef | ad35f32d28d541ae52543e06699eaae730399b98e2791482bb660012cbb19e16 |
+| epics/result-expectation-gap/test-plan.md | 61eb6c7c77bc766ed182ea7f64d09fe28218d822 | 0d8efa89c6cb699aeaa94f58541db12764a3fd326a338bcc1b1e36e4dcb9e9c3 |
 
 2026-11-02 S3 재진입으로 ADR-0020(첫 판 blob `d73934979ef1691077eecc7bd514e7d3e050d9bf`)과 테스트 계획(첫 판 blob `ba6d672be27a99dcca158bca24cccbb45d4e080c`)이 바뀌어 위 값을 새 판으로 고쳤다. 다른 ADR 은 같다.
 
 같은 날 Q-result-expectation-gap-29 답(「기준 999원으로 내림」) 뒤 S3 재진입으로 ADR-0018(앞 판 blob `b34e91e883db01572a5682579c8cbdb491f983c6`), ADR-0020(앞 판 blob `b93c1588c8e6dd90eaede875ba965fbd63e9c960`), 테스트 계획(앞 판 blob `73aa8ae793159ab49337603688c57ab8814f387f`)이 다시 바뀌어 위 값을 그 판으로 고쳤다. 바뀐 것은 테스트 결제 기준값 1000 → 999 와 그에 딸린 문장(2.3 2절·6절, 2.5 배포 순서 2·6절 근거 줄, TC-result-expectation-gap-020·022)뿐이다.
 
 같은 날 S3 재실행(새 답·새 질문 없음) 뒤 ADR-0016~0020(앞 판 blob 은 위 표의 옛 값 `a31bdd2…`·`8162dfd…`·`07f6f29…`·`a5a5154…`·`be9af38…`)과 테스트 계획(앞 판 blob `d3779b39a75de4e2bbc007e92cdee7c624bd55ed`)이 다시 바뀌어 위 값을 그 판으로 고쳤다. S4a 계획 세션이 이 사본의 2.1~2.5 인용(2절 결정·부연, 6절 시그니처)을 새 판과 대조했고 다른 곳이 없었다. 바뀐 것은 ADR 1절 제약과 N절의 「`[S3]` 질문 Q-result-expectation-gap-28·29 가 이 ADR 에 닿지 않는다」 기록, ADR-0018 N절의 기준값 글(999), ADR-0020 N절과 7절 원문 범위(아래 2.5 의 7절 요약을 원문에 맞춰 리포트 단계를 적었다), 테스트 계획 N절 12(TC 기대값 그대로)다.
+
+같은 날 Q-result-expectation-gap-30~33 답 뒤 S3 재진입(PRD 재승인 포함)으로 위 일곱 파일이 모두 바뀌어 위 값을 그 판으로 고쳤다(앞 판 blob 은 이 표의 옛 값 `afde389…`·`185bfb0…`·`79508bc…`·`65cb353…`·`c8b8e42…`·`847a15e…`·`731c4ab…`). 결정·시그니처가 바뀐 곳은 ADR-0016(운세 요약은 올해 운세 글 문장 나누기, `splitFortuneSentences`·`FORTUNE_SENTENCE_*`, `pickFortuneSummary(year)` 의 `{ lines, sentenceCount }`, `ResultReading.monthFortune` 빼고 `birthTimeKnown` 더함, `birth_time_notice`, `ResultBodyModel.paidSaleOpen`·`fortuneSummary.birthTimeNotice`, `en` 의 빈 `paid_slot`, 빈 구획 빼기, 기존 인수 시험 맞추기, 새 문구 값)과 ADR-0019(이달 운세 없음, 올해 운세 글 1문장 이상, `listYearFortuneTexts`)다. 아래 2.1·2.4 인용을 새 판으로 고쳤다. ADR-0017·0018 은 N절 기록만, ADR-0020 은 실패 관측의 0문장 로그와 `privacyPageElement` 주석의 영어 켜기 방식만 바뀌어 2.5 의 그 두 줄을 고쳤다.
 
 ## 2. ADR 원문
 
@@ -44,29 +46,38 @@ S4b 워커는 Product 저장소를 읽지 못한다. S4a 계획 세션이 입력
 
 2절 원문:
 
-> **결정**: 결과 페이지 서버 렌더가 따로 된 원천 모듈에서 그 결과의 결과 읽기(`ResultReading`, 고른 문장마다 출처 자리 포함)를 한 번 받아 순수 함수로 운세 요약 3줄·반응 항목·접힌 구획 목록을 만들고, 결과를 만든 브라우저 판정(`CreatorCheck`, 기존 결과 소유 쿠키 검증)이 참일 때만 반응 항목 묶음과 저장된 반응을 읽어 응답에 싣는다.
+> **결정**: 결과 페이지 서버 렌더가 따로 된 원천 모듈에서 그 결과의 결과 읽기(`ResultReading`, 고른 문장마다 출처 자리 포함)를 한 번 받아 순수 함수로 운세 요약(올해 운세 글을 `splitFortuneSentences` 로 나눈 앞쪽 1~3줄과 출생 시각 없음 안내)·반응 항목·접힌 구획 목록을 만들고, 결과를 만든 브라우저 판정(`CreatorCheck`, 기존 결과 소유 쿠키 검증)이 참일 때만 반응 항목 묶음과 저장된 반응을 읽어 응답에 싣는다.
 >
 > - 결과 읽기(`ResultReading`). 기존 결과 계산과 문장 고르기의 출력을 바꾸지 않고 꼴만 옮기는 어댑터가 `result-reading-source.ts` 의 `getResultReadingSource().reading(resultId, locale)` 이다. 고른 문장은 모두 `ReadingSentence { text, source }` 이고 `source` 는 그 문장을 낸 판정과 자리(`{ system, verdict, slot }`)다. `slot` 은 그 판정의 문장 목록 안 순번(0부터)이다. 이것이 REQ-result-expectation-gap-017 의 "출처 자리" 와 같은 값이고 ADR-0019 의 골든이 같은 값을 본다. 모듈을 따로 둔 까닭은 ADR-0001 `report-content-source.ts` 와 같다. 테스트가 `vi.mock` 으로 바꾼 픽스처가 페이지 렌더까지 닿는다. 결과가 없으면 null 이고 페이지는 지금의 없는 결과 동작 그대로다(PRD 5절).
-> - 운세 요약(`pickFortuneSummary`, REQ-result-expectation-gap-002, AC-result-expectation-gap-002). 입력은 그 결과에 고른 올해 운세 문장 목록과 이달 운세 문장 목록이다. 두 목록을 올해 첫째, 이달 첫째, 올해 둘째, 이달 둘째 … 순서로 번갈아 모으고(한쪽이 다하면 다른 쪽을 이어서) 앞 3개를 쓴다. 문장 글은 고친 판(ADR-0019)이든 아니든 그 결과 읽기의 글 그대로이고 줄이거나 합치지 않는다. 새 판정을 하지 않는다. 두 목록을 합쳐 3개가 안 되면 `{ lines, short: true }` 로 있는 줄만 내고 페이지는 그 줄만 그리며 서버 로그에 결과 id 를 한 줄 남긴다. 그런 입력이 있는지는 S4a TASK-0a 가 문장 고르는 규칙에서 올해·이달 목록 길이의 최소값을 읽어 N절에 적고, 3 미만이 될 수 있으면 PRD N절대로 CR 로 돌린다. 한국어 결과 페이지에서 fortune-calendar 의 올해 단계가 열려 올해 문장이 ADR-0005 `yearFortuneLine` 으로 바뀌면 그 문장이 올해 목록이다. 두 에픽 가운데 나중에 머지되는 쪽이 `ResultReading.yearFortune` 의 출처를 맞춘다.
+> - 운세 요약(`pickFortuneSummary`, REQ-result-expectation-gap-002, AC-result-expectation-gap-002, Q-result-expectation-gap-30 답대로). 입력은 그 결과에 고른 올해 운세 글(`ResultReading.yearFortune`, 고른 항목이 여럿이면 문서 순서)이다. 이달 운세 문장은 코드에 없어 입력에 두지 않는다. 항목마다 `splitFortuneSentences` 로 나눠 순서대로 이어 붙인 목록의 앞 `min(3, 길이)` 개를 요약 줄로 쓴다. 나눈 문장은 앞뒤 공백만 걷고 줄이거나 덧붙이거나 합치지 않는다. 새 판정과 새 문장을 더하지 않고 다른 운세 문장(대운 흐름 등)으로 채우지 않는다. 문장 글은 고친 판(ADR-0019)이든 아니든 그 결과 읽기의 글 그대로다. 출력은 `{ lines, sentenceCount }` 이고 `sentenceCount` 가 3 미만이면 페이지는 있는 줄만 그리며 빈 줄 자리나 채움 글을 두지 않는다(UX-result-expectation-gap-01 default·notime). 이것은 정상 동작이라 로그를 남기지 않는다.
+> - 문장 경계(`splitFortuneSentences`, PRD N절 "S3 가 확인할 것"). 글을 왼쪽부터 읽어 문장 끝 부호(`.` `?` `!` 와 전각 `。` `？` `！`) 하나 이상, 그 바로 뒤에 오는 닫는 따옴표·괄호(`"` `'` `”` `’` `)` `」` `』`) 0개 이상까지를 한 문장으로 끊되, 그 뒤가 공백·줄바꿈이거나 글 끝일 때만 끊는다. 그래서 `1.5배`·`3.`처럼 끝 부호 뒤에 바로 글자가 붙은 자리는 끊지 않는다. 줄바꿈은 끝 부호가 없어도 문장 경계다. 끝 부호 없이 글이 끝나면 남은 조각도 한 문장이다. 줄임표 `…` 는 끝 부호로 보지 않는다(말끝을 흐리는 표현이 문장 중간에 오기 때문이다). 공백만 남은 조각은 버린다. 이 규칙은 `FORTUNE_SENTENCE_END`·`FORTUNE_SENTENCE_CLOSERS` 상수와 함께 한 모듈에만 둔다. 시험은 이 함수를 오라클로 다시 쓰지 않고, 문장 경계를 사람이 적어 둔 픽스처 글(4문장·2문장)과 대조한다(AC-result-expectation-gap-002).
+> - 0문장 글(PRD N절, UX-result-expectation-gap-01 empty). 고른 올해 운세 글이 나눠서 0문장이면 운세 요약이 비어 REQ-result-expectation-gap-001 과 함께 서지 못한다. S4a TASK-0a 가 문장 고르는 규칙이 올해 운세 글로 고를 수 있는 모든 값(한국어 다시 쓰기 뒤 값 포함)에 `splitFortuneSentences` 를 돌려 최소 문장 수와 1·2문장 글의 수를 N절에 적는다. 0 이 있으면 S4b 를 진행하지 않고 PRD N절대로 CR 로 돌린다. 런타임에 0문장이 나오면 페이지는 운세 요약 덩어리에 제목만 그리고(빈 요약 전용 표시는 만들지 않는다) 서버 로그에 결과 id 를 남긴다. ADR-0019 의 다시 쓰기는 올해 운세 글 값마다 문장 수를 1 이상으로 남겨야 한다(ADR-0019 2절).
+> - 한국어 결과 페이지에서 fortune-calendar 의 올해 단계가 열려 올해 문장이 ADR-0005 `yearFortuneLine` 으로 바뀌면 그 글이 `yearFortune` 이다. 두 에픽 가운데 나중에 머지되는 쪽이 `ResultReading.yearFortune` 의 출처를 맞춘다.
+> - 출생 시각 없음 안내(`birth_time_notice`, Q-result-expectation-gap-32 답대로, UXDR-0015 2절). `ResultReading.birthTimeKnown` 이 거짓인 결과만 운세 요약 덩어리 안, 요약 목록(`ul`) 뒤에 `p` 한 줄을 둔다. 문구는 `ResultLayoutMessages.birthTimeNotice`(UX-result-expectation-gap-01 3절)이고 요약 줄 수(1~3)와 상관없이 같은 자리다. 요약 줄로 세지 않고 `fortune_summary_line` Key 를 달지 않는다. 운세 요약 덩어리 안이라 접힘 밖 덩어리 수는 그대로다. 지금 구현이 이 안내를 계산 근거 구획 안에 접어 두었으면 이 자리로 옮긴다. 지금 코드에 같은 뜻의 정확도 안내 문구가 있으면 TASK-0a 가 화면 명세 문구와 대조해 N절에 적고, 글이 다르면 이 ADR 은 화면 명세 문구를 쓰며 다른 쪽 문구 키는 그 구획이 계속 쓰는 경우에만 남긴다.
 > - 반응 항목(`pickReactionItems`, REQ-result-expectation-gap-007·009, AC-result-expectation-gap-008·011). 성격 설명 특징 문장 목록(`ResultReading.personality.features`, 문서 순서)의 앞 `min(4, 길이)` 개다. 길이가 3 미만이면 빈 배열을 내고 페이지는 반응 항목 묶음을 그리지 않으며 서버 로그를 남긴다. 그런 유형이 있는지는 TASK-0a 가 32개 유형의 특징 문장 수를 세어 N절에 적고, 있으면 CR 로 돌린다.
 > - 항목 키(`itemKeyOf`). `<system>:<verdict>:<slot>` 이다. 예: `type32:<유형 코드>:0`. 체계와 판정 값이 키 안에 그대로 들어 키 하나가 판정 하나를 가리키고, 같은 판정의 다른 문장은 `slot` 으로 갈려 한 결과 안에서 항목마다 키가 다르다(AC-result-expectation-gap-011). 키는 문장 글을 담지 않아 ADR-0019 의 다시 쓰기 뒤에도 같다. 꼴은 `ITEM_KEY_PATTERN`(`^[a-z0-9_]+:[A-Za-z0-9_-]+:[0-9]{1,3}$`, 128자 이하)이고 `system`·`verdict` 값이 이 꼴을 벗어나면 어댑터가 소문자·밑줄로 옮긴 고정 이름을 쓴다(TASK-0a 가 N절에 대응표를 적는다).
 > - 결과를 만든 브라우저(`CreatorCheck`). 요청의 Cookie 헤더에서 기존 결과 소유 쿠키를 검증해 그 결과 id 가 들어 있으면 참이다. 기존 결과 지우기와 `isOwner` 가 쓰는 검증 함수를 그대로 부르고 새 쿠키·저장 칸·주소 인자를 더하지 않는다. fortune-calendar 의 `OwnershipReader`(ADR-0007 6절)가 먼저 머지돼 있으면 `ownedResultIds(cookie).includes(resultId)` 로 같은 판정을 낸다. 서명이 틀리거나 쿠키가 없으면 거짓이다. 이 판정은 반응 항목 묶음과 반응 저장·지우기(ADR-0017)만 가르고 결과 본문·유료 안내 자리는 가르지 않는다(ADR-0001 의 접근 규칙 그대로).
 > - 페이지 조립(`assembleResultBody`, 순수 함수). 입력은 결과 읽기, 창작자 여부, 저장된 반응(창작자일 때만), 로캘 문구다. 출력 `ResultBodyModel` 은 아래 순서다. 결과 본문 컨테이너(`result_body`)의 직계 자식은 이 다섯 가지 밖에 없다.
->   1. `fortune_summary`: 제목(`ResultLayoutMessages.fortuneSummaryTitle`)과 `ul > li` 3줄.
->   2. `paid_slot`: 기존 리포트 자리를 감싸는 컨테이너. 안은 ADR-0001 대로 `getReportView('luck-deep', id, …)` 가 `unchanged` 면 기존 사기 전 표시(기존 결제 진입 요소에 `paid_checkout_entry` Key 만 더한다), 아니면 `ReportArea` 다. 자리 안 마크업·문구·동작은 바꾸지 않는다(AC-result-expectation-gap-007).
+>   1. `fortune_summary`: 제목(`ResultLayoutMessages.fortuneSummaryTitle`, ko `올해의 운세`)과 `ul > li` 1~3줄, 출생 시각을 넣지 않은 결과면 그 뒤 `p`(`birth_time_notice`) 한 줄.
+>   2. `paid_slot`: 기존 리포트 자리를 감싸는 컨테이너. 안은 ADR-0001 대로 `getReportView('luck-deep', id, …)` 가 `unchanged` 면 기존 사기 전 표시(기존 결제 진입 요소에 `paid_checkout_entry` Key 만 더한다), 아니면 `ReportArea` 다. 사기 전 표시의 결제 화면 쪽은 ADR-0023 의 `CheckoutOpenStepBlock` 그대로다. 자리 안 마크업·문구·동작은 바꾸지 않는다(AC-result-expectation-gap-007). `isPaidSaleOpen(locale)` 이 거짓인 로캘(지금 `en`)은 ADR-0021 대로 자리 안을 렌더하지 않는다. 그때도 순서를 지키려고 컨테이너는 두되 안이 비고 테두리·여백을 그리지 않는 빈 요소(`data-empty="true"`)다. 보이는 글이 없어 덩어리 수를 늘리지 않는다(N절 상류 확인 요청).
 >   3. `type_block`: 기존 유형 그림과 이름을 한 줄로. 유형 이름 글은 지금 문구 그대로다.
 >   4. `reaction_list`(창작자이고 반응 항목이 3개 이상일 때만): ADR-0017 의 `ReactionList` 에 항목·저장 값·문구를 넘긴다.
 >   5. `section_list`: 접힌 구획 목록.
-> - 접힌 구획 목록(`buildFoldedSections`, REQ-result-expectation-gap-003·004, UX-result-expectation-gap-02). 첫 구획은 성격 설명(`PERSONALITY_SECTION_ID`, 제목 `ResultLayoutMessages.personalityTitle`)이고 그 뒤는 지금 결과 화면의 구획 순서·제목 그대로다. 운세 요약에 쓴 문장은 원래 구획(올해·이달 운세)에도 그대로 남는다. 성격 설명 본문은 창작자면 특징 문장 가운데 반응 항목이 된 앞 n 개를 뺀 나머지와 그 밖의 성격 설명 문장을 원래 순서대로 두고, 창작자가 아니면 특징 문장 전체를 맨 앞에 원래 순서대로 두고 나머지를 잇는다(UX-result-expectation-gap-02 expanded·shared). 지금 따로 접혀 있던 교차 비교 구획(Source ADR-0003)도 같은 접힘 모양의 한 구획이 된다. 본문이 빈 구획은 목록에 두지 않는다(UX-result-expectation-gap-02 N절이 맡긴 판단. 펼쳐도 볼 것이 없는 제목 줄을 남기지 않는다).
+> - 접힌 구획 목록(`buildFoldedSections`, REQ-result-expectation-gap-003·004, UX-result-expectation-gap-02). 첫 구획은 성격 설명(`PERSONALITY_SECTION_ID`, 제목 `ResultLayoutMessages.personalityTitle`)이고 그 뒤는 지금 결과 화면의 구획 순서·제목 그대로다. 운세 요약에 쓴 문장은 원래 구획(올해·이달 운세)에도 그대로 남는다. 성격 설명 본문은 창작자면 특징 문장 가운데 반응 항목이 된 앞 n 개를 뺀 나머지와 그 밖의 성격 설명 문장을 원래 순서대로 두고, 창작자가 아니면 특징 문장 전체를 맨 앞에 원래 순서대로 두고 나머지를 잇는다(UX-result-expectation-gap-02 expanded·shared). 지금 따로 접혀 있던 교차 비교 구획(Source ADR-0003)도 같은 접힘 모양의 한 구획이 된다. 결과 문장이 0개인 구획(본문이 빈 구획)은 제목째 결과 화면 모델에서 뺀다(Q-result-expectation-gap-31 답대로 [log:32], UXDR-0015 2절). 빈 구획을 남기라고 단언하던 기존 인수 시험은 이 규칙에 맞춘다(아래 「기존 인수 시험 맞추기」).
 > - 접힘 구현(`FoldedSectionList`, 'use client'). 구획마다 `button[aria-expanded][aria-controls]`(`section_toggle`)과 본문 `div[hidden]`(`section_body`)이다. 본문은 서버 렌더가 처음 HTML 에 담고(구획 본문은 서버 컴포넌트가 만든 `ReactNode` 를 prop 으로 넘긴다) 펼침은 컴포넌트 안 상태만 바꾼다. 라우터 이동·`fetch`·서버 액션을 부르지 않아 오프라인에서도 펼친다(AC-result-expectation-gap-005). 구획마다 펼침 상태가 따로이고 처음은 모두 접힘이며 기억하지 않는다(PRD 5절). 텍스트 구획의 문장 요소에는 `section_sentence` Key 를 단다. 교차 비교 구획처럼 문장 목록이 아닌 본문은 기존 마크업을 그대로 본문으로 넣는다.
 > - fortune-calendar 자리. 두 에픽이 함께 운영에 서면 올해 영역·올해 상세 자리·지난해 목록은 올해 운세 구획 본문 안에, 그룹 자리와 남은 판 자리는 각각 접힌 구획 하나로 목록 끝에 둔다. 접힘 밖에 두면 결과 본문 직계 자식이 늘어 UX-result-expectation-gap-01 1절 순서와 NFR-result-expectation-gap-04 를 어긴다(창작자 문맥에서 남은 판이 둘이면 덩어리가 여섯). 이것은 승인된 fortune-calendar 화면 명세(UX-fortune-calendar-05·09)의 자리를 바꾸는 일이라 N절 상류 확인 요청으로 올린다. 답이 오기 전까지 S4 는 이 규칙대로 짓되 fortune-calendar 쪽 Key 와 동작은 바꾸지 않는다.
 > - 결과 본문 밖. 기존 머리 요소는 머리줄 한 줄(제목·공유 같은 조작)로 줄이고 본문 문단을 두지 않는다. 결과 지우기 같은 페이지 끝 요소는 `section_list` 뒤, `result_body` 밖에 조작만 둔다(UXDR-0015 2절, UX-result-expectation-gap-01 N절). TASK-0a 가 지금 머리 요소와 페이지 끝 요소 목록을 N절에 적는다.
-> - 불러오는 중(REQ-result-expectation-gap-016, AC-result-expectation-gap-020). `apps/web/app/[locale]/result/[id]/loading.tsx` 는 `ResultLoadingIndicator` 만 그린다. 진행 표시와 `ResultLayoutMessages.loading` 이 `role="status"` 이고 그 아래 회색 자리표시(운세 요약 칸·유료 안내 칸·구획 줄 셋)뿐이다. 결과 데이터를 받지 않아 유형 이름·그림과 성격 설명을 담을 길이 없다. `loading.tsx` 는 params 를 받지 못하므로 로캘은 클라이언트 `useParams()` 로 읽는다. 지금 `loading.tsx` 가 유형 이름이나 그림을 담으면 이 표시로 바꾼다.
+> - 불러오는 중(REQ-result-expectation-gap-016, AC-result-expectation-gap-020). `apps/web/app/[locale]/result/[id]/loading.tsx` 는 `ResultLoadingIndicator` 만 그린다. 진행 표시와 `ResultLayoutMessages.loading` 이 `role="status"` 이고 그 아래 회색 자리표시(줄을 그리지 않은 운세 요약 칸 하나·유료 안내 칸·구획 줄 셋)뿐이다. 응답 전에는 요약 줄 수를 모르므로 줄 수를 흉내 내지 않는다(UX-result-expectation-gap-01 loading). 결과 데이터를 받지 않아 유형 이름·그림과 성격 설명을 담을 길이 없다. `loading.tsx` 는 params 를 받지 못하므로 로캘은 클라이언트 `useParams()` 로 읽는다. 지금 `loading.tsx` 가 유형 이름이나 그림을 담으면 이 표시로 바꾼다.
 > - 저장된 반응 읽기 실패. 창작자 문맥에서 ADR-0017 `listReactions` 가 throw 하면 페이지는 저장된 반응을 빈 값으로 두고 반응 항목 묶음을 고르지 않은 모양으로 그리며 서버 로그를 남긴다. 결과 페이지 전체를 오류로 만들지 않는다. 그 상태에서 누른 선택지는 저장 요청이 되어 서버 기록을 덮어쓴다(마지막 선택 하나라는 정의와 맞다).
 > - 창작자가 아닐 때의 응답(REQ-result-expectation-gap-024, AC-result-expectation-gap-033). 페이지는 `CreatorCheck` 가 거짓이면 반응 저장소를 부르지 않고 `ReactionList` 를 렌더 트리에 넣지 않는다. 그래서 HTML 과 RSC 페이로드 어디에도 반응 항목·선택지·저장 값이 없다. 숨김 처리로 담지 않는다. 페이지는 요청 쿠키를 읽어 동적 렌더가 되며 공유 캐시에 실리지 않는다(3절 리스크).
 > - UX Key. `data-ux-key` 에 `ux.result_expectation_gap.<NN>.<element>` 를 단다(ADR-0001 의 Key 속성과 같다). 문자열은 `resultUxKey(screen, element)` 한 곳에서 만든다.
-> - 문구. 새 화면 문구(운세 요약 제목, 성격 설명 제목, 불러오는 중)는 기존 문구 파일 자리(`apps/web/i18n/<locale>/`, ADR-0014 2절)에 키 `resultLayout.*` 로 두고 서버 페이지가 `getResultLayoutMessages(locale)` 로 골라 prop 으로 넘긴다. 값은 UX-result-expectation-gap-01·02 3절 표다. ko·en 둘 다 값이 있고 한쪽 값으로 대신 채우지 않는다(ADR-0014).
-> - 접힘 밖 덩어리 세기(NFR-result-expectation-gap-04, AC-result-expectation-gap-026). 덩어리는 `result_body` 의 직계 자식 가운데 `section_list` 를 뺀 것이다. 창작자 넷, 아닌 곳 셋이다. 테스트가 세는 기준을 상수 `RESULT_BODY_CHUNK_ELEMENTS` 로 둔다.
+> - 문구. 새 화면 문구(운세 요약 제목, 출생 시각 없음 안내, 성격 설명 제목, 불러오는 중)는 기존 문구 파일 자리(`apps/web/i18n/<locale>/`, ADR-0014 2절)에 키 `resultLayout.*` 로 두고 서버 페이지가 `getResultLayoutMessages(locale)` 로 골라 prop 으로 넘긴다. 값은 UX-result-expectation-gap-01·02 3절 표다. ko·en 둘 다 값이 있고 한쪽 값으로 대신 채우지 않는다(ADR-0014).
+> - 접힘 밖 덩어리 세기(NFR-result-expectation-gap-04, AC-result-expectation-gap-026). 덩어리는 `result_body` 의 직계 자식 가운데 `section_list` 를 뺀 것이다. 창작자 넷, 아닌 곳 셋이다. 테스트가 세는 기준을 상수 `RESULT_BODY_CHUNK_ELEMENTS` 로 둔다. 비어 있는 `paid_slot`(`data-empty="true"`)도 직계 자식이라 목록에는 남지만 보이는 글이 없어 세지 않는다(시험은 `data-empty` 가 참인 덩어리를 뺀다).
+> - 기존 인수 시험 맞추기(Q-result-expectation-gap-33 답대로 [log:34]). 이 에픽 task 가 두 가지를 함께 고친다.
+>   - 이 에픽 인수 시험의 도우미와 골든을 지금 main 기준으로 다시 맞춘다. 영어 페이지 문맥은 ADR-0021 의 `enabledLocales()`(환경값 `ENABLED_LOCALES`)를 시험 안에서 `vi.mock` 해 켜고 끝에서 되돌린다. job 환경 값에 기대지 않는다(ADR-0020 7절 전제). 유료 안내 자리 골든은 ADR-0023 이 바꾼 결제 화면(`CheckoutOpenStepBlock`)을 담은 지금 main 의 렌더로 다시 뽑는다. 다시 뽑는 골든은 자리 안 표시가 바꾸기 전과 같다는 AC-result-expectation-gap-007 의 기준이라, 이 에픽이 자리 안을 바꾸기 전 커밋(epic root 가 갈라진 main 커밋)에서 뽑는다.
+>   - 이 에픽의 구조 변경(본문 순서, 접힘, 빈 구획 빼기)으로 깨지는 fortune-calendar·seo-geo-aeo 의 인수 시험 가운데 결과 페이지 안 위치나 접힘 밖 노출을 단언하는 줄만 새 배치에 맞춘다. 그 시험이 보는 AC 의 뜻(무엇이 페이지에 있는가, 무엇이 응답에 없는가)은 바꾸지 않는다. 고친 시험 파일과 바꾼 단언은 TASK-0a 가 N절에 목록으로 적고, 고치면 그 AC 의 뜻이 바뀌는 단언이 있으면 고치지 않고 그 에픽의 CR 거리로 상류 확인 요청에 올린다. TC-ID 앞머리와 시험 이름은 그 에픽 것을 그대로 둔다.
+
+1절 제약 가운데 이 판에서 더해진 것(원문 요약): 영어 화면은 유료 결제를 열지 않는다. `isPaidSaleOpen(locale)`(`locale === 'ko'`)이 거짓이면 유료 안내와 결제 화면 자리를 렌더하지 않는다(ADR-0021 2절). 켜진 언어는 환경값 `ENABLED_LOCALES` 를 읽는 `enabledLocales()` 하나가 정한다(ADR-0021). 운세 요약은 올해 운세 글을 문장 단위로 나눠 앞에서부터 최대 3줄이고 문장이 3개보다 적으면 있는 만큼만 보인다(REQ-result-expectation-gap-002, Q-result-expectation-gap-30 답 [log:31]). 출생 시각을 넣지 않은 결과는 운세 요약 덩어리 안, 요약 목록 밖에 정확도 안내 한 줄을 둔다(Q-result-expectation-gap-32 답 [log:33]).
 
 3절 리스크 표 가운데 S4 가 지킬 줄(원문): 결과 페이지가 공유 캐시에 실리지 않음(요청 쿠키를 읽어 동적 렌더, S4b 리뷰), 접힌 본문 안 대화형 요소는 `display` 대신 `hidden` 속성으로 숨김.
 
@@ -82,8 +93,8 @@ apps/web/server/result-view/result-reading-source.ts   // import 'server-only'. 
     resultId: string
     locale: AppLocale
     typeBlock: { name: string; imageSrc: string; imageAlt: string }
-    yearFortune: readonly ReadingSentence[]   // 그 결과에 고른 올해 운세 문장(문서 순서)
-    monthFortune: readonly ReadingSentence[]   // 그 결과에 고른 이달 운세 문장(문서 순서)
+    yearFortune: readonly ReadingSentence[]   // 그 결과에 고른 올해 운세 글(고른 항목이 여럿이면 문서 순서). 한 항목의 text 가 여러 문장일 수 있다. 이달 운세 칸은 없다(Q-result-expectation-gap-30)
+    birthTimeKnown: boolean   // 결과를 만들 때 출생 시각을 넣었는가. 거짓이면 birth_time_notice 를 그린다
     personality: { features: readonly ReadingSentence[]; others: readonly ReadingSentence[] }   // 특징 문장 목록과 그 밖의 성격 설명 문장(각각 문서 순서)
     sections: readonly (ReadingSection | ReadingCustomSection)[]   // 성격 설명을 뺀 나머지 구획. 지금 결과 화면 순서
   }
@@ -96,7 +107,10 @@ apps/web/server/result-view/result-reading.ts   // 모듈 대체 대상이 아�
 
 apps/web/server/result-view/fortune-summary.ts
   export const FORTUNE_SUMMARY_LINES = 3
-  export function pickFortuneSummary(year: readonly ReadingSentence[], month: readonly ReadingSentence[]): { lines: readonly ReadingSentence[]; short: boolean }   // 올해·이달을 번갈아 모아 앞 3개. 합이 3 미만이면 있는 것 전부와 short true
+  export const FORTUNE_SENTENCE_END: readonly ['.', '?', '!', '。', '？', '！']   // 문장 끝 부호. 줄임표 … 는 들지 않는다
+  export const FORTUNE_SENTENCE_CLOSERS: readonly ['"', "'", '”', '’', ')', '」', '』']   // 끝 부호 바로 뒤에 붙어 같은 문장에 드는 닫는 부호
+  export function splitFortuneSentences(text: string): string[]   // 끝 부호 1개 이상 + 닫는 부호 0개 이상 뒤가 공백·줄바꿈·글 끝이면 끊는다. 줄바꿈은 늘 경계. 앞뒤 공백을 걷고 빈 조각은 버린다. 글자를 바꾸지 않는다
+  export function pickFortuneSummary(year: readonly ReadingSentence[]): { lines: readonly string[]; sentenceCount: number }   // 항목마다 splitFortuneSentences 를 이어 붙인 목록의 앞 min(3, 길이)개. sentenceCount 는 나눈 문장 전체 수
 
 apps/web/server/result-view/reaction-items.ts
   export const REACTION_ITEMS_MIN = 3
@@ -120,17 +134,19 @@ apps/web/server/result-view/assemble.ts
     | { id: string; title: string; kind: 'sentences'; sentences: readonly string[] }
     | { id: string; title: string; kind: 'custom' }
   export interface ResultBodyModel {
-    fortuneSummary: { title: string; lines: readonly string[] }
+    fortuneSummary: { title: string; lines: readonly string[]; birthTimeNotice: string | null }   // lines 는 0~3개(0 은 N절 CR 대상). birthTimeNotice 는 birthTimeKnown 이 거짓일 때만 문구, 아니면 null
+    paidSaleOpen: boolean   // isPaidSaleOpen(locale)(ADR-0021). 거짓이면 paid_slot 은 data-empty 빈 요소
     typeBlock: ResultReading['typeBlock']
     reactions: { items: readonly ReactionItem[]; saved: Readonly<Record<string, ReactionValue>> } | null   // 창작자가 아니거나 항목이 3개 미만이면 null
     sections: readonly FoldedSectionModel[]   // 첫째는 PERSONALITY_SECTION_ID. 본문이 빈 구획은 없다
   }
-  export function assembleResultBody(input: { reading: ResultReading; isCreator: boolean; saved: Readonly<Record<string, ReactionValue>>; messages: ResultLayoutMessages }): ResultBodyModel
+  export function assembleResultBody(input: { reading: ResultReading; isCreator: boolean; saved: Readonly<Record<string, ReactionValue>>; messages: ResultLayoutMessages; paidSaleOpen: boolean }): ResultBodyModel
+    // 문장이 0개인 구획은 sections 에 넣지 않는다(Q-result-expectation-gap-31)
     // isCreator 가 false 면 saved 를 읽지 않고 reactions 는 null, 성격 설명 본문은 features 전체 + others. true 면 반응 항목이 된 features 앞 n 개를 뺀다. saved 는 지금 항목 키에 있는 값만 남긴다
 
 apps/web/components/result-layout/ux-key.ts
   export type ResultScreen = '01' | '02' | '03'
-  export type ResultElement01 = 'result_body' | 'fortune_summary' | 'fortune_summary_title' | 'fortune_summary_line' | 'paid_slot' | 'paid_checkout_entry' | 'type_block' | 'type_image' | 'type_name' | 'loading_indicator'
+  export type ResultElement01 = 'result_body' | 'fortune_summary' | 'fortune_summary_title' | 'fortune_summary_line' | 'birth_time_notice' | 'paid_slot' | 'paid_checkout_entry' | 'type_block' | 'type_image' | 'type_name' | 'loading_indicator'
   export type ResultElement02 = 'section_list' | 'section_toggle' | 'section_body' | 'section_sentence'
   export type ResultElement03 = 'reaction_list' | 'reaction_heading' | 'reaction_item' | 'reaction_text' | 'reaction_yes' | 'reaction_no' | 'reaction_saved' | 'reaction_clear_hint' | 'reaction_progress' | 'reaction_error'
   export function resultUxKey(screen: '01', element: ResultElement01): string
@@ -139,15 +155,15 @@ apps/web/components/result-layout/ux-key.ts
   export const RESULT_BODY_CHUNK_ELEMENTS: readonly ['ux.result_expectation_gap.01.fortune_summary', 'ux.result_expectation_gap.01.paid_slot', 'ux.result_expectation_gap.01.type_block', 'ux.result_expectation_gap.03.reaction_list']   // result_body 직계 자식 가운데 덩어리로 세는 것. 직계 자식은 이 넷과 section_list 뿐이다
 
 apps/web/components/result-layout/messages.ts
-  export interface ResultLayoutMessages { fortuneSummaryTitle: string; personalityTitle: string; loading: string }
-  export const RESULT_LAYOUT_MESSAGES_KO: ResultLayoutMessages   // '올해와 이달의 운세', '성격 설명', '결과를 불러오고 있어요' (UX-result-expectation-gap-01·02 3절)
-  export const RESULT_LAYOUT_MESSAGES_EN: ResultLayoutMessages   // 'Your year and month ahead', 'Personality', 'Loading your result'
+  export interface ResultLayoutMessages { fortuneSummaryTitle: string; birthTimeNotice: string; personalityTitle: string; loading: string }
+  export const RESULT_LAYOUT_MESSAGES_KO: ResultLayoutMessages   // '올해의 운세', '출생 시각을 넣지 않아 시간에 따라 달라지는 풀이는 빼고 봤어요.', '성격 설명', '결과를 불러오고 있어요' (UX-result-expectation-gap-01·02 3절)
+  export const RESULT_LAYOUT_MESSAGES_EN: ResultLayoutMessages   // 'Your year ahead', 'You left out your birth time, so readings that depend on the hour are not included.', 'Personality', 'Loading your result'
   export function getResultLayoutMessages(locale: AppLocale): ResultLayoutMessages   // apps/web/i18n/<locale>/ 의 resultLayout.* 를 읽는다
 
 apps/web/components/result-layout/ResultBody.tsx   // 서버 컴포넌트
   export interface ResultBodyProps { model: ResultBodyModel; resultId: string; locale: AppLocale; paidSlot: JSX.Element; customSectionBodies: Readonly<Record<string, JSX.Element>>; reactionMessages: ReactionMessages }
   export function ResultBody(props: ResultBodyProps): JSX.Element
-    // Key: result_body(컨테이너) > fortune_summary(section) > fortune_summary_title(h2), ul > fortune_summary_line(li, 3개) | paid_slot(section, 안은 props.paidSlot 그대로) | type_block > type_image(img), type_name | (model.reactions 가 있을 때만) ReactionList | FoldedSectionList
+    // Key: result_body(컨테이너) > fortune_summary(section) > fortune_summary_title(h2), ul > fortune_summary_line(li, 1~3개), (출생 시각 없음이면) birth_time_notice(p, ul 밖) | paid_slot(section, 안은 props.paidSlot 그대로. model.paidSaleOpen 이 거짓이면 빈 요소 data-empty="true") | type_block > type_image(img), type_name | (model.reactions 가 있을 때만) ReactionList | FoldedSectionList
 
 apps/web/components/result-layout/FoldedSectionList.tsx   // 'use client'
   export interface FoldedSectionProps { id: string; title: string; body: React.ReactNode }   // body 는 서버가 만든 노드. 문장 구획이면 문장마다 data-ux-key=section_sentence
@@ -166,6 +182,7 @@ apps/web/app/[locale]/result/[id]/page.tsx
   // reading = getResultReadingSource().reading(id, locale) (null 이면 지금의 없는 결과 동작)
   // isCreator = getCreatorCheck().isCreator(id, await readRequestCookieHeader())
   // saved = isCreator ? ADR-0017 getReactionStore().listReactions(id) : {}   // 거짓이면 부르지 않는다. throw 하면 {} 와 서버 로그
+  // paidSaleOpen = isPaidSaleOpen(locale)(ADR-0021). 거짓이면 paidSlot 을 만들지 않는다
   // <ResultBody model={assembleResultBody(...)} paidSlot={기존 리포트 자리(ADR-0001)} … />
 
 apps/web/app/[locale]/result/[id]/loading.tsx
@@ -176,16 +193,20 @@ apps/web/components/result-layout/result-page-element.ts   // page.tsx 는 Next.
     // Page({ params: Promise.resolve({ locale, id: resultId }) }) 를 await 한 페이지 전체를 그 페이지가 기대는 i18n 제공자와 함께 감싼 요소. 감싸는 규칙은 ADR-0003 6절 refundPolicyPageElement 와 같다. 창작자 문맥은 request-cookie 모듈 대체로 준다
 
 apps/web/i18n/<locale>/   // 기존 문구 파일 자리(ADR-0014 N절). 파일 이름은 TASK-0a 가 결과 페이지 문구 파일에 맞춘다
-  resultLayout.fortuneSummaryTitle, resultLayout.personalityTitle, resultLayout.loading   // ko·en 값은 RESULT_LAYOUT_MESSAGES_KO·_EN
+  resultLayout.fortuneSummaryTitle, resultLayout.birthTimeNotice, resultLayout.personalityTitle, resultLayout.loading   // ko·en 값은 RESULT_LAYOUT_MESSAGES_KO·_EN
 ```
 
 N절이 S4a TASK-0a 에 맡긴 것(원문):
 
-> S4a TASK-0a 가 확인해 이 절에 적을 것: 기존 결과 계산·문장 고르기 함수와 그 출력에서 `ResultReading` 칸(특히 문장마다 출처 자리 `system`·`verdict`·`slot`)이 나오는 곳, 올해·이달 문장 목록 길이의 최소값, 32개 유형의 특징 문장 수 최소값, `system`·`verdict` 값과 `ITEM_KEY_PATTERN` 대응표, 소유 쿠키를 주는 곳 전부와 검증 함수, 지금 구획 순서·제목과 빈 구획을 그리는지, 지금 머리 요소와 페이지 끝 요소, 지금 `loading.tsx` 꼴. 출처 자리가 기존 출력에 없으면 어댑터가 문장 고르기 안의 자리 정보를 꺼내 붙이고 고르는 규칙 자체는 바꾸지 않는다. 그럴 수 없으면 이 ADR 을 먼저 고친다.
+> S4a TASK-0a 가 확인해 이 절에 적을 것: 기존 결과 계산·문장 고르기 함수와 그 출력에서 `ResultReading` 칸(특히 문장마다 출처 자리 `system`·`verdict`·`slot`)이 나오는 곳, 올해 운세 글 값 전부의 `splitFortuneSentences` 문장 수(최소값, 1·2문장 값 수, 0 이 있는지), 출생 시각 입력 여부를 결과에서 읽는 칸과 지금 정확도 안내 문구·자리, 32개 유형의 특징 문장 수 최소값, `system`·`verdict` 값과 `ITEM_KEY_PATTERN` 대응표, 소유 쿠키를 주는 곳 전부와 검증 함수, 지금 구획 순서·제목과 빈 구획을 그리는지, 지금 머리 요소와 페이지 끝 요소, 지금 `loading.tsx` 꼴. 출처 자리가 기존 출력에 없으면 어댑터가 문장 고르기 안의 자리 정보를 꺼내 붙이고 고르는 규칙 자체는 바꾸지 않는다. 그럴 수 없으면 이 ADR 을 먼저 고친다.
 >
 > Source ADR-0005(구획 순서)·ADR-0003(교차 비교는 접힘 안)은 … TASK-0a 가 두 Source ADR 을 읽어 어긋나는 문장을 N절에 적고, Source ADR 에 이 ADR 을 가리키는 줄을 더하는 일을 S4a task 로 둔다.
 
-상류 확인 요청(원문 요약): fortune-calendar 자리 — 선택지 (a) 접힌 구획 안 / (b) 그룹 자리만 접힘 밖 + NFR-04 CR / (c) 한쪽 배포를 미룸. 제안 (a).
+> TASK-0a 가 Q-result-expectation-gap-33 몫으로 함께 적을 것: 이 에픽 구조 변경으로 깨지는 fortune-calendar·seo-geo-aeo 인수 시험 파일과 단언 목록(바꾼 단언, 그 TC 가 보는 AC, 뜻이 그대로인 근거), 다시 뽑은 유료 안내 자리 골든의 뽑은 커밋.
+
+TASK-0a 는 done 이라 2026-11-02 재계획(Q-30~33 뒤)에서 위 확인 가운데 새 것을 맡을 task 를 나눴다: 올해 운세 글 문장 수·출생 시각 칸·정확도 안내 문구는 TASK-14, 다시 뽑은 골든 커밋은 TASK-15, 깨지는 다른 에픽 인수 시험 목록은 TASK-16 이 PR 본문에 적는다.
+
+상류 확인 요청(원문 요약): (1) 영어 화면의 유료 안내 자리 — (a) 빈 `paid_slot` 으로 둔다(이 ADR) / (b) `en` 에서 `paid_slot` 을 빼고 AC-001·026 을 로캘별로 고치는 CR / (c) (a) 와 같되 화면 명세 1절 표에 `en` 줄을 더함. 제안 (a). (2) fortune-calendar 자리 — 선택지 (a) 접힌 구획 안 / (b) 그룹 자리만 접힘 밖 + NFR-04 CR / (c) 한쪽 배포를 미룸. 제안 (a).
 
 ### 2.2 ADR-0017 반응 저장소와 API
 
@@ -355,7 +376,8 @@ N절 원문 요약: 결과 표 이름과 만든 시각 칸, 결과 표에 개인
 
 > **결정**: 다시 쓰기는 한국어 결과 문장 사전의 값(글)만 바꾸고 키·목록 길이·순서와 고르는 코드는 건드리지 않으며, 다시 쓰기 task 보다 먼저 머지되는 task 가 바꾸기 전 커밋에서 픽스처 입력마다 판정·구획별 출처 자리·한국어 밖 문장 글을 뽑은 골든 파일을 커밋하고, 시험이 지금 판의 같은 값과 골든을 견주며, 한국어 사전 전체를 `docs/conventions.md` 7번 섹션을 옮긴 규칙 표로 검사한다.
 >
-> - 다시 쓰는 곳. 무료 개인 결과 문장 사전의 한국어 값(구획 문장, 성격 설명 특징 문장과 나머지, 올해·이달 운세 문장)이다. 사전의 키, 한 판정에 딸린 문장 목록의 길이와 순서, 문장을 고르는 함수는 바꾸지 않는다. 그래서 출처 자리(`slot`)와 ADR-0016 의 항목 키가 다시 쓰기 뒤에도 같다. 궁합 결과·유료 리포트 본문 사전은 다시 쓰지 않는다(PRD 5절).
+> - 다시 쓰는 곳. 무료 개인 결과 문장 사전의 한국어 값(구획 문장, 성격 설명 특징 문장과 나머지, 올해 운세 글)이다. 이달 운세 문장은 코드에 없다(Q-result-expectation-gap-30 질문 전제).
+> - 올해 운세 글과 운세 요약. 운세 요약은 고른 올해 운세 글을 ADR-0016 `splitFortuneSentences` 로 나눈 앞쪽 1~3문장이다(REQ-result-expectation-gap-002, Q-result-expectation-gap-30 답). 그래서 올해 운세 글을 다시 쓰면 그 글의 문장 수만큼 요약 줄 수가 바뀔 수 있다. 이것은 고른 자리(출처 자리)를 바꾸지 않아 REQ-result-expectation-gap-017 과 맞는다. 다시 쓴 올해 운세 글은 값마다 `splitFortuneSentences` 로 1문장 이상이어야 하고, 첫 화면 요약이 되므로 앞쪽 세 문장이 그 해 운세의 요지를 담게 쓴다. 문장 끝은 ADR-0016 의 끝 부호(`.` `?` `!`)로 맺고 줄임표 `…` 로 문장을 끝내지 않는다(줄임표는 경계가 아니라 두 문장이 한 줄로 붙는다). 단위 시험 `listYearFortuneTexts('ko')` 의 값마다 문장 수가 1 이상인지 본다(문체 단위 시험과 같은 자리, ADR-0020 7절 전제의 머지 순서를 따른다). 사전의 키, 한 판정에 딸린 문장 목록의 길이와 순서, 문장을 고르는 함수는 바꾸지 않는다. 그래서 출처 자리(`slot`)와 ADR-0016 의 항목 키가 다시 쓰기 뒤에도 같다. 궁합 결과·유료 리포트 본문 사전은 다시 쓰지 않는다(PRD 5절).
 > - 골든 뽑기(`dumpSelection`). 입력 하나·로캘 하나·기준 시각 하나에 대해 `SelectionSnapshot` 을 낸다: 32개 유형 값, 성향 점수, 교차 판정 값, 구획마다 고른 문장의 출처 자리 목록(순서대로), 구획마다 고른 문장 글 목록. 기존 결과 계산·문장 고르기를 부르기만 하고 계산을 다시 하지 않는다(ADR-0016 `buildResultReading` 과 같은 어댑터 위에 판정 값 셋을 더해 낸다).
 > - 골든 파일. `apps/web/server/results/__fixtures__/selection-base.json` 에 `{ baseCommit, referenceTime, snapshots: { [inputId]: { [locale]: SelectionSnapshot } } }` 로 둔다. `baseCommit` 은 이 에픽의 epic root 가 갈라진 main 커밋이다. 기준 시각은 고정값 `SELECTION_REFERENCE_TIME`(2026-09-06T12:00:00+09:00, 기존 결과 시험의 고정 날짜와 같은 날) 이다. 픽스처 입력 `SELECTION_FIXTURE_INPUTS` 는 32개 유형이 모두 한 번 이상 나오고 자시 경계·윤년 2월 29일·양력 연말을 포함하는 생년월일 목록이며 S4a TASK-0a 가 기존 결과 시험의 입력에서 고르고 모자라는 유형을 채운다.
 > - 골든 만드는 순서. 골든 task 는 `dumpSelection` 과 뽑기 스크립트를 더하고 `baseCommit` 위에서 스크립트를 돌려 파일을 만든 뒤 같은 PR 에서 "지금 판 = 골든" 시험이 green 인 채로 머지된다. 이 PR 은 사전 글을 바꾸지 않는다. 다시 쓰기 task 는 이 PR 뒤에 머지된다(S4a deps). 레이아웃 task(ADR-0016)는 고르기를 바꾸지 않으므로 순서와 상관없다.
@@ -392,7 +414,10 @@ apps/web/server/results/style-rules.ts
 
 apps/web/server/results/korean-sentences.ts
   export function listKoreanResultSentences(): readonly { key: string; text: string }[]   // 무료 개인 결과 한국어 사전의 모든 값. 궁합·유료 리포트 사전은 들지 않는다
+  export function listYearFortuneTexts(locale: AppLocale): readonly { key: string; text: string }[]   // 문장 고르는 규칙이 올해 운세 글로 고를 수 있는 사전 값 전부. ADR-0016 TASK-0a 의 문장 수 셈과 1문장 이상 단위 시험이 쓴다
 ```
+
+N절(2026-11-02 Q-30~33 뒤 판) 원문 요약: Q-33 의 골든 다시 맞추기는 결과 페이지 시험 도우미와 유료 안내 자리 골든이 대상이고(ADR-0016) 이 ADR 의 `selection-base.json` 은 대상이 아니다. 골든은 그대로 epic root 가 갈라진 main 커밋에서 뽑는다.
 
 N절 원문 요약: 결과 문장 사전의 파일 자리와 꼴, 기존 생년월일 입력 타입, 성향 점수와 교차 판정의 이름, 기존 결과 시험의 고정 날짜(2026-09-06 가정), `docs/conventions.md` 7번 섹션의 규칙 목록 꼴을 TASK-0a 가 확인한다. 고정 날짜가 다르면 `SELECTION_REFERENCE_TIME` 을 그 날로 맞춘다.
 
@@ -418,7 +443,7 @@ N절 원문 요약: 결과 문장 사전의 파일 자리와 꼴, 기존 생년�
 > - 개정일·판: 개인정보처리방침에 개정일(시행일) 표시가 있으면 이 배포의 D 의 KST 날짜로 바꾸고 바꾸기 전 지금 판 글을 기존 「이전 판」 접힘의 방식대로 지난 판에 더한다. 이 배포에서 바뀌는 문서는 개인정보처리방침 하나라 이용약관·환불 정책의 판은 그대로다. 앱 안에 따로 띄우는 개정 공지 화면은 두지 않는다.
 > - 배포 체크리스트: Source `.planning/epics/result-expectation-gap/deploy-checklist.md`. 항목마다 상태(확인됨·해당 없음·미확인), 확인 시각(오프셋이 붙은 ISO 8601), 근거 칸을 둔다. 항목은 6절에 적었다.
 > - 롤백: 이관은 되돌리지 않는다(표는 지우지 않는다). 3 뒤에는 롤백하지 않고 앞으로 고친다.
-> - 실패 관측: `/api/result-reactions` 의 500(`store_failed`)·403·400(`unknown_item`) 수, 결과 페이지의 운세 요약 `short`·반응 항목 3개 미만 로그 수(ADR-0016)를 기존 서버 로그로 본다.
+> - 실패 관측: `/api/result-reactions` 의 500(`store_failed`)·403·400(`unknown_item`) 수, 결과 페이지의 운세 요약 0문장·반응 항목 3개 미만 로그 수(ADR-0016)를 기존 서버 로그로 본다(2026-11-02 Q-30 뒤 판: 1~2줄은 정상이라 로그가 아니다).
 
 배포 순서 원문 요약: 1 이관 운영 적용(적용 시각·행 수 0) → 2 배포 전 확인 넷(영어 개인정보처리방침 운영 열림: global-launch 체크리스트 「영어판을 연 시각」 과 운영 `/en/legal/<PRIVACY_SLUG>` 200·`GLOBAL.en` 본문을 본 시각, 열리지 않았으면 3 을 내지 않고 기다림 / 처리방침 문구·자리·개정일 운영자 확인 / 테스트 결제 금액 분포 / 빌드 커밋 필수 CI green 과 골든 `baseCommit`) → 3 한 배포, 끝난 시각 = D → 4 배포 뒤 확인(D 뒤 1시간 안: `Cache-Control` 이 `private`·`no-store`, ko·en 처리방침 항목, 결과 없는 반응 행 0). 측정: P(payment-launch TASK-6 체크리스트 줄 또는 첫 비테스트 결제 `paid_at`), 전환 대조(D + (D − P) 뒤 같은 날 두 기간 `conversion-rate`), 다시 묻기 기록, 반응 집계(필요할 때).
 
@@ -451,7 +476,7 @@ apps/web/app/[locale]/legal/[slug]/page.tsx
 apps/web/components/reactions/privacy-page-element.ts   // page.tsx 는 Next.js 가 정한 export 만 둘 수 있어 시험 진입점을 이 파일에 둔다
   export function privacyPageElement(locale: AppLocale): Promise<JSX.Element>
     // Page({ params: Promise.resolve({ locale, slug: PRIVACY_SLUG }) }) 를 await 한 페이지 전체를 i18n 제공자와 함께 감싼 요소. 감싸는 규칙은 ADR-0003 6절 refundPolicyPageElement 와 같다. ko 판 고르기가 나라에 기대면 그 나라 값은 기존 판 고르기 시험이 주는 방식을 따른다
-    // locale 'en' 은 global-launch 의 GLOBAL.en 판 코드가 epic root 에 든 뒤에만 쓸 수 있다(2절 작업 대기). en 이 켜진 문맥은 그 에픽 시험이 스위치를 주는 방식(ADR-0015 7절의 isGlobalLaunchEnabled vi.mock)을 따르고 CI job 환경 값에 기대지 않는다
+    // locale 'en' 은 global-launch 의 GLOBAL.en 판 코드가 epic root 에 든 뒤에만 쓸 수 있다(2절 작업 대기). en 이 켜진 문맥은 지금 main 의 영어 켜기 방식(ADR-0021 의 enabledLocales() 를 vi.mock, 스위치가 더 있으면 ADR-0015 7절의 isGlobalLaunchEnabled vi.mock 도)을 따르고 CI job 환경 값에 기대지 않는다(Q-result-expectation-gap-33)
 
 .planning/epics/result-expectation-gap/deploy-checklist.md   // Source 저장소. 경로는 가정(2절 배포 체크리스트)
   항목: 이관 운영 적용 | 영어 개인정보처리방침 열림 | 처리방침 반응 기록 항목 운영자 확인 | 테스트 결제 금액 분포 | 배포 빌드 확인 | 화면 변경 운영 배포(D) | 배포 뒤 확인 | 실결제를 연 시각(P) | 전환 대조 측정 | 다시 묻기 기록
@@ -486,7 +511,7 @@ S4a 계획 세션이 작업 트리 `epic/result-expectation-gap`(HEAD `f5662a4`,
 |---|---|---|
 | 결과 페이지 | `apps/web/app/[locale]/result/[id]/page.tsx` 의 기본 export 이름은 `ResultPage`. `computeAll`(`@crossfate/engines`)·`crossRead`(`@crossfate/axes`)·`buildProfile`·`thisYearLine`·`lifeChapters`·`luckChapters`·`luckyItems`·`systemSummaries`·`buildLuckReport`(`@crossfate/narrate`)를 부른다. 문구는 `pageContext(params)` 의 `ui`(`apps/web/i18n/<locale>/ui.json`) | 6절 `Page` 인자 꼴과 같다. 문구 파일 이름은 `ui.json` |
 | 지금 본문 순서 | 머리(`CROSSFATE` 글·`h1 t.title`) → `ProfileHero` → (시각 없음 안내 `p`) → `StatBoard` → `SeenVsReal` → 영역 구획 A·C·D·B(`DomainSectionView`) → `LifeFlow` → `LuckFlow` → 올해 칸(`t.thisYear` + `thisYearLine`) → 시기 구획 E → 조심할 것(`cautions`) → `LuckyPanel` → `ReportArea`·`PurchaseReceipt`(열기 전·연 뒤) 또는 `Paywall`/`LuckReportView`(unchanged) → `GenderPick`(성별 없음, 소유자) → 계산 근거 `details`(`howSummary`, `BirthPlaceRow`, `systemSummaries`) → `ShareBar` → 궁합 초대 링크(`matchCta`) → `DeleteReading`(소유자) | 머리·페이지 끝 요소 목록의 출발점. 교차 비교 `details` 는 계산 근거 접힘으로 보인다. TASK-0a 가 Source ADR-0003·0005 와 맞춘다 |
-| 올해·이달 운세 문장 | `thisYearLine(readings, locale)` 이 문자열 하나를 낸다(ko 틀 `"{year}년에는 {headline} {body}"`, `packages/narrate/src/locales/ko/fortune.json` 101행). `packages/` 에서 `이달`·`이번 달`·`thisMonth`·`monthLine` 검색 결과 0건 | ADR-0016 이 가정한 올해 목록·이달 목록과 다르다. 이달 운세 문장이 없으면 운세 요약이 3줄이 될 수 없다(INDEX N절 상류 확인 요청 1) |
+| 올해·이달 운세 문장 | `thisYearLine(readings, locale)` 이 문자열 하나를 낸다(ko 틀 `"{year}년에는 {headline} {body}"`, `packages/narrate/src/locales/ko/fortune.json` 101행). `packages/` 에서 `이달`·`이번 달`·`thisMonth`·`monthLine` 검색 결과 0건 | ADR-0016 이 가정한 올해 목록·이달 목록과 다르다. 이달 운세 문장이 없으면 운세 요약이 3줄이 될 수 없다(INDEX N절 상류 확인 요청 1). 2026-11-02 Q-30 답으로 닫혔다: 운세 요약은 이 올해 글을 문장으로 나눈 앞쪽 1~3줄이다(ADR-0016 새 판, TASK-14) |
 | 성격 설명 특징 문장 | `buildProfile(cross, nickname, locale)` 의 출력. `profile.sections`·`profile.cautions`·유형 설명. 특징 문장 목록의 자리는 이 세션이 확정하지 못했다 | TASK-0a 가 32개 유형의 특징 문장 수 최소값을 센다 |
 | 소유 쿠키 | `apps/web/lib/ownership.ts`. 쿠키 이름 `own_<결과 id>`, 값은 결과 id 의 HMAC-SHA256 base64url, `httpOnly`·`secure`·`sameSite: "lax"`. 열쇠는 `OWNER_SECRET`(없으면 개발 모드만 개발 열쇠, 그 밖에는 쿠키를 주지 않고 `isOwner` 가 false). `grantOwnership(id)`·`isOwner(id)`·`revokeOwnership(id)` 는 `next/headers` 의 `cookies()` 를 읽고 서명 함수 `sign` 은 export 되지 않는다 | `CreatorCheck.isCreator(resultId, cookieHeader)` 는 헤더 문자열을 받으므로 서명 검증을 헤더에서도 쓰게 나눠야 한다. SameSite 는 `lax` 라 ADR-0017 리스크 조건(`None`)에 걸리지 않는다 |
 | 결과 지우기 | `Store.deleteReading(id): Promise<boolean>`(`apps/web/lib/db/types.ts` 54행). D1 `d1Store(db)`(`d1.ts` 89행)의 `deleteReading` 이 `db.batch([궁합 지우기, readings 지우기])`(115~125행). 파일 `fileStore()`(`file.ts` 80행, 인자 없음, `DATA_DIR = cwd/.data`)의 `deleteReading`(101행). 호출: `app/actions.ts` 128행(125행 소유자 확인 뒤) | ADR-0017 의 `deleteResult(resultId): Promise<void>` 는 `deleteReading(id): Promise<boolean>` 이다. 이름·반환은 기존 그대로 쓴다 |
@@ -500,8 +525,10 @@ S4a 계획 세션이 작업 트리 `epic/result-expectation-gap`(HEAD `f5662a4`,
 | 불러오는 중 | `apps/web/app/[locale]/result/[id]/loading.tsx` 가 있다(내용은 TASK-0a 가 적는다) | — |
 | CI | `.github/workflows/ci.yml` 에 `cic-0001-local-gates`(CIC-0001 local gates)·`cic-0002-acceptance`(CIC-0002 acceptance). `pull_request` 에 가지 필터가 없다 | ADR-0020 7절과 같다. TASK-0c 를 두지 않는다 |
 | `en` 약관 404 자리와 `GLOBAL.en`(2026-11-02 재계획, 작업 트리 `epic/result-expectation-gap` HEAD `9010ae6`) | 약관 라우트 `apps/web/app/[locale]/legal/[slug]/page.tsx` 57~58행이 `findLegal(locale, slug, country)` 가 없으면 `notFound()` 다. `apps/web/lib/legal.ts` 161~183행의 판 목록에서 `en` 판(`MY.en`·`SG.en`·`PH.en`)이 모두 `status: "draft"` 라 화면에 나가지 않는다. `apps/web` 아래 `GLOBAL.en`·`GLOBAL_LAUNCH`·`isGlobalLaunchEnabled` 검색 결과 0건, `apps/web/i18n/legal/GLOBAL.en.json` 없음 | global-launch 의 `GLOBAL.en` 판 코드가 이 epic root 에 아직 없다. TASK-10·7 은 그 코드가 main 에 머지되고 epic root 가 그것을 담은 뒤에 시작한다(ADR-0020 2절 「작업 대기」). 들어온 커밋 sha 는 TASK-10 PR 본문에 적는다 |
+| 결과 페이지 지금 꼴(2026-11-02 Q-30~33 뒤 재계획, 작업 트리 `epic/result-expectation-gap` HEAD `a12b1c7`) | `page.tsx` 가 fortune-calendar 의 `YearArea`·`PeriodDeepArea`·`PastPeriodList`·`GroupArea`·`KeptDeepPanel`(`@/components/fortune-calendar/*`, `isPhaseReleased`·`getResultYearView`·`getResultGroupArea`·`getKeptDeepPanels`), global-launch 의 `OfferArea`·`getSaleContext`·`resolveSaleOffer`, 유료 판매 가름 `shouldOmitPaidOffer`(`@/server/paid-sale/paid-sale-gate`, 같은 파일에 `isPaidSaleOpen`), 결제 화면 `CheckoutOpenStepBlock`(`@/components/open-step/`)을 이미 부른다. `@/i18n/config` 에 `enabledLocales`·`isGlobalLaunchEnabled` 가 있다. 결과 읽기 어댑터(`result-reading.ts`)는 `yearFortune` 한 항목(`thisYearLine`)과 빈 `monthFortune` 을 내고, 선택 스냅숏(`selection-snapshot.ts`)과 `korean-sentences.ts`·`sentence-sources.ts` 가 `monthFortune` 을 `month_fortune` 구획으로 읽는다. 골든 `selection-base.json` 에 `month_fortune` 구획(빈 목록)이 있다. 결과 문구(`components/result-layout/messages.ts`)는 옛 제목 `올해와 이달의 운세` 다. 이 에픽 인수 시험 밖에서 결과 페이지를 렌더하는 시험이 `integration_test/acceptance/{open-to-unlock,fortune-calendar,seo-geo-aeo,global-launch}/` 에 있다 | fortune-calendar 자리가 epic root 에 있어 ADR-0016 2절 「fortune-calendar 자리」 가 지금 해당한다(INDEX N절 상류 확인 요청 4). `month_fortune` 구획 id 는 골든 비교(TC-024)가 보므로 `monthFortune` 칸을 빼도 스냅숏의 빈 구획은 남겨야 한다(TASK-14). 깨질 수 있는 다른 에픽 시험은 TASK-16 이 고친다 |
 
 ## N. Notes
 
 - 2026-11-02 S4a 재계획: ADR-0020 이 S3 재진입(Q-result-expectation-gap-28 답 「영어 판 열릴 때까지 대기」)으로 바뀌어 2.5 의 결정 원문, 「영어 판을 기다리는 일」, 그리는 곳 끝 문장, 배포 순서 요약, 6절 `privacyPageElement` 주석과 체크리스트 항목(「영어 개인정보처리방침 열림」 더함, 열 항목)을 새 판으로 고쳤다. ADR N절이 TASK-0a 에 맡긴 Q-28 확인 둘(`en` 약관이 404 를 내는 자리, `GLOBAL.en` 판 코드의 main 머지 여부)은 TASK-0a 가 이미 done 이라 이 계획 세션이 3절 마지막 행에 적었다.
+- 2026-11-02 S4a 재계획(Q-result-expectation-gap-30~33 답 뒤): 1절 sha 표, 2.1(ADR-0016 결정·운세 요약·문장 경계·0문장 글·출생 시각 없음 안내·페이지 조립 1·2·접힌 구획의 빈 구획·불러오는 중·문구·덩어리 세기·기존 인수 시험 맞추기, 6절 `ResultReading`·`fortune-summary.ts`·`ResultBodyModel`·`assembleResultBody`·`ResultElement01`·`ResultLayoutMessages`·`ResultBody`·`page.tsx`·i18n 줄, N절 확인 항목과 상류 확인 요청 둘), 2.4(다시 쓰는 곳, 올해 운세 글과 운세 요약, `listYearFortuneTexts`, N절), 2.5(실패 관측, `privacyPageElement` 주석), 3절 올해·이달 행과 결과 페이지 지금 꼴 행을 고쳤다.
 - TASK-0a 가 원격 epic root 에서 다시 확인해 PR 본문 대응표에 적을 것: 2.1~2.5 의 "TASK-0a 가 확인" 항목 전부와 3절 표의 행. 권고와 다른 값이 상류 결정을 바꾸는지(이달 운세 없음, 로캘, 특징 문장 수 3 미만)는 INDEX N절 상류 확인 요청대로 처리한다. S4b 는 Product 에 쓰지 못하므로 ADR N절에 옮겨 적는 일은 PO·사람 몫이다.
