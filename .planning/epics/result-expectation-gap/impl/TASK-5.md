@@ -19,6 +19,8 @@ superseded-by: null
 
 # Impl: TASK-5 결과 페이지를 운세 요약 → 유료 안내 자리 → 유형 이름·그림 → (창작자만) 반응 항목 → 접힌 구획 순서로 조립하고 다른 브라우저 응답에서 반응 묶음을 뺀다
 
+넷째 시도(브랜치 `feat/result-expectation-gap-TASK-5-r5`)는 셋째 시도(PR #318) 코드를 그대로 최신 epic root(16ebefee, TC-003 시험 고침 #319 포함) 위에 다시 커밋했다. 코드는 셋째 시도 head(a8fc736f)와 트리가 같다(`git diff --stat` 빈 출력). 아래 「넷째 시도 검증」 소절이 이 브랜치 head 에서 다시 잰 결과다. 그 밖의 본문은 셋째 판 그대로다.
+
 셋째 판이다(Q-34~38 재계획 뒤). 둘째 시도(브랜치 `feat/result-expectation-gap-TASK-5-r2`, PR #311 draft)의 코드를 출발점으로 삼고 재계획 차이만 얹었다. 둘째 시도는 TASK-17·18 이 epic root 에 들어오기 전 base 에서 잘랐다. git merge·cherry-pick·`checkout --` 가 권한상 막혀 있어 둘째 시도 파일을 Read 해 이 worktree 에 다시 썼다. 둘째 시도 base 와 지금 epic root 사이에 이 task 가 고치는 파일은 바뀌지 않았다(`git diff --stat` 빈 출력으로 확인).
 
 ## 판정 요약
@@ -31,7 +33,7 @@ superseded-by: null
   4. 결제 진입 마크업·`targetId`·`action`·`sale` prop 은 그대로다. `paid_checkout_entry` 는 `<form>` 속성 하나뿐이다.
   5. TASK-18 도우미 `submitPaidCheckoutEntryForTest` 가 `paidSlot` prop 안으로 옮겨 간 `Paywall` 을 찾지 못했다. 재계획 소절대로 찾는 길(`findPaywallProps`)에 `paidSlot` 만 더했다. 반환 칸과 대상 id 규칙은 그대로다.
 - 지금 판정할 것(task V·brief·청사진과 다르게 가거나 근거 없이 정한 것):
-  1. TC-003 이 이 PR 에서도 빨갛다. 시험 249줄이 R_MAIN(`t01`, 성별 없음)의 읽기에 대운 구획 문장이 1개 이상 있기를 미리 요구한다. 결과 읽기(TASK-1)는 성별이 없으면 대운 문장을 비운다(`result-reading.test.ts` 75~81줄이 그 동작을 지킨다). 시험 주석은 「READINGS 24건이 모두 성별이 있다」 고 적었지만 `SELECTION_FIXTURE_INPUTS` 의 `t01`·`t04` 에 성별이 없다. 시험 파일은 QA 소유라 이 PR 에서 고치지 않았다. 사람이 시험 전제(성별 있는 결과로 바꾸기 등)를 정해야 한다.
+  1. (넷째 시도에서 풀림: #319 가 시험 전제를 고쳐 TC-003 이 통과한다. 아래는 셋째 판 기록이다.) TC-003 이 이 PR 에서도 빨갛다. 시험 249줄이 R_MAIN(`t01`, 성별 없음)의 읽기에 대운 구획 문장이 1개 이상 있기를 미리 요구한다. 결과 읽기(TASK-1)는 성별이 없으면 대운 문장을 비운다(`result-reading.test.ts` 75~81줄이 그 동작을 지킨다). 시험 주석은 「READINGS 24건이 모두 성별이 있다」 고 적었지만 `SELECTION_FIXTURE_INPUTS` 의 `t01`·`t04` 에 성별이 없다. 시험 파일은 QA 소유라 이 PR 에서 고치지 않았다. 사람이 시험 전제(성별 있는 결과로 바꾸기 등)를 정해야 한다.
   2. 판매가 닫힌 언어 판에서 결제 확인 전 무료 기간 기록(`legacyBodyOpen` 갈래, `getReportView` 는 `unchanged`)만 있는 결과는 `purchased` 가 거짓이라 자리를 빼고 그 기존 렌더(`LuckReportView`)도 보이지 않는다. 재계획 소절이 `purchased` 를 `getReportView` 결과에서만 얻으라고 정해 그대로 따랐다. 한국어 판은 판매가 열려 있어 해당하지 않는다.
   3. 둘째 판 판정 2·3·4·5·6·8·9(유형 그림 문양 대체 생략, 머리 시각 요소 제거, `free_result` 래퍼 위치, `p`→`div`, fortune-calendar 자리 대응, 시각 없음 안내 자리, ADR frontmatter 포인터)는 그대로 유효하다. 둘째 판 문서 원문은 PR #311 브랜치에 있다.
   4. 자리 이름 대응(PR 본문에 옮긴다): 「올해 영역」=`YearArea` · 「올해 상세 자리」=`PeriodDeepArea` · 「지난해 목록」=`PastPeriodList` · 「그룹 자리」=`GroupArea` · 「남은 판 자리」=`KeptDeepPanel`.
@@ -39,7 +41,6 @@ superseded-by: null
 
 | 미결 사안 | 대기처 | 필요한 조치 |
 |---|---|---|
-| TC-003 249줄 전제(성별 없는 R_MAIN 에 대운 문장 요구) | QA(TASK-17 후속) | 시험 전제를 성별 있는 결과로 바꾸거나 대운 변형을 다른 구획으로 대신 |
 | TC-global-launch-023 무료 결과 범위 단언 | TASK-16(QA) | 범위를 유료 안내 자리 밖으로 좁히기 |
 | 판매가 닫힌 언어 판의 무료 기간 기록 표시(판정 2) | 사람 | 그대로 둘지, `purchased` 에 무료 기간 기록을 더할지 |
 | `kept_deep` 구획 제목 규칙과 유형 그림 문양 대체 생략(둘째 판 미결 그대로) | 상류 확인 요청 4·디자인 | 확인 |
@@ -121,6 +122,15 @@ superseded-by: null
 - 이 브랜치에서 새로 실패: TC-global-launch-023.
 
 화면(`web_shot.py`, 개발 서버 파일 저장소에 만든 합성 결과 두 건 `shot-gender`·`shot-notime`): 375·1280·다크 6장 모두 HTTP 200, 가로 넘침 0, 첫 로드 스크롤 0, 콘솔 오류 0. 테스트 하네스 전용 아이디(`r-reg-*`)는 개발 서버에 없어 404 다. 키보드만 쓰는 확인은 미확인.
+
+### 넷째 시도 검증 (2026-11-03, head e0a266bb)
+
+- 게이트 래퍼: `GATE_VERIFY_RESULT=green checks=5 sha=e0a266bb`. 첫 회차는 global-launch 단위 시험 둘(`offer-area-pages`·`usd-reference-pages`)이 `Unexpected end of JSON input` 으로 빨갰고 코드를 고치지 않은 다음 회차에 통과했다(셋째 판에 적은 파일 저장소 타이밍 실패와 같은 꼴).
+- 이 에픽 인수 시험(`vitest run test/acceptance/result-expectation-gap`): 62건 중 61건 통과. TC-003 은 #319 뒤로 통과한다. 실패는 TC-029(처리방침 반응 기록 항목, 이 task 밖) 하나다.
+- open-to-unlock 인수 시험: 201건 중 199건 통과. 실패 둘은 brief 원문 대조 env 시험(`support-ux-copy`·`support-ux-registry`)으로 셋째 판에서도 base 와 함께 실패했다. 리포트 자리 Key·문구·상태 단언은 모두 통과다.
+- `listReactions`: `apps/web/app` 안 호출은 `page.tsx` 의 `if (isCreator)` 안 한 곳.
+- ui_lint: 이 task 가 고친 파일의 지적은 `page.tsx` 의 `CROSSFATE` 머리글(base 에도 있는 글자, 여러 줄 `p` 를 한 줄 `span` 으로 줄여 린트가 새로 잡음)과 `CheckoutForm.tsx` 의 결제 수단 값 `"CARD"`(오탐) 둘이다.
+- web_shot: `shot-gender`·`shot-notime` 두 결과 × 375·1280·375 다크 6장, 모두 HTTP 200·가로 넘침 0·첫 로드 스크롤 0·콘솔 오류 0. 375 첫 화면에 운세 요약 세 줄과 유료 안내 자리 윗부분이 들어온다. 키보드만 쓰는 확인은 미확인.
 
 ## N. Notes
 
