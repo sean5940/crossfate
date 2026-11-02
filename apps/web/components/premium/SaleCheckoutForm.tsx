@@ -28,6 +28,8 @@ export interface SaleCheckoutFormProps {
   payerName?: string;
   sale: Extract<SaleOffer, { kind: "sell" }>;
   payFlowDeps?: PayFlowDeps;
+  /** 결과 페이지 유료 안내 자리가 결제 진입 `<form>` 에 붙이는 UX Key 다. 없으면 속성을 달지 않는다. */
+  entryUxKey?: string;
 }
 
 /**
@@ -54,6 +56,7 @@ export function SaleCheckoutForm({
   payerName = "",
   sale,
   payFlowDeps,
+  entryUxKey,
 }: SaleCheckoutFormProps) {
   const { locale, t: messages } = useI18n();
   const t = messages.paywall;
@@ -148,7 +151,7 @@ export function SaleCheckoutForm({
   const showCover = !payFlowDeps && (starting || confirming);
 
   return (
-    <form onSubmit={(e) => e.preventDefault()} noValidate>
+    <form onSubmit={(e) => e.preventDefault()} noValidate data-ux-key={entryUxKey}>
       {showCover && <LoadingScreen variant={product.id === "match-deep" ? "match" : "luck"} />}
 
       <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
