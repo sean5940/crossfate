@@ -56,7 +56,8 @@ python3 ~/.ai-config/scripts/task_index_sync.py verify result-expectation-gap   
 | [TASK-14](./TASK-14.md) | 운세 요약을 올해 운세 글 문장 나누기로 바꾸고 결과 읽기·결과 문구·조립 모델의 꼴을 ADR-0016 새 판에 맞추며 올해 운세 글 문장 수와 기존 정확도 안내를 센다 | done | TASK-0m, TASK-1, TASK-3, TASK-8 | 5 |
 | [TASK-15](./TASK-15.md) | 결과 페이지 인수 시험을 Q-30~33 뒤 판 글로 다시 쓰고 영어 문맥·읽기 변형 도우미를 두며 유료 안내 자리 골든을 지금 main 판 `ko` 세 상태로 다시 뽑는다 | done | TASK-0m, TASK-14 | 4 |
 | [TASK-16](./TASK-16.md) | 결과 페이지 새 배치로 깨진 다른 에픽 인수 시험의 위치·접힘 밖 노출 단언만 새 배치에 맞추고 고친 단언 목록을 남긴다 | todo | TASK-5 | 4 |
-| [TASK-17](./TASK-17.md) | 결과 페이지 인수 시험을 Q-34·35 뒤 판 글로 다시 쓴다 — 판매가 닫힌 `en` 은 사지 않은 결과만 유료 안내 자리를 빼고 산 결과는 자리를 두며, 구획 기대 목록을 읽기에서 만들고, 사지 않음 골든을 결과 아이디가 든 렌더로 다시 뽑는다 | blocked | TASK-0m, TASK-15 | 4 |
+| [TASK-17](./TASK-17.md) | 결과 페이지 인수 시험을 Q-34·35 뒤 판 글로 다시 쓴다 — 판매가 닫힌 `en` 은 사지 않은 결과만 유료 안내 자리를 빼고 산 결과는 자리를 두며, 구획 기대 목록을 읽기에서 만들고, 사지 않음 골든을 결과 아이디가 든 렌더로 다시 뽑는다 | blocked | TASK-0m, TASK-15, TASK-18 | 4 |
+| [TASK-18](./TASK-18.md) | 결제 진입 제출 관측 도우미 `submitPaidCheckoutEntryForTest` 를 지어 결과 페이지가 넘기는 값으로 운영 `unlockReport` 를 한 번 부르고 결제창 요청 값의 상품 id·대상 id 를 돌려준다 | todo | TASK-0m | 4 |
 
 ## 3. 실행 순서
 
@@ -77,9 +78,9 @@ TASK-2 (반응 저장소·API·결과 지우기)  ‖  TASK-3 (접힘·불러오
   ↓
 TASK-4 (반응 항목 화면)  ‖  TASK-6 (운영 스크립트, TASK-2·12 뒤)  ‖  TASK-13 (체크리스트 기준값 999, TASK-11 뒤)  ‖  TASK-14 (운세 요약 문장 나누기·새 꼴, TASK-1·3·8 뒤)
   ↓
-TASK-15 (결과 페이지 인수 TC 다시 쓰기·영어 문맥·ko 골든, QA, TASK-14 뒤)
+TASK-15 (결과 페이지 인수 TC 다시 쓰기·영어 문맥·ko 골든, QA, TASK-14 뒤)  ‖  TASK-18 (결제 진입 제출 관측 도우미, TASK-0m 뒤)
   ↓
-TASK-17 (Q-34·35 뒤 판 인수 TC·결과 아이디 든 사지 않음 골든, QA, TASK-15 뒤)
+TASK-17 (Q-34~38 뒤 판 인수 TC·지금 렌더 그대로 사지 않음 골든, QA, TASK-15·18 뒤)
   ↓
 TASK-5 (결과 페이지 조립, TASK-1·2·3·4·14·15·17 뒤)
   ↓
@@ -88,9 +89,10 @@ TASK-16 (다른 에픽 인수 시험의 위치·접힘 단언 맞추기, QA, TAS
 [S5 뒤 epic root 의 main 머지와 운영 배포 D: 체크리스트 「영어 개인정보처리방침 열림」 확인됨 뒤, 사람]
 ```
 
-- 크리티컬 패스: TASK-0a → TASK-0d → TASK-0b → TASK-0m → TASK-1 → TASK-2 → TASK-4 → TASK-5. 2026-11-02 Q-34·35 재계획 뒤 남은 길은 TASK-17 → TASK-5 → TASK-16 이다. 바깥 대기가 길면 global-launch 머지 → TASK-10 → TASK-7 이 더 길다.
+- 크리티컬 패스: TASK-0a → TASK-0d → TASK-0b → TASK-0m → TASK-1 → TASK-2 → TASK-4 → TASK-5. 2026-11-02 Q-34·35 재계획 뒤 남은 길은 TASK-17 → TASK-5 → TASK-16 이고 Q-38 재계획 뒤 그 앞에 TASK-18 이 선다(TASK-18 → TASK-17 → TASK-5 → TASK-16). 바깥 대기가 길면 global-launch 머지 → TASK-10 → TASK-7 이 더 길다.
 - TASK-14·15·16 을 둔 까닭(Q-30~33 재계획): TASK-5 가 멈춘 넷(이달 운세 없음, `en` 404, 옛 결제 폼 골든, 빈 구획 충돌)이 S3 재진입으로 풀렸지만 새 심볼(엔지니어)과 TC 글(QA)이 바뀌었다. TASK-14 가 새 심볼을 먼저 두어 TASK-15 가 다시 쓴 TC 가 import 오류가 아니라 assertion 으로 red 다. TASK-16 은 TASK-5 의 배치가 들어와야 무엇이 깨지는지 보이고 그 쓰기 범위가 QA 소유라 따로 둔다. 셋 다 진입 웨이브가 아니라 TASK-0m 에 들지 않는다.
 - TASK-17 을 둔 까닭(Q-34·35 재계획): TASK-5 가 두 번째로 멈춘 두 시험 충돌(결과 순서, 결제 진입)이 Q-35 로, `en` 유료 안내 자리 규칙이 Q-34·UXDR-0020 으로 바뀌어 TASK-15 판 TC 의 글이 다시 바뀌었다. TC 작성은 QA 소유 경로라 엔지니어 task(TASK-5)에서 떼었다. 새 심볼은 없다(`paidSaleOpen` → `paidSlotShown` 이름 바꾸기는 TASK-5 가 몸체와 함께 한다. 인수 시험은 CIC-0001 타입 검사 대상이 아니라 TASK-17 의 red-first 에 영향이 없다). 진입 웨이브가 아니라 TASK-0m 에 들지 않는다.
+- TASK-18 을 둔 까닭(Q-38 재계획): TC-006 「진입을 누른 결과」 가 결제창 요청 값을 ADR-0016 6절 시험 도우미 `submitPaidCheckoutEntryForTest` 로 보게 바뀌었고 그 도우미 자리 `apps/web/test-support/` 는 엔지니어 소유라 QA task(TASK-17)가 쓸 수 없다. TASK-17 이 그 import 로 끝나지 않고 assertion 으로 red 이려면 도우미가 먼저 있어야 해 TASK-17 앞에 둔다. 진입 웨이브가 아니라 TASK-0m 에 들지 않는다.
 - TASK-10 을 TASK-7 과 나눈 까닭: 재진입 판 테스트 계획이 TC-029 를 global-launch `GLOBAL.en` 뒤에 다시 쓰라고 했고(작성 시점) TC 작성은 QA 소유 경로(`integration_test/acceptance/**`)다. 처리방침 항목은 엔지니어 소유라 TASK-7 이 TASK-10 뒤에 그 TC 로 검증한다. TASK-10 은 진입 웨이브가 아니라 TASK-0m 에 들지 않는다(TASK-0m 은 done 이다).
 - TASK-11 을 둔 까닭: 재진입 판 ADR-0020 6절이 체크리스트 항목을 열로 늘렸고(「영어 개인정보처리방침 열림」) TASK-9 는 done 이다. 같은 파일이라 TASK-9 뒤에 둔다.
 - TASK-12 를 TASK-6 과 나눈 까닭: Q-result-expectation-gap-29 뒤 판 테스트 계획이 TC-020·022 의 기준값 전제와 경계 값을 바꿨고 TC 작성은 QA 소유 경로다. TASK-6 은 TASK-12 뒤에 그 TC 로 검증한다. TASK-12 는 진입 웨이브가 아니라 TASK-0m 에 들지 않는다.
@@ -118,7 +120,7 @@ TASK-16 (다른 에픽 인수 시험의 위치·접힘 단언 맞추기, QA, TAS
 | REQ-result-expectation-gap-021, UX-result-expectation-gap-04 | TASK-7(화면), TASK-11(영어 판이 열린 뒤에만 내는 운영 조건) |
 | REQ-result-expectation-gap-022 | TASK-4(화면 상태), TASK-5(페이지가 저장 값을 넘김) |
 | NFR-result-expectation-gap-01·02·03 | TASK-9, TASK-11(NFR-03 의 D 조건), TASK-13(NFR-03 의 P·전환 대조 기준값) |
-| AC-result-expectation-gap-001·002·003·006·007·008·026·030·033 | TASK-5(TC-001·002·003·006·007·008·009·028·033·035, Q-30~33 뒤 판 글은 TASK-15 가, Q-34·35 뒤 판 글(001·003·006·007·008·035)과 Q-36·37 뒤 판 글(006 의 「진입을 누른 결과」, 008 의 결과 아이디 없는 골든)은 TASK-17 이 다시 씀) |
+| AC-result-expectation-gap-001·002·003·006·007·008·026·030·033 | TASK-5(TC-001·002·003·006·007·008·009·028·033·035, Q-30~33 뒤 판 글은 TASK-15 가, Q-34·35 뒤 판 글(001·003·006·007·008·035)과 Q-36·37 뒤 판 글(006 의 「진입을 누른 결과」, 008 의 결과 아이디 없는 골든)과 Q-38 뒤 판 글(006 의 결제창 요청 값 관측)은 TASK-17 이 다시 씀. 006 의 관측 도우미는 TASK-18(TC-006)) |
 | AC-result-expectation-gap-004·005·020 | TASK-3(TC-004·005·023) |
 | AC-result-expectation-gap-009·010·012·013·014·032 | TASK-4(TC-010·011·014·015·016·017), TASK-2(TC-012) |
 | AC-result-expectation-gap-011·015·024 | TASK-2(TC-013·018·027) |
@@ -188,4 +190,11 @@ TASK-16 (다른 에픽 인수 시험의 위치·접힘 단언 맞추기, QA, TAS
   - ADR-0016 N절이 TASK-0a(done)에 맡긴 Q-36 확인 가운데 결과 id 를 넘기는 길은 이 계획 세션이 Source(HEAD `8ce4237`)를 읽어 `context/TASK-0a.md` 3절에 적었다: `page.tsx` 가 `Paywall` 에 `targetId={id}`·`action={unlockReport}` 를 넘기고, `SaleCheckoutForm.baseStart()` 가 그 prop 으로 만든 `FormData` 로 서버 액션 `unlockReport` 를 부른다(마크업에 숨은 칸 없음). 그래서 상류 확인 요청 「AC-result-expectation-gap-006 관측」 은 지금 묻지 않는다. 구매 기록 `target_id` 는 TASK-17 의 TC-006 이 관측하고, 서지 않으면 TASK-17 이 멈춰 그 요청으로 올린다.
   - `context/TASK-0a.md` 1절 sha 표(ADR-0016·0020·테스트 계획)·2.1·2.5·3절·N절과 `context/TASK-0b.md` 머리·1절 표·2절 사본(1절 「영어 문맥」, TC-006·008, 4절, 5절, 원문 N절 15)을 새 판으로 고쳤다.
   - INDEX 표 상태를 task 파일에 맞췄다(TASK-5 todo, TASK-17 blocked). 이 세션은 task 파일 상태를 고치지 않았다. TASK-17 의 제목(「결과 아이디가 든 렌더로 다시 뽑는다」)은 박제 본문이라 고치지 않았고 N절 재계획 소절이 그 뜻을 바꿔 읽는다.
+- 2026-11-02 S4a 재진입(Q-result-expectation-gap-38 답 뒤) 반복 1(입력 매니페스트 created 2026-11-02T21:32:44+0900). 입력 사본에 `findings/` 가 없어 고칠 지문이 없었다. 상류가 S3 재진입으로 바뀌었다: ADR-0016(1절 제약에 Q-38 답, 2절 결제 진입 줄의 AC-result-expectation-gap-006 관측을 진입 뒤 구매 기록 `target_id` 대신 결제창을 여는 요청 값 `FormState.checkout` 의 상품 id·대상 id 로, 6절에 시험 도우미 `apps/web/test-support/paid-entry-flow.ts` 의 `PaidEntryCheckoutObservation`·`submitPaidCheckoutEntryForTest`, N절 확인 항목과 상류 확인 요청 전제), ADR-0020(7절 CIC-0002 문단에 Q-38 줄, job 정의 그대로), 테스트 계획(1절 oracle 표 심볼, TC-006 「진입을 누른 결과」, 원문 N절 16). 결정 문장·운영 코드 시그니처와 ADR-0017~0019·UXDR·PRD 는 같다. 바꾼 것:
+  - TASK-18(엔지니어, `tested-by` TC-006, `derived: true`)을 더했다. ADR-0016 6절 도우미를 짓는다. 그 자리는 QA 쓰기 범위 밖이다. 이 계획 세션이 Source(HEAD `9064388`)를 읽어 결제창 요청 값에 상품·대상 칸이 따로 없고 `customData`(`encodeCustomData` 의 `{ p, t }`)·`redirectUrl` 에 실린다는 것과, 기존 `runUnlockReportForTest` 의 대역 어댑터가 instant 모드라 `checkout` 이 생기지 않는다는 것을 보아 `context/TASK-0a.md` 3절에 적고 TASK-18 2절에 넣었다.
+  - TASK-17(blocked, `needs_human`: 결제창 단계에서 구매 기록이 생기지 않아 TC-006 의 구매 기록 단언을 세우지 못함)은 Q-38 이 그 단언을 걷어 같은 task·같은 PR(#313)로 잇는다. deps 와 3절 선행 task 에 TASK-18 을 더하고 N절에 재계획 소절을 덧붙였다. 재개 조건은 TASK-18 done 이다(todo 전이는 L0 몫).
+  - TASK-5 N절에 재계획 소절을 덧붙였다: TC-006 「진입을 누른 결과」 는 도우미 반환으로 읽고, 리포트 자리를 옮긴 뒤 도우미가 진입을 찾지 못하면 찾는 길만 고친다. deps 는 그대로다(TASK-17 을 거쳐 TASK-18 뒤).
+  - `context/TASK-0a.md` 1절 sha 표·바뀐 범위 문단·2.1(결제 진입 줄, 1절 제약 요약, 6절 도우미 블록, N절 확인 항목, 상류 확인 요청 (3))·2.5(7절 Q-38 줄)·3절 「결제창 요청 값의 꼴」 행·N절과 `context/TASK-0b.md` 머리·1절 표·2절 사본(oracle 표 심볼, TC-006, 원문 N절 16)·N절을 새 판으로 고쳤다.
+  - ADR-0016 N절 상류 확인 요청 「AC-result-expectation-gap-006 관측」 은 지금 묻지 않는다. 결제창 요청 값의 `customData` 가 운영 코드에서 대상 id 를 싣는 것을 이 세션이 보았다. TASK-18 이 관측에서 그렇지 않다고 보면 멈추고 그 요청으로 올린다.
+  - INDEX 표 상태는 task 파일 그대로다(TASK-5 todo, TASK-7·17 blocked). 이 세션은 task 파일 상태를 고치지 않았다.
 - 운영 위험(task 없음): 결과 페이지가 공유 캐시에 실리면 창작자 응답이 다른 브라우저에 나간다(ADR-0016 3절). TASK-5 가 요청 쿠키를 읽어 동적 렌더로 두고 TASK-9 체크리스트의 배포 뒤 확인이 운영 `Cache-Control` 을 본다.

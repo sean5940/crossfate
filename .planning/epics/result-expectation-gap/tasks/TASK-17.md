@@ -7,7 +7,7 @@ last-reviewed: 2026-11-02
 status: blocked
 epic-key: result-expectation-gap
 task-id: TASK-17
-deps: [TASK-0m, TASK-15]
+deps: [TASK-0m, TASK-15, TASK-18]
 kind: scaffold
 owner_function: qa
 risk: medium
@@ -47,7 +47,7 @@ superseded-by: null
 
 ## 3. 의존성
 
-- 선행 task: TASK-0m, TASK-15(같은 TC 파일·지원 모듈·골든을 그 판 위에서 고친다)
+- 선행 task: TASK-0m, TASK-15(같은 TC 파일·지원 모듈·골든을 그 판 위에서 고친다), TASK-18(TC-006 「진입을 누른 결과」 가 import 하는 시험 도우미 `submitPaidCheckoutEntryForTest`, 2026-11-02 Q-38 재계획)
 - 외부 자원·결정: merge-base 커밋의 사지 않음 렌더 어디에도 `R_MAIN` 결과 id 가 든 결제 진입이 없으면 골든을 뽑지 말고 멈춘다. 그때는 PR 본문에 렌더한 상태(구매 상태·문맥·성별 칸·판매 제안 갈래)와 진입 요소 HTML 을 적어 QA·사람이 TC-006·008 의 결과 아이디 단언을 다시 정하게 한다(`needs_human`). 구현이나 다른 커밋의 렌더로 대신하지 않는다.
 
 ## 4. 검증 기준
@@ -80,3 +80,16 @@ superseded-by: null
   - V2 red-first: 「진입을 누른 결과」 부분은 base 에서도 설 수 있지만 TC-006 의 `it` 은 `01.paid_slot` Key 단언(스텁 조립)에서 먼저 assertion 으로 실패해야 한다. `it` 하나 그대로라 TC 별 판정은 바뀌지 않는다.
   - V3: 「`paid-slot.unpurchased.ko.html` 머리 주석을 뺀 본문에 `R_MAIN` 결과 id 문자열이 1건 이상」 은 더 쓰지 않는다(머리 주석 sha 가 merge-base 와 같다는 확인은 그대로). `rg -n "process\.env\.(ENABLED_LOCALES|GLOBAL_LAUNCH)\s*="` 의 대상은 `test/acceptance integration_test/acceptance` 전체가 아니라 `test/acceptance/result-expectation-gap integration_test/acceptance/result-expectation-gap` 두 폴더다(Q-37). 대입이 남은 fortune-calendar 인수 시험 파일은 이 task 가 고치지 않는다.
   - TC-001·003·007·035 와 2절 마지막 항목(판매가 닫힌 `en` 산 결과 자리 단언)은 Q-34·35 판 그대로다.
+
+### blocked 사유 (2026-11-02)
+
+멈춘 이유: 워커가 사람 판단이 필요하다고 멈췄다 (`needs_human`)
+재개 조건: 워커 로그·PR 본문에 남긴 질문의 답을 정한 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=needs_human · 워커가 적은 이유: 멈춘 이유: 결제창 단계에서 구매 기록이 생기지 않아 TC-006 「진입을 누른 결과」 의 구매 기록 단언 셋을 세울 수 없어 단언을 어떻게 고칠지 사람 판단이 필요함 (draft PR https://github.com/sean5940/crossfate/pull/313, 커밋 cd53b4d) · 세션 aa097380-aa6d-43ac-a62f-1b8349198707 · 기록: ultra_run_one (2026-11-02)
+
+### S4a 재계획 (2026-11-02, Q-result-expectation-gap-38 뒤)
+
+- 위 둘째 `needs_human` 은 S3 재진입으로 풀렸다(`context/TASK-0a.md` 2.1 「기존 인수 시험 맞추기」 결제 진입 줄과 6절 `apps/web/test-support/paid-entry-flow.ts`, `context/TASK-0b.md` 2절 TC-006·원문 N절 16). Q-38 「결제창 요청만 확인」 [log:39]: TC-006 「진입을 누른 결과」 는 구매 기록을 보지 않고 결제창을 여는 요청 값(`FormState.checkout`)의 상품 id·대상 id 만 본다. 관측은 ADR-0016 6절 시험 도우미 `submitPaidCheckoutEntryForTest` 하나로 한다. 그 도우미 자리 `apps/web/test-support/` 는 이 task 의 쓰기 범위 밖이라 엔지니어 task TASK-18 이 짓고 deps 에 더했다. 재개 조건은 TASK-18 done 이다(todo 전이는 L0 몫). PR #313(draft)을 이 판으로 이어 쓴다.
+- 앞 소절(Q-36·37 재계획)의 TC-006 「진입을 누른 결과」 줄은 더 쓰지 않고 이렇게 읽는다: 사지 않음 메모리 구매 저장소 위에서 `submitPaidCheckoutEntryForTest({ locale: 'ko', resultId: R_MAIN })` 를 부르고 반환이 `checkoutOpened` true, `productId` `'luck-deep'`, `targetId` `R_MAIN`, `error` null 이다. `resultId: R_SECOND` 로 부르면 `targetId` 가 `R_SECOND` 다. 구매 기록 수·상품·`target_id` 단언과 결제 화면(`CheckoutOpenStepBlock`) 렌더는 두지 않고 결제 확인을 흉내 내지 않는다. 시험 안에서 서버 액션·결제 어댑터를 따로 대체하거나 FormData 를 손으로 만들지 않는다(도우미가 그 일을 한다). 반환의 `targetId` 가 그 결과 id 가 아니거나 null 이면 단언을 `skip`·`todo` 로 두지 않고 멈춘다(ADR-0016 N절 상류 확인 요청 「AC-result-expectation-gap-006 관측」).
+- 앞 소절의 3절 외부 자원 줄(「구매 기록 `target_id` 가 그 결과 id 가 아니면 멈춘다」)은 위 반환 `targetId` 조건으로 읽는다. 앞 소절의 V2 줄(TC-006 의 `it` 은 `01.paid_slot` Key 단언에서 먼저 assertion 으로 실패)은 그대로다. TASK-18 도우미는 TASK-5 전에도 green 이라 그 순서가 red-first 를 지킨다.
+- TC-001·003·007·008·035 와 2절 마지막 항목, 앞 소절의 TC-008·V3 읽기는 그대로다.

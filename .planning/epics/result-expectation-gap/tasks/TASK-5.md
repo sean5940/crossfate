@@ -102,3 +102,8 @@ superseded-by: null
 - 상류가 다시 바뀌었다(`context/TASK-0a.md` 2.1 「기존 인수 시험 맞추기」 결제 진입 줄·3절 결제 진입 행, `context/TASK-0b.md` 2절 TC-006·008). Q-36: 사지 않은 결과의 결제 진입은 결과 id 를 마크업에 담지 않는 지금 폼 그대로이고 TC-006·008 의 결과 id 단언이 빠졌다. 사지 않음 골든은 지금 렌더 그대로다. 앞 소절의 「결제 진입 마크업은 merge-base 판 그대로, 진입 마크업을 바꾸지 않는다」 는 그대로다. Q-37 은 이 에픽 시험 폴더의 대입 검사 범위라 이 task 의 코드와 상관없다. 재개 조건은 앞 소절대로 TASK-17 done 이다.
 - V1 의 TC-006 에 「진입을 누른 결과」 단언이 더해졌다: 진입을 제출하면 luck-deep 결제 화면이 열리고 그 흐름의 구매 기록 `target_id` 가 그 결과 id 다. 지금은 페이지가 `Paywall` 에 `targetId={id}`·`action={unlockReport}` 를 넘기고 `SaleCheckoutForm` 이 그 prop 으로 `FormData` 를 만들어 서버 액션을 부르는 길로 선다. 리포트 자리를 `paid_slot` 안으로 옮길 때 이 prop 둘과 `sale`·`payerName`·`preview` 를 바꾸지 않는다. `paid_checkout_entry` Key 는 진입 요소에 속성 하나로만 더한다(TC-008 이 그 속성을 지운 뒤 골든과 견준다).
 - ADR-0016 N절이 TASK-0a 에 맡긴 Q-36 확인(결과 id 를 넘기는 길, 구매 기록 `target_id`)은 계획 세션이 길을 `context/TASK-0a.md` 3절에 적었고 `target_id` 관측은 TASK-17 의 TC-006 이 한다. 이 task 의 PR 본문에는 TC-006 의 그 단언이 이 PR head 에서 green 인 것만 적는다.
+
+### S4a 재계획 (2026-11-02, Q-result-expectation-gap-38 뒤)
+
+- Q-38 「결제창 요청만 확인」 [log:39]: TC-006 「진입을 누른 결과」 는 구매 기록이 아니라 결제창을 여는 요청 값(`FormState.checkout`)의 상품 id·대상 id 를 시험 도우미 `submitPaidCheckoutEntryForTest`(ADR-0016 6절, TASK-18)로 본다. 앞 소절의 「진입을 제출하면 luck-deep 결제 화면이 열리고 그 흐름의 구매 기록 `target_id` 가 그 결과 id 다」 는 「도우미 반환이 `checkoutOpened` true, `productId` `'luck-deep'`, `targetId` 가 그 결과 id 다」 로 읽는다. 도우미는 TASK-18 이 짓고 TASK-17 이 그 위에서 TC-006 을 다시 쓴다(TASK-17 이 TASK-18 에 의존해 이 task 의 deps 는 그대로다).
+- 리포트 자리를 `paid_slot` 안으로 옮길 때 `Paywall` 의 `targetId={id}`·`action={unlockReport}`·`sale` prop 을 바꾸지 않는다는 앞 소절 그대로다. 옮긴 뒤 TASK-18 도우미가 결제 진입 컴포넌트를 찾지 못하면 이 PR 에서 도우미의 찾는 길만 고치고(반환 칸과 결과 id 를 렌더에서 얻는 규칙 그대로) 고친 줄을 PR 본문에 적는다. 결제 진입 폼·`unlockReport`·결제 어댑터는 바꾸지 않는다.

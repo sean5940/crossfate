@@ -10,7 +10,7 @@ stack: null
 epic-key: result-expectation-gap
 input-docs:
   - epics/result-expectation-gap/approvals/2P-result-expectation-gap-01@703fa9b348704490a59b5bb114bfa3a2100103a0.md
-  - epics/result-expectation-gap/approvals/DESIGN-result-expectation-gap@a31cbc56f123ff55052a4e661f121fc5a30de17d.md
+  - epics/result-expectation-gap/approvals/DESIGN-result-expectation-gap@f0c7d634bbb35966c04a3f71997251375d5dc8d8.md
   - epics/result-expectation-gap/approvals/PRD-result-expectation-gap@929658495fe3b0e54eb0a36fe9ce36e4bb1c2a75.md
 related: []
 supersedes: null
@@ -27,7 +27,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 |---|---|---|---|
 | S1 | 2P-result-expectation-gap-01 | 703fa9b348704490a59b5bb114bfa3a2100103a0 | epics/result-expectation-gap/approvals/2P-result-expectation-gap-01@703fa9b348704490a59b5bb114bfa3a2100103a0.md |
 | S2 | PRD-result-expectation-gap | 929658495fe3b0e54eb0a36fe9ce36e4bb1c2a75 | epics/result-expectation-gap/approvals/PRD-result-expectation-gap@929658495fe3b0e54eb0a36fe9ce36e4bb1c2a75.md |
-| S3 | DESIGN-result-expectation-gap | a31cbc56f123ff55052a4e661f121fc5a30de17d | epics/result-expectation-gap/approvals/DESIGN-result-expectation-gap@a31cbc56f123ff55052a4e661f121fc5a30de17d.md |
+| S3 | DESIGN-result-expectation-gap | f0c7d634bbb35966c04a3f71997251375d5dc8d8 | epics/result-expectation-gap/approvals/DESIGN-result-expectation-gap@f0c7d634bbb35966c04a3f71997251375d5dc8d8.md |
 
 ## 2. S1 대상 파일
 
@@ -47,23 +47,23 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 | Product 경로 | blob |
 |---|---|
 | DESIGN.md | 5c682be6b2c9a89986e5f47a341385422031a13e |
-| decisions/adr/0016-result-page-assembly.md | 948688d1674ec019e01f5f9417a6278ac46f8924 |
+| decisions/adr/0016-result-page-assembly.md | e40d4f7bddb14f2861c7bfb090d118849ede6237 |
 | decisions/adr/0017-reaction-store-and-api.md | f6bd8d142328e97071d0db87605c18399c18e038 |
 | decisions/adr/0018-operator-tally-and-conversion.md | 4f6934156868b52552d7c41ae04a7090e5a53f85 |
 | decisions/adr/0019-korean-sentence-rewrite-guard.md | c2911e764ca4147be3cc982f4323c9e1baf5c1a8 |
-| decisions/adr/0020-deployment.md | a310c53bf1166956b185a9d008a666177599013a |
+| decisions/adr/0020-deployment.md | 228363b57723f84be9d3a705effe6e6f5127d35a |
 | decisions/uxdr/0015-fortune-first-and-folded-sections.md | 2ed29219b6ddfc2112c8a6f135afb113fe24e701 |
 | decisions/uxdr/0016-reaction-item-states.md | 393a4dddd5aaa81c82f6d1c0e4f6f62e8b5e20d2 |
 | decisions/uxdr/0017-reaction-privacy-item-copy.md | 582e565282c297043dc39b59d378b245ac49bd85 |
 | decisions/uxdr/0020-paid-slot-for-buyers-when-sales-off.md | c7886b4cfd95f4285771c910f91d17444c2a0361 |
 | epics/result-expectation-gap/release.json | 94cee109ad4e97914168a85228742937c747768c |
-| epics/result-expectation-gap/test-plan.md | 6b2cee75dfe8afcab72ddf61e7cc3ead4f570684 |
+| epics/result-expectation-gap/test-plan.md | 2e07553bfccdd1ea5ad1f5f24a7824625c2bb523 |
 | epics/result-expectation-gap/ux/analysis.md | 38eeb9816475d44873bc9e25f1416ef65b9b8f5c |
 | epics/result-expectation-gap/ux/flows.json | 80d609e5383fd08e797ab752985036ced15a0cb7 |
 | epics/result-expectation-gap/ux/keys.md | 08932066265b7c929b54846a1be6b07e78c29644 |
 | epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.default.png | ea73f3732313ce466d2a420aeaf0d77f42d87baa |
 | epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.loading.png | 77666b664b64307f8a5d14676f439960a20c2eaa |
-| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.md | 936239baaed0ccdbd1efd770e19710bfe8ec8f31 |
+| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.md | f95849a3e21d01b59316cff4af19b154013e33ae |
 | epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.notime.png | 8cd40de326fec4a22536e8fad7e1f8f6bbc3dbf2 |
 | epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.opened.png | a6befd39f26f44122e497012c050e059771bbe62 |
 | epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.purchased.png | b3e17963403a6e13dde123005ca1745c2538e149 |
@@ -105,7 +105,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 
 ### 5.1 UX-result-expectation-gap-01 결과 페이지 첫머리와 배치
 
-- 출처: `epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.md` (승인 blob `936239baaed0ccdbd1efd770e19710bfe8ec8f31`)
+- 출처: `epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.md` (승인 blob `f95849a3e21d01b59316cff4af19b154013e33ae`)
 - decided-by: UXDR-0015, UXDR-0020
 - `na:` 상태: empty, error, offline
 
