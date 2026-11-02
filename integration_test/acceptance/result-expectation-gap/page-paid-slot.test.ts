@@ -4,6 +4,7 @@
  *
  * TC-006 은 사지 않음 상태의 골든 조각(test/acceptance/result-expectation-gap/__golden__)과 결제 진입 요소를 견준다.
  * 골든은 Key 속성이 없던 때 뽑았으므로 진입 요소는 태그로 찾는다(폼이면 form, 링크면 a).
+ * 결제 진입 마크업에는 결과 id 가 없다. 결과 id 는 진입을 눌렀을 때 서버 액션에 닿는 값으로 본다(「진입을 누른 결과」).
  */
 
 import { existsSync, readFileSync } from "node:fs";
@@ -30,6 +31,7 @@ import type { BrowserContext } from "./support/browser-context";
 import { uxKey } from "./support/copy";
 import { findAllByKey, isHidden, parseHtml } from "./support/html-reading";
 import { LUCK_DEEP_AMOUNT } from "./ops-conversion-rows";
+import { findEntryProps, pressEntry } from "./support/entry-click";
 import { createReadingSource, useReadingSource } from "./support/reading-fixture";
 import { FORBIDDEN_SENTENCES, leakedFragments, purchaseStoreFor, useReactionStore, useStore } from "./support/store-swap";
 import type { PurchaseState } from "./support/store-swap";
@@ -101,7 +103,7 @@ function squash(text: string | null | undefined): string {
   return (text ?? "").replace(/\s+/g, " ").trim();
 }
 
-/** 진입 요소가 가리키는 이동 값이다. 폼이면 action 과 숨은 입력 칸, 링크면 href 다. 결과 id 는 자리표시자로 바꾼다. */
+/** 진입 요소가 가리키는 이동 값이다. 폼이면 action 과 숨은 입력 칸, 링크면 href 다. 마크업에 든 결과 id 가 있으면 자리표시자로 바꾼다. */
 function entryTargets(entry: Element, resultId: string): string[] {
   const swap = (value: string | null) => (value ?? "").split(resultId).join("__RESULT_ID__");
   const form = entry.tagName === "FORM" ? entry : entry.closest("form");
@@ -146,6 +148,49 @@ describe("유료 안내 자리 위치", () => {
       }
     }
 
+    // 진입을 누른 결과: 결과 id 는 렌더 트리의 진입 컴포넌트 prop(targetId·action)에서 얻고 시험이 손으로 넣지 않는다.
+    // 구매 행 단언 셋은 epic root 에서 결제창 단계라 행이 0건이어서 실패한다. 사람 판단을 기다리는 사안이라 약하게 바꾸지 않는다.
+    const { R_SECOND } = await loadRepresentatives();
+    const pressTargets = [
+      { name: "R_MAIN", id: resultId },
+      { name: "R_SECOND", id: found(R_SECOND, "R_SECOND") },
+    ];
+    for (const { name, id } of pressTargets) {
+      const label = `진입을 누른 결과 ${name}`;
+      const context = creatorContext(id);
+      const store = purchaseStoreFor("none", id);
+      useStore(store);
+      useReactionStore(createMemoryReactionStore());
+      useReadingSource(createReadingSource({}));
+      useRenderContext(context, id);
+      const { resultPageElement } = await import("@/components/result-layout/result-page-element");
+      const tree = await settle(() => resultPageElement("ko", id));
+      expect.soft(tree.ok, tree.ok ? "" : `${label} 렌더 트리: ${describeError(tree.error)}`).toBe(true);
+      const entry = tree.ok ? findEntryProps(tree.value) : null;
+      expect.soft(entry, `${label} 렌더 트리의 진입 컴포넌트(action 함수와 targetId 문자열 prop)`).not.toBeNull();
+      if (entry !== null) {
+        expect.soft(entry.targetId, `${label} 진입 prop 의 targetId`).toBe(id);
+        const { submitted, settled } = await pressEntry("ko", entry);
+        console.log(`${label} 제출 칸 ${JSON.stringify(submitted)} 결과 ${JSON.stringify(settled.ok ? settled.value : describeError(settled.error))}`);
+        expect.soft(settled.ok, settled.ok ? "" : `${label} 액션 던짐: ${describeError(settled.error)}`).toBe(true);
+        const returned = settled.ok && typeof settled.value === "object" && settled.value !== null ? (settled.value as Record<string, unknown>) : {};
+        expect.soft(returned.error, `${label} 반환의 error`).toBeUndefined();
+        expect.soft(returned.checkout, `${label} 반환의 checkout(결제창 값)`).toBeDefined();
+        // 관측 보조: 테스트 계획 단언을 대신하지 않고 결제창 값에 결과 id 가 실렸는지만 덧붙여 본다.
+        expect.soft(JSON.stringify(returned.checkout ?? null), `${label} 결제창 값에 든 결과 id`).toContain(id);
+        const rows = store.all();
+        console.log(`${label} 저장소 행 ${JSON.stringify(rows.map((row) => ({ product: row.product, subjectId: row.subjectId })))}`);
+        expect.soft(rows.length, `${label} 구매 저장소 행 수`).toBe(1);
+        expect.soft(rows[0]?.product, `${label} 구매 행 상품`).toBe("luck-deep");
+        expect.soft(rows[0]?.subjectId, `${label} 구매 행 subjectId(target_id)`).toBe(id);
+      }
+      const payHtml = parseHtml(await renderHtml("ko", id, "none", context));
+      const pay = payHtml.document.querySelector(`[data-ux-key="ux.open_to_unlock.04.pay_button"]`);
+      expect.soft(pay, `${label} 같은 결과 페이지의 결제 버튼 Key 요소`).not.toBeNull();
+      expect.soft(pay?.closest("form") ?? null, `${label} 결제 버튼이 든 결제 진입 폼`).not.toBeNull();
+      payHtml.close();
+    }
+
     for (const locale of ["ko"] as const) {
       const golden = parseHtml(unpurchasedGolden());
       for (const { label, context } of contextsFor(resultId)) {
@@ -176,7 +221,6 @@ describe("유료 안내 자리 위치", () => {
         const got = entryTargets(entry, resultId);
         const want = goldenEntry === null ? [] : entryTargets(goldenEntry, "__none__");
         expect(got, `${locale} ${label} 진입 요소 값`).toEqual(want);
-        expect(got.some((pair) => pair.includes("__RESULT_ID__")), `${locale} ${label} 진입 값에 결과 id`).toBe(true);
         close();
       }
       golden.close();
