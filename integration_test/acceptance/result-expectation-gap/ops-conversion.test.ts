@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * TC-result-expectation-gap-020: 전환 대조 쿼리가 결제 확인된 luck-deep 구매만 센다.
+ * 020: 전환 대조 쿼리가 결제 확인된 luck-deep 구매만 센다.
  * TC-result-expectation-gap-021: 한 결과에 결제 확인 구매가 둘이어도 결과 하나로 센다.
  *
  * 020 은 `sqliteD1()` 에 픽스처(ops-conversion-rows.ts)를 넣고, 021 은 행을 바로 만들어 순수 함수에 넘긴다.
