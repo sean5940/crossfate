@@ -30,6 +30,8 @@ import { LuckReportView } from "@/components/PremiumReports";
 import { ShareBar } from "@/components/ShareBar";
 import { buttonPrimary } from "@/components/ui";
 import { GroupArea } from "@/components/fortune-calendar/GroupArea";
+import { StartSlot } from "@/components/start-intent/StartSlot";
+import { getStartIntentMessages } from "@/components/start-intent/messages";
 import { KeptDeepPanel } from "@/components/fortune-calendar/KeptDeepPanel";
 import { PastPeriodList } from "@/components/fortune-calendar/PastPeriodList";
 import { PeriodDeepArea } from "@/components/fortune-calendar/PeriodDeepArea";
@@ -47,6 +49,7 @@ import { genderPickView } from "@/lib/genderPick";
 import { findUnlockedPurchase, paymentAdapter } from "@/lib/purchase";
 import { receiptBusiness, receiptForOwner } from "@/lib/receipt";
 import { isOwner } from "@/lib/ownership";
+import { asAppLocale, parseStartIntent, resolveStartSlot, START_INTENT_PARAM } from "@/lib/start-intent";
 import { getReading } from "@/lib/store";
 import { getWeeklyViewStore, recordWeeklyView } from "@/server/metrics/weekly-views";
 import { legacyBodyOpen } from "@/server/open-step/legacy-body-gate";
@@ -116,6 +119,15 @@ export default async function ResultPage({ params, searchParams }: Params) {
     yearView = await getResultYearView(id, now, { year: stringOf(query?.year), paid: stringOf(query?.paid) });
   }
 
+  // 카드에서 넘어온 시작 표시다. 기존 자리가 있을 때만 그 자리를 시작 자리로 감싼다.
+  const appLocale = asAppLocale(locale);
+  const startIntent = appLocale === null ? null : parseStartIntent(query?.[START_INTENT_PARAM], appLocale);
+  const startMessages = appLocale !== null && startIntent !== null ? getStartIntentMessages(appLocale, startIntent) : null;
+  // 궁합 초대 자리(결과 아래 링크)는 늘 그려지므로 시작 표시가 궁합이면 늘 감싼다.
+  const matchSlot =
+    resolveStartSlot({ intent: startIntent, hasGroupSlot: false, hasMatchInviteSlot: true }) === "match" &&
+    startMessages !== null;
+
   // 올해 단계가 열렸으면 운세 요약의 글을 fortune-calendar 올해 글로 바꾼다. 조립 모델은 출처(source)를 쓰지 않아
   // 첫 항목의 출처를 그대로 재사용해도 안전하다. 모델이 출처를 쓰게 되면 이 교체를 다시 봐야 한다.
   const firstYearSentence = baseReading.yearFortune[0];
@@ -127,6 +139,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
   // 한국어이고 그룹 단계가 열렸을 때만 쿠키를 읽어 그룹 자리와 남은 판을 만든다.
   const groupOpen = isKoreanLocale(locale) && isPhaseReleased("group");
   let groupBlock: ReactNode = null;
+  let groupStartBlock: ReactNode = null;
   let keptBlock: ReactNode = null;
   let keptTitle = "";
   if (groupOpen) {
@@ -134,7 +147,23 @@ export default async function ResultPage({ params, searchParams }: Params) {
     const groupArea = await getResultGroupArea(id, locale, cookieHeader);
     const keptPanels = await getKeptDeepPanels(id, cookieHeader);
     const keptPaid = parsePaidMarker(stringOf(query?.paid));
-    if (groupArea !== null) groupBlock = <GroupArea resultId={id} locale={locale} links={groupArea.links} />;
+    if (groupArea !== null) {
+      const groupAreaView = <GroupArea resultId={id} locale={locale} links={groupArea.links} />;
+      const groupSlot =
+        resolveStartSlot({ intent: startIntent, hasGroupSlot: true, hasMatchInviteSlot: false }) === "group" &&
+        startMessages !== null;
+      // 그룹 카드로 들어왔으면 그룹 자리를 접힘 구획에 넣지 않고 접힘 밖 시작 자리로 그린다. 접힌 채로 두면
+      // 들어온 목적인 그룹 만들기 버튼이 바로 보이지 않는다(TC-epic-20261102-004).
+      if (groupSlot) {
+        groupStartBlock = (
+          <StartSlot intent="group" heading={startMessages.slotHeading}>
+            {groupAreaView}
+          </StartSlot>
+        );
+      } else {
+        groupBlock = groupAreaView;
+      }
+    }
     const firstPanel = keptPanels[0];
     if (firstPanel) {
       keptTitle = KEPT_PANEL_MESSAGES_KO.title(firstPanel.year);
@@ -274,6 +303,18 @@ export default async function ResultPage({ params, searchParams }: Params) {
   if (model.fortuneSummary.lines.length === 0) console.error("result-view: 운세 요약 줄이 없다", id);
   if (isCreator && model.reactions === null) console.warn(`result-view: 반응 항목이 ${REACTION_ITEMS_MIN}개보다 적다`, id);
 
+  const matchInviteBlock = (
+    <div className="mt-8">
+      <Link
+        href={localePath(locale, `/invite/${id}`)}
+        className={buttonPrimary}
+      >
+        {t.matchCta}
+      </Link>
+      <span className="mt-3 block text-center text-xs text-[var(--color-muted)]">{matchCtaNote}</span>
+    </div>
+  );
+
   // 접힌 구획 가운데 문장이 아니라 화면 조각으로 그리는 본문이다.
   const customSectionBodies: Record<string, JSX.Element> = {
     lucky_items: <LuckyPanel lucky={lucky} t={ui.fortune} />,
@@ -392,17 +433,17 @@ export default async function ResultPage({ params, searchParams }: Params) {
         />
       </div>
 
+      {groupStartBlock}
+
       <ShareBar path={`/result/${id}`} />
 
-      <div className="mt-8">
-        <Link
-          href={localePath(locale, `/invite/${id}`)}
-          className={buttonPrimary}
-        >
-          {t.matchCta}
-        </Link>
-        <span className="mt-3 block text-center text-xs text-[var(--color-muted)]">{matchCtaNote}</span>
-      </div>
+      {matchSlot ? (
+        <StartSlot intent="match" heading={startMessages.slotHeading}>
+          {matchInviteBlock}
+        </StartSlot>
+      ) : (
+        matchInviteBlock
+      )}
 
       {/* 결과를 만든 브라우저에만 보인다. 링크를 공유받은 사람은 지울 수 없다. */}
       {owner && <DeleteReading readingId={id} locale={locale} t={ui.deleteReading} />}

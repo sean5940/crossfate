@@ -24,6 +24,7 @@
 
 html {
   color-scheme: dark;
+  scroll-padding-bottom: var(--consent-banner-h, 0px);
 }
 
 /*
@@ -45,6 +46,7 @@ body {
   color: var(--color-text);
   font-family: var(--font-body);
   min-height: 100vh;
+  padding-bottom: var(--consent-banner-h, 0px);
 }
 
 /* 체계 네 개를 나란히 보여주는 막대. */

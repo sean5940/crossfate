@@ -14,7 +14,9 @@
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { uxKeyGL } from "@/components/global-launch/ux-key";
 import { NOTICE_BOX_CLASS } from "@/components/open-step/notice-style";
+import { uxKeyCheckoutFold } from "@/components/open-step/ux-key";
 import { checkoutScreenElement, type CheckoutScreenPhase } from "@/components/open-step/__tests__/premium-screens";
 import { getMessages } from "@/i18n/messages";
 
@@ -49,6 +51,8 @@ afterEach(() => {
 
 const { pending: PENDING_TEXT } = getMessages("ko").ui.paywall;
 const PAY_BUTTON_TEXT = "결제하기";
+const PAY_PROGRESS_KEY = uxKeyGL("04", "pay_progress");
+const PAY_ERROR_KEY = uxKeyGL("04", "pay_error");
 
 async function renderCheckout(phase: CheckoutScreenPhase) {
   return render(await checkoutScreenElement({ product: "luck-deep", subjectId: "subject-wiring", locale: "ko", phase }));
@@ -114,13 +118,15 @@ describe("결제 화면의 체크 칸과 결제 버튼", () => {
 });
 
 describe("결제 화면의 진행 표시", () => {
-  it("처리 중 화면은 결제 버튼 뒤에 처리 중 문구 한 줄을 보인다", async () => {
+  it("처리 중 화면은 결제 버튼 안에 처리 중 문구 한 줄을 보인다", async () => {
     const { container } = await renderCheckout("pending");
 
     const line = progressLine(container);
+    const payButton = keyed<HTMLButtonElement>(container, "pay_button");
     expect(line?.textContent, "진행 표시 줄").toBe(PENDING_TEXT);
-    expect(follows(keyed(container, "pay_button"), line as HTMLElement), "버튼 뒤에 온다").toBe(true);
-    expect(keyed<HTMLButtonElement>(container, "pay_button").textContent, "버튼 글은 그대로").toBe(PAY_BUTTON_TEXT);
+    expect(line?.getAttribute("data-ux-key"), "진행 표시 Key").toBe(PAY_PROGRESS_KEY);
+    expect(payButton.contains(line), "버튼 안에 온다").toBe(true);
+    expect(payButton.textContent, "버튼 글 뒤에 진행 문구가 붙는다").toBe(`${PAY_BUTTON_TEXT}${PENDING_TEXT}`);
   });
 
   it("처음 화면에는 진행 표시 줄이 없다", async () => {
@@ -131,26 +137,30 @@ describe("결제 화면의 진행 표시", () => {
 });
 
 describe("결제 화면의 구매자 정보 칸과 결제 실패 안내", () => {
-  it("구매자 정보 칸 셋은 결제 확인 칸 뒤 결제 버튼 앞에 온다", async () => {
+  it("구매자 정보 칸 셋은 접힌 안내 뒤 제한 사실 문장 앞에 온다", async () => {
     const { container } = await renderCheckout("idle");
-    const label = keyed(container, "consent_label");
-    const payButton = keyed(container, "pay_button");
+    const fold = container.querySelector(`[data-ux-key="${uxKeyCheckoutFold("notice_fold")}"]`);
+    const sentence = container.querySelector(`[data-ux-key="${uxKeyCheckoutFold("restriction_sentence")}"]`);
+    expect(fold, "접힌 안내").not.toBeNull();
+    expect(sentence, "제한 사실 문장").not.toBeNull();
 
     for (const id of ["payer-name", "payer-phone", "payer-email"]) {
       const field = container.querySelector(`#${id}`);
       expect(field, `${id} 칸`).not.toBeNull();
-      expect(follows(label, field as Element), `${id} 는 결제 확인 칸 뒤`).toBe(true);
-      expect(follows(field as Element, payButton), `${id} 는 결제 버튼 앞`).toBe(true);
+      expect(follows(fold as Element, field as Element), `${id} 는 접힌 안내 뒤`).toBe(true);
+      expect(follows(field as Element, sentence as Element), `${id} 는 제한 사실 문장 앞`).toBe(true);
     }
   });
 
-  it("결제 실패 안내는 결제 확인 칸 뒤 결제 버튼 바로 앞에 온다", async () => {
+  it("결제 실패 안내는 결제 버튼 밖 바로 뒤에 온다", async () => {
     const { container } = await renderCheckout("failed");
 
     const alert = container.querySelector('[role="alert"]');
+    const payButton = keyed(container, "pay_button");
     expect(alert, "결제 실패 안내").not.toBeNull();
-    expect(follows(keyed(container, "consent_label"), alert as Element), "결제 확인 칸 뒤").toBe(true);
-    expect(follows(alert as Element, keyed(container, "pay_button")), "결제 버튼 앞").toBe(true);
+    expect(alert?.getAttribute("data-ux-key"), "실패 안내 Key").toBe(PAY_ERROR_KEY);
+    expect(payButton.contains(alert), "결제 버튼 밖").toBe(false);
+    expect(payButton.nextElementSibling, "결제 버튼 바로 뒤").toBe(alert);
   });
 });
 

@@ -1,0 +1,70 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { resetAnalyticsForTest } from "@/lib/analytics/client";
+import { resetConsentForTest } from "@/lib/analytics/consent-client";
+import { ConsentProvider } from "../ConsentProvider";
+
+vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
+
+afterEach(() => {
+  cleanup();
+  resetAnalyticsForTest();
+  resetConsentForTest();
+  document.cookie = "analytics_consent=; Max-Age=0; Path=/";
+});
+
+function renderPage() {
+  return render(
+    <ConsentProvider initialConsent={null} measurementId={null} siteOrigin="https://crossfate.app" locale="ko">
+      <main>
+        <h1 tabIndex={-1}>시작 제목</h1>
+      </main>
+    </ConsentProvider>,
+  );
+}
+
+function banner(): HTMLElement | null {
+  return document.querySelector<HTMLElement>('[data-ux-key="ux.epic_20261102.05.banner"]');
+}
+
+function button(kind: "accept" | "reject"): HTMLElement {
+  return document.querySelector<HTMLElement>(`[data-sdlc-consent=${kind}]`) as HTMLElement;
+}
+
+describe("동의 배너가 닫힐 때의 포커스", () => {
+  it("본문 제목에 포커스가 있을 때 허용을 누르면 포커스가 제목에 그대로 남는다", () => {
+    renderPage();
+    const heading = document.querySelector("h1") as HTMLElement;
+    heading.focus();
+
+    fireEvent.click(button("accept"));
+
+    expect(banner()).toBeNull();
+    expect(document.activeElement).toBe(heading);
+  });
+
+  it("배너 안 거부 단추에 포커스가 있을 때 누르면 포커스가 본문 main 으로 간다", () => {
+    renderPage();
+    button("reject").focus();
+
+    fireEvent.click(button("reject"));
+
+    expect(banner()).toBeNull();
+    expect(document.activeElement).toBe(document.querySelector("main"));
+  });
+});
+
+describe("동의 배너는 모달이 아니다", () => {
+  it("ESC 와 배너 바깥 클릭에는 닫히지 않고 대화상자 표시도 없다", () => {
+    renderPage();
+    const section = banner() as HTMLElement;
+
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    fireEvent.click(document.querySelector("main") as HTMLElement);
+
+    expect(banner()).toBe(section);
+    expect(section.getAttribute("role")).not.toBe("dialog");
+    expect(section.getAttribute("aria-modal")).toBeNull();
+  });
+});

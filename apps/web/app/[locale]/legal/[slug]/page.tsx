@@ -21,6 +21,7 @@ import {
   splitClauseParagraph,
 } from "@/components/open-step/legal-clause-messages";
 import { getOpenStepTermsMessages } from "@/components/open-step/terms-messages";
+import { PrivacyGa4Section } from "@/components/legal/PrivacyGa4Section";
 import { NoticeBanner } from "@/components/NoticeBanner";
 import { PreviousVersions } from "@/components/PreviousVersions";
 import { getReactionPrivacyMessages } from "@/components/reactions/privacy-messages";
@@ -179,6 +180,13 @@ export default async function LegalPage({ params }: Params) {
           </Fragment>
         ))}
         {reactionAt === doc.sections.length && reactionItem}
+        {/* 반응 기록 항목이 본문에 끼면 조항이 하나 늘어 GA4 조 번호도 하나 민다. */}
+        {doc.slug === PRIVACY_SLUG && (locale === "ko" || locale === "en") && (
+          <PrivacyGa4Section
+            locale={locale}
+            sectionNumber={String(doc.sections.length + 1 + (reactionAt >= 0 ? 1 : 0))}
+          />
+        )}
         {openStep && doc.slug === REFUND_SLUG && (
           <OpenStepTermsSection messages={getOpenStepTermsMessages(locale)} />
         )}
