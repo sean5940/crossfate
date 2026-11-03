@@ -10,6 +10,7 @@
  * 클라이언트 번들에 실리는 모듈이라 서버 전용 모듈의 타입은 `import type` 으로만 가져온다.
  */
 
+import { card } from "../ui";
 import { useEffect, useRef, type JSX } from "react";
 
 import type { ReportSection } from "@/server/open-step/report-content";
@@ -39,7 +40,7 @@ export function OpenedReport(props: OpenedReportProps): JSX.Element {
         {props.title}
       </h2>
       {props.sections.map((section, index) => (
-        <article key={index} className="mt-4 rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-5">
+        <article key={index} className={`mt-4 ${card} p-5`}>
           <h3
             ref={index === 0 ? firstTitle : undefined}
             tabIndex={-1}

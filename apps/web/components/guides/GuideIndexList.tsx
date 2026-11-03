@@ -1,4 +1,5 @@
 // 해설 글 목록. 글 출처에 적힌 순서 그대로 제목만 한 줄에 하나씩 보인다.
+import { card } from "../ui";
 import Link from "next/link";
 
 import { guidePath } from "@/server/guides/guide-routing";
@@ -21,7 +22,7 @@ export function GuideIndexList(props: { lang: GuideLang; articles: readonly Guid
             <Link
               href={guidePath(lang, article.slug)}
               data-ux-key="ux.seo_geo_aeo.02.article_link"
-              className="flex min-h-14 items-center rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] px-4 py-3 text-[15px] font-semibold leading-snug break-keep wrap-break-word"
+              className={`flex min-h-14 items-center ${card} px-4 py-3 text-[15px] font-semibold leading-snug break-keep wrap-break-word`}
             >
               {article.title}
             </Link>

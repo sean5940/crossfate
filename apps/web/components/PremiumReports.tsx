@@ -7,6 +7,7 @@ import type { ReceiptField } from "@/lib/receipt";
 import { LuckChapterCard } from "./premium/LuckChapterCard";
 import { MatchAxisCard } from "./premium/MatchAxisCard";
 import { PurchaseReceipt } from "./premium/PurchaseReceipt";
+import { card, cardAccent } from "./ui";
 
 type T = UiMessages;
 
@@ -44,7 +45,7 @@ export function LuckReportView({
       <h2 className="mt-3 font-display text-2xl font-bold">{p.luckTitle}</h2>
 
       {report.now && (
-        <p className="mt-4 rounded-2xl border border-[var(--color-gold)]/25 bg-[var(--color-gold)]/8 px-5 py-4 text-[15px] leading-relaxed">
+        <p className={`mt-4 ${cardAccent} px-5 py-4 text-[15px] leading-relaxed`}>
           {report.now}
         </p>
       )}
@@ -62,7 +63,7 @@ export function LuckReportView({
             {report.turningPoints.map((tp) => (
               <li
                 key={tp.age}
-                className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] px-4 py-3.5"
+                className={`${card} px-4 py-3.5`}
               >
                 <p className="font-display text-[15px] font-bold text-[var(--color-gold-soft)]">
                   {fmt(p.turningAge, { age: tp.age })}
@@ -99,7 +100,7 @@ export function MatchReportView({
       <h2 className="mt-3 font-display text-2xl font-bold">{p.matchTitle}</h2>
 
       {report.timing && (
-        <div className="mt-5 rounded-2xl border border-[var(--color-gold)]/25 bg-[var(--color-gold)]/8 p-5">
+        <div className={`mt-5 ${cardAccent} p-5`}>
           <p className="text-[11px] font-semibold tracking-wider text-[var(--color-gold)]">
             {p.timing}
           </p>
@@ -114,7 +115,7 @@ export function MatchReportView({
       </div>
 
       {report.shared && (
-        <div className="mt-8 rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-5">
+        <div className={`mt-8 ${card} p-5`}>
           <h3 className="font-display text-lg font-bold">{p.sharedTitle}</h3>
           <dl className="mt-3 space-y-2">
             <div className="flex gap-3">

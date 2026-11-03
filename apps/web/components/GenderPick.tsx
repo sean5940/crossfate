@@ -12,6 +12,7 @@ import type { UiMessages } from "@/i18n/messages";
 import { LoadingScreen } from "./LoadingScreen";
 import { PRODUCT_SECTION_CLASS } from "./premium/productSection";
 import { StickyBuyBar } from "./StickyBuyBar";
+import { buttonPrimary } from "./ui";
 
 interface Props {
   readingId: string;
@@ -94,7 +95,7 @@ export function GenderPick({ readingId, product, t }: Props) {
                 name="gender"
                 value={gender}
                 disabled={pending}
-                className="flex h-14 touch-manipulation items-center justify-center rounded-full bg-[var(--color-gold)] text-[18px] font-bold text-[var(--color-ink)] transition-transform active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-gold-soft)] disabled:opacity-50"
+                className={buttonPrimary}
               >
                 {messages.birthForm[gender]}
               </button>

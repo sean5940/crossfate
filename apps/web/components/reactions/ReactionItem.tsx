@@ -15,6 +15,8 @@ import { resultUxKey, type ResultElement03 } from "@/components/result-layout/ux
 import type { ReactionRequest } from "@/server/reactions/handle-reaction";
 import type { ReactionValue } from "@/server/reactions/reaction-store";
 
+import { card } from "../ui";
+
 import type { ReactionMessages } from "./messages";
 import { reactionItemReducer, requestFor } from "./reaction-state";
 
@@ -111,7 +113,7 @@ export function ReactionItem(props: ReactionItemProps): JSX.Element {
       role="group"
       aria-labelledby={textId}
       aria-busy={loading ? true : undefined}
-      className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-4"
+      className={`${card} p-4`}
       {...keyAttr("reaction_item")}
     >
       <p id={textId} className="text-[15px] leading-relaxed break-keep" {...keyAttr("reaction_text")}>
