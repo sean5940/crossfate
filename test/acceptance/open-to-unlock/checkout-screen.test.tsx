@@ -191,7 +191,7 @@ describe("결제 화면", () => {
     }
   });
 
-  it("TC-open-to-unlock-053결제 화면은 결제 버튼 앞에 누구나 열기 고지를 보인다", async () => {
+  it("TC-open-to-unlock-053 결제 화면은 결제 버튼 앞에 누구나 열기 고지를 보인다", async () => {
     // V5 먼저 대조: uxkey: 레지스트리 화면 04 Key 와 UXDR-0003 결제 화면 누구나 열기 고지
     expectCheckoutKeysInRegistry();
     expectCheckoutMessagesMatchUxdr();
