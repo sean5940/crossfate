@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   CHECKOUT_FOLDED_SENTENCES_KO,
+  CHECKOUT_FOLD_MESSAGES_EN,
   CHECKOUT_FOLD_MESSAGES_KO,
   CHECKOUT_RESTRICTION_SENTENCE_KO,
   OPEN_STEP_CHECKOUT_MESSAGES_EN,
@@ -58,5 +59,17 @@ describe("getCheckoutFoldMessages", () => {
       anyoneOpensHeading: "누가 열 수 있나요",
       refundLink: "환불 정책 보기",
     });
+  });
+
+  it("영어 로캘은 한글이 없는 영어 접힘 문구를 받고 청약철회 안내 칸은 원문 전체를 둔다", () => {
+    const en = getCheckoutFoldMessages("en");
+    expect(en).toBe(CHECKOUT_FOLD_MESSAGES_EN);
+    const texts = [en.foldOpen, en.foldClose, en.deliveryMethodHeading, en.withdrawalHeading, en.anyoneOpensHeading, en.refundLink];
+    for (const text of texts) {
+      expect(text.trim(), "빈 칸").not.toBe("");
+      expect(/[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(text), `한글이 든 영어 문구: ${text}`).toBe(false);
+    }
+    expect(en.keepFullWithdrawalNotice).toBe(true);
+    expect(CHECKOUT_FOLD_MESSAGES_KO.keepFullWithdrawalNotice).toBeUndefined();
   });
 });

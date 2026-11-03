@@ -17,15 +17,17 @@
 import type { ButtonHTMLAttributes, InputHTMLAttributes, JSX, ReactNode } from "react";
 
 import { CheckoutNoticeFold } from "./CheckoutNoticeFold";
-import { splitWithdrawalNotice } from "./checkout-messages";
+import { CHECKOUT_FOLD_MESSAGES_KO, splitWithdrawalNotice } from "./checkout-messages";
 import type { CheckoutFoldMessages, CheckoutSectionHeadings, OpenStepCheckoutMessages } from "./checkout-messages";
 import { NOTICE_BOX_CLASS } from "./notice-style";
 import { UX_KEY_ATTR, uxKeyCheckoutFold } from "./ux-key";
 
 export interface CheckoutOpenStepBlockProps {
   messages: OpenStepCheckoutMessages;
-  foldMessages: CheckoutFoldMessages;
-  refundPolicyHref: string;
+  /** 넘기지 않으면 한국어 접힘 문구를 쓴다. open-to-unlock 블록 시험이 이 값 없이 블록만 그린다. */
+  foldMessages?: CheckoutFoldMessages;
+  /** 넘기지 않으면 한국어 환불 정책 주소를 쓴다. */
+  refundPolicyHref?: string;
   consentInputProps?: Omit<InputHTMLAttributes<HTMLInputElement>, "type">;
   payButtonProps?: Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children">;
   children?: ReactNode;
@@ -41,10 +43,13 @@ export interface CheckoutOpenStepBlockProps {
 
 const UX_KEY_PREFIX = "ux.open_to_unlock.04";
 
+/** 한국어 환불 정책 공개 주소다. 한국어는 언어 접두어가 없다(`publicPath("ko", "/legal/refund")`). */
+const DEFAULT_REFUND_POLICY_HREF = "/legal/refund";
+
 export function CheckoutOpenStepBlock({
   messages,
-  foldMessages,
-  refundPolicyHref,
+  foldMessages = CHECKOUT_FOLD_MESSAGES_KO,
+  refundPolicyHref = DEFAULT_REFUND_POLICY_HREF,
   consentInputProps,
   payButtonProps,
   children,
@@ -54,6 +59,7 @@ export function CheckoutOpenStepBlock({
   headings,
 }: CheckoutOpenStepBlockProps): JSX.Element {
   const { beforeOpen, restriction } = splitWithdrawalNotice(messages.withdrawalNotice);
+  const foldedWithdrawalNotice = foldMessages.keepFullWithdrawalNotice ? messages.withdrawalNotice : beforeOpen;
 
   return (
     <>
@@ -68,7 +74,7 @@ export function CheckoutOpenStepBlock({
 
         <h3 className="mt-3 text-sm font-semibold">{headings?.withdrawalHeading || foldMessages.withdrawalHeading}</h3>
         <div {...{ [UX_KEY_ATTR]: `${UX_KEY_PREFIX}.withdrawal_notice` }} className={`mt-2 ${NOTICE_BOX_CLASS}`}>
-          {beforeOpen}
+          {foldedWithdrawalNotice}
         </div>
 
         <h3 className="mt-3 text-sm font-semibold">{foldMessages.anyoneOpensHeading}</h3>

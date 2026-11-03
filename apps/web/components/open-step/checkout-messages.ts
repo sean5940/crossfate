@@ -100,12 +100,33 @@ export interface CheckoutFoldMessages {
   withdrawalHeading: string;
   anyoneOpensHeading: string;
   refundLink: string;
+  /**
+   * 참이면 접힘 안 청약철회 안내 칸에 앞 문장만이 아니라 원문 전체를 둔다. 제한 사실 문장은 그래도 접힘 밖에 따로 보인다.
+   * 영어 결제 화면만 켠다. 영어 청약철회 안내 칸은 UX-global-launch-04 원문 그대로여야 한다(TC-global-launch-028).
+   */
+  keepFullWithdrawalNotice?: boolean;
 }
 
 export const CHECKOUT_FOLD_MESSAGES_KO: CheckoutFoldMessages = openStepCheckoutDictionary.ko.checkoutFold;
 
+/**
+ * 영어 결제 화면의 접힘 문구다. 어느 명세에도 영어 값이 없어 이 task 에서 정했다.
+ * 두 소제목은 이미 영어 결제 화면에 있던 머리말(`getCheckoutSectionHeadings("en")`)과 같은 글이다.
+ * 영어 화면에는 한글이 없어야 해서 한국어로 돌리지 않는다(TC-global-launch-003·006).
+ */
+export const CHECKOUT_FOLD_MESSAGES_EN: CheckoutFoldMessages = {
+  foldOpen: "Show details before you pay",
+  foldClose: "Hide details before you pay",
+  deliveryMethodHeading: "How the report is delivered",
+  withdrawalHeading: "Cancellation and refunds",
+  anyoneOpensHeading: "Who can open it",
+  refundLink: "View refund policy",
+  keepFullWithdrawalNotice: true,
+};
+
 /** 사전에 접힘 문구가 없는 로캘은 한국어 문구를 돌려준다. */
 export function getCheckoutFoldMessages(locale: string): CheckoutFoldMessages {
+  if (locale === "en") return CHECKOUT_FOLD_MESSAGES_EN;
   const entry = Object.hasOwn(DICTIONARY, locale) ? DICTIONARY[locale] : undefined;
   return entry?.checkoutFold ?? CHECKOUT_FOLD_MESSAGES_KO;
 }
