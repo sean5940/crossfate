@@ -137,7 +137,7 @@ superseded-by: null
 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
-| 1 | | | | |
+| 1 | V2 (batch 1 몫) 충족 · static: 이 batch 심볼 전부를 ADR-0023 6절 원문과 글자 대조했고 `gate_verify.sh` 의 typecheck 통과로 export 가 컴파일됨. 숫자·이름 상수 5개(`READING_COUNT_MIN`=100 · `READING_COUNT_TIMEOUT_MS`=500 · `READING_COUNT_TTL_MS`=600_000 · `READING_COUNT_RETRY_AFTER_MS`=60_000 · `HOME_READING_COUNT_ENV`='HOME_READING_COUNT')와 `START_INTENT_PARAM`='start' 가 원문과 같다. 목록·문구 상수(`HOME_CARDS`·`HOME_MESSAGES_*`·`START_INTENT_MESSAGES`)는 빈 값이다. V1 은 batch 6 몫이나 래퍼(install·test·typecheck·lint·build)가 이 batch 에서 green | skip: worktree 에 graphify-out/graph.json 이 없다. 새 파일뿐이고 기존 export 변경 없음(caller 0) | 해당 없음: 몸체 없는 스텁이라 판별할 판정이 없다 | 없음: 스텁이라 결함 종류 다섯을 새로 쓰지 않는다. 주석 문체: 직역·의인화·자리 0건 |
 | 2 | | | | |
 | 3 | | | | |
 | 4 | | | | |
