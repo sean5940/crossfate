@@ -33,7 +33,7 @@ export interface CheckoutPayFlowProps {
   payFailedBack?: boolean;
   /** 제공 방법·청약철회 고지 위 머리말. */
   headings?: CheckoutSectionHeadings;
-  /** 결제 전 안내 접힘 문구. 넘기지 않으면 한국어 스텁 값이다. */
+  /** 결제 전 안내 접힘 문구. 넘기지 않으면 한국어 사전 값(`CHECKOUT_FOLD_MESSAGES_KO`)을 쓴다. */
   foldMessages?: CheckoutFoldMessages;
   /** 환불 정책 링크 주소. 넘기지 않으면 빈 문자열이다. */
   refundPolicyHref?: string;

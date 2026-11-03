@@ -10,6 +10,14 @@
     "openStepContract": {
       "deliveryMethodLabel": "제공 방법",
       "deliveryMethod": "결제가 확인되면 리포트 화면에 목차와 열어보기 버튼이 보이며, 열어보기를 눌러야 리포트 본문이 열립니다. 열어보기를 누르는 때 리포트 제공이 시작됩니다."
+    },
+    "checkoutFold": {
+      "foldOpen": "결제 전 안내 더 보기",
+      "foldClose": "결제 전 안내 접기",
+      "deliveryMethodHeading": "상품 제공 방법",
+      "withdrawalHeading": "청약철회 안내",
+      "anyoneOpensHeading": "누가 열 수 있나요",
+      "refundLink": "환불 정책 보기"
     }
   }
 }

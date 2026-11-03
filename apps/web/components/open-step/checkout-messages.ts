@@ -24,6 +24,7 @@ export interface OpenStepContractMessages {
 interface OpenStepCheckoutDictionaryEntry {
   openStepCheckout: OpenStepCheckoutMessages;
   openStepContract: OpenStepContractMessages;
+  checkoutFold?: CheckoutFoldMessages;
 }
 
 export const OPEN_STEP_CHECKOUT_MESSAGES_KO: OpenStepCheckoutMessages = openStepCheckoutDictionary.ko.openStepCheckout;
@@ -91,7 +92,7 @@ export const OPEN_STEP_RETIRED_PHRASES_KO: readonly string[] = [
   "결제해 리포트가 열린 뒤에는",
 ];
 
-/** 결제 전 안내 접힘에 쓰는 문구 여섯 칸이다 (ADR-0023 6절). 스텁이라 값은 비어 있다. */
+/** 결제 전 안내 접힘에 쓰는 문구 여섯 칸이다 (ADR-0023 6절). */
 export interface CheckoutFoldMessages {
   foldOpen: string;
   foldClose: string;
@@ -99,27 +100,60 @@ export interface CheckoutFoldMessages {
   withdrawalHeading: string;
   anyoneOpensHeading: string;
   refundLink: string;
+  /**
+   * 참이면 접힘 안 청약철회 안내 칸에 앞 문장만이 아니라 원문 전체를 둔다. 제한 사실 문장은 그래도 접힘 밖에 따로 보인다.
+   * 영어 결제 화면만 켠다. 영어 청약철회 안내 칸은 UX-global-launch-04 원문 그대로여야 한다(TC-global-launch-028).
+   */
+  keepFullWithdrawalNotice?: boolean;
 }
 
-export const CHECKOUT_FOLD_MESSAGES_KO: CheckoutFoldMessages = {
-  foldOpen: "",
-  foldClose: "",
-  deliveryMethodHeading: "",
-  withdrawalHeading: "",
-  anyoneOpensHeading: "",
-  refundLink: "",
+export const CHECKOUT_FOLD_MESSAGES_KO: CheckoutFoldMessages = openStepCheckoutDictionary.ko.checkoutFold;
+
+/**
+ * 영어 결제 화면의 접힘 문구다. 어느 명세에도 영어 값이 없어 이 task 에서 정했다.
+ * 두 소제목은 이미 영어 결제 화면에 있던 머리말(`getCheckoutSectionHeadings("en")`)과 같은 글이다.
+ * 영어 화면에는 한글이 없어야 해서 한국어로 돌리지 않는다(TC-global-launch-003·006).
+ */
+export const CHECKOUT_FOLD_MESSAGES_EN: CheckoutFoldMessages = {
+  foldOpen: "Show details before you pay",
+  foldClose: "Hide details before you pay",
+  deliveryMethodHeading: "How the report is delivered",
+  withdrawalHeading: "Cancellation and refunds",
+  anyoneOpensHeading: "Who can open it",
+  refundLink: "View refund policy",
+  keepFullWithdrawalNotice: true,
 };
 
+/** 사전에 접힘 문구가 없는 로캘은 한국어 문구를 돌려준다. */
 export function getCheckoutFoldMessages(locale: string): CheckoutFoldMessages {
-  void locale;
-  return CHECKOUT_FOLD_MESSAGES_KO;
+  if (locale === "en") return CHECKOUT_FOLD_MESSAGES_EN;
+  const entry = Object.hasOwn(DICTIONARY, locale) ? DICTIONARY[locale] : undefined;
+  return entry?.checkoutFold ?? CHECKOUT_FOLD_MESSAGES_KO;
 }
 
+/**
+ * 청약철회 안내를 마지막 마침표 뒤 공백에서 둘로 나눈다.
+ * 앞 문장은 마침표를 남기고, 합치면 `beforeOpen + " " + restriction` 이 원문이다.
+ */
 export function splitWithdrawalNotice(withdrawalNotice: string): { beforeOpen: string; restriction: string } {
-  void withdrawalNotice;
-  return { beforeOpen: "", restriction: "" };
+  const index = withdrawalNotice.lastIndexOf(". ");
+  if (index < 0) {
+    throw new Error("청약철회 안내에 문장을 나눌 마침표 뒤 공백이 없습니다.");
+  }
+  return { beforeOpen: withdrawalNotice.slice(0, index + 1), restriction: withdrawalNotice.slice(index + 2) };
 }
 
-export const CHECKOUT_RESTRICTION_SENTENCE_KO = "";
+const KO_WITHDRAWAL_PARTS = splitWithdrawalNotice(OPEN_STEP_CHECKOUT_MESSAGES_KO.withdrawalNotice);
 
-export const CHECKOUT_FOLDED_SENTENCES_KO: readonly string[] = [];
+export const CHECKOUT_RESTRICTION_SENTENCE_KO = KO_WITHDRAWAL_PARTS.restriction;
+
+function splitSentences(text: string): string[] {
+  return text.split(/(?<=\.) /);
+}
+
+/** 접힘 안에 두는 문장 목록이다. 제공 방법 문장들, 청약철회 앞 문장, 누구나 열기 고지 순서다. */
+export const CHECKOUT_FOLDED_SENTENCES_KO: readonly string[] = [
+  ...splitSentences(OPEN_STEP_CHECKOUT_MESSAGES_KO.deliveryMethod),
+  KO_WITHDRAWAL_PARTS.beforeOpen,
+  ...splitSentences(OPEN_STEP_CHECKOUT_MESSAGES_KO.anyoneOpensNotice),
+];

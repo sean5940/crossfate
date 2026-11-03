@@ -6,6 +6,7 @@ import { type ChangeEvent, useEffect, useRef, useState } from "react";
 
 import { confirmPayment, type FormState } from "@/app/actions";
 import { useI18n } from "@/i18n/client";
+import { publicPath } from "@/i18n/public-path";
 import { formatPriceLine, isOffListPrice, overseasChargeNotice, type SaleOffer } from "@/server/global-launch/sale-offer";
 
 import { LoadingScreen } from "../LoadingScreen";
@@ -171,7 +172,7 @@ export function SaleCheckoutForm({
         checkoutMessages={getOpenStepCheckoutMessages(locale)}
         headings={getCheckoutSectionHeadings(appLocale)}
         foldMessages={getCheckoutFoldMessages(locale)}
-        refundPolicyHref={saleLegalHref(appLocale, "refund")}
+        refundPolicyHref={publicPath(appLocale, "/legal/refund")}
         consentInputProps={{
           name: "consent",
           checked: agreed,

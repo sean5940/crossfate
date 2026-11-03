@@ -23,30 +23,40 @@ function keysOf(markup: string): string[] {
 }
 
 describe("CheckoutOpenStepBlock 선택 prop", () => {
-  it("선택 prop 이 모두 없으면 다섯 요소만 정해진 순서로 그리고 머리말은 그리지 않는다", () => {
+  it("선택 prop 이 모두 없으면 접힘 안 안내 셋 뒤에 환불 링크, 제한 사실 문장, 동의 칸, 결제 버튼 순서로 그린다", () => {
     const markup = html();
     expect(keysOf(markup)).toEqual([
+      "ux.epic_20261102.04.notice_fold",
+      "ux.epic_20261102.04.notice_toggle",
       "ux.open_to_unlock.04.delivery_method",
       "ux.open_to_unlock.04.withdrawal_notice",
       "ux.open_to_unlock.04.anyone_opens_notice",
+      "ux.epic_20261102.04.refund_link",
+      "ux.epic_20261102.04.restriction_sentence",
       "ux.open_to_unlock.04.consent_label",
       "ux.open_to_unlock.04.consent_checkbox",
       "ux.open_to_unlock.04.pay_button",
     ]);
-    expect(markup).not.toContain("<h3");
   });
 
-  it("빈 문자열 머리말은 h3 를 그리지 않고 마크업이 선택 prop 없을 때와 같다", () => {
+  it("빈 문자열 머리말은 접힘 문구 소제목으로 돌아가 마크업이 선택 prop 없을 때와 같다", () => {
     expect(html({ headings: { deliveryHeading: "", withdrawalHeading: "" } })).toBe(html());
   });
 
-  it("머리말을 넘기면 제공 방법 앞과 청약철회 안내 앞에 h3 를 그린다", () => {
+  it("구매자 칸 children 은 환불 링크 뒤 제한 사실 문장 앞에 놓이고 paySlot 이 있으면 그려지지 않는다", () => {
+    const markup = html({ children: <div data-testid="buyer">구매자</div> });
+    expect(markup.indexOf("refund_link")).toBeLessThan(markup.indexOf("data-testid=\"buyer\""));
+    expect(markup.indexOf("data-testid=\"buyer\"")).toBeLessThan(markup.indexOf("restriction_sentence"));
+    expect(html({ children: <div data-testid="buyer">구매자</div>, paySlot: <div>닫힘</div> })).not.toContain("buyer");
+  });
+
+  it("머리말을 넘기면 제공 방법 앞과 청약철회 안내 앞 소제목이 그 머리말로 바뀐다", () => {
     const markup = html({ headings: HEADINGS });
     const delivery = markup.indexOf(HEADINGS.deliveryHeading);
     const deliveryBody = markup.indexOf("delivery_method");
     const withdrawal = markup.indexOf(HEADINGS.withdrawalHeading);
     const withdrawalBody = markup.indexOf("withdrawal_notice");
-    expect(markup.match(/<h3/g)).toHaveLength(2);
+    expect(markup.match(/<h3/g)).toHaveLength(3);
     expect(delivery).toBeLessThan(deliveryBody);
     expect(withdrawal).toBeGreaterThan(deliveryBody);
     expect(withdrawal).toBeLessThan(withdrawalBody);
@@ -54,7 +64,7 @@ describe("CheckoutOpenStepBlock 선택 prop", () => {
 
   it("payButtonAddon 은 결제 버튼 안 글 뒤에 붙는다", () => {
     const markup = html({ payButtonAddon: <span data-testid="addon">진행</span> });
-    const button = markup.slice(markup.indexOf("<button"), markup.indexOf("</button>"));
+    const button = markup.slice(markup.indexOf('<button type="submit"'), markup.lastIndexOf("</button>"));
     expect(button).toContain(`${messages.payButton}<span data-testid="addon">진행</span>`);
   });
 
