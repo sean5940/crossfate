@@ -130,13 +130,32 @@ export function installRequestCounters(): RequestCounter {
     }),
   );
 
+  // `img.setAttribute("src", …)` 도 세려고 `Element.prototype.setAttribute` 를 감싼다. img 의 src 는 세기만 하고 속성은 쓰지 않는다.
+  // 한계: `img.src = …` 와 `setAttribute` 만 본다. `new Image()` 의 `src` 대입은 위 setter 가 세고, `srcset`·`<img>` 를 문자열로 넣는 innerHTML 은 보지 않는다.
+  const nativeSetAttribute = Element.prototype.setAttribute;
+  restores.push(
+    replaceProperty(Element.prototype, "setAttribute", {
+      writable: true,
+      value(this: Element, name: string, value: string) {
+        if (this instanceof HTMLImageElement && name.toLowerCase() === "src") {
+          hit([value]);
+          return;
+        }
+        nativeSetAttribute.call(this, name, value);
+      },
+    }),
+  );
+
+  let restored = false;
   const counter: RequestCounter = {
     count: () => calls,
     reset: () => {
       calls = 0;
     },
     restore: () => {
-      for (const restore of restores.reverse()) restore();
+      if (restored) return;
+      restored = true;
+      for (const restore of restores.slice().reverse()) restore();
       if (active === counter) active = null;
     },
   };

@@ -49,6 +49,8 @@ export interface ResizeObserverStub {
   restore(): void;
 }
 
+const activeResizeObserverStubs: ResizeObserverStub[] = [];
+
 /**
  * jsdom 에 없는 `ResizeObserver` 대역을 놓는다. 관찰을 시작한 요소마다 높이 `height` 를 알리는 콜백을 바로 부른다.
  * 되돌리는 것은 반환값의 `restore` 다.
@@ -71,11 +73,24 @@ export function installResizeObserverStub(height = 180): ResizeObserverStub {
   }
 
   host.ResizeObserver = StubResizeObserver;
-  return {
+  let restored = false;
+  const stub: ResizeObserverStub = {
     observed,
     restore() {
+      if (restored) return;
+      restored = true;
       if (had) host.ResizeObserver = previous;
       else delete host.ResizeObserver;
+      const at = activeResizeObserverStubs.indexOf(stub);
+      if (at >= 0) activeResizeObserverStubs.splice(at, 1);
     },
   };
+  activeResizeObserverStubs.push(stub);
+  return stub;
+}
+
+/** 놓인 `ResizeObserver` 대역을 모두 걷는다. TC 가 `afterEach` 에서 부른다. */
+export function resetResizeObserverStub(): void {
+  for (const stub of activeResizeObserverStubs.slice().reverse()) stub.restore();
+  activeResizeObserverStubs.length = 0;
 }

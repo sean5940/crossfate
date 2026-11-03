@@ -17,7 +17,7 @@ export const BIRTH_FIXTURE = {
 } as const satisfies BirthFixtureInput;
 
 /** 주소·쿠키·GA4 요청에 들어가면 안 되는 문자열이다. 날짜는 흔한 표기 셋을 모두 둔다. */
-export const BIRTH_FORBIDDEN_STRINGS = ["1990-05-17", "19900517", "1990.05.17", "08:30", "Seoul"] as const;
+export const BIRTH_FORBIDDEN_STRINGS = ["1990-05-17", "19900517", "1990.05.17", "08:30", "Seoul", "08%3A30", "08%3a30", "1990%2D05%2D17", "1990%2d05%2d17", "1990%2E05%2E17", "1990%2e05%2e17"] as const;
 
 /** 기준 시각이다. 한국 시각 2026-11-02 10:00 이다. */
 export const NOW_ISO = "2026-11-02T10:00:00+09:00";

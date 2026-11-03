@@ -18,7 +18,7 @@
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { installResizeObserverStub } from "./support/consent-render";
+import { installResizeObserverStub, resetResizeObserverStub } from "./support/consent-render";
 import {
   EPIC_KEY_NAMES,
   PAID_RESULT,
@@ -34,6 +34,7 @@ import {
   recordingOpener,
   requestCount,
   resetAnalyticsDoubles,
+  resetLocationRecorder,
   viewEventCount,
 } from "./support/shared";
 
@@ -41,6 +42,8 @@ afterEach(cleanup);
 afterEach(() => {
   freshDocument();
   resetAnalyticsDoubles();
+  resetLocationRecorder();
+  resetResizeObserverStub();
   clearAllCookies();
 });
 
@@ -122,9 +125,81 @@ describe("env: GA4 요청 세기", () => {
 
     expect(requestCount()).toBe(0);
   });
+
+  it("env: sendBeacon 을 GA4 주소로 부르면 (ㄷ) 이 1 늘고 GA4 아닌 주소면 늘지 않는다", () => {
+    installRequestCounters();
+
+    navigator.sendBeacon("https://crossfate.app/api/ping");
+    expect(requestCount()).toBe(0);
+    navigator.sendBeacon("https://www.google-analytics.com/g/collect");
+
+    expect(requestCount()).toBe(1);
+  });
+
+  it("env: XMLHttpRequest open 을 GA4 주소로 부르면 (ㄷ) 이 1 늘고 GA4 아닌 주소면 늘지 않는다", () => {
+    installRequestCounters();
+    const xhr = new XMLHttpRequest();
+
+    xhr.open("GET", "https://crossfate.app/api/ping");
+    expect(requestCount()).toBe(0);
+    xhr.open("GET", "https://www.google-analytics.com/g/collect");
+
+    expect(requestCount()).toBe(1);
+  });
+
+  it("env: Image 의 src 대입과 setAttribute src 를 GA4 주소로 부르면 (ㄷ) 이 각각 늘고 GA4 아닌 주소면 늘지 않는다", () => {
+    installRequestCounters();
+    const image = new Image();
+
+    image.src = "https://crossfate.app/pixel.png";
+    image.setAttribute("src", "https://crossfate.app/pixel.png");
+    expect(requestCount()).toBe(0);
+    image.src = "https://www.google-analytics.com/collect";
+    expect(requestCount()).toBe(1);
+    image.setAttribute("src", "https://www.google-analytics.com/collect");
+
+    expect(requestCount()).toBe(2);
+  });
+
+  it("env: 대역을 걷는 restore 를 두 번 불러도 원래 전역이 그대로 남는다", () => {
+    const originalFetch = globalThis.fetch;
+    const originalOpen = XMLHttpRequest.prototype.open;
+    const originalSetAttribute = Element.prototype.setAttribute;
+    const counter = installRequestCounters();
+
+    counter.restore();
+    counter.restore();
+
+    expect(globalThis.fetch).toBe(originalFetch);
+    expect(XMLHttpRequest.prototype.open).toBe(originalOpen);
+    expect(Element.prototype.setAttribute).toBe(originalSetAttribute);
+    expect(typeof navigator.sendBeacon).toBe("undefined");
+  });
 });
 
 describe("env: 이동 기록 대역", () => {
+  it("env: location.href 에 주소를 대입하면 href 로 기록되고 실제로 이동하지 않는다", () => {
+    const log = createEventLog();
+    const recorder = installLocationRecorder(log);
+
+    window.location.href = "https://pay.example/checkout";
+
+    expect(recorder.href).toEqual(["https://pay.example/checkout"]);
+    expect(log.entries.map((entry) => entry.kind)).toEqual(["location.href"]);
+    recorder.restore();
+    expect(window.location.href).toBe("https://crossfate.app/");
+  });
+
+  it("env: resetLocationRecorder 를 부르면 겹쳐 놓은 대역까지 한 번에 걷혀 원래 location 이 남는다", () => {
+    const before = window.location;
+    installLocationRecorder();
+    installLocationRecorder();
+
+    resetLocationRecorder();
+
+    expect(window.location).toBe(before);
+  });
+
   it("env: assign·replace·reload 를 부르면 인자와 횟수가 기록되고 기록기에도 차례로 쌓인다", () => {
     const log = createEventLog();
     const recorder = installLocationRecorder(log);
@@ -198,6 +273,15 @@ describe("env: ResizeObserver 대역", () => {
 
   it("env: 되돌리면 jsdom 원래대로 ResizeObserver 가 없다", () => {
     installResizeObserverStub().restore();
+
+    expect(typeof ResizeObserver).toBe("undefined");
+  });
+
+  it("env: resetResizeObserverStub 를 부르면 겹쳐 놓은 대역까지 한 번에 걷혀 ResizeObserver 가 없다", () => {
+    installResizeObserverStub();
+    installResizeObserverStub();
+
+    resetResizeObserverStub();
 
     expect(typeof ResizeObserver).toBe("undefined");
   });

@@ -163,7 +163,7 @@ export async function seedFile(dir: string, counts: ReadingCounts): Promise<Seed
   return ids;
 }
 
-/** `store.json` 의 읽기·궁합 키 수를 센다. 구현을 거치지 않는 독립 셈이다. */
+/** 시드 도우미(`fileReadingWorld`)가 쓴 `store.json` 의 읽기·궁합 키 수를 다시 센다. 구현 코드는 거치지 않지만 시드가 쓴 파일을 그대로 읽는 셈이다. */
 export async function countSeededFile(dir: string): Promise<ReadingCounts> {
   const parsed = JSON.parse(await readFile(path.join(dir, "store.json"), "utf8")) as { readings: object; matches: object };
   return { personal: Object.keys(parsed.readings).length, match: Object.keys(parsed.matches).length };

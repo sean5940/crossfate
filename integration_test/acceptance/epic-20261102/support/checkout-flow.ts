@@ -95,20 +95,30 @@ export function newStore(): MemoryPurchaseStore {
 export interface LocationRecorder {
   assign: string[];
   replace: string[];
+  /** `location.href = url` 대입으로 받은 주소다. 실제로 이동하지 않는다. */
+  href: string[];
   reload: number;
   restore(): void;
 }
 
+const activeLocationRecorders: LocationRecorder[] = [];
+
+/** 놓인 이동 기록 대역을 모두 걷는다. TC 가 `afterEach` 에서 부른다. */
+export function resetLocationRecorder(): void {
+  for (const recorder of activeLocationRecorders.slice().reverse()) recorder.restore();
+  activeLocationRecorders.length = 0;
+}
+
 /**
- * 전역 `location` 을 `assign`·`reload`·`replace` 만 기록 함수로 바꾼 대리 객체로 갈아 끼운다.
- * 나머지 읽기·쓰기는 실제 `location` 에 맡긴다. 되돌리는 것은 반환값의 `restore` 다.
- * `log` 가 있으면 `location.assign`·`location.reload`·`location.replace` 항목도 쌓는다.
+ * 전역 `location` 을 `assign`·`reload`·`replace` 와 `href` 대입만 기록하는 대리 객체로 갈아 끼운다.
+ * 나머지 읽기·쓰기는 실제 `location` 에 맡긴다. 되돌리는 것은 반환값의 `restore` 나 `resetLocationRecorder` 다.
+ * `log` 가 있으면 `location.assign`·`location.reload`·`location.replace`·`location.href` 항목도 쌓는다.
  */
 export function installLocationRecorder(log?: EventLog): LocationRecorder {
   const host = globalThis as object;
   const original = Object.getOwnPropertyDescriptor(host, "location");
   const real = window.location;
-  const recorder: LocationRecorder = { assign: [], replace: [], reload: 0, restore: () => undefined };
+  const recorder: LocationRecorder = { assign: [], replace: [], href: [], reload: 0, restore: () => undefined };
 
   const recorded: Record<string, (...args: unknown[]) => void> = {
     assign: (url) => {
@@ -134,15 +144,26 @@ export function installLocationRecorder(log?: EventLog): LocationRecorder {
       return typeof value === "function" ? value.bind(real) : value;
     },
     set(_target, prop, value) {
+      if (prop === "href") {
+        recorder.href.push(String(value));
+        log?.add("location.href", String(value));
+        return true;
+      }
       return Reflect.set(real, prop, value, real);
     },
   });
 
   Object.defineProperty(host, "location", { configurable: true, writable: true, value: proxy });
+  let restored = false;
   recorder.restore = () => {
+    if (restored) return;
+    restored = true;
     if (original) Object.defineProperty(host, "location", original);
     else delete (host as { location?: unknown }).location;
+    const at = activeLocationRecorders.indexOf(recorder);
+    if (at >= 0) activeLocationRecorders.splice(at, 1);
   };
+  activeLocationRecorders.push(recorder);
   return recorder;
 }
 
