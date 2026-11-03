@@ -16,9 +16,6 @@ import { pp } from "./support/public-urls";
 import { resetRequestHost, setRequestHost } from "./support/request-host";
 import { attempt, errorText, firstH1Text, renderOutcome, stubEnvs } from "./support/tc-helpers";
 
-/** epic-20261102 메인 대시보드의 영어 소개 제목. 메인 첫 h1 이다. */
-const EN_HOME_INTRO_TITLE = "Four readings from one birth date";
-
 // 루트 node_modules 에는 next 와 server-only 가 없고 apps/web 에만 있다. 대체 키는 apps/web 쪽 실제 파일 경로다.
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
 vi.mock("@/node_modules/next/headers.js", async () => (await import("./support/request-host")).nextHeadersHostModule);
@@ -113,17 +110,14 @@ describe("영어 공개 페이지", () => {
         if (h1 !== article?.title) problems.push(`${path}: h1 이 글 title 과 다름`);
       } else if (path === "/en/guides") {
         if (h1 !== "Guides") problems.push(`${path}: h1 이 Guides 아님 (${h1})`);
-      } else if (path === "/en") {
-        // epic-20261102 가 메인 첫 h1 을 사이트 이름(home.title)에서 대시보드 소개 제목으로 바꿨다.
-        // 사이트 이름은 JSON-LD name 으로 남으므로 여기서는 h1 이 영어 소개 제목인지만 본다.
-        // 기대값은 epic-20261102 인수 시험 문구 상수(support/copy.ts 의 en introTitle)와 같은 글이다.
-        const homeTitle = ui.ok ? jsonValue(ui.value, EN_HEADING_KEYS[0]) : null;
-        if (homeTitle === null) problems.push(`${path}: 문구 파일에 home.title 이 없음`);
-        if (h1 !== EN_HOME_INTRO_TITLE) problems.push(`${path}: h1 이 영어 소개 제목이 아님 (${h1})`);
       } else {
         const entry = pages.find((p) => p.paths.get("en") === path);
         const heading = entry !== undefined && seo.ok ? seo.value.publicPageHeading(entry, "en") : null;
         if (h1 !== heading) problems.push(`${path}: h1 이 publicPageHeading 과 다름 (${h1} / ${heading})`);
+        if (path === "/en") {
+          const homeTitle = ui.ok ? jsonValue(ui.value, EN_HEADING_KEYS[0]) : null;
+          if (homeTitle === null || h1 !== homeTitle) problems.push(`${path}: h1 이 문구 파일 home.title 과 다름`);
+        }
       }
     }
     expect(problems.slice(0, 10), `영어 렌더 어긋남 ${problems.length}건 (앞 10건)`).toEqual([]);
