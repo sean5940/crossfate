@@ -47,6 +47,8 @@ import { PurchaseReceipt } from "@/components/premium/PurchaseReceipt";
 import { LuckReportView } from "@/components/PremiumReports";
 import { ShareBar } from "@/components/ShareBar";
 import { GroupArea } from "@/components/fortune-calendar/GroupArea";
+import { StartSlot } from "@/components/start-intent/StartSlot";
+import { getStartIntentMessages } from "@/components/start-intent/messages";
 import { KeptDeepPanel } from "@/components/fortune-calendar/KeptDeepPanel";
 import { PastPeriodList } from "@/components/fortune-calendar/PastPeriodList";
 import { PeriodDeepArea } from "@/components/fortune-calendar/PeriodDeepArea";
@@ -59,6 +61,7 @@ import { genderPickView } from "@/lib/genderPick";
 import { findUnlockedPurchase, paymentAdapter } from "@/lib/purchase";
 import { receiptBusiness, receiptForOwner } from "@/lib/receipt";
 import { isOwner } from "@/lib/ownership";
+import { asAppLocale, parseStartIntent, resolveStartSlot, START_INTENT_PARAM } from "@/lib/start-intent";
 import { getReading } from "@/lib/store";
 import { hasTypeArt } from "@/lib/typeArt";
 import { getWeeklyViewStore, recordWeeklyView } from "@/server/metrics/weekly-views";
@@ -110,6 +113,15 @@ export default async function ResultPage({ params, searchParams }: Params) {
     yearView = await getResultYearView(id, now, { year: stringOf(query?.year), paid: stringOf(query?.paid) });
   }
 
+  // 카드에서 넘어온 시작 표시다. 기존 자리가 있을 때만 그 자리를 시작 자리로 감싼다.
+  const appLocale = asAppLocale(locale);
+  const startIntent = appLocale === null ? null : parseStartIntent(query?.[START_INTENT_PARAM], appLocale);
+  const startMessages = appLocale !== null && startIntent !== null ? getStartIntentMessages(appLocale, startIntent) : null;
+  // 궁합 초대 자리(결과 아래 링크)는 늘 그려지므로 시작 표시가 궁합이면 늘 감싼다.
+  const matchSlot =
+    resolveStartSlot({ intent: startIntent, hasGroupSlot: false, hasMatchInviteSlot: true }) === "match" &&
+    startMessages !== null;
+
   // 한국어이고 그룹 단계가 열렸을 때만 쿠키를 읽어 그룹 자리와 남은 판을 만든다.
   const groupOpen = isKoreanLocale(locale) && isPhaseReleased("group");
   let groupAreaBlock: ReactNode = null;
@@ -118,9 +130,20 @@ export default async function ResultPage({ params, searchParams }: Params) {
     const groupArea = await getResultGroupArea(id, locale, cookieHeader);
     const keptPanels = await getKeptDeepPanels(id, cookieHeader);
     const keptPaid = parsePaidMarker(stringOf(query?.paid));
+    const groupAreaView =
+      groupArea !== null ? <GroupArea resultId={id} locale={locale} links={groupArea.links} /> : null;
+    const groupSlot =
+      resolveStartSlot({ intent: startIntent, hasGroupSlot: groupArea !== null, hasMatchInviteSlot: false }) ===
+        "group" && startMessages !== null;
     groupAreaBlock = (
       <>
-        {groupArea !== null && <GroupArea resultId={id} locale={locale} links={groupArea.links} />}
+        {groupSlot ? (
+          <StartSlot intent="group" heading={startMessages.slotHeading}>
+            {groupAreaView}
+          </StartSlot>
+        ) : (
+          groupAreaView
+        )}
         {keptPanels.map((panel) => {
           // pastItem 은 함수라 클라이언트 컴포넌트로 넘기지 못한다. 서버에서 떼고 나머지만 넘긴다.
           const { pastItem: _unusedPastItem, ...deepMessages } = periodDeepMessagesKo("group-deep", String(panel.year), false);
@@ -243,6 +266,20 @@ export default async function ResultPage({ params, searchParams }: Params) {
       </>
     );
   }
+
+  const matchInviteBlock = (
+    <div className="mt-8">
+      <Link
+        href={localePath(locale, `/invite/${id}`)}
+        className="flex h-14 items-center justify-center rounded-full bg-[var(--color-gold)] text-lg font-semibold text-[var(--color-ink)] transition-transform active:scale-[0.98]"
+      >
+        {t.matchCta}
+      </Link>
+      <p className="mt-3 text-center text-xs text-[var(--color-muted)]">
+        {matchCtaNote}
+      </p>
+    </div>
+  );
 
   return (
     <main className="mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20">
@@ -414,17 +451,13 @@ export default async function ResultPage({ params, searchParams }: Params) {
 
       <ShareBar path={`/result/${id}`} />
 
-      <div className="mt-8">
-        <Link
-          href={localePath(locale, `/invite/${id}`)}
-          className="flex h-14 items-center justify-center rounded-full bg-[var(--color-gold)] text-lg font-semibold text-[var(--color-ink)] transition-transform active:scale-[0.98]"
-        >
-          {t.matchCta}
-        </Link>
-        <p className="mt-3 text-center text-xs text-[var(--color-muted)]">
-          {matchCtaNote}
-        </p>
-      </div>
+      {matchSlot ? (
+        <StartSlot intent="match" heading={startMessages.slotHeading}>
+          {matchInviteBlock}
+        </StartSlot>
+      ) : (
+        matchInviteBlock
+      )}
 
       {/* 결과를 만든 브라우저에만 보인다. 링크를 공유받은 사람은 지울 수 없다. */}
       {owner && <DeleteReading readingId={id} locale={locale} t={ui.deleteReading} />}

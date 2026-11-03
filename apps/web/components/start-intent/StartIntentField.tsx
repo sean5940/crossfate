@@ -1,9 +1,9 @@
 /**
- * 폼 안에 시작 표시를 싣는 숨은 칸. 지금은 몸체 없는 스텁이라 아무것도 그리지 않는다.
+ * 폼 안에 시작 표시를 싣는 숨은 칸. 제출 처리기가 이 값을 읽어 결과 주소에 잇는다.
  */
-import type { StartIntent } from "@/lib/start-intent";
+import { START_INTENT_PARAM, type StartIntent } from "@/lib/start-intent";
 
-export function StartIntentField(props: { intent: StartIntent | null }): null {
-  void props;
-  return null;
+export function StartIntentField({ intent }: { intent: StartIntent | null }) {
+  if (intent === null) return null;
+  return <input type="hidden" name={START_INTENT_PARAM} value={intent} />;
 }
