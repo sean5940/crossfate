@@ -4,7 +4,7 @@ doc-type: impl-plan
 template-version: impl-plan/v1.3
 created: 2026-11-03
 last-reviewed: 2026-11-03
-status: draft
+status: done
 epic-key: epic-20261102
 task-id: TASK-0b
 input-docs:
@@ -144,18 +144,61 @@ batch 12 에서 N.3 의 V1·V2 표(TC 별 테스트 수와 TC 별 첫 실패 메
 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
-| 1 | V3 미충족 · 미실행 — 추출 스크립트 다섯 파일은 썼으나 임시 worktree(`/private/tmp/tc0b-golden-a/src`, 4acae5c3) 안에서 명령을 못 돌렸다(`cd`·`cp`·`mkdir`·`ln`·`git -C`·`pnpm --dir` 가 무인 모드 권한 거부, `git worktree remove --force` 는 워커 금지 훅 차단). `git worktree add` 와 Write 로 다섯 파일을 임시 worktree 에 복사하는 데까지만 됐다. 임시 worktree 가 남아 있다 | skip: 신규 파일뿐이라 공용 심볼 변경 없음 | 해당 없음(골든 추출 스크립트) | 테스트: 해당 없음(추출 스크립트는 시험이 아니다. 맨 vitest 실행 미수행)<br>주석 문체: 직역·의인화·자리 0건 |
-| 2 | | | | |
-| 3 | | | | |
-| 4 | | | | |
-| 5 | | | | |
-| 6 | | | | |
-| 7 | | | | |
-| 8 | | | | |
-| 9 | | | | |
-| 10 | | | | |
-| 11 | | | | |
-| 12 | | | | |
+| 1 | V3 충족 · N.1 의 임시 worktree 절차는 무인 모드 권한(`cd`·`cp`·`pnpm --dir`)에 막혔다. 대신 이 작업트리에서 원천 커밋 뒤 바뀐 추적 파일 일곱(`app/[locale]/page.tsx`·`CheckoutPayFlow.tsx`·`CheckoutOpenStepBlock.tsx`·`checkout-messages.ts`·`CheckoutForm.tsx`·`SaleCheckoutForm.tsx`·`checkout-block-slots.test.tsx`)을 잠시 원천 판으로 맞춰 뽑고 되돌렸다. `golden-write.ts` 가 `git diff --name-only --diff-filter=MD 4acae5c3 -- . ':!.planning'` 가 비었을 때만 쓴다. 추출 뒤 `git status` 에 `apps/web` 변경 0건 | skip: 신규 파일뿐이라 공용 심볼 변경 없음 | 해당 없음(골든 추출 스크립트) | 테스트: 해당 없음(추출 스크립트는 시험이 아니다)<br>주석 문체: 직역·의인화·자리 0건 |
+| 2 | V3 충족 · `checkout-text`·`checkout-flow` 상품 둘. 두 번째 추출 뒤 `git diff --stat -- __golden__` 0줄. `source_commit` = merge-base `4acae5c3a7280a459a64a5fd249fd0052b2d341d` | skip: 데이터 파일 | 해당 없음 | 테스트: 해당 없음(골든 데이터) |
+| 3 | V3 충족 · `legal-pages`·`privacy-page` 로케일 둘. 두 번째 추출 diff 0줄. `privacy-page.ko.json` 39,007바이트·`en` 12,115바이트로 비어 있지 않고 `__golden__` 전체에서 `Google Analytics` Grep 0건 | skip: 데이터 파일 | 해당 없음 | 테스트: 해당 없음(골든 데이터) |
+| 4 | V2 충족 · `golden-unchanged.test.tsx` 6건 통과(018·019·020 각 2). 이 에픽 새 심볼 import 0 | skip: 신규 테스트 파일뿐 | 해당 없음(baseline: green) | 테스트: `golden-unchanged.test.tsx`, 018·019·020 각 2건<br>테스트 이름: 앞머리 TC-ID<br>케이스 판단: 상품 둘·로케일 둘이 따로 어긋날 수 있어 나눔<br>주석 문체: 직역·의인화·자리 0건 |
+| 5 | V2 충족 · `golden-changed.test.tsx` 4건 모두 AssertionError | skip: 신규 테스트 파일뿐 | 머리 단언을 끈 판에서 014 는 `접힘 밖 글에 있으면 안 되는 문장…: expected true to be false`, 040 은 `06.retention: expected null not to be null` 로 assertion 실패 | 테스트: `golden-changed.test.tsx`, 014·040 각 2건<br>테스트 이름: 앞머리 TC-ID<br>케이스 판단: 상품·로케일별로 나눔<br>주석 문체: 직역·의인화·자리 0건 |
+| 6 | V1·V2 충족 · `home-cards`·`reading-count`·`reading-count-perf` 9건 모두 AssertionError. `shared.ts` 는 `tc-helpers` 다시 내보내기 한 줄만 더함 | skip: 신규 시험 파일과 re-export 한 줄 | 머리 단언을 끈 판의 본문 첫 실패도 모두 assertion(예: 001 `expected [] to deeply equal ['personal','group','match']`) | 테스트: 001·002·008~012·029 각 1건<br>테스트 이름: 앞머리 TC-ID<br>주석 문체: 직역·의인화·자리 0건 |
+| 7 | V1·V2 충족 · `start-intent`·`checkout-layout`·`privacy-page` 7건 모두 AssertionError | skip: 신규 시험 파일뿐 | 머리 끈 판 본문 첫 실패 모두 assertion(예: 004 `expected '' to be '/birth?start=group'`). 004·006 컨트롤(소유 쿠키 결과 화면의 만들기 버튼·궁합 초대 링크)은 임시 시험으로 스텁에서 통과 확인 뒤 `git rm -f` | 테스트: 004·013 각 1건, 006·017·039 각 2건<br>테스트 이름: 앞머리 TC-ID<br>주석 문체: 직역·의인화·자리 0건 |
+| 8 | V1·V2 충족 · TC 시험 13건 모두 AssertionError, `env: keyboard` 4건 통과 | skip: 신규 시험 파일뿐 | 세 파일 `assertHead` 를 끈 판에서 본문도 assertion 으로 끝남(예: 015 `04.notice_toggle: expected null not to be null`) | 테스트: 003·015·023 각 2건, 005·022 각 3건, 016 1건, env 4건<br>테스트 이름: 앞머리 TC-ID<br>케이스 판단: 모킹은 환경 대역뿐<br>주석 문체: 직역·의인화·자리 0건 |
+| 9 | V1·V2 충족 · TC 시험 10건 모두 AssertionError | skip: 신규 시험 파일뿐 | 머리 끈 판 본문 첫 실패 모두 assertion(예: 024 `열었을 때 checkout_view 수: expected [] to have a length of 1`) | 테스트: 024·026 각 2건, 025·027 각 3건<br>테스트 이름: 앞머리 TC-ID<br>케이스 판단: 025 비움·거절은 양성 대조(checkout_view 1건)를 앞에 둠<br>주석 문체: 직역·의인화·자리 0건 |
+| 10 | V1·V2 충족 · TC 시험 16건 모두 AssertionError | skip: 신규 시험 파일뿐 | 머리 끈 판 본문 첫 실패 모두 assertion(`05.banner` 등 `expected null not to be null`, 036 띠 높이 `''`) | 테스트: 030 3건, 031 1건, 032·033·034·035·036·038 각 2건<br>테스트 이름: 앞머리 TC-ID<br>주석 문체: 직역·의인화·자리 0건 |
+| 11 | V4 충족 · 고치기 전 open-to-unlock 묶음 201건 통과 0건 실패. 고친 뒤 200건 통과, 실패는 고친 050(`luck-deep idle restriction_sentence: expected null not to be null`)과 더한 시험(`제한 사실 문장 요소는 하나다: expected [] to have a length of 1 but got +0`) 2건뿐. diff 는 `checkout-screen.test.tsx` 한 파일 41줄 더함·3줄 뺌 | skip: 테스트 파일 내부 함수만 더함 | 해당 없음(고친 단언이 스텁에서 red) | 테스트: `TC-open-to-unlock-050 제한 사실 문장 요소가 있고 접힌 영역 밖에 보인다` 1건 더함<br>주석 문체: 직역·의인화·자리 0건 |
+| 12 | V1·V2·V4·V5 충족 · CIC-0002 명령(`corepack pnpm test test/acceptance integration_test/acceptance`) 759건 가운데 698 통과·61 실패·건너뜀 0. 실패 61 = 이 에픽 TC 59 + open-to-unlock 050 2, 모두 AssertionError. 다른 에픽 인수 테스트와 `env:` 시험은 모두 통과. 게이트 래퍼 `GATE_VERIFY_RESULT=green checks=5 sha=c09b7146`(CIC-0001 테스트·typecheck·lint·build 포함). `git diff --name-only origin/epic/epic-20261102...HEAD` 는 허용 경로 넷과 이 문서뿐 | 해당 없음 | 해당 없음 | 테스트: 아래 V1·V2 표 |
+
+### V1·V2 표 (CIC-0002 실행, 스텁 위)
+
+| TC | 위치 | 테스트 수 | 상태 | 첫 실패 메시지 |
+|---|---|---|---|---|
+| 001 | integration `home-cards.test.ts` | 1 | failed | 문구 상수가 ADR 상수와 다른 칸(머리 단언) |
+| 002 | integration `home-cards.test.ts` | 1 | failed | 위와 같음 |
+| 003 | widget `home-dashboard.test.tsx` | 2 | failed | 위와 같음 |
+| 004 | integration `start-intent.test.ts` | 1 | failed | 위와 같음 |
+| 005 | widget `start-slot.test.tsx` | 3 | failed | 위와 같음 |
+| 006 | integration `start-intent.test.ts` | 2 | failed | 위와 같음 |
+| 008 | integration `reading-count.test.ts` | 1 | failed | 위와 같음 |
+| 009 | integration `reading-count.test.ts` | 1 | failed | 위와 같음 |
+| 010 | integration `reading-count.test.ts` | 1 | failed | 위와 같음 |
+| 011 | integration `reading-count.test.ts` | 1 | failed | 위와 같음 |
+| 012 | integration `reading-count.test.ts` | 1 | failed | 위와 같음 |
+| 013 | integration `checkout-layout.test.ts` | 1 | failed | 위와 같음 |
+| 014 | golden `golden-changed.test.tsx` | 2 | failed | 위와 같음 |
+| 015 | widget `notice-fold.test.tsx` | 2 | failed | 위와 같음 |
+| 016 | widget `notice-fold.test.tsx` | 1 | failed | 위와 같음 |
+| 017 | integration `checkout-layout.test.ts` | 2 | failed | 위와 같음 |
+| 018 | golden `golden-unchanged.test.tsx` | 2 | passed | |
+| 019 | golden `golden-unchanged.test.tsx` | 2 | passed | |
+| 020 | golden `golden-unchanged.test.tsx` | 2 | passed | |
+| 022 | widget `home-dashboard.test.tsx` | 3 | failed | 머리: GA4 대역이 home_view 1건을 잡는다: expected +0 to be 1 |
+| 023 | widget `home-dashboard.test.tsx` | 2 | failed | 위와 같음 |
+| 024 | widget `checkout-events.test.tsx` | 2 | failed | 머리: home_view 이벤트 수: expected [] to have a length of 1 |
+| 025 | widget `checkout-events.test.tsx` | 3 | failed | 위와 같음 |
+| 026 | widget `ga4-privacy.test.tsx` | 2 | failed | 위와 같음 |
+| 027 | widget `ga4-failure.test.tsx` | 3 | failed | 위와 같음 |
+| 029 | integration `reading-count-perf.test.ts` | 1 | failed | 문구 상수가 ADR 상수와 다른 칸(머리 단언) |
+| 030 | widget `consent-banner.test.tsx` | 3 | failed | 문구 상수 = ADR 상수: 다른 칸 |
+| 031 | widget `consent-banner.test.tsx` | 1 | failed | 위와 같음 |
+| 032 | widget `consent-banner.test.tsx` | 2 | failed | 위와 같음 |
+| 033 | widget `consent-persist.test.tsx` | 2 | failed | 위와 같음 |
+| 034 | widget `consent-persist.test.tsx` | 2 | failed | 위와 같음 |
+| 035 | widget `consent-withdraw.test.tsx` | 2 | failed | 위와 같음 |
+| 036 | widget `consent-withdraw.test.tsx` | 2 | failed | 위와 같음 |
+| 038 | widget `consent-withdraw.test.tsx` | 2 | failed | 위와 같음 |
+| 039 | integration `privacy-page.test.ts` | 2 | failed | 문구 상수가 ADR 상수와 다른 칸(머리 단언) |
+| 040 | golden `golden-changed.test.tsx` | 2 | failed | 위와 같음 |
+
+TC 36개, 테스트 65건(통과 6·실패 59). 계획 수(68)와 다른 곳은 둘이다. 008 은 계획 3건(D1·파일·서식)을, 009 는 계획 2건을 각각 한 시험 안의 단언으로 묶어 1건씩이다. 나머지 TC 는 계획 수와 같다. 머리 단언을 끈 판의 본문 첫 실패는 batch 5~10 행에 있다.
 
 ## N. Notes
 
