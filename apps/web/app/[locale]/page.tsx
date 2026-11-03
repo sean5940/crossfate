@@ -6,6 +6,7 @@ import { FaqList } from "@/components/FaqList";
 import { NoticeBanner } from "@/components/NoticeBanner";
 import { GuideIndexLink } from "@/components/guides/GuideIndexLink";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
+import { buttonPrimary, card } from "@/components/ui";
 import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { pageContext } from "@/i18n/server";
@@ -100,7 +101,7 @@ export default async function Home({ params }: Params) {
           {t.what.map((item) => (
             <li
               key={item.title}
-              className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] px-4 py-3.5"
+              className={`${card} px-4 py-3.5`}
             >
               <p className="font-display text-[15px] font-bold text-[var(--color-gold-soft)]">
                 {item.title}
@@ -115,7 +116,7 @@ export default async function Home({ params }: Params) {
 
       <Link
         href={href("/birth")}
-        className="mt-8 flex h-14 items-center justify-center rounded-full bg-[var(--color-gold)] text-lg font-semibold text-[var(--color-ink)] transition-transform active:scale-[0.98]"
+        className={`mt-8 ${buttonPrimary}`}
       >
         {t.cta}
       </Link>
@@ -142,7 +143,7 @@ export default async function Home({ params }: Params) {
             <li key={s.name}>
               <Link
                 href={href(`/system/${s.slug}`)}
-                className="block rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-5"
+                className={`block ${card} p-5`}
               >
                 <div className="flex items-baseline gap-2">
                   <p className="font-display text-[17px] font-bold text-[var(--color-gold-soft)]">
@@ -180,7 +181,7 @@ export default async function Home({ params }: Params) {
 
       <Link
         href={href("/birth")}
-        className="mt-14 flex h-14 items-center justify-center rounded-full bg-[var(--color-gold)] text-lg font-semibold text-[var(--color-ink)] transition-transform active:scale-[0.98]"
+        className={`mt-14 ${buttonPrimary}`}
       >
         {t.ctaBottom}
       </Link>

@@ -5,6 +5,7 @@
  * 동료가 있을 때의 아래쪽 초대 링크는 부르는 페이지가 `GroupInviteLink` 로 따로 둔다.
  */
 
+import { card } from "../ui";
 import type { GroupPeerCard } from "@/server/groups/group-view";
 
 import type { GroupPageMessages } from "./group-messages";
@@ -35,7 +36,7 @@ export function GroupPeerList({ peers, invitePath, messages }: GroupPeerListProp
           {peers.map((peer) => (
             <li
               key={peer.memberNo}
-              className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-5"
+              className={`${card} p-5`}
               {...fcKeyAttr("07", "member_card")}
             >
               <p className="font-display text-lg font-bold" {...fcKeyAttr("07", "member_label")}>

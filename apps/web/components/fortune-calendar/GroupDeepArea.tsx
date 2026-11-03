@@ -9,6 +9,7 @@
  * 클라이언트 번들에 실리는 모듈이라 서버 전용 모듈의 타입은 `import type` 으로만 가져온다.
  */
 
+import { card } from "../ui";
 import { useState, type JSX } from "react";
 
 import type { GroupAxisMember, GroupDeepBody } from "@/server/groups/group-deep-content";
@@ -49,7 +50,7 @@ function AxisCards(props: { members: readonly GroupAxisMember[]; messages: Group
       {props.members.map((member, index) => (
         <li
           key={member.memberNo}
-          className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-5"
+          className={`${card} p-5`}
           {...fcKeyAttr("07", "deep_member")}
         >
           <p

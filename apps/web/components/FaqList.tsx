@@ -1,3 +1,4 @@
+import { card } from "./ui";
 import type { FaqItem } from "@/server/seo/json-ld";
 
 /** 홈 FAQ 목록. 접힘(details)과 클래스는 그대로이고 data-faq-* 표지만 단다. */
@@ -8,7 +9,7 @@ export function FaqList({ items }: { items: readonly FaqItem[] }) {
         <details
           key={item.question}
           data-faq-item=""
-          className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] px-4 py-3.5"
+          className={`${card} px-4 py-3.5`}
         >
           <summary
             data-faq-question=""

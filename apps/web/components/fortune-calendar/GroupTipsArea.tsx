@@ -8,6 +8,7 @@
  * 클라이언트 번들에 실리는 모듈이라 서버 전용 모듈의 타입은 `import type` 으로만 가져온다.
  */
 
+import { card } from "../ui";
 import { useRouter } from "next/navigation";
 import { useState, type JSX } from "react";
 
@@ -84,7 +85,7 @@ export function GroupTipsArea(props: GroupTipsAreaProps): JSX.Element {
       ) : tips !== null ? (
         <ul className="mt-4 space-y-3">
           {tips.map((tip) => (
-            <li key={tip.memberNo} className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-5" {...fcKeyAttr("07", "tip_member")}>
+            <li key={tip.memberNo} className={`${card} p-5`} {...fcKeyAttr("07", "tip_member")}>
               <p className="font-display text-lg font-bold" {...fcKeyAttr("07", "tip_member_label")}>
                 {messages.memberLabel(tip.memberNo)}
               </p>

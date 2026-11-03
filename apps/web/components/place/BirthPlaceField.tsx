@@ -10,9 +10,9 @@ import { searchCities, type City } from "@/lib/geo/search";
 
 import { CityOptions } from "./CityOptions";
 import { useCities } from "./useCities";
+import { field } from "../ui";
 
-const FIELD =
-  "h-12 w-full rounded-xl border border-[var(--color-line)] bg-[var(--color-ink-soft)] px-3 text-[15px] outline-none focus:border-[var(--color-gold)]/60 disabled:opacity-40";
+const FIELD = `${field} px-3 text-[15px]`;
 
 /**
  * 나라 이름 목록.

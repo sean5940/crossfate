@@ -6,6 +6,7 @@
  * `aria-modal` 에 맞춰 Tab 은 창 안의 제목과 두 버튼 사이만 돈다.
  */
 
+import { card } from "../ui";
 import { useEffect, useId, useRef, type JSX, type KeyboardEvent, type RefObject } from "react";
 
 import { NOTICE_BOX_CLASS } from "@/components/open-step/notice-style";
@@ -73,7 +74,7 @@ export function GroupConfirmDialog(props: GroupConfirmDialogProps): JSX.Element 
         aria-modal="true"
         aria-labelledby={titleId}
         onKeyDown={onKeyDown}
-        className="w-full max-w-md rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-6"
+        className={`w-full max-w-md ${card} p-6`}
         {...fcKeyAttr("07", "confirm_dialog")}
       >
         <h2 id={titleId} ref={titleRef} tabIndex={-1} className="font-display text-xl font-bold break-keep outline-none" {...fcKeyAttr("07", "confirm_title")}>

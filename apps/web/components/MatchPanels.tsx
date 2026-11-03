@@ -2,6 +2,8 @@ import type { MatchProfile } from "@crossfate/narrate";
 
 import type { UiMessages } from "@/i18n/messages";
 
+import { card, cardAccent } from "./ui";
+
 type T = UiMessages["match"];
 
 /**
@@ -90,7 +92,7 @@ export function PeopleStrip({ profile }: { profile: MatchProfile }) {
       {profile.people.map((p) => (
         <div
           key={p.name}
-          className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-5"
+          className={`${card} p-5`}
         >
           <p className="text-[12px] text-[var(--color-muted)]">{p.name}</p>
           <p className="mt-1 font-display text-[17px] font-bold text-[var(--color-gold-soft)]">
@@ -119,7 +121,7 @@ export function AdvicePanel({ items, t }: { items: string[]; t: T }) {
         {items.map((a, i) => (
           <li
             key={a}
-            className="flex gap-3 rounded-2xl border border-[var(--color-gold)]/25 bg-[var(--color-gold)]/8 px-4 py-3.5"
+            className={`flex gap-3 ${cardAccent} px-4 py-3.5`}
           >
             <span className="font-display text-[15px] font-bold text-[var(--color-gold)]">
               {i + 1}
