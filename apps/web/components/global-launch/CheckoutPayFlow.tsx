@@ -2,7 +2,12 @@
 // 열어보기 다섯 요소에 결제 시작·결제창·진행 중 표시·실패 안내·거절 뒤 결제 불가 안내를 잇는다. 시그니처는 ADR-0012 6절 그대로.
 import { useEffect, useReducer, useRef, useState, type InputHTMLAttributes, type JSX, type ReactNode } from "react";
 
-import type { CheckoutSectionHeadings, OpenStepCheckoutMessages } from "@/components/open-step/checkout-messages";
+import {
+  CHECKOUT_FOLD_MESSAGES_KO,
+  type CheckoutFoldMessages,
+  type CheckoutSectionHeadings,
+  type OpenStepCheckoutMessages,
+} from "@/components/open-step/checkout-messages";
 import { CheckoutOpenStepBlock } from "@/components/open-step/CheckoutOpenStepBlock";
 
 import { checkoutPayReducer } from "./checkout-pay-state";
@@ -28,6 +33,10 @@ export interface CheckoutPayFlowProps {
   payFailedBack?: boolean;
   /** 제공 방법·청약철회 고지 위 머리말. */
   headings?: CheckoutSectionHeadings;
+  /** 결제 전 안내 접힘 문구. 넘기지 않으면 한국어 스텁 값이다. */
+  foldMessages?: CheckoutFoldMessages;
+  /** 환불 정책 링크 주소. 넘기지 않으면 빈 문자열이다. */
+  refundPolicyHref?: string;
 }
 
 export function CheckoutPayFlow({
@@ -42,6 +51,8 @@ export function CheckoutPayFlow({
   beforeStart,
   payFailedBack,
   headings,
+  foldMessages,
+  refundPolicyHref,
 }: CheckoutPayFlowProps): JSX.Element {
   const [state, dispatch] = useReducer(checkoutPayReducer, { phase: "idle" });
   const [ownChecked, setOwnChecked] = useState(false);
@@ -63,6 +74,8 @@ export function CheckoutPayFlow({
     return (
       <CheckoutOpenStepBlock
         messages={checkoutMessages}
+        foldMessages={foldMessages ?? CHECKOUT_FOLD_MESSAGES_KO}
+        refundPolicyHref={refundPolicyHref ?? ""}
         headings={headings}
         paySlot={<SaleUnavailableNotice screen="04" message={unavailableMessage} />}
       />
@@ -100,6 +113,8 @@ export function CheckoutPayFlow({
   return (
     <CheckoutOpenStepBlock
       messages={checkoutMessages}
+      foldMessages={foldMessages ?? CHECKOUT_FOLD_MESSAGES_KO}
+      refundPolicyHref={refundPolicyHref ?? ""}
       headings={headings}
       consentInputProps={{
         ...consentInputProps,
