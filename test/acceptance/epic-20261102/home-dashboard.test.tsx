@@ -233,6 +233,10 @@ describe("TC-epic-20261102-023 카드를 누르면 이동 전에 home_card_click
       const recorder = installLocationRecorder(log);
       const { container, unmount } = render(dashboard("ko", null));
       const link = found(byKey(container, epicKey(`01.card_${card}`)), `${card} 카드`);
+      // 테스트 계획대로 누르기 전에 기록을 비운다. 마운트 때 나간 home_view 는 TC-022 가 따로 센다.
+      await flush();
+      probe.calls.length = 0;
+      log.entries.length = 0;
 
       fireEvent.click(link);
       await flush();
