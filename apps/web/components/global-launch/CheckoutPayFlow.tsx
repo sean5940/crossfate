@@ -9,11 +9,13 @@ import {
   type OpenStepCheckoutMessages,
 } from "@/components/open-step/checkout-messages";
 import { CheckoutOpenStepBlock } from "@/components/open-step/CheckoutOpenStepBlock";
+import { openCheckoutWithTracking } from "@/lib/analytics/client";
+import type { CheckoutProduct } from "@/lib/analytics/events";
 
 import { checkoutPayReducer } from "./checkout-pay-state";
 import type { CheckoutPaymentMessages } from "./checkout-payment-messages";
 import type { CheckoutStartOutcome } from "./checkout-start-outcome";
-import { getPaymentWindowOpener, type PaymentWindowOpener } from "./payment-window";
+import { getPaymentWindowOpener, type PaymentWindowOpener, type PaymentWindowResult } from "./payment-window";
 import { SaleUnavailableNotice } from "./SaleUnavailableNotice";
 import { uxKeyGL } from "./ux-key";
 
@@ -37,6 +39,8 @@ export interface CheckoutPayFlowProps {
   foldMessages?: CheckoutFoldMessages;
   /** 환불 정책 링크 주소. 넘기지 않으면 빈 문자열이다. */
   refundPolicyHref?: string;
+  /** 넘기면 결제창을 열기 직전에 purchase_button_click 을 보내고 최대 300ms 기다린 뒤 연다. */
+  trackedProduct?: CheckoutProduct;
 }
 
 export function CheckoutPayFlow({
@@ -53,6 +57,7 @@ export function CheckoutPayFlow({
   headings,
   foldMessages,
   refundPolicyHref,
+  trackedProduct,
 }: CheckoutPayFlowProps): JSX.Element {
   const [state, dispatch] = useReducer(checkoutPayReducer, { phase: "idle" });
   const [ownChecked, setOwnChecked] = useState(false);
@@ -95,9 +100,23 @@ export function CheckoutPayFlow({
       return;
     }
     dispatch({ type: "started" });
-    let result;
+    let result: PaymentWindowResult;
     try {
-      result = await (opener ?? getPaymentWindowOpener()).open(outcome.checkout);
+      const payment = opener ?? getPaymentWindowOpener();
+      if (trackedProduct) {
+        // 결제창은 지표 전송이 끝나거나 300ms 가 지난 뒤 한 번만 열린다.
+        result = await new Promise<PaymentWindowResult>((resolve, reject) => {
+          openCheckoutWithTracking(trackedProduct, () => {
+            try {
+              resolve(payment.open(outcome.checkout));
+            } catch (error) {
+              reject(error);
+            }
+          });
+        });
+      } else {
+        result = await payment.open(outcome.checkout);
+      }
     } catch {
       result = { kind: "failed" as const, code: "unknown" };
     }
