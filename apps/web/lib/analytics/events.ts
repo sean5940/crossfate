@@ -51,7 +51,7 @@ export function sanitizeEventParams<E extends AnalyticsEventName>(
 }
 
 /** 아이디가 따라붙는 경로 키워드. 이 목록 밖 경로의 아이디는 지우지 못하므로 새 이벤트 자리가 생기면 함께 고친다. */
-const ID_FOLLOWS = new Set(["result", "match", "group", "report", "checkout", "payment"]);
+const ID_FOLLOWS = new Set(["result", "match", "group", "report", "checkout", "payment", "invite"]);
 
 export function sanitizePageUrl(href: string, siteOrigin: string): string {
   if (href === "") return "";

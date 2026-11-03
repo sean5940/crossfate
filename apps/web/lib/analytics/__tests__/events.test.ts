@@ -37,6 +37,11 @@ describe("sanitizePageUrl", () => {
     expect(sanitizePageUrl(`${ORIGIN}/en/result/abc123/checkout`, ORIGIN)).toBe(`${ORIGIN}/en/result/_/checkout`);
   });
 
+  it("초대·그룹 주소의 아이디 조각도 밑줄로 바꾼다", () => {
+    expect(sanitizePageUrl(`${ORIGIN}/ko/invite/abc123`, ORIGIN)).toBe(`${ORIGIN}/ko/invite/_`);
+    expect(sanitizePageUrl(`${ORIGIN}/ko/group/abc123/join`, ORIGIN)).toBe(`${ORIGIN}/ko/group/_/join`);
+  });
+
   it("다른 사이트 주소는 원점만 남긴다", () => {
     expect(sanitizePageUrl("https://example.com/result/abc?q=1", ORIGIN)).toBe("https://example.com/");
   });

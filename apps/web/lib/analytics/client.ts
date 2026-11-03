@@ -77,14 +77,21 @@ function prepare<E extends AnalyticsEventName>(
   const clean = sanitizeEventParams(name, params);
   if (clean === null) return null;
   const consent = getConsent();
-  if (consent === "denied") return null;
+  if (consent === "denied") {
+    queue.length = 0;
+    return null;
+  }
   if (consent === null) {
     queue.push({ name, params: clean });
     ensureConsentSubscription();
     return null;
   }
   const gtag = currentGtag();
-  if (gtag === null) queue.push({ name, params: clean });
+  if (gtag === null) {
+    // 허용했지만 로더가 아직 돌지 않았다. 그 사이 거두면 구독이 줄을 비운다
+    queue.push({ name, params: clean });
+    ensureConsentSubscription();
+  }
   return { gtag, clean };
 }
 

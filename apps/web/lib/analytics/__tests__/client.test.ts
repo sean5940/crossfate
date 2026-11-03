@@ -81,6 +81,18 @@ describe("trackEvent", () => {
     expect(calls).toHaveLength(1);
   });
 
+  it("허용 뒤 gtag 를 기다리던 줄은 거두면 비워져 다시 허용해도 보내지 않는다", () => {
+    const { calls, denyConsent, grantConsent } = install({ consent: "granted" });
+    const gtag = (window as unknown as { gtag: unknown }).gtag;
+    delete (window as unknown as { gtag?: unknown }).gtag;
+    trackEvent("home_view", { layout: "dashboard" });
+    denyConsent();
+    (window as unknown as { gtag: unknown }).gtag = gtag;
+    grantConsent();
+    flushQueuedEvents();
+    expect(calls).toHaveLength(0);
+  });
+
   it("gtag 가 던져도 부른 쪽에 예외를 올리지 않는다", () => {
     install({ consent: "granted" });
     (window as unknown as { gtag: unknown }).gtag = () => {
