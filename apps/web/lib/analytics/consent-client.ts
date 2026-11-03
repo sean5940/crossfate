@@ -8,7 +8,7 @@ import {
   readAnalyticsConsent,
   type AnalyticsConsent,
 } from "./consent";
-import { measurementIdFromEnv } from "./measurement-id";
+import { currentMeasurementId, setActiveMeasurementId } from "./measurement-id";
 
 /** 쿠키 설정 단추가 배너를 다시 열 때 내는 알림 이름. detail 에 `{ returnFocusTo }` 를 싣는다. */
 export const ANALYTICS_CONSENT_OPEN_EVENT = "analytics-consent-open";
@@ -31,7 +31,7 @@ export function getConsent(): AnalyticsConsent {
 export function setConsent(value: "granted" | "denied"): { persisted: boolean } {
   const previous = getConsent();
   if (value === "denied" && previous === "granted") {
-    withdrawAnalytics(measurementIdFromEnv());
+    withdrawAnalytics(currentMeasurementId());
   }
   let persisted = false;
   try {
@@ -104,4 +104,5 @@ export function subscribeConsent(
 export function resetConsentForTest(): void {
   for (const unsubscribe of [...unsubscribers]) unsubscribe();
   memoryConsent = null;
+  setActiveMeasurementId(null);
 }

@@ -10,7 +10,7 @@ import {
   type AnalyticsEventParamMap,
   type CheckoutProduct,
 } from "./events";
-import { measurementIdFromEnv } from "./measurement-id";
+import { currentMeasurementId, setActiveMeasurementId } from "./measurement-id";
 
 export const ANALYTICS_HANDOFF_TIMEOUT_MS = 300;
 
@@ -73,7 +73,7 @@ function prepare<E extends AnalyticsEventName>(
   params: AnalyticsEventParamMap[E],
 ): { gtag: GtagFn | null; clean: Record<string, string> } | null {
   if (typeof window === "undefined") return null;
-  if (measurementIdFromEnv() === null) return null;
+  if (currentMeasurementId() === null) return null;
   const clean = sanitizeEventParams(name, params);
   if (clean === null) return null;
   const consent = getConsent();
@@ -166,6 +166,7 @@ export function resetAnalyticsForTest(): void {
   queue = [];
   loaded = false;
   siteOrigin = null;
+  setActiveMeasurementId(null);
   unsubscribe?.();
   unsubscribe = null;
 }

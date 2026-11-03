@@ -26,6 +26,7 @@ import {
   setConsent,
   subscribeConsent,
 } from "@/lib/analytics/consent-client";
+import { setActiveMeasurementId } from "@/lib/analytics/measurement-id";
 import { AnalyticsLoader } from "./AnalyticsLoader";
 import { CONSENT_BANNER_SELECTOR, ConsentBanner } from "./ConsentBanner";
 import { getConsentMessages, privacyGa4Href } from "./messages";
@@ -84,6 +85,12 @@ export function ConsentProvider({ initialConsent, measurementId, siteOrigin, loc
   const lastPathname = useRef(pathname);
 
   const bannerOpen = consent === null || reopened;
+
+  // 이벤트 전송과 거두기가 환경값 대신 제공자가 받은 측정 ID 를 쓰게 한다. 자식의 passive effect 보다 먼저 돈다
+  useLayoutEffect(() => {
+    setActiveMeasurementId(measurementId);
+    return () => setActiveMeasurementId(null);
+  }, [measurementId]);
 
   // 서버가 넘긴 값보다 브라우저에 남은 값을 따른다. 브라우저에 값이 없으면 서버 값으로 쿠키를 다시 쓴다.
   useLayoutEffect(() => {
