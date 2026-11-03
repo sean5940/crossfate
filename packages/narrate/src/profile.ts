@@ -60,6 +60,26 @@ export interface AxisNarrative {
   systemLines: string[];
 }
 
+/** 유형 열쇠의 다섯 방향을 언어와 무관한 영문 코드로 옮기는 고정 표. */
+const TYPE_PART_CODE: Record<string, string> = {
+  발산: "out",
+  축적: "acc",
+  순환: "cir",
+  속전: "fast",
+  만전: "slow",
+  확장: "exp",
+  심화: "dep",
+  만기: "late",
+  조기: "early",
+};
+
+/** 문장을 고른 사전 자리. 사전 종류, 판정 이름, 그 목록 안 순번이다. */
+export interface PointSource {
+  system: string;
+  verdict: string;
+  slot: number;
+}
+
 /** 영역 하나를 한 덩어리로 읽히게 묶은 것. 화면의 주인공이다. */
 export interface DomainSection {
   domain: DomainId;
@@ -67,6 +87,8 @@ export interface DomainSection {
   headline: string;
   copy: string;
   points: string[];
+  /** `points` 와 같은 순서·길이로, 각 문장을 고른 사전 자리. */
+  pointSources: PointSource[];
   /** 체계가 갈릴 때만 붙는 한 줄. */
   nuance: string | null;
   /** 더 보고 싶은 사람을 위한 소축 서술. */
@@ -76,6 +98,8 @@ export interface DomainSection {
 export interface Profile {
   /** 유형 이름. 결과 화면의 첫 줄이 된다. */
   typeName: string;
+  /** 유형을 찾은 열쇠. 다섯 방향을 영문 코드로 옮겨 `-` 로 이은 값이다(예: `out-cir-fast-exp-late`). */
+  typeKey: string;
   /** 유형 문양. 축 조합에서 나오므로 같은 유형이면 같은 모양이다. */
   emblem: EmblemSpec;
   /** 유형 그림 파일 이름. 파일이 없으면 문양이 대신 나온다. */
@@ -248,11 +272,26 @@ export function buildProfile(
       .flatMap((v) => {
         const c = book[v.axis.id];
         const side = v.direction > 0 ? c.positive : c.negative;
-        return side.points.slice(0, 2);
+        const sideName = v.direction > 0 ? "positive" : "negative";
+        return side.points.slice(0, 2).map((text, slot) => ({
+          text,
+          source: { system: "axis", verdict: `${v.axis.id}_${sideName}`, slot },
+        }));
       });
+    const fromDomain = copy.points.map((text, i) => ({
+      text,
+      source: { system: "domain", verdict: `${d.id}_${positive ? "positive" : "negative"}`, slot: 2 + i },
+    }));
 
     // 소축에서 뽑은 것을 앞에 두고, 모자라면 대축 문장으로 채운다.
-    const points = [...new Set([...fromAxes, ...copy.points])].slice(0, 5);
+    // 같은 글이 겹치면 처음 나온 것을 남긴다.
+    const picked = new Map<string, PointSource>();
+    for (const p of [...fromAxes, ...fromDomain]) {
+      if (!picked.has(p.text)) picked.set(p.text, p.source);
+    }
+    const pointEntries = [...picked].slice(0, 5);
+    const points = pointEntries.map(([text]) => text);
+    const pointSources = pointEntries.map(([, source]) => source);
 
     return {
       domain: d.id,
@@ -260,6 +299,7 @@ export function buildProfile(
       headline: copy.headline,
       copy: copy.copy,
       points,
+      pointSources,
       nuance: hasSplit ? domainNuance(d.id, locale) : null,
       details: items.map(narrateOne),
     };
@@ -275,6 +315,15 @@ export function buildProfile(
 
   return {
     typeName,
+    typeKey: key
+      .split("-")
+      .map((part) => {
+        const code = TYPE_PART_CODE[part];
+        // 표에 없는 방향 이름이면 빈 조각으로 이어 붙이지 않고 바로 알린다.
+        if (code === undefined) throw new Error(`유형 방향 코드가 없다: ${part}`);
+        return code;
+      })
+      .join("-"),
     emblem: emblemFor(key),
     typeArt: type.art,
     typeLine,

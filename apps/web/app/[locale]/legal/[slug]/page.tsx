@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 
 import {
   GoverningLawClause,
@@ -23,6 +23,15 @@ import {
 import { getOpenStepTermsMessages } from "@/components/open-step/terms-messages";
 import { NoticeBanner } from "@/components/NoticeBanner";
 import { PreviousVersions } from "@/components/PreviousVersions";
+import { getReactionPrivacyMessages } from "@/components/reactions/privacy-messages";
+import {
+  COMMON_ENGLISH_EDITION_KEY,
+  PRIVACY_REACTION_REVISED_AT,
+  koPreviousTitle,
+  reactionItemIndex,
+  withReactionPrivacyRevision,
+} from "@/components/reactions/privacy-placement";
+import { ReactionPrivacyItem } from "@/components/reactions/ReactionPrivacyItem";
 import { card } from "@/components/ui";
 import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
@@ -49,6 +58,8 @@ type Params = { params: Promise<{ locale: string; slug: string }> };
 /** 열어보기 약관 절을 더하는 문서다. `server/open-step/guarded-routes.ts` 머리 주석의 대응표에 이 문서가 적혀 있다. */
 const REFUND_SLUG = "refund";
 const TERMS_SLUG = "terms";
+/** 결과 반응 기록 항목을 끼우는 문서다(ADR-0020 2절). */
+const PRIVACY_SLUG = "privacy";
 
 function PlainBody({ children }: { children: ReactNode }) {
   return <div className="mt-10 space-y-8">{children}</div>;
@@ -80,8 +91,11 @@ export default async function LegalPage({ params }: Params) {
   const t = ui.legalPage;
   const { slug } = await params;
   const country = await visitor();
-  const found = findLegal(locale, slug, country);
-  if (!found) notFound();
+  const listed = findLegal(locale, slug, country);
+  if (!listed) notFound();
+  // 처리방침은 반응 기록 개정일이 정해졌으면 바꾸기 전 맨 위 판 글을 이전 판에 더한다(null 이면 그대로)
+  const isPrivacy = listed.slug === PRIVACY_SLUG;
+  const found = isPrivacy ? withReactionPrivacyRevision(listed, PRIVACY_REACTION_REVISED_AT, koPreviousTitle) : listed;
   /**
    * 적용일이 오지 않은 새 판과 개정 공지는 서버 시계로 가른다. 이 페이지가 빌드 때 정적으로 굳으면
    * 배포 시점의 판정이 남아 적용일이 지나도 옛 판과 공지가 남는다. 위 `visitor()` 가 요청 헤더를 읽어
@@ -91,11 +105,21 @@ export default async function LegalPage({ params }: Params) {
   const { doc, upcoming, notice } = legalDocAt(found, new Date(), locale);
 
   // 열어보기 문장·새 절·접힘 Key 는 KR.ko 판에서만 그린다. 다른 판은 원문 그대로다.
-  const openStep = isOpenStepLegalEdition(editionFor(locale, country));
+  const edition = editionFor(locale, country);
+  const openStep = isOpenStepLegalEdition(edition);
   const clauseMessages = openStep ? getOpenStepLegalClauseMessages(locale) : null;
 
   // 영어 화면은 접속 나라와 무관한 공통 영어 판이다. 본문 컨테이너에 Key 를 달고 끝 요소를 더한다.
   const common = locale === "en";
+
+  // 반응 기록 항목은 지금 판 본문의 보관·파기 조항 앞에 끼우고 뒤 조항 번호를 하나씩 민다.
+  // 이전 판·새 판 미리 보기 접힘에는 두지 않는다. 처리방침이 아니면 -1 이다
+  const editionKey = common ? COMMON_ENGLISH_EDITION_KEY : edition ? `${edition.country}.${edition.locale}` : null;
+  const reactionAt = isPrivacy ? reactionItemIndex(editionKey, doc.sections.length) : -1;
+  const reactionItem = isPrivacy ? (
+    <ReactionPrivacyItem messages={getReactionPrivacyMessages(locale)} clauseNumberPrefix={`${reactionAt + 1}. `} />
+  ) : null;
+  const clauseNumber = (i: number) => i + 1 + (reactionAt >= 0 && i >= reactionAt ? 1 : 0);
   const Body = common ? LegalBody : PlainBody;
 
   // 영어 화면은 영문 표기를 쓴다. 한글 상호·주소가 남으면 영어 약관에 한글이 섞인다.
@@ -124,33 +148,37 @@ export default async function LegalPage({ params }: Params) {
 
       <Body>
         {doc.sections.map((s, i) => (
-          <section key={s.heading}>
-            <h2 className="font-display text-xl font-bold text-[var(--color-gold-soft)]">
-              {i + 1}. {s.heading}
-            </h2>
-            <div className="mt-3 space-y-2.5">
-              {s.paragraphs.map((p) => {
-                const split = clauseMessages ? splitClauseParagraph(doc.slug, p) : null;
-                return (
-                  <p
-                    key={p}
-                    className="text-[14px] leading-relaxed text-[var(--color-text)]/85"
-                  >
-                    {clauseMessages && split ? (
-                      <>
-                        {split.before}
-                        <OpenStepClauseSentence element={split.element} messages={clauseMessages} />
-                        {split.after}
-                      </>
-                    ) : (
-                      p
-                    )}
-                  </p>
-                );
-              })}
-            </div>
-          </section>
+          <Fragment key={s.heading}>
+            {i === reactionAt && reactionItem}
+            <section>
+              <h2 className="font-display text-xl font-bold text-[var(--color-gold-soft)]">
+                {clauseNumber(i)}. {s.heading}
+              </h2>
+              <div className="mt-3 space-y-2.5">
+                {s.paragraphs.map((p) => {
+                  const split = clauseMessages ? splitClauseParagraph(doc.slug, p) : null;
+                  return (
+                    <p
+                      key={p}
+                      className="text-[14px] leading-relaxed text-[var(--color-text)]/85"
+                    >
+                      {clauseMessages && split ? (
+                        <>
+                          {split.before}
+                          <OpenStepClauseSentence element={split.element} messages={clauseMessages} />
+                          {split.after}
+                        </>
+                      ) : (
+                        p
+                      )}
+                    </p>
+                  );
+                })}
+              </div>
+            </section>
+          </Fragment>
         ))}
+        {reactionAt === doc.sections.length && reactionItem}
         {openStep && doc.slug === REFUND_SLUG && (
           <OpenStepTermsSection messages={getOpenStepTermsMessages(locale)} />
         )}

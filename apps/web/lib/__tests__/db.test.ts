@@ -3,6 +3,9 @@ import path from "node:path";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { createD1ReactionStore } from "@/server/reactions/d1-reaction-store";
+import { createFileReactionStore } from "@/server/reactions/file-reaction-store";
+
 import { d1Store } from "../db/d1";
 import { fileStore } from "../db/file";
 import { createD1GroupStore } from "../../server/groups/d1-group-store";
@@ -433,6 +436,77 @@ describe.each([
 
     expect(await s.markPurchaseRefunded("pay-9", "2026-10-09T01:00:00.000Z")).toBeNull();
     expect(await s.findPurchase("luck-deep", "abc")).toEqual(kept);
+  });
+});
+
+/**
+ * 결과를 지우는 두 길(직접 지우기와 보관 기간 지우기)이 그 결과의 반응도 같이 지운다.
+ * 파일은 반응을 같은 store.json 에 두므로 DATA 폴더의 반응 저장소로 넣고 읽는다.
+ */
+describe.each([
+  [
+    "파일 저장소",
+    () => ({
+      store: fileStore(),
+      reactions: createFileReactionStore(DATA),
+    }),
+  ],
+  [
+    "D1 저장소",
+    () => {
+      const db = sqliteD1();
+      return { store: d1Store(db), reactions: createD1ReactionStore(db) };
+    },
+  ],
+] as const)("결과를 지울 때 반응 지우기: %s", (_name, make) => {
+  afterEach(async () => {
+    await rm(path.join(DATA, "store.json"), { force: true });
+  });
+
+  const T = new Date("2026-11-03T01:00:00.000Z");
+
+  it("결과를 지우면 그 결과의 반응만 사라지고 다른 결과의 반응은 그대로다", async () => {
+    const { store: s, reactions } = make();
+    const a = await s.saveReading({ date: "1994-03-15" });
+    const b = await s.saveReading({ date: "1991-08-23" });
+    await reactions.saveReaction(a.id, "type32:a:0", "yes", T);
+    await reactions.saveReaction(b.id, "type32:a:0", "no", T);
+
+    expect(await s.deleteReading(a.id)).toBe(true);
+
+    expect(await reactions.listReactions(a.id)).toEqual({});
+    expect(await reactions.listReactions(b.id)).toEqual({ "type32:a:0": "no" });
+  });
+
+  it("보관 기간이 지난 결과를 지우면 그 반응도 사라지고 남긴 결과의 반응은 그대로다", async () => {
+    const { store: s, reactions } = make();
+    const old = await s.saveReading({ date: "1994-03-15" });
+    await reactions.saveReaction(old.id, "type32:a:0", "yes", T);
+    // 기준 시각 사이에 두 결과를 저장해 하나만 만료되게 한다.
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    const cutoff = new Date().toISOString();
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    const fresh = await s.saveReading({ date: "1991-08-23" });
+    await reactions.saveReaction(fresh.id, "type32:a:0", "no", T);
+
+    await s.purgeExpired(cutoff, "2000-01-01T00:00:00.000Z");
+
+    expect(await reactions.listReactions(old.id)).toEqual({});
+    expect(await reactions.listReactions(fresh.id)).toEqual({ "type32:a:0": "no" });
+  });
+});
+
+describe("D1 결과 지우기 묶음", () => {
+  it("결과를 지우는 요청은 반응과 궁합과 결과를 db.batch 한 번에 담는다", async () => {
+    const db = sqliteD1();
+    const batch = vi.spyOn(db, "batch");
+    const s = d1Store(db);
+    const a = await s.saveReading({ date: "1994-03-15" });
+
+    await s.deleteReading(a.id);
+
+    expect(batch).toHaveBeenCalledTimes(1);
+    expect(batch.mock.calls[0]?.[0]).toHaveLength(3);
   });
 });
 

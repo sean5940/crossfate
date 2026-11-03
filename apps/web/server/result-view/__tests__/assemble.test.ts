@@ -1,0 +1,158 @@
+// @vitest-environment node
+import { describe, expect, it } from "vitest";
+import { RESULT_LAYOUT_MESSAGES_KO } from "@/components/result-layout/messages";
+import { PERSONALITY_SECTION_ID, assembleResultBody, insertSectionAfter } from "../assemble";
+import type { ResultBodyModel } from "../assemble";
+import type { ReadingSentence, ResultReading } from "../result-reading-source";
+
+function sentences(prefix: string, count: number): ReadingSentence[] {
+  return Array.from({ length: count }, (_, i) => ({
+    text: `${prefix}${i}`,
+    source: { system: "axis", verdict: "A1_positive", slot: i },
+  }));
+}
+
+function readingWith(featureCount: number, extra: Partial<ResultReading> = {}): ResultReading {
+  return {
+    resultId: "r1",
+    locale: "ko",
+    typeBlock: { name: "유형", imageSrc: "/types/a.jpg", imageAlt: "유형" },
+    yearFortune: sentences("올해", 1),
+    personality: { features: sentences("특징", featureCount), others: sentences("기타", 1) },
+    birthTimeKnown: true,
+    sections: [],
+    ...extra,
+  };
+}
+
+const messages = RESULT_LAYOUT_MESSAGES_KO;
+
+function assemble(reading: ResultReading, options: { isCreator?: boolean; paidSlotShown?: boolean } = {}) {
+  return assembleResultBody({
+    reading,
+    isCreator: options.isCreator ?? false,
+    saved: {},
+    messages,
+    paidSlotShown: options.paidSlotShown ?? true,
+  });
+}
+
+describe("결과 본문 모델 조립", () => {
+  it("창작자이고 특징이 6개면 앞 4개가 반응 항목이 되고 성격 설명 구획에는 나머지 특징과 기타만 담긴다", () => {
+    const model = assemble(readingWith(6), { isCreator: true });
+    expect(model.reactions?.items.map((i) => i.text)).toEqual(["특징0", "특징1", "특징2", "특징3"]);
+    expect(model.sections[0]).toEqual({
+      id: PERSONALITY_SECTION_ID,
+      title: messages.personalityTitle,
+      kind: "sentences",
+      sentences: ["특징4", "특징5", "기타0"],
+    });
+  });
+
+  it("창작자가 아니면 반응 묶음이 없고 특징 전체가 성격 설명 구획에 담긴다", () => {
+    const model = assembleResultBody({
+      reading: readingWith(6),
+      isCreator: false,
+      saved: { "axis:A1_positive:0": "yes" },
+      messages,
+      paidSlotShown: true,
+    });
+    expect(model.reactions).toBeNull();
+    expect(model.sections[0]).toMatchObject({
+      sentences: ["특징0", "특징1", "특징2", "특징3", "특징4", "특징5", "기타0"],
+    });
+  });
+
+  it("창작자여도 특징이 2개면 반응 묶음이 없고 특징이 성격 설명 구획에 담긴다", () => {
+    const model = assemble(readingWith(2), { isCreator: true });
+    expect(model.reactions).toBeNull();
+    expect(model.sections[0]).toMatchObject({ sentences: ["특징0", "특징1", "기타0"] });
+  });
+
+  it("성격 설명 구획은 문장이 하나도 없으면 목록에서 빠진다", () => {
+    const model = assemble(readingWith(0, { personality: { features: [], others: [] } }));
+    expect(model.sections.map((s) => s.id)).not.toContain(PERSONALITY_SECTION_ID);
+  });
+
+  it("문장이 없는 구획은 제목째 빠지고 직접 그리는 구획은 남으며 나머지 차례는 읽기 결과 그대로다", () => {
+    const reading = readingWith(3, {
+      sections: [
+        { id: "life_flow", title: "삶", kind: "sentences", sentences: sentences("삶", 1) },
+        { id: "cautions", title: "주의", kind: "sentences", sentences: [] },
+        { id: "lucky_items", title: "행운", kind: "custom" },
+      ],
+    });
+    const model = assemble(reading);
+    expect(model.sections.map((s) => s.id)).toEqual([PERSONALITY_SECTION_ID, "life_flow", "lucky_items"]);
+  });
+
+  it("저장된 반응 가운데 지금 항목 키에 없는 값은 버린다", () => {
+    const model = assembleResultBody({
+      reading: readingWith(3),
+      isCreator: true,
+      saved: { "axis:A1_positive:1": "no", "axis:old:9": "yes" },
+      messages,
+      paidSlotShown: true,
+    });
+    expect(model.reactions?.saved).toEqual({ "axis:A1_positive:1": "no" });
+  });
+});
+
+describe("운세 요약 모델", () => {
+  it("올해 운세가 한 문장이면 요약은 그 한 줄이고 제목은 사전 문구다", () => {
+    const model = assemble(readingWith(3, { yearFortune: [{ text: "올해는 길어요.", source: { system: "axis", verdict: "v", slot: 0 } }] }));
+    expect(model.fortuneSummary.title).toBe(messages.fortuneSummaryTitle);
+    expect(model.fortuneSummary.lines).toEqual(["올해는 길어요."]);
+  });
+
+  it("올해 운세 글을 문장 단위로 나눠 앞 세 줄만 쓴다", () => {
+    const year = [
+      { text: "하나예요. 둘이에요.", source: { system: "axis", verdict: "v", slot: 0 } },
+      { text: "셋이에요. 넷이에요.", source: { system: "axis", verdict: "v", slot: 1 } },
+    ];
+    const model = assemble(readingWith(3, { yearFortune: year }));
+    expect(model.fortuneSummary.lines).toEqual(["하나예요.", "둘이에요.", "셋이에요."]);
+  });
+
+  it("올해 운세가 비어 있으면 줄을 채우지 않아 요약 줄이 0개다", () => {
+    const model = assemble(readingWith(3, { yearFortune: [] }));
+    expect(model.fortuneSummary.lines).toEqual([]);
+  });
+
+  it("출생 시각을 모르는 결과에만 시각 없음 안내가 담긴다", () => {
+    const unknown = assemble(readingWith(3, { birthTimeKnown: false }));
+    const known = assemble(readingWith(3, { birthTimeKnown: true }));
+    expect(unknown.fortuneSummary.birthTimeNotice).toBe(messages.birthTimeNotice);
+    expect(known.fortuneSummary.birthTimeNotice).toBeNull();
+  });
+});
+
+describe("유료 안내 자리를 둘지", () => {
+  it("페이지가 자리를 빼라고 넘기면 모델의 paidSlotShown 이 거짓이고 두라고 넘기면 참이다", () => {
+    expect(assemble(readingWith(3), { paidSlotShown: false }).paidSlotShown).toBe(false);
+    expect(assemble(readingWith(3), { paidSlotShown: true }).paidSlotShown).toBe(true);
+  });
+});
+
+describe("구획 끼우기", () => {
+  const base: ResultBodyModel = {
+    fortuneSummary: { title: "", lines: [], birthTimeNotice: null },
+    paidSlotShown: true,
+    typeBlock: { name: "", imageSrc: "", imageAlt: "" },
+    reactions: null,
+    sections: [
+      { id: "a", title: "a", kind: "custom" },
+      { id: "b", title: "b", kind: "custom" },
+    ],
+  };
+  const added = { id: "x", title: "x", kind: "custom" } as const;
+
+  it("기준 구획이 있으면 그 바로 뒤에 끼운다", () => {
+    expect(insertSectionAfter(base, "a", added).sections.map((s) => s.id)).toEqual(["a", "x", "b"]);
+  });
+
+  it("기준 구획이 없으면 끝에 붙이고 원본은 바꾸지 않는다", () => {
+    expect(insertSectionAfter(base, "none", added).sections.map((s) => s.id)).toEqual(["a", "b", "x"]);
+    expect(base.sections).toHaveLength(2);
+  });
+});

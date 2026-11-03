@@ -1,0 +1,65 @@
+/**
+ * 결과 화면 Key 머리와 문구 값 목록(테스트 계획 1절 원문)을 글자 그대로 담은 상수와 견주기 도우미다.
+ *
+ * TC 파일은 머리에서 구현의 메시지 상수가 아래 값과 같은지 먼저 확인한다.
+ *
+ *   expect(diffCopy(LAYOUT_KO, RESULT_LAYOUT_MESSAGES_KO)).toEqual([]);
+ *
+ * 필드 이름은 구현의 `ResultLayoutMessages`·`ReactionMessages` 필드 이름과 같게 둔다.
+ * Key 는 `uxKey("01.paid_slot")` 처럼 머리를 붙여 만든다. 레지스트리 문자열과의 견주기는 TC 가 한다.
+ */
+
+export const UX_KEY_PREFIX = "ux.result_expectation_gap.";
+
+export function uxKey(shortKey: string): string {
+  return `${UX_KEY_PREFIX}${shortKey}`;
+}
+
+export const LAYOUT_KO = {
+  fortuneSummaryTitle: "올해의 운세",
+  personalityTitle: "성격 설명",
+  loading: "결과를 불러오고 있어요",
+  birthTimeNotice: "출생 시각을 넣지 않아 시간에 따라 달라지는 풀이는 빼고 봤어요.",
+} as const;
+
+export const LAYOUT_EN = {
+  fortuneSummaryTitle: "Your year ahead",
+  personalityTitle: "Personality",
+  loading: "Loading your result",
+  birthTimeNotice: "You left out your birth time, so readings that depend on the hour are not included.",
+} as const;
+
+export const REACTION_KO = {
+  heading: "이 특징이 나와 맞나요?",
+  yes: "맞다",
+  no: "아니다",
+  saved: "저장됨",
+  clearHint: "같은 답을 다시 누르면 저장한 답을 지워요",
+  processing: "처리하는 중…",
+  errorServer: "처리하지 못했어요. 다시 눌러 주세요.",
+  errorOffline: "인터넷에 연결되어 있지 않아 처리하지 못했어요. 연결을 확인하고 다시 눌러 주세요.",
+} as const;
+
+/** 영어 판은 선택지 둘만 정해져 있다. */
+export const REACTION_EN_PARTIAL = {
+  yes: "That's me",
+  no: "Not me",
+} as const;
+
+/** `REACTION_PRIVACY_MESSAGES.ko`. fields·purpose·retention 은 이 접두로 시작해야 한다. */
+export const PRIVACY_KO = {
+  heading: "결과 반응 기록",
+  fieldsPrefix: "모으는 항목:",
+  purposePrefix: "쓰는 목적:",
+  retentionPrefix: "보관 기간:",
+} as const;
+
+/** 기대 값 기준 키 순서로 다른 항목을 `<키>: 기대 "<a>" 실제 "<b>"` 로 낸다. 실제에 키가 없으면 실제 칸은 `(없음)` 이다. 같으면 빈 배열이다. */
+export function diffCopy(expected: Readonly<Record<string, string>>, actual: Readonly<Record<string, unknown>>): string[] {
+  return Object.entries(expected).flatMap(([key, want]) => {
+    const got = actual[key];
+    if (got === want) return [];
+    const shown = got === undefined ? "(없음)" : `"${String(got)}"`;
+    return [`${key}: 기대 "${want}" 실제 ${shown}`];
+  });
+}

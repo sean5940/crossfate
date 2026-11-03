@@ -52,10 +52,10 @@ export function ShareBar({ path, kind = "result" }: { path: string; kind?: "resu
 
   return (
     <div className={`mt-14 ${card} p-5`}>
-      <p className="text-[15px] font-semibold">{t.title}</p>
-      <p className="mt-1 text-[13px] leading-relaxed text-[var(--color-muted)]">
+      <div className="text-[15px] font-semibold">{t.title}</div>
+      <div className="mt-1 text-[13px] leading-relaxed text-[var(--color-muted)]">
         {t.note}
-      </p>
+      </div>
       <div className="mt-4 flex gap-2">
         <button
           type="button"

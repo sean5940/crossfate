@@ -67,6 +67,20 @@ const LOCALES = ["en", "ko"] as const;
 /** 렌더한 HTML 에서 결제창을 여는 요소 수다. */
 const payButtonsIn = (html: string): number => withHtml(html, (document) => payButtonCount(document.body));
 
+/**
+ * 무료 결과 구획의 안쪽 HTML 에서 안내 자리(`02.offer_area`)를 걷어 낸 글이다. 구획이 없으면 null 이다.
+ * 결과 페이지 새 배치는 안내 자리를 운세 요약 바로 뒤, 무료 결과 구획 안에 둔다. 안내 자리는 나라마다 다르게
+ * 그리는 것이 맞으므로(024·025) 023 은 그 자리를 뺀 나머지가 나라와 상관없이 같은지 본다.
+ */
+const freeResultWithoutOffer = (html: string): string | null =>
+  withHtml(html, (document) => {
+    const free = document.querySelector(`[data-ux-key="${GL_KEYS["02.free_result"]}"]`);
+    if (free === null) return null;
+    const copy = free.cloneNode(true) as Element;
+    for (const offer of Array.from(copy.querySelectorAll(`[data-ux-key="${GL_KEYS["02.offer_area"]}"]`))) offer.remove();
+    return copy.innerHTML;
+  });
+
 describe("TC-global-launch-010 안내 자리 가격과 결제 화면 가격", () => {
   it("TC-global-launch-010 US 접속의 결과·궁합 안내 자리 가격 줄은 같은 상품 결제 화면의 가격 글과 같다", async () => {
     for (const locale of LOCALES) {
@@ -110,7 +124,7 @@ describe("TC-global-launch-023 무료 결과·궁합은 접속 나라와 상관�
     const sharedHtml: string[] = [];
     for (const country of COUNTRIES) {
       const html = await renderOk(`${country} 결과 페이지`, () => resultPageElement({ locale: "en", country, id: created.resultId }));
-      sharedHtml.push(found(innerHtmlWithinKey(html, GL_KEYS["02.free_result"]), `${country} 무료 결과 구획`));
+      sharedHtml.push(found(freeResultWithoutOffer(html), `${country} 무료 결과 구획`));
     }
     expect(new Set(sharedHtml).size, "한 결과를 네 나라에서 연 무료 결과 구획의 종류 수").toBe(1);
 
@@ -120,7 +134,7 @@ describe("TC-global-launch-023 무료 결과·궁합은 접속 나라와 상관�
       const html = await renderOk(`${country} 따로 만든 결과 페이지`, () =>
         resultPageElement({ locale: "en", country, id: own.resultId }),
       );
-      separateHtml.push(found(innerHtmlWithinKey(html, GL_KEYS["02.free_result"]), `${country} 따로 만든 무료 결과 구획`));
+      separateHtml.push(found(freeResultWithoutOffer(html), `${country} 따로 만든 무료 결과 구획`));
     }
     expect(new Set(separateHtml).size, "나라마다 따로 만든 결과의 무료 결과 구획 종류 수").toBe(1);
   });

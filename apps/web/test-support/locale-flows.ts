@@ -3,6 +3,7 @@ import { vi } from "vitest";
 
 import type { SupportedLocale } from "@/i18n/config";
 import { publicPath } from "@/i18n/public-path";
+import { encodeCustomData } from "@/lib/payment/verify";
 import * as purchase from "@/lib/purchase";
 import { parseBirthFields } from "@/lib/parse";
 import { saveMatch, saveReading } from "@/lib/store";
@@ -14,12 +15,15 @@ export async function createFreeResultForTest(input: {
   birthDate: string;
   birthTime?: string;
   locale: SupportedLocale;
+  /** 없으면 성별 없는 결과다. 성별이 없으면 결과 페이지가 결제 진입을 그리지 않는다. */
+  gender?: "male" | "female";
 }): Promise<{ resultId: string; path: string }> {
   const parsed = parseBirthFields({
     date: input.birthDate,
     time: input.birthTime ?? "",
     unknownTime: input.birthTime === undefined,
     calendar: "solar",
+    gender: input.gender,
     locale: input.locale,
   });
   if (!parsed.ok) throw new Error(`생년월일을 읽지 못했습니다: ${parsed.error}`);
@@ -70,6 +74,8 @@ export interface UnlockReportObservation {
 export async function runUnlockReportForTest(input: {
   formData: FormData;
   seed?: readonly PurchaseRecord[];
+  /** "window" 이면 대역 prepare 가 결제창 요청 값을 돌려준다. 기본값은 바로 열기("instant")다. */
+  prepare?: "instant" | "window";
 }): Promise<UnlockReportObservation> {
   const { unlockReport } = await import("@/app/actions");
   const memory = createMemoryPurchaseStore(input.seed ?? []);
@@ -81,9 +87,21 @@ export async function runUnlockReportForTest(input: {
       ({
         live: false,
         notice: "devNotice",
-        prepare: async () => {
+        prepare: async ({ productId, targetId, orderName, amount }) => {
           providerCalls += 1;
-          return { ok: true, mode: "instant" };
+          if (input.prepare !== "window") return { ok: true, mode: "instant" };
+          return {
+            ok: true,
+            mode: "window",
+            checkout: {
+              storeId: "store-test",
+              channelKey: "channel-test",
+              paymentId: `payment-test-${providerCalls}`,
+              orderName,
+              totalAmount: amount,
+              customData: encodeCustomData(productId, targetId),
+            },
+          };
         },
         confirm: async ({ productId, targetId }) => {
           providerCalls += 1;

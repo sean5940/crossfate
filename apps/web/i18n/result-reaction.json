@@ -1,0 +1,22 @@
+{
+  "ko": {
+    "heading": "이 특징이 나와 맞나요?",
+    "yes": "맞다",
+    "no": "아니다",
+    "saved": "저장됨",
+    "clearHint": "같은 답을 다시 누르면 저장한 답을 지워요",
+    "processing": "처리하는 중…",
+    "errorServer": "처리하지 못했어요. 다시 눌러 주세요.",
+    "errorOffline": "인터넷에 연결되어 있지 않아 처리하지 못했어요. 연결을 확인하고 다시 눌러 주세요."
+  },
+  "en": {
+    "heading": "Does this sound like you?",
+    "yes": "That's me",
+    "no": "Not me",
+    "saved": "Saved",
+    "clearHint": "Tap the same answer again to remove it",
+    "processing": "Processing…",
+    "errorServer": "We couldn't process that. Please tap again.",
+    "errorOffline": "You're offline, so we couldn't process that. Check your connection and tap again."
+  }
+}
