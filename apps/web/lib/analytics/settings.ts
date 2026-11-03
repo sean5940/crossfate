@@ -4,7 +4,7 @@
 export const GA4_DATA_RETENTION_MONTHS = 14;
 
 /**
- * 처리방침 GA4 항목이 운영에 나가는 날(`YYYY-MM-DD`). 지금 값은 화면 명세 시안의 예시 날짜를 둔 임시값이고
- * 배포 PR 에서 실제 운영 반영 날짜로 바꾼다(배포 체크리스트의 배포 전 항목).
+ * 처리방침 GA4 항목의 개정 시행일(`YYYY-MM-DD`). 2026-11-04 배포 때 이미 예고한 11-06 판에
+ * 이 항목을 합쳐 그 판 시행일과 같게 뒀다(사용자 결정).
  */
-export const PRIVACY_GA4_EFFECTIVE_DATE: string = "2026-11-16";
+export const PRIVACY_GA4_EFFECTIVE_DATE: string = "2026-11-06";
