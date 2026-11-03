@@ -44,49 +44,49 @@ export default async function BirthPage({ params, searchParams }: PageProps) {
       </p>
 
       <div data-ux-key={`${KEY}.intent_form`}>
-      {intent !== null && app !== null && (
-        <BirthIntentNotice messages={getStartIntentMessages(app, intent)} />
-      )}
+        {intent !== null && app !== null && (
+          <BirthIntentNotice messages={getStartIntentMessages(app, intent)} />
+        )}
 
-      {/* 넣을수록 무엇이 더 나오는지 미리 밝힌다. 선택 항목을 왜 받는지
-          모르면 사람들은 그냥 건너뛴다. */}
-      <ul className="mt-6 space-y-2">
-        {t.hints.map((hint) => (
-          <li
-            key={hint}
-            className="flex gap-2.5 rounded-xl border border-[var(--color-line)] bg-[var(--color-card)] px-4 py-3"
+        {/* 넣을수록 무엇이 더 나오는지 미리 밝힌다. 선택 항목을 왜 받는지
+            모르면 사람들은 그냥 건너뛴다. */}
+        <ul className="mt-6 space-y-2">
+          {t.hints.map((hint) => (
+            <li
+              key={hint}
+              className="flex gap-2.5 rounded-xl border border-[var(--color-line)] bg-[var(--color-card)] px-4 py-3"
+            >
+              <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-[var(--color-gold)]" />
+              <p className="text-[13px] leading-relaxed">
+                {rich(hint, { b: (c) => <span className="font-semibold">{c}</span> })}
+              </p>
+            </li>
+          ))}
+        </ul>
+
+        {/* 받는 항목과 목적과 보관 기간과 해외 보관 사실을 넣기 전에 알린다. */}
+        <p className="mt-5 rounded-xl border border-[var(--color-line)] bg-[var(--color-ink-soft)] px-4 py-3 text-[12px] leading-relaxed text-[var(--color-muted)]">
+          {t.privacyNote}{" "}
+          <Link
+            href={localePath(locale, "/legal/privacy")}
+            className="text-[var(--color-gold)] underline underline-offset-4"
           >
-            <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-[var(--color-gold)]" />
-            <p className="text-[13px] leading-relaxed">
-              {rich(hint, { b: (c) => <span className="font-semibold">{c}</span> })}
-            </p>
-          </li>
-        ))}
-      </ul>
+            {t.privacyLink}
+          </Link>
+        </p>
 
-      {/* 받는 항목과 목적과 보관 기간과 해외 보관 사실을 넣기 전에 알린다. */}
-      <p className="mt-5 rounded-xl border border-[var(--color-line)] bg-[var(--color-ink-soft)] px-4 py-3 text-[12px] leading-relaxed text-[var(--color-muted)]">
-        {t.privacyNote}{" "}
-        <Link
-          href={localePath(locale, "/legal/privacy")}
-          className="text-[var(--color-gold)] underline underline-offset-4"
-        >
-          {t.privacyLink}
-        </Link>
-      </p>
-
-      <BirthForm
-        action={createReading}
-        submitLabel={t.submit}
-        defaultCountry={country}
-        uxKeys={{
-          form: uxKeyGL("01", "birth_form"),
-          date: uxKeyGL("01", "birth_date_input"),
-          place: uxKeyGL("01", "birth_place_input"),
-          submit: uxKeyGL("01", "submit_button"),
-        }}
-        extraFields={<StartIntentField intent={intent} />}
-      />
+        <BirthForm
+          action={createReading}
+          submitLabel={t.submit}
+          defaultCountry={country}
+          uxKeys={{
+            form: uxKeyGL("01", "birth_form"),
+            date: uxKeyGL("01", "birth_date_input"),
+            place: uxKeyGL("01", "birth_place_input"),
+            submit: uxKeyGL("01", "submit_button"),
+          }}
+          extraFields={<StartIntentField intent={intent} />}
+        />
       </div>
 
       {/* 결과 없이 갈 수 있는 궁합 시작 화면이 아직 없어 이 입력 화면으로 되돌아온다(PO 확인 대기).
