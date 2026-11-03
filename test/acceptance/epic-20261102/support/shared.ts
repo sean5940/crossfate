@@ -16,6 +16,7 @@ export * from "../../../../integration_test/acceptance/epic-20261102/support/fix
 export * from "../../../../integration_test/acceptance/epic-20261102/support/ga4-count";
 export * from "../../../../integration_test/acceptance/epic-20261102/support/keys";
 export * from "../../../../integration_test/acceptance/epic-20261102/support/reading-count";
+export * from "../../../../integration_test/acceptance/epic-20261102/support/tc-helpers";
 export { installResizeObserverStub, renderWithConsent, resetResizeObserverStub } from "./consent-render";
 export { found } from "../../../../integration_test/acceptance/open-to-unlock/support/assert-helpers";
 export { React, renderToHtml } from "../../../../integration_test/acceptance/open-to-unlock/support/web-modules";

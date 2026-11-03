@@ -2,7 +2,8 @@
  * epic-20261102 인수 테스트가 기대값으로 쓰는 문구 상수다.
  * 값은 화면 명세 3절(`context/TASK-1.md` 2~7절 표)에서 글자 그대로 옮겼다. 구현 상수를 읽어 만들지 않는다.
  *
- * `assertCopyEqualsAdrConstants` 는 이 상수와 ADR 상수를 글자 비교한다. TC 파일이 `beforeAll` 에서 부른다.
+ * `assertCopyEqualsAdrConstants` 는 이 상수와 ADR 상수를 글자 비교한다. TC 의 각 `it` 첫 줄에서 그 시험이 쓰는 묶음만 골라 부른다
+ * (구현 task 가 자기 묶음만으로 red→green 하도록 나눴다).
  * TASK-0a 스텁에서는 ADR 상수가 비어 있어 실패하는 것이 정상이다. 그래서 `env:` 테스트는 이 함수를 부르지 않는다.
  * ADR 쪽 필드 이름이 이 상수와 한 칸씩 짝이 아닌 곳(결과 수 줄·시행일·보유 기간)은 포맷 함수 결과로 견준다.
  * 짝이 안 맞는 칸이 나오면 이 함수를 고치지 않고 TASK-0b 에 알린다.
@@ -172,61 +173,81 @@ export const ALL_COPY = {
   RESTRICTION_SENTENCE,
 } as const;
 
+/** 문구 상수 묶음 이름이다. 구현 task 하나가 맡는 묶음이 하나씩 대응한다. */
+export type CopyGroup = "home" | "start" | "fold" | "consent" | "privacy";
+
+const ALL_COPY_GROUPS: readonly CopyGroup[] = ["home", "start", "fold", "consent", "privacy"];
+
 /**
  * 이 파일의 상수와 ADR 상수가 글자 그대로 같은지 단언한다.
+ * `groups` 로 고른 묶음만 견준다. 빼면 전부 견준다.
  * 어긋난 칸을 `파일.칸: 기대 / 실제` 로 모아 한 번에 보여 준다.
  */
-export async function assertCopyEqualsAdrConstants(): Promise<void> {
-  const home = await import("@/components/home/messages");
-  const start = await import("@/components/start-intent/messages");
-  const fold = await import("@/components/open-step/checkout-messages");
-  const consent = await import("@/components/analytics/messages");
-  const privacy = await import("@/components/legal/PrivacyGa4Section");
-
+export async function assertCopyEqualsAdrConstants(groups: readonly CopyGroup[] = ALL_COPY_GROUPS): Promise<void> {
+  const has = (group: CopyGroup): boolean => groups.includes(group);
   const mismatches: string[] = [];
   const same = (label: string, expected: string, actual: string | undefined): void => {
     if (expected !== actual) mismatches.push(`${label}: 기대 ${JSON.stringify(expected)} / 실제 ${JSON.stringify(actual)}`);
   };
 
-  for (const locale of ["ko", "en"] as const) {
-    const messages = locale === "ko" ? home.HOME_MESSAGES_KO : home.HOME_MESSAGES_EN;
-    const copy = HOME_COPY[locale];
-    same(`HOME_MESSAGES_${locale}.introTitle`, copy.introTitle, messages.introTitle);
-    same(`HOME_MESSAGES_${locale}.introLead`, copy.introLead, messages.introLead);
-    same(`formatReadingCountLine(1235, ${locale})`, copy.readingCountExample, home.formatReadingCountLine(1235, locale, messages));
-    for (const [id, card] of Object.entries(copy.cards)) {
-      const actual = messages.cards[id as keyof typeof messages.cards];
-      same(`HOME_MESSAGES_${locale}.cards.${id}.name`, card.name, actual?.name);
-      same(`HOME_MESSAGES_${locale}.cards.${id}.desc`, card.desc, actual?.desc);
-    }
-    if (locale === "en") same("HOME_MESSAGES_en.cards.group (없어야 한다)", "undefined", String(messages.cards.group?.name));
-  }
-
-  for (const [locale, intents] of Object.entries(START_COPY)) {
-    for (const [intent, copy] of Object.entries(intents)) {
-      const actual = start.START_INTENT_MESSAGES[locale as "ko" | "en"][intent as "group" | "match"];
-      same(`START_INTENT_MESSAGES.${locale}.${intent}.birthTitle`, copy.birthTitle, actual?.birthTitle);
-      same(`START_INTENT_MESSAGES.${locale}.${intent}.birthLead`, copy.birthLead, actual?.birthLead);
-      same(`START_INTENT_MESSAGES.${locale}.${intent}.slotHeading`, copy.slotHeading, actual?.slotHeading);
+  if (has("home")) {
+    const home = await import("@/components/home/messages");
+    for (const locale of ["ko", "en"] as const) {
+      const messages = locale === "ko" ? home.HOME_MESSAGES_KO : home.HOME_MESSAGES_EN;
+      const copy = HOME_COPY[locale];
+      same(`HOME_MESSAGES_${locale}.introTitle`, copy.introTitle, messages.introTitle);
+      same(`HOME_MESSAGES_${locale}.introLead`, copy.introLead, messages.introLead);
+      same(`formatReadingCountLine(1235, ${locale})`, copy.readingCountExample, home.formatReadingCountLine(1235, locale, messages));
+      for (const [id, card] of Object.entries(copy.cards)) {
+        const actual = messages.cards[id as keyof typeof messages.cards];
+        same(`HOME_MESSAGES_${locale}.cards.${id}.name`, card.name, actual?.name);
+        same(`HOME_MESSAGES_${locale}.cards.${id}.desc`, card.desc, actual?.desc);
+      }
+      if (locale === "en") same("HOME_MESSAGES_en.cards.group (없어야 한다)", "undefined", String(messages.cards.group?.name));
     }
   }
 
-  const foldMessages = fold.CHECKOUT_FOLD_MESSAGES_KO;
-  same("CHECKOUT_FOLD_MESSAGES_KO.foldOpen", FOLD_COPY.toggleClosed, foldMessages.foldOpen);
-  same("CHECKOUT_FOLD_MESSAGES_KO.foldClose", FOLD_COPY.toggleOpen, foldMessages.foldClose);
-  same("CHECKOUT_FOLD_MESSAGES_KO.deliveryMethodHeading", FOLD_COPY.heading1, foldMessages.deliveryMethodHeading);
-  same("CHECKOUT_FOLD_MESSAGES_KO.withdrawalHeading", FOLD_COPY.heading2, foldMessages.withdrawalHeading);
-  same("CHECKOUT_FOLD_MESSAGES_KO.anyoneOpensHeading", FOLD_COPY.heading3, foldMessages.anyoneOpensHeading);
-  same("CHECKOUT_FOLD_MESSAGES_KO.refundLink", FOLD_COPY.refundLink, foldMessages.refundLink);
-  same("CHECKOUT_RESTRICTION_SENTENCE_KO", RESTRICTION_SENTENCE, fold.CHECKOUT_RESTRICTION_SENTENCE_KO);
-
-  for (const locale of ["ko", "en"] as const) {
-    const messages = locale === "ko" ? consent.CONSENT_MESSAGES_KO : consent.CONSENT_MESSAGES_EN;
-    for (const [field, expected] of Object.entries(CONSENT_COPY[locale])) {
-      same(`CONSENT_MESSAGES_${locale}.${field}`, expected, messages[field as keyof typeof messages]);
+  if (has("start")) {
+    const start = await import("@/components/start-intent/messages");
+    for (const [locale, intents] of Object.entries(START_COPY)) {
+      for (const [intent, copy] of Object.entries(intents)) {
+        const actual = start.START_INTENT_MESSAGES[locale as "ko" | "en"][intent as "group" | "match"];
+        same(`START_INTENT_MESSAGES.${locale}.${intent}.birthTitle`, copy.birthTitle, actual?.birthTitle);
+        same(`START_INTENT_MESSAGES.${locale}.${intent}.birthLead`, copy.birthLead, actual?.birthLead);
+        same(`START_INTENT_MESSAGES.${locale}.${intent}.slotHeading`, copy.slotHeading, actual?.slotHeading);
+      }
     }
   }
 
+  if (has("fold")) {
+    const fold = await import("@/components/open-step/checkout-messages");
+    const foldMessages = fold.CHECKOUT_FOLD_MESSAGES_KO;
+    same("CHECKOUT_FOLD_MESSAGES_KO.foldOpen", FOLD_COPY.toggleClosed, foldMessages.foldOpen);
+    same("CHECKOUT_FOLD_MESSAGES_KO.foldClose", FOLD_COPY.toggleOpen, foldMessages.foldClose);
+    same("CHECKOUT_FOLD_MESSAGES_KO.deliveryMethodHeading", FOLD_COPY.heading1, foldMessages.deliveryMethodHeading);
+    same("CHECKOUT_FOLD_MESSAGES_KO.withdrawalHeading", FOLD_COPY.heading2, foldMessages.withdrawalHeading);
+    same("CHECKOUT_FOLD_MESSAGES_KO.anyoneOpensHeading", FOLD_COPY.heading3, foldMessages.anyoneOpensHeading);
+    same("CHECKOUT_FOLD_MESSAGES_KO.refundLink", FOLD_COPY.refundLink, foldMessages.refundLink);
+    same("CHECKOUT_RESTRICTION_SENTENCE_KO", RESTRICTION_SENTENCE, fold.CHECKOUT_RESTRICTION_SENTENCE_KO);
+  }
+
+  if (has("consent")) {
+    const consent = await import("@/components/analytics/messages");
+    for (const locale of ["ko", "en"] as const) {
+      const messages = locale === "ko" ? consent.CONSENT_MESSAGES_KO : consent.CONSENT_MESSAGES_EN;
+      for (const [field, expected] of Object.entries(CONSENT_COPY[locale])) {
+        same(`CONSENT_MESSAGES_${locale}.${field}`, expected, messages[field as keyof typeof messages]);
+      }
+    }
+  }
+
+  if (has("privacy")) await assertPrivacyCopy(same);
+
+  expect(mismatches, "문구 상수가 ADR 상수와 다른 칸").toEqual([]);
+}
+
+async function assertPrivacyCopy(same: (label: string, expected: string, actual: string | undefined) => void): Promise<void> {
+  const privacy = await import("@/components/legal/PrivacyGa4Section");
   for (const locale of ["ko", "en"] as const) {
     const copy = PRIVACY_GA4_COPY[locale];
     const m = privacy.getPrivacyGa4Messages(locale);
@@ -255,6 +276,4 @@ export async function assertCopyEqualsAdrConstants(): Promise<void> {
       privacy.formatEffectiveDate("2026-11-16", locale, m.effectiveDateTemplate),
     );
   }
-
-  expect(mismatches, "문구 상수가 ADR 상수와 다른 칸").toEqual([]);
 }
