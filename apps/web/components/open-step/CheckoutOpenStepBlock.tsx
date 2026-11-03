@@ -6,15 +6,21 @@
  * 체크 칸에는 `type` 과 `data-ux-key` 말고 아무 속성도 더하지 않는다. 체크 시각을 기록하는 경로가 받는 값이 그대로 가야 해서다.
  * 체크 칸 모양은 `label` 의 자손 선택자로 준다.
  *
- * `children` 은 체크 칸 문구와 결제 버튼 사이에 그릴 다섯 요소 밖의 칸(구매자 정보 칸·결제 실패 알림)이다.
+ * 문서 순서는 접힌 결제 전 안내 → 환불 정책 링크 → `children` → 제한 사실 문장 → 동의 체크 칸 → 결제 버튼이다.
+ * 제한 사실 문장·동의 체크 칸·결제 버튼은 서로 바로 이웃이라 그 사이에 다른 요소를 끼우지 않는다.
+ * 제공 방법·청약철회 앞 문장·누구나 열기 고지는 접힘 안에 두고 청약철회 둘째 문장(제한 사실)만 접힘 밖에 둔다.
+ *
+ * `children` 은 다섯 요소 밖의 칸(구매자 정보 칸)이고 `paySlot` 이 있으면 그리지 않는다.
  * 넘기지 않으면 다섯 요소만 이어서 그린다.
  */
 
 import type { ButtonHTMLAttributes, InputHTMLAttributes, JSX, ReactNode } from "react";
 
+import { CheckoutNoticeFold } from "./CheckoutNoticeFold";
+import { splitWithdrawalNotice } from "./checkout-messages";
 import type { CheckoutFoldMessages, CheckoutSectionHeadings, OpenStepCheckoutMessages } from "./checkout-messages";
 import { NOTICE_BOX_CLASS } from "./notice-style";
-import { UX_KEY_ATTR } from "./ux-key";
+import { UX_KEY_ATTR, uxKeyCheckoutFold } from "./ux-key";
 
 export interface CheckoutOpenStepBlockProps {
   messages: OpenStepCheckoutMessages;
@@ -37,6 +43,8 @@ const UX_KEY_PREFIX = "ux.open_to_unlock.04";
 
 export function CheckoutOpenStepBlock({
   messages,
+  foldMessages,
+  refundPolicyHref,
   consentInputProps,
   payButtonProps,
   children,
@@ -45,28 +53,46 @@ export function CheckoutOpenStepBlock({
   paySlot,
   headings,
 }: CheckoutOpenStepBlockProps): JSX.Element {
+  const { beforeOpen, restriction } = splitWithdrawalNotice(messages.withdrawalNotice);
+
   return (
     <>
-      {headings?.deliveryHeading ? (
-        <h3 className="mt-4 text-sm font-semibold">{headings.deliveryHeading}</h3>
-      ) : null}
-      <p
-        {...{ [UX_KEY_ATTR]: `${UX_KEY_PREFIX}.delivery_method` }}
-        className="mt-4 text-[12px] leading-relaxed text-[var(--color-muted)]"
+      <CheckoutNoticeFold messages={foldMessages}>
+        <h3 className="mt-4 text-sm font-semibold">{headings?.deliveryHeading || foldMessages.deliveryMethodHeading}</h3>
+        <p
+          {...{ [UX_KEY_ATTR]: `${UX_KEY_PREFIX}.delivery_method` }}
+          className="mt-2 text-[12px] leading-relaxed text-[var(--color-muted)]"
+        >
+          {messages.deliveryMethod}
+        </p>
+
+        <h3 className="mt-3 text-sm font-semibold">{headings?.withdrawalHeading || foldMessages.withdrawalHeading}</h3>
+        <div {...{ [UX_KEY_ATTR]: `${UX_KEY_PREFIX}.withdrawal_notice` }} className={`mt-2 ${NOTICE_BOX_CLASS}`}>
+          {beforeOpen}
+        </div>
+
+        <h3 className="mt-3 text-sm font-semibold">{foldMessages.anyoneOpensHeading}</h3>
+        <div {...{ [UX_KEY_ATTR]: `${UX_KEY_PREFIX}.anyone_opens_notice` }} className={`mt-2 ${NOTICE_BOX_CLASS}`}>
+          {messages.anyoneOpensNotice}
+        </div>
+      </CheckoutNoticeFold>
+
+      <a
+        {...{ [UX_KEY_ATTR]: uxKeyCheckoutFold("refund_link") }}
+        href={refundPolicyHref}
+        className="mt-3 inline-block text-sm text-[var(--color-muted)] underline underline-offset-2"
       >
-        {messages.deliveryMethod}
+        {foldMessages.refundLink}
+      </a>
+
+      {paySlot === undefined ? children : null}
+
+      <p
+        {...{ [UX_KEY_ATTR]: uxKeyCheckoutFold("restriction_sentence") }}
+        className={`mt-3 ${NOTICE_BOX_CLASS}`}
+      >
+        {restriction}
       </p>
-
-      {headings?.withdrawalHeading ? (
-        <h3 className="mt-3 text-sm font-semibold">{headings.withdrawalHeading}</h3>
-      ) : null}
-      <div {...{ [UX_KEY_ATTR]: `${UX_KEY_PREFIX}.withdrawal_notice` }} className={`mt-3 ${NOTICE_BOX_CLASS}`}>
-        {messages.withdrawalNotice}
-      </div>
-
-      <div {...{ [UX_KEY_ATTR]: `${UX_KEY_PREFIX}.anyone_opens_notice` }} className={`mt-3 ${NOTICE_BOX_CLASS}`}>
-        {messages.anyoneOpensNotice}
-      </div>
 
       {paySlot !== undefined ? (
         paySlot
@@ -79,8 +105,6 @@ export function CheckoutOpenStepBlock({
             <input type="checkbox" {...consentInputProps} {...{ [UX_KEY_ATTR]: `${UX_KEY_PREFIX}.consent_checkbox` }} />
             <span>{messages.consentLabel}</span>
           </label>
-
-          {children}
 
           <button
             type="submit"

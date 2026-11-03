@@ -34,6 +34,13 @@ export function uxKey(screen: OpenStepScreen, element: OpenStepElement): string 
   return `ux.open_to_unlock.${screen}.${element}`;
 }
 
+/** 결제 화면 접힘 구간(epic-20261102 화면 04)의 요소 이름이다. */
+export type CheckoutFoldElement = "notice_fold" | "notice_toggle" | "refund_link" | "restriction_sentence";
+
+export function uxKeyCheckoutFold(element: CheckoutFoldElement): string {
+  return `ux.epic_20261102.04.${element}`;
+}
+
 export const UX_KEY_ATTR = "data-ux-key";
 
 export function screenOf(product: PremiumProduct): OpenStepScreen {
