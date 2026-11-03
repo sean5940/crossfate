@@ -157,11 +157,12 @@ describe("결과 페이지 올해 영역 게이트", () => {
     expect(views.rows()).toEqual([]);
   });
 
-  it("한국어에서 올해 단계가 닫혀 있으면 올해 뷰와 기준 시각을 부르지 않는다", async () => {
+  // 기준 시각은 단계와 상관없이 올해 운세 요약 줄의 해를 정하려고 한 번 읽는다(2026-11-04 사용자 결정).
+  it("한국어에서 올해 단계가 닫혀 있으면 올해 뷰는 부르지 않고 기준 시각만 한 번 읽는다", async () => {
     await prepareStores({ released: false });
     await renderPage("ko");
     expect(yearViewSpy).toHaveBeenCalledTimes(0);
-    expect(nowSpy).toHaveBeenCalledTimes(0);
+    expect(nowSpy).toHaveBeenCalledTimes(1);
   });
 
   it("한국어에서 단계가 열려 있으면 기준 시각을 한 번 읽고 그 값과 쿼리로 올해 뷰를 한 번 부른다", async () => {

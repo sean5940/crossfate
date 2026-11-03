@@ -48,13 +48,28 @@ export interface ReadingBundle {
   crossVerdicts: string[];
 }
 
-/** 결과 읽기와 골든이 함께 쓰는 판정 값을 한 번에 만든다. */
+/**
+ * 올해 운세 요약을 계산할 때 엔진에 넘기는 그해의 대표 시각이다(그해 7월 1일 12:00 UTC).
+ * 엔진은 세운을 `getFullYear()` 로 읽어 런타임 시간대를 탄다. 한 해의 한가운데를 넘기면 어느 시간대에서도 같은 해가 나오고,
+ * 같은 해 안에서는 늘 같은 시각이라 같은 문장이 나온다.
+ */
+export function yearSummaryInstant(year: number): Date {
+  return new Date(Date.UTC(year, 6, 1, 12));
+}
+
+/**
+ * 결과 읽기와 골든이 함께 쓰는 판정 값을 한 번에 만든다.
+ * 유형·축 판정·성격과 영역 문장은 `referenceTime` 으로 계산한다. `summaryYear` 를 주면 올해 운세 요약 한 줄만 그해로 따로 계산한다.
+ * 주지 않으면 요약도 `referenceTime` 의 해로 만든다(골든·문장 목록이 쓰는 고정 갈래).
+ */
 export function buildReadingBundle(
   input: BirthFixtureInput,
   locale: AppLocale,
   referenceTime: Date,
+  summaryYear?: number,
 ): ReadingBundle {
   const readings = computeAll(input, referenceTime);
+  const yearReadings = summaryYear === undefined ? readings : computeAll(input, yearSummaryInstant(summaryYear));
   const cross = crossRead(readings);
   const profile = buildProfile(cross, undefined, locale);
   const ui = getMessages(locale).ui;
@@ -77,9 +92,9 @@ export function buildReadingBundle(
   const featureKeys = new Set(features.map((f) => sourceKey(f.source)));
   const others = personalitySentences.filter((s) => !featureKeys.has(sourceKey(s.source)));
 
-  const currentTenGod = readings.saju.raw.currentYear.tenGod;
+  const currentTenGod = yearReadings.saju.raw.currentYear.tenGod;
   const yearFortune = [
-    sentence(thisYearLine(readings, locale), "stage", tenGodName(currentTenGod), 3),
+    sentence(thisYearLine(yearReadings, locale), "stage", tenGodName(currentTenGod), 3),
   ];
 
   const lifeStages = readings.saju.raw.stages;
@@ -180,6 +195,7 @@ export function buildResultReading(
   input: BirthFixtureInput,
   locale: AppLocale,
   referenceTime: Date,
+  summaryYear?: number,
 ): Promise<ResultReading> {
-  return Promise.resolve(buildReadingBundle(input, locale, referenceTime).reading);
+  return Promise.resolve(buildReadingBundle(input, locale, referenceTime, summaryYear).reading);
 }

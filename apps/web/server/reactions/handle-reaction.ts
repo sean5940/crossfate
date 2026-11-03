@@ -80,7 +80,7 @@ export async function handleReactionRequest(request: Request, deps?: ReactionDep
 
     if (!(await creators.isCreator(parsed.resultId, request.headers.get("cookie")))) return failure("forbidden");
 
-    const reading = await readings.reading(parsed.resultId, "ko");
+    const reading = await readings.reading(parsed.resultId, "ko", clock.now());
     if (reading === null) return failure("not_found");
     const known = pickReactionItems(reading.personality.features).some((item) => item.itemKey === parsed.itemKey);
     if (!known) return failure("unknown_item");
