@@ -138,7 +138,7 @@ superseded-by: null
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
 | 1 | V2 (batch 1 몫) 충족 · static: 이 batch 심볼 전부를 ADR-0023 6절 원문과 글자 대조했고 `gate_verify.sh` 의 typecheck 통과로 export 가 컴파일됨. 숫자·이름 상수 5개(`READING_COUNT_MIN`=100 · `READING_COUNT_TIMEOUT_MS`=500 · `READING_COUNT_TTL_MS`=600_000 · `READING_COUNT_RETRY_AFTER_MS`=60_000 · `HOME_READING_COUNT_ENV`='HOME_READING_COUNT')와 `START_INTENT_PARAM`='start' 가 원문과 같다. 목록·문구 상수(`HOME_CARDS`·`HOME_MESSAGES_*`·`START_INTENT_MESSAGES`)는 빈 값이다. V1 은 batch 6 몫이나 래퍼(install·test·typecheck·lint·build)가 이 batch 에서 green | skip: worktree 에 graphify-out/graph.json 이 없다. 새 파일뿐이고 기존 export 변경 없음(caller 0) | 해당 없음: 몸체 없는 스텁이라 판별할 판정이 없다 | 없음: 스텁이라 결함 종류 다섯을 새로 쓰지 않는다. 주석 문체: 직역·의인화·자리 0건 |
-| 2 | | | | |
+| 2 | V2 (batch 2 몫) 충족 · static: 컴포넌트 심볼 여섯 파일의 export(`HomeDashboardProps`·`HomeDashboard`·`HomeCardLinkProps`·`HomeCardLink`·`BirthIntentNoticeProps`·`BirthIntentNotice`·`StartIntentField`·`StartSlotProps`·`StartSlot`·`StartSlotFocus`)를 ADR-0023 6절 원문과 대조했고 `page.tsx` 에 `dynamic = "force-dynamic"` 한 줄을 더함(미결 2 워커 결정). `gate_verify.sh` 의 install·test·typecheck·lint·build 5개가 green. build 후 prerender-manifest 에 `/[locale]` 항목이 없어 동적 유지. V1 은 batch 6 몫 | skip: worktree 에 graphify-out/graph.json 이 없고 MCP 도 막혀 있다. 새 파일뿐이고 기존 export 변경 없음. `dynamic` 은 Next 예약 export 라 caller 없음 | 해당 없음: 몸체 없는 스텁이라 판별할 판정이 없다 | 없음: 스텁이라 결함 종류 다섯을 새로 쓰지 않는다. 주석 문체: 직역·의인화·자리 0건 |
 | 3 | | | | |
 | 4 | | | | |
 | 5 | | | | |
