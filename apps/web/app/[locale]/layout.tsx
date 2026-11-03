@@ -1,10 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { ConsentProvider } from "@/components/analytics/ConsentProvider";
+import { CookieSettingsButton } from "@/components/analytics/CookieSettingsButton";
+import { getConsentMessages } from "@/components/analytics/messages";
 import { I18nProvider } from "@/i18n/client";
-import { LOCALE_SETTINGS, enabledLocales, localePath } from "@/i18n/config";
+import { LOCALE_SETTINGS, enabledLocales, localePath, type AppLocale } from "@/i18n/config";
 import { pickClientMessages } from "@/i18n/messages";
 import { pageContext } from "@/i18n/server";
+import { readConsentFromRequest } from "@/lib/analytics/consent-server";
+import { measurementIdFromEnv } from "@/lib/analytics/measurement-id";
 import { BUSINESS, BUSINESS_EN, CONTACT_EMAIL, businessFooterFields, businessReady, ftcBusinessLookupUrl, ftcLookupReady } from "@/lib/legal";
 import { beaconLoaderScript } from "@/lib/webAnalytics";
 
@@ -50,6 +55,9 @@ export default async function RootLayout({
 }>) {
   // 꺼진 언어나 없는 언어 접두어는 pageContext 가 404 로 보낸다.
   const { locale, ui } = await pageContext(params);
+  const initialConsent = await readConsentFromRequest();
+  // 동의 문구는 영어 판만 영어이고 나머지 언어는 한국어 문구를 쓴다
+  const consentLocale: AppLocale = locale === "en" ? "en" : "ko";
   const setting = LOCALE_SETTINGS[locale];
   const href = (path: string) => localePath(locale, path);
   // 전자상거래법 사업자 표시. 영어 화면에서도 한국 접속자에게 판매가 일어나므로 영문 값으로 같은 자리에 보인다.
@@ -70,6 +78,12 @@ export default async function RootLayout({
         />
       </head>
       <body className="antialiased">
+        <ConsentProvider
+          initialConsent={initialConsent}
+          measurementId={measurementIdFromEnv()}
+          siteOrigin={siteUrl}
+          locale={consentLocale}
+        >
         <I18nProvider locale={locale} messages={pickClientMessages(ui)}>
           {children}
         </I18nProvider>
@@ -124,7 +138,11 @@ export default async function RootLayout({
               )}
             </p>
           )}
+          <p className="mt-2 text-center text-[11px] text-[var(--color-muted)]">
+            <CookieSettingsButton label={getConsentMessages(consentLocale).cookieSettings} />
+          </p>
         </footer>
+        </ConsentProvider>
         {beaconScript && <script dangerouslySetInnerHTML={{ __html: beaconScript }} />}
       </body>
     </html>
