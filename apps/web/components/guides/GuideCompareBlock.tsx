@@ -1,4 +1,5 @@
 // 체계 비교 구획. 접지 않고 처음부터 다 보인다(UXDR-0011). 서버 컴포넌트다.
+import { card } from "../ui";
 import type { GuideUiCopy } from "@/server/guides/guide-ui-copy";
 import type { GuideCompareRow } from "@/server/guides/guide-types";
 
@@ -7,7 +8,7 @@ export function GuideCompareBlock(props: { copy: GuideUiCopy; rows: readonly Gui
   return (
     <section
       data-ux-key="ux.seo_geo_aeo.01.compare_block"
-      className="mt-8 rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-5"
+      className={`mt-8 ${card} p-5`}
     >
       <h2
         data-ux-key="ux.seo_geo_aeo.01.compare_heading"

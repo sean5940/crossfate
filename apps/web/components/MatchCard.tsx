@@ -2,6 +2,8 @@ import type { MatchNarrative } from "@crossfate/narrate";
 
 import type { UiMessages } from "@/i18n/messages";
 
+import { card } from "./ui";
+
 /*
  * 근거 막대의 점 색. 판정 종류(네 체계가 서로 동의하는지)를 색으로만 보여
  * 준다. 두 사람이 잘 맞는지와 헷갈리지 않게 배지 글자는 달지 않는다.
@@ -23,7 +25,7 @@ export function MatchCard({ item, t }: { item: MatchNarrative; t: UiMessages }) 
   const kind = t.match.kind[def.kind as keyof typeof t.match.kind];
 
   return (
-    <article className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-5">
+    <article className={`${card} p-5`}>
       <header className="flex items-start justify-between gap-3">
         <div>
           {/* 축 이름("기질 결합") 대신 생활어 제목을 쓴다. */}

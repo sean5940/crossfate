@@ -8,6 +8,7 @@
  * 조언은 `\n` 으로 이은 한 문자열이라 `<p>` 하나에 `whitespace-pre-line` 으로 줄바꿈만 보인다.
  */
 
+import { card } from "../ui";
 import type { JSX } from "react";
 
 import type { MatchPaidItems } from "@/server/open-step/report-content";
@@ -31,17 +32,17 @@ export function MatchPaidItemsView(props: MatchPaidItemsViewProps): JSX.Element 
         {labels.score.replace("{score}", String(items.score))}
       </p>
       <div className="mt-5 space-y-3">
-        {items.cards.map((card, index) => (
+        {items.cards.map((item, index) => (
           <article
             key={index}
-            className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-5"
+            className={`${card} p-5`}
             {...keyAttr("match_card")}
           >
             <p className="text-[11px] text-[var(--color-gold)]/70" {...keyAttr("match_card_label")}>
-              {labels[card.kind]}
+              {labels[item.kind]}
             </p>
             <p className="mt-2 text-[16px] leading-relaxed font-semibold break-keep text-[var(--color-gold-soft)]" {...keyAttr("match_card_text")}>
-              {card.text}
+              {item.text}
             </p>
           </article>
         ))}

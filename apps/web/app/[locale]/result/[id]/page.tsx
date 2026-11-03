@@ -28,6 +28,7 @@ import { LuckChapterCard } from "@/components/premium/LuckChapterCard";
 import { PurchaseReceipt } from "@/components/premium/PurchaseReceipt";
 import { LuckReportView } from "@/components/PremiumReports";
 import { ShareBar } from "@/components/ShareBar";
+import { buttonPrimary } from "@/components/ui";
 import { GroupArea } from "@/components/fortune-calendar/GroupArea";
 import { KeptDeepPanel } from "@/components/fortune-calendar/KeptDeepPanel";
 import { PastPeriodList } from "@/components/fortune-calendar/PastPeriodList";
@@ -396,7 +397,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
       <div className="mt-8">
         <Link
           href={localePath(locale, `/invite/${id}`)}
-          className="flex h-14 items-center justify-center rounded-full bg-[var(--color-gold)] text-lg font-semibold text-[var(--color-ink)] transition-transform active:scale-[0.98]"
+          className={buttonPrimary}
         >
           {t.matchCta}
         </Link>

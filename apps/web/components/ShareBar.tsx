@@ -5,6 +5,8 @@ import { useState } from "react";
 import { useI18n } from "@/i18n/client";
 import { publicPath } from "@/i18n/public-path";
 
+import { card } from "./ui";
+
 /**
  * 결과와 궁합 공유.
  *
@@ -49,7 +51,7 @@ export function ShareBar({ path, kind = "result" }: { path: string; kind?: "resu
   }
 
   return (
-    <div className="mt-14 rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-5">
+    <div className={`mt-14 ${card} p-5`}>
       <div className="text-[15px] font-semibold">{t.title}</div>
       <div className="mt-1 text-[13px] leading-relaxed text-[var(--color-muted)]">
         {t.note}

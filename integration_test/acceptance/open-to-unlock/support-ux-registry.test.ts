@@ -17,10 +17,10 @@ const section51 = brief.slice(brief.indexOf("### 5.1 "), brief.indexOf("### 5.2 
 const section57 = brief.slice(brief.indexOf("### 5.7 "), brief.indexOf("### 5.8 "));
 
 describe("env: ux-registry 상수와 brief.md 5절 원문", () => {
-  it("env: UX Key 상수 48개는 brief.md 표의 uxkey 줄 48개와 순서까지 같다", () => {
+  it("env: UX Key 상수 50개는 brief.md 표의 uxkey 줄 50개와 순서까지 같다", () => {
     const briefKeys = [...brief.matchAll(/^\| (uxkey:\S+) \|/gm)].map((match) => match[1]);
 
-    expect(briefKeys).toHaveLength(48);
+    expect(briefKeys).toHaveLength(50);
     expect(UX_KEY_REGISTRY).toEqual(briefKeys);
   });
 

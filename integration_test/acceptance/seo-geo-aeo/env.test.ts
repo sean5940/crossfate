@@ -78,10 +78,10 @@ describe("env: 공개 경로 도우미", () => {
     expect(new Set(urls).size).toBe(urls.length);
   });
 
-  it("env: 해설 글을 뺀 한국어 기대 주소는 46개이고 영어는 약관 없이 43개다", () => {
+  it("env: 해설 글을 뺀 기대 주소는 한국어·영어 모두 약관 셋을 더해 46개다", () => {
     const withoutGuides = (urls: string[]) => urls.filter((u) => !u.includes("/guides"));
     expect(withoutGuides(expectedPublicUrls(["ko"], []))).toHaveLength(46);
-    expect(withoutGuides(expectedPublicUrls(["en"], []))).toHaveLength(43);
+    expect(withoutGuides(expectedPublicUrls(["en"], []))).toHaveLength(46);
   });
 
   it("env: 언어별 기대 주소 수는 expectedCount 와 같고 글 출처 대역의 글 수만큼 늘어난다", () => {
@@ -89,7 +89,7 @@ describe("env: 공개 경로 도우미", () => {
       expect(expectedPublicUrls([l]), l).toHaveLength(expectedCount(l));
     }
     expect(expectedCount("ko")).toBe(1 + N_SYS + N_CMP + 32 + LEGAL_PATHS.ko!.length + 1 + 2);
-    expect(expectedCount("en")).toBe(1 + N_SYS + N_CMP + 32 + 0 + 1 + 2);
+    expect(expectedCount("en")).toBe(1 + N_SYS + N_CMP + 32 + 3 + 1 + 2);
     expect(expectedCount("ja")).toBe(1 + N_SYS + N_CMP + 32);
   });
 

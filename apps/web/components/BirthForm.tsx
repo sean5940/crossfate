@@ -10,6 +10,7 @@ import { formatBirthDate, formatBirthTime } from "@/lib/inputFormat";
 
 import { LoadingScreen } from "./LoadingScreen";
 import { BirthPlaceField } from "./place/BirthPlaceField";
+import { buttonPrimary, choice, field } from "./ui";
 
 interface Props {
   action: (prev: FormState, formData: FormData) => Promise<FormState>;
@@ -89,7 +90,7 @@ export function BirthForm({
           type="text"
           maxLength={12}
           autoComplete="off"
-          className="mt-2 h-12 w-full rounded-xl border border-[var(--color-line)] bg-[var(--color-ink-soft)] px-4 text-[15px] outline-none focus:border-[var(--color-gold)]/60"
+          className={`mt-2 ${field} px-4 text-[15px]`}
           placeholder={t.nicknamePlaceholder}
         />
       </div>
@@ -110,11 +111,7 @@ export function BirthForm({
           ].map((opt) => (
             <label
               key={opt.value || "none"}
-              className={`flex h-11 flex-1 cursor-pointer items-center justify-center rounded-xl border text-[14px] font-semibold transition-colors ${
-                gender === opt.value
-                  ? "border-[var(--color-gold)] bg-[var(--color-gold)]/12 text-[var(--color-gold)]"
-                  : "border-[var(--color-line)] bg-[var(--color-ink-soft)] text-[var(--color-muted)]"
-              }`}
+              className={choice(gender === opt.value)}
             >
               <input
                 type="radio"
@@ -151,11 +148,7 @@ export function BirthForm({
           ].map((opt) => (
             <label
               key={opt.value}
-              className={`flex h-11 flex-1 cursor-pointer items-center justify-center rounded-xl border text-[14px] font-semibold transition-colors ${
-                calendar === opt.value
-                  ? "border-[var(--color-gold)] bg-[var(--color-gold)]/12 text-[var(--color-gold)]"
-                  : "border-[var(--color-line)] bg-[var(--color-ink-soft)] text-[var(--color-muted)]"
-              }`}
+              className={choice(calendar === opt.value)}
             >
               <input
                 type="radio"
@@ -207,7 +200,9 @@ export function BirthForm({
             // 칸을 벗어난 뒤에만 다듬는다. 첫 렌더 값은 서버와 같다.
             e.currentTarget.value = formatBirthDate(e.currentTarget.value);
           }}
-          className="mt-2 h-12 w-full rounded-xl border border-[var(--color-line)] bg-[var(--color-ink-soft)] px-4 text-[15px] tracking-wider outline-none focus:border-[var(--color-gold)]/60"
+          aria-invalid={state.errorField === "date"}
+          aria-describedby={state.errorField === "date" ? "birth-error" : undefined}
+          className={`mt-2 ${field} px-4 text-[15px] tracking-wider`}
           placeholder="19940315"
         />
         <p className="mt-1.5 text-[12px] text-[var(--color-muted)]">
@@ -246,7 +241,9 @@ export function BirthForm({
             e.currentTarget.value = formatBirthTime(e.currentTarget.value);
           }}
           disabled={unknownTime}
-          className="mt-2 h-12 w-full rounded-xl border border-[var(--color-line)] bg-[var(--color-ink-soft)] px-4 text-[15px] tracking-wider outline-none focus:border-[var(--color-gold)]/60 disabled:opacity-40"
+          aria-invalid={state.errorField === "time"}
+          aria-describedby={state.errorField === "time" ? "birth-error" : undefined}
+          className={`mt-2 ${field} px-4 text-[15px] tracking-wider`}
           placeholder="0930"
         />
         <p className="mt-1.5 text-[12px] leading-relaxed text-[var(--color-muted)]">
@@ -260,6 +257,7 @@ export function BirthForm({
 
       {state.error && (
         <p
+          id="birth-error"
           data-ux-key={uxKeys?.error}
           role={uxKeys?.error ? "alert" : undefined}
           className="rounded-xl border border-[var(--color-split)]/40 bg-[var(--color-split)]/10 px-4 py-3 text-[13px] text-[var(--color-split)]"
@@ -272,7 +270,7 @@ export function BirthForm({
         type="submit"
         disabled={pending}
         data-ux-key={uxKeys?.submit}
-        className="flex h-14 w-full items-center justify-center rounded-full bg-[var(--color-gold)] text-lg font-semibold text-[var(--color-ink)] transition-transform active:scale-[0.98] disabled:opacity-60"
+        className={`${buttonPrimary} w-full`}
       >
         {pending ? t.pending : submitLabel}
       </button>

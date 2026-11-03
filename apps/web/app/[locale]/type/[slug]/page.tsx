@@ -1,17 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 
 import { domainCopy, emblemFor, typeNames, type Locale } from "@crossfate/narrate";
 
 import { TypeArt } from "@/components/TypeArt";
 import { uxKeyGL } from "@/components/global-launch/ux-key";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
+import { card, cardAccent } from "@/components/ui";
 import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { pageContext, pageLocale } from "@/i18n/server";
 import { hasTypeArt } from "@/lib/typeArt";
 import { fromSlug, toSlug } from "@/lib/typeSlug";
+import { crossLocaleTypeSlug } from "@/lib/typeSlugRedirect";
 import { alternatesMetadata } from "@/server/seo/alternates";
 import { webPageJsonLdBlock } from "@/server/seo/page-json-ld";
 import { findPublicPage } from "@/server/seo/public-pages";
@@ -26,6 +28,16 @@ function findByName(name: string, locale: Locale) {
   const [key, type] = entry;
   const [temperament, wealth, relation, work, timing] = key.split("-");
   return { key, type, temperament, wealth, relation, work, timing };
+}
+
+/**
+ * 다른 언어의 유형 이름이 든 주소면 이 언어의 유형 주소로 영구 이동한다.
+ * 영어로 고른 첫 진입이 `/type/<한국어 이름>` 을 `/en/type/<한국어 이름>` 으로 보내 404 가 나던 것을 막는다.
+ * 메타데이터가 스트리밍 전에 먼저 돌므로 거기서 던지면 HTTP 308 로 나간다.
+ */
+function redirectToOwnSlug(name: string, locale: Locale): void {
+  const slug = crossLocaleTypeSlug(name, locale);
+  if (slug) permanentRedirect(localePath(locale, `/type/${slug}`));
 }
 
 export async function generateStaticParams({
@@ -45,8 +57,12 @@ function descriptionOf(template: string, type: { name: string; blurb: string }):
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { locale, ui } = await pageContext(params);
-  const found = findByName(fromSlug((await params).slug), locale);
-  if (!found) return { title: ui.typePage.notFoundTitle };
+  const name = fromSlug((await params).slug);
+  const found = findByName(name, locale);
+  if (!found) {
+    redirectToOwnSlug(name, locale);
+    return { title: ui.typePage.notFoundTitle };
+  }
 
   const page = findPublicPage(`type:${found.key}`);
   return {
@@ -67,8 +83,12 @@ const DOMAIN_ORDER = [
 export default async function TypePage({ params }: Params) {
   const { locale, ui } = await pageContext(params);
   const t = ui.typePage;
-  const found = findByName(fromSlug((await params).slug), locale);
-  if (!found) notFound();
+  const name = fromSlug((await params).slug);
+  const found = findByName(name, locale);
+  if (!found) {
+    redirectToOwnSlug(name, locale);
+    notFound();
+  }
 
   // 축 방향이 정해져 있으므로 그 유형이 받게 될 문단을 그대로 보여준다.
   const sections = DOMAIN_ORDER.map((d) => {
@@ -139,7 +159,7 @@ export default async function TypePage({ params }: Params) {
       ))}
 
       {/* 이 페이지는 유형의 큰 틀만 보여준다. 개인 결과는 훨씬 잘게 갈린다. */}
-      <section className="mt-12 rounded-2xl border border-[var(--color-gold)]/25 bg-[var(--color-gold)]/8 p-5">
+      <section className={`mt-12 ${cardAccent} p-5`}>
         <p className="text-[15px] leading-relaxed">
           {fmt(t.note, { name: found.type.name })}
         </p>
@@ -161,7 +181,7 @@ export default async function TypePage({ params }: Params) {
               <li key={t.name}>
                 <Link
                   href={localePath(locale, `/type/${toSlug(t.name)}`)}
-                  className="block h-full rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] px-4 py-3.5"
+                  className={`block h-full ${card} px-4 py-3.5`}
                 >
                   <p className="font-display text-[14px] font-bold text-[var(--color-gold-soft)]">
                     {t.name}
