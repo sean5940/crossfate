@@ -7,8 +7,10 @@ import { type ChangeEvent, useEffect, useRef, useState } from "react";
 import { confirmPayment, type FormState } from "@/app/actions";
 import { useI18n } from "@/i18n/client";
 import { publicPath } from "@/i18n/public-path";
+import type { CheckoutProduct } from "@/lib/analytics/events";
 import { formatPriceLine, isOffListPrice, overseasChargeNotice, type SaleOffer } from "@/server/global-launch/sale-offer";
 
+import { TrackOnMount } from "../analytics/TrackOnMount";
 import { LoadingScreen } from "../LoadingScreen";
 import {
   getCheckoutFoldMessages,
@@ -151,9 +153,13 @@ export function SaleCheckoutForm({
   const chargeNotice = overseasChargeNotice(sale, appLocale);
   // 시험이 결제 시작을 대신 꽂을 때는 덮개를 그리지 않는다. 덮개의 진행 표시가 흐름의 진행 표시와 섞이지 않게 한다.
   const showCover = !payFlowDeps && (starting || confirming);
+  // 지표 대상 상품(luck-deep·match-deep)만 이벤트를 보낸다. 기간 상품은 대상이 아니다.
+  const trackedProduct: CheckoutProduct | undefined =
+    product.id === "luck-deep" || product.id === "match-deep" ? product.id : undefined;
 
   return (
     <form onSubmit={(e) => e.preventDefault()} noValidate>
+      {trackedProduct && <TrackOnMount event="checkout_view" params={{ product: trackedProduct }} />}
       {showCover && <LoadingScreen variant={product.id === "match-deep" ? "match" : "luck"} />}
 
       <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
