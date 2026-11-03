@@ -2,10 +2,10 @@
  * 생년월일 입력 페이지와 제출 처리기의 시험 진입점이다 (ADR-0023 6절 `birthPageElement`·`submitBirthForm`).
  *
  * `birthPageElement` 는 운영 입력 페이지의 기본 export 를 await 한 뒤 i18n 제공자로 감싼다.
- * 페이지가 `searchParams` 를 읽는 것은 TASK-3 이후라 지금은 넘겨도 무시된다.
+ * 시험이 넘긴 `searchParams` 는 페이지에 그대로 건넨다(페이지가 `start` 를 읽는다).
  * `submitBirthForm` 은 운영 제출 로직(`submitReading`)을 그대로 불러 처리기가 만든 결과 주소를 돌려준다.
  * 서버 액션 `createReading` 은 `redirect` 만 덧붙이므로 `@/app/actions` 를 대체하는 시험에서도 깨지지 않게 `submitReading` 을 부른다.
- * `start` 를 폼에 담기만 하고 주소에 이어 붙이는 일은 처리기가 한다(TASK-3 몫).
+ * `start` 는 폼에 담아 보내고, 결과 주소에 이어 붙이는 일은 처리기가 한다.
  * 부르는 시험이 `next/headers`·`next/navigation`·`next/server`·`server-only` 를 vi.mock 으로 대체하고
  * `@/lib/db` 의 `store()` 를 시험 저장소(`sqliteD1()` 위 저장소나 임시 폴더)로 바꿔야 한다.
  */
@@ -33,12 +33,17 @@ export function birthPageElement(
   locale: AppLocale,
   searchParams?: Record<string, string>,
 ): Promise<JSX.Element> {
-  void searchParams;
-  return renderBirthPage(locale);
+  return renderBirthPage(locale, searchParams);
 }
 
-async function renderBirthPage(locale: AppLocale): Promise<JSX.Element> {
-  const page = await BirthPage({ params: Promise.resolve({ locale }) });
+async function renderBirthPage(
+  locale: AppLocale,
+  searchParams?: Record<string, string>,
+): Promise<JSX.Element> {
+  const page = await BirthPage({
+    params: Promise.resolve({ locale }),
+    searchParams: Promise.resolve(searchParams ?? {}),
+  });
   return withI18nProvider(locale, page);
 }
 

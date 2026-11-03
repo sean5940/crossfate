@@ -4,22 +4,34 @@ import Link from "next/link";
 import { createReading } from "@/app/actions";
 import { BirthForm } from "@/components/BirthForm";
 import { uxKeyGL } from "@/components/global-launch/ux-key";
+import { BirthIntentNotice } from "@/components/start-intent/BirthIntentNotice";
+import { StartIntentField } from "@/components/start-intent/StartIntentField";
+import { getStartIntentMessages } from "@/components/start-intent/messages";
 import { isGlobalLaunchEnabled, localePath } from "@/i18n/config";
 import { rich } from "@/i18n/rich";
 import { pageContext } from "@/i18n/server";
 import { visitorCountry } from "@/lib/geo/visitor";
+import { asAppLocale, parseStartIntent, START_INTENT_PARAM } from "@/lib/start-intent";
 
 type Params = { params: Promise<{ locale: string }> };
+type PageProps = Params & {
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+};
+
+const KEY = "ux.epic_20261102.02";
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { ui } = await pageContext(params);
   return { title: ui.birth.metaTitle, description: ui.birth.metaDescription };
 }
 
-export default async function BirthPage({ params }: Params) {
+export default async function BirthPage({ params, searchParams }: PageProps) {
   const { locale, ui } = await pageContext(params);
   const t = ui.birth;
   const country = await visitorCountry(locale);
+  const query = await searchParams;
+  const app = asAppLocale(locale);
+  const intent = app === null ? null : parseStartIntent(query?.[START_INTENT_PARAM], app);
 
   return (
     <main className="mx-auto w-full max-w-md px-6 pt-14 sm:max-w-xl sm:px-8 sm:pt-20">
@@ -30,6 +42,11 @@ export default async function BirthPage({ params }: Params) {
       <p className="mt-3 text-[14px] leading-relaxed text-[var(--color-muted)]">
         {t.lead}
       </p>
+
+      <div data-ux-key={`${KEY}.intent_form`}>
+      {intent !== null && app !== null && (
+        <BirthIntentNotice messages={getStartIntentMessages(app, intent)} />
+      )}
 
       {/* 넣을수록 무엇이 더 나오는지 미리 밝힌다. 선택 항목을 왜 받는지
           모르면 사람들은 그냥 건너뛴다. */}
@@ -68,7 +85,9 @@ export default async function BirthPage({ params }: Params) {
           place: uxKeyGL("01", "birth_place_input"),
           submit: uxKeyGL("01", "submit_button"),
         }}
+        extraFields={<StartIntentField intent={intent} />}
       />
+      </div>
 
       {/* 결과 없이 갈 수 있는 궁합 시작 화면이 아직 없어 이 입력 화면으로 되돌아온다(PO 확인 대기).
           스위치를 끈 화면은 이 에픽 전과 같아야 해서 켰을 때만 그린다. */}
