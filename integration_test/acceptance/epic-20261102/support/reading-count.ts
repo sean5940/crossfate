@@ -29,7 +29,6 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import { sqliteD1 } from "@/lib/__tests__/sqliteD1";
 import type { D1Database } from "@/lib/db/d1";
 import type { ReadingCounts, ReadingCountSource } from "@/server/home/reading-count-source";
 
@@ -124,6 +123,8 @@ function assertMatchable(counts: ReadingCounts): void {
 /** (라) 이관을 모두 적용한 D1 위의 실제 원천이다. */
 export async function d1ReadingWorld(): Promise<{ db: D1Database; source: ReadingCountSource }> {
   const { createD1ReadingCountSource } = await import("@/server/home/reading-count-source");
+  // sqliteD1 은 jsdom 의 https 주소 아래에서 이관 파일 경로를 풀지 못해 불러오기부터 던진다. jsdom 파일이 이 모듈을 가져가도 되게 늦게 불러온다.
+  const { sqliteD1 } = await import("@/lib/__tests__/sqliteD1");
   const db = sqliteD1();
   return { db, source: createD1ReadingCountSource(db) };
 }
