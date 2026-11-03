@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { ConsentProvider } from "@/components/analytics/ConsentProvider";
+import { CookieSettingsButton } from "@/components/analytics/CookieSettingsButton";
+import { getConsentMessages } from "@/components/analytics/messages";
 import { I18nProvider } from "@/i18n/client";
 import { LOCALE_SETTINGS, enabledLocales, localePath, type AppLocale } from "@/i18n/config";
 import { pickClientMessages } from "@/i18n/messages";
@@ -136,6 +138,9 @@ export default async function RootLayout({
               )}
             </p>
           )}
+          <p className="mt-2 text-center text-[11px] text-[var(--color-muted)]">
+            <CookieSettingsButton label={getConsentMessages(consentLocale).cookieSettings} />
+          </p>
         </footer>
         </ConsentProvider>
         {beaconScript && <script dangerouslySetInnerHTML={{ __html: beaconScript }} />}
