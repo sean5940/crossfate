@@ -85,7 +85,10 @@ export default async function ResultPage({ params, searchParams }: Params) {
   const { id } = await params;
   const stored = await getReading(id);
   if (!stored) notFound();
-  const baseReading = await getResultReadingSource().reading(id, locale);
+  // 기준 시각은 요청마다 한 번만 읽어 올해 운세 요약·열람 기록·올해 뷰가 같이 쓴다.
+  // 요약 한 줄과 올해 영역이 같은 시각·같은 한국 시간 해 판정으로 그해를 정한다.
+  const now = getNow();
+  const baseReading = await getResultReadingSource().reading(id, locale, now);
   if (!baseReading) notFound();
 
   // 요청 쿠키로 결과를 만든 브라우저인지 정한다. 반응 저장소는 창작자일 때만 읽는다.
@@ -99,12 +102,10 @@ export default async function ResultPage({ params, searchParams }: Params) {
     }
   }
 
-  // 기준 시각은 요청마다 한 번만 읽어 열람 기록과 올해 뷰가 같이 쓴다.
   // 열람 기록은 이번 주 단계가 열렸을 때 로캘과 상관없이 남기고 실패해도 던지지 않는다.
   const weekOpen = isPhaseReleased("week");
   const yearOpen = isKoreanLocale(locale) && isPhaseReleased("year");
-  const now = weekOpen || yearOpen ? getNow() : null;
-  if (weekOpen && now !== null) {
+  if (weekOpen) {
     await recordWeeklyView(
       { kind: "result", targetId: id, now, headers: await headers() },
       { store: getWeeklyViewStore() },
@@ -115,7 +116,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
   const query = await searchParams;
   const stringOf = (value: string | string[] | undefined) => (typeof value === "string" ? value : undefined);
   let yearView: ResultYearView | null = null;
-  if (yearOpen && now !== null) {
+  if (yearOpen) {
     yearView = await getResultYearView(id, now, { year: stringOf(query?.year), paid: stringOf(query?.paid) });
   }
 
