@@ -21,6 +21,8 @@ import {
   splitClauseParagraph,
 } from "@/components/open-step/legal-clause-messages";
 import { getOpenStepTermsMessages } from "@/components/open-step/terms-messages";
+import { PrivacyGa4Section } from "@/components/legal/PrivacyGa4Section";
+import { PRIVACY_SLUG } from "@/i18n/legal/editions";
 import { NoticeBanner } from "@/components/NoticeBanner";
 import { PreviousVersions } from "@/components/PreviousVersions";
 import { localePath } from "@/i18n/config";
@@ -150,6 +152,7 @@ export default async function LegalPage({ params }: Params) {
             </div>
           </section>
         ))}
+        {doc.slug === PRIVACY_SLUG && (locale === "ko" || locale === "en") && <PrivacyGa4Section locale={locale} sectionNumber={String(doc.sections.length + 1)} />}
         {openStep && doc.slug === REFUND_SLUG && (
           <OpenStepTermsSection messages={getOpenStepTermsMessages(locale)} />
         )}
