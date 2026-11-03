@@ -1,7 +1,9 @@
 /**
- * 동의 배너 문구. 지금은 몸체 없는 스텁이라 문구가 모두 빈 문자열이다.
+ * 동의 배너와 쿠키 설정 단추 문구. 영어 판만 `locale === "en"` 이고 나머지 언어는 한국어 문구를 쓴다.
  */
 import type { AppLocale } from "@/i18n/config";
+import { PRIVACY_SLUG } from "@/i18n/legal/editions";
+import { publicPath } from "@/i18n/public-path";
 
 export interface ConsentMessages {
   regionLabel: string;
@@ -12,25 +14,28 @@ export interface ConsentMessages {
   cookieSettings: string;
 }
 
-const EMPTY_CONSENT_MESSAGES: ConsentMessages = {
-  regionLabel: "",
-  text: "",
-  privacyLink: "",
-  accept: "",
-  reject: "",
-  cookieSettings: "",
+export const CONSENT_MESSAGES_KO: ConsentMessages = {
+  regionLabel: "분석 쿠키 동의",
+  text: "어떤 기능이 많이 쓰이는지 세려고 Google Analytics 쿠키를 써요. 허용할 때만 켜져요.",
+  privacyLink: "개인정보처리방침에서 자세히 보기",
+  accept: "분석 쿠키 허용",
+  reject: "허용 안 함",
+  cookieSettings: "쿠키 설정",
 };
 
-export const CONSENT_MESSAGES_KO: ConsentMessages = { ...EMPTY_CONSENT_MESSAGES };
-
-export const CONSENT_MESSAGES_EN: ConsentMessages = { ...EMPTY_CONSENT_MESSAGES };
+export const CONSENT_MESSAGES_EN: ConsentMessages = {
+  regionLabel: "Analytics cookie consent",
+  text: "We use Google Analytics cookies to count which features get used. They only turn on if you allow them.",
+  privacyLink: "Details in our privacy policy",
+  accept: "Allow analytics",
+  reject: "Don't allow",
+  cookieSettings: "Cookie settings",
+};
 
 export function getConsentMessages(locale: AppLocale): ConsentMessages {
-  void locale;
-  return CONSENT_MESSAGES_KO;
+  return locale === "en" ? CONSENT_MESSAGES_EN : CONSENT_MESSAGES_KO;
 }
 
 export function privacyGa4Href(locale: AppLocale): string {
-  void locale;
-  return "";
+  return `${publicPath(locale, `/legal/${PRIVACY_SLUG}`)}#google-analytics`;
 }

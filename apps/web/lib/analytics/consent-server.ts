@@ -1,9 +1,11 @@
 /**
- * 요청 쿠키에서 분석 동의 값을 읽는다. 지금은 몸체 없는 스텁이라 늘 null 이다.
+ * 요청 쿠키에서 분석 동의 값을 읽는다. 값이 granted·denied 가 아니면 null 이다.
  */
 import "server-only";
-import type { AnalyticsConsent } from "./consent";
+import { cookies } from "next/headers";
+import { ANALYTICS_CONSENT_COOKIE, type AnalyticsConsent } from "./consent";
 
-export function readConsentFromRequest(): Promise<AnalyticsConsent> {
-  return Promise.resolve(null);
+export async function readConsentFromRequest(): Promise<AnalyticsConsent> {
+  const value = (await cookies()).get(ANALYTICS_CONSENT_COOKIE)?.value;
+  return value === "granted" || value === "denied" ? value : null;
 }
