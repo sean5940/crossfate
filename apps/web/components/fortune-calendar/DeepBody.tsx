@@ -8,6 +8,7 @@
  * 초점 함수를 모듈 수준에 하나만 두는 것은 매 렌더 새 함수를 ref 로 주면 재렌더마다 초점이 다시 당겨지기 때문이다.
  */
 
+import { card } from "../ui";
 import type { PeriodDeepBody } from "@/server/fortune-calendar/deep-content";
 import { formatLottoLine } from "@/server/fortune-calendar/lotto";
 
@@ -19,7 +20,7 @@ export interface DeepBodyProps {
   focusFirst?: boolean;
 }
 
-const CARD_CLASS = "mt-4 rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-5";
+const CARD_CLASS = `mt-4 ${card} p-5`;
 const TITLE_CLASS = "font-display text-xl font-bold break-keep";
 const TEXT_CLASS = "mt-3 text-[15px] leading-relaxed whitespace-pre-line break-keep";
 

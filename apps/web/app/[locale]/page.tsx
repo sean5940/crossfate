@@ -9,6 +9,7 @@ import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import { HomeDashboard } from "@/components/home/HomeDashboard";
 import { getHomeMessages } from "@/components/home/messages";
 import { localePath, type AppLocale } from "@/i18n/config";
+import { buttonPrimary, card } from "@/components/ui";
 import { fmt } from "@/i18n/format";
 import { pageContext } from "@/i18n/server";
 import { termsNotice } from "@/lib/legal";
@@ -116,7 +117,7 @@ export default async function Home({ params }: Params) {
             <li key={s.name}>
               <Link
                 href={href(`/system/${s.slug}`)}
-                className="block rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-5"
+                className={`block ${card} p-5`}
               >
                 <div className="flex items-baseline gap-2">
                   <p className="font-display text-[17px] font-bold text-[var(--color-gold-soft)]">
@@ -154,7 +155,7 @@ export default async function Home({ params }: Params) {
 
       <Link
         href={href("/birth")}
-        className="mt-14 flex h-14 items-center justify-center rounded-full bg-[var(--color-gold)] text-lg font-semibold text-[var(--color-ink)] transition-transform active:scale-[0.98]"
+        className={`mt-14 ${buttonPrimary}`}
       >
         {t.ctaBottom}
       </Link>

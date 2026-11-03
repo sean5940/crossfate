@@ -27,6 +27,18 @@ html {
   scroll-padding-bottom: var(--consent-banner-h, 0px);
 }
 
+/*
+ * 키보드로 옮겨 다닐 때 지금 어디에 있는지 보이게 한다. 버튼·링크·접힘마다 따로
+ * 적지 않고 여기서 한 번에 준다. 기본 층에 두어 입력칸처럼 유틸리티로
+ * 초점 모양을 따로 정한 곳은 그쪽이 이긴다.
+ */
+@layer base {
+  :where(a, button, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-gold-soft);
+    outline-offset: 2px;
+  }
+}
+
 body {
   background:
     radial-gradient(ellipse 80% 50% at 50% -10%, #1e2436 0%, transparent 60%),

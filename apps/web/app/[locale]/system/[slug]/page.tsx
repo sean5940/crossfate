@@ -6,6 +6,7 @@ import { thaiDayTable } from "@crossfate/narrate";
 
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import { uxKeyGL } from "@/components/global-launch/ux-key";
+import { buttonPrimary, card, cardAccent } from "@/components/ui";
 import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { pageContext } from "@/i18n/server";
@@ -84,7 +85,7 @@ export default async function SystemPage({ params }: Params) {
           {guide.how.map((h, i) => (
             <li
               key={h.step}
-              className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-5"
+              className={`${card} p-5`}
             >
               <div className="flex items-baseline gap-2.5">
                 <span className="font-display text-[15px] font-bold text-[var(--color-gold)]">
@@ -164,7 +165,7 @@ export default async function SystemPage({ params }: Params) {
           {guide.strengths.map((s) => (
             <li
               key={s}
-              className="flex gap-3 rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] px-4 py-3.5"
+              className={`flex gap-3 ${card} px-4 py-3.5`}
             >
               <span className="mt-[9px] h-1 w-1 shrink-0 rounded-full bg-[var(--color-gold)]" />
               <span className="text-[14px] leading-relaxed">{s}</span>
@@ -191,7 +192,7 @@ export default async function SystemPage({ params }: Params) {
         </ul>
       </section>
 
-      <section className="mt-12 rounded-2xl border border-[var(--color-gold)]/25 bg-[var(--color-gold)]/8 p-5">
+      <section className={`mt-12 ${cardAccent} p-5`}>
         <p className="text-[11px] font-semibold tracking-wider text-[var(--color-gold)]">
           {t.usageTitle}
         </p>
@@ -207,7 +208,7 @@ export default async function SystemPage({ params }: Params) {
               <li key={g.slug}>
                 <Link
                   href={localePath(locale, `/system/${g.slug}`)}
-                  className="block h-full rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] px-4 py-3.5"
+                  className={`block h-full ${card} px-4 py-3.5`}
                 >
                   <p className="font-display text-[15px] font-bold text-[var(--color-gold-soft)]">
                     {g.name}
@@ -223,7 +224,7 @@ export default async function SystemPage({ params }: Params) {
 
       <Link
         href={localePath(locale, "/birth")}
-        className="mt-12 flex h-14 items-center justify-center rounded-full bg-[var(--color-gold)] text-lg font-semibold text-[var(--color-ink)] transition-transform active:scale-[0.98]"
+        className={`mt-12 ${buttonPrimary}`}
       >
         {t.cta}
       </Link>

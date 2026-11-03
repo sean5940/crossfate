@@ -1,5 +1,7 @@
 import type { LegalVersion } from "@/lib/legal";
 
+import { card } from "./ui";
+
 /**
  * 약관의 바뀌기 전 본문을 한 접힘 안에 판별로 보인다. 이전 판이 없으면 아무것도 그리지 않는다.
  * 약관이 "바뀌기 전 약관도 볼 수 있게 둡니다"라고 약속한 자리다.
@@ -20,7 +22,7 @@ export function PreviousVersions({
   const detailsKey = openStepKeys ? { "data-ux-key": "ux.open_to_unlock.03.previous_versions" } : {};
   const summaryKey = openStepKeys ? { "data-ux-key": "ux.open_to_unlock.03.previous_versions_label" } : {};
   return (
-    <details className="mt-10 rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-5" {...detailsKey}>
+    <details className={`mt-10 ${card} p-5`} {...detailsKey}>
       <summary className="cursor-pointer font-display text-[15px] font-bold" {...summaryKey}>
         {label}
       </summary>

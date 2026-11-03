@@ -6,6 +6,8 @@ import { useI18n } from "@/i18n/client";
 import type { ReceiptField } from "@/lib/receipt";
 import type { UiMessages } from "@/i18n/messages";
 
+import { card } from "../ui";
+
 type Labels = UiMessages["receipt"];
 
 /**
@@ -25,7 +27,7 @@ export function PurchaseReceipt({
   return (
     <div
       data-print-area
-      className="mt-10 rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-5"
+      className={`mt-10 ${card} p-5`}
     >
       <h3 className="font-display text-lg font-bold">{t.title}</h3>
       <dl className="mt-3 space-y-2.5">

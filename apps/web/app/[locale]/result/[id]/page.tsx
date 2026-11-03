@@ -46,6 +46,7 @@ import { LuckChapterCard } from "@/components/premium/LuckChapterCard";
 import { PurchaseReceipt } from "@/components/premium/PurchaseReceipt";
 import { LuckReportView } from "@/components/PremiumReports";
 import { ShareBar } from "@/components/ShareBar";
+import { buttonPrimary, card, cardAccent } from "@/components/ui";
 import { GroupArea } from "@/components/fortune-calendar/GroupArea";
 import { StartSlot } from "@/components/start-intent/StartSlot";
 import { getStartIntentMessages } from "@/components/start-intent/messages";
@@ -271,7 +272,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
     <div className="mt-8">
       <Link
         href={localePath(locale, `/invite/${id}`)}
-        className="flex h-14 items-center justify-center rounded-full bg-[var(--color-gold)] text-lg font-semibold text-[var(--color-ink)] transition-transform active:scale-[0.98]"
+        className={buttonPrimary}
       >
         {t.matchCta}
       </Link>
@@ -315,7 +316,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
       <LuckFlow chapters={luck} t={ui.fortune} />
 
       {yearBlock ?? (
-        <section className="mt-10 rounded-2xl border border-[var(--color-gold)]/25 bg-[var(--color-gold)]/8 p-5">
+        <section className={`mt-10 ${cardAccent} p-5`}>
           <p className="text-[11px] font-semibold tracking-wider text-[var(--color-gold)]">
             {t.thisYear}
           </p>
@@ -337,7 +338,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
             {profile.cautions.map((c) => (
               <li
                 key={c.title}
-                className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] px-4 py-3.5"
+                className={`${card} px-4 py-3.5`}
               >
                 <p className="text-[14px] font-semibold text-[var(--color-gold-soft)]">
                   {c.title}

@@ -7,6 +7,7 @@ import { domainCopy, emblemFor, typeNames, type Locale } from "@crossfate/narrat
 import { TypeArt } from "@/components/TypeArt";
 import { uxKeyGL } from "@/components/global-launch/ux-key";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
+import { card, cardAccent } from "@/components/ui";
 import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { pageContext, pageLocale } from "@/i18n/server";
@@ -158,7 +159,7 @@ export default async function TypePage({ params }: Params) {
       ))}
 
       {/* 이 페이지는 유형의 큰 틀만 보여준다. 개인 결과는 훨씬 잘게 갈린다. */}
-      <section className="mt-12 rounded-2xl border border-[var(--color-gold)]/25 bg-[var(--color-gold)]/8 p-5">
+      <section className={`mt-12 ${cardAccent} p-5`}>
         <p className="text-[15px] leading-relaxed">
           {fmt(t.note, { name: found.type.name })}
         </p>
@@ -180,7 +181,7 @@ export default async function TypePage({ params }: Params) {
               <li key={t.name}>
                 <Link
                   href={localePath(locale, `/type/${toSlug(t.name)}`)}
-                  className="block h-full rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] px-4 py-3.5"
+                  className={`block h-full ${card} px-4 py-3.5`}
                 >
                   <p className="font-display text-[14px] font-bold text-[var(--color-gold-soft)]">
                     {t.name}

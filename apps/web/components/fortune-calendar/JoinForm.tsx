@@ -7,6 +7,7 @@
  * 성공하면 응답의 `groupPath` 로 이동한다. 가득 참과 그룹 없음은 입력 폼 대신 해당 문구만 보인다.
  */
 
+import { field } from "../ui";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent, type JSX } from "react";
 
@@ -91,7 +92,7 @@ export function JoinForm(props: JoinFormProps): JSX.Element {
               autoComplete="off"
               placeholder="19940315"
               readOnly={busy}
-              className="mt-2 h-12 w-full rounded-xl border border-[var(--color-line)] bg-[var(--color-ink-soft)] px-4 text-[15px] tracking-wider outline-none focus:border-[var(--color-gold)]/60"
+              className={`mt-2 ${field} px-4 text-[15px] tracking-wider`}
               {...fcKeyAttr("06", "birth_input")}
             />
             <button
