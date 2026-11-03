@@ -125,8 +125,11 @@ describe("처리방침 GA4 항목", () => {
 
       const withdrawalText = found(textOfKey(section, key("06.withdrawal_text")), `${locale} 06.withdrawal_text`);
       expect(withdrawalText).toBe(copy.withdrawal);
+      // 테스트 계획은 쿠키 설정 이름이 문장에 나오는지만 정한다. 영어 원문은 문장 안이라 소문자로 쓰므로 대소문자는 보지 않는다.
+      const lowered = withdrawalText.toLowerCase();
       expect(
-        withdrawalText.includes(getConsentMessages(locale).cookieSettings) || withdrawalText.includes(messages.cookieSettingsLink),
+        lowered.includes(getConsentMessages(locale).cookieSettings.toLowerCase()) ||
+          lowered.includes(messages.cookieSettingsLink.toLowerCase()),
         `${locale} 쿠키 설정 이름`,
       ).toBe(true);
       const withdrawal = found(byKey(section, key("06.withdrawal")), `${locale} 06.withdrawal`);
