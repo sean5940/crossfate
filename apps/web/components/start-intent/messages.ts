@@ -1,5 +1,6 @@
 /**
- * 시작 표시 문구. 지금은 몸체 없는 스텁이라 표는 비고 문구는 빈 문자열이다.
+ * 시작 표시 문구. 값은 epic-20261102 화면 명세 02·03 의 정본 문구를 그대로 쓴다.
+ * en 에는 group 항목이 없다(그룹 기능은 한국어만).
  */
 import type { AppLocale } from "@/i18n/config";
 import type { StartIntent } from "@/lib/start-intent";
@@ -13,15 +14,34 @@ export interface StartIntentMessages {
 export const START_INTENT_MESSAGES: Readonly<
   Record<AppLocale, Readonly<Partial<Record<StartIntent, StartIntentMessages>>>>
 > = {
-  ko: {},
-  en: {},
+  ko: {
+    group: {
+      birthTitle: "그룹 운세를 시작해요",
+      birthLead: "먼저 내 생년월일을 넣어요. 결과가 나오면 그룹 만들기 자리로 바로 가요.",
+      slotHeading: "여기서 그룹 운세를 시작해요",
+    },
+    match: {
+      birthTitle: "궁합을 시작해요",
+      birthLead: "먼저 내 생년월일을 넣어요. 결과가 나오면 궁합 초대 자리로 바로 가요.",
+      slotHeading: "여기서 궁합을 시작해요",
+    },
+  },
+  en: {
+    match: {
+      birthTitle: "Start a compatibility reading",
+      birthLead: "First, add your birth date. Your result opens right at the invite step.",
+      slotHeading: "Start your compatibility reading here",
+    },
+  },
 };
 
 export function getStartIntentMessages(
   locale: AppLocale,
   intent: StartIntent,
 ): StartIntentMessages {
-  void locale;
-  void intent;
-  return { birthTitle: "", birthLead: "", slotHeading: "" };
+  const found = START_INTENT_MESSAGES[locale][intent];
+  if (found === undefined) {
+    throw new Error(`시작 표시 문구가 없다: ${locale}/${intent}`);
+  }
+  return found;
 }
