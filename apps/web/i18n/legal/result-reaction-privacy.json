@@ -1,0 +1,14 @@
+{
+  "ko": {
+    "heading": "결과 반응 기록",
+    "fields": "모으는 항목: 결과 아이디, 반응 항목 키, 고른 값(맞다 또는 아니다), 저장 시각",
+    "purpose": "쓰는 목적: 결과 문장이 이용자에게 맞는지 살펴 결과 계산과 문장을 고치는 데 씁니다.",
+    "retention": "보관 기간: 결과를 지우면 그 결과의 반응 기록도 함께 지웁니다. 고른 답을 다시 눌러 지운 반응 기록은 그때 바로 지웁니다."
+  },
+  "en": {
+    "heading": "Result reaction records",
+    "fields": "What we collect: result ID, reaction item key, your answer (That's me or Not me), and the time it was saved",
+    "purpose": "Why we use it: to check whether result sentences fit our users and to improve how results are calculated and written.",
+    "retention": "How long we keep it: when you delete a result, we delete its reaction records too. If you tap your answer again to remove it, we delete that record right away."
+  }
+}

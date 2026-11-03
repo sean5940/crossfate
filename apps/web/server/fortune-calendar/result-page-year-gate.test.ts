@@ -109,7 +109,10 @@ function findAll(node: unknown, type: unknown, found: ReactElement[] = []): Reac
     node.forEach((child) => findAll(child, type, found));
   } else if (isValidElement(node)) {
     if (node.type === type) found.push(node);
-    findAll((node.props as { children?: unknown }).children, type, found);
+    const props = node.props as { children?: unknown; customSectionBodies?: Record<string, unknown> };
+    findAll(props.children, type, found);
+    // 올해·그룹 자리는 접힌 구획의 본문으로 결과 본문(ResultBody)에 넘어간다.
+    findAll(Object.values(props.customSectionBodies ?? {}), type, found);
   }
   return found;
 }
@@ -124,7 +127,10 @@ function siblingAfter(node: unknown, type: unknown): unknown {
       if (found !== undefined) return found;
     }
   } else if (isValidElement(node)) {
-    return siblingAfter((node.props as { children?: unknown }).children, type);
+    const props = node.props as { children?: unknown; customSectionBodies?: Record<string, unknown> };
+    return (
+      siblingAfter(props.children, type) ?? siblingAfter(Object.values(props.customSectionBodies ?? {}), type)
+    );
   }
   return undefined;
 }

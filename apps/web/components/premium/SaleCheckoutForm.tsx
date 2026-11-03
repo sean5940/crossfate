@@ -35,6 +35,8 @@ export interface SaleCheckoutFormProps {
   payerName?: string;
   sale: Extract<SaleOffer, { kind: "sell" }>;
   payFlowDeps?: PayFlowDeps;
+  /** 결제 진입 `<form>` 에 달 data-ux-key 다. 없으면 속성이 없다. */
+  entryUxKey?: string;
 }
 
 /**
@@ -61,6 +63,7 @@ export function SaleCheckoutForm({
   payerName = "",
   sale,
   payFlowDeps,
+  entryUxKey,
 }: SaleCheckoutFormProps) {
   const { locale, t: messages } = useI18n();
   const t = messages.paywall;
@@ -158,7 +161,7 @@ export function SaleCheckoutForm({
     product.id === "luck-deep" || product.id === "match-deep" ? product.id : undefined;
 
   return (
-    <form onSubmit={(e) => e.preventDefault()} noValidate>
+    <form onSubmit={(e) => e.preventDefault()} noValidate data-ux-key={entryUxKey}>
       {trackedProduct && <TrackOnMount event="checkout_view" params={{ product: trackedProduct }} />}
       {showCover && <LoadingScreen variant={product.id === "match-deep" ? "match" : "luck"} />}
 
