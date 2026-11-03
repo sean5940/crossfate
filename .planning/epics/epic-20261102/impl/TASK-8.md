@@ -70,7 +70,7 @@ superseded-by: null
 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
-| 1 | V1 충족 · static `grep -nE` 11줄(21~31행), 모두 `미확인`<br>V2 충족 · static `git cat-file -t` 가 `e6043002`·`c09b7146`·`c2c54795` 모두 `commit`. `G-[A-Z0-9]{4,}` 0건<br>V3 준비 · device 대응표는 PR 본문. 서명은 판정 기간 끝 뒤<br>V4 와 게이트는 커밋 뒤 아래 줄에 적는다 | skip: 코드 심볼을 바꾸지 않음 | 해당 없음: 문서만 바꿈 | 테스트: 새로 쓴 테스트 없음(문서 task, V 가 모두 static·device) |
+| 1 | V1 충족 · static `grep -nE` 11줄(21~31행), 모두 `미확인`<br>V2 충족 · static `git cat-file -t` 가 `e6043002`·`c09b7146`·`c2c54795` 모두 `commit`. `G-[A-Z0-9]{4,}` 0건<br>V3 준비 · device 대응표는 PR 본문. 서명은 판정 기간 끝 뒤<br>V4 충족 · static `git diff --name-only origin/epic/epic-20261102...HEAD` 가 이 두 파일만 냄<br>게이트 · `gate_verify.sh --base origin/epic/epic-20261102` GATE_VERIFY_RESULT=green checks=5 sha=10b998dc | skip: 코드 심볼을 바꾸지 않음 | 해당 없음: 문서만 바꿈 | 테스트: 새로 쓴 테스트 없음(문서 task, V 가 모두 static·device) |
 
 ## N. Notes
 
