@@ -7,13 +7,15 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { CheckoutOpenStepBlock } from "../CheckoutOpenStepBlock";
-import { getOpenStepCheckoutMessages } from "../checkout-messages";
+import { CHECKOUT_FOLD_MESSAGES_KO, getOpenStepCheckoutMessages } from "../checkout-messages";
 
 const messages = getOpenStepCheckoutMessages("ko");
 const HEADINGS = { deliveryHeading: "How the report is delivered", withdrawalHeading: "Cancellation and refunds" };
 
 function html(props: Partial<Parameters<typeof CheckoutOpenStepBlock>[0]> = {}): string {
-  return renderToStaticMarkup(<CheckoutOpenStepBlock messages={messages} {...props} />);
+  return renderToStaticMarkup(
+    <CheckoutOpenStepBlock messages={messages} foldMessages={CHECKOUT_FOLD_MESSAGES_KO} refundPolicyHref="" {...props} />,
+  );
 }
 
 function keysOf(markup: string): string[] {

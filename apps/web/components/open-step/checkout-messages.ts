@@ -90,3 +90,36 @@ export const OPEN_STEP_RETIRED_PHRASES_KO: readonly string[] = [
   "결제하고 열어보기",
   "결제해 리포트가 열린 뒤에는",
 ];
+
+/** 결제 전 안내 접힘에 쓰는 문구 여섯 칸이다 (ADR-0023 6절). 스텁이라 값은 비어 있다. */
+export interface CheckoutFoldMessages {
+  foldOpen: string;
+  foldClose: string;
+  deliveryMethodHeading: string;
+  withdrawalHeading: string;
+  anyoneOpensHeading: string;
+  refundLink: string;
+}
+
+export const CHECKOUT_FOLD_MESSAGES_KO: CheckoutFoldMessages = {
+  foldOpen: "",
+  foldClose: "",
+  deliveryMethodHeading: "",
+  withdrawalHeading: "",
+  anyoneOpensHeading: "",
+  refundLink: "",
+};
+
+export function getCheckoutFoldMessages(locale: string): CheckoutFoldMessages {
+  void locale;
+  return CHECKOUT_FOLD_MESSAGES_KO;
+}
+
+export function splitWithdrawalNotice(withdrawalNotice: string): { beforeOpen: string; restriction: string } {
+  void withdrawalNotice;
+  return { beforeOpen: "", restriction: "" };
+}
+
+export const CHECKOUT_RESTRICTION_SENTENCE_KO = "";
+
+export const CHECKOUT_FOLDED_SENTENCES_KO: readonly string[] = [];

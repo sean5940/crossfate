@@ -23,6 +23,8 @@ import { siteVerificationMetadata } from "@/server/seo/verification";
 
 type Params = { params: Promise<{ locale: string }> };
 
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { locale, ui } = await pageContext(params);
   const page = findPublicPage("home");

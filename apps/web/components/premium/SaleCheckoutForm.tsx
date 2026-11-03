@@ -9,7 +9,11 @@ import { useI18n } from "@/i18n/client";
 import { formatPriceLine, isOffListPrice, overseasChargeNotice, type SaleOffer } from "@/server/global-launch/sale-offer";
 
 import { LoadingScreen } from "../LoadingScreen";
-import { getCheckoutSectionHeadings, getOpenStepCheckoutMessages } from "../open-step/checkout-messages";
+import {
+  getCheckoutFoldMessages,
+  getCheckoutSectionHeadings,
+  getOpenStepCheckoutMessages,
+} from "../open-step/checkout-messages";
 import { CheckoutPayFlow } from "../global-launch/CheckoutPayFlow";
 import { getCheckoutPaymentMessages } from "../global-launch/checkout-payment-messages";
 import { checkoutStartOutcomeOf, type CheckoutStartOutcome } from "../global-launch/checkout-start-outcome";
@@ -166,6 +170,8 @@ export function SaleCheckoutForm({
       <CheckoutPayFlow
         checkoutMessages={getOpenStepCheckoutMessages(locale)}
         headings={getCheckoutSectionHeadings(appLocale)}
+        foldMessages={getCheckoutFoldMessages(locale)}
+        refundPolicyHref={saleLegalHref(appLocale, "refund")}
         consentInputProps={{
           name: "consent",
           checked: agreed,

@@ -12,12 +12,14 @@
 
 import type { ButtonHTMLAttributes, InputHTMLAttributes, JSX, ReactNode } from "react";
 
-import type { CheckoutSectionHeadings, OpenStepCheckoutMessages } from "./checkout-messages";
+import type { CheckoutFoldMessages, CheckoutSectionHeadings, OpenStepCheckoutMessages } from "./checkout-messages";
 import { NOTICE_BOX_CLASS } from "./notice-style";
 import { UX_KEY_ATTR } from "./ux-key";
 
 export interface CheckoutOpenStepBlockProps {
   messages: OpenStepCheckoutMessages;
+  foldMessages: CheckoutFoldMessages;
+  refundPolicyHref: string;
   consentInputProps?: Omit<InputHTMLAttributes<HTMLInputElement>, "type">;
   payButtonProps?: Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children">;
   children?: ReactNode;

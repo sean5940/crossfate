@@ -27,14 +27,14 @@ import { PeriodCheckoutBlock } from "@/components/fortune-calendar/PeriodCheckou
 import type { PeriodProduct } from "@/server/purchases/purchase-store";
 
 import { CheckoutOpenStepBlock } from "../open-step/CheckoutOpenStepBlock";
-import { getOpenStepCheckoutMessages } from "../open-step/checkout-messages";
+import { getCheckoutFoldMessages, getOpenStepCheckoutMessages } from "../open-step/checkout-messages";
 import { LoadingScreen } from "../LoadingScreen";
 import { checkoutBusyMessage } from "./checkout-busy";
 
 import type { SaleOffer } from "@/server/global-launch/sale-offer";
 import { PayerField } from "./PayerField";
 import { SaleCheckoutForm } from "./SaleCheckoutForm";
-import type { PayFlowDeps } from "./sale-checkout";
+import { saleLegalHref, toAppLocale, type PayFlowDeps } from "./sale-checkout";
 
 // 기존 import 경로(Paywall·시험 진입점)가 그대로 닿도록 다시 내보낸다.
 export { saleLegalHref, toAppLocale, type PayFlowDeps } from "./sale-checkout";
@@ -336,6 +336,8 @@ function LegacyCheckoutForm({
       ) : (
         <CheckoutOpenStepBlock
           messages={getOpenStepCheckoutMessages(locale)}
+          foldMessages={getCheckoutFoldMessages(locale)}
+          refundPolicyHref={saleLegalHref(toAppLocale(locale), "refund")}
           consentInputProps={consentInputProps}
           payButtonProps={payButtonProps}
         >
