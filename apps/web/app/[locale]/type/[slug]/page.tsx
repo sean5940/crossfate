@@ -1,26 +1,24 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 
 import { domainCopy, emblemFor, typeNames, type Locale } from "@crossfate/narrate";
 
 import { TypeArt } from "@/components/TypeArt";
+import { uxKeyGL } from "@/components/global-launch/ux-key";
+import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import { card, cardAccent } from "@/components/ui";
 import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { pageContext, pageLocale } from "@/i18n/server";
 import { hasTypeArt } from "@/lib/typeArt";
+import { fromSlug, toSlug } from "@/lib/typeSlug";
+import { crossLocaleTypeSlug } from "@/lib/typeSlugRedirect";
+import { alternatesMetadata } from "@/server/seo/alternates";
+import { webPageJsonLdBlock } from "@/server/seo/page-json-ld";
+import { findPublicPage } from "@/server/seo/public-pages";
 
 type Params = { params: Promise<{ locale: string; slug: string }> };
-
-/** 이름을 주소에 넣을 수 있는 형태로 바꾼다. */
-function toSlug(name: string): string {
-  return encodeURIComponent(name.replace(/\s+/g, "-"));
-}
-
-function fromSlug(slug: string): string {
-  return decodeURIComponent(slug).replace(/-/g, " ");
-}
 
 /** 이름으로 축 조합을 되찾는다. 주소에는 그 언어의 유형 이름이 들어간다. */
 function findByName(name: string, locale: Locale) {
@@ -30,6 +28,16 @@ function findByName(name: string, locale: Locale) {
   const [key, type] = entry;
   const [temperament, wealth, relation, work, timing] = key.split("-");
   return { key, type, temperament, wealth, relation, work, timing };
+}
+
+/**
+ * 다른 언어의 유형 이름이 든 주소면 이 언어의 유형 주소로 영구 이동한다.
+ * 영어로 고른 첫 진입이 `/type/<한국어 이름>` 을 `/en/type/<한국어 이름>` 으로 보내 404 가 나던 것을 막는다.
+ * 메타데이터가 스트리밍 전에 먼저 돌므로 거기서 던지면 HTTP 308 로 나간다.
+ */
+function redirectToOwnSlug(name: string, locale: Locale): void {
+  const slug = crossLocaleTypeSlug(name, locale);
+  if (slug) permanentRedirect(localePath(locale, `/type/${slug}`));
 }
 
 export async function generateStaticParams({
@@ -42,17 +50,25 @@ export async function generateStaticParams({
   }));
 }
 
+/** 메타 설명과 WebPage 블록의 설명이 같은 문장이도록 한 곳에서 만든다. */
+function descriptionOf(template: string, type: { name: string; blurb: string }): string {
+  return fmt(template, { name: type.name, blurb: type.blurb });
+}
+
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { locale, ui } = await pageContext(params);
-  const found = findByName(fromSlug((await params).slug), locale);
-  if (!found) return { title: ui.typePage.notFoundTitle };
+  const name = fromSlug((await params).slug);
+  const found = findByName(name, locale);
+  if (!found) {
+    redirectToOwnSlug(name, locale);
+    return { title: ui.typePage.notFoundTitle };
+  }
 
+  const page = findPublicPage(`type:${found.key}`);
   return {
     title: fmt(ui.typePage.metaTitle, { name: found.type.name }),
-    description: fmt(ui.typePage.metaDescription, {
-      name: found.type.name,
-      blurb: found.type.blurb,
-    }),
+    description: descriptionOf(ui.typePage.metaDescription, found.type),
+    alternates: page ? alternatesMetadata(page, locale) : undefined,
   };
 }
 
@@ -67,8 +83,12 @@ const DOMAIN_ORDER = [
 export default async function TypePage({ params }: Params) {
   const { locale, ui } = await pageContext(params);
   const t = ui.typePage;
-  const found = findByName(fromSlug((await params).slug), locale);
-  if (!found) notFound();
+  const name = fromSlug((await params).slug);
+  const found = findByName(name, locale);
+  if (!found) {
+    redirectToOwnSlug(name, locale);
+    notFound();
+  }
 
   // 축 방향이 정해져 있으므로 그 유형이 받게 될 문단을 그대로 보여준다.
   const sections = DOMAIN_ORDER.map((d) => {
@@ -76,8 +96,15 @@ export default async function TypePage({ params }: Params) {
     return { id: d.id, copy: domainCopy(d.id, side, locale) };
   });
 
+  const ld = webPageJsonLdBlock(
+    findPublicPage(`type:${found.key}`),
+    locale,
+    descriptionOf(t.metaDescription, found.type),
+  );
+
   return (
-    <main className="mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20">
+    <main data-ux-key={uxKeyGL("06", "content")} className="mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20">
+      {ld && <JsonLdScript json={ld} />}
       <Link
         href={localePath(locale, "/")}
         className="font-display text-xs tracking-[0.35em] text-[var(--color-gold)]/70"

@@ -4,12 +4,16 @@ import { notFound } from "next/navigation";
 
 import { thaiDayTable } from "@crossfate/narrate";
 
+import { JsonLdScript } from "@/components/seo/JsonLdScript";
+import { uxKeyGL } from "@/components/global-launch/ux-key";
 import { buttonPrimary, card, cardAccent } from "@/components/ui";
-
 import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { pageContext } from "@/i18n/server";
 import { SYSTEM_SLUGS, findGuide, systemGuides } from "@/lib/systemGuide";
+import { alternatesMetadata } from "@/server/seo/alternates";
+import { webPageJsonLdBlock } from "@/server/seo/page-json-ld";
+import { findPublicPage } from "@/server/seo/public-pages";
 
 type Params = { params: Promise<{ locale: string; slug: string }> };
 
@@ -18,18 +22,22 @@ export function generateStaticParams() {
   return SYSTEM_SLUGS.map((slug) => ({ slug }));
 }
 
+/** 메타 설명과 WebPage 블록의 설명이 같은 문장이도록 한 곳에서 만든다. */
+function descriptionOf(template: string, guide: { name: string; tagline: string }): string {
+  return fmt(template, { name: guide.name, tagline: guide.tagline });
+}
+
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { locale, ui } = await pageContext(params);
   const guide = findGuide(locale, (await params).slug);
   if (!guide) return { title: ui.meta.notFoundTitle };
 
+  const page = findPublicPage(`system:${guide.slug}`);
   // 한국어 틀은 "사주이란", "사주을"이 나오지 않게 받침을 보고 조사를 고른다.
   return {
     title: fmt(ui.systemPage.metaTitle, { name: guide.name }),
-    description: fmt(ui.systemPage.metaDescription, {
-      name: guide.name,
-      tagline: guide.tagline,
-    }),
+    description: descriptionOf(ui.systemPage.metaDescription, guide),
+    alternates: page ? alternatesMetadata(page, locale) : undefined,
   };
 }
 
@@ -40,8 +48,15 @@ export default async function SystemPage({ params }: Params) {
   const guide = findGuide(locale, slug);
   if (!guide) notFound();
 
+  const ld = webPageJsonLdBlock(
+    findPublicPage(`system:${guide.slug}`),
+    locale,
+    descriptionOf(t.metaDescription, guide),
+  );
+
   return (
-    <main className="mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20">
+    <main data-ux-key={uxKeyGL("06", "content")} className="mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20">
+      {ld && <JsonLdScript json={ld} />}
       <Link
         href={localePath(locale, "/")}
         className="font-display text-xs tracking-[0.35em] text-[var(--color-gold)]/70"

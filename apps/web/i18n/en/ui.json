@@ -45,7 +45,7 @@
     "systemMore": "More about {name}",
     "matchTitle": "Couple compatibility, too",
     "match": [
-      "Once you've seen your results, send a link, and the other person only has to enter their date of birth. The compatibility score, where you click and where you clash: it's all ₩1,000. Once one of you unlocks it, you can both see it at the same link.",
+      "Once you've seen your results, send a link, and the other person only has to enter their date of birth. The compatibility score, where you click and where you clash: it all opens with one payment. Once one of you unlocks it, you can both see it at the same link. Paid readings aren't available in every country.",
       "Being alike isn't automatically a good thing. Deciding who takes the lead works better when you're different, but how you spend money works better when you're the same. Your compatibility results note, for each area, whether being alike or being different is the better fit."
     ],
     "faqTitle": "Frequently asked questions",
@@ -203,7 +203,7 @@
     "whoNamed": "{name}",
     "whoDefault": "the person who invited you",
     "title": "See how you match with {who}",
-    "lead": "Just enter your date of birth to see your compatibility. The score and full reading are ₩1,000, and once one of you unlocks it, you can both see it. No sign-up needed.",
+    "lead": "Just enter your date of birth to see your compatibility. The score and full reading are a paid unlock, and once one of you unlocks it, you can both see it. No sign-up needed.",
     "howTitle": "How we read compatibility",
     "howItems": [
       "<b>Temperaments work best when they differ.</b> If you both push to the front, you clash; if you both hang back, nothing gets going.",
@@ -250,10 +250,8 @@
     "freeAlready": "What you've already seen for free",
     "amount": "Amount",
     "pending": "Unlocking",
-    "payAndOpen": "Pay and unlock",
     "withdrawalNote": "Because this is digital content, once payment is complete and the report opens, you can't withdraw from the purchase just because you changed your mind.",
     "minorsNote": "If someone under 19 pays without a legal guardian's consent, either they or their guardian can cancel the contract.",
-    "consent": "I understand that I can't withdraw from the purchase once it opens, and I've checked the preview above.",
     "previewTitle": "Preview",
     "previewNote": "Here's one part of the report, exactly as it appears. The rest follows the same format.",
     "termsLink": "Terms of Service",
@@ -277,7 +275,6 @@
     "paidAt": "Paid at",
     "paymentNo": "Transaction number",
     "delivery": "How it's delivered",
-    "deliveryValue": "The report opens on this screen as soon as payment is complete. You can open it again any time from your result link.",
     "withdrawal": "Withdrawal",
     "contact": "Contact",
     "print": "Print or save as PDF"

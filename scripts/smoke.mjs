@@ -10,7 +10,146 @@
  */
 
 import { chromium } from "playwright";
-import { detectPaymentMode, formatSkipLine, paidStepPlan, skipResult, summarizeResults } from "./smoke-lib.mjs";
+import {
+  TEST_COUNTRY_HEADER,
+  buildControlTargets,
+  buildEuUkTargets,
+  buildInjectedPayingTarget,
+  checkEnFirstScreen,
+  compareRedirects,
+  countPayElements,
+  detectPaymentMode,
+  formatSkipLine,
+  paidStepPlan,
+  parseSmokeArgs,
+  skipResult,
+  summarizeResults,
+  tallyEuUkObservations,
+} from "./smoke-lib.mjs";
+
+// 영어판 모드(`--` 플래그가 있을 때만). 아래 기존 흐름은 이 분기를 지나쳐 그대로 돈다.
+// 이 분기가 모듈 위쪽에서 돌아, 아래 기존 흐름의 const(BASE·results 등)는 아직 만들어지기 전이라 쓰지 않는다.
+const GLOBAL_CONCURRENCY = 8;
+const GLOBAL_TIMEOUT_MS = 10_000;
+
+async function fetchGlobal(base, path, headers) {
+  try {
+    const res = await fetch(`${base}${path}`, {
+      headers,
+      redirect: "manual",
+      signal: AbortSignal.timeout(GLOBAL_TIMEOUT_MS),
+    });
+    return { status: res.status, location: res.headers.get("location"), html: await res.text() };
+  } catch {
+    return { status: null, location: null, html: "" };
+  }
+}
+
+async function mapLimited(items, limit, fn) {
+  const out = new Array(items.length);
+  let next = 0;
+  const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (next < items.length) {
+      const i = next;
+      next += 1;
+      out[i] = await fn(items[i]);
+    }
+  });
+  await Promise.all(workers);
+  return out;
+}
+
+/**
+ * --result-id·--match-id 를 뺐을 때 브라우저로 결과 하나와 궁합 하나를 만든다.
+ * 기존 흐름([4]~[6])의 최소 복제다. 쓰기 요청을 보내므로 검증 배포의 임시 DB 에서만 쓴다.
+ */
+async function createGlobalFixtures(base) {
+  let browser;
+  try {
+    browser = await chromium.launch({ channel: "chrome" });
+  } catch {
+    browser = await chromium.launch();
+  }
+  try {
+    // 스위치를 켠 빌드는 로케일 없는 주소를 Accept-Language 로 옮긴다. 아래 한국어 라벨을 누르려면 한국어로 연다.
+    const page = await browser.newPage({ locale: "ko-KR" });
+    await page.goto(`${base}/birth`, { waitUntil: "networkidle" });
+    await page.fill('input[name="nickname"]', "지민");
+    await page.fill('input[name="date"]', "19940315");
+    await page.fill('input[name="time"]', "0720");
+    await page.locator('label:has-text("여성")').click();
+    await page.getByRole("button", { name: /내 운세 보기|계산하는 중/ }).click();
+    await page.waitForURL("**/result/**", { timeout: 15000 });
+    const resultId = page.url().split("?")[0].split("#")[0].split("/").pop();
+    await page.getByRole("link", { name: "궁합 보러 가기" }).click();
+    await page.waitForURL("**/invite/**", { timeout: 10000 });
+    await page.fill('input[name="nickname"]', "현우");
+    await page.fill('input[name="date"]', "19910823");
+    await page.fill('input[name="time"]', "1905");
+    await page.getByRole("button", { name: /궁합 보기|계산하는 중/ }).click();
+    await page.waitForURL("**/match/**", { timeout: 15000 });
+    const matchId = page.url().split("?")[0].split("#")[0].split("/").pop();
+    return { resultId, matchId };
+  } finally {
+    await browser.close();
+  }
+}
+
+async function runGlobalMode(args) {
+  const base = args.base.replace(/\/$/, "");
+  const report = (ok, name, detail = "") => {
+    console.log(`  ${ok ? "통과" : "실패"}  ${name}${detail ? ` — ${detail}` : ""}`);
+    return ok ? 0 : 1;
+  };
+
+  if (args.mode === "locale-redirect") {
+    const ask = (lang) => fetchGlobal(base, args.path, { "accept-language": lang });
+    const a = await ask("ko-KR");
+    const b = await ask("en-US");
+    const verdict = compareRedirects(a, b);
+    return report(verdict.ok, `${args.path} 이동이 Accept-Language 마다 다르다`, verdict.ok ? `${a.location} / ${b.location}` : verdict.reason);
+  }
+
+  if (args.mode === "en-first-screen") {
+    const res = await fetchGlobal(base, "/en", { "accept-language": "en-US" });
+    const verdict = checkEnFirstScreen(res);
+    return report(verdict.ok, "/en 첫 화면이 200 이고 html lang=\"en\" 이다", verdict.ok ? "" : verdict.reason);
+  }
+
+  // --eu-uk: 브라우저 없이 서버가 그린 HTML 만 읽는다.
+  const ids =
+    args.resultId && args.matchId ? { resultId: args.resultId, matchId: args.matchId } : await createGlobalFixtures(base);
+  const targets = [
+    ...buildEuUkTargets(ids),
+    ...buildControlTargets(ids),
+    ...(args.injectPayingPage ? [buildInjectedPayingTarget(ids)] : []),
+  ];
+  const observations = await mapLimited(targets, GLOBAL_CONCURRENCY, async (t) => {
+    const res = await fetchGlobal(base, t.path, { [TEST_COUNTRY_HEADER]: t.country, "accept-language": t.locale });
+    return { ...t, status: res.status, payElements: countPayElements(res.html) };
+  });
+  const tally = tallyEuUkObservations(observations);
+  for (const o of observations) {
+    if (o.kind === "eu_uk" && (o.status !== 200 || o.payElements > 0)) {
+      report(false, `${o.country} ${o.locale} ${o.page}`, `상태 ${o.status} 결제 요소 ${o.payElements}`);
+    }
+    if (o.kind === "control" && (o.status !== 200 || o.payElements < 1)) {
+      report(false, `대조 ${o.country} ${o.locale} ${o.page}`, `상태 ${o.status} 결제 요소 ${o.payElements}`);
+    }
+  }
+  // 끝 두 줄은 이 값 둘이어야 하므로 다른 글을 뒤에 붙이지 않는다.
+  for (const line of tally.tail) console.log(line);
+  return tally.exitCode;
+}
+
+const globalArgs = parseSmokeArgs(process.argv);
+if (globalArgs.error) {
+  console.error(globalArgs.error);
+  process.exit(2);
+}
+if (globalArgs.mode !== "legacy") {
+  process.exit(await runGlobalMode(globalArgs));
+}
 
 const BASE = process.argv[2] ?? "http://localhost:4310";
 
@@ -57,7 +196,7 @@ async function checkCheckoutArea(page, label, mode) {
     for (const id of ["payer-name", "payer-phone", "payer-email"]) {
       visible.push(await main.locator(`#${id}`).isVisible());
     }
-    visible.push(await main.getByRole("button", { name: "결제하고 열어보기", exact: true }).isVisible());
+    visible.push(await main.getByRole("button", { name: "결제하기", exact: true }).isVisible());
     // 실패하면 이름·휴대폰·이메일·버튼 순으로 보였는지 적는다.
     const ok = visible.every(Boolean);
     check(`${label}: 구매자 이름·휴대폰 번호·이메일 칸과 결제 버튼이 보인다`,
@@ -146,11 +285,14 @@ try {
   check("자주 묻는 질문이 있다", landing.includes("자주 묻는 질문"));
 
   // 문답을 검색엔진이 읽을 수 있게 구조화해 둔다.
-  const ld = await page.locator('script[type="application/ld+json"]').innerText();
-  const parsed = JSON.parse(ld);
-  check("문답이 구조화 데이터로 실린다",
-    parsed["@type"] === "FAQPage" && parsed.mainEntity.length >= 5,
-    `${parsed.mainEntity?.length ?? 0}개`);
+  // 색인 표지(SEO_GEO_AEO_INDEXING)가 꺼진 빌드는 JSON-LD 를 하나도 내지 않는다(seo-geo-aeo 배포 A, AC-seo-geo-aeo-024).
+  const lds = await page.locator('script[type="application/ld+json"]').allInnerTexts();
+  if (lds.length > 0) {
+    const faq = lds.map((s) => JSON.parse(s)).find((b) => b["@type"] === "FAQPage");
+    check("문답이 구조화 데이터로 실린다",
+      faq !== undefined && faq.mainEntity.length >= 5,
+      `${faq?.mainEntity?.length ?? 0}개`);
+  }
 
   check(
     "시작 버튼이 있다",
@@ -265,7 +407,7 @@ try {
   if (shouldOpenCheckout(matchMode, "궁합 열기")) {
     // 결제 수단이 없는 동안에는 돈을 받지 않고 연다. 취소·환불 안내 확인 칸을 먼저 체크한다.
     await page.locator('input[name="consent"]').check();
-    await page.getByRole("button", { name: /궁합 열어보기|결제하고 열어보기|여는 중/ }).click();
+    await page.getByRole("button", { name: /결제하기/ }).click();
     await page.getByText("두 사람의 결").waitFor({ timeout: 15000 });
 
     const matchBody = await page.locator("body").innerText();
@@ -301,18 +443,22 @@ try {
       !/수비학|서양 점성술|체계 합의|체계 갈림/.test(matchBody));
   }
 
-  // 점수 근거 줄은 접힘 안에 있다. 접힘을 모두 연 글에서 "C4 -2 대 -1" 같은
+  // 점수 근거 줄은 연 궁합의 카드 접힘 안에 있다. 접힘을 모두 연 글에서 "C4 -2 대 -1" 같은
   // 축 아이디 대신 "필요한 거리 -2 대 -1" 처럼 항목 이름이 나오는지 본다.
   // 근거 줄이 하나도 안 보이면 접힘이 안 열린 것이라 통과로 치지 않는다.
-  await page.evaluate(() => {
-    document.querySelectorAll("details").forEach((d) => { d.open = true; });
-  });
-  const matchOpened = await page.locator("body").innerText();
-  const evidenceShown = /[가-힣] -?\d 대 -?\d/.test(matchOpened);
-  const leakedAxisId = (matchOpened.match(/[A-E][1-4] -?\d.{0,20}/) ?? [])[0] ?? "";
-  check("궁합 근거를 펼쳐도 축 아이디가 나오지 않는다",
-    evidenceShown && leakedAxisId === "",
-    leakedAxisId || (evidenceShown ? "" : "근거 줄이 보이지 않는다"));
+  // 결제창 방식 화면에서는 위에서 궁합을 열지 못해 근거 카드가 없는 잠긴 화면이 남는다.
+  // 그 화면에서 이 검사를 돌리면 화면 결함과 상관없이 늘 "근거 줄이 보이지 않는다" 로 실패하므로 건너뛴다.
+  if (shouldOpenCheckout(matchMode, "궁합 근거 펼침")) {
+    await page.evaluate(() => {
+      document.querySelectorAll("details").forEach((d) => { d.open = true; });
+    });
+    const matchOpened = await page.locator("body").innerText();
+    const evidenceShown = /[가-힣] -?\d 대 -?\d/.test(matchOpened);
+    const leakedAxisId = (matchOpened.match(/[A-E][1-4] -?\d.{0,20}/) ?? [])[0] ?? "";
+    check("궁합 근거를 펼쳐도 축 아이디가 나오지 않는다",
+      evidenceShown && leakedAxisId === "",
+      leakedAxisId || (evidenceShown ? "" : "근거 줄이 보이지 않는다"));
+  }
 
   console.log("\n[6-2] 공유 이미지");
   // 공유 이미지는 Satori 가 그리는데, 규칙에 어긋나면(자식이 여럿인 상자에
@@ -468,12 +614,12 @@ try {
   check("무료로 이미 본 것을 나란히 밝힌다",
     locked.includes("무료로 이미 보신 것"));
   check("단순 변심 취소·환불 불가를 미리 알린다",
-    locked.includes("단순 변심으로 취소·환불할 수 없어요"));
+    locked.includes("열어보기를 누른 뒤에는 단순 변심으로는 환불할 수 없습니다"));
   check("리포트 일부를 미리보기로 보여 준다",
     locked.includes("미리보기") && locked.includes("이 구간에 할 것"));
   check("미성년자 취소권과 부가세 포함을 밝힌다",
     locked.includes("법정대리인") && locked.includes("부가세 포함"));
-  const openButton = page.getByRole("button", { name: /리포트 열어보기|결제하고 열어보기|여는 중/ });
+  const openButton = page.getByRole("button", { name: /결제하기/ });
   check("확인 칸을 체크하기 전에는 열 수 없다", await openButton.isDisabled());
   await page.locator('input[name="consent"]').check();
   check("확인 칸을 체크하면 열 수 있다", await openButton.isEnabled());
@@ -488,7 +634,7 @@ try {
       await route.continue();
     };
     await page.route("**/result/**", slowUnlock);
-    await page.getByRole("button", { name: /리포트 열어보기|결제하고 열어보기|여는 중/ }).click();
+    await page.getByRole("button", { name: /결제하기/ }).click();
     const unlocking = page.locator('[role="status"][aria-busy="true"]');
     await unlocking.waitFor({ state: "visible", timeout: 3000 }).catch(() => {});
     check("리포트를 여는 동안 계산 중 화면이 뜬다", await unlocking.isVisible(),

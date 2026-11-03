@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { useI18n } from "@/i18n/client";
-import { localePath } from "@/i18n/config";
+import { publicPath } from "@/i18n/public-path";
 
 import { card } from "./ui";
 
@@ -17,7 +17,7 @@ export function InviteLink({ readingId }: { readingId: string }) {
   const url =
     typeof window === "undefined"
       ? ""
-      : `${window.location.origin}${localePath(locale, `/invite/${readingId}`)}`;
+      : `${window.location.origin}${publicPath(locale, `/invite/${readingId}`)}`;
 
   async function copy() {
     try {

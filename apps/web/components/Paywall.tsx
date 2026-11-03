@@ -7,8 +7,12 @@ import type { Product } from "@crossfate/narrate";
 import type { FormState } from "@/app/actions";
 import { useI18n } from "@/i18n/client";
 import { fmt } from "@/i18n/format";
+import { formatPriceLine, type SaleOffer } from "@/server/global-launch/sale-offer";
 
-import { CheckoutForm } from "./premium/CheckoutForm";
+import { CheckoutUnavailable } from "./global-launch/CheckoutUnavailable";
+import { getSaleMessages } from "./global-launch/sale-messages";
+import { uxKeyGL } from "./global-launch/ux-key";
+import { CheckoutForm, saleLegalHref, toAppLocale, type PayFlowDeps } from "./premium/CheckoutForm";
 import { PRODUCT_SECTION_CLASS } from "./premium/productSection";
 import { StickyBuyBar } from "./StickyBuyBar";
 
@@ -23,6 +27,12 @@ interface Props {
   preview?: ReactNode;
   /** 결제자 이름 칸의 처음 값. 결과를 만든 브라우저에서만 닉네임을 넘긴다. */
   payerName?: string;
+  /** 시험용이다. `CheckoutForm` 으로 그대로 넘긴다. 운영 페이지는 넘기지 않는다. */
+  initialPhase?: "idle" | "pending" | "failed";
+  /** 판매 제안이다. 서버 페이지가 접속 나라로 정해 넘긴다. 없으면 이 에픽 전 결제 구획 그대로다. */
+  sale?: SaleOffer;
+  /** 시험용이다. `CheckoutForm` 으로 그대로 넘긴다. 운영 페이지는 넘기지 않는다. */
+  payFlowDeps?: PayFlowDeps;
 }
 
 /**
@@ -32,7 +42,18 @@ interface Props {
  * 사는 쪽도 사지 않는 쪽도 손해 봤다고 느끼지 않는다. 리포트의 한 부분은
  * 미리보기로 그대로 보여 준다.
  */
-export function Paywall({ product, targetId, action, notice, live, preview, payerName }: Props) {
+export function Paywall({
+  product,
+  targetId,
+  action,
+  notice,
+  live,
+  preview,
+  payerName,
+  initialPhase,
+  sale,
+  payFlowDeps,
+}: Props) {
   const { locale, t: messages } = useI18n();
   const t = messages.paywall;
   // 상품 문구의 가격(priceLabel)과 천 단위 구분을 맞춘다. 서버와 브라우저가 같은 모양을 내도록 로캘을 고정한다.
@@ -48,6 +69,27 @@ export function Paywall({ product, targetId, action, notice, live, preview, paye
     sectionRef.current?.focus({ preventScroll: true });
   }, []);
 
+  // 판매 불가(EU·영국 등) 접속은 결제 불가 화면만 그린다. 고정 막대·가격 줄·고지는 없다.
+  if (sale?.kind === "unavailable") {
+    return (
+      <section ref={sectionRef} id="paywall" tabIndex={-1} className={PRODUCT_SECTION_CLASS}>
+        <div className="p-6">
+          <CheckoutUnavailable
+            product={sale.product}
+            messages={getSaleMessages(toAppLocale(locale))}
+            termsHref={saleLegalHref(toAppLocale(locale), "terms")}
+            refundHref={saleLegalHref(toAppLocale(locale), "refund")}
+            termsLabel={t.termsLink}
+            refundLabel={t.refundLink}
+          />
+        </div>
+      </section>
+    );
+  }
+
+  const stickyPrice =
+    (sale ? formatPriceLine(sale, toAppLocale(locale)) : null) ?? fmt(t.stickyPrice, { price: product.price.toLocaleString(thousands) });
+
   return (
     <>
     <section ref={sectionRef} id="paywall" tabIndex={-1} className={PRODUCT_SECTION_CLASS}>
@@ -55,7 +97,9 @@ export function Paywall({ product, targetId, action, notice, live, preview, paye
         <p className="font-display text-xs font-bold tracking-[0.3em] text-[var(--color-gold)]">
           {product.eyebrow}
         </p>
-        <h2 className="mt-2 font-display text-3xl font-bold leading-snug break-keep text-[var(--color-gold-soft)]">
+        <h2
+          {...(sale ? { "data-ux-key": uxKeyGL("04", "product_name") } : {})}
+          className="mt-2 font-display text-3xl font-bold leading-snug break-keep text-[var(--color-gold-soft)]">
           {product.name}
         </h2>
         <p className="mt-2 text-[14px] leading-relaxed text-[var(--color-muted)]">
@@ -110,14 +154,13 @@ export function Paywall({ product, targetId, action, notice, live, preview, paye
           action={action}
           live={live}
           payerName={payerName}
+          initialPhase={initialPhase}
+          sale={sale}
+          payFlowDeps={payFlowDeps}
         />
       </div>
     </section>
-    <StickyBuyBar
-      targetRef={sectionRef}
-      name={product.name}
-      price={fmt(t.stickyPrice, { price: product.price.toLocaleString(thousands) })}
-    />
+    <StickyBuyBar targetRef={sectionRef} name={product.name} price={stickyPrice} />
     </>
   );
 }

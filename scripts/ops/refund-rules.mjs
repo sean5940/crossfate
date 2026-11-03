@@ -5,6 +5,8 @@
 
 import { parseArgs } from "node:util";
 
+import { IsoOffsetError, parseIsoWithOffset } from "./refund-decision.mjs";
+
 // apps/web/lib/payment/confirm.ts 의 PAYMENT_ID_PATTERN 과 같은 식이다. 한쪽만 고치지 않는다.
 export const PAYMENT_ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
 const ENV_NAME_PATTERN = /^[a-z][a-z0-9_-]{0,31}$/;
@@ -18,8 +20,39 @@ const OPTIONS = {
   env: { type: "string" },
   execute: { type: "boolean" },
   orphan: { type: "boolean" },
+  "inquiry-at": { type: "string" },
   help: { type: "boolean" },
 };
+
+const INQUIRY_AT_EXAMPLE = "2026-10-10T14:03:00+09:00";
+
+/**
+ * 문의 접수 시각 인자를 읽는다. 구매 행이 없는 --orphan 에는 견줄 결제 확인 시각이 없어 이 인자를 받지 않는다.
+ * @returns {{ ok: true, inquiryAt: Date | null } | { ok: false, message: string }}
+ */
+function readInquiryAt(raw, orphan) {
+  if (orphan) {
+    if (raw !== undefined) {
+      return { ok: false, message: "--orphan 에는 --inquiry-at 을 함께 줄 수 없다. 구매 행이 없어 쓰이지 않는 값이다." };
+    }
+    return { ok: true, inquiryAt: null };
+  }
+  if (raw === undefined) {
+    return {
+      ok: false,
+      message: `--inquiry-at 이 필요하다. 문의를 접수한 시각을 오프셋과 함께 적는다 (예: --inquiry-at ${INQUIRY_AT_EXAMPLE}).`,
+    };
+  }
+  try {
+    return { ok: true, inquiryAt: parseIsoWithOffset(raw) };
+  } catch (error) {
+    if (!(error instanceof IsoOffsetError)) throw error;
+    return {
+      ok: false,
+      message: `--inquiry-at 값 "${raw}" 을 읽을 수 없다. 오프셋이 든 실제 시각이어야 한다 (예: ${INQUIRY_AT_EXAMPLE}).`,
+    };
+  }
+}
 
 /** @returns {{ ok: true, help: true } | { ok: true, args: object } | { ok: false, message: string }} */
 export function parseRefundArgs(argv, env) {
@@ -55,6 +88,10 @@ export function parseRefundArgs(argv, env) {
     return { ok: false, message: "환경 변수 PORTONE_API_SECRET 이 비어 있다." };
   }
 
+  const orphan = Boolean(values.orphan);
+  const inquiry = readInquiryAt(values["inquiry-at"], orphan);
+  if (!inquiry.ok) return inquiry;
+
   return {
     ok: true,
     args: {
@@ -63,7 +100,8 @@ export function parseRefundArgs(argv, env) {
       target: values.local ? "local" : "remote",
       wranglerEnv: values.env ?? null,
       execute: Boolean(values.execute),
-      orphan: Boolean(values.orphan),
+      orphan,
+      inquiryAt: inquiry.inquiryAt,
     },
   };
 }

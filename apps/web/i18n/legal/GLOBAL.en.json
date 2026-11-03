@@ -1,0 +1,294 @@
+[
+  {
+    "slug": "terms",
+    "title": "Terms of Service",
+    "description": "The conditions for using Crossfate and how paid reports work.",
+    "updatedAt": "2026-10-23",
+    "intro": "These Terms set out the conditions and steps for using the service Crossfate provides, and the rights and duties of you and the service.",
+    "sections": [
+      {
+        "heading": "What the service is",
+        "paragraphs": [
+          "Crossfate is an entertainment service. It calculates a result from your date of birth using Saju, Thai astrology, Western astrology and numerology.",
+          "What we provide is content to enjoy for fun. It does not replace professional judgment in medicine, law, investment or any other field. Please talk to an expert in that field before making an important decision."
+        ]
+      },
+      {
+        "heading": "How to use it and your result address",
+        "paragraphs": [
+          "You use the service without signing up. You do not need an account to see your result.",
+          "A result is stored at a randomly generated address. Anyone who knows the address can see the result page. The page shows the year and weekday you were born and the age range you are in now. Please choose carefully who you send the address to.",
+          "You must be at least 14 years old to use the service. We do not create results from the date of birth of anyone under 14."
+        ]
+      },
+      {
+        "heading": "What you agree to",
+        "paragraphs": [
+          "Enter another person's date of birth only if that person has allowed it.",
+          "If you create or collect results in bulk with automated tools, we may limit your use. When we do, we tell you why and take your objection at our contact email ({email})."
+        ]
+      },
+      {
+        "heading": "Paid content",
+        "paragraphs": [
+          "The paid products (the \"reports\") are as follows. {prices}.",
+          "A report is digital content. You can see the same content again at your result address at any time.",
+          "Payments are handled by our payment provider. To open the payment window you may need to enter your name, phone number and email address. We handle this information as described in the Privacy Policy.",
+          "After you pay, a contract details screen appears. It shows the business name, the product, the amount paid, the time of payment, the transaction ID, how the report is delivered, the conditions for withdrawing from the purchase and how to contact us. You can print it or save it as a PDF. This screen is visible only in the browser that created the result, not to people who receive the result link.",
+          "Delivery of a report starts when you tap Open report. After that, you cannot withdraw from the purchase for a change of mind. Before you pay, please check the content with the preview. The full conditions are in the Cancellation and Refund Policy.",
+          "If someone who is a minor under the law that applies to them pays without the consent of a legal guardian, the minor or the guardian can cancel the contract.",
+          "We do not charge for a report we opened for free before payment was started."
+        ]
+      },
+      {
+        "heading": "Refunds for money paid by mistake",
+        "paragraphs": [
+          "Money paid by mistake, such as a duplicate payment, is refunded in full to the payment method you used. When the mistake is ours, we do not deduct any fee."
+        ]
+      },
+      {
+        "heading": "Rights to the content",
+        "paragraphs": [
+          "The copyright in the interpretation text and the artwork belongs to Crossfate.",
+          "You are free to take a screenshot of your own result page or share its link. If you want to collect the text or artwork for use in another service or product, please ask for permission first."
+        ]
+      },
+      {
+        "heading": "Limits of our responsibility",
+        "paragraphs": [
+          "Crossfate does not guarantee that a result is accurate or that it will come true.",
+          "Crossfate is not responsible for decisions you make based on a reading or for what follows from them. This does not apply to damage caused by Crossfate's intent or gross negligence, or to responsibility that the law sets.",
+          "If a report you paid for does not open because of an error, or an item listed in the product description is missing, we provide it again or refund you in full. You choose which of the two."
+        ]
+      },
+      {
+        "heading": "Keeping and deleting results",
+        "paragraphs": [
+          "We keep a result for 3 years from the day it was created and then delete it.",
+          "In the browser that created the result, you can delete it at any time with \"Delete this result\" at the bottom of the result page. From another device, please ask us at our contact email ({email}).",
+          "When you delete a result, any compatibility result made from it is deleted too. The other person can no longer see that compatibility result. You also can no longer see a report bought from a deleted result."
+        ]
+      },
+      {
+        "heading": "Changing or ending the service",
+        "paragraphs": [
+          "If we end the service, we post a notice on the home page starting 30 days before the end date.",
+          "You can keep viewing reports bought before the end until the end date."
+        ]
+      },
+      {
+        "heading": "Resolving disputes",
+        "paragraphs": [
+          "Please tell us about any complaint or dispute at our contact email ({email}) first. We reply within 10 days of receiving it.",
+          "If it is not resolved, you can ask for mediation from the Korea Consumer Agency, the Korea Content Dispute Resolution Committee or the Electronic Document and Transactions Dispute Mediation Committee."
+        ]
+      },
+      {
+        "heading": "Jurisdiction",
+        "paragraphs": [
+          "A lawsuit relating to these Terms is brought in the district court that has jurisdiction over your address at the time the suit is filed."
+        ]
+      },
+      {
+        "heading": "Changes to these Terms",
+        "paragraphs": [
+          "When we change these Terms, we post what is changing, the date it applies and the reason on the home page and on this page, starting 7 days before the date it applies. If a change is unfavorable to you, we post it starting 30 days before.",
+          "These Terms apply from October 23, 2026."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "privacy",
+    "title": "Privacy Policy",
+    "description": "What information Crossfate receives and how it is handled.",
+    "updatedAt": "2026-11-01",
+    "intro": "Crossfate receives only the information it needs to calculate your reading. This page describes how we handle that information.",
+    "sections": [
+      {
+        "heading": "Personal information we process",
+        "paragraphs": [
+          "Required: date of birth (including whether it is solar or lunar and whether it is a leap month), and place of birth (country and city). For the place of birth you can keep the city that is selected by default.",
+          "Optional: time of birth, gender, nickname.",
+          "Information the service creates: the random ID used in the result address, the time the result was created, and the link between the two results of a compatibility result.",
+          "If you use work group compatibility: the group ID, the time the group was created, the ID of the result that created the group, and for each member the result ID, the order of joining and the time of joining. If a member who bought the group details leaves the group, or the group is deleted, we also keep the scores, interpretation text and working tips for the colleagues who were in the group at that time.",
+          "A person who joins through a work group invite link enters only a date of birth. We do not collect place of birth, time of birth, gender or nickname. We make one result from the date of birth entered and keep it like any other result.",
+          "If you pay for a report: the product, the amount, the time of payment, the payment ID and the transaction number from PortOne and KG Inicis.",
+          "Information you enter in the payment window: payer name (a nickname is fine), phone number and email address. We do not store it on our servers. It is passed only to PortOne and KG Inicis.",
+          "If you contact us: the email address you want the reply sent to, and what you wrote.",
+          "When you connect to the service, our hosting company may keep records such as your IP address and the time of access.",
+          "We do not collect your street address or any national identification number. We also do not collect your name or contact details other than what you enter in the payment window."
+        ]
+      },
+      {
+        "heading": "Why we process it and on what basis",
+        "paragraphs": [
+          "We use it to calculate and show the reading you asked for and to let you open it again. We also use it for payment and refunds for paid reports, for answering your questions, and for service security and preventing misuse.",
+          "If you use work group compatibility, we also use it to calculate compatibility between members of the same group and show it to each of them.",
+          "The payer name, phone number and email address you enter in the payment window are used only to open the payment window and process the payment.",
+          "We process the information above without separate consent because it is needed to provide the reading you asked for. We keep purchase records because the law requires us to.",
+          "We do not use it to send advertising or to promote sales."
+        ]
+      },
+      {
+        "heading": "Children under 14",
+        "paragraphs": [
+          "We do not create or store a result from the date of birth of anyone under 14."
+        ]
+      },
+      {
+        "heading": "Result addresses and who can see what",
+        "paragraphs": [
+          "A result address does not contain a date of birth. The result page does show the year and weekday you were born and the age range you are in now. Anyone who receives the link can see this.",
+          "If you receive a compatibility invitation and enter a date of birth, the person who invited you also sees the compatibility result for the two of you.",
+          "When you join a work group, other members of the same group see a name given by joining order, such as Colleague 1, together with their overall score with you and a one-line reading of this year's compatibility. A member who bought the group details also sees the scores for each axis with you, the interpretation for each axis and working tips. Your nickname and date of birth are not shown to other members.",
+          "Someone who has a group address or an invite link but is not a member sees, in their browser, only that the group exists and the join screen. A member can also see the group only in the browser where their own result is stored. Group pages are blocked from search engines.",
+          "Personal result pages are blocked from search engines."
+        ]
+      },
+      {
+        "heading": "How long we keep it and how we delete it",
+        "paragraphs": [
+          "We keep result information for 3 years from the day it was created and then delete it. Once a day, we look for results past that period and delete them.",
+          "The member records of a work group and any remaining group details are deleted when the result they belong to is deleted.",
+          "We keep purchase records for 5 years. We keep them separately from result information, and they do not contain a date of birth.",
+          "We do not store the payer name, phone number and email address you enter in the payment window, so there is nothing to keep.",
+          "We keep contact emails for 1 year from the day we finish answering, and then delete them from the mailbox.",
+          "When the retention period ends or we receive a deletion request, we delete the data from the database. Because of the database provider's recovery feature, it can remain in recovery records for up to 30 days after deletion before it disappears.",
+          "When you delete a result, the compatibility results made from it, its member places in groups and the remaining group details that contain it are deleted too.",
+          "When you leave a group, you are removed from the member list, and your compatibility with the others disappears from their screens and from the group details they bought. Your own result is not deleted when you leave. To delete the result too, use \"Delete this result\" on the result page.",
+          "If the person who created a group deletes it, or the last member leaves, or the group has no members because results were deleted, we delete the group and its member list.",
+          "If a member who bought the group details leaves or the group is deleted, the group details with the colleagues of that time remain on that member's result page. They contain only calculated scores and sentences, not your colleagues' dates of birth. If that colleague deletes their result or leaves a group that still exists, we delete the compatibility with that colleague from the remaining details too."
+        ]
+      },
+      {
+        "heading": "Provision to third parties",
+        "paragraphs": [
+          "We do not pass the information we receive to anyone else, except where the law requires us to.",
+          "The work we hand to others to run the service and the information moved abroad are described separately in the next two sections."
+        ]
+      },
+      {
+        "heading": "Processors",
+        "paragraphs": [
+          "We have Cloudflare, Inc. provide the servers and database that run the service, and count site visits. We also have it forward contact emails to the operator's mailbox. Cloudflare only forwards the mail and does not store it.",
+          "We have Google LLC receive and store contact emails (Gmail).",
+          "We have PortOne and KG Inicis provide the payment window and process payments. The payer name, phone number and email address you enter in the payment window go to PortOne and KG Inicis and are not stored on our servers."
+        ]
+      },
+      {
+        "heading": "Transfer abroad",
+        "paragraphs": [
+          "Recipients: Cloudflare, Inc. (101 Townsend Street, San Francisco, CA 94107, USA). Privacy contact: privacyquestions@cloudflare.com. Contact emails are also received by Google LLC (1600 Amphitheatre Parkway, Mountain View, CA 94043, USA). Privacy contact: googlekrsupport@google.com.",
+          "Countries: the database is stored in Cloudflare data centers in the Asia-Pacific region. Requests are handled in a Cloudflare data center in a country near you. Contact emails are stored in the countries where Google has data centers, including the United States.",
+          "Items: date of birth, place of birth, time of birth, gender, nickname, result ID, purchase records and access records. If you contact us by email, your email address and what you wrote are also transferred. If you use a work group, the group member records and any remaining group details are transferred too.",
+          "When and how: the information is sent over an encrypted connection (HTTPS) as soon as you enter it. A contact email is moved to the operator's Gmail mailbox through Cloudflare mail forwarding as soon as it is sent.",
+          "Purpose and retention: we store and process the information to provide the service. We keep contact emails to answer them. We keep everything for the retention periods described above.",
+          "Basis: the processing and storage are needed to perform our contract with you, and this policy discloses them.",
+          "How to refuse and what follows: if you do not enter information, nothing is transferred. In that case you cannot receive a reading. If you do not contact us by email, your email address and message are not transferred."
+        ]
+      },
+      {
+        "heading": "Cookies and visit statistics",
+        "paragraphs": [
+          "We place one cookie in the browser that created a result, which lets you delete that result. It holds only a signature of the result ID and no date of birth. It stays for 3 years, the same as the result retention period.",
+          "To count visits we use Cloudflare Web Analytics. When a page opens, your browser sends Cloudflare the address of that page, the address of the page you were on before, the browser and device type, and how long the page took to load. It does not send the date of birth you entered.",
+          "This tool does not use cookies or browser storage. Cloudflare does not store IP addresses and does not tell visitors apart one by one. We do not use advertising cookies or ad tracking tools.",
+          "You can block this transmission with your browser's tracking protection or an ad-blocking extension. Blocking it makes no difference to how you use the service.",
+          "You can delete or block cookies in your browser settings. If you do, the delete button no longer shows in that browser. In that case, please ask us by email to delete the result.",
+          "Work groups also use this cookie to check whether you are a member. In a browser where the cookie was cleared, you cannot see the group, leave it or delete the result. In that case, please ask us by email."
+        ]
+      },
+      {
+        "heading": "Your rights and how to use them",
+        "paragraphs": [
+          "You can ask to see, correct, delete or stop the processing of your information. Please email us at {email} with your result address. We act within 10 days of receiving the request and tell you the outcome.",
+          "In the browser that created the result, you can delete it right away with \"Delete this result\" on the result page. If you ask by email, please include the date of birth you entered for that result. We act after we confirm it matches.",
+          "The legal guardian of a child under 14 can use the same rights."
+        ]
+      },
+      {
+        "heading": "Security measures",
+        "paragraphs": [
+          "Only the operator can reach the operating accounts.",
+          "All transmission uses an encrypted connection (HTTPS) only.",
+          "Browsers do not connect to the database directly. The server does all reading and writing.",
+          "Result addresses are made from random values that are hard to guess."
+        ]
+      },
+      {
+        "heading": "Privacy officer",
+        "paragraphs": [
+          "Crossfate privacy contact, {email}."
+        ]
+      },
+      {
+        "heading": "Remedies for infringement",
+        "paragraphs": [
+          "You can report a privacy infringement or ask for advice at the bodies below.",
+          "Personal Information Dispute Mediation Committee (1833-6972, www.kopico.go.kr), Personal Information Infringement Report Center (dial 118 without an area code, privacy.kisa.or.kr), Supreme Prosecutors' Office (dial 1301 without an area code, www.spo.go.kr), National Police Agency (dial 182 without an area code, ecrm.police.go.kr)."
+        ]
+      },
+      {
+        "heading": "Changes to this policy",
+        "paragraphs": [
+          "When we change this policy, we post it on this page starting 7 days before the date it applies.",
+          "This policy applies from November 1, 2026."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "refund",
+    "title": "Cancellation and Refund Policy",
+    "description": "How withdrawal and refunds work for paid reports.",
+    "updatedAt": "2026-10-23",
+    "intro": "A paid report is digital content. This page explains when you can withdraw from a purchase and how refunds work.",
+    "sections": [
+      {
+        "heading": "Limits on withdrawing from a purchase",
+        "paragraphs": [
+          "Once you open a report, you cannot withdraw from the purchase for a change of mind.",
+          "On the payment screen, before you pay, we tell you about this limit and show you a preview of the report. You tick a box to confirm you have read it, and then you pay."
+        ]
+      },
+      {
+        "heading": "Refunds that apply regardless of that limit",
+        "paragraphs": [
+          "Payment went through but the report would not open because of an error: full refund.",
+          "The report differs from the product description: you can ask within 3 months of receiving the report. Please ask within 30 days of the day you found out.",
+          "Money paid by mistake, such as a duplicate payment: full refund.",
+          "A minor, under the law that applies to them, pays without the consent of a legal guardian: the minor or the guardian can cancel the contract."
+        ]
+      },
+      {
+        "heading": "Complaints about a result",
+        "paragraphs": [
+          "We cannot refund a report because its content was not what you expected. We state beforehand that Crossfate is entertainment content and does not guarantee that a reading will come true.",
+          "If what was actually provided differs from the product description, we refund within the period above."
+        ]
+      },
+      {
+        "heading": "How to get a refund",
+        "paragraphs": [
+          "Email us at {email} with your result address and transaction ID. The transaction ID is on the contract details screen that appears after you pay. If you do not know it, write the time of payment. Your withdrawal takes effect on the day you send the email.",
+          "Within 3 business days of receiving your request, we cancel the payment through our payment provider. If we are late, we pay you late-payment damages at 15% per year for the delay.",
+          "It can take a few more days, depending on your card company, before a card cancellation shows on your actual statement.",
+          "After a refund, the report is locked again. To see it again you must pay again, and the contract details screen no longer appears."
+        ]
+      },
+      {
+        "heading": "Reports opened before payment was started",
+        "paragraphs": [
+          "We do not charge for a report we opened for free before payment was started."
+        ]
+      },
+      {
+        "heading": "Changes to this policy",
+        "paragraphs": [
+          "This policy applies from October 23, 2026."
+        ]
+      }
+    ]
+  }
+]

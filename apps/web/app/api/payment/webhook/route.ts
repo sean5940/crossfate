@@ -12,12 +12,14 @@ import { DEFAULT_LOCALE, findProduct } from "@crossfate/narrate";
 import { store } from "@/lib/db";
 import { readPaymentConfig } from "@/lib/payment/env";
 import { processWebhookRequest } from "@/lib/payment/webhookOutcome";
+import { getPurchaseStore } from "@/server/purchases/purchase-store";
 
 export async function POST(request: Request): Promise<Response> {
   const status = await processWebhookRequest(request, {
     config: readPaymentConfig(),
     nowSeconds: Math.floor(Date.now() / 1000),
     store: store(),
+    purchaseStore: getPurchaseStore(),
     priceOf: (id) => findProduct(id, DEFAULT_LOCALE)?.price,
   });
   return new Response(null, { status });

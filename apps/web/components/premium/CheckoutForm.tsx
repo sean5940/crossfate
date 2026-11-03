@@ -4,14 +4,12 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
   useActionState,
+  type ChangeEvent,
   useEffect,
   useRef,
   useState,
-  type RefObject,
   type SyntheticEvent,
 } from "react";
-
-import type { Product } from "@crossfate/narrate";
 
 import { confirmPayment, type FormState } from "@/app/actions";
 import { useI18n } from "@/i18n/client";
@@ -24,16 +22,47 @@ import {
   normalizeCheckoutPhone,
 } from "@/lib/checkoutCustomer";
 
+import type { PeriodCheckoutMessages } from "@/components/fortune-calendar/messages";
+import { PeriodCheckoutBlock } from "@/components/fortune-calendar/PeriodCheckoutBlock";
+import type { PeriodProduct } from "@/server/purchases/purchase-store";
+
+import { CheckoutOpenStepBlock } from "../open-step/CheckoutOpenStepBlock";
+import { getOpenStepCheckoutMessages } from "../open-step/checkout-messages";
 import { LoadingScreen } from "../LoadingScreen";
-import { field } from "../ui";
+import { checkoutBusyMessage } from "./checkout-busy";
+
+import type { SaleOffer } from "@/server/global-launch/sale-offer";
+import { PayerField } from "./PayerField";
+import { SaleCheckoutForm } from "./SaleCheckoutForm";
+import type { PayFlowDeps } from "./sale-checkout";
+
+// 기존 import 경로(Paywall·시험 진입점)가 그대로 닿도록 다시 내보낸다.
+export { saleLegalHref, toAppLocale, type PayFlowDeps } from "./sale-checkout";
 
 interface Props {
-  product: Product;
+  /** 기간 상품(week-deep)은 `ProductId` 가 아니라서 id 를 문자열로 받는다. */
+  product: { id: string; priceLabel: string };
   targetId: string;
   action: (prev: FormState, formData: FormData) => Promise<FormState>;
   live: boolean;
   /** 결제자 이름 칸의 처음 값. 고칠 수 있다. */
   payerName?: string;
+  /** 시험용이다. 처음부터 대기나 실패 표시를 띄운다. 운영 화면은 넘기지 않으며 비우면 표시가 달라지지 않는다. */
+  initialPhase?: "idle" | "pending" | "failed";
+  /** 이번 주·올해·그룹 상세 결제 화면이다. 있으면 숨은 입력·금액 행·열어보기 블록이 기간 상품 쪽으로 바뀐다. */
+  period?: { product: PeriodProduct; messages: PeriodCheckoutMessages };
+  /** 판매 제안이다. 있고 팔 수 있으면 가격 줄·공용 결제 흐름 갈래를 탄다. 없으면 이 에픽 전 결제 화면 그대로다. */
+  sale?: SaleOffer;
+  /** 시험용이다. 판매 제안 갈래의 결제 시작과 결제창을 대신한다. */
+  payFlowDeps?: PayFlowDeps;
+}
+
+export function CheckoutForm(props: Props) {
+  const { sale, payFlowDeps, ...legacy } = props;
+  if (sale?.kind === "sell" && !legacy.period && legacy.initialPhase === undefined) {
+    return <SaleCheckoutForm {...legacy} sale={sale} payFlowDeps={payFlowDeps} />;
+  }
+  return <LegacyCheckoutForm {...legacy} />;
 }
 
 /**
@@ -43,16 +72,34 @@ interface Props {
  * 제공해야 한다(전자상거래법 제17조 제6항). 안내를 버튼 앞에 두고 미리 체크하지
  * 않은 확인 칸을 체크해야 버튼이 켜진다. 서버도 한 번 더 확인한다.
  */
-export function CheckoutForm({ product, targetId, action, live, payerName = "" }: Props) {
+function LegacyCheckoutForm({
+  product,
+  targetId,
+  action,
+  live,
+  payerName = "",
+  initialPhase,
+  period,
+}: Omit<Props, "sale" | "payFlowDeps">) {
   const { locale, t: messages } = useI18n();
   const t = messages.paywall;
-  const [state, formAction, pending] = useActionState<FormState, FormData>(action, {});
+  // 기간 상품은 숨은 입력 대신 제출 직전에 세 값을 FormData 에 더한다.
+  const submit = period
+    ? (prev: FormState, formData: FormData) => {
+        formData.set("locale", locale);
+        formData.set("productId", product.id);
+        formData.set("targetId", targetId);
+        return action(prev, formData);
+      }
+    : action;
+  const [state, formAction, actionPending] = useActionState<FormState, FormData>(submit, {});
+  const pending = actionPending || initialPhase === "pending";
   const [agreed, setAgreed] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const alertRef = useRef<HTMLParagraphElement>(null);
 
   // 모바일 결제창을 거쳐 돌아온 주소에 ?pay=failed 가 붙으면 결제가 끝나지 않은 것이다.
-  const payFailedBack = useSearchParams().get("pay") === "failed";
+  const payFailedBack = useSearchParams().get("pay") === "failed" || initialPhase === "failed";
   // 결제창이 열린 뒤 끝난 결제 아이디. 현재 결제 아이디와 다르면 결제창이 열려 있거나 열리는 중이다.
   const [doneId, setDoneId] = useState<string | null>(null);
   // 결제창을 닫고 서버가 결제를 확인하는 중인 결제 아이디.
@@ -129,7 +176,7 @@ export function CheckoutForm({ product, targetId, action, live, payerName = "" }
           currency: "KRW",
           payMethod: "CARD",
           customer,
-          customData: JSON.parse(c.customData),
+          customData: c.customData === "" ? undefined : JSON.parse(c.customData),
           redirectUrl: `${location.origin}/api/payment/return/${locale}/${product.id}/${encodeURIComponent(targetId)}`,
         });
         // 응답이 없으면 모바일 결제창으로 이동한 것이다. 복귀 라우트가 이어받는다.
@@ -150,6 +197,11 @@ export function CheckoutForm({ product, targetId, action, live, payerName = "" }
           locale,
         });
         if (result.error) setPayError(result.error);
+        // 기간 상품 결제 화면은 따로 떨어진 주소라 산 기간의 상세 자리로 옮겨 간다. 옮겨 가는 동안 계산 중 화면을 그대로 둔다.
+        if (result.redirectTo) {
+          window.location.assign(result.redirectTo);
+          return;
+        }
       } catch (error) {
         console.warn("[portone]", error);
         setPayError(failMessage);
@@ -160,12 +212,92 @@ export function CheckoutForm({ product, targetId, action, live, payerName = "" }
   }, [checkout, fullName, phone, email, locale, product.id, targetId, t.payFailedNote]);
 
   const busy = pending || windowOpen;
+  const busyMessage = checkoutBusyMessage({ pending, windowOpen }, t);
   const alertMessage = payError ?? state.error ?? (payFailedBack && !busy ? t.payFailedNote : null);
 
   // 결제창이 닫혔거나 모바일 결제창에서 돌아왔을 때 안내가 화면 밖이면 보이는 곳으로 옮긴다.
   useEffect(() => {
     if (payError || payFailedBack) alertRef.current?.scrollIntoView({ block: "center" });
   }, [payError, payFailedBack]);
+
+  const consentInputProps = {
+    name: "consent",
+    checked: agreed,
+    onChange: (e: ChangeEvent<HTMLInputElement>) => setAgreed(e.target.checked),
+  };
+  const payButtonProps = { disabled: busy || !agreed };
+
+  // 체크 칸과 결제 버튼 사이에 들어가는 칸이다. 기존 결제 화면과 기간 상품 결제 화면이 함께 쓴다.
+  const betweenConsentAndPay = (
+    <>
+        {live && (
+          <div className="mt-3 space-y-3">
+            <PayerField
+              id="payer-name"
+              inputRef={nameRef}
+              label={t.nameLabel}
+              error={t.nameInvalid}
+              invalid={nameInvalid}
+              type="text"
+              autoComplete="name"
+              value={fullName}
+              onValueChange={(v) => {
+                setFullName(v);
+                if (nameInvalid && isCheckoutName(v)) setNameInvalid(false);
+              }}
+              onBlur={() => setNameInvalid(fullName !== "" && !isCheckoutName(fullName))}
+            />
+            <PayerField
+              id="payer-phone"
+              inputRef={phoneRef}
+              label={t.phoneLabel}
+              error={t.phoneInvalid}
+              invalid={phoneInvalid}
+              type="tel"
+              inputMode="numeric"
+              autoComplete="tel"
+              value={phone}
+              onValueChange={(v) => {
+                setPhone(v);
+                if (phoneInvalid && isCheckoutPhone(v)) setPhoneInvalid(false);
+              }}
+              onBlur={() => {
+                setPhone(formatCheckoutPhone(phone));
+                setPhoneInvalid(phone !== "" && !isCheckoutPhone(phone));
+              }}
+            />
+            <PayerField
+              id="payer-email"
+              inputRef={emailRef}
+              label={t.emailLabel}
+              error={t.emailInvalid}
+              invalid={emailInvalid}
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              value={email}
+              onValueChange={(v) => {
+                setEmail(v);
+                if (emailInvalid && isCheckoutEmail(v)) setEmailInvalid(false);
+              }}
+              onBlur={() => setEmailInvalid(email !== "" && !isCheckoutEmail(email))}
+            />
+            <p className="text-[12px] leading-relaxed text-[var(--color-muted)]">{t.customerHelp}</p>
+          </div>
+        )}
+
+        {/* 버튼 바로 위에 둔다. 실패 안내가 폼 위쪽에 있으면 결제 칸을 지나친 사람이 놓친다. */}
+        {alertMessage && (
+          <p
+            ref={alertRef}
+            role="alert"
+            className="mt-4 rounded-xl border-2 border-[var(--color-split)]/70 bg-[var(--color-split)]/15 px-4 py-3.5 text-[14px] leading-relaxed font-semibold text-[var(--color-split)]"
+          >
+            {alertMessage}
+          </p>
+        )}
+    </>
+  );
 
   return (
     <form ref={formRef} action={formAction} onSubmit={onSubmit} noValidate>
@@ -175,108 +307,48 @@ export function CheckoutForm({ product, targetId, action, live, payerName = "" }
         <LoadingScreen variant={product.id === "match-deep" ? "match" : "luck"} />
       )}
 
-      <input type="hidden" name="locale" value={locale} />
-      <input type="hidden" name="productId" value={product.id} />
-      <input type="hidden" name="targetId" value={targetId} />
+      {!period && (
+        <>
+          <input type="hidden" name="locale" value={locale} />
+          <input type="hidden" name="productId" value={product.id} />
+          <input type="hidden" name="targetId" value={targetId} />
 
-      <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-        <span className="text-[13px] whitespace-nowrap text-[var(--color-muted)]">{t.amount}</span>
-        <span className="font-display text-2xl font-bold break-keep text-[var(--color-gold)] sm:text-right">
-          {product.priceLabel}
-        </span>
-      </div>
-
-      <p className="mt-4 text-[12px] leading-relaxed text-[var(--color-muted)]">
-        {product.delivery} {t.withdrawalNote}
-        <br />
-        {t.minorsNote}
-      </p>
-
-      <label className="mt-3 flex cursor-pointer items-start gap-2 rounded-xl border border-[var(--color-line)] bg-[var(--color-ink-soft)] px-4 py-3 text-[13px] leading-relaxed">
-        <input
-          type="checkbox"
-          name="consent"
-          checked={agreed}
-          onChange={(e) => setAgreed(e.target.checked)}
-          className="mt-1 accent-[var(--color-gold)]"
-        />
-        <span>{t.consent}</span>
-      </label>
-
-      {live && (
-        <div className="mt-3 space-y-3">
-          <PayerField
-            id="payer-name"
-            inputRef={nameRef}
-            label={t.nameLabel}
-            error={t.nameInvalid}
-            invalid={nameInvalid}
-            type="text"
-            autoComplete="name"
-            value={fullName}
-            onValueChange={(v) => {
-              setFullName(v);
-              if (nameInvalid && isCheckoutName(v)) setNameInvalid(false);
-            }}
-            onBlur={() => setNameInvalid(fullName !== "" && !isCheckoutName(fullName))}
-          />
-          <PayerField
-            id="payer-phone"
-            inputRef={phoneRef}
-            label={t.phoneLabel}
-            error={t.phoneInvalid}
-            invalid={phoneInvalid}
-            type="tel"
-            inputMode="numeric"
-            autoComplete="tel"
-            value={phone}
-            onValueChange={(v) => {
-              setPhone(v);
-              if (phoneInvalid && isCheckoutPhone(v)) setPhoneInvalid(false);
-            }}
-            onBlur={() => {
-              setPhone(formatCheckoutPhone(phone));
-              setPhoneInvalid(phone !== "" && !isCheckoutPhone(phone));
-            }}
-          />
-          <PayerField
-            id="payer-email"
-            inputRef={emailRef}
-            label={t.emailLabel}
-            error={t.emailInvalid}
-            invalid={emailInvalid}
-            type="email"
-            inputMode="email"
-            autoComplete="email"
-            value={email}
-            onValueChange={(v) => {
-              setEmail(v);
-              if (emailInvalid && isCheckoutEmail(v)) setEmailInvalid(false);
-            }}
-            onBlur={() => setEmailInvalid(email !== "" && !isCheckoutEmail(email))}
-          />
-          <p className="text-[12px] leading-relaxed text-[var(--color-muted)]">{t.customerHelp}</p>
-        </div>
+          <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+            <span className="text-[13px] whitespace-nowrap text-[var(--color-muted)]">{t.amount}</span>
+            <span className="font-display text-2xl font-bold break-keep text-[var(--color-gold)] sm:text-right">
+              {product.priceLabel}
+            </span>
+          </div>
+        </>
       )}
 
-      {/* 버튼 바로 위에 둔다. 실패 안내가 폼 위쪽에 있으면 결제 칸을 지나친 사람이 놓친다. */}
-      {alertMessage && (
-        <p
-          ref={alertRef}
-          role="alert"
-          className="mt-4 rounded-xl border-2 border-[var(--color-split)]/70 bg-[var(--color-split)]/15 px-4 py-3.5 text-[14px] leading-relaxed font-semibold text-[var(--color-split)]"
+      <p className="mt-4 text-[12px] leading-relaxed text-[var(--color-muted)]">{t.minorsNote}</p>
+
+      {period ? (
+        <PeriodCheckoutBlock
+          product={period.product}
+          messages={period.messages}
+          consentInputProps={consentInputProps}
+          payButtonProps={payButtonProps}
         >
-          {alertMessage}
+          {betweenConsentAndPay}
+        </PeriodCheckoutBlock>
+      ) : (
+        <CheckoutOpenStepBlock
+          messages={getOpenStepCheckoutMessages(locale)}
+          consentInputProps={consentInputProps}
+          payButtonProps={payButtonProps}
+        >
+          {betweenConsentAndPay}
+        </CheckoutOpenStepBlock>
+      )}
+
+      {/* 결제 버튼 글은 `결제하기` 로 고정이라 진행 표시는 버튼 아래에 따로 보인다. */}
+      {busyMessage && (
+        <p role="status" className="mt-3 text-center text-[14px] text-[var(--color-muted)]">
+          {busyMessage}
         </p>
       )}
-
-      <button
-        type="submit"
-        disabled={busy || !agreed}
-        className="mt-4 flex h-16 w-full items-center justify-center rounded-full bg-[var(--color-gold)] text-xl font-bold text-[var(--color-ink)] transition-transform active:scale-[0.98] disabled:opacity-50"
-      >
-        {pending ? t.pending : windowOpen ? t.paying : live ? t.payAndOpen : product.unlockLabel}
-      </button>
 
       <p className="mt-3 flex justify-center gap-4 text-[11px]">
         <Link href={localePath(locale, "/legal/terms")} className="text-[var(--color-muted)] underline underline-offset-4">
@@ -287,62 +359,5 @@ export function CheckoutForm({ product, targetId, action, live, payerName = "" }
         </Link>
       </p>
     </form>
-  );
-}
-
-interface PayerFieldProps {
-  id: string;
-  inputRef: RefObject<HTMLInputElement | null>;
-  label: string;
-  error: string;
-  invalid: boolean;
-  type: "text" | "tel" | "email";
-  inputMode?: "numeric" | "email";
-  autoComplete: string;
-  value: string;
-  onValueChange: (value: string) => void;
-  onBlur: () => void;
-}
-
-/** 결제창에 넘길 구매자 정보 한 칸. name 이 없어 서버로 가지 않는다. */
-function PayerField({
-  id,
-  inputRef,
-  label,
-  error,
-  invalid,
-  type,
-  inputMode,
-  autoComplete,
-  value,
-  onValueChange,
-  onBlur,
-}: PayerFieldProps) {
-  return (
-    <div>
-      <label htmlFor={id} className="block text-[13px] font-semibold">
-        {label}
-      </label>
-      <input
-        id={id}
-        ref={inputRef}
-        type={type}
-        inputMode={inputMode}
-        autoComplete={autoComplete}
-        spellCheck={false}
-        required
-        value={value}
-        onChange={(e) => onValueChange(e.target.value)}
-        onBlur={onBlur}
-        aria-invalid={invalid}
-        aria-describedby={invalid ? `${id}-error` : undefined}
-        className={`mt-2 ${field} px-4 text-base`}
-      />
-      {invalid && (
-        <p id={`${id}-error`} role="alert" className="mt-2 text-[12px] text-[var(--color-split)]">
-          {error}
-        </p>
-      )}
-    </div>
   );
 }

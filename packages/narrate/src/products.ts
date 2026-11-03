@@ -32,8 +32,6 @@ export interface Product {
   name: string;
   /** 결제 안내 맨 위의 작은 제목. */
   eyebrow: string;
-  /** 결제 수단이 없는 동안 여는 버튼에 쓰는 말. */
-  unlockLabel: string;
   /** 무엇을 파는지 한 줄로. */
   tagline: string;
   price: number;
@@ -43,8 +41,6 @@ export interface Product {
   includes: string[];
   /** 무료로도 볼 수 있는 것. 헷갈리지 않게 나란히 적는다. */
   freeAlready: string[];
-  /** 청약철회 안내에 쓰는 상품 성격. */
-  delivery: string;
 }
 
 /** 상품별 원화 가격. 언어와 상관없다. */
