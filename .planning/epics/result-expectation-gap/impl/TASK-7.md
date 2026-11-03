@@ -85,7 +85,7 @@ superseded-by: null
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
 | 1 | V1(unit 부분) 충족 · 컴포넌트 Key 다섯, 번호 머리, 폴백 / V2 충족 · 판 JSON 무변경 / V4 충족 · gate_verify green 5 | skip: 스텁 채움과 신규 파일뿐 | 안 돌림: 화면에 끼우는 것은 batch 2 | 테스트: apps/web/components/reactions/__tests__/reaction-privacy-item.test.ts ← V1 — 케이스 5개 |
-| 2 | V1 충족 · TC-029 ko·en 통과(1/1) / V3 충족 · open-to-unlock 약관 인수 TC 4파일과 이 에픽 인수 시험 27파일 67건 통과, legalPageEdition.test.ts 의 처리방침 전체 문자열 비교 한 건만 고침 / V4 충족 · gate_verify green 5 | skip: LegalPage default export 시그니처 그대로 | 안 돌림: TC-029 가 첫 시도에서 en red 였고 이번에 green 이 된 것이 대조다 | 테스트: apps/web/components/reactions/__tests__/privacy-placement.test.ts ← V1 — 케이스 13개, apps/web/components/reactions/__tests__/reaction-privacy-page.test.ts ← V1, V3 — 케이스 5개, apps/web/lib/__tests__/legalPageEdition.test.ts 「개인정보처리방침 화면은 반응 기록 항목과 조항 번호를 빼면 판 조건이 꺼진 렌더와 문자열 전체가 같다」 ← V3 (기존 시험 고침) |
+| 2 | V1 충족 · TC-029 ko·en 통과(1/1) / V3 충족 · open-to-unlock 약관 인수 TC 4파일과 이 에픽 인수 시험 27파일 67건 통과, legalPageEdition.test.ts 의 처리방침 전체 문자열 비교 한 건만 고침 / V4 충족 · gate_verify green 5 | skip: LegalPage default export 시그니처 그대로 | 안 돌림: TC-029 가 첫 시도에서 en red 였고 이번에 green 이 된 것이 대조다 | 테스트: apps/web/components/reactions/__tests__/privacy-placement.test.ts ← V1 — 케이스 14개(리뷰 뒤 개정일이 맨 위 판보다 앞인 경우 하나 더함), apps/web/components/reactions/__tests__/reaction-privacy-page.test.ts ← V1, V3 — 케이스 5개, apps/web/lib/__tests__/legalPageEdition.test.ts 「개인정보처리방침 화면은 반응 기록 항목과 조항 번호를 빼면 판 조건이 꺼진 렌더와 문자열 전체가 같다」 ← V3 (기존 시험 고침) |
 | 3 | 문서만 · 배포 체크리스트 2.3절 / V4 충족 · gate_verify green 5 | skip: 문서만 | 해당 없음 | 테스트: 미작성. 문서만 바꿈 |
 
 ## N. Notes

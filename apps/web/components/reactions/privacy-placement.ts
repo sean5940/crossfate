@@ -47,14 +47,15 @@ export function koPreviousTitle(updatedAt: string): string {
 
 /**
  * 개정일이 정해졌으면 지금 판 글을 이전 판 맨 앞에 더하고 개정일을 바꾼다.
- * 개정일이 없거나, 이전 판 접힘이 없는 문서(공통 영어 판 등)이거나, 이미 그 날짜인 문서는 그대로 돌려준다.
+ * 개정일이 없거나, 이전 판 접힘이 없는 문서(공통 영어 판 등)이거나, 개정일이 맨 위 판 적용일과 같거나 앞이면
+ * 그대로 돌려준다. 앞인 날짜로 더하면 아직 적용 전인 판이 이전 판으로 내려가 날짜 순서가 거꾸로 된다.
  */
 export function withReactionPrivacyRevision(
   doc: LegalDocument,
   revisedAt: string | null,
   previousTitle: (updatedAt: string) => string,
 ): LegalDocument {
-  if (revisedAt === null || doc.previousLabel === undefined || revisedAt === doc.updatedAt) return doc;
+  if (revisedAt === null || doc.previousLabel === undefined || revisedAt <= doc.updatedAt) return doc;
   return {
     ...doc,
     updatedAt: revisedAt,

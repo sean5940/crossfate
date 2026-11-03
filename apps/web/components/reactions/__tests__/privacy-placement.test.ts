@@ -94,6 +94,10 @@ describe("개정일 처리", () => {
     expect(withReactionPrivacyRevision(doc, "2026-10-23", koPreviousTitle)).toBe(doc);
   });
 
+  it("개정일이 맨 위 판 적용일보다 앞이면 그대로 준다", () => {
+    expect(withReactionPrivacyRevision(doc, "2026-10-22", koPreviousTitle)).toBe(doc);
+  });
+
   it("개정일 상수를 넣으면 한국어 판 처리방침 맨 위 판의 적용일보다 뒤다", () => {
     const kr = EDITIONS.find((e) => e.country === "KR" && e.locale === "ko");
     const top = kr?.docs.find((d) => d.slug === "privacy")?.updatedAt ?? "";

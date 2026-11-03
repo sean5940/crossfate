@@ -115,9 +115,9 @@ export default async function LegalPage({ params }: Params) {
   // 이전 판·새 판 미리 보기 접힘에는 두지 않는다. 처리방침이 아니면 -1 이다
   const editionKey = common ? COMMON_ENGLISH_EDITION_KEY : edition ? `${edition.country}.${edition.locale}` : null;
   const reactionAt = isPrivacy ? reactionItemIndex(editionKey, doc.sections.length) : -1;
-  const reactionItem = (
+  const reactionItem = isPrivacy ? (
     <ReactionPrivacyItem messages={getReactionPrivacyMessages(locale)} clauseNumberPrefix={`${reactionAt + 1}. `} />
-  );
+  ) : null;
   const clauseNumber = (i: number) => i + 1 + (reactionAt >= 0 && i >= reactionAt ? 1 : 0);
   const Body = common ? LegalBody : PlainBody;
 
@@ -148,33 +148,33 @@ export default async function LegalPage({ params }: Params) {
       <Body>
         {doc.sections.map((s, i) => (
           <Fragment key={s.heading}>
-          {i === reactionAt && reactionItem}
-          <section>
-            <h2 className="font-display text-xl font-bold text-[var(--color-gold-soft)]">
-              {clauseNumber(i)}. {s.heading}
-            </h2>
-            <div className="mt-3 space-y-2.5">
-              {s.paragraphs.map((p) => {
-                const split = clauseMessages ? splitClauseParagraph(doc.slug, p) : null;
-                return (
-                  <p
-                    key={p}
-                    className="text-[14px] leading-relaxed text-[var(--color-text)]/85"
-                  >
-                    {clauseMessages && split ? (
-                      <>
-                        {split.before}
-                        <OpenStepClauseSentence element={split.element} messages={clauseMessages} />
-                        {split.after}
-                      </>
-                    ) : (
-                      p
-                    )}
-                  </p>
-                );
-              })}
-            </div>
-          </section>
+            {i === reactionAt && reactionItem}
+            <section>
+              <h2 className="font-display text-xl font-bold text-[var(--color-gold-soft)]">
+                {clauseNumber(i)}. {s.heading}
+              </h2>
+              <div className="mt-3 space-y-2.5">
+                {s.paragraphs.map((p) => {
+                  const split = clauseMessages ? splitClauseParagraph(doc.slug, p) : null;
+                  return (
+                    <p
+                      key={p}
+                      className="text-[14px] leading-relaxed text-[var(--color-text)]/85"
+                    >
+                      {clauseMessages && split ? (
+                        <>
+                          {split.before}
+                          <OpenStepClauseSentence element={split.element} messages={clauseMessages} />
+                          {split.after}
+                        </>
+                      ) : (
+                        p
+                      )}
+                    </p>
+                  );
+                })}
+              </div>
+            </section>
           </Fragment>
         ))}
         {reactionAt === doc.sections.length && reactionItem}
