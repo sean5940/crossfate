@@ -163,8 +163,8 @@ batch 12 에서 N.3 의 V1·V2 표(TC 별 테스트 수와 TC 별 첫 실패 메
 |---|---|---|---|---|
 | 001 | integration `home-cards.test.ts` | 1 | failed | 문구 상수가 ADR 상수와 다른 칸(머리 단언) |
 | 002 | integration `home-cards.test.ts` | 1 | failed | 위와 같음 |
-| 003 | widget `home-dashboard.test.tsx` | 2 | failed | 위와 같음 |
-| 004 | integration `start-intent.test.ts` | 1 | failed | 위와 같음 |
+| 003 | widget `home-dashboard.test.tsx` | 2 | failed | ko 개인 운세 카드: expected null not to be null |
+| 004 | integration `start-intent.test.ts` | 1 | failed | 문구 상수가 ADR 상수와 다른 칸(머리 단언, start 묶음) |
 | 005 | widget `start-slot.test.tsx` | 3 | failed | 위와 같음 |
 | 006 | integration `start-intent.test.ts` | 2 | failed | 위와 같음 |
 | 008 | integration `reading-count.test.ts` | 1 | failed | 위와 같음 |
@@ -198,7 +198,7 @@ batch 12 에서 N.3 의 V1·V2 표(TC 별 테스트 수와 TC 별 첫 실패 메
 | 039 | integration `privacy-page.test.ts` | 2 | failed | 문구 상수가 ADR 상수와 다른 칸(머리 단언) |
 | 040 | golden `golden-changed.test.tsx` | 2 | failed | 위와 같음 |
 
-TC 36개, 테스트 65건(통과 6·실패 59). 계획 수(68)와 다른 곳은 둘이다. 008 은 계획 3건(D1·파일·서식)을, 009 는 계획 2건을 각각 한 시험 안의 단언으로 묶어 1건씩이다. 나머지 TC 는 계획 수와 같다. 머리 단언을 끈 판의 본문 첫 실패는 batch 5~10 행에 있다.
+TC 36개, 테스트 65건(통과 6·실패 59). 「문구 상수가 ADR 상수와 다른 칸」 은 리뷰 반영 뒤 그 시험이 쓰는 묶음(home·start·fold·consent·privacy)만 견준다. 묶음은 001·002·008~012·029 home, 004·005·006 start, 013·014·015·016·017 fold, 030~036·038 consent, 039·040 privacy 다. 003·022~027 은 문구 상수를 기대값으로 쓰지 않아 이 머리 단언을 부르지 않는다. 리뷰 반영 뒤 다시 돌린 결과도 759건 중 통과 698·실패 61(모두 AssertionError)로 같다. 계획 수(68)와 다른 곳은 둘이다. 008 은 계획 3건(D1·파일·서식)을, 009 는 계획 2건을 각각 한 시험 안의 단언으로 묶어 1건씩이다. 나머지 TC 는 계획 수와 같다. 머리 단언을 끈 판의 본문 첫 실패는 batch 5~10 행에 있다.
 
 ## N. Notes
 
