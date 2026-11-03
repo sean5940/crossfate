@@ -1,8 +1,9 @@
 /**
- * 분석 이벤트 이름·허용 값·주소 정리. 지금은 몸체 없는 스텁이라 타입 기본값만 돌려준다.
+ * 분석 이벤트 이름·허용 값·주소 정리.
  * 부수 효과가 없고 서버·브라우저가 함께 쓴다.
  */
 import type { HomeCardId } from "@/components/home/messages";
+import { SUPPORTED_LOCALES } from "@/i18n/config";
 
 export type CheckoutProduct = "luck-deep" | "match-deep";
 
@@ -15,37 +16,70 @@ export interface AnalyticsEventParamMap {
 
 export type AnalyticsEventName = keyof AnalyticsEventParamMap;
 
-export const ANALYTICS_EVENT_PARAMS = {} as Readonly<
+export const ANALYTICS_EVENT_PARAMS = {
+  home_view: ["layout"],
+  home_card_click: ["card"],
+  checkout_view: ["product"],
+  purchase_button_click: ["product"],
+} as const satisfies Readonly<
   Record<
     AnalyticsEventName,
     readonly ["layout"] | readonly ["card"] | readonly ["product"]
   >
 >;
 
-export const ANALYTICS_PARAM_VALUES = {} as Readonly<{
-  layout: readonly ["dashboard"];
-  card: readonly ["personal", "group", "match"];
-  product: readonly ["luck-deep", "match-deep"];
-}>;
+export const ANALYTICS_PARAM_VALUES = {
+  layout: ["dashboard"],
+  card: ["personal", "group", "match"],
+  product: ["luck-deep", "match-deep"],
+} as const;
 
 export function sanitizeEventParams<E extends AnalyticsEventName>(
   name: E,
   params: AnalyticsEventParamMap[E],
 ): Record<string, string> | null {
-  void name;
-  void params;
+  const key = ANALYTICS_EVENT_PARAMS[name][0];
+  const value = (params as Record<string, unknown>)[key];
+  const allowed: readonly string[] = ANALYTICS_PARAM_VALUES[key];
+  if (typeof value === "string" && allowed.includes(value)) {
+    return { [key]: value };
+  }
+  if (process.env.NODE_ENV !== "production") {
+    console.warn(`분석 이벤트 ${name} 의 ${key} 값이 허용 목록 밖이라 보내지 않는다`);
+  }
   return null;
 }
 
+/** 아이디가 따라붙는 경로 키워드. 이 목록 밖 경로의 아이디는 지우지 못하므로 새 이벤트 자리가 생기면 함께 고친다. */
+const ID_FOLLOWS = new Set(["result", "match", "group", "report", "checkout", "payment", "invite"]);
+
 export function sanitizePageUrl(href: string, siteOrigin: string): string {
-  void href;
-  void siteOrigin;
-  return "";
+  if (href === "") return "";
+  try {
+    const url = new URL(href);
+    const siteUrlOrigin = new URL(siteOrigin).origin;
+    if (url.origin !== siteUrlOrigin) return `${url.origin}/`;
+    const parts = url.pathname.split("/");
+    const masked = parts.map((part, index) =>
+      index > 0 && ID_FOLLOWS.has(parts[index - 1] ?? "") ? "_" : part,
+    );
+    return `${url.origin}${masked.join("/")}`;
+  } catch {
+    return "";
+  }
 }
 
 export function pageKind(
   pathname: string,
 ): "home" | "birth" | "result" | "match" | "legal" | "other" {
-  void pathname;
+  const parts = pathname.split("/").filter((part) => part !== "");
+  if (parts[0] !== undefined && (SUPPORTED_LOCALES as readonly string[]).includes(parts[0])) {
+    parts.shift();
+  }
+  const first = parts[0];
+  if (first === undefined) return "home";
+  if (first === "birth" || first === "result" || first === "match" || first === "legal") {
+    return first;
+  }
   return "other";
 }
