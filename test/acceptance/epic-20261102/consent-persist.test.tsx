@@ -26,6 +26,7 @@ import {
   readAnalyticsConsent,
   type AnalyticsConsent,
 } from "@/lib/analytics/consent";
+import { ANALYTICS_HANDOFF_TIMEOUT_MS } from "@/lib/analytics/client";
 import { setConsent } from "@/lib/analytics/consent-client";
 import { readConsentFromRequest } from "@/lib/analytics/consent-server";
 
@@ -321,6 +322,11 @@ describe("TC-epic-20261102-034 선택을 저장할 수 없는 브라우저", () 
     await press(keyed("05.accept_button"));
     expect(viewEventCount("home_view"), "첫 허용 뒤 메인의 home_view").toBe(1);
     await press(keyed("01.card_personal"));
+    // 허용한 뒤라 gtag 가 있어 이동은 event_callback 이나 상한(ADR-0024, 300ms)이 지난 뒤에 일어난다.
+    // 이 시험의 대역은 콜백을 부르지 않으므로 상한보다 조금 더 기다린다.
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, ANALYTICS_HANDOFF_TIMEOUT_MS + 50));
+    });
     expect(recorder.assign, "카드 누름의 location.assign").toHaveLength(1);
 
     freshDocument();
