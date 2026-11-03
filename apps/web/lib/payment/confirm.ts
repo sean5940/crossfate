@@ -9,6 +9,8 @@
 
 import { DEFAULT_LOCALE, findProduct, type ProductId } from "@crossfate/narrate";
 
+import { OVERSEAS_PRICE_KRW } from "@/server/global-launch/sale-offer";
+
 import type { Store } from "../db/types";
 import type { PaymentConfig } from "./config";
 import { readConsentedAt } from "./consent";
@@ -63,6 +65,8 @@ export async function confirmPortonePayment(input: {
   const verified = verifyPayment(fetched.payment, {
     paymentId,
     priceOf: (id) => findProduct(id, DEFAULT_LOCALE)?.price,
+    // 해외 접속 판매도 같은 KG이니시스 채널로 들어온다.
+    extraPrices: [OVERSEAS_PRICE_KRW],
     channelType: config.channelType,
     channelKey: config.channelKey,
     expected: { productId, targetId },

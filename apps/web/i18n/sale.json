@@ -1,0 +1,20 @@
+{
+  "ko": {
+    "productName": {
+      "luck-deep": "인생 흐름 상세 리포트",
+      "match-deep": "궁합 풀이"
+    },
+    "buyButton": "결제하기",
+    "matchBuyButton": "결제하기",
+    "unavailableNotice": "지금 계신 나라에서는 유료 상품을 살 수 없어요. 무료 결과는 그대로 볼 수 있어요."
+  },
+  "en": {
+    "productName": {
+      "luck-deep": "Life Flow In Depth",
+      "match-deep": "Compatibility In Depth"
+    },
+    "buyButton": "Get the full reading",
+    "matchBuyButton": "Get the full compatibility reading",
+    "unavailableNotice": "Paid readings aren't available for purchase in your country. Your free reading is still fully available."
+  }
+}

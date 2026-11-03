@@ -1,7 +1,7 @@
 {
   "whoNamed": "{name}: ",
   "typeLine": "{who}{blurb}. {scene}",
-  "typeLineMixed": "{who}{blurb}. {scene} That said, no single picture quite sums them up.",
+  "typeLineMixed": "{who}{blurb}. {scene} No single picture quite sums them up.",
   "seenFallback": "Hard to read from a first impression alone.",
   "realFallback": "What's on the outside isn't far from what's inside. What you see is pretty much what you get.",
   "systemLine": "{system} leans {strength} toward “{side}.”",

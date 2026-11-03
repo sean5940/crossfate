@@ -12,11 +12,11 @@
 
 import { products } from "@crossfate/narrate";
 import { cleanup, render } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { contractScreenElement } from "@/components/open-step/__tests__/premium-screens";
 import { getMessages } from "@/i18n/messages";
-import { BUSINESS, CONTACT_EMAIL } from "@/lib/legal";
+import { BUSINESS, BUSINESS_EN, CONTACT_EMAIL } from "@/lib/legal";
 
 vi.setConfig({ testTimeout: 60_000 });
 
@@ -64,5 +64,29 @@ describe("계약 내용 화면의 줄", () => {
       getMessages("ko").ui.paywall.withdrawalNote,
       CONTACT_EMAIL,
     ]);
+  });
+});
+
+// 영어 결과에서 USD 로 결제한 손님의 계약 내용 구획이다. 상호·제공 방법이 한국어로, 금액이 "199원" 으로 나온 결함을 막는다.
+describe("영어 USD 결제의 계약 내용 화면", () => {
+  beforeEach(() => vi.stubEnv("ENABLED_LOCALES", "ko,en"));
+  afterEach(() => vi.unstubAllEnvs());
+
+  it.each(["luck-deep", "match-deep"] as const)("%s 계약 내용 구획 글 어디에도 한글이 없고 금액은 US$1.99 다", async (product) => {
+    const { container } = render(
+      await contractScreenElement({
+        product,
+        subjectId: `subject-receipt-en-${product}`,
+        locale: "en",
+        payment: { currency: "USD", amount: 199 },
+      }),
+    );
+    const area = container.querySelector("[data-print-area]");
+    expect(area?.textContent ?? "").not.toMatch(/[ㄱ-ㆎ가-힣]/);
+    const rows = rowsOf(container);
+    const valueByLabel = new Map(rows.map((row) => [row.firstElementChild?.textContent, row.lastElementChild?.textContent]));
+    expect(valueByLabel.get("Business name")).toBe(BUSINESS_EN.company);
+    expect(valueByLabel.get("Amount paid")).toBe("US$1.99");
+    expect(valueByLabel.has("How it's delivered")).toBe(true);
   });
 });

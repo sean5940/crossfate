@@ -18,18 +18,20 @@ import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import aeAr from "@/i18n/legal/AE.ar.json";
 import egAr from "@/i18n/legal/EG.ar.json";
+import globalEn from "@/i18n/legal/GLOBAL.en.json";
 import hkZhHant from "@/i18n/legal/HK.zh-hant.json";
 import idId from "@/i18n/legal/ID.id.json";
 import jpJa from "@/i18n/legal/JP.ja.json";
 import krKo from "@/i18n/legal/KR.ko.json";
 import myEn from "@/i18n/legal/MY.en.json";
+import paymentProvidersRevision from "@/i18n/legal/payment-providers-revision.json";
 import phEn from "@/i18n/legal/PH.en.json";
 import sgEn from "@/i18n/legal/SG.en.json";
 import thTh from "@/i18n/legal/TH.th.json";
 import twZhHant from "@/i18n/legal/TW.zh-hant.json";
 import vnVi from "@/i18n/legal/VN.vi.json";
 
-import { buildNotice, type Notice, type NoticeText } from "./notice";
+import { buildNotice, englishDate, koreanDate, kstDate, type Notice, type NoticeText } from "./notice";
 
 /**
  * 문의 창구. 개인정보 보호법이 처리방침에 적게 하는 연락처라 사업자 등록 전에도
@@ -54,7 +56,25 @@ export const BUSINESS = {
    * 링크를 걸면 캡차 뒤 "검색된 정보가 없습니다" 창만 뜬다.
    */
   ftcListed: true,
+  /**
+   * 결제대행사. 한국 밖에서 접속해 결제해도 포트원을 거쳐 KG이니시스(해외카드 특약)가 원화로 처리한다(2026-11-01 결정).
+   * 화면에 그리지 않는 기록용 값이다. 화면 문구는 약관 판 JSON 이 갖는다.
+   */
   paymentProvider: "포트원(PortOne), KG이니시스",
+} as const;
+
+/**
+ * 영어 약관 아래 사업자 칸에 쓰는 영문 표기다. 2026-10-30 사용자가 영문 값으로 채우라고 정하고 표기는 에이전트에게 맡겼다.
+ * 대표자는 로마자로 옮기고 주소는 도로명 주소 영문 표기 순서(호·번지·도로명·구·시·나라)로 적었다.
+ */
+export const BUSINESS_EN = {
+  company: "J-Combinator",
+  representative: "Sungil Jung",
+  registrationNumber: BUSINESS.registrationNumber,
+  address: "302, 41-3, Gyeomjae-ro 15-gil, Jungnang-gu, Seoul, Republic of Korea",
+  phone: BUSINESS.phone,
+  hostingProvider: BUSINESS.hostingProvider,
+  mailOrderRegistrationNumber: "No. 2026-Seoul Jungnang-1270",
 } as const;
 
 /** businessReady 와 businessFooterFields 가 함께 보는 사업자 정보 최소 형태. */
@@ -143,8 +163,15 @@ export interface LegalDocument {
   previousLabel?: string;
   /** 바뀌기 전 판들. 최신순이다. */
   previous?: LegalVersion[];
-  /** 개정 공지 띠 문구. 첫 화면 띠가 가리키는 이용약관에만 둔다. */
+  /**
+   * 개정 공지 문구. 이용약관의 문구는 첫 화면 띠가 쓴다(`termsNotice`).
+   * 다른 문서의 문구는 적용일 전 그 문서 화면 맨 위에 뜬다(`legalDocAt`).
+   */
   notice?: NoticeText;
+  /** 적용일 전 새 판을 여는 접힘 문구. 적용일 전에 새 판을 미리 보여 줄 문서만 갖는다. */
+  upcomingLabel?: string;
+  /** 적용일 전 새 판의 제목. {date} 는 적용일로 채운다. */
+  upcomingTitle?: string;
 }
 
 /**
@@ -195,17 +222,122 @@ export function editionFor(locale: Locale, visitorCountry?: string | null): Lega
 }
 
 /**
+ * 결제대행사 개정(해외 접속 결제의 결제사·가격 명시) 판의 적용일(한국 날짜 "YYYY-MM-DD"). 이 한 값이 그 판을 켜고 끈다.
+ *
+ * 한국어 이용약관에는 한국 밖에서 접속하면 리포트가 2,900원이고 이때도 KG이니시스가 원화로 처리한다는 점을,
+ * 영어 이용약관·처리방침에는 결제사 이름(PortOne·KG Inicis)과 해외 가격을 더한다.
+ * 적용일은 KG이니시스 해외카드 특약 승인과 해외 결제 스위치(OVERSEAS_SALES)를 켜는 날에 묶여 아직 모른다.
+ * null 인 동안에는 새 판도 개정 공지도 어느 화면에도
+ * 나오지 않고 지금 판이 그대로 나간다. 날짜를 넣으면 `payment-providers-revision.json` 의 바뀐 문장을 지금
+ * 맨 위 판에 갈아 끼운 새 판이 맨 위로 오고 지금 판은 이전 판(previous 첫째)으로 내려간다. 그 뒤는 처리방침
+ * 2026-11-06 판과 같다. 적용일 전 TERMS_NOTICE_LEAD_DAYS 일부터 첫 화면 띠와 문서 화면 공지가 뜨고
+ * 적용일이 되면 새 판이 본문이 된다.
+ *
+ * 날짜는 오늘부터 예고 기간(7일, 이용자에게 불리하면 30일)이 남는 날로 넣는다. 예고 시작일이 지금 맨 위 판의
+ * 적용일보다 앞서면 아직 적용 전인 판을 지금 판으로 보이게 되므로 테스트가 막는다.
+ */
+export const PAYMENT_PROVIDERS_EFFECTIVE_DATE: string | null = null;
+
+/** 개정 판 JSON 의 문서 하나. replace 의 from 문단을 to 문단들로 갈아 끼운다. */
+interface RevisionPatch {
+  previousTitle: string;
+  previousLabel?: string;
+  upcomingLabel: string;
+  upcomingTitle: string;
+  notice: NoticeText;
+  replace: { from: string; to: string[] }[];
+}
+
+const PAYMENT_PROVIDERS_REVISION: Record<string, Record<string, RevisionPatch>> = paymentProvidersRevision;
+
+/** 판 이름. 영어는 공통 영어 판이고 나머지는 '나라.언어' 다(editions.ts 의 pickLegalEdition 과 같은 꼴). */
+function editionKey(locale: Locale, visitorCountry?: string | null): string | null {
+  if (locale === "en") return "GLOBAL.en";
+  const edition = editionFor(locale, visitorCountry);
+  return edition ? `${edition.country}.${edition.locale}` : null;
+}
+
+/** 판의 날짜를 그 판 언어의 표기로 찍는다. 영어 판만 영어 꼴이다. */
+export function legalDateText(locale: Locale, date: string): string {
+  return locale === "en" ? englishDate(date) : koreanDate(date);
+}
+
+/**
+ * 지금 맨 위 판에 개정 문장을 갈아 끼워 새 판을 만들고 지금 판을 이전 판 맨 앞으로 내린다.
+ * from 문단을 찾지 못하면 던진다. 바탕 판 문장이 바뀌어 개정이 조용히 빠지는 일을 막는다.
+ */
+export function applyRevision(
+  doc: LegalDocument,
+  patch: RevisionPatch,
+  effectiveDate: string,
+  locale: Locale,
+): LegalDocument {
+  const dateText = legalDateText(locale, effectiveDate);
+  const used = new Set<string>();
+  const sections = doc.sections.map((s) => ({
+    ...s,
+    paragraphs: s.paragraphs.flatMap((p) => {
+      const hit = patch.replace.find((r) => r.from === p);
+      if (!hit) return [p];
+      used.add(hit.from);
+      return hit.to.map((t) => t.replaceAll("{effectiveDate}", dateText));
+    }),
+  }));
+  const missing = patch.replace.filter((r) => !used.has(r.from));
+  if (missing.length > 0) {
+    throw new Error(`${doc.slug} 개정 문장의 바탕 문단을 찾지 못했습니다: ${missing[0]!.from.slice(0, 40)}`);
+  }
+  const before: LegalVersion = {
+    title: fmt(patch.previousTitle, { date: legalDateText(locale, doc.updatedAt) }),
+    updatedAt: doc.updatedAt,
+    intro: doc.intro,
+    sections: doc.sections,
+  };
+  return {
+    ...doc,
+    updatedAt: effectiveDate,
+    sections,
+    notice: patch.notice,
+    upcomingLabel: patch.upcomingLabel,
+    upcomingTitle: patch.upcomingTitle,
+    previousLabel: doc.previousLabel ?? patch.previousLabel,
+    previous: [before, ...(doc.previous ?? [])],
+  };
+}
+
+/** 자리 표시를 채우기 전의 판 문서. 결제대행사 개정 적용일이 정해졌으면 그 판을 맨 위에 둔다. */
+function rawLegalDocs(
+  locale: Locale,
+  visitorCountry: string | null | undefined,
+  revisionDate: string | null,
+): LegalDocument[] {
+  // 영어 화면은 접속 나라와 무관하게 공통 영어 판 하나를 쓴다(ADR-0014). editions.ts 가 이 파일을 가져오므로 여기서 직접 가른다
+  const docs: LegalDocument[] = locale === "en" ? globalEn : (editionFor(locale, visitorCountry)?.docs ?? []);
+  const key = editionKey(locale, visitorCountry);
+  const patches = revisionDate && key ? PAYMENT_PROVIDERS_REVISION[key] : undefined;
+  if (!revisionDate || !patches) return docs;
+  return docs.map((doc) => {
+    const patch = Object.hasOwn(patches, doc.slug) ? patches[doc.slug] : undefined;
+    return patch ? applyRevision(doc, patch, revisionDate, locale) : doc;
+  });
+}
+
+/**
  * 화면에 보여 줄 약관 문서. 유료 상품 목록과 문의 메일을 본문의 {prices}, {email}
  * 자리에 넣는다. 한 언어를 여러 나라가 쓰면 접속한 나라의 판을 고른다.
  */
-export function legalDocs(locale: Locale, visitorCountry?: string | null): LegalDocument[] {
+export function legalDocs(
+  locale: Locale,
+  visitorCountry?: string | null,
+  revisionDate: string | null = PAYMENT_PROVIDERS_EFFECTIVE_DATE,
+): LegalDocument[] {
   const prices = productList(locale).map((p) => `${p.name} ${p.priceLabel}`).join(", ");
   const fill = (sections: LegalSection[]) =>
     sections.map((s) => ({
       ...s,
       paragraphs: s.paragraphs.map((p) => fmt(p, { prices, email: CONTACT_EMAIL })),
     }));
-  return (editionFor(locale, visitorCountry)?.docs ?? []).map((doc) => ({
+  return rawLegalDocs(locale, visitorCountry, revisionDate).map((doc) => ({
     ...doc,
     sections: fill(doc.sections),
     // 이전 판 본문에도 같은 자리 표시가 있다. 이전 판이 없는 문서에는 previous 를 만들지 않는다
@@ -224,8 +356,9 @@ export function findLegal(
 }
 
 /**
- * 개정한 약관·처리방침·환불 정책을 적용하는 날(한국 날짜). 임시값이라 결제를 켜는 날이
- * 정해지면 이 값과 한국 판 JSON 의 적용일 문장·updatedAt 을 함께 고친다.
+ * 결제를 켜며 개정한 약관·처리방침·환불 정책을 적용한 날(한국 날짜). 이용약관 판 JSON 맨 위 판의 updatedAt 과 같다.
+ * 처리방침은 2026-11-06 판(직장 그룹)이 따로 있다. 그 적용일은 판 JSON 의 updatedAt 이고 `legalDocAt` 이 읽는다.
+ * 결제대행사 개정 판의 적용일은 PAYMENT_PROVIDERS_EFFECTIVE_DATE 다.
  */
 export const TERMS_EFFECTIVE_DATE = "2026-10-23";
 
@@ -233,21 +366,75 @@ export const TERMS_EFFECTIVE_DATE = "2026-10-23";
 export const TERMS_NOTICE_LEAD_DAYS = 7;
 
 /**
- * 첫 화면에 띄울 약관 개정 공지. 운영 판의 이용약관에 notice 문구가 있고 지금이
+ * 첫 화면에 띄울 약관 개정 공지. 운영 판(영어는 공통 영어 판)의 이용약관에 notice 문구가 있고 지금이
  * 공지 기간 안일 때만 값을 낸다. 문구의 링크는 이 언어의 이용약관 화면을 가리킨다.
- * effectiveDate 는 테스트가 날짜를 넣는 용도라 화면은 기본값을 쓴다.
+ * 적용일은 맨 위 판의 updatedAt 이다. 결제대행사 개정 적용일이 정해지면 그 판이 맨 위에 와서 그 날이 된다.
+ * effectiveDate·revisionDate 는 테스트가 날짜를 넣는 용도라 화면은 기본값을 쓴다.
  */
 export function termsNotice(
   locale: Locale,
   now: Date,
-  effectiveDate: string = TERMS_EFFECTIVE_DATE,
+  effectiveDate?: string,
+  revisionDate: string | null = PAYMENT_PROVIDERS_EFFECTIVE_DATE,
 ): Notice | null {
-  const text = editionFor(locale)?.docs.find((d) => d.slug === "terms")?.notice;
-  if (!text) return null;
+  const terms = rawLegalDocs(locale, undefined, revisionDate).find((d) => d.slug === "terms");
+  if (!terms?.notice) return null;
   return buildNotice(now, {
-    text,
+    text: terms.notice,
     href: localePath(locale, "/legal/terms"),
-    effectiveDate,
+    effectiveDate: effectiveDate ?? terms.updatedAt,
     leadDays: TERMS_NOTICE_LEAD_DAYS,
+    formatDate: (date) => legalDateText(locale, date),
   });
+}
+
+/** 적용일 전 새 판을 담는 자리의 id. 개정 공지 링크가 이 자리를 가리킨다. */
+export const UPCOMING_VERSION_ANCHOR = "upcoming-version";
+
+/** 한 시각에 화면이 보여 줄 문서. */
+export interface LegalDocumentAt {
+  /** 그 시각에 적용 중인 판을 본문으로 둔 문서. */
+  doc: LegalDocument;
+  /** 적용일이 아직 오지 않은 새 판. 없으면 null 이다. */
+  upcoming: LegalVersion | null;
+  /** 문서 화면 맨 위의 개정 공지. 공지 기간 밖이거나 문구가 없으면 null 이다. */
+  notice: Notice | null;
+}
+
+/**
+ * 판 JSON 의 맨 위 판은 가장 새 판이다. 그 판의 updatedAt(적용일, 한국 날짜)이 아직 오지 않았으면
+ * 바로 앞 판(previous 첫째)을 지금 판으로 보여 주고 새 판은 따로 낸다. 적용일 이전 판정은 서버 시계로 한다.
+ * 적용일 전 TERMS_NOTICE_LEAD_DAYS 일부터는 문서의 notice 문구로 공지를 낸다. 적용일이 되면 새 판이
+ * 지금 판이 되고 공지는 내려간다. 처리방침이 "적용일 7일 전부터 이 페이지에 알립니다"라고 약속한 자리다.
+ */
+export function legalDocAt(doc: LegalDocument, now: Date, locale: Locale): LegalDocumentAt {
+  const today = kstDate(now);
+  const [inForce, ...older] = doc.previous ?? [];
+  if (today === null || today >= doc.updatedAt || inForce === undefined) {
+    return { doc, upcoming: null, notice: null };
+  }
+
+  const upcoming: LegalVersion = {
+    title: fmt(doc.upcomingTitle ?? "{date}", { date: legalDateText(locale, doc.updatedAt) }),
+    updatedAt: doc.updatedAt,
+    intro: doc.intro,
+    sections: doc.sections,
+  };
+  const current: LegalDocument = {
+    ...doc,
+    updatedAt: inForce.updatedAt,
+    intro: inForce.intro,
+    sections: inForce.sections,
+    previous: older,
+  };
+  const notice = doc.notice
+    ? buildNotice(now, {
+        text: doc.notice,
+        href: `${localePath(locale, `/legal/${doc.slug}`)}#${UPCOMING_VERSION_ANCHOR}`,
+        effectiveDate: doc.updatedAt,
+        leadDays: TERMS_NOTICE_LEAD_DAYS,
+        formatDate: (date) => legalDateText(locale, date),
+      })
+    : null;
+  return { doc: current, upcoming, notice };
 }

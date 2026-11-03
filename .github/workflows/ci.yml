@@ -79,5 +79,16 @@ jobs:
       - run: corepack enable
       - name: install
         run: corepack pnpm install --frozen-lockfile --prefer-offline
+      # 화면에 보이는 기본 출력과 함께 JSON 리포트를 남긴다. 하네스 task 검증이 골든 TC(테스트 계획 oracle: golden)를
+      # 이 리포트로 판정한다(artifact 이름 ultra-acceptance-report 는 하네스가 찾는 이름이라 바꾸지 않는다).
       - name: acceptance test
-        run: corepack pnpm test test/acceptance integration_test/acceptance
+        run: corepack pnpm test test/acceptance integration_test/acceptance --reporter=default --reporter=json --outputFile.json=acceptance-report.json
+      # 인수 테스트는 다른 task 의 TC 때문에 red 일 때가 많아 실패해도 올린다.
+      - name: upload acceptance report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ultra-acceptance-report
+          path: acceptance-report.json
+          if-no-files-found: ignore
+          retention-days: 14

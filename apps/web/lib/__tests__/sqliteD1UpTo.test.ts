@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { D1Database } from "@/lib/db/d1";
 import { OPEN_STEP_PURCHASE_COLUMNS } from "@/server/purchases/purchase-store";
 
-import { sqliteD1, sqliteD1UpTo, tableColumns } from "./sqliteD1";
+import { sqliteD1UpTo, tableColumns } from "./sqliteD1";
 
 // 구매 저장소 모듈이 끌어오는 D1 바인딩 모듈은 `@opennextjs/cloudflare` 를 불러온다.
 // 이 시험은 상수만 읽으므로 바인딩이 없는 쪽으로 대체해 그 모듈을 불러오지 않게 한다.
@@ -14,11 +14,12 @@ const purchaseColumns = async (db: D1Database) => (await tableColumns(db)).purch
 describe("이관 번호를 지정하는 시험 DB", () => {
   // 상수가 0005 이관의 실제 칸과 어긋나면 이 비교가 깨진다.
   // 0005 가 아직 운영에 닿지 않았을 때의 표 모양을 시험에서 만들려고 4번까지만 적용한 DB 와 견준다.
-  it("0004 까지만 적용한 DB 와 모두 적용한 DB 의 구매 표를 견주면 0005 가 더하는 칸 셋만 차이로 나온다", async () => {
+  // 모두 적용한 DB 에는 뒤 이관(0006·0007)의 칸도 있어 5번까지 적용한 DB 와 견준다.
+  it("0004 까지만 적용한 DB 와 0005 까지 적용한 DB 의 구매 표를 견주면 0005 가 더하는 칸 셋만 차이로 나온다", async () => {
     const upTo4 = await purchaseColumns(sqliteD1UpTo(4));
-    const all = await purchaseColumns(sqliteD1());
+    const upTo5 = await purchaseColumns(sqliteD1UpTo(5));
 
-    expect(all.filter((column) => !upTo4.includes(column))).toEqual([...OPEN_STEP_PURCHASE_COLUMNS]);
+    expect(upTo5.filter((column) => !upTo4.includes(column))).toEqual([...OPEN_STEP_PURCHASE_COLUMNS]);
   });
 
   // 경계는 4 와 3 한 쌍으로 본다. 4 를 줬는데 4번 이관이 빠지면 번호 비교가 "이하" 에서 "미만" 으로 바뀐 것이다.

@@ -15,6 +15,9 @@
 import type { BirthInput } from "@crossfate/engines";
 import type { ProductId } from "@crossfate/narrate";
 
+// worker.ts 의 예약 작업도 이 파일을 쓰므로 `@/` 별칭 없이 상대 경로로 가져온다.
+import { purgeExpiredGroupStatements } from "../../server/groups/d1-group-statements";
+
 import type { Purchase, Store, StoredMatch, StoredReading } from "./types";
 import { newId } from "./types";
 
@@ -56,6 +59,8 @@ interface PurchaseRow {
   payment_id: string | null;
   refunded_at: string | null;
   consented_at: string | null;
+  /** 0007 이관 전 DB 에는 칸이 없다. */
+  currency?: string | null;
 }
 
 function freshId(): string {
@@ -80,6 +85,7 @@ function toPurchase(row: PurchaseRow): Purchase {
     paidAt: row.paid_at,
     settled: row.settled !== 0,
     amount: row.amount,
+    currency: row.currency === "USD" ? "USD" : "KRW",
     paymentId: row.payment_id,
     refundedAt: row.refunded_at,
     consentedAt: row.consented_at,
@@ -170,34 +176,56 @@ export function d1Store(db: D1Database): Store {
       // 같은 것을 두 번 사도 기록은 하나만 남는다. 이미 결제가 붙은 행은 덮지 않는다
       // (where 가 거짓이면 갱신도 returning 도 없다). 결제 아이디가 비어 있던 무료 기간
       // 기록만 결제 기록으로 올라가며 paid_at 도 새로 쓴다.
+      // 유일 제약 이름을 SQL 에 쓰지 않으려고 갱신과 삽입을 문장 둘로 나눈다.
+      // 각 문장은 한 번에 끝나므로 동시에 온 두 결제도 먼저 넣은 쪽만 남는다.
       let row: PurchaseRow | null;
       try {
         row = await db
           .prepare(
-            `insert into purchases (id, product_id, target_id, transaction_id, settled, paid_at, amount, payment_id, consented_at)
-             values (?, ?, ?, ?, ?, ?, ?, ?, ?)
-             on conflict(product_id, target_id) do update set
-               transaction_id = excluded.transaction_id,
-               settled = excluded.settled,
-               paid_at = excluded.paid_at,
-               amount = excluded.amount,
-               payment_id = excluded.payment_id,
-               consented_at = excluded.consented_at
-             where purchases.payment_id is null
+            `update purchases set
+               transaction_id = ?,
+               settled = ?,
+               paid_at = ?,
+               amount = ?,
+               payment_id = ?,
+               consented_at = ?
+             where product_id = ? and target_id = ? and payment_id is null
              returning *`,
           )
           .bind(
-            id,
-            productId,
-            targetId,
             transactionId,
             settled ? 1 : 0,
             paidAt,
             payment?.amount ?? null,
             payment?.paymentId ?? null,
             payment?.consentedAt ?? null,
+            productId,
+            targetId,
           )
           .first<PurchaseRow>();
+        if (!row) {
+          row = await db
+            .prepare(
+              `insert into purchases (id, product_id, target_id, transaction_id, settled, paid_at, amount, payment_id, consented_at)
+               select ?, ?, ?, ?, ?, ?, ?, ?, ?
+               where not exists (select 1 from purchases where product_id = ? and target_id = ?)
+               returning *`,
+            )
+            .bind(
+              id,
+              productId,
+              targetId,
+              transactionId,
+              settled ? 1 : 0,
+              paidAt,
+              payment?.amount ?? null,
+              payment?.paymentId ?? null,
+              payment?.consentedAt ?? null,
+              productId,
+              targetId,
+            )
+            .first<PurchaseRow>();
+        }
       } catch (error) {
         // 부분 unique 인덱스: 이 결제 아이디가 다른 대상에 이미 붙어 있다.
         if (String(error).includes("UNIQUE constraint failed")) return null;
@@ -234,18 +262,22 @@ export function d1Store(db: D1Database): Store {
 
     async purgeExpired(readingsBefore: string, purchasesBefore: string) {
       const expired = "select id from readings where created_at < ?";
+      // 결과를 지울 때 지우는 그룹 흔적(멤버 자리·남은 그룹 상세·빈 그룹)도 같은 batch 에서 지운다.
+      // 결과 행이 남아 있어야 어느 결과가 지울 대상인지 고를 수 있어서 결과 행보다 먼저 친다.
+      const groups = purgeExpiredGroupStatements(db, expired, [readingsBefore]);
       const res = await db.batch([
         db
           .prepare(
             `delete from matches where reading_a in (${expired}) or reading_b in (${expired})`,
           )
           .bind(readingsBefore, readingsBefore),
+        ...groups,
         db.prepare("delete from readings where created_at < ?").bind(readingsBefore),
         db.prepare("delete from purchases where paid_at < ?").bind(purchasesBefore),
       ]);
       return {
-        readings: res[1]?.meta.changes ?? 0,
-        purchases: res[2]?.meta.changes ?? 0,
+        readings: res[1 + groups.length]?.meta.changes ?? 0,
+        purchases: res[2 + groups.length]?.meta.changes ?? 0,
       };
     },
   };

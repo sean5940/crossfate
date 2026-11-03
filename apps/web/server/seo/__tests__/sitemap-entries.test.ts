@@ -1,0 +1,65 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import sitemap from "../../../app/sitemap";
+import { getGuideArticles } from "../../guides/guide-source";
+import { buildSitemap } from "../sitemap-entries";
+
+const ORIGIN = "https://crossfate.app";
+
+beforeEach(() => {
+  vi.stubEnv("NEXT_PUBLIC_SITE_URL", ORIGIN);
+  vi.stubEnv("ENABLED_LOCALES", "ko,en");
+  vi.stubEnv("SEO_GEO_AEO_INDEXING", "on");
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+
+describe("사이트맵 항목", () => {
+  it("표지가 켜지고 ko·en 이 켜져 있으면 두 언어판 홈이 운영 주소로 들어간다", () => {
+    const urls = buildSitemap().map((e) => e.url);
+    expect(urls).toContain(`${ORIGIN}/`);
+    expect(urls).toContain(`${ORIGIN}/en`);
+  });
+
+  it("해설 글 항목만 lastModified 를 갖고 다른 항목에는 키 자체가 없다", () => {
+    const articles = getGuideArticles();
+    const entries = buildSitemap();
+    const guideEntries = entries.filter((e) => /\/guides\/[^/]+$/.test(e.url));
+    expect(guideEntries).toHaveLength(articles.length);
+    for (const e of guideEntries) {
+      const lang = e.url.startsWith(`${ORIGIN}/en/`) ? "en" : "ko";
+      const slug = e.url.slice(e.url.lastIndexOf("/") + 1);
+      expect(e.lastModified).toBe(articles.find((a) => a.slug === slug && a.lang === lang)?.dateModified);
+    }
+    const others = entries.filter((e) => !guideEntries.includes(e));
+    expect(others.length).toBeGreaterThan(0);
+    for (const e of others) expect("lastModified" in e, e.url).toBe(false);
+  });
+
+  it("항목의 대체 주소는 같은 페이지의 언어판 주소와 x-default 다", () => {
+    const home = buildSitemap().find((e) => e.url === `${ORIGIN}/en`);
+    expect(home?.alternates?.languages).toEqual({ ko: `${ORIGIN}/`, en: `${ORIGIN}/en`, "x-default": `${ORIGIN}/` });
+  });
+
+  it("일본어가 켜지면 일본어 홈 주소만 더해지고 그 아래 페이지는 없다", () => {
+    vi.stubEnv("ENABLED_LOCALES", "ko,en,ja");
+    expect(buildSitemap().filter((e) => e.url.startsWith(`${ORIGIN}/ja`))).toEqual([{ url: `${ORIGIN}/ja` }]);
+  });
+
+  it("일본어가 꺼져 있으면 일본어 홈 주소가 없다", () => {
+    expect(buildSitemap().filter((e) => e.url.startsWith(`${ORIGIN}/ja`))).toEqual([]);
+  });
+
+  it("표지가 꺼지면 사이트 주소 환경값이 없어도 빈 사이트맵을 낸다", () => {
+    vi.stubEnv("SEO_GEO_AEO_INDEXING", "off");
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "");
+    expect(sitemap()).toEqual([]);
+  });
+
+  it("표지가 꺼진 채로 등록표를 부르면 해설 글 항목이 없다", () => {
+    vi.stubEnv("SEO_GEO_AEO_INDEXING", "off");
+    expect(buildSitemap().filter((e) => e.url.includes("/guides"))).toEqual([]);
+  });
+});

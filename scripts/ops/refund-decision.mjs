@@ -143,6 +143,10 @@ export function recordFromRow(row) {
     refundedAt: readStoredTime(row.refunded_at),
     refundInquiryAt: readStoredTime(row.refund_inquiry_at),
     refundClaimedAt: readStoredTime(row.refund_claimed_at),
+    currency: row.currency,
+    payChannel: row.pay_channel,
+    settleFailure: row.settle_failure,
+    settleCheckedAt: readStoredTime(row.settle_checked_at),
   };
 }
 

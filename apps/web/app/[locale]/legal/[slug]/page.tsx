@@ -2,7 +2,17 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { ReactNode } from "react";
 
+import {
+  GoverningLawClause,
+  LegalBody,
+  RefundSameCurrencySentence,
+} from "@/components/global-launch/CommonEnglishLegalParts";
+import {
+  COMMON_ENGLISH_LEGAL_MESSAGES,
+  getCommonEnglishTermsMessages,
+} from "@/components/global-launch/common-english-legal";
 import { OpenStepClauseSentence } from "@/components/open-step/OpenStepClauseSentence";
 import { OpenStepTermsSection } from "@/components/open-step/OpenStepTermsSection";
 import {
@@ -11,12 +21,14 @@ import {
   splitClauseParagraph,
 } from "@/components/open-step/legal-clause-messages";
 import { getOpenStepTermsMessages } from "@/components/open-step/terms-messages";
+import { NoticeBanner } from "@/components/NoticeBanner";
 import { PreviousVersions } from "@/components/PreviousVersions";
 import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { pageContext } from "@/i18n/server";
 import {
   BUSINESS,
+  BUSINESS_EN,
   CONTACT_EMAIL,
   businessFooterFields,
   businessReady,
@@ -24,14 +36,22 @@ import {
   findLegal,
   ftcBusinessLookupUrl,
   ftcLookupReady,
+  legalDocAt,
   legalDocs,
+  UPCOMING_VERSION_ANCHOR,
 } from "@/lib/legal";
+import { alternatesMetadata } from "@/server/seo/alternates";
+import { findPublicPage } from "@/server/seo/public-pages";
 
 type Params = { params: Promise<{ locale: string; slug: string }> };
 
 /** 열어보기 약관 절을 더하는 문서다. `server/open-step/guarded-routes.ts` 머리 주석의 대응표에 이 문서가 적혀 있다. */
 const REFUND_SLUG = "refund";
 const TERMS_SLUG = "terms";
+
+function PlainBody({ children }: { children: ReactNode }) {
+  return <div className="mt-10 space-y-8">{children}</div>;
+}
 
 /**
  * 약관은 나라마다 따로 쓴다. 한 언어를 여러 나라가 쓰면(번체: 대만·홍콩) 접속한
@@ -46,7 +66,12 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const doc = findLegal(locale, (await params).slug, await visitor());
   if (!doc) return { title: ui.meta.notFoundTitle };
 
-  return { title: `${doc.title}${ui.meta.titleSuffix}`, description: doc.description };
+  const page = findPublicPage(`legal:${doc.slug}`);
+  return {
+    title: `${doc.title}${ui.meta.titleSuffix}`,
+    description: doc.description,
+    alternates: page ? alternatesMetadata(page, locale) : undefined,
+  };
 }
 
 export default async function LegalPage({ params }: Params) {
@@ -54,14 +79,26 @@ export default async function LegalPage({ params }: Params) {
   const t = ui.legalPage;
   const { slug } = await params;
   const country = await visitor();
-  const doc = findLegal(locale, slug, country);
-  if (!doc) notFound();
+  const found = findLegal(locale, slug, country);
+  if (!found) notFound();
+  /**
+   * 적용일이 오지 않은 새 판과 개정 공지는 서버 시계로 가른다. 이 페이지가 빌드 때 정적으로 굳으면
+   * 배포 시점의 판정이 남아 적용일이 지나도 옛 판과 공지가 남는다. 위 `visitor()` 가 요청 헤더를 읽어
+   * 페이지가 요청마다 그려지므로 `connection()` 을 따로 부르지 않는다(첫 화면과 다르다).
+   * 헤더 읽기를 빼면 이 판정도 굳으니 함께 본다.
+   */
+  const { doc, upcoming, notice } = legalDocAt(found, new Date(), locale);
 
   // 열어보기 문장·새 절·접힘 Key 는 KR.ko 판에서만 그린다. 다른 판은 원문 그대로다.
   const openStep = isOpenStepLegalEdition(editionFor(locale, country));
   const clauseMessages = openStep ? getOpenStepLegalClauseMessages(locale) : null;
 
-  const business = businessFooterFields().filter((field) => field.key !== "email");
+  // 영어 화면은 접속 나라와 무관한 공통 영어 판이다. 본문 컨테이너에 Key 를 달고 끝 요소를 더한다.
+  const common = locale === "en";
+  const Body = common ? LegalBody : PlainBody;
+
+  // 영어 화면은 영문 표기를 쓴다. 한글 상호·주소가 남으면 영어 약관에 한글이 섞인다.
+  const business = businessFooterFields(common ? BUSINESS_EN : BUSINESS).filter((field) => field.key !== "email");
 
   return (
     <main className="mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20">
@@ -72,13 +109,19 @@ export default async function LegalPage({ params }: Params) {
         CROSSFATE
       </Link>
 
+      {notice && (
+        <div className="mt-6">
+          <NoticeBanner notice={notice} />
+        </div>
+      )}
+
       <h1 className="mt-4 font-display text-3xl font-bold">{doc.title}</h1>
       <p className="mt-2 text-[12px] text-[var(--color-muted)]">
         {fmt(t.updatedAt, { date: doc.updatedAt })}
       </p>
       <p className="mt-5 text-[15px] leading-relaxed">{doc.intro}</p>
 
-      <div className="mt-10 space-y-8">
+      <Body>
         {doc.sections.map((s, i) => (
           <section key={s.heading}>
             <h2 className="font-display text-xl font-bold text-[var(--color-gold-soft)]">
@@ -110,7 +153,24 @@ export default async function LegalPage({ params }: Params) {
         {openStep && doc.slug === REFUND_SLUG && (
           <OpenStepTermsSection messages={getOpenStepTermsMessages(locale)} />
         )}
-      </div>
+        {common && doc.slug === REFUND_SLUG && (
+          <OpenStepTermsSection messages={getCommonEnglishTermsMessages()}>
+            <RefundSameCurrencySentence text={COMMON_ENGLISH_LEGAL_MESSAGES.refundSameCurrency} />
+          </OpenStepTermsSection>
+        )}
+        {common && doc.slug === TERMS_SLUG && (
+          <GoverningLawClause
+            heading={COMMON_ENGLISH_LEGAL_MESSAGES.governingLawHeading}
+            text={COMMON_ENGLISH_LEGAL_MESSAGES.governingLaw}
+          />
+        )}
+      </Body>
+
+      {upcoming && doc.upcomingLabel && (
+        <div id={UPCOMING_VERSION_ANCHOR}>
+          <PreviousVersions label={doc.upcomingLabel} versions={[upcoming]} />
+        </div>
+      )}
 
       {doc.previousLabel && doc.previous && doc.previous.length > 0 && (
         <PreviousVersions

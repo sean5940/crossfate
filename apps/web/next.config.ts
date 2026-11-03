@@ -1,8 +1,16 @@
 import type { NextConfig } from "next";
 
-import { defaultLocaleRewrites } from "./i18n/config";
+import { defaultLocaleRewrites, enabledLocalesBuildEnv } from "./i18n/config";
+import { guideRedirectsForConfig } from "./server/guides/guide-redirects";
+import { isIndexingReleased } from "./server/seo/release";
 
 const nextConfig: NextConfig = {
+  /**
+   * 켜진 언어 환경값을 빌드 때 번들에 박는다. 운영은 Workers 라 빌드 셸의 환경
+   * 변수가 런타임 process.env 에 없다. 값이 잘못되면 여기서 던져 빌드가 멈춘다.
+   */
+  env: { ...enabledLocalesBuildEnv(), SEO_GEO_AEO_INDEXING: isIndexingReleased() ? "on" : "off" },
+
   /**
    * 한국어는 접두어 없는 주소를 그대로 쓴다. 페이지는 app/[locale] 아래에
    * 있으므로 /result/abc 를 안쪽에서 /ko/result/abc 로 돌린다. 미들웨어를
@@ -20,15 +28,25 @@ const nextConfig: NextConfig = {
    * (<버전>-crossfate.green5940.workers.dev)까지 걸린다. 첫 화면은 규칙을 따로
    * 둔다. `/:path*` 하나로 받으면 빈 경로가 치환되지 않고 `/:path*` 가 글자
    * 그대로 목적지에 남았다.
+   *
+   * 사이트맵·robots.txt·llms.txt 는 어느 호스트에서도 그 자리에서 응답한다.
+   * 이동 규칙의 source 가 이 셋에 맞으면 안 되므로 rewrite 와 같은 `:first/:rest*`
+   * 꼴로 나눠 첫 칸에서 뺀다.
    */
   async redirects() {
-    return ["www\\.crossfate\\.app", "crossfate\\.green5940\\.workers\\.dev"].flatMap((host) => {
+    const hostRules = ["www\\.crossfate\\.app", "crossfate\\.green5940\\.workers\\.dev"].flatMap((host) => {
       const has = [{ type: "host" as const, value: `^${host}$` }];
       return [
         { source: "/", has, destination: "https://crossfate.app/", permanent: true },
-        { source: "/:path+", has, destination: "https://crossfate.app/:path+", permanent: true },
+        {
+          source: "/:first((?!(?:robots\\.txt|sitemap\\.xml|llms\\.txt)$)[^/]+)/:rest*",
+          has,
+          destination: "https://crossfate.app/:first/:rest*",
+          permanent: true,
+        },
       ];
     });
+    return [...hostRules, ...guideRedirectsForConfig()];
   },
 
   /**

@@ -8,6 +8,7 @@
  * 문의 시각이 시계보다 뒤인지는 이 함수가 시계를 받지 않으므로 호출하는 쪽이 본다.
  */
 
+import type { Currency } from "@/server/payment/channel";
 import type { PurchaseRecord } from "@/server/purchases/purchase-store";
 import { formatKst } from "@/server/time";
 
@@ -31,7 +32,8 @@ export function refundWindowLastSecond(paymentConfirmedAt: Date): Date {
 }
 
 export type RefundDecision =
-  | { kind: "refund"; amount: number; inquiryAt: Date }
+  // currency 는 스텁 단계라 선택 칸이다(ADR-0013 6절은 필수). 환불 구현 task 가 필수로 조인다.
+  | { kind: "refund"; amount: number; currency?: Currency; inquiryAt: Date }
   | { kind: "reject"; reason: "opened"; openedAt: Date }
   | {
       kind: "reject";
