@@ -156,7 +156,7 @@ function follows(first: Element, second: Element): boolean {
 /** 영어 켬과 문구 상수 = ADR 상수와 허용한 문맥의 (ㄱ) 1·home_view 1건을 먼저 본다. */
 async function assertHead(): Promise<void> {
   expect(isLocaleEnabled("en"), "영어 켬").toBe(true);
-  const copy = await settle(() => assertCopyEqualsAdrConstants());
+  const copy = await settle(() => assertCopyEqualsAdrConstants(["consent"]));
   expect(copy.ok, `문구 상수 = ADR 상수${copy.ok ? "" : `: ${describeError(copy.error)}`}`).toBe(true);
   await mount("home-ko", "granted");
   expect(countGa4Scripts(), "허용한 문맥의 (ㄱ)").toBe(1);

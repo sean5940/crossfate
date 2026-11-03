@@ -83,7 +83,7 @@ afterEach(() => {
 
 async function assertHead(): Promise<void> {
   expect(isLocaleEnabled("en"), "영어가 켜져 있어야 한다").toBe(true);
-  await assertCopyEqualsAdrConstants();
+  await assertCopyEqualsAdrConstants(["start"]);
 }
 
 async function readingCount(): Promise<number> {

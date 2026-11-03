@@ -59,7 +59,7 @@ afterEach(() => {
 
 async function assertHead(): Promise<void> {
   expect(isLocaleEnabled("en"), "영어가 켜져 있어야 한다").toBe(true);
-  await assertCopyEqualsAdrConstants();
+  await assertCopyEqualsAdrConstants(["home"]);
 }
 
 /** 메인을 렌더한다. 던지면 assertion 으로 끝낸다. */

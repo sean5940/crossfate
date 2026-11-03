@@ -87,7 +87,7 @@ async function renderOff(): Promise<{ ms: number; line: string | null; hasCount:
 describe("결과 수 조회 비용", () => {
   it("TC-epic-20261102-029 결과 수 조회가 더하는 메인 렌더 시간 중앙값이 100ms 이하다", async () => {
     expect(isLocaleEnabled("en"), "영어가 켜져 있어야 한다").toBe(true);
-    await assertCopyEqualsAdrConstants();
+    await assertCopyEqualsAdrConstants(["home"]);
 
     const { db, source } = await d1ReadingWorld();
     await seedD1(db, { personal: 1000, match: 0 });

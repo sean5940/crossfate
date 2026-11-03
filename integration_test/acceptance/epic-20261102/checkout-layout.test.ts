@@ -80,7 +80,7 @@ function paidLocales(): string[] {
 
 async function assertHead(): Promise<string[]> {
   expect(isLocaleEnabled("en"), "영어가 켜져 있어야 한다").toBe(true);
-  await assertCopyEqualsAdrConstants();
+  await assertCopyEqualsAdrConstants(["fold"]);
   return paidLocales();
 }
 

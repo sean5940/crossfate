@@ -36,7 +36,6 @@ import {
   PAID_RESULT,
   React,
   SITE_ORIGIN,
-  assertCopyEqualsAdrConstants,
   byKey,
   clearAllCookies,
   epicKey,
@@ -131,7 +130,7 @@ afterAll(async () => {
   fs.rmSync(sandbox.dir, { recursive: true, force: true });
 });
 
-/** 머리 단언이다. 대역이 home_view 를 받는지와 문구 상수가 ADR 상수와 같은지 본다. */
+/** 머리 단언이다. 대역이 home_view 를 받는지 본다. 이 파일은 문구 상수를 기대값으로 쓰지 않아 문구 대조는 하지 않는다. */
 async function assertHeadGa4(): Promise<void> {
   expect(isLocaleEnabled("en"), "머리: 영어가 켜졌다").toBe(true);
   resetAnalyticsForTest();
@@ -143,7 +142,6 @@ async function assertHeadGa4(): Promise<void> {
     probe.restore();
     resetAnalyticsForTest();
   }
-  await assertCopyEqualsAdrConstants();
 }
 
 function dataLayerCalls(): Ga4Call[] {

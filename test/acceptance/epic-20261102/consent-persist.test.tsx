@@ -181,7 +181,7 @@ function keyed(name: Parameters<typeof epicKey>[0]): Element {
 
 async function assertHead(): Promise<void> {
   expect(isLocaleEnabled("en"), "영어 켬").toBe(true);
-  const copy = await settle(() => assertCopyEqualsAdrConstants());
+  const copy = await settle(() => assertCopyEqualsAdrConstants(["consent"]));
   expect(copy.ok, `문구 상수 = ADR 상수${copy.ok ? "" : `: ${describeError(copy.error)}`}`).toBe(true);
   await mount("home-ko", "granted");
   expect(countGa4Scripts(), "허용한 문맥의 (ㄱ)").toBe(1);

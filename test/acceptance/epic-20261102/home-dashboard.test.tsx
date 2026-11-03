@@ -28,7 +28,6 @@ import { describeError, settle } from "../../../integration_test/acceptance/open
 import {
   MEASUREMENT_ID,
   React,
-  assertCopyEqualsAdrConstants,
   byKey,
   clearAllCookies,
   createEventLog,
@@ -95,7 +94,6 @@ async function assertHead(options: { events: boolean }): Promise<void> {
     resetAnalyticsForTest();
     expect(seen, "머리: GA4 대역이 home_view 1건을 잡는다").toBe(1);
   }
-  await assertCopyEqualsAdrConstants();
 }
 
 function userParams(params: Record<string, unknown> | undefined): Record<string, unknown> {

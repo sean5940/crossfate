@@ -25,7 +25,6 @@ import {
   OTU_CONSENT_CHECKBOX,
   OTU_PAY_BUTTON,
   PAID_RESULT,
-  assertCopyEqualsAdrConstants,
   byKey,
   createEventLog,
   epicKey,
@@ -79,7 +78,7 @@ afterEach(() => {
   restoreEnv();
 });
 
-/** 머리 단언이다. 대역이 home_view 를 받는지와 문구 상수가 ADR 상수와 같은지 본다. */
+/** 머리 단언이다. 대역이 home_view 를 받는지 본다. 이 파일은 문구 상수를 기대값으로 쓰지 않아 문구 대조는 하지 않는다. */
 async function assertHeadGa4(): Promise<void> {
   expect(isLocaleEnabled("en"), "머리: 영어가 켜졌다").toBe(true);
   resetAnalyticsForTest();
@@ -91,7 +90,6 @@ async function assertHeadGa4(): Promise<void> {
     probe.restore();
     resetAnalyticsForTest();
   }
-  await assertCopyEqualsAdrConstants();
 }
 
 /** 이벤트 호출을 `log` 에도 `gtag.<이벤트 이름>` 으로 쌓는 대역을 놓는다. */
@@ -139,6 +137,11 @@ function pressPay(root: ParentNode): void {
   fireEvent.click(found(byKey(root, OTU_PAY_BUTTON), "결제 버튼"));
 }
 
+/** 늦게 나가는 이벤트를 놓치지 않도록 짧게 기다린다. 0건 단언 앞에서 쓴다. */
+async function settleTicks(): Promise<void> {
+  await new Promise((resolve) => setTimeout(resolve, 100));
+}
+
 describe("TC-epic-20261102-024 결제 화면 보기 이벤트", () => {
   for (const product of PRODUCTS) {
     it(`TC-epic-20261102-024 ${product} 결제 화면을 열고 안내를 펼쳤다 접어도 checkout_view 가 그 상품 값으로 한 번만 나간다`, async () => {
@@ -176,6 +179,7 @@ describe("TC-epic-20261102-025 결제 버튼 누름 이벤트", () => {
       expect(eventsNamed(probe, "checkout_view"), `${product} 양성 대조: 열었을 때 checkout_view 수`).toHaveLength(1);
 
       pressPay(root);
+      await settleTicks();
 
       expect(eventsNamed(probe, "purchase_button_click"), `${product} 비운 채 누른 뒤 purchase_button_click 수`).toHaveLength(0);
       expect(opener.calls, `${product} 비운 채 누른 뒤 결제창 열기 수`).toHaveLength(0);
@@ -218,6 +222,7 @@ describe("TC-epic-20261102-025 결제 버튼 누름 이벤트", () => {
       pressPay(root);
       await waitFor(() => expect(startCalls.count, `${product} 결제 시작 요청 수`).toBe(1));
       await waitFor(() => expect(byKey(root, GL_KEYS["04.eu_unavailable_notice"]), `${product} 결제 불가 안내`).not.toBeNull());
+      await settleTicks();
 
       expect(eventsNamed(probe, "purchase_button_click"), `${product} 거절된 뒤 purchase_button_click 수`).toHaveLength(0);
       expect(opener.calls, `${product} 거절된 뒤 결제창 열기 수`).toHaveLength(0);

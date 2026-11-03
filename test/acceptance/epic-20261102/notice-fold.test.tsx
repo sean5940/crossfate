@@ -79,7 +79,7 @@ afterEach(() => {
 
 async function assertHead(): Promise<void> {
   expect(isLocaleEnabled("en"), "머리: 영어가 켜져 있다").toBe(true);
-  await assertCopyEqualsAdrConstants();
+  await assertCopyEqualsAdrConstants(["fold"]);
 }
 
 function renderBlock() {

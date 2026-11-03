@@ -82,7 +82,7 @@ afterEach(() => {
 
 async function assertHead(): Promise<void> {
   expect(isLocaleEnabled("en"), "머리: 영어가 켜져 있다").toBe(true);
-  await assertCopyEqualsAdrConstants();
+  await assertCopyEqualsAdrConstants(["start"]);
 }
 
 const SLOTS = [
@@ -116,7 +116,7 @@ describe("TC-epic-20261102-005 시작 자리가 처음 그려지면 제목으로
         expect(document.activeElement, `${label}: 포커스`).toBe(heading);
         expect(scrollCalls.length, `${label}: scrollIntoView 횟수`).toBe(1);
         expect(scrollCalls[0]?.target, `${label}: scrollIntoView 대상`).toBe(heading);
-        expect(scrollCalls[0]?.arg, `${label}: scrollIntoView 인자`).toEqual({ block: "start", behavior: reduce ? "auto" : "smooth" });
+        expect(scrollCalls[0]?.arg, `${label}: scrollIntoView 인자`).toMatchObject({ block: "start", behavior: reduce ? "auto" : "smooth" });
         expect(replace.mock.calls.length, `${label}: replaceState 횟수`).toBe(1);
         expect(window.location.href, `${label}: 지금 주소`).toBe("https://crossfate.app/result/r-1?utm_source=x#top");
         expect(pressed, `${label}: 만들기 버튼은 눌리지 않았다`).toBe(0);

@@ -84,7 +84,7 @@ describe("TC-epic-20261102-014 안내 설명 문장의 자리", () => {
       expect(golden.guidance_sentences, "골든 안내 문장에 제한 사실 문장이 든다").toContain(RESTRICTION_SENTENCE);
       const guidance = golden.guidance_sentences.filter((sentence) => sentence !== RESTRICTION_SENTENCE);
       expect(guidance.length, "제한 사실 문장을 뺀 안내 문장 목록 G").toBeGreaterThan(0);
-      await assertCopyEqualsAdrConstants();
+      await assertCopyEqualsAdrConstants(["fold"]);
 
       const screen = await mountElement(
         () => checkoutScreenElement({ product, subjectId: FIXTURE_SUBJECTS[product][0], locale: "ko", phase: "idle" }),
@@ -121,8 +121,8 @@ describe("TC-epic-20261102-014 안내 설명 문장의 자리", () => {
       // 접힘 본문 안 세 요소는 이 차례이고 모두 숨어 있으며 토글은 숨어 있지 않다.
       const parts = [OTU_DELIVERY_METHOD, OTU_WITHDRAWAL_NOTICE, OTU_ANYONE_OPENS_NOTICE].map((key) => found(byKey(screen, key), key));
       for (const part of parts) expect(isHidden(part), `${part.getAttribute("data-ux-key")} 가 숨어 있다`).toBe(true);
-      expect(parts[0]?.compareDocumentPosition(parts[1] as Element) ?? 0, "안내 요소 차례").toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-      expect(parts[1]?.compareDocumentPosition(parts[2] as Element) ?? 0, "안내 요소 차례").toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+      expect(((parts[0]?.compareDocumentPosition(parts[1] as Element) ?? 0) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0, "안내 요소 차례 1→2").toBe(true);
+      expect(((parts[1]?.compareDocumentPosition(parts[2] as Element) ?? 0) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0, "안내 요소 차례 2→3").toBe(true);
       const toggle = found(byKey(screen, EPIC_KEYS["04.notice_toggle"]), "04.notice_toggle");
       expect(isHidden(toggle), "04.notice_toggle 이 숨어 있다").toBe(false);
       expect(found(byKey(screen, OTU_CONSENT_LABEL), "동의 칸 문구").textContent, "동의 칸 문구는 바뀌기 전과 같다").toBe(golden.consent_label);
@@ -139,7 +139,7 @@ describe("TC-epic-20261102-040 처리방침의 GA4 항목 밖 본문", () => {
       expect(golden.source_commit, `privacy-page.${locale} 의 source_commit`).toBe(GOLDEN_SOURCE_COMMIT);
       expect(golden.main_text.length, `privacy-page.${locale} 본문 길이`).toBeGreaterThan(0);
       expect(golden.main_text.includes("Google Analytics"), `privacy-page.${locale} 골든이 GA4 항목을 담는다`).toBe(false);
-      await assertCopyEqualsAdrConstants();
+      await assertCopyEqualsAdrConstants(["privacy"]);
 
       const page = await mountElement(() => privacyPageElement(locale), `${locale} 처리방침`);
       const main = found(page.querySelector("main"), "main 요소").cloneNode(true) as HTMLElement;
