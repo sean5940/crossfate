@@ -204,6 +204,7 @@ export function SaleCheckoutForm({
         }
         beforeStart={beforeStart}
         payFailedBack={payFailedBack}
+        trackedProduct={trackedProduct}
       />
 
       {confirmError && (
