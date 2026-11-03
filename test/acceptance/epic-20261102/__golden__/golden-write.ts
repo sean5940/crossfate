@@ -19,14 +19,28 @@ export const EXTRACTED_BY =
 
 /**
  * 원천 커밋에서 뽑는지 확인한다. HEAD 가 원천 커밋이거나, 원천 커밋에 있던 추적 파일 가운데
- * 바뀌거나 지워진 것이 없어야 한다(`.planning` 과 이 폴더 밖 인수 테스트 추가분은 앱 렌더에 들지 않는다).
+ * 바뀌거나 지워진 것이 없어야 한다. 렌더 결과를 정하는 앱 코드·패키지·의존성 파일만 본다.
+ * 인수 테스트와 `.planning` 은 추출 대상 렌더에 들지 않아 원천 커밋 뒤에 바뀌어도 된다.
  */
 function assertAtSourceCommit(): void {
   const head = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
   if (head === GOLDEN_SOURCE_COMMIT) return;
   const changed = execFileSync(
     "git",
-    ["diff", "--name-only", "--diff-filter=MD", GOLDEN_SOURCE_COMMIT, "--", ".", ":!.planning"],
+    [
+      "diff",
+      "--name-only",
+      "--diff-filter=MD",
+      GOLDEN_SOURCE_COMMIT,
+      "--",
+      "apps/web",
+      "packages",
+      "package.json",
+      "pnpm-lock.yaml",
+      "pnpm-workspace.yaml",
+      "tsconfig.json",
+      "vitest.config.ts",
+    ],
     { encoding: "utf8" },
   ).trim();
   expectEqual(changed, "", "원천 커밋 뒤 바뀌거나 지워진 추적 파일 목록");
