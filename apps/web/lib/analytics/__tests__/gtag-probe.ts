@@ -5,6 +5,8 @@
  * 기본값은 이 파일이 정했다: `consent` 생략은 쿠키 없음, `measurementId` 생략은 "G-TEST0000"(null 이면 환경 값을 지움),
  * `callbackDelayMs` 생략은 0(null 이면 `event_callback` 을 부르지 않아 GA4 차단을 흉내), `blockCookieWrites` 생략은 거짓.
  * `blockCookieWrites` 가 참이면 `document.cookie` 쓰기를 버려 저장 실패를 흉내 낸다.
+ * 버리는 것은 앱 코드가 `document.cookie` 로 하는 쓰기뿐이다. 이 대역의 `grantConsent`·`denyConsent`·`restore` 는
+ * 원래 접근자로 직접 쓰므로 막는 동안에도 쿠키가 바뀐다. 저장 실패를 보는 시험은 이 셋으로 동의를 올리지 않는다.
  */
 
 import { ANALYTICS_CONSENT_COOKIE, ANALYTICS_CONSENT_EVENT, type AnalyticsConsent } from "@/lib/analytics/consent";
