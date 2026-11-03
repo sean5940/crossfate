@@ -136,7 +136,7 @@ const EN_MONTHS = [
 
 /**
  * `YYYY-MM-DD` 를 로케일 틀에 채운다. 틀의 자리는 `<YYYY>`·`<M>`·`<D>`·`<Month>` 다.
- * 꼴이 맞지 않는 값은 빈 문자열을 낸다. 잘못된 시행일이 그럴듯한 날짜로 보이지 않게 하려는 것이다.
+ * 꼴이 맞지 않거나 달력에 없는 날은 빈 문자열을 낸다. 잘못된 시행일이 그럴듯한 날짜로 보이지 않게 하려는 것이다.
  */
 export function formatEffectiveDate(isoDate: string, locale: AppLocale, template: string): string {
   void locale;
@@ -144,13 +144,17 @@ export function formatEffectiveDate(isoDate: string, locale: AppLocale, template
   if (!match) return "";
   const [, year, month, day] = match;
   const monthNumber = Number(month);
+  const dayNumber = Number(day);
   const monthName = EN_MONTHS[monthNumber - 1];
-  if (year === undefined || day === undefined || monthName === undefined) return "";
+  if (year === undefined || monthName === undefined) return "";
+  // 2026-02-31 처럼 달력에 없는 날은 다음 달로 넘어가므로 되짚어 거른다.
+  const parsed = new Date(Date.UTC(Number(year), monthNumber - 1, dayNumber));
+  if (parsed.getUTCMonth() !== monthNumber - 1 || parsed.getUTCDate() !== dayNumber) return "";
   return template
     .replaceAll("<YYYY>", year)
     .replaceAll("<Month>", monthName)
     .replaceAll("<M>", String(monthNumber))
-    .replaceAll("<D>", String(Number(day)));
+    .replaceAll("<D>", String(dayNumber));
 }
 
 export function formatRetention(locale: AppLocale, months: number = GA4_DATA_RETENTION_MONTHS): string {
