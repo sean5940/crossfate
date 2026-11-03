@@ -118,7 +118,7 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 비어 있다는 것 자�
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
 | 1 | V1(TC-008·009 원천 부분)·V2(TC-010~012 원천 부분) 코드 반영. 인수 테스트 reading-count.test.ts 는 머리 단언(`assertCopyEqualsAdrConstants(["home"])`)이 batch 2 의 문구 상수를 기다려 아직 red 라 gate: 미실행 — batch 2·3 뒤 통과. 래퍼 green(5개 검사). 원천 로직은 임시 시험(합 1235·99/100 경계·던짐 뒤 쉼 호출 1회·늦은 값 캐시·TTL 뒤 재조회)으로 확인 후 삭제 | skip: 워크트리에서 graphify MCP 차단. 수정 export 는 이 에픽이 만든 스텁뿐이고 시그니처 변경 없음 | 안 돌림: 새 시험 파일이 batch 밖이라 임시 시험만 사용 | 테스트: 새 `*.test.ts` 없음(계획 3절 batch 1 사유, 기존 인수 테스트가 같은 경계를 고정)<br>테스트 이름: 해당 없음<br>케이스 판단: 하한 100 경계·캐시 다음 쉼 다음 조회 순서·빈값 null 은 인수 테스트 TC-009~011 이 맡음<br>주석 문체: 직역·의인화·자리 0건 |
-| 2 | | | | |
+| 2 | V1(TC-001·002 머리)·V2(TC-010~012 머리) 문구 대조는 통과. `assertCopyEqualsAdrConstants(["home"])` 가 더는 실패하지 않고 지금 실패는 화면 요소(01.card_list·01.reading_count·카드 Key) 부재로 옮겨 감. 그 요소는 batch 3 몫이라 gate: 미실행 — batch 3 뒤. 래퍼 green(5개 검사, sha=3eba8293). 인수 테스트 epic-20261102: 다른 task 몫(처리방침·결제·시작 표시) 문구 red 와 batch 3 화면 red 가 남음 | skip: 수정 export 는 이 에픽의 스텁뿐이고 시그니처 변경 없음. `formatReadingCountNumber` 신규 export 하나 추가 | 안 돌림: 새 시험 파일이 batch 밖 | 테스트: 새 `*.test.ts` 없음(계획 3절 batch 1 사유, 문구 일치는 인수 테스트 assertCopyEqualsAdrConstants 가 고정)<br>테스트 이름: 해당 없음<br>케이스 판단: en 그룹 카드 throw·문구 글자 일치는 TC-001·002 와 문구 헬퍼가 맡음<br>주석 문체: 직역·의인화·자리 0건 |
 | 3 | | | | |
 
 ## N. Notes
