@@ -31,7 +31,7 @@ export const buttonPrimary = `${buttonPrimaryBase} justify-center text-lg font-s
  * 좌우 여백과 글자 크기는 쓰는 쪽이 정한다.
  */
 export const field =
-  "h-12 w-full rounded-xl border border-[var(--color-line)] bg-[var(--color-ink-soft)] outline-none focus:border-[var(--color-gold)]/60 aria-[invalid=true]:border-[var(--color-split)]/60 disabled:opacity-40";
+  "h-12 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] outline-none focus:border-[var(--color-gold)]/60 aria-[invalid=true]:border-[var(--color-split)]/60 disabled:opacity-40";
 
 /** 여럿 중 하나를 고르는 칸(성별, 양력·음력). 고른 칸만 금빛이다. */
 export function choice(selected: boolean): string {
@@ -39,5 +39,5 @@ export function choice(selected: boolean): string {
     "flex h-11 flex-1 cursor-pointer items-center justify-center rounded-xl border text-[14px] font-semibold transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--color-gold-soft)]";
   return selected
     ? `${base} border-[var(--color-gold)] bg-[var(--color-gold)]/12 text-[var(--color-gold)]`
-    : `${base} border-[var(--color-line)] bg-[var(--color-ink-soft)] text-[var(--color-muted)]`;
+    : `${base} border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-muted)]`;
 }
