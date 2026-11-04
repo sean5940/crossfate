@@ -11,7 +11,9 @@ import { useState, type JSX } from "react";
 import type { ResultGroupLink } from "@/server/groups/result-group-area";
 
 import { useGroupAction } from "./group-action-state";
-import { GROUP_AREA_MESSAGES_KO } from "./group-messages";
+import { GROUP_AREA_MESSAGES_KO, LINK_ACTION_MESSAGES_KO } from "./group-messages";
+import { LINK_BOX_CLASS, LINK_LINE_CLASS } from "./link-box";
+import { LinkActions } from "./LinkActions";
 import type { GroupAreaMessages } from "./group-messages";
 import { fcKeyAttr } from "./ux-key";
 
@@ -107,17 +109,25 @@ export function GroupArea(props: GroupAreaProps): JSX.Element {
           <p role="status" className="mt-4 text-[15px] leading-relaxed font-semibold break-keep" {...fcKeyAttr("05", "created_notice")}>
             {messages.created}
           </p>
-          <p className="mt-3 text-[13px] text-[var(--color-muted)]" {...fcKeyAttr("05", "group_link_label")}>
+          {/* 동료에게 보낼 초대 링크가 이 자리의 주인공이라 먼저 둔다. 그룹 주소는 내가 열어 볼 곳이라 이동 버튼으로 둔다. */}
+          <div className={LINK_BOX_CLASS}>
+            <p className="text-[13px] text-[var(--color-muted)]" {...fcKeyAttr("05", "invite_link_label")}>
+              {messages.inviteLinkLabel}
+            </p>
+            <a href={created.invitePath} className={LINK_LINE_CLASS} {...fcKeyAttr("05", "invite_link")}>
+              {window.location.origin + created.invitePath}
+            </a>
+            <LinkActions path={created.invitePath} shareText={LINK_ACTION_MESSAGES_KO.inviteShareText} />
+          </div>
+          <p className="mt-5 text-[13px] text-[var(--color-muted)]" {...fcKeyAttr("05", "group_link_label")}>
             {messages.groupLinkLabel}
           </p>
-          <a href={created.groupPath} className={LINK_CLASS} {...fcKeyAttr("05", "group_link")}>
-            {window.location.origin + created.groupPath}
-          </a>
-          <p className="mt-3 text-[13px] text-[var(--color-muted)]" {...fcKeyAttr("05", "invite_link_label")}>
-            {messages.inviteLinkLabel}
-          </p>
-          <a href={created.invitePath} className={LINK_CLASS} {...fcKeyAttr("05", "invite_link")}>
-            {window.location.origin + created.invitePath}
+          <a
+            href={created.groupPath}
+            className="mt-2 flex h-12 w-full touch-manipulation items-center justify-center rounded-full border border-[var(--color-line)] text-[15px] font-semibold text-[var(--color-text)]"
+            {...fcKeyAttr("05", "group_link")}
+          >
+            {LINK_ACTION_MESSAGES_KO.groupOpen}
           </a>
         </>
       )}
