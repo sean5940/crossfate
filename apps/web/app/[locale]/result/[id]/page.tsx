@@ -367,6 +367,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
             product: "luck-deep",
             subjectId: id,
             paywallRendered: paywallShown,
+            genderPickRendered: genderPickShown,
           })}
         />
       )}

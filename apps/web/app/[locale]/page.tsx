@@ -15,6 +15,7 @@ import { pageContext } from "@/i18n/server";
 import { termsNotice } from "@/lib/legal";
 import { systemGuides } from "@/lib/systemGuide";
 import { guideIndexLinkLang } from "@/server/guides/guide-routing";
+import { isPhaseReleased } from "@/server/fortune-calendar/release";
 import { getHomeReadingCount } from "@/server/home/reading-count";
 import { getGuideArticles } from "@/server/guides/guide-source";
 import { alternatesMetadata } from "@/server/seo/alternates";
@@ -94,6 +95,7 @@ export default async function Home({ params }: Params) {
         locale={appLocale}
         messages={getHomeMessages(appLocale)}
         readingCount={readingCount}
+        groupOpen={isPhaseReleased("group")}
       />
 
       {guideLinkLang && <GuideIndexLink lang={guideLinkLang} />}
