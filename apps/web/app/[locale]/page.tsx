@@ -87,7 +87,7 @@ export default async function Home({ params }: Params) {
         <JsonLdScript key={json} json={json} />
       ))}
 
-      <p className="font-display text-xs tracking-[0.35em] text-[var(--color-gold)]/70">
+      <p className="font-display text-xs tracking-[0.08em] text-[var(--color-gold)]/70">
         CROSSFATE
       </p>
 

@@ -420,7 +420,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
   return (
     <main className="mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20">
       <header className="mb-7 flex items-baseline justify-between gap-4">
-        <span className="font-display text-xs tracking-[0.35em] text-[var(--color-gold)]/70">CROSSFATE</span>
+        <span className="font-display text-xs tracking-[0.08em] text-[var(--color-gold)]/70">CROSSFATE</span>
         <h1 className="font-display text-2xl font-bold text-[var(--color-muted)]">{t.title}</h1>
       </header>
 
