@@ -31,7 +31,7 @@ export const buttonPrimary = `${buttonPrimaryBase} justify-center text-lg font-s
  * 좌우 여백과 글자 크기는 쓰는 쪽이 정한다.
  */
 export const field =
-  "h-12 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] outline-none focus:border-[var(--color-gold)]/60 aria-[invalid=true]:border-[var(--color-split)]/60 disabled:opacity-40";
+  "h-12 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] outline-none focus:border-[var(--color-gold)] aria-[invalid=true]:border-[var(--color-split)] disabled:opacity-40";
 
 /** 여럿 중 하나를 고르는 칸(성별, 양력·음력). 고른 칸만 금빛이다. */
 export function choice(selected: boolean): string {
