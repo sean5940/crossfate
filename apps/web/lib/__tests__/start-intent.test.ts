@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { getStartIntentMessages } from "../../components/start-intent/messages";
-import { asAppLocale, stripStartIntent, withStartIntent } from "../start-intent";
+import { asAppLocale, birthMatchLinkHref, stripStartIntent, withStartIntent } from "../start-intent";
 
 describe("시작 표시를 주소에 붙이기", () => {
   it("해시가 있는 주소에 붙이면 start 가 해시 앞에 들어간다", () => {
@@ -36,6 +36,25 @@ describe("시작 표시를 주소에서 지우기", () => {
     expect(stripStartIntent("https://crossfate.app/result/r1?start=group&utm_source=x")).toBe(
       "https://crossfate.app/result/r1?utm_source=x",
     );
+  });
+});
+
+describe("생년월일 입력 화면의 궁합 보러 가기 링크", () => {
+  it("시작 표시 없이 들어오면 같은 입력 화면에 궁합 시작 표시를 붙인 주소로 간다", () => {
+    expect(birthMatchLinkHref("/ko/birth", "ko", null)).toBe("/ko/birth?start=match");
+    expect(birthMatchLinkHref("/en/birth", "en", null)).toBe("/en/birth?start=match");
+  });
+
+  it("그룹으로 시작한 사람도 궁합 시작 주소로 옮겨 간다", () => {
+    expect(birthMatchLinkHref("/ko/birth", "ko", "group")).toBe("/ko/birth?start=match");
+  });
+
+  it("이미 궁합으로 시작했으면 같은 화면으로 돌아오기만 해서 링크를 그리지 않는다", () => {
+    expect(birthMatchLinkHref("/ko/birth", "ko", "match")).toBeNull();
+  });
+
+  it("시작 표시를 받지 않는 로캘이면 링크를 그리지 않는다", () => {
+    expect(birthMatchLinkHref("/ja/birth", null, null)).toBeNull();
   });
 });
 
