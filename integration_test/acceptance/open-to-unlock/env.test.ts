@@ -17,6 +17,7 @@ import { sqliteD1 } from "@/lib/__tests__/sqliteD1";
 import { FIXTURE_SUBJECTS, MISSING_SUBJECT_ID, fixtureReport } from "./support/fixtures";
 import { fixtureMatchPaidItems } from "./support/match-paid-items";
 import { SESSION_O, requestOf, resetSession, sessionP, useSession } from "./support/sessions";
+import { createRecordingD1 } from "./support/sqlite";
 import { setTimeZone, withTimeZone } from "./support/timezone";
 
 // 루트 node_modules 에는 server-only 가 없고 apps/web 에만 있다.
@@ -233,16 +234,19 @@ describe("env: SQLite 방언", () => {
     expect(again).toBeNull();
   });
 
-  // ADR-0001 의 SQL 은 ?1 ?2 꼴이지만 node:sqlite 는 이 꼴에 위치 인자를 묶지 못한다.
-  // 감싸지 않은 sqliteD1() 은 그대로 던지므로, ?1 꼴을 쓰는 시험은 지원 모듈의 감싼 D1 을 거쳐야 한다.
-  it("env: sqliteD1() 에 ?1 ?2 자리표시로 위치 인자를 묶으면 column index out of range 로 던진다", async () => {
-    const db = sqliteD1();
-    await insertPurchase(db);
+  // ADR-0001 의 SQL 은 ?1 ?2 꼴이다. 감싸지 않은 sqliteD1() 이 이 꼴에 위치 인자를 묶는지는 Node 판마다 다르다.
+  // 22.19 는 column index out of range 로 던지고 22.23 은 묶는다. CI 는 .nvmrc 의 22 로 22 계열 최신 판을 받는다.
+  // 그래서 판에 기대지 않고 ?1 꼴을 쓰는 시험은 지원 모듈의 감싼 D1(createRecordingD1().db)을 거친다.
+  it("env: 감싼 D1 은 ?1 ?2 자리표시의 update returning 에서 처음에는 바뀐 값을 돌려주고 다시 부르면 null 이다", async () => {
+    const { raw, db } = createRecordingD1();
+    await insertPurchase(raw);
     const sql = "update purchases set refunded_at = ?1 where id = ?2 and refunded_at is null returning refunded_at";
 
-    const update = db.prepare(sql).bind("2026-11-03T10:00:00+09:00", "purchase-1").first<{ refunded_at: string }>();
+    const first = await db.prepare(sql).bind("2026-11-03T10:00:00+09:00", "purchase-1").first<{ refunded_at: string }>();
+    const again = await db.prepare(sql).bind("2026-11-04T10:00:00+09:00", "purchase-1").first<{ refunded_at: string }>();
 
-    await expect(update).rejects.toThrow("column index out of range");
+    expect(first).toEqual({ refunded_at: "2026-11-03T10:00:00+09:00" });
+    expect(again).toBeNull();
   });
 
   it("env: julianday 로 비교하면 +09:00 오프셋의 09:30 이 Z 표기 01:00 보다 앞선 시각이다", async () => {
