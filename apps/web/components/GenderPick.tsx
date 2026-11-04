@@ -9,6 +9,7 @@ import { useI18n } from "@/i18n/client";
 import { fmt } from "@/i18n/format";
 import type { UiMessages } from "@/i18n/messages";
 
+import { GENDER_PICK_ANCHOR } from "./gender-pick-anchor";
 import { LoadingScreen } from "./LoadingScreen";
 import { PRODUCT_SECTION_CLASS } from "./premium/productSection";
 import { StickyBuyBar } from "./StickyBuyBar";
@@ -35,7 +36,7 @@ export function GenderPick({ readingId, product, t }: Props) {
 
   return (
     <>
-      <section ref={sectionRef} tabIndex={-1} data-gender-pick className={PRODUCT_SECTION_CLASS}>
+      <section ref={sectionRef} id={GENDER_PICK_ANCHOR} tabIndex={-1} data-gender-pick className={PRODUCT_SECTION_CLASS}>
         <div className="p-6">
           <p className="font-display text-xs font-bold tracking-[0.3em] text-[var(--color-gold)]">
             {product.eyebrow}

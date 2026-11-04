@@ -121,17 +121,41 @@ describe("결제 불가 안내", () => {
 });
 
 describe("구매 버튼 주소", () => {
-  it("영어는 결제 폼 유무와 상관없이 폼 위치로 가고 404 인 /checkout 으로 보내지 않는다", () => {
-    for (const product of ["luck-deep", "match-deep"] as const) {
-      for (const paywallRendered of [true, false]) {
-        expect(offerCheckoutHref({ locale: "en", product, subjectId: "s1", paywallRendered })).toBe("#paywall");
+  it("결제 폼이 있으면 언어와 상품에 상관없이 폼 위치로 간다", () => {
+    for (const locale of ["ko", "en"] as const) {
+      for (const product of ["luck-deep", "match-deep"] as const) {
+        for (const genderPickRendered of [true, false]) {
+          const href = offerCheckoutHref({ locale, product, subjectId: "s1", paywallRendered: true, genderPickRendered });
+          expect(href).toBe("#paywall");
+        }
       }
     }
   });
 
-  it("한국어는 결제 폼이 없어도 올해·이번 주 상세 결제 화면으로 보내지 않는다", () => {
-    for (const product of ["luck-deep", "match-deep"] as const) {
-      expect(offerCheckoutHref({ locale: "ko", product, subjectId: "s1", paywallRendered: false })).toBe("#paywall");
+  it("결제 폼 없이 성별 고르기가 있으면 성별 고르기 자리로 간다", () => {
+    for (const locale of ["ko", "en"] as const) {
+      const href = offerCheckoutHref({
+        locale,
+        product: "luck-deep",
+        subjectId: "s1",
+        paywallRendered: false,
+        genderPickRendered: true,
+      });
+      expect(href).toBe("#gender-pick");
     }
+  });
+
+  it("폼도 성별 고르기도 없으면 빈 앵커 대신 생년월일 입력 화면으로 가고 /checkout 으로 보내지 않는다", () => {
+    for (const locale of ["ko", "en"] as const) {
+      const luck = offerCheckoutHref({ locale, product: "luck-deep", subjectId: "s1", paywallRendered: false });
+      const match = offerCheckoutHref({ locale, product: "match-deep", subjectId: "s1", paywallRendered: false });
+      expect(luck).toMatch(/^(\/(ko|en))?\/birth$/);
+      expect(match).toMatch(/^(\/(ko|en))?\/birth\?start=match$/);
+      expect(luck.startsWith("#")).toBe(false);
+      expect(`${luck}${match}`).not.toContain("/checkout");
+    }
+    expect(offerCheckoutHref({ locale: "en", product: "luck-deep", subjectId: "s1", paywallRendered: false })).toBe(
+      "/en/birth",
+    );
   });
 });
