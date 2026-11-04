@@ -11,7 +11,7 @@ import { isGlobalLaunchEnabled, localePath } from "@/i18n/config";
 import { rich } from "@/i18n/rich";
 import { pageContext } from "@/i18n/server";
 import { visitorCountry } from "@/lib/geo/visitor";
-import { asAppLocale, parseStartIntent, START_INTENT_PARAM } from "@/lib/start-intent";
+import { asAppLocale, parseStartIntent, START_INTENT_PARAM, birthMatchLinkHref } from "@/lib/start-intent";
 
 type Params = { params: Promise<{ locale: string }> };
 type PageProps = Params & {
@@ -32,6 +32,7 @@ export default async function BirthPage({ params, searchParams }: PageProps) {
   const query = await searchParams;
   const app = asAppLocale(locale);
   const intent = app === null ? null : parseStartIntent(query?.[START_INTENT_PARAM], app);
+  const matchLink = birthMatchLinkHref(localePath(locale, "/birth"), app, intent);
 
   return (
     <main className="mx-auto w-full max-w-md px-6 pt-14 sm:max-w-xl sm:px-8 sm:pt-20">
@@ -89,11 +90,13 @@ export default async function BirthPage({ params, searchParams }: PageProps) {
         />
       </div>
 
-      {/* 결과 없이 갈 수 있는 궁합 시작 화면이 아직 없어 이 입력 화면으로 되돌아온다(PO 확인 대기).
-          스위치를 끈 화면은 이 에픽 전과 같아야 해서 켰을 때만 그린다. */}
-      {isGlobalLaunchEnabled() && (
+      {/* 궁합은 내 결과를 먼저 만든 뒤 초대로 이어진다. 그래서 같은 입력 화면을 궁합 시작 표시(start=match)를
+          붙여 다시 연다. 표시 없이 같은 주소로 보내면 누른 사람에게는 아무 일도 안 일어난 것처럼 보인다.
+          이미 궁합으로 시작했거나 시작 표시를 받지 않는 로캘이면 갈 곳이 없어 그리지 않는다.
+          스위치를 끈 화면은 global-launch 에픽 전과 같아야 해서 켰을 때만 그린다. */}
+      {isGlobalLaunchEnabled() && matchLink !== null && (
         <Link
-          href={localePath(locale, "/birth")}
+          href={matchLink}
           data-ux-key={uxKeyGL("01", "match_link")}
           className="mt-6 block text-center text-[14px] text-[var(--color-gold)] underline underline-offset-4"
         >

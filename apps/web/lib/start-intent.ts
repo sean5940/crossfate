@@ -28,6 +28,20 @@ export function withStartIntent(path: string, intent: StartIntent | null): strin
   return `${base}${base.includes("?") ? "&" : "?"}${START_INTENT_PARAM}=${intent}${hash}`;
 }
 
+/**
+ * 생년월일 입력 화면 아래 「궁합 보러 가기」 링크 주소. 같은 입력 화면에 궁합 시작 표시를 붙인다.
+ * 이미 궁합으로 시작했거나 시작 표시를 받지 않는 로캘이면 null 이라 링크를 그리지 않는다.
+ * 표시 없이 같은 주소로 보내면 누른 사람에게는 아무 일도 안 일어난 것처럼 보인다(2026-11-04 운영에서 확인).
+ */
+export function birthMatchLinkHref(
+  birthPath: string,
+  locale: AppLocale | null,
+  intent: StartIntent | null,
+): string | null {
+  if (locale === null || intent === "match") return null;
+  return withStartIntent(birthPath, "match");
+}
+
 export function stripStartIntent(url: string): string {
   const hashAt = url.indexOf("#");
   const beforeHash = hashAt === -1 ? url : url.slice(0, hashAt);
