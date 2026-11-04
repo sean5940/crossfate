@@ -20,7 +20,7 @@
 - ai-config가 있는 환경: clone 후 `ai-config init-project` 실행 → hook·설정 재생성 + qmd 인덱스 등록.
 - ai-config가 없는 환경(CI 등): 위 설정 없이도 빌드/실행은 정상, hook 자동화만 비활성.
 - 의존성: `corepack pnpm install`. 시스템 pnpm 이 6.x 이하면 workspace 가 붙지 않으므로 `corepack prepare pnpm@10.15.0 --activate` 뒤 `corepack pnpm` 으로 부른다.
-- Node 버전: 22 계열. 루트 `.nvmrc`(`22`)와 `package.json` 의 `engines.node`(`>=22 <23`)가 고정한다. `nvm use` 가 `.nvmrc` 를 읽는다. `engine-strict` 를 켜지 않아 범위 밖 Node 로 설치하면 pnpm 이 경고만 내고 설치는 이어 간다. `@types/node` 는 아직 20.x 다.
+- Node 버전: 22.23.4. 루트 `.nvmrc`(`22.23.4`)가 로컬 `nvm use` 와 CI `setup-node` 의 판을 하나로 고정하고 `package.json` 의 `engines.node`(`>=22 <23`)가 허용 범위를 정한다. `.nvmrc` 가 `22` 이던 때는 CI 만 22 계열 최신 판을 받아 로컬과 판이 갈렸다(2026-11-04 `node:sqlite` 의 `?1` 묶기 차이로 인수 테스트가 CI 에서만 실패). Node 를 올릴 때는 `.nvmrc` 를 고치고 로컬에서 그 판으로 테스트를 돌린다. `engine-strict` 를 켜지 않아 범위 밖 Node 로 설치하면 pnpm 이 경고만 내고 설치는 이어 간다. `@types/node` 는 아직 20.x 다.
 - `.mcp.json` 은 접근 토큰이 들어가므로 올리지 않는다(`.gitignore` 에 이미 있음).
 
 ## 핵심 결정 (ADR)
