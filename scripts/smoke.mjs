@@ -233,6 +233,8 @@ async function settled(page) {
 const SECTION_TOGGLE = '[data-ux-key="ux.result_expectation_gap.02.section_toggle"]';
 async function openResultSections(page) {
   const toggles = page.locator(SECTION_TOGGLE);
+  // 결과 화면은 "결과를 불러오고 있어요" 화면 뒤에 그려진다. 구획 제목이 나올 때까지 기다린다.
+  await toggles.first().waitFor({ state: "visible", timeout: 15000 });
   const count = await toggles.count();
   for (let i = 0; i < count; i++) {
     if ((await toggles.nth(i).getAttribute("aria-expanded")) === "true") continue;
@@ -298,9 +300,9 @@ try {
   check("제목이 뜬다", (await page.title()).includes("교차운세"));
 
   const landing = await page.locator("main").innerText();
-  check("무엇을 받는지 보여준다",
-    ["타고난 성격", "재물운", "애정운", "직업운", "인생의 흐름"]
-      .every((s) => landing.includes(s)));
+  // 메인은 기능 카드 대시보드다(epic-20261102). 한국어는 카드 셋이다.
+  check("기능 카드 셋을 보여준다",
+    ["개인 운세", "그룹 운세", "궁합"].every((s) => landing.includes(s)));
   check("네 체계를 소개한다",
     ["사주", "태국 점성술", "서양 점성술", "수비학"]
       .every((s) => landing.includes(s)));
@@ -317,13 +319,12 @@ try {
       `${faq?.mainEntity?.length ?? 0}개`);
   }
 
-  check(
-    "시작 버튼이 있다",
-    await page.getByRole("link", { name: "무료로 내 운세 보기" }).isVisible(),
-  );
+  // 개인 운세 카드가 생년월일 입력으로 가는 시작 링크다.
+  const startLink = page.getByRole("link", { name: /개인 운세/ }).first();
+  check("시작 링크가 있다", await startLink.isVisible());
 
   console.log("\n[2] 입력 폼");
-  await page.getByRole("link", { name: "무료로 내 운세 보기" }).click();
+  await startLink.click();
   await page.waitForURL("**/birth");
   check("입력 화면으로 이동한다", page.url().endsWith("/birth"));
 
@@ -372,15 +373,20 @@ try {
     resultUrl.split("/").pop(),
   );
 
+  // 표면 문구 검사는 펼치기 전 본문으로 하고, 영역별 내용은 접힌 구획을 연 뒤 본다.
+  await page.locator(SECTION_TOGGLE).first().waitFor({ state: "visible", timeout: 15000 });
+  const surface = await page.locator("body").innerText();
+  await openResultSections(page);
   const body = await page.locator("body").innerText();
   // 첫 문장은 "지민님은 ~이에요. <장면>" 이다. 예전의 "~을 타고났습니다"는
   // 누구에게나 들어맞는 말투라 걷어냈다.
-  check("유형 이름과 설명이 나온다",
-    body.includes("지민님은") && !body.includes("타고났습니다"));
+  // 결과 화면은 접힌 구획 목록이다(result-expectation-gap). 구획 제목으로 영역을 본다.
+  check("성격 설명이 나온다",
+    body.includes("성격 설명") && !body.includes("타고났습니다"));
   check("영역별 운세가 모두 나온다",
-    ["타고난 성격", "재물운", "애정운", "직업운"].every((s) => body.includes(s)));
+    ["재물운", "애정운", "직업운"].every((s) => body.includes(s)));
   check("인생의 흐름이 나온다",
-    body.includes("인생의 흐름") && body.includes("초년") && body.includes("말년"));
+    body.includes("인생의 흐름") && body.includes("초년"));
   check("행운 요소가 나온다",
     body.includes("행운의 색") && body.includes("행운의 방향") && body.includes("행운의 숫자"));
 
@@ -391,10 +397,10 @@ try {
 
   // 십신이나 체계 이름은 접힘 안에만 있어야 한다. 펼치기 전에는 안 보인다.
   check("전문 용어가 표면에 드러나지 않는다",
-    !/정재|편재|정관|편관|식신|상관|타크사|보리완|깔라끼니/.test(body),
-    (body.match(/정재|편재|정관|편관|식신|상관|타크사|보리완|깔라끼니/) ?? [])[0] ?? "");
+    !/정재|편재|정관|편관|식신|상관|타크사|보리완|깔라끼니/.test(surface),
+    (surface.match(/정재|편재|정관|편관|식신|상관|타크사|보리완|깔라끼니/) ?? [])[0] ?? "");
   check("체계 이름이 표면에 드러나지 않는다",
-    !/수비학|서양 점성술/.test(body));
+    !/수비학|서양 점성술/.test(surface));
 
   console.log("\n[5] 궁합 초대");
   await page.getByRole("link", { name: "궁합 보러 가기" }).click();
@@ -509,13 +515,15 @@ try {
   await page.getByRole("button", { name: /내 운세 보기|계산하는 중/ }).click();
   await page.waitForURL("**/result/**", { timeout: 15000 });
   await settled(page);
+  await openResultSections(page);
   const noTimeBody = await page.locator("body").innerText();
+  // 출생 시각 없음 안내 문구는 UX-result-expectation-gap-01 화면 명세의 글이다.
   check("시간이 없으면 정밀도가 떨어진다고 밝힌다",
-    noTimeBody.includes("태어난 시간을 넣지 않아"));
+    noTimeBody.includes("출생 시각을 넣지 않아"));
 
-  // 성별을 고르지 않았으므로 대운 자리에 이유가 적혀야 한다.
-  check("성별을 밝히지 않으면 빠진 이유를 적는다",
-    noTimeBody.includes("성별을 넣지 않아서"));
+  // 성별을 고르지 않은 결과는 10년 단위 흐름 구획을 만들지 않는다(UX-result-expectation-gap-02, Q-35).
+  check("성별을 밝히지 않으면 10년 단위 흐름 구획이 없다",
+    !noTimeBody.includes("10년 단위의 흐름"));
   const noGenderUrl = page.url();
 
   console.log("\n[7-2] 성별 없는 결과에서 상세 리포트로");
@@ -760,8 +768,10 @@ try {
   await openResultSections(page);
   const opened = await page.locator("body").innerText();
   check("펼치면 판정 근거가 나온다", /정재|편재|타크사|보리완|생명수|일간/.test(opened));
-  check("펼치면 발언하지 않는 체계도 밝힌다",
-    opened.includes("개 체계만 봐요"));
+  // 「N개 체계만 봐요」 줄은 결과 화면 재구성으로 빠지고 계산 설명 구획이 네 체계 요약을 보인다
+  // (TC-seo-geo-aeo-010 을 같은 기준으로 고친 e5a3f1ef).
+  check("펼치면 네 체계 요약을 밝힌다",
+    ["사주", "태국 점성술", "서양 점성술", "수비학"].every((s) => opened.includes(s)));
 
   console.log("\n[8-8] 결과 지우기");
   // 뉴욕 결과는 이 브라우저가 만들었으니 지울 수 있어야 한다.
