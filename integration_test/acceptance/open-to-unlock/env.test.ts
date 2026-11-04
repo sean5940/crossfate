@@ -235,7 +235,7 @@ describe("env: SQLite 방언", () => {
   });
 
   // ADR-0001 의 SQL 은 ?1 ?2 꼴이다. 감싸지 않은 sqliteD1() 이 이 꼴에 위치 인자를 묶는지는 Node 판마다 다르다.
-  // 22.19 는 column index out of range 로 던지고 22.23 은 묶는다. CI 는 .nvmrc 의 22 로 22 계열 최신 판을 받는다.
+  // 22.19 는 column index out of range 로 던지고 22.23 은 묶는다. .nvmrc 가 판을 고정해도 로컬에서 다른 판을 쓸 수 있다.
   // 그래서 판에 기대지 않고 ?1 꼴을 쓰는 시험은 지원 모듈의 감싼 D1(createRecordingD1().db)을 거친다.
   it("env: 감싼 D1 은 ?1 ?2 자리표시의 update returning 에서 처음에는 바뀐 값을 돌려주고 다시 부르면 null 이다", async () => {
     const { raw, db } = createRecordingD1();
