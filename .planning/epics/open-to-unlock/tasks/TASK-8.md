@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-10-10
 last-reviewed: 2026-10-22
-status: todo
+status: done
 epic-key: open-to-unlock
 task-id: TASK-8
 deps: [TASK-0m, TASK-0b]
@@ -21,6 +21,7 @@ related:
   - .planning/epics/payment-launch/tasks/TASK-6.md
 supersedes: null
 superseded-by: null
+evidence: verify-open-to-unlock-TASK-8-edf9c3b3f5ef-r1
 ---
 
 # TASK-8: 배포 체크리스트 (2)·(5) 의 약관 파일 목록을 별도 파일 둘로 좁히고 jq 단계를 걷어 배포 전 확인 (3)·H 확인을 파일 이름·약관 파일 비교만으로 한다

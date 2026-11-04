@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-10-10
 last-reviewed: 2026-10-22
-status: todo
+status: done
 epic-key: open-to-unlock
 task-id: TASK-0a
 deps: []
@@ -17,6 +17,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-open-to-unlock-TASK-0a-87bd5f3f9da6-r1
 ---
 
 # TASK-0a: ADR-0003 6절에 새로 든 약관 판 상수와 고친 조항 문구 파일을 스텁으로 더하고 판 고르기·문구 파일·렌더 갈기 자리의 Source 대응을 적는다

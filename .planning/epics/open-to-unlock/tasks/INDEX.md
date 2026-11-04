@@ -46,8 +46,8 @@ python3 ~/.ai-config/scripts/task_index_sync.py verify open-to-unlock   # 어긋
 
 | Task | 제목 | 상태 | 의존성 | 검증 항목 수 |
 |---|---|---|---|---|
-| [TASK-0a](./TASK-0a.md) | ADR-0003 6절에 새로 든 약관 판 상수와 고친 조항 문구 파일을 스텁으로 더하고 판 고르기·문구 파일·렌더 갈기 자리의 Source 대응을 적는다 | todo | _N/A_ | 5 |
-| [TASK-0b](./TASK-0b.md) | 테스트 계획 2026-10-22(Q-34·35·36) 판대로 약관 TC 다섯에 약관 판 단언과 문구 파일 두 개·`KR.ko.json` 판정을 더해 스텁 대상으로 assertion 실패하는지 확인한다 | todo | TASK-0a, TASK-0c, TASK-0d | 5 |
+| [TASK-0a](./TASK-0a.md) | ADR-0003 6절에 새로 든 약관 판 상수와 고친 조항 문구 파일을 스텁으로 더하고 판 고르기·문구 파일·렌더 갈기 자리의 Source 대응을 적는다 | done | _N/A_ | 5 |
+| [TASK-0b](./TASK-0b.md) | 테스트 계획 2026-10-22(Q-34·35·36) 판대로 약관 TC 다섯에 약관 판 단언과 문구 파일 두 개·`KR.ko.json` 판정을 더해 스텁 대상으로 assertion 실패하는지 확인한다 | done | TASK-0a, TASK-0c, TASK-0d | 5 |
 | [TASK-0c](./TASK-0c.md) | CI 를 CIC-0001 필수 job 과 CIC-0002 인수 테스트 job 으로 나누고 로컬 게이트와 명령이 같은지 확인한다 | done | _N/A_ | 5 |
 | [TASK-0d](./TASK-0d.md) | 새 TC 가 함께 쓸 궁합 유료 항목 픽스처·두 세션·문구 패턴·시간대 도우미를 QA 경로의 지원 모듈에 더하고 환경을 확인한다 | done | TASK-0a | 4 |
 | [TASK-0m](./TASK-0m.md) | 이번 판 진입 웨이브(스텁·인수 테스트·테스트 환경)가 epic root 에 머지된 것을 확인하는 머지 게이트 | done | TASK-0a, TASK-0b, TASK-0c, TASK-0d | 2 |
@@ -57,8 +57,8 @@ python3 ~/.ai-config/scripts/task_index_sync.py verify open-to-unlock   # 어긋
 | [TASK-4](./TASK-4.md) | 궁합 페이지가 기존 궁합 유료 항목을 unchanged 갈래에서만 그리고 두 페이지가 고지·궁합 라벨을 넘기며 두 세션 보호 경로 렌더가 누출 0 을 보고한다 | done | TASK-0m, TASK-0b, TASK-2, TASK-3 | 6 |
 | [TASK-5](./TASK-5.md) | 환불 스크립트의 기간 판정을 결제 확인 KST 날짜 + 8일 00:00 KST 로 바꾸고 결과마다 첫 줄에 실행 시각을 적는다 | done | TASK-0m, TASK-0b, TASK-1 | 8 |
 | [TASK-6](./TASK-6.md) | 채우기 스크립트 출력 첫 줄에 실행 시각을 적어 체크리스트의 채우기 실행 시각으로 쓰게 한다 | done | TASK-0m, TASK-0b, TASK-1 | 5 |
-| [TASK-7](./TASK-7.md) | 한국 약관 판(KR.ko) 환불 정책·이용약관 지금 판 본문의 결제 기준 문장 넷을 렌더할 때 열어보기 기준으로 갈고(법 조항 괄호는 고친 문장 안) 새 절 문구를 별도 파일 둘에 두며 「이전 판」 접힘에 Key 를 달아 약관 파일만 따로 낼 수 있게 한다 | todo | TASK-0m, TASK-0a, TASK-0b | 7 |
-| [TASK-8](./TASK-8.md) | 배포 체크리스트 (2)·(5) 의 약관 파일 목록을 별도 파일 둘로 좁히고 jq 단계를 걷어 배포 전 확인 (3)·H 확인을 파일 이름·약관 파일 비교만으로 한다 | todo | TASK-0m, TASK-0b | 5 |
+| [TASK-7](./TASK-7.md) | 한국 약관 판(KR.ko) 환불 정책·이용약관 지금 판 본문의 결제 기준 문장 넷을 렌더할 때 열어보기 기준으로 갈고(법 조항 괄호는 고친 문장 안) 새 절 문구를 별도 파일 둘에 두며 「이전 판」 접힘에 Key 를 달아 약관 파일만 따로 낼 수 있게 한다 | done | TASK-0m, TASK-0a, TASK-0b | 7 |
+| [TASK-8](./TASK-8.md) | 배포 체크리스트 (2)·(5) 의 약관 파일 목록을 별도 파일 둘로 좁히고 jq 단계를 걷어 배포 전 확인 (3)·H 확인을 파일 이름·약관 파일 비교만으로 한다 | done | TASK-0m, TASK-0b | 5 |
 | [TASK-9](./TASK-9.md) | 결제 화면의 다섯 요소와 계약 내용 화면의 제공 방법 칸을 열어보기 흐름 문구로 바꾸고 동의 기록 경로는 그대로 둔다 | done | TASK-0m, TASK-0b, TASK-3 | 7 |
 
 ## 3. 실행 순서
