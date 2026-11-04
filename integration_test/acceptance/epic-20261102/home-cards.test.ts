@@ -47,6 +47,8 @@ const opened: StreamDocument[] = [];
 
 beforeEach(() => {
   stubEnglishEnv();
+  // 그룹 카드는 그룹 단계가 열렸을 때만 그린다. 운영처럼 연 상태에서 카드 셋을 본다.
+  vi.stubEnv("FORTUNE_CALENDAR_PHASES", "week,year,group");
   resetReadingCountCache();
   useReadingCountSource(fixedSource({ personal: 300, match: 0 }));
 });

@@ -11,6 +11,11 @@ export interface HomeDashboardProps {
   locale: AppLocale;
   messages: HomeMessages;
   readingCount: number | null;
+  /**
+   * 그룹 단계(`FORTUNE_CALENDAR_PHASES` 의 group)가 열렸는가. 닫혔으면 그룹 카드를 그리지 않는다.
+   * 결과 화면이 같은 표지로 그룹 자리를 숨기므로 카드만 남으면 눌러도 그룹을 시작할 곳이 없다.
+   */
+  groupOpen?: boolean;
 }
 
 const KEY = "ux.epic_20261102.01";
@@ -20,7 +25,8 @@ const CARD_LINK_CLASS =
 const CARD_NAME_CLASS = "font-display text-[17px] font-bold";
 const CARD_DESC_CLASS = "mt-1 text-[13px] leading-relaxed text-[var(--color-muted)]";
 
-export function HomeDashboard({ locale, messages, readingCount }: HomeDashboardProps) {
+export function HomeDashboard({ locale, messages, readingCount, groupOpen = true }: HomeDashboardProps) {
+  const cards = HOME_CARDS[locale].filter((card) => card !== "group" || groupOpen);
   const [countBefore = "", countAfter = ""] = messages.readingCountTemplate.split("{count}");
 
   return (
@@ -50,7 +56,7 @@ export function HomeDashboard({ locale, messages, readingCount }: HomeDashboardP
         data-ux-key={`${KEY}.card_list`}
         className="mt-8 border-t border-[var(--color-line)]"
       >
-        {HOME_CARDS[locale].map((card) => {
+        {cards.map((card) => {
           const copy = messages.cards[card];
           if (!copy) return null;
           return (
