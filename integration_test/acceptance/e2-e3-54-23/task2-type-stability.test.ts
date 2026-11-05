@@ -150,6 +150,13 @@ describe("TASK-2 유형 안정", () => {
       const label = `${input.date}${input.gender === undefined ? " 성별 없음" : ""}`;
       const indicators = axes.computeTimingIndicators(input);
 
+      // 성별을 넣은 입력(P1·P3·P5·P6)은 사주 지표가 있고 넣지 않은 입력(P2·P4)은 없다(ADR-0026 2.1 계약).
+      // 늘 saju: null 을 내는 스텁에서 이 TC 가 red 가 되게 하는 단언이다.
+      if (input.gender === undefined) {
+        expect(indicators.saju, `${label} 사주 지표`).toBeNull();
+      } else {
+        expect(indicators.saju, `${label} 사주 지표`).not.toBeNull();
+      }
       expect(Object.keys(indicators).sort(), `${label} 지표의 키`).toEqual(["lifeCycles", "peakCycle", "saju"]);
       if (indicators.saju !== null) {
         expect(Object.keys(indicators.saju).sort(), `${label} 사주 지표의 키`).toEqual([
