@@ -297,6 +297,15 @@ describe("TASK-7 이벤트 컴포넌트", () => {
     });
     doubles.push(double);
 
+    // 대역이 응답을 기록하지 않아서 대역이 끼운 fetch 를 감싸 응답 본문의 status 를 모은다. 되돌리기는 대역의 uninstall 이 맡는다.
+    const bridgeFetch = globalThis.fetch;
+    const responseStatuses: unknown[] = [];
+    globalThis.fetch = async (...args: Parameters<typeof fetch>) => {
+      const response = await bridgeFetch(...args);
+      responseStatuses.push(((await response.clone().json()) as { status?: unknown }).status);
+      return response;
+    };
+
     render(<ReactionList resultId={resultId} items={fixture.items} saved={{}} messages={REACTION_MESSAGES_KO} timingItem={fixture.timingItem} />);
 
     const timingKey = (name: "02.timing_yes" | "02.timing_no" | "02.timing_saved" | "02.timing_error" | "02.timing_progress") => keyed(epicKey(name));
@@ -338,7 +347,11 @@ describe("TASK-7 이벤트 컴포넌트", () => {
     // (4) 같은 답을 다시 눌러 지우기
     mark = events.length;
     const clearsBefore = double.bodies.length;
+    const statusesBefore = responseStatuses.length;
     await press(timingKey("02.timing_no"), "(4) 02.timing_no 다시");
+    if (JSON.stringify(responseStatuses.slice(statusesBefore)) !== JSON.stringify(["cleared"])) {
+      problems.push(`(4) 지우기 응답 status ${JSON.stringify(responseStatuses.slice(statusesBefore))} (기대 ["cleared"])`);
+    }
     if (sinceMark(mark).length !== 0) problems.push(`(4) 지우기 뒤 새 이벤트 수 ${sinceMark(mark).length}`);
     if (JSON.stringify(double.bodies.slice(clearsBefore).map((body) => (body as { op?: string }).op)) !== JSON.stringify(["clear"])) {
       problems.push(`(4) 지우기 요청이 가지 않았다 ${JSON.stringify(double.bodies.slice(clearsBefore))}`);

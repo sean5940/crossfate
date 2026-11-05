@@ -123,15 +123,16 @@ describe("TASK-5 결과 읽기의 유형", () => {
     const { db } = await openResultWorld();
     useReferenceNow();
     const seeded = await seedLegacyResults(db);
-    expect(
-      seeded.map((row) => row.input),
-      "넣은 행의 입력",
-    ).toEqual(dump.rows.map((row) => row.input));
+    // 넣은 순서는 덤프 순서와 같을 필요가 없다. 개수와 입력 집합이 같은지만 본다.
+    const inputKey = (input: unknown) => JSON.stringify(input);
+    expect(seeded, "넣은 행 수").toHaveLength(20);
+    expect(seeded.map((row) => inputKey(row.input)).sort(), "넣은 행의 입력").toEqual(dump.rows.map((row) => inputKey(row.input)).sort());
 
     const problems: string[] = [];
     let changedFromBefore = 0;
-    for (const [i, { resultId, input }] of seeded.entries()) {
-      const where = `${dump.rows[i]?.id ?? i} ${input.date}`;
+    for (const { resultId, input } of seeded) {
+      const dumpRow = dump.rows.find((row) => inputKey(row.input) === inputKey(input));
+      const where = `${dumpRow?.id ?? "?"} ${input.date}`;
       const typeKey = computeAxes(input).typeKey;
       const expectedName = typeName(typeKey, "ko");
       const expectedTiming = timingReadingOf(input, "ko").text;
@@ -141,7 +142,7 @@ describe("TASK-5 결과 읽기의 유형", () => {
       if (JSON.stringify(shown.probeKeys) !== JSON.stringify([typeKey])) problems.push(`${where}: 추적 프로브 유형 키 ${JSON.stringify(shown.probeKeys)} 기대 ${typeKey}`);
       if (shown.timingText !== expectedTiming) problems.push(`${where}: 시기 문장 ${JSON.stringify(shown.timingText)} 기대 ${JSON.stringify(expectedTiming)}`);
 
-      const before = dump.rows[i]?.before;
+      const before = dumpRow?.before;
       if (before !== undefined && (before.typeKey !== typeKey || before.typeName !== expectedName)) changedFromBefore += 1;
     }
 

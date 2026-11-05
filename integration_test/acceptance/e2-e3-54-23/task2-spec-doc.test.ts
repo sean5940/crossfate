@@ -119,10 +119,12 @@ describe("TASK-2 설계 스펙 문서", () => {
     // 시기 점수가 경계 바로 아래이거나 경계 이상인 지표는 각각 아래 구간과 위 구간으로 판정된다.
     const [cut0, cut1] = TIMING_BAND_CUTS.withGender;
     const expectedBand = (score: number): TimingBand => (score < cut0 ? "early" : score >= cut1 ? "late" : "mid");
+    // 경계와 1e-9 보다 가까운 점수는 부동소수점 오차로 어느 쪽인지 단정할 수 없어 양쪽 후보에서 모두 뺀다.
     const candidates = probes();
+    const NEAR_CUT = 1e-9;
     for (const cut of [cut0, cut1]) {
-      const below = candidates.filter((candidate) => candidate.score < cut - 1e-12).sort((a, b) => b.score - a.score)[0];
-      const atOrAbove = candidates.filter((candidate) => candidate.score >= cut - 1e-12).sort((a, b) => a.score - b.score)[0];
+      const below = candidates.filter((candidate) => candidate.score <= cut - NEAR_CUT).sort((a, b) => b.score - a.score)[0];
+      const atOrAbove = candidates.filter((candidate) => candidate.score >= cut + NEAR_CUT).sort((a, b) => a.score - b.score)[0];
       expect(below, `시기 점수가 경계 ${cut} 바로 아래인 지표`).toBeDefined();
       expect(atOrAbove, `시기 점수가 경계 ${cut} 이상인 지표`).toBeDefined();
       if (below === undefined || atOrAbove === undefined) continue;

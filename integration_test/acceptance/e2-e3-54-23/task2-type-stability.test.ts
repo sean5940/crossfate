@@ -13,7 +13,7 @@ import type { BirthInput } from "@crossfate/engines";
 
 import { textOfKey } from "../epic-20261102/support/tc-helpers";
 import { loadAxes, loadNarrate } from "./support/axes-access";
-import { P1, P2, P3, P4, P5, P6, toFormBirth } from "./support/fixtures";
+import { P1, P2, P3, P4, P5, P6, R0, T_2027_06_15, T_2040_01_01, toFormBirth } from "./support/fixtures";
 import { assertBoundaryReferenceTimes, once } from "./support/headers";
 import { TYPE_NAME_KEY } from "./support/keys";
 import { resetModuleHolders, useNow } from "./support/module-holders";
@@ -133,7 +133,8 @@ describe("TASK-2 유형 안정", () => {
 
   it("TC-e2-e3-54-23-002 E2·E3 판정 함수에 기준 시각 인자가 없고 세 기준 시각에서 판정이 같다", async () => {
     const axes = await loadAxes();
-    const { BOUNDARY_REFERENCE_TIMES, typeSnapshot } = await import("@/test-support/timing-sample");
+    const { typeSnapshot } = await import("@/test-support/timing-sample");
+    const referenceTimes = [R0(), T_2027_06_15(), T_2040_01_01()];
 
     // 아래 세 줄은 런타임에는 아무것도 하지 않는다. 타입 검사는 timing-signature.test-d.ts 가 맡는다.
     expectTypeOf(axes.judgeE2).parameters.toEqualTypeOf<[TimingIndicators]>();
@@ -161,7 +162,7 @@ describe("TASK-2 유형 안정", () => {
         ]);
       }
 
-      const [first, ...rest] = await Promise.all(BOUNDARY_REFERENCE_TIMES.map((at) => typeSnapshot(input, "ko", at)));
+      const [first, ...rest] = await Promise.all(referenceTimes.map((at) => typeSnapshot(input, "ko", at)));
       for (const snapshot of rest) {
         expect(snapshot?.e2.value, `${label} E2 원값`).toEqual(first?.e2.value);
         expect(snapshot?.e2.band, `${label} E2 구간`).toEqual(first?.e2.band);
