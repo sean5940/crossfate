@@ -22,6 +22,7 @@ import { EPIC_KEYS, EPIC_KEY_NAMES, EXISTING_KEYS, TYPE_NAME_KEY } from "./suppo
 import { resetModuleHolders, useNow, useReferenceNow, useSaleOpen } from "./support/module-holders";
 import { seedPurchases } from "./support/purchase-doubles";
 import { countReadings, createResult, openResultWorld, renderResultDocument, resetResultWorld, useCreator, useOtherBrowser } from "./support/result-world";
+import { runInTimezone } from "./support/tz-runner";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
@@ -437,5 +438,21 @@ describe("env: 바로 다음 요소", () => {
     const document = documentOf('<div><p id="a"></p></div><section id="d"></section>');
 
     expect(nextElementAfter(idOf(document, "a"))?.id).toBe("d");
+  });
+});
+
+describe("env: 시간대 자식 프로세스", () => {
+  const PROBE = "integration_test/acceptance/e2-e3-54-23/support/tz-env-probe.ts";
+
+  it("env: TZ=UTC 로 돌린 자식의 getTimezoneOffset 은 0 이다", () => {
+    const result = runInTimezone({ probe: PROBE, tz: "UTC" });
+
+    expect(result.offset).toBe(0);
+  });
+
+  it("env: TZ=Asia/Seoul 로 돌린 자식의 getTimezoneOffset 은 -540 이다", () => {
+    const result = runInTimezone({ probe: PROBE, tz: "Asia/Seoul" });
+
+    expect(result.offset).toBe(-540);
   });
 });
