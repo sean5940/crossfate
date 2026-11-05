@@ -35,6 +35,28 @@ export function resultUxKey<S extends ResultScreen>(screen: S, element: Elements
   return `ux.result_expectation_gap.${screen}.${element}`;
 }
 
+// 시기 블록·시기 반응 항목 요소(ADR-0027 6절). 구현 전 스텁이다.
+export type TimingElement01 = "timing_block" | "timing_text" | "luck_deep_entry";
+export type TimingElement02 =
+  | "timing_item"
+  | "timing_item_text"
+  | "timing_yes"
+  | "timing_no"
+  | "timing_saved"
+  | "timing_clear_hint"
+  | "timing_progress"
+  | "timing_error";
+
+export function timingUxKey(screen: "01", element: TimingElement01): string;
+export function timingUxKey(screen: "02", element: TimingElement02): string;
+export function timingUxKey(screen: "01" | "02", element: TimingElement01 | TimingElement02): string {
+  void screen;
+  void element;
+  return "";
+}
+
+// ADR-0027 은 다섯째로 `ux.e2_e3_54_23.01.timing_block` 을 더하지만 길이 4 를 고정한 인수 시험이 있어
+// 그 시험을 고치는 task 가 함께 더한다.
 export const RESULT_BODY_CHUNK_ELEMENTS = [
   "ux.result_expectation_gap.01.fortune_summary",
   "ux.result_expectation_gap.01.paid_slot",
