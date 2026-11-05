@@ -4,19 +4,67 @@
  * TC 가 아니라서 이름에 TC-ID 를 쓰지 않는다. TASK-0a 스텁 위에서도 green 이어야 한다.
  *
  * 환경: node 파일의 JSDOM, `Date` 만 바꾼 가짜 시계 아래 실제 타이머, 루트에서 패키지 값을 읽는 길, `expectTypeOf` 의 런타임 동작.
- * 지원 모듈: 입력 픽스처와 시각 상수, Key 상수의 개수와 중복, 문구 상수의 빈 칸, 구간 픽스처를 고르는 함수.
+ * 지원 모듈: 입력 픽스처와 시각 상수, Key 상수의 개수와 중복, 문구 상수의 빈 칸, 구간 픽스처를 고르는 함수,
+ * 모듈 대체 값 보관, 결과 만들기와 창작자/다른 브라우저 문맥, 구매 기록 시드, 「바로 다음 요소」 도우미.
  * 머리 단언(`assertCopyEqualsAdrConstants`·`assertTimingUxKeysMatch`·`bandFixturesB`)은 스텁에서 실패하는 것이 정상이라 여기서 부르지 않는다.
+ * 결과 화면은 스텁 위에서 시기 특징 자리가 비어 기존 화면만 그려지므로 유형 이름 요소만 본다.
  */
 
 import { JSDOM } from "jsdom";
-import { afterEach, describe, expect, expectTypeOf, it } from "vitest";
+import { afterAll, afterEach, describe, expect, expectTypeOf, it, vi } from "vitest";
 
+import { findByKey } from "../result-expectation-gap/support/html-reading";
 import { findBandFixtures, loadAxes, type SamplePerson } from "./support/axes-access";
 import { ALL_COPY, TIMING_SENTENCES_EXPECTED, flattenCopyStrings } from "./support/copy";
+import { nextElementAfter } from "./support/dom-order";
 import { P1, P2, P3, P4, R0, T1, T2, T_2027_01_01, T_2027_06_15, T_2027_09_06, T_2040_01_01, restoreClock, toFormBirth, useFakeDate, withoutGender } from "./support/fixtures";
 import { EPIC_KEYS, EPIC_KEY_NAMES, EXISTING_KEYS, TYPE_NAME_KEY } from "./support/keys";
+import { resetModuleHolders, useNow, useReferenceNow, useSaleOpen } from "./support/module-holders";
+import { seedPurchases } from "./support/purchase-doubles";
+import { countReadings, createResult, openResultWorld, renderResultDocument, resetResultWorld, useCreator, useOtherBrowser } from "./support/result-world";
 
-afterEach(restoreClock);
+vi.mock("server-only", () => ({}));
+vi.mock("@/node_modules/server-only/index.js", () => ({}));
+vi.mock("@/i18n/config", async (o) => (await import("../result-expectation-gap/support/english-context")).englishConfigModule(await o<typeof import("@/i18n/config")>()));
+vi.mock("@/server/result-view/request-cookie", async () => (await import("../result-expectation-gap/support/browser-context")).requestCookieModule);
+vi.mock("@/server/fortune-calendar/now-source", async (o) => (await import("./support/module-holders")).nowSourceModuleOf(await o<object>()));
+vi.mock("@/server/paid-sale/paid-sale-gate", async (o) => (await import("./support/module-holders")).paidSaleGateModuleOf(await o<object>()));
+vi.mock("@/lib/db", async (o) => (await import("./support/module-holders")).libDbModuleOf(await o<object>()));
+vi.mock("@/server/purchases/purchase-store", async (o) => ({
+  ...(await o<object>()),
+  ...(await import("../open-to-unlock/support/store-holder")).holderPurchaseStoreModule,
+}));
+vi.mock("@/node_modules/next/headers.js", async () => (await import("../open-to-unlock/support/sessions")).nextHeadersSessionModule);
+vi.mock("@/node_modules/next/navigation.js", async (o) => ({
+  ...(await o<object>()),
+  ...(await import("../open-to-unlock/support/page-env")).navigationHooks,
+}));
+vi.mock("@/node_modules/next/cache.js", async () => (await import("../open-to-unlock/support/page-env")).nextCacheModule);
+vi.mock("@/node_modules/next/og.js", async () => (await import("../open-to-unlock/support/page-env")).nextOgModule);
+vi.mock("@/node_modules/next/server.js", async (o) => ({
+  ...(await o<object>()),
+  ...(await import("../global-launch/support/render")).nextServerConnection,
+}));
+vi.mock("@/app/actions", () => ({
+  confirmPayment: async () => undefined,
+  unlockReport: async () => undefined,
+  createReading: async () => undefined,
+  pickGender: async () => undefined,
+  deleteMyReading: async () => undefined,
+  createMatch: async () => undefined,
+}));
+
+vi.setConfig({ testTimeout: 120_000 });
+
+afterEach(() => {
+  restoreClock();
+  resetResultWorld();
+});
+
+afterAll(() => {
+  vi.doUnmock("@/i18n/config");
+  vi.resetModules();
+});
 
 describe("env: node 실행 환경", () => {
   it("env: node 파일에서 new JSDOM 으로 읽은 문서에서 data-ux-key 가 x 인 요소를 찾는다", () => {
@@ -191,4 +239,203 @@ describe("env: 루트에서 워크스페이스 패키지 읽기", () => {
 
     // 단언은 하지 않는다. PR 본문에 적을 실측 값이다.
     console.info(`[env] 루트 import("@crossfate/axes") 결과: ${outcome}`);  });
+});
+
+describe("env: 모듈 대체와 되돌림", () => {
+  it("env: server-only 를 대체하면 result-reading 을 불러오고 buildResultReading 이 함수로 나온다", async () => {
+    const module = await import("@/server/result-view/result-reading");
+
+    expect(typeof module.buildResultReading).toBe("function");
+  });
+
+  it("env: useNow 로 시각을 정하면 getNow 가 그 시각을 낸다", async () => {
+    useNow(R0());
+    const { getNow } = await import("@/server/fortune-calendar/now-source");
+
+    expect(getNow().toISOString()).toBe(R0().toISOString());
+  });
+
+  it("env: useReferenceNow 는 기준 시각 R0 를 getNow 로 낸다", async () => {
+    useReferenceNow();
+    const { getNow } = await import("@/server/fortune-calendar/now-source");
+
+    expect(getNow().getTime()).toBe(R0().getTime());
+  });
+
+  it("env: resetModuleHolders 로 되돌린 뒤 시각을 정하지 않고 getNow 를 부르면 던진다", async () => {
+    useNow(R0());
+    resetModuleHolders();
+    const { getNow } = await import("@/server/fortune-calendar/now-source");
+
+    expect(() => getNow()).toThrow("useNow");
+  });
+
+  it("env: 창작자 문맥을 고르면 readRequestCookieHeader 가 own_r1= 로 시작하는 쿠키를 낸다", async () => {
+    useCreator("r1");
+    const { readRequestCookieHeader } = await import("@/server/result-view/request-cookie");
+
+    expect(await readRequestCookieHeader()).toMatch(/^own_r1=/);
+  });
+
+  it("env: 쿠키 없는 다른 브라우저를 고르면 창작자 문맥 뒤에도 readRequestCookieHeader 가 null 이다", async () => {
+    useCreator("r1");
+    useOtherBrowser("r1", "none");
+    const { readRequestCookieHeader } = await import("@/server/result-view/request-cookie");
+
+    expect(await readRequestCookieHeader()).toBeNull();
+  });
+
+  it("env: 다른 결과 쿠키 문맥은 r-other 의 소유 쿠키를 낸다", async () => {
+    useOtherBrowser("r1", "other-result");
+    const { readRequestCookieHeader } = await import("@/server/result-view/request-cookie");
+
+    expect(await readRequestCookieHeader()).toMatch(/^own_r-other=/);
+  });
+
+  it("env: 변조 쿠키 문맥은 창작자 쿠키와 끝 글자만 다르다", async () => {
+    const { readRequestCookieHeader } = await import("@/server/result-view/request-cookie");
+    useCreator("r1");
+    const creator = await readRequestCookieHeader();
+    useOtherBrowser("r1", "tampered");
+    const tampered = await readRequestCookieHeader();
+
+    expect(creator).not.toBeNull();
+    expect(tampered).not.toBe(creator);
+    expect(tampered?.slice(0, -1)).toBe(creator?.slice(0, -1));
+  });
+
+  it("env: resetResultWorld 를 부르면 OWNER_SECRET 이 처음 값으로 돌아온다", () => {
+    const before = process.env.OWNER_SECRET;
+
+    useCreator("r1");
+    expect(process.env.OWNER_SECRET).not.toBe(before);
+    resetResultWorld();
+
+    expect(process.env.OWNER_SECRET).toBe(before);
+  });
+
+  it("env: 대체한 enabledLocales 는 en 을 담고 원래 모듈의 값은 담지 않는다", async () => {
+    const { enabledLocales } = await import("@/i18n/config");
+    const actual = await vi.importActual<typeof import("@/i18n/config")>("@/i18n/config");
+
+    expect(enabledLocales()).toContain("en");
+    expect(actual.enabledLocales()).not.toContain("en");
+  });
+
+  it("env: useSaleOpen(false) 를 고르면 isPaidSaleOpen 이 한국어에서도 거짓이다", async () => {
+    useSaleOpen(false);
+    const { isPaidSaleOpen } = await import("@/server/paid-sale/paid-sale-gate");
+
+    expect(isPaidSaleOpen("ko")).toBe(false);
+  });
+
+  it("env: useSaleOpen(true) 를 고르면 isPaidSaleOpen 이 영어에서도 참이다", async () => {
+    useSaleOpen(true);
+    const { isPaidSaleOpen } = await import("@/server/paid-sale/paid-sale-gate");
+
+    expect(isPaidSaleOpen("en")).toBe(true);
+  });
+
+  it("env: 판매 여부를 정하지 않거나 되돌리면 isPaidSaleOpen 은 원래 판정이라 한국어는 참이고 영어는 거짓이다", async () => {
+    useSaleOpen(false);
+    resetModuleHolders();
+    const { isPaidSaleOpen } = await import("@/server/paid-sale/paid-sale-gate");
+
+    expect([isPaidSaleOpen("ko"), isPaidSaleOpen("en")]).toEqual([true, false]);
+  });
+});
+
+describe("env: 결과 만들기와 결과 화면", () => {
+  it("env: 생년월일을 내면 결과 아이디가 나오고 저장된 개인 결과가 1건이다", async () => {
+    const { db } = await openResultWorld();
+
+    const created = await createResult({ locale: "ko", birth: toFormBirth(P1) });
+
+    expect(created.resultId).not.toBe("");
+    expect(await countReadings(db)).toBe(1);
+  });
+
+  it("env: 한국어 결과 화면을 읽으면 유형 이름 요소가 있다", async () => {
+    await openResultWorld();
+    useReferenceNow();
+    const { resultId } = await createResult({ locale: "ko", birth: toFormBirth(P1) });
+    useCreator(resultId);
+
+    const rendered = await renderResultDocument("ko", resultId);
+    try {
+      expect(findByKey(rendered.document, TYPE_NAME_KEY)).not.toBeNull();
+    } finally {
+      rendered.close();
+    }
+  });
+
+  it("env: 영어 결과 화면을 읽어도 던지지 않고 유형 이름 요소가 있다", async () => {
+    await openResultWorld();
+    useReferenceNow();
+    const { resultId } = await createResult({ locale: "en", birth: toFormBirth(P1) });
+    useCreator(resultId);
+
+    const rendered = await renderResultDocument("en", resultId);
+    try {
+      expect(findByKey(rendered.document, TYPE_NAME_KEY)).not.toBeNull();
+    } finally {
+      rendered.close();
+    }
+  });
+});
+
+describe("env: 구매 기록 시드", () => {
+  it("env: luck-deep-before-open 은 결제가 확인되고 아직 열지 않은 기록을 넣는다", async () => {
+    const store = seedPurchases("luck-deep-before-open", "r1");
+
+    const record = await store.findBySubject("luck-deep", "r1");
+
+    expect(record).not.toBeNull();
+    expect([record?.paymentConfirmedAt === null, record?.openedAt]).toEqual([false, null]);
+  });
+
+  it("env: luck-deep-opened 는 열린 기록을 넣는다", async () => {
+    const store = seedPurchases("luck-deep-opened", "r1");
+
+    const record = await store.findBySubject("luck-deep", "r1");
+
+    expect(record).not.toBeNull();
+    expect(record?.openedAt).not.toBeNull();
+  });
+
+  it("env: match-deep-only 는 luck-deep 기록 없이 match-deep 기록만 넣는다", async () => {
+    const store = seedPurchases("match-deep-only", "r1");
+
+    expect(await store.findBySubject("luck-deep", "r1")).toBeNull();
+    expect(await store.findBySubject("match-deep", "r1")).not.toBeNull();
+  });
+});
+
+describe("env: 바로 다음 요소", () => {
+  const documentOf = (html: string) => new JSDOM(html).window.document;
+  const idOf = (document: Document, id: string) => document.getElementById(id) as Element;
+
+  it("env: 자손이 있는 요소의 바로 다음 요소는 자손을 건너뛴 다음 요소다", () => {
+    const document = documentOf('<div id="a"><p id="b"><span id="c"></span></p></div><section id="d"></section>');
+
+    expect(nextElementAfter(idOf(document, "a"))?.id).toBe("d");
+  });
+
+  it("env: 자손이 없는 요소의 바로 다음 요소는 다음 형제다", () => {
+    const document = documentOf('<div id="a"></div><section id="d"></section>');
+
+    expect(nextElementAfter(idOf(document, "a"))?.id).toBe("d");
+  });
+
+  it("env: 문서 마지막 요소의 바로 다음 요소는 없다", () => {
+    const document = documentOf('<div id="a"></div><ul id="e"><li></li></ul>');
+
+    expect(nextElementAfter(idOf(document, "e"))).toBeNull();
+  });
+
+  it("env: 부모가 달라도 문서 순서에서 이어지는 요소가 바로 다음 요소다", () => {
+    const document = documentOf('<div><p id="a"></p></div><section id="d"></section>');
+
+    expect(nextElementAfter(idOf(document, "a"))?.id).toBe("d");
+  });
 });
