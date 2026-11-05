@@ -1,5 +1,6 @@
 import "server-only";
 
+import type { TimingBand, TypeKey } from "@crossfate/axes";
 import { COMPUTE_ALL_REFERENCE_NOW_ISO } from "@crossfate/engines";
 import type { Locale as AppLocale } from "@crossfate/narrate";
 
@@ -32,6 +33,13 @@ export interface ReadingCustomSection {
   kind: "custom";
 }
 
+/** 시기 문장 하나. 출처는 `{ system: 'axis_e2', verdict: band, slot: 0 }` 이다(ADR-0027 6절). */
+export interface TimingSentence {
+  band: TimingBand;
+  text: string;
+  source: SentenceSource;
+}
+
 export interface ResultReading {
   resultId: string;
   locale: AppLocale;
@@ -40,6 +48,17 @@ export interface ResultReading {
   personality: { features: readonly ReadingSentence[]; others: readonly ReadingSentence[] };
   birthTimeKnown: boolean;
   sections: readonly (ReadingSection | ReadingCustomSection)[];
+  // ADR-0027 은 아래 두 칸을 필수로 두지만 기존 시험의 객체 리터럴이 깨지지 않게 선택 칸으로 둔다.
+  // 칸을 채우는 task 가 시험과 함께 필수로 바꾼다.
+  timing?: TimingSentence;
+  /** `result_view` 매개변수와 화면 유형이 같은 값을 쓴다. */
+  typeKey?: TypeKey;
+}
+
+/** 출처 판정이 E2·E3 면 참이다. 성격 특징에서 그 문장을 뺄 때 쓴다. 구현 전 스텁이다. */
+export function isTimingAxisSource(source: SentenceSource): boolean {
+  void source;
+  return false;
 }
 
 export interface ResultReadingSource {

@@ -1,3 +1,6 @@
+import type { TimingBand } from "@crossfate/axes";
+import type { Locale as AppLocale } from "@crossfate/narrate";
+
 import type { ResultLayoutMessages } from "@/components/result-layout/messages";
 import type { ReactionValue } from "../reactions/reaction-store";
 import { pickFortuneSummary } from "./fortune-summary";
@@ -20,6 +23,10 @@ export interface ResultBodyModel {
   typeBlock: ResultReading["typeBlock"];
   reactions: { items: readonly ReactionItem[]; saved: Readonly<Record<string, ReactionValue>> } | null;
   sections: readonly FoldedSectionModel[];
+  // ADR-0027 은 아래 두 칸을 필수로 두지만 기존 시험의 객체 리터럴이 깨지지 않게 선택 칸으로 둔다.
+  // 칸을 채우는 task 가 시험과 함께 필수로 바꾼다.
+  timing?: { band: TimingBand; text: string; itemKey: string; axis: "E2" };
+  luckDeepEntryShown?: boolean;
 }
 
 export function assembleResultBody(input: {
@@ -28,6 +35,8 @@ export function assembleResultBody(input: {
   saved: Readonly<Record<string, ReactionValue>>;
   messages: ResultLayoutMessages;
   paidSlotShown: boolean;
+  /** 시기 블록 아래 luck-deep 진입을 그릴지. 아직 읽지 않는다(구현 전). */
+  luckDeepEntryShown?: boolean;
 }): ResultBodyModel {
   const { reading, isCreator, saved, messages } = input;
   const items = isCreator ? pickReactionItems(reading.personality.features) : [];
@@ -66,6 +75,18 @@ export function assembleResultBody(input: {
     reactions,
     sections: [...personality, ...rest],
   };
+}
+
+/**
+ * luck-deep 진입을 보일지. 구현 전 스텁이다.
+ * ADR-0027 식 `!purchased && isPaidSaleOpen(locale)` 에 해외 판매 스위치 인자를 더했다.
+ * `isPaidSaleOpen` 이 영어 판매를 그 스위치로 정하기 때문이다(빼면 꺼진 것으로 본다).
+ */
+export function luckDeepEntryShownFor(locale: AppLocale, purchased: boolean, globalLaunch = false): boolean {
+  void locale;
+  void purchased;
+  void globalLaunch;
+  return false;
 }
 
 /** `afterId` 구획 바로 뒤에 구획을 끼운 사본을 낸다. `afterId` 가 없으면 끝에 붙인다. */

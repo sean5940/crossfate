@@ -2,8 +2,11 @@
  * 분석 이벤트 이름·허용 값·주소 정리.
  * 부수 효과가 없고 서버·브라우저가 함께 쓴다.
  */
+import type { TypeKey } from "@crossfate/axes";
+
 import type { HomeCardId } from "@/components/home/messages";
 import { SUPPORTED_LOCALES } from "@/i18n/config";
+import type { TraitAxis } from "@/server/result-view/timing-item";
 
 export type CheckoutProduct = "luck-deep" | "match-deep";
 
@@ -12,6 +15,9 @@ export interface AnalyticsEventParamMap {
   home_card_click: { card: HomeCardId };
   checkout_view: { product: CheckoutProduct };
   purchase_button_click: { product: CheckoutProduct };
+  result_view: { type_key: TypeKey; type_changed: "true" | "false" };
+  result_section_view: { section: "timing" };
+  trait_feedback: { axis: TraitAxis; value: "yes" | "no" };
 }
 
 export type AnalyticsEventName = keyof AnalyticsEventParamMap;
@@ -21,17 +27,21 @@ export const ANALYTICS_EVENT_PARAMS = {
   home_card_click: ["card"],
   checkout_view: ["product"],
   purchase_button_click: ["product"],
-} as const satisfies Readonly<
-  Record<
-    AnalyticsEventName,
-    readonly ["layout"] | readonly ["card"] | readonly ["product"]
-  >
->;
+  result_view: ["type_key", "type_changed"],
+  result_section_view: ["section"],
+  trait_feedback: ["axis", "value"],
+} as const satisfies Readonly<Record<AnalyticsEventName, readonly string[]>>;
 
+// 새 다섯 키의 허용 값은 이벤트를 보내는 task 가 채운다. 허용 값이 비어 있는 동안은 그 이벤트를 보내지 않는다.
 export const ANALYTICS_PARAM_VALUES = {
   layout: ["dashboard"],
   card: ["personal", "group", "match"],
   product: ["luck-deep", "match-deep"],
+  type_key: [],
+  type_changed: [],
+  section: [],
+  axis: [],
+  value: [],
 } as const;
 
 export function sanitizeEventParams<E extends AnalyticsEventName>(
