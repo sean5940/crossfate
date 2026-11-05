@@ -77,11 +77,30 @@ export async function assertTimingSentences(): Promise<void> {
   expect(mismatches, "시기 특징 문장이 화면 명세와 다른 칸").toEqual([]);
 }
 
-/** luck-deep 진입 문구 둘이 화면 명세 3절 문구와 글자 그대로 같은지 본다. 가격 자리는 결제 화면이 쓰는 기존 가격 표기로 채운다. TASK-6 뒤 시험 파일만 부른다. */
+/**
+ * `getTimingMessages` 가 내는 진입 문구 틀이다. 값은 context/TASK-6.md 의 화면 명세 3절 문구를 글자 그대로 옮겼다.
+ * ko 의 `{price}` 는 가격 표기로 채우기 전 틀이다. copy.ts 의 `ENTRY_LABEL_EXPECTED` 는 채운 뒤의 글이다.
+ */
+export const TIMING_MESSAGES_ENTRY_TEMPLATE_EXPECTED = {
+  ko: "10년 단위 인생 흐름 상세 보기 ({price})",
+  en: "See your life flow in 10-year steps",
+} as const;
+
+/**
+ * luck-deep 진입 문구가 화면 명세 3절 문구와 글자 그대로 같은지 본다. TASK-6 뒤 시험 파일만 부른다.
+ * 문구 사전의 틀(`getTimingMessages`)과 가격 자리를 결제 화면이 쓰는 기존 가격 표기로 채운 글(`luckDeepEntryLabel`)을 둘 다 견준다.
+ */
 export async function assertEntryLabels(): Promise<void> {
   const { products } = await loadNarrate();
-  const { luckDeepEntryLabel } = await import("@/components/result-layout/timing-messages");
+  const { getTimingMessages, luckDeepEntryLabel } = await import("@/components/result-layout/timing-messages");
   const mismatches: string[] = [];
+
+  for (const locale of ["ko", "en"] as const) {
+    const template = getTimingMessages(locale).entryLabel;
+    if (template !== TIMING_MESSAGES_ENTRY_TEMPLATE_EXPECTED[locale]) {
+      mismatches.push(`진입 문구 틀 ${locale}: 기대 ${JSON.stringify(TIMING_MESSAGES_ENTRY_TEMPLATE_EXPECTED[locale])} / 실제 ${JSON.stringify(template)}`);
+    }
+  }
 
   const ko = luckDeepEntryLabel("ko", products("ko")["luck-deep"].priceLabel);
   if (ko !== ENTRY_LABEL_EXPECTED.ko) mismatches.push(`진입 문구 ko: 기대 ${JSON.stringify(ENTRY_LABEL_EXPECTED.ko)} / 실제 ${JSON.stringify(ko)}`);

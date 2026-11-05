@@ -58,6 +58,7 @@ vi.mock("@/app/actions", () => ({
 vi.setConfig({ testTimeout: 300_000, hookTimeout: 300_000 });
 
 const headers = once(async () => {
+  // 머리: TIMING_SENTENCES·지원 언어 판(TASK-3), getTimingMessages 진입 문구(TASK-6)
   await assertSupportedLocales();
   await assertTimingSentences();
   await assertEntryLabels();

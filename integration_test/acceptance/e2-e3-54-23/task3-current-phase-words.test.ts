@@ -15,6 +15,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
 
 const headers = once(async () => {
+  // 머리: TIMING_SENTENCES·지원 언어 판(TASK-3)
   await assertSupportedLocales();
   await assertTimingSentences();
 });
