@@ -6,9 +6,11 @@ S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 TASK-2 가 �
 
 | 원본 경로(Product) | git_blob | 이 파일의 절 |
 |---|---|---|
-| decisions/adr/0026-birth-only-timing-axes.md | 96a5adf37a2481369868d4bc2abb7d1681d0e09a | 2절(2절 결정·2.1·2.2·2.3·2.6·2.8) |
-| decisions/adr/0028-deployment.md | 200556daf12d198976e617b71e270fc961d56cc3 | 3절(7절 전제 일부) |
-| epics/e2-e3-54-23/test-plan.md | 1eb0bddbdbb082b4b7bc7a0fd77a380360edbb65 | 4절(TC 원문) |
+| decisions/adr/0026-birth-only-timing-axes.md | 7535d63be3fabdf057949a6b81c45fd45c1cfed7 | 2절(2절 결정·2.1·2.2·2.3·2.6·2.8) |
+| decisions/adr/0028-deployment.md | 77dbe6f64809b452bab4b21d28f74d0b4b7d16c8 | 3절(7절 전제 일부) |
+| epics/e2-e3-54-23/test-plan.md | 66ebdf2e754dd7841a4f5cb7e627923a9154e9fc | 4절(TC 원문) |
+
+2026-11-06 S4a 재계획에서 위 셋의 새 판으로 고쳤다. 바뀐 것은 ADR-0026 2.1 사주 지표 줄(「성별 있음 → `saju` 가 null 이 아님」 계약, Q-e2-e3-54-23-01), ADR-0028 7절 PR 묶음 ④, TC-e2-e3-54-23-002 관측 결과(같은 계약의 단언)다. 나머지 발췌는 새 판과 글자가 같다.
 
 ## 2. ADR-0026 2절 (원문 발췌)
 
@@ -18,7 +20,7 @@ S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 TASK-2 가 �
 
 입력은 출생 입력(`BirthInput`, 생년월일과 넣었다면 성별·출생 시각·출생지)뿐이다. 기준 시각·세운·개인년·지금 대운 인자가 없다(AC-e2-e3-54-23-002 의 인자 목록 확인).
 
-- 사주 지표(`saju`). 성별을 넣은 입력에서만 만든다. 성별이 없으면 `null` 이다(지금 엔진이 대운 구획을 만들지 않는 것과 같다).
+- 사주 지표(`saju`). 성별을 넣은 입력에서만 만든다. 성별이 없으면 `null` 이다(지금 엔진이 대운 구획을 만들지 않는 것과 같다). 거꾸로 성별을 넣은 입력이면 출생 시각·출생지가 없어도 `saju` 는 늘 `null` 이 아니다. 이 「성별 있음 → `saju` 가 null 이 아님」 은 계약의 일부다(Q-e2-e3-54-23-01 답 「단언 더하기」대로). TASK-0a 스텁의 `computeTimingIndicators` 는 성별과 상관없이 `saju: null` 을 돌려주므로 이 단언을 담은 판정 함수 시험은 스텁에서 red 이고 구현 뒤 green 이 된다.
   - 대운 시작 나이(대운수) `a` 는 지금 엔진의 대운 계산이 내는 값 그대로다. 출생 시각이 없으면 지금 엔진의 기본 처리가 정하는 값 그대로다(AC-e2-e3-54-23-006).
   - 대운 시작 나이 구간 `luckStartBand`: `a` 가 0~3 이면 `early`, 4~6 이면 `mid`, 7 이상이면 `late` 다. 구간의 대표 나이는 `LUCK_START_BAND_AGE = { early: 2, mid: 5, late: 8 }` 이다. 정확한 나이 대신 구간을 써서 학파마다 1년 어긋나는 대운수가 판정을 덜 흔들게 한다.
   - 대운 순역행 `luckDirection`: 지금 엔진이 정하는 `forward`(순행)·`backward`(역행) 그대로다.
@@ -65,7 +67,7 @@ S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 TASK-2 가 �
 
 ## 3. ADR-0028 7절 「이 에픽이 지킬 전제」 가운데 이 task 에 닿는 줄 (원문)
 
-- 정의 변경 PR 묶음. E2·E3 판정 규칙을 바꾸는 PR 은 그 PR 안에서 ① ADR-0019 `selection-base.json` 을 `dump-selection` 으로 다시 뽑고(ADR-0026 2.8) ② 고른 E2·E3 문장의 다시 쓰기를 담아 문체 시험이 green 이며 ③ 2026-09-06 고정에 기대던 비인수 단위 시험을 `REFERENCE_TIME_2026_09_06` 인자로 고쳐야 한다. 셋 가운데 하나라도 뒤 PR 로 미루면 CIC-0001 2 가 red 가 되어 그 뒤 모든 task PR 이 막힌다. 고정 기준 시각 상수를 지우는 PR 도 ③ 을 함께 담는다. 이 묶음은 S4a deps 로 적는다. 골든 시험은 git 을 부르지 않고 커밋된 골든만 읽는다(ADR-0020 7절). `dump-selection.ts` 와 `calibrate-timing.ts` 는 CI 에서 돌리지 않는다.
+- 정의 변경 PR 묶음. E2·E3 판정 규칙을 바꾸는 PR 은 그 PR 안에서 ① ADR-0019 `selection-base.json` 을 `dump-selection` 으로 다시 뽑고(ADR-0026 2.8) ② 고른 E2·E3 문장의 다시 쓰기를 담아 문체 시험이 green 이며 ③ 2026-09-06 고정에 기대던 비인수 단위 시험을 `REFERENCE_TIME_2026_09_06` 인자로 고쳐야 한다. 셋 가운데 하나라도 뒤 PR 로 미루면 CIC-0001 2 가 red 가 되어 그 뒤 모든 task PR 이 막힌다. 고정 기준 시각 상수를 지우는 PR 도 ③ 을 함께 담는다. 반환·모델 타입에 필수 칸을 더하는 PR(TASK-0a 스텁, ADR-0026 2.9 의 `AxesResult.e2`·`e3`, ADR-0027 2.7 의 `ResultReading.timing`·`typeKey`·`ResultBodyModel.timing`·`luckDeepEntryShown`, `ANALYTICS_EVENT_PARAMS` 넓힘)은 같은 PR 안에서 ④ 그 타입을 통째로 견주던 기존 비인수 시험(`toEqual`·`toStrictEqual`·스냅숏)을 기존 칸만 견주는 꼴로 고치고 시험 픽스처 생성 함수가 새 칸을 채우게 한다. ④ 를 뒤 PR 로 미루면 TASK-0a PR 부터 CIC-0001 2(또는 3 타입 검사)가 red 다. 같은 꼴의 기존 인수 시험은 CIC-0002 라 머지를 막지 않지만 같은 PR 에서 함께 고친다(ADR-0026 2.9·ADR-0027 2.7 이 칸을 더하는 task 에 맡겼다). 이 묶음은 S4a deps 로 적는다. 골든 시험은 git 을 부르지 않고 커밋된 골든만 읽는다(ADR-0020 7절). `dump-selection.ts` 와 `calibrate-timing.ts` 는 CI 에서 돌리지 않는다.
 - 설계 스펙 문서는 Source 저장소 안에 있어야 한다. AC-e2-e3-54-23-012 의 TC 는 `readTimingSpecBlock(TIMING_SPEC_DOC_PATH)` 로 그 문서의 표지 블록을 읽는다(ADR-0026 6절). 문서가 Product 저장소에만 있으면 CI checkout 에 없어 그 TC 가 늘 red 다. TASK-0a 가 정하는 `TIMING_SPEC_DOC_PATH` 는 Source 저장소 상대 경로여야 한다.
 - 배포 전제 시험의 실행 시간. AC-e2-e3-54-23-001·027·028 의 TC 는 604명을 운영 결과 읽기 경로(`typeSnapshot`)로 여러 번 돌린다. vitest 기본 시험 시간 제한(5초)을 넘을 수 있으면 그 시험 파일 안에서 시간 제한을 정한다. job 명령에 시간 제한 인자를 더하지 않는다. 실행기 속도로 흔들리면 기준을 늘리지 않고 S5 가 flaky 로 판정하게 둔다.
 
@@ -85,7 +87,7 @@ verifies: AC-e2-e3-54-23-002; oracle: integration
 
 - 전제: 픽스처 P1~P6. 기준 시각 2026-09-06·2027-06-15·2040-01-01 각 00:00 KST.
 - 동작: `judgeE2.length`·`judgeE3.length`·`computeTimingIndicators.length`·`computeAxes.length` 를 읽는다. 같은 파일에 `expectTypeOf(judgeE2).parameters.toEqualTypeOf<[TimingIndicators]>()`·`expectTypeOf(judgeE3).parameters.toEqualTypeOf<[TimingIndicators]>()`·`expectTypeOf(computeTimingIndicators).parameters.toEqualTypeOf<[BirthInput]>()` 를 둔다(typecheck 가 본다). 입력마다 `computeTimingIndicators(input)` 의 키 목록을 읽는다. 입력마다 세 기준 시각으로 `typeSnapshot(input, 'ko', t)` 를 부른다.
-- 관측 결과: 네 함수의 인자 수가 1이다. 지표 객체의 키가 정확히 `saju`·`lifeCycles`·`peakCycle` 이고 `saju` 가 null 이 아니면 그 키가 정확히 `luckStartAge`·`luckStartBand`·`luckDirection`·`pillarScores`·`goodLuckIndex`·`goodLuckCount` 다(기준 시각·세운·개인년·지금 대운 칸이 없다). 입력마다 세 스냅숏의 `e2.value`·`e2.band`·`e2.score`·`e2.basis` 와 `e3.value`·`e3.basis` 가 깊은 비교로 같다.
+- 관측 결과: 네 함수의 인자 수가 1이다. 성별을 넣은 입력(P1·P3·P5·P6)은 `computeTimingIndicators(input).saju` 가 null 이 아니고, 성별을 넣지 않은 입력(P2·P4)은 null 이다(Q-e2-e3-54-23-01 답 「단언 더하기」, ADR-0026 2.1 계약. 늘 `saju: null` 을 내는 TASK-0a 스텁에서 이 TC 가 red 가 되게 하는 단언이다). 지표 객체의 키가 정확히 `saju`·`lifeCycles`·`peakCycle` 이고 `saju` 가 null 이 아니면 그 키가 정확히 `luckStartAge`·`luckStartBand`·`luckDirection`·`pillarScores`·`goodLuckIndex`·`goodLuckCount` 다(기준 시각·세운·개인년·지금 대운 칸이 없다). 입력마다 세 스냅숏의 `e2.value`·`e2.band`·`e2.score`·`e2.basis` 와 `e3.value`·`e3.basis` 가 깊은 비교로 같다.
 
 ### TC-e2-e3-54-23-003 성별을 넣은 입력의 E2·E3 근거에 대운 시기 지표와 생애 주기 수만 있다
 verifies: AC-e2-e3-54-23-003; oracle: integration

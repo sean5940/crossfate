@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-05
 last-reviewed: 2026-11-05
-status: todo
+status: done
 epic-key: e2-e3-54-23
 task-id: TASK-0a
 deps: []
@@ -18,6 +18,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-e2-e3-54-23-TASK-0a-eafb982a9432
 ---
 
 # TASK-0a: ADR-0026·0027 6절의 새 심볼과 시험 도움 모듈을 타입 기본값 스텁으로 두고 ADR N절이 TASK-0a 에 맡긴 Source 대응을 적는다

@@ -6,9 +6,11 @@ S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 TASK-3 이 �
 
 | 원본 경로(Product) | git_blob | 이 파일의 절 |
 |---|---|---|
-| decisions/adr/0026-birth-only-timing-axes.md | 96a5adf37a2481369868d4bc2abb7d1681d0e09a | 2절(2.5) |
+| decisions/adr/0026-birth-only-timing-axes.md | 7535d63be3fabdf057949a6b81c45fd45c1cfed7 | 2절(2.5) |
 | decisions/uxdr/0021-timing-item-and-luck-deep-entry.md | 685070c0d80df0df4beee88cee508255ca2a3c9c(입력 사본, 승인 blob 은 `brief.md` 4절 `abc8d68f…`) | 2절 끝(새 글 규칙) |
-| epics/e2-e3-54-23/test-plan.md | 1eb0bddbdbb082b4b7bc7a0fd77a380360edbb65 | 3절(TC 원문) |
+| epics/e2-e3-54-23/test-plan.md | 66ebdf2e754dd7841a4f5cb7e627923a9154e9fc | 3절(TC 원문) |
+
+2026-11-06 S4a 재계획에서 새 판 해시로 고쳤다. 이 파일의 발췌(ADR-0026 2.5, UXDR-0021 새 글 규칙, TC-e2-e3-54-23-015)는 새 판과 글자가 같다.
 
 ## 2. ADR-0026 2.5 문장과 유형 이름 (원문)
 

@@ -6,9 +6,11 @@ S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 TASK-4 가 �
 
 | 원본 경로(Product) | git_blob | 이 파일의 절 |
 |---|---|---|
-| decisions/adr/0026-birth-only-timing-axes.md | 96a5adf37a2481369868d4bc2abb7d1681d0e09a | 2절(2.4·2.8 둘째 줄) |
-| decisions/adr/0028-deployment.md | 200556daf12d198976e617b71e270fc961d56cc3 | 3절(7절 전제 일부) |
-| epics/e2-e3-54-23/test-plan.md | 1eb0bddbdbb082b4b7bc7a0fd77a380360edbb65 | 4절(TC 원문) |
+| decisions/adr/0026-birth-only-timing-axes.md | 7535d63be3fabdf057949a6b81c45fd45c1cfed7 | 2절(2.4·2.8 둘째 줄) |
+| decisions/adr/0028-deployment.md | 77dbe6f64809b452bab4b21d28f74d0b4b7d16c8 | 3절(7절 전제 일부) |
+| epics/e2-e3-54-23/test-plan.md | 66ebdf2e754dd7841a4f5cb7e627923a9154e9fc | 4절(TC 원문) |
+
+2026-11-06 S4a 재계획에서 새 판 해시로 고쳤다. 새 판 ADR-0028 7절 「정의 변경 PR 묶음」 에 ④(필수 칸과 통째 비교 시험)가 붙었지만 이 task 는 타입에 칸을 더하지 않아 3절 첫 줄은 ① ~ ③ 몫만 옮긴 그대로 둔다(④ 원문은 `context/TASK-2.md` 3절). 나머지 발췌는 새 판과 글자가 같다.
 
 ## 2. ADR-0026 2.4 기준 시각과 KST 연도 (원문)
 

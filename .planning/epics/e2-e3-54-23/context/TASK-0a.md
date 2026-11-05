@@ -6,10 +6,12 @@ S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 TASK-0a 가 �
 
 | 원본 경로(Product) | git_blob | 이 파일의 절 |
 |---|---|---|
-| decisions/adr/0026-birth-only-timing-axes.md | 96a5adf37a2481369868d4bc2abb7d1681d0e09a | 2절(6절 원문), 4절 일부(N절) |
-| decisions/adr/0027-timing-item-entry-and-events.md | e90182be7f02a881733089f6b5f5561792c69a54 | 3절(6절 원문), 4절 일부(N절) |
-| decisions/adr/0028-deployment.md | 200556daf12d198976e617b71e270fc961d56cc3 | 4절 일부(N절 가정) |
-| epics/e2-e3-54-23/test-plan.md | 1eb0bddbdbb082b4b7bc7a0fd77a380360edbb65 | 4절 일부(N절 2) |
+| decisions/adr/0026-birth-only-timing-axes.md | 7535d63be3fabdf057949a6b81c45fd45c1cfed7 | 2절(6절 원문), 4절 일부(N절) |
+| decisions/adr/0027-timing-item-entry-and-events.md | be85e9dd68ffbe19f589a28653721db88b7913a7 | 3절(6절 원문), 4절 일부(N절) |
+| decisions/adr/0028-deployment.md | 77dbe6f64809b452bab4b21d28f74d0b4b7d16c8 | 4절 일부(N절 가정) |
+| epics/e2-e3-54-23/test-plan.md | 66ebdf2e754dd7841a4f5cb7e627923a9154e9fc | 4절 일부(N절 2) |
+
+2026-11-06 S4a 재계획에서 새 판으로 고쳤다. TASK-0a 는 옛 판으로 이미 머지됐다(done). 이 파일은 구현 task 2~7 이 시그니처 정본으로 읽으므로 새 판 6절의 바뀐 주석 셋(`computeTimingIndicators` 의 `saju` 계약, `AxesResult.e2`·`e3` 필수, `ReactionListProps.timingItem?` 선택 칸)과 임시 ID `9002` → `0027` 을 옮겼다. 새 판 2.9·2.7 의 필수 칸 처리는 `context/TASK-5.md` 5절과 TASK-1·5·6 의 2절 「필수 칸」 이 맡는다. 5절(S4a 가 본 Source 값)은 옛 기록 그대로다.
 
 ## 2. ADR-0026 6절 공개 API 시그니처 (원문)
 
@@ -37,7 +39,7 @@ packages/axes/src/timing/indicators.ts   // 시각을 읽지 않는 순수 함�
   export type LifeCycles = readonly [number, number, number]   // reduce(생월), reduce(생일), reduce(생년). 각 1~9
   export interface TimingIndicators { saju: SajuTimingIndicators | null; lifeCycles: LifeCycles; peakCycle: 0 | 1 | 2 }   // saju 는 성별이 없으면 null
   export function lifeCyclesOf(birthDate: string): LifeCycles   // 'YYYY-MM-DD'
-  export function computeTimingIndicators(input: BirthInput): TimingIndicators   // 기준 시각 인자 없음
+  export function computeTimingIndicators(input: BirthInput): TimingIndicators   // 기준 시각 인자 없음. 성별이 있으면 saju 는 null 이 아니다(Q-e2-e3-54-23-01). TASK-0a 스텁은 늘 saju: null
 
 packages/axes/src/timing/judge.ts
   export type TimingBand = 'early' | 'mid' | 'late'
@@ -65,7 +67,7 @@ packages/axes/src/timing/spec.ts
 packages/axes/src/index.ts   // 기존 진입. 바뀌는 것만
   export const SUB_AXIS_IDS: readonly SubAxisId[]   // 19개. 바꾸지 않는다(AC-e2-e3-54-23-007)
   export const TYPE_KEYS: readonly TypeKey[]   // 32개. 바꾸지 않는다
-  export interface AxesResult { subAxes: Readonly<Record<SubAxisId, number>>; e2: E2Judgement; e3: E3Judgement; typeKey: TypeKey }
+  export interface AxesResult { subAxes: Readonly<Record<SubAxisId, number>>; e2: E2Judgement; e3: E3Judgement; typeKey: TypeKey }   // e2·e3 는 새 필수 칸. 기존 통째 비교는 2.9 대로 고친다
   export function computeAxes(input: BirthInput): AxesResult   // 기준 시각 인자 없음. E2·E3 는 judgeE2·judgeE3 의 value
 
 packages/narrate/src/timing.ts
@@ -167,8 +169,9 @@ apps/web/components/result-layout/timing-messages.ts
 
 apps/web/components/reactions/ReactionList.tsx   // ADR-0017. 바뀌는 것만
   export interface ReactionListItem { itemKey: string; text: string; axis: TraitAxis }
-  export interface ReactionListProps { /* 기존 칸 */ items: readonly ReactionListItem[]; timingItem: ReactionListItem; afterTiming?: React.ReactNode }
+  export interface ReactionListProps { /* 기존 칸 */ items: readonly ReactionListItem[]; timingItem?: ReactionListItem; afterTiming?: React.ReactNode }
     // 성격 특징 항목(Key 03) 다음 시기 항목(Key 02: timing_item > TrackOnFirstView > timing_item_text, timing_yes, timing_no, …), 그 다음 afterTiming(진입)이 reaction_list 의 마지막 자식
+    // timingItem·afterTiming 이 없으면 바꾸기 전 마크업 그대로(2.7). 결과 페이지는 늘 timingItem 을 넘긴다
     // 응답 status 'saved' 를 받아 상태를 바꾼 뒤 trackEvent('trait_feedback', { axis: item.axis, value }) 한 번. cleared·실패에는 보내지 않는다
 
 apps/web/lib/analytics/events.ts   // ADR-0024. 바뀌는 것만
@@ -233,7 +236,7 @@ ADR-0028 N절 원문:
 
 테스트 계획 N절 2 원문:
 
-> 2. ADR 6절에 없거나 이름이 가정이라 S4a TASK-0a 가 확인해 ADR-0026·9002 N절에 적어야 TC 가 끝까지 닿는 것(엔지니어 확인 요청, 제안 표지 `[S3]`):
+> 2. ADR 6절에 없거나 이름이 가정이라 S4a TASK-0a 가 확인해 ADR-0026·0027 N절에 적어야 TC 가 끝까지 닿는 것(엔지니어 확인 요청, 제안 표지 `[S3]`):
 >    - ADR-0005 운세 달력 계산 함수의 이름과 기간 인자(TC-e2-e3-54-23-009·012). ADR-0026 6절은 `yearFortuneText` 만 적었다. 선택지: ADR-0026 6절에 달력 함수 시그니처(기준 시각 필수 인자)를 더한다 / ADR-0005 6절 함수를 그대로 쓴다고 N절에 적는다. 앞쪽을 권한다(AC-e2-e3-54-23-009·011 이 달력을 함께 본다).
 >    - 결과 페이지의 유형 이름 요소 Key(이 문서의 `TYPE_NAME_KEY`). result-expectation-gap 레지스트리에서 읽는다.
 >    - luck-deep 결제 확인 상태를 시험 저장소에 넣는 기존 경로와 `getReportView` 가 그것을 `pre_open`·`opened` 로 읽는지(TC-e2-e3-54-23-019).

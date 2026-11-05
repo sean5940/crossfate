@@ -6,9 +6,11 @@ S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 TASK-7 이 �
 
 | 원본 경로(Product) | git_blob | 이 파일의 절 |
 |---|---|---|
-| decisions/adr/0027-timing-item-entry-and-events.md | e90182be7f02a881733089f6b5f5561792c69a54 | 2절(2.5·2.6) |
-| decisions/adr/0028-deployment.md | 200556daf12d198976e617b71e270fc961d56cc3 | 2절 끝(7절 전제 일부) |
-| epics/e2-e3-54-23/test-plan.md | 1eb0bddbdbb082b4b7bc7a0fd77a380360edbb65 | 3절(TC 원문) |
+| decisions/adr/0027-timing-item-entry-and-events.md | be85e9dd68ffbe19f589a28653721db88b7913a7 | 2절(2.5·2.6) |
+| decisions/adr/0028-deployment.md | 77dbe6f64809b452bab4b21d28f74d0b4b7d16c8 | 2절 끝(7절 전제 일부) |
+| epics/e2-e3-54-23/test-plan.md | 66ebdf2e754dd7841a4f5cb7e627923a9154e9fc | 3절(TC 원문) |
+
+2026-11-06 S4a 재계획에서 새 판으로 고쳤다. 이 파일의 발췌는 새 판과 글자가 같다. 새 판 ADR-0027 2.7(필수 칸, `ReactionListProps.timingItem?`·`afterTiming?` 은 선택 칸)은 `context/TASK-5.md` 5절에 있다.
 
 ## 2. ADR-0027 2.5·2.6 (원문)
 
