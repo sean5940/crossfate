@@ -12,6 +12,7 @@ import { expect } from "vitest";
 
 import { installGtagProbe, type GtagCall } from "@/lib/analytics/__tests__/gtag-probe";
 import { resetAnalyticsForTest, trackEvent } from "@/lib/analytics/client";
+import type { AnalyticsEventName, AnalyticsEventParamMap } from "@/lib/analytics/events";
 
 import { MEASUREMENT_ID } from "../../../../integration_test/acceptance/e2-e3-54-23/support/fixtures";
 
@@ -36,12 +37,19 @@ export function customParams(call: GtagCall): Record<string, unknown> {
   return Object.fromEntries(Object.entries(call.params ?? {}).filter(([key]) => !GA4_DEFAULT_PARAMS.includes(key)));
 }
 
-/** 대역이 늘 0건을 내 거짓 통과하는 일을 막는 머리 단언이다. */
-export function assertProbeAlive(): void {
+/**
+ * 대역이 늘 0건을 내 거짓 통과하는 일을 막는 머리 단언이다.
+ * 기본은 테스트 계획 1절의 `result_section_view` 다. `baseline: green` 인 TC-027·031·032 파일은
+ * 테스트 계획 N절대로 `assertProbeAlive("checkout_view", { product: "luck-deep" })` 로 부른다.
+ */
+export function assertProbeAlive<E extends AnalyticsEventName = "result_section_view">(
+  name: E = "result_section_view" as E,
+  params: AnalyticsEventParamMap[E] = { section: "timing" } as AnalyticsEventParamMap[E],
+): void {
   const probe = installGa4Probe();
   try {
-    trackEvent("result_section_view", { section: "timing" });
-    expect(eventCalls(probe), "result_section_view 이벤트 1건이 대역에 잡혀야 한다").toHaveLength(1);
+    trackEvent(name, params);
+    expect(eventCalls(probe), `${name} 이벤트 1건이 대역에 잡혀야 한다`).toHaveLength(1);
   } finally {
     probe.restore();
     resetAnalyticsForTest();

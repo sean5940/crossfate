@@ -17,7 +17,10 @@ import type { AppLocale } from "@/i18n/config";
 import type { BirthFixtureInput } from "@/components/start-intent/birth-flow";
 import type { D1Database } from "@/lib/db/d1";
 
+import { createMemoryPurchaseStore } from "@/server/purchases/memory-purchase-store";
+
 import { SESSION_O, resetSession, sessionP, useSession } from "../../open-to-unlock/support/sessions";
+import { useStore } from "../../open-to-unlock/support/store-holder";
 import { creatorContext, otherBrowserContexts, restoreOwnerSecret, useBrowserContext, useOwnerSecret } from "../../result-expectation-gap/support/browser-context";
 import { renderStreamDocument, type StreamDocument } from "../../epic-20261102/support/tc-helpers";
 import { resetModuleHolders, useLibDbStore } from "./module-holders";
@@ -71,11 +74,16 @@ export function activeCookieHeader(): string | null {
   return activeCookie;
 }
 
-/** 쿠키 문맥·세션·열쇠·모듈 보관값을 처음 상태로 돌린다. TC 파일이 `afterEach` 에서 부른다. */
+/**
+ * 쿠키 문맥·세션·열쇠·모듈 보관값·구매 기록을 처음 상태로 돌린다. TC 파일이 `afterEach` 에서 부른다.
+ * 구매 기록 보관 모듈(`store-holder.ts`)에는 되돌리는 함수가 없어 빈 메모리 저장소를 다시 건다.
+ * 그러지 않으면 앞 TC 가 넣은 luck-deep 기록이 다음 TC 의 결과 화면에 남는다.
+ */
 export function resetResultWorld(): void {
   restoreOwnerSecret();
   resetSession();
   resetModuleHolders();
+  useStore(createMemoryPurchaseStore([]));
   activeCookie = null;
 }
 

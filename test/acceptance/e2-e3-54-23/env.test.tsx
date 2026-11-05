@@ -25,6 +25,7 @@ import { trackEvent } from "@/lib/analytics/client";
 
 import {
   React,
+  assertProbeAlive,
   createReactionDouble,
   customParams,
   eventCalls,
@@ -130,6 +131,10 @@ describe("env: GA4 대역", () => {
     const [call] = eventCalls(probe);
     expect(Object.keys(customParams(call as NonNullable<typeof call>))).toEqual(["layout"]);
   });
+
+  it("env: 머리 단언을 checkout_view luck-deep 으로 부르면 대역이 그 한 건을 잡아 통과한다", () => {
+    expect(() => assertProbeAlive("checkout_view", { product: "luck-deep" })).not.toThrow();
+  });
 });
 
 describe("env: 반응 요청 대역", () => {
@@ -197,6 +202,20 @@ describe("env: 반응 요청 대역", () => {
     const store = failingWrites(original);
 
     expect(await store.listReactions("r1")).toEqual({ k1: "yes" });
+  });
+
+  it("env: 대역을 거두면 fetch 만 원래대로 돌아오고 TC 가 따로 건 다른 전역은 남는다", () => {
+    const originalFetch = globalThis.fetch;
+    const matchMedia = vi.fn();
+    vi.stubGlobal("matchMedia", matchMedia);
+    const { double } = makeDouble();
+    expect(globalThis.fetch).not.toBe(originalFetch);
+
+    double.uninstall();
+
+    expect(globalThis.fetch).toBe(originalFetch);
+    expect(globalThis.matchMedia).toBe(matchMedia);
+    vi.unstubAllGlobals();
   });
 });
 

@@ -230,16 +230,6 @@ describe("env: 루트에서 워크스페이스 패키지 읽기", () => {
 
     expect(axes.SUB_AXIS_IDS).toHaveLength(19);
   });
-
-  it("env: 루트에서 @crossfate/axes 이름으로 바로 읽는 길이 풀리는지 결과를 기록한다", async () => {
-    const specifier = "@crossfate/axes";
-    const outcome = await import(/* @vite-ignore */ specifier).then(
-      () => "풀린다",
-      (error: unknown) => `풀리지 않는다: ${error instanceof Error ? error.message.split("\n")[0] : String(error)}`,
-    );
-
-    // 단언은 하지 않는다. PR 본문에 적을 실측 값이다.
-    console.info(`[env] 루트 import("@crossfate/axes") 결과: ${outcome}`);  });
 });
 
 describe("env: 모듈 대체와 되돌림", () => {
@@ -409,6 +399,16 @@ describe("env: 구매 기록 시드", () => {
 
     expect(await store.findBySubject("luck-deep", "r1")).toBeNull();
     expect(await store.findBySubject("match-deep", "r1")).not.toBeNull();
+  });
+
+  it("env: resetResultWorld 를 부르면 앞에서 넣은 luck-deep 기록이 구매 저장소에서 사라진다", async () => {
+    const { getPurchaseStore } = await import("@/server/purchases/purchase-store");
+    seedPurchases("luck-deep-opened", "r1");
+    expect(await getPurchaseStore().findBySubject("luck-deep", "r1")).not.toBeNull();
+
+    resetResultWorld();
+
+    expect(await getPurchaseStore().findBySubject("luck-deep", "r1")).toBeNull();
   });
 });
 

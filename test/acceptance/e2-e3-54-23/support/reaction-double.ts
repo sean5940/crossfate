@@ -14,11 +14,22 @@ import { createReactionBridge, type ReactionBridgeOptions } from "../../result-e
 
 export type ReactionDouble = ReturnType<typeof createReactionBridge>;
 
-/** 반응 다리를 만들어 `fetch` 에 끼워 돌려준다. */
+/**
+ * 반응 다리를 만들어 `fetch` 에 끼워 돌려준다.
+ * 앞 에픽 다리의 `uninstall()` 은 `vi.unstubAllGlobals()` 라 TC 가 따로 건 다른 전역(`matchMedia` 등)까지 푼다.
+ * 그래서 여기서는 `fetch` 와 `navigator.onLine` 만 되돌리는 `uninstall()` 로 바꿔 낸다.
+ */
 export function createReactionDouble(options: ReactionBridgeOptions): ReactionDouble {
   const bridge = createReactionBridge(options);
+  const originalFetch = globalThis.fetch;
   bridge.install();
-  return bridge;
+  return {
+    ...bridge,
+    uninstall: () => {
+      globalThis.fetch = originalFetch;
+      Reflect.deleteProperty(navigator, "onLine");
+    },
+  };
 }
 
 /** 저장과 지우기가 `error` 로 reject 하고 읽기는 원본 저장소가 답하는 저장소를 낸다. */
