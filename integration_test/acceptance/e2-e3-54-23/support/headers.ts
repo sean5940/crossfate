@@ -5,11 +5,16 @@
  *   `beforeAll` 이 던지면 vitest 는 그 파일의 시험을 실패가 아니라 건너뜀(skip)으로 바꾼다.
  *   `beforeEach` 로 부르면 머리가 어긋난 파일의 시험 하나하나가 AssertionError 로 실패한다.
  * - `once` 는 같은 약속을 돌려준다. 시험마다 다시 계산하지 않고 실패도 같은 오류로 되풀이된다.
- * - 문구 단언(`TIMING_SENTENCES`·`getTimingMessages`)과 GA4 머리 단언은 이 모듈에 두지 않는다.
- *   그 값을 채우는 task 보다 앞선 task 의 시험이 거기에 묶여 끝까지 빨갛게 남기 때문이다.
+ * - 문구 단언은 시기 문장과 진입 문구를 따로 둔다. 시기 문장(`assertTimingSentences`)과 지원 언어 판(`assertSupportedLocales`)은
+ *   TASK-3 뒤 시험 파일만, 진입 문구(`assertEntryLabels`)는 TASK-6 뒤 시험 파일만 부른다.
+ *   그 값을 채우는 task 보다 앞선 task 의 시험이 거기에 묶이면 끝까지 빨갛게 남기 때문이다.
+ * - GA4 머리 단언은 이 모듈에 두지 않는다.
  */
 
 import { expect } from "vitest";
+
+import { loadNarrate } from "./axes-access";
+import { ENTRY_LABEL_EXPECTED, TIMING_SENTENCES_EXPECTED } from "./copy";
 
 /** 골든 파일을 뽑은 기준 커밋이다. epic root 가 main 에서 갈라진 커밋이고 시험은 git 을 부르지 않는다. */
 export const GOLDEN_SOURCE_COMMIT = "7734b7f6a19685e34d3bdad4f0d56bcdd0e89255";
@@ -38,4 +43,50 @@ export async function assertBoundaryReferenceTimes(): Promise<void> {
 export function assertGoldenHead(name: string, golden: { source_commit: string; extracted_by: string }): void {
   expect(golden.source_commit, `${name} 의 source_commit`).toBe(GOLDEN_SOURCE_COMMIT);
   expect(golden.extracted_by, `${name} 의 extracted_by`).not.toBe("");
+}
+
+/** 켜진 언어에 영어가 든 것을 본다. jsdom 파일도 부를 수 있게 서버 모듈을 끌어오지 않는다. */
+export async function assertEnglishLocaleOn(): Promise<void> {
+  const { enabledLocales } = await import("@/i18n/config");
+  expect(enabledLocales(), "영어가 켜져 있어야 한다").toContain("en");
+}
+
+/** 지원하는 언어 판 목록이 시기 문장·현재 국면 낱말·특징 문장에서 같고 ko·en 을 담는지 본다. TASK-3 뒤 시험 파일만 부른다. */
+export async function assertSupportedLocales(): Promise<void> {
+  const { CURRENT_PHASE_WORDS, E2_E3_TRAIT_SENTENCES, TIMING_SENTENCES } = await loadNarrate();
+  const locales = Object.keys(TIMING_SENTENCES).sort();
+
+  expect(Object.keys(CURRENT_PHASE_WORDS).sort(), "CURRENT_PHASE_WORDS 의 언어 판").toEqual(locales);
+  expect(Object.keys(E2_E3_TRAIT_SENTENCES).sort(), "E2_E3_TRAIT_SENTENCES 의 언어 판").toEqual(locales);
+  expect(locales, "지원하는 언어 판").toEqual(expect.arrayContaining(["ko", "en"]));
+}
+
+/** 시기 특징 문장 여섯이 화면 명세 3절 문구와 글자 그대로 같은지 본다. 어긋난 칸을 모아 한 번에 보인다. TASK-3 뒤 시험 파일만 부른다. */
+export async function assertTimingSentences(): Promise<void> {
+  const { TIMING_SENTENCES } = await loadNarrate();
+  const mismatches: string[] = [];
+
+  for (const locale of ["ko", "en"] as const) {
+    for (const band of ["early", "mid", "late"] as const) {
+      const actual = TIMING_SENTENCES[locale]?.[band];
+      const expected = TIMING_SENTENCES_EXPECTED[locale][band];
+      if (actual !== expected) mismatches.push(`TIMING_SENTENCES.${locale}.${band}: 기대 ${JSON.stringify(expected)} / 실제 ${JSON.stringify(actual)}`);
+    }
+  }
+
+  expect(mismatches, "시기 특징 문장이 화면 명세와 다른 칸").toEqual([]);
+}
+
+/** luck-deep 진입 문구 둘이 화면 명세 3절 문구와 글자 그대로 같은지 본다. 가격 자리는 결제 화면이 쓰는 기존 가격 표기로 채운다. TASK-6 뒤 시험 파일만 부른다. */
+export async function assertEntryLabels(): Promise<void> {
+  const { products } = await loadNarrate();
+  const { luckDeepEntryLabel } = await import("@/components/result-layout/timing-messages");
+  const mismatches: string[] = [];
+
+  const ko = luckDeepEntryLabel("ko", products("ko")["luck-deep"].priceLabel);
+  if (ko !== ENTRY_LABEL_EXPECTED.ko) mismatches.push(`진입 문구 ko: 기대 ${JSON.stringify(ENTRY_LABEL_EXPECTED.ko)} / 실제 ${JSON.stringify(ko)}`);
+  const en = luckDeepEntryLabel("en", null);
+  if (en !== ENTRY_LABEL_EXPECTED.en) mismatches.push(`진입 문구 en: 기대 ${JSON.stringify(ENTRY_LABEL_EXPECTED.en)} / 실제 ${JSON.stringify(en)}`);
+
+  expect(mismatches, "진입 문구가 화면 명세와 다른 칸").toEqual([]);
 }
