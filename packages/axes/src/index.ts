@@ -6,13 +6,16 @@
  * 엔진을 건드리지 않는다.
  */
 
-import type { AllReadings, SystemId } from "@crossfate/engines";
+import type { AllReadings, BirthInput, SystemId } from "@crossfate/engines";
 
 import { AXES, AXIS_BY_ID, DOMAINS, EXPECTED_RULE_COUNT, axesOfDomain } from "./definitions";
+import type { SubAxisId, TypeKey } from "./keys";
 import { NUMEROLOGY_RULES } from "./rules/numerology";
 import { SAJU_RULES } from "./rules/saju";
 import { THAI_RULES } from "./rules/thai";
 import { WESTERN_RULES } from "./rules/western";
+import { computeTimingIndicators } from "./timing/indicators";
+import { judgeE2, judgeE3, type E2Judgement, type E3Judgement } from "./timing/judge";
 import type { AxisDef, AxisId, AxisScore, AxisVerdict } from "./types";
 import { judge, sortByInterest } from "./verdict";
 
@@ -20,6 +23,11 @@ export * from "./basis";
 export * from "./types";
 export * from "./definitions";
 export * from "./verdict";
+export * from "./keys";
+export * from "./time/kst";
+export * from "./timing/indicators";
+export * from "./timing/judge";
+export * from "./timing/spec";
 
 /**
  * 한 축에 대해 참여 체계의 점수를 모은다.
@@ -78,6 +86,24 @@ export function crossRead(readings: AllReadings): CrossReading {
     byAxis,
     splits: verdicts.filter((v) => v.kind === "split"),
     consensus: verdicts.filter((v) => v.kind === "consensus"),
+  };
+}
+
+export interface AxesResult {
+  subAxes: Readonly<Record<SubAxisId, number>>;
+  e2: E2Judgement;
+  e3: E3Judgement;
+  typeKey: TypeKey;
+}
+
+/** 구현 전 스텁이다. 소축 점수와 유형 키를 채우는 일은 뒤 task 가 맡는다. */
+export function computeAxes(input: BirthInput): AxesResult {
+  const indicators = computeTimingIndicators(input);
+  return {
+    subAxes: {} as Record<SubAxisId, number>,
+    e2: judgeE2(indicators),
+    e3: judgeE3(indicators),
+    typeKey: "",
   };
 }
 
