@@ -19,9 +19,12 @@
  * 떠오르게 한다. 장면은 열쇠의 다섯 방향과 어긋나지 않게 고른다.
  */
 
+import { TYPE_KEYS as AXES_TYPE_KEYS, type TypeKey } from "@crossfate/axes";
+
 import { fmt } from "./format";
 import type { Locale } from "./locale";
 import { pack } from "./packs";
+import type { NarrateLocale } from "./timing";
 
 export interface TypeName {
   name: string;
@@ -39,7 +42,7 @@ export interface TypeName {
 }
 
 /** 유형 열쇠마다 그림 파일. 언어와 상관없다. */
-const TYPE_ART: Record<string, string> = {
+const TYPE_ART: Record<TypeKey, string> = {
   "발산-순환-속전-확장-만기": "bright-falcon.webp",
   "발산-순환-속전-확장-조기": "dawn-swallow.webp",
   "발산-순환-속전-심화-만기": "dusk-leopard.webp",
@@ -74,13 +77,18 @@ const TYPE_ART: Record<string, string> = {
   "축적-축적-만전-심화-조기": "garden-firefly.webp",
 };
 
-/** 서른두 가지가 빠짐없이 있는지 확인하려고 내보낸다. */
-export const TYPE_KEYS = Object.keys(TYPE_ART);
+/** 서른두 가지가 빠짐없이 있는지 확인하려고 내보낸다. 목록은 axes 가 들고 있다. */
+export const TYPE_KEYS: readonly TypeKey[] = AXES_TYPE_KEYS;
 
 /** 그림 파일 이름 서른두 개. 화면이 그림 유무를 가릴 때 쓴다. */
 export const TYPE_ART_FILES = Object.values(TYPE_ART);
 
 const FALLBACK_KEY = "발산-순환-속전-확장-만기";
+
+/** 구현 전 스텁이다. 기준 시각 인자 없이 유형 이름을 돌려주는 일은 뒤 task 가 채운다. */
+export function typeName(_typeKey: TypeKey, _locale: NarrateLocale): string {
+  return "";
+}
 
 /** 그 언어의 유형 이름 서른두 가지. */
 export function typeNames(locale: Locale): Record<string, TypeName> {
