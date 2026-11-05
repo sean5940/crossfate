@@ -187,4 +187,10 @@ name = "reactions"
 synonyms_ko = ["결과 반응", "맞다 아니다 반응"]
 description = "결과에 맞다·아니다로 답하는 반응 버튼 화면 조각"
 path_hints = ["apps/web/components/reactions/"]
+
+[[domains]]
+name = "db"
+synonyms_ko = ["저장소 구현", "파일 저장소", "D1 저장소"]
+description = "결과·궁합·구매 기록을 메모리·파일·D1 구현으로 저장하는 저장소 계층(apps/web/lib/db/)"
+path_hints = ["apps/web/lib/db/"]
 ```
