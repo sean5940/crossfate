@@ -6,9 +6,11 @@ S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 TASK-5 가 �
 
 | 원본 경로(Product) | git_blob | 이 파일의 절 |
 |---|---|---|
-| decisions/adr/0027-timing-item-entry-and-events.md | e90182be7f02a881733089f6b5f5561792c69a54 | 2절(2절 결정·2.1·2.2·2.3) |
-| decisions/adr/0026-birth-only-timing-axes.md | 96a5adf37a2481369868d4bc2abb7d1681d0e09a | 3절(2.7) |
-| epics/e2-e3-54-23/test-plan.md | 1eb0bddbdbb082b4b7bc7a0fd77a380360edbb65 | 4절(TC 원문) |
+| decisions/adr/0027-timing-item-entry-and-events.md | be85e9dd68ffbe19f589a28653721db88b7913a7 | 2절(2절 결정·2.1·2.2·2.3), 5절(2.7) |
+| decisions/adr/0026-birth-only-timing-axes.md | 7535d63be3fabdf057949a6b81c45fd45c1cfed7 | 3절(2.7) |
+| epics/e2-e3-54-23/test-plan.md | 66ebdf2e754dd7841a4f5cb7e627923a9154e9fc | 4절(TC 원문) |
+
+2026-11-06 S4a 재계획에서 위 셋의 새 판으로 고쳤다. 2·3·4절 발췌는 새 판과 글자가 같고, 새 판에 생긴 ADR-0027 2.7(필수 칸과 기존 시험)을 5절로 더했다.
 
 ## 2. ADR-0027 2절 (원문 발췌)
 
@@ -73,3 +75,15 @@ verifies: AC-e2-e3-54-23-020; oracle: integration
 - 전제: 픽스처 P1. 로캘 `ko`. `TrackOnFirstView` 를 모듈 대체해 `<div data-probe="first-view" data-event={event} data-params={JSON.stringify(params)}>{children}</div>` 를 그리게 한다.
 - 동작: 결과를 만들고 두 문맥으로 `resultPageElement` 를 렌더한다.
 - 관측 결과: 렌더마다 `data-probe="first-view"` 가 정확히 1개이고 `data-event` 가 `result_section_view`, `data-params` 가 `{"section":"timing"}` 이다. 그 프로브 안 Key 요소가 결과를 만든 브라우저에서는 `02.timing_item_text` 하나, 다른 브라우저에서는 `01.timing_text` 하나다. `TIMING_VIEW_THRESHOLD` 가 0.5 다.
+
+## 5. ADR-0027 2.7 타입에 더하는 칸과 기존 인수 테스트 (원문)
+
+- HTTP 응답은 바꾸지 않는다. 반응 API(`POST /api/result-reactions`, ADR-0017)는 항목 확인 집합만 넓히고(2.3) 응답 본문 칸을 더하지 않는다. 결제 화면·동의 API 도 그대로다.
+- 모델 타입에 더하는 칸은 필수로 둔다: `ResultReading.timing`·`ResultReading.typeKey`, `ResultBodyModel.timing`·`ResultBodyModel.luckDeepEntryShown`, `assembleResultBody` 입력의 `luckDeepEntryShown`. 결과에는 늘 시기 문장이 하나 있고 진입을 보일지는 늘 정해지므로 선택 칸으로 두면 빠뜨린 것을 타입이 잡지 못한다.
+- 컴포넌트 props 의 새 칸은 선택으로 둔다: `ReactionListProps.timingItem?`·`afterTiming?`. 둘 다 없으면 `ReactionList` 가 바꾸기 전과 같은 마크업을 그려 기존 `ReactionList` 시험이 그대로 돈다. 결과 페이지는 늘 `timingItem` 을 넘긴다.
+- `AnalyticsEventParamMap`·`ANALYTICS_EVENT_PARAMS`·`ANALYTICS_PARAM_VALUES` 는 이름 셋을 더하고 `ANALYTICS_EVENT_PARAMS` 값 타입을 `readonly string[]` 으로 넓힌다. 기존 넷의 키와 허용 값은 그대로다.
+- 기존 시험(result-expectation-gap·epic-20261102·fortune-calendar)이 위 필수 칸이 든 객체나 `ANALYTICS_EVENT_PARAMS` 를 통째로 견주면(`toEqual`·`toStrictEqual`·스냅숏) 빨개진다. 칸을 더하는 task(TASK-0a 스텁)가 같은 커밋에서 그 단언을 기존 칸만 견주는 꼴(`toMatchObject` 나 기존 칸을 골라 낸 비교)로 고치고 기존 기대값은 바꾸지 않는다. 시험이 쓰는 결과 읽기·본문 모델 픽스처 생성 함수는 같은 task 가 새 칸을 채우게 고친다. `assembleResultBody` 를 직접 부르는 기존 시험은 `luckDeepEntryShown` 을 그 시험이 본 문맥(산 결과면 `false`, 사지 않은 판매 열린 결과면 `true`)으로 명시해 넘긴다.
+- 시기 덩어리(`timing_block`)가 유형 다음에 들어와 본문 자식 순서를 통째로 나열해 견주던 기존 단언이 바뀐다. 이것은 칸 추가가 아니라 이 에픽의 동작 변경이라 덩어리를 그리는 구현 task 가 기존 요소들 사이의 순서는 그대로 두고 새 덩어리 자리만 더해 고친다. ADR-0016 의 덩어리 5개 이하 단언은 그대로 선다(2.3).
+- 이 에픽의 인수 테스트는 위 타입을 통째로 견주지 않고 필요한 칸만 본다. TASK-0a 가 고친 기존 시험 파일 목록을 N절에 적는다.
+
+이 계획에서의 읽기(S4a 재계획 2026-11-06): 머지된 TASK-0a 는 이 절이 생기기 전 판으로 돌아 `ResultReading.timing`·`typeKey`, `ResultBodyModel.timing`·`luckDeepEntryShown`, `assembleResultBody` 입력의 `luckDeepEntryShown` 을 선택 칸으로 두었다(`assemble.ts` 주석 「칸을 채우는 task 가 시험과 함께 필수로 바꾼다」). 그래서 필수로 바꾸는 일과 그에 따른 기존 비인수 시험·픽스처 생성 함수 고침은 칸을 채우는 구현 task 가 같은 PR 에서 한다: `ResultReading.timing`·`typeKey`·`ResultBodyModel.timing` 은 TASK-5, `luckDeepEntryShown` 두 자리는 TASK-6. 앞 에픽 인수 시험(QA 경로)의 통째 비교·픽스처는 엔지니어 PR 이 고칠 수 없어 TASK-1(QA)이 먼저 고친다.

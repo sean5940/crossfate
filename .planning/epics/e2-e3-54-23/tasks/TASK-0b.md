@@ -60,3 +60,15 @@ superseded-by: null
 - TC-e2-e3-54-23-012 는 골든과 같은 값을 보지만 새 심볼(`yearFortuneText` 의 필수 기준 시각)에 기대어 스텁에서 red 다. TC-e2-e3-54-23-006 도 `computeTimingIndicators` 에 기대어 red 다(테스트 계획 N절 7).
 - TC-e2-e3-54-23-018 은 GA4 대역을 써서 TASK-7 에 둔다(진입 목적지만 보는 TC-017 이 TASK-6 의 V 다). 그래야 GA4 머리 단언이 TASK-6 단독 green 을 막지 않는다.
 - 남은 위험: TC-e2-e3-54-23-004 의 쌍 찾기(테스트 계획 N절 5)와 TC-033·034 의 실행 시간은 구현이 들어와야 드러난다. 시간 제한은 파일 안에서 정하고 job 명령에 인자를 더하지 않는다.
+
+### blocked 사유 (2026-11-05)
+
+멈춘 이유: 워커가 사람 판단이 필요하다고 멈췄다 (`needs_human`)
+재개 조건: 워커 로그·PR 본문에 남긴 질문의 답을 정한 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=needs_human · 워커가 적은 이유: TC-002 원문 단언이 스텁 위에서 통과함. task 3절대로 테스트 계획 수정(상류 결함)이 필요하고 draft PR https://github.com/sean5940/crossfate/pull/385 에 적어 둠 · 세션 4d3e39dc-5ae8-4965-bdad-3a473096a457 · 기록: ultra_run_one (2026-11-05)
+
+### blocked 사유 (2026-11-05)
+
+멈춘 이유: 인수 테스트가 assertion 실패로만 red 가 아니거나 테스트가 없는 TC 가 있거나 --exclude-tags acceptance 실행이 green 이 아니다 (`red_first_missing`)
+재개 조건: 인수 테스트를 assertion 실패로 red 가 되게 고치고 나머지 테스트를 green 으로 맞춘 뒤 todo 로 되돌린다
+근거: PR #385 · head a8070a5 · tests: {"counts": {"TC-e2-e3-54-23-001": 1, "TC-e2-e3-54-23-002": 1, "TC-e2-e3-54-23-003": 1, "TC-e2-e3-54-23-004": 1, "TC-e2-e3-54-23-005": 1, "TC-e2-e3-54-23-006": 1, "TC-e2-e3-54-23-007": 1, "TC-e2-e3-54-23-008": 1, "TC-e2-e3-54-23-009": 1, "TC-e2-e3-54-23-011": 1, "TC-e2-e3-54-23-012": 1, "TC-e2-e3-54-23-013": 1, "TC-e2-e3-54-23-014": 1, "TC-e2-e3-54-23-015": 1, "TC-e2-e3-54-23-016": 1, "TC-e2-e3-54-… · 검증: sdlc_task_verify (2026-11-05)

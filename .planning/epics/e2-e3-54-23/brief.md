@@ -9,9 +9,9 @@ project: crossfate
 stack: null
 epic-key: e2-e3-54-23
 input-docs:
-  - epics/e2-e3-54-23/approvals/2P-e2-e3-54-23-01@88c77d3780a10e3e0b77ec074625e2145472c8be.md
-  - epics/e2-e3-54-23/approvals/DESIGN-e2-e3-54-23@34ad2985cad8fc63e7cece195858d72b8740a4aa.md
-  - epics/e2-e3-54-23/approvals/PRD-e2-e3-54-23@3977676eb4d5258f87590f07e5183c014c6e637c.md
+  - epics/e2-e3-54-23/approvals/2P-e2-e3-54-23-01@eb0581ee5299be367a3564459c5371af0ddb381f.md
+  - epics/e2-e3-54-23/approvals/DESIGN-e2-e3-54-23@9a56732552c48e7145465fdf71808c2c02e4ce1b.md
+  - epics/e2-e3-54-23/approvals/PRD-e2-e3-54-23@52872bf92d8628721c5ae4f026c3f7422ff63e49.md
 related: []
 supersedes: null
 superseded-by: null
@@ -25,58 +25,58 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 
 | 단계 | 승인 ID | 승인 blob | 승인 기록 |
 |---|---|---|---|
-| S1 | 2P-e2-e3-54-23-01 | 88c77d3780a10e3e0b77ec074625e2145472c8be | epics/e2-e3-54-23/approvals/2P-e2-e3-54-23-01@88c77d3780a10e3e0b77ec074625e2145472c8be.md |
-| S2 | PRD-e2-e3-54-23 | 3977676eb4d5258f87590f07e5183c014c6e637c | epics/e2-e3-54-23/approvals/PRD-e2-e3-54-23@3977676eb4d5258f87590f07e5183c014c6e637c.md |
-| S3 | DESIGN-e2-e3-54-23 | 34ad2985cad8fc63e7cece195858d72b8740a4aa | epics/e2-e3-54-23/approvals/DESIGN-e2-e3-54-23@34ad2985cad8fc63e7cece195858d72b8740a4aa.md |
+| S1 | 2P-e2-e3-54-23-01 | eb0581ee5299be367a3564459c5371af0ddb381f | epics/e2-e3-54-23/approvals/2P-e2-e3-54-23-01@eb0581ee5299be367a3564459c5371af0ddb381f.md |
+| S2 | PRD-e2-e3-54-23 | 52872bf92d8628721c5ae4f026c3f7422ff63e49 | epics/e2-e3-54-23/approvals/PRD-e2-e3-54-23@52872bf92d8628721c5ae4f026c3f7422ff63e49.md |
+| S3 | DESIGN-e2-e3-54-23 | 9a56732552c48e7145465fdf71808c2c02e4ce1b | epics/e2-e3-54-23/approvals/DESIGN-e2-e3-54-23@9a56732552c48e7145465fdf71808c2c02e4ce1b.md |
 
 ## 2. S1 대상 파일
 
 | Product 경로 | blob |
 |---|---|
-| epics/e2-e3-54-23/two-pager.md | 88c77d3780a10e3e0b77ec074625e2145472c8be |
+| epics/e2-e3-54-23/two-pager.md | eb0581ee5299be367a3564459c5371af0ddb381f |
 
 ## 3. S2 대상 파일
 
 | Product 경로 | blob |
 |---|---|
-| epics/e2-e3-54-23/prd.md | 351ca83820c99d52216bdb8625e0ae78aa3f2f42 |
-| epics/e2-e3-54-23/ux/analysis.md | b082efe88080972f99fba491ddd432a490cae67f |
+| epics/e2-e3-54-23/prd.md | 40a5afe28db456746a02c53d054000d94d5f5955 |
+| epics/e2-e3-54-23/ux/analysis.md | b680afab32e3a866b1476da390fbd60a6e3ec4d3 |
 
 ## 4. S3 대상 파일
 
 | Product 경로 | blob |
 |---|---|
-| DESIGN.md | ac22d09e53424ac1d7827a299c4c81a3778bd551 |
-| decisions/adr/0026-birth-only-timing-axes.md | 96a5adf37a2481369868d4bc2abb7d1681d0e09a |
-| decisions/adr/0027-timing-item-entry-and-events.md | e90182be7f02a881733089f6b5f5561792c69a54 |
-| decisions/adr/0028-deployment.md | 200556daf12d198976e617b71e270fc961d56cc3 |
+| DESIGN.md | 86545787001a4d290d1da5e8179f24fd65d1a5dd |
+| decisions/adr/0026-birth-only-timing-axes.md | 7535d63be3fabdf057949a6b81c45fd45c1cfed7 |
+| decisions/adr/0027-timing-item-entry-and-events.md | be85e9dd68ffbe19f589a28653721db88b7913a7 |
+| decisions/adr/0028-deployment.md | 77dbe6f64809b452bab4b21d28f74d0b4b7d16c8 |
 | decisions/uxdr/0021-timing-item-and-luck-deep-entry.md | abc8d68f0ce8cbced1e239a682ee5782e4d526eb |
 | epics/e2-e3-54-23/analytics-spec.md | cf66840ddb445d70db308a16de3da3aa525eb8c3 |
 | epics/e2-e3-54-23/criteria.json | aff3b5a7c82be6811bc9f6d260de68ae1eddac7f |
-| epics/e2-e3-54-23/release.json | 970559a99c834856cdc52f33976bd8a6093a215e |
-| epics/e2-e3-54-23/test-plan.md | 1eb0bddbdbb082b4b7bc7a0fd77a380360edbb65 |
-| epics/e2-e3-54-23/ux/analysis.md | b082efe88080972f99fba491ddd432a490cae67f |
+| epics/e2-e3-54-23/release.json | 80396e839fd40493b6a5b49f8f8849bf9ac47d14 |
+| epics/e2-e3-54-23/test-plan.md | 66ebdf2e754dd7841a4f5cb7e627923a9154e9fc |
+| epics/e2-e3-54-23/ux/analysis.md | b680afab32e3a866b1476da390fbd60a6e3ec4d3 |
 | epics/e2-e3-54-23/ux/flows.json | 798937edb5df15d984cb0d53b1cb37193a253940 |
 | epics/e2-e3-54-23/ux/keys.md | 1fb4e08d0b971e206cc45973134282c104c9325c |
-| epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-01.default.png | 4ce85f5c80f269fc2b6ba5cb1f9e3d72ae47a4e3 |
+| epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-01.default.png | f6cb8e46e7a67d1981a431ea08cf4fba7b32384e |
 | epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-01.loading.png | 110b2935b83d272f95a971366c58ff2084b7d6aa |
-| epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-01.md | 042d7032af87c6cfab4870c9f2a40fc8d6b6a11a |
+| epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-01.md | a97bef006ae7212db1df7ea211ba7d8ffc937c54 |
 | epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-01.purchased.png | 934aaba090c9e35291593095c0d832b6a35dcc28 |
-| epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-01.shared.png | 2551f2a12a156e3b1230f3158a59bafed0608e24 |
-| epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-02.default.png | d4976c3d2854a38960b27ace4ac61a457631a29e |
-| epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-02.error.png | 89df971a8fd6b2498b4e9955ac9a79dc892d1e94 |
-| epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-02.loading.png | 34d18582434a36ba0b7a845bef75814357e306c7 |
-| epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-02.md | 8cfbe42bb767806b2cc2febc97f4d1202a006203 |
-| epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-02.offline.png | a6ba3b00ecf7f1056be6da5ef323f17463fb9b7a |
-| epics/e2-e3-54-23/ux/screens/source.json | 0ea5311d3ef0fb1a62a0000ef17a24b36678682d |
-| epics/e2-e3-54-23/ux/screens/source/claude-design/UX-e2-e3-54-23-01.default.dc.html | ede4edffadf511572492c68cef64b030b492055c |
+| epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-01.shared.png | 95eb6b10e0292ce65a1568332cf96aebf187dc90 |
+| epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-02.default.png | f6e2f90c9814bf7a77831546ce103c131250b53f |
+| epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-02.error.png | 6ae42e2e74dfe96554b04216ec182a4c588af540 |
+| epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-02.loading.png | 040033ab39d86c49708f94831faa53f5a8b34b88 |
+| epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-02.md | 205cf351a5a360fd3d1dd7f0c5e6fda76596b58c |
+| epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-02.offline.png | 9a954a0d8b62e11efc53cb541b50ae6fa85b3c70 |
+| epics/e2-e3-54-23/ux/screens/source.json | 41da3f2ed664f67346dd2c25448a07733d4e1651 |
+| epics/e2-e3-54-23/ux/screens/source/claude-design/UX-e2-e3-54-23-01.default.dc.html | f65827bf32efd0581f83f1c4cbe63702e3938502 |
 | epics/e2-e3-54-23/ux/screens/source/claude-design/UX-e2-e3-54-23-01.loading.dc.html | 318cbc04a69ea69d77b694216dd580b5184603d3 |
 | epics/e2-e3-54-23/ux/screens/source/claude-design/UX-e2-e3-54-23-01.purchased.dc.html | 3ca845e2edea9ba5da879fa23d46f45e71bdf7cd |
-| epics/e2-e3-54-23/ux/screens/source/claude-design/UX-e2-e3-54-23-01.shared.dc.html | bf140480fe8774341faa93fe3a9a572b22791654 |
-| epics/e2-e3-54-23/ux/screens/source/claude-design/UX-e2-e3-54-23-02.default.dc.html | f40f7bdb8957047d270d5761adb834aa878c7b0a |
-| epics/e2-e3-54-23/ux/screens/source/claude-design/UX-e2-e3-54-23-02.error.dc.html | b8d13dad996b1785a987a7bd6354e3644b6442c1 |
-| epics/e2-e3-54-23/ux/screens/source/claude-design/UX-e2-e3-54-23-02.loading.dc.html | 0bcac15c4094f3f17c159a70cf73486755fcbd3b |
-| epics/e2-e3-54-23/ux/screens/source/claude-design/UX-e2-e3-54-23-02.offline.dc.html | 9f14142ddea089262fa38e47d5f6d5096588f042 |
+| epics/e2-e3-54-23/ux/screens/source/claude-design/UX-e2-e3-54-23-01.shared.dc.html | 04337289f096df8713ead425f2fe6381cb0f46bc |
+| epics/e2-e3-54-23/ux/screens/source/claude-design/UX-e2-e3-54-23-02.default.dc.html | 4169a41cd24c25d64a39ee9dce45c3a66f1831b3 |
+| epics/e2-e3-54-23/ux/screens/source/claude-design/UX-e2-e3-54-23-02.error.dc.html | 71806c7e68c05d4b1d23e0059ace4c65bd5063ff |
+| epics/e2-e3-54-23/ux/screens/source/claude-design/UX-e2-e3-54-23-02.loading.dc.html | 405bb57f519c07ae938d9b6c051f26f2318dc6aa |
+| epics/e2-e3-54-23/ux/screens/source/claude-design/UX-e2-e3-54-23-02.offline.dc.html | fa59adc4ee47521bf377d4b5b11f6c4e751763fc |
 | epics/e2-e3-54-23/ux/screens/source/claude-design/canvas.json | 2d8a53f7f74cb3512711a67089c9d25802420e75 |
 | epics/e2-e3-54-23/ux/screens/source/claude-design/support.js | 910d9a3fc1c0827f43bc5bdccfd97f774a6e3f3e |
 
@@ -86,7 +86,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 
 ### 5.1 UX-e2-e3-54-23-01 결과 페이지의 시기 특징 자리
 
-- 출처: `epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-01.md` (승인 blob `042d7032af87c6cfab4870c9f2a40fc8d6b6a11a`)
+- 출처: `epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-01.md` (승인 blob `a97bef006ae7212db1df7ea211ba7d8ffc937c54`)
 - decided-by: UXDR-0021
 - `na:` 상태: empty, error, offline
 
@@ -96,7 +96,8 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 >
 > - 유형 이름·그림 다음 반응 항목 묶음의 성격 특징 3~4개 뒤에 시기 특징 항목 하나가 마지막 항목으로 온다. 항목의 모양·상태는 UX-e2-e3-54-23-02 다.
 > - 시기 특징 문장은 이른·중간·늦은 세 구간 가운데 그 결과의 구간 하나를 3절의 고정 문장으로 말한다. 나이 숫자(대운 시작 나이, 생애 주기 시작 나이)를 보이지 않는다(REQ-e2-e3-54-23-010).
-> - 시기 특징 항목 바로 다음 형제가 luck-deep 진입 링크다. 항목과 12px 떨어지고 반응 버튼과 8px 넘게 떨어진다. 글자 링크 꼴(DESIGN.md `entry-link`: 장밋빛 `gold` 글자 16px 700, 밑줄 4px 띄움, 채움·테두리 없음, 누르는 자리 높이 44px)이고 끝에 화살표를 두지 않는다. 진입은 ink 바탕 위에 놓여 gold / ink 4.91:1 로 본문 합격이다. 라일락·살구 면 위에는 두지 않는다(gold 4.24·4.37 미달). 유료 안내 자리가 이미 주 행동이라 진입은 보조 단계로 둔다(DESIGN.md 화면 규칙 2).
+> - 시기 특징 항목 바로 다음 형제가 luck-deep 진입 링크다. 항목과 12px 떨어지고 반응 버튼과 8px 넘게 떨어진다. 글자 링크 꼴(DESIGN.md `entry-link`: 장밋빛 `gold` 글자 14px 700, 밑줄 4px 띄움, 채움·테두리 없음, 누르는 자리 높이 44px)이고 끝에 화살표를 두지 않는다. 진입은 ink 바탕 위에 놓여 gold / ink 4.91:1 로 본문 합격이다. 라일락·살구 면 위에는 두지 않는다(gold 4.24·4.37 미달). 유료 안내 자리가 이미 주 행동이라 진입은 보조 단계로 둔다(DESIGN.md 화면 규칙 2).
+> - 진입 글자는 반응 선택지 글자(14px 600)와 같은 14px 이고 시기 특징 문장(16px)보다 작다. must 흐름인 시기 문장 읽기와 맞다·아니다 고르기가 먼저 읽히고 should 인 진입은 그 뒤에만 눈에 들어오게 한다(analysis.md 1절 우선순위 반영).
 > - 진입을 누르면 그 결과의 기존 luck-deep 결제 화면이 열린다. 유료 안내 자리의 결제 화면 진입(`ux.result_expectation_gap.01.paid_checkout_entry`)과 같은 폼·주소로 상품 luck-deep 을 연다. 결제 화면의 꼴은 바꾸지 않는다.
 > - 유형 이름과 E2·E3 특징 문장은 지원하는 언어 판마다 시기 특징 뜻의 새 글이고 「현재」·「지금」·「올해」·「요즘」·「국면」(en 은 now·current·this year·these days·phase)을 담지 않는다(REQ-e2-e3-54-23-011, UXDR-0021).
 > - 같은 출생 입력이면 언제 열어도 같은 유형 이름·유형 키·시기 문장이다. 바꾸기 전에 만든 결과도 열 때 새 정의로 보인다(REQ-e2-e3-54-23-001·014).
@@ -153,7 +154,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 
 ### 5.2 UX-e2-e3-54-23-02 시기 특징 반응 항목
 
-- 출처: `epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-02.md` (승인 blob `8cfbe42bb767806b2cc2febc97f4d1202a006203`)
+- 출처: `epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-02.md` (승인 blob `205cf351a5a360fd3d1dd7f0c5e6fda76596b58c`)
 - decided-by: UXDR-0021
 - `na:` 상태: empty
 
@@ -253,7 +254,7 @@ Decision 절 원문:
 
 ### 5.4 프로젝트 DESIGN.md
 
-- 출처: `DESIGN.md` (승인 blob `ac22d09e53424ac1d7827a299c4c81a3778bd551`)
+- 출처: `DESIGN.md` (승인 blob `86545787001a4d290d1da5e8179f24fd65d1a5dd`)
 
 원문:
 
@@ -428,7 +429,7 @@ Decision 절 원문:
 > - 결제 구획(Paywall, `components/Paywall.tsx` + `components/premium/productSection.ts`): 상품 이름(title, gold-soft), 한 줄 소개, 받는 것 목록, 「무료로 이미 본 것」 접힘, 미리보기, 그 아래 line 으로 나눈 결제 칸. 바깥 틀은 반경 24·gold 70% 2px 테두리·#262b3d→ink-soft 그라데이션·금빛 번짐이다. 중첩·번짐·눈썹이 개선 대상이다(U-05, U-04).
 > - 고정 구매 바(sticky-buy-bar, `components/StickyBuyBar.tsx`): 결과를 내리는 동안 화면 아래에 뜨는 바. ink-soft 95% 면, gold 40% 위 테두리, 안에 주 버튼 하나(상품 이름 … 가격 + 아래 꺾쇠). 누르면 결제 구획으로 스크롤하고 포커스를 옮긴다. 결제 구획이 보이거나 지나가면 숨는다. 아이폰 홈 막대 자리(`safe-area-inset-bottom`)만큼 아래를 띄운다.
 > - 동의 띠(consent-band, `components/analytics/ConsentBanner.tsx`): 화면 아래 고정 띠. card 바탕과 위쪽 line 한 줄, 뒤를 덮는 막·모달 없음, 포커스를 가두지 않음. 설명 한 문장(14px text), gold-soft 처리방침 링크 한 줄, 조용한 버튼 둘(허용·거부)을 같은 너비로 한 줄. 띠 높이를 `--consent-banner-h` 로 알려 본문 끝 여백과 `scroll-padding-bottom` 을 그만큼 둔다. 수락 버튼은 `data-sdlc-consent="accept"` 를 단다.
-> - 보조 진입 링크(entry-link): 화면에 이미 주 버튼이 있을 때 다른 결제·상세 화면으로 가는 세 번째 길. gold 글자 700, 밑줄(4px 띄움), 채움·테두리 없음, 누르는 자리 높이 44. 끝 화살표·가운데점 없이 누르면 일어날 일과 가격을 글로 말한다. 첫 사용은 결과 페이지 시기 특징 뒤 luck-deep 진입(UXDR-0021).
+> - 보조 진입 링크(entry-link): 화면에 이미 주 버튼이 있을 때 다른 결제·상세 화면으로 가는 세 번째 길. gold 글자 14px(small) 700, 밑줄(4px 띄움), 채움·테두리 없음, 누르는 자리 높이 44. 곁의 본문(16px)이나 선택 칸 글자(14px)보다 크게 두지 않아 그 화면의 주 흐름보다 앞서 보이지 않게 한다. 끝 화살표·가운데점 없이 누르면 일어날 일과 가격을 글로 말한다. 첫 사용은 결과 페이지 시기 특징 뒤 luck-deep 진입(UXDR-0021).
 > - 시기 특징 문단: 다른 브라우저 결과의 선택지 없는 한 문단. body·text, 테두리·채움 없음. 반응 항목 칸(card)과 모양을 달리해 고를 수 있는 것으로 읽히지 않게 한다.
 > - 로딩 화면(`components/LoadingScreen.tsx`): 네 점이 가운데로 모이는 그림 아래 지금 하는 일을 한 줄씩 바꿔 보인다. 문구 묶음은 화면마다 따로다(`reading`·`match`·`luck` 등). 동작 줄이기면 가운데 빛만 3초 주기로 숨 쉰다.
 > - 법적 고지 절(처리방침 Google Analytics 항목): `h2` 아래 소제목 `h3` 로 칸을 나누고 표 대신 정의 목록(`dl`)을 줄마다 쌓아 375px 에서 넘치지 않게 한다.

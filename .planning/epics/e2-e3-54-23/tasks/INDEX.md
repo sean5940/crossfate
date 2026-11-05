@@ -3,7 +3,7 @@
 doc-type: task-index
 template-version: task-index/v1.0
 created: 2026-11-05
-last-reviewed: 2026-11-05
+last-reviewed: 2026-11-06
 status: active
 epic-key: e2-e3-54-23
 input-docs:
@@ -31,7 +31,7 @@ superseded-by: null
 
 성격 유형(소축 19·유형 32)의 시기 소축 E2·E3 를 그해 세운·수비학 개인년·지금 대운 대신 출생 입력에서 나온 시기 지표(성별 있음: 대운 시작 나이 구간·순역행·좋은 대운 자리·생애 주기 수, 성별 없음: 생애 주기 수)만 받는 순수 판정으로 다시 정의하고, 경계 상수를 604명 표본 절차로 정해 코드와 설계 스펙 문서에 박는다(ADR-0026). 엔진·축·문장 패키지에서 고정 기준 시각과 인자 없는 현재 시각 읽기를 없애 그해 값은 호출 쪽이 넘긴 기준 시각의 KST 연도로만 셈한다. 결과 화면은 결과를 만든 브라우저에서 반응 묶음 끝에 시기 특징 항목, 다른 브라우저에서 유형 다음 시기 특징 문단을 두고 그 바로 뒤에 기존 luck-deep 결제 화면으로 가는 글자 링크를 둔다. GA4 이벤트 셋(`result_view`·`result_section_view`·`trait_feedback`)을 epic-20261102 의 `trackEvent` 한 길에 더한다(ADR-0027). 배포는 운영자가 배포 체크리스트로 한 번 한다(ADR-0028).
 
-첫 계획이다. 진입 웨이브는 TASK-0a(스텁·시험 도움 모듈·Source 대응표)·0d(테스트 환경)·0b(자동 TC 32개·골든)와 머지 게이트 TASK-0m 이고, 구현 웨이브는 QA 시험 정비 하나(TASK-1)와 엔지니어 task 일곱(TASK-2~8)이다. TASK-0c 는 만들지 않았다(N절).
+2026-11-06 재계획이다(N절 끝). 진입 웨이브는 TASK-0a(스텁·시험 도움 모듈·Source 대응표)·0d(테스트 환경)·0b(자동 TC 32개·골든)와 머지 게이트 TASK-0m 이고, 구현 웨이브는 QA 시험 정비 하나(TASK-1)와 엔지니어 task 일곱(TASK-2~8)이다. TASK-0c 는 만들지 않았다(N절).
 
 - brief: [brief.md](../brief.md)
 - 설계 사본(S4b 워커용): [context/TASK-0a.md](../context/TASK-0a.md)(ADR-0026·0027 6절 원문, ADR N절의 TASK-0a 확인 목록, S4a 가 본 Source 값), [context/TASK-0d.md](../context/TASK-0d.md)(테스트 계획 1·4절 원문), [context/TASK-0b.md](../context/TASK-0b.md)(테스트 계획 5절·N절 원문과 TC 원문 자리 표), task 별 context(ADR 해당 절과 그 task 의 TC 원문)
@@ -48,11 +48,11 @@ python3 ~/.ai-config/scripts/task_index_sync.py verify e2-e3-54-23   # 어긋난
 
 | Task | 제목 | 상태 | 의존성 | 검증 항목 수 |
 |---|---|---|---|---|
-| [TASK-0a](./TASK-0a.md) | ADR-0026·0027 6절의 새 심볼과 시험 도움 모듈을 타입 기본값 스텁으로 두고 ADR N절이 TASK-0a 에 맡긴 Source 대응을 적는다 | todo | _N/A_ | 5 |
+| [TASK-0a](./TASK-0a.md) | ADR-0026·0027 6절의 새 심볼과 시험 도움 모듈을 타입 기본값 스텁으로 두고 ADR N절이 TASK-0a 에 맡긴 Source 대응을 적는다 | done | _N/A_ | 5 |
 | [TASK-0b](./TASK-0b.md) | 테스트 계획의 자동 TC 32개와 골든 파일 넷을 인수 테스트로 쓰고 TASK-0a 스텁 대상에서 baseline green 넷 밖은 assertion 으로 실패하는지 확인한다 | todo | TASK-0a, TASK-0d | 5 |
-| [TASK-0d](./TASK-0d.md) | e2-e3-54-23 TC 가 함께 쓸 픽스처·Key 상수·문구 기대값·GA4·관찰자·반응 요청 대역과 시간대 자식 프로세스 실행을 QA 경로 지원 모듈에 두고 이 저장소에서 서는지 확인한다 | todo | TASK-0a | 5 |
+| [TASK-0d](./TASK-0d.md) | e2-e3-54-23 TC 가 함께 쓸 픽스처·Key 상수·문구 기대값·GA4·관찰자·반응 요청 대역과 시간대 자식 프로세스 실행을 QA 경로 지원 모듈에 두고 이 저장소에서 서는지 확인한다 | done | TASK-0a | 5 |
 | [TASK-0m](./TASK-0m.md) | 진입 웨이브(스텁·인수 테스트·테스트 환경)가 epic root 에 머지된 것을 확인하는 머지 게이트 | todo | TASK-0a, TASK-0b, TASK-0d | 2 |
-| [TASK-1](./TASK-1.md) | 앞 에픽 인수 시험과 지원 모듈이 고정 기준 시각 상수·옛 E2·E3 판정 값·결과 화면 덩어리 목록을 글자로 박은 곳을 정의 변경 앞뒤 모두 green 인 꼴로 고친다 | todo | TASK-0m | 4 |
+| [TASK-1](./TASK-1.md) | 앞 에픽 인수 시험과 지원 모듈이 고정 기준 시각 상수·옛 E2·E3 판정 값·결과 화면 덩어리 목록을 글자로 박은 곳을 정의 변경 앞뒤 모두 green 인 꼴로 고친다 | todo | TASK-0m | 5 |
 | [TASK-2](./TASK-2.md) | E2·E3 를 출생 입력에서 나온 시기 지표만 받는 순수 판정으로 다시 정의하고 604명 표본 절차로 경계 상수를 정해 코드와 설계 스펙 문서에 박으며 유형 계산이 기준 시각을 읽지 않게 한다 | todo | TASK-0m, TASK-1 | 5 |
 | [TASK-3](./TASK-3.md) | 시기 특징 문장 사전과 현재 국면 낱말 검사를 두고 E2·E3 특징 문장과 E2·E3 뜻을 담은 유형 이름을 ko·en 판에서 「피다」 계열 시기 뜻으로 다시 쓴다 | todo | TASK-0m, TASK-2 | 4 |
 | [TASK-4](./TASK-4.md) | 엔진·축·문장 패키지에서 고정 기준 시각 상수와 인자 없는 현재 시각 읽기를 없애 그해 값이 필요한 함수만 기준 시각을 필수 인자로 받고 연도를 kstYear 하나로 셈하며 기존 시험은 2026-09-06 KST 를 인자로 넘긴다 | todo | TASK-0m, TASK-1, TASK-3 | 5 |
@@ -168,4 +168,12 @@ TASK-0b 는 TC 를 그 TC 를 `tested-by` 로 가진 task 별 파일에 나눈�
   4. GA4 대역 머리 단언과 `baseline: green` 의 충돌(QA, 테스트 계획 1절 「GA4 대역」·N절 7, 제안 표지 `[S3]`): 1절은 이벤트를 보는 widget TC 파일 머리에서 `trackEvent('result_section_view', …)` 1건을 먼저 단언하라고 했지만 `result_section_view` 는 TASK-7 전에는 허용 이름 밖이라 0건이다. 그래서 `baseline: green` 인 027·031·032 파일에서 그 단언을 그대로 두면 작성 직후 red 가 된다. 기본값: 그 세 파일은 같은 거짓 통과 막기를 이미 허용된 `checkout_view`(`product`=`luck-deep`) 1건으로 한다(TASK-0b 2절). 테스트 계획 1절에 이 예외를 적는 일은 QA·사람 몫이다.
   5. TC-018 의 자리(QA): TC-018 은 AC-016(진입)과 AC-022(`checkout_view`)를 함께 보고 GA4 대역을 쓴다. 진입 task(TASK-6) 단독으로는 GA4 머리 단언이 서지 않아 TASK-7 의 V 로 두었다. AC-016 의 진입 쪽은 TASK-6 의 TC-017 이 덮는다.
   6. 경계 상수 절차 실패(PO, ADR-0026 2.6 절차 4·N절): 다섯 후보 모두 32 유형을 못 내면 TASK-2 가 blocked 로 올리고 범위 질문(`[S2]`)이 된다.
+- 2026-11-06 재계획(S4a 새 실행 반복 1). 입력 사본에 `findings/` 가 없다. 계기는 TASK-0b 의 blocked(PR #385, TC-e2-e3-54-23-002 가 스텁 위에서 통과해 `red_first_missing`)이고, S3 가 Q-e2-e3-54-23-01 답 「단언 더하기」 로 테스트 계획·ADR 을 고쳐 다시 승인됐다. 입력에서 바뀐 것과 계획에서 고친 것:
+  1. 테스트 계획 TC-e2-e3-54-23-002 관측 결과(성별 있는 입력의 `saju` 가 null 이 아니고 성별 없는 입력은 null)와 ADR-0026 2.1 의 같은 계약: `context/TASK-2.md` 2·4절과 `context/TASK-0b.md` 1·4·5절, `context/TASK-0a.md` 2절 주석을 새 원문으로 고쳤다. 스텁(늘 `saju: null`)에서 TC-002 가 red 가 되어 TASK-0b V2 의 「28개 실패·4개 통과」 가 그대로 선다. 그래서 TASK-0b 본문은 바꾸지 않고 blocked 사유의 재개 조건(테스트 계획 수정)이 채워져 `status: todo` 로 되돌렸다. 워커는 PR #385 를 이어 받아 TC-002 단언을 새 원문대로 고친다.
+  2. ADR-0026 2.9·ADR-0027 2.7·ADR-0028 7절 ④(필수 칸 `AxesResult.e2`·`e3`, `ResultReading.timing`·`typeKey`, `ResultBodyModel.timing`·`luckDeepEntryShown`, `assembleResultBody` 입력의 `luckDeepEntryShown` 과 기존 시험의 통째 비교·픽스처 고침): ADR 은 이 일을 TASK-0a 에 맡겼지만 TASK-0a 는 그 절이 생기기 전 판으로 돌아 머지됐다. `AxesResult.e2`·`e3` 는 이미 필수이고 CIC-0001 이 green 이라 남은 일이 없다. 결과 쪽 다섯 칸은 선택 칸으로 남아 있다(`assemble.ts` 26~39행, `result-reading-source.ts` 53·55행). 그래서 앞 에픽 인수 시험(QA 경로) 쪽 고침을 TASK-1 2절 「필수 칸 준비」·V5 로, 필수로 바꾸기와 비인수 시험 고침을 칸을 채우는 TASK-5(`timing`·`typeKey`)·TASK-6(`luckDeepEntryShown`) 2절 「필수 칸」·V3 로 나눴다. 순서는 TASK-1 → … → 5 → 6 이라 엔지니어 PR 이 QA 경로를 고칠 일이 없다. 원문은 `context/TASK-5.md` 5절과 `context/TASK-1.md` 6·7절에 실었다. `ReactionListProps.timingItem` 은 새 판대로 선택 칸이다(지금 Source 도 선택 칸).
+  3. 화면 명세 UX-e2-e3-54-23-01 이 진입 글자를 16px 에서 14px 로 낮췄다(DESIGN.md `entry-link` 도 14px). TASK-6 2절의 글자 크기를 고치고 V3 에 확인을 더했다. 원문은 `context/TASK-6.md` 4절이다.
+  4. ADR 임시 ID `9002` 가 `0027` 로 번호를 받았다. context 사본의 그 자리를 고쳤다.
+  5. 모든 context 사본의 출처 해시를 입력 매니페스트의 `git_blob` 으로 바꾸고 각 파일 1절에 바뀐 발췌와 그대로인 발췌를 적었다.
+  - 고친 task 는 아직 시작하지 않은 TASK-1·5·6 셋이고 각 N절에 고친 까닭을 적었다. done 인 TASK-0a·0d 본문은 고치지 않았다. TASK-1 의 검증 항목 수가 4 에서 5 로 늘었다. 구현 task 의 deps·`tested-by`·`authors` 와 TC 배정은 바뀌지 않았다.
+  - 작업 디렉토리 루트의 `ultra.config.json` 은 Source 루트로 이어진 심볼릭 링크라 읽지도 고치지도 않았다(sdlc-plan 처리 절차 3).
 - S4b 워커는 Product 를 읽지 못해 설계 원문을 `context/` 열한 파일과 brief.md 5절에 옮겼다. 원문과 다르면 원문이 이긴다. 이 세션이 읽은 Source 는 로컬 `epic/e2-e3-54-23`(`7734b7f6`)이고 `context/TASK-0a.md` 5절 값은 TASK-0a 가 원격 epic root 에서 다시 확인한다.

@@ -6,8 +6,10 @@ S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 TASK-8 이 �
 
 | 원본 경로(Product) | git_blob | 이 파일의 절 |
 |---|---|---|
-| decisions/adr/0028-deployment.md | 200556daf12d198976e617b71e270fc961d56cc3 | 2절(2절 결정·부연), 3절(6절) |
-| epics/e2-e3-54-23/test-plan.md | 1eb0bddbdbb082b4b7bc7a0fd77a380360edbb65 | 4절(TC 원문) |
+| decisions/adr/0028-deployment.md | 77dbe6f64809b452bab4b21d28f74d0b4b7d16c8 | 2절(2절 결정·부연), 3절(6절) |
+| epics/e2-e3-54-23/test-plan.md | 66ebdf2e754dd7841a4f5cb7e627923a9154e9fc | 4절(TC 원문) |
+
+2026-11-06 S4a 재계획에서 새 판으로 고쳤다. 바뀐 것은 임시 ID `9002` 를 번호가 붙은 `0027` 로 고친 한 곳이고 나머지 발췌는 새 판과 글자가 같다.
 
 ## 2. ADR-0028 2절 (원문)
 
@@ -36,7 +38,7 @@ S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 TASK-8 이 �
 
 ## 3. ADR-0028 6절 배포 체크리스트 꼴 (원문)
 
-새 코드 심볼은 ADR-0026·9002 6절에 있다. 이 ADR 은 배포 체크리스트 꼴만 정한다.
+새 코드 심볼은 ADR-0026·0027 6절에 있다. 이 ADR 은 배포 체크리스트 꼴만 정한다.
 
 ```text
 .planning/epics/e2-e3-54-23/deploy-checklist.md   // Source 저장소. 경로는 가정

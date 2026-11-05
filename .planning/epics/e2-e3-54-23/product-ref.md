@@ -1,9 +1,9 @@
 ---
 doc-type: product-ref
 product-project: crossfate
-product-commit: 46899fb97781e1c4dfa39ea3a5dd4a58e224c498
-approval: INDEX-e2-e3-54-23@ccae32b0ce8d53dc491d9bc10cb14095de9c868b
-approved-at: 2026-11-05T09:38:46+09:00
+product-commit: f4e70755d57e92ddbb77706b6dc0fdc6f758a236
+approval: INDEX-e2-e3-54-23@3a3bce138f4cf2f178ba0358f41be61664876743
+approved-at: 2026-11-06T08:28:12+09:00
 ---
 
 # e2-e3-54-23 Product 참조

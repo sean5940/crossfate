@@ -6,8 +6,11 @@ S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 TASK-6 이 �
 
 | 원본 경로(Product) | git_blob | 이 파일의 절 |
 |---|---|---|
-| decisions/adr/0027-timing-item-entry-and-events.md | e90182be7f02a881733089f6b5f5561792c69a54 | 2절(2.3 첫 줄·2.4) |
-| epics/e2-e3-54-23/test-plan.md | 1eb0bddbdbb082b4b7bc7a0fd77a380360edbb65 | 3절(TC 원문) |
+| decisions/adr/0027-timing-item-entry-and-events.md | be85e9dd68ffbe19f589a28653721db88b7913a7 | 2절(2.3 첫 줄·2.4) |
+| epics/e2-e3-54-23/test-plan.md | 66ebdf2e754dd7841a4f5cb7e627923a9154e9fc | 3절(TC 원문) |
+| epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-01.md | a97bef006ae7212db1df7ea211ba7d8ffc937c54 | 4절(진입 글자 크기) |
+
+2026-11-06 S4a 재계획에서 새 판으로 고쳤다. 2·3절 발췌는 새 판과 글자가 같다. 새 판 ADR-0027 2.7(`luckDeepEntryShown` 두 자리를 필수 칸으로)은 `context/TASK-5.md` 5절에 있다. 화면 명세의 진입 글자 크기가 바뀐 것을 4절에 적었다.
 
 ## 2. ADR-0027 2.3 첫 줄과 2.4 (원문)
 
@@ -37,3 +40,10 @@ verifies: AC-e2-e3-54-23-017; oracle: integration
 - 전제: 픽스처 P1 결과 셋: (가) luck-deep 결제 확인·열기 전, (나) luck-deep 결제 확인·연 뒤, (다) match-deep 만 결제 확인. 구매 행은 `sqliteD1()` 에 기존 결제 확인 기록 경로로 넣는다(ADR-0016 `getReportView` 가 (가)·(나)를 `pre_open`·`opened` 로 읽는지 먼저 단언한다, N절 2). 로캘 `ko`.
 - 동작: 셋마다 두 문맥으로 `resultPageElement` 를 렌더한다. `luckDeepEntryShownFor` 를 (`ko`, true)·(`ko`, false)·(판매 닫힘 로캘, false)로 부른다.
 - 관측 결과: (가)·(나) 렌더마다 `01.luck_deep_entry` 가 0개이고 시기 특징 문장 요소 S 의 바로 다음 요소가 진입이 아니다. 결과를 만든 브라우저에서 `02.timing_item` 이 `reaction_list` 의 마지막 자식이다. 시기 특징 문장은 그대로 1개 있다. (다) 렌더에는 진입이 1개 있다(상품을 가린다). `luckDeepEntryShownFor` 가 차례로 false·true·false 다.
+
+## 4. 화면 명세 UX-e2-e3-54-23-01 default 의 진입 줄 (원문)
+
+- 시기 특징 항목 바로 다음 형제가 luck-deep 진입 링크다. 항목과 12px 떨어지고 반응 버튼과 8px 넘게 떨어진다. 글자 링크 꼴(DESIGN.md `entry-link`: 장밋빛 `gold` 글자 14px 700, 밑줄 4px 띄움, 채움·테두리 없음, 누르는 자리 높이 44px)이고 끝에 화살표를 두지 않는다. 진입은 ink 바탕 위에 놓여 gold / ink 4.91:1 로 본문 합격이다. 라일락·살구 면 위에는 두지 않는다(gold 4.24·4.37 미달). 유료 안내 자리가 이미 주 행동이라 진입은 보조 단계로 둔다(DESIGN.md 화면 규칙 2).
+- 진입 글자는 반응 선택지 글자(14px 600)와 같은 14px 이고 시기 특징 문장(16px)보다 작다. must 흐름인 시기 문장 읽기와 맞다·아니다 고르기가 먼저 읽히고 should 인 진입은 그 뒤에만 눈에 들어오게 한다(analysis.md 1절 우선순위 반영).
+
+화면 명세 N절: 2026-11-05 S3 재실행에서 진입 글자를 16px 에서 14px 로 낮췄다. 배치·문구·Key·상태는 그대로다. DESIGN.md `entry-link` 도 14px(small) 700 이다(`brief.md` 5.4절).

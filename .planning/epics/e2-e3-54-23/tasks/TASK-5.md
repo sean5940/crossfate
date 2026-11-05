@@ -3,7 +3,7 @@
 doc-type: task
 template-version: task/v1.0
 created: 2026-11-05
-last-reviewed: 2026-11-05
+last-reviewed: 2026-11-06
 status: todo
 epic-key: e2-e3-54-23
 task-id: TASK-5
@@ -42,23 +42,25 @@ superseded-by: null
   - `apps/web/app/[locale]/result/[id]/page.tsx`: 결과 읽기의 시기 칸을 조립에 넘기고 `<ResultViewTracker typeKey={reading.typeKey} />` 를 결과 본문 안에 둔다(컴포넌트 몸체는 TASK-7). 시각 값은 DESIGN.md 토큰(`brief.md` 5.4절)과 화면 명세 수치를 따른다.
   - 저장된 옛 결과(ADR-0026 2.7): 결과 행·그룹 멤버·궁합·OG 가 유형 키·유형 이름·E2·E3 값을 저장해 화면이 그 값을 읽는 곳(TASK-0a 대응표)을 다시 계산으로 바꾼다. `apps/web/test-support/legacy-results.ts` 의 `seedLegacyResults`(덤프를 `sqliteD1()` 에 넣는다)를 채운다.
   - 결과 화면 그림·Key·덩어리를 박아 둔 비인수 단위 시험(`apps/web/**/__tests__/**`)을 고친다.
+  - 필수 칸(ADR-0027 2.7, ADR-0028 7절 ④, 원문 사본 `context/TASK-5.md` 5절): 이 PR 에서 `ResultReading.timing`·`ResultReading.typeKey`(`result-reading-source.ts`)와 `ResultBodyModel.timing`(`assemble.ts`)을 선택 칸에서 필수 칸으로 바꾸고 `assemble.ts` 의 「선택 칸으로 둔다」 주석을 지운다. 같은 PR 안에서 그 타입을 통째로 견주던 비인수 시험(`toEqual`·`toStrictEqual`·스냅숏, 예: `apps/web/server/result-view/__tests__/assemble.test.ts`)을 기존 칸만 견주는 꼴로 고치고 기존 기대값은 바꾸지 않으며, 비인수 시험의 결과 읽기·본문 모델 픽스처 생성 함수가 새 칸을 채우게 한다. `luckDeepEntryShown` 두 자리는 TASK-6 이 필수로 바꾼다. `ReactionListProps.timingItem`·`afterTiming` 은 선택 칸 그대로 둔다.
 - 명시적 제외 (non-goals): luck-deep 진입과 목적지 함수·진입 문구(TASK-6), GA4 이벤트 몸체(`ResultViewTracker`·`TrackOnFirstView`·`trait_feedback`, TASK-7), 결제 화면, 성격 설명 접힌 본문에 시기 문장 다시 넣기, 반응 저장소 꼴 변경, 앞 에픽 인수 시험(QA 경로).
 - 건드리면 회귀 나는 것 (이미 맞게 도는 코드·설정): result-expectation-gap 의 성격 특징 항목 3~4개·`03.reaction_item` Key·고르기 순서, 접힘 밖 덩어리 5개 이하, 반응 API 의 `unknown_item`, 열람한 유료 본문 스냅숏(ADR-0006)과 굳힌 그룹 판(ADR-0007), 결과 페이지 로딩 표시.
 
 ## 3. 의존성
 
-- 선행 task: TASK-0m, TASK-4(같은 결과 읽기 파일에서 기준 시각 흐름을 먼저 정리한다. TASK-2·3 의 `judgeE2`·`timingSentence`·`typeName` 을 import 한다)
+- 선행 task: TASK-0m, TASK-4(같은 결과 읽기 파일에서 기준 시각 흐름을 먼저 정리한다. TASK-2·3 의 `judgeE2`·`timingSentence`·`typeName` 을 import 한다). TASK-1(앞 에픽 인수 시험의 손으로 만든 결과 읽기에 새 칸을 채운다)은 TASK-4 를 거쳐 간접 선행이다.
 - 외부 자원·결정: TASK-0a 셈에서 E2·E3 를 뺀 특징 수가 3 미만인 유형이 있거나 바꾸기 전 반응 항목 앞 4개에 E2·E3 문장이 든 사람이 있으면 ADR-0027 N절 상류 확인 요청 셋째의 기본값(a, 그대로 둔다)으로 진행하고 PR 본문에 그 수를 적는다.
 
 ## 4. 검증 기준
 
 - [ ] V1 [integration]: `corepack pnpm test integration_test/acceptance/e2-e3-54-23` 에서 TC-e2-e3-54-23-014(두 문맥·지원 언어 판마다 시기 특징 문장 정확히 1, 구간 문장, 나이 숫자 0)·016(시기 항목 정확히 1이 성격 특징 항목 뒤, 맞다·아니다 `aria-pressed="false"`, 항목 키 `axis_e2:<구간>:0`, 저장 `saved`, 다른 키 `unknown_item`)의 테스트가 모두 통과한다.
 - [ ] V2 [integration]: 같은 실행에서 TC-e2-e3-54-23-020(옛 결과 덤프 20행이 새 유형 이름·유형 키·시기 문장으로 보임)·021(결과 보기 추적 프로브 정확히 1, 유형 키가 화면 유형과 같음)·024(처음 보임 추적 프로브 정확히 1, 안의 Key 가 시기 문장 요소 하나)의 테스트가 모두 통과한다.
-- [ ] V3 [static]: CIC-0001 다섯 명령이 이 순서로 모두 종료 코드 0 이다. `python3 ~/.ai-config/scripts/sdlc/ui_lint.py apps/web` 의 출력에서 이 PR 이 더하거나 고친 파일(`git diff --name-only origin/epic/e2-e3-54-23...HEAD -- apps/web` 목록)에 걸린 위반이 0이다.
+- [ ] V3 [static]: CIC-0001 다섯 명령이 이 순서로 모두 종료 코드 0 이다. `rg -n "timing\?:|typeKey\?:" apps/web/server/result-view/result-reading-source.ts apps/web/server/result-view/assemble.ts` 가 0줄이다(2절 「필수 칸」). `python3 ~/.ai-config/scripts/sdlc/ui_lint.py apps/web` 의 출력에서 이 PR 이 더하거나 고친 파일(`git diff --name-only origin/epic/e2-e3-54-23...HEAD -- apps/web` 목록)에 걸린 위반이 0이다.
 - [ ] V4 [integration·widget·golden]: `corepack pnpm test test/acceptance integration_test/acceptance` 에서 base(epic root)에서 통과하던 테스트가 하나도 실패하지 않는다(result-expectation-gap 반응 항목·덩어리 시험, TC-e2-e3-54-23-001~009·011~013·015·033·034 포함). `git diff --name-only origin/epic/e2-e3-54-23...HEAD` 가 `test/acceptance/**`·`integration_test/acceptance/**` 를 담지 않는다.
 
 ## N. Notes
 
 - stack_references: ~/.ai-config/stacks/nextjs/*.md, ~/.ai-config/references/ui-quality.md
 - 화면 batch 를 끝낼 때 `ui-quality.md` 5절 출시 전 확인(375·1280 폭, 키보드, 동작 줄이기, 빈·로딩·오류 상태)을 개발 서버에서 보고 구현 문서에 적는다. 시기 항목 저장됨 표시는 gold 글자가 아니라 gold-soft 글자다(DESIGN.md U-15, UXDR-0021 N절).
+- 2026-11-06 S4a 재계획에서 2절 「필수 칸」 과 V3 의 `rg` 확인을 더했다. 머지된 TASK-0a 가 새 판 ADR-0027 2.7 이전 판으로 돌아 칸을 선택으로 두었기 때문이다(INDEX N절).
 - 시기 항목은 `TrackOnFirstView` 로 감싸지만 이 task 에서 그 컴포넌트는 TASK-0a 스텁(자식만 그림)이다. 이벤트가 실제로 나가는지는 TASK-7 의 TC-025 가 본다.

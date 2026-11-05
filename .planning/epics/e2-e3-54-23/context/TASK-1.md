@@ -6,9 +6,12 @@ S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 TASK-1 이 �
 
 | 원본 경로(Product) | git_blob | 이 파일의 절 |
 |---|---|---|
-| decisions/adr/0026-birth-only-timing-axes.md | 96a5adf37a2481369868d4bc2abb7d1681d0e09a | 2절(2.8) |
-| decisions/adr/0028-deployment.md | 200556daf12d198976e617b71e270fc961d56cc3 | 3절(7절 일부) |
-| epics/e2-e3-54-23/test-plan.md | 1eb0bddbdbb082b4b7bc7a0fd77a380360edbb65 | 4절(5절 일부) |
+| decisions/adr/0026-birth-only-timing-axes.md | 7535d63be3fabdf057949a6b81c45fd45c1cfed7 | 2절(2.8) |
+| decisions/adr/0028-deployment.md | 77dbe6f64809b452bab4b21d28f74d0b4b7d16c8 | 3절(7절 일부) |
+| epics/e2-e3-54-23/test-plan.md | 66ebdf2e754dd7841a4f5cb7e627923a9154e9fc | 4절(5절 일부) |
+| decisions/adr/0027-timing-item-entry-and-events.md | be85e9dd68ffbe19f589a28653721db88b7913a7 | 6절(2.7 일부) |
+
+2026-11-06 S4a 재계획에서 새 판으로 고쳤다. 2·3·4절 발췌는 새 판과 글자가 같다. 새 판에 생긴 ADR-0027 2.7·ADR-0028 7절 ④(필수 칸과 기존 시험의 통째 비교·픽스처)를 6절에, 그에 닿는 앞 에픽 인수 시험 위치를 7절에 더했다.
 
 ## 2. ADR-0026 2.8 다른 에픽 골든과 시험 (원문)
 
@@ -37,3 +40,25 @@ CIC-0002 「이 에픽에서 덮는 것」 끝 부분:
 - `integration_test/acceptance/fortune-calendar/support/b27-reading-source.ts:26` 이 `COMPUTE_ALL_REFERENCE_NOW_ISO`·`computeAll` 을 `packages/engines/src/index` 에서 import 하고 59행에서 `computeAll({ date: birth }, new Date(COMPUTE_ALL_REFERENCE_NOW_ISO))` 를 부른다.
 - `integration_test/acceptance/result-expectation-gap/page-render.ts:50` 은 `SAVED_AT = "2026-09-06T00:00:00.000Z"` 문자 상수라 상수 삭제와 무관하다.
 - `test/acceptance/**` 에는 `2026-09-06`·`COMPUTE_ALL_REFERENCE_NOW_ISO` 가 없다.
+
+## 6. ADR-0027 2.7·ADR-0028 7절 ④ 가운데 이 task 에 닿는 줄 (원문)
+
+ADR-0027 2.7:
+
+> - 모델 타입에 더하는 칸은 필수로 둔다: `ResultReading.timing`·`ResultReading.typeKey`, `ResultBodyModel.timing`·`ResultBodyModel.luckDeepEntryShown`, `assembleResultBody` 입력의 `luckDeepEntryShown`. 결과에는 늘 시기 문장이 하나 있고 진입을 보일지는 늘 정해지므로 선택 칸으로 두면 빠뜨린 것을 타입이 잡지 못한다.
+> - 기존 시험(result-expectation-gap·epic-20261102·fortune-calendar)이 위 필수 칸이 든 객체나 `ANALYTICS_EVENT_PARAMS` 를 통째로 견주면(`toEqual`·`toStrictEqual`·스냅숏) 빨개진다. 칸을 더하는 task(TASK-0a 스텁)가 같은 커밋에서 그 단언을 기존 칸만 견주는 꼴(`toMatchObject` 나 기존 칸을 골라 낸 비교)로 고치고 기존 기대값은 바꾸지 않는다. 시험이 쓰는 결과 읽기·본문 모델 픽스처 생성 함수는 같은 task 가 새 칸을 채우게 고친다. `assembleResultBody` 를 직접 부르는 기존 시험은 `luckDeepEntryShown` 을 그 시험이 본 문맥(산 결과면 `false`, 사지 않은 판매 열린 결과면 `true`)으로 명시해 넘긴다.
+
+ADR-0028 7절 「정의 변경 PR 묶음」 ④ 끝:
+
+> 같은 꼴의 기존 인수 시험은 CIC-0002 라 머지를 막지 않지만 같은 PR 에서 함께 고친다(ADR-0026 2.9·ADR-0027 2.7 이 칸을 더하는 task 에 맡겼다).
+
+이 계획에서의 읽기: 머지된 TASK-0a 는 위 칸을 선택 칸으로 두어 앞 에픽 인수 시험을 고치지 않았다. 칸을 필수로 바꾸고 채우는 것은 엔지니어 task(TASK-5·6)인데 엔지니어 PR 은 QA 경로를 고칠 수 없다. 그래서 앞 에픽 인수 시험 쪽의 고침을 이 task 가 앞서 한다. 지금 칸이 선택이라 이 task 가 새 칸을 채워 넘겨도 지금 판에서 green 이고, TASK-5·6 이 필수로 바꾼 뒤에도 green 이다.
+
+## 7. S4a 재계획(2026-11-06)이 로컬 `epic/e2-e3-54-23` 에서 본 값
+
+- `integration_test/acceptance/result-expectation-gap/page-order.test.ts` 172·248·259·287행이 `assembleResultBody({ reading, isCreator, saved, messages, paidSlotShown })` 를 `luckDeepEntryShown` 없이 부른다.
+- `integration_test/acceptance/result-expectation-gap/env.test.ts` 123행 `stubReading`·163행·309행(`satisfies ResultReading`)이 `ResultReading` 객체를 손으로 만든다. `timing`·`typeKey` 칸이 없다. TASK-5 가 조립에서 `reading.timing` 을 읽으면 이 객체로 부른 조립이 실행 중에 깨진다(인수 경로는 `typecheck` 밖이라 타입 검사가 잡지 못한다).
+- `integration_test/acceptance/result-expectation-gap/support/reading-fixture.ts` 의 `ReadingPatch`(`Partial<ResultReading>`)는 운영 `buildResultReading` 결과에 덧씌우므로 새 칸이 그대로 따라온다.
+- `test/acceptance/epic-20261102/ga4-privacy.test.tsx` 224행이 `ANALYTICS_EVENT_PARAMS[name]` 를 기존 넷 이름마다 `toEqual` 로 본다. 새 세 이름은 보지 않으므로 그대로 둔다.
+- 비인수 시험 가운데 `assembleResultBody` 를 직접 부르는 곳은 `apps/web/server/result-view/__tests__/assemble.test.ts` 다. 엔지니어 경로라 TASK-5·6 몫이다.
+- `apps/web/server/result-view/assemble.ts` 26~29·38~39행: `ResultBodyModel.timing?`·`luckDeepEntryShown?` 와 입력 `luckDeepEntryShown?` 가 선택 칸이다. `result-reading-source.ts` 53·55행: `ResultReading.timing?`·`typeKey?` 도 선택 칸이다.
