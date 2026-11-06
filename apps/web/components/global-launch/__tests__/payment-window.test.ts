@@ -64,6 +64,9 @@ describe("포트원 결제창 어댑터", () => {
     const settled = vi.fn();
 
     void getPaymentWindowOpener().open(DOMESTIC).then(settled);
+    // SDK 를 동적 import 로 불러와 부하가 걸리면 호출이 늦다. 고정 대기 대신 호출을 기다리고
+    // 그 뒤 몇 틱을 더 흘려 응답 처리가 끝났는데도 결과를 내지 않는지 본다.
+    await vi.waitFor(() => expect(requestPayment).toHaveBeenCalledTimes(1));
     await new Promise((resolve) => setTimeout(resolve, 20));
 
     expect(requestPayment).toHaveBeenCalledTimes(1);
