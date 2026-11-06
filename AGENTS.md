@@ -52,7 +52,7 @@
 - 도메인 계산(체계 계산, 축 판정, 궁합 결합, 서술 문장 고르기)은 `packages/` 에 둔다. `apps/web` 은 화면·라우팅·입력 파싱·저장·구매·해설 자료만 맡는다.
 - `packages/engines` 는 순수 함수만 둔다. 외부 의존성 0, 브라우저·Node API를 쓰지 않는다. 현재 시각도 인자로 받는다(`computeAll(input, now)`).
 - 엔진은 축을 모른다. 체계가 전통적으로 말하는 값(`SystemReading.raw`)만 내고, 축 점수로 옮기는 일은 `packages/axes/src/rules/<체계>.ts` 가 한다.
-- 축 점수에는 근거(`basis`)를 반드시 붙인다. 소축 19개·규칙 70개·궁합 축 6개·유형 32개는 테스트가 고정하므로, 바꾸면 테스트와 `docs/conventions.md` 5번 섹션의 개수 줄을 함께 고친다. 설계 스펙(`docs/superpowers/specs/2026-09-06-crossfate-design.md`)은 시점 박제라 고치지 않는다.
+- 축 점수에는 근거(`basis`)를 반드시 붙인다. 소축 19개·규칙 64개·궁합 축 6개·유형 32개는 테스트가 고정하므로, 바꾸면 테스트와 `docs/conventions.md` 5번 섹션의 개수 줄을 함께 고친다. 설계 스펙(`docs/superpowers/specs/2026-09-06-crossfate-design.md`)은 시점 박제라 고치지 않는다. 예외로 E2·E3 정의 절은 에픽 e2-e3-54-23 이 ADR-0026 에 따라 고쳤다(경계 상수 표지 블록).
 - 같은 입력이면 같은 판정·같은 문장이 나와야 한다(결정론 테스트가 지킨다).
 - 워크스페이스 패키지는 빌드 없이 TS 소스를 내보낸다(`main: ./src/index.ts`). 새 패키지를 만들면 `apps/web/next.config.ts` 의 `transpilePackages` 에 더한다.
 - import 경로에 `.js` 확장자를 붙이지 않는다. Next 번들러가 풀지 못해 빌드가 깨진 이력이 있다.
