@@ -40,12 +40,35 @@ export function isEnabledLocale(value: string, env?: Readonly<Record<string, str
 // 시그니처는 ADR-0014 6절 그대로다.
 export type AppLocale = "ko" | "en";
 
+/** 스위치 환경값. 넘기지 않으면 process.env 를 본다. */
+export type SwitchEnv = Readonly<Record<string, string | undefined>>;
+
 /**
  * 해외 판매 스위치. 환경값 GLOBAL_LAUNCH 가 'on' 일 때만 켠다(TASK-6 명세).
  * 빌드 때도 같은 값을 보게 next.config 로 넘기는 일과 rewrite·정적 경로를 이 값에 묶는 일은 TASK-6 이 한다.
+ * env 인자는 받기만 하고 아직 읽지 않는다. env 를 읽는 판정은 TASK-13 이 채운다.
  */
-export function isGlobalLaunchEnabled(): boolean {
+export function isGlobalLaunchEnabled(env?: SwitchEnv): boolean {
+  void env;
   return process.env.GLOBAL_LAUNCH === "on";
+}
+
+/** 판매 스위치. 몸체는 타입 기본값 스텁이고 TASK-13 이 채운다. */
+export function isGlobalSalesOpen(env?: SwitchEnv): boolean {
+  void env;
+  return false;
+}
+
+export class GlobalLaunchConfigError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "GlobalLaunchConfigError";
+  }
+}
+
+/** 스위치 조합이 어긋났는지 검사한다. 몸체는 스텁이고 TASK-13 이 채운다. */
+export function assertGlobalLaunchConfig(env?: SwitchEnv): void {
+  void env;
 }
 
 // ADR-0014 6절의 enabledLocales 는 아래 seo-geo-aeo 의 ENABLED_LOCALES 구현을 그대로 쓴다. TASK-6 이 GLOBAL_LAUNCH 와 한 판정으로 묶는다.
@@ -53,8 +76,10 @@ export function isGlobalLaunchEnabled(): boolean {
 /**
  * 이 에픽이 다루는 두 언어가 켜졌는지 본다. ko 는 늘 켜져 있다.
  * en 은 해외 판매 스위치가 켜졌거나 ENABLED_LOCALES 에 en 이 들었으면 켜진 것으로 본다.
+ * env 인자는 받기만 하고 아직 읽지 않는다. env 를 읽는 판정은 TASK-13 이 채운다.
  */
-export function isLocaleEnabled(locale: string): locale is AppLocale {
+export function isLocaleEnabled(locale: string, env?: SwitchEnv): locale is AppLocale {
+  void env;
   if (locale === DEFAULT_LOCALE) return true;
   if (locale !== "en") return false;
   return (enabledLocales() as readonly string[]).includes(locale);

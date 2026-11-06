@@ -1,4 +1,5 @@
 // 시그니처는 ADR-0015 6절 그대로(TASK-0a 스텁). 몸체는 TASK-11 이 채웠다.
+import type { KstDayWindow } from "../../server/purchases/count-by-channel";
 import { parseIsoWithOffset } from "../../server/time";
 
 export type ChecklistStatus = "확인됨" | "해당 없음" | "미확인";
@@ -104,8 +105,23 @@ function readinessOf(
 }
 
 /** 영어판을 켜도 되는지 본다. 앞 여섯 항목이 모두 `확인됨` 이고 확인 시각이 켜기 시각보다 앞설 때만 ready 다. 같은 시각은 앞서지 않는다. */
-export function checkLaunchReadiness(items: readonly ChecklistItem[], launchAt: Date): LaunchReadiness {
-  return readinessOf(REQUIRED_BEFORE_LAUNCH, items, launchAt);
+export function checkLaunchReadiness(items: readonly ChecklistItem[], eximbayOpenedAt: Date): LaunchReadiness {
+  return readinessOf(REQUIRED_BEFORE_LAUNCH, items, eximbayOpenedAt);
+}
+
+/** 엑심베이 결제를 열기 전에 확인돼 있어야 하는 항목. 타입 기본값 스텁이고 TASK-15 가 채운다. */
+export const EXIMBAY_OPEN_PREREQUISITES: readonly GlobalLaunchChecklistItem[] = [];
+
+/** 체크리스트에서 엑심베이를 연 시각을 읽는다. 타입 기본값 스텁이고 TASK-15 가 채운다. */
+export function eximbayOpenedAtOf(items: readonly ChecklistItem[]): Date | null {
+  void items;
+  return null;
+}
+
+/** 엑심베이를 연 날부터 90일 기간. 타입 기본값 스텁이고 TASK-15 가 채운다. */
+export function ninetyDayWindowOf(eximbayOpenedAt: Date): KstDayWindow {
+  void eximbayOpenedAt;
+  return { firstDay: "", days: 0 };
 }
 
 /**
