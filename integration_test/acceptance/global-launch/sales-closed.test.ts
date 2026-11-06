@@ -6,7 +6,8 @@
  * 이 에픽 Key 문자열이 레지스트리 문자열과 같은지 본다. 결제 버튼 수와 안내 자리·가격 자리 Key 를 쓰기 때문이다.
  * 경우(나라 × 언어 × 상품)마다 새 메모리 저장소를 쓴다. 결과 페이지는 결제 기록이 없는 빈 저장소로 그린다.
  * 엑심베이 시험 키 결제 요청은 결제 시작이 낸 요청의 채널 키가 `TEST_PORTONE_CONFIG.channelKeys.eximbay` 인 건수로 센다.
- * en 쪽 결제 버튼 0 의 양성 대조는 같은 파일의 ko 시험(같은 진입점, 국내 판매)이다.
+ * en 쪽 결제 버튼 0 은 계획 원문대로 0 만 단언한다. ko 시험은 같은 진입점이 렌더되는지만 보고 결제 버튼 수는 세지 않는다
+ * (계획 원문에 ko 화면의 결제 버튼 관측이 없어서다).
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -73,7 +74,8 @@ describe("TC-global-launch-052 판매 스위치를 끈 판", () => {
       for (const product of PRODUCTS) {
         const what = `${where} ${product}`;
         const offer = resolveSaleOffer(saleContextFor({ country, locale: "en", salesOpen: false }), product);
-        expect(offer, `${what} 판매 제안`).toEqual({ kind: "unavailable", reason: "locale_closed" });
+        // 판매 불가 제안도 타입상 product 칸을 가진다. 계획 원문은 kind·reason 둘만 정하므로 그 둘만 견준다.
+        expect(offer, `${what} 판매 제안`).toMatchObject({ kind: "unavailable", reason: "locale_closed" });
 
         const store = createMemoryPurchaseStore([]);
         const started = await startCheckoutForTest({ product, subjectId: `subject-${what}`, locale: "en", country, salesOpen: false }, store);

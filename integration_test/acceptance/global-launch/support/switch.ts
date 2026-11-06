@@ -78,12 +78,14 @@ export function englishOnConfig<T extends object>(original: T): T {
 }
 
 /**
- * 옛 대체다. 원래 값을 펼치고 `isGlobalLaunchEnabled` 만 true 로 바꾼다. 이 폴더 밖 시험(`epic-20261102` 인수 시험,
- * `apps/web/components/global-launch/__tests__/offer-area-pages.test.tsx`)이 이 이름과 동작에 기대어 그대로 남긴다.
+ * 옛 대체다. 이 폴더 밖 시험(`epic-20261102` 인수 시험,
+ * `apps/web/components/global-launch/__tests__/offer-area-pages.test.tsx`)이 이 이름에 기대어 남긴다.
+ * `englishOnConfig` 위에서 `isGlobalLaunchEnabled` 를 늘 true 로 둔다. 원래 값이 false 여도 true 로 바꾸는 옛 동작을 지키면서
+ * en 이 `ENABLED_LOCALES` 로만 켜지는 판정(TASK-13)이 와도 `isLocaleEnabled('en')` 이 켜진 값을 보게 한다.
  * 이 폴더 안 시험은 `englishOnConfig` 를 쓴다.
  */
 export function globalLaunchOnConfig<T extends object>(original: T): T & { isGlobalLaunchEnabled: () => boolean } {
-  return { ...original, isGlobalLaunchEnabled: () => true };
+  return { ...englishOnConfig(original), isGlobalLaunchEnabled: () => true };
 }
 
 /** 영어를 켜는 환경 값(`GLOBAL_LAUNCH_ON`)과 더 준 값을 `vi.stubEnv` 로 넣는다. */

@@ -24,12 +24,12 @@ superseded-by: null
 QA 소유 경로(`integration_test/acceptance/global-launch/`·`test/acceptance/global-launch/`)만 바꾸는 시험 작성 task 다. base 는 `origin/epic/global-launch` `dbe7601b`(TASK-0f 스텁 머지)다.
 
 - 만드는 것: TC-007 을 계획 원문대로 다시 쓰고 TC-052·053·054 를 새 파일로 쓴다. TC-029 환불 문장 기대값을 새 문장으로 바꾸고 공통 머리 단언에서 그 칸을 뺀다. 판매 스위치 칸 `globalLaunch` 를 `salesOpen` 으로 바꾼다(`entryResponseForTest`·`entryRedirectLocation` 은 그대로). 파일 머리 단언 `isLocaleEnabled('en')` 을 걷는다. TC-026·035·041 에 관측을 보강한다. 영어를 켜는 도우미가 `ENABLED_LOCALES: 'ko,en'` 과 `GLOBAL_LAUNCH: 'on'` 을 함께 둔다.
-- 지금 판정할 것: 없음. 테스트 계획 원문(`context/TASK-0e.md`)을 그대로 옮긴다.
+- 지금 판정할 것: V3 를 글자 그대로는 못 지킨다. `rg -n "globalLaunch"` 가 영어판 스위치 대체 도우미 `globalLaunchOnConfig` 의 선언 한 줄을 낸다. 폴더 밖 9파일이 이 이름을 써서 지우면 V4 를 어긴다. 판매 스위치 칸 이름 바꾸기는 끝났으므로 이 한 줄을 예외로 둘지 사람이 정한다(N절).
 - 남은 위험: 인수 시험 경로는 typecheck·lint 범위 밖이라 타입 누락을 게이트가 못 잡는다. 시험 실행 결과(JSON)로만 본다.
 
 | 미결 사안 | 대기처 | 필요한 조치 |
 |---|---|---|
-| 없음 | - | - |
+| V3 한 줄 예외(`support/switch.ts` 의 `globalLaunchOnConfig` 선언) | 사람 | 예외로 받을지, 폴더 밖 9파일까지 이름을 바꾸는 후속을 둘지 정한다 |
 
 ## 1. 가정·전제
 
@@ -85,4 +85,15 @@ QA 소유 경로(`integration_test/acceptance/global-launch/`·`test/acceptance/
 | revert-to-red | 작성 task 라 판별 구현이 아직 없음. TASK-0f 스텁 위에서 14건이 모두 assertion 으로 red 인 것을 확인함(TC-007 은 항목 상수 대조, TC-052 는 en 판매 제안 `locale_closed` 와 `paidEntryOpenForLocale` 넷, TC-053 은 판정 값 배열과 `GlobalLaunchConfigError` 던짐, TC-054 는 구간 값과 `count: 3`) |
 | 테스트 | 테스트: `integration_test/acceptance/global-launch/launch-checklist.test.ts` ← V1 — 케이스 6개 / 경계값 1·단위 변환 0·판정 순서 2·null 빈값 3·화면 동작 0((b) 경계값, (a)(d) 어느 항목이 문턱인가, (c)(f) 미확인 값과 (e) 옛 이름 호환) · TC-global-launch-007 (a) 일곱 선행 항목이 모두 엑심베이 결제를 연 시각보다 앞서 확인됨이면 연 시각을 읽고 ready 다 / (b) 모델 검수 확인 시각이 엑심베이 결제를 연 시각과 같으면 앞서지 않아 모델 검수가 막는다 / (c) 운영자 훑어봄이 미확인이면 ready 가 아니고 운영자 훑어봄이 막는다 / (d) 영어판 켜기 배포가 미확인이어도 ready 다 / (e) 지난 판 이름 스위치 끈 코드 배포 행은 판매 스위치 끈 코드 배포로 읽히고 ready 다 / (f) 엑심베이 결제 열기가 미확인이면 엑심베이 결제를 연 시각이 없다. 옛 TC-007 넷(영어판 켜기 시각 기준, 이니시스 특약 승인)은 새 원문에 없어 지움<br>테스트: `integration_test/acceptance/global-launch/sales-closed.test.ts` ← V1 — 케이스 2개 / 판정 순서 1·화면 동작 1 · TC-global-launch-052 판매 스위치를 끄면 en 은 어느 나라에서도 판매 제안이 locale_closed 이고 결제 시작이 거절되며 결과·결제 화면에 결제 버튼이 없다 / TC-global-launch-052 판매 스위치를 끄면 결제 진입은 en 에서만 닫히고 ko 는 DE·GB 를 포함한 어느 나라에서도 국내 채널 원화 이 에픽 전 가격으로 결제가 시작된다<br>테스트: `integration_test/acceptance/global-launch/switch-config.test.ts` ← V1 — 케이스 4개 / 판정 순서 3·null 빈값 1 · TC-global-launch-053 켜진 언어 값이 없으면 en 은 꺼짐이고 ko,en 이면 켜짐이며 ko 는 늘 켜짐이다 / TC-global-launch-053 영어판 스위치는 켜진 언어에 en 이 있고 GLOBAL_LAUNCH 가 on 일 때만 켜짐이다 / TC-global-launch-053 판매 스위치는 영어판 스위치와 GLOBAL_SALES 가 모두 on 일 때만 열리고 영어판 스위치만 켠 지금 운영 값에서는 닫힘이다 / TC-global-launch-053 빌드 검사는 맞는 조합 셋을 통과시키고 켜진 언어에 en 이 없는 영어판 스위치와 영어판 스위치 없는 판매 스위치에서 던진다<br>테스트: `integration_test/acceptance/global-launch/ninety-day-window.test.ts` ← V1 — 케이스 2개 / 경계값 1·단위 변환 1 · TC-global-launch-054 엑심베이 결제를 연 순간이 KST 2026-11-20 이면 UTC 표기와 상관없이 구간은 2026-11-20 부터 90일이다 / TC-global-launch-054 구간을 주고 세면 첫날 00:00 KST 부터 90일째 끝까지 결제 확인한 엑심베이 구매 셋만 세고 구간 없이 세면 다섯이다<br>테스트 이름: 제목 14개 대조, 「구간을 넘기면」(넘어선다로 읽힘) → 「구간을 주고 세면」<br>케이스 판단: 시나리오 14개 = 케이스 14개, 모두 V1·결함 종류 대응. TC-052 의 ko 쪽은 스텁 위에서 그대로 통과해 red 가 안 되므로 `paidEntryOpenForLocale` 넷을 ko 시험 맨 앞에 묶음. TC-053 은 원문 순서대로 판정 함수마다 하나씩 나눔. 각 TC-007 시험은 항목 상수 대조를 맨 앞에 둠(brief 지시)<br>주석 문체: 직역·의인화·자리 0건 |
 
+### 리뷰 반영
+
+| 칸 | 기록 |
+|---|---|
+| 리뷰 지적 | (1) TC-052 en 판매 제안을 `toEqual({ kind, reason })` 로 견줘 `product` 칸을 가진 판매 불가 제안이 구현 뒤에도 통과하지 못함 → 계획 원문이 정한 두 칸만 `toMatchObject` 로 견줌 (2) en 결제 버튼 0 의 양성 대조라고 적은 주석이 ko 시험이 버튼을 세지 않는 사실과 어긋남 → 계획 원문에 ko 화면 버튼 관측이 없어 단언을 더하지 않고 주석을 고침 (3) 옛 도우미 `globalLaunchOnConfig` 가 `isGlobalLaunchEnabled` 만 바꿔 TASK-13 뒤 폴더 밖 시험의 `isLocaleEnabled('en')` 머리 단언이 깨질 수 있음 → `englishOnConfig` 위에 `isGlobalLaunchEnabled: () => true` 를 얹은 꼴로 바꿈 |
+| 탐침 | 첫 red 뒤 본문이 스텁 위에서 한 번도 돌지 않은 문제를 보려고 `launch-checklist`·`sales-closed`·`ninety-day-window` 의 `expect` 를 임시로 `expect.soft` 로 바꿔 끝까지 돌림(커밋하지 않고 되돌림). TypeError·ReferenceError 0건. en 결제 화면은 지금 결제 버튼 1개·가격 자리 1개를 그려 en 의 0 단언이 빈 통과가 아님. TC-007 은 픽스처 읽기에서 `체크리스트에 항목이 없다` 예외가 나는데 지금 `GLOBAL_LAUNCH_CHECKLIST_ITEMS` 가 옛 이름이라서다. 첫 단언(항목 상수 대조)이 먼저 assertion 으로 실패하므로 red-first 는 assertion 이고 TASK-15 가 이름을 맞추면 사라진다. TC-054 의 결제 확인 시각은 스텁 `paidAt: ''` 이라 NaN |
+| 회귀 | `corepack pnpm test test/acceptance integration_test/acceptance apps/web/components/global-launch` 946건 중 실패 16건 = 다섯 TC 15건(모두 AssertionError) + base red `TC-epic-20261102-040` 1건. 옛 도우미를 쓰는 `offer-area-pages.test.tsx` 와 epic-20261102 인수 시험 통과 |
+| 테스트 | 테스트: `integration_test/acceptance/global-launch/sales-closed.test.ts` ← V1 — 케이스 0개 추가(기존 TC-global-launch-052 판매 스위치를 끄면 en 은 어느 나라에서도 판매 제안이 locale_closed 이고 결제 시작이 거절되며 결과·결제 화면에 결제 버튼이 없다 의 단언 꼴만 바꿈) |
+
 ## N. Notes
+
+- V3 예외 한 줄: `support/switch.ts` 의 `export function globalLaunchOnConfig` 가 `rg -n "globalLaunch"` 에 걸린다. 판매 스위치 칸이 아니라 영어판 스위치 대체 도우미 이름이다. 이 폴더 밖 9파일(epic-20261102 인수 시험 5·골든 추출 스크립트 2·`integration_test/acceptance/epic-20261102/support/context-parts.ts`·`apps/web/components/global-launch/__tests__/offer-area-pages.test.tsx`)이 이 이름을 import 해서 지우려면 V4 범위 밖 파일을 고쳐야 한다. V3 의 뜻(판매 스위치 칸 이름 바꾸기 완료)은 지켰다.
