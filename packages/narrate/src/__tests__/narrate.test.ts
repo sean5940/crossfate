@@ -57,7 +57,7 @@ const buildMatchReport = (
   ]
 ) => MR.buildMatchReport(...args, KO);
 
-const FIXED_NOW = new Date("2026-09-06T00:00:00Z");
+const FIXED_NOW = new Date("2026-09-06T00:00:00+09:00");
 
 const SAMPLES = [
   { date: "1994-03-15", time: "07:20" },
