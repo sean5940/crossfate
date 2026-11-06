@@ -41,20 +41,22 @@ describe("축 정의", () => {
     expect(AXES).toHaveLength(19);
   });
 
-  it("규칙 개수는 설계 문서가 약속한 70개다", () => {
-    expect(EXPECTED_RULE_COUNT).toBe(70);
+  it("규칙 개수는 E2·E3 규칙 여섯을 뺀 64개다", () => {
+    expect(EXPECTED_RULE_COUNT).toBe(64);
   });
 
-  it("참여 4체계 소축이 13개, 3체계 소축이 6개다", () => {
+  it("참여 4체계 소축이 13개, 3체계 소축이 4개, 참여 체계가 없는 소축이 2개다", () => {
     const four = AXES.filter((a) => a.participants.length === 4);
     const three = AXES.filter((a) => a.participants.length === 3);
+    const none = AXES.filter((a) => a.participants.length === 0);
     expect(four).toHaveLength(13);
-    expect(three).toHaveLength(6);
-    expect(four.length + three.length).toBe(AXES.length);
+    expect(three.map((a) => a.id)).toEqual(["B4", "C2", "D4", "E1"]);
+    expect(none.map((a) => a.id)).toEqual(["E2", "E3"]);
+    expect(four.length + three.length + none.length).toBe(AXES.length);
   });
 
   it("서양 점성술은 시기 축에서 빠진다", () => {
-    for (const id of ["E1", "E2", "E3", "B4"] as const) {
+    for (const id of ["E1", "B4"] as const) {
       const a = AXES.find((x) => x.id === id)!;
       expect(a.participants).not.toContain("western");
     }
