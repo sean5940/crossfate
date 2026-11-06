@@ -174,6 +174,8 @@ V4 base 비교(메인, 커밋 df2bc6eb 기준): base 는 `git worktree add --det
 - `paidAt` 의 빈 문자열은 자리만 잡은 값이다. 저장된 결제 시각을 읽기 전에는 ops 스크립트 출력의 `paidAt` 을 집계에 쓰지 않는다.
 - base 부터 실패한 TC-epic-20261102-040 은 이 PR 이 건드린 파일과 무관하다(처리방침 골든).
 
+- 결정 기록 (2026-11-06, 하네스): `integration_test/acceptance/global-launch/start-checkout.test.ts` 은 낡았거나 테스트 계획과 달라 이 task 구현 위에서 red 였다. 엔지니어 쓰기 범위 밖이라 이 PR 에서 바꾸지 않았고 QA 시험 수정 task TASK-16(PR #402)가 테스트 계획대로 고쳐 에픽 브랜치에 머지했다. 이 브랜치에 에픽 브랜치를 합쳤고 V 판정은 합친 코드에서 다시 돈 검증 결과를 따른다 <!-- test-fix: TASK-16 -->
+
 ## N. Notes
 
 ### N.1 `isPaidSaleOpen`·`shouldOmitPaidOffer`·`paidCheckoutRejection` 호출 목록 (V5, ADR-0012 3절 리스크)
