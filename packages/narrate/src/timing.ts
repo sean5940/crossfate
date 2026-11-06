@@ -36,9 +36,14 @@ export const CURRENT_PHASE_WORDS: Readonly<Record<NarrateLocale, readonly string
   en: ["now", "current", "this year", "these days", "phase"],
 };
 
-/** 영어는 앞뒤가 글자·숫자·밑줄이 아닐 때만 낱말로 본다. 두 낱말짜리는 사이의 공백 수를 따지지 않는다. */
+/**
+ * 영어는 앞뒤가 글자·숫자·밑줄이 아닐 때만 낱말로 본다. 두 낱말짜리는 사이의 공백 수를 따지지 않는다.
+ * 앞쪽 경계는 lookbehind 대신 「글 머리 또는 낱말 밖 글자 하나」로 잡는다. 이 모듈은 결과 화면 묶음에도
+ * 실리는데 lookbehind 를 못 읽는 옛 Safari 는 정규식을 만드는 순간 모듈 전체가 깨지기 때문이다.
+ */
 function englishWordPattern(word: string): RegExp {
-  return new RegExp(`(?<![\\p{L}\\p{N}_])${word.replace(/ /g, "\\s+")}(?![\\p{L}\\p{N}_])`, "iu");
+  const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "\\s+");
+  return new RegExp(`(?:^|[^\\p{L}\\p{N}_])${escaped}(?![\\p{L}\\p{N}_])`, "iu");
 }
 
 const ENGLISH_PATTERNS = CURRENT_PHASE_WORDS.en.map((word) => ({ word, pattern: englishWordPattern(word) }));
@@ -58,7 +63,7 @@ const E2_MID_SENTENCES: Readonly<Record<NarrateLocale, readonly string[]>> = {
     "한창때에 활짝 피는 사람이에요.",
     "경험이 어느 정도 쌓인 뒤에 일이 눈에 띄게 풀려요.",
     "앞서가던 사람들과 어느 순간 나란히 서게 돼요.",
-    "너무 이르지도 늦지도 않게 제 때를 만나는 편이에요.",
+    "너무 이르지도 늦지도 않게 제때를 만나는 편이에요.",
   ],
   en: [
     "You bloom in your prime.",

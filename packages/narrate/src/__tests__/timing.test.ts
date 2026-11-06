@@ -74,6 +74,31 @@ describe("현재 국면 낱말 검사", () => {
     }
   });
 
+  it.each([
+    ["현재", "현재로선 괜찮아요"],
+    ["지금", "지금은 쉬어요"],
+    ["올해", "올해의 일"],
+    ["요즘", "요즘 들어"],
+    ["국면", "새 국면이에요"],
+  ])("한국어 낱말 %s 를 문장 %s 에서 찾는다", (word, text) => {
+    expect(findCurrentPhaseWords(text, "ko")).toEqual([word]);
+  });
+
+  it.each([
+    ["now", "Right Now"],
+    ["current", "the CURRENT job"],
+    ["phase", "A new Phase."],
+    ["this year", "this year"],
+    ["these days", "These days, maybe"],
+  ])("영어 낱말 %s 를 대소문자와 상관없이 %s 에서 찾는다", (word, text) => {
+    expect(findCurrentPhaseWords(text, "en")).toEqual([word]);
+  });
+
+  it("영어는 붙임표와 아포스트로피를 낱말 경계로 본다", () => {
+    expect(findCurrentPhaseWords("a phase-out plan", "en")).toEqual(["phase"]);
+    expect(findCurrentPhaseWords("now's the time", "en")).toEqual(["now"]);
+  });
+
   it("한국어는 조사가 붙은 낱말도 찾는다", () => {
     expect(findCurrentPhaseWords("지금은 쉬어요", "ko")).toEqual(["지금"]);
     expect(findCurrentPhaseWords("올해의 일", "ko")).toEqual(["올해"]);
@@ -135,6 +160,10 @@ describe("E2·E3 특징 문장 사전", () => {
 describe("시기 유형 이름", () => {
   it("유형 이름 키가 유형 키 서른두 개 전부이고 두 언어 이름 예순네 개에 현재 국면 낱말이 없다", () => {
     expect([...TIMING_TYPE_NAME_KEYS].sort()).toEqual([...TYPE_KEYS].sort());
+    // 서른두 개 전부를 넣은 근거는 키의 다섯째 칸이 시기 조각이라는 것이다. 그 근거를 따로 확인한다.
+    for (const key of TIMING_TYPE_NAME_KEYS) {
+      expect(["조기", "만기"], `${key} 의 다섯째 칸`).toContain(key.split("-")[4]);
+    }
     const found: string[] = [];
     for (const locale of LOCALES) {
       for (const key of TIMING_TYPE_NAME_KEYS) {
