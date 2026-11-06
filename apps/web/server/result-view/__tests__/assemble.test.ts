@@ -21,6 +21,8 @@ function readingWith(featureCount: number, extra: Partial<ResultReading> = {}): 
     personality: { features: sentences("특징", featureCount), others: sentences("기타", 1) },
     birthTimeKnown: true,
     sections: [],
+    timing: { band: "mid", text: "시기 문장", source: { system: "axis_e2", verdict: "mid", slot: 0 } },
+    typeKey: "발산-순환-속전-확장-만기",
     ...extra,
   };
 }
