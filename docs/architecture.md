@@ -146,7 +146,7 @@ crossfate/
 
 공유 이미지: `app/{result,match}/[id]/opengraph-image.tsx` 가 `next/og`(Satori)로 그린다. 유형 그림은 `shareArtSrc` 가 자기 주소의 `/types/<이름>.jpg?v=<해시>` 를 fetch 해 data URL 로 넣고, 못 가져오면 문양으로 물러선다. 열지 않은 궁합은 점수 자리를 "??" 로 둔다.
 
-계산 시점: 저장하는 것은 입력뿐이고 판정·문장은 페이지를 그릴 때마다 계산한다. 규칙이나 문장을 바꾸면 이미 나간 결과 링크에도 바로 반영된다. 유형·축 판정·성격과 영역 문장·지금 지나는 대운·luck-deep·match-deep 본문은 여는 날과 상관없이 고정 기준 시각(`COMPUTE_ALL_REFERENCE_NOW_ISO`, 2026-09-06)으로 계산한다. 결과 페이지에서는 이 값이 `RESULT_READING_REFERENCE_TIME` 이다. 결과 페이지 위쪽 올해 운세 요약만 해마다 바뀐다. 페이지는 요청마다 `getNow()` 를 한 번 읽어 한국 시간 해(`kstYear`)를 정한다. 엔진에는 그해 7월 1일 12:00 UTC(`yearSummaryInstant`)를 따로 넘겨 그해 세운으로 요약 문장을 만든다. 그래서 요약은 한국 시간 1월 1일 0시에 바뀌고 런타임 시간대(Workers 는 UTC)를 타지 않는다. 운세 달력 올해 단계가 열린 한국어 페이지는 요약 자리에 올해 영역과 같은 `kstYear` 의 올해 문장을 넣는다(2026-11-04 사용자 결정).
+계산 시점: 저장하는 것은 입력뿐이고 판정·문장은 페이지를 그릴 때마다 계산한다. 규칙이나 문장을 바꾸면 이미 나간 결과 링크에도 바로 반영된다. 유형·축 판정·성격·영역 문장은 시각을 읽지 않는다(엔진 `computeBirthReadings` 가 시기 필드를 뺀 출생 읽기를 낸다). 지금 지나는 대운·luck-deep·match-deep 본문은 여는 날과 상관없이 `FIXED_READING_REFERENCE_TIME`(`apps/web/server/reading-reference-time.ts`, 2026-09-06 한국 시간 0시)으로 계산한다. `computeAll`·`computeSaju`·`computeNumerology` 는 기준 시각을 필수 인자로 받고 기본값이 없다. 올해 운세 요약만 `getNow()` 의 `kstYear` 를 따라 해마다 바뀐다. 페이지는 요청마다 `getNow()` 를 한 번 읽어 한국 시간 해(`kstYear`)를 정한다. 엔진에는 그해 7월 1일 12:00 UTC(`yearSummaryInstant`)를 따로 넘겨 그해 세운으로 요약 문장을 만든다. 그래서 요약은 한국 시간 1월 1일 0시에 바뀌고 런타임 시간대(Workers 는 UTC)를 타지 않는다. 운세 달력 올해 단계가 열린 한국어 페이지는 요약 자리에 올해 영역과 같은 `kstYear` 의 올해 문장을 넣는다(2026-11-04 사용자 결정).
 
 ### 4.3 저장소
 
@@ -288,6 +288,7 @@ crossfate/
 - 아래는 ADR 로 옮기지 않은 결정이다. 커밋 본문과 설계 스펙에 기록돼 있다.
   - 교차 판정 5단계, 갈림을 다수보다 먼저 평가 — `ec03e1d`, 스펙 5.5
   - 엔진은 축을 모르고 축은 화면을 모른다 — `c03e4dc`
+  - `kstYear`(한국 시간 해를 읽는 함수) 구현은 `packages/engines/src/kst.ts` 한 곳에 두고 `packages/axes/src/time/kst.ts` 와 앱 `kst-period.ts` 가 다시 내보낸다. 의존 방향이 `engines` → `axes` 라 엔진은 축 파일을 import 할 수 없다. 엔진 안에 한 벌 더 두면 구현이 둘이 된다. ADR-0026 2.4 는 구현을 axes 파일에 두라고 적었으나 이 사유로 어긋난다 — 에픽 e2-e3-54-23 TASK-4
   - 성별을 선택 입력으로 받아 대운 계산 — `5964849`, 스펙 4.0
   - 음력은 변환표 대신 계산 — `fbc7420`, 스펙 15
   - 결제 어댑터는 결제한 척하지 않는다 — `b0f023d`, 스펙 18

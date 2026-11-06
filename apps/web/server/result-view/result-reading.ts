@@ -50,7 +50,7 @@ export interface ReadingBundle {
 
 /**
  * 올해 운세 요약을 계산할 때 엔진에 넘기는 그해의 대표 시각이다(그해 7월 1일 12:00 UTC).
- * 엔진은 세운을 `getFullYear()` 로 읽어 런타임 시간대를 탄다. 한 해의 한가운데를 넘기면 어느 시간대에서도 같은 해가 나오고,
+ * 엔진은 세운을 `kstYear` 로 읽어 한국 시간 기준의 해를 쓴다. 한 해의 한가운데를 넘기면 해 경계에서 멀어 어느 시간대에서도 같은 해가 나오고,
  * 같은 해 안에서는 늘 같은 시각이라 같은 문장이 나온다.
  */
 export function yearSummaryInstant(year: number): Date {

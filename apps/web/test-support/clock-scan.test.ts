@@ -59,7 +59,7 @@ describe("findClockReads: 종류 판정", () => {
   });
 
   it("REFERENCE_NOW 가 든 식별자를 new Date 에 넘기면 고정 시각으로 찾는다", async () => {
-    plant({ "src/a.ts": "export const d = new Date(COMPUTE_ALL_REFERENCE_NOW_ISO);\n" });
+    plant({ "src/a.ts": "export const d = new Date(FIXED_REFERENCE_NOW);\n" });
 
     expect(summary(await findClockReads(dir))).toEqual(["src/a.ts:1 fixed_reference"]);
   });
