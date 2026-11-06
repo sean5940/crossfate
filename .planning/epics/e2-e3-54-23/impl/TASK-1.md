@@ -26,7 +26,7 @@ superseded-by: null
 
 | 미결 사안 | 대기처 | 필요한 조치 |
 |---|---|---|
-| fortune-calendar 골든 HTML 18개(`result-r-x.closed.html`·`match-m-fc-x.closed.html`·비한국어 로캘 16개)가 E2·E3 정의 변경(TASK-2)·유형 이름 변경(TASK-3) 뒤 red 가 된다 | QA·PO(INDEX N절 상류 확인 요청 3) | TASK-3 머지 뒤 QA 시험 수정 task 로 골든을 다시 뽑거나 그 에픽 테스트 계획 CR 로 비교 범위를 정한다 |
+| fortune-calendar 골든 HTML 18개(`result-r-x.closed.html`·`match-m-fc-x.closed.html`·비한국어 로캘 16개)가 E2·E3 정의 변경(TASK-2)·유형 이름 변경(TASK-3) 뒤 red 가 된다. 결과 골든 9개는 소유 쿠키 없는 다른 브라우저 렌더라 TASK-5 가 `timing_block` 마크업을 더할 때도 따로 red 가 된다 | QA·PO(INDEX N절 상류 확인 요청 3) | TASK-5 머지 뒤 QA 시험 수정 task 로 골든을 다시 뽑거나 그 에픽 테스트 계획 CR 로 비교 범위를 정한다 |
 | `TC-epic-20261102-040` 이 base 부터 red 다(처리방침 「마지막 개정 2026-11-06」 과 골든의 「2026년 11월 6일부터 바뀝니다」 차이) | epic-20261102 QA | 날짜에 묶인 골든이라 이 에픽 변경과 무관하다. 그 에픽에서 따로 본다 |
 
 ## 1. 가정·전제
@@ -80,4 +80,4 @@ superseded-by: null
 ## N. Notes
 
 - 탐색: 여섯 디렉토리에서 유형 이름·유형 키·특징 문장·itemKey 를 글자로 박은 단언은 0건이었다. 깨질 후보는 골든 비교 넷(판정 요약 남은 위험)이다. 반응 묶음의 「마지막 자식」 같은 배치 단언도 0건이다. 반응 항목 수 시험은 이미 `03.reaction_item` Key 요소만 센다(`page-content.test.ts:192`, `page-creator-only.test.ts:137`).
-- `env.test.ts` 의 `variant` 통째 비교(172행 근처)는 기대값이 같은 `base` 를 펼쳐 만들어 새 칸이 양쪽에 같이 들어간다. 그래서 `toMatchObject` 로 바꾸지 않았다.
+- `env.test.ts` 의 `variant` 통째 비교(179행)는 기대값이 같은 `base` 를 펼쳐 만들어 새 칸이 양쪽에 같이 들어간다. 그래서 `toMatchObject` 로 바꾸지 않았다.
