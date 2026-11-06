@@ -6,7 +6,7 @@
  * 정과 편의 갈림이 같은 영역 안에서 방향을 가른다.
  */
 
-import type { SajuRaw } from "@crossfate/engines";
+import type { SajuBirthRaw } from "@crossfate/engines";
 
 import type { Basis, BasisTerm } from "../basis";
 import { clampScore, type AxisId, type Score } from "../types";
@@ -21,24 +21,24 @@ export interface RuleResult {
   basis: Basis;
 }
 
-type Rule = (raw: SajuRaw) => RuleResult;
+type Rule = (raw: SajuBirthRaw) => RuleResult;
 
-type Name = keyof SajuRaw["tenGods"] | keyof SajuRaw["groups"];
+type Name = keyof SajuBirthRaw["tenGods"] | keyof SajuBirthRaw["groups"];
 
 /** 십신이나 묶음의 개수. 하나면 그 개수, 여럿이면 합이다. */
-function countOf(raw: SajuRaw, name: Name): number {
+function countOf(raw: SajuBirthRaw, name: Name): number {
   return name in raw.tenGods
-    ? raw.tenGods[name as keyof SajuRaw["tenGods"]]
-    : raw.groups[name as keyof SajuRaw["groups"]];
+    ? raw.tenGods[name as keyof SajuBirthRaw["tenGods"]]
+    : raw.groups[name as keyof SajuBirthRaw["groups"]];
 }
 
 /** 이름 여럿을 한 항목으로 묶어 합을 센다. 예: 상관·편재·겁재 3. */
-function term(raw: SajuRaw, ...names: Name[]): BasisTerm {
+function term(raw: SajuBirthRaw, ...names: Name[]): BasisTerm {
   return { gods: names, n: names.reduce((sum, name) => sum + countOf(raw, name), 0) };
 }
 
 /** 십신 이름과 개수를 하나씩 늘어놓는다. */
-function list(raw: SajuRaw, names: Name[]): Basis {
+function list(raw: SajuBirthRaw, names: Name[]): Basis {
   return { key: "saju.list", items: names.map((name) => term(raw, name)) };
 }
 

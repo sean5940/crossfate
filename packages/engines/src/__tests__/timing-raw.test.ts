@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { computeNumerology, computeSaju, lifeCycleNumbers } from "../index";
 import { BRANCHES, STEMS } from "../saju/ganzhi";
 
-const NOW = new Date("2026-09-06T00:00:00Z");
+const NOW = new Date("2026-09-06T00:00:00+09:00");
 
 describe("생애 주기 수", () => {
   it("1990-05-17 은 생월 5, 생일 8, 생년 1 이다", () => {

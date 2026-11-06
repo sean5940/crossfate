@@ -11,9 +11,11 @@ vi.mock("@/lib/store", () => ({
   getReading: async (id: string) => (id === "r-fixed" ? STORED : null),
 }));
 
+import { REFERENCE_TIME_2026_09_06 } from "@/test-support/timing-sample";
+
 import { buildResultReading } from "../result-reading";
 import type { ResultReading } from "../result-reading-source";
-import { RESULT_READING_REFERENCE_TIME, getResultReadingSource } from "../result-reading-source";
+import { getResultReadingSource } from "../result-reading-source";
 
 // 한국 시간 해 경계의 바로 앞과 바로 뒤다.
 const LAST_OF_2026 = "2026-12-31T23:59:59+09:00";
@@ -82,15 +84,14 @@ describe("결과 읽기 원천의 기준 시각", () => {
     }
   });
 
-  it("요약 밖의 읽기는 고정 기준 시각(옛 결과 페이지의 computeAll(stored.input))으로 만든다", async () => {
+  it("요약 밖의 읽기는 고정 기준 시각(옛 결과 페이지의 기준 시각)으로 만든다", async () => {
     const fromSource = await readAt(FIRST_OF_2027, "en");
-    const expected = await buildResultReading(STORED.input, "en", RESULT_READING_REFERENCE_TIME, 2027);
+    const expected = await buildResultReading(STORED.input, "en", REFERENCE_TIME_2026_09_06, 2027);
     expect(fromSource).toEqual({ ...expected, resultId: "r-fixed" });
-    expect(RESULT_READING_REFERENCE_TIME.toISOString()).toBe("2026-09-06T00:00:00.000Z");
 
     // 2026 년 안에서는 요약까지 옛 결과 페이지(고정 기준 시각 하나로 만든 읽기)와 같다.
     const in2026 = await readAt("2026-10-14T12:00:00+09:00", "en");
-    const legacy = await buildResultReading(STORED.input, "en", RESULT_READING_REFERENCE_TIME);
+    const legacy = await buildResultReading(STORED.input, "en", REFERENCE_TIME_2026_09_06);
     expect(in2026).toEqual({ ...legacy, resultId: "r-fixed" });
   });
 

@@ -11,6 +11,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import ResultPage from "@/app/[locale]/result/[id]/page";
 import { resultPageElement } from "@/components/result-layout/result-page-element";
 import { withI18nProvider } from "@/components/open-step/refund-policy-page";
+import { REFERENCE_TIME_2026_09_06 } from "@/test-support/timing-sample";
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/headers", () => ({ headers: async () => new Headers(), cookies: async () => ({ get: () => undefined }) }));
@@ -45,10 +46,10 @@ vi.mock("@/lib/purchase", () => ({
 }));
 vi.mock("@/server/open-step/report-view", () => ({ getReportView: async () => ({ kind: "unchanged" }) }));
 
-// computeAll 과 올해 문장이 현재 시각을 기본값으로 쓴다. 날짜만 고정해 두 번 그려도 같은 값이 나오게 한다.
+// 결과 페이지가 올해 운세 요약에 현재 시각(getNow)을 읽는다. 날짜만 고정해 두 번 그려도 같은 값이 나오게 한다.
 beforeAll(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
-  vi.setSystemTime(new Date("2026-09-06T00:00:00Z"));
+  vi.setSystemTime(REFERENCE_TIME_2026_09_06);
 });
 afterAll(() => {
   vi.useRealTimers();

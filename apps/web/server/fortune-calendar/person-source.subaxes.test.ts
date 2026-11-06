@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { crossRead } from "@crossfate/axes";
-import { COMPUTE_ALL_REFERENCE_NOW_ISO, computeAll } from "@crossfate/engines";
+import { computeAll } from "@crossfate/engines";
 import {
   SUB_AXIS_RAW_MAX,
   SUB_AXIS_RAW_MIN,
@@ -9,6 +9,7 @@ import {
   subAxisPercent,
   workAxisValue,
 } from "@/server/groups/work-axes";
+import { REFERENCE_TIME_2026_09_06 } from "@/test-support/timing-sample";
 import { subAxesOfReading } from "./person-sub-axes";
 
 // 그룹 픽스처 A·B·C 의 생년월일과 2월 29일생이다
@@ -52,7 +53,7 @@ describe("subAxesOfReading: 저장된 결과의 개인 소축 원값", () => {
   });
 
   it.each(BIRTHS)("%s 생 결과의 값은 기존 결과 계산이 낸 소축 평균과 같다", (date) => {
-    const { verdicts } = crossRead(computeAll({ date }, new Date(COMPUTE_ALL_REFERENCE_NOW_ISO)));
+    const { verdicts } = crossRead(computeAll({ date }, REFERENCE_TIME_2026_09_06));
     const values = valuesOf(date);
 
     for (const id of BUNDLED_IDS) {

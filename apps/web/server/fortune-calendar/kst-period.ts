@@ -7,6 +7,11 @@
  * 정수 일수로 판정한다. 날짜로 되돌릴 때만 UTC 메서드를 쓴다. 서버 시간대와 상관없이 같은 값이 나온다.
  */
 
+import { kstYear } from "@crossfate/axes";
+
+/** 한국 시각 기준의 해. 구현은 `packages/engines/src/kst.ts` 하나이고 축과 이 모듈이 다시 내보낸다 */
+export { kstYear };
+
 /** 'YYYY-MM-DD'. 그 주 월요일의 KST 날짜 */
 export type WeekKey = string;
 
@@ -40,10 +45,6 @@ function weekdayIndex(day: number): number {
 export function kstWeekKey(at: Date): WeekKey {
   const day = kstDayNumber(at);
   return dayNumberToKey(day - weekdayIndex(day));
-}
-
-export function kstYear(at: Date): number {
-  return new Date(at.getTime() + KST_OFFSET_MS).getUTCFullYear();
 }
 
 export function kstDateKey(at: Date): DateKey {

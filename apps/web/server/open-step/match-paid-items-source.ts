@@ -10,7 +10,7 @@
 import "server-only";
 
 import { crossRead } from "@crossfate/axes";
-import { computeAll } from "@crossfate/engines";
+import { computeBirthReadings } from "@crossfate/engines";
 import { matchRead } from "@crossfate/match";
 import { buildMatchProfile, buildProfile, fallbackNames } from "@crossfate/narrate";
 
@@ -62,8 +62,8 @@ async function matchPaidItems(subjectId: string, locale: AppLocale = "ko"): Prom
   if (!a || !b) return null;
 
   const fallback = fallbackNames(locale);
-  const crossA = crossRead(computeAll(a.input));
-  const crossB = crossRead(computeAll(b.input));
+  const crossA = crossRead(computeBirthReadings(a.input));
+  const crossB = crossRead(computeBirthReadings(b.input));
 
   const profile = buildMatchProfile(
     matchRead(crossA, crossB),

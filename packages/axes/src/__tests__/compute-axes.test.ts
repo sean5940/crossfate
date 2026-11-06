@@ -1,5 +1,5 @@
-import { computeAll, type BirthInput } from "@crossfate/engines";
-import { describe, expect, it } from "vitest";
+import { computeAll, computeBirthReadings, type BirthInput } from "@crossfate/engines";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { AXES } from "../definitions";
 import { computeAxes, crossRead, timingVerdict } from "../index";
@@ -15,6 +15,10 @@ const INPUTS: Record<string, BirthInput> = {
 };
 
 describe("computeAxes", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it.each(Object.entries(INPUTS))("입력이 %s 이면 E2·E3 판정이 지표에서 만든 판정 함수 값과 같다", (_name, input) => {
     const indicators = computeTimingIndicators(input);
     const result = computeAxes(input);
@@ -39,8 +43,8 @@ describe("computeAxes", () => {
   });
 
   it("체계 읽기의 기준 시각을 바꿔도 E2·E3 판정과 소축 값과 유형 키가 같다", () => {
-    const before = new Date("2026-09-06T00:00:00Z");
-    const after = new Date("2040-01-01T00:00:00Z");
+    const before = new Date("2026-09-06T00:00:00+09:00");
+    const after = new Date("2040-01-01T00:00:00+09:00");
 
     for (const input of Object.values(INPUTS)) {
       const a = crossRead(computeAll(input, before));
@@ -53,11 +57,26 @@ describe("computeAxes", () => {
       ).toEqual(a.verdicts.map((v) => v.average));
     }
   });
+
+  it("시스템 시계를 2026-09-06 에서 2040-01-01 로 옮겨도 computeAxes 와 computeTimingIndicators 결과가 같다", () => {
+    const readAll = () =>
+      Object.values(INPUTS).map((input) => ({
+        axes: computeAxes(input),
+        timing: computeTimingIndicators(input),
+      }));
+
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-09-06T00:00:00+09:00"));
+    const before = readAll();
+    vi.setSystemTime(new Date("2040-01-01T00:00:00+09:00"));
+
+    expect(readAll()).toEqual(before);
+  });
 });
 
 describe("crossRead 의 시기 verdict", () => {
   it("E2·E3 verdict 는 점수 목록이 비어 있고 평균이 시기 판정 값이다", () => {
-    const cross = crossRead(computeAll(INPUTS["성별과 시각이 있다"]!));
+    const cross = crossRead(computeBirthReadings(INPUTS["성별과 시각이 있다"]!));
 
     for (const [id, judged] of [["E2", cross.timing.e2], ["E3", cross.timing.e3]] as const) {
       expect(cross.byAxis[id].scores, id).toEqual([]);
@@ -66,7 +85,7 @@ describe("crossRead 의 시기 verdict", () => {
   });
 
   it("그 밖 열일곱 축의 verdict 는 체계 점수 개수가 참여 체계 수와 같다", () => {
-    const cross = crossRead(computeAll(INPUTS["성별이 없다"]!));
+    const cross = crossRead(computeBirthReadings(INPUTS["성별이 없다"]!));
 
     for (const v of cross.verdicts.filter((x) => x.axis.id !== "E2" && x.axis.id !== "E3")) {
       expect(v.scores, v.axis.id).toHaveLength(v.axis.participants.length);

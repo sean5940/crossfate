@@ -103,7 +103,7 @@ export async function runCalibration(sample?: readonly { id: string; input: Birt
   const people = sample ?? sampleModule.syntheticSample604();
 
   const model = (input: BirthInput): PersonModel => {
-    const readings = engines.computeAll(input);
+    const readings = engines.computeBirthReadings(input);
     return { indicators: axes.timingIndicatorsFromReadings(readings), verdicts: axes.crossRead(readings).verdicts };
   };
   const withGender = people.map((person) => model(person.input));
