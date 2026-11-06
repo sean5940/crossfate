@@ -4,6 +4,7 @@
  * worker.ts 는 tsconfig 밖이라 시험이 닿지 못한다. 순서를 이 함수로 빼서 시험과 Worker 가
  * 같은 코드를 부르게 한다. Worker 진입점이 쓰므로 `@/` 별칭 없이 상대 경로로만 가져온다.
  */
+import { isGlobalLaunchEnabled } from "../../i18n/config";
 import { ENTRY_REDIRECT_HEADERS, entryRedirectLocation } from "../../i18n/entry-locale";
 import { ACCESS_COUNTRY_HEADER, withAccessCountryHeader, type AccessCountryEnv } from "./access-country";
 import {
@@ -15,7 +16,9 @@ import {
 import { blockedResponse, isBlockedCountry } from "./blocked";
 
 export interface EntryGateEnv extends AccessCountryEnv, AccessCountryRelayEnv {
+  ENABLED_LOCALES?: string;
   GLOBAL_LAUNCH?: string;
+  GLOBAL_SALES?: string;
 }
 
 export type EntryDecision =
@@ -39,8 +42,14 @@ export function decideEntry(
 
   // Next 로 넘기는 요청에는 접속 나라 헤더를 늘 다시 써서 손님이 보낸 값을 버린다.
   const forwarded = withAccessCountryHeader(request, cfCountry, env);
-  if (env.GLOBAL_LAUNCH === "on" && isDocumentRequest(request)) {
-    const location = entryRedirectLocation(new URL(request.url), request.headers.get("accept-language"), true);
+  // Worker 는 process.env 로 vars 를 읽지 못해 판정에 쓰는 세 칸을 env 에서 뽑아 넘긴다.
+  const switchEnv = {
+    ENABLED_LOCALES: env.ENABLED_LOCALES,
+    GLOBAL_LAUNCH: env.GLOBAL_LAUNCH,
+    GLOBAL_SALES: env.GLOBAL_SALES,
+  };
+  if (isGlobalLaunchEnabled(switchEnv) && isDocumentRequest(request)) {
+    const location = entryRedirectLocation(new URL(request.url), request.headers.get("accept-language"), true, switchEnv);
     if (location !== null) {
       const headers = new Headers(ENTRY_REDIRECT_HEADERS);
       headers.set("Location", new URL(location, request.url).toString());

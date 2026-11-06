@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { ACCESS_COUNTRY_HEADER } from "../geo/access-country";
 import { decideEntry, type EntryGateEnv } from "../geo/entry-gate";
 
-const ON: EntryGateEnv = { GLOBAL_LAUNCH: "on" };
+const ON: EntryGateEnv = { ENABLED_LOCALES: "ko,en", GLOBAL_LAUNCH: "on" };
 const EN_HEADERS = { "accept-language": "en-US,en;q=0.9" };
 
 function request(path: string, init?: RequestInit): Request {
@@ -40,6 +40,23 @@ describe("첫 진입 이동은 문서 요청에만 난다", () => {
 
   it("스위치가 꺼졌으면 / 도 이동 없이 넘긴다", () => {
     expect(decideEntry(request("/", { headers: EN_HEADERS }), "US", {}).kind).toBe("forward");
+  });
+
+  it("ENABLED_LOCALES 에 en 이 없으면 GLOBAL_LAUNCH 가 on 이어도 이동 없이 넘긴다", () => {
+    expect(decideEntry(request("/", { headers: EN_HEADERS }), "US", { GLOBAL_LAUNCH: "on" }).kind).toBe("forward");
+    expect(
+      decideEntry(request("/", { headers: EN_HEADERS }), "US", { ENABLED_LOCALES: "ko", GLOBAL_LAUNCH: "on" }).kind,
+    ).toBe("forward");
+  });
+
+  it("GLOBAL_LAUNCH 없이 ENABLED_LOCALES 만 있으면 이동 없이 넘긴다", () => {
+    expect(decideEntry(request("/", { headers: EN_HEADERS }), "US", { ENABLED_LOCALES: "ko,en" }).kind).toBe("forward");
+  });
+
+  it("ENABLED_LOCALES=ko,en,ja 에서 /ja 접두어 주소는 이동 없이 넘긴다", () => {
+    const env: EntryGateEnv = { ENABLED_LOCALES: "ko,en,ja", GLOBAL_LAUNCH: "on" };
+    expect(decideEntry(request("/ja/birth", { headers: EN_HEADERS }), "US", env).kind).toBe("forward");
+    expect(decideEntry(request("/birth", { headers: EN_HEADERS }), "US", env).kind).toBe("respond");
   });
 });
 
