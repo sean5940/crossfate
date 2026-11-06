@@ -53,8 +53,8 @@ export const AXES: AxisDef[] = [
   // E. 시기 — 서양 점성술은 전부 빠진다.
   // E2·E3 는 체계 교차가 아니라 출생 입력만 읽는 시기 판정(timing/judge.ts)이 정한다. 그래서 참여 체계가 없다.
   { id: "E1", domain: "E", label: "인생 곡선", negative: "조기형", positive: "만기형", participants: [...NO_WESTERN] },
-  { id: "E2", domain: "E", label: "현재 국면", negative: "정체", positive: "상승", participants: [] },
-  { id: "E3", domain: "E", label: "확장 국면", negative: "안으로 다지는 때", positive: "밖으로 넓히는 때", participants: [] },
+  { id: "E2", domain: "E", label: "피는 때", negative: "늦게 핌", positive: "일찍 핌", participants: [] },
+  { id: "E3", domain: "E", label: "피는 모양", negative: "일찍 다진 것을 지킴", positive: "갈수록 넓어짐", participants: [] },
 ];
 
 export const AXIS_BY_ID: Record<AxisId, AxisDef> = Object.fromEntries(
