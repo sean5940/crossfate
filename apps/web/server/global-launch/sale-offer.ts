@@ -10,9 +10,9 @@ export interface SaleContext {
   access: AccessKind;
   country: string | null;
   locale: AppLocale;
-  globalLaunch: boolean;
+  salesOpen: boolean;
   /**
-   * 해외 결제 스위치(`OVERSEAS_SALES=on`). 영어판 스위치(`globalLaunch`)가 켜졌을 때만 뜻이 있다.
+   * 해외 결제 스위치(`OVERSEAS_SALES=on`). 판매 스위치(`salesOpen`)가 켜졌을 때만 뜻이 있다.
    * 꺼져 있거나 없으면 한국 밖 접속은 판매 불가(`overseas_closed`)다.
    */
   overseasSales?: boolean;
@@ -67,14 +67,14 @@ export function domesticPriceKrw(product: PremiumProduct): number {
 export function saleContextFor(input: {
   country: string | null | undefined;
   locale: AppLocale;
-  globalLaunch: boolean;
+  salesOpen: boolean;
   overseasSales?: boolean;
 }): SaleContext {
   return {
     access: classifyAccess(input.country),
     country: normalizeCountry(input.country),
     locale: input.locale,
-    globalLaunch: input.globalLaunch,
+    salesOpen: input.salesOpen,
     overseasSales: input.overseasSales === true,
   };
 }
@@ -92,7 +92,7 @@ export function resolveSaleOffer(ctx: SaleContext, product: PremiumProduct): Sal
     currency: "KRW",
     amount: domesticPriceKrw(product),
   };
-  if (!ctx.globalLaunch) return domestic;
+  if (!ctx.salesOpen) return domestic;
 
   switch (ctx.access) {
     case "eu_uk":

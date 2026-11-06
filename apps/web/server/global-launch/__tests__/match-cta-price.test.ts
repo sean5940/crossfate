@@ -15,10 +15,10 @@ function note(
   text: string,
   country: string | null,
   locale: "ko" | "en",
-  globalLaunch: boolean,
+  salesOpen: boolean,
   overseasSales = true,
 ): string {
-  const offer = resolveSaleOffer(saleContextFor({ country, locale, globalLaunch, overseasSales }), "match-deep");
+  const offer = resolveSaleOffer(saleContextFor({ country, locale, salesOpen, overseasSales }), "match-deep");
   return withOfferPrice(text, offer, locale);
 }
 
@@ -41,10 +41,10 @@ describe("영어 결과 화면 궁합 안내 줄의 가격", () => {
   });
 
   it.each([
-    { label: "스위치를 켠 KR 접속", country: "KR", globalLaunch: true, overseasSales: true },
-    { label: "스위치를 끈 US 접속", country: "US", globalLaunch: false, overseasSales: true },
-  ])("$label 은 사전 문장 그대로다", ({ country, globalLaunch, overseasSales }) => {
-    expect(note(enUi.result.matchCtaNote, country, "en", globalLaunch, overseasSales)).toBe(enUi.result.matchCtaNote);
+    { label: "스위치를 켠 KR 접속", country: "KR", salesOpen: true, overseasSales: true },
+    { label: "스위치를 끈 US 접속", country: "US", salesOpen: false, overseasSales: true },
+  ])("$label 은 사전 문장 그대로다", ({ country, salesOpen, overseasSales }) => {
+    expect(note(enUi.result.matchCtaNote, country, "en", salesOpen, overseasSales)).toBe(enUi.result.matchCtaNote);
   });
 
   // 살 수 없는 손님에게 가격을 보이면 살 수 있다고 읽힌다(2026-11-01 영어 문구 검수). 가격 조각만 뗀다.
@@ -77,8 +77,8 @@ describe("영어 결과 화면 궁합 안내 줄의 가격", () => {
 
 // 성별 고르기 구획은 판매 제안 없이 상품 가격표를 그린다. 해외 접속이면 결제 구획과 같은 가격이어야 한다.
 describe("성별 고르기 구획의 상품 가격", () => {
-  function product(country: string | null, locale: "ko" | "en", globalLaunch: boolean, overseasSales = true) {
-    const offer = resolveSaleOffer(saleContextFor({ country, locale, globalLaunch, overseasSales }), "luck-deep");
+  function product(country: string | null, locale: "ko" | "en", salesOpen: boolean, overseasSales = true) {
+    const offer = resolveSaleOffer(saleContextFor({ country, locale, salesOpen, overseasSales }), "luck-deep");
     return withOfferProduct(products(locale)["luck-deep"], offer, locale);
   }
 

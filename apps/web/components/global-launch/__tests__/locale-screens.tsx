@@ -64,27 +64,27 @@ export interface LocalePageInput {
   locale: AppLocale;
   country: string | null;
   params?: Record<string, string>;
-  globalLaunch?: boolean;
+  salesOpen?: boolean;
 }
 
 export async function localePageElement(input: LocalePageInput): Promise<JSX.Element> {
   // 시험 본문은 환경 값이 켜지기 전에 돌므로 직접 켠다. 각 시험 파일의 afterEach 가 되돌린다.
-  if (input.globalLaunch !== false) vi.stubEnv("GLOBAL_LAUNCH", "on");
+  if (input.salesOpen !== false) vi.stubEnv("GLOBAL_LAUNCH", "on");
   const locale = input.locale;
   const id = input.params?.id ?? "";
   const slug = input.params?.slug ?? "";
 
   switch (input.page) {
     case "result":
-      return resultPageElement({ locale: input.locale, country: input.country, globalLaunch: input.globalLaunch, id });
+      return resultPageElement({ locale: input.locale, country: input.country, salesOpen: input.salesOpen, id });
     case "match":
-      return matchPageElement({ locale: input.locale, country: input.country, globalLaunch: input.globalLaunch, id });
+      return matchPageElement({ locale: input.locale, country: input.country, salesOpen: input.salesOpen, id });
     case "invite":
-      return invitePageElement({ locale: input.locale, country: input.country, globalLaunch: input.globalLaunch, id });
+      return invitePageElement({ locale: input.locale, country: input.country, salesOpen: input.salesOpen, id });
     case "checkout_luck":
-      return checkoutScreenElement({ product: "luck-deep", subjectId: id, locale, country: input.country, globalLaunch: input.globalLaunch });
+      return checkoutScreenElement({ product: "luck-deep", subjectId: id, locale, country: input.country, salesOpen: input.salesOpen });
     case "checkout_match":
-      return checkoutScreenElement({ product: "match-deep", subjectId: id, locale, country: input.country, globalLaunch: input.globalLaunch });
+      return checkoutScreenElement({ product: "match-deep", subjectId: id, locale, country: input.country, salesOpen: input.salesOpen });
     default:
       break;
   }
