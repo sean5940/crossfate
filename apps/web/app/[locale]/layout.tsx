@@ -5,7 +5,7 @@ import { ConsentProvider } from "@/components/analytics/ConsentProvider";
 import { CookieSettingsButton } from "@/components/analytics/CookieSettingsButton";
 import { getConsentMessages } from "@/components/analytics/messages";
 import { I18nProvider } from "@/i18n/client";
-import { LOCALE_SETTINGS, enabledLocales, localePath, type AppLocale } from "@/i18n/config";
+import { LOCALE_SETTINGS, assertGlobalLaunchConfig, enabledLocales, localePath, type AppLocale } from "@/i18n/config";
 import { pickClientMessages } from "@/i18n/messages";
 import { pageContext } from "@/i18n/server";
 import { readConsentFromRequest } from "@/lib/analytics/consent-server";
@@ -15,8 +15,12 @@ import { beaconLoaderScript } from "@/lib/webAnalytics";
 
 import "../globals.css";
 
-/** 켜진 언어마다 정적 페이지(해설·유형·약관)를 미리 만든다. */
+/**
+ * 켜진 언어마다 정적 페이지(해설·유형·약관)를 미리 만든다.
+ * 스위치 조합이 어긋나면 여기서 던져 빌드를 멈춘다(ADR-0014 2절).
+ */
 export function generateStaticParams() {
+  assertGlobalLaunchConfig();
   return enabledLocales().map((locale) => ({ locale }));
 }
 
