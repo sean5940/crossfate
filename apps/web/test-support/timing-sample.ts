@@ -55,3 +55,41 @@ export function distinctTypeKeys(sample: readonly { input: BirthInput }[]): Set<
   void sample;
   return new Set();
 }
+
+// 유형 분포 배포 전제와 기록(ADR-0026 2.10). 경로 상수 말고는 구현 전 스텁이다.
+
+export interface TypeKeyCoverage {
+  /** 604명 그대로 넣은 집단의 서로 다른 유형 키. */
+  withGender: ReadonlySet<TypeKey>;
+  /** 같은 604명에서 성별을 지운 집단의 서로 다른 유형 키. */
+  withoutGender: ReadonlySet<TypeKey>;
+  /** 두 집단 입력 1,208개를 합친 표본의 서로 다른 유형 키. */
+  combined: ReadonlySet<TypeKey>;
+  /** TYPE_KEYS 가운데 성별을 지운 집단에서 나오지 않은 키(TYPE_KEYS 순서). */
+  missingWithoutGender: readonly TypeKey[];
+  /** 셈에 쓴 E2_E3_SCALE. */
+  scale: number;
+}
+
+export function typeKeyCoverage(sample: readonly { id: string; input: BirthInput }[]): TypeKeyCoverage {
+  void sample;
+  return { withGender: new Set(), withoutGender: new Set(), combined: new Set(), missingWithoutGender: [], scale: 0 };
+}
+
+export function typeCoveragePasses(coverage: TypeKeyCoverage): boolean {
+  void coverage;
+  return false;
+}
+
+export function formatTypeCoverageRecord(coverage: TypeKeyCoverage): string {
+  void coverage;
+  return "";
+}
+
+/** 유형 분포 기록 파일 자리. checkout 안 생성물이라 커밋하지 않는다(ADR-0028 7절). */
+export const TIMING_COVERAGE_RECORD_PATH: string = "apps/web/test-results/timing-type-coverage.json";
+
+export async function writeTypeCoverageRecord(coverage: TypeKeyCoverage, path?: string): Promise<void> {
+  void coverage;
+  void path;
+}
