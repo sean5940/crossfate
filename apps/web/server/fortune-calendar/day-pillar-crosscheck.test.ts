@@ -1,7 +1,9 @@
 import { computeSaju, julianDayNumber } from "@crossfate/engines";
 import { describe, expect, it } from "vitest";
 
-const FIXED_NOW = new Date("2026-09-06T00:00:00Z");
+import { REFERENCE_TIME_2026_09_06 } from "@/test-support/timing-sample";
+
+const FIXED_NOW = REFERENCE_TIME_2026_09_06;
 
 // 엔진 상수를 가져오면 식과 표가 같은 출처가 되어 서로를 확인하지 못한다. 천간·지지는 여기서 따로 적는다.
 const STEMS = ["갑", "을", "병", "정", "무", "기", "경", "신", "임", "계"];

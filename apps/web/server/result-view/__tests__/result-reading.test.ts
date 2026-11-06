@@ -3,8 +3,9 @@ import { describe, expect, it } from "vitest";
 import { ITEM_KEY_PATTERN } from "../reaction-items";
 import { buildReadingBundle, buildResultReading } from "../result-reading";
 import type { ReadingSentence, ResultReading } from "../result-reading-source";
+import { REFERENCE_TIME_2026_09_06 } from "@/test-support/timing-sample";
 
-const REFERENCE = new Date("2026-09-06T12:00:00+09:00");
+const REFERENCE = REFERENCE_TIME_2026_09_06;
 const WITH_GENDER = { date: "1990-05-15", time: "14:30", gender: "male" as const };
 const WITHOUT_GENDER = { date: "1985-11-02", time: "07:10" };
 
