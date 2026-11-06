@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
 
-import { CURRENT_PHASE_WORDS, findCurrentPhaseWords, TIMING_SENTENCES, timingSentence } from "../timing";
+import { copyBook } from "../copy";
+import { axisNames } from "../names";
+import {
+  CURRENT_PHASE_WORDS,
+  E2_E3_TRAIT_SENTENCES,
+  findCurrentPhaseWords,
+  TIMING_SENTENCES,
+  TIMING_TYPE_NAME_KEYS,
+  timingSentence,
+} from "../timing";
+import { TYPE_KEYS, typeName, typeNames } from "../typeNames";
 
 /** brief 5.1절 「보이는 문구」 표의 글자를 그대로 옮긴 기대값이다. 구현 상수를 가져오지 않는다. */
 const SPEC_SENTENCES = {
@@ -74,5 +84,77 @@ describe("현재 국면 낱말 검사", () => {
     expect(findCurrentPhaseWords("now and NOW", "en")).toEqual(["now"]);
     expect(findCurrentPhaseWords("", "ko")).toEqual([]);
     expect(findCurrentPhaseWords("", "en")).toEqual([]);
+  });
+});
+
+describe("E2·E3 특징 문장 사전", () => {
+  it("두 언어 판 모두 E2 세 구간과 E3 양음에 문장이 있다", () => {
+    for (const locale of LOCALES) {
+      const { e2, e3 } = E2_E3_TRAIT_SENTENCES[locale];
+      for (const band of BANDS) expect(e2[band].length, `${locale} E2 ${band}`).toBeGreaterThan(0);
+      expect(e3.positive.length, `${locale} E3 positive`).toBeGreaterThan(0);
+      expect(e3.negative.length, `${locale} E3 negative`).toBeGreaterThan(0);
+    }
+  });
+
+  it("이른·늦은 구간과 E3 양음은 축 문장 글을 그대로 쓰고 중간 구간만 따로 쓴 글이다", () => {
+    for (const locale of LOCALES) {
+      const { e2, e3 } = E2_E3_TRAIT_SENTENCES[locale];
+      const book = copyBook(locale);
+      expect(e2.early, `${locale} 이른`).toEqual([book.E2.positive.headline, ...book.E2.positive.points]);
+      expect(e2.late, `${locale} 늦은`).toEqual([book.E2.negative.headline, ...book.E2.negative.points]);
+      expect(e3.positive, `${locale} E3 positive`).toEqual([book.E3.positive.headline, ...book.E3.positive.points]);
+      expect(e3.negative, `${locale} E3 negative`).toEqual([book.E3.negative.headline, ...book.E3.negative.points]);
+      expect(e2.mid, `${locale} 중간`).not.toEqual(e2.early);
+      expect(e2.mid, `${locale} 중간`).not.toEqual(e2.late);
+    }
+  });
+
+  it("E2·E3 의 사전 문장과 축 글과 축 이름에 현재 국면 낱말과 숫자가 없다", () => {
+    const found: string[] = [];
+    for (const locale of LOCALES) {
+      const book = copyBook(locale);
+      const texts: [string, string][] = [];
+      for (const [band, lines] of Object.entries(E2_E3_TRAIT_SENTENCES[locale].e2)) lines.forEach((t, i) => texts.push([`E2 ${band} ${i}`, t]));
+      for (const [sign, lines] of Object.entries(E2_E3_TRAIT_SENTENCES[locale].e3)) lines.forEach((t, i) => texts.push([`E3 ${sign} ${i}`, t]));
+      for (const id of ["E2", "E3"] as const) {
+        texts.push([`${id} about`, book[id].about], [`${id} splitTitle`, book[id].splitTitle], [`${id} split`, book[id].split]);
+        const names = axisNames(id, locale);
+        texts.push([`${id} label`, names.label], [`${id} negative 이름`, names.negative], [`${id} positive 이름`, names.positive]);
+      }
+      for (const [label, text] of texts) {
+        const words = findCurrentPhaseWords(text, locale);
+        if (words.length > 0) found.push(`${locale} ${label}: ${words.join(", ")}`);
+        if (/[0-9０-９]/.test(text)) found.push(`${locale} ${label}: 숫자`);
+      }
+    }
+    expect(found).toEqual([]);
+  });
+});
+
+describe("시기 유형 이름", () => {
+  it("유형 이름 키가 유형 키 서른두 개 전부이고 두 언어 이름 예순네 개에 현재 국면 낱말이 없다", () => {
+    expect([...TIMING_TYPE_NAME_KEYS].sort()).toEqual([...TYPE_KEYS].sort());
+    const found: string[] = [];
+    for (const locale of LOCALES) {
+      for (const key of TIMING_TYPE_NAME_KEYS) {
+        const words = findCurrentPhaseWords(typeName(key, locale), locale);
+        if (words.length > 0) found.push(`${locale} ${key}: ${words.join(", ")}`);
+      }
+    }
+    expect(found).toEqual([]);
+  });
+
+  it("유형 설명과 장면에서 낱말이 걸리는 곳은 강물 이야기의 영어 설명 하나뿐이다", () => {
+    const found: string[] = [];
+    for (const locale of LOCALES) {
+      for (const [key, entry] of Object.entries(typeNames(locale))) {
+        for (const field of ["blurb", "scene"] as const) {
+          const words = findCurrentPhaseWords(entry[field], locale);
+          if (words.length > 0) found.push(`${locale} ${key} ${field}: ${words.join(", ")}`);
+        }
+      }
+    }
+    expect(found).toEqual(["en 발산-축적-만전-확장-조기 blurb: current"]);
   });
 });

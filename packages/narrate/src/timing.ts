@@ -1,8 +1,11 @@
 /**
- * 시기 축(E2·E3) 문구. 고정 시기 문장과 낱말 검사는 채웠고 특징 문장 사전과 유형 이름 키는 아직 스텁이다.
+ * 시기 축(E2·E3) 문구. 고정 시기 문장, 현재 국면 낱말 검사, E2·E3 특징 문장 사전을 둔다.
  */
 
-import type { TimingBand, TypeKey } from "@crossfate/axes";
+import { TYPE_KEYS as AXES_TYPE_KEYS, type TimingBand, type TypeKey } from "@crossfate/axes";
+
+import { copyBook } from "./copy";
+import type { DirectionCopy } from "./types";
 
 /** 지원 로캘이 늘면 넓힌다. */
 export type NarrateLocale = "ko" | "en";
@@ -46,6 +49,43 @@ export function findCurrentPhaseWords(text: string, locale: NarrateLocale): stri
   return ENGLISH_PATTERNS.filter(({ pattern }) => pattern.test(text)).map(({ word }) => word);
 }
 
+/**
+ * E2 중간 구간 글. axes.json 은 양·음 둘뿐이라 이른·늦은 글만 거기 있고
+ * 중간 구간 글은 자리가 없어 여기에 둔다. 문장 고르기 경로는 이 글을 읽지 않는다.
+ */
+const E2_MID_SENTENCES: Readonly<Record<NarrateLocale, readonly string[]>> = {
+  ko: [
+    "한창때에 활짝 피는 사람이에요.",
+    "경험이 어느 정도 쌓인 뒤에 일이 눈에 띄게 풀려요.",
+    "앞서가던 사람들과 어느 순간 나란히 서게 돼요.",
+    "너무 이르지도 늦지도 않게 제 때를 만나는 편이에요.",
+  ],
+  en: [
+    "You bloom in your prime.",
+    "Work starts to go noticeably well once some experience has built up.",
+    "Somewhere in the middle you end up standing level with the people who were ahead.",
+    "You tend to meet your moment neither too early nor too late.",
+  ],
+};
+
+const headlineAndPoints = (copy: DirectionCopy): string[] => [copy.headline, ...copy.points];
+
+function traitSentences(locale: NarrateLocale) {
+  const book = copyBook(locale);
+  return {
+    e2: {
+      early: headlineAndPoints(book.E2.positive),
+      mid: E2_MID_SENTENCES[locale],
+      late: headlineAndPoints(book.E2.negative),
+    },
+    e3: {
+      positive: headlineAndPoints(book.E3.positive),
+      negative: headlineAndPoints(book.E3.negative),
+    },
+  };
+}
+
+/** E2·E3 특징 문장. E2 의 이른·늦은 구간과 E3 양음은 axes.json 의 글을 그대로 읽는다. */
 export const E2_E3_TRAIT_SENTENCES: Readonly<
   Record<
     NarrateLocale,
@@ -55,9 +95,12 @@ export const E2_E3_TRAIT_SENTENCES: Readonly<
     }
   >
 > = {
-  ko: { e2: { early: [], mid: [], late: [] }, e3: { positive: [], negative: [] } },
-  en: { e2: { early: [], mid: [], late: [] }, e3: { positive: [], negative: [] } },
+  ko: traitSentences("ko"),
+  en: traitSentences("en"),
 };
 
-/** 이름에 E2·E3 뜻을 담은 유형 키. */
-export const TIMING_TYPE_NAME_KEYS: readonly TypeKey[] = [];
+/**
+ * 이름에 시기 뜻을 담은 유형 키. 유형 키마다 다섯째 칸이 시기 조각(만기·조기)이라 서른두 개 전부다.
+ * 이름 글자에서 E2·E3 만의 낱말을 가려낼 수 없어 키에 시기 조각이 있는지로 정했다.
+ */
+export const TIMING_TYPE_NAME_KEYS: readonly TypeKey[] = AXES_TYPE_KEYS;
