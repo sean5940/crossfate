@@ -104,6 +104,17 @@ describe("결제 통화로 찍는 금액", () => {
     const fields = receiptFields(purchase({ currency: "KRW" }), PRODUCT, BUSINESS, "en");
     expect(valueOf(fields, "amount")).toBe("₩1,000");
   });
+
+  // 계약 내용은 실제 청구 금액이 주인공이다. 결제 화면의 달러 참고(About US$2)는 영수증에 옮기지 않는다.
+  // 달러를 함께 적으면 청구 금액이 둘로 읽히고 카드 명세서의 환산 금액과도 어긋나기 때문이다(2026-11-01).
+  it("해외 원화 2,900원 결제는 영어 화면에서 ₩2,900 만 찍히고 달러가 없다", () => {
+    const en = receiptFields(purchase({ amount: 2900, currency: "KRW" }), PRODUCT, BUSINESS, "en");
+    expect(valueOf(en, "amount")).toBe("₩2,900");
+    expect(en?.map((f) => f.value).join(" ")).not.toContain("US$");
+    expect(valueOf(receiptFields(purchase({ amount: 2900, currency: "KRW" }), PRODUCT, BUSINESS, "ko"), "amount")).toBe(
+      "2,900원",
+    );
+  });
 });
 
 // 영어 영수증에 한국어 상호와 한국어 제공 방법 문장이 섞여 나온 결함을 막는다.

@@ -20,6 +20,7 @@ import {
 } from "../../../integration_test/acceptance/seo-geo-aeo/fixtures/private-pages";
 import { FIXED_NOW, goldenPath, stripFaqAttrs } from "./support/golden";
 
+vi.setConfig({ testTimeout: 120_000 }); // 첫 페이지 렌더가 페이지 모듈 전체를 불러와 전체 실행 부하에서 기본 5초를 넘긴다
 // 루트 node_modules 에는 next 와 server-only 가 없고 apps/web 에만 있다. 대체 키는 apps/web 쪽 실제 파일 경로다.
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
 vi.mock("@/node_modules/next/headers.js", async () => (await import("../../../integration_test/acceptance/seo-geo-aeo/support/request-host")).nextHeadersHostModule);
@@ -53,8 +54,53 @@ const KINDS = [
   { kind: "invite", path: `/invite/${SEED_INVITE_ID}` },
 ] as const;
 
-/** 결과 페이지의 체계 비교 요소 선택자다. 체계별 근거를 늘어놓는 "N개 체계만 봐요" 안내 문장이 있는 요소다. */
-const SYSTEM_COMPARE_MARKER = /개 체계만 봐요/;
+// 2026-11-04 사용자 결정: 영역별 축 카드(「사주는 … 쪽으로 봅니다」·「N개 체계만 봐요」)를 없앴다. 교차 비교는 이제
+// 접힌 구획 「어떤 계산으로 나온 결과인가요」 안의 체계별 한 줄 요약뿐이라 체계 비교 단언을 그 구조로 고쳐 썼다(ADR-0003, UXDR-0015).
+
+/** 체계 이름이다. 구현 상수를 읽지 않고 리터럴로 둔다. */
+const SYSTEM_NAMES = ["사주", "태국 점성술", "서양 점성술", "수비학"] as const;
+
+/** 체계별 요약 줄의 이름 칸이다. 글이 체계 이름 하나뿐인 잎 요소다. */
+function systemLabelElements(document: Document): Element[] {
+  return Array.from(document.querySelectorAll("body *")).filter(
+    (el) => el.children.length === 0 && (SYSTEM_NAMES as readonly string[]).includes((el.textContent ?? "").trim()),
+  );
+}
+
+/**
+ * 체계 이름별로 견주는 문장이다. 옛 축 카드의 「사주는 조금 … 쪽으로 봅니다」 꼴(체계 이름 + 주격·보조사)과
+ * 「N개 체계만 봐요」 꼴을 잡는다. 입력 안내의 「사주에서는 …」 같은 설명은 체계를 견주지 않아 잡지 않는다.
+ */
+const SYSTEM_COMPARE_SENTENCE = new RegExp(`(?:${SYSTEM_NAMES.join("|")})(?:은|는|이|가)\\s|\\d+\\s*개 체계`);
+
+/** 닫힌 접힘 영역이다. 접힘 버튼이 aria-expanded="false" 로 가리키고 `hidden` 이 붙은 영역, 또는 열리지 않은 details 본문이다. */
+function closedFoldRegions(document: Document): Element[] {
+  const closedIds = new Set(
+    Array.from(document.querySelectorAll('[aria-controls][aria-expanded="false"]')).flatMap((b) =>
+      (b.getAttribute("aria-controls") ?? "").split(/\s+/).filter((s: string) => s !== ""),
+    ),
+  );
+  const hiddenRegions = Array.from(document.querySelectorAll("[hidden][id]")).filter((el) => closedIds.has(el.id));
+  const detailsBodies = Array.from(document.querySelectorAll("details:not([open])")).flatMap((d) =>
+    Array.from(d.children).filter((c) => c.tagName !== "SUMMARY"),
+  );
+  return [...hiddenRegions, ...detailsBodies];
+}
+
+function insideClosedFold(el: Element, regions: readonly Element[]): boolean {
+  return regions.some((region) => region.contains(el));
+}
+
+/** 닫힌 접힘 영역과 script 를 지운 뒤 남은 본문 글이다. 화면에 처음 보이는 글이다. */
+function textOutsideFolds(html: string): string {
+  const dom = new JSDOM(html);
+  const { document } = dom.window;
+  for (const region of closedFoldRegions(document)) region.remove();
+  for (const script of document.querySelectorAll("script")) script.remove();
+  const text = (document.body?.textContent ?? "").replace(/\s+/g, " ");
+  dom.window.close();
+  return text;
+}
 
 describe("비공개 페이지 골든", () => {
   it("TC-seo-geo-aeo-010 한국어 개인 결과·궁합·초대 페이지 HTML 이 이 에픽 전과 같고 체계 비교는 접힘 안에 있다", async () => {
@@ -71,14 +117,20 @@ describe("비공개 페이지 골든", () => {
       await expect(stripFaqAttrs(htmls[kind] ?? ""), `${kind} 골든`).toMatchFileSnapshot(goldenPath(`private-${kind}.ko.html`));
     }
 
-    const dom = new JSDOM(htmls.result ?? "");
-    const marked = [...dom.window.document.querySelectorAll("body *")].filter(
-      (el) => el.children.length === 0 && SYSTEM_COMPARE_MARKER.test(el.textContent ?? ""),
-    );
-    expect(marked.length, "체계 비교 요소 수").toBeGreaterThanOrEqual(1);
-    for (const el of marked) {
-      expect(el.closest("details"), `체계 비교 요소 "${(el.textContent ?? "").trim().slice(0, 30)}" 의 조상 details`).not.toBeNull();
+    // 체계 비교는 접힘 안에만 있다. 결과에는 체계 요약이 반드시 있다. 궁합(이 픽스처는 열기 전이라 체계 이야기가 없다)과
+    // 초대(입력 화면)는 체계 요약이 있다면 모두 접힘 안이어야 한다. 세 페이지 모두 접힘 밖 글에 체계별 비교 문장이 없다.
+    for (const { kind } of KINDS) {
+      const html = htmls[kind] ?? "";
+      const dom = new JSDOM(html);
+      const { document } = dom.window;
+      const labels = systemLabelElements(document);
+      if (kind === "result") expect(labels.length, "result 체계 요약 요소 수").toBeGreaterThanOrEqual(1);
+      const regions = closedFoldRegions(document);
+      for (const el of labels) {
+        expect(insideClosedFold(el, regions), `${kind} 체계 요약 "${(el.textContent ?? "").trim()}" 이 닫힌 접힘 안에 있다`).toBe(true);
+      }
+      dom.window.close();
+      expect(textOutsideFolds(html), `${kind} 접힘 밖 글에 체계별 비교 문장이 없다`).not.toMatch(SYSTEM_COMPARE_SENTENCE);
     }
-    dom.window.close();
   });
 });

@@ -98,13 +98,14 @@ const buyHref = (support: Support, html: string, screen: string): string | null 
 
 describe("해외 판매 스위치를 켠 영어 결과·궁합 페이지는 결제 폼을 그린다", () => {
   for (const page of PAGES) {
-    it(`US 접속 영어 ${page.label} 페이지에 결제 폼 하나와 US$1.99 가격 줄이 있고 구매 버튼이 폼을 가리킨다`, async () => {
+    it(`US 접속 영어 ${page.label} 페이지에 결제 폼 하나와 ₩2,900 가격 줄이 있고 구매 버튼이 폼을 가리킨다`, async () => {
       const support = await loadSupport();
       const html = await renderEn(support, page, { country: "US", globalLaunch: true });
 
       expect(html.split('id="paywall"').length - 1, "결제 폼 수").toBe(1);
       expect(support.countOfKey(html, support.glKeys["04.price"] as string), "결제 폼 가격 줄 수").toBe(1);
-      expect(html, "해외 판매 가격").toContain("US$1.99");
+      expect(html, "해외 판매 가격").toContain("₩2,900");
+      expect(html, "옛 달러 가격").not.toContain("US$1.99");
       expect(buyHref(support, html, page.screen), "구매 버튼 주소").toBe("#paywall");
       expect(checkoutLinks(support, html), "/checkout 링크").toEqual([]);
     });
@@ -114,7 +115,7 @@ describe("해외 판매 스위치를 켠 영어 결과·궁합 페이지는 결�
       const html = await renderEn(support, page, { country: "KR", globalLaunch: true });
 
       expect(html.split('id="paywall"').length - 1, "결제 폼 수").toBe(1);
-      expect(html, "해외 판매 가격").not.toContain("US$1.99");
+      expect(html, "해외 판매 가격").not.toContain("₩2,900");
       expect(checkoutLinks(support, html), "/checkout 링크").toEqual([]);
     });
   }

@@ -6,6 +6,7 @@ import { createMatch } from "@/app/actions";
 import { BirthForm } from "@/components/BirthForm";
 import { uxKeyGL } from "@/components/global-launch/ux-key";
 import { InviteLink } from "@/components/InviteLink";
+import { card } from "@/components/ui";
 import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { rich } from "@/i18n/rich";
@@ -53,7 +54,7 @@ export default async function InvitePage({ params }: Params) {
 
       {/* 궁합 판단의 기준을 미리 밝혀둔다. 이걸 모르면 결과가 자의적으로
           보인다. */}
-      <div className="mt-6 rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] p-5">
+      <div className={`mt-6 ${card} p-5`}>
         <p className="text-[14px] font-semibold">{t.howTitle}</p>
         <ul className="mt-3 space-y-2 text-[13px] leading-relaxed text-[var(--color-text)]/85">
           {t.howItems.map((item) => (

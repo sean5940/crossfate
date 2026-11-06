@@ -124,7 +124,8 @@ describe("TC-global-launch-037 결제창이 열리기 전의 진행 중 표시",
     expect(startCalls.count, "결제 시작 요청 수").toBe(1);
     expect(opener.calls, "결제창 열림 수").toHaveLength(1);
     expect(store.all(), "새 구매 기록 수").toHaveLength(1);
-    expect(store.all()[0], "구매 기록").toMatchObject({ payChannel: "eximbay", currency: "USD" });
+    // 2026-11-01 부터 해외 판매는 국내 채널(KG이니시스) 원화 2,900원이다.
+    expect(store.all()[0], "구매 기록").toMatchObject({ payChannel: "domestic", currency: "KRW", amount: 2900 });
     expect(CHECKOUT_PAYMENT_MESSAGES_EN.progress, "영어 진행 문구 상수").toBe(SPEC_EN.checkoutPayment.progress);
   });
 
@@ -139,7 +140,7 @@ describe("TC-global-launch-037 결제창이 열리기 전의 진행 중 표시",
     expect(startCalls.count, "결제 시작 요청 수").toBe(1);
     expect(opener.calls, "결제창 열림 수").toHaveLength(1);
     expect(store.all(), "새 구매 기록 수").toHaveLength(1);
-    expect(store.all()[0], "구매 기록").toMatchObject({ payChannel: "eximbay", currency: "USD" });
+    expect(store.all()[0], "구매 기록").toMatchObject({ payChannel: "domestic", currency: "KRW", amount: 2900 });
   });
 
   it("TC-global-launch-037 풀리지 않는 시작 대역으로 그린 결제 흐름은 누른 직후 진행 중 표시가 보이고 진행 중·결제창 열림 상태는 누름 사건에 그대로다", async () => {
@@ -167,7 +168,7 @@ describe("TC-global-launch-049 나라를 알 수 없는 접속의 en 결제창 �
   const COUNTRIES: readonly (string | null)[] = [null, "XX", "T1"];
 
   for (const country of COUNTRIES) {
-    it(`TC-global-launch-049 나라 ${JSON.stringify(country)} 접속의 en 결제 버튼을 누르면 영어 진행 중 표시가 보이고 엑심베이 결제창이 한 번만 열린다`, async () => {
+    it(`TC-global-launch-049 나라 ${JSON.stringify(country)} 접속의 en 결제 버튼을 누르면 영어 진행 중 표시가 보이고 원화 2,900원 영어 결제창이 한 번만 열린다`, async () => {
       const { root, store, opener, startCalls } = await mountAndPress({ locale: "en", country });
 
       const progress = expectBusy(root);
@@ -177,9 +178,14 @@ describe("TC-global-launch-049 나라를 알 수 없는 접속의 en 결제창 �
 
       expect(startCalls.count, "결제 시작 요청 수").toBe(1);
       expect(opener.calls, "결제창 열림 수").toHaveLength(1);
-      expect(opener.calls[0], "결제창에 넘긴 값").toMatchObject({ channelKey: "channel-eximbay-test", currency: "USD", totalAmount: 199 });
+      expect(opener.calls[0], "결제창에 넘긴 값").toMatchObject({
+        channelKey: "channel-domestic-test",
+        currency: "KRW",
+        totalAmount: 2900,
+        locale: "EN_US",
+      });
       expect(store.all(), "새 구매 기록 수").toHaveLength(1);
-      expect(store.all()[0], "구매 기록").toMatchObject({ payChannel: "eximbay" });
+      expect(store.all()[0], "구매 기록").toMatchObject({ payChannel: "domestic", amount: 2900 });
     });
   }
 });

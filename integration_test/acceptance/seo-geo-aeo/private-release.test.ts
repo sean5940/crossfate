@@ -20,6 +20,7 @@ import { expectedPublicUrls, pp } from "./support/public-urls";
 
 const released = vi.hoisted(() => ({ value: true }));
 
+vi.setConfig({ testTimeout: 120_000 }); // 첫 페이지 렌더가 페이지 모듈 전체를 불러와 전체 실행 부하에서 기본 5초를 넘긴다
 // 루트 node_modules 에는 next 와 server-only 가 없고 apps/web 에만 있다. 대체 키는 apps/web 쪽 실제 파일 경로다.
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
 vi.mock("@/node_modules/next/headers.js", async () => (await import("./support/request-host")).nextHeadersHostModule);

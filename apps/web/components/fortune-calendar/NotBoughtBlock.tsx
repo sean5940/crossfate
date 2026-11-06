@@ -4,6 +4,7 @@
  * 제목(`deep_title`)은 부모 `PeriodDeepArea` 가 그린다. 담긴 것 목록은 누를 수 없고 구매 링크만 누를 수 있다.
  */
 
+import { card } from "../ui";
 import type { NotBoughtMessages } from "./messages";
 import { fcKeyAttr } from "./ux-key";
 
@@ -23,7 +24,7 @@ export function NotBoughtBlock({ screen, messages, buyHref }: NotBoughtBlockProp
         {messages.contents.map((item) => (
           <li
             key={item}
-            className="ml-5 rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] px-4 py-3 text-[15px] break-keep"
+            className={`ml-5 ${card} px-4 py-3 text-[15px] break-keep`}
             {...fcKeyAttr(screen, "contents_item")}
           >
             {item}

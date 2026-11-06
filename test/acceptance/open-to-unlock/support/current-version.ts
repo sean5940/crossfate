@@ -27,7 +27,7 @@ import { PREVIOUS_VERSIONS_UX_KEY, currentVersionBodyText } from "@/components/o
 import { CITATION_TAIL, CONFIRMED_REFUND_WITHDRAWAL_LIMIT, timingFailuresIn } from "./legal-sentences";
 import { AC_RETIRED_LEGAL_SENTENCES, findAllByKey, follows, registryKey, splitLegalSentences } from "./widget-shared";
 
-/** brief.md 5.3 표의 접힘 Key 둘이다. `UX_KEY_REGISTRY` 에는 아직 없어 여기에 따로 둔다. */
+/** brief.md 5.3 표의 접힘 Key 둘이다. `UX_KEY_REGISTRY` 에도 같은 값이 있지만 이 파일의 대조가 기대는 이름이라 그대로 둔다. */
 export const PREVIOUS_VERSIONS_REGISTRY_KEYS = [
   "uxkey:ux.open_to_unlock.03.previous_versions",
   "uxkey:ux.open_to_unlock.03.previous_versions_label",

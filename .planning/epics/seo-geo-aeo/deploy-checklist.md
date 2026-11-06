@@ -28,7 +28,7 @@
 
 - **두 값(`SEO_GEO_AEO_INDEXING`·`ENABLED_LOCALES`) 가운데 하나만 넣은 빌드는 내지 않는다.** A 는 둘 다 비우고 B 는 둘 다 넣는다.
 - 표지와 `ENABLED_LOCALES` 는 빌드와 실행 둘 다에 같은 값으로 넣는다. 정적 렌더 페이지가 빌드 때 값을 박기 때문이다. 배포 B 는 값만 바꾸는 재시작이 아니라 다시 빌드하는 배포다.
-- 소유 확인 값은 도구 화면에서 받은 그대로 셸에 넣는다. 이 문서에는 적지 않는다.
+- 소유 확인 값(`GOOGLE_SITE_VERIFICATION`·`NAVER_SITE_VERIFICATION`)은 빌드 셸이 아니라 Worker 비밀로 넣는다(`npx wrangler secret put <이름>`). 홈은 요청마다 그리는 페이지라 실행 중인 Worker 환경에서 값을 읽기 때문에 빌드 셸에만 준 값은 메타 태그로 나오지 않는다(2026-11-01 확인). 비밀을 넣으면 Worker 가 새 버전으로 바뀌어 다시 배포하지 않아도 된다. 값은 이 문서에 적지 않는다.
 - `NEXT_PUBLIC_SITE_URL` 은 `apps/web/.env.production` 이 정한다. 바꾸면 다시 배포한다.
 
 ## 3. 배포 순서

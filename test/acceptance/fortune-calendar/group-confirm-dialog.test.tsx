@@ -15,7 +15,7 @@
  */
 
 import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { GroupActions } from "@/components/fortune-calendar/GroupActions";
 import { GROUP_PAGE_MESSAGES_KO } from "@/components/fortune-calendar/group-messages";
@@ -53,6 +53,13 @@ vi.mock("@/server/metrics/weekly-views", async (importOriginal) => (await import
 vi.mock("@/server/groups/result-creator", async (importOriginal) => (await import("../../../integration_test/acceptance/fortune-calendar/support/module-mocks")).resultCreatorModuleOf(await importOriginal<object>()));
 vi.mock("@/server/fortune-calendar/payment-requester", async (importOriginal) => (await import("../../../integration_test/acceptance/fortune-calendar/support/module-mocks")).paymentRequesterModuleOf(await importOriginal<object>()));
 vi.mock("@/node_modules/next/headers.js", async () => (await import("../../../integration_test/acceptance/fortune-calendar/support/module-mocks")).nextHeadersFortuneModule);
+
+// route handler 는 fetch 대역 안에서 처음 import 되면 단독 실행에서도 400ms 가까이 걸리고,
+// 전체 실행 부하에서는 waitFor 기본 1초를 넘겨 "멤버 수 3" 으로 거짓 실패한다. 미리 불러 둔다.
+beforeAll(async () => {
+  await import("@/app/api/groups/[id]/leave/route");
+  await import("@/app/api/groups/[id]/delete/route");
+}, 60_000);
 
 afterEach(cleanup);
 afterEach(async () => {

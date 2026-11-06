@@ -3,7 +3,7 @@
 doc-type: conventions
 template-version: conventions/v1.0
 created: 2026-09-25
-last-reviewed: 2026-09-25
+last-reviewed: 2026-11-05
 status: active
 project: crossfate
 stack: nextjs
@@ -79,10 +79,12 @@ superseded-by: null
 - 운영 서버 코드에서 `node:fs` 를 쓰지 않는다(Workers 에 없다). `node:crypto` 대신 Web Crypto 를 쓴다. 로컬 전용 `lib/db/file.ts` 만 예외다.
 - TypeScript: `tsconfig.base.json` 이 `strict`, `noUncheckedIndexedAccess`, `moduleResolution: Bundler` 를 켠다. 배열 접근 뒤 `!` 를 쓰는 곳이 있다(`parts[0]!`).
 - 스타일: Tailwind 4. 색과 글꼴은 `apps/web/app/globals.css` 의 `@theme` 토큰을 `var(--color-*)` 로 부른다(`text-[var(--color-muted)]`). 갈림은 붉은 계열(`--color-split`), 합의는 푸른 계열(`--color-consensus`), 다수는 `--color-majority`. 글꼴은 Noto Sans KR(본문), Gowun Batang(제목).
+- 여러 화면이 함께 쓰는 클래스 조합(기본 카드 `card`, 강조 카드 `cardAccent`, 주 버튼 `buttonPrimary`·`buttonPrimaryBase`, 입력칸 `field`, 선택지 `choice()`)은 `apps/web/components/ui.ts` 에서 가져다 쓴다. 바깥 여백·안쪽 여백·글자 크기만 쓰는 쪽에서 덧붙인다. 같은 문자열을 화면에 다시 적으면 `lib/__tests__/uiTokens.test.ts` 가 잡는다.
+- 키보드 초점 표시는 `globals.css` 의 기본 층이 링크·버튼·접힘에 한 번에 준다. 컴포넌트마다 `focus-visible:outline-*` 를 다시 적지 않는다. 입력 오류는 `aria-invalid` 로 표시하면 `field` 테두리가 붉어진다.
 
 ## 5. 테스트 규약
 
-- 단위 테스트 위치: 각 패키지 `src/__tests__/`(엔진은 `src/lunar/__tests__/` 도), 웹은 `apps/web/lib/__tests__/`. 루트 `vitest run` 이 설정 파일 없이 모든 `*.test.ts` 를 모은다.
+- 단위 테스트 위치: 각 패키지 `src/__tests__/`(엔진은 `src/lunar/__tests__/` 도), 웹은 `apps/web/lib/__tests__/`. 루트 `vitest run` 이 `@` 별칭만 둔 `vitest.config.ts` 로 모든 `*.test.ts` 를 모은다.
 - 통합 테스트 위치: `scripts/smoke.mjs`. Playwright 로 시스템 Chrome 을 먼저 띄우고 없으면 playwright 가 받아둔 브라우저로 물러선다. 랜딩부터 궁합·결제까지 사람이 누르는 순서대로 본다. 검사는 `check("한국어 이름", 통과여부)` 로 적는다.
 - 네이밍 패턴: `describe` 는 대상 명사구("교차 판정 우선순위"), `it` 은 동작을 한국어 문장으로 적는다("같은 입력이면 같은 결과가 나온다", "소수가 강하게 반대하면 다수가 아니라 갈림이다"). 테스트 위에 왜 이 검사가 있는지 주석을 단다.
 - 설계 약속을 테스트로 못박는다:
@@ -94,6 +96,9 @@ superseded-by: null
 - 문구 버그를 고치면 문제 사례 하나가 아니라 모든 조합을 도는 검사를 더한다(예: 유형 32개의 모든 짝에서 조사).
 - 연기 테스트에는 설계에서 약속한 것을 넣는다(결과 주소에 생년월일이 없는지, 시간을 모를 때 정밀도가 떨어진다고 밝히는지, 열기 전 궁합 점수가 안 보이는지).
 - 저장소·런타임·자산을 바꾸면 로컬(Node)과 workerd 프리뷰 둘 다에서 연기 테스트를 돌린다(최근 커밋의 관례).
+- 시험 위치와 게이트: 로컬 무인 게이트와 CI `CIC-0001` 은 `corepack pnpm test --exclude '**/acceptance/**'` 로 경로에 `acceptance` 가 든 파일을 뺀다. 반드시 돌아야 하는 단위 시험(예: 문체 위반 0 검사)은 경로에 `acceptance` 가 없는 곳에 둔다. 인수 시험 경로에 두면 게이트가 green 이어도 돌지 않는다.
+- 모노레포 모듈 대체: 루트 `node_modules` 에는 `server-only` 와 `next` 가 없고 `apps/web` 에만 있다. `server-only` 를 import 하는 파일을 시험이 부르면 `vi.mock("server-only", () => ({}))` 한 줄로는 풀리지 않는다. 원문 형 줄과 함께 `vi.mock("@/node_modules/server-only/index.js", () => ({}))` 도 건다(`@` 가 `apps/web` 이다). `next/headers`·`next/navigation` 같은 `next/*` 도 `@/node_modules/next/headers.js` 꼴로 바꾼다.
+- `connection()`: 홈이나 페이지 요소를 직접 부르는 시험은 `next/server` 의 `connection()` 이 요청 범위 밖에서 던지므로 `vi.mock("@/node_modules/next/server.js", async (importOriginal) => ({ ...(await importOriginal<object>()), connection: async () => undefined }))` 로 바꾼다(`integration_test/acceptance/global-launch/support/render.ts` 의 `nextServerConnection` 이 같은 값이다). 형제 시험 파일에 있는 `server-only`·`connection` 대체 줄을 새 시험 파일에 빠뜨리면 실패한다.
 - 커버리지 목표: TBD — 커버리지 설정이 없다. 목표를 정할지 확인해야 한다.
 - 단위 테스트가 닿지 않는 곳(연기 테스트로만 확인): `apps/web/components/*`, `apps/web/app/**`(페이지·공유 이미지·서버 액션), `apps/web/lib/db/d1.ts`, `apps/web/lib/purchase.ts`, `packages/narrate/src/fortune.ts`, `packages/narrate/src/premium/luckReport.ts`. `db.test.ts` 는 파일 저장소만 검사한다.
 
@@ -135,6 +140,8 @@ superseded-by: null
 
 축 설명(`about`)은 접힌 곳에서 무엇을 보는지 밝히는 말이라 AI 투 검사에서 빠진다("~봅니다"로 끝나도 된다). `badbfcd` 본문에 따르면 궁합·인생 흐름·유료 리포트·안내 문구는 아직 이 기준으로 다시 쓰지 않았고 검사도 그쪽을 보지 않는다.
 
+연결어미 뒤 쉼표 금지는 위 표의 결과 겉면 문구(`packages/narrate` 가 만드는 유형 설명·축 결론·영역 풀이)에만 건다. 결제·법적 고지 원문에는 적용하지 않는다. 법적 뜻을 그대로 옮긴 문장이라 쉼표를 없애려고 고치지 않는다(예: `apps/web/i18n/open-step.json` 의 `anyoneOpensNotice`). `narrate.test.ts` 의 쉼표 검사도 결과 겉면 문구만 훑는다.
+
 영어 문구도 한국어와 같은 원칙을 따른다. 누구에게나 들어맞는 칭찬("unlock your potential"), 서비스가 스스로를 설명하는 말, 경영서 어휘("harness the power", "navigate the complexities"), 별·운명·여정을 주어로 세운 추상 은유("the stars align", "embark on a journey")를 쓰지 않고 사람과 장면으로 쓴다. 표의 영어 목록은 실제 글 문장과 우연히 겹치지 않도록 한 낱말이 아니라 구절만 담는다. "unlock"·"journey" 같은 낱말 하나는 막지 않는다. 검사 코드(`apps/web/server/guides/guide-copy.ts` 의 `EN_AI_TONE_PHRASES`)와 인수 시험(`integration_test/acceptance/seo-geo-aeo/copy-check.test.ts` 의 `EN_AITONE_PHRASES`)이 이 목록을 따로 들고 있어 목록을 바꾸면 셋을 함께 고친다.
 
 - 목록에 없는 내부어도 같다. 우리 지표 이름 대신 사용자가 궁금한 말로 바꾼다: "체계 합의도" → "기운의 세기"(`8c3b7fe`), "판정하지 않는 축" → "정답이 없는 축"(`2b6d1f7`).
@@ -172,10 +179,27 @@ superseded-by: null
 - 체계 해설에는 그 체계가 보지 못하는 것도 함께 적는다.
 - 건강·의료·투자 조언으로 읽힐 표현을 쓰지 않는다. 모든 페이지 하단에 오락 목적 안내를 둔다.
 - 디지털 콘텐츠는 열람하면 청약철회가 제한된다는 것을 결제 전에 밝힌다.
+- 해설 글(`apps/web/content/guides/`)이 우리 서비스의 동작을 말할 때는 코드와 대조한다. 틀리기 쉬웠던 사실 셋:
+  - 서비스 이름은 화면에 나오는 대로 쓴다. 한국어는 "교차운세", 영어는 "Crossfate" 다(`apps/web/i18n/en/ui.json` 의 `brand`).
+  - 출생 장소는 선택 입력이다. 장소가 없으면 서울 좌표와 시간대로 계산한다(`apps/web/lib/parse.ts` 의 `SEOUL`). "장소가 있어야 계산된다"고 쓰지 않는다.
+  - 태국 점성술은 태어난 요일에서 출발한다. 수요일을 낮과 밤으로 나눠 여덟 요일로 본다(`packages/engines/src/thai/data.ts`).
+
+### 문구 파일 위치
+
+- 화면 문구 틀은 `apps/web/i18n/<언어>/` 의 `ui.json`·`faq.json`·`systems.json`·`compares.json` 에 둔다. 한국어 기준본이 곧 타입이라(`apps/web/i18n/messages.ts`) 다른 언어 파일에 빠진 키가 있으면 타입 검사가 걸린다. `ui.json` 에 키를 더하면 언어 아홉 개의 파일을 함께 고쳐야 한다.
+- 한두 언어(한국어·영어)에만 필요한 새 문구는 `i18n/<언어>/` 폴더나 `ui.json` 에 넣지 않는다. 언어를 키로 삼은 단일 JSON(`apps/web/i18n/privacy-ga4.json`·`apps/web/i18n/result-layout.json`)이나 컴포넌트 옆 `messages.ts` 상수(예: `apps/web/components/reactions/messages.ts`)에 둔다.
+
+### UX Key
+
+화면 요소에 다는 `data-ux-key` 값이다. 꼴은 `ux.<에픽>.<화면 번호>.<요소>` 다(예: `ux.global_launch.04.pay_error`).
+
+- Key 는 명세 문구의 접두가 아니라 코드가 실제로 쓰는 값에 맞춘다. 결제 화면 04 에 `ux.open_to_unlock.04.consent_checkbox`·`pay_button`(`apps/web/components/open-step/CheckoutOpenStepBlock.tsx`)과 `ux.global_launch.04.pay_error`(`uxKeyGL`, `apps/web/components/premium/CheckoutForm.tsx`·`apps/web/components/global-launch/CheckoutPayFlow.tsx`)가 함께 있다. 결제 진행·실패 Key 를 task 문구의 `open_to_unlock` 접두로 맞추면 앱이 쓰는 `global_launch` 와 어긋난다.
+- Key 는 화면이 지금 실제로 그리는 컴포넌트에 단다. 결제 폼을 `SaleCheckoutForm` 으로 바꿨는데 Key 가 옛 폼에만 남은 적이 있다. 컴포넌트를 바꾸거나 병합 충돌을 풀 때는 Key 를 새 요소로 옮기고 Key 가 유지되는지 보는 시험을 한 건 더한다.
 
 ### 코드 주석
 
 - 한국어 "~다" 체로 쓴다. 무엇을 하는지보다 왜 그렇게 했는지, 무엇이 깨졌었는지를 적는다(예: `lib/db/file.ts` 의 `turbopackIgnore` 주석).
+- 설계 결정 번호(ADR)를 인용할 때는 어느 저장소 것인지 밝힌다. 이 저장소의 `docs/adr/` 는 ADR-0001~0005 이고 Product 저장소(`~/Product/crossfate/decisions/adr/`)에도 0001 부터 시작하는 다른 ADR 이 있어 번호가 겹친다. 예를 들어 `apps/web/server/open-step/open-report.ts` 주석의 「ADR-0001 6절」은 Product 의 `0001-open-step-server-gate` 이고 이 저장소의 ADR-0001(Cloudflare Workers + D1)이 아니다. 「저장소 ADR-0005」, 「Product ADR-0007 6절」처럼 쓴다.
 - 한자어 대신 쉬운 우리말을 쓰는 경향이 뚜렷하다: "열쇠"(key), "표"(table), "물러선다"(fallback), "연기 테스트"(smoke test), "이름씨·꾸밈말".
 
 ## N. Notes

@@ -13,6 +13,7 @@
  * 클라이언트 번들에 실리는 모듈이라 서버 전용 모듈의 타입은 `import type` 으로만 가져온다.
  */
 
+import { card } from "../ui";
 import { useReducer, useRef, type JSX } from "react";
 
 import type { AppLocale } from "@/i18n/config";
@@ -136,7 +137,7 @@ export function OpenStepReport(props: OpenStepReportProps): JSX.Element {
         {props.messages.tocHeading}
       </h3>
       <ol
-        className="mt-4 list-decimal space-y-2.5 rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)] py-4 pr-5 pl-9 marker:text-[var(--color-muted)]"
+        className={`mt-4 list-decimal space-y-2.5 ${card} py-4 pr-5 pl-9 marker:text-[var(--color-muted)]`}
         {...keyAttr("toc")}
       >
         {props.toc.map((sectionTitle, index) => (

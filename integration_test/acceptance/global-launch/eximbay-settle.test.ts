@@ -5,7 +5,8 @@
  * 머리 단언: 모든 시험이 끝난 뒤 afterEach 에서 `payButtonCount` 손 조각 2·0, `hangulCount('Life 원 Flow')` 1,
  * `isLocaleEnabled('en')` true, 이 파일이 기대값으로 쓰는 결제 미확인 문구 상수가 화면 명세 3절과 같은지 본다.
  * 014 는 결과 페이지를 렌더해 열어보기 버튼 유무를 보고, 046 은 결제 미확인 문구 상수를 견주기 때문이다.
- * 스텁의 `startCheckoutForTest` 는 `ready` 를 내지 않아 구매를 만드는 줄이 먼저 assertion 으로 실패한다.
+ * 2026-11-01 부터 판매 제안은 엑심베이 갈래를 내지 않는다. 엑심베이 구매는 `makeEximbayPurchase` 가 저장소에 직접 만들고
+ * 이미 만들어진 엑심베이 구매의 대조가 그대로 도는지 본다.
  */
 
 import { readFileSync } from "node:fs";
@@ -103,9 +104,9 @@ describe("TC-global-launch-014 금액·통화가 다른 결제", () => {
     const store = createMemoryPurchaseStore([]);
     useStore(store);
     const [subjectA, subjectB, subjectC] = LUCK;
-    const a = await makeEximbayPurchase(startCheckoutForTest, store, "luck-deep", subjectA);
-    const b = await makeEximbayPurchase(startCheckoutForTest, store, "luck-deep", subjectB);
-    const c = await makeEximbayPurchase(startCheckoutForTest, store, "luck-deep", subjectC);
+    const a = await makeEximbayPurchase(store, "luck-deep", subjectA);
+    const b = await makeEximbayPurchase(store, "luck-deep", subjectB);
+    const c = await makeEximbayPurchase(store, "luck-deep", subjectC);
     const lookup = createFakePaymentLookup([
       { paymentId: a.paymentKey, status: "PAID", total: 199, currency: "USD" },
       { paymentId: b.paymentKey, status: "PAID", total: 99, currency: "USD" },
@@ -151,8 +152,8 @@ async function makeDomesticPurchase(store: MemoryPurchaseStore, product: Premium
 describe("TC-global-launch-015 결제 하나로 다른 구매를 결제 확인하지 못함", () => {
   it("TC-global-launch-015 P 의 결제 번호로 Q 나 국내 구매 R 을 결제 확인하지 못하고 저장소에 직접 써도 거절된다", async () => {
     const store = createMemoryPurchaseStore([]);
-    const p = await makeEximbayPurchase(startCheckoutForTest, store, "luck-deep", LUCK[0]);
-    const q = await makeEximbayPurchase(startCheckoutForTest, store, "luck-deep", LUCK[1]);
+    const p = await makeEximbayPurchase(store, "luck-deep", LUCK[0]);
+    const q = await makeEximbayPurchase(store, "luck-deep", LUCK[1]);
     const r = await makeDomesticPurchase(store, "match-deep", MATCH[0]);
     const lookup = createFakePaymentLookup([{ paymentId: p.paymentKey, status: "PAID", total: 199, currency: "USD" }]);
     const deps = { store, lookup, clock: fixedClock() };

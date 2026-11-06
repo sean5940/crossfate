@@ -36,6 +36,8 @@ export interface CheckoutScreenInput {
   country?: string | null;
   /** 해외 판매 스위치다. 비우면 켠 것으로 본다. `phase` 를 넘기면 읽지 않는다. */
   globalLaunch?: boolean;
+  /** 해외 결제 스위치(OVERSEAS_SALES)다. 비우면 켠 것으로 본다. `phase` 를 넘기면 읽지 않는다. */
+  overseasSales?: boolean;
   /** 결제 시작과 결제창 대역이다. 판매 제안 흐름을 시험이 이끌 때만 넘긴다. */
   payFlowDeps?: PayFlowDeps;
   /** 구매자 정보 검증이 결제 시작을 막지 않게 하려면 false 로 그린다. 비우면 true 다. */
@@ -73,6 +75,7 @@ export async function checkoutScreenElement(input: CheckoutScreenInput): Promise
             country: input.country === undefined ? "KR" : input.country,
             locale: toAppLocale(locale),
             globalLaunch: input.globalLaunch ?? true,
+            overseasSales: input.overseasSales ?? true,
           }),
           input.product,
         )

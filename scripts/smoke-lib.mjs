@@ -224,7 +224,8 @@ export function tallyEuUkObservations(observations) {
 }
 
 /**
- * 로케일 없는 주소가 Accept-Language 마다 다른 곳으로 이동하는지 본다.
+ * 로케일 없는 주소가 Accept-Language 마다 다르게 응답하는지 본다.
+ * 한국어는 이동 없이 그 자리에서 200 으로 그리고 영어는 /en 으로 이동한다(2026-11-01 바뀜).
  *
  * @param {{ status: number, location: string | null }} a ko-KR 요청의 응답
  * @param {{ status: number, location: string | null }} b en-US 요청의 응답
@@ -232,8 +233,9 @@ export function tallyEuUkObservations(observations) {
  */
 export function compareRedirects(a, b) {
   const redirects = (r) => r.status >= 300 && r.status < 400;
-  if (!redirects(a) || !redirects(b)) return { ok: false, reason: `이동 응답이 아님 (${a.status}, ${b.status})` };
-  if (a.location === b.location) return { ok: false, reason: `두 언어가 같은 곳으로 이동함 (${a.location})` };
+  if (a.status !== 200) return { ok: false, reason: `한국어 요청이 그 자리에서 200 이 아님 (${a.status} ${a.location ?? ""})` };
+  if (!redirects(b)) return { ok: false, reason: `영어 요청이 이동 응답이 아님 (${b.status})` };
+  if (!/^\/en(\/|$|\?)|\/\/[^/]+\/en(\/|$|\?)/.test(b.location ?? "")) return { ok: false, reason: `영어 요청이 /en 으로 가지 않음 (${b.location})` };
   return { ok: true };
 }
 

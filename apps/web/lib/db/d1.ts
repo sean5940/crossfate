@@ -120,14 +120,15 @@ export function d1Store(db: D1Database): Store {
 
     async deleteReading(id: string) {
       // 결과를 지우면 그것을 쓴 궁합도 함께 지운다. 한쪽이 없으면 열리지 않는다.
-      // 외래키 cascade 에 기대지 않고 한 묶음으로 직접 지운다.
+      // 외래키 cascade 에 기대지 않고 한 묶음으로 직접 지운다. 그 결과의 반응도 같은 묶음이다.
       const res = await db.batch([
+        db.prepare("delete from result_reactions where result_id = ?").bind(id),
         db
           .prepare("delete from matches where reading_a = ? or reading_b = ?")
           .bind(id, id),
         db.prepare("delete from readings where id = ?").bind(id),
       ]);
-      return (res[1]?.meta.changes ?? 0) > 0;
+      return (res[2]?.meta.changes ?? 0) > 0;
     },
 
     async saveMatch(a: string, b: string) {
@@ -266,6 +267,10 @@ export function d1Store(db: D1Database): Store {
       // 결과 행이 남아 있어야 어느 결과가 지울 대상인지 고를 수 있어서 결과 행보다 먼저 친다.
       const groups = purgeExpiredGroupStatements(db, expired, [readingsBefore]);
       const res = await db.batch([
+        // 반응은 결과 행보다 먼저 지운다. 결과를 지운 뒤에는 만료 여부를 가릴 수 없다.
+        db
+          .prepare(`delete from result_reactions where result_id in (${expired})`)
+          .bind(readingsBefore),
         db
           .prepare(
             `delete from matches where reading_a in (${expired}) or reading_b in (${expired})`,
@@ -276,8 +281,9 @@ export function d1Store(db: D1Database): Store {
         db.prepare("delete from purchases where paid_at < ?").bind(purchasesBefore),
       ]);
       return {
-        readings: res[1 + groups.length]?.meta.changes ?? 0,
-        purchases: res[2 + groups.length]?.meta.changes ?? 0,
+        // 앞에 반응 지우기·궁합 지우기 두 문장과 그룹 문장들이 있다.
+        readings: res[2 + groups.length]?.meta.changes ?? 0,
+        purchases: res[3 + groups.length]?.meta.changes ?? 0,
       };
     },
   };

@@ -1,5 +1,5 @@
 /**
- * brief.md 5.1~5.5 의 UX Key 48개와 5.7 UXDR-0002 의 문구를 글자 그대로 옮긴 상수다.
+ * brief.md 5.1~5.5 의 UX Key 50개(10/21 승인 판이 5.3 에 이전 판 접힘 Key 둘을 더함)와 5.7 UXDR-0002 의 문구를 글자 그대로 옮긴 상수다.
  *
  * 구현이 쓰는 `uxKey`·문구 상수와 먼저 견주는 함수 넷을 함께 둔다.
  * 시험 파일은 UX Key 를 쓰기 전에 `expectUxKeysMatchRegistry()` 를 부르고 문구를 쓰기 전에 해당 대조 함수를 부른다.
@@ -65,6 +65,8 @@ export const UX_KEY_REGISTRY = [
   "uxkey:ux.open_to_unlock.03.refund_clause_withdrawal_limit",
   "uxkey:ux.open_to_unlock.03.terms_clause_content_kind",
   "uxkey:ux.open_to_unlock.03.terms_clause_withdrawal_limit",
+  "uxkey:ux.open_to_unlock.03.previous_versions",
+  "uxkey:ux.open_to_unlock.03.previous_versions_label",
   "uxkey:ux.open_to_unlock.04.delivery_method",
   "uxkey:ux.open_to_unlock.04.withdrawal_notice",
   "uxkey:ux.open_to_unlock.04.anyone_opens_notice",

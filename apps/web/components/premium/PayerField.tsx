@@ -1,5 +1,7 @@
 import type { RefObject } from "react";
 
+import { field } from "../ui";
+
 interface PayerFieldProps {
   id: string;
   inputRef: RefObject<HTMLInputElement | null>;
@@ -7,7 +9,7 @@ interface PayerFieldProps {
   error: string;
   invalid: boolean;
   type: "text" | "tel" | "email";
-  inputMode?: "numeric" | "email";
+  inputMode?: "numeric" | "tel" | "email";
   autoComplete: string;
   value: string;
   onValueChange: (value: string) => void;
@@ -46,7 +48,7 @@ export function PayerField({
         onBlur={onBlur}
         aria-invalid={invalid}
         aria-describedby={invalid ? `${id}-error` : undefined}
-        className="mt-2 h-12 w-full rounded-xl border border-[var(--color-line)] bg-[var(--color-ink-soft)] px-4 text-base outline-none focus:border-[var(--color-gold)]/60 aria-[invalid=true]:border-[var(--color-split)]/60"
+        className={`mt-2 ${field} px-4 text-base`}
       />
       {invalid && (
         <p id={`${id}-error`} role="alert" className="mt-2 text-[12px] text-[var(--color-split)]">

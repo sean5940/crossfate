@@ -59,7 +59,9 @@ afterEach(() => expectHeads({ payButtonCount, hangulCount, isLocaleEnabled, keys
 const PRODUCTS: readonly PremiumProduct[] = ["luck-deep", "match-deep"];
 const LOCALES = ["en", "ko"] as const;
 const PRICE_KEY = GL_KEYS["04.price"];
-const PRICE_LINE_KO_OVERSEAS = "US$1.99 · 한 번만 결제";
+// 2026-11-01 해외 판매가 엑심베이 US$1.99 에서 국내와 같은 KG이니시스 채널의 원화 2,900원으로 바뀌었다.
+const PRICE_LINE_KO_OVERSEAS = "2,900원 · 한 번만 결제";
+const OVERSEAS_AMOUNT_KRW = 2900;
 
 /** 결제 화면을 렌더하고 가격 자리 글과 화면 전체의 보이는 글을 돌려준다. */
 async function checkoutScreen(
@@ -95,22 +97,27 @@ function expectSamePriceAsBaseline(what: string, koPrice: string | null, baselin
 }
 
 describe("TC-global-launch-009 US·SG 결제 화면 가격", () => {
-  it("TC-global-launch-009 US·SG 접속의 en·ko 두 상품 결제 화면 여덟 개는 모두 US$1.99 이고 원화 표시가 없다", async () => {
+  // 2026-11-01 사용자 결정으로 en 화면은 달러 참고 금액(About US$2)과 청구 원화를 함께 보인다. 달러로 청구하는 가격(옛 US$1.99)은 없다.
+  // ko 화면은 지금처럼 달러 표시가 없다.
+  it("TC-global-launch-009 US·SG 접속의 en·ko 두 상품 결제 화면 여덟 개는 모두 원화 2,900원으로 청구하고 국내 가격이 없으며 달러는 en 의 참고 표시뿐이다", async () => {
     for (const { country, locale, product } of crossCombos(["US", "SG"], LOCALES, PRODUCTS)) {
       const what = `${country} ${locale} ${product}`;
       const { html, price, text } = await checkoutScreen(what, { product, locale, country });
       expect(countOfKey(html, PRICE_KEY), `${what} 가격 자리`).toBe(1);
       expect(price, `${what} 가격 글`).toBe(locale === "en" ? SPEC_EN.priceLineOverseas : PRICE_LINE_KO_OVERSEAS);
-      expect(price, `${what} 가격 글에 1.99`).toContain("1.99");
-      expect(price, `${what} 가격 글에 $`).toContain("$");
+      expect(price, `${what} 가격 글에 2,900`).toContain(formatKrwDigits(OVERSEAS_AMOUNT_KRW));
 
       const krwDigits = formatKrwDigits(domesticPriceKrw(product));
-      expect(krwDigits.length, `${what} 원화 숫자 기준값`).toBeGreaterThan(0);
+      expect(krwDigits.length, `${what} 국내 원화 숫자 기준값`).toBeGreaterThan(0);
       expect(text.length, `${what} 화면의 보이는 글`).toBeGreaterThan(0);
-      expect(text, `${what} 원 글자`).not.toContain("원");
-      expect(text, `${what} ₩`).not.toContain("₩");
-      expect(text, `${what} 쉼표 있는 원화 숫자`).not.toContain(krwDigits);
-      expect(text, `${what} 쉼표 없는 원화 숫자`).not.toContain(String(domesticPriceKrw(product)));
+      if (locale === "en") {
+        expect(text, `${what} 달러 참고 표시`).toContain("About US$2, charged as ₩2,900");
+        expect(text, `${what} 원화 청구 고지`).toContain("Your card is charged ₩2,900 (Korean won).");
+        expect(text, `${what} 옛 달러 청구 가격`).not.toContain("US$1.99");
+      } else {
+        expect(text, `${what} 달러 표시`).not.toContain("US$");
+      }
+      expect(text, `${what} 쉼표 있는 국내 원화 숫자`).not.toContain(krwDigits);
     }
   });
 });
@@ -152,7 +159,7 @@ describe("TC-global-launch-032 KR 접속 결제 화면과 결제 시작", () => 
 });
 
 describe("TC-global-launch-040 나라를 알 수 없는 접속", () => {
-  it("TC-global-launch-040 나라를 알 수 없는 요청은 en 이면 US$1.99 엑심베이이고 ko 면 이 에픽 전 원화 국내 채널이다", async () => {
+  it("TC-global-launch-040 나라를 알 수 없는 요청은 en 이면 국내 채널 원화 2,900원이고 ko 면 이 에픽 전 원화 국내 채널이다", async () => {
     const store = createMemoryPurchaseStore([]);
     const baselines = {
       "luck-deep": await domesticBaseline("luck-deep", store),
@@ -169,10 +176,12 @@ describe("TC-global-launch-040 나라를 알 수 없는 접속", () => {
             expect(price, `${what} 가격 글`).toBe(SPEC_EN.priceLineOverseas);
             expect(text.length, `${what} 화면의 보이는 글`).toBeGreaterThan(0);
             expect(text, `${what} 원 글자`).not.toContain("원");
-            expect(text, `${what} ₩`).not.toContain("₩");
-            expect(started.checkout.channelKey, `${what} 채널 키`).toBe(TEST_PORTONE_CONFIG.channelKeys.eximbay);
-            expect(started.checkout.currency, `${what} 통화`).toBe("USD");
-            expect(started.checkout.totalAmount, `${what} 금액`).toBe(199);
+            // 달러는 참고 표시뿐이고 결제 요청은 원화다(2026-11-01 사용자 결정).
+            expect(text, `${what} 달러 참고 표시`).toContain("About US$2, charged as ₩2,900");
+            expect(text, `${what} 옛 달러 청구 가격`).not.toContain("US$1.99");
+            expect(started.checkout.channelKey, `${what} 채널 키`).toBe(TEST_PORTONE_CONFIG.channelKeys.domestic);
+            expect(started.checkout.currency, `${what} 통화`).toBe("KRW");
+            expect(started.checkout.totalAmount, `${what} 금액`).toBe(OVERSEAS_AMOUNT_KRW);
           } else {
             expectSamePriceAsBaseline(what, price, baselines[product]);
             expect(started.checkout.channelKey, `${what} 채널 키`).toBe(TEST_PORTONE_CONFIG.channelKeys.domestic);

@@ -38,7 +38,7 @@ import { offerCheckoutHref } from "@/components/global-launch/offer-href";
 import { getSaleMessages } from "@/components/global-launch/sale-messages";
 import { uxKeyGL } from "@/components/global-launch/ux-key";
 import { getSaleContext } from "@/server/global-launch/access-country-source";
-import { resolveSaleOffer } from "@/server/global-launch/sale-offer";
+import { isOffListPrice, resolveSaleOffer } from "@/server/global-launch/sale-offer";
 import type { AppLocale } from "@/i18n/config";
 import { ReportArea } from "@/components/open-step/ReportArea";
 import { Paywall } from "@/components/Paywall";
@@ -129,7 +129,8 @@ export default async function MatchPage({ params, searchParams }: Params) {
   const paywallShown = !omitPaidOffer && !offerUnavailable;
   // 국내 판매(스위치 끔·한국 접속·나라 모름 ko)는 이 에픽 전 표시 그대로다. 결제 구획이 곧 안내 자리라 안내 자리를 하나 더 그리지 않는다.
   // 한국어 밖 언어처럼 국내 판매를 닫은 페이지(omitPaidOffer)에도 구매 링크를 내지 않는다.
-  const domesticOffer = offer.kind === "sell" && offer.channel === "domestic";
+  // 해외 판매도 국내 채널(KG이니시스)이지만 가격(원화 2,900원)이 달라 이 에픽 전 표시를 쓰지 않고 안내 자리를 그린다.
+  const domesticOffer = offer.kind === "sell" && offer.channel === "domestic" && !isOffListPrice(offer);
   const showOffer = !(domesticOffer && (omitPaidOffer || paywallShown));
 
   // 한국어이고 이번 주 단계가 열렸을 때만 이번 주 자리를 만든다.
@@ -345,9 +346,10 @@ export default async function MatchPage({ params, searchParams }: Params) {
           </div>
         </section>
       )}
-
-      {yearMatchBlock}
       </div>
+
+      {/* 그해 궁합 문장 바로 다음 형제는 6축 점수가 그려지는 리포트 구획이어야 해서 무료 궁합 컨테이너 밖에 둔다. */}
+      {yearMatchBlock}
 
       {/* 열기 전·연 뒤 구매는 리포트를 ReportArea 로 그린다. 기존 MatchReportView 는 무료 기간 기록만 남는다. */}
       {/* 이름표는 열기 전에도 넘긴다. 방금 연 구매가 같은 화면에서 궁합 유료 항목을 그리려면 미리 받아야 한다. */}

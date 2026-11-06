@@ -1,4 +1,5 @@
 // 해설 글 화면. 서버 컴포넌트이고 날짜·난수를 쓰지 않아 하이드레이션이 어긋나지 않는다.
+import { buttonPrimary } from "../ui";
 import Link from "next/link";
 
 import { GuideCompareBlock } from "@/components/guides/GuideCompareBlock";
@@ -48,7 +49,7 @@ export function GuideArticleView(props: { article: GuideArticle; copy: GuideUiCo
         <Link
           href={birthInputPath(article.lang)}
           data-ux-key="ux.seo_geo_aeo.01.start_link"
-          className="mt-4 flex h-14 items-center justify-center rounded-full bg-[var(--color-gold)] text-lg font-semibold text-[var(--color-ink)] transition-transform active:scale-[0.98]"
+          className={`mt-4 ${buttonPrimary}`}
         >
           {copy.startLink}
         </Link>

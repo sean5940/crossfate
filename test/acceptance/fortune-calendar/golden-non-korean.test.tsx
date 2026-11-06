@@ -9,6 +9,8 @@
  * 로캘은 LOCALE_SETTINGS 키에서 ko 를 뺀 전부를 시험이 읽어서 돈다. 켜진 로캘만 세면 0개라, 페이지에 params.locale 을 직접 넘기고 ENABLED_LOCALES 에 지원 언어를 모두 넣어 꺼 둔 로캘의 404 를 푼다.
  * 단계는 FORTUNE_CALENDAR_PHASES 를 week,year,group 으로 정해 연다. 기준 시각은 가짜 타이머(Date 만)로 고정한다.
  * 궁합 m-fc-x 와 결과 r-x 에는 구매가 없고 세션 O(소유 쿠키 없음)에서 그린다.
+ * 예외 하나: 결과 페이지 위쪽 올해 운세 요약 줄은 2026-11-04 사용자 결정으로 한국 시간 1월 1일 0시에 그해 문장으로 바뀐다.
+ * 해를 넘는 결과 비교는 요약 줄만 떼고 견주고 요약 줄은 그해 숫자를 따로 단언한다. 골든은 2026 년 시각의 렌더 그대로다.
  * 이 파일은 Key 와 문구 상수를 쓰지 않아 key-check 도우미 대조가 없다(`ux.fortune_calendar.` 접두 Key 가 없다는 단언만 둔다).
  */
 
@@ -23,12 +25,14 @@ import { useStore } from "../../../integration_test/acceptance/open-to-unlock/su
 import { SESSION_O, resetSession, useSession } from "../../../integration_test/acceptance/open-to-unlock/support/sessions";
 import { usePurchases } from "../../../integration_test/acceptance/fortune-calendar/support/holders";
 import { settleRender, uxKeysInOrder } from "./support/shared";
+import { summaryLines, withoutSummaryLines } from "./support/summary-lines";
 
 // 페이지는 켜지 않은 로캘이면 404 로 보낸다(pageLocale). 환경 설정은 config.ts 를 불러올 때 한 번 읽히므로 import 보다 먼저 정한다.
 vi.hoisted(() => {
   process.env.ENABLED_LOCALES = "ko,en,ja,zh-hant,zh-hans,th,vi,id,ar";
 });
 
+vi.setConfig({ testTimeout: 120_000 }); // 첫 페이지 렌더가 페이지 모듈 전체를 불러와 전체 실행 부하에서 기본 5초를 넘긴다
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
 vi.mock("@/node_modules/next/headers.js", async () => (await import("../../../integration_test/acceptance/open-to-unlock/support/sessions")).nextHeadersSessionModule);
 vi.mock("@/node_modules/next/navigation.js", async (importOriginal) => ({
@@ -107,7 +111,11 @@ describe("한국어가 아닌 궁합·결과 페이지", () => {
       }
 
       expect(matchHtml[1], `${locale} 궁합 두 시각`).toBe(matchHtml[0]);
-      expect(resultHtml[1], `${locale} 결과 두 시각`).toBe(resultHtml[0]);
+      // 해를 넘으면 올해 운세 요약 줄만 그해 문장으로 바뀌고 나머지는 같다(2026-11-04 사용자 결정).
+      expect(withoutSummaryLines(resultHtml[1] ?? ""), `${locale} 결과 두 시각`).toBe(withoutSummaryLines(resultHtml[0] ?? ""));
+      const summaries = resultHtml.map((html) => summaryLines(html ?? ""));
+      expect(summaries[0]?.join(" "), `${locale} 2026 요약`).toContain("2026");
+      expect(summaries[1]?.join(" "), `${locale} 2027 요약`).toContain("2027");
 
       await expectGolden(matchHtml[0] ?? "", `${GOLDEN_DIR}${locale}.match.html`);
       await expectGolden(resultHtml[0] ?? "", `${GOLDEN_DIR}${locale}.result.html`);

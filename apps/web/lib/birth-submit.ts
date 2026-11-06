@@ -4,6 +4,7 @@ import { isEnabledLocale, localePath } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import { grantOwnership } from "@/lib/ownership";
 import { checkAge, errorFieldOf, parseBirthFields, type ErrorField, type ParseResult } from "@/lib/parse";
+import { asAppLocale, parseStartIntent, resultPathAfterBirth, START_INTENT_PARAM } from "@/lib/start-intent";
 import { saveMatch, saveReading } from "@/lib/store";
 
 /** 제출이 끝난 결과다. 성공이면 이동할 경로를, 실패면 화면에 띄울 오류 문구를 담는다. */
@@ -60,7 +61,15 @@ export async function submitReading(formData: FormData): Promise<SubmitResult> {
 
   const reading = await saveReading(parsed.input, readNickname(formData));
   await grantOwnership(reading.id);
-  return { ok: true, id: reading.id, path: localePath(locale, `/result/${reading.id}`) };
+
+  // 시작 표시가 있을 때만 공개 주소에 잇는다. 없으면 이 에픽 전 주소를 그대로 쓴다.
+  const app = asAppLocale(locale);
+  const intent = app === null ? null : parseStartIntent(formData.get(START_INTENT_PARAM), app);
+  const path =
+    app !== null && intent !== null
+      ? resultPathAfterBirth(app, reading.id, intent)
+      : localePath(locale, `/result/${reading.id}`);
+  return { ok: true, id: reading.id, path };
 }
 
 /** 초대받은 사람의 생년월일 폼으로 궁합을 만든다. 이동은 하지 않고 경로만 돌려준다. */

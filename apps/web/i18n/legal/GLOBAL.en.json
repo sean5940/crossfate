@@ -102,7 +102,7 @@
     "slug": "privacy",
     "title": "Privacy Policy",
     "description": "What information Crossfate receives and how it is handled.",
-    "updatedAt": "2026-11-06",
+    "updatedAt": "2026-11-01",
     "intro": "Crossfate receives only the information it needs to calculate your reading. This page describes how we handle that information.",
     "sections": [
       {
@@ -113,8 +113,8 @@
           "Information the service creates: the random ID used in the result address, the time the result was created, and the link between the two results of a compatibility result.",
           "If you use work group compatibility: the group ID, the time the group was created, the ID of the result that created the group, and for each member the result ID, the order of joining and the time of joining. If a member who bought the group details leaves the group, or the group is deleted, we also keep the scores, interpretation text and working tips for the colleagues who were in the group at that time.",
           "A person who joins through a work group invite link enters only a date of birth. We do not collect place of birth, time of birth, gender or nickname. We make one result from the date of birth entered and keep it like any other result.",
-          "If you pay for a report: the product, the amount, the time of payment, the payment ID and the transaction number from our payment provider.",
-          "Information you enter in the payment window: payer name (a nickname is fine), phone number and email address. We do not store it on our servers. It is passed only to our payment provider.",
+          "If you pay for a report: the product, the amount, the time of payment, the payment ID and the transaction number from PortOne and KG Inicis.",
+          "Information you enter in the payment window: payer name (a nickname is fine), phone number and email address. We do not store it on our servers. It is passed only to PortOne and KG Inicis.",
           "If you contact us: the email address you want the reply sent to, and what you wrote.",
           "When you connect to the service, our hosting company may keep records such as your IP address and the time of access.",
           "We do not collect your street address or any national identification number. We also do not collect your name or contact details other than what you enter in the payment window."
@@ -173,7 +173,7 @@
         "paragraphs": [
           "We have Cloudflare, Inc. provide the servers and database that run the service, and count site visits. We also have it forward contact emails to the operator's mailbox. Cloudflare only forwards the mail and does not store it.",
           "We have Google LLC receive and store contact emails (Gmail).",
-          "We have our payment provider provide the payment window and process payments. The payer name, phone number and email address you enter in the payment window go to the provider and are not stored on our servers."
+          "We have PortOne and KG Inicis provide the payment window and process payments. The payer name, phone number and email address you enter in the payment window go to PortOne and KG Inicis and are not stored on our servers."
         ]
       },
       {
@@ -233,7 +233,7 @@
         "heading": "Changes to this policy",
         "paragraphs": [
           "When we change this policy, we post it on this page starting 7 days before the date it applies.",
-          "This policy applies from November 6, 2026."
+          "This policy applies from November 1, 2026."
         ]
       }
     ]

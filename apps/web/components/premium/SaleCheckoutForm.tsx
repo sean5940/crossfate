@@ -6,10 +6,17 @@ import { type ChangeEvent, useEffect, useRef, useState } from "react";
 
 import { confirmPayment, type FormState } from "@/app/actions";
 import { useI18n } from "@/i18n/client";
-import { formatPriceLine, type SaleOffer } from "@/server/global-launch/sale-offer";
+import { publicPath } from "@/i18n/public-path";
+import type { CheckoutProduct } from "@/lib/analytics/events";
+import { formatPriceLine, isOffListPrice, overseasChargeNotice, type SaleOffer } from "@/server/global-launch/sale-offer";
 
+import { TrackOnMount } from "../analytics/TrackOnMount";
 import { LoadingScreen } from "../LoadingScreen";
-import { getCheckoutSectionHeadings, getOpenStepCheckoutMessages } from "../open-step/checkout-messages";
+import {
+  getCheckoutFoldMessages,
+  getCheckoutSectionHeadings,
+  getOpenStepCheckoutMessages,
+} from "../open-step/checkout-messages";
 import { CheckoutPayFlow } from "../global-launch/CheckoutPayFlow";
 import { getCheckoutPaymentMessages } from "../global-launch/checkout-payment-messages";
 import { checkoutStartOutcomeOf, type CheckoutStartOutcome } from "../global-launch/checkout-start-outcome";
@@ -17,7 +24,7 @@ import { getPaymentWindowOpener, type PaymentWindowOpener } from "../global-laun
 import { getSaleMessages } from "../global-launch/sale-messages";
 import { uxKeyGL } from "../global-launch/ux-key";
 import { saleLegalHref, toAppLocale, withDomesticDefaults, withOverseasCustomer, type PayFlowDeps } from "./sale-checkout";
-import { useSaleBuyerFields } from "./useSaleBuyerFields";
+import { useSaleBuyerFields, type BuyerFieldsMode } from "./useSaleBuyerFields";
 
 export interface SaleCheckoutFormProps {
   /** 기간 상품(week-deep)은 `ProductId` 가 아니라서 id 를 문자열로 받는다. */
@@ -28,13 +35,25 @@ export interface SaleCheckoutFormProps {
   payerName?: string;
   sale: Extract<SaleOffer, { kind: "sell" }>;
   payFlowDeps?: PayFlowDeps;
+  /** 결제 진입 `<form>` 에 달 data-ux-key 다. 없으면 속성이 없다. */
+  entryUxKey?: string;
+}
+
+/**
+ * 구매자 칸 갈래를 정한다.
+ * - 엑심베이 채널: 이름·이메일(`eximbay`). 지금 판매 제안은 이 갈래를 내지 않는다.
+ * - 국내 채널(KG이니시스)에서 해외 원화 가격으로 팔거나 영어 화면이면: 이름·해외 번호도 받는 휴대폰·이메일(`overseas`).
+ * - 그 밖의 국내 채널: 이름·국내 휴대폰·이메일(`domestic`).
+ */
+function buyerModeOf(sale: Extract<SaleOffer, { kind: "sell" }>, locale: "ko" | "en"): BuyerFieldsMode {
+  if (sale.channel === "eximbay") return "eximbay";
+  return isOffListPrice(sale) || locale === "en" ? "overseas" : "domestic";
 }
 
 /**
  * 판매 제안이 있는 결제 구획이다. 가격 줄에 Key 를 달고 열어보기 다섯 요소를 `CheckoutPayFlow` 로 그린다.
  * 서버 액션 폼 제출 대신 누름마다 결제 시작 → 결제창 → 결제 확인을 클라이언트에서 잇는다.
- * 구매자 정보 칸은 국내 채널이면 이름·휴대폰·이메일, 해외 채널(엑심베이)이면 이름·이메일이다.
- * 엑심베이는 성명·이메일이 필수이고 전화번호는 선택이라 한국 휴대폰 꼴만 받는 전화 칸을 두지 않는다.
+ * 구매자 정보 칸 갈래는 `buyerModeOf` 가 정한다.
  */
 export function SaleCheckoutForm({
   product,
@@ -44,6 +63,7 @@ export function SaleCheckoutForm({
   payerName = "",
   sale,
   payFlowDeps,
+  entryUxKey,
 }: SaleCheckoutFormProps) {
   const { locale, t: messages } = useI18n();
   const t = messages.paywall;
@@ -54,8 +74,8 @@ export function SaleCheckoutForm({
   const [confirming, setConfirming] = useState(false);
   const [confirmError, setConfirmError] = useState<string | null>(null);
 
-  // 국내 판매는 이름·휴대폰·이메일, 해외 판매(엑심베이)는 이름·이메일만 받는다. 개발용 결제(live 거짓)는 칸이 없다.
-  const buyer = useSaleBuyerFields(live ? (sale.channel === "domestic" ? "domestic" : "overseas") : "off", payerName);
+  // 개발용 결제(live 거짓)는 칸이 없다.
+  const buyer = useSaleBuyerFields(live ? buyerModeOf(sale, appLocale) : "off", payerName);
   const confirmErrorRef = useRef<HTMLParagraphElement>(null);
 
   // 결제 확인 실패 안내가 화면 밖이면 보이는 곳으로 옮긴다.
@@ -70,8 +90,9 @@ export function SaleCheckoutForm({
     formData.set("productId", product.id);
     formData.set("targetId", targetId);
     formData.set("consent", "on");
-    // 서버가 접속 나라로 다시 판정한다. 손님이 본 통화를 함께 보내 서버 판정과 다르면 결제창을 열지 않는다.
+    // 서버가 접속 나라로 다시 판정한다. 손님이 본 통화와 금액을 함께 보내 서버 판정과 다르면 결제창을 열지 않는다.
     formData.set("offerCurrency", sale.currency);
+    formData.set("offerAmount", String(sale.amount));
     const state = await action({}, formData);
     // 본 가격과 서버가 정한 가격이 다르면 화면을 다시 불러 새 가격을 보인다. 결제는 손님이 다시 누를 때 시작한다.
     if (state.rejectCode === "offer_changed") {
@@ -131,11 +152,17 @@ export function SaleCheckoutForm({
   }
 
   const priceText = formatPriceLine(sale, appLocale) ?? product.priceLabel;
+  // 해외 원화 판매는 결제 버튼 바로 위에 원화 청구와 카드사 환산을 밝힌다. 국내 판매는 null 이라 그리지 않는다.
+  const chargeNotice = overseasChargeNotice(sale, appLocale);
   // 시험이 결제 시작을 대신 꽂을 때는 덮개를 그리지 않는다. 덮개의 진행 표시가 흐름의 진행 표시와 섞이지 않게 한다.
   const showCover = !payFlowDeps && (starting || confirming);
+  // 지표 대상 상품(luck-deep·match-deep)만 이벤트를 보낸다. 기간 상품은 대상이 아니다.
+  const trackedProduct: CheckoutProduct | undefined =
+    product.id === "luck-deep" || product.id === "match-deep" ? product.id : undefined;
 
   return (
-    <form onSubmit={(e) => e.preventDefault()} noValidate>
+    <form onSubmit={(e) => e.preventDefault()} noValidate data-ux-key={entryUxKey}>
+      {trackedProduct && <TrackOnMount event="checkout_view" params={{ product: trackedProduct }} />}
       {showCover && <LoadingScreen variant={product.id === "match-deep" ? "match" : "luck"} />}
 
       <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
@@ -153,6 +180,8 @@ export function SaleCheckoutForm({
       <CheckoutPayFlow
         checkoutMessages={getOpenStepCheckoutMessages(locale)}
         headings={getCheckoutSectionHeadings(appLocale)}
+        foldMessages={getCheckoutFoldMessages(locale)}
+        refundPolicyHref={publicPath(appLocale, "/legal/refund")}
         consentInputProps={{
           name: "consent",
           checked: agreed,
@@ -163,9 +192,22 @@ export function SaleCheckoutForm({
         start={start}
         opener={opener}
         onPaid={(result) => void onPaid(result)}
-        betweenConsentAndPay={buyer.fields}
+        betweenConsentAndPay={
+          <>
+            {buyer.fields}
+            {chargeNotice && (
+              <p
+                data-ux-key={uxKeyGL("04", "charge_notice")}
+                className="mt-4 text-[12px] leading-relaxed text-[var(--color-muted)]"
+              >
+                {chargeNotice}
+              </p>
+            )}
+          </>
+        }
         beforeStart={beforeStart}
         payFailedBack={payFailedBack}
+        trackedProduct={trackedProduct}
       />
 
       {confirmError && (

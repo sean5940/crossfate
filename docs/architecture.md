@@ -3,7 +3,7 @@
 doc-type: project-architecture
 template-version: project-architecture/v1.0
 created: 2026-09-25
-last-reviewed: 2026-10-10
+last-reviewed: 2026-11-05
 status: active
 project: crossfate
 stack: nextjs
@@ -32,7 +32,7 @@ superseded-by: null
   - vitest 3.2.7, playwright 1.63.0(연기 테스트), sharp 0.35.4(그림 스크립트)
   - @opennextjs/cloudflare 1.20.6, wrangler 4.139.0
   - eslint 9.39.5, eslint-config-next 16.3.4
-  - Node 22(루트 `.nvmrc` 의 `22`, `package.json` 의 `engines.node` `>=22 <23`). Node 를 올릴 때는 이 둘과 AGENTS.md 「환경 설정」의 Node 줄을 함께 고친다. `@types/node` 는 20.19.43 이다.
+  - Node 22.23.4(루트 `.nvmrc` 의 `22.23.4`, `package.json` 의 `engines.node` `>=22 <23`). 로컬과 CI 가 같은 판을 쓰도록 `.nvmrc` 에 정확한 판을 적는다. Node 를 올릴 때는 이 둘과 AGENTS.md 「환경 설정」의 Node 줄을 함께 고친다. `@types/node` 는 20.19.43 이다.
 - 설계 스펙 10.1 이 적은 shadcn/ui 는 의존성에 없다.
 
 ## 2. 글로벌 기본값 오버라이드
@@ -126,6 +126,13 @@ crossfate/
 - 어댑터는 포트원·개발용·막힘 셋이고 `paymentAdapter()` 가 `apps/web/lib/payment/env.ts` 의 `readPaymentConfig` 로 설정을 읽어 고른다. 막힘 어댑터는 `live` 가 참이라 화면이 결제창 방식으로 그려지고 `prepare` 가 모든 요청을 거절한다. 어떤 설정이 막힘이 되는지는 4.6 에 있다.
 - 개발용 어댑터는 돈을 받지 않는다. `prepare` 가 `{ mode: "instant" }` 를 돌려주면 `unlockCore` 가 바로 `confirm` 을 불러 `settled` 를 거짓으로 남긴다. `live` 가 거짓이면 결제 화면(`apps/web/components/Paywall.tsx`)이 `devNotice` 문구로 결제가 아님을 밝히고 구매자 정보 칸은 그리지 않는다.
 - 서버 액션 `unlockReport` 는 `apps/web/app/actions.ts` 에 있고 폼에서 `locale`·`productId`·`targetId`·`consent` 만 읽는다. 판정은 `apps/web/lib/unlock.ts` 의 `unlockCore` 가 한다. 확인 칸이 없으면 거절하고 서버 시각 `consentedAt` 을 그 직후 한 번 읽는다. 폼이 보낸 시각은 쓰지 않는다. 대상이 없으면 거절하고 이미 열린 대상이면 어댑터를 부르지 않고 끝낸다.
+- 결제 진입 폼과 `unlockReport` 사이의 사실 다섯. 유료 열기 흐름을 시험하거나 바꿀 때 걸린다.
+  - 사지 않은 결과의 결제 진입 `<form>`(`apps/web/components/premium/SaleCheckoutForm.tsx`)에는 결과 아이디를 실은 칸이 없다. 아이디는 `Paywall` 의 `targetId` prop 으로 받아 제출할 때 FormData 에 `set` 한다. 결과 아이디가 폼 칸으로 있는 곳은 궁합 링크와 결과 지우기 폼뿐이다.
+  - 개인 결과·궁합의 상세 리포트(`luck-deep`·`match-deep`)에서 결제창을 여는 길의 `unlockReport` 는 `{ checkout }` 만 돌려준다. 이 단계에서 구매 기록은 생기지 않고 결제를 확인한 뒤(`confirm`·모바일 복귀·웹훅)에 `recordPurchase` 로 남는다. 개발용 어댑터만 이 자리에서 바로 기록한다. 기간 상품(`startPeriodCheckout`)은 결제 전에 확인 대기 행을 만드는 다른 길이다.
+  - 결과 아이디는 결제창 값의 `customData` 와 모바일 복귀 주소 `redirectUrl` 에 실린다. `redirectUrl` 은 절대 주소일 수 있어 상품·대상은 `customData` 를 먼저 읽고 비면 경로에서 읽는다(`apps/web/test-support/checkout-target.ts` 의 `readCheckoutTarget`).
+  - 성별이 없는 결과에는 상세 리포트가 없어 `Paywall` 이 그려지지 않는다. 결과를 만든 브라우저에는 성별 고르기 구획이 대신 보이고 다른 브라우저에는 아무것도 그려지지 않는다(`apps/web/lib/genderPick.ts` 의 `genderPickView`).
+  - 판매 제안이 `unavailable` 인 접속에서도 `Paywall` 은 결제 불가 안내만 그리고 결제 폼은 그리지 않는다.
+  - 시험은 진입 FormData 를 손으로 만들지 않고 도우미 `submitPaidCheckoutEntryForTest`(`apps/web/test-support/paid-entry-flow.ts`)를 쓴다. 이 도우미가 렌더 트리에서 `Paywall` 의 prop 으로 운영 폼과 같은 칸을 모은다.
 - 개발용은 `consentedAt` 을 `confirm` 에 직접 넘기고 포트원은 서명해 결제창 값에 싣는다. 포트원 `prepare` 는 `crypto.randomUUID()` 로 만든 결제 아이디와 `checkout` 값(상점 id·채널 키·주문명·금액·`customData`)을 돌려준다. `customData` 에는 상품과 대상이 실리고 동의 시각이 있으면 시각과 서명도 실린다. 서명은 `apps/web/lib/payment/consent.ts` 가 만들며 설명은 4.6 에 있다.
 - 환불한 행은 결제 아이디를 그대로 갖고 있어 새 결제가 기록되지 않는다. 그래서 `prepare` 는 환불한 대상이면 개발용·포트원 모두 결제창을 열지 않고 거절한다.
 - 브라우저는 `apps/web/components/premium/CheckoutForm.tsx` 에서 `@portone/browser-sdk/v2` 의 `requestPayment` 로 결제창을 연다. 통화는 `KRW` 이고 모바일 결제창은 `redirectUrl` 로 모바일 복귀 주소를 받는다.
@@ -139,24 +146,35 @@ crossfate/
 
 공유 이미지: `app/{result,match}/[id]/opengraph-image.tsx` 가 `next/og`(Satori)로 그린다. 유형 그림은 `shareArtSrc` 가 자기 주소의 `/types/<이름>.jpg?v=<해시>` 를 fetch 해 data URL 로 넣고, 못 가져오면 문양으로 물러선다. 열지 않은 궁합은 점수 자리를 "??" 로 둔다.
 
-계산 시점: 저장하는 것은 입력뿐이고 판정·문장은 페이지를 그릴 때마다 계산한다. 규칙이나 문장을 바꾸면 이미 나간 결과 링크에도 바로 반영된다. `computeAll` 이 현재 시각을 받으므로 "지금 지나는 대운"·"올해의 흐름"은 여는 날에 따라 달라진다.
+계산 시점: 저장하는 것은 입력뿐이고 판정·문장은 페이지를 그릴 때마다 계산한다. 규칙이나 문장을 바꾸면 이미 나간 결과 링크에도 바로 반영된다. 유형·축 판정·성격과 영역 문장·지금 지나는 대운·luck-deep·match-deep 본문은 여는 날과 상관없이 고정 기준 시각(`COMPUTE_ALL_REFERENCE_NOW_ISO`, 2026-09-06)으로 계산한다. 결과 페이지에서는 이 값이 `RESULT_READING_REFERENCE_TIME` 이다. 결과 페이지 위쪽 올해 운세 요약만 해마다 바뀐다. 페이지는 요청마다 `getNow()` 를 한 번 읽어 한국 시간 해(`kstYear`)를 정한다. 엔진에는 그해 7월 1일 12:00 UTC(`yearSummaryInstant`)를 따로 넘겨 그해 세운으로 요약 문장을 만든다. 그래서 요약은 한국 시간 1월 1일 0시에 바뀌고 런타임 시간대(Workers 는 UTC)를 타지 않는다. 운세 달력 올해 단계가 열린 한국어 페이지는 요약 자리에 올해 영역과 같은 `kstYear` 의 올해 문장을 넣는다(2026-11-04 사용자 결정).
 
 ### 4.3 저장소
 
 - 고르기: `apps/web/lib/db/index.ts` 가 `getCloudflareContext().env.DB` 가 있으면 `d1Store`, 없으면(로컬 `next dev`) `fileStore` 를 쓴다. 한 번 고르면 모듈 안에 캐시한다.
 - 인터페이스: `apps/web/lib/db/types.ts` 의 `Store` — `saveReading`·`getReading`·`deleteReading`·`saveMatch`·`getMatch`·`findPurchase`·`recordPurchase`·`markPurchaseRefunded`, `kind: "file" | "d1"`.
-- D1(운영·개발 서버): 이관은 `apps/web/migrations/` 의 번호 순서 파일 넷이다.
+- D1(운영·개발 서버): 이관은 `apps/web/migrations/` 의 번호 순서 파일 여덟이다.
   - `apps/web/migrations/0001_init.sql` — 표 정의
   - `apps/web/migrations/0002_purchase_payment.sql` — 결제 열 `amount`·`payment_id`·`refunded_at` 추가
   - `apps/web/migrations/0003_purchase_payment_unique.sql` — 결제 아이디 부분 unique 인덱스 `purchases_payment_id_unique`
   - `apps/web/migrations/0004_purchase_consent.sql` — 동의 시각 열 `consented_at` 추가
+  - `apps/web/migrations/0005_open_step_columns.sql` — 열어보기 열 `opened_at`(본문을 처음 연 시각)·`refund_claimed_at`(환불 처리를 시작해 잡아 둔 시각)·`refund_inquiry_at`(환불 문의 접수 시각) 추가
+  - `apps/web/migrations/0006_fortune_calendar.sql` — `purchases` 를 다시 만들어 `period_key`·`viewer_result_id` 열을 더하고 표 제약 `unique(product_id, target_id)` 를 유일 색인 `purchases_period_uq` 로 바꿈. 상세 스냅숏 `period_deep_snapshots`, 그룹 `work_groups`·`work_group_members`, 남긴 판 `group_deep_kept_panels`·`group_deep_kept_peers`, 주간 열람 `weekly_views`, 재방문 보고 `revisit_reports` 표를 만듦
+  - `apps/web/migrations/0007_purchase_currency_channel.sql` — 통화 `currency`(기본 `KRW`)·결제 채널 `pay_channel`(기본 `domestic`)·`settle_failure`·`settle_checked_at` 열 추가
+  - `apps/web/migrations/0008_result_reactions.sql` — 결과 반응 표 `result_reactions(result_id, item_key, value 'yes'|'no', reacted_at)` 와 색인 `result_reactions_reacted_idx`
   - `readings(id, nickname, input JSON 문자열, created_at)`
   - `matches(id, reading_a, reading_b, created_at)` — 두 참조 모두 `on delete cascade`
-  - `purchases(id, product_id, target_id, transaction_id, settled 0/1, paid_at, amount, payment_id, refunded_at, consented_at)` — `unique(product_id, target_id)` 와, 결제 아이디가 있는 행끼리만 유일한 부분 인덱스 `purchases_payment_id_unique`
+  - `purchases(id, product_id, target_id, transaction_id, settled 0/1, paid_at, amount, payment_id, refunded_at, consented_at, opened_at, refund_claimed_at, refund_inquiry_at, period_key, viewer_result_id, currency, pay_channel, settle_failure, settle_checked_at)` — 표 제약 `unique(product_id, target_id)` 는 0006 이 뺐다. 대신 유일 색인 `purchases_period_uq`(`product_id`, `target_id`, 빈 값을 `''` 로 바꾼 `period_key`·`viewer_result_id`)가 `period_key` 가 없거나 환불하지 않은 행끼리만 유일하게 한다. 결제 아이디가 있는 행끼리만 유일한 부분 인덱스 `purchases_payment_id_unique` 는 0006 이 같은 정의로 다시 만들었다.
   - `apps/web/lib/db/types.ts` 의 `Purchase` 에서 `amount`·`paymentId`·`refundedAt`·`consentedAt` 은 값이 없으면 null 이다. `amount`·`paymentId` 는 결제 정보를 붙이기 전의 무료 기간 기록과 개발용 어댑터가 남긴 기록(`settled` 거짓)에서 비어 있다. `refundedAt` 은 환불하지 않은 행에서 비어 있다. `consentedAt` 은 동의 증거 없이 기록된 행(0004 이전 기록과 증거 없는 결제)에서 비어 있다.
   - 브라우저가 D1 에 닿을 길이 없어 공개 열쇠·행 수준 보안이 없다. 모든 읽기·쓰기는 서버가 중개한다.
   - 바인딩 `DB`, 운영 이름 `crossfate-db`, APAC 지역. 개발 서버는 `apps/web/wrangler.jsonc` 의 `env.dev` 가 같은 바인딩 `DB` 에 이름 `crossfate-dev-db` 를 건다. 이관 폴더는 운영과 같은 `migrations` 다.
 - 파일(로컬 개발 전용): `apps/web/.data/store.json`(예전 `readings.json` 도 읽는다). 동시 쓰기에 맞지 않는다. 계정 없이 받아서 바로 돌려볼 수 있게 남겨 둔 길이다.
+- 시험 대역 D1: `apps/web/lib/__tests__/sqliteD1.ts` 의 `sqliteD1` 은 Node 내장 SQLite 에 이관 파일을 적용한 것이다. 이 대역의 `batch` 는 문장을 차례로 돌릴 뿐 실제 D1 의 batch 원자성도 요청당 문장 수·바인딩 수 한도도 흉내 내지 않는다. 그래서 대역 위 시험이 통과해도 운영 한도 안이라는 뜻은 아니다. 멤버 열 명 그룹 지우기 batch 가 문장 112개로 재지만(`apps/web/server/groups/__tests__/group-delete-batch.test.ts`) 운영 한도 안인지는 알 수 없다.
+- 결과 삭제 연쇄: 서버 액션 `deleteMyReading`(`apps/web/app/actions.ts`)이 `deleteReading` 을 부른 뒤 `onResultDeleted`(`apps/web/server/groups/on-result-deleted.ts`)를 부른다.
+  - `deleteReading` 은 그 결과의 반응(`result_reactions`)과 그 결과를 쓴 궁합(`matches`)과 결과 행을 한 쓰기 묶음으로 지운다. D1 은 `db.batch` 한 번이고 파일 저장소는 `save` 한 번이다.
+  - `onResultDeleted` 는 `removeResultEverywhere` 로 그 결과의 그룹 멤버 행(`work_group_members`)과 남긴 판(`group_deep_kept_panels`·`group_deep_kept_peers`)을 지우고 비게 된 그룹(`work_groups`)도 지운다.
+  - 그룹 정리가 던지면 서버 로그(`결과 지우기 뒤 그룹 정리에 실패했다`)에만 남기고 지우기는 성공으로 둔다. 남은 멤버 행은 볼 때 거른다고 코드 주석이 밝힌다.
+  - 보관 기간이 지나 `purgeExpired` 가 지울 때는 `onResultDeleted` 를 거치지 않고 저장소 안에서 같은 정리를 한다. 구매 기록은 결과 삭제로 지우지 않고 보관 기간(`apps/web/lib/db/retention.ts`)에 따로 지운다.
+  - 결과를 지우는 새 경로는 이 목록을 모두 거쳐야 한다.
 - 구매 기록 계약: `recordPurchase` 와 `markPurchaseRefunded` 의 약속은 `apps/web/lib/db/types.ts` 주석이 정하고 `apps/web/lib/db/d1.ts` 와 `apps/web/lib/db/file.ts` 가 함께 지킨다.
   - `recordPurchase` 는 저장된 실제 행을 돌려준다. 새 행이면 그 행이다. 이미 결제 아이디가 붙은 행은 덮지 않고 원래 행을 돌려주므로 같은 결제를 다시 불러도 결과가 같다. 부르는 쪽이 돌려받은 `paymentId` 가 내 것인지 본다.
   - 결제 아이디가 비어 있던 무료 기간 행만 결제 기록으로 올라가며 이때 `paidAt` 도 새로 쓴다. 같은 결제 아이디가 다른 대상에 이미 붙어 있으면 null 이다. `consentedAt` 은 새로 쓰는 행에만 실리고 덮지 않는 행의 값은 바뀌지 않는다.
@@ -193,7 +211,7 @@ crossfate/
 - 환경 변수: `.env*` 는 전부 Worker 번들에 들어간다. 비밀은 `wrangler secret put`. 로컬 전용 값은 `.env.development.local`.
 - 방문 통계: Cloudflare Web Analytics 수동 비컨. 루트 레이아웃(`app/[locale]/layout.tsx`)이 `lib/webAnalytics.ts` 가 만든 인라인 스크립트를 싣는다. `.env.production` 의 `NEXT_PUBLIC_CF_BEACON_TOKEN` 이 비어 있으면 싣지 않는다. 토큰이 사이트 주소에 묶여 있어 브라우저 주소가 `NEXT_PUBLIC_SITE_URL` 과 같을 때만 비컨을 붙인다(로컬 프리뷰·개발 Worker 에서 CORS 오류로 연기 테스트가 깨지지 않게). 클라이언트 컴포넌트로 붙이면 서버 액션 뒤 결과 화면에서 빌드에 없는 조각 파일을 불러 404 가 났다. 대시보드의 자동 삽입은 켜지 않는다(두 번 센다). 2026-10-09 에 토큰을 채웠고 같은 날 한국 처리방침 「쿠키와 방문 통계」 절이 이 도구를 밝혔다. 그 전의 방문자 수는 대시보드의 도메인 Analytics(엣지 집계)로 본다.
 - 정적 자산 캐시(`apps/web/public/_headers`): `/_next/static/*`, `/types/*` 를 1년 immutable 로. 그림 주소에 `?v=<ART_VERSION>` 를 붙여 그림이 바뀌면 주소가 바뀐다.
-- CI: GitHub Actions(`.github/workflows/ci.yml`)가 PR 과 `main` 푸시마다 `test`·`typecheck`·`lint` 를 돌린다. 연기 테스트와 `next build` 는 돌리지 않고 로컬에서 손으로 돌린다. 운영 배포(`cf:deploy`)도 CI 가 하지 않는다. 사용자 승인 뒤에 로컬에서 부른다.
+- CI: GitHub Actions(`.github/workflows/ci.yml`)가 PR 과 `main` 푸시마다 job 두 개를 돌린다. `CIC-0001 local gates` 는 설치·단위 테스트(`acceptance` 경로 제외)·타입 검사·린트·`next build` 를 차례로 돌리고 머지 기준이다. 명령은 로컬 무인 게이트 설정(`ultra.config.json`, 저장소에 올리지 않음)과 글자까지 같다. `CIC-0002 acceptance` 는 인수 테스트 경로만 돌리고 머지 기준이 아니다. 비공개 무료 저장소라 브랜치 보호로 필수 체크를 걸 수는 없다(2026-10-23 확인). 연기 테스트는 로컬에서 손으로 돌린다. 운영 배포(`cf:deploy`)도 CI 가 하지 않는다. 사용자 승인 뒤에 로컬에서 부른다.
 - Workers 요금제와 CPU 한도: Workers Paid. `wrangler.jsonc` 에 `limits.cpu_ms: 30000` 을 둔다(`a3364b0`). 무료 요금제의 요청당 10ms 로는 페이지(약 300ms)와 공유 이미지(0.8~3초)가 한도를 넘어 503 이 났다. 무료 계정이면 이 설정 때문에 배포가 거절되므로 유료 적용 여부를 확인하는 구실도 한다.
 - 개발 서버(`apps/web/wrangler.jsonc` 의 `env.dev`): 포트원 테스트 결제와 웹훅을 운영과 떨어진 곳에서 시험하려고 둔다.
   - 주소는 `crossfate-dev.green5940.workers.dev` 이다. `routes` 를 비워 운영 도메인을 가져가지 않고 `workers_dev` 를 켠다. D1 은 `crossfate-dev-db`(바인딩 `DB`, 이관 폴더는 운영과 같은 `migrations`)다.
@@ -212,11 +230,13 @@ crossfate/
 - `scripts/ops/refund.mjs` 는 결제 아이디와 문의 접수 시각(`--inquiry-at`, 오프셋을 붙인 ISO 8601 시각이며 `--orphan` 만 받지 않는다)을 받아 환불할 수 있는지 판정한 뒤, 환불이면 포트원 결제를 전액 취소하고 D1 구매 행의 `refunded_at` 과 `refund_inquiry_at` 에 시각을 남긴다. 그러면 `apps/web/lib/purchase.ts` 의 `isUnlocked` 가 거짓이 되어 리포트가 다시 잠긴다. 판정은 열람 여부를 먼저 보고(구매자가 이미 열었으면 거절) 그다음 문의 접수 시각이 환불 기간(결제 확인 날짜의 다음 날을 1일로 센 7일째 날 23:59:59 KST 까지) 안인지 본다. 기간은 스크립트를 돌린 시각이 아니라 문의 접수 시각으로 잰다. 실행 흐름은 `scripts/ops/refund-run.mjs` 에 있고 포트원 호출과 wrangler 로 부르는 D1 은 `scripts/ops/refund-adapters.mjs` 에 있다.
 - 기본은 dry-run 이다. 포트원 결제와 D1 행을 읽기만 하고 계획(결제 아이디·금액·대상·채널 종류·바뀔 D1 행)을 출력한다. 열람함·기간 지남 거절도 dry-run 에서 같게 나온다. `--execute` 를 붙여야 바뀐다. `--local` 또는 `--remote` 는 꼭 주고 개발 서버 D1 은 `--env dev` 를 더한다. 포트원 API 비밀은 환경 변수 `PORTONE_API_SECRET` 으로 받고 인자로 받지 않는다.
 - 개발 서버 리허설처럼 테스트 채널 비밀이 파일에 있으면 `node --env-file=<그 파일> scripts/ops/refund.mjs …` 로 넘긴다. 비밀이 셸 기록과 명령줄에 남지 않는다. 넘기기 전에 그 파일의 `PORTONE_CHANNEL_TYPE` 이 `TEST` 인지 본다(2026-10-11 개발 서버 리허설에서 dry-run·`--execute`·대조 스크립트를 이 방식으로 돌렸다).
+- 환불 보호 순서: 그룹 상세(`group-deep`) 열어보기는 본문을 먼저 만든 뒤에 열람 시각을 남긴다(`apps/web/server/fortune-calendar/open-period-deep.ts` 의 `openGroupDeep`). 반대로 하면 본문 만들기가 실패해도 열람 시각이 남아 구매자가 환불을 받지 못한다. 본문 만들기가 던지면 500 이고 열람 시각을 저장하지 않는다는 것을 지금 멤버의 열기 경로에서 `apps/web/server/fortune-calendar/open-period-deep.test.ts`(「지금 동료의 본문을 만들다 던지면 500 이고 열람 시각을 저장하지 않는다」)가 지킨다. 개인 결과·궁합 리포트(`apps/web/server/open-step/open-report.ts`)는 목차만 읽는 존재 확인, 열람 시각 저장, 본문 읽기 순서다.
 - `--orphan` 은 D1 에 행이 없는 이중 결제를 포트원 쪽만 취소한다. D1 에 그 결제 아이디의 행이 있으면 거절한다.
 - 종료 코드와 부분 완료(취소 접수만 됐거나 취소 뒤 D1 기록이 안 된 경우) 처리는 `scripts/ops/refund.mjs` 머리말을 본다.
 - 포트원 콘솔처럼 스크립트 밖에서 취소해도 취소 웹훅이 같은 기록을 남긴다(4.6).
 - `scripts/ops/reconcile-payments.mjs` 는 포트원에는 결제 완료인데 D1 에 없는 결제를 찾아 보여 준다. 읽기 전용이라 취소하지 않고 D1 도 바꾸지 않는다. `--from` 이 필수이고 `--until` 을 생략하면 현재보다 10분 앞이다. 결제 직후 아직 확인하지 않은 결제를 이중 결제로 오인하지 않으려는 것이다.
 - 대조 출력에서 같은 대상에 기록된 다른 결제가 있으면 이중 결제로 보이고 없으면 결제만 되고 리포트가 안 열린 건일 수 있다. 출력에는 `scripts/ops/refund.mjs` 에 `--orphan` 을 붙인 취소 명령 예시가 들어간다.
+- 환불 스크립트(`scripts/ops/refund*.mjs`)는 TS 구현(`apps/web/server/refund/run-refund.ts`)과 별도 사본이다. `.mjs` 는 TS 를 import 하지 못한다. 달러 환불 출력 표기(`US$1.99`)와 시각 표기는 한쪽을 고치면 다른 쪽도 맞추고 `scripts/ops/refund-output.test.mjs` 가 두 구현의 출력을 줄 단위로 견준다. 달러 취소를 보내기 전에 포트원의 결제 통화가 구매 기록의 통화와 같은지 대조하는 단계는 TS 쪽(`apps/web/server/refund/payment-canceller.ts`)에만 있다.
 - 에이전트는 사용자 승인 없이 환불 스크립트를 `--remote --execute` 로 돌리지 않고 대조 스크립트를 `--remote` 로 돌리지 않는다. 두 스크립트 머리말에 같은 규칙이 있다.
 
 #### 열어보기 운영 스크립트

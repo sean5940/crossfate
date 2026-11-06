@@ -104,7 +104,9 @@ export const SPEC_EN = {
   productName: { "luck-deep": "Life Flow In Depth", "match-deep": "Compatibility In Depth" },
   buyButton: { "luck-deep": "Get the full reading", "match-deep": "Get the full compatibility reading" },
   unavailableNotice: "Paid readings aren't available for purchase in your country. Your free reading is still fully available.",
-  priceLineOverseas: "US$1.99 · One-time payment",
+  // 2026-11-01 해외 판매가 엑심베이 US$1.99 에서 KG이니시스 원화 2,900원으로 바뀌었다.
+  // 같은 날 사용자 결정으로 영어 화면은 달러 참고 금액을 앞에 두고 실제 청구 원화를 함께 적는다.
+  priceLineOverseas: "About US$2, charged as ₩2,900 · One-time payment",
   openStep: {
     tocHeading: "Contents",
     notice:
@@ -145,7 +147,7 @@ export const SPEC_EN = {
       "Before you open a report, you can get a full refund by contacting us by the end of day 7, counting the day after the date your payment was confirmed (Korea Standard Time, KST) as day 1.",
     clauseTocPreview: "Before you open a report, you can see its table of contents.",
     refundSameCurrency:
-      "Refunds are made in the currency and amount you paid. If you paid in US dollars, you get back the same US dollar amount you paid.",
+      "Refunds are made in the currency and amount you paid. Payments are made in Korean won, so you get back the same Korean won amount. If your card company converted the charge into another currency, the refund on your statement can differ slightly because of the exchange rate.",
     governingLawHeading: "Governing law",
     governingLaw:
       "These Terms are governed by the laws of the Republic of Korea. This does not take away any protection you have under the mandatory consumer protection laws of the country where you live.",

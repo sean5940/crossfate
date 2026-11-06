@@ -9,6 +9,7 @@
  * Next 없이 테스트한다.
  */
 
+import { OVERSEAS_PRICE_KRW } from "@/server/global-launch/sale-offer";
 import type { PurchaseStore } from "@/server/purchases/purchase-store";
 
 import type { Store } from "../db/types";
@@ -118,6 +119,8 @@ export async function processWebhook(input: WebhookInput): Promise<number> {
   const verified = verifyPayment(fetched.payment, {
     paymentId,
     priceOf: input.priceOf,
+    // 해외 접속 판매도 같은 KG이니시스 채널로 들어온다.
+    extraPrices: [OVERSEAS_PRICE_KRW],
     channelType: config.channelType,
     channelKey: config.channelKey,
   });

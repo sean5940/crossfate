@@ -20,7 +20,7 @@ vi.mock("@/server/payment/portone-config", async (importOriginal) => ({
 vi.mock("@/server/purchases/purchase-store", () => ({ getPurchaseStore: spies.getPurchaseStore }));
 
 const INPUT = { product: "luck-deep", subjectId: "res-1", locale: "en" } as const;
-const US = saleContextFor({ country: "US", locale: "en", globalLaunch: true });
+const US = saleContextFor({ country: "US", locale: "en", globalLaunch: true, overseasSales: true });
 const GB = saleContextFor({ country: "GB", locale: "en", globalLaunch: true });
 
 let seq = 0;
@@ -47,14 +47,23 @@ describe("startCheckout", () => {
     expect(createPending).toHaveBeenCalledTimes(0);
   });
 
-  it("엑심베이 키가 없으면 throw 없이 channel_unavailable 이고 store 를 부르지 않는다", async () => {
+  it("해외 결제 스위치가 꺼져 있으면 해외 접속은 store 를 부르지 않고 sale_unavailable 이다", async () => {
     const store = createMemoryPurchaseStore([]);
     const createPending = vi.spyOn(store, "createPending");
 
+    const closed = saleContextFor({ country: "US", locale: "en", globalLaunch: true, overseasSales: false });
+    const result = await startCheckout(INPUT, closed, depsWith(store));
+
+    expect(result).toEqual({ status: "rejected", code: "sale_unavailable" });
+    expect(createPending).toHaveBeenCalledTimes(0);
+  });
+
+  it("해외 판매는 국내 채널로 가므로 엑심베이 키가 없어도 국내 채널 키로 ready 다", async () => {
+    const store = createMemoryPurchaseStore([]);
+
     const result = await startCheckout(INPUT, US, depsWith(store, TEST_PORTONE_CONFIG_NO_EXIMBAY));
 
-    expect(result).toEqual({ status: "rejected", code: "channel_unavailable" });
-    expect(createPending).toHaveBeenCalledTimes(0);
+    expect(result).toMatchObject({ status: "ready", checkout: { channelKey: "channel-domestic-test", currency: "KRW" } });
   });
 
   it("createPending 이 던지면 store_failed 이다", async () => {
@@ -89,7 +98,7 @@ describe("startCheckout", () => {
     if (result.status !== "ready") return;
     expect(rows[0]?.paymentKey).toBe(result.checkout.paymentId);
     expect(rows[0]?.id).toBe(result.purchaseId);
-    expect(rows[0]).toMatchObject({ payChannel: "eximbay", currency: "USD", amount: 199 });
+    expect(rows[0]).toMatchObject({ payChannel: "domestic", currency: "KRW", amount: 2900 });
   });
 
   it("같은 대상으로 두 번 시작해도 구매 기록은 한 행이다", async () => {
