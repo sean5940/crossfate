@@ -7,7 +7,7 @@
  */
 
 import { AXES } from "./definitions";
-import type { AxisId } from "./types";
+import type { AxisId, AxisVerdict, DomainId } from "./types";
 
 export type SubAxisId = AxisId;
 
@@ -52,3 +52,26 @@ export const TYPE_KEYS: readonly TypeKey[] = [
   "축적-축적-만전-심화-만기",
   "축적-축적-만전-심화-조기",
 ];
+
+function domainAverage(verdicts: readonly AxisVerdict[], domain: DomainId): number {
+  const items = verdicts.filter((v) => v.axis.domain === domain);
+  if (items.length === 0) return 0;
+  return items.reduce((sum, v) => sum + v.average, 0) / items.length;
+}
+
+/**
+ * 다섯 영역 평균의 부호로 유형 키를 만든다. 칸 순서는 A-B-C-D-E 이고
+ * 평균이 정확히 0 이면 양수 쪽(발산·순환·속전·확장·만기)이다.
+ */
+export function typeKeyOf(verdicts: readonly AxisVerdict[]): TypeKey {
+  const side = (domain: DomainId, positive: string, negative: string) =>
+    domainAverage(verdicts, domain) >= 0 ? positive : negative;
+
+  return [
+    side("A", "발산", "축적"),
+    side("B", "순환", "축적"),
+    side("C", "속전", "만전"),
+    side("D", "확장", "심화"),
+    side("E", "만기", "조기"),
+  ].join("-");
+}
