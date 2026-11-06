@@ -85,9 +85,14 @@ export const TYPE_ART_FILES = Object.values(TYPE_ART);
 
 const FALLBACK_KEY = "발산-순환-속전-확장-만기";
 
-/** 구현 전 스텁이다. 기준 시각 인자 없이 유형 이름을 돌려주는 일은 뒤 task 가 채운다. */
-export function typeName(_typeKey: TypeKey, _locale: NarrateLocale): string {
-  return "";
+/**
+ * 유형 키의 기본 이름. 상반된 기운이 많을 때 붙는 앞말(`typeNameFor`)을 붙이지 않는다.
+ * 기준 시각을 읽지 않으니 같은 키와 언어면 늘 같은 이름이다.
+ */
+export function typeName(typeKey: TypeKey, locale: NarrateLocale): string {
+  const found = typeNames(locale)[typeKey];
+  if (!found) throw new Error(`유형 키 ${typeKey} 에 해당하는 이름이 없습니다.`);
+  return found.name;
 }
 
 /** 그 언어의 유형 이름 서른두 가지. */
