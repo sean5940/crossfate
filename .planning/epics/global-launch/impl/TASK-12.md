@@ -62,6 +62,8 @@ superseded-by: null
 |---|---|---|---|---|
 | 1 | V1 충족 · integration legal-en.test.ts 3건 통과(027·028·029). base 에서는 029 가 실패했다<br>V2 충족 · JSON 에서 새 문장 한 줄, diff 는 `refundSameCurrency` 한 줄<br>V3 게이트 충족 · gate_verify.sh GATE_VERIFY_RESULT=green checks=5<br>V3 인수 시험 미충족 · base(1c039500) 실패 16건. 이 가지에서는 legal-en·golden-unchanged 두 파일을 직접 돌려 029 가 풀리고 TC-epic-20261102-018 의 "로케일 ko·en 마다 이용약관과 환불 정책 본문이 골든과 글자 그대로 같다" 가 새로 실패한다. 나머지 15건(007 여섯·052 둘·053 넷·054 둘·epic-20261102-040 하나)은 base 와 이름이 같다<br>결정 기록: TC-epic-20261102-018 은 이 task 가 의도해 바꾼 문장의 옛 기대값을 골든(`test/acceptance/epic-20261102/__golden__/legal-pages.en.json` 의 `refund`)에 담고 있다. 계획 원문은 화면 명세 UX-global-launch-05 3절(`context/TASK-12.md` 1절)이다. 탐침으로 골든의 그 문장 한 군데만 새 문장으로 바꾸고 인수 시험 전체를 돌리자 실패가 base 의 16건에서 029 를 뺀 15건이 됐고 018 은 통과했다. 탐침은 되돌렸다 | skip: 데이터 한 줄 교체라 심볼 관계가 바뀌지 않는다 | 안 돌림: 문구 값 교체다. base 에서 029 가 빨갛고 바꾼 뒤 초록인 것이 정방향 증거다 | 테스트: 새로 쓴 테스트 없음. 기존 integration_test/acceptance/global-launch/legal-en.test.ts 로 확인 |
 
+- 결정 기록 (2026-11-06, 하네스): `test/acceptance/epic-20261102/__golden__/legal-pages.en.json` 은 낡았거나 테스트 계획과 달라 이 task 구현 위에서 red 였다. 엔지니어 쓰기 범위 밖이라 이 PR 에서 바꾸지 않았고 QA 시험 수정 task TASK-17(PR #416)가 테스트 계획대로 고쳐 에픽 브랜치에 머지했다. 이 브랜치에 에픽 브랜치를 합쳤고 V 판정은 합친 코드에서 다시 돈 검증 결과를 따른다 <!-- test-fix: TASK-17 -->
+
 ## N. Notes
 
 - 이 task 가 `apps/web/i18n` 을 바꾸므로 모델 검수·공통 영어 약관 운영자 확인은 이 task 머지 뒤 커밋을 본다(task N절).
