@@ -188,10 +188,73 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 | 8 | 이 batch 는 동작 보존 확인이라 새 V 충족 주장은 없다(운세 달력 값 불변은 V5 대조가 B14 에서 답한다). unit 래퍼 `--only` person-source.subaxes·person-source·calibrate-timing 3개 green(`GATE_PARTIAL_RESULT=green checks=1 sha=6d815006 files=3`). `person-source.subaxes.test.ts` 의 기대값은 `crossRead(computeAll({ date }, REFERENCE_TIME_2026_09_06))` 의 옛 길이라 새 `computeBirthReadings` 길이 같은 소축 평균을 내는지 독립 기준으로 본다. 전체 게이트 `GATE_VERIFY_RESULT=green checks=5 sha=eff39681 tree=dd411e08`(batch 8 커밋 직후 작업트리)<br>커밋: eff39681 | export 변경 없음(호출과 import 만 바뀜). graphify skip: 작업트리에 그래프가 없다 | 안 돌림: 출력이 바뀌지 않는 리팩토링이라 기준 시각을 바꾸는 변이는 red 가 안 난다. 같은 사유로 결과를 바꾸는 변이만 red 인데 자명한 효과다 | - 테스트: apps/web/server/fortune-calendar/person-source.subaxes.test.ts ← 동작 보존 확인(V 직접 대응 없음, REQ-008) — 새로 쓴 케이스 0개(기대값 한 줄의 인자만 바꿈) / 경계값 0·단위 변환 0·판정 순서 0·null 빈값 0·화면 동작 0<br>- 테스트 이름: 제목 변경 0개, 걸린 것 없음<br>- 케이스 판단: 시나리오 수와 케이스 수는 기존 그대로, 케이스를 더하거나 지우지 않았다<br>- 주석 문체: 직역·의인화·자리 0건 |
 | 9 | V1 충족(batch 9 몫) · unit packages/engines/src/__tests__/reference-now.test.ts 래퍼 `--only` reference-now·birthplace·engines 3개 green(`GATE_PARTIAL_RESULT=green checks=1 sha=3f490490 files=3`). 전체 게이트 `GATE_VERIFY_RESULT=green checks=5 sha=3f490490 tree=76e099ae`(batch 9 작업트리, `tsc` 가 1인자 호출 잔여를 잡지 않았다). 앞서 batch 3~8 에서 비시험 호출자를 모두 옮겨 둔 덕이다. 계획의 batch 11~13 파일을 앞당겨 고칠 일은 없었다. 인수 TC-008·009·011·012 는 batch 10 뒤에 돌린다<br>커밋: 75aa2eb7 | `computeAll`·`computeSaju`·`computeNumerology` 의 `now` 가 옵션에서 필수로 바뀌었고(signature 변경) `COMPUTE_ALL_REFERENCE_NOW_ISO` 를 삭제했다. graphify skip: 작업트리에 `.planning/graphify-out/graph.json` 이 없고 리스크 1 대로 그래프가 낡았다. Grep 으로 센 1인자 호출 잔여는 시험 4곳(고친 파일 `reference-now.test.ts`·`birthplace.test.ts`)뿐이었고 비시험 0이다. 호출자 수는 비시험 `packages/axes` 에서 `computeAll`·`computeSaju` 를 부르는 곳이 `computeBirthReadings` 로 옮겨져 2인자만 남았다. 정확한 caller 수는 그래프가 없어 판정 불가, `tsc` 통과로 호환 확인 | 수비학 `kstYear(now)` 를 `now.getFullYear()` 로 되돌리는 변이에서 시간대 each 3건 red(UTC·Kiritimati·Pago_Pago, Asia/Seoul 은 실행기가 KST 라 통과, 4 pass / 3 fail). 되돌린 뒤 green | - 테스트: packages/engines/src/__tests__/reference-now.test.ts ← V1 — 케이스 7개(each 4 포함) / 경계값 4·단위 변환 1·판정 순서 0·null 빈값 1·화면 동작 0 (나머지 1은 인자 수 `computeAll.length` 2 이고 결함 종류 다섯에 안 든다)<br>- 테스트 이름: 제목 4개 대조, 걸린 것 없음<br>- 케이스 판단: 시나리오 4개 = 케이스 7개(each 4건은 시간대만 다른 같은 시나리오). 인자 수 시험은 impl-plan 이 지정한 케이스이고 V1(기준 시각 필수)에 답한다. 「입력 일곱」은 성별·시각 유무와 1월 1일·12월 31일 생일을 도는 null·빈값 케이스다. birthplace.test.ts 는 상수 하나와 인자 세 곳만 바꿨고 케이스는 그대로다<br>- 주석 문체: 직역·의인화·자리 0건 |
 | 10 | V1 충족 · unit packages/narrate/src/__tests__/year.test.ts(해 경계, 인자 수 3, 시간대·가짜 시계 무관) + integration integration_test/acceptance/e2-e3-54-23/task4-reference-time.test.ts 의 TC-008·009·011 green. V2 충족 · unit year.test.ts(입력 여섯 × ko·en 이 골든을 뽑은 식 `thisYearLine(computeAll(input, R0), locale)` 과 같음) + integration test/acceptance/e2-e3-54-23/task4-golden.test.tsx 의 TC-012 green(맨 명령 `corepack pnpm exec vitest run <두 파일> --exclude '.worktrees/**'` 4건 통과). 래퍼 `--only` year.test.ts `GATE_PARTIAL_RESULT=green checks=1 sha=75aa2eb7 files=1`. 착수 때 리스크 7 확인: `apps/web/server/fortune-calendar/year-content.ts` 에 `new Date(`·`Date.now` 0곳이라 blocked 아님. `rg "2026-09-06" packages`(시험 밖)는 `definitions.ts` 4·69행 주석 두 줄뿐이다<br>전체 게이트 `GATE_VERIFY_RESULT=green checks=5 sha=b0f3f8f0 tree=cd5410a3`(첫 회차는 무관한 `sale-checkout-form.test.tsx` 1건이 떨어졌고 그 파일 `--only` 단독 green, 전체를 다시 돌려 green)<br>커밋: b0f3f8f0 | export 의 signature 변경 없음(`yearFortuneText(input, locale, referenceTime)` 은 스텁과 같은 시그니처이고 본문만 채웠다). graphify skip: 작업트리에 그래프가 없다(리스크 1). 호출자는 인수 시험과 `tz-probe.ts` 뿐이고 비시험 0 | `computeAll(input, referenceTime)` 을 `computeAll(input, new Date())` 로 바꾸는 변이에서 6건 red(시계 무관 each 4 + 해 경계 en 1 + 같은 문장 시험 1 포함, 6 fail / 3 pass). 되돌린 뒤 green | - 테스트: packages/narrate/src/__tests__/year.test.ts ← V1·V2 — 케이스 9개(each 8 포함) / 경계값 2·단위 변환 0·판정 순서 4·null 빈값 2·화면 동작 0 (나머지 1은 인자 수 `yearFortuneText.length` 3 이고 결함 종류 다섯에 안 든다)<br>- 테스트 이름: 제목 5개 대조, 걸린 것 없음<br>- 케이스 판단: 시나리오 5개 = 케이스 9개(each 8건은 로캘 둘 또는 시간대 넷만 다른 같은 시나리오). 인자 수 시험은 impl-plan 이 지정한 케이스이고 V1 에 답한다. 「입력 여섯」은 성별·시각 유무와 1월 1일·12월 31일 생일 null·빈값 케이스다<br>- 주석 문체: 직역·의인화·자리 0건 |
-| 11 | | | | |
-| 12 | | | | |
-| 13 | | | | |
-| 14 | | | | |
+| 11 | 이 batch 는 동작 보존 확인이라 새 V 충족 주장은 없다. unit 래퍼 `--only` engines·timing-raw·axes·compute-axes·match 5개 green(`GATE_PARTIAL_RESULT=green checks=1 sha=8c7e4845 files=5`). 기대값은 하나도 안 바꿨고 모두 그대로 통과했다(`Z` 표기와 `+09:00` 표기가 같은 해 2026 이라 엔진 출력이 같다는 1번 판정과 맞는다)<br>커밋: 4ac60fe2 | export 변경 없음(시험 파일의 상수 한 줄). graphify skip: 시험 파일만 고쳤다 | 안 돌림: 기준 시각 표기만 `Z` 에서 `+09:00` 으로 바꾸는 수정이라 기대값이 같고 변이로 red 를 만들 대상이 없다 | - 테스트: 미작성 — 시험 파일의 기준 시각 표기만 바꾸었고 결함 종류 다섯을 새로 쓰거나 고친 것이 없다. 기준 시각 상수를 쓰는 시험(이름은 바꾸지 않았다): engines.test.ts 의 「사주 간지」·「대운」·「수비학」·「결정론」, timing-raw.test.ts 의 「생애 주기 수」·「대운 순역행」, axes.test.ts 의 「실제 입력에 대한 교차 판정」, compute-axes.test.ts 의 「체계 읽기의 기준 시각을 바꿔도 E2·E3 판정과 소축 값과 유형 키가 같다」, match.test.ts 의 「실제 두 사람의 궁합」<br>- 테스트 이름: 제목 변경 0개, 걸린 것 없음<br>- 케이스 판단: 시나리오 수와 케이스 수는 기존 그대로, 케이스를 더하거나 지우지 않았다<br>- 주석 문체: 직역·의인화·자리 0건 |
+| 12 | 이 batch 는 동작 보존 확인이라 새 V 충족 주장은 없다. unit 래퍼 `--only` narrate·leak·matchEvidence·childChapters 4개 green(`GATE_PARTIAL_RESULT=green checks=1 sha=4ac60fe2 files=4`). 기대 문장은 하나도 안 바꿨다. 이어서 Grep 도구로 `2026-09-06T00:00:00Z` 를 `packages` 에서 찾아 시험 밖 소스 0건이고 시험 안은 `reference-now.test.ts:30` 한 줄만 남음을 확인했다(그 줄은 9시간 차 두 시각을 맞대는 시험이 UTC 표기를 일부러 쓴다)<br>커밋: 6fd6b5c7 | export 변경 없음. graphify skip: 시험 파일만 고쳤다 | 안 돌림: 표기만 바뀌어 기대값이 같고 변이 대상이 없다 | - 테스트: 미작성 — 기준 시각 표기만 바꾸었다. 기준 시각 상수를 쓰는 시험(이름은 바꾸지 않았다): narrate.test.ts 의 「궁합 서술」·「궁합 종합」·「유료 궁합 리포트」·「인생 흐름」·「닉네임 호칭」 등, leak.test.ts 의 유출 점검, matchEvidence.test.ts 의 「궁합 근거 문장」, childChapters.test.ts 의 「어린 구간 문장」<br>- 테스트 이름: 제목 변경 0개, 걸린 것 없음<br>- 케이스 판단: 시나리오 수와 케이스 수는 기존 그대로<br>- 주석 문체: 직역·의인화·자리 0건 |
+| 13 | 이 batch 는 동작 보존 확인이라 새 V 충족 주장은 없다. unit 래퍼 `--only` thaiZodiacLine·calendar-math·day-pillar-crosscheck·result-reading·result-page-element 5개 green(`GATE_PARTIAL_RESULT=green checks=1 sha=6fd6b5c7 files=5`). 다섯 파일 모두 `@/test-support/timing-sample` 의 `REFERENCE_TIME_2026_09_06` 을 import 했고 그 import 가 문제를 내는 파일은 없어 파일 안 상수로 되돌린 곳이 없다. `result-reading.test.ts` 는 기준이 `12:00+09:00` 에서 `00:00+09:00` 로 바뀌었으나 해가 같아 기대값은 그대로 통과했다. `result-page-element.test.ts` 의 가짜 시계 값을 상수로 바꾸고 낡은 주석(computeAll 이 현재 시각을 기본값으로 쓴다)을 「결과 페이지가 올해 운세 요약에 현재 시각(getNow)을 읽는다」로 고쳤다. 같은 파일 35행의 `createdAt` 문자열은 기준 시각 인자가 아닌 시험 데이터라 건드리지 않았다(A7)<br>커밋: c09caa33 | export 변경 없음. graphify skip: 시험 파일만 고쳤다 | 안 돌림: 상수 출처만 바뀌었고 값이 같아 변이 대상이 없다 | - 테스트: 미작성 — 기준 시각 상수의 출처만 바꾸었다. 기준 시각 상수를 바꾼 시험(이름은 바꾸지 않았다): thaiZodiacLine.test.ts 의 「태국 띠 한 줄」, calendar-math.test.ts 의 「dayPillar: 기존 사주 모듈의 일주와 같다」, day-pillar-crosscheck.test.ts 의 「일진 대조: 기존 사주 모듈의 일주와 ADR-0005 식」, result-reading.test.ts 의 「결과 읽기 어댑터」 시험 전체, result-page-element.test.ts 의 「결과 화면 진입점」 두 시험<br>- 테스트 이름: 제목 변경 0개, 걸린 것 없음<br>- 케이스 판단: 시나리오 수와 케이스 수는 기존 그대로<br>- 주석 문체: 직역·의인화·자리 0건 |
+| 14 | V3 충족 · static 래퍼 전체 `GATE_VERIFY_RESULT=green checks=5 sha=c09caa33 tree=107e049c56f291cc72eafaad1df24a5ff5c74f72`(install·test·typecheck·lint·build 다섯 모두 종료 코드 0, 이 batch 변경을 얹은 작업트리). 두 검사는 Grep 도구로 같은 패턴을 돌려 갈음했다. (1) `COMPUTE_ALL_REFERENCE_NOW_ISO` 가 `packages`·`apps/web` 에서 0줄(`clock-scan.test.ts` 에 남은 한 줄은 같은 검사 의도인 「REFERENCE_NOW 가 든 식별자는 고정 시각」을 유지하는 `FIXED_REFERENCE_NOW` 식별자로 바꿨다). (2) `2026-09-06` 이 `packages` 의 시험 밖 소스에서 `definitions.ts` 4·69행 주석 두 줄뿐이고 주석 밖은 0줄. 인수 `--only` 로 `task4-reference-time.test.ts`·`task4-golden.test.tsx` 두 파일 green(`GATE_PARTIAL_RESULT=green checks=1 sha=650d566b files=2`). V4 준비물은 아래 「V4 준비」 절에 적었다. V5 의 base 대조는 메인이 한다(이번 위임 범위 밖)<br>커밋: 650d566b(코드·문서) | export 변경 없음(주석과 문서 2곳, 시험 한 줄). graphify skip: 주석·문서·시험 문자열만 바꿨다 | 안 돌림: 주석과 문서 변경이라 변이 대상이 없다. `FIXED_REFERENCE_NOW` 로 바꾼 clock-scan 시험은 이름이 `REFERENCE_NOW` 를 포함하는 한 계약(N-2) 대로 `fixed_reference` 로 찾는 케이스라 의도가 같다 | - 테스트: 미작성 — 주석 3곳과 문서만 바꾸었다. clock-scan.test.ts 는 심은 코드 문자열의 식별자 이름 한 곳만 바꾸었고 「REFERENCE_NOW 가 든 식별자를 new Date 에 넘기면 고정 시각으로 찾는다」 한 시험의 판정은 그대로다<br>- 테스트 이름: 제목 변경 0개, 걸린 것 없음<br>- 케이스 판단: 시나리오 수와 케이스 수는 기존 그대로<br>- 주석 문체: 직역·의인화·자리 0건 |
+
+## V4 준비
+
+TC-e2-e3-54-23-010 서명용 목록이다. 서명은 S5 에서 사람이 한다. 두 목록은 `2026-09-06|COMPUTE_ALL_REFERENCE_NOW_ISO` 를 담은 시험 파일(`*.test.*`·`__tests__/`)이다. 이 작업 환경에서 `git grep` 이 훅으로 막혀 main 쪽은 main 체크아웃(HEAD `7734b7f6`, `git merge-base origin/main origin/epic/e2-e3-54-23` 와 같은 커밋)에서 Grep 도구로 같은 패턴을 돌려 뽑았다. 브랜치 쪽은 이 worktree(HEAD `650d566b`, 이 문서 커밋 직전)에서 같은 방식으로 뽑았다. `git grep -l -E "2026-09-06|COMPUTE_ALL_REFERENCE_NOW_ISO" 7734b7f6a19685e34d3bdad4f0d56bcdd0e89255 -- test integration_test packages apps/web` 로 PR 본문 작성자가 한 번 더 맞대면 된다.
+
+### main 쪽 목록(`7734b7f6`) 16개
+
+`packages` 8개와 `apps/web` 8개이고 `test`·`integration_test` 아래 시험 파일은 0개다(`integration_test/acceptance/result-expectation-gap/page-render.ts`·`fortune-calendar/support/b27-reading-source.ts` 는 시험 파일 모양이 아닌 지원 파일이고 이 task 가 안 고쳤다).
+
+| 파일 | main 에서 담은 것 |
+|---|---|
+| `packages/engines/src/__tests__/engines.test.ts` | `FIXED_NOW` 가 `Z` 표기 |
+| `packages/engines/src/__tests__/reference-now.test.ts` | `COMPUTE_ALL_REFERENCE_NOW_ISO` import 와 기본값 시험 |
+| `packages/match/src/__tests__/match.test.ts` | `FIXED_NOW` 가 `Z` 표기 |
+| `packages/narrate/src/__tests__/matchEvidence.test.ts` | `NOW` 가 `Z` 표기 |
+| `packages/axes/src/__tests__/axes.test.ts` | `FIXED_NOW` 가 `Z` 표기 |
+| `packages/narrate/src/__tests__/leak.test.ts` | `NOW` 가 `Z` 표기 |
+| `packages/narrate/src/__tests__/childChapters.test.ts` | `FIXED_NOW` 가 `Z` 표기 |
+| `packages/narrate/src/__tests__/narrate.test.ts` | `FIXED_NOW` 가 `Z` 표기 |
+| `apps/web/components/result-layout/__tests__/result-page-element.test.ts` | 가짜 시계 값 `Z` 표기. `createdAt` 문자열(기준 시각 인자 아님) |
+| `apps/web/server/result-view/__tests__/result-reading-source.test.ts` | `RESULT_READING_REFERENCE_TIME` ISO 단언 |
+| `apps/web/server/result-view/__tests__/result-reading.test.ts` | `REFERENCE` 가 `12:00+09:00` |
+| `apps/web/server/fortune-calendar/person-source.test.ts` | `createdAt` 문자열만(기준 시각 인자 아님) |
+| `apps/web/lib/__tests__/thaiZodiacLine.test.ts` | `NOW` 가 `Z` 표기 |
+| `apps/web/server/fortune-calendar/person-source.subaxes.test.ts` | `COMPUTE_ALL_REFERENCE_NOW_ISO` import 와 `createdAt` |
+| `apps/web/server/fortune-calendar/calendar-math.test.ts` | `FIXED_NOW` 가 `Z` 표기 |
+| `apps/web/server/fortune-calendar/day-pillar-crosscheck.test.ts` | `FIXED_NOW` 가 `Z` 표기 |
+
+### 브랜치 쪽 목록(이 PR 머리) 와 기준 시각을 넘기는 줄
+
+시험이 기준 시각을 넘기는 줄은 파일:줄이다. 「패턴 없음」은 이 브랜치에서 `2026-09-06` 글자가 파일에서 사라진 것이다(상수 import 로 바뀌었다).
+
+| 파일 | 기준 시각을 넘기는 줄 | 비고 |
+|---|---|---|
+| `packages/engines/src/__tests__/engines.test.ts` | 10 상수(`+09:00`). 46·53·74·82·89·100·108·109·114·225·230·244·245 에서 `FIXED_NOW` 를 넘긴다 | main 에도 있던 파일 |
+| `packages/engines/src/__tests__/reference-now.test.ts` | 30·31 `Z` 와 `+09:00` 두 시각. 34 `computeAll(input, utc)`·`computeAll(input, kst)`. 39·40 `+09:00` 인자. 53·54 해 경계 | main 에도 있던 파일. 상수 import 는 사라졌다 |
+| `packages/engines/src/__tests__/timing-raw.test.ts` | 6 상수(`+09:00`). 22·31·47·55·56·62 에서 `NOW` | main 에 없던 파일(에픽 root 가 더함) |
+| `packages/engines/src/__tests__/birthplace.test.ts` | 8 상수(`+09:00`). 16·17·30 에서 `NOW` | main 에 없던 파일 |
+| `packages/engines/src/__tests__/birth-readings.test.ts` | 13 상수(`+09:00`). 30·45·63·70·77·86 에서 `NOW` | 이 task 가 새로 만든 시험 |
+| `packages/axes/src/__tests__/axes.test.ts` | 9 상수(`+09:00`). 144·149·157·166·177·178·183·189·190 에서 `FIXED_NOW` | main 에도 있던 파일 |
+| `packages/axes/src/__tests__/compute-axes.test.ts` | 46·47 `+09:00` 두 시각. 50·51 `computeAll(input, before/after)`. 69·71 가짜 시계 | main 에 없던 파일 |
+| `packages/match/src/__tests__/match.test.ts` | 7 상수(`+09:00`). 13 `computeAll(input, FIXED_NOW)` | main 에도 있던 파일 |
+| `packages/narrate/src/__tests__/narrate.test.ts` | 60 상수(`+09:00`). 82·158·159·201·202·599·600·612·627·677·678·732·737·738·765·782·797·867·868 에서 `FIXED_NOW` | main 에도 있던 파일 |
+| `packages/narrate/src/__tests__/leak.test.ts` | 25 상수(`+09:00`). 63 `computeAll(input, NOW)` | main 에도 있던 파일 |
+| `packages/narrate/src/__tests__/matchEvidence.test.ts` | 18 상수(`+09:00`). 33 `computeAll(s, NOW)` | main 에도 있던 파일 |
+| `packages/narrate/src/__tests__/childChapters.test.ts` | 46 상수(`+09:00`). 58 `computeAll({ date, gender }, FIXED_NOW)` | main 에도 있던 파일 |
+| `packages/narrate/src/__tests__/year.test.ts` | 7 상수(`+09:00`). 35·36·56·61 에서 `REFERENCE` | 이 task 가 새로 만든 시험 |
+| `apps/web/components/result-layout/__tests__/result-page-element.test.ts` | 52 `vi.setSystemTime(REFERENCE_TIME_2026_09_06)` | 35행 `createdAt` 은 기준 시각 인자 아님 |
+| `apps/web/server/fortune-calendar/person-source.test.ts` | 없음(14·62·71 의 `createdAt` 만) | 기준 시각 인자 아님 |
+| `apps/web/server/fortune-calendar/person-source.subaxes.test.ts` | 56 `computeAll({ date }, REFERENCE_TIME_2026_09_06)` | 20행 `createdAt` 은 기준 시각 인자 아님 |
+| `apps/web/server/reading-reference-time.test.ts` | 8 제목에 `2026-09-06` 글자. 값 단언은 `REFERENCE_TIME_2026_09_06` 과 `FIXED_READING_REFERENCE_TIME` 비교 | main 에 없던 시험 |
+
+브랜치에서 `2026-09-06` 글자가 파일에서 사라진 시험(상수 import 로 대체)은 아래 다섯이다. 이 파일들은 main 목록에만 있다.
+
+| 파일 | 기준 시각을 넘기는 줄 |
+|---|---|
+| `apps/web/lib/__tests__/thaiZodiacLine.test.ts` | 10 `NOW = REFERENCE_TIME_2026_09_06`. 18 `computeAll(…, NOW)` |
+| `apps/web/server/fortune-calendar/calendar-math.test.ts` | 16 `FIXED_NOW = REFERENCE_TIME_2026_09_06`. 28 `computeSaju(…, FIXED_NOW)` |
+| `apps/web/server/fortune-calendar/day-pillar-crosscheck.test.ts` | 6 `FIXED_NOW = REFERENCE_TIME_2026_09_06`. 39 `computeSaju(…, FIXED_NOW)` |
+| `apps/web/server/result-view/__tests__/result-reading.test.ts` | 8 `REFERENCE = REFERENCE_TIME_2026_09_06`. 25·36·49·64·70·71·78·79·85·90·91 에서 `REFERENCE` |
+| `apps/web/server/result-view/__tests__/result-reading-source.test.ts` | 요청 시각을 직접 넘긴다. 36 `new Date(moment)`. 87 `new Date(FIRST_OF_2027)`. 92 `new Date("2026-10-14T12:00:00+09:00")`. `RESULT_READING_REFERENCE_TIME` 단언은 상수와 함께 사라졌다 |
+
+인수 시험 쪽(`test/acceptance/e2-e3-54-23/**`·`integration_test/acceptance/e2-e3-54-23/**`) 의 `R0`·`2026-09-06` 줄과 `createdAt` 줄은 QA 소유라 고치지 않았다. 브랜치에서 `2026-09-06` 글자가 있는 인수 파일은 `task4-reference-time.test.ts`(62·97)·`support/headers.ts`(31)·`support/fixtures.ts`(42·43)·`__golden__/extract/inputs.ts`(19·20)·`__golden__/extract/extract-year-and-legacy.ts`(94)·`__golden__/legacy-results.json` 이다. 서명 때 같이 대조한다.
 
 ## N. Notes
 
