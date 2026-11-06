@@ -113,7 +113,7 @@ describe("TC-global-launch-020 EU·영국 결제 시작 거절", () => {
           if (result.status !== "rejected" || result.code !== "sale_unavailable") {
             mismatches.push(`${label} 결제 시작 → ${JSON.stringify(result.status === "ready" ? "ready" : result)}`);
           }
-          const offer = resolveSaleOffer(saleContextFor({ country, locale, globalLaunch: true }), product);
+          const offer = resolveSaleOffer(saleContextFor({ country, locale, salesOpen: true }), product);
           if (offer.kind !== "unavailable" || offer.reason !== "eu_uk") {
             mismatches.push(`${label} 판매 제안 → ${JSON.stringify(offer)}`);
           }
@@ -153,7 +153,7 @@ describe("TC-global-launch-033 엑심베이 채널 키가 없는 환경", () => 
       settle(() =>
         startCheckout(
           { product: "luck-deep", subjectId, locale },
-          saleContextFor({ country, locale, globalLaunch: true, overseasSales: true }),
+          saleContextFor({ country, locale, salesOpen: true, overseasSales: true }),
           { store, config: TEST_PORTONE_CONFIG_NO_EXIMBAY, newPaymentId: () => `pay-no-eximbay-${++paymentSeq}` },
         ),
       );
@@ -186,7 +186,7 @@ describe("TC-global-launch-033 엑심베이 채널 키가 없는 환경", () => 
     const outcome = await settle(() =>
       startCheckout(
         { product: "luck-deep", subjectId: "subject-us-en", locale: "en" },
-        saleContextFor({ country: "US", locale: "en", globalLaunch: true, overseasSales: false }),
+        saleContextFor({ country: "US", locale: "en", salesOpen: true, overseasSales: false }),
         { store, config: TEST_PORTONE_CONFIG_NO_EXIMBAY, newPaymentId: () => "pay-overseas-closed" },
       ),
     );
