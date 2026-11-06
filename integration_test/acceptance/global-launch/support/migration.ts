@@ -32,7 +32,7 @@ export const MIGRATIONS_DIR = resolve(dirname(fileURLToPath(import.meta.url)), "
 const GLOBAL_LAUNCH_MIGRATION = /^(\d+)_purchase_currency_channel\.sql$/;
 
 /** 이 에픽 이관 파일 이름이다. 없으면 null, 둘 이상이면 던진다. */
-export function globalLaunchMigrationFile(dir: string = MIGRATIONS_DIR): string | null {
+export function purchaseChannelMigrationFile(dir: string = MIGRATIONS_DIR): string | null {
   const found = readdirSync(dir).filter((file) => GLOBAL_LAUNCH_MIGRATION.test(file));
   if (found.length > 1) throw new Error(`이 에픽 이관 파일이 둘 이상이다: ${found.join(", ")}`);
   return found[0] ?? null;
@@ -40,7 +40,7 @@ export function globalLaunchMigrationFile(dir: string = MIGRATIONS_DIR): string 
 
 /** 이 에픽 이관 바로 앞 번호다. 이관 파일이 없으면 지금 있는 가장 큰 번호다. */
 export function lastMigrationBeforeGlobalLaunch(dir: string = MIGRATIONS_DIR): number {
-  const file = globalLaunchMigrationFile(dir);
+  const file = purchaseChannelMigrationFile(dir);
   const own = file === null ? Number.POSITIVE_INFINITY : Number(GLOBAL_LAUNCH_MIGRATION.exec(file)?.[1]);
   const numbers = readdirSync(dir)
     .map((name) => /^(\d+)_.*\.sql$/.exec(name)?.[1])
@@ -69,7 +69,7 @@ export function splitSqlStatements(sql: string): string[] {
 
 /** 이 에픽 이관을 문장마다 `prepare(...).run()` 으로 적용한다. 파일이 없으면 아무것도 하지 않는다. */
 export async function applyGlobalLaunchMigration(db: D1, dir: string = MIGRATIONS_DIR): Promise<{ file: string | null }> {
-  const file = globalLaunchMigrationFile(dir);
+  const file = purchaseChannelMigrationFile(dir);
   if (file === null) return { file: null };
   for (const statement of splitSqlStatements(readFileSync(join(dir, file), "utf8"))) {
     await db.prepare(statement).run();

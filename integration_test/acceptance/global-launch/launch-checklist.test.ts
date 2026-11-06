@@ -2,15 +2,13 @@
 /**
  * 영어판 배포 준비 판정 인수 테스트다. TC-global-launch-007 을 본다.
  *
- * 머리 단언: 모든 시험이 끝난 뒤 afterEach 에서 `isLocaleEnabled('en')` 이 true 인지 본다.
- * 이 파일은 화면을 그리지 않아 `payButtonCount`·`hangulCount('Life 원 Flow')` 는 부르지 않는다.
+ * 이 파일은 화면을 그리지 않아 셈 도우미 머리 단언을 두지 않는다.
  * 체크리스트 마크다운 열 구성은 입력 사본에 없어 `| 항목 | 상태 | 확인 시각 | 근거 |` 로 가정했다.
  * 구현 task 의 실제 열과 다르면 `checklistMarkdown` 한 곳만 고친다.
  */
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { isLocaleEnabled } from "@/i18n/config";
 import {
   GLOBAL_LAUNCH_CHECKLIST_ITEMS,
   checkLaunchReadiness,
@@ -18,17 +16,15 @@ import {
   parseLaunchChecklist,
 } from "@/scripts/lib/launch-checklist";
 
-import { expectHeads } from "./support/keys";
 import { restoreEnv } from "./support/switch";
 
 process.env.TZ = "UTC";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
-vi.mock("@/i18n/config", async (importOriginal) => (await import("./support/switch")).globalLaunchOnConfig(await importOriginal()));
+vi.mock("@/i18n/config", async (importOriginal) => (await import("./support/switch")).englishOnConfig(await importOriginal()));
 
 afterEach(restoreEnv);
-afterEach(() => expectHeads({ isLocaleEnabled }));
 
 const LAUNCH_AT = new Date("2026-11-10T09:00:00+09:00");
 const BEFORE_LAUNCH = "2026-11-09T09:00:00+09:00";

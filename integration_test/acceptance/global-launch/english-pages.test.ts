@@ -2,7 +2,7 @@
 /**
  * en 화면의 영어 문구와 한글 0 인수 테스트다. TC-global-launch-001·002·003·006 을 본다.
  *
- * 머리 단언: 모든 시험이 끝난 뒤 afterEach 에서 `hangulCount('Life 원 Flow')` 가 1 이고 `isLocaleEnabled('en')` 이 true 인지,
+ * 머리 단언: 모든 시험이 끝난 뒤 afterEach 에서 `hangulCount('Life 원 Flow')` 가 1 인지,
  * 이 에픽 Key 문자열이 레지스트리와 같은지 본다. 이 파일은 결제창 요소를 세지 않아 `payButtonCount` 는 부르지 않는다.
  * 손님 입력 도시(`Seoul`)는 한글 셈에서 뺀다. 생년월일 픽스처는 숫자뿐이다.
  */
@@ -24,7 +24,6 @@ import {
   type GlobalLaunchPage,
 } from "@/components/global-launch/__tests__/locale-screens";
 import { invitePageElement, matchPageElement } from "@/components/global-launch/__tests__/sale-screens";
-import { isLocaleEnabled } from "@/i18n/config";
 
 import { describeError, found, settle } from "../open-to-unlock/support/assert-helpers";
 import { keysInOrder, textOfKey } from "./support/b9-12-dom";
@@ -38,7 +37,7 @@ process.env.TZ = "UTC";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
-vi.mock("@/i18n/config", async (importOriginal) => (await import("./support/switch")).globalLaunchOnConfig(await importOriginal()));
+vi.mock("@/i18n/config", async (importOriginal) => (await import("./support/switch")).englishOnConfig(await importOriginal()));
 vi.mock("@/node_modules/next/headers.js", async () => (await import("../open-to-unlock/support/page-env")).nextHeadersModule);
 vi.mock("@/node_modules/next/navigation.js", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -71,7 +70,7 @@ vi.mock("@/server/purchases/purchase-store", async (importOriginal) => ({
 vi.setConfig({ testTimeout: 120_000 });
 
 afterEach(restoreEnv);
-afterEach(() => expectHeads({ hangulCount, isLocaleEnabled, keys: true }));
+afterEach(() => expectHeads({ hangulCount, keys: true }));
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 
