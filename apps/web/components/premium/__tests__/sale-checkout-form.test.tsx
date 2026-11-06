@@ -51,7 +51,7 @@ afterEach(() => {
 });
 
 function mountWith(action: () => Promise<FormState>) {
-  const sale = resolveSaleOffer(saleContextFor({ country: "KR", locale: "ko", globalLaunch: true }), "luck-deep");
+  const sale = resolveSaleOffer(saleContextFor({ country: "KR", locale: "ko", salesOpen: true }), "luck-deep");
   const view = render(
     withI18nProvider(
       "ko",

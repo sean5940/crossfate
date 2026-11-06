@@ -10,9 +10,9 @@ export interface SaleContext {
   access: AccessKind;
   country: string | null;
   locale: AppLocale;
-  globalLaunch: boolean;
+  salesOpen: boolean;
   /**
-   * 해외 결제 스위치(`OVERSEAS_SALES=on`). 영어판 스위치(`globalLaunch`)가 켜졌을 때만 뜻이 있다.
+   * 해외 결제 스위치(`OVERSEAS_SALES=on`). 판매 스위치(`salesOpen`)가 켜졌을 때만 뜻이 있다.
    * 꺼져 있거나 없으면 한국 밖 접속은 판매 불가(`overseas_closed`)다.
    */
   overseasSales?: boolean;
@@ -22,7 +22,7 @@ export interface SaleContext {
  * 판매 불가 이유. `overseas_closed` 는 해외 결제 스위치가 꺼져 한국 밖 접속에 팔지 않는다는 뜻이다.
  * 화면은 이유와 상관없이 같은 결제 불가 안내를 보인다.
  */
-export type SaleUnavailableReason = "eu_uk" | "blocked" | "overseas_closed";
+export type SaleUnavailableReason = "eu_uk" | "blocked" | "overseas_closed" | "locale_closed";
 
 export type SaleOffer =
   | { kind: "sell"; product: PremiumProduct; channel: PayChannel; currency: Currency; amount: number }
@@ -67,14 +67,14 @@ export function domesticPriceKrw(product: PremiumProduct): number {
 export function saleContextFor(input: {
   country: string | null | undefined;
   locale: AppLocale;
-  globalLaunch: boolean;
+  salesOpen: boolean;
   overseasSales?: boolean;
 }): SaleContext {
   return {
     access: classifyAccess(input.country),
     country: normalizeCountry(input.country),
     locale: input.locale,
-    globalLaunch: input.globalLaunch,
+    salesOpen: input.salesOpen,
     overseasSales: input.overseasSales === true,
   };
 }
@@ -92,7 +92,7 @@ export function resolveSaleOffer(ctx: SaleContext, product: PremiumProduct): Sal
     currency: "KRW",
     amount: domesticPriceKrw(product),
   };
-  if (!ctx.globalLaunch) return domestic;
+  if (!ctx.salesOpen) return domestic;
 
   switch (ctx.access) {
     case "eu_uk":
@@ -112,6 +112,20 @@ export function resolveSaleOffer(ctx: SaleContext, product: PremiumProduct): Sal
     return ctx.locale === "ko" ? domestic : { kind: "unavailable", product, reason: "overseas_closed" };
   }
   return { kind: "sell", product, channel: "domestic", currency: "KRW", amount: OVERSEAS_PRICE_KRW };
+}
+
+/** 이 판매 맥락에서 상품을 파는가. 몸체는 타입 기본값 스텁이고 TASK-14 가 채운다. */
+export function isPaidSaleOpenFor(ctx: SaleContext, product: PremiumProduct): boolean {
+  void ctx;
+  void product;
+  return false;
+}
+
+/** 이 언어 화면에서 결제 진입을 여는가. 몸체는 타입 기본값 스텁이고 TASK-14 가 채운다. */
+export function paidEntryOpenForLocale(locale: AppLocale, salesOpen: boolean): boolean {
+  void locale;
+  void salesOpen;
+  return false;
 }
 
 /** 국내 가격표 가격과 다른 값으로 파는가. 해외 원화 가격이나 USD 로 팔 때 참이다. */

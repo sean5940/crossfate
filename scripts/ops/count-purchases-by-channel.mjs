@@ -87,7 +87,8 @@ export async function main(argv, env, factories = {}) {
   }
   const purchases = rows.map((row) => {
     const amount = row.amount ?? 0;
-    return { id: row.id, currency: row.currency, amount, amountMajor: formatMajorAmount(row.currency, amount) };
+    // paidAt 은 apps/web/server/purchases/count-by-channel.ts 와 같은 꼴을 지키는 빈 값이다. 저장된 paid_at 을 읽는 일은 뒤 task 가 한다.
+    return { id: row.id, currency: row.currency, amount, amountMajor: formatMajorAmount(row.currency, amount), paidAt: "" };
   });
   const refunded = rows.filter((row) => row.refunded_at !== null && row.refunded_at !== undefined).length;
   return {

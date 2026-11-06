@@ -79,7 +79,7 @@ async function renderEn(
   vi.stubEnv("GLOBAL_LAUNCH", input.globalLaunch ? "on" : "");
   const what = `영어 ${page.label} ${input.country} 스위치 ${input.globalLaunch ? "켬" : "끔"}`;
   return support.renderOk(what, () =>
-    page.render({ locale: "en", country: input.country, id: input.id ?? page.id, globalLaunch: input.globalLaunch }),
+    page.render({ locale: "en", country: input.country, id: input.id ?? page.id, salesOpen: input.globalLaunch }),
   );
 }
 

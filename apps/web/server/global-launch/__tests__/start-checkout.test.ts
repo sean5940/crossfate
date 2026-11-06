@@ -20,8 +20,8 @@ vi.mock("@/server/payment/portone-config", async (importOriginal) => ({
 vi.mock("@/server/purchases/purchase-store", () => ({ getPurchaseStore: spies.getPurchaseStore }));
 
 const INPUT = { product: "luck-deep", subjectId: "res-1", locale: "en" } as const;
-const US = saleContextFor({ country: "US", locale: "en", globalLaunch: true, overseasSales: true });
-const GB = saleContextFor({ country: "GB", locale: "en", globalLaunch: true });
+const US = saleContextFor({ country: "US", locale: "en", salesOpen: true, overseasSales: true });
+const GB = saleContextFor({ country: "GB", locale: "en", salesOpen: true });
 
 let seq = 0;
 function depsWith(
@@ -51,7 +51,7 @@ describe("startCheckout", () => {
     const store = createMemoryPurchaseStore([]);
     const createPending = vi.spyOn(store, "createPending");
 
-    const closed = saleContextFor({ country: "US", locale: "en", globalLaunch: true, overseasSales: false });
+    const closed = saleContextFor({ country: "US", locale: "en", salesOpen: true, overseasSales: false });
     const result = await startCheckout(INPUT, closed, depsWith(store));
 
     expect(result).toEqual({ status: "rejected", code: "sale_unavailable" });
@@ -110,16 +110,16 @@ describe("startCheckout", () => {
     expect(store.all()).toHaveLength(1);
   });
 
-  it("paymentId 를 뺀 국내 checkout 이 globalLaunch:false 결과와 같다", async () => {
+  it("paymentId 를 뺀 국내 checkout 이 salesOpen:false 결과와 같다", async () => {
     const input = { product: "match-deep", subjectId: "m-1", locale: "ko" } as const;
     const kr = await startCheckout(
       input,
-      saleContextFor({ country: "KR", locale: "ko", globalLaunch: true }),
+      saleContextFor({ country: "KR", locale: "ko", salesOpen: true }),
       depsWith(createMemoryPurchaseStore([])),
     );
     const off = await startCheckout(
       input,
-      saleContextFor({ country: "US", locale: "ko", globalLaunch: false }),
+      saleContextFor({ country: "US", locale: "ko", salesOpen: false }),
       depsWith(createMemoryPurchaseStore([])),
     );
 

@@ -117,7 +117,7 @@ async function mountResult(input: {
     locale: input.locale,
     country: input.country,
     id: "gendered-buyer-fields",
-    globalLaunch: true,
+    salesOpen: true,
     overseasSales: input.overseasSales ?? true,
   });
   const view = render(element);
@@ -181,7 +181,7 @@ describe("해외 결제 스위치를 끈 US 접속 영어 결과", () => {
       locale: "en",
       country: "US",
       id: "gendered-buyer-fields",
-      globalLaunch: true,
+      salesOpen: true,
       overseasSales: false,
     });
     const view = render(element);

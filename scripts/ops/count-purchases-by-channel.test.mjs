@@ -53,8 +53,8 @@ describe("채널별 결제 확인 건수 스크립트", () => {
       count: 2,
       refunded: 1,
       purchases: [
-        { id: "e1", currency: "USD", amount: 199, amountMajor: "1.99" },
-        { id: "e2", currency: "USD", amount: 199, amountMajor: "1.99" },
+        { id: "e1", currency: "USD", amount: 199, amountMajor: "1.99", paidAt: "" },
+        { id: "e2", currency: "USD", amount: 199, amountMajor: "1.99", paidAt: "" },
       ],
     });
   });

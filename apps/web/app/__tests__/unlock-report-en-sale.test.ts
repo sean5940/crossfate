@@ -110,7 +110,7 @@ async function start(input: {
   state.ctx = saleContextFor({
     country: input.country,
     locale: appLocale,
-    globalLaunch: input.globalLaunch,
+    salesOpen: input.globalLaunch,
     overseasSales: input.overseasSales ?? true,
   });
   return unlockReport({}, formOf(input.locale, input.product, input.shown));

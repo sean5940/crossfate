@@ -19,7 +19,7 @@ export async function getSaleContext(locale: AppLocale): Promise<SaleContext> {
   return saleContextFor({
     country: await getAccessCountry(),
     locale,
-    globalLaunch: isGlobalLaunchEnabled(),
+    salesOpen: isGlobalLaunchEnabled(),
     overseasSales: isOverseasSalesEnabled(),
   });
 }
