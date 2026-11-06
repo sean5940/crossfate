@@ -218,14 +218,13 @@ describe("열어보기 요청의 locale 읽기", () => {
   });
 
   it.each([
-    { situation: "en 이 켜져 있으면 en 문자열은", launch: "on", value: "en", expected: "en" },
-    { situation: "en 이 꺼져 있으면 en 문자열도", launch: "off", value: "en", expected: "ko" },
-    { situation: "지원하지 않는 문자열은", launch: "on", value: "xx", expected: "ko" },
-    { situation: "숫자는", launch: "on", value: 7, expected: "ko" },
-    { situation: "값이 없으면", launch: "on", value: undefined, expected: "ko" },
-  ])("$situation $expected 로 읽는다", ({ launch, value, expected }) => {
-    vi.stubEnv("GLOBAL_LAUNCH", launch);
-    vi.stubEnv("ENABLED_LOCALES", "ko");
+    { situation: "켜진 언어에 en 이 있으면 en 문자열은", enabled: "ko,en", value: "en", expected: "en" },
+    { situation: "켜진 언어에 en 이 없으면 en 문자열도", enabled: "ko", value: "en", expected: "ko" },
+    { situation: "지원하지 않는 문자열은", enabled: "ko,en", value: "xx", expected: "ko" },
+    { situation: "숫자는", enabled: "ko,en", value: 7, expected: "ko" },
+    { situation: "값이 없으면", enabled: "ko,en", value: undefined, expected: "ko" },
+  ])("$situation $expected 로 읽는다", ({ enabled, value, expected }) => {
+    vi.stubEnv("ENABLED_LOCALES", enabled);
 
     expect(openLocaleOf(value)).toBe(expected);
   });

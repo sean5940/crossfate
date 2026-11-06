@@ -17,6 +17,7 @@ function form(fields: Record<string, string>): FormData {
 }
 
 beforeEach(() => {
+  vi.stubEnv("ENABLED_LOCALES", "ko,en");
   vi.stubEnv("GLOBAL_LAUNCH", "on");
   saveReading.mockImplementation(async () => ({ id: "r1" }));
 });
@@ -48,10 +49,10 @@ describe("시작 표시가 담긴 생년월일 제출", () => {
     }
   });
 
-  it("시작 표시가 없는 한국어 제출은 스위치가 켜져 있으면 /ko 접두어 주소를 그대로 쓴다", async () => {
+  it("시작 표시가 없는 한국어 제출은 스위치가 켜져 있어도 접두어 없는 주소를 쓴다", async () => {
     const result = await submitReading(form({ locale: "ko", date: "1990-05-17", time: "08:30" }));
 
-    expect(result).toEqual({ ok: true, id: "r1", path: "/ko/result/r1" });
+    expect(result).toEqual({ ok: true, id: "r1", path: "/result/r1" });
   });
 
   it("날짜가 틀리면 시작 표시가 있어도 저장하지 않고 오류를 돌려준다", async () => {

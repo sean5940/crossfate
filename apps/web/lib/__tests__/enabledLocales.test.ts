@@ -5,11 +5,15 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   EnabledLocalesError,
+  GlobalLaunchConfigError,
   SUPPORTED_LOCALES,
+  assertGlobalLaunchConfig,
   defaultLocaleRewrites,
   enabledLocales,
   enabledLocalesBuildEnv,
   isEnabledLocale,
+  isGlobalLaunchEnabled,
+  isGlobalSalesOpen,
   isLocaleEnabled,
   localePath,
   parseEnabledLocales,
@@ -54,37 +58,75 @@ describe("켜진 언어 읽기", () => {
   });
 });
 
-describe("해외 판매 스위치와 켜진 언어", () => {
-  it("스위치가 켜지고 ENABLED_LOCALES 가 비면 ko 와 en 이 켜진다", () => {
-    expect(enabledLocales({ GLOBAL_LAUNCH: "on" })).toEqual(["ko", "en"]);
+describe("영어판 스위치·판매 스위치와 켜진 언어", () => {
+  it("GLOBAL_LAUNCH 를 켜도 ENABLED_LOCALES 에 없는 en 은 켜진 언어에 들지 않는다", () => {
+    expect(enabledLocales({ GLOBAL_LAUNCH: "on" })).toEqual(["ko"]);
+    expect(enabledLocales({ GLOBAL_LAUNCH: "on", ENABLED_LOCALES: "ko,ja" })).toEqual(["ko", "ja"]);
   });
 
-  it("스위치가 없거나 on 이 아니면 en 을 더하지 않는다", () => {
-    expect(enabledLocales({})).toEqual(["ko"]);
-    expect(enabledLocales({ GLOBAL_LAUNCH: "off" })).toEqual(["ko"]);
+  it("ENABLED_LOCALES 에 en 이 있으면 GLOBAL_LAUNCH 없이도 en 이 켜진 언어다", () => {
+    expect(enabledLocales({ ENABLED_LOCALES: "ko,en" })).toEqual(["ko", "en"]);
+    expect(enabledLocales({ ENABLED_LOCALES: "ko,en", GLOBAL_LAUNCH: "off" })).toEqual(["ko", "en"]);
   });
 
-  it("스위치가 켜지면 ENABLED_LOCALES 의 ja 를 지우지 않고 지원 언어 순서로 en 을 더한다", () => {
-    expect(enabledLocales({ GLOBAL_LAUNCH: "on", ENABLED_LOCALES: "ko,ja" })).toEqual(["ko", "en", "ja"]);
+  it("영어판 스위치는 GLOBAL_LAUNCH 가 on 이고 켜진 언어에 en 이 있을 때만 참이다", () => {
+    expect(isGlobalLaunchEnabled({ ENABLED_LOCALES: "ko,en", GLOBAL_LAUNCH: "on" })).toBe(true);
+    expect(isGlobalLaunchEnabled({ ENABLED_LOCALES: "ko,en" })).toBe(false);
+    expect(isGlobalLaunchEnabled({ GLOBAL_LAUNCH: "on" })).toBe(false);
+    expect(isGlobalLaunchEnabled({ ENABLED_LOCALES: "ko,en", GLOBAL_LAUNCH: "off" })).toBe(false);
   });
 
-  it("env 를 안 넘기면 process.env 의 GLOBAL_LAUNCH 를 호출할 때마다 읽고 isLocaleEnabled 가 따른다", () => {
-    vi.stubEnv("GLOBAL_LAUNCH", "on");
-    expect(enabledLocales()).toEqual(["ko", "en"]);
+  it("판매 스위치는 영어판 스위치가 참이고 GLOBAL_SALES 가 on 일 때만 참이다", () => {
+    const launched = { ENABLED_LOCALES: "ko,en", GLOBAL_LAUNCH: "on" };
+    expect(isGlobalSalesOpen({ ...launched, GLOBAL_SALES: "on" })).toBe(true);
+    expect(isGlobalSalesOpen(launched)).toBe(false);
+    expect(isGlobalSalesOpen({ ENABLED_LOCALES: "ko,en", GLOBAL_SALES: "on" })).toBe(false);
+    expect(isGlobalSalesOpen({ GLOBAL_LAUNCH: "on", GLOBAL_SALES: "on" })).toBe(false);
+  });
+
+  it("틀린 조합은 assertGlobalLaunchConfig 가 GlobalLaunchConfigError 로 던지고 맞는 조합 셋은 던지지 않는다", () => {
+    expect(() => assertGlobalLaunchConfig({ GLOBAL_LAUNCH: "on" })).toThrow(GlobalLaunchConfigError);
+    expect(() => assertGlobalLaunchConfig({ GLOBAL_LAUNCH: "on" })).toThrow(/GLOBAL_LAUNCH/);
+    expect(() => assertGlobalLaunchConfig({ ENABLED_LOCALES: "ko,en", GLOBAL_SALES: "on" })).toThrow(GlobalLaunchConfigError);
+    expect(() => assertGlobalLaunchConfig({ ENABLED_LOCALES: "ko,en", GLOBAL_SALES: "on" })).toThrow(/GLOBAL_SALES/);
+
+    expect(() => assertGlobalLaunchConfig({})).not.toThrow();
+    expect(() => assertGlobalLaunchConfig({ ENABLED_LOCALES: "ko,en", GLOBAL_LAUNCH: "on" })).not.toThrow();
+    expect(() =>
+      assertGlobalLaunchConfig({ ENABLED_LOCALES: "ko,en", GLOBAL_LAUNCH: "on", GLOBAL_SALES: "on" }),
+    ).not.toThrow();
+  });
+
+  it("isLocaleEnabled 는 env 를 넘기면 그 객체를 안 넘기면 process.env 를 호출할 때마다 읽는다", () => {
+    vi.stubEnv("ENABLED_LOCALES", "ko,en");
     expect(isLocaleEnabled("en")).toBe(true);
-    vi.stubEnv("GLOBAL_LAUNCH", "");
-    expect(enabledLocales()).toEqual(["ko"]);
+    expect(isLocaleEnabled("en", { ENABLED_LOCALES: "ko" })).toBe(false);
+    vi.stubEnv("ENABLED_LOCALES", "ko");
     expect(isLocaleEnabled("en")).toBe(false);
+    expect(isLocaleEnabled("en", { ENABLED_LOCALES: "ko,en" })).toBe(true);
+    expect(isLocaleEnabled("ko")).toBe(true);
+    vi.stubEnv("ENABLED_LOCALES", "ko,ja");
+    expect(isLocaleEnabled("ja")).toBe(false);
   });
 
-  it("빌드 환경값은 스위치가 켜졌을 때만 GLOBAL_LAUNCH 를 싣는다", () => {
+  it("빌드 환경값은 켜진 GLOBAL_LAUNCH 와 GLOBAL_SALES 를 싣고 꺼진 것은 싣지 않는다", () => {
+    vi.stubEnv("ENABLED_LOCALES", "ko,en");
     vi.stubEnv("GLOBAL_LAUNCH", "on");
-    expect(enabledLocalesBuildEnv()).toEqual({ ENABLED_LOCALES: "ko,en", GLOBAL_LAUNCH: "on" });
+    vi.stubEnv("GLOBAL_SALES", "on");
+    expect(enabledLocalesBuildEnv()).toEqual({ ENABLED_LOCALES: "ko,en", GLOBAL_LAUNCH: "on", GLOBAL_SALES: "on" });
+    vi.stubEnv("GLOBAL_LAUNCH", "");
+    vi.stubEnv("GLOBAL_SALES", "off");
+    expect(enabledLocalesBuildEnv()).toEqual({ ENABLED_LOCALES: "ko,en" });
   });
 
   it("config.ts 가 process.env.GLOBAL_LAUNCH 를 글자 그대로 읽는다", () => {
     const source = readFileSync(join(__dirname, "../../i18n/config.ts"), "utf8");
     expect(source).toContain("process.env.GLOBAL_LAUNCH");
+  });
+
+  it("config.ts 가 process.env.GLOBAL_SALES 를 글자 그대로 읽는다", () => {
+    const source = readFileSync(join(__dirname, "../../i18n/config.ts"), "utf8");
+    expect(source).toContain("process.env.GLOBAL_SALES");
   });
 });
 
