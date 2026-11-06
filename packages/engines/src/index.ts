@@ -9,6 +9,7 @@ export * from "./types";
 export * from "./julian";
 export * from "./solarTerms";
 export * from "./lunar";
+export * from "./kst";
 
 export { computeSaju, type SajuRaw, type StageReading, type LifeStage } from "./saju/index";
 export { computeThai, type ThaiRaw, type TaksaPlacement } from "./thai/index";

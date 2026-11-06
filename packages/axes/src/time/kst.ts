@@ -1,7 +1,3 @@
-/** 한국 표준시와 UTC 의 차이(9시간)를 밀리초로 적은 값. */
-export const KST_OFFSET_MS = 32_400_000;
-
-/** 구현 전 스텁이다. 한국 시각 기준의 해를 구하는 일은 시기 축 구현 task 가 채운다. */
-export function kstYear(_at: Date): number {
-  return 0;
-}
+// 구현은 엔진 한 곳(`packages/engines/src/kst.ts`)에 있다. 엔진이 연도를 직접 세야 하는데
+// 의존 방향이 engines → axes 라 엔진이 이 파일을 import 할 수 없어서 여기서는 다시 내보낸다.
+export { KST_OFFSET_MS, kstYear } from "@crossfate/engines";
