@@ -69,4 +69,69 @@ describe("채널별 결제 확인 건수", () => {
 
     expect(result.purchases.map((purchase) => purchase.id)).toEqual(["earlier", "later"]);
   });
+
+  it("결제 시각을 저장된 문자열 그대로 낸다", async () => {
+    const db = await dbWith([{ id: "a", paidAt: "2026-11-02T10:00:00+09:00" }]);
+
+    const result = await countConfirmedByChannel(db, "eximbay");
+
+    expect(result.purchases.map((purchase) => purchase.paidAt)).toEqual(["2026-11-02T10:00:00+09:00"]);
+  });
+});
+
+describe("KST 날짜 구간 안의 결제 확인 건수", () => {
+  // 첫날 2026-11-20 의 00:00 KST 는 2026-11-19T15:00:00Z 이다. 이틀 구간은 2026-11-21T15:00:00Z 직전에 끝난다.
+  const twoDays = { firstDay: "2026-11-20", days: 2 };
+
+  it("첫날 00:00 KST 에 결제한 구매는 세고 그 1초 전 구매는 세지 않는다", async () => {
+    const db = await dbWith([
+      { id: "before", paidAt: "2026-11-19T14:59:59.000Z" },
+      { id: "first", paidAt: "2026-11-19T15:00:00.000Z" },
+    ]);
+
+    const result = await countConfirmedByChannel(db, "eximbay", twoDays);
+
+    expect(result.purchases.map((purchase) => purchase.id)).toEqual(["first"]);
+  });
+
+  it("구간이 끝나는 자정 구매는 세지 않고 그 1초 전 구매는 센다", async () => {
+    const db = await dbWith([
+      { id: "last", paidAt: "2026-11-21T14:59:59.000Z" },
+      { id: "end", paidAt: "2026-11-21T15:00:00.000Z" },
+    ]);
+
+    const result = await countConfirmedByChannel(db, "eximbay", twoDays);
+
+    expect(result.purchases.map((purchase) => purchase.id)).toEqual(["last"]);
+  });
+
+  it("+09:00 꼴로 저장된 결제 시각도 같은 순간의 Z 꼴과 똑같이 구간을 가른다", async () => {
+    const db = await dbWith([
+      { id: "before", paidAt: "2026-11-19T23:59:59+09:00" },
+      { id: "first", paidAt: "2026-11-20T00:00:00+09:00" },
+      { id: "end", paidAt: "2026-11-22T00:00:00+09:00" },
+    ]);
+
+    const result = await countConfirmedByChannel(db, "eximbay", twoDays);
+
+    expect(result.purchases.map((purchase) => purchase.id)).toEqual(["first"]);
+  });
+
+  it("구간 밖 구매는 건수와 환불 건수에서 함께 빠진다", async () => {
+    const db = await dbWith([
+      { id: "out", paidAt: "2026-11-19T14:00:00.000Z", refundedAt: "2026-11-20T01:00:00.000Z" },
+      { id: "in", paidAt: "2026-11-20T01:00:00.000Z" },
+      { id: "in-refunded", paidAt: "2026-11-20T02:00:00.000Z", refundedAt: "2026-11-20T03:00:00.000Z" },
+    ]);
+
+    const result = await countConfirmedByChannel(db, "eximbay", twoDays);
+
+    expect([result.count, result.refunded]).toEqual([2, 1]);
+  });
+
+  it("구간이 있는데 결제 시각에 오프셋이 없으면 조용히 빼지 않고 던진다", async () => {
+    const db = await dbWith([{ id: "naive", paidAt: "2026-11-20T01:00:00" }]);
+
+    await expect(countConfirmedByChannel(db, "eximbay", twoDays)).rejects.toThrow("2026-11-20T01:00:00");
+  });
 });

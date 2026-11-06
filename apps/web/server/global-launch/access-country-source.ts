@@ -6,7 +6,7 @@ import "server-only";
  */
 import { headers } from "next/headers";
 
-import { isGlobalLaunchEnabled, type AppLocale } from "@/i18n/config";
+import { isGlobalSalesOpen, type AppLocale } from "@/i18n/config";
 import { readAccessCountry } from "@/lib/geo/access-country";
 
 import { isOverseasSalesEnabled, saleContextFor, type SaleContext } from "./sale-offer";
@@ -19,7 +19,8 @@ export async function getSaleContext(locale: AppLocale): Promise<SaleContext> {
   return saleContextFor({
     country: await getAccessCountry(),
     locale,
-    salesOpen: isGlobalLaunchEnabled(),
+    // 판매 스위치(GLOBAL_SALES)다. 영어판 스위치(GLOBAL_LAUNCH)와 따로 켠다(ADR-0014 6절).
+    salesOpen: isGlobalSalesOpen(),
     overseasSales: isOverseasSalesEnabled(),
   });
 }

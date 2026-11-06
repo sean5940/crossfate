@@ -36,10 +36,11 @@ describe("언어 주소", () => {
     expect(ENABLED_LOCALES).toContain(DEFAULT_LOCALE);
   });
 
-  it("해외 판매 스위치가 켜지면 한국어 주소에도 /ko 접두어가 붙는다", () => {
+  it("해외 판매 스위치를 켜도 한국어 주소에는 접두어를 붙이지 않는다", () => {
+    vi.stubEnv("ENABLED_LOCALES", "ko,en");
     vi.stubEnv("GLOBAL_LAUNCH", "on");
-    expect(localePath("ko", "/result/abc")).toBe("/ko/result/abc");
-    expect(localePath("ko", "/")).toBe("/ko");
+    expect(localePath("ko", "/result/abc")).toBe("/result/abc");
+    expect(localePath("ko", "/")).toBe("/");
     expect(localePath("en", "/birth")).toBe("/en/birth");
   });
 
@@ -55,14 +56,16 @@ describe("언어 주소", () => {
     ]);
   });
 
-  it("스위치가 켜지면 rewrite 가 /en 주소를 한국어로 돌리지 않는다", () => {
+  it("GLOBAL_LAUNCH 만 켜면 /en 주소는 한국어 경로로 돌려지고 ENABLED_LOCALES 에 en 이 있으면 돌려지지 않는다", () => {
     vi.stubEnv("GLOBAL_LAUNCH", "on");
     vi.stubEnv("ENABLED_LOCALES", "");
-    expect(rewritten("/en/birth")).toBe(false);
+    expect(rewritten("/en/birth")).toBe(true);
     expect(rewritten("/birth")).toBe(true);
-    // 켬에서 한국어 링크가 붙이는 /ko 접두어를 다시 /ko/ko 로 돌리면 404 가 난다.
     expect(rewritten("/ko/birth")).toBe(false);
     expect(rewritten("/ko/system/saju")).toBe(false);
+
+    vi.stubEnv("ENABLED_LOCALES", "ko,en");
+    expect(rewritten("/en/birth")).toBe(false);
   });
 
   // OpenNext 는 목적지 매개변수를 한 칸짜리로만 받는다. 두 칸 이상인 주소도

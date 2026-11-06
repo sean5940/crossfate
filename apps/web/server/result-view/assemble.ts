@@ -15,7 +15,7 @@ export type FoldedSectionModel =
 
 export interface ResultBodyModel {
   fortuneSummary: { title: string; lines: readonly string[]; birthTimeNotice: string | null };
-  /** 유료 안내 자리를 렌더 트리에 둘지. 페이지가 `!shouldOmitPaidOffer(locale, purchased)` 로 정한다(ADR-0021). */
+  /** 유료 안내 자리를 렌더 트리에 둘지. 페이지가 판매 제안(`locale_closed` 면 자리 없음)과 구매 여부로 정한다(ADR-0012 2절·ADR-0021). */
   paidSlotShown: boolean;
   typeBlock: ResultReading["typeBlock"];
   reactions: { items: readonly ReactionItem[]; saved: Readonly<Record<string, ReactionValue>> } | null;

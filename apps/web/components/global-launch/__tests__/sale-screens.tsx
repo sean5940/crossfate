@@ -53,10 +53,11 @@ vi.mock("@/server/global-launch/access-country-source", () => ({
   getAccessCountry: async () => currentSale.ctx?.country ?? null,
 }));
 
-// 스위치는 localePageElement 처럼 직접 켠다. 꺼 두면 en 이 꺼진 언어라 페이지가 404 를 던진다. 각 시험 파일의 afterEach 가 되돌린다.
+// 켜진 언어는 localePageElement 처럼 직접 켠다. ENABLED_LOCALES 에 en 이 없으면 en 이 꺼진 언어라 페이지가 404 를 던진다. 각 시험 파일의 afterEach 가 되돌린다.
 // store 는 페이지가 읽지 않는다(구매 기록은 페이지 환경 대체가 정한다).
 function applySaleInput(input: SaleScreenInput): void {
   void input.store;
+  vi.stubEnv("ENABLED_LOCALES", "ko,en");
   if (input.salesOpen !== false) vi.stubEnv("GLOBAL_LAUNCH", "on");
   currentSale.ctx = saleContextFor({
     country: input.country,

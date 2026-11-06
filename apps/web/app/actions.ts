@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 
 import { DEFAULT_LOCALE, findProduct } from "@crossfate/narrate";
 
-import { isEnabledLocale, isGlobalLaunchEnabled, isLocaleEnabled, localePath } from "@/i18n/config";
+import { isEnabledLocale, isLocaleEnabled, localePath, type AppLocale } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import { addGenderReading, readPickRequest } from "@/lib/genderPick";
 import { grantOwnership, isOwner, revokeOwnership } from "@/lib/ownership";
@@ -17,6 +17,7 @@ import { isUnlocked, paymentAdapter, type PaymentCheckout } from "@/lib/purchase
 import { deleteReading, getMatch, getReading, saveReading } from "@/lib/store";
 import { unlockCore } from "@/lib/unlock";
 import { isPeriodProduct, periodConfirmRedirect } from "@/server/fortune-calendar/products";
+import type { SaleContext } from "@/server/global-launch/sale-offer";
 import { decideUnlockCheckout, type UnlockCheckoutRejectCode } from "@/server/global-launch/unlock-checkout";
 import type { PortOneCheckoutParams } from "@/server/payment/checkout-params";
 import { onResultDeleted } from "@/server/groups/on-result-deleted";
@@ -119,15 +120,29 @@ function readShownAmount(formData: FormData): number | undefined {
   return Number(value);
 }
 
+/**
+ * 접속 나라와 판매 스위치로 판매 맥락을 만든다.
+ * 접속 나라 읽기 모듈은 server-only 라 결제 폼 시험이 이 파일을 불러도 깨지지 않게 부를 때 불러온다.
+ */
+async function loadSaleContext(locale: AppLocale): Promise<SaleContext> {
+  const { getSaleContext } = await import("@/server/global-launch/access-country-source");
+  return getSaleContext(locale);
+}
+
 /** 유료 리포트를 연다. 판정은 `lib/unlock.ts` 의 `unlockCore` 가 하고 여기서는 폼 읽기·오류 문구·화면 갱신만 맡는다. */
 export async function unlockReport(
   _prev: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  // 결제가 닫힌 언어의 결제 시작은 구매 기록·결제 대행사 호출 전에 거절한다.
-  // 영어는 해외 판매 스위치가 켜졌을 때만 지나간다. EU·영국 접속은 아래 decideUnlockCheckout 이 sale_unavailable 로 거절한다.
-  const rejected = paidCheckoutRejection(formData.get("locale"), isGlobalLaunchEnabled());
-  if (rejected) return rejected;
+  // 판매 스위치(GLOBAL_SALES)가 꺼져 있으면 결제가 닫힌 언어의 결제 시작을 구매 기록·결제 대행사 호출 전에 거절한다(ADR-0021).
+  // 켜져 있으면 거절하지 않고 아래 판매 제안 판정(decideUnlockCheckout)만 따른다. EU·영국 접속은 거기서 sale_unavailable 이다.
+  // 한국어는 스위치와 상관없이 열려 있어 판매 맥락은 영어 요청에서만 미리 읽는다. 그 밖의 언어는 판매 맥락이 없어 늘 거절된다.
+  const rawLocale = formData.get("locale");
+  const earlySaleContext = rawLocale === "en" ? await loadSaleContext("en") : null;
+  if (earlySaleContext?.salesOpen !== true) {
+    const rejected = paidCheckoutRejection(rawLocale);
+    if (rejected) return rejected;
+  }
 
   const locale = readLocale(formData);
 
@@ -168,8 +183,6 @@ export async function unlockReport(
   if (result.checkout && product) {
     // 판매 제안이 정해진 두 언어 밖은 이 에픽 전 결제창 값 그대로다.
     if (!isLocaleEnabled(locale)) return { checkout: result.checkout };
-    // 접속 나라 읽기 모듈은 server-only 라 결제 폼 시험이 이 파일을 불러도 깨지지 않게 갈래 안에서 불러온다.
-    const { getSaleContext } = await import("@/server/global-launch/access-country-source");
     const decision = await decideUnlockCheckout(
       {
         checkout: result.checkout,
@@ -179,7 +192,7 @@ export async function unlockReport(
         shownCurrency: readShownCurrency(formData),
         shownAmount: readShownAmount(formData),
       },
-      await getSaleContext(locale),
+      earlySaleContext ?? (await loadSaleContext(locale)),
     );
     if (decision.kind === "ready") return { checkout: decision.checkout };
     const errors = getMessages(locale).ui.errors;

@@ -69,13 +69,14 @@ describe("resolveSaleOffer", () => {
     expect(offer.amount).toBe(OVERSEAS_PRICE_KRW);
   });
 
-  // 영어판 스위치(GLOBAL_LAUNCH) × 해외 결제 스위치(OVERSEAS_SALES) 네 조합을 한국·해외·EU 접속으로 고정한다.
+  // 판매 스위치(GLOBAL_SALES) × 해외 결제 스위치(OVERSEAS_SALES) 네 조합을 한국·해외·EU 접속으로 고정한다.
+  // 판매 스위치가 꺼진 줄의 갈래는 한국어 화면 값이고 영어 화면은 접속 나라와 상관없이 locale_closed 다(ADR-0012 2절).
   describe.each([
     { salesOpen: false, overseasSales: false, kr: "domestic", us: "domestic", de: "domestic" },
     { salesOpen: false, overseasSales: true, kr: "domestic", us: "domestic", de: "domestic" },
     { salesOpen: true, overseasSales: false, kr: "domestic", us: "overseas_closed", de: "eu_uk" },
     { salesOpen: true, overseasSales: true, kr: "domestic", us: "overseas", de: "eu_uk" },
-  ] as const)("영어판 $salesOpen · 해외 결제 $overseasSales", ({ salesOpen, overseasSales, kr, us, de }) => {
+  ] as const)("판매 $salesOpen · 해외 결제 $overseasSales", ({ salesOpen, overseasSales, kr, us, de }) => {
     function verdict(country: string, locale: AppLocale): string {
       const offer = offerFor(country, locale, "luck-deep", salesOpen, overseasSales);
       if (offer.kind === "unavailable") return offer.reason;
@@ -85,6 +86,10 @@ describe("resolveSaleOffer", () => {
     }
 
     it.each(LOCALES)("%s 화면의 한국·해외·EU 접속 판정이 표와 같다", (locale) => {
+      if (!salesOpen && locale === "en") {
+        for (const country of ["KR", "US", "DE"]) expect(verdict(country, locale), country).toBe("locale_closed");
+        return;
+      }
       expect(verdict("KR", locale)).toBe(kr);
       // 해외 결제를 열기 전 한국어 화면의 해외 접속은 영어판 전과 같이 국내로 판다
       expect(verdict("US", locale)).toBe(us === "overseas_closed" && locale === "ko" ? "domestic" : us);
@@ -120,13 +125,21 @@ describe("resolveSaleOffer", () => {
     });
   });
 
-  it.each(["DE", "GB", "US", null])("스위치가 꺼지면 %s 접속도 국내 KRW 로 판다", (country) => {
-    expect(offerFor(country, "en", "luck-deep", false)).toEqual({
+  it.each(["DE", "GB", "US", "KR", null])("판매 스위치가 꺼지면 한국어 화면은 %s 접속도 국내 KRW 로 판다", (country) => {
+    expect(offerFor(country, "ko", "luck-deep", false)).toEqual({
       kind: "sell",
       product: "luck-deep",
       channel: "domestic",
       currency: "KRW",
       amount: domesticPriceKrw("luck-deep"),
+    });
+  });
+
+  it.each(["DE", "GB", "US", "KR", null])("판매 스위치가 꺼지면 영어 화면은 %s 접속도 locale_closed 로 팔지 않는다", (country) => {
+    expect(offerFor(country, "en", "luck-deep", false)).toEqual({
+      kind: "unavailable",
+      product: "luck-deep",
+      reason: "locale_closed",
     });
   });
 });
@@ -213,7 +226,7 @@ describe("달러 참고 표시", () => {
   it.each([
     { label: "KR 영어 국내 판매", country: "KR", locale: "en" as const, expected: "₩1,000" },
     { label: "KR 한국어 국내 판매", country: "KR", locale: "ko" as const, expected: "1,000원" },
-    { label: "스위치 끔 US 영어", country: "US", locale: "en" as const, expected: "₩1,000", salesOpen: false },
+    { label: "판매 스위치 끔 US 한국어", country: "US", locale: "ko" as const, expected: "1,000원", salesOpen: false },
   ])("$label 금액 글에는 달러가 없다", ({ country, locale, expected, salesOpen }) => {
     const offer = offerFor(country, locale, "luck-deep", salesOpen ?? true) as Sell;
     expect(formatOfferAmount(offer, locale)).toBe(expected);
@@ -239,7 +252,7 @@ describe("달러 참고 표시", () => {
     { label: "KR 접속", country: "KR", salesOpen: true, overseasSales: true },
     { label: "해외 결제 꺼짐 US 접속", country: "US", salesOpen: true, overseasSales: false },
     { label: "EU 접속", country: "DE", salesOpen: true, overseasSales: true },
-    { label: "영어판 스위치 끔", country: "US", salesOpen: false, overseasSales: true },
+    { label: "판매 스위치 끔", country: "US", salesOpen: false, overseasSales: true },
   ])("$label 은 환산 고지가 없다", ({ country, salesOpen, overseasSales }) => {
     for (const locale of LOCALES) {
       expect(overseasChargeNotice(offerFor(country, locale, "luck-deep", salesOpen, overseasSales), locale)).toBeNull();
