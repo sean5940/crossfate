@@ -6,7 +6,7 @@
  * `isLocaleEnabled('en')` true, 이 에픽 Key 문자열이 레지스트리 문자열과 같은지 본다.
  * 가격 자리 Key(`ux.global_launch.04.price`)를 찾고 화면 글에서 원화 표시를 찾기 때문이다.
  * `locale: 'en'` 결제 화면 호출은 `renderOk` 가 감싸 던져도 assertion 으로 끝난다.
- * 이 에픽 전 국내 화면의 대조값은 같은 진입점을 `salesOpen: false` 로 부른 값이다.
+ * 이 에픽 전 국내 화면의 대조값은 같은 진입점을 `globalLaunch: false` 로 부른 값이다.
  * 대조 화면에 `ux.global_launch.04.price` 가 없으면(이 에픽 전 화면) 대조 화면의 보이는 글이 ko 화면 가격 글을 담는지로 견준다.
  */
 
@@ -66,7 +66,7 @@ const OVERSEAS_AMOUNT_KRW = 2900;
 /** 결제 화면을 렌더하고 가격 자리 글과 화면 전체의 보이는 글을 돌려준다. */
 async function checkoutScreen(
   what: string,
-  input: { product: PremiumProduct; locale: "en" | "ko"; country: string | null; salesOpen?: boolean },
+  input: { product: PremiumProduct; locale: "en" | "ko"; country: string | null; globalLaunch?: boolean },
 ): Promise<{ html: string; price: string | null; text: string }> {
   const html = await renderOk(what, () => checkoutScreenElement({ ...input, subjectId: `subject-${what}` }));
   return { html, price: textOfKey(html, PRICE_KEY), text: visibleTextOf(html, visibleText) };
@@ -77,9 +77,9 @@ async function checkoutScreen(
  * 결제 요청의 `customData`·`redirectUrl` 에는 대상 id 가 들어가므로 요청끼리 견줄 때는 견줄 쪽과 같은 `subjectId` 를 넘긴다.
  */
 async function domesticBaseline(product: PremiumProduct, store: MemoryPurchaseStore, subjectId = `base-${product}`) {
-  const screen = await checkoutScreen(`기준 ${product}`, { product, locale: "ko", country: "KR", salesOpen: false });
+  const screen = await checkoutScreen(`기준 ${product}`, { product, locale: "ko", country: "KR", globalLaunch: false });
   const started = ready(
-    await startCheckoutForTest({ product, subjectId, locale: "ko", country: "KR", salesOpen: false }, store),
+    await startCheckoutForTest({ product, subjectId, locale: "ko", country: "KR", globalLaunch: false }, store),
     `기준 ${product}`,
   );
   expect(started.checkout.channelKey, `기준 ${product} 채널 키`).toBe(TEST_PORTONE_CONFIG.channelKeys.domestic);
