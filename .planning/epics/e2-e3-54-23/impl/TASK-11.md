@@ -57,7 +57,48 @@ superseded-by: null
 | 0.75 | 31 | 32 | 31 |
 | 0.5 | 32 | 32 | 31 |
 
-유형 키별 인원 표는 PR 본문 참고.
+TC-034 실행 출력(`corepack pnpm test integration_test/acceptance/e2-e3-54-23/task2-deploy-precondition.test.ts -t 034`)의 기록 줄:
+
+`TIMING_TYPE_COVERAGE withGender=32 combined=32 withoutGender=31 missingWithoutGender=축적-축적-속전-심화-만기`
+
+유형 키별 인원(같은 실행 출력. CLI 의 두 집단 표와 같다):
+
+| 유형 키 | 성별 있음 | 성별 없음 | 합친 표본 |
+|---|---|---|---|
+| 발산-순환-만전-심화-만기 | 8 | 6 | 14 |
+| 발산-순환-만전-심화-조기 | 2 | 4 | 6 |
+| 발산-순환-만전-확장-만기 | 41 | 33 | 74 |
+| 발산-순환-만전-확장-조기 | 6 | 14 | 20 |
+| 발산-순환-속전-심화-만기 | 15 | 8 | 23 |
+| 발산-순환-속전-심화-조기 | 3 | 10 | 13 |
+| 발산-순환-속전-확장-만기 | 178 | 139 | 317 |
+| 발산-순환-속전-확장-조기 | 92 | 131 | 223 |
+| 발산-축적-만전-심화-만기 | 3 | 4 | 7 |
+| 발산-축적-만전-심화-조기 | 6 | 5 | 11 |
+| 발산-축적-만전-확장-만기 | 24 | 22 | 46 |
+| 발산-축적-만전-확장-조기 | 13 | 15 | 28 |
+| 발산-축적-속전-심화-만기 | 2 | 1 | 3 |
+| 발산-축적-속전-심화-조기 | 4 | 5 | 9 |
+| 발산-축적-속전-확장-만기 | 34 | 22 | 56 |
+| 발산-축적-속전-확장-조기 | 16 | 28 | 44 |
+| 축적-순환-만전-심화-만기 | 8 | 6 | 14 |
+| 축적-순환-만전-심화-조기 | 1 | 3 | 4 |
+| 축적-순환-만전-확장-만기 | 27 | 27 | 54 |
+| 축적-순환-만전-확장-조기 | 4 | 4 | 8 |
+| 축적-순환-속전-심화-만기 | 5 | 4 | 9 |
+| 축적-순환-속전-심화-조기 | 2 | 3 | 5 |
+| 축적-순환-속전-확장-만기 | 21 | 17 | 38 |
+| 축적-순환-속전-확장-조기 | 7 | 11 | 18 |
+| 축적-축적-만전-심화-만기 | 14 | 13 | 27 |
+| 축적-축적-만전-심화-조기 | 8 | 9 | 17 |
+| 축적-축적-만전-확장-만기 | 39 | 32 | 71 |
+| 축적-축적-만전-확장-조기 | 9 | 16 | 25 |
+| 축적-축적-속전-심화-만기 | 2 | 0 | 2 |
+| 축적-축적-속전-심화-조기 | 1 | 3 | 4 |
+| 축적-축적-속전-확장-만기 | 4 | 2 | 6 |
+| 축적-축적-속전-확장-조기 | 5 | 7 | 12 |
+
+리뷰가 남긴 확인 사항: E2 양수(이른)가 유형 키 시기 조각에서는 「만기」 쪽으로 합산된다(판정 요약 4번). ADR-0026 2.2 식과 유형 키 규칙을 둘 다 그대로 따른 결과라 고치지 않았고 PO 확인 거리로 남긴다. `definitions.ts` 의 E2·E3 라벨(현재 국면 등)도 옛 뜻 그대로이며 문장·이름 다시 쓰기(TASK-3) 몫이다.
 
 ## 1. 가정·전제
 
@@ -120,6 +161,7 @@ superseded-by: null
 | 3 | V1 반영 · integration 래퍼 `--only` 로 `task2-spec-doc.test.ts`(TC-013)·`task2-type-stability`(TC-001·002)·`task2-timing-indicators`(TC-003·005)·`task2-band-pair`(TC-004) green. V2 반영 · `task2-deploy-precondition.test.ts`(TC-033·034)·`task11-type-coverage.test.ts`(TC-035) green, 기록 파일은 withGender 32·combined 32·withoutGender 31·빠진 키 `축적-축적-속전-심화-만기`, scale 0.5. V3 반영 · `test/acceptance/e2-e3-54-23/task2-golden.test.tsx`(TC-006·007) green. 위 묶음 `GATE_PARTIAL_RESULT=green`. 에픽 인수 시험 18개 파일을 한 번에 돌리면 8개 파일 19건이 red 인데 모두 다른 task 몫(task3 문장·task4 기준 시각·task5 결과 화면·task6 luck-deep 진입·task7 이벤트와 결과 흐름)이고 이 batch 의 TC 는 없다 | skip: 이 worktree 에 `graphify-out/graph.json` 이 없다(batch 1·2 와 같음). 이 batch 는 상수 값 두 개 변경이라 export 이름·타입이 그대로이고 caller 수정이 필요 없다 | `E2_E3_SCALE` 을 0.5 에서 1 로 바꾸자 `task2-spec-doc.test.ts` 가 red(`expected { … } to deeply equal`, 블록 `scale` 0.5 대 코드 1). Edit 로 0.5 로 되돌린 뒤 green | 테스트: 이 batch 는 새 테스트를 쓰지 않았다. 상수 값을 박는 변경이고 판정은 `task2-spec-doc.test.ts`(TC-013) 등 기존 인수 시험이 본다 ← V1·V2·V3<br>테스트 이름: 새로 쓴 제목 없음<br>케이스 판단: 새로 쓴 케이스 없음<br>주석 문체: 직역·의인화·자리 0건 |
 | 4 | V4 충족 · static 래퍼 전체(`--only` 없음) `GATE_VERIFY_RESULT=green checks=5`(install·test·typecheck·lint·build 모두 ok, `sha=3fd98952`). 골든 `baseCommit` 은 `3fd989521fb8148f8fdb7f1f5a091931c0668ee4` 로 이 PR 의 batch 3 까지의 커밋이다. `git status --porcelain apps/web/test-results` 0줄. V5 일부 충족 · 골든을 읽는 인수 시험 5개 파일(`test/acceptance/result-expectation-gap/selection-golden.test.ts`, `integration_test/acceptance/result-expectation-gap/{reaction-api,page-order,korean-style,env}.test.ts`)을 래퍼 `--only` 로 돌려 `GATE_PARTIAL_RESULT=green`. 인수 시험 전체를 base 와 맞대는 회귀 0 확인은 base 비교용 실행을 따로 만들 수 없어 하지 못했다(`미실행 — base 대조 불가`). 그 부분 satisfied 는 not-yet. diff 에 QA 경로(`test/acceptance/**`·`integration_test/acceptance/**`) 없음. 문체 시험은 새 판정 문장에서 red 가 없어 `axes.json` 은 고치지 않았다. 골든 시험 첫 뽑기는 서로 다른 유형이 24개(기대 32)라 red 였다. 입력 8개를 다시 골라 32개로 맞췄다 | skip: 이 worktree 에 `graphify-out/graph.json` 이 없다(batch 1~3 과 같음). 이 batch 는 `SELECTION_FIXTURE_INPUTS` 의 데이터 값만 바꿨고 export 이름·타입은 그대로다 | 골든 JSON 의 영어 문장 `In 2026: You end up digging…` 에 `PROBE` 를 끼우자 `selection-golden.test.ts` 가 1건 red(`영어 문장 글은 골든과 같고…`, `t01 en`·`t11 en` 등 6개 불일치). Edit 로 되돌린 뒤 green | 테스트: 이 batch 는 새 테스트를 쓰지 않았다. 생성물 골든과 고정 입력 데이터를 바꿨고 판정은 기존 `selection-golden.test.ts` 가 본다 ← V4·V5<br>테스트 이름: 새로 쓴 제목 없음<br>케이스 판단: 새로 쓴 케이스 없음. `selection-snapshot.ts` 의 `t11`·`t16`·`t20`·`t21`·`t22`·`t27`·`t29`·`t32` 입력 8개를 새 정의에서 서로 다른 유형 32개를 채우도록 다시 골랐다(1960~1989년 날짜 훑기. 임시 스크립트는 /tmp 에만 두었다)<br>주석 문체: 직역·의인화·자리 0건 |
 | 4-b (메인, V5 base 대조) | V5 미충족 · 시험 수정 요청. base(`origin/epic/e2-e3-54-23` `8af46460`)를 따로 받은 worktree 와 이 가지에서 `corepack pnpm test test/acceptance integration_test/acceptance --reporter=json` 을 돌려 testcase 이름으로 견줬다. base 918건 중 실패 32, 이 가지 실패 24. base 에서 통과하고 이 가지에서 실패한 것은 넷이다: `test/acceptance/fortune-calendar/golden-closed-phase.test.tsx`(TC-fortune-calendar-025), `test/acceptance/fortune-calendar/golden-non-korean.test.tsx`(TC-fortune-calendar-050), `integration_test/acceptance/fortune-calendar/non-korean-hidden.test.ts`(TC-fortune-calendar-051), `test/acceptance/seo-geo-aeo/golden-private.test.ts`(TC-seo-geo-aeo-010). 네 파일만 단독으로 다시 돌려도 같은 실패라 간헐 실패가 아니다. 모두 앞 에픽이 결과·궁합 페이지 HTML 을 박은 골든(`__golden__/*.html` 20개)과 다르다는 실패이고 바뀐 곳은 유형 이름 앞말(예: en `Double Golden Stone Bee` → `Layered Golden Stone Bee`)과 새 판정으로 고른 문장이다. E2·E3 가 교차 축에서 빠져 갈림 수가 줄고 유형과 문장이 새 정의를 따르는 것은 이 task 가 의도한 변경이다(ADR-0026, TC-e2-e3-54-23-020 의 「새 정의의 유형 이름」). 결정 기록: 이 네 시험은 이 task 가 의도해 바꾼 동작의 옛 기대값(다시 뽑아야 할 골든)이라 고치지 않고 QA 시험 수정으로 넘긴다. 탐침: 커밋하지 않는 별도 worktree(`.worktrees/wt-e2-e3-54-23-TASK-11-probe`, 이 가지 HEAD)에서 골든 세 파일을 `-u` 로 다시 뽑으니(골든 20개, 각 한 줄) 네 시험이 모두 green 이었다. 이 가지에는 그 변경을 넣지 않았다. TASK-11 몫 TC(001~007·013·033~035)는 base 에서 실패하던 것이 모두 통과로 바뀌었고 나머지 실패 20건은 base 에서도 실패하던 뒤 task(3~7) 몫과 TC-epic-20261102-040 이다 | skip: 시험 실행만 했다 | 해당 없음(코드 변경 없음) | 테스트: 이 행은 새 테스트를 쓰지 않았다(base 대조 기록) |
+| 5 (메인, 리뷰 반영) | V2 충족 보강 · unit `apps/web/scripts/ops/__tests__/calibrate-timing.test.ts` 의 직접 실행 케이스에 「CLI 가 고른 경계·척도가 `TIMING_AXIS_SPEC` 와 같다」 단언을 더했다. 래퍼 `--only` 로 `GATE_PARTIAL_RESULT=green`(15건) | skip: 시험 단언만 더했다 | `spec.ts` 의 `E2_E3_SCALE` 을 0.75 로 잠깐 바꾸니 `CLI 결과와 TIMING_AXIS_SPEC` 단언이 `scale 0.75 대 0.5` 로 red. Edit 로 0.5 로 되돌렸다 | 테스트: `apps/web/scripts/ops/__tests__/calibrate-timing.test.ts` ← V2 — 기존 케이스 하나에 단언 1개 추가 / 경계값 0·단위 변환 0·판정 순서 0·null 빈값 0·화면 동작 0<br>테스트 이름: 바꾼 제목 없음<br>케이스 판단: 새 케이스 없음. V2 「CLI 출력이 `TIMING_AXIS_SPEC` 와 같다」 를 자동으로 지킨다<br>주석 문체: 직역·의인화·자리 0건 |
 
 ## N. Notes
 

@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 
 import { afterAll, describe, expect, it, vi } from "vitest";
 
-import { computeTimingIndicators, timingScore, TYPE_KEYS, type TypeKey } from "@crossfate/axes";
+import { computeTimingIndicators, TIMING_AXIS_SPEC, timingScore, TYPE_KEYS, type TypeKey } from "@crossfate/axes";
 
 import { coverageFromKeys, syntheticSample604 } from "../../../test-support/timing-sample";
 import {
@@ -115,6 +115,11 @@ describe("Node 로 직접 실행", () => {
     expect(Object.keys(written).sort()).toEqual(["bandCutsWithGender", "coverage", "scale", "typeCounts"]);
     // 다섯 후보가 모두 서지 않을 때만 종료 코드가 1 이다.
     expect(run.status).toBe(written.scale === null ? 1 : 0);
+    // 코드에 박은 경계 상수는 이 CLI 가 고른 값이어야 한다(ADR-0026 2.6 절차 5).
+    expect({ bandCutsWithGender: written.bandCutsWithGender, scale: written.scale }, "CLI 결과와 TIMING_AXIS_SPEC").toEqual({
+      bandCutsWithGender: [...TIMING_AXIS_SPEC.bandCutsWithGender],
+      scale: TIMING_AXIS_SPEC.scale,
+    });
   });
 });
 
