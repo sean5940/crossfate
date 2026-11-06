@@ -6,16 +6,16 @@
  * 시기 축 E2·E3 는 출생 입력만 읽는 시기 판정이 맡아 여기에 규칙이 없다.
  */
 
-import type { NumerologyRaw } from "@crossfate/engines";
+import type { NumerologyBirthRaw } from "@crossfate/engines";
 import { clampScore, type AxisId } from "../types";
 import type { RuleResult } from "./saju";
 
-type Rule = (raw: NumerologyRaw) => RuleResult;
+type Rule = (raw: NumerologyBirthRaw) => RuleResult;
 
 /** 생명수와 재능수를 섞는다. 생명수에 두 배 무게를 준다. */
 function blend(
-  raw: NumerologyRaw,
-  trait: keyof NumerologyRaw["lifePath"]["traits"],
+  raw: NumerologyBirthRaw,
+  trait: keyof NumerologyBirthRaw["lifePath"]["traits"],
 ): RuleResult {
   const life = raw.lifePath.traits[trait];
   const gift = raw.birthday.traits[trait];

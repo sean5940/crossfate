@@ -7,12 +7,10 @@
  */
 
 import {
-  COMPUTE_ALL_REFERENCE_NOW_ISO,
-  computeNumerology,
-  computeSaju,
+  computeBirthReadings,
   lifeCycleNumbers,
-  type AllReadings,
   type BirthInput,
+  type BirthReadings,
   type TenGod,
 } from "@crossfate/engines";
 
@@ -79,7 +77,7 @@ function firstMaxIndex(values: readonly number[]): number {
 
 /** 체계 읽기에서 시기 지표를 만든다. 사주 읽기에 대운이 없으면(성별 없음) `saju` 는 null 이다. */
 export function timingIndicatorsFromReadings(
-  readings: Pick<AllReadings, "saju" | "numerology">,
+  readings: Pick<BirthReadings, "saju" | "numerology">,
 ): TimingIndicators {
   const { luck, luckDirection } = readings.saju.raw;
   const lifeCycles: LifeCycles = readings.numerology.raw.lifeCycles;
@@ -104,10 +102,5 @@ export function timingIndicatorsFromReadings(
 }
 
 export function computeTimingIndicators(input: BirthInput): TimingIndicators {
-  // 사주·수비학 읽기의 시기 지표 칸은 기준 시각을 읽지 않는다. 엔진이 요구하는 인자라 기본 기준 시각을 넘긴다.
-  const now = new Date(COMPUTE_ALL_REFERENCE_NOW_ISO);
-  return timingIndicatorsFromReadings({
-    saju: computeSaju(input, now),
-    numerology: computeNumerology(input, now),
-  });
+  return timingIndicatorsFromReadings(computeBirthReadings(input));
 }

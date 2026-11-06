@@ -6,7 +6,12 @@
  * 엔진을 건드리지 않는다.
  */
 
-import { computeAll, type AllReadings, type BirthInput, type SystemId } from "@crossfate/engines";
+import {
+  computeBirthReadings,
+  type BirthInput,
+  type BirthReadings,
+  type SystemId,
+} from "@crossfate/engines";
 
 import { AXES, AXIS_BY_ID, DOMAINS, EXPECTED_RULE_COUNT, axesOfDomain } from "./definitions";
 import { SUB_AXIS_IDS, typeKeyOf, type SubAxisId, type TypeKey } from "./keys";
@@ -35,7 +40,7 @@ export * from "./timing/spec";
  * 참여 목록에 있는데 규칙이 없으면 설계와 구현이 어긋난 것이므로 그대로
  * 던진다. 조용히 건너뛰면 발언권 매트릭스가 거짓말이 된다.
  */
-function scoresFor(axis: AxisDef, readings: AllReadings): AxisScore[] {
+function scoresFor(axis: AxisDef, readings: BirthReadings): AxisScore[] {
   const out: AxisScore[] = [];
 
   for (const system of axis.participants) {
@@ -93,7 +98,7 @@ export function timingVerdict(axis: AxisDef, value: number): AxisVerdict {
   };
 }
 
-export function crossRead(readings: AllReadings): CrossReading {
+export function crossRead(readings: BirthReadings): CrossReading {
   const indicators = timingIndicatorsFromReadings(readings);
   const timing = { e2: judgeE2(indicators), e3: judgeE3(indicators) };
   const verdicts = AXES.map((axis) => {
@@ -123,10 +128,10 @@ export interface AxesResult {
 
 /**
  * 출생 입력 하나로 소축 19개의 값과 E2·E3 판정과 유형 키를 낸다.
- * 체계 읽기는 `computeAll` 의 기본 기준 시각 위에서 돌지만 E2·E3 와 유형 키는 그 시각을 읽지 않는다.
+ * 시기 필드를 뺀 출생 읽기만 쓰므로 이 계산은 기준 시각을 읽지 않는다.
  */
 export function computeAxes(input: BirthInput): AxesResult {
-  const cross = crossRead(computeAll(input));
+  const cross = crossRead(computeBirthReadings(input));
   const subAxes = Object.fromEntries(
     SUB_AXIS_IDS.map((id) => [id, cross.byAxis[id].average]),
   ) as Record<SubAxisId, number>;
