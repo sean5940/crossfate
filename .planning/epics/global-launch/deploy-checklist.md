@@ -78,7 +78,7 @@
 ## 7. 모델 검수 대상
 
 - `apps/web/i18n/en/*.json` (compares·faq·systems·ui)
-- `apps/web/i18n/legal/GLOBAL.en.json` 과 `apps/web/i18n/legal/global-en-clauses.json`. 결제 통화 문장이 바뀌어 `global-en-clauses.json` 의 검수는 결제 통화 그대로 환불 문장을 바꾸는 작업이 머지된 뒤의 커밋에서 한다.
+- `apps/web/i18n/legal/GLOBAL.en.json` 과 `apps/web/i18n/legal/global-en-clauses.json`. 결제 통화 문장이 바뀌어 `global-en-clauses.json` 의 검수는 결제 통화 그대로 환불 문장을 바꾸는 작업(TASK-12)이 머지된 뒤의 커밋에서 한다.
 - 무료 결과·궁합·리포트의 영어 문장 원천. TASK-7(PR #234)은 새 영어 문장을 쓰지 않고 이미 locale 을 받는 narrate 팩을 영어 화면에 넘겼다. 검수 대상은 그 팩이다.
   - `packages/narrate/src/locales/en/*.json` (axes·basis·domains·fortune·luckReport·match·matchReport·names·products·profile·types)
   - `apps/web/i18n/open-step.json` 의 영어 칸(열어보기 단계 문구)

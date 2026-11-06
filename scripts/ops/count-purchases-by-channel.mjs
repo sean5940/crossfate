@@ -19,7 +19,8 @@
 //
 // 종료 코드
 //   0  정상
-//   1  사용법 오류, D1 조회 실패, 구간 안에서 오프셋 없는 결제 시각을 만난 경우
+//   1  사용법 오류, D1 조회 실패, 구간을 줬는데 그 채널 행 가운데 하나라도 결제 시각을 읽지 못한 경우
+//      (구간 밖 행이어도 읽어야 안팎을 가를 수 있어 셈 전체가 멈춘다)
 //
 // 테스트 결제를 빼는 일과 포트원 콘솔 대조는 사람이 한다(NFR-global-launch-02).
 // SQL 한 문장과 금액 표기와 구간 걸러내기와 결제 시각 읽기는 apps/web/server/purchases/count-by-channel.ts,
@@ -40,13 +41,33 @@ const CHANNELS = ["domestic", "eximbay"];
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-const ISO_WITH_OFFSET = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{3})?)?(?:Z|[+-]\d{2}:\d{2})$/;
+const ISO_WITH_OFFSET =
+  /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{3}))?)?(?:Z|([+-])(\d{2}):(\d{2}))$/;
 
-/** parseIsoWithOffset 의 최소 사본이다. 오프셋(Z 또는 ±hh:mm)이 없거나 없는 날짜면 던진다. 밀리초 값을 낸다. */
+/**
+ * parseIsoWithOffset 의 사본이다. 오프셋(Z 또는 ±hh:mm)이 없거나 시·분·초·오프셋이 범위 밖이거나
+ * 달력에 없는 날짜면 던진다. `Date.parse` 에 맡기지 않는 까닭은 굴려 읽는 값이 TS 본과 갈리지 않게 하려는 것이다. 밀리초 값을 낸다.
+ */
 function parseIsoMs(raw) {
-  const ms = ISO_WITH_OFFSET.test(raw) ? Date.parse(raw) : Number.NaN;
-  if (Number.isNaN(ms)) throw new Error(`오프셋이 든 ISO 8601 시각이 아니다: ${raw}`);
-  return ms;
+  const match = ISO_WITH_OFFSET.exec(raw);
+  if (!match) throw new Error(`오프셋이 든 ISO 8601 시각이 아니다: ${raw}`);
+  const [, year, month, day, hour, minute, second, millis, sign, offsetHour, offsetMinute] = match;
+  const hours = Number(hour);
+  const minutes = Number(minute);
+  const seconds = Number(second ?? 0);
+  const offsetHours = Number(offsetHour ?? 0);
+  const offsetMinutes = Number(offsetMinute ?? 0);
+  if (hours > 23 || minutes > 59 || seconds > 59 || offsetHours > 23 || offsetMinutes > 59) {
+    throw new Error(`오프셋이 든 ISO 8601 시각이 아니다: ${raw}`);
+  }
+  const wallClock = new Date(0);
+  wallClock.setUTCFullYear(Number(year), Number(month) - 1, Number(day));
+  wallClock.setUTCHours(hours, minutes, seconds, Number(millis ?? 0));
+  if (wallClock.getUTCMonth() !== Number(month) - 1 || wallClock.getUTCDate() !== Number(day)) {
+    throw new Error(`오프셋이 든 ISO 8601 시각이 아니다: ${raw}`);
+  }
+  const offsetMs = (sign === "-" ? -1 : 1) * (offsetHours * 60 + offsetMinutes) * 60 * 1000;
+  return wallClock.getTime() - offsetMs;
 }
 
 /** 'YYYY-MM-DD' 꼴이면서 달력에 있는 날짜인지 본다. */

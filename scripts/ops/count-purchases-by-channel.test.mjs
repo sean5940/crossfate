@@ -4,7 +4,10 @@ import { numberedD1 } from "../../apps/web/lib/__tests__/numberedD1";
 import { createD1PurchaseStore } from "../../apps/web/server/purchases/d1-purchase-store";
 import { countConfirmedByChannel } from "../../apps/web/server/purchases/count-by-channel";
 import { main, parseArgs } from "./count-purchases-by-channel.mjs";
+import { EXIT } from "./refund-rules.mjs";
 
+const USAGE_LINE =
+  "사용: node scripts/ops/count-purchases-by-channel.mjs --channel <domestic|eximbay> (--local | --remote) [--env <이름>] [--first-day <YYYY-MM-DD> --days <N>]";
 const PAID_AT = "2026-11-02T01:00:00.000Z";
 const CLAIM_AT = new Date("2026-11-03T01:00:00.000Z");
 const REFUND_AT = new Date("2026-11-03T02:00:00.000Z");
@@ -110,7 +113,23 @@ describe("채널별 결제 확인 건수 스크립트", () => {
 
     const result = await main(["--channel", "eximbay", "--local", "--first-day", "2026-11-20", "--days", "2"], {}, factoriesFor(db));
 
-    expect(result.exitCode).not.toBe(0);
+    expect(result.exitCode).toBe(EXIT.USAGE);
+    expect(result.lines[0]).toContain("결제 시각을 읽지 못했다");
+  });
+
+  it.each([
+    ["없는 날짜", "2026-02-30T01:00:00Z"],
+    ["24시", "2026-11-20T24:00:00Z"],
+    ["60분 오프셋", "2026-11-20T01:00:00+09:60"],
+  ])("결제 시각이 %s 이면 TS 함수처럼 읽지 못하고 종료 코드가 0 이 아니다", async (_name, paidAt) => {
+    const db = numberedD1();
+    await insert(db, { id: "bad", channel: "eximbay", currency: "USD", amount: 199, settled: 1, paidAt });
+
+    const result = await main(["--channel", "eximbay", "--local", "--first-day", "2026-11-20", "--days", "2"], {}, factoriesFor(db));
+
+    expect(result.exitCode).toBe(EXIT.USAGE);
+    expect(result.lines[0]).toContain("결제 시각을 읽지 못했다");
+    await expect(countConfirmedByChannel(db, "eximbay", { firstDay: "2026-11-20", days: 2 })).rejects.toThrow();
   });
 
   it("--first-day 와 --days 를 주면 인자의 구간으로 읽고 안 주면 구간이 없다", () => {
@@ -129,14 +148,21 @@ describe("채널별 결제 확인 건수 스크립트", () => {
     ["--first-day 의 달이 13 이면", ["--channel", "eximbay", "--local", "--first-day", "2026-13-01", "--days", "90"]],
     ["--first-day 의 일이 한 자리이면", ["--channel", "eximbay", "--local", "--first-day", "2026-11-2", "--days", "90"]],
     ["--first-day 가 없는 날짜이면", ["--channel", "eximbay", "--local", "--first-day", "2026-02-30", "--days", "90"]],
-  ])("%s 종료 코드가 0 이 아니고 D1 을 읽지 않는다", async (_name, argv) => {
+  ])("%s 사용법 오류로 끝나고 D1 을 읽지 않는다", async (_name, argv) => {
     let queried = false;
     const factories = { createWranglerD1: () => ({ query: async () => ((queried = true), []) }) };
 
     const result = await main(argv, {}, factories);
 
-    expect(result.exitCode).not.toBe(0);
+    expect(result.exitCode).toBe(EXIT.USAGE);
+    expect(result.lines).toContain(USAGE_LINE);
     expect(queried).toBe(false);
+  });
+
+  it("--first-day 만 주면 둘을 함께 달라는 안내가 첫 줄이다", async () => {
+    const result = await main(["--channel", "eximbay", "--local", "--first-day", "2026-11-20"], {}, factoriesFor(numberedD1()));
+
+    expect(result.lines[0]).toBe("--first-day 와 --days 는 함께 준다.");
   });
 
   it.each([

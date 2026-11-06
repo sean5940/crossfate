@@ -149,6 +149,15 @@ describe("parseLaunchChecklist", () => {
     expect(entry?.status).toBe("확인됨");
     expect(entry?.confirmedAt?.toISOString()).toBe("2026-11-09T00:00:00.000Z");
   });
+
+  it("앞 판 이름 행이 지금 이름 행보다 위에 있어도 지금 이름 행을 읽는다", () => {
+    const rows = [rowOf("스위치 끈 코드 배포", "확인됨", "2026-10-31T19:14:07+09:00"), ...allRows()];
+
+    const entry = parseLaunchChecklist(table(rows)).find((candidate) => candidate.name === "판매 스위치 끈 코드 배포");
+
+    expect(entry?.status).toBe("미확인");
+    expect(entry?.confirmedAt).toBeNull();
+  });
 });
 
 describe("checkLaunchReadiness", () => {

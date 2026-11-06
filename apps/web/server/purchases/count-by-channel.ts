@@ -28,7 +28,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /**
  * 결제가 확인된 구매를 채널별로 센다. 환불된 구매도 센다. 환불 건수는 `refunded` 에 따로 낸다.
  * `window` 를 주면 첫날 00:00 KST 이상 `days` 일 뒤 00:00 KST 미만에 결제한 구매만 센다.
- * 구간 안에서 오프셋 없는 `paid_at` 을 만나면 던진다.
+ * 구간을 주면 그 채널 행 가운데 하나라도 `paid_at` 을 읽지 못할 때 던진다. 구간 밖 행이어도 읽어야 안팎을 가를 수 있어서다.
  */
 export async function countConfirmedByChannel(
   db: D1Database,

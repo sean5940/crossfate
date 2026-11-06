@@ -65,19 +65,27 @@ function splitRow(line: string): string[] {
 
 /**
  * `| 항목 | 상태 | 확인 시각 | 근거 |` 표를 읽는다. 첫 칸이 항목 이름인 줄만 쓰고 같은 이름이 여럿이면 첫 줄을 취한다.
- * 앞 판 이름 `스위치 끈 코드 배포` 는 `판매 스위치 끈 코드 배포` 로 바꿔 읽는다. 중복은 바꾼 이름으로 본다.
+ * 앞 판 이름 `스위치 끈 코드 배포` 는 `판매 스위치 끈 코드 배포` 로 바꿔 읽는다. 지금 이름 행이 있으면 앞 판 이름 행은 버린다.
+ * 앞 판 이름 행이 위에 있어도 그 옛 확인 시각이 새 행을 덮어 문턱을 열면 안 되기 때문이다.
  * 근거 칸에는 `|` 를 쓰지 않는다. 쓰면 칸이 밀려 넷째 칸 이후를 다시 이어 붙인다.
  */
 export function parseLaunchChecklist(markdown: string): ChecklistItem[] {
   const rowsByName = new Map<string, string[]>();
+  const legacyRowsByName = new Map<string, string[]>();
   for (const line of markdown.split("\n")) {
     if (!line.trimStart().startsWith("|")) continue;
     const cells = splitRow(line.trim());
     const rawName = cells[0] ?? "";
-    const name = LEGACY_ITEM_NAMES[rawName] ?? rawName;
-    if (!(GLOBAL_LAUNCH_CHECKLIST_ITEMS as readonly string[]).includes(name) || rowsByName.has(name)) continue;
+    const legacyName = LEGACY_ITEM_NAMES[rawName];
+    const name = legacyName ?? rawName;
+    if (!(GLOBAL_LAUNCH_CHECKLIST_ITEMS as readonly string[]).includes(name)) continue;
+    const target = legacyName === undefined ? rowsByName : legacyRowsByName;
+    if (target.has(name)) continue;
     if (cells.length < 4) throw new Error(`체크리스트 행의 칸이 넷 미만이다: ${name}`);
-    rowsByName.set(name, cells);
+    target.set(name, cells);
+  }
+  for (const [name, cells] of legacyRowsByName) {
+    if (!rowsByName.has(name)) rowsByName.set(name, cells);
   }
 
   return GLOBAL_LAUNCH_CHECKLIST_ITEMS.map((name) => {
