@@ -143,9 +143,9 @@ describe("TC-global-launch-014 금액·통화가 다른 결제", () => {
   });
 });
 
-/** 국내 결제(`globalLaunch: false`)로 구매를 만들고 기록을 돌려준다. `ready` 가 아니면 assertion 실패다. */
+/** 국내 결제(`salesOpen: false`)로 구매를 만들고 기록을 돌려준다. `ready` 가 아니면 assertion 실패다. */
 async function makeDomesticPurchase(store: MemoryPurchaseStore, product: PremiumProduct, subjectId: string): Promise<PurchaseRecord> {
-  const result = await startCheckoutForTest({ product, subjectId, locale: "ko", country: "KR", globalLaunch: false }, store);
+  const result = await startCheckoutForTest({ product, subjectId, locale: "ko", country: "KR", salesOpen: false }, store);
   return snap(store, ready(result, "KR ko 국내 결제 시작").purchaseId);
 }
 
