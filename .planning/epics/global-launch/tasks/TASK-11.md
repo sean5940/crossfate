@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-10-29
 last-reviewed: 2026-10-29
-status: todo
+status: done
 epic-key: global-launch
 task-id: TASK-11
 deps: [TASK-0m, TASK-5, TASK-10]
@@ -21,6 +21,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-global-launch-TASK-11-d460dcafeaaf
 ---
 
 # TASK-11: 영어판 배포 체크리스트와 배포 준비 판정, 연기 테스트의 EU·영국 모드를 두어 검증 배포의 사람 확인과 영어판 켜기·90일 지표를 기록할 자리를 만든다
@@ -56,3 +57,9 @@ superseded-by: null
 - 시험 나라 헤더는 운영에서 읽히지 않으므로 EU·영국 연기 테스트는 검증 배포(배포 순서 3)에서만 돈다(ADR-0015 4절 C).
 - TC-global-launch-051 의 나라 정보 없음 접속은 검증 배포에서 만들 수 없어 XX·T1 만 사람이 본다(테스트 계획 N절, INDEX N절 상류 확인 요청 3). 체크리스트 「검증 배포 확인」 근거 칸도 XX·T1 두 값으로 적는다.
 - device_manual TC 서명 시점: 012·039·043·051 은 검증 배포 뒤, 008 은 영어판 켜기 배포 뒤, 044 는 그 뒤 90일째 날이다. 008·044 는 S5 안에서 서명할 수 없을 수 있어 PO 가 S5 에서 면제(WVR)나 서명 시점을 정한다(INDEX N절 상류 확인 요청 5).
+
+### blocked 사유 (2026-10-30)
+
+멈춘 이유: 독립 검토의 차단 finding 이 반증에서 살아남았다 (`review_block`)
+재개 조건: 원장 task_verify_blocked 행과 판정 캐시의 차단을 고친 커밋을 올린 뒤 todo 로 되돌린다
+근거: PR #241 · head d937cf1 · review: {"cached": false, "fallback": "same_runtime", "independence": "process-only", "manifest_sha": "d07b1da4ba3e434e430a3544eab4f62528ccfa7347aaef5601a71b720d0889f6", "ok": false, "producer": "claude", "producer_source": "actual", "reason": "review_block", "risk": "high", "runtime": "claude", "slots": ["review/build/s1", "refute/build/ee2977c96a2b"], "survivors": ["TASK-global-launch-11|build-engineer-… · 검증: sdlc_task_verify (2026-10-30)

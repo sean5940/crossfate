@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-10-29
 last-reviewed: 2026-10-29
-status: todo
+status: done
 epic-key: global-launch
 task-id: TASK-5
 deps: [TASK-0m, TASK-2, TASK-3, TASK-4]
@@ -20,6 +20,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-global-launch-TASK-5-544291fd7074
 ---
 
 # TASK-5: 환불 스크립트가 엑심베이 달러 구매를 국내와 같은 판정으로 보고 구매 기록의 통화·금액 그대로 취소를 요청하며 채널별 결제 확인 건수 스크립트를 둔다
