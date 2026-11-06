@@ -58,6 +58,13 @@ describe("첫 진입 이동은 문서 요청에만 난다", () => {
     expect(decideEntry(request("/ja/birth", { headers: EN_HEADERS }), "US", env).kind).toBe("forward");
     expect(decideEntry(request("/birth", { headers: EN_HEADERS }), "US", env).kind).toBe("respond");
   });
+
+  it("Worker 의 ENABLED_LOCALES 값이 틀리면 던지지 않고 스위치를 꺼진 것으로 읽어 넘긴다", () => {
+    for (const raw of ["ko,xx", "en"]) {
+      const env: EntryGateEnv = { ENABLED_LOCALES: raw, GLOBAL_LAUNCH: "on" };
+      expect(decideEntry(request("/birth", { headers: EN_HEADERS }), "US", env).kind, raw).toBe("forward");
+    }
+  });
 });
 
 describe("진입 판정 순서", () => {

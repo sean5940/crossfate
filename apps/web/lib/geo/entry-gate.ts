@@ -4,7 +4,7 @@
  * worker.ts 는 tsconfig 밖이라 시험이 닿지 못한다. 순서를 이 함수로 빼서 시험과 Worker 가
  * 같은 코드를 부르게 한다. Worker 진입점이 쓰므로 `@/` 별칭 없이 상대 경로로만 가져온다.
  */
-import { isGlobalLaunchEnabled } from "../../i18n/config";
+import { EnabledLocalesError, isGlobalLaunchEnabled, type SwitchEnv } from "../../i18n/config";
 import { ENTRY_REDIRECT_HEADERS, entryRedirectLocation } from "../../i18n/entry-locale";
 import { ACCESS_COUNTRY_HEADER, withAccessCountryHeader, type AccessCountryEnv } from "./access-country";
 import {
@@ -33,6 +33,19 @@ function isDocumentRequest(request: Request): boolean {
   return NON_DOCUMENT_HEADERS.every((name) => !request.headers.has(name));
 }
 
+/**
+ * 요청 처리 중에는 틀린 값을 던지지 않고 꺼짐으로 읽는다(ADR-0014 2절).
+ * 빌드 검사는 빌드 셸 값만 거르므로 Worker 대시보드의 ENABLED_LOCALES 오타가 모든 문서 요청을 500 으로 만들지 않게 한다.
+ */
+function launchSwitchOn(env: SwitchEnv): boolean {
+  try {
+    return isGlobalLaunchEnabled(env);
+  } catch (error) {
+    if (error instanceof EnabledLocalesError) return false;
+    throw error;
+  }
+}
+
 export function decideEntry(
   request: Request,
   cfCountry: string | undefined,
@@ -48,7 +61,7 @@ export function decideEntry(
     GLOBAL_LAUNCH: env.GLOBAL_LAUNCH,
     GLOBAL_SALES: env.GLOBAL_SALES,
   };
-  if (isGlobalLaunchEnabled(switchEnv) && isDocumentRequest(request)) {
+  if (launchSwitchOn(switchEnv) && isDocumentRequest(request)) {
     const location = entryRedirectLocation(new URL(request.url), request.headers.get("accept-language"), true, switchEnv);
     if (location !== null) {
       const headers = new Headers(ENTRY_REDIRECT_HEADERS);
