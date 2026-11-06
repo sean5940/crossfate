@@ -8,6 +8,7 @@ import type { ResultBodyModel } from "@/server/result-view/assemble";
 
 import { FoldedSectionList } from "./FoldedSectionList";
 import type { FoldedSectionProps } from "./FoldedSectionList";
+import { TimingBlock } from "./TimingBlock";
 import { resultUxKey } from "./ux-key";
 
 export interface ResultBodyProps {
@@ -91,6 +92,8 @@ export function ResultBody({
           {model.typeBlock.name}
         </span>
       </div>
+      {/* 반응 묶음이 없는 브라우저(결과를 만들지 않은 곳)는 유형 바로 다음에 시기 문단을 본다. */}
+      {model.reactions === null && <TimingBlock text={model.timing.text} entry={null} />}
       {model.reactions && (
         <ReactionList
           resultId={resultId}

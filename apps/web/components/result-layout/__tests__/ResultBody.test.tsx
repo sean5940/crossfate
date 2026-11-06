@@ -68,10 +68,24 @@ describe("결과 본문 직계 자식", () => {
     ]);
   });
 
-  it("반응 묶음이 없는 모델은 네 덩어리가 나오고 반응 요소가 하나도 없다", () => {
+  it("반응 묶음이 없는 모델은 반응 요소 없이 유형 바로 다음에 시기 덩어리가 나온다", () => {
     const doc = render(modelWith(false));
-    expect(childKeys(doc)).toHaveLength(4);
+    expect(childKeys(doc)).toEqual([
+      "ux.result_expectation_gap.01.fortune_summary",
+      "ux.result_expectation_gap.01.paid_slot",
+      "ux.result_expectation_gap.01.type_block",
+      "ux.e2_e3_54_23.01.timing_block",
+      "ux.result_expectation_gap.02.section_list",
+    ]);
     expect(doc.querySelectorAll('[data-ux-key*=".03."]')).toHaveLength(0);
+  });
+});
+
+describe("시기 덩어리", () => {
+  it("반응 묶음이 없는 모델이면 시기 덩어리 안에 모델의 시기 문장이 문단 하나로 나온다", () => {
+    const block = render(modelWith(false)).querySelector('[data-ux-key="ux.e2_e3_54_23.01.timing_block"]');
+    const texts = Array.from(block?.querySelectorAll('[data-ux-key="ux.e2_e3_54_23.01.timing_text"]') ?? []);
+    expect(texts.map((p) => p.textContent)).toEqual(["시기 문장"]);
   });
 });
 
