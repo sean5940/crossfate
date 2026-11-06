@@ -32,6 +32,25 @@ superseded-by: null
 | 미결 사안 | 대기처 | 필요한 조치 |
 |---|---|---|
 
+### 경계 상수 기록
+
+2026-11-06 보정 CLI(`node apps/web/scripts/calibrate-timing.ts --out /tmp/crossfate-calibrate-TASK-2.json`)를 합성 604명으로 돌렸다. 워커 세션이 `node` 를 직접 부르지 못해 같은 명령을 vitest 안 자식 프로세스(`node --experimental-strip-types ...`)로 돌렸고 종료 코드는 1 이었다. 다섯 후보 모두 어느 한 집단에서 유형 키 32개를 채우지 못해 멈춤 조건(`calibration_failed`)에 걸렸다. `spec.ts` 의 `TIMING_BAND_CUTS`·`E2_E3_SCALE`, 설계 스펙 문서, `AGENTS.md`, `docs/conventions.md` 는 건드리지 않았다.
+
+`bandCutsWithGender`: `[0.2, 0.356]`(성별을 넣은 604명 시기 점수의 201번째·402번째 값을 소수 셋째 자리로 반올림)
+
+| 후보 scale | 성별 있음 유형 키 수 | 성별 없음 유형 키 수 | 성별 있음에서 나오지 않은 키 | 성별 없음에서 나오지 않은 키 |
+|---|---|---|---|---|
+| 1 | 31 | 31 | 축적-축적-속전-심화-조기 | 축적-축적-속전-심화-만기 |
+| 1.25 | 31 | 31 | 축적-축적-속전-심화-조기 | 축적-축적-속전-심화-만기 |
+| 1.5 | 31 | 31 | 축적-축적-속전-심화-조기 | 축적-축적-속전-심화-만기 |
+| 0.75 | 31 | 31 | 축적-축적-속전-심화-조기 | 축적-축적-속전-심화-만기 |
+| 0.5 | 32 | 31 | 없음 | 축적-축적-속전-심화-만기 |
+
+- 성별 없음 집단에서 `축적-축적-속전-심화-만기` 는 다섯 후보 모두 0명이다. 같은 키가 성별 있음 집단에서는 scale 1 에서 3명, scale 0.5 에서 2명뿐이라 604명 표본에서 원래 드문 꼬리다.
+- scale 0.5 의 성별 있음 집단만 32개가 찼다. 이 척도에서 `축적-축적-속전-심화-조기` 는 1명이다.
+- 못 채운 키는 CLI 출력에 후보별 개수만 있어서 같은 계산을 임시 탐침 시험으로 돌려 알아냈다(탐침은 지웠다). 같은 명령을 다시 돌리면 같은 값이 나온다(결정론).
+- 후속은 PO 범위 질문이다. 후보 목록 확대·표본 규칙 변경·TC-034 의 「성별 없음 집단도 32개」 조건 완화 가운데 하나를 정해야 한다.
+
 ## 1. 가정·전제
 
 - A1: E2·E3 정의·식·상수 목록은 ADR-0026 2.1~2.3·2.6(`context/TASK-2.md`)과 TC 원문이 정본이다. 식의 `+ 5 − 5` 는 서로 지워지므로 구현은 `(LUCK_START_BAND_AGE[band] + 10 × goodLuckIndex) / 80` 으로 쓴다(시험의 `probes()` 도 같은 값).
@@ -178,7 +197,7 @@ batch 8 행의 V 대조 칸에는 CLI 출력(bandCutsWithGender·scale·두 집�
 | 5 | 이 batch 에 배정된 V 행 없음(V1 의 문장 쪽 준비). 기계 게이트는 narrate 시험 8개(`type-name`·`narrate`·`leak`·`typeKeys`·`artTable`·`retiredPhrases`·`childChapters`·`matchEvidence`)를 래퍼 `--only` 로 돌려 green. batch 5 뒤 전체 게이트 두 번째 회차(`--only` 없음): `GATE_VERIFY_RESULT=red checks=5`. 실패는 `apps/web/server/results/__tests__/selection-golden.test.ts` 3건뿐이다(`typecheck`·`lint`·`build` 는 ok). 원인은 E2·E3 판정이 바뀌어 유형과 고른 문장이 달라진 것이라 batch 9 의 `selection-base.json` 다시 뽑기 몫이다. 첫 회차에는 다른 파일 2건이 더 실패했으나 둘째 회차에 사라졌다(병렬 부하의 간헐 실패로 보이고 어느 파일인지는 출력 앞부분이 잘려 못 가렸다). 가정: `typeName` 은 앞말을 붙이지 않은 기본 이름이다(요약 4번). `narrate.test.ts` 는 고칠 기대값이 없어 손대지 않았다 | skip: 이 worktree 에 `graphify-out/graph.json` 이 없다. `typeName` 은 스텁 시그니처 그대로 몸체만 채웠고 `profile.ts` 는 내부 계산을 `typeKeyOf` 호출로 바꿨을 뿐 export 시그니처 변경이 없다. `NarrativeCard` 의 props 는 그대로다. 호출부 수정 0건 | `typeName` 의 던지기를 `found?.name ?? ""` 로 바꾸니 `없는 유형 키를 주면 던진다` 가 red. 되돌린 뒤 green. `NarrativeCard` 조건은 시험 파일이 batch 밖이라 revert-to-red 를 못 했다 | 테스트: `packages/narrate/src/__tests__/type-name.test.ts` ← V1 — 케이스 2개 / 경계값 0·단위 변환 0·판정 순서 0·null 빈값 2·화면 동작 0 (없는 키와 32 키 전수)<br>테스트: 미작성(`apps/web/components/NarrativeCard.tsx` 의 `participants.length > 0 &&` 조건부 렌더) — 시험 파일 `apps/web/components/__tests__/narrative-card.test.tsx` 가 이 batch 포함 파일에 없어 scope_violation 목록으로 올린다. 참여 체계가 없는 축에서 「0개 체계만」 문구가 안 나오는 렌더 단언이 필요하다<br>테스트 이름: 제목 2개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 2개 = 케이스 2개, 모두 V·결함 종류 대응<br>주석 문체: 직역·의인화·자리 0건 |
 | 6 | 이 batch 에 배정된 V 행 없음(V1·V2 의 도움 모듈 준비). 기계 게이트는 래퍼 `--only` 로 `apps/web/test-support/timing-sample.test.ts`(11건)를 돌려 green(`GATE_PARTIAL_RESULT=green`). 그 도움 모듈을 쓰는 인수 시험 `task2-type-stability.test.ts`(TC-001·002)도 같은 방식으로 돌려 green. 앞 30명 `typeSnapshot` 이 35ms 안에 끝나 604명 × 세 시각 × 두 집단(약 3,600회)은 5초 안팎으로 추정되고 300초 제한에 한참 못 미친다(`computeAxes` 호출을 줄일 필요 없음). 가정: 표본의 출생지 서울은 `lat`·`lon`(37.5665·126.978)만 넣는다. 사주 계산은 읽지 않는 칸이고 `tzOffsetMinutes` 는 넣지 않아 P1~P6 픽스처와 같은 기본 처리를 탄다. 표본 id 는 `s000`~`s603` 으로 정했다. Source 에 기존 표본 파일이 있는지는 `apps/web` 안 Glob 으로 찾지 못했다. 통합 게이트 `task2-deploy-precondition`(TC-033·034)은 batch 8 몫이라 미실행 | skip: 이 worktree 에 `graphify-out/graph.json` 이 없다. 이 batch 는 스텁이던 도움 모듈의 몸체만 채웠고 export 이름과 시그니처는 그대로다. 호출부는 인수 시험 둘뿐이다 | `withoutGender` 를 `delete copy.gender` 에서 `copy.gender = undefined` 로 바꾸니 `성별 칸 자체를 지우고...` 가 `expected true to be false` 로 red(11건 중 1건). 되돌린 뒤 green | 테스트: `apps/web/test-support/timing-sample.test.ts` ← V2(도움 모듈) — 케이스 11개 / 경계값 6(첫 날·마지막 날 범위·시각 없음 4번째·나머지 시각 식)·단위 변환 0·판정 순서 1(날짜 순서)·null 빈값 3(성별 칸 지움 2·시각 없음)·화면 동작 0. 유형 키 일치 4건은 운영 경로 대 `computeAxes` 일치(경계값·판정 순서 아님)라 합계에 안 든다<br>테스트 이름: 제목 11개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 11개 = 케이스 11개, 모두 V·결함 종류 대응(운영 경로와 `computeAxes` 키 일치는 ADR-0026 의 `typeSnapshot` 계약 확인)<br>주석 문체: 직역·의인화·자리 0건 |
 | 7 | V2 충족(batch 7 몫) · unit `apps/web/scripts/ops/__tests__/calibrate-timing.test.ts`(13건) 래퍼 `--only` 로 돌려 green(`GATE_PARTIAL_RESULT=green`). 분위수 순번 `floor(n/3)`·`floor(2n/3)`(604명이면 201·402)과 소수 셋째 자리 반올림 · 후보 순서 `[1,1.25,1.5,0.75,0.5]` 와 첫 성공 고르기 · 다섯 모두 실패하면 종료 코드 1 과 후보별 개수 파일 · 인자 오류 · 계산이 던지면 `실패:` 줄. TC-013 의 표지 사이 블록 읽기는 `apps/web/test-support/timing-spec-doc.test.ts`(6건)가 보고 green. Node 직접 실행은 시험 안에서 `node --experimental-strip-types apps/web/scripts/calibrate-timing.ts --out <임시>` 를 자식 프로세스로 돌려 확인했다(별칭 hook 을 `register` 한 뒤 패키지를 동적 import 하는 방식이 실제로 돈다. 대체 경로 A10 불필요). 이 워커 세션은 `node` 를 Bash 로 직접 부르지 못해(권한 거부) 같은 명령을 자식 프로세스 시험으로 대신 돌렸다. 가정: 출생지 서울은 표본에 `lat`·`lon` 만 넣고 `tzOffsetMinutes` 는 안 넣었다(엔진 기본값이 한국 시차). 통합 게이트(V1 의 TC-013 전체·V2 의 TC-033·034)는 batch 8 몫이라 미실행. 실제 604명 보정 결과는 batch 8 행에 있다 | skip: 이 worktree 에 `graphify-out/graph.json` 이 없다. `calibrate-timing.ts` 는 스텁의 `main(argv)` 시그니처에 선택 인자 `deps` 를 더했고(기본값 있음) 새 export 를 더했다. `readTimingSpecBlock` 은 시그니처 그대로 몸체만 채웠다. 호출부는 인수 시험과 새 시험뿐이다 | `quantileCuts` 의 위 컷 순번 `Math.floor(2n/3)` 을 `Math.round` 로 바꾸니 `604명이면 순번은 201 과 402 다` 가 `expected [ 0.333, 0.667 ] to deeply equal [ 0.333, 0.666 ]` 으로 red. 되돌린 뒤 green | 테스트: `apps/web/scripts/ops/__tests__/calibrate-timing.test.ts` ← V2 — 케이스 13개 / 경계값 5·단위 변환 0·판정 순서 4·null 빈값 4·화면 동작 0<br>테스트: `apps/web/test-support/timing-spec-doc.test.ts` ← V1(TC-013 도움 모듈) — 케이스 6개 / 경계값 2·단위 변환 0·판정 순서 0·null 빈값 4·화면 동작 0<br>테스트 이름: 제목 19개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 19개 = 케이스 19개, 모두 V·결함 종류 대응<br>주석 문체: 직역·의인화·자리 0건 |
-| 8 | | | | |
+| 8 | V1(통합 TC-001~005·013)·V2(033·034)·V3(006·007) 미충족: batch 8 를 시작하지 않았다. 멈춤 조건 `calibration_failed`: 보정 CLI 를 합성 604명으로 돌린 결과 다섯 후보 `[1, 1.25, 1.5, 0.75, 0.5]` 모두 어느 한 집단에서 유형 키 32개가 안 찼다. `bandCutsWithGender` `[0.2, 0.356]`. 후보별 유형 키 수(성별 있음/성별 없음): 1 → 31/31, 1.25 → 31/31, 1.5 → 31/31, 0.75 → 31/31, 0.5 → 32/31. 성별 없음 집단은 모든 후보에서 `축적-축적-속전-심화-만기` 가 0명이다. 표 전체는 위 「경계 상수 기록」. `spec.ts`·설계 스펙 문서·`AGENTS.md`·`docs/conventions.md` 는 고치지 않았다. gate: 미실행 — 멈춤 조건이라 상수를 박지 않았고 `task2-*` 인수 시험의 통과 여부는 이 batch 의 판정이 아니다 | skip: 이 batch 는 코드를 바꾸지 않았다 | 해당 없음: 코드 변경 없음 | 테스트: 미작성 — 이 batch 는 상수·문서만 바꾸는 계획이었고 멈춤 조건으로 바꾼 파일이 없다 |
 | 9 | | | | |
 
 ## N. Notes
