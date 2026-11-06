@@ -6,6 +6,7 @@ import { matchRead } from "@crossfate/match";
 import { buildMatchProfile, buildProfile, fallbackNames } from "@crossfate/narrate";
 
 import type { StoredMatch, StoredReading } from "@/lib/store";
+import { REFERENCE_TIME_2026_09_06 } from "@/test-support/timing-sample";
 
 import { getMatchPaidItemsSource, toMatchPaidItems } from "../match-paid-items-source";
 
@@ -37,8 +38,8 @@ function putMatch(id: string, a: string, b: string): void {
 // 궁합 페이지의 `buildMatchProfile` 호출과 같은 순서로 프로필을 직접 만든다. 닉네임이 없는 결과라 기본 이름을 쓴다.
 function profileFromPageOrder(inputA: BirthInput, inputB: BirthInput) {
   const fallback = fallbackNames("ko");
-  const crossA = crossRead(computeAll(inputA));
-  const crossB = crossRead(computeAll(inputB));
+  const crossA = crossRead(computeAll(inputA, REFERENCE_TIME_2026_09_06));
+  const crossB = crossRead(computeAll(inputB, REFERENCE_TIME_2026_09_06));
 
   return buildMatchProfile(
     matchRead(crossA, crossB),
