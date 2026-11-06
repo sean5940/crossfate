@@ -54,6 +54,7 @@ import { getReading } from "@/lib/store";
 import { getWeeklyViewStore, recordWeeklyView } from "@/server/metrics/weekly-views";
 import { legacyBodyOpen } from "@/server/open-step/legacy-body-gate";
 import { getNow } from "@/server/fortune-calendar/now-source";
+import { FIXED_READING_REFERENCE_TIME } from "@/server/reading-reference-time";
 import { isKoreanLocale, parsePaidMarker, periodCheckoutPath } from "@/server/fortune-calendar/products";
 import { isPhaseReleased } from "@/server/fortune-calendar/release";
 import { getResultYearView } from "@/server/fortune-calendar/result-year-view";
@@ -188,7 +189,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
     }
   }
 
-  const readings = computeAll(stored.input);
+  const readings = computeAll(stored.input, FIXED_READING_REFERENCE_TIME);
   const lucky = luckyItems(readings, locale);
 
   // 유료 리포트는 성별을 받아 열 해 흐름을 계산할 수 있을 때만 존재한다.
