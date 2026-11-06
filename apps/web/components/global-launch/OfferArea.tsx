@@ -3,7 +3,7 @@
 import type { JSX, ReactNode } from "react";
 
 import type { AppLocale } from "@/i18n/config";
-import { formatPriceLine, type SaleOffer } from "@/server/global-launch/sale-offer";
+import { formatPriceLine, isLocaleClosedOffer, type SaleOffer } from "@/server/global-launch/sale-offer";
 
 import { SaleUnavailableNotice } from "./SaleUnavailableNotice";
 import type { SaleMessages } from "./sale-messages";
@@ -17,7 +17,9 @@ export interface OfferAreaProps {
   legacyKoPrice?: ReactNode;
 }
 
-export function OfferArea({ offer, locale, messages, checkoutHref, legacyKoPrice }: OfferAreaProps): JSX.Element {
+export function OfferArea({ offer, locale, messages, checkoutHref, legacyKoPrice }: OfferAreaProps): JSX.Element | null {
+  // 판매 스위치가 꺼진 영어 화면은 안내 자리 자체를 내지 않는다. 결제 불가 안내도 두지 않는다(UXDR-0018).
+  if (isLocaleClosedOffer(offer)) return null;
   const screen = offerScreenOf(offer.product);
   const title = (
     <h2 className="text-lg font-bold break-keep" data-ux-key={uxKeyGL(screen, "offer_title")}>

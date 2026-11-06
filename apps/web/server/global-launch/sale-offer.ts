@@ -3,6 +3,7 @@ import { products } from "@crossfate/narrate";
 
 import type { AppLocale } from "@/i18n/config";
 import { classifyAccess, normalizeCountry, type AccessKind } from "@/lib/geo/sale-region";
+import { isPaidSaleOpen } from "@/server/paid-sale/paid-sale-gate";
 import { formatMajorAmount, type Currency, type PayChannel } from "@/server/payment/channel";
 import type { PremiumProduct } from "@/server/purchases/purchase-store";
 
@@ -20,7 +21,8 @@ export interface SaleContext {
 
 /**
  * 판매 불가 이유. `overseas_closed` 는 해외 결제 스위치가 꺼져 한국 밖 접속에 팔지 않는다는 뜻이다.
- * 화면은 이유와 상관없이 같은 결제 불가 안내를 보인다.
+ * `locale_closed` 는 판매 스위치가 꺼진 영어 화면이고 화면은 안내 자리를 아예 그리지 않는다.
+ * 나머지 이유는 화면이 이유와 상관없이 같은 결제 불가 안내를 보인다.
  */
 export type SaleUnavailableReason = "eu_uk" | "blocked" | "overseas_closed" | "locale_closed";
 
@@ -80,7 +82,8 @@ export function saleContextFor(input: {
 }
 
 /**
- * 영어판 스위치가 꺼졌으면 어느 갈래든 국내 KRW 로 판다(이 에픽 전 그대로. 해외 결제 스위치는 보지 않는다).
+ * 판매 스위치(`GLOBAL_SALES`)가 꺼졌으면 ADR-0021 언어 판정과 같은 값을 낸다. 한국어 화면은 접속 나라와 상관없이
+ * 국내 KRW 로 팔고(EU·영국도 막지 않는다) 영어 화면은 `locale_closed` 로 팔지 않는다. 해외 결제 스위치는 보지 않는다.
  * 켜졌으면 ADR-0012 2절 표를 따르되 해외 갈래는 엑심베이 USD 대신 국내와 같은 KG이니시스 채널에서
  * 원화 `OVERSEAS_PRICE_KRW` 로 판다(2026-11-01). 해외 결제 스위치가 꺼져 있으면 해외 갈래는 판매 불가다.
  */
@@ -92,7 +95,9 @@ export function resolveSaleOffer(ctx: SaleContext, product: PremiumProduct): Sal
     currency: "KRW",
     amount: domesticPriceKrw(product),
   };
-  if (!ctx.salesOpen) return domestic;
+  if (!ctx.salesOpen) {
+    return ctx.locale === "ko" ? domestic : { kind: "unavailable", product, reason: "locale_closed" };
+  }
 
   switch (ctx.access) {
     case "eu_uk":
@@ -114,18 +119,29 @@ export function resolveSaleOffer(ctx: SaleContext, product: PremiumProduct): Sal
   return { kind: "sell", product, channel: "domestic", currency: "KRW", amount: OVERSEAS_PRICE_KRW };
 }
 
-/** 이 판매 맥락에서 상품을 파는가. 몸체는 타입 기본값 스텁이고 TASK-14 가 채운다. */
+/**
+ * 이 판매 맥락에서 상품을 파는가. 판매 맥락을 만드는 동적 페이지(결과·궁합·결제 화면)가
+ * ADR-0021 `isPaidSaleOpen` 대신 부른다(ADR-0012 2절 「ADR-0021 과의 경계」).
+ */
 export function isPaidSaleOpenFor(ctx: SaleContext, product: PremiumProduct): boolean {
-  void ctx;
-  void product;
-  return false;
+  return resolveSaleOffer(ctx, product).kind === "sell";
 }
 
-/** 이 언어 화면에서 결제 진입을 여는가. 몸체는 타입 기본값 스텁이고 TASK-14 가 채운다. */
+/**
+ * 판매 스위치가 꺼진 영어 화면처럼 언어 때문에 팔지 않는 제안인가. 이 갈래는 유료 안내 자리와 결제 화면 자리를
+ * 아예 그리지 않는다(결제 불가 안내도 없다, UXDR-0018). EU·영국 같은 나라 때문의 판매 불가는 여기에 들지 않는다.
+ */
+export function isLocaleClosedOffer(offer: SaleOffer): boolean {
+  return offer.kind === "unavailable" && offer.reason === "locale_closed";
+}
+
+/**
+ * 이 언어 화면에서 결제 진입 링크를 여는가. 접속 나라를 읽지 않는 정적 페이지가 부른다.
+ * 판매 스위치가 켜졌으면 en·ko 모두 열고(나라 판정은 링크가 데려가는 결과·궁합·결제 화면이 한다)
+ * 꺼졌으면 ADR-0021 `isPaidSaleOpen(locale)` 과 같다.
+ */
 export function paidEntryOpenForLocale(locale: AppLocale, salesOpen: boolean): boolean {
-  void locale;
-  void salesOpen;
-  return false;
+  return salesOpen || isPaidSaleOpen(locale);
 }
 
 /** 국내 가격표 가격과 다른 값으로 파는가. 해외 원화 가격이나 USD 로 팔 때 참이다. */
@@ -179,12 +195,14 @@ export function formatPriceLine(offer: Extract<SaleOffer, { kind: "sell" }>, loc
 /**
  * 사전 문장에 박힌 국내 원화 가격(en "₩1,000")을 판매 제안 가격으로 바꾼다. 결과 화면 궁합 안내 줄이 쓴다.
  * 사전은 아홉 언어가 같은 자리 표시를 지켜야 해서(`scripts/i18n/check-locale`) 가격 자리를 따로 두지 않았다.
- * 국내 가격표와 다른 가격으로 팔 때만 바꾸고 국내 판매·스위치 끔은 문장을 그대로 돌려준다.
+ * 국내 가격표와 다른 가격으로 팔 때만 바꾸고 국내 판매·판매 스위치 끔(`locale_closed`)은 문장을 그대로 돌려준다.
  * 영어 화면의 해외 원화 판매는 `formatOfferAmount` 대로 달러 참고와 청구 원화를 함께 넣는다.
  * 판매 불가(EU·영국·막는 나라·해외 결제 꺼짐)면 가격이 든 ` · ` 조각을 떼어 낸다. 살 수 없는 손님에게 가격을 보이면
  * 살 수 있다고 읽히기 때문이다(2026-11-01 영어 문구 검수).
  */
 export function withOfferPrice(text: string, offer: SaleOffer, locale: AppLocale): string {
+  // 판매 스위치가 꺼진 영어 화면은 지금 운영(ADR-0021) 문장 그대로 둔다(ADR-0012 2절).
+  if (isLocaleClosedOffer(offer)) return text;
   const domesticPrice = formatPrice("KRW", domesticPriceKrw(offer.product), locale);
   if (offer.kind === "unavailable") return withoutPriceSegment(text, domesticPrice);
   if (!isOffListPrice(offer)) return text;

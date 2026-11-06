@@ -69,6 +69,8 @@ export interface LocalePageInput {
 
 export async function localePageElement(input: LocalePageInput): Promise<JSX.Element> {
   // 시험 본문은 환경 값이 켜지기 전에 돌므로 직접 켠다. 각 시험 파일의 afterEach 가 되돌린다.
+  // 영어 화면은 ENABLED_LOCALES 에 en 이 있으면 스위치와 상관없이 그려지므로 늘 켠다.
+  vi.stubEnv("ENABLED_LOCALES", "ko,en");
   if (input.salesOpen !== false) vi.stubEnv("GLOBAL_LAUNCH", "on");
   const locale = input.locale;
   const id = input.params?.id ?? "";
@@ -146,9 +148,10 @@ export async function createMatchForTest(input: {
 
 /**
  * 운영 폼이 보내는 칸과 같은 이름으로 생년월일 폼을 만든다. 출생지는 있을 때만 넣는다.
- * 스위치가 꺼져 있으면 제출이 en 을 꺼진 언어로 보고 ko 경로를 내므로 localePageElement 처럼 직접 켠다.
+ * ENABLED_LOCALES 에 en 이 없으면 제출이 en 을 꺼진 언어로 보고 ko 경로를 내므로 localePageElement 처럼 직접 켠다.
  */
 function birthForm(input: { birthDate: string; birthTime?: string; birthPlace?: string; locale: AppLocale }): FormData {
+  vi.stubEnv("ENABLED_LOCALES", "ko,en");
   vi.stubEnv("GLOBAL_LAUNCH", "on");
   const form = new FormData();
   form.set("locale", input.locale);
@@ -179,7 +182,7 @@ export async function entryResponseForTest(input: EntryRequestInput): Promise<Re
     headers.set("accept-language", input.acceptLanguage);
   }
   const request = new Request(`https://example.test${input.url}`, { headers });
-  const env = (input.globalLaunch ?? true) ? { GLOBAL_LAUNCH: "on" } : {};
+  const env = (input.globalLaunch ?? true) ? { ENABLED_LOCALES: "ko,en", GLOBAL_LAUNCH: "on" } : { ENABLED_LOCALES: "ko,en" };
   const decision = decideEntry(request, input.cfCountry, env);
   return decision.kind === "respond" ? decision.response : "pass";
 }

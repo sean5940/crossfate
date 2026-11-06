@@ -55,6 +55,21 @@ describe("로케일 없는 주소의 첫 진입 이동 위치", () => {
     expect(entryRedirectLocation(new URL("https://x/english"), EN, true)).toBe("/en/english");
   });
 
+  it("켜진 로케일은 env 로 받아 en 과 ja 접두어 주소는 이동하지 않는다", () => {
+    const env = { ENABLED_LOCALES: "ko,en,ja" };
+    expect(entryRedirectLocation(new URL("https://x/en/birth"), EN, true, env)).toBeNull();
+    expect(entryRedirectLocation(new URL("https://x/ja/birth"), EN, true, env)).toBeNull();
+    expect(entryRedirectLocation(new URL("https://x/birth"), EN, true, env)).toBe("/en/birth");
+    // env 에 en 이 없으면 /en 도 접두어 없는 주소로 본다.
+    expect(entryRedirectLocation(new URL("https://x/en/birth"), EN, true, { ENABLED_LOCALES: "ko" })).toBe("/en/en/birth");
+  });
+
+  it("ko 로 고른 접속은 켜진 언어와 상관없이 null 이다", () => {
+    for (const enabled of ["ko", "ko,en", "ko,en,ja"]) {
+      expect(entryRedirectLocation(new URL("https://x/birth"), "ko", true, { ENABLED_LOCALES: enabled }), enabled).toBeNull();
+    }
+  });
+
   it("Next 내부 경로와 api 와 점이 든 정적 파일 주소는 이동하지 않는다", () => {
     for (const path of ["/_next/static/x.js", "/api/open-step/open", "/robots.txt", "/types/a.webp"]) {
       expect(entryRedirectLocation(new URL(`https://x${path}`), EN, true), path).toBeNull();
