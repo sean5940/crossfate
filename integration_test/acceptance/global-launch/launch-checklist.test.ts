@@ -1,18 +1,21 @@
 // @vitest-environment node
 /**
- * 영어판 배포 준비 판정 인수 테스트다. TC-global-launch-007 을 본다.
+ * 배포 준비 판정 인수 테스트다. TC-global-launch-007 을 본다.
  *
  * 이 파일은 화면을 그리지 않아 셈 도우미 머리 단언을 두지 않는다.
  * 체크리스트 마크다운 열 구성은 입력 사본에 없어 `| 항목 | 상태 | 확인 시각 | 근거 |` 로 가정했다.
  * 구현 task 의 실제 열과 다르면 `checklistMarkdown` 한 곳만 고친다.
+ * 각 시험은 항목 상수 대조를 맨 앞에 둔다. 옛 항목 이름을 쓰는 구현은 새 이름 픽스처를 못 읽으므로
+ * 그 구현 위에서도 읽기 결과가 아니라 상수 대조에서 먼저 실패하게 하려는 것이다.
  */
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
+  EXIMBAY_OPEN_PREREQUISITES,
   GLOBAL_LAUNCH_CHECKLIST_ITEMS,
   checkLaunchReadiness,
-  checkOverseasSalesReadiness,
+  eximbayOpenedAtOf,
   parseLaunchChecklist,
 } from "@/scripts/lib/launch-checklist";
 
@@ -26,25 +29,36 @@ vi.mock("@/i18n/config", async (importOriginal) => (await import("./support/swit
 
 afterEach(restoreEnv);
 
-const LAUNCH_AT = new Date("2026-11-10T09:00:00+09:00");
-const BEFORE_LAUNCH = "2026-11-09T09:00:00+09:00";
+/** 엑심베이 결제를 연 시각 E 다. */
+const EXIMBAY_OPENED_AT = "2026-11-20T09:00:00+09:00";
+const E = new Date(EXIMBAY_OPENED_AT);
+const BEFORE_E = "2026-11-19T09:00:00+09:00";
+const ENGLISH_LAUNCHED_AT = "2026-11-01T21:52:00+09:00";
 
-/**
- * 영어판 켜기 전에 확인돼야 하는 앞 여섯 항목이다. 구현 상수를 읽지 않고 따로 적었다.
- * 2026-11-01 해외 결제가 엑심베이에서 KG이니시스 해외카드로 바뀌고 영어판을 특약 승인 전에 먼저 열기로 해서
- * `엑심베이 가맹 승인과 운영 채널 키` 는 빠지고 `이니시스 해외카드 특약 승인` 은 영어판 켜기 뒤 해외 결제 켜기의 조건이 됐다.
- */
-const REQUIRED_BEFORE_LAUNCH = [
+/** ADR-0015 6절의 열 항목을 그 순서로 따로 적었다. 구현 상수를 읽지 않는다. */
+const CHECKLIST_ITEMS = [
+  "영어판 켜기 배포",
   "이관 적용",
-  "스위치 끈 코드 배포",
+  "판매 스위치 끈 코드 배포",
   "검증 배포 확인",
+  "엑심베이 가맹 승인과 운영 채널 키",
+  "모델 검수",
+  "운영자 훑어봄",
+  "공통 영어 약관 운영자 확인",
+  "엑심베이 결제 열기",
+  "90일 해외 결제 건수",
+] as const;
+
+/** 엑심베이 결제를 열기 전에 확인돼 있어야 하는 일곱 항목이다. `영어판 켜기 배포` 는 들지 않는다. */
+const PREREQUISITES = [
+  "이관 적용",
+  "판매 스위치 끈 코드 배포",
+  "검증 배포 확인",
+  "엑심베이 가맹 승인과 운영 채널 키",
   "모델 검수",
   "운영자 훑어봄",
   "공통 영어 약관 운영자 확인",
 ] as const;
-
-/** 영어판을 켠 뒤에 채우는 항목이다. */
-const AFTER_LAUNCH = ["영어판 켜기 배포", "이니시스 해외카드 특약 승인", "해외 결제 켜기 배포", "90일 해외 결제 건수"] as const;
 
 interface Row {
   name: string;
@@ -52,11 +66,19 @@ interface Row {
   at: string;
 }
 
-/** 앞 여섯 항목이 모두 영어판 켜기 전에 확인됨이고 뒤 네 항목은 아직 미확인인 행이다. */
-function readyRows(): Row[] {
-  const rows: Row[] = REQUIRED_BEFORE_LAUNCH.map((name) => ({ name, status: "확인됨", at: BEFORE_LAUNCH }));
-  rows.push(...AFTER_LAUNCH.map((name): Row => ({ name, status: "미확인", at: "" })));
-  return rows;
+/** 픽스처 (a): 일곱 항목은 E 전에 확인됨, 영어판 켜기는 11-01 에 확인됨, 엑심베이 결제 열기는 E 에 확인됨이다. */
+function fixtureA(): Row[] {
+  return CHECKLIST_ITEMS.map((name): Row => {
+    if ((PREREQUISITES as readonly string[]).includes(name)) return { name, status: "확인됨", at: BEFORE_E };
+    if (name === "영어판 켜기 배포") return { name, status: "확인됨", at: ENGLISH_LAUNCHED_AT };
+    if (name === "엑심베이 결제 열기") return { name, status: "확인됨", at: EXIMBAY_OPENED_AT };
+    return { name, status: "미확인", at: "" };
+  });
+}
+
+/** (a) 에서 이름이 `name` 인 행 하나만 바꾼 픽스처다. */
+function fixtureAWith(name: string, change: Partial<Row>): Row[] {
+  return fixtureA().map((row) => (row.name === name ? { ...row, ...change } : row));
 }
 
 function checklistMarkdown(rows: readonly Row[]): string {
@@ -64,53 +86,64 @@ function checklistMarkdown(rows: readonly Row[]): string {
   return ["| 항목 | 상태 | 확인 시각 | 근거 |", "| --- | --- | --- | --- |", ...lines].join("\n");
 }
 
-function readinessOf(rows: readonly Row[]) {
+function judge(rows: readonly Row[]) {
   const items = parseLaunchChecklist(checklistMarkdown(rows));
-  return { items, readiness: checkLaunchReadiness(items, LAUNCH_AT) };
+  return { items, openedAt: eximbayOpenedAtOf(items), readiness: checkLaunchReadiness(items, E) };
+}
+
+/** 항목 상수가 ADR-0015 6절 열 항목과 일곱 선행 항목을 그 순서로 담는지 먼저 본다. */
+function expectChecklistConstants(): void {
+  expect([...GLOBAL_LAUNCH_CHECKLIST_ITEMS], "GLOBAL_LAUNCH_CHECKLIST_ITEMS").toEqual([...CHECKLIST_ITEMS]);
+  expect([...EXIMBAY_OPEN_PREREQUISITES], "EXIMBAY_OPEN_PREREQUISITES").toEqual([...PREREQUISITES]);
+  expect([...EXIMBAY_OPEN_PREREQUISITES] as string[], "선행 항목에 영어판 켜기 배포").not.toContain("영어판 켜기 배포");
 }
 
 describe("TC-global-launch-007 배포 준비 판정", () => {
-  it("TC-global-launch-007 앞 여섯 항목이 모두 영어판 켜기 시각보다 앞서 확인됨이면 이니시스 특약 승인 전이라도 ready 다", () => {
-    const { items, readiness } = readinessOf(readyRows());
+  it("TC-global-launch-007 (a) 일곱 선행 항목이 모두 엑심베이 결제를 연 시각보다 앞서 확인됨이면 연 시각을 읽고 ready 다", () => {
+    expectChecklistConstants();
+    const { openedAt, readiness } = judge(fixtureA());
 
-    expect(items, "읽은 체크리스트 항목").toHaveLength(10);
+    expect(openedAt?.getTime(), "엑심베이 결제를 연 시각").toBe(E.getTime());
     expect(readiness).toEqual({ ready: true });
-    expect(GLOBAL_LAUNCH_CHECKLIST_ITEMS, "체크리스트 항목 이름").toEqual(expect.arrayContaining(["모델 검수", "운영자 훑어봄"]));
   });
 
-  it("TC-global-launch-007 모델 검수 확인 시각이 영어판 켜기 시각과 같으면 앞서지 않아 모델 검수가 막는다", () => {
-    const rows = readyRows().map((row) => (row.name === "모델 검수" ? { ...row, at: "2026-11-10T09:00:00+09:00" } : row));
+  it("TC-global-launch-007 (b) 모델 검수 확인 시각이 엑심베이 결제를 연 시각과 같으면 앞서지 않아 모델 검수가 막는다", () => {
+    expectChecklistConstants();
+    const { readiness } = judge(fixtureAWith("모델 검수", { at: EXIMBAY_OPENED_AT }));
 
-    const { items, readiness } = readinessOf(rows);
-
-    expect(items, "읽은 체크리스트 항목").toHaveLength(10);
     expect(readiness.ready, "ready").toBe(false);
     expect(readiness.ready ? [] : readiness.blocking, "막는 항목").toContain("모델 검수");
   });
 
-  it("TC-global-launch-007 운영자 훑어봄이 미확인이면 ready 가 아니고 운영자 훑어봄이 막는다", () => {
-    const rows = readyRows().map((row): Row => (row.name === "운영자 훑어봄" ? { ...row, status: "미확인", at: "" } : row));
+  it("TC-global-launch-007 (c) 운영자 훑어봄이 미확인이면 ready 가 아니고 운영자 훑어봄이 막는다", () => {
+    expectChecklistConstants();
+    const { readiness } = judge(fixtureAWith("운영자 훑어봄", { status: "미확인" }));
 
-    const { items, readiness } = readinessOf(rows);
-
-    expect(items, "읽은 체크리스트 항목").toHaveLength(10);
     expect(readiness.ready, "ready").toBe(false);
     expect(readiness.ready ? [] : readiness.blocking, "막는 항목").toContain("운영자 훑어봄");
   });
 
-  it("TC-global-launch-007 해외 결제 켜기는 이니시스 특약 승인 전이면 특약 승인이 막고 승인 뒤에는 ready 다", () => {
-    const salesAt = new Date("2026-11-20T09:00:00+09:00");
-    const launched = readyRows().map((row): Row =>
-      row.name === "영어판 켜기 배포" ? { ...row, status: "확인됨", at: "2026-11-10T09:00:00+09:00" } : row,
-    );
-    const approved = launched.map((row): Row =>
-      row.name === "이니시스 해외카드 특약 승인" ? { ...row, status: "확인됨", at: "2026-11-15T09:00:00+09:00" } : row,
-    );
+  it("TC-global-launch-007 (d) 영어판 켜기 배포가 미확인이어도 ready 다", () => {
+    expectChecklistConstants();
+    const { readiness } = judge(fixtureAWith("영어판 켜기 배포", { status: "미확인" }));
 
-    const before = checkOverseasSalesReadiness(parseLaunchChecklist(checklistMarkdown(launched)), salesAt);
-    const after = checkOverseasSalesReadiness(parseLaunchChecklist(checklistMarkdown(approved)), salesAt);
+    expect(readiness).toEqual({ ready: true });
+  });
 
-    expect(before, "특약 승인 전").toEqual({ ready: false, blocking: ["이니시스 해외카드 특약 승인"] });
-    expect(after, "특약 승인 뒤").toEqual({ ready: true });
+  it("TC-global-launch-007 (e) 지난 판 이름 스위치 끈 코드 배포 행은 판매 스위치 끈 코드 배포로 읽히고 ready 다", () => {
+    expectChecklistConstants();
+    const { items, readiness } = judge(fixtureAWith("판매 스위치 끈 코드 배포", { name: "스위치 끈 코드 배포" }));
+
+    const renamed = items.find((item) => (item.name as string) === "판매 스위치 끈 코드 배포");
+    expect(renamed, "판매 스위치 끈 코드 배포로 읽힌 행").toBeDefined();
+    expect(renamed?.status, "그 행의 상태").toBe("확인됨");
+    expect(readiness).toEqual({ ready: true });
+  });
+
+  it("TC-global-launch-007 (f) 엑심베이 결제 열기가 미확인이면 엑심베이 결제를 연 시각이 없다", () => {
+    expectChecklistConstants();
+    const { openedAt } = judge(fixtureAWith("엑심베이 결제 열기", { status: "미확인" }));
+
+    expect(openedAt, "엑심베이 결제를 연 시각").toBeNull();
   });
 });
