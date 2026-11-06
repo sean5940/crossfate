@@ -99,11 +99,36 @@ export function reduceNumber(value: number): number {
   return n;
 }
 
+/** 한 자리(1~9)가 될 때까지 자릿수를 더한다. 마스터 넘버도 줄인다. */
+function reduceToDigit(value: number): number {
+  let n = Math.abs(value);
+  while (n > 9) {
+    n = String(n)
+      .split("")
+      .reduce((sum, ch) => sum + Number(ch), 0);
+  }
+  return n;
+}
+
+/**
+ * 생애 주기 수. 첫 주기는 생월, 둘째는 생일, 셋째는 생년을 한 자리로 줄인 수다.
+ * 기준 시각을 읽지 않으며 마스터 넘버를 두지 않는다.
+ */
+export function lifeCycleNumbers(
+  year: number,
+  month: number,
+  day: number,
+): [number, number, number] {
+  return [reduceToDigit(month), reduceToDigit(day), reduceToDigit(year)];
+}
+
 export interface NumerologyRaw {
   /** 생년월일 전체를 더해 줄인 수. 인생 방향을 뜻한다. */
   lifePath: NumberMeaning;
   /** 태어난 날짜만 줄인 수. 타고난 재능을 뜻한다. */
   birthday: NumberMeaning;
+  /** 생애 주기 수 셋(생월·생일·생년). 시기 축이 본다. */
+  lifeCycles: [number, number, number];
   /** 올해의 개인년. 시기 축이 본다. */
   personalYear: { year: number; number: NumberMeaning };
 }
@@ -129,6 +154,7 @@ export function computeNumerology(
   const raw: NumerologyRaw = {
     lifePath: NUMBER_MEANINGS[lifePathN] ?? NUMBER_MEANINGS[9]!,
     birthday: NUMBER_MEANINGS[birthdayN] ?? NUMBER_MEANINGS[9]!,
+    lifeCycles: lifeCycleNumbers(year, month, day),
     personalYear: {
       year: thisYear,
       number: NUMBER_MEANINGS[personalYearN] ?? NUMBER_MEANINGS[9]!,

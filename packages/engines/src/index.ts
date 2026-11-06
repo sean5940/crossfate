@@ -15,6 +15,7 @@ export { computeThai, type ThaiRaw, type TaksaPlacement } from "./thai/index";
 export { computeWestern, SIGNS, type WesternRaw, type Sign } from "./western/index";
 export {
   computeNumerology,
+  lifeCycleNumbers,
   type NumerologyRaw,
   type NumberMeaning,
   type NumberTraits,
