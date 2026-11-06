@@ -11,6 +11,8 @@ vi.mock("@/lib/store", () => ({
   getReading: async (id: string) => (id === "r-fixed" ? STORED : null),
 }));
 
+import { REFERENCE_TIME_2026_09_06 } from "@/test-support/timing-sample";
+
 import { buildResultReading } from "../result-reading";
 import type { ResultReading } from "../result-reading-source";
 import { getResultReadingSource } from "../result-reading-source";
@@ -82,15 +84,15 @@ describe("결과 읽기 원천의 기준 시각", () => {
     }
   });
 
-  it("요청 시각을 그대로 기준 시각으로 넘겨 만든 읽기와 같다", async () => {
+  it("요약 밖의 읽기는 고정 기준 시각(옛 결과 페이지의 기준 시각)으로 만든다", async () => {
     const fromSource = await readAt(FIRST_OF_2027, "en");
-    const expected = await buildResultReading(STORED.input, "en", new Date(FIRST_OF_2027), 2027);
+    const expected = await buildResultReading(STORED.input, "en", REFERENCE_TIME_2026_09_06, 2027);
     expect(fromSource).toEqual({ ...expected, resultId: "r-fixed" });
 
-    // 2026 년 안에서는 요약까지 그 요청 시각으로 만든 읽기와 같다.
+    // 2026 년 안에서는 요약까지 옛 결과 페이지(고정 기준 시각 하나로 만든 읽기)와 같다.
     const in2026 = await readAt("2026-10-14T12:00:00+09:00", "en");
-    const direct = await buildResultReading(STORED.input, "en", new Date("2026-10-14T12:00:00+09:00"), 2026);
-    expect(in2026).toEqual({ ...direct, resultId: "r-fixed" });
+    const legacy = await buildResultReading(STORED.input, "en", REFERENCE_TIME_2026_09_06);
+    expect(in2026).toEqual({ ...legacy, resultId: "r-fixed" });
   });
 
   it("모르는 결과면 null 이다", async () => {

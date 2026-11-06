@@ -5,6 +5,7 @@ import type { Locale as AppLocale } from "@crossfate/narrate";
 
 import { getReading } from "@/lib/store";
 import { kstYear } from "@/server/fortune-calendar/kst-period";
+import { FIXED_READING_REFERENCE_TIME } from "@/server/reading-reference-time";
 
 import { buildResultReading } from "./result-reading";
 
@@ -61,7 +62,7 @@ export function isTimingAxisSource(source: SentenceSource): boolean {
 }
 
 export interface ResultReadingSource {
-  /** `now` 는 올해 운세 요약 한 줄의 해(한국 시간)를 정하는 데만 쓴다. 나머지 읽기는 시각을 읽지 않는다. */
+  /** `now` 는 올해 운세 요약 한 줄의 해(한국 시간)를 정하는 데만 쓴다. 나머지 읽기는 고정 기준 시각으로 만든다. */
   reading(resultId: string, locale: AppLocale, now: Date): Promise<ResultReading | null>;
 }
 
@@ -70,9 +71,11 @@ export function getResultReadingSource(): ResultReadingSource {
     reading: async (resultId, locale, now) => {
       const stored = await getReading(resultId);
       if (!stored) return null;
-      // 유형·판정·문장은 시각을 읽지 않는다(ADR-0026). 올해 운세 요약 한 줄만 `now` 의 한국 시간 해(`kstYear`)를 따라
+      // 요청 시각은 올해 운세 요약 한 줄에만 흐른다(ADR-0026 2.4). 그 한 줄은 `now` 의 한국 시간 해(`kstYear`)를 따라
       // 1월 1일 0시(KST)에 바뀐다(2026-11-04 사용자 결정). fortune-calendar 올해 영역도 같은 `kstYear` 로 해를 정한다(ADR-0005).
-      const reading = await buildResultReading(stored.input, locale, now, kstYear(now));
+      // 나머지 읽기는 옛 결과 페이지와 같은 고정 기준 시각으로 만든다. 요청 시각을 넘기면 대운 구간 같은 시기 값이
+      // 읽기 안으로 들어와, 그 값을 문장에 싣는 순간 같은 결과의 문장이 날짜에 따라 바뀐다.
+      const reading = await buildResultReading(stored.input, locale, FIXED_READING_REFERENCE_TIME, kstYear(now));
       return { ...reading, resultId };
     },
   };
