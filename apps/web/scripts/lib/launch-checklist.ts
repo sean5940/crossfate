@@ -104,7 +104,10 @@ function readinessOf(
   return blocking.length === 0 ? { ready: true } : { ready: false, blocking };
 }
 
-/** 영어판을 켜도 되는지 본다. 앞 여섯 항목이 모두 `확인됨` 이고 확인 시각이 켜기 시각보다 앞설 때만 ready 다. 같은 시각은 앞서지 않는다. */
+/**
+ * 영어판을 켜도 되는지 본다. 앞 여섯 항목이 모두 `확인됨` 이고 확인 시각이 둘째 인자 시각보다 앞설 때만 ready 다. 같은 시각은 앞서지 않는다.
+ * 둘째 인자 이름은 ADR-0015 6절을 따라 `eximbayOpenedAt` 으로 먼저 바꿨다. 지금 판정은 여전히 영어판 켜기 시각을 받는 옛 뜻이고 뒤 task 가 ADR 대로 맞춘다.
+ */
 export function checkLaunchReadiness(items: readonly ChecklistItem[], eximbayOpenedAt: Date): LaunchReadiness {
   return readinessOf(REQUIRED_BEFORE_LAUNCH, items, eximbayOpenedAt);
 }

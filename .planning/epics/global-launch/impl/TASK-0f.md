@@ -170,6 +170,8 @@ V4 base 비교(메인, 커밋 df2bc6eb 기준): base 는 `git worktree add --det
 - 새로 깨진 세 건은 모두 `integration_test/acceptance/global-launch/start-checkout.test.ts` 다. 116·156·189행이 `saleContextFor` 에 옛 칸 이름 `globalLaunch: true` 를 넘겨 `salesOpen` 이 undefined 가 되고 판매 제안이 국내 KRW 로 떨어진다.
 - 결정 기록(시험 수정 요청): 이 시험은 QA 소유이고 이 task 가 의도해 바꾼 칸 이름(ADR-0012 6절 `SaleContext.salesOpen`, context `TASK-0f.md` 2절 원문 "지난 판의 globalLaunch 칸을 이 이름으로 바꾼다")의 옛 이름을 쓴다. 구현은 ADR 대로 두고 호환 별칭은 V2(0줄)가 막는다. 그래서 구현을 고치지 않고 시험 수정을 요청한다.
 - 탐침 결과: 세 줄의 `globalLaunch: true` 만 `salesOpen: true` 로 바꾸면 `corepack pnpm test integration_test/acceptance/global-launch/start-checkout.test.ts` 가 5건 모두 통과한다. 탐침은 Edit 로 되돌렸고 커밋하지 않았다.
+- 리뷰가 더 짚은 곳: `integration_test/acceptance/global-launch/checkout-price.test.ts:69·80·82` 와 `eximbay-settle.test.ts:148` 도 시험 진입점에 옛 칸 `globalLaunch: false` 를 넘긴다. 이 칸은 이제 무시돼 `salesOpen` 기본값 true 로 돈다. KR·ko 접속이라 판매 제안이 같아 지금은 통과하지만 시험이 뜻한 판(판매 스위치 꺼짐)을 보지 않으므로 같은 시험 수정 요청에 넣는다.
+- `paidAt` 의 빈 문자열은 자리만 잡은 값이다. 저장된 결제 시각을 읽기 전에는 ops 스크립트 출력의 `paidAt` 을 집계에 쓰지 않는다.
 - base 부터 실패한 TC-epic-20261102-040 은 이 PR 이 건드린 파일과 무관하다(처리방침 골든).
 
 ## N. Notes
