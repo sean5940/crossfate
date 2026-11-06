@@ -11,6 +11,7 @@ import {
   type AxisVerdict,
   type CrossReading,
   type DomainId,
+  typeKeyOf,
 } from "@crossfate/axes";
 import type { SystemId } from "@crossfate/engines";
 
@@ -192,15 +193,8 @@ export function buildProfile(
   const verdicts = cross.verdicts;
   const agreementScore = agreementOf(verdicts);
 
-  // 다섯 축이 각각 어느 쪽으로 기울었는지로 유형을 찾는다.
-  const temperament = domainAverage(verdicts, "A") >= 0 ? "발산" : "축적";
-  const wealth = domainAverage(verdicts, "B") >= 0 ? "순환" : "축적";
-  const relation = domainAverage(verdicts, "C") >= 0 ? "속전" : "만전";
-  const work = domainAverage(verdicts, "D") >= 0 ? "확장" : "심화";
-  const timing = domainAverage(verdicts, "E") >= 0 ? "만기" : "조기";
-
-  // 다섯 축의 방향으로 서른두 가지 이름 가운데 하나를 찾는다.
-  const key = `${temperament}-${wealth}-${relation}-${work}-${timing}`;
+  // 다섯 영역이 각각 어느 쪽으로 기울었는지로 서른두 가지 이름 가운데 하나를 찾는다.
+  const key = typeKeyOf(verdicts);
   const manySplits = cross.splits.length >= 5;
   const type = typeNameFor(key, cross.splits.length, locale);
   const typeName = type.name;
