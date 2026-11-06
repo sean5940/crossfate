@@ -133,10 +133,13 @@ export interface NumerologyRaw {
   personalYear: { year: number; number: NumberMeaning };
 }
 
-export function computeNumerology(
+/** 출생 정보만으로 정해지는 수비학 값. 개인년은 기준 시각이 있어야 해서 뺀다. */
+export type NumerologyBirthRaw = Omit<NumerologyRaw, "personalYear">;
+
+/** 기준 시각을 읽지 않는 수비학 값. 개인년은 `computeNumerology` 가 더한다. */
+export function computeNumerologyBirth(
   input: BirthInput,
-  now: Date = new Date(),
-): SystemReading<NumerologyRaw> {
+): SystemReading<NumerologyBirthRaw> {
   const { year, month, day } = parseBirth(input);
 
   const digitsSum = `${year}${month}${day}`
@@ -146,19 +149,10 @@ export function computeNumerology(
   const lifePathN = reduceNumber(digitsSum);
   const birthdayN = reduceNumber(day);
 
-  const thisYear = now.getFullYear();
-  const personalYearN = reduceNumber(
-    reduceNumber(month) + reduceNumber(day) + reduceNumber(thisYear),
-  );
-
-  const raw: NumerologyRaw = {
+  const raw: NumerologyBirthRaw = {
     lifePath: NUMBER_MEANINGS[lifePathN] ?? NUMBER_MEANINGS[9]!,
     birthday: NUMBER_MEANINGS[birthdayN] ?? NUMBER_MEANINGS[9]!,
     lifeCycles: lifeCycleNumbers(year, month, day),
-    personalYear: {
-      year: thisYear,
-      number: NUMBER_MEANINGS[personalYearN] ?? NUMBER_MEANINGS[9]!,
-    },
   };
 
   return {
@@ -166,4 +160,27 @@ export function computeNumerology(
     raw,
     summary: `생명수 ${raw.lifePath.n} ${raw.lifePath.ko} · 재능수 ${raw.birthday.n}`,
   };
+}
+
+export function computeNumerology(
+  input: BirthInput,
+  now: Date = new Date(),
+): SystemReading<NumerologyRaw> {
+  const birth = computeNumerologyBirth(input);
+  const { month, day } = parseBirth(input);
+
+  const thisYear = now.getFullYear();
+  const personalYearN = reduceNumber(
+    reduceNumber(month) + reduceNumber(day) + reduceNumber(thisYear),
+  );
+
+  const raw: NumerologyRaw = {
+    ...birth.raw,
+    personalYear: {
+      year: thisYear,
+      number: NUMBER_MEANINGS[personalYearN] ?? NUMBER_MEANINGS[9]!,
+    },
+  };
+
+  return { system: "numerology", raw, summary: birth.summary };
 }
