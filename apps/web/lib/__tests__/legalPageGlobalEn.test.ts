@@ -17,7 +17,10 @@ const LEGAL_BODY_KEY = 'data-ux-key="ux.global_launch.05.legal_body"';
 const BUSINESS_CARD_START = '<section class="mt-12';
 const HANGUL = /[ㄱ-ㅎㅏ-ㅣ가-힣]/;
 
-beforeEach(() => vi.stubEnv("GLOBAL_LAUNCH", "on"));
+beforeEach(() => {
+  vi.stubEnv("ENABLED_LOCALES", "ko,en");
+  vi.stubEnv("GLOBAL_LAUNCH", "on");
+});
 afterEach(() => {
   vi.unstubAllEnvs();
   visitor.country = null;
