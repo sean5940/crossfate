@@ -7,6 +7,7 @@
  */
 
 import { parseBirth } from "../julian";
+import { kstYear } from "../kst";
 import type { BirthInput, SystemReading } from "../types";
 
 /** 수의 성질. 판정 축 매핑이 읽는 수치다. */
@@ -164,12 +165,12 @@ export function computeNumerologyBirth(
 
 export function computeNumerology(
   input: BirthInput,
-  now: Date = new Date(),
+  now: Date,
 ): SystemReading<NumerologyRaw> {
   const birth = computeNumerologyBirth(input);
   const { month, day } = parseBirth(input);
 
-  const thisYear = now.getFullYear();
+  const thisYear = kstYear(now);
   const personalYearN = reduceNumber(
     reduceNumber(month) + reduceNumber(day) + reduceNumber(thisYear),
   );

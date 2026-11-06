@@ -7,6 +7,7 @@
  */
 
 import { standardCivil, standardOffset } from "../julian";
+import { kstYear } from "../kst";
 import type { BirthInput, SystemReading } from "../types";
 import {
   BRANCHES,
@@ -206,7 +207,7 @@ export function computeSajuBirth(input: BirthInput): SystemReading<SajuBirthRaw>
 
 export function computeSaju(
   input: BirthInput,
-  now: Date = new Date(),
+  now: Date,
 ): SystemReading<SajuRaw> {
   const birth = computeSajuBirth(input);
   const { hasHour, luck, luckDirection: direction, ...head } = birth.raw;
@@ -214,7 +215,7 @@ export function computeSaju(
   const dayEl = birth.raw.dayElement;
   const dayPol = stemPolarity(birth.raw.day.stem);
 
-  const thisYear = now.getFullYear();
+  const thisYear = kstYear(now);
   const yearIdx = ((thisYear - 4) % 60 + 60) % 60;
   const currentPillar: Pillar = {
     stem: STEMS[yearIdx % 10]!,
@@ -224,7 +225,7 @@ export function computeSaju(
   let nowLuck: SajuRaw["currentLuck"] = null;
   if (luck) {
     // 한국 나이로 센다. 사주에서 대운을 셀 때 쓰는 방식이다.
-    const age = now.getFullYear() - civil.year + 1;
+    const age = thisYear - civil.year + 1;
     const found = currentLuck(luck, age);
     if (found) nowLuck = { ...found, age };
   }

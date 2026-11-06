@@ -5,14 +5,16 @@ import { computeSaju, yearPillar } from "../saju";
 import { termJdn } from "../solarTerms";
 import { computeWestern } from "../western";
 
+const NOW = new Date("2026-09-06T00:00:00+09:00");
+
 describe("서머타임", () => {
   // 1987년 7월 서울은 서머타임이라 시계가 UTC+10 이었다.
   const summer = { date: "1987-07-15", time: "00:30", tzOffsetMinutes: 600, dstMinutes: 60 };
   const standard = { date: "1987-07-14", time: "23:30", tzOffsetMinutes: 540 };
 
   it("사주는 서머타임을 걷어 낸 표준시로 기둥을 세운다", () => {
-    const a = computeSaju(summer).raw;
-    const b = computeSaju(standard).raw;
+    const a = computeSaju(summer, NOW).raw;
+    const b = computeSaju(standard, NOW).raw;
     expect([a.year, a.month, a.day, a.hour]).toEqual([b.year, b.month, b.day, b.hour]);
   });
 
@@ -25,7 +27,7 @@ describe("서머타임", () => {
 
   it("서머타임 값이 없으면 지금까지와 같다", () => {
     const base = { date: "1994-03-15", time: "07:20", tzOffsetMinutes: 540 };
-    expect(computeSaju({ ...base, dstMinutes: 0 }).raw).toEqual(computeSaju(base).raw);
+    expect(computeSaju({ ...base, dstMinutes: 0 }, NOW).raw).toEqual(computeSaju(base, NOW).raw);
   });
 });
 
