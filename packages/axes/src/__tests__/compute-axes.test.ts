@@ -43,8 +43,8 @@ describe("computeAxes", () => {
   });
 
   it("체계 읽기의 기준 시각을 바꿔도 E2·E3 판정과 소축 값과 유형 키가 같다", () => {
-    const before = new Date("2026-09-06T00:00:00Z");
-    const after = new Date("2040-01-01T00:00:00Z");
+    const before = new Date("2026-09-06T00:00:00+09:00");
+    const after = new Date("2040-01-01T00:00:00+09:00");
 
     for (const input of Object.values(INPUTS)) {
       const a = crossRead(computeAll(input, before));

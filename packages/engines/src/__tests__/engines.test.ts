@@ -7,7 +7,7 @@ import { computeWestern, signFromLongitude, sunLongitude } from "../western/inde
 import { computeNumerology, reduceNumber } from "../numerology/index";
 import { julianDayUtc } from "../julian";
 
-const FIXED_NOW = new Date("2026-09-06T00:00:00Z");
+const FIXED_NOW = new Date("2026-09-06T00:00:00+09:00");
 
 describe("율리우스일", () => {
   it("1900-01-01의 율리우스일은 2415021이다", () => {

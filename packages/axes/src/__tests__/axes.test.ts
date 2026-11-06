@@ -6,7 +6,7 @@ import { crossRead } from "../index";
 import { judge, sortByInterest } from "../verdict";
 import type { AxisDef, AxisScore } from "../types";
 
-const FIXED_NOW = new Date("2026-09-06T00:00:00Z");
+const FIXED_NOW = new Date("2026-09-06T00:00:00+09:00");
 
 const SAMPLE = {
   date: "1994-03-15",
