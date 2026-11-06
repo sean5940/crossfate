@@ -1,5 +1,6 @@
 /**
- * 시기 축 스펙 상수. 밴드 경계와 배율은 표본으로 정하는 값이라 구현 전에는 0 이다.
+ * 시기 축 스펙 상수. 밴드 경계와 척도는 2026-11-06 보정 CLI(apps/web/scripts/calibrate-timing.ts)가
+ * 604명 합성 표본으로 고른 값이다. 설계 스펙 문서의 표지 블록과 같은 값을 유지한다.
  */
 
 export interface TimingAxisSpec {
@@ -15,10 +16,10 @@ export interface TimingAxisSpec {
 }
 
 export const TIMING_BAND_CUTS: Readonly<{ withGender: readonly [number, number] }> = {
-  withGender: [0, 0],
+  withGender: [0.2, 0.356],
 };
 
-export const E2_E3_SCALE: number = 0;
+export const E2_E3_SCALE: number = 0.5;
 
 export const TIMING_AXIS_SPEC: TimingAxisSpec = {
   inputs: {

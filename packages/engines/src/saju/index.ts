@@ -22,7 +22,7 @@ import {
   type Element,
   type Pillar,
 } from "./ganzhi";
-import { currentLuck, luckPeriods, type LuckPeriod } from "./luck";
+import { currentLuck, luckDirection, luckPeriods, type LuckPeriod } from "./luck";
 import {
   emptyElementCount,
   emptyTenGodCount,
@@ -69,6 +69,11 @@ export interface SajuRaw {
    * 대운. 성별을 받았을 때만 채워진다. 방향이 성별로 갈리기 때문이다.
    */
   luck: Array<LuckPeriod & { tenGod: TenGod }> | null;
+  /**
+   * 대운이 나아가는 방향. 양의 해에 난 남자와 음의 해에 난 여자가 `forward`(순행)다.
+   * 대운과 마찬가지로 성별을 받았을 때만 채워진다.
+   */
+  luckDirection: "forward" | "backward" | null;
   /** 지금 지나고 있는 대운. */
   currentLuck: (LuckPeriod & { tenGod: TenGod; age: number }) | null;
 }
@@ -152,8 +157,10 @@ export function computeSaju(
   // 않는다. 없으면 시기 판단은 네 기둥과 세운에 기댄다.
   let luck: SajuRaw["luck"] = null;
   let nowLuck: SajuRaw["currentLuck"] = null;
+  let direction: SajuRaw["luckDirection"] = null;
 
   if (input.gender) {
+    direction = luckDirection(year.stem, input.gender) === 1 ? "forward" : "backward";
     const periods = luckPeriods(
       civil.year,
       civil.month,
@@ -204,6 +211,7 @@ export function computeSaju(
     },
     hasHour,
     luck,
+    luckDirection: direction,
     currentLuck: nowLuck,
   };
 
