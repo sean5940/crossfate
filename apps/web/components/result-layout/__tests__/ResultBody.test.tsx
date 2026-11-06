@@ -26,6 +26,7 @@ function modelWith(
     paidSlotShown,
     typeBlock: { name: "유형 이름", imageSrc: "/types/a.jpg", imageAlt: "유형 그림" },
     reactions: reactions ? { items: ITEMS, saved: {} } : null,
+    timing: { band: "mid", text: "시기 문장", itemKey: "axis_e2:mid:0", axis: "E2" },
     sections: [
       { id: "p", title: "성격 설명", kind: "sentences", sentences: ["기타 문장"] },
       { id: "lucky_items", title: "행운", kind: "custom" },
