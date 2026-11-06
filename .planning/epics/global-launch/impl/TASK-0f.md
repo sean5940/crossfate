@@ -157,7 +157,20 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
 | 1 | V1 충족 · static `git log --grep "Merge pull request #273" origin/epic/global-launch` 가 `f8a2b4f6` 를 냄<br>V2 첫 `rg`(열 이름 export)는 코드 반영, 게이트 미실행(batch 2 와 함께 확인) · satisfied: not-yet<br>V3 미충족 · static 게이트 래퍼 `GATE_VERIFY_RESULT=red` (test 1건 실패: `scripts/ops/count-purchases-by-channel.test.mjs:75`, 이유는 N 아래 scope 충돌) · typecheck·lint·build·install 은 통과<br>V5 해당 없음(batch 1 이 N절을 건드리지 않음) | skip: 이 worktree 에서 graphify MCP 가 훅으로 막혔다(`isGlobalLaunchEnabled` 호출 시도). 선택 인자만 더해 기존 호출은 호환이고 typecheck 통과로 갈음 | 해당 없음(새 테스트 없는 스텁 batch) | 새 테스트 없음(몸체가 타입 기본값이고 판정을 새로 쓰지 않음)<br>scope 충돌: `ChannelCount.purchases[].paidAt` 을 더하면(값이 저장 문자열이든 빈 문자열이든) batch 밖 `scripts/ops/count-purchases-by-channel.mjs`(90행 매핑)와 `.test.mjs`(55~58행 기대값)의 `toEqual` 이 깨진다. 본 문서 5절은 `paidAt` 소비자가 없다고 적었으나 이 `.mjs` 사본이 있다<br>주석 문체: 직역·의인화·자리 0건 |
+| 1 후속(메인) | V3 충족 · static 게이트 래퍼 `GATE_VERIFY_RESULT=green checks=5`(커밋 40920250 직전 트리) | 해당 없음 | 해당 없음 | 위 scope 충돌을 메인이 선택지 (a)로 풀었다. `scripts/ops/count-purchases-by-channel.mjs` 매핑에 `paidAt: ""` 를 더하고 `.test.mjs` 기대값 두 줄에 같은 칸을 더해 TS 함수와 끝 JSON 의 꼴을 맞췄다. `paidAt` 값은 3절 상세의 `row.paid_at` 대신 task 2절이 허용한 빈 문자열로 뒀다(SQL 을 바꾸지 않아 동작 불변을 더 좁게 지킨다)<br>테스트: 기존 `scripts/ops/count-purchases-by-channel.test.mjs` 의 기대값만 고침(새 테스트 없음)<br>주석 문체: 직역·의인화·자리 0건 |
 | 2 | V2 충족 · static Grep `globalLaunch` 가 `apps/web/server/global-launch` 와 `sale-screens.tsx`·`premium-screens.tsx` 에서 0줄. `locale-screens.tsx` 는 `EntryRequestInput` 173·182행만 남음<br>V3 충족 · static `gate_verify.sh --base origin/epic/global-launch` 가 `GATE_VERIFY_RESULT=green checks=5`<br>V4 미충족 · integration `gate_verify.sh --only integration_test/acceptance/global-launch/start-checkout.test.ts` 가 red(5건 중 3건 실패, 판정 요약 1·N.3 예측과 같음: `saleContextFor({ globalLaunch })` 가 무시되어 `ready` 1000원이 나옴). base 와의 비교는 안 돌림(임시 worktree 에서 러너를 직접 부를 수 없음). 인수 시험은 QA 몫이라 고치지 않음 · satisfied: not-yet<br>V4 widget(`test/acceptance/**`) 미실행 — 이 batch 에서 래퍼로 따로 돌리지 않음 | skip: `.planning/graphify-out/graph.json` 이 이 worktree 에 없다(`get_neighbors` 가 graph.json not found). Grep 으로 호출처를 센 값은 5절과 같다. 호환 별칭 없이 한 batch 에서 모두 바꿨고 `typecheck` 가 초과 속성 누락을 막는다 | 해당 없음(이름 바꾸기만, 판정을 새로 쓰지 않음) | 새 테스트 없음(값·동작 불변의 이름 바꾸기이고 기존 단위 시험의 키 이름만 바꿈)<br>주석 문체: 직역·의인화·자리 0건 |
+
+V4 base 비교(메인, 커밋 df2bc6eb 기준): base 는 `git worktree add --detach .worktrees/wt-global-launch-TASK-0f-base origin/epic/global-launch`(0fce68d9)에 설치한 뒤 같은 명령 `corepack pnpm test test/acceptance integration_test/acceptance --reporter=json` 으로 돌렸다.
+
+| 판 | 전체 | 통과 | 실패 | 실패 testcase |
+|---|---|---|---|---|
+| base 0fce68d9 | 821 | 820 | 1 | TC-epic-20261102-040 ko 처리방침 GA4 절 밖 본문 골든 |
+| 이 PR df2bc6eb | 821 | 817 | 4 | 위 1건 + TC-global-launch-020 EU·영국 결제 시작 거절 + TC-global-launch-033 엑심베이 키 없는 설정의 국내 채널 결제 시작 + TC-global-launch-033 해외 결제 스위치가 꺼진 해외 접속 |
+
+- 새로 깨진 세 건은 모두 `integration_test/acceptance/global-launch/start-checkout.test.ts` 다. 116·156·189행이 `saleContextFor` 에 옛 칸 이름 `globalLaunch: true` 를 넘겨 `salesOpen` 이 undefined 가 되고 판매 제안이 국내 KRW 로 떨어진다.
+- 결정 기록(시험 수정 요청): 이 시험은 QA 소유이고 이 task 가 의도해 바꾼 칸 이름(ADR-0012 6절 `SaleContext.salesOpen`, context `TASK-0f.md` 2절 원문 "지난 판의 globalLaunch 칸을 이 이름으로 바꾼다")의 옛 이름을 쓴다. 구현은 ADR 대로 두고 호환 별칭은 V2(0줄)가 막는다. 그래서 구현을 고치지 않고 시험 수정을 요청한다.
+- 탐침 결과: 세 줄의 `globalLaunch: true` 만 `salesOpen: true` 로 바꾸면 `corepack pnpm test integration_test/acceptance/global-launch/start-checkout.test.ts` 가 5건 모두 통과한다. 탐침은 Edit 로 되돌렸고 커밋하지 않았다.
+- base 부터 실패한 TC-epic-20261102-040 은 이 PR 이 건드린 파일과 무관하다(처리방침 골든).
 
 ## N. Notes
 
