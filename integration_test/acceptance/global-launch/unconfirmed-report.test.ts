@@ -3,7 +3,7 @@
  * 결제 확인하지 못한 엑심베이 구매의 리포트 자리 인수 테스트다. TC-global-launch-045 를 본다.
  *
  * 머리 단언: 모든 시험이 끝난 뒤 afterEach 에서 `payButtonCount` 가 손 조각에서 2 이고 빈 조각에서 0 인지,
- * `hangulCount('Life 원 Flow')` 가 1 인지, `isLocaleEnabled('en')` 이 true 인지, 이 파일이 기대값으로 쓰는 결제 미확인 문구 상수가 화면 명세 3절과 같은지 본다.
+ * `hangulCount('Life 원 Flow')` 가 1 인지, 이 파일이 기대값으로 쓰는 결제 미확인 문구 상수가 화면 명세 3절과 같은지 본다.
  * 구매 픽스처 순서는 테스트 계획 1절 그대로다. 결제 확인 전 엑심베이 행을 넣고 조회가 낸 결제로 `settleEximbayPayment` 를 먼저 돌린 뒤
  * 같은 저장소를 화면 진입점에 넘긴다. 대조 구매 D·D' 는 국내 접속의 결제 시작으로 만든 결제 확인 전 구매다.
  */
@@ -13,7 +13,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { hangulCount, visibleText } from "@/components/global-launch/__tests__/locale-screens";
 import { matchPageElement, payButtonCount, resultPageElement, startCheckoutForTest } from "@/components/global-launch/__tests__/sale-screens";
 import { getRefundContact } from "@/i18n/legal/refund-contact";
-import { isLocaleEnabled } from "@/i18n/config";
 import { getReportView } from "@/server/open-step/report-view";
 import { settleEximbayPayment } from "@/server/payment/settle-eximbay";
 import { createFakePaymentLookup, eximbayPendingRecord } from "@/server/purchases/__tests__/eximbay-fixtures";
@@ -33,7 +32,7 @@ process.env.TZ = "UTC";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
-vi.mock("@/i18n/config", async (importOriginal) => (await import("./support/switch")).globalLaunchOnConfig(await importOriginal()));
+vi.mock("@/i18n/config", async (importOriginal) => (await import("./support/switch")).englishOnConfig(await importOriginal()));
 vi.mock("@/node_modules/next/headers.js", async () => (await import("../open-to-unlock/support/page-env")).nextHeadersModule);
 vi.mock("@/node_modules/next/navigation.js", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -61,7 +60,7 @@ vi.setConfig({ testTimeout: 120_000 });
 
 beforeEach(resetSourceCalls);
 afterEach(restoreEnv);
-afterEach(() => expectHeads({ payButtonCount, hangulCount, isLocaleEnabled, specEn: "unconfirmed" }));
+afterEach(() => expectHeads({ payButtonCount, hangulCount, specEn: "unconfirmed" }));
 
 type Locale = "en" | "ko";
 

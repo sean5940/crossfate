@@ -2,8 +2,8 @@
 /**
  * 서버 결제 시작 인수 테스트다. TC-global-launch-011·020·033 을 본다.
  *
- * 머리 단언: 모든 시험이 끝난 뒤 afterEach 에서 `payButtonCount` 손 조각 2·0, `hangulCount('Life 원 Flow')` 1,
- * `isLocaleEnabled('en')` true 인지 본다. 결제 시작 함수가 든 시험 진입점 모듈이 페이지 트리를 함께 불러와서
+ * 머리 단언: 모든 시험이 끝난 뒤 afterEach 에서 `payButtonCount` 손 조각 2·0, `hangulCount('Life 원 Flow')` 1 인지 본다.
+ * 결제 시작 함수가 든 시험 진입점 모듈이 페이지 트리를 함께 불러와서
  * 같은 모듈의 셈 도우미를 머리에서 확인한다.
  * 020 의 나라 표는 `support/countries.ts` 의 독립 표이고 38개 × 언어 둘 × 상품 둘 × 대소문자 둘을 한 시험 안에서 돈다.
  * 033 의 국내 채널 키 환경 값 이름은 `PORTONE_CHANNEL_KEY` 다(`lib/payment/config.ts`, TASK-0a 대응표).
@@ -15,7 +15,6 @@ import { checkoutPayReducer } from "@/components/global-launch/checkout-pay-stat
 import { checkoutStartOutcomeOfResult } from "@/components/global-launch/checkout-start-outcome";
 import { hangulCount } from "@/components/global-launch/__tests__/locale-screens";
 import { payButtonCount, startCheckoutForTest } from "@/components/global-launch/__tests__/sale-screens";
-import { isLocaleEnabled } from "@/i18n/config";
 import { formatMajorAmount, toPortOneAmount } from "@/server/payment/channel";
 import { OVERSEAS_PRICE_KRW, resolveSaleOffer, saleContextFor } from "@/server/global-launch/sale-offer";
 import { startCheckout, type StartCheckoutResult } from "@/server/global-launch/start-checkout";
@@ -34,7 +33,7 @@ process.env.TZ = "UTC";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
-vi.mock("@/i18n/config", async (importOriginal) => (await import("./support/switch")).globalLaunchOnConfig(await importOriginal()));
+vi.mock("@/i18n/config", async (importOriginal) => (await import("./support/switch")).englishOnConfig(await importOriginal()));
 vi.mock("@/node_modules/next/headers.js", async () => (await import("../open-to-unlock/support/page-env")).nextHeadersModule);
 vi.mock("@/node_modules/next/navigation.js", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -56,7 +55,7 @@ vi.setConfig({ testTimeout: 120_000 });
 
 beforeEach(() => stubGlobalLaunchEnv());
 afterEach(restoreEnv);
-afterEach(() => expectHeads({ payButtonCount, hangulCount, isLocaleEnabled }));
+afterEach(() => expectHeads({ payButtonCount, hangulCount }));
 
 const PRODUCTS: readonly PremiumProduct[] = ["luck-deep", "match-deep"];
 const LOCALES = ["en", "ko"] as const;

@@ -16,9 +16,9 @@ import { withHtml, uxKeySet } from "./support/dom";
 import { C, fixedClock, pendingOpener, scriptedOpener } from "./support/fixtures";
 import {
   applyGlobalLaunchMigration,
-  globalLaunchMigrationFile,
   lastMigrationBeforeGlobalLaunch,
   preGlobalLaunchD1,
+  purchaseChannelMigrationFile,
   purchaseColumns,
   splitSqlStatements,
 } from "./support/migration";
@@ -34,7 +34,7 @@ import { restoreEnv, stubGlobalLaunchEnv } from "./support/switch";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
-vi.mock("@/i18n/config", async (importOriginal) => (await import("./support/switch")).globalLaunchOnConfig(await importOriginal()));
+vi.mock("@/i18n/config", async (importOriginal) => (await import("./support/switch")).englishOnConfig(await importOriginal()));
 
 /** 한글 음절·자모 범위다. 구현의 hangulCount 와 따로 둔 독립 판정이다. */
 const HANGUL = /[ᄀ-ᇿ㄰-㆏가-힣]/;
@@ -64,22 +64,32 @@ describe("env: node 실행 환경", () => {
     expect(process.env.GLOBAL_LAUNCH).toBe(before);
   });
 
-  it("env: stubGlobalLaunchEnv 는 GLOBAL_LAUNCH 와 더 준 값을 넣고 restoreEnv 가 둘 다 되돌린다", () => {
-    const before = { launch: process.env.GLOBAL_LAUNCH, test: process.env.ALLOW_TEST_COUNTRY };
+  it("env: stubGlobalLaunchEnv 는 ENABLED_LOCALES·GLOBAL_LAUNCH 와 더 준 값을 넣고 restoreEnv 가 셋 다 되돌린다", () => {
+    const before = {
+      locales: process.env.ENABLED_LOCALES,
+      launch: process.env.GLOBAL_LAUNCH,
+      test: process.env.ALLOW_TEST_COUNTRY,
+    };
 
     stubGlobalLaunchEnv({ ALLOW_TEST_COUNTRY: "1" });
+    expect(process.env.ENABLED_LOCALES).toBe("ko,en");
     expect(process.env.GLOBAL_LAUNCH).toBe("on");
     expect(process.env.ALLOW_TEST_COUNTRY).toBe("1");
 
     restoreEnv();
+    expect(process.env.ENABLED_LOCALES).toBe(before.locales);
     expect(process.env.GLOBAL_LAUNCH).toBe(before.launch);
     expect(process.env.ALLOW_TEST_COUNTRY).toBe(before.test);
   });
 
-  it("env: 스위치 켬 대체를 걸면 isGlobalLaunchEnabled 가 true 이고 나머지 export 는 원래 값 그대로다", async () => {
+  it("env: 영어 켬 대체를 걸면 env 없이 부른 isGlobalLaunchEnabled·isLocaleEnabled('en') 이 true 이고 process.env 는 그대로이며 나머지 export 는 원래 값 그대로다", async () => {
     const config = await import("@/i18n/config");
+    const before = { locales: process.env.ENABLED_LOCALES, launch: process.env.GLOBAL_LAUNCH };
 
     expect(config.isGlobalLaunchEnabled()).toBe(true);
+    expect(config.isLocaleEnabled("en")).toBe(true);
+    expect(config.enabledLocales()).toContain("en");
+    expect({ locales: process.env.ENABLED_LOCALES, launch: process.env.GLOBAL_LAUNCH }).toEqual(before);
     expect(config.localePath("ko", "/a")).toBe("/a");
   });
 
@@ -160,12 +170,12 @@ describe("env: 이관 도우미", () => {
 
     const result = await applyGlobalLaunchMigration(db);
 
-    expect(result.file).toBe(globalLaunchMigrationFile());
+    expect(result.file).toBe(purchaseChannelMigrationFile());
     expect(await purchaseColumns(db)).toContain("payment_id");
   });
 
   it("env: 이관 전 번호는 이 에픽 이관 번호보다 작고 1 이상이다", () => {
-    const file = globalLaunchMigrationFile();
+    const file = purchaseChannelMigrationFile();
     const before = lastMigrationBeforeGlobalLaunch();
 
     expect(before).toBeGreaterThanOrEqual(1);

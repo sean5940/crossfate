@@ -3,7 +3,7 @@
  * en 리포트 자리에서 열어보기를 누른 뒤의 화면 인수 테스트다. TC-global-launch-017 을 본다.
  *
  * 머리 단언은 모든 시험이 끝난 뒤 afterEach 에서 돈다. `payButtonCount` 가 손 조각 2 와 빈 조각 0 을 내는지 본다.
- * `hangulCount('Life 원 Flow')` 가 1 인지와 `isLocaleEnabled('en')` 이 true 인지도 같이 본다.
+ * `hangulCount('Life 원 Flow')` 가 1 인지도 같이 본다.
  * fetch 는 `openReport` 로 응답하는 대역으로 바꾼다. 저장소는 메모리 저장소이고 리포트 원천은 영어 픽스처를 내는 대체 모듈이다.
  * 영어 본문 기대값은 `englishFixtureReport` 가 만든 픽스처 문장이다. 구현 상수를 읽지 않는다.
  */
@@ -15,7 +15,6 @@ import { payButtonCount } from "@/components/global-launch/__tests__/sale-screen
 import { hangulCount, visibleText } from "@/components/global-launch/__tests__/locale-screens";
 import { OpenStepReport } from "@/components/open-step/OpenStepReport";
 import { OPEN_STEP_MESSAGES_EN, getMatchPaidItemsLabels } from "@/components/open-step/messages";
-import { isLocaleEnabled } from "@/i18n/config";
 import { httpStatusOf, openReport } from "@/server/open-step/open-report";
 import { createMemoryPurchaseStore } from "@/server/purchases/memory-purchase-store";
 import type { PremiumProduct } from "@/server/purchases/purchase-store";
@@ -41,7 +40,7 @@ process.env.TZ = "UTC";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
-vi.mock("@/i18n/config", async (importOriginal) => (await import("../../../integration_test/acceptance/global-launch/support/switch")).globalLaunchOnConfig(await importOriginal()));
+vi.mock("@/i18n/config", async (importOriginal) => (await import("../../../integration_test/acceptance/global-launch/support/switch")).englishOnConfig(await importOriginal()));
 vi.mock("@/node_modules/next/headers.js", async () => (await import("../../../integration_test/acceptance/open-to-unlock/support/page-env")).nextHeadersModule);
 vi.mock("@/node_modules/next/navigation.js", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -78,7 +77,7 @@ beforeEach(() => {
 // removeBrowserStubs 가 fetch 대역을 포함한 전역 대체를 모두 되돌린다.
 afterEach(removeBrowserStubs);
 afterEach(restoreEnv);
-afterEach(() => expectHeads({ payButtonCount, hangulCount, isLocaleEnabled }));
+afterEach(() => expectHeads({ payButtonCount, hangulCount }));
 
 const SCREEN_OF: Record<PremiumProduct, "01" | "02"> = { "luck-deep": "01", "match-deep": "02" };
 

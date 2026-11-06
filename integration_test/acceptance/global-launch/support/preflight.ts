@@ -4,7 +4,8 @@
  * - `payButtonCount`: 손으로 만든 조각(`ux.open_to_unlock.04.pay_button` 하나, `ux.global_launch.02.buy_button` 하나, 다른 Key 둘)에서 2, 빈 조각에서 0.
  *   도우미가 늘 0 을 내면 EU·영국 TC 가 "결제창을 여는 요소 0개" 로 거짓 통과한다.
  * - `hangulCount`: `'Life 원 Flow'` 1, `'ㄱ'` 1, `'서울 Seoul'` 에서 `'서울'` 을 빼면 0.
- * - `isLocaleEnabled('en')` 이 true. 스위치 켬 대체가 먹지 않은 채 en 화면 TC 를 돌리지 않게 한다.
+ * - `isLocaleEnabled('en')` 이 true. 선택 칸으로 남겼다. 이 에픽 시험 파일은 2026-11-06 테스트 계획부터 넘기지 않고
+ *   스위치 판정은 env 인자로 부르는 TC-global-launch-053 에서 본다.
  *
  * 셋 다 지금 스텁에서는 실패한다(도우미가 0 이나 false 를 낸다). 그래서 `env:` 시험에는 넣지 않는다.
  * 도우미는 인자로 받는다. `payButtonCount`·`hangulCount` 가 든 시험 진입점 모듈은 페이지 트리를 통째로 불러와
@@ -12,10 +13,9 @@
  *
  *   import { payButtonCount } from "@/components/global-launch/__tests__/sale-screens";
  *   import { hangulCount } from "@/components/global-launch/__tests__/locale-screens";
- *   import { isLocaleEnabled } from "@/i18n/config";
  *   beforeAll(() => {
  *     stubGlobalLaunchEnv(); // switch.ts. beforeEach 보다 먼저 돌아서 여기서 먼저 켠다
- *     assertCounterHeads({ payButtonCount, hangulCount, isLocaleEnabled });
+ *     assertCounterHeads({ payButtonCount, hangulCount });
  *   });
  */
 
