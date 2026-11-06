@@ -75,12 +75,12 @@ describe("TC-035 유형 분포 기록과 판정 규칙", () => {
       missingWithoutGender: [k],
       scale: E2_E3_SCALE,
     };
-    // (나) 성별을 지운 집단에서 TYPE_KEYS[3]·[0]·[7] 을 이 순서로 뺐다.
+    // (나) 성별을 지운 집단에서 TYPE_KEYS[3]·[0]·[7] 을 이 순서로 뺐다. 빠진 키 칸은 계약(ADR-0026 6절)대로 TYPE_KEYS 순서다.
     const na = {
       withGender: new Set(all),
       withoutGender: without(key3, key0, key7),
       combined: new Set(all),
-      missingWithoutGender: [key3, key0, key7],
+      missingWithoutGender: [key0, key3, key7],
       scale: E2_E3_SCALE,
     };
     // (다) 성별을 넣은 집단에서 k 가 빠졌다.
@@ -177,7 +177,12 @@ describe("TC-035 유형 분포 기록과 판정 규칙", () => {
     } catch (error) {
       thrown = error;
     }
-    const stderrLines = stderrWrite.mock.calls.length + consoleError.mock.calls.length;
+    // 한 줄을 여러 번에 나눠 써도 한 줄로 센다. 두 길로 쓴 글을 이어 비어 있지 않은 줄을 센다.
+    const written = [
+      ...stderrWrite.mock.calls.map(([chunk]) => String(chunk)),
+      ...consoleError.mock.calls.map((args) => `${args.map(String).join(" ")}\n`),
+    ].join("");
+    const stderrLines = written.split("\n").filter((line) => line.trim() !== "").length;
     stderrWrite.mockRestore();
     consoleError.mockRestore();
 

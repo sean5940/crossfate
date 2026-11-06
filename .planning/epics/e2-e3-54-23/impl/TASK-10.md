@@ -22,7 +22,7 @@ superseded-by: null
 ## 판정 요약
 
 - 만드는 것: `task2-deploy-precondition.test.ts` 의 TC-034 를 「성별을 넣은 집단과 합친 표본 각 32」 기준으로 고쳐 쓰고 새 파일 `task11-type-coverage.test.ts` 에 TC-035 시험 셋(판정 규칙·실제 표본·기록 파일)을 둔다. TC-033 은 그대로다.
-- 지금 판정할 것: TC-035 판정 규칙 (나) 의 `missingWithoutGender` 칸에 뺀 순서 그대로(`TYPE_KEYS[3]`·`[0]`·`[7]`)를 넣고 기록 줄은 `TYPE_KEYS` 순서(`[0],[3],[7]`)를 기대한다. 테스트 계획이 뺀 순서를 따로 정한 까닭이 이 순서 차이를 보려는 것으로 읽었다. 그래서 TASK-11 의 `formatTypeCoverageRecord` 는 받은 목록을 그대로 잇지 않고 `TYPE_KEYS` 순서로 늘어놓아야 통과한다(ADR-0026 6절 `missingWithoutGender` 의 「TYPE_KEYS 순서」 계약과 같은 방향).
+- 지금 판정할 것: TC-035 판정 규칙 (나) 는 성별을 지운 집합을 `TYPE_KEYS[3]`·`[0]`·`[7]` 순서로 빼서 만들고 `missingWithoutGender` 칸은 ADR-0026 6절 계약대로 `TYPE_KEYS` 순서(`[0],[3],[7]`)로 넣는다. 기록 줄도 그 순서를 기대한다. 처음에는 칸에 뺀 순서를 넣어 `formatTypeCoverageRecord` 의 재정렬까지 보게 썼다. 리뷰에서 계약을 지킨 구현(받은 목록을 그대로 잇기)이 red 가 된다는 지적을 받아 바꿨다. 테스트 계획 원문은 (나) 의 칸 값을 적지 않았다.
 - 남은 위험: TC-034 의 「기록 줄이 단언보다 먼저 나온다」 는 스텁 위에서는 표본 길이 전제 단언에서 먼저 멈춰 출력으로 볼 수 없다. 코드 순서(V3)로 보고 실제 줄은 TASK-11 V2 가 본다(task N절).
 
 | 미결 사안 | 대기처 | 필요한 조치 |
@@ -32,7 +32,7 @@ superseded-by: null
 ## 1. 가정·전제
 
 - A1: `TypeKeyCoverage` 를 시험 안에서 만들 때 `scale` 은 `@crossfate/axes` 의 `E2_E3_SCALE` 을 `loadAxes()` 로 읽는다(기존 TC-005 시험과 같은 길).
-- A2: 표준 오류 「한 줄」 은 `process.stderr.write` 호출 수와 `console.error` 호출 수의 합이 1 인 것으로 본다(task 2절).
+- A2: 표준 오류 「한 줄」 은 `process.stderr.write` 와 `console.error` 로 쓴 글을 합쳐 비어 있지 않은 줄이 1 인 것으로 본다(task 2절).
 - A3: 실제 표본 coverage 는 무거워 파일 안 `once` 로 한 번만 셈해 실제 표본·기록 파일 두 시험이 함께 쓴다.
 - A4: TC-034 의 유형 키별 인원은 기존처럼 운영 결과 읽기 경로(`typeSnapshot`, 기준 시각 R0)로 세고 합친 표본은 두 집단 수를 더해 낸다.
 - 구현 코드는 읽지 않았다. 입력은 `context/TASK-10.md`(TC 원문)·`context/TASK-9.md`(시그니처)·기존 시험과 지원 모듈이다.
@@ -64,7 +64,8 @@ superseded-by: null
 
 ## 5. 리스크·트레이드오프
 
-- 리스크: (나) 의 순서 해석이 테스트 계획 의도와 다르면 TASK-11 이 목록을 그대로 이어도 맞는 구현을 내고 이 시험에서 red 가 된다. ADR 이 `missingWithoutGender` 를 `TYPE_KEYS` 순서로 정해 두어 정렬하는 구현이 두 해석 모두를 만족한다.
+- 리스크: (나) 에서 칸을 계약 순서로 넣었으므로 `formatTypeCoverageRecord` 가 순서를 다시 맞추는지는 이 시험이 보지 않는다. 빠진 키를 `TYPE_KEYS` 순서로 만드는 일은 실제 표본 시험의 `missingWithoutGender` 대조가 `typeKeyCoverage` 쪽에서 본다.
+- 표준 오류 「한 줄」 은 `process.stderr.write` 와 `console.error` 로 쓴 글을 이어 비어 있지 않은 줄 수로 센다. 한 줄을 두 번에 나눠 쓴 구현이 거짓 실패하지 않게 리뷰 권고를 따랐다.
 - graphify skip 사유: 인수 시험 경로만 고쳤고 공용 심볼을 바꾸지 않았다.
 - 이 task 는 시험 파일 둘이라 impl-plan·impl-worker subagent 없이 메인 세션이 직접 썼다.
 
