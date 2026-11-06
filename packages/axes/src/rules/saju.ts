@@ -175,44 +175,4 @@ export const SAJU_RULES: Partial<Record<AxisId, Rule>> = {
       basis: { key: "saju.pillarPosition", early, late },
     };
   },
-
-  E2: (r) => {
-    // 대운을 받았으면 그쪽을 먼저 본다. 열 해 단위의 흐름이 한 해보다
-    // 크게 작용한다. 성별을 받지 못했으면 세운만으로 판단한다.
-    const rising = ["정재", "편재", "식신", "상관", "비견"];
-    const holding = ["정인", "편인", "정관"];
-
-    if (r.currentLuck) {
-      const g = r.currentLuck.tenGod;
-      const yearGod = r.currentYear.tenGod;
-      const luckScore = rising.includes(g) ? 2 : holding.includes(g) ? -2 : 0;
-      const yearScore = rising.includes(yearGod) ? 1 : holding.includes(yearGod) ? -1 : 0;
-      return {
-        score: diff(Math.max(0, luckScore + yearScore), Math.max(0, -(luckScore + yearScore))),
-        basis: { key: "saju.luckNow", age: r.currentLuck.fromAge, luck: g, year: yearGod },
-      };
-    }
-
-    const g = r.currentYear.tenGod;
-    return {
-      score: rising.includes(g) ? 2 : holding.includes(g) ? -2 : 0,
-      basis: {
-        key: "saju.yearPillar",
-        year: r.currentYear.year,
-        stem: r.currentYear.pillar.stem,
-        branch: r.currentYear.pillar.branch,
-        god: g,
-      },
-    };
-  },
-
-  E3: (r) => {
-    const g = r.currentYear.tenGod;
-    const outward = ["식신", "상관", "편재", "겁재"].includes(g);
-    const inward = ["정인", "편인", "정관", "편관"].includes(g);
-    return {
-      score: outward ? 2 : inward ? -2 : 0,
-      basis: { key: "saju.yearGod", god: g },
-    };
-  },
 };

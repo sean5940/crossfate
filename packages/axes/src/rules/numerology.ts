@@ -3,7 +3,7 @@
  *
  * 생명수가 인생 방향을, 재능수가 타고난 도구를 뜻한다. 갈등 대응과 압박
  * 내성에서는 빠진다. 수 하나로 그 둘을 가르면 근거 없이 지어내는 셈이다.
- * 시기 축에서는 개인년을 쓴다.
+ * 시기 축 E2·E3 는 출생 입력만 읽는 시기 판정이 맡아 여기에 규칙이 없다.
  */
 
 import type { NumerologyRaw } from "@crossfate/engines";
@@ -59,17 +59,4 @@ export const NUMEROLOGY_RULES: Partial<Record<AxisId, Rule>> = {
       basis: { key: "numerology.life", life: r.lifePath.n, master: false },
     };
   },
-  E2: (r) => {
-    // 개인년 1에서 4까지는 쌓는 구간, 5에서 9까지는 펼치는 구간으로 본다.
-    const n = r.personalYear.number.n;
-    const rising = n >= 5 && n <= 9;
-    return {
-      score: rising ? 2 : n <= 2 ? -2 : -1,
-      basis: { key: "numerology.personalYear", year: r.personalYear.year, n },
-    };
-  },
-  E3: (r) => ({
-    score: clampScore(r.personalYear.number.traits.mobility),
-    basis: { key: "numerology.personalYear", year: null, n: r.personalYear.number.n },
-  }),
 };
