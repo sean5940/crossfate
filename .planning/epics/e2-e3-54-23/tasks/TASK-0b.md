@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-05
 last-reviewed: 2026-11-05
-status: todo
+status: done
 epic-key: e2-e3-54-23
 task-id: TASK-0b
 deps: [TASK-0a, TASK-0d]
@@ -20,6 +20,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-e2-e3-54-23-TASK-0b-4ab3e45f006e
 ---
 
 # TASK-0b: 테스트 계획의 자동 TC 32개와 골든 파일 넷을 인수 테스트로 쓰고 TASK-0a 스텁 대상에서 baseline green 넷 밖은 assertion 으로 실패하는지 확인한다

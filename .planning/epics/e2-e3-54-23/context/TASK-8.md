@@ -6,10 +6,10 @@ S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 TASK-8 이 �
 
 | 원본 경로(Product) | git_blob | 이 파일의 절 |
 |---|---|---|
-| decisions/adr/0028-deployment.md | 77dbe6f64809b452bab4b21d28f74d0b4b7d16c8 | 2절(2절 결정·부연), 3절(6절) |
-| epics/e2-e3-54-23/test-plan.md | 66ebdf2e754dd7841a4f5cb7e627923a9154e9fc | 4절(TC 원문) |
+| decisions/adr/0028-deployment.md | 622a3fe99a7bf90040ef6a89a485dcd028620a90 | 2절(2절 결정·부연), 3절(6절) |
+| epics/e2-e3-54-23/test-plan.md | fd4f7fa030a0b01b8fa106c9b3802a929986fbe2 | 4절(TC 원문) |
 
-2026-11-06 S4a 재계획에서 새 판으로 고쳤다. 바뀐 것은 임시 ID `9002` 를 번호가 붙은 `0027` 로 고친 한 곳이고 나머지 발췌는 새 판과 글자가 같다.
+2026-11-06 S4a 재계획에서 새 판으로 고쳤다(앞 재계획에서는 임시 ID `9002` 를 `0027` 로 고친 한 곳). 이번 판은 Q-e2-e3-54-23-02 답 「조건 낮추기」 를 받은 판이다. 바뀐 발췌는 2절 배포 전 확인 1, 3절 「배포 전제 시험 근거」 줄, 4절 TC-034 와 새 TC-035 자리다. 나머지 발췌는 새 판과 글자가 같다. ADR-0028 7절의 기록 줄 자리는 `context/TASK-9.md` 4절이다.
 
 ## 2. ADR-0028 2절 (원문)
 
@@ -18,7 +18,7 @@ S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 TASK-8 이 �
 부연:
 
 - 배포 전 확인. 여섯 다 확인됨이어야 배포한다.
-  1. 배포 전제 시험: 배포할 커밋에서 AC-e2-e3-54-23-027·028 의 TC 가 green 이다. 근거는 그 커밋의 CIC-0002 실행 리포트(`ultra-acceptance-report`)나 같은 커밋의 로컬 실행 결과다(7절). 하나라도 red 면 배포하지 않고 판정 기간을 시작하지 않는다(hypothesis 3절). 같은 근거에서 AC-e2-e3-54-23-001·002·007·008·010·011 의 TC 도 green 인지 적는다.
+  1. 배포 전제 시험: 배포할 커밋에서 AC-e2-e3-54-23-027·028·029 의 TC 가 green 이다. 근거는 그 커밋의 CIC-0002 실행 리포트(`ultra-acceptance-report`)나 같은 커밋의 로컬 실행 결과다(7절). 하나라도 red 면 배포하지 않고 판정 기간을 시작하지 않는다(hypothesis 3절). 유형 분포는 성별을 넣은 집단과 합친 표본이 각각 32 인지만 막는 조건으로 본다(ADR-0026 2.10). 성별을 지운 집단의 유형 키 수와 나오지 않은 유형 키는 그 시험의 기록 줄(`TIMING_TYPE_COVERAGE`)에서 옮겨 적기만 하고 31개 이하여도 배포를 막지 않는다(AC-e2-e3-54-23-029). 그 수가 S3 표본 값(31, 빠진 키 하나)보다 줄었으면 PO 에게 알린다. 같은 근거에서 AC-e2-e3-54-23-001·002·007·008·010·011 의 TC 도 green 인지 적는다.
   2. 경계 상수 기록: 구현 첫 task 가 `calibrate-timing`(ADR-0026 2.6)으로 정한 `TIMING_BAND_CUTS.withGender`·`E2_E3_SCALE` 과 유형 키별 인원 표가 ADR-0026 N절과 설계 스펙 문서 표지 블록에 적혀 있고 배포할 커밋의 `TIMING_AXIS_SPEC` 과 같다. 다섯 후보 모두 실패였으면 배포하지 않는다(ADR-0026 2.6 절차 4).
   3. epic-20261102 운영 열림: 운영에 분석 동의 배너·`[data-sdlc-consent=accept]` 허용 단추·한국어와 영어 처리방침 GA4 항목이 있고, 운영 빌드 환경에 `GA4_MEASUREMENT_ID` 가 들어 있다(ADR-0025 배포 뒤 확인). epic-20261102 체크리스트의 「운영 배포(D)」 와 「배포 뒤 확인」 이 확인됨인지 옮겨 적는다. 아니면 이 에픽을 내지 않고 기다린다. 처리방침 GA4 처리 항목 글이 이 에픽 이벤트(결과 보기·시기 특징 보기·반응 저장)를 담는지는 ADR-0027 N절 상류 확인 요청의 답대로 확인한다. 답이 처리방침 글을 고치는 것이면 고친 글이 배포할 커밋(또는 앞선 운영 배포)에 들어 있어야 한다.
   4. GA4 속성 설정: 운영 속성에 사용자 정의 측정기준 `type_key`·`type_changed`·`section`·`axis`·`value` 다섯을 이벤트 범위로 더했다(ADR-0027 2.6, analytics-spec 2절). 주요 이벤트는 `home_card_click`·`purchase_button_click` 그대로이고 데이터 보관 기간이 판정 기간 상한보다 길다(ADR-0025 배포 전 확인 1 의 14개월).
@@ -44,7 +44,7 @@ S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 TASK-8 이 �
 .planning/epics/e2-e3-54-23/deploy-checklist.md   // Source 저장소. 경로는 가정
   항목: 배포 전제 시험 | 경계 상수 기록 | epic-20261102 운영 열림 | GA4 속성 설정 | 지난 4주 결과 페이지 조회 수 | 바꾸기 전 픽스처 | 운영 배포(D) | 배포 뒤 확인 | 해 경계 확인 | 판정 기간 멈춤(H) | 롤백
   칸: 상태(확인됨 | 해당 없음 | 미확인), 확인 시각(ISO 8601 + 오프셋), 근거
-  배포 전제 시험 근거: 배포 커밋 sha, CIC-0002 run 주소나 로컬 실행 시각, AC-e2-e3-54-23-027·028 TC 결과와 유형이 바뀐 사람 수(0)·집단별 유형 키 수(32·32), AC-e2-e3-54-23-001·002·007·008·010·011 TC 결과
+  배포 전제 시험 근거: 배포 커밋 sha, CIC-0002 run 주소나 로컬 실행 시각, AC-e2-e3-54-23-027·028·029 TC 결과와 유형이 바뀐 사람 수(0)·성별을 넣은 집단과 합친 표본의 유형 키 수(각 32), 성별을 지운 집단의 유형 키 수와 나오지 않은 유형 키(기록만, 배포 기준 아님), AC-e2-e3-54-23-001·002·007·008·010·011 TC 결과
   경계 상수 기록 근거: TIMING_BAND_CUTS.withGender 값, E2_E3_SCALE 값, 설계 스펙 문서 경로와 표지 블록이 TIMING_AXIS_SPEC 과 같은 커밋
   epic-20261102 운영 열림 근거: 그 체크리스트의 운영 배포(D) 시각과 배포 뒤 확인 상태, 처리방침 GA4 처리 항목 글이 이 에픽 이벤트를 담는지(ADR-0027 N절 답과 함께)
   GA4 속성 설정 근거: 더한 사용자 정의 측정기준 다섯, 주요 이벤트 둘, 데이터 보관 기간
@@ -65,8 +65,6 @@ verifies: AC-e2-e3-54-23-027, NFR-e2-e3-54-23-01; oracle: integration
 - 측정 방법: `sample = syntheticSample604()` 의 길이가 604 이고 id 가 서로 다른지 먼저 단언한다. `countTypeChanges(sample, BOUNDARY_REFERENCE_TIMES)` 와 `countTypeChanges(sample.map(s => ({ id: s.id, input: withoutGender(s.input) })), BOUNDARY_REFERENCE_TIMES)` 를 부른다. 거짓 통과를 막으려고 표본 앞 20명의 `buildResultReading(input, 'ko', t)` 올해 운세 칸이 세 시각 가운데 둘 이상에서 다른 사람이 하나 이상 있는지 먼저 단언한다. 따로 `typeSnapshot(sample[0].input, 'ko', t)` 의 `typeKey` 가 `TYPE_KEYS` 안에 있는지 본다. 이 파일은 `test/acceptance`·`integration_test/acceptance` 아래에 있어 CIC-0002 에서 돈다.
 - 기준값: 두 호출 모두 `changed` 가 빈 목록(0명)이다. 0이 아니면 실패 메시지에 바뀐 id 와 세 시각의 유형 키를 싣는다. 시험 시간 제한은 파일 안에서 정한다(4절).
 
-### TC-e2-e3-54-23-034 성별을 넣은 집단과 지운 집단에서 각각 유형 키 32개가 나온다
-verifies: AC-e2-e3-54-23-028, NFR-e2-e3-54-23-02; oracle: integration
+### TC-e2-e3-54-23-034·035
 
-- 측정 방법: `sample = syntheticSample604()`. 모든 입력에 성별이 있는지, `withoutGender` 를 거친 입력에 성별이 없고 생년월일·출생 시각·출생지가 그대로인지 먼저 단언한다. `distinctTypeKeys(sample)` 와 `distinctTypeKeys(sample.map(s => ({ input: withoutGender(s.input) })))` 를 부른다. 이 파일은 CIC-0002 에서 돈다.
-- 기준값: 두 집합 모두 크기가 32 이고 `TYPE_KEYS` 와 같은 집합이다. 모자라면 실패 메시지에 빠진 유형 키를 싣는다. 유형 키별 인원은 실패 여부와 상관없이 시험 출력에 남긴다(PRD 5절, 쏠림은 기준이 아니다).
+새 판 원문은 `context/TASK-10.md` 2절이다. 요지: 034 는 성별을 넣은 집단과 두 집단을 합친 표본이 각각 유형 키 32개이고 단언보다 먼저 기록 줄 `TIMING_TYPE_COVERAGE withGender=<n> combined=<n> withoutGender=<n> missingWithoutGender=<키,키…|->` 를 낸다. 035 는 성별을 지운 집단만 31 이하일 때 통과하는 판정 규칙과 기록 줄·기록 파일을 본다. 성별을 지운 집단의 크기는 어느 TC 도 기준값으로 박지 않는다.

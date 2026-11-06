@@ -48,7 +48,7 @@ superseded-by: null
 
 ## 3. 의존성
 
-- 선행 task: TASK-0m, TASK-4(같은 결과 읽기 파일에서 기준 시각 흐름을 먼저 정리한다. TASK-2·3 의 `judgeE2`·`timingSentence`·`typeName` 을 import 한다). TASK-1(앞 에픽 인수 시험의 손으로 만든 결과 읽기에 새 칸을 채운다)은 TASK-4 를 거쳐 간접 선행이다.
+- 선행 task: TASK-0m, TASK-4(같은 결과 읽기 파일에서 기준 시각 흐름을 먼저 정리한다. TASK-11(dropped 된 TASK-2 를 대신한다)·TASK-3 의 `judgeE2`·`timingSentence`·`typeName` 을 import 한다). TASK-1(앞 에픽 인수 시험의 손으로 만든 결과 읽기에 새 칸을 채운다)은 TASK-4 를 거쳐 간접 선행이다.
 - 외부 자원·결정: TASK-0a 셈에서 E2·E3 를 뺀 특징 수가 3 미만인 유형이 있거나 바꾸기 전 반응 항목 앞 4개에 E2·E3 문장이 든 사람이 있으면 ADR-0027 N절 상류 확인 요청 셋째의 기본값(a, 그대로 둔다)으로 진행하고 PR 본문에 그 수를 적는다.
 
 ## 4. 검증 기준
@@ -56,7 +56,7 @@ superseded-by: null
 - [ ] V1 [integration]: `corepack pnpm test integration_test/acceptance/e2-e3-54-23` 에서 TC-e2-e3-54-23-014(두 문맥·지원 언어 판마다 시기 특징 문장 정확히 1, 구간 문장, 나이 숫자 0)·016(시기 항목 정확히 1이 성격 특징 항목 뒤, 맞다·아니다 `aria-pressed="false"`, 항목 키 `axis_e2:<구간>:0`, 저장 `saved`, 다른 키 `unknown_item`)의 테스트가 모두 통과한다.
 - [ ] V2 [integration]: 같은 실행에서 TC-e2-e3-54-23-020(옛 결과 덤프 20행이 새 유형 이름·유형 키·시기 문장으로 보임)·021(결과 보기 추적 프로브 정확히 1, 유형 키가 화면 유형과 같음)·024(처음 보임 추적 프로브 정확히 1, 안의 Key 가 시기 문장 요소 하나)의 테스트가 모두 통과한다.
 - [ ] V3 [static]: CIC-0001 다섯 명령이 이 순서로 모두 종료 코드 0 이다. `rg -n "timing\?:|typeKey\?:" apps/web/server/result-view/result-reading-source.ts apps/web/server/result-view/assemble.ts` 가 0줄이다(2절 「필수 칸」). `python3 ~/.ai-config/scripts/sdlc/ui_lint.py apps/web` 의 출력에서 이 PR 이 더하거나 고친 파일(`git diff --name-only origin/epic/e2-e3-54-23...HEAD -- apps/web` 목록)에 걸린 위반이 0이다.
-- [ ] V4 [integration·widget·golden]: `corepack pnpm test test/acceptance integration_test/acceptance` 에서 base(epic root)에서 통과하던 테스트가 하나도 실패하지 않는다(result-expectation-gap 반응 항목·덩어리 시험, TC-e2-e3-54-23-001~009·011~013·015·033·034 포함). `git diff --name-only origin/epic/e2-e3-54-23...HEAD` 가 `test/acceptance/**`·`integration_test/acceptance/**` 를 담지 않는다.
+- [ ] V4 [integration·widget·golden]: `corepack pnpm test test/acceptance integration_test/acceptance` 에서 base(epic root)에서 통과하던 테스트가 하나도 실패하지 않는다(result-expectation-gap 반응 항목·덩어리 시험, TC-e2-e3-54-23-001~009·011~013·015·033·034·035 포함). `git diff --name-only origin/epic/e2-e3-54-23...HEAD` 가 `test/acceptance/**`·`integration_test/acceptance/**` 를 담지 않는다.
 
 ## N. Notes
 

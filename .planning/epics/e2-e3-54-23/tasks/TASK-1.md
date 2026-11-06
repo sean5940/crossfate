@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-05
 last-reviewed: 2026-11-06
-status: todo
+status: done
 epic-key: e2-e3-54-23
 task-id: TASK-1
 deps: [TASK-0m]
@@ -18,6 +18,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-e2-e3-54-23-TASK-1-990067b0fbaa
 ---
 
 # TASK-1: 앞 에픽 인수 시험과 지원 모듈이 고정 기준 시각 상수·옛 E2·E3 판정 값·결과 화면 덩어리 목록을 글자로 박은 곳을 정의 변경 앞뒤 모두 green 인 꼴로 고친다

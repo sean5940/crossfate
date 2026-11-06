@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-05
 last-reviewed: 2026-11-05
-status: todo
+status: dropped
 epic-key: e2-e3-54-23
 task-id: TASK-2
 deps: [TASK-0m, TASK-1]
@@ -64,3 +64,9 @@ superseded-by: null
 - 이 task 머지 뒤에도 E2·E3 특징 문장은 옛 「현재 국면」 뜻의 글이다. 고르는 판정만 바뀌고 글은 TASK-3 이 바꾼다. 그 사이 커밋은 배포하지 않는다(배포는 TASK-8 체크리스트 뒤 한 번이다).
 - `typeSnapshot` 은 운영 결과 읽기 경로를 거치므로 TASK-5 가 `ResultReading` 에 `typeKey` 칸을 더하기 전에는 지금 결과 읽기의 유형 칸에서 키를 꺼낸다. TASK-5 가 칸을 더하면 그 칸을 읽게 바꾼다.
 - 남은 위험: TC-e2-e3-54-23-004 의 쌍(구간만 다른 두 입력)이 후보 집합에 없으면 TC 가 실패한다. 그때는 구현으로 풀지 않고 테스트 계획 N절 5 대로 PO 질문으로 올린다.
+
+### blocked 사유 (2026-11-06)
+
+멈춘 이유: 워커가 사람 판단이 필요하다고 멈췄다 (`needs_human`)
+재개 조건: 워커 로그·PR 본문에 남긴 질문의 답을 정한 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=needs_human · 워커가 적은 이유: 멈춘 이유: 배율 후보 다섯(1·1.25·1.5·0.75·0.5) 모두 두 집단에서 32 유형을 채우지 못함(성별 없는 집단 31개, `축적-축적-속전-심화-만기` 0명). PO 범위 질문이 필요함 · 세션 e4034214-776b-4277-a0d2-2b84f8d3bb8b · 기록: ultra_run_one (2026-11-06)

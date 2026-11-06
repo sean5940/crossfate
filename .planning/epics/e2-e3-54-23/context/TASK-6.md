@@ -7,8 +7,10 @@ S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 TASK-6 이 �
 | 원본 경로(Product) | git_blob | 이 파일의 절 |
 |---|---|---|
 | decisions/adr/0027-timing-item-entry-and-events.md | be85e9dd68ffbe19f589a28653721db88b7913a7 | 2절(2.3 첫 줄·2.4) |
-| epics/e2-e3-54-23/test-plan.md | 66ebdf2e754dd7841a4f5cb7e627923a9154e9fc | 3절(TC 원문) |
-| epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-01.md | a97bef006ae7212db1df7ea211ba7d8ffc937c54 | 4절(진입 글자 크기) |
+| epics/e2-e3-54-23/test-plan.md | fd4f7fa030a0b01b8fa106c9b3802a929986fbe2 | 3절(TC 원문) |
+| epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-01.md | d75df85053a27faa4feaec38cfcbbda2cd836e01 | 4절(진입 글자 크기) |
+
+2026-11-06 두 번째 재계획(Q-e2-e3-54-23-02 답 「조건 낮추기」)에서 테스트 계획·화면 명세 해시를 새 판으로 고쳤다. 화면 명세의 변경은 N절과 캔버스 판 번호뿐이고 진입 글자 14px 줄은 그대로다. 테스트 계획의 변경은 이 파일의 TC 발췌에 닿지 않는다.
 
 2026-11-06 S4a 재계획에서 새 판으로 고쳤다. 2·3절 발췌는 새 판과 글자가 같다. 새 판 ADR-0027 2.7(`luckDeepEntryShown` 두 자리를 필수 칸으로)은 `context/TASK-5.md` 5절에 있다. 화면 명세의 진입 글자 크기가 바뀐 것을 4절에 적었다.
 

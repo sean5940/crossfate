@@ -6,11 +6,11 @@ S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 TASK-3 이 �
 
 | 원본 경로(Product) | git_blob | 이 파일의 절 |
 |---|---|---|
-| decisions/adr/0026-birth-only-timing-axes.md | 7535d63be3fabdf057949a6b81c45fd45c1cfed7 | 2절(2.5) |
-| decisions/uxdr/0021-timing-item-and-luck-deep-entry.md | 685070c0d80df0df4beee88cee508255ca2a3c9c(입력 사본, 승인 blob 은 `brief.md` 4절 `abc8d68f…`) | 2절 끝(새 글 규칙) |
-| epics/e2-e3-54-23/test-plan.md | 66ebdf2e754dd7841a4f5cb7e627923a9154e9fc | 3절(TC 원문) |
+| decisions/adr/0026-birth-only-timing-axes.md | 092a1fedee32fd00a736269620a4512597b6f570 | 2절(2.5) |
+| decisions/uxdr/0021-timing-item-and-luck-deep-entry.md | 9c30eccd20525006bab9df0576021b24db7c6c81(입력 사본, 승인 blob 은 `brief.md` 4절 `abc8d68f…`) | 2절 끝(새 글 규칙) |
+| epics/e2-e3-54-23/test-plan.md | fd4f7fa030a0b01b8fa106c9b3802a929986fbe2 | 3절(TC 원문) |
 
-2026-11-06 S4a 재계획에서 새 판 해시로 고쳤다. 이 파일의 발췌(ADR-0026 2.5, UXDR-0021 새 글 규칙, TC-e2-e3-54-23-015)는 새 판과 글자가 같다.
+2026-11-06 S4a 재계획에서 새 판 해시로 고쳤다. 두 번째 재계획(Q-e2-e3-54-23-02 답 「조건 낮추기」)의 새 판도 이 파일의 발췌(ADR-0026 2.5, UXDR-0021 새 글 규칙, TC-e2-e3-54-23-015)와 글자가 같다. 그 판의 변경은 유형 분포 배포 전제와 N절이다.
 
 ## 2. ADR-0026 2.5 문장과 유형 이름 (원문)
 

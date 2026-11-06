@@ -2,16 +2,16 @@
 ---
 doc-type: design-doc
 template-version: design-doc/v1.0
-created: 2026-11-05
-last-reviewed: 2026-11-05
+created: 2026-11-06
+last-reviewed: 2026-11-06
 status: active
 project: crossfate
 stack: null
 epic-key: e2-e3-54-23
 input-docs:
-  - epics/e2-e3-54-23/approvals/2P-e2-e3-54-23-01@eb0581ee5299be367a3564459c5371af0ddb381f.md
-  - epics/e2-e3-54-23/approvals/DESIGN-e2-e3-54-23@9a56732552c48e7145465fdf71808c2c02e4ce1b.md
-  - epics/e2-e3-54-23/approvals/PRD-e2-e3-54-23@52872bf92d8628721c5ae4f026c3f7422ff63e49.md
+  - epics/e2-e3-54-23/approvals/2P-e2-e3-54-23-01@b0331b4685a27cff17817cb9d1ac68542b44208f.md
+  - epics/e2-e3-54-23/approvals/DESIGN-e2-e3-54-23@8674ec88c494bd492f834d74673463795167bb87.md
+  - epics/e2-e3-54-23/approvals/PRD-e2-e3-54-23@b214bb2c66905dbc7798d131e8379f8427d662af.md
 related: []
 supersedes: null
 superseded-by: null
@@ -25,50 +25,50 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 
 | 단계 | 승인 ID | 승인 blob | 승인 기록 |
 |---|---|---|---|
-| S1 | 2P-e2-e3-54-23-01 | eb0581ee5299be367a3564459c5371af0ddb381f | epics/e2-e3-54-23/approvals/2P-e2-e3-54-23-01@eb0581ee5299be367a3564459c5371af0ddb381f.md |
-| S2 | PRD-e2-e3-54-23 | 52872bf92d8628721c5ae4f026c3f7422ff63e49 | epics/e2-e3-54-23/approvals/PRD-e2-e3-54-23@52872bf92d8628721c5ae4f026c3f7422ff63e49.md |
-| S3 | DESIGN-e2-e3-54-23 | 9a56732552c48e7145465fdf71808c2c02e4ce1b | epics/e2-e3-54-23/approvals/DESIGN-e2-e3-54-23@9a56732552c48e7145465fdf71808c2c02e4ce1b.md |
+| S1 | 2P-e2-e3-54-23-01 | b0331b4685a27cff17817cb9d1ac68542b44208f | epics/e2-e3-54-23/approvals/2P-e2-e3-54-23-01@b0331b4685a27cff17817cb9d1ac68542b44208f.md |
+| S2 | PRD-e2-e3-54-23 | b214bb2c66905dbc7798d131e8379f8427d662af | epics/e2-e3-54-23/approvals/PRD-e2-e3-54-23@b214bb2c66905dbc7798d131e8379f8427d662af.md |
+| S3 | DESIGN-e2-e3-54-23 | 8674ec88c494bd492f834d74673463795167bb87 | epics/e2-e3-54-23/approvals/DESIGN-e2-e3-54-23@8674ec88c494bd492f834d74673463795167bb87.md |
 
 ## 2. S1 대상 파일
 
 | Product 경로 | blob |
 |---|---|
-| epics/e2-e3-54-23/two-pager.md | eb0581ee5299be367a3564459c5371af0ddb381f |
+| epics/e2-e3-54-23/two-pager.md | b0331b4685a27cff17817cb9d1ac68542b44208f |
 
 ## 3. S2 대상 파일
 
 | Product 경로 | blob |
 |---|---|
-| epics/e2-e3-54-23/prd.md | 40a5afe28db456746a02c53d054000d94d5f5955 |
-| epics/e2-e3-54-23/ux/analysis.md | b680afab32e3a866b1476da390fbd60a6e3ec4d3 |
+| epics/e2-e3-54-23/prd.md | 7cde8f8089a2c98da911043482c903e2d8e9cdff |
+| epics/e2-e3-54-23/ux/analysis.md | 1f0ad33737809c2901d2e0afac630dec613c173b |
 
 ## 4. S3 대상 파일
 
 | Product 경로 | blob |
 |---|---|
 | DESIGN.md | 86545787001a4d290d1da5e8179f24fd65d1a5dd |
-| decisions/adr/0026-birth-only-timing-axes.md | 7535d63be3fabdf057949a6b81c45fd45c1cfed7 |
+| decisions/adr/0026-birth-only-timing-axes.md | 092a1fedee32fd00a736269620a4512597b6f570 |
 | decisions/adr/0027-timing-item-entry-and-events.md | be85e9dd68ffbe19f589a28653721db88b7913a7 |
-| decisions/adr/0028-deployment.md | 77dbe6f64809b452bab4b21d28f74d0b4b7d16c8 |
-| decisions/uxdr/0021-timing-item-and-luck-deep-entry.md | abc8d68f0ce8cbced1e239a682ee5782e4d526eb |
+| decisions/adr/0028-deployment.md | 622a3fe99a7bf90040ef6a89a485dcd028620a90 |
+| decisions/uxdr/0021-timing-item-and-luck-deep-entry.md | e8761d941a3bd199c6b89a091ebeaa8db63f9e21 |
 | epics/e2-e3-54-23/analytics-spec.md | cf66840ddb445d70db308a16de3da3aa525eb8c3 |
 | epics/e2-e3-54-23/criteria.json | aff3b5a7c82be6811bc9f6d260de68ae1eddac7f |
 | epics/e2-e3-54-23/release.json | 80396e839fd40493b6a5b49f8f8849bf9ac47d14 |
-| epics/e2-e3-54-23/test-plan.md | 66ebdf2e754dd7841a4f5cb7e627923a9154e9fc |
-| epics/e2-e3-54-23/ux/analysis.md | b680afab32e3a866b1476da390fbd60a6e3ec4d3 |
+| epics/e2-e3-54-23/test-plan.md | fd4f7fa030a0b01b8fa106c9b3802a929986fbe2 |
+| epics/e2-e3-54-23/ux/analysis.md | 1f0ad33737809c2901d2e0afac630dec613c173b |
 | epics/e2-e3-54-23/ux/flows.json | 798937edb5df15d984cb0d53b1cb37193a253940 |
 | epics/e2-e3-54-23/ux/keys.md | 1fb4e08d0b971e206cc45973134282c104c9325c |
 | epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-01.default.png | f6cb8e46e7a67d1981a431ea08cf4fba7b32384e |
 | epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-01.loading.png | 110b2935b83d272f95a971366c58ff2084b7d6aa |
-| epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-01.md | a97bef006ae7212db1df7ea211ba7d8ffc937c54 |
+| epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-01.md | d75df85053a27faa4feaec38cfcbbda2cd836e01 |
 | epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-01.purchased.png | 934aaba090c9e35291593095c0d832b6a35dcc28 |
 | epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-01.shared.png | 95eb6b10e0292ce65a1568332cf96aebf187dc90 |
 | epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-02.default.png | f6e2f90c9814bf7a77831546ce103c131250b53f |
 | epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-02.error.png | 6ae42e2e74dfe96554b04216ec182a4c588af540 |
 | epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-02.loading.png | 040033ab39d86c49708f94831faa53f5a8b34b88 |
-| epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-02.md | 205cf351a5a360fd3d1dd7f0c5e6fda76596b58c |
+| epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-02.md | 561ebfce7e447f473471c55192c101dace58d75d |
 | epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-02.offline.png | 9a954a0d8b62e11efc53cb541b50ae6fa85b3c70 |
-| epics/e2-e3-54-23/ux/screens/source.json | 41da3f2ed664f67346dd2c25448a07733d4e1651 |
+| epics/e2-e3-54-23/ux/screens/source.json | 0ac92d429fe3b48276993cfa83a9ab0ec6fc864a |
 | epics/e2-e3-54-23/ux/screens/source/claude-design/UX-e2-e3-54-23-01.default.dc.html | f65827bf32efd0581f83f1c4cbe63702e3938502 |
 | epics/e2-e3-54-23/ux/screens/source/claude-design/UX-e2-e3-54-23-01.loading.dc.html | 318cbc04a69ea69d77b694216dd580b5184603d3 |
 | epics/e2-e3-54-23/ux/screens/source/claude-design/UX-e2-e3-54-23-01.purchased.dc.html | 3ca845e2edea9ba5da879fa23d46f45e71bdf7cd |
@@ -86,7 +86,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 
 ### 5.1 UX-e2-e3-54-23-01 결과 페이지의 시기 특징 자리
 
-- 출처: `epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-01.md` (승인 blob `a97bef006ae7212db1df7ea211ba7d8ffc937c54`)
+- 출처: `epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-01.md` (승인 blob `d75df85053a27faa4feaec38cfcbbda2cd836e01`)
 - decided-by: UXDR-0021
 - `na:` 상태: empty, error, offline
 
@@ -154,7 +154,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 
 ### 5.2 UX-e2-e3-54-23-02 시기 특징 반응 항목
 
-- 출처: `epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-02.md` (승인 blob `205cf351a5a360fd3d1dd7f0c5e6fda76596b58c`)
+- 출처: `epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-02.md` (승인 blob `561ebfce7e447f473471c55192c101dace58d75d`)
 - decided-by: UXDR-0021
 - `na:` 상태: empty
 
@@ -235,7 +235,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 
 ### 5.3 UXDR-0021: 시기 특징은 반응 묶음 끝의 별도 항목과 다른 브라우저의 한 문단으로 두고 바로 뒤에 글자 링크 진입을 둔다
 
-- 출처: `decisions/uxdr/0021-timing-item-and-luck-deep-entry.md` (승인 blob `abc8d68f0ce8cbced1e239a682ee5782e4d526eb`)
+- 출처: `decisions/uxdr/0021-timing-item-and-luck-deep-entry.md` (승인 blob `e8761d941a3bd199c6b89a091ebeaa8db63f9e21`)
 
 Decision 절 원문:
 

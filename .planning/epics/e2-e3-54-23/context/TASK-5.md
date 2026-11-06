@@ -7,8 +7,10 @@ S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 TASK-5 가 �
 | 원본 경로(Product) | git_blob | 이 파일의 절 |
 |---|---|---|
 | decisions/adr/0027-timing-item-entry-and-events.md | be85e9dd68ffbe19f589a28653721db88b7913a7 | 2절(2절 결정·2.1·2.2·2.3), 5절(2.7) |
-| decisions/adr/0026-birth-only-timing-axes.md | 7535d63be3fabdf057949a6b81c45fd45c1cfed7 | 3절(2.7) |
-| epics/e2-e3-54-23/test-plan.md | 66ebdf2e754dd7841a4f5cb7e627923a9154e9fc | 4절(TC 원문) |
+| decisions/adr/0026-birth-only-timing-axes.md | 092a1fedee32fd00a736269620a4512597b6f570 | 3절(2.7) |
+| epics/e2-e3-54-23/test-plan.md | fd4f7fa030a0b01b8fa106c9b3802a929986fbe2 | 4절(TC 원문) |
+
+2026-11-06 두 번째 재계획(Q-e2-e3-54-23-02 답 「조건 낮추기」)에서 ADR-0026·테스트 계획 해시를 새 판으로 고쳤다. 그 판의 변경(유형 분포 배포 전제·기록 줄)은 이 파일의 발췌에 닿지 않는다. ADR-0027 은 바뀌지 않았다.
 
 2026-11-06 S4a 재계획에서 위 셋의 새 판으로 고쳤다. 2·3·4절 발췌는 새 판과 글자가 같고, 새 판에 생긴 ADR-0027 2.7(필수 칸과 기존 시험)을 5절로 더했다.
 

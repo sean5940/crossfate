@@ -6,9 +6,11 @@ S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 TASK-4 가 �
 
 | 원본 경로(Product) | git_blob | 이 파일의 절 |
 |---|---|---|
-| decisions/adr/0026-birth-only-timing-axes.md | 7535d63be3fabdf057949a6b81c45fd45c1cfed7 | 2절(2.4·2.8 둘째 줄) |
-| decisions/adr/0028-deployment.md | 77dbe6f64809b452bab4b21d28f74d0b4b7d16c8 | 3절(7절 전제 일부) |
-| epics/e2-e3-54-23/test-plan.md | 66ebdf2e754dd7841a4f5cb7e627923a9154e9fc | 4절(TC 원문) |
+| decisions/adr/0026-birth-only-timing-axes.md | 092a1fedee32fd00a736269620a4512597b6f570 | 2절(2.4·2.8 둘째 줄) |
+| decisions/adr/0028-deployment.md | 622a3fe99a7bf90040ef6a89a485dcd028620a90 | 3절(7절 전제 일부) |
+| epics/e2-e3-54-23/test-plan.md | fd4f7fa030a0b01b8fa106c9b3802a929986fbe2 | 4절(TC 원문) |
+
+2026-11-06 두 번째 재계획(Q-e2-e3-54-23-02 답 「조건 낮추기」)에서 새 판 해시로 다시 고쳤다. 그 판의 변경(유형 분포 배포 전제·기록 줄)은 이 파일의 발췌에 닿지 않는다. TASK-2 는 dropped 되고 TASK-11 이 대신한다. 아래 「`context/TASK-2.md` 3절」 은 그대로 읽어도 된다(그 절은 새 판과 글자가 같다).
 
 2026-11-06 S4a 재계획에서 새 판 해시로 고쳤다. 새 판 ADR-0028 7절 「정의 변경 PR 묶음」 에 ④(필수 칸과 통째 비교 시험)가 붙었지만 이 task 는 타입에 칸을 더하지 않아 3절 첫 줄은 ① ~ ③ 몫만 옮긴 그대로 둔다(④ 원문은 `context/TASK-2.md` 3절). 나머지 발췌는 새 판과 글자가 같다.
 
