@@ -20,7 +20,9 @@ import {
   expectKeysMatchRegistry,
   expectLayoutMessages,
   expectReactionMessages,
+  LATER_CHUNK_KEYS,
   loadRepresentatives,
+  TIMING_BLOCK_CHUNK_KEY,
 } from "./head-checks";
 import { renderResultHtml, resetRenderContext, useRenderContext } from "./page-render";
 import { creatorContext, otherBrowserContexts } from "./support/browser-context";
@@ -84,15 +86,17 @@ describe("접힘 밖 덩어리 수", () => {
   it("TC-result-expectation-gap-035 처음 렌더에서 접힘 밖 덩어리가 모든 언어 판·구매 상태·브라우저 문맥에서 5개 이하다", async () => {
     await headChecks();
     const { RESULT_BODY_CHUNK_ELEMENTS } = await import("@/components/result-layout/ux-key");
-    expect([...RESULT_BODY_CHUNK_ELEMENTS], "덩어리 Key 넷").toEqual([
+    const chunkKeys: readonly string[] = RESULT_BODY_CHUNK_ELEMENTS;
+    expect(chunkKeys.filter((key) => !LATER_CHUNK_KEYS.includes(key)), "덩어리 Key 넷").toEqual([
       uxKey("01.fortune_summary"),
       uxKey("01.paid_slot"),
       uxKey("01.type_block"),
       uxKey("03.reaction_list"),
     ]);
+    // 뒤 에픽(e2-e3-54-23)이 상수에 시기 특징 덩어리를 더했으면 다른 브라우저 문맥에 덩어리가 하나 는다. 결과를 만든 브라우저에는 없다.
+    const timingBlockAdded = chunkKeys.includes(TIMING_BLOCK_CHUNK_KEY);
     const { R_MAIN } = await loadRepresentatives();
     const resultId = found(R_MAIN, "R_MAIN");
-    const chunkKeys: readonly string[] = RESULT_BODY_CHUNK_ELEMENTS;
     let openedSlotLines = 0;
     type Counts = { chunks: number; strays: number; outside: number };
     const normal = new Map<string, Counts>();
@@ -131,7 +135,7 @@ describe("접힘 밖 덩어리 수", () => {
       console.log(`접힘 밖 덩어리: ${total} (${label})`);
 
       // 판매가 닫힌 영어 화면의 사지 않은 결과만 유료 안내 자리가 없어 덩어리가 하나 적다
-      const want = (locale === "en" && state === "none" ? 3 : 4) - (isCreator ? 0 : 1);
+      const want = (locale === "en" && state === "none" ? 3 : 4) - (isCreator ? 0 : 1) + (!isCreator && timingBlockAdded ? 1 : 0);
       expect(document.querySelectorAll("[data-empty]").length, `${label} 의 [data-empty] 요소 수`).toBe(0);
       expect(chunks, `${label} 덩어리 Key 직계 자식 수`).toBe(want);
       expect(strays, `${label} 덩어리·구획 목록 밖 직계 자식 수`).toBe(0);

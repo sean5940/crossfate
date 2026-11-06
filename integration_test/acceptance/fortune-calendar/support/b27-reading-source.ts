@@ -23,12 +23,15 @@ import { WORK_AXES } from "@/server/groups/work-axes";
 import type { SubAxisValues } from "@/server/fortune-calendar/person-source";
 
 import { crossRead } from "../../../../packages/axes/src/index";
-import { COMPUTE_ALL_REFERENCE_NOW_ISO, computeAll } from "../../../../packages/engines/src/index";
+import { computeAll } from "../../../../packages/engines/src/index";
 import { libDbModule } from "../../open-to-unlock/support/page-env";
 
 import { GROUP_RESULTS } from "./groups";
 
 const SAVED_AT = "2026-11-02T01:00:00.000Z";
+
+// 엔진의 고정 기준 시각 상수는 e2-e3-54-23 에서 지운다(ADR-0026). 같은 값을 문자 상수로 둬 상수가 있든 없든 같은 판정을 받는다.
+const LEGACY_REFERENCE_NOW_ISO = "2026-09-06T00:00:00.000Z";
 
 export const GROUP_BIRTHS: Readonly<Record<string, string>> = {
   [GROUP_RESULTS.A.resultId]: GROUP_RESULTS.A.birth,
@@ -56,7 +59,7 @@ export function readingStoreModule(options: { births: Readonly<Record<string, st
 }
 
 export function legacyRawSubAxes(birth: string): SubAxisValues {
-  const read = crossRead(computeAll({ date: birth }, new Date(COMPUTE_ALL_REFERENCE_NOW_ISO)));
+  const read = crossRead(computeAll({ date: birth }, new Date(LEGACY_REFERENCE_NOW_ISO)));
   const values: Record<string, number> = {};
   for (const axis of WORK_AXES) {
     for (const subAxis of axis.subAxes) {
