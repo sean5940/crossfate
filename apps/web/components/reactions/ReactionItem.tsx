@@ -94,7 +94,8 @@ const STYLES: Readonly<Record<ReactionItemVariant, VariantStyle>> = {
     row: "mt-3 flex flex-wrap items-center gap-2",
     button:
       "inline-flex min-h-11 min-w-[88px] touch-manipulation items-center justify-center gap-1.5 rounded-xl border px-4 text-[14px] font-semibold transition-colors disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-gold-soft)]",
-    idle: "border-[var(--color-border,var(--color-muted))] bg-[var(--color-card)] text-[var(--color-muted)]",
+    // 이 트리의 globals.css 에는 DESIGN.md 의 border 토큰이 없다. 비글자 UI 대비 3:1 을 넘기는 muted 로 테두리를 그린다.
+    idle: "border-[var(--color-muted)] bg-[var(--color-card)] text-[var(--color-muted)]",
     saved:
       "border-[var(--color-gold)] bg-[var(--color-gold)]/12 text-[var(--color-gold-soft)] shadow-[inset_0_0_0_1px_var(--color-gold)]",
     error: "mt-3 flex items-start gap-1.5 text-[14px] leading-relaxed font-semibold break-keep text-[var(--color-split)]",
