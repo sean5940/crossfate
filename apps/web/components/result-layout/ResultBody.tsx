@@ -5,6 +5,7 @@ import { ReactionList } from "@/components/reactions/ReactionList";
 import type { ReactionMessages } from "@/components/reactions/messages";
 import { ART_VERSION } from "@/lib/artVersion";
 import type { ResultBodyModel } from "@/server/result-view/assemble";
+import { traitAxisOfSource } from "@/server/result-view/timing-item";
 
 import { FoldedSectionList } from "./FoldedSectionList";
 import type { FoldedSectionProps } from "./FoldedSectionList";
@@ -97,9 +98,14 @@ export function ResultBody({
       {model.reactions && (
         <ReactionList
           resultId={resultId}
-          items={model.reactions.items}
+          items={model.reactions.items.map((item) => ({
+            itemKey: item.itemKey,
+            text: item.text,
+            axis: traitAxisOfSource(item.source),
+          }))}
           saved={model.reactions.saved}
           messages={reactionMessages}
+          timingItem={{ itemKey: model.timing.itemKey, text: model.timing.text, axis: model.timing.axis }}
         />
       )}
       <FoldedSectionList sections={sections} />

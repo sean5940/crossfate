@@ -81,6 +81,30 @@ describe("결과 본문 직계 자식", () => {
   });
 });
 
+describe("반응 묶음의 시기 항목", () => {
+  it("창작자 모델이면 반응 묶음의 성격 특징 항목 뒤 마지막에 시기 항목 하나가 고르지 않은 채 나온다", () => {
+    const list = render(modelWith(true)).querySelector('[data-ux-key="ux.result_expectation_gap.03.reaction_list"]');
+    const entries = Array.from(
+      list?.querySelectorAll(
+        '[data-ux-key="ux.result_expectation_gap.03.reaction_item"], [data-ux-key="ux.e2_e3_54_23.02.timing_item"]',
+      ) ?? [],
+    );
+    expect(entries.map((e) => e.getAttribute("data-ux-key"))).toEqual([
+      "ux.result_expectation_gap.03.reaction_item",
+      "ux.result_expectation_gap.03.reaction_item",
+      "ux.result_expectation_gap.03.reaction_item",
+      "ux.e2_e3_54_23.02.timing_item",
+    ]);
+    const timing = entries[3];
+    expect(timing?.querySelector('[data-ux-key="ux.e2_e3_54_23.02.timing_item_text"]')?.textContent).toBe("시기 문장");
+    expect(
+      ["timing_yes", "timing_no"].map((name) =>
+        timing?.querySelector(`[data-ux-key="ux.e2_e3_54_23.02.${name}"]`)?.getAttribute("aria-pressed"),
+      ),
+    ).toEqual(["false", "false"]);
+  });
+});
+
 describe("시기 덩어리", () => {
   it("반응 묶음이 없는 모델이면 시기 덩어리 안에 모델의 시기 문장이 문단 하나로 나온다", () => {
     const block = render(modelWith(false)).querySelector('[data-ux-key="ux.e2_e3_54_23.01.timing_block"]');
