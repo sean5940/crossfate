@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-05
 last-reviewed: 2026-11-05
-status: todo
+status: done
 epic-key: e2-e3-54-23
 task-id: TASK-3
 deps: [TASK-0m, TASK-11]
@@ -21,6 +21,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-e2-e3-54-23-TASK-3-e8c2a404bdb8
 ---
 
 # TASK-3: 시기 특징 문장 사전과 현재 국면 낱말 검사를 두고 E2·E3 특징 문장과 E2·E3 뜻을 담은 유형 이름을 ko·en 판에서 「피다」 계열 시기 뜻으로 다시 쓴다
@@ -57,3 +58,23 @@ superseded-by: null
 - 화면 명세 문구가 정본이다. 글자 하나라도 다르면 TC-014·016 의 문구 머리 단언(테스트 계획 1절 「문구」)이 TASK-5 이후 모든 화면 TC 를 막는다.
 - en 금지 낱말에 `currently`·`nowadays` 를 더할지는 테스트 계획 N절 3 의 열린 제안이다. 이 task 는 ADR-0026 2.5 목록 그대로 둔다.
 - 2026-11-06 재계획(Q-e2-e3-54-23-02 답 「조건 낮추기」)에서 선행을 dropped 된 TASK-2 에서 그것을 대신하는 TASK-11 로 바꾸고 V4 의 회귀 목록에 새 TC-e2-e3-54-23-035 를 더했다. 문장·유형 이름 범위는 그대로다.
+
+### blocked 사유 (2026-11-06)
+
+멈춘 이유: 구현은 끝났는데 QA 소유 시험이 낡았거나 테스트 계획과 다르거나 ADR 대로 바꾼 이름을 아직 써서 그 시험을 고쳐야 통과한다(워커가 밝혔거나 검증이 래칫 red 를 그렇게 다시 읽었다) (`needs_test_fix`)
+재개 조건: QA 시험 수정 task 가 원 task PR 가지에서 시험을 고쳐 그 가지에 머지하면 하네스가 in_progress 로 돌리고 고아 복구가 다시 검증한다(pipeline.yaml test_fix: auto). 꺼져 있었으면 `sdlc model-config-set test_fix auto` 로 켠 뒤 `sdlc model-task-unblock <epic> <task>` 를 부르면 미룬 요청으로 시험 수정 task 를 연다
+근거: 워커 마커 BLOCK_REASON=needs_test_fix · 워커가 적은 이유: 구현과 draft PR #409 는 끝났고 앞 에픽 렌더 골든 시험 셋만 QA 시험 수정이 필요하다 · 세션 4d26cbe4-e622-42a7-a392-0401bbb9429a · 기록: ultra_run_one (2026-11-06)
+
+### 시험 수정 요청 (2026-11-06)
+
+QA 시험 수정 task TASK-13 를 만들었다. 대상: `test/acceptance/fortune-calendar/golden-closed-phase.test.tsx`, `test/acceptance/fortune-calendar/golden-non-korean.test.tsx`, `integration_test/acceptance/fortune-calendar/non-korean-hidden.test.ts`. 그 PR 은 이 task PR 가지 `feat/e2-e3-54-23-TASK-3` 로 올라간다. 머지되면 하네스가 이 task 를 in_progress 로 돌리고 고아 복구가 다시 검증한다.
+
+### 시험 수정 머지 (2026-11-06, TASK-13)
+
+QA 시험 수정 task TASK-13 PR #411 가 에픽 브랜치에 머지됐다. 하네스가 이 task 를 in_progress 로 돌렸고 고아 복구가 에픽 브랜치를 이 PR 에 합친 뒤 구현 문서에 결정 기록 줄을 더하고 다시 검증한다.
+
+### blocked 사유 (2026-11-06)
+
+멈춘 이유: PR head 가 worktree HEAD 와 다르다(push 안 한 커밋이 있거나 PR 이 다른 커밋을 가리킨다) (`head_mismatch`)
+재개 조건: PR head 와 worktree HEAD 를 맞춘 뒤 todo 로 되돌린다
+근거: PR #409 (https://github.com/sean5940/crossfate/pull/409) · PR head 7b96132 · worktree HEAD e8c2a40 · 검증: ultra_verify (2026-11-06)

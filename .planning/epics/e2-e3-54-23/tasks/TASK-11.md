@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-06
 last-reviewed: 2026-11-06
-status: todo
+status: done
 epic-key: e2-e3-54-23
 task-id: TASK-11
 deps: [TASK-0m, TASK-1, TASK-10]
@@ -23,6 +23,7 @@ related:
   - .planning/epics/e2-e3-54-23/tasks/TASK-2.md
 supersedes: TASK-2
 superseded-by: null
+evidence: verify-e2-e3-54-23-TASK-11-9c91cf309881
 ---
 
 # TASK-11: E2·E3 를 출생 입력에서 나온 시기 지표만 받는 순수 판정으로 다시 정의하고 604명 표본 절차로 경계 상수를 정해 코드와 설계 스펙 문서에 박으며 유형 분포를 성별을 넣은 집단과 합친 표본 기준으로 셈하고 기록한다
@@ -71,3 +72,29 @@ superseded-by: null
 - 이 task 머지 뒤에도 E2·E3 특징 문장은 옛 「현재 국면」 뜻의 글이다. 고르는 판정만 바뀌고 글은 TASK-3 이 바꾼다. 그 사이 커밋은 배포하지 않는다(배포는 TASK-8 체크리스트 뒤 한 번이다).
 - `typeSnapshot` 은 운영 결과 읽기 경로를 거치므로 TASK-5 가 `ResultReading` 에 `typeKey` 칸을 채우기 전에는 지금 결과 읽기의 유형 칸에서 키를 꺼낸다. TASK-5 가 칸을 채우면 그 칸을 읽게 바꾼다.
 - 남은 위험: TC-e2-e3-54-23-004 의 쌍(구간만 다른 두 입력)이 후보 집합에 없으면 TC 가 실패한다. 그때는 구현으로 풀지 않고 테스트 계획 N절 5 대로 PO 질문으로 올린다. 성별을 지운 집단의 유형 키 수가 S3 표본 값(31)보다 줄어도 시험은 통과한다. 그 비교는 TASK-8 체크리스트의 사람 기록이다.
+
+### blocked 사유 (2026-11-06)
+
+멈춘 이유: 구현은 끝났는데 QA 소유 시험이 낡았거나 테스트 계획과 다르거나 ADR 대로 바꾼 이름을 아직 써서 그 시험을 고쳐야 통과한다(워커가 밝혔거나 검증이 래칫 red 를 그렇게 다시 읽었다) (`needs_test_fix`)
+재개 조건: QA 시험 수정 task 가 원 task PR 가지에서 시험을 고쳐 그 가지에 머지하면 하네스가 in_progress 로 돌리고 고아 복구가 다시 검증한다(pipeline.yaml test_fix: auto). 꺼져 있었으면 `sdlc model-config-set test_fix auto` 로 켠 뒤 `sdlc model-task-unblock <epic> <task>` 를 부르면 미룬 요청으로 시험 수정 task 를 연다
+근거: 워커 마커 BLOCK_REASON=needs_test_fix · 워커가 적은 이유: 구현은 끝났고 앞 에픽 QA 소유 렌더 골든 4건만 E2·E3 재정의에 맞춰 다시 뽑으면 된다(PR https://github.com/sean5940/crossfate/pull/403) · 세션 c157ec95-1c0c-4df3-b3e8-fdec68c99117 · 기록: ultra_run_one (2026-11-06)
+
+### 시험 수정 요청 (2026-11-06)
+
+QA 시험 수정 task TASK-12 를 만들었다. 대상: `test/acceptance/fortune-calendar/golden-closed-phase.test.tsx`, `test/acceptance/fortune-calendar/golden-non-korean.test.tsx`, `integration_test/acceptance/fortune-calendar/non-korean-hidden.test.ts`, `test/acceptance/seo-geo-aeo/golden-private.test.ts`. 그 PR 은 이 task PR 가지 `feat/e2-e3-54-23-TASK-11` 로 올라간다. 머지되면 하네스가 이 task 를 in_progress 로 돌리고 고아 복구가 다시 검증한다.
+
+### 시험 수정 머지 (2026-11-06, TASK-12)
+
+QA 시험 수정 task TASK-12 PR #405 가 에픽 브랜치에 머지됐다. 하네스가 이 task 를 in_progress 로 돌렸고 고아 복구가 에픽 브랜치를 이 PR 에 합친 뒤 구현 문서에 결정 기록 줄을 더하고 다시 검증한다.
+
+### blocked 사유 (2026-11-06)
+
+멈춘 이유: PR head 가 worktree HEAD 와 다르다(push 안 한 커밋이 있거나 PR 이 다른 커밋을 가리킨다) (`head_mismatch`)
+재개 조건: PR head 와 worktree HEAD 를 맞춘 뒤 todo 로 되돌린다
+근거: PR #403 (https://github.com/sean5940/crossfate/pull/403) · PR head 3bd459e · worktree HEAD 9c91cf3 · 검증: ultra_verify (2026-11-06)
+
+### blocked 사유 (2026-11-06)
+
+멈춘 이유: PR 이 이 task 역할의 소유 범위 밖이나 다른 역할 소유 경로를 바꿨다(또는 세션이 메인 체크아웃·상태를 바꿨다) (`scope_violation`)
+재개 조건: 범위 밖 변경을 PR 에서 빼거나 소유 역할의 task 로 옮긴 뒤 todo 로 되돌린다
+근거: PR #403 · head 9c91cf3 · scope: {"git_only": [], "own": [".planning/epics/e2-e3-54-23/impl/TASK-11.md"], "partial": true, "paths": 56, "role": "engineer", "violations": [{"kind": "foreign_owned", "path": "test/acceptance/fortune-calendar/__golden__/ar.match.html", "repo": "source"}, {"kind": "foreign_owned", "path": "test/acceptance/fortune-calendar/__golden__/ar.result.html", "repo": "source"}, {"kind": "foreign_owned", "path":… · 검증: sdlc_task_verify (2026-11-06)

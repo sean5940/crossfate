@@ -2,15 +2,15 @@
 ---
 doc-type: design-doc
 template-version: design-doc/v1.0
-created: 2026-11-06
-last-reviewed: 2026-11-06
+created: 2026-11-07
+last-reviewed: 2026-11-07
 status: active
 project: crossfate
 stack: null
 epic-key: e2-e3-54-23
 input-docs:
   - epics/e2-e3-54-23/approvals/2P-e2-e3-54-23-01@b0331b4685a27cff17817cb9d1ac68542b44208f.md
-  - epics/e2-e3-54-23/approvals/DESIGN-e2-e3-54-23@8674ec88c494bd492f834d74673463795167bb87.md
+  - epics/e2-e3-54-23/approvals/DESIGN-e2-e3-54-23@ef061605947e0d5cbb0889a6d5d8c12f92839058.md
   - epics/e2-e3-54-23/approvals/PRD-e2-e3-54-23@b214bb2c66905dbc7798d131e8379f8427d662af.md
 related: []
 supersedes: null
@@ -27,7 +27,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 |---|---|---|---|
 | S1 | 2P-e2-e3-54-23-01 | b0331b4685a27cff17817cb9d1ac68542b44208f | epics/e2-e3-54-23/approvals/2P-e2-e3-54-23-01@b0331b4685a27cff17817cb9d1ac68542b44208f.md |
 | S2 | PRD-e2-e3-54-23 | b214bb2c66905dbc7798d131e8379f8427d662af | epics/e2-e3-54-23/approvals/PRD-e2-e3-54-23@b214bb2c66905dbc7798d131e8379f8427d662af.md |
-| S3 | DESIGN-e2-e3-54-23 | 8674ec88c494bd492f834d74673463795167bb87 | epics/e2-e3-54-23/approvals/DESIGN-e2-e3-54-23@8674ec88c494bd492f834d74673463795167bb87.md |
+| S3 | DESIGN-e2-e3-54-23 | ef061605947e0d5cbb0889a6d5d8c12f92839058 | epics/e2-e3-54-23/approvals/DESIGN-e2-e3-54-23@ef061605947e0d5cbb0889a6d5d8c12f92839058.md |
 
 ## 2. S1 대상 파일
 
@@ -47,20 +47,20 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 | Product 경로 | blob |
 |---|---|
 | DESIGN.md | 86545787001a4d290d1da5e8179f24fd65d1a5dd |
-| decisions/adr/0026-birth-only-timing-axes.md | 092a1fedee32fd00a736269620a4512597b6f570 |
-| decisions/adr/0027-timing-item-entry-and-events.md | be85e9dd68ffbe19f589a28653721db88b7913a7 |
-| decisions/adr/0028-deployment.md | 622a3fe99a7bf90040ef6a89a485dcd028620a90 |
-| decisions/uxdr/0021-timing-item-and-luck-deep-entry.md | e8761d941a3bd199c6b89a091ebeaa8db63f9e21 |
+| decisions/adr/0026-birth-only-timing-axes.md | f2c326d518d77e9ed613e6e786a653363521d5d1 |
+| decisions/adr/0027-timing-item-entry-and-events.md | 31054c6c314e17f3db0144ddbb12459267f0c0dd |
+| decisions/adr/0028-deployment.md | 2dc9cd75486832d629512ea0195f3645c9ab60a6 |
+| decisions/uxdr/0021-timing-item-and-luck-deep-entry.md | 3a1faddce83f4cc8115cd7c2ca5e0222427867f9 |
 | epics/e2-e3-54-23/analytics-spec.md | cf66840ddb445d70db308a16de3da3aa525eb8c3 |
 | epics/e2-e3-54-23/criteria.json | aff3b5a7c82be6811bc9f6d260de68ae1eddac7f |
 | epics/e2-e3-54-23/release.json | 80396e839fd40493b6a5b49f8f8849bf9ac47d14 |
-| epics/e2-e3-54-23/test-plan.md | fd4f7fa030a0b01b8fa106c9b3802a929986fbe2 |
+| epics/e2-e3-54-23/test-plan.md | b9e9a7678203faa91558f184a1b60d7ff615e970 |
 | epics/e2-e3-54-23/ux/analysis.md | 1f0ad33737809c2901d2e0afac630dec613c173b |
 | epics/e2-e3-54-23/ux/flows.json | 798937edb5df15d984cb0d53b1cb37193a253940 |
 | epics/e2-e3-54-23/ux/keys.md | 1fb4e08d0b971e206cc45973134282c104c9325c |
 | epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-01.default.png | f6cb8e46e7a67d1981a431ea08cf4fba7b32384e |
 | epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-01.loading.png | 110b2935b83d272f95a971366c58ff2084b7d6aa |
-| epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-01.md | d75df85053a27faa4feaec38cfcbbda2cd836e01 |
+| epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-01.md | 07c424a6f1626caa1d00e2b20b5c6631066c62ef |
 | epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-01.purchased.png | 934aaba090c9e35291593095c0d832b6a35dcc28 |
 | epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-01.shared.png | 95eb6b10e0292ce65a1568332cf96aebf187dc90 |
 | epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-02.default.png | f6e2f90c9814bf7a77831546ce103c131250b53f |
@@ -86,7 +86,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 
 ### 5.1 UX-e2-e3-54-23-01 결과 페이지의 시기 특징 자리
 
-- 출처: `epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-01.md` (승인 blob `d75df85053a27faa4feaec38cfcbbda2cd836e01`)
+- 출처: `epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-01.md` (승인 blob `07c424a6f1626caa1d00e2b20b5c6631066c62ef`)
 - decided-by: UXDR-0021
 - `na:` 상태: empty, error, offline
 
@@ -101,6 +101,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 > - 진입을 누르면 그 결과의 기존 luck-deep 결제 화면이 열린다. 유료 안내 자리의 결제 화면 진입(`ux.result_expectation_gap.01.paid_checkout_entry`)과 같은 폼·주소로 상품 luck-deep 을 연다. 결제 화면의 꼴은 바꾸지 않는다.
 > - 유형 이름과 E2·E3 특징 문장은 지원하는 언어 판마다 시기 특징 뜻의 새 글이고 「현재」·「지금」·「올해」·「요즘」·「국면」(en 은 now·current·this year·these days·phase)을 담지 않는다(REQ-e2-e3-54-23-011, UXDR-0021).
 > - 같은 출생 입력이면 언제 열어도 같은 유형 이름·유형 키·시기 문장이다. 바꾸기 전에 만든 결과도 열 때 새 정의로 보인다(REQ-e2-e3-54-23-001·014).
+> - 화면의 유형 이름은 지금 결과 화면 규칙대로 갈림이 5개 이상이면 앞말(예: 「그때그때 다른 구름을 딛는」)을 붙인 꼴이고 이 에픽은 그 앞말을 지우지 않는다(Q-e2-e3-54-23-03 답 「시험 고치기」). 「언제 열어도 같은 유형 이름」 은 앞말까지 포함한 화면에 보이는 이름을 뜻한다. 앞말도 유형 이름의 일부라 아래 현재 국면 낱말 금지를 함께 따른다.
 > - 보이지 않는 이벤트: 페이지가 열리면 `result_view`(`type_key`) 한 번. 시기 특징 문장 요소가 화면 보이는 영역에 처음 절반 이상 들어오면 `result_section_view`(`section`=`timing`) 한 번이고 그 페이지 보기 동안 다시 보내지 않는다(REQ-e2-e3-54-23-015·016, AC-e2-e3-54-23-019·020). 첫 화면에 이미 절반 이상 보이면 열리자마자 한 번 나간다. 문턱 값은 엔지니어 트랙이 ADR 에서 바꿀 수 있다.
 > - 판매가 꺼진 언어 판(UXDR-0018)에서는 결제 화면이 없으므로 진입을 두지 않는다. 그때 시기 특징 항목 바로 다음은 접힌 구획 목록이다.
 
@@ -235,7 +236,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 
 ### 5.3 UXDR-0021: 시기 특징은 반응 묶음 끝의 별도 항목과 다른 브라우저의 한 문단으로 두고 바로 뒤에 글자 링크 진입을 둔다
 
-- 출처: `decisions/uxdr/0021-timing-item-and-luck-deep-entry.md` (승인 blob `e8761d941a3bd199c6b89a091ebeaa8db63f9e21`)
+- 출처: `decisions/uxdr/0021-timing-item-and-luck-deep-entry.md` (승인 blob `3a1faddce83f4cc8115cd7c2ca5e0222427867f9`)
 
 Decision 절 원문:
 

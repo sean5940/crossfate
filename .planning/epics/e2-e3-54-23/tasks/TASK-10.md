@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-06
 last-reviewed: 2026-11-06
-status: todo
+status: done
 epic-key: e2-e3-54-23
 task-id: TASK-10
 deps: [TASK-0m, TASK-9]
@@ -19,6 +19,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-e2-e3-54-23-TASK-10-2dbfe4e85125
 ---
 
 # TASK-10: 새 판 테스트 계획대로 TC-e2-e3-54-23-034 를 성별을 넣은 집단과 합친 표본 기준으로 고쳐 쓰고 TC-e2-e3-54-23-035 를 새로 써서 TASK-9 스텁 위에서 assertion 으로 실패하는지 확인한다

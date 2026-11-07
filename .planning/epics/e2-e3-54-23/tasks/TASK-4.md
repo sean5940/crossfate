@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-05
 last-reviewed: 2026-11-05
-status: todo
+status: done
 epic-key: e2-e3-54-23
 task-id: TASK-4
 deps: [TASK-0m, TASK-1, TASK-3]
@@ -21,6 +21,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-e2-e3-54-23-TASK-4-1e502c869daf
 ---
 
 # TASK-4: 엔진·축·문장 패키지에서 고정 기준 시각 상수와 인자 없는 현재 시각 읽기를 없애 그해 값이 필요한 함수만 기준 시각을 필수 인자로 받고 연도를 kstYear 하나로 셈하며 기존 시험은 2026-09-06 KST 를 인자로 넘긴다

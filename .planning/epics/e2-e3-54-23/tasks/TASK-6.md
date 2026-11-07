@@ -7,7 +7,7 @@ last-reviewed: 2026-11-06
 status: todo
 epic-key: e2-e3-54-23
 task-id: TASK-6
-deps: [TASK-0m, TASK-5]
+deps: [TASK-0m, TASK-17]
 kind: impl
 owner_function: engineer
 risk: medium
@@ -44,7 +44,7 @@ superseded-by: null
 
 ## 3. 의존성
 
-- 선행 task: TASK-0m, TASK-5(같은 `assemble.ts`·`ReactionList.tsx`·`TimingBlock.tsx`·결과 페이지에 진입 자리를 잇는다)
+- 선행 task: TASK-0m, TASK-17(dropped 된 TASK-5 를 대신한다. 같은 `assemble.ts`·`ReactionList.tsx`·`TimingBlock.tsx`·결과 페이지에 진입 자리를 잇는다)
 - 외부 자원·결정: 없음.
 
 ## 4. 검증 기준
@@ -58,5 +58,6 @@ superseded-by: null
 
 - stack_references: ~/.ai-config/stacks/nextjs/*.md, ~/.ai-config/references/ui-quality.md
 - 2026-11-06 S4a 재계획에서 고쳤다. 화면 명세가 진입 글자를 16px 에서 14px 로 낮춘 것(`context/TASK-6.md` 4절)과 새 판 ADR-0027 2.7 의 `luckDeepEntryShown` 필수 칸(2절 「필수 칸」)을 반영했다.
+- 2026-11-07 S4a 재계획에서 `deps` 와 3절의 선행 TASK-5 를 TASK-17 로 바꿨다. TASK-5 가 `needs_human`(유형 이름 앞말)으로 막혀 dropped 됐고 TASK-17 이 그 범위를 넘겨받았다. dropped task 는 선행 완료로 세지 않아 그대로 두면 이 task 가 ready 가 되지 못한다. 나머지 본문은 바꾸지 않았다. 결과 화면 유형 이름(앞말 포함)은 TASK-16 이 정하고 이 task 는 건드리지 않는다.
 - 진입은 보조 단계다. 같은 화면 위쪽 유료 안내 자리가 주 행동이라 채운 버튼으로 두지 않는다(UXDR-0021 4절 C). gold 글자는 ink 바탕 위에서만 4.91:1 합격이고 라일락·살구 면 위에는 두지 않는다.
 - 두 진입이 같은 결제 화면을 열고 그때 `checkout_view` 가 한 번 나가는지는 GA4 대역을 쓰는 TC-e2-e3-54-23-018 이 TASK-7 에서 본다. 이 task 의 `followLuckDeepEntryForTest` 가 그 TC 의 핵심이므로 TASK-7 에서 018 이 실패하면 이 task 코드부터 본다.

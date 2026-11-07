@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-05
 last-reviewed: 2026-11-06
-status: todo
+status: dropped
 epic-key: e2-e3-54-23
 task-id: TASK-5
 deps: [TASK-0m, TASK-4]
@@ -64,3 +64,9 @@ superseded-by: null
 - 화면 batch 를 끝낼 때 `ui-quality.md` 5절 출시 전 확인(375·1280 폭, 키보드, 동작 줄이기, 빈·로딩·오류 상태)을 개발 서버에서 보고 구현 문서에 적는다. 시기 항목 저장됨 표시는 gold 글자가 아니라 gold-soft 글자다(DESIGN.md U-15, UXDR-0021 N절).
 - 2026-11-06 S4a 재계획에서 2절 「필수 칸」 과 V3 의 `rg` 확인을 더했다. 머지된 TASK-0a 가 새 판 ADR-0027 2.7 이전 판으로 돌아 칸을 선택으로 두었기 때문이다(INDEX N절).
 - 시기 항목은 `TrackOnFirstView` 로 감싸지만 이 task 에서 그 컴포넌트는 TASK-0a 스텁(자식만 그림)이다. 이벤트가 실제로 나가는지는 TASK-7 의 TC-025 가 본다.
+
+### blocked 사유 (2026-11-07)
+
+멈춘 이유: 워커가 사람 판단이 필요하다고 멈췄다 (`needs_human`)
+재개 조건: 워커 로그·PR 본문에 남긴 질문의 답을 정한 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=needs_human · 워커가 적은 이유: 유형 이름 앞말을 화면에서 지울지, 아니면 TC-020·021을 앞말 없는 입력으로 한정할지 테스트 계획 담당이 정해야 함. 앞 에픽 골든 4건 다시 뽑기도 필요 · 세션 54a80b48-2180-486b-9292-c2a70860e168 · 기록: ultra_run_one (2026-11-07)

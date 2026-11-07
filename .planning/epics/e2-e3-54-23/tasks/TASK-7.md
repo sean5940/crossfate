@@ -37,14 +37,14 @@ superseded-by: null
   - `apps/web/lib/analytics/type-change.ts`: `resultPathKey`·`typeChangeFlag`(기록 연도 < `kstYear(now)` 이고 유형 키가 다를 때만 `'true'`, 견준 뒤 덮기, 200개 넘으면 오래된 것부터 지우기, 저장소 실패에 throw 하지 않음)·`localStorageTypeSeenStore`.
   - `apps/web/components/analytics/ResultViewTracker.tsx`: 마운트마다 한 번, 동의가 `granted` 가 된 뒤에만 저장소를 읽고 쓰며 `trackEvent('result_view', …)`. `denied`·미선택이면 저장소를 건드리지 않는다.
   - `apps/web/components/analytics/TrackOnFirstView.tsx`: `IntersectionObserver` `threshold` 0.5 로 처음 보일 때 한 번, 인스턴스마다 한 번, 관찰자가 없으면 보내지 않음.
-  - `apps/web/components/reactions/ReactionList.tsx`: 응답 `status: 'saved'` 를 받아 표시를 먼저 바꾼 뒤 `trackEvent('trait_feedback', { axis: item.axis, value })` 한 번. `cleared`·서버 오류·오프라인에는 보내지 않는다. 성격 특징 항목의 `axis` 는 `traitAxisOfSource`(TASK-5).
+  - `apps/web/components/reactions/ReactionList.tsx`: 응답 `status: 'saved'` 를 받아 표시를 먼저 바꾼 뒤 `trackEvent('trait_feedback', { axis: item.axis, value })` 한 번. `cleared`·서버 오류·오프라인에는 보내지 않는다. 성격 특징 항목의 `axis` 는 `traitAxisOfSource`(TASK-17).
   - gtag 스크립트를 더하지 않는다(루트 레이아웃 `AnalyticsLoader` 하나).
 - 명시적 제외 (non-goals): 동의 배너·`ConsentProvider`·`AnalyticsLoader`·`trackEvent` 의 동의·실패 삼키기 동작(epic-20261102 그대로), `checkout_view`·`purchase_button_click` 의 자리와 매개변수(바꾸지 않는다), 결과 아이디나 그 해시를 매개변수로 보내기(ADR-0027 4절 D 거절안), 처리방침 글(상류 확인 요청, INDEX N절), GA4 속성 설정(운영자, TASK-8 체크리스트), 앞 에픽 인수 시험(QA 경로).
 - 건드리면 회귀 나는 것 (이미 맞게 도는 코드·설정): epic-20261102 이벤트 넷의 이름·매개변수·세는 시점과 그 인수 시험, 측정 ID 가 없는 빌드에서 GA4 요청·전역 값 0, 반응 저장 표시가 GA4 와 상관없이 바뀌는 것.
 
 ## 3. 의존성
 
-- 선행 task: TASK-0m, TASK-6(TC-018·028·029 가 `followLuckDeepEntryForTest` 와 진입을, TC-026·028·029 가 TASK-5 의 시기 항목과 `traitAxisOfSource` 를 쓴다. `ReactionList.tsx` 를 TASK-5·6 이 먼저 고친다)
+- 선행 task: TASK-0m, TASK-6(TC-018·028·029 가 `followLuckDeepEntryForTest` 와 진입을, TC-026·028·029 가 TASK-17(dropped 된 TASK-5 를 대신한다)의 시기 항목과 `traitAxisOfSource` 를 쓴다. `ReactionList.tsx` 를 TASK-17·6 이 먼저 고친다)
 - 외부 자원·결정: 처리방침 GA4 처리 항목 글이 새 이벤트를 담지 않는 문제는 ADR-0027 N절 상류 확인 요청 첫째의 답을 기다린다. 이 task 는 코드만 바꾸고 처리방침을 고치지 않는다.
 
 ## 4. 검증 기준
@@ -58,4 +58,5 @@ superseded-by: null
 ## N. Notes
 
 - `type_changed` 는 같은 브라우저가 해 경계 앞뒤에 연 링크만 잡는다. 다른 브라우저의 같은 링크는 배포 전제 시험(TC-033)과 TASK-8 체크리스트의 해 경계 확인이 덮는다(ADR-0027 3절 Negative).
+- 2026-11-07 S4a 재계획에서 2·3절의 TASK-5 언급을 그것을 대신하는 TASK-17 로 바꿨다. deps·V 는 바꾸지 않았다.
 - `ANALYTICS_EVENT_PARAMS` 의 값 타입을 넓힌 뒤에도 기존 넷의 허용 키 단언(epic-20261102 인수 시험)이 그대로 서야 한다(테스트 계획 5절).

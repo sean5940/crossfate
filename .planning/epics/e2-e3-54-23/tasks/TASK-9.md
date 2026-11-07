@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-06
 last-reviewed: 2026-11-06
-status: todo
+status: done
 epic-key: e2-e3-54-23
 task-id: TASK-9
 deps: [TASK-0m]
@@ -19,6 +19,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-e2-e3-54-23-TASK-9-f35262de46a5
 ---
 
 # TASK-9: ADR-0026 2.10·6절이 새로 더한 유형 분포 시험 도움 심볼을 타입 기본값 스텁으로 두고 기록 줄이 시험 출력에서 걸러지지 않는지 확인한다
@@ -57,3 +58,9 @@ superseded-by: null
 - 2026-11-06 재계획에서 새로 두었다(INDEX N절). TASK-2 가 「다섯 배율 후보 모두 성별을 지운 집단 31 유형」 으로 막혀 Q-e2-e3-54-23-02 가 올라갔고 답 「조건 낮추기」 로 PRD(NFR-e2-e3-54-23-02·AC-e2-e3-54-23-028·029)·ADR-0026·0028·테스트 계획이 다시 승인됐다. 새 판 TC 를 red-first 로 쓰려면 새 심볼 스텁이 먼저 있어야 해서 진입 웨이브 밖 첫 task 로 둔다.
 - 스텁 기본값은 TC-e2-e3-54-23-034·035 가 assertion 으로 실패하게 하는 값이다(예: `typeCoveragePasses` 가 `false` 라 TC-035 판정 규칙 (가) 에서, `formatTypeCoverageRecord` 가 `''` 라 기록 줄 정규식에서 실패). ADR 이 값을 정한 경로 상수 말고는 기대값을 넣지 않는다.
 - TASK-2 의 열린 PR(`feat/e2-e3-54-23-TASK-2` 류)은 머지되지 않았다. 이 task 는 그 가지를 쓰지 않고 epic root 에서 시작한다.
+
+### blocked 사유 (2026-11-06)
+
+멈춘 이유: PR 의 CI 필수 체크가 green 이 아니거나 필수 체크가 하나도 없다 (`ci_red`)
+재개 조건: CI 를 green 으로 돌리거나 필수 체크를 마련한 뒤(브랜치 보호 적용은 ci_required.py 출력. 보호를 걸 수 없으면 PR head 의 workflow 에 acceptance 밖 job 이 있어야 한다) todo 로 되돌린다
+근거: PR #399 · head f35262d · ci: {"actions": {"jobs": {"CIC-0001 local gates": {"conclusion": "failure", "run": 42163830857, "started_at": "2026-11-06T04:39:56Z", "steps": 12}}, "runs": [42163830857]}, "buckets": {"CIC-0001 local gates": "fail"}, "excluded": ["CIC-0002 acceptance"], "failed": ["CIC-0001 local gates"], "ref": "f35262de46a5803e03d5e48dd350f95dea9c0957", "required": 1, "required_source": "workflow"} · 검증: sdlc_task_verify (2026-11-06)
