@@ -8,6 +8,10 @@ import { E2_E3_SCALE, computeAxes, type E2Judgement, type E3Judgement, type Type
 import type { BirthInput } from "@crossfate/engines";
 import { TYPE_KEYS, typeNames, type Locale as AppLocale } from "@crossfate/narrate";
 
+// 운세 달력 타입은 타입으로만 가져온다. 값 import 는 server-only 모듈을 인수 시험에 싣는다.
+import type { WeekKey } from "@/server/fortune-calendar/kst-period";
+import type { FortunePair } from "@/server/fortune-calendar/person-source";
+import type { DayEnergy } from "@/server/fortune-calendar/weekly-basis";
 import { buildResultReading } from "@/server/result-view/result-reading";
 
 /** 2026-09-06 0시(한국 시간). 기존 시험이 기준 시각 인자로 넘긴다. */
@@ -55,7 +59,10 @@ export function withoutGender(input: BirthInput): BirthInput {
 
 export interface TypeSnapshot {
   typeKey: TypeKey;
+  /** 앞말 없는 유형 이름. */
   typeName: string;
+  /** 결과 화면 type_name 요소에 그리는 글(앞말 포함, ADR-0026 2.11). 지금은 스텁이라 빈 글이다. */
+  shownTypeName: string;
   e2: E2Judgement;
   e3: E3Judgement;
 }
@@ -73,7 +80,28 @@ export async function typeSnapshot(input: BirthInput, locale: AppLocale, referen
   if (typeKey === undefined) throw new Error(`결과 화면의 그림 ${art} 에 해당하는 유형 키가 없습니다.`);
 
   const { e2, e3 } = computeAxes(input);
-  return { typeKey, typeName: names[typeKey]?.name ?? "", e2, e3 };
+  return { typeKey, typeName: names[typeKey]?.name ?? "", shownTypeName: "", e2, e3 };
+}
+
+/** 운세 달력 묶음(ADR-0026 2.4·6절). 기준 시각 하나로 연도 글·기간 키·주간 한 줄·날별 값을 함께 본다. */
+export interface YearCalendarSnapshot {
+  yearText: string;
+  week: WeekKey;
+  weeklyLine: string;
+  days: readonly DayEnergy[];
+}
+
+/**
+ * 운세 달력 묶음을 그 기준 시각으로 만든다(AC-e2-e3-54-23-009·011).
+ *
+ * 지금은 스텁이라 모든 칸이 비어 있다. 셈은 다음 구현 task 가 채운다.
+ */
+export function yearCalendarSnapshot(
+  _input: { person: BirthInput; pair: FortunePair },
+  _locale: AppLocale,
+  _referenceTime: Date,
+): YearCalendarSnapshot {
+  return { yearText: "", week: "", weeklyLine: "", days: [] };
 }
 
 /** 사람마다 기준 시각을 바꿔 가며 유형 키를 뽑아 하나라도 달라진 사람의 id 를 모은다. */
