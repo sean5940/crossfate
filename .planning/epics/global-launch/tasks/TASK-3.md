@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-10-29
 last-reviewed: 2026-10-29
-status: todo
+status: done
 epic-key: global-launch
 task-id: TASK-3
 deps: [TASK-0m, TASK-1, TASK-2]
@@ -20,6 +20,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-global-launch-TASK-3-85fec899ad0a
 ---
 
 # TASK-3: 판매 제안 순수 함수와 결제 시작 서버 함수가 접속 갈래·화면 언어로 가격·통화·채널을 정하고 EU·영국과 빈 엑심베이 키를 구매 기록 전에 결과 코드로 거절한다
@@ -62,3 +63,15 @@ superseded-by: null
 ### 오케스트레이터 메모 (2026-10-29)
 
 TC-global-launch-033 셋째 경우(엑심베이 키 없음 거절이 결제 화면 상태를 실패로 보냄)는 `checkoutPayReducer`(TASK-10 몫, 지금 스텁)가 채워져야 green 이다. TASK-10 이 이 task 뒤에 서므로 "green 이 되는 마지막 task" 규칙으로 TC-033 을 TASK-10 의 `tested-by` 로 옮겼다. 이 task 의 키 거절 동작은 TC-033 의 앞 두 경우가 그대로 본다.
+
+### blocked 사유 (2026-10-29)
+
+멈춘 이유: 이 task 의 TC 실행 수가 진입 웨이브에서 얼린 TC 별 테스트 수(잠금 기록 tc_counts)와 다르거나 skip 이 있거나 red 다 (`tc_mismatch`)
+재개 조건: TC 이름 앞머리·skip·실패를 고친 커밋을 PR 브랜치에 올린 뒤 todo 로 되돌린다
+근거: PR #228 · head 801b983 · tests: {"assigned": ["TC-global-launch-011", "TC-global-launch-020", "TC-global-launch-033"], "counts": {"TC-global-launch-011": {"run": 1, "skipped": 0}, "TC-global-launch-018": {"run": 1, "skipped": 0}, "TC-global-launch-020": {"run": 1, "skipped": 0}, "TC-global-launch-021": {"run": 3, "skipped": 0}, "TC-global-launch-022": {"run": 3, "skipped": 0}, "TC-global-launch-033": {"run": 3, "skipped": 0}}, "… · 검증: sdlc_task_verify (2026-10-29)
+
+### blocked 사유 (2026-10-29)
+
+멈춘 이유: 이 task 의 TC 실행 수가 진입 웨이브에서 얼린 TC 별 테스트 수(잠금 기록 tc_counts)와 다르거나 skip 이 있거나 red 다 (`tc_mismatch`)
+재개 조건: TC 이름 앞머리·skip·실패를 고친 커밋을 PR 브랜치에 올린 뒤 todo 로 되돌린다
+근거: PR #228 · head 85fec89 · tests: {"assigned": ["TC-global-launch-011", "TC-global-launch-020", "TC-global-launch-033"], "counts": {"TC-global-launch-011": {"run": 1, "skipped": 0}, "TC-global-launch-018": {"run": 1, "skipped": 0}, "TC-global-launch-020": {"run": 1, "skipped": 0}, "TC-global-launch-021": {"run": 3, "skipped": 0}, "TC-global-launch-022": {"run": 3, "skipped": 0}, "TC-global-launch-033": {"run": 3, "skipped": 0}}, "… · 검증: sdlc_task_verify (2026-10-29)

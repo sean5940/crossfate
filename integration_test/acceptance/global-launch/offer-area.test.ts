@@ -3,7 +3,7 @@
  * 결과·궁합 페이지의 안내 자리 인수 테스트다. TC-global-launch-010·023·024·025 를 본다.
  *
  * 머리 단언: 모든 시험이 끝난 뒤 afterEach 에서 `payButtonCount` 손 조각 2·0, `hangulCount('Life 원 Flow')` 1,
- * `isLocaleEnabled('en')` true, 이 에픽 Key 문자열이 레지스트리 문자열과 같은지, 판매 문구 상수가 화면 명세 3절과 같은지 본다.
+ * 이 에픽 Key 문자열이 레지스트리 문자열과 같은지, 판매 문구 상수가 화면 명세 3절과 같은지 본다.
  * 안내 자리의 Key·결제 버튼 수·결제 불가 안내 문구를 모두 쓰기 때문이다. 이 파일이 기대값으로 쓰는 문구는 구매 버튼과 결제 불가 안내뿐이다.
  * 023 의 따로 만든 결과 넷은 페이지 환경 대체(`@/lib/db`)가 어떤 id 로 물어도 같은 저장 결과를 내서 서로 같은 것이 정상이다.
  * 결제 버튼이 없어야 하는 갈래(024)는 같은 화면의 안내 자리 제목이 있다는 짝 단언을 함께 둔다.
@@ -24,7 +24,6 @@ import {
   startCheckoutForTest,
 } from "@/components/global-launch/__tests__/sale-screens";
 import { checkoutScreenElement } from "@/components/open-step/__tests__/premium-screens";
-import { isLocaleEnabled } from "@/i18n/config";
 import { createMemoryPurchaseStore } from "@/server/purchases/memory-purchase-store";
 
 import { found } from "../open-to-unlock/support/assert-helpers";
@@ -38,7 +37,7 @@ process.env.TZ = "UTC";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
-vi.mock("@/i18n/config", async (importOriginal) => (await import("./support/switch")).globalLaunchOnConfig(await importOriginal()));
+vi.mock("@/i18n/config", async (importOriginal) => (await import("./support/switch")).englishOnConfig(await importOriginal()));
 vi.mock("@/node_modules/next/headers.js", async () => (await import("../open-to-unlock/support/page-env")).nextHeadersModule);
 vi.mock("@/node_modules/next/navigation.js", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -60,7 +59,7 @@ vi.setConfig({ testTimeout: 120_000 });
 
 beforeEach(() => stubGlobalLaunchEnv());
 afterEach(restoreEnv);
-afterEach(() => expectHeads({ payButtonCount, hangulCount, isLocaleEnabled, keys: true, specEn: "sale" }));
+afterEach(() => expectHeads({ payButtonCount, hangulCount, keys: true, specEn: "sale" }));
 
 const LOCALES = ["en", "ko"] as const;
 

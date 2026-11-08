@@ -2,8 +2,9 @@
 /**
  * 공통 영어 약관 인수 테스트다. TC-global-launch-027·028·029 를 본다.
  *
- * 머리 단언: 모든 시험이 끝난 뒤 afterEach 에서 `hangulCount('Life 원 Flow')` 가 1 이고 `isLocaleEnabled('en')` 이 true 인지,
+ * 머리 단언: 모든 시험이 끝난 뒤 afterEach 에서 `hangulCount('Life 원 Flow')` 가 1 인지,
  * 이 에픽 Key 문자열이 레지스트리와 같은지, 027·029 가 기대값으로 쓰는 공통 영어 약관 상수가 화면 명세 3절과 글자 그대로 같은지 본다.
+ * 결제 통화 그대로 환불 문장(`refundSameCurrency`)은 머리 단언에서 빼고 029 본문에서 견준다. 027·028 이 그 문장에 묶이지 않게 하려는 것이다.
  * 028 의 결제 화면 고지는 렌더한 화면을 `SPEC_EN` 과 바로 견주므로 머리에서 결제 화면 문구 상수를 따로 보지 않는다.
  * 이 파일은 결제창 요소를 세지 않아 `payButtonCount` 는 부르지 않는다.
  * 약관 JSON(`GLOBAL.en.json`·`global-en-clauses.json`)은 구현 task 가 만들기 전이라 없다. 읽기를 `settle` 로 감싸 assertion 으로 실패하게 한다.
@@ -18,7 +19,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { COMMON_ENGLISH_LEGAL_MESSAGES } from "@/components/global-launch/common-english-legal";
 import { hangulCount, localePageElement, visibleText } from "@/components/global-launch/__tests__/locale-screens";
 import { REFUND_POLICY_SLUG, TERMS_SLUG } from "@/components/open-step/refund-policy-page";
-import { isLocaleEnabled } from "@/i18n/config";
 import { COMMON_ENGLISH_LEGAL_EDITION, legalHref, pickLegalEdition } from "@/i18n/legal/editions";
 
 import { describeError, found, settle } from "../open-to-unlock/support/assert-helpers";
@@ -31,7 +31,7 @@ process.env.TZ = "UTC";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
-vi.mock("@/i18n/config", async (importOriginal) => (await import("./support/switch")).globalLaunchOnConfig(await importOriginal()));
+vi.mock("@/i18n/config", async (importOriginal) => (await import("./support/switch")).englishOnConfig(await importOriginal()));
 vi.mock("@/node_modules/next/headers.js", async () => (await import("../open-to-unlock/support/page-env")).nextHeadersModule);
 vi.mock("@/node_modules/next/navigation.js", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -56,7 +56,7 @@ vi.mock("@/server/purchases/purchase-store", async (importOriginal) => ({
 vi.setConfig({ testTimeout: 120_000 });
 
 afterEach(restoreEnv);
-afterEach(() => expectHeads({ hangulCount, isLocaleEnabled, keys: true, specEn: "legal" }));
+afterEach(() => expectHeads({ hangulCount, keys: true, specEn: "legal" }));
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const HANGUL = /[ㄱ-ㅎㅏ-ㅣ가-힣]/;
@@ -172,6 +172,9 @@ describe("TC-global-launch-029 en 환불 정책 문장", () => {
     const clauses = await readLegalJson("global-en-clauses.json");
     expect(clauses.ok, `global-en-clauses.json 읽기 ${clauses.ok ? "" : describeError(clauses.error)}`).toBe(true);
     expect(clauses.ok ? clauses.value : null, "global-en-clauses.json 이 공통 영어 약관 문구와 같다").toStrictEqual(COMMON_ENGLISH_LEGAL_MESSAGES);
+    expect(COMMON_ENGLISH_LEGAL_MESSAGES.refundSameCurrency, "공통 영어 약관의 결제 통화 그대로 환불 문장이 화면 명세 3절과 같다").toBe(
+      SPEC_EN.legal.refundSameCurrency,
+    );
 
     const rendered = await renderHtml(() => localePageElement({ page: "refund", locale: "en", country: "US" }));
     expect(rendered.ok, `환불 정책 렌더 ${rendered.ok ? "" : describeError(rendered.error)}`).toBe(true);
@@ -204,9 +207,8 @@ describe("TC-global-launch-029 en 환불 정책 문장", () => {
     expect(SPEC_EN.legal.clauseRefundWindow, "환불 기간 문장 뜻").toMatch(/7/);
     expect(SPEC_EN.legal.clauseRefundWindow, "환불 기간 문장 뜻").toMatch(/full refund/i);
     expect(SPEC_EN.legal.refundSameCurrency, "결제 통화 그대로 환불 문장 뜻").toMatch(/currency/i);
-    // 2026-11-01 해외 결제를 KG이니시스 원화로 바꿔 환불도 원화다. 엑심베이 USD 문장이 남지 않게 막는다.
-    expect(SPEC_EN.legal.refundSameCurrency, "결제 통화 그대로 환불 문장 뜻").toMatch(/Korean won/i);
-    expect(SPEC_EN.legal.refundSameCurrency, "결제 통화 그대로 환불 문장에 USD 가 없다").not.toMatch(/(US\$|USD|dollar)/i);
+    // 2026-11-06 재계획: 판매 스위치를 켠 판의 달러 결제와 원화 결제를 한 문장에 함께 담는다(화면 명세 3절).
+    expect(SPEC_EN.legal.refundSameCurrency, "결제 통화 그대로 환불 문장에 달러가 있다").toMatch(/(US\$|USD|dollar)/i);
 
     for (const [key] of sentences) {
       const visible = found(

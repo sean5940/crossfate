@@ -12,7 +12,6 @@ import { unlockReport } from "@/app/actions";
 import { LuckyPanel } from "@/components/FortunePanels";
 import { DeleteReading } from "@/components/DeleteReading";
 import { GenderPick } from "@/components/GenderPick";
-import { shouldOmitPaidOffer } from "@/server/paid-sale/paid-sale-gate";
 import { getOpenStepMessages } from "@/components/open-step/messages";
 import { getUnconfirmedMessages } from "@/components/global-launch/unconfirmed-messages";
 import { OfferArea } from "@/components/global-launch/OfferArea";
@@ -20,7 +19,14 @@ import { offerCheckoutHref } from "@/components/global-launch/offer-href";
 import { getSaleMessages } from "@/components/global-launch/sale-messages";
 import { uxKeyGL } from "@/components/global-launch/ux-key";
 import { getSaleContext } from "@/server/global-launch/access-country-source";
-import { isOffListPrice, resolveSaleOffer, withOfferPrice, withOfferProduct } from "@/server/global-launch/sale-offer";
+import {
+  isLocaleClosedOffer,
+  isOffListPrice,
+  isPaidSaleOpenFor,
+  resolveSaleOffer,
+  withOfferPrice,
+  withOfferProduct,
+} from "@/server/global-launch/sale-offer";
 import { ReportArea } from "@/components/open-step/ReportArea";
 import { Paywall } from "@/components/Paywall";
 import { BirthPlaceRow } from "@/components/place/BirthPlaceRow";
@@ -207,10 +213,11 @@ export default async function ResultPage({ params, searchParams }: Params) {
   // 산 결과인지는 getReportView 결과 하나로만 본다. 결제 확인되고 환불되지 않은 구매만 pre_open·opened 다.
   // findUnlockedPurchase 는 결제 확인 전 구매에도 값을 내므로 이 판정에 쓰지 않는다(ADR-0016 3절).
   const purchased = reportView.kind === "pre_open" || reportView.kind === "opened";
-  // 영어 판매는 해외 판매 스위치가 켜졌을 때만 연다. 판매가 닫힌 언어 판이어도 산 결과에는 유료 안내 자리를 둔다(UXDR-0020).
-  const omitPaidOffer = shouldOmitPaidOffer(locale, purchased, saleContext.globalLaunch);
+  // 판매 스위치가 꺼진 영어 화면(locale_closed)과 한국어·영어 밖 언어는 사지 않은 결과에 유료 안내 자리를 두지 않는다.
+  // 판매가 닫힌 언어 판이어도 산 결과에는 유료 안내 자리를 둔다(UXDR-0020). EU·영국 판매 불가는 자리를 두고 안내를 보인다.
+  const omitPaidOffer = !purchased && (locale !== reportLocale || isLocaleClosedOffer(offer));
   const paidSlotShown = !omitPaidOffer;
-  const offerUnavailable = offer.kind === "unavailable";
+  const offerUnavailable = !isPaidSaleOpenFor(saleContext, "luck-deep");
   // 계약 내용 줄과 지우기 버튼은 결과를 만든 브라우저에만 보인다.
   const owner = await isOwner(id);
   const receipt = receiptForOwner(
@@ -237,7 +244,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
   // 해외 판매도 국내 채널(KG이니시스)이지만 가격(원화 2,900원)이 달라 이 에픽 전 표시를 쓰지 않고 안내 자리를 그린다.
   const domesticOffer = offer.kind === "sell" && offer.channel === "domestic" && !isOffListPrice(offer);
   const legacyOfferShown = paywallShown || genderPickShown;
-  const unknownAccessOffer = saleContext.globalLaunch && saleContext.access === "unknown";
+  const unknownAccessOffer = saleContext.salesOpen && saleContext.access === "unknown";
   const showOffer =
     reportUnopened && !(domesticOffer && (omitPaidOffer || legacyOfferShown || !unknownAccessOffer));
 

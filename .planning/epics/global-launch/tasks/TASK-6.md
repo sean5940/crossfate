@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-10-29
 last-reviewed: 2026-10-29
-status: todo
+status: done
 epic-key: global-launch
 task-id: TASK-6
 deps: [TASK-0m, TASK-1]
@@ -22,6 +22,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-global-launch-TASK-6-59528d38909b-r1
 ---
 
 # TASK-6: 스위치 GLOBAL_LAUNCH 로 로케일 en 을 켜고 로케일 없는 경로의 첫 진입을 브라우저 언어로 en·ko 경로에 보내며 영어 문구 파일에 한국어 키를 모두 채운다
@@ -60,3 +61,9 @@ superseded-by: null
 
 - `pickEntryLocale` 의 `*` 은 `ko` 가 아니므로 en 이다. `q = 0` 과 꼴이 틀린 항목은 버리고 남는 것이 없으면 브라우저 언어 없음으로 ko 다(ADR-0014 2절·N절).
 - 이동 응답은 `Vary: Accept-Language`·`Cache-Control: private, no-store` 를 단다. 연기 테스트가 같은 주소를 두 Accept-Language 로 연속 요청하는 확인은 TASK-11 의 `smoke.mjs` 몫이다(ADR-0014 3절 리스크).
+
+### blocked 사유 (2026-10-29)
+
+멈춘 이유: 독립 검토의 차단 finding 이 반증에서 살아남았다 (`review_block`)
+재개 조건: 원장 task_verify_blocked 행과 판정 캐시의 차단을 고친 커밋을 올린 뒤 todo 로 되돌린다
+근거: PR #227 · head 4994524 · review: {"cached": false, "fallback": "same_runtime", "independence": "process-only", "manifest_sha": "c0d1a5777c93af37e760e807f5a489d7eb448b74685710871c1b80177b5961ab", "ok": false, "producer": "claude", "producer_source": "actual", "reason": "review_block", "risk": "high", "runtime": "claude", "slots": ["review/build/s1", "refute/build/be640fc5cfa3"], "survivors": ["TASK-global-launch-6|build-engineer-0… · 검증: sdlc_task_verify (2026-10-29)

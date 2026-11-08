@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-10-29
 last-reviewed: 2026-10-29
-status: todo
+status: done
 epic-key: global-launch
 task-id: TASK-0d
 deps: [TASK-0a]
@@ -18,6 +18,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-global-launch-TASK-0d-78e9159f82f8
 ---
 
 # TASK-0d: global-launch TC 가 함께 쓸 독립 나라 표·셈 도우미 머리 단언·픽스처·환경 값 도우미를 QA 경로 지원 모듈에 두고 이 저장소에서 서는지 확인한다
@@ -58,3 +59,9 @@ superseded-by: null
 
 - nextjs 스택에는 `dart_test.yaml`·`flutter_test_config.dart` 에 해당하는 공유 설정을 두지 않는다. 테스트 계획 4절이 환경을 파일 머리 주석·`vi.mock`·`vi.stubEnv`·`process.env.TZ` 로 정했기 때문이다. 대신 그 환경이 서는지와 공통 픽스처를 이 task 가 맡는다(open-to-unlock TASK-0d 와 같은 읽기).
 - 셈 도우미 머리 단언은 TASK-0a 스텁에서 실패한다(도우미가 0 을 낸다). 그래서 V1·V2 의 `env:` 테스트에는 넣지 않고 TC 파일이 부르는 함수로만 둔다. `env:` 테스트가 스텁에서 green 이어야 V1 이 선다.
+
+### blocked 사유 (2026-10-29)
+
+멈춘 이유: PR 이 이 task 역할의 소유 범위 밖이나 다른 역할 소유 경로를 바꿨다(또는 세션이 메인 체크아웃·상태를 바꿨다) (`scope_violation`)
+재개 조건: 범위 밖 변경을 PR 에서 빼거나 소유 역할의 task 로 옮긴 뒤 todo 로 되돌린다
+근거: PR #220 · head 6bbcb51 · scope: {"git_only": [], "own": [".planning/epics/global-launch/impl/TASK-0d.md"], "partial": false, "paths": 67, "role": "qa", "violations": [{"kind": "outside_owned", "path": ".planning/epics/global-launch/impl/TASK-0a.md", "repo": "source"}, {"kind": "outside_owned", "path": "apps/web/app/actions.ts", "repo": "source"}, {"kind": "outside_owned", "path": "apps/web/components/global-launch/CheckoutPayFlo… · 검증: sdlc_task_verify (2026-10-29)

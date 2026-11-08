@@ -3,7 +3,7 @@
  * 결제창이 실패나 손님 취소로 닫힌 뒤의 실패 안내 인수 테스트다. TC-global-launch-038·050 을 본다.
  *
  * 머리 단언은 모든 시험이 끝난 뒤 afterEach 에서 돈다. `payButtonCount` 가 손 조각 2 와 빈 조각 0 을 내는지 본다.
- * `hangulCount('Life 원 Flow')` 가 1 인지와 `isLocaleEnabled('en')` 이 true 인지도 같이 본다.
+ * `hangulCount('Life 원 Flow')` 가 1 인지도 같이 본다.
  * 결제창 대역은 첫 호출만 실패나 취소로 닫히고 둘째 호출은 풀리지 않는다. 결제 확인 칸은 누르기 전에 시험이 체크한다.
  * ko 실패 문구의 기대값은 이 에픽 전 한국어 사전(`i18n/ko/ui.json`)의 `paywall.payFailedNote` 다. 구현 상수를 읽지 않는다.
  */
@@ -17,7 +17,7 @@ import type { PaymentWindowResult } from "@/components/global-launch/payment-win
 import { checkoutFlowScreenElement, payButtonCount } from "@/components/global-launch/__tests__/sale-screens";
 import { hangulCount, visibleText } from "@/components/global-launch/__tests__/locale-screens";
 import { OPEN_STEP_CHECKOUT_MESSAGES_EN } from "@/components/open-step/checkout-messages";
-import { isLocaleEnabled, type AppLocale } from "@/i18n/config";
+import type { AppLocale } from "@/i18n/config";
 import { createMemoryPurchaseStore } from "@/server/purchases/memory-purchase-store";
 
 import koUi from "../../../apps/web/i18n/ko/ui.json";
@@ -39,7 +39,7 @@ process.env.TZ = "UTC";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
-vi.mock("@/i18n/config", async (importOriginal) => (await import("../../../integration_test/acceptance/global-launch/support/switch")).globalLaunchOnConfig(await importOriginal()));
+vi.mock("@/i18n/config", async (importOriginal) => (await import("../../../integration_test/acceptance/global-launch/support/switch")).englishOnConfig(await importOriginal()));
 vi.mock("@/node_modules/next/headers.js", async () => (await import("../../../integration_test/acceptance/open-to-unlock/support/page-env")).nextHeadersModule);
 vi.mock("@/node_modules/next/navigation.js", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -65,7 +65,7 @@ beforeEach(() => {
 });
 afterEach(removeBrowserStubs);
 afterEach(restoreEnv);
-afterEach(() => expectHeads({ payButtonCount, hangulCount, isLocaleEnabled }));
+afterEach(() => expectHeads({ payButtonCount, hangulCount }));
 
 const LEGACY_KO_ERROR = koUi.paywall.payFailedNote;
 

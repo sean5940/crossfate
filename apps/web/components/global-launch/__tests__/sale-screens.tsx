@@ -3,7 +3,7 @@
  * 판매 화면과 결제 시작의 시험 진입점이다 (ADR-0012 6절).
  *
  * 운영 결과·궁합·초대 페이지와 결제 화면을 운영 route 가 지금 렌더하는 컴포넌트 그대로 그려서 돌려준다.
- * 페이지가 읽는 `SaleContext` 는 `country`·`locale`·`globalLaunch` 입력으로 만들어 끼운다.
+ * 페이지가 읽는 `SaleContext` 는 `country`·`locale`·`salesOpen` 입력으로 만들어 끼운다.
  *
  * 시험 도움 모듈이라 운영 코드가 불러서는 안 된다.
  * 부르는 시험은 `next/headers`·`next/navigation`(페이지와 결제 폼이 쓴다)과
@@ -30,7 +30,7 @@ import type { PremiumProduct, PurchaseStore } from "@/server/purchases/purchase-
 export interface SaleScreenInput {
   locale: AppLocale;
   country: string | null;
-  globalLaunch?: boolean;
+  salesOpen?: boolean;
   /** 해외 결제 스위치(OVERSEAS_SALES)다. 비우면 켠 것으로 본다. */
   overseasSales?: boolean;
   store?: PurchaseStore;
@@ -53,15 +53,16 @@ vi.mock("@/server/global-launch/access-country-source", () => ({
   getAccessCountry: async () => currentSale.ctx?.country ?? null,
 }));
 
-// 스위치는 localePageElement 처럼 직접 켠다. 꺼 두면 en 이 꺼진 언어라 페이지가 404 를 던진다. 각 시험 파일의 afterEach 가 되돌린다.
+// 켜진 언어는 localePageElement 처럼 직접 켠다. ENABLED_LOCALES 에 en 이 없으면 en 이 꺼진 언어라 페이지가 404 를 던진다. 각 시험 파일의 afterEach 가 되돌린다.
 // store 는 페이지가 읽지 않는다(구매 기록은 페이지 환경 대체가 정한다).
 function applySaleInput(input: SaleScreenInput): void {
   void input.store;
-  if (input.globalLaunch !== false) vi.stubEnv("GLOBAL_LAUNCH", "on");
+  vi.stubEnv("ENABLED_LOCALES", "ko,en");
+  if (input.salesOpen !== false) vi.stubEnv("GLOBAL_LAUNCH", "on");
   currentSale.ctx = saleContextFor({
     country: input.country,
     locale: input.locale,
-    globalLaunch: input.globalLaunch ?? true,
+    salesOpen: input.salesOpen ?? true,
     overseasSales: input.overseasSales ?? true,
   });
 }
@@ -92,7 +93,7 @@ export function startCheckoutForTest(
     subjectId: string;
     locale: AppLocale;
     country: string | null;
-    globalLaunch?: boolean;
+    salesOpen?: boolean;
     overseasSales?: boolean;
   },
   store: PurchaseStore,
@@ -100,7 +101,7 @@ export function startCheckoutForTest(
   const ctx = saleContextFor({
     country: input.country,
     locale: input.locale,
-    globalLaunch: input.globalLaunch ?? true,
+    salesOpen: input.salesOpen ?? true,
     overseasSales: input.overseasSales ?? true,
   });
   return startCheckout({ product: input.product, subjectId: input.subjectId, locale: input.locale }, ctx, {
@@ -126,7 +127,7 @@ export interface CheckoutFlowScreenInput {
   store: PurchaseStore;
   opener: PaymentWindowOpener;
   startCalls?: { count: number };
-  globalLaunch?: boolean;
+  salesOpen?: boolean;
   overseasSales?: boolean;
 }
 
@@ -140,7 +141,7 @@ export function checkoutFlowScreenElement(input: CheckoutFlowScreenInput): Promi
         subjectId: input.subjectId,
         locale: input.locale,
         country: input.startCountry === undefined ? input.renderCountry : input.startCountry,
-        globalLaunch: input.globalLaunch,
+        salesOpen: input.salesOpen,
         overseasSales: input.overseasSales,
       },
       input.store,
@@ -152,7 +153,7 @@ export function checkoutFlowScreenElement(input: CheckoutFlowScreenInput): Promi
     subjectId: input.subjectId,
     locale: input.locale,
     country: input.renderCountry,
-    globalLaunch: input.globalLaunch,
+    salesOpen: input.salesOpen,
     overseasSales: input.overseasSales,
     live: false,
     payFlowDeps: { start, opener: input.opener },

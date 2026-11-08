@@ -38,7 +38,7 @@ import { offerCheckoutHref } from "@/components/global-launch/offer-href";
 import { getSaleMessages } from "@/components/global-launch/sale-messages";
 import { uxKeyGL } from "@/components/global-launch/ux-key";
 import { getSaleContext } from "@/server/global-launch/access-country-source";
-import { isOffListPrice, resolveSaleOffer } from "@/server/global-launch/sale-offer";
+import { isLocaleClosedOffer, isOffListPrice, isPaidSaleOpenFor, resolveSaleOffer } from "@/server/global-launch/sale-offer";
 import type { AppLocale } from "@/i18n/config";
 import { ReportArea } from "@/components/open-step/ReportArea";
 import { Paywall } from "@/components/Paywall";
@@ -63,7 +63,6 @@ import { isPhaseReleased } from "@/server/fortune-calendar/release";
 import { getWeeklyViewStore, recordWeeklyView } from "@/server/metrics/weekly-views";
 import { matchPageMode } from "@/server/open-step/legacy-body-gate";
 import { getReportView } from "@/server/open-step/report-view";
-import { shouldOmitPaidOffer } from "@/server/paid-sale/paid-sale-gate";
 
 type Params = {
   params: Promise<{ locale: string; id: string }>;
@@ -123,9 +122,10 @@ export default async function MatchPage({ params, searchParams }: Params) {
   // 요청마다 접속 나라로 판매 제안을 정한다. 판매 불가(EU·영국)면 결제 구획을 그리지 않고 안내만 낸다.
   const saleContext = await getSaleContext(reportLocale);
   const offer = resolveSaleOffer(saleContext, "match-deep");
-  // 영어 판매는 해외 판매 스위치가 켜졌을 때만 연다. 켜졌으면 영어에서도 결제 구획(#paywall)을 그린다.
-  const omitPaidOffer = shouldOmitPaidOffer(locale, purchase !== null, saleContext.globalLaunch);
-  const offerUnavailable = offer.kind === "unavailable";
+  // 영어 판매는 판매 스위치가 켜졌을 때만 연다. 켜졌으면 영어에서도 결제 구획(#paywall)을 그린다.
+  // 스위치가 꺼진 영어 화면(locale_closed)과 한국어·영어 밖 언어는 사지 않은 궁합에 유료 안내 자리를 두지 않는다.
+  const omitPaidOffer = purchase === null && (locale !== reportLocale || isLocaleClosedOffer(offer));
+  const offerUnavailable = !isPaidSaleOpenFor(saleContext, "match-deep");
   const paywallShown = !omitPaidOffer && !offerUnavailable;
   // 국내 판매(스위치 끔·한국 접속·나라 모름 ko)는 이 에픽 전 표시 그대로다. 결제 구획이 곧 안내 자리라 안내 자리를 하나 더 그리지 않는다.
   // 한국어 밖 언어처럼 국내 판매를 닫은 페이지(omitPaidOffer)에도 구매 링크를 내지 않는다.

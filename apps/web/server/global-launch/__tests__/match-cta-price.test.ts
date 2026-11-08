@@ -1,6 +1,6 @@
 /**
  * 영어 결과 화면 궁합 안내 줄의 가격이 접속 나라의 궁합 판매 제안을 따르는지 본다.
- * 해외 손님에게 국내 원화 가격("₩1,000")이 보인 결함을 막는다. 판매 불가(EU·영국·해외 결제 꺼짐)와 스위치 끔은 이 수정 전 문장 그대로다.
+ * 해외 손님에게 국내 원화 가격("₩1,000")이 보인 결함을 막는다. 판매 불가(EU·영국·해외 결제 꺼짐)는 가격 조각을 떼고 판매 스위치 끔은 이 수정 전 문장 그대로다.
  * 2026-11-01 해외 가격이 엑심베이 US$1.99 에서 KG이니시스 원화 2,900원으로 바뀌었다.
  */
 import { describe, expect, it } from "vitest";
@@ -15,10 +15,10 @@ function note(
   text: string,
   country: string | null,
   locale: "ko" | "en",
-  globalLaunch: boolean,
+  salesOpen: boolean,
   overseasSales = true,
 ): string {
-  const offer = resolveSaleOffer(saleContextFor({ country, locale, globalLaunch, overseasSales }), "match-deep");
+  const offer = resolveSaleOffer(saleContextFor({ country, locale, salesOpen, overseasSales }), "match-deep");
   return withOfferPrice(text, offer, locale);
 }
 
@@ -40,11 +40,13 @@ describe("영어 결과 화면 궁합 안내 줄의 가격", () => {
     expect(note(enUi.result.matchCtaNote, null, "en", true)).toContain("about US$2, charged as ₩2,900");
   });
 
+  // 판매 스위치를 끈 영어 화면(locale_closed)은 지금 운영 문장 그대로다(ADR-0012 2절).
   it.each([
-    { label: "스위치를 켠 KR 접속", country: "KR", globalLaunch: true, overseasSales: true },
-    { label: "스위치를 끈 US 접속", country: "US", globalLaunch: false, overseasSales: true },
-  ])("$label 은 사전 문장 그대로다", ({ country, globalLaunch, overseasSales }) => {
-    expect(note(enUi.result.matchCtaNote, country, "en", globalLaunch, overseasSales)).toBe(enUi.result.matchCtaNote);
+    { label: "스위치를 켠 KR 접속", country: "KR", salesOpen: true, overseasSales: true },
+    { label: "판매 스위치를 끈 US 접속", country: "US", salesOpen: false, overseasSales: true },
+    { label: "판매 스위치를 끈 DE 접속", country: "DE", salesOpen: false, overseasSales: true },
+  ])("$label 은 사전 문장 그대로다", ({ country, salesOpen, overseasSales }) => {
+    expect(note(enUi.result.matchCtaNote, country, "en", salesOpen, overseasSales)).toBe(enUi.result.matchCtaNote);
   });
 
   // 살 수 없는 손님에게 가격을 보이면 살 수 있다고 읽힌다(2026-11-01 영어 문구 검수). 가격 조각만 뗀다.
@@ -77,8 +79,8 @@ describe("영어 결과 화면 궁합 안내 줄의 가격", () => {
 
 // 성별 고르기 구획은 판매 제안 없이 상품 가격표를 그린다. 해외 접속이면 결제 구획과 같은 가격이어야 한다.
 describe("성별 고르기 구획의 상품 가격", () => {
-  function product(country: string | null, locale: "ko" | "en", globalLaunch: boolean, overseasSales = true) {
-    const offer = resolveSaleOffer(saleContextFor({ country, locale, globalLaunch, overseasSales }), "luck-deep");
+  function product(country: string | null, locale: "ko" | "en", salesOpen: boolean, overseasSales = true) {
+    const offer = resolveSaleOffer(saleContextFor({ country, locale, salesOpen, overseasSales }), "luck-deep");
     return withOfferProduct(products(locale)["luck-deep"], offer, locale);
   }
 

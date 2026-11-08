@@ -78,7 +78,7 @@ async function renderPage(
       locale: input.locale,
       country: input.country,
       id: page.id,
-      globalLaunch: input.globalLaunch ?? true,
+      salesOpen: input.globalLaunch ?? true,
       overseasSales: input.overseasSales ?? true,
     }),
   ) as Promise<string>;

@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-10-29
 last-reviewed: 2026-10-29
-status: todo
+status: done
 epic-key: global-launch
 task-id: TASK-7
 deps: [TASK-0m, TASK-4, TASK-6]
@@ -22,6 +22,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-global-launch-TASK-7-63886ee5ccab
 ---
 
 # TASK-7: 무료 결과·궁합 문장과 리포트 원천·읽기 함수·열어보기 요청이 끝 인자 locale 을 받아 영어 화면에서 영어 문장과 영어 열어보기 단계를 낸다
@@ -58,3 +59,15 @@ superseded-by: null
 ## N. Notes
 
 - 리포트 자리 en 문구의 정본은 UX-global-launch-02 3절 표다(UXDR-0013). 기존 영어 번역과 다르면 화면 명세 표 값을 쓰고 다름을 PR 본문에 적는다(모델 검수가 한쪽으로 맞춘다).
+
+### blocked 사유 (2026-10-29)
+
+멈춘 이유: 이 task 의 TC 실행 수가 진입 웨이브에서 얼린 TC 별 테스트 수(잠금 기록 tc_counts)와 다르거나 skip 이 있거나 red 다 (`tc_mismatch`)
+재개 조건: TC 이름 앞머리·skip·실패를 고친 커밋을 PR 브랜치에 올린 뒤 todo 로 되돌린다
+근거: PR #234 · head a6d12cd · tests: {"assigned": ["TC-global-launch-002", "TC-global-launch-003", "TC-global-launch-016", "TC-global-launch-017", "TC-global-launch-045"], "counts": {"TC-global-launch-001": {"run": 1, "skipped": 0}, "TC-global-launch-002": {"run": 1, "skipped": 0}, "TC-global-launch-003": {"run": 1, "skipped": 0}, "TC-global-launch-004": {"run": 1, "skipped": 0}, "TC-global-launch-005": {"run": 1, "skipped": 0}, "TC-… · 검증: sdlc_task_verify (2026-10-29)
+
+### blocked 사유 (2026-10-29)
+
+멈춘 이유: 독립 검토의 차단 finding 이 반증에서 살아남았다 (`review_block`)
+재개 조건: 원장 task_verify_blocked 행과 판정 캐시의 차단을 고친 커밋을 올린 뒤 todo 로 되돌린다
+근거: PR #234 · head 21955fa · review: {"cached": false, "fallback": "same_runtime", "independence": "process-only", "manifest_sha": "bf31dfd6de7aa25da04e87b03701bba1b69e47ee5105e7afbff54e544cd6f347", "ok": false, "producer": "claude", "producer_source": "actual", "reason": "review_block", "risk": "medium", "runtime": "claude", "slots": ["review/build/s1", "refute/build/cd237d4e6a46"], "survivors": ["TASK-global-launch-7|build-engineer… · 검증: sdlc_task_verify (2026-10-29)
