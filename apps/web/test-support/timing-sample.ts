@@ -6,12 +6,13 @@ import { dirname } from "node:path";
 
 import { E2_E3_SCALE, computeAxes, type E2Judgement, type E3Judgement, type TypeKey } from "@crossfate/axes";
 import type { BirthInput } from "@crossfate/engines";
-import { TYPE_KEYS, typeNames, type Locale as AppLocale } from "@crossfate/narrate";
+import { TYPE_KEYS, typeNames, yearFortuneText, type Locale as AppLocale } from "@crossfate/narrate";
 
-// 운세 달력 타입은 타입으로만 가져온다. 값 import 는 server-only 모듈을 인수 시험에 싣는다.
-import type { WeekKey } from "@/server/fortune-calendar/kst-period";
+// person-source 는 server-only 라 타입으로만 가져온다. 값으로 가져오는 기간 키·주간 계산 모듈은 server-only 가 아니다.
+import { kstWeekKey, type WeekKey } from "@/server/fortune-calendar/kst-period";
 import type { FortunePair } from "@/server/fortune-calendar/person-source";
-import type { DayEnergy } from "@/server/fortune-calendar/weekly-basis";
+import { computeWeeklyBasis, type DayEnergy } from "@/server/fortune-calendar/weekly-basis";
+import { weeklyLine } from "@/server/fortune-calendar/weekly-content";
 import { buildResultReading } from "@/server/result-view/result-reading";
 
 /** 2026-09-06 0시(한국 시간). 기존 시험이 기준 시각 인자로 넘긴다. */
@@ -61,7 +62,7 @@ export interface TypeSnapshot {
   typeKey: TypeKey;
   /** 앞말 없는 유형 이름. */
   typeName: string;
-  /** 결과 화면 type_name 요소에 그리는 글(앞말 포함, ADR-0026 2.11). 지금은 스텁이라 빈 글이다. */
+  /** 결과 화면 type_name 요소에 그리는 글(앞말 포함, ADR-0026 2.11). */
   shownTypeName: string;
   e2: E2Judgement;
   e3: E3Judgement;
@@ -70,7 +71,8 @@ export interface TypeSnapshot {
 /**
  * 운영 결과 읽기 경로(`buildResultReading`)로 만든 결과 화면에서 유형 키와 이름을 꺼낸다.
  * 화면 값에 유형 키 칸이 아직 없어 그림 파일 이름으로 키를 찾는다(그림은 키마다 하나다).
- * 이름은 앞말을 붙이지 않은 기본 이름이다. E2·E3 판정은 `computeAxes` 에서 읽는다.
+ * `typeName` 은 앞말을 붙이지 않은 기본 이름이고 `shownTypeName` 은 결과 읽기의 유형 이름 칸 그대로다.
+ * E2·E3 판정은 `computeAxes` 에서 읽는다.
  */
 export async function typeSnapshot(input: BirthInput, locale: AppLocale, referenceTime: Date): Promise<TypeSnapshot> {
   const reading = await buildResultReading(input, locale, referenceTime);
@@ -80,7 +82,7 @@ export async function typeSnapshot(input: BirthInput, locale: AppLocale, referen
   if (typeKey === undefined) throw new Error(`결과 화면의 그림 ${art} 에 해당하는 유형 키가 없습니다.`);
 
   const { e2, e3 } = computeAxes(input);
-  return { typeKey, typeName: names[typeKey]?.name ?? "", shownTypeName: "", e2, e3 };
+  return { typeKey, typeName: names[typeKey]?.name ?? "", shownTypeName: reading.typeBlock.name, e2, e3 };
 }
 
 /** 운세 달력 묶음(ADR-0026 2.4·6절). 기준 시각 하나로 연도 글·기간 키·주간 한 줄·날별 값을 함께 본다. */
@@ -93,18 +95,27 @@ export interface YearCalendarSnapshot {
 
 /**
  * 운세 달력 묶음을 그 기준 시각으로 만든다(AC-e2-e3-54-23-009·011).
- *
- * 지금은 스텁이라 모든 칸이 비어 있다. 셈은 다음 구현 task 가 채운다.
+ * 연도 글은 `yearFortuneText`, 기간 키는 `kstWeekKey`, 주간 한 줄과 날별 값은 ADR-0005
+ * `computeWeeklyBasis(pair, week)` 와 `weeklyLine` 이다. 운세 달력 함수는 고치지 않고 기간 키만 넘긴다.
  */
 export function yearCalendarSnapshot(
-  _input: { person: BirthInput; pair: FortunePair },
-  _locale: AppLocale,
-  _referenceTime: Date,
+  input: { person: BirthInput; pair: FortunePair },
+  locale: AppLocale,
+  referenceTime: Date,
 ): YearCalendarSnapshot {
-  return { yearText: "", week: "", weeklyLine: "", days: [] };
+  // 올해 운세 글(`yearFortuneText`)은 시기 문장 사전이 있는 ko·en 판만 받는다.
+  if (locale !== "ko" && locale !== "en") throw new Error(`운세 달력 묶음은 ko·en 판만 만든다: ${locale}`);
+  const week = kstWeekKey(referenceTime);
+  const basis = computeWeeklyBasis(input.pair, week);
+  return {
+    yearText: yearFortuneText(input.person, locale, referenceTime),
+    week,
+    weeklyLine: weeklyLine(basis),
+    days: basis.days,
+  };
 }
 
-/** 사람마다 기준 시각을 바꿔 가며 유형 키를 뽑아 하나라도 달라진 사람의 id 를 모은다. */
+/** 사람마다 기준 시각을 바꿔 가며 유형 키와 화면 유형 이름(앞말 포함)을 뽑아 하나라도 달라진 사람의 id 를 모은다. */
 export async function countTypeChanges(
   sample: readonly { id: string; input: BirthInput }[],
   times: readonly Date[],
@@ -112,8 +123,13 @@ export async function countTypeChanges(
   const changed: string[] = [];
   for (const person of sample) {
     const keys = new Set<TypeKey>();
-    for (const at of times) keys.add((await typeSnapshot(person.input, "ko", at)).typeKey);
-    if (keys.size > 1) changed.push(person.id);
+    const shownNames = new Set<string>();
+    for (const at of times) {
+      const snapshot = await typeSnapshot(person.input, "ko", at);
+      keys.add(snapshot.typeKey);
+      shownNames.add(snapshot.shownTypeName);
+    }
+    if (keys.size > 1 || shownNames.size > 1) changed.push(person.id);
   }
   return { changed };
 }

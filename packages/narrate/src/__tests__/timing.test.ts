@@ -10,7 +10,16 @@ import {
   TIMING_TYPE_NAME_KEYS,
   timingSentence,
 } from "../timing";
-import { TYPE_KEYS, typeName, typeNames } from "../typeNames";
+import {
+  TYPE_KEYS,
+  TYPE_NAME_PREFIX_MIN_SPLITS,
+  TYPE_NAME_PREFIXES,
+  shownTypeName,
+  typeName,
+  typeNameFor,
+  typeNamePrefix,
+  typeNames,
+} from "../typeNames";
 
 /** brief 5.1절 「보이는 문구」 표의 글자를 그대로 옮긴 기대값이다. 구현 상수를 가져오지 않는다. */
 const SPEC_SENTENCES = {
@@ -185,5 +194,65 @@ describe("시기 유형 이름", () => {
       }
     }
     expect(found).toEqual(["en 발산-축적-만전-확장-조기 blurb: current"]);
+  });
+
+  it("유형 이름 앞말이 두 언어 판 모두 있고 현재 국면 낱말이 없으며 앞말을 붙인 이름에도 없다", () => {
+    const found: string[] = [];
+    for (const locale of LOCALES) {
+      const prefixes = TYPE_NAME_PREFIXES[locale];
+      expect(prefixes.length, `${locale} 앞말 수`).toBeGreaterThan(0);
+      prefixes.forEach((text, i) => {
+        const words = findCurrentPhaseWords(text, locale);
+        if (words.length > 0) found.push(`${locale} 앞말 ${i}: ${words.join(", ")}`);
+      });
+      // 앞말을 고르는 식이 모든 앞말에 닿게 갈림 수를 최소값부터 앞말 수만큼 돈다.
+      for (const key of TYPE_KEYS) {
+        for (let n = TYPE_NAME_PREFIX_MIN_SPLITS; n < TYPE_NAME_PREFIX_MIN_SPLITS + prefixes.length; n += 1) {
+          const words = findCurrentPhaseWords(shownTypeName(key, n, locale), locale);
+          if (words.length > 0) found.push(`${locale} ${key} 갈림 ${n}: ${words.join(", ")}`);
+        }
+      }
+    }
+    expect(found).toEqual([]);
+  });
+});
+
+describe("화면 유형 이름 앞말", () => {
+  it("갈림 수가 기준보다 적으면 앞말 없이 유형 이름 그대로다", () => {
+    for (const locale of LOCALES) {
+      for (const key of TYPE_KEYS) {
+        for (let n = 0; n < TYPE_NAME_PREFIX_MIN_SPLITS; n += 1) {
+          expect(typeNamePrefix(n, locale), `${locale} 갈림 ${n}`).toBeNull();
+          expect(shownTypeName(key, n, locale), `${locale} ${key} 갈림 ${n}`).toBe(typeName(key, locale));
+        }
+      }
+    }
+  });
+
+  it("갈림 수가 기준 이상이면 앞말 목록에서 고른 앞말을 유형 이름 앞에 띄어 붙이고 기존 typeNameFor 와 같다", () => {
+    for (const locale of LOCALES) {
+      for (const key of TYPE_KEYS) {
+        for (let n = TYPE_NAME_PREFIX_MIN_SPLITS; n <= 19; n += 1) {
+          const prefix = typeNamePrefix(n, locale);
+          expect(TYPE_NAME_PREFIXES[locale], `${locale} 갈림 ${n}`).toContain(prefix);
+          const shown = shownTypeName(key, n, locale);
+          expect(shown, `${locale} ${key} 갈림 ${n}`).toBe(`${prefix} ${typeName(key, locale)}`);
+          expect(typeNameFor(key, n, locale).name, `${locale} ${key} 갈림 ${n} typeNameFor`).toBe(shown);
+        }
+      }
+    }
+  });
+
+  it("앞말은 갈림 수를 앞말 개수로 나눈 나머지 자리의 것이고 한국어 갈림 5 는 「그때그때 다른」 이다", () => {
+    const key = "발산-순환-속전-확장-만기";
+    // 구현 상수를 가져오지 않고 언어 묶음의 앞말 순서를 글자로 적는다.
+    const KO = ["알쏭달쏭한", "종잡을 수 없는", "그때그때 다른"];
+    const EN = ["Double", "Blended", "Layered"];
+    expect(shownTypeName(key, 5, "ko")).toBe(`그때그때 다른 ${typeName(key, "ko")}`);
+    for (let n = TYPE_NAME_PREFIX_MIN_SPLITS; n <= 19; n += 1) {
+      expect(typeNamePrefix(n, "ko"), `ko 갈림 ${n}`).toBe(KO[n % KO.length]);
+      expect(typeNamePrefix(n, "en"), `en 갈림 ${n}`).toBe(EN[n % EN.length]);
+    }
+    expect(shownTypeName(key, 6, "en")).toBe(`Double ${typeName(key, "en")}`);
   });
 });
