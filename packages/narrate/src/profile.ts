@@ -185,7 +185,7 @@ function narrate(v: AxisVerdict, book: AxisCopyBook, locale: Locale): AxisNarrat
 /**
  * `typeNameSplitCount` 는 유형 이름 앞말과 유형 줄(`typeLine`·`typeLineMixed`)을 고를 갈림 수다.
  * 결과 화면은 기준 시각을 읽지 않는 `splitCountOf(input)` 값을 넘긴다(ADR-0026 2.11).
- * 주지 않으면 지금처럼 `cross.splits.length` 를 쓴다(유형 페이지·OG·궁합은 그대로다).
+ * 주지 않으면 `cross.splits.length` 를 쓴다. 궁합·공유 이미지는 이 인자를 넘기지 않는다.
  */
 export function buildProfile(
   cross: CrossReading,

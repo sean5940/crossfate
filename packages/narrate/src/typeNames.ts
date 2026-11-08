@@ -107,7 +107,7 @@ export const TYPE_NAME_PREFIXES: Readonly<Record<NarrateLocale, readonly string[
   en: pack("en").types.mixedPrefixes,
 };
 
-/** 갈림 수로 앞말을 고른다. 고르는 식은 앞말을 처음 붙일 때 그대로다. */
+/** 갈림 수로 앞말을 고른다. `mixedPrefixes[갈림 수 % 앞말 개수]` 다. */
 function prefixOf(splitCount: number, locale: Locale): string | null {
   if (splitCount < TYPE_NAME_PREFIX_MIN_SPLITS) return null;
   const prefixes = pack(locale).types.mixedPrefixes;

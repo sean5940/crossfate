@@ -243,7 +243,16 @@ describe("화면 유형 이름 앞말", () => {
     }
   });
 
-  it("한국어 앞말의 예 「그때그때 다른」 이 갈림 5 에서 나온다", () => {
-    expect(shownTypeName("발산-순환-속전-확장-만기", 5, "ko")).toBe(`그때그때 다른 ${typeName("발산-순환-속전-확장-만기", "ko")}`);
+  it("앞말은 갈림 수를 앞말 개수로 나눈 나머지 자리의 것이고 한국어 갈림 5 는 「그때그때 다른」 이다", () => {
+    const key = "발산-순환-속전-확장-만기";
+    // 구현 상수를 가져오지 않고 언어 묶음의 앞말 순서를 글자로 적는다.
+    const KO = ["알쏭달쏭한", "종잡을 수 없는", "그때그때 다른"];
+    const EN = ["Double", "Blended", "Layered"];
+    expect(shownTypeName(key, 5, "ko")).toBe(`그때그때 다른 ${typeName(key, "ko")}`);
+    for (let n = TYPE_NAME_PREFIX_MIN_SPLITS; n <= 19; n += 1) {
+      expect(typeNamePrefix(n, "ko"), `ko 갈림 ${n}`).toBe(KO[n % KO.length]);
+      expect(typeNamePrefix(n, "en"), `en 갈림 ${n}`).toBe(EN[n % EN.length]);
+    }
+    expect(shownTypeName(key, 6, "en")).toBe(`Double ${typeName(key, "en")}`);
   });
 });
