@@ -4,9 +4,10 @@ import type { Locale as AppLocale } from "@crossfate/narrate";
 import type { ResultLayoutMessages } from "@/components/result-layout/messages";
 import type { ReactionValue } from "../reactions/reaction-store";
 import { pickFortuneSummary } from "./fortune-summary";
-import { REACTION_ITEMS_MIN, pickReactionItems } from "./reaction-items";
+import { pickReactionItems } from "./reaction-items";
 import type { ReactionItem } from "./reaction-items";
 import type { ResultReading } from "./result-reading-source";
+import { timingItemKey } from "./timing-item";
 
 // 선택 골든(`selection-snapshot.ts`)이 성격 특징 구획을 이 이름으로 고정했다. 반응 항목 시험이
 // 이 상수로 골든 구획을 찾으므로 두 이름을 같게 둔다(ADR-0016 6절 스텁 값 "personality" 에서 바꿈).
@@ -23,9 +24,9 @@ export interface ResultBodyModel {
   typeBlock: ResultReading["typeBlock"];
   reactions: { items: readonly ReactionItem[]; saved: Readonly<Record<string, ReactionValue>> } | null;
   sections: readonly FoldedSectionModel[];
-  // ADR-0027 은 아래 두 칸을 필수로 두지만 기존 시험의 객체 리터럴이 깨지지 않게 선택 칸으로 둔다.
-  // 칸을 채우는 task 가 시험과 함께 필수로 바꾼다.
-  timing?: { band: TimingBand; text: string; itemKey: string; axis: "E2" };
+  timing: { band: TimingBand; text: string; itemKey: string; axis: "E2" };
+  // ADR-0027 은 이 칸을 필수로 두지만 기존 시험의 객체 리터럴이 깨지지 않게 선택 칸으로 둔다.
+  // TASK-6 이 시험과 함께 필수로 바꾼다.
   luckDeepEntryShown?: boolean;
 }
 
@@ -40,16 +41,19 @@ export function assembleResultBody(input: {
 }): ResultBodyModel {
   const { reading, isCreator, saved, messages } = input;
   const items = isCreator ? pickReactionItems(reading.personality.features) : [];
-  const reactions =
-    isCreator && items.length >= REACTION_ITEMS_MIN
-      ? {
-          items,
-          saved: Object.fromEntries(items.filter((i) => i.itemKey in saved).map((i) => [i.itemKey, saved[i.itemKey]!])),
-        }
-      : null;
+  const timingKey = timingItemKey(reading.timing.band);
+  // 창작자면 반응 묶음이 늘 있다. 성격 특징이 3개 미만이어도 시기 항목을 둘 목록이 필요하다(ADR-0027 2.3).
+  const reactions = isCreator
+    ? {
+        items,
+        saved: Object.fromEntries(
+          [...items.map((i) => i.itemKey), timingKey].filter((key) => key in saved).map((key) => [key, saved[key]!]),
+        ),
+      }
+    : null;
 
   const personalitySentences = [
-    ...reading.personality.features.slice(reactions ? items.length : 0),
+    ...reading.personality.features.slice(items.length),
     ...reading.personality.others,
   ].map((s) => s.text);
   const personality: FoldedSectionModel[] =
@@ -73,6 +77,7 @@ export function assembleResultBody(input: {
     paidSlotShown: input.paidSlotShown,
     typeBlock: reading.typeBlock,
     reactions,
+    timing: { band: reading.timing.band, text: reading.timing.text, itemKey: timingKey, axis: "E2" },
     sections: [...personality, ...rest],
   };
 }

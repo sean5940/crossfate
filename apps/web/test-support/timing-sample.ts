@@ -70,16 +70,14 @@ export interface TypeSnapshot {
 
 /**
  * 운영 결과 읽기 경로(`buildResultReading`)로 만든 결과 화면에서 유형 키와 이름을 꺼낸다.
- * 화면 값에 유형 키 칸이 아직 없어 그림 파일 이름으로 키를 찾는다(그림은 키마다 하나다).
+ * 유형 키는 결과 읽기의 `typeKey` 칸에서 읽는다.
  * `typeName` 은 앞말을 붙이지 않은 기본 이름이고 `shownTypeName` 은 결과 읽기의 유형 이름 칸 그대로다.
  * E2·E3 판정은 `computeAxes` 에서 읽는다.
  */
 export async function typeSnapshot(input: BirthInput, locale: AppLocale, referenceTime: Date): Promise<TypeSnapshot> {
   const reading = await buildResultReading(input, locale, referenceTime);
   const names = typeNames(locale);
-  const art = reading.typeBlock.imageSrc.replace(/^\/types\//, "");
-  const typeKey = TYPE_KEYS.find((key) => names[key]?.art === art);
-  if (typeKey === undefined) throw new Error(`결과 화면의 그림 ${art} 에 해당하는 유형 키가 없습니다.`);
+  const typeKey = reading.typeKey;
 
   const { e2, e3 } = computeAxes(input);
   return { typeKey, typeName: names[typeKey]?.name ?? "", shownTypeName: reading.typeBlock.name, e2, e3 };

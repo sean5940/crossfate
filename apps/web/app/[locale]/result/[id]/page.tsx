@@ -11,6 +11,7 @@ import { unlockReport } from "@/app/actions";
 
 import { LuckyPanel } from "@/components/FortunePanels";
 import { DeleteReading } from "@/components/DeleteReading";
+import { ResultViewTracker } from "@/components/analytics/ResultViewTracker";
 import { GenderPick } from "@/components/GenderPick";
 import { shouldOmitPaidOffer } from "@/server/paid-sale/paid-sale-gate";
 import { getOpenStepMessages } from "@/components/open-step/messages";
@@ -303,7 +304,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
   }
   if (keptBlock !== null) model = insertSectionAfter(model, "", { id: "kept_deep", title: keptTitle, kind: "custom" });
   if (model.fortuneSummary.lines.length === 0) console.error("result-view: 운세 요약 줄이 없다", id);
-  if (isCreator && model.reactions === null) console.warn(`result-view: 반응 항목이 ${REACTION_ITEMS_MIN}개보다 적다`, id);
+  if (isCreator && model.reactions?.items.length === 0) console.warn(`result-view: 반응 항목이 ${REACTION_ITEMS_MIN}개보다 적다`, id);
 
   const matchInviteBlock = (
     <div className="mt-8">
@@ -426,6 +427,8 @@ export default async function ResultPage({ params, searchParams }: Params) {
       </header>
 
       <div data-ux-key={uxKeyGL("02", "free_result")}>
+        {/* result_body 직계 자식은 덩어리로 세므로 추적은 그 밖 이 래퍼 안에 둔다. */}
+        <ResultViewTracker typeKey={reading.typeKey} />
         <ResultBody
           model={model}
           resultId={id}
