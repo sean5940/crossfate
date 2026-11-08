@@ -99,32 +99,40 @@ export function typeName(typeKey: TypeKey, locale: NarrateLocale): string {
 export const TYPE_NAME_PREFIX_MIN_SPLITS = 5;
 
 /**
- * 로캘마다 쓰는 앞말 글 전체(ADR-0026 2.11). 현재 국면 낱말 검사가 이 목록을 본다.
- *
- * 지금은 스텁이라 빈 배열이다. 언어 묶음의 앞말로 채우는 일은 다음 구현 task 가 한다.
+ * 로캘마다 쓰는 앞말 글 전체(ADR-0026 2.11). 언어 묶음 `types.mixedPrefixes` 그대로다.
+ * 현재 국면 낱말 검사가 이 목록을 본다. 앞말 글을 읽는 곳은 이 파일 하나다.
  */
 export const TYPE_NAME_PREFIXES: Readonly<Record<NarrateLocale, readonly string[]>> = {
-  ko: [],
-  en: [],
+  ko: pack("ko").types.mixedPrefixes,
+  en: pack("en").types.mixedPrefixes,
 };
 
-/**
- * 갈림 수에 맞는 앞말. 갈림 수가 `TYPE_NAME_PREFIX_MIN_SPLITS` 보다 적으면 `null` 이다.
- *
- * 지금은 스텁이라 늘 `null` 을 돌려준다.
- */
-export function typeNamePrefix(_splitCount: number, _locale: NarrateLocale): string | null {
-  return null;
+/** 갈림 수로 앞말을 고른다. 고르는 식은 앞말을 처음 붙일 때 그대로다. */
+function prefixOf(splitCount: number, locale: Locale): string | null {
+  if (splitCount < TYPE_NAME_PREFIX_MIN_SPLITS) return null;
+  const prefixes = pack(locale).types.mixedPrefixes;
+  return prefixes[splitCount % prefixes.length] ?? null;
+}
+
+/** 앞말과 유형 이름을 잇는다. 잇는 꼴은 언어 묶음 `types.mixedName` 이다. */
+function joinPrefix(prefix: string, name: string, locale: Locale): string {
+  return fmt(pack(locale).types.mixedName, { prefix, name });
+}
+
+/** 갈림 수에 맞는 앞말. 갈림 수가 `TYPE_NAME_PREFIX_MIN_SPLITS` 보다 적으면 `null` 이다. */
+export function typeNamePrefix(splitCount: number, locale: NarrateLocale): string | null {
+  return prefixOf(splitCount, locale);
 }
 
 /**
  * 결과 화면 `type_name` 요소에 그리는 유형 이름(ADR-0026 2.11). 앞말이 있으면
  * 지금 화면이 잇는 꼴 그대로 앞말과 유형 이름을 잇고 없으면 `typeName` 이다.
- *
- * 지금은 스텁이라 늘 빈 글을 돌려준다.
+ * 갈림 수는 기준 시각을 읽지 않는 `splitCountOf(input)` 값을 넘긴다.
  */
-export function shownTypeName(_typeKey: TypeKey, _splitCount: number, _locale: NarrateLocale): string {
-  return "";
+export function shownTypeName(typeKey: TypeKey, splitCount: number, locale: NarrateLocale): string {
+  const name = typeName(typeKey, locale);
+  const prefix = prefixOf(splitCount, locale);
+  return prefix === null ? name : joinPrefix(prefix, name, locale);
 }
 
 /** 그 언어의 유형 이름 서른두 가지. */
@@ -150,12 +158,11 @@ export function typeNameFor(
 ): TypeName {
   const names = typeNames(locale);
   const base = names[key] ?? names[FALLBACK_KEY]!;
-  if (mixedCount < 5) return base;
+  const prefix = prefixOf(mixedCount, locale);
+  if (prefix === null) return base;
 
-  const { mixedPrefixes, mixedName } = pack(locale).types;
-  const prefix = mixedPrefixes[mixedCount % mixedPrefixes.length]!;
   return {
-    name: fmt(mixedName, { prefix, name: base.name }),
+    name: joinPrefix(prefix, base.name, locale),
     blurb: base.blurb,
     scene: base.scene,
     // 앞말이 붙어도 바탕이 되는 유형은 같으므로 그림은 그대로 쓴다.

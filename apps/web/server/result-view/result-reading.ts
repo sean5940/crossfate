@@ -1,4 +1,4 @@
-import { crossRead, type DomainId } from "@crossfate/axes";
+import { crossRead, splitCountOf, type DomainId } from "@crossfate/axes";
 import { computeAll } from "@crossfate/engines";
 import {
   buildProfile,
@@ -71,7 +71,9 @@ export function buildReadingBundle(
   const readings = computeAll(input, referenceTime);
   const yearReadings = summaryYear === undefined ? readings : computeAll(input, yearSummaryInstant(summaryYear));
   const cross = crossRead(readings);
-  const profile = buildProfile(cross, undefined, locale);
+  // 유형 이름 칸(앞말 포함)과 유형 줄은 기준 시각을 읽지 않는 갈림 수로 고른다(ADR-0026 2.11).
+  // 같은 출생 입력이면 어느 해에 열어도 화면 유형 이름이 같다. 다른 문장 고르기는 `cross` 그대로다.
+  const profile = buildProfile(cross, undefined, locale, splitCountOf(input));
   const ui = getMessages(locale).ui;
   const fortunePack = pack(locale).fortune;
   const stages = fortunePack.stages as Record<string, StageMeaningShape>;

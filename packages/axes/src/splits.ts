@@ -3,15 +3,14 @@
  *
  * 출생 입력만으로 나온 판정의 체계 사이 갈림을 센다. 기준 시각 인자가 없어서
  * 올해 값(세운·개인년·지금 대운)으로 정해지는 판정은 세지 않는다.
+ * 읽기는 유형 키를 정하는 `computeAxes` 와 같은 출생 읽기(`computeBirthReadings`)다.
  */
 
-import type { BirthInput } from "@crossfate/engines";
+import { computeBirthReadings, type BirthInput } from "@crossfate/engines";
 
-/**
- * 출생 입력 하나의 갈림 수.
- *
- * 지금은 스텁이라 늘 0 을 돌려준다. 셈은 다음 구현 task 가 채운다.
- */
-export function splitCountOf(_input: BirthInput): number {
-  return 0;
+import { crossRead } from "./index";
+
+/** 출생 입력 하나의 갈림 수. 같은 출생 입력이면 언제 불러도 같다. */
+export function splitCountOf(input: BirthInput): number {
+  return crossRead(computeBirthReadings(input)).splits.length;
 }
