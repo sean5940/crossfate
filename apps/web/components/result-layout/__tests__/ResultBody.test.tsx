@@ -26,6 +26,7 @@ function modelWith(
     paidSlotShown,
     typeBlock: { name: "유형 이름", imageSrc: "/types/a.jpg", imageAlt: "유형 그림" },
     reactions: reactions ? { items: ITEMS, saved: {} } : null,
+    timing: { band: "mid", text: "시기 문장", itemKey: "axis_e2:mid:0", axis: "E2" },
     sections: [
       { id: "p", title: "성격 설명", kind: "sentences", sentences: ["기타 문장"] },
       { id: "lucky_items", title: "행운", kind: "custom" },
@@ -67,10 +68,48 @@ describe("결과 본문 직계 자식", () => {
     ]);
   });
 
-  it("반응 묶음이 없는 모델은 네 덩어리가 나오고 반응 요소가 하나도 없다", () => {
+  it("반응 묶음이 없는 모델은 반응 요소 없이 유형 바로 다음에 시기 덩어리가 나온다", () => {
     const doc = render(modelWith(false));
-    expect(childKeys(doc)).toHaveLength(4);
+    expect(childKeys(doc)).toEqual([
+      "ux.result_expectation_gap.01.fortune_summary",
+      "ux.result_expectation_gap.01.paid_slot",
+      "ux.result_expectation_gap.01.type_block",
+      "ux.e2_e3_54_23.01.timing_block",
+      "ux.result_expectation_gap.02.section_list",
+    ]);
     expect(doc.querySelectorAll('[data-ux-key*=".03."]')).toHaveLength(0);
+  });
+});
+
+describe("반응 묶음의 시기 항목", () => {
+  it("창작자 모델이면 반응 묶음의 성격 특징 항목 뒤 마지막에 시기 항목 하나가 고르지 않은 채 나온다", () => {
+    const list = render(modelWith(true)).querySelector('[data-ux-key="ux.result_expectation_gap.03.reaction_list"]');
+    const entries = Array.from(
+      list?.querySelectorAll(
+        '[data-ux-key="ux.result_expectation_gap.03.reaction_item"], [data-ux-key="ux.e2_e3_54_23.02.timing_item"]',
+      ) ?? [],
+    );
+    expect(entries.map((e) => e.getAttribute("data-ux-key"))).toEqual([
+      "ux.result_expectation_gap.03.reaction_item",
+      "ux.result_expectation_gap.03.reaction_item",
+      "ux.result_expectation_gap.03.reaction_item",
+      "ux.e2_e3_54_23.02.timing_item",
+    ]);
+    const timing = entries[3];
+    expect(timing?.querySelector('[data-ux-key="ux.e2_e3_54_23.02.timing_item_text"]')?.textContent).toBe("시기 문장");
+    expect(
+      ["timing_yes", "timing_no"].map((name) =>
+        timing?.querySelector(`[data-ux-key="ux.e2_e3_54_23.02.${name}"]`)?.getAttribute("aria-pressed"),
+      ),
+    ).toEqual(["false", "false"]);
+  });
+});
+
+describe("시기 덩어리", () => {
+  it("반응 묶음이 없는 모델이면 시기 덩어리 안에 모델의 시기 문장이 문단 하나로 나온다", () => {
+    const block = render(modelWith(false)).querySelector('[data-ux-key="ux.e2_e3_54_23.01.timing_block"]');
+    const texts = Array.from(block?.querySelectorAll('[data-ux-key="ux.e2_e3_54_23.01.timing_text"]') ?? []);
+    expect(texts.map((p) => p.textContent)).toEqual(["시기 문장"]);
   });
 });
 
