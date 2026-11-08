@@ -25,7 +25,8 @@ base: origin/epic/e2-e3-54-23 (54dc6d89)
   3. **결과 페이지 HTML 골든 두 건을 다시 뽑아야 한다.** `test/acceptance/seo-geo-aeo/golden-private.test.ts`(TC-seo-geo-aeo-010)와 `test/acceptance/fortune-calendar/golden-closed-phase.test.tsx`(TC-fortune-calendar-025)는 결과 페이지 HTML 전체를 스냅숏으로 견준다. 차이는 이 task 가 더한 진입 링크 한 줄뿐이다(아래 6절). QA 소유 경로라 고치지 않았다.
   4. **진입 문구의 가격은 상품표 가격 표기에서 괄호 덧말을 뗀 값이다.** 상품표 가격 표기는 `1,000원 (부가세 포함)` 이고 화면 명세·TC 는 `(1,000원)` 이다. `luckDeepEntryLabel` 이 끝 괄호 덧말을 떼고 넣는다. 해외 접속 가격은 결제 구획·성별 고르기와 같은 판매 제안(`withOfferProduct`)의 표기를 쓴다.
   5. **반응 묶음의 안쪽 상자를 걷었다.** TC-017·019 는 진입(사지 않은 결과)이나 시기 항목(산 결과)이 `reaction_list` 의 마지막 자식이기를 요구한다. 예전에는 항목들이 안쪽 `div` 에 싸여 있어 마지막 자식이 그 상자였다. 상자를 걷고 `section` 을 세로 flex(`gap-3`)로 바꿨다. 제목 아래 16px·항목 사이 12px 간격은 그대로다.
-- 미결 사안: 1·2·3번.
+  6. **ADR 식이 보지 않는 두 상태에서도 진입이 보인다(리뷰 지적, 고치지 않음).** (가) 판매 불가 접속(EU·영국)은 결제 구획·성별 고르기가 모두 없어 진입이 상품표 가격(1,000원)을 단 채 생년월일 입력 화면으로 간다. (나) 결제 확인 대기(`reportView.kind === "unconfirmed"`)는 `purchased` 가 거짓이라 진입이 보인다. 둘 다 ADR-0027 2.3 식 `!purchased && isPaidSaleOpen(locale)` 그대로라 구현에서 비켜 가지 않았다. `&& !offerUnavailable`·`&& reportView.kind === "unchanged"` 를 더할지는 1번과 함께 S3 에서 정한다. 더하면 골든도 다시 본다.
+- 미결 사안: 1·2·3·6번.
 
 ## 1. 가정·전제
 
