@@ -13,7 +13,7 @@
 
 import { expect } from "vitest";
 
-import { loadNarrate } from "./axes-access";
+import { loadAxes, loadNarrate } from "./axes-access";
 import { ENTRY_LABEL_EXPECTED, TIMING_SENTENCES_EXPECTED } from "./copy";
 
 /** 골든 파일을 뽑은 기준 커밋이다. epic root 가 main 에서 갈라진 커밋이고 시험은 git 을 부르지 않는다. */
@@ -37,6 +37,37 @@ export async function assertBoundaryReferenceTimes(): Promise<void> {
     "2026-12-31T15:00:00.000Z",
     "2030-12-31T15:00:00.000Z",
   ]);
+}
+
+/**
+ * 테스트 계획 1절 「화면 유형 이름」 머리 단언이다(ADR-0026 2.11).
+ *
+ * 파일 머리·`beforeAll`·`describe` 머리에 두지 않고 그 심볼을 쓰는 TC(001·020·021·033) 몸체 첫머리에서만 부른다.
+ * 같은 파일의 다른 TC 가 앞말 심볼을 채우는 task 몫 값에 묶여 함께 red 가 되지 않게 하려는 것이다.
+ * 스텁의 `null`·`''`·빈 배열에서도 예외 없이 `expect` 불일치로만 실패하게 쓴다.
+ */
+export async function assertShownTypeNameHead(): Promise<void> {
+  const { TYPE_KEYS, TYPE_NAME_PREFIXES, TYPE_NAME_PREFIX_MIN_SPLITS, shownTypeName, typeName, typeNamePrefix } = await loadNarrate();
+  const { splitCountOf } = await loadAxes();
+
+  expect(TYPE_NAME_PREFIX_MIN_SPLITS, "TYPE_NAME_PREFIX_MIN_SPLITS").toBe(5);
+  expect(splitCountOf.length, "splitCountOf 인자 수(기준 시각 인자가 없다)").toBe(1);
+
+  const key = TYPE_KEYS[0] ?? "";
+  for (const locale of ["ko", "en"] as const) {
+    const plain = typeName(key, locale);
+    expect(typeNamePrefix(TYPE_NAME_PREFIX_MIN_SPLITS - 1, locale), `${locale} 갈림 ${TYPE_NAME_PREFIX_MIN_SPLITS - 1} 의 앞말`).toBeNull();
+
+    const prefix = typeNamePrefix(TYPE_NAME_PREFIX_MIN_SPLITS, locale);
+    expect(typeof prefix === "string" && prefix.length > 0, `${locale} 갈림 ${TYPE_NAME_PREFIX_MIN_SPLITS} 의 앞말이 빈 글이 아닌 글`).toBe(true);
+    expect(TYPE_NAME_PREFIXES[locale] ?? [], `${locale} TYPE_NAME_PREFIXES 에 든 앞말`).toContain(prefix);
+
+    expect(shownTypeName(key, 0, locale), `${locale} 갈림 0 의 화면 유형 이름`).toBe(plain);
+    const prefixed = shownTypeName(key, TYPE_NAME_PREFIX_MIN_SPLITS, locale);
+    expect(prefixed, `${locale} 앞말이 붙은 화면 유형 이름에 든 유형 이름`).toContain(plain);
+    expect(prefixed, `${locale} 앞말이 붙은 화면 유형 이름에 든 앞말`).toContain(prefix ?? "\u0000");
+    expect(prefixed, `${locale} 앞말이 붙은 화면 유형 이름`).not.toBe(plain);
+  }
 }
 
 /** 골든 파일 머리의 기준 커밋과 뽑은 명령 칸을 본다. */

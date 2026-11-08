@@ -3,6 +3,7 @@
  * TASK-3 의 TC-015: E2·E3 특징 문장·시기 문장·시기 유형 이름에 현재 국면 낱말이 하나도 없다.
  *
  * 머리 단언은 지원하는 언어 판(HL)과 시기 문장 여섯(HS)이다. 진입 문구와 GA4 머리는 두지 않는다(task 2절 「파일 나누기」).
+ * 화면 유형 이름 앞말(`TYPE_NAME_PREFIXES`)도 검사 대상이다. 앞말 목록이 비어 거짓 통과하지 않게 언어 판과 개수를 먼저 견준다.
  * 낱말 목록이 비어 있어 검사가 아무것도 못 거르는 일을 막으려고 목록 두 개와 거짓 통과 막기 입력 여섯을 먼저 견준다.
  */
 
@@ -37,7 +38,22 @@ const TRAP_INPUTS = [
 
 describe("TASK-3 현재 국면 낱말", () => {
   it("TC-e2-e3-54-23-015 E2·E3 특징 문장과 시기 문장과 시기 유형 이름에 현재 국면 낱말이 0번이다", async () => {
-    const { CURRENT_PHASE_WORDS, E2_E3_TRAIT_SENTENCES, TIMING_SENTENCES, TIMING_TYPE_NAME_KEYS, TYPE_KEYS, findCurrentPhaseWords, typeName } = await loadNarrate();
+    const {
+      CURRENT_PHASE_WORDS,
+      E2_E3_TRAIT_SENTENCES,
+      TIMING_SENTENCES,
+      TIMING_TYPE_NAME_KEYS,
+      TYPE_KEYS,
+      TYPE_NAME_PREFIXES,
+      findCurrentPhaseWords,
+      typeName,
+    } = await loadNarrate();
+
+    // 앞말도 화면 유형 이름의 일부다(ADR-0026 2.11·UXDR-0021 N절). 앞말 목록이 언어 판마다 있고 비어 있지 않은지 먼저 본다.
+    expect(Object.keys(TYPE_NAME_PREFIXES).sort(), "TYPE_NAME_PREFIXES 의 언어 판").toEqual(Object.keys(TIMING_SENTENCES).sort());
+    for (const locale of Object.keys(TIMING_SENTENCES) as (keyof typeof TYPE_NAME_PREFIXES)[]) {
+      expect((TYPE_NAME_PREFIXES[locale] ?? []).length, `${locale} 앞말 수`).toBeGreaterThan(0);
+    }
 
     expect([...CURRENT_PHASE_WORDS.ko].sort(), "ko 낱말 목록").toEqual([...KO_WORDS].sort());
     expect([...CURRENT_PHASE_WORDS.en].sort(), "en 낱말 목록").toEqual([...EN_WORDS].sort());
@@ -67,6 +83,7 @@ describe("TASK-3 현재 국면 낱말", () => {
       }
       for (const band of ["early", "mid", "late"] as const) check(locale, `시기 문장 ${band}`, TIMING_SENTENCES[locale][band]);
       for (const key of TIMING_TYPE_NAME_KEYS) check(locale, `유형 이름 ${key}`, typeName(key, locale));
+      (TYPE_NAME_PREFIXES[locale] ?? []).forEach((text, i) => check(locale, `앞말 ${i}`, text));
     }
 
     expect(found, "현재 국면 낱말이 걸린 문장과 이름").toEqual([]);

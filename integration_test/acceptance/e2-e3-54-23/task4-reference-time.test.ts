@@ -4,7 +4,7 @@
  *
  * 머리 단언은 기준 시각 셋(H0)이다. 문구 단언과 GA4 머리는 두지 않는다(task 2절 「파일 나누기」).
  * 008 은 임시 디렉터리 T 로 거짓 통과를 막고 011 은 `TZ` 를 준 자식 프로세스를 두 번 띄운다(`tz-probe.ts`).
- * 009 의 운세 달력은 연 문장과 세 섹션과 「달마다 흐름」 열두 칸이다(`support/year-calendar.ts`).
+ * 009 는 운세 달력 묶음 `yearCalendarSnapshot` 을 부른다. `pair` 는 1절 「운세 달력 묶음」 대로 만든다(`support/year-calendar.ts`).
  */
 
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -19,7 +19,7 @@ import type { BirthInput } from "@crossfate/engines";
 import { loadAxes, loadNarrate } from "./support/axes-access";
 import { P1, P2, P3, P4, P5, P6, R0, T1, T2, T_2027_06_15, restoreClock, useFakeDate } from "./support/fixtures";
 import { assertBoundaryReferenceTimes, once } from "./support/headers";
-import { calendarOf } from "./support/year-calendar";
+import { fortunePairOf } from "./support/year-calendar";
 import { runInTimezone } from "./support/tz-runner";
 
 vi.mock("server-only", () => ({}));
@@ -87,6 +87,8 @@ describe("TASK-4 기준 시각", () => {
 
   it("TC-e2-e3-54-23-009 실행 시각을 바꿔도 같은 기준 시각 인자면 올해 운세 문장과 운세 달력이 같다", async () => {
     const { yearFortuneText } = await loadNarrate();
+    const { yearCalendarSnapshot } = await import("@/test-support/timing-sample");
+    const { kstWeekKey } = await import("@/server/fortune-calendar/kst-period");
 
     // 거짓 통과를 막는다. 기준 시각이 문장에 실제로 닿는 입력이 하나 이상 있어야 한다.
     const differing = INPUTS.filter(({ input }) => yearFortuneText(input, "ko", R0()) !== yearFortuneText(input, "ko", T_2027_06_15()));
@@ -98,19 +100,26 @@ describe("TASK-4 기준 시각", () => {
     const mismatches: string[] = [];
     for (const referenceTime of [R0(), T_2027_06_15()]) {
       for (const { label, input } of INPUTS) {
-        const seen: { sentence: string; calendar: unknown }[] = [];
-        for (const clock of clocks) {
+        const where = `${label} ${referenceTime.toISOString()}`;
+        const pair = await fortunePairOf(label, input);
+        const seen = clocks.map((clock) => {
           useFakeDate(clock);
-          seen.push({ sentence: yearFortuneText(input, "ko", referenceTime), calendar: await calendarOf(input, referenceTime) });
-          restoreClock();
-        }
+          try {
+            return yearCalendarSnapshot({ person: input, pair }, "ko", referenceTime);
+          } finally {
+            restoreClock();
+          }
+        });
         const [first, second] = seen;
-        if (first?.sentence !== second?.sentence) mismatches.push(`${label} ${referenceTime.toISOString()} 문장`);
-        if (JSON.stringify(first?.calendar) !== JSON.stringify(second?.calendar)) mismatches.push(`${label} ${referenceTime.toISOString()} 달력`);
+        if (JSON.stringify(first) !== JSON.stringify(second)) mismatches.push(`${where} 두 시계의 스냅숏`);
+        if (first?.yearText !== yearFortuneText(input, "ko", referenceTime)) {
+          mismatches.push(`${where} yearText ${JSON.stringify(first?.yearText)} 기대 yearFortuneText`);
+        }
+        if (first?.week !== kstWeekKey(referenceTime)) mismatches.push(`${where} week ${JSON.stringify(first?.week)} 기대 ${kstWeekKey(referenceTime)}`);
       }
     }
 
-    expect(mismatches, "시험 시계에 따라 달라진 칸").toEqual([]);
+    expect(mismatches, "시험 시계에 따라 달라졌거나 기대와 다른 칸").toEqual([]);
   });
 
   it("TC-e2-e3-54-23-011 한국 시각 0시 앞뒤로 올해 값이 갈리고 실행 시간대와 상관없다", async () => {

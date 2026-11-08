@@ -11,75 +11,82 @@
         "time": "08:30",
         "gender": "male"
       },
-      "sentence": "In 2026: Money comes in big and goes out big. This is the year to build the habit of setting money aside before you spend.",
-      "calendar": {
-        "year": 2026,
-        "yearLine": "2026년은 새로운 사람과 일을 만나며 씀씀이가 커지는 해예요. 예상하지 못한 변화가 찾아와 계획을 바꾸게 돼요.",
-        "sections": [
-          {
-            "title": "올해의 큰 흐름",
-            "body": "올해는 새로운 만남과 제안이 잇따라 들어와요. 이사나 이직처럼 환경이 바뀔 만한 일이 생겨요."
+      "pair_with": "P3",
+      "yearText": "In 2026: Money comes in big and goes out big. This is the year to build the habit of setting money aside before you spend.",
+      "week": "2026-08-31",
+      "weeklyLine": "한쪽이 양보한 일을 다른 쪽이 기억해 두었다가 갚아요.",
+      "days": [
+        {
+          "date": "2026-08-31",
+          "pillar": {
+            "index": 13,
+            "stem": 3,
+            "branch": 1
           },
-          {
-            "title": "달마다 흐름",
-            "body": "1월 가까운 사람과 보낼 시간을 따로 챙기는 달이에요.\n2월 혼자 조용히 쉬며 생각을 정리하기 좋은 달이에요.\n3월 미뤄 둔 일을 끝내고 성과를 확인하는 달이에요.\n4월 한 가지를 마무리하고 다음 일을 가볍게 그려 보는 달이에요.\n5월 새로 시작할 일을 작게 꺼내 보기 좋은 달이에요.\n6월 한 걸음 물러서서 사람들 이야기를 들어 주는 달이에요.\n7월 약속이 늘어서 즐겁게 바쁜 달이에요.\n8월 집이나 일터를 정돈하기에 알맞은 달이에요.\n9월 계획에 없던 일이 생겨서 일정을 바꾸게 되는 달이에요.\n10월 가까운 사람과 보낼 시간을 따로 챙기는 달이에요.\n11월 혼자 조용히 쉬며 생각을 정리하기 좋은 달이에요.\n12월 미뤄 둔 일을 끝내고 성과를 확인하는 달이에요."
+          "relationA": "wealth",
+          "relationB": "peer"
+        },
+        {
+          "date": "2026-09-01",
+          "pillar": {
+            "index": 14,
+            "stem": 4,
+            "branch": 2
           },
-          {
-            "title": "올해의 조언",
-            "body": "2026년에는 큰 목표 하나보다 이번 달 안에 끝낼 일을 하나씩 정해 보세요."
-          }
-        ],
-        "cells": [
-          {
-            "date": "2026-01",
-            "value": "1월 가까운 사람과 보낼 시간을 따로 챙기는 달이에요."
+          "relationA": "officer",
+          "relationB": "output"
+        },
+        {
+          "date": "2026-09-02",
+          "pillar": {
+            "index": 15,
+            "stem": 5,
+            "branch": 3
           },
-          {
-            "date": "2026-02",
-            "value": "2월 혼자 조용히 쉬며 생각을 정리하기 좋은 달이에요."
+          "relationA": "officer",
+          "relationB": "output"
+        },
+        {
+          "date": "2026-09-03",
+          "pillar": {
+            "index": 16,
+            "stem": 6,
+            "branch": 4
           },
-          {
-            "date": "2026-03",
-            "value": "3월 미뤄 둔 일을 끝내고 성과를 확인하는 달이에요."
+          "relationA": "resource",
+          "relationB": "wealth"
+        },
+        {
+          "date": "2026-09-04",
+          "pillar": {
+            "index": 17,
+            "stem": 7,
+            "branch": 5
           },
-          {
-            "date": "2026-04",
-            "value": "4월 한 가지를 마무리하고 다음 일을 가볍게 그려 보는 달이에요."
+          "relationA": "resource",
+          "relationB": "wealth"
+        },
+        {
+          "date": "2026-09-05",
+          "pillar": {
+            "index": 18,
+            "stem": 8,
+            "branch": 6
           },
-          {
-            "date": "2026-05",
-            "value": "5월 새로 시작할 일을 작게 꺼내 보기 좋은 달이에요."
+          "relationA": "peer",
+          "relationB": "officer"
+        },
+        {
+          "date": "2026-09-06",
+          "pillar": {
+            "index": 19,
+            "stem": 9,
+            "branch": 7
           },
-          {
-            "date": "2026-06",
-            "value": "6월 한 걸음 물러서서 사람들 이야기를 들어 주는 달이에요."
-          },
-          {
-            "date": "2026-07",
-            "value": "7월 약속이 늘어서 즐겁게 바쁜 달이에요."
-          },
-          {
-            "date": "2026-08",
-            "value": "8월 집이나 일터를 정돈하기에 알맞은 달이에요."
-          },
-          {
-            "date": "2026-09",
-            "value": "9월 계획에 없던 일이 생겨서 일정을 바꾸게 되는 달이에요."
-          },
-          {
-            "date": "2026-10",
-            "value": "10월 가까운 사람과 보낼 시간을 따로 챙기는 달이에요."
-          },
-          {
-            "date": "2026-11",
-            "value": "11월 혼자 조용히 쉬며 생각을 정리하기 좋은 달이에요."
-          },
-          {
-            "date": "2026-12",
-            "value": "12월 미뤄 둔 일을 끝내고 성과를 확인하는 달이에요."
-          }
-        ]
-      }
+          "relationA": "peer",
+          "relationB": "officer"
+        }
+      ]
     },
     {
       "label": "P2",
@@ -87,75 +94,82 @@
         "date": "1990-05-17",
         "time": "08:30"
       },
-      "sentence": "In 2026: Money comes in big and goes out big. This is the year to build the habit of setting money aside before you spend.",
-      "calendar": {
-        "year": 2026,
-        "yearLine": "2026년은 새로운 사람과 일을 만나며 씀씀이가 커지는 해예요. 예상하지 못한 변화가 찾아와 계획을 바꾸게 돼요.",
-        "sections": [
-          {
-            "title": "올해의 큰 흐름",
-            "body": "올해는 새로운 만남과 제안이 잇따라 들어와요. 이사나 이직처럼 환경이 바뀔 만한 일이 생겨요."
+      "pair_with": "P3",
+      "yearText": "In 2026: Money comes in big and goes out big. This is the year to build the habit of setting money aside before you spend.",
+      "week": "2026-08-31",
+      "weeklyLine": "한쪽이 양보한 일을 다른 쪽이 기억해 두었다가 갚아요.",
+      "days": [
+        {
+          "date": "2026-08-31",
+          "pillar": {
+            "index": 13,
+            "stem": 3,
+            "branch": 1
           },
-          {
-            "title": "달마다 흐름",
-            "body": "1월 가까운 사람과 보낼 시간을 따로 챙기는 달이에요.\n2월 혼자 조용히 쉬며 생각을 정리하기 좋은 달이에요.\n3월 미뤄 둔 일을 끝내고 성과를 확인하는 달이에요.\n4월 한 가지를 마무리하고 다음 일을 가볍게 그려 보는 달이에요.\n5월 새로 시작할 일을 작게 꺼내 보기 좋은 달이에요.\n6월 한 걸음 물러서서 사람들 이야기를 들어 주는 달이에요.\n7월 약속이 늘어서 즐겁게 바쁜 달이에요.\n8월 집이나 일터를 정돈하기에 알맞은 달이에요.\n9월 계획에 없던 일이 생겨서 일정을 바꾸게 되는 달이에요.\n10월 가까운 사람과 보낼 시간을 따로 챙기는 달이에요.\n11월 혼자 조용히 쉬며 생각을 정리하기 좋은 달이에요.\n12월 미뤄 둔 일을 끝내고 성과를 확인하는 달이에요."
+          "relationA": "wealth",
+          "relationB": "peer"
+        },
+        {
+          "date": "2026-09-01",
+          "pillar": {
+            "index": 14,
+            "stem": 4,
+            "branch": 2
           },
-          {
-            "title": "올해의 조언",
-            "body": "2026년에는 큰 목표 하나보다 이번 달 안에 끝낼 일을 하나씩 정해 보세요."
-          }
-        ],
-        "cells": [
-          {
-            "date": "2026-01",
-            "value": "1월 가까운 사람과 보낼 시간을 따로 챙기는 달이에요."
+          "relationA": "officer",
+          "relationB": "output"
+        },
+        {
+          "date": "2026-09-02",
+          "pillar": {
+            "index": 15,
+            "stem": 5,
+            "branch": 3
           },
-          {
-            "date": "2026-02",
-            "value": "2월 혼자 조용히 쉬며 생각을 정리하기 좋은 달이에요."
+          "relationA": "officer",
+          "relationB": "output"
+        },
+        {
+          "date": "2026-09-03",
+          "pillar": {
+            "index": 16,
+            "stem": 6,
+            "branch": 4
           },
-          {
-            "date": "2026-03",
-            "value": "3월 미뤄 둔 일을 끝내고 성과를 확인하는 달이에요."
+          "relationA": "resource",
+          "relationB": "wealth"
+        },
+        {
+          "date": "2026-09-04",
+          "pillar": {
+            "index": 17,
+            "stem": 7,
+            "branch": 5
           },
-          {
-            "date": "2026-04",
-            "value": "4월 한 가지를 마무리하고 다음 일을 가볍게 그려 보는 달이에요."
+          "relationA": "resource",
+          "relationB": "wealth"
+        },
+        {
+          "date": "2026-09-05",
+          "pillar": {
+            "index": 18,
+            "stem": 8,
+            "branch": 6
           },
-          {
-            "date": "2026-05",
-            "value": "5월 새로 시작할 일을 작게 꺼내 보기 좋은 달이에요."
+          "relationA": "peer",
+          "relationB": "officer"
+        },
+        {
+          "date": "2026-09-06",
+          "pillar": {
+            "index": 19,
+            "stem": 9,
+            "branch": 7
           },
-          {
-            "date": "2026-06",
-            "value": "6월 한 걸음 물러서서 사람들 이야기를 들어 주는 달이에요."
-          },
-          {
-            "date": "2026-07",
-            "value": "7월 약속이 늘어서 즐겁게 바쁜 달이에요."
-          },
-          {
-            "date": "2026-08",
-            "value": "8월 집이나 일터를 정돈하기에 알맞은 달이에요."
-          },
-          {
-            "date": "2026-09",
-            "value": "9월 계획에 없던 일이 생겨서 일정을 바꾸게 되는 달이에요."
-          },
-          {
-            "date": "2026-10",
-            "value": "10월 가까운 사람과 보낼 시간을 따로 챙기는 달이에요."
-          },
-          {
-            "date": "2026-11",
-            "value": "11월 혼자 조용히 쉬며 생각을 정리하기 좋은 달이에요."
-          },
-          {
-            "date": "2026-12",
-            "value": "12월 미뤄 둔 일을 끝내고 성과를 확인하는 달이에요."
-          }
-        ]
-      }
+          "relationA": "peer",
+          "relationB": "officer"
+        }
+      ]
     },
     {
       "label": "P3",
@@ -163,150 +177,164 @@
         "date": "1985-11-03",
         "gender": "female"
       },
-      "sentence": "In 2026: You decide on your own and own the outcome. Trust your own judgment over other people's opinions. If there's a decision you've been putting off, settle it this year.",
-      "calendar": {
-        "year": 2026,
-        "yearLine": "2026년은 나와 결이 닮은 사람들 사이에서 마음이 편해지는 해예요. 가족과 가까운 사람을 챙길 일이 많아져요.",
-        "sections": [
-          {
-            "title": "올해의 큰 흐름",
-            "body": "올해는 취향과 속도가 비슷한 사람들 곁에서 마음이 놓여요. 가족과 가까운 사람에게 쓰는 시간이 길어져요."
+      "pair_with": "P1",
+      "yearText": "In 2026: You decide on your own and own the outcome. Trust your own judgment over other people's opinions. If there's a decision you've been putting off, settle it this year.",
+      "week": "2026-08-31",
+      "weeklyLine": "마주 앉아 천천히 먹는 아침이 하루를 바꿔요.",
+      "days": [
+        {
+          "date": "2026-08-31",
+          "pillar": {
+            "index": 13,
+            "stem": 3,
+            "branch": 1
           },
-          {
-            "title": "달마다 흐름",
-            "body": "1월 혼자 조용히 쉬며 생각을 정리하기 좋은 달이에요.\n2월 미뤄 둔 일을 끝내고 성과를 확인하는 달이에요.\n3월 한 가지를 마무리하고 다음 일을 가볍게 그려 보는 달이에요.\n4월 새로 시작할 일을 작게 꺼내 보기 좋은 달이에요.\n5월 한 걸음 물러서서 사람들 이야기를 들어 주는 달이에요.\n6월 약속이 늘어서 즐겁게 바쁜 달이에요.\n7월 집이나 일터를 정돈하기에 알맞은 달이에요.\n8월 계획에 없던 일이 생겨서 일정을 바꾸게 되는 달이에요.\n9월 가까운 사람과 보낼 시간을 따로 챙기는 달이에요.\n10월 혼자 조용히 쉬며 생각을 정리하기 좋은 달이에요.\n11월 미뤄 둔 일을 끝내고 성과를 확인하는 달이에요.\n12월 한 가지를 마무리하고 다음 일을 가볍게 그려 보는 달이에요."
+          "relationA": "peer",
+          "relationB": "wealth"
+        },
+        {
+          "date": "2026-09-01",
+          "pillar": {
+            "index": 14,
+            "stem": 4,
+            "branch": 2
           },
-          {
-            "title": "올해의 조언",
-            "body": "2026년에는 친구나 동료에게 먼저 연락해서 함께할 일을 만들어 보세요."
-          }
-        ],
-        "cells": [
-          {
-            "date": "2026-01",
-            "value": "1월 혼자 조용히 쉬며 생각을 정리하기 좋은 달이에요."
+          "relationA": "output",
+          "relationB": "officer"
+        },
+        {
+          "date": "2026-09-02",
+          "pillar": {
+            "index": 15,
+            "stem": 5,
+            "branch": 3
           },
-          {
-            "date": "2026-02",
-            "value": "2월 미뤄 둔 일을 끝내고 성과를 확인하는 달이에요."
+          "relationA": "output",
+          "relationB": "officer"
+        },
+        {
+          "date": "2026-09-03",
+          "pillar": {
+            "index": 16,
+            "stem": 6,
+            "branch": 4
           },
-          {
-            "date": "2026-03",
-            "value": "3월 한 가지를 마무리하고 다음 일을 가볍게 그려 보는 달이에요."
+          "relationA": "wealth",
+          "relationB": "resource"
+        },
+        {
+          "date": "2026-09-04",
+          "pillar": {
+            "index": 17,
+            "stem": 7,
+            "branch": 5
           },
-          {
-            "date": "2026-04",
-            "value": "4월 새로 시작할 일을 작게 꺼내 보기 좋은 달이에요."
+          "relationA": "wealth",
+          "relationB": "resource"
+        },
+        {
+          "date": "2026-09-05",
+          "pillar": {
+            "index": 18,
+            "stem": 8,
+            "branch": 6
           },
-          {
-            "date": "2026-05",
-            "value": "5월 한 걸음 물러서서 사람들 이야기를 들어 주는 달이에요."
+          "relationA": "officer",
+          "relationB": "peer"
+        },
+        {
+          "date": "2026-09-06",
+          "pillar": {
+            "index": 19,
+            "stem": 9,
+            "branch": 7
           },
-          {
-            "date": "2026-06",
-            "value": "6월 약속이 늘어서 즐겁게 바쁜 달이에요."
-          },
-          {
-            "date": "2026-07",
-            "value": "7월 집이나 일터를 정돈하기에 알맞은 달이에요."
-          },
-          {
-            "date": "2026-08",
-            "value": "8월 계획에 없던 일이 생겨서 일정을 바꾸게 되는 달이에요."
-          },
-          {
-            "date": "2026-09",
-            "value": "9월 가까운 사람과 보낼 시간을 따로 챙기는 달이에요."
-          },
-          {
-            "date": "2026-10",
-            "value": "10월 혼자 조용히 쉬며 생각을 정리하기 좋은 달이에요."
-          },
-          {
-            "date": "2026-11",
-            "value": "11월 미뤄 둔 일을 끝내고 성과를 확인하는 달이에요."
-          },
-          {
-            "date": "2026-12",
-            "value": "12월 한 가지를 마무리하고 다음 일을 가볍게 그려 보는 달이에요."
-          }
-        ]
-      }
+          "relationA": "officer",
+          "relationB": "peer"
+        }
+      ]
     },
     {
       "label": "P4",
       "input": {
         "date": "1985-11-03"
       },
-      "sentence": "In 2026: You decide on your own and own the outcome. Trust your own judgment over other people's opinions. If there's a decision you've been putting off, settle it this year.",
-      "calendar": {
-        "year": 2026,
-        "yearLine": "2026년은 나와 결이 닮은 사람들 사이에서 마음이 편해지는 해예요. 가족과 가까운 사람을 챙길 일이 많아져요.",
-        "sections": [
-          {
-            "title": "올해의 큰 흐름",
-            "body": "올해는 취향과 속도가 비슷한 사람들 곁에서 마음이 놓여요. 가족과 가까운 사람에게 쓰는 시간이 길어져요."
+      "pair_with": "P3",
+      "yearText": "In 2026: You decide on your own and own the outcome. Trust your own judgment over other people's opinions. If there's a decision you've been putting off, settle it this year.",
+      "week": "2026-08-31",
+      "weeklyLine": "함께 청소하거나 정리하면 마음까지 개운해져요.",
+      "days": [
+        {
+          "date": "2026-08-31",
+          "pillar": {
+            "index": 13,
+            "stem": 3,
+            "branch": 1
           },
-          {
-            "title": "달마다 흐름",
-            "body": "1월 혼자 조용히 쉬며 생각을 정리하기 좋은 달이에요.\n2월 미뤄 둔 일을 끝내고 성과를 확인하는 달이에요.\n3월 한 가지를 마무리하고 다음 일을 가볍게 그려 보는 달이에요.\n4월 새로 시작할 일을 작게 꺼내 보기 좋은 달이에요.\n5월 한 걸음 물러서서 사람들 이야기를 들어 주는 달이에요.\n6월 약속이 늘어서 즐겁게 바쁜 달이에요.\n7월 집이나 일터를 정돈하기에 알맞은 달이에요.\n8월 계획에 없던 일이 생겨서 일정을 바꾸게 되는 달이에요.\n9월 가까운 사람과 보낼 시간을 따로 챙기는 달이에요.\n10월 혼자 조용히 쉬며 생각을 정리하기 좋은 달이에요.\n11월 미뤄 둔 일을 끝내고 성과를 확인하는 달이에요.\n12월 한 가지를 마무리하고 다음 일을 가볍게 그려 보는 달이에요."
+          "relationA": "peer",
+          "relationB": "peer"
+        },
+        {
+          "date": "2026-09-01",
+          "pillar": {
+            "index": 14,
+            "stem": 4,
+            "branch": 2
           },
-          {
-            "title": "올해의 조언",
-            "body": "2026년에는 친구나 동료에게 먼저 연락해서 함께할 일을 만들어 보세요."
-          }
-        ],
-        "cells": [
-          {
-            "date": "2026-01",
-            "value": "1월 혼자 조용히 쉬며 생각을 정리하기 좋은 달이에요."
+          "relationA": "output",
+          "relationB": "output"
+        },
+        {
+          "date": "2026-09-02",
+          "pillar": {
+            "index": 15,
+            "stem": 5,
+            "branch": 3
           },
-          {
-            "date": "2026-02",
-            "value": "2월 미뤄 둔 일을 끝내고 성과를 확인하는 달이에요."
+          "relationA": "output",
+          "relationB": "output"
+        },
+        {
+          "date": "2026-09-03",
+          "pillar": {
+            "index": 16,
+            "stem": 6,
+            "branch": 4
           },
-          {
-            "date": "2026-03",
-            "value": "3월 한 가지를 마무리하고 다음 일을 가볍게 그려 보는 달이에요."
+          "relationA": "wealth",
+          "relationB": "wealth"
+        },
+        {
+          "date": "2026-09-04",
+          "pillar": {
+            "index": 17,
+            "stem": 7,
+            "branch": 5
           },
-          {
-            "date": "2026-04",
-            "value": "4월 새로 시작할 일을 작게 꺼내 보기 좋은 달이에요."
+          "relationA": "wealth",
+          "relationB": "wealth"
+        },
+        {
+          "date": "2026-09-05",
+          "pillar": {
+            "index": 18,
+            "stem": 8,
+            "branch": 6
           },
-          {
-            "date": "2026-05",
-            "value": "5월 한 걸음 물러서서 사람들 이야기를 들어 주는 달이에요."
+          "relationA": "officer",
+          "relationB": "officer"
+        },
+        {
+          "date": "2026-09-06",
+          "pillar": {
+            "index": 19,
+            "stem": 9,
+            "branch": 7
           },
-          {
-            "date": "2026-06",
-            "value": "6월 약속이 늘어서 즐겁게 바쁜 달이에요."
-          },
-          {
-            "date": "2026-07",
-            "value": "7월 집이나 일터를 정돈하기에 알맞은 달이에요."
-          },
-          {
-            "date": "2026-08",
-            "value": "8월 계획에 없던 일이 생겨서 일정을 바꾸게 되는 달이에요."
-          },
-          {
-            "date": "2026-09",
-            "value": "9월 가까운 사람과 보낼 시간을 따로 챙기는 달이에요."
-          },
-          {
-            "date": "2026-10",
-            "value": "10월 혼자 조용히 쉬며 생각을 정리하기 좋은 달이에요."
-          },
-          {
-            "date": "2026-11",
-            "value": "11월 미뤄 둔 일을 끝내고 성과를 확인하는 달이에요."
-          },
-          {
-            "date": "2026-12",
-            "value": "12월 한 가지를 마무리하고 다음 일을 가볍게 그려 보는 달이에요."
-          }
-        ]
-      }
+          "relationA": "officer",
+          "relationB": "officer"
+        }
+      ]
     },
     {
       "label": "P5",
@@ -315,75 +343,82 @@
         "time": "23:40",
         "gender": "male"
       },
-      "sentence": "In 2026: There's always a rival right beside you. This year, protecting what's yours matters more than winning. If someone asks to borrow money, think it over one more time.",
-      "calendar": {
-        "year": 2026,
-        "yearLine": "2026년은 가까운 사람과 부딪히다가 오히려 서로를 알게 되는 해예요. 가족과 가까운 사람을 챙길 일이 많아져요.",
-        "sections": [
-          {
-            "title": "올해의 큰 흐름",
-            "body": "올해는 가까운 사람과 같은 것을 두고 다투다가 서로의 속마음을 알게 돼요. 가족과 가까운 사람에게 쓰는 시간이 길어져요."
+      "pair_with": "P3",
+      "yearText": "In 2026: There's always a rival right beside you. This year, protecting what's yours matters more than winning. If someone asks to borrow money, think it over one more time.",
+      "week": "2026-08-31",
+      "weeklyLine": "함께 청소하거나 정리하면 마음까지 개운해져요.",
+      "days": [
+        {
+          "date": "2026-08-31",
+          "pillar": {
+            "index": 13,
+            "stem": 3,
+            "branch": 1
           },
-          {
-            "title": "달마다 흐름",
-            "body": "1월 혼자 조용히 쉬며 생각을 정리하기 좋은 달이에요.\n2월 미뤄 둔 일을 끝내고 성과를 확인하는 달이에요.\n3월 한 가지를 마무리하고 다음 일을 가볍게 그려 보는 달이에요.\n4월 새로 시작할 일을 작게 꺼내 보기 좋은 달이에요.\n5월 한 걸음 물러서서 사람들 이야기를 들어 주는 달이에요.\n6월 약속이 늘어서 즐겁게 바쁜 달이에요.\n7월 집이나 일터를 정돈하기에 알맞은 달이에요.\n8월 계획에 없던 일이 생겨서 일정을 바꾸게 되는 달이에요.\n9월 가까운 사람과 보낼 시간을 따로 챙기는 달이에요.\n10월 혼자 조용히 쉬며 생각을 정리하기 좋은 달이에요.\n11월 미뤄 둔 일을 끝내고 성과를 확인하는 달이에요.\n12월 한 가지를 마무리하고 다음 일을 가볍게 그려 보는 달이에요."
+          "relationA": "peer",
+          "relationB": "peer"
+        },
+        {
+          "date": "2026-09-01",
+          "pillar": {
+            "index": 14,
+            "stem": 4,
+            "branch": 2
           },
-          {
-            "title": "올해의 조언",
-            "body": "2026년에는 친구나 동료에게 먼저 연락해서 함께할 일을 만들어 보세요."
-          }
-        ],
-        "cells": [
-          {
-            "date": "2026-01",
-            "value": "1월 혼자 조용히 쉬며 생각을 정리하기 좋은 달이에요."
+          "relationA": "output",
+          "relationB": "output"
+        },
+        {
+          "date": "2026-09-02",
+          "pillar": {
+            "index": 15,
+            "stem": 5,
+            "branch": 3
           },
-          {
-            "date": "2026-02",
-            "value": "2월 미뤄 둔 일을 끝내고 성과를 확인하는 달이에요."
+          "relationA": "output",
+          "relationB": "output"
+        },
+        {
+          "date": "2026-09-03",
+          "pillar": {
+            "index": 16,
+            "stem": 6,
+            "branch": 4
           },
-          {
-            "date": "2026-03",
-            "value": "3월 한 가지를 마무리하고 다음 일을 가볍게 그려 보는 달이에요."
+          "relationA": "wealth",
+          "relationB": "wealth"
+        },
+        {
+          "date": "2026-09-04",
+          "pillar": {
+            "index": 17,
+            "stem": 7,
+            "branch": 5
           },
-          {
-            "date": "2026-04",
-            "value": "4월 새로 시작할 일을 작게 꺼내 보기 좋은 달이에요."
+          "relationA": "wealth",
+          "relationB": "wealth"
+        },
+        {
+          "date": "2026-09-05",
+          "pillar": {
+            "index": 18,
+            "stem": 8,
+            "branch": 6
           },
-          {
-            "date": "2026-05",
-            "value": "5월 한 걸음 물러서서 사람들 이야기를 들어 주는 달이에요."
+          "relationA": "officer",
+          "relationB": "officer"
+        },
+        {
+          "date": "2026-09-06",
+          "pillar": {
+            "index": 19,
+            "stem": 9,
+            "branch": 7
           },
-          {
-            "date": "2026-06",
-            "value": "6월 약속이 늘어서 즐겁게 바쁜 달이에요."
-          },
-          {
-            "date": "2026-07",
-            "value": "7월 집이나 일터를 정돈하기에 알맞은 달이에요."
-          },
-          {
-            "date": "2026-08",
-            "value": "8월 계획에 없던 일이 생겨서 일정을 바꾸게 되는 달이에요."
-          },
-          {
-            "date": "2026-09",
-            "value": "9월 가까운 사람과 보낼 시간을 따로 챙기는 달이에요."
-          },
-          {
-            "date": "2026-10",
-            "value": "10월 혼자 조용히 쉬며 생각을 정리하기 좋은 달이에요."
-          },
-          {
-            "date": "2026-11",
-            "value": "11월 미뤄 둔 일을 끝내고 성과를 확인하는 달이에요."
-          },
-          {
-            "date": "2026-12",
-            "value": "12월 한 가지를 마무리하고 다음 일을 가볍게 그려 보는 달이에요."
-          }
-        ]
-      }
+          "relationA": "officer",
+          "relationB": "officer"
+        }
+      ]
     },
     {
       "label": "P6",
@@ -392,75 +427,82 @@
         "time": "00:10",
         "gender": "female"
       },
-      "sentence": "In 2026: You decide on your own and own the outcome. Trust your own judgment over other people's opinions. If there's a decision you've been putting off, settle it this year.",
-      "calendar": {
-        "year": 2026,
-        "yearLine": "2026년은 나와 결이 닮은 사람들 사이에서 마음이 편해지는 해예요. 해 온 일의 성과가 눈에 보이게 쌓여 가요.",
-        "sections": [
-          {
-            "title": "올해의 큰 흐름",
-            "body": "올해는 취향과 속도가 비슷한 사람들 곁에서 마음이 놓여요. 해 온 일의 결과가 숫자나 평가로 돌아와요."
+      "pair_with": "P3",
+      "yearText": "In 2026: You decide on your own and own the outcome. Trust your own judgment over other people's opinions. If there's a decision you've been putting off, settle it this year.",
+      "week": "2026-08-31",
+      "weeklyLine": "퇴근 후 십 분만 통화해도 하루가 가벼워져요.",
+      "days": [
+        {
+          "date": "2026-08-31",
+          "pillar": {
+            "index": 13,
+            "stem": 3,
+            "branch": 1
           },
-          {
-            "title": "달마다 흐름",
-            "body": "1월 한 가지를 마무리하고 다음 일을 가볍게 그려 보는 달이에요.\n2월 새로 시작할 일을 작게 꺼내 보기 좋은 달이에요.\n3월 한 걸음 물러서서 사람들 이야기를 들어 주는 달이에요.\n4월 약속이 늘어서 즐겁게 바쁜 달이에요.\n5월 집이나 일터를 정돈하기에 알맞은 달이에요.\n6월 계획에 없던 일이 생겨서 일정을 바꾸게 되는 달이에요.\n7월 가까운 사람과 보낼 시간을 따로 챙기는 달이에요.\n8월 혼자 조용히 쉬며 생각을 정리하기 좋은 달이에요.\n9월 미뤄 둔 일을 끝내고 성과를 확인하는 달이에요.\n10월 한 가지를 마무리하고 다음 일을 가볍게 그려 보는 달이에요.\n11월 새로 시작할 일을 작게 꺼내 보기 좋은 달이에요.\n12월 한 걸음 물러서서 사람들 이야기를 들어 주는 달이에요."
+          "relationA": "peer",
+          "relationB": "peer"
+        },
+        {
+          "date": "2026-09-01",
+          "pillar": {
+            "index": 14,
+            "stem": 4,
+            "branch": 2
           },
-          {
-            "title": "올해의 조언",
-            "body": "2026년에는 친구나 동료에게 먼저 연락해서 함께할 일을 만들어 보세요."
-          }
-        ],
-        "cells": [
-          {
-            "date": "2026-01",
-            "value": "1월 한 가지를 마무리하고 다음 일을 가볍게 그려 보는 달이에요."
+          "relationA": "output",
+          "relationB": "output"
+        },
+        {
+          "date": "2026-09-02",
+          "pillar": {
+            "index": 15,
+            "stem": 5,
+            "branch": 3
           },
-          {
-            "date": "2026-02",
-            "value": "2월 새로 시작할 일을 작게 꺼내 보기 좋은 달이에요."
+          "relationA": "output",
+          "relationB": "output"
+        },
+        {
+          "date": "2026-09-03",
+          "pillar": {
+            "index": 16,
+            "stem": 6,
+            "branch": 4
           },
-          {
-            "date": "2026-03",
-            "value": "3월 한 걸음 물러서서 사람들 이야기를 들어 주는 달이에요."
+          "relationA": "wealth",
+          "relationB": "wealth"
+        },
+        {
+          "date": "2026-09-04",
+          "pillar": {
+            "index": 17,
+            "stem": 7,
+            "branch": 5
           },
-          {
-            "date": "2026-04",
-            "value": "4월 약속이 늘어서 즐겁게 바쁜 달이에요."
+          "relationA": "wealth",
+          "relationB": "wealth"
+        },
+        {
+          "date": "2026-09-05",
+          "pillar": {
+            "index": 18,
+            "stem": 8,
+            "branch": 6
           },
-          {
-            "date": "2026-05",
-            "value": "5월 집이나 일터를 정돈하기에 알맞은 달이에요."
+          "relationA": "officer",
+          "relationB": "officer"
+        },
+        {
+          "date": "2026-09-06",
+          "pillar": {
+            "index": 19,
+            "stem": 9,
+            "branch": 7
           },
-          {
-            "date": "2026-06",
-            "value": "6월 계획에 없던 일이 생겨서 일정을 바꾸게 되는 달이에요."
-          },
-          {
-            "date": "2026-07",
-            "value": "7월 가까운 사람과 보낼 시간을 따로 챙기는 달이에요."
-          },
-          {
-            "date": "2026-08",
-            "value": "8월 혼자 조용히 쉬며 생각을 정리하기 좋은 달이에요."
-          },
-          {
-            "date": "2026-09",
-            "value": "9월 미뤄 둔 일을 끝내고 성과를 확인하는 달이에요."
-          },
-          {
-            "date": "2026-10",
-            "value": "10월 한 가지를 마무리하고 다음 일을 가볍게 그려 보는 달이에요."
-          },
-          {
-            "date": "2026-11",
-            "value": "11월 새로 시작할 일을 작게 꺼내 보기 좋은 달이에요."
-          },
-          {
-            "date": "2026-12",
-            "value": "12월 한 걸음 물러서서 사람들 이야기를 들어 주는 달이에요."
-          }
-        ]
-      }
+          "relationA": "officer",
+          "relationB": "officer"
+        }
+      ]
     }
   ]
 }
