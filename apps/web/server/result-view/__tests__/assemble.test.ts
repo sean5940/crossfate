@@ -21,6 +21,8 @@ function readingWith(featureCount: number, extra: Partial<ResultReading> = {}): 
     personality: { features: sentences("특징", featureCount), others: sentences("기타", 1) },
     birthTimeKnown: true,
     sections: [],
+    timing: { band: "mid", text: "시기 문장", source: { system: "axis_e2", verdict: "mid", slot: 0 } },
+    typeKey: "발산-순환-속전-확장-만기",
     ...extra,
   };
 }
@@ -63,10 +65,31 @@ describe("결과 본문 모델 조립", () => {
     });
   });
 
-  it("창작자여도 특징이 2개면 반응 묶음이 없고 특징이 성격 설명 구획에 담긴다", () => {
+  // ADR-0027 2.3 「창작자면 늘 있다」 에 따라 기대값을 null 에서 빈 목록 객체로 바꿨다(구현 문서 판정 1).
+  it("창작자이고 특징이 2개면 반응 항목은 비어도 반응 묶음 객체는 있고 특징이 성격 설명 구획에 담긴다", () => {
     const model = assemble(readingWith(2), { isCreator: true });
-    expect(model.reactions).toBeNull();
+    expect(model.reactions).toEqual({ items: [], saved: {} });
     expect(model.sections[0]).toMatchObject({ sentences: ["특징0", "특징1", "기타0"] });
+  });
+
+  it("시기 모델은 읽기의 구간과 문장을 싣고 항목 키가 axis_e2:<구간>:0 이며 창작자 여부와 무관하다", () => {
+    const reading = readingWith(3, {
+      timing: { band: "late", text: "늦게 피는 편이에요.", source: { system: "axis_e2", verdict: "late", slot: 0 } },
+    });
+    const expected = { band: "late", text: "늦게 피는 편이에요.", itemKey: "axis_e2:late:0", axis: "E2" };
+    expect(assemble(reading, { isCreator: true }).timing).toEqual(expected);
+    expect(assemble(reading, { isCreator: false }).timing).toEqual(expected);
+  });
+
+  it("창작자의 저장된 시기 항목 반응은 saved 에 담기고 다른 구간 키의 옛 반응은 버려진다", () => {
+    const model = assembleResultBody({
+      reading: readingWith(3),
+      isCreator: true,
+      saved: { "axis_e2:mid:0": "no", "axis_e2:early:0": "yes" },
+      messages,
+      paidSlotShown: true,
+    });
+    expect(model.reactions?.saved).toEqual({ "axis_e2:mid:0": "no" });
   });
 
   it("성격 설명 구획은 문장이 하나도 없으면 목록에서 빠진다", () => {
@@ -140,6 +163,7 @@ describe("구획 끼우기", () => {
     paidSlotShown: true,
     typeBlock: { name: "", imageSrc: "", imageAlt: "" },
     reactions: null,
+    timing: { band: "mid", text: "", itemKey: "axis_e2:mid:0", axis: "E2" },
     sections: [
       { id: "a", title: "a", kind: "custom" },
       { id: "b", title: "b", kind: "custom" },
