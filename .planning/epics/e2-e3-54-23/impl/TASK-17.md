@@ -120,6 +120,8 @@ TASK-5 가지의 21개 파일 중 구현 문서(`impl/TASK-5.md`)를 뺀 20개�
 - 원인 가르기(커밋하지 않은 탐침): 다른 브라우저 `TimingBlock` 만 `false &&` 로 끄면 025·050 green, 051·seo-010 red. 시기 항목·결과 보기 추적까지 `false &&` 로 꺼도 051·seo-010 red. 세 자리를 JSX 에서 아예 지우면 둘 다 green(`E2` 나머지 거르기를 끈 채). 즉 남은 차이는 새 요소가 React `useId` 트리 위치를 옮겨 접힘 버튼의 `aria-controls`·`id` 값이 바뀐 것이고 그 밖의 마크업 차이는 없다. 탐침은 모두 되돌렸다(`git status` 깨끗).
 - 결정: 네 시험은 ADR-0027 2.3(다른 브라우저 유형 다음 `timing_block`, 창작자 반응 묶음 끝 시기 항목)과 6절(결과 보기 추적)이 의도해 바꾼 화면의 옛 기대값이다. task 3절 「앞 에픽 렌더 골든이 `timing_block`·시기 항목이 생긴 것만으로 red 면 고치지 말고 needs_test_fix」 에 따라 시험을 고치지 않고 시험 수정을 요청한다. 계획 원문 위치: `context/TASK-5.md` 2절(ADR-0027 2.3 발췌), task 3절.
 
+- 결정 기록 (2026-11-08, 하네스): `test/acceptance/seo-geo-aeo/golden-private.test.ts`, `integration_test/acceptance/fortune-calendar/non-korean-hidden.test.ts`, `test/acceptance/fortune-calendar/golden-closed-phase.test.tsx`, `test/acceptance/fortune-calendar/golden-non-korean.test.tsx` 은 낡았거나 테스트 계획과 달라 이 task 구현 위에서 red 였다. 엔지니어 쓰기 범위 밖이라 이 PR 에서 바꾸지 않았고 QA 시험 수정 task TASK-18(PR #428)가 테스트 계획대로 고쳐 에픽 브랜치에 머지했다. 이 브랜치에 에픽 브랜치를 합쳤고 V 판정은 합친 코드에서 다시 돈 검증 결과를 따른다 <!-- test-fix: TASK-18 -->
+
 ## N. Notes
 
 - 옮긴 원본: `origin/feat/e2-e3-54-23-TASK-5` 끝 `ab8b0d06`(merge-base `5d3cb744`). 원본의 자가검증 기록은 그 가지의 `impl/TASK-5.md` 6절이다.
