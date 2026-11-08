@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { RESULT_LAYOUT_MESSAGES_KO } from "@/components/result-layout/messages";
-import { PERSONALITY_SECTION_ID, assembleResultBody, insertSectionAfter } from "../assemble";
+import { PERSONALITY_SECTION_ID, assembleResultBody, insertSectionAfter, luckDeepEntryShownFor } from "../assemble";
 import type { ResultBodyModel } from "../assemble";
 import type { ReadingSentence, ResultReading } from "../result-reading-source";
 
@@ -29,13 +29,18 @@ function readingWith(featureCount: number, extra: Partial<ResultReading> = {}): 
 
 const messages = RESULT_LAYOUT_MESSAGES_KO;
 
-function assemble(reading: ResultReading, options: { isCreator?: boolean; paidSlotShown?: boolean } = {}) {
+// 이 파일의 읽기는 모두 luck-deep 을 사지 않은 한국어 결과라 진입을 보이는 값(true)을 기본으로 넘긴다.
+function assemble(
+  reading: ResultReading,
+  options: { isCreator?: boolean; paidSlotShown?: boolean; luckDeepEntryShown?: boolean } = {},
+) {
   return assembleResultBody({
     reading,
     isCreator: options.isCreator ?? false,
     saved: {},
     messages,
     paidSlotShown: options.paidSlotShown ?? true,
+    luckDeepEntryShown: options.luckDeepEntryShown ?? true,
   });
 }
 
@@ -58,6 +63,7 @@ describe("결과 본문 모델 조립", () => {
       saved: { "axis:A1_positive:0": "yes" },
       messages,
       paidSlotShown: true,
+      luckDeepEntryShown: true,
     });
     expect(model.reactions).toBeNull();
     expect(model.sections[0]).toMatchObject({
@@ -88,6 +94,7 @@ describe("결과 본문 모델 조립", () => {
       saved: { "axis_e2:mid:0": "no", "axis_e2:early:0": "yes" },
       messages,
       paidSlotShown: true,
+      luckDeepEntryShown: true,
     });
     expect(model.reactions?.saved).toEqual({ "axis_e2:mid:0": "no" });
   });
@@ -116,6 +123,7 @@ describe("결과 본문 모델 조립", () => {
       saved: { "axis:A1_positive:1": "no", "axis:old:9": "yes" },
       messages,
       paidSlotShown: true,
+      luckDeepEntryShown: true,
     });
     expect(model.reactions?.saved).toEqual({ "axis:A1_positive:1": "no" });
   });
@@ -157,6 +165,28 @@ describe("유료 안내 자리를 둘지", () => {
   });
 });
 
+describe("luck-deep 진입을 둘지", () => {
+  it("페이지가 넘긴 값을 모델의 luckDeepEntryShown 에 그대로 싣는다", () => {
+    expect(assemble(readingWith(3), { luckDeepEntryShown: false }).luckDeepEntryShown).toBe(false);
+    expect(assemble(readingWith(3), { luckDeepEntryShown: true }).luckDeepEntryShown).toBe(true);
+  });
+
+  it("사지 않았고 판매가 열린 언어 판에서만 참이다", () => {
+    const cases: [locale: "ko" | "en" | "ja", purchased: boolean, globalLaunch: boolean, expected: boolean][] = [
+      ["ko", false, false, true],
+      ["ko", true, false, false],
+      ["ko", false, true, true],
+      ["en", false, false, false],
+      ["en", false, true, true],
+      ["en", true, true, false],
+      ["ja", false, true, false],
+    ];
+    expect(cases.map(([locale, purchased, globalLaunch]) => luckDeepEntryShownFor(locale, purchased, globalLaunch))).toEqual(
+      cases.map(([, , , expected]) => expected),
+    );
+  });
+});
+
 describe("구획 끼우기", () => {
   const base: ResultBodyModel = {
     fortuneSummary: { title: "", lines: [], birthTimeNotice: null },
@@ -164,6 +194,7 @@ describe("구획 끼우기", () => {
     typeBlock: { name: "", imageSrc: "", imageAlt: "" },
     reactions: null,
     timing: { band: "mid", text: "", itemKey: "axis_e2:mid:0", axis: "E2" },
+    luckDeepEntryShown: false,
     sections: [
       { id: "a", title: "a", kind: "custom" },
       { id: "b", title: "b", kind: "custom" },

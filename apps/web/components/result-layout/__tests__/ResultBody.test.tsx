@@ -20,6 +20,7 @@ function modelWith(
   reactions: boolean,
   summary: Partial<ResultBodyModel["fortuneSummary"]> = {},
   paidSlotShown = true,
+  luckDeepEntryShown = false,
 ): ResultBodyModel {
   return {
     fortuneSummary: { title: "운세", lines: ["올해 문장"], birthTimeNotice: null, ...summary },
@@ -27,6 +28,7 @@ function modelWith(
     typeBlock: { name: "유형 이름", imageSrc: "/types/a.jpg", imageAlt: "유형 그림" },
     reactions: reactions ? { items: ITEMS, saved: {} } : null,
     timing: { band: "mid", text: "시기 문장", itemKey: "axis_e2:mid:0", axis: "E2" },
+    luckDeepEntryShown,
     sections: [
       { id: "p", title: "성격 설명", kind: "sentences", sentences: ["기타 문장"] },
       { id: "lucky_items", title: "행운", kind: "custom" },
@@ -38,6 +40,7 @@ function render(
   model: ResultBodyModel,
   custom: Record<string, React.JSX.Element> = { lucky_items: <i>행운 본문</i> },
   paidSlot: React.JSX.Element | null = <b>안내</b>,
+  luckDeepEntry: React.JSX.Element | null = null,
 ): Document {
   const html = renderToStaticMarkup(
     <ResultBody
@@ -47,6 +50,7 @@ function render(
       paidSlot={paidSlot}
       customSectionBodies={custom}
       reactionMessages={REACTION_MESSAGES_KO}
+      luckDeepEntry={luckDeepEntry}
     />,
   );
   return new DOMParser().parseFromString(html, "text/html");
@@ -110,6 +114,37 @@ describe("시기 덩어리", () => {
     const block = render(modelWith(false)).querySelector('[data-ux-key="ux.e2_e3_54_23.01.timing_block"]');
     const texts = Array.from(block?.querySelectorAll('[data-ux-key="ux.e2_e3_54_23.01.timing_text"]') ?? []);
     expect(texts.map((p) => p.textContent)).toEqual(["시기 문장"]);
+  });
+});
+
+describe("시기 특징 다음 luck-deep 진입", () => {
+  const ENTRY_KEY = "ux.e2_e3_54_23.01.luck_deep_entry";
+  const entry = <a href="#paywall" data-ux-key={ENTRY_KEY}>진입</a>;
+
+  it("창작자 모델이면 진입이 반응 묶음의 마지막 자식이고 바로 앞 형제가 시기 항목이다", () => {
+    const list = render(modelWith(true, {}, true, true), undefined, undefined, entry).querySelector(
+      '[data-ux-key="ux.result_expectation_gap.03.reaction_list"]',
+    );
+    expect(list?.lastElementChild?.getAttribute("data-ux-key")).toBe(ENTRY_KEY);
+    expect(list?.lastElementChild?.previousElementSibling?.getAttribute("data-ux-key")).toBe("ux.e2_e3_54_23.02.timing_item");
+  });
+
+  it("반응 묶음이 없는 모델이면 진입이 시기 덩어리 안 시기 문장 다음에 나온다", () => {
+    const block = render(modelWith(false, {}, true, true), undefined, undefined, entry).querySelector(
+      '[data-ux-key="ux.e2_e3_54_23.01.timing_block"]',
+    );
+    expect(block?.lastElementChild?.getAttribute("data-ux-key")).toBe(ENTRY_KEY);
+    expect(block?.querySelectorAll(`[data-ux-key="${ENTRY_KEY}"]`)).toHaveLength(1);
+  });
+
+  it("모델이 진입을 빼라고 하면 진입을 넘겨 줘도 두 문맥 모두 진입이 없고 시기 항목이 묶음의 마지막 자식이다", () => {
+    const creator = render(modelWith(true, {}, true, false), undefined, undefined, entry);
+    const other = render(modelWith(false, {}, true, false), undefined, undefined, entry);
+    expect(creator.querySelectorAll(`[data-ux-key="${ENTRY_KEY}"]`)).toHaveLength(0);
+    expect(other.querySelectorAll(`[data-ux-key="${ENTRY_KEY}"]`)).toHaveLength(0);
+    expect(
+      creator.querySelector('[data-ux-key="ux.result_expectation_gap.03.reaction_list"]')?.lastElementChild?.getAttribute("data-ux-key"),
+    ).toBe("ux.e2_e3_54_23.02.timing_item");
   });
 });
 

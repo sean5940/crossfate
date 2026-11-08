@@ -17,7 +17,6 @@ import { shouldOmitPaidOffer } from "@/server/paid-sale/paid-sale-gate";
 import { getOpenStepMessages } from "@/components/open-step/messages";
 import { getUnconfirmedMessages } from "@/components/global-launch/unconfirmed-messages";
 import { OfferArea } from "@/components/global-launch/OfferArea";
-import { offerCheckoutHref } from "@/components/global-launch/offer-href";
 import { getSaleMessages } from "@/components/global-launch/sale-messages";
 import { uxKeyGL } from "@/components/global-launch/ux-key";
 import { getSaleContext } from "@/server/global-launch/access-country-source";
@@ -41,7 +40,10 @@ import { GROUP_AREA_MESSAGES_KO, KEPT_PANEL_MESSAGES_KO } from "@/components/for
 import { periodDeepMessagesKo, YEAR_AREA_MESSAGES_KO } from "@/components/fortune-calendar/messages";
 import { getReactionMessages } from "@/components/reactions/messages";
 import { ResultBody } from "@/components/result-layout/ResultBody";
+import { LuckDeepEntry } from "@/components/result-layout/LuckDeepEntry";
+import { luckDeepCheckoutHref, luckDeepCheckoutTarget } from "@/components/result-layout/luck-deep-checkout-target";
 import { getResultLayoutMessages } from "@/components/result-layout/messages";
+import { luckDeepEntryLabel } from "@/components/result-layout/timing-messages";
 import { resultUxKey } from "@/components/result-layout/ux-key";
 import { localePath, type AppLocale } from "@/i18n/config";
 import { pageContext } from "@/i18n/server";
@@ -64,7 +66,7 @@ import { getKeptDeepPanels } from "@/server/groups/kept-view";
 import { getResultGroupArea } from "@/server/groups/result-group-area";
 import { getReportView } from "@/server/open-step/report-view";
 import { getReactionStore, type ReactionValue } from "@/server/reactions/reaction-store";
-import { assembleResultBody, insertSectionAfter } from "@/server/result-view/assemble";
+import { assembleResultBody, insertSectionAfter, luckDeepEntryShownFor } from "@/server/result-view/assemble";
 import { getCreatorCheck } from "@/server/result-view/creator-check";
 import { REACTION_ITEMS_MIN } from "@/server/result-view/reaction-items";
 import { readRequestCookieHeader } from "@/server/result-view/request-cookie";
@@ -291,12 +293,16 @@ export default async function ResultPage({ params, searchParams }: Params) {
   }
 
   // 올해 구획은 올해 단계가 열렸을 때만 `luck_flow` 뒤에 끼운다. 그룹 자리와 남은 판은 있을 때만 목록 끝에 붙인다.
+  // 시기 특징 아래 luck-deep 진입과 유료 안내 자리 구매 버튼은 같은 목적지 함수에 같은 페이지 상태를 넘긴다.
+  const luckDeepRender = { paywallRendered: paywallShown, genderPickRendered: genderPickShown };
+  const luckDeepEntryShown = luckDeepEntryShownFor(locale, purchased, saleContext.globalLaunch);
   let model = assembleResultBody({
     reading,
     isCreator,
     saved: savedReactions,
     messages: getResultLayoutMessages(locale),
     paidSlotShown,
+    luckDeepEntryShown,
   });
   if (yearBlock !== null) model = insertSectionAfter(model, "luck_flow", { id: "year_fortune", title: t.thisYear, kind: "custom" });
   if (groupBlock !== null) {
@@ -364,13 +370,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
           offer={offer}
           locale={reportLocale}
           messages={getSaleMessages(reportLocale)}
-          checkoutHref={offerCheckoutHref({
-            locale,
-            product: "luck-deep",
-            subjectId: id,
-            paywallRendered: paywallShown,
-            genderPickRendered: genderPickShown,
-          })}
+          checkoutHref={luckDeepCheckoutHref(luckDeepCheckoutTarget(locale, id, luckDeepRender))}
         />
       )}
 
@@ -436,6 +436,17 @@ export default async function ResultPage({ params, searchParams }: Params) {
           paidSlot={paidSlot}
           customSectionBodies={customSectionBodies}
           reactionMessages={getReactionMessages(locale)}
+          luckDeepEntry={
+            luckDeepEntryShown ? (
+              <LuckDeepEntry
+                locale={locale}
+                resultId={id}
+                // 가격은 결제 구획·성별 고르기와 같은 접속 나라 판매 제안의 표기다. 국내 판매면 상품표 가격 그대로다.
+                label={luckDeepEntryLabel(locale, withOfferProduct(products(locale)["luck-deep"], offer, reportLocale).priceLabel)}
+                render={luckDeepRender}
+              />
+            ) : null
+          }
         />
       </div>
 
