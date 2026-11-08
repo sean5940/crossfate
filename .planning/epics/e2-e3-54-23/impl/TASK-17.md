@@ -122,6 +122,12 @@ TASK-5 가지의 21개 파일 중 구현 문서(`impl/TASK-5.md`)를 뺀 20개�
 
 - 결정 기록 (2026-11-08, 하네스): `test/acceptance/seo-geo-aeo/golden-private.test.ts`, `integration_test/acceptance/fortune-calendar/non-korean-hidden.test.ts`, `test/acceptance/fortune-calendar/golden-closed-phase.test.tsx`, `test/acceptance/fortune-calendar/golden-non-korean.test.tsx` 은 낡았거나 테스트 계획과 달라 이 task 구현 위에서 red 였다. 엔지니어 쓰기 범위 밖이라 이 PR 에서 바꾸지 않았고 QA 시험 수정 task TASK-18(PR #428)가 테스트 계획대로 고쳐 에픽 브랜치에 머지했다. 이 브랜치에 에픽 브랜치를 합쳤고 V 판정은 합친 코드에서 다시 돈 검증 결과를 따른다 <!-- test-fix: TASK-18 -->
 
+### 검증 게이트 red 재확인 (2026-11-08, 재개 워커)
+
+- 하네스 검증이 head 9e20d999(트리 b94bb8b7)에서 단위 시험 게이트(`corepack pnpm test --exclude '**/acceptance/**'`) red 로 막았다. 남은 기록에는 어느 시험이 실패했는지가 없다.
+- 같은 head·같은 트리에서 래퍼 `gate_verify.sh --base origin/epic/e2-e3-54-23` 를 두 번 이어 돌렸고 두 번 모두 `GATE_VERIFY_RESULT=green checks=5 sha=9e20d999 tree=b94bb8b754fee6fb80cefe2718acbe613f16e89a` 였다.
+- 코드가 그대로인 채 결과만 갈렸으므로 AGENTS.md 「검증」 절이 적은 병렬 부하의 간헐 실패(파일 저장소 JSON 읽기, 5초 한도)로 판단한다. 코드는 고치지 않았고 이 기록 커밋으로 검증을 다시 받는다.
+
 ## N. Notes
 
 - 옮긴 원본: `origin/feat/e2-e3-54-23-TASK-5` 끝 `ab8b0d06`(merge-base `5d3cb744`). 원본의 자가검증 기록은 그 가지의 `impl/TASK-5.md` 6절이다.
