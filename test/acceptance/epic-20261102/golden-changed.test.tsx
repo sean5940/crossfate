@@ -141,7 +141,16 @@ describe("TC-epic-20261102-040 처리방침의 GA4 항목 밖 본문", () => {
       expect(golden.main_text.includes("Google Analytics"), `privacy-page.${locale} 골든이 GA4 항목을 담는다`).toBe(false);
       await assertCopyEqualsAdrConstants(["privacy"]);
 
-      const page = await mountElement(() => privacyPageElement(locale), `${locale} 처리방침`);
+      // 골든은 2026-11-06 개정 적용 전 판에서 뽑았다. 실제 시각으로 그리면 적용일이 지난 뒤
+      // 개정판(직장 그룹 조항)이 나와 GA4 절과 상관없는 차이로 실패하므로 적용 전 날짜로 고정한다.
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date("2026-11-05T12:00:00+09:00"));
+      let page: Awaited<ReturnType<typeof mountElement>>;
+      try {
+        page = await mountElement(() => privacyPageElement(locale), `${locale} 처리방침`);
+      } finally {
+        vi.useRealTimers();
+      }
       const main = found(page.querySelector("main"), "main 요소").cloneNode(true) as HTMLElement;
       main.querySelectorAll(`[data-ux-key="${EPIC_KEYS["06.ga4_section"]}"]`).forEach((node) => node.remove());
       expect(foldSpaces(main.textContent ?? ""), `${locale} GA4 절을 뺀 본문`).toBe(golden.main_text);
