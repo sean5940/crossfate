@@ -1,4 +1,4 @@
-import { crossRead, splitCountOf, type DomainId } from "@crossfate/axes";
+import { crossRead, splitCountOf, typeKeyOf, type DomainId } from "@crossfate/axes";
 import { computeAll } from "@crossfate/engines";
 import {
   buildProfile,
@@ -12,6 +12,7 @@ import {
 
 import { getMessages } from "../../i18n/messages";
 import type { BirthFixtureInput } from "../results/selection-snapshot";
+import { timingReadingOf } from "../results/timing-reading";
 import type {
   ReadingCustomSection,
   ReadingSection,
@@ -27,6 +28,7 @@ import {
   sentence,
   tenGodName,
 } from "./sentence-sources";
+import { TIMING_ITEM_SYSTEM, isTimingSource, traitAxisOfSource } from "./timing-item";
 
 /** 영역 구획의 id. 성격(A)은 `personality` 로 따로 담는다. */
 const DOMAIN_SECTION_IDS: Readonly<Record<string, string>> = {
@@ -46,6 +48,25 @@ export interface ReadingBundle {
   type32: string;
   scores: Record<string, number>;
   crossVerdicts: string[];
+}
+
+// 같은 객체인지가 아니라 자리 값으로 견준다. 한쪽이 복사본을 만들어도 특징 문장이 다시 끼지 않게 한다.
+const sourceKey = (s: ReadingSentence["source"]) => `${s.system}:${s.verdict}:${s.slot}`;
+
+/**
+ * 성격 문장을 특징과 나머지로 나눈다. 시기 축(E2·E3) 문장은 특징에서 빼고, 시기는 따로 싣는 E2 문장은 나머지에서도 뺀다.
+ * E3 문장은 나머지로 간다. 지금 특징은 A 영역 소축 A1~A4 와 영역 문장에서만 와서 실데이터에서는 걸리는 문장이 없다.
+ */
+export function distributePersonality(
+  features: readonly ReadingSentence[],
+  sentences: readonly ReadingSentence[],
+): { features: ReadingSentence[]; others: ReadingSentence[] } {
+  const kept = features.filter((f) => !isTimingSource(f.source));
+  const keptKeys = new Set(kept.map((f) => sourceKey(f.source)));
+  const others = sentences.filter(
+    (s) => !keptKeys.has(sourceKey(s.source)) && traitAxisOfSource(s.source) !== "E2",
+  );
+  return { features: kept, others };
 }
 
 /**
@@ -86,13 +107,10 @@ export function buildReadingBundle(
   const personalitySentences = personality
     ? domainSentences(personality, averageOf("A"))
     : [];
-  const features = personality
+  const allFeatures = personality
     ? personality.points.map((text, i) => ({ text, source: personality.pointSources[i]! }))
     : [];
-  // 같은 객체인지가 아니라 자리 값으로 견준다. 한쪽이 복사본을 만들어도 특징 문장이 다시 끼지 않게 한다.
-  const sourceKey = (s: ReadingSentence["source"]) => `${s.system}:${s.verdict}:${s.slot}`;
-  const featureKeys = new Set(features.map((f) => sourceKey(f.source)));
-  const others = personalitySentences.filter((s) => !featureKeys.has(sourceKey(s.source)));
+  const { features, others } = distributePersonality(allFeatures, personalitySentences);
 
   const currentTenGod = yearReadings.saju.raw.currentYear.tenGod;
   const yearFortune = [
@@ -155,6 +173,8 @@ export function buildReadingBundle(
     kind: "custom",
   });
 
+  const timing = timingReadingOf(input, locale);
+
   const reading: ResultReading = {
     resultId: "",
     locale,
@@ -182,6 +202,12 @@ export function buildReadingBundle(
       custom("lucky_items", ui.fortune.luckyTitle),
       custom("cross_compare", ui.result.howSummary),
     ],
+    timing: {
+      band: timing.band,
+      text: timing.text,
+      source: { system: TIMING_ITEM_SYSTEM, verdict: timing.band, slot: 0 },
+    },
+    typeKey: typeKeyOf(cross.verdicts),
   };
   assertSourcesValid(reading);
 

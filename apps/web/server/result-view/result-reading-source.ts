@@ -8,6 +8,7 @@ import { kstYear } from "@/server/fortune-calendar/kst-period";
 import { FIXED_READING_REFERENCE_TIME } from "@/server/reading-reference-time";
 
 import { buildResultReading } from "./result-reading";
+import { isTimingSource } from "./timing-item";
 
 export interface SentenceSource {
   system: string;
@@ -48,17 +49,14 @@ export interface ResultReading {
   personality: { features: readonly ReadingSentence[]; others: readonly ReadingSentence[] };
   birthTimeKnown: boolean;
   sections: readonly (ReadingSection | ReadingCustomSection)[];
-  // ADR-0027 은 아래 두 칸을 필수로 두지만 기존 시험의 객체 리터럴이 깨지지 않게 선택 칸으로 둔다.
-  // 칸을 채우는 task 가 시험과 함께 필수로 바꾼다.
-  timing?: TimingSentence;
+  timing: TimingSentence;
   /** `result_view` 매개변수와 화면 유형이 같은 값을 쓴다. */
-  typeKey?: TypeKey;
+  typeKey: TypeKey;
 }
 
-/** 출처 판정이 E2·E3 면 참이다. 성격 특징에서 그 문장을 뺄 때 쓴다. 구현 전 스텁이다. */
+/** 출처 판정이 E2·E3 면 참이다. 성격 특징에서 그 문장을 뺄 때 쓴다. */
 export function isTimingAxisSource(source: SentenceSource): boolean {
-  void source;
-  return false;
+  return isTimingSource(source);
 }
 
 export interface ResultReadingSource {
