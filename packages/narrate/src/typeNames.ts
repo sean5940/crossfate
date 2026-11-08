@@ -95,6 +95,38 @@ export function typeName(typeKey: TypeKey, locale: NarrateLocale): string {
   return found.name;
 }
 
+/** 갈림 수가 이 값 이상이면 유형 이름 앞에 앞말을 붙인다(ADR-0026 2.11, 지금 규칙 그대로). */
+export const TYPE_NAME_PREFIX_MIN_SPLITS = 5;
+
+/**
+ * 로캘마다 쓰는 앞말 글 전체(ADR-0026 2.11). 현재 국면 낱말 검사가 이 목록을 본다.
+ *
+ * 지금은 스텁이라 빈 배열이다. 언어 묶음의 앞말로 채우는 일은 다음 구현 task 가 한다.
+ */
+export const TYPE_NAME_PREFIXES: Readonly<Record<NarrateLocale, readonly string[]>> = {
+  ko: [],
+  en: [],
+};
+
+/**
+ * 갈림 수에 맞는 앞말. 갈림 수가 `TYPE_NAME_PREFIX_MIN_SPLITS` 보다 적으면 `null` 이다.
+ *
+ * 지금은 스텁이라 늘 `null` 을 돌려준다.
+ */
+export function typeNamePrefix(_splitCount: number, _locale: NarrateLocale): string | null {
+  return null;
+}
+
+/**
+ * 결과 화면 `type_name` 요소에 그리는 유형 이름(ADR-0026 2.11). 앞말이 있으면
+ * 지금 화면이 잇는 꼴 그대로 앞말과 유형 이름을 잇고 없으면 `typeName` 이다.
+ *
+ * 지금은 스텁이라 늘 빈 글을 돌려준다.
+ */
+export function shownTypeName(_typeKey: TypeKey, _splitCount: number, _locale: NarrateLocale): string {
+  return "";
+}
+
 /** 그 언어의 유형 이름 서른두 가지. */
 export function typeNames(locale: Locale): Record<string, TypeName> {
   const names = pack(locale).types.names as Record<
