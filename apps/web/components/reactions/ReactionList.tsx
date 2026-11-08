@@ -13,8 +13,8 @@ import type { TraitAxis } from "@/server/result-view/timing-item";
 import { ReactionItem } from "./ReactionItem";
 import type { ReactionMessages } from "./messages";
 
-// ADR-0027 은 `axis`·`timingItem` 을 필수로 두지만 지금 호출부가 넘기지 않아 선택 칸으로 둔다.
-// 아래 두 칸과 `axis` 는 아직 그리지 않는다. 시기 항목을 그리는 task 가 필수로 바꾸고 렌더를 더한다.
+// ADR-0027 은 `axis`·`timingItem` 을 필수로 두지만 앞 에픽 인수 시험이 두 칸 없이 그려서 선택 칸으로 둔다.
+// `timingItem` 은 성격 특징 항목 뒤에 시기 항목으로 그린다. `afterTiming` 과 `axis` 는 아직 읽지 않는다.
 export interface ReactionListItem {
   itemKey: string;
   text: string;
@@ -49,6 +49,18 @@ export function ReactionList(props: ReactionListProps): JSX.Element {
             endpoint={props.endpoint}
           />
         ))}
+        {props.timingItem && (
+          <ReactionItem
+            key={props.timingItem.itemKey}
+            variant="timing"
+            resultId={props.resultId}
+            itemKey={props.timingItem.itemKey}
+            text={props.timingItem.text}
+            saved={props.saved[props.timingItem.itemKey] ?? null}
+            messages={props.messages}
+            endpoint={props.endpoint}
+          />
+        )}
       </div>
     </section>
   );
