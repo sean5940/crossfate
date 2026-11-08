@@ -8,6 +8,8 @@
  * 시험은 git 을 부르지 않고 커밋된 골든만 읽는다.
  */
 
+import { isDeepStrictEqual } from "node:util";
+
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { BirthInput } from "@crossfate/engines";
@@ -94,8 +96,9 @@ describe("TASK-4 골든", () => {
         const pair = await fortunePairOf(entry.label, entry.input);
         const snapshot = yearCalendarSnapshot({ person: entry.input, pair }, locale, R0());
         if (snapshot.yearText !== entry.yearText) differentSentences.push(where);
-        const calendar = JSON.stringify({ week: snapshot.week, weeklyLine: snapshot.weeklyLine, days: snapshot.days });
-        if (calendar !== JSON.stringify({ week: entry.week, weeklyLine: entry.weeklyLine, days: entry.days })) differentCalendars.push(where);
+        // 키 순서에 기대지 않는 깊은 비교다. 구현이 칸 객체를 다시 만들어도 값이 같으면 같다.
+        const calendar = JSON.parse(JSON.stringify({ week: snapshot.week, weeklyLine: snapshot.weeklyLine, days: snapshot.days })) as unknown;
+        if (!isDeepStrictEqual(calendar, { week: entry.week, weeklyLine: entry.weeklyLine, days: entry.days })) differentCalendars.push(where);
 
         const nextSeptember = yearFortuneText(entry.input, locale, T_2027_09_06());
         if (nextSeptember !== yearFortuneText(entry.input, locale, T_2027_01_01())) yearChanged.push(where);

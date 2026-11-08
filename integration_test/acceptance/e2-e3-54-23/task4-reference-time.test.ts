@@ -11,6 +11,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { isDeepStrictEqual } from "node:util";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -111,7 +112,7 @@ describe("TASK-4 기준 시각", () => {
           }
         });
         const [first, second] = seen;
-        if (JSON.stringify(first) !== JSON.stringify(second)) mismatches.push(`${where} 두 시계의 스냅숏`);
+        if (!isDeepStrictEqual(first, second)) mismatches.push(`${where} 두 시계의 스냅숏`);
         if (first?.yearText !== yearFortuneText(input, "ko", referenceTime)) {
           mismatches.push(`${where} yearText ${JSON.stringify(first?.yearText)} 기대 yearFortuneText`);
         }
