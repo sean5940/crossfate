@@ -19,7 +19,7 @@ import type { BirthInput } from "@crossfate/engines";
 import { textOfKey } from "../epic-20261102/support/tc-helpers";
 import { loadAxes, loadNarrate } from "./support/axes-access";
 import { P1, P4, R0, toFormBirth } from "./support/fixtures";
-import { GOLDEN_SOURCE_COMMIT, assertSupportedLocales, assertTimingSentences, once } from "./support/headers";
+import { GOLDEN_SOURCE_COMMIT, assertShownTypeNameHead, assertSupportedLocales, assertTimingSentences, once } from "./support/headers";
 import { TYPE_NAME_KEY, epicKey } from "./support/keys";
 import { useReferenceNow } from "./support/module-holders";
 import { CONTEXTS, CONTEXT_LABEL, readInContext } from "./support/render-in-context";
@@ -105,6 +105,8 @@ function readTypeAndTiming(document: Document) {
 
 describe("TASK-5 결과 읽기의 유형", () => {
   it("TC-e2-e3-54-23-020 바꾸기 전에 만든 결과를 열면 새 정의의 유형 이름과 유형 키와 시기 문장이 보인다", async () => {
+    await assertShownTypeNameHead();
+
     const { LEGACY_RESULT_FIXTURES_PATH, seedLegacyResults } = await import("@/test-support/legacy-results");
     const dumpPath = resolve(REPO_ROOT, LEGACY_RESULT_FIXTURES_PATH);
 
@@ -116,8 +118,8 @@ describe("TASK-5 결과 읽기의 유형", () => {
     expect(dump.rows.some((row) => row.input.gender !== undefined), "성별 있는 행").toBe(true);
     expect(dump.rows.some((row) => row.input.gender === undefined), "성별 없는 행").toBe(true);
 
-    const { computeAxes } = await loadAxes();
-    const { typeName } = await loadNarrate();
+    const { computeAxes, splitCountOf } = await loadAxes();
+    const { shownTypeName } = await loadNarrate();
     const { timingReadingOf } = await import("@/server/results/timing-reading");
 
     const { db } = await openResultWorld();
@@ -134,7 +136,8 @@ describe("TASK-5 결과 읽기의 유형", () => {
       const dumpRow = dump.rows.find((row) => inputKey(row.input) === inputKey(input));
       const where = `${dumpRow?.id ?? "?"} ${input.date}`;
       const typeKey = computeAxes(input).typeKey;
-      const expectedName = typeName(typeKey, "ko");
+      // 화면 유형 이름은 앞말까지 포함한 글이다(Q-e2-e3-54-23-03 답, ADR-0026 2.11).
+      const expectedName = shownTypeName(typeKey, splitCountOf(input), "ko");
       const expectedTiming = timingReadingOf(input, "ko").text;
       const shown = await readInContext("creator", "ko", resultId, readTypeAndTiming);
 
@@ -151,7 +154,10 @@ describe("TASK-5 결과 읽기의 유형", () => {
   });
 
   it("TC-e2-e3-54-23-021 결과 페이지는 화면 유형과 같은 유형 키로 결과 보기 추적을 하나 둔다", async () => {
-    const { TYPE_KEYS, typeName } = await loadNarrate();
+    await assertShownTypeNameHead();
+
+    const { TYPE_KEYS, shownTypeName } = await loadNarrate();
+    const { splitCountOf } = await loadAxes();
     const { buildResultReading } = await import("@/server/result-view/result-reading");
 
     await openResultWorld();
@@ -174,7 +180,8 @@ describe("TASK-5 결과 읽기의 유형", () => {
           if (shown.probeKeys.length !== 1) problems.push(`${where}: result-view 프로브 수 ${shown.probeKeys.length}`);
           if (shown.probeKeys[0] !== reading.typeKey) problems.push(`${where}: 프로브 유형 키 ${JSON.stringify(shown.probeKeys[0])} 기대 ${reading.typeKey}`);
           if (!TYPE_KEYS.includes(reading.typeKey)) problems.push(`${where}: 유형 키 ${reading.typeKey} 가 TYPE_KEYS 밖이다`);
-          if (shown.typeName !== typeName(reading.typeKey, locale)) problems.push(`${where}: 유형 이름 ${JSON.stringify(shown.typeName)} 기대 ${typeName(reading.typeKey, locale)}`);
+          const expectedName = shownTypeName(reading.typeKey, splitCountOf(input), locale);
+          if (shown.typeName !== expectedName) problems.push(`${where}: 유형 이름 ${JSON.stringify(shown.typeName)} 기대 ${JSON.stringify(expectedName)}`);
         }
       }
     }

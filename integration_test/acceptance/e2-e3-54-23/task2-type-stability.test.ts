@@ -3,6 +3,8 @@
  * TASK-2 의 TC-001·002: 유형 이름·유형 키·E2·E3 판정이 기준 시각을 따라 바뀌지 않는다.
  *
  * 머리 단언은 기준 시각 셋(H0)과 영어 켬(HEN)이다. 문구·GA4 머리는 두지 않는다(task 2절 「파일 나누기」).
+ * 001 은 화면 유형 이름(앞말 포함, `shownTypeName`)을 견주고 1절 「화면 유형 이름」 머리 단언을 몸체 첫머리에서 부른다.
+ * 그 단언을 파일 머리에 두면 002 까지 앞말 심볼에 묶여 함께 red 가 된다.
  * 001 은 604명이 아니라 픽스처 여섯이지만 결과 화면을 로캘마다 세 번씩 그려 시간이 걸려 제한을 올린다.
  */
 
@@ -14,7 +16,7 @@ import type { BirthInput } from "@crossfate/engines";
 import { textOfKey } from "../epic-20261102/support/tc-helpers";
 import { loadAxes, loadNarrate } from "./support/axes-access";
 import { P1, P2, P3, P4, P5, P6, R0, T_2027_06_15, T_2040_01_01, toFormBirth } from "./support/fixtures";
-import { assertBoundaryReferenceTimes, once } from "./support/headers";
+import { assertBoundaryReferenceTimes, assertShownTypeNameHead, once } from "./support/headers";
 import { TYPE_NAME_KEY } from "./support/keys";
 import { resetModuleHolders, useNow } from "./support/module-holders";
 import { assertEnglishEnabled, createResult, openResultWorld, renderResultDocument, resetResultWorld, useCreator } from "./support/result-world";
@@ -95,11 +97,21 @@ async function typeNameTextsAcrossTimes(locale: (typeof LOCALES)[number], input:
 
 describe("TASK-2 유형 안정", () => {
   it("TC-e2-e3-54-23-001 세 기준 시각에서 입력마다 유형 이름과 유형 키가 같다", async () => {
-    const { TYPE_KEYS, typeName } = await loadNarrate();
-    const { BOUNDARY_REFERENCE_TIMES, typeSnapshot } = await import("@/test-support/timing-sample");
+    await assertShownTypeNameHead();
+
+    const { TYPE_KEYS, shownTypeName, typeName, typeNamePrefix } = await loadNarrate();
+    const { splitCountOf } = await loadAxes();
+    const { BOUNDARY_REFERENCE_TIMES, syntheticSample604, typeSnapshot } = await import("@/test-support/timing-sample");
     const { buildResultReading } = await import("@/server/result-view/result-reading");
 
-    // 거짓 통과를 막는다. 기준 시각이 올해 운세 칸까지 실제로 흘러가는 입력이 하나 이상 있어야 한다.
+    // P7: 표본을 차례로 훑어 앞말이 붙는 첫 사람. 없으면 P7 없이 돈다(앞말이 붙는 사람 전부는 TC-033 이 본다).
+    const p7 = syntheticSample604().find((person) => typeNamePrefix(splitCountOf(person.input), "ko") !== null);
+    if (p7 === undefined) console.log("no prefixed sample");
+    else console.log(`P7 ${p7.id} ${p7.input.date}`);
+    const inputs: readonly BirthInput[] = p7 === undefined ? INPUTS : [...INPUTS, p7.input];
+    const rendered: readonly BirthInput[] = p7 === undefined ? [P1, P4] : [P1, P4, p7.input];
+
+    // 거짓 통과를 막는다. 기준 시각이 올해 운세 칸까지 실제로 흘러가는 입력이 P1~P6 에 하나 이상 있어야 한다.
     const yearFortuneVaries: boolean[] = [];
     for (const input of INPUTS) {
       const readings = await Promise.all(BOUNDARY_REFERENCE_TIMES.map((at) => buildResultReading(input, "ko", at)));
@@ -107,26 +119,36 @@ describe("TASK-2 유형 안정", () => {
     }
     expect(yearFortuneVaries.some(Boolean), "기준 시각에 따라 올해 운세 칸이 달라지는 입력").toBe(true);
 
+    const shownOf = new Map<string, string>();
     for (const locale of LOCALES) {
-      for (const input of INPUTS) {
+      for (const input of inputs) {
         const label = `${locale} ${input.date}${input.gender === undefined ? " 성별 없음" : ""}`;
         const snapshots = await Promise.all(BOUNDARY_REFERENCE_TIMES.map((at) => typeSnapshot(input, locale, at)));
 
         for (const snapshot of snapshots) {
           expect(TYPE_KEYS, `${label} 의 유형 키`).toContain(snapshot.typeKey);
           expect(snapshot.typeName, `${label} 의 유형 이름`).toBe(typeName(snapshot.typeKey, locale));
+          expect(snapshot.shownTypeName, `${label} 의 화면 유형 이름`).toBe(shownTypeName(snapshot.typeKey, splitCountOf(input), locale));
         }
         expect(new Set(snapshots.map((snapshot) => snapshot.typeKey)).size, `${label} 의 유형 키 종류`).toBe(1);
         expect(new Set(snapshots.map((snapshot) => snapshot.typeName)).size, `${label} 의 유형 이름 종류`).toBe(1);
+        expect(new Set(snapshots.map((snapshot) => snapshot.shownTypeName)).size, `${label} 의 화면 유형 이름 종류`).toBe(1);
+
+        const [first] = snapshots;
+        shownOf.set(`${locale} ${JSON.stringify(input)}`, first?.shownTypeName ?? "");
+        if (p7 !== undefined && input === p7.input) {
+          expect(first?.shownTypeName, `${label} P7 의 화면 유형 이름은 앞말이 붙은 이름이다`).not.toBe(first?.typeName);
+        }
       }
     }
 
     for (const locale of LOCALES) {
-      for (const input of [P1, P4]) {
-        const texts = await typeNameTextsAcrossTimes(locale, input);
+      for (const input of rendered) {
+        const texts = (await typeNameTextsAcrossTimes(locale, input)).map((text) => (text ?? "").replace(/\s+/g, " ").trim());
         const label = `${locale} ${input.date} 결과 화면`;
-        expect(texts.every((text) => text !== null && text !== ""), `${label} 의 유형 이름 요소`).toBe(true);
+        expect(texts.every((text) => text !== ""), `${label} 의 유형 이름 요소`).toBe(true);
         expect(new Set(texts).size, `${label} 의 유형 이름 종류`).toBe(1);
+        expect(texts[0], `${label} 의 유형 이름 요소와 스냅숏의 화면 유형 이름`).toBe(shownOf.get(`${locale} ${JSON.stringify(input)}`));
       }
     }
   });

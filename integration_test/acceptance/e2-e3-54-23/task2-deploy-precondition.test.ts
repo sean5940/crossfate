@@ -3,7 +3,7 @@
  * TC-033·034: 배포 전제. 합성 표본 604명을 운영 결과 읽기 경로로 여러 번 돌린다.
  * 파일 이름의 `task2` 는 처음 쓴 때 이름 그대로이고 이 TC 를 가진 task 는 TASK-11 이다.
  *
- * 033 은 604명 × 세 기준 시각 × 성별 있음·없음 두 집단을 본다.
+ * 033 은 604명 × 세 기준 시각 × 성별 있음·없음 두 집단을 본다. 1절 「화면 유형 이름」 머리 단언은 033 몸체 첫머리에서만 부른다(034 를 묶지 않는다).
  * 034 는 성별을 넣은 집단과 두 집단을 합친 표본의 유형 키 집합을 본다. 성별을 지운 집단의 크기는 단언하지 않는다(TC-035 가 기록을 본다).
  * 시간 제한은 이 파일 안에서 정한다(job 명령에 인자를 더하지 않는다). 실행기 속도로 흔들려도 기준을 늘리지 않는다.
  * 034 는 기록 줄(`TIMING_TYPE_COVERAGE …`)·기록 파일·유형 키별 인원을 coverage 단언보다 먼저 남긴다. 쏠림은 기준이 아니고 기록이다.
@@ -13,9 +13,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { BirthInput } from "@crossfate/engines";
 
-import { loadNarrate } from "./support/axes-access";
+import { loadAxes, loadNarrate } from "./support/axes-access";
 import { R0, withoutGender as independentWithoutGender } from "./support/fixtures";
-import { assertBoundaryReferenceTimes, once } from "./support/headers";
+import { assertBoundaryReferenceTimes, assertShownTypeNameHead, once } from "./support/headers";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
@@ -28,9 +28,12 @@ beforeEach(() => headers());
 
 describe("TASK-2 배포 전제 604명 표본", () => {
   it("TC-e2-e3-54-23-033 604명 표본을 세 기준 시각으로 돌리면 유형이 바뀐 사람이 0명이다", async () => {
+    await assertShownTypeNameHead();
+
     const { BOUNDARY_REFERENCE_TIMES, countTypeChanges, syntheticSample604, typeSnapshot } = await import("@/test-support/timing-sample");
     const { buildResultReading } = await import("@/server/result-view/result-reading");
-    const { TYPE_KEYS } = await loadNarrate();
+    const { TYPE_KEYS, shownTypeName, typeNamePrefix } = await loadNarrate();
+    const { splitCountOf } = await loadAxes();
 
     const sample = syntheticSample604();
     expect(sample.length, "합성 표본 인원").toBe(604);
@@ -44,9 +47,17 @@ describe("TASK-2 배포 전제 604명 표본", () => {
     }
     expect(yearFortuneVaries.some(Boolean), "기준 시각에 따라 올해 운세 칸이 달라지는 사람").toBe(true);
 
+    // countTypeChanges 가 견주는 「유형 이름」 이 화면에 보이는 이름인지 첫 사람으로 본다(ADR-0026 2.11).
     const first = sample[0];
-    const firstKey = first === undefined ? undefined : (await typeSnapshot(first.input, "ko", BOUNDARY_REFERENCE_TIMES[0])).typeKey;
-    expect(TYPE_KEYS, "첫 사람의 유형 키").toContain(firstKey);
+    const firstSnapshot = first === undefined ? undefined : await typeSnapshot(first.input, "ko", BOUNDARY_REFERENCE_TIMES[0]);
+    expect(TYPE_KEYS, "첫 사람의 유형 키").toContain(firstSnapshot?.typeKey);
+    expect(firstSnapshot?.shownTypeName, "첫 사람의 화면 유형 이름").toBe(
+      first === undefined || firstSnapshot === undefined ? null : shownTypeName(firstSnapshot.typeKey, splitCountOf(first.input), "ko"),
+    );
+
+    // 기록이지 기준이 아니다.
+    const prefixed = sample.filter((person) => typeNamePrefix(splitCountOf(person.input), "ko") !== null).length;
+    console.log(`TC-e2-e3-54-23-033 앞말이 붙는 표본 인원 ${prefixed}/${sample.length}`);
 
     const withGender = await countTypeChanges(sample, BOUNDARY_REFERENCE_TIMES);
     const stripped = await countTypeChanges(
