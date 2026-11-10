@@ -10,7 +10,7 @@
  * apps/web 모듈은 모두 늦게 불러온다. 부르는 시험 파일이 머리에 `server-only` 대체 줄을 둔다.
  */
 
-import { act } from "@testing-library/react";
+import { act, fireEvent, waitFor } from "@testing-library/react";
 import { expect } from "vitest";
 
 import type { SubAxisId } from "@crossfate/axes";
@@ -21,6 +21,7 @@ import type { ReactionStore } from "@/server/reactions/reaction-store";
 
 import { loadAxes } from "../../../../integration_test/acceptance/e2-e3-54-23/support/axes-access";
 import { P1, P3, P5, P6, R0 } from "../../../../integration_test/acceptance/e2-e3-54-23/support/fixtures";
+import { epicKey } from "../../../../integration_test/acceptance/e2-e3-54-23/support/keys";
 import { customParams } from "./ga4-probe";
 
 /**
@@ -37,6 +38,18 @@ export async function flush(): Promise<void> {
   await act(async () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
   });
+}
+
+/** `data-ux-key` 가 `key` 인 요소다. 없으면 null 이다. */
+export const keyed = (key: string): Element | null => document.querySelector(`[data-ux-key="${key}"]`);
+
+/** 요소를 누른 뒤 반응 진행 표시(`02.timing_progress`)가 사라질 때까지 기다린다. 요소가 없으면 assertion 으로 멈춘다. */
+export async function pressAndSettle(element: Element | null, what: string): Promise<void> {
+  expect(element, `${what} 버튼`).not.toBeNull();
+  if (element !== null) fireEvent.click(element);
+  await flush();
+  await waitFor(() => expect(keyed(epicKey("02.timing_progress")), `${what} 뒤 진행 표시`).toBeNull(), { timeout: 3000 });
+  await flush();
 }
 
 type SeenRecords = Readonly<Record<string, TypeSeenRecord>>;
