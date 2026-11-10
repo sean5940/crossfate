@@ -40,8 +40,10 @@ import { GROUP_AREA_MESSAGES_KO, KEPT_PANEL_MESSAGES_KO } from "@/components/for
 import { periodDeepMessagesKo, YEAR_AREA_MESSAGES_KO } from "@/components/fortune-calendar/messages";
 import { getReactionMessages } from "@/components/reactions/messages";
 import { luckDeepCheckoutHref, luckDeepSaleSpotOf } from "@/components/result-layout/luck-deep-checkout-href";
+import { LuckDeepEntry } from "@/components/result-layout/LuckDeepEntry";
 import { ResultBody } from "@/components/result-layout/ResultBody";
 import { getResultLayoutMessages } from "@/components/result-layout/messages";
+import { luckDeepEntryLabel } from "@/components/result-layout/timing-messages";
 import { resultUxKey } from "@/components/result-layout/ux-key";
 import { localePath, type AppLocale } from "@/i18n/config";
 import { pageContext } from "@/i18n/server";
@@ -448,6 +450,14 @@ export default async function ResultPage({ params, searchParams }: Params) {
           paidSlot={paidSlot}
           customSectionBodies={customSectionBodies}
           reactionMessages={getReactionMessages(locale)}
+          luckDeepEntry={
+            model.luckDeepEntryShown && model.luckDeepEntryHref !== null ? (
+              <LuckDeepEntry
+                href={model.luckDeepEntryHref}
+                label={luckDeepEntryLabel(locale, products(locale)["luck-deep"].priceLabel)}
+              />
+            ) : null
+          }
         />
       </div>
 

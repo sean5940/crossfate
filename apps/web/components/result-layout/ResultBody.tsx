@@ -20,6 +20,8 @@ export interface ResultBodyProps {
   paidSlot: JSX.Element | null;
   customSectionBodies: Readonly<Record<string, JSX.Element>>;
   reactionMessages: ReactionMessages;
+  /** 시기 특징 바로 다음에 놓을 luck-deep 진입. `model.luckDeepEntryShown` 이 거짓이면 받아도 그리지 않는다. */
+  luckDeepEntry?: JSX.Element | null;
 }
 
 export function ResultBody({
@@ -28,7 +30,9 @@ export function ResultBody({
   paidSlot,
   customSectionBodies,
   reactionMessages,
+  luckDeepEntry = null,
 }: ResultBodyProps): JSX.Element {
+  const entry = model.luckDeepEntryShown ? luckDeepEntry : null;
   const sections: FoldedSectionProps[] = [];
   for (const section of model.sections) {
     if (section.kind === "sentences") {
@@ -94,7 +98,7 @@ export function ResultBody({
         </span>
       </div>
       {/* 반응 묶음이 없는 브라우저(결과를 만들지 않은 곳)는 유형 바로 다음에 시기 문단을 본다. */}
-      {model.reactions === null && <TimingBlock text={model.timing.text} entry={null} />}
+      {model.reactions === null && <TimingBlock text={model.timing.text} entry={entry} />}
       {model.reactions && (
         <ReactionList
           resultId={resultId}
@@ -106,6 +110,7 @@ export function ResultBody({
           saved={model.reactions.saved}
           messages={reactionMessages}
           timingItem={{ itemKey: model.timing.itemKey, text: model.timing.text, axis: model.timing.axis }}
+          afterTiming={entry}
         />
       )}
       <FoldedSectionList sections={sections} />
