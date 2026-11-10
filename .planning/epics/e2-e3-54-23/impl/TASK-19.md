@@ -102,4 +102,16 @@ superseded-by: null
 - TASK-7 이벤트 컴포넌트 TC-e2-e3-54-23-022, 023, 025, 026
 - TC-epic-20261102-040 ko 처리방침 골든
 
+### 래칫 막힘 재확인 (2026-11-10)
+
+하네스가 이 PR(head `d7e2fdc`)을 「앞선 task 의 TC 가 red」로 막아 다시 열었다. 다시 돌린 결과는 이렇다.
+
+- base(epic root `b4381e62`, 별도 detached worktree)와 PR head 를 같은 명령 `corepack pnpm test test/acceptance integration_test/acceptance --reporter=json` 으로 돌렸다. 두 쪽 모두 918건 중 908 통과·10 실패이고 실패 testcase 이름 열 개가 글자까지 같다. 목록은 위 절과 같다.
+- PR CI(run `42733413854`)의 `CIC-0002 acceptance` 실패 목록도 같은 열 개다.
+- 실패 원인은 이번 변경 파일과 닿지 않는다.
+  - TC-022·023·025·026·018·028·029 는 `result_section_view 이벤트 1건이 대역에 잡혀야 한다` 에서 멈춘다. 진입 관측(`followLuckDeepEntryForTest`)까지 가기 전이다.
+  - TC-017·019 는 `진입 문구가 화면 명세와 다른 칸` 에서 멈춘다. 옛 진입 심볼은 이 PR 이 바꾸지 않았다.
+  - TC-epic-20261102-040 ko 는 처리방침 본문이 골든의 「2026년 11월 6일부터 바뀝니다」 고지 대신 「마지막 개정 2026-11-06」을 낸다. 처리방침 페이지와 골든은 이 task 범위 밖이다.
+- 그래서 이 PR 이 새로 깨뜨린 TC 는 없다. 래칫이 가리킨 red 를 green 으로 돌리려면 task 2절 범위 밖(처리방침 페이지·골든 또는 결과 페이지 이벤트)을 고쳐야 해서 이 task 에서는 고치지 않는다.
+
 ## N. Notes
