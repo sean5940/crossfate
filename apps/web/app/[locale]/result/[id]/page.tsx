@@ -17,7 +17,6 @@ import { shouldOmitPaidOffer } from "@/server/paid-sale/paid-sale-gate";
 import { getOpenStepMessages } from "@/components/open-step/messages";
 import { getUnconfirmedMessages } from "@/components/global-launch/unconfirmed-messages";
 import { OfferArea } from "@/components/global-launch/OfferArea";
-import { offerCheckoutHref } from "@/components/global-launch/offer-href";
 import { getSaleMessages } from "@/components/global-launch/sale-messages";
 import { uxKeyGL } from "@/components/global-launch/ux-key";
 import { getSaleContext } from "@/server/global-launch/access-country-source";
@@ -40,6 +39,7 @@ import { YearArea } from "@/components/fortune-calendar/YearArea";
 import { GROUP_AREA_MESSAGES_KO, KEPT_PANEL_MESSAGES_KO } from "@/components/fortune-calendar/group-messages";
 import { periodDeepMessagesKo, YEAR_AREA_MESSAGES_KO } from "@/components/fortune-calendar/messages";
 import { getReactionMessages } from "@/components/reactions/messages";
+import { luckDeepCheckoutHref, luckDeepSaleSpotOf } from "@/components/result-layout/luck-deep-checkout-href";
 import { ResultBody } from "@/components/result-layout/ResultBody";
 import { getResultLayoutMessages } from "@/components/result-layout/messages";
 import { resultUxKey } from "@/components/result-layout/ux-key";
@@ -64,7 +64,7 @@ import { getKeptDeepPanels } from "@/server/groups/kept-view";
 import { getResultGroupArea } from "@/server/groups/result-group-area";
 import { getReportView } from "@/server/open-step/report-view";
 import { getReactionStore, type ReactionValue } from "@/server/reactions/reaction-store";
-import { assembleResultBody, insertSectionAfter } from "@/server/result-view/assemble";
+import { assembleResultBody, insertSectionAfter, luckDeepEntryShownFor } from "@/server/result-view/assemble";
 import { getCreatorCheck } from "@/server/result-view/creator-check";
 import { REACTION_ITEMS_MIN } from "@/server/result-view/reaction-items";
 import { readRequestCookieHeader } from "@/server/result-view/request-cookie";
@@ -243,6 +243,22 @@ export default async function ResultPage({ params, searchParams }: Params) {
   const showOffer =
     reportUnopened && !(domesticOffer && (omitPaidOffer || legacyOfferShown || !unknownAccessOffer));
 
+  // 구매 버튼과 luck-deep 진입은 같은 앵커 주소로 간다. 판매 자리는 이 페이지가 실제로 그린 자리로 정한다.
+  // 판매가 닫힌 로캘은 showOffer 만 참이어도 유료 안내 자리가 빠지므로 그 자리(paidSlotShown)까지 같이 본다.
+  const checkoutHref = luckDeepCheckoutHref({
+    locale,
+    resultId: id,
+    input: stored.input,
+    paywallRendered: paywallShown,
+    genderPickRendered: genderPickShown,
+  });
+  const saleSpot = luckDeepSaleSpotOf({
+    showOffer: paidSlotShown && showOffer && offer.kind === "sell",
+    paywallRendered: paywallShown,
+    genderSelectRendered: genderPickShown,
+  });
+  const luckDeepEntryShown = luckDeepEntryShownFor(reportView, saleContext, saleSpot);
+
   let yearBlock: ReactNode = null;
   if (yearView !== null) {
     const paidYear = yearView.paid?.kind === "year" ? String(yearView.paid.year) : null;
@@ -297,6 +313,8 @@ export default async function ResultPage({ params, searchParams }: Params) {
     saved: savedReactions,
     messages: getResultLayoutMessages(locale),
     paidSlotShown,
+    luckDeepEntryShown,
+    luckDeepEntryHref: luckDeepEntryShown ? checkoutHref : null,
   });
   if (yearBlock !== null) model = insertSectionAfter(model, "luck_flow", { id: "year_fortune", title: t.thisYear, kind: "custom" });
   if (groupBlock !== null) {
@@ -364,13 +382,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
           offer={offer}
           locale={reportLocale}
           messages={getSaleMessages(reportLocale)}
-          checkoutHref={offerCheckoutHref({
-            locale,
-            product: "luck-deep",
-            subjectId: id,
-            paywallRendered: paywallShown,
-            genderPickRendered: genderPickShown,
-          })}
+          checkoutHref={checkoutHref}
         />
       )}
 

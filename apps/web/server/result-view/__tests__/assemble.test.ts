@@ -1,7 +1,9 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { RESULT_LAYOUT_MESSAGES_KO } from "@/components/result-layout/messages";
-import { PERSONALITY_SECTION_ID, assembleResultBody, insertSectionAfter } from "../assemble";
+import type { SaleContext } from "../../global-launch/sale-offer";
+import type { ReportView } from "../../open-step/report-view";
+import { PERSONALITY_SECTION_ID, assembleResultBody, insertSectionAfter, luckDeepEntryShownFor } from "../assemble";
 import type { ResultBodyModel } from "../assemble";
 import type { ReadingSentence, ResultReading } from "../result-reading-source";
 
@@ -29,13 +31,18 @@ function readingWith(featureCount: number, extra: Partial<ResultReading> = {}): 
 
 const messages = RESULT_LAYOUT_MESSAGES_KO;
 
-function assemble(reading: ResultReading, options: { isCreator?: boolean; paidSlotShown?: boolean } = {}) {
+function assemble(
+  reading: ResultReading,
+  options: { isCreator?: boolean; paidSlotShown?: boolean; luckDeepEntryShown?: boolean; luckDeepEntryHref?: string | null } = {},
+) {
   return assembleResultBody({
     reading,
     isCreator: options.isCreator ?? false,
     saved: {},
     messages,
     paidSlotShown: options.paidSlotShown ?? true,
+    luckDeepEntryShown: options.luckDeepEntryShown ?? false,
+    luckDeepEntryHref: options.luckDeepEntryHref ?? null,
   });
 }
 
@@ -58,6 +65,8 @@ describe("결과 본문 모델 조립", () => {
       saved: { "axis:A1_positive:0": "yes" },
       messages,
       paidSlotShown: true,
+      luckDeepEntryShown: false,
+      luckDeepEntryHref: null,
     });
     expect(model.reactions).toBeNull();
     expect(model.sections[0]).toMatchObject({
@@ -88,6 +97,8 @@ describe("결과 본문 모델 조립", () => {
       saved: { "axis_e2:mid:0": "no", "axis_e2:early:0": "yes" },
       messages,
       paidSlotShown: true,
+      luckDeepEntryShown: false,
+      luckDeepEntryHref: null,
     });
     expect(model.reactions?.saved).toEqual({ "axis_e2:mid:0": "no" });
   });
@@ -116,6 +127,8 @@ describe("결과 본문 모델 조립", () => {
       saved: { "axis:A1_positive:1": "no", "axis:old:9": "yes" },
       messages,
       paidSlotShown: true,
+      luckDeepEntryShown: false,
+      luckDeepEntryHref: null,
     });
     expect(model.reactions?.saved).toEqual({ "axis:A1_positive:1": "no" });
   });
@@ -157,6 +170,40 @@ describe("유료 안내 자리를 둘지", () => {
   });
 });
 
+describe("luck-deep 진입을 보일지", () => {
+  const unchanged: ReportView = { kind: "unchanged" };
+  const koSale: SaleContext = { access: "kr", country: "KR", locale: "ko", globalLaunch: false };
+  const enSale = (globalLaunch: boolean): SaleContext => ({ access: "overseas", country: "US", locale: "en", globalLaunch });
+
+  it("사지 않은 결과에서 판매가 열려 있고 판매 자리가 있으면 진입을 보인다", () => {
+    expect(luckDeepEntryShownFor(unchanged, koSale, "checkout_section")).toBe(true);
+  });
+
+  it("판매 자리가 하나도 그려지지 않았으면 판매가 열려 있어도 진입을 보이지 않는다", () => {
+    expect(luckDeepEntryShownFor(unchanged, koSale, null)).toBe(false);
+  });
+
+  it("확인 대기·열기 전·연 뒤 구매 결과에서는 판매 자리가 있어도 진입을 보이지 않는다", () => {
+    const views: ReportView[] = [
+      { kind: "unconfirmed", product: "luck-deep", subjectId: "r1", title: "제목" },
+      { kind: "pre_open", product: "luck-deep", subjectId: "r1", title: "제목", toc: [] },
+      { kind: "opened", product: "luck-deep", subjectId: "r1", title: "제목", sections: [], paidItems: null },
+    ];
+    expect(views.map((view) => luckDeepEntryShownFor(view, koSale, "checkout_section"))).toEqual([false, false, false]);
+  });
+
+  it("영어 판은 해외 판매 스위치가 꺼져 있으면 진입을 보이지 않고 켜지면 보인다", () => {
+    expect(luckDeepEntryShownFor(unchanged, enSale(false), "offer_buy_button")).toBe(false);
+    expect(luckDeepEntryShownFor(unchanged, enSale(true), "offer_buy_button")).toBe(true);
+  });
+
+  it("조립한 모델은 넘겨받은 진입 노출 여부와 주소를 그대로 싣는다", () => {
+    const model = assemble(readingWith(3), { luckDeepEntryShown: true, luckDeepEntryHref: "#paywall" });
+    expect(model.luckDeepEntryShown).toBe(true);
+    expect(model.luckDeepEntryHref).toBe("#paywall");
+  });
+});
+
 describe("구획 끼우기", () => {
   const base: ResultBodyModel = {
     fortuneSummary: { title: "", lines: [], birthTimeNotice: null },
@@ -168,6 +215,8 @@ describe("구획 끼우기", () => {
       { id: "a", title: "a", kind: "custom" },
       { id: "b", title: "b", kind: "custom" },
     ],
+    luckDeepEntryShown: false,
+    luckDeepEntryHref: null,
   };
   const added = { id: "x", title: "x", kind: "custom" } as const;
 
