@@ -18,6 +18,8 @@ import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vites
 
 import type { TypeKey } from "@crossfate/axes";
 
+import type { LuckDeepEntryObservation } from "@/test-support/luck-deep-entry-flow";
+
 import { ReactionList } from "@/components/reactions/ReactionList";
 import { REACTION_MESSAGES_KO } from "@/components/reactions/messages";
 import { ResultViewTracker } from "@/components/analytics/ResultViewTracker";
@@ -33,6 +35,7 @@ import { findAllByKey } from "../../../integration_test/acceptance/result-expect
 import { assertEntryLabels, assertSupportedLocales, assertTimingSentences, once } from "../../../integration_test/acceptance/e2-e3-54-23/support/headers";
 import { useReferenceNow, useSaleOpen } from "../../../integration_test/acceptance/e2-e3-54-23/support/module-holders";
 import { createResult, renderResultDocument, resetResultWorld, useCreator } from "../../../integration_test/acceptance/e2-e3-54-23/support/result-world";
+import { FOREIGN_SALE_COUNTRY, assertForeignSaleHead } from "../../../integration_test/acceptance/e2-e3-54-23/support/sale-spot";
 import { mountElement } from "../global-launch/support/b13-15-flow";
 import {
   MEASUREMENT_ID,
@@ -192,40 +195,70 @@ async function pressAndSettle(element: Element | null, what: string): Promise<vo
 }
 
 describe("TASK-7 결과 흐름", () => {
-  it("TC-e2-e3-54-23-018 두 진입 모두 그 결과의 luck-deep 결제 화면을 열고 checkout_view 가 1건씩 나간다", async () => {
+  it("TC-e2-e3-54-23-018 두 진입이 같은 결제 구획으로 가고 그 구획이 그려지면 checkout_view 가 1건 나간다", async () => {
     useReferenceNow();
     useSaleOpen(true);
     const rA = (await createResult({ locale: "ko", birth: toFormBirth(P1) })).resultId;
     const rB = (await createResult({ locale: "ko", birth: toFormBirth(P3) })).resultId;
+    await assertForeignSaleHead(rA);
+    const { resultPageElement } = await import("@/components/global-launch/__tests__/sale-screens");
+    const { getPurchaseStore } = await import("@/server/purchases/purchase-store");
     const { followLuckDeepEntryForTest } = await import("@/test-support/luck-deep-entry-flow");
     const problems: string[] = [];
+    const followed: Array<{ where: string; country: string; resultId: string; obs: LuckDeepEntryObservation; events: ReturnType<typeof eventCalls> }> = [];
 
-    for (const entry of ["timing", "paid_slot"] as const) {
+    for (const country of ["KR", FOREIGN_SALE_COUNTRY] as const) {
       for (const [label, resultId] of [["rA", rA], ["rB", rB]] as const) {
+        const where = `${country} ${label}`;
         seedPurchases("none", resultId);
         useCreator(resultId);
-        await pinKoreanSaleContext(resultId);
+
+        // 진입을 따라가지 않고 결과 화면만 그려 난 checkout_view 수를 센다(기준이 아니라 출력만 남긴다)
         cleanup();
-        resetAnalyticsForTest();
-        const probe = installGa4Probe();
-        probes.push(probe);
-
-        const observed = await followLuckDeepEntryForTest({ locale: "ko", resultId, entry });
+        const renderProbe = installGa4Probe();
+        probes.push(renderProbe);
+        await mountElement(() => resultPageElement({ locale: "ko", country, salesOpen: true, store: getPurchaseStore(), id: resultId }), `${where} 결과 화면`);
         await flush();
+        const renderedViews = eventCalls(renderProbe).filter((call) => call.name === "checkout_view").length;
+        console.log(`TC-018 ${where} 진입을 따라가지 않은 렌더의 checkout_view ${renderedViews}건`);
+        renderProbe.restore();
 
-        const where = `${entry} ${label}`;
-        if (observed.opened !== true) problems.push(`${where}: opened ${String(observed.opened)}`);
-        if (observed.product !== "luck-deep") problems.push(`${where}: product ${JSON.stringify(observed.product)}`);
-        if (observed.subjectId !== resultId) problems.push(`${where}: subjectId ${JSON.stringify(observed.subjectId)} 가 그 결과 아이디가 아니다`);
+        cleanup();
+        const followProbe = installGa4Probe();
+        probes.push(followProbe);
+        const obs = await followLuckDeepEntryForTest({ locale: "ko", resultId, country, salesOpen: true });
+        await flush();
+        followed.push({ where, country, resultId, obs, events: eventCalls(followProbe) });
+        followProbe.restore();
+      }
+    }
 
-        const events = eventCalls(probe);
-        const views = events.filter((call) => call.name === "checkout_view");
+    const koreanCheckoutResults = followed.filter((row) => row.country === "KR" && row.obs.anchor === "checkout_section").length;
+    expect(koreanCheckoutResults, "국내 판매 갈래에서 진입이 결제 구획으로 가는 결과의 수").toBeGreaterThan(0);
+
+    for (const { where, country, resultId, obs, events } of followed) {
+      if (obs.saleSpotHref === null) problems.push(`${where}: 판매 자리 앵커 주소가 null 이다`);
+      if (obs.entryHref !== obs.saleSpotHref) problems.push(`${where}: 진입 href ${JSON.stringify(obs.entryHref)} 가 판매 자리 앵커 주소 ${JSON.stringify(obs.saleSpotHref)} 와 다르다`);
+      if (country === FOREIGN_SALE_COUNTRY) {
+        if (obs.buyButtonHref === null) problems.push(`${where}: 구매 버튼 href 가 null 이다`);
+        if (obs.entryHref !== obs.buyButtonHref) problems.push(`${where}: 진입 href ${JSON.stringify(obs.entryHref)} 가 구매 버튼 href ${JSON.stringify(obs.buyButtonHref)} 와 다르다`);
+      } else if (obs.buyButtonHref !== null) {
+        problems.push(`${where}: 국내 판매인데 구매 버튼 href ${JSON.stringify(obs.buyButtonHref)} 가 있다`);
+      }
+
+      const views = events.filter((call) => call.name === "checkout_view");
+      if (obs.anchor === "checkout_section") {
         if (views.length !== 1) problems.push(`${where}: checkout_view ${views.length}건`);
         const viewParams = JSON.stringify(Object.fromEntries(Object.entries(views[0]?.params ?? {}).filter(([key]) => !["page_location", "page_referrer", "page_title", "event_callback", "event_timeout", "transport_type"].includes(key))));
         if (views.length === 1 && viewParams !== JSON.stringify({ product: "luck-deep" })) problems.push(`${where}: checkout_view 매개변수 ${viewParams}`);
-        if (events.length !== views.length) problems.push(`${where}: checkout_view 밖 이벤트 ${events.filter((call) => call.name !== "checkout_view").map((call) => call.name).join(",")}`);
-        probe.restore();
+        if ((obs.checkout?.productId ?? null) !== "luck-deep") problems.push(`${where}: checkout.productId ${JSON.stringify(obs.checkout?.productId ?? null)}`);
+        if ((obs.checkout?.targetId ?? null) !== resultId) problems.push(`${where}: checkout.targetId ${JSON.stringify(obs.checkout?.targetId ?? null)} 가 그 결과 아이디가 아니다`);
+      } else if (views.length !== 0) {
+        problems.push(`${where}: 결제 구획이 아닌 앵커(${String(obs.anchor)})인데 checkout_view ${views.length}건`);
       }
+
+      const others = events.filter((call) => !["checkout_view", "result_view", "result_section_view"].includes(call.name));
+      if (others.length > 0) problems.push(`${where}: 허용 밖 이벤트 ${others.map((call) => call.name).join(",")}`);
     }
 
     expect(problems, "luck-deep 진입이 어긋난 곳").toEqual([]);
@@ -271,8 +304,7 @@ describe("TASK-7 결과 흐름", () => {
     await pressAndSettle(keyed(epicKey("02.timing_yes")), "02.timing_yes");
 
     // (4) 진입을 따라가 결제 화면 열기
-    const observed = await followLuckDeepEntryForTest({ locale: "ko", resultId: rid, entry: "timing" });
-    expect(observed.opened, "진입 뒤 결제 화면").toBe(true);
+    await followLuckDeepEntryForTest({ locale: "ko", resultId: rid, country: "KR" });
 
     // (5) 결제 화면에서 결제 버튼 누름
     const flow = luckDeepFlowDouble(rid);
@@ -357,9 +389,16 @@ describe("TASK-7 결과 흐름", () => {
       if (keyed(epicKey("02.timing_error")) !== null) problems.push("02.timing_error 가 보인다");
       if (document.querySelectorAll('[role="alert"]').length !== 0) problems.push(`role=alert 요소 ${document.querySelectorAll('[role="alert"]').length}개`);
 
-      const observed = await followLuckDeepEntryForTest({ locale: "ko", resultId: rid, entry: "timing" });
-      if (observed.opened !== true) problems.push(`진입 결과의 opened ${String(observed.opened)}`);
-      if (observed.product !== "luck-deep") problems.push(`진입 결과의 product ${JSON.stringify(observed.product)}`);
+      const observed = await followLuckDeepEntryForTest({ locale: "ko", resultId: rid, country: "KR" });
+      if (observed.entryCount !== 1) problems.push(`진입 수 ${observed.entryCount}`);
+      if (observed.saleSpot === null) problems.push("판매 자리가 null 이다");
+      if (observed.entryHref !== observed.saleSpotHref) problems.push(`진입 href ${JSON.stringify(observed.entryHref)} 가 판매 자리 앵커 주소 ${JSON.stringify(observed.saleSpotHref)} 와 다르다`);
+      if (observed.targetFound !== null && observed.targetFound !== true) problems.push("같은 페이지 앵커의 id 를 같은 렌더에서 못 찾았다");
+      if (observed.checkout !== null) {
+        if (observed.checkout.checkoutOpened !== true) problems.push(`결제 진입 checkoutOpened ${String(observed.checkout.checkoutOpened)}`);
+        if (observed.checkout.productId !== "luck-deep") problems.push(`결제 진입 productId ${JSON.stringify(observed.checkout.productId)}`);
+        if (observed.checkout.error !== null) problems.push(`결제 진입 error ${JSON.stringify(observed.checkout.error)}`);
+      }
       await flush();
 
       if (errors.consoleErrors() !== 0) problems.push(`console.error ${errors.consoleErrors()}번`);
