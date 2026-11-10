@@ -20,7 +20,7 @@ import ResultPage from "@/app/[locale]/result/[id]/page";
 import { checkoutStartOutcomeOfResult } from "@/components/global-launch/checkout-start-outcome";
 import type { PaymentWindowOpener } from "@/components/global-launch/payment-window";
 import { checkoutScreenElement } from "@/components/open-step/__tests__/premium-screens";
-import type { AppLocale } from "@/i18n/config";
+import { DEFAULT_LOCALE, type AppLocale } from "@/i18n/config";
 import { saleContextFor, type SaleContext } from "@/server/global-launch/sale-offer";
 import { startCheckout } from "@/server/global-launch/start-checkout";
 import type { StartCheckoutResult } from "@/server/global-launch/start-checkout";
@@ -33,6 +33,13 @@ export interface SaleScreenInput {
   globalLaunch?: boolean;
   /** 해외 결제 스위치(OVERSEAS_SALES)다. 비우면 켠 것으로 본다. */
   overseasSales?: boolean;
+  /**
+   * 그 언어 판의 유료 판매가 열렸는가(ADR-0012 `locale_closed`). 비우면 지금 동작 그대로다.
+   * 거짓이면 페이지는 켜진 언어로 그리되(404 를 던지지 않는다) 판매 문맥의 `globalLaunch` 를 꺼
+   * `isPaidSaleOpen(ctx.locale, ctx.globalLaunch)` 가 거짓인 문맥을 끼운다. 유료 안내 자리가 없다.
+   * 한국어 판은 늘 판매가 열려 있어 거짓을 넘기면 던진다.
+   */
+  salesOpen?: boolean;
   store?: PurchaseStore;
 }
 
@@ -58,10 +65,21 @@ vi.mock("@/server/global-launch/access-country-source", () => ({
 function applySaleInput(input: SaleScreenInput): void {
   void input.store;
   if (input.globalLaunch !== false) vi.stubEnv("GLOBAL_LAUNCH", "on");
-  currentSale.ctx = saleContextFor({
+  currentSale.ctx = saleContextOfInput(input);
+}
+
+/**
+ * 시험 입력으로 페이지가 읽을 판매 문맥을 만든다. 페이지 진입점이 끼우는 문맥과 같다.
+ * `salesOpen: false` 는 언어 스위치(환경값)는 그대로 두고 문맥의 `globalLaunch` 만 꺼서 판매가 닫힌 언어 판을 만든다.
+ */
+export function saleContextOfInput(input: SaleScreenInput): SaleContext {
+  if (input.salesOpen === false && input.locale === DEFAULT_LOCALE) {
+    throw new Error("sale-screens: 한국어 판은 늘 판매가 열려 있어 salesOpen: false 로 그릴 수 없다");
+  }
+  return saleContextFor({
     country: input.country,
     locale: input.locale,
-    globalLaunch: input.globalLaunch ?? true,
+    globalLaunch: input.salesOpen === false ? false : (input.globalLaunch ?? true),
     overseasSales: input.overseasSales ?? true,
   });
 }
