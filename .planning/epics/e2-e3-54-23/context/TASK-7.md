@@ -6,9 +6,11 @@ S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 TASK-7 이 �
 
 | 원본 경로(Product) | git_blob | 이 파일의 절 |
 |---|---|---|
-| decisions/adr/0027-timing-item-entry-and-events.md | a69f15ac0c5122db5b1fde9efe9fd3178a88b5e4 | 2절(2.5·2.6) |
-| decisions/adr/0028-deployment.md | 2e1c160a523b406bdd0944198039eecc98a60f1e | 2절 끝(7절 전제 일부) |
-| epics/e2-e3-54-23/test-plan.md | d6d46f6aa020ca1752ec3d3b5d10866fe6b0700b | 3절(TC 원문) |
+| decisions/adr/0027-timing-item-entry-and-events.md | 8c9a86e02f236571d0d9486fa04e54364810c118 | 2절(2.5·2.6) |
+| decisions/adr/0028-deployment.md | c055008a5bfd799f957a75ca85f2c4ef3fb88594 | 2절 끝(7절 전제 일부) |
+| epics/e2-e3-54-23/test-plan.md | bbb47d0e45bc7446051ce56c30ad11b9bd556756 | 3절(TC 원문) |
+
+2026-11-10 S4a 다섯 번째 재계획(Q-e2-e3-54-23-08·09 답)에서 세 해시를 새 판으로 고쳤다. 2절 발췌는 새 판과 글자가 같다. 3절은 TC-028 동작 (4) 와 TC-029 동작 끝 줄에 「결과를 만든 브라우저 문맥. 성별 있는 P1 이라 판매 자리가 있다」 가 더해진 것만 다르고 그 두 줄을 새 원문으로 바꿨다. TC-018 과 나머지 TC 발췌는 글자가 같다. 새 판의 진입 쪽 공통 규칙(「판매 자리가 없는 렌더」, 「진입 글의 금액」)은 `context/TASK-23.md` 2절이다.
 
 2026-11-10 S4a 재계획(Q-e2-e3-54-23-04·05·06·07 답)에서 세 해시를 새 판으로 고쳤다. 2절 발췌(ADR-0027 2.5·2.6, ADR-0028 7절 두 줄)는 새 판과 글자가 같다. 3절의 TC-018·028·029·030 을 새 원문으로 바꿨다(018·028·029 는 판매 자리 기준 관측, 030 은 device_manual 에서 `baseline: green` widget). 진입 쪽 공통 규칙(`BUY_BUTTON`, 「판매 자리와 판매 갈래」, 구매 상태)은 `context/TASK-20.md` 2절이다. 나머지 TC 발췌는 글자가 같다.
 
@@ -90,14 +92,14 @@ verifies: AC-e2-e3-54-23-023; oracle: widget; observes: EVT-e2-e3-54-23-04; base
 verifies: AC-e2-e3-54-23-024; oracle: widget
 
 - 전제: 픽스처 P1(생년월일 `1990-05-17`, 성별 남, 출생 시각 `08:30`, 출생지 서울). 그 결과 아이디 rid. GA4 대역. 관찰자 대역. 반응 요청 대역.
-- 동작: 차례로 (1) `ResultViewTracker`(`reading.typeKey`) 렌더 (2) 시기 특징 문장을 감싼 `TrackOnFirstView` 에 `fire(true, 1)` (3) `ReactionList` 에서 `02.timing_yes` 저장 (4) `followLuckDeepEntryForTest({ locale: 'ko', resultId: rid, country: 'KR' })` (5) 결제 흐름 진입점을 렌더하고 결제 버튼을 누른다. 가로챈 이벤트 모두의 매개변수(기본 칸 포함)와 `window.dataLayer` 항목을 모은다.
+- 동작: 차례로 (1) `ResultViewTracker`(`reading.typeKey`) 렌더 (2) 시기 특징 문장을 감싼 `TrackOnFirstView` 에 `fire(true, 1)` (3) `ReactionList` 에서 `02.timing_yes` 저장 (4) `followLuckDeepEntryForTest({ locale: 'ko', resultId: rid, country: 'KR' })`(결과를 만든 브라우저 문맥. 성별 있는 P1 이라 판매 자리가 있다) (5) 결제 흐름 진입점을 렌더하고 결제 버튼을 누른다. 가로챈 이벤트 모두의 매개변수(기본 칸 포함)와 `window.dataLayer` 항목을 모은다.
 - 관측 결과: `result_view`·`result_section_view`·`trait_feedback`·`checkout_view`·`purchase_button_click` 이 모두 1건 이상 있다(먼저 단언). 이벤트마다 사용자 정의 매개변수 키가 `ANALYTICS_EVENT_PARAMS[이름]` 안에 있고 값이 `ANALYTICS_PARAM_VALUES` 의 그 키 허용 값 안에 있다. 모은 값 가운데 다음과 같은 값이 0개다: `1990-05-17`·`19900517`·`1990.05.17`·`1990/05/17`·`08:30`·`0830`·`male`·`남`·`남성`·`M`·`Seoul`·`서울`·rid. 길이 4 이상인 그 값(`1990-05-17`·`19900517`·`1990.05.17`·`1990/05/17`·`08:30`·`0830`·`male`·`Seoul`·rid)을 담은 값도 0개다(`page_location`·`page_referrer` 포함).
 
 ### TC-e2-e3-54-23-029 GA4 를 막아도 결과·반응 저장·진입이 동작하고 오류가 없다
 verifies: AC-e2-e3-54-23-025; oracle: widget
 
 - 전제: 픽스처 P1 결과. 분석 동의 허용 쿠키, 측정 ID `G-TEST1234`. GA4 를 막는다: `window.gtag` 가 throw 하는 함수, `window.dataLayer.push` 가 throw, 주소에 `googletagmanager.com`·`google-analytics.com` 이 든 `fetch`·`navigator.sendBeacon`·`Image.src`·`script` 삽입이 실패하게 대역을 둔다. `console.error` 와 `window` 의 `error`·`unhandledrejection` 이벤트, 프로세스의 `unhandledRejection` 을 센다. 반응 요청 대역(1절).
-- 동작: 같은 jsdom 에서 `resultPageElement('ko', rid)` 를 `react-dom/server` 로 렌더해 텍스트를 읽는다. `ResultViewTracker`, 시기 특징을 감싼 `TrackOnFirstView`(`fire(true, 1)`), `ReactionList` 를 렌더하고 `02.timing_yes` 를 누른다. `obs = followLuckDeepEntryForTest({ locale: 'ko', resultId: rid, country: 'KR' })` 를 부른다.
+- 동작: 같은 jsdom 에서 `resultPageElement('ko', rid)` 를 `react-dom/server` 로 렌더해 텍스트를 읽는다. `ResultViewTracker`, 시기 특징을 감싼 `TrackOnFirstView`(`fire(true, 1)`), `ReactionList` 를 렌더하고 `02.timing_yes` 를 누른다. 결과를 만든 브라우저 문맥에서 `obs = followLuckDeepEntryForTest({ locale: 'ko', resultId: rid, country: 'KR' })` 를 부른다(성별 있는 P1 이라 판매 자리가 있다).
 - 관측 결과: 서버 렌더 텍스트에 시기 특징 문장과 `TYPE_NAME_KEY` 요소가 있다. 누른 뒤 `02.timing_saved` 가 보이고 `02.timing_yes` 가 `aria-pressed="true"` 다. `02.timing_error` 와 `role="alert"` 요소가 0개다. 진입은 `obs.entryCount` 1, `obs.entryHref === obs.saleSpotHref`, `obs.saleSpot` 이 null 이 아니며 `obs.targetFound` 가 null 이 아니면 true 이고, `obs.checkout` 이 null 이 아니면 `checkoutOpened` true·`productId` `'luck-deep'`·`error` null 이다. `console.error` 호출·`error`·`unhandledrejection`·`unhandledRejection` 이 모두 0이다.
 
 ### TC-e2-e3-54-23-030 GA4 스크립트를 불러오지 못해도 동의 문맥 안 결과 화면 요소가 동작하고 오류가 없다

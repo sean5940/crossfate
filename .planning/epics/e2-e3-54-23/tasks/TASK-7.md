@@ -7,7 +7,7 @@ last-reviewed: 2026-11-10
 status: todo
 epic-key: e2-e3-54-23
 task-id: TASK-7
-deps: [TASK-0m, TASK-21]
+deps: [TASK-0m, TASK-24]
 kind: impl
 owner_function: engineer
 risk: high
@@ -44,7 +44,7 @@ superseded-by: null
 
 ## 3. 의존성
 
-- 선행 task: TASK-0m, TASK-21(dropped 된 TASK-6 을 대신한다. TC-018·028·029 가 `followLuckDeepEntryForTest` 와 진입을, TC-026·028·029·030 이 TASK-17(dropped 된 TASK-5 를 대신한다)의 시기 항목과 `traitAxisOfSource` 를 쓴다. `ReactionList.tsx` 를 TASK-17·21 이 먼저 고친다). TC-018·028·029·030 을 새 판으로 쓰는 TASK-20 은 TASK-21 의 선행이다.
+- 선행 task: TASK-0m, TASK-24(dropped 된 TASK-6·21 을 대신한다. TC-018·028·029 가 `followLuckDeepEntryForTest` 와 진입을, TC-026·028·029·030 이 TASK-17(dropped 된 TASK-5 를 대신한다)의 시기 항목과 `traitAxisOfSource` 를 쓴다. `ReactionList.tsx` 를 TASK-17·24 가 먼저 고친다). TC-018·030 을 새 판으로 쓴 TASK-20 은 done 이고, TC-028·029 의 진입 따라가기 문맥을 새 판으로 맞추는 TASK-23 은 TASK-24 의 선행이다.
 - 외부 자원·결정: 처리방침 GA4 처리 항목 글이 새 이벤트를 담지 않는 문제는 ADR-0027 N절 상류 확인 요청 첫째의 답을 기다린다. 이 task 는 코드만 바꾸고 처리방침을 고치지 않는다.
 
 ## 4. 검증 기준
@@ -60,4 +60,5 @@ superseded-by: null
 - `type_changed` 는 같은 브라우저가 해 경계 앞뒤에 연 링크만 잡는다. 다른 브라우저의 같은 링크는 배포 전제 시험(TC-033)과 TASK-8 체크리스트의 해 경계 확인이 덮는다(ADR-0027 3절 Negative).
 - 2026-11-07 S4a 재계획에서 2·3절의 TASK-5 언급을 그것을 대신하는 TASK-17 로 바꿨다. deps·V 는 바꾸지 않았다.
 - 2026-11-10 S4a 재계획에서 고쳤다. 선행 TASK-6 을 그것을 대신하는 TASK-21 로 바꿨다(dropped task 는 선행 완료로 세지 않는다). 테스트 계획 새 판(Q-e2-e3-54-23-04·05·06·07 답)에서 TC-018·028·029 가 판매 자리 기준 관측으로 바뀌고 TC-030 이 device_manual 에서 `baseline: green` widget TC 로 바뀌어 V2 의 TC-018 설명, V3 의 TC-030, V5(서명 준비를 지우고 회귀 확인만 남김)를 고쳤다. 원문은 `context/TASK-7.md` 3절 새 판과 `context/TASK-20.md` 이다. `tested-by` 와 2절 범위는 그대로다.
+- 2026-11-10 S4a 다섯 번째 재계획에서 고쳤다. 선행 TASK-21 을 그것을 대신하는 TASK-24 로 바꿨다(TASK-21 은 Q-e2-e3-54-23-08·09 로 막혀 dropped 다). 테스트 계획 새 판에서 TC-028·029 는 `followLuckDeepEntryForTest` 를 결과를 만든 브라우저 문맥에서 부른다는 줄만 더해졌고 관측 결과는 그대로다(원문은 `context/TASK-7.md` 3절 새 판, 시험은 TASK-23 이 맞춘다). TC-018 은 글자가 그대로다. `tested-by`·2절 범위·V 는 바꾸지 않았다.
 - `ANALYTICS_EVENT_PARAMS` 의 값 타입을 넓힌 뒤에도 기존 넷의 허용 키 단언(epic-20261102 인수 시험)이 그대로 서야 한다(테스트 계획 5절).

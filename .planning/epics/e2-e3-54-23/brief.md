@@ -10,7 +10,7 @@ stack: null
 epic-key: e2-e3-54-23
 input-docs:
   - epics/e2-e3-54-23/approvals/2P-e2-e3-54-23-01@b0331b4685a27cff17817cb9d1ac68542b44208f.md
-  - epics/e2-e3-54-23/approvals/DESIGN-e2-e3-54-23@6700359713f06438c00d277896bad3fa86e4dcb9.md
+  - epics/e2-e3-54-23/approvals/DESIGN-e2-e3-54-23@ade9836ab7a5d8181cadb9b50514d49a5113b568.md
   - epics/e2-e3-54-23/approvals/PRD-e2-e3-54-23@b214bb2c66905dbc7798d131e8379f8427d662af.md
 related: []
 supersedes: null
@@ -27,7 +27,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 |---|---|---|---|
 | S1 | 2P-e2-e3-54-23-01 | b0331b4685a27cff17817cb9d1ac68542b44208f | epics/e2-e3-54-23/approvals/2P-e2-e3-54-23-01@b0331b4685a27cff17817cb9d1ac68542b44208f.md |
 | S2 | PRD-e2-e3-54-23 | b214bb2c66905dbc7798d131e8379f8427d662af | epics/e2-e3-54-23/approvals/PRD-e2-e3-54-23@b214bb2c66905dbc7798d131e8379f8427d662af.md |
-| S3 | DESIGN-e2-e3-54-23 | 6700359713f06438c00d277896bad3fa86e4dcb9 | epics/e2-e3-54-23/approvals/DESIGN-e2-e3-54-23@6700359713f06438c00d277896bad3fa86e4dcb9.md |
+| S3 | DESIGN-e2-e3-54-23 | ade9836ab7a5d8181cadb9b50514d49a5113b568 | epics/e2-e3-54-23/approvals/DESIGN-e2-e3-54-23@ade9836ab7a5d8181cadb9b50514d49a5113b568.md |
 
 ## 2. S1 대상 파일
 
@@ -48,13 +48,13 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 |---|---|
 | DESIGN.md | 86545787001a4d290d1da5e8179f24fd65d1a5dd |
 | decisions/adr/0026-birth-only-timing-axes.md | f2c326d518d77e9ed613e6e786a653363521d5d1 |
-| decisions/adr/0027-timing-item-entry-and-events.md | a69f15ac0c5122db5b1fde9efe9fd3178a88b5e4 |
-| decisions/adr/0028-deployment.md | 2e1c160a523b406bdd0944198039eecc98a60f1e |
+| decisions/adr/0027-timing-item-entry-and-events.md | 8c9a86e02f236571d0d9486fa04e54364810c118 |
+| decisions/adr/0028-deployment.md | c055008a5bfd799f957a75ca85f2c4ef3fb88594 |
 | decisions/uxdr/0021-timing-item-and-luck-deep-entry.md | 00fa5da327fcd73ddfe3ab00b1261dc72698be50 |
 | epics/e2-e3-54-23/analytics-spec.md | a9818f31d20b2b97029a0e2d6c7c80040ae0dce9 |
 | epics/e2-e3-54-23/criteria.json | aff3b5a7c82be6811bc9f6d260de68ae1eddac7f |
 | epics/e2-e3-54-23/release.json | 80396e839fd40493b6a5b49f8f8849bf9ac47d14 |
-| epics/e2-e3-54-23/test-plan.md | d6d46f6aa020ca1752ec3d3b5d10866fe6b0700b |
+| epics/e2-e3-54-23/test-plan.md | bbb47d0e45bc7446051ce56c30ad11b9bd556756 |
 | epics/e2-e3-54-23/ux/analysis.md | 1f0ad33737809c2901d2e0afac630dec613c173b |
 | epics/e2-e3-54-23/ux/flows.json | 798937edb5df15d984cb0d53b1cb37193a253940 |
 | epics/e2-e3-54-23/ux/keys.md | e91f1c7140a647c9178358d7b940ef9f3dcebcd7 |

@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-10
 last-reviewed: 2026-11-10
-status: todo
+status: done
 epic-key: e2-e3-54-23
 task-id: TASK-19
 deps: [TASK-0m]
@@ -20,6 +20,7 @@ related:
   - .planning/epics/e2-e3-54-23/tasks/TASK-6.md
 supersedes: null
 superseded-by: null
+evidence: verify-e2-e3-54-23-TASK-19-2cc2f3077721
 ---
 
 # TASK-19: ADR-0027 새 판(Q-e2-e3-54-23-04·05·06 답)이 더한 판매 자리·앵커 주소 심볼과 진입 따라가기 관측 꼴을 타입 기본값 스텁으로 두고 시험 진입점이 판매 꺼짐 문맥을 받게 한다
@@ -60,3 +61,15 @@ superseded-by: null
 - 2026-11-10 S4a 재계획에서 새로 두었다(INDEX N절). TASK-6 이 진입 목적지·노출 조건 질문(Q-e2-e3-54-23-04·05·06)으로 `needs_human` 에 막혔고 세 답을 받은 ADR-0027·테스트 계획이 다시 승인됐다. 새 판 TC 를 red-first 로 쓰려면 새 심볼 스텁이 먼저 있어야 해서 TASK-0m 뒤 첫 task 로 둔다. 같은 꼴의 앞선 task 는 TASK-9·14 다.
 - 스텁 기본값은 새 판 TC 가 assertion 으로 실패하게 하는 값이다: TC-017 의 `obs.entryCount` 1·TC-018 의 「국내 판매 갈래에 `anchor` 가 `checkout_section` 인 결과 하나 이상」·TC-029 의 `obs.saleSpot` 이 null 이 아님이 `0`·`null` 에서 실패한다. 기대값을 넣지 않는다.
 - S4a 가 본 Source(epic root `54dc6d89`): `offerCheckoutHref`(`apps/web/components/global-launch/offer-href.ts:25-30`)는 `paywallRendered` 면 `#paywall`, `genderPickRendered` 면 `#<GENDER_PICK_ANCHOR>`, 아니면 생년월일 입력 주소를 낸다. 결과 페이지(`apps/web/app/[locale]/result/[id]/page.tsx:202-244`)는 `getReportView`·`getSaleContext` 를 한 번씩 부르고 `paywallShown`·`genderPickShown`·`showOffer` 를 셈한다. `sale-screens.tsx:58-67` 의 `applySaleInput` 은 `store` 를 읽지 않는다(구매 기록은 인수 시험의 저장소 대체가 정한다).
+
+### blocked 사유 (2026-11-10)
+
+멈춘 이유: 검증 행이 있는 앞선 task 의 TC 가 이 PR 에서 red 다(래칫) (`regression`)
+재개 조건: 깨뜨린 TC 를 green 으로 돌린 커밋을 PR 브랜치에 올린 뒤 todo 로 되돌린다
+근거: PR #434 · head d7e2fdc · tests: {"assigned": [], "counts": {"TC-e2-e3-54-23-001": {"run": 1, "skipped": 0}, "TC-e2-e3-54-23-002": {"run": 1, "skipped": 0}, "TC-e2-e3-54-23-003": {"run": 1, "skipped": 0}, "TC-e2-e3-54-23-004": {"run": 1, "skipped": 0}, "TC-e2-e3-54-23-005": {"run": 1, "skipped": 0}, "TC-e2-e3-54-23-006": {"run": 1, "skipped": 0}, "TC-e2-e3-54-23-007": {"run": 1, "skipped": 0}, "TC-e2-e3-54-23-008": {"run": 1, "sk… · 검증: sdlc_task_verify (2026-11-10)
+
+### blocked 사유 (2026-11-10)
+
+멈춘 이유: 워커가 사람 판단이 필요하다고 멈췄다 (`needs_human`)
+재개 조건: 워커 로그·PR 본문에 남긴 질문의 답을 정한 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=needs_human · 워커가 적은 이유: 멈춘 이유: 하네스가 회귀로 본 인수 시험 10건은 에픽 기준점 b4381e62 에서도 이름까지 같게 실패한다(로컬과 CI 모두). 이 PR 이 새로 깨뜨린 것이 없고 고치려면 처리방침 골든이나 결과 페이지 이벤트처럼 task 범위 밖을 바꿔야 한다. · 세션 3fedaf38-9da0-49a9-8bca-ec67e0d7a427 · 기록: ultra_run_one (2026-11-10)

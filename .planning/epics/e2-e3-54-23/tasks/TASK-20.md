@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-10
 last-reviewed: 2026-11-10
-status: todo
+status: done
 epic-key: e2-e3-54-23
 task-id: TASK-20
 deps: [TASK-0m, TASK-19]
@@ -20,6 +20,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-e2-e3-54-23-TASK-20-1643ddfe78ec
 ---
 
 # TASK-20: 새 판 테스트 계획대로 진입 목적지·노출을 보는 TC 다섯을 판매 자리 기준으로 고쳐 쓰고 자동 TC 로 바뀐 TC-010·030 을 새로 써서 TASK-19 스텁 위에서 다섯은 assertion 으로 실패하고 두 baseline green 은 통과하는지 확인한다

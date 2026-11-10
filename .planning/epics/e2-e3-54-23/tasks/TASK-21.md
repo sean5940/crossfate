@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-10
 last-reviewed: 2026-11-10
-status: todo
+status: dropped
 epic-key: e2-e3-54-23
 task-id: TASK-21
 deps: [TASK-0m, TASK-17, TASK-20]
@@ -68,3 +68,9 @@ superseded-by: null
 - 진입은 보조 단계다. 같은 화면 위쪽 판매 자리가 주 행동이라 채운 버튼으로 두지 않는다(UXDR-0021 4절 C). gold 글자는 ink 바탕 위에서만 4.91:1 합격이고 라일락·살구 면 위에는 두지 않는다.
 - 화면 batch 를 끝낼 때 `ui-quality.md` 5절 출시 전 확인(375·1280 폭, 키보드로 진입에 닿는지, 동작 줄이기)을 개발 서버에서 보고 구현 문서에 적는다.
 - 두 진입이 같은 결제 구획으로 가고 그때 `checkout_view` 가 한 번 나가는지는 GA4 대역을 쓰는 TC-e2-e3-54-23-018 이 TASK-7 에서 본다. 이 task 의 `followLuckDeepEntryForTest` 가 그 TC 의 핵심이므로 TASK-7 에서 018 이 실패하면 이 task 코드부터 본다.
+
+### blocked 사유 (2026-11-10)
+
+멈춘 이유: 워커가 사람 판단이 필요하다고 멈췄다 (`needs_human`)
+재개 조건: 워커 로그·PR 본문에 남긴 질문의 답을 정한 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=needs_human · 워커가 적은 이유: 성별 없는 결과를 국내 접속의 다른 브라우저가 열 때 판매 자리가 없어 링크가 0개라 이 렌더에 1개를 요구하는 TC-017 시험이 red 이고(상류 확인 요청 7) 리뷰 차단 지적인 국내 밖 한국어 링크 가격 1,000원 대 판매가 2,900원도 인수 시험이 고정해 사람 판단이 필요하며 골든 TC-seo-geo-aeo-010 과 TC-global-laun · 세션 d97b4c27-b4ca-4c79-9997-0c664e27c38e · 기록: ultra_run_one (2026-11-10)
