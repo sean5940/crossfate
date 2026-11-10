@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-07
 last-reviewed: 2026-11-07
-status: todo
+status: done
 epic-key: e2-e3-54-23
 task-id: TASK-16
 deps: [TASK-0m, TASK-15]
@@ -23,6 +23,7 @@ related:
   - .planning/epics/e2-e3-54-23/tasks/TASK-14.md
 supersedes: null
 superseded-by: null
+evidence: verify-e2-e3-54-23-TASK-16-41029ebfad9e
 ---
 
 # TASK-16: 결과 화면 유형 이름의 앞말을 기준 시각을 읽지 않는 갈림 수로 정해 shownTypeName 하나로 그리고 앞말 글을 금지 낱말 검사에 넣으며 시험 도움 모듈의 화면 유형 이름 견주기와 운세 달력 묶음을 채운다

@@ -3,7 +3,7 @@
 doc-type: task-index
 template-version: task-index/v1.0
 created: 2026-11-05
-last-reviewed: 2026-11-07
+last-reviewed: 2026-11-10
 status: active
 epic-key: e2-e3-54-23
 input-docs:
@@ -27,6 +27,9 @@ related:
   - .planning/epics/e2-e3-54-23/context/TASK-15.md
   - .planning/epics/e2-e3-54-23/context/TASK-16.md
   - .planning/epics/e2-e3-54-23/context/TASK-17.md
+  - .planning/epics/e2-e3-54-23/context/TASK-19.md
+  - .planning/epics/e2-e3-54-23/context/TASK-20.md
+  - .planning/epics/e2-e3-54-23/context/TASK-21.md
   - .planning/epics/epic-20261102/tasks/INDEX.md
 supersedes: null
 superseded-by: null
@@ -38,10 +41,10 @@ superseded-by: null
 
 성격 유형(소축 19·유형 32)의 시기 소축 E2·E3 를 그해 세운·수비학 개인년·지금 대운 대신 출생 입력에서 나온 시기 지표(성별 있음: 대운 시작 나이 구간·순역행·좋은 대운 자리·생애 주기 수, 성별 없음: 생애 주기 수)만 받는 순수 판정으로 다시 정의하고, 경계 상수를 604명 표본 절차로 정해 코드와 설계 스펙 문서에 박는다(ADR-0026). 배포 전제는 세 기준 시각 사이 유형 바뀜 0명과, 성별을 넣은 집단과 두 집단을 합친 표본에서 각각 32 유형이다. 성별을 지운 집단의 유형 수와 빠진 유형 키는 기록만 하고 배포를 막지 않는다(Q-e2-e3-54-23-02 답 「조건 낮추기」). 엔진·축·문장 패키지에서 고정 기준 시각과 인자 없는 현재 시각 읽기를 없애 그해 값은 호출 쪽이 넘긴 기준 시각의 KST 연도로만 셈한다. 결과 화면은 결과를 만든 브라우저에서 반응 묶음 끝에 시기 특징 항목, 다른 브라우저에서 유형 다음 시기 특징 문단을 두고 그 바로 뒤에 기존 luck-deep 결제 화면으로 가는 글자 링크를 둔다. GA4 이벤트 셋(`result_view`·`result_section_view`·`trait_feedback`)을 epic-20261102 의 `trackEvent` 한 길에 더한다(ADR-0027). 배포는 운영자가 배포 체크리스트로 한 번 한다(ADR-0028).
 
-2026-11-07 세 번째 재계획이다(N절 끝). 진입 웨이브(TASK-0a·0d·0b, 머지 게이트 TASK-0m)와 TASK-1·3·4·9·10·11 과 하네스가 만든 시험 수정 task TASK-12·13 은 done 이다. TASK-5 는 유형 이름 앞말 문제(Q-e2-e3-54-23-03)에 막혀 dropped 로 두고, 답 「시험 고치기」 를 받은 네 task(스텁 TASK-14 → 인수 시험 고쳐 쓰기 TASK-15 → 앞말·갈림 수 구현 TASK-16 → 결과 화면 TASK-17)가 대신한다. 그 뒤 엔지니어 task 6~8 이 차례로 온다. TASK-2 는 앞 재계획에서 dropped 됐다. TASK-0c 는 만들지 않았다(N절).
+2026-11-10 네 번째 재계획이다(N절 끝). 진입 웨이브(TASK-0a·0d·0b, 머지 게이트 TASK-0m)와 TASK-1·3·4·9·10·11·14·15·16·17 과 하네스가 만든 시험 수정 task TASK-12·13·18 은 done 이다. TASK-6 은 진입 목적지·노출 조건 질문(Q-e2-e3-54-23-04·05·06)에 막혀 dropped 로 두고, 세 답과 Q-e2-e3-54-23-07 답을 받은 세 task(스텁 TASK-19 → 인수 시험 고쳐 쓰기·TC-010·030 쓰기 TASK-20 → 판매 자리 기준 진입 구현 TASK-21)가 대신한다. 그 뒤 엔지니어 task 7·8 이 차례로 온다. TASK-2·5 는 앞 재계획에서 dropped 됐다. TASK-0c 는 만들지 않았다(N절).
 
 - brief: [brief.md](../brief.md)
-- 설계 사본(S4b 워커용): [context/TASK-0a.md](../context/TASK-0a.md)(ADR-0026·0027 6절 원문, ADR N절의 TASK-0a 확인 목록, S4a 가 본 Source 값), [context/TASK-0d.md](../context/TASK-0d.md)(테스트 계획 1·4절 원문), [context/TASK-0b.md](../context/TASK-0b.md)(테스트 계획 5절·N절 원문과 TC 원문 자리 표), [context/TASK-9.md](../context/TASK-9.md)(ADR-0026 2.10·6절 시험 도움 모듈 새 판, ADR-0028 7절 기록 줄 자리), [context/TASK-10.md](../context/TASK-10.md)(새 판 TC-034·035 원문), [context/TASK-11.md](../context/TASK-11.md)(ADR-0026 2.6 새 판과 원문 자리 표), [context/TASK-14.md](../context/TASK-14.md)(ADR-0026 2.11·2.4 끝 줄·6절 새 심볼, S4a 가 본 앞말·갈림 수 Source), [context/TASK-15.md](../context/TASK-15.md)(새 판 TC 일곱 원문과 1절 「화면 유형 이름」·「운세 달력 묶음」), [context/TASK-16.md](../context/TASK-16.md)(ADR-0026 3절 Risks 두 줄, ADR-0028 7절 ⑤), [context/TASK-17.md](../context/TASK-17.md)(`context/TASK-5.md` 와의 차이), task 별 context(ADR 해당 절과 그 task 의 TC 원문)
+- 설계 사본(S4b 워커용): [context/TASK-0a.md](../context/TASK-0a.md)(ADR-0026·0027 6절 원문, ADR N절의 TASK-0a 확인 목록, S4a 가 본 Source 값), [context/TASK-0d.md](../context/TASK-0d.md)(테스트 계획 1·4절 원문), [context/TASK-0b.md](../context/TASK-0b.md)(테스트 계획 5절·N절 원문과 TC 원문 자리 표), [context/TASK-9.md](../context/TASK-9.md)(ADR-0026 2.10·6절 시험 도움 모듈 새 판, ADR-0028 7절 기록 줄 자리), [context/TASK-10.md](../context/TASK-10.md)(새 판 TC-034·035 원문), [context/TASK-11.md](../context/TASK-11.md)(ADR-0026 2.6 새 판과 원문 자리 표), [context/TASK-14.md](../context/TASK-14.md)(ADR-0026 2.11·2.4 끝 줄·6절 새 심볼, S4a 가 본 앞말·갈림 수 Source), [context/TASK-15.md](../context/TASK-15.md)(새 판 TC 일곱 원문과 1절 「화면 유형 이름」·「운세 달력 묶음」), [context/TASK-16.md](../context/TASK-16.md)(ADR-0026 3절 Risks 두 줄, ADR-0028 7절 ⑤), [context/TASK-17.md](../context/TASK-17.md)(`context/TASK-5.md` 와의 차이), [context/TASK-19.md](../context/TASK-19.md)(ADR-0027 새 판 6절의 판매 자리·앵커·관측 꼴, 시험 진입점 `salesOpen`), [context/TASK-20.md](../context/TASK-20.md)(테스트 계획 새 판 1절 진입 쪽 공통 규칙, 골든 `fixed-reference-tests.json`, TC-010·017·019 원문), [context/TASK-21.md](../context/TASK-21.md)(ADR-0027 새 판 2.3·2.4·2.7·6절, ADR-0028 7절 ⑥, 화면 명세 진입 줄), task 별 context(ADR 해당 절과 그 task 의 TC 원문)
 - 리뷰: _N/A_
 
 ## 2. Task 목록
@@ -64,18 +67,22 @@ python3 ~/.ai-config/scripts/task_index_sync.py verify e2-e3-54-23   # 어긋난
 | [TASK-3](./TASK-3.md) | 시기 특징 문장 사전과 현재 국면 낱말 검사를 두고 E2·E3 특징 문장과 E2·E3 뜻을 담은 유형 이름을 ko·en 판에서 「피다」 계열 시기 뜻으로 다시 쓴다 | done | TASK-0m, TASK-11 | 4 |
 | [TASK-4](./TASK-4.md) | 엔진·축·문장 패키지에서 고정 기준 시각 상수와 인자 없는 현재 시각 읽기를 없애 그해 값이 필요한 함수만 기준 시각을 필수 인자로 받고 연도를 kstYear 하나로 셈하며 기존 시험은 2026-09-06 KST 를 인자로 넘긴다 | done | TASK-0m, TASK-1, TASK-3 | 5 |
 | [TASK-5](./TASK-5.md) | 결과 읽기에 E2 시기 특징 칸을 싣고 성격 특징 목록에서 E2·E3 문장을 빼며 결과를 만든 브라우저는 반응 묶음 끝 시기 항목, 다른 브라우저는 유형 다음 timing_block 으로 그리고 반응 API 가 시기 항목 키를 받는다 | dropped | TASK-0m, TASK-4 | 4 |
-| [TASK-6](./TASK-6.md) | 사지 않았고 판매가 열린 결과에만 시기 특징 바로 다음 형제로 기존 결제 진입과 같은 목적지의 글자 링크 LuckDeepEntry 를 두고 목적지 함수를 두 진입이 함께 쓴다 | todo | TASK-0m, TASK-17 | 4 |
-| [TASK-7](./TASK-7.md) | GA4 이벤트 셋(result_view·result_section_view·trait_feedback)을 trackEvent 한 길에 이름과 허용 매개변수만 더해 보내고 type_changed 를 브라우저 안 견주기로 정하며 반응 저장 성공 뒤에만 trait_feedback 을 낸다 | todo | TASK-0m, TASK-6 | 5 |
+| [TASK-6](./TASK-6.md) | 사지 않았고 판매가 열린 결과에만 시기 특징 바로 다음 형제로 기존 결제 진입과 같은 목적지의 글자 링크 LuckDeepEntry 를 두고 목적지 함수를 두 진입이 함께 쓴다 | dropped | TASK-0m, TASK-17 | 4 |
+| [TASK-7](./TASK-7.md) | GA4 이벤트 셋(result_view·result_section_view·trait_feedback)을 trackEvent 한 길에 이름과 허용 매개변수만 더해 보내고 type_changed 를 브라우저 안 견주기로 정하며 반응 저장 성공 뒤에만 trait_feedback 을 낸다 | todo | TASK-0m, TASK-21 | 5 |
 | [TASK-8](./TASK-8.md) | 배포 체크리스트에 배포 전 확인 여섯·운영 배포 D·배포 뒤 확인·해 경계 확인·판정 기간 멈춤 H·롤백 항목을 두고 이 에픽에서 확정된 경계 상수·골든 출처 커밋을 적는다 | todo | TASK-0m, TASK-11, TASK-7 | 4 |
 | [TASK-9](./TASK-9.md) | ADR-0026 2.10·6절이 새로 더한 유형 분포 시험 도움 심볼을 타입 기본값 스텁으로 두고 기록 줄이 시험 출력에서 걸러지지 않는지 확인한다 | done | TASK-0m | 5 |
 | [TASK-10](./TASK-10.md) | 새 판 테스트 계획대로 TC-e2-e3-54-23-034 를 성별을 넣은 집단과 합친 표본 기준으로 고쳐 쓰고 TC-e2-e3-54-23-035 를 새로 써서 TASK-9 스텁 위에서 assertion 으로 실패하는지 확인한다 | done | TASK-0m, TASK-9 | 5 |
 | [TASK-11](./TASK-11.md) | E2·E3 를 출생 입력에서 나온 시기 지표만 받는 순수 판정으로 다시 정의하고 604명 표본 절차로 경계 상수를 정해 코드와 설계 스펙 문서에 박으며 유형 분포를 성별을 넣은 집단과 합친 표본 기준으로 셈하고 기록한다 | done | TASK-0m, TASK-1, TASK-10 | 5 |
 | [TASK-12](./TASK-12.md) | TASK-11 을 막은 시험 고치기(시험 수정) | done | _N/A_ | 3 |
 | [TASK-13](./TASK-13.md) | TASK-3 을 막은 시험 고치기(시험 수정) | done | _N/A_ | 3 |
-| [TASK-14](./TASK-14.md) | ADR-0026 2.11·6절이 새로 더한 화면 유형 이름(앞말)·갈림 수·운세 달력 묶음 심볼을 타입 기본값 스텁으로 둔다 | todo | TASK-0m | 5 |
-| [TASK-15](./TASK-15.md) | 새 판 테스트 계획대로 화면 유형 이름(앞말 포함)과 운세 달력 묶음을 보는 TC 일곱을 고쳐 쓰고 골든 year-calendar 를 새 칸으로 다시 뽑아 TASK-14 스텁 위에서 assertion 으로 실패하는지 확인한다 | todo | TASK-0m, TASK-14 | 5 |
-| [TASK-16](./TASK-16.md) | 결과 화면 유형 이름의 앞말을 기준 시각을 읽지 않는 갈림 수로 정해 shownTypeName 하나로 그리고 앞말 글을 금지 낱말 검사에 넣으며 시험 도움 모듈의 화면 유형 이름 견주기와 운세 달력 묶음을 채운다 | todo | TASK-0m, TASK-15 | 5 |
-| [TASK-17](./TASK-17.md) | 결과 읽기에 E2 시기 특징 칸과 유형 키 칸을 싣고 성격 특징 목록에서 E2·E3 문장을 빼며 결과를 만든 브라우저는 반응 묶음 끝 시기 항목, 다른 브라우저는 유형 다음 timing_block 으로 그리고 반응 API 가 시기 항목 키를 받는다(TASK-5 를 대신한다) | todo | TASK-0m, TASK-4, TASK-16 | 4 |
+| [TASK-14](./TASK-14.md) | ADR-0026 2.11·6절이 새로 더한 화면 유형 이름(앞말)·갈림 수·운세 달력 묶음 심볼을 타입 기본값 스텁으로 둔다 | done | TASK-0m | 5 |
+| [TASK-15](./TASK-15.md) | 새 판 테스트 계획대로 화면 유형 이름(앞말 포함)과 운세 달력 묶음을 보는 TC 일곱을 고쳐 쓰고 골든 year-calendar 를 새 칸으로 다시 뽑아 TASK-14 스텁 위에서 assertion 으로 실패하는지 확인한다 | done | TASK-0m, TASK-14 | 5 |
+| [TASK-16](./TASK-16.md) | 결과 화면 유형 이름의 앞말을 기준 시각을 읽지 않는 갈림 수로 정해 shownTypeName 하나로 그리고 앞말 글을 금지 낱말 검사에 넣으며 시험 도움 모듈의 화면 유형 이름 견주기와 운세 달력 묶음을 채운다 | done | TASK-0m, TASK-15 | 5 |
+| [TASK-17](./TASK-17.md) | 결과 읽기에 E2 시기 특징 칸과 유형 키 칸을 싣고 성격 특징 목록에서 E2·E3 문장을 빼며 결과를 만든 브라우저는 반응 묶음 끝 시기 항목, 다른 브라우저는 유형 다음 timing_block 으로 그리고 반응 API 가 시기 항목 키를 받는다(TASK-5 를 대신한다) | done | TASK-0m, TASK-4, TASK-16 | 4 |
+| [TASK-18](./TASK-18.md) | TASK-17 을 막은 시험 고치기(시험 수정) | done | _N/A_ | 3 |
+| [TASK-19](./TASK-19.md) | ADR-0027 새 판이 더한 판매 자리·앵커 주소 심볼과 진입 따라가기 관측 꼴을 타입 기본값 스텁으로 두고 시험 진입점이 판매 꺼짐 문맥을 받게 한다 | todo | TASK-0m | 5 |
+| [TASK-20](./TASK-20.md) | 진입 목적지·노출을 보는 TC 다섯을 판매 자리 기준으로 고쳐 쓰고 자동 TC 로 바뀐 TC-010·030 을 새로 써서 TASK-19 스텁 위에서 다섯은 assertion 으로 실패하고 두 baseline green 은 통과하는지 확인한다 | todo | TASK-0m, TASK-19 | 5 |
+| [TASK-21](./TASK-21.md) | 판매 자리를 실제로 그린 사지 않은 결과에만 시기 특징 바로 다음에 그 판매 자리와 같은 앵커 주소의 글자 링크 LuckDeepEntry 를 두고 앵커 주소·판매 자리 셈을 함께 쓴다(TASK-6 을 대신한다) | todo | TASK-0m, TASK-17, TASK-20 | 4 |
 
 ## 3. 실행 순서
 
@@ -100,28 +107,26 @@ TASK-3 (시기 문장·E2·E3 문장·유형 이름)   [done, 시험 수정 TASK
   ↓
 TASK-4 (기준 시각 인자화·kstYear)   [done]
   ↓
-TASK-14 (화면 유형 이름·갈림 수·운세 달력 묶음 스텁)   (TASK-0m 만 선행)
+TASK-14 → TASK-15 → TASK-16 → TASK-17   [모두 done, 시험 수정 TASK-18 done]
   ↓
-TASK-15 (QA: TC-001·009·012·015·020·021·033 고쳐 쓰기·골든 다시 뽑기, red-first)
+TASK-19 (판매 자리·앵커·진입 관측 스텁, 시험 진입점 salesOpen)   (TASK-0m 만 선행)
   ↓
-TASK-16 (앞말·갈림 수 splitCountOf·shownTypeName·시험 도움 채우기)
+TASK-20 (QA: TC-017·018·019·028·029 고쳐 쓰기 red-first, TC-010·030 새로 쓰기 baseline green)
   ↓
-TASK-17 (결과 읽기·결과 화면·시기 항목, TASK-5 를 대신한다)
-  ↓
-TASK-6 (luck-deep 진입)
+TASK-21 (판매 자리 기준 luck-deep 진입, TASK-6 을 대신한다)
   ↓
 TASK-7 (GA4 이벤트 셋)
   ↓
 TASK-8 (배포 체크리스트)
 ```
 
-- 크리티컬 패스: TASK-14 → 15 → 16 → 17 → 6 → 7 → 8. TASK-14 는 선행이 TASK-0m 하나라 바로 ready 다. 구현 웨이브가 한 줄인 까닭은 같은 파일을 차례로 고치기 때문이다: `apps/web/test-support/timing-sample.ts`(14 → 16 → 17), `packages/narrate/src/typeNames.ts`(14 → 16), 결과 읽기(`result-reading.ts`·`result-reading-source.ts`)(16 → 17), `assemble.ts`·`ReactionList.tsx`·결과 페이지(17 → 6 → 7).
-- QA 시험 정비를 앞에 둔 까닭: 엔지니어 PR 은 QA 경로를 고칠 수 없어, 앞 에픽 인수 시험을 정의 변경 앞뒤 모두 green 인 꼴로 고치는 TASK-1 과 새 판 TC 를 쓰는 QA task(TASK-10, TASK-15)를 그 TC 를 `tested-by` 로 가진 엔지니어 task 앞에 두었다. TASK-15 가 `authors` 로 가진 TC 일곱을 `tested-by` 로 가진 끝나지 않은 엔지니어 task(TASK-16·17·8)는 모두 TASK-15 뒤이고, 같은 TC 를 가진 TASK-11·3·4 는 done 이다. 앞 에픽 렌더 골든처럼 엔지니어 변경 뒤에만 다시 뽑을 수 있는 QA 시험은 하네스의 시험 수정 경로(`needs_test_fix` → TASK-12·13 꼴)가 맡는다.
-- 사람 대기: 상류 확인 요청(N절)의 답, device_manual TC 둘의 서명(010 은 S5 시험 대상 커밋에서, 030 은 개발 서버에서), TASK-2·5 의 열린 PR 닫기, TASK-8 체크리스트를 따른 운영자의 배포(S6 는 열리지 않는다).
+- 크리티컬 패스: TASK-19 → 20 → 21 → 7 → 8. TASK-19 는 선행이 TASK-0m 하나라 바로 ready 다. 구현 웨이브가 한 줄인 까닭은 같은 파일을 차례로 고치기 때문이다: `apps/web/test-support/luck-deep-entry-flow.ts`(19 → 21), `task6-`·`task7-result-flow` 인수 시험(20 → 21·7 이 읽음), `assemble.ts`·`ReactionList.tsx`·결과 페이지(21 → 7).
+- QA 시험 정비를 앞에 둔 까닭: 엔지니어 PR 은 QA 경로를 고칠 수 없어, 앞 에픽 인수 시험을 정의 변경 앞뒤 모두 green 인 꼴로 고치는 TASK-1 과 새 판 TC 를 쓰는 QA task(TASK-10, TASK-15, TASK-20)를 그 TC 를 `tested-by` 로 가진 엔지니어 task 앞에 두었다. TASK-20 이 `authors` 로 가진 TC 일곱을 `tested-by` 로 가진 끝나지 않은 엔지니어 task(TASK-21 의 017·019, TASK-7 의 018·028·029·030)는 모두 TASK-20 뒤이고, TC-010 을 가진 TASK-4 는 done 이다. TASK-21 이 지우는 옛 `luckDeepCheckoutTarget`·`luckDeepEntryShownFor(locale, purchased)` 를 부르던 인수 시험도 TASK-20 이 먼저 고쳐 쓴다. 앞 에픽 렌더 골든처럼 엔지니어 변경 뒤에만 다시 뽑을 수 있는 QA 시험은 하네스의 시험 수정 경로(`needs_test_fix` → TASK-12·13·18 꼴)가 맡는다.
+- 사람 대기: 상류 확인 요청(N절)의 답(특히 7, TASK-21 V1 이 걸린다), TASK-2·5·6 의 열린 PR 닫기, TASK-8 체크리스트를 따른 운영자의 배포(S6 는 열리지 않는다). device_manual TC 가 없어 S5 서명 대기는 없다.
 
 ### TC 와 파일 배치
 
-TASK-0b 는 TC 를 그 TC 를 `tested-by` 로 가진 task 별 파일에 나눴다(`plan-qa-07`). 파일 머리 공통 단언은 그 task 와 선행 task 가 채우는 값만 견준다(TASK-0b 2절 「파일 나누기」). 파일 이름의 `task2-`·`task5-` 는 처음 이름 그대로이고 그 TC 를 가진 task 는 TASK-11·17 이다. TASK-15 가 고쳐 쓰는 TC 일곱의 「화면 유형 이름」 머리 단언(TASK-16 몫 값)은 파일 머리가 아니라 그 TC 테스트 몸체 첫머리에 둔다(TASK-15 2절).
+TASK-0b 는 TC 를 그 TC 를 `tested-by` 로 가진 task 별 파일에 나눴다(`plan-qa-07`). 파일 머리 공통 단언은 그 task 와 선행 task 가 채우는 값만 견준다(TASK-0b 2절 「파일 나누기」). 파일 이름의 `task2-`·`task5-`·`task6-` 는 처음 이름 그대로이고 그 TC 를 가진 task 는 TASK-11·17·21 이다. TASK-15 가 고쳐 쓰는 TC 일곱의 「화면 유형 이름」 머리 단언(TASK-16 몫 값)과 TASK-20 이 고쳐 쓰는 TC-017·018·019 의 `FOREIGN_SALE_COUNTRY` 머리 단언(TASK-21 몫 값)은 파일 머리가 아니라 그 TC 테스트 몸체 첫머리에 둔다(TASK-15·20 2절). TC-010 은 `task4-fixed-reference-tests.test.ts`, TC-030 은 GA4 대역 머리 단언이 없는 `task7-ga4-script-failure.test.tsx` 에 새로 둔다(TASK-20 2절).
 
 | task | tested-by TC | oracle | 파일 머리 공통 단언 |
 |---|---|---|---|
@@ -130,15 +135,15 @@ TASK-0b 는 TC 를 그 TC 를 `tested-by` 로 가진 task 별 파일에 나눴�
 | TASK-16 (TASK-11·3·4 가 앞 판으로 green) | 001·009·015·033 | integration | 기준 시각 값, 지원 언어 판(몸체 첫머리: 화면 유형 이름) |
 | TASK-16 (TASK-4 가 앞 판으로 green) | 012 | golden | 골든 머리 칸, 영어 켬 |
 | TASK-4 (done) | 008·011 | integration | 기준 시각 값 |
-| TASK-4 (done) | 010 | device_manual | — |
-| TASK-17 | 014·016·020·021·024 | integration | 시기 문장 문구, 지원 언어 판, 영어 켬(020·021 몸체 첫머리: 화면 유형 이름) |
-| TASK-6 | 017·019 | integration | 시기 문장·진입 문구, 영어 켬 |
-| TASK-7 | 018·022·023·025·026·028·029 | widget | GA4 대역(`result_section_view`), 시기 문장·진입 문구 |
+| TASK-4 (done) | 010 | integration(baseline green, TASK-20 이 씀) | 골든 머리 칸 |
+| TASK-17 (done) | 014·016·020·021·024 | integration | 시기 문장 문구, 지원 언어 판, 영어 켬(020·021 몸체 첫머리: 화면 유형 이름) |
+| TASK-21 | 017·019 | integration | 시기 문장·진입 문구, 영어 켬(몸체 첫머리: `FOREIGN_SALE_COUNTRY`) |
+| TASK-7 | 018·022·023·025·026·028·029 | widget | GA4 대역(`result_section_view`), 시기 문장·진입 문구(018 몸체 첫머리: `FOREIGN_SALE_COUNTRY`) |
 | TASK-7 | 027·031·032 | widget | GA4 대역(`checkout_view`, baseline green) |
-| TASK-7 | 030 | device_manual | — |
+| TASK-7 | 030 | widget(baseline green, TASK-20 이 씀) | 없음(GA4 대역을 놓지 않는다) |
 | TASK-8 | 033·034·035(배포 전 확인 1 근거) | integration | — |
 
-TC 를 쓰는 task(`authors`): TASK-0b 가 자동 TC 32개(001~009·011~029·031~034)를 썼고, TASK-10 이 034 를 새 판으로 고쳐 쓰고 035 를 썼으며, TASK-15 가 001·009·012·015·020·021·033 을 새 판으로 고쳐 쓴다.
+TC 를 쓰는 task(`authors`): TASK-0b 가 자동 TC 32개(001~009·011~029·031~034)를 썼고, TASK-10 이 034 를 새 판으로 고쳐 쓰고 035 를 썼으며, TASK-15 가 001·009·012·015·020·021·033 을 새 판으로 고쳐 썼고, TASK-20 이 017·018·019·028·029 를 새 판으로 고쳐 쓰고 자동 TC 가 된 010·030 을 처음 쓴다.
 
 ### 커버리지
 
@@ -149,14 +154,14 @@ TC 를 쓰는 task(`authors`): TASK-0b 가 자동 TC 32개(001~009·011~029·031
 | REQ-e2-e3-54-23-003 | TASK-11(TC-003·004) |
 | REQ-e2-e3-54-23-004 | TASK-11(TC-005·006) |
 | REQ-e2-e3-54-23-005 | TASK-11(TC-007) |
-| REQ-e2-e3-54-23-006 | TASK-4(TC-008·009·010), TASK-16(TC-009 새 판) |
+| REQ-e2-e3-54-23-006 | TASK-4(TC-008·009·010), TASK-16(TC-009 새 판), TASK-20(TC-010 자동 판, baseline green) |
 | REQ-e2-e3-54-23-007 | TASK-4(TC-011) |
 | REQ-e2-e3-54-23-008 | TASK-4(TC-012 앞 판), TASK-16(TC-012 새 판) |
 | REQ-e2-e3-54-23-009 | TASK-11(TC-013) |
 | REQ-e2-e3-54-23-010 | TASK-3(문장 사전), TASK-17(TC-014) |
 | REQ-e2-e3-54-23-011 | TASK-3(TC-015 앞 판), TASK-16(TC-015 새 판, 앞말 글) |
 | REQ-e2-e3-54-23-012, UX-e2-e3-54-23-02 | TASK-17(TC-016), TASK-7(TC-026) |
-| REQ-e2-e3-54-23-013, UX-e2-e3-54-23-01 | TASK-17(TC-014), TASK-6(TC-017·019), TASK-7(TC-018) |
+| REQ-e2-e3-54-23-013, UX-e2-e3-54-23-01 | TASK-17(TC-014), TASK-21(TC-017·019), TASK-7(TC-018) |
 | REQ-e2-e3-54-23-014 | TASK-17(TC-020) |
 | REQ-e2-e3-54-23-015 | TASK-17(TC-021), TASK-7(TC-022·023) |
 | REQ-e2-e3-54-23-016 | TASK-17(TC-024), TASK-7(TC-025) |
@@ -172,13 +177,14 @@ TC 를 쓰는 task(`authors`): TASK-0b 가 자동 TC 32개(001~009·011~029·031
 | AC-e2-e3-54-23-012 | TASK-11(TC-013) |
 | AC-e2-e3-54-23-013·015·018·019·020 | TASK-17(TC-014·016·020·021·024) |
 | AC-e2-e3-54-23-014 | TASK-16(TC-015) |
-| AC-e2-e3-54-23-016·017 | TASK-6(TC-017·019), TASK-7(TC-018) |
+| AC-e2-e3-54-23-016·017 | TASK-21(TC-017·019) |
+| AC-e2-e3-54-23-022 | TASK-7(TC-018) |
 | AC-e2-e3-54-23-019~026 | TASK-7(TC-018·022·023·025~032) |
 | AC-e2-e3-54-23-027·028 | TASK-16(TC-033), TASK-11(TC-034), TASK-8(배포 전 확인 1) |
 | AC-e2-e3-54-23-029 | TASK-11(TC-035), TASK-8(배포 전 확인 1 기록) |
 | EVT-e2-e3-54-23-01~05(`observes`) | TASK-0b(TC-018·022·023·025·026·027 을 씀), TASK-7 의 V |
 
-테스트 계획의 TC 35개(001~035)는 모두 어느 활성 task 의 V 에 있다. 자동 TC 33개(oracle integration 스물, widget 열, golden 셋)는 TASK-0b·10·15 가 쓰고(`authors`), device_manual TC 둘(010·030)은 TASK-4·7 의 V 가 서명을 준비한다. `baseline: green` 은 TC-007·027·031·032 넷이고 새 판에서 바뀐 TC 일곱에는 없다. PRD 의 must AC 는 모두 위 표의 task V 에 있다. dropped 된 TASK-2·5 의 frontmatter 는 박제라 `status` 말고 고치지 않았고 그 `tested-by` 는 TASK-11·17 이 그대로 넘겨받았다.
+테스트 계획의 TC 35개(001~035)는 모두 어느 활성 task 의 V 에 있고 모두 자동 TC 다(새 판에 device_manual 이 없다). TASK-0b·10·15·20 이 쓴다(`authors`). `baseline: green` 은 TC-007·010·027·030·031·032 여섯이다. PRD 의 must AC 는 모두 위 표의 task V 에 있다. dropped 된 TASK-2·5·6 의 frontmatter 는 박제라 `status` 말고 고치지 않았고 그 `tested-by` 는 TASK-11·17·21 이 그대로 넘겨받았다.
 
 ## N. Notes
 
@@ -219,4 +225,14 @@ TC 를 쓰는 task(`authors`): TASK-0b 가 자동 TC 32개(001~009·011~029·031
   5. 2절 표의 상태 칸을 task 파일에 맞췄다(TASK-3·4·9·10·11·12·13 done, TASK-5 dropped). TASK-12·13 은 하네스가 만든 시험 수정 task 다.
   - 남은 위험: (ㄱ) TASK-16·17 은 앞 에픽 렌더 골든(QA 소유)을 다시 깰 수 있다. 계획 단계에서 미리 고칠 수 없어(엔지니어 변경 뒤에만 다시 뽑을 수 있다) 하네스의 시험 수정 경로(`test_fix: auto`)에 맡긴다. (ㄴ) `splitCountOf` 를 출생 읽기로 세면 같은 기준 시각에서도 앞말이 바뀌는 결과가 생긴다. ADR-0026 3절이 막지 않기로 했고 TASK-16 이 덤프 20행에서 바뀐 수를 PR 에 적는다. (ㄷ) 골든을 다시 뽑는 커밋에 운세 달력 함수가 없으면 TASK-15 가 blocked 로 올린다. (ㄹ) TASK-5 의 열린 PR 을 닫는 일은 사람 몫이다. (ㅁ) dropped 된 TASK-5 와 TASK-15 가 둘 다 TC-020·021 을 잇는다(TASK-5 `tested-by`, TASK-15 `authors`). S4a 게이트가 dropped task 를 빼지 않으면 `tc_rewrite_unordered` WARNING 이 날 수 있다. TASK-5 는 claim 되지 않는다.
   - 작업 디렉토리 루트의 `ultra.config.json` 은 이번에도 Source 루트로 이어진 심볼릭 링크라 읽지도 고치지도 않았다. 새 task V 의 명령(`corepack pnpm …`, `rg -n …`, `git diff --name-only …`, `python3 ~/.ai-config/scripts/sdlc/ui_lint.py …`)은 기존 task V 와 같은 접두다.
-- S4b 워커는 Product 를 읽지 못해 설계 원문을 `context/` 열여덟 파일과 brief.md 5절에 옮겼다. 원문과 다르면 원문이 이긴다. 첫 계획 세션이 읽은 Source 는 로컬 `epic/e2-e3-54-23`(`7734b7f6`)이고 `context/TASK-0a.md` 5절 값은 TASK-0a 가 원격 epic root 에서 다시 확인했다. 두 번째 재계획 세션은 epic root `caa97b6e`(TASK-1 머지) 작업 트리를 읽었다.
+- 2026-11-10 네 번째 재계획(S4a 새 실행 반복 1). 입력 사본에 `findings/` 가 없다. 계기는 TASK-6 의 blocked(`needs_human`, PR #429)이고 S3 가 Q-e2-e3-54-23-04(진입은 기존 구매 버튼과 같은 앵커, 결제 폼 없음)·05(EU·영국 접속과 결제 확인 대기에서도 진입 숨김)·06(국내 판매 결과는 구매 버튼이 없어 진입 기준을 그 페이지가 실제로 그린 판매 자리로)·07(TC-010·030 에 `baseline: green`) 답으로 ADR-0027(2.3·2.4·2.7·6절: `luckDeepCheckoutHref`·`luckDeepCheckoutAnchorOf`·`LuckDeepSaleSpot`·`luckDeepSaleSpotOf`·`luckDeepEntryShownFor(view, saleCtx, saleSpot)`·`luckDeepEntryHref`·`LuckDeepEntryProps { href, label }`·`followLuckDeepEntryForTest` 새 관측), ADR-0028(7절 ⑥·「접속 나라와 구매 상태」), 테스트 계획(TC-017·018·019·028·029 판매 자리 기준, TC-010 integration·TC-030 widget 로 자동화하고 둘에 `baseline: green`, 1절 `BUY_BUTTON`·「판매 자리와 판매 갈래」·구매 상태, 골든 `fixed-reference-tests.json`)을 다시 승인했다. PRD·UXDR-0021 은 바뀌지 않았다. 계획에서 고친 것:
+  1. TASK-6 을 dropped 로 두었다. claim 되어 blocked 된 박제 문서라 본문을 고치지 않고 frontmatter `status` 만 바꿨다. 그 범위와 `implements`·`tested-by` 는 새 TASK-21(`supersedes: TASK-6`)이 넘겨받는다. 2절의 목적지(앵커 주소)·노출 조건(`view`·`saleCtx`·`saleSpot`)·`luckDeepEntryHref` 필수 칸·`luck-deep-checkout-target.ts` 지우기, 3절 선행 TASK-20, V1·V2 의 새 TC 설명, V4 의 ⑥ 확인이 새 판이다.
+  2. 새 심볼 스텁 TASK-19(엔지니어, scaffold) → 바뀐 TC 다섯을 고쳐 쓰고 TC-010·030 을 처음 쓰는 TASK-20(QA, `authors` 일곱) → TASK-21 순서로 두었다. TASK-9 → 10 → 11, TASK-14 → 15 → 16 과 같은 꼴이다. TASK-19 는 옛 인수 시험이 타입 검사에서 깨지지 않게 옛 심볼과 옛 칸을 남기고(더하기만 한다) TASK-21 이 지운다. 테스트 계획이 쓰는 시험 진입점 입력 `salesOpen` 이 Source(`sale-screens.tsx` 의 `SaleScreenInput`)에 없어 TASK-19 가 더한다.
+  3. TASK-7 의 `deps` 와 3절에서 TASK-6 을 TASK-21 로 바꿨다(dropped 는 선행 완료로 세지 않는다). V2 의 TC-018 설명, V3 에 TC-030(baseline green), V5 에서 device 서명 준비를 지웠다. 시작하지 않은 task 이고 `tested-by`·2절 범위는 그대로다. TASK-8 은 바꾸지 않았다.
+  4. context: 새 `context/TASK-19.md`·`TASK-20.md`·`TASK-21.md` 를 썼다. `context/TASK-7.md` 의 출처 해시를 새 판으로 바꾸고 TC-018·028·029·030 을 새 원문으로 바꿨다. done task 의 context 와 dropped 된 TASK-6 의 `context/TASK-6.md` 는 고치지 않았다(그 안의 앞 판 글은 `context/TASK-21.md` 를 따른다).
+  5. 2절 표의 상태 칸을 task 파일에 맞췄다(TASK-14·15·16·17·18 done, TASK-6 dropped). TASK-18 은 하네스가 TASK-17 에 만든 시험 수정 task 다.
+  - 상류 확인 요청 7(QA·사람, 제안 표지 `[S3:qa]`): 테스트 계획 TC-017 은 rA(P1)·rB(P2, 성별 없음)의 (결과, 로캘, 나라)·두 문맥 렌더마다 진입이 정확히 1개라고 한다. 그런데 rB 를 다른 브라우저가 국내 판매(`KR`)로 열면 결과 페이지가 결제 구획(열 해 흐름이 없음)도 성별 고르기(결과를 만든 브라우저에만)도 유료 안내 자리 구매 버튼(국내 판매라 `showOffer` 거짓)도 그리지 않는다(`genderPickView`, `page.tsx:226-244`). ADR-0027 2.3 은 판매 자리가 없으면 진입이 없다(`saleSpot !== null`)고 정했으므로 그 렌더의 단언은 TASK-21 뒤에도 설 수 없다. 선택지: (a) TC-017 의 그 렌더 기대를 「진입 0개」 로 고치거나 rB 의 다른 브라우저 국내 판매 렌더를 TC-019 의 「진입이 없어야 하는 것」 으로 옮긴다 / (b) 판매 자리가 없는 결과에도 진입을 그리도록 ADR-0027 2.3 을 고친다(눌러도 갈 판매 자리가 없어 Q-e2-e3-54-23-05·06 답과 어긋난다). 제안: (a). 계획은 그대로 두고 TASK-20 은 TC-017 을 원문대로 쓰되 그 렌더를 따로 된 `it` 로 나누며, TASK-21 은 그 렌더만 실패하면 `needs_human` 으로 멈춘다(TASK-20·21 3절). 답이 (a) 면 TASK-20 의 결과물을 시험 수정 경로로 고친다.
+  - 상류 확인 요청 2 의 셋째(결과 페이지 안 결제 구획의 `checkout_view` 가 언제 나는가)는 국내 판매 결과의 진입이 같은 페이지 결제 구획으로 가게 되어 국내 판매 결과 전부에 걸린다. TASK-21 이 확인해 적고 TASK-7 V2 가 TC-018 출력 수를 PR 본문에 옮긴다.
+  - 남은 위험: (ㄱ) `apps/web/components/global-launch/__tests__/sale-screens.tsx` 가 엔지니어 소유가 아니면 TASK-19 의 `salesOpen` 더하기가 `scope_violation` 이 된다. S4a 게이트 `task_owns_check` 가 계획 단계에서 잡는다. (ㄴ) 결제 확인 대기·환불됨 구매 기록을 결과 페이지에 넣는 대체가 지금 지원 모듈에 없어 TASK-20 이 넓힌다. (ㄷ) dropped 된 TASK-6 과 TASK-20 이 둘 다 TC-017·019 를 잇는다(TASK-6 `tested-by`, TASK-20 `authors`). S4a 게이트가 dropped task 를 빼지 않으면 `tc_rewrite_unordered` WARNING 이 날 수 있다. TASK-6 은 claim 되지 않는다. (ㄹ) TASK-6 의 열린 PR #429 를 닫는 일은 사람 몫이다.
+  - 작업 디렉토리 루트의 `ultra.config.json` 은 이번에도 Source 루트로 이어진 심볼릭 링크라 읽지도 고치지도 않았다. 새 task V 의 명령(`corepack pnpm …`, `rg -n …`, `git diff …`, `python3 ~/.ai-config/scripts/sdlc/ui_lint.py …`)은 기존 task V 와 같은 접두다.
+- S4b 워커는 Product 를 읽지 못해 설계 원문을 `context/` 스물한 파일과 brief.md 5절에 옮겼다. 원문과 다르면 원문이 이긴다. 첫 계획 세션이 읽은 Source 는 로컬 `epic/e2-e3-54-23`(`7734b7f6`)이고 `context/TASK-0a.md` 5절 값은 TASK-0a 가 원격 epic root 에서 다시 확인했다. 두 번째 재계획 세션은 epic root `caa97b6e`(TASK-1 머지) 작업 트리를 읽었다.

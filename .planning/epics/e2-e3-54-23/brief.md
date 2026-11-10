@@ -2,15 +2,15 @@
 ---
 doc-type: design-doc
 template-version: design-doc/v1.0
-created: 2026-11-07
-last-reviewed: 2026-11-07
+created: 2026-11-10
+last-reviewed: 2026-11-10
 status: active
 project: crossfate
 stack: null
 epic-key: e2-e3-54-23
 input-docs:
   - epics/e2-e3-54-23/approvals/2P-e2-e3-54-23-01@b0331b4685a27cff17817cb9d1ac68542b44208f.md
-  - epics/e2-e3-54-23/approvals/DESIGN-e2-e3-54-23@ef061605947e0d5cbb0889a6d5d8c12f92839058.md
+  - epics/e2-e3-54-23/approvals/DESIGN-e2-e3-54-23@6700359713f06438c00d277896bad3fa86e4dcb9.md
   - epics/e2-e3-54-23/approvals/PRD-e2-e3-54-23@b214bb2c66905dbc7798d131e8379f8427d662af.md
 related: []
 supersedes: null
@@ -27,7 +27,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 |---|---|---|---|
 | S1 | 2P-e2-e3-54-23-01 | b0331b4685a27cff17817cb9d1ac68542b44208f | epics/e2-e3-54-23/approvals/2P-e2-e3-54-23-01@b0331b4685a27cff17817cb9d1ac68542b44208f.md |
 | S2 | PRD-e2-e3-54-23 | b214bb2c66905dbc7798d131e8379f8427d662af | epics/e2-e3-54-23/approvals/PRD-e2-e3-54-23@b214bb2c66905dbc7798d131e8379f8427d662af.md |
-| S3 | DESIGN-e2-e3-54-23 | ef061605947e0d5cbb0889a6d5d8c12f92839058 | epics/e2-e3-54-23/approvals/DESIGN-e2-e3-54-23@ef061605947e0d5cbb0889a6d5d8c12f92839058.md |
+| S3 | DESIGN-e2-e3-54-23 | 6700359713f06438c00d277896bad3fa86e4dcb9 | epics/e2-e3-54-23/approvals/DESIGN-e2-e3-54-23@6700359713f06438c00d277896bad3fa86e4dcb9.md |
 
 ## 2. S1 대상 파일
 
@@ -48,25 +48,25 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 |---|---|
 | DESIGN.md | 86545787001a4d290d1da5e8179f24fd65d1a5dd |
 | decisions/adr/0026-birth-only-timing-axes.md | f2c326d518d77e9ed613e6e786a653363521d5d1 |
-| decisions/adr/0027-timing-item-entry-and-events.md | 31054c6c314e17f3db0144ddbb12459267f0c0dd |
-| decisions/adr/0028-deployment.md | 2dc9cd75486832d629512ea0195f3645c9ab60a6 |
-| decisions/uxdr/0021-timing-item-and-luck-deep-entry.md | 3a1faddce83f4cc8115cd7c2ca5e0222427867f9 |
-| epics/e2-e3-54-23/analytics-spec.md | cf66840ddb445d70db308a16de3da3aa525eb8c3 |
+| decisions/adr/0027-timing-item-entry-and-events.md | a69f15ac0c5122db5b1fde9efe9fd3178a88b5e4 |
+| decisions/adr/0028-deployment.md | 2e1c160a523b406bdd0944198039eecc98a60f1e |
+| decisions/uxdr/0021-timing-item-and-luck-deep-entry.md | 00fa5da327fcd73ddfe3ab00b1261dc72698be50 |
+| epics/e2-e3-54-23/analytics-spec.md | a9818f31d20b2b97029a0e2d6c7c80040ae0dce9 |
 | epics/e2-e3-54-23/criteria.json | aff3b5a7c82be6811bc9f6d260de68ae1eddac7f |
 | epics/e2-e3-54-23/release.json | 80396e839fd40493b6a5b49f8f8849bf9ac47d14 |
-| epics/e2-e3-54-23/test-plan.md | b9e9a7678203faa91558f184a1b60d7ff615e970 |
+| epics/e2-e3-54-23/test-plan.md | d6d46f6aa020ca1752ec3d3b5d10866fe6b0700b |
 | epics/e2-e3-54-23/ux/analysis.md | 1f0ad33737809c2901d2e0afac630dec613c173b |
 | epics/e2-e3-54-23/ux/flows.json | 798937edb5df15d984cb0d53b1cb37193a253940 |
-| epics/e2-e3-54-23/ux/keys.md | 1fb4e08d0b971e206cc45973134282c104c9325c |
+| epics/e2-e3-54-23/ux/keys.md | e91f1c7140a647c9178358d7b940ef9f3dcebcd7 |
 | epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-01.default.png | f6cb8e46e7a67d1981a431ea08cf4fba7b32384e |
 | epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-01.loading.png | 110b2935b83d272f95a971366c58ff2084b7d6aa |
-| epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-01.md | 07c424a6f1626caa1d00e2b20b5c6631066c62ef |
+| epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-01.md | e9908b0de799f677cca5176d59c2ffe587b34861 |
 | epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-01.purchased.png | 934aaba090c9e35291593095c0d832b6a35dcc28 |
 | epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-01.shared.png | 95eb6b10e0292ce65a1568332cf96aebf187dc90 |
 | epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-02.default.png | f6e2f90c9814bf7a77831546ce103c131250b53f |
 | epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-02.error.png | 6ae42e2e74dfe96554b04216ec182a4c588af540 |
 | epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-02.loading.png | 040033ab39d86c49708f94831faa53f5a8b34b88 |
-| epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-02.md | 561ebfce7e447f473471c55192c101dace58d75d |
+| epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-02.md | 27bbeb3850fb6cf1b3862816681967df6ad42cd8 |
 | epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-02.offline.png | 9a954a0d8b62e11efc53cb541b50ae6fa85b3c70 |
 | epics/e2-e3-54-23/ux/screens/source.json | 0ac92d429fe3b48276993cfa83a9ab0ec6fc864a |
 | epics/e2-e3-54-23/ux/screens/source/claude-design/UX-e2-e3-54-23-01.default.dc.html | f65827bf32efd0581f83f1c4cbe63702e3938502 |
@@ -86,7 +86,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 
 ### 5.1 UX-e2-e3-54-23-01 결과 페이지의 시기 특징 자리
 
-- 출처: `epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-01.md` (승인 blob `07c424a6f1626caa1d00e2b20b5c6631066c62ef`)
+- 출처: `epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-01.md` (승인 blob `e9908b0de799f677cca5176d59c2ffe587b34861`)
 - decided-by: UXDR-0021
 - `na:` 상태: empty, error, offline
 
@@ -98,12 +98,12 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 > - 시기 특징 문장은 이른·중간·늦은 세 구간 가운데 그 결과의 구간 하나를 3절의 고정 문장으로 말한다. 나이 숫자(대운 시작 나이, 생애 주기 시작 나이)를 보이지 않는다(REQ-e2-e3-54-23-010).
 > - 시기 특징 항목 바로 다음 형제가 luck-deep 진입 링크다. 항목과 12px 떨어지고 반응 버튼과 8px 넘게 떨어진다. 글자 링크 꼴(DESIGN.md `entry-link`: 장밋빛 `gold` 글자 14px 700, 밑줄 4px 띄움, 채움·테두리 없음, 누르는 자리 높이 44px)이고 끝에 화살표를 두지 않는다. 진입은 ink 바탕 위에 놓여 gold / ink 4.91:1 로 본문 합격이다. 라일락·살구 면 위에는 두지 않는다(gold 4.24·4.37 미달). 유료 안내 자리가 이미 주 행동이라 진입은 보조 단계로 둔다(DESIGN.md 화면 규칙 2).
 > - 진입 글자는 반응 선택지 글자(14px 600)와 같은 14px 이고 시기 특징 문장(16px)보다 작다. must 흐름인 시기 문장 읽기와 맞다·아니다 고르기가 먼저 읽히고 should 인 진입은 그 뒤에만 눈에 들어오게 한다(analysis.md 1절 우선순위 반영).
-> - 진입을 누르면 그 결과의 기존 luck-deep 결제 화면이 열린다. 유료 안내 자리의 결제 화면 진입(`ux.result_expectation_gap.01.paid_checkout_entry`)과 같은 폼·주소로 상품 luck-deep 을 연다. 결제 화면의 꼴은 바꾸지 않는다.
+> - 진입을 누르면 그 결과의 기존 luck-deep 결제 화면이 열린다. 진입은 유료 안내 자리의 기존 구매 버튼(`ux.result_expectation_gap.01.paid_checkout_entry`)과 같은 앵커 주소로 가는 링크다. 그 버튼이 그 결과의 상태에 따라 결제 구획·성별 고르기·생년월일 입력 가운데 한 곳으로 보내면 진입도 같은 곳으로 보낸다(Q-e2-e3-54-23-04 답 「기존 구매 버튼과 같은 자리」). 진입 자리에 결제 폼(숨은 칸·동의 체크·결제 버튼)을 하나 더 그리지 않는다. 동의 체크와 결제창 열기는 그 앵커가 가리키는 기존 결제 구획에서만 한다. 결제 구획의 꼴은 바꾸지 않는다.
 > - 유형 이름과 E2·E3 특징 문장은 지원하는 언어 판마다 시기 특징 뜻의 새 글이고 「현재」·「지금」·「올해」·「요즘」·「국면」(en 은 now·current·this year·these days·phase)을 담지 않는다(REQ-e2-e3-54-23-011, UXDR-0021).
 > - 같은 출생 입력이면 언제 열어도 같은 유형 이름·유형 키·시기 문장이다. 바꾸기 전에 만든 결과도 열 때 새 정의로 보인다(REQ-e2-e3-54-23-001·014).
 > - 화면의 유형 이름은 지금 결과 화면 규칙대로 갈림이 5개 이상이면 앞말(예: 「그때그때 다른 구름을 딛는」)을 붙인 꼴이고 이 에픽은 그 앞말을 지우지 않는다(Q-e2-e3-54-23-03 답 「시험 고치기」). 「언제 열어도 같은 유형 이름」 은 앞말까지 포함한 화면에 보이는 이름을 뜻한다. 앞말도 유형 이름의 일부라 아래 현재 국면 낱말 금지를 함께 따른다.
 > - 보이지 않는 이벤트: 페이지가 열리면 `result_view`(`type_key`) 한 번. 시기 특징 문장 요소가 화면 보이는 영역에 처음 절반 이상 들어오면 `result_section_view`(`section`=`timing`) 한 번이고 그 페이지 보기 동안 다시 보내지 않는다(REQ-e2-e3-54-23-015·016, AC-e2-e3-54-23-019·020). 첫 화면에 이미 절반 이상 보이면 열리자마자 한 번 나간다. 문턱 값은 엔지니어 트랙이 ADR 에서 바꿀 수 있다.
-> - 판매가 꺼진 언어 판(UXDR-0018)에서는 결제 화면이 없으므로 진입을 두지 않는다. 그때 시기 특징 항목 바로 다음은 접힌 구획 목록이다.
+> - 진입을 두지 않는 결과(Q-e2-e3-54-23-05 답 「둘 다 숨기기」): 판매가 꺼진 언어 판(UXDR-0018), 판매를 막은 EU·영국 접속(global-launch, 유료 안내 자리에 결제 불가 안내가 보이는 요청), luck-deep 결제 확인을 기다리는 결과, luck-deep 결제가 확인된 결과(purchased). 앞의 셋은 진입을 눌러도 결제할 수 없거나 이미 결제를 시작한 결과라 눌렀을 때 막힘 안내로 보내지 않고 처음부터 그리지 않는다. 넷 모두 시기 특징 문장(항목 또는 문단) 바로 다음이 접힌 구획 목록이고 빈자리·대신할 안내를 두지 않는다. 모양은 purchased 아트보드와 같다.
 
 상태별 명세 `loading` 원문:
 
@@ -117,7 +117,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 > - 덩어리 안에 시기 특징 문단(`timing_text`) 하나, 그 바로 다음 형제로 luck-deep 진입이 온다. 문단과 진입 사이 8px.
 > - 문단은 본문 크기(16px 400) `text` 글자를 ink 바탕에 바로 얹는다(13.83:1). 흰 card 면·line 테두리 같은 항목 모양과 맞다·아니다 줄이 없어 반응 항목으로 읽히지 않는다(DESIGN.md 「시기 특징 문단」). 제목을 따로 달지 않는다.
 > - 접힌 성격 설명 본문에 시기 문장을 다시 넣지 않는다.
-> - 진입 동작·판매가 꺼진 언어 판 규칙·이벤트는 default 와 같다.
+> - 진입 동작·진입을 두지 않는 결과(판매가 꺼진 언어 판, EU·영국 접속, 결제 확인을 기다리는 결과, 결제 확인된 결과)·이벤트는 default 와 같다.
 
 상태별 명세 `purchased` 원문:
 
@@ -127,6 +127,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 > - 유료 안내 자리는 산 결과의 기존 표시(열기 전·연 뒤) 그대로다.
 > - Tab 순서는 시기 특징 항목(또는 문단을 건너뛰어)에서 바로 접힌 구획 제목으로 간다.
 > - 시안은 결과를 만든 브라우저, 중간 구간 결과다.
+> - 진입을 두지 않는 다른 결과(판매가 꺼진 언어 판, EU·영국 접속, luck-deep 결제 확인을 기다리는 결과)도 시기 특징 자리는 이 모양이다. 유료 안내 자리 안은 그 결과의 기존 표시(판매 안내 문장·결제 불가 안내·결제 확인 대기 표시) 그대로다(Q-e2-e3-54-23-05).
 
 보이는 문구 절 원문:
 
@@ -151,11 +152,11 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 |---|---|
 | uxkey:ux.e2_e3_54_23.01.timing_block | 다른 브라우저 문맥의 시기 특징 덩어리. 유형 이름·그림 바로 다음 형제이고 안에 시기 특징 문단과 (사지 않은 결과면) luck-deep 진입이 차례로 있다. 결과를 만든 브라우저에는 없다 |
 | uxkey:ux.e2_e3_54_23.01.timing_text | 다른 브라우저 문맥의 시기 특징 문단. 선택지가 없고 세 구간 문장 가운데 그 결과의 하나다. 결과를 만든 브라우저에는 없다 |
-| uxkey:ux.e2_e3_54_23.01.luck_deep_entry | luck-deep 결제 화면 진입 링크. 시기 특징 문장 바로 다음 형제(결과를 만든 브라우저는 시기 특징 반응 항목 다음, 다른 브라우저는 시기 특징 문단 다음). luck-deep 결제가 확인된 결과와 판매가 꺼진 언어 판에는 없다 |
+| uxkey:ux.e2_e3_54_23.01.luck_deep_entry | luck-deep 결제 화면 진입 링크. 시기 특징 문장 바로 다음 형제(결과를 만든 브라우저는 시기 특징 반응 항목 다음, 다른 브라우저는 시기 특징 문단 다음). 유료 안내 자리 기존 구매 버튼과 같은 앵커 주소로 가고 결제 폼을 담지 않는다. luck-deep 결제가 확인된 결과, 결제 확인을 기다리는 결과, 판매가 꺼진 언어 판, EU·영국 접속에는 없다 |
 
 ### 5.2 UX-e2-e3-54-23-02 시기 특징 반응 항목
 
-- 출처: `epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-02.md` (승인 blob `561ebfce7e447f473471c55192c101dace58d75d`)
+- 출처: `epics/e2-e3-54-23/ux/screens/UX-e2-e3-54-23-02.md` (승인 blob `27bbeb3850fb6cf1b3862816681967df6ad42cd8`)
 - decided-by: UXDR-0021
 - `na:` 상태: empty
 
@@ -236,7 +237,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 
 ### 5.3 UXDR-0021: 시기 특징은 반응 묶음 끝의 별도 항목과 다른 브라우저의 한 문단으로 두고 바로 뒤에 글자 링크 진입을 둔다
 
-- 출처: `decisions/uxdr/0021-timing-item-and-luck-deep-entry.md` (승인 blob `3a1faddce83f4cc8115cd7c2ca5e0222427867f9`)
+- 출처: `decisions/uxdr/0021-timing-item-and-luck-deep-entry.md` (승인 blob `00fa5da327fcd73ddfe3ab00b1261dc72698be50`)
 
 Decision 절 원문:
 
@@ -249,7 +250,8 @@ Decision 절 원문:
 > - 시기 특징 문장은 구간(이른·중간·늦은)마다 고정 문장 하나다. 문장은 UX-e2-e3-54-23-01 3절이 정본이다. 구간을 정하는 판정(E2 와 E3 가운데 어느 것, 또는 둘의 조합)과 그에 따른 항목 키의 소축은 엔지니어 트랙이 ADR 에 정한다. 화면은 구간 하나와 소축 하나(E2 또는 E3)만 받는다.
 > - 진입은 DESIGN.md `entry-link`(장밋빛 gold 글자·700·밑줄 4px 띄움·높이 44px)의 링크이고 ink 바탕에 놓는다(4.91:1). 채운 버튼이 아니다. 같은 화면 위쪽 유료 안내 자리가 이미 주 행동이라 화면에 주 CTA 가 둘 생기지 않게 한다(ui-quality 1절 덧붙임). 끝 화살표·가운데점을 쓰지 않는다.
 > - 진입 문구는 누르면 일어날 일과 가격을 말한다: `10년 단위 인생 흐름 상세 보기 (1,000원)`. 괄호 안은 그 언어 판 luck-deep 기존 가격 표기다.
-> - 판매가 꺼진 언어 판(UXDR-0018)에서는 결제 화면이 없어 진입을 두지 않는다.
+> - 진입의 목적지는 유료 안내 자리 기존 구매 버튼과 같은 앵커 주소다. 그 버튼이 결과 상태에 따라 결제 구획·성별 고르기·생년월일 입력 가운데 한 곳으로 보내면 진입도 같은 곳으로 보낸다. 진입 자리에 결제 폼을 하나 더 그리지 않는다. 같은 폼을 하나 더 두면 동의 체크가 없어 눌러도 결제창이 열리지 않는다(Q-e2-e3-54-23-04 답 「기존 구매 버튼과 같은 자리」).
+> - 진입을 두지 않는 결과: 판매가 꺼진 언어 판(UXDR-0018), 판매를 막은 EU·영국 접속(global-launch), luck-deep 결제 확인을 기다리는 결과, luck-deep 결제가 확인된 결과. 눌렀을 때 막힘 안내로 보내지 않고 처음부터 그리지 않으며 빈자리를 두지 않는다(Q-e2-e3-54-23-05 답 「둘 다 숨기기」).
 > - 유형 이름과 E2·E3 특징 문장의 새 글 규칙: 「피다」 계열 시기 뜻으로 말하고 현재 국면 낱말을 쓰지 않는다. 한국어 금지 목록은 PRD AC-e2-e3-54-23-014 의 다섯(현재·지금·올해·요즘·국면)이고 en 판은 now·current·this year·these days·phase 로 제안한다. 엔지니어·QA 트랙이 이 목록을 시험 목록으로 받는다.
 > - `result_section_view` 는 시기 특징 문장 요소가 처음 절반 이상 화면에 들어올 때 한 번 나간다고 정한다.
 

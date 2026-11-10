@@ -3,11 +3,11 @@
 doc-type: task
 template-version: task/v1.0
 created: 2026-11-05
-last-reviewed: 2026-11-05
+last-reviewed: 2026-11-10
 status: todo
 epic-key: e2-e3-54-23
 task-id: TASK-7
-deps: [TASK-0m, TASK-6]
+deps: [TASK-0m, TASK-21]
 kind: impl
 owner_function: engineer
 risk: high
@@ -44,19 +44,20 @@ superseded-by: null
 
 ## 3. 의존성
 
-- 선행 task: TASK-0m, TASK-6(TC-018·028·029 가 `followLuckDeepEntryForTest` 와 진입을, TC-026·028·029 가 TASK-17(dropped 된 TASK-5 를 대신한다)의 시기 항목과 `traitAxisOfSource` 를 쓴다. `ReactionList.tsx` 를 TASK-17·6 이 먼저 고친다)
+- 선행 task: TASK-0m, TASK-21(dropped 된 TASK-6 을 대신한다. TC-018·028·029 가 `followLuckDeepEntryForTest` 와 진입을, TC-026·028·029·030 이 TASK-17(dropped 된 TASK-5 를 대신한다)의 시기 항목과 `traitAxisOfSource` 를 쓴다. `ReactionList.tsx` 를 TASK-17·21 이 먼저 고친다). TC-018·028·029·030 을 새 판으로 쓰는 TASK-20 은 TASK-21 의 선행이다.
 - 외부 자원·결정: 처리방침 GA4 처리 항목 글이 새 이벤트를 담지 않는 문제는 ADR-0027 N절 상류 확인 요청 첫째의 답을 기다린다. 이 task 는 코드만 바꾸고 처리방침을 고치지 않는다.
 
 ## 4. 검증 기준
 
 - [ ] V1 [widget]: `corepack pnpm test test/acceptance/e2-e3-54-23` 에서 TC-e2-e3-54-23-022(마운트마다 `result_view` 1건, 다시 렌더 그대로, 새 마운트 2건, 경로 없음)·023(`typeChangeFlag` 일곱 경우, 200개 상한, `resultPathKey` 셋, 동의 `denied` 0건·저장소 0번, 고르기 전 → 허용 뒤 1건)·025(문턱 0.5, 0.3 에서 0건·0.6 에서 1건·다시 들어와도 1건, 새 마운트 2건, 관찰자 없으면 0건)의 테스트가 모두 통과한다.
-- [ ] V2 [widget]: 같은 실행에서 TC-e2-e3-54-23-026(저장 `{ axis: 'E2', value: 'yes' }`, 다른 소축 `no`, 값 바꾸기, 지우기·저장소 오류·오프라인 0건, `aria-pressed="true"` 가 이벤트보다 앞)·018(두 진입 모두 그 결과의 luck-deep 결제 화면, `checkout_view` 1건씩)·028(이벤트 다섯 모두 있고 매개변수에 출생 입력·결과 아이디 0)·029(GA4 를 막아도 결과·저장됨·진입 동작, 오류 0)의 테스트가 모두 통과한다.
-- [ ] V3 [widget]: 같은 실행에서 `baseline: green` TC-e2-e3-54-23-027·031·032(구매 버튼 `purchase_button_click` 1건, 태그 1개, 두 이벤트 각 1건이 epic-20261102 정의와 같음)의 테스트가 여전히 통과한다.
+- [ ] V2 [widget]: 같은 실행에서 TC-e2-e3-54-23-026(저장 `{ axis: 'E2', value: 'yes' }`, 다른 소축 `no`, 값 바꾸기, 지우기·저장소 오류·오프라인 0건, `aria-pressed="true"` 가 이벤트보다 앞)·018(국내 판매·국내 밖 판매 두 갈래에서 진입 `href` 가 판매 자리 앵커 주소와 같고, 결제 구획으로 가는 결과마다 따라간 뒤 `checkout_view` 정확히 1건 `{ product: 'luck-deep' }`, 그 밖 새 이벤트 이름 0)·028(이벤트 다섯 모두 있고 매개변수에 출생 입력·결과 아이디 0)·029(GA4 를 막아도 결과·저장됨·진입 동작, 오류 0)의 테스트가 모두 통과한다. TC-018 이 출력하는 「따라가지 않은 렌더의 `checkout_view` 수」 를 PR 본문에 옮긴다(0 이 아니면 ADR-0027 N절 조건부 상류 확인 요청 셋째의 근거, INDEX N절).
+- [ ] V3 [widget]: 같은 실행에서 `baseline: green` TC-e2-e3-54-23-027·030·031·032(구매 버튼 `purchase_button_click` 1건, GA4 스크립트 불러오기 실패에도 결과 화면 요소 동작·오류 0, 태그 1개, 두 이벤트 각 1건이 epic-20261102 정의와 같음)의 테스트가 여전히 통과한다.
 - [ ] V4 [static]: CIC-0001 다섯 명령이 이 순서로 모두 종료 코드 0 이다. `rg -n "googletagmanager|gtag\(" apps/web --glob '!**/__tests__/**' --glob '!**/test-support/**'` 의 결과가 `apps/web/components/analytics/AnalyticsLoader.tsx` 와 `apps/web/lib/analytics/client.ts` 밖에서 0줄이다.
-- [ ] V5 [device]: TC-e2-e3-54-23-030 서명 준비 — 개발 서버를 GA4 시험 속성 측정 ID 로 띄우는 방법(빌드 설정 파일이나 package 스크립트, 운영 속성 ID 아님)과 Chrome 요청 차단 목록 셋을 구현 문서에 적는다. 서명 자체는 사람이 S5 에서 한다. `corepack pnpm test test/acceptance integration_test/acceptance` 에서 base(epic root)에서 통과하던 테스트가 하나도 실패하지 않고, `git diff --name-only origin/epic/e2-e3-54-23...HEAD` 가 `test/acceptance/**`·`integration_test/acceptance/**` 를 담지 않는다.
+- [ ] V5 [integration·widget·golden]: `corepack pnpm test test/acceptance integration_test/acceptance` 에서 base(epic root)에서 통과하던 테스트가 하나도 실패하지 않고, `git diff --name-only origin/epic/e2-e3-54-23...HEAD` 가 `test/acceptance/**`·`integration_test/acceptance/**` 를 담지 않는다.
 
 ## N. Notes
 
 - `type_changed` 는 같은 브라우저가 해 경계 앞뒤에 연 링크만 잡는다. 다른 브라우저의 같은 링크는 배포 전제 시험(TC-033)과 TASK-8 체크리스트의 해 경계 확인이 덮는다(ADR-0027 3절 Negative).
 - 2026-11-07 S4a 재계획에서 2·3절의 TASK-5 언급을 그것을 대신하는 TASK-17 로 바꿨다. deps·V 는 바꾸지 않았다.
+- 2026-11-10 S4a 재계획에서 고쳤다. 선행 TASK-6 을 그것을 대신하는 TASK-21 로 바꿨다(dropped task 는 선행 완료로 세지 않는다). 테스트 계획 새 판(Q-e2-e3-54-23-04·05·06·07 답)에서 TC-018·028·029 가 판매 자리 기준 관측으로 바뀌고 TC-030 이 device_manual 에서 `baseline: green` widget TC 로 바뀌어 V2 의 TC-018 설명, V3 의 TC-030, V5(서명 준비를 지우고 회귀 확인만 남김)를 고쳤다. 원문은 `context/TASK-7.md` 3절 새 판과 `context/TASK-20.md` 이다. `tested-by` 와 2절 범위는 그대로다.
 - `ANALYTICS_EVENT_PARAMS` 의 값 타입을 넓힌 뒤에도 기존 넷의 허용 키 단언(epic-20261102 인수 시험)이 그대로 서야 한다(테스트 계획 5절).

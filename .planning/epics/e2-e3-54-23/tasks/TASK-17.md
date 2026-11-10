@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-07
 last-reviewed: 2026-11-07
-status: todo
+status: done
 epic-key: e2-e3-54-23
 task-id: TASK-17
 deps: [TASK-0m, TASK-4, TASK-16]
@@ -24,6 +24,7 @@ related:
   - .planning/epics/e2-e3-54-23/tasks/TASK-5.md
 supersedes: TASK-5
 superseded-by: null
+evidence: verify-e2-e3-54-23-TASK-17-ca78b9411023
 ---
 
 # TASK-17: 결과 읽기에 E2 시기 특징 칸과 유형 키 칸을 싣고 성격 특징 목록에서 E2·E3 문장을 빼며 결과를 만든 브라우저는 반응 묶음 끝 시기 항목, 다른 브라우저는 유형 다음 timing_block 으로 그리고 반응 API 가 시기 항목 키를 받는다(TASK-5 를 대신한다)
@@ -71,3 +72,23 @@ superseded-by: null
 - TASK-5 워커가 남긴 가지(`feat/e2-e3-54-23-TASK-5` 류)에 결과 읽기·조립·시기 항목의 앞선 작업이 있다. 이 task 워커는 그 가지를 참고로 읽을 수 있지만 PR base·브랜치는 이 task 이름으로 새로 연다(TASK-16 머지 뒤 epic root 에서). 옛 PR 을 닫는 일은 사람 몫이다.
 - 화면 batch 를 끝낼 때 `ui-quality.md` 5절 출시 전 확인(375·1280 폭, 키보드, 동작 줄이기, 빈·로딩·오류 상태)을 개발 서버에서 보고 구현 문서에 적는다. 시기 항목 저장됨 표시는 gold 글자가 아니라 gold-soft 글자다(DESIGN.md U-15, UXDR-0021 N절).
 - 시기 항목은 `TrackOnFirstView` 로 감싸지만 이 task 에서 그 컴포넌트는 TASK-0a 스텁(자식만 그림)이다. 이벤트가 실제로 나가는지는 TASK-7 의 TC-025 가 본다.
+
+### blocked 사유 (2026-11-08)
+
+멈춘 이유: 구현은 끝났는데 QA 소유 시험이 낡았거나 테스트 계획과 다르거나 ADR 대로 바꾼 이름을 아직 써서 그 시험을 고쳐야 통과한다(워커가 밝혔거나 검증이 래칫 red 를 그렇게 다시 읽었다) (`needs_test_fix`)
+재개 조건: QA 시험 수정 task 가 원 task PR 가지에서 시험을 고쳐 그 가지에 머지하면 하네스가 in_progress 로 돌리고 고아 복구가 다시 검증한다(pipeline.yaml test_fix: auto). 꺼져 있었으면 `sdlc model-config-set test_fix auto` 로 켠 뒤 `sdlc model-task-unblock <epic> <task>` 를 부르면 미룬 요청으로 시험 수정 task 를 연다
+근거: 워커 마커 BLOCK_REASON=needs_test_fix · 워커가 적은 이유: 멈춘 이유: 구현과 게이트는 green 이고 draft PR #426 을 열었지만 앞 에픽 렌더 골든 넷이 의도한 새 화면 요소 때문에 red 라 task 3절대로 QA 시험 수정이 필요하다 · 세션 f8696d91-6719-4443-b283-ccbfc85d96a7 · 기록: ultra_run_one (2026-11-08)
+
+### 시험 수정 요청 (2026-11-08)
+
+QA 시험 수정 task TASK-18 를 만들었다. 대상: `test/acceptance/seo-geo-aeo/golden-private.test.ts`, `integration_test/acceptance/fortune-calendar/non-korean-hidden.test.ts`, `test/acceptance/fortune-calendar/golden-closed-phase.test.tsx`, `test/acceptance/fortune-calendar/golden-non-korean.test.tsx`. 그 PR 은 이 task PR 가지 `feat/e2-e3-54-23-TASK-17` 로 올라간다. 머지되면 하네스가 이 task 를 in_progress 로 돌리고 고아 복구가 다시 검증한다.
+
+### 시험 수정 머지 (2026-11-08, TASK-18)
+
+QA 시험 수정 task TASK-18 PR #428 가 에픽 브랜치에 머지됐다. 하네스가 이 task 를 in_progress 로 돌렸고 고아 복구가 에픽 브랜치를 이 PR 에 합친 뒤 구현 문서에 결정 기록 줄을 더하고 다시 검증한다.
+
+### blocked 사유 (2026-11-08)
+
+멈춘 이유: 메인 루트 설정으로 다시 돌린 게이트가 red 다 (`gate_red`)
+재개 조건: 게이트 red 원인을 고친 커밋을 PR 브랜치에 올린 뒤 todo 로 되돌린다
+근거: PR #426 (https://github.com/sean5940/crossfate/pull/426) · head 9e20d99 · 게이트: GATE_VERIFY_RESULT=red checks=5 sha=9e20d999 tree=b94bb8b754fee6fb80cefe2718acbe613f16e89a tests=unset · 실패: gate: corepack pnpm test --exclude '**/acceptance/**' · 검증: ultra_verify (2026-11-08)

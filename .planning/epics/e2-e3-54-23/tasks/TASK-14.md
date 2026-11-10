@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-07
 last-reviewed: 2026-11-07
-status: todo
+status: done
 epic-key: e2-e3-54-23
 task-id: TASK-14
 deps: [TASK-0m]
@@ -19,6 +19,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-e2-e3-54-23-TASK-14-f4a24784d23c
 ---
 
 # TASK-14: ADR-0026 2.11·6절이 새로 더한 화면 유형 이름(앞말)·갈림 수·운세 달력 묶음 심볼을 타입 기본값 스텁으로 둔다
@@ -58,3 +59,15 @@ superseded-by: null
 - 2026-11-07 S4a 재계획에서 새로 두었다(INDEX N절). TASK-5 가 「유형 이름 앞말을 화면에서 지울지, TC-020·021 을 앞말 없는 입력으로 한정할지」 로 `needs_human` 에 막혔고 Q-e2-e3-54-23-03 답 「시험 고치기」 로 ADR-0026(2.4·2.11·6절)·테스트 계획(TC-001·009·012·015·020·021·033)이 다시 승인됐다. 새 판 TC 를 red-first 로 쓰려면 새 심볼 스텁이 먼저 있어야 해서 TASK-0m 뒤 첫 task 로 둔다. 같은 꼴의 앞선 task 는 TASK-9 다.
 - 스텁 기본값은 새 판 TC 가 assertion 으로 실패하게 하는 값이다: 화면 유형 이름 머리 단언(`typeNamePrefix(TYPE_NAME_PREFIX_MIN_SPLITS, locale)` 이 빈 글이 아님)이 `null` 에서, TC-015 의 「`TYPE_NAME_PREFIXES[locale]` 가 비어 있지 않음」 이 빈 배열에서, TC-009·012 의 `yearText` 대조가 `''` 에서 실패한다. ADR 이 값을 정한 `TYPE_NAME_PREFIX_MIN_SPLITS` 말고는 기대값을 넣지 않는다.
 - S4a 가 본 Source(epic root `5d3cb744`): 앞말은 지금 `typeNameFor(key, mixedCount, locale)`(`packages/narrate/src/typeNames.ts:114-132`)가 `mixedCount < 5` 면 붙이지 않고 아니면 `pack(locale).types.mixedPrefixes[mixedCount % 길이]` 를 `mixedName` 틀로 잇는다. 결과 읽기(`apps/web/server/result-view/result-reading.ts:71-74`)는 `crossRead(computeAll(input, referenceTime))` 의 `splits.length` 로 그것을 부른다. 몸체를 이 규칙으로 채우는 일은 TASK-16 이다.
+
+### blocked 사유 (2026-11-07)
+
+멈춘 이유: 메인 루트 설정으로 다시 돌린 게이트가 red 다 (`gate_red`)
+재개 조건: 게이트 red 원인을 고친 커밋을 PR 브랜치에 올린 뒤 todo 로 되돌린다
+근거: PR #422 (https://github.com/sean5940/crossfate/pull/422) · head f4a2478 · 게이트: GATE_VERIFY_RESULT=red checks=5 sha=f4a24784 tree=9598c06bf5d3f50f69bfce31cf4cb735e466533a tests=unset · 실패: gate: corepack pnpm test --exclude '**/acceptance/**' · 검증: ultra_verify (2026-11-07)
+
+### blocked 사유 (2026-11-07)
+
+멈춘 이유: 독립 검토의 차단 finding 이 반증에서 살아남았다 (`review_block`)
+재개 조건: 원장 task_verify_blocked 행과 판정 캐시의 차단을 고친 커밋을 올린 뒤 todo 로 되돌린다
+근거: PR #422 · head f4a2478 · review: {"cached": false, "fallback": "same_runtime", "independence": "process-only", "manifest_sha": "7ac6b279b88a5948d3846dd3260d3165349f86d4ea82aa4d7df9109ed2b84523", "ok": false, "producer": "claude", "producer_source": "actual", "reason": "review_block", "risk": "low", "runtime": "claude", "slots": ["review/build/s1", "refute/build/2dae1a97d445"], "survivors": ["TASK-e2-e3-54-23-14|build-engineer-01"… · 검증: sdlc_task_verify (2026-11-07)

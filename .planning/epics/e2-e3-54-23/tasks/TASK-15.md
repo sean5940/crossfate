@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-07
 last-reviewed: 2026-11-07
-status: todo
+status: done
 epic-key: e2-e3-54-23
 task-id: TASK-15
 deps: [TASK-0m, TASK-14]
@@ -20,6 +20,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-e2-e3-54-23-TASK-15-c41600203739
 ---
 
 # TASK-15: 새 판 테스트 계획대로 화면 유형 이름(앞말 포함)과 운세 달력 묶음을 보는 TC 일곱을 고쳐 쓰고 골든 year-calendar 를 새 칸으로 다시 뽑아 TASK-14 스텁 위에서 assertion 으로 실패하는지 확인한다

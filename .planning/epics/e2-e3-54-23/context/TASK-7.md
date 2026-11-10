@@ -6,9 +6,11 @@ S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 TASK-7 이 �
 
 | 원본 경로(Product) | git_blob | 이 파일의 절 |
 |---|---|---|
-| decisions/adr/0027-timing-item-entry-and-events.md | be85e9dd68ffbe19f589a28653721db88b7913a7 | 2절(2.5·2.6) |
-| decisions/adr/0028-deployment.md | 622a3fe99a7bf90040ef6a89a485dcd028620a90 | 2절 끝(7절 전제 일부) |
-| epics/e2-e3-54-23/test-plan.md | fd4f7fa030a0b01b8fa106c9b3802a929986fbe2 | 3절(TC 원문) |
+| decisions/adr/0027-timing-item-entry-and-events.md | a69f15ac0c5122db5b1fde9efe9fd3178a88b5e4 | 2절(2.5·2.6) |
+| decisions/adr/0028-deployment.md | 2e1c160a523b406bdd0944198039eecc98a60f1e | 2절 끝(7절 전제 일부) |
+| epics/e2-e3-54-23/test-plan.md | d6d46f6aa020ca1752ec3d3b5d10866fe6b0700b | 3절(TC 원문) |
+
+2026-11-10 S4a 재계획(Q-e2-e3-54-23-04·05·06·07 답)에서 세 해시를 새 판으로 고쳤다. 2절 발췌(ADR-0027 2.5·2.6, ADR-0028 7절 두 줄)는 새 판과 글자가 같다. 3절의 TC-018·028·029·030 을 새 원문으로 바꿨다(018·028·029 는 판매 자리 기준 관측, 030 은 device_manual 에서 `baseline: green` widget). 진입 쪽 공통 규칙(`BUY_BUTTON`, 「판매 자리와 판매 갈래」, 구매 상태)은 `context/TASK-20.md` 2절이다. 나머지 TC 발췌는 글자가 같다.
 
 2026-11-06 두 번째 재계획(Q-e2-e3-54-23-02 답 「조건 낮추기」)에서 ADR-0028·테스트 계획 해시를 새 판으로 고쳤다. 그 판의 변경(유형 분포 배포 전제·기록 줄)은 이 파일의 발췌에 닿지 않는다. ADR-0027 은 바뀌지 않았다.
 
@@ -42,12 +44,12 @@ ADR-0028 7절 「이 에픽이 지킬 전제」 가운데 이 task 에 닿는 �
 
 ## 3. TC 원문 (테스트 계획 2절)
 
-### TC-e2-e3-54-23-018 두 진입 모두 그 결과의 luck-deep 결제 화면을 열고 checkout_view 가 1건씩 나간다
-verifies: AC-e2-e3-54-23-016, AC-e2-e3-54-23-022; oracle: widget; observes: EVT-e2-e3-54-23-03
+### TC-e2-e3-54-23-018 두 진입이 같은 결제 구획으로 가고 그 구획이 그려지면 checkout_view 가 1건 나간다
+verifies: AC-e2-e3-54-23-022; oracle: widget; observes: EVT-e2-e3-54-23-03
 
-- 전제: 픽스처 P1·P3 으로 결과 둘 rA·rB 를 만든다. 로캘 `ko`. GA4 대역.
-- 동작: 진입 `timing`·`paid_slot` 마다, 결과 rA·rB 마다 GA4 대역을 다시 놓고 `followLuckDeepEntryForTest({ locale: 'ko', resultId, entry })` 를 부른다.
-- 관측 결과: 넷 모두 `opened` 가 true, `product` 가 `'luck-deep'`, `subjectId` 가 그 결과 아이디다(rA 진입이 rB 를 열지 않는다). 매번 이벤트 가운데 `checkout_view` 가 정확히 1건이고 사용자 정의 매개변수가 정확히 `{ product: 'luck-deep' }` 이다. 진입을 누르는 것만으로 다른 이벤트 이름이 생기지 않는다(`checkout_view` 밖 이벤트 0건).
+- 전제: 픽스처 P1·P3 으로 결과 둘 rA·rB 를 만든다. luck-deep 구매 기록 없음, 로캘 `ko`, 판매 열림. 판매 갈래 둘: 국내 판매 `KR` 과 국내 밖 판매 `FOREIGN_SALE_COUNTRY`(1절 「판매 자리와 판매 갈래」, 그 머리 단언). GA4 대역.
+- 동작: (결과, 나라)마다 GA4 대역을 다시 놓고 진입을 따라가지 않은 채 `resultPageElement({ locale: 'ko', country, salesOpen: true, store, id: resultId })` 만 렌더해 난 이벤트를 모은다. 다시 GA4 대역을 놓고 `obs = followLuckDeepEntryForTest({ locale: 'ko', resultId, country, salesOpen: true })` 를 부른다.
+- 관측 결과: (결과, 나라)마다 `obs.entryHref === obs.saleSpotHref` 다. 국내 밖 판매 갈래에서는 `obs.entryHref === obs.buyButtonHref` 도 참이다(유료 안내 자리 구매 버튼이 판매 자리다). 국내 판매 갈래에서는 결과 본문의 결제 구획이나 성별 고르기가 판매 자리이고 `obs.buyButtonHref` 가 null 이다(Q-e2-e3-54-23-06). 시기 특징 뒤 진입과 결과 화면의 기존 판매 자리가 같은 앵커 주소로 가므로 어느 진입으로 열어도 같은 결제 구획의 같은 이벤트다(ADR-0027 2.4). 국내 판매 갈래에서 `obs.anchor` 가 `checkout_section` 인 결과가 하나 이상 있다(먼저 단언). 그 결과마다 따라간 뒤 이벤트 가운데 `checkout_view` 가 정확히 1건이고 사용자 정의 매개변수가 정확히 `{ product: 'luck-deep' }` 이며, `obs.checkout.productId` 가 `'luck-deep'`, `obs.checkout.targetId` 가 그 결과 아이디다(rA 진입이 rB 를 열지 않는다). `obs.anchor` 가 `checkout_section` 이 아닌 결과는 결제 구획이 아직 그려지지 않아 `checkout_view` 가 0건이다. 따라가는 동안 `checkout_view`·`result_view`·`result_section_view` 밖 이벤트 이름이 0건이다(진입을 누르는 것만으로 새 이벤트가 생기지 않는다). 따라가지 않은 렌더에서 난 `checkout_view` 수는 테스트 출력에 한 줄 남긴다. 기준이 아니다(그 수가 0 이 아니면 결과 페이지 안 결제 구획이 열릴 때가 아니라 페이지가 열릴 때 난다는 뜻이라 ADR-0027 N절 조건부 상류 확인 요청의 근거가 된다).
 
 ### TC-e2-e3-54-23-022 결과 보기 추적은 마운트마다 result_view 를 유형 키와 함께 1건 보낸다
 verifies: AC-e2-e3-54-23-019; oracle: widget; observes: EVT-e2-e3-54-23-01
@@ -88,22 +90,22 @@ verifies: AC-e2-e3-54-23-023; oracle: widget; observes: EVT-e2-e3-54-23-04; base
 verifies: AC-e2-e3-54-23-024; oracle: widget
 
 - 전제: 픽스처 P1(생년월일 `1990-05-17`, 성별 남, 출생 시각 `08:30`, 출생지 서울). 그 결과 아이디 rid. GA4 대역. 관찰자 대역. 반응 요청 대역.
-- 동작: 차례로 (1) `ResultViewTracker`(`reading.typeKey`) 렌더 (2) 시기 특징 문장을 감싼 `TrackOnFirstView` 에 `fire(true, 1)` (3) `ReactionList` 에서 `02.timing_yes` 저장 (4) `followLuckDeepEntryForTest({ locale: 'ko', resultId: rid, entry: 'timing' })` (5) 결제 흐름 진입점에서 결제 버튼 누름을 한다. 가로챈 이벤트 모두의 매개변수(기본 칸 포함)와 `window.dataLayer` 항목을 모은다.
+- 동작: 차례로 (1) `ResultViewTracker`(`reading.typeKey`) 렌더 (2) 시기 특징 문장을 감싼 `TrackOnFirstView` 에 `fire(true, 1)` (3) `ReactionList` 에서 `02.timing_yes` 저장 (4) `followLuckDeepEntryForTest({ locale: 'ko', resultId: rid, country: 'KR' })` (5) 결제 흐름 진입점을 렌더하고 결제 버튼을 누른다. 가로챈 이벤트 모두의 매개변수(기본 칸 포함)와 `window.dataLayer` 항목을 모은다.
 - 관측 결과: `result_view`·`result_section_view`·`trait_feedback`·`checkout_view`·`purchase_button_click` 이 모두 1건 이상 있다(먼저 단언). 이벤트마다 사용자 정의 매개변수 키가 `ANALYTICS_EVENT_PARAMS[이름]` 안에 있고 값이 `ANALYTICS_PARAM_VALUES` 의 그 키 허용 값 안에 있다. 모은 값 가운데 다음과 같은 값이 0개다: `1990-05-17`·`19900517`·`1990.05.17`·`1990/05/17`·`08:30`·`0830`·`male`·`남`·`남성`·`M`·`Seoul`·`서울`·rid. 길이 4 이상인 그 값(`1990-05-17`·`19900517`·`1990.05.17`·`1990/05/17`·`08:30`·`0830`·`male`·`Seoul`·rid)을 담은 값도 0개다(`page_location`·`page_referrer` 포함).
 
 ### TC-e2-e3-54-23-029 GA4 를 막아도 결과·반응 저장·진입이 동작하고 오류가 없다
 verifies: AC-e2-e3-54-23-025; oracle: widget
 
 - 전제: 픽스처 P1 결과. 분석 동의 허용 쿠키, 측정 ID `G-TEST1234`. GA4 를 막는다: `window.gtag` 가 throw 하는 함수, `window.dataLayer.push` 가 throw, 주소에 `googletagmanager.com`·`google-analytics.com` 이 든 `fetch`·`navigator.sendBeacon`·`Image.src`·`script` 삽입이 실패하게 대역을 둔다. `console.error` 와 `window` 의 `error`·`unhandledrejection` 이벤트, 프로세스의 `unhandledRejection` 을 센다. 반응 요청 대역(1절).
-- 동작: 같은 jsdom 에서 `resultPageElement('ko', rid)` 를 `react-dom/server` 로 렌더해 텍스트를 읽는다. `ResultViewTracker`, 시기 특징을 감싼 `TrackOnFirstView`(`fire(true, 1)`), `ReactionList` 를 렌더하고 `02.timing_yes` 를 누른다. `followLuckDeepEntryForTest({ locale: 'ko', resultId: rid, entry: 'timing' })` 를 부른다.
-- 관측 결과: 서버 렌더 텍스트에 시기 특징 문장과 `TYPE_NAME_KEY` 요소가 있다. 누른 뒤 `02.timing_saved` 가 보이고 `02.timing_yes` 가 `aria-pressed="true"` 다. `02.timing_error` 와 `role="alert"` 요소가 0개다. 진입 결과의 `opened` 가 true, `product` 가 `'luck-deep'` 이다. `console.error` 호출·`error`·`unhandledrejection`·`unhandledRejection` 이 모두 0이다.
+- 동작: 같은 jsdom 에서 `resultPageElement('ko', rid)` 를 `react-dom/server` 로 렌더해 텍스트를 읽는다. `ResultViewTracker`, 시기 특징을 감싼 `TrackOnFirstView`(`fire(true, 1)`), `ReactionList` 를 렌더하고 `02.timing_yes` 를 누른다. `obs = followLuckDeepEntryForTest({ locale: 'ko', resultId: rid, country: 'KR' })` 를 부른다.
+- 관측 결과: 서버 렌더 텍스트에 시기 특징 문장과 `TYPE_NAME_KEY` 요소가 있다. 누른 뒤 `02.timing_saved` 가 보이고 `02.timing_yes` 가 `aria-pressed="true"` 다. `02.timing_error` 와 `role="alert"` 요소가 0개다. 진입은 `obs.entryCount` 1, `obs.entryHref === obs.saleSpotHref`, `obs.saleSpot` 이 null 이 아니며 `obs.targetFound` 가 null 이 아니면 true 이고, `obs.checkout` 이 null 이 아니면 `checkoutOpened` true·`productId` `'luck-deep'`·`error` null 이다. `console.error` 호출·`error`·`unhandledrejection`·`unhandledRejection` 이 모두 0이다.
 
-### TC-e2-e3-54-23-030 실제 브라우저에서 GA4 요청을 막아도 결과·반응·진입이 동작한다
-verifies: AC-e2-e3-54-23-025; oracle: device_manual
+### TC-e2-e3-54-23-030 GA4 스크립트를 불러오지 못해도 동의 문맥 안 결과 화면 요소가 동작하고 오류가 없다
+verifies: AC-e2-e3-54-23-025; oracle: widget; baseline: green
 
-- 전제: 이 에픽 코드가 든 개발 서버를 GA4 시험 속성 측정 ID 로 띄운다(운영 속성 ID 를 쓰지 않는다). Chrome DevTools 요청 차단에 `*googletagmanager.com*`·`*google-analytics.com*`·`*analytics.google.com*` 을 넣는다.
-- 동작: 새 브라우저 문맥에서 분석 동의를 허용하고 생년월일을 내 결과를 만든다. 결과 화면을 끝까지 내리며 시기 특징 항목의 맞다를 누르고, 그 뒤 진입을 누른다. 결과 링크를 다른 브라우저 문맥(같은 차단)으로 열어 시기 특징 문단과 진입을 확인한다.
-- 관측 결과: 결과와 시기 특징 문장이 보이고 맞다를 누르면 `저장됨` 이 보이며 진입을 누르면 그 결과의 luck-deep 결제 화면이 열린다. 그동안 화면에 오류 문구가 0개이고 콘솔에 잡히지 않은 오류(Uncaught)가 0건이다. 네트워크 탭에 차단된 GA4 요청이 하나 이상 있다(차단이 실제로 걸렸다). 서명에 서버·커밋·Chrome 판·차단 목록·스크린샷 위치를 적는다.
+- 전제: 분석 동의 허용. 루트 레이아웃과 같은 감쌈 `renderWithConsent(element, { locale: 'ko', initialConsent: 'granted' })`(TC-e2-e3-54-23-031 과 같다), 측정 ID `G-TEST1234`. 픽스처 P1 결과 rid 와 `reading = buildResultReading(input, 'ko', R0)`. GA4 대역을 놓지 않는다(실제 `AnalyticsLoader` 경로를 본다). 관찰자 대역과 반응 요청 대역(1절). `console.error` 와 `window` 의 `error`·`unhandledrejection` 이벤트, 프로세스의 `unhandledRejection` 을 센다.
+- 동작: 감쌈 안에 `ResultViewTracker`(`reading.typeKey`), 시기 특징 문장을 감싼 `TrackOnFirstView`, `ReactionList`(TC-e2-e3-54-23-026 과 같은 `items`·`timingItem`)를 함께 렌더한다. `src` 가 `https://www.googletagmanager.com/gtag/js` 로 시작하는 `script` 요소를 찾아 `error` 이벤트를 보낸다(스크립트를 불러오지 못했다). 그 뒤 관찰자 대역을 `fire(true, 1)` 로 움직이고 `02.timing_yes` 를 누른다. 언마운트한다.
+- 관측 결과: 그 `script` 요소가 정확히 1개 있었다(불러오기를 실제로 시도했다, 먼저 단언). 오류 이벤트 뒤에도 시기 특징 문장이 보이고, 누른 뒤 `02.timing_saved` 가 보이며 `02.timing_yes` 가 `aria-pressed="true"` 다. `02.timing_error` 와 `role="alert"` 요소가 0개다. `console.error` 호출·`error`·`unhandledrejection`·`unhandledRejection` 이 모두 0이다. 요청 차단 뒤 동작(TC-e2-e3-54-23-029)과 나눠 스크립트 불러오기 실패만 본다. 앞 판의 실제 브라우저 서명 TC 를 바꾼 것이다(N절 14).
 
 ### TC-e2-e3-54-23-031 결과 페이지와 결제 화면마다 GA4 태그가 하나다
 verifies: AC-e2-e3-54-23-026; oracle: widget; baseline: green

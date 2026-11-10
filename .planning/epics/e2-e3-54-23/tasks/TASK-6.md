@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-05
 last-reviewed: 2026-11-06
-status: todo
+status: dropped
 epic-key: e2-e3-54-23
 task-id: TASK-6
 deps: [TASK-0m, TASK-17]
@@ -61,3 +61,9 @@ superseded-by: null
 - 2026-11-07 S4a 재계획에서 `deps` 와 3절의 선행 TASK-5 를 TASK-17 로 바꿨다. TASK-5 가 `needs_human`(유형 이름 앞말)으로 막혀 dropped 됐고 TASK-17 이 그 범위를 넘겨받았다. dropped task 는 선행 완료로 세지 않아 그대로 두면 이 task 가 ready 가 되지 못한다. 나머지 본문은 바꾸지 않았다. 결과 화면 유형 이름(앞말 포함)은 TASK-16 이 정하고 이 task 는 건드리지 않는다.
 - 진입은 보조 단계다. 같은 화면 위쪽 유료 안내 자리가 주 행동이라 채운 버튼으로 두지 않는다(UXDR-0021 4절 C). gold 글자는 ink 바탕 위에서만 4.91:1 합격이고 라일락·살구 면 위에는 두지 않는다.
 - 두 진입이 같은 결제 화면을 열고 그때 `checkout_view` 가 한 번 나가는지는 GA4 대역을 쓰는 TC-e2-e3-54-23-018 이 TASK-7 에서 본다. 이 task 의 `followLuckDeepEntryForTest` 가 그 TC 의 핵심이므로 TASK-7 에서 018 이 실패하면 이 task 코드부터 본다.
+
+### blocked 사유 (2026-11-08)
+
+멈춘 이유: 워커가 사람 판단이 필요하다고 멈췄다 (`needs_human`)
+재개 조건: 워커 로그·PR 본문에 남긴 질문의 답을 정한 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=needs_human · 워커가 적은 이유: WORKER_RESULT=pr_opened pr=https://github.com/sean5940/crossfate/pull/429 · 세션 fa6d1d2d-79b9-46c8-abe0-58b8dc6dce80 · 기록: ultra_run_one (2026-11-08)
