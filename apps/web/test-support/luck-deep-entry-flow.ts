@@ -1,21 +1,28 @@
 // 시험 진입점이라 운영 코드가 import 하지 않는다.
 //
 // 결과 페이지의 luck-deep 진입을 그 렌더의 판매 자리 앵커 주소와 견주고 앵커를 따라가 결제가 무엇을 여는지 본다(ADR-0027 6절).
-// 구현 전 스텁이다(TASK-21 이 채운다). 스텁 값은 새 판 인수 시험이 assertion 으로 실패하게 하는 값이다.
-import type { Locale as AppLocale } from "@crossfate/narrate";
+//
+// 렌더 트리를 얻는 길: 판매 화면 시험 진입점 `resultPageElement`(components/global-launch/__tests__/sale-screens.tsx, ADR-0012 6절).
+//   나라와 판매 열림을 입력으로 정해 페이지를 그린 요소 트리를 받는다.
+// 판매 자리는 페이지가 고른 값을 읽지 않고 트리에 그려진 요소로 다시 낸다.
+//   판매 제안이 sell 인 OfferArea 면 offer_buy_button, 아니면 판매 불가가 아닌 Paywall 이면 checkout_section,
+//   아니면 GenderPick 이면 gender_select, 아무것도 없으면 null 이다.
+// 시험 파일이 먼저 가려야 하는 모듈은 sale-screens.tsx 머리말과 paid-entry-flow.ts 머리말을 따른다.
+import { isValidElement, type ComponentProps, type ReactElement, type ReactNode } from "react";
+import { vi } from "vitest";
 
-import type { LuckDeepCheckoutAnchor, LuckDeepSaleSpot } from "@/components/result-layout/luck-deep-checkout-href";
+import { GenderPick } from "@/components/GenderPick";
+import { OfferArea } from "@/components/global-launch/OfferArea";
+import { Paywall } from "@/components/Paywall";
+import { LuckDeepEntry } from "@/components/result-layout/LuckDeepEntry";
+import {
+  luckDeepCheckoutHref,
+  type LuckDeepCheckoutAnchor,
+  type LuckDeepSaleSpot,
+} from "@/components/result-layout/luck-deep-checkout-href";
+import { localePath, type SupportedLocale } from "@/i18n/config";
+import { getReading } from "@/lib/store";
 import type { PaidEntryCheckoutObservation } from "@/test-support/paid-entry-flow";
-
-/**
- * 앞 판 관측 꼴이다. 지금 인수 시험(TC-018·028·029 앞 판)이 읽어서 남겼다.
- * TASK-20 이 시험을 새 꼴로 고친 뒤 TASK-21 이 지운다.
- */
-export interface CheckoutScreenObservation {
-  opened: boolean;
-  product: string | null;
-  subjectId: string | null;
-}
 
 export interface LuckDeepEntryObservation {
   /** `[data-ux-key="ux.e2_e3_54_23.01.luck_deep_entry"]` 수. */
@@ -36,32 +43,117 @@ export interface LuckDeepEntryObservation {
   targetFound: boolean | null;
   /** anchor 가 checkout_section 이면 결제 진입 결과, 아니면 null. */
   checkout: PaidEntryCheckoutObservation | null;
-  /** 앞 판 칸. TASK-21 이 지운다. */
-  opened?: CheckoutScreenObservation["opened"];
-  /** 앞 판 칸. TASK-21 이 지운다. */
-  product?: CheckoutScreenObservation["product"];
-  /** 앞 판 칸. TASK-21 이 지운다. */
-  subjectId?: CheckoutScreenObservation["subjectId"];
+}
+
+type AnyElement = ReactElement<Record<string, unknown>>;
+
+/** 함수 컴포넌트를 부르지 않고 요소와 요소를 담은 prop(children·paidSlot·luckDeepEntry 등)만 따라가며 요소를 모은다. */
+function elementsIn(node: ReactNode, found: AnyElement[] = []): AnyElement[] {
+  if (Array.isArray(node)) {
+    for (const child of node) elementsIn(child, found);
+    return found;
+  }
+  if (!isValidElement<Record<string, unknown>>(node)) return found;
+  found.push(node);
+  for (const value of Object.values(node.props)) {
+    if (Array.isArray(value) || isValidElement(value)) elementsIn(value as ReactNode, found);
+  }
+  return found;
+}
+
+/** 요소 타입을 이미 가려낸 뒤 그 컴포넌트의 prop 으로 읽는다. */
+function propsOf<P>(element: AnyElement): P {
+  return element.props as unknown as P;
+}
+
+function anchorOf(href: string | null, locale: SupportedLocale): LuckDeepCheckoutAnchor | null {
+  if (href === "#paywall") return "checkout_section";
+  if (href === "#gender-pick") return "gender_select";
+  if (href === localePath(locale, "/birth")) return "birth_input";
+  return null;
 }
 
 export async function followLuckDeepEntryForTest(input: {
-  locale: AppLocale;
+  locale: SupportedLocale;
   resultId: string;
   country?: string | null;
   salesOpen?: boolean;
-  /** 앞 판 입력. TASK-21 이 지운다. */
-  entry?: "timing" | "paid_slot";
 }): Promise<LuckDeepEntryObservation> {
-  void input;
+  const locale = input.locale;
+  if (locale !== "ko" && locale !== "en") {
+    throw new Error(`followLuckDeepEntryForTest: 판매 화면 시험 진입점은 ko·en 만 그린다(${locale})`);
+  }
+  // 시험 진입점 모듈이 접속 나라 읽기를 대체하므로 페이지 모듈보다 먼저 불러야 한다.
+  const { resultPageElement } = await import("@/components/global-launch/__tests__/sale-screens");
+  const { submitPaidCheckoutEntryForTest } = await import("@/test-support/paid-entry-flow");
+
+  const tree = await resultPageElement({
+    locale,
+    country: input.country ?? null,
+    salesOpen: input.salesOpen,
+    id: input.resultId,
+  });
+  const elements = elementsIn(tree);
+  const entries = elements.filter((element) => element.type === LuckDeepEntry);
+  const sellOffer = elements.find(
+    (element) => element.type === OfferArea && propsOf<ComponentProps<typeof OfferArea>>(element).offer.kind === "sell",
+  );
+  const paywall = elements.find(
+    (element) => element.type === Paywall && propsOf<ComponentProps<typeof Paywall>>(element).sale?.kind !== "unavailable",
+  );
+  const genderPick = elements.find((element) => element.type === GenderPick);
+
+  const saleSpot: LuckDeepSaleSpot | null =
+    sellOffer !== undefined ? "offer_buy_button" : paywall !== undefined ? "checkout_section" : genderPick !== undefined ? "gender_select" : null;
+
+  const stored = await getReading(input.resultId);
+  if (stored === null || stored === undefined) throw new Error(`결과 ${input.resultId} 를 저장소에서 읽지 못했습니다`);
+  const saleSpotHref =
+    saleSpot === null
+      ? null
+      : luckDeepCheckoutHref({
+          locale,
+          resultId: input.resultId,
+          input: stored.input,
+          paywallRendered: elements.some((element) => element.type === Paywall),
+          genderPickRendered: genderPick !== undefined,
+        });
+
+  const firstEntry = entries[0];
+  const entryProps = firstEntry === undefined ? undefined : propsOf<ComponentProps<typeof LuckDeepEntry>>(firstEntry);
+  const entryHref = entryProps?.href ?? null;
+  const entryHasForm =
+    entryProps === undefined
+      ? false
+      : elementsIn(LuckDeepEntry(entryProps)).some(
+          (element) => element.type === "form" || element.type === "input" || element.type === "button",
+        );
+  const anchor = anchorOf(entryHref, locale);
+  const targetFound =
+    entryHref === null || !entryHref.startsWith("#")
+      ? null
+      : entryHref === "#paywall"
+        ? elements.some((element) => element.type === Paywall)
+        : entryHref === "#gender-pick"
+          ? genderPick !== undefined
+          : false;
+
+  let checkout: PaidEntryCheckoutObservation | null = null;
+  if (anchor === "checkout_section") {
+    // 인수 시험이 `@/app/actions` 를 빈 함수로 대체하므로 실제 서버 액션을 골라 결제 진입에 넘긴다.
+    const { unlockReport } = await vi.importActual<typeof import("@/app/actions")>("@/app/actions");
+    checkout = await submitPaidCheckoutEntryForTest({ locale, resultId: input.resultId, unlockReport });
+  }
+
   return {
-    entryCount: 0,
-    entryHref: null,
-    saleSpot: null,
-    saleSpotHref: null,
-    buyButtonHref: null,
-    entryHasForm: false,
-    anchor: null,
-    targetFound: null,
-    checkout: null,
+    entryCount: entries.length,
+    entryHref,
+    saleSpot,
+    saleSpotHref,
+    buyButtonHref: sellOffer === undefined ? null : propsOf<ComponentProps<typeof OfferArea>>(sellOffer).checkoutHref,
+    entryHasForm,
+    anchor,
+    targetFound,
+    checkout,
   };
 }
