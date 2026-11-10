@@ -84,6 +84,9 @@ superseded-by: null
 ## 5. 리스크·트레이드오프
 
 - 스텁이라 동작이 없다. TASK-20 의 새 판 TC 는 이 스텁 위에서 assertion 으로 실패하고 TASK-21 이 몸체를 채운다.
+- `salesOpen: false` 문맥(영어 화면은 켜고 판매만 닫음)은 운영에서 나오지 않는 조합이다. 운영은 `GLOBAL_LAUNCH` 하나가 영어 화면과 판매를 함께 연다. 테스트 계획 1절이 판매 여부를 시험 입력으로 정하라고 해서 만든 시험 문맥이다. TASK-20 은 이 렌더를 운영 화면의 근거로 읽지 않는다.
+- `salesOpen: true` 는 비운 것과 같다. `globalLaunch: false` 와 함께 넘기면 닫힌 문맥이 된다.
+- 새 판 TC 가 `entryHref === saleSpotHref` 만 단언하면 스텁의 두 null 이 같아 통과한다. TASK-20 은 `saleSpotHref !== null` 같은 선행 단언을 둔다.
 - `salesOpen: false` 는 문맥의 `globalLaunch` 를 끄므로 `resolveSaleOffer` 가 국내 판매 제안을 낸다. 페이지는 `shouldOmitPaidOffer` 로 유료 안내 자리를 그리지 않아 화면에는 판매 제안이 드러나지 않는다.
 
 ## 6. 자가검증 기록

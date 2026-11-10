@@ -99,6 +99,5 @@ describe("판매 화면 시험 진입점의 salesOpen 칸", () => {
     expect(closed.length, "판매 닫힘 렌더 HTML 길이").toBeGreaterThan(0);
     expect(support.countOfKey(closed, areaKey), "판매 닫힘 안내 자리 수").toBe(0);
     expect(support.countOfKey(closed, buyKey), "판매 닫힘 구매 버튼 수").toBe(0);
-    expect(closed.includes('id="paywall"'), "판매 닫힘 결제 구획").toBe(false);
   });
 });

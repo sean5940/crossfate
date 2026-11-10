@@ -38,6 +38,8 @@ export interface SaleScreenInput {
    * 거짓이면 페이지는 켜진 언어로 그리되(404 를 던지지 않는다) 판매 문맥의 `globalLaunch` 를 꺼
    * `isPaidSaleOpen(ctx.locale, ctx.globalLaunch)` 가 거짓인 문맥을 끼운다. 유료 안내 자리가 없다.
    * 한국어 판은 늘 판매가 열려 있어 거짓을 넘기면 던진다.
+   * 참은 비운 것과 같다. `globalLaunch` 값을 그대로 쓰고 스위치를 켜지 않는다.
+   * 언어 스위치는 켜고 판매만 닫은 조합은 운영에서 나오지 않는다(운영은 한 스위치가 영어 화면과 판매를 함께 연다).
    */
   salesOpen?: boolean;
   store?: PurchaseStore;
