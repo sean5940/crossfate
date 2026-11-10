@@ -240,6 +240,14 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 비어 있으면 `_N/A_` 
 
 래퍼 마지막 줄: `GATE_VERIFY_RESULT=green checks=5 sha=554d46bf tree=ba72e63047dbcea6bd1f51d28940d4b7c19e7917 tests=unset`
 
+### 리뷰 반영 (0d18bf86 뒤)
+
+- 자율 리뷰(code-reviewer) 결과 차단 없음. 확인 필요 셋을 고쳤다.
+  - TC-028·029 의 `followLuckDeepEntryForTest` 호출에 `salesOpen: true` 를 적었다. 생략 시 기본값이 TASK-21 구현에 달려 시험 밖 가정이 되기 때문이다. 테스트 계획 1절 「따로 적지 않으면 `salesOpen: true`」 와 같은 뜻이다.
+  - TC-017 별도 `it`(rB·KR·다른 브라우저)에 본 `it` 와 같은 국내 판매 갈래·따라가기 단언을 걸었다(task 글로 단언을 풀지 않는다). 두 `it` 가 같은 도움 함수 `checkBranchAndFollow` 를 쓴다.
+  - `support/child-vitest.ts` 의 자식 vitest 에 `--exclude .worktrees/** --exclude **/node_modules/**` 를 더했다. 위치 인자가 경로 부분 문자열 필터라 메인 체크아웃에서 돌리면 다른 worktree 사본까지 잡히던 것을 막는다.
+- 다시 돈 인수 시험 전체 `/tmp/task20-head2-acc.json`: 921건 중 통과 910·실패 11. 실패 이름 집합은 위 「batch 6 전체 대조」와 같다. TC-010·030 통과. 실패 메시지에 TypeError·ReferenceError·ENOENT·시간 초과·import 실패 0건(Grep 으로 확인한 한 건은 통과한 `env:` 시험 이름 안의 글자다).
+
 ## N. Notes
 
 - 새 판 TC 제목은 context 원문 제목을 따른다. TC-018 은 「두 진입이 같은 결제 구획으로 가고 그 구획이 그려지면 `checkout_view` 가 1건 나간다」이고 TC-019 는 「결제가 확인된 결과와 결제할 수 없는 결과에는 시기 특징 뒤 진입이 없다」이다. V3 대조는 일곱 TC 밖 시험만 보므로 제목이 바뀌어도 막히지 않는다.

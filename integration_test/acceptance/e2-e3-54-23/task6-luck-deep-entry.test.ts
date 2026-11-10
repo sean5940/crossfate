@@ -152,6 +152,39 @@ function checkSaleSpotHref(where: string, href: string | null, saleSpotHref: str
   else if (href !== saleSpotHref) problems.push(`${where}: 진입 href ${JSON.stringify(href)} 가 saleSpotHref ${JSON.stringify(saleSpotHref)} 와 다르다`);
 }
 
+type EntryObservation = Awaited<ReturnType<typeof followInContext>>;
+
+/** 판매 갈래별 판매 자리·구매 버튼 단언과 따라가기 단언이다(TC-017 원문 「국내 판매 갈래」·「국내 밖 판매 갈래」·「따라가기」). */
+function checkBranchAndFollow(where: string, country: string, resultId: string, seen: EntrySeen, obs: EntryObservation, problems: string[]): void {
+  if (country === "KR") {
+    if (obs.saleSpot !== "checkout_section" && obs.saleSpot !== "gender_select") problems.push(`${where}: 국내 판매 saleSpot ${JSON.stringify(obs.saleSpot ?? null)}`);
+    if ((obs.buyButtonHref ?? null) !== null) problems.push(`${where}: 국내 판매 buyButtonHref ${JSON.stringify(obs.buyButtonHref)}`);
+    if (seen.buyButtonCount !== 0) problems.push(`${where}: 국내 판매 BUY_BUTTON 수 ${seen.buyButtonCount}`);
+  } else {
+    if ((obs.saleSpot ?? null) !== "offer_buy_button") problems.push(`${where}: 국내 밖 판매 saleSpot ${JSON.stringify(obs.saleSpot ?? null)}`);
+    if (seen.buyButtonCount !== 1) problems.push(`${where}: 국내 밖 판매 BUY_BUTTON 수 ${seen.buyButtonCount}`);
+    if (seen.href === null || seen.href !== seen.buyButtonHref || seen.href !== (obs.buyButtonHref ?? null)) {
+      problems.push(`${where}: 진입 href ${JSON.stringify(seen.href)} 가 BUY_BUTTON href ${JSON.stringify(seen.buyButtonHref)} 및 buyButtonHref ${JSON.stringify(obs.buyButtonHref ?? null)} 와 다르다`);
+    }
+  }
+
+  // 따라가기
+  if (obs.entryCount !== 1) problems.push(`${where}: 따라가기 entryCount ${obs.entryCount}`);
+  if ((obs.entryHref ?? null) === null || obs.entryHref !== obs.saleSpotHref) problems.push(`${where}: entryHref ${JSON.stringify(obs.entryHref ?? null)} 가 saleSpotHref 와 다르다`);
+  if (obs.entryHasForm !== false) problems.push(`${where}: entryHasForm ${String(obs.entryHasForm)}`);
+  if (obs.anchor !== "checkout_section" && obs.anchor !== "gender_select" && obs.anchor !== "birth_input") problems.push(`${where}: anchor ${JSON.stringify(obs.anchor ?? null)}`);
+  if ((obs.targetFound ?? null) !== null && obs.targetFound !== true) problems.push(`${where}: 같은 페이지 앵커 id 가 렌더 안에 없다`);
+  if (obs.anchor === "checkout_section") {
+    const checkout = obs.checkout ?? null;
+    if (checkout === null) problems.push(`${where}: checkout_section 인데 checkout 이 null 이다`);
+    else if (checkout.checkoutOpened !== true || checkout.productId !== "luck-deep" || checkout.targetId !== resultId || checkout.error !== null) {
+      problems.push(`${where}: 결제 진입 결과 ${JSON.stringify(checkout)}`);
+    }
+  } else if ((obs.checkout ?? null) !== null) {
+    problems.push(`${where}: checkout_section 이 아닌데 checkout 이 있다`);
+  }
+}
+
 describe("TASK-6 luck-deep 진입", () => {
   it("TC-e2-e3-54-23-017 사지 않은 결과에는 시기 특징 바로 다음이 진입이고 문구가 명세와 같다", async () => {
     await openResultWorld();
@@ -182,35 +215,8 @@ describe("TASK-6 luck-deep 진입", () => {
 
             checkEntry(where, kind, label, ENTRY_LABEL_EXPECTED[locale], seen, problems);
             checkSaleSpotHref(where, seen.href, obs.saleSpotHref, problems);
-
-            if (country === "KR") {
-              if (obs.anchor === "checkout_section") krCheckoutSectionCount += 1;
-              if (obs.saleSpot !== "checkout_section" && obs.saleSpot !== "gender_select") problems.push(`${where}: 국내 판매 saleSpot ${JSON.stringify(obs.saleSpot ?? null)}`);
-              if ((obs.buyButtonHref ?? null) !== null) problems.push(`${where}: 국내 판매 buyButtonHref ${JSON.stringify(obs.buyButtonHref)}`);
-              if (seen.buyButtonCount !== 0) problems.push(`${where}: 국내 판매 BUY_BUTTON 수 ${seen.buyButtonCount}`);
-            } else {
-              if ((obs.saleSpot ?? null) !== "offer_buy_button") problems.push(`${where}: 국내 밖 판매 saleSpot ${JSON.stringify(obs.saleSpot ?? null)}`);
-              if (seen.buyButtonCount !== 1) problems.push(`${where}: 국내 밖 판매 BUY_BUTTON 수 ${seen.buyButtonCount}`);
-              if (seen.href === null || seen.href !== seen.buyButtonHref || seen.href !== (obs.buyButtonHref ?? null)) {
-                problems.push(`${where}: 진입 href ${JSON.stringify(seen.href)} 가 BUY_BUTTON href ${JSON.stringify(seen.buyButtonHref)} 및 buyButtonHref ${JSON.stringify(obs.buyButtonHref ?? null)} 와 다르다`);
-              }
-            }
-
-            // 따라가기
-            if (obs.entryCount !== 1) problems.push(`${where}: 따라가기 entryCount ${obs.entryCount}`);
-            if ((obs.entryHref ?? null) === null || obs.entryHref !== obs.saleSpotHref) problems.push(`${where}: entryHref ${JSON.stringify(obs.entryHref ?? null)} 가 saleSpotHref 와 다르다`);
-            if (obs.entryHasForm !== false) problems.push(`${where}: entryHasForm ${String(obs.entryHasForm)}`);
-            if (obs.anchor !== "checkout_section" && obs.anchor !== "gender_select" && obs.anchor !== "birth_input") problems.push(`${where}: anchor ${JSON.stringify(obs.anchor ?? null)}`);
-            if ((obs.targetFound ?? null) !== null && obs.targetFound !== true) problems.push(`${where}: 같은 페이지 앵커 id 가 렌더 안에 없다`);
-            if (obs.anchor === "checkout_section") {
-              const checkout = obs.checkout ?? null;
-              if (checkout === null) problems.push(`${where}: checkout_section 인데 checkout 이 null 이다`);
-              else if (checkout.checkoutOpened !== true || checkout.productId !== "luck-deep" || checkout.targetId !== resultId || checkout.error !== null) {
-                problems.push(`${where}: 결제 진입 결과 ${JSON.stringify(checkout)}`);
-              }
-            } else if ((obs.checkout ?? null) !== null) {
-              problems.push(`${where}: checkout_section 이 아닌데 checkout 이 있다`);
-            }
+            checkBranchAndFollow(where, country, resultId, seen, obs, problems);
+            if (country === "KR" && obs.anchor === "checkout_section") krCheckoutSectionCount += 1;
           }
         }
 
@@ -252,6 +258,7 @@ describe("TASK-6 luck-deep 진입", () => {
         if (name === "rB") {
           checkEntry(where, "other", label, ENTRY_LABEL_EXPECTED[locale], seen, problems);
           checkSaleSpotHref(where, seen.href, obs.saleSpotHref, problems);
+          checkBranchAndFollow(where, "KR", resultId, seen, obs, problems);
         }
       }
       if (hrefOf.rA == null || hrefOf.rA === hrefOf.rB) problems.push(`${locale} KR ${CONTEXT_LABEL.other}: rA 진입 href ${JSON.stringify(hrefOf.rA ?? null)} 와 rB 진입 href ${JSON.stringify(hrefOf.rB ?? null)} 가 같거나 없다`);

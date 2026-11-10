@@ -69,7 +69,8 @@ export function runVitestFiles({ files, timeoutMs }: RunVitestFilesOptions): Chi
   try {
     const result = spawnSync(
       process.execPath,
-      [VITEST_CLI, "run", "--root", REPO_ROOT, "--reporter=json", `--outputFile=${outFile}`, ...files],
+      // 위치 인자는 경로 부분 문자열 필터라 메인 체크아웃의 `.worktrees/` 사본까지 잡지 않게 뺀다.
+      [VITEST_CLI, "run", "--root", REPO_ROOT, "--exclude", ".worktrees/**", "--exclude", "**/node_modules/**", "--reporter=json", `--outputFile=${outFile}`, ...files],
       { cwd: REPO_ROOT, env: childEnv(), timeout: timeoutMs, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
     );
     const outputTail = `${result.stdout ?? ""}${result.stderr ?? ""}`.slice(-2048);

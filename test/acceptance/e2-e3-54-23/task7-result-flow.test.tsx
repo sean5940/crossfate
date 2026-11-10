@@ -304,7 +304,7 @@ describe("TASK-7 결과 흐름", () => {
     await pressAndSettle(keyed(epicKey("02.timing_yes")), "02.timing_yes");
 
     // (4) 진입을 따라가 결제 화면 열기
-    await followLuckDeepEntryForTest({ locale: "ko", resultId: rid, country: "KR" });
+    await followLuckDeepEntryForTest({ locale: "ko", resultId: rid, country: "KR", salesOpen: true });
 
     // (5) 결제 화면에서 결제 버튼 누름
     const flow = luckDeepFlowDouble(rid);
@@ -389,7 +389,7 @@ describe("TASK-7 결과 흐름", () => {
       if (keyed(epicKey("02.timing_error")) !== null) problems.push("02.timing_error 가 보인다");
       if (document.querySelectorAll('[role="alert"]').length !== 0) problems.push(`role=alert 요소 ${document.querySelectorAll('[role="alert"]').length}개`);
 
-      const observed = await followLuckDeepEntryForTest({ locale: "ko", resultId: rid, country: "KR" });
+      const observed = await followLuckDeepEntryForTest({ locale: "ko", resultId: rid, country: "KR", salesOpen: true });
       if (observed.entryCount !== 1) problems.push(`진입 수 ${observed.entryCount}`);
       if (observed.saleSpot === null) problems.push("판매 자리가 null 이다");
       if (observed.entryHref !== observed.saleSpotHref) problems.push(`진입 href ${JSON.stringify(observed.entryHref)} 가 판매 자리 앵커 주소 ${JSON.stringify(observed.saleSpotHref)} 와 다르다`);
