@@ -4,6 +4,8 @@
  */
 import type { Locale as AppLocale } from "@crossfate/narrate";
 
+import type { SaleOffer } from "@/server/global-launch/sale-offer";
+
 export interface TimingMessages {
   entryLabel: string;
 }
@@ -20,5 +22,16 @@ export function getTimingMessages(locale: AppLocale): TimingMessages {
 export function luckDeepEntryLabel(locale: AppLocale, priceLabel: string | null): string {
   void locale;
   void priceLabel;
+  return "";
+}
+
+/**
+ * 진입 글의 `{price}` 자리에 넣을 금액 글. 같은 요청의 판매 제안 통화·금액을
+ * 결제 화면 가격 칸과 같은 가격 표기로 낸다(괄호·가격 줄 꼬리 없음, ADR-0027 2.4).
+ * 구현 전 스텁이라 빈 글을 낸다.
+ */
+export function luckDeepEntryPriceLabel(offer: Extract<SaleOffer, { kind: "sell" }>, locale: AppLocale): string {
+  void offer;
+  void locale;
   return "";
 }

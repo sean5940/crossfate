@@ -28,6 +28,10 @@ export interface LuckDeepEntryObservation {
   saleSpotHref: string | null;
   /** 같은 페이지 유료 안내 자리 구매 버튼 a 의 href. 구매 버튼이 없으면 null. */
   buyButtonHref: string | null;
+  /** 진입 글 안의 금액 글(`{price}` 자리). 진입이 없거나 틀에 `{price}` 가 없으면(en) null. */
+  entryPriceLabel: string | null;
+  /** 같은 접속 문맥(locale·country·salesOpen)의 결제 화면 가격 칸이 보이는 금액 글. 판매 제안이 sell 이 아니면 null. */
+  salePriceLabel: string | null;
   /** 진입 안이나 진입 자체에 form·input[type=hidden]·button[type=submit] 이 있는가. */
   entryHasForm: boolean;
   /** entryHref 가 가리키는 자리. */
@@ -59,6 +63,8 @@ export async function followLuckDeepEntryForTest(input: {
     saleSpot: null,
     saleSpotHref: null,
     buyButtonHref: null,
+    entryPriceLabel: null,
+    salePriceLabel: null,
     entryHasForm: false,
     anchor: null,
     targetFound: null,
