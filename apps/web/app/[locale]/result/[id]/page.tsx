@@ -39,6 +39,7 @@ import { YearArea } from "@/components/fortune-calendar/YearArea";
 import { GROUP_AREA_MESSAGES_KO, KEPT_PANEL_MESSAGES_KO } from "@/components/fortune-calendar/group-messages";
 import { periodDeepMessagesKo, YEAR_AREA_MESSAGES_KO } from "@/components/fortune-calendar/messages";
 import { getReactionMessages } from "@/components/reactions/messages";
+import { LuckDeepEntry } from "@/components/result-layout/LuckDeepEntry";
 import { ResultBody } from "@/components/result-layout/ResultBody";
 import { luckDeepCheckoutHref, luckDeepSaleSpotOf } from "@/components/result-layout/luck-deep-checkout-href";
 import { getResultLayoutMessages } from "@/components/result-layout/messages";
@@ -329,6 +330,11 @@ export default async function ResultPage({ params, searchParams }: Params) {
   if (keptBlock !== null) model = insertSectionAfter(model, "", { id: "kept_deep", title: keptTitle, kind: "custom" });
   if (model.fortuneSummary.lines.length === 0) console.error("result-view: 운세 요약 줄이 없다", id);
   if (isCreator && model.reactions?.items.length === 0) console.warn(`result-view: 반응 항목이 ${REACTION_ITEMS_MIN}개보다 적다`, id);
+  // 진입을 그리지 않는 결과는 요소를 만들지 않는다. 그릴 때만 구매 버튼과 같은 주소의 글자 링크를 넘긴다.
+  const luckDeepEntry =
+    model.luckDeepEntryShown && model.luckDeepEntryHref !== null && model.luckDeepEntryLabel !== null ? (
+      <LuckDeepEntry href={model.luckDeepEntryHref} label={model.luckDeepEntryLabel} />
+    ) : null;
 
   const matchInviteBlock = (
     <div className="mt-8">
@@ -454,6 +460,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
           paidSlot={paidSlot}
           customSectionBodies={customSectionBodies}
           reactionMessages={getReactionMessages(locale)}
+          luckDeepEntry={luckDeepEntry}
         />
       </div>
 
