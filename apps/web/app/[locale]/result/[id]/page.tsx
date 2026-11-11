@@ -17,7 +17,6 @@ import { shouldOmitPaidOffer } from "@/server/paid-sale/paid-sale-gate";
 import { getOpenStepMessages } from "@/components/open-step/messages";
 import { getUnconfirmedMessages } from "@/components/global-launch/unconfirmed-messages";
 import { OfferArea } from "@/components/global-launch/OfferArea";
-import { offerCheckoutHref } from "@/components/global-launch/offer-href";
 import { getSaleMessages } from "@/components/global-launch/sale-messages";
 import { uxKeyGL } from "@/components/global-launch/ux-key";
 import { getSaleContext } from "@/server/global-launch/access-country-source";
@@ -41,7 +40,9 @@ import { GROUP_AREA_MESSAGES_KO, KEPT_PANEL_MESSAGES_KO } from "@/components/for
 import { periodDeepMessagesKo, YEAR_AREA_MESSAGES_KO } from "@/components/fortune-calendar/messages";
 import { getReactionMessages } from "@/components/reactions/messages";
 import { ResultBody } from "@/components/result-layout/ResultBody";
+import { luckDeepCheckoutHref, luckDeepSaleSpotOf } from "@/components/result-layout/luck-deep-checkout-href";
 import { getResultLayoutMessages } from "@/components/result-layout/messages";
+import { luckDeepEntryLabel, luckDeepEntryPriceLabel } from "@/components/result-layout/timing-messages";
 import { resultUxKey } from "@/components/result-layout/ux-key";
 import { localePath, type AppLocale } from "@/i18n/config";
 import { pageContext } from "@/i18n/server";
@@ -64,7 +65,7 @@ import { getKeptDeepPanels } from "@/server/groups/kept-view";
 import { getResultGroupArea } from "@/server/groups/result-group-area";
 import { getReportView } from "@/server/open-step/report-view";
 import { getReactionStore, type ReactionValue } from "@/server/reactions/reaction-store";
-import { assembleResultBody, insertSectionAfter } from "@/server/result-view/assemble";
+import { assembleResultBody, insertSectionAfter, luckDeepEntryShownFor } from "@/server/result-view/assemble";
 import { getCreatorCheck } from "@/server/result-view/creator-check";
 import { REACTION_ITEMS_MIN } from "@/server/result-view/reaction-items";
 import { readRequestCookieHeader } from "@/server/result-view/request-cookie";
@@ -242,6 +243,26 @@ export default async function ResultPage({ params, searchParams }: Params) {
   const unknownAccessOffer = saleContext.globalLaunch && saleContext.access === "unknown";
   const showOffer =
     reportUnopened && !(domesticOffer && (omitPaidOffer || legacyOfferShown || !unknownAccessOffer));
+  // 구매 버튼과 luck-deep 진입은 같은 주소로 간다.
+  const checkoutHref = luckDeepCheckoutHref({
+    locale,
+    resultId: id,
+    input: stored.input,
+    paywallRendered: paywallShown,
+    genderPickRendered: genderPickShown,
+  });
+  // 이 요청에서 실제로 그린 판매 자리다. 구매 버튼은 유료 안내 자리가 있고 판매 제안이 sell 일 때만 그려진다.
+  const saleSpot = luckDeepSaleSpotOf({
+    showOffer: paidSlotShown && showOffer && offer.kind === "sell",
+    paywallRendered: paywallShown,
+    genderSelectRendered: genderPickShown,
+  });
+  const luckDeepEntryShown = luckDeepEntryShownFor(reportView, saleContext, saleSpot);
+  // 진입은 판매 자리가 있는 ko·en 에서만 그려지므로 금액 글의 언어는 판매 문맥과 같은 reportLocale 로 낸다.
+  const entryLabel =
+    luckDeepEntryShown && offer.kind === "sell"
+      ? luckDeepEntryLabel(locale, luckDeepEntryPriceLabel(offer, reportLocale))
+      : null;
 
   let yearBlock: ReactNode = null;
   if (yearView !== null) {
@@ -297,6 +318,9 @@ export default async function ResultPage({ params, searchParams }: Params) {
     saved: savedReactions,
     messages: getResultLayoutMessages(locale),
     paidSlotShown,
+    luckDeepEntryShown,
+    luckDeepEntryHref: luckDeepEntryShown ? checkoutHref : null,
+    luckDeepEntryLabel: entryLabel,
   });
   if (yearBlock !== null) model = insertSectionAfter(model, "luck_flow", { id: "year_fortune", title: t.thisYear, kind: "custom" });
   if (groupBlock !== null) {
@@ -364,13 +388,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
           offer={offer}
           locale={reportLocale}
           messages={getSaleMessages(reportLocale)}
-          checkoutHref={offerCheckoutHref({
-            locale,
-            product: "luck-deep",
-            subjectId: id,
-            paywallRendered: paywallShown,
-            genderPickRendered: genderPickShown,
-          })}
+          checkoutHref={checkoutHref}
         />
       )}
 

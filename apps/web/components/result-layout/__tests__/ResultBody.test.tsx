@@ -31,6 +31,9 @@ function modelWith(
       { id: "p", title: "성격 설명", kind: "sentences", sentences: ["기타 문장"] },
       { id: "lucky_items", title: "행운", kind: "custom" },
     ],
+    luckDeepEntryShown: false,
+    luckDeepEntryHref: null,
+    luckDeepEntryLabel: null,
   };
 }
 

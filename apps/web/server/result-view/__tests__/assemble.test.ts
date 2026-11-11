@@ -1,9 +1,24 @@
 // @vitest-environment node
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { RESULT_LAYOUT_MESSAGES_KO } from "@/components/result-layout/messages";
-import { PERSONALITY_SECTION_ID, assembleResultBody, insertSectionAfter } from "../assemble";
+import { saleContextFor } from "@/server/global-launch/sale-offer";
+import { getReportView, type ReportView } from "@/server/open-step/report-view";
+import { createMemoryPurchaseStore } from "@/server/purchases/memory-purchase-store";
+import { REFUNDED_AT, purchaseRecord } from "@/server/purchases/__tests__/support/store-fixtures";
+import { PERSONALITY_SECTION_ID, assembleResultBody, insertSectionAfter, luckDeepEntryShownFor } from "../assemble";
 import type { ResultBodyModel } from "../assemble";
 import type { ReadingSentence, ResultReading } from "../result-reading-source";
+
+// 리포트 갈래를 실제 getReportView 로 구하려고 불러온다. 저장소는 deps 로 넘기므로 getPurchaseStore 가 불리면 안 된다.
+// 모듈 대체는 purchase-store 가 끌어오는 D1 바인딩 모듈과 서버 전용 표지를 불러오지 않으려는 것이다.
+vi.mock("@/node_modules/server-only/index.js", () => ({}));
+vi.mock("@/server/purchases/purchase-store", () => ({
+  getPurchaseStore: () => {
+    throw new Error("deps 로 저장소를 넘긴 시험에서 getPurchaseStore 가 불렸다");
+  },
+}));
+
+const NO_ENTRY = { luckDeepEntryShown: false, luckDeepEntryHref: null, luckDeepEntryLabel: null } as const;
 
 function sentences(prefix: string, count: number): ReadingSentence[] {
   return Array.from({ length: count }, (_, i) => ({
@@ -36,6 +51,7 @@ function assemble(reading: ResultReading, options: { isCreator?: boolean; paidSl
     saved: {},
     messages,
     paidSlotShown: options.paidSlotShown ?? true,
+    ...NO_ENTRY,
   });
 }
 
@@ -58,6 +74,7 @@ describe("결과 본문 모델 조립", () => {
       saved: { "axis:A1_positive:0": "yes" },
       messages,
       paidSlotShown: true,
+      ...NO_ENTRY,
     });
     expect(model.reactions).toBeNull();
     expect(model.sections[0]).toMatchObject({
@@ -88,6 +105,7 @@ describe("결과 본문 모델 조립", () => {
       saved: { "axis_e2:mid:0": "no", "axis_e2:early:0": "yes" },
       messages,
       paidSlotShown: true,
+      ...NO_ENTRY,
     });
     expect(model.reactions?.saved).toEqual({ "axis_e2:mid:0": "no" });
   });
@@ -116,6 +134,7 @@ describe("결과 본문 모델 조립", () => {
       saved: { "axis:A1_positive:1": "no", "axis:old:9": "yes" },
       messages,
       paidSlotShown: true,
+      ...NO_ENTRY,
     });
     expect(model.reactions?.saved).toEqual({ "axis:A1_positive:1": "no" });
   });
@@ -168,6 +187,7 @@ describe("구획 끼우기", () => {
       { id: "a", title: "a", kind: "custom" },
       { id: "b", title: "b", kind: "custom" },
     ],
+    ...NO_ENTRY,
   };
   const added = { id: "x", title: "x", kind: "custom" } as const;
 
@@ -178,5 +198,75 @@ describe("구획 끼우기", () => {
   it("기준 구획이 없으면 끝에 붙이고 원본은 바꾸지 않는다", () => {
     expect(insertSectionAfter(base, "none", added).sections.map((s) => s.id)).toEqual(["a", "b", "x"]);
     expect(base.sections).toHaveLength(2);
+  });
+});
+
+describe("luck-deep 진입을 보일지", () => {
+  const RESULT_ID = "r1";
+  const UNBOUGHT: ReportView = { kind: "unchanged" };
+  const KO_DOMESTIC = saleContextFor({ country: "KR", locale: "ko", globalLaunch: true });
+  const EN_OVERSEAS_ON = saleContextFor({ country: "US", locale: "en", globalLaunch: true, overseasSales: true });
+  const EN_OVERSEAS_OFF = saleContextFor({ country: "US", locale: "en", globalLaunch: false, overseasSales: true });
+
+  async function luckDeepViewOf(purchases: Parameters<typeof createMemoryPurchaseStore>[0]): Promise<ReportView> {
+    return getReportView("luck-deep", RESULT_ID, { store: createMemoryPurchaseStore(purchases) });
+  }
+
+  it("사지 않은 결과를 국내 판매 문맥에서 결제 구획과 함께 그리면 진입을 보인다", () => {
+    expect(luckDeepEntryShownFor(UNBOUGHT, KO_DOMESTIC, "checkout_section")).toBe(true);
+  });
+
+  it("결제 확인 대기·열기 전·연 뒤 결과는 판매 자리가 있어도 진입을 보이지 않는다", () => {
+    const bought: ReportView[] = [
+      { kind: "unconfirmed", product: "luck-deep", subjectId: RESULT_ID, title: "리포트" },
+      { kind: "pre_open", product: "luck-deep", subjectId: RESULT_ID, title: "리포트", toc: [] },
+      { kind: "opened", product: "luck-deep", subjectId: RESULT_ID, title: "리포트", sections: [], paidItems: null },
+    ];
+    expect(bought.map((view) => luckDeepEntryShownFor(view, KO_DOMESTIC, "checkout_section"))).toEqual([
+      false,
+      false,
+      false,
+    ]);
+  });
+
+  it("영어 문맥에서 해외 판매 스위치가 꺼져 있으면 진입을 보이지 않는다", () => {
+    expect(luckDeepEntryShownFor(UNBOUGHT, EN_OVERSEAS_OFF, "offer_buy_button")).toBe(false);
+  });
+
+  it("영어 문맥에서 해외 판매 스위치가 켜져 있으면 구매 버튼과 함께 진입을 보인다", () => {
+    expect(luckDeepEntryShownFor(UNBOUGHT, EN_OVERSEAS_ON, "offer_buy_button")).toBe(true);
+  });
+
+  it("판매가 열린 사지 않은 결과라도 그 요청에 판매 자리를 그리지 않았으면 진입을 보이지 않는다", () => {
+    expect(luckDeepEntryShownFor(UNBOUGHT, KO_DOMESTIC, null)).toBe(false);
+  });
+
+  it("luck-deep 을 샀다가 환불된 결과는 사지 않은 결과로 보고 진입을 보인다", async () => {
+    const view = await luckDeepViewOf([purchaseRecord({ subjectId: RESULT_ID, refundedAt: REFUNDED_AT })]);
+    expect(luckDeepEntryShownFor(view, KO_DOMESTIC, "checkout_section")).toBe(true);
+  });
+
+  // 같은 아이디로 match-deep 구매만 있어도 luck-deep 구매로 세지 않는지 보려고 주제 아이디를 결과 아이디와 같게 둔다.
+  it("같은 아이디에 match-deep 구매만 있는 결과는 진입을 보인다", async () => {
+    const view = await luckDeepViewOf([purchaseRecord({ product: "match-deep", subjectId: RESULT_ID })]);
+    expect(luckDeepEntryShownFor(view, KO_DOMESTIC, "checkout_section")).toBe(true);
+  });
+
+  it("페이지가 넘긴 진입 여부·주소·글이 본문 모델에 그대로 실린다", () => {
+    const model = assembleResultBody({
+      reading: readingWith(3),
+      isCreator: false,
+      saved: {},
+      messages,
+      paidSlotShown: true,
+      luckDeepEntryShown: true,
+      luckDeepEntryHref: "/result/r1#paywall",
+      luckDeepEntryLabel: "10년 단위 인생 흐름 상세 보기 (1,000원)",
+    });
+    expect([model.luckDeepEntryShown, model.luckDeepEntryHref, model.luckDeepEntryLabel]).toEqual([
+      true,
+      "/result/r1#paywall",
+      "10년 단위 인생 흐름 상세 보기 (1,000원)",
+    ]);
   });
 });
