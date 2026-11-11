@@ -26,11 +26,47 @@ export const TIMING_SENTENCES_EXPECTED = {
   },
 } as const;
 
-/** luck-deep 진입 문구다. ko 는 가격이 붙은 전체 글이고 en 은 가격 없는 글이다. */
+/**
+ * luck-deep 진입 문구다. ko 는 화면 명세 3절의 ko 판 가격 예시 줄이고 en 은 가격 없는 글이다.
+ * ko 줄의 금액은 예시라 화면 기대값으로 쓰지 않는다. 화면의 금액은 그 접속의 `salePriceLabel` 과 견준다(테스트 계획 1절 「진입 글의 금액」).
+ */
 export const ENTRY_LABEL_EXPECTED = {
   ko: "10년 단위 인생 흐름 상세 보기 (1,000원)",
   en: "See your life flow in 10-year steps",
 } as const;
+
+/** luck-deep 진입 문구 틀이다. ko 의 `{price}` 자리에 그 접속의 판매가 금액 글이 들어간다(테스트 계획 1절 「문구」). */
+export const ENTRY_LABEL_TEMPLATE = {
+  ko: "10년 단위 인생 흐름 상세 보기 ({price})",
+  en: "See your life flow in 10-year steps",
+} as const;
+
+/**
+ * 진입 틀 머리 글이다. 틀에서 `{price}` 와 그것을 감싼 괄호를 빼고 양끝 공백을 다듬은 글이다(테스트 계획 1절 「문구」).
+ * 진입이 없어야 하는 렌더의 HTML 에 이 글이 0번 나오는지 본다. 금액이 무엇이든 숨겨 남긴 진입을 잡는다.
+ */
+export const ENTRY_LABEL_HEAD = {
+  ko: ENTRY_LABEL_TEMPLATE.ko.replace("({price})", "").trim(),
+  en: ENTRY_LABEL_TEMPLATE.en.replace("({price})", "").trim(),
+} as const;
+
+/**
+ * 틀 채우기 머리 단언이다(TC-e2-e3-54-23-017 전제). `luckDeepEntryLabel` 이 틀에 금액 글을 채우는 꼴만 본다.
+ * 두 금액은 채울 글의 예이고 판매가 기대값이 아니다.
+ * 파일 머리·`beforeAll`·`describe` 머리에 두지 않고 TC-e2-e3-54-23-017 시험 몸체 첫머리에서만 부른다(TASK-23 2절).
+ */
+export async function assertEntryTemplateFillHead(): Promise<void> {
+  const { luckDeepEntryLabel } = await import("@/components/result-layout/timing-messages");
+  const rows: [string, string, string][] = [
+    ["luckDeepEntryLabel('ko', '1,000원')", luckDeepEntryLabel("ko", "1,000원"), ENTRY_LABEL_EXPECTED.ko],
+    ["luckDeepEntryLabel('ko', '2,900원')", luckDeepEntryLabel("ko", "2,900원"), "10년 단위 인생 흐름 상세 보기 (2,900원)"],
+    ["luckDeepEntryLabel('en', '2,900원')", luckDeepEntryLabel("en", "2,900원"), ENTRY_LABEL_EXPECTED.en],
+    ["luckDeepEntryLabel('en', null)", luckDeepEntryLabel("en", null), ENTRY_LABEL_EXPECTED.en],
+  ];
+  const mismatches = rows.filter(([, actual, expected]) => actual !== expected).map(([label, actual, expected]) => `${label}: 기대 ${JSON.stringify(expected)} / 실제 ${JSON.stringify(actual)}`);
+
+  expect(mismatches, "머리: 진입 문구 틀에 금액 글을 채운 글이 화면 명세와 다른 칸").toEqual([]);
+}
 
 export const REACTION_COPY_EXPECTED = {
   ko: {

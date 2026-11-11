@@ -41,3 +41,22 @@ export async function assertForeignSaleHead(resultId: string): Promise<void> {
   const observed = await followInContext("other", { locale: "ko", resultId, country: FOREIGN_SALE_COUNTRY, salesOpen: true });
   expect(observed.saleSpot ?? null, `머리: ${FOREIGN_SALE_COUNTRY}·ko·판매 열림·구매 없음 렌더의 판매 자리`).toBe("offer_buy_button");
 }
+
+/**
+ * 테스트 계획 1절 「진입 글의 금액」 머리 단언이다. 성별 있는 결과(P1) `resultId` 의 `KR`·`FOREIGN_SALE_COUNTRY` ko·판매 열림·구매 없음 렌더에서
+ * 결제 화면 가격 칸 금액 글 `salePriceLabel` 이 둘 다 null 이 아니고 서로 다른지 본다.
+ * 두 값이 같으면 언어 판 가격을 읽는 진입도 그대로 통과하므로 판매가가 국내와 다른 나라로 `FOREIGN_SALE_COUNTRY` 를 바꾼다(테스트 계획 N절 2).
+ * 파일 머리·`beforeAll`·`describe` 머리에 두지 않고 TC-e2-e3-54-23-017 시험 몸체 첫머리에서만 부른다(TASK-23 2절).
+ */
+export async function assertEntryPriceHead(resultId: string): Promise<void> {
+  await seedPurchaseState("none", resultId);
+
+  const domestic = await followInContext("other", { locale: "ko", resultId, country: "KR", salesOpen: true });
+  const foreign = await followInContext("other", { locale: "ko", resultId, country: FOREIGN_SALE_COUNTRY, salesOpen: true });
+  const domesticLabel = domestic.salePriceLabel ?? null;
+  const foreignLabel = foreign.salePriceLabel ?? null;
+
+  expect(domesticLabel, "머리: KR·ko·판매 열림·구매 없음 렌더의 salePriceLabel").not.toBeNull();
+  expect(foreignLabel, `머리: ${FOREIGN_SALE_COUNTRY}·ko·판매 열림·구매 없음 렌더의 salePriceLabel`).not.toBeNull();
+  expect(foreignLabel, `머리: ${FOREIGN_SALE_COUNTRY} 와 KR 의 ko salePriceLabel 이 달라야 한다`).not.toBe(domesticLabel);
+}
