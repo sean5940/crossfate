@@ -64,9 +64,11 @@ describe("포트원 결제창 어댑터", () => {
     const settled = vi.fn();
 
     void getPaymentWindowOpener().open(DOMESTIC).then(settled);
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    // SDK 를 불러오는 시간이 부하에 따라 달라 고정 시간 대신 호출을 기다린다.
+    await vi.waitFor(() => expect(requestPayment).toHaveBeenCalledTimes(1));
+    // 호출 뒤 남은 길은 마이크로태스크뿐이라 타이머 한 번이면 결과가 났을 때 settled 가 이미 불려 있다.
+    await new Promise((resolve) => setTimeout(resolve, 0));
 
-    expect(requestPayment).toHaveBeenCalledTimes(1);
     expect(settled).not.toHaveBeenCalled();
   });
 
