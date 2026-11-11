@@ -144,6 +144,31 @@ describe("다른 브라우저의 luck-deep 진입", () => {
   });
 });
 
+describe("창작자의 luck-deep 진입", () => {
+  const ENTRY = <a href="#paywall">진입 글</a>;
+  const LIST = '[data-ux-key="ux.result_expectation_gap.03.reaction_list"]';
+
+  it("진입을 그리는 모델이면 넘겨 준 진입이 반응 묶음의 마지막 자식이고 바로 앞이 시기 항목이다", () => {
+    const model: ResultBodyModel = {
+      ...modelWith(true),
+      luckDeepEntryShown: true,
+      luckDeepEntryHref: "#paywall",
+      luckDeepEntryLabel: "진입 글",
+    };
+    const list = render(model, undefined, undefined, ENTRY).querySelector(LIST);
+    const last = list?.lastElementChild;
+    expect(last?.tagName).toBe("A");
+    expect(last?.getAttribute("href")).toBe("#paywall");
+    expect(last?.previousElementSibling?.getAttribute("data-ux-key")).toBe("ux.e2_e3_54_23.02.timing_item");
+  });
+
+  it("진입을 그리지 않는 모델이면 진입을 넘겨도 시기 항목이 반응 묶음의 마지막 자식이고 링크가 하나도 없다", () => {
+    const list = render(modelWith(true), undefined, undefined, ENTRY).querySelector(LIST);
+    expect(list?.lastElementChild?.getAttribute("data-ux-key")).toBe("ux.e2_e3_54_23.02.timing_item");
+    expect(list?.querySelectorAll("a")).toHaveLength(0);
+  });
+});
+
 describe("유료 안내 자리", () => {
   it("자리를 두는 모델이면 넘겨 준 안내가 자리 안에 나온다", () => {
     const slot = render(modelWith(false)).querySelector('[data-ux-key$=".01.paid_slot"]');
