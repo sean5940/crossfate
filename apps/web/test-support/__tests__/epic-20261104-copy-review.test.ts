@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import rows from "../copy-review-83.json";
+import { loadCopyReview83 } from "../epic-20261104/fixtures";
+
+const rows = loadCopyReview83();
 
 const ALLOWED_SCREENS = [
   "home",
