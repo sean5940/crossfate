@@ -5,8 +5,7 @@
  */
 import type { JSX } from "react";
 
-import { TrackOnFirstView } from "@/components/analytics/TrackOnFirstView";
-
+import { TimingSentence } from "./TimingSentence";
 import { timingUxKey } from "./ux-key";
 
 export interface TimingBlockProps {
@@ -17,11 +16,7 @@ export interface TimingBlockProps {
 export function TimingBlock({ text, entry }: TimingBlockProps): JSX.Element {
   return (
     <section data-ux-key={timingUxKey("01", "timing_block")} className="space-y-2">
-      <TrackOnFirstView event="result_section_view" params={{ section: "timing" }}>
-        <p data-ux-key={timingUxKey("01", "timing_text")} className="text-base leading-relaxed break-keep text-[var(--color-text)]">
-          {text}
-        </p>
-      </TrackOnFirstView>
+      <TimingSentence text={text} />
       {entry}
     </section>
   );

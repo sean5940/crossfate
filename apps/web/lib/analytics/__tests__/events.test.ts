@@ -18,6 +18,37 @@ describe("sanitizeEventParams", () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     expect(sanitizeEventParams("checkout_view", {} as never)).toBeNull();
   });
+
+  it("허용 키 둘이 모두 허용 값이면 두 키만 담은 새 객체를 돌려준다", () => {
+    const input = { type_key: "발산-순환-속전-확장-만기", type_changed: "true", extra: "x" } as never;
+    expect(sanitizeEventParams("result_view", input)).toEqual({
+      type_key: "발산-순환-속전-확장-만기",
+      type_changed: "true",
+    });
+  });
+
+  it("첫 키는 허용 값이어도 둘째 키가 허용 목록 밖이면 null 을 돌려준다", () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const input = { type_key: "발산-순환-속전-확장-만기", type_changed: "maybe" } as never;
+    expect(sanitizeEventParams("result_view", input)).toBeNull();
+  });
+
+  it("둘째 키는 허용 값이어도 첫 키가 허용 목록 밖이면 null 을 돌려준다", () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const input = { type_key: "없는-유형", type_changed: "false" } as never;
+    expect(sanitizeEventParams("result_view", input)).toBeNull();
+  });
+
+  it("반응 이벤트는 소축 E2 와 yes 를 그대로 통과시킨다", () => {
+    expect(sanitizeEventParams("trait_feedback", { axis: "E2", value: "yes" })).toEqual({
+      axis: "E2",
+      value: "yes",
+    });
+  });
+
+  it("시기 문단 이벤트는 section 이 timing 이면 통과시킨다", () => {
+    expect(sanitizeEventParams("result_section_view", { section: "timing" })).toEqual({ section: "timing" });
+  });
 });
 
 describe("sanitizePageUrl", () => {
