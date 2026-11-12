@@ -1,0 +1,10 @@
+{
+  "ko": {
+    "formPrivacy": { "summary": "", "policyLink": "" },
+    "invite": { "formTitleGuest": "", "formTitleOwner": "", "loading": "" }
+  },
+  "en": {
+    "formPrivacy": { "summary": "", "policyLink": "" },
+    "invite": { "formTitleGuest": "", "formTitleOwner": "", "loading": "" }
+  }
+}

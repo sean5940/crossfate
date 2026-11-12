@@ -19,6 +19,16 @@ vi.mock("@/server/purchases/purchase-store", () => ({
 }));
 
 const NO_ENTRY = { luckDeepEntryShown: false, luckDeepEntryHref: null, luckDeepEntryLabel: null } as const;
+// ADR-0029 2.9 의 새 필수 입력이다. 조립은 아직 이 칸을 읽지 않으므로 기대값은 그대로다.
+const EPIC_INPUT = {
+  purchased: false,
+  saleOpen: true,
+  salesOffSlot: "notice",
+  nickname: null,
+  titleFallback: "",
+  typeSlug: "",
+  groupMessages: { self: "", timing: "", more: "" },
+} as const;
 
 function sentences(prefix: string, count: number): ReadingSentence[] {
   return Array.from({ length: count }, (_, i) => ({
@@ -52,6 +62,7 @@ function assemble(reading: ResultReading, options: { isCreator?: boolean; paidSl
     messages,
     paidSlotShown: options.paidSlotShown ?? true,
     ...NO_ENTRY,
+    ...EPIC_INPUT,
   });
 }
 
@@ -75,6 +86,7 @@ describe("결과 본문 모델 조립", () => {
       messages,
       paidSlotShown: true,
       ...NO_ENTRY,
+      ...EPIC_INPUT,
     });
     expect(model.reactions).toBeNull();
     expect(model.sections[0]).toMatchObject({
@@ -106,6 +118,7 @@ describe("결과 본문 모델 조립", () => {
       messages,
       paidSlotShown: true,
       ...NO_ENTRY,
+      ...EPIC_INPUT,
     });
     expect(model.reactions?.saved).toEqual({ "axis_e2:mid:0": "no" });
   });
@@ -135,6 +148,7 @@ describe("결과 본문 모델 조립", () => {
       messages,
       paidSlotShown: true,
       ...NO_ENTRY,
+      ...EPIC_INPUT,
     });
     expect(model.reactions?.saved).toEqual({ "axis:A1_positive:1": "no" });
   });
@@ -180,7 +194,11 @@ describe("구획 끼우기", () => {
   const base: ResultBodyModel = {
     fortuneSummary: { title: "", lines: [], birthTimeNotice: null },
     paidSlotShown: true,
-    typeBlock: { name: "", imageSrc: "", imageAlt: "" },
+    title: "",
+    typeBlock: { name: "", imageSrc: "", imageAlt: "", href: "" },
+    paidSlotContent: null,
+    stickyBuyBarShown: false,
+    sectionGroups: [],
     reactions: null,
     timing: { band: "mid", text: "", itemKey: "axis_e2:mid:0", axis: "E2" },
     sections: [
@@ -262,6 +280,7 @@ describe("luck-deep 진입을 보일지", () => {
       luckDeepEntryShown: true,
       luckDeepEntryHref: "/result/r1#paywall",
       luckDeepEntryLabel: "10년 단위 인생 흐름 상세 보기 (1,000원)",
+      ...EPIC_INPUT,
     });
     expect([model.luckDeepEntryShown, model.luckDeepEntryHref, model.luckDeepEntryLabel]).toEqual([
       true,

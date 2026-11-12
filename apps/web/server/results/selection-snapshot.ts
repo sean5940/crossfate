@@ -13,6 +13,20 @@ export interface SelectionSnapshot {
   sections: readonly { sectionId: string; sources: readonly SentenceSource[]; texts: readonly string[] }[];
 }
 
+export interface SnapshotDiff {
+  path: string;
+  field: "text" | "other";
+  before: unknown;
+  after: unknown;
+}
+
+/** 스텁이다. 문장 글 칸(text)과 그 밖 칸을 나눠 견주는 일은 이후 task 가 채운다. */
+export function diffSelectionSnapshots(before: unknown, after: unknown): readonly SnapshotDiff[] {
+  void before;
+  void after;
+  return [];
+}
+
 export const SELECTION_REFERENCE_TIME: Date = new Date("2026-09-06T12:00:00+09:00");
 
 /** 골든은 `ENABLED_LOCALES` 가 아니라 이 두 로캘로 뽑는다. 이 main 에서 en 은 꺼져 있다. */

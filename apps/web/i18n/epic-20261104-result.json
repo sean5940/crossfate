@@ -1,0 +1,28 @@
+{
+  "ko": {
+    "resultSectionGroups": { "self": "", "timing": "", "more": "" },
+    "resultHeader": { "titleWithName": "" },
+    "match": {
+      "typeCardsHeading": "",
+      "lockedScoreNote": "",
+      "shareTitle": "",
+      "shareKakao": "",
+      "shareCopy": "",
+      "shareNative": "",
+      "loading": ""
+    }
+  },
+  "en": {
+    "resultSectionGroups": { "self": "", "timing": "", "more": "" },
+    "resultHeader": { "titleWithName": "" },
+    "match": {
+      "typeCardsHeading": "",
+      "lockedScoreNote": "",
+      "shareTitle": "",
+      "shareKakao": "",
+      "shareCopy": "",
+      "shareNative": "",
+      "loading": ""
+    }
+  }
+}

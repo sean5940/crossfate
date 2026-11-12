@@ -5,10 +5,11 @@ import { ReactionList } from "@/components/reactions/ReactionList";
 import type { ReactionMessages } from "@/components/reactions/messages";
 import { ART_VERSION } from "@/lib/artVersion";
 import type { ResultBodyModel } from "@/server/result-view/assemble";
+import { resultSectionKeyOf } from "@/server/result-view/section-groups";
 import { traitAxisOfSource } from "@/server/result-view/timing-item";
 
 import { FoldedSectionList } from "./FoldedSectionList";
-import type { FoldedSectionProps } from "./FoldedSectionList";
+import type { FoldedSectionGroupProps, FoldedSectionProps } from "./FoldedSectionList";
 import { TimingBlock } from "./TimingBlock";
 import { resultUxKey } from "./ux-key";
 
@@ -22,6 +23,12 @@ export interface ResultBodyProps {
   reactionMessages: ReactionMessages;
   /** 시기 특징 바로 다음 luck-deep 진입. `model.luckDeepEntryShown` 이 거짓이면 받아도 그리지 않는다. */
   luckDeepEntry?: JSX.Element | null;
+  // 아래 네 칸은 ADR-0029 2.9 대로 필수다. 아직 렌더에 쓰지 않고 운영 페이지는 null 을 넘긴다.
+  guideCard: JSX.Element | null;
+  reportArea: JSX.Element | null;
+  salesOffNotice: JSX.Element | null;
+  /** 창작자면 반응 목록, 다른 브라우저면 시기 블록이 들어갈 칸이다. */
+  afterSections: JSX.Element | null;
 }
 
 export function ResultBody({
@@ -39,6 +46,8 @@ export function ResultBody({
       sections.push({
         id: section.id,
         title: section.title,
+        sectionKey: resultSectionKeyOf(section.id),
+        initiallyOpen: false,
         body: (
           <div className="space-y-2 pb-4">
             {section.sentences.map((text, index) => (
@@ -56,8 +65,10 @@ export function ResultBody({
       console.error("result-view: 직접 그리는 구획 본문이 없다", section.id, resultId);
       continue;
     }
-    sections.push({ id: section.id, title: section.title, body });
+    sections.push({ id: section.id, title: section.title, sectionKey: resultSectionKeyOf(section.id), initiallyOpen: false, body });
   }
+  // 묶음 나누기는 이후 task 몫이라 지금은 모든 구획을 한 묶음에 담는다. 목록은 묶음 제목을 그리지 않는다.
+  const groups: FoldedSectionGroupProps[] = [{ id: "self", heading: "", sections }];
 
   return (
     <div data-ux-key={resultUxKey("01", "result_body")} className="space-y-6">
@@ -113,7 +124,7 @@ export function ResultBody({
           afterTiming={entry}
         />
       )}
-      <FoldedSectionList sections={sections} />
+      <FoldedSectionList groups={groups} />
     </div>
   );
 }

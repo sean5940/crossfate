@@ -60,6 +60,7 @@ import { receiptBusiness, receiptForOwner } from "@/lib/receipt";
 import { isOwner } from "@/lib/ownership";
 import { asAppLocale, parseStartIntent, resolveStartSlot, START_INTENT_PARAM } from "@/lib/start-intent";
 import { getReading } from "@/lib/store";
+import { toSlug } from "@/lib/typeSlug";
 import { getWeeklyViewStore, recordWeeklyView } from "@/server/metrics/weekly-views";
 import { legacyBodyOpen } from "@/server/open-step/legacy-body-gate";
 import { getNow } from "@/server/fortune-calendar/now-source";
@@ -77,6 +78,7 @@ import { getCreatorCheck } from "@/server/result-view/creator-check";
 import { REACTION_ITEMS_MIN } from "@/server/result-view/reaction-items";
 import { readRequestCookieHeader } from "@/server/result-view/request-cookie";
 import { getResultReadingSource } from "@/server/result-view/result-reading-source";
+import { getResultSectionGroupMessages } from "@/server/result-view/section-groups";
 
 type Params = {
   params: Promise<{ locale: string; id: string }>;
@@ -329,6 +331,14 @@ export default async function ResultPage({ params, searchParams }: Params) {
     luckDeepEntryShown,
     luckDeepEntryHref: luckDeepEntryShown ? checkoutHref : null,
     luckDeepEntryLabel: entryLabel,
+    // 아래 칸은 조립이 아직 읽지 않는다. 판매 닫힘은 자리를 빼고 EU·영국 판매 불가는 자리와 안내를 둔다.
+    purchased,
+    saleOpen: !offerUnavailable && !omitPaidOffer,
+    salesOffSlot: omitPaidOffer ? "omit" : "notice",
+    nickname: stored.nickname ?? null,
+    titleFallback: t.title,
+    typeSlug: toSlug(reading.typeBlock.name),
+    groupMessages: getResultSectionGroupMessages(reportLocale),
   });
   if (yearBlock !== null) model = insertSectionAfter(model, "luck_flow", { id: "year_fortune", title: t.thisYear, kind: "custom" });
   if (groupBlock !== null) {
@@ -468,6 +478,10 @@ export default async function ResultPage({ params, searchParams }: Params) {
           customSectionBodies={customSectionBodies}
           reactionMessages={getReactionMessages(locale)}
           luckDeepEntry={luckDeepEntry}
+          guideCard={null}
+          reportArea={null}
+          salesOffNotice={null}
+          afterSections={null}
         />
       </div>
 

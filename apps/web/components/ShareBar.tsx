@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import type { JSX } from "react";
 
 import { useI18n } from "@/i18n/client";
+import type { AppLocale } from "@/i18n/config";
 import { publicPath } from "@/i18n/public-path";
 
 import { card } from "./ui";
@@ -74,4 +76,31 @@ export function ShareBar({ path, kind = "result" }: { path: string; kind?: "resu
       </div>
     </div>
   );
+}
+
+export type MatchShareState = "locked" | "unlocked";
+
+export type MatchShareMethod = "kakao" | "copy" | "native";
+
+export interface MatchShareBoxProps {
+  state: MatchShareState;
+  url: string;
+  title: string;
+}
+
+/**
+ * 궁합 화면 공유 상자 (ADR-0029 6절).
+ * 스텁이라 빈 Fragment 를 그린다. 버튼과 `match_share_*` 이벤트는 구현 task 가 채운다.
+ */
+export function MatchShareBox(props: MatchShareBoxProps): JSX.Element {
+  void props;
+  return <></>;
+}
+
+/** 스텁이다. 궁합 공유 주소는 구현 task 가 채운다. */
+export function matchShareUrl(origin: string, locale: AppLocale, matchId: string): string {
+  void origin;
+  void locale;
+  void matchId;
+  return "";
 }
