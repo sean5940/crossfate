@@ -3,7 +3,7 @@
  * 나라를 모르는 접속의 결제 시작과 결제 시작 거절 결과의 갈래 인수 테스트다. TC-global-launch-034·048 을 본다.
  *
  * 머리 단언: 모든 시험이 끝난 뒤 afterEach 에서 `payButtonCount` 손 조각 2·0, `hangulCount('Life 원 Flow')` 1,
- * `isLocaleEnabled('en')` true, 이 에픽 Key 문자열이 레지스트리 문자열과 같은지 본다.
+ * 이 에픽 Key 문자열이 레지스트리 문자열과 같은지 본다.
  * 034 는 결과 페이지의 `ux.global_launch.02.buy_button` 을 찾고 결제 시작을 부르기 때문이다.
  * 048 의 결제 요청 값은 시험 안 상수다. 기존 `PaymentCheckout` 칸(storeId·channelKey·paymentId·orderName·totalAmount·customData)을 채웠다.
  */
@@ -14,7 +14,6 @@ import { checkoutPayReducer, type CheckoutPayEvent } from "@/components/global-l
 import { checkoutStartOutcomeOf, checkoutStartOutcomeOfResult } from "@/components/global-launch/checkout-start-outcome";
 import { hangulCount } from "@/components/global-launch/__tests__/locale-screens";
 import { payButtonCount, resultPageElement, startCheckoutForTest } from "@/components/global-launch/__tests__/sale-screens";
-import { isLocaleEnabled } from "@/i18n/config";
 import { readAccessCountry, withAccessCountryHeader } from "@/lib/geo/access-country";
 import { createMemoryPurchaseStore } from "@/server/purchases/memory-purchase-store";
 
@@ -26,7 +25,7 @@ process.env.TZ = "UTC";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
-vi.mock("@/i18n/config", async (importOriginal) => (await import("./support/switch")).globalLaunchOnConfig(await importOriginal()));
+vi.mock("@/i18n/config", async (importOriginal) => (await import("./support/switch")).englishOnConfig(await importOriginal()));
 vi.mock("@/node_modules/next/headers.js", async () => (await import("../open-to-unlock/support/page-env")).nextHeadersModule);
 vi.mock("@/node_modules/next/navigation.js", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -48,7 +47,7 @@ vi.setConfig({ testTimeout: 120_000 });
 
 beforeEach(() => stubGlobalLaunchEnv());
 afterEach(restoreEnv);
-afterEach(() => expectHeads({ payButtonCount, hangulCount, isLocaleEnabled, keys: true }));
+afterEach(() => expectHeads({ payButtonCount, hangulCount, keys: true }));
 
 describe("TC-global-launch-034 나라를 알 수 없는 접속", () => {
   it("TC-global-launch-034 나라를 알 수 없는 요청은 en·ko 결과 페이지에 결제 버튼이 있고 결제 시작이 거절되지 않는다", async () => {

@@ -2,31 +2,27 @@
 /**
  * 달러 결제 환불 인수 테스트다. TC-global-launch-030·031 을 본다.
  *
- * 머리 단언: 모든 시험이 끝난 뒤 afterEach 에서 `isLocaleEnabled('en')` 이 true 인지 본다.
- * 이 파일은 화면을 그리지 않아 `payButtonCount`·`hangulCount('Life 원 Flow')` 는 부르지 않는다.
- * 031 은 거절 판정이 이 에픽 전부터 있던 동작이라 본문이 스텁 위에서도 통과한다. 지금 빨간 것은 머리 단언 덕이다.
+ * 이 파일은 화면을 그리지 않아 셈 도우미 머리 단언을 두지 않는다.
+ * 031 은 거절 판정이 이 에픽 전부터 있던 동작이라 본문이 스텁 위에서도 통과한다.
  */
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { isLocaleEnabled } from "@/i18n/config";
 import { decideRefund } from "@/server/refund/decide-refund";
 import { formatRefundAmount, formatRefundOutcome } from "@/server/refund/run-refund";
 
 import { jsonLine, snap, peek } from "../open-to-unlock/support/assert-helpers";
 import { makePurchaseRecord } from "../open-to-unlock/support/purchase-rows";
 import { okValue, refundWorld } from "../open-to-unlock/support/refund-harness";
-import { expectHeads } from "./support/keys";
 import { restoreEnv } from "./support/switch";
 
 process.env.TZ = "UTC";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
-vi.mock("@/i18n/config", async (importOriginal) => (await import("./support/switch")).globalLaunchOnConfig(await importOriginal()));
+vi.mock("@/i18n/config", async (importOriginal) => (await import("./support/switch")).englishOnConfig(await importOriginal()));
 
 afterEach(restoreEnv);
-afterEach(() => expectHeads({ isLocaleEnabled }));
 
 /** 엑심베이 달러 구매다. 결제 확인은 2026-10-01 14:00 KST 이고 열람 시각은 따로 준다. */
 function usdPurchase(overrides: Parameters<typeof makePurchaseRecord>[0] = {}) {

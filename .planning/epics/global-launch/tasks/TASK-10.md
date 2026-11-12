@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-10-29
 last-reviewed: 2026-10-29
-status: todo
+status: done
 epic-key: global-launch
 task-id: TASK-10
 deps: [TASK-0m, TASK-3, TASK-8, TASK-9]
@@ -22,6 +22,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-global-launch-TASK-10-232398675505
 ---
 
 # TASK-10: 결제 화면이 판매 제안으로 가격 줄과 공용 결제 흐름을 그리거나 EU·영국 접속에 결제 불가 화면만 그리고 진행·실패·거절 뒤 안내를 화면 언어로 보이며 영어 고지와 공통 영어 판 링크를 단다
@@ -59,3 +60,15 @@ superseded-by: null
 - 이 task 는 이 에픽 화면 흐름의 마지막 통합 task 라 여러 task 에 걸친 TC(006 의 열네 화면, 042 의 304 화면과 152건)를 V 로 둔다(sdlc-plan 처리 절차 4).
 - `unavailable` 은 끝 상태다. 버튼이 없어 다시 결제를 시작할 수 없고 같은 주소를 다시 열면 그때의 나라로 그려진다(UX-global-launch-04 eu-rejected).
 - 검증 배포의 사람 확인(TC-global-launch-012·039·051)과 연기 테스트(043)는 TASK-11 이 체크리스트와 `smoke.mjs` 로 준비한다.
+
+### blocked 사유 (2026-10-30)
+
+멈춘 이유: 워커가 사람 판단이 필요하다고 멈췄다 (`needs_human`)
+재개 조건: 워커 로그·PR 본문에 남긴 질문의 답을 정한 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=needs_human · 워커가 적은 이유: TC 4건이 이 PR 밖 원인으로 빨강이라 사람 판단이 필요합니다. draft PR https://github.com/sean5940/crossfate/pull/239 은 만들었습니다. · 세션 27ec28b4-ab4e-4d8f-a392-43fc6aa0cbc8 · 기록: ultra_run_one (2026-10-30)
+
+### blocked 사유 (2026-10-30)
+
+멈춘 이유: PR 이 이 task 역할의 소유 범위 밖이나 다른 역할 소유 경로를 바꿨다(또는 세션이 메인 체크아웃·상태를 바꿨다) (`scope_violation`)
+재개 조건: 범위 밖 변경을 PR 에서 빼거나 소유 역할의 task 로 옮긴 뒤 todo 로 되돌린다
+근거: PR #239 · head b325fa3 · scope: {"git_only": [], "own": [".planning/epics/global-launch/impl/TASK-10.md"], "partial": true, "paths": 33, "role": "engineer", "violations": [{"kind": "foreign_owned", "path": "integration_test/acceptance/global-launch/checkout-price.test.ts", "repo": "source"}, {"kind": "foreign_owned", "path": "integration_test/acceptance/global-launch/english-pages.test.ts", "repo": "source"}, {"kind": "foreign_o… · 검증: sdlc_task_verify (2026-10-30)

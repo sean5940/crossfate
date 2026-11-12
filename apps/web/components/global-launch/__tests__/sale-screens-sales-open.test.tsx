@@ -9,7 +9,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { resultPageElement, saleContextOfInput } from "@/components/global-launch/__tests__/sale-screens";
-import { isPaidSaleOpen } from "@/server/paid-sale/paid-sale-gate";
+import { paidEntryOpenForLocale } from "@/server/global-launch/sale-offer";
 
 const { ACCEPTANCE } = vi.hoisted(() => ({
   ACCEPTANCE: new URL("../../../../../integration_test/acceptance/", import.meta.url).pathname,
@@ -68,14 +68,14 @@ describe("판매 화면 시험 진입점의 salesOpen 칸", () => {
   it("salesOpen 거짓인 영어 판매 문맥은 luck-deep 유료 판매가 닫혀 있다", () => {
     for (const country of ["KR", "US", null]) {
       const ctx = saleContextOfInput({ locale: "en", country, salesOpen: false });
-      expect(isPaidSaleOpen(ctx.locale, ctx.globalLaunch), `${country ?? "나라 모름"} 접속의 판매 열림`).toBe(false);
+      expect(paidEntryOpenForLocale(ctx.locale, ctx.salesOpen), `${country ?? "나라 모름"} 접속의 판매 열림`).toBe(false);
     }
   });
 
   it("salesOpen 을 비우면 지금처럼 스위치를 켠 판매 문맥이다", () => {
     const ctx = saleContextOfInput({ locale: "en", country: "US" });
-    expect(ctx.globalLaunch).toBe(true);
-    expect(isPaidSaleOpen(ctx.locale, ctx.globalLaunch)).toBe(true);
+    expect(ctx.salesOpen).toBe(true);
+    expect(paidEntryOpenForLocale(ctx.locale, ctx.salesOpen)).toBe(true);
     expect(saleContextOfInput({ locale: "en", country: "US", salesOpen: true })).toEqual(ctx);
   });
 

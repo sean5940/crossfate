@@ -33,7 +33,7 @@ describe("decideUnlockCheckout", () => {
 
     const decision = await decideUnlockCheckout(
       INPUT,
-      saleContextFor({ country: "KR", locale: "ko", globalLaunch: true }),
+      saleContextFor({ country: "KR", locale: "ko", salesOpen: true }),
       deps,
     );
 
@@ -55,7 +55,7 @@ describe("decideUnlockCheckout", () => {
 
     const decision = await decideUnlockCheckout(
       INPUT,
-      saleContextFor({ country: "DE", locale: "en", globalLaunch: true }),
+      saleContextFor({ country: "DE", locale: "en", salesOpen: true }),
       deps,
     );
 
@@ -68,7 +68,7 @@ describe("decideUnlockCheckout", () => {
 
     const decision = await decideUnlockCheckout(
       { ...INPUT, locale: "en" },
-      saleContextFor({ country: "US", locale: "en", globalLaunch: true, overseasSales: true }),
+      saleContextFor({ country: "US", locale: "en", salesOpen: true, overseasSales: true }),
       deps,
     );
 
@@ -93,7 +93,7 @@ describe("decideUnlockCheckout", () => {
 
     const decision = await decideUnlockCheckout(
       INPUT,
-      saleContextFor({ country: "US", locale: "ko", globalLaunch: true, overseasSales: true }),
+      saleContextFor({ country: "US", locale: "ko", salesOpen: true, overseasSales: true }),
       deps,
     );
 
@@ -108,7 +108,7 @@ describe("decideUnlockCheckout", () => {
 
     const decision = await decideUnlockCheckout(
       { ...INPUT, locale: "en", shownCurrency: "KRW", shownAmount: OVERSEAS_PRICE_KRW },
-      saleContextFor({ country: "US", locale: "en", globalLaunch: true, overseasSales: false }),
+      saleContextFor({ country: "US", locale: "en", salesOpen: true, overseasSales: false }),
       deps,
     );
 
@@ -121,7 +121,7 @@ describe("decideUnlockCheckout", () => {
 
     const decision = await decideUnlockCheckout(
       { ...INPUT, locale: "en", shownCurrency: "KRW", shownAmount: 1000 },
-      saleContextFor({ country: "KR", locale: "en", globalLaunch: true, overseasSales: false }),
+      saleContextFor({ country: "KR", locale: "en", salesOpen: true, overseasSales: false }),
       deps,
     );
 
@@ -136,7 +136,7 @@ describe("decideUnlockCheckout", () => {
 
     const decision = await decideUnlockCheckout(
       { ...INPUT, locale: "en", shownCurrency: "KRW", shownAmount: 1000 },
-      saleContextFor({ country: "US", locale: "en", globalLaunch: true, overseasSales: true }),
+      saleContextFor({ country: "US", locale: "en", salesOpen: true, overseasSales: true }),
       deps,
     );
 
@@ -149,7 +149,7 @@ describe("decideUnlockCheckout", () => {
 
     const decision = await decideUnlockCheckout(
       { ...INPUT, locale: "en", shownCurrency: "KRW", shownAmount: OVERSEAS_PRICE_KRW },
-      saleContextFor({ country: "KR", locale: "en", globalLaunch: true, overseasSales: true }),
+      saleContextFor({ country: "KR", locale: "en", salesOpen: true, overseasSales: true }),
       deps,
     );
 
@@ -161,7 +161,7 @@ describe("decideUnlockCheckout", () => {
 
     const decision = await decideUnlockCheckout(
       { ...INPUT, locale: "en", shownCurrency: "USD" },
-      saleContextFor({ country: "KR", locale: "en", globalLaunch: true }),
+      saleContextFor({ country: "KR", locale: "en", salesOpen: true }),
       deps,
     );
 
@@ -174,7 +174,7 @@ describe("decideUnlockCheckout", () => {
 
     const decision = await decideUnlockCheckout(
       { ...INPUT, locale: "en", shownCurrency: "USD", shownAmount: 199 },
-      saleContextFor({ country: "US", locale: "en", globalLaunch: true, overseasSales: true }),
+      saleContextFor({ country: "US", locale: "en", salesOpen: true, overseasSales: true }),
       deps,
     );
 
@@ -187,12 +187,12 @@ describe("decideUnlockCheckout", () => {
 
     const domestic = await decideUnlockCheckout(
       { ...INPUT, shownCurrency: "KRW", shownAmount: 1000 },
-      saleContextFor({ country: "KR", locale: "ko", globalLaunch: true, overseasSales: true }),
+      saleContextFor({ country: "KR", locale: "ko", salesOpen: true, overseasSales: true }),
       deps,
     );
     const overseas = await decideUnlockCheckout(
       { ...INPUT, locale: "en", shownCurrency: "KRW", shownAmount: OVERSEAS_PRICE_KRW },
-      saleContextFor({ country: "US", locale: "en", globalLaunch: true, overseasSales: true }),
+      saleContextFor({ country: "US", locale: "en", salesOpen: true, overseasSales: true }),
       deps,
     );
 
@@ -205,7 +205,7 @@ describe("decideUnlockCheckout", () => {
 
     const decision = await decideUnlockCheckout(
       { ...INPUT, locale: "en", shownCurrency: "USD" },
-      saleContextFor({ country: "DE", locale: "en", globalLaunch: true }),
+      saleContextFor({ country: "DE", locale: "en", salesOpen: true }),
       deps,
     );
 
@@ -217,7 +217,7 @@ describe("decideUnlockCheckout", () => {
 
     const decision = await decideUnlockCheckout(
       INPUT,
-      saleContextFor({ country: "DE", locale: "ko", globalLaunch: false }),
+      saleContextFor({ country: "DE", locale: "ko", salesOpen: false }),
       deps,
     );
 

@@ -2,8 +2,7 @@
 /**
  * 문구 파일 키 짝 인수 테스트다. TC-global-launch-004(저장소 문구 파일의 키 짝)·005(키 짝 도우미가 결함을 잡는지)를 본다.
  *
- * 머리 단언: 모든 시험이 끝난 뒤 afterEach 에서 `isLocaleEnabled('en')` 이 true 인지 본다.
- * 이 파일은 화면을 그리지 않아 `payButtonCount`·`hangulCount('Life 원 Flow')` 는 부르지 않는다.
+ * 이 파일은 화면을 그리지 않아 셈 도우미 머리 단언을 두지 않는다.
  */
 
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -12,18 +11,16 @@ import { join } from "node:path";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { isLocaleEnabled } from "@/i18n/config";
 import { emptyMessageKeys, flattenMessageKeys, missingMessageKeys } from "@/i18n/message-keys";
 
 import { settle, describeError } from "../open-to-unlock/support/assert-helpers";
-import { expectHeads } from "./support/keys";
 import { restoreEnv } from "./support/switch";
 
 process.env.TZ = "UTC";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
-vi.mock("@/i18n/config", async (importOriginal) => (await import("./support/switch")).globalLaunchOnConfig(await importOriginal()));
+vi.mock("@/i18n/config", async (importOriginal) => (await import("./support/switch")).englishOnConfig(await importOriginal()));
 
 const tempRoots: string[] = [];
 
@@ -31,7 +28,6 @@ afterEach(() => {
   for (const root of tempRoots.splice(0)) rmSync(root, { recursive: true, force: true });
 });
 afterEach(restoreEnv);
-afterEach(() => expectHeads({ isLocaleEnabled }));
 
 /** 빠진 키·빈 값·배열 원소 결함이 든 문구 파일 한 쌍을 임시 디렉터리에 쓴다. */
 function writeDefectiveMessages(): string {

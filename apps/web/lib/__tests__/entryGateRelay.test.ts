@@ -17,7 +17,7 @@ import { decideEntryWithRelay, type EntryGateEnv } from "../geo/entry-gate";
 
 const SECRET = "test-owner-secret";
 const NOW = 1_800_000_000_000;
-const ENV: EntryGateEnv = { GLOBAL_LAUNCH: "on", OWNER_SECRET: SECRET };
+const ENV: EntryGateEnv = { ENABLED_LOCALES: "ko,en", GLOBAL_LAUNCH: "on", OWNER_SECRET: SECRET };
 
 /** 브라우저가 보낸 서버 액션 요청(POST /en/birth). */
 function actionPost(extra: Record<string, string> = {}): Request {
@@ -109,7 +109,7 @@ describe("손님이 보낸 나라 머리와 서명은 믿지 않는다", () => {
 
 describe("열쇠가 없으면 이 수정 전과 같다", () => {
   it("서명 머리를 붙이지 않고 내부 요청은 그 요청의 cf 나라를 쓴다", async () => {
-    const env: EntryGateEnv = { GLOBAL_LAUNCH: "on" };
+    const env: EntryGateEnv = { ENABLED_LOCALES: "ko,en", GLOBAL_LAUNCH: "on" };
     const first = await forwardedOf(actionPost(), "US", env);
     expect(first.headers.has(ACCESS_COUNTRY_RELAY_HEADER)).toBe(false);
 

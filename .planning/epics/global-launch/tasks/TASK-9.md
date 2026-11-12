@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-10-29
 last-reviewed: 2026-10-29
-status: todo
+status: done
 epic-key: global-launch
 task-id: TASK-9
 deps: [TASK-0m, TASK-3, TASK-7]
@@ -21,6 +21,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-global-launch-TASK-9-432d40000fad
 ---
 
 # TASK-9: 결과·궁합 페이지의 유료 상품 안내 자리가 판매 제안 하나로 가격 줄·구매 버튼을 보이거나 EU·영국 접속에 결제 불가 안내만 보이고 무료 결과는 나라와 상관없이 같다
@@ -56,3 +57,33 @@ superseded-by: null
 
 - TC-global-launch-010(안내 자리 가격 줄 = 결제 화면 가격)과 TC-global-launch-019(EU·영국 결과·궁합·결제 화면)는 결제 화면이 끝나야 판정할 수 있어 TASK-10 V 에 둔다.
 - 결제 불가 안내는 구매 버튼이 있던 자리에 보이는 글(`p`)로 두고 `02`·`03` 은 `role` 이 없다(ADR-0012 6절 `SaleUnavailableNotice`).
+
+### blocked 사유 (2026-10-30)
+
+멈춘 이유: 워커가 런타임 도구(SDK·네트워크·권한)를 쓰지 못했거나 risk:high 검토에 필요한 교차 런타임을 쓸 수 없다 (`runtime_unavailable`)
+재개 조건: 런타임 환경을 고친 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=runtime_unavailable · 워커가 적은 이유: 게이트(단위 테스트 단계)가 기기 부하로 네 번 연속 600초 제한에 걸려 마지막 커밋 abbf18d 의 검증을 끝내지 못해 PR 을 만들지 않았다(브랜치는 원격에 push 함) · 세션 cfb02731-6cf4-40dc-953f-062f2d827226 · 기록: ultra_run_one (2026-10-30)
+
+### blocked 사유 (2026-10-30)
+
+멈춘 이유: 이 task 의 TC 실행 수가 진입 웨이브에서 얼린 TC 별 테스트 수(잠금 기록 tc_counts)와 다르거나 skip 이 있거나 red 다 (`tc_mismatch`)
+재개 조건: TC 이름 앞머리·skip·실패를 고친 커밋을 PR 브랜치에 올린 뒤 todo 로 되돌린다
+근거: PR #237 · head b7cca34 · tests: {"assigned": ["TC-global-launch-002", "TC-global-launch-003", "TC-global-launch-023", "TC-global-launch-024", "TC-global-launch-025", "TC-global-launch-034"], "counts": {"TC-global-launch-001": {"run": 1, "skipped": 0}, "TC-global-launch-002": {"run": 1, "skipped": 0}, "TC-global-launch-003": {"run": 1, "skipped": 0}, "TC-global-launch-004": {"run": 1, "skipped": 0}, "TC-global-launch-005": {"run"… · 검증: sdlc_task_verify (2026-10-30)
+
+### blocked 사유 (2026-10-30)
+
+멈춘 이유: 검증 행이 있는 앞선 task 의 TC 가 이 PR 에서 red 다(래칫) (`regression`)
+재개 조건: 깨뜨린 TC 를 green 으로 돌린 커밋을 PR 브랜치에 올린 뒤 todo 로 되돌린다
+근거: PR #237 · head 19255f0 · tests: {"assigned": ["TC-global-launch-002", "TC-global-launch-003", "TC-global-launch-023", "TC-global-launch-024", "TC-global-launch-025", "TC-global-launch-034"], "counts": {"TC-global-launch-001": {"run": 1, "skipped": 0}, "TC-global-launch-002": {"run": 1, "skipped": 0}, "TC-global-launch-003": {"run": 1, "skipped": 0}, "TC-global-launch-004": {"run": 1, "skipped": 0}, "TC-global-launch-005": {"run"… · 검증: sdlc_task_verify (2026-10-30)
+
+### blocked 사유 (2026-10-30)
+
+멈춘 이유: 독립 검토의 차단 finding 이 반증에서 살아남았다 (`review_block`)
+재개 조건: 원장 task_verify_blocked 행과 판정 캐시의 차단을 고친 커밋을 올린 뒤 todo 로 되돌린다
+근거: PR #237 · head aae8af5 · review: {"cached": false, "fallback": "same_runtime", "independence": "process-only", "manifest_sha": "a99e3c9643b36bf0c9a6abdcc36da63f4fed1ac604cc513ccbf76a84fd8a1742", "ok": false, "producer": "claude", "producer_source": "actual", "reason": "review_block", "risk": "high", "runtime": "claude", "slots": ["review/build/s1", "refute/build/7063f8238878"], "survivors": ["TASK-global-launch-9|build-engineer-0… · 검증: sdlc_task_verify (2026-10-30)
+
+### blocked 사유 (2026-10-30)
+
+멈춘 이유: 독립 검토의 차단 finding 이 반증에서 살아남았다 (`review_block`)
+재개 조건: 원장 task_verify_blocked 행과 판정 캐시의 차단을 고친 커밋을 올린 뒤 todo 로 되돌린다
+근거: PR #237 · head ac13eea · review: {"cached": false, "fallback": "same_runtime", "independence": "process-only", "manifest_sha": "ec40d4cfdb6756482ca2a3cb07eee9e8af7fcb327196b40c3bd9a2ac0160296f", "ok": false, "producer": "claude", "producer_source": "actual", "reason": "review_block", "risk": "high", "runtime": "claude", "slots": ["review/build/s1", "refute/build/7063f8238878"], "survivors": ["TASK-global-launch-9|build-engineer-0… · 검증: sdlc_task_verify (2026-10-30)

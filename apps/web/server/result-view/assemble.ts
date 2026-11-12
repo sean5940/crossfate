@@ -2,9 +2,8 @@ import type { TimingBand } from "@crossfate/axes";
 
 import type { LuckDeepSaleSpot } from "@/components/result-layout/luck-deep-checkout-href";
 import type { ResultLayoutMessages } from "@/components/result-layout/messages";
-import type { SaleContext } from "../global-launch/sale-offer";
+import { paidEntryOpenForLocale, type SaleContext } from "../global-launch/sale-offer";
 import type { ReportView } from "../open-step/report-view";
-import { isPaidSaleOpen } from "../paid-sale/paid-sale-gate";
 import type { ReactionValue } from "../reactions/reaction-store";
 import { pickFortuneSummary } from "./fortune-summary";
 import { pickReactionItems } from "./reaction-items";
@@ -22,7 +21,7 @@ export type FoldedSectionModel =
 
 export interface ResultBodyModel {
   fortuneSummary: { title: string; lines: readonly string[]; birthTimeNotice: string | null };
-  /** 유료 안내 자리를 렌더 트리에 둘지. 페이지가 `!shouldOmitPaidOffer(locale, purchased)` 로 정한다(ADR-0021). */
+  /** 유료 안내 자리를 렌더 트리에 둘지. 페이지가 판매 제안(`locale_closed` 면 자리 없음)과 구매 여부로 정한다(ADR-0012 2절·ADR-0021). */
   paidSlotShown: boolean;
   typeBlock: ResultReading["typeBlock"];
   reactions: { items: readonly ReactionItem[]; saved: Readonly<Record<string, ReactionValue>> } | null;
@@ -95,14 +94,14 @@ export function assembleResultBody(input: {
 /**
  * luck-deep 진입을 보일지. 사지 않은 결과(`unchanged`)이고 그 접속 문맥에서 판매가 열렸고
  * 같은 요청에서 판매 자리를 실제로 그렸을 때만 참이다. 환불했거나 match-deep 만 산 결과도 `unchanged` 라 참이 될 수 있다.
- * 영어 판매는 해외 판매 스위치(`globalLaunch`)로 정한다. EU·영국·차단 접속은 판매 제안이 `sell` 이 아니라 판매 자리가 null 이다.
+ * 한국어는 늘 열고 영어 판매는 판매 스위치(`salesOpen`)로 정한다(`paidEntryOpenForLocale`). EU·영국·차단 접속은 판매 제안이 `sell` 이 아니라 판매 자리가 null 이다.
  */
 export function luckDeepEntryShownFor(
   view: ReportView,
   saleCtx: SaleContext,
   saleSpot: LuckDeepSaleSpot | null,
 ): boolean {
-  return view.kind === "unchanged" && isPaidSaleOpen(saleCtx.locale, saleCtx.globalLaunch) && saleSpot !== null;
+  return view.kind === "unchanged" && paidEntryOpenForLocale(saleCtx.locale, saleCtx.salesOpen) && saleSpot !== null;
 }
 
 /** `afterId` 구획 바로 뒤에 구획을 끼운 사본을 낸다. `afterId` 가 없으면 끝에 붙인다. */

@@ -24,7 +24,7 @@ type SellOffer = Extract<SaleOffer, { kind: "sell" }>;
 
 function luckDeepSellOffer(country: string): SellOffer {
   const offer = resolveSaleOffer(
-    saleContextFor({ country, locale: "ko", globalLaunch: true, overseasSales: true }),
+    saleContextFor({ country, locale: "ko", salesOpen: true, overseasSales: true }),
     "luck-deep",
   );
   if (offer.kind !== "sell") throw new Error(`${country} 접속이 판매 제안이 아니다: ${offer.reason}`);

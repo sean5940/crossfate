@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-10-29
 last-reviewed: 2026-10-29
-status: todo
+status: done
 epic-key: global-launch
 task-id: TASK-1
 deps: [TASK-0m]
@@ -20,6 +20,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-global-launch-TASK-1-8f271e0aabf0
 ---
 
 # TASK-1: Worker 진입점이 접속 나라를 내부 헤더 하나로 늘 덮어써 넘기고 순수 함수가 접속 갈래 다섯을 정한다
@@ -56,3 +57,15 @@ superseded-by: null
 
 - 시험 나라 헤더가 빈 값이면 `ALLOW_TEST_COUNTRY` 가 `'1'` 이어도 헤더가 없는 것으로 보고 `cfCountry` 를 넣는다(INDEX N절 상류 확인 요청 3). 테스트 계획은 이 경우를 시험하지 않는다.
 - `normalizeCountry` 는 `'USA'`·`'1A'` 같은 두 글자 영문이 아닌 값을 null 로 본다(TC-global-launch-022). 딸린 지역 목록 밖의 지역(MF 등)은 넣지 않는다(PRD N절 Q-global-launch-15).
+
+### blocked 사유 (2026-10-29)
+
+멈춘 이유: 이 task 의 TC 실행 수가 진입 웨이브에서 얼린 TC 별 테스트 수(잠금 기록 tc_counts)와 다르거나 skip 이 있거나 red 다 (`tc_mismatch`)
+재개 조건: TC 이름 앞머리·skip·실패를 고친 커밋을 PR 브랜치에 올린 뒤 todo 로 되돌린다
+근거: PR #223 · head 6855def · tests: {"assigned": ["TC-global-launch-021", "TC-global-launch-022"], "counts": {"TC-global-launch-021": {"run": 3, "skipped": 0}, "TC-global-launch-022": {"run": 3, "skipped": 0}}, "expected": {"TC-global-launch-021": 3, "TC-global-launch-022": 3}, "load_errors": [], "mismatch": [], "mode": "tc", "red": ["TC-global-launch-021", "TC-global-launch-022"], "signed": []} · 검증: sdlc_task_verify (2026-10-29)
+
+### blocked 사유 (2026-10-29)
+
+멈춘 이유: 독립 검토의 차단 finding 이 반증에서 살아남았다 (`review_block`)
+재개 조건: 원장 task_verify_blocked 행과 판정 캐시의 차단을 고친 커밋을 올린 뒤 todo 로 되돌린다
+근거: PR #223 · head 7f3cb57 · review: {"cached": false, "fallback": "same_runtime", "independence": "process-only", "manifest_sha": "c93eb5a2ee7a578f9791af149b317d161cfcb9325d906076c41799a62dad7700", "ok": false, "producer": "claude", "producer_source": "actual", "reason": "review_block", "risk": "high", "runtime": "claude", "slots": ["review/build/s1"], "survivors": [], "verdict": "impossible"} · 검증: sdlc_task_verify (2026-10-29)

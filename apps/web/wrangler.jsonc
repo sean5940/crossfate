@@ -41,6 +41,9 @@
     }
   ],
   // 배포 뒤 대시보드에서 켠 값을 코드가 다시 덮지 않도록 둔다.
+  // ENABLED_LOCALES·GLOBAL_LAUNCH·GLOBAL_SALES 세 값은 여기에 vars 로 박지 않고 대시보드나 배포 때 넣는다.
+  // 박으면 keep_vars 로 지켜 둔 대시보드 값을 덮고 개발 서버와 프리뷰까지 영어가 켜진다.
+  // 빌드하는 셸에도 같은 값을 준다(.env.example 참고).
   "keep_vars": true,
   // 요청 하나가 쓸 수 있는 CPU 시간. 무료 요금제는 10ms 라 페이지(약 300ms)와
   // 공유 이미지(0.8~2초)를 그릴 수 없어 유료(Workers Paid)로 올렸다. 유료의

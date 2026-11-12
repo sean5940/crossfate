@@ -7,7 +7,7 @@
  *
  *   vi.mock("server-only", () => ({}));
  *   vi.mock("@/node_modules/server-only/index.js", () => ({}));
- *   vi.mock("@/i18n/config", async (importOriginal) => (await import("./support/switch")).globalLaunchOnConfig(await importOriginal()));
+ *   vi.mock("@/i18n/config", async (importOriginal) => (await import("./support/switch")).englishOnConfig(await importOriginal()));
  *   vi.mock("@/node_modules/next/headers.js", async () => (await import("../open-to-unlock/support/page-env")).nextHeadersModule);
  *   vi.mock("@/node_modules/next/navigation.js", async (importOriginal) => ({
  *     ...(await importOriginal<object>()),

@@ -6,12 +6,13 @@
  * - `OTU_KEYS`: open-to-unlock 이 단 요소의 레지스트리 문자열이다. 이 에픽은 거기에 새 Key 를 달지 않는다.
  * - `SPEC_EN`: 화면 명세 3절 영어 값(UXDR-0013)을 글자 그대로 옮겼다. 구현 상수를 읽어 만들지 않는다.
  *   ADR 상수가 이 값과 글자 그대로 같은지 `expectHeads({ specEn: true })` 가 단언한다.
- * - `expectHeads`: 파일마다 `afterEach` 에 둔다. 본문이 먼저 돌아 스텁 위 예외를 드러내고 머리 단언은 마지막에 판정한다.
- *   `isLocaleEnabled('en')` 은 모든 파일이 단언한다. `payButtonCount`·`hangulCount` 는 그 파일이 쓰는 함수만 넘긴다.
+ * - `expectHeads`: 화면을 그리거나 문구 상수를 견주는 파일이 `afterEach` 에 둔다. 본문이 먼저 돌아 스텁 위 예외를 드러내고
+ *   머리 단언은 마지막에 판정한다. `payButtonCount`·`hangulCount` 는 그 파일이 쓰는 함수만 넘긴다.
+ *   `isLocaleEnabled('en')` 머리 단언은 걷었다(2026-11-06 테스트 계획). 스위치 판정은 env 인자로 부르는 TC-global-launch-053 에서 본다.
  *   안에서 `stubGlobalLaunchEnv()` 를 다시 불러 afterEach 등록 순서에 기대지 않는다.
  *
  *   afterEach(restoreEnv);
- *   afterEach(() => expectHeads({ isLocaleEnabled }));
+ *   afterEach(() => expectHeads({ hangulCount, keys: true }));
  *
  * apps/web 의 타입은 `import type` 으로 가져온다. 값은 부작용 없는 문구 모듈에서만 가져온다.
  */
@@ -147,7 +148,7 @@ export const SPEC_EN = {
       "Before you open a report, you can get a full refund by contacting us by the end of day 7, counting the day after the date your payment was confirmed (Korea Standard Time, KST) as day 1.",
     clauseTocPreview: "Before you open a report, you can see its table of contents.",
     refundSameCurrency:
-      "Refunds are made in the currency and amount you paid. Payments are made in Korean won, so you get back the same Korean won amount. If your card company converted the charge into another currency, the refund on your statement can differ slightly because of the exchange rate.",
+      "Refunds are made in the currency and amount you paid. If you paid in US dollars, you get back the same US dollar amount you paid. If you paid in Korean won, you get back the same Korean won amount. If your card company converted the charge into another currency, the refund on your statement can differ slightly because of the exchange rate.",
     governingLawHeading: "Governing law",
     governingLaw:
       "These Terms are governed by the laws of the Republic of Korea. This does not take away any protection you have under the mandatory consumer protection laws of the country where you live.",
@@ -168,7 +169,7 @@ export interface HeadOptions extends CounterHelpers {
   specEn?: boolean | "unconfirmed" | "openStep" | "legal" | "sale";
 }
 
-/** 파일 머리 단언이다. `isLocaleEnabled` 를 넘기면 'en' 이 켜졌는지 단언한다. 이 에픽 파일은 모두 넘긴다. */
+/** 파일 머리 단언이다. 넘긴 셈 도우미와 고른 상수 대조만 단언한다. */
 export function expectHeads(options: HeadOptions): void {
   stubGlobalLaunchEnv();
   const { keys, specEn, ...helpers } = options;
@@ -191,15 +192,20 @@ function expectOpenStepSpecMatches(): void {
   expect(OPEN_STEP_MESSAGES_EN, "OPEN_STEP_MESSAGES_EN").toEqual(SPEC_EN.openStep);
 }
 
+/**
+ * `refundSameCurrency` 는 빼고 견준다. 그 문장은 TC-global-launch-029 본문에서 견주고,
+ * 같은 파일의 027·028 이 그 문장을 고치는 구현 task 에 묶이지 않게 하려는 것이다.
+ */
 function expectLegalSpecMatches(): void {
-  expect(COMMON_ENGLISH_LEGAL_MESSAGES, "COMMON_ENGLISH_LEGAL_MESSAGES").toEqual({
+  const { refundSameCurrency, ...rest } = COMMON_ENGLISH_LEGAL_MESSAGES;
+  void refundSameCurrency;
+  expect(rest, "COMMON_ENGLISH_LEGAL_MESSAGES(refundSameCurrency 제외)").toEqual({
     openTerms: {
       heading: SPEC_EN.legal.openTermsHeading,
       clauseOpenStart: SPEC_EN.legal.clauseOpenStart,
       clauseRefundWindow: SPEC_EN.legal.clauseRefundWindow,
       clauseTocPreview: SPEC_EN.legal.clauseTocPreview,
     },
-    refundSameCurrency: SPEC_EN.legal.refundSameCurrency,
     governingLawHeading: SPEC_EN.legal.governingLawHeading,
     governingLaw: SPEC_EN.legal.governingLaw,
   });

@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-10-29
 last-reviewed: 2026-10-29
-status: todo
+status: done
 epic-key: global-launch
 task-id: TASK-4
 deps: [TASK-0m, TASK-2, TASK-3]
@@ -21,6 +21,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-global-launch-TASK-4-a5502ca4d144
 ---
 
 # TASK-4: 엑심베이 결제 확인을 결제 키 대조와 USD 199 상수 대조 뒤에만 하고 어긋난 결제는 결제 미확인으로 남겨 리포트 자리에 안내와 문의처를 보인다
@@ -58,3 +59,9 @@ superseded-by: null
 
 - 비교 값은 구매 기록이 아니라 상수(`USD_PRICE_MINOR`·`'USD'`)다(ADR-0013 4절 C 거절). 통화는 대소문자를 바꾸지 않고 견준다(TC-global-launch-013 의 `'usd'`).
 - 결제 미확인 리포트 자리에는 결제 다시 하기 버튼과 구매 버튼을 두지 않는다(UXDR-0014 2절).
+
+### blocked 사유 (2026-10-29)
+
+멈춘 이유: 이 task 의 TC 실행 수가 진입 웨이브에서 얼린 TC 별 테스트 수(잠금 기록 tc_counts)와 다르거나 skip 이 있거나 red 다 (`tc_mismatch`)
+재개 조건: TC 이름 앞머리·skip·실패를 고친 커밋을 PR 브랜치에 올린 뒤 todo 로 되돌린다
+근거: PR #230 · head a70dafe · tests: {"assigned": ["TC-global-launch-013", "TC-global-launch-014", "TC-global-launch-015", "TC-global-launch-045", "TC-global-launch-046"], "counts": {"TC-global-launch-011": {"run": 1, "skipped": 0}, "TC-global-launch-013": {"run": 1, "skipped": 0}, "TC-global-launch-014": {"run": 1, "skipped": 0}, "TC-global-launch-015": {"run": 1, "skipped": 0}, "TC-global-launch-018": {"run": 1, "skipped": 0}, "TC-… · 검증: sdlc_task_verify (2026-10-29)

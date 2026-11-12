@@ -104,7 +104,7 @@ async function readSalePriceLabel(input: { locale: "ko" | "en"; resultId: string
     subjectId: input.resultId,
     locale: input.locale,
     country: input.country,
-    globalLaunch: context.globalLaunch,
+    salesOpen: context.salesOpen,
     overseasSales: context.overseasSales,
     live: false,
   });

@@ -204,9 +204,9 @@ describe("구획 끼우기", () => {
 describe("luck-deep 진입을 보일지", () => {
   const RESULT_ID = "r1";
   const UNBOUGHT: ReportView = { kind: "unchanged" };
-  const KO_DOMESTIC = saleContextFor({ country: "KR", locale: "ko", globalLaunch: true });
-  const EN_OVERSEAS_ON = saleContextFor({ country: "US", locale: "en", globalLaunch: true, overseasSales: true });
-  const EN_OVERSEAS_OFF = saleContextFor({ country: "US", locale: "en", globalLaunch: false, overseasSales: true });
+  const KO_DOMESTIC = saleContextFor({ country: "KR", locale: "ko", salesOpen: true });
+  const EN_OVERSEAS_ON = saleContextFor({ country: "US", locale: "en", salesOpen: true, overseasSales: true });
+  const EN_OVERSEAS_OFF = saleContextFor({ country: "US", locale: "en", salesOpen: false, overseasSales: true });
 
   async function luckDeepViewOf(purchases: Parameters<typeof createMemoryPurchaseStore>[0]): Promise<ReportView> {
     return getReportView("luck-deep", RESULT_ID, { store: createMemoryPurchaseStore(purchases) });
