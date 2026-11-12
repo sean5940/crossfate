@@ -9,6 +9,7 @@
 import type { Locale, Product } from "@crossfate/narrate";
 
 import { getOpenStepContractMessages } from "../components/open-step/checkout-messages";
+import { CHECKOUT_LEGAL_MESSAGES_HAEYO_KO } from "../components/open-step/legal-editions";
 import type { Purchase } from "./db";
 import { getMessages } from "../i18n/messages";
 import { formatPrice } from "../server/global-launch/sale-offer";
@@ -20,6 +21,12 @@ export interface ReceiptField {
 }
 
 const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
+
+/** 해요체 판 청약철회 문장이다. 새 판 문구가 비어 있는 동안은 빈 문자열이고 어느 화면도 읽지 않는다. */
+export const RECEIPT_WITHDRAWAL_KO: string = CHECKOUT_LEGAL_MESSAGES_HAEYO_KO["luck-deep"].withdrawalNotice;
+
+/** 영수증 제공 방법 칸의 새 문장이다. 채우는 일은 이후 task 가 하고 지금은 빈 문자열이다. */
+export const RECEIPT_DELIVERY_METHOD_KO = "";
 
 /**
  * 계약 내용 줄에 적을 사업자. 영어 화면은 영어 약관과 같은 영문 표기(`BUSINESS_EN`)를 쓰고
