@@ -68,6 +68,19 @@ export function resetEpicContext(): void {
   resetModuleHolders();
 }
 
+/**
+ * 결과를 만든 브라우저 문맥의 머리 단언이다. `readRequestCookieHeader()` 가 낸 쿠키 헤더를 운영 소유 확인(`getCreatorCheck().isCreator`)이 그 결과의 만든 사람으로 읽어야 한다.
+ * TC 파일이 request-cookie 모듈 대체 줄을 빠뜨리면 화면이 「다른 브라우저」 로 그려져 「없다」 류 단언이 거짓 통과하는 일을 막는다.
+ */
+export async function assertCreatorBrowserHead(resultId: string): Promise<void> {
+  const { readRequestCookieHeader } = await import("@/server/result-view/request-cookie");
+  const { getCreatorCheck } = await import("@/server/result-view/creator-check");
+  const header = await readRequestCookieHeader();
+  if (!(await getCreatorCheck().isCreator(resultId, header))) {
+    throw new Error(`결과를 만든 브라우저 문맥이어야 하는데 쿠키 헤더가 ${resultId} 의 소유로 읽히지 않는다. request-cookie 모듈 대체 줄과 useCreatorBrowser() 호출을 본다.`);
+  }
+}
+
 /** 판매가 열린 판의 머리 단언이다. `ko` 에서 `isPaidSaleOpen` 이 true 여야 한다. */
 export async function assertSalesOpenHead(): Promise<void> {
   const { isPaidSaleOpen } = await import("@/server/paid-sale/paid-sale-gate");

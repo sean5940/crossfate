@@ -99,6 +99,24 @@ describe("env: GA4 대역", () => {
     expect(Object.keys(customParams(call as NonNullable<typeof call>))).toEqual(["section"]);
   });
 
+  it("env: 기본 칸 여섯과 사용자 칸이 섞인 호출에서 customParams 는 사용자 칸만 남긴다", () => {
+    const call = {
+      command: "event",
+      name: "invite_submit",
+      params: {
+        page_location: "https://crossfate.app/ko",
+        page_referrer: "",
+        page_title: "t",
+        event_callback: () => undefined,
+        event_timeout: 2000,
+        transport_type: "beacon",
+        role: "guest",
+      },
+    };
+
+    expect(customParams(call)).toEqual({ role: "guest" });
+  });
+
   it("env: 머리 단언은 대역이 result_section_open 한 건을 잡으면 통과한다", () => {
     expect(() => assertGa4HeadAlive()).not.toThrow();
   });

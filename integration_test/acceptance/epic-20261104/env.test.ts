@@ -15,6 +15,7 @@ import { OWNER_SECRET_FOR_TESTS, ownerCookieName } from "../open-to-unlock/suppo
 import { React } from "../open-to-unlock/support/web-modules";
 import { T_NEW, T_OLD, restoreClock, useFakeDate } from "./support/clock";
 import {
+  assertCreatorBrowserHead,
   assertSalesOffHead,
   assertSalesOpenHead,
   resetEpicContext,
@@ -48,7 +49,7 @@ import {
   allKeyValues,
   byKey,
 } from "./support/keys";
-import { ALL_COPY, BIRTH_COPY, CHECKOUT_COPY, INVITE_COPY, RECEIPT_COPY, flattenCopyStrings, readCopySpec } from "./support/copy";
+import { ALL_COPY, BIRTH_COPY, CHECKOUT_COPY, INVITE_COPY, MATCH_COPY, RECEIPT_COPY, RESULT_COPY, flattenCopyStrings, readCopySpec } from "./support/copy";
 import { assertGuideCardCopy, assertInviteCopy, assertLegalCopy, assertResultCopy } from "./support/copy-heads";
 
 vi.mock("server-only", () => ({}));
@@ -147,6 +148,34 @@ describe("env: 문구 상수", () => {
     const spec = readCopySpec().replace(`\`${CHECKOUT_COPY.restrictionSentence}\``, "");
 
     expect(copyMissingFromSpec(spec)).toEqual(["COPY.CHECKOUT_COPY.restrictionSentence"]);
+  });
+
+  it("env: 자리가 헷갈리기 쉬운 문구 상수는 원문에서 자기 이름표 바로 뒤에 있다", () => {
+    const spec = readCopySpec();
+    const pairs: [string, string][] = [
+      ["결제 안내 카드 버튼", RESULT_COPY.ko.guideCardButton],
+      ["고정 구매 막대 버튼", RESULT_COPY.ko.stickyBuyButton],
+      ["고정 구매 막대 상품 줄(ko 판)", RESULT_COPY.ko.stickyProductLine],
+      ["다음 행동 주 버튼", RESULT_COPY.ko.nextPrimaryButton],
+      ["묶음 소제목", `${RESULT_COPY.ko.sectionGroups.self}\`·\`${RESULT_COPY.ko.sectionGroups.timing}\`·\`${RESULT_COPY.ko.sectionGroups.more}`],
+      ["제공 방법(luck-deep)", CHECKOUT_COPY.deliveryMethod.luckDeep],
+      ["제공 방법(match-deep)", CHECKOUT_COPY.deliveryMethod.matchDeep],
+      ["제한 사실 문장", CHECKOUT_COPY.restrictionSentence],
+      ["동의 칸 문구", CHECKOUT_COPY.consentLabel],
+      ["청약철회 안내", CHECKOUT_COPY.withdrawalNotice],
+      ["누구나 열기(luck-deep)", CHECKOUT_COPY.anyoneOpensLuckDeep],
+      ["제공 방법 칸 문장", RECEIPT_COPY.deliveryMethod],
+      ["폼 제목(받은 사람)", INVITE_COPY.titleGuest],
+      ["폼 제목(초대를 만든 사람)", INVITE_COPY.titleOwner],
+      ["제출 버튼", INVITE_COPY.submit],
+      ["카카오톡 버튼", MATCH_COPY.ko.shareKakao],
+      ["기기 공유 버튼", MATCH_COPY.ko.shareNative],
+    ];
+    const english = `About you / Timing / More / ${RESULT_COPY.en.nextPrimaryButton}`;
+
+    expect(pairs.filter(([label, text]) => !spec.includes(`${label} \`${text}\``)).map(([label]) => label)).toEqual([]);
+    expect(spec).toContain(english);
+    expect([RESULT_COPY.en.sectionGroups.self, RESULT_COPY.en.sectionGroups.timing, RESULT_COPY.en.sectionGroups.more].join(" / ")).toBe("About you / Timing / More");
   });
 
   it("env: 영수증 청약철회 문장은 결제 화면 청약철회 안내와 같은 글이다", () => {
@@ -305,6 +334,17 @@ describe("env: 브라우저·언어·판매 문맥", () => {
     useCreatorBrowser("r1");
 
     expect(await readCookie()).toMatch(new RegExp(`^${ownerCookieName("r1")}=.+`));
+  });
+
+  it("env: 만든 사람 머리 단언은 결과를 만든 브라우저에서 통과하고 쿠키 없음·변조 쿠키에서 실패한다", async () => {
+    useCreatorBrowser("r1");
+    await expect(assertCreatorBrowserHead("r1")).resolves.toBeUndefined();
+
+    useOtherBrowser("r1", "none");
+    await expect(assertCreatorBrowserHead("r1")).rejects.toThrow();
+
+    useOtherBrowser("r1", "tampered");
+    await expect(assertCreatorBrowserHead("r1")).rejects.toThrow();
   });
 
   it("env: 쿠키 없는 다른 브라우저에서 readRequestCookieHeader 는 null 이다", async () => {
