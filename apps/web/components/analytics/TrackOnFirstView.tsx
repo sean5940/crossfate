@@ -4,8 +4,20 @@
  * 감싼 요소가 처음 기준 비율 이상 보일 때 이벤트를 한 번 보낸다(ADR-0027 6절).
  * 감싸는 DOM 요소를 새로 만들지 않고 자식 요소에 ref 를 합쳐 단다. 그래서 자식은 ref 를 받는 HTML 요소(`<p>` 등)여야 한다.
  * 컴포넌트를 자식으로 넘기면 DOM 노드를 얻지 못해 관찰하지 않는다.
+ * 자식 요소는 클라이언트 컴포넌트 안에서 만들어야 한다. 서버 컴포넌트가 만든 요소는 서버 렌더에서 아직 풀리지 않은 요소로 와서
+ * props 를 읽을 수 없다. 그런 자식은 던지지 않고 그대로 그리며 관찰하지 않는다.
  */
-import { cloneElement, useCallback, useEffect, useRef, useState, type JSX, type ReactElement, type Ref } from "react";
+import {
+  cloneElement,
+  isValidElement,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type JSX,
+  type ReactElement,
+  type Ref,
+} from "react";
 
 import { trackEvent } from "@/lib/analytics/client";
 import type { AnalyticsEventName, AnalyticsEventParamMap } from "@/lib/analytics/events";
@@ -41,8 +53,9 @@ export function TrackOnFirstView<E extends AnalyticsEventName>(props: TrackOnFir
   // 렌더 중에 ref 를 함수로 넘기면 react-hooks 린트 오류라서 노드를 상태로 둔다. 노드가 붙어 다시 렌더된 뒤에 관찰을 시작한다.
   const [node, setNode] = useState<Element | null>(null);
   const threshold = props.threshold ?? TIMING_VIEW_THRESHOLD;
-  const child = props.children as ReactElement<{ ref?: Ref<Element> }>;
-  const childRefProp = child.props.ref;
+  const child: unknown = props.children;
+  const observable = isValidElement<{ ref?: Ref<Element> }>(child);
+  const childRefProp = observable ? child.props.ref : undefined;
 
   useEffect(() => {
     latest.current = props;
@@ -77,5 +90,6 @@ export function TrackOnFirstView<E extends AnalyticsEventName>(props: TrackOnFir
     return () => observer.disconnect();
   }, [node, threshold]);
 
+  if (!observable) return props.children;
   return cloneElement(child, { ref: attachNode });
 }
