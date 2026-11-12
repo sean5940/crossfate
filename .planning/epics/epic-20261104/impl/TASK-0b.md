@@ -30,10 +30,10 @@ superseded-by: null
 
 | 미결 사안 | 대기처 | 필요한 조치 |
 |---|---|---|
-| a. 동의 칸을 비운 옛 결제 화면이 보이는 표시(버튼 비활성만 있고 표시가 없을 수 있다) | 골든 추출(batch 2) 때 옛 화면 실측 | 표시가 있으면 `display` 로 기록하고 없으면 `display: null` + `pay_disabled: true` 로 기록한다. TC-020 화면 단언은 그 기록과 견준다 |
-| b. TC-027 `view` 가 오류 상태를 싣지 않는다(`forms.ts` 의 `submitForm` 은 `input.page()` 를 다시 그릴 뿐이다) | 상류 확인 요청 후보(TASK-0a 소유라 이 task 범위 밖) | 이 task 는 `view_error_display` 를 같은 방식으로 뽑아 견준다. 실질 비교는 `view` 가 제출 결과 상태를 싣게 고친 뒤에 가능하다 |
-| c. en 처리방침 제목 상수(TC-024) | batch 6 첫 실행 | `privacyPageElement('en')` 렌더의 첫 제목을 읽어 시험 상수로 확정한다. 가정은 ko `개인정보처리방침` en `Privacy Policy` |
-| d. jsdom 파일(020·021·026·027)이 `submit*ForTest` 를 도는지 | batch 4·6 첫 실행 | 막히면 그 파일만 `@vitest-environment node` 로 바꾸고 PR 본문에 사유를 적는다. 지원 모듈은 건드리지 않는다 |
+| b. TC-027 `view` 가 오류 상태를 싣지 않는다(정적 재렌더). 골든 `view_error_display` 도 네 경우 모두 null 이라 그 단언은 null 대 null 이다 | 상류 확인 요청 후보(TASK-0a 소유 `forms.ts`) | 실질 비교는 `view` 가 제출 결과 상태를 싣게 고친 뒤에 가능하다. 화면에 실제로 뜬 오류는 골든 보조 칸 `client` 에 따로 뽑아 두었다 |
+| e. `submitCheckoutForTest` 가 결제 대행 대역을 쓰는 동안 구매 기록에 동의 시각이 남지 않는다. 그래서 TC-019 「새 구매의 체크 시각」 은 제출 때 시계 시각(`T_NEW`)으로 판을 읽고 TC-020 은 골든 `consent_recorded` 를 견주지 않는다. 두 행의 `columns` 비교는 같은 표를 읽어 늘 참이다 | 상류 확인 요청 후보(TASK-0a 소유 `checkout.ts`) | 관측값에 결제 준비 때 넘긴 동의 시각을 싣거나 대역이 저장소에 동의 시각을 남기게 고친 뒤 두 단언을 원문대로 좁힌다 |
+
+해소한 것: a(동의 비움 표시는 없고 버튼 비활성뿐이라 `display: null`·`pay_disabled: true`), c(처리방침 제목 ko `개인정보처리방침`·en `Privacy Policy`, 스텁 위 렌더로 확인), d(jsdom 파일에서 `submit*ForTest` 가 돈다).
 
 ## 1. 가정·전제
 
@@ -72,7 +72,7 @@ superseded-by: null
 | `test/acceptance/epic-20261104/__golden__/read-golden.ts` | 신규 | `readGolden`·`maskSubject`(대상 아이디를 `<subject>` 로) | read |
 | `test/acceptance/epic-20261104/__golden__/display-probe.ts` | 신규 | 표시 요소의 자리·role·aria-live·사전 키를 추출과 시험이 같은 코드로 서술 | read |
 | `test/acceptance/epic-20261104/__golden__/vitest.extract.config.ts` | 신규 | 루트 설정 상속 include 를 `*.extract.{ts,tsx}` 로 | read |
-| `test/acceptance/epic-20261104/__golden__/summarize-report.mjs` | 신규 | JSON 리포트를 TC 별 통과·실패·실패 종류로 센다 | read |
+| `test/acceptance/epic-20261104/__golden__/summarize-report.mjs` | batch 1 에서 더했다가 뺐다 | 무인 세션에서 `node` 파일 실행이 거부돼 한 번도 돌리지 못했다. V1 집계는 JSON 리포트를 Grep 으로 센다 | - |
 
 **손대지 말 것**: `apps/web/**`(test-support 포함)·`package.json`·두 `support/` 폴더·`env` 시험·앞 에픽 시험. 골든 추출로 바뀐 `apps/web`·`packages` 는 직후 `git checkout HEAD -- apps/web packages` 로 되돌리고 `git status --short apps/web packages` 가 빈 것을 본 뒤에만 커밋한다. 읽기 전용 의존: 지원 모듈 `shared.ts` 묶음(`found`·`byKey`·`allByKey`·`isInFoldedRegion`·`nextElementAfter`·`installGa4`·`eventCalls`·`customParams`·`assertGa4HeadAlive`·`installIntersectionObserverStub`·`installNetworkRecorder`·`installLocationRecorder`·`createEventLog`·`press`)와 node 쪽 `context`·`copy-heads`·`fixtures`·`clock`·`dom`과 `@/test-support/epic-20261104`과 `@/components/legal/privacy-page-element`(`privacyPageElement`).
 
@@ -175,10 +175,10 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 비어 있으면 `_N/A_` 
 | 1 | 골든 도구 5개 파일(`golden-write.ts`·`read-golden.ts`·`display-probe.ts`·`vitest.extract.config.ts`·`summarize-report.mjs`)을 만들었다. 이 batch 에 배정된 V 는 없다(V5 만 batch 마다 해당). V5 충족 · static `git diff --name-only origin/epic/epic-20261104...HEAD` 가 `test/acceptance/epic-20261104/__golden__/` 아래 파일뿐이다. 계획의 검증 명령(`corepack pnpm test … --reporter=json` 뒤 `node summarize-report.mjs`)은 래퍼 규칙으로 바꿨다. `gate_verify.sh --only test/acceptance/epic-20261104/env.test.tsx` 가 `GATE_PARTIAL_RESULT=green` 이다. `node summarize-report.mjs <리포트>` 는 이 세션에서 `node` 직접 실행이 권한 거부라 돌리지 못했다(「TC 0건」 출력은 batch 7 에서 확인한다) | skip: 신규 시험 도구 파일뿐이고 export 된 공용 심볼 수정이 없다 | 안 돌림: 시험 파일이 아니고 결함 종류 다섯을 새로 쓰거나 고치지 않았다 | 테스트: 미작성 — 추출 도구와 요약 스크립트라 TC 가 없다. 요약 스크립트의 오류 종류 가르기는 batch 7 에서 실제 vitest 리포트로 쓰인다(V1)<br>테스트 이름: 제목 0개 대조, 걸린 것 없음 (`it` 없음)<br>케이스 판단: 시나리오 0개 = 케이스 0개<br>주석 문체: 직역·의인화·자리 0건 |
 | 2 | 결제 골든 둘(`checkout-request.json`·`checkout-status.json`)과 추출 스크립트 둘을 만들었다. V3 충족(2·3 중 이 batch 몫) · static: 두 JSON 에 `source_commit`(`7eb590993818c204759a955237370c9e41740fcd`)·`extracted_by` 가 있고 `git merge-base --is-ancestor 7eb59099… origin/main` 이 참이다. 상품 둘(`luck-deep`·`match-deep`) 모두의 값이 있다. V5 충족 · static 위와 같다. 추출은 비교용 작업트리에서 `vitest run --config …/vitest.extract.config.ts` 로 돌렸고 세 파일 3건이 통과했다. `git status --short apps/web packages` 가 비었다. 미결 a 확정: 동의 칸을 비운 옛 결제 화면은 버튼만 비활성(`pay_disabled: true`)이고 표시가 없다(`display: null`). 서버에 닿으면 `ui.errors.needConsent` 가 돌아온다(`server_message_key`) | skip: 신규 시험 추출 파일과 골든 JSON 뿐이고 export 된 공용 심볼 수정이 없다 | 안 돌림: 시험 파일이 아니고 결함 종류 다섯을 새로 쓰거나 고치지 않았다 | 테스트: 미작성 — 골든을 뽑는 추출 스크립트라 단언할 TC 가 없다. 골든 값과 HEAD 위 값의 대조는 batch 4(020·021)에서 한다<br>테스트 이름: 제목 0개 대조, 걸린 것 없음 (추출용 `it` 둘은 `checkout-request`·`checkout-status` 파일 이름이다)<br>케이스 판단: 시나리오 0개 = 케이스 0개<br>주석 문체: 직역·의인화·자리 0건 |
 | 3 | 폼 골든 둘(`form-fields.json`·`form-errors.json`)과 추출 스크립트 하나(`extract-forms.extract.tsx`, 계획의 `.ts` 에서 jsdom 때문에 바뀜)를 만들었다. V3 충족(2·3 중 이 batch 몫) · static: 두 JSON 에 `source_commit`·`extracted_by` 가 있고 `origin/main` 조상이다. 상품 둘이 아니라 폼 셋(생년월일·초대 받은 사람·초대 만든 사람)과 화면 둘(생년월일·초대)의 값이 있다(V3 의 상품 둘 조건은 결제 골든 몫). V5 충족 · static 위와 같다. 비교용 작업트리에서 전체 추출 세 파일 3건 통과, 두 번 돌려 같은 JSON. 에픽 작업트리에서 `gate_verify.sh --base origin/epic/epic-20261104` 가 `GATE_VERIFY_RESULT=green checks=5 sha=2ee9823f` 이다(batch 3 뒤 전체 1회). 미결 b 확정: `view_error_display` 는 두 화면 모두 `null` 이라 (제출 결과 상태가 없는 정적 재렌더) TC-027 의 `view` 표시 단언은 null 대 null 이다. 실제 표시는 `client` 칸에 따로 뽑았다(생년월일 `#birth-error` role 없음·옆 Key `ux.global_launch.01.birth_place_input`, 초대 `partner_error` role alert, 둘 다 `ui.errors.badDate`. 저장소 오류는 표시 없이 오류 경계로 번짐) | skip: 신규 시험 추출 파일과 골든 JSON 뿐이고 export 된 공용 심볼 수정이 없다 | 안 돌림: 시험 파일이 아니고 결함 종류 다섯을 새로 쓰거나 고치지 않았다 | 테스트: 미작성 — 골든을 뽑는 추출 스크립트라 단언할 TC 가 없다. 골든과 HEAD 위 값의 대조는 batch 6(026·027)에서 한다<br>테스트 이름: 제목 0개 대조, 걸린 것 없음 (추출용 `it` 하나)<br>케이스 판단: 시나리오 0개 = 케이스 0개<br>주석 문체: 직역·의인화·자리 0건 |
-| 4 | | | | |
-| 5 | | | | |
-| 6 | | | | |
-| 7 | | | | |
+| 4 | V1 widget `task1-sticky-buy-bar.test.tsx`·`task1-checkout-golden.test.tsx`. 012 두 건은 `assertGuideCardCopy` 불일치로 AssertionError. 020·021 요청 쪽 넷은 통과하고 화면 쪽 넷은 `결제 버튼: expected null not to be null` 로 실패한다(`checkoutPageElement` 빈 렌더 스텁 까닭). 020 은 골든 `consent_recorded` 를 견주지 않는다(N절 2). V5 충족 | skip: 신규 시험 파일뿐 | 머리 단언을 임시로 걷고 가짜 `StickyBuyBar` 로 몸체 2건 통과를 본 뒤 되돌렸다. 스텁 위에서는 `sticky_buy_bar` 존재 단언에서 멈춘다 | 테스트: 두 파일 ← V1 — 케이스 10개 / 화면 동작 10<br>테스트 이름: 제목 10개 대조, 걸린 것 없음 |
+| 5 | V1 integration `task1-checkout.test.ts`. 015·016·017·018·019 의 22건이 모두 AssertionError. 첫 실패는 015 Key 수 `[0,…]`, 016 `restriction_sentence` 없음, 017·018 `assertLegalCopy` 불일치, 019 `consent_label` 없음과 판 `open-to-unlock` | skip: 위와 같다 | 가짜 결제 화면 HTML 로 015·016 몸체 8건 통과를 본 뒤 되돌렸다. 017·018·019 몸체는 구현이 없어 TASK-1 PR 에서 처음 검증된다 | 테스트: `task1-checkout.test.ts` ← V1 — 케이스 22개 / 판정 순서 4·화면 동작 18<br>테스트 이름: 제목 22개 대조, 걸린 것 없음 |
+| 6 | V1 integration `task2-forms.test.ts` 14건 모두 AssertionError(022·023 `assertInviteCopy`, 024 `NN.privacy_summary` 없음, 025 `02.birth_form` 없음). 023 역할 판정은 소유 쿠키 owner 양성 대조로 red. widget·golden `task2-forms-golden.test.tsx` 13건 통과(026·027 baseline green). 미결 c·d 해소 | skip: 위와 같다 | 해당 없음(시험만). `assertInviteCopy` 를 임시로 막아 그 뒤 첫 실패도 AssertionError 인 것을 보고 되돌렸다 | 테스트: `task2-forms.test.ts`·`task2-forms-golden.test.tsx` ← V1 — 케이스 27개<br>테스트 이름: 제목 27개 대조, 걸린 것 없음 |
+| 7 | V1 widget `task2-invite-events.test.tsx` 2건 AssertionError. 전체 확인: `corepack pnpm test test/acceptance/epic-20261104 integration_test/acceptance/epic-20261104 --reporter=json` 165건 중 통과 121·실패 44·skip 0·todo 0. 실패 44건의 `failureMessages` 가 모두 `AssertionError` 로 시작한다(Grep). 통과는 `env:` 와 020·021 요청 쪽·026·027 뿐. V2 TC-ID 집합 열다섯 일치. V4·V5 는 래퍼 전체와 `git diff --name-only` 로 본다 | skip: 위와 같다 | 해당 없음 | 테스트: `task2-invite-events.test.tsx` ← V1 — 케이스 2개 / 화면 동작 2<br>테스트 이름: 제목 2개 대조, 걸린 것 없음 |
 
 ## N. Notes
 
