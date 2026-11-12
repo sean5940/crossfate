@@ -119,10 +119,11 @@ export const TIMING_MESSAGES_ENTRY_TEMPLATE_EXPECTED = {
 
 /**
  * luck-deep 진입 문구가 화면 명세 3절 문구와 글자 그대로 같은지 본다. TASK-6 뒤 시험 파일만 부른다.
- * 문구 사전의 틀(`getTimingMessages`)과 가격 자리를 결제 화면이 쓰는 기존 가격 표기로 채운 글(`luckDeepEntryLabel`)을 둘 다 견준다.
+ * 문구 사전의 틀(`getTimingMessages`)과 그 틀에 금액 글을 채운 글(`luckDeepEntryLabel`)을 둘 다 견준다.
+ * 화면 명세 3절의 ko 줄 `(1,000원)` 은 ko 판 가격 예시라서 틀에 `1,000원` 을 채운 글이 그 줄과 같은지만 본다(테스트 계획 1절 「문구」).
+ * 언어 판 가격표 문구(`1,000원 (부가세 포함)`)로 기대값을 만들지 않는다. 화면에 보이는 금액은 TC-017 이 그 접속의 `salePriceLabel` 과 견준다.
  */
 export async function assertEntryLabels(): Promise<void> {
-  const { products } = await loadNarrate();
   const { getTimingMessages, luckDeepEntryLabel } = await import("@/components/result-layout/timing-messages");
   const mismatches: string[] = [];
 
@@ -133,7 +134,7 @@ export async function assertEntryLabels(): Promise<void> {
     }
   }
 
-  const ko = luckDeepEntryLabel("ko", products("ko")["luck-deep"].priceLabel);
+  const ko = luckDeepEntryLabel("ko", "1,000원");
   if (ko !== ENTRY_LABEL_EXPECTED.ko) mismatches.push(`진입 문구 ko: 기대 ${JSON.stringify(ENTRY_LABEL_EXPECTED.ko)} / 실제 ${JSON.stringify(ko)}`);
   const en = luckDeepEntryLabel("en", null);
   if (en !== ENTRY_LABEL_EXPECTED.en) mismatches.push(`진입 문구 en: 기대 ${JSON.stringify(ENTRY_LABEL_EXPECTED.en)} / 실제 ${JSON.stringify(en)}`);
