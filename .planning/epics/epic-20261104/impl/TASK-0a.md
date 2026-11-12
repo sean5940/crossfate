@@ -262,7 +262,7 @@ superseded-by: null
 | C5 | home H | 어디서 부딪히는지까지 1,000원에 볼 수 있어요 | ui:48 |
 | C6 | result | 한 가지로만 볼 때보다 한쪽으로 치우친 풀이가 줄어요 | ui:139 |
 | C7 X | home H | 방식마다 풀이가 다르면 다르다고 알려 드립니다 | ui:6 메타 |
-| C8 | T `/type/<첫 유형>` | 유형의 큰 틀이에요 | ui:354 |
+| C8 | T `/type/구름을-딛는-매` | 유형의 큰 틀이에요 | ui:354 |
 | D1 | home H | 어떤 체계를 쓰나요 | ui:43 |
 | D2 | B | 전통 체계로 | ui:58 |
 | D3 | B | 사주의 시주와 서양 점성술의 상승궁까지 봅니다 | ui:61 |
@@ -270,7 +270,7 @@ superseded-by: null
 | D5 ? | group | 축별 점수 | fc:19 |
 | D6 ? | checkout | 세운과 개인년 | fc:204 |
 | D7 | invite | 교차 궁합 | ui:202 |
-| D8 | T `/system/<첫 체계>` | 열아홉 가지 판단 항목에 모두 참여해요 | systems.json:39 |
+| D8 | T `/system/saju` | 열아홉 가지 판단 항목에 모두 참여해요 | systems.json:39 |
 | D9 ? | result | 태국식으로 본 띠 · 불기 | ui:171 |
 | E1 ? | result | 출생 시각을 넣지 않아 | result-layout.json:6 시각 없는 결과 |
 | E2 | result | 생년월일로 본 나의 운세 | ui:133 |
@@ -300,9 +300,9 @@ superseded-by: null
 | H1 | B | STEP 1 | birth/page.tsx:40 |
 | H2 | home H | CROSSFATE | page.tsx:91 |
 | H3 | result | CROSSFATE | result/[id]/page.tsx:466 [줄다름] |
-| H4a | T `/system/<첫 체계>` | CROSSFATE | system/[slug]/page.tsx:64 |
-| H4b | T `/compare/<첫 비교>` | CROSSFATE | compare/[slug]/page.tsx:65 |
-| H4c | T `/type/<첫 유형>` | CROSSFATE | type/[slug]/page.tsx:112 |
+| H4a | T `/system/saju` | CROSSFATE | system/[slug]/page.tsx:64 |
+| H4b | T `/compare/saju-vs-thai` | CROSSFATE | compare/[slug]/page.tsx:65 |
+| H4c | T `/type/구름을-딛는-매` | CROSSFATE | type/[slug]/page.tsx:112 |
 | H4d | home `/legal/terms` | CROSSFATE | legal/[slug]/page.tsx:135 |
 
 합계 83행(22+12+8+9+10+6+9+7). X 는 A7·A18·A21·A22·B12·C7·E8 일곱 행이다.
@@ -318,3 +318,14 @@ superseded-by: null
 - G7: `이번 주 상세 구매하기`. 「결제하기」 의 부분이 아니다.
 - G8: `상대는 생일만 넣으면 돼요`. 「생년월일」 의 부분이 아니다.
 - G9: `우리 직장 그룹`. `직장 그룹 궁합 초대` 의 부분이 아니다.
+
+### 4. V1·V4 전후 시험 수 (메인 세션이 batch 17 뒤에 잼)
+
+base 는 `origin/epic/epic-20261104`(d8dd8c90)를 따로 받은 worktree 에서, head 는 batch 17 커밋(c897c5ab)에서 같은 명령을 JSON 리포트로 돌렸다.
+
+| 명령 | base 통과/전체 | head 통과/전체 | 실패 |
+|---|---|---|---|
+| `corepack pnpm test --exclude '**/acceptance/**'` | 3762/3762 | 3843/3843 | 0 / 0 |
+| `corepack pnpm test test/acceptance integration_test/acceptance` | 930/930 | 930/930 | 0 / 0 |
+
+리뷰 반영 커밋(폼 픽스처 예외 처리·분석 타입 import) 뒤 전체 게이트도 `GATE_VERIFY_RESULT=green checks=5` 다.
