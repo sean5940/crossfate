@@ -135,7 +135,9 @@ async function submitForm(input: {
   try {
     const result = await input.submit(formData);
     outcome = result.ok ? { ok: true, path: result.path } : { ok: false, errors: errorsOf(input.locale, result) };
-  } catch {
+  } catch (error) {
+    // 저장소 대역을 켠 제출만 store 오류로 적는다. 'ok' 인데 던지면 원인이 가려지지 않게 그대로 던진다.
+    if (input.store !== "fail") throw error;
     outcome = { ok: false, errors: [{ slot: "form", kind: "store", messageKey: "" }] };
   } finally {
     for (const spy of spies) spy.mockRestore();

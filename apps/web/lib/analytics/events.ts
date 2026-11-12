@@ -11,14 +11,15 @@ import { TRAIT_AXES } from "@/server/result-view/timing-item";
 import type { TraitAxis } from "@/server/result-view/timing-item";
 import { RESULT_SECTION_KEYS } from "@/server/result-view/section-groups";
 import type { ResultSectionKey } from "@/server/result-view/section-groups";
+// 타입만 가져온다. 컴파일 때 지워지므로 서버 전용 모듈과 클라이언트 컴포넌트가 번들에 끌려오지 않는다.
+import type { MatchShareMethod, MatchShareState } from "@/components/ShareBar";
+import type { InviteRole } from "@/server/invite/invite-role";
 
 export type CheckoutProduct = "luck-deep" | "match-deep";
 
-// 아래 세 유니온은 InviteRole(server/invite/invite-role.ts)·MatchShareState·MatchShareMethod(components/ShareBar.tsx)와
-// 같은 값이다. 서버 전용 모듈과 아직 없는 컴포넌트를 이 파일이 import 하지 않도록 여기서 풀어 적었다.
-type InviteRoleValue = "owner" | "guest";
-type MatchShareStateValue = "locked" | "unlocked";
-type MatchShareMethodValue = "kakao" | "copy" | "native";
+type InviteRoleValue = InviteRole;
+type MatchShareStateValue = MatchShareState;
+type MatchShareMethodValue = MatchShareMethod;
 
 export interface AnalyticsEventParamMap {
   home_view: { layout: "dashboard" };
