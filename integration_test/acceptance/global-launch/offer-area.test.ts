@@ -66,17 +66,23 @@ const LOCALES = ["en", "ko"] as const;
 /** 렌더한 HTML 에서 결제창을 여는 요소 수다. */
 const payButtonsIn = (html: string): number => withHtml(html, (document) => payButtonCount(document.body));
 
+/** 시기 특징 뒤 luck-deep 진입 링크의 Key 다(에픽 e2-e3-54-23 Key 레지스트리 `01.luck_deep_entry`). */
+const LUCK_DEEP_ENTRY_KEY = "ux.e2_e3_54_23.01.luck_deep_entry";
+
 /**
- * 무료 결과 구획의 안쪽 HTML 에서 안내 자리(`02.offer_area`)를 걷어 낸 글이다. 구획이 없으면 null 이다.
+ * 무료 결과 구획의 안쪽 HTML 에서 안내 자리(`02.offer_area`)와 luck-deep 진입 링크를 걷어 낸 글이다. 구획이 없으면 null 이다.
  * 결과 페이지 새 배치는 안내 자리를 운세 요약 바로 뒤, 무료 결과 구획 안에 둔다. 안내 자리는 나라마다 다르게
  * 그리는 것이 맞으므로(024·025) 023 은 그 자리를 뺀 나머지가 나라와 상관없이 같은지 본다.
+ * 진입 링크도 같다. 구매 버튼·결제 구획을 그린 접속에만 그 자리로 가는 링크가 서고 DE·GB 처럼 팔지 않는 접속에는 없다
+ * (에픽 e2-e3-54-23 ADR-0027 2.3). 그 링크는 안내 자리로 가는 길이라 무료 결과 구획 목록·결과 문장에 들지 않는다.
  */
 const freeResultWithoutOffer = (html: string): string | null =>
   withHtml(html, (document) => {
     const free = document.querySelector(`[data-ux-key="${GL_KEYS["02.free_result"]}"]`);
     if (free === null) return null;
     const copy = free.cloneNode(true) as Element;
-    for (const offer of Array.from(copy.querySelectorAll(`[data-ux-key="${GL_KEYS["02.offer_area"]}"]`))) offer.remove();
+    const perCountry = `[data-ux-key="${GL_KEYS["02.offer_area"]}"], [data-ux-key="${LUCK_DEEP_ENTRY_KEY}"]`;
+    for (const el of Array.from(copy.querySelectorAll(perCountry))) el.remove();
     return copy.innerHTML;
   });
 

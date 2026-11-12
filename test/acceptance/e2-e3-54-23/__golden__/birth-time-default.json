@@ -1,0 +1,51 @@
+{
+  "source_commit": "7734b7f6a19685e34d3bdad4f0d56bcdd0e89255",
+  "extracted_by": "corepack pnpm exec vitest run --config test/acceptance/e2-e3-54-23/__golden__/extract/extract-vitest.config.ts test/acceptance/e2-e3-54-23/__golden__/extract/extract-axes-and-birth.ts",
+  "reference_time": "2026-09-05T15:00:00.000Z",
+  "inputs": [
+    {
+      "label": "P3",
+      "input": {
+        "date": "1985-11-03",
+        "gender": "female"
+      },
+      "luckStartAge": 1,
+      "luckDirection": 1
+    },
+    {
+      "label": "P4",
+      "input": {
+        "date": "1985-11-03"
+      },
+      "luckStartAge": null,
+      "luckDirection": null
+    },
+    {
+      "label": "P1-notime",
+      "input": {
+        "date": "1990-05-17",
+        "gender": "male"
+      },
+      "luckStartAge": 7,
+      "luckDirection": 1
+    },
+    {
+      "label": "P5-notime",
+      "input": {
+        "date": "2001-02-03",
+        "gender": "male"
+      },
+      "luckStartAge": 1,
+      "luckDirection": 1
+    },
+    {
+      "label": "P6-notime",
+      "input": {
+        "date": "1972-12-31",
+        "gender": "female"
+      },
+      "luckStartAge": 8,
+      "luckDirection": -1
+    }
+  ]
+}

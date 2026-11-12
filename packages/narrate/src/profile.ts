@@ -11,6 +11,7 @@ import {
   type AxisVerdict,
   type CrossReading,
   type DomainId,
+  typeKeyOf,
 } from "@crossfate/axes";
 import type { SystemId } from "@crossfate/engines";
 
@@ -22,7 +23,7 @@ import { fmt } from "./format";
 import type { Locale } from "./locale";
 import { axisNames, domainLabel, systemLabel, type AxisNames } from "./names";
 import { pack } from "./packs";
-import { typeNameFor } from "./typeNames";
+import { TYPE_NAME_PREFIX_MIN_SPLITS, typeNameFor } from "./typeNames";
 import type { AxisCopyBook, DirectionCopy } from "./types";
 
 /** 대축을 능력치 한 줄로 요약한 것. */
@@ -181,10 +182,16 @@ function narrate(v: AxisVerdict, book: AxisCopyBook, locale: Locale): AxisNarrat
   };
 }
 
+/**
+ * `typeNameSplitCount` 는 유형 이름 앞말과 유형 줄(`typeLine`·`typeLineMixed`)을 고를 갈림 수다.
+ * 결과 화면은 기준 시각을 읽지 않는 `splitCountOf(input)` 값을 넘긴다(ADR-0026 2.11).
+ * 주지 않으면 `cross.splits.length` 를 쓴다. 궁합·공유 이미지는 이 인자를 넘기지 않는다.
+ */
 export function buildProfile(
   cross: CrossReading,
   nickname: string | undefined,
   locale: Locale,
+  typeNameSplitCount: number = cross.splits.length,
 ): Profile {
   const t = pack(locale).profile;
   const book = copyBook(locale);
@@ -192,17 +199,10 @@ export function buildProfile(
   const verdicts = cross.verdicts;
   const agreementScore = agreementOf(verdicts);
 
-  // 다섯 축이 각각 어느 쪽으로 기울었는지로 유형을 찾는다.
-  const temperament = domainAverage(verdicts, "A") >= 0 ? "발산" : "축적";
-  const wealth = domainAverage(verdicts, "B") >= 0 ? "순환" : "축적";
-  const relation = domainAverage(verdicts, "C") >= 0 ? "속전" : "만전";
-  const work = domainAverage(verdicts, "D") >= 0 ? "확장" : "심화";
-  const timing = domainAverage(verdicts, "E") >= 0 ? "만기" : "조기";
-
-  // 다섯 축의 방향으로 서른두 가지 이름 가운데 하나를 찾는다.
-  const key = `${temperament}-${wealth}-${relation}-${work}-${timing}`;
-  const manySplits = cross.splits.length >= 5;
-  const type = typeNameFor(key, cross.splits.length, locale);
+  // 다섯 영역이 각각 어느 쪽으로 기울었는지로 서른두 가지 이름 가운데 하나를 찾는다.
+  const key = typeKeyOf(verdicts);
+  const manySplits = typeNameSplitCount >= TYPE_NAME_PREFIX_MIN_SPLITS;
+  const type = typeNameFor(key, typeNameSplitCount, locale);
   const typeName = type.name;
 
   // 유형 설명에 체계 이야기를 넣지 않는다. 몇 개 축이 갈렸는지는 우리

@@ -20,7 +20,7 @@ import ResultPage from "@/app/[locale]/result/[id]/page";
 import { checkoutStartOutcomeOfResult } from "@/components/global-launch/checkout-start-outcome";
 import type { PaymentWindowOpener } from "@/components/global-launch/payment-window";
 import { checkoutScreenElement } from "@/components/open-step/__tests__/premium-screens";
-import type { AppLocale } from "@/i18n/config";
+import { DEFAULT_LOCALE, type AppLocale } from "@/i18n/config";
 import { saleContextFor, type SaleContext } from "@/server/global-launch/sale-offer";
 import { startCheckout } from "@/server/global-launch/start-checkout";
 import type { StartCheckoutResult } from "@/server/global-launch/start-checkout";
@@ -30,6 +30,12 @@ import type { PremiumProduct, PurchaseStore } from "@/server/purchases/purchase-
 export interface SaleScreenInput {
   locale: AppLocale;
   country: string | null;
+  /**
+   * 판매 스위치(ADR-0012 6절 `salesOpen`, 영어판이면 `locale_closed`)다. 비우면 켠 것으로 본다.
+   * 거짓이면 페이지는 켜진 언어로 그리되(ENABLED_LOCALES 는 늘 켜므로 404 를 던지지 않는다) 판매 문맥의
+   * `salesOpen` 을 꺼 `paidEntryOpenForLocale(ctx.locale, ctx.salesOpen)` 가 영어 판에서 거짓인 문맥을 끼운다. 유료 안내 자리가 없다.
+   * 한국어 판에서 거짓은 해외 판매만 끈 국내 결제 문맥이다. `saleContextOfInput` 은 한국어 판의 거짓을 받지 않는다.
+   */
   salesOpen?: boolean;
   /** 해외 결제 스위치(OVERSEAS_SALES)다. 비우면 켠 것으로 본다. */
   overseasSales?: boolean;
@@ -59,12 +65,29 @@ function applySaleInput(input: SaleScreenInput): void {
   void input.store;
   vi.stubEnv("ENABLED_LOCALES", "ko,en");
   if (input.salesOpen !== false) vi.stubEnv("GLOBAL_LAUNCH", "on");
-  currentSale.ctx = saleContextFor({
+  // 한국어 판 시험은 salesOpen 거짓(해외 판매 끔)을 넘기므로 가드 없는 쪽으로 문맥을 만든다.
+  currentSale.ctx = contextOfInput(input);
+}
+
+function contextOfInput(input: SaleScreenInput): SaleContext {
+  return saleContextFor({
     country: input.country,
     locale: input.locale,
     salesOpen: input.salesOpen ?? true,
     overseasSales: input.overseasSales ?? true,
   });
+}
+
+/**
+ * 시험 입력으로 페이지가 읽을 판매 문맥을 만든다. 페이지 진입점이 끼우는 문맥과 값이 같다.
+ * `salesOpen: false` 는 언어는 켠 채 문맥의 `salesOpen` 만 꺼서 판매가 닫힌 언어 판을 만든다.
+ * 한국어 판은 늘 판매가 열려 있어(`isPaidSaleOpen`) 판매 닫힘 문맥을 만들 수 없으므로 거짓을 넘기면 던진다.
+ */
+export function saleContextOfInput(input: SaleScreenInput): SaleContext {
+  if (input.salesOpen === false && input.locale === DEFAULT_LOCALE) {
+    throw new Error("sale-screens: 한국어 판은 늘 판매가 열려 있어 salesOpen: false 로 그릴 수 없다");
+  }
+  return contextOfInput(input);
 }
 
 export async function resultPageElement(input: SaleScreenInput & { id: string }): Promise<JSX.Element> {

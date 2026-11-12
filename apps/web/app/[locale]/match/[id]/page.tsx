@@ -58,6 +58,7 @@ import { getMatch, getReading } from "@/lib/store";
 import { getMatchWeekView } from "@/server/fortune-calendar/match-week-view";
 import type { MatchWeekView } from "@/server/fortune-calendar/match-week-view";
 import { getNow } from "@/server/fortune-calendar/now-source";
+import { FIXED_READING_REFERENCE_TIME } from "@/server/reading-reference-time";
 import { isKoreanLocale, periodCheckoutPath } from "@/server/fortune-calendar/products";
 import { isPhaseReleased } from "@/server/fortune-calendar/release";
 import { getWeeklyViewStore, recordWeeklyView } from "@/server/metrics/weekly-views";
@@ -98,8 +99,8 @@ export default async function MatchPage({ params, searchParams }: Params) {
   const nameA = a.nickname ?? fallback.first;
   const nameB = b.nickname ?? fallback.second;
 
-  const readingsA = computeAll(a.input);
-  const readingsB = computeAll(b.input);
+  const readingsA = computeAll(a.input, FIXED_READING_REFERENCE_TIME);
+  const readingsB = computeAll(b.input, FIXED_READING_REFERENCE_TIME);
   const crossA = crossRead(readingsA);
   const crossB = crossRead(readingsB);
   const reading = matchRead(crossA, crossB);

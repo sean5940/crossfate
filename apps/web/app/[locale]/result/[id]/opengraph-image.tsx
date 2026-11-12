@@ -9,6 +9,7 @@ import { getMessages } from "@/i18n/messages";
 import { pageLocale } from "@/i18n/server";
 import { getReading } from "@/lib/store";
 import { requestOrigin, shareArtSrc } from "@/lib/typeArt";
+import { FIXED_READING_REFERENCE_TIME } from "@/server/reading-reference-time";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
@@ -58,7 +59,7 @@ export default async function OgImage({
     );
   }
 
-  const readings = computeAll(stored.input);
+  const readings = computeAll(stored.input, FIXED_READING_REFERENCE_TIME);
   const profile = buildProfile(crossRead(readings), stored.nickname, locale);
   const lucky = luckyItems(readings, locale);
   const { hue, rays, outward } = profile.emblem;

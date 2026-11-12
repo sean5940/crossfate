@@ -3,8 +3,9 @@ import "server-only";
 /**
  * 기간 상세 본문을 만드는 유일한 길의 스텁이다 (ADR-0006 6절 `deep-content.ts`). TASK-2·9 이후 채운다.
  *
- * Source 배치 확인(impl 문서 N절 행 4): 기존 luck-deep·match-deep 본문은 `computeAll(input)` 을 `now` 없이 불러 시계를 읽는다
- * (`server/open-step/report-content-source.ts:51,69-70`). 이 task 가 `computeAll` 기본값을 기준 날짜로 고정했다.
+ * Source 배치 확인(impl 문서 N절 행 4): 기존 luck-deep·match-deep 본문은 `computeAll` 에 앱의 고정 기준 시각
+ * `FIXED_READING_REFERENCE_TIME`(`server/reading-reference-time.ts`)을 넘겨 시계를 읽지 않는다
+ * (`server/open-step/report-content-source.ts`).
  */
 
 import type { ReportSection } from "@/server/open-step/report-content-source";

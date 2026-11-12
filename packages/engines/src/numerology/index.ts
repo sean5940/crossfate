@@ -7,6 +7,7 @@
  */
 
 import { parseBirth } from "../julian";
+import { kstYear } from "../kst";
 import type { BirthInput, SystemReading } from "../types";
 
 /** 수의 성질. 판정 축 매핑이 읽는 수치다. */
@@ -99,19 +100,47 @@ export function reduceNumber(value: number): number {
   return n;
 }
 
+/** 한 자리(1~9)가 될 때까지 자릿수를 더한다. 마스터 넘버도 줄인다. */
+function reduceToDigit(value: number): number {
+  let n = Math.abs(value);
+  while (n > 9) {
+    n = String(n)
+      .split("")
+      .reduce((sum, ch) => sum + Number(ch), 0);
+  }
+  return n;
+}
+
+/**
+ * 생애 주기 수. 첫 주기는 생월, 둘째는 생일, 셋째는 생년을 한 자리로 줄인 수다.
+ * 기준 시각을 읽지 않으며 마스터 넘버를 두지 않는다.
+ */
+export function lifeCycleNumbers(
+  year: number,
+  month: number,
+  day: number,
+): [number, number, number] {
+  return [reduceToDigit(month), reduceToDigit(day), reduceToDigit(year)];
+}
+
 export interface NumerologyRaw {
   /** 생년월일 전체를 더해 줄인 수. 인생 방향을 뜻한다. */
   lifePath: NumberMeaning;
   /** 태어난 날짜만 줄인 수. 타고난 재능을 뜻한다. */
   birthday: NumberMeaning;
+  /** 생애 주기 수 셋(생월·생일·생년). 시기 축이 본다. */
+  lifeCycles: [number, number, number];
   /** 올해의 개인년. 시기 축이 본다. */
   personalYear: { year: number; number: NumberMeaning };
 }
 
-export function computeNumerology(
+/** 출생 정보만으로 정해지는 수비학 값. 개인년은 기준 시각이 있어야 해서 뺀다. */
+export type NumerologyBirthRaw = Omit<NumerologyRaw, "personalYear">;
+
+/** 기준 시각을 읽지 않는 수비학 값. 개인년은 `computeNumerology` 가 더한다. */
+export function computeNumerologyBirth(
   input: BirthInput,
-  now: Date = new Date(),
-): SystemReading<NumerologyRaw> {
+): SystemReading<NumerologyBirthRaw> {
   const { year, month, day } = parseBirth(input);
 
   const digitsSum = `${year}${month}${day}`
@@ -121,18 +150,10 @@ export function computeNumerology(
   const lifePathN = reduceNumber(digitsSum);
   const birthdayN = reduceNumber(day);
 
-  const thisYear = now.getFullYear();
-  const personalYearN = reduceNumber(
-    reduceNumber(month) + reduceNumber(day) + reduceNumber(thisYear),
-  );
-
-  const raw: NumerologyRaw = {
+  const raw: NumerologyBirthRaw = {
     lifePath: NUMBER_MEANINGS[lifePathN] ?? NUMBER_MEANINGS[9]!,
     birthday: NUMBER_MEANINGS[birthdayN] ?? NUMBER_MEANINGS[9]!,
-    personalYear: {
-      year: thisYear,
-      number: NUMBER_MEANINGS[personalYearN] ?? NUMBER_MEANINGS[9]!,
-    },
+    lifeCycles: lifeCycleNumbers(year, month, day),
   };
 
   return {
@@ -140,4 +161,27 @@ export function computeNumerology(
     raw,
     summary: `생명수 ${raw.lifePath.n} ${raw.lifePath.ko} · 재능수 ${raw.birthday.n}`,
   };
+}
+
+export function computeNumerology(
+  input: BirthInput,
+  now: Date,
+): SystemReading<NumerologyRaw> {
+  const birth = computeNumerologyBirth(input);
+  const { month, day } = parseBirth(input);
+
+  const thisYear = kstYear(now);
+  const personalYearN = reduceNumber(
+    reduceNumber(month) + reduceNumber(day) + reduceNumber(thisYear),
+  );
+
+  const raw: NumerologyRaw = {
+    ...birth.raw,
+    personalYear: {
+      year: thisYear,
+      number: NUMBER_MEANINGS[personalYearN] ?? NUMBER_MEANINGS[9]!,
+    },
+  };
+
+  return { system: "numerology", raw, summary: birth.summary };
 }

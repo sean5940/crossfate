@@ -43,7 +43,7 @@ type ReportLines = Partial<Record<(typeof CHILD_REPORT_KEYS)[number], string>>;
 
 const DETAILS = pack(KO).luckReport.details as Record<string, ReportLines>;
 
-const FIXED_NOW = new Date("2026-09-06T00:00:00Z");
+const FIXED_NOW = new Date("2026-09-06T00:00:00+09:00");
 
 // 표본은 2012-01-01 부터 29일 간격으로 150일치에 남녀를 곱한 300명이다.
 // 대운 시작 나이는 절입일까지 남거나 지난 날수를 3 으로 나눠 정한다.

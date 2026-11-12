@@ -11,11 +11,11 @@ import { unlockReport } from "@/app/actions";
 
 import { LuckyPanel } from "@/components/FortunePanels";
 import { DeleteReading } from "@/components/DeleteReading";
+import { ResultViewTracker } from "@/components/analytics/ResultViewTracker";
 import { GenderPick } from "@/components/GenderPick";
 import { getOpenStepMessages } from "@/components/open-step/messages";
 import { getUnconfirmedMessages } from "@/components/global-launch/unconfirmed-messages";
 import { OfferArea } from "@/components/global-launch/OfferArea";
-import { offerCheckoutHref } from "@/components/global-launch/offer-href";
 import { getSaleMessages } from "@/components/global-launch/sale-messages";
 import { uxKeyGL } from "@/components/global-launch/ux-key";
 import { getSaleContext } from "@/server/global-launch/access-country-source";
@@ -45,8 +45,11 @@ import { YearArea } from "@/components/fortune-calendar/YearArea";
 import { GROUP_AREA_MESSAGES_KO, KEPT_PANEL_MESSAGES_KO } from "@/components/fortune-calendar/group-messages";
 import { periodDeepMessagesKo, YEAR_AREA_MESSAGES_KO } from "@/components/fortune-calendar/messages";
 import { getReactionMessages } from "@/components/reactions/messages";
+import { LuckDeepEntry } from "@/components/result-layout/LuckDeepEntry";
 import { ResultBody } from "@/components/result-layout/ResultBody";
+import { luckDeepCheckoutHref, luckDeepSaleSpotOf } from "@/components/result-layout/luck-deep-checkout-href";
 import { getResultLayoutMessages } from "@/components/result-layout/messages";
+import { luckDeepEntryLabel, luckDeepEntryPriceLabel } from "@/components/result-layout/timing-messages";
 import { resultUxKey } from "@/components/result-layout/ux-key";
 import { localePath, type AppLocale } from "@/i18n/config";
 import { pageContext } from "@/i18n/server";
@@ -60,6 +63,7 @@ import { getReading } from "@/lib/store";
 import { getWeeklyViewStore, recordWeeklyView } from "@/server/metrics/weekly-views";
 import { legacyBodyOpen } from "@/server/open-step/legacy-body-gate";
 import { getNow } from "@/server/fortune-calendar/now-source";
+import { FIXED_READING_REFERENCE_TIME } from "@/server/reading-reference-time";
 import { isKoreanLocale, parsePaidMarker, periodCheckoutPath } from "@/server/fortune-calendar/products";
 import { isPhaseReleased } from "@/server/fortune-calendar/release";
 import { getResultYearView } from "@/server/fortune-calendar/result-year-view";
@@ -68,7 +72,7 @@ import { getKeptDeepPanels } from "@/server/groups/kept-view";
 import { getResultGroupArea } from "@/server/groups/result-group-area";
 import { getReportView } from "@/server/open-step/report-view";
 import { getReactionStore, type ReactionValue } from "@/server/reactions/reaction-store";
-import { assembleResultBody, insertSectionAfter } from "@/server/result-view/assemble";
+import { assembleResultBody, insertSectionAfter, luckDeepEntryShownFor } from "@/server/result-view/assemble";
 import { getCreatorCheck } from "@/server/result-view/creator-check";
 import { REACTION_ITEMS_MIN } from "@/server/result-view/reaction-items";
 import { readRequestCookieHeader } from "@/server/result-view/request-cookie";
@@ -194,7 +198,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
     }
   }
 
-  const readings = computeAll(stored.input);
+  const readings = computeAll(stored.input, FIXED_READING_REFERENCE_TIME);
   const lucky = luckyItems(readings, locale);
 
   // 유료 리포트는 성별을 받아 열 해 흐름을 계산할 수 있을 때만 존재한다.
@@ -247,6 +251,26 @@ export default async function ResultPage({ params, searchParams }: Params) {
   const unknownAccessOffer = saleContext.salesOpen && saleContext.access === "unknown";
   const showOffer =
     reportUnopened && !(domesticOffer && (omitPaidOffer || legacyOfferShown || !unknownAccessOffer));
+  // 구매 버튼과 luck-deep 진입은 같은 주소로 간다.
+  const checkoutHref = luckDeepCheckoutHref({
+    locale,
+    resultId: id,
+    input: stored.input,
+    paywallRendered: paywallShown,
+    genderPickRendered: genderPickShown,
+  });
+  // 이 요청에서 실제로 그린 판매 자리다. 구매 버튼은 유료 안내 자리가 있고 판매 제안이 sell 일 때만 그려진다.
+  const saleSpot = luckDeepSaleSpotOf({
+    showOffer: paidSlotShown && showOffer && offer.kind === "sell",
+    paywallRendered: paywallShown,
+    genderSelectRendered: genderPickShown,
+  });
+  const luckDeepEntryShown = luckDeepEntryShownFor(reportView, saleContext, saleSpot);
+  // 진입은 판매 자리가 있는 ko·en 에서만 그려지므로 금액 글의 언어는 판매 문맥과 같은 reportLocale 로 낸다.
+  const entryLabel =
+    luckDeepEntryShown && offer.kind === "sell"
+      ? luckDeepEntryLabel(locale, luckDeepEntryPriceLabel(offer, reportLocale))
+      : null;
 
   let yearBlock: ReactNode = null;
   if (yearView !== null) {
@@ -302,6 +326,9 @@ export default async function ResultPage({ params, searchParams }: Params) {
     saved: savedReactions,
     messages: getResultLayoutMessages(locale),
     paidSlotShown,
+    luckDeepEntryShown,
+    luckDeepEntryHref: luckDeepEntryShown ? checkoutHref : null,
+    luckDeepEntryLabel: entryLabel,
   });
   if (yearBlock !== null) model = insertSectionAfter(model, "luck_flow", { id: "year_fortune", title: t.thisYear, kind: "custom" });
   if (groupBlock !== null) {
@@ -309,7 +336,12 @@ export default async function ResultPage({ params, searchParams }: Params) {
   }
   if (keptBlock !== null) model = insertSectionAfter(model, "", { id: "kept_deep", title: keptTitle, kind: "custom" });
   if (model.fortuneSummary.lines.length === 0) console.error("result-view: 운세 요약 줄이 없다", id);
-  if (isCreator && model.reactions === null) console.warn(`result-view: 반응 항목이 ${REACTION_ITEMS_MIN}개보다 적다`, id);
+  if (isCreator && model.reactions?.items.length === 0) console.warn(`result-view: 반응 항목이 ${REACTION_ITEMS_MIN}개보다 적다`, id);
+  // 진입을 그리지 않는 결과는 요소를 만들지 않는다. 그릴 때만 구매 버튼과 같은 주소의 글자 링크를 넘긴다.
+  const luckDeepEntry =
+    model.luckDeepEntryShown && model.luckDeepEntryHref !== null && model.luckDeepEntryLabel !== null ? (
+      <LuckDeepEntry href={model.luckDeepEntryHref} label={model.luckDeepEntryLabel} />
+    ) : null;
 
   const matchInviteBlock = (
     <div className="mt-8">
@@ -369,13 +401,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
           offer={offer}
           locale={reportLocale}
           messages={getSaleMessages(reportLocale)}
-          checkoutHref={offerCheckoutHref({
-            locale,
-            product: "luck-deep",
-            subjectId: id,
-            paywallRendered: paywallShown,
-            genderPickRendered: genderPickShown,
-          })}
+          checkoutHref={checkoutHref}
         />
       )}
 
@@ -432,6 +458,8 @@ export default async function ResultPage({ params, searchParams }: Params) {
       </header>
 
       <div data-ux-key={uxKeyGL("02", "free_result")}>
+        {/* result_body 직계 자식은 덩어리로 세므로 추적은 그 밖 이 래퍼 안에 둔다. */}
+        <ResultViewTracker typeKey={reading.typeKey} />
         <ResultBody
           model={model}
           resultId={id}
@@ -439,6 +467,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
           paidSlot={paidSlot}
           customSectionBodies={customSectionBodies}
           reactionMessages={getReactionMessages(locale)}
+          luckDeepEntry={luckDeepEntry}
         />
       </div>
 

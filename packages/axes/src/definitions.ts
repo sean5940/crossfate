@@ -51,9 +51,10 @@ export const AXES: AxisDef[] = [
   { id: "D4", domain: "D", label: "압박 내성", negative: "저압에 강함", positive: "고압에 강함", participants: [...NO_NUMEROLOGY] },
 
   // E. 시기 — 서양 점성술은 전부 빠진다.
+  // E2·E3 는 체계 교차가 아니라 출생 입력만 읽는 시기 판정(timing/judge.ts)이 정한다. 그래서 참여 체계가 없다.
   { id: "E1", domain: "E", label: "인생 곡선", negative: "조기형", positive: "만기형", participants: [...NO_WESTERN] },
-  { id: "E2", domain: "E", label: "현재 국면", negative: "정체", positive: "상승", participants: [...NO_WESTERN] },
-  { id: "E3", domain: "E", label: "확장 국면", negative: "안으로 다지는 때", positive: "밖으로 넓히는 때", participants: [...NO_WESTERN] },
+  { id: "E2", domain: "E", label: "피는 때", negative: "늦게 핌", positive: "일찍 핌", participants: [] },
+  { id: "E3", domain: "E", label: "피는 모양", negative: "일찍 다진 것을 지킴", positive: "갈수록 넓어짐", participants: [] },
 ];
 
 export const AXIS_BY_ID: Record<AxisId, AxisDef> = Object.fromEntries(
@@ -65,8 +66,8 @@ export function axesOfDomain(domain: string): AxisDef[] {
 }
 
 /**
- * 규칙 개수. 설계 스펙(2026-09-06, 시점 박제)이 약속한 70개에서 출발했고 지금은
- * AXES 의 participants 합이 기준이다. 테스트가 이 값을 검산한다.
+ * 규칙 개수. 설계 스펙(2026-09-06)이 약속한 70개에서 출발했고 지금은
+ * AXES 의 participants 합이 기준이다. E2·E3 규칙 여섯이 빠져 64개다. 테스트가 이 값을 검산한다.
  */
 export const EXPECTED_RULE_COUNT = AXES.reduce(
   (sum, a) => sum + a.participants.length,

@@ -18,6 +18,7 @@ const reading = {
     features: [0, 1, 2].map((slot) => ({ text: `문장${slot}`, source: { system: "axis", verdict: "A1_positive", slot } })),
     others: [],
   },
+  timing: { band: "mid", text: "시기 문장", source: { system: "axis_e2", verdict: "mid", slot: 0 } },
 } as unknown as ResultReading;
 
 function setup(options: { creator?: boolean; reading?: ResultReading | null } = {}) {
@@ -87,6 +88,19 @@ describe("반응 요청 거부", () => {
     );
   });
 
+  it("시기 항목 키여도 구간이 다르거나 순번이 다르면 400 unknown_item 이고 저장소 쓰기를 부르지 않는다", async () => {
+    await expectRejected(
+      handleReactionRequest(request(saveBody({ itemKey: "axis_e2:late:0" })), ctx.deps),
+      "unknown_item",
+      400,
+    );
+    await expectRejected(
+      handleReactionRequest(request(saveBody({ itemKey: "axis_e2:mid:1" })), ctx.deps),
+      "unknown_item",
+      400,
+    );
+  });
+
   it("창작자가 아니면 결과가 없어도 404 가 아니라 403 forbidden 이다", async () => {
     ctx = setup({ creator: false, reading: null });
     await expectRejected(handleReactionRequest(request(saveBody()), ctx.deps), "forbidden", 403);
@@ -100,6 +114,13 @@ describe("반응 요청 통과", () => {
     expect(result).toEqual({ status: "saved", itemKey: KNOWN_KEY, value: "yes", reactedAt: NOW.toISOString() });
     expect(httpStatusOfReaction(result)).toBe(200);
     expect(await ctx.store.listReactions(RESULT_ID)).toEqual({ [KNOWN_KEY]: "yes" });
+  });
+
+  it("창작자가 읽은 구간의 시기 항목 키를 저장하면 200 saved 이고 그 기록이 저장소에 남는다", async () => {
+    const result = await handleReactionRequest(request(saveBody({ itemKey: "axis_e2:mid:0" })), ctx.deps);
+
+    expect(result).toEqual({ status: "saved", itemKey: "axis_e2:mid:0", value: "yes", reactedAt: NOW.toISOString() });
+    expect(await ctx.store.listReactions(RESULT_ID)).toEqual({ "axis_e2:mid:0": "yes" });
   });
 
   it("저장소가 던지면 500 store_failed 로 답한다", async () => {
