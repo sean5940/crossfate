@@ -24,7 +24,12 @@ function modelWith(
   return {
     fortuneSummary: { title: "운세", lines: ["올해 문장"], birthTimeNotice: null, ...summary },
     paidSlotShown,
-    typeBlock: { name: "유형 이름", imageSrc: "/types/a.jpg", imageAlt: "유형 그림" },
+    // 아래 새 필수 칸(ADR-0029 2.9)은 본문이 아직 읽지 않아 기대값과 무관하다.
+    title: "",
+    paidSlotContent: null,
+    stickyBuyBarShown: false,
+    sectionGroups: [],
+    typeBlock: { name: "유형 이름", imageSrc: "/types/a.jpg", imageAlt: "유형 그림", href: "" },
     reactions: reactions ? { items: ITEMS, saved: {} } : null,
     timing: { band: "mid", text: "시기 문장", itemKey: "axis_e2:mid:0", axis: "E2" },
     sections: [
@@ -52,6 +57,10 @@ function render(
       customSectionBodies={custom}
       reactionMessages={REACTION_MESSAGES_KO}
       luckDeepEntry={luckDeepEntry}
+      guideCard={null}
+      reportArea={null}
+      salesOffNotice={null}
+      afterSections={null}
     />,
   );
   return new DOMParser().parseFromString(html, "text/html");

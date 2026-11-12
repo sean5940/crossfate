@@ -8,19 +8,36 @@
 import { useId, useState } from "react";
 import type { JSX, ReactNode } from "react";
 
+import type { ResultSectionGroupId, ResultSectionKey } from "@/server/result-view/section-groups";
+
 import { resultUxKey } from "./ux-key";
 
 export interface FoldedSectionProps {
   id: string;
   title: string;
   body: ReactNode;
+  /** React 예약 prop `key` 와 겹치지 않게 sectionKey 로 둔다(ADR-0029 6절). 아직 렌더에 쓰지 않는다. */
+  sectionKey: ResultSectionKey;
+  /** 아직 렌더에 쓰지 않는다. 처음엔 모두 접혀 있다. */
+  initiallyOpen: boolean;
 }
 
-export interface FoldedSectionListProps {
+export interface FoldedSectionGroupProps {
+  id: ResultSectionGroupId;
+  heading: string;
   sections: readonly FoldedSectionProps[];
 }
 
-export function FoldedSectionList({ sections }: FoldedSectionListProps): JSX.Element {
+export interface FoldedSectionListProps {
+  groups: readonly FoldedSectionGroupProps[];
+}
+
+export function FoldedSectionList(props: FoldedSectionListProps): JSX.Element {
+  // 임시 호환: 인수 시험 두 건이 아직 옛 `sections` 로 부른다. 타입은 groups 만 받고 런타임에서만 옛 칸을 읽는다.
+  // 옛 칸으로 부르면 묶음 없이 옛 순서로 그려지므로 그 시험을 고치는 task(TASK-5)가 이 분기를 지운다.
+  const legacySections = (props as { sections?: readonly FoldedSectionProps[] }).sections;
+  // 묶음은 아직 화면에 드러내지 않고 펴서 지금과 같은 한 목록으로 그린다.
+  const sections = legacySections ?? props.groups.flatMap((group) => group.sections);
   const prefix = useId();
   const [openIds, setOpenIds] = useState<ReadonlySet<string>>(() => new Set());
 

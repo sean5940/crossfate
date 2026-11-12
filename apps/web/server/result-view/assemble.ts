@@ -2,6 +2,7 @@ import type { TimingBand } from "@crossfate/axes";
 
 import type { LuckDeepSaleSpot } from "@/components/result-layout/luck-deep-checkout-href";
 import type { ResultLayoutMessages } from "@/components/result-layout/messages";
+import type { AppLocale } from "@/i18n/config";
 import { paidEntryOpenForLocale, type SaleContext } from "../global-launch/sale-offer";
 import type { ReportView } from "../open-step/report-view";
 import type { ReactionValue } from "../reactions/reaction-store";
@@ -9,6 +10,7 @@ import { pickFortuneSummary } from "./fortune-summary";
 import { pickReactionItems } from "./reaction-items";
 import type { ReactionItem } from "./reaction-items";
 import type { ResultReading } from "./result-reading-source";
+import type { ResultSectionGroupMessages, SectionGroupModel } from "./section-groups";
 import { timingItemKey } from "./timing-item";
 
 // 선택 골든(`selection-snapshot.ts`)이 성격 특징 구획을 이 이름으로 고정했다. 반응 항목 시험이
@@ -19,11 +21,41 @@ export type FoldedSectionModel =
   | { id: string; title: string; kind: "sentences"; sentences: readonly string[] }
   | { id: string; title: string; kind: "custom" };
 
+/** 유료 안내 자리에 무엇을 그릴지(ADR-0029 6절). null 이면 자리가 없다. */
+export type PaidSlotContent = "guide_card" | "report_area" | "sales_off" | null;
+
+/**
+ * result_body 직계 자식의 순서(ADR-0029 6절). paid_slot 은 paidSlotContent 가 null 이면 없다.
+ * 마지막 자리는 창작자면 반응 목록이고 다른 브라우저면 시기 블록이다. 값은 반응 목록 쪽으로 적었다.
+ */
+export const RESULT_BODY_CHILD_ORDER: readonly [
+  "ux.result_expectation_gap.01.type_block",
+  "ux.result_expectation_gap.01.fortune_summary",
+  "ux.result_expectation_gap.01.paid_slot",
+  "ux.result_expectation_gap.02.section_list",
+  "ux.result_expectation_gap.03.reaction_list" | "ux.e2_e3_54_23.01.timing_block",
+] = [
+  "ux.result_expectation_gap.01.type_block",
+  "ux.result_expectation_gap.01.fortune_summary",
+  "ux.result_expectation_gap.01.paid_slot",
+  "ux.result_expectation_gap.02.section_list",
+  "ux.result_expectation_gap.03.reaction_list",
+];
+
 export interface ResultBodyModel {
   fortuneSummary: { title: string; lines: readonly string[]; birthTimeNotice: string | null };
   /** 유료 안내 자리를 렌더 트리에 둘지. 페이지가 판매 제안(`locale_closed` 면 자리 없음)과 구매 여부로 정한다(ADR-0012 2절·ADR-0021). */
   paidSlotShown: boolean;
-  typeBlock: ResultReading["typeBlock"];
+  /** 머리 h1 글. 스텁이라 지금은 빈 문자열이다. */
+  title: string;
+  /** href 는 유형 해설 페이지 주소다. 스텁이라 지금은 빈 문자열이다. */
+  typeBlock: ResultReading["typeBlock"] & { href: string };
+  /** 스텁이라 지금은 null 이다. 이후 task 가 paidSlotShown 과 같은 뜻으로 맞춘다. */
+  paidSlotContent: PaidSlotContent;
+  /** paidSlotContent 가 'guide_card' 일 때 참이다. 스텁이라 지금은 거짓이다. */
+  stickyBuyBarShown: boolean;
+  /** 스텁이라 지금은 빈 목록이다. 화면은 아직 sections 로 그린다. */
+  sectionGroups: readonly SectionGroupModel[];
   reactions: { items: readonly ReactionItem[]; saved: Readonly<Record<string, ReactionValue>> } | null;
   sections: readonly FoldedSectionModel[];
   timing: { band: TimingBand; text: string; itemKey: string; axis: "E2" };
@@ -44,6 +76,14 @@ export function assembleResultBody(input: {
   luckDeepEntryShown: boolean;
   luckDeepEntryHref: string | null;
   luckDeepEntryLabel: string | null;
+  // 아래 일곱 칸은 ADR-0029 2.9 대로 필수다. 스텁이라 아직 읽지 않는다.
+  purchased: boolean;
+  saleOpen: boolean;
+  salesOffSlot: "notice" | "omit";
+  nickname: string | null;
+  titleFallback: string;
+  typeSlug: string;
+  groupMessages: ResultSectionGroupMessages;
 }): ResultBodyModel {
   const { reading, isCreator, saved, messages } = input;
   const items = isCreator ? pickReactionItems(reading.personality.features) : [];
@@ -81,7 +121,11 @@ export function assembleResultBody(input: {
       birthTimeNotice: reading.birthTimeKnown ? null : messages.birthTimeNotice,
     },
     paidSlotShown: input.paidSlotShown,
-    typeBlock: reading.typeBlock,
+    title: "",
+    typeBlock: { ...reading.typeBlock, href: "" },
+    paidSlotContent: null,
+    stickyBuyBarShown: false,
+    sectionGroups: [],
     reactions,
     timing: { band: reading.timing.band, text: reading.timing.text, itemKey: timingKey, axis: "E2" },
     sections: [...personality, ...rest],
@@ -89,6 +133,21 @@ export function assembleResultBody(input: {
     luckDeepEntryHref: input.luckDeepEntryHref,
     luckDeepEntryLabel: input.luckDeepEntryLabel,
   };
+}
+
+/** 스텁이다. 닉네임으로 머리 제목을 만드는 일은 이후 task 가 채운다. */
+export function resultTitle(nickname: string | null, locale: AppLocale, fallback: string): string {
+  void nickname;
+  void locale;
+  void fallback;
+  return "";
+}
+
+/** 스텁이다. 유형 해설 페이지 주소를 만드는 일은 이후 task 가 채운다. */
+export function typePagePath(locale: AppLocale, typeSlug: string): string {
+  void locale;
+  void typeSlug;
+  return "";
 }
 
 /**
