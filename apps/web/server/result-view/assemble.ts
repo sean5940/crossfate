@@ -1,7 +1,10 @@
 import type { TimingBand } from "@crossfate/axes";
-import type { Locale as AppLocale } from "@crossfate/narrate";
 
+import type { LuckDeepSaleSpot } from "@/components/result-layout/luck-deep-checkout-href";
 import type { ResultLayoutMessages } from "@/components/result-layout/messages";
+import type { SaleContext } from "../global-launch/sale-offer";
+import type { ReportView } from "../open-step/report-view";
+import { isPaidSaleOpen } from "../paid-sale/paid-sale-gate";
 import type { ReactionValue } from "../reactions/reaction-store";
 import { pickFortuneSummary } from "./fortune-summary";
 import { pickReactionItems } from "./reaction-items";
@@ -25,9 +28,12 @@ export interface ResultBodyModel {
   reactions: { items: readonly ReactionItem[]; saved: Readonly<Record<string, ReactionValue>> } | null;
   sections: readonly FoldedSectionModel[];
   timing: { band: TimingBand; text: string; itemKey: string; axis: "E2" };
-  // ADR-0027 은 이 칸을 필수로 두지만 기존 시험의 객체 리터럴이 깨지지 않게 선택 칸으로 둔다.
-  // TASK-6 이 시험과 함께 필수로 바꾼다.
-  luckDeepEntryShown?: boolean;
+  /** 시기 특징 바로 다음에 luck-deep 진입을 그릴지. 페이지가 `luckDeepEntryShownFor` 로 정한다. */
+  luckDeepEntryShown: boolean;
+  /** 진입이 가는 판매 자리 앵커 주소. 진입을 그리지 않으면 null 이다. */
+  luckDeepEntryHref: string | null;
+  /** 진입 글. 진입을 그리지 않으면 null 이다. */
+  luckDeepEntryLabel: string | null;
 }
 
 export function assembleResultBody(input: {
@@ -36,8 +42,9 @@ export function assembleResultBody(input: {
   saved: Readonly<Record<string, ReactionValue>>;
   messages: ResultLayoutMessages;
   paidSlotShown: boolean;
-  /** 시기 블록 아래 luck-deep 진입을 그릴지. 아직 읽지 않는다(구현 전). */
-  luckDeepEntryShown?: boolean;
+  luckDeepEntryShown: boolean;
+  luckDeepEntryHref: string | null;
+  luckDeepEntryLabel: string | null;
 }): ResultBodyModel {
   const { reading, isCreator, saved, messages } = input;
   const items = isCreator ? pickReactionItems(reading.personality.features) : [];
@@ -79,19 +86,23 @@ export function assembleResultBody(input: {
     reactions,
     timing: { band: reading.timing.band, text: reading.timing.text, itemKey: timingKey, axis: "E2" },
     sections: [...personality, ...rest],
+    luckDeepEntryShown: input.luckDeepEntryShown,
+    luckDeepEntryHref: input.luckDeepEntryHref,
+    luckDeepEntryLabel: input.luckDeepEntryLabel,
   };
 }
 
 /**
- * luck-deep 진입을 보일지. 구현 전 스텁이다.
- * ADR-0027 식 `!purchased && isPaidSaleOpen(locale)` 에 해외 판매 스위치 인자를 더했다.
- * `isPaidSaleOpen` 이 영어 판매를 그 스위치로 정하기 때문이다(빼면 꺼진 것으로 본다).
+ * luck-deep 진입을 보일지. 사지 않은 결과(`unchanged`)이고 그 접속 문맥에서 판매가 열렸고
+ * 같은 요청에서 판매 자리를 실제로 그렸을 때만 참이다. 환불했거나 match-deep 만 산 결과도 `unchanged` 라 참이 될 수 있다.
+ * 영어 판매는 해외 판매 스위치(`globalLaunch`)로 정한다. EU·영국·차단 접속은 판매 제안이 `sell` 이 아니라 판매 자리가 null 이다.
  */
-export function luckDeepEntryShownFor(locale: AppLocale, purchased: boolean, globalLaunch = false): boolean {
-  void locale;
-  void purchased;
-  void globalLaunch;
-  return false;
+export function luckDeepEntryShownFor(
+  view: ReportView,
+  saleCtx: SaleContext,
+  saleSpot: LuckDeepSaleSpot | null,
+): boolean {
+  return view.kind === "unchanged" && isPaidSaleOpen(saleCtx.locale, saleCtx.globalLaunch) && saleSpot !== null;
 }
 
 /** `afterId` 구획 바로 뒤에 구획을 끼운 사본을 낸다. `afterId` 가 없으면 끝에 붙인다. */

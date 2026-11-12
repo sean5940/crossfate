@@ -31,6 +31,9 @@ function modelWith(
       { id: "p", title: "성격 설명", kind: "sentences", sentences: ["기타 문장"] },
       { id: "lucky_items", title: "행운", kind: "custom" },
     ],
+    luckDeepEntryShown: false,
+    luckDeepEntryHref: null,
+    luckDeepEntryLabel: null,
   };
 }
 
@@ -38,6 +41,7 @@ function render(
   model: ResultBodyModel,
   custom: Record<string, React.JSX.Element> = { lucky_items: <i>행운 본문</i> },
   paidSlot: React.JSX.Element | null = <b>안내</b>,
+  luckDeepEntry: React.JSX.Element | null = null,
 ): Document {
   const html = renderToStaticMarkup(
     <ResultBody
@@ -47,6 +51,7 @@ function render(
       paidSlot={paidSlot}
       customSectionBodies={custom}
       reactionMessages={REACTION_MESSAGES_KO}
+      luckDeepEntry={luckDeepEntry}
     />,
   );
   return new DOMParser().parseFromString(html, "text/html");
@@ -110,6 +115,57 @@ describe("시기 덩어리", () => {
     const block = render(modelWith(false)).querySelector('[data-ux-key="ux.e2_e3_54_23.01.timing_block"]');
     const texts = Array.from(block?.querySelectorAll('[data-ux-key="ux.e2_e3_54_23.01.timing_text"]') ?? []);
     expect(texts.map((p) => p.textContent)).toEqual(["시기 문장"]);
+  });
+});
+
+describe("다른 브라우저의 luck-deep 진입", () => {
+  const ENTRY = <a href="#paywall">진입 글</a>;
+
+  it("진입을 그리는 모델이면 시기 문단 바로 다음 형제로 넘겨 준 진입이 나온다", () => {
+    const model: ResultBodyModel = {
+      ...modelWith(false),
+      luckDeepEntryShown: true,
+      luckDeepEntryHref: "#paywall",
+      luckDeepEntryLabel: "진입 글",
+    };
+    const block = render(model, undefined, undefined, ENTRY).querySelector('[data-ux-key="ux.e2_e3_54_23.01.timing_block"]');
+    const text = block?.querySelector('[data-ux-key="ux.e2_e3_54_23.01.timing_text"]');
+    expect(text?.nextElementSibling?.tagName).toBe("A");
+    expect(text?.nextElementSibling?.getAttribute("href")).toBe("#paywall");
+    expect(block?.querySelectorAll("a")).toHaveLength(1);
+  });
+
+  it("진입을 그리지 않는 모델이면 진입을 넘겨도 시기 덩어리 안에 링크가 하나도 없다", () => {
+    const block = render(modelWith(false), undefined, undefined, ENTRY).querySelector(
+      '[data-ux-key="ux.e2_e3_54_23.01.timing_block"]',
+    );
+    expect(block?.querySelectorAll("a")).toHaveLength(0);
+    expect(block?.children).toHaveLength(1);
+  });
+});
+
+describe("창작자의 luck-deep 진입", () => {
+  const ENTRY = <a href="#paywall">진입 글</a>;
+  const LIST = '[data-ux-key="ux.result_expectation_gap.03.reaction_list"]';
+
+  it("진입을 그리는 모델이면 넘겨 준 진입이 반응 묶음의 마지막 자식이고 바로 앞이 시기 항목이다", () => {
+    const model: ResultBodyModel = {
+      ...modelWith(true),
+      luckDeepEntryShown: true,
+      luckDeepEntryHref: "#paywall",
+      luckDeepEntryLabel: "진입 글",
+    };
+    const list = render(model, undefined, undefined, ENTRY).querySelector(LIST);
+    const last = list?.lastElementChild;
+    expect(last?.tagName).toBe("A");
+    expect(last?.getAttribute("href")).toBe("#paywall");
+    expect(last?.previousElementSibling?.getAttribute("data-ux-key")).toBe("ux.e2_e3_54_23.02.timing_item");
+  });
+
+  it("진입을 그리지 않는 모델이면 진입을 넘겨도 시기 항목이 반응 묶음의 마지막 자식이고 링크가 하나도 없다", () => {
+    const list = render(modelWith(true), undefined, undefined, ENTRY).querySelector(LIST);
+    expect(list?.lastElementChild?.getAttribute("data-ux-key")).toBe("ux.e2_e3_54_23.02.timing_item");
+    expect(list?.querySelectorAll("a")).toHaveLength(0);
   });
 });
 
