@@ -40,4 +40,5 @@ it("tz probe", async () => {
       sentences,
     }),
   );
-});
+  // 자식 vitest 는 부모 시간 제한을 이어받지 않아 기본 5초라 부하 아래 import 가 넘긴다
+}, 120_000);
