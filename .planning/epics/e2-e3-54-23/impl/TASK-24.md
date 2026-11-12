@@ -157,6 +157,8 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 
 화면 확인: 합성 결과 둘(성별 있음, 성별 없음)을 개발 서버에서 `web_shot.py` 로 찍었다. 375·1280·375 다크 여섯 장 모두 HTTP 200, 가로 넘침 없음, 첫 로드 스크롤 0, 콘솔 오류 0 이다. 성별 있는 결과(국내, 다른 브라우저)는 시기 문단 바로 다음에 「10년 단위 인생 흐름 상세 보기 (1,000원)」 이 밑줄 글자 링크로 보인다. 키보드로 진입에 닿는지와 창작자 문맥 화면은 찍지 못했다(래퍼가 재지 않는다).
 
+- 결정 기록 (2026-11-12, 하네스): `integration_test/acceptance/e2-e3-54-23/support/headers.ts`, `integration_test/acceptance/global-launch/offer-area.test.ts`, `test/acceptance/seo-geo-aeo/golden-private.test.ts` 은 낡았거나 테스트 계획과 달라 이 task 구현 위에서 red 였다. 엔지니어 쓰기 범위 밖이라 이 PR 에서 바꾸지 않았고 QA 시험 수정 task TASK-25(PR #445)가 테스트 계획대로 고쳐 에픽 브랜치에 머지했다. 이 브랜치에 에픽 브랜치를 합쳤고 V 판정은 합친 코드에서 다시 돈 검증 결과를 따른다 <!-- test-fix: TASK-25 -->
+
 ## N. Notes
 
 task 3절 「외부 자원·결정」 조사 결과.
