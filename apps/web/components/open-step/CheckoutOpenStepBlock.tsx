@@ -39,6 +39,16 @@ export interface CheckoutOpenStepBlockProps {
   paySlot?: ReactNode;
   /** 제공 방법·청약철회 고지 위 머리말. 비어 있는 문자열은 그리지 않는다(ADR-0012 6절, impl D6). */
   headings?: CheckoutSectionHeadings;
+  /**
+   * 구매자 칸 (ADR-0029 6절). 지금은 받기만 하고 그리지 않는다. 같은 자리에 `children` 이 그려진다.
+   * 이 칸으로 옮겨 그리는 일은 구현 task 가 한다.
+   */
+  buyerFields?: ReactNode;
+  /**
+   * 결제 진행·실패 표시 (ADR-0029 6절). 지금은 받기만 하고 그리지 않는다. 같은 자리에 `afterPayButton` 이 그려진다.
+   * 이 칸으로 옮겨 그리는 일은 구현 task 가 한다.
+   */
+  statusSlot?: ReactNode;
 }
 
 const UX_KEY_PREFIX = "ux.open_to_unlock.04";
