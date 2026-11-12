@@ -10,14 +10,19 @@
  *
  * 시기 항목(`variant="timing"`)도 같은 마크업과 동작을 쓰고 Key 와 클래스만 다르다(ADR-0027 2.3).
  * 시기 항목은 문장을 처음 보임 추적으로 감싸고 선택지는 화면 명세 UX-e2-e3-54-23-02 모양이다.
+ *
+ * 저장 응답을 받으면 눌린 모양을 화면에 먼저 그린 뒤 `trait_feedback` 을 한 번 보낸다(ADR-0027 2.5).
+ * 지우기·서버 오류·오프라인에는 보내지 않고 `axis` 를 받지 않은 항목도 보내지 않는다.
  */
 
 import { useEffect, useId, useReducer, useRef, type JSX } from "react";
 
 import { TrackOnFirstView } from "@/components/analytics/TrackOnFirstView";
 import { resultUxKey, timingUxKey } from "@/components/result-layout/ux-key";
+import { trackEvent } from "@/lib/analytics/client";
 import type { ReactionRequest } from "@/server/reactions/handle-reaction";
 import type { ReactionValue } from "@/server/reactions/reaction-store";
+import type { TraitAxis } from "@/server/result-view/timing-item";
 
 import { card } from "../ui";
 
@@ -37,6 +42,8 @@ export interface ReactionItemProps {
   endpoint?: string;
   /** 빼면 성격 특징 항목이다. */
   variant?: ReactionItemVariant;
+  /** 이 문장이 나온 소축이다. 빼면 저장해도 `trait_feedback` 을 보내지 않는다. */
+  axis?: TraitAxis;
 }
 
 type ItemPart = "item" | "text" | "yes" | "no" | "saved" | "clear_hint" | "progress" | "error";
@@ -138,17 +145,29 @@ export function ReactionItem(props: ReactionItemProps): JSX.Element {
   const requesting = useRef(false);
   const pressedRef = useRef<HTMLButtonElement | null>(null);
   const previousPhase = useRef(state.phase);
+  // 저장 응답으로 받은 값을 담아 둔다. 눌린 모양이 화면에 그려진 뒤 아래 효과에서 꺼내 보낸다.
+  const pendingFeedback = useRef<ReactionValue | null>(null);
   const textId = useId();
   const hintId = useId();
   const loading = state.phase === "loading";
   const variant = props.variant ?? "reaction";
   const keys = ITEM_KEYS[variant];
   const style = STYLES[variant];
+  const axis = props.axis;
 
   useEffect(() => {
     if (previousPhase.current === "loading" && state.phase !== "loading") pressedRef.current?.focus();
     previousPhase.current = state.phase;
   }, [state.phase]);
+
+  // 상태 갱신이 화면에 반영된 다음에 도는 효과라 `aria-pressed` 가 이벤트보다 먼저 바뀌어 있다.
+  // 값을 꺼내자마자 비워서 `axis` 가 바뀌어 효과가 다시 돌아도 같은 저장을 두 번 보내지 않는다.
+  useEffect(() => {
+    const value = pendingFeedback.current;
+    if (value === null) return;
+    pendingFeedback.current = null;
+    if (axis !== undefined) trackEvent("trait_feedback", { axis, value });
+  }, [state, axis]);
 
   async function onPress(value: ReactionValue, button: HTMLButtonElement) {
     if (requesting.current || loading) return;
@@ -174,7 +193,11 @@ export function ReactionItem(props: ReactionItemProps): JSX.Element {
       }
       const result = response.ok ? await readResult(response) : undefined;
       if (result === undefined) dispatch({ type: "server_failed" });
-      else dispatch(result === null ? { type: "cleared" } : { type: "saved", value: result });
+      else if (result === null) dispatch({ type: "cleared" });
+      else {
+        pendingFeedback.current = result;
+        dispatch({ type: "saved", value: result });
+      }
     } finally {
       requesting.current = false;
     }

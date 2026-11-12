@@ -15,7 +15,7 @@ import type { ReactionMessages } from "./messages";
 
 // ADR-0027 은 `axis`·`timingItem` 을 필수로 두지만 앞 에픽 인수 시험이 두 칸 없이 그려서 선택 칸으로 둔다.
 // `timingItem` 은 성격 특징 항목 뒤에 시기 항목으로 그린다. `afterTiming` 은 시기 항목 다음에 섹션의 마지막 자식으로 그린다.
-// `axis` 는 아직 읽지 않는다.
+// `axis` 는 항목에 넘겨 저장 뒤 `trait_feedback` 에 싣는다. 없으면 그 항목은 이벤트를 보내지 않는다.
 export interface ReactionListItem {
   itemKey: string;
   text: string;
@@ -49,6 +49,7 @@ export function ReactionList(props: ReactionListProps): JSX.Element {
           saved={props.saved[item.itemKey] ?? null}
           messages={props.messages}
           endpoint={props.endpoint}
+          axis={item.axis}
         />
       ))}
       {props.timingItem && (
@@ -61,6 +62,7 @@ export function ReactionList(props: ReactionListProps): JSX.Element {
           saved={props.saved[props.timingItem.itemKey] ?? null}
           messages={props.messages}
           endpoint={props.endpoint}
+          axis={props.timingItem.axis}
         />
       )}
       {props.afterTiming}
