@@ -10,13 +10,14 @@
 // 금액 글 둘은 서로 다른 길로 읽는다. 진입 글 안의 금액은 진입 글에서, 결제 화면 가격 칸의 금액은 같은 접속 문맥으로 그린
 //   결제 화면에서 읽는다. 두 값을 가격 표기 함수로 만들지 않는다(같은 함수끼리 견주면 틀린 금액도 통과한다).
 // 시험 파일이 먼저 가려야 하는 모듈은 sale-screens.tsx 머리말과 paid-entry-flow.ts 머리말을 따른다.
-import { isValidElement, type ComponentProps, type ReactElement, type ReactNode } from "react";
+import { cloneElement, isValidElement, type ComponentProps, type ReactElement, type ReactNode } from "react";
 import { renderToReadableStream } from "react-dom/server";
 import { vi } from "vitest";
 
 import { GenderPick } from "@/components/GenderPick";
 import { OfferArea } from "@/components/global-launch/OfferArea";
 import { Paywall } from "@/components/Paywall";
+import { I18nProvider } from "@/i18n/client";
 import { LuckDeepEntry } from "@/components/result-layout/LuckDeepEntry";
 import {
   luckDeepCheckoutHref,
@@ -54,6 +55,8 @@ export interface LuckDeepEntryObservation {
   /** anchor 가 checkout_section 이면 결제 진입 결과, 아니면 null. */
   checkout: PaidEntryCheckoutObservation | null;
 }
+
+const SHARED_PROVIDER_WARNING = "Detected multiple renderers concurrently rendering the same context provider";
 
 type AnyElement = ReactElement<Record<string, unknown>>;
 
@@ -109,6 +112,35 @@ async function readSalePriceLabel(input: { locale: "ko" | "en"; resultId: string
   await stream.allReady;
   const html = await new Response(stream).text();
   return amountOfPriceCell(PRICE_CELL_PATTERN.exec(html)?.[1] ?? null);
+}
+
+/**
+ * 진입이 가는 결제 구획(트리에서 찾은 Paywall)만 브라우저 문서에 한 번 그렸다가 뗀다(ADR-0027 6절, AC-e2-e3-54-23-022).
+ * 그 구획이 그려질 때 나가는 checkout_view 는 결제 폼의 마운트 효과가 보낸다.
+ * Paywall 은 문구 문맥이 필요해 같은 트리의 I18nProvider 요소에 그 구획만 자식으로 끼운다.
+ * 결과 페이지 전체를 그리지 않는 것은 result_view 같은 다른 이벤트가 따라 나가는 것을 피하려는 것이다.
+ * 효과가 돈 뒤 바로 떼고 담았던 컨테이너도 지워 뒤 단언이 세는 문서에 흔적을 남기지 않는다.
+ * 같은 시험 프로세스에서 서버 렌더러가 먼저 그린 문맥을 브라우저 렌더러가 다시 그리면 React 개발 빌드가 경고를 낸다.
+ * 운영에서는 한 프로세스에 두 렌더러가 없어 시험 환경에서만 나는 경고라 이 경고 하나만 걸러 `console.error` 오류 수에 넣지 않는다.
+ */
+async function mountCheckoutSectionOnce(elements: AnyElement[], paywall: AnyElement): Promise<void> {
+  const provider = elements.find((element) => element.type === I18nProvider);
+  if (provider === undefined) throw new Error("followLuckDeepEntryForTest: 결과 트리에서 I18nProvider 를 찾지 못했습니다");
+  const { render } = await import("@testing-library/react");
+  const original = console.error;
+  console.error = (...args: unknown[]) => {
+    if (typeof args[0] === "string" && args[0].startsWith(SHARED_PROVIDER_WARNING)) return;
+    original(...args);
+  };
+  let mounted: ReturnType<typeof render>;
+  try {
+    mounted = render(cloneElement(provider, undefined, paywall));
+  } finally {
+    console.error = original;
+  }
+  const { container, unmount } = mounted;
+  unmount();
+  container.remove();
 }
 
 export async function followLuckDeepEntryForTest(input: {
@@ -177,6 +209,7 @@ export async function followLuckDeepEntryForTest(input: {
 
   let checkout: PaidEntryCheckoutObservation | null = null;
   if (anchor === "checkout_section") {
+    if (typeof document !== "undefined" && paywall !== undefined) await mountCheckoutSectionOnce(elements, paywall);
     // 인수 시험이 `@/app/actions` 를 빈 함수로 대체하므로 실제 서버 액션을 골라 결제 진입에 넘긴다.
     const { unlockReport } = await vi.importActual<typeof import("@/app/actions")>("@/app/actions");
     checkout = await submitPaidCheckoutEntryForTest({ locale, resultId: input.resultId, unlockReport });
