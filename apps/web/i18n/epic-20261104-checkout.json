@@ -1,0 +1,10 @@
+{
+  "ko": {
+    "guideCard": { "buttonLabel": "" },
+    "checkout": { "loading": "" }
+  },
+  "en": {
+    "guideCard": { "buttonLabel": "" },
+    "checkout": { "loading": "" }
+  }
+}

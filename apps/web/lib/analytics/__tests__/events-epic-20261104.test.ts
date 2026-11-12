@@ -1,0 +1,114 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import {
+  RESULT_SECTION_GROUP_OF,
+  RESULT_SECTION_GROUP_ORDER,
+  RESULT_SECTION_KEYS,
+} from "@/server/result-view/section-groups";
+
+import {
+  ANALYTICS_EVENT_PARAMS,
+  ANALYTICS_EVENT_PARAM_VALUES,
+  ANALYTICS_PARAM_VALUES,
+  sanitizeEventParams,
+  sanitizePageUrl,
+} from "../events";
+
+const ORIGIN = "https://crossfate.app";
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+describe("새 분석 이벤트의 매개변수 거르기", () => {
+  it("구획 펼침 이벤트는 section 이 구획 키이면 그 값을 통과시킨다", () => {
+    expect(sanitizeEventParams("result_section_open", { section: "love" })).toEqual({ section: "love" });
+  });
+
+  it("시기 문단 노출 이벤트는 section 이 love 이면 null 을 돌려준다", () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    expect(sanitizeEventParams("result_section_view", { section: "love" } as never)).toBeNull();
+  });
+
+  it("공유 클릭 이벤트는 method 가 fax 이면 null 을 돌려준다", () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    expect(sanitizeEventParams("match_share_click", { state: "locked", method: "fax" } as never)).toBeNull();
+  });
+
+  it("공유 클릭 이벤트는 state 와 method 가 모두 허용 값이면 두 키를 통과시킨다", () => {
+    expect(sanitizeEventParams("match_share_click", { state: "locked", method: "kakao" })).toEqual({
+      state: "locked",
+      method: "kakao",
+    });
+  });
+
+  it("초대 화면 이벤트는 role 이 허용 값 밖이면 null 을 돌려준다", () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    expect(sanitizeEventParams("invite_view", { role: "admin" } as never)).toBeNull();
+  });
+});
+
+describe("초대 화면 주소의 아이디 가리기", () => {
+  it("로캘 없는 초대 주소도 아이디를 밑줄로 바꾸고 쿼리와 해시를 뗀다", () => {
+    expect(sanitizePageUrl(`${ORIGIN}/invite/abc123?from=link#form`, ORIGIN)).toBe(`${ORIGIN}/invite/_`);
+  });
+});
+
+describe("ADR-0029 가 정한 분석·구획 상수", () => {
+  it("새 다섯 이벤트의 매개변수 이름이 ADR 표와 같다", () => {
+    expect([
+      ANALYTICS_EVENT_PARAMS.result_section_open,
+      ANALYTICS_EVENT_PARAMS.invite_view,
+      ANALYTICS_EVENT_PARAMS.invite_submit,
+      ANALYTICS_EVENT_PARAMS.match_share_box_view,
+      ANALYTICS_EVENT_PARAMS.match_share_click,
+    ]).toEqual([["section"], ["role"], ["role"], ["state"], ["state", "method"]]);
+  });
+
+  it("role·state·method 의 허용 값이 ADR 표와 같다", () => {
+    expect([ANALYTICS_PARAM_VALUES.role, ANALYTICS_PARAM_VALUES.state, ANALYTICS_PARAM_VALUES.method]).toEqual([
+      ["owner", "guest"],
+      ["locked", "unlocked"],
+      ["kakao", "copy", "native"],
+    ]);
+  });
+
+  it("이벤트별 허용 값 표가 구획 펼침은 구획 키 전체이고 시기 문단 노출은 timing 하나다", () => {
+    expect(ANALYTICS_EVENT_PARAM_VALUES).toEqual({
+      result_section_open: { section: RESULT_SECTION_KEYS },
+      result_section_view: { section: ["timing"] },
+    });
+  });
+
+  it("구획 키는 ADR 표의 열한 개가 앞에 오고 모든 키가 묶음 하나에 든다", () => {
+    expect(RESULT_SECTION_KEYS.slice(0, 11)).toEqual([
+      "personality",
+      "love",
+      "work",
+      "money",
+      "this_year",
+      "life_flow",
+      "decade",
+      "luck_flow",
+      "caution",
+      "luck_items",
+      "method",
+    ]);
+    expect(RESULT_SECTION_GROUP_ORDER).toEqual(["self", "timing", "more"]);
+    expect(RESULT_SECTION_KEYS.map((key) => RESULT_SECTION_GROUP_OF[key])).toEqual([
+      "self",
+      "self",
+      "self",
+      "self",
+      "timing",
+      "timing",
+      "timing",
+      "timing",
+      "timing",
+      "more",
+      "more",
+      "more",
+      "more",
+    ]);
+  });
+});

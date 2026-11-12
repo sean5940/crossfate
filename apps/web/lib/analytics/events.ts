@@ -9,8 +9,16 @@ import type { HomeCardId } from "@/components/home/messages";
 import { SUPPORTED_LOCALES } from "@/i18n/config";
 import { TRAIT_AXES } from "@/server/result-view/timing-item";
 import type { TraitAxis } from "@/server/result-view/timing-item";
+import { RESULT_SECTION_KEYS } from "@/server/result-view/section-groups";
+import type { ResultSectionKey } from "@/server/result-view/section-groups";
 
 export type CheckoutProduct = "luck-deep" | "match-deep";
+
+// 아래 세 유니온은 InviteRole(server/invite/invite-role.ts)·MatchShareState·MatchShareMethod(components/ShareBar.tsx)와
+// 같은 값이다. 서버 전용 모듈과 아직 없는 컴포넌트를 이 파일이 import 하지 않도록 여기서 풀어 적었다.
+type InviteRoleValue = "owner" | "guest";
+type MatchShareStateValue = "locked" | "unlocked";
+type MatchShareMethodValue = "kakao" | "copy" | "native";
 
 export interface AnalyticsEventParamMap {
   home_view: { layout: "dashboard" };
@@ -20,6 +28,11 @@ export interface AnalyticsEventParamMap {
   result_view: { type_key: TypeKey; type_changed: "true" | "false" };
   result_section_view: { section: "timing" };
   trait_feedback: { axis: TraitAxis; value: "yes" | "no" };
+  result_section_open: { section: ResultSectionKey };
+  invite_view: { role: InviteRoleValue };
+  invite_submit: { role: InviteRoleValue };
+  match_share_box_view: { state: MatchShareStateValue };
+  match_share_click: { state: MatchShareStateValue; method: MatchShareMethodValue };
 }
 
 export type AnalyticsEventName = keyof AnalyticsEventParamMap;
@@ -32,6 +45,11 @@ export const ANALYTICS_EVENT_PARAMS = {
   result_view: ["type_key", "type_changed"],
   result_section_view: ["section"],
   trait_feedback: ["axis", "value"],
+  result_section_open: ["section"],
+  invite_view: ["role"],
+  invite_submit: ["role"],
+  match_share_box_view: ["state"],
+  match_share_click: ["state", "method"],
 } as const satisfies Readonly<Record<AnalyticsEventName, readonly string[]>>;
 
 export const ANALYTICS_PARAM_VALUES = {
@@ -43,7 +61,18 @@ export const ANALYTICS_PARAM_VALUES = {
   section: ["timing"],
   axis: TRAIT_AXES,
   value: ["yes", "no"],
+  role: ["owner", "guest"],
+  state: ["locked", "unlocked"],
+  method: ["kakao", "copy", "native"],
 } as const;
+
+/** 이벤트마다 같은 이름의 매개변수에 다른 허용 값을 줄 때 쓰는 표다. 여기 있으면 `ANALYTICS_PARAM_VALUES` 보다 먼저 본다. */
+export const ANALYTICS_EVENT_PARAM_VALUES: Readonly<
+  Partial<Record<AnalyticsEventName, Readonly<Record<string, readonly string[]>>>>
+> = {
+  result_section_open: { section: RESULT_SECTION_KEYS },
+  result_section_view: { section: ["timing"] },
+};
 
 /** 이벤트의 허용 키 전부가 허용 값 안일 때만 그 키들을 담은 새 객체를 낸다. 하나라도 밖이면 null 이다. */
 export function sanitizeEventParams<E extends AnalyticsEventName>(
@@ -52,10 +81,11 @@ export function sanitizeEventParams<E extends AnalyticsEventName>(
 ): Record<string, string> | null {
   const keys: readonly string[] = ANALYTICS_EVENT_PARAMS[name];
   const allowedValues: Readonly<Record<string, readonly string[]>> = ANALYTICS_PARAM_VALUES;
+  const eventValues = ANALYTICS_EVENT_PARAM_VALUES[name];
   const sanitized: Record<string, string> = {};
   for (const key of keys) {
     const value = (params as Record<string, unknown>)[key];
-    const allowed = allowedValues[key];
+    const allowed = eventValues?.[key] ?? allowedValues[key];
     if (typeof value !== "string" || allowed === undefined || !allowed.includes(value)) {
       if (process.env.NODE_ENV !== "production") {
         console.warn(`분석 이벤트 ${name} 의 ${key} 값이 허용 목록 밖이라 보내지 않는다`);
