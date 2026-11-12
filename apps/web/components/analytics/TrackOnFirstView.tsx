@@ -1,10 +1,13 @@
 "use client";
 
 /**
- * 감싼 요소가 처음 기준 비율 이상 보일 때 이벤트를 한 번 보낸다. 구현 전 스텁이라 자식만 그대로 그린다(ADR-0027 6절).
+ * 감싼 요소가 처음 기준 비율 이상 보일 때 이벤트를 한 번 보낸다(ADR-0027 6절).
+ * 감싸는 DOM 요소를 새로 만들지 않고 자식 요소에 ref 를 합쳐 단다. 그래서 자식은 ref 를 받는 HTML 요소(`<p>` 등)여야 한다.
+ * 컴포넌트를 자식으로 넘기면 DOM 노드를 얻지 못해 관찰하지 않는다.
  */
-import type { JSX, ReactElement } from "react";
+import { cloneElement, useCallback, useEffect, useRef, useState, type JSX, type ReactElement, type Ref } from "react";
 
+import { trackEvent } from "@/lib/analytics/client";
 import type { AnalyticsEventName, AnalyticsEventParamMap } from "@/lib/analytics/events";
 
 export const TIMING_VIEW_THRESHOLD = 0.5;
@@ -17,6 +20,62 @@ export interface TrackOnFirstViewProps<E extends AnalyticsEventName> {
   children: ReactElement;
 }
 
+/** 자식이 원래 가진 ref 에도 노드를 넘기고 떼어 낼 때 부를 함수를 돌려준다. */
+function attachChildRef(ref: Ref<Element> | undefined, element: Element): () => void {
+  if (typeof ref === "function") {
+    const cleanup = ref(element);
+    return typeof cleanup === "function" ? cleanup : () => ref(null);
+  }
+  if (ref) {
+    ref.current = element;
+    return () => {
+      ref.current = null;
+    };
+  }
+  return () => {};
+}
+
 export function TrackOnFirstView<E extends AnalyticsEventName>(props: TrackOnFirstViewProps<E>): JSX.Element {
-  return props.children;
+  const latest = useRef(props);
+  const sent = useRef(false);
+  // 렌더 중에 ref 를 함수로 넘기면 react-hooks 린트 오류라서 노드를 상태로 둔다. 노드가 붙어 다시 렌더된 뒤에 관찰을 시작한다.
+  const [node, setNode] = useState<Element | null>(null);
+  const threshold = props.threshold ?? TIMING_VIEW_THRESHOLD;
+  const child = props.children as ReactElement<{ ref?: Ref<Element> }>;
+  const childRefProp = child.props.ref;
+
+  useEffect(() => {
+    latest.current = props;
+  });
+
+  const attachNode = useCallback(
+    (element: Element) => {
+      setNode(element);
+      const detachChild = attachChildRef(childRefProp, element);
+      return () => {
+        setNode(null);
+        detachChild();
+      };
+    },
+    [childRefProp],
+  );
+
+  useEffect(() => {
+    if (node === null || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (sent.current) return;
+        if (!entries.some((entry) => entry.isIntersecting && entry.intersectionRatio >= threshold)) return;
+        sent.current = true;
+        observer.disconnect();
+        const { event, params } = latest.current;
+        trackEvent(event, params);
+      },
+      { threshold },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [node, threshold]);
+
+  return cloneElement(child, { ref: attachNode });
 }
