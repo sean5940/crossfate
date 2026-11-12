@@ -90,6 +90,41 @@ function entry() {
   return import("@/test-support/epic-20261104");
 }
 
+/**
+ * 결제 시작 폼과 같은 칸으로 운영 unlockReport 를 부르고 결제 준비(prepare)가 받은 동의 시각을 돌려준다.
+ * 제출 도우미(submitCheckoutForTest)는 같은 메서드를 다시 대체하므로 이 읽기는 도우미를 거치지 않는다.
+ */
+async function consentedAtOfNewPayment(subjectId: string): Promise<{ consentedAt: string | undefined }> {
+  const purchase = await import("@/lib/purchase");
+  const { encodeCustomData } = await import("@/lib/payment/verify");
+  const { unlockReportFormForTest } = await import("@/test-support/locale-flows");
+  const { unlockReport } = await import("@/app/actions");
+
+  const prepared: { consentedAt: string | undefined }[] = [];
+  const adapterSpy = vi.spyOn(purchase, "paymentAdapter").mockImplementation(
+    () =>
+      ({
+        live: false,
+        notice: "devNotice",
+        prepare: async ({ productId, targetId, orderName, amount, consentedAt }: { productId: string; targetId: string; orderName: string; amount: number; consentedAt?: string }) => {
+          prepared.push({ consentedAt });
+          return {
+            ok: true,
+            mode: "window",
+            checkout: { storeId: "store-test", channelKey: "channel-test", paymentId: "payment-test-1", orderName, totalAmount: amount, customData: encodeCustomData(productId as PremiumProduct, targetId) },
+          };
+        },
+        confirm: async () => ({ ok: false, retryable: false }),
+      }) as unknown as ReturnType<typeof purchase.paymentAdapter>,
+  );
+  try {
+    await unlockReport({}, unlockReportFormForTest({ product: "luck-deep", subjectId, locale: "ko" }));
+  } finally {
+    adapterSpy.mockRestore();
+  }
+  return { consentedAt: prepared[0]?.consentedAt };
+}
+
 /** 판매가 열린 `ko` 판의 머리 단언을 먼저 건다. */
 async function salesOpenHead(): Promise<void> {
   useSalesOpenKo();
@@ -165,6 +200,9 @@ describe("결제 화면 순서", () => {
         expect(ordered.filter((element) => !block.contains(element)).length, "checkout_block 밖 요소 수").toBe(0);
         const outOfOrder = ordered.slice(1).filter((element, index) => (ordered[index]!.compareDocumentPosition(element) & 4) === 0);
         expect(outOfOrder.length, "앞 요소보다 문서 순서가 앞선 요소 수").toBe(0);
+        // compareDocumentPosition 의 뒤따름 비트(4)는 조상·자손 관계도 참으로 읽히므로 서로 품지 않는다는 것을 따로 본다.
+        const nested = ordered.filter((element, index) => ordered.some((other, otherIndex) => otherIndex !== index && other.contains(element)));
+        expect(nested.length, "다른 순서 요소 안에 든 요소 수").toBe(0);
 
         const [, , , , restriction, label, pay] = ordered as [Element, Element, Element, Element, Element, Element, Element];
         expect(nextElementAfter(restriction), "제한 사실의 바로 다음 요소").toBe(label);
@@ -408,7 +446,18 @@ describe("동의 기록의 판", () => {
 
     const paid = await settle(() => submitCheckoutForTest({ product: "luck-deep", subjectId: newId, locale: "ko", consentChecked: true, gateway: "ok" }));
     expect(paid.ok, "새 판 결제 제출이 던지지 않아야 한다").toBe(true);
-    expect(consentEditionAt(new Date()), "결제를 마친 시계 시각의 동의 판").toBe("haeyo-2026");
+    if (!paid.ok) throw paid.error;
+    expect(paid.value.shown, "새 판 결제 제출 뒤 표시 종류").toBe("opened");
+    expect(paid.value.gatewayRequests.length, "새 판 결제 제출의 요청 수").toBe(1);
+
+    // 제출 도우미가 결제 대행 대역을 쓰는 동안 구매 기록에는 동의 시각이 남지 않는다. 그래서 같은 폼을 직접 한 번 더 내서
+    // 결제 준비가 받은 동의 시각을 읽는다. 시계가 상수라 이 값이 구현과 무관하게 참이 되는 일은 없다(값이 안 넘어가면 undefined).
+    const prepared = await consentedAtOfNewPayment(newId);
+    const consentedAt = found(prepared.consentedAt, "결제 준비가 받은 동의 시각");
+    expect(Number.isNaN(Date.parse(consentedAt)), "동의 시각이 읽히는 ISO 문자열이다").toBe(false);
+    expect(consentEditionAt(new Date(consentedAt)), "새 결제가 받은 동의 시각의 판").toBe("haeyo-2026");
+
+    // 아래 칸 이름 비교는 같은 구매 표를 두 번 읽어 늘 같은 목록이 나온다. 새 칸이 없다는 것만 원문 단언 그대로 둔다.
     const fresh = await readConsentCheckedAtForTest("luck-deep", newId);
     const past = await readConsentCheckedAtForTest("luck-deep", oldId);
     expect(past.columns.length, "구매 표의 칸 수").toBeGreaterThan(0);

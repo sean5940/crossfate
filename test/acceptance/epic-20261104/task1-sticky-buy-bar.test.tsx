@@ -65,9 +65,13 @@ function rectAt(top: number, bottom: number) {
   return { top, bottom, left: 0, right: 360, width: 360, height: bottom - top, x: 0, y: top };
 }
 
-/** 관찰자 대역에 기록된 콜백을 위치가 든 entry 로 부른다. 그 대상을 지금 관찰하는 인스턴스에만 건다. */
+/**
+ * 관찰자 대역에 기록된 콜백을 위치가 든 entry 로 부른다. 그 대상을 지금 관찰하는 인스턴스에만 건다.
+ * 구현이 entry 가 아니라 요소의 `getBoundingClientRect` 를 직접 읽어도 같은 위치가 나오도록 요소에도 같은 위치를 심는다.
+ */
 function fireWithRect(stub: IntersectionObserverStub, target: Element, entry: { isIntersecting: boolean; intersectionRatio: number; top: number; bottom: number }): void {
   const boundingClientRect = rectAt(entry.top, entry.bottom);
+  target.getBoundingClientRect = () => boundingClientRect as DOMRect;
   act(() => {
     for (const instance of stub.instances) {
       if (instance.targets.has(target)) {
@@ -141,6 +145,8 @@ describe("고정 구매 막대", () => {
       expect(isShown(keyed(document, barKey)), "처음에는 막대가 보이지 않는다").toBe(false);
 
       const card = found(document.getElementById(CARD_ID), "안내 카드 요소");
+      fireWithRect(stub, card, { isIntersecting: false, intersectionRatio: 0, top: 600, bottom: 900 });
+      expect(isShown(keyed(document, barKey)), "카드가 아직 화면 아래에 있으면 막대가 숨은 채다").toBe(false);
       fireWithRect(stub, card, { isIntersecting: false, intersectionRatio: 0, top: -300, bottom: -20 });
       const bar = found(keyed(document, barKey), `${screen}.sticky_buy_bar`);
       expect(isShown(bar), "카드가 지나간 뒤 막대가 보인다").toBe(true);

@@ -153,6 +153,8 @@ describe("초대를 만든 브라우저의 초대 화면", () => {
     const form = found(byKey(document, epicKey("06.invite_form")), "06.invite_form");
     const title = found(byKey(document, epicKey("06.form_title")), "06.form_title");
     expect(follows(box, form), "보낼 링크 상자가 폼보다 앞").toBe(true);
+    // 뒤따름 비트는 조상·자손도 참으로 읽히므로 두 요소가 서로를 품지 않는다는 것을 따로 본다.
+    expect([box.contains(form), form.contains(box)], "상자와 폼이 서로를 품는다").toEqual([false, false]);
     expect([box.contains(share), box.contains(copy)], "공유·복사 버튼이 상자 안").toEqual([true, true]);
     expect(foldText(title.textContent)).toBe(INVITE_COPY.titleOwner);
     expect(await roleOfInContext(inviteId, resultId)).toEqual({ ok: true, value: "owner" });
@@ -197,6 +199,9 @@ const PRIVACY_SCREENS: readonly PrivacyScreen[] = [
 /** 처리방침 페이지 첫 제목(h1)이다. 스텁 위에서 로캘마다 렌더해 읽어 정한 값이다. */
 const PRIVACY_TITLE: Record<"ko" | "en", string> = { ko: "개인정보처리방침", en: "Privacy Policy" };
 
+/** 지금 처리방침 페이지의 주소 끝(`/legal/privacy`)이다. 운영 코드에 같은 이름의 상수가 없어 시험 상수로 둔다. */
+const PRIVACY_POLICY_SLUG = "privacy";
+
 describe("개인정보 요약과 안내 전문의 자리", () => {
   for (const locale of ["ko", "en"] as const) {
     for (const screen of PRIVACY_SCREENS) {
@@ -232,6 +237,7 @@ describe("개인정보 요약과 안내 전문의 자리", () => {
         }
         const href = found(link.getAttribute("href"), "처리방침 링크 href");
         expect(href).toBe(privacyPolicyHref(locale));
+        expect(href, "독립 계산한 처리방침 주소(운영 함수와 같은 식을 쓰지 않는다)").toBe(locale === "ko" ? `/legal/${PRIVACY_POLICY_SLUG}` : `/en/legal/${PRIVACY_POLICY_SLUG}`);
         expect(href).not.toContain("#");
         if (locale === "en") expect(href.startsWith("/en/")).toBe(true);
 

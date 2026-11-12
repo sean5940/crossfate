@@ -10,17 +10,19 @@
  * - 요청 쪽 `it` 은 운영 결제 제출 경로(`submitCheckoutForTest`)를 부른다. 새 화면에 기대지 않는다.
  * - 화면 쪽 `it` 은 `checkoutPageElement` 를 그린다. 이 화면이 아직 없으면 결제 버튼 요소가 없어 요소 조회에서 멈춘다.
  * - 표시는 `describeDisplay` 로 서술해 골든과 견준다. 추출 때와 같은 코드라 같은 기준이다.
- * - 골든의 `consent_recorded`(동의 시각 기록 여부)는 견주지 않는다. `submitCheckoutForTest` 가 결제 대행 대역을 쓰는 동안 저장소에 동의 시각이 남지 않아 읽을 길이 없다.
+ * - 골든의 `consent_recorded`(동의 시각 기록 여부)는 결제 준비(prepare)가 받은 동의 시각으로 견준다. 제출 도우미가 같은 메서드를 다시 대체하므로
+ *   요청 쪽 `it` 이 도우미와 별개로 운영 unlockReport 를 직접 한 번 더 불러 읽는다(골든 추출기와 같은 방식).
+ * - 화면 쪽 `it` 은 `now` 로 새 판 시각을 넘기고, 요소가 늦게 나타나도 되도록 결제 버튼을 기다려 찾는다.
  * - 루트 vitest 설정에 globals 가 없어서 afterEach(cleanup) 을 직접 둔다.
  */
 
-import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { found, settle } from "../../../integration_test/acceptance/open-to-unlock/support/assert-helpers";
 import { describeDisplay, findDisplayElements, type DisplayDescription } from "./__golden__/display-probe";
 import { maskSubject, readGolden } from "./__golden__/read-golden";
-import { CONSENT_CHECKBOX_KEY, PAY_BUTTON_KEY, byKey, createLockedMatch, createResult, P1, React, resetFixtureWorld } from "./support/shared";
+import { CONSENT_CHECKBOX_KEY, PAY_BUTTON_KEY, T_NEW, byKey, createLockedMatch, createResult, P1, React, resetFixtureWorld } from "./support/shared";
 import type { PremiumProduct } from "@/server/purchases/purchase-store";
 
 vi.mock("server-only", () => ({}));
@@ -79,6 +81,41 @@ function entry() {
   return import("@/test-support/epic-20261104");
 }
 
+/**
+ * 결제 시작 폼과 같은 칸으로 운영 unlockReport 를 부르고 결제 준비(prepare)가 받은 동의 시각을 돌려준다.
+ * 골든 추출기와 같은 방식이다. 제출 도우미(submitCheckoutForTest)는 같은 메서드를 다시 대체하므로 이 읽기는 도우미를 거치지 않는다.
+ */
+async function consentedAtOfPayment(product: PremiumProduct, subjectId: string): Promise<string | undefined> {
+  const purchase = await import("@/lib/purchase");
+  const { encodeCustomData } = await import("@/lib/payment/verify");
+  const { unlockReportFormForTest } = await import("@/test-support/locale-flows");
+  const { unlockReport } = await import("@/app/actions");
+
+  const prepared: (string | undefined)[] = [];
+  const adapterSpy = vi.spyOn(purchase, "paymentAdapter").mockImplementation(
+    () =>
+      ({
+        live: false,
+        notice: "devNotice",
+        prepare: async ({ productId, targetId, orderName, amount, consentedAt }: { productId: string; targetId: string; orderName: string; amount: number; consentedAt?: string }) => {
+          prepared.push(consentedAt);
+          return {
+            ok: true,
+            mode: "window",
+            checkout: { storeId: "store-test", channelKey: "channel-test", paymentId: "payment-test-1", orderName, totalAmount: amount, customData: encodeCustomData(productId as PremiumProduct, targetId) },
+          };
+        },
+        confirm: async () => ({ ok: false, retryable: false }),
+      }) as unknown as ReturnType<typeof purchase.paymentAdapter>,
+  );
+  try {
+    await unlockReport({}, unlockReportFormForTest({ product, subjectId, locale: "ko" }));
+  } finally {
+    adapterSpy.mockRestore();
+  }
+  return prepared[0];
+}
+
 /** 판매가 열린 `ko` 판을 만들고 결제 대상(결과 또는 궁합)을 만든다. */
 async function openSale(product: PremiumProduct): Promise<string> {
   const context = await import("../../../integration_test/acceptance/epic-20261104/support/context");
@@ -90,11 +127,11 @@ async function openSale(product: PremiumProduct): Promise<string> {
 /** 결제 화면을 그리고 결제 버튼을 찾는다. 화면이 없으면 버튼 조회에서 멈춘다. */
 async function renderCheckout(product: PremiumProduct, subjectId: string, phase: "idle" | "failed") {
   const { checkoutPageElement } = await entry();
-  const element = await settle(() => checkoutPageElement({ product, subjectId, locale: "ko", phase }));
+  const element = await settle(() => checkoutPageElement({ product, subjectId, locale: "ko", now: T_NEW(), phase }));
   expect(element.ok, "결제 화면 요소를 만들 때 던지지 않아야 한다").toBe(true);
   if (!element.ok) throw element.error;
   const { container } = render(element.value);
-  const pay = found(byKey(container, PAY_BUTTON_KEY) as HTMLButtonElement | null, "결제 버튼");
+  const pay = await waitFor(() => found(byKey(container, PAY_BUTTON_KEY) as HTMLButtonElement | null, "결제 버튼"));
   return { container, pay };
 }
 
@@ -125,6 +162,11 @@ describe("결제 요청 골든", () => {
         "요청 매개변수(대상 아이디는 <subject>)",
       ).toEqual(golden.consented.request);
       expect(Object.keys(request).sort(), "요청 값의 칸 이름").toEqual(golden.consented.checkout_keys);
+
+      // 동의 시각이 결제 준비에 넘어갔는지는 도우미가 읽지 못해 같은 폼을 직접 한 번 더 내서 읽는다(추출기와 같은 방식).
+      const consentedAt = await consentedAtOfPayment(product, subjectId);
+      const recorded = typeof consentedAt === "string" && !Number.isNaN(Date.parse(consentedAt));
+      expect(recorded, "결제 준비가 동의 시각을 받았는지(골든 consent_recorded)").toBe(golden.consented.consent_recorded);
     });
 
     it(`TC-epic-20261104-020 ${label}의 결제 화면은 동의 칸을 비운 채 누르게 하면 바꾸기 전과 같은 표시를 낸다`, async () => {
