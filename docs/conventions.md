@@ -138,7 +138,7 @@ superseded-by: null
 | 위와 같은 결과 겉면 | 연결어미 뒤 쉼표(`다가, `, `는데, `, `지만, `, `면서, `, `어서, `, `아서, `, `니까, `, `고, `) | `narrate.test.ts` "연결어미 뒤에 쉼표를 찍지 않는다" |
 | 영어 해설 글(제목·요약·짧은 답·본문)과 영어 고정 화면 문구 | 영어 AI 투 표현(대소문자 무시): `unlock your potential`, `embark on a journey`, `delve into`, `in today's fast-paced world`, `it's important to note`, `navigate the complexities`, `harness the power`, `rich tapestry`, `elevate your`, `the stars align` | `apps/web/server/guides/__tests__/guide-copy.test.ts` 의 글마다 도는 "guide copy en/<slug>" 와 "guide copy ui en" |
 
-축 설명(`about`)은 접힌 곳에서 무엇을 보는지 밝히는 말이라 AI 투 검사에서 빠진다("~봅니다"로 끝나도 된다). `badbfcd` 본문에 따르면 궁합·인생 흐름·유료 리포트·안내 문구는 아직 이 기준으로 다시 쓰지 않았고 검사도 그쪽을 보지 않는다.
+축 설명(`about`)은 접힌 곳에서 무엇을 보는지 밝히는 말이라 AI 투 검사에서 빠진다. 끝맺음은 다른 화면 문장처럼 해요체다("~봐요"). `badbfcd` 본문에 따르면 궁합·인생 흐름·유료 리포트·안내 문구는 아직 이 기준으로 다시 쓰지 않았고 검사도 그쪽을 보지 않는다.
 
 연결어미 뒤 쉼표 금지는 위 표의 결과 겉면 문구(`packages/narrate` 가 만드는 유형 설명·축 결론·영역 풀이)에만 건다. 결제·법적 고지 원문에는 적용하지 않는다. 법적 뜻을 그대로 옮긴 문장이라 쉼표를 없애려고 고치지 않는다(예: `apps/web/i18n/open-step.json` 의 `anyoneOpensNotice`). `narrate.test.ts` 의 쉼표 검사도 결과 겉면 문구만 훑는다.
 
@@ -158,7 +158,7 @@ superseded-by: null
 문장:
 
 - 결론을 한 문장으로 먼저 말하고 부연은 두세 개를 넘기지 않는다(`DirectionCopy`). 영역마다 짚어줄 점은 다섯 개를 넘기지 않는다(테스트).
-- 종결어미를 "습니다"로만 끝내지 않는다. 딱딱하고 명령처럼 읽힌다. 화면 문구는 "합니다"와 "해요"를 섞어 쓴다(`app/invite/[id]/page.tsx`).
+- 화면 문장은 해요체로 끝맺고 약관 본문(약관·개인정보처리방침·취소·환불 정책 본문)만 합니다체로 쓴다. 한 화면 안에서 두 말투가 함께 나오지 않게 한다. 결제 화면 법 고지의 옛 판처럼 일부러 남긴 합니다체는 `apps/web/lib/copy/haeyo.ts` 의 `HAEYO_ALLOWLIST` 에 출처·키·이유를 적는다. 그 밖의 합니다체는 `apps/web/scripts/qa/haeyo-check.ts` 와 단위 시험이 잡는다.
 - 추상어 대신 구체 명사를 쓴다(예: "안전장치" 대신 "고정비를 낮게 잡으라").
 - 사람과 장면으로 쓴다. 기운·재물·흐름을 주어로 세운 추상 은유를 쓰지 않는다. 말할 때마다 "대신·다만"으로 반대편을 붙여 달래지 않는다(`badbfcd`).
 - 같은 틀을 찍어내지 않는다. 유형 설명 32개는 "사람" 또는 "쪽"으로 끝나고 유형마다 장면(`scene`) 한 줄이 붙는다. 예전처럼 모두 "~기운"으로 끝나면 찍어낸 티가 난다(테스트가 지킨다).
