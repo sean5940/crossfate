@@ -216,6 +216,45 @@ function shouldOpenCheckout(mode, label) {
 }
 
 /**
+ * 결과·궁합 화면은 결제 구획 대신 안내 카드(ADR-0029)를 그리고, 결제는 카드 버튼이 여는 결제 화면
+ * (`/result/<id>/checkout`·`/match/<id>/checkout`)에서 한다. 아래는 그 Key 다. 03 은 결과 화면, 07 은 잠긴 궁합 화면이다.
+ */
+const GUIDE_CARD = {
+  result: '[data-ux-key="ux.epic_20261104.03.guide_card"]',
+  match: '[data-ux-key="ux.epic_20261104.07.guide_card"]',
+};
+const GUIDE_BUTTON = {
+  result: '[data-ux-key="ux.epic_20261104.03.guide_button"]',
+  match: '[data-ux-key="ux.epic_20261104.07.guide_button"]',
+};
+
+/** 안내 카드 버튼을 눌러 그 상품의 결제 화면으로 간다. 카드 버튼이 하나가 아니면 실패를 남기고 누르지 않는다. */
+async function openCheckoutFromGuideCard(page, screen, label) {
+  const button = page.locator(GUIDE_BUTTON[screen]);
+  const count = await button.count();
+  check(`${label}: 안내 카드 버튼이 하나 보인다`, count === 1 && (await button.isVisible()), `${count}개`);
+  if (count !== 1) return;
+  await button.click();
+  await page.waitForURL("**/checkout", { timeout: 10000 });
+  await settled(page);
+  check(`${label}: 안내 카드 버튼이 결제 화면으로 간다`, page.url().endsWith("/checkout"), page.url().replace(BASE, ""));
+}
+
+/** 화면에서 Key 요소들이 문서 순서대로 늘어서 있는지 본다. 없는 Key 가 있으면 그 이름을 적는다. */
+async function checkKeyOrder(page, name, keys) {
+  const verdict = await page.evaluate((list) => {
+    const els = list.map((k) => document.querySelector(`[data-ux-key="${k}"]`));
+    const missing = list.filter((_, i) => els[i] === null);
+    let ordered = missing.length === 0;
+    for (let i = 1; ordered && i < els.length; i++) {
+      if (!(els[i - 1].compareDocumentPosition(els[i]) & Node.DOCUMENT_POSITION_FOLLOWING)) ordered = false;
+    }
+    return { missing, ordered };
+  }, keys);
+  check(name, verdict.ordered, verdict.missing.length > 0 ? `없는 Key ${verdict.missing.join(", ")}` : "");
+}
+
+/**
  * 결과·궁합 페이지는 계산하는 동안 로딩 화면(loading.tsx)을 먼저 띄운다.
  * 주소가 바뀐 직후에는 아직 로딩 화면이 떠 있으므로, 본문을 읽기 전에 그것이
  * 사라지기를 기다린다. 로딩 화면이 없으면 곧바로 넘어간다.
@@ -402,6 +441,19 @@ try {
   check("체계 이름이 표면에 드러나지 않는다",
     !/수비학|서양 점성술/.test(surface));
 
+  // 결과 화면은 머리 제목 → 유형 → 운세 요약 → 구매 안내 카드 → 접힌 구획 목록 → 다음 행동 순서다(epic-20261104).
+  // 결제 구획(#paywall)은 걷혀 결과 화면에는 결제 확인 칸이 없다.
+  await checkKeyOrder(page, "결과 화면이 제목, 유형, 운세 요약, 안내 카드, 구획 목록, 다음 행동 순서다", [
+    "ux.epic_20261104.03.result_title",
+    "ux.result_expectation_gap.01.type_block",
+    "ux.result_expectation_gap.01.fortune_summary",
+    "ux.epic_20261104.03.guide_card",
+    "ux.result_expectation_gap.02.section_list",
+    "ux.epic_20261104.03.next_actions",
+  ]);
+  check("결과 화면에 결제 구획이 없다",
+    (await page.locator("#paywall").count()) === 0 && (await page.locator('input[name="consent"]').count()) === 0);
+
   console.log("\n[5] 궁합 초대");
   await page.getByRole("link", { name: "궁합 보러 가기" }).click();
   await page.waitForURL("**/invite/**", { timeout: 10000 });
@@ -429,7 +481,21 @@ try {
   check("열기 전에도 두 사람은 보인다",
     lockedMatch.includes("지민") && lockedMatch.includes("현우"));
 
-  check("궁합도 한 항목을 미리보기로 보여 준다", lockedMatch.includes("미리보기"));
+  // 잠긴 궁합 화면은 유형 카드 → 잠긴 점수 → 안내 카드 → 보내기 상자 순서다(epic-20261104).
+  await checkKeyOrder(page, "잠긴 궁합 화면이 유형 카드, 잠긴 점수, 안내 카드, 보내기 상자 순서다", [
+    "ux.epic_20261104.07.type_cards",
+    "ux.epic_20261104.07.locked_score",
+    "ux.epic_20261104.07.guide_card",
+    "ux.epic_20261104.07.share_box",
+  ]);
+  check("잠긴 궁합 화면에 결제 구획이 없다",
+    (await page.locator("#paywall").count()) === 0 && (await page.locator('input[name="consent"]').count()) === 0);
+
+  // 미리보기·결제 고지·결제 칸은 안내 카드 버튼이 여는 결제 화면에 있다.
+  const matchUrl = page.url();
+  await openCheckoutFromGuideCard(page, "match", "궁합");
+  check("궁합 결제 화면이 한 항목을 미리보기로 보여 준다",
+    (await page.locator("main").innerText()).includes("미리보기"));
 
   const matchMode = await readPaymentMode(page, "궁합 열기");
   await checkCheckoutArea(page, "궁합", matchMode);
@@ -437,6 +503,8 @@ try {
     // 결제 수단이 없는 동안에는 돈을 받지 않고 연다. 취소·환불 안내 확인 칸을 먼저 체크한다.
     await page.locator('input[name="consent"]').check();
     await page.getByRole("button", { name: /결제하기/ }).click();
+    // 산 궁합은 결제 화면이 궁합 화면으로 되돌려 보낸다. 개발 서버 없이 맞춘 기대라 처음 돌릴 때 이 대기를 확인한다.
+    await page.waitForURL((u) => !u.pathname.endsWith("/checkout"), { timeout: 15000 });
     await page.getByText("두 사람의 결").waitFor({ timeout: 15000 });
 
     const matchBody = await page.locator("body").innerText();
@@ -501,7 +569,7 @@ try {
     const res = await page.request.get(`${BASE}${pathname}${search}`);
     return { status: res.status(), type: res.headers()["content-type"], bytes: (await res.body()).length };
   }
-  for (const [label, url] of [["결과", resultUrl], ["궁합", page.url()]]) {
+  for (const [label, url] of [["결과", resultUrl], ["궁합", matchUrl]]) {
     const img = await shareImage(url);
     check(`${label} 공유 이미지가 그려진다`,
       img?.status === 200 && img.type === "image/png" && img.bytes > 10_000,
@@ -572,18 +640,16 @@ try {
   const pickedBody = await page.locator("main").innerText();
   check("성별을 고르면 다른 결과 주소로 이동한다",
     page.url().split("#")[0] !== noGenderUrl && /\/result\/[A-Za-z0-9_-]+/.test(page.url()));
-  check("새 결과에 결제 확인 칸과 미리보기가 있다",
-    (await page.locator('input[name="consent"]').count()) === 1 && pickedBody.includes("미리보기"));
+  // 결제 확인 칸과 미리보기는 결과 화면이 아니라 안내 카드 버튼이 여는 결제 화면에 있다.
+  // 성별을 고른 뒤 이동 주소의 #paywall 앵커는 걷힌 요소를 가리켜 "이동 직후 결제 구획이 화면에 보인다" 검사는 옮길 곳이 없어 뺐다.
+  check("새 결과에 안내 카드가 하나 있고 결제 확인 칸은 결과 화면에 없다",
+    (await page.locator(GUIDE_CARD.result).count()) === 1 && (await page.locator('input[name="consent"]').count()) === 0);
   check("새 결과에는 성별을 넣지 않았다는 문구가 없다", !pickedBody.includes("성별을 넣지 않아서"));
-  check("이동 직후 결제 구획이 화면에 보인다",
-    await page.evaluate(() => {
-      const el = document.getElementById("paywall");
-      if (!el) return false;
-      const r = el.getBoundingClientRect();
-      return r.top < window.innerHeight && r.bottom > 0;
-    }));
+  await openCheckoutFromGuideCard(page, "result", "새 결과");
+  check("새 결과의 결제 화면에 결제 확인 칸과 미리보기가 있다",
+    (await page.locator('input[name="consent"]').count()) === 1 && (await page.locator("main").innerText()).includes("미리보기"));
 
-  // 쿠키 없는 브라우저에서는 구획이 없고, 성별 있는 결과는 기존처럼 결제 구획이 보인다.
+  // 쿠키 없는 브라우저에서는 구획이 없고, 성별 있는 결과는 기존처럼 안내 카드가 보인다.
   const outsider = await browser.newContext();
   const outsiderPage = await outsider.newPage();
   await outsiderPage.goto(noGenderUrl, { waitUntil: "networkidle" });
@@ -591,8 +657,9 @@ try {
     (await outsiderPage.locator("[data-gender-pick]").count()) === 0 &&
       (await outsiderPage.getByRole("button", { name: "여성" }).count()) === 0);
   await outsiderPage.goto(resultUrl, { waitUntil: "networkidle" });
-  check("성별 있는 결과는 링크를 받은 사람에게도 결제 구획이 보인다",
-    (await outsiderPage.locator("main").innerText()).includes("인생 흐름 상세 리포트"));
+  check("성별 있는 결과는 링크를 받은 사람에게도 안내 카드가 보인다",
+    (await outsiderPage.locator(GUIDE_CARD.result).count()) === 1 &&
+      (await outsiderPage.locator("main").innerText()).includes("인생 흐름 상세 리포트"));
   await outsider.close();
 
   // 입력 폼 안내는 개인 결과 폼에만 있다.
@@ -634,14 +701,16 @@ try {
 
   console.log("\n[8-4] 유료 리포트");
   await page.goto(resultUrl, { waitUntil: "networkidle" });
+  // 결과 화면은 안내 카드까지만 보이고 가격·고지·결제 칸은 카드 버튼이 여는 결제 화면에 있다.
   // 결제 버튼 앞까지는 결제창 방식 화면에서도 같은 가격·고지가 보여야 한다.
   // 결제창을 여는 단계(버튼을 누른 뒤)만 방식에 따라 건너뛴다.
+  // 옛 결제 구획의 "무료로 이미 보신 것" 나란히 밝히기는 안내 카드·결제 화면 어디에도 옮길 글이 없어 이 검사에서 뺐다.
+  const guideText = await page.locator("main").innerText();
+  check("무료 결과 뒤에 상세 리포트를 안내한다",
+    guideText.includes("인생 흐름 상세 리포트") && guideText.includes("1,000원"));
+  await openCheckoutFromGuideCard(page, "result", "유료 리포트");
   const reportMode = await readPaymentMode(page, "유료 리포트");
   const locked = await page.locator("main").innerText();
-  check("무료 결과 뒤에 상세 리포트를 안내한다",
-    locked.includes("인생 흐름 상세 리포트") && locked.includes("1,000원"));
-  check("무료로 이미 본 것을 나란히 밝힌다",
-    locked.includes("무료로 이미 보신 것"));
   check("단순 변심 취소·환불 불가를 미리 알린다",
     locked.includes("열어보기를 누른 뒤에는 단순 변심으로는 환불할 수 없습니다"));
   check("리포트 일부를 미리보기로 보여 준다",
@@ -668,6 +737,8 @@ try {
     await unlocking.waitFor({ state: "visible", timeout: 3000 }).catch(() => {});
     check("리포트를 여는 동안 계산 중 화면이 뜬다", await unlocking.isVisible(),
       (await unlocking.isVisible()) ? (await unlocking.innerText()).split("\n")[0] : "안 보임");
+    // 산 결과는 결제 화면이 결과 화면으로 되돌려 보낸다. 개발 서버 없이 맞춘 기대라 처음 돌릴 때 이 대기를 확인한다.
+    await page.waitForURL((u) => !u.pathname.endsWith("/checkout"), { timeout: 15000 });
     await settled(page);
     await page.unroute("**/result/**", slowUnlock);
     await page.waitForTimeout(1000);
