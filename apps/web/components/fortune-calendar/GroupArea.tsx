@@ -83,7 +83,7 @@ export function GroupArea(props: GroupAreaProps): JSX.Element {
             disabled={loading}
             aria-busy={loading ? true : undefined}
             onClick={create}
-            className="mt-4 flex h-14 w-full touch-manipulation items-center justify-center gap-2 rounded-full bg-[var(--color-gold)] text-lg font-bold text-[var(--color-ink)] transition-transform active:scale-[0.98] disabled:opacity-50"
+            className="mt-4 flex min-h-11 w-full touch-manipulation items-center justify-center gap-2 rounded-full border border-[var(--color-line)] text-sm font-semibold text-[var(--color-text)] transition-transform active:scale-[0.98] motion-reduce:transition-none disabled:opacity-50"
             {...fcKeyAttr("05", "create_button")}
           >
             {loading ? (
