@@ -46,9 +46,10 @@ export function LockedMatchTypeCards({ heading, people }: { heading: string; peo
         {heading}
       </h2>
       <ul className="mt-3 grid grid-cols-2 gap-3">
-        {people.map((person) => (
+        {/* 두 사람 이름이 같을 수 있어 자리 순서를 key 로 쓴다. 목록은 늘 두 칸이고 순서가 바뀌지 않는다. */}
+        {people.map((person, index) => (
           <li
-            key={person.name}
+            key={index}
             className={`flex flex-col items-center ${card} p-4 text-center`}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
