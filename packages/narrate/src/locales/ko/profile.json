@@ -4,7 +4,7 @@
   "typeLineMixed": "{who}{blurb:이에요}. {scene} 한 가지 모습만으로 설명되는 사람은 아니에요.",
   "seenFallback": "첫인상만으로는 잘 안 읽히는 사람이에요.",
   "realFallback": "겉과 속이 비슷해요. 보이는 그대로인 사람이에요.",
-  "systemLine": "{system:는} {strength} '{side}' 쪽으로 봅니다.",
+  "systemLine": "{system:는} {strength} '{side}' 쪽으로 봐요.",
   "strong": "뚜렷하게",
   "weak": "조금"
 }
