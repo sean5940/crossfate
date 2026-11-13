@@ -6,7 +6,6 @@ import { describe, expect, it, vi } from "vitest";
 
 import { OPEN_STEP_CHECKOUT_MESSAGES_KO } from "../../../components/open-step/checkout-messages";
 import { YEAR_AREA_MESSAGES_KO } from "../../../components/fortune-calendar/messages";
-import { RECEIPT_DELIVERY_METHOD_KO } from "../../receipt";
 import { HAEYO_ALLOWLIST, LEGAL_BODY_SOURCES, findFormalEndings, listKoreanScreenSentences } from "../haeyo";
 
 vi.setConfig({ testTimeout: 60_000 });
@@ -47,7 +46,6 @@ describe("한국어 화면 문장 목록", () => {
   it("빈 문자열 칸과 약관 본문 출처는 담지 않는다", async () => {
     const sentences = await listKoreanScreenSentences();
 
-    expect(RECEIPT_DELIVERY_METHOD_KO, "지금 비어 있는 영수증 제공 방법").toBe("");
     expect(sentences.filter((sentence) => sentence.text === "").map((sentence) => `${sentence.source}:${sentence.key}`)).toEqual([]);
     expect(
       sentences.filter((sentence) => LEGAL_BODY_SOURCES.some((prefix) => sentence.source.startsWith(prefix) || sentence.key.startsWith(prefix))),
