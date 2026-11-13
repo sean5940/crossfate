@@ -4,6 +4,10 @@
  * `scripts/qa/haeyo-check.ts` 가 평 node 로도 이 모듈을 읽는다. 그래서 `@/` 별칭 대신 상대 경로로 import 한다.
  * 확장자 없는 상대 경로와 JSON 은 그 스크립트가 거는 `scripts/ops/alias-hook.mjs` 가 푼다.
  */
+import { pack } from "@crossfate/narrate";
+
+import { CHECKOUT_LEGAL_MESSAGES_HAEYO_KO } from "../../components/open-step/legal-editions";
+import { OPEN_STEP_CHECKOUT_MESSAGES_KO } from "../../components/open-step/checkout-messages";
 import { HOME_MESSAGES_KO } from "../../components/home/messages";
 import { START_INTENT_MESSAGES } from "../../components/start-intent/messages";
 import {
@@ -38,6 +42,8 @@ import resultReaction from "../../i18n/result-reaction.json";
 import resultTiming from "../../i18n/result-timing.json";
 import sale from "../../i18n/sale.json";
 import { splitFortuneSentences } from "../../server/result-view/fortune-summary";
+import { listKoreanResultSentences } from "../../server/results/korean-sentences";
+import { RECEIPT_DELIVERY_METHOD_KO, RECEIPT_WITHDRAWAL_KO } from "../receipt";
 
 export interface ScreenSentence {
   source: string;
@@ -169,6 +175,31 @@ function collectGroup(out: ScreenSentence[]): void {
   for (const [name, value] of messages) collect(out, GROUP_SOURCE, name, "", value, GROUP_SAMPLES);
 }
 
+function collectLegalNotices(out: ScreenSentence[]): void {
+  collect(out, "apps/web/components/open-step/checkout-messages.ts", "OPEN_STEP_CHECKOUT_MESSAGES_KO", "", OPEN_STEP_CHECKOUT_MESSAGES_KO);
+  collect(
+    out,
+    "apps/web/components/open-step/legal-editions.ts",
+    "CHECKOUT_LEGAL_MESSAGES_HAEYO_KO",
+    "",
+    CHECKOUT_LEGAL_MESSAGES_HAEYO_KO,
+  );
+  collect(out, "apps/web/lib/receipt.ts", "RECEIPT_WITHDRAWAL_KO", "", RECEIPT_WITHDRAWAL_KO);
+  collect(out, "apps/web/lib/receipt.ts", "RECEIPT_DELIVERY_METHOD_KO", "", RECEIPT_DELIVERY_METHOD_KO);
+}
+
+function collectNarrate(out: ScreenSentence[]): void {
+  for (const [file, dictionary] of Object.entries(pack("ko"))) {
+    collect(out, `packages/narrate/src/locales/ko/${file}.json`, "", "", dictionary);
+  }
+  // 사전 값과 글이 같은 문장은 이미 위에서 담았다. 틀을 채워 완성한 문장(`rendered:`)만 더한다.
+  for (const sentence of listKoreanResultSentences()) {
+    if (sentence.key.startsWith("rendered:")) {
+      out.push({ source: "apps/web/server/results/korean-sentences.ts", key: sentence.key, text: sentence.text });
+    }
+  }
+}
+
 /**
  * 한국어 화면 문장 전체다. 한 값은 쪼개지 않고 통째로 낸다. 약관 본문(`LEGAL_BODY_SOURCES`)은 모으지 않는다.
  * 같은 출처·키는 한 번만 낸다.
@@ -184,6 +215,8 @@ export async function listKoreanScreenSentences(): Promise<readonly ScreenSenten
   collect(out, "apps/web/components/start-intent/messages.ts", "START_INTENT_MESSAGES.ko", "", START_INTENT_MESSAGES.ko);
   collectCalendar(out);
   collectGroup(out);
+  collectLegalNotices(out);
+  collectNarrate(out);
 
   const seen = new Set<string>();
   return out.filter((sentence) => {

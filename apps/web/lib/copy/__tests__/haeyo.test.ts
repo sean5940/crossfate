@@ -4,9 +4,10 @@
  */
 import { describe, expect, it, vi } from "vitest";
 
+import { OPEN_STEP_CHECKOUT_MESSAGES_KO } from "../../../components/open-step/checkout-messages";
 import { YEAR_AREA_MESSAGES_KO } from "../../../components/fortune-calendar/messages";
 import { RECEIPT_DELIVERY_METHOD_KO } from "../../receipt";
-import { LEGAL_BODY_SOURCES, findFormalEndings, listKoreanScreenSentences } from "../haeyo";
+import { HAEYO_ALLOWLIST, LEGAL_BODY_SOURCES, findFormalEndings, listKoreanScreenSentences } from "../haeyo";
 
 vi.setConfig({ testTimeout: 60_000 });
 
@@ -51,5 +52,19 @@ describe("한국어 화면 문장 목록", () => {
     expect(
       sentences.filter((sentence) => LEGAL_BODY_SOURCES.some((prefix) => sentence.source.startsWith(prefix) || sentence.key.startsWith(prefix))),
     ).toEqual([]);
+  });
+
+  it("허용 목록 항목은 모두 목록에 있고 그 글은 결제 화면 법 고지 옛 판 글이다", async () => {
+    const sentences = await listKoreanScreenSentences();
+    const oldEditionTexts = new Set(Object.values(OPEN_STEP_CHECKOUT_MESSAGES_KO));
+
+    const problems = HAEYO_ALLOWLIST.flatMap((entry) => {
+      const found = sentences.find((sentence) => sentence.source === entry.source && sentence.key === entry.key);
+      if (found === undefined) return [`${entry.source}:${entry.key} 목록에 없다`];
+      return oldEditionTexts.has(found.text) ? [] : [`${entry.source}:${entry.key} 옛 판 글이 아니다`];
+    });
+
+    expect(HAEYO_ALLOWLIST.length).toBeGreaterThan(0);
+    expect(problems).toEqual([]);
   });
 });
