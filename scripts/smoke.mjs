@@ -10,6 +10,10 @@
  */
 
 import { chromium } from "playwright";
+// 화면 문장 기대값은 문구 사전에서 읽는다. 문구를 고쳐도 이 파일의 글자를 따로 맞추지 않아도 된다.
+import koUi from "../apps/web/i18n/ko/ui.json" with { type: "json" };
+import resultLayout from "../apps/web/i18n/result-layout.json" with { type: "json" };
+import koDomains from "../packages/narrate/src/locales/ko/domains.json" with { type: "json" };
 import {
   TEST_COUNTRY_HEADER,
   buildControlTargets,
@@ -306,7 +310,7 @@ try {
   check("네 체계를 소개한다",
     ["사주", "태국 점성술", "서양 점성술", "수비학"]
       .every((s) => landing.includes(s)));
-  check("궁합 설명이 있다", landing.includes("연인 궁합도 봅니다"));
+  check("궁합 설명이 있다", landing.includes(koUi.home.matchTitle));
   check("자주 묻는 질문이 있다", landing.includes("자주 묻는 질문"));
 
   // 문답을 검색엔진이 읽을 수 있게 구조화해 둔다.
@@ -331,14 +335,14 @@ try {
   console.log("\n[3] 잘못된 입력을 걸러낸다");
   await page.fill('input[name="date"]', "19940230");
   await page.getByRole("button", { name: /내 운세 보기|계산하는 중/ }).click();
-  const err = page.locator("text=생년월일을 숫자 여덟 자리로");
+  const err = page.locator(`text=${koUi.errors.badDate}`);
   await err.waitFor({ timeout: 5000 });
   check("달력에 없는 날짜에 오류를 보여준다", await err.isVisible());
 
   // 만 14세 미만의 정보로는 결과를 만들지 않는다.
   await page.fill('input[name="date"]', "20150101");
   await page.getByRole("button", { name: /내 운세 보기|계산하는 중/ }).click();
-  const young = page.locator("text=만 14세 미만은 이용할 수 없습니다");
+  const young = page.locator(`text=${koUi.errors.underAge}`);
   await young.waitFor({ timeout: 5000 });
   check("만 14세 미만이면 결과를 만들지 않는다", await young.isVisible());
 
@@ -386,13 +390,13 @@ try {
   check("영역별 운세가 모두 나온다",
     ["재물운", "애정운", "직업운"].every((s) => body.includes(s)));
   check("인생의 흐름이 나온다",
-    body.includes("인생의 흐름") && body.includes("초년"));
+    body.includes(koUi.fortune.lifeTitle) && body.includes("초년"));
   check("행운 요소가 나온다",
     body.includes("행운의 색") && body.includes("행운의 방향") && body.includes("행운의 숫자"));
 
   // 성별을 밝히면 10년 단위 흐름이 실제 나이 구간으로 나온다.
   check("성별을 밝히면 대운이 나온다",
-    body.includes("10년 단위의 흐름") && /\d+~\d+세/.test(body));
+    body.includes(koUi.fortune.luckTitle) && /\d+~\d+세/.test(body));
   check("지금 지나는 구간을 표시한다", body.includes("지금"));
 
   // 십신이나 체계 이름은 접힘 안에만 있어야 한다. 펼치기 전에는 안 보인다.
@@ -420,10 +424,10 @@ try {
   // 궁합은 점수부터 유료다. 열기 전에는 점수가 새지 않고, 가격과 담긴 것을
   // 먼저 밝혀야 한다. 두 사람의 유형은 각자의 무료 결과라 보여도 된다.
   const lockedMatch = await page.locator("main").innerText();
-  // 총평과 "두 사람의 결"은 연 뒤에만 나온다.
+  // 총평과 두 사람 머리 눈썹(match.heroEyebrow)은 연 뒤에만 나온다.
   check("열기 전에는 궁합 점수가 보이지 않는다",
     lockedMatch.includes("??") && !/\d{2}\s*점/.test(lockedMatch) &&
-      !lockedMatch.includes("두 사람의 결"));
+      !lockedMatch.includes(koUi.match.heroEyebrow));
   check("궁합 가격과 담긴 것을 먼저 밝힌다",
     lockedMatch.includes("궁합 풀이") && lockedMatch.includes("1,000원"));
   check("열기 전에도 두 사람은 보인다",
@@ -437,7 +441,7 @@ try {
     // 결제 수단이 없는 동안에는 돈을 받지 않고 연다. 취소·환불 안내 확인 칸을 먼저 체크한다.
     await page.locator('input[name="consent"]').check();
     await page.getByRole("button", { name: /결제하기/ }).click();
-    await page.getByText("두 사람의 결").waitFor({ timeout: 15000 });
+    await page.getByText(koUi.match.heroEyebrow).waitFor({ timeout: 15000 });
 
     const matchBody = await page.locator("body").innerText();
     check("두 사람 이름이 나온다",
@@ -451,7 +455,7 @@ try {
     // 유형 이름이 조합식에서 고유 이름으로 바뀌어 낱말로는 찾을 수 없다.
     // 두 사람 카드가 실제로 그려졌는지로 확인한다.
     check("두 사람 각각의 결이 나온다",
-      matchBody.includes("두 사람의 결") &&
+      matchBody.includes(koUi.match.heroEyebrow) &&
         (await page.locator("main section a, main section div").filter({ hasText: "지민" }).count()) > 0);
     // 카드 제목은 축 이름("기질 결합") 대신 생활어로 나온다.
     check("궁합 여섯 가지가 모두 나온다",
@@ -519,11 +523,11 @@ try {
   const noTimeBody = await page.locator("body").innerText();
   // 출생 시각 없음 안내 문구는 UX-result-expectation-gap-01 화면 명세의 글이다.
   check("시간이 없으면 정밀도가 떨어진다고 밝힌다",
-    noTimeBody.includes("출생 시각을 넣지 않아"));
+    noTimeBody.includes(resultLayout.ko.birthTimeNotice));
 
   // 성별을 고르지 않은 결과는 10년 단위 흐름 구획을 만들지 않는다(UX-result-expectation-gap-02, Q-35).
   check("성별을 밝히지 않으면 10년 단위 흐름 구획이 없다",
-    !noTimeBody.includes("10년 단위의 흐름"));
+    !noTimeBody.includes(koUi.fortune.luckTitle));
   const noGenderUrl = page.url();
 
   console.log("\n[7-2] 성별 없는 결과에서 상세 리포트로");
@@ -598,10 +602,10 @@ try {
   // 입력 폼 안내는 개인 결과 폼에만 있다.
   await page.goto(`${BASE}/birth`, { waitUntil: "networkidle" });
   check("입력 폼에 상세 리포트에 성별이 필요하다는 안내가 있다",
-    (await page.locator("form").first().innerText()).includes("성별을 골라야 열 수 있"));
+    (await page.locator("form").first().innerText()).includes(koUi.birthForm.genderReportNote));
   await page.goto(inviteUrl, { waitUntil: "networkidle" });
   check("궁합 상대 폼에는 그 안내가 없다",
-    !(await page.locator("form").first().innerText()).includes("성별을 골라야 열 수 있"));
+    !(await page.locator("form").first().innerText()).includes(koUi.birthForm.genderReportNote));
 
   // 발언권과 계산 근거는 접힘 안에 둔다. 신뢰를 위한 정보이지 읽을거리가
   // 아니라서 펼친 사람에게만 보이면 된다.
@@ -641,7 +645,7 @@ try {
   check("무료 결과 뒤에 상세 리포트를 안내한다",
     locked.includes("인생 흐름 상세 리포트") && locked.includes("1,000원"));
   check("무료로 이미 본 것을 나란히 밝힌다",
-    locked.includes("무료로 이미 보신 것"));
+    locked.includes(koUi.paywall.freeAlready));
   check("단순 변심 취소·환불 불가를 미리 알린다",
     locked.includes("열어보기를 누른 뒤에는 단순 변심으로는 환불할 수 없습니다"));
   check("리포트 일부를 미리보기로 보여 준다",
@@ -673,10 +677,10 @@ try {
     await page.waitForTimeout(1000);
     const unlockedReport = await page.locator("main").innerText();
     check("열면 구간별 상세가 나온다",
-      unlockedReport.includes("10년 단위 흐름 상세") &&
+      unlockedReport.includes(koUi.premium.luckTitle) &&
         unlockedReport.includes("이 구간에 할 것"));
     check("돈을 받지 않았음을 리포트에도 남긴다",
-      unlockedReport.includes("돈을 받지 않았습니다"));
+      unlockedReport.includes(koUi.premium.unsettled));
   }
 
   console.log("\n[8-5] 약관과 정책");
@@ -714,7 +718,7 @@ try {
   const typePage = await page.locator("main").innerText();
   check("유형 페이지가 열린다", typePage.includes("새벽의 제비"));
   check("유형 페이지에 영역별 풀이가 있다",
-    ["타고난 성격", "재물운", "애정운", "직업운"].every((s) => typePage.includes(s)));
+    [koDomains.copy.A.positive.title, "재물운", "애정운", "직업운"].every((s) => typePage.includes(s)));
 
   console.log("\n[8-7] 출생지");
   await page.goto(`${BASE}/birth`, { waitUntil: "networkidle" });
@@ -756,7 +760,7 @@ try {
   const placeBody = await page.locator("body").innerText();
   check("결과에 출생지와 그때 시차를 밝힌다",
     placeBody.includes("뉴욕 · 미국 · UTC-4"),
-    (placeBody.match(/출생지\s*[^\n]+/) ?? [])[0] ?? "");
+    (placeBody.match(new RegExp(`${koUi.result.placeLabel}\\s*[^\\n]+`)) ?? [])[0] ?? "");
   check("서머타임을 빼고 사주를 봤다고 적는다",
     placeBody.includes("서머타임 1시간을 빼고"));
   const placeResultUrl = page.url();
