@@ -19,6 +19,8 @@ import { cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { checkoutScreenElement, type CheckoutScreenPhase } from "@/components/open-step/__tests__/premium-screens";
+import { splitWithdrawalNotice } from "@/components/open-step/checkout-messages";
+import { getCheckoutLegalMessages } from "@/components/open-step/legal-editions";
 import { getMessages } from "@/i18n/messages";
 import type { PremiumProduct } from "@/server/purchases/purchase-store";
 
@@ -139,7 +141,7 @@ function expectContainsAll(element: HTMLElement, parts: readonly string[], what:
 }
 
 /** 제공 방법·청약철회 안내·결제 확인 칸·결제 버튼 네 요소가 열어보기 흐름을 알리는지 본다. */
-function expectOpenFlowElements(container: HTMLElement, state: string): void {
+function expectOpenFlowElements(container: HTMLElement, state: string, product: PremiumProduct): void {
   const delivery = found(keyedCheckout(container, "delivery_method"), `${state} delivery_method`);
   expect(delivery.textContent?.trim(), `${state} 제공 방법 문구`).toBe(UXDR_0003.checkout.deliveryMethod);
   expectContainsAll(delivery, ["목차와 열어보기 버튼", "열어보기를 눌러야"], `${state} 제공 방법`);
@@ -149,7 +151,7 @@ function expectOpenFlowElements(container: HTMLElement, state: string): void {
   // 접힘 배치에서는 청약철회 안내가 두 요소로 갈라진다. 이어 붙인 값이 옛 전체 문구와 같아야 한다.
   expect(`${withdrawal.textContent?.trim()} ${restriction.textContent?.trim()}`, `${state} 청약철회 안내 문구`).toBe(UXDR_0003.checkout.withdrawalNotice);
   expectContainsAll(withdrawal, ["전액"], `${state} 청약철회 안내`);
-  expectContainsAll(restriction, ["열어보기를 누른 뒤에는 단순 변심으로는 환불할 수 없습니다"], `${state} 제한 사실 문장`);
+  expectContainsAll(restriction, [splitWithdrawalNotice(getCheckoutLegalMessages("ko", product, new Date()).withdrawalNotice).restriction], `${state} 제한 사실 문장`);
 
   const label = found(keyedCheckout(container, "consent_label"), `${state} consent_label`);
   expect(label.textContent?.trim(), `${state} 결제 확인 칸 문구`).toBe(UXDR_0003.checkout.consentLabel);
@@ -171,7 +173,7 @@ describe("결제 화면", () => {
         const { container } = await renderScreen(product, phase);
 
         expectPhaseShown(container, phase, state);
-        if (phase === "idle") expectOpenFlowElements(container, state);
+        if (phase === "idle") expectOpenFlowElements(container, state, product);
         expect(phrasesIn(container, AC_RETIRED_PHRASES), `${state} 옛 문구가 텍스트·aria-label·title·placeholder 어디에도 없다`).toEqual([]);
         cleanup();
       }

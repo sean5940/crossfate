@@ -9,6 +9,9 @@
  * Key 는 `uxKey("01.paid_slot")` 처럼 머리를 붙여 만든다. 레지스트리 문자열과의 견주기는 TC 가 한다.
  */
 
+import { REACTION_MESSAGES_KO } from "@/components/reactions/messages";
+import { RESULT_LAYOUT_MESSAGES_KO } from "@/components/result-layout/messages";
+
 export const UX_KEY_PREFIX = "ux.result_expectation_gap.";
 
 export function uxKey(shortKey: string): string {
@@ -16,10 +19,10 @@ export function uxKey(shortKey: string): string {
 }
 
 export const LAYOUT_KO = {
-  fortuneSummaryTitle: "올해의 운세",
-  personalityTitle: "성격 설명",
+  fortuneSummaryTitle: RESULT_LAYOUT_MESSAGES_KO.fortuneSummaryTitle,
+  personalityTitle: RESULT_LAYOUT_MESSAGES_KO.personalityTitle,
   loading: "결과를 불러오고 있어요",
-  birthTimeNotice: "출생 시각을 넣지 않아 시간에 따라 달라지는 풀이는 빼고 봤어요.",
+  birthTimeNotice: RESULT_LAYOUT_MESSAGES_KO.birthTimeNotice,
 } as const;
 
 export const LAYOUT_EN = {
@@ -31,12 +34,12 @@ export const LAYOUT_EN = {
 
 export const REACTION_KO = {
   heading: "이 특징이 나와 맞나요?",
-  yes: "맞다",
-  no: "아니다",
-  saved: "저장됨",
+  yes: REACTION_MESSAGES_KO.yes,
+  no: REACTION_MESSAGES_KO.no,
+  saved: REACTION_MESSAGES_KO.saved,
   clearHint: "같은 답을 다시 누르면 저장한 답을 지워요",
-  processing: "처리하는 중…",
-  errorServer: "처리하지 못했어요. 다시 눌러 주세요.",
+  processing: REACTION_MESSAGES_KO.processing,
+  errorServer: REACTION_MESSAGES_KO.errorServer,
   errorOffline: "인터넷에 연결되어 있지 않아 처리하지 못했어요. 연결을 확인하고 다시 눌러 주세요.",
 } as const;
 

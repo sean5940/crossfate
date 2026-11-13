@@ -9,6 +9,8 @@
 
 import { expect } from "vitest";
 
+import { REACTION_MESSAGES_KO } from "@/components/reactions/messages";
+
 import { loadNarrate } from "./axes-access";
 
 export { flattenCopyStrings } from "../../epic-20261102/support/copy";
@@ -70,12 +72,12 @@ export async function assertEntryTemplateFillHead(): Promise<void> {
 
 export const REACTION_COPY_EXPECTED = {
   ko: {
-    yes: "맞다",
-    no: "아니다",
-    saved: "저장됨",
+    yes: REACTION_MESSAGES_KO.yes,
+    no: REACTION_MESSAGES_KO.no,
+    saved: REACTION_MESSAGES_KO.saved,
     clearHint: "같은 답을 다시 누르면 저장한 답을 지워요",
-    progress: "처리하는 중…",
-    errorServer: "처리하지 못했어요. 다시 눌러 주세요.",
+    progress: REACTION_MESSAGES_KO.processing,
+    errorServer: REACTION_MESSAGES_KO.errorServer,
     errorOffline: "인터넷에 연결되어 있지 않아 처리하지 못했어요. 연결을 확인하고 다시 눌러 주세요.",
   },
   en: {

@@ -117,8 +117,8 @@ describe("env: 문구 상수 견주기", () => {
 
     expect(same).toEqual([]);
     expect(different).toEqual([
-      'fortuneSummaryTitle: 기대 "올해의 운세" 실제 (없음)',
-      'personalityTitle: 기대 "성격 설명" 실제 "성격"',
+      `fortuneSummaryTitle: 기대 "${LAYOUT_KO.fortuneSummaryTitle}" 실제 (없음)`,
+      `personalityTitle: 기대 "${LAYOUT_KO.personalityTitle}" 실제 "성격"`,
     ]);
   });
 });
