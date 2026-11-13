@@ -1,20 +1,26 @@
 import { describe, expect, it } from "vitest";
 
+import { periodCheckoutMessagesKo, periodDeepMessagesKo } from "@/components/fortune-calendar/messages";
+
 import { ADVICE_BANNED_PHRASES_KO, LOTTO_BANNED_PHRASES_KO, countBannedMatches, lottoCopySurfaces } from "./lotto-copy";
 
-// UXDR-0006 2절 표와 화면 명세 02·01 3절 표에서 옮긴 값이다. 구현 상수를 읽지 않고 따로 적었다.
+// epic-20261104 TASK-4 가 해요체·83건 판으로 바꾼 칸(상품 이름·담긴 것·사지 않은 주 소개·구매 버튼)은 운영 상수에서 가져온다.
+const WEEK_CHECKOUT = periodCheckoutMessagesKo("week-deep", "2026-10-12");
+const WEEK_NOT_BOUGHT = periodDeepMessagesKo("week-deep", "2026-10-12", true).notBought;
+
+// UXDR-0006 2절 표와 화면 명세 02·01 3절 표에서 옮긴 값이다. 구현 상수를 읽지 않고 따로 적었다(위 네 칸은 빼고).
 const EXPECTED_SURFACE_TEXTS = [
   "로또 번호 5게임",
   "재미로 보는 번호예요.",
-  "이번 주 상세",
+  WEEK_CHECKOUT.productName,
   "대상: 이 궁합 · 10월 12일(월)부터 시작하는 주",
   "1,000원 · 한 번만 결제",
-  "상세 풀이, 데이트 코스, 로또 번호 5게임(1부터 45까지의 수 가운데 6개씩 5줄, 재미로 보는 번호)이 담깁니다.",
+  WEEK_CHECKOUT.description,
   "상품 제공 방법",
   "청약철회 안내",
   "결제하기",
-  "이 궁합의 이번 주에 맞춘 상세가 담겨요. 사면 이 궁합 링크로 여는 누구나 볼 수 있어요.",
-  "이번 주 상세 구매하기 · 1,000원",
+  WEEK_NOT_BOUGHT.intro,
+  WEEK_NOT_BOUGHT.buyButton,
 ];
 
 const ALL_BANNED = [...LOTTO_BANNED_PHRASES_KO, ...ADVICE_BANNED_PHRASES_KO];
