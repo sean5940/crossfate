@@ -22,11 +22,15 @@ export interface ReceiptField {
 
 const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
 
-/** 해요체 판 청약철회 문장이다. 새 판 문구가 비어 있는 동안은 빈 문자열이고 어느 화면도 읽지 않는다. */
+/**
+ * 한국어 영수증 청약철회 칸 문장이다. 결제 화면 해요체 판의 청약철회 안내와 같은 글이다.
+ * 영수증은 판 시각으로 고르지 않고 늘 이 문장을 쓴다(ADR-0029 2.6).
+ */
 export const RECEIPT_WITHDRAWAL_KO: string = CHECKOUT_LEGAL_MESSAGES_HAEYO_KO["luck-deep"].withdrawalNotice;
 
-/** 영수증 제공 방법 칸의 새 문장이다. 채우는 일은 이후 task 가 하고 지금은 빈 문자열이다. */
-export const RECEIPT_DELIVERY_METHOD_KO = "";
+/** 한국어 영수증 제공 방법 칸 문장이다. 결제 화면 판 표와 따로 두는 영수증 전용 문장이다. */
+export const RECEIPT_DELIVERY_METHOD_KO =
+  "결제가 확인되면 리포트 화면에 목차와 열어보기 버튼이 보이고, 열어보기를 눌러야 리포트 본문이 열려요. 열어보기를 누르는 때 리포트 제공이 시작돼요.";
 
 /**
  * 계약 내용 줄에 적을 사업자. 영어 화면은 영어 약관과 같은 영문 표기(`BUSINESS_EN`)를 쓰고
@@ -90,8 +94,11 @@ export function receiptFields(
     { key: "amount", value: formatPaidAmount(purchase, purchase.amount, locale) },
     { key: "paidAt", value: paidAt },
     { key: "paymentNo", value: purchase.paymentId },
-    { key: "delivery", value: getOpenStepContractMessages(locale).deliveryMethod },
-    { key: "withdrawal", value: ui.paywall.withdrawalNote },
+    {
+      key: "delivery",
+      value: locale === "ko" ? RECEIPT_DELIVERY_METHOD_KO : getOpenStepContractMessages(locale).deliveryMethod,
+    },
+    { key: "withdrawal", value: locale === "ko" ? RECEIPT_WITHDRAWAL_KO : ui.paywall.withdrawalNote },
     { key: "contact", value: CONTACT_EMAIL },
   ];
 }

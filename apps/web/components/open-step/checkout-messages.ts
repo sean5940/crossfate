@@ -102,7 +102,9 @@ export interface CheckoutFoldMessages {
   refundLink: string;
   /**
    * 참이면 접힘 안 청약철회 안내 칸에 앞 문장만이 아니라 원문 전체를 둔다. 제한 사실 문장은 그래도 접힘 밖에 따로 보인다.
-   * 영어 결제 화면만 켠다. 영어 청약철회 안내 칸은 UX-global-launch-04 원문 그대로여야 한다(TC-global-launch-028).
+   * 영어 결제 화면과 luck-deep·match-deep 한국어 결제 화면(`components/checkout/checkout-page.tsx`)이 켠다.
+   * 영어 청약철회 안내 칸은 UX-global-launch-04 원문 그대로여야 하고(TC-global-launch-028) 한국어 결제 화면은 판 표의
+   * 청약철회 안내 전체를 둔다(TC-epic-20261104-017). 결과·궁합 화면 안 결제 구획과 기간 상품 결제 화면의 한국어 판은 켜지 않는다.
    */
   keepFullWithdrawalNotice?: boolean;
 }

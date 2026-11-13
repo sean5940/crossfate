@@ -1,10 +1,22 @@
 {
   "ko": {
-    "guideCard": { "buttonLabel": "" },
-    "checkout": { "loading": "" }
+    "guideCard": { "buttonLabel": "미리보기 보고 열기" },
+    "checkout": {
+      "loading": "결제 화면을 준비하고 있어요",
+      "previewTitle": "미리보기",
+      "previewDesc": "리포트의 한 부분을 그대로 보여 드려요. 나머지도 같은 구성으로 이어져요.",
+      "foldClose": "접기",
+      "foldDeliveryHeading": "제공 방법"
+    }
   },
   "en": {
-    "guideCard": { "buttonLabel": "" },
-    "checkout": { "loading": "" }
+    "guideCard": { "buttonLabel": "Preview and unlock" },
+    "checkout": {
+      "loading": "Getting your checkout ready",
+      "previewTitle": "Preview",
+      "previewDesc": "A real part of the report shown as it is. The rest follows the same format.",
+      "foldClose": "Hide details before you pay",
+      "foldDeliveryHeading": "How the report is delivered"
+    }
   }
 }
