@@ -35,8 +35,8 @@ export function blockedResponse(): Response {
     `<meta name="viewport" content="width=device-width,initial-scale=1">` +
     `<meta name="robots" content="noindex"><title>${BLOCKED.title}</title>` +
     `<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;` +
-    `background:#0d0f16;color:#e8e6e1;font-family:system-ui,sans-serif;text-align:center}` +
-    `h1{color:#d8b26a;letter-spacing:.35em;font-size:14px}p{margin:.6em 1.5em;font-size:15px}</style>` +
+    `background:#fbf7f2;color:#2e2530;font-family:system-ui,sans-serif;text-align:center}` +
+    `h1{color:#b4475f;letter-spacing:.35em;font-size:14px}p{margin:.6em 1.5em;font-size:15px}</style>` +
     `</head><body><main><h1>${BLOCKED.title}</h1>${lines}</main></body></html>`;
 
   return new Response(html, {

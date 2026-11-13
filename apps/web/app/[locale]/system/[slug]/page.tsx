@@ -133,7 +133,7 @@ export default async function SystemPage({ params }: Params) {
                       <td className="px-3 py-2.5">
                         <span className="flex items-center gap-2">
                           <span
-                            className="h-3 w-3 shrink-0 rounded-full border border-white/15"
+                            className="h-3 w-3 shrink-0 rounded-full border border-[var(--color-line)]"
                             style={{ background: d.colorHex }}
                           />
                           <span className="text-[var(--color-muted)]">

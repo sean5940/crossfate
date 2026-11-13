@@ -191,7 +191,7 @@ export default async function MatchPage({ params, searchParams }: Params) {
 
   const header = (
     <>
-      <p className="font-display text-xs tracking-[0.35em] text-[var(--color-gold)]/70">
+      <p className="font-display text-xs tracking-[0.08em] text-[var(--color-gold)]/70">
         {t.eyebrow}
       </p>
       <h1 className="mt-3 mb-7 font-display text-2xl font-bold">

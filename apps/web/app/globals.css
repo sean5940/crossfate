@@ -1,29 +1,35 @@
 @import "tailwindcss";
 
 /*
- * 운세 서비스의 밤하늘 톤. 어두운 바탕에 금빛 강조를 얹는다.
+ * 밝은 잡지 톤. 따뜻한 아이보리 바탕에 장밋빛 강조, 라일락·살구는 면에만 쓴다.
+ * 토큰 이름(ink·gold)은 옛 밤하늘 판에서 왔다. 화면 300여 곳이 이름으로 쓰므로
+ * 이름은 두고 뜻만 옮겼다: ink = 바탕, gold = 주 강조색, gold-soft = 진한 강조 글자.
+ * 대비 값은 DESIGN.md 「색」 표가 기준이다.
  * 갈림(split)은 붉은 계열, 합의(consensus)는 푸른 계열로 구분한다.
  */
 @theme {
-  --color-ink: #0d0f16;
-  --color-ink-soft: #151824;
-  --color-card: #1a1e2c;
-  --color-line: #2a3042;
-  --color-gold: #d8b26a;
-  --color-gold-soft: #f0dcb0;
-  --color-text: #e8e6e1;
-  --color-muted: #8d93a5;
+  --color-ink: #fbf7f2;
+  --color-ink-soft: #f5eee8;
+  --color-card: #ffffff;
+  --color-line: #ece2da;
+  --color-border: #958690;
+  --color-gold: #b4475f;
+  --color-gold-soft: #8f3550;
+  --color-text: #2e2530;
+  --color-muted: #6e6169;
+  --color-lilac: #ebe4f7;
+  --color-peach: #fce6dc;
 
-  --color-split: #e0736c;
-  --color-consensus: #6aa9d8;
-  --color-majority: #c9a227;
+  --color-split: #c0453b;
+  --color-consensus: #366aa8;
+  --color-majority: #8a6208;
 
-  --font-display: "Gowun Batang", ui-serif, Georgia, serif;
+  --font-display: "Gowun Dodum", ui-sans-serif, system-ui, sans-serif;
   --font-body: "Noto Sans KR", ui-sans-serif, system-ui, sans-serif;
 }
 
 html {
-  color-scheme: dark;
+  color-scheme: light;
   scroll-padding-bottom: var(--consent-banner-h, 0px);
 }
 
@@ -41,7 +47,8 @@ html {
 
 body {
   background:
-    radial-gradient(ellipse 80% 50% at 50% -10%, #1e2436 0%, transparent 60%),
+    radial-gradient(ellipse 70% 40% at 15% -5%, var(--color-peach) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 95% 0%, var(--color-lilac) 0%, transparent 55%),
     var(--color-ink);
   color: var(--color-text);
   font-family: var(--font-body);

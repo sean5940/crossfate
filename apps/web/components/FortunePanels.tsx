@@ -29,7 +29,7 @@ export function ProfileHero({
   return (
     <section className="overflow-hidden rounded-3xl border border-[var(--color-line)] bg-gradient-to-b from-[var(--color-card)] to-[var(--color-ink-soft)]">
       <div className="p-7">
-        <p className="font-display text-[11px] tracking-[0.35em] text-[var(--color-gold)]/70">
+        <p className="font-display text-[11px] tracking-[0.08em] text-[var(--color-gold)]/70">
           {t.heroEyebrow}
         </p>
 
@@ -240,7 +240,7 @@ export function LuckyPanel({ lucky, t }: { lucky: LuckyItems; t: T }) {
           <p className="text-[11px] text-[var(--color-muted)]">{t.luckyColor}</p>
           <div className="mt-2 flex items-center gap-2.5">
             <span
-              className="h-6 w-6 shrink-0 rounded-full border border-white/15"
+              className="h-6 w-6 shrink-0 rounded-full border border-[var(--color-line)]"
               style={{ background: lucky.colorHex }}
             />
             <span className="font-display text-[18px] font-bold">

@@ -31,7 +31,7 @@ const SHARED = {
   card: "rounded-2xl border border-[var(--color-line)] bg-[var(--color-card)]",
   cardAccent: "rounded-2xl border border-[var(--color-gold)]/25 bg-[var(--color-gold)]/8",
   buttonPrimary: "h-14 items-center justify-center rounded-full bg-[var(--color-gold)]",
-  field: "h-12 w-full rounded-xl border border-[var(--color-line)] bg-[var(--color-ink-soft)]",
+  field: "h-12 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-card)]",
   choice: "border-[var(--color-gold)] bg-[var(--color-gold)]/12 text-[var(--color-gold)]",
 };
 

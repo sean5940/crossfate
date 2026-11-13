@@ -36,7 +36,7 @@ export default async function BirthPage({ params, searchParams }: PageProps) {
 
   return (
     <main className="mx-auto w-full max-w-md px-6 pt-14 sm:max-w-xl sm:px-8 sm:pt-20">
-      <p className="font-display text-xs tracking-[0.35em] text-[var(--color-gold)]/70">
+      <p className="font-display text-xs tracking-[0.08em] text-[var(--color-gold)]/70">
         STEP 1
       </p>
       <h1 className="mt-3 font-display text-3xl font-bold">{t.title}</h1>
