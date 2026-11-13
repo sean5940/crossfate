@@ -60,7 +60,21 @@ vi.mock("@/server/purchases/purchase-store", async (o) => ({ ...(await o<object>
 vi.mock("@/node_modules/next/headers.js", async () => (await import("@/test-support/epic-20261104/fixtures")).fixtureHeadersModule);
 vi.mock("@/node_modules/next/navigation.js", async (o) => ({ ...(await o<object>()), ...(await import("../open-to-unlock/support/page-env")).navigationHooks }));
 vi.mock("@/node_modules/next/cache.js", async () => (await import("../open-to-unlock/support/page-env")).nextCacheModule);
+// 「ko + 꺼진 나라」 판은 페이지가 읽는 판매 문맥을 접속 나라로 갈라야 선다. `isPaidSaleOpen` 만 끄면 한국어 화면은 그대로 국내 판매다.
+// 그래서 이 파일만 접속 나라 모듈을 대체해 문맥을 끼운다. 끼우지 않으면 원래 판정으로 간다.
+const saleOverride = vi.hoisted(() => ({ ctx: null as import("@/server/global-launch/sale-offer").SaleContext | null }));
+vi.mock("@/server/global-launch/access-country-source", async (o) => {
+  const original = await o<typeof import("@/server/global-launch/access-country-source")>();
+  return {
+    ...original,
+    getSaleContext: async (locale: AppLocale) => saleOverride.ctx ?? original.getSaleContext(locale),
+    getAccessCountry: async () => (saleOverride.ctx === null ? original.getAccessCountry() : saleOverride.ctx.country),
+  };
+});
 vi.setConfig({ testTimeout: 60_000 });
+
+/** 판매 스위치는 켰고 접속 나라가 EU(독일)인 한국어 문맥이다. 판매 판정이 판매 불가(EU·영국)를 낸다. */
+const FOREIGN_COUNTRY = "DE";
 
 type Screen = "result" | "match";
 
@@ -79,6 +93,7 @@ beforeEach(async () => {
 
 afterEach(() => {
   for (const doc of opened.splice(0)) doc.close();
+  saleOverride.ctx = null;
   resetEpicContext();
 });
 
@@ -255,6 +270,12 @@ describe("판매가 꺼진 판과 잠긴 궁합 화면", () => {
         const what = `판매가 꺼진 ${kind} ${screen}`;
         const locale = useSalesOff(kind);
         await assertSalesOffHead(kind);
+        saleOverride.ctx = null;
+        if (kind === "ko-foreign") {
+          const { resolveSaleOffer, saleContextFor } = await import("@/server/global-launch/sale-offer");
+          saleOverride.ctx = saleContextFor({ country: FOREIGN_COUNTRY, locale: "ko", salesOpen: true, overseasSales: true });
+          expect(resolveSaleOffer(saleOverride.ctx, PRODUCT_OF[screen]).kind, `${what} 판매 판정이 판매 불가여야 한다`).toBe("unavailable");
+        }
         const document = await renderScreen(what, screen, locale, ids);
 
         expect(checkoutLinks(document).length, `${what} 의 /checkout 링크 수`).toBe(0);

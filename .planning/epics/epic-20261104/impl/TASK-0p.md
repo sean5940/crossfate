@@ -177,6 +177,23 @@ V4. `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base origin/epic/epic-2026
 
 V5. `git diff --name-only origin/epic/epic-20261104...HEAD`(batch 5~6 커밋 `e1ed254e` 시점): `.planning/epics/epic-20261104/impl/TASK-0p.md` · `integration_test/acceptance/epic-20261104/task5-entry.test.ts` · `integration_test/acceptance/epic-20261104/task5-result.test.ts` · `test/acceptance/epic-20261104/task5-result-widget.test.tsx`. 이 커밋 뒤에 더하는 것은 `test/acceptance/epic-20261104/task5-match-share.test.tsx` 와 이 문서뿐이다. 두 acceptance 폴더와 구현 문서 밖의 경로는 0개다.
 
+### 리뷰 반영 (2026-11-13)
+
+`/review --base origin/epic/epic-20261104` 에서 차단 둘·확인필요 다섯·제안 둘이 나왔다. 차단 둘은 고쳤고 나머지는 아래처럼 남긴다.
+
+| 지적 | 처리 | 근거 |
+|---|---|---|
+| (차단) TC-001 이 다른 브라우저에도 「이 결과 지우기」 1개를 요구한다 | 고침. 여덟 요소 1개씩은 만든 브라우저에만 요구하고 다른 브라우저는 지우기 요소가 있을 때만 순서에 넣는다 | 원문 「만든 브라우저에서 여덟 요소가 모두 1개씩」·「다른 브라우저 렌더에서 보이는 요소끼리의 순서」 |
+| (차단) TC-014 의 `ko-foreign` 판이 `isPaidSaleOpen` 만 꺼서 한국어 결과·궁합 화면의 판매 문맥이 바뀌지 않는다 | 고침. 이 파일 머리에서 `@/server/global-launch/access-country-source` 를 대체해 `ko-foreign` 렌더에만 `saleContextFor({ country: 'DE', locale: 'ko', salesOpen: true, overseasSales: true })` 를 끼우고 `resolveSaleOffer` 가 `unavailable` 인지 먼저 단언한다. `afterEach` 에서 되돌린다 | 판매 판정은 접속 나라로 갈리고 한국어 화면은 판매 스위치가 꺼져도 국내 판매다(`sale-offer.ts` `resolveSaleOffer`). 지원 모듈 `useSalesOff('ko-foreign')` 는 그대로 부른다 |
+| (확인필요) TC-002 가 레이아웃 머리·바닥의 `h1` 을 세지 않는다 | 남김. A5 대로 `resultPageElement` 출력에서 센다 | 루트 레이아웃은 진입점 밖이다. TASK-5 리뷰에서 레이아웃에 `h1` 이 없는지 본다 |
+| (확인필요) TC-014 `en` 판매 안내 문장을 그 커밋 글자와 견주지 않는다 | 남김 | 골든 `sales-off.json` 의 칸 모양이 정해지면(TASK-0q) 글자 칸을 함께 견준다 |
+| (확인필요) 카카오 단언이 `Share.sendDefault`·`sendScrap` 에만 걸린다 | 남김 | 카카오 대역은 TASK-0d 지원 모듈(`support/share.ts`)의 가정이다. TASK-5 가 다른 메서드를 쓰면 qa 후속으로 대역을 넓힌다 |
+| (확인필요) TC-028 의 손님 소유 문맥이 실제 궁합 손님 결과가 아니다 | 남김 | `createLockedMatch()` 가 손님 결과 아이디를 내지 않는다. 지원 모듈 후속으로 `guestResultId` 를 받으면 바꾼다 |
+| (확인필요) TC-005·040 의 구획과 키 대응이 묶음 단위다 | 남김 | 구획 DOM 에 키 속성이 없다(판정 요약 4번) |
+| (제안) TC-029 주소를 `matchShareUrl` 로만 기대값을 만든다, 머리 단언이 쓰지 않는 TC 에도 걸린다 | 남김 | 머리 단언 배치는 파일 배치 표대로다 |
+
+리뷰 반영 뒤 `corepack pnpm test integration_test/acceptance/epic-20261104/task5- --reporter=json --outputFile=/tmp/task0p-main-fix.json`: 열한 TC 모두 failed·`AssertionError`, 통과 0, 보류·todo 0. 네 파일을 함께 돌린 직전 실행(`/tmp/task0p-main-v1.json`)은 열여섯 모두 failed·`AssertionError` 다.
+
 ## N. Notes
 
 - `tasks/INDEX.md` 는 SKILL 컨텍스트 규칙상 읽지 않았다. 파일·TC 배치는 `context/TASK-0p.md` 2절이 같은 표를 싣는다.

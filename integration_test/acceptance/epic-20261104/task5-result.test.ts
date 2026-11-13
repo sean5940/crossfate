@@ -143,7 +143,7 @@ describe("결과 화면 덩어리 순서와 머리", () => {
         expect(body.contains(nextActions), `${what} next_actions 가 result_body 밖에 있다`).toBe(false);
 
         const afterKey = browser === "creator" ? REACTION_LIST_KEY : TIMING_BLOCK_KEY;
-        const slots: readonly (readonly [string, string])[] = [
+        const creatorSlots: readonly (readonly [string, string])[] = [
           ["result_title", epicKey("03.result_title")],
           ["type_block", TYPE_BLOCK_KEY],
           ["fortune_summary", FORTUNE_SUMMARY_KEY],
@@ -153,6 +153,12 @@ describe("결과 화면 덩어리 순서와 머리", () => {
           ["next_actions", epicKey("03.next_actions")],
           ["delete", deleteKey],
         ];
+        // 원문은 여덟 요소가 1개씩인 것을 만든 브라우저에만 요구한다. 다른 브라우저는 보이는 요소끼리 같은 순서면 된다.
+        // 「이 결과 지우기」 는 만든 사람에게만 보이므로 다른 브라우저에서는 있을 때만 순서에 넣는다.
+        const slots =
+          browser === "creator"
+            ? creatorSlots
+            : creatorSlots.filter(([name, key]) => name !== "delete" || allByKey(document, key).length > 0);
         const present: [string, Element][] = [];
         for (const [name, key] of slots) {
           const all = allByKey(document, key);
