@@ -156,6 +156,15 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 - 탐침: `corepack pnpm test test/acceptance/seo-geo-aeo/golden-private -u` 로 그 골든만 다시 쓰면 다음 실행이 1건 green 이었다. 다시 쓴 HTML 에서 숨은 칸 `locale`·`inviterId` 가 하나씩인 것도 봤다. 탐침 변경은 `git show HEAD:` 판으로 되돌려 작업트리가 깨끗하다(커밋하지 않음).
 - 요청: QA 시험 수정 task 가 이 PR 가지 위에서 골든을 `-u` 로 다시 뽑는다.
 
+### 에픽 가지 합치기와 재대조 (2026-11-13, 재개 워커)
+
+- 하네스가 이 PR 가지(f5ffca63)에 `origin/epic/epic-20261104`(5cde7402, 파스텔 토큰 PR #482 포함)를 합치다 충돌 셋이 났다. 병합 커밋 5418da86 으로 풀었다.
+- 생년월일·초대 화면: 에픽 쪽 변경은 위 라벨(`STEP 1`·`eyebrow`)의 글자 간격뿐이었다. 이 task 는 그 라벨을 지웠으므로 이 가지 판을 남겼다.
+- 초대 골든(TC-seo-geo-aeo-010): 이 가지는 시험 수정 커밋 b9fe5019 로 새 배치를, 에픽은 12ee96a8 로 파스텔 입력 칸 클래스를 각각 다시 뽑았다. 이 가지 판만 남기면 입력 칸 클래스(`border-[var(--color-border)] bg-[var(--color-card)]`, 초점·오류 테두리 `/60` 제거)에서 어긋났다. 둘을 합친 지금 렌더로 그 시험만 `-u` 로 다시 뽑아 병합 커밋에 넣었다. 이 가지 판과의 차이는 그 클래스뿐이다(word-diff 로 확인).
+- 게이트: `GATE_VERIFY_RESULT=green checks=5 sha=3440b281 tree=048c8dafffa94cea638be7e3c96225f65fea0ea7 tests=unset`(골든을 덧붙이기 전 병합 커밋. 덧붙인 것은 게이트가 돌리지 않는 인수 시험 골든 한 파일이다).
+- V2~V4: `task2-forms` 14건 · `task2-forms-golden` 17건 · `task2-invite-events` 2건, 합 33건 모두 green(`--no-file-parallelism`). 세 파일을 병렬로 돌린 한 회차에서는 각 파일 첫 시험의 `beforeEach`(`resetFixtureWorld`) 가 10초 hook 시간 한도를 넘겨 3건이 red 였고 순차 재실행에서 모두 green 이었다.
+- 인수 전체 대조: head 1143건 중 red 77건, cut base(5cde7402, 따로 받은 detach worktree) 1143건 중 red 92건. head red 가운데 76건은 이름이 base 에도 red 로 있다(이 에픽의 다른 task 몫). 남은 1건 `TC-epic-20261104-027 받은 사람 초대 폼에 잘못된 날짜를 브라우저에서 제출하면…` 은 전체 실행 한 회차에서만 red 였고 단독·순차 실행 세 번 모두 green 이었다(부하 간헐 실패로 판단). TC-seo-geo-aeo-010 은 골든을 다시 뽑은 뒤 green 이다.
+
 ## N. Notes
 
 - stack_references: `~/.ai-config/stacks/nextjs/ui-guidelines.md`(폼·포커스·탭 영역) · `~/.ai-config/references/ui-quality.md`(5절 출시 전 확인). Next 16 코드는 `apps/web/node_modules/next/dist/docs/` 의 서버 액션과 `next/link` 안내를 먼저 본다.
