@@ -38,7 +38,7 @@ export function GenderPick({ readingId, product, t }: Props) {
     <>
       <section ref={sectionRef} id={GENDER_PICK_ANCHOR} tabIndex={-1} data-gender-pick className={PRODUCT_SECTION_CLASS}>
         <div className="p-6">
-          <p className="font-display text-xs font-bold tracking-[0.3em] text-[var(--color-gold)]">
+          <p className="font-display text-xs font-bold tracking-[0.08em] text-[var(--color-gold)]">
             {product.eyebrow}
           </p>
           <h2 className="mt-2 font-display text-3xl font-bold leading-snug break-keep text-[var(--color-gold-soft)]">

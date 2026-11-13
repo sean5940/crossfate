@@ -59,7 +59,7 @@ export default async function SystemPage({ params }: Params) {
       {ld && <JsonLdScript json={ld} />}
       <Link
         href={localePath(locale, "/")}
-        className="font-display text-xs tracking-[0.35em] text-[var(--color-gold)]/70"
+        className="font-display text-xs tracking-[0.08em] text-[var(--color-gold)]/70"
       >
         CROSSFATE
       </Link>
@@ -133,7 +133,7 @@ export default async function SystemPage({ params }: Params) {
                       <td className="px-3 py-2.5">
                         <span className="flex items-center gap-2">
                           <span
-                            className="h-3 w-3 shrink-0 rounded-full border border-white/15"
+                            className="h-3 w-3 shrink-0 rounded-full border border-[var(--color-line)]"
                             style={{ background: d.colorHex }}
                           />
                           <span className="text-[var(--color-muted)]">
