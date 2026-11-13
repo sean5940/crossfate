@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-13
 last-reviewed: 2026-11-13
-status: todo
+status: dropped
 epic-key: result-expectation-gap
 task-id: TASK-20
 deps: [TASK-0m, TASK-19]
@@ -61,3 +61,8 @@ superseded-by: null
 - TASK-5·18 은 done 이라 다시 열지 않는다. TASK-5 의 `tested-by` 에 있는 TC-001·003 은 상류 답 전까지 red 다. 답이 (b)(이 에픽 모양을 지킴)면 순서·처음 펼침을 되돌리는 엔지니어 task 를, (a)·(c) 면 AC CR 과 TC 다시 쓰기 task 를 재계획에서 둔다.
 - 결과 화면 쪽 고칠 것이 없고 도우미만 바뀌면 그대로 끝낸다. 고친 파일과 까닭을 PR 본문에 TC 별로 적는다.
 - stack_references: ~/.ai-config/stacks/nextjs/ui-guidelines.md, ~/.ai-config/references/ui-quality.md
+
+### 재계획 (2026-11-13, 걷음)
+
+- 이 task 를 `dropped` 로 둔다. 일 전체가 ADR-0029 코드(안내 카드 링크 `guide_button`, `RESULT_BODY_CHILD_ORDER`, `initiallyOpenSectionKeys`)가 main 을 거쳐 epic root 에 들었다는 전제 위에 있었고 그 전제가 틀렸다(ADR-0016 N절 2026-11-13 S4b 수리 정정). 새 판 ADR-0016 2절 「ADR-0029 와의 관계」 는 이 에픽이 ADR-0029 의 것을 짓지 않고, 도우미 `submitPaidCheckoutEntryForTest` 의 진입 길을 안내 카드로 옮기는 일은 ADR-0029 코드가 들 때 epic-20261104 몫이라고 정했다. 도우미는 TASK-18 판(결과 화면 안 `Paywall` 폼) 그대로다.
+- 새 판 TC 를 epic root 코드에서 맞추는 일은 TASK-22(QA)가 맡는다. 그 TC 가 코드 때문에 red 로 드러나면 재계획이 엔지니어 task 를 새로 둔다.

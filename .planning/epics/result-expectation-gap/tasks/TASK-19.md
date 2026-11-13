@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-13
 last-reviewed: 2026-11-13
-status: todo
+status: dropped
 epic-key: result-expectation-gap
 task-id: TASK-19
 deps: [TASK-0m]
@@ -69,3 +69,20 @@ superseded-by: null
 - 골든 기준 커밋: ADR-0016 2절 「기존 인수 시험 맞추기」 는 「epic root 가 갈라진 main 커밋」, 테스트 계획 TC-008 은 「epic root 가 마지막으로 받아들인 main 커밋」 이라 적었다(테스트 계획 N절 17 의 엔지니어 확인 요청). main 을 들인 직후에는 두 표현이 `git merge-base` 하나로 같은 커밋이다. 판정은 TC 글(테스트 계획)을 따른다.
 - 시험 도우미 `submitPaidCheckoutEntryForTest` 가 아직 옛 길(결과 화면의 결제 진입 폼)을 찾으면 TC-006 「진입을 누른 결과」 는 throw 나 `checkoutOpened` false 로 실패한다. 진입 길을 안내 카드 링크 → 결제 화면으로 바꾸는 것은 TASK-20 몫이다. 이 task 는 도우미를 고치지 않는다(`apps/web/test-support/**` 는 엔지니어 소유).
 - stack_references: ~/.ai-config/references/test-conventions.md
+
+### blocked 사유 (2026-11-13)
+
+멈춘 이유: 워커가 사람 판단이 필요하다고 멈췄다 (`needs_human`)
+재개 조건: 워커 로그·PR 본문에 남긴 질문의 답을 정한 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=needs_human · 워커가 적은 이유: epic root(74601bbe)에 ADR-0026·0027·0029 판 main 이 아직 합쳐지지 않아 착수 조건 검색이 0줄이다(origin/main 7eb59099 에는 있음). main 을 epic root 에 들이는 머지가 필요하다 · 세션 ef9b3bf5-910c-498f-82ca-dc1ca08324aa · 기록: ultra_run_one (2026-11-13)
+
+### blocked 사유 (2026-11-13)
+
+멈춘 이유: 워커가 사람 판단이 필요하다고 멈췄다 (`needs_human`)
+재개 조건: 워커 로그·PR 본문에 남긴 질문의 답을 정한 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=needs_human · 워커가 적은 이유: 멈춘 이유: 하네스 결정은 epic root 에 `guide_button` 이 잡힌다고 했지만 실제로 잡힌 것은 `timing_block` 뿐이고, ADR-0029(안내 카드·묶음 접힘) 코드는 main 7eb59099 에도 epic-20261104 브랜치에도 없어 TC-008 골든(V4)과 TC-004·005 의 `groups` prop 시험을 승인된 계 · 세션 40426d0b-972f-4aec-b2a0-37d6c46e287d · 기록: ultra_run_one (2026-11-13)
+
+### 재계획 (2026-11-13, 걷음)
+
+- 이 task 를 `dropped` 로 둔다. 전제(ADR-0026·0027·0029 판 main 이 epic root 에 듦)가 틀렸다. ADR-0016 N절 2026-11-13 S4b 수리 정정과 그 뒤 S3 재진입 판이 ADR-0029 코드가 `origin/main` 7eb59099 에도 epic root 에도 없고 `origin/epic/epic-20261104` 스텁에만 있다고 적고, 이 에픽 기준을 epic root 의 지금 코드(main 과 ADR-0026·0027)로 정했다. 테스트 계획도 같은 판으로 ADR-0029 몫 단언을 되돌렸다(원문 N절 19).
+- 남은 일(TC-001·003·004·005·006·007·008·009·035 를 새 판 글로 맞추기)은 TASK-22 가 맡는다. 착수 조건 머지를 기다리지 않는다.

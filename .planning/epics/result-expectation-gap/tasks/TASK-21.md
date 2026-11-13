@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-13
 last-reviewed: 2026-11-13
-status: todo
+status: done
 epic-key: result-expectation-gap
 task-id: TASK-21
 deps: [TASK-0m]
@@ -21,6 +21,7 @@ related:
   - .planning/epics/result-expectation-gap/tasks/TASK-13.md
 supersedes: null
 superseded-by: null
+evidence: verify-result-expectation-gap-TASK-21-6c7db54c8a31
 ---
 
 # TASK-21: 배포 체크리스트 「배포 빌드 확인」 이 골든을 다시 뽑은 뒤 에픽의 커밋도 `baseCommit` 출처로 받게 고친다

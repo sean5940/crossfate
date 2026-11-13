@@ -58,9 +58,10 @@ python3 ~/.ai-config/scripts/task_index_sync.py verify result-expectation-gap   
 | [TASK-16](./TASK-16.md) | 결과 페이지 새 배치로 깨진 다른 에픽 인수 시험의 위치·접힘 밖 노출 단언만 새 배치에 맞추고 고친 단언 목록을 남긴다 | done | TASK-5 | 4 |
 | [TASK-17](./TASK-17.md) | 결과 페이지 인수 시험을 Q-34·35 뒤 판 글로 다시 쓴다 — 판매가 닫힌 `en` 은 사지 않은 결과만 유료 안내 자리를 빼고 산 결과는 자리를 두며, 구획 기대 목록을 읽기에서 만들고, 사지 않음 골든을 결과 아이디가 든 렌더로 다시 뽑는다 | done | TASK-0m, TASK-15, TASK-18 | 4 |
 | [TASK-18](./TASK-18.md) | 결제 진입 제출 관측 도우미 `submitPaidCheckoutEntryForTest` 를 지어 결과 페이지가 넘기는 값으로 운영 `unlockReport` 를 한 번 부르고 결제창 요청 값의 상품 id·대상 id 를 돌려준다 | done | TASK-0m | 4 |
-| [TASK-19](./TASK-19.md) | 결과 페이지 인수 시험을 2026-11-13 판 글로 다시 쓴다 — ADR-0027·0029 가 더한 시기 특징 덩어리·묶음 접힘·안내 카드를 받아들이고, AC 가 정하지 않은 상대 순서 단언을 걷으며, 유료 안내 자리 골든과 결제 화면 진입 골든을 epic root 가 마지막으로 받아들인 main 커밋에서 다시 뽑는다 | todo | TASK-0m | 5 |
-| [TASK-20](./TASK-20.md) | main(ADR-0027·0029)을 들인 epic root 에서 결제 진입 관측 도우미를 안내 카드 링크 → 결제 화면 길로 옮기고, 결과 페이지가 2026-11-13 판 TC 를 지키게 맞추되 결과 본문 순서와 처음 펼침은 바꾸지 않는다 | todo | TASK-0m, TASK-19 | 4 |
-| [TASK-21](./TASK-21.md) | 배포 체크리스트 「배포 빌드 확인」 이 골든을 다시 뽑은 뒤 에픽의 커밋도 `baseCommit` 출처로 받게 고친다 | todo | TASK-0m | 4 |
+| [TASK-19](./TASK-19.md) | 결과 페이지 인수 시험을 2026-11-13 판 글로 다시 쓴다 — ADR-0027·0029 가 더한 시기 특징 덩어리·묶음 접힘·안내 카드를 받아들이고, AC 가 정하지 않은 상대 순서 단언을 걷으며, 유료 안내 자리 골든과 결제 화면 진입 골든을 epic root 가 마지막으로 받아들인 main 커밋에서 다시 뽑는다 | dropped | TASK-0m | 5 |
+| [TASK-20](./TASK-20.md) | main(ADR-0027·0029)을 들인 epic root 에서 결제 진입 관측 도우미를 안내 카드 링크 → 결제 화면 길로 옮기고, 결과 페이지가 2026-11-13 판 TC 를 지키게 맞추되 결과 본문 순서와 처음 펼침은 바꾸지 않는다 | dropped | TASK-0m, TASK-19 | 4 |
+| [TASK-21](./TASK-21.md) | 배포 체크리스트 「배포 빌드 확인」 이 골든을 다시 뽑은 뒤 에픽의 커밋도 `baseCommit` 출처로 받게 고친다 | done | TASK-0m | 4 |
+| [TASK-22](./TASK-22.md) | 결과 페이지 인수 시험을 epic root 기준 2026-11-13 판 글로 맞춘다 — ADR-0027 의 시기 특징 덩어리를 받아들이고 AC 가 정하지 않은 상대 순서 단언을 걷으며 유료 안내 자리 골든을 지금 merge-base 에서 다시 뽑는다 | todo | TASK-0m | 5 |
 
 ## 3. 실행 순서
 
@@ -89,11 +90,8 @@ TASK-5 (결과 페이지 조립, TASK-1·2·3·4·14·15·17 뒤)
   ↓
 TASK-16 (다른 에픽 인수 시험의 위치·접힘 단언 맞추기, QA, TASK-5 뒤)
   ↓
-[ADR-0026·0027·0029 판 main 을 epic root 에 들이는 머지: 사람 대기] → TASK-19 (2026-11-13 판 결과 페이지 인수 TC·골든 다시 뽑기, QA)  ‖  TASK-21 (체크리스트 배포 빌드 확인 갈래, 머지와 무관)
-  ↓
-TASK-20 (결제 진입 도우미를 안내 카드 길로·병합된 결과 페이지 맞추기, 순서·처음 펼침은 그대로, TASK-19 뒤)
-  ↓
-[상류 확인 요청 「결과 본문 순서와 처음 펼침」 답 → 재계획: TC-001·003 과 순서·처음 펼침 task]
+TASK-22 (epic root 기준 2026-11-13 판 결과 페이지 인수 TC·골든 맞추기, QA, green 으로 끝남)  ‖  TASK-21 (체크리스트 배포 빌드 확인 갈래, done)
+  [TASK-19·20 은 ADR-0029 코드가 main 에 들었다는 틀린 전제라 dropped]
   ↓
 [S5 뒤 epic root 의 main 머지와 운영 배포 D: 체크리스트 「영어 개인정보처리방침 열림」 확인됨 뒤, 사람]
 ```
@@ -139,7 +137,7 @@ TASK-20 (결제 진입 도우미를 안내 카드 길로·병합된 결과 페�
 | AC-result-expectation-gap-025 | TASK-7(TC-029, 작성은 TASK-10) |
 | AC-result-expectation-gap-027·028·029 | TASK-9(TC-030·031·032), TASK-11(TC-032), TASK-13(TC-032) |
 | AC-result-expectation-gap-031 | TASK-5(TC-034) |
-| 2026-11-13 판 AC-result-expectation-gap-001·003·004·005·006·007·008·023·026, NFR-result-expectation-gap-04 | TASK-19(TC-001·003·004·005·006·007·008·009·035 다시 쓰기), TASK-20(TC-004·005·006·007·008·009·035 green). TC-001·003 은 TASK-5 V 에 남고 상류 답 전까지 red |
+| 2026-11-13 판(S4b 수리 정정 뒤) AC-result-expectation-gap-001·003·004·005·006·007·008·023·026, NFR-result-expectation-gap-04 | TASK-22(TC-001·003·004·005·006·007·008·009·035 를 새 판 글로 맞추고 epic root 코드에서 green, `tested-by`). TASK-19·20 은 dropped |
 | 2026-11-13 판 NFR-result-expectation-gap-03(배포 빌드 확인) | TASK-21(TC-032) |
 
 테스트 계획의 TC 35개(001~035)는 모두 어느 task 의 V 에 있다. 자동 TC 32개는 TASK-0b 가 쓰고(`authors`, TC-029 는 재진입 판 글로 TASK-10 이, TC-020·022 는 Q-29 뒤 판 글로 TASK-12 가, TC-001·002·003·006·007·008·009·028·035 는 Q-30~33 뒤 판 글로 TASK-15 가, 그 가운데 001·003·006·007·008·035 는 Q-34·35 뒤 판 글로 TASK-17 이 다시 쓴다), device_manual TC 셋(030·031·032)은 TASK-9 의 V 가 서명 근거 자리를 맡는다. `baseline: green` 을 단 TC 는 없다. PRD 의 must AC 는 모두 위 표의 task V 에 있다. 범위 밖(PRD 5절) 항목을 구현하는 task 는 없다.
@@ -220,4 +218,13 @@ TASK-20 (결제 진입 도우미를 안내 카드 길로·병합된 결과 페�
     2. (QA·사람, red-first) main 머지 뒤 코드가 ADR-0029 판이라 TASK-19 가 다시 쓰는 TC 가운데 TC-004·005·007·008·009 는 작성 직후 green 일 가능성이 높다(prop 꼴·안내 카드·골든 기준 커밋이 머지된 코드와 같다). 승인된 테스트 계획에 `baseline: green` 이 없어 TASK-19 는 그때 멈춘다(`plan-qa-04`). QA 가 S3 테스트 계획에서 해당 TC 에 `baseline: green` 을 달지 정하고 사람이 다시 승인하면 TASK-19 가 그대로 이어진다. 그러면 TASK-20 의 `tested-by` 가운데 그 TC 는 처음부터 green 이다.
     3. (엔지니어 → QA, 골든 기준 커밋, `[S3]`) 테스트 계획 N절 17 의 확인 요청이다. main 을 들인 직후에는 「갈라진 main 커밋」(ADR-0016)과 「마지막으로 받아들인 main 커밋」(TC-008)이 `git merge-base` 하나로 같아 계획은 TC 글을 따른다(TASK-19 N절).
 - 2026-11-13 S4a 새 단계 루프 실행 반복 1(입력 매니페스트 created 2026-11-13T11:20:11+0900). 입력 사본에 `findings/` 가 없어 고칠 지문이 없었다. 입력 사본의 ADR-0016~0020·PRD·테스트 계획·UXDR-0020 blob 과 sha256 이 `context/TASK-0a.md` 1절 표와 `context/TASK-19.md`·`TASK-20.md`·`TASK-21.md` 1절 값과 모두 같아 앞 실행(11:09:44) 뒤 상류가 바뀌지 않았다. questions.md 에 새 답이 없다(「결과 본문 순서와 처음 펼침」 질문도 아직 없다). 앞 실행이 둔 TASK-19·20·21 과 세 context 를 체크리스트 plan-qa·plan-infra·plan-po 로 다시 대조했고 고칠 곳이 없어 task·context 는 바꾸지 않았다. 작업 디렉토리 루트 `ultra.config.json` 은 Source 루트 정본으로 이어진 심볼릭 링크라 읽지도 고치지도 않았다.
+- 2026-11-13 S4a 재진입(S4b 수리 정정 뒤) 반복 1(입력 매니페스트 created 2026-11-13T12:45:00+0900). 입력 사본에 `findings/` 가 없어 고칠 지문이 없었다. questions.md 에 새 질문·답이 없다. 상류가 S3 재진입으로 바뀌었다: ADR-0016(blob `a619424…`, N절 S4b 수리 정정 — ADR-0029 코드는 `origin/main` 7eb59099 에도 epic root 4feec4e1 에도 없고 `origin/epic/epic-20261104` 스텁에만 있다. 이 에픽 기준은 epic root 의 지금 코드(main 과 ADR-0026·0027)이고 ADR-0029 의 것을 짓지 않으며, 순서·처음 모두 접힘은 다시 구현 지시, 결제 진입은 결과 화면 안 `Paywall` 폼, 상류 확인 요청 「결과 본문 순서와 처음 펼침」 은 거둠, N절 끝 「TASK-19 처럼 ADR-0029 심볼을 찾거나 만드는 task 를 걷고 다시 짠다」), ADR-0020(blob `03f69fa…`, 7절 「다른 에픽 인수 시험」·전제 줄에 같은 사실, job 정의·배포 순서 그대로), 테스트 계획(blob `5b7610c…`, N절 18·19 — ADR-0029 몫 단언을 epic root 기준으로 되돌림). 바꾼 것:
+  - TASK-19(blocked, `needs_human` 두 번)와 TASK-20(todo, TASK-19 뒤)을 `dropped` 로 두고 N절에 재계획 소절을 덧붙였다. 둘 다 ADR-0029 코드가 main 을 거쳐 epic root 에 든다는 틀린 전제에 섰다.
+  - TASK-22(QA, `tested-by` TC-001·003·004·005·006·007·008·009·035)를 더했다. 테스트 계획 새 판 글로 시험을 맞추고 epic root 코드에서 green 으로 끝낸다. 구현(TASK-5·14·18)은 done 이고 작성 task 는 TASK-0b·15·17 이라 `authors` 로 두지 않았다(TASK-16 과 같은 꼴). 착수 조건 머지를 기다리지 않는다. 고친 TC 가 코드 때문에 red 면 코드를 고치지 않고 멈추고 재계획이 엔지니어 task 를 둔다.
+  - `context/TASK-22.md`(테스트 계획 새 판의 바뀐 TC 원문, 1절 바뀐 줄, 5절 두 줄, N절 19 요지, ADR-0016·0020 바뀐 줄)를 새로 두고 `context/TASK-0a.md` 1절 sha 표와 바뀐 범위 문단을 고쳤다. `context/TASK-19.md`·`TASK-20.md` 는 걷은 task 의 옛 사본이라 지우지 않고 `context/TASK-22.md` 머리에 따르지 않는다고 적었다. `context/TASK-21.md` 의 ADR-0020 sha 는 옛 값이지만 그 task 가 done 이고 인용한 2절 배포 순서 2·6절 근거 줄은 새 판과 같다.
+  - TASK-21(done)은 그대로다. ADR-0020 의 바뀐 곳은 7절 글이고 TASK-21 이 맞춘 「배포 빌드 확인」 갈래는 같다.
+  - 앞 실행이 남긴 상류 확인 요청 1(결과 본문 순서와 처음 펼침)은 ADR-0016 이 거둬 닫혔다. 요청 3(골든 기준 커밋)은 테스트 계획 N절 19 가 `git merge-base origin/main <epic root>` 로 정해 닫혔다. 요청 2(red-first)는 TASK-22 를 `tested-by` 로 두어 해당 없다. 검증이 TASK-22 를 작성 task 로 읽으면 QA 가 S3 테스트 계획에서 아홉 TC 의 `baseline: green` 을 정할 일이다(TASK-22 N절).
+  - 남은 열린 요청: ADR-0016 N절 fortune-calendar 자리(`[S2]`). epic root 에서 그 자리들이 이미 접힌 구획 안에 있는지는 TASK-5·16(done)이 지었다. TASK-22 의 TC-035 (3) 이 `result_body` 밖 덩어리를 세어 n ≤ 5 를 판정하므로 그 자리가 밖에 남아 넘치면 거기서 드러난다.
+  - 로컬 작업 트리(HEAD `c5fd3c26`)는 원격 epic root 4feec4e1 보다 뒤라 ADR-0027 의 `timing_block` 이 없다. 이 세션은 원격 코드를 보지 못했다. 이 세션은 TASK-19·20 의 상태만 `dropped` 로 바꿨고 다른 task 파일 상태는 고치지 않았다.
+- 2026-11-13 S4a 새 단계 루프 실행 반복 1(입력 매니페스트 created 2026-11-13T12:52:34+0900). 입력 사본에 `findings/` 가 없어 고칠 지문이 없었다. 입력 사본의 테스트 계획·ADR-0016·ADR-0020 blob 과 sha256 이 `context/TASK-22.md` 1절 값과 같아 앞 실행(12:45) 뒤 상류가 바뀌지 않았다. 로컬 작업 트리가 이제 원격 epic root 와 같은 `4feec4e1` 이라 앞 실행이 보지 못한 코드를 읽었다: `RESULT_BODY_CHUNK_ELEMENTS` 에 `timing_block` 이 있고 ADR-0029 심볼은 0건이다. 그래서 TASK-22 의 전제(epic root 코드에서 새 판 TC 가 green 이 될 수 있다)가 선다. 그 확인을 `context/TASK-22.md` N절에 한 줄 더했다. task 파일은 바꾸지 않았다(TASK-19·20 dropped, TASK-22 todo 그대로). 작업 디렉토리 루트 `ultra.config.json` 은 Source 루트 정본으로 이어진 심볼릭 링크라 읽지도 고치지도 않았다.
 - 운영 위험(task 없음): 결과 페이지가 공유 캐시에 실리면 창작자 응답이 다른 브라우저에 나간다(ADR-0016 3절). TASK-5 가 요청 쿠키를 읽어 동적 렌더로 두고 TASK-9 체크리스트의 배포 뒤 확인이 운영 `Cache-Control` 을 본다.
