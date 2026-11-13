@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import type { JSX, ReactNode } from "react";
 
 import { computeAll } from "@crossfate/engines";
-import { buildLuckReport, luckyItems, products, systemSummaries } from "@crossfate/narrate";
+import { buildLuckReport, luckyItems, products, systemSummaries, typeNames } from "@crossfate/narrate";
 
 import { LuckyPanel } from "@/components/FortunePanels";
 import { DeleteReading } from "@/components/DeleteReading";
@@ -301,7 +301,8 @@ export default async function ResultPage({ params, searchParams }: Params) {
     ...slotInput,
     nickname: stored.nickname ?? null,
     titleFallback: t.title,
-    typeSlug: toSlug(reading.typeBlock.name),
+    // 유형 해설 페이지 주소는 그 로캘의 유형 이름으로 짓는다. 결과에 보이는 이름은 앞말이 붙어 해설 페이지가 못 찾는다.
+    typeSlug: toSlug(typeNames(locale)[reading.typeKey]?.name ?? reading.typeBlock.name),
     groupMessages,
   });
   if (yearBlock !== null) {
@@ -442,9 +443,13 @@ export default async function ResultPage({ params, searchParams }: Params) {
         <StickyBuyBar
           screen="03"
           href={checkoutHref}
-          productLine={`${luckDeepProduct.name} ${fmt(ui.paywall.stickyPrice, {
-            price: withOfferProduct(luckDeepProduct, offer, reportLocale).price.toLocaleString("en-US"),
-          })}`}
+          // 해외 판매는 안내 카드와 같은 가격 줄(달러 참고 + 청구 원화)을 쓴다. 원화만 홀로 보이지 않게 한다.
+          productLine={`${luckDeepProduct.name} ${
+            (offer.kind === "sell" ? formatPriceLine(offer, reportLocale) : null) ??
+            fmt(ui.paywall.stickyPrice, {
+              price: withOfferProduct(luckDeepProduct, offer, reportLocale).price.toLocaleString("en-US"),
+            })
+          }`}
           buttonLabel={guideButtonLabel}
           showAfterId={GUIDE_CARD_ID}
           hideWhenId={NEXT_ACTIONS_ID}
