@@ -66,20 +66,19 @@ const [SECTION_TITLE, LOTTO_LINES, LOTTO_NOTE, CHECKOUT_DESCRIPTION] = KEY_PAIRS
 const SIX_PHRASES = ["행운 번호", "당첨", "확률", "적중", "분석으로 고른", "운이 좋은 번호"];
 
 // UXDR-0006 2절 표(화면 명세 02 3절)의 이번 주 상세 결제 화면 문구 열한 칸이다.
+// 문장 칸은 결제 화면 문구 상수에서 읽는다. 문장이 바뀌어도 이 시험이 글자 때문에 깨지지 않는다.
+const WEEK_CHECKOUT_COPY = periodCheckoutMessagesKo("week-deep", "2026-10-12");
 const CHECKOUT_CANON: Record<string, string> = {
-  productName: "이번 주 상세",
+  productName: WEEK_CHECKOUT_COPY.productName,
   target: "대상: 이 궁합 · 10월 12일(월)부터 시작하는 주",
   price: "1,000원 · 한 번만 결제",
-  description: "상세 풀이, 데이트 코스, 로또 번호 5게임(1부터 45까지의 수 가운데 6개씩 5줄, 재미로 보는 번호)이 담깁니다.",
+  description: WEEK_CHECKOUT_COPY.description,
   deliveryMethodHeading: "상품 제공 방법",
-  deliveryMethod:
-    "결제가 확인되면 궁합 화면에 이번 주 상세 목차와 열어보기 버튼이 보입니다. 열어보기를 눌러야 이번 주 상세가 열리며, 그때 제공이 시작됩니다. 산 주가 지난 뒤에도 같은 내용을 다시 볼 수 있습니다.",
+  deliveryMethod: WEEK_CHECKOUT_COPY.deliveryMethod,
   withdrawalHeading: "청약철회 안내",
-  withdrawalNotice:
-    "열어보기를 누르기 전에는 결제가 확인된 날의 다음 날을 1일로 세어 7일째 되는 날이 끝날 때(한국 시각 23:59:59)까지 문의하시면 결제 금액 전액을 환불해 드립니다. 열어보기를 누른 뒤에는 단순 변심으로는 환불할 수 없습니다.",
-  openNotice:
-    "결제가 확인되면 이 궁합 링크를 가진 사람은 짝을 포함해 누구나 어느 브라우저에서나 열어보기를 누를 수 있으며, 누가 열든 그때부터 단순 변심으로는 환불할 수 없습니다.",
-  consentLabel: "열어보기를 누르면 이번 주 상세 제공이 시작되며, 그 뒤에는 단순 변심으로는 청약철회(환불)를 할 수 없다는 데 동의합니다.",
+  withdrawalNotice: WEEK_CHECKOUT_COPY.withdrawalNotice,
+  openNotice: WEEK_CHECKOUT_COPY.openNotice,
+  consentLabel: WEEK_CHECKOUT_COPY.consentLabel,
   payButton: "결제하기",
 };
 

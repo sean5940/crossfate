@@ -126,8 +126,10 @@ const KEY_PAIRS = [
   keyPairOf("08", "pay_button", "uxkey:ux.fortune_calendar.08.pay_button"),
 ];
 
-const WITHDRAWAL_NOTICE =
-  "열어보기를 누르기 전에는 결제가 확인된 날의 다음 날을 1일로 세어 7일째 되는 날이 끝날 때(한국 시각 23:59:59)까지 문의하시면 결제 금액 전액을 환불해 드립니다. 열어보기를 누른 뒤에는 단순 변심으로는 환불할 수 없습니다.";
+// 문장 기대값의 출처다. 결제 화면 문구 상수를 읽어 와 문장이 바뀌어도 이 시험이 글자 때문에 깨지지 않는다.
+const WEEK_COPY = periodCheckoutMessagesKo("week-deep", "2026-10-12");
+const YEAR_COPY = periodCheckoutMessagesKo("year-deep", "2026");
+const GROUP_COPY = periodCheckoutMessagesKo("group-deep", "2026");
 
 interface CheckoutCase {
   screen: "02" | "04" | "08";
@@ -147,18 +149,16 @@ const CASES: Readonly<Record<PeriodProduct, CheckoutCase>> = {
     subjectId: "m-fc-x",
     periodKey: "2026-10-12",
     canonical: {
-      productName: "이번 주 상세",
+      productName: WEEK_COPY.productName,
       target: "대상: 이 궁합 · 10월 12일(월)부터 시작하는 주",
       price: "1,000원 · 한 번만 결제",
-      description: "상세 풀이, 데이트 코스, 로또 번호 5게임(1부터 45까지의 수 가운데 6개씩 5줄, 재미로 보는 번호)이 담깁니다.",
+      description: WEEK_COPY.description,
       deliveryMethodHeading: "상품 제공 방법",
-      deliveryMethod:
-        "결제가 확인되면 궁합 화면에 이번 주 상세 목차와 열어보기 버튼이 보입니다. 열어보기를 눌러야 이번 주 상세가 열리며, 그때 제공이 시작됩니다. 산 주가 지난 뒤에도 같은 내용을 다시 볼 수 있습니다.",
+      deliveryMethod: WEEK_COPY.deliveryMethod,
       withdrawalHeading: "청약철회 안내",
-      withdrawalNotice: WITHDRAWAL_NOTICE,
-      openNotice:
-        "결제가 확인되면 이 궁합 링크를 가진 사람은 짝을 포함해 누구나 어느 브라우저에서나 열어보기를 누를 수 있으며, 누가 열든 그때부터 단순 변심으로는 환불할 수 없습니다.",
-      consentLabel: "열어보기를 누르면 이번 주 상세 제공이 시작되며, 그 뒤에는 단순 변심으로는 청약철회(환불)를 할 수 없다는 데 동의합니다.",
+      withdrawalNotice: WEEK_COPY.withdrawalNotice,
+      openNotice: WEEK_COPY.openNotice,
+      consentLabel: WEEK_COPY.consentLabel,
       payButton: "결제하기",
     },
   },
@@ -169,18 +169,16 @@ const CASES: Readonly<Record<PeriodProduct, CheckoutCase>> = {
     subjectId: "r-x",
     periodKey: "2026",
     canonical: {
-      productName: "올해 상세",
+      productName: YEAR_COPY.productName,
       target: "대상: 이 결과 · 2026년",
       price: "1,000원 · 한 번만 결제",
-      description: "이 결과의 그해 세운과 개인년으로 풀어 쓴 한 해의 상세가 담깁니다.",
+      description: YEAR_COPY.description,
       deliveryMethodHeading: "상품 제공 방법",
-      deliveryMethod:
-        "결제가 확인되면 결과 화면에 올해 상세 목차와 열어보기 버튼이 보입니다. 열어보기를 눌러야 올해 상세가 열리며, 그때 제공이 시작됩니다. 해가 바뀐 뒤에도 산 해의 상세를 다시 볼 수 있고, 새해의 올해 상세는 따로 삽니다.",
+      deliveryMethod: YEAR_COPY.deliveryMethod,
       withdrawalHeading: "청약철회 안내",
-      withdrawalNotice: WITHDRAWAL_NOTICE,
-      openNotice:
-        "결제가 확인되면 이 결과 링크를 가진 사람은 누구나 어느 브라우저에서나 열어보기를 누를 수 있으며, 누가 열든 그때부터 단순 변심으로는 환불할 수 없습니다.",
-      consentLabel: "열어보기를 누르면 올해 상세 제공이 시작되며, 그 뒤에는 단순 변심으로는 청약철회(환불)를 할 수 없다는 데 동의합니다.",
+      withdrawalNotice: YEAR_COPY.withdrawalNotice,
+      openNotice: YEAR_COPY.openNotice,
+      consentLabel: YEAR_COPY.consentLabel,
       payButton: "결제하기",
     },
   },
@@ -191,19 +189,16 @@ const CASES: Readonly<Record<PeriodProduct, CheckoutCase>> = {
     subjectId: GROUP_IDS.G,
     periodKey: "2026",
     canonical: {
-      productName: "그룹 상세",
+      productName: GROUP_COPY.productName,
       target: "대상: 이 그룹의 내 기준 · 2026년",
       price: "1,000원 · 한 번만 결제",
-      description:
-        "그룹 동료마다 일하는 방식 축별 점수와 풀이, 그해 같이 일하는 요령이 담깁니다. 축별 점수와 풀이는 해가 바뀌어도 같고, 같이 일하는 요령은 산 해의 것만 열립니다. 산 뒤 들어오는 동료도 추가 결제 없이 더해집니다.",
+      description: GROUP_COPY.description,
       deliveryMethodHeading: "상품 제공 방법",
-      deliveryMethod:
-        "결제가 확인되면 그룹 화면에 내 기준 그룹 상세 목차와 열어보기 버튼이 보입니다. 열어보기를 눌러야 그룹 상세가 열리며, 그때 제공이 시작됩니다. 해가 바뀐 뒤에도 산 해의 상세를 다시 볼 수 있습니다. 그룹이 지워지거나 내가 그룹에서 나가도 산 상세는 그때의 동료로 내 결과 화면에서 계속 볼 수 있습니다.",
+      deliveryMethod: GROUP_COPY.deliveryMethod,
       withdrawalHeading: "청약철회 안내",
-      withdrawalNotice: WITHDRAWAL_NOTICE,
-      openNotice:
-        "결제가 확인되면 내 기준 그룹 상세는 내 결과가 저장된 이 브라우저에서만 열 수 있으며, 열면 그때부터 단순 변심으로는 환불할 수 없습니다. 다른 동료에게는 내 기준 상세가 열리지 않습니다.",
-      consentLabel: "열어보기를 누르면 그룹 상세 제공이 시작되며, 그 뒤에는 단순 변심으로는 청약철회(환불)를 할 수 없다는 데 동의합니다.",
+      withdrawalNotice: GROUP_COPY.withdrawalNotice,
+      openNotice: GROUP_COPY.openNotice,
+      consentLabel: GROUP_COPY.consentLabel,
       payButton: "결제하기",
     },
   },

@@ -129,7 +129,7 @@ it("TC-fortune-calendar-016 이번 주 상세는 열기 전 상태를 거치고 
 
   // 열기 전 렌더: 제목 목차 고지 순서이고 고지가 버튼 바로 앞 형제이며 본문 조각이 없다.
   const page = await settleRender("match-page", { id: "m-fc-x" });
-  const area = deepAreaOf(page.html, "01", "이번 주 상세");
+  const area = deepAreaOf(page.html, "01", WEEK_DEEP_CANON.title as string);
   expect(area, `이번 주 상세 자리 (렌더 던짐: ${describeThrown(page.thrown)})`).not.toBeNull();
   expect(area?.keys.filter((key) => key !== keyOf("01", "toc_item"))).toEqual([
     keyOf("01", "deep_title"),

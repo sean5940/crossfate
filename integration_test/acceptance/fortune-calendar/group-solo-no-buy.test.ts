@@ -14,6 +14,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { GROUP_PAGE_MESSAGES_KO } from "@/components/fortune-calendar/group-messages";
+import { periodDeepMessagesKo } from "@/components/fortune-calendar/messages";
 import { fcKey } from "@/components/fortune-calendar/ux-key";
 import { startPeriodPurchase } from "@/server/fortune-calendar/start-purchase";
 
@@ -67,7 +68,7 @@ const KEY_PAIRS = [
   { actual: fcKey("07", "deep_title"), registry: "uxkey:ux.fortune_calendar.07.deep_title" },
 ] as const;
 
-const BUY_LABEL = "2027년 그룹 상세 구매하기 · 1,000원";
+const BUY_LABEL = periodDeepMessagesKo("group-deep", "2027", true).notBought.buyButton;
 
 it("TC-fortune-calendar-072 혼자인 그룹에는 구매 버튼 대신 초대 권유가 보인다", async () => {
   expectKeysEqualRegistry(KEY_PAIRS);

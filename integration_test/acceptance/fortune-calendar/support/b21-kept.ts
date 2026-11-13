@@ -1,7 +1,7 @@
 /**
  * batch 21 의 나간 뒤 남은 판 시험(TC-fortune-calendar-075·076·077·078)이 함께 쓰는 도우미다.
  *
- * - `KEPT_CANON`·`actualKeptMessages()`: UXDR-0008(화면 명세 09 3절 표)의 남은 판 문구 정본과 구현의 `KEPT_PANEL_MESSAGES_KO` 값이다.
+ * - `KEPT_CANON`·`actualKeptMessages()`: UXDR-0008(화면 명세 09 3절 표)의 남은 판 문구 정본과 구현의 `KEPT_PANEL_MESSAGES_KO` 값이다(정본의 제목·까닭 문장은 같은 상수에서 읽는다).
  *   함수 칸은 시험이 정한 인자로 불러 글자 칸으로 바꾼다. 던지면 `{ thrown }` 로 받아 `expectMessagesEqual` 이 assertion 으로 떨어지게 한다.
  * - `setupKeptWorld(watch, options)`: 그룹 여럿(각각 id·멤버·만든 사람)을 한 저장소에 세우고 단계 셋·기준 시각·사람 출처·결과 생성 대역·결제 요청 스텁을 끼운다.
  * - `startGroupDeep`·`confirmGroupDeep`·`openKept`: 그룹 상세 결제 시작·확인·열어보기를 B 처럼 그 멤버의 쿠키로 부른다. 던짐은 글자로 받는다.
@@ -15,6 +15,7 @@
  */
 
 import { KEPT_PANEL_MESSAGES_KO } from "@/components/fortune-calendar/group-messages";
+import { periodDeepMessagesKo } from "@/components/fortune-calendar/messages";
 import { FORTUNE_CALENDAR_GUARDED_ROUTES } from "@/server/fortune-calendar/guarded-routes";
 import { confirmPeriodPayment, startPeriodPurchase } from "@/server/fortune-calendar/start-purchase";
 import type { PersonSource } from "@/server/fortune-calendar/person-source";
@@ -38,23 +39,28 @@ import type { DeepReadWatch, IsolatedCase } from "./read-watch";
 import { countingRequester, creatorDouble } from "./stubs";
 import type { CreatorDouble } from "./stubs";
 
-/** UXDR-0008 의 남은 판 문구 정본이다(화면 명세 09 3절 표). 예시 그룹은 2027년 2월 1일에 만든 그룹이다. */
+/**
+ * UXDR-0008 의 남은 판 문구 정본이다(화면 명세 09 3절 표). 예시 그룹은 2027년 2월 1일에 만든 그룹이다.
+ * 제목과 까닭 문장 둘은 ADR-0029 2.9 에 따라 `KEPT_PANEL_MESSAGES_KO` 에서 읽고 나머지 칸은 글자다.
+ */
 export const KEPT_CANON: Readonly<Record<string, string>> = {
-  title: "2027년 내 기준 그룹 상세",
+  title: KEPT_PANEL_MESSAGES_KO.title(2027),
   groupLineDeleted: "2027년 2월 1일에 만든 그룹 · 지워진 그룹",
   groupLineLeft: "2027년 2월 1일에 만든 그룹 · 내가 나온 그룹",
-  noticeDeleted: "그룹은 지워졌지만 산 그룹 상세는 지운 때의 동료로 여기서 계속 볼 수 있어요. 내 결과가 저장된 이 브라우저에만 보여요.",
-  noticeLeft: "그룹에서 나왔지만 산 그룹 상세는 나온 때의 동료로 여기서 계속 볼 수 있어요. 내 결과가 저장된 이 브라우저에만 보여요.",
+  noticeDeleted: KEPT_PANEL_MESSAGES_KO.reasonNotice("deleted"),
+  noticeLeft: KEPT_PANEL_MESSAGES_KO.reasonNotice("left"),
   memberLabel1: "동료 1",
   memberLabel2: "동료 2",
   memberLabel3: "동료 3",
   allLeft: "동료가 모두 떠나 보여 줄 궁합이 없어요.",
 };
 
-export const KEPT_PAID_NOTICE = "결제가 확인됐어요. 2027년 내 기준 그룹 상세예요.";
-export const KEPT_PRE_OPEN_NOTICE = "열어보면 단순 변심으로는 환불할 수 없어요. 열어보기를 누르는 순간 그룹 상세 제공이 시작돼요.";
-export const KEPT_OPEN_NOTICE = "내 기준 그룹 상세는 내 결과가 저장된 이 브라우저에서만 열 수 있고, 열면 그때부터 단순 변심으로는 환불할 수 없어요.";
-export const KEPT_TOC = ["축별 점수", "축별 풀이", "같이 일하는 요령"] as const;
+const GROUP_DEEP_2027 = periodDeepMessagesKo("group-deep", "2027", true);
+
+export const KEPT_PAID_NOTICE = GROUP_DEEP_2027.paidNotice;
+export const KEPT_PRE_OPEN_NOTICE = GROUP_DEEP_2027.preOpen.preOpenNotice;
+export const KEPT_OPEN_NOTICE = GROUP_DEEP_2027.preOpen.openNotice;
+export const KEPT_TOC = [GROUP_DEEP_2027.notBought.contents[0], GROUP_DEEP_2027.notBought.contents[1], "같이 일하는 요령"] as const;
 
 export async function actualKeptMessages(): Promise<Record<string, string>> {
   const made = await settle(() => {

@@ -231,7 +231,7 @@ it("TC-fortune-calendar-017 같은 주를 거의 같이 시작한 두 결제는 
       useNow(kstAt("2026-10-14", "12:00:00"));
       const before = await settleRender("match-page", { id: "m-fc-x" });
       expect(countKey(before.html, PAID_KEY), `${tag} (라) 열기 전 상세 자리 (렌더 던짐: ${describeThrown(before.thrown)})`).toBe(1);
-      expect(deepAreaOf(before.html, "01", "이번 주 상세")?.keys ?? [],`${tag} (라) 열기 전 열어보기 버튼`).toContain(keyOf("01", "open_button"));
+      expect(deepAreaOf(before.html, "01", WEEK_DEEP_CANON.title as string)?.keys ?? [],`${tag} (라) 열기 전 열어보기 버튼`).toContain(keyOf("01", "open_button"));
       const opened = await postOpen(OPEN_BODY);
       expect(opened.status, `${tag} (라) 열어보기`).toBe(200);
       const openedPage = await settleRender("match-page", { id: "m-fc-x" });

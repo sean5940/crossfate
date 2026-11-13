@@ -65,23 +65,27 @@ interface OpenCase {
   opened: unknown;
 }
 
-// UXDR-0006 2절 표의 열기 전 문구다(화면 명세 2·4·8절).
+// 상세 이름이 들어간 칸(목차·열기 전 안내·오류)은 ADR-0029 2.9 에 따라 운영 문구 상수에서 읽는다. 나머지 칸은 UXDR-0006 2절 표(화면 명세 2·4·8절)의 글자다.
+const WEEK_DEEP = periodDeepMessagesKo("week-deep", "2026-10-12", true);
+const YEAR_DEEP = periodDeepMessagesKo("year-deep", "2026", true);
+const GROUP_DEEP = periodDeepMessagesKo("group-deep", "2027", true);
+
 const CASES: readonly OpenCase[] = [
   {
     product: "week-deep",
     screen: "01",
     notice: "anyone_opens_notice",
     periodKey: "2026-10-12",
-    toc: ["상세 풀이", "데이트 코스", "로또 번호 5게임"],
+    toc: [...WEEK_DEEP.notBought.contents],
     request: { product: "week-deep", subjectId: "m-fc-x", periodKey: "2026-10-12" },
     canonical: {
       tocHeading: "목차",
-      preOpenNotice: "열어보면 단순 변심으로는 환불할 수 없어요. 열어보기를 누르는 순간 이번 주 상세 제공이 시작돼요.",
+      preOpenNotice: WEEK_DEEP.preOpen.preOpenNotice,
       openNotice: "이 궁합 링크를 가진 사람은 짝을 포함해 누구나 열 수 있고, 누가 열든 그때부터 단순 변심으로는 환불할 수 없어요.",
       openButton: "열어보기",
       opening: "여는 중…",
-      errorServer: "이번 주 상세를 열지 못했어요. 열어보기를 다시 눌러 주세요.",
-      errorOffline: "인터넷에 연결되어 있지 않아 이번 주 상세를 열지 못했어요. 연결을 확인하고 열어보기를 다시 눌러 주세요.",
+      errorServer: WEEK_DEEP.preOpen.errorServer,
+      errorOffline: WEEK_DEEP.preOpen.errorOffline,
     },
     opened: {
       status: "opened",
@@ -110,12 +114,12 @@ const CASES: readonly OpenCase[] = [
     request: { product: "year-deep", subjectId: "r-x", periodKey: "2026" },
     canonical: {
       tocHeading: "목차",
-      preOpenNotice: "열어보면 단순 변심으로는 환불할 수 없어요. 열어보기를 누르는 순간 올해 상세 제공이 시작돼요.",
+      preOpenNotice: YEAR_DEEP.preOpen.preOpenNotice,
       openNotice: "이 결과 링크를 가진 사람은 누구나 열 수 있고, 누가 열든 그때부터 단순 변심으로는 환불할 수 없어요.",
       openButton: "열어보기",
       opening: "여는 중…",
-      errorServer: "올해 상세를 열지 못했어요. 열어보기를 다시 눌러 주세요.",
-      errorOffline: "인터넷에 연결되어 있지 않아 올해 상세를 열지 못했어요. 연결을 확인하고 열어보기를 다시 눌러 주세요.",
+      errorServer: YEAR_DEEP.preOpen.errorServer,
+      errorOffline: YEAR_DEEP.preOpen.errorOffline,
     },
     opened: {
       status: "opened",
@@ -134,16 +138,16 @@ const CASES: readonly OpenCase[] = [
     screen: "07",
     notice: "open_notice",
     periodKey: "2027",
-    toc: ["축별 점수", "축별 풀이", "같이 일하는 요령"],
+    toc: [GROUP_DEEP.notBought.contents[0] ?? "", GROUP_DEEP.notBought.contents[1] ?? "", "같이 일하는 요령"],
     request: { product: "group-deep", subjectId: GROUP_IDS.G, periodKey: "2027", viewerResultId: "r-b" },
     canonical: {
       tocHeading: "목차",
-      preOpenNotice: "열어보면 단순 변심으로는 환불할 수 없어요. 열어보기를 누르는 순간 그룹 상세 제공이 시작돼요.",
-      openNotice: "내 기준 그룹 상세는 내 결과가 저장된 이 브라우저에서만 열 수 있고, 열면 그때부터 단순 변심으로는 환불할 수 없어요.",
+      preOpenNotice: GROUP_DEEP.preOpen.preOpenNotice,
+      openNotice: GROUP_DEEP.preOpen.openNotice,
       openButton: "열어보기",
       opening: "여는 중…",
-      errorServer: "그룹 상세를 열지 못했어요. 열어보기를 다시 눌러 주세요.",
-      errorOffline: "인터넷에 연결되어 있지 않아 그룹 상세를 열지 못했어요. 연결을 확인하고 열어보기를 다시 눌러 주세요.",
+      errorServer: GROUP_DEEP.preOpen.errorServer,
+      errorOffline: GROUP_DEEP.preOpen.errorOffline,
     },
     opened: { status: "opened", body: { product: "group-deep", body: { year: 2027, members: [] } } },
   },

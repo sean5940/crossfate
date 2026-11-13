@@ -135,9 +135,9 @@ it("TC-fortune-calendar-024 luck-deep 은 해가 바뀌어도 열리고 올해 �
     }),
   );
   expect(forbidden.ok, `2027 금지 목록을 만들지 못했다: ${forbidden.ok ? "" : describeThrown(forbidden.thrown)}`).toBe(true);
-  const area = deepAreaOf(second.html, "03", "2027년 올해 상세");
+  const area = deepAreaOf(second.html, "03", yearDeepCanon(2027).title as string);
   expect(area?.keys ?? [], "2027 올해 상세 자리는 사지 않은 표시").toContain(keyOf("03", "buy_button"));
-  expect(textsInDeepArea(second.html, "03", "2027년 올해 상세", "section_body") ?? [], "2027 올해 상세 본문 칸").toEqual([]);
+  expect(textsInDeepArea(second.html, "03", yearDeepCanon(2027).title as string, "section_body") ?? [], "2027 올해 상세 본문 칸").toEqual([]);
   if (forbidden.ok) expect(leakedIn(forbidden.value, second.html), "2027 올해 상세 본문 조각").toEqual([]);
 
   const view = await settle(() => getResultYearView("r-x", kstAt("2027-06-01", "12:00:00")));
