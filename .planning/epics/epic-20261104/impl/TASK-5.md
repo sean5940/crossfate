@@ -147,7 +147,7 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
-| 1 | | | | |
+| 1 | V2 unit 충족 · section-groups.test.ts·assemble.test.ts(래퍼 `--only` 셋, `GATE_PARTIAL_RESULT=green files=3`. adr-0029-exports.test.ts 포함)<br>V2 integration 미충족(예정) · 이 batch 검증 열에 배정 없음. 4절 V2 integration 은 batch 1~4 공통이라 화면 batch 3·4 뒤에 통과한다. 참고로 `task5-result.test.ts` 를 지금 돌리면 6개 모두 red(화면 미변경) | skip: `.planning/graphify-out/graph.json` 없음(`get_neighbors` 가 graph.json not found). Grep 으로 센 값: `insertSectionAfter` 시그니처 변경(인자 `groupMessages` 추가) caller 는 `result/[id]/page.tsx` 3곳과 `assemble.test.ts`. 이 호출 3곳은 batch 3 이 새 인자를 넘겨야 한다. `assembleResultBody` 입력·`resultTitle`·`typePagePath`·`resultSectionKeyOf` 시그니처는 그대로이고 `paidSlotInputOf` 는 신설이다 | 판별자 둘. (가) `initiallyOpenSectionKeys` 의 `>= 3` 을 `> 3` 으로 바꾸면 section-groups 시험의 경계 쌍·3개 펼침 시험이 red. (나) `paidSlotInputOf` 에서 언어 판정을 산 결과 판정보다 앞에 두면 결제 확인 전·무료 기간 기록 두 시험이 red(합쳐 5건 red 확인 뒤 되돌려 green) | - 테스트: apps/web/server/result-view/__tests__/section-groups.test.ts ← V2 — 케이스 9개 / 경계값 3·단위 변환 1·판정 순서 1·null 빈값 4·화면 동작 0<br>- 테스트: apps/web/server/result-view/__tests__/assemble.test.ts ← V2 — 새 케이스 16개 / 경계값 1·단위 변환 2·판정 순서 11·null 빈값 2·화면 동작 0 (기존 구획 끼우기 2개는 구획 id 를 조립이 만드는 값으로 바꾸고 인자를 채웠고 단언의 뜻은 같다)<br>- 테스트 이름: 제목 27개 대조, 걸린 것 없음<br>- 케이스 판단: 시나리오 25개 = 케이스 25개, 모두 V·결함 종류 대응<br>- 주석 문체: 직역·의인화·자리 0건(「자리」는 유료 안내 자리라는 화면 구역 이름으로만 썼다) |
 | 2 | | | | |
 | 3 | | | | |
 | 4 | | | | |

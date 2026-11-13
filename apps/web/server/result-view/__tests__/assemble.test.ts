@@ -1,11 +1,19 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from "vitest";
 import { RESULT_LAYOUT_MESSAGES_KO } from "@/components/result-layout/messages";
-import { saleContextFor } from "@/server/global-launch/sale-offer";
+import { resolveSaleOffer, saleContextFor } from "@/server/global-launch/sale-offer";
 import { getReportView, type ReportView } from "@/server/open-step/report-view";
 import { createMemoryPurchaseStore } from "@/server/purchases/memory-purchase-store";
 import { REFUNDED_AT, purchaseRecord } from "@/server/purchases/__tests__/support/store-fixtures";
-import { PERSONALITY_SECTION_ID, assembleResultBody, insertSectionAfter, luckDeepEntryShownFor } from "../assemble";
+import {
+  PERSONALITY_SECTION_ID,
+  assembleResultBody,
+  insertSectionAfter,
+  luckDeepEntryShownFor,
+  paidSlotInputOf,
+  resultTitle,
+  typePagePath,
+} from "../assemble";
 import type { ResultBodyModel } from "../assemble";
 import type { ReadingSentence, ResultReading } from "../result-reading-source";
 
@@ -19,15 +27,16 @@ vi.mock("@/server/purchases/purchase-store", () => ({
 }));
 
 const NO_ENTRY = { luckDeepEntryShown: false, luckDeepEntryHref: null, luckDeepEntryLabel: null } as const;
-// ADR-0029 2.9 의 새 필수 입력이다. 조립은 아직 이 칸을 읽지 않으므로 기대값은 그대로다.
+// ADR-0029 2.9 의 새 필수 입력이다.
+const GROUP_MESSAGES = { self: "나는 어떤 사람", timing: "시기", more: "더 보기" } as const;
 const EPIC_INPUT = {
   purchased: false,
   saleOpen: true,
   salesOffSlot: "notice",
   nickname: null,
-  titleFallback: "",
-  typeSlug: "",
-  groupMessages: { self: "", timing: "", more: "" },
+  titleFallback: "운세",
+  typeSlug: "sample-type",
+  groupMessages: GROUP_MESSAGES,
 } as const;
 
 function sentences(prefix: string, count: number): ReadingSentence[] {
@@ -54,7 +63,10 @@ function readingWith(featureCount: number, extra: Partial<ResultReading> = {}): 
 
 const messages = RESULT_LAYOUT_MESSAGES_KO;
 
-function assemble(reading: ResultReading, options: { isCreator?: boolean; paidSlotShown?: boolean } = {}) {
+function assemble(
+  reading: ResultReading,
+  options: { isCreator?: boolean; paidSlotShown?: boolean; epic?: Partial<Parameters<typeof assembleResultBody>[0]> } = {},
+) {
   return assembleResultBody({
     reading,
     isCreator: options.isCreator ?? false,
@@ -63,6 +75,7 @@ function assemble(reading: ResultReading, options: { isCreator?: boolean; paidSl
     paidSlotShown: options.paidSlotShown ?? true,
     ...NO_ENTRY,
     ...EPIC_INPUT,
+    ...options.epic,
   });
 }
 
@@ -188,9 +201,114 @@ describe("유료 안내 자리를 둘지", () => {
     expect(assemble(readingWith(3), { paidSlotShown: false }).paidSlotShown).toBe(false);
     expect(assemble(readingWith(3), { paidSlotShown: true }).paidSlotShown).toBe(true);
   });
+
+  it("산 결과는 판매가 열려 있어도 리포트 자리를 그리고 고정 구매 막대를 두지 않는다", () => {
+    const model = assemble(readingWith(3), { epic: { purchased: true, saleOpen: true } });
+    expect([model.paidSlotContent, model.stickyBuyBarShown]).toEqual(["report_area", false]);
+  });
+
+  it("사지 않은 결과를 판매가 열린 채로 그리면 안내 카드 자리이고 고정 구매 막대를 둔다", () => {
+    const model = assemble(readingWith(3), { epic: { purchased: false, saleOpen: true, salesOffSlot: "omit" } });
+    expect([model.paidSlotContent, model.stickyBuyBarShown]).toEqual(["guide_card", true]);
+  });
+
+  it("판매가 닫힌 사지 않은 결과에 판매 안내를 두라고 하면 판매 안내 자리이고 고정 구매 막대는 없다", () => {
+    const model = assemble(readingWith(3), { epic: { saleOpen: false, salesOffSlot: "notice" } });
+    expect([model.paidSlotContent, model.stickyBuyBarShown]).toEqual(["sales_off", false]);
+  });
+
+  it("판매가 닫힌 사지 않은 결과에 자리를 빼라고 하면 유료 안내 자리가 없다", () => {
+    const model = assemble(readingWith(3), { epic: { saleOpen: false, salesOffSlot: "omit" } });
+    expect([model.paidSlotContent, model.stickyBuyBarShown]).toEqual([null, false]);
+  });
+});
+
+describe("유료 안내 자리 입력 정하기", () => {
+  const SELL_KO = resolveSaleOffer(saleContextFor({ country: "KR", locale: "ko", salesOpen: true }), "luck-deep");
+  const CLOSED_EN = resolveSaleOffer(saleContextFor({ country: "US", locale: "en", salesOpen: false }), "luck-deep");
+  const EU_KO = resolveSaleOffer(saleContextFor({ country: "DE", locale: "ko", salesOpen: true }), "luck-deep");
+  const UNCONFIRMED: ReportView = { kind: "unconfirmed", product: "luck-deep", subjectId: "r1", title: "리포트" };
+  const BASE = {
+    reportView: { kind: "unchanged" } as ReportView,
+    legacyBodyOpen: false,
+    locale: "ko",
+    reportLocale: "ko",
+    offer: SELL_KO,
+  } as const;
+
+  it("판매가 열린 사지 않은 한국어 결과는 판매가 열린 것으로 정한다", () => {
+    expect(paidSlotInputOf(BASE)).toEqual({ purchased: false, saleOpen: true, salesOffSlot: "notice" });
+  });
+
+  it("결제 확인 전 구매는 판매가 닫힌 영어 화면에서도 리포트 자리를 그리는 산 결과다", () => {
+    const input = paidSlotInputOf({ ...BASE, reportView: UNCONFIRMED, locale: "en", reportLocale: "en", offer: CLOSED_EN });
+    expect(input.purchased).toBe(true);
+  });
+
+  it("무료 기간 기록 구매가 열린 결과는 판매가 닫힌 영어 화면에서도 산 결과다", () => {
+    const input = paidSlotInputOf({ ...BASE, legacyBodyOpen: true, locale: "en", reportLocale: "en", offer: CLOSED_EN });
+    expect(input.purchased).toBe(true);
+  });
+
+  it("판매 스위치가 꺼진 영어 화면의 사지 않은 결과는 자리를 뺀다", () => {
+    const input = paidSlotInputOf({ ...BASE, locale: "en", reportLocale: "en", offer: CLOSED_EN });
+    expect(input).toEqual({ purchased: false, saleOpen: false, salesOffSlot: "omit" });
+  });
+
+  it("한국어·영어 밖 언어 화면의 사지 않은 결과는 판매 제안이 sell 이어도 자리를 뺀다", () => {
+    const input = paidSlotInputOf({ ...BASE, locale: "ja", reportLocale: "ko" });
+    expect(input).toEqual({ purchased: false, saleOpen: false, salesOffSlot: "omit" });
+  });
+
+  it("EU 접속처럼 나라 때문에 팔 수 없는 사지 않은 결과는 자리를 두고 판매 안내를 보인다", () => {
+    const input = paidSlotInputOf({ ...BASE, offer: EU_KO });
+    expect(input).toEqual({ purchased: false, saleOpen: false, salesOffSlot: "notice" });
+  });
+});
+
+describe("머리 제목과 유형 해설 주소", () => {
+  it("닉네임이 있으면 로캘 문구에 넣고 없거나 비어 있으면 대신 쓸 제목 그대로다", () => {
+    expect(resultTitle("별빛", "ko", "운세")).toBe("별빛님의 운세");
+    expect(resultTitle("Star", "en", "Result")).toBe("Your fortune, Star");
+    expect(resultTitle(null, "ko", "운세")).toBe("운세");
+    expect(resultTitle("", "en", "Result")).toBe("Result");
+  });
+
+  it("닉네임에 치환 기호가 들어 있어도 글자 그대로 제목에 들어간다", () => {
+    expect(resultTitle("a$&b", "en", "Result")).toBe("Your fortune, a$&b");
+  });
+
+  it("유형 해설 주소는 한국어에 접두어가 없고 영어에 en 접두어가 붙는다", () => {
+    expect(typePagePath("ko", "sample-type")).toBe("/type/sample-type");
+    expect(typePagePath("en", "sample-type")).toBe("/en/type/sample-type");
+  });
+
+  it("조립한 모델의 제목과 유형 해설 주소는 읽기의 로캘과 넘긴 닉네임·슬러그로 정해진다", () => {
+    const model = assemble(readingWith(3, { locale: "en" }), { epic: { nickname: "Star", typeSlug: "x-type" } });
+    expect([model.title, model.typeBlock.href]).toEqual(["Your fortune, Star", "/en/type/x-type"]);
+  });
+});
+
+describe("구획 묶음 조립", () => {
+  it("조립한 모델의 구획을 묶음 소제목과 함께 세 묶음으로 나눈다", () => {
+    const reading = readingWith(3, {
+      sections: [
+        { id: "domain_c", title: "애정", kind: "sentences", sentences: sentences("애정", 1) },
+        { id: "life_flow", title: "삶", kind: "sentences", sentences: sentences("삶", 1) },
+        { id: "lucky_items", title: "행운", kind: "custom" },
+      ],
+    });
+    const groups = assemble(reading).sectionGroups;
+    expect(groups.map((g) => [g.id, g.heading, g.sections.map((s) => s.id)])).toEqual([
+      ["self", "나는 어떤 사람", [PERSONALITY_SECTION_ID, "domain_c"]],
+      ["timing", "시기", ["life_flow"]],
+      ["more", "더 보기", ["lucky_items"]],
+    ]);
+  });
 });
 
 describe("구획 끼우기", () => {
+  // 묶음을 다시 만들 때 구획 id 를 키로 바꾸므로 조립이 만드는 id 를 쓴다.
   const base: ResultBodyModel = {
     fortuneSummary: { title: "", lines: [], birthTimeNotice: null },
     paidSlotShown: true,
@@ -202,20 +320,34 @@ describe("구획 끼우기", () => {
     reactions: null,
     timing: { band: "mid", text: "", itemKey: "axis_e2:mid:0", axis: "E2" },
     sections: [
-      { id: "a", title: "a", kind: "custom" },
-      { id: "b", title: "b", kind: "custom" },
+      { id: PERSONALITY_SECTION_ID, title: "성격", kind: "custom" },
+      { id: "domain_c", title: "애정", kind: "custom" },
     ],
     ...NO_ENTRY,
   };
-  const added = { id: "x", title: "x", kind: "custom" } as const;
+  const added = { id: "year_fortune", title: "올해", kind: "custom" } as const;
 
   it("기준 구획이 있으면 그 바로 뒤에 끼운다", () => {
-    expect(insertSectionAfter(base, "a", added).sections.map((s) => s.id)).toEqual(["a", "x", "b"]);
+    expect(
+      insertSectionAfter(base, PERSONALITY_SECTION_ID, added, GROUP_MESSAGES).sections.map((s) => s.id),
+    ).toEqual([PERSONALITY_SECTION_ID, "year_fortune", "domain_c"]);
   });
 
   it("기준 구획이 없으면 끝에 붙이고 원본은 바꾸지 않는다", () => {
-    expect(insertSectionAfter(base, "none", added).sections.map((s) => s.id)).toEqual(["a", "b", "x"]);
+    expect(insertSectionAfter(base, "none", added, GROUP_MESSAGES).sections.map((s) => s.id)).toEqual([
+      PERSONALITY_SECTION_ID,
+      "domain_c",
+      "year_fortune",
+    ]);
     expect(base.sections).toHaveLength(2);
+  });
+
+  it("구획이 2개에서 3개로 늘면 묶음을 다시 만들어 성격 구획이 처음부터 펼쳐진다", () => {
+    const after = insertSectionAfter(base, "domain_c", added, GROUP_MESSAGES);
+    expect(after.sectionGroups.map((group) => [group.id, group.sections.map((s) => [s.id, s.initiallyOpen])])).toEqual([
+      ["self", [[PERSONALITY_SECTION_ID, true], ["domain_c", false]]],
+      ["timing", [["year_fortune", false]]],
+    ]);
   });
 });
 
