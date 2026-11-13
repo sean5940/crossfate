@@ -206,6 +206,15 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 - 탐침: 비한국어 골든 7개의 `birthTimeNotice` 만 이 task 새 문장으로 임시로 바꾸자 `golden-non-korean.test.tsx` 가 green 이었다. 탐침은 Edit 로 되돌렸다. `result-r-x.closed.html`·`private-result.ko.html` 은 바뀐 문장이 많아 탐침하지 않았고 위 단어 차이로 판정했다.
 - 맞는 골든은 epic root 판의 svg 주소에 이 task 새 문장을 얹은 판이다. QA 시험 수정 task 가 이 가지 위에서 다시 뽑으면 된다. 근거 원문은 6.1 과 같다(ADR-0029 「다른 에픽 시험 맞추기」, task N절).
 
+### 6.5 결정 기록: TASK-2 머지 뒤 초대 페이지 골든(시험 수정 요청, 2026-11-13)
+
+- TASK-2(PR #473)가 epic root 에 머지돼 초대 폼 배치(`ux.epic_20261104.06.*` Key, 개인정보 요약 줄, 닉네임 칸을 폼 끝으로)가 들어왔다. 하네스가 그 epic root 를 PR 가지에 합치다 `test/acceptance/seo-geo-aeo/__golden__/private-invite.ko.html` 하나가 충돌했다. QA 소유라 epic root 판(`=======` 아래쪽)을 그대로 받아 병합 커밋 `4360a2fa` 로 끝냈다. 받은 판은 `git diff --stat MERGE_HEAD` 가 빈 출력이라 epic root 와 바이트가 같다. 코드 파일은 충돌이 없었다.
+- 병합 뒤 게이트 래퍼는 `GATE_VERIFY_RESULT=green checks=5 sha=4360a2fa` 다.
+- seo-geo-aeo 인수 시험 117건 가운데 TC-seo-geo-aeo-010 하나만 red 다. 실패한 스냅샷은 셋째(초대, `golden-private.test.ts` 의 `KINDS` 순서)다.
+- 원인은 이 task 가 의도해 바꾼 초대 화면 문구다. epic root 골든은 옛 문장(「궁합을 봅니다」「결과 화면에 표시됩니다」, 성별·시간·장소 안내의 합니다체)이고 이 가지의 `apps/web/i18n/ko/ui.json` `invite`·`birthForm` 은 해요체 새 문장이다.
+- 탐침: `golden-private.test.ts` 를 `-u` 로 다시 뽑자 바뀐 파일은 초대 골든 하나였고 다시 돌리면 green 이었다. 새 판에는 TASK-2 배치 Key(`ux.epic_20261104.06.invite_form`)가 그대로 있고 문장만 「궁합을 봐요」「결과에 이 이름으로 나와요」로 바뀌었다. 탐침은 epic root 판으로 다시 써 되돌렸다(`git status` 빈 출력).
+- 맞는 골든은 TASK-2 배치에 이 task 새 문장을 얹은 판이다. QA 시험 수정 task 가 이 가지 위에서 다시 뽑으면 된다. 근거 원문은 6.1 과 같다.
+
 ## N. Notes
 
 ### N.1 도구 설계
