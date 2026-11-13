@@ -23,6 +23,7 @@ import { checkoutStartOutcomeOf, type CheckoutStartOutcome } from "../global-lau
 import { getPaymentWindowOpener, type PaymentWindowOpener } from "../global-launch/payment-window";
 import { getSaleMessages } from "../global-launch/sale-messages";
 import { uxKeyGL } from "../global-launch/ux-key";
+import type { CheckoutFormScreen } from "./CheckoutForm";
 import { saleLegalHref, toAppLocale, withDomesticDefaults, withOverseasCustomer, type PayFlowDeps } from "./sale-checkout";
 import { useSaleBuyerFields, type BuyerFieldsMode } from "./useSaleBuyerFields";
 
@@ -37,6 +38,8 @@ export interface SaleCheckoutFormProps {
   payFlowDeps?: PayFlowDeps;
   /** 결제 진입 `<form>` 에 달 data-ux-key 다. 없으면 속성이 없다. */
   entryUxKey?: string;
+  /** 결제 화면 안에 놓일 때 넘긴다. 규칙은 `CheckoutForm` 의 같은 prop 과 같다. */
+  screen?: CheckoutFormScreen;
 }
 
 /**
@@ -64,6 +67,7 @@ export function SaleCheckoutForm({
   sale,
   payFlowDeps,
   entryUxKey,
+  screen,
 }: SaleCheckoutFormProps) {
   const { locale, t: messages } = useI18n();
   const t = messages.paywall;
@@ -162,25 +166,28 @@ export function SaleCheckoutForm({
 
   return (
     <form onSubmit={(e) => e.preventDefault()} noValidate data-ux-key={entryUxKey}>
-      {trackedProduct && <TrackOnMount event="checkout_view" params={{ product: trackedProduct }} />}
+      {trackedProduct && !screen && <TrackOnMount event="checkout_view" params={{ product: trackedProduct }} />}
       {showCover && <LoadingScreen variant={product.id === "match-deep" ? "match" : "luck"} />}
 
-      <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-        <span className="text-[13px] whitespace-nowrap text-[var(--color-muted)]">{t.amount}</span>
-        <span
-          data-ux-key={uxKeyGL("04", "price")}
-          className="font-display text-2xl font-bold break-keep text-[var(--color-gold)] sm:text-right"
-        >
-          {priceText}
-        </span>
-      </div>
+      {/* 자식 수를 그대로 두려고 두 줄을 따로 감싼다. 하나로 묶으면 뒤 요소의 useId 값이 바뀐다. */}
+      {!screen && (
+        <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+          <span className="text-[13px] whitespace-nowrap text-[var(--color-muted)]">{t.amount}</span>
+          <span
+            data-ux-key={uxKeyGL("04", "price")}
+            className="font-display text-2xl font-bold break-keep text-[var(--color-gold)] sm:text-right"
+          >
+            {priceText}
+          </span>
+        </div>
+      )}
 
-      <p className="mt-4 text-[12px] leading-relaxed text-[var(--color-muted)]">{t.minorsNote}</p>
+      {!screen && <p className="mt-4 text-[12px] leading-relaxed text-[var(--color-muted)]">{t.minorsNote}</p>}
 
       <CheckoutPayFlow
-        checkoutMessages={getOpenStepCheckoutMessages(locale)}
+        checkoutMessages={screen?.messages ?? getOpenStepCheckoutMessages(locale)}
         headings={getCheckoutSectionHeadings(appLocale)}
-        foldMessages={getCheckoutFoldMessages(locale)}
+        foldMessages={screen?.foldMessages ?? getCheckoutFoldMessages(locale)}
         refundPolicyHref={publicPath(appLocale, "/legal/refund")}
         consentInputProps={{
           name: "consent",
@@ -228,13 +235,15 @@ export function SaleCheckoutForm({
         >
           {t.termsLink}
         </Link>
-        <Link
-          href={saleLegalHref(appLocale, "refund")}
-          data-ux-key={uxKeyGL("04", "refund_link")}
-          className="text-[var(--color-muted)] underline underline-offset-4"
-        >
-          {t.refundLink}
-        </Link>
+        {!screen && (
+          <Link
+            href={saleLegalHref(appLocale, "refund")}
+            data-ux-key={uxKeyGL("04", "refund_link")}
+            className="text-[var(--color-muted)] underline underline-offset-4"
+          >
+            {t.refundLink}
+          </Link>
+        )}
       </p>
     </form>
   );

@@ -1,5 +1,5 @@
 /**
- * 열어보기 블록의 선택 prop 넷(headings·payButtonAddon·afterPayButton·paySlot)이
+ * 열어보기 블록의 선택 prop 여섯(headings·payButtonAddon·afterPayButton·paySlot·buyerFields·statusSlot)이
  * 있을 때와 없을 때 그리는 요소를 본다. 모두 없으면 이 에픽 전 마크업이어야 한다.
  */
 
@@ -60,6 +60,25 @@ describe("CheckoutOpenStepBlock 선택 prop", () => {
     expect(delivery).toBeLessThan(deliveryBody);
     expect(withdrawal).toBeGreaterThan(deliveryBody);
     expect(withdrawal).toBeLessThan(withdrawalBody);
+  });
+
+  it("buyerFields 를 넘기면 children 대신 그것을 환불 링크 뒤 제한 사실 문장 앞에 그린다", () => {
+    const markup = html({
+      children: <div data-testid="children">옛 칸</div>,
+      buyerFields: <div data-testid="buyer-fields">구매자</div>,
+    });
+    expect(markup).not.toContain('data-testid="children"');
+    expect(markup.indexOf("refund_link")).toBeLessThan(markup.indexOf('data-testid="buyer-fields"'));
+    expect(markup.indexOf('data-testid="buyer-fields"')).toBeLessThan(markup.indexOf("restriction_sentence"));
+  });
+
+  it("statusSlot 을 넘기면 afterPayButton 대신 그것을 결제 버튼 바로 다음 형제로 그린다", () => {
+    const markup = html({
+      afterPayButton: <p data-testid="after">옛 표시</p>,
+      statusSlot: <p role="alert">실패</p>,
+    });
+    expect(markup).not.toContain('data-testid="after"');
+    expect(markup).toContain('</button><p role="alert">실패</p>');
   });
 
   it("payButtonAddon 은 결제 버튼 안 글 뒤에 붙는다", () => {

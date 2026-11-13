@@ -34,13 +34,25 @@ export function PurchaseReceipt({
         {fields.map((f) => (
           <div key={f.key} className="flex gap-3">
             {f.key === "delivery" ? (
-              <ContractDeliveryMethod messages={getOpenStepContractMessages(locale)} labelAs="dt" valueAs="dd" />
+              <ContractDeliveryMethod
+                messages={{ ...getOpenStepContractMessages(locale), deliveryMethod: f.value }}
+                labelAs="dt"
+                valueAs="dd"
+              />
             ) : (
               <>
-                <dt className="w-20 shrink-0 text-[12px] text-[var(--color-muted)]">
+                <dt
+                  data-ux-key={f.key === "withdrawal" ? "ux.epic_20261104.05.withdrawal_label" : undefined}
+                  className="w-20 shrink-0 text-[12px] text-[var(--color-muted)]"
+                >
                   {t[f.key as keyof Labels]}
                 </dt>
-                <dd className="min-w-0 break-keep [overflow-wrap:anywhere] text-[14px] leading-relaxed">{f.value}</dd>
+                <dd
+                  data-ux-key={f.key === "withdrawal" ? "ux.epic_20261104.05.withdrawal_text" : undefined}
+                  className="min-w-0 break-keep [overflow-wrap:anywhere] text-[14px] leading-relaxed"
+                >
+                  {f.value}
+                </dd>
               </>
             )}
           </div>

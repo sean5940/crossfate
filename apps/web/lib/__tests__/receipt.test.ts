@@ -4,8 +4,13 @@ import { describe, expect, it } from "vitest";
 import { getOpenStepContractMessages } from "../../components/open-step/checkout-messages";
 import type { Purchase } from "../db";
 import { BUSINESS as LEGAL_BUSINESS, BUSINESS_EN, CONTACT_EMAIL } from "../legal";
-import { receiptBusiness, receiptFields, receiptForOwner } from "../receipt";
-import { getMessages } from "../../i18n/messages";
+import {
+  RECEIPT_DELIVERY_METHOD_KO,
+  RECEIPT_WITHDRAWAL_KO,
+  receiptBusiness,
+  receiptFields,
+  receiptForOwner,
+} from "../receipt";
 
 const PRODUCT = { name: "인생 흐름 상세 리포트" };
 const BUSINESS = { company: "제이콤비네이터(J-Combinator)" };
@@ -32,15 +37,14 @@ function valueOf(fields: ReturnType<typeof receiptFields>, key: string) {
 
 describe("계약 내용 줄", () => {
   it("결제가 끝난 기록이면 상호 상품명 금액 결제 시각 거래번호 제공 방법 철회 조건 문의 메일 줄을 낸다", () => {
-    const ui = getMessages("ko").ui;
     expect(receiptFields(purchase(), PRODUCT, BUSINESS, "ko")).toEqual([
       { key: "company", value: BUSINESS.company },
       { key: "product", value: PRODUCT.name },
       { key: "amount", value: "1,000원" },
       { key: "paidAt", value: "2026-10-08 12:07" },
       { key: "paymentNo", value: "pay-1" },
-      { key: "delivery", value: getOpenStepContractMessages("ko").deliveryMethod },
-      { key: "withdrawal", value: ui.paywall.withdrawalNote },
+      { key: "delivery", value: RECEIPT_DELIVERY_METHOD_KO },
+      { key: "withdrawal", value: RECEIPT_WITHDRAWAL_KO },
       { key: "contact", value: CONTACT_EMAIL },
     ]);
   });

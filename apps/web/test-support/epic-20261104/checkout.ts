@@ -1,8 +1,10 @@
 // 시험 도움 모듈이라 운영 코드가 import 하지 않는다.
 // 부르는 시험이 server-only·next/headers·next/cache 와 `@/lib/db`(fixtures.ts 의 대역 값)를 vi.mock 으로 바꾼다.
-import { createElement, Fragment, type JSX } from "react";
+import { createElement, type JSX } from "react";
 import { vi } from "vitest";
 
+import { checkoutPageContent } from "@/components/checkout/checkout-page";
+import { withI18nProvider } from "@/components/open-step/refund-policy-page";
 import type { AppLocale } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import { encodeCustomData } from "@/lib/payment/verify";
@@ -14,7 +16,11 @@ import { unlockReportFormForTest } from "../locale-flows";
 /** 바꾸기 전 커밋에서 뽑은 상품별 결제 대행 요청 매개변수(JSON)다. 파일은 기준값을 뽑는 task 가 만든다. */
 export const CHECKOUT_REQUEST_BASELINE_PATH = "test/acceptance/epic-20261104/__golden__/checkout-request.json";
 
-/** 스텁이라 빈 Fragment 를 낸다. 결제 화면 route 는 구현 task 가 정한다. */
+/**
+ * 결제 화면 route 의 본문을 그린다. route 와 같은 `checkoutPageContent` 를 같은 `<main>` 틀로 감싼다.
+ * 레이아웃(머리·바닥)은 감싸지 않는다. 바닥의 환불 정책 링크가 결제 덩어리 안 링크와 섞이지 않게 하려는 것이다(impl 판정 5).
+ * `phase` 를 넘기면 판매 제안 없이 대기·실패 표시를 처음부터 띄우는 옛 폼을 그린다(impl A4).
+ */
 export async function checkoutPageElement(input: {
   product: PremiumProduct;
   subjectId: string;
@@ -22,8 +28,17 @@ export async function checkoutPageElement(input: {
   now?: Date;
   phase?: "idle" | "pending" | "failed";
 }): Promise<JSX.Element> {
-  void input;
-  return createElement(Fragment);
+  const content = await checkoutPageContent({
+    product: input.product,
+    id: input.subjectId,
+    locale: input.locale,
+    now: input.now ?? new Date(),
+    phase: input.phase,
+  });
+  return withI18nProvider(
+    input.locale,
+    createElement("main", { className: "mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20" }, content),
+  );
 }
 
 export interface GuideEntryObservation {

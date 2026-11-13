@@ -250,7 +250,7 @@
     "freeAlready": "Yang sudah kamu lihat gratis",
     "amount": "Jumlah pembayaran",
     "pending": "Membuka",
-    "withdrawalNote": "Karena ini konten digital, setelah pembayaran selesai dan laporan terbuka, pembatalan karena berubah pikiran tidak bisa dilakukan.",
+    "withdrawalNote": "Sebelum membuka laporan, kamu bisa meminta pengembalian dana penuh sampai akhir hari ke-7 (23:59:59 waktu Korea), dengan hari setelah pembayaran dikonfirmasi dihitung sebagai hari ke-1. Setelah laporan dibuka, dana tidak bisa dikembalikan hanya karena berubah pikiran.",
     "minorsNote": "Kalau pengguna di bawah 19 tahun membayar tanpa persetujuan wali yang sah, pengguna atau walinya dapat membatalkan kontrak.",
     "previewTitle": "Pratinjau",
     "previewNote": "Kami tampilkan satu bagian laporan apa adanya. Bagian lainnya berlanjut dengan susunan yang sama.",
