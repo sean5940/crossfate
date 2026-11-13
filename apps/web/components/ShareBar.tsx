@@ -1,11 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { JSX } from "react";
 
+import { TrackOnFirstView } from "@/components/analytics/TrackOnFirstView";
+import { epicUxKey } from "@/components/checkout/ux-key";
 import { useI18n } from "@/i18n/client";
 import type { AppLocale } from "@/i18n/config";
+import resultDictionary from "@/i18n/epic-20261104-result.json";
 import { publicPath } from "@/i18n/public-path";
+import { trackEvent } from "@/lib/analytics/client";
 
 import { card } from "./ui";
 
@@ -84,23 +88,137 @@ export type MatchShareMethod = "kakao" | "copy" | "native";
 
 export interface MatchShareBoxProps {
   state: MatchShareState;
+  /** origin 없는 궁합 공개 경로(`publicPath(locale, '/match/' + id)`). 마운트 뒤 지금 주소의 origin 을 붙여 보낸다. */
   url: string;
   title: string;
+  /** 제목 아래 안내 한 줄. 연 궁합만 「다시 결제해야 해요」 안내를 넘긴다. */
+  note?: string;
 }
+
+/** 카카오 SDK 가운데 이 상자가 부르는 것만 적는다. SDK 는 이 앱이 불러오지 않아 없을 수 있다. */
+interface KakaoShareSdk {
+  Share: { sendScrap(options: { requestUrl: string }): void };
+}
+
+type MatchShareDictionary = (typeof resultDictionary)["ko"]["match"];
+
+const MATCH_SHARE_DICTIONARY: Readonly<Record<string, { match: MatchShareDictionary }>> = resultDictionary;
+
+/** 사전에 없는 로캘은 한국어 버튼 이름을 쓴다. */
+function matchShareLabels(locale: string): MatchShareDictionary {
+  const messages = Object.hasOwn(MATCH_SHARE_DICTIONARY, locale) ? MATCH_SHARE_DICTIONARY[locale] : undefined;
+  return (messages ?? resultDictionary.ko).match;
+}
+
+const SHARE_BUTTON = "h-11 flex-1 touch-manipulation rounded-full text-[14px] font-semibold break-keep";
 
 /**
- * 궁합 화면 공유 상자 (ADR-0029 6절).
- * 스텁이라 빈 Fragment 를 그린다. 버튼과 `match_share_*` 이벤트는 구현 task 가 채운다.
+ * 궁합 화면 공유 상자 (ADR-0029 6절). 잠긴 궁합과 연 궁합이 같은 부품·같은 Key 를 쓴다.
+ * 카카오톡 버튼은 카카오 SDK(`window.Kakao`)가 있을 때만, 다른 앱 버튼은 `navigator.share` 가 있을 때만 그린다.
+ * 둘 다 마운트 뒤에 정해 서버와 브라우저의 첫 화면이 같다. 버튼을 누르면 공유보다 `match_share_click` 을 먼저 보낸다.
+ * 클립보드가 막히면 결과 공유 상자처럼 아무것도 띄우지 않는다.
  */
-export function MatchShareBox(props: MatchShareBoxProps): JSX.Element {
-  void props;
-  return <></>;
+export function MatchShareBox({ state, url, title, note }: MatchShareBoxProps): JSX.Element {
+  const { locale, t: messages } = useI18n();
+  const labels = matchShareLabels(locale);
+  const [browser, setBrowser] = useState<{ origin: string; kakao: KakaoShareSdk | null; nativeShare: boolean }>({
+    origin: "",
+    kakao: null,
+    nativeShare: false,
+  });
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    const sdk = (window as unknown as { Kakao?: KakaoShareSdk }).Kakao;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- origin·카카오 SDK·기기 공유는 브라우저에만 있어 마운트 직후 한 번 읽는다
+    setBrowser({
+      origin: window.location.origin,
+      kakao: typeof sdk?.Share?.sendScrap === "function" ? sdk : null,
+      nativeShare: typeof navigator.share === "function",
+    });
+  }, []);
+
+  const { kakao, nativeShare } = browser;
+  const fullUrl = `${browser.origin}${url}`;
+  const click = (method: MatchShareMethod) => trackEvent("match_share_click", { state, method });
+
+  async function copy() {
+    click("copy");
+    try {
+      await navigator.clipboard.writeText(fullUrl);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // 클립보드 권한이 없으면 조용히 넘어간다. 위의 주소를 길게 눌러 복사하면 된다.
+    }
+  }
+
+  function sendKakao() {
+    click("kakao");
+    kakao?.Share.sendScrap({ requestUrl: fullUrl });
+  }
+
+  async function share() {
+    click("native");
+    try {
+      await navigator.share({ title: messages.share.match.shareTitle, text: messages.share.match.shareText, url: fullUrl });
+    } catch {
+      // 사용자가 공유를 취소한 경우다. 아무것도 하지 않는다.
+    }
+  }
+
+  return (
+    <TrackOnFirstView event="match_share_box_view" params={{ state }} threshold={0.5}>
+      <section
+        data-ux-key={epicUxKey("07", "share_box")}
+        className={`mt-14 ${card} p-4`}
+      >
+        <h2 data-ux-key={epicUxKey("07", "share_title")} className="text-[14px] font-semibold break-keep text-[var(--color-text)]">
+          {title}
+        </h2>
+        {note && <p className="mt-1 text-[13px] leading-relaxed text-[var(--color-muted)]">{note}</p>}
+        <a
+          href={url}
+          className="mt-1 block truncate text-[14px] font-semibold text-[var(--color-gold)] underline underline-offset-2"
+        >
+          {fullUrl}
+        </a>
+        <div className="mt-3 flex gap-2">
+          {kakao && (
+            <button
+              type="button"
+              data-ux-key={epicUxKey("07", "share_kakao")}
+              onClick={sendKakao}
+              className={`${SHARE_BUTTON} bg-[var(--color-gold)]/15 text-[var(--color-gold-soft)]`}
+            >
+              {labels.shareKakao}
+            </button>
+          )}
+          <button
+            type="button"
+            data-ux-key={epicUxKey("07", "share_copy")}
+            onClick={copy}
+            className={`${SHARE_BUTTON} border border-[var(--color-line)] text-[var(--color-text)]`}
+          >
+            {copied ? messages.share.copied : labels.shareCopy}
+          </button>
+        </div>
+        {nativeShare && (
+          <button
+            type="button"
+            data-ux-key={epicUxKey("07", "share_native")}
+            onClick={share}
+            className={`${SHARE_BUTTON} mt-2 w-full border border-[var(--color-line)] text-[var(--color-text)]`}
+          >
+            {labels.shareNative}
+          </button>
+        )}
+      </section>
+    </TrackOnFirstView>
+  );
 }
 
-/** 스텁이다. 궁합 공유 주소는 구현 task 가 채운다. */
+/** 보내는 궁합 주소. 지금 궁합 화면 주소 그대로이고 쿼리·해시·추적 값을 붙이지 않는다. */
 export function matchShareUrl(origin: string, locale: AppLocale, matchId: string): string {
-  void origin;
-  void locale;
-  void matchId;
-  return "";
+  return `${origin}${publicPath(locale, `/match/${matchId}`)}`;
 }
