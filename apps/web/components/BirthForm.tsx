@@ -20,10 +20,19 @@ interface Props {
   /** 궁합 폼일 때 초대한 사람의 아이디를 함께 보낸다. */
   inviterId?: string;
   nicknameLabel?: string;
-  /** 인수 시험이 요소를 찾는 data-ux-key 값. 넘기지 않으면 속성을 달지 않는다. */
-  uxKeys?: { form?: string; date?: string; place?: string; submit?: string; error?: string };
+  /**
+   * 인수 시험이 요소를 찾는 data-ux-key 값. 넘기지 않으면 속성을 달지 않는다.
+   * `submit` 은 버튼에, `submitText` 는 버튼 안 글자에 단다. 한 요소에 Key 를 둘 달 수 없어 옛 Key 를 글자로 옮길 때 쓴다.
+   */
+  uxKeys?: { form?: string; date?: string; place?: string; submit?: string; submitText?: string; error?: string };
   /** 폼 안에 더 실을 칸(시작 표시 숨은 칸). 넘기지 않으면 그리지 않는다. */
   extraFields?: ReactNode;
+  /** 폼의 첫 자식으로 둘 폼 제목. 넘기지 않으면 그리지 않는다. */
+  heading?: ReactNode;
+  /** 폼 제목 다음, 첫 칸 앞에 둘 개인정보 한 줄 요약. */
+  summary?: ReactNode;
+  /** 제출 버튼 바로 앞에 둘 개인정보 안내 전문. */
+  notice?: ReactNode;
 }
 
 export function BirthForm({
@@ -34,6 +43,9 @@ export function BirthForm({
   nicknameLabel,
   uxKeys,
   extraFields,
+  heading,
+  summary,
+  notice,
 }: Props) {
   const { locale, t: messages } = useI18n();
   const t = messages.birthForm;
@@ -71,14 +83,8 @@ export function BirthForm({
       className="mt-8 space-y-6"
       data-ux-key={uxKeys?.form}
     >
-      {/* 저장하고 결과 페이지로 넘어가 계산이 끝날 때까지 덮어 둔다.
-          입력이 잘못돼 되돌아오면 pending 이 풀리며 사라진다. */}
-      {pending && <LoadingScreen variant={inviterId ? "match" : "reading"} />}
-
-      {/* 서버가 오류 문구와 넘어갈 주소를 이 언어로 만든다. */}
-      <input type="hidden" name="locale" value={locale} />
-      {extraFields}
-      {inviterId && <input type="hidden" name="inviterId" value={inviterId} />}
+      {heading}
+      {summary}
 
       <div>
         <label
@@ -270,14 +276,26 @@ export function BirthForm({
         </p>
       )}
 
+      {notice}
+
+      {/* 안내 전문 바로 다음 형제가 제출 버튼이어야 해서 숨은 칸과 대기 표시는 버튼 뒤에 둔다. */}
       <button
         type="submit"
         disabled={pending}
         data-ux-key={uxKeys?.submit}
         className={`${buttonPrimary} w-full`}
       >
-        {pending ? t.pending : submitLabel}
+        <span data-ux-key={uxKeys?.submitText}>{pending ? t.pending : submitLabel}</span>
       </button>
+
+      {/* 서버가 오류 문구와 넘어갈 주소를 이 언어로 만든다. */}
+      <input type="hidden" name="locale" value={locale} />
+      {extraFields}
+      {inviterId && <input type="hidden" name="inviterId" value={inviterId} />}
+
+      {/* 저장하고 결과 페이지로 넘어가 계산이 끝날 때까지 덮어 둔다.
+          입력이 잘못돼 되돌아오면 pending 이 풀리며 사라진다. */}
+      {pending && <LoadingScreen variant={inviterId ? "match" : "reading"} />}
     </form>
   );
 }
