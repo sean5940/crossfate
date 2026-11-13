@@ -73,7 +73,7 @@ superseded-by: null
 | `apps/web/components/result-layout/ResultLoadingIndicator.tsx` | 수정 | 안쪽 `role="status"` 요소에 `01.loading_indicator` 를 달고 바깥 요소에 `02.page_loading` 을 단다. 문구·자리표시는 그대로 | read |
 | `apps/web/components/result-layout/__tests__/ResultLoadingIndicator.test.tsx` | 수정 | 마지막 케이스(진행 문구 요소의 Key 단언)만 새 Key 자리로. 나머지 다섯 케이스는 그대로 | read |
 | `apps/web/test-support/epic-20261104/screens.ts` | 수정 | `streamRouteForTest` 구현(batch 3). `screenTextForTest` 의 홈·그룹·결제 시각 보강(batch 5) | read |
-| `apps/web/i18n/open-step-checkout.json` | 수정 | ko `openStepContract.deliveryMethod` 를 해요체로. 값은 `RECEIPT_DELIVERY_METHOD_KO`(`lib/receipt.ts` 32줄)와 같은 뜻 | read |
+| `apps/web/i18n/open-step-checkout.json` | 수정 | ko `openStepContract.deliveryMethod` 를 해요체로. 값은 brief 「제공 방법 칸 문장」(388줄)과 `RECEIPT_DELIVERY_METHOD_KO`(`lib/receipt.ts` 32줄)와 같은 글자 | read |
 | `apps/web/scripts/qa/contrast-audit.ts` | 수정 | `AUDIT_SCREENS`·`SITE_THEMES`·`auditContrast`·`main` 몸체. Playwright·axe 동적 import | read |
 | `apps/web/scripts/qa/__tests__/contrast-audit.test.ts` | 신규 | 위반 수 모으기 / 종료 코드 / 주소 자리표시 채우기 / 화면 목록이 아홉 화면을 덮는지 | read |
 | `apps/web/test-support/__tests__/adr-0029-exports.test.ts` | 수정 | `SITE_THEMES` 단언 한 줄(284행 근처)을 `["light"]` 로 | read |
@@ -163,6 +163,7 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 
 - 결정 기록 (2026-11-13, 하네스): `test/acceptance/epic-20261104/task6-events.test.tsx`, `integration_test/acceptance/open-to-unlock/support/ux-copy.ts` 은 낡았거나 테스트 계획과 달라 이 task 구현 위에서 red 였다. 엔지니어 쓰기 범위 밖이라 이 PR 에서 바꾸지 않았고 QA 시험 수정 task TASK-18(PR #506)가 테스트 계획대로 고쳐 에픽 브랜치에 머지했다. 이 브랜치에 에픽 브랜치를 합쳤고 V 판정은 합친 코드에서 다시 돈 검증 결과를 따른다 <!-- test-fix: TASK-18 -->
 - 게이트 red 재개 기록 (2026-11-14): 하네스 검증이 head `1a92c43` 에서 단위 시험 게이트를 red 로 봤다(실패한 시험 이름은 막힘 기록과 드레인 로그에 남지 않았다). 같은 트리(`e90153431c`)를 이 worktree 에서 래퍼 전체로 다시 돌리니 `GATE_VERIFY_RESULT=green checks=5` 였다. 코드 차이 없이 결과가 갈렸으므로 워커 여럿이 함께 돌 때의 부하 실패로 본다. 이 PR 이 더한 단위 시험 중 jsdom 렌더를 하면서 시간 한도를 올리지 않은 `PageLoadingIndicator.test.tsx` 에 규약대로 `vi.setConfig({ testTimeout: 60_000 })` 을 넣었다. 나머지 새 시험은 이미 한도를 올렸거나(`seed-fixtures`·`haeyo-check`) 가짜 모듈만 쓰는 순수 함수 시험(`contrast-audit`·`first-view-check`·`deploy-checklist`)이다
+- 검토 지적 재작업 기록 (2026-11-14): 독립 검토가 `apps/web/i18n/open-step-checkout.json` 12줄 ko `openStepContract.deliveryMethod` 가 brief 「보이는 문구」 표 「제공 방법 칸 문장」(brief.md 388줄)과 글자가 다르다고 짚었다. 지적이 맞다. batch 4 는 연결어미 뒤 쉼표를 빼려고 「보이고,」 를 「보여요.」 로 끊어 두 문장으로 만들었는데 brief 388줄·635줄, `context/TASK-0d.md` 79줄, `apps/web/lib/receipt.ts` 33줄, QA 상수 `integration_test/acceptance/open-to-unlock/support/ux-copy.ts` 57줄이 모두 「…버튼이 보이고, 열어보기를 눌러야 리포트 본문이 열려요. …시작돼요.」 다. 쉼표 규칙(결과 겉면 문구)보다 계획에 적힌 글자를 따르기로 하고 값을 brief 원문 그대로 바꿨다. 바꾼 뒤 `corepack pnpm test test/acceptance/open-to-unlock integration_test/acceptance/open-to-unlock` 44파일 202건 통과(`contract-screen.test.tsx` 포함), `corepack pnpm test test/acceptance/open-to-unlock/contract-screen integration_test/acceptance/epic-20261104/task6- test/acceptance/epic-20261104` 19파일 214건 통과(TC-030 해요체 위반 0 그대로) <!-- style-exempt: 원문 인용 -->
 
 ## N. Notes
 
