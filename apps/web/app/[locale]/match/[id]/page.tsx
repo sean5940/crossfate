@@ -295,9 +295,13 @@ export default async function MatchPage({ params, searchParams }: Params) {
           <StickyBuyBar
             screen="07"
             href={checkoutHref}
-            productLine={`${matchProduct.name} ${fmt(ui.paywall.stickyPrice, {
-              price: withOfferProduct(matchProduct, offer, reportLocale).price.toLocaleString("en-US"),
-            })}`}
+            // 해외 판매는 안내 카드와 같은 가격 줄(달러 참고 + 청구 원화)을 쓴다. 원화만 홀로 보이지 않게 한다.
+            productLine={`${matchProduct.name} ${
+              (offer.kind === "sell" ? formatPriceLine(offer, reportLocale) : null) ??
+              fmt(ui.paywall.stickyPrice, {
+                price: withOfferProduct(matchProduct, offer, reportLocale).price.toLocaleString("en-US"),
+              })
+            }`}
             buttonLabel={guideButtonLabel}
             showAfterId={GUIDE_CARD_ID}
             hideWhenId={MATCH_TAIL_ID}
