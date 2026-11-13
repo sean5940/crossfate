@@ -2,7 +2,7 @@
 
 /**
  * 결제 화면 전체를 jsdom 에서 그려서 체크 칸과 결제 버튼이 예전처럼 이어져 있는지 확인한다.
- * 체크해야 결제 버튼이 켜지는 규칙, 처리 중 화면의 진행 표시 자리, 구매자 정보 칸과 결제 실패 안내의 위치, 안내 띠 두 칸의 글자 모양을 본다.
+ * 체크해야 결제 버튼이 켜지는 규칙, 처리 중 화면의 진행 표시 자리, 구매자 정보 칸과 결제 실패 안내의 위치, 접힘 안 안내와 제한 사실 문장의 글자 모양을 본다.
  *
  * 결제 화면은 라우터 훅과 서버 액션 모듈을 불러서 jsdom 에 그대로 올릴 수 없고 jsdom 에 없는 브라우저 API 도 둘 부른다.
  * 쿼리는 비워 ?pay=failed 가 없는 주소로 두고 서버 액션은 부르지 않는 빈 함수로 바꾼다.
@@ -165,15 +165,25 @@ describe("결제 화면의 구매자 정보 칸과 결제 실패 안내", () => 
 });
 
 describe("결제 화면의 글자 모양", () => {
-  it("청약철회 안내와 누구나 열기 고지는 리포트 자리 안내 띠와 같은 클래스를 모두 가진다", async () => {
+  it("접힘 안 청약철회 안내와 누구나 열기 고지는 면·테두리 없이 16px 글자로 그려진다", async () => {
     const { container } = await renderCheckout("idle");
-    const boxTokens = NOTICE_BOX_CLASS.split(/\s+/);
 
     for (const element of ["withdrawal_notice", "anyone_opens_notice"]) {
       const classes = Array.from(keyed(container, element).classList);
-      for (const token of boxTokens) {
-        expect(classes, `${element} 클래스에 ${token}`).toContain(token);
-      }
+      const boxed = classes.filter((token) => /^(bg-|border|rounded)/.test(token));
+      expect(boxed, `${element} 의 면·테두리 클래스`).toEqual([]);
+      expect(classes, `${element} 글자 크기`).toContain("text-base");
+    }
+  });
+
+  it("제한 사실 문장은 리포트 자리 안내 띠와 같은 클래스를 모두 가진다", async () => {
+    const { container } = await renderCheckout("idle");
+    const sentence = container.querySelector(`[data-ux-key="${uxKeyCheckoutFold("restriction_sentence")}"]`);
+    expect(sentence, "제한 사실 문장").not.toBeNull();
+
+    const classes = Array.from((sentence as Element).classList);
+    for (const token of NOTICE_BOX_CLASS.split(/\s+/)) {
+      expect(classes, `제한 사실 문장 클래스에 ${token}`).toContain(token);
     }
   });
 

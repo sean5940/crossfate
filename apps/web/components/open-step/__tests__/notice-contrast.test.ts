@@ -1,9 +1,12 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { NOTICE_BOX_CLASS } from "../notice-style";
+import { CheckoutOpenStepBlock } from "../CheckoutOpenStepBlock";
+import { getOpenStepCheckoutMessages } from "../checkout-messages";
 
 type Rgb = readonly [number, number, number];
 
@@ -48,17 +51,30 @@ function contrastRatio(first: Rgb, second: Rgb): number {
   return ((lighter ?? 0) + 0.05) / ((darker ?? 0) + 0.05);
 }
 
-function noticeColors(): { text: Rgb; background: Rgb } {
+const BLOCK_MARKUP = renderToStaticMarkup(
+  createElement(CheckoutOpenStepBlock, { messages: getOpenStepCheckoutMessages("ko") }),
+);
+
+/** 렌더한 결제 블록에서 `data-ux-key` 가 `key` 로 끝나는 요소의 class 속성 값을 읽는다. */
+function renderedClass(key: string): string {
+  const found = new RegExp(`<[a-z0-9]+ data-ux-key="[^"]*\\.${key}" class="([^"]*)"`).exec(BLOCK_MARKUP);
+  if (!found || found[1] === undefined) {
+    throw new Error(`렌더한 결제 블록에서 ${key} 요소의 class 를 찾지 못했다`);
+  }
+  return found[1];
+}
+
+function noticeColors(className: string): { text: Rgb; background: Rgb } {
   const background = /bg-\[color-mix\(in_srgb,var\(--color-([a-z-]+)\)_(\d+)%,var\(--color-([a-z-]+)\)\)\]/.exec(
-    NOTICE_BOX_CLASS,
+    className,
   );
-  const text = /text-\[var\(--color-([a-z-]+)\)\]/.exec(NOTICE_BOX_CLASS);
+  const text = /text-\[var\(--color-([a-z-]+)\)\]/.exec(className);
   if (!background || !text) {
-    throw new Error("NOTICE_BOX_CLASS 에서 배경 혼합색이나 글자색 토큰을 찾지 못했다");
+    throw new Error("제한 사실 문장 class 에서 배경 혼합색이나 글자색 토큰을 찾지 못했다");
   }
   const [, first, percent, second] = background;
   if (first === undefined || percent === undefined || second === undefined || text[1] === undefined) {
-    throw new Error("NOTICE_BOX_CLASS 의 색 토큰 이름을 읽지 못했다");
+    throw new Error("제한 사실 문장 class 의 색 토큰 이름을 읽지 못했다");
   }
   return {
     text: tokenColor(text[1]),
@@ -66,16 +82,24 @@ function noticeColors(): { text: Rgb; background: Rgb } {
   };
 }
 
-describe("안내 문구와 누구나 열기 고지 칸의 색 대비", () => {
+describe("결제 화면 제한 사실 띠의 색 대비", () => {
   // 계산식이 틀리면 아래 대비 검사가 거짓으로 통과하므로 값이 정해진 쌍으로 먼저 확인한다.
   it("검정 글자와 흰 배경의 대비를 21로 계산한다", () => {
     expect(contrastRatio([0, 0, 0], [255, 255, 255])).toBeCloseTo(21, 5);
   });
 
-  // 팔레트 토큰이나 칸 클래스가 바뀌어도 글자가 읽히지 않게 되는 일을 조용히 두지 않으려는 검사다.
-  it("안내 문구 칸의 글자와 배경 대비는 4.5:1 이상이다", () => {
-    const { text, background } = noticeColors();
+  // 팔레트 토큰이나 띠 클래스가 바뀌어도 글자가 읽히지 않게 되는 일을 조용히 두지 않으려는 검사다.
+  it("화면에 그린 제한 사실 문장의 글자와 배경 대비는 4.5:1 이상이다", () => {
+    const { text, background } = noticeColors(renderedClass("restriction_sentence"));
 
     expect(contrastRatio(text, background)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  // 결제 화면은 상자 안에 상자를 두지 않는다. 띠 면은 제한 사실 문장 하나에만 둔다.
+  it("결제 전 안내 접힘 안 세 문단은 배경색 클래스 없이 그려진다", () => {
+    for (const key of ["delivery_method", "withdrawal_notice", "anyone_opens_notice"]) {
+      const classes = renderedClass(key).split(/\s+/);
+      expect(classes.filter((token) => token.startsWith("bg-")), `${key} 의 배경색 클래스`).toEqual([]);
+    }
   });
 });
