@@ -70,9 +70,17 @@ const FORBIDDEN = [
   [/opacity/i, "opacity"],
   [/xlink:href/i, "xlink:href"],
   [/href\s*=\s*["']https?:/i, "외부 href"],
+  // 아래 셋은 칠 색 검사(속성·style 속성만 본다)를 비켜 갈 수 있어 쓰지 않는다.
+  [/<style\b/i, "style 요소"],
+  [/<use\b/i, "use 요소"],
+  [/<image\b/i, "image 요소"],
 ];
 
 const pairs = typeArtPairs();
+if (pairs.length !== 32) {
+  console.error(`유형 이름 대응에서 ${pairs.length} 쌍을 읽었습니다. 32 쌍이어야 합니다(typeNames.ts 의 TYPE_ART 꼴이 바뀌었는지 보세요).`);
+  process.exit(1);
+}
 const allowed = new Set(pastelTokenValues());
 const outDir = path.join("apps", "web", "public", "types");
 mkdirSync(outDir, { recursive: true });

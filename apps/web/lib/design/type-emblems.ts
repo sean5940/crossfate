@@ -8,13 +8,10 @@
 import type { TypeKey } from "@crossfate/axes";
 import { typeNames } from "@crossfate/narrate";
 
-/**
- * 유형 이름 대응의 그림 이름(`bright-falcon.webp` 처럼 옛 확장자가 붙어 있다)을 SVG 공개 경로로 옮긴다.
- * 화면 컴포넌트가 `profile.typeArt` 만 들고 있을 때 쓴다.
- */
-export function emblemPathForArt(art: string): string {
-  return `/types/${art.replace(/\.[a-z0-9]+$/i, "")}.svg`;
-}
+import { emblemPathForArt } from "./emblem-path";
+
+/** 화면 컴포넌트가 `profile.typeArt` 만 들고 있을 때 쓴다. 클라이언트 컴포넌트는 `./emblem-path` 에서 직접 가져온다. */
+export { emblemPathForArt };
 
 /** 유형 키의 그림 SVG 공개 경로다. 그림 이름은 언어와 상관없어 한국어 묶음에서 읽는다. */
 export function typeEmblemPath(typeKey: TypeKey): string {

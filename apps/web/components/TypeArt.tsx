@@ -7,7 +7,7 @@ import type { EmblemSpec } from "@crossfate/narrate";
 import { useI18n } from "@/i18n/client";
 import { fmt } from "@/i18n/format";
 import { ART_VERSION } from "@/lib/artVersion";
-import { emblemPathForArt } from "@/lib/design/type-emblems";
+import { emblemPathForArt } from "@/lib/design/emblem-path";
 
 import { Emblem } from "./Emblem";
 import { LoadingOrbit } from "./LoadingScreen";
