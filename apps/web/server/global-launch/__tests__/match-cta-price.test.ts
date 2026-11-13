@@ -73,7 +73,10 @@ describe("영어 결과 화면 궁합 안내 줄의 가격", () => {
 
   // 한국어 결과라도 해외 접속이면 결제 구획이 2,900원으로 판다. 안내 줄도 같은 가격을 적는다.
   it("한국어 결과에 스위치를 켠 US 접속이면 결제 구획과 같은 2,900원을 적는다", () => {
-    expect(note(koUi.result.matchCtaNote, "US", "ko", true)).toBe("링크를 보내면 상대는 생일만 넣으면 돼요 · 궁합 풀이 2,900원");
+    expect(koUi.result.matchCtaNote).toContain("궁합 풀이 1,000원");
+    expect(note(koUi.result.matchCtaNote, "US", "ko", true)).toBe(
+      koUi.result.matchCtaNote.replace("궁합 풀이 1,000원", "궁합 풀이 2,900원"),
+    );
   });
 });
 

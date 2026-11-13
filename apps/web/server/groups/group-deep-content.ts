@@ -15,7 +15,7 @@ import type { GroupStore } from "./group-store";
 import { workAxisScores } from "./work-axes";
 import type { WorkAxisId } from "./work-axes";
 
-export const GROUP_DEEP_SECTION_TITLES = ["축별 점수", "축별 풀이", "같이 일하는 요령"] as const;
+export const GROUP_DEEP_SECTION_TITLES = ["일하는 방식 점수", "일하는 방식 풀이", "같이 일하는 요령"] as const;
 
 export const GROUP_TIPS_ONLY_TOC = ["같이 일하는 요령"] as const;
 

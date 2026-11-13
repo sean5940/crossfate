@@ -1,9 +1,9 @@
 /**
  * 개인 결과 한국어 문장의 문체 규칙 표.
  *
- * `docs/conventions.md` 7번 섹션 「사용자 노출 문구 규약」 표의 128·130·132·133행에서 옮겼다.
- * 기준 커밋 c5be53b06c59f52dcbd42d0937229e2bad5dce46 (`git log -1 --format=%H -- docs/conventions.md`).
- * 129·131행(궁합·FAQ)은 개인 결과 문장 범위 밖이라 넣지 않는다.
+ * `docs/conventions.md` 7번 섹션 「사용자 노출 문구 규약」 표의 133·135·137·138행에서 옮겼다.
+ * 기준 커밋 0c86bf31be848bdbaca7b41913d324d991ad398d (`git log -1 --format=%H -- docs/conventions.md`).
+ * 134·136행(궁합·FAQ)은 개인 결과 문장 범위 밖이라 넣지 않는다.
  */
 export interface StyleRule {
   id: string;
@@ -12,9 +12,9 @@ export interface StyleRule {
   source: string;
 }
 
-const SURFACE_SOURCE = "docs/conventions.md 128행 개인 결과 내부 용어 금지어";
-const TERM_SOURCE = "docs/conventions.md 130행 축별 서술문 전문 용어 금지어";
-const AI_SOURCE = "docs/conventions.md 132행 결과 겉면 AI 투 표현 금지어";
+const SURFACE_SOURCE = "docs/conventions.md 133행 개인 결과 내부 용어 금지어";
+const TERM_SOURCE = "docs/conventions.md 135행 축별 서술문 전문 용어 금지어";
+const AI_SOURCE = "docs/conventions.md 137행 결과 겉면 AI 투 표현 금지어";
 
 function words(prefix: string, source: string, list: readonly string[]): StyleRule[] {
   return list.map((match, i) => ({
@@ -65,7 +65,7 @@ export const STYLE_RULES_KO: readonly StyleRule[] = [
     id: "pattern-comma-01",
     kind: "pattern",
     match: /(다가|는데|지만|면서|어서|아서|니까|고), /,
-    source: "docs/conventions.md 133행 결과 겉면 연결어미 뒤 쉼표",
+    source: "docs/conventions.md 138행 결과 겉면 연결어미 뒤 쉼표",
   },
 ];
 

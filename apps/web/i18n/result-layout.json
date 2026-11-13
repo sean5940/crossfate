@@ -3,7 +3,7 @@
     "fortuneSummaryTitle": "올해의 운세",
     "personalityTitle": "성격 설명",
     "loading": "결과를 불러오고 있어요",
-    "birthTimeNotice": "출생 시각을 넣지 않아 시간에 따라 달라지는 풀이는 빼고 봤어요."
+    "birthTimeNotice": "태어난 시간을 넣지 않아서 시간이 있어야 나오는 풀이는 뺐어요."
   },
   "en": {
     "fortuneSummaryTitle": "Your year ahead",

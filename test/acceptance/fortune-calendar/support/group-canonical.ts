@@ -4,10 +4,11 @@
  * 구현의 메시지 상수는 함수 칸(`linkLabel`·`selfLabel` 같은 것)이 섞여 있어 `expectMessagesEqual` 에 그대로 넘길 수 없다.
  * `textOnly` 가 글자 칸만 남기고, 아래 정본 세 개와 견준다. 함수 칸의 결과는 시험이 필요한 자리에서 따로 부른다.
  * 이 에픽이 바꾸는 문구(`peersHeading`·`deepTitle`·`confirmKeptLeave`·`confirmKeptDelete`)는 ADR-0029 2.9 에 따라 `GROUP_PAGE_MESSAGES_KO` 에서 읽는다.
+ * 세 화면의 제목(copy-review G9 「동료」 판)도 같은 까닭으로 `GROUP_AREA_MESSAGES_KO`·`JOIN_MESSAGES_KO`·`GROUP_PAGE_MESSAGES_KO` 에서 읽는다.
  * 나머지 칸은 화면 명세 문구 글자라서 구현이 한 글자라도 다르면 시험 맨 앞에서 잡힌다.
  */
 
-import { GROUP_PAGE_MESSAGES_KO } from "@/components/fortune-calendar/group-messages";
+import { GROUP_AREA_MESSAGES_KO, GROUP_PAGE_MESSAGES_KO, JOIN_MESSAGES_KO } from "@/components/fortune-calendar/group-messages";
 
 export function textOnly(messages: object): Record<string, string> {
   return Object.fromEntries(Object.entries(messages).filter((entry): entry is [string, string] => typeof entry[1] === "string"));
@@ -15,7 +16,7 @@ export function textOnly(messages: object): Record<string, string> {
 
 /** UXDR-0007 2절 표의 그룹 자리(화면 05) 문구. */
 export const CANONICAL_GROUP_AREA: Record<string, string> = {
-  title: "직장 동료와 궁합 보기",
+  title: GROUP_AREA_MESSAGES_KO.title,
   linksHeading: "내가 든 그룹",
   roleCreator: "내가 만든 그룹",
   roleInvited: "초대받아 들어간 그룹",
@@ -31,7 +32,7 @@ export const CANONICAL_GROUP_AREA: Record<string, string> = {
 
 /** UXDR-0007 2절 표의 들어오기 화면(화면 06) 문구. */
 export const CANONICAL_JOIN: Record<string, string> = {
-  title: "직장 그룹 궁합 초대",
+  title: JOIN_MESSAGES_KO.title,
   groupExists: "동료가 직장 그룹 궁합에 초대했어요. 내 생년월일을 넣고 들어오면 그룹 동료들과 나 사이의 궁합을 볼 수 있어요.",
   deviceNotice: "이미 이 그룹에 들어왔다면 처음 들어온 기기에서 그룹을 열어 주세요. 여기서 다시 들어오면 새 동료로 한 번 더 들어가게 돼요.",
   birthLabel: "생년월일",
@@ -45,7 +46,7 @@ export const CANONICAL_JOIN: Record<string, string> = {
 
 /** UXDR-0007 2절 표의 그룹 페이지(화면 07) 글자 칸. 함수 칸은 뺐다. */
 export const CANONICAL_GROUP_PAGE: Record<string, string> = {
-  title: "우리 직장 그룹",
+  title: GROUP_PAGE_MESSAGES_KO.title,
   peersHeading: GROUP_PAGE_MESSAGES_KO.peersHeading,
   solo: "지금 그룹에 동료가 없어요. 아래 초대 링크를 보내 동료를 초대해 보세요.",
   inviteLinkLabel: "초대 링크",
