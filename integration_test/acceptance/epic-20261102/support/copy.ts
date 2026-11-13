@@ -2,7 +2,7 @@
  * epic-20261102 인수 테스트가 기대값으로 쓰는 문구 상수다.
  * 값은 화면 명세 3절(`context/TASK-1.md` 2~7절 표)에서 글자 그대로 옮겼다. 다만 epic-20261104 가 바꾸는 칸은 ADR-0029 2.9 에 따라
  * 운영 상수에서 읽는다: 홈 소개 제목과 카드 셋의 이름·설명은 `HOME_MESSAGES_KO`, 결제 안내 접힘 문구는 `CHECKOUT_FOLD_MESSAGES_KO` 와
- * `getCheckoutLegalMessages`(`KO_LEGAL_COPY`). 나머지 칸은 글자 그대로 두고 구현 상수를 읽지 않는다.
+ * `getCheckoutLegalMessages`(`KO_LEGAL_COPY`), 궁합 시작 표시의 입력 화면 제목과 결과 자리 제목은 `START_INTENT_MESSAGES`. 나머지 칸은 글자 그대로 두고 구현 상수를 읽지 않는다.
  *
  * `assertCopyEqualsAdrConstants` 는 이 상수와 ADR 상수를 글자 비교한다. TC 의 각 `it` 첫 줄에서 그 시험이 쓰는 묶음만 골라 부른다
  * (구현 task 가 자기 묶음만으로 red→green 하도록 나눴다).
@@ -16,6 +16,7 @@ import { expect } from "vitest";
 import { HOME_MESSAGES_KO } from "@/components/home/messages";
 import { CHECKOUT_FOLD_MESSAGES_KO } from "@/components/open-step/checkout-messages";
 import { getCheckoutLegalMessages } from "@/components/open-step/legal-editions";
+import { START_INTENT_MESSAGES } from "@/components/start-intent/messages";
 
 /** 판을 고르는 시각이다. 렌더도 같은 시계를 쓰므로 지금 판과 새 판 어느 쪽에서도 같은 글이 나온다. */
 const KO_LEGAL_COPY = getCheckoutLegalMessages("ko", "luck-deep", new Date());
@@ -56,9 +57,9 @@ export const START_COPY = {
       slotHeading: "여기서 그룹 운세를 시작해요",
     },
     match: {
-      birthTitle: "궁합을 시작해요",
+      birthTitle: START_INTENT_MESSAGES.ko.match!.birthTitle,
       birthLead: "먼저 내 생년월일을 넣어요. 결과가 나오면 궁합 초대 자리로 바로 가요.",
-      slotHeading: "여기서 궁합을 시작해요",
+      slotHeading: START_INTENT_MESSAGES.ko.match!.slotHeading,
     },
   },
   en: {

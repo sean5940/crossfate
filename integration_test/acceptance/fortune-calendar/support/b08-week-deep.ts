@@ -3,8 +3,8 @@
  *
  * - `valueOf(settled, what)`: `settle` 결과가 던지지 않았다고 먼저 단언하고 값을 꺼낸다. 던졌으면 `what` 을 적은 assertion 으로 떨어진다.
  * - `weekDeepMessagesFlat()`·`WEEK_DEEP_MESSAGES_CANONICAL`: 이번 주 상세 자리 문구(`periodDeepMessagesKo`)를 칸마다 글자로 편 값과
- *   UXDR-0005 2절·화면 명세 01 의 정본 문구다. 정본 쪽은 `pastHeading`·`pastItem` 만 글자이고 나머지 칸은 ADR-0029 2.9 에 따라
- *   `periodDeepMessagesKo` 의 기준 주 값을 읽는다. 값이 함수인 칸(`pastItem`)은 `2026-10-05` 로 불러 편다.
+ *   UXDR-0005 2절·화면 명세 01 의 정본 문구다. 정본 쪽은 `pastItem` 만 글자이고 나머지 칸(epic-20261104 가 「지난 주 자세한 풀이」로 바꾼
+ *   `pastHeading` 포함)은 ADR-0029 2.9 에 따라 `periodDeepMessagesKo` 의 기준 주 값을 읽는다. 값이 함수인 칸(`pastItem`)은 `2026-10-05` 로 불러 편다.
  * - `DEEP_AREA_QUERY`: 제목이 `이번 주 상세` 인 `01.deep_area` 를 고르는 질의다(`areaTextByTitle`·`areaItems` 에 넘긴다).
  * - `areaItems(html, query, key)`: 질의로 고른 영역 안 `key` 요소들의 글자를 문서 순서로 낸다. 영역이 없으면 null 이다.
  * - `weekForbidden(matchId, pair, week)`: 그 궁합 그 주의 본문 금지 목록이다(테스트 계획 1절). 상세 풀이 조각, 데이트 코스 문장,
@@ -81,7 +81,7 @@ export const WEEK_DEEP_MESSAGES_CANONICAL: Record<string, string> = {
   errorServer: WEEK_DEEP_NOW.preOpen.errorServer,
   errorOffline: WEEK_DEEP_NOW.preOpen.errorOffline,
   paidNotice: WEEK_DEEP_NOW.paidNotice,
-  pastHeading: "지난 주 상세",
+  pastHeading: WEEK_DEEP_NOW.pastHeading,
   pastItem: "10월 5일 주",
 };
 
