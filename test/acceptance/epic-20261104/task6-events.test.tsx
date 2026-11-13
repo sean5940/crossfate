@@ -183,24 +183,41 @@ async function matchCount(): Promise<number> {
   return row?.n ?? 0;
 }
 
-/** 결제 대행 대역이다. 준비 요청을 로그에 `gateway.prepare` 로 쌓고 실패로 답해 결제창이 열리지 않게 한다. */
-async function installGatewayDouble(log: Log): Promise<{ prepared: () => number }> {
+/**
+ * 결제 대행 대역이다. 테스트 계획 TC-043 전제대로 결제창 여는 쪽(`getPaymentWindowOpener`)을 대역으로 둔다.
+ * 서버 준비 요청은 결제창 값을 돌려주는 성공으로 답해 결제창 열기까지 가게 하고 로그에 `gateway.prepare` 로 쌓는다.
+ * 결제창 열기는 로그에 `gateway.open` 으로 쌓고 손님이 닫은 것으로 답해 실제 결제창(포트원 SDK)을 부르지 않는다.
+ */
+async function installGatewayDouble(log: Log): Promise<{ prepared: () => number; opened: () => number }> {
   const purchase = await import("@/lib/purchase");
+  const paymentWindow = await import("@/components/global-launch/payment-window");
   let prepared = 0;
+  let opened = 0;
   vi.spyOn(purchase, "paymentAdapter").mockImplementation(
     () =>
       ({
         live: false,
         notice: "devNotice",
-        prepare: async () => {
+        prepare: async ({ orderName, amount }) => {
           prepared += 1;
           log.add("gateway.prepare");
-          return { ok: false };
+          return {
+            ok: true,
+            mode: "window",
+            checkout: { storeId: "store-test", channelKey: "channel-test", paymentId: "payment-test", orderName, totalAmount: amount, customData: "" },
+          };
         },
         confirm: async () => ({ ok: false, retryable: false }),
       }) as ReturnType<typeof purchase.paymentAdapter>,
   );
-  return { prepared: () => prepared };
+  vi.spyOn(paymentWindow, "getPaymentWindowOpener").mockImplementation(() => ({
+    open: async () => {
+      opened += 1;
+      log.add("gateway.open");
+      return { kind: "cancelled" };
+    },
+  }));
+  return { prepared: () => prepared, opened: () => opened };
 }
 
 /** 결과 화면을 그리고 안내 카드 버튼의 주소를 낸다. 못 찾으면 빈 문자열이다. */
@@ -280,12 +297,13 @@ describe("결제 화면 보기 이벤트", () => {
     expect(pay, "결제 버튼").not.toBeNull();
     if (consent !== null) press(consent);
     if (pay !== null) press(pay);
-    await waitFor(() => expect(gateway.prepared(), "결제 대행 준비 요청 수").toBe(1), { timeout: 5000 });
+    await waitFor(() => expect(gateway.opened(), "결제 대행 결제창 열기 수").toBe(1), { timeout: 5000 });
 
     const clicks = callsNamed(probe, "purchase_button_click");
+    expect(gateway.prepared(), "결제 대행 준비 요청 수").toBe(1);
     expect(clicks, "purchase_button_click 수").toHaveLength(1);
     expect(customParams(clicks[0] as NonNullable<(typeof clicks)[number]>), "purchase_button_click 매개변수").toEqual({ product: "luck-deep" });
-    expect(log.isBefore("gtag.event:purchase_button_click", "gateway.prepare"), "purchase_button_click 이 결제 대행 호출보다 앞").toBe(true);
+    expect(log.isBefore("gtag.event:purchase_button_click", "gateway.open"), "purchase_button_click 이 결제 대행 결제창 열기보다 앞").toBe(true);
   });
 });
 
