@@ -1,13 +1,14 @@
 // @vitest-environment node
 /**
  * 판매 화면 시험 진입점의 `salesOpen` 칸을 본다(ADR-0012 `locale_closed`).
- * 거짓이면 영어 결과 페이지를 404 없이 그리되 판매가 닫힌 문맥이라 유료 안내 자리가 없어야 한다.
- * 비우면 지금 동작 그대로다. 같은 해외 접속 영어 결과를 칸을 비워 그리면 안내 자리가 있어서 빈 페이지끼리 통과하지 않는다.
+ * 거짓이면 영어 결과 페이지를 404 없이 그리되 판매가 닫힌 문맥이라 유료 안내 자리(구매 안내 카드)가 없어야 한다.
+ * 비우면 지금 동작 그대로다. 같은 해외 접속 영어 결과를 칸을 비워 그리면 안내 카드가 있어서 빈 페이지끼리 통과하지 않는다.
  * 서버 모듈 대체 머리는 offer-area-pages.test.tsx 와 같다.
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { epicUxKey } from "@/components/checkout/ux-key";
 import { resultPageElement, saleContextOfInput } from "@/components/global-launch/__tests__/sale-screens";
 import { paidEntryOpenForLocale } from "@/server/global-launch/sale-offer";
 
@@ -86,17 +87,19 @@ describe("판매 화면 시험 진입점의 salesOpen 칸", () => {
   it("salesOpen 거짓인 영어 결과 페이지는 404 없이 그려지고 유료 안내 자리가 없다", async () => {
     const areaKey = support.glKeys["02.offer_area"] as string;
     const buyKey = support.glKeys["02.buy_button"] as string;
+    const cardKey = epicUxKey("03", "guide_card");
 
-    // 칸을 비우면 해외 접속 영어 결과에 안내 자리가 있다. 아래 단언이 빈 페이지끼리 통과하지 않게 먼저 본다.
+    // 칸을 비우면 해외 접속 영어 결과에 안내 카드가 있다. 아래 단언이 빈 페이지끼리 통과하지 않게 먼저 본다.
     const open = await support.renderOk("영어 결과 US 판매 열림", () =>
       resultPageElement({ locale: "en", country: "US", id: "sales-open-en" }),
     );
-    expect(support.countOfKey(open, areaKey), "판매 열림 안내 자리 수").toBe(1);
+    expect(support.countOfKey(open, cardKey), "판매 열림 안내 카드 수").toBe(1);
 
     const closed = await support.renderOk("영어 결과 US 판매 닫힘", () =>
       resultPageElement({ locale: "en", country: "US", id: "sales-closed-en", salesOpen: false }),
     );
     expect(closed.length, "판매 닫힘 렌더 HTML 길이").toBeGreaterThan(0);
+    expect(support.countOfKey(closed, cardKey), "판매 닫힘 안내 카드 수").toBe(0);
     expect(support.countOfKey(closed, areaKey), "판매 닫힘 안내 자리 수").toBe(0);
     expect(support.countOfKey(closed, buyKey), "판매 닫힘 구매 버튼 수").toBe(0);
   });
