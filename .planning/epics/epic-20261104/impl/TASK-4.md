@@ -215,6 +215,15 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 - 탐침: `golden-private.test.ts` 를 `-u` 로 다시 뽑자 바뀐 파일은 초대 골든 하나였고 다시 돌리면 green 이었다. 새 판에는 TASK-2 배치 Key(`ux.epic_20261104.06.invite_form`)가 그대로 있고 문장만 「궁합을 봐요」「결과에 이 이름으로 나와요」로 바뀌었다. 탐침은 epic root 판으로 다시 써 되돌렸다(`git status` 빈 출력).
 - 맞는 골든은 TASK-2 배치에 이 task 새 문장을 얹은 판이다. QA 시험 수정 task 가 이 가지 위에서 다시 뽑으면 된다. 근거 원문은 6.1 과 같다.
 
+### 6.6 결정 기록: TASK-10 접힘 안 모양 고침 뒤 유료 안내·비공개 골든(시험 수정 요청, 2026-11-13)
+
+- 하네스가 PR 가지에 `origin/epic/epic-20261104`(`ee5d13ec`, TASK-1·TASK-10 머지 판)를 합치다 QA 골든 셋이 충돌했다: `test/acceptance/result-expectation-gap/__golden__/paid-slot.unpurchased.ko.html`, `test/acceptance/seo-geo-aeo/__golden__/private-match.ko.html`·`private-result.ko.html`. 충돌 구간마다 epic root 쪽만 남겨 병합 커밋 `9a2fc1de` 로 끝냈다. `git diff --stat MERGE_HEAD` 로 보면 비공개 골든 둘은 epic root 와 바이트가 같고 `paid-slot.unpurchased` 는 충돌 밖 머리 주석 한 줄(이 가지의 TASK-12 병합 기록)만 다르다. 코드 파일은 충돌이 없었다.
+- 병합 뒤 게이트 래퍼는 `haeyo.test.ts` 「빈 문자열 칸과 약관 본문 출처는 담지 않는다」 하나로 red 였다. epic root 가 영수증 제공 방법(`RECEIPT_DELIVERY_METHOD_KO`)에 해요체 글을 넣어 「지금 비어 있다」 는 전제 단언이 낡았다. 그 전제 줄만 빼고(`9d9b39c2`) 빈 칸을 목록에서 빼는지 보는 본 단언은 그대로 뒀다. 다시 돌린 래퍼는 `GATE_VERIFY_RESULT=green checks=5 sha=9d9b39c2`.
+- V2·V3: `task4-copy`·`task4-selection-golden` 7/7 통과.
+- 인수 시험 red 셋: TC-result-expectation-gap-006(유료 상품 안내 글)·008(유료 안내 자리 골든)·TC-seo-geo-aeo-010(비공개 골든). cut base `ee5d13ec` 를 `.worktrees/wt-epic-20261104-TASK-4-base` 에 따로 받아 같은 시험(`test/acceptance/result-expectation-gap`·`integration_test/acceptance/result-expectation-gap`·`golden-private`)을 돌리면 63/63 통과로 셋 모두 green 이다. 이 가지에서만 red 다.
+- 원인은 이 task 가 의도해 바꾼 화면 문장이다. 병합 전 이 가지 골든과 epic root 골든을 `git diff --word-diff=porcelain 9a2fc1de^1 9a2fc1de` 로 견주면 갈래가 둘이다. (1) epic root 의 TASK-10 이 바꾼 접힘 안 모양(띠 칸·제한 문장 왼쪽 줄·동의 칸 상자 제거, `font-normal`·`min-h-11` 등) (2) 이 task 의 문장(A15 「본 것」, A16 `devNotice` 해요체, D7 눈썹 「궁합」, E1 `birthTimeNotice`, B 계열 사전 문장, G3·G4 제목, 궁합 안내 「생년월일만」 등). epic root 골든은 (1) 은 새 판이고 (2) 는 옛 글이다.
+- 맞는 골든은 epic root 판의 접힘 안 모양에 이 task 새 문장을 얹은 판이다. QA 시험 수정 task 가 이 가지 위에서 다시 뽑으면 된다. 엔지니어 가지에서 다시 뽑으면 범위 위반이라 탐침(`-u`)은 하지 않았고 base 대조와 단어 차이로 판정했다. 근거 원문은 6.1 과 같다.
+
 ## N. Notes
 
 ### N.1 도구 설계
