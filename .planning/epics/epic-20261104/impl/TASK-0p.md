@@ -134,7 +134,48 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 비어 있으면 `_N/A_` 
 | 4 | V1 충족 · integration `corepack pnpm test integration_test/acceptance/epic-20261104/task5-result.test.ts integration_test/acceptance/epic-20261104/task5-entry.test.ts --reporter=json --outputFile=/tmp/task0p-b4.json`: TC-014·028 포함 열한 TC 모두 `AssertionError` 로 실패, 통과 0, 보류·todo 0, 파일 단위 오류 없음. 게이트 래퍼 `--only` 두 파일도 `GATE_PARTIAL_RESULT=red` (재조정 없음)<br>머리 단언 `assertResultCopy` 가 6칸 어긋남으로 먼저 실패한다. 본문은 탐침 실행으로 별도 확인 | skip: 신규 시험 파일뿐이다 | 탐침 기준: 014 = **전제 단계에서 실패**. 열린 ko 결과 화면에 `/checkout` 링크가 0개(`expected 0 to be greater than or equal to 1`)라 `03.guide_button` 단언과 골든 `sales-off.json` 존재 단언·판매가 꺼진 판 비교부에는 스텁 위에서 닿지 못한다. 그 비교부는 골든 모양 가정(머리 주석)과 함께 실행해 보지 못했다 / 028 = `lockedMatchPageElement` 스텁이 빈 Fragment 라 `07.type_cards 수: expected [] to have a length of 1` | 테스트: integration_test/acceptance/epic-20261104/task5-entry.test.ts ← V1 — 케이스 2개 / 경계값 0·단위 변환 0·판정 순서 1·null 빈값 0·화면 동작 1 (it: TC-epic-20261104-014, TC-epic-20261104-028)<br>테스트 이름: 제목 2개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 2개 = 케이스 2개, 모두 V·결함 종류 대응<br>주석 문체: 직역·의인화·자리 0건 |
 | 5 | V1 충족 · widget `corepack pnpm test test/acceptance/epic-20261104/task5-result-widget.test.tsx --reporter=json --outputFile=/tmp/task0p-b5.json`: TC-005·007 이 스텁 위에서 모두 `AssertionError` 로 실패, import·컴파일 오류·시간 초과 0, 보류·todo 0 (재조정 없음)<br>머리 단언 `assertResultCopy` 가 6칸 어긋남으로 먼저 실패한다. 본문은 머리 단언을 잠시 비운 탐침 실행으로 별도 확인한 뒤 되돌렸다 | skip: 신규 시험 파일뿐이라 기존 export 변경 없음 | 탐침(머리 단언 비움) 기준: 005 = `묶음 소제목이 셋인 결과(P1·P2·P3 가운데): expected null not to be null`(스텁 화면에 `03.section_group_heading` 이 없음) / 007 = `처음 펼친 구획 제목: expected [] to deeply equal ['성격 설명']`(스텁은 구획을 모두 접어 두므로 원문 단언만으로는 통과할 수 있어 처음 펼친 구획이 성격 설명 하나이고 접힌 구획이 둘 이상이라는 앞단 전제를 더했다). 탐침에서 통과하는 TC 는 없었다. 탐침 첫 회차에서 스텁 화면의 `StickyBuyBar` 가 `IntersectionObserver is not defined` 를 던져 assertion 이 아닌 실패가 났다. 그래서 `mountResult` 에서 관찰자 대역을 놓고 그리는 일 전체를 `settle` 로 감쌌다. 앞 비교가 실패하는 스텁 위에서는 그 뒤 줄(눌러서 펼침·네트워크 호출 수)에 닿지 못해 실행하지 못했다. 그 줄은 타입 검사만 했다(임시 tsconfig 로 두 파일을 검사해 이 두 파일의 오류 0, 나머지 오류는 지원 모듈과 임시 설정의 모듈 해석 문제) | 테스트: test/acceptance/epic-20261104/task5-result-widget.test.tsx ← V1 — 케이스 2개 / 경계값 0·단위 변환 0·판정 순서 0·null 빈값 0·화면 동작 2 (it: TC-epic-20261104-005, TC-epic-20261104-007)<br>테스트 이름: 제목 2개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 2개 = 케이스 2개, 모두 V·결함 종류 대응<br>주석 문체: 직역·의인화·자리 0건 |
 | 6 | V1 충족 · widget 같은 명령(batch 5 와 같은 파일): TC-040 이 스텁 위에서 `AssertionError` 로 실패, 시간 초과 0 (재조정 없음)<br>머리 단언 `assertResultCopy` 가 먼저 실패한다. 본문은 탐침 실행으로 별도 확인 | skip: 신규 시험 파일뿐이다 | 탐침 기준: 040 = `만든 브라우저 처음 펼친 구획 제목: expected [] to deeply equal ['성격 설명']`. 이후 줄(구획을 눌러 이벤트 수·값·묶음·매개변수 키·허용 값 목록 비교)에는 스텁 위에서 닿지 못했고 타입 검사만 했다. GA4 대역 머리 단언 `assertGa4HeadAlive` 는 탐침의 첫 문맥(만든 브라우저)에서 통과했다(대역이 이벤트를 잡음) | 테스트: test/acceptance/epic-20261104/task5-result-widget.test.tsx ← V1 — 케이스 1개 / 경계값 0·단위 변환 0·판정 순서 0·null 빈값 0·화면 동작 1 (it: TC-epic-20261104-040)<br>테스트 이름: 제목 1개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 1개 = 케이스 1개, V 대응. 이벤트를 보낼지 가르는 판정은 「쓰지 않는 것」에 가깝지만 이 TC 는 테스트 계획이 지정한 관측(`observes: EVT-epic-20261104-01`)이라 남긴다<br>주석 문체: 직역·의인화·자리 0건 |
-| 7 | | | | |
+| 7 | V1 충족 · widget `corepack pnpm test test/acceptance/epic-20261104/task5-match-share.test.tsx --reporter=json --outputFile=/tmp/task0p-b7.json`: TC-029·042 가 스텁 위에서 `AssertionError` 로 실패, import·컴파일 오류·시간 초과 0. 두 경로를 함께 돌린 열여섯 TC 는 모두 failed·`AssertionError`(통과 0, 보류·todo 0). 표는 아래 「batch 7 전체 확인」 (재조정 없음)<br>V2·V3·V5 충족 · static(아래 표)<br>V4 충족 · static `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base origin/epic/epic-20261104`(`--only` 없이): `GATE_VERIFY_RESULT=green checks=5 sha=9327715f` | skip: 신규 시험 파일뿐이다 | 문구 머리 단언이 없는 파일이라 스텁 위에서 곧바로 본문 단언에 닿는다(탐침 불필요). 029·042 모두 `잠긴 궁합 07.share_box: expected null not to be null`(`lockedMatchPageElement` 스텁이 빈 Fragment 를 낸다)로 실패한다. 042 의 GA4 대역 머리 단언은 통과하고 본문이 실패한다. 이후 줄(복사·카카오·거부·`navigator.share`·두 브라우저·연 궁합·관찰자 `threshold`·이벤트 값·호출 차례)에는 스텁 위에서 닿지 못했고 타입 검사만 했다(임시 tsconfig 로 오류 0). `matchShareUrl` 스텁이 빈 글을 내므로 구현 전에는 029 의 주소 비교도 실패한다 | 테스트: test/acceptance/epic-20261104/task5-match-share.test.tsx ← V1 — 케이스 2개 / 경계값 1·단위 변환 0·판정 순서 0·null 빈값 0·화면 동작 1 (it: TC-epic-20261104-029, TC-epic-20261104-042)<br>테스트 이름: 제목 2개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 2개 = 케이스 2개, 모두 V·결함 종류 대응. 042 의 경계값은 관찰자 `threshold` 0.5 앞뒤인 비율 0.3·0.6 이고 두 값은 TC 원문 값이다. 이벤트를 보낼지 가르는 판정은 「쓰지 않는 것」에 가깝지만 두 TC 는 테스트 계획이 지정한 관측(`observes: EVT-epic-20261104-07·08`)이라 남긴다<br>주석 문체: 직역·의인화·자리 0건 |
+
+### batch 7 전체 확인 (V1~V5)
+
+가정(워커가 정함): (1) 이 파일 둘의 문맥 확인으로 `assertSalesOpenHead`(판매 열림)·`assertCreatorBrowserHead` 를 쓴다. 문구 머리 단언이 아니라 문맥이 켜졌는지 보는 단언이다. (2) 구획 DOM 에 구획 키 속성이 없어 TC-005·040 의 구획과 키 대응은 묶음 단위로만 본다(성격 설명 구획이 든 묶음은 `RESULT_SECTION_GROUP_OF.personality`, 이벤트 값의 묶음은 눌린 구획 A·B 가 든 묶음과 견준다). (3) 보내기 상자 관찰 대상은 `07.share_box` 자신이거나 그것을 감싸거나 그 안에 든 요소로 본다. (4) 연 궁합의 거부 뒤 표시는 잠긴 궁합의 표시와 같으면 되고 표시가 있어야 한다고 요구하지 않는다(지금 `ShareBar` 는 복사 실패를 조용히 넘긴다).
+
+V1. `corepack pnpm test test/acceptance/epic-20261104/task5- integration_test/acceptance/epic-20261104/task5- --reporter=json --outputFile=/tmp/task0p-all.json` 결과: 16개 TC, failed 16, passed 0, 보류·todo 0, import·컴파일 오류 0. 첫 메시지는 JSON `failureMessages` 첫 줄이고 「본문」 칸은 머리 단언을 비운 탐침(batch 1~6 행)에서 본 실패다.
+
+| TC | 파일 | 실패 종류 | 첫 메시지 요지 | 본문(탐침) |
+|---|---|---|---|---|
+| 001 | I/task5-result.test.ts | AssertionError | 결과 화면 문구가 운영 상수와 다른 칸 6개 | `DELETE_KEY` null·`03.next_actions` 없음 |
+| 002 | I/task5-result.test.ts | AssertionError | 위와 같음 | h1 에 `03.result_title` Key 없음 |
+| 004 | I/task5-result.test.ts | AssertionError | 위와 같음 | `03.type_link` 없음 |
+| 006 | I/task5-result.test.ts | AssertionError | 위와 같음 | 처음 펼친 구획 0개 |
+| 008 | I/task5-result.test.ts | AssertionError | 위와 같음 | `03.next_actions` 없음 |
+| 013 | I/task5-result.test.ts | AssertionError | 위와 같음 | `03.result_title` 수 0 |
+| 009 | I/task5-entry.test.ts | AssertionError | 위와 같음 | `03.guide_card` 없음 |
+| 010 | I/task5-entry.test.ts | AssertionError | 위와 같음 | `href` 가 빈 글 |
+| 011 | I/task5-entry.test.ts | AssertionError | 위와 같음 | `opensScreen` 이 null |
+| 014 | I/task5-entry.test.ts | AssertionError | 위와 같음 | 열린 `ko` 에 `/checkout` 링크 0개 |
+| 028 | I/task5-entry.test.ts | AssertionError | 위와 같음 | `07.type_cards` 수 0 |
+| 005 | W/task5-result-widget.test.tsx | AssertionError | 위와 같음 | 묶음 소제목 셋인 결과 없음 |
+| 007 | W/task5-result-widget.test.tsx | AssertionError | 위와 같음 | 처음 펼친 구획이 성격 설명 하나 아님 |
+| 040 | W/task5-result-widget.test.tsx | AssertionError | 위와 같음 | 처음 펼친 구획이 성격 설명 하나 아님 |
+| 029 | W/task5-match-share.test.tsx | AssertionError | `잠긴 궁합 07.share_box` 를 찾지 못함 | (머리 단언 없음, 같은 메시지) |
+| 042 | W/task5-match-share.test.tsx | AssertionError | 위와 같음 | (머리 단언 없음, 같은 메시지) |
+
+V2. Grep 도구로 `TC-epic-20261104-[0-9]{3}` 를 네 파일에서 모은 집합: 001·002·004·005·006·007·008·009·010·011·013·014·028·029·040·042(열여섯). 이 task 의 authors 열여섯과 같고 그 밖의 TC-ID 문자열은 주석 포함 0건이다. 파일별: task5-result.test.ts 001·002·004·006·008·013 / task5-entry.test.ts 009·010·011·014·028 / task5-result-widget.test.tsx 005·007·040 / task5-match-share.test.tsx 029·042.
+
+V3. Grep 도구로 `beforeAll|beforeEach` 를 네 파일에서 찾은 결과: `beforeAll` 은 0건이고 `beforeEach` 는 파일마다 한 번씩 네 건이다. 몸체는 네 파일 모두 같은 한 줄이라 운영 상수를 견주지 않는다.
+
+```ts
+beforeEach(async () => {
+  await resetFixtureWorld();
+});
+```
+
+`resetFixtureWorld` 는 시험 DB 를 비우고 요청 쿠키를 지우고 브라우저·판매 문맥을 처음으로 돌린다(`support/fixtures.ts`). 문구 머리 단언(`assertResultCopy`·`assertGuideCardCopy`)과 GA4 대역 머리 단언(`assertGa4HeadAlive`)은 모두 각 `it` 첫머리에서 부른다.
+
+V4. `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base origin/epic/epic-20261104`(`--only` 없이)의 마지막 줄은 `GATE_VERIFY_RESULT=green checks=5 sha=9327715f tree=1bf2e4abec24408c85ccef74b9dcae6b53012cb5 tests=unset` 이다. 이 래퍼가 CIC-0001 `corepack pnpm test --exclude '**/acceptance/**'` 를 돌렸고 종료 코드 0 이다. 이 task 의 시험 파일은 `test/acceptance/epic-20261104/` 와 `integration_test/acceptance/epic-20261104/` 아래라 `**/acceptance/**` 패턴에 든다. 같은 시험 파일 네 개를 직접 돌리면 열여섯 TC 가 모두 실패하는데 게이트가 green 이므로 그 파일들은 게이트 실행에서 빠졌다. 파일 목록을 `--reporter=verbose` 로 따로 찍지는 않았다(패턴과 이 대조로 판단했다).
+
+V5. `git diff --name-only origin/epic/epic-20261104...HEAD`(batch 5~6 커밋 `e1ed254e` 시점): `.planning/epics/epic-20261104/impl/TASK-0p.md` · `integration_test/acceptance/epic-20261104/task5-entry.test.ts` · `integration_test/acceptance/epic-20261104/task5-result.test.ts` · `test/acceptance/epic-20261104/task5-result-widget.test.tsx`. 이 커밋 뒤에 더하는 것은 `test/acceptance/epic-20261104/task5-match-share.test.tsx` 와 이 문서뿐이다. 두 acceptance 폴더와 구현 문서 밖의 경로는 0개다.
 
 ## N. Notes
 
