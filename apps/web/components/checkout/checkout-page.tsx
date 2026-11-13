@@ -2,10 +2,11 @@
  * luck-deep·match-deep 결제 화면 본문을 만든다. 결과·궁합 결제 route 두 곳과 시험 진입점(`checkoutPageElement`)이 함께 부른다.
  * 서버에서만 돈다. 부수 효과는 읽기뿐이고 시각은 호출자가 `now` 로 넘긴다(함수 안에서 시계를 읽지 않는다).
  *
- * 갈래(impl 판정 7):
- * - 결과·궁합이 없으면 404, 판매 스위치가 꺼진 언어도 404 다.
- * - EU·영국 같은 판매 불가 접속은 결제 불가 안내 한 구획만 그린다.
- * - 이미 산 대상(열기 전·연 뒤)과 성별 없이 만든 결과는 그 결과·궁합 화면으로 보낸다.
+ * 갈래(impl 판정 7). 위에서부터 차례로 본다:
+ * - 결과·궁합이 없으면 404 이고 성별 없이 만든 결과는 그 결과 화면으로 보낸다.
+ * - 이미 산 대상(열기 전·연 뒤)은 그 결과·궁합 화면으로 보낸다. 판매가 닫힌 언어나 EU·영국 접속이어도 같다.
+ * - 사지 않았으면 판매 스위치가 꺼진 언어는 404 이고 EU·영국 같은 판매 불가 접속은 결제 불가 안내 한 구획만 그린다.
+ * 궁합 미리보기 축 계산처럼 무거운 계산은 이 판정을 모두 지난 뒤에 한다.
  */
 import { notFound, redirect } from "next/navigation";
 import type { JSX } from "react";
@@ -29,10 +30,10 @@ import { publicPath } from "@/i18n/public-path";
 import { defaultPayerName } from "@/lib/checkoutCustomer";
 import { isOwner } from "@/lib/ownership";
 import { paymentAdapter } from "@/lib/purchase";
-import { getMatch, getReading } from "@/lib/store";
+import { getMatch, getReading, type StoredMatch, type StoredReading } from "@/lib/store";
 import { getSaleContext } from "@/server/global-launch/access-country-source";
-import { formatPriceLine, isLocaleClosedOffer, resolveSaleOffer } from "@/server/global-launch/sale-offer";
-import { getReportView } from "@/server/open-step/report-view";
+import { formatPriceLine, isLocaleClosedOffer, resolveSaleOffer, type SaleOffer } from "@/server/global-launch/sale-offer";
+import { getReportView, type ReportView } from "@/server/open-step/report-view";
 import type { PremiumProduct } from "@/server/purchases/purchase-store";
 import { FIXED_READING_REFERENCE_TIME } from "@/server/reading-reference-time";
 
@@ -54,26 +55,54 @@ interface CheckoutSubject {
   payerName: string;
 }
 
-async function luckSubject(id: string, locale: AppLocale): Promise<CheckoutSubject> {
+/** 결제 주소를 연 사람이 갈 곳이다. `sell` 일 때만 결제 화면을 그린다. */
+export type CheckoutRoute =
+  | { kind: "purchased" }
+  | { kind: "not_found" }
+  | { kind: "unavailable" }
+  | { kind: "sell"; offer: Extract<SaleOffer, { kind: "sell" }> };
+
+/**
+ * 이미 산 대상인지를 판매 불가 판정보다 먼저 본다. 판매가 닫힌 언어 판이나 EU·영국 접속이어도 산 사람은
+ * 자기 리포트로 가야 한다. 결과 화면도 판매가 닫힌 언어 판에서 산 결과에는 유료 안내 자리를 둔다(UXDR-0020).
+ */
+export function checkoutRoute(viewKind: ReportView["kind"], offer: SaleOffer): CheckoutRoute {
+  if (viewKind === "pre_open" || viewKind === "opened") return { kind: "purchased" };
+  if (isLocaleClosedOffer(offer)) return { kind: "not_found" };
+  if (offer.kind === "unavailable") return { kind: "unavailable" };
+  return { kind: "sell", offer };
+}
+
+/**
+ * 결과를 읽는다. 없으면 404 이고 성별 없이 만든 결과면 결과 화면으로 보낸다.
+ * 성별이 없는지는 열 해 흐름 리포트가 나오는지로 알 수 있어 이 단계에서 리포트까지 계산한다.
+ * 미리보기는 돌려준 함수를 부를 때 만든다.
+ */
+async function readLuckSubject(id: string, locale: AppLocale): Promise<() => Promise<CheckoutSubject>> {
   const stored = await getReading(id);
   if (!stored) notFound();
-  const ui = getMessages(locale).ui;
   const chapter = buildLuckReport(computeAll(stored.input, FIXED_READING_REFERENCE_TIME), locale)?.chapters[0];
   // 성별 없이 만든 결과는 열 해 흐름 리포트가 없다. 결과 화면이 성별부터 받는다.
   if (chapter === undefined) redirect(publicPath(locale, `/result/${id}`));
-  return {
-    excerpt: <LuckChapterCard chapter={chapter} t={ui} plain />,
+  return async () => ({
+    excerpt: <LuckChapterCard chapter={chapter} t={getMessages(locale).ui} plain />,
     payerName: defaultPayerName(stored.nickname, await isOwner(id)),
-  };
+  });
 }
 
-/** 궁합 화면(`match/[id]/page.tsx`)이 미리보기 축을 고르는 계산과 같다. */
-async function matchSubject(id: string, locale: AppLocale): Promise<CheckoutSubject> {
+/**
+ * 궁합과 두 결과를 읽는다. 하나라도 없으면 404 다. 미리보기 축 계산은 돌려준 함수를 부를 때 한다.
+ * 그 계산은 궁합 화면(`match/[id]/page.tsx`)이 미리보기 축을 고르는 계산과 같다.
+ */
+async function readMatchSubject(id: string, locale: AppLocale): Promise<() => Promise<CheckoutSubject>> {
   const match = await getMatch(id);
   if (!match) notFound();
   const [a, b] = await Promise.all([getReading(match.a), getReading(match.b)]);
   if (!a || !b) notFound();
+  return () => matchSubject(match, a, b, locale);
+}
 
+async function matchSubject(match: StoredMatch, a: StoredReading, b: StoredReading, locale: AppLocale): Promise<CheckoutSubject> {
   const fallback = fallbackNames(locale);
   const nameA = a.nickname ?? fallback.first;
   const nameB = b.nickname ?? fallback.second;
@@ -107,12 +136,16 @@ async function matchSubject(id: string, locale: AppLocale): Promise<CheckoutSubj
 }
 
 export async function checkoutPageContent({ product, id, locale, now, phase }: CheckoutPageInput): Promise<JSX.Element> {
-  const subject = product === "luck-deep" ? await luckSubject(id, locale) : await matchSubject(id, locale);
+  const loadSubject = product === "luck-deep" ? await readLuckSubject(id, locale) : await readMatchSubject(id, locale);
   const ui = getMessages(locale).ui;
 
-  const offer = resolveSaleOffer(await getSaleContext(locale), product);
-  if (isLocaleClosedOffer(offer)) notFound();
-  if (offer.kind === "unavailable") {
+  const reportView = await getReportView(product, id, undefined, locale);
+  const route = checkoutRoute(reportView.kind, resolveSaleOffer(await getSaleContext(locale), product));
+  if (route.kind === "purchased") {
+    redirect(publicPath(locale, product === "luck-deep" ? `/result/${id}` : `/match/${id}`));
+  }
+  if (route.kind === "not_found") notFound();
+  if (route.kind === "unavailable") {
     return (
       <CheckoutUnavailable
         product={product}
@@ -125,11 +158,7 @@ export async function checkoutPageContent({ product, id, locale, now, phase }: C
     );
   }
 
-  const reportView = await getReportView(product, id, undefined, locale);
-  if (reportView.kind === "pre_open" || reportView.kind === "opened") {
-    redirect(publicPath(locale, product === "luck-deep" ? `/result/${id}` : `/match/${id}`));
-  }
-
+  const subject = await loadSubject();
   const productInfo = products(locale)[product];
   const screenMessages = getCheckoutScreenMessages(locale);
   // 접힘 안 청약철회 칸에는 판 표의 청약철회 안내 전체를 둔다(TC-017 기대값). 제한 사실 문장은 접힘 밖에도 따로 보인다.
@@ -149,7 +178,7 @@ export async function checkoutPageContent({ product, id, locale, now, phase }: C
     <CheckoutScreen
       product={product}
       productName={productInfo.name}
-      priceLabel={formatPriceLine(offer, locale) ?? productInfo.priceLabel}
+      priceLabel={formatPriceLine(route.offer, locale) ?? productInfo.priceLabel}
       minorNotice={ui.paywall.minorsNote}
       intro={productInfo.tagline}
       preview={{ title: screenMessages.previewTitle, desc: screenMessages.previewDesc, excerpt: subject.excerpt }}
@@ -166,7 +195,7 @@ export async function checkoutPageContent({ product, id, locale, now, phase }: C
         action={unlockReport}
         live={adapter.live}
         payerName={subject.payerName}
-        sale={phase === undefined ? offer : undefined}
+        sale={phase === undefined ? route.offer : undefined}
         initialPhase={phase}
         screen={{ messages: getCheckoutLegalMessages(locale, product, now), foldMessages }}
       />
