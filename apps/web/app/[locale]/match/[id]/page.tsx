@@ -16,15 +16,8 @@ import {
   products,
 } from "@crossfate/narrate";
 
-import { unlockReport } from "@/app/actions";
-
 import { MatchCard } from "@/components/MatchCard";
-import {
-  AdvicePanel,
-  LockedMatchHero,
-  MatchHero,
-  PeopleStrip,
-} from "@/components/MatchPanels";
+import { AdvicePanel, MatchHero, PeopleStrip } from "@/components/MatchPanels";
 import { DeleteReading } from "@/components/DeleteReading";
 import { PastPeriodList } from "@/components/fortune-calendar/PastPeriodList";
 import { PeriodDeepArea } from "@/components/fortune-calendar/PeriodDeepArea";
@@ -34,25 +27,27 @@ import { periodDeepMessagesKo, WEEK_AREA_MESSAGES_KO } from "@/components/fortun
 import { getMatchPaidItemsLabels, getOpenStepMessages } from "@/components/open-step/messages";
 import { getUnconfirmedMessages } from "@/components/global-launch/unconfirmed-messages";
 import { OfferArea } from "@/components/global-launch/OfferArea";
-import { offerCheckoutHref } from "@/components/global-launch/offer-href";
 import { getSaleMessages } from "@/components/global-launch/sale-messages";
 import { uxKeyGL } from "@/components/global-launch/ux-key";
+import { LockedMatchBody, LockedMatchTypeCards, LockedScoreCard } from "@/components/match/LockedMatchBody";
 import { getSaleContext } from "@/server/global-launch/access-country-source";
-import { isLocaleClosedOffer, isOffListPrice, isPaidSaleOpenFor, resolveSaleOffer } from "@/server/global-launch/sale-offer";
+import { formatPriceLine, isLocaleClosedOffer, resolveSaleOffer, withOfferProduct } from "@/server/global-launch/sale-offer";
 import type { AppLocale } from "@/i18n/config";
 import { ReportArea } from "@/components/open-step/ReportArea";
-import { Paywall } from "@/components/Paywall";
-import { ShareBar } from "@/components/ShareBar";
-import { MatchAxisCard } from "@/components/premium/MatchAxisCard";
+import { MatchShareBox } from "@/components/ShareBar";
+import { premiumCheckoutPath } from "@/components/premium/checkout-path";
+import { getGuideCardMessages, PurchaseGuideCard } from "@/components/premium/PurchaseGuideCard";
 import { PurchaseReceipt } from "@/components/premium/PurchaseReceipt";
+import { StickyBuyBar } from "@/components/premium/StickyBuyBar";
 import { MatchReportView } from "@/components/PremiumReports";
 import { localePath } from "@/i18n/config";
+import resultDictionary from "@/i18n/epic-20261104-result.json";
 import { publicPath } from "@/i18n/public-path";
 import { fmt } from "@/i18n/format";
 import { pageContext } from "@/i18n/server";
-import { defaultPayerName } from "@/lib/checkoutCustomer";
+import { emblemPathForArt } from "@/lib/design/emblem-path";
 import { isOwner } from "@/lib/ownership";
-import { findUnlockedPurchase, paymentAdapter } from "@/lib/purchase";
+import { findUnlockedPurchase } from "@/lib/purchase";
 import { receiptBusiness, receiptForOwner } from "@/lib/receipt";
 import { getMatch, getReading } from "@/lib/store";
 import { getMatchWeekView } from "@/server/fortune-calendar/match-week-view";
@@ -64,6 +59,10 @@ import { isPhaseReleased } from "@/server/fortune-calendar/release";
 import { getWeeklyViewStore, recordWeeklyView } from "@/server/metrics/weekly-views";
 import { matchPageMode } from "@/server/open-step/legacy-body-gate";
 import { getReportView } from "@/server/open-step/report-view";
+
+/** 고정 구매 막대가 나타나고 숨는 기준 요소 id 다. 안내 카드를 지나면 나타나고 끝 요소가 보이면 숨는다. */
+const GUIDE_CARD_ID = "match-guide-card";
+const MATCH_TAIL_ID = "match-tail";
 
 type Params = {
   params: Promise<{ locale: string; id: string }>;
@@ -105,12 +104,9 @@ export default async function MatchPage({ params, searchParams }: Params) {
   const crossB = crossRead(readingsB);
   const reading = matchRead(crossA, crossB);
 
-  const profile = buildMatchProfile(
-    reading,
-    { name: nameA, profile: buildProfile(crossA, a.nickname, locale) },
-    { name: nameB, profile: buildProfile(crossB, b.nickname, locale) },
-    locale,
-  );
+  const profileA = buildProfile(crossA, a.nickname, locale);
+  const profileB = buildProfile(crossB, b.nickname, locale);
+  const profile = buildMatchProfile(reading, { name: nameA, profile: profileA }, { name: nameB, profile: profileB }, locale);
 
   // 궁합은 점수부터 유료다(products.ts). 한 사람이 열면 같은 링크로 둘 다 본다.
   const purchase = await findUnlockedPurchase("match-deep", id);
@@ -119,20 +115,15 @@ export default async function MatchPage({ params, searchParams }: Params) {
   const reportLocale: AppLocale = locale === "en" ? "en" : "ko";
   const reportView = await getReportView("match-deep", id, undefined, reportLocale);
   const mode = matchPageMode(reportView, purchase);
-  const adapter = paymentAdapter();
-  // 요청마다 접속 나라로 판매 제안을 정한다. 판매 불가(EU·영국)면 결제 구획을 그리지 않고 안내만 낸다.
+  // 요청마다 접속 나라로 판매 제안을 정한다. 판매 불가(EU·영국)면 안내 카드 대신 판매 안내 문장을 낸다.
   const saleContext = await getSaleContext(reportLocale);
   const offer = resolveSaleOffer(saleContext, "match-deep");
-  // 영어 판매는 판매 스위치가 켜졌을 때만 연다. 켜졌으면 영어에서도 결제 구획(#paywall)을 그린다.
+  // 영어 판매는 판매 스위치가 켜졌을 때만 연다.
   // 스위치가 꺼진 영어 화면(locale_closed)과 한국어·영어 밖 언어는 사지 않은 궁합에 유료 안내 자리를 두지 않는다.
   const omitPaidOffer = purchase === null && (locale !== reportLocale || isLocaleClosedOffer(offer));
-  const offerUnavailable = !isPaidSaleOpenFor(saleContext, "match-deep");
-  const paywallShown = !omitPaidOffer && !offerUnavailable;
-  // 국내 판매(스위치 끔·한국 접속·나라 모름 ko)는 이 에픽 전 표시 그대로다. 결제 구획이 곧 안내 자리라 안내 자리를 하나 더 그리지 않는다.
-  // 한국어 밖 언어처럼 국내 판매를 닫은 페이지(omitPaidOffer)에도 구매 링크를 내지 않는다.
-  // 해외 판매도 국내 채널(KG이니시스)이지만 가격(원화 2,900원)이 달라 이 에픽 전 표시를 쓰지 않고 안내 자리를 그린다.
-  const domesticOffer = offer.kind === "sell" && offer.channel === "domestic" && !isOffListPrice(offer);
-  const showOffer = !(domesticOffer && (omitPaidOffer || paywallShown));
+  // 판매가 열렸으면 결제 화면으로 가는 안내 카드, 판매 불가 나라면 판매 안내 문장이다. 이 화면에서는 결제를 시작하지 않는다.
+  const guideCardShown = !omitPaidOffer && offer.kind === "sell";
+  const salesOffShown = !omitPaidOffer && offer.kind === "unavailable";
 
   // 한국어이고 이번 주 단계가 열렸을 때만 이번 주 자리를 만든다.
   let weekView: MatchWeekView | null = null;
@@ -190,15 +181,13 @@ export default async function MatchPage({ params, searchParams }: Params) {
     weekView !== null ? <YearMatchLine year={weekView.yearMatch.year} line={weekView.yearMatch.line} /> : null;
 
   const header = (
-    <>
-      <p className="font-display text-xs tracking-[0.08em] text-[var(--color-gold)]/70">
-        {t.eyebrow}
-      </p>
-      <h1 className="mt-3 mb-7 font-display text-2xl font-bold">
-        {nameA} <span className="text-[var(--color-muted)]">x</span> {nameB}
-      </h1>
-    </>
+    <h1 className="mb-7 font-display text-2xl font-bold">
+      {nameA} <span className="text-[var(--color-muted)]">x</span> {nameB}
+    </h1>
   );
+
+  // 보내는 주소는 지금 궁합 화면 주소다. origin 은 상자가 마운트 뒤에 붙인다.
+  const sharePath = publicPath(locale, `/match/${id}`);
 
   // 두 결과 가운데 이 브라우저가 만든 쪽. 초대받아 생일을 넣은 사람은 보통 b 다.
   // 그 사람은 자기 결과 화면을 거치지 않고 여기로 오므로 여기서도 지울 수 있게 한다.
@@ -252,43 +241,68 @@ export default async function MatchPage({ params, searchParams }: Params) {
   // 두 사람 소개는 각자의 무료 결과에서 온 것이라 값을 받을 자리가 아니다.
   // 열어보기 전·후 구매와 무료 기간 기록은 아래 구매 레이아웃으로 넘어간다.
   if (mode === "locked") {
+    const matchProduct = products(locale)["match-deep"];
+    const checkoutHref = premiumCheckoutPath("match-deep", reportLocale, id);
+    const guideButtonLabel = getGuideCardMessages(reportLocale).buttonLabel;
+    const matchMessages = resultDictionary[reportLocale].match;
+    // 판매가 꺼진 판(골든 sales-off)은 판매 안내 문장이고 닫힌 언어 판은 자리째 없다.
+    const paidSlot = guideCardShown ? (
+      // 고정 구매 막대는 이 카드가 화면 위로 다 지나간 뒤 나타난다. 막대가 카드를 찾는 id 다.
+      <div id={GUIDE_CARD_ID} className="mt-8">
+        <PurchaseGuideCard
+          screen="07"
+          product="match-deep"
+          href={checkoutHref}
+          name={matchProduct.name}
+          intro={matchProduct.tagline}
+          includes={matchProduct.includes}
+          priceLabel={(offer.kind === "sell" ? formatPriceLine(offer, reportLocale) : null) ?? matchProduct.priceLabel}
+          buttonLabel={guideButtonLabel}
+        />
+      </div>
+    ) : salesOffShown ? (
+      <OfferArea offer={offer} locale={reportLocale} messages={getSaleMessages(reportLocale)} checkoutHref={checkoutHref} />
+    ) : (
+      <></>
+    );
+
     return (
-      <main className="mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20">
+      // 고정 구매 막대가 있으면 막대가 마지막 내용을 가리지 않게 본문 끝을 막대 높이만큼 띄운다.
+      <main className={`mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20 ${guideCardShown ? "pb-24" : ""}`}>
         {weekBlock}
         <div data-ux-key={uxKeyGL("03", "free_match")}>
           {header}
-          <LockedMatchHero t={t} />
-          <PeopleStrip profile={profile} />
+          <LockedMatchBody
+            typeCards={
+              <LockedMatchTypeCards
+                heading={matchMessages.typeCardsHeading}
+                people={[
+                  { name: nameA, typeName: profileA.typeName, imageSrc: emblemPathForArt(profileA.typeArt) },
+                  { name: nameB, typeName: profileB.typeName, imageSrc: emblemPathForArt(profileB.typeArt) },
+                ]}
+              />
+            }
+            lockedScore={<LockedScoreCard points={t.points} note={matchMessages.lockedScoreNote} />}
+            yearLine={yearMatchBlock}
+            paidSlot={paidSlot}
+            shareBox={<MatchShareBox state="locked" url={sharePath} title={matchMessages.shareTitle} />}
+            // 막대는 이 끝 요소가 보이면 숨는다. id 를 단 요소가 보내기 상자를 감싸지 않게 끝 요소에만 단다.
+            tail={<div id={MATCH_TAIL_ID}>{resultLinks}</div>}
+          />
         </div>
-        {/* 그해 궁합 문장 바로 다음 형제는 결제 안내여야 해서 컨테이너 밖에 둔다. */}
-        {yearMatchBlock}
-        {paywallShown && (
-          <Paywall
-            product={products(locale)["match-deep"]}
-            targetId={id}
-            action={unlockReport}
-            notice={adapter.notice ? ui.purchase[adapter.notice] : ""}
-            live={adapter.live}
-            sale={offer}
-            payerName={defaultPayerName(ownId === match.a ? a.nickname : b.nickname, ownId !== null)}
-            preview={detail?.axes[0] && <MatchAxisCard axis={detail.axes[0]} t={ui} />}
+        {/* 안내 카드가 화면 위로 지나간 뒤 아래에 붙고 끝 요소가 보이면 숨는다. 카드와 같은 결제 화면을 연다. */}
+        {guideCardShown && (
+          <StickyBuyBar
+            screen="07"
+            href={checkoutHref}
+            productLine={`${matchProduct.name} ${fmt(ui.paywall.stickyPrice, {
+              price: withOfferProduct(matchProduct, offer, reportLocale).price.toLocaleString("en-US"),
+            })}`}
+            buttonLabel={guideButtonLabel}
+            showAfterId={GUIDE_CARD_ID}
+            hideWhenId={MATCH_TAIL_ID}
           />
         )}
-        {/* 그해 궁합 문장 다음 형제 검사(match-page-week-gate)가 Paywall 을 기대해 안내 자리는 그 뒤에 둔다. */}
-        {showOffer && (
-          <OfferArea
-            offer={offer}
-            locale={reportLocale}
-            messages={getSaleMessages(reportLocale)}
-            checkoutHref={offerCheckoutHref({
-              locale,
-              product: "match-deep",
-              subjectId: id,
-              paywallRendered: paywallShown,
-            })}
-          />
-        )}
-        {resultLinks}
       </main>
     );
   }
@@ -312,7 +326,7 @@ export default async function MatchPage({ params, searchParams }: Params) {
       <MatchHero profile={profile} t={t} scoreVisible={legacy} />
       <PeopleStrip profile={profile} />
       {/* 산 궁합을 다시 여는 길은 이 주소뿐이다. 맨 아래에 두면 놓치므로 상단 소개 바로 밑에 둔다. */}
-      <ShareBar path={`/match/${id}`} kind="match" />
+      <MatchShareBox state="unlocked" url={sharePath} title={ui.share.match.title} note={ui.share.match.note} />
 
       {sections.map(
         (s) =>
