@@ -105,7 +105,7 @@ superseded-by: null
 
 - 머리 단언이 본문을 가린다. 스텁에서 `assertLegalCopy` 등이 먼저 빨개져 본문의 import·타입 오류가 안 드러난다. 대응: batch 4 에서 머리 단언 줄을 임시로 가려 한 번 돌려 본문이 AssertionError 로 끝나는지 보고 되돌린다.
 - 골든 추출은 비교용 작업트리에서 `corepack pnpm install --frozen-lockfile --prefer-offline` 이 필요하다. 대응: `q-golden-write.ts` 가드(HEAD 가 원천 커밋이거나 `apps/web`·`packages`·잠금 파일에 바뀌거나 지워진 추적 파일이 없을 때만 쓴다)로 거짓 출처 기재를 막는다.
-- `sales-off.json` 의 「ko + 꺼진 나라」는 `sale-screens` 의 `salesOpen: false` 를 한국어 판에 못 쓴다(도우미가 던진다). 대응: `global-launch/sales-closed.test.ts` 120~150행처럼 `locale: 'ko'` 와 해외 `country` 와 `overseasSales: false` 로 그리고 쓴 매개변수를 `renders[].inputs` 에 적는다.
+- `sales-off.json` 의 「ko + 꺼진 나라」는 `sale-screens` 의 `salesOpen: false` 를 한국어 판에 못 쓴다(도우미가 던진다). 대응: `global-launch/sales-closed.test.ts` 120~150행처럼 `locale: 'ko'` 와 해외 `country` 와 `overseasSales: false` 로 그리고 쓴 매개변수를 `cases[].inputs` 에 적는다.
 - 앞 에픽 시험 고치기가 크다. 대응: 지원 모듈을 먼저 고쳐(5b) 시험 파일은 상수 이름만 바꾸게 하고 5d 는 5파일 단위로 쪼갠다. 시간이 모자라면 5d 를 PR 본문 표에 「미처리」로 남긴다.
 - 정적 import 가 `server-only` 대체 없는 시험을 깰 수 있다. 대응: 깨지면 칸만 `async` 로 바꾼다(A10).
 - 트레이드오프: 문장 기대값을 운영 상수로 바꾸면 단언이 자기 자신과 견주는 꼴이 된다(ADR-0029 2.9 가 정한 대가다). 이 에픽이 안 바꾸는 칸은 글자로 둔다.
@@ -160,7 +160,8 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 ### 2. 골든 모양과 추출
 
 - `selection-base.before.json`: `{ "source_commit", "extracted_by", "baseCommit", "referenceTime", "snapshots": {…} }` 꼴이다. 앞 둘 밖은 원천 커밋 `selection-base.json` 그대로다(키 순서·2칸 들여쓰기·끝 개행). 추출은 `snapshots` 키가 `SELECTION_FIXTURE_INPUTS` id 39개와 같은지 확인한 뒤 쓴다. 원천 커밋 골든의 `baseCommit` 이 `3bb78658…` 인 것은 그 골든을 마지막으로 다시 뽑은 커밋이라 그대로 둔다.
-- `sales-off.json`: `{ "source_commit", "extracted_by", "renders": [ { "variant": "en" | "ko-closed-country", "screen": "result" | "match", "inputs": {…}, "slot_present": boolean, "sale_notice_key": string | null, "sale_notice_text": string | null } ] }` 네 건이다. `slot_present` 는 결과는 `ux.result_expectation_gap.01.paid_slot` 의 있음이고 궁합은 원천 커밋 결제 구획 자리 요소의 있음이다(`global-launch/offer-area.test.ts` 가 보는 Key). `sale_notice_key` 는 안 문장을 `getMessages(locale)` 값과 대조해 찾은 사전 키 경로이고 없으면 null 이다.
+- `sales-off.json`: `{ "source_commit", "extracted_by", "cases": [ { "edition": "en" | "ko-foreign", "screen": "result" | "match", "paidSlotPresent": boolean, "noticeKey": string | null, "noticeText": string | null, "inputs": {…} } ] }` 네 건이다. 처음에는 `renders`·`variant`·`slot_present` 모양으로 뽑았다가 TASK-0p 가 먼저 머지한 TC-014(`integration_test/acceptance/epic-20261104/task5-entry.test.ts`)가 `{ cases: [{ edition, screen, paidSlotPresent, noticeKey }] }` 를 읽는 것을 보고 그 모양으로 다시 뽑았다(값은 같다). `paidSlotPresent` 는 결과는 `ux.result_expectation_gap.01.paid_slot` 의 있음이고 궁합은 원천 커밋 결제 구획 자리 요소(`ux.global_launch.03.offer_area`)의 있음이다. `noticeKey` 는 안 문장과 글자가 같은 사전 값의 경로다. `getMessages(locale)` 값이면 점 경로 그대로, `i18n/sale.json` 값이면 `sale.<언어>.<경로>` 다.
+- TC-014 와 어긋나는 점(미결): 판매 안내 문장 「지금 계신 나라에서는 유료 상품을 살 수 없어요…」 는 `getMessages(locale)` 에 없고 `i18n/sale.json` 의 `ko.unavailableNotice` 에만 있다. 그래서 `ko-foreign` 두 행의 `noticeKey` 는 `sale.ko.unavailableNotice` 다. TC-014 는 `noticeKey` 를 `getMessages(locale)` 안에서만 풀어 이 값을 못 찾는다(문자열 `undefined` 가 된다). 구현이 맞아도 `ko-foreign` 행에서 TC-014 가 실패하므로 TC-014 의 읽는 줄을 `sale.json` 경로도 풀게 고쳐야 한다. 그 파일은 TASK-0p 몫이라 이 task 는 고치지 않았다.
 
 ### 3. 앞 에픽 인수 시험 맞춤 표
 

@@ -7,10 +7,13 @@
  * 렌더는 `global-launch/sales-closed.test.ts` 와 같은 모듈 대체와 진입점(`resultPageElement`·`matchPageElement`)을 쓴다.
  * 한국어 판은 `salesOpen: false` 를 못 쓰므로(진입점의 한국어 판은 늘 판매가 열려 있다) 해외 나라와 `overseasSales: false` 로 그린다.
  *
- * - `slot_present`: 결과는 `ux.result_expectation_gap.01.paid_slot`, 궁합은 `ux.global_launch.03.offer_area` 요소가 있는지다.
- * - `sale_notice_text`: 화면의 `*.eu_unavailable_notice` 요소 글(공백을 한 칸으로 접은 것)이다. 요소가 없으면 null 이다.
- * - `sale_notice_key`: 그 글과 글자가 같은 사전 값의 경로다. `getMessages(locale)` 는 `messages.<경로>`, 판매 문구 사전(`i18n/sale.json`)은 `sale.<언어>.<경로>` 로 적는다.
+ * 모양은 이 골든을 읽는 TC-014(`integration_test/acceptance/epic-20261104/task5-entry.test.ts`)가 정한 `{ cases: [{ edition, screen, paidSlotPresent, noticeKey }] }` 를 따른다.
+ * - `edition`: 영어 판은 `en`, 해외 판매를 끈 나라의 한국어 판은 `ko-foreign` 이다.
+ * - `paidSlotPresent`: 결과는 `ux.result_expectation_gap.01.paid_slot`, 궁합은 `ux.global_launch.03.offer_area` 요소가 있는지다.
+ * - `noticeText`: 화면의 `*.eu_unavailable_notice` 요소 글(공백을 한 칸으로 접은 것)이다. 요소가 없으면 null 이다.
+ * - `noticeKey`: 그 글과 글자가 같은 사전 값의 경로다. `getMessages(locale)` 값은 점 경로 그대로(`ui.…`), 판매 문구 사전(`i18n/sale.json`)은 `sale.<언어>.<경로>` 로 적는다.
  *   글은 있는데 사전에서 하나로 못 찾으면 던진다.
+ * - `inputs`: 그린 매개변수다.
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -62,10 +65,10 @@ interface Inputs {
   overseasSales: boolean;
 }
 
-const VARIANTS = [
-  { variant: "en", inputs: { locale: "en", country: "US", salesOpen: false, overseasSales: true } },
-  { variant: "ko-closed-country", inputs: { locale: "ko", country: "DE", salesOpen: true, overseasSales: false } },
-] as const satisfies readonly { variant: string; inputs: Inputs }[];
+const EDITIONS = [
+  { edition: "en", inputs: { locale: "en", country: "US", salesOpen: false, overseasSales: true } },
+  { edition: "ko-foreign", inputs: { locale: "ko", country: "DE", salesOpen: true, overseasSales: false } },
+] as const satisfies readonly { edition: string; inputs: Inputs }[];
 
 /** 문자열 값마다 경로를 모은다. 배열 칸은 `[번호]` 로 적는다. */
 function collectPaths(value: unknown, path: string, into: Map<string, string[]>): void {
@@ -80,7 +83,7 @@ function collectPaths(value: unknown, path: string, into: Map<string, string[]>)
 
 function dictionaryPaths(locale: "ko" | "en"): Map<string, string[]> {
   const into = new Map<string, string[]>();
-  collectPaths(getMessages(locale), "messages", into);
+  collectPaths(getMessages(locale), "", into);
   collectPaths(saleDictionary[locale], `sale.${locale}`, into);
   return into;
 }
@@ -94,9 +97,9 @@ function noticeOf(document: Document): string | null {
 
 describe("판매 끈 판 골든", () => {
   it("sales-off", async () => {
-    const renders: Record<string, unknown>[] = [];
+    const cases: Record<string, unknown>[] = [];
 
-    for (const { variant, inputs } of VARIANTS) {
+    for (const { edition, inputs } of EDITIONS) {
       for (const screen of ["result", "match"] as const) {
         const make = screen === "result" ? resultPageElement : matchPageElement;
         const rendered = await renderStreamDocument(make({ ...inputs, id: `${screen}-sales-off` }));
@@ -107,16 +110,16 @@ describe("판매 끈 판 골든", () => {
           let key: string | null = null;
           if (text !== null) {
             const paths = dictionaryPaths(inputs.locale).get(text) ?? [];
-            expect(paths.length, `${variant} ${screen} 판매 안내 글의 사전 경로 수 (${text})`).toBe(1);
+            expect(paths.length, `${edition} ${screen} 판매 안내 글의 사전 경로 수 (${text})`).toBe(1);
             key = paths[0] ?? null;
           }
-          renders.push({ variant, screen, inputs: { ...inputs }, slot_present: slotPresent, sale_notice_key: key, sale_notice_text: text });
+          cases.push({ edition, screen, paidSlotPresent: slotPresent, noticeKey: key, noticeText: text, inputs: { ...inputs } });
         } finally {
           rendered.close();
         }
       }
     }
 
-    writeGolden("sales-off.json", { renders });
+    writeGolden("sales-off.json", { cases });
   });
 });

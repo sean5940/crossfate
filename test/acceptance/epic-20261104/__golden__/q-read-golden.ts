@@ -14,18 +14,18 @@ export interface QGoldenHead {
   extracted_by: string;
 }
 
-/** `sales-off.json` 의 렌더 한 건이다. 모양은 구현 문서 N절 2 가 정한다. */
-export interface SalesOffRender {
-  variant: "en" | "ko-closed-country";
+/** `sales-off.json` 의 한 건이다. 모양은 이 골든을 읽는 TC-014(`task5-entry.test.ts`)가 정한 칸에 `noticeText`·`inputs` 를 더한 것이다. */
+export interface SalesOffCase {
+  edition: "en" | "ko-foreign";
   screen: "result" | "match";
+  paidSlotPresent: boolean;
+  noticeKey: string | null;
+  noticeText: string | null;
   inputs: { locale: string; country: string | null; salesOpen: boolean; overseasSales: boolean };
-  slot_present: boolean;
-  sale_notice_key: string | null;
-  sale_notice_text: string | null;
 }
 
 export interface SalesOffGolden extends QGoldenHead {
-  renders: SalesOffRender[];
+  cases: SalesOffCase[];
 }
 
 /** `selection-base.before.json` 이다. `snapshots` 는 원천 커밋 골든(`selection-base.json`)의 그것과 같다. */
