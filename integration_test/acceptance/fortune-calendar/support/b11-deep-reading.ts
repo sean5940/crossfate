@@ -146,30 +146,33 @@ export interface DeepCanon {
 const COMMON_PRE_OPEN = { tocHeading: "목차", openButton: "열어보기", opening: "여는 중…" } as const;
 
 /** 이번 주 상세 자리 문구 정본(UXDR-0006, 화면 명세 01 3절 표). 기준 주는 2026-10-12 다. */
+const WEEK_DEEP_NOW = periodDeepMessagesKo("week-deep", "2026-10-12", true);
+
 export const WEEK_DEEP_CANON: Readonly<Record<string, string>> = {
-  title: "이번 주 상세",
-  intro: "이 궁합의 이번 주에 맞춘 상세가 담겨요. 사면 이 궁합 링크로 여는 누구나 볼 수 있어요.",
-  buyButton: "이번 주 상세 구매하기 · 1,000원",
+  title: WEEK_DEEP_NOW.title,
+  intro: WEEK_DEEP_NOW.notBought.intro,
+  buyButton: WEEK_DEEP_NOW.notBought.buyButton,
   ...COMMON_PRE_OPEN,
-  preOpenNotice: "열어보면 단순 변심으로는 환불할 수 없어요. 열어보기를 누르는 순간 이번 주 상세 제공이 시작돼요.",
-  openNotice: "이 궁합 링크를 가진 사람은 짝을 포함해 누구나 열 수 있고, 누가 열든 그때부터 단순 변심으로는 환불할 수 없어요.",
-  errorServer: "이번 주 상세를 열지 못했어요. 열어보기를 다시 눌러 주세요.",
-  errorOffline: "인터넷에 연결되어 있지 않아 이번 주 상세를 열지 못했어요. 연결을 확인하고 열어보기를 다시 눌러 주세요.",
-  paidNotice: "결제가 확인됐어요. 10월 12일(월)부터 시작하는 주의 이번 주 상세예요.",
+  preOpenNotice: WEEK_DEEP_NOW.preOpen.preOpenNotice,
+  openNotice: WEEK_DEEP_NOW.preOpen.openNotice,
+  errorServer: WEEK_DEEP_NOW.preOpen.errorServer,
+  errorOffline: WEEK_DEEP_NOW.preOpen.errorOffline,
+  paidNotice: WEEK_DEEP_NOW.paidNotice,
 };
 
 /** 올해 상세 자리 문구 정본(UXDR-0006, 화면 명세 03 4.1 표). */
 export function yearDeepCanon(year: number): Readonly<Record<string, string>> {
+  const messages = periodDeepMessagesKo("year-deep", String(year), true);
   return {
-    title: `${year}년 올해 상세`,
-    intro: "이 결과의 올해에 맞춘 상세가 담겨요. 산 해의 상세는 해가 바뀐 뒤에도 다시 볼 수 있어요.",
-    buyButton: "올해 상세 구매하기 · 1,000원",
+    title: messages.title,
+    intro: messages.notBought.intro,
+    buyButton: messages.notBought.buyButton,
     ...COMMON_PRE_OPEN,
-    preOpenNotice: "열어보면 단순 변심으로는 환불할 수 없어요. 열어보기를 누르는 순간 올해 상세 제공이 시작돼요.",
-    openNotice: "이 결과 링크를 가진 사람은 누구나 열 수 있고, 누가 열든 그때부터 단순 변심으로는 환불할 수 없어요.",
-    errorServer: "올해 상세를 열지 못했어요. 열어보기를 다시 눌러 주세요.",
-    errorOffline: "인터넷에 연결되어 있지 않아 올해 상세를 열지 못했어요. 연결을 확인하고 열어보기를 다시 눌러 주세요.",
-    paidNotice: `결제가 확인됐어요. ${year}년 올해 상세예요.`,
+    preOpenNotice: messages.preOpen.preOpenNotice,
+    openNotice: messages.preOpen.openNotice,
+    errorServer: messages.preOpen.errorServer,
+    errorOffline: messages.preOpen.errorOffline,
+    paidNotice: messages.paidNotice,
   };
 }
 

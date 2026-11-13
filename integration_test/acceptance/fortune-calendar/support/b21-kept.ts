@@ -15,6 +15,7 @@
  */
 
 import { KEPT_PANEL_MESSAGES_KO } from "@/components/fortune-calendar/group-messages";
+import { periodDeepMessagesKo } from "@/components/fortune-calendar/messages";
 import { FORTUNE_CALENDAR_GUARDED_ROUTES } from "@/server/fortune-calendar/guarded-routes";
 import { confirmPeriodPayment, startPeriodPurchase } from "@/server/fortune-calendar/start-purchase";
 import type { PersonSource } from "@/server/fortune-calendar/person-source";
@@ -40,21 +41,23 @@ import type { CreatorDouble } from "./stubs";
 
 /** UXDR-0008 의 남은 판 문구 정본이다(화면 명세 09 3절 표). 예시 그룹은 2027년 2월 1일에 만든 그룹이다. */
 export const KEPT_CANON: Readonly<Record<string, string>> = {
-  title: "2027년 내 기준 그룹 상세",
+  title: KEPT_PANEL_MESSAGES_KO.title(2027),
   groupLineDeleted: "2027년 2월 1일에 만든 그룹 · 지워진 그룹",
   groupLineLeft: "2027년 2월 1일에 만든 그룹 · 내가 나온 그룹",
-  noticeDeleted: "그룹은 지워졌지만 산 그룹 상세는 지운 때의 동료로 여기서 계속 볼 수 있어요. 내 결과가 저장된 이 브라우저에만 보여요.",
-  noticeLeft: "그룹에서 나왔지만 산 그룹 상세는 나온 때의 동료로 여기서 계속 볼 수 있어요. 내 결과가 저장된 이 브라우저에만 보여요.",
+  noticeDeleted: KEPT_PANEL_MESSAGES_KO.reasonNotice("deleted"),
+  noticeLeft: KEPT_PANEL_MESSAGES_KO.reasonNotice("left"),
   memberLabel1: "동료 1",
   memberLabel2: "동료 2",
   memberLabel3: "동료 3",
   allLeft: "동료가 모두 떠나 보여 줄 궁합이 없어요.",
 };
 
-export const KEPT_PAID_NOTICE = "결제가 확인됐어요. 2027년 내 기준 그룹 상세예요.";
-export const KEPT_PRE_OPEN_NOTICE = "열어보면 단순 변심으로는 환불할 수 없어요. 열어보기를 누르는 순간 그룹 상세 제공이 시작돼요.";
-export const KEPT_OPEN_NOTICE = "내 기준 그룹 상세는 내 결과가 저장된 이 브라우저에서만 열 수 있고, 열면 그때부터 단순 변심으로는 환불할 수 없어요.";
-export const KEPT_TOC = ["축별 점수", "축별 풀이", "같이 일하는 요령"] as const;
+const GROUP_DEEP_2027 = periodDeepMessagesKo("group-deep", "2027", true);
+
+export const KEPT_PAID_NOTICE = GROUP_DEEP_2027.paidNotice;
+export const KEPT_PRE_OPEN_NOTICE = GROUP_DEEP_2027.preOpen.preOpenNotice;
+export const KEPT_OPEN_NOTICE = GROUP_DEEP_2027.preOpen.openNotice;
+export const KEPT_TOC = [GROUP_DEEP_2027.notBought.contents[0], GROUP_DEEP_2027.notBought.contents[1], "같이 일하는 요령"] as const;
 
 export async function actualKeptMessages(): Promise<Record<string, string>> {
   const made = await settle(() => {

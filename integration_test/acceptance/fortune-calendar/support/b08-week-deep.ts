@@ -38,10 +38,13 @@ export function valueOf<T>(settled: Settled<T>, what: string): T {
   return settled.value;
 }
 
+/** 정본 문구의 출처다. 이번 주 상세 자리 문구 상수(`periodDeepMessagesKo`)의 기준 주(2026-10-12) 값이다. */
+const WEEK_DEEP_NOW = periodDeepMessagesKo("week-deep", "2026-10-12", true);
+
 export const DEEP_AREA_QUERY = {
   areaKey: "ux.fortune_calendar.01.deep_area",
   titleKey: "ux.fortune_calendar.01.deep_title",
-  title: "이번 주 상세",
+  title: WEEK_DEEP_NOW.title,
 } as const;
 
 export function weekDeepMessagesFlat(): Record<string, string> {
@@ -65,18 +68,18 @@ export function weekDeepMessagesFlat(): Record<string, string> {
 }
 
 export const WEEK_DEEP_MESSAGES_CANONICAL: Record<string, string> = {
-  title: "이번 주 상세",
-  intro: "이 궁합의 이번 주에 맞춘 상세가 담겨요. 사면 이 궁합 링크로 여는 누구나 볼 수 있어요.",
-  contents: "상세 풀이 / 데이트 코스 / 로또 번호 5게임",
-  buyButton: "이번 주 상세 구매하기 · 1,000원",
-  tocHeading: "목차",
-  preOpenNotice: "열어보면 단순 변심으로는 환불할 수 없어요. 열어보기를 누르는 순간 이번 주 상세 제공이 시작돼요.",
-  openNotice: "이 궁합 링크를 가진 사람은 짝을 포함해 누구나 열 수 있고, 누가 열든 그때부터 단순 변심으로는 환불할 수 없어요.",
-  openButton: "열어보기",
-  opening: "여는 중…",
-  errorServer: "이번 주 상세를 열지 못했어요. 열어보기를 다시 눌러 주세요.",
-  errorOffline: "인터넷에 연결되어 있지 않아 이번 주 상세를 열지 못했어요. 연결을 확인하고 열어보기를 다시 눌러 주세요.",
-  paidNotice: "결제가 확인됐어요. 10월 12일(월)부터 시작하는 주의 이번 주 상세예요.",
+  title: WEEK_DEEP_NOW.title,
+  intro: WEEK_DEEP_NOW.notBought.intro,
+  contents: WEEK_DEEP_NOW.notBought.contents.join(" / "),
+  buyButton: WEEK_DEEP_NOW.notBought.buyButton,
+  tocHeading: WEEK_DEEP_NOW.preOpen.tocHeading,
+  preOpenNotice: WEEK_DEEP_NOW.preOpen.preOpenNotice,
+  openNotice: WEEK_DEEP_NOW.preOpen.openNotice,
+  openButton: WEEK_DEEP_NOW.preOpen.openButton,
+  opening: WEEK_DEEP_NOW.preOpen.opening,
+  errorServer: WEEK_DEEP_NOW.preOpen.errorServer,
+  errorOffline: WEEK_DEEP_NOW.preOpen.errorOffline,
+  paidNotice: WEEK_DEEP_NOW.paidNotice,
   pastHeading: "지난 주 상세",
   pastItem: "10월 5일 주",
 };

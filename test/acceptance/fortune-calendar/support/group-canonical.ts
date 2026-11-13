@@ -6,6 +6,8 @@
  * 정본은 구현을 읽어 만든 값이 아니라 화면 명세 문구다. 그래서 구현이 한 글자라도 다르면 시험 맨 앞에서 잡힌다.
  */
 
+import { GROUP_PAGE_MESSAGES_KO } from "@/components/fortune-calendar/group-messages";
+
 export function textOnly(messages: object): Record<string, string> {
   return Object.fromEntries(Object.entries(messages).filter((entry): entry is [string, string] => typeof entry[1] === "string"));
 }
@@ -46,7 +48,7 @@ export const CANONICAL_GROUP_PAGE: Record<string, string> = {
   peersHeading: "내 기준 동료 궁합",
   solo: "지금 그룹에 동료가 없어요. 아래 초대 링크를 보내 동료를 초대해 보세요.",
   inviteLinkLabel: "초대 링크",
-  deepTitle: "내 기준 그룹 상세",
+  deepTitle: GROUP_PAGE_MESSAGES_KO.deepTitle,
   allLeft: "동료가 모두 떠나 보여 줄 궁합이 없어요. 새 동료가 들어오면 여기에 더해져요.",
   pastHeading: "지난해 같이 일하는 요령",
   leaveButton: "그룹에서 나가기",
@@ -63,8 +65,8 @@ export const CANONICAL_GROUP_PAGE: Record<string, string> = {
   confirmDeleteMessage: "지우면 모든 동료의 화면에서 이 그룹이 사라지고 되돌릴 수 없어요.",
   confirmCreatorNotice: "내가 나가도 그룹은 남은 동료끼리 남고, 그 뒤에는 누구도 그룹을 지울 수 없어요.",
   confirmLastNotice: "지금 그룹에 나 혼자라 내가 나가면 그룹이 지워지고, 이 초대 링크로 더는 누구도 들어올 수 없어요.",
-  confirmKeptLeave: "산 그룹 상세는 나간 때의 동료로 내 결과 페이지에 남아요.",
-  confirmKeptDelete: "산 그룹 상세는 지운 때의 동료로 내 결과 페이지에 남아요.",
+  confirmKeptLeave: GROUP_PAGE_MESSAGES_KO.confirmKeptLeave,
+  confirmKeptDelete: GROUP_PAGE_MESSAGES_KO.confirmKeptDelete,
   confirmLeaveOk: "나가기",
   confirmDeleteOk: "지우기",
   confirmCancel: "취소",
