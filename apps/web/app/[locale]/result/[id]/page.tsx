@@ -1,13 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import type { JSX, ReactNode } from "react";
 
 import { computeAll } from "@crossfate/engines";
-import { buildLuckReport, luckyItems, products, systemSummaries } from "@crossfate/narrate";
-
-import { unlockReport } from "@/app/actions";
+import { buildLuckReport, luckyItems, products, systemSummaries, typeNames } from "@crossfate/narrate";
 
 import { LuckyPanel } from "@/components/FortunePanels";
 import { DeleteReading } from "@/components/DeleteReading";
@@ -19,22 +16,14 @@ import { OfferArea } from "@/components/global-launch/OfferArea";
 import { getSaleMessages } from "@/components/global-launch/sale-messages";
 import { uxKeyGL } from "@/components/global-launch/ux-key";
 import { getSaleContext } from "@/server/global-launch/access-country-source";
-import {
-  isLocaleClosedOffer,
-  isOffListPrice,
-  isPaidSaleOpenFor,
-  resolveSaleOffer,
-  withOfferPrice,
-  withOfferProduct,
-} from "@/server/global-launch/sale-offer";
+import { formatPriceLine, resolveSaleOffer, withOfferPrice, withOfferProduct } from "@/server/global-launch/sale-offer";
 import { ReportArea } from "@/components/open-step/ReportArea";
-import { Paywall } from "@/components/Paywall";
 import { BirthPlaceRow } from "@/components/place/BirthPlaceRow";
-import { LuckChapterCard } from "@/components/premium/LuckChapterCard";
+import { getGuideCardMessages, PurchaseGuideCard } from "@/components/premium/PurchaseGuideCard";
 import { PurchaseReceipt } from "@/components/premium/PurchaseReceipt";
+import { StickyBuyBar } from "@/components/premium/StickyBuyBar";
 import { LuckReportView } from "@/components/PremiumReports";
 import { ShareBar } from "@/components/ShareBar";
-import { buttonPrimary } from "@/components/ui";
 import { GroupArea } from "@/components/fortune-calendar/GroupArea";
 import { StartSlot } from "@/components/start-intent/StartSlot";
 import { getStartIntentMessages } from "@/components/start-intent/messages";
@@ -42,20 +31,22 @@ import { KeptDeepPanel } from "@/components/fortune-calendar/KeptDeepPanel";
 import { PastPeriodList } from "@/components/fortune-calendar/PastPeriodList";
 import { PeriodDeepArea } from "@/components/fortune-calendar/PeriodDeepArea";
 import { YearArea } from "@/components/fortune-calendar/YearArea";
-import { GROUP_AREA_MESSAGES_KO, KEPT_PANEL_MESSAGES_KO } from "@/components/fortune-calendar/group-messages";
+import { KEPT_PANEL_MESSAGES_KO } from "@/components/fortune-calendar/group-messages";
 import { periodDeepMessagesKo, YEAR_AREA_MESSAGES_KO } from "@/components/fortune-calendar/messages";
 import { getReactionMessages } from "@/components/reactions/messages";
 import { LuckDeepEntry } from "@/components/result-layout/LuckDeepEntry";
+import { NextActions } from "@/components/result-layout/NextActions";
 import { ResultBody } from "@/components/result-layout/ResultBody";
-import { luckDeepCheckoutHref, luckDeepSaleSpotOf } from "@/components/result-layout/luck-deep-checkout-href";
+import { ResultHeader } from "@/components/result-layout/ResultHeader";
+import { luckDeepCheckoutTarget } from "@/components/result-layout/luck-deep-checkout-target";
 import { getResultLayoutMessages } from "@/components/result-layout/messages";
 import { luckDeepEntryLabel, luckDeepEntryPriceLabel } from "@/components/result-layout/timing-messages";
-import { resultUxKey } from "@/components/result-layout/ux-key";
 import { localePath, type AppLocale } from "@/i18n/config";
+import resultDictionary from "@/i18n/epic-20261104-result.json";
+import { fmt } from "@/i18n/format";
 import { pageContext } from "@/i18n/server";
-import { defaultPayerName } from "@/lib/checkoutCustomer";
 import { genderPickView } from "@/lib/genderPick";
-import { findUnlockedPurchase, paymentAdapter } from "@/lib/purchase";
+import { findUnlockedPurchase } from "@/lib/purchase";
 import { receiptBusiness, receiptForOwner } from "@/lib/receipt";
 import { isOwner } from "@/lib/ownership";
 import { asAppLocale, parseStartIntent, resolveStartSlot, START_INTENT_PARAM } from "@/lib/start-intent";
@@ -73,12 +64,16 @@ import { getKeptDeepPanels } from "@/server/groups/kept-view";
 import { getResultGroupArea } from "@/server/groups/result-group-area";
 import { getReportView } from "@/server/open-step/report-view";
 import { getReactionStore, type ReactionValue } from "@/server/reactions/reaction-store";
-import { assembleResultBody, insertSectionAfter, luckDeepEntryShownFor } from "@/server/result-view/assemble";
+import { assembleResultBody, insertSectionAfter, paidSlotInputOf } from "@/server/result-view/assemble";
 import { getCreatorCheck } from "@/server/result-view/creator-check";
 import { REACTION_ITEMS_MIN } from "@/server/result-view/reaction-items";
 import { readRequestCookieHeader } from "@/server/result-view/request-cookie";
 import { getResultReadingSource } from "@/server/result-view/result-reading-source";
 import { getResultSectionGroupMessages } from "@/server/result-view/section-groups";
+
+/** 고정 구매 막대가 나타나고 숨는 기준 요소 id 다. 안내 카드를 지나면 나타나고 다음 행동이 보이면 숨는다. */
+const GUIDE_CARD_ID = "result-guide-card";
+const NEXT_ACTIONS_ID = "result-next-actions";
 
 type Params = {
   params: Promise<{ locale: string; id: string }>;
@@ -151,8 +146,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
 
   // 한국어이고 그룹 단계가 열렸을 때만 쿠키를 읽어 그룹 자리와 남은 판을 만든다.
   const groupOpen = isKoreanLocale(locale) && isPhaseReleased("group");
-  let groupBlock: ReactNode = null;
-  let groupStartBlock: ReactNode = null;
+  let groupBlock: JSX.Element | null = null;
   let keptBlock: ReactNode = null;
   let keptTitle = "";
   if (groupOpen) {
@@ -165,17 +159,15 @@ export default async function ResultPage({ params, searchParams }: Params) {
       const groupSlot =
         resolveStartSlot({ intent: startIntent, hasGroupSlot: true, hasMatchInviteSlot: false }) === "group" &&
         startMessages !== null;
-      // 그룹 카드로 들어왔으면 그룹 자리를 접힘 구획에 넣지 않고 접힘 밖 시작 자리로 그린다. 접힌 채로 두면
-      // 들어온 목적인 그룹 만들기 버튼이 바로 보이지 않는다(TC-epic-20261102-004).
-      if (groupSlot) {
-        groupStartBlock = (
-          <StartSlot intent="group" heading={startMessages.slotHeading}>
-            {groupAreaView}
-          </StartSlot>
-        );
-      } else {
-        groupBlock = groupAreaView;
-      }
+      // 그룹 자리는 다음 행동 덩어리의 끝에 둔다(ADR-0029 2.1). 그룹 카드로 들어왔으면 시작 자리로 감싸
+      // 들어온 목적인 그룹 만들기 버튼을 바로 알아보게 한다(TC-epic-20261102-004).
+      groupBlock = groupSlot ? (
+        <StartSlot intent="group" heading={startMessages.slotHeading}>
+          {groupAreaView}
+        </StartSlot>
+      ) : (
+        groupAreaView
+      );
     }
     const firstPanel = keptPanels[0];
     if (firstPanel) {
@@ -210,20 +202,11 @@ export default async function ResultPage({ params, searchParams }: Params) {
   // 결제 미확인 갈래의 제목과 안내는 영어와 한국어만 있어 그 밖의 언어는 한국어로 읽는다.
   const reportLocale: AppLocale = locale === "en" ? "en" : "ko";
   const reportView = await getReportView("luck-deep", id, undefined, reportLocale);
-  const adapter = paymentAdapter();
-  // 요청마다 접속 나라로 판매 제안을 정한다. 판매 불가(EU·영국)면 결제 구획을 그리지 않고 안내만 낸다.
+  // 요청마다 접속 나라로 판매 제안을 정한다. 판매 불가(EU·영국)면 안내 카드 대신 판매 안내 문장을 낸다.
   const saleContext = await getSaleContext(reportLocale);
   const offer = resolveSaleOffer(saleContext, "luck-deep");
   // 궁합 안내 줄의 가격도 같은 접속 나라의 궁합 판매 제안으로 적는다. 국내 가격표와 다른 가격(해외 2,900원)일 때만 바뀐다.
   const matchCtaNote = withOfferPrice(t.matchCtaNote, resolveSaleOffer(saleContext, "match-deep"), reportLocale);
-  // 산 결과인지는 getReportView 결과 하나로만 본다. 결제 확인되고 환불되지 않은 구매만 pre_open·opened 다.
-  // findUnlockedPurchase 는 결제 확인 전 구매에도 값을 내므로 이 판정에 쓰지 않는다(ADR-0016 3절).
-  const purchased = reportView.kind === "pre_open" || reportView.kind === "opened";
-  // 판매 스위치가 꺼진 영어 화면(locale_closed)과 한국어·영어 밖 언어는 사지 않은 결과에 유료 안내 자리를 두지 않는다.
-  // 판매가 닫힌 언어 판이어도 산 결과에는 유료 안내 자리를 둔다(UXDR-0020). EU·영국 판매 불가는 자리를 두고 안내를 보인다.
-  const omitPaidOffer = !purchased && (locale !== reportLocale || isLocaleClosedOffer(offer));
-  const paidSlotShown = !omitPaidOffer;
-  const offerUnavailable = !isPaidSaleOpenFor(saleContext, "luck-deep");
   // 계약 내용 줄과 지우기 버튼은 결과를 만든 브라우저에만 보인다.
   const owner = await isOwner(id);
   const receipt = receiptForOwner(
@@ -233,44 +216,29 @@ export default async function ResultPage({ params, searchParams }: Params) {
     receiptBusiness(locale),
     locale,
   );
-  // 결제 구획을 그릴지, 결과를 만든 브라우저에 성별부터 받을지 정한다.
+  // 결과를 만든 브라우저에 성별부터 받을지, 이 에픽 전에 연 리포트 본문을 그릴 수 있는지 정한다.
   const view = genderPickView({
     hasLuckReport: luckReport !== null,
     hasGender: stored.input.gender !== undefined,
     owner,
   });
-  // 이 에픽 전부터 있던 한국어 판매 구획(결제 구획·성별 고르기)을 그리는지 본다. 아래 렌더 조건과 같다.
-  const reportUnopened = reportView.kind === "unchanged" && !legacyBodyOpen(reportView, purchase);
-  const paywallShown = reportUnopened && view === "paywall" && luckReport !== null && !omitPaidOffer && !offerUnavailable;
-  const genderPickShown = view === "pick" && !omitPaidOffer && !offerUnavailable;
-  // 국내 판매(스위치 끔·한국 접속·나라 모름 ko)는 이 에픽 전 표시 그대로다. 결제 구획이나 성별 고르기가 곧 안내 자리라
-  // 안내 자리를 하나 더 그리지 않는다. 한국어 밖 언어처럼 국내 판매를 닫은 페이지(omitPaidOffer)에도 구매 링크를 내지 않는다.
-  // 둘 다 없는 한국어 결과(성별 없이 만든 남의 결과)는 이 에픽 전에 판매 구획이 없었다. 스위치를 켠 나라 모름 접속만
-  // 인수 시험 TC-034 가 구매 버튼을 요구해 안내 자리를 그리고 스위치 끔·한국 접속은 이 에픽 전처럼 비워 둔다.
-  // 해외 판매도 국내 채널(KG이니시스)이지만 가격(원화 2,900원)이 달라 이 에픽 전 표시를 쓰지 않고 안내 자리를 그린다.
-  const domesticOffer = offer.kind === "sell" && offer.channel === "domestic" && !isOffListPrice(offer);
-  const legacyOfferShown = paywallShown || genderPickShown;
-  const unknownAccessOffer = saleContext.salesOpen && saleContext.access === "unknown";
-  const showOffer =
-    reportUnopened && !(domesticOffer && (omitPaidOffer || legacyOfferShown || !unknownAccessOffer));
-  // 구매 버튼과 luck-deep 진입은 같은 주소로 간다.
-  const checkoutHref = luckDeepCheckoutHref({
+  // 유료 안내 자리에 무엇을 그릴지는 조립의 판정 하나로 정한다. 산 결과 → 닫힌 언어 판 → 판매 열림 → 판매 불가 순서다.
+  const slotInput = paidSlotInputOf({
+    reportView,
+    legacyBodyOpen: legacyBodyOpen(reportView, purchase),
     locale,
-    resultId: id,
-    input: stored.input,
-    paywallRendered: paywallShown,
-    genderPickRendered: genderPickShown,
+    reportLocale,
+    offer,
   });
-  // 이 요청에서 실제로 그린 판매 자리다. 구매 버튼은 유료 안내 자리가 있고 판매 제안이 sell 일 때만 그려진다.
-  const saleSpot = luckDeepSaleSpotOf({
-    showOffer: paidSlotShown && showOffer && offer.kind === "sell",
-    paywallRendered: paywallShown,
-    genderSelectRendered: genderPickShown,
-  });
-  const luckDeepEntryShown = luckDeepEntryShownFor(reportView, saleContext, saleSpot);
-  // 진입은 판매 자리가 있는 ko·en 에서만 그려지므로 금액 글의 언어는 판매 문맥과 같은 reportLocale 로 낸다.
+  // 결제 화면은 열 해 흐름의 첫 장이 없는 결과(성별 없이 만든 결과)를 결과 화면으로 되돌려 보낸다(`checkout-page.tsx`).
+  // 그런 결과에 카드·고정 구매 막대·진입을 그리면 눌러도 제자리로 돌아오는 막힌 길이라 구매 진입을 두지 않는다.
+  const sellable = luckReport?.chapters[0] !== undefined;
+  // 안내 카드를 그리는 결과에만 luck-deep 진입을 둔다. 카드 버튼·고정 구매 막대·진입은 모두 같은 결제 화면을 연다.
+  const guideCardShown = !slotInput.purchased && slotInput.saleOpen && sellable;
+  const checkoutHref = luckDeepCheckoutTarget(reportLocale, id).href;
+  // 진입은 판매가 열린 ko·en 에서만 그려지므로 금액 글의 언어는 판매 문맥과 같은 reportLocale 로 낸다.
   const entryLabel =
-    luckDeepEntryShown && offer.kind === "sell"
+    guideCardShown && offer.kind === "sell"
       ? luckDeepEntryLabel(locale, luckDeepEntryPriceLabel(offer, reportLocale))
       : null;
 
@@ -321,30 +289,33 @@ export default async function ResultPage({ params, searchParams }: Params) {
     );
   }
 
-  // 올해 구획은 올해 단계가 열렸을 때만 `luck_flow` 뒤에 끼운다. 그룹 자리와 남은 판은 있을 때만 목록 끝에 붙인다.
+  // 올해 구획은 올해 단계가 열렸을 때만 `luck_flow` 뒤에 끼운다. 남은 판은 있을 때만 목록 끝에 붙인다.
+  const groupMessages = getResultSectionGroupMessages(reportLocale);
   let model = assembleResultBody({
     reading,
     isCreator,
     saved: savedReactions,
     messages: getResultLayoutMessages(locale),
-    paidSlotShown,
-    luckDeepEntryShown,
-    luckDeepEntryHref: luckDeepEntryShown ? checkoutHref : null,
+    // 자리를 빼는 갈래(닫힌 언어 판의 사지 않은 결과)만 `omit` 이다.
+    paidSlotShown: slotInput.salesOffSlot === "notice",
+    luckDeepEntryShown: guideCardShown,
+    luckDeepEntryHref: guideCardShown ? checkoutHref : null,
     luckDeepEntryLabel: entryLabel,
-    // 아래 칸은 조립이 아직 읽지 않는다. 판매 닫힘은 자리를 빼고 EU·영국 판매 불가는 자리와 안내를 둔다.
-    purchased,
-    saleOpen: !offerUnavailable && !omitPaidOffer,
-    salesOffSlot: omitPaidOffer ? "omit" : "notice",
+    ...slotInput,
     nickname: stored.nickname ?? null,
     titleFallback: t.title,
-    typeSlug: toSlug(reading.typeBlock.name),
-    groupMessages: getResultSectionGroupMessages(reportLocale),
+    // 유형 해설 페이지 주소는 그 로캘의 유형 이름으로 짓는다. 결과에 보이는 이름은 앞말이 붙어 해설 페이지가 못 찾는다.
+    typeSlug: toSlug(typeNames(locale)[reading.typeKey]?.name ?? reading.typeBlock.name),
+    groupMessages,
   });
-  if (yearBlock !== null) model = insertSectionAfter(model, "luck_flow", { id: "year_fortune", title: t.thisYear, kind: "custom" });
-  if (groupBlock !== null) {
-    model = insertSectionAfter(model, "", { id: "group_area", title: GROUP_AREA_MESSAGES_KO.title, kind: "custom" });
+  // 팔 수 없는 결과는 안내 카드 자리에 카드 대신 이 에픽 전 그 자리의 안내(결과를 만든 브라우저의 성별 고르기)만 두고 막대를 숨긴다.
+  if (model.paidSlotContent === "guide_card" && !sellable) model = { ...model, stickyBuyBarShown: false };
+  if (yearBlock !== null) {
+    model = insertSectionAfter(model, "luck_flow", { id: "year_fortune", title: t.thisYear, kind: "custom" }, groupMessages);
   }
-  if (keptBlock !== null) model = insertSectionAfter(model, "", { id: "kept_deep", title: keptTitle, kind: "custom" });
+  if (keptBlock !== null) {
+    model = insertSectionAfter(model, "", { id: "kept_deep", title: keptTitle, kind: "custom" }, groupMessages);
+  }
   if (model.fortuneSummary.lines.length === 0) console.error("result-view: 운세 요약 줄이 없다", id);
   if (isCreator && model.reactions?.items.length === 0) console.warn(`result-view: 반응 항목이 ${REACTION_ITEMS_MIN}개보다 적다`, id);
   // 진입을 그리지 않는 결과는 요소를 만들지 않는다. 그릴 때만 구매 버튼과 같은 주소의 글자 링크를 넘긴다.
@@ -353,16 +324,16 @@ export default async function ResultPage({ params, searchParams }: Params) {
       <LuckDeepEntry href={model.luckDeepEntryHref} label={model.luckDeepEntryLabel} />
     ) : null;
 
-  const matchInviteBlock = (
-    <div className="mt-8">
-      <Link
-        href={localePath(locale, `/invite/${id}`)}
-        className={buttonPrimary}
-      >
-        {t.matchCta}
-      </Link>
-      <span className="mt-3 block text-center text-xs text-[var(--color-muted)]">{matchCtaNote}</span>
-    </div>
+  // 다음 행동: 궁합 주 버튼 → 결과 공유 → 그룹 자리. 궁합 카드로 들어왔으면 덩어리째 시작 자리로 감싼다.
+  const nextActions = (
+    <NextActions
+      id={NEXT_ACTIONS_ID}
+      matchHref={localePath(locale, `/invite/${id}`)}
+      matchLabel={resultDictionary[reportLocale].resultNext.matchButton}
+      matchNote={matchCtaNote}
+      share={<ShareBar path={`/result/${id}`} />}
+      group={groupBlock}
+    />
   );
 
   // 접힌 구획 가운데 문장이 아니라 화면 조각으로 그리는 본문이다.
@@ -385,87 +356,61 @@ export default async function ResultPage({ params, searchParams }: Params) {
     ),
   };
   if (yearBlock !== null) customSectionBodies.year_fortune = <>{yearBlock}</>;
-  if (groupBlock !== null) customSectionBodies.group_area = <>{groupBlock}</>;
   if (keptBlock !== null) customSectionBodies.kept_deep = <>{keptBlock}</>;
 
-  // 자리를 두지 않는 결과(판매가 닫힌 언어 판의 사지 않은 결과)는 리포트 자리를 만들지 않는다.
-  const paidSlot = !paidSlotShown ? null : (
-    <>
-      {/* 열기 전·연 뒤 구매는 리포트를 여기서 그린다. 그릴지는 getReportView 하나가 정하므로
-          아래 결제 구획의 성별·열 해 흐름 조건과 묶지 않는다. */}
-      {reportView.kind !== "unchanged" && (
-        <>
-          <ReportArea
-            view={reportView}
-            messages={getOpenStepMessages(locale)}
-            unconfirmedMessages={getUnconfirmedMessages(reportLocale)}
-            locale={reportLocale}
-          />
-          {receipt && <PurchaseReceipt fields={receipt} t={ui.receipt} />}
-        </>
-      )}
-
-      {/* 안내 자리는 접속 나라로 정한 판매 제안을 보인다. 해외 판매·판매 불가는 성별과 상관없이 그린다(인수 테스트 TC-024·025·034 계약). */}
-      {showOffer && (
-        <OfferArea
-          offer={offer}
+  // 유료 안내 자리 안에 들어갈 세 갈래다. 조립이 고른 `model.paidSlotContent` 하나만 만든다.
+  const luckDeepProduct = products(locale)["luck-deep"];
+  const guideButtonLabel = getGuideCardMessages(reportLocale).buttonLabel;
+  // 판매가 열린 사지 않은 결과는 결제 화면으로 가는 안내 카드다. 이 화면에서는 결제를 시작하지 않는다.
+  // 성별 없이 만든 결과(팔 수 없는 결과)는 카드를 그리지 않고 결과를 만든 브라우저에만 성별 고르기를 둔다. 남의 브라우저에는 아무것도 없다.
+  const guideCard =
+    model.paidSlotContent !== "guide_card" ? null : sellable ? (
+      // 고정 구매 막대는 이 카드가 화면 위로 다 지나간 뒤 나타난다. 막대가 카드를 찾는 id 다.
+      <div id={GUIDE_CARD_ID}>
+        <PurchaseGuideCard
+          screen="03"
+          product="luck-deep"
+          href={checkoutHref}
+          name={luckDeepProduct.name}
+          intro={luckDeepProduct.tagline}
+          includes={luckDeepProduct.includes}
+          priceLabel={(offer.kind === "sell" ? formatPriceLine(offer, reportLocale) : null) ?? luckDeepProduct.priceLabel}
+          buttonLabel={guideButtonLabel}
+        />
+      </div>
+    ) : view === "pick" ? (
+      <GenderPick
+        readingId={id}
+        // 해외 접속이면 결제 화면과 같은 해외 가격(2,900원)을 보인다. 국내 가격표 그대로 두면 1,000원을 보고 들어가 2,900원을 낸다.
+        product={withOfferProduct(luckDeepProduct, offer, reportLocale)}
+        t={ui.genderPick}
+      />
+    ) : null;
+  // 산 결과는 리포트 자리다. 결제 확인 뒤 구매는 getReportView 가 그리고 이 에픽 전에 연 본문은 열 해 흐름을 그대로 보인다.
+  const reportArea =
+    model.paidSlotContent !== "report_area" ? null : reportView.kind !== "unchanged" ? (
+      <>
+        <ReportArea
+          view={reportView}
+          messages={getOpenStepMessages(locale)}
+          unconfirmedMessages={getUnconfirmedMessages(reportLocale)}
           locale={reportLocale}
-          messages={getSaleMessages(reportLocale)}
-          checkoutHref={checkoutHref}
         />
-      )}
-
-      {/* 열 해 흐름을 계산할 수 있을 때만 상세 리포트를 판다. 성별을 받지
-          못했으면 팔 물건 자체가 없다. */}
-      {reportView.kind === "unchanged" &&
-        view === "paywall" &&
-        luckReport &&
-        (legacyBodyOpen(reportView, purchase) ? (
-          <LuckReportView
-            report={luckReport}
-            settled={purchase?.settled ?? false}
-            receipt={receipt}
-            t={ui}
-          />
-        ) : (
-          !omitPaidOffer &&
-          !offerUnavailable && (
-            <Paywall
-              product={products(locale)["luck-deep"]}
-              targetId={id}
-              action={unlockReport}
-              notice={adapter.notice ? ui.purchase[adapter.notice] : ""}
-              live={adapter.live}
-              sale={offer}
-              entryUxKey={resultUxKey("01", "paid_checkout_entry")}
-              payerName={defaultPayerName(stored.nickname, owner)}
-              preview={
-                luckReport.chapters[0] && (
-                  <LuckChapterCard chapter={luckReport.chapters[0]} t={ui} />
-                )
-              }
-            />
-          )
-        ))}
-
-      {/* 성별 없이 만든 결과는 결제 구획 대신 성별부터 받는다. 결과를 만든 브라우저에만 보인다. */}
-      {view === "pick" && !omitPaidOffer && !offerUnavailable && (
-        <GenderPick
-          readingId={id}
-          // 해외 접속이면 결제 구획과 같은 해외 가격(2,900원)을 보인다. 국내 가격표 그대로 두면 1,000원을 보고 들어가 2,900원을 낸다.
-          product={withOfferProduct(products(locale)["luck-deep"], offer, reportLocale)}
-          t={ui.genderPick}
-        />
-      )}
-    </>
-  );
+        {receipt && <PurchaseReceipt fields={receipt} t={ui.receipt} />}
+      </>
+    ) : view === "paywall" && luckReport ? (
+      <LuckReportView report={luckReport} settled={purchase?.settled ?? false} receipt={receipt} t={ui} />
+    ) : null;
+  // 판매 불가 나라(EU·영국 등)는 그 판의 판매 안내 문장이다. 결제 화면으로 가는 링크가 없다.
+  const salesOffNotice =
+    model.paidSlotContent !== "sales_off" ? null : (
+      <OfferArea offer={offer} locale={reportLocale} messages={getSaleMessages(reportLocale)} checkoutHref={checkoutHref} />
+    );
 
   return (
-    <main className="mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20">
-      <header className="mb-7 flex items-baseline justify-between gap-4">
-        <span className="font-display text-xs tracking-[0.08em] text-[var(--color-gold)]/70">CROSSFATE</span>
-        <h1 className="font-display text-2xl font-bold text-[var(--color-muted)]">{t.title}</h1>
-      </header>
+    // 고정 구매 막대가 있는 결과는 막대가 마지막 내용을 가리지 않게 본문 끝을 막대 높이만큼 띄운다.
+    <main className={`mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20 ${model.stickyBuyBarShown ? "pb-24" : ""}`}>
+      <ResultHeader title={model.title} />
 
       <div data-ux-key={uxKeyGL("02", "free_result")}>
         {/* result_body 직계 자식은 덩어리로 세므로 추적은 그 밖 이 래퍼 안에 둔다. */}
@@ -474,31 +419,44 @@ export default async function ResultPage({ params, searchParams }: Params) {
           model={model}
           resultId={id}
           locale={locale}
-          paidSlot={paidSlot}
           customSectionBodies={customSectionBodies}
           reactionMessages={getReactionMessages(locale)}
           luckDeepEntry={luckDeepEntry}
-          guideCard={null}
-          reportArea={null}
-          salesOffNotice={null}
+          guideCard={guideCard}
+          reportArea={reportArea}
+          salesOffNotice={salesOffNotice}
           afterSections={null}
         />
       </div>
 
-      {groupStartBlock}
-
-      <ShareBar path={`/result/${id}`} />
-
       {matchSlot ? (
         <StartSlot intent="match" heading={startMessages.slotHeading}>
-          {matchInviteBlock}
+          {nextActions}
         </StartSlot>
       ) : (
-        matchInviteBlock
+        nextActions
       )}
 
       {/* 결과를 만든 브라우저에만 보인다. 링크를 공유받은 사람은 지울 수 없다. */}
       {owner && <DeleteReading readingId={id} locale={locale} t={ui.deleteReading} />}
+
+      {/* 안내 카드가 화면 위로 지나간 뒤 아래에 붙고 다음 행동 덩어리가 보이면 숨는다. 카드와 같은 결제 화면을 연다. */}
+      {model.stickyBuyBarShown && (
+        <StickyBuyBar
+          screen="03"
+          href={checkoutHref}
+          // 해외 판매는 안내 카드와 같은 가격 줄(달러 참고 + 청구 원화)을 쓴다. 원화만 홀로 보이지 않게 한다.
+          productLine={`${luckDeepProduct.name} ${
+            (offer.kind === "sell" ? formatPriceLine(offer, reportLocale) : null) ??
+            fmt(ui.paywall.stickyPrice, {
+              price: withOfferProduct(luckDeepProduct, offer, reportLocale).price.toLocaleString("en-US"),
+            })
+          }`}
+          buttonLabel={guideButtonLabel}
+          showAfterId={GUIDE_CARD_ID}
+          hideWhenId={NEXT_ACTIONS_ID}
+        />
+      )}
     </main>
   );
 }

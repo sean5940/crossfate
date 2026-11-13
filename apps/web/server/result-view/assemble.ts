@@ -2,14 +2,17 @@ import type { TimingBand } from "@crossfate/axes";
 
 import type { LuckDeepSaleSpot } from "@/components/result-layout/luck-deep-checkout-href";
 import type { ResultLayoutMessages } from "@/components/result-layout/messages";
-import type { AppLocale } from "@/i18n/config";
-import { paidEntryOpenForLocale, type SaleContext } from "../global-launch/sale-offer";
+import type { AppLocale, SupportedLocale } from "@/i18n/config";
+import resultDictionary from "@/i18n/epic-20261104-result.json";
+import { publicPath } from "@/i18n/public-path";
+import { isLocaleClosedOffer, paidEntryOpenForLocale, type SaleContext, type SaleOffer } from "../global-launch/sale-offer";
 import type { ReportView } from "../open-step/report-view";
 import type { ReactionValue } from "../reactions/reaction-store";
 import { pickFortuneSummary } from "./fortune-summary";
 import { pickReactionItems } from "./reaction-items";
 import type { ReactionItem } from "./reaction-items";
 import type { ResultReading } from "./result-reading-source";
+import { buildSectionGroups } from "./section-groups";
 import type { ResultSectionGroupMessages, SectionGroupModel } from "./section-groups";
 import { timingItemKey } from "./timing-item";
 
@@ -46,15 +49,15 @@ export interface ResultBodyModel {
   fortuneSummary: { title: string; lines: readonly string[]; birthTimeNotice: string | null };
   /** 유료 안내 자리를 렌더 트리에 둘지. 페이지가 판매 제안(`locale_closed` 면 자리 없음)과 구매 여부로 정한다(ADR-0012 2절·ADR-0021). */
   paidSlotShown: boolean;
-  /** 머리 h1 글. 스텁이라 지금은 빈 문자열이다. */
+  /** 머리 h1 글. 닉네임이 있으면 로캘 문구에 넣고 없으면 `titleFallback` 이다. */
   title: string;
-  /** href 는 유형 해설 페이지 주소다. 스텁이라 지금은 빈 문자열이다. */
+  /** href 는 유형 해설 페이지 주소다. */
   typeBlock: ResultReading["typeBlock"] & { href: string };
-  /** 스텁이라 지금은 null 이다. 이후 task 가 paidSlotShown 과 같은 뜻으로 맞춘다. */
+  /** 유료 안내 자리에 그릴 것. 산 결과는 report_area, 판매가 열렸으면 guide_card, 닫혔으면 salesOffSlot 이 정한다. */
   paidSlotContent: PaidSlotContent;
-  /** paidSlotContent 가 'guide_card' 일 때 참이다. 스텁이라 지금은 거짓이다. */
+  /** paidSlotContent 가 'guide_card' 일 때 참이다. */
   stickyBuyBarShown: boolean;
-  /** 스텁이라 지금은 빈 목록이다. 화면은 아직 sections 로 그린다. */
+  /** `sections` 를 세 묶음으로 나눈 것이다. 구획이 없는 묶음은 없다. */
   sectionGroups: readonly SectionGroupModel[];
   reactions: { items: readonly ReactionItem[]; saved: Readonly<Record<string, ReactionValue>> } | null;
   sections: readonly FoldedSectionModel[];
@@ -76,7 +79,7 @@ export function assembleResultBody(input: {
   luckDeepEntryShown: boolean;
   luckDeepEntryHref: string | null;
   luckDeepEntryLabel: string | null;
-  // 아래 일곱 칸은 ADR-0029 2.9 대로 필수다. 스텁이라 아직 읽지 않는다.
+  // 아래 일곱 칸은 ADR-0029 2.9 대로 필수다. 앞 셋은 유료 안내 자리 판정(`paidSlotInputOf` 가 만든다)이다.
   purchased: boolean;
   saleOpen: boolean;
   salesOffSlot: "notice" | "omit";
@@ -114,6 +117,9 @@ export function assembleResultBody(input: {
     return [{ id: section.id, title: section.title, kind: "sentences", sentences: section.sentences.map((s) => s.text) }];
   });
 
+  const sections = [...personality, ...rest];
+  const paidSlotContent = paidSlotContentOf(input);
+
   return {
     fortuneSummary: {
       title: messages.fortuneSummaryTitle,
@@ -121,33 +127,71 @@ export function assembleResultBody(input: {
       birthTimeNotice: reading.birthTimeKnown ? null : messages.birthTimeNotice,
     },
     paidSlotShown: input.paidSlotShown,
-    title: "",
-    typeBlock: { ...reading.typeBlock, href: "" },
-    paidSlotContent: null,
-    stickyBuyBarShown: false,
-    sectionGroups: [],
+    title: resultTitle(input.nickname, reading.locale, input.titleFallback),
+    typeBlock: { ...reading.typeBlock, href: typePagePath(reading.locale, input.typeSlug) },
+    paidSlotContent,
+    stickyBuyBarShown: paidSlotContent === "guide_card",
+    sectionGroups: buildSectionGroups(sections, input.groupMessages),
     reactions,
     timing: { band: reading.timing.band, text: reading.timing.text, itemKey: timingKey, axis: "E2" },
-    sections: [...personality, ...rest],
+    sections,
     luckDeepEntryShown: input.luckDeepEntryShown,
     luckDeepEntryHref: input.luckDeepEntryHref,
     luckDeepEntryLabel: input.luckDeepEntryLabel,
   };
 }
 
-/** 스텁이다. 닉네임으로 머리 제목을 만드는 일은 이후 task 가 채운다. */
-export function resultTitle(nickname: string | null, locale: AppLocale, fallback: string): string {
-  void nickname;
-  void locale;
-  void fallback;
-  return "";
+/** 유료 안내 자리 내용. 산 결과가 먼저고 그다음이 판매 열림이며 마지막이 판매 안내 문장을 두는지다. */
+function paidSlotContentOf(input: {
+  purchased: boolean;
+  saleOpen: boolean;
+  salesOffSlot: "notice" | "omit";
+}): PaidSlotContent {
+  if (input.purchased) return "report_area";
+  if (input.saleOpen) return "guide_card";
+  return input.salesOffSlot === "notice" ? "sales_off" : null;
 }
 
-/** 스텁이다. 유형 해설 페이지 주소를 만드는 일은 이후 task 가 채운다. */
-export function typePagePath(locale: AppLocale, typeSlug: string): string {
-  void locale;
-  void typeSlug;
-  return "";
+/**
+ * 결과 페이지가 아는 사실에서 유료 안내 자리 입력 셋(`purchased`·`saleOpen`·`salesOffSlot`)을 정한다. 위에서부터 처음 걸리는 갈래다.
+ * (1) 리포트 자리를 그리는 갈래(`unchanged` 가 아닌 리포트 뷰. 결제 미확인도 안내를 그리므로 포함)와 무료 기간 기록 구매가 열린 결과는 산 결과다.
+ * (2) 한국어·영어 밖 언어와 판매 스위치가 꺼진 영어 화면(`locale_closed`)은 자리를 뺀다.
+ * (3) 판매 제안이 `sell` 이면 판매가 열린 것이다. (4) 그 밖(EU·영국 등)은 자리를 두고 판매 안내 문장을 보인다.
+ */
+export function paidSlotInputOf(input: {
+  reportView: ReportView;
+  legacyBodyOpen: boolean;
+  locale: string;
+  reportLocale: AppLocale;
+  offer: SaleOffer;
+}): { purchased: boolean; saleOpen: boolean; salesOffSlot: "notice" | "omit" } {
+  if (input.reportView.kind !== "unchanged" || input.legacyBodyOpen) {
+    return { purchased: true, saleOpen: false, salesOffSlot: "notice" };
+  }
+  if (input.locale !== input.reportLocale || isLocaleClosedOffer(input.offer)) {
+    return { purchased: false, saleOpen: false, salesOffSlot: "omit" };
+  }
+  return { purchased: false, saleOpen: input.offer.kind === "sell", salesOffSlot: "notice" };
+}
+
+const RESULT_HEADER: Readonly<Record<string, (typeof resultDictionary)["ko"]["resultHeader"]>> = {
+  ko: resultDictionary.ko.resultHeader,
+  en: resultDictionary.en.resultHeader,
+};
+
+/**
+ * 닉네임이 있으면 로캘 문구의 `{nickname}` 자리에 넣고 없으면(null·빈 문자열) `fallback` 을 그대로 쓴다.
+ * 제목 문구는 한국어·영어만 있어 그 밖의 언어는 닉네임이 있어도 `fallback`(그 언어의 결과 제목)을 쓴다.
+ */
+export function resultTitle(nickname: string | null, locale: SupportedLocale, fallback: string): string {
+  const header = Object.hasOwn(RESULT_HEADER, locale) ? RESULT_HEADER[locale] : undefined;
+  if (nickname === null || nickname === "" || header === undefined) return fallback;
+  return header.titleWithName.replace("{nickname}", () => nickname);
+}
+
+/** 유형 해설 페이지의 공개 주소다. 한국어는 접두어가 없고 그 밖의 언어는 `/en` 처럼 언어 접두어가 붙는다. */
+export function typePagePath(locale: SupportedLocale, typeSlug: string): string {
+  return publicPath(locale, `/type/${typeSlug}`);
 }
 
 /**
@@ -163,13 +207,18 @@ export function luckDeepEntryShownFor(
   return view.kind === "unchanged" && paidEntryOpenForLocale(saleCtx.locale, saleCtx.salesOpen) && saleSpot !== null;
 }
 
-/** `afterId` 구획 바로 뒤에 구획을 끼운 사본을 낸다. `afterId` 가 없으면 끝에 붙인다. */
+/**
+ * `afterId` 구획 바로 뒤에 구획을 끼운 사본을 낸다. `afterId` 가 없으면 끝에 붙인다.
+ * 구획 수가 달라지면 처음 펼침 여부도 달라져서 묶음을 다시 만든다.
+ */
 export function insertSectionAfter(
   model: ResultBodyModel,
   afterId: string,
   section: FoldedSectionModel,
+  groupMessages: ResultSectionGroupMessages,
 ): ResultBodyModel {
   const index = model.sections.findIndex((s) => s.id === afterId);
   const at = index === -1 ? model.sections.length : index + 1;
-  return { ...model, sections: [...model.sections.slice(0, at), section, ...model.sections.slice(at)] };
+  const sections = [...model.sections.slice(0, at), section, ...model.sections.slice(at)];
+  return { ...model, sections, sectionGroups: buildSectionGroups(sections, groupMessages) };
 }

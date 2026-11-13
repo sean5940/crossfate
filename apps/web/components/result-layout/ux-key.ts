@@ -7,7 +7,6 @@ export type ResultElement01 =
   | "fortune_summary_line"
   | "birth_time_notice"
   | "paid_slot"
-  | "paid_checkout_entry"
   | "type_block"
   | "type_image"
   | "type_name"

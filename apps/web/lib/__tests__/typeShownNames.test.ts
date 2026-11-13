@@ -1,0 +1,38 @@
+import { describe, expect, it } from "vitest";
+
+import { TYPE_KEYS, TYPE_NAME_PREFIXES, typeName, withJosa } from "@crossfate/narrate";
+
+import { prefixedTypeNames, shownAsLine } from "@/lib/typeShownNames";
+
+describe("유형 해설 페이지의 앞말 붙은 이름", () => {
+  it("유형 서른두 개 모두 로캘의 앞말마다 이름 하나씩, 결과 화면과 같은 꼴로 짓는다", () => {
+    for (const locale of ["ko", "en"] as const) {
+      for (const key of TYPE_KEYS) {
+        const names = prefixedTypeNames(key, locale);
+        const base = typeName(key, locale);
+        expect(names).toHaveLength(TYPE_NAME_PREFIXES[locale].length);
+        TYPE_NAME_PREFIXES[locale].forEach((prefix, index) => {
+          expect(names[index]).toBe(`${prefix} ${base}`);
+        });
+      }
+    }
+  });
+
+  it("한국어 줄은 모든 유형에서 끝 이름에 받침에 맞는 「로」 를 붙인다", () => {
+    for (const key of TYPE_KEYS) {
+      const line = shownAsLine(key, "ko") ?? "";
+      const last = prefixedTypeNames(key, "ko").at(-1) ?? "";
+      expect(line.startsWith("결과에서는 ")).toBe(true);
+      expect(line.endsWith(`${withJosa(last, "로")}도 보여요`), `${key} ${line}`).toBe(true);
+      for (const name of prefixedTypeNames(key, "ko")) expect(line.includes(name)).toBe(true);
+    }
+  });
+
+  it("영어 줄은 이름을 모두 싣고 앞말이 없는 로캘은 줄을 내지 않는다", () => {
+    const key = TYPE_KEYS[0]!;
+    const line = shownAsLine(key, "en") ?? "";
+    for (const name of prefixedTypeNames(key, "en")) expect(line.includes(name)).toBe(true);
+    expect(shownAsLine(key, "ja")).toBeNull();
+    expect(prefixedTypeNames(key, "ja")).toEqual([]);
+  });
+});

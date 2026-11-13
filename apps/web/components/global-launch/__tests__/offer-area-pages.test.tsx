@@ -6,14 +6,15 @@
  * 문자열 경로 동적 import 로만 불러온다. 서버 모듈 대체 머리는 인수 시험 offer-area.test.ts 머리와 같다.
  * 저장 결과 대체만 하나 다르다. id 가 `gendered-` 로 시작하면 성별을 넣은 결과를 돌려줘 결제 구획이 그려지는 결과를 만든다.
  *
- * 켬·끔 비교만으로는 둘 다 같은 새 마크업을 더해도 통과한다. 그래서 이 에픽 전 마크업과 견주는 단언을 따로 둔다.
- * 국내 판매에서 결제 구획(`#paywall`)이 그려지면 그것이 곧 이 에픽 전 안내 자리다. 안내 자리 Key·구매 버튼이 없고
- * 상품 이름 제목(h2)이 하나뿐이어야 한다.
+ * 켬·끔 비교만으로는 둘 다 같은 새 마크업을 더해도 통과한다. 그래서 따로 단언을 둔다.
+ * 국내 판매에서는 구매 안내 카드(ADR-0029)가 안내 자리다. 옛 안내 자리 Key·구매 버튼·결제 구획(`#paywall`)은 두 화면에서 걷혔다.
+ * 카드의 상품 이름 제목(h2)은 하나뿐이고 카드 버튼은 결제 화면 주소로 간다.
  */
 
 import { products } from "@crossfate/narrate";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { epicUxKey } from "@/components/checkout/ux-key";
 import { matchPageElement, resultPageElement } from "@/components/global-launch/__tests__/sale-screens";
 
 const { ACCEPTANCE } = vi.hoisted(() => ({
@@ -90,9 +91,10 @@ const COUNTRIES = [
   { label: "나라 모름(null)", country: null },
 ] as const;
 
+// screen 은 옛 판매 화면 번호(안내 자리 Key)이고 guideScreen·checkoutPath 는 구매 안내 카드의 화면 번호와 결제 화면 주소 접두다.
 const PAGES = [
-  { label: "결과", screen: "02", product: "luck-deep", render: resultPageElement },
-  { label: "궁합", screen: "03", product: "match-deep", render: matchPageElement },
+  { label: "결과", screen: "02", guideScreen: "03", product: "luck-deep", checkoutPath: "/result/", render: resultPageElement },
+  { label: "궁합", screen: "03", guideScreen: "07", product: "match-deep", checkoutPath: "/match/", render: matchPageElement },
 ] as const;
 
 /** 같은 페이지에서 글이 상품 이름과 같은 h2 수다. 결제 구획과 안내 자리가 함께 그려지면 2가 된다. */
@@ -106,27 +108,33 @@ describe("한국 접속 한국어 결과·궁합 페이지의 안내 자리는 �
   for (const page of PAGES) {
     for (const { label: countryLabel, country } of COUNTRIES.filter((c) => c.country === "KR")) {
       for (const id of ["offer-pages", "gendered-offer-pages"]) {
-        it(`${page.label} 페이지(${id})를 ${countryLabel} 한국어로 열면 스위치를 켜든 끄든 안내 자리와 결제 구획이 같다`, async () => {
+        it(`${page.label} 페이지(${id})를 ${countryLabel} 한국어로 열면 스위치를 켜든 끄든 안내 자리와 안내 카드가 같다`, async () => {
           const areaKey = support.glKeys[`${page.screen}.offer_area`] as string;
-          const seen: Record<string, { area: string | null; paywall: boolean }> = {};
+          const cardKey = epicUxKey(page.guideScreen, "guide_card");
+          const seen: Record<string, { area: string | null; card: string | null }> = {};
 
           for (const globalLaunch of [true, false]) {
             const what = `${page.label} ${countryLabel} 스위치 ${globalLaunch ? "켬" : "끔"}`;
             const html = await support.renderOk(what, () => page.render({ locale: "ko", country, id, salesOpen: globalLaunch }));
             seen[String(globalLaunch)] = {
               area: support.innerHtmlWithinKey(html, areaKey),
-              paywall: html.includes('id="paywall"'),
+              card: support.innerHtmlWithinKey(html, cardKey),
             };
           }
 
-          expect(seen["true"], "스위치 켬과 끔의 안내 자리 HTML·결제 구획 유무").toEqual(seen["false"]);
+          // 빈 페이지끼리 통과하지 않게 안내 카드가 실제로 그려졌는지 먼저 본다.
+          // 성별 없이 만든 결과는 결제 화면이 되돌려 보내 카드를 그리지 않으므로 없음끼리 같아야 한다.
+          const sellable = page.product !== "luck-deep" || id.startsWith("gendered-");
+          if (sellable) expect(seen["true"]?.card, "스위치 켬의 안내 카드 HTML").not.toBeNull();
+          else expect(seen["true"]?.card, "성별 없는 결과의 안내 카드 HTML").toBeNull();
+          expect(seen["true"], "스위치 켬과 끔의 안내 자리·안내 카드 HTML").toEqual(seen["false"]);
         });
       }
     }
   }
 });
 
-describe("국내 판매 한국어 페이지에 결제 구획이 있으면 이 에픽 전처럼 그것만 있다", () => {
+describe("국내 판매 한국어 페이지는 구매 안내 카드 하나만 있고 옛 안내 자리와 결제 구획은 없다", () => {
   const CASES = [
     { page: PAGES[0], id: "gendered-offer-base" },
     { page: PAGES[1], id: "offer-base" },
@@ -135,39 +143,50 @@ describe("국내 판매 한국어 페이지에 결제 구획이 있으면 이 �
   for (const { page, id } of CASES) {
     for (const { label: countryLabel, country } of COUNTRIES) {
       for (const globalLaunch of [false, true]) {
-        it(`${page.label} 페이지를 ${countryLabel} 한국어 스위치 ${globalLaunch ? "켬" : "끔"}으로 열면 안내 자리 없이 결제 구획 하나와 상품 이름 하나다`, async () => {
+        it(`${page.label} 페이지를 ${countryLabel} 한국어 스위치 ${globalLaunch ? "켬" : "끔"}으로 열면 안내 카드 하나와 상품 이름 하나가 있고 옛 안내 자리는 없다`, async () => {
           const what = `${page.label} ${countryLabel} 스위치 ${globalLaunch ? "켬" : "끔"}`;
           const html = await support.renderOk(what, () => page.render({ locale: "ko", country, id, salesOpen: globalLaunch }));
           const name = products("ko")[page.product].name;
 
-          // 빈 페이지끼리 통과하지 않게 결제 구획이 실제로 그려졌는지 먼저 본다.
-          expect(html.split('id="paywall"').length - 1, `${what} 결제 구획 수`).toBe(1);
+          // 빈 페이지끼리 통과하지 않게 안내 카드가 실제로 그려졌는지 먼저 본다.
+          expect(support.countOfKey(html, epicUxKey(page.guideScreen, "guide_card")), `${what} 안내 카드 수`).toBe(1);
+          expect(support.countOfKey(html, epicUxKey(page.guideScreen, "guide_button")), `${what} 카드 버튼 수`).toBe(1);
+          expect(html.split('id="paywall"').length - 1, `${what} 결제 구획 수`).toBe(0);
           expect(support.countOfKey(html, support.glKeys[`${page.screen}.offer_area`] as string), `${what} 안내 자리 수`).toBe(0);
           expect(support.countOfKey(html, support.glKeys[`${page.screen}.buy_button`] as string), `${what} 구매 버튼 수`).toBe(0);
           expect(productTitleCount(html, name), `${what} 상품 이름 제목 수`).toBe(1);
+          // 카드 버튼은 결제 화면으로 가는 링크이고 이 화면은 결제를 시작하지 않는다.
+          const href = support.withHtml(html, (document) =>
+            document.querySelector(`[data-ux-key="${epicUxKey(page.guideScreen, "guide_button")}"]`)?.getAttribute("href"),
+          );
+          expect(href, `${what} 카드 버튼 주소`).toBe(`${page.checkoutPath}${id}/checkout`);
         });
       }
     }
   }
 });
 
-describe("성별 없이 만든 남의 한국어 결과는 스위치를 켠 나라 모름 접속에만 안내 자리가 있다", () => {
-  // 이 에픽 전에는 결제 구획도 성별 고르기도 없던 상태다. 스위치를 켠 나라 모름만 TC-034 가 구매 버튼을 요구한다.
+describe("성별 없이 만든 남의 한국어 결과는 접속 나라와 스위치에 상관없이 구매 진입이 없다", () => {
+  // 결제 화면이 성별 없는 결과를 결과 화면으로 되돌려 보내므로 카드·막대를 그리면 막힌 길이 된다.
+  // 이 에픽 전처럼 남의 브라우저에는 결제 구획도 성별 고르기도 없다. 옛 안내 자리·구매 버튼(나라 모름 스위치 켬의 TC-034)도 걷혀 어느 조합에도 없다.
   const CASES = [
-    { country: "KR", globalLaunch: false, expected: 0 },
-    { country: "KR", globalLaunch: true, expected: 0 },
-    { country: null, globalLaunch: false, expected: 0 },
-    { country: null, globalLaunch: true, expected: 1 },
+    { country: "KR", globalLaunch: false },
+    { country: "KR", globalLaunch: true },
+    { country: null, globalLaunch: false },
+    { country: null, globalLaunch: true },
   ] as const;
 
-  for (const { country, globalLaunch, expected } of CASES) {
-    it(`${country ?? "나라 모름"} 스위치 ${globalLaunch ? "켬" : "끔"}이면 안내 자리가 ${expected}개다`, async () => {
+  for (const { country, globalLaunch } of CASES) {
+    it(`${country ?? "나라 모름"} 스위치 ${globalLaunch ? "켬" : "끔"}이면 안내 카드·고정 구매 막대·옛 안내 자리가 없다`, async () => {
       const what = `결과 ${country ?? "null"} 스위치 ${globalLaunch ? "켬" : "끔"}`;
       const html = await support.renderOk(what, () => resultPageElement({ locale: "ko", country, id: "offer-nogender", salesOpen: globalLaunch }));
 
       expect(html.split('id="paywall"').length - 1, `${what} 결제 구획 수`).toBe(0);
-      expect(support.countOfKey(html, support.glKeys["02.offer_area"] as string), `${what} 안내 자리 수`).toBe(expected);
-      expect(support.countOfKey(html, support.glKeys["02.buy_button"] as string), `${what} 구매 버튼 수`).toBe(expected);
+      expect(support.countOfKey(html, epicUxKey("03", "guide_card")), `${what} 안내 카드 수`).toBe(0);
+      expect(support.countOfKey(html, epicUxKey("03", "sticky_buy_bar")), `${what} 고정 구매 막대 수`).toBe(0);
+      expect(html.includes("/result/offer-nogender/checkout"), `${what} 결제 화면 링크`).toBe(false);
+      expect(support.countOfKey(html, support.glKeys["02.offer_area"] as string), `${what} 옛 안내 자리 수`).toBe(0);
+      expect(support.countOfKey(html, support.glKeys["02.buy_button"] as string), `${what} 옛 구매 버튼 수`).toBe(0);
     });
   }
 });
