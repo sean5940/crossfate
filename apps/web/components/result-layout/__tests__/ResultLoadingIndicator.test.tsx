@@ -61,9 +61,9 @@ it("자리표시 첫 칸은 줄을 그리지 않은 빈 칸 하나이고 구획 
   expect(blocks[2]?.children).toHaveLength(3);
 });
 
-it("진행 문구 요소에 global-launch 첫 로딩 Key 가 그대로 붙는다", () => {
+it("결과 불러오는 중 Key 는 진행 문구가 든 status 요소에 붙는다", () => {
   nav.params = { locale: "ko" };
   render(<ResultLoadingIndicator />);
 
-  expect(screen.getByRole("status").getAttribute("data-ux-key")).toBe("ux.global_launch.02.page_loading");
+  expect(screen.getByRole("status").getAttribute("data-ux-key")).toBe("ux.result_expectation_gap.01.loading_indicator");
 });
