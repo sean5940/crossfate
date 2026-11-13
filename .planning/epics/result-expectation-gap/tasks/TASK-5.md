@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-01
 last-reviewed: 2026-11-01
-status: todo
+status: done
 epic-key: result-expectation-gap
 task-id: TASK-5
 deps: [TASK-0m, TASK-1, TASK-2, TASK-3, TASK-4, TASK-14, TASK-15, TASK-17]
@@ -20,6 +20,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-result-expectation-gap-TASK-5-58663b5f18c2
 ---
 
 # TASK-5: 결과 페이지를 운세 요약 → 유료 안내 자리 → 유형 이름·그림 → (창작자만) 반응 항목 → 접힌 구획 순서로 조립하고 다른 브라우저 응답에서 반응 묶음을 뺀다
@@ -107,3 +108,15 @@ superseded-by: null
 
 - Q-38 「결제창 요청만 확인」 [log:39]: TC-006 「진입을 누른 결과」 는 구매 기록이 아니라 결제창을 여는 요청 값(`FormState.checkout`)의 상품 id·대상 id 를 시험 도우미 `submitPaidCheckoutEntryForTest`(ADR-0016 6절, TASK-18)로 본다. 앞 소절의 「진입을 제출하면 luck-deep 결제 화면이 열리고 그 흐름의 구매 기록 `target_id` 가 그 결과 id 다」 는 「도우미 반환이 `checkoutOpened` true, `productId` `'luck-deep'`, `targetId` 가 그 결과 id 다」 로 읽는다. 도우미는 TASK-18 이 짓고 TASK-17 이 그 위에서 TC-006 을 다시 쓴다(TASK-17 이 TASK-18 에 의존해 이 task 의 deps 는 그대로다).
 - 리포트 자리를 `paid_slot` 안으로 옮길 때 `Paywall` 의 `targetId={id}`·`action={unlockReport}`·`sale` prop 을 바꾸지 않는다는 앞 소절 그대로다. 옮긴 뒤 TASK-18 도우미가 결제 진입 컴포넌트를 찾지 못하면 이 PR 에서 도우미의 찾는 길만 고치고(반환 칸과 결과 id 를 렌더에서 얻는 규칙 그대로) 고친 줄을 PR 본문에 적는다. 결제 진입 폼·`unlockReport`·결제 어댑터는 바꾸지 않는다.
+
+### blocked 사유 (2026-11-02)
+
+멈춘 이유: 워커가 사람 판단이 필요하다고 멈췄다 (`needs_human`)
+재개 조건: 워커 로그·PR 본문에 남긴 질문의 답을 정한 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=needs_human · 워커가 적은 이유: TC-003: 시험 249줄이 성별 없는 결과 `t01`에 10년 흐름 문장을 요구해 실패, 시험 파일(QA 소유) 수정 판단 필요. PR #318 은 draft 로 열어 둠 · 세션 75b729ee-5d92-4b78-a75a-17cd9fa126b1 · 기록: ultra_run_one (2026-11-02)
+
+### blocked 사유 (2026-11-03)
+
+멈춘 이유: 이 task 의 TC 실행 수가 진입 웨이브에서 얼린 TC 별 테스트 수(잠금 기록 tc_counts)와 다르거나 skip 이 있거나 red 다 (`tc_mismatch`)
+재개 조건: TC 이름 앞머리·skip·실패를 고친 커밋을 PR 브랜치에 올린 뒤 todo 로 되돌린다
+근거: PR #298 · head 6e142ed · tests: {"assigned": ["TC-result-expectation-gap-001", "TC-result-expectation-gap-002", "TC-result-expectation-gap-003", "TC-result-expectation-gap-006", "TC-result-expectation-gap-007", "TC-result-expectation-gap-008", "TC-result-expectation-gap-009", "TC-result-expectation-gap-028", "TC-result-expectation-gap-033", "TC-result-expectation-gap-034", "TC-result-expectation-gap-035"], "counts": {"TC-result-… · 검증: sdlc_task_verify (2026-11-03)

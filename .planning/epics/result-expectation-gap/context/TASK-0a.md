@@ -2,7 +2,7 @@
 ---
 doc-type: context
 created: 2026-11-01
-last-reviewed: 2026-11-02
+last-reviewed: 2026-11-13
 status: active
 epic-key: result-expectation-gap
 input-docs:
@@ -22,13 +22,13 @@ S4b 워커는 Product 저장소를 읽지 못한다. S4a 계획 세션이 입력
 
 | Product 경로 | git blob | sha256 |
 |---|---|---|
-| decisions/adr/0016-result-page-assembly.md | e40d4f7bddb14f2861c7bfb090d118849ede6237 | e97227c43398edb5d2f46d47312f739f5ec8c44cc3f9df2b226cd928a932462d |
-| decisions/adr/0017-reaction-store-and-api.md | f6bd8d142328e97071d0db87605c18399c18e038 | dd33494bec1f87302920892ee50c10b52b3e0ec835188264735f85e1d31fc56b |
-| decisions/adr/0018-operator-tally-and-conversion.md | 4f6934156868b52552d7c41ae04a7090e5a53f85 | 07508bcddf2cc846b3bee587c66433cb45368be23bf0374664ea8919a5b45949 |
-| decisions/adr/0019-korean-sentence-rewrite-guard.md | c2911e764ca4147be3cc982f4323c9e1baf5c1a8 | 077756ff00afb9d88b5107661a06554a6ca7c61ac22948b7178468f7f272ee30 |
-| decisions/adr/0020-deployment.md | 228363b57723f84be9d3a705effe6e6f5127d35a | d341b43dcc837c8bacd0b55ec109cfe5ab8b1fd1b189608a949b15b324a5ec13 |
+| decisions/adr/0016-result-page-assembly.md | 1e39a21c76e23f7ad0be7a00db60612262fc4c4d | 368843450e8a863551f6289010691bf42431beb8f55ccdc0817bf9a0a2ea08dc |
+| decisions/adr/0017-reaction-store-and-api.md | 2d0eecdeba00a7ff04b6c11ef35e64b9186ef771 | ae42b21b78186c14628326c6ce5c620628d126a4d964e21fcca0b52dd960debb |
+| decisions/adr/0018-operator-tally-and-conversion.md | 6f581ed9e96819db3f174568d57fe9b687dfa188 | af84f432d64c8a31bdb7f0a158371a60b3c889e2c4ef742ce1b6b97dbd5f22c6 |
+| decisions/adr/0019-korean-sentence-rewrite-guard.md | 7ac271614911ee023e0aee5158df83803b0848e8 | 43d4960caa2b226634c1f73a934083a4b2c492c430c5dd842d73428a7a9a1a07 |
+| decisions/adr/0020-deployment.md | c92caba5955b5d41bf2c9915e53b06d487b73034 | 93d9c019bb84a19b086b5b92b381eeb4f791623c98ca30906ac224d97844be87 |
 | epics/result-expectation-gap/prd.md | b22ff1b16271617b06ee420cae6ea5add86d2fef | ad35f32d28d541ae52543e06699eaae730399b98e2791482bb660012cbb19e16 |
-| epics/result-expectation-gap/test-plan.md | 2e07553bfccdd1ea5ad1f5f24a7824625c2bb523 | e64978a91627f8234970e5fb5aa93a1429b226fb588550f5d7db3014e4baffa9 |
+| epics/result-expectation-gap/test-plan.md | 55e2a58c926d79eb9f6612e83806d6d4f1d7e156 | 3946ed1ce8eac02464e3c79c670d7c8a9f94799298c105659f43a8c48143c6a0 |
 | decisions/uxdr/0020-paid-slot-for-buyers-when-sales-off.md | 97df1cd6c943e9d90a23c14a8becf7ca5908c797 | 459761d9f33b34ccce6d24a3af2640a92ab66b5afbc1c93d87c425944e5e368a |
 
 2026-11-02 S3 재진입으로 ADR-0020(첫 판 blob `d73934979ef1691077eecc7bd514e7d3e050d9bf`)과 테스트 계획(첫 판 blob `ba6d672be27a99dcca158bca24cccbb45d4e080c`)이 바뀌어 위 값을 새 판으로 고쳤다. 다른 ADR 은 같다.
@@ -44,6 +44,8 @@ S4b 워커는 Product 저장소를 읽지 못한다. S4a 계획 세션이 입력
 같은 날 Q-result-expectation-gap-36(「단언을 빼고 골든 재추출」 [log:37])·37(「이 에픽 폴더로 좁힘」 [log:38]) 답 뒤 S3 재진입으로 ADR-0016(앞 판 blob `28be33a…`), ADR-0020(앞 판 blob `a22e892…`), 테스트 계획(앞 판 blob `1f088af…`)이 바뀌어 위 값을 그 판으로 고쳤다. 결정 문장과 6절 시그니처는 바뀌지 않았다. ADR-0016 은 1절 제약에 두 답을 더하고 2절 「기존 인수 시험 맞추기」 를 고쳤다: 결제 진입 골든은 결과 아이디 단언 없이 지금 렌더 그대로 다시 뽑고(Q-35 의 「결과 아이디가 든 렌더」 를 대신함), AC-result-expectation-gap-006 의 「그 결과의 결제 화면」 은 진입을 제출한 뒤 그 흐름의 구매 기록 `target_id` 가 그 결과 id 인지로 보며, `process.env.ENABLED_LOCALES` 대입 0줄 조건은 이 에픽 인수 시험 폴더에만 건다. 아래 2.1 인용을 새 판으로 고쳤다. ADR-0020 은 7절 CIC-0002 「다른 에픽 인수 시험」 문단만 같은 두 답으로 고쳤고 job 정의는 그대로다(2.5 요약에 한 줄 더함).
 
 같은 날 Q-result-expectation-gap-38(「결제창 요청만 확인」 [log:39]) 답 뒤 S3 재진입으로 ADR-0016(앞 판 blob `948688d…`), ADR-0020(앞 판 blob `a310c53…`), 테스트 계획(앞 판 blob `6b2cee7…`)이 바뀌어 위 값을 그 판으로 고쳤다. 결정 문장과 운영 코드 시그니처는 그대로다. ADR-0016 은 1절 제약에 Q-38 답을 더하고, 2절 「기존 인수 시험 맞추기」 결제 진입 줄에서 AC-result-expectation-gap-006 관측을 진입 뒤 구매 기록 `target_id` 대신 결제창을 여는 요청 값(`FormState.checkout`)의 상품 id·대상 id 로 바꾸고 구매 기록 단언 셋을 두지 않는다고 적었으며, 6절에 시험 도우미 `apps/web/test-support/paid-entry-flow.ts`(`PaidEntryCheckoutObservation`·`submitPaidCheckoutEntryForTest`)를 더했고, N절 TASK-0a 확인 항목과 상류 확인 요청의 전제를 결제창 요청 값으로 고쳤다. 아래 2.1 인용을 새 판으로 고쳤다. ADR-0020 은 7절 CIC-0002 「다른 에픽 인수 시험」 문단에 Q-38 줄(결제 대행사 자격·결제 확인 웹훅 값이 필요 없고 job 환경에 결제 키를 더하지 않음)만 더했고 job 정의는 그대로다(2.5 요약에 한 줄 더함).
+
+2026-11-13 S3 재진입(새 `[S3]` 답 없음, 이 에픽 뒤 승인된 ADR-0026·0027·0029 를 받아들임)으로 ADR-0016~0020(앞 판 blob `e40d4f7…`·`f6bd8d1…`·`4f69341…`·`c2911e7…`·`228363b…`)과 테스트 계획(앞 판 blob `2e07553…`)이 바뀌어 위 값을 그 판으로 고쳤다. ADR-0017·0018·0019 는 N절 기록만 바뀌었다. 결정이 바뀐 곳은 ADR-0016 2절 「ADR-0029 와의 관계」(결과 본문 순서·처음 펼침은 상류 확인 요청 답 전 구현 지시가 아님, 묶음 접힘·안내 카드·6절 칸은 ADR-0029 가 정본)와 「결제 진입」 끝 문장(도우미는 `guide_button` 링크가 여는 결제 화면을 탄다), ADR-0020 배포 순서 2 「배포 빌드 확인」 의 `baseCommit` 출처 갈래다. 그 원문은 `context/TASK-20.md`(ADR-0016)·`context/TASK-21.md`(ADR-0020)에 옮겼고 아래 2.1·2.5 인용과 다르면 그 두 파일이 이긴다. 테스트 계획 바뀐 TC 원문은 `context/TASK-19.md` 다.
 
 ## 2. ADR 원문
 

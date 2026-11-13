@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-02
 last-reviewed: 2026-11-02
-status: todo
+status: done
 epic-key: result-expectation-gap
 task-id: TASK-18
 deps: [TASK-0m]
@@ -23,6 +23,7 @@ related:
   - .planning/epics/result-expectation-gap/tasks/TASK-5.md
 supersedes: null
 superseded-by: null
+evidence: verify-result-expectation-gap-TASK-18-854cd7c8ca2f
 ---
 
 # TASK-18: 결제 진입 제출 관측 도우미 `submitPaidCheckoutEntryForTest` 를 지어 결과 페이지가 넘기는 값으로 운영 `unlockReport` 를 한 번 부르고 결제창 요청 값의 상품 id·대상 id 를 돌려준다
