@@ -1,14 +1,15 @@
 /**
  * SQLite 시험 도구다. 시험 대역 `sqliteD1()` 을 감싸 쓰기 문장을 기록하고 `?NNN` 자리표시를 받게 한다.
  *
- * `sqliteD1()` 이 쓰는 `node:sqlite`(Node 22) 는 `?1`·`?2` 같은 번호 자리표시에 위치 인자를 묶지 못하고
- * `column index out of range` 로 던진다. 익명 `?` 는 묶인다. 그런데 저장소 SQL 은 ADR-0001 2절대로 `?NNN` 꼴이다.
+ * `sqliteD1()` 이 쓰는 `node:sqlite` 는 Node 22.19 에서 `?1`·`?2` 같은 번호 자리표시에 위치 인자를 묶지 못하고
+ * `column index out of range` 로 던진다. 22.23 은 묶는다. 익명 `?` 는 어느 판이든 묶인다.
+ * 그런데 저장소 SQL 은 ADR-0001 2절대로 `?NNN` 꼴이다.
  * 그래서 `createRecordingD1().db` 는 `prepare(sql).bind(...values)` 에서 SQL 의 `?NNN` 을 등장 순서대로 익명 `?` 로 풀고
  * 값 배열도 그 순서로 다시 만든다. `?1` 이 두 번 나오면 값도 두 번 들어간다.
  * 한계가 둘 있다. 문자열 리터럴이나 주석 안의 `?NNN` 도 바꾼다. 익명 `?` 와 `?NNN` 을 한 문장에 섞으면 값이 어긋난다.
  * `writes` 에는 바꾸기 전 원문을 남긴다. 쓰기 문장인지는 문장의 첫 단어로 판단한다(`isWriteSql`).
  *
- * `raw`(감싸지 않은 `sqliteD1()`) 는 익명 `?` 만 받는다. 시드는 `raw` 로 넣어 `writes` 에 섞이지 않게 한다.
+ * `raw`(감싸지 않은 `sqliteD1()`) 는 판에 상관없이 받는 익명 `?` 만 쓴다. 시드는 `raw` 로 넣어 `writes` 에 섞이지 않게 한다.
  * `insertPurchaseRow`·`readPurchaseRow` 는 익명 `?` 를 써서 `raw` 와 `db` 어느 쪽에도 쓸 수 있다.
  * `createRecordingD1()` 을 부를 때마다 새 메모리 DB 가 만들어진다.
  *

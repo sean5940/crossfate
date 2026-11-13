@@ -1,3 +1,4 @@
+import { kstYear } from "@crossfate/axes";
 import { fmt, pack, type Locale } from "@crossfate/narrate";
 
 import { buildReadingBundle } from "../result-view/result-reading";
@@ -19,7 +20,7 @@ interface YearMeaning {
  */
 export function listYearFortuneTexts(locale: Locale): readonly KoreanSentence[] {
   const f = pack(locale).fortune;
-  const year = SELECTION_REFERENCE_TIME.getFullYear();
+  const year = kstYear(SELECTION_REFERENCE_TIME);
   const meanings: [string, YearMeaning][] = [
     ...Object.entries(f.stages as Record<string, YearMeaning>).map(
       ([tenGod, meaning]): [string, YearMeaning] => [`fortune.stages.${tenGod}`, meaning],

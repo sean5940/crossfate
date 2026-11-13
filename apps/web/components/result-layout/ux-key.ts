@@ -35,9 +35,29 @@ export function resultUxKey<S extends ResultScreen>(screen: S, element: Elements
   return `ux.result_expectation_gap.${screen}.${element}`;
 }
 
+// 시기 블록·시기 반응 항목 요소(ADR-0027 6절).
+export type TimingElement01 = "timing_block" | "timing_text" | "luck_deep_entry";
+export type TimingElement02 =
+  | "timing_item"
+  | "timing_item_text"
+  | "timing_yes"
+  | "timing_no"
+  | "timing_saved"
+  | "timing_clear_hint"
+  | "timing_progress"
+  | "timing_error";
+
+export function timingUxKey(screen: "01", element: TimingElement01): string;
+export function timingUxKey(screen: "02", element: TimingElement02): string;
+export function timingUxKey(screen: "01" | "02", element: TimingElement01 | TimingElement02): string {
+  return `ux.e2_e3_54_23.${screen}.${element}`;
+}
+
+// 다섯째 시기 덩어리는 다른 브라우저 문맥에만 있다(ADR-0027 6절).
 export const RESULT_BODY_CHUNK_ELEMENTS = [
   "ux.result_expectation_gap.01.fortune_summary",
   "ux.result_expectation_gap.01.paid_slot",
   "ux.result_expectation_gap.01.type_block",
   "ux.result_expectation_gap.03.reaction_list",
+  "ux.e2_e3_54_23.01.timing_block",
 ] as const;

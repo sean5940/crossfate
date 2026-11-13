@@ -6,13 +6,17 @@ import { FaqList } from "@/components/FaqList";
 import { NoticeBanner } from "@/components/NoticeBanner";
 import { GuideIndexLink } from "@/components/guides/GuideIndexLink";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
+import { HomeDashboard } from "@/components/home/HomeDashboard";
+import { getHomeMessages } from "@/components/home/messages";
+import { localePath, type AppLocale } from "@/i18n/config";
 import { buttonPrimary, card } from "@/components/ui";
-import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { pageContext } from "@/i18n/server";
 import { termsNotice } from "@/lib/legal";
 import { systemGuides } from "@/lib/systemGuide";
 import { guideIndexLinkLang } from "@/server/guides/guide-routing";
+import { isPhaseReleased } from "@/server/fortune-calendar/release";
+import { getHomeReadingCount } from "@/server/home/reading-count";
 import { getGuideArticles } from "@/server/guides/guide-source";
 import { alternatesMetadata } from "@/server/seo/alternates";
 import { faqItemsFor } from "@/server/seo/faq-items";
@@ -23,6 +27,8 @@ import { findPublicPage } from "@/server/seo/public-pages";
 import { siteVerificationMetadata } from "@/server/seo/verification";
 
 type Params = { params: Promise<{ locale: string }> };
+
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { locale, ui } = await pageContext(params);
@@ -50,6 +56,8 @@ export default async function Home({ params }: Params) {
   const { locale, ui } = await pageContext(params);
   const notice = termsNotice(locale, new Date());
   const t = ui.home;
+  const appLocale: AppLocale = locale === "en" ? "en" : "ko";
+  const readingCount = await getHomeReadingCount();
   const href = (path: string) => localePath(locale, path);
 
   // 화면 FAQ 와 FAQPage 블록이 이 목록 하나를 함께 쓴다.
@@ -83,44 +91,12 @@ export default async function Home({ params }: Params) {
         CROSSFATE
       </p>
 
-      <h1 className="mt-4 font-display text-4xl font-bold leading-tight sm:text-5xl">
-        {t.title}
-      </h1>
-      <p className="mt-3 font-display text-lg font-medium leading-snug text-[var(--color-muted)] sm:text-xl">
-        {t.subtitle}
-      </p>
-
-      <p className="mt-6 text-[17px] font-medium leading-relaxed">{t.lead}</p>
-      <p className="mt-3 text-[15px] leading-relaxed text-[var(--color-muted)]">
-        {t.leadBody}
-      </p>
-
-      <section className="mt-10">
-        <h2 className="font-display text-2xl font-bold">{t.whatTitle}</h2>
-        <ul className="mt-4 grid grid-cols-2 gap-2.5">
-          {t.what.map((item) => (
-            <li
-              key={item.title}
-              className={`${card} px-4 py-3.5`}
-            >
-              <p className="font-display text-[15px] font-bold text-[var(--color-gold-soft)]">
-                {item.title}
-              </p>
-              <p className="mt-1 text-[12px] leading-relaxed text-[var(--color-muted)]">
-                {item.detail}
-              </p>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <Link
-        href={href("/birth")}
-        className={`mt-8 ${buttonPrimary}`}
-      >
-        {t.cta}
-      </Link>
-      <p className="mt-3 text-center text-xs text-[var(--color-muted)]">{t.ctaNote}</p>
+      <HomeDashboard
+        locale={appLocale}
+        messages={getHomeMessages(appLocale)}
+        readingCount={readingCount}
+        groupOpen={isPhaseReleased("group")}
+      />
 
       {guideLinkLang && <GuideIndexLink lang={guideLinkLang} />}
 

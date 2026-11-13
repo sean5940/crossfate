@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useActionState, useRef, useState } from "react";
+import { startTransition, useActionState, useRef, useState, type ReactNode } from "react";
 
 import type { FormState } from "@/app/actions";
 import { useI18n } from "@/i18n/client";
@@ -22,6 +22,8 @@ interface Props {
   nicknameLabel?: string;
   /** 인수 시험이 요소를 찾는 data-ux-key 값. 넘기지 않으면 속성을 달지 않는다. */
   uxKeys?: { form?: string; date?: string; place?: string; submit?: string; error?: string };
+  /** 폼 안에 더 실을 칸(시작 표시 숨은 칸). 넘기지 않으면 그리지 않는다. */
+  extraFields?: ReactNode;
 }
 
 export function BirthForm({
@@ -31,6 +33,7 @@ export function BirthForm({
   inviterId,
   nicknameLabel,
   uxKeys,
+  extraFields,
 }: Props) {
   const { locale, t: messages } = useI18n();
   const t = messages.birthForm;
@@ -74,6 +77,7 @@ export function BirthForm({
 
       {/* 서버가 오류 문구와 넘어갈 주소를 이 언어로 만든다. */}
       <input type="hidden" name="locale" value={locale} />
+      {extraFields}
       {inviterId && <input type="hidden" name="inviterId" value={inviterId} />}
 
       <div>

@@ -112,7 +112,7 @@ describe("한국 접속 한국어 결과·궁합 페이지의 안내 자리는 �
 
           for (const globalLaunch of [true, false]) {
             const what = `${page.label} ${countryLabel} 스위치 ${globalLaunch ? "켬" : "끔"}`;
-            const html = await support.renderOk(what, () => page.render({ locale: "ko", country, id, globalLaunch }));
+            const html = await support.renderOk(what, () => page.render({ locale: "ko", country, id, salesOpen: globalLaunch }));
             seen[String(globalLaunch)] = {
               area: support.innerHtmlWithinKey(html, areaKey),
               paywall: html.includes('id="paywall"'),
@@ -137,7 +137,7 @@ describe("국내 판매 한국어 페이지에 결제 구획이 있으면 이 �
       for (const globalLaunch of [false, true]) {
         it(`${page.label} 페이지를 ${countryLabel} 한국어 스위치 ${globalLaunch ? "켬" : "끔"}으로 열면 안내 자리 없이 결제 구획 하나와 상품 이름 하나다`, async () => {
           const what = `${page.label} ${countryLabel} 스위치 ${globalLaunch ? "켬" : "끔"}`;
-          const html = await support.renderOk(what, () => page.render({ locale: "ko", country, id, globalLaunch }));
+          const html = await support.renderOk(what, () => page.render({ locale: "ko", country, id, salesOpen: globalLaunch }));
           const name = products("ko")[page.product].name;
 
           // 빈 페이지끼리 통과하지 않게 결제 구획이 실제로 그려졌는지 먼저 본다.
@@ -163,7 +163,7 @@ describe("성별 없이 만든 남의 한국어 결과는 스위치를 켠 나�
   for (const { country, globalLaunch, expected } of CASES) {
     it(`${country ?? "나라 모름"} 스위치 ${globalLaunch ? "켬" : "끔"}이면 안내 자리가 ${expected}개다`, async () => {
       const what = `결과 ${country ?? "null"} 스위치 ${globalLaunch ? "켬" : "끔"}`;
-      const html = await support.renderOk(what, () => resultPageElement({ locale: "ko", country, id: "offer-nogender", globalLaunch }));
+      const html = await support.renderOk(what, () => resultPageElement({ locale: "ko", country, id: "offer-nogender", salesOpen: globalLaunch }));
 
       expect(html.split('id="paywall"').length - 1, `${what} 결제 구획 수`).toBe(0);
       expect(support.countOfKey(html, support.glKeys["02.offer_area"] as string), `${what} 안내 자리 수`).toBe(expected);

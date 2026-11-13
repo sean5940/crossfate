@@ -9,13 +9,24 @@ export * from "./types";
 export * from "./julian";
 export * from "./solarTerms";
 export * from "./lunar";
+export * from "./kst";
 
-export { computeSaju, type SajuRaw, type StageReading, type LifeStage } from "./saju/index";
+export {
+  computeSaju,
+  computeSajuBirth,
+  type SajuRaw,
+  type SajuBirthRaw,
+  type StageReading,
+  type LifeStage,
+} from "./saju/index";
 export { computeThai, type ThaiRaw, type TaksaPlacement } from "./thai/index";
 export { computeWestern, SIGNS, type WesternRaw, type Sign } from "./western/index";
 export {
   computeNumerology,
+  computeNumerologyBirth,
+  lifeCycleNumbers,
   type NumerologyRaw,
+  type NumerologyBirthRaw,
   type NumberMeaning,
   type NumberTraits,
 } from "./numerology/index";
@@ -38,15 +49,15 @@ export type {
 export { THAI_DAYS, TAKSA_HOUSES, THAI_ZODIAC } from "./thai/data";
 export type { ZodiacElement, ZodiacMode } from "./western/index";
 
-import { computeSaju } from "./saju/index";
+import { computeSaju, computeSajuBirth } from "./saju/index";
 import { computeThai } from "./thai/index";
 import { computeWestern } from "./western/index";
-import { computeNumerology } from "./numerology/index";
+import { computeNumerology, computeNumerologyBirth } from "./numerology/index";
 import type { BirthInput } from "./types";
-import type { SajuRaw } from "./saju/index";
+import type { SajuBirthRaw, SajuRaw } from "./saju/index";
 import type { ThaiRaw } from "./thai/index";
 import type { WesternRaw } from "./western/index";
-import type { NumerologyRaw } from "./numerology/index";
+import type { NumerologyBirthRaw, NumerologyRaw } from "./numerology/index";
 import type { SystemReading } from "./types";
 
 /** 네 체계를 한 번에 돌린 결과. 판정 축은 이 묶음을 입력으로 받는다. */
@@ -58,12 +69,27 @@ export interface AllReadings {
 }
 
 /**
- * `computeAll` 이 `now` 를 받지 못했을 때 쓰는 기준 시각이다.
- * 기존 luck-deep·match-deep 본문과 6축 점수가 요청 시각에 따라 바뀌지 않게 2026-09-06 에 고정한다.
+ * 기준 시각 없이 정해지는 네 체계 값. 세운·지금 지나는 대운·개인년을 뺀 읽기라
+ * 이 묶음으로 도는 계산은 시각을 읽지 않는다.
  */
-export const COMPUTE_ALL_REFERENCE_NOW_ISO = "2026-09-06T00:00:00.000Z";
+export interface BirthReadings {
+  saju: SystemReading<SajuBirthRaw>;
+  thai: SystemReading<ThaiRaw>;
+  western: SystemReading<WesternRaw>;
+  numerology: SystemReading<NumerologyBirthRaw>;
+}
 
-export function computeAll(input: BirthInput, now: Date = new Date(COMPUTE_ALL_REFERENCE_NOW_ISO)): AllReadings {
+export function computeBirthReadings(input: BirthInput): BirthReadings {
+  return {
+    saju: computeSajuBirth(input),
+    thai: computeThai(input),
+    western: computeWestern(input),
+    numerology: computeNumerologyBirth(input),
+  };
+}
+
+/** 기준 시각 `now` 는 필수다. 세운·지금 지나는 대운·개인년의 해는 한국 시각 기준 `kstYear(now)` 로 읽는다. */
+export function computeAll(input: BirthInput, now: Date): AllReadings {
   return {
     saju: computeSaju(input, now),
     thai: computeThai(input),

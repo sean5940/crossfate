@@ -20,7 +20,7 @@
 - ai-config가 있는 환경: clone 후 `ai-config init-project` 실행 → hook·설정 재생성 + qmd 인덱스 등록.
 - ai-config가 없는 환경(CI 등): 위 설정 없이도 빌드/실행은 정상, hook 자동화만 비활성.
 - 의존성: `corepack pnpm install`. 시스템 pnpm 이 6.x 이하면 workspace 가 붙지 않으므로 `corepack prepare pnpm@10.15.0 --activate` 뒤 `corepack pnpm` 으로 부른다.
-- Node 버전: 22 계열. 루트 `.nvmrc`(`22`)와 `package.json` 의 `engines.node`(`>=22 <23`)가 고정한다. `nvm use` 가 `.nvmrc` 를 읽는다. `engine-strict` 를 켜지 않아 범위 밖 Node 로 설치하면 pnpm 이 경고만 내고 설치는 이어 간다. `@types/node` 는 아직 20.x 다.
+- Node 버전: 22.23.4. 루트 `.nvmrc`(`22.23.4`)가 로컬 `nvm use` 와 CI `setup-node` 의 판을 하나로 고정하고 `package.json` 의 `engines.node`(`>=22 <23`)가 허용 범위를 정한다. `.nvmrc` 가 `22` 이던 때는 CI 만 22 계열 최신 판을 받아 로컬과 판이 갈렸다(2026-11-04 `node:sqlite` 의 `?1` 묶기 차이로 인수 테스트가 CI 에서만 실패). Node 를 올릴 때는 `.nvmrc` 를 고치고 로컬에서 그 판으로 테스트를 돌린다. `engine-strict` 를 켜지 않아 범위 밖 Node 로 설치하면 pnpm 이 경고만 내고 설치는 이어 간다. `@types/node` 는 아직 20.x 다.
 - `.mcp.json` 은 접근 토큰이 들어가므로 올리지 않는다(`.gitignore` 에 이미 있음).
 
 ## 핵심 결정 (ADR)
@@ -34,19 +34,9 @@
 - 사용자 노출 문구 규약: `docs/conventions.md` 7번 섹션
 - 글로벌 상속 + 프로젝트 오버라이드 구조
 
-## 워크플로 스킬
-
-이 프로젝트에서 사용 가능한 ai-config 스킬:
-
-- `/office-hours` — 새 기능 기획 시 진입점
-- `/plan-ceo-review` — 스코프·전략 검토
-- `/plan-eng-review` — 아키텍처·테스트·엣지케이스 검토
-- `/document-release` — 살아있는 문서 갱신, ADR 정합성 점검
-- `/retro` — 주간 회고 + 산출물 위생 점검
-
 ## 산출물 위치
 
-- 하네스 에픽(brief·리뷰·task·구현 문서): `.planning/epics/{key}/` — `brief.md`, `reviews/`, `tasks/INDEX.md`, `tasks/TASK-N.md`, `impl/`. `/plan-tasks`·`/implement`·`/implement-worktree`·`task_index_sync.py` 가 이 경로를 읽는다. 지금 에픽: `payment-launch`, `copy-followups`, `repo-hygiene`(2026-09-27).
+- 하네스 에픽(brief·리뷰·task·구현 문서): `.planning/epics/{key}/` — `brief.md`, `reviews/`, `tasks/INDEX.md`, `tasks/TASK-N.md`, `impl/`. `/plan-tasks`·`/implement`·`/implement-worktree`·`task_index_sync.py` 가 이 경로를 읽는다.
 - briefs(에픽 밖 단독 기획): `docs/briefs/`
 - reviews: `docs/reviews/{ceo,eng}/`
 - adr: `docs/adr/`
@@ -62,7 +52,7 @@
 - 도메인 계산(체계 계산, 축 판정, 궁합 결합, 서술 문장 고르기)은 `packages/` 에 둔다. `apps/web` 은 화면·라우팅·입력 파싱·저장·구매·해설 자료만 맡는다.
 - `packages/engines` 는 순수 함수만 둔다. 외부 의존성 0, 브라우저·Node API를 쓰지 않는다. 현재 시각도 인자로 받는다(`computeAll(input, now)`).
 - 엔진은 축을 모른다. 체계가 전통적으로 말하는 값(`SystemReading.raw`)만 내고, 축 점수로 옮기는 일은 `packages/axes/src/rules/<체계>.ts` 가 한다.
-- 축 점수에는 근거(`basis`)를 반드시 붙인다. 소축 19개·규칙 70개·궁합 축 6개·유형 32개는 테스트가 고정하므로, 바꾸면 테스트와 `docs/conventions.md` 5번 섹션의 개수 줄을 함께 고친다. 설계 스펙(`docs/superpowers/specs/2026-09-06-crossfate-design.md`)은 시점 박제라 고치지 않는다.
+- 축 점수에는 근거(`basis`)를 반드시 붙인다. 소축 19개·규칙 64개·궁합 축 6개·유형 32개는 테스트가 고정하므로, 바꾸면 테스트와 `docs/conventions.md` 5번 섹션의 개수 줄을 함께 고친다. 설계 스펙(`docs/superpowers/specs/2026-09-06-crossfate-design.md`)은 시점 박제라 고치지 않는다. 예외로 E2·E3 정의 절은 에픽 e2-e3-54-23 이 ADR-0026 에 따라 고쳤다(경계 상수 표지 블록).
 - 같은 입력이면 같은 판정·같은 문장이 나와야 한다(결정론 테스트가 지킨다).
 - 워크스페이스 패키지는 빌드 없이 TS 소스를 내보낸다(`main: ./src/index.ts`). 새 패키지를 만들면 `apps/web/next.config.ts` 의 `transpilePackages` 에 더한다.
 - import 경로에 `.js` 확장자를 붙이지 않는다. Next 번들러가 풀지 못해 빌드가 깨진 이력이 있다.
@@ -75,13 +65,15 @@
 - 운영 서버 코드는 Workers 에서 돈다. `node:fs` 로 파일을 읽지 않는다(`fs.readFile` 이 없다). 정적 자산은 `requestOrigin()` 으로 자기 주소를 fetch 한다. 예외는 로컬 전용 `apps/web/lib/db/file.ts` 뿐이다.
 - Worker 경로에서 아이디는 Web Crypto 로 만든다(`node:crypto` 는 workerd 에서 미덥지 않다).
 - 공유 이미지(Satori)는 웹피를 못 읽는다. 공유 이미지에는 `public/types/*.jpg` 를 쓴다.
-- 서버와 브라우저가 같은 문자열을 내야 한다. 부동소수점 좌표는 자릿수를 고정한다(하이드레이션이 어긋난 이력).
+- 서버와 브라우저가 같은 문자열을 내야 한다. 부동소수점 좌표는 자릿수를 고정한다(하이드레이션이 어긋난 이력). 렌더 중 `crypto.randomUUID()` 로 만든 값을 숨은 `input` 값으로 그리지 않는다. 컴포넌트가 `useState` 로 한 번 만들어 두고 제출할 때 FormData 에 붙이며 재전송에도 같은 값을 쓴다(`apps/web/components/fortune-calendar/JoinForm.tsx`).
 
 ### 개인정보 · 저장소
 
 - 결과·궁합 주소에 생년월일을 넣지 않는다. 무작위 아이디만 쓴다.
 - `/result/*`, `/match/*`, `/invite/*` 는 `robots: { index: false, follow: false }` 를 유지한다. 남의 결과·궁합이 검색에 잡히면 사고다.
-- 저장소 인터페이스 `apps/web/lib/db/types.ts` 는 파일·D1 두 구현이 함께 지킨다. 한쪽만 바꾸지 않는다. 결과를 지우면 그 결과를 쓴 궁합도 지운다(양쪽 모두).
+- 저장소 인터페이스 `apps/web/lib/db/types.ts` 는 파일·D1 두 구현이 함께 지킨다. 한쪽만 바꾸지 않는다. 구매(`apps/web/server/purchases/purchase-store.ts`)·그룹(`apps/web/server/groups/group-store.ts`)·반응(`apps/web/server/reactions/reaction-store.ts`) 저장소는 메모리·파일·D1 세 구현이 같은 의미를 지킨다(예: `findByPaymentKey` 의 빈 키는 `null`).
+- 결과를 지우는 모든 경로는 그 결과를 쓰는 것을 함께 지운다. 궁합과 반응은 `deleteReading` 이 한 쓰기 묶음(D1 은 `db.batch`)에서 지우고 그룹 멤버 행과 남긴 판은 `onResultDeleted` 가 이어서 지운다. 그룹 정리가 실패하면 로그만 남기고 지우기는 성공으로 둔다. 범위와 근거는 `docs/architecture.md` 4.3.
+- 같은 `store.json` 에 새 데이터를 얹으면 기존 쓰기(`saveReading`·`saveMatch`·`deleteReading`)도 `exclusive` 로 감싼다. 반응 조회(`listReactions`)는 결과 페이지의 만든 사람 분기 한 곳에만 둬 다른 브라우저 응답에 반응이 실리지 않게 한다. 분석 이벤트 주소는 `sanitizePageUrl` 이 `/invite/<id>` 의 아이디를 가리고 동의를 거두면 쌓인 이벤트 줄을 비운다(`apps/web/lib/analytics/`).
 - `.data/` 에는 테스트로 넣은 생년월일이 있다. 커밋하지 않고 빌드 결과물에도 싣지 않는다.
 - 상품 id `match-deep` 은 내용이 바뀌었어도 이름을 바꾸지 않는다. 구매 기록이 이 값으로 저장돼 있다.
 - 개발용 결제 어댑터는 결제한 척하지 않는다(`settled` 거짓, 화면에 밝힘). 실제 결제는 `apps/web/lib/purchase.ts` 의 어댑터만 갈아끼운다.
@@ -99,20 +91,24 @@
 
 ### 검증
 
-- `corepack pnpm test` — 전체 단위 테스트(루트 `vitest run`, 설정 파일 없이 모든 `*.test.ts`). 다른 세션의 worktree 가 `.worktrees/` 에 있으면 그 사본까지 돌아 파일 저장소 테스트가 서로 부딪혀 거짓 실패한다. 이 작업트리만 볼 때는 `corepack pnpm exec vitest run --exclude '.worktrees/**' --exclude '**/node_modules/**'` 로 돌린다(2026-10-11 58파일 741건 통과).
+- `corepack pnpm test` — 전체 단위 테스트(루트 `vitest run`, `@` 별칭만 둔 `vitest.config.ts` 로 모든 `*.test.ts`). 다른 세션의 worktree 가 `.worktrees/` 에 있으면 그 사본까지 돌아 파일 저장소 테스트가 서로 부딪혀 거짓 실패한다. 이 작업트리만 볼 때는 `corepack pnpm exec vitest run --exclude '.worktrees/**' --exclude '**/node_modules/**'` 로 돌린다(2026-10-11 58파일 741건 통과).
+- 게이트 첫 회차에만 실패하고 변경과 무관해 보이면 그 파일만 단독으로 다시 돌려 가른다. 파일 저장소를 쓰는 시험이 `Unexpected end of JSON input` 으로, 병렬 부하에서 vitest 기본 5초 한도를 넘긴 시험이 시간 초과로 간헐 실패한 적이 있다. 앞의 것은 동시 실행 중 쓰다 만 `store.json` 을 읽은 것으로 추정할 뿐 확정하지 못했다. 전역 `testTimeout` 은 두지 않았고 렌더가 많은 시험은 파일 머리에서 `vi.setConfig({ testTimeout: 60_000 })` 처럼 올린다.
 - `corepack pnpm --filter @crossfate/web lint` — ESLint(Next core-web-vitals + typescript). 2026-10-09 기준 오류 0 경고 2(`app/[locale]/layout.tsx` 의 `no-page-custom-font`, `components/TypeArt.tsx` 의 `no-img-element`)다. `--max-warnings` 가 없어 경고가 있어도 통과한다.
 - `corepack pnpm build` — Next 프로덕션 빌드
 - 연기 테스트: `corepack pnpm dev` 를 띄운 뒤 `node scripts/smoke.mjs http://localhost:3000`. 주소를 빼면 `http://localhost:4310` 을 보므로 주소를 꼭 넘긴다. 서버 액션은 curl 로 재현되지 않아 브라우저 흐름은 이 스크립트로만 본다.
+- 개발 서버에서는 `ENABLED_LOCALES` 가 꺼져 있어 `/en/...` 화면이 404 다. 영어 화면은 시험에서 모듈 대체로 켜서 본다. `isGlobalLaunchEnabled` 만 바꾸면 이 판정 세 함수 `isEnabledLocale`·`enabledLocales`·`isLocaleEnabled`(`apps/web/i18n/config.ts`)는 그대로 꺼져 있으니 같은 `vi.mock` 에서 함께 바꾸거나 `ENABLED_LOCALES=ko,en` 과 `GLOBAL_LAUNCH=on` 을 함께 `vi.stubEnv` 로 켠다(`GLOBAL_LAUNCH` 만으로는 en 이 켜지지 않는다)(`integration_test/acceptance/global-launch/support/switch.ts`).
+- 시험 하네스의 대표 결과(픽스처 아이디)는 개발 서버에 없어 404 다. 화면(375·1280·다크)을 확인할 때는 `apps/web/lib/db/file.ts` 의 `Database` 모양에 맞춰 지어낸 생년월일의 합성 결과 하나를 `apps/web/.data/store.json` 에 넣는다. 이전 worktree 의 `.data` 합성 결과를 복사해 써도 된다. 생년월일이 든 `.data/` 는 커밋하지 않는다.
 - 저장소·런타임·정적 자산을 건드렸으면 workerd 프리뷰(`cd apps/web && corepack pnpm cf:preview`)에서도 연기 테스트를 돌린다. 프리뷰는 `http://localhost:8787` 에 뜨고 `node scripts/smoke.mjs http://localhost:8787` 로 본다. 이때 `apps/web/.dev.vars` 에 `PAYMENT_MODE=dev` 와 `OWNER_SECRET` 을 두고 포트원 값은 뺀다(81/81). 둘이 없으면 화면이 결제창 방식으로 바뀌어 궁합 열기에서 멈추고(29/30) `OWNER_SECRET` 이 없으면 결과 지우기 버튼이 숨는다(2026-10-10 확인). `cf:preview` 는 `--local-upstream localhost:8787` 을 고정한다. 빼면 프리뷰의 자기 주소 fetch 가 운영 도메인(`crossfate.app`)으로 나간다.
 - `corepack pnpm typecheck` — 루트 `tsconfig.json` 이 패키지 넷과 `apps/web` 을 references 로 묶고 `tsc --build --force` 가 다섯 프로젝트를 모두 검사한다. 통과해야 한다. `noUncheckedIndexedAccess` 가 켜져 있어 배열 구조 분해 값은 `number | undefined` 다. `Number.isFinite` 는 타입을 좁히지 않으므로 `x !== undefined &&` 를 앞에 둔다(`packages/engines/src/julian.ts` 가 이 모양으로 실패했었다).
 - CI: PR 을 올리거나 main 에 푸시하면 GitHub Actions(`.github/workflows/ci.yml`)가 job 두 개를 돌린다. `CIC-0001 local gates` 는 설치·단위 테스트(`acceptance` 경로 제외)·타입 검사·린트·빌드를 한 job 에서 차례로 돌리고 이것이 머지 기준이다. `CIC-0002 acceptance` 는 인수 테스트 경로만 돌리고 머지 기준이 아니다. 연기 테스트와 배포는 돌리지 않는다. 비공개 무료 저장소라 GitHub 브랜치 보호(필수 체크)는 쓸 수 없다(API 403, 2026-10-23 확인). 인수 테스트 job 은 실패해도 vitest JSON 리포트를 artifact `ultra-acceptance-report` 로 올린다. 하네스가 골든 TC(테스트 계획 `oracle: golden`)를 이 리포트로 판정하므로 이름을 바꾸거나 단계를 지우지 않는다(2026-10-28 PR #143, fortune-calendar 에픽과 함께 main 에 들어옴).
+- 게이트(위 `test`·`typecheck`·`lint`·`build`)는 인수 시험을 빼고 돈다. 인수 시험 경로(`test/acceptance`·`integration_test/acceptance`)는 어느 tsconfig·eslint 범위에도 들지 않는다. `typecheck` references 는 패키지 넷과 `apps/web` 뿐이고 `lint` 는 `apps/web` 만 본다. 그래서 게이트 green 은 인수 시험이 통과한다는 말도 그 코드의 타입이 맞다는 말도 아니다. 인수 시험은 테스트 계획의 명령(CI `CIC-0002` 는 `corepack pnpm test test/acceptance integration_test/acceptance`)으로 따로 돌린다. 시험의 모듈 대체 규칙과 시험 위치는 `docs/conventions.md` 5번 섹션.
 
 ### 배포
 
 - `.env*` 파일은 전부 Worker 번들에 들어간다. 어느 `.env` 에도 비밀을 두지 않고 `wrangler secret put` 으로 넣는다. 저장소에 올리는 것은 `apps/web/.env.example`, `apps/web/.env.production` 둘뿐이다.
 - `NEXT_PUBLIC_SITE_URL` 은 빌드 때 코드에 박힌다. 바꾸면 다시 배포한다.
 - Workers Paid 요금제를 전제로 `wrangler.jsonc` 에 `limits.cpu_ms: 30000` 을 둔다. 무료 한도(요청당 10ms)로는 페이지와 공유 이미지가 503 으로 떨어진다. 무료 계정에서는 이 설정 때문에 배포가 거절된다.
-- 표를 바꾸면 `apps/web/migrations/NNNN_이름.sql` 에 다음 번호 파일을 더한다. 적용된 파일은 고치지 않는다. `alter table` 도 적용 기록으로 한 번만 돌아 괜찮다. `d1 execute` 로 같은 변경을 손으로 먼저 하지 않는다(이관이 "열이 이미 있다"로 실패한다). 로컬은 `corepack pnpm d1:local`(apps/web)로 적용한다.
+- 표를 바꾸면 `apps/web/migrations/NNNN_이름.sql` 에 다음 번호 파일을 더한다. 적용된 파일은 고치지 않는다. `alter table` 도 적용 기록으로 한 번만 돌아 괜찮다. `d1 execute` 로 같은 변경을 손으로 먼저 하지 않는다(이관이 "열이 이미 있다"로 실패한다). 로컬은 `corepack pnpm d1:local`(apps/web)로 적용한다. 번호는 `origin/main` 의 최신 번호 다음으로 잡는다(에픽 가지가 낡으면 같은 번호가 겹친다). 이관을 더하면 「N번까지 적용한 DB 와의 칸 차이」를 고정한 시험(`apps/web/lib/__tests__/sqliteD1UpTo.test.ts`·`apps/web/server/purchases/__tests__/consent-record.test.ts`)이 새 번호 기준에 맞는지 함께 고친다.
 - 운영 적용은 사용자 승인 뒤 이 순서로 한다. (1) `npx wrangler d1 migrations list crossfate-db --remote` 로 대기 목록 확인, (2) `npx wrangler d1 time-travel info crossfate-db` 로 북마크 기록, (3) `corepack pnpm d1:remote`, (4) 원격 `pragma table_info` 로 열 확인. 비대화형 환경에서는 wrangler 확인 질문이 자동 yes 라 승인 게이트는 이 규칙뿐이다.
 - 새 열에 쓰는 코드는 그 열을 더하는 이관을 운영 D1 에 적용한 뒤에 배포한다. 거꾸로 하면 구매 기록 insert 가 `table purchases has no column named ...` 로 던져 결제 확인·모바일 복귀·웹훅이 모두 실패한다. 빈 값을 허용하는 `add column` 이관은 옛 코드와 함께 돌아 먼저 적용해도 된다.
 - D1 id 를 바꾸면 로컬 프리뷰는 표 없는 새 DB 를 본다. `cf:preview` 가 `d1:local` 을 먼저 돈다.
@@ -129,4 +125,3 @@
 - 살아있는 문서: in-place 갱신 가능 (`docs/architecture.md`, `docs/conventions.md`)
 - 시점 박제: 본문 수정 절대 금지 (briefs, reviews, retros). frontmatter status만 변경 가능
 - ADR: 본문 불변, status 전이만 허용
-- 자동 git commit 금지

@@ -7,6 +7,7 @@
  */
 
 import { standardCivil, standardOffset } from "../julian";
+import { kstYear } from "../kst";
 import type { BirthInput, SystemReading } from "../types";
 import {
   BRANCHES,
@@ -22,7 +23,7 @@ import {
   type Element,
   type Pillar,
 } from "./ganzhi";
-import { currentLuck, luckPeriods, type LuckPeriod } from "./luck";
+import { currentLuck, luckDirection, luckPeriods, type LuckPeriod } from "./luck";
 import {
   emptyElementCount,
   emptyTenGodCount,
@@ -69,9 +70,17 @@ export interface SajuRaw {
    * 대운. 성별을 받았을 때만 채워진다. 방향이 성별로 갈리기 때문이다.
    */
   luck: Array<LuckPeriod & { tenGod: TenGod }> | null;
+  /**
+   * 대운이 나아가는 방향. 양의 해에 난 남자와 음의 해에 난 여자가 `forward`(순행)다.
+   * 대운과 마찬가지로 성별을 받았을 때만 채워진다.
+   */
+  luckDirection: "forward" | "backward" | null;
   /** 지금 지나고 있는 대운. */
   currentLuck: (LuckPeriod & { tenGod: TenGod; age: number }) | null;
 }
+
+/** 출생 정보만으로 정해지는 사주 값. 세운과 지금 지나는 대운은 기준 시각이 있어야 해서 뺀다. */
+export type SajuBirthRaw = Omit<SajuRaw, "currentYear" | "currentLuck">;
 
 /** 사주 여덟 글자를 모아 십신과 오행을 집계한다. */
 function tally(
@@ -96,10 +105,8 @@ function tally(
   return { tenGods, elements };
 }
 
-export function computeSaju(
-  input: BirthInput,
-  now: Date = new Date(),
-): SystemReading<SajuRaw> {
+/** 기준 시각을 읽지 않는 사주 값. 세운과 지금 지나는 대운은 `computeSaju` 가 더한다. */
+export function computeSajuBirth(input: BirthInput): SystemReading<SajuBirthRaw> {
   // 서머타임을 걷어 낸 표준시로 기둥을 세우고 절기 날짜도 그 표준시로 가른다.
   const civil = standardCivil(input);
   const offset = standardOffset(input);
@@ -141,19 +148,13 @@ export function computeSaju(
       ),
     }));
 
-  const thisYear = now.getFullYear();
-  const yearIdx = ((thisYear - 4) % 60 + 60) % 60;
-  const currentPillar: Pillar = {
-    stem: STEMS[yearIdx % 10]!,
-    branch: BRANCHES[yearIdx % 12]!,
-  };
-
   // 대운은 성별을 받았을 때만 낸다. 방향을 정할 수 없으면 계산이 성립하지
   // 않는다. 없으면 시기 판단은 네 기둥과 세운에 기댄다.
   let luck: SajuRaw["luck"] = null;
-  let nowLuck: SajuRaw["currentLuck"] = null;
+  let direction: SajuRaw["luckDirection"] = null;
 
   if (input.gender) {
+    direction = luckDirection(year.stem, input.gender) === 1 ? "forward" : "backward";
     const periods = luckPeriods(
       civil.year,
       civil.month,
@@ -171,14 +172,9 @@ export function computeSaju(
         stemPolarity(p.pillar.stem),
       ),
     }));
-
-    // 한국 나이로 센다. 사주에서 대운을 셀 때 쓰는 방식이다.
-    const age = now.getFullYear() - civil.year + 1;
-    const found = currentLuck(luck, age);
-    if (found) nowLuck = { ...found, age };
   }
 
-  const raw: SajuRaw = {
+  const raw: SajuBirthRaw = {
     year,
     month,
     day,
@@ -192,19 +188,9 @@ export function computeSaju(
     authorityBalance: { 정관: tenGods.정관, 편관: tenGods.편관 },
     outputBalance: { 식신: tenGods.식신, 상관: tenGods.상관 },
     stages,
-    currentYear: {
-      year: thisYear,
-      pillar: currentPillar,
-      tenGod: tenGod(
-        dayEl,
-        dayPol,
-        stemElement(currentPillar.stem),
-        stemPolarity(currentPillar.stem),
-      ),
-    },
     hasHour,
     luck,
-    currentLuck: nowLuck,
+    luckDirection: direction,
   };
 
   const pillarText = [year, month, day, hour]
@@ -217,6 +203,52 @@ export function computeSaju(
     raw,
     summary: `${pillarText} · 일간 ${day.stem}(${dayEl})`,
   };
+}
+
+export function computeSaju(
+  input: BirthInput,
+  now: Date,
+): SystemReading<SajuRaw> {
+  const birth = computeSajuBirth(input);
+  const { hasHour, luck, luckDirection: direction, ...head } = birth.raw;
+  const civil = standardCivil(input);
+  const dayEl = birth.raw.dayElement;
+  const dayPol = stemPolarity(birth.raw.day.stem);
+
+  const thisYear = kstYear(now);
+  const yearIdx = ((thisYear - 4) % 60 + 60) % 60;
+  const currentPillar: Pillar = {
+    stem: STEMS[yearIdx % 10]!,
+    branch: BRANCHES[yearIdx % 12]!,
+  };
+
+  let nowLuck: SajuRaw["currentLuck"] = null;
+  if (luck) {
+    // 한국 나이로 센다. 사주에서 대운을 셀 때 쓰는 방식이다.
+    const age = thisYear - civil.year + 1;
+    const found = currentLuck(luck, age);
+    if (found) nowLuck = { ...found, age };
+  }
+
+  const raw: SajuRaw = {
+    ...head,
+    currentYear: {
+      year: thisYear,
+      pillar: currentPillar,
+      tenGod: tenGod(
+        dayEl,
+        dayPol,
+        stemElement(currentPillar.stem),
+        stemPolarity(currentPillar.stem),
+      ),
+    },
+    hasHour,
+    luck,
+    luckDirection: direction,
+    currentLuck: nowLuck,
+  };
+
+  return { system: "saju", raw, summary: birth.summary };
 }
 
 export * from "./ganzhi";

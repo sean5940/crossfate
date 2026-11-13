@@ -16,6 +16,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ReactionItem } from "@/server/result-view/reaction-items";
 import type { ResultReading } from "@/server/result-view/result-reading-source";
 
+// 워크스페이스 패키지는 루트에서 이름으로 풀리지 않아 상대 경로로 가져온다(fortune-calendar/support/b27-reading-source.ts 와 같다).
+import { TYPE_KEYS } from "../../../packages/narrate/src/index";
+
 import { LAYOUT_KO, diffCopy } from "./support/copy";
 import { attributeValues, childKeys, countByKeyPrefix, findByKey, isBefore, isHidden, parseHtml, textsByKey } from "./support/html-reading";
 import {
@@ -120,6 +123,8 @@ describe("env: 문구 상수 견주기", () => {
   });
 });
 
+// 결과 읽기의 timing·typeKey 는 e2-e3-54-23 이 필수 칸으로 바꾼다(ADR-0027 2.7). 지금 선택 칸이어도 채워 두면 바꾸기 전과 뒤 모두 선다.
+const STUB_TYPE_KEY = TYPE_KEYS[0] as (typeof TYPE_KEYS)[number];
 const stubReading = (resultId: string): ResultReading => ({
   resultId,
   locale: "ko",
@@ -128,6 +133,8 @@ const stubReading = (resultId: string): ResultReading => ({
   birthTimeKnown: true,
   personality: { features: [], others: [] },
   sections: [],
+  timing: { band: "early", text: "", source: { system: "axis_e2", verdict: "early", slot: 0 } },
+  typeKey: STUB_TYPE_KEY,
 });
 
 describe("env: 읽기 원천 대체", () => {

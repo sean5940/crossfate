@@ -6,13 +6,21 @@
  * 엔진을 건드리지 않는다.
  */
 
-import type { AllReadings, SystemId } from "@crossfate/engines";
+import {
+  computeBirthReadings,
+  type BirthInput,
+  type BirthReadings,
+  type SystemId,
+} from "@crossfate/engines";
 
 import { AXES, AXIS_BY_ID, DOMAINS, EXPECTED_RULE_COUNT, axesOfDomain } from "./definitions";
+import { SUB_AXIS_IDS, typeKeyOf, type SubAxisId, type TypeKey } from "./keys";
 import { NUMEROLOGY_RULES } from "./rules/numerology";
 import { SAJU_RULES } from "./rules/saju";
 import { THAI_RULES } from "./rules/thai";
 import { WESTERN_RULES } from "./rules/western";
+import { timingIndicatorsFromReadings } from "./timing/indicators";
+import { judgeE2, judgeE3, type E2Judgement, type E3Judgement } from "./timing/judge";
 import type { AxisDef, AxisId, AxisScore, AxisVerdict } from "./types";
 import { judge, sortByInterest } from "./verdict";
 
@@ -20,6 +28,12 @@ export * from "./basis";
 export * from "./types";
 export * from "./definitions";
 export * from "./verdict";
+export * from "./keys";
+export * from "./splits";
+export * from "./time/kst";
+export * from "./timing/indicators";
+export * from "./timing/judge";
+export * from "./timing/spec";
 
 /**
  * 한 축에 대해 참여 체계의 점수를 모은다.
@@ -27,7 +41,7 @@ export * from "./verdict";
  * 참여 목록에 있는데 규칙이 없으면 설계와 구현이 어긋난 것이므로 그대로
  * 던진다. 조용히 건너뛰면 발언권 매트릭스가 거짓말이 된다.
  */
-function scoresFor(axis: AxisDef, readings: AllReadings): AxisScore[] {
+function scoresFor(axis: AxisDef, readings: BirthReadings): AxisScore[] {
   const out: AxisScore[] = [];
 
   for (const system of axis.participants) {
@@ -65,10 +79,34 @@ export interface CrossReading {
   splits: AxisVerdict[];
   /** 네 체계가 같은 말을 한 축. */
   consensus: AxisVerdict[];
+  /** 출생 입력만 읽는 시기 판정. E2·E3 의 verdict 가 이 값에서 나온다. */
+  timing: { e2: E2Judgement; e3: E3Judgement };
 }
 
-export function crossRead(readings: AllReadings): CrossReading {
-  const verdicts = AXES.map((axis) => judge(axis, scoresFor(axis, readings)));
+/**
+ * 시기 판정 값 하나를 verdict 로 옮긴다. 체계 교차가 아니라 점수 목록이 비어 있고
+ * 평균이 판정 값이다. 값이 0 이 아니면 부호가 방향인 합의이고 0 이면 판정하지 않는다.
+ */
+export function timingVerdict(axis: AxisDef, value: number): AxisVerdict {
+  const direction = value > 0 ? 1 : value < 0 ? -1 : 0;
+  return {
+    axis,
+    scores: [],
+    kind: direction === 0 ? "none" : "consensus",
+    direction,
+    average: value,
+    dissenters: [],
+  };
+}
+
+export function crossRead(readings: BirthReadings): CrossReading {
+  const indicators = timingIndicatorsFromReadings(readings);
+  const timing = { e2: judgeE2(indicators), e3: judgeE3(indicators) };
+  const verdicts = AXES.map((axis) => {
+    if (axis.id === "E2") return timingVerdict(axis, timing.e2.value);
+    if (axis.id === "E3") return timingVerdict(axis, timing.e3.value);
+    return judge(axis, scoresFor(axis, readings));
+  });
   const byAxis = Object.fromEntries(
     verdicts.map((v) => [v.axis.id, v]),
   ) as Record<AxisId, AxisVerdict>;
@@ -78,7 +116,28 @@ export function crossRead(readings: AllReadings): CrossReading {
     byAxis,
     splits: verdicts.filter((v) => v.kind === "split"),
     consensus: verdicts.filter((v) => v.kind === "consensus"),
+    timing,
   };
+}
+
+export interface AxesResult {
+  subAxes: Readonly<Record<SubAxisId, number>>;
+  e2: E2Judgement;
+  e3: E3Judgement;
+  typeKey: TypeKey;
+}
+
+/**
+ * 출생 입력 하나로 소축 19개의 값과 E2·E3 판정과 유형 키를 낸다.
+ * 시기 필드를 뺀 출생 읽기만 쓰므로 이 계산은 기준 시각을 읽지 않는다.
+ */
+export function computeAxes(input: BirthInput): AxesResult {
+  const cross = crossRead(computeBirthReadings(input));
+  const subAxes = Object.fromEntries(
+    SUB_AXIS_IDS.map((id) => [id, cross.byAxis[id].average]),
+  ) as Record<SubAxisId, number>;
+
+  return { subAxes, e2: cross.timing.e2, e3: cross.timing.e3, typeKey: typeKeyOf(cross.verdicts) };
 }
 
 export { AXES, AXIS_BY_ID, DOMAINS, EXPECTED_RULE_COUNT, axesOfDomain, judge, sortByInterest };

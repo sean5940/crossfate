@@ -19,9 +19,12 @@
  * 떠오르게 한다. 장면은 열쇠의 다섯 방향과 어긋나지 않게 고른다.
  */
 
+import { TYPE_KEYS as AXES_TYPE_KEYS, type TypeKey } from "@crossfate/axes";
+
 import { fmt } from "./format";
 import type { Locale } from "./locale";
 import { pack } from "./packs";
+import type { NarrateLocale } from "./timing";
 
 export interface TypeName {
   name: string;
@@ -39,7 +42,7 @@ export interface TypeName {
 }
 
 /** 유형 열쇠마다 그림 파일. 언어와 상관없다. */
-const TYPE_ART: Record<string, string> = {
+const TYPE_ART: Record<TypeKey, string> = {
   "발산-순환-속전-확장-만기": "bright-falcon.webp",
   "발산-순환-속전-확장-조기": "dawn-swallow.webp",
   "발산-순환-속전-심화-만기": "dusk-leopard.webp",
@@ -74,13 +77,63 @@ const TYPE_ART: Record<string, string> = {
   "축적-축적-만전-심화-조기": "garden-firefly.webp",
 };
 
-/** 서른두 가지가 빠짐없이 있는지 확인하려고 내보낸다. */
-export const TYPE_KEYS = Object.keys(TYPE_ART);
+/** 서른두 가지가 빠짐없이 있는지 확인하려고 내보낸다. 목록은 axes 가 들고 있다. */
+export const TYPE_KEYS: readonly TypeKey[] = AXES_TYPE_KEYS;
 
 /** 그림 파일 이름 서른두 개. 화면이 그림 유무를 가릴 때 쓴다. */
 export const TYPE_ART_FILES = Object.values(TYPE_ART);
 
 const FALLBACK_KEY = "발산-순환-속전-확장-만기";
+
+/**
+ * 유형 키의 기본 이름. 상반된 기운이 많을 때 붙는 앞말(`typeNameFor`)을 붙이지 않는다.
+ * 기준 시각을 읽지 않으니 같은 키와 언어면 늘 같은 이름이다.
+ */
+export function typeName(typeKey: TypeKey, locale: NarrateLocale): string {
+  const found = typeNames(locale)[typeKey];
+  if (!found) throw new Error(`유형 키 ${typeKey} 에 해당하는 이름이 없습니다.`);
+  return found.name;
+}
+
+/** 갈림 수가 이 값 이상이면 유형 이름 앞에 앞말을 붙인다(ADR-0026 2.11, 지금 규칙 그대로). */
+export const TYPE_NAME_PREFIX_MIN_SPLITS = 5;
+
+/**
+ * 로캘마다 쓰는 앞말 글 전체(ADR-0026 2.11). 언어 묶음 `types.mixedPrefixes` 그대로다.
+ * 현재 국면 낱말 검사가 이 목록을 본다. 앞말 글을 읽는 곳은 이 파일 하나다.
+ */
+export const TYPE_NAME_PREFIXES: Readonly<Record<NarrateLocale, readonly string[]>> = {
+  ko: pack("ko").types.mixedPrefixes,
+  en: pack("en").types.mixedPrefixes,
+};
+
+/** 갈림 수로 앞말을 고른다. `mixedPrefixes[갈림 수 % 앞말 개수]` 다. */
+function prefixOf(splitCount: number, locale: Locale): string | null {
+  if (splitCount < TYPE_NAME_PREFIX_MIN_SPLITS) return null;
+  const prefixes = pack(locale).types.mixedPrefixes;
+  return prefixes[splitCount % prefixes.length] ?? null;
+}
+
+/** 앞말과 유형 이름을 잇는다. 잇는 꼴은 언어 묶음 `types.mixedName` 이다. */
+function joinPrefix(prefix: string, name: string, locale: Locale): string {
+  return fmt(pack(locale).types.mixedName, { prefix, name });
+}
+
+/** 갈림 수에 맞는 앞말. 갈림 수가 `TYPE_NAME_PREFIX_MIN_SPLITS` 보다 적으면 `null` 이다. */
+export function typeNamePrefix(splitCount: number, locale: NarrateLocale): string | null {
+  return prefixOf(splitCount, locale);
+}
+
+/**
+ * 결과 화면 `type_name` 요소에 그리는 유형 이름(ADR-0026 2.11). 앞말이 있으면
+ * 지금 화면이 잇는 꼴 그대로 앞말과 유형 이름을 잇고 없으면 `typeName` 이다.
+ * 갈림 수는 기준 시각을 읽지 않는 `splitCountOf(input)` 값을 넘긴다.
+ */
+export function shownTypeName(typeKey: TypeKey, splitCount: number, locale: NarrateLocale): string {
+  const name = typeName(typeKey, locale);
+  const prefix = prefixOf(splitCount, locale);
+  return prefix === null ? name : joinPrefix(prefix, name, locale);
+}
 
 /** 그 언어의 유형 이름 서른두 가지. */
 export function typeNames(locale: Locale): Record<string, TypeName> {
@@ -105,12 +158,11 @@ export function typeNameFor(
 ): TypeName {
   const names = typeNames(locale);
   const base = names[key] ?? names[FALLBACK_KEY]!;
-  if (mixedCount < 5) return base;
+  const prefix = prefixOf(mixedCount, locale);
+  if (prefix === null) return base;
 
-  const { mixedPrefixes, mixedName } = pack(locale).types;
-  const prefix = mixedPrefixes[mixedCount % mixedPrefixes.length]!;
   return {
-    name: fmt(mixedName, { prefix, name: base.name }),
+    name: joinPrefix(prefix, base.name, locale),
     blurb: base.blurb,
     scene: base.scene,
     // 앞말이 붙어도 바탕이 되는 유형은 같으므로 그림은 그대로 쓴다.

@@ -40,33 +40,62 @@ export function isEnabledLocale(value: string, env?: Readonly<Record<string, str
 // 시그니처는 ADR-0014 6절 그대로다.
 export type AppLocale = "ko" | "en";
 
+/** 스위치 환경값. 넘기지 않으면 process.env 를 본다. */
+export type SwitchEnv = Readonly<Record<string, string | undefined>>;
+
 /**
- * 해외 판매 스위치. 환경값 GLOBAL_LAUNCH 가 'on' 일 때만 켠다(TASK-6 명세).
- * 빌드 때도 같은 값을 보게 next.config 로 넘기는 일과 rewrite·정적 경로를 이 값에 묶는 일은 TASK-6 이 한다.
+ * 영어판 스위치. 환경값 GLOBAL_LAUNCH 가 'on' 이고 켜진 언어에 en 이 있을 때만 켠다(ADR-0014 2절).
+ * 첫 진입의 en 이동을 켜는 스위치다. 영어 화면은 켜진 언어에 en 이 있으면 이 스위치와 상관없이 열린다.
+ * env 를 넘기면 그 객체만, 안 넘기면 process.env 를 호출할 때마다 읽는다.
+ * process.env.GLOBAL_LAUNCH 를 글자 그대로 적어야 Next 의 env 설정이 빌드 때 값을 치환한다.
  */
-export function isGlobalLaunchEnabled(): boolean {
-  return process.env.GLOBAL_LAUNCH === "on";
+export function isGlobalLaunchEnabled(env?: SwitchEnv): boolean {
+  const launch = (env ? env.GLOBAL_LAUNCH : process.env.GLOBAL_LAUNCH) === "on";
+  return launch && isEnabledLocale("en", env);
 }
 
-// ADR-0014 6절의 enabledLocales 는 아래 seo-geo-aeo 의 ENABLED_LOCALES 구현을 그대로 쓴다. TASK-6 이 GLOBAL_LAUNCH 와 한 판정으로 묶는다.
+/** 판매 스위치. 환경값 GLOBAL_SALES 가 'on' 이고 영어판 스위치가 켜졌을 때만 켠다(ADR-0014 2절). */
+export function isGlobalSalesOpen(env?: SwitchEnv): boolean {
+  const sales = (env ? env.GLOBAL_SALES : process.env.GLOBAL_SALES) === "on";
+  return sales && isGlobalLaunchEnabled(env);
+}
+
+export class GlobalLaunchConfigError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "GlobalLaunchConfigError";
+  }
+}
+
+/**
+ * 스위치 조합이 어긋났는지 검사한다. 어긋나면 GlobalLaunchConfigError 를 던진다.
+ * GLOBAL_LAUNCH=on 인데 켜진 언어에 en 이 없는 조합과 GLOBAL_SALES=on 인데 영어판 스위치가 꺼진 조합이 어긋난 조합이다.
+ * 요청을 처리하는 동안은 부르지 않는다. 틀린 조합은 거기서 꺼짐으로 읽히고 빌드가 이 검사로 멈춘다.
+ */
+export function assertGlobalLaunchConfig(env?: SwitchEnv): void {
+  const launch = (env ? env.GLOBAL_LAUNCH : process.env.GLOBAL_LAUNCH) === "on";
+  if (launch && !isEnabledLocale("en", env)) {
+    throw new GlobalLaunchConfigError(`GLOBAL_LAUNCH=on 인데 ${ENABLED_LOCALES_ENV} 에 en 이 없습니다`);
+  }
+  const sales = (env ? env.GLOBAL_SALES : process.env.GLOBAL_SALES) === "on";
+  if (sales && !isGlobalLaunchEnabled(env)) {
+    throw new GlobalLaunchConfigError("GLOBAL_SALES=on 인데 영어판 스위치(GLOBAL_LAUNCH=on 과 en 켜짐)가 꺼져 있습니다");
+  }
+}
 
 /**
  * 이 에픽이 다루는 두 언어가 켜졌는지 본다. ko 는 늘 켜져 있다.
- * en 은 해외 판매 스위치가 켜졌거나 ENABLED_LOCALES 에 en 이 들었으면 켜진 것으로 본다.
+ * en 은 ENABLED_LOCALES 에 들어 있을 때만 켜진 것으로 본다(ADR-0014 2절).
  */
-export function isLocaleEnabled(locale: string): locale is AppLocale {
-  if (locale === DEFAULT_LOCALE) return true;
-  if (locale !== "en") return false;
-  return (enabledLocales() as readonly string[]).includes(locale);
+export function isLocaleEnabled(locale: string, env?: SwitchEnv): locale is AppLocale {
+  if (locale !== DEFAULT_LOCALE && locale !== "en") return false;
+  return isEnabledLocale(locale, env);
 }
 
-/**
- * 언어에 맞는 주소. 한국어는 접두어를 붙이지 않는다.
- * 해외 판매 스위치가 켜지면 접두어 없는 문서 주소를 첫 진입 이동이 가로채므로 한국어도 /ko 접두어를 붙인다.
- */
+/** 언어에 맞는 주소. 한국어는 접두어를 붙이지 않는다. */
 export function localePath(locale: Locale, path: string): string {
   const clean = path.startsWith("/") ? path : `/${path}`;
-  if (locale === DEFAULT_LOCALE && !isGlobalLaunchEnabled()) return clean;
+  if (locale === DEFAULT_LOCALE) return clean;
   return clean === "/" ? `/${locale}` : `/${locale}${clean}`;
 }
 
@@ -152,20 +181,21 @@ export function parseEnabledLocales(raw: string | undefined): readonly Supported
 /**
  * 켜진 언어. env 를 넘기면 그 객체에서, 아니면 process.env 에서 읽는다.
  * 호출할 때마다 계산한다. 모듈 최상위에 캐시하지 않는다.
- * 해외 판매 스위치(GLOBAL_LAUNCH=on)가 켜졌으면 ENABLED_LOCALES 와 상관없이 en 을 더한다.
- * process.env.ENABLED_LOCALES·process.env.GLOBAL_LAUNCH 를 글자 그대로 적어야 Next 의 env 설정이 빌드 때 값을 치환한다.
+ * ENABLED_LOCALES 만 읽는다. 영어판 스위치(GLOBAL_LAUNCH)는 켜진 언어를 바꾸지 않는다.
+ * process.env.ENABLED_LOCALES 를 글자 그대로 적어야 Next 의 env 설정이 빌드 때 값을 치환한다.
  */
 export function enabledLocales(env?: Readonly<Record<string, string | undefined>>): readonly SupportedLocale[] {
-  const base = parseEnabledLocales(env ? env[ENABLED_LOCALES_ENV] : process.env.ENABLED_LOCALES);
-  const launch = (env ? env.GLOBAL_LAUNCH : process.env.GLOBAL_LAUNCH) === "on";
-  if (!launch || base.includes("en")) return base;
-  return SUPPORTED_LOCALES.filter((l) => l === "en" || base.includes(l));
+  return parseEnabledLocales(env ? env[ENABLED_LOCALES_ENV] : process.env.ENABLED_LOCALES);
 }
 
-/** 빌드 때 번들에 박을 환경값. next.config 의 env 에 넘긴다. 스위치는 켜졌을 때만 싣는다. */
+/**
+ * 빌드 때 번들에 박을 환경값. next.config 의 env 에 넘긴다.
+ * 두 스위치는 원값이 on 일 때만 싣는다. 틀린 조합은 여기서 거르지 않고 generateStaticParams 의 검사가 빌드를 멈춘다.
+ */
 export function enabledLocalesBuildEnv(): Record<string, string> {
   const built: Record<string, string> = { [ENABLED_LOCALES_ENV]: enabledLocales().join(",") };
-  if (isGlobalLaunchEnabled()) built.GLOBAL_LAUNCH = "on";
+  if (process.env.GLOBAL_LAUNCH === "on") built.GLOBAL_LAUNCH = "on";
+  if (process.env.GLOBAL_SALES === "on") built.GLOBAL_SALES = "on";
   return built;
 }
 

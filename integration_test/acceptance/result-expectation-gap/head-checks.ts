@@ -46,6 +46,24 @@ export const RESULT_UX_REGISTRY: readonly string[] = [
   "ux.result_expectation_gap.04.reaction_privacy_retention",
 ];
 
+/** 이 에픽 레지스트리의 덩어리 Key 넷이다. 상수 순서와 같다. */
+export const BASE_CHUNK_KEYS: readonly string[] = [
+  "ux.result_expectation_gap.01.fortune_summary",
+  "ux.result_expectation_gap.01.paid_slot",
+  "ux.result_expectation_gap.01.type_block",
+  "ux.result_expectation_gap.03.reaction_list",
+];
+
+/**
+ * 뒤 에픽이 덩어리 상수에 더하는 Key 다. e2-e3-54-23 이 다른 브라우저 문맥에 시기 특징 덩어리 하나를 더한다
+ * (그 에픽 테스트 계획 5절, ADR-0028 7절). 상수에 들었는지는 시험이 상수를 읽어 정하므로 더하기 전과 뒤 모두 선다.
+ */
+export const TIMING_BLOCK_CHUNK_KEY = "ux.e2_e3_54_23.01.timing_block";
+export const LATER_CHUNK_KEYS: readonly string[] = [TIMING_BLOCK_CHUNK_KEY];
+
+/** 접힘 밖 덩어리 상한(NFR-result-expectation-gap-04). */
+export const MAX_CHUNK_KEYS = 5;
+
 const ELEMENTS_01 = [
   "result_body",
   "fortune_summary",
@@ -73,7 +91,10 @@ const ELEMENTS_03 = [
   "reaction_error",
 ] as const;
 
-/** Key 함수가 레지스트리와 같은 값을 내는지, 레지스트리가 30개인지, 덩어리 Key 넷이 레지스트리에 있는지 본다. */
+/**
+ * Key 함수가 레지스트리와 같은 값을 내는지, 레지스트리가 30개인지 본다.
+ * 덩어리 상수는 이 에픽의 넷을 그 순서로 담는다. 그 밖에는 뒤 에픽이 더한 Key 만 있고 모두 합쳐 5개 이하다.
+ */
 export async function expectKeysMatchRegistry(): Promise<void> {
   const { RESULT_BODY_CHUNK_ELEMENTS, resultUxKey } = await import("@/components/result-layout/ux-key");
   const fromFunction = [
@@ -85,8 +106,13 @@ export async function expectKeysMatchRegistry(): Promise<void> {
 
   expect(registry.length, "레지스트리 Key 수").toBe(30);
   expect(fromFunction.filter((key) => !registry.includes(key)), "레지스트리에 없는 Key").toEqual([]);
-  expect(RESULT_BODY_CHUNK_ELEMENTS.length, "덩어리 Key 수").toBe(4);
-  expect(RESULT_BODY_CHUNK_ELEMENTS.filter((key) => !registry.includes(key)), "레지스트리에 없는 덩어리 Key").toEqual([]);
+  const chunkKeys: readonly string[] = RESULT_BODY_CHUNK_ELEMENTS;
+  expect(chunkKeys.filter((key) => !LATER_CHUNK_KEYS.includes(key)), "이 에픽 덩어리 Key 넷과 차례").toEqual([...BASE_CHUNK_KEYS]);
+  expect(chunkKeys.length, "덩어리 Key 수").toBeLessThanOrEqual(MAX_CHUNK_KEYS);
+  expect(
+    chunkKeys.filter((key) => !registry.includes(key) && !LATER_CHUNK_KEYS.includes(key)),
+    "레지스트리에 없는 덩어리 Key",
+  ).toEqual([]);
 }
 
 /** 결과 화면 문구가 테스트 계획 값과 같은지 본다. 영어 판은 `LAYOUT_EN` 이다. */

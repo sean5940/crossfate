@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 import { crossRead } from "@crossfate/axes";
-import { computeAll } from "@crossfate/engines";
+import { computeBirthReadings } from "@crossfate/engines";
 import { matchRead } from "@crossfate/match";
 import { buildMatchProfile, buildProfile, fallbackNames } from "@crossfate/narrate";
 
@@ -73,8 +73,8 @@ export default async function MatchOgImage({
   const nameA = a.nickname ?? fallback.first;
   const nameB = b.nickname ?? fallback.second;
 
-  const crossA = crossRead(computeAll(a.input));
-  const crossB = crossRead(computeAll(b.input));
+  const crossA = crossRead(computeBirthReadings(a.input));
+  const crossB = crossRead(computeBirthReadings(b.input));
   const profileA = buildProfile(crossA, a.nickname, locale);
   const profileB = buildProfile(crossB, b.nickname, locale);
   const profile = buildMatchProfile(

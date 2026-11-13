@@ -3,7 +3,7 @@
  * 결제 화면을 연 뒤 EU·영국 접속으로 거절된 결제 시작의 인수 테스트다. TC-global-launch-047 을 본다.
  *
  * 머리 단언은 모든 시험이 끝난 뒤 afterEach 에서 돈다. `payButtonCount` 가 손 조각 2 와 빈 조각 0 을 내는지 본다.
- * `hangulCount('Life 원 Flow')` 가 1 인지와 `isLocaleEnabled('en')` 이 true 인지도 같이 본다.
+ * `hangulCount('Life 원 Flow')` 가 1 인지도 같이 본다.
  * 화면은 US·KR 접속으로 그리고 결제 시작은 DE·GB 접속으로 보낸다. 결제 확인 칸은 누르기 전에 시험이 체크한다.
  */
 
@@ -13,7 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getSaleMessages } from "@/components/global-launch/sale-messages";
 import { checkoutFlowScreenElement, payButtonCount } from "@/components/global-launch/__tests__/sale-screens";
 import { hangulCount, visibleText } from "@/components/global-launch/__tests__/locale-screens";
-import { isLocaleEnabled, type AppLocale } from "@/i18n/config";
+import type { AppLocale } from "@/i18n/config";
 import { createMemoryPurchaseStore } from "@/server/purchases/memory-purchase-store";
 
 import { installBrowserStubs, mountElement, payButtonOf, removeBrowserStubs } from "./support/b13-15-flow";
@@ -35,7 +35,7 @@ process.env.TZ = "UTC";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
-vi.mock("@/i18n/config", async (importOriginal) => (await import("../../../integration_test/acceptance/global-launch/support/switch")).globalLaunchOnConfig(await importOriginal()));
+vi.mock("@/i18n/config", async (importOriginal) => (await import("../../../integration_test/acceptance/global-launch/support/switch")).englishOnConfig(await importOriginal()));
 vi.mock("@/node_modules/next/headers.js", async () => (await import("../../../integration_test/acceptance/open-to-unlock/support/page-env")).nextHeadersModule);
 vi.mock("@/node_modules/next/navigation.js", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -61,7 +61,7 @@ beforeEach(() => {
 });
 afterEach(removeBrowserStubs);
 afterEach(restoreEnv);
-afterEach(() => expectHeads({ payButtonCount, hangulCount, isLocaleEnabled }));
+afterEach(() => expectHeads({ payButtonCount, hangulCount }));
 
 /** open-to-unlock 이 결제 화면에 단 안내 요소의 레지스트리 문자열이다. 이 에픽은 거기에 새 Key 를 달지 않는다. */
 const OTU_NOTICE_KEYS = [

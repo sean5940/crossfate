@@ -62,6 +62,8 @@ function paywallFormData(locale: SupportedLocale, props: PaywallProps): FormData
 export async function submitPaidCheckoutEntryForTest(input: {
   locale: SupportedLocale;
   resultId: string;
+  /** 시험 파일이 `@/app/actions` 를 대체했을 때 실제 서버 액션을 넘긴다. 결제 진입이 부르는 액션과의 일치는 대체된 모듈 값으로 본다. */
+  unlockReport?: (typeof import("@/app/actions"))["unlockReport"];
 }): Promise<PaidEntryCheckoutObservation> {
   const paywall = findPaywallProps(await resultPageElement(input.locale, input.resultId));
   if (!paywall) {
@@ -79,6 +81,7 @@ export async function submitPaidCheckoutEntryForTest(input: {
   const { result } = await runUnlockReportForTest({
     formData: paywallFormData(input.locale, paywall),
     prepare: "window",
+    unlockReport: input.unlockReport,
   });
   const target = result.checkout ? readCheckoutTarget(result.checkout) : { productId: null, targetId: null };
   return {

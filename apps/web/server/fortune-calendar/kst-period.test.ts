@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { kstYear as axesKstYear } from "@crossfate/axes";
+import { afterEach, describe, expect, it } from "vitest";
 import {
   isWeekKey,
   isYearKey,
@@ -34,6 +35,36 @@ describe("kstYear: 12월 31일 24시(KST)에 해가 바뀐다", () => {
   it("1월 1일 0시 0분 0초(KST)에는 다음 해를 낸다", () => {
     expect(kstYear(new Date("2026-12-31T15:00:00Z"))).toBe(2027);
   });
+});
+
+// 이 묶음만 실행기의 시간대(`TZ`)를 바꿔 본다. 끝나면 원래 값으로 되돌린다.
+describe("kstYear: 실행기 시간대와 상관없이 한국 시각의 해를 낸다", () => {
+  const originalTz = process.env.TZ;
+
+  afterEach(() => {
+    if (originalTz === undefined) delete process.env.TZ;
+    else process.env.TZ = originalTz;
+  });
+
+  it("축 패키지가 내보내는 kstYear 와 이 모듈의 kstYear 는 같은 함수다", () => {
+    expect(kstYear).toBe(axesKstYear);
+  });
+
+  it.each(["UTC", "Asia/Seoul", "Pacific/Kiritimati", "Pacific/Pago_Pago"])(
+    "%s 시간대에서도 해가 바뀌는 순간의 1밀리초 앞뒤가 한국 시각의 해를 낸다",
+    (tz) => {
+      process.env.TZ = tz;
+
+      const years = [
+        "2025-12-31T14:59:59.999Z",
+        "2025-12-31T15:00:00Z",
+        "2026-12-31T14:59:59.999Z",
+        "2026-12-31T15:00:00Z",
+      ].map((iso) => kstYear(new Date(iso)));
+
+      expect(years).toEqual([2025, 2026, 2026, 2027]);
+    },
+  );
 });
 
 describe("kstDateKey: KST 날짜로 바꾼다", () => {

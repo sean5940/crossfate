@@ -19,6 +19,7 @@ import {
   expectLayoutMessages,
   expectReactionMessages,
   loadRepresentatives,
+  TIMING_BLOCK_CHUNK_KEY,
 } from "./head-checks";
 import { renderResultHtml, resetRenderContext, useRenderContext } from "./page-render";
 import { creatorContext, otherBrowserContexts } from "./support/browser-context";
@@ -106,6 +107,10 @@ describe("결과 본문 배치", () => {
       SELECTION_FIXTURE_INPUTS.find((entry) => `r-reg-${entry.id}` === resultId),
       "R_MAIN 입력",
     );
+    // 뒤 에픽(e2-e3-54-23)이 덩어리 상수에 시기 특징 덩어리를 더했으면 다른 브라우저 문맥에서 유형 덩어리 바로 다음에 온다.
+    // 결과를 만든 브라우저에는 없다. 상수를 읽어 정하므로 더하기 전과 뒤 모두 선다.
+    const { RESULT_BODY_CHUNK_ELEMENTS } = await import("@/components/result-layout/ux-key");
+    const timingBlockAdded = (RESULT_BODY_CHUNK_ELEMENTS as readonly string[]).includes(TIMING_BLOCK_CHUNK_KEY);
 
     for (const { label, locale, context, isCreator } of casesFor(resultId)) {
       const reading = await buildResultReading(fixtureInput.input, locale, SELECTION_REFERENCE_TIME);
@@ -120,7 +125,10 @@ describe("결과 본문 배치", () => {
       const expectedKeys = isCreator
         ? ["01.fortune_summary", ...slotKeys, "01.type_block", "03.reaction_list", "02.section_list"]
         : ["01.fortune_summary", ...slotKeys, "01.type_block", "02.section_list"];
-      expect(keys, `${label} 의 직계 자식 덩어리`).toEqual(expectedKeys.map(uxKey));
+      const expectedFullKeys = expectedKeys.flatMap((shortKey) =>
+        shortKey === "01.type_block" && !isCreator && timingBlockAdded ? [uxKey(shortKey), TIMING_BLOCK_CHUNK_KEY] : [uxKey(shortKey)],
+      );
+      expect(keys, `${label} 의 직계 자식 덩어리`).toEqual(expectedFullKeys);
 
       const summary = firstByKey(document, "01.fortune_summary");
       if (locale === "en") {
@@ -176,6 +184,8 @@ describe("접힘 처음 상태", () => {
         messages: getResultLayoutMessages(locale),
         // 사지 않은 결과라 유료 안내 자리는 ko 에만 있다
         paidSlotShown: locale === "ko",
+        // 사지 않았고 판매가 열린 결과(ko)에만 luck-deep 진입을 보인다(ADR-0027 2.7). 판매가 닫힌 en 은 보이지 않는다.
+        luckDeepEntryShown: locale === "ko",
       });
       const { document, close } = await renderDoc(locale, resultId, context);
 
@@ -245,7 +255,15 @@ describe("접힘 처음 상태", () => {
       (section) => section.kind === "sentences" && section.id !== PERSONALITY_SECTION_ID && section.sentences.length >= 1,
     );
     expect(emptiable.length, "문장이 있는 비성격 문장 구획이 둘 이상").toBeGreaterThanOrEqual(2);
-    const baseModel = assembleResultBody({ reading: baseReading, isCreator: true, saved: {}, messages: getResultLayoutMessages("ko"), paidSlotShown: true });
+    // 아래 조립은 모두 사지 않았고 판매가 열린 ko 결과라 luck-deep 진입을 보인다(ADR-0027 2.7).
+    const baseModel = assembleResultBody({
+      reading: baseReading,
+      isCreator: true,
+      saved: {},
+      messages: getResultLayoutMessages("ko"),
+      paidSlotShown: true,
+      luckDeepEntryShown: true,
+    });
     for (const emptiedId of emptiable.slice(0, 2).map((section) => section.id)) {
       const emptiedTitle = found(
         baseModel.sections.find((section) => section.id === emptiedId),
@@ -256,7 +274,14 @@ describe("접힘 처음 상태", () => {
       }));
       try {
         const variantReading = found(await createReadingSource({}).reading(variantId, "ko"), "변형 읽기");
-        const variantModel = assembleResultBody({ reading: variantReading, isCreator: true, saved: {}, messages: getResultLayoutMessages("ko"), paidSlotShown: true });
+        const variantModel = assembleResultBody({
+          reading: variantReading,
+          isCreator: true,
+          saved: {},
+          messages: getResultLayoutMessages("ko"),
+          paidSlotShown: true,
+          luckDeepEntryShown: true,
+        });
         const { document, close } = await renderDoc("ko", variantId, creatorContext(variantId));
         const variantTitles = textsByKey(document, uxKey("02.section_toggle"));
         const variantBodies = findAllByKey(document, uxKey("02.section_body"));
@@ -284,7 +309,14 @@ describe("접힘 처음 상태", () => {
     const problems: string[] = [];
     for (const entry of await loadReadings(["ko"])) {
       const reading = found(entry.readings.ko, `${entry.id} ko 읽기`);
-      const entryModel = assembleResultBody({ reading, isCreator: true, saved: {}, messages: getResultLayoutMessages("ko"), paidSlotShown: true });
+      const entryModel = assembleResultBody({
+        reading,
+        isCreator: true,
+        saved: {},
+        messages: getResultLayoutMessages("ko"),
+        paidSlotShown: true,
+        luckDeepEntryShown: true,
+      });
       const { document, close } = await renderDoc("ko", entry.id, creatorContext(entry.id));
       const entryBodies = findAllByKey(document, uxKey("02.section_body"));
       for (const section of reading.sections) {

@@ -102,7 +102,7 @@ path_hints = ["packages/axes/src/"]
 name = "reading"
 synonyms_ko = ["개인 결과", "생년월일 입력"]
 description = "생년월일 입력부터 개인 결과 화면까지. 입력 파싱·결과 저장·유형과 영역 문단."
-path_hints = ["apps/web/app/[locale]/birth/", "apps/web/app/[locale]/result/", "apps/web/lib/parse.ts", "packages/narrate/src/profile.ts", "packages/narrate/src/fortune.ts"]
+path_hints = ["apps/web/app/[locale]/birth/", "apps/web/app/[locale]/result/", "apps/web/lib/parse.ts", "packages/narrate/src/profile.ts", "packages/narrate/src/fortune.ts", "apps/web/components/result-layout/"]
 
 [[domains]]
 name = "match"
@@ -151,4 +151,46 @@ name = "open-step"
 synonyms_ko = ["열어보기", "열기 단계", "결과 열기"]
 description = "결제 전 결과를 단계별로 열어 보는 흐름(open-step API 와 화면 컴포넌트)"
 path_hints = ["apps/web/app/api/open-step/", "apps/web/components/open-step/"]
+
+[[domains]]
+name = "fortune-calendar"
+synonyms_ko = ["운세 달력", "주간 운세"]
+description = "올해·이번 주 운세 달력 화면과 API"
+path_hints = ["apps/web/app/api/fortune-calendar/", "apps/web/components/fortune-calendar/"]
+
+[[domains]]
+name = "global-launch"
+synonyms_ko = ["해외 판매", "해외 출시"]
+description = "영어판 켜기와 해외 결제 화면 조각"
+path_hints = ["apps/web/components/global-launch/"]
+
+[[domains]]
+name = "group"
+synonyms_ko = ["그룹 궁합", "모임 궁합"]
+description = "여러 사람을 묶어 보는 그룹 궁합 화면"
+path_hints = ["apps/web/app/[locale]/group/", "apps/web/app/api/groups/"]
+
+[[domains]]
+name = "guides"
+synonyms_ko = ["가이드 글"]
+description = "검색 유입용 해설 가이드 글 화면"
+path_hints = ["apps/web/app/[locale]/guides/", "apps/web/components/guides/"]
+
+[[domains]]
+name = "seo"
+synonyms_ko = ["검색 노출", "구조화 데이터"]
+description = "검색엔진·AI 노출용 메타데이터와 구조화 데이터 조각"
+path_hints = ["apps/web/components/seo/", "apps/web/app/llms.txt/"]
+
+[[domains]]
+name = "reactions"
+synonyms_ko = ["결과 반응", "맞다 아니다 반응"]
+description = "결과에 맞다·아니다로 답하는 반응 버튼 화면 조각"
+path_hints = ["apps/web/components/reactions/"]
+
+[[domains]]
+name = "db"
+synonyms_ko = ["저장소 구현", "파일 저장소", "D1 저장소"]
+description = "결과·궁합·구매 기록을 메모리·파일·D1 구현으로 저장하는 저장소 계층(apps/web/lib/db/)"
+path_hints = ["apps/web/lib/db/"]
 ```

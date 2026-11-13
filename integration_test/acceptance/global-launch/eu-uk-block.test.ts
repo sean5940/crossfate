@@ -3,7 +3,7 @@
  * EU·영국 접속의 결제창 차단 인수 테스트다. TC-global-launch-019·042 를 본다.
  *
  * 머리 단언: 모든 시험이 끝난 뒤 afterEach 에서 `payButtonCount` 가 손 조각에서 2 이고 빈 조각에서 0 인지,
- * `isLocaleEnabled('en')` 이 true 인지, 이 에픽 Key 문자열이 레지스트리와 같은지 본다. `hangulCount('Life 원 Flow')` 는 이 파일이 안 쓴다.
+ * 이 에픽 Key 문자열이 레지스트리와 같은지 본다. `hangulCount('Life 원 Flow')` 는 이 파일이 안 쓴다.
  * 나라 표는 support/countries.ts 의 독립 표다. 구현 상수 `EU_UK_COUNTRY_CODES` 를 돌지 않는다.
  * 대조군 여덟 화면은 셈 도우미가 늘 0 을 내서 거짓 통과하는 일을 막는다.
  */
@@ -17,7 +17,6 @@ import {
   resultPageElement,
   startCheckoutForTest,
 } from "@/components/global-launch/__tests__/sale-screens";
-import { isLocaleEnabled } from "@/i18n/config";
 import { createMemoryPurchaseStore } from "@/server/purchases/memory-purchase-store";
 
 import { describeError, settle } from "../open-to-unlock/support/assert-helpers";
@@ -32,7 +31,7 @@ process.env.TZ = "UTC";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
-vi.mock("@/i18n/config", async (importOriginal) => (await import("./support/switch")).globalLaunchOnConfig(await importOriginal()));
+vi.mock("@/i18n/config", async (importOriginal) => (await import("./support/switch")).englishOnConfig(await importOriginal()));
 vi.mock("@/node_modules/next/headers.js", async () => (await import("../open-to-unlock/support/page-env")).nextHeadersModule);
 vi.mock("@/node_modules/next/navigation.js", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -68,7 +67,7 @@ vi.mock("@/server/purchases/purchase-store", async (importOriginal) => ({
 vi.setConfig({ testTimeout: 600_000 });
 
 afterEach(restoreEnv);
-afterEach(() => expectHeads({ payButtonCount, isLocaleEnabled, keys: true }));
+afterEach(() => expectHeads({ payButtonCount, keys: true }));
 
 type Locale = "en" | "ko";
 type Screen = "result" | "match" | "checkout_luck" | "checkout_match";

@@ -91,6 +91,28 @@ function keyedCheckout(root: ParentNode, element: CheckoutElement): HTMLElement 
   return root.querySelector<HTMLElement>(`[data-ux-key="${registryKey("04", element)}"]`);
 }
 
+/** 접힘 배치가 더하는 제한 사실 문장 Key 다. 이 에픽 지원 모듈은 끌어오지 않고 여기에 한 줄로 둔다. */
+const RESTRICTION_KEY = "ux.epic_20261102.04.restriction_sentence";
+
+/** 제한 사실 문장 요소다. 없으면 null 이다. */
+function keyedRestriction(root: ParentNode): HTMLElement | null {
+  return root.querySelector<HTMLElement>(`[data-ux-key="${RESTRICTION_KEY}"]`);
+}
+
+/** 요소와 조상 가운데 숨김 속성(hidden·aria-hidden)이나 열리지 않은 details 안(summary 밖)에 든 것이 있으면 그 설명을 낸다. */
+function hiddenReasons(element: HTMLElement): string[] {
+  const reasons: string[] = [];
+  for (let node: HTMLElement | null = element; node; node = node.parentElement) {
+    if (node.hasAttribute("hidden")) reasons.push(`${node.tagName.toLowerCase()} hidden`);
+    if (node.getAttribute("aria-hidden") === "true") reasons.push(`${node.tagName.toLowerCase()} aria-hidden`);
+    if (node instanceof HTMLDetailsElement && !node.open) {
+      const summary = Array.from(node.children).find((child) => child.tagName === "SUMMARY");
+      if (!summary?.contains(element)) reasons.push("닫힌 details");
+    }
+  }
+  return reasons;
+}
+
 /** 화면 04 요소 전부다. 문서 순서이고 없으면 빈 배열이다. */
 function allKeyedCheckout(root: ParentNode, element: CheckoutElement): HTMLElement[] {
   return Array.from(root.querySelectorAll<HTMLElement>(`[data-ux-key="${registryKey("04", element)}"]`));
@@ -123,8 +145,11 @@ function expectOpenFlowElements(container: HTMLElement, state: string): void {
   expectContainsAll(delivery, ["목차와 열어보기 버튼", "열어보기를 눌러야"], `${state} 제공 방법`);
 
   const withdrawal = found(keyedCheckout(container, "withdrawal_notice"), `${state} withdrawal_notice`);
-  expect(withdrawal.textContent?.trim(), `${state} 청약철회 안내 문구`).toBe(UXDR_0003.checkout.withdrawalNotice);
-  expectContainsAll(withdrawal, ["전액", "열어보기를 누른 뒤에는 단순 변심으로는 환불할 수 없습니다"], `${state} 청약철회 안내`);
+  const restriction = found(keyedRestriction(container), `${state} restriction_sentence`);
+  // 접힘 배치에서는 청약철회 안내가 두 요소로 갈라진다. 이어 붙인 값이 옛 전체 문구와 같아야 한다.
+  expect(`${withdrawal.textContent?.trim()} ${restriction.textContent?.trim()}`, `${state} 청약철회 안내 문구`).toBe(UXDR_0003.checkout.withdrawalNotice);
+  expectContainsAll(withdrawal, ["전액"], `${state} 청약철회 안내`);
+  expectContainsAll(restriction, ["열어보기를 누른 뒤에는 단순 변심으로는 환불할 수 없습니다"], `${state} 제한 사실 문장`);
 
   const label = found(keyedCheckout(container, "consent_label"), `${state} consent_label`);
   expect(label.textContent?.trim(), `${state} 결제 확인 칸 문구`).toBe(UXDR_0003.checkout.consentLabel);
@@ -150,6 +175,19 @@ describe("결제 화면", () => {
         expect(phrasesIn(container, AC_RETIRED_PHRASES), `${state} 옛 문구가 텍스트·aria-label·title·placeholder 어디에도 없다`).toEqual([]);
         cleanup();
       }
+    }
+  });
+
+  it("TC-open-to-unlock-050 제한 사실 문장 요소가 있고 접힌 영역 밖에 보인다", async () => {
+    for (const product of PRODUCTS) {
+      const state = `${product} idle`;
+      const { container } = await renderScreen(product, "idle");
+
+      const restrictions = Array.from(container.querySelectorAll<HTMLElement>(`[data-ux-key="${RESTRICTION_KEY}"]`));
+      expect(restrictions, `${state} 제한 사실 문장 요소는 하나다`).toHaveLength(1);
+      const restriction = found(restrictions[0], `${state} restriction_sentence`);
+      expect(hiddenReasons(restriction), `${state} 제한 사실 문장은 숨김·닫힌 details 안이 아니다`).toEqual([]);
+      cleanup();
     }
   });
 

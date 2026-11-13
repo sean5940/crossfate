@@ -2,10 +2,12 @@ import { computeAll } from "@crossfate/engines";
 import { luckyItems } from "@crossfate/narrate";
 import { describe, expect, it } from "vitest";
 
+import { REFERENCE_TIME_2026_09_06 } from "@/test-support/timing-sample";
+
 import { fmt } from "../../i18n/format";
 import { getMessages } from "../../i18n/messages";
 
-const NOW = new Date("2026-09-06T00:00:00Z");
+const NOW = REFERENCE_TIME_2026_09_06;
 
 // 결과 화면에 나가는 띠 한 줄을 열두 띠 모두 만든다. 열두 해를 이어서 읽으면 띠가
 // 한 번씩 나온다. 굵은 글씨 표시인 <b> 태그만 걷어 내고 나머지는 화면과 같은 방식으로

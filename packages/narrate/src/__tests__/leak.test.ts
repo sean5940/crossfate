@@ -22,7 +22,7 @@ import { buildProfile } from "../profile";
  */
 const ENGINE_FIELDS = new Set(["item", "verdict", "def", "axis", "scores", "raw", "key", "system"]);
 const HANGUL = /[가-힣]/;
-const NOW = new Date("2026-09-06T00:00:00Z");
+const NOW = new Date("2026-09-06T00:00:00+09:00");
 
 function leaks(value: unknown, path: string, out: string[]): void {
   if (out.length > 10) return;

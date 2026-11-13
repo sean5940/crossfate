@@ -11,16 +11,22 @@ import { unlockReport } from "@/app/actions";
 
 import { LuckyPanel } from "@/components/FortunePanels";
 import { DeleteReading } from "@/components/DeleteReading";
+import { ResultViewTracker } from "@/components/analytics/ResultViewTracker";
 import { GenderPick } from "@/components/GenderPick";
-import { shouldOmitPaidOffer } from "@/server/paid-sale/paid-sale-gate";
 import { getOpenStepMessages } from "@/components/open-step/messages";
 import { getUnconfirmedMessages } from "@/components/global-launch/unconfirmed-messages";
 import { OfferArea } from "@/components/global-launch/OfferArea";
-import { offerCheckoutHref } from "@/components/global-launch/offer-href";
 import { getSaleMessages } from "@/components/global-launch/sale-messages";
 import { uxKeyGL } from "@/components/global-launch/ux-key";
 import { getSaleContext } from "@/server/global-launch/access-country-source";
-import { isOffListPrice, resolveSaleOffer, withOfferPrice, withOfferProduct } from "@/server/global-launch/sale-offer";
+import {
+  isLocaleClosedOffer,
+  isOffListPrice,
+  isPaidSaleOpenFor,
+  resolveSaleOffer,
+  withOfferPrice,
+  withOfferProduct,
+} from "@/server/global-launch/sale-offer";
 import { ReportArea } from "@/components/open-step/ReportArea";
 import { Paywall } from "@/components/Paywall";
 import { BirthPlaceRow } from "@/components/place/BirthPlaceRow";
@@ -30,6 +36,8 @@ import { LuckReportView } from "@/components/PremiumReports";
 import { ShareBar } from "@/components/ShareBar";
 import { buttonPrimary } from "@/components/ui";
 import { GroupArea } from "@/components/fortune-calendar/GroupArea";
+import { StartSlot } from "@/components/start-intent/StartSlot";
+import { getStartIntentMessages } from "@/components/start-intent/messages";
 import { KeptDeepPanel } from "@/components/fortune-calendar/KeptDeepPanel";
 import { PastPeriodList } from "@/components/fortune-calendar/PastPeriodList";
 import { PeriodDeepArea } from "@/components/fortune-calendar/PeriodDeepArea";
@@ -37,8 +45,11 @@ import { YearArea } from "@/components/fortune-calendar/YearArea";
 import { GROUP_AREA_MESSAGES_KO, KEPT_PANEL_MESSAGES_KO } from "@/components/fortune-calendar/group-messages";
 import { periodDeepMessagesKo, YEAR_AREA_MESSAGES_KO } from "@/components/fortune-calendar/messages";
 import { getReactionMessages } from "@/components/reactions/messages";
+import { LuckDeepEntry } from "@/components/result-layout/LuckDeepEntry";
 import { ResultBody } from "@/components/result-layout/ResultBody";
+import { luckDeepCheckoutHref, luckDeepSaleSpotOf } from "@/components/result-layout/luck-deep-checkout-href";
 import { getResultLayoutMessages } from "@/components/result-layout/messages";
+import { luckDeepEntryLabel, luckDeepEntryPriceLabel } from "@/components/result-layout/timing-messages";
 import { resultUxKey } from "@/components/result-layout/ux-key";
 import { localePath, type AppLocale } from "@/i18n/config";
 import { pageContext } from "@/i18n/server";
@@ -47,10 +58,12 @@ import { genderPickView } from "@/lib/genderPick";
 import { findUnlockedPurchase, paymentAdapter } from "@/lib/purchase";
 import { receiptBusiness, receiptForOwner } from "@/lib/receipt";
 import { isOwner } from "@/lib/ownership";
+import { asAppLocale, parseStartIntent, resolveStartSlot, START_INTENT_PARAM } from "@/lib/start-intent";
 import { getReading } from "@/lib/store";
 import { getWeeklyViewStore, recordWeeklyView } from "@/server/metrics/weekly-views";
 import { legacyBodyOpen } from "@/server/open-step/legacy-body-gate";
 import { getNow } from "@/server/fortune-calendar/now-source";
+import { FIXED_READING_REFERENCE_TIME } from "@/server/reading-reference-time";
 import { isKoreanLocale, parsePaidMarker, periodCheckoutPath } from "@/server/fortune-calendar/products";
 import { isPhaseReleased } from "@/server/fortune-calendar/release";
 import { getResultYearView } from "@/server/fortune-calendar/result-year-view";
@@ -59,7 +72,7 @@ import { getKeptDeepPanels } from "@/server/groups/kept-view";
 import { getResultGroupArea } from "@/server/groups/result-group-area";
 import { getReportView } from "@/server/open-step/report-view";
 import { getReactionStore, type ReactionValue } from "@/server/reactions/reaction-store";
-import { assembleResultBody, insertSectionAfter } from "@/server/result-view/assemble";
+import { assembleResultBody, insertSectionAfter, luckDeepEntryShownFor } from "@/server/result-view/assemble";
 import { getCreatorCheck } from "@/server/result-view/creator-check";
 import { REACTION_ITEMS_MIN } from "@/server/result-view/reaction-items";
 import { readRequestCookieHeader } from "@/server/result-view/request-cookie";
@@ -82,7 +95,10 @@ export default async function ResultPage({ params, searchParams }: Params) {
   const { id } = await params;
   const stored = await getReading(id);
   if (!stored) notFound();
-  const baseReading = await getResultReadingSource().reading(id, locale);
+  // 기준 시각은 요청마다 한 번만 읽어 올해 운세 요약·열람 기록·올해 뷰가 같이 쓴다.
+  // 요약 한 줄과 올해 영역이 같은 시각·같은 한국 시간 해 판정으로 그해를 정한다.
+  const now = getNow();
+  const baseReading = await getResultReadingSource().reading(id, locale, now);
   if (!baseReading) notFound();
 
   // 요청 쿠키로 결과를 만든 브라우저인지 정한다. 반응 저장소는 창작자일 때만 읽는다.
@@ -96,12 +112,10 @@ export default async function ResultPage({ params, searchParams }: Params) {
     }
   }
 
-  // 기준 시각은 요청마다 한 번만 읽어 열람 기록과 올해 뷰가 같이 쓴다.
   // 열람 기록은 이번 주 단계가 열렸을 때 로캘과 상관없이 남기고 실패해도 던지지 않는다.
   const weekOpen = isPhaseReleased("week");
   const yearOpen = isKoreanLocale(locale) && isPhaseReleased("year");
-  const now = weekOpen || yearOpen ? getNow() : null;
-  if (weekOpen && now !== null) {
+  if (weekOpen) {
     await recordWeeklyView(
       { kind: "result", targetId: id, now, headers: await headers() },
       { store: getWeeklyViewStore() },
@@ -112,9 +126,18 @@ export default async function ResultPage({ params, searchParams }: Params) {
   const query = await searchParams;
   const stringOf = (value: string | string[] | undefined) => (typeof value === "string" ? value : undefined);
   let yearView: ResultYearView | null = null;
-  if (yearOpen && now !== null) {
+  if (yearOpen) {
     yearView = await getResultYearView(id, now, { year: stringOf(query?.year), paid: stringOf(query?.paid) });
   }
+
+  // 카드에서 넘어온 시작 표시다. 기존 자리가 있을 때만 그 자리를 시작 자리로 감싼다.
+  const appLocale = asAppLocale(locale);
+  const startIntent = appLocale === null ? null : parseStartIntent(query?.[START_INTENT_PARAM], appLocale);
+  const startMessages = appLocale !== null && startIntent !== null ? getStartIntentMessages(appLocale, startIntent) : null;
+  // 궁합 초대 자리(결과 아래 링크)는 늘 그려지므로 시작 표시가 궁합이면 늘 감싼다.
+  const matchSlot =
+    resolveStartSlot({ intent: startIntent, hasGroupSlot: false, hasMatchInviteSlot: true }) === "match" &&
+    startMessages !== null;
 
   // 올해 단계가 열렸으면 운세 요약의 글을 fortune-calendar 올해 글로 바꾼다. 조립 모델은 출처(source)를 쓰지 않아
   // 첫 항목의 출처를 그대로 재사용해도 안전하다. 모델이 출처를 쓰게 되면 이 교체를 다시 봐야 한다.
@@ -127,6 +150,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
   // 한국어이고 그룹 단계가 열렸을 때만 쿠키를 읽어 그룹 자리와 남은 판을 만든다.
   const groupOpen = isKoreanLocale(locale) && isPhaseReleased("group");
   let groupBlock: ReactNode = null;
+  let groupStartBlock: ReactNode = null;
   let keptBlock: ReactNode = null;
   let keptTitle = "";
   if (groupOpen) {
@@ -134,7 +158,23 @@ export default async function ResultPage({ params, searchParams }: Params) {
     const groupArea = await getResultGroupArea(id, locale, cookieHeader);
     const keptPanels = await getKeptDeepPanels(id, cookieHeader);
     const keptPaid = parsePaidMarker(stringOf(query?.paid));
-    if (groupArea !== null) groupBlock = <GroupArea resultId={id} locale={locale} links={groupArea.links} />;
+    if (groupArea !== null) {
+      const groupAreaView = <GroupArea resultId={id} locale={locale} links={groupArea.links} />;
+      const groupSlot =
+        resolveStartSlot({ intent: startIntent, hasGroupSlot: true, hasMatchInviteSlot: false }) === "group" &&
+        startMessages !== null;
+      // 그룹 카드로 들어왔으면 그룹 자리를 접힘 구획에 넣지 않고 접힘 밖 시작 자리로 그린다. 접힌 채로 두면
+      // 들어온 목적인 그룹 만들기 버튼이 바로 보이지 않는다(TC-epic-20261102-004).
+      if (groupSlot) {
+        groupStartBlock = (
+          <StartSlot intent="group" heading={startMessages.slotHeading}>
+            {groupAreaView}
+          </StartSlot>
+        );
+      } else {
+        groupBlock = groupAreaView;
+      }
+    }
     const firstPanel = keptPanels[0];
     if (firstPanel) {
       keptTitle = KEPT_PANEL_MESSAGES_KO.title(firstPanel.year);
@@ -158,7 +198,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
     }
   }
 
-  const readings = computeAll(stored.input);
+  const readings = computeAll(stored.input, FIXED_READING_REFERENCE_TIME);
   const lucky = luckyItems(readings, locale);
 
   // 유료 리포트는 성별을 받아 열 해 흐름을 계산할 수 있을 때만 존재한다.
@@ -177,10 +217,11 @@ export default async function ResultPage({ params, searchParams }: Params) {
   // 산 결과인지는 getReportView 결과 하나로만 본다. 결제 확인되고 환불되지 않은 구매만 pre_open·opened 다.
   // findUnlockedPurchase 는 결제 확인 전 구매에도 값을 내므로 이 판정에 쓰지 않는다(ADR-0016 3절).
   const purchased = reportView.kind === "pre_open" || reportView.kind === "opened";
-  // 영어 판매는 해외 판매 스위치가 켜졌을 때만 연다. 판매가 닫힌 언어 판이어도 산 결과에는 유료 안내 자리를 둔다(UXDR-0020).
-  const omitPaidOffer = shouldOmitPaidOffer(locale, purchased, saleContext.globalLaunch);
+  // 판매 스위치가 꺼진 영어 화면(locale_closed)과 한국어·영어 밖 언어는 사지 않은 결과에 유료 안내 자리를 두지 않는다.
+  // 판매가 닫힌 언어 판이어도 산 결과에는 유료 안내 자리를 둔다(UXDR-0020). EU·영국 판매 불가는 자리를 두고 안내를 보인다.
+  const omitPaidOffer = !purchased && (locale !== reportLocale || isLocaleClosedOffer(offer));
   const paidSlotShown = !omitPaidOffer;
-  const offerUnavailable = offer.kind === "unavailable";
+  const offerUnavailable = !isPaidSaleOpenFor(saleContext, "luck-deep");
   // 계약 내용 줄과 지우기 버튼은 결과를 만든 브라우저에만 보인다.
   const owner = await isOwner(id);
   const receipt = receiptForOwner(
@@ -207,9 +248,29 @@ export default async function ResultPage({ params, searchParams }: Params) {
   // 해외 판매도 국내 채널(KG이니시스)이지만 가격(원화 2,900원)이 달라 이 에픽 전 표시를 쓰지 않고 안내 자리를 그린다.
   const domesticOffer = offer.kind === "sell" && offer.channel === "domestic" && !isOffListPrice(offer);
   const legacyOfferShown = paywallShown || genderPickShown;
-  const unknownAccessOffer = saleContext.globalLaunch && saleContext.access === "unknown";
+  const unknownAccessOffer = saleContext.salesOpen && saleContext.access === "unknown";
   const showOffer =
     reportUnopened && !(domesticOffer && (omitPaidOffer || legacyOfferShown || !unknownAccessOffer));
+  // 구매 버튼과 luck-deep 진입은 같은 주소로 간다.
+  const checkoutHref = luckDeepCheckoutHref({
+    locale,
+    resultId: id,
+    input: stored.input,
+    paywallRendered: paywallShown,
+    genderPickRendered: genderPickShown,
+  });
+  // 이 요청에서 실제로 그린 판매 자리다. 구매 버튼은 유료 안내 자리가 있고 판매 제안이 sell 일 때만 그려진다.
+  const saleSpot = luckDeepSaleSpotOf({
+    showOffer: paidSlotShown && showOffer && offer.kind === "sell",
+    paywallRendered: paywallShown,
+    genderSelectRendered: genderPickShown,
+  });
+  const luckDeepEntryShown = luckDeepEntryShownFor(reportView, saleContext, saleSpot);
+  // 진입은 판매 자리가 있는 ko·en 에서만 그려지므로 금액 글의 언어는 판매 문맥과 같은 reportLocale 로 낸다.
+  const entryLabel =
+    luckDeepEntryShown && offer.kind === "sell"
+      ? luckDeepEntryLabel(locale, luckDeepEntryPriceLabel(offer, reportLocale))
+      : null;
 
   let yearBlock: ReactNode = null;
   if (yearView !== null) {
@@ -265,6 +326,9 @@ export default async function ResultPage({ params, searchParams }: Params) {
     saved: savedReactions,
     messages: getResultLayoutMessages(locale),
     paidSlotShown,
+    luckDeepEntryShown,
+    luckDeepEntryHref: luckDeepEntryShown ? checkoutHref : null,
+    luckDeepEntryLabel: entryLabel,
   });
   if (yearBlock !== null) model = insertSectionAfter(model, "luck_flow", { id: "year_fortune", title: t.thisYear, kind: "custom" });
   if (groupBlock !== null) {
@@ -272,7 +336,24 @@ export default async function ResultPage({ params, searchParams }: Params) {
   }
   if (keptBlock !== null) model = insertSectionAfter(model, "", { id: "kept_deep", title: keptTitle, kind: "custom" });
   if (model.fortuneSummary.lines.length === 0) console.error("result-view: 운세 요약 줄이 없다", id);
-  if (isCreator && model.reactions === null) console.warn(`result-view: 반응 항목이 ${REACTION_ITEMS_MIN}개보다 적다`, id);
+  if (isCreator && model.reactions?.items.length === 0) console.warn(`result-view: 반응 항목이 ${REACTION_ITEMS_MIN}개보다 적다`, id);
+  // 진입을 그리지 않는 결과는 요소를 만들지 않는다. 그릴 때만 구매 버튼과 같은 주소의 글자 링크를 넘긴다.
+  const luckDeepEntry =
+    model.luckDeepEntryShown && model.luckDeepEntryHref !== null && model.luckDeepEntryLabel !== null ? (
+      <LuckDeepEntry href={model.luckDeepEntryHref} label={model.luckDeepEntryLabel} />
+    ) : null;
+
+  const matchInviteBlock = (
+    <div className="mt-8">
+      <Link
+        href={localePath(locale, `/invite/${id}`)}
+        className={buttonPrimary}
+      >
+        {t.matchCta}
+      </Link>
+      <span className="mt-3 block text-center text-xs text-[var(--color-muted)]">{matchCtaNote}</span>
+    </div>
+  );
 
   // 접힌 구획 가운데 문장이 아니라 화면 조각으로 그리는 본문이다.
   const customSectionBodies: Record<string, JSX.Element> = {
@@ -320,12 +401,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
           offer={offer}
           locale={reportLocale}
           messages={getSaleMessages(reportLocale)}
-          checkoutHref={offerCheckoutHref({
-            locale,
-            product: "luck-deep",
-            subjectId: id,
-            paywallRendered: paywallShown,
-          })}
+          checkoutHref={checkoutHref}
         />
       )}
 
@@ -382,6 +458,8 @@ export default async function ResultPage({ params, searchParams }: Params) {
       </header>
 
       <div data-ux-key={uxKeyGL("02", "free_result")}>
+        {/* result_body 직계 자식은 덩어리로 세므로 추적은 그 밖 이 래퍼 안에 둔다. */}
+        <ResultViewTracker typeKey={reading.typeKey} />
         <ResultBody
           model={model}
           resultId={id}
@@ -389,20 +467,21 @@ export default async function ResultPage({ params, searchParams }: Params) {
           paidSlot={paidSlot}
           customSectionBodies={customSectionBodies}
           reactionMessages={getReactionMessages(locale)}
+          luckDeepEntry={luckDeepEntry}
         />
       </div>
 
+      {groupStartBlock}
+
       <ShareBar path={`/result/${id}`} />
 
-      <div className="mt-8">
-        <Link
-          href={localePath(locale, `/invite/${id}`)}
-          className={buttonPrimary}
-        >
-          {t.matchCta}
-        </Link>
-        <span className="mt-3 block text-center text-xs text-[var(--color-muted)]">{matchCtaNote}</span>
-      </div>
+      {matchSlot ? (
+        <StartSlot intent="match" heading={startMessages.slotHeading}>
+          {matchInviteBlock}
+        </StartSlot>
+      ) : (
+        matchInviteBlock
+      )}
 
       {/* 결과를 만든 브라우저에만 보인다. 링크를 공유받은 사람은 지울 수 없다. */}
       {owner && <DeleteReading readingId={id} locale={locale} t={ui.deleteReading} />}

@@ -9,7 +9,8 @@ import { getResultReadingSource } from "../result-view/result-reading-source";
 import type { ResultReadingSource } from "../result-view/result-reading-source";
 import { getCreatorCheck } from "../result-view/creator-check";
 import type { CreatorCheck } from "../result-view/creator-check";
-import { ITEM_KEY_PATTERN, pickReactionItems } from "../result-view/reaction-items";
+import { ITEM_KEY_PATTERN } from "../result-view/reaction-items";
+import { reactionItemKeysOf } from "../result-view/timing-item";
 import { systemClock } from "../time";
 import type { Clock } from "../time";
 import { getReactionStore } from "./reaction-store";
@@ -80,10 +81,9 @@ export async function handleReactionRequest(request: Request, deps?: ReactionDep
 
     if (!(await creators.isCreator(parsed.resultId, request.headers.get("cookie")))) return failure("forbidden");
 
-    const reading = await readings.reading(parsed.resultId, "ko");
+    const reading = await readings.reading(parsed.resultId, "ko", clock.now());
     if (reading === null) return failure("not_found");
-    const known = pickReactionItems(reading.personality.features).some((item) => item.itemKey === parsed.itemKey);
-    if (!known) return failure("unknown_item");
+    if (!reactionItemKeysOf(reading).includes(parsed.itemKey)) return failure("unknown_item");
 
     if (parsed.op === "clear") {
       await store.clearReaction(parsed.resultId, parsed.itemKey);

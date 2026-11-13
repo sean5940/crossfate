@@ -1,0 +1,23 @@
+{
+  "source_commit": "7734b7f6a19685e34d3bdad4f0d56bcdd0e89255",
+  "extracted_by": "corepack pnpm exec vitest run --config test/acceptance/e2-e3-54-23/__golden__/extract/extract-vitest.config.ts test/acceptance/e2-e3-54-23/__golden__/extract/extract-fixed-reference.ts",
+  "constant": "COMPUTE_ALL_REFERENCE_NOW_ISO",
+  "files": [
+    "apps/web/components/result-layout/__tests__/result-page-element.test.ts",
+    "apps/web/lib/__tests__/thaiZodiacLine.test.ts",
+    "apps/web/server/fortune-calendar/calendar-math.test.ts",
+    "apps/web/server/fortune-calendar/day-pillar-crosscheck.test.ts",
+    "apps/web/server/fortune-calendar/person-source.subaxes.test.ts",
+    "apps/web/server/fortune-calendar/person-source.test.ts",
+    "apps/web/server/result-view/__tests__/result-reading-source.test.ts",
+    "apps/web/server/result-view/__tests__/result-reading.test.ts",
+    "packages/axes/src/__tests__/axes.test.ts",
+    "packages/engines/src/__tests__/engines.test.ts",
+    "packages/engines/src/__tests__/reference-now.test.ts",
+    "packages/match/src/__tests__/match.test.ts",
+    "packages/narrate/src/__tests__/childChapters.test.ts",
+    "packages/narrate/src/__tests__/leak.test.ts",
+    "packages/narrate/src/__tests__/matchEvidence.test.ts",
+    "packages/narrate/src/__tests__/narrate.test.ts"
+  ]
+}
