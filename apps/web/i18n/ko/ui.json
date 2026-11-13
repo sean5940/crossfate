@@ -328,7 +328,7 @@
     "limitsTitle": "보지 못하는 것",
     "usageTitle": "교차운세에서는",
     "othersTitle": "다른 체계도 보기",
-    "cta": "네 가지로 내 운세 보기"
+    "cta": "무료로 내 운세 보기"
   },
   "comparePage": {
     "metaTitle": "{left:과} {right}, 무엇이 다른가 - 교차운세",
@@ -342,15 +342,15 @@
     "togetherTitle": "함께 보면",
     "othersTitle": "다른 비교도 보기",
     "versus": "{left} vs {right}",
-    "cta": "네 가지로 한 번에 보기"
+    "cta": "무료로 내 운세 보기"
   },
   "typePage": {
     "notFoundTitle": "찾을 수 없는 유형 - 교차운세",
     "metaTitle": "{name} - 교차운세 유형",
     "metaDescription": "{blurb}. {name} 유형의 성격, 애정운, 직업운, 재물운을 적었어요.",
     "eyebrow": "교차운세 유형",
-    "note": "여기 적힌 건 {name} 유형의 큰 틀이에요. 생년월일을 넣으면 같은 유형 안에서도 사람마다 갈리는 부분까지 나와요. 인생의 흐름과 행운의 색도 함께 볼 수 있어요.",
-    "cta": "내 유형 확인하기",
+    "note": "같은 {name} 유형이라도 생년월일마다 연애·돈 풀이가 달라져요. 내 생년월일로 확인해 보세요.",
+    "cta": "무료로 내 운세 보기",
     "othersTitle": "다른 유형"
   },
   "og": {
