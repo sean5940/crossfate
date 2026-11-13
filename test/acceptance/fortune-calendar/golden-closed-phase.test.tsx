@@ -2,6 +2,8 @@
 
 /**
  * TC-fortune-calendar-025: 세 단계를 모두 닫으면 궁합·결과 페이지가 기준 시각과 상관없이 이 에픽 전 렌더와 같다.
+ * 예외 하나: 결과 페이지 위쪽 올해 운세 요약 줄은 2026-11-04 사용자 결정으로 한국 시간 1월 1일 0시에 그해 문장으로 바뀐다.
+ * 같은 해의 시각끼리는 글자 그대로 견주고, 해를 넘는 비교는 요약 줄만 떼고 견준다. 골든은 2026 년 시각의 렌더 그대로다.
  *
  * baseline: green 이다. 골든 파일(__golden__/*.closed.html)은 이 에픽 전 렌더로 남기고, 평소에는 vitest 파일 스냅샷(toMatchFileSnapshot)으로 글자 그대로 견준다.
  * 처음 쓸 때만 `-u` 를 붙여 돌린다. `-u` 가 아니면 파일이 있는지 먼저 단언해, 없을 때 조용히 새로 쓰지 않고 실패한다.
@@ -20,6 +22,7 @@ import { useStore } from "../../../integration_test/acceptance/open-to-unlock/su
 import { SESSION_O, resetSession, useSession } from "../../../integration_test/acceptance/open-to-unlock/support/sessions";
 import { usePurchases } from "../../../integration_test/acceptance/fortune-calendar/support/holders";
 import { purchaseSeed, settleRender, uxKeysInOrder } from "./support/shared";
+import { summaryLines, withoutSummaryLines } from "./support/summary-lines";
 
 vi.setConfig({ testTimeout: 120_000 }); // 첫 페이지 렌더가 페이지 모듈 전체를 불러와 전체 실행 부하에서 기본 5초를 넘긴다
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
@@ -107,9 +110,16 @@ describe("단계를 닫은 궁합·결과 페이지", () => {
     expect(matchHtml[1]).toBe(matchHtml[0]);
     expect(matchHtml[2]).toBe(matchHtml[0]);
     expect(matchHtml[3]).toBe(matchHtml[0]);
+    // 결과 페이지는 같은 한국 시간 해(2026) 안의 두 시각이 글자 그대로 같다.
     expect(resultHtml[1]).toBe(resultHtml[0]);
-    expect(resultHtml[2]).toBe(resultHtml[0]);
-    expect(resultHtml[3]).toBe(resultHtml[0]);
+    // 해를 넘으면 올해 운세 요약 줄만 그해 문장으로 바뀌고 나머지(6축 점수·luck-deep 본문 등)는 같다(2026-11-04 사용자 결정).
+    expect(withoutSummaryLines(resultHtml[2] ?? "")).toBe(withoutSummaryLines(resultHtml[0] ?? ""));
+    expect(withoutSummaryLines(resultHtml[3] ?? "")).toBe(withoutSummaryLines(resultHtml[0] ?? ""));
+    const summaries = resultHtml.map((html) => summaryLines(html ?? ""));
+    expect(summaries[0]?.[0]).toContain("2026");
+    expect(summaries[1]).toEqual(summaries[0]);
+    expect(summaries[2]?.[0]).toContain("2027");
+    expect(summaries[3]).toEqual(summaries[2]);
 
     await expectGolden(matchHtml[0] ?? "", MATCH_GOLDEN);
     await expectGolden(resultHtml[0] ?? "", RESULT_GOLDEN);

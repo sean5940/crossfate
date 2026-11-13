@@ -1,6 +1,6 @@
 // 시그니처는 ADR-0014 6절 그대로.
 // Worker 진입점(worker.ts)이 쓰므로 `@/` 별칭 없이 상대 경로로만 가져온다.
-import { NON_LOCALE_FIRST_SEGMENTS, enabledLocales, type AppLocale } from "./config";
+import { NON_LOCALE_FIRST_SEGMENTS, enabledLocales, type AppLocale, type SwitchEnv } from "./config";
 
 /** q 값은 0 이상 1 이하, 소수점 아래 셋째 자리까지만 인정한다(RFC 9110). */
 const QVALUE = /^(?:0(?:\.\d{0,3})?|1(?:\.0{0,3})?)$/;
@@ -40,17 +40,19 @@ export function pickEntryLocale(acceptLanguage: string | null | undefined): AppL
  * 로케일 없는 문서 주소의 첫 진입 이동 위치(경로와 질의). 이동할 필요가 없으면 null.
  * 스위치가 꺼졌거나, 첫 조각이 켜진 로케일·Next 내부 경로·정적 파일 이름이면 이동하지 않는다.
  * 마지막 조각에 점이 있는 주소는 정적 자산으로 본다.
+ * 켜진 로케일 목록은 env 로 받는다. Worker 는 process.env 로 ENABLED_LOCALES 를 읽지 못해 진입 판정이 자기 env 를 넘긴다.
  */
 export function entryRedirectLocation(
   url: URL,
   acceptLanguage: string | null | undefined,
   globalLaunch: boolean,
+  env?: SwitchEnv,
 ): string | null {
   if (!globalLaunch) return null;
   const segments = url.pathname.split("/");
   const first = segments[1] ?? "";
   const last = segments[segments.length - 1] ?? "";
-  if ((enabledLocales({ GLOBAL_LAUNCH: "on" }) as readonly string[]).includes(first)) return null;
+  if ((enabledLocales(env) as readonly string[]).includes(first)) return null;
   if (NON_LOCALE_FIRST_SEGMENTS.includes(first)) return null;
   if (last.includes(".")) return null;
   // 한국어로 고른 접속은 이동하지 않고 접두어 없는 주소에서 그대로 그린다(next.config 의 기본 언어 rewrite).

@@ -2,13 +2,11 @@
 /**
  * 접속 갈래 판정 인수 테스트다. TC-global-launch-021(진입점의 나라 헤더 처리)·022(나라 목록과 갈래 판정)를 본다.
  *
- * 머리 단언: 모든 시험이 끝난 뒤 afterEach 에서 `isLocaleEnabled('en')` 이 true 인지 본다.
- * 이 파일은 화면을 그리지 않아 `payButtonCount`·`hangulCount('Life 원 Flow')` 는 부르지 않는다.
+ * 이 파일은 화면을 그리지 않아 셈 도우미 머리 단언을 두지 않는다.
  */
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { isLocaleEnabled } from "@/i18n/config";
 import { ACCESS_COUNTRY_HEADER, TEST_COUNTRY_HEADER, readAccessCountry, withAccessCountryHeader } from "@/lib/geo/access-country";
 import {
   BLOCKED_COUNTRY_CODES,
@@ -20,17 +18,15 @@ import {
 } from "@/lib/geo/sale-region";
 
 import { DEPENDENT_TERRITORY_TABLE, EU_MEMBER_TABLE, EU_UK_TABLE } from "./support/countries";
-import { expectHeads } from "./support/keys";
 import { restoreEnv } from "./support/switch";
 
 process.env.TZ = "UTC";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
-vi.mock("@/i18n/config", async (importOriginal) => (await import("./support/switch")).globalLaunchOnConfig(await importOriginal()));
+vi.mock("@/i18n/config", async (importOriginal) => (await import("./support/switch")).englishOnConfig(await importOriginal()));
 
 afterEach(restoreEnv);
-afterEach(() => expectHeads({ isLocaleEnabled }));
 
 /** 손님이 보낸 나라 헤더와 시험 나라 헤더를 둘 다 단 요청이다. */
 function guestRequest(): Request {

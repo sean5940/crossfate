@@ -7,7 +7,7 @@ flowchart TD
   save[("saveReading — lib/store.ts → lib/db<br/>무작위 아이디 발급<br/>입력 JSON 과 닉네임만 저장")]:::store
   page["/result/[id]<br/>loading.tsx 가 계산 중 화면을 먼저 띄움"]
   get["getReading(id)"]
-  compute["computeAll(input)<br/>engines: 네 체계 원시 값"]
+  compute["computeAll(input, now)<br/>engines: 네 체계 원시 값<br/>now 는 필수, 해는 kstYear(now)"]
   cross["crossRead(readings)<br/>axes: 19소축 점수 + 판정<br/>none·consensus·split·majority"]
   narrate["buildProfile(cross, nickname) · luckyItems<br/>lifeChapters · luckChapters<br/>thisYearLine · buildLuckReport<br/>narrate: 유형·문단·흐름"]
   lock["findUnlockedPurchase luck-deep, id<br/>유료 리포트 잠금 여부<br/>환불한 기록은 잠긴 것으로 봄"]

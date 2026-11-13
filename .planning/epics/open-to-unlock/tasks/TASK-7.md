@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-10-10
 last-reviewed: 2026-10-22
-status: todo
+status: done
 epic-key: open-to-unlock
 task-id: TASK-7
 deps: [TASK-0m, TASK-0a, TASK-0b]
@@ -21,6 +21,7 @@ related:
   - .planning/epics/payment-launch/tasks/TASK-5.md
 supersedes: null
 superseded-by: null
+evidence: verify-open-to-unlock-TASK-7-d54ab140582a-r1
 ---
 
 # TASK-7: 한국 약관 판(KR.ko) 환불 정책·이용약관 지금 판 본문의 결제 기준 문장 넷을 렌더할 때 열어보기 기준으로 갈고(법 조항 괄호는 고친 문장 안) 새 절 문구를 별도 파일 둘에 두며 「이전 판」 접힘에 Key 를 달아 약관 파일만 따로 낼 수 있게 한다

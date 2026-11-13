@@ -14,6 +14,7 @@ import {
 import { confirmPayment, type FormState } from "@/app/actions";
 import { useI18n } from "@/i18n/client";
 import { localePath } from "@/i18n/config";
+import { publicPath } from "@/i18n/public-path";
 import {
   formatCheckoutPhone,
   isCheckoutEmail,
@@ -27,14 +28,15 @@ import { PeriodCheckoutBlock } from "@/components/fortune-calendar/PeriodCheckou
 import type { PeriodProduct } from "@/server/purchases/purchase-store";
 
 import { CheckoutOpenStepBlock } from "../open-step/CheckoutOpenStepBlock";
-import { getOpenStepCheckoutMessages } from "../open-step/checkout-messages";
+import { getCheckoutFoldMessages, getOpenStepCheckoutMessages } from "../open-step/checkout-messages";
 import { LoadingScreen } from "../LoadingScreen";
 import { checkoutBusyMessage } from "./checkout-busy";
 
 import type { SaleOffer } from "@/server/global-launch/sale-offer";
 import { PayerField } from "./PayerField";
 import { SaleCheckoutForm } from "./SaleCheckoutForm";
-import type { PayFlowDeps } from "./sale-checkout";
+import { saleLegalHref, toAppLocale, type PayFlowDeps } from "./sale-checkout";
+import { uxKeyGL } from "../global-launch/ux-key";
 
 // 기존 import 경로(Paywall·시험 진입점)가 그대로 닿도록 다시 내보낸다.
 export { saleLegalHref, toAppLocale, type PayFlowDeps } from "./sale-checkout";
@@ -230,8 +232,8 @@ function LegacyCheckoutForm({
   };
   const payButtonProps = { disabled: busy || !agreed };
 
-  // 체크 칸과 결제 버튼 사이에 들어가는 칸이다. 기존 결제 화면과 기간 상품 결제 화면이 함께 쓴다.
-  const betweenConsentAndPay = (
+  // 구매자 정보 칸이다. 열어보기 블록에서는 children 으로 제한 사실 문장 앞에 놓인다.
+  const buyerFields = (
     <>
         {live && (
           <div className="mt-3 space-y-3">
@@ -288,17 +290,26 @@ function LegacyCheckoutForm({
             <p className="text-[12px] leading-relaxed text-[var(--color-muted)]">{t.customerHelp}</p>
           </div>
         )}
+    </>
+  );
 
-        {/* 버튼 바로 위에 둔다. 실패 안내가 폼 위쪽에 있으면 결제 칸을 지나친 사람이 놓친다. */}
-        {alertMessage && (
-          <p
-            ref={alertRef}
-            role="alert"
-            className="mt-4 rounded-xl border-2 border-[var(--color-split)]/70 bg-[var(--color-split)]/15 px-4 py-3.5 text-[14px] leading-relaxed font-semibold text-[var(--color-split)]"
-          >
-            {alertMessage}
-          </p>
-        )}
+  // 결제 실패 안내다. 열어보기 블록에서는 결제 버튼 뒤(afterPayButton)에 놓이고 기간 상품 화면은 구매자 칸 뒤에 둔다.
+  const alertNote = alertMessage && (
+    <p
+      ref={alertRef}
+      role="alert"
+      {...(period ? {} : { "data-ux-key": uxKeyGL("04", "pay_error") })}
+      className="mt-4 rounded-xl border-2 border-[var(--color-split)]/70 bg-[var(--color-split)]/15 px-4 py-3.5 text-[14px] leading-relaxed font-semibold text-[var(--color-split)]"
+    >
+      {alertMessage}
+    </p>
+  );
+
+  // 기간 상품 결제 화면은 체크 칸과 결제 버튼 사이에 두 칸을 함께 넣는다.
+  const betweenConsentAndPay = (
+    <>
+      {buyerFields}
+      {alertNote}
     </>
   );
 
@@ -339,15 +350,25 @@ function LegacyCheckoutForm({
       ) : (
         <CheckoutOpenStepBlock
           messages={getOpenStepCheckoutMessages(locale)}
+          foldMessages={getCheckoutFoldMessages(locale)}
+          refundPolicyHref={publicPath(toAppLocale(locale), "/legal/refund")}
           consentInputProps={consentInputProps}
           payButtonProps={payButtonProps}
+          payButtonAddon={
+            busyMessage && (
+              <span role="status" data-ux-key={uxKeyGL("04", "pay_progress")} className="ml-2 text-[14px] font-normal">
+                {busyMessage}
+              </span>
+            )
+          }
+          afterPayButton={alertNote}
         >
-          {betweenConsentAndPay}
+          {buyerFields}
         </CheckoutOpenStepBlock>
       )}
 
-      {/* 결제 버튼 글은 `결제하기` 로 고정이라 진행 표시는 버튼 아래에 따로 보인다. */}
-      {busyMessage && (
+      {/* 기간 상품 화면은 결제 버튼 글이 고정이라 진행 표시를 버튼 아래에 따로 보인다. 열어보기 블록은 버튼 안에 보인다. */}
+      {period && busyMessage && (
         <p role="status" className="mt-3 text-center text-[14px] text-[var(--color-muted)]">
           {busyMessage}
         </p>

@@ -3,10 +3,10 @@
  * 결제 화면 가격과 결제 시작 값 인수 테스트다. TC-global-launch-009·032·040 을 본다.
  *
  * 머리 단언: 모든 시험이 끝난 뒤 afterEach 에서 `payButtonCount` 손 조각 2·0, `hangulCount('Life 원 Flow')` 1,
- * `isLocaleEnabled('en')` true, 이 에픽 Key 문자열이 레지스트리 문자열과 같은지 본다.
+ * 이 에픽 Key 문자열이 레지스트리 문자열과 같은지 본다.
  * 가격 자리 Key(`ux.global_launch.04.price`)를 찾고 화면 글에서 원화 표시를 찾기 때문이다.
  * `locale: 'en'` 결제 화면 호출은 `renderOk` 가 감싸 던져도 assertion 으로 끝난다.
- * 이 에픽 전 국내 화면의 대조값은 같은 진입점을 `globalLaunch: false` 로 부른 값이다.
+ * 이 에픽 전 국내 화면의 대조값은 같은 진입점을 판매 스위치를 끈 `salesOpen: false` 로 부른 값이다.
  * 대조 화면에 `ux.global_launch.04.price` 가 없으면(이 에픽 전 화면) 대조 화면의 보이는 글이 ko 화면 가격 글을 담는지로 견준다.
  */
 
@@ -15,7 +15,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { hangulCount, visibleText } from "@/components/global-launch/__tests__/locale-screens";
 import { payButtonCount, startCheckoutForTest } from "@/components/global-launch/__tests__/sale-screens";
 import { checkoutScreenElement } from "@/components/open-step/__tests__/premium-screens";
-import { isLocaleEnabled } from "@/i18n/config";
 import { domesticPriceKrw, formatKrwDigits } from "@/server/global-launch/sale-offer";
 import { TEST_PORTONE_CONFIG } from "@/server/payment/portone-config";
 import { createMemoryPurchaseStore, type MemoryPurchaseStore } from "@/server/purchases/memory-purchase-store";
@@ -32,7 +31,7 @@ process.env.TZ = "UTC";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
-vi.mock("@/i18n/config", async (importOriginal) => (await import("./support/switch")).globalLaunchOnConfig(await importOriginal()));
+vi.mock("@/i18n/config", async (importOriginal) => (await import("./support/switch")).englishOnConfig(await importOriginal()));
 vi.mock("@/node_modules/next/headers.js", async () => (await import("../open-to-unlock/support/page-env")).nextHeadersModule);
 vi.mock("@/node_modules/next/navigation.js", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -54,7 +53,7 @@ vi.setConfig({ testTimeout: 120_000 });
 
 beforeEach(() => stubGlobalLaunchEnv());
 afterEach(restoreEnv);
-afterEach(() => expectHeads({ payButtonCount, hangulCount, isLocaleEnabled, keys: true }));
+afterEach(() => expectHeads({ payButtonCount, hangulCount, keys: true }));
 
 const PRODUCTS: readonly PremiumProduct[] = ["luck-deep", "match-deep"];
 const LOCALES = ["en", "ko"] as const;
@@ -66,7 +65,7 @@ const OVERSEAS_AMOUNT_KRW = 2900;
 /** 결제 화면을 렌더하고 가격 자리 글과 화면 전체의 보이는 글을 돌려준다. */
 async function checkoutScreen(
   what: string,
-  input: { product: PremiumProduct; locale: "en" | "ko"; country: string | null; globalLaunch?: boolean },
+  input: { product: PremiumProduct; locale: "en" | "ko"; country: string | null; salesOpen?: boolean },
 ): Promise<{ html: string; price: string | null; text: string }> {
   const html = await renderOk(what, () => checkoutScreenElement({ ...input, subjectId: `subject-${what}` }));
   return { html, price: textOfKey(html, PRICE_KEY), text: visibleTextOf(html, visibleText) };
@@ -77,9 +76,9 @@ async function checkoutScreen(
  * 결제 요청의 `customData`·`redirectUrl` 에는 대상 id 가 들어가므로 요청끼리 견줄 때는 견줄 쪽과 같은 `subjectId` 를 넘긴다.
  */
 async function domesticBaseline(product: PremiumProduct, store: MemoryPurchaseStore, subjectId = `base-${product}`) {
-  const screen = await checkoutScreen(`기준 ${product}`, { product, locale: "ko", country: "KR", globalLaunch: false });
+  const screen = await checkoutScreen(`기준 ${product}`, { product, locale: "ko", country: "KR", salesOpen: false });
   const started = ready(
-    await startCheckoutForTest({ product, subjectId, locale: "ko", country: "KR", globalLaunch: false }, store),
+    await startCheckoutForTest({ product, subjectId, locale: "ko", country: "KR", salesOpen: false }, store),
     `기준 ${product}`,
   );
   expect(started.checkout.channelKey, `기준 ${product} 채널 키`).toBe(TEST_PORTONE_CONFIG.channelKeys.domestic);

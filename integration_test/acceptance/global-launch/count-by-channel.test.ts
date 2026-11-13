@@ -2,14 +2,12 @@
 /**
  * 채널별 결제 확인 건수 인수 테스트다. TC-global-launch-018 을 본다.
  *
- * 머리 단언: 모든 시험이 끝난 뒤 afterEach 에서 `isLocaleEnabled('en')` 이 true 인지 본다.
- * 이 파일은 화면을 그리지 않아 `payButtonCount`·`hangulCount('Life 원 Flow')` 는 부르지 않는다.
+ * 이 파일은 화면을 그리지 않아 셈 도우미 머리 단언을 두지 않는다.
  * 이관 파일은 구현 task 가 만든다. 지금은 `applyGlobalLaunchMigration` 이 `{ file: null }` 로 끝나 칸 단언에서 실패한다.
  */
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { isLocaleEnabled } from "@/i18n/config";
 import { createD1PurchaseStore } from "@/server/purchases/d1-purchase-store";
 import { countConfirmedByChannel } from "@/server/purchases/count-by-channel";
 import { GLOBAL_LAUNCH_PURCHASE_COLUMNS } from "@/server/purchases/purchase-store";
@@ -17,7 +15,6 @@ import { GLOBAL_LAUNCH_PURCHASE_COLUMNS } from "@/server/purchases/purchase-stor
 import { settle } from "../open-to-unlock/support/assert-helpers";
 import { insertPurchaseRow } from "../open-to-unlock/support/sqlite";
 import { okValue } from "../open-to-unlock/support/refund-harness";
-import { expectHeads } from "./support/keys";
 import { applyGlobalLaunchMigration, numberedD1, preGlobalLaunchD1, purchaseColumns } from "./support/migration";
 import { restoreEnv } from "./support/switch";
 
@@ -25,10 +22,9 @@ process.env.TZ = "UTC";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
-vi.mock("@/i18n/config", async (importOriginal) => (await import("./support/switch")).globalLaunchOnConfig(await importOriginal()));
+vi.mock("@/i18n/config", async (importOriginal) => (await import("./support/switch")).englishOnConfig(await importOriginal()));
 
 afterEach(restoreEnv);
-afterEach(() => expectHeads({ isLocaleEnabled }));
 
 const PAID_AT = "2026-11-02T01:00:00.000Z";
 

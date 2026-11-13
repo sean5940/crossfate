@@ -356,40 +356,40 @@
     "split": "Things open up in a big way once around thirty, and again around fifty."
   },
   "E2": {
-    "about": "Looks at whether this year is pushing you forward or asking you to consolidate.",
+    "about": "Looks at whether you bloom early or late in life.",
     "positive": {
-      "headline": "This is a year when it's fine to start new things.",
+      "headline": "Your path opens up early.",
       "points": [
-        "It's a good time to pull out the plans you've been putting off.",
-        "Whatever you put your hand to pays off faster than before.",
-        "If you don't move now, you'll be waiting a long while for the next chance."
+        "Something you started young tends to stay with you for good.",
+        "You make a name for yourself in a role you took on early.",
+        "You settle into a real place well before your prime."
       ]
     },
     "negative": {
-      "headline": "This year is about strengthening what you have, not expanding.",
+      "headline": "You shine more the further along you go.",
       "points": [
-        "New ventures are slow to pay off this year.",
-        "Spend it tidying up and filling in the gaps, and next year gets easier.",
-        "The thing to watch out for most this year is rushing out of impatience."
+        "The first years feel slow, then everything you stored up shines at once.",
+        "You keep your own pace even when people your age pull ahead.",
+        "As time passes, you stand out more among people doing the same work."
       ]
     },
-    "splitTitle": "A year when work and people go different ways",
-    "split": "This year it's fine to start new things at work, but with people, look after the ones you already have instead of adding new ones."
+    "splitTitle": "Work and people bloom on different clocks",
+    "split": "At work you open up early, but with people it takes a long time before you really bloom."
   },
   "E3": {
-    "about": "Looks at whether now is a time to reach outward or build up within.",
+    "about": "Looks at whether your range keeps widening over time or you hold on to what you built early.",
     "positive": {
-      "headline": "Right now is a time to get out there.",
+      "headline": "Your range keeps widening as the years go by.",
       "points": [
-        "Opportunities come from new people and new places.",
-        "If you just stay home, this stretch will slip right past you."
+        "You use the first thing you took on as a stepping stone to new work and new people.",
+        "If you stay in one spot, you tend to miss the chances you already have."
       ]
     },
     "negative": {
-      "headline": "Right now is a time to fill up on the inside.",
+      "headline": "You hold on to what you built early.",
       "points": [
-        "It's a good stretch for growing your skills and your savings.",
-        "Push to expand now and the next few years will feel heavy."
+        "Once a job or a person settles in, you keep them close and deepen the bond.",
+        "Strengthening what you already have works out better than starting many things."
       ]
     },
     "splitTitle": "Where to expand and where to hold",

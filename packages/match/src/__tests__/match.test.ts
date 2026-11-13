@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { MATCH_AXES, matchRead } from "../index";
 
-const FIXED_NOW = new Date("2026-09-06T00:00:00Z");
+const FIXED_NOW = new Date("2026-09-06T00:00:00+09:00");
 
 const A = { date: "1994-03-15", time: "07:20", lat: 37.5665, lon: 126.978, tzOffsetMinutes: 540 };
 const B = { date: "1991-08-23", time: "19:05", lat: 37.5665, lon: 126.978, tzOffsetMinutes: 540 };

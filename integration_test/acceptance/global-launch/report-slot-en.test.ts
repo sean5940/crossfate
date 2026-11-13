@@ -2,7 +2,7 @@
 /**
  * en 결제 확인 리포트의 열기 전 자리 인수 테스트다. TC-global-launch-016 을 본다.
  *
- * 머리 단언: 모든 시험이 끝난 뒤 afterEach 에서 `hangulCount('Life 원 Flow')` 가 1 이고 `isLocaleEnabled('en')` 이 true 인지,
+ * 머리 단언: 모든 시험이 끝난 뒤 afterEach 에서 `hangulCount('Life 원 Flow')` 가 1 인지,
  * 이 파일이 기대값으로 쓰는 열어보기 문구 상수가 화면 명세 3절과 글자 그대로 같은지 본다. 이 파일은 결제창 요소를 세지 않아 `payButtonCount` 는 부르지 않는다.
  * 리포트·궁합 유료 항목 원천은 support/report-source.ts 의 대체다. locale 인자가 'en' 이면 영어 픽스처를 내고 어느 locale 로 불렸는지 쌓는다.
  */
@@ -11,7 +11,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { hangulCount, visibleText } from "@/components/global-launch/__tests__/locale-screens";
 import { matchPageElement, resultPageElement } from "@/components/global-launch/__tests__/sale-screens";
-import { isLocaleEnabled } from "@/i18n/config";
 import { createMemoryPurchaseStore } from "@/server/purchases/memory-purchase-store";
 import type { PremiumProduct } from "@/server/purchases/purchase-store";
 
@@ -28,7 +27,7 @@ process.env.TZ = "UTC";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
-vi.mock("@/i18n/config", async (importOriginal) => (await import("./support/switch")).globalLaunchOnConfig(await importOriginal()));
+vi.mock("@/i18n/config", async (importOriginal) => (await import("./support/switch")).englishOnConfig(await importOriginal()));
 vi.mock("@/node_modules/next/headers.js", async () => (await import("../open-to-unlock/support/page-env")).nextHeadersModule);
 vi.mock("@/node_modules/next/navigation.js", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -56,7 +55,7 @@ vi.setConfig({ testTimeout: 120_000 });
 
 beforeEach(resetSourceCalls);
 afterEach(restoreEnv);
-afterEach(() => expectHeads({ hangulCount, isLocaleEnabled, specEn: "openStep" }));
+afterEach(() => expectHeads({ hangulCount, specEn: "openStep" }));
 
 const SLOT = {
   "luck-deep": { screen: "01", render: resultPageElement },

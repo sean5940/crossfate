@@ -47,7 +47,7 @@ export function NarrativeCard({
             {t[verdict.kind]}
           </span>
           {/* 어느 체계가 침묵하는지는 접어두면 안 된다. 신뢰를 만드는 정보다. */}
-          {verdict.axis.participants.length < 4 && (
+          {verdict.axis.participants.length > 0 && verdict.axis.participants.length < 4 && (
             <span className="whitespace-nowrap text-[10px] text-[var(--color-muted)]">
               {fmt(t.fewSystems, { count: verdict.axis.participants.length })}
             </span>

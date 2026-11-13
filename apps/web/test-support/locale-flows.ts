@@ -76,8 +76,10 @@ export async function runUnlockReportForTest(input: {
   seed?: readonly PurchaseRecord[];
   /** "window" 이면 대역 prepare 가 결제창 요청 값을 돌려준다. 기본값은 바로 열기("instant")다. */
   prepare?: "instant" | "window";
+  /** 시험 파일이 `@/app/actions` 를 대체했을 때 실제 서버 액션을 넘긴다. 비우면 `@/app/actions` 의 값을 부른다. */
+  unlockReport?: (typeof import("@/app/actions"))["unlockReport"];
 }): Promise<UnlockReportObservation> {
-  const { unlockReport } = await import("@/app/actions");
+  const unlockReport = input.unlockReport ?? (await import("@/app/actions")).unlockReport;
   const memory = createMemoryPurchaseStore(input.seed ?? []);
   const created: PurchaseRecord[] = [];
   let providerCalls = 0;

@@ -24,6 +24,7 @@ import {
 import type { AppLocale } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import { getMatch, getReading } from "@/lib/store";
+import { FIXED_READING_REFERENCE_TIME } from "@/server/reading-reference-time";
 import type { PremiumProduct } from "@/server/purchases/purchase-store";
 
 import { luckReportToContent, matchReportToContent } from "./report-sections";
@@ -48,7 +49,7 @@ async function luckContent(subjectId: string, locale: AppLocale): Promise<Report
   const stored = await getReading(subjectId);
   if (!stored) return null;
 
-  const report = buildLuckReport(computeAll(stored.input), locale);
+  const report = buildLuckReport(computeAll(stored.input, FIXED_READING_REFERENCE_TIME), locale);
   if (!report) return null;
 
   return luckReportToContent(report, getMessages(locale).ui);
@@ -66,8 +67,8 @@ async function matchContent(subjectId: string, locale: AppLocale): Promise<Repor
   const nameA = a.nickname ?? fallback.first;
   const nameB = b.nickname ?? fallback.second;
 
-  const readingsA = computeAll(a.input);
-  const readingsB = computeAll(b.input);
+  const readingsA = computeAll(a.input, FIXED_READING_REFERENCE_TIME);
+  const readingsB = computeAll(b.input, FIXED_READING_REFERENCE_TIME);
   const crossA = crossRead(readingsA);
   const crossB = crossRead(readingsB);
   const reading = matchRead(crossA, crossB);

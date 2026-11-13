@@ -40,6 +40,26 @@ export const GROUP_AREA_MESSAGES_KO: GroupAreaMessages = {
   inviteLinkLabel: "초대 링크",
 };
 
+/** 그룹 주소·초대 링크 아래 공유·복사 버튼(LinkActions) 문구다. */
+export interface LinkActionMessages {
+  share: string;
+  copy: string;
+  copied: string;
+  shareTitle: string;
+  inviteShareText: string;
+  /** 만든 그룹 화면으로 가는 버튼 글. */
+  groupOpen: string;
+}
+
+export const LINK_ACTION_MESSAGES_KO: LinkActionMessages = {
+  share: "공유",
+  copy: "링크 복사",
+  copied: "복사했어요",
+  shareTitle: "교차운세 그룹",
+  inviteShareText: "이 링크를 열고 생년월일을 넣으면 우리 그룹에 들어와요.",
+  groupOpen: "그룹 화면 열기",
+};
+
 /** UX-fortune-calendar-06 */
 export interface JoinMessages {
   title: string;

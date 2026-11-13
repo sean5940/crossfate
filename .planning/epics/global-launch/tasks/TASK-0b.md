@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-10-29
 last-reviewed: 2026-10-29
-status: todo
+status: done
 epic-key: global-launch
 task-id: TASK-0b
 deps: [TASK-0a, TASK-0d]
@@ -21,6 +21,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-global-launch-TASK-0b-5c3d13a9c345
 ---
 
 # TASK-0b: 테스트 계획의 자동 TC 45개를 인수 테스트로 쓰고 TASK-0a 스텁 대상으로 컴파일되며 assertion 으로 실패하는지 확인한다

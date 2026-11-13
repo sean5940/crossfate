@@ -3,7 +3,7 @@
  * 엑심베이 결제 확인 인수 테스트다. TC-global-launch-013·014·015·046 을 본다.
  *
  * 머리 단언: 모든 시험이 끝난 뒤 afterEach 에서 `payButtonCount` 손 조각 2·0, `hangulCount('Life 원 Flow')` 1,
- * `isLocaleEnabled('en')` true, 이 파일이 기대값으로 쓰는 결제 미확인 문구 상수가 화면 명세 3절과 같은지 본다.
+ * 이 파일이 기대값으로 쓰는 결제 미확인 문구 상수가 화면 명세 3절과 같은지 본다.
  * 014 는 결과 페이지를 렌더해 열어보기 버튼 유무를 보고, 046 은 결제 미확인 문구 상수를 견주기 때문이다.
  * 2026-11-01 부터 판매 제안은 엑심베이 갈래를 내지 않는다. 엑심베이 구매는 `makeEximbayPurchase` 가 저장소에 직접 만들고
  * 이미 만들어진 엑심베이 구매의 대조가 그대로 도는지 본다.
@@ -18,7 +18,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getUnconfirmedMessages, UNCONFIRMED_MESSAGES_EN, UNCONFIRMED_MESSAGES_KO } from "@/components/global-launch/unconfirmed-messages";
 import { hangulCount } from "@/components/global-launch/__tests__/locale-screens";
 import { payButtonCount, resultPageElement, startCheckoutForTest } from "@/components/global-launch/__tests__/sale-screens";
-import { isLocaleEnabled } from "@/i18n/config";
 import { getRefundContact } from "@/i18n/legal/refund-contact";
 import { CONTACT_EMAIL } from "@/lib/legal";
 import { getReportView } from "@/server/open-step/report-view";
@@ -40,7 +39,7 @@ process.env.TZ = "UTC";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
-vi.mock("@/i18n/config", async (importOriginal) => (await import("./support/switch")).globalLaunchOnConfig(await importOriginal()));
+vi.mock("@/i18n/config", async (importOriginal) => (await import("./support/switch")).englishOnConfig(await importOriginal()));
 vi.mock("@/node_modules/next/headers.js", async () => (await import("../open-to-unlock/support/page-env")).nextHeadersModule);
 vi.mock("@/node_modules/next/navigation.js", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -68,7 +67,7 @@ vi.setConfig({ testTimeout: 120_000 });
 
 beforeEach(() => stubGlobalLaunchEnv());
 afterEach(restoreEnv);
-afterEach(() => expectHeads({ payButtonCount, hangulCount, isLocaleEnabled, specEn: "unconfirmed" }));
+afterEach(() => expectHeads({ payButtonCount, hangulCount, specEn: "unconfirmed" }));
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const LUCK = FIXTURE_SUBJECTS["luck-deep"];
@@ -143,9 +142,9 @@ describe("TC-global-launch-014 금액·통화가 다른 결제", () => {
   });
 });
 
-/** 국내 결제(`globalLaunch: false`)로 구매를 만들고 기록을 돌려준다. `ready` 가 아니면 assertion 실패다. */
+/** 국내 결제(`salesOpen: false`)로 구매를 만들고 기록을 돌려준다. `ready` 가 아니면 assertion 실패다. */
 async function makeDomesticPurchase(store: MemoryPurchaseStore, product: PremiumProduct, subjectId: string): Promise<PurchaseRecord> {
-  const result = await startCheckoutForTest({ product, subjectId, locale: "ko", country: "KR", globalLaunch: false }, store);
+  const result = await startCheckoutForTest({ product, subjectId, locale: "ko", country: "KR", salesOpen: false }, store);
   return snap(store, ready(result, "KR ko 국내 결제 시작").purchaseId);
 }
 

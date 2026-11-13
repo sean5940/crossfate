@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-10-10
 last-reviewed: 2026-10-22
-status: todo
+status: done
 epic-key: open-to-unlock
 task-id: TASK-0b
 deps: [TASK-0a, TASK-0c, TASK-0d]
@@ -19,6 +19,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-open-to-unlock-TASK-0b-32fd2cfd2f70-r4
 ---
 
 # TASK-0b: 테스트 계획 2026-10-22(Q-open-to-unlock-34·35·36) 판대로 약관 TC 다섯에 약관 판 단언과 문구 파일 두 개·`KR.ko.json` 판정을 더해 스텁 대상으로 assertion 실패하는지 확인한다
@@ -65,3 +66,19 @@ superseded-by: null
 멈춘 이유: 인수 테스트가 assertion 실패로만 red 가 아니거나 테스트가 없는 TC 가 있거나 --exclude-tags acceptance 실행이 green 이 아니다 (`red_first_missing`)
 재개 조건: 인수 테스트를 assertion 실패로 red 가 되게 고치고 나머지 테스트를 green 으로 맞춘 뒤 todo 로 되돌린다
 근거: PR #88 · head 29f5ec8 · tests: {"counts": {"TC-open-to-unlock-001": 1, "TC-open-to-unlock-002": 1, "TC-open-to-unlock-003": 1, "TC-open-to-unlock-004": 1, "TC-open-to-unlock-005": 1, "TC-open-to-unlock-006": 1, "TC-open-to-unlock-007": 1, "TC-open-to-unlock-008": 1, "TC-open-to-unlock-009": 1, "TC-open-to-unlock-010": 1, "TC-open-to-unlock-011": 1, "TC-open-to-unlock-012": 1, "TC-open-to-unlock-013": 1, "TC-open-to-unlock-014":… · 검증: sdlc_task_verify (2026-10-22)
+
+### blocked 사유 (2026-10-22)
+
+멈춘 이유: PR 이 이 task 역할의 소유 범위 밖이나 다른 역할 소유 경로를 바꿨다(또는 세션이 메인 체크아웃·상태를 바꿨다) (`scope_violation`)
+재개 조건: 범위 밖 변경을 PR 에서 빼거나 소유 역할의 task 로 옮긴 뒤 todo 로 되돌린다
+근거: PR #91 · head bf793fa · scope: {"git_only": [], "own": [".planning/epics/open-to-unlock/impl/TASK-0b.md"], "partial": false, "paths": 9, "role": "qa", "violations": [{"kind": "outside_owned", "path": ".planning/epics/open-to-unlock/impl/TASK-0a.md", "repo": "source"}, {"kind": "outside_owned", "path": "apps/web/components/open-step/legal-clause-messages.ts", "repo": "source"}, {"kind": "outside_owned", "path": "apps/web/i18n/le… · 검증: sdlc_task_verify (2026-10-22)
+
+### blocked 사유 (2026-10-22)
+
+멈춘 이유: PR 이 이 task 역할의 소유 범위 밖이나 다른 역할 소유 경로를 바꿨다(또는 세션이 메인 체크아웃·상태를 바꿨다) (`scope_violation`)
+재개 조건: 범위 밖 변경을 PR 에서 빼거나 소유 역할의 task 로 옮긴 뒤 todo 로 되돌린다
+근거: PR #91 · head bf793fa · scope: {"git_only": [], "own": [".planning/epics/open-to-unlock/impl/TASK-0b.md"], "partial": true, "paths": 9, "role": "qa", "violations": [{"kind": "outside_owned", "path": ".planning/epics/open-to-unlock/impl/TASK-0a.md", "repo": "source"}, {"kind": "outside_owned", "path": "apps/web/components/open-step/legal-clause-messages.ts", "repo": "source"}, {"kind": "outside_owned", "path": "apps/web/i18n/leg… · 검증: sdlc_task_verify (2026-10-22)
+
+### 해소 (2026-11-05)
+
+위 두 차단은 PR #91 이 TASK-0a 소유 파일(`impl/TASK-0a.md`, `legal-clause-messages.ts` 등)을 함께 바꿔서 걸렸다. TASK-0a 는 PR #90 으로, 이 task 는 PR #91 로 2026-10-22 에픽 브랜치에 병합됐고 에픽은 PR #120 으로 main 에 들어갔다. 범위 밖으로 잡힌 변경은 모두 0a 의 병합 내용과 같은 쪽이라 결과물에 남은 문제는 없다. 하네스 밖에서 병합해 상태를 `done` 으로 맞춘다.

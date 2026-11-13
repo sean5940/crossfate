@@ -21,6 +21,7 @@ function form(fields: Record<string, string>): FormData {
 const HANGUL = /[가-힣]/;
 
 beforeEach(() => {
+  vi.stubEnv("ENABLED_LOCALES", "ko,en");
   vi.stubEnv("GLOBAL_LAUNCH", "on");
   let seq = 0;
   saveReading.mockImplementation(async () => ({ id: `r${++seq}` }));

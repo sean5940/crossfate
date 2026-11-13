@@ -107,18 +107,4 @@ export const THAI_RULES: Partial<Record<AxisId, Rule>> = {
       basis: houseBasis(r, "ayu"),
     };
   },
-  E2: (r) => {
-    // 데차는 지금 드러나는 힘이고, 깔라끼니는 지금 걸리는 것이다.
-    const d = r.byHouse.deja;
-    const k = r.byHouse.kalakini;
-    return {
-      score: clampScore(d.day.traits.outward - k.day.traits.outward),
-      basis: {
-        key: "thai.twoHouses",
-        a: { house: "deja", day: d.day.key },
-        b: { house: "kalakini", day: k.day.key },
-      },
-    };
-  },
-  E3: (r) => houseTrait(r, "utsaha", "mobility"),
 };

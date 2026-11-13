@@ -98,13 +98,14 @@ describe("env: shared.ts 로 가져온 지원 모듈", () => {
 });
 
 describe("env: jsdom 에서 환경 값", () => {
-  it("env: stubGlobalLaunchEnv 뒤 GLOBAL_LAUNCH 가 on 이고 vi.unstubAllEnvs 뒤 원래 값이다", () => {
-    const before = process.env.GLOBAL_LAUNCH;
+  it("env: stubGlobalLaunchEnv 뒤 ENABLED_LOCALES 가 ko,en 이고 GLOBAL_LAUNCH 가 on 이며 vi.unstubAllEnvs 뒤 원래 값이다", () => {
+    const before = { locales: process.env.ENABLED_LOCALES, launch: process.env.GLOBAL_LAUNCH };
 
     stubGlobalLaunchEnv();
+    expect(process.env.ENABLED_LOCALES).toBe("ko,en");
     expect(process.env.GLOBAL_LAUNCH).toBe("on");
 
     vi.unstubAllEnvs();
-    expect(process.env.GLOBAL_LAUNCH).toBe(before);
+    expect({ locales: process.env.ENABLED_LOCALES, launch: process.env.GLOBAL_LAUNCH }).toEqual(before);
   });
 });

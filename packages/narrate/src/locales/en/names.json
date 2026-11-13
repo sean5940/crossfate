@@ -99,14 +99,14 @@
       "positive": "Late bloomer"
     },
     "E2": {
-      "label": "Current phase",
-      "negative": "Holding steady",
-      "positive": "On the rise"
+      "label": "When you bloom",
+      "negative": "Late bloom",
+      "positive": "Early bloom"
     },
     "E3": {
-      "label": "Growth phase",
-      "negative": "Building within",
-      "positive": "Reaching out"
+      "label": "How you grow",
+      "negative": "Guarding what's built early",
+      "positive": "Widening over time"
     }
   },
   "matchPoles": {
