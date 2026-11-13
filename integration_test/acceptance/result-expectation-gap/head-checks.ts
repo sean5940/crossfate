@@ -55,11 +55,27 @@ export const BASE_CHUNK_KEYS: readonly string[] = [
 ];
 
 /**
- * 뒤 에픽이 덩어리 상수에 더하는 Key 다. e2-e3-54-23 이 다른 브라우저 문맥에 시기 특징 덩어리 하나를 더한다
- * (그 에픽 테스트 계획 5절, ADR-0028 7절). 상수에 들었는지는 시험이 상수를 읽어 정하므로 더하기 전과 뒤 모두 선다.
+ * 이 에픽 뒤 epic root 에 든 결정(ADR-0027 2.3)이 결과 화면에 더한 Key 다. 다른 브라우저 문맥의 시기 특징 덩어리이고
+ * 결정의 문자열을 그대로 둔다(테스트 계획 1절 Key 표기).
  */
-export const TIMING_BLOCK_CHUNK_KEY = "ux.e2_e3_54_23.01.timing_block";
-export const LATER_CHUNK_KEYS: readonly string[] = [TIMING_BLOCK_CHUNK_KEY];
+export const TIMING_BLOCK = "ux.e2_e3_54_23.01.timing_block";
+export const LATER_CHUNK_KEYS: readonly string[] = [TIMING_BLOCK];
+
+/** 덩어리 상수가 담아야 하는 다섯 이름이다(ADR-0016 6절 주석, ADR-0027 2.3). */
+export const CHUNK_KEYS_WITH_TIMING: readonly string[] = [...BASE_CHUNK_KEYS, TIMING_BLOCK];
+
+/**
+ * `01.result_body` 의 직계 자식이 될 수 있는 Key 목록이다(TC-001). 이 목록 밖의 직계 자식이 없어야 한다.
+ * 목록 안 Key 사이의 상대 순서는 AC 가 정하지 않아 시험이 보지 않는다(테스트 계획 1절 「기준 코드」).
+ */
+export const RESULT_BODY_ALLOWED_CHILD_KEYS: readonly string[] = [
+  "ux.result_expectation_gap.01.fortune_summary",
+  "ux.result_expectation_gap.01.paid_slot",
+  "ux.result_expectation_gap.01.type_block",
+  "ux.result_expectation_gap.03.reaction_list",
+  TIMING_BLOCK,
+  "ux.result_expectation_gap.02.section_list",
+];
 
 /** 접힘 밖 덩어리 상한(NFR-result-expectation-gap-04). */
 export const MAX_CHUNK_KEYS = 5;
