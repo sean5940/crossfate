@@ -8,22 +8,33 @@ import { fmt } from "@/i18n/format";
 import { offersLunar } from "@/lib/geo/place";
 import { formatBirthDate, formatBirthTime } from "@/lib/inputFormat";
 
+import { useInjectedFormAction } from "./invite/InviteFormClient";
 import { LoadingScreen } from "./LoadingScreen";
 import { BirthPlaceField } from "./place/BirthPlaceField";
 import { buttonPrimary, choice, field } from "./ui";
 
 interface Props {
-  action: (prev: FormState, formData: FormData) => Promise<FormState>;
+  /** 넘기지 않으면 감싼 `InviteFormClient` 가 건넨 제출 동작을 쓴다. */
+  action?: (prev: FormState, formData: FormData) => Promise<FormState>;
   submitLabel: string;
   /** 출생지에서 처음 골라 둘 나라. 페이지가 접속한 나라를 보고 정한다. */
   defaultCountry: string;
   /** 궁합 폼일 때 초대한 사람의 아이디를 함께 보낸다. */
   inviterId?: string;
   nicknameLabel?: string;
-  /** 인수 시험이 요소를 찾는 data-ux-key 값. 넘기지 않으면 속성을 달지 않는다. */
-  uxKeys?: { form?: string; date?: string; place?: string; submit?: string; error?: string };
+  /**
+   * 인수 시험이 요소를 찾는 data-ux-key 값. 넘기지 않으면 속성을 달지 않는다.
+   * `submit` 은 버튼에, `submitText` 는 버튼 안 글자에 단다. 한 요소에 Key 를 둘 달 수 없어 옛 Key 를 글자로 옮길 때 쓴다.
+   */
+  uxKeys?: { form?: string; field?: string; date?: string; place?: string; submit?: string; submitText?: string; error?: string };
   /** 폼 안에 더 실을 칸(시작 표시 숨은 칸). 넘기지 않으면 그리지 않는다. */
   extraFields?: ReactNode;
+  /** 폼의 첫 자식으로 둘 폼 제목. 넘기지 않으면 그리지 않는다. */
+  heading?: ReactNode;
+  /** 폼 제목 다음, 첫 칸 앞에 둘 개인정보 한 줄 요약. */
+  summary?: ReactNode;
+  /** 제출 버튼 바로 앞에 둘 개인정보 안내 전문. */
+  notice?: ReactNode;
 }
 
 export function BirthForm({
@@ -34,14 +45,20 @@ export function BirthForm({
   nicknameLabel,
   uxKeys,
   extraFields,
+  heading,
+  summary,
+  notice,
 }: Props) {
   const { locale, t: messages } = useI18n();
   const t = messages.birthForm;
+  const injected = useInjectedFormAction();
+  const run = action ?? injected;
+  if (!run) throw new Error("BirthForm 은 action 을 받거나 InviteFormClient 안에서 그려야 합니다");
   const dateRef = useRef<HTMLInputElement>(null);
   const timeRef = useRef<HTMLInputElement>(null);
   const [state, formAction, pending] = useActionState<FormState, FormData>(
     async (prev, formData) => {
-      const next = await action(prev, formData);
+      const next = await run(prev, formData);
       // 틀린 칸만 비우고 그 칸으로 돌아간다. 나머지 입력은 그대로 둔다.
       const wrong =
         next.errorField === "date" ? dateRef.current
@@ -71,32 +88,40 @@ export function BirthForm({
       className="mt-8 space-y-6"
       data-ux-key={uxKeys?.form}
     >
-      {/* 저장하고 결과 페이지로 넘어가 계산이 끝날 때까지 덮어 둔다.
-          입력이 잘못돼 되돌아오면 pending 이 풀리며 사라진다. */}
-      {pending && <LoadingScreen variant={inviterId ? "match" : "reading"} />}
+      {heading}
+      {summary}
 
-      {/* 서버가 오류 문구와 넘어갈 주소를 이 언어로 만든다. */}
-      <input type="hidden" name="locale" value={locale} />
-      {extraFields}
-      {inviterId && <input type="hidden" name="inviterId" value={inviterId} />}
-
-      <div>
-        <label
-          htmlFor="nickname"
-          className="block text-[13px] font-semibold text-[var(--color-text)]"
-        >
-          {nicknameLabel ?? t.nickname}{" "}
-          <span className="text-[var(--color-muted)]">{t.optional}</span>
-        </label>
-        <input
-          id="nickname"
-          name="nickname"
-          type="text"
-          maxLength={12}
-          autoComplete="off"
-          className={`mt-2 ${field} px-4 text-[15px]`}
-          placeholder={t.nicknamePlaceholder}
-        />
+      {/* 생년월일이 첫 입력 칸이다. 바깥 div 에 새 Key, 안쪽 div 에 옛 Key 를 둔다. */}
+      <div data-ux-key={uxKeys?.field}>
+        <div data-ux-key={uxKeys?.date}>
+          <label
+            htmlFor="date"
+            className="block text-[13px] font-semibold text-[var(--color-text)]"
+          >
+            {t.date}
+          </label>
+          <input
+            id="date"
+            ref={dateRef}
+            name="date"
+            type="text"
+            inputMode="numeric"
+            required
+            maxLength={14}
+            autoComplete="off"
+            onBlur={(e) => {
+              // 칸을 벗어난 뒤에만 다듬는다. 첫 렌더 값은 서버와 같다.
+              e.currentTarget.value = formatBirthDate(e.currentTarget.value);
+            }}
+            aria-invalid={state.errorField === "date"}
+            aria-describedby={state.errorField === "date" ? "birth-error" : undefined}
+            className={`mt-2 ${field} px-4 text-[15px] tracking-wider`}
+            placeholder="19940315"
+          />
+          <p className="mt-1.5 text-[12px] text-[var(--color-muted)]">
+            {fmt(t.dateHint, { calendar: calendar === "lunar" ? t.lunar : t.solar })}
+          </p>
+        </div>
       </div>
 
       {/*
@@ -184,36 +209,6 @@ export function BirthForm({
         )}
       </div>
 
-      <div data-ux-key={uxKeys?.date}>
-        <label
-          htmlFor="date"
-          className="block text-[13px] font-semibold text-[var(--color-text)]"
-        >
-          {t.date}
-        </label>
-        <input
-          id="date"
-          ref={dateRef}
-          name="date"
-          type="text"
-          inputMode="numeric"
-          required
-          maxLength={14}
-          autoComplete="off"
-          onBlur={(e) => {
-            // 칸을 벗어난 뒤에만 다듬는다. 첫 렌더 값은 서버와 같다.
-            e.currentTarget.value = formatBirthDate(e.currentTarget.value);
-          }}
-          aria-invalid={state.errorField === "date"}
-          aria-describedby={state.errorField === "date" ? "birth-error" : undefined}
-          className={`mt-2 ${field} px-4 text-[15px] tracking-wider`}
-          placeholder="19940315"
-        />
-        <p className="mt-1.5 text-[12px] text-[var(--color-muted)]">
-          {fmt(t.dateHint, { calendar: calendar === "lunar" ? t.lunar : t.solar })}
-        </p>
-      </div>
-
       <div>
         <div className="flex items-center justify-between">
           <label
@@ -259,6 +254,26 @@ export function BirthForm({
 
       <BirthPlaceField defaultCountry={defaultCountry} uxKey={uxKeys?.place} />
 
+      {/* 닉네임은 맨 뒤 칸이다. Key 를 달지 않아 오류 문구 바로 앞 Key 는 출생지 칸으로 남는다. */}
+      <div>
+        <label
+          htmlFor="nickname"
+          className="block text-[13px] font-semibold text-[var(--color-text)]"
+        >
+          {nicknameLabel ?? t.nickname}{" "}
+          <span className="text-[var(--color-muted)]">{t.optional}</span>
+        </label>
+        <input
+          id="nickname"
+          name="nickname"
+          type="text"
+          maxLength={12}
+          autoComplete="off"
+          className={`mt-2 ${field} px-4 text-[15px]`}
+          placeholder={t.nicknamePlaceholder}
+        />
+      </div>
+
       {state.error && (
         <p
           id="birth-error"
@@ -270,14 +285,26 @@ export function BirthForm({
         </p>
       )}
 
+      {notice}
+
+      {/* 안내 전문 바로 다음 형제가 제출 버튼이어야 해서 숨은 칸과 대기 표시는 버튼 뒤에 둔다. */}
       <button
         type="submit"
         disabled={pending}
         data-ux-key={uxKeys?.submit}
         className={`${buttonPrimary} w-full`}
       >
-        {pending ? t.pending : submitLabel}
+        <span data-ux-key={uxKeys?.submitText}>{pending ? t.pending : submitLabel}</span>
       </button>
+
+      {/* 서버가 오류 문구와 넘어갈 주소를 이 언어로 만든다. */}
+      <input type="hidden" name="locale" value={locale} />
+      {extraFields}
+      {inviterId && <input type="hidden" name="inviterId" value={inviterId} />}
+
+      {/* 저장하고 결과 페이지로 넘어가 계산이 끝날 때까지 덮어 둔다.
+          입력이 잘못돼 되돌아오면 pending 이 풀리며 사라진다. */}
+      {pending && <LoadingScreen variant={inviterId ? "match" : "reading"} />}
     </form>
   );
 }

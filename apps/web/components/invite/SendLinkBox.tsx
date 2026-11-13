@@ -1,10 +1,19 @@
 /**
  * 초대한 사람에게 보이는 링크 보내기 상자 (ADR-0029 6절). 서버 컴포넌트다.
- * 스텁이라 빈 Fragment 를 그린다. 안의 버튼은 구현 task 가 지금 `InviteLink` 버튼을 children 으로 넘긴다.
+ * DESIGN.md 링크 상자 꼴로 이름, 한 줄로 줄인 주소, 공유·복사 버튼 한 쌍 순이다. 버튼은 `InviteLink` 를 children 으로 받는다.
  */
 import type { JSX, ReactNode } from "react";
 
-export function SendLinkBox(props: { title: string; url: string; children: ReactNode }): JSX.Element {
-  void props;
-  return <></>;
+import { LINK_LINE_CLASS } from "@/components/fortune-calendar/link-box";
+import { formUxKey } from "@/components/forms/PrivacySummary";
+import { card } from "@/components/ui";
+
+export function SendLinkBox({ title, url, children }: { title: string; url: string; children: ReactNode }): JSX.Element {
+  return (
+    <div data-ux-key={formUxKey("06", "send_link_box")} className={`mt-6 ${card} p-4`}>
+      <p className="text-[14px] font-semibold">{title}</p>
+      <p className={LINK_LINE_CLASS}>{url}</p>
+      <div className="mt-3 flex gap-2">{children}</div>
+    </div>
+  );
 }

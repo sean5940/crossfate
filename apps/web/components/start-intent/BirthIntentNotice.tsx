@@ -11,7 +11,7 @@ const KEY = "ux.epic_20261102.02";
 
 export function BirthIntentNotice({ messages }: BirthIntentNoticeProps) {
   return (
-    <div className="mt-6 rounded-xl border border-[var(--color-line)] bg-[var(--color-card)] px-4 py-3">
+    <div className="mt-6">
       <h2 data-ux-key={`${KEY}.intent_title`} className="font-display text-[17px] font-bold">
         {messages.birthTitle}
       </h2>
