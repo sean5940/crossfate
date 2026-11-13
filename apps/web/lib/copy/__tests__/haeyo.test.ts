@@ -1,9 +1,14 @@
 /**
- * 해요체 점검의 판정(`findFormalEndings`)을 본다 (TASK-4 V4).
+ * 해요체 점검의 판정(`findFormalEndings`)과 화면 문장 목록·허용 목록을 본다 (TASK-4 V4).
+ * 목록은 결과 문장 픽스처 39개를 실제로 그려 모으므로 시간 한도를 올린다.
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import { findFormalEndings } from "../haeyo";
+import { YEAR_AREA_MESSAGES_KO } from "../../../components/fortune-calendar/messages";
+import { RECEIPT_DELIVERY_METHOD_KO } from "../../receipt";
+import { LEGAL_BODY_SOURCES, findFormalEndings, listKoreanScreenSentences } from "../haeyo";
+
+vi.setConfig({ testTimeout: 60_000 });
 
 describe("합쇼체 끝맺음 찾기", () => {
   it("문장 끝이 습니다·십시오·받침 ㅂ 뒤 니다·습니까면 그 끝맺음을 하나씩 낸다", () => {
@@ -24,5 +29,27 @@ describe("합쇼체 끝맺음 찾기", () => {
     const endings = findFormalEndings("<b>둘이 달라야 좋습니다.</b> 둘 다 나서면 부딪혀요.");
 
     expect(endings).toEqual([{ sentence: "둘이 달라야 좋습니다.", matched: "습니다" }]);
+  });
+});
+
+describe("한국어 화면 문장 목록", () => {
+  it("함수로 만드는 문구는 견본 인자로 불러 완성된 글을 인자를 적은 키로 담는다", async () => {
+    const sentences = await listKoreanScreenSentences();
+
+    expect(sentences).toContainEqual({
+      source: "apps/web/components/fortune-calendar/messages.ts",
+      key: "YEAR_AREA_MESSAGES_KO.nextChange(2027)",
+      text: YEAR_AREA_MESSAGES_KO.nextChange(2027),
+    });
+  });
+
+  it("빈 문자열 칸과 약관 본문 출처는 담지 않는다", async () => {
+    const sentences = await listKoreanScreenSentences();
+
+    expect(RECEIPT_DELIVERY_METHOD_KO, "지금 비어 있는 영수증 제공 방법").toBe("");
+    expect(sentences.filter((sentence) => sentence.text === "").map((sentence) => `${sentence.source}:${sentence.key}`)).toEqual([]);
+    expect(
+      sentences.filter((sentence) => LEGAL_BODY_SOURCES.some((prefix) => sentence.source.startsWith(prefix) || sentence.key.startsWith(prefix))),
+    ).toEqual([]);
   });
 });

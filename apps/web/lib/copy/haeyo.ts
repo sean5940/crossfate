@@ -4,6 +4,39 @@
  * `scripts/qa/haeyo-check.ts` 가 평 node 로도 이 모듈을 읽는다. 그래서 `@/` 별칭 대신 상대 경로로 import 한다.
  * 확장자 없는 상대 경로와 JSON 은 그 스크립트가 거는 `scripts/ops/alias-hook.mjs` 가 푼다.
  */
+import { HOME_MESSAGES_KO } from "../../components/home/messages";
+import { START_INTENT_MESSAGES } from "../../components/start-intent/messages";
+import {
+  LOTTO_NOTE_KO,
+  WEEK_AREA_MESSAGES_KO,
+  WEEK_DEEP_TITLES_KO,
+  YEAR_AREA_MESSAGES_KO,
+  YEAR_MATCH_TITLE_KO,
+  periodCheckoutMessagesKo,
+  periodDeepMessagesKo,
+} from "../../components/fortune-calendar/messages";
+import {
+  GROUP_AREA_MESSAGES_KO,
+  GROUP_PAGE_MESSAGES_KO,
+  JOIN_MESSAGES_KO,
+  JOIN_VISIBILITY_NOTICE_KO,
+  KEPT_PANEL_MESSAGES_KO,
+  LINK_ACTION_MESSAGES_KO,
+} from "../../components/fortune-calendar/group-messages";
+import blocked from "../../i18n/blocked.json";
+import epicCheckout from "../../i18n/epic-20261104-checkout.json";
+import epicForms from "../../i18n/epic-20261104-forms.json";
+import epicResult from "../../i18n/epic-20261104-result.json";
+import koCompares from "../../i18n/ko/compares.json";
+import koFaq from "../../i18n/ko/faq.json";
+import koSystems from "../../i18n/ko/systems.json";
+import koUi from "../../i18n/ko/ui.json";
+import openStepCheckout from "../../i18n/open-step-checkout.json";
+import openStep from "../../i18n/open-step.json";
+import resultLayout from "../../i18n/result-layout.json";
+import resultReaction from "../../i18n/result-reaction.json";
+import resultTiming from "../../i18n/result-timing.json";
+import sale from "../../i18n/sale.json";
 import { splitFortuneSentences } from "../../server/result-view/fortune-summary";
 
 export interface ScreenSentence {
@@ -12,9 +45,153 @@ export interface ScreenSentence {
   text: string;
 }
 
-/** 스텁이다. 화면 문장을 모으는 일은 이후 task 가 채운다. */
+/** 함수 칸 이름마다 불러 볼 견본 인자 목록이다. 한 칸을 여러 번 부르면 갈래마다 다른 글이 나온다. */
+type SampleArgs = Readonly<Record<string, readonly (readonly unknown[])[]>>;
+
+function argLabel(arg: unknown): string {
+  return arg instanceof Date ? arg.toISOString() : String(arg);
+}
+
+/**
+ * 문자열이면 한 줄로 담고 배열·객체는 안으로 들어간다. 함수 칸은 `samples` 의 견본 인자로 불러 key 에 인자를 적는다.
+ * 견본 인자가 없는 함수 칸을 만나면 던진다. 새 함수 칸이 목록에서 조용히 빠지지 않게 하려는 것이다.
+ */
+function collect(out: ScreenSentence[], source: string, key: string, name: string, value: unknown, samples: SampleArgs = {}): void {
+  if (typeof value === "string") {
+    if (value !== "") out.push({ source, key, text: value });
+    return;
+  }
+  if (typeof value === "function") {
+    const argLists = samples[name];
+    if (argLists === undefined) throw new Error(`견본 인자가 없는 문구 함수다: ${source}:${key}`);
+    for (const args of argLists) {
+      const called = (value as (...params: readonly unknown[]) => unknown)(...args);
+      collect(out, source, `${key}(${args.map(argLabel).join(", ")})`, name, called, samples);
+    }
+    return;
+  }
+  if (Array.isArray(value)) {
+    value.forEach((item, index) => collect(out, source, `${key}[${index}]`, name, item, samples));
+    return;
+  }
+  if (value !== null && typeof value === "object") {
+    for (const [childName, child] of Object.entries(value)) {
+      collect(out, source, key === "" ? childName : `${key}.${childName}`, childName, child, samples);
+    }
+  }
+}
+
+/** `{ ko, en }` 꼴 문구 파일 가운데 한국어 쪽만 모은다. */
+const KO_KEYED_FILES: readonly (readonly [string, { ko: unknown }])[] = [
+  ["apps/web/i18n/open-step.json", openStep],
+  ["apps/web/i18n/open-step-checkout.json", openStepCheckout],
+  ["apps/web/i18n/result-layout.json", resultLayout],
+  ["apps/web/i18n/result-reaction.json", resultReaction],
+  ["apps/web/i18n/result-timing.json", resultTiming],
+  ["apps/web/i18n/sale.json", sale],
+  ["apps/web/i18n/epic-20261104-result.json", epicResult],
+  ["apps/web/i18n/epic-20261104-forms.json", epicForms],
+  ["apps/web/i18n/epic-20261104-checkout.json", epicCheckout],
+];
+
+const KO_DIRECTORY_FILES: readonly (readonly [string, unknown])[] = [
+  ["apps/web/i18n/ko/ui.json", koUi],
+  ["apps/web/i18n/ko/faq.json", koFaq],
+  ["apps/web/i18n/ko/systems.json", koSystems],
+  ["apps/web/i18n/ko/compares.json", koCompares],
+];
+
+const SAMPLE_DATE = new Date("2026-11-13T12:00:00+09:00");
+const SAMPLE_YEAR = 2026;
+
+const CALENDAR_SOURCE = "apps/web/components/fortune-calendar/messages.ts";
+const GROUP_SOURCE = "apps/web/components/fortune-calendar/group-messages.ts";
+
+/** 이번 주·올해·그룹 상세의 견본 기간 키와 지난 기간 키다. */
+const PERIOD_SAMPLES = [
+  ["week-deep", "2026-11-09", "2026-11-02"],
+  ["year-deep", "2026", "2025"],
+  ["group-deep", "2026", "2025"],
+] as const;
+
+const GROUP_SAMPLES: SampleArgs = {
+  linkLabel: [[SAMPLE_DATE]],
+  selfLabel: [[1]],
+  memberLabel: [[2]],
+  overallScore: [[80]],
+  yearLine: [[SAMPLE_YEAR, "(올해 한 줄)"]],
+  axisLine: [["(축 이름)", 70]],
+  tipsTitle: [[SAMPLE_YEAR]],
+  tipsIntro: [[SAMPLE_YEAR]],
+  title: [[SAMPLE_YEAR]],
+  groupLine: [
+    [SAMPLE_DATE, "deleted"],
+    [SAMPLE_DATE, "left"],
+  ],
+  reasonNotice: [["deleted"], ["left"]],
+};
+
+function collectCalendar(out: ScreenSentence[]): void {
+  collect(out, CALENDAR_SOURCE, "WEEK_DEEP_TITLES_KO", "WEEK_DEEP_TITLES_KO", WEEK_DEEP_TITLES_KO);
+  collect(out, CALENDAR_SOURCE, "LOTTO_NOTE_KO", "LOTTO_NOTE_KO", LOTTO_NOTE_KO);
+  collect(out, CALENDAR_SOURCE, "WEEK_AREA_MESSAGES_KO", "", WEEK_AREA_MESSAGES_KO, { nextChange: [["2026-11-16"]] });
+  collect(out, CALENDAR_SOURCE, "YEAR_AREA_MESSAGES_KO", "", YEAR_AREA_MESSAGES_KO, {
+    title: [[SAMPLE_YEAR]],
+    nextChange: [[SAMPLE_YEAR + 1]],
+  });
+  collect(out, CALENDAR_SOURCE, "YEAR_MATCH_TITLE_KO", "YEAR_MATCH_TITLE_KO", YEAR_MATCH_TITLE_KO, {
+    YEAR_MATCH_TITLE_KO: [[SAMPLE_YEAR]],
+  });
+  for (const [product, periodKey, pastKey] of PERIOD_SAMPLES) {
+    for (const isCurrent of [true, false]) {
+      collect(
+        out,
+        CALENDAR_SOURCE,
+        `periodDeepMessagesKo(${product}, ${periodKey}, ${isCurrent})`,
+        "",
+        periodDeepMessagesKo(product, periodKey, isCurrent),
+        { pastItem: [[pastKey]] },
+      );
+    }
+    collect(out, CALENDAR_SOURCE, `periodCheckoutMessagesKo(${product}, ${periodKey})`, "", periodCheckoutMessagesKo(product, periodKey));
+  }
+}
+
+function collectGroup(out: ScreenSentence[]): void {
+  const messages: readonly (readonly [string, unknown])[] = [
+    ["GROUP_AREA_MESSAGES_KO", GROUP_AREA_MESSAGES_KO],
+    ["LINK_ACTION_MESSAGES_KO", LINK_ACTION_MESSAGES_KO],
+    ["JOIN_MESSAGES_KO", JOIN_MESSAGES_KO],
+    ["JOIN_VISIBILITY_NOTICE_KO", JOIN_VISIBILITY_NOTICE_KO],
+    ["GROUP_PAGE_MESSAGES_KO", GROUP_PAGE_MESSAGES_KO],
+    ["KEPT_PANEL_MESSAGES_KO", KEPT_PANEL_MESSAGES_KO],
+  ];
+  for (const [name, value] of messages) collect(out, GROUP_SOURCE, name, "", value, GROUP_SAMPLES);
+}
+
+/**
+ * 한국어 화면 문장 전체다. 한 값은 쪼개지 않고 통째로 낸다. 약관 본문(`LEGAL_BODY_SOURCES`)은 모으지 않는다.
+ * 같은 출처·키는 한 번만 낸다.
+ */
 export async function listKoreanScreenSentences(): Promise<readonly ScreenSentence[]> {
-  return [];
+  const out: ScreenSentence[] = [];
+  for (const [source, dictionary] of KO_DIRECTORY_FILES) collect(out, source, "", "", dictionary);
+  for (const [source, dictionary] of KO_KEYED_FILES) collect(out, source, "", "", dictionary.ko);
+  blocked.lines.forEach((line, index) => {
+    if (line.lang === "ko") collect(out, "apps/web/i18n/blocked.json", `lines[${index}].text`, "", line.text);
+  });
+  collect(out, "apps/web/components/home/messages.ts", "HOME_MESSAGES_KO", "", HOME_MESSAGES_KO);
+  collect(out, "apps/web/components/start-intent/messages.ts", "START_INTENT_MESSAGES.ko", "", START_INTENT_MESSAGES.ko);
+  collectCalendar(out);
+  collectGroup(out);
+
+  const seen = new Set<string>();
+  return out.filter((sentence) => {
+    const id = `${sentence.source}:${sentence.key}`;
+    if (seen.has(id)) return false;
+    seen.add(id);
+    return true;
+  });
 }
 
 /** 약관, 처리방침, 환불 정책 본문 파일과 `privacyGa4.*` 키 앞머리다. 화면 문장 목록은 여기서 아무것도 모으지 않는다. */
