@@ -1,7 +1,7 @@
 /**
  * e2-e3-54-23 인수 테스트가 기대값으로 쓰는 문구 상수다.
  * 시기 문장과 진입 문구는 brief 5.1·5.2절 「보이는 문구」 표에서 글자 그대로 옮겼고 구현 상수를 읽어 만들지 않는다.
- * 반응 항목 문구 가운데 epic-20261104 가 바꾸는 칸(맞다·아니다·저장됨·처리하는 중·서버 오류)만 ADR-0029 2.9 에 따라
+ * 반응 항목 문구 가운데 epic-20261104 가 바꾸는 칸(맞다·아니다·저장됨·처리하는 중·서버 오류·오프라인 오류)만 ADR-0029 2.9 에 따라
  * `REACTION_MESSAGES_KO` 에서 읽는다.
  *
  * `assertCopyEqualsAdrConstants` 는 시기 문장 여섯과 진입 문구 둘을 구현 상수와 글자 비교한다.
@@ -80,7 +80,7 @@ export const REACTION_COPY_EXPECTED = {
     clearHint: "같은 답을 다시 누르면 저장한 답을 지워요",
     progress: REACTION_MESSAGES_KO.processing,
     errorServer: REACTION_MESSAGES_KO.errorServer,
-    errorOffline: "인터넷에 연결되어 있지 않아 처리하지 못했어요. 연결을 확인하고 다시 눌러 주세요.",
+    errorOffline: REACTION_MESSAGES_KO.errorOffline,
   },
   en: {
     yes: "That's me",

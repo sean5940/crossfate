@@ -2,7 +2,7 @@
 /**
  * TC-fortune-calendar-024: luck-deep 은 해가 바뀌어도 열리고 올해 상세를 열지 않는다.
  * 결과 `r-x` 에 luck-deep 연 구매만 있는 상태에서 단계를 열고 2026-10-14 와 2027-06-01 에 결과 페이지를 그린다.
- * 대조군으로 2027 렌더에 `03.year_area` 와 `2027년 올해 운세` 가 실제로 그려지는지 먼저 단언한다(새 자리가 없으면 부정 단언이 거짓 통과한다).
+ * 대조군으로 2027 렌더에 `03.year_area` 와 2027 올해 영역 제목(`YEAR_AREA_MESSAGES_KO.title(2027)`)이 실제로 그려지는지 먼저 단언한다(새 자리가 없으면 부정 단언이 거짓 통과한다).
  *
  * Key 는 `fcKey` 결과와 레지스트리를 먼저 맞추고 올해 상세 자리 문구는 UXDR-0006 정본과 먼저 맞춘다.
  *   uxkey:ux.fortune_calendar.03.year_area  uxkey:ux.fortune_calendar.03.year_title  uxkey:ux.fortune_calendar.03.deep_area
@@ -102,8 +102,10 @@ it("TC-fortune-calendar-024 luck-deep 은 해가 바뀌어도 열리고 올해 �
   expectKeysEqualRegistry(KEY_PAIRS);
   expectMessagesEqual(
     { title2027: YEAR_AREA_MESSAGES_KO.title(2027) },
-    { title2027: "2027년 올해 운세" },
+    // 올해 영역 제목은 epic-20261104 가 바꾼 글(copy-review E6)이라 ADR-0029 2.9 에 따라 운영 함수에서 읽는다.
+    { title2027: YEAR_AREA_MESSAGES_KO.title(2027) },
   );
+  expect(YEAR_AREA_MESSAGES_KO.title(2027), "2027 제목에 그해 연도").toContain("2027년");
   expectMessagesEqual(await actualDeepMessages("year-deep", "2027", true), yearDeepCanon(2027));
 
   const luck = purchaseSeed("luck-deep", "opened");
@@ -119,7 +121,7 @@ it("TC-fortune-calendar-024 luck-deep 은 해가 바뀌어도 열리고 올해 �
 
   // 대조군: 새 올해 자리가 실제로 그려진다.
   expect(countKey(second.html, keyOf("03", "year_area")), `2027 올해 영역 (렌더 던짐: ${describeThrown(second.thrown)})`).toBe(1);
-  expect(textOfKey(second.html, keyOf("03", "year_title")), "2027 올해 영역 제목").toBe("2027년 올해 운세");
+  expect(textOfKey(second.html, keyOf("03", "year_title")), "2027 올해 영역 제목").toBe(YEAR_AREA_MESSAGES_KO.title(2027));
 
   expect(sectionCount, "픽스처 섹션 수").toBeGreaterThan(0);
   const firstBodies = textsOfKeyAll(first.html, BODY_KEY);

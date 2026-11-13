@@ -1,6 +1,6 @@
 /**
  * 결과 화면 Key 머리와 문구 값 목록(테스트 계획 1절 원문)을 담은 상수와 견주기 도우미다. 글자 그대로 옮긴 칸이 대부분이지만
- * epic-20261104 가 바꾸는 칸(`LAYOUT_KO` 의 올해의 운세·성격 설명·출생 시각 안내와 `REACTION_KO` 의 맞다·아니다·저장됨·처리하는 중·서버 오류)은
+ * epic-20261104 가 바꾸는 칸(`LAYOUT_KO` 의 올해의 운세·성격 설명·출생 시각 안내와 `REACTION_KO` 의 맞다·아니다·저장됨·처리하는 중·서버 오류·오프라인 오류)은
  * ADR-0029 2.9 에 따라 운영 메시지 상수에서 읽는다. 그 칸은 아래 머리 견주기가 자기 자신과 견주는 꼴이 된다.
  *
  * TC 파일은 머리에서 구현의 메시지 상수가 아래 값과 같은지 먼저 확인한다.
@@ -42,7 +42,7 @@ export const REACTION_KO = {
   clearHint: "같은 답을 다시 누르면 저장한 답을 지워요",
   processing: REACTION_MESSAGES_KO.processing,
   errorServer: REACTION_MESSAGES_KO.errorServer,
-  errorOffline: "인터넷에 연결되어 있지 않아 처리하지 못했어요. 연결을 확인하고 다시 눌러 주세요.",
+  errorOffline: REACTION_MESSAGES_KO.errorOffline,
 } as const;
 
 /** 영어 판은 선택지 둘만 정해져 있다. */

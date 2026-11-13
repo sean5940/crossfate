@@ -88,7 +88,8 @@ it("TC-fortune-calendar-031 멤버마다 자기 기준 궁합을 나머지 멤�
       memberLabel: GROUP_PAGE_MESSAGES_KO.memberLabel(1),
       overallScore: GROUP_PAGE_MESSAGES_KO.overallScore(78),
     },
-    { selfLabel: "나: 동료 2", memberLabel: "동료 1", overallScore: "종합 78점" },
+    // 나 표시는 epic-20261104 가 바꾼 글(copy-review E7)이라 ADR-0029 2.9 에 따라 운영 함수에서 읽는다.
+    { selfLabel: GROUP_PAGE_MESSAGES_KO.selfLabel(2), memberLabel: "동료 1", overallScore: "종합 78점" },
   );
 
   const made = await memoryGroupWorld([{ groupId: G, creator: GROUP_RESULTS.A.resultId, others: [GROUP_RESULTS.B.resultId, GROUP_RESULTS.C.resultId, GROUP_RESULTS.D.resultId] }]);
@@ -100,7 +101,7 @@ it("TC-fortune-calendar-031 멤버마다 자기 기준 궁합을 나머지 멤�
   expect(b.peers, "B 의 동료 번호").toEqual([1, 3, 4]);
   expect(countKey(b.html, keyOf("07", "member_card")), `B 의 동료 카드 수 (렌더 던짐: ${b.thrown})`).toBe(3);
   expect(textsOfKeyAll(b.html, keyOf("07", "member_label")), "B 의 동료 이름표").toEqual(["동료 1", "동료 3", "동료 4"]);
-  expect(textsOfKeyAll(b.html, keyOf("07", "self_label")), "B 의 나 표시").toEqual(["나: 동료 2"]);
+  expect(textsOfKeyAll(b.html, keyOf("07", "self_label")), "B 의 나 표시").toEqual([GROUP_PAGE_MESSAGES_KO.selfLabel(2)]);
   expect(textsOfKeyAll(b.html, keyOf("07", "overall_score")), "B 의 종합 점수").toEqual(["종합 78점", "종합 71점", "종합 82점"]);
 
   // C 는 A·B·D 를 본다. 같은 동료 1 이라도 C 기준 점수다.

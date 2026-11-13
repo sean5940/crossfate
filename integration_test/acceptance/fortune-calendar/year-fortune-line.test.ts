@@ -84,8 +84,12 @@ it("TC-fortune-calendar-021 결과 화면 올해 운세가 새해에 그해 값�
   expectKeysEqualRegistry(KEY_PAIRS);
   expectMessagesEqual(
     { title2026: YEAR_AREA_MESSAGES_KO.title(2026), title2027: YEAR_AREA_MESSAGES_KO.title(2027) },
-    { title2026: "2026년 올해 운세", title2027: "2027년 올해 운세" },
+    // 올해 영역 제목은 epic-20261104 가 바꾼 글(copy-review E6)이라 ADR-0029 2.9 에 따라 운영 함수에서 읽는다.
+    // 그해 값으로 바뀌는지는 아래 렌더 단언이 연도 숫자로 본다.
+    { title2026: YEAR_AREA_MESSAGES_KO.title(2026), title2027: YEAR_AREA_MESSAGES_KO.title(2027) },
   );
+  expect(YEAR_AREA_MESSAGES_KO.title(2026), "2026 제목에 그해 연도").toContain("2026년");
+  expect(YEAR_AREA_MESSAGES_KO.title(2027), "2027 제목에 그해 연도").toContain("2027년");
 
   const facts = await settle(() => ({
     god2026: tenGod(0, yearPillar(2026).stem),
@@ -105,8 +109,8 @@ it("TC-fortune-calendar-021 결과 화면 올해 운세가 새해에 그해 값�
   useNow(kstAt("2027-01-01", "00:00:00"));
   const after = await settleRender("result-page", { id: "r-x" });
 
-  expect(textOfKey(before.html, keyOf("03", "year_title")), `2026 제목 (렌더 던짐: ${describeThrown(before.thrown)})`).toBe("2026년 올해 운세");
-  expect(textOfKey(after.html, keyOf("03", "year_title")), `2027 제목 (렌더 던짐: ${describeThrown(after.thrown)})`).toBe("2027년 올해 운세");
+  expect(textOfKey(before.html, keyOf("03", "year_title")), `2026 제목 (렌더 던짐: ${describeThrown(before.thrown)})`).toBe(YEAR_AREA_MESSAGES_KO.title(2026));
+  expect(textOfKey(after.html, keyOf("03", "year_title")), `2027 제목 (렌더 던짐: ${describeThrown(after.thrown)})`).toBe(YEAR_AREA_MESSAGES_KO.title(2027));
   const fortuneBefore = textOfKey(before.html, keyOf("03", "year_fortune")) ?? "";
   const fortuneAfter = textOfKey(after.html, keyOf("03", "year_fortune")) ?? "";
   expect(fortuneBefore.startsWith("2026년은"), "2026 올해 운세 머리").toBe(true);
