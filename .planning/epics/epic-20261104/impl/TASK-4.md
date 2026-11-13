@@ -195,6 +195,7 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 - 묶음별 원인: 그룹 정본 제목(`test/acceptance/fortune-calendar/support/group-canonical.ts` 「직장 동료와 궁합 보기」·「직장 그룹 궁합 초대」·「우리 직장 그룹」 → G9 「동료」), 동료 이름표 「나: 동료 N」 → E7 「나 (동료 N)」, 그룹 이번 주·올해 제목(E4~E6), 반응 오프라인 오류 「처리하지 못했어요」 → E8 「저장하지 못했어요」, 시작 표시 「궁합을 시작해요」 → G6, 무료로 「보신 것」 → A15, 해설·법 고지 페이지 머리 브랜드 `CROSSFATE` → H4 로캘 브랜드, ko `birthTimeNotice` 를 그대로 쓰는 렌더 골든(E1).
 - 탐침: 정본 넷(`group-canonical.ts` 제목 셋, result-expectation-gap `support/copy.ts` `errorOffline`, epic-20261102 `support/copy.ts` 시작 표시 둘)을 새 값으로 임시로 바꾸고 그 정본을 쓰는 인수 시험 묶음을 돌렸다. 그룹·반응·시작 표시 시험이 첫 문구 대조 뒤의 동작 단언까지 통과했다. 남은 실패 5건은 탐침이 손대지 않은 같은 꼴의 글자 단언(`group-create-area.test.tsx` 의 자체 정본, e2-e3-54-23 `support/copy.ts` `errorOffline`, `page-paid-slot.test.ts` 의 「보신 것」 등)이었다. 탐침은 Edit 로 되돌렸고 작업트리는 깨끗하다. 렌더 골든(HTML·JSON) 다시 뽑기는 탐침하지 않았다.
 - 게이트(CIC-0001)는 인수 경로를 돌지 않아 탐침과 무관하게 green 이다.
+- 2026-11-13 epic root(`5cde7402`, 파스텔 토큰)를 들이고 batch 18 을 더한 뒤 다시 견줬다. base `5cde7402` 는 1143건 가운데 92건 실패이고 모두 이 에픽 다른 task 몫 TC 다. HEAD `d2def976` 은 149건 실패다. 이 에픽 TC 실패 84건은 base 실패 92건에서 이 task 가 닫은 TC-032·033·035 와 TC-030 견본 1건을 뺀 것과 이름이 같다. HEAD 에서만 실패하는 것은 앞 에픽 인수 시험 65건(fortune-calendar·result-expectation-gap·e2-e3-54-23·epic-20261102·seo-geo-aeo)으로 위 묶음과 건수가 같다.
 
 ## N. Notes
 
