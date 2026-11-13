@@ -15,8 +15,8 @@ import { cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { contractScreenElement } from "@/components/open-step/__tests__/premium-screens";
-import { getMessages } from "@/i18n/messages";
 import { BUSINESS, BUSINESS_EN, CONTACT_EMAIL } from "@/lib/legal";
+import { RECEIPT_WITHDRAWAL_KO } from "@/lib/receipt";
 
 vi.setConfig({ testTimeout: 60_000 });
 
@@ -61,7 +61,7 @@ describe("계약 내용 화면의 줄", () => {
       expect.stringMatching(/^[\d,]+원$/),
       "2026-11-02 10:00",
       "pay-test-contract",
-      getMessages("ko").ui.paywall.withdrawalNote,
+      RECEIPT_WITHDRAWAL_KO,
       CONTACT_EMAIL,
     ]);
   });
