@@ -88,7 +88,7 @@ export default async function Home({ params }: Params) {
       ))}
 
       <p className="font-display text-xs tracking-[0.08em] text-[var(--color-gold)]/70">
-        CROSSFATE
+        {ui.meta.brand}
       </p>
 
       <HomeDashboard
