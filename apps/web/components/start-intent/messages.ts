@@ -21,9 +21,9 @@ export const START_INTENT_MESSAGES: Readonly<
       slotHeading: "여기서 그룹 운세를 시작해요",
     },
     match: {
-      birthTitle: "궁합을 시작해요",
+      birthTitle: "궁합 보기를 시작해요",
       birthLead: "먼저 내 생년월일을 넣어요. 결과가 나오면 궁합 초대 자리로 바로 가요.",
-      slotHeading: "여기서 궁합을 시작해요",
+      slotHeading: "여기서 궁합 보기를 시작해요",
     },
   },
   en: {
