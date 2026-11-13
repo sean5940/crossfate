@@ -106,8 +106,8 @@ function errorsOf(locale: AppLocale, result: Extract<SubmitResult, { ok: false }
 }
 
 /**
- * 렌더한 폼의 FormData 로 운영 제출 로직을 부른다. 서버 액션(createReading·createMatch)은 redirect 를 던지므로
- * 같은 로직인 submitReading·submitMatch 를 불러 경로를 읽는다.
+ * 렌더한 폼의 FormData 로 운영 제출 로직을 부른다. createReading 은 redirect 를 던지고 createMatch 는 궁합 주소를
+ * `{ ok, matchPath }` 로 감싸 돌려주므로 두 서버 액션 대신 그 안에서 부르는 submitReading·submitMatch 를 불러 경로를 읽는다.
  * store 가 'fail' 이면 그 제출 동안 결과·궁합 저장이 throw 한다. 지금 처리기는 이 오류를 화면에 담지 않아 이 함수가 store 오류로 적는다.
  */
 async function submitForm(input: {
