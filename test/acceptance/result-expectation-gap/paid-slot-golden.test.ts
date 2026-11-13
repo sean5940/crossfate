@@ -3,7 +3,8 @@
  * 유료 안내 자리 안 표시가 화면을 바꾸기 전 렌더와 같은지 골든 여섯 파일로 견준다(TC-008).
  *
  * 골든은 세 구매 상태(사지 않음·열기 전·연 구매) 로캘 `ko` 로 뽑은 연속 형제 조각이다. `en` 은 유료 판매가 닫혀 골든을 두지 않는다.
- * 뽑는 코드와 규칙은 구현 문서 TASK-15.md 3절 batch 3 에 있고 파일 머리 주석에 뽑은 커밋 sha 와 선택자가 있다.
+ * 기준 커밋은 `git merge-base origin/main origin/epic/result-expectation-gap` 이고 뽑는 규칙은 구현 문서 TASK-22.md 6절에 있다.
+ * 파일 머리 주석에 뽑은 커밋 sha 와 선택자가 있다.
  * 새 `01.paid_slot` 의 자식 HTML 에서 `paid_checkout_entry` Key 속성 하나만 지우고 결과 id 를 `__RESULT_ID__` 로 바꿔 골든과 견준다.
  * `env:` 케이스는 골든 세 파일의 모양과 `en` 골든이 없음을 본다. 구현이 없어도 통과해야 한다.
  */
@@ -116,8 +117,14 @@ describe("유료 안내 자리 골든", () => {
         const { document, close } = parseHtml(rendered.ok ? rendered.value : "");
         const slots = findAllByKey(document, slotKey);
         expect(slots.length, `${state} ${locale} 의 01.paid_slot 요소 수`).toBe(1);
-        const got = normalizeSlotHtml(slots[0]?.innerHTML ?? "", resultId);
+        const raw = slots[0]?.innerHTML ?? "";
+        // 이 에픽이 자리 안에 더하는 것은 결제 진입 Key 속성 하나뿐이다. 지우기 전에 사지 않음 1개·산 결과 0개인지 본다.
+        const entryAttributes = raw.split(`data-ux-key="${uxKey("01.paid_checkout_entry")}"`).length - 1;
+        expect(entryAttributes, `${state} ${locale} 조각의 paid_checkout_entry 속성 수`).toBe(state === "unpurchased" ? 1 : 0);
+        const got = normalizeSlotHtml(raw, resultId);
         close();
+        const head = readGoldenFile(state, locale).match(/^<!--[\s\S]*?-->/)?.[0] ?? "";
+        expect(head.match(/뽑은 커밋 sha: ([0-9a-f]{40})/)?.[1] ?? "", `${state} ${locale} 골든 머리 주석의 커밋 sha`).not.toBe("");
         const want = goldenBody(state, locale);
         if (got !== want) mismatches.push(`${state} ${locale}`);
         compared ??= { got, want };
