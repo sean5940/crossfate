@@ -165,6 +165,8 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 - V2~V4: `task2-forms` 14건 · `task2-forms-golden` 17건 · `task2-invite-events` 2건, 합 33건 모두 green(`--no-file-parallelism`). 세 파일을 병렬로 돌린 한 회차에서는 각 파일 첫 시험의 `beforeEach`(`resetFixtureWorld`) 가 10초 hook 시간 한도를 넘겨 3건이 red 였고 순차 재실행에서 모두 green 이었다.
 - 인수 전체 대조: head 1143건 중 red 77건, cut base(5cde7402, 따로 받은 detach worktree) 1143건 중 red 92건. head red 가운데 76건은 이름이 base 에도 red 로 있다(이 에픽의 다른 task 몫). 남은 1건 `TC-epic-20261104-027 받은 사람 초대 폼에 잘못된 날짜를 브라우저에서 제출하면…` 은 전체 실행 한 회차에서만 red 였고 단독·순차 실행 세 번 모두 green 이었다(부하 간헐 실패로 판단). TC-seo-geo-aeo-010 은 골든을 다시 뽑은 뒤 green 이다.
 
+- 결정 기록 (2026-11-13, 하네스): `test/acceptance/seo-geo-aeo/__golden__/private-invite.ko.html` 은 낡았거나 테스트 계획과 달라 이 task 구현 위에서 red 였다. 엔지니어 쓰기 범위 밖이라 이 PR 에서 바꾸지 않았고 QA 시험 수정 task TASK-7(PR #475)가 테스트 계획대로 고쳐 에픽 브랜치에 머지했다. 이 브랜치에 에픽 브랜치를 합쳤고 V 판정은 합친 코드에서 다시 돈 검증 결과를 따른다 <!-- test-fix: TASK-7 -->
+
 ## N. Notes
 
 - stack_references: `~/.ai-config/stacks/nextjs/ui-guidelines.md`(폼·포커스·탭 영역) · `~/.ai-config/references/ui-quality.md`(5절 출시 전 확인). Next 16 코드는 `apps/web/node_modules/next/dist/docs/` 의 서버 액션과 `next/link` 안내를 먼저 본다.
