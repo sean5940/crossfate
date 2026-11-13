@@ -170,16 +170,23 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 | 15 | V2 충족 · `corepack pnpm test integration_test/acceptance/epic-20261104/task4-copy` 4/4 통과(TC-032 2 · TC-035 2). V5 일부 충족 · Grep 「섞어 쓴다」 0건. 7절 「문장」 줄을 「화면 문장은 해요체, 약관 본문만 합니다체」 로 바꾸고 축 설명 문단의 「~봅니다로 끝나도 된다」 를 해요체로 고침. 계획의 새 `haeyo-violations.test.ts` 는 쓰지 않았다: `ui.json` `purchase.devNotice` 가 `scripts/smoke-lib.mjs`(V5 허용 경로 밖) 때문에 옛 글로 남아 이 task 몫 출처 위반 0 을 단언하면 예외 목록을 시험 안에 하나 더 두게 된다. 허용 목록을 둘로 나누지 않으려고 뺐고 위반 0 판정은 `haeyo-check.ts` 와 TASK-6 의 TC-030 이 맡는다 | worktree 라 MCP 막힘, 문서만 바꿈 | 해당 없음(문서 변경) | 테스트: 새 시험 없음. 인수 `integration_test/acceptance/epic-20261104/task4-copy.test.ts` 로 확인<br>테스트 이름: TC-epic-20261104-035 두 건 · TC-epic-20261104-032 두 건<br>케이스 판단: 문서 줄 바꿈이라 인수 시험이 그대로 판정<br>주석 문체: 해당 없음 |
 | 16 | V1 충족(마지막 전체 래퍼, PR 본문에 결과 줄). `STYLE_RULES_KO` 머리 주석의 기준 커밋을 batch 15 커밋 `0c86bf31be848bdbaca7b41913d324d991ad398d` 로 맞추고 표 행 번호를 지금 줄(133·135·137·138, 제외 134·136)로 고침. 규칙 값은 그대로 | worktree 라 MCP 막힘, 주석·출처 문자열만 바꿈. 출처 문자열을 단언하는 시험 없음(Grep) | 해당 없음(주석·출처 문자열) | 테스트: 새 시험 없음. `apps/web/server/results/__tests__/korean-style.test.ts` 가 규칙 값을 그대로 확인<br>테스트 이름: 기존 그대로<br>케이스 판단: 행 번호·sha 는 시험이 고정하지 않는다<br>주석 문체: 해당 없음 |
 
+| 18 | V4 충족 · static `corepack pnpm exec node apps/web/scripts/qa/haeyo-check.ts`: 위반 4 → 2. 남은 2줄은 `apps/web/i18n/open-step-checkout.json` `openStepContract.deliveryMethod`(판정 요약 4, 이 task 가 고치지 않는 출처)뿐이고 이 task 가 고친 출처 줄은 0. `ui.json` `purchase.devNotice` 를 A16 초안 「아직 결제 수단을 연결하지 않았어요. 지금은 돈을 받지 않고 열어 드려요.」 로 고치고 `scripts/smoke-lib.mjs` `DEV_NOTICE` 를 새 글 앞부분으로, `scripts/smoke.mjs` 개발용 결제 안내 기대값을 `koUi.purchase.devNotice` 로 바꿨다(아래 6.3 결정). V1 래퍼 `--only` 3파일(`smoke-lib.test.mjs`·`match-hero.test.ts`·`brand-link.test.ts`) green(sha 61e3956e 위 작업트리) | skip: 문구 값과 스크립트 상수만 바꿔 export 변경 없음 | `smoke-lib.test.mjs` 의 개발용 판별 시험이 앱 문구(`ui.json`)에서 픽스처를 읽어 batch 9 때 옛 상수로 red 였던 것이 이 고침의 빨간불 확인이다 | 테스트: 새 시험 없음. `scripts/smoke-lib.test.mjs` 「개발용 안내 문단만 있으면 dev 가 나온다」 가 새 문구와 상수가 맞물리는지 본다<br>테스트 이름: 기존 그대로<br>케이스 판단: 케이스 수 변화 없음<br>주석 문체: 주석 변경 0건 |
 | 17 | 리뷰 지적 고침 · V1 충족(전체 래퍼 결과는 6.2) · `haeyo-check.ts` 를 직접 실행할 때 목록을 모으다 던지면 종료 코드 2 로 끝내 위반 1 과 가른다. `main` 이 돌려주는 값과 시험은 그대로 | skip: 직접 실행 분기 안만 바꿔 export 변경 없음 | 해당 없음(직접 실행 분기의 오류 처리, 시험은 `main` 만 부른다) | 테스트: 새 시험 없음. `apps/web/scripts/qa/__tests__/haeyo-check.test.ts` 가 `main` 을 그대로 확인<br>테스트 이름: 기존 그대로<br>케이스 판단: 직접 실행 분기는 시험이 부르지 않는다<br>주석 문체: 새 주석 두 줄 직역·의인화·자리 0건 |
 
 ### 6.2 마무리 확인 (2026-11-13 재개 세션)
 
 - 전체 래퍼 `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base origin/epic/epic-20261104`: batch 16 커밋(`74868ee4`)에서 `GATE_VERIFY_RESULT=green checks=5`. batch 17 뒤 다시 돌린 결과는 PR 본문 확인 기록에 적는다.
 - V2·V3: `corepack pnpm test integration_test/acceptance/epic-20261104/task4-copy test/acceptance/epic-20261104/task4-selection-golden` 7/7 통과.
-- V4: `haeyo-check.ts` 출력 4줄 — `apps/web/i18n/ko/ui.json` 2(`purchase.devNotice`, batch 9 사유)·`apps/web/i18n/open-step-checkout.json` 2(`openStepContract.deliveryMethod`, 판정 요약 4). `ui.json` 은 이 task 가 고친 출처라 V4 는 **미충족**이다. 닫으려면 `scripts/smoke-lib.mjs` 9행 `DEV_NOTICE` 를 새 글 앞부분으로 바꾸거나 `ui.json` 에서 읽게 해야 하는데 그 파일이 V5 허용 경로 밖이다. V4 와 V5 가 함께 서지 않아 사람 판단으로 넘긴다.
+- V4: `haeyo-check.ts` 출력 4줄 — `apps/web/i18n/ko/ui.json` 2(`purchase.devNotice`, batch 9 사유)·`apps/web/i18n/open-step-checkout.json` 2(`openStepContract.deliveryMethod`, 판정 요약 4). `ui.json` 은 이 task 가 고친 출처라 이때 V4 는 미충족이었다. 하네스 결정(6.3)으로 batch 18 이 닫았고 지금 출력은 `open-step-checkout.json` 2줄뿐이다.
 - V5: `git diff --name-only origin/epic/epic-20261104...HEAD` 가 허용 경로만 내고 금지 경로 0.
 - `verify_reported_tests.py --base f95eac4d`: `REPORTED_TESTS=green diff=17 missing=0`.
 - 리뷰(code-reviewer) 남은 확인 사항: `STYLE_RULES_KO` 의 `banned-ai` 가운데 합쇼체 꼴 넷(`뜻입니다`·`로 봅니다`·`형태입니다`·`타고났습니다`)은 해요체 전환 뒤 걸릴 문장이 없다(규칙 값은 ADR 몫이라 바꾸지 않음). 약관 본문 `legal/KR.ko.json` 의 상품 이름(「그룹 상세」·「축별 점수」)과 결제창 주문 이름이 화면 새 이름과 다르다(약관은 범위 밖). 네 해설 페이지 링크의 자간·색 변경은 실화면으로 보지 못했다. `scripts/smoke.mjs` 는 개발 서버로 돌리지 못했다.
+
+### 6.3 결정 기록: V4 와 V5 가 함께 서지 않던 것 (2026-11-13 하네스 수리 결정)
+
+- 하네스 수리 세션 결정: V5 허용 경로의 `scripts/smoke.mjs` 는 그 파일이 쓰는 보조 모듈 `scripts/smoke-lib.mjs` 와 그 단위 시험 `scripts/smoke-lib.test.mjs` 를 함께 뜻한다. `smoke-lib.mjs` 머리 주석이 smoke.mjs 의 순수 함수 모음이라고 밝히고 `DEV_NOTICE` 는 연기 시험의 문장 기대값이다.
+- 이 결정대로 `DEV_NOTICE` 를 새 글 앞부분으로 바꾸고 `devNotice` 를 해요체로 고쳐 V4 를 닫았다(batch 18). `DEV_NOTICE` 는 `ui.json` 에서 읽게 하지 않고 글자로 두었다. 시험이 앱 문구에서 픽스처를 읽으므로 두 값이 어긋나면 시험이 먼저 빨개진다. 같은 곳에서 읽게 하면 그 대조가 사라진다.
+- 같은 시각 epic root(파스텔 토큰 PR #482)를 이 가지로 들였다. 해설·약관 페이지 홈 링크 클래스 충돌은 이 가지 판(자간 없음, `gold-soft`)을 두었다. 파스텔 판에서도 `gold-soft` 는 진한 강조 글자다. `match-hero.test.ts` 는 눈썹 글을 운영 상수로 읽고 자간은 epic root 판 0.08em 을 따랐다.
 
 ### 6.1 결정 기록: 앞 에픽 인수 시험의 낡은 기대값(시험 수정 요청)
 

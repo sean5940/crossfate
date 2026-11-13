@@ -193,7 +193,7 @@ async function checkCheckoutArea(page, label, mode) {
   const main = page.locator("main");
   if (mode === "dev") {
     check(`${label}: 결제 수단이 없다는 것을 밝힌다`,
-      (await main.innerText()).includes("아직 결제 수단이 연결되지 않았습니다"));
+      (await main.innerText()).includes(koUi.purchase.devNotice));
   }
   if (mode === "portone") {
     const visible = [];
