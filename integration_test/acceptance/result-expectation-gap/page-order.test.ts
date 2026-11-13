@@ -19,7 +19,8 @@ import {
   expectLayoutMessages,
   expectReactionMessages,
   loadRepresentatives,
-  TIMING_BLOCK_CHUNK_KEY,
+  RESULT_BODY_ALLOWED_CHILD_KEYS,
+  TIMING_BLOCK,
 } from "./head-checks";
 import { renderResultHtml, resetRenderContext, useRenderContext } from "./page-render";
 import { creatorContext, otherBrowserContexts } from "./support/browser-context";
@@ -90,6 +91,11 @@ async function renderDoc(locale: AppLocale, resultId: string, context: BrowserCo
   return parseHtml(rendered.ok ? rendered.value : "");
 }
 
+/** 원소·개수로 견주려고 사본을 정렬한다. */
+function sorted(values: readonly string[]): string[] {
+  return [...values].sort();
+}
+
 function firstByKey(root: ParentNode, shortKey: string): Element {
   const all = findAllByKey(root, uxKey(shortKey));
   expect(all.length, `${shortKey} 요소 수`).toBeGreaterThanOrEqual(1);
@@ -107,11 +113,6 @@ describe("결과 본문 배치", () => {
       SELECTION_FIXTURE_INPUTS.find((entry) => `r-reg-${entry.id}` === resultId),
       "R_MAIN 입력",
     );
-    // 뒤 에픽(e2-e3-54-23)이 덩어리 상수에 시기 특징 덩어리를 더했으면 다른 브라우저 문맥에서 유형 덩어리 바로 다음에 온다.
-    // 결과를 만든 브라우저에는 없다. 상수를 읽어 정하므로 더하기 전과 뒤 모두 선다.
-    const { RESULT_BODY_CHUNK_ELEMENTS } = await import("@/components/result-layout/ux-key");
-    const timingBlockAdded = (RESULT_BODY_CHUNK_ELEMENTS as readonly string[]).includes(TIMING_BLOCK_CHUNK_KEY);
-
     for (const { label, locale, context, isCreator } of casesFor(resultId)) {
       const reading = await buildResultReading(fixtureInput.input, locale, SELECTION_REFERENCE_TIME);
       const messages = locale === "ko" ? LAYOUT_KO : LAYOUT_EN;
@@ -119,25 +120,26 @@ describe("결과 본문 배치", () => {
 
       const bodies = findAllByKey(document, uxKey("01.result_body"));
       expect(bodies.length, `${label} 의 01.result_body 요소 수`).toBe(1);
-      const keys = childKeys(found(bodies[0], "result_body"));
-      // 판매가 닫힌 영어 화면에서 사지 않은 결과는 유료 안내 자리가 요소째 없다
-      const slotKeys = locale === "ko" ? ["01.paid_slot"] : [];
-      const expectedKeys = isCreator
-        ? ["01.fortune_summary", ...slotKeys, "01.type_block", "03.reaction_list", "02.section_list"]
-        : ["01.fortune_summary", ...slotKeys, "01.type_block", "02.section_list"];
-      const expectedFullKeys = expectedKeys.flatMap((shortKey) =>
-        shortKey === "01.type_block" && !isCreator && timingBlockAdded ? [uxKey(shortKey), TIMING_BLOCK_CHUNK_KEY] : [uxKey(shortKey)],
-      );
-      expect(keys, `${label} 의 직계 자식 덩어리`).toEqual(expectedFullKeys);
+      const resultBody = found(bodies[0], "result_body");
+      const keys = childKeys(resultBody);
+      // 직계 자식은 허용 목록 가운데 것뿐이고 같은 Key 가 둘 이상 없다. 목록 안 상대 순서는 AC 가 정하지 않아 보지 않는다.
+      expect(keys.filter((key) => !RESULT_BODY_ALLOWED_CHILD_KEYS.includes(key)), `${label} 허용 목록 밖 직계 자식 Key`).toEqual([]);
+      expect(keys.filter((key, index) => keys.indexOf(key) !== index), `${label} 두 번 이상 나온 직계 자식 Key`).toEqual([]);
+      expect(resultBody.firstElementChild?.getAttribute("data-ux-key"), `${label} 결과 본문 첫 자식`).toBe(uxKey("01.fortune_summary"));
+      if (isCreator) {
+        expect(keys.includes(uxKey("03.reaction_list")), `${label} 03.reaction_list 있음`).toBe(true);
+        expect(keys.includes(TIMING_BLOCK), `${label} 시기 특징 덩어리 없음`).toBe(false);
+      } else {
+        expect(keys.includes(uxKey("03.reaction_list")), `${label} 03.reaction_list 없음`).toBe(false);
+      }
 
       const summary = firstByKey(document, "01.fortune_summary");
-      if (locale === "en") {
+      if (locale === "ko") {
+        expect(summary.nextElementSibling?.getAttribute("data-ux-key"), `${label} 운세 요약의 다음 형제 Key`).toBe(uxKey("01.paid_slot"));
+      } else {
+        // 판매가 닫힌 영어 화면에서 사지 않은 결과는 유료 안내 자리가 요소째 없다
         expect(findAllByKey(document, uxKey("01.paid_slot")).length, `${label} 의 01.paid_slot 요소 수`).toBe(0);
         expect(document.querySelectorAll("[data-empty]").length, `${label} 의 [data-empty] 요소 수`).toBe(0);
-        expect(
-          summary.nextElementSibling?.getAttribute("data-ux-key"),
-          `${label} 운세 요약의 다음 형제 Key`,
-        ).toBe(uxKey("01.type_block"));
       }
       const slot = locale === "ko" ? firstByKey(document, "01.paid_slot") : null;
       const later = [
@@ -193,8 +195,14 @@ describe("접힘 처음 상태", () => {
       const bodies = findAllByKey(document, uxKey("02.section_body"));
       expect(model.sections.length, `${label} 의 구획 수`).toBeGreaterThanOrEqual(1);
       expect(toggles.length, `${label} 의 02.section_toggle 수`).toBe(model.sections.length);
-      expect(toggles.map((toggle) => toggle.textContent), `${label} 의 구획 제목 차례`).toEqual(model.sections.map((section) => section.title));
+      // 둘째부터의 차례는 AC 가 정하지 않아 원소·개수로 견준다
+      expect(sorted(toggles.map((toggle) => toggle.textContent ?? "")), `${label} 의 구획 제목 원소`).toEqual(sorted(model.sections.map((section) => section.title)));
       expect(toggles[0]?.textContent, `${label} 첫 구획 제목`).toBe(getResultLayoutMessages(locale).personalityTitle);
+      /** 제목으로 그 구획의 본문(`aria-controls` 가 가리키는 요소)을 찾는다. */
+      const bodyOfTitle = (title: string): Element | undefined => {
+        const toggle = toggles.find((candidate) => candidate.textContent === title);
+        return toggle === undefined ? undefined : (document.getElementById(toggle.getAttribute("aria-controls") ?? "") ?? undefined);
+      };
 
       for (const toggle of toggles) {
         expect(toggle.tagName, `${label} 토글 요소`).toBe("BUTTON");
@@ -222,13 +230,13 @@ describe("접힘 처음 상태", () => {
           continue;
         }
         expect(index, `${label} 구획 ${section.id} 의 모델 위치`).toBeGreaterThanOrEqual(0);
-        const bodyText = bodies[index]?.textContent ?? "";
+        const bodyText = bodyOfTitle(model.sections[index]?.title ?? "")?.textContent ?? "";
         for (const sentence of section.sentences) expect(bodyText.includes(sentence.text), `${label} ${section.id} 문장 ${sentence.text}`).toBe(true);
       }
 
       const personalityIndex = model.sections.findIndex((entry) => entry.id === PERSONALITY_SECTION_ID);
       expect(personalityIndex, `${label} 성격 설명 구획 위치`).toBeGreaterThanOrEqual(0);
-      const personalityBody = found(bodies[personalityIndex], "성격 설명 본문");
+      const personalityBody = found(bodyOfTitle(getResultLayoutMessages(locale).personalityTitle), "성격 설명 본문");
       const reactionCount = pickReactionItems(reading.personality.features).length;
       const features = isCreator ? reading.personality.features.slice(reactionCount) : reading.personality.features;
       const expectedSentences = [...features, ...reading.personality.others].map((sentence) => sentence.text);
@@ -289,14 +297,14 @@ describe("접힘 처음 상태", () => {
 
         const expectedIds = baseModel.sections.map((section) => section.id).filter((id) => id !== emptiedId);
         expect.soft(
-          variantModel.sections.map((section) => section.id),
-          `${emptiedId} 를 뺀 구획 차례(모델)`,
-        ).toEqual(expectedIds);
+          sorted(variantModel.sections.map((section) => section.id)),
+          `${emptiedId} 를 뺀 구획 원소(모델)`,
+        ).toEqual(sorted(expectedIds));
         expect.soft(variantTitles.filter((title) => title === emptiedTitle).length, `${emptiedId} 제목의 02.section_toggle 수`).toBe(0);
         expect.soft(
-          variantTitles,
-          `${emptiedId} 변형의 나머지 구획 토글 제목과 차례`,
-        ).toEqual(baseModel.sections.filter((section) => section.id !== emptiedId).map((section) => section.title));
+          sorted(variantTitles),
+          `${emptiedId} 변형의 나머지 구획 토글 제목 원소·개수`,
+        ).toEqual(sorted(baseModel.sections.filter((section) => section.id !== emptiedId).map((section) => section.title)));
         expect.soft(variantBodies.filter((body) => (body.textContent ?? "").trim() === "").length, `${emptiedId} 변형의 빈 02.section_body 수`).toBe(0);
         const customIds = baseReading.sections.filter((section) => section.kind === "custom").map((section) => section.id);
         for (const id of customIds) expect.soft(variantModel.sections.some((section) => section.id === id), `custom 구획 ${id} 유지`).toBe(true);
@@ -318,12 +326,15 @@ describe("접힘 처음 상태", () => {
         luckDeepEntryShown: true,
       });
       const { document, close } = await renderDoc("ko", entry.id, creatorContext(entry.id));
-      const entryBodies = findAllByKey(document, uxKey("02.section_body"));
+      const entryToggles = findAllByKey(document, uxKey("02.section_toggle"));
       for (const section of reading.sections) {
         if (section.kind !== "sentences") continue;
         const index = entryModel.sections.findIndex((candidate) => candidate.id === section.id);
         if (index < 0) continue;
-        const sentenceCount = entryBodies[index] === undefined ? 0 : findAllByKey(entryBodies[index], uxKey("02.section_sentence")).length;
+        // 구획 차례는 보지 않으므로 제목의 aria-controls 로 본문을 찾는다
+        const toggle = entryToggles.find((candidate) => candidate.textContent === entryModel.sections[index]?.title);
+        const entryBody = toggle === undefined ? null : document.getElementById(toggle.getAttribute("aria-controls") ?? "");
+        const sentenceCount = entryBody === null ? 0 : findAllByKey(entryBody, uxKey("02.section_sentence")).length;
         if (sentenceCount === 0) problems.push(`${entry.id}: 문장 없는 문장 구획 본문 ${section.id}`);
       }
       close();

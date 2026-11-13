@@ -27,6 +27,7 @@ import {
   expectLayoutMessages,
   expectReactionMessages,
   loadRepresentatives,
+  RESULT_BODY_ALLOWED_CHILD_KEYS,
 } from "./head-checks";
 import { renderResultHtml, resetRenderContext, useRenderContext } from "./page-render";
 import { creatorContext, otherBrowserContexts } from "./support/browser-context";
@@ -121,16 +122,23 @@ function entryTargets(entry: Element, resultId: string): string[] {
 
 /**
  * 판매가 닫힌 영어 화면에서 사지 않은 결과(결제 확인 전·환불 포함)의 모습이다.
- * 유료 안내 자리·결제 진입·열기 Key 요소와 빈 자리 표시 요소가 모두 0개이고 운세 요약 바로 다음이 유형 블록이다.
+ * 유료 안내 자리·결제 진입·열기 Key 요소와 빈 자리 표시 요소가 모두 0개이고 결과 본문 직계 자식이 TC-001 Key 목록 가운데 것뿐이다.
+ * 자리를 대신하는 Key 없는 요소가 없다는 것은 운세 요약의 다음 형제가 그 Key 목록 가운데 하나라는 것으로 본다.
+ * 다음 형제가 무엇인지는 AC 가 정하지 않아 단언하지 않는다(테스트 계획 1절 「기준 코드」).
  */
 function expectNoPaidSlot(document: Document, label: string): void {
   expect.soft(findAllByKey(document, uxKey("01.paid_slot")).length, `${label} 의 01.paid_slot 요소 수`).toBe(0);
   expect.soft(findAllByKey(document, uxKey("01.paid_checkout_entry")).length, `${label} 의 결제 진입 요소 수`).toBe(0);
   expect.soft(document.querySelectorAll('[data-ux-key^="ux.open_to_unlock.01."]').length, `${label} 페이지의 ux.open_to_unlock.01.* 요소 수`).toBe(0);
   expect.soft(document.querySelectorAll("[data-empty]").length, `${label} 의 [data-empty] 요소 수`).toBe(0);
+  const bodies = findAllByKey(document, uxKey("01.result_body"));
+  expect.soft(bodies.length, `${label} 의 01.result_body 수`).toBe(1);
+  const childKeyList = Array.from(bodies[0]?.children ?? []).map((child) => child.getAttribute("data-ux-key") ?? "");
+  expect.soft(childKeyList.filter((key) => !RESULT_BODY_ALLOWED_CHILD_KEYS.includes(key)), `${label} 허용 목록 밖 직계 자식 Key`).toEqual([]);
   const summaries = findAllByKey(document, uxKey("01.fortune_summary"));
   expect.soft(summaries.length, `${label} 의 01.fortune_summary 수`).toBe(1);
-  expect.soft(summaries[0]?.nextElementSibling?.getAttribute("data-ux-key"), `${label} 운세 요약의 다음 형제 Key`).toBe(uxKey("01.type_block"));
+  const nextKey = summaries[0]?.nextElementSibling?.getAttribute("data-ux-key") ?? "";
+  expect.soft(RESULT_BODY_ALLOWED_CHILD_KEYS.includes(nextKey), `${label} 운세 요약의 다음 형제 Key(${nextKey})가 허용 목록 안`).toBe(true);
 }
 
 describe("유료 안내 자리 위치", () => {
@@ -192,6 +200,8 @@ describe("유료 안내 자리 위치", () => {
         expect(entries.length, `${locale} ${label} 의 결제 진입 요소 수`).toBe(1);
         const entry = found(entries[0], "paid_checkout_entry");
         expect(isHidden(entry), `${locale} ${label} 결제 진입 숨김`).toBe(false);
+        // 결제 진입은 페이지 전체에 하나이고 자리 밖에는 없다
+        expect(findAllByKey(document, uxKey("01.paid_checkout_entry")).length, `${locale} ${label} 페이지의 결제 진입 요소 수`).toBe(1);
 
         expect(squash(slot.textContent), `${locale} ${label} 유료 상품 안내 글`).toBe(squash(golden.document.body.textContent));
 
@@ -252,8 +262,8 @@ describe("열기 전 본문 누출", () => {
           for (const form of amountForms) {
             expect.soft(slotText.includes(form), `${label} 열기 전 자리 글에 가격 숫자 ${form}`).toBe(false);
           }
-          expect.soft(findAllByKey(locked.document, uxKey("01.paid_checkout_entry")).length, `${label} 열기 전 페이지의 결제 진입 요소 수`).toBe(0);
         }
+        expect(findAllByKey(locked.document, uxKey("01.paid_checkout_entry")).length, `${label} 열기 전 페이지의 결제 진입 요소 수`).toBe(0);
         for (const key of ["ux.open_to_unlock.01.toc", "ux.open_to_unlock.01.pre_open_notice", "ux.open_to_unlock.01.open_button"]) {
           expect(findAllByKey(lockedSlot, key).length, `${label} 열기 전 ${key} 수`).toBeGreaterThanOrEqual(1);
         }
@@ -268,8 +278,8 @@ describe("열기 전 본문 누출", () => {
           koSlotKeys.set(`opened|${contextLabel}`, slotKeyList(openedSlot));
         } else {
           expect.soft(slotKeyList(openedSlot), `${label} 연 구매 자리 안 Key 목록(ko 와 같음)`).toEqual(koSlotKeys.get(`opened|${contextLabel}`) ?? []);
-          expect.soft(findAllByKey(opened.document, uxKey("01.paid_checkout_entry")).length, `${label} 연 구매 페이지의 결제 진입 요소 수`).toBe(0);
         }
+        expect(findAllByKey(opened.document, uxKey("01.paid_checkout_entry")).length, `${label} 연 구매 페이지의 결제 진입 요소 수`).toBe(0);
         expect(findAllByKey(openedSlot, "ux.open_to_unlock.01.open_button").length, `${label} 연 구매의 열어보기 버튼 수`).toBe(0);
         expect(findAllByKey(openedSlot, "ux.open_to_unlock.01.section_body").length, `${label} 연 구매의 섹션 본문 수`).toBeGreaterThanOrEqual(1);
         expect(
