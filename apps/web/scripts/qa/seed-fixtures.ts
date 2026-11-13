@@ -85,7 +85,7 @@ export async function seedFixtures(input: SeedInput): Promise<SeedOutput> {
 
 /**
  * `lib/ownership.ts` 의 `ownerCookieHeader` 와 같은 서명(`own_<결과 아이디>=<HMAC-SHA256 base64url>`)을 만든다.
- * 그 모듈은 `next/headers` 를 import 해 평 node 로는 못 읽는다. 열쇠는 환경 값 `OWNER_SECRET` 이고 없으면 개발 서버 기본값이다.
+ * 그 모듈은 `next/headers` 를 import 해 그냥 node 로는 못 읽는다. 열쇠는 환경 값 `OWNER_SECRET` 이고 없으면 개발 서버 기본값이다.
  * 개발 서버가 `.env` 로 다른 `OWNER_SECRET` 을 받는 환경이면 같은 값을 환경 값으로 넘겨 돌린다.
  */
 export async function devOwnerCookieHeader(ids: readonly string[]): Promise<string> {

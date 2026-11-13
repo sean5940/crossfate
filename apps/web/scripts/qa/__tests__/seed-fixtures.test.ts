@@ -95,6 +95,16 @@ describe("픽스처 시드", () => {
     expect(await devOwnerCookieHeader(["a1", "b2"])).toBe(await ownerCookieHeader(["a1", "b2"]));
   });
 
+  it("OWNER_SECRET 이 비어 있어도 개발용 소유 쿠키는 개발 모드 앱의 기본 열쇠로 만든 값과 같다", async () => {
+    vi.stubEnv("OWNER_SECRET", "");
+    vi.stubEnv("NODE_ENV", "development");
+
+    const cookie = await devOwnerCookieHeader(["a1", "b2"]);
+
+    expect(cookie).not.toBe("");
+    expect(cookie).toBe(await ownerCookieHeader(["a1", "b2"]));
+  });
+
   it("두 점검 스크립트의 화면 주소 자리표시를 시드 출력으로 모두 채울 수 있다", async () => {
     const { store, groups } = openWorld();
     const seeded = await seedFixtures({ store, groups, ownerCookie: async () => "own_x=y" });

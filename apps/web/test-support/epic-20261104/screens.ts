@@ -277,7 +277,8 @@ export async function streamRouteForTest(input: {
     if (!delayDone) firstChunkHtml += text;
     fullHtml += text;
   }
-  fullHtml += decoder.decode();  return { firstChunkHtml, firstChunkAtMs: firstChunkAtMs ?? 0, fullHtml };
+  fullHtml += decoder.decode();
+  return { firstChunkHtml, firstChunkAtMs: firstChunkAtMs ?? 0, fullHtml };
 }
 
 /** PNG 머리(IHDR)의 너비·높이다. PNG 가 아니면 0 이다. */
