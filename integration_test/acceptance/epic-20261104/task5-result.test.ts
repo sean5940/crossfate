@@ -7,8 +7,10 @@
  * 렌더가 던져도 TypeError 가 아니라 assertion 실패로 끝나도록 `settle` 로 감싸 `ok` 를 먼저 단언한다.
  * 문구 머리 단언은 각 TC 첫머리에서 부르고 `beforeEach` 는 시험 DB 와 문맥을 되돌리기만 한다.
  *
- * 「이 결과 지우기」 의 Key(`DELETE_KEY`)가 아직 null 이라 그 Key 를 찾는 첫 TC 는 비null 단언으로 실패한다.
- * 그 단언은 `expect.soft` 로 두어 뒤쪽 단언도 끝까지 돌게 한다.
+ * 「이 결과 지우기」 의 Key(`DELETE_KEY`)는 승인된 Key 레지스트리에 없고 이번 증분에 더하지 않는다(다음 증분 발견).
+ * 그래서 지우기 요소는 Key 대신 뿌리 `details` 로 찾는다. 그 `summary` 글이 그 로캘 문구 사전의 `deleteReading.summary` 값(ko 「이 결과 지우기」)이다.
+ * 성별 없이 만든 결과(P3)는 결제 화면이 결과 화면으로 되돌려 보내므로 안내 카드를 그리지 않는다(TASK-5 수리 결정 (2)).
+ * 그래서 안내 카드 자리와 `paid_slot` 단언은 P1·P2 에만 건다.
  */
 
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -33,7 +35,6 @@ import { isInFoldedRegion, nextElementAfter, renderStreamDocument, type StreamDo
 import { P1, P2, P3, createResult, resetFixtureWorld, seedBoughtResult } from "./support/fixtures";
 import {
   ANYONE_OPENS_KEY,
-  DELETE_KEY,
   FORTUNE_SUMMARY_KEY,
   OPEN_BUTTON_KEY,
   PAID_SLOT_KEY,
@@ -98,12 +99,28 @@ async function renderResult(what: string, locale: AppLocale, resultId: string, b
   } else {
     useOtherBrowser(resultId, "none");
   }
+  // 한 브라우저는 한 Cookie 헤더를 보낸다. `request-cookie` 대역이 낸 헤더를 `next/headers` 대역 쿠키에도 그대로 넣어
+  // 페이지가 어느 쪽으로 쿠키를 읽든 같은 브라우저로 보게 한다(결과를 만들 때 남은 쿠키는 지운다).
+  const { readRequestCookieHeader } = await import("@/server/result-view/request-cookie");
+  const { setFixtureCookieHeader } = await import("@/test-support/epic-20261104/fixtures");
+  setFixtureCookieHeader((await readRequestCookieHeader()) ?? "");
   const { resultPageElement } = await import("@/components/result-layout/result-page-element");
   const rendered = await settle(() => renderStreamDocument(resultPageElement(locale, resultId)));
   expect(rendered.ok, `${what} 렌더가 던지지 않아야 한다 ${rendered.ok ? "" : describeError(rendered.error)}`).toBe(true);
   if (!rendered.ok) throw rendered.error;
   opened.push(rendered.value);
   return rendered.value.document;
+}
+
+/**
+ * 「이 결과 지우기」 요소를 찾는다. Key 가 없어 `summary` 글이 `summaryText` 인 `details` 가운데 같은 조건의 `details` 안에 들지 않은 뿌리만 낸다.
+ */
+function deleteElements(document: Document, summaryText: string): Element[] {
+  const matching = Array.from(document.querySelectorAll("details")).filter((details) => {
+    const summary = Array.from(details.children).find((child) => child.tagName === "SUMMARY");
+    return summary !== undefined && foldText(summary.textContent) === summaryText;
+  });
+  return matching.filter((details) => !matching.some((other) => other !== details && other.contains(details)));
 }
 
 /** `ResultBodyModel` 조립에 넣는 읽기 결과다. 앞 에픽 조립 시험의 `readingWith` 꼴이다. */
@@ -128,12 +145,17 @@ describe("결과 화면 덩어리 순서와 머리", () => {
     await assertResultCopy();
     const locale = useSalesOpenKo();
     await assertSalesOpenHead();
-    expect.soft(DELETE_KEY, "「이 결과 지우기」 요소의 Key 가 레지스트리에 있어야 한다").not.toBeNull();
-    const deleteKey = DELETE_KEY ?? "(Key 없음)";
     const { RESULT_BODY_CHILD_ORDER } = await import("@/server/result-view/assemble");
+    // 이 TC 는 판매가 열린 ko 판만 본다. 지우기 요소의 글은 ko 로캘 사전(`apps/web/i18n/ko/ui.json`)의 deleteReading.summary 값이다.
+    expect(locale, "판매가 열린 판의 로캘").toBe("ko");
+    const koUi = (await import("@/i18n/ko/ui.json")).default as { deleteReading?: { summary?: unknown } };
+    const deleteSummary = foldText(String(koUi.deleteReading?.summary ?? ""));
+    expect(deleteSummary, "ko 사전의 deleteReading.summary").not.toBe("");
 
     for (const [personName, person] of PERSONS) {
       const { resultId } = await createResult(person, locale);
+      // 성별 없이 만든 P3 에는 안내 카드가 없다(TASK-5 수리 결정 (2)). 안내 카드 자리와 paid_slot 단언은 P1·P2 에만 건다.
+      const hasGuideCard = personName !== "P3";
       for (const browser of BROWSERS) {
         const what = `${personName} ${BROWSER_LABEL[browser]}`;
         const document = await renderResult(what, locale, resultId, browser);
@@ -143,25 +165,26 @@ describe("결과 화면 덩어리 순서와 머리", () => {
         expect(body.contains(nextActions), `${what} next_actions 가 result_body 밖에 있다`).toBe(false);
 
         const afterKey = browser === "creator" ? REACTION_LIST_KEY : TIMING_BLOCK_KEY;
-        const creatorSlots: readonly (readonly [string, string])[] = [
-          ["result_title", epicKey("03.result_title")],
-          ["type_block", TYPE_BLOCK_KEY],
-          ["fortune_summary", FORTUNE_SUMMARY_KEY],
-          ["guide_card", epicKey("03.guide_card")],
-          ["section_group_heading", epicKey("03.section_group_heading")],
-          ["after_sections", afterKey],
-          ["next_actions", epicKey("03.next_actions")],
-          ["delete", deleteKey],
+        const byUxKey = (key: string) => () => allByKey(document, key);
+        const creatorSlots: readonly (readonly [string, () => Element[]])[] = [
+          ["result_title", byUxKey(epicKey("03.result_title"))],
+          ["type_block", byUxKey(TYPE_BLOCK_KEY)],
+          ["fortune_summary", byUxKey(FORTUNE_SUMMARY_KEY)],
+          ...(hasGuideCard ? [["guide_card", byUxKey(epicKey("03.guide_card"))] as const] : []),
+          ["section_group_heading", byUxKey(epicKey("03.section_group_heading"))],
+          ["after_sections", byUxKey(afterKey)],
+          ["next_actions", byUxKey(epicKey("03.next_actions"))],
+          ["delete", () => deleteElements(document, deleteSummary)],
         ];
         // 원문은 여덟 요소가 1개씩인 것을 만든 브라우저에만 요구한다. 다른 브라우저는 보이는 요소끼리 같은 순서면 된다.
         // 「이 결과 지우기」 는 만든 사람에게만 보이므로 다른 브라우저에서는 있을 때만 순서에 넣는다.
         const slots =
           browser === "creator"
             ? creatorSlots
-            : creatorSlots.filter(([name, key]) => name !== "delete" || allByKey(document, key).length > 0);
+            : creatorSlots.filter(([name, find]) => name !== "delete" || find().length > 0);
         const present: [string, Element][] = [];
-        for (const [name, key] of slots) {
-          const all = allByKey(document, key);
+        for (const [name, find] of slots) {
+          const all = find();
           if (name === "section_group_heading") expect(all.length, `${what} ${name} 수`).toBeGreaterThanOrEqual(1);
           else expect(all, `${what} ${name} 수`).toHaveLength(1);
           present.push([name, found(all[0], `${what} ${name}`)]);
@@ -169,9 +192,11 @@ describe("결과 화면 덩어리 순서와 머리", () => {
         const ordered = [...present].sort((a, b) => (isBefore(a[1], b[1]) ? -1 : 1)).map(([name]) => name);
         expect(ordered, `${what} 문서 순서`).toEqual(slots.map(([name]) => name));
 
-        const guideCard = found(present.find(([name]) => name === "guide_card")?.[1], `${what} guide_card`);
-        expect(guideCard.closest(`[data-ux-key="${PAID_SLOT_KEY}"]`), `${what} guide_card 의 paid_slot 조상`).not.toBeNull();
-        expect(childKeys(body), `${what} result_body 직계 자식`).toEqual([...RESULT_BODY_CHILD_ORDER.slice(0, 4), afterKey]);
+        if (hasGuideCard) {
+          const guideCard = found(present.find(([name]) => name === "guide_card")?.[1], `${what} guide_card`);
+          expect(guideCard.closest(`[data-ux-key="${PAID_SLOT_KEY}"]`), `${what} guide_card 의 paid_slot 조상`).not.toBeNull();
+          expect(childKeys(body), `${what} result_body 직계 자식`).toEqual([...RESULT_BODY_CHILD_ORDER.slice(0, 4), afterKey]);
+        }
       }
     }
 

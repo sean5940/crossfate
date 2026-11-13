@@ -264,6 +264,13 @@ describe("판매가 꺼진 판과 잠긴 궁합 화면", () => {
       cases: { edition: string; screen: Screen; paidSlotPresent: boolean; noticeKey: string | null }[];
     };
     const { getMessages } = await import("@/i18n/messages");
+    const saleDictionary = (await import("@/i18n/sale.json")).default as Record<string, unknown>;
+    // 골든 noticeKey 는 문구 사전의 점 경로다. `sale.` 로 시작하면 판매 안내 사전(`apps/web/i18n/sale.json`, 로캘이 첫 칸)에 있고
+    // 그 밖은 로캘 사전(`getMessages(locale)`)에 있다. 어느 쪽이든 그 키의 지금 값과 견준다(테스트 계획 TC-014 「골든의 문구 사전 키의 지금 값」).
+    const messageAt = (key: string, locale: AppLocale): unknown => {
+      const [dictionary, path] = key.startsWith("sale.") ? [saleDictionary, key.slice("sale.".length)] : [getMessages(locale), key];
+      return path.split(".").reduce<unknown>((value, part) => (value as Record<string, unknown> | undefined)?.[part], dictionary);
+    };
 
     for (const kind of ["en", "ko-foreign"] as const satisfies readonly SalesOffKind[]) {
       for (const screen of SCREENS) {
@@ -286,7 +293,9 @@ describe("판매가 꺼진 판과 잠긴 궁합 화면", () => {
         }
 
         const row = found(golden.cases.find((candidate) => candidate.edition === kind && candidate.screen === screen), `${what} 골든 행`);
-        const noticeText = row.noticeKey === null ? null : foldText(String(row.noticeKey.split(".").reduce<unknown>((value, part) => (value as Record<string, unknown> | undefined)?.[part], getMessages(locale))));
+        const noticeValue = row.noticeKey === null ? null : messageAt(row.noticeKey, locale);
+        if (row.noticeKey !== null) expect(typeof noticeValue, `${what} 골든 문구 키 ${row.noticeKey} 의 지금 값`).toBe("string");
+        const noticeText = noticeValue === null ? null : foldText(String(noticeValue));
         const bodyText = foldText(document.body.textContent);
         const slot = byKey(document, PAID_SLOT_KEY);
         const present = screen === "result" ? slot !== null : noticeText !== null && bodyText.includes(noticeText);
