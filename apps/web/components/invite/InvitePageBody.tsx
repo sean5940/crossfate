@@ -7,6 +7,7 @@ import type { JSX } from "react";
 
 import type { AppLocale } from "@/i18n/config";
 import formsDictionary from "@/i18n/epic-20261104-forms.json";
+import { getMessages } from "@/i18n/messages";
 import type { InviteRole } from "@/server/invite/invite-role";
 
 export interface InvitePageBodyProps {
@@ -36,7 +37,7 @@ const FORMS_DICTIONARY: Readonly<Record<string, FormsDictionaryLocale>> = formsD
 
 /**
  * 사전에 없는 로캘은 한국어 문구를 돌려준다.
- * 사전에 `submit` 키가 없어 빈 문자열로 둔다. 버튼 이름을 어디서 읽을지는 구현 task 가 정한다.
+ * 제출 버튼 이름은 새 사전 키를 만들지 않고 지금 초대 화면 문구(`ui.invite.submit`)에서 읽는다.
  */
 export function getInviteFormMessages(locale: AppLocale): InviteFormMessages {
   const messages = Object.hasOwn(FORMS_DICTIONARY, locale) ? FORMS_DICTIONARY[locale] : undefined;
@@ -44,7 +45,7 @@ export function getInviteFormMessages(locale: AppLocale): InviteFormMessages {
   return {
     titleGuest: invite.formTitleGuest,
     titleOwner: invite.formTitleOwner,
-    submit: "",
+    submit: getMessages(locale).ui.invite.submit,
     loading: invite.loading,
   };
 }

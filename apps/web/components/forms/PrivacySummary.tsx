@@ -6,6 +6,8 @@ import type { JSX } from "react";
 
 import type { AppLocale } from "@/i18n/config";
 import formsDictionary from "@/i18n/epic-20261104-forms.json";
+import { PRIVACY_SLUG } from "@/i18n/legal/editions";
+import { publicPath } from "@/i18n/public-path";
 
 export interface PrivacySummaryProps {
   screen: "02" | "06";
@@ -34,8 +36,7 @@ export function getFormPrivacyMessages(locale: AppLocale): FormPrivacyMessages {
   return (messages ?? formsDictionary.ko).formPrivacy;
 }
 
-/** 스텁이다. 처리방침 주소는 구현 task 가 채운다. */
+/** 로캘에 맞는 개인정보처리방침 주소다. */
 export function privacyPolicyHref(locale: AppLocale): string {
-  void locale;
-  return "";
+  return publicPath(locale, `/legal/${PRIVACY_SLUG}`);
 }
