@@ -177,6 +177,8 @@ batch 뒤 메인이 고친 것과 마지막 확인(2026-11-13):
 - SEO 본문 골든 TC-seo-geo-aeo-015(`test/acceptance/seo-geo-aeo/golden-body-text.test.ts`)가 결정 (1)로 red 다. 단독 실행 diff 가 유형 페이지마다 새 한 줄뿐이라 이 변경이 의도한 차이다. 골든 다시 뽑기는 QA 소유라 시험 수정으로 넘긴다. 같은 실행의 TC-seo-geo-aeo-010(비공개 페이지 골든)도 red 인데 결과 화면 배치 변경(앞 batch)에서 온 것으로 보고 이 커밋 전 판에서 따로 돌려 보지는 않았다(미확정).
 - 시험: `apps/web/lib/__tests__/typeShownNames.test.ts`(새 케이스 3개 / 유형 32개 × 로캘 둘 조합, 받침에 맞는 「로」, 앞말 없는 로캘 null). revert-to-red: `joinNames` 한국어 갈래에서 `withJosa` 를 빼고 「로」 를 고정하자 「끝 이름에 받침에 맞는 로」 케이스가 「노을빛 표범로도」 로 red(1건) 인 것을 확인하고 되돌렸다.
 
+- 결정 기록 (2026-11-13, 하네스): `integration_test/acceptance/epic-20261104/task5-entry.test.ts`, `integration_test/acceptance/epic-20261104/task5-result.test.ts`, `test/acceptance/seo-geo-aeo/golden-body-text.test.ts` 은 낡았거나 테스트 계획과 달라 이 task 구현 위에서 red 였다. 엔지니어 쓰기 범위 밖이라 이 PR 에서 바꾸지 않았고 QA 시험 수정 task TASK-17(PR #503)가 테스트 계획대로 고쳐 에픽 브랜치에 머지했다. 이 브랜치에 에픽 브랜치를 합쳤고 V 판정은 합친 코드에서 다시 돈 검증 결과를 따른다 <!-- test-fix: TASK-17 -->
+
 ## N. Notes
 
 - 착수 지점: ee5d13ec
