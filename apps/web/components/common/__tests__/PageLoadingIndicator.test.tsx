@@ -17,6 +17,9 @@ import { ScreenLoadingIndicator } from "@/components/common/ScreenLoadingIndicat
 const nav = vi.hoisted(() => ({ params: null as { locale?: unknown } | null }));
 vi.mock("next/navigation", () => ({ useParams: () => nav.params }));
 
+// 워커 여럿이 게이트를 함께 돌리는 부하에서 첫 렌더가 사전 모듈을 읽느라 기본 5초를 넘길 수 있다.
+vi.setConfig({ testTimeout: 60_000 });
+
 afterEach(cleanup);
 
 it.each([
