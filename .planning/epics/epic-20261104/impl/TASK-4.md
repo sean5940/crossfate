@@ -170,6 +170,17 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 | 15 | V2 충족 · `corepack pnpm test integration_test/acceptance/epic-20261104/task4-copy` 4/4 통과(TC-032 2 · TC-035 2). V5 일부 충족 · Grep 「섞어 쓴다」 0건. 7절 「문장」 줄을 「화면 문장은 해요체, 약관 본문만 합니다체」 로 바꾸고 축 설명 문단의 「~봅니다로 끝나도 된다」 를 해요체로 고침. 계획의 새 `haeyo-violations.test.ts` 는 쓰지 않았다: `ui.json` `purchase.devNotice` 가 `scripts/smoke-lib.mjs`(V5 허용 경로 밖) 때문에 옛 글로 남아 이 task 몫 출처 위반 0 을 단언하면 예외 목록을 시험 안에 하나 더 두게 된다. 허용 목록을 둘로 나누지 않으려고 뺐고 위반 0 판정은 `haeyo-check.ts` 와 TASK-6 의 TC-030 이 맡는다 | worktree 라 MCP 막힘, 문서만 바꿈 | 해당 없음(문서 변경) | 테스트: 새 시험 없음. 인수 `integration_test/acceptance/epic-20261104/task4-copy.test.ts` 로 확인<br>테스트 이름: TC-epic-20261104-035 두 건 · TC-epic-20261104-032 두 건<br>케이스 판단: 문서 줄 바꿈이라 인수 시험이 그대로 판정<br>주석 문체: 해당 없음 |
 | 16 | V1 충족(마지막 전체 래퍼, PR 본문에 결과 줄). `STYLE_RULES_KO` 머리 주석의 기준 커밋을 batch 15 커밋 `0c86bf31be848bdbaca7b41913d324d991ad398d` 로 맞추고 표 행 번호를 지금 줄(133·135·137·138, 제외 134·136)로 고침. 규칙 값은 그대로 | worktree 라 MCP 막힘, 주석·출처 문자열만 바꿈. 출처 문자열을 단언하는 시험 없음(Grep) | 해당 없음(주석·출처 문자열) | 테스트: 새 시험 없음. `apps/web/server/results/__tests__/korean-style.test.ts` 가 규칙 값을 그대로 확인<br>테스트 이름: 기존 그대로<br>케이스 판단: 행 번호·sha 는 시험이 고정하지 않는다<br>주석 문체: 해당 없음 |
 
+| 17 | 리뷰 지적 고침 · V1 충족(전체 래퍼 결과는 6.2) · `haeyo-check.ts` 를 직접 실행할 때 목록을 모으다 던지면 종료 코드 2 로 끝내 위반 1 과 가른다. `main` 이 돌려주는 값과 시험은 그대로 | skip: 직접 실행 분기 안만 바꿔 export 변경 없음 | 해당 없음(직접 실행 분기의 오류 처리, 시험은 `main` 만 부른다) | 테스트: 새 시험 없음. `apps/web/scripts/qa/__tests__/haeyo-check.test.ts` 가 `main` 을 그대로 확인<br>테스트 이름: 기존 그대로<br>케이스 판단: 직접 실행 분기는 시험이 부르지 않는다<br>주석 문체: 새 주석 두 줄 직역·의인화·자리 0건 |
+
+### 6.2 마무리 확인 (2026-11-13 재개 세션)
+
+- 전체 래퍼 `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base origin/epic/epic-20261104`: batch 16 커밋(`74868ee4`)에서 `GATE_VERIFY_RESULT=green checks=5`. batch 17 뒤 다시 돌린 결과는 PR 본문 확인 기록에 적는다.
+- V2·V3: `corepack pnpm test integration_test/acceptance/epic-20261104/task4-copy test/acceptance/epic-20261104/task4-selection-golden` 7/7 통과.
+- V4: `haeyo-check.ts` 출력 4줄 — `apps/web/i18n/ko/ui.json` 2(`purchase.devNotice`, batch 9 사유)·`apps/web/i18n/open-step-checkout.json` 2(`openStepContract.deliveryMethod`, 판정 요약 4). `ui.json` 은 이 task 가 고친 출처라 V4 는 **미충족**이다. 닫으려면 `scripts/smoke-lib.mjs` 9행 `DEV_NOTICE` 를 새 글 앞부분으로 바꾸거나 `ui.json` 에서 읽게 해야 하는데 그 파일이 V5 허용 경로 밖이다. V4 와 V5 가 함께 서지 않아 사람 판단으로 넘긴다.
+- V5: `git diff --name-only origin/epic/epic-20261104...HEAD` 가 허용 경로만 내고 금지 경로 0.
+- `verify_reported_tests.py --base f95eac4d`: `REPORTED_TESTS=green diff=17 missing=0`.
+- 리뷰(code-reviewer) 남은 확인 사항: `STYLE_RULES_KO` 의 `banned-ai` 가운데 합쇼체 꼴 넷(`뜻입니다`·`로 봅니다`·`형태입니다`·`타고났습니다`)은 해요체 전환 뒤 걸릴 문장이 없다(규칙 값은 ADR 몫이라 바꾸지 않음). 약관 본문 `legal/KR.ko.json` 의 상품 이름(「그룹 상세」·「축별 점수」)과 결제창 주문 이름이 화면 새 이름과 다르다(약관은 범위 밖). 네 해설 페이지 링크의 자간·색 변경은 실화면으로 보지 못했다. `scripts/smoke.mjs` 는 개발 서버로 돌리지 못했다.
+
 ### 6.1 결정 기록: 앞 에픽 인수 시험의 낡은 기대값(시험 수정 요청)
 
 - 인수 시험 전체(`corepack pnpm test test/acceptance integration_test/acceptance`)를 cut base(`origin/epic/epic-20261104`, `f95eac4d`)와 이 가지 HEAD 에서 따로 돌려 vitest JSON 리포트의 실패 testcase 이름으로 견줬다. HEAD 에서만 실패하는 것이 51개 파일 65건이다. base 에서만 실패하던 TC-epic-20261104-030 견본·032·033·035 는 HEAD 에서 통과한다. 두 판에서 함께 실패하는 이 에픽 TC(001~029·036·037·040~046 등)는 다른 task 몫이다.
