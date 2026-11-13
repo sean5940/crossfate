@@ -107,9 +107,9 @@ export default async function TypePage({ params }: Params) {
       {ld && <JsonLdScript json={ld} />}
       <Link
         href={localePath(locale, "/")}
-        className="font-display text-xs tracking-[0.35em] text-[var(--color-gold)]/70"
+        className="font-display text-xs text-[var(--color-gold-soft)]"
       >
-        CROSSFATE
+        {ui.meta.brand}
       </Link>
 
       <p className="mt-4 text-[13px] text-[var(--color-muted)]">{t.eyebrow}</p>

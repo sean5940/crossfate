@@ -59,9 +59,9 @@ export default async function SystemPage({ params }: Params) {
       {ld && <JsonLdScript json={ld} />}
       <Link
         href={localePath(locale, "/")}
-        className="font-display text-xs tracking-[0.35em] text-[var(--color-gold)]/70"
+        className="font-display text-xs text-[var(--color-gold-soft)]"
       >
-        CROSSFATE
+        {ui.meta.brand}
       </Link>
 
       <h1 className="mt-4 font-display text-3xl font-bold sm:text-4xl">

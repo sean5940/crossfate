@@ -130,9 +130,9 @@ export default async function LegalPage({ params }: Params) {
     <main className="mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20">
       <Link
         href={localePath(locale, "/")}
-        className="font-display text-xs tracking-[0.35em] text-[var(--color-gold)]/70"
+        className="font-display text-xs text-[var(--color-gold-soft)]"
       >
-        CROSSFATE
+        {ui.meta.brand}
       </Link>
 
       {notice && (
