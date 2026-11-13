@@ -89,7 +89,8 @@ const [DEEP_MEMBER, , TIPS_TITLE, BUY_BUTTON, PAST_YEAR_ITEM, ALL_LEFT_NOTICE, S
 
 const NOW = kstAt("2028-01-01", "00:00:00");
 const NEW_YEAR_BUY_BUTTON = periodDeepMessagesKo("group-deep", "2028", true).notBought.buyButton;
-const NEW_YEAR_BUY_TEXT = NEW_YEAR_BUY_BUTTON;
+/** 「없어야 한다」 단언이 쓰는 글이다. 가격 꼬리(` · ` 뒤)를 뗀 「…구매하기」 앞부분이라 가격이 다르게 붙은 버튼도 잡는다. */
+const NEW_YEAR_BUY_TEXT = NEW_YEAR_BUY_BUTTON.split(" · ")[0] as string;
 const TITLE_2028 = "2028년 같이 일하는 요령";
 
 /** 동료 1·3 이 판을 만든 때 남긴 기록이다. */

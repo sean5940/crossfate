@@ -143,7 +143,7 @@ function expectContainsAll(element: HTMLElement, parts: readonly string[], what:
 /** 제공 방법·청약철회 안내·결제 확인 칸·결제 버튼 네 요소가 열어보기 흐름을 알리는지 본다. */
 function expectOpenFlowElements(container: HTMLElement, state: string, product: PremiumProduct): void {
   const delivery = found(keyedCheckout(container, "delivery_method"), `${state} delivery_method`);
-  expect(delivery.textContent?.trim(), `${state} 제공 방법 문구`).toBe(UXDR_0003.checkout.deliveryMethod);
+  expect(delivery.textContent?.trim(), `${state} 제공 방법 문구`).toBe(getCheckoutLegalMessages("ko", product, new Date()).deliveryMethod);
   expectContainsAll(delivery, ["목차와 열어보기 버튼", "열어보기를 눌러야"], `${state} 제공 방법`);
 
   const withdrawal = found(keyedCheckout(container, "withdrawal_notice"), `${state} withdrawal_notice`);
