@@ -1,137 +1,139 @@
 /**
- * 유형 그림을 옮기고 줄인다.
+ * 유형 그림 SVG 를 넣는다 (ADR-0029 2.10).
  *
- * 만들어 온 그림은 한 변이 1024 픽셀에 장당 1.5메가쯤 된다. 화면에서는
- * 170 픽셀로 쓰고 유형 페이지에서도 180 픽셀이라 그대로 두면 쓰지도 않을
- * 화소를 내려받게 된다. 저장소에도 부담이다.
+ * 유형 그림은 32 유형마다 SVG 한 장이다. 결과 화면·궁합 카드·유형 해설·공유 이미지가
+ * 같은 파일(`apps/web/public/types/<그림 이름>.svg`)을 쓴다. 그림 이름은
+ * `packages/narrate/src/typeNames.ts` 의 유형 이름 대응을 따르고 확장자만 `.svg` 다.
  *
- * 한 변 512 픽셀 웹피로 줄여 넣는다. 레티나 화면에서도 넉넉하고 크기는
- * 스무 배 넘게 줄어든다.
+ * 넣기 전에 그림마다 규칙을 본다. 하나라도 어기면 아무것도 쓰지 않고 멈춘다.
+ * - 칠 색(`fill`·`stroke`·`stop-color` 와 `style` 안 같은 속성)은 파스텔 토큰 값만 쓴다.
+ *   `none`·`currentColor`·그라데이션 참조(`url(#…)`)는 색으로 치지 않는다.
+ * - `filter`·`mask`·`opacity`(어느 꼴이든)·`xlink:href`·외부 주소 `href` 를 쓰지 않는다.
+ *   공유 이미지를 그리는 satori 가 이것들을 그리지 못한다(ADR-0029 3절).
  *
- * 공유 이미지용으로 jpeg 도 하나 더 만든다. 공유 이미지를 그리는 Satori 는
- * png, jpeg, gif, svg 만 읽고 웹피를 넘기면 오류를 낸다. 공유 이미지에서는
- * 가장 크게 써도 380 픽셀이라 한 변 400 픽셀이면 된다. 공유 이미지가 이
- * jpeg 를 자기 주소로 가져가므로 웹피와 같은 public/types 에 둔다.
+ * 다 통과하면 SVG 를 옮기고 두 해시를 다시 쓴다.
+ * - `apps/web/lib/design/type-emblems.sha256.json`: 유형 키마다 SVG 파일 sha256. 시각 회귀 기준이다.
+ * - `apps/web/lib/artVersion.ts`: 그림 묶음 해시. 그림은 1년 immutable 캐시라 주소 뒤 `?v=` 가 바뀌어야
+ *   새 그림이 나간다. 계산 방식은 `apps/web/lib/__tests__/typeArt.test.ts` 와 같아야 한다.
  *
- * 원본 파일 이름은 만든 도구가 붙인 차례를 따른다. 유형 순서와 맞춰
- * 이름을 바꾼다.
+ * 32장이 다 없으면 해시를 쓰지 않는다(그림만 일부 바꿔 내보내지 않는다, UXDR-0022).
  *
  * 사용법:
- *   node scripts/import-type-art.mjs <원본 폴더> [--prefix hawk_] [--offset 3]
+ *   node scripts/import-type-art.mjs <SVG 폴더>
  */
 
 import { createHash } from "node:crypto";
-import {
-  existsSync,
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-  statSync,
-  writeFileSync,
-} from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-import sharp from "sharp";
-
-const [, , sourceDir, ...rest] = process.argv;
+const [, , sourceDir] = process.argv;
 
 if (!sourceDir) {
-  console.error(
-    "원본 폴더를 알려주세요.\n" +
-      "  node scripts/import-type-art.mjs ~/Downloads/그림폴더",
-  );
+  console.error("SVG 폴더를 알려주세요.\n  node scripts/import-type-art.mjs ~/Downloads/유형그림");
   process.exit(1);
 }
 
-function flag(name, fallback) {
-  const i = rest.indexOf(`--${name}`);
-  return i >= 0 && rest[i + 1] ? rest[i + 1] : fallback;
+/** 유형 키와 그림 이름 쌍을 코드에 적힌 차례대로 읽는다. */
+function typeArtPairs() {
+  const src = readFileSync(path.join("packages", "narrate", "src", "typeNames.ts"), "utf8");
+  return [...src.matchAll(/"([^"]+)": "([a-z-]+)\.\w+",/g)].map((m) => ({ key: m[1], name: m[2] }));
 }
 
-const prefix = flag("prefix", "hawk_");
-/** 원본의 첫 번째 그림이 몇 번으로 시작하는지. */
-const offset = Number(flag("offset", "3"));
-/** 한 변 길이. 화면에서 170 픽셀로 쓰므로 레티나까지 넉넉하다. */
-const size = Number(flag("size", "512"));
-
-/** 코드에 적힌 유형 순서를 그대로 쓴다. 문서 표와 같은 차례다. */
-function typeOrder() {
-  const src = readFileSync(
-    path.join("packages", "narrate", "src", "typeNames.ts"),
-    "utf8",
-  );
-  return [...src.matchAll(/art: "([a-z-]+)\.\w+"/g)].map((m) => m[1]);
+/** 파스텔 토큰 값을 소문자로 읽는다. 정본은 `apps/web/lib/design/pastel-tokens.ts` 다. */
+function pastelTokenValues() {
+  const src = readFileSync(path.join("apps", "web", "lib", "design", "pastel-tokens.ts"), "utf8");
+  const block = src.match(/PASTEL_TOKENS = \{([\s\S]*?)\}/)?.[1] ?? "";
+  return [...block.matchAll(/:\s*"(#[0-9a-fA-F]+)"/g)].map((m) => m[1].toLowerCase());
 }
 
-const names = typeOrder();
-// 화면용 웹피와 공유 이미지용 jpeg 를 같은 폴더에 나란히 둔다. 공유 이미지가
-// jpeg 를 자기 주소로 가져가므로 브라우저가 받는 정적 자산 자리에 있어야 한다.
+/** `apps/web/lib/design/type-emblems.ts` 의 `svgPaintColors` 와 같은 규칙이다. */
+function svgPaintColors(svg) {
+  const found = new Set();
+  const add = (raw) => {
+    const value = raw.trim().replace(/\s+/g, "").toLowerCase();
+    if (value === "" || value === "none" || value === "currentcolor" || value === "transparent" || value.startsWith("url(")) return;
+    found.add(value);
+  };
+  for (const m of svg.matchAll(/(?<![\w-])(?:fill|stroke|stop-color)\s*=\s*(["'])(.*?)\1/gi)) add(m[2]);
+  for (const m of svg.matchAll(/(?<![\w-])style\s*=\s*(["'])(.*?)\1/gi)) {
+    for (const declaration of m[2].split(";")) {
+      const [property, ...rest] = declaration.split(":");
+      if (/^\s*(?:fill|stroke|stop-color)\s*$/i.test(property)) add(rest.join(":"));
+    }
+  }
+  return [...found];
+}
+
+const FORBIDDEN = [
+  [/<filter\b/i, "filter"],
+  [/<mask\b/i, "mask"],
+  [/opacity/i, "opacity"],
+  [/xlink:href/i, "xlink:href"],
+  [/href\s*=\s*["']https?:/i, "외부 href"],
+];
+
+const pairs = typeArtPairs();
+const allowed = new Set(pastelTokenValues());
 const outDir = path.join("apps", "web", "public", "types");
 mkdirSync(outDir, { recursive: true });
 
-console.log(`\n유형 ${names.length} 가지, 원본 ${prefix}${String(offset).padStart(2, "0")} 부터\n`);
-
-let done = 0;
-let bytesIn = 0;
-let bytesOut = 0;
 const missing = [];
+const problems = [];
+const ready = [];
 
-for (let i = 0; i < names.length; i += 1) {
-  const num = String(i + offset).padStart(2, "0");
-  const source = path.join(sourceDir, `${prefix}${num}.png`);
-
+for (const { key, name } of pairs) {
+  const source = path.join(sourceDir, `${name}.svg`);
   if (!existsSync(source)) {
-    missing.push(`${String(i + 1).padStart(2, " ")}. ${names[i]} (${prefix}${num}.png)`);
+    missing.push(`${name}.svg`);
     continue;
   }
-
-  const target = path.join(outDir, `${names[i]}.webp`);
-  await sharp(source)
-    .resize(size, size, { fit: "cover" })
-    .webp({ quality: 82 })
-    .toFile(target);
-
-  const shareTarget = path.join(outDir, `${names[i]}.jpg`);
-  await sharp(source)
-    .resize(400, 400, { fit: "cover" })
-    .jpeg({ quality: 85, mozjpeg: true })
-    .toFile(shareTarget);
-
-  bytesIn += statSync(source).size;
-  bytesOut += statSync(target).size + statSync(shareTarget).size;
-  done += 1;
+  const svg = readFileSync(source, "utf8");
+  for (const [pattern, label] of FORBIDDEN) {
+    if (pattern.test(svg)) problems.push(`${name}.svg: ${label} 를 쓴다`);
+  }
+  const colors = svgPaintColors(svg);
+  if (colors.length === 0) problems.push(`${name}.svg: 칠 색이 없다`);
+  for (const color of colors) {
+    if (!allowed.has(color)) problems.push(`${name}.svg: 토큰 밖 색 ${color}`);
+  }
+  ready.push({ key, name, svg });
 }
 
-const mb = (n) => `${(n / 1024 / 1024).toFixed(1)}MB`;
-console.log(`옮김: ${done} 장`);
-if (done > 0) {
-  console.log(`크기: ${mb(bytesIn)} -> ${mb(bytesOut)}`);
+console.log(`\n유형 ${pairs.length} 가지, 준비된 그림 ${ready.length} 장\n`);
+
+if (problems.length > 0) {
+  console.error("규칙을 어긴 그림이 있어 아무것도 쓰지 않았습니다.");
+  for (const p of problems) console.error(`  ${p}`);
+  process.exit(1);
 }
+if (missing.length > 0) {
+  console.error(`아직 없는 그림 ${missing.length} 장이 있어 아무것도 쓰지 않았습니다.`);
+  for (const m of missing) console.error(`  ${m}`);
+  process.exit(1);
+}
+
+const manifest = {};
+for (const { key, name, svg } of ready) {
+  const target = path.join(outDir, `${name}.svg`);
+  writeFileSync(target, svg);
+  manifest[key] = createHash("sha256").update(readFileSync(target)).digest("hex");
+}
+
+const manifestFile = path.join("apps", "web", "lib", "design", "type-emblems.sha256.json");
+writeFileSync(manifestFile, `${JSON.stringify(manifest, null, 2)}\n`);
+console.log(`유형별 해시: ${manifestFile}`);
 
 /**
- * 그림 묶음의 해시를 다시 쓴다.
- *
- * 그림은 1년 동안 캐시되므로(public/_headers) 그림이 바뀌면 주소가 바뀌어야
- * 브라우저가 새 그림을 받는다. 화면과 공유 이미지가 이 값을 주소 뒤에 붙인다.
- * 계산 방식은 lib/__tests__/typeArt.test.ts 와 같아야 한다.
+ * 그림 묶음의 해시를 다시 쓴다. 파일 이름 차례대로 이름과 내용을 이어 sha256 을 구한 앞 10자다.
+ * 계산 방식은 apps/web/lib/__tests__/typeArt.test.ts 와 같아야 한다.
  */
 const hash = createHash("sha256");
-for (const f of readdirSync(outDir).filter((f) => /\.(webp|jpg)$/.test(f)).sort()) {
+for (const f of readdirSync(outDir).filter((f) => /\.svg$/.test(f)).sort()) {
   hash.update(f);
   hash.update(readFileSync(path.join(outDir, f)));
 }
 const version = hash.digest("hex").slice(0, 10);
 const versionFile = path.join("apps", "web", "lib", "artVersion.ts");
 const before = readFileSync(versionFile, "utf8");
-writeFileSync(
-  versionFile,
-  before.replace(/ART_VERSION = "[^"]*"/, `ART_VERSION = "${version}"`),
-);
-console.log(`그림 해시: ${version}`);
-
-if (missing.length > 0) {
-  console.log(`\n아직 없는 것 ${missing.length} 장:`);
-  for (const m of missing) console.log(`  ${m}`);
-  console.log("\n나머지가 준비되면 같은 명령을 다시 돌리면 됩니다.");
-}
-console.log();
+writeFileSync(versionFile, before.replace(/ART_VERSION = "[^"]*"/, `ART_VERSION = "${version}"`));
+console.log(`그림 해시: ${version}\n`);
