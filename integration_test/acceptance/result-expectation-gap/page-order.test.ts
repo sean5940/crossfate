@@ -143,6 +143,7 @@ describe("결과 본문 배치", () => {
       }
       const slot = locale === "ko" ? firstByKey(document, "01.paid_slot") : null;
       const later = [
+        firstByKey(document, "01.type_block"),
         firstByKey(document, "01.type_name"),
         firstByKey(document, "01.type_image"),
         firstByKey(document, "02.section_toggle"),

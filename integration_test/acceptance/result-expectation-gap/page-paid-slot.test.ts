@@ -195,6 +195,7 @@ describe("유료 안내 자리 위치", () => {
         expect(slot.closest(`[data-ux-key="${uxKey("02.section_list")}"]`), `${locale} ${label} 접힘 구획 목록 안`).toBeNull();
         expect(slot.closest(`[data-ux-key="${uxKey("02.section_body")}"]`), `${locale} ${label} 접힘 본문 안`).toBeNull();
         expect(isHidden(slot), `${locale} ${label} 유료 안내 자리 숨김`).toBe(false);
+        expect(slot.closest("details:not([open])"), `${locale} ${label} 닫힌 details 안`).toBeNull();
 
         const entries = findAllByKey(slot, uxKey("01.paid_checkout_entry"));
         expect(entries.length, `${locale} ${label} 의 결제 진입 요소 수`).toBe(1);
@@ -237,7 +238,9 @@ describe("열기 전 본문 누출", () => {
         (element) => slots[0] === undefined || !slots[0].contains(element),
       );
       expect(outside.length, `${label} 유료 안내 자리 밖 open_to_unlock Key 수`).toBe(0);
-      return found(slots[0], "paid_slot");
+      const slot = found(slots[0], "paid_slot");
+      expect(isHidden(slot), `${label} 유료 안내 자리와 조상의 hidden`).toBe(false);
+      return slot;
     };
 
     // 같은 구매 상태·문맥의 ko 자리 안 data-ux-key 목록(문서 순서)이다. LOCALES 순서가 ko 먼저라는 데 기댄다.
