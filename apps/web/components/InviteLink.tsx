@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useI18n } from "@/i18n/client";
 import { publicPath } from "@/i18n/public-path";
 
-import { card } from "./ui";
+import { formUxKey } from "./forms/PrivacySummary";
 
 /** 초대 링크를 복사해 상대에게 보낸다. */
 export function InviteLink({ readingId }: { readingId: string }) {
@@ -42,28 +42,25 @@ export function InviteLink({ readingId }: { readingId: string }) {
     }
   }
 
+  // 상자·이름·주소 줄은 감싼 `SendLinkBox` 가 그린다. 여기서는 버튼 한 쌍만 낸다.
   return (
-    <div className={`mt-6 ${card} p-5`}>
-      <p className="text-[15px] font-semibold">{t.title}</p>
-      <p className="mt-1 text-[13px] leading-relaxed text-[var(--color-muted)]">
-        {t.body}
-      </p>
-      <div className="mt-4 flex gap-2">
-        <button
-          type="button"
-          onClick={share}
-          className="h-11 flex-1 rounded-full bg-[var(--color-gold)]/15 text-[14px] font-semibold text-[var(--color-gold)]"
-        >
-          {messages.share.share}
-        </button>
-        <button
-          type="button"
-          onClick={copy}
-          className="h-11 flex-1 rounded-full border border-[var(--color-line)] text-[14px] font-semibold text-[var(--color-text)]"
-        >
-          <span aria-live="polite">{copied ? t.copied : t.copy}</span>
-        </button>
-      </div>
-    </div>
+    <>
+      <button
+        type="button"
+        onClick={share}
+        data-ux-key={formUxKey("06", "send_link_share")}
+        className="h-11 flex-1 rounded-full bg-[var(--color-gold)]/15 text-[14px] font-semibold text-[var(--color-gold-soft)]"
+      >
+        {messages.share.share}
+      </button>
+      <button
+        type="button"
+        onClick={copy}
+        data-ux-key={formUxKey("06", "send_link_copy")}
+        className="h-11 flex-1 rounded-full border border-[var(--color-line)] text-[14px] font-semibold text-[var(--color-text)]"
+      >
+        <span aria-live="polite">{copied ? t.copied : t.copy}</span>
+      </button>
+    </>
   );
 }
