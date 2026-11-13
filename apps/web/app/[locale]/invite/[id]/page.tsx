@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { createMatch } from "@/app/actions";
 import { BirthForm } from "@/components/BirthForm";
 import { uxKeyGL } from "@/components/global-launch/ux-key";
+import { InviteFormClient } from "@/components/invite/InviteFormClient";
 import { InviteLink } from "@/components/InviteLink";
 import { card } from "@/components/ui";
 import { localePath } from "@/i18n/config";
@@ -13,6 +14,8 @@ import { rich } from "@/i18n/rich";
 import { pageContext } from "@/i18n/server";
 import { visitorCountry } from "@/lib/geo/visitor";
 import { getReading } from "@/lib/store";
+import { getInviteRoleCheck } from "@/server/invite/invite-role";
+import { readRequestCookieHeader } from "@/server/result-view/request-cookie";
 
 type Params = { params: Promise<{ locale: string; id: string }> };
 
@@ -34,6 +37,8 @@ export default async function InvitePage({ params }: Params) {
   const country = await visitorCountry(locale);
   const inviter = await getReading(id);
   if (!inviter) notFound();
+  // 초대 주소의 아이디가 곧 초대한 사람의 결과 아이디다. 그 결과의 소유 쿠키가 있으면 만든 사람이다.
+  const role = await getInviteRoleCheck().roleOf({ inviteId: id, inviterResultId: id }, await readRequestCookieHeader());
 
   const who = inviter.nickname
     ? fmt(t.whoNamed, { name: inviter.nickname })
@@ -89,19 +94,20 @@ export default async function InvitePage({ params }: Params) {
         </Link>
       </p>
 
-      <BirthForm
-        action={createMatch}
-        submitLabel={t.submit}
-        defaultCountry={country}
-        inviterId={id}
-        nicknameLabel={t.partnerNickname}
-        uxKeys={{
-          form: uxKeyGL("03", "partner_form"),
-          date: uxKeyGL("03", "partner_birth_input"),
-          submit: uxKeyGL("03", "partner_submit"),
-          error: uxKeyGL("03", "partner_error"),
-        }}
-      />
+      <InviteFormClient role={role} submit={createMatch}>
+        <BirthForm
+          submitLabel={t.submit}
+          defaultCountry={country}
+          inviterId={id}
+          nicknameLabel={t.partnerNickname}
+          uxKeys={{
+            form: uxKeyGL("03", "partner_form"),
+            date: uxKeyGL("03", "partner_birth_input"),
+            submit: uxKeyGL("03", "partner_submit"),
+            error: uxKeyGL("03", "partner_error"),
+          }}
+        />
+      </InviteFormClient>
     </main>
   );
 }

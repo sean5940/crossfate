@@ -8,12 +8,14 @@ import { fmt } from "@/i18n/format";
 import { offersLunar } from "@/lib/geo/place";
 import { formatBirthDate, formatBirthTime } from "@/lib/inputFormat";
 
+import { useInjectedFormAction } from "./invite/InviteFormClient";
 import { LoadingScreen } from "./LoadingScreen";
 import { BirthPlaceField } from "./place/BirthPlaceField";
 import { buttonPrimary, choice, field } from "./ui";
 
 interface Props {
-  action: (prev: FormState, formData: FormData) => Promise<FormState>;
+  /** 넘기지 않으면 감싼 `InviteFormClient` 가 건넨 제출 동작을 쓴다. */
+  action?: (prev: FormState, formData: FormData) => Promise<FormState>;
   submitLabel: string;
   /** 출생지에서 처음 골라 둘 나라. 페이지가 접속한 나라를 보고 정한다. */
   defaultCountry: string;
@@ -49,11 +51,14 @@ export function BirthForm({
 }: Props) {
   const { locale, t: messages } = useI18n();
   const t = messages.birthForm;
+  const injected = useInjectedFormAction();
+  const run = action ?? injected;
+  if (!run) throw new Error("BirthForm 은 action 을 받거나 InviteFormClient 안에서 그려야 합니다");
   const dateRef = useRef<HTMLInputElement>(null);
   const timeRef = useRef<HTMLInputElement>(null);
   const [state, formAction, pending] = useActionState<FormState, FormData>(
     async (prev, formData) => {
-      const next = await action(prev, formData);
+      const next = await run(prev, formData);
       // 틀린 칸만 비우고 그 칸으로 돌아간다. 나머지 입력은 그대로 둔다.
       const wrong =
         next.errorField === "date" ? dateRef.current
