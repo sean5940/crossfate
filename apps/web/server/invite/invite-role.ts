@@ -23,7 +23,9 @@ export function getInviteRoleCheck(): InviteRoleCheck {
       if (!invite.inviterResultId) return "guest";
       try {
         return (await getCreatorCheck().isCreator(invite.inviterResultId, cookieHeader)) ? "owner" : "guest";
-      } catch {
+      } catch (error) {
+        // 소유 확인이 던지면 받은 사람 배치로 그린다. 열쇠가 빠진 환경에서 만든 사람이 모두 guest 로 보이는 것을 로그로 가려낸다.
+        console.warn("[invite-role] 소유 확인 실패로 guest 로 판정", error);
         return "guest";
       }
     },
