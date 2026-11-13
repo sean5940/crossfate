@@ -98,7 +98,13 @@ afterEach(() => {
   resetEpicContext();
   document.head.querySelectorAll("script").forEach((script) => script.remove());
   document.body.innerHTML = "";
+  visit("/");
 });
+
+/** jsdom 주소를 같은 출처의 경로로 옮긴다. 화면을 그리기 전에 불러서 `page_location` 에 실제 경로가 실릴 기회를 만든다. */
+function visit(path: string): void {
+  window.history.replaceState(null, "", path);
+}
 
 /** 머리 단언이다. 시험 첫 줄에서 부른다. */
 async function head(): Promise<void> {
@@ -296,6 +302,8 @@ interface FlowRun {
 /**
  * P1 결과와 잠긴 궁합으로 새 이벤트가 나가는 네 동작을 차례로 한다.
  * 결과 화면에서 접힌 구획 하나 펼침, 받은 사람 초대 화면에서 P2 값 제출, 잠긴 궁합 화면의 보내기 상자 보임과 링크 복사다.
+ * 첫 화면 앞에서 `AnalyticsLoader` 를 `consent` 대로 그려 gtag.js script 가 동의에 따라 달라지는지 함께 본다.
+ * jsdom 은 script 를 내려받지 않고 네트워크 대역도 script 요청을 기록하지 못해서 head 의 gtag.js script 요소를 요청 한 건으로 센다.
  */
 async function runNewEventFlows(consent: Consent): Promise<FlowRun> {
   const { resultId, inviteId, matchId } = await createLockedMatch();
@@ -309,12 +317,18 @@ async function runNewEventFlows(consent: Consent): Promise<FlowRun> {
   const { resultPageElement } = await import("@/components/result-layout/result-page-element");
   const { invitePageElement, lockedMatchPageElement, fixtureDb } = await entry();
 
+  visit(`/ko/result/${resultId}`);
+  render(React.createElement(AnalyticsLoader, { measurementId: MEASUREMENT_ID, siteOrigin: "https://crossfate.app", consent }));
+  await settleEffects();
+  cleanup();
+
   render(await resultPageElement("ko", resultId));
   const closed = allByKey(document, SECTION_TOGGLE_KEY).find((toggle) => toggle.getAttribute("aria-expanded") === "false");
   if (closed !== undefined) press(closed);
   await settleEffects();
   cleanup();
 
+  visit(`/ko/invite/${inviteId}`);
   const { container } = render(await invitePageElement("ko", inviteId));
   await settleEffects();
   const form = (byKey(container, epicKey("06.invite_form")) ?? container.querySelector("form")) as HTMLFormElement | null;
@@ -326,6 +340,7 @@ async function runNewEventFlows(consent: Consent): Promise<FlowRun> {
   }
   cleanup();
 
+  visit(`/ko/match/${matchId}`);
   render(await lockedMatchPageElement("ko", matchId));
   const box = byKey(document, epicKey("07.share_box"));
   if (box !== null) act(() => observer.fire(box, { isIntersecting: true, intersectionRatio: 0.6 }));
@@ -335,7 +350,9 @@ async function runNewEventFlows(consent: Consent): Promise<FlowRun> {
 
   const created = await fixtureDb().prepare("select group_concat(id) as ids from matches").first<{ ids: string | null }>();
   const ids = [resultId, inviteId, matchId, ...(created?.ids ?? "").split(",").filter((id) => id !== "")];
-  return { probe, ids, gtagRequests: network.requests.filter((request) => request.url.includes("gtag/js")).map((request) => request.url) };
+  const scriptUrls = Array.from(document.head.querySelectorAll<HTMLScriptElement>('script[src*="gtag/js"]')).map((script) => script.src);
+  const networkUrls = network.requests.filter((request) => request.url.includes("gtag/js")).map((request) => request.url);
+  return { probe, ids, gtagRequests: [...scriptUrls, ...networkUrls] };
 }
 
 /** 한 시험 안에서 흐름을 두 번 돌릴 때 첫 흐름의 대역과 저장소 상태를 걷는다. */
@@ -347,6 +364,8 @@ async function resetBetweenRuns(): Promise<void> {
   resetIntersectionObserverStub();
   resetShareStubs();
   resetNetworkRecorder();
+  document.head.querySelectorAll("script").forEach((script) => script.remove());
+  visit("/");
   await resetFixtureWorld();
 }
 
@@ -382,7 +401,7 @@ describe("새 이벤트 다섯", () => {
       "양성 대조: 한 건도 나가지 않은 새 이벤트",
     ).toEqual([]);
     const text = JSON.stringify(probe.calls);
-    const forbidden = ["1990-05-17", "19900517", "08:30", "서울", "Seoul", "별빛테스트", ...ids];
+    const forbidden = ["1990-05-17", "19900517", "1985-11-03", "19851103", "08:30", "서울", "Seoul", "별빛테스트", ...ids];
     expect(forbidden.filter((token) => text.includes(token)), "호출 문자열에 나온 출생 입력·닉네임·아이디").toEqual([]);
   });
 
@@ -393,6 +412,7 @@ describe("새 이벤트 다섯", () => {
       NEW_EVENTS.filter((name) => callsNamed(granted.probe, name).length === 0),
       "양성 대조: 동의한 판에서 한 건도 나가지 않은 새 이벤트",
     ).toEqual([]);
+    expect(granted.gtagRequests.length, "양성 대조: 동의한 판의 gtag.js 요청 수").toBeGreaterThanOrEqual(1);
     await resetBetweenRuns();
 
     const denied = await runNewEventFlows("denied");
@@ -420,6 +440,7 @@ describe("GA4 가 막힌 판", () => {
     const { invitePageElement, lockedMatchPageElement, checkoutPageElement } = await entry();
 
     // 양성 대조: 차단 판에서 gtag.js 요청이 실제로 나가 실패해야 이 TC 가 GA4 를 막은 채 본 것이다.
+    // 네트워크 대역(`installNetworkRecorder`)은 fetch·xhr·beacon·EventSource 만 기록하고 script 요소의 요청은 못 본다. 그래서 요청은 script 요소로 세고 실패는 오류 이벤트로 보낸다.
     render(React.createElement(AnalyticsLoader, { measurementId: MEASUREMENT_ID, siteOrigin: "https://crossfate.app", consent: "granted" }));
     await settleEffects();
     const gtagScripts = Array.from(document.head.querySelectorAll('script[src*="gtag/js"]'));
@@ -446,11 +467,18 @@ describe("GA4 가 막힌 판", () => {
       fillForm(form, P2_INVITE_VALUES);
       fireEvent.submit(form);
     }
-    // 서버 처리기는 실제 입출력으로 끝난다. 가짜 시계는 그동안 멈춰 두고 궁합이 생긴 뒤에만 300ms 를 보낸다.
+    // 서버 처리기는 실제 입출력으로 끝난다. 가짜 시계는 그동안 멈춰 두고 궁합이 생긴 뒤 이동 타이머가 걸리기를 실제 시간으로 기다린다.
+    // 타이머가 걸린 뒤에는 50ms 씩 앞으로 보내며 이동이 불렸으면 멈춘다. 보내는 가짜 시간은 모두 300ms 를 넘기지 않는다.
     const deadline = Date.now() + 5000;
     while ((await matchCount()) < matchesBefore + 1 && Date.now() < deadline) await sleepReal(10);
-    await sleepReal(50);
-    await vi.advanceTimersByTimeAsync(300);
+    const timersBefore = vi.getTimerCount();
+    const armedBy = Date.now() + 2000;
+    while (vi.getTimerCount() <= timersBefore && Date.now() < armedBy) await sleepReal(10);
+    let advanced = 0;
+    while (advanced < 300 && location.assign.length === 0) {
+      await vi.advanceTimersByTimeAsync(50);
+      advanced += 50;
+    }
     vi.useRealTimers();
     expect(await matchCount(), "초대 제출로 새로 생긴 궁합 수").toBe(matchesBefore + 1);
     expect(location.assign.length, "300ms 안에 불린 location.assign 수").toBe(1);

@@ -160,21 +160,48 @@ const CSS_NAMED_COLORS = [
   "ivory", "beige", "khaki", "lavender", "orchid", "plum", "tan", "turquoise", "skyblue", "darkblue", "lightgray", "lightgrey", "darkgray", "darkgrey",
 ];
 
-/** 색 리터럴을 찾는다. 16진(3·4·6·8자리), rgb·rgba·hsl·hsla 호출, 색 속성 값으로 쓴 CSS 이름 색이다. */
-function findColorLiterals(source: string): string[] {
-  const hex = source.match(/#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})(?![0-9a-zA-Z])/g) ?? [];
-  const functions = source.match(/\b(?:rgba?|hsla?)\(/g) ?? [];
-  const named =
-    source.match(new RegExp(`\\b(?:color|background|backgroundColor|borderColor|fill|stroke)\\s*:\\s*["'\`](?:${CSS_NAMED_COLORS.join("|")})["'\`]`, "gi")) ?? [];
-  return [...hex, ...functions, ...named];
+/** 블록 주석과 줄 주석을 걷어 낸다. 줄 주석은 `https://` 처럼 `//` 앞에 `:` 나 따옴표가 붙은 것을 주소로 보고 둔다. */
+function stripComments(source: string): string {
+  return source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(?<![:"'`])\/\/[^\n]*/g, "");
 }
 
-/** 리터럴 검사가 견본 둘을 잡고 토큰으로 쓴 색은 안 잡는지 본다. 검사가 늘 0개를 내 거짓 통과하는 일을 막는다. */
+const COLOR_ATTRIBUTES = "color|background|background-color|backgroundColor|border-color|borderColor|fill|stroke";
+
+/**
+ * 색 리터럴을 찾는다. 주석을 걷어 낸 뒤 16진(3·4·6·8자리), rgb·rgba·hsl·hsla 호출, 색 속성 값으로 쓴 CSS 이름 색을 센다.
+ * 이름 색은 `fill: white`·`color: 'red'` 같은 `:` 꼴과 `fill="white"`·`stroke='red'` 같은 JSX 속성 꼴 둘을 잡는다.
+ */
+function findColorLiterals(rawSource: string): string[] {
+  const source = stripComments(rawSource);
+  const hex = source.match(/#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})(?![0-9a-zA-Z])/g) ?? [];
+  const functions = source.match(/\b(?:rgba?|hsla?)\(/g) ?? [];
+  const names = CSS_NAMED_COLORS.join("|");
+  const colonForm = source.match(new RegExp(`(?<![\\w-])(?:${COLOR_ATTRIBUTES})\\s*:\\s*["'\`]?(?:${names})(?![\\w-])`, "gi")) ?? [];
+  const attributeForm = source.match(new RegExp(`(?<![\\w-])(?:${COLOR_ATTRIBUTES})\\s*=\\s*\\{?\\s*["'\`](?:${names})["'\`]`, "gi")) ?? [];
+  return [...hex, ...functions, ...colonForm, ...attributeForm];
+}
+
+/** 리터럴 검사가 견본을 잡고 토큰·주석 속 값은 안 잡는지 본다. 검사가 늘 0개를 내 거짓 통과하는 일을 막는다. */
 function finderMismatches(): string[] {
   const problems: string[] = [];
-  if (findColorLiterals("{ color: '#ffffff' }").length !== 1) problems.push("견본 color: '#ffffff' 를 1개로 못 잡았다");
-  if (findColorLiterals("{ background: 'rgb(1,2,3)' }").length !== 1) problems.push("견본 background: 'rgb(1,2,3)' 를 1개로 못 잡았다");
-  if (findColorLiterals("{ color: PASTEL_TOKENS.text, fill: 'currentColor' }").length !== 0) problems.push("토큰을 쓴 견본을 색 리터럴로 잡았다");
+  const mustCatch: ReadonlyArray<readonly [string, string]> = [
+    ["{ color: '#ffffff' }", "color: '#ffffff'"],
+    ["{ background: 'rgb(1,2,3)' }", "background: 'rgb(1,2,3)'"],
+    ['<path fill="white" />', 'fill="white"'],
+    ["<path stroke='red' />", "stroke='red'"],
+    ["const css = `fill: white;`", "fill: white"],
+  ];
+  for (const [sample, label] of mustCatch) {
+    if (findColorLiterals(sample).length !== 1) problems.push(`견본 ${label} 를 1개로 못 잡았다`);
+  }
+  const mustSkip: ReadonlyArray<readonly [string, string]> = [
+    ["{ color: PASTEL_TOKENS.text, fill: 'currentColor' }", "토큰을 쓴 견본"],
+    ["// 옛 색 #123 은 걷었다\nconst a = 1;", "줄 주석 속 #123"],
+    ["/* fill=\"white\" 는 쓰지 않는다 */\nconst a = 1;", "블록 주석 속 fill=\"white\""],
+  ];
+  for (const [sample, label] of mustSkip) {
+    if (findColorLiterals(sample).length !== 0) problems.push(`${label} 를 색 리터럴로 잡았다`);
+  }
   return problems;
 }
 

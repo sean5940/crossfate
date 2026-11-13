@@ -86,7 +86,8 @@ describe("불러오는 중 표시", () => {
       expect(indicator, `첫 조각의 로딩 표시 ${loading.loadingKey}`).not.toBeNull();
       expect(indicator?.getAttribute("role"), "로딩 표시 role").toBe("status");
       expect((indicator?.textContent ?? "").replace(/\s+/g, " ").trim(), "로딩 표시 글").toBe(loading.loadingText);
-      const dataLeaks = [typeName, "1,000원", resultId, matchId, inviteId].filter((text) => streamed.firstChunkHtml.includes(text));
+      // TC 원문 범위(유형 이름·가격·결과 아이디)다. 초대·궁합·match-deep 결제 화면은 자기 대상이 아닌 결과 아이디가 나오는지도 함께 본다.
+      const dataLeaks = [typeName, "1,000원", resultId].filter((text) => streamed.firstChunkHtml.includes(text));
       expect(dataLeaks, "첫 조각에 먼저 나간 데이터").toEqual([]);
 
       const full = new JSDOM(streamed.fullHtml).window.document;
