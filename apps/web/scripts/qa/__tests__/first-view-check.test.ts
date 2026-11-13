@@ -6,15 +6,29 @@ import { firstViewPassed, isBoxInViewport, main } from "../first-view-check";
 const PHONE = { width: 375, height: 667 };
 
 /** 모든 Key 요소가 같은 상자로 나오고 `scrollY` 가 정해진 값인 가짜 playwright 모듈이다. */
-function fakePlaywright(scrollY: number, box: { x: number; y: number; width: number; height: number } | null): ModuleLoader {
+function fakePlaywright(
+  scrollY: number,
+  box: { x: number; y: number; width: number; height: number } | null,
+  options: { status?: number; keyCount?: number } = {},
+): ModuleLoader {
+  const status = options.status ?? 200;
   return async () => ({
     chromium: {
       launch: async () => ({
         newContext: async () => ({
           newPage: async () => ({
-            goto: async () => undefined,
+            goto: async () => ({ ok: () => status >= 200 && status < 300, status: () => status }),
             evaluate: async () => scrollY,
-            locator: () => ({ first: () => ({ boundingBox: async () => box }) }),
+            locator: () => ({
+              count: async () => options.keyCount ?? 1,
+              first: () => ({
+                // 요소가 없을 때 실제 playwright 는 기본 30초를 기다리다 던진다. 가짜는 바로 던져 그 경로를 막는다.
+                boundingBox: async () => {
+                  if (options.keyCount === 0) throw new Error("locator.boundingBox: Timeout 30000ms exceeded");
+                  return box;
+                },
+              }),
+            }),
           }),
           close: async () => undefined,
         }),
@@ -61,6 +75,10 @@ describe("첫 화면 통과 판정", () => {
     expect(firstViewPassed({ scrollY: 0, inViewport: { a: true, b: false } })).toBe(false);
   });
 
+  it("화면이 열리지 않은 측정은 Key 값이 안이어도 실패다", () => {
+    expect(firstViewPassed({ scrollY: 0, inViewport: { a: true }, httpError: "HTTP 404" })).toBe(false);
+  });
+
   it("점검한 Key가 없으면 실패다", () => {
     expect(firstViewPassed({ scrollY: 0, inViewport: {} })).toBe(false);
   });
@@ -84,6 +102,28 @@ describe("첫 화면 점검 실행", () => {
     });
 
     expect(result.exitCode).toBe(1);
+  });
+
+  it("Key 요소가 없으면 그 측정이 실패로 남고 나머지 측정을 이어 가며 종료 코드 1이다", async () => {
+    const result = await main(["--seed", "seed.json"], {
+      loadModule: fakePlaywright(0, { x: 10, y: 10, width: 100, height: 100 }, { keyCount: 0 }),
+      readFile: readSeed,
+    });
+
+    expect(result.exitCode).toBe(1);
+    expect(result.stdout).toHaveLength(6);
+    expect(result.stdout.every((line) => line.endsWith("실패"))).toBe(true);
+  });
+
+  it("404 응답이면 Key 를 재지 않고 실패로 남기며 종료 코드 1이다", async () => {
+    const result = await main(["--seed", "seed.json"], {
+      loadModule: fakePlaywright(0, { x: 10, y: 10, width: 100, height: 100 }, { status: 404 }),
+      readFile: readSeed,
+    });
+
+    expect(result.exitCode).toBe(1);
+    expect(result.stdout[0]).toContain("HTTP 404");
+    expect(result.stdout.every((line) => line.endsWith("실패"))).toBe(true);
   });
 
   it("시드 출력 경로를 주지 않으면 종료 코드 2이다", async () => {

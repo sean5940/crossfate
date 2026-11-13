@@ -107,7 +107,7 @@ interface PwLocator {
   count(): Promise<number>;
 }
 interface PwPage {
-  goto(url: string, options?: { waitUntil?: "load" }): Promise<unknown>;
+  goto(url: string, options?: { waitUntil?: "load" }): Promise<{ ok(): boolean; status(): number } | null>;
   locator(selector: string): PwLocator;
 }
 interface PwContext {
@@ -184,7 +184,13 @@ export async function auditContrast(input: {
         });
         try {
           const page = await context.newPage();
-          await page.goto(url, { waitUntil: "load" });
+          const response = await page.goto(url, { waitUntil: "load" });
+          if (response === null || !response.ok()) {
+            // 404·오류 화면의 대비만 재면 미달 0 으로 거짓 통과한다. 화면이 열리지 않았으면 그 화면은 미달 1 로 센다.
+            const reason = response === null ? "응답이 없다" : `HTTP ${response.status()}`;
+            rows.push({ screen: screen.id, theme, violations: 1, nodes: [reason] });
+            continue;
+          }
           const measure = async () => summarizeContrast((await new AxeBuilder({ page }).withRules(["color-contrast"]).analyze()).violations);
           rows.push({ screen: screen.id, theme, ...(await measure()) });
           if (screen.expandFirstSection) {

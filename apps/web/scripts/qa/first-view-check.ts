@@ -60,16 +60,23 @@ export function isBoxInViewport(box: Box | null, size: { width: number; height: 
   return box.x >= 0 && box.y >= 0 && box.x + box.width <= size.width && box.y + box.height <= size.height;
 }
 
-/** 스크롤이 0 이고 Key 가 모두 화면 안일 때만 통과다. 점검한 Key 가 하나도 없으면 아무것도 확인하지 않은 것이라 통과가 아니다. */
-export function firstViewPassed(result: { scrollY: number; inViewport: Readonly<Record<string, boolean>> }): boolean {
+export interface FirstViewResult {
+  scrollY: number;
+  inViewport: Readonly<Record<string, boolean>>;
+  /** 화면이 열리지 않았을 때(응답 없음·404·오류)의 까닭이다. 있으면 그 측정은 실패다. */
+  httpError?: string;
+}
+
+/** 화면이 열렸고 스크롤이 0 이고 Key 가 모두 화면 안일 때만 통과다. 점검한 Key 가 하나도 없으면 아무것도 확인하지 않은 것이라 통과가 아니다. */
+export function firstViewPassed(result: FirstViewResult): boolean {
   const flags = Object.values(result.inViewport);
-  return result.scrollY === 0 && flags.length > 0 && flags.every((inside) => inside);
+  return result.httpError === undefined && result.scrollY === 0 && flags.length > 0 && flags.every((inside) => inside);
 }
 
 interface PwPage {
-  goto(url: string, options?: { waitUntil?: "load" }): Promise<unknown>;
+  goto(url: string, options?: { waitUntil?: "load" }): Promise<{ ok(): boolean; status(): number } | null>;
   evaluate<T>(fn: () => T): Promise<T>;
-  locator(selector: string): { first(): { boundingBox(): Promise<Box | null> } };
+  locator(selector: string): { count(): Promise<number>; first(): { boundingBox(): Promise<Box | null> } };
 }
 interface PwBrowser {
   newContext(options: { viewport: { width: number; height: number }; extraHTTPHeaders?: Record<string, string> }): Promise<{
@@ -88,7 +95,7 @@ export async function checkFirstView(input: {
   cookie?: string;
   loadModule?: ModuleLoader;
   browser?: PwBrowser;
-}): Promise<{ scrollY: number; inViewport: Readonly<Record<string, boolean>> }> {
+}): Promise<FirstViewResult> {
   const own = input.browser === undefined;
   const browser = input.browser ?? (await launchChromium(input.loadModule ?? defaultLoader));
   try {
@@ -98,12 +105,18 @@ export async function checkFirstView(input: {
     });
     try {
       const page = await context.newPage();
-      await page.goto(new URL(input.path, input.baseUrl).href, { waitUntil: "load" });
+      const response = await page.goto(new URL(input.path, input.baseUrl).href, { waitUntil: "load" });
+      if (response === null || !response.ok()) {
+        // 404·오류 화면에는 Key 가 없어 재도 의미가 없다. 열리지 않은 화면은 실패로 남긴다.
+        return { scrollY: 0, inViewport: {}, httpError: response === null ? "응답이 없다" : `HTTP ${response.status()}` };
+      }
       // 라이브 DOM 을 읽는 함수라 브라우저 안에서 돈다. `window` 는 이 파일의 타입 범위(node)에 없다.
       const scrollY = await page.evaluate(() => (globalThis as unknown as { scrollY: number }).scrollY);
       const inViewport: Record<string, boolean> = {};
       for (const key of input.keys) {
-        inViewport[key] = isBoxInViewport(await page.locator(`[data-ux-key="${key}"]`).first().boundingBox(), input.size);
+        const locator = page.locator(`[data-ux-key="${key}"]`);
+        // 요소가 없으면 boundingBox() 가 기본 30초를 기다리다 던지므로 먼저 세어 첫 화면 밖으로 기록한다.
+        inViewport[key] = (await locator.count()) > 0 && isBoxInViewport(await locator.first().boundingBox(), input.size);
       }
       return { scrollY, inViewport };
     } finally {
@@ -169,7 +182,8 @@ export async function main(
         const passed = firstViewPassed(result);
         if (!passed) failed += 1;
         const keys = Object.entries(result.inViewport).map(([key, inside]) => `${key}=${inside}`);
-        stdout.push(`${target.id} ${size.width}x${size.height} scrollY=${result.scrollY} ${keys.join(" ")} ${passed ? "통과" : "실패"}`);
+        const opened = result.httpError === undefined ? "" : ` ${result.httpError}`;
+        stdout.push(`${target.id} ${size.width}x${size.height} scrollY=${result.scrollY} ${keys.join(" ")}${opened} ${passed ? "통과" : "실패"}`);
       }
     }
     return { exitCode: failed === 0 ? 0 : 1, stdout, stderr: [`${stdout.length}개 측정, 실패 ${failed}개`] };
