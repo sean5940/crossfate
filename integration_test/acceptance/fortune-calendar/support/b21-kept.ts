@@ -1,7 +1,7 @@
 /**
  * batch 21 의 나간 뒤 남은 판 시험(TC-fortune-calendar-075·076·077·078)이 함께 쓰는 도우미다.
  *
- * - `KEPT_CANON`·`actualKeptMessages()`: UXDR-0008(화면 명세 09 3절 표)의 남은 판 문구 정본과 구현의 `KEPT_PANEL_MESSAGES_KO` 값이다.
+ * - `KEPT_CANON`·`actualKeptMessages()`: UXDR-0008(화면 명세 09 3절 표)의 남은 판 문구 정본과 구현의 `KEPT_PANEL_MESSAGES_KO` 값이다(정본의 제목·까닭 문장은 같은 상수에서 읽는다).
  *   함수 칸은 시험이 정한 인자로 불러 글자 칸으로 바꾼다. 던지면 `{ thrown }` 로 받아 `expectMessagesEqual` 이 assertion 으로 떨어지게 한다.
  * - `setupKeptWorld(watch, options)`: 그룹 여럿(각각 id·멤버·만든 사람)을 한 저장소에 세우고 단계 셋·기준 시각·사람 출처·결과 생성 대역·결제 요청 스텁을 끼운다.
  * - `startGroupDeep`·`confirmGroupDeep`·`openKept`: 그룹 상세 결제 시작·확인·열어보기를 B 처럼 그 멤버의 쿠키로 부른다. 던짐은 글자로 받는다.
@@ -39,7 +39,10 @@ import type { DeepReadWatch, IsolatedCase } from "./read-watch";
 import { countingRequester, creatorDouble } from "./stubs";
 import type { CreatorDouble } from "./stubs";
 
-/** UXDR-0008 의 남은 판 문구 정본이다(화면 명세 09 3절 표). 예시 그룹은 2027년 2월 1일에 만든 그룹이다. */
+/**
+ * UXDR-0008 의 남은 판 문구 정본이다(화면 명세 09 3절 표). 예시 그룹은 2027년 2월 1일에 만든 그룹이다.
+ * 제목과 까닭 문장 둘은 ADR-0029 2.9 에 따라 `KEPT_PANEL_MESSAGES_KO` 에서 읽고 나머지 칸은 글자다.
+ */
 export const KEPT_CANON: Readonly<Record<string, string>> = {
   title: KEPT_PANEL_MESSAGES_KO.title(2027),
   groupLineDeleted: "2027년 2월 1일에 만든 그룹 · 지워진 그룹",

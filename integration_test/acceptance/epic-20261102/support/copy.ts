@@ -1,6 +1,8 @@
 /**
  * epic-20261102 인수 테스트가 기대값으로 쓰는 문구 상수다.
- * 값은 화면 명세 3절(`context/TASK-1.md` 2~7절 표)에서 글자 그대로 옮겼다. 구현 상수를 읽어 만들지 않는다.
+ * 값은 화면 명세 3절(`context/TASK-1.md` 2~7절 표)에서 글자 그대로 옮겼다. 다만 epic-20261104 가 바꾸는 칸은 ADR-0029 2.9 에 따라
+ * 운영 상수에서 읽는다: 홈 소개 제목과 카드 셋의 이름·설명은 `HOME_MESSAGES_KO`, 결제 안내 접힘 문구는 `CHECKOUT_FOLD_MESSAGES_KO` 와
+ * `getCheckoutLegalMessages`(`KO_LEGAL_COPY`). 나머지 칸은 글자 그대로 두고 구현 상수를 읽지 않는다.
  *
  * `assertCopyEqualsAdrConstants` 는 이 상수와 ADR 상수를 글자 비교한다. TC 의 각 `it` 첫 줄에서 그 시험이 쓰는 묶음만 골라 부른다
  * (구현 task 가 자기 묶음만으로 red→green 하도록 나눴다).

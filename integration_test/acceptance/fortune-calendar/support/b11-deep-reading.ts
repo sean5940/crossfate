@@ -6,7 +6,7 @@
  * - `deepAreaOf(html, screen, title)`: 같은 Key 가 여럿인 `deep_area` 를 안의 제목 글자로 가려 그 영역의 글자와 Key 목록을 낸다.
  * - `countKey(html, key)`: HTML 에서 그 Key 가 몇 번 나오는지 센다.
  * - `previousSiblingKeyOf(html, key)`: 그 Key 요소 바로 앞 형제의 Key 다. 앞 형제가 없거나 Key 가 없으면 null 이다.
- * - `WEEK_DEEP_CANON`·`yearDeepCanon(year)`: UXDR-0006 의 상세 자리 문구 정본이다(화면 명세 01·03 3절 표). 시험이 글자 그대로 옮겨 둔다.
+ * - `WEEK_DEEP_CANON`·`yearDeepCanon(year)`: UXDR-0006 의 상세 자리 문구 정본이다(화면 명세 01·03 3절 표). 목차 머리말·열어보기·여는 중 칸은 글자로 두고, 나머지 칸은 ADR-0029 2.9 에 따라 `periodDeepMessagesKo` 에서 읽는다.
  * - `flattenDeepMessages(messages)`: 구현의 `periodDeepMessagesKo` 값에서 정본과 견줄 칸만 뽑아 한 층 객체로 만든다.
  * - `actualDeepMessages(product, periodKey, isCurrent)`: 던져도 빈 객체로 받아 `expectMessagesEqual` 이 assertion 으로 떨어지게 한다.
  * - `startDeps(store, now, payments)`: `startPeriodPurchase` 의 deps 다. 소유 쿠키는 비어 있고 그룹 저장소는 빈 메모리 저장소다.
