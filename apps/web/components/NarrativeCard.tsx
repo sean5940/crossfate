@@ -10,7 +10,7 @@ const KIND = {
   split: { badge: "bg-[var(--color-split)]/15 text-[var(--color-split)]", dot: "var(--color-split)" },
   majority: { badge: "bg-[var(--color-majority)]/15 text-[var(--color-majority)]", dot: "var(--color-majority)" },
   consensus: { badge: "bg-[var(--color-consensus)]/15 text-[var(--color-consensus)]", dot: "var(--color-consensus)" },
-  none: { badge: "bg-white/5 text-[var(--color-muted)]", dot: "var(--color-muted)" },
+  none: { badge: "bg-[var(--color-ink-soft)] text-[var(--color-muted)]", dot: "var(--color-muted)" },
 } as const;
 
 function toPercent(score: number): number {

@@ -17,7 +17,7 @@ export function NotFoundScreen({ uxKey }: { uxKey: string }) {
 
   return (
     <main data-ux-key={uxKey} className="mx-auto w-full max-w-md px-6 pt-20 text-center sm:pt-28">
-      <p className="font-display text-xs tracking-[0.35em] text-[var(--color-gold)]/70">404</p>
+      <p className="font-display text-xs tracking-[0.08em] text-[var(--color-gold)]/70">404</p>
       <h1 className="mt-4 font-display text-3xl font-bold">{t.title}</h1>
       <p className="mt-4 text-[14px] leading-relaxed text-[var(--color-muted)]">{t.body}</p>
       <div className="mt-10 flex gap-2">
