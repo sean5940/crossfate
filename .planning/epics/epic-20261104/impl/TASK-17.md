@@ -35,12 +35,14 @@ base: origin/feat/epic-20261104-TASK-5 (e9140b3d)
   - 처음에는 `getMessages(locale).deleteReading` 을 읽었는데 그 사전에는 `deleteReading` 이 없어 던졌다. 그래서 로캘 ui 사전을 직접 읽는다.
 - 슬롯 표를 Key 문자열 대신 「요소 목록을 내는 함수」 로 바꿔 지우기 요소만 Key 없이 찾는다.
 - P3 는 안내 카드 슬롯을 순서 목록에서 빼고 `guide_card` 의 `paid_slot` 조상 단언과 `result_body` 직계 자식 단언을 P1·P2 에만 건다(TASK-5 수리 결정 (2)).
+- P3 렌더마다 `03.guide_card`·`03.sticky_buy_bar` 가 0개인지 단언한다. 결정 (2)가 되돌아가면 이 TC 가 잡는다(리뷰 반영).
 - `renderResult` 가 브라우저 문맥을 고른 뒤 `readRequestCookieHeader()` 값을 `setFixtureCookieHeader` 로 `next/headers` 대역에도 넣는다. 다른 브라우저는 빈 헤더다.
+  - 같은 쿠키를 지우기 요소의 소유 판정(`isOwner`)과 결과 페이지의 그룹 자리·남긴 판 읽기(`headers().get("cookie")`)가 함께 읽는다. 그래서 이 맞추기는 같은 파일의 TC-002·004·006·008·013 렌더에도 닿는다. 예전에는 결과를 만들 때 남은 쿠키가 다른 브라우저 렌더에도 남아 있었다. 지금은 계획 1절 정의대로 다른 브라우저가 쿠키 없는 문맥이다. 다섯 TC 는 이 판에서 모두 통과했다.
 
 ### TC-epic-20261104-014 (`task5-entry.test.ts`)
 
 - 골든 `noticeKey` 가 `sale.` 으로 시작하면 판매 안내 사전(`apps/web/i18n/sale.json`, 첫 칸이 로캘)에서 읽는다. 그 밖은 `getMessages(locale)` 에서 그 점 경로의 지금 값을 읽는다(`messageAt`). 골든의 `sale.ko.unavailableNotice` 는 `sale.json` 의 `ko.unavailableNotice` 다.
-- 키가 있는데 값이 문자열이 아니면 그 자리에서 실패하게 단언을 하나 더했다. 예전에는 `String(undefined)` 가 `"undefined"` 와 견주어졌다.
+- 키가 있는데 값이 문자열이 아니거나 빈 글이면 그 자리에서 실패하게 단언 둘을 더했다. 예전에는 `String(undefined)` 가 `"undefined"` 와 견주어졌다. 빈 글은 `includes("")` 로 늘 통과하므로 막았다(리뷰 반영).
 
 ### TC-seo-geo-aeo-015 골든
 
@@ -65,11 +67,17 @@ base: origin/feat/epic-20261104-TASK-5 (e9140b3d)
 - 고친 시험 셋: `corepack pnpm exec vitest run integration_test/acceptance/epic-20261104/task5-result.test.ts integration_test/acceptance/epic-20261104/task5-entry.test.ts test/acceptance/seo-geo-aeo/golden-body-text.test.ts`
   - 첫 실행: TC-001 이 `Cannot read properties of undefined (reading 'summary')` 로 red(`getMessages` 에 `deleteReading` 없음). 로캘 ui 사전을 읽게 고쳤다.
   - 둘째 실행: TC-001 이 `P1 만든 브라우저 delete 수: expected [] to have a length of 1 but got +0` 으로 red. 탐침 출력에서 만든 브라우저 렌더에 `summary` 가 0개였다. 결과 페이지가 지우기 요소를 `next/headers` 쿠키로 판정하는데 그 대역 쿠키가 만든 브라우저 헤더와 달랐다. `renderResult` 에서 두 대역을 맞췄다. 탐침 줄은 지웠다.
-  - 마지막 실행: task5-entry `Tests 5 passed`, task5-result `Tests 6 passed`(합 11 passed), golden-body-text `Tests 1 passed`.
+  - 리뷰 반영 뒤 마지막 실행: `Test Files 3 passed (3)`, `Tests 12 passed (12)`(task5-entry 5, task5-result 6, golden-body-text 1).
+
+### 리뷰
+
+- 로컬 리뷰(code-reviewer) 결과 차단 없음. 확인필요 둘(P3 안내 카드 0개 단언, 쿠키 맞추기 영향 기록)과 제안 하나(빈 문구 막기)를 반영했다.
+- 넘긴 제안: 지우기 `details` 안 `readingId` 값 단언, 다른 브라우저의 지우기 요소 0개 단언(둘 다 계획 원문 밖 강화), TC-014 가 `getSaleMessages` 대신 `sale.json` 을 직접 읽는 것(지금은 같은 값이고 달라지면 시험이 실패한다).
 
 ### 게이트
 
 - `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base origin/feat/epic-20261104-TASK-5` → `GATE_VERIFY_RESULT=green checks=5`(install·test·typecheck·lint·build 모두 ok). 인수 시험 경로는 게이트 범위 밖이라 위 실행 기록으로 따로 봤다.
+- 리뷰 반영 뒤 첫 회차는 `apps/web/components/global-launch/__tests__/usd-reference-pages.test.tsx` 2건이 `SyntaxError: Unexpected end of JSON input` 으로 red 였다. 이 시험은 이번에 바꾼 파일을 import 하지 않고 AGENTS.md 가 적은 파일 저장소 간헐 실패와 같은 모양이다. 바로 다시 돌린 회차는 `GATE_VERIFY_RESULT=green checks=5` 였다.
 
 ### 범위 (V3)
 

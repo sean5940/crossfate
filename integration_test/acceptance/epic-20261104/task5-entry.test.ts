@@ -294,7 +294,10 @@ describe("판매가 꺼진 판과 잠긴 궁합 화면", () => {
 
         const row = found(golden.cases.find((candidate) => candidate.edition === kind && candidate.screen === screen), `${what} 골든 행`);
         const noticeValue = row.noticeKey === null ? null : messageAt(row.noticeKey, locale);
-        if (row.noticeKey !== null) expect(typeof noticeValue, `${what} 골든 문구 키 ${row.noticeKey} 의 지금 값`).toBe("string");
+        if (row.noticeKey !== null) {
+          expect(typeof noticeValue, `${what} 골든 문구 키 ${row.noticeKey} 의 지금 값`).toBe("string");
+          expect(foldText(String(noticeValue)), `${what} 골든 문구 키 ${row.noticeKey} 의 지금 값이 비지 않았다`).not.toBe("");
+        }
         const noticeText = noticeValue === null ? null : foldText(String(noticeValue));
         const bodyText = foldText(document.body.textContent);
         const slot = byKey(document, PAID_SLOT_KEY);

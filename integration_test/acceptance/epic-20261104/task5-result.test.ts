@@ -192,7 +192,11 @@ describe("결과 화면 덩어리 순서와 머리", () => {
         const ordered = [...present].sort((a, b) => (isBefore(a[1], b[1]) ? -1 : 1)).map(([name]) => name);
         expect(ordered, `${what} 문서 순서`).toEqual(slots.map(([name]) => name));
 
-        if (hasGuideCard) {
+        if (!hasGuideCard) {
+          // 결정 (2)가 되돌아가 P3 에 결제로 가는 진입이 다시 그려지면 여기서 잡는다.
+          expect(allByKey(document, epicKey("03.guide_card")), `${what} guide_card 수`).toHaveLength(0);
+          expect(allByKey(document, epicKey("03.sticky_buy_bar")), `${what} sticky_buy_bar 수`).toHaveLength(0);
+        } else {
           const guideCard = found(present.find(([name]) => name === "guide_card")?.[1], `${what} guide_card`);
           expect(guideCard.closest(`[data-ux-key="${PAID_SLOT_KEY}"]`), `${what} guide_card 의 paid_slot 조상`).not.toBeNull();
           expect(childKeys(body), `${what} result_body 직계 자식`).toEqual([...RESULT_BODY_CHILD_ORDER.slice(0, 4), afterKey]);
