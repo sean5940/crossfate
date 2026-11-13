@@ -68,7 +68,7 @@ describe("결과 화면 진입점", () => {
   it("진입점은 결과 페이지를 그리고 새 결과 본문 구획을 그린다", async () => {
     const html = renderToStaticMarkup(await resultPageElement("ko", "result-fixture-1"));
 
-    expect(html).toContain("CROSSFATE");
+    expect(html).toContain('data-ux-key="ux.epic_20261104.03.result_title"');
     expect(html).toContain("ux.result_expectation_gap.01.result_body");
   });
 });

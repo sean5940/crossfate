@@ -2,7 +2,7 @@ import type { TimingBand } from "@crossfate/axes";
 
 import type { LuckDeepSaleSpot } from "@/components/result-layout/luck-deep-checkout-href";
 import type { ResultLayoutMessages } from "@/components/result-layout/messages";
-import type { AppLocale } from "@/i18n/config";
+import type { AppLocale, SupportedLocale } from "@/i18n/config";
 import resultDictionary from "@/i18n/epic-20261104-result.json";
 import { publicPath } from "@/i18n/public-path";
 import { isLocaleClosedOffer, paidEntryOpenForLocale, type SaleContext, type SaleOffer } from "../global-launch/sale-offer";
@@ -174,14 +174,23 @@ export function paidSlotInputOf(input: {
   return { purchased: false, saleOpen: input.offer.kind === "sell", salesOffSlot: "notice" };
 }
 
-/** 닉네임이 있으면 로캘 문구의 `{nickname}` 자리에 넣고 없으면(null·빈 문자열) `fallback` 을 그대로 쓴다. */
-export function resultTitle(nickname: string | null, locale: AppLocale, fallback: string): string {
-  if (nickname === null || nickname === "") return fallback;
-  return resultDictionary[locale].resultHeader.titleWithName.replace("{nickname}", () => nickname);
+const RESULT_HEADER: Readonly<Record<string, (typeof resultDictionary)["ko"]["resultHeader"]>> = {
+  ko: resultDictionary.ko.resultHeader,
+  en: resultDictionary.en.resultHeader,
+};
+
+/**
+ * 닉네임이 있으면 로캘 문구의 `{nickname}` 자리에 넣고 없으면(null·빈 문자열) `fallback` 을 그대로 쓴다.
+ * 제목 문구는 한국어·영어만 있어 그 밖의 언어는 닉네임이 있어도 `fallback`(그 언어의 결과 제목)을 쓴다.
+ */
+export function resultTitle(nickname: string | null, locale: SupportedLocale, fallback: string): string {
+  const header = Object.hasOwn(RESULT_HEADER, locale) ? RESULT_HEADER[locale] : undefined;
+  if (nickname === null || nickname === "" || header === undefined) return fallback;
+  return header.titleWithName.replace("{nickname}", () => nickname);
 }
 
-/** 유형 해설 페이지의 공개 주소다. 한국어는 접두어가 없고 영어는 `/en` 이 붙는다. */
-export function typePagePath(locale: AppLocale, typeSlug: string): string {
+/** 유형 해설 페이지의 공개 주소다. 한국어는 접두어가 없고 그 밖의 언어는 `/en` 처럼 언어 접두어가 붙는다. */
+export function typePagePath(locale: SupportedLocale, typeSlug: string): string {
   return publicPath(locale, `/type/${typeSlug}`);
 }
 
