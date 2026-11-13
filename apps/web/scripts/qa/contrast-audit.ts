@@ -102,7 +102,53 @@ export function parseSeedOutput(text: string): Record<string, string> {
   return Object.fromEntries(Object.entries(parsed).filter((entry): entry is [string, string] => typeof entry[1] === "string"));
 }
 
-/** 브라우저 점검은 다음 커밋에서 채운다. */
+interface PwLocator {
+  first(): { click(): Promise<void> };
+  count(): Promise<number>;
+}
+interface PwPage {
+  goto(url: string, options?: { waitUntil?: "load" }): Promise<unknown>;
+  locator(selector: string): PwLocator;
+}
+interface PwContext {
+  newPage(): Promise<PwPage>;
+  close(): Promise<void>;
+}
+interface PwBrowser {
+  newContext(options: { colorScheme: "light" | "dark"; extraHTTPHeaders?: Record<string, string> }): Promise<PwContext>;
+  close(): Promise<void>;
+}
+type AxeBuilderCtor = new (options: { page: PwPage }) => {
+  withRules(rules: string[]): { analyze(): Promise<{ violations: readonly AxeViolation[] }> };
+};
+
+/** 두 패키지를 불러온다. 없으면 설치 안내를 단 `AuditSetupError` 를 던진다. */
+export async function loadBrowserTools(load: ModuleLoader): Promise<{
+  chromium: { launch(): Promise<PwBrowser> };
+  AxeBuilder: AxeBuilderCtor;
+}> {
+  let playwright: { chromium?: unknown; default?: { chromium?: unknown } };
+  try {
+    playwright = (await load("playwright")) as typeof playwright;
+  } catch (error) {
+    throw new AuditSetupError(`playwright 를 불러오지 못했다: ${error instanceof Error ? error.message : String(error)}`);
+  }
+  let axe: { AxeBuilder?: unknown; default?: unknown };
+  try {
+    axe = (await load(AXE_PACKAGE)) as typeof axe;
+  } catch {
+    throw new AuditSetupError(`${AXE_PACKAGE} 가 설치돼 있지 않다. ${INSTALL_HINT}`);
+  }
+  const chromium = playwright.chromium ?? playwright.default?.chromium;
+  if (chromium === undefined) throw new AuditSetupError("playwright 에서 chromium 을 찾지 못했다");
+  // 가정: `@axe-core/playwright` 는 `AxeBuilder` 를 이름 있는 내보내기 또는 기본 내보내기로 낸다(버전마다 다르다).
+  const candidates = [axe.AxeBuilder, (axe.default as { AxeBuilder?: unknown } | undefined)?.AxeBuilder, axe.default];
+  const AxeBuilder = candidates.find((candidate): candidate is AxeBuilderCtor => typeof candidate === "function");
+  if (AxeBuilder === undefined) throw new AuditSetupError(`${AXE_PACKAGE} 에서 AxeBuilder 를 찾지 못했다`);
+  return { chromium: chromium as { launch(): Promise<PwBrowser> }, AxeBuilder };
+}
+
+/** 화면마다 테마별로 열어 `color-contrast` 미달 요소를 센다. 점검 도구를 불러오는 일이 주소를 채우는 일보다 먼저다. */
 export async function auditContrast(input: {
   baseUrl: string;
   screens?: typeof AUDIT_SCREENS;
@@ -110,11 +156,56 @@ export async function auditContrast(input: {
   ids?: Readonly<Record<string, string>>;
   loadModule?: ModuleLoader;
 }): Promise<readonly AuditRow[]> {
-  void input;
-  void defaultLoader;
-  void INSTALL_HINT;
-  void AXE_PACKAGE;
-  throw new AuditSetupError("대비 점검은 아직 구현되지 않았다");
+  const screens = input.screens ?? AUDIT_SCREENS;
+  const themes = input.themes ?? SITE_THEMES;
+  const ids = input.ids ?? {};
+  const { chromium, AxeBuilder } = await loadBrowserTools(input.loadModule ?? defaultLoader);
+
+  let browser: PwBrowser;
+  try {
+    browser = await chromium.launch();
+  } catch (error) {
+    throw new AuditSetupError(
+      `Chromium 을 띄우지 못했다(브라우저가 없으면 \`corepack pnpm exec playwright install chromium\`): ${error instanceof Error ? error.message : String(error)}`,
+    );
+  }
+  const rows: AuditRow[] = [];
+  try {
+    for (const theme of themes) {
+      for (const screen of screens) {
+        const url = new URL(fillPathPlaceholders(screen.path, ids), input.baseUrl).href;
+        const cookie = screen.asOwner ? ids.ownerCookie : undefined;
+        if (screen.asOwner && (cookie === undefined || cookie === "")) {
+          throw new AuditSetupError(`화면 ${screen.id} 는 소유 쿠키가 있어야 한다. 시드 출력에 ownerCookie 가 없다`);
+        }
+        const context = await browser.newContext({
+          colorScheme: theme === "dark" ? "dark" : "light",
+          ...(cookie === undefined ? {} : { extraHTTPHeaders: { cookie } }),
+        });
+        try {
+          const page = await context.newPage();
+          await page.goto(url, { waitUntil: "load" });
+          const measure = async () => summarizeContrast((await new AxeBuilder({ page }).withRules(["color-contrast"]).analyze()).violations);
+          rows.push({ screen: screen.id, theme, ...(await measure()) });
+          if (screen.expandFirstSection) {
+            const closed = page.locator("details:not([open]) > summary");
+            if ((await closed.count()) === 0) {
+              // 펼칠 구획이 없으면 그 판은 재지 못한 것이다. 통과로 세지 않는다.
+              rows.push({ screen: `${screen.id}+펼침`, theme, violations: 1, nodes: ["펼칠 접힌 구획을 찾지 못했다"] });
+            } else {
+              await closed.first().click();
+              rows.push({ screen: `${screen.id}+펼침`, theme, ...(await measure()) });
+            }
+          }
+        } finally {
+          await context.close();
+        }
+      }
+    }
+  } finally {
+    await browser.close();
+  }
+  return rows;
 }
 
 export interface AuditMainResult {
