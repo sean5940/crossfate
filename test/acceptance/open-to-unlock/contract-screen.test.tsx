@@ -5,7 +5,8 @@
 /**
  * 계약 내용 화면의 제공 방법 칸이 열어보기 흐름을 적는지 jsdom 에서 확인한다.
  * 칸 이름과 칸 문구가 화면에 있고 결제하면 바로 볼 수 있다는 옛 문구는 화면 어디에도 없다.
- * 칸 문구(`deliveryMethod`)만 UXDR-0003 문구와 글자 그대로 견준다.
+ * 칸 문구(`deliveryMethod`)만 글자 그대로 견준다. 기대값은 epic-20261104 영수증 화면 명세(UX-epic-20261104-05 3절)의 해요체 문장이다.
+ * UXDR-0003 합니다체 문장에서 문장 끝만 해요체로 바꾼 글이라 낱말·조건과 아래 흐름 구절은 그대로다(UXDR-0023).
  * 칸 이름(`deliveryMethodLabel`)의 값은 brief 에 없어서 비어 있지 않음과 화면에 그려진 텍스트가 모듈 값과 같음만 본다.
  * 시험 진입점 `contractScreenElement` 는 모듈 대체 없이 그려진다(첫 실행에서 확인했다).
  * 진입점 모듈이 결제 화면 컴포넌트도 불러 오지만 이 파일은 결제 폼을 렌더하지 않아 라우터 훅이나 서버 액션 모듈을 바꾸지 않는다.
@@ -21,11 +22,12 @@ import { OPEN_STEP_CONTRACT_MESSAGES_KO } from "@/components/open-step/checkout-
 import { ContractDeliveryMethod } from "@/components/open-step/ContractDeliveryMethod";
 import type { PremiumProduct } from "@/server/purchases/purchase-store";
 
+import { RECEIPT_COPY } from "../../../integration_test/acceptance/epic-20261104/support/copy";
+
 import {
   AC_RETIRED_PHRASES,
   FIXTURE_SUBJECTS,
   React,
-  UXDR_0003,
   describeError,
   expectContractMessagesMatchUxdr,
   expectUxKeysMatchRegistry,
@@ -72,7 +74,7 @@ describe("계약 내용 화면 제공 방법 칸", () => {
       const value = found(values[0], `${product} 제공 방법 칸 값 요소`);
 
       expect(label.textContent, `${product} 칸 이름은 메시지 모듈 값이다`).toBe(OPEN_STEP_CONTRACT_MESSAGES_KO.deliveryMethodLabel);
-      expect(value.textContent, `${product} 칸 문구는 UXDR-0003 문구다`).toBe(UXDR_0003.contract.deliveryMethod);
+      expect(value.textContent, `${product} 칸 문구는 영수증 화면 명세의 해요체 문구다`).toBe(RECEIPT_COPY.deliveryMethod);
       for (const phrase of FLOW_PHRASES) {
         expect(value.textContent, `${product} 칸 문구가 담는 구절`).toContain(phrase);
       }
