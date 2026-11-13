@@ -56,6 +56,7 @@ export default async function BirthPage({ params, searchParams }: PageProps) {
             defaultCountry={country}
             uxKeys={{
               form: formUxKey("02", "birth_form"),
+              field: formUxKey("02", "birth_field"),
               date: uxKeyGL("01", "birth_date_input"),
               place: uxKeyGL("01", "birth_place_input"),
               submit: formUxKey("02", "submit_button"),

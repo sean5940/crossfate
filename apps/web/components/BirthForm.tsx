@@ -24,7 +24,7 @@ interface Props {
    * 인수 시험이 요소를 찾는 data-ux-key 값. 넘기지 않으면 속성을 달지 않는다.
    * `submit` 은 버튼에, `submitText` 는 버튼 안 글자에 단다. 한 요소에 Key 를 둘 달 수 없어 옛 Key 를 글자로 옮길 때 쓴다.
    */
-  uxKeys?: { form?: string; date?: string; place?: string; submit?: string; submitText?: string; error?: string };
+  uxKeys?: { form?: string; field?: string; date?: string; place?: string; submit?: string; submitText?: string; error?: string };
   /** 폼 안에 더 실을 칸(시작 표시 숨은 칸). 넘기지 않으면 그리지 않는다. */
   extraFields?: ReactNode;
   /** 폼의 첫 자식으로 둘 폼 제목. 넘기지 않으면 그리지 않는다. */
@@ -86,23 +86,37 @@ export function BirthForm({
       {heading}
       {summary}
 
-      <div>
-        <label
-          htmlFor="nickname"
-          className="block text-[13px] font-semibold text-[var(--color-text)]"
-        >
-          {nicknameLabel ?? t.nickname}{" "}
-          <span className="text-[var(--color-muted)]">{t.optional}</span>
-        </label>
-        <input
-          id="nickname"
-          name="nickname"
-          type="text"
-          maxLength={12}
-          autoComplete="off"
-          className={`mt-2 ${field} px-4 text-[15px]`}
-          placeholder={t.nicknamePlaceholder}
-        />
+      {/* 생년월일이 첫 입력 칸이다. 바깥 div 에 새 Key, 안쪽 div 에 옛 Key 를 둔다. */}
+      <div data-ux-key={uxKeys?.field}>
+        <div data-ux-key={uxKeys?.date}>
+          <label
+            htmlFor="date"
+            className="block text-[13px] font-semibold text-[var(--color-text)]"
+          >
+            {t.date}
+          </label>
+          <input
+            id="date"
+            ref={dateRef}
+            name="date"
+            type="text"
+            inputMode="numeric"
+            required
+            maxLength={14}
+            autoComplete="off"
+            onBlur={(e) => {
+              // 칸을 벗어난 뒤에만 다듬는다. 첫 렌더 값은 서버와 같다.
+              e.currentTarget.value = formatBirthDate(e.currentTarget.value);
+            }}
+            aria-invalid={state.errorField === "date"}
+            aria-describedby={state.errorField === "date" ? "birth-error" : undefined}
+            className={`mt-2 ${field} px-4 text-[15px] tracking-wider`}
+            placeholder="19940315"
+          />
+          <p className="mt-1.5 text-[12px] text-[var(--color-muted)]">
+            {fmt(t.dateHint, { calendar: calendar === "lunar" ? t.lunar : t.solar })}
+          </p>
+        </div>
       </div>
 
       {/*
@@ -190,36 +204,6 @@ export function BirthForm({
         )}
       </div>
 
-      <div data-ux-key={uxKeys?.date}>
-        <label
-          htmlFor="date"
-          className="block text-[13px] font-semibold text-[var(--color-text)]"
-        >
-          {t.date}
-        </label>
-        <input
-          id="date"
-          ref={dateRef}
-          name="date"
-          type="text"
-          inputMode="numeric"
-          required
-          maxLength={14}
-          autoComplete="off"
-          onBlur={(e) => {
-            // 칸을 벗어난 뒤에만 다듬는다. 첫 렌더 값은 서버와 같다.
-            e.currentTarget.value = formatBirthDate(e.currentTarget.value);
-          }}
-          aria-invalid={state.errorField === "date"}
-          aria-describedby={state.errorField === "date" ? "birth-error" : undefined}
-          className={`mt-2 ${field} px-4 text-[15px] tracking-wider`}
-          placeholder="19940315"
-        />
-        <p className="mt-1.5 text-[12px] text-[var(--color-muted)]">
-          {fmt(t.dateHint, { calendar: calendar === "lunar" ? t.lunar : t.solar })}
-        </p>
-      </div>
-
       <div>
         <div className="flex items-center justify-between">
           <label
@@ -264,6 +248,26 @@ export function BirthForm({
       </div>
 
       <BirthPlaceField defaultCountry={defaultCountry} uxKey={uxKeys?.place} />
+
+      {/* 닉네임은 맨 뒤 칸이다. Key 를 달지 않아 오류 문구 바로 앞 Key 는 출생지 칸으로 남는다. */}
+      <div>
+        <label
+          htmlFor="nickname"
+          className="block text-[13px] font-semibold text-[var(--color-text)]"
+        >
+          {nicknameLabel ?? t.nickname}{" "}
+          <span className="text-[var(--color-muted)]">{t.optional}</span>
+        </label>
+        <input
+          id="nickname"
+          name="nickname"
+          type="text"
+          maxLength={12}
+          autoComplete="off"
+          className={`mt-2 ${field} px-4 text-[15px]`}
+          placeholder={t.nicknamePlaceholder}
+        />
+      </div>
 
       {state.error && (
         <p
