@@ -170,6 +170,14 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 | 15 | V2 충족 · `corepack pnpm test integration_test/acceptance/epic-20261104/task4-copy` 4/4 통과(TC-032 2 · TC-035 2). V5 일부 충족 · Grep 「섞어 쓴다」 0건. 7절 「문장」 줄을 「화면 문장은 해요체, 약관 본문만 합니다체」 로 바꾸고 축 설명 문단의 「~봅니다로 끝나도 된다」 를 해요체로 고침. 계획의 새 `haeyo-violations.test.ts` 는 쓰지 않았다: `ui.json` `purchase.devNotice` 가 `scripts/smoke-lib.mjs`(V5 허용 경로 밖) 때문에 옛 글로 남아 이 task 몫 출처 위반 0 을 단언하면 예외 목록을 시험 안에 하나 더 두게 된다. 허용 목록을 둘로 나누지 않으려고 뺐고 위반 0 판정은 `haeyo-check.ts` 와 TASK-6 의 TC-030 이 맡는다 | worktree 라 MCP 막힘, 문서만 바꿈 | 해당 없음(문서 변경) | 테스트: 새 시험 없음. 인수 `integration_test/acceptance/epic-20261104/task4-copy.test.ts` 로 확인<br>테스트 이름: TC-epic-20261104-035 두 건 · TC-epic-20261104-032 두 건<br>케이스 판단: 문서 줄 바꿈이라 인수 시험이 그대로 판정<br>주석 문체: 해당 없음 |
 | 16 | V1 충족(마지막 전체 래퍼, PR 본문에 결과 줄). `STYLE_RULES_KO` 머리 주석의 기준 커밋을 batch 15 커밋 `0c86bf31be848bdbaca7b41913d324d991ad398d` 로 맞추고 표 행 번호를 지금 줄(133·135·137·138, 제외 134·136)로 고침. 규칙 값은 그대로 | worktree 라 MCP 막힘, 주석·출처 문자열만 바꿈. 출처 문자열을 단언하는 시험 없음(Grep) | 해당 없음(주석·출처 문자열) | 테스트: 새 시험 없음. `apps/web/server/results/__tests__/korean-style.test.ts` 가 규칙 값을 그대로 확인<br>테스트 이름: 기존 그대로<br>케이스 판단: 행 번호·sha 는 시험이 고정하지 않는다<br>주석 문체: 해당 없음 |
 
+### 6.1 결정 기록: 앞 에픽 인수 시험의 낡은 기대값(시험 수정 요청)
+
+- 인수 시험 전체(`corepack pnpm test test/acceptance integration_test/acceptance`)를 cut base(`origin/epic/epic-20261104`, `f95eac4d`)와 이 가지 HEAD 에서 따로 돌려 vitest JSON 리포트의 실패 testcase 이름으로 견줬다. HEAD 에서만 실패하는 것이 51개 파일 65건이다. base 에서만 실패하던 TC-epic-20261104-030 견본·032·033·035 는 HEAD 에서 통과한다. 두 판에서 함께 실패하는 이 에픽 TC(001~029·036·037·040~046 등)는 다른 task 몫이다.
+- 65건의 실패 메시지와 시험 support·골든을 읽어 모두 (가) 이 task 가 의도해 바꾼 문장의 옛 기대값으로 판정했다. 진짜 회귀로 보이는 것은 없다. 근거 원문: task 2절 「다른 에픽 시험 맞추기의 비인수 부분」, `context/TASK-4.md` 2절 ADR-0029 「다른 에픽 시험 맞추기」(인수 경로는 QA 소유), brief 5.9 「그룹 화면 문장 — 지금 문장을 해요체·83건 판으로 고친 것」, task N절 「남는 것은 하네스의 시험 수정 경로(`needs_test_fix`)와 TC-034 가 본다」.
+- 묶음별 원인: 그룹 정본 제목(`test/acceptance/fortune-calendar/support/group-canonical.ts` 「직장 동료와 궁합 보기」·「직장 그룹 궁합 초대」·「우리 직장 그룹」 → G9 「동료」), 동료 이름표 「나: 동료 N」 → E7 「나 (동료 N)」, 그룹 이번 주·올해 제목(E4~E6), 반응 오프라인 오류 「처리하지 못했어요」 → E8 「저장하지 못했어요」, 시작 표시 「궁합을 시작해요」 → G6, 무료로 「보신 것」 → A15, 해설·법 고지 페이지 머리 브랜드 `CROSSFATE` → H4 로캘 브랜드, ko `birthTimeNotice` 를 그대로 쓰는 렌더 골든(E1).
+- 탐침: 정본 넷(`group-canonical.ts` 제목 셋, result-expectation-gap `support/copy.ts` `errorOffline`, epic-20261102 `support/copy.ts` 시작 표시 둘)을 새 값으로 임시로 바꾸고 그 정본을 쓰는 인수 시험 묶음을 돌렸다. 그룹·반응·시작 표시 시험이 첫 문구 대조 뒤의 동작 단언까지 통과했다. 남은 실패 5건은 탐침이 손대지 않은 같은 꼴의 글자 단언(`group-create-area.test.tsx` 의 자체 정본, e2-e3-54-23 `support/copy.ts` `errorOffline`, `page-paid-slot.test.ts` 의 「보신 것」 등)이었다. 탐침은 Edit 로 되돌렸고 작업트리는 깨끗하다. 렌더 골든(HTML·JSON) 다시 뽑기는 탐침하지 않았다.
+- 게이트(CIC-0001)는 인수 경로를 돌지 않아 탐침과 무관하게 green 이다.
+
 ## N. Notes
 
 ### N.1 도구 설계
