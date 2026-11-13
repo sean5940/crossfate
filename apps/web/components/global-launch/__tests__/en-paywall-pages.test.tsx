@@ -125,11 +125,14 @@ describe("해외 판매 스위치를 켠 영어 결과·궁합 페이지는 구�
     });
   }
 
-  it("성별 없이 만든 영어 결과의 안내 카드 버튼도 영어 결제 화면을 가리킨다", async () => {
+  // 결제 화면이 성별 없는 결과를 결과 화면으로 되돌려 보내므로 카드를 그리면 막힌 길이 된다.
+  it("성별 없이 만든 영어 결과에는 안내 카드도 결제 화면 링크도 없다", async () => {
     const support = await loadSupport();
     const html = await renderEn(support, PAGES[0], { country: "US", globalLaunch: true, id: "en-nogender" });
 
-    expect(cardButtonHref(support, html, PAGES[0]), "카드 버튼 주소").toBe("/en/result/en-nogender/checkout");
+    expect(support.countOfKey(html, cardKey(PAGES[0], "guide_card")), "안내 카드 수").toBe(0);
+    expect(cardButtonHref(support, html, PAGES[0]), "카드 버튼 주소").toBeNull();
+    expect(html, "결제 화면 링크").not.toContain("/en/result/en-nogender/checkout");
   });
 });
 

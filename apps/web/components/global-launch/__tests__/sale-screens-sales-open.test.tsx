@@ -32,7 +32,18 @@ vi.mock("@/node_modules/next/cache.js", async () => (await import(/* @vite-ignor
 vi.mock("@/node_modules/next/og.js", async () => (await import(/* @vite-ignore */ `${ACCEPTANCE}open-to-unlock/support/page-env.ts`)).nextOgModule);
 vi.mock("@/lib/db", async (importOriginal) => {
   const { libDbModule } = await import(/* @vite-ignore */ `${ACCEPTANCE}open-to-unlock/support/page-env.ts`);
-  return { ...(await importOriginal<object>()), store: libDbModule.store };
+  // 성별이 있어야 열 해 흐름 리포트가 생기고 결과 페이지가 안내 카드를 그린다(성별 없는 결과는 결제 화면이 되돌려 보낸다).
+  const store = () => {
+    const base = libDbModule.store();
+    return {
+      ...base,
+      getReading: async (id: string) => {
+        const reading = await base.getReading(id);
+        return reading === null ? null : { ...reading, input: { ...reading.input, gender: "female" } };
+      },
+    };
+  };
+  return { ...(await importOriginal<object>()), store };
 });
 vi.mock("@/app/actions", () => ({ confirmPayment: async () => undefined, unlockReport: async () => undefined }));
 vi.mock("@/node_modules/next/server.js", async (importOriginal) => ({

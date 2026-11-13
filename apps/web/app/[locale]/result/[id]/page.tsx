@@ -230,8 +230,11 @@ export default async function ResultPage({ params, searchParams }: Params) {
     reportLocale,
     offer,
   });
+  // 결제 화면은 열 해 흐름의 첫 장이 없는 결과(성별 없이 만든 결과)를 결과 화면으로 되돌려 보낸다(`checkout-page.tsx`).
+  // 그런 결과에 카드·고정 구매 막대·진입을 그리면 눌러도 제자리로 돌아오는 막힌 길이라 구매 진입을 두지 않는다.
+  const sellable = luckReport?.chapters[0] !== undefined;
   // 안내 카드를 그리는 결과에만 luck-deep 진입을 둔다. 카드 버튼·고정 구매 막대·진입은 모두 같은 결제 화면을 연다.
-  const guideCardShown = !slotInput.purchased && slotInput.saleOpen;
+  const guideCardShown = !slotInput.purchased && slotInput.saleOpen && sellable;
   const checkoutHref = luckDeepCheckoutTarget(reportLocale, id).href;
   // 진입은 판매가 열린 ko·en 에서만 그려지므로 금액 글의 언어는 판매 문맥과 같은 reportLocale 로 낸다.
   const entryLabel =
@@ -305,6 +308,8 @@ export default async function ResultPage({ params, searchParams }: Params) {
     typeSlug: toSlug(typeNames(locale)[reading.typeKey]?.name ?? reading.typeBlock.name),
     groupMessages,
   });
+  // 팔 수 없는 결과는 안내 카드 자리에 카드 대신 이 에픽 전 그 자리의 안내(결과를 만든 브라우저의 성별 고르기)만 두고 막대를 숨긴다.
+  if (model.paidSlotContent === "guide_card" && !sellable) model = { ...model, stickyBuyBarShown: false };
   if (yearBlock !== null) {
     model = insertSectionAfter(model, "luck_flow", { id: "year_fortune", title: t.thisYear, kind: "custom" }, groupMessages);
   }
@@ -357,33 +362,30 @@ export default async function ResultPage({ params, searchParams }: Params) {
   const luckDeepProduct = products(locale)["luck-deep"];
   const guideButtonLabel = getGuideCardMessages(reportLocale).buttonLabel;
   // 판매가 열린 사지 않은 결과는 결제 화면으로 가는 안내 카드다. 이 화면에서는 결제를 시작하지 않는다.
+  // 성별 없이 만든 결과(팔 수 없는 결과)는 카드를 그리지 않고 결과를 만든 브라우저에만 성별 고르기를 둔다. 남의 브라우저에는 아무것도 없다.
   const guideCard =
-    model.paidSlotContent !== "guide_card" ? null : (
-      <>
-        {/* 고정 구매 막대는 이 카드가 화면 위로 다 지나간 뒤 나타난다. 막대가 카드를 찾는 id 다. */}
-        <div id={GUIDE_CARD_ID}>
-          <PurchaseGuideCard
-            screen="03"
-            product="luck-deep"
-            href={checkoutHref}
-            name={luckDeepProduct.name}
-            intro={luckDeepProduct.tagline}
-            includes={luckDeepProduct.includes}
-            priceLabel={(offer.kind === "sell" ? formatPriceLine(offer, reportLocale) : null) ?? luckDeepProduct.priceLabel}
-            buttonLabel={guideButtonLabel}
-          />
-        </div>
-        {/* 성별 없이 만든 결과는 카드 아래에 성별 고르기를 지금처럼 둔다. 결과를 만든 브라우저에만 보인다. */}
-        {view === "pick" && (
-          <GenderPick
-            readingId={id}
-            // 해외 접속이면 결제 화면과 같은 해외 가격(2,900원)을 보인다. 국내 가격표 그대로 두면 1,000원을 보고 들어가 2,900원을 낸다.
-            product={withOfferProduct(luckDeepProduct, offer, reportLocale)}
-            t={ui.genderPick}
-          />
-        )}
-      </>
-    );
+    model.paidSlotContent !== "guide_card" ? null : sellable ? (
+      // 고정 구매 막대는 이 카드가 화면 위로 다 지나간 뒤 나타난다. 막대가 카드를 찾는 id 다.
+      <div id={GUIDE_CARD_ID}>
+        <PurchaseGuideCard
+          screen="03"
+          product="luck-deep"
+          href={checkoutHref}
+          name={luckDeepProduct.name}
+          intro={luckDeepProduct.tagline}
+          includes={luckDeepProduct.includes}
+          priceLabel={(offer.kind === "sell" ? formatPriceLine(offer, reportLocale) : null) ?? luckDeepProduct.priceLabel}
+          buttonLabel={guideButtonLabel}
+        />
+      </div>
+    ) : view === "pick" ? (
+      <GenderPick
+        readingId={id}
+        // 해외 접속이면 결제 화면과 같은 해외 가격(2,900원)을 보인다. 국내 가격표 그대로 두면 1,000원을 보고 들어가 2,900원을 낸다.
+        product={withOfferProduct(luckDeepProduct, offer, reportLocale)}
+        t={ui.genderPick}
+      />
+    ) : null;
   // 산 결과는 리포트 자리다. 결제 확인 뒤 구매는 getReportView 가 그리고 이 에픽 전에 연 본문은 열 해 흐름을 그대로 보인다.
   const reportArea =
     model.paidSlotContent !== "report_area" ? null : reportView.kind !== "unchanged" ? (

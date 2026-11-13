@@ -123,7 +123,10 @@ describe("한국 접속 한국어 결과·궁합 페이지의 안내 자리는 �
           }
 
           // 빈 페이지끼리 통과하지 않게 안내 카드가 실제로 그려졌는지 먼저 본다.
-          expect(seen["true"]?.card, "스위치 켬의 안내 카드 HTML").not.toBeNull();
+          // 성별 없이 만든 결과는 결제 화면이 되돌려 보내 카드를 그리지 않으므로 없음끼리 같아야 한다.
+          const sellable = page.product !== "luck-deep" || id.startsWith("gendered-");
+          if (sellable) expect(seen["true"]?.card, "스위치 켬의 안내 카드 HTML").not.toBeNull();
+          else expect(seen["true"]?.card, "성별 없는 결과의 안내 카드 HTML").toBeNull();
           expect(seen["true"], "스위치 켬과 끔의 안내 자리·안내 카드 HTML").toEqual(seen["false"]);
         });
       }
@@ -163,9 +166,9 @@ describe("국내 판매 한국어 페이지는 구매 안내 카드 하나만 �
   }
 });
 
-describe("성별 없이 만든 남의 한국어 결과는 접속 나라와 스위치에 상관없이 안내 카드가 하나다", () => {
-  // ADR-0029 가 결과 화면 안내 카드를 판매가 열린 사지 않은 결과 모두에 둔다(구현 문서 판정 4).
-  // 이 에픽 전에는 스위치를 켠 나라 모름 접속에만 구매 버튼(TC-034)이 있었다. 옛 안내 자리와 결제 구획은 어느 조합에도 없다.
+describe("성별 없이 만든 남의 한국어 결과는 접속 나라와 스위치에 상관없이 구매 진입이 없다", () => {
+  // 결제 화면이 성별 없는 결과를 결과 화면으로 되돌려 보내므로 카드·막대를 그리면 막힌 길이 된다.
+  // 이 에픽 전처럼 남의 브라우저에는 결제 구획도 성별 고르기도 없다. 옛 안내 자리·구매 버튼(나라 모름 스위치 켬의 TC-034)도 걷혀 어느 조합에도 없다.
   const CASES = [
     { country: "KR", globalLaunch: false },
     { country: "KR", globalLaunch: true },
@@ -174,12 +177,14 @@ describe("성별 없이 만든 남의 한국어 결과는 접속 나라와 스�
   ] as const;
 
   for (const { country, globalLaunch } of CASES) {
-    it(`${country ?? "나라 모름"} 스위치 ${globalLaunch ? "켬" : "끔"}이면 안내 카드가 1개이고 옛 안내 자리는 없다`, async () => {
+    it(`${country ?? "나라 모름"} 스위치 ${globalLaunch ? "켬" : "끔"}이면 안내 카드·고정 구매 막대·옛 안내 자리가 없다`, async () => {
       const what = `결과 ${country ?? "null"} 스위치 ${globalLaunch ? "켬" : "끔"}`;
       const html = await support.renderOk(what, () => resultPageElement({ locale: "ko", country, id: "offer-nogender", salesOpen: globalLaunch }));
 
       expect(html.split('id="paywall"').length - 1, `${what} 결제 구획 수`).toBe(0);
-      expect(support.countOfKey(html, epicUxKey("03", "guide_card")), `${what} 안내 카드 수`).toBe(1);
+      expect(support.countOfKey(html, epicUxKey("03", "guide_card")), `${what} 안내 카드 수`).toBe(0);
+      expect(support.countOfKey(html, epicUxKey("03", "sticky_buy_bar")), `${what} 고정 구매 막대 수`).toBe(0);
+      expect(html.includes("/result/offer-nogender/checkout"), `${what} 결제 화면 링크`).toBe(false);
       expect(support.countOfKey(html, support.glKeys["02.offer_area"] as string), `${what} 옛 안내 자리 수`).toBe(0);
       expect(support.countOfKey(html, support.glKeys["02.buy_button"] as string), `${what} 옛 구매 버튼 수`).toBe(0);
     });
