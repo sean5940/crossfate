@@ -1,0 +1,8 @@
+{
+  "ko": {
+    "shownAs": "결과에서는 {names}도 보여요"
+  },
+  "en": {
+    "shownAs": "On result pages, this type can also show up as {names}."
+  }
+}
