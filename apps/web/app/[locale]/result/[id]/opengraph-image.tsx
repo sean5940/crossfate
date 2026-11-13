@@ -1,12 +1,14 @@
 import { ImageResponse } from "next/og";
 
-import { crossRead } from "@crossfate/axes";
+import { crossRead, typeKeyOf } from "@crossfate/axes";
 import { computeAll } from "@crossfate/engines";
 import { buildProfile, luckyItems } from "@crossfate/narrate";
 
 import { fmt } from "@/i18n/format";
 import { getMessages } from "@/i18n/messages";
 import { pageLocale } from "@/i18n/server";
+import { PASTEL_TOKENS } from "@/lib/design/pastel-tokens";
+import { typeEmblemPath } from "@/lib/design/type-emblems";
 import { getReading } from "@/lib/store";
 import { requestOrigin, shareArtSrc } from "@/lib/typeArt";
 import { FIXED_READING_REFERENCE_TIME } from "@/server/reading-reference-time";
@@ -22,9 +24,10 @@ export const alt = getMessages("ko").ui.og.resultAlt;
  * 카카오톡이나 메시지에 링크를 붙였을 때 썸네일이 없으면 클릭률이 무너진다.
  * 링크가 아니라 결과가 보여야 한다.
  *
- * 오른쪽에는 유형 그림을 둔다. 그림이 없으면 문양으로 물러서는데, Satori 는
- * SVG 요소를 제한적으로만 다뤄서 화면의 문양 컴포넌트를 그대로 쓰지 않고
- * 같은 값으로 막대와 원을 배치해 비슷한 인상을 만든다.
+ * 색은 파스텔 토큰(`PASTEL_TOKENS`)에서만 가져온다(ADR-0029 2.10). 오른쪽에는 화면과
+ * 같은 유형 SVG 를 둔다. 그림을 못 가져오면 문양으로 물러서는데, Satori 는 SVG 요소를
+ * 제한적으로만 다뤄서 화면의 문양 컴포넌트를 그대로 쓰지 않고 막대와 원을 배치해
+ * 비슷한 인상을 만든다.
  */
 export default async function OgImage({
   params,
@@ -47,8 +50,8 @@ export default async function OgImage({
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            background: "#0d0f16",
-            color: "#d8b26a",
+            background: PASTEL_TOKENS.ink,
+            color: PASTEL_TOKENS.gold,
             fontSize: 48,
           }}
         >
@@ -60,15 +63,12 @@ export default async function OgImage({
   }
 
   const readings = computeAll(stored.input, FIXED_READING_REFERENCE_TIME);
-  const profile = buildProfile(crossRead(readings), stored.nickname, locale);
+  const cross = crossRead(readings);
+  const profile = buildProfile(cross, stored.nickname, locale);
   const lucky = luckyItems(readings, locale);
-  const { hue, rays, outward } = profile.emblem;
-  const artSrc = await shareArtSrc(profile.typeArt, await requestOrigin());
+  const { rays, outward } = profile.emblem;
+  const artSrc = await shareArtSrc(typeEmblemPath(typeKeyOf(cross.verdicts)), await requestOrigin());
 
-  const accent = `hsl(${hue} 70% 62%)`;
-  // 색 뒤에 16진 투명도를 붙이는 식("hsl(...)44")은 올바른 색이 아니라
-  // 그려지지 않는다. 투명도는 hsla 로 준다.
-  const glow = `hsla(${hue}, 60%, 45%, 0.22)`;
   // 앞말이 붙은 긴 이름("두 얼굴의 겨울 소나무 까치")이 세 줄로 넘어가지 않게 줄인다.
   const nameSize = profile.typeName.length > 10 ? 60 : 72;
 
@@ -82,9 +82,9 @@ export default async function OgImage({
           flexDirection: "column",
           justifyContent: "center",
           padding: "0 80px",
-          background: "#0d0f16",
-          backgroundImage: `radial-gradient(circle at 78% 50%, ${glow} 0%, transparent 55%)`,
-          color: "#e8e6e1",
+          background: PASTEL_TOKENS.ink,
+          backgroundImage: `radial-gradient(circle at 8% 0%, ${PASTEL_TOKENS.peach} 0%, transparent 55%), radial-gradient(circle at 82% 50%, ${PASTEL_TOKENS.lilac} 0%, transparent 55%)`,
+          color: PASTEL_TOKENS.text,
           fontFamily: "sans-serif",
         }}
       >
@@ -93,12 +93,11 @@ export default async function OgImage({
             <div
               style={{
                 fontSize: 22,
-                letterSpacing: 10,
-                color: "#d8b26a",
-                opacity: 0.75,
+                letterSpacing: 4,
+                color: PASTEL_TOKENS.gold,
               }}
             >
-              CROSSFATE
+              {ui.meta.brand}
             </div>
 
             <div
@@ -106,7 +105,7 @@ export default async function OgImage({
                 marginTop: 22,
                 fontSize: nameSize,
                 fontWeight: 700,
-                color: "#f0dcb0",
+                color: PASTEL_TOKENS.text,
                 lineHeight: 1.1,
                 // 한글은 글자마다 줄을 바꿀 수 있어서 "조 / 개"처럼 낱말이 끊긴다.
                 wordBreak: "keep-all",
@@ -119,7 +118,7 @@ export default async function OgImage({
               style={{
                 marginTop: 20,
                 fontSize: 30,
-                color: "#8d93a5",
+                color: PASTEL_TOKENS.muted,
                 lineHeight: 1.4,
               }}
             >
@@ -137,10 +136,10 @@ export default async function OgImage({
                       display: "flex",
                       padding: "10px 20px",
                       borderRadius: 999,
-                      border: "1px solid #2a3042",
-                      background: "#151824",
+                      border: `1px solid ${PASTEL_TOKENS.line}`,
+                      background: PASTEL_TOKENS.card,
                       fontSize: 24,
-                      color: "#8d93a5",
+                      color: PASTEL_TOKENS.muted,
                     }}
                   >
                     {chip}
@@ -158,12 +157,11 @@ export default async function OgImage({
               height={380}
               style={{
                 borderRadius: 28,
-                border: "2px solid #2a3042",
-                boxShadow: "0 24px 70px rgba(0, 0, 0, 0.55)",
+                border: `2px solid ${PASTEL_TOKENS.line}`,
               }}
             />
           ) : (
-            <EmblemBars accent={accent} rays={rays} outward={outward} />
+            <EmblemBars rays={rays} outward={outward} />
           )}
         </div>
 
@@ -171,7 +169,7 @@ export default async function OgImage({
           style={{
             marginTop: 52,
             fontSize: 24,
-            color: "#8d93a5",
+            color: PASTEL_TOKENS.muted,
           }}
         >
           {t.resultFooter}
@@ -182,16 +180,8 @@ export default async function OgImage({
   );
 }
 
-/** 그림이 없을 때 쓰는 문양. 갈래를 회전한 막대로 흉내 낸다. */
-function EmblemBars({
-  accent,
-  rays,
-  outward,
-}: {
-  accent: string;
-  rays: number;
-  outward: boolean;
-}) {
+/** 그림이 없을 때 쓰는 문양. 갈래를 회전한 막대로 흉내 낸다. 막대는 gold 와 goldSoft 를 번갈아 쓴다. */
+function EmblemBars({ rays, outward }: { rays: number; outward: boolean }) {
   return (
     <div
       style={{
@@ -214,8 +204,7 @@ function EmblemBars({
               width: 4,
               height: outward ? 56 : 44,
               borderRadius: 4,
-              background: accent,
-              opacity: i % 2 === 0 ? 0.95 : 0.5,
+              background: i % 2 === 0 ? PASTEL_TOKENS.gold : PASTEL_TOKENS.goldSoft,
               transform: `rotate(${angle}deg) translateY(-${offset}px)`,
             }}
           />
@@ -227,7 +216,7 @@ function EmblemBars({
           width: 128,
           height: 128,
           borderRadius: 999,
-          border: `4px solid ${accent}`,
+          border: `4px solid ${PASTEL_TOKENS.gold}`,
         }}
       />
       <div
@@ -236,8 +225,7 @@ function EmblemBars({
           width: 66,
           height: 66,
           borderRadius: 999,
-          background: accent,
-          opacity: 0.5,
+          background: PASTEL_TOKENS.lilac,
         }}
       />
     </div>
