@@ -25,7 +25,7 @@ export interface GroupAreaMessages {
 }
 
 export const GROUP_AREA_MESSAGES_KO: GroupAreaMessages = {
-  title: "직장 동료와 궁합 보기",
+  title: "동료 궁합 보기",
   linksHeading: "내가 든 그룹",
   linkLabel: (createdAt) => `${formatYearMonthDayKo(createdAt)}에 만든 그룹`,
   roleCreator: "내가 만든 그룹",
@@ -75,7 +75,7 @@ export interface JoinMessages {
 }
 
 export const JOIN_MESSAGES_KO: JoinMessages = {
-  title: "직장 그룹 궁합 초대",
+  title: "동료 궁합 초대",
   groupExists: "동료가 직장 그룹 궁합에 초대했어요. 내 생년월일을 넣고 들어오면 그룹 동료들과 나 사이의 궁합을 볼 수 있어요.",
   deviceNotice: "이미 이 그룹에 들어왔다면 처음 들어온 기기에서 그룹을 열어 주세요. 여기서 다시 들어오면 새 동료로 한 번 더 들어가게 돼요.",
   birthLabel: "생년월일",
@@ -93,7 +93,7 @@ export const JOIN_MESSAGES_KO: JoinMessages = {
  * `JoinMessages` 밖에 따로 두는 까닭은 인수 시험이 `JoinMessages` 의 글자 칸을 화면 명세 06 정본과 통째로 견주기 때문이다.
  */
 export const JOIN_VISIBILITY_NOTICE_KO =
-  "들어오면 그룹 동료들도 나와의 종합 점수와 올해 궁합 한 줄을 보고 그룹 상세를 산 동료는 나와의 축별 점수와 풀이와 같이 일하는 요령까지 봐요.";
+  "들어오면 동료들도 나와의 종합 점수와 올해 궁합 한 줄을 봐요. 자세한 풀이를 산 동료는 나와의 일하는 방식 점수와 풀이, 같이 일하는 요령까지 봐요.";
 
 export interface GroupPageMessages {
   title: string;
@@ -133,22 +133,22 @@ export interface GroupPageMessages {
 }
 
 /**
- * UX-fortune-calendar-07. selfLabel 은 '나: 동료 <N>', overallScore 는 '종합 <점수>점', yearLine 은 '<YYYY>년: <문장>', axisLine 은 '<축 이름> · <점수>점' 이다.
+ * UX-fortune-calendar-07. selfLabel 은 '나 (동료 <N>)', overallScore 는 '종합 <점수>점', yearLine 은 '<YYYY>년: <문장>', axisLine 은 '<축 이름> · <점수>점' 이다.
  * 글자 칸은 UXDR-0007 2절 표대로 채웠다. 나가기·지우기 인수 시험이 맨 앞에서 이 칸을 정본과 견준다. 함수 칸은 TASK-14 가 채웠다.
  */
 export const GROUP_PAGE_MESSAGES_KO: GroupPageMessages = {
-  title: "우리 직장 그룹",
-  selfLabel: (memberNo) => `나: 동료 ${memberNo}`,
-  peersHeading: "내 기준 동료 궁합",
+  title: "우리 동료 그룹",
+  selfLabel: (memberNo) => `나 (동료 ${memberNo})`,
+  peersHeading: "나와 동료들 궁합",
   memberLabel: (memberNo) => `동료 ${memberNo}`,
   overallScore: (score) => `종합 ${score}점`,
   yearLine: (year, line) => `${year}년: ${line}`,
   solo: "지금 그룹에 동료가 없어요. 아래 초대 링크를 보내 동료를 초대해 보세요.",
   inviteLinkLabel: "초대 링크",
-  deepTitle: "내 기준 그룹 상세",
+  deepTitle: "동료별 자세한 풀이",
   axisLine: (label, score) => `${label} · ${score}점`,
   tipsTitle: (year) => `${year}년 같이 일하는 요령`,
-  tipsIntro: (year) => `${year}년 같이 일하는 요령은 새로 사면 열려요. 축별 점수와 풀이는 해가 바뀌어도 그대로예요.`,
+  tipsIntro: (year) => `${year}년 같이 일하는 요령은 새로 사면 열려요. 일하는 방식 점수와 풀이는 해가 바뀌어도 그대로예요.`,
   allLeft: "동료가 모두 떠나 보여 줄 궁합이 없어요. 새 동료가 들어오면 여기에 더해져요.",
   pastHeading: "지난해 같이 일하는 요령",
   leaveButton: "그룹에서 나가기",
@@ -165,8 +165,8 @@ export const GROUP_PAGE_MESSAGES_KO: GroupPageMessages = {
   confirmDeleteMessage: "지우면 모든 동료의 화면에서 이 그룹이 사라지고 되돌릴 수 없어요.",
   confirmCreatorNotice: "내가 나가도 그룹은 남은 동료끼리 남고, 그 뒤에는 누구도 그룹을 지울 수 없어요.",
   confirmLastNotice: "지금 그룹에 나 혼자라 내가 나가면 그룹이 지워지고, 이 초대 링크로 더는 누구도 들어올 수 없어요.",
-  confirmKeptLeave: "산 그룹 상세는 나간 때의 동료로 내 결과 페이지에 남아요.",
-  confirmKeptDelete: "산 그룹 상세는 지운 때의 동료로 내 결과 페이지에 남아요.",
+  confirmKeptLeave: "산 자세한 풀이는 나간 때의 동료로 내 결과 페이지에 남아요.",
+  confirmKeptDelete: "산 자세한 풀이는 지운 때의 동료로 내 결과 페이지에 남아요.",
   confirmLeaveOk: "나가기",
   confirmDeleteOk: "지우기",
   confirmCancel: "취소",
@@ -184,13 +184,13 @@ export interface KeptPanelMessages {
 
 /** UX-fortune-calendar-09. groupLine 은 '<YYYY>년 <M>월 <D>일에 만든 그룹 · 지워진 그룹'(또는 '· 내가 나온 그룹') 이다. */
 export const KEPT_PANEL_MESSAGES_KO: KeptPanelMessages = {
-  title: (year) => `${year}년 내 기준 그룹 상세`,
+  title: (year) => `${year}년 동료별 자세한 풀이`,
   groupLine: (createdAt, reason) =>
     `${formatYearMonthDayKo(createdAt)}에 만든 그룹 · ${reason === "deleted" ? "지워진 그룹" : "내가 나온 그룹"}`,
   reasonNotice: (reason) =>
     reason === "deleted"
-      ? "그룹은 지워졌지만 산 그룹 상세는 지운 때의 동료로 여기서 계속 볼 수 있어요. 내 결과가 저장된 이 브라우저에만 보여요."
-      : "그룹에서 나왔지만 산 그룹 상세는 나온 때의 동료로 여기서 계속 볼 수 있어요. 내 결과가 저장된 이 브라우저에만 보여요.",
+      ? "그룹은 지워졌지만 산 자세한 풀이는 지운 때의 동료로 여기서 계속 볼 수 있어요. 내 결과가 저장된 이 브라우저에만 보여요."
+      : "그룹에서 나왔지만 산 자세한 풀이는 나온 때의 동료로 여기서 계속 볼 수 있어요. 내 결과가 저장된 이 브라우저에만 보여요.",
   memberLabel: (memberNo) => `동료 ${memberNo}`,
   axisLine: (label, score) => `${label} · ${score}점`,
   allLeft: "동료가 모두 떠나 보여 줄 궁합이 없어요.",
