@@ -258,6 +258,10 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 - 결정 기록 (2026-11-13, 하네스): `test/acceptance/result-expectation-gap/paid-slot-golden.test.ts`, `test/acceptance/seo-geo-aeo/golden-private.test.ts`, `test/acceptance/open-to-unlock/contract-screen.test.tsx` 은 낡았거나 테스트 계획과 달라 이 task 구현 위에서 red 였다. 엔지니어 쓰기 범위 밖이라 이 PR 에서 바꾸지 않았고 QA 시험 수정 task TASK-8(PR #480)가 테스트 계획대로 고쳐 에픽 브랜치에 머지했다. 이 브랜치에 에픽 브랜치를 합쳤고 V 판정은 합친 코드에서 다시 돈 검증 결과를 따른다 <!-- test-fix: TASK-8 -->
 - 결정 기록 (2026-11-13, epic root 따라잡기 병합 dbd51f36): 하네스가 걸어 둔 병합의 충돌은 QA 소유 골든 `test/acceptance/seo-geo-aeo/__golden__/private-result.ko.html` 하나였다. 엔지니어 가지에서 손으로 합치거나 다시 뽑지 않고 epic root 판을 받았다(`git diff --cached origin/epic/epic-20261104 -- <그 파일>` 빈 출력으로 바이트 동일 확인). 병합 뒤 게이트 래퍼(인수 제외) 5개 green(sha dbd51f36). 골든 인수 시험 열한 파일을 `--only` 로 돌리자 `test/acceptance/seo-geo-aeo/golden-private.test.ts` TC-seo-geo-aeo-010 이 이 가지에서만 red 였다. epic root(bdb1e241)를 detach worktree 로 받아 같은 시험을 돌리면 green 이다. 받은 epic root 판 골든에는 이 task 가 바꾼 결제 안내 클래스(접힘 안 띠 칸·제한 문장 왼쪽 줄·동의 칸 상자)가 옛 값으로 남아 있어 이 가지 렌더와 어긋난다. 앞서 TASK-10 이 이 가지 위에서 다시 뽑은 판을 epic root 판이 덮은 것이다. QA 시험 수정 task 가 이 가지 위에서 다시 뽑아야 한다. `test/acceptance/epic-20261104/task4-selection-golden.test.ts` 세 건(TC-epic-20261104-033 포함)은 epic root 에서도 같은 이름으로 red 라 이 병합의 회귀가 아니다
 
+- 결정 기록 (2026-11-13, 하네스): `test/acceptance/result-expectation-gap/__golden__/paid-slot.unpurchased.ko.html`, `test/acceptance/seo-geo-aeo/__golden__/private-match.ko.html`, `test/acceptance/seo-geo-aeo/__golden__/private-result.ko.html` 은 낡았거나 테스트 계획과 달라 이 task 구현 위에서 red 였다. 엔지니어 쓰기 범위 밖이라 이 PR 에서 바꾸지 않았고 QA 시험 수정 task TASK-10(PR #490)가 테스트 계획대로 고쳐 에픽 브랜치에 머지했다. 이 브랜치에 에픽 브랜치를 합쳤고 V 판정은 합친 코드에서 다시 돈 검증 결과를 따른다 <!-- test-fix: TASK-10 -->
+
+- 결정 기록 (2026-11-13, 하네스): `test/acceptance/seo-geo-aeo/__golden__/private-result.ko.html` 은 낡았거나 테스트 계획과 달라 이 task 구현 위에서 red 였다. 엔지니어 쓰기 범위 밖이라 이 PR 에서 바꾸지 않았고 QA 시험 수정 task TASK-14(PR #496)가 테스트 계획대로 고쳐 에픽 브랜치에 머지했다. 이 브랜치에 에픽 브랜치를 합쳤고 V 판정은 합친 코드에서 다시 돈 검증 결과를 따른다 <!-- test-fix: TASK-14 -->
+
 ## N. Notes
 
 - 착수 지점: f95eac4d
