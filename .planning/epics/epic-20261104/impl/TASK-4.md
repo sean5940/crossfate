@@ -197,6 +197,15 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 - 게이트(CIC-0001)는 인수 경로를 돌지 않아 탐침과 무관하게 green 이다.
 - 2026-11-13 epic root(`5cde7402`, 파스텔 토큰)를 들이고 batch 18 을 더한 뒤 다시 견줬다. base `5cde7402` 는 1143건 가운데 92건 실패이고 모두 이 에픽 다른 task 몫 TC 다. HEAD `d2def976` 은 149건 실패다. 이 에픽 TC 실패 84건은 base 실패 92건에서 이 task 가 닫은 TC-032·033·035 와 TC-030 견본 1건을 뺀 것과 이름이 같다. HEAD 에서만 실패하는 것은 앞 에픽 인수 시험 65건(fortune-calendar·result-expectation-gap·e2-e3-54-23·epic-20261102·seo-geo-aeo)으로 위 묶음과 건수가 같다.
 
+### 6.4 결정 기록: epic root 재병합 뒤 결과 골든 9개(시험 수정 요청, 2026-11-13)
+
+- 하네스가 PR 가지에 `origin/epic/epic-20261104`(유형 그림 svg 교체가 들어온 판)를 합치다 결과 골든 9개가 충돌했다. 시험 수정 task(PR #492)가 이 가지 위에서 다시 뽑은 판과 epic root 가 따로 바꾼 판이 같은 줄에서 갈렸다. 골든은 QA 소유라 손으로 합치지 않고 epic root 판(`=======` 아래쪽)을 그대로 받아 병합 커밋 `a3708a34` 로 끝냈다. 코드 파일은 충돌이 없었다.
+- 받은 골든: `test/acceptance/fortune-calendar/__golden__/{ar,id,ja,th,vi,zh-hans,zh-hant}.result.html`·`result-r-x.closed.html`, `test/acceptance/seo-geo-aeo/__golden__/private-result.ko.html`.
+- 두 판의 차이를 `git diff --word-diff=porcelain HEAD^1 HEAD` 로 견줬다. 갈래는 둘뿐이다. (1) epic root 가 바꾼 유형 그림 주소(`stone-bee.webp?v=1f5307ed7f` → `stone-bee.svg?v=bd99a8e23e`) (2) 이 task 가 의도해 바꾼 화면 문장(E1 `birthTimeNotice`, B8 올해 셋째 줄, A15 「보신 것」, A16 `devNotice`, G3·G4 제목, D9 띠 줄, B1·B4·B7·B8 문장, 궁합 안내 「생년월일만」 등). epic root 판은 (2) 가 옛 글이라 이 가지 렌더와 어긋난다.
+- 그래서 게이트(CIC-0001)는 green 이지만 그 골든을 쓰는 인수 시험 셋(`test/acceptance/fortune-calendar/golden-non-korean.test.tsx`·`golden-closed-phase.test.tsx`, `test/acceptance/seo-geo-aeo/golden-private.test.ts`)이 red 다. 실패 메시지의 받은 값은 svg 주소와 이 task 새 문장을 함께 담는다.
+- 탐침: 비한국어 골든 7개의 `birthTimeNotice` 만 이 task 새 문장으로 임시로 바꾸자 `golden-non-korean.test.tsx` 가 green 이었다. 탐침은 Edit 로 되돌렸다. `result-r-x.closed.html`·`private-result.ko.html` 은 바뀐 문장이 많아 탐침하지 않았고 위 단어 차이로 판정했다.
+- 맞는 골든은 epic root 판의 svg 주소에 이 task 새 문장을 얹은 판이다. QA 시험 수정 task 가 이 가지 위에서 다시 뽑으면 된다. 근거 원문은 6.1 과 같다(ADR-0029 「다른 에픽 시험 맞추기」, task N절).
+
 ## N. Notes
 
 ### N.1 도구 설계
