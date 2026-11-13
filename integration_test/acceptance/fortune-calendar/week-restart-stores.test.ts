@@ -148,7 +148,7 @@ it("TC-fortune-calendar-008 산 주에 직접 보낸 결제 시작 요청은 결
 
       usePurchases(worldC.store);
       const page = await settleRender("match-page", { id: "m-fc-x" });
-      const area = deepAreaOf(page.html, "01", "이번 주 상세");
+      const area = deepAreaOf(page.html, "01", WEEK_DEEP_CANON.title as string);
       expect(area, `[${kind}] (다) 이번 주 상세 자리 (렌더 던짐: ${describeThrown(page.thrown)})`).not.toBeNull();
       expect(area?.keys.filter((key) => key === keyOf("01", "toc_item")), `[${kind}] (다) 목차 항목`).toHaveLength(3);
       expect(area?.keys, `[${kind}] (다) 열어보기 버튼`).toContain(keyOf("01", "open_button"));

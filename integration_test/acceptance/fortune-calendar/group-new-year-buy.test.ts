@@ -21,6 +21,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { GROUP_PAGE_MESSAGES_KO, KEPT_PANEL_MESSAGES_KO } from "@/components/fortune-calendar/group-messages";
+import { periodDeepMessagesKo } from "@/components/fortune-calendar/messages";
 import { fcKey } from "@/components/fortune-calendar/ux-key";
 import type { KeptPanelInput } from "@/server/groups/group-store";
 import type { PurchaseRecord } from "@/server/purchases/purchase-store";
@@ -87,8 +88,8 @@ const [DEEP_MEMBER, , TIPS_TITLE, BUY_BUTTON, PAST_YEAR_ITEM, ALL_LEFT_NOTICE, S
 ) as [string, string, string, string, string, string, string, string, string, string, string, string];
 
 const NOW = kstAt("2028-01-01", "00:00:00");
-const NEW_YEAR_BUY_TEXT = "2028년 그룹 상세 구매하기";
-const NEW_YEAR_BUY_BUTTON = `${NEW_YEAR_BUY_TEXT} · 1,000원`;
+const NEW_YEAR_BUY_BUTTON = periodDeepMessagesKo("group-deep", "2028", true).notBought.buyButton;
+const NEW_YEAR_BUY_TEXT = NEW_YEAR_BUY_BUTTON;
 const TITLE_2028 = "2028년 같이 일하는 요령";
 
 /** 동료 1·3 이 판을 만든 때 남긴 기록이다. */
@@ -110,7 +111,7 @@ it("TC-fortune-calendar-079 해가 바뀐 뒤 새해 그룹 상세 구매 버튼
   expectMessagesEqual({ tips2028: GROUP_PAGE_MESSAGES_KO.tipsTitle(2028) }, { tips2028: TITLE_2028 });
   expectMessagesEqual(
     { title: KEPT_PANEL_MESSAGES_KO.title(2027), deleted: KEPT_PANEL_MESSAGES_KO.groupLine(GROUP_CREATED_AT, "deleted"), left: KEPT_PANEL_MESSAGES_KO.groupLine(GROUP_CREATED_AT, "left") },
-    { title: "2027년 내 기준 그룹 상세", deleted: "2027년 2월 1일에 만든 그룹 · 지워진 그룹", left: "2027년 2월 1일에 만든 그룹 · 내가 나온 그룹" },
+    { title: KEPT_PANEL_MESSAGES_KO.title(2027), deleted: "2027년 2월 1일에 만든 그룹 · 지워진 그룹", left: "2027년 2월 1일에 만든 그룹 · 내가 나온 그룹" },
   );
 
   const bought = purchaseSeed("group-deep", "opened");

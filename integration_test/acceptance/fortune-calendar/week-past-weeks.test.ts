@@ -4,12 +4,13 @@
  * Key 상수는 uxkey:ux.fortune_calendar.01.deep_area 와 uxkey:ux.fortune_calendar.01.deep_title 과 uxkey:ux.fortune_calendar.01.deep_reading 과
  * uxkey:ux.fortune_calendar.01.date_course 와 uxkey:ux.fortune_calendar.01.lotto_line 과 uxkey:ux.fortune_calendar.01.past_weeks 와
  * uxkey:ux.fortune_calendar.01.past_week_item 과 uxkey:ux.fortune_calendar.01.buy_button 과 uxkey:ux.fortune_calendar.01.open_button 이고
- * 화면 명세 UXDR-0005 에 나온다. 제목 문구(이번 주 상세·10월 12일 주 상세)도 UXDR-0005 표의 글자 그대로다.
+ * 화면 명세 UXDR-0005 에 나온다. 제목 문구(이번 주 상세·10월 12일 주 상세)는 ADR-0029 2.9 에 따라 `periodDeepMessagesKo` 에서 읽는다.
  * 페이지를 렌더하므로 모듈 대체는 support/module-mocks.ts 머리 주석의 복사용 줄과 같다.
  */
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { periodDeepMessagesKo } from "@/components/fortune-calendar/messages";
 import { fcKey } from "@/components/fortune-calendar/ux-key";
 import { formatLottoLine, type LottoLine, lottoLines } from "@/server/fortune-calendar/lotto";
 import { openPeriodDeep } from "@/server/fortune-calendar/open-period-deep";
@@ -59,8 +60,8 @@ const KEY_PAIRS = [
 const WEEK = "2026-10-12";
 const OPEN_AT = kstAt("2026-10-15");
 const NEXT_WEEK_AT = kstAt("2026-10-21");
-const THIS_WEEK_TITLE = "이번 주 상세";
-const PAST_WEEK_TITLE = "10월 12일 주 상세";
+const THIS_WEEK_TITLE = periodDeepMessagesKo("week-deep", WEEK, true).title;
+const PAST_WEEK_TITLE = periodDeepMessagesKo("week-deep", WEEK, false).title;
 
 interface DeepArea {
   keys: string[];

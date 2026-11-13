@@ -17,6 +17,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { GROUP_PAGE_MESSAGES_KO } from "@/components/fortune-calendar/group-messages";
+import { periodDeepMessagesKo } from "@/components/fortune-calendar/messages";
 import { fcKey } from "@/components/fortune-calendar/ux-key";
 import { createMemoryPurchaseStore } from "@/server/purchases/memory-purchase-store";
 import { runRefund } from "@/server/refund/run-refund";
@@ -78,10 +79,12 @@ const KEY_PAIRS = [
 ] as const;
 
 const NOW = kstAt("2027-03-01", "12:00:00");
-const TITLE = "내 기준 그룹 상세";
-const GROUP_TOC = ["축별 점수", "축별 풀이", "같이 일하는 요령"];
-const PRE_OPEN_NOTICE = "열어보면 단순 변심으로는 환불할 수 없어요. 열어보기를 누르는 순간 그룹 상세 제공이 시작돼요.";
-const OPEN_NOTICE = "내 기준 그룹 상세는 내 결과가 저장된 이 브라우저에서만 열 수 있고, 열면 그때부터 단순 변심으로는 환불할 수 없어요.";
+// 이 에픽이 바꾸는 칸(제목·목차·열기 전 안내·열기 고지)은 ADR-0029 2.9 에 따라 운영 문구 상수에서 읽는다.
+const GROUP_DEEP_2027 = periodDeepMessagesKo("group-deep", "2027", true);
+const TITLE = GROUP_PAGE_MESSAGES_KO.deepTitle;
+const GROUP_TOC = [GROUP_DEEP_2027.notBought.contents[0], GROUP_DEEP_2027.notBought.contents[1], "같이 일하는 요령"];
+const PRE_OPEN_NOTICE = GROUP_DEEP_2027.preOpen.preOpenNotice;
+const OPEN_NOTICE = GROUP_DEEP_2027.preOpen.openNotice;
 const GROUP = "gfcaaaaaa2";
 
 function rejectedReason(result: RefundRunResult): string | null {

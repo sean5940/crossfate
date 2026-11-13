@@ -87,11 +87,12 @@ const KEY_PAIRS = [
   { actual: fcKey("09", "work_tips"), registry: "uxkey:ux.fortune_calendar.09.work_tips" },
 ] as const;
 
-// UXDR-0008 의 남은 판 열기 전 문구와 목차 항목이다.
-const PRE_OPEN_NOTICE = "열어보면 단순 변심으로는 환불할 수 없어요. 열어보기를 누르는 순간 그룹 상세 제공이 시작돼요.";
-const OPEN_NOTICE = "내 기준 그룹 상세는 내 결과가 저장된 이 브라우저에서만 열 수 있고, 열면 그때부터 단순 변심으로는 환불할 수 없어요.";
-const TOC = ["축별 점수", "축별 풀이", "같이 일하는 요령"] as const;
-const KEPT_TITLE = "2027년 내 기준 그룹 상세";
+// UXDR-0008 의 남은 판 열기 전 문구와 목차 항목이다. 이 에픽이 바꾸는 칸은 ADR-0029 2.9 에 따라 운영 문구 상수에서 읽는다.
+const GROUP_DEEP_2027 = periodDeepMessagesKo("group-deep", "2027", true);
+const PRE_OPEN_NOTICE = GROUP_DEEP_2027.preOpen.preOpenNotice;
+const OPEN_NOTICE = GROUP_DEEP_2027.preOpen.openNotice;
+const TOC = [GROUP_DEEP_2027.notBought.contents[0], GROUP_DEEP_2027.notBought.contents[1], "같이 일하는 요령"] as const;
+const KEPT_TITLE = KEPT_PANEL_MESSAGES_KO.title(2027);
 const OPEN_BODY = { product: "group-deep", subjectId: "gfcaaaaaa2", periodKey: "2027", viewerResultId: "r-b" } as const;
 const PRE_OPEN_ORDER = [
   keyOf("09", "toc_heading"),

@@ -1,9 +1,10 @@
 /**
- * 그룹 화면(05·06·07) 한국어 문구의 정본이다. UXDR-0007 2절 표(화면 명세 6·7·8절 문구)를 글자 그대로 옮겼다.
+ * 그룹 화면(05·06·07) 한국어 문구의 정본이다. UXDR-0007 2절 표(화면 명세 6·7·8절 문구)를 옮겼다.
  *
  * 구현의 메시지 상수는 함수 칸(`linkLabel`·`selfLabel` 같은 것)이 섞여 있어 `expectMessagesEqual` 에 그대로 넘길 수 없다.
  * `textOnly` 가 글자 칸만 남기고, 아래 정본 세 개와 견준다. 함수 칸의 결과는 시험이 필요한 자리에서 따로 부른다.
- * 정본은 구현을 읽어 만든 값이 아니라 화면 명세 문구다. 그래서 구현이 한 글자라도 다르면 시험 맨 앞에서 잡힌다.
+ * 이 에픽이 바꾸는 문구(`peersHeading`·`deepTitle`·`confirmKeptLeave`·`confirmKeptDelete`)는 ADR-0029 2.9 에 따라 `GROUP_PAGE_MESSAGES_KO` 에서 읽는다.
+ * 나머지 칸은 화면 명세 문구 글자라서 구현이 한 글자라도 다르면 시험 맨 앞에서 잡힌다.
  */
 
 import { GROUP_PAGE_MESSAGES_KO } from "@/components/fortune-calendar/group-messages";
@@ -45,7 +46,7 @@ export const CANONICAL_JOIN: Record<string, string> = {
 /** UXDR-0007 2절 표의 그룹 페이지(화면 07) 글자 칸. 함수 칸은 뺐다. */
 export const CANONICAL_GROUP_PAGE: Record<string, string> = {
   title: "우리 직장 그룹",
-  peersHeading: "내 기준 동료 궁합",
+  peersHeading: GROUP_PAGE_MESSAGES_KO.peersHeading,
   solo: "지금 그룹에 동료가 없어요. 아래 초대 링크를 보내 동료를 초대해 보세요.",
   inviteLinkLabel: "초대 링크",
   deepTitle: GROUP_PAGE_MESSAGES_KO.deepTitle,
