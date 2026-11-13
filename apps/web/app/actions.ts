@@ -257,12 +257,12 @@ export async function confirmPayment(input: {
  * 초대받은 사람이 자기 생일을 넣으면 궁합이 만들어진다.
  *
  * 초대한 쪽은 이미 저장돼 있으므로 아이디만 받아 짝을 짓는다.
+ * 옮겨 가기는 브라우저가 `invite_submit` 을 보낸 뒤 하므로 여기서는 redirect 하지 않고 궁합 주소를 돌려준다.
  */
 export async function createMatch(
-  _prev: FormState,
   formData: FormData,
-): Promise<FormState> {
+): Promise<{ ok: true; matchPath: string } | { ok: false; state: FormState }> {
   const submitted = await submitMatch(formData);
-  if (!submitted.ok) return { error: submitted.error, errorField: submitted.errorField };
-  redirect(submitted.path);
+  if (!submitted.ok) return { ok: false, state: { error: submitted.error, errorField: submitted.errorField } };
+  return { ok: true, matchPath: submitted.path };
 }
