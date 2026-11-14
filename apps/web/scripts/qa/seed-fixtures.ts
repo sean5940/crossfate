@@ -2,6 +2,7 @@
  * 개발 서버 저장소에 대비·첫 화면 점검용 픽스처를 넣는 스크립트다 (ADR-0029 2.10, TC-epic-20261104-003·047).
  * 지어낸 생년월일의 P1·P2 결과, P1 이 만든 초대, 둘이 이룬 잠긴 궁합, 열기 전 구매(P1 luck-deep), 그룹 하나를 넣고
  * 아이디를 JSON 으로 표준 출력에 낸다. `contrast-audit.ts`·`first-view-check.ts` 가 그 JSON 을 `--seed` 로 읽는다.
+ * P1 은 luck-deep 을 이미 샀으므로 P1 의 결제 주소는 결과 화면으로 넘어간다. luck-deep 결제 화면은 구매 없는 P2 로 연다.
  * 실제 사람의 정보는 쓰지 않는다. 만들어지는 `apps/web/.data/` 에는 시험용 생년월일이 있으므로 커밋하지 않는다.
  *
  * 사용법: `node apps/web/scripts/qa/seed-fixtures.ts > seed.json`

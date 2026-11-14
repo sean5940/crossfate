@@ -20,20 +20,21 @@ function fakeModules(
   violationsByUrl: Record<string, unknown[]>,
   statusByUrl: Record<string, number> = {},
   sectionToggles = 1,
+  redirectByUrl: Record<string, string> = {},
 ): { loadModule: ModuleLoader; opened: string[]; measured: string[] } {
   const opened: string[] = [];
   const measured: string[] = [];
   class FakeAxeBuilder {
-    page: { url: string };
-    constructor(options: { page: { url: string } }) {
+    page: { url(): string };
+    constructor(options: { page: { url(): string } }) {
       this.page = options.page;
     }
     withRules() {
       return this;
     }
     async analyze() {
-      measured.push(this.page.url);
-      return { violations: violationsByUrl[this.page.url] ?? [] };
+      measured.push(this.page.url());
+      return { violations: violationsByUrl[this.page.url()] ?? [] };
     }
   }
   const loadModule: ModuleLoader = async (name) => {
@@ -43,10 +44,12 @@ function fakeModules(
           launch: async () => ({
             newContext: async () => ({
               newPage: async () => {
+                let current = "";
                 const page = {
-                  url: "",
+                  url: () => current,
                   goto: async (url: string) => {
-                    page.url = url;
+                    // 넘겨받기가 정해진 주소면 열린 주소가 그 목적지가 된다(실제 page.url() 처럼).
+                    current = redirectByUrl[url] ?? url;
                     opened.push(url);
                     const status = statusByUrl[url] ?? 200;
                     return { ok: () => status >= 200 && status < 300, status: () => status };
@@ -89,6 +92,7 @@ function fakeSectionPage(options: { toggleCount: number; controls: string | null
     clicked,
     waited,
     goto: async () => null,
+    url: () => "http://localhost:3000/result/abc",
     locator: (selector: string) => ({
       count: async () => (selector === CLOSED_SECTION_SELECTOR ? options.toggleCount - (state.open ? 1 : 0) : 0),
       first: () => ({
@@ -214,6 +218,41 @@ describe("대비 점검 실행", () => {
     expect(rows).toEqual([{ screen: "result", theme: "light", violations: 1, nodes: ["HTTP 404"] }]);
     expect(measured).toEqual([]);
     expect(auditExitCode(rows)).toBe(1);
+  });
+
+  it("결제 주소가 결과 화면으로 넘어가면 그 화면은 미달 1개 행이 되고 넘어간 화면은 재지 않는다", async () => {
+    // 이미 산 결과의 결제 주소는 결과 화면으로 넘어간다. 넘어간 화면을 재면 결제 화면을 잰 것처럼 거짓 통과한다.
+    const { loadModule, measured } = fakeModules({}, {}, 1, {
+      "http://localhost:3000/result/paid/checkout": "http://localhost:3000/result/paid",
+    });
+
+    const rows = await auditContrast({
+      baseUrl: "http://localhost:3000",
+      screens: [{ id: "checkout-luck-deep", path: "/result/{p1ResultId}/checkout" }],
+      themes: ["light"],
+      ids: { p1ResultId: "paid" },
+      loadModule,
+    });
+
+    expect(rows).toEqual([
+      { screen: "checkout-luck-deep", theme: "light", violations: 1, nodes: ["다른 주소로 넘어갔다: /result/paid"] },
+    ]);
+    expect(measured).toEqual([]);
+    expect(auditExitCode(rows)).toBe(1);
+  });
+
+  it("한글이 든 주소도 넘어가지 않았으면 그대로 잰다", async () => {
+    const { loadModule, measured } = fakeModules({});
+
+    const rows = await auditContrast({
+      baseUrl: "http://localhost:3000",
+      screens: [{ id: "type", path: "/type/구름을-딛는-매" }],
+      themes: ["light"],
+      loadModule,
+    });
+
+    expect(rows).toEqual([{ screen: "type", theme: "light", violations: 0, nodes: [] }]);
+    expect(measured).toHaveLength(1);
   });
 
   it("결과 화면은 aria-expanded 제목 버튼을 aria-controls 로 붙잡아 누르고 그 본문이 보일 때까지 기다린다", async () => {
