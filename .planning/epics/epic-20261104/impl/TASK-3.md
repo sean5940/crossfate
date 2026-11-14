@@ -17,6 +17,15 @@ status: done
 - 홈의 영문 라벨 `CROSSFATE` 는 `ui.meta.brand`(한국어 「교차운세」)로 바꿨다. 공유 이미지 두 장의 같은 라벨도 `ui.meta.brand` 로 바꿨다.
 - 지금 판정할 것: 그림 32장의 모양이 UXDR-0022 의 의도(파스텔 유형 그림)에 맞는지. 워커는 satori 가 32장을 모두 그리는 것까지만 기계로 확인했다.
 
+### S5 되돌림 1회차 (2026-11-14, 브랜치 `feat/epic-20261104-TASK-3-r3`)
+
+- S5 기기 서명이 TC-003·034·038 을 fail 로 적고 TASK-1~5 를 같은 세 TC 로 함께 다시 열었다. 서명 사유 글은 워커가 읽을 수 있는 곳(`S5.back-edge.json`·task Notes)에 없어 이 task 몫인 TC-038 을 서명한 커밋(`8fce5d86`, 지금 epic root 와 같다)에서 직접 재현했다.
+- 재현: 개발 서버에서 `/result/<id>/opengraph-image`·`/match/<id>/opengraph-image` 를 찍으니 그림은 나오지만 바탕이 ink 면(`#fbf7f2`)이 아니라 탁한 회색이었다. TC-038 관측 결과 「바탕이 ink 면에 peach·lilac 빛」에 어긋난다.
+- 원인: 두 공유 이미지의 배경 빛 `radial-gradient` 가 `transparent` 로 끝났다. `transparent` 는 투명한 검정이라 satori·resvg 가 그 사이를 검정 쪽으로 섞는다.
+- 고침: `pastelFade(token)`(같은 색의 알파 0 판 `#rrggbb00`)을 `pastel-tokens.ts` 에 두고 두 파일의 끝 색을 그것으로 바꿨다. 파일에 색 리터럴이 늘지 않아 TC-037 리터럴 검사도 그대로 통과한다.
+- TC-003(첫 화면 측정)·TC-034(앞 에픽 인수 시험 묶음)는 결과·초대 화면 배치와 시험 묶음 전체 몫이라 이 task 의 공용 그림·공유 이미지 범위 밖이다. 이 판에서 고치지 않았다.
+- 지금 판정할 것: 고친 공유 이미지 두 장이 TC-038 에 맞는지(사람 눈 확인).
+
 | 미결 사안 | 대기처 | 필요한 조치 |
 |---|---|---|
 | 그림 32장 모양의 사람 확인 | S5 TC-038 서명 | 공유 이미지와 SVG 를 나란히 열어 본다 |
@@ -76,6 +85,7 @@ status: done
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
 | 1 | V1 충족 · static(게이트 래퍼 `GATE_VERIFY_RESULT=green checks=5 sha=e42fc7db`. 앞 두 회차는 `payment-window`·`leak`·`sale-checkout-form` 이 병렬 부하에서 한 번씩 실패했고 단독 실행에서는 모두 통과했다. 셋 다 이번에 바꾼 파일을 import 하지 않는다). V2 충족 · integration: task3-pastel 8건 통과. V3 충족 · static: 세 경로 줄 0개. V4 충족 · static | skip: worktree 에서 graphify MCP 가 막힌다. 영향 심볼(`shareArtSrc`·`TypeArt`·`imageSrc`)의 부르는 곳은 Grep 으로 모두 확인했다(`type/[slug]/page.tsx`·`FortunePanels.tsx` 는 `TypeArt` 를 통해 따라온다) | 매니페스트를 쓰기 전 TC-036 sha256·키 집합 `it` 2건과 `typeArt.test.ts` 해시 `it` 이 실패했고 쓴 뒤 통과했다. `type-emblems-render.test.ts` 는 처음 꼴(오류 없이 PNG 가 오는지)이 SVG 를 일부러 깨도 통과해 증거가 못 됨을 확인하고 빈 판 비교로 바꿨다 | 테스트: apps/web/lib/design/__tests__/type-emblems.test.ts·apps/web/lib/design/__tests__/type-emblems-render.test.ts·apps/web/lib/__tests__/typeArt.test.ts ← V1·V2 — 케이스 12개 / 경계값 0·단위 변환 0·판정 순서 0·null 빈값 1(그림 이름에 확장자 없음)·화면 동작 1(satori 렌더)<br>테스트 이름: 제목 12개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 12개 = 케이스 12개<br>모킹: 없음<br>주석 문체: 직역·의인화·자리 0건 |
+| 2 (S5 되돌림) | V1 충족 · static: 게이트 래퍼 `GATE_VERIFY_RESULT=green checks=5`(설치·단위 시험·타입·린트·빌드). V2 충족 · integration: task3-pastel 부분 게이트 green. V3 충족 · static: `ui_lint` 출력에 `components/home/`·결과·궁합 `opengraph-image.tsx` 줄 0개(남은 줄은 그룹 공유 이미지·`globals.css`·`CheckoutForm`·`pastel-tokens.ts`·`geo/blocked.ts` 로 base 에도 있다). V4 충족 · static: SVG 금지 요소 0건, `CROSSFATE` 0줄. TC-038 화면: `web_shot.py` 로 결과·궁합 공유 이미지를 고치기 전후로 찍어 바탕이 회색에서 ink 면에 peach·lilac 빛으로 바뀐 것을 눈으로 봤다 | skip: 바꾼 심볼 `pastelFade` 는 새 함수이고 부르는 곳은 공유 이미지 두 파일뿐이다 | 결과 공유 이미지 한 줄을 Edit 로 `transparent` 로 되돌리자 새 시험 하나가 실패했고 되돌린 뒤 통과했다 | 테스트: apps/web/lib/design/__tests__/pastel-tokens.test.ts ← TC-038 회귀 — 케이스 3개 / 경계값 0·단위 변환 0·판정 순서 0·null 빈값 0·화면 동작 2(공유 이미지 두 파일의 배경 빛)<br>테스트 이름: 제목 3개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 3개 = 케이스 3개<br>모킹: 없음<br>주석 문체: 직역·의인화·자리 0건 |
 
 ### 결정 기록: 앞 에픽 골든 넷은 낡은 기대값이라 시험 수정을 요청한다
 
