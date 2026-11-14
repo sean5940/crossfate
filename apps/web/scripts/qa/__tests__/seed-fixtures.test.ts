@@ -114,4 +114,17 @@ describe("픽스처 시드", () => {
     expect(paths.length).toBeGreaterThan(0);
     for (const path of paths) expect(() => fillPathPlaceholders(path, { ...seeded }), path).not.toThrow();
   });
+
+  it("luck-deep 결제 점검 주소의 결과는 시드가 luck-deep 을 사 두지 않은 결과다", async () => {
+    // 이미 산 결과의 결제 주소는 결과 화면으로 넘어가 결제 화면을 재지 못한다(TC-epic-20261104-047 서명 SGN-09).
+    const { store, groups } = openWorld();
+    const seeded = await seedFixtures({ store, groups });
+    const screen = AUDIT_SCREENS.find((candidate) => candidate.id === "checkout-luck-deep");
+    expect(screen).toBeDefined();
+
+    const subjectId = /^\/result\/([^/]+)\/checkout$/.exec(fillPathPlaceholders(screen?.path ?? "", { ...seeded }))?.[1];
+
+    expect(subjectId).toBeDefined();
+    expect(await store.findPurchase("luck-deep", subjectId ?? "")).toBeNull();
+  });
 });
