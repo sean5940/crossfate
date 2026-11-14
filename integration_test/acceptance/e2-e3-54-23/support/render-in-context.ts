@@ -64,9 +64,15 @@ export async function readSaleInContext<T>(kind: ContextKind, input: SaleRenderI
   }
 }
 
-/** 문맥을 고른 뒤 `followLuckDeepEntryForTest` 를 부른다. 그 함수는 문맥을 모르므로 부르기 직전에 정한다. */
+/**
+ * 문맥을 고른 뒤 `followLuckDeepEntryForTest` 를 부른다. 그 함수는 문맥을 모르므로 부르기 직전에 정한다.
+ * 판매 화면 시험 진입점(`sale-screens`)을 먼저 불러 접속 나라 읽기 대체를 걸어 둔다.
+ * 따라가기 모듈은 결제 화면 본문(`checkout-page`)을 머리에서 불러오므로, 그 모듈이 먼저 불리면 결제 화면이 대체 전 접속 나라 읽기를 잡는다.
+ * 그러면 진입이 가는 결제 화면이 시험 입력(나라·판매 열림)이 아니라 환경 값으로 판매를 판정해 영어 판에서 404 가 난다.
+ */
 export async function followInContext(kind: ContextKind, input: Parameters<typeof followLuckDeepEntryForTest>[0]): ReturnType<typeof followLuckDeepEntryForTest> {
   useContextOf(kind, input.resultId);
+  await import("@/components/global-launch/__tests__/sale-screens");
   const { followLuckDeepEntryForTest } = await import("@/test-support/luck-deep-entry-flow");
   return followLuckDeepEntryForTest(input);
 }

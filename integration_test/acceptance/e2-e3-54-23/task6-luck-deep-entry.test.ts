@@ -11,22 +11,29 @@
  * 진입 목적지는 그 렌더가 그린 판매 자리 앵커 주소(`followLuckDeepEntryForTest` 의 `saleSpotHref`)와 견준다.
  * 나라와 판매 열림은 시험 진입점 입력으로 정한다. 판매 열림 모듈 대체는 쓰지 않는다. 구매 상태는 `seedPurchaseState` 로 정한다.
  * 렌더와 따라가기는 같은 `request-cookie` 모듈 대체(문맥)를 놓은 채 부른다(`readSaleInContext`·`followInContext`).
+ *
+ * epic-20261104 가 결과 화면 배치를 바꿔 아래 셋을 새 요소로 옮겼다(ADR-0029 2.1·2.3·2.9, 테스트 계획 epic-20261104 5절). 단언의 뜻은 그대로다.
+ * - 국내 밖 판매 갈래의 판매 자리는 구매 버튼(`BUY_BUTTON`)에서 안내 카드의 결제 화면 진입 버튼(`guideButtonsOf`)으로 바뀌었다.
+ *   판매 자리 이름은 `offer_buy_button` 에서 `checkout_section` 으로, 따라가기의 구매 버튼 주소(`buyButtonHref`, 이제 늘 null)는 판매 자리 주소(`saleSpotHref`)로 옮겼다.
+ * - 다른 브라우저의 `01.timing_block` 은 유형 이름 덩어리 바로 다음에서 구획 목록(`section_list`) 바로 다음으로 옮겨 갔다.
+ * - 「국내 결과에 구매 버튼을 더 그리지 않는다」(`BUY_BUTTON` 0개)는 옛 선택자 그대로 본다.
  */
 
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { foldText } from "../epic-20261102/support/tc-helpers";
+import { SECTION_LIST_KEY } from "../epic-20261104/support/keys";
 import { findAllByKey, findByKey, isBefore } from "../result-expectation-gap/support/html-reading";
 import { ENTRY_LABEL_EXPECTED, ENTRY_LABEL_HEAD, ENTRY_LABEL_TEMPLATE, assertEntryTemplateFillHead } from "./support/copy";
 import { nextElementAfter } from "./support/dom-order";
 import { P1, P2, toFormBirth } from "./support/fixtures";
 import { assertEntryLabels, assertSupportedLocales, assertTimingSentences, once } from "./support/headers";
-import { REACTION_LIST_KEY, TYPE_NAME_KEY, assertTimingUxKeysMatch, epicKey } from "./support/keys";
+import { REACTION_LIST_KEY, assertTimingUxKeysMatch, epicKey } from "./support/keys";
 import { useReferenceNow } from "./support/module-holders";
 import { seedPurchaseState, type SaleStateKind } from "./support/purchase-doubles";
 import { CONTEXTS, CONTEXT_LABEL, followInContext, readSaleInContext, type ContextKind } from "./support/render-in-context";
 import { assertEnglishEnabled, createResult, openResultWorld, resetResultWorld } from "./support/result-world";
-import { FOREIGN_SALE_COUNTRY, assertEntryPriceHead, assertForeignSaleHead, buyButtonsOf } from "./support/sale-spot";
+import { FOREIGN_SALE_COUNTRY, assertEntryPriceHead, assertForeignSaleHead, buyButtonsOf, guideButtonsOf } from "./support/sale-spot";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
@@ -102,11 +109,14 @@ interface EntrySeen {
   nextIsEntry: boolean;
   lastInList: boolean;
   insideBlockAfterText: boolean;
-  blockFollowsTypeBlock: boolean;
+  /** `01.timing_block` 이 구획 목록(`section_list`)의 바로 다음 형제인가(ADR-0029 2.1). 이 에픽 전에는 유형 이름 덩어리의 다음 형제였다. */
+  blockFollowsSectionList: boolean;
   text: string | null;
   hasFormParts: boolean;
   buyButtonCount: number;
-  buyButtonHref: string | null;
+  /** 안내 카드의 결제 화면 진입 버튼 수와 첫 버튼의 주소다. 국내 밖 판매 갈래의 판매 자리다. */
+  guideButtonCount: number;
+  guideButtonHref: string | null;
   /** 렌더 HTML 에 그 로캘의 진입 틀 머리 글이 나온 수다. */
   headCount: number;
   /** `01.timing_block` 안 `01.timing_text` 수다. 덩어리가 없으면 0 이다. */
@@ -129,8 +139,9 @@ function readEntry(document: Document, html: string, kind: ContextKind, locale: 
   const list = findByKey(document, REACTION_LIST_KEY);
   const block = findByKey(document, TIMING_BLOCK_KEY);
   const text = findByKey(document, TIMING_TEXT_KEY);
-  const typeName = findByKey(document, TYPE_NAME_KEY);
+  const sectionList = findByKey(document, SECTION_LIST_KEY);
   const buttons = buyButtonsOf(document);
+  const guideButtons = guideButtonsOf(document);
   const next = sentence === null ? null : nextElementAfter(sentence);
 
   return {
@@ -140,11 +151,12 @@ function readEntry(document: Document, html: string, kind: ContextKind, locale: 
     nextIsEntry: entry !== undefined && next === entry,
     lastInList: entry !== undefined && list !== null && list.lastElementChild === entry,
     insideBlockAfterText: entry !== undefined && block !== null && text !== null && block.contains(entry) && isBefore(text, entry),
-    blockFollowsTypeBlock: block !== null && typeName !== null && block.previousElementSibling?.contains(typeName) === true,
+    blockFollowsSectionList: block !== null && sectionList !== null && block.previousElementSibling === sectionList,
     text: entry === undefined ? null : foldText(entry.textContent),
     hasFormParts: entry !== undefined && hasFormParts(entry),
     buyButtonCount: buttons.length,
-    buyButtonHref: buttons[0]?.getAttribute("href") ?? null,
+    guideButtonCount: guideButtons.length,
+    guideButtonHref: guideButtons[0]?.getAttribute("href") ?? null,
     headCount: html.split(ENTRY_LABEL_HEAD[locale]).length - 1,
     blockTextCount: block === null ? 0 : block.querySelectorAll(`[data-ux-key="${TIMING_TEXT_KEY}"]`).length,
     blockLinkCount: block === null ? 0 : block.querySelectorAll("a").length,
@@ -208,9 +220,10 @@ function checkBranch(where: string, country: string, seen: EntrySeen, obs: Entry
     if (seen.buyButtonCount !== 0) problems.push(`${where}: 국내 판매 BUY_BUTTON 수 ${seen.buyButtonCount}`);
     if (saleSpot !== null && saleSpot !== "checkout_section" && saleSpot !== "gender_select") problems.push(`${where}: 국내 판매 saleSpot ${JSON.stringify(saleSpot)}`);
   } else if (saleSpot !== null) {
-    if (saleSpot !== "offer_buy_button") problems.push(`${where}: 국내 밖 판매 saleSpot ${JSON.stringify(saleSpot)}`);
-    if (seen.href === null || seen.href !== seen.buyButtonHref || seen.href !== (obs.buyButtonHref ?? null)) {
-      problems.push(`${where}: 진입 href ${JSON.stringify(seen.href)} 가 BUY_BUTTON href ${JSON.stringify(seen.buyButtonHref)} 및 buyButtonHref ${JSON.stringify(obs.buyButtonHref ?? null)} 와 다르다`);
+    // 국내 밖 판매 자리는 안내 카드의 결제 화면 진입 버튼이다. 진입은 그 버튼과 같은 주소로 간다.
+    if (saleSpot !== "checkout_section") problems.push(`${where}: 국내 밖 판매 saleSpot ${JSON.stringify(saleSpot)}`);
+    if (seen.href === null || seen.href !== seen.guideButtonHref || seen.href !== (obs.saleSpotHref ?? null)) {
+      problems.push(`${where}: 진입 href ${JSON.stringify(seen.href)} 가 안내 카드 진입 버튼 href ${JSON.stringify(seen.guideButtonHref)} 및 saleSpotHref ${JSON.stringify(obs.saleSpotHref ?? null)} 와 다르다`);
     }
   }
 }
@@ -312,7 +325,7 @@ describe("TASK-6 luck-deep 진입", () => {
       const { where, seen, obs } = row;
       const spotExpected = (obs.saleSpot ?? null) === null ? 0 : 1;
       if (seen.entryCount !== spotExpected) problems.push(`${where}: 01.luck_deep_entry 수 ${seen.entryCount} 기대 ${spotExpected}(saleSpot ${JSON.stringify(obs.saleSpot ?? null)})`);
-      if (row.kind === "other" && !seen.blockFollowsTypeBlock) problems.push(`${where}: timing_block 이 유형 이름 덩어리의 다음 형제가 아니다`);
+      if (row.kind === "other" && !seen.blockFollowsSectionList) problems.push(`${where}: timing_block 이 구획 목록의 다음 형제가 아니다`);
       if (row.name === "rB" && row.locale === "ko" && row.country === "KR" && row.kind === "other") checkNoSaleSpot(where, seen, obs, problems);
 
       checkBranch(where, row.country, seen, obs, problems);
@@ -370,7 +383,7 @@ describe("TASK-6 luck-deep 진입", () => {
       followed: boolean;
     }
 
-    /** `foreignButtons` 는 국내 밖 판매 갈래 렌더에서 그 구매 상태가 읽혔을 때의 구매 버튼 수다. */
+    /** `foreignButtons` 는 국내 밖 판매 갈래 렌더에서 그 구매 상태가 읽혔을 때의 판매 자리 버튼(안내 카드의 결제 화면 진입 버튼) 수다. */
     const states: { state: SaleStateKind; name: string; entryShown: boolean; foreignButtons: number }[] = [
       { state: "none", name: "구매 없음", entryShown: true, foreignButtons: 1 },
       { state: "luck-deep-before-open", name: "가 결제 확인·열기 전", entryShown: false, foreignButtons: 0 },
@@ -405,6 +418,7 @@ describe("TASK-6 luck-deep 진입", () => {
           const sentence = findByKey(document, SENTENCE_ELEMENT_KEY[kind]);
           const list = findByKey(document, REACTION_LIST_KEY);
           const buttons = buyButtonsOf(document);
+          const guideButtons = guideButtonsOf(document);
           const href = entry?.getAttribute("href") ?? null;
           const target = href !== null && href.startsWith("#") ? document.getElementById(href.slice(1)) : null;
           return {
@@ -415,7 +429,8 @@ describe("TASK-6 luck-deep 진입", () => {
             nextKey: sentence === null ? null : (nextElementAfter(sentence)?.getAttribute("data-ux-key") ?? null),
             lastInList: sentence !== null && list !== null && list.lastElementChild === sentence,
             buyButtonCount: buttons.length,
-            buyButtonHref: buttons[0]?.getAttribute("href") ?? null,
+            guideButtonCount: guideButtons.length,
+            guideButtonHref: guideButtons[0]?.getAttribute("href") ?? null,
             href,
             hash: href !== null && href.startsWith("#"),
             targetSeparate: target !== null && entry !== undefined && target !== entry && !target.contains(entry) && !entry.contains(target),
@@ -425,7 +440,7 @@ describe("TASK-6 luck-deep 진입", () => {
         const obs = item.followed ? await followInContext(kind, { locale: item.locale, resultId: rid, country: item.country, salesOpen: item.salesOpen }) : null;
 
         // 상태 확인: 그 구매 기록이 그 상태로 읽혔고 판매 자리가 그려졌는가
-        if (foreign && seen.buyButtonCount !== foreignButtons) problems.push(`${where}: BUY_BUTTON 수 ${seen.buyButtonCount} 기대 ${foreignButtons}`);
+        if (foreign && seen.guideButtonCount !== foreignButtons) problems.push(`${where}: 안내 카드 진입 버튼 수 ${seen.guideButtonCount} 기대 ${foreignButtons}`);
         if (item.state === "none" && item.country === "KR" && item.salesOpen && obs !== null) {
           if (obs.saleSpot !== "checkout_section" && obs.saleSpot !== "gender_select") problems.push(`${where}: saleSpot ${JSON.stringify(obs.saleSpot ?? null)}`);
           if ((obs.buyButtonHref ?? null) !== null) problems.push(`${where}: buyButtonHref ${JSON.stringify(obs.buyButtonHref)}`);
@@ -443,15 +458,15 @@ describe("TASK-6 luck-deep 진입", () => {
           if (!seen.hasSentenceElement) problems.push(`${where}: 시기 특징 문장 요소 ${SENTENCE_ELEMENT_KEY[kind]} 가 없다`);
           if (seen.sentenceCount !== 1) problems.push(`${where}: 시기 특징 문장 수 ${seen.sentenceCount}`);
         } else if (foreign) {
-          if (seen.href === null || seen.href !== seen.buyButtonHref) problems.push(`${where}: 진입 href ${JSON.stringify(seen.href)} 가 BUY_BUTTON href ${JSON.stringify(seen.buyButtonHref)} 와 다르다`);
+          if (seen.href === null || seen.href !== seen.guideButtonHref) problems.push(`${where}: 진입 href ${JSON.stringify(seen.href)} 가 안내 카드 진입 버튼 href ${JSON.stringify(seen.guideButtonHref)} 와 다르다`);
         } else {
           if (seen.buyButtonCount !== 0) problems.push(`${where}: 국내 판매 BUY_BUTTON 수 ${seen.buyButtonCount}`);
           if (seen.hash && !seen.targetSeparate) problems.push(`${where}: 진입 href ${JSON.stringify(seen.href)} 가 가리키는 요소가 렌더 안에 없거나 진입과 겹친다`);
           if (item.state === "none" && obs !== null) checkSaleSpotHref(where, seen.href, obs.saleSpotHref, problems);
         }
 
-        // 국내 밖 판매 갈래는 진입 수가 구매 버튼 수와 같다
-        if (foreign && seen.entryCount !== seen.buyButtonCount) problems.push(`${where}: 진입 수 ${seen.entryCount} 가 BUY_BUTTON 수 ${seen.buyButtonCount} 와 다르다`);
+        // 국내 밖 판매 갈래는 진입 수가 판매 자리 버튼(안내 카드의 결제 화면 진입 버튼) 수와 같다
+        if (foreign && seen.entryCount !== seen.guideButtonCount) problems.push(`${where}: 진입 수 ${seen.entryCount} 가 안내 카드 진입 버튼 수 ${seen.guideButtonCount} 와 다르다`);
 
         // 따라가기: 진입은 판매 자리를 그린 결과에만 있다
         if (obs !== null) {
