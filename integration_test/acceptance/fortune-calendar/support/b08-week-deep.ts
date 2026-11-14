@@ -13,6 +13,9 @@
  * - `hasInteractiveInside(html, key)`: 그 Key 첫 요소 안에 `button`·`a` 가 있는지 낸다. 요소가 없으면 null 이다.
  * - `firstBlockText(html)`: 본문 영역(`main`, 없으면 `body`)의 첫 자식 요소 글자다. 없으면 빈 문자열이다.
  * - `followsInDocument(html, earlierKey, laterMatches)`: `earlierKey` 첫 요소가 `laterMatches` 글자를 가진 요소(조상·자손 제외)보다 문서에서 앞인지 낸다.
+ *   뒤 요소의 글자는 그 안의 fortune-calendar Key 요소(단계를 열 때 더하는 요소) 글자를 빼고 견준다.
+ *   epic-20261104 가 잠긴 궁합 화면에서 그해 궁합 문장을 무료 궁합 구획 안(잠긴 점수와 유료 안내 자리 사이)으로 옮겨서(ADR-0029 2.8)
+ *   단계를 연 렌더의 기존 첫 블록 글자에 그 문장이 끼어든다. 그 문장을 걷으면 기존 블록 글자는 단계를 닫았을 때와 글자 그대로 같다.
  *
  * 서버 모듈 대체 `vi.mock` 줄은 시험 파일이 머리에 복사한다. apps/web 의 타입은 `import type` 으로만 가져온다.
  */
@@ -134,13 +137,24 @@ export function firstBlockText(html: string): string {
 
 const DOCUMENT_POSITION_FOLLOWING = 4;
 
+/** 단계를 열 때 이 에픽(fortune-calendar)이 더하는 요소의 Key 머리말이다. */
+const FORTUNE_CALENDAR_KEY_PREFIX = "ux.fortune_calendar.";
+
+/** 요소의 글자에서 그 안의 fortune-calendar Key 요소 글자를 뺀 값이다. 그런 요소가 없으면 요소 글자 그대로다. */
+function textWithoutFortuneCalendar(node: Element): string {
+  if (node.querySelector(`[data-ux-key^="${FORTUNE_CALENDAR_KEY_PREFIX}"]`) === null) return (node.textContent ?? "").trim();
+  const copy = node.cloneNode(true) as Element;
+  for (const added of Array.from(copy.querySelectorAll(`[data-ux-key^="${FORTUNE_CALENDAR_KEY_PREFIX}"]`))) added.remove();
+  return (copy.textContent ?? "").trim();
+}
+
 export function followsInDocument(html: string, earlierKey: string, laterMatches: string): boolean {
   const { document, close } = parseHtml(html);
   try {
     const earlier = findAllByKey(document, earlierKey)[0];
     if (earlier === undefined || laterMatches === "") return false;
     const later = Array.from(document.body.querySelectorAll("*")).find(
-      (node) => !node.contains(earlier) && !earlier.contains(node) && (node.textContent ?? "").trim() === laterMatches,
+      (node) => !node.contains(earlier) && !earlier.contains(node) && textWithoutFortuneCalendar(node) === laterMatches,
     );
     if (later === undefined) return false;
     return (earlier.compareDocumentPosition(later) & DOCUMENT_POSITION_FOLLOWING) !== 0;
