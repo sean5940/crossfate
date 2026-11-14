@@ -42,7 +42,8 @@ export const AUDIT_SCREENS: readonly AuditScreen[] = [
   { id: "home", path: "/" },
   { id: "birth", path: "/birth" },
   { id: "result", path: "/result/{p1ResultId}", expandFirstSection: true },
-  { id: "checkout-luck-deep", path: "/result/{p1ResultId}/checkout" },
+  // 시드가 P1 에 열기 전 luck-deep 구매를 넣어 P1 의 결제 주소는 결과 화면으로 넘어간다. 구매 없는 P2 로 결제 화면을 연다.
+  { id: "checkout-luck-deep", path: "/result/{p2ResultId}/checkout" },
   { id: "checkout-match-deep", path: "/match/{matchId}/checkout" },
   { id: "invite", path: "/invite/{inviteId}" },
   { id: "match-locked", path: "/match/{matchId}" },
@@ -113,6 +114,8 @@ interface PwLocator {
 }
 interface PwPage {
   goto(url: string, options?: { waitUntil?: "load" }): Promise<{ ok(): boolean; status(): number } | null>;
+  /** 넘겨받기(redirect)를 거친 뒤 지금 열린 주소다. */
+  url(): string;
   locator(selector: string): PwLocator;
   waitForSelector(selector: string, options?: { state?: "visible"; timeout?: number }): Promise<unknown>;
 }
@@ -238,6 +241,12 @@ export async function auditContrast(input: {
             // 404·오류 화면의 대비만 재면 미달 0 으로 거짓 통과한다. 화면이 열리지 않았으면 그 화면은 미달 1 로 센다.
             const reason = response === null ? "응답이 없다" : `HTTP ${response.status()}`;
             rows.push({ screen: screen.id, theme, violations: 1, nodes: [reason] });
+            continue;
+          }
+          // 다른 주소로 넘어갔으면 이 화면이 아니라 넘어간 화면을 재게 된다. 그 화면은 재지 못한 것이라 미달 1 로 센다.
+          const landed = new URL(page.url());
+          if (landed.pathname !== new URL(url).pathname) {
+            rows.push({ screen: screen.id, theme, violations: 1, nodes: [`다른 주소로 넘어갔다: ${landed.pathname}`] });
             continue;
           }
           const measure = async () => summarizeContrast((await new AxeBuilder({ page }).withRules(["color-contrast"]).analyze()).violations);
