@@ -249,6 +249,26 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 | `corepack pnpm exec vitest run <실패 13 파일> --maxWorkers=2` | 13 파일 52건 통과 |
 | `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base origin/epic/epic-20261104` | green(아래 마지막 래퍼 결과로 갈음) |
 
+### 6.8 S5 되돌림 2회차 (2026-11-14, `feat/epic-20261104-TASK-4-r3`)
+
+- 다시 연 까닭: S5 서명 SGN-epic-20261104-06 이 TC-034 를, SGN-epic-20261104-08 이 TC-047 을 fail 로 남겼다(시험 대상 커밋 `3dd88b7d`). 이번에는 서명 판정 원문(상태 디렉토리 `agent-sign/3dd88b7d…/verdict.json`)을 읽었다.
+  - TC-034: 인수 시험 여섯 에픽 1143건 실패 0, 골든 7/7 통과. smoke 만 33/36 이고 실패가 「기능 카드 셋을 보여준다」·「성별을 밝히면 대운이 나온다」·「흐름이 끝까지 진행된다」 셋이다.
+  - TC-047: 결과·결제·영수증의 「공유」 단추(`#b4475f` on `#f4e3e7`, 4.23:1)와 결제 match-deep 미리보기 「같을수록 좋은 것」(`#cb7e8f` on `#fff`, 3.03:1)의 대비 미달. 결과·결제 화면 컴포넌트 색이라 이 task 범위(문구 값·smoke·검사 도구, 2절 제외 목록에 결과·궁합·결제 페이지와 컴포넌트) 밖이다. 같은 회차에 함께 다시 열린 TASK-1(결제 화면)·TASK-6(대비 NFR-01) 몫으로 두고 고치지 않았다.
+- cut base: `origin/epic/epic-20261104` `3dd88b7d`(서명한 커밋과 같다).
+- 개발 서버(`next dev --port 3471`)를 띄워 smoke 를 직접 돌렸다. 고치기 전 32/36 으로 서명의 세 실패를 그대로 재현했고 「궁합: 안내 카드 버튼이 하나 보인다 — 1개」 가 한 번 더 떨어졌다(개수는 1인데 렌더 직후 `isVisible` 이 거짓).
+- 실패마다 원인을 가렸다.
+  - 기능 카드: 홈 그룹 카드는 `HomeDashboard` 가 `groupOpen`(`isPhaseReleased("group")`, 환경 값 `FORTUNE_CALENDAR_PHASES`)일 때만 그린다. 개발 서버에는 그 값이 없어 카드가 원래 둘이다. smoke 가 서버의 단계 표지를 모른 채 셋을 요구한 낡은 기대값이다. 늘 나오는 개인 운세·궁합 두 카드만 요구하고 그룹 카드 유무는 상세 칸에 적게 고쳤다.
+  - 대운: 접힌 구획 목록(result-expectation-gap)의 「10년 단위 흐름」 구획은 십신 문장만 담고 나이 구간 숫자(`N~M세`)를 쓰지 않는다(`server/result-view/result-reading.ts` `luckSentences`). 나이 구간은 상세 리포트 목차에만 있다. 성별이 없으면 이 구획이 아예 없다(smoke `[7]` 이 이미 본다, UX-result-expectation-gap-02). 그래서 「제목이 `luckTitle` 인 구획이 있고 그 본문(제목 버튼 `aria-controls` 가 가리키는 요소)에 글이 있다」 로 바꿨다.
+  - 안내 카드 버튼 보임: 세기 전에 버튼이 보일 때까지 5초 기다리게 했다.
+  - 흐름 끝: 결제 화면에서 확인 칸을 체크하고 「결제하기」 를 누르면 개발 결제 모드의 `unlockReport` 가 `revalidatePath("/")` 뒤 빈 상태를 돌려주고 화면은 `/match/<id>/checkout` 에 머문다(서버 로그 `unlockReport({}, {})`, 화면에 「여는 중」 단추가 남음). 결제 구획이 궁합 화면 안에 있던 때는 다시 그리기만으로 열린 궁합이 보였는데 결제 화면이 따로 생긴 뒤로 궁합 화면으로 돌려보내는 곳이 없다. 결제 화면 페이지·컴포넌트는 TASK-1 몫이고 V5 가 이 task 의 diff 에서 `app/[locale]/match/**` 를 막는다. smoke 의 기대(산 궁합은 결제 화면이 궁합 화면으로 돌려보낸다)는 맞다고 보고 고치지 않았다.
+- 고친 뒤 같은 서버에서 smoke 35/36. 남은 하나가 위 「흐름 끝」 이다.
+
+| 시험 | 결과 |
+|---|---|
+| `corepack pnpm smoke http://localhost:3471`(고치기 전) | 32/36, 실패 넷(서명 셋 + 안내 카드 버튼 보임) |
+| `corepack pnpm smoke http://localhost:3471`(고친 뒤) | 35/36, 실패는 결제 화면 열기 뒤 궁합 화면으로 돌아가지 않는 것 하나(TASK-1 몫) |
+| `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base origin/epic/epic-20261104` | PR 본문 확인 기록에 적은 마지막 결과 |
+
 ## N. Notes
 
 ### N.1 도구 설계
