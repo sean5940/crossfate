@@ -2,15 +2,15 @@
 ---
 doc-type: design-doc
 template-version: design-doc/v1.0
-created: 2026-11-06
-last-reviewed: 2026-11-06
+created: 2026-11-14
+last-reviewed: 2026-11-14
 status: active
 project: crossfate
 stack: null
 epic-key: epic-20261104
 input-docs:
   - epics/epic-20261104/approvals/2P-epic-20261104-01@24293d8047ca21cbce55914dfee23992916d2fee.md
-  - epics/epic-20261104/approvals/DESIGN-epic-20261104@8c9e9e8fddcd695cdc9bff9380ff3edd8ec3be62.md
+  - epics/epic-20261104/approvals/DESIGN-epic-20261104@d7c0b2ba027257cf9a3ed414960efd9fa852aa97.md
   - epics/epic-20261104/approvals/PRD-epic-20261104@bcfdf3157e6768f0a215c443ce18a1e75ca01645.md
 related: []
 supersedes: null
@@ -27,7 +27,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 |---|---|---|---|
 | S1 | 2P-epic-20261104-01 | 24293d8047ca21cbce55914dfee23992916d2fee | epics/epic-20261104/approvals/2P-epic-20261104-01@24293d8047ca21cbce55914dfee23992916d2fee.md |
 | S2 | PRD-epic-20261104 | bcfdf3157e6768f0a215c443ce18a1e75ca01645 | epics/epic-20261104/approvals/PRD-epic-20261104@bcfdf3157e6768f0a215c443ce18a1e75ca01645.md |
-| S3 | DESIGN-epic-20261104 | 8c9e9e8fddcd695cdc9bff9380ff3edd8ec3be62 | epics/epic-20261104/approvals/DESIGN-epic-20261104@8c9e9e8fddcd695cdc9bff9380ff3edd8ec3be62.md |
+| S3 | DESIGN-epic-20261104 | d7c0b2ba027257cf9a3ed414960efd9fa852aa97 | epics/epic-20261104/approvals/DESIGN-epic-20261104@d7c0b2ba027257cf9a3ed414960efd9fa852aa97.md |
 
 ## 2. S1 대상 파일
 
@@ -46,16 +46,16 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 
 | Product 경로 | blob |
 |---|---|
-| DESIGN.md | 86545787001a4d290d1da5e8179f24fd65d1a5dd |
-| decisions/adr/0029-result-order-checkout-page-legal-edition-events.md | 487c1d343dd347867330c068c4050929a8a78813 |
-| decisions/adr/0030-deployment.md | b86b43e33b64b9013115ae9d4d6d4a44ae14bb65 |
-| decisions/uxdr/0022-result-type-first-guide-card.md | 63b6deed19cf7977ac2ec0364663459990d5753c |
-| decisions/uxdr/0023-checkout-one-block-haeyo.md | 7b0b542ab9c50bf9a5df98743d22b117d9e2683d |
+| DESIGN.md | 53d7766f52dcf42d9c8ee556e29e46026c8519d5 |
+| decisions/adr/0029-result-order-checkout-page-legal-edition-events.md | 721ae2f5368c943b7d6ff5949a5c1712fcf1f265 |
+| decisions/adr/0030-deployment.md | 73073d1f106ae105ed10bb35f59255441ad9bb9c |
+| decisions/uxdr/0022-result-type-first-guide-card.md | c33ee0b9e3ff73f414511a9e0076199c9ba3ba64 |
+| decisions/uxdr/0023-checkout-one-block-haeyo.md | 747a6718e92f911f116bc829d6240265fabd2545 |
 | decisions/uxdr/0024-input-forms-field-first.md | de309360c22854d1fe2a0797cf721f3b843e1ec0 |
 | epics/epic-20261104/analytics-spec.md | fe28e3740a8b0e3ac18830daa6957adde1d0a571 |
 | epics/epic-20261104/criteria.json | 927fa8f91d74e373a0c97cc5c2b5650439c41b34 |
 | epics/epic-20261104/release.json | 8f534e04000f7690972783aefff8287340246984 |
-| epics/epic-20261104/test-plan.md | fcd8339cee9c2c12686aed6b3f89f6073308257b |
+| epics/epic-20261104/test-plan.md | 5bfb251640aaedae460152b9eee444a10b9ba2ad |
 | epics/epic-20261104/ux/analysis.md | 91f10aad19053b04af8cee1abf45b6a3698d5158 |
 | epics/epic-20261104/ux/flows.json | f30b2ea1bb7aec09df818182468279dd87dc5e92 |
 | epics/epic-20261104/ux/keys.md | 8d1b41771fa7592f679b1e39f014d1e9c4a0a00a |
@@ -66,7 +66,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 | epics/epic-20261104/ux/screens/UX-epic-20261104-02.md | 8210fb735637ddd975b8c40d6cd439400974128b |
 | epics/epic-20261104/ux/screens/UX-epic-20261104-03.default.png | cddfa07a5f1c988fdd65202f6a2154b64cdfc749 |
 | epics/epic-20261104/ux/screens/UX-epic-20261104-03.loading.png | 9ba71e8807dbb73d478ecebfabd4008056397f60 |
-| epics/epic-20261104/ux/screens/UX-epic-20261104-03.md | f94ec23a74793bf9ec0256a03c860e6b4d110d46 |
+| epics/epic-20261104/ux/screens/UX-epic-20261104-03.md | 0651c57f695abe2e1e49ba4ed931555b41e36fb0 |
 | epics/epic-20261104/ux/screens/UX-epic-20261104-03.offline.png | 480c1d497c2fc0c3387df45b01bf147333605921 |
 | epics/epic-20261104/ux/screens/UX-epic-20261104-03.purchased.png | f44939a1f56cf0f0efd2507488d200c630bd0628 |
 | epics/epic-20261104/ux/screens/UX-epic-20261104-03.sales-off.png | f20f0707b98cec227d23b39a60a1d8b6fb67d756 |
@@ -75,7 +75,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 | epics/epic-20261104/ux/screens/UX-epic-20261104-04.error.png | ceaa72753700d0d860c478ee361a912d56da28a3 |
 | epics/epic-20261104/ux/screens/UX-epic-20261104-04.expanded.png | 288e322fea3e5ae360d828fbdb7544bddb4ae48b |
 | epics/epic-20261104/ux/screens/UX-epic-20261104-04.loading.png | b75991f425e30b9ca62b82dda684176ea10bfc07 |
-| epics/epic-20261104/ux/screens/UX-epic-20261104-04.md | 2a492215e09cdabef8dc7542c257af1592c43e71 |
+| epics/epic-20261104/ux/screens/UX-epic-20261104-04.md | 311c371749541487773e98515dcda9d3d90186a9 |
 | epics/epic-20261104/ux/screens/UX-epic-20261104-05.default.png | 98c120a3c917d12bbd2801ac42fb9b76bb78da39 |
 | epics/epic-20261104/ux/screens/UX-epic-20261104-05.md | cf93b0ec4b2215835f5a7058553e08a0354e3bc3 |
 | epics/epic-20261104/ux/screens/UX-epic-20261104-06.default.png | ef2d06ffd1dce283b3cf33ba464b2d986ffd9969 |
@@ -88,7 +88,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 | epics/epic-20261104/ux/screens/UX-epic-20261104-07.md | c881d0301f4a7c0f387fd002a7d898ee679d344d |
 | epics/epic-20261104/ux/screens/UX-epic-20261104-07.share.png | 553562c91edc7f7e81f8f74c2a7e322d499dce55 |
 | epics/epic-20261104/ux/screens/UX-epic-20261104-08.default.png | 05e246040040e156caf9bd42d48b8f5219fa7896 |
-| epics/epic-20261104/ux/screens/UX-epic-20261104-08.md | a9c25af7e8000ef5b9ee517f900b0de7612e4c12 |
+| epics/epic-20261104/ux/screens/UX-epic-20261104-08.md | d1d773d058f6e8d5c763cff4084cbb3fb081e191 |
 | epics/epic-20261104/ux/screens/UX-epic-20261104-09.default.png | b7e1ca91ac905d242a399a602d39f214c3e6c74e |
 | epics/epic-20261104/ux/screens/UX-epic-20261104-09.md | ddfc3b1c4aa3dd54ad4499517842cbf0f20a4fe4 |
 | epics/epic-20261104/ux/screens/source.json | bf97f0eb81bd2f1f9d42a05542ae09a3938a3615 |
@@ -192,7 +192,7 @@ UX Key: 레지스트리에 화면 UX ID UX-epic-20261104-01 행이 없다
 
 ### 5.3 UX-epic-20261104-03 결과 화면
 
-- 출처: `epics/epic-20261104/ux/screens/UX-epic-20261104-03.md` (승인 blob `f94ec23a74793bf9ec0256a03c860e6b4d110d46`)
+- 출처: `epics/epic-20261104/ux/screens/UX-epic-20261104-03.md` (승인 blob `0651c57f695abe2e1e49ba4ed931555b41e36fb0`)
 - decided-by: UXDR-0022
 - `na:` 상태: empty, error
 
@@ -210,6 +210,8 @@ UX Key: 레지스트리에 화면 UX ID UX-epic-20261104-01 행이 없다
 > - 접힌 구획 목록: 1-1절. 사람이 처음에 접혀 있던 구획을 펼치면 그 페이지 보기에서 구획마다 처음 한 번 `result_section_open`(`section`=구획 키). 처음부터 펼친 성격 설명은 접었다 펼쳐도 보내지 않는다(REQ-epic-20261104-036).
 > - 반응 항목 묶음: 접힌 구획 목록 다음이다. 묶음 안 모양·시기 특징 항목·luck-deep 진입은 result-expectation-gap·e2-e3-54-23 그대로다.
 > - 다음 행동: 「궁합 보러 가기」(주 버튼, 화면의 유일한 장밋빛 채움) → 결과 공유 상자(지금 공유 상자, 보조 버튼 「공유」·테두리 버튼 「링크 복사」) → 그룹 자리(지금 그대로, 테두리 버튼 꼴). 공유·그룹은 주 버튼 꼴이 아니다(REQ-epic-20261104-008).
+> - 결과 공유 상자의 보조 버튼 「공유」 글자는 gold-soft 다(보조 버튼 면 위 6.08:1). gold 글자를 그 면(gold 15% + card)에 얹으면 4.24:1 로 본문 4.5:1 에 못 미쳐 NFR-epic-20261104-01 을 어긴다(DESIGN.md 색 역할 표·U-15). 시안(`.bs`)이 이미 이 색이고 초대 화면 링크 상자·궁합 보내기 상자의 보조 버튼과 같다.
+> - 이 화면의 글자·바탕 짝은 DESIGN.md 잰 대비 표에서 합격인 짝만 쓴다. 옅은 면(peach·lilac·gold 8~15%) 위에 gold 글자를 두지 않고 글자에 불투명도를 걸어 흐리게 하지 않는다(NFR-epic-20261104-01).
 > - 이 결과 지우기: 지금 그대로 맨 끝.
 > - 보이지 않는 이벤트와 실패: GA4 를 허용하지 않았거나 불러오지 못해도 펼침·이동·공유가 그대로 된다(REQ-epic-20261104-041). 이벤트 매개변수는 `section` 하나이고 결과 아이디·생년월일을 담지 않는다.
 > - 공유 이미지(결과 주소의 카카오톡·SNS 미리보기, 1200×630): ink 바탕에 왼쪽 위 peach·오른쪽 위 lilac 빛, 왼쪽에 새 파스텔 유형 그림 지름 360px, 오른쪽에 유형 이름(제목 서체 64px, text)과 「교차운세」(본문 서체 28px, muted). 색은 파스텔 토큰(ink·ink-soft·card·line·gold·gold-soft·text·muted·lilac·peach)에서만 온다. 남색 바탕·금빛 번짐을 쓰지 않는다(REQ-epic-20261104-034).
@@ -292,7 +294,7 @@ UX Key: 레지스트리에 화면 UX ID UX-epic-20261104-01 행이 없다
 
 ### 5.4 UX-epic-20261104-04 결제 화면(luck-deep·match-deep)
 
-- 출처: `epics/epic-20261104/ux/screens/UX-epic-20261104-04.md` (승인 blob `2a492215e09cdabef8dc7542c257af1592c43e71`)
+- 출처: `epics/epic-20261104/ux/screens/UX-epic-20261104-04.md` (승인 blob `311c371749541487773e98515dcda9d3d90186a9`)
 - decided-by: UXDR-0023
 - `na:` 상태: empty, offline
 
@@ -541,7 +543,7 @@ UX Key: 레지스트리에 화면 UX ID UX-epic-20261104-01 행이 없다
 
 ### 5.8 UX-epic-20261104-08 유형 해설
 
-- 출처: `epics/epic-20261104/ux/screens/UX-epic-20261104-08.md` (승인 blob `a9c25af7e8000ef5b9ee517f900b0de7612e4c12`)
+- 출처: `epics/epic-20261104/ux/screens/UX-epic-20261104-08.md` (승인 blob `d1d773d058f6e8d5c763cff4084cbb3fb081e191`)
 - decided-by: UXDR-0022
 - `na:` 상태: loading, empty, error, offline
 
@@ -582,7 +584,7 @@ UX Key: 레지스트리에 화면 UX ID UX-epic-20261104-09 행이 없다
 
 ### 5.10 UXDR-0022: 결과·잠긴 궁합 화면은 유형을 결제 안내보다 먼저 두고 결제 구획을 결제 화면으로 보내는 안내 카드로 줄인다
 
-- 출처: `decisions/uxdr/0022-result-type-first-guide-card.md` (승인 blob `63b6deed19cf7977ac2ec0364663459990d5753c`)
+- 출처: `decisions/uxdr/0022-result-type-first-guide-card.md` (승인 blob `c33ee0b9e3ff73f414511a9e0076199c9ba3ba64`)
 
 Decision 절 원문:
 
@@ -609,7 +611,7 @@ Decision 절 원문:
 
 ### 5.11 UXDR-0023: 결제 화면은 상품 정보부터 결제 버튼까지 상자 없는 한 덩어리로 두고 법 고지 문장은 끝맺음만 해요체로 바꾼다
 
-- 출처: `decisions/uxdr/0023-checkout-one-block-haeyo.md` (승인 blob `7b0b542ab9c50bf9a5df98743d22b117d9e2683d`)
+- 출처: `decisions/uxdr/0023-checkout-one-block-haeyo.md` (승인 blob `747a6718e92f911f116bc829d6240265fabd2545`)
 
 Decision 절 원문:
 
@@ -660,7 +662,7 @@ Decision 절 원문:
 
 ### 5.13 프로젝트 DESIGN.md
 
-- 출처: `DESIGN.md` (승인 blob `86545787001a4d290d1da5e8179f24fd65d1a5dd`)
+- 출처: `DESIGN.md` (승인 blob `53d7766f52dcf42d9c8ee556e29e46026c8519d5`)
 
 원문:
 
@@ -839,6 +841,11 @@ Decision 절 원문:
 > - 시기 특징 문단: 다른 브라우저 결과의 선택지 없는 한 문단. body·text, 테두리·채움 없음. 반응 항목 칸(card)과 모양을 달리해 고를 수 있는 것으로 읽히지 않게 한다.
 > - 로딩 화면(`components/LoadingScreen.tsx`): 네 점이 가운데로 모이는 그림 아래 지금 하는 일을 한 줄씩 바꿔 보인다. 문구 묶음은 화면마다 따로다(`reading`·`match`·`luck` 등). 동작 줄이기면 가운데 빛만 3초 주기로 숨 쉰다.
 > - 법적 고지 절(처리방침 Google Analytics 항목): `h2` 아래 소제목 `h3` 로 칸을 나누고 표 대신 정의 목록(`dl`)을 줄마다 쌓아 375px 에서 넘치지 않게 한다.
+> - 체계 절(유형 페이지 네 체계 절, UXDR-0025): `h2`(제목 서체 24px) 아래 체계마다 line 실선 사이 한 줄 묶음. 체계 이름 `h3`(제목 서체 17px, text) → 값 이름(본문 16px 700, gold-soft) → 풀이(본문 16px). 상자·아이콘·체계별 색을 쓰지 않는다. 순서는 사주·서양 점성술·수비학·태국 점성술 고정.
+> - 펼친 FAQ(유형 페이지 FAQ, UXDR-0025): 접힘 없이 질문 `h3`(본문 16px 700)과 답(본문 16px)을 line 실선 사이에 쌓는다. 화면 문장과 FAQ 구조화 데이터를 같은 원본에서 만든다.
+> - 유형 목록 줄(유형 목록 허브, UXDR-0025): 기능 줄과 같은 꼴. 줄 전체가 링크, 안에 유형 이름(제목 서체 17px)과 한 줄 소개(caption muted), 오른쪽 장식 꺾쇠 SVG. 그림을 두지 않는다(U-14).
+> - 같은 행동 버튼의 반복(유형 페이지 결과 만들기 세 자리, UXDR-0025): 같은 글을 쓰고 맨 위·맨 아래만 주 버튼, 가운데는 안내 한 줄 + 테두리 버튼으로 낮춘다. 한 화면 높이 안에 채움 버튼 둘이 함께 보이지 않게 한다.
+> - 절 제목(`h2`)은 제목 서체 24px·행간 1.3 이다. 유형 페이지의 기존 다섯 절 제목 크기가 코드에서 다르면 코드 값을 따르고 이 줄을 고친다.
 >
 > ## 화면 규칙 (UI/UX 개선 기준)
 >
@@ -904,6 +911,9 @@ Decision 절 원문:
 > | 입력 전 안내 | 안내 줄마다 둥근 카드 | 예. 내용을 같은 크기 카드로 잘게 나누는 카드 키트 | 한 묶음 목록으로 둔다(규칙 3, U-03) |
 > | 시기 뒤 유료 진입 | 시기 문장 아래 채운 주 버튼 「자세히 보기 →」 | 예. 문단마다 CTA 를 다는 랜딩 키트이고 화살표 흔적이다 | 보조 진입 링크(gold 글자)로 낮췄다. 주 행동은 위쪽 유료 안내 자리 하나로 둔다 |
 > | 시기 구간 표시 | 이른·중간·늦은을 색 띠나 꽃 아이콘 셋으로 | 예. 장식 그림과 색만으로 가르기 | 글 한 문장으로만 말한다 |
+> | 네 체계 소개 | 체계마다 아이콘과 체계별 색을 단 카드 넷 2×2 격자 | 예. 아이콘 + 제목 + 설명 카드 격자 키트이고 체계 색 넷이 색 역할 밖이다 | line 실선 사이 한 줄 묶음 넷, 값 이름만 gold-soft 로 진하게(UXDR-0025) |
+> | 유형 페이지 버튼 반복 | 절마다 채운 「내 유형 확인하기」 주 버튼 | 예. 문단마다 CTA 를 다는 랜딩 키트 | 맨 위·맨 아래만 주 버튼, 가운데는 테두리 버튼(UXDR-0025) |
+> | 유형 FAQ | 질문마다 접힘 + 꺾쇠 아코디언 | 일부. 흔한 FAQ 키트이고 보이는 FAQ 와 구조화 데이터의 일치 판정을 흐린다 | 펼친 질문·답 목록(UXDR-0025) |
 > | 동의 배너 | 짙은 바탕 전체 폭 띠에 밝은 「모두 허용」 주 버튼과 회색 「거부」 글자 링크, 또는 가운데 모달 | 예. 흔한 쿠키 배너 키트이고 허용 쪽으로 모는 꼴이다 | card 띠에 같은 꼴 조용한 버튼 둘(muted 테두리). 모달·뒤 덮개 없이 페이지를 그대로 쓰게 했다(REQ-epic-20261102-022·027) |
 >
 > 판정 요약: AI 기본값과 겹치는 곳은 셋이다. 아이보리 바탕 자체(크림 바탕 흔적), 위쪽 두 색 빛(번짐 배경 흔적), 분홍·라일락이라는 카테고리 클리셰다. 비켜 간 곳은 세리프 제거, 테라코타가 아닌 장밋빛(색상각 약 347°), 라일락·살구를 글자와 버튼이 아니라 면에만 쓰는 것, 둥근 고딕 제목이다. 이것으로 닮음이 없어졌다고 말하지 않는다. 남은 흔적은 영문 대문자 눈썹(U-04)과 고지 띠 왼쪽 줄(U-13)과 결제 구획의 그라데이션 상자(U-05)이고 시안 단계의 추측 시험과 독립 검토에서 다시 판정한다.

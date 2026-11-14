@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-12
 last-reviewed: 2026-11-12
-status: todo
+status: done
 epic-key: epic-20261104
 task-id: TASK-0b
 deps: [TASK-0a, TASK-0d]
@@ -21,6 +21,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-epic-20261104-TASK-0b-304e253bc2a0
 ---
 
 # TASK-0b: 결제 화면·법 고지·영수증과 생년월일·초대 폼의 자동 TC 열다섯과 골든 넷을 인수 테스트로 쓰고 TASK-0a 스텁 위에서 baseline green 넷 밖은 assertion 으로 실패하는지 확인한다
@@ -55,3 +56,9 @@ superseded-by: null
 
 - 테스트 계획의 자동 TC 가 42개라 TASK-0b·0p·0q 셋이 나눠 쓴다(sdlc-plan 처리 절차 3). 세 task 는 서로 기대지 않고 같은 선행(TASK-0a·0d)에 기대 나란히 돈다. 파일이 겹치지 않는다.
 - TC-012 는 `StickyBuyBar` 컴포넌트를 직접 렌더한다(TASK-1 몫). TC-022 의 상자 판정 `isBoxedElement` 는 TASK-0a 가 실제로 둔 것이라 그 단언만으로는 실패하지 않지만 `invitePageElement` 스텁 때문에 `form_title` 단언에서 실패한다.
+
+### blocked 사유 (2026-11-13)
+
+멈춘 이유: 인수 테스트가 assertion 실패로만 red 가 아니거나 테스트가 없는 TC 가 있거나 --exclude-tags acceptance 실행이 green 이 아니다 (`red_first_missing`)
+재개 조건: 인수 테스트를 assertion 실패로 red 가 되게 고치고 나머지 테스트를 green 으로 맞춘 뒤 todo 로 되돌린다
+근거: PR #465 · head a58ba53 · tests: {"counts": {"TC-epic-20261104-012": 2, "TC-epic-20261104-015": 4, "TC-epic-20261104-016": 4, "TC-epic-20261104-017": 8, "TC-epic-20261104-018": 4, "TC-epic-20261104-019": 2, "TC-epic-20261104-020": 4, "TC-epic-20261104-021": 4, "TC-epic-20261104-022": 2, "TC-epic-20261104-023": 2, "TC-epic-20261104-024": 6, "TC-epic-20261104-025": 4, "TC-epic-20261104-026": 7, "TC-epic-20261104-027": 10, "TC-epic-… · 검증: sdlc_task_verify (2026-11-13)

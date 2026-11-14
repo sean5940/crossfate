@@ -61,3 +61,44 @@ superseded-by: null
 - 시험 파일 머리 문구 단언은 선행 task 들이 채운 상수만 견준다. 이 task 는 모든 구현 task 뒤라 다섯 함수를 모두 불러도 된다(INDEX 3절).
 - TC-048 은 `phase: post_deploy` 라 S5 에서 서명을 요구하지 않는다. 체크리스트 「판정 기간 감시(H)」 칸이 그 근거 자리다.
 - 남은 위험: `@axe-core/playwright` 가 들어오기 전에는 대비 검사를 돌릴 수 없다. 배포 전 확인 6 이 막히므로 사람 대기로 올린다.
+
+### blocked 사유 (2026-11-13)
+
+멈춘 이유: 구현은 끝났는데 QA 소유 시험이 낡았거나 테스트 계획과 다르거나 ADR 대로 바꾼 이름을 아직 써서 그 시험을 고쳐야 통과한다(워커가 밝혔거나 검증이 래칫 red 를 그렇게 다시 읽었다) (`needs_test_fix`)
+재개 조건: QA 시험 수정 task 가 원 task PR 가지에서 시험을 고쳐 그 가지에 머지하면 하네스가 in_progress 로 돌리고 고아 복구가 다시 검증한다(pipeline.yaml test_fix: auto). 꺼져 있었으면 `sdlc model-config-set test_fix auto` 로 켠 뒤 `sdlc model-task-unblock <epic> <task>` 를 부르면 미룬 요청으로 시험 수정 task 를 연다
+근거: 워커 마커 BLOCK_REASON=needs_test_fix · 워커가 적은 이유: 구현과 게이트는 끝났고 QA 소유 인수 시험 두 건만 고치면 된다. 대비 검사 패키지 설치는 사람 대기다(PR #504 draft) · 세션 d1d71ae3-e4a8-4cb3-b40f-fb45e24fa1ea · 기록: ultra_run_one (2026-11-13)
+
+### 시험 수정 요청 (2026-11-13)
+
+QA 시험 수정 task TASK-18 를 만들었다. 대상: `test/acceptance/epic-20261104/task6-events.test.tsx`, `integration_test/acceptance/open-to-unlock/support/ux-copy.ts`. 그 PR 은 이 task PR 가지 `feat/epic-20261104-TASK-6` 로 올라간다. 머지되면 하네스가 이 task 를 in_progress 로 돌리고 고아 복구가 다시 검증한다.
+
+### 시험 수정 머지 (2026-11-13, TASK-18)
+
+QA 시험 수정 task TASK-18 PR #506 가 에픽 브랜치에 머지됐다. 하네스가 이 task 를 in_progress 로 돌렸고 고아 복구가 에픽 브랜치를 이 PR 에 합친 뒤 구현 문서에 결정 기록 줄을 더하고 다시 검증한다.
+
+### blocked 사유 (2026-11-14)
+
+멈춘 이유: 메인 루트 설정으로 다시 돌린 게이트가 red 다 (`gate_red`)
+재개 조건: 게이트 red 원인을 고친 커밋을 PR 브랜치에 올린 뒤 todo 로 되돌린다
+근거: PR #504 (https://github.com/sean5940/crossfate/pull/504) · head 1a92c43 · 게이트: GATE_VERIFY_RESULT=red checks=5 sha=1a92c439 tree=e90153431c90a615d9ce872f2931a397bb13e2ec tests=unset · 실패: gate: corepack pnpm test --exclude '**/acceptance/**' · 검증: ultra_verify (2026-11-14)
+
+### 검토 지적 재작업 (2026-11-14)
+
+무슨 일: 독립 검토의 차단 finding 이 반증에서 살아남았다. 막지 않고 task 를 todo 로 되돌렸다(재작업 1/2회째)
+다음: 이 task 를 집은 워커가 열린 PR #504 가지를 이어 받아 아래 지적을 고친 커밋을 push 한다. 지적이 구현 문서·PR 본문의 기록과 실제가 어긋난다는 것이면 기록을 사실대로 고친다. 지적이 틀렸다고 판단하면 코드를 바꾸지 말고 구현 문서 6절에 반박 근거(파일·줄·명령 출력)를 적은 커밋을 push 한다
+근거: PR #504 · head fb850ab · 검증: sdlc_task_verify (2026-11-14)
+- F1 · build-engineer-01 · 차단 · 문서결함
+  apps/web/i18n/open-step-checkout.json:12 (head) 의 ko openStepContract.deliveryMethod 가 「…열어보기 버튼이 보여요. 열어보기를 눌러야 리포트 본문이 열려요. …시작돼요.」 다. 같은 PR 에 머지된 QA 시험 integration_test/acceptance/open-to-unlock/support/ux-copy.ts:1961-1962 는 brief 「보이는 문구」 표 「제공 방법 칸 문장」 행을 글자 그대로 옮긴 「…열어보기 버튼이 보이고, 열어보기를 눌러야 리포트 본문이 열려요. …」 를 정본으로 두고, expectContractMessagesMatchUxdr(ux-copy.ts:1975, 1981)가 toBe 로 견준다. 그래서 TC-open-to-unlock-052(contract-screen.test.tsx)는 이 구현 값에서 red 다. TASK-18 impl(pr.diff:80-81, 86, 133)은 「TASK-6 이 값을 계획 글로 고치거나 사람이 이 차이를 받아들여 계획을 고친다」 고 적었지만 head 의 impl/TASK-6.md 에는 이 일에 대한 처리 기록이 없고 값도 그대로다. task 2절 「건드리면 회귀: 앞 task 들이 green 으로 만든 TC 전부」 와 brief 의 명시 문구를 어긴다. 해요체 위반을 없앤다는 V2 의 겉 문구(TC-030)는 맞췄지만, 계획에 적힌 문장과 같은 문장을 내야 한다는 사용자 의도는 채우지 못했다. 고치는 길: 값을 brief 원문으로 바꾸거나, 쉼표 규칙을 앞세울 거면 사람 결정을 받아 brief 와 시험 상수를 먼저 고친다.
+
+### blocked 사유 (2026-11-14)
+
+멈춘 이유: PR 의 CI 필수 체크가 green 이 아니거나 필수 체크가 하나도 없다 (`ci_red`)
+재개 조건: CI 를 green 으로 돌리거나 필수 체크를 마련한 뒤(브랜치 보호 적용은 ci_required.py 출력. 보호를 걸 수 없으면 PR head 의 workflow 에 acceptance 밖 job 이 있어야 한다) todo 로 되돌린다
+근거: PR #504 · head 100a38c · ci: {"excluded": ["CIC-0002 acceptance"], "failed": ["CIC-0001 local gates"], "jobs": {"CIC-0001 local gates": {"failed_step": 5, "rc": 1, "skipped_uses": 2, "steps": 3, "tail": "\nNumber of calls: \u001b[1m0\u001b[22m\n\u001b[31m\u001b[39m\n\u001b[36m \u001b[2m❯\u001b[22m apps/web/components/premium/__tests__/sale-checkout-form.test.tsx:\u001b[2m97:28\u001b[22m\u001b[39m\n    \u001b[90m 95| \u001b[39… · 검증: sdlc_task_verify (2026-11-14)
+
+### S5 되돌림 2회차 (2026-11-14)
+
+다시 연 이유: S5 가 이 task 의 TC 로 결함을 재현했다. L0 가 done 에서 todo 로 다시 열었다
+고칠 결함: S5 기기 서명 fail: TC-epic-20261104-034 (SGN-epic-20261104-06), S5 기기 서명 fail: TC-epic-20261104-047 (SGN-epic-20261104-08)
+고칠 것: 실패 TC TC-epic-20261104-034, TC-epic-20261104-047 가 통과하도록 구현을 고친다. 인수 테스트와 테스트 실행 환경은 잠금 대상이라 고치지 않는다
+근거: 상태 디렉토리 `stages/<epic>/S5.back-edge.json` · sha256 앞 12자 14f1eb436ce3

@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-12
 last-reviewed: 2026-11-12
-status: todo
+status: done
 epic-key: epic-20261104
 task-id: TASK-0p
 deps: [TASK-0a, TASK-0d]
@@ -20,6 +20,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-epic-20261104-TASK-0p-232cf562a001
 ---
 
 # TASK-0p: 결과 화면 새 순서·묶음·진입과 잠긴 궁합 화면·보내기 상자의 자동 TC 열여섯을 인수 테스트로 쓰고 TASK-0a 스텁 위에서 모두 assertion 으로 실패하는지 확인한다

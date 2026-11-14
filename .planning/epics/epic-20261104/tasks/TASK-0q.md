@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-12
 last-reviewed: 2026-11-12
-status: todo
+status: done
 epic-key: epic-20261104
 task-id: TASK-0q
 deps: [TASK-0a, TASK-0d]
@@ -22,6 +22,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-epic-20261104-TASK-0q-3fe0c0ee8400
 ---
 
 # TASK-0q: 파스텔·화면 문장·통합 흐름의 자동 TC 열하나와 골든 둘을 인수 테스트로 쓰고, 앞 에픽 인수 시험의 문장 단언을 지금 판과 새 판 모두에서 서는 꼴로 먼저 고친다
@@ -56,3 +57,15 @@ superseded-by: null
 
 - TC-034(앞 에픽 인수 시험 묶음·smoke·골든 실패 0, device_manual)는 S5 에서 사람이 리포트를 읽고 서명한다. 이 task 의 3절 표가 그 서명의 근거 목록이 된다.
 - TC-031 의 83건 목록은 TASK-0a 가 만든 `apps/web/test-support/copy-review-83.json` 이다. 이 task 는 그 파일을 고치지 않는다.
+
+### blocked 사유 (2026-11-13)
+
+멈춘 이유: 인수 테스트가 assertion 실패로만 red 가 아니거나 테스트가 없는 TC 가 있거나 --exclude-tags acceptance 실행이 green 이 아니다 (`red_first_missing`)
+재개 조건: 인수 테스트를 assertion 실패로 red 가 되게 고치고 나머지 테스트를 green 으로 맞춘 뒤 todo 로 되돌린다
+근거: PR #467 · head be98c9d · tests: {"counts": {"TC-epic-20261104-030": 4, "TC-epic-20261104-031": 1, "TC-epic-20261104-032": 2, "TC-epic-20261104-033": 3, "TC-epic-20261104-035": 2, "TC-epic-20261104-036": 6, "TC-epic-20261104-037": 2, "TC-epic-20261104-043": 3, "TC-epic-20261104-044": 3, "TC-epic-20261104-045": 1, "TC-epic-20261104-046": 5}, "exclude_green": true, "exclude_run": 3843, "load_errors": [], "mode": "red_first", "tcs":… · 검증: sdlc_task_verify (2026-11-13)
+
+### blocked 사유 (2026-11-13)
+
+멈춘 이유: 메인 루트 설정으로 다시 돌린 게이트가 red 다 (`gate_red`)
+재개 조건: 게이트 red 원인을 고친 커밋을 PR 브랜치에 올린 뒤 todo 로 되돌린다
+근거: PR #467 (https://github.com/sean5940/crossfate/pull/467) · head cd7260d · 게이트: GATE_VERIFY_RESULT=red checks=5 sha=cd7260da tree=db5eb7cc57e05b263128bb20a734255890ca4507 tests=unset · 실패: gate: corepack pnpm test --exclude '**/acceptance/**' · 검증: ultra_verify (2026-11-13)
