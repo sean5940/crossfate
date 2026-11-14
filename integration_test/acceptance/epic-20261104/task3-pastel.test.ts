@@ -32,7 +32,8 @@ vi.mock("@/server/purchases/purchase-store", async (o) => ({ ...(await o<object>
 vi.mock("@/node_modules/next/headers.js", async () => (await import("@/test-support/epic-20261104/fixtures")).fixtureHeadersModule);
 vi.mock("@/node_modules/next/navigation.js", async (o) => ({ ...(await o<object>()), ...(await import("../open-to-unlock/support/page-env")).navigationHooks }));
 vi.mock("@/node_modules/next/cache.js", async () => (await import("../open-to-unlock/support/page-env")).nextCacheModule);
-vi.setConfig({ testTimeout: 60_000 });
+// beforeEach 의 resetFixtureWorld 가 첫 시험에서 시험 진입점 전체를 import 한다. 병렬 부하에서 기본 hook 한도 10초를 넘기면 TC-036 이 단언과 무관하게 red 가 된다.
+vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 
 afterAll(() => {
   vi.doUnmock("@/i18n/config");
