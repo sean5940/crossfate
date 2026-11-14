@@ -17,6 +17,13 @@
  *   판매 자리 이름은 `offer_buy_button` 에서 `checkout_section` 으로, 따라가기의 구매 버튼 주소(`buyButtonHref`, 이제 늘 null)는 판매 자리 주소(`saleSpotHref`)로 옮겼다.
  * - 다른 브라우저의 `01.timing_block` 은 유형 이름 덩어리 바로 다음에서 구획 목록(`section_list`) 바로 다음으로 옮겨 갔다.
  * - 「국내 결과에 구매 버튼을 더 그리지 않는다」(`BUY_BUTTON` 0개)는 옛 선택자 그대로 본다.
+ *
+ * 성별 없이 만든 결과(017 의 rB)는 뜻이 바뀐 단언이다. 옮긴 것이 아니라 기대값을 바꿨다.
+ * - 이 에픽 전: 성별 없는 결과도 판매 자리(결과를 만든 브라우저의 성별 고르기)를 그린 렌더에서는 진입이 1개였다(`#gender-pick` 으로 갔다).
+ * - 지금: 결제 화면이 성별 없는 결과를 결과 화면으로 되돌려 보내므로 그 결과에는 안내 카드와 진입을 그리지 않는다(epic-20261104 TASK-5 수리, 커밋 e9140b3d).
+ *   결과를 만든 브라우저에는 성별 고르기만 남는다. 그래서 rB 는 여덟 조합 모두 진입 0개를 기대한다.
+ * - 「둘째 결과에도 진입이 서고 결과마다 제 자리로 간다」는 성별 있는 rC(P3)로 본다.
+ * - 결제 화면에서 성별을 받게 되면(다음 증분) rB 기대값을 「판매 자리를 그린 렌더마다 1개」로 되돌린다.
  */
 
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -26,7 +33,7 @@ import { SECTION_LIST_KEY } from "../epic-20261104/support/keys";
 import { findAllByKey, findByKey, isBefore } from "../result-expectation-gap/support/html-reading";
 import { ENTRY_LABEL_EXPECTED, ENTRY_LABEL_HEAD, ENTRY_LABEL_TEMPLATE, assertEntryTemplateFillHead } from "./support/copy";
 import { nextElementAfter } from "./support/dom-order";
-import { P1, P2, toFormBirth } from "./support/fixtures";
+import { P1, P2, P3, toFormBirth } from "./support/fixtures";
 import { assertEntryLabels, assertSupportedLocales, assertTimingSentences, once } from "./support/headers";
 import { REACTION_LIST_KEY, assertTimingUxKeysMatch, epicKey } from "./support/keys";
 import { useReferenceNow } from "./support/module-holders";
@@ -213,8 +220,14 @@ function checkSaleSpotHref(where: string, href: string | null, saleSpotHref: str
 }
 
 /** 판매 갈래별 판매 자리·구매 버튼 단언이다(TC-017 원문 「국내 판매 갈래」·「국내 밖 판매 갈래」). 진입이 있든 없든 모든 조합에 건다. */
-function checkBranch(where: string, country: string, seen: EntrySeen, obs: EntryObservation, problems: string[]): void {
+function checkBranch(where: string, country: string, seen: EntrySeen, obs: EntryObservation, problems: string[], genderless = false): void {
   const saleSpot = obs.saleSpot ?? null;
+  if (country !== "KR" && genderless) {
+    // 성별 없는 결과는 국내 밖 접속에서도 안내 카드 대신 성별 고르기만 그린다. 진입이 없어 견줄 주소가 없다(머리 주석).
+    if (saleSpot !== null && saleSpot !== "gender_select") problems.push(`${where}: 성별 없는 결과의 국내 밖 판매 saleSpot ${JSON.stringify(saleSpot)}`);
+    if (seen.guideButtonCount !== 0) problems.push(`${where}: 성별 없는 결과의 안내 카드 진입 버튼 수 ${seen.guideButtonCount}`);
+    return;
+  }
   if (country === "KR") {
     if ((obs.buyButtonHref ?? null) !== null) problems.push(`${where}: 국내 판매 buyButtonHref ${JSON.stringify(obs.buyButtonHref)}`);
     if (seen.buyButtonCount !== 0) problems.push(`${where}: 국내 판매 BUY_BUTTON 수 ${seen.buyButtonCount}`);
@@ -276,6 +289,8 @@ describe("TASK-6 luck-deep 진입", () => {
     useReferenceNow();
     const rA = (await createResult({ locale: "ko", birth: toFormBirth(P1) })).resultId;
     const rB = (await createResult({ locale: "ko", birth: toFormBirth(P2) })).resultId;
+    // rC 는 성별 있는 둘째 결과다. 성별 없는 rB 에는 이제 진입이 없어서 「둘째 결과에도 진입이 서고 결과마다 제 자리로 간다」를 rC 로 본다(머리 주석).
+    const rC = (await createResult({ locale: "ko", birth: toFormBirth(P3) })).resultId;
     // 머리: 진입 글의 금액(1절 「진입 글의 금액」)과 국내 밖 판매 나라(1절 「판매 자리와 판매 갈래」)
     await assertEntryPriceHead(rA);
     await assertForeignSaleHead(rA);
@@ -283,7 +298,7 @@ describe("TASK-6 luck-deep 진입", () => {
     const { luckDeepEntryLabel } = await import("@/components/result-layout/timing-messages");
 
     interface Row {
-      name: "rA" | "rB";
+      name: "rA" | "rB" | "rC";
       resultId: string;
       locale: Locale;
       country: string;
@@ -295,7 +310,7 @@ describe("TASK-6 luck-deep 진입", () => {
     const rows: Row[] = [];
     for (const locale of LOCALES) {
       for (const country of COUNTRIES) {
-        for (const [name, resultId] of [["rA", rA], ["rB", rB]] as const) {
+        for (const [name, resultId] of [["rA", rA], ["rB", rB], ["rC", rC]] as const) {
           for (const kind of CONTEXTS) {
             await seedPurchaseState("none", resultId);
             const seen = await readSaleInContext(kind, { locale, country, salesOpen: true, resultId }, (document, html) => readEntry(document, html, kind, locale));
@@ -316,19 +331,23 @@ describe("TASK-6 luck-deep 진입", () => {
     // 먼저 단언: 판매 자리가 있는 렌더(거짓 통과 막기)
     const rAKoWithoutSpot = rows.filter((row) => row.name === "rA" && row.locale === "ko" && (row.obs.saleSpot ?? null) === null).map((row) => row.where);
     expect(rAKoWithoutSpot, "rA 의 ko 네 조합 가운데 판매 자리가 null 인 조합").toEqual([]);
-    expect(rows.filter((row) => row.locale === "en" && hasEntry(row)).length, "en 여덟 조합 가운데 진입이 있는 조합 수").toBeGreaterThan(0);
-    expect(rows.filter((row) => row.name === "rB" && hasEntry(row)).length, "rB 여덟 조합 가운데 진입이 있는 조합 수").toBeGreaterThan(0);
+    expect(rows.filter((row) => row.locale === "en" && hasEntry(row)).length, "en 열두 조합 가운데 진입이 있는 조합 수").toBeGreaterThan(0);
+    expect(rows.filter((row) => row.name === "rC" && hasEntry(row)).length, "rC 여덟 조합 가운데 진입이 있는 조합 수").toBeGreaterThan(0);
     expect(rows.filter((row) => row.country === "KR" && row.obs.anchor === "checkout_section").length, "국내 판매 갈래에서 진입이 결제 구획으로 가는 조합 수").toBeGreaterThan(0);
+    // 먼저 단언: 성별 없는 결과(rB)를 만든 브라우저는 성별 고르기를 판매 자리로 그린다. 아니면 아래 「성별 고르기에는 진입이 없다」가 아무것도 보지 않는다.
+    const rBCreatorWithoutPick = rows.filter((row) => row.name === "rB" && row.kind === "creator" && (row.obs.saleSpot ?? null) !== "gender_select").map((row) => row.where);
+    expect(rBCreatorWithoutPick, "rB 를 만든 브라우저 네 조합 가운데 판매 자리가 성별 고르기가 아닌 조합").toEqual([]);
 
     const problems: string[] = [];
     for (const row of rows) {
       const { where, seen, obs } = row;
-      const spotExpected = (obs.saleSpot ?? null) === null ? 0 : 1;
+      // 진입은 안내 카드를 그린 렌더에만 있다. 성별 없는 결과(rB)는 성별 고르기를 그려도 진입이 없다(머리 주석).
+      const spotExpected = (obs.saleSpot ?? null) === null || row.name === "rB" ? 0 : 1;
       if (seen.entryCount !== spotExpected) problems.push(`${where}: 01.luck_deep_entry 수 ${seen.entryCount} 기대 ${spotExpected}(saleSpot ${JSON.stringify(obs.saleSpot ?? null)})`);
       if (row.kind === "other" && !seen.blockFollowsSectionList) problems.push(`${where}: timing_block 이 구획 목록의 다음 형제가 아니다`);
       if (row.name === "rB" && row.locale === "ko" && row.country === "KR" && row.kind === "other") checkNoSaleSpot(where, seen, obs, problems);
 
-      checkBranch(where, row.country, seen, obs, problems);
+      checkBranch(where, row.country, seen, obs, problems, row.name === "rB");
       if (!hasEntry(row)) continue;
       checkEntryPlace(where, row.kind, seen, problems);
       checkEntryLabel(where, row.locale, seen, obs, luckDeepEntryLabel, problems);
@@ -340,7 +359,7 @@ describe("TASK-6 luck-deep 진입", () => {
       rows.find((row) => row.name === name && row.locale === locale && row.country === country && row.kind === kind);
 
     // 같은 결과·문맥에서 ko 국내와 ko 국내 밖 진입이 둘 다 있으면 두 금액 글이 다르다
-    for (const name of ["rA", "rB"] as const) {
+    for (const name of ["rA", "rB", "rC"] as const) {
       for (const kind of CONTEXTS) {
         const domestic = find(name, "ko", "KR", kind);
         const foreign = find(name, "ko", FOREIGN_SALE_COUNTRY, kind);
@@ -351,14 +370,16 @@ describe("TASK-6 luck-deep 진입", () => {
       }
     }
 
-    // 같은 로캘·나라·문맥에서 rA 와 rB 가 둘 다 진입이 있으면 각자 그 결과의 자리로 간다
+    // 같은 로캘·나라·문맥에서 rA 와 둘째 결과(rB·rC)가 둘 다 진입이 있으면 각자 그 결과의 자리로 간다
     for (const locale of LOCALES) {
       for (const country of COUNTRIES) {
         for (const kind of CONTEXTS) {
           const a = find("rA", locale, country, kind);
-          const b = find("rB", locale, country, kind);
-          if (a === undefined || b === undefined || !hasEntry(a) || !hasEntry(b)) continue;
-          if (a.seen.href === b.seen.href) problems.push(`${locale} ${country} ${CONTEXT_LABEL[kind]}: rA 와 rB 진입 href 가 ${JSON.stringify(a.seen.href)} 로 같다`);
+          for (const second of ["rB", "rC"] as const) {
+            const b = find(second, locale, country, kind);
+            if (a === undefined || b === undefined || !hasEntry(a) || !hasEntry(b)) continue;
+            if (a.seen.href === b.seen.href) problems.push(`${locale} ${country} ${CONTEXT_LABEL[kind]}: rA 와 ${second} 진입 href 가 ${JSON.stringify(a.seen.href)} 로 같다`);
+          }
         }
       }
     }
