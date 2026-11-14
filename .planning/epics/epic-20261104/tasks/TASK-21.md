@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-14
 last-reviewed: 2026-11-14
-status: todo
+status: blocked
 epic-key: epic-20261104
 task-id: TASK-21
 deps: [TASK-0m]
@@ -58,3 +58,9 @@ superseded-by: null
 - 파일 이름 `task22-…` 는 TC-049 를 `tested-by` 로 가진 task 를 따랐다. TC-034 는 TASK-22·23 이 함께 가져 이름에 task 번호를 넣지 않았다.
 - 자식 실행 시간 제한은 파일 안에서 10분으로 둔다. job 명령에 인자를 더하지 않는다(테스트 계획 4절).
 - 남은 위험: 골든 `tc_ids` 는 epic root 가 갈라진 main 커밋의 통과 시험 이름에서 뽑는다. 그 뒤 하네스 시험 수정 task(TASK-7~20)가 앞 에픽 시험 이름의 TC ID 앞머리를 바꿨으면 TC-034 가 「빠진 TC ID」 로 red 가 된다. 그때는 시험을 고치지 않고 빠진 ID 와 바꾼 PR 을 PR 본문에 적는다.
+
+### blocked 사유 (2026-11-14)
+
+멈춘 이유: 인수 테스트가 assertion 실패로만 red 가 아니거나 테스트가 없는 TC 가 있거나 --exclude-tags acceptance 실행이 green 이 아니다 (`red_first_missing`)
+재개 조건: 인수 테스트를 assertion 실패로 red 가 되게 고치고 나머지 테스트를 green 으로 맞춘 뒤 todo 로 되돌린다
+근거: PR #528 · head e5e354f · tests: {"counts": {"TC-epic-20261104-034": 1, "TC-epic-20261104-049": 2}, "exclude_green": true, "exclude_run": 4012, "load_errors": [], "mode": "red_first", "preserved": ["TC-epic-20261104-034"], "tcs": {"TC-epic-20261104-034": "green", "TC-epic-20261104-049": "exception_red"}, "test_kinds": {"TC-epic-20261104-034": {"앞 에픽 시험 묶음 TC-epic-20261104-034 앞 에픽 인수 시험 묶음·smoke·결과 문장 골든 시험이 새 판에서 실패 0 이고 골든의 TC … · 검증: sdlc_task_verify (2026-11-14)
