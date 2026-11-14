@@ -232,6 +232,23 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 
 - 결정 기록 (2026-11-13, 하네스): `test/acceptance/result-expectation-gap/__golden__/paid-slot.unpurchased.ko.html`, `integration_test/acceptance/result-expectation-gap`, `test/acceptance/seo-geo-aeo/__golden__/private-result.ko.html`, `test/acceptance/seo-geo-aeo/__golden__/private-match.ko.html` 은 낡았거나 테스트 계획과 달라 이 task 구현 위에서 red 였다. 엔지니어 쓰기 범위 밖이라 이 PR 에서 바꾸지 않았고 QA 시험 수정 task TASK-16(PR #500)가 테스트 계획대로 고쳐 에픽 브랜치에 머지했다. 이 브랜치에 에픽 브랜치를 합쳤고 V 판정은 합친 코드에서 다시 돈 검증 결과를 따른다 <!-- test-fix: TASK-16 -->
 
+### 6.7 S5 되돌림 1회차 (2026-11-14, `feat/epic-20261104-TASK-4-r2`)
+
+- 다시 연 까닭: S5 기기 서명이 TC-epic-20261104-003·034·038 을 fail 로 남겼다. 워커는 Product 의 서명 본문을 읽지 못해 무엇이 틀렸는지 원문을 보지 못했다. TC 원문(`context/TASK-6.md` 9절, `context/TASK-3.md`)으로 이 task 몫을 가렸다. 003(결과·초대 첫 화면 측정)은 TASK-2·5, 038(공유 이미지 그림)은 TASK-3 몫이고 이 task 범위(문구 값·smoke·골든·검사 도구)에 닿는 것은 034 다.
+- cut base: `origin/epic/epic-20261104` `8fce5d86`(PR #483 머지 뒤 PR #507 까지).
+- TC-034 의 세 갈래를 이 base 에서 다시 쟀다.
+  - 앞 에픽 인수 시험: `corepack pnpm test test/acceptance integration_test/acceptance` 전체 한 번은 1128 통과·15 실패였다. 실패 13개 파일(`task2-forms`·`global-launch/env`·`eu-uk-block`·`e2-e3-54-23/task5-result-view`·fortune-calendar 일곱·`reaction-api`·`seo-geo-aeo/sitemap`)은 실패 메시지가 비었고(시간 초과 꼴) 같은 파일만 `--maxWorkers=2` 로 다시 돌리면 13 파일 52건이 모두 통과했다. 병렬 부하에 따른 간헐 실패로 보고 코드 결함으로 세지 않았다.
+  - 골든·비인수 시험: 게이트 래퍼 `GATE_VERIFY_RESULT=green checks=5 sha=8fce5d86`(`selection-base.json` 골든 시험 포함).
+  - smoke: 문장 기대값을 지금 문구 사본(`apps/web/i18n/ko/ui.json` 등)과 하나씩 대조했다. 어긋난 기대값은 없었고 719줄 하나만 시행 시각에 따라 깨진다. 결제 화면 고지는 `HAEYO_EDITION_LIVE_AT`(2026-12-31 23:00 KST) 뒤 해요체 판으로 넘어가는데 smoke 는 옛 판 끝맺음 「환불할 수 없습니다」 를 글자 그대로 기다린다. 판이 넘어간 뒤 smoke 를 돌리면 `[8-4]` 가 실패한다. 두 판에 함께 남는 구절(`LEGAL_NOTICE_KEEP_KO.withdrawalNotice` 와 같은 「열어보기를 누른 뒤에는 … 단순 변심으로는 환불할 수 없」)까지만 보게 고쳤다.
+- 이 워커가 못 한 확인: smoke 는 개발 서버를 띄운 뒤 `node scripts/smoke.mjs <주소>` 로 도는데 무인 권한이 그 명령을 막았다. 그래서 고친 smoke 를 실제 서버에 돌리지 못했다. 서명자가 S5 에서 다시 돌린다.
+- 서명 fail 원문이 위 셋 밖(예: `context/TASK-5.md` 8절의 앞 에픽 AC CR 네 건이 아직 승인되지 않아 TC-034 가 원리상 설 수 없는 경우)이면 코드로 풀 일이 아니다. PR 본문 「먼저 볼 곳」에 적었다.
+
+| 시험 | 결과 |
+|---|---|
+| `corepack pnpm test test/acceptance integration_test/acceptance`(전체 한 번) | 1128 통과 · 15 실패(13 파일, 단독 재실행 52/52 통과) |
+| `corepack pnpm exec vitest run <실패 13 파일> --maxWorkers=2` | 13 파일 52건 통과 |
+| `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base origin/epic/epic-20261104` | green(아래 마지막 래퍼 결과로 갈음) |
+
 ## N. Notes
 
 ### N.1 도구 설계
