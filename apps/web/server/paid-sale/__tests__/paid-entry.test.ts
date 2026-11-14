@@ -1,7 +1,11 @@
 // @vitest-environment jsdom
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { premiumCheckoutPath } from "@/components/premium/checkout-path";
+import { PurchaseGuideCard } from "@/components/premium/PurchaseGuideCard";
 import { PAID_ENTRY_SITES, countPaidEntryPoints, isCheckoutHref } from "../paid-entry";
 
 const REPO_ROOT = resolve(__dirname, "../../../../..");
@@ -24,9 +28,22 @@ describe("결제 화면 주소 판정", () => {
     expect(isCheckoutHref(href)).toBe(true);
   });
 
-  it.each(["/type/x", "/en/result/x", "/en/guides/x", "/"])("%s 는 결제 화면 주소가 아니다", (href) => {
-    expect(isCheckoutHref(href)).toBe(false);
+  it.each([
+    premiumCheckoutPath("luck-deep", "ko", "x"),
+    premiumCheckoutPath("luck-deep", "en", "x"),
+    premiumCheckoutPath("match-deep", "ko", "x"),
+    premiumCheckoutPath("match-deep", "en", "x"),
+    `https://crossfate.example${premiumCheckoutPath("luck-deep", "ko", "x")}`,
+  ])("상품별 결제 화면 주소 %s 는 결제 화면 주소다", (href) => {
+    expect(isCheckoutHref(href)).toBe(true);
   });
+
+  it.each(["/type/x", "/en/result/x", "/en/guides/x", "/", "/result/x", "/match/x", "/invite/x/checkout"])(
+    "%s 는 결제 화면 주소가 아니다",
+    (href) => {
+      expect(isCheckoutHref(href)).toBe(false);
+    },
+  );
 });
 
 describe("결제 진입점 세기", () => {
@@ -50,6 +67,32 @@ describe("결제 진입점 세기", () => {
   it("productId 만 있는 폼은 세지 않는다", () => {
     const root = doc('<form><input type="hidden" name="productId"></form>');
     expect(countPaidEntryPoints(root)).toBe(0);
+  });
+
+  it.each([
+    ["결과", "03", "luck-deep"],
+    ["궁합", "07", "match-deep"],
+  ] as const)("%s 화면의 구매 안내 카드는 안의 결제 화면 링크와 겹쳐 세지 않고 1로 센다", (_name, screen, product) => {
+    const html = renderToStaticMarkup(
+      createElement(PurchaseGuideCard, {
+        screen,
+        product,
+        href: premiumCheckoutPath(product, "ko", "x"),
+        name: "상품",
+        intro: "소개",
+        includes: ["받는 것"],
+        priceLabel: "1,000원",
+        buttonLabel: "미리보기 보고 열기",
+      }),
+    );
+    const root = doc(html);
+    expect(PAID_ENTRY_SITES.some((site) => root.querySelector(site.selector) !== null)).toBe(true);
+    expect(countPaidEntryPoints(root)).toBe(1);
+  });
+
+  it("안내 카드 밖에서 결제 화면으로 가는 링크는 따로 센다", () => {
+    const root = doc(`<a href="${premiumCheckoutPath("luck-deep", "ko", "x")}">상세 리포트 보기</a>`);
+    expect(countPaidEntryPoints(root)).toBe(1);
   });
 });
 
