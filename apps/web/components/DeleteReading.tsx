@@ -9,6 +9,11 @@ interface Props {
   readingId: string;
   locale: string;
   t: UiMessages["deleteReading"];
+  /**
+   * 지우기 조작 요소(`summary`)에 다는 `data-ux-key` 값이다.
+   * 결과 화면만 넘기고 궁합 화면은 넘기지 않아 그 화면에는 속성이 붙지 않는다.
+   */
+  summaryUxKey?: string;
 }
 
 /**
@@ -16,12 +21,15 @@ interface Props {
  *
  * 되돌릴 수 없고 궁합까지 사라지므로 접어 두고, 확인 칸을 체크해야 지운다.
  */
-export function DeleteReading({ readingId, locale, t }: Props) {
+export function DeleteReading({ readingId, locale, t, summaryUxKey }: Props) {
   const [state, action, pending] = useActionState<FormState, FormData>(deleteMyReading, {});
 
   return (
     <details className="mt-10">
-      <summary className="cursor-pointer list-none text-center text-[12px] text-[var(--color-muted)] underline underline-offset-4">
+      <summary
+        data-ux-key={summaryUxKey}
+        className="cursor-pointer list-none text-center text-[12px] text-[var(--color-muted)] underline underline-offset-4"
+      >
         {t.summary}
       </summary>
       <form
