@@ -81,16 +81,29 @@ export const PREVIEW_CARD_SPOT: WatchedSpot = {
 export const AUDIT_SCREENS: readonly AuditScreen[] = [
   { id: "home", path: "/" },
   { id: "birth", path: "/birth" },
-  { id: "result", path: "/result/{p1ResultId}", expandFirstSection: true, watch: [RESULT_SHARE_SPOT] },
-  // P1 결과는 시드가 열기 전 구매를 넣어 두어 결제 화면이 결과 화면으로 다시 보낸다. 사지 않은 P2 결과로 판매 화면을 연다.
-  { id: "checkout-luck-deep", path: "/result/{p2ResultId}/checkout", watch: [PREVIEW_CARD_SPOT] },
-  { id: "checkout-match-deep", path: "/match/{matchId}/checkout", watch: [PREVIEW_CARD_SPOT] },
+  { id: "result", path: "/result/{p1ResultId}", expandFirstSection: true },
+  // 시드가 P1 에 열기 전 luck-deep 구매를 넣어 P1 의 결제 주소는 결과 화면으로 넘어간다. 구매 없는 P2 로 결제 화면을 연다.
+  { id: "checkout-luck-deep", path: "/result/{p2ResultId}/checkout" },
+  { id: "checkout-match-deep", path: "/match/{matchId}/checkout" },
   { id: "invite", path: "/invite/{inviteId}" },
   { id: "match-locked", path: "/match/{matchId}" },
   { id: "type", path: "/type/구름을-딛는-매" },
   { id: "group", path: "/group/{groupId}" },
   { id: "receipt", path: "/result/{p1ResultId}", asOwner: true },
 ];
+
+/** 기본 점검에서 화면 id 마다 짚을 자리다. 결과 화면은 공유 버튼을, 결제 두 화면은 미리보기 카드를 짚는다. */
+export const AUDIT_WATCH: Readonly<Record<string, readonly WatchedSpot[]>> = {
+  result: [RESULT_SHARE_SPOT],
+  "checkout-luck-deep": [PREVIEW_CARD_SPOT],
+  "checkout-match-deep": [PREVIEW_CARD_SPOT],
+};
+
+/** 화면 목록을 넘기지 않았을 때 쓰는 기본 점검 목록이다. `AUDIT_SCREENS` 에 `AUDIT_WATCH` 의 자리를 붙였다. */
+export const WATCHED_AUDIT_SCREENS: readonly AuditScreen[] = AUDIT_SCREENS.map((screen) => {
+  const watch = AUDIT_WATCH[screen.id];
+  return watch === undefined ? screen : { ...screen, watch };
+});
 
 /**
  * 사이트 테마 목록이다. 지금 사이트는 밝은 파스텔 한 벌이다(`app/globals.css` 의 `color-scheme: light`, 다크 분기 없음).
@@ -216,17 +229,11 @@ interface PwLocator {
 }
 interface PwPage {
   goto(url: string, options?: { waitUntil?: "load" }): Promise<{ ok(): boolean; status(): number } | null>;
+  /** 넘겨받기(redirect)를 거친 뒤 지금 열린 주소다. */
+  url(): string;
   locator(selector: string): PwLocator;
   waitForSelector(selector: string, options?: { state?: "visible"; timeout?: number }): Promise<unknown>;
   evaluate<Arg, Result>(fn: (arg: Arg) => Result, arg: Arg): Promise<Result>;
-  /** 옮겨 간 뒤의 지금 주소다. */
-  url(): string;
-}
-
-/** 연 주소와 다른 경로로 옮겨 갔으면 그 경로를 돌려준다. 같으면 null 이다. */
-export function redirectedPath(requested: string, current: string): string | null {
-  const to = new URL(current).pathname;
-  return new URL(requested).pathname === to ? null : to;
 }
 
 /**
@@ -332,7 +339,7 @@ export async function auditContrast(input: {
   ids?: Readonly<Record<string, string>>;
   loadModule?: ModuleLoader;
 }): Promise<readonly AuditRow[]> {
-  const screens = input.screens ?? AUDIT_SCREENS;
+  const screens = input.screens ?? WATCHED_AUDIT_SCREENS;
   const themes = input.themes ?? SITE_THEMES;
   const ids = input.ids ?? {};
   const { chromium, AxeBuilder } = await loadBrowserTools(input.loadModule ?? defaultLoader);
@@ -367,21 +374,21 @@ export async function auditContrast(input: {
             rows.push({ screen: screen.id, theme, violations: 1, nodes: [reason] });
             continue;
           }
-          // 다른 화면으로 다시 보내졌으면 그 화면을 재게 되어 거짓 통과한다(산 결과의 결제 화면이 결과 화면으로 가는 경우).
-          const moved = redirectedPath(url, page.url());
-          if (moved !== null) {
-            rows.push({ screen: screen.id, theme, violations: 1, nodes: [`다른 화면으로 옮겨 갔다: ${moved}`] });
+          // 다른 주소로 넘어갔으면 이 화면이 아니라 넘어간 화면을 재게 된다. 그 화면은 재지 못한 것이라 미달 1 로 센다.
+          const landed = new URL(page.url());
+          if (landed.pathname !== new URL(url).pathname) {
+            rows.push({ screen: screen.id, theme, violations: 1, nodes: [`다른 주소로 넘어갔다: ${landed.pathname}`] });
             continue;
           }
-          const analyze = () => new AxeBuilder({ page }).withRules(["color-contrast"]).analyze();
-          const measure = async () => summarizeContrast((await analyze()).violations);
-          const results = await analyze();
-          rows.push({
-            screen: screen.id,
-            theme,
-            ...summarizeContrast(results.violations),
-            ...(screen.watch === undefined || screen.watch.length === 0 ? {} : { spots: await measureSpots(page, results, screen.watch) }),
-          });
+          const measure = async () => summarizeContrast((await new AxeBuilder({ page }).withRules(["color-contrast"]).analyze()).violations);
+          rows.push({ screen: screen.id, theme, ...(await measure()) });
+          const watched = screen.watch ?? [];
+          const measuredRow = rows[rows.length - 1];
+          if (watched.length > 0 && measuredRow !== undefined) {
+            // 짚은 자리는 통과 노드까지 봐야 해서 한 번 더 잰다. 그사이 화면을 건드리지 않아 위 행과 같은 판을 잰다.
+            const results = await new AxeBuilder({ page }).withRules(["color-contrast"]).analyze();
+            measuredRow.spots = await measureSpots(page, results, watched);
+          }
           if (screen.expandFirstSection) {
             const failure = await expandFirstClosedSection(page);
             // 펼치지 못했으면 그 판은 재지 못한 것이다. 통과로 세지 않는다.

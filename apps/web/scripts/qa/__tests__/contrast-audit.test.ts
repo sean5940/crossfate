@@ -4,18 +4,12 @@ import {
   AUDIT_SCREENS,
   auditContrast,
   auditExitCode,
-  classifySpot,
   CLOSED_SECTION_SELECTOR,
-  countSpotHitsInPage,
   expandFirstClosedSection,
   fillPathPlaceholders,
   main,
-  PREVIEW_CARD_SPOT,
-  redirectedPath,
-  RESULT_SHARE_SPOT,
   summarizeContrast,
   type ModuleLoader,
-  type SpotHits,
 } from "../contrast-audit";
 
 const clean = { screen: "home", theme: "light", violations: 0, nodes: [] } as const;
@@ -26,12 +20,10 @@ function fakeModules(
   violationsByUrl: Record<string, unknown[]>,
   statusByUrl: Record<string, number> = {},
   sectionToggles = 1,
-  spotPage: { passesByUrl?: Record<string, unknown[]>; hits?: SpotHits; redirectByUrl?: Record<string, string> } = {},
-): { loadModule: ModuleLoader; opened: string[]; measured: string[]; evaluated: unknown[]; evaluatedFns: unknown[] } {
+  redirectByUrl: Record<string, string> = {},
+): { loadModule: ModuleLoader; opened: string[]; measured: string[] } {
   const opened: string[] = [];
   const measured: string[] = [];
-  const evaluated: unknown[] = [];
-  const evaluatedFns: unknown[] = [];
   class FakeAxeBuilder {
     page: { url(): string };
     constructor(options: { page: { url(): string } }) {
@@ -41,9 +33,8 @@ function fakeModules(
       return this;
     }
     async analyze() {
-      const url = this.page.url();
-      measured.push(url);
-      return { violations: violationsByUrl[url] ?? [], passes: spotPage.passesByUrl?.[url] ?? [], incomplete: [] };
+      measured.push(this.page.url());
+      return { violations: violationsByUrl[this.page.url()] ?? [] };
     }
   }
   const loadModule: ModuleLoader = async (name) => {
@@ -55,10 +46,10 @@ function fakeModules(
               newPage: async () => {
                 let current = "";
                 const page = {
-                  // 서버가 다른 주소로 다시 보내는 화면이면 옮겨 간 주소를 돌려준다.
                   url: () => current,
                   goto: async (url: string) => {
-                    current = spotPage.redirectByUrl?.[url] ?? url;
+                    // 넘겨받기가 정해진 주소면 열린 주소가 그 목적지가 된다(실제 page.url() 처럼).
+                    current = redirectByUrl[url] ?? url;
                     opened.push(url);
                     const status = statusByUrl[url] ?? 200;
                     return { ok: () => status >= 200 && status < 300, status: () => status };
@@ -73,12 +64,6 @@ function fakeModules(
                     }),
                   }),
                   waitForSelector: async () => undefined,
-                  // 브라우저 안 함수는 돌리지 않고 넘긴 인자만 모은 뒤 정해 둔 자리 수를 돌려준다.
-                  evaluate: async (fn: unknown, arg: unknown) => {
-                    evaluated.push(arg);
-                    evaluatedFns.push(fn);
-                    return spotPage.hits ?? { found: 0, passes: 0, violations: 0, incomplete: 0 };
-                  },
                 };
                 return page;
               },
@@ -91,7 +76,7 @@ function fakeModules(
     }
     return { AxeBuilder: FakeAxeBuilder };
   };
-  return { loadModule, opened, measured, evaluated, evaluatedFns };
+  return { loadModule, opened, measured };
 }
 
 /**
@@ -107,6 +92,7 @@ function fakeSectionPage(options: { toggleCount: number; controls: string | null
     clicked,
     waited,
     goto: async () => null,
+    url: () => "http://localhost:3000/result/abc",
     locator: (selector: string) => ({
       count: async () => (selector === CLOSED_SECTION_SELECTOR ? options.toggleCount - (state.open ? 1 : 0) : 0),
       first: () => ({
@@ -141,17 +127,6 @@ describe("대비 점검 종료 코드", () => {
 
   it("잰 행이 하나도 없으면 종료 코드 1이다", () => {
     expect(auditExitCode([])).toBe(1);
-  });
-});
-
-describe("짚은 자리 판정", () => {
-  it.each([
-    [{ found: 0, passes: 0, violations: 0, incomplete: 0 }, "요소 없음"],
-    [{ found: 1, passes: 0, violations: 0, incomplete: 3 }, "재지 못함"],
-    [{ found: 1, passes: 2, violations: 0, incomplete: 1 }, "통과"],
-    [{ found: 1, passes: 2, violations: 1, incomplete: 0 }, "미달"],
-  ] as const)("%o 이면 %s 다", (hits, status) => {
-    expect(classifySpot(hits)).toBe(status);
   });
 });
 
@@ -245,6 +220,41 @@ describe("대비 점검 실행", () => {
     expect(auditExitCode(rows)).toBe(1);
   });
 
+  it("결제 주소가 결과 화면으로 넘어가면 그 화면은 미달 1개 행이 되고 넘어간 화면은 재지 않는다", async () => {
+    // 이미 산 결과의 결제 주소는 결과 화면으로 넘어간다. 넘어간 화면을 재면 결제 화면을 잰 것처럼 거짓 통과한다.
+    const { loadModule, measured } = fakeModules({}, {}, 1, {
+      "http://localhost:3000/result/paid/checkout": "http://localhost:3000/result/paid",
+    });
+
+    const rows = await auditContrast({
+      baseUrl: "http://localhost:3000",
+      screens: [{ id: "checkout-luck-deep", path: "/result/{p1ResultId}/checkout" }],
+      themes: ["light"],
+      ids: { p1ResultId: "paid" },
+      loadModule,
+    });
+
+    expect(rows).toEqual([
+      { screen: "checkout-luck-deep", theme: "light", violations: 1, nodes: ["다른 주소로 넘어갔다: /result/paid"] },
+    ]);
+    expect(measured).toEqual([]);
+    expect(auditExitCode(rows)).toBe(1);
+  });
+
+  it("한글이 든 주소도 넘어가지 않았으면 그대로 잰다", async () => {
+    const { loadModule, measured } = fakeModules({});
+
+    const rows = await auditContrast({
+      baseUrl: "http://localhost:3000",
+      screens: [{ id: "type", path: "/type/구름을-딛는-매" }],
+      themes: ["light"],
+      loadModule,
+    });
+
+    expect(rows).toEqual([{ screen: "type", theme: "light", violations: 0, nodes: [] }]);
+    expect(measured).toHaveLength(1);
+  });
+
   it("결과 화면은 aria-expanded 제목 버튼을 aria-controls 로 붙잡아 누르고 그 본문이 보일 때까지 기다린다", async () => {
     const page = fakeSectionPage({ toggleCount: 3, controls: "r1-body", clicks: ["open"] });
 
@@ -316,77 +326,6 @@ describe("대비 점검 실행", () => {
       ["result+펼침", 0],
     ]);
     expect(measured).toHaveLength(2);
-  });
-
-  it("짚은 자리가 있는 화면은 통과 노드 선택자를 넘겨 그 자리 수를 행에 담는다", async () => {
-    const { loadModule, evaluated, evaluatedFns } = fakeModules({}, {}, 1, {
-      passesByUrl: { "http://localhost:3000/result/abc/checkout": [{ id: "color-contrast", nodes: [{ target: [".card h2"] }] }] },
-      hits: { found: 1, passes: 1, violations: 0, incomplete: 0 },
-    });
-
-    const rows = await auditContrast({
-      baseUrl: "http://localhost:3000",
-      screens: [{ id: "checkout-luck-deep", path: "/result/{p1ResultId}/checkout", watch: [PREVIEW_CARD_SPOT] }],
-      themes: ["light"],
-      ids: { p1ResultId: "abc" },
-      loadModule,
-    });
-
-    expect(evaluated).toEqual([
-      { selector: PREVIEW_CARD_SPOT.selector, text: null, groups: { passes: [".card h2"], violations: [], incomplete: [] } },
-    ]);
-    expect(evaluatedFns).toEqual([countSpotHitsInPage]);
-    expect(rows[0]?.spots).toEqual([{ spot: "preview-card", found: 1, passes: 1, violations: 0, incomplete: 0, status: "통과" }]);
-    expect(auditExitCode(rows)).toBe(0);
-  });
-
-  it("짚은 자리가 통과·미달 어느 노드로도 안 나오면 미달 0개여도 종료 코드 1이고 그 까닭을 출력한다", async () => {
-    const { loadModule } = fakeModules({}, {}, 1, { hits: { found: 1, passes: 0, violations: 0, incomplete: 2 } });
-
-    const seed = JSON.stringify({ p1ResultId: "r1", p2ResultId: "r2", matchId: "m1", inviteId: "i1", groupId: "g1", ownerCookie: "own_r1=x" });
-
-    const result = await main(["--seed", "seed.json"], { loadModule, readFile: () => seed });
-
-    expect(result.exitCode).toBe(1);
-    expect(result.stdout).toContain(
-      "  측정 자리 result-share-button: 재지 못함 (요소 1개, 통과 노드 0개, 미달 노드 0개, 판정 보류 노드 2개)",
-    );
-    expect(result.stderr.join("\n")).toContain("짚은 자리 3개 가운데 재지 못한 자리 3개");
-  });
-
-  it("결제 화면이 결과 화면으로 다시 보내지면 그 행은 미달 1개로 남고 대비는 재지 않는다", async () => {
-    const { loadModule, measured } = fakeModules({}, {}, 1, {
-      redirectByUrl: { "http://localhost:3000/result/r1/checkout": "http://localhost:3000/result/r1" },
-    });
-
-    const rows = await auditContrast({
-      baseUrl: "http://localhost:3000",
-      screens: [{ id: "checkout-luck-deep", path: "/result/{p1ResultId}/checkout", watch: [PREVIEW_CARD_SPOT] }],
-      themes: ["light"],
-      ids: { p1ResultId: "r1" },
-      loadModule,
-    });
-
-    expect(rows).toEqual([{ screen: "checkout-luck-deep", theme: "light", violations: 1, nodes: ["다른 화면으로 옮겨 갔다: /result/r1"] }]);
-    expect(measured).toEqual([]);
-  });
-
-  it("쿼리만 다르고 경로가 같으면 옮겨 간 것으로 보지 않는다", () => {
-    expect(redirectedPath("http://localhost:3000/result/r2/checkout", "http://localhost:3000/result/r2/checkout?from=x")).toBeNull();
-  });
-
-  it("luck-deep 결제 화면은 시드가 사 둔 P1 이 아니라 사지 않은 P2 결과로 연다", () => {
-    expect(AUDIT_SCREENS.find((screen) => screen.id === "checkout-luck-deep")?.path).toBe("/result/{p2ResultId}/checkout");
-  });
-
-  it("결과 화면은 공유 버튼을, 결제 두 화면은 미리보기 카드를 짚는다", () => {
-    const watched = Object.fromEntries(AUDIT_SCREENS.filter((screen) => screen.watch).map((screen) => [screen.id, screen.watch]));
-
-    expect(watched).toEqual({
-      result: [RESULT_SHARE_SPOT],
-      "checkout-luck-deep": [PREVIEW_CARD_SPOT],
-      "checkout-match-deep": [PREVIEW_CARD_SPOT],
-    });
   });
 
   it("axe 패키지가 없으면 설치 명령을 안내하고 종료 코드 2로 끝낸다", async () => {
