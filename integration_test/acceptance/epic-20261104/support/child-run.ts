@@ -28,7 +28,7 @@ export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..
 export const CHILD_TIMEOUT_MS = 10 * 60 * 1000;
 
 export type ChildAssertion = { title: string; fullName?: string; status: string; failureMessages?: string[] };
-export type ChildFileResult = { name: string; assertionResults: ChildAssertion[] };
+export type ChildFileResult = { name: string; status?: string; message?: string; assertionResults: ChildAssertion[] };
 export type ChildReport = {
   numTotalTests: number;
   numFailedTests: number;
@@ -105,8 +105,14 @@ export function assertReportSane(run: ChildRun, what: string): ChildReport {
     { failed: report.numFailedTests, passed: report.numPassedTests, pending: report.numPendingTests, todo: report.numTodoTests },
     `${what} 리포트 머리 수가 시험별 status 를 센 값과 같다`,
   ).toEqual(counted);
-  expect(run.exitCode === 0, `${what} 자식 종료 코드(${run.exitCode})가 0 인 것과 numFailedTests(${report.numFailedTests})가 0 인 것이 같다`).toBe(
-    report.numFailedTests === 0,
-  );
+  // 파일 수준 실패(import 오류·미처리 예외)는 시험 줄이 0건이라 아래 대조로만 드러난다. 원인을 메시지에 함께 싣는다.
+  const fileFailures = report.testResults
+    .filter((file) => file.status === "failed" && file.message)
+    .map((file) => `${repoRelative(file.name)}: ${String(file.message).slice(0, 300)}`)
+    .join(" | ");
+  expect(
+    run.exitCode === 0,
+    `${what} 자식 종료 코드(${run.exitCode})가 0 인 것과 numFailedTests(${report.numFailedTests})가 0 인 것이 같다 ${fileFailures} ${run.stderrTail}`,
+  ).toBe(report.numFailedTests === 0);
   return report;
 }

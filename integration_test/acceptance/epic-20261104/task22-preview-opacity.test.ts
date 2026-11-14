@@ -39,8 +39,15 @@ vi.setConfig({ testTimeout: 60_000 });
 // 판정 함수
 // ---------------------------------------------------------------------------
 
-/** 색을 받는 Tailwind 유틸리티 머리다. 이 머리 뒤 값에 `/알파` 가 붙으면 색 투명도 꼴이다. */
+/**
+ * 색을 받는 Tailwind 유틸리티 머리다. 이 머리 뒤 값에 `/알파` 가 붙으면 색 투명도 꼴이다.
+ * 긴 머리부터 견준다(`inset-ring-x/50` 이 `ring` 이 아니라 `inset-ring` 으로 읽히게).
+ */
 const COLOR_UTILITY_HEADS = [
+  "inset-ring",
+  "inset-shadow",
+  "drop-shadow",
+  "text-shadow",
   "text",
   "bg",
   "border",
@@ -69,7 +76,7 @@ const COLOR_UTILITY_HEADS = [
  * 변형 앞머리(`dark:`·`hover:`·`md:` 등)를 떼고 유틸리티 몸만 낸다.
  * 임의 값 괄호(`[...]`) 안의 쌍점은 앞머리 구분이 아니라서 괄호 밖 쌍점만 자른다. 맨 앞 `!`(중요 표시)도 뗀다.
  */
-export function utilityBody(token: string): string {
+function utilityBody(token: string): string {
   let depth = 0;
   let cut = 0;
   for (let index = 0; index < token.length; index += 1) {
@@ -81,22 +88,51 @@ export function utilityBody(token: string): string {
   return token.slice(cut).replace(/^!/, "").replace(/!$/, "");
 }
 
+/** 글자 크기 이름이다. `text-sm/6` 의 `/6` 은 줄높이 약식이라 색 투명도가 아니다. */
+const FONT_SIZE_NAMES = new Set(["xs", "sm", "base", "lg", "xl", "2xl", "3xl", "4xl", "5xl", "6xl", "7xl", "8xl", "9xl"]);
+
+/** `<값>/<알파>` 꼴이다. 값은 이름(`muted`)이거나 임의 값 괄호(`[#333]`·`[var(--color-gold)]`·`(--x)`)다. */
+const VALUE_WITH_ALPHA = /^(\[[^\]]*\]|\([^)]*\)|[a-z0-9-]+)\/(\d+(?:\.\d+)?|\[[^\]]*\]|\([^)]*\))$/;
+
+/** 알파 값이 완전 불투명(100·1·100%)인지 본다. */
+function isOpaqueAlpha(alpha: string): boolean {
+  const inner = alpha.replace(/^[[(]|[\])]$/g, "").trim();
+  return inner === "100" || inner === "1" || inner === "100%" || inner === "1.0";
+}
+
 /** class 토큰 하나가 위반이면 까닭을, 아니면 null 을 낸다. */
-export function classViolation(token: string): string | null {
+function classViolation(token: string): string | null {
   const body = utilityBody(token);
   if (body === "") return null;
 
   const opacity = /^opacity-(.+)$/.exec(body);
   if (opacity !== null) return opacity[1] === "100" ? null : "불투명도 클래스";
+  // v3 꼴 `text-opacity-60`·`bg-opacity-50`
+  const colorOpacity = /^[a-z-]+-opacity-(.+)$/.exec(body);
+  if (colorOpacity !== null) return colorOpacity[1] === "100" ? null : "색 불투명도 클래스";
+
+  // 임의 속성 `[opacity:.6]`·`[mask-image:…]`·`[color:rgba(…)]`·`[background:linear-gradient(…)]`
+  const property = /^\[([a-z-]+):(.+)\]$/.exec(body);
+  if (property !== null) {
+    const found = styleViolations(`${property[1]}: ${property[2]!.replace(/_/g, " ")}`);
+    return found.length > 0 ? `임의 속성 ${found.join(", ")}` : null;
+  }
 
   if (/^bg-(gradient|linear|radial|conic)-/.test(body) || /^bg-(linear|radial|conic)$/.test(body)) return "그라데이션 배경";
+  if (/^bg-[[(].*(gradient|linear-|radial-|conic-)/.test(body)) return "임의 값 그라데이션 배경";
   if (/^(from|via|to)-/.test(body)) return "그라데이션 색 칸";
   if (/^mask(-|$)/.test(body)) return "가림(mask) 클래스";
   if (body === "text-transparent" || body === "bg-clip-text") return "글자 투명 처리";
 
-  // 색 투명도 꼴: `<머리>-<값>/<알파>`. 값은 이름(`muted`)이거나 임의 값 괄호(`[#333]`·`[var(--color-gold)]`)다.
-  const alpha = /^(.+?)-(\[[^\]]*\]|\([^)]*\)|[a-z0-9-]+)\/(\d+(?:\.\d+)?|\[[^\]]*\]|\([^)]*\))$/.exec(body);
-  if (alpha !== null && COLOR_UTILITY_HEADS.includes(alpha[1]!)) return "색 투명도 클래스";
+  // 색 투명도 꼴: `<머리>-<값>/<알파>`. 머리는 긴 것부터 모두 견준다.
+  for (const head of COLOR_UTILITY_HEADS) {
+    if (!body.startsWith(`${head}-`)) continue;
+    const alpha = VALUE_WITH_ALPHA.exec(body.slice(head.length + 1));
+    if (alpha === null) continue;
+    if (head === "text" && FONT_SIZE_NAMES.has(alpha[1]!)) continue;
+    if (isOpaqueAlpha(alpha[2]!)) continue;
+    return "색 투명도 클래스";
+  }
 
   return null;
 }
@@ -126,7 +162,7 @@ function styleDeclarations(style: string): { property: string; value: string }[]
 }
 
 /** `style` 속성 글의 위반 목록을 낸다. 각 항목은 `속성: 값 (까닭)` 꼴이다. */
-export function styleViolations(style: string): string[] {
+function styleViolations(style: string): string[] {
   const found: string[] = [];
   for (const { property, value } of styleDeclarations(style)) {
     const label = `${property}: ${value}`;
@@ -182,6 +218,14 @@ function assertSamples(): void {
   expect(classViolation("text-[var(--color-gold)]/80"), "견본 text-[var(--color-gold)]/80 은 위반이다").not.toBeNull();
   expect(classViolation("dark:text-muted/60"), "견본 dark:text-muted/60 은 위반이다").not.toBeNull();
   expect(classViolation("w-1/2"), "견본 w-1/2 는 색이 아니라 위반이 아니다").toBeNull();
+  // 우회 꼴도 위반으로 잡는다: 임의 값 그라데이션 배경, 임의 속성, v3 색 불투명도, 긴 색 머리.
+  for (const token of ["bg-[linear-gradient(to_bottom,transparent,white)]", "[mask-image:linear-gradient(black,transparent)]", "[opacity:.6]", "[color:rgba(0,0,0,0.5)]", "text-opacity-60", "bg-opacity-50", "inset-ring-gold/50", "drop-shadow-gold/50"]) {
+    expect(classViolation(token), `견본 ${token} 은 위반이다`).not.toBeNull();
+  }
+  // 줄높이 약식·완전 불투명 알파는 위반이 아니다.
+  for (const token of ["text-sm/6", "text-base/7", "text-muted/100", "[opacity:1]", "bg-[var(--color-card)]"]) {
+    expect(classViolation(token), `견본 ${token} 은 위반이 아니다`).toBeNull();
+  }
 
   for (const style of ["opacity: 0.6", "color: rgba(0, 0, 0, 0.5)", "color: hsla(0, 0%, 0%, 0.5)", "color: rgb(0 0 0 / 50%)", "mask: linear-gradient(black, transparent)", "-webkit-mask-image: url(a.png)", "background: linear-gradient(red, blue)", "background-image: radial-gradient(red, blue)"]) {
     expect(styleViolations(style), `견본 style ${style} 은 위반이다`).not.toHaveLength(0);

@@ -62,6 +62,9 @@ it("prior-acceptance-inventory.json 을 뽑는다", () => {
     maxBuffer: 256 * 1024 * 1024,
   });
   const report = JSON.parse(readFileSync(reportPath, "utf8")) as Report;
+  // 실패가 있는 실행에서 뽑으면 tc_ids 가 줄어든 골든이 조용히 생긴다. 그때는 쓰지 않고 멈춘다(사람 대기).
+  expect(report.numFailedTests, "출처 커밋 실행의 numFailedTests").toBe(0);
+  expect(child.status, "출처 커밋 실행의 자식 종료 코드").toBe(0);
 
   const files: Record<string, { tc_ids: string[]; skipped: number; total: number }> = {};
   const legal: { tc_id: string; file: string }[] = [];
