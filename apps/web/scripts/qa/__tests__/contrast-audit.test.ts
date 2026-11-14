@@ -4,6 +4,8 @@ import {
   AUDIT_SCREENS,
   auditContrast,
   auditExitCode,
+  CLOSED_SECTION_SELECTORS,
+  expandFirstClosedSection,
   fillPathPlaceholders,
   main,
   summarizeContrast,
@@ -48,7 +50,15 @@ function fakeModules(
                     const status = statusByUrl[url] ?? 200;
                     return { ok: () => status >= 200 && status < 300, status: () => status };
                   },
-                  locator: () => ({ count: async () => 0, first: () => ({ click: async () => undefined }) }),
+                  // 결과 화면처럼 aria-expanded 제목 버튼 하나가 있고 누르면 본문이 보이는 화면이다.
+                  locator: (selector: string) => ({
+                    count: async () => (selector === CLOSED_SECTION_SELECTORS[0] ? 1 : 0),
+                    first: () => ({
+                      click: async () => undefined,
+                      getAttribute: async (name: string) => (name === "aria-controls" ? "r1-body" : "false"),
+                    }),
+                  }),
+                  waitForSelector: async () => undefined,
                 };
                 return page;
               },
@@ -62,6 +72,41 @@ function fakeModules(
     return { AxeBuilder: FakeAxeBuilder };
   };
   return { loadModule, opened, measured };
+}
+
+/** 펼침만 보는 가짜 페이지다. 누른 선택자와 기다린 선택자를 모은다. */
+function fakeSectionPage(options: {
+  toggleCount: number;
+  detailsCount?: number;
+  controls: string | null;
+  opens: boolean;
+  expandedAfterClick?: string;
+}) {
+  const clicked: string[] = [];
+  const waited: string[] = [];
+  const page = {
+    clicked,
+    waited,
+    goto: async () => null,
+    locator: (selector: string) => ({
+      count: async () =>
+        selector === CLOSED_SECTION_SELECTORS[0] ? options.toggleCount : selector === CLOSED_SECTION_SELECTORS[1] ? (options.detailsCount ?? 0) : 0,
+      first: () => ({
+        click: async () => {
+          clicked.push(selector);
+        },
+        getAttribute: async (name: string) => {
+          if (name === "aria-controls") return selector === CLOSED_SECTION_SELECTORS[0] ? options.controls : null;
+          return clicked.length > 0 ? (options.expandedAfterClick ?? "false") : "false";
+        },
+      }),
+    }),
+    waitForSelector: async (selector: string) => {
+      waited.push(selector);
+      if (!options.opens) throw new Error("timeout");
+    },
+  };
+  return page;
 }
 
 describe("대비 점검 종료 코드", () => {
@@ -166,6 +211,63 @@ describe("대비 점검 실행", () => {
     expect(rows).toEqual([{ screen: "result", theme: "light", violations: 1, nodes: ["HTTP 404"] }]);
     expect(measured).toEqual([]);
     expect(auditExitCode(rows)).toBe(1);
+  });
+
+  it("결과 화면은 aria-expanded 제목 버튼을 눌러 본문이 보인 뒤 펼친 판을 한 번 더 잰다", async () => {
+    const page = fakeSectionPage({ toggleCount: 1, controls: "r1-body", opens: true });
+
+    const failure = await expandFirstClosedSection(page);
+
+    expect(failure).toBeNull();
+    expect(page.clicked).toEqual([CLOSED_SECTION_SELECTORS[0]]);
+    expect(page.waited).toEqual(['[id="r1-body"]']);
+  });
+
+  it("제목 버튼이 없으면 보이는 details 요약을 누른다", async () => {
+    const page = fakeSectionPage({ toggleCount: 0, detailsCount: 1, controls: null, opens: true });
+
+    expect(await expandFirstClosedSection(page)).toBeNull();
+    expect(page.clicked).toEqual([CLOSED_SECTION_SELECTORS[1]]);
+  });
+
+  it("펼칠 구획이 없으면 그 까닭을 돌려준다", async () => {
+    const page = fakeSectionPage({ toggleCount: 0, detailsCount: 0, controls: null, opens: true });
+
+    expect(await expandFirstClosedSection(page)).toBe("펼칠 접힌 구획을 찾지 못했다");
+    expect(page.clicked).toEqual([]);
+  });
+
+  it("눌러도 본문이 보이지 않으면 한 번 더 누른 뒤 재지 못한 까닭을 돌려준다", async () => {
+    const page = fakeSectionPage({ toggleCount: 1, controls: "r1-body", opens: false });
+
+    expect(await expandFirstClosedSection(page)).toContain("펼친 본문이 보이지 않는다");
+    expect(page.clicked).toHaveLength(2);
+  });
+
+  it("앞선 클릭이 늦게 먹어 이미 펼쳐졌으면 다시 누르지 않는다", async () => {
+    const page = fakeSectionPage({ toggleCount: 1, controls: "r1-body", opens: false, expandedAfterClick: "true" });
+
+    await expandFirstClosedSection(page);
+
+    expect(page.clicked).toHaveLength(1);
+  });
+
+  it("펼친 판 측정 행은 화면 이름에 +펼침을 붙인다", async () => {
+    const { loadModule, measured } = fakeModules({});
+
+    const rows = await auditContrast({
+      baseUrl: "http://localhost:3000",
+      screens: [{ id: "result", path: "/result/{p1ResultId}", expandFirstSection: true }],
+      themes: ["light"],
+      ids: { p1ResultId: "abc" },
+      loadModule,
+    });
+
+    expect(rows.map((row) => [row.screen, row.violations])).toEqual([
+      ["result", 0],
+      ["result+펼침", 0],
+    ]);
+    expect(measured).toHaveLength(2);
   });
 
   it("axe 패키지가 없으면 설치 명령을 안내하고 종료 코드 2로 끝낸다", async () => {
