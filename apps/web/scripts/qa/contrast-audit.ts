@@ -1,7 +1,8 @@
 /**
  * 화면 대비 점검 스크립트 (ADR-0029 2.10).
  * Playwright(Chromium)로 개발 서버의 화면을 `SITE_THEMES` 마다 열어 `@axe-core/playwright` 의 `color-contrast` 규칙만 돌리고
- * 화면·테마마다 미달 요소 수를 낸다. 미달이 하나라도 있으면 종료 코드 1, 점검을 시작하지 못하면 2 다.
+ * 화면·테마마다 미달 요소 수를 낸다. 화면에 짚을 자리(`watch`)가 있으면 그 자리가 통과·미달 노드 가운데 하나로 나왔는지도 낸다.
+ * 미달이 하나라도 있거나 짚은 자리를 재지 못했으면 종료 코드 1, 점검을 시작하지 못하면 2 다.
  *
  * 사용법: `node apps/web/scripts/qa/contrast-audit.ts --seed <시드 출력 JSON> [--base http://localhost:3000]`
  * 시드 출력은 `seed-fixtures.ts` 가 표준 출력에 내는 JSON 이다.
@@ -22,6 +23,31 @@ export interface AuditScreen {
   asOwner?: boolean;
   /** 처음 접힌 구획 하나를 펼친 판도 한 번 잰다. */
   expandFirstSection?: boolean;
+  /** 측정표에 따로 짚을 자리다. 검사 결과의 통과·미달 노드 가운데 하나로 나와야 그 자리를 잰 것이다. */
+  watch?: readonly WatchedSpot[];
+}
+
+/** 대비 검사가 덮었는지 따로 확인할 자리다(TC-epic-20261104-047 「측정 범위 확인」). */
+export interface WatchedSpot {
+  id: string;
+  /** 자리 요소를 찾는 CSS 선택자다. 검사 노드가 이 요소이거나 그 안에 있으면 이 자리의 노드로 센다. */
+  selector: string;
+  /** 있으면 선택자에 맞는 요소 가운데 글(앞뒤 공백 뺌)이 이 값과 같은 것만 자리로 본다. */
+  text?: string;
+}
+
+/** 통과·미달이면 그 자리를 잰 것이다. 요소가 없거나 판정 보류 노드뿐이면 재지 못한 것이라 실패로 본다. */
+export type SpotStatus = "통과" | "미달" | "요소 없음" | "재지 못함";
+
+export interface SpotCoverage {
+  spot: string;
+  /** 화면에서 찾은 자리 요소 수다. */
+  found: number;
+  passes: number;
+  violations: number;
+  /** axe 가 대비를 정하지 못한 노드 수다(겹친 배경·투명도 등). */
+  incomplete: number;
+  status: SpotStatus;
 }
 
 export interface AuditRow {
@@ -29,6 +55,7 @@ export interface AuditRow {
   theme: string;
   violations: number;
   nodes: readonly string[];
+  spots?: readonly SpotCoverage[];
 }
 
 /** 시험이 가짜 모듈을 끼울 수 있게 모듈 불러오기를 인자로 받는다. */
@@ -37,13 +64,27 @@ export type ModuleLoader = (name: string) => Promise<unknown>;
 /** 점검을 시작하기 전에 막힌 경우다(패키지 없음·브라우저 없음·자리표시 값 없음). 종료 코드 2 로 끝난다. */
 export class AuditSetupError extends Error {}
 
+/** 결과 화면 다음 행동 덩어리의 결과 공유 상자 보조 버튼 「공유」 글자다(ADR-0029 2.1). */
+export const RESULT_SHARE_SPOT: WatchedSpot = {
+  id: "result-share-button",
+  selector: '[data-ux-key="ux.epic_20261104.03.next_actions"] button',
+  text: "공유",
+};
+
+/** 결제 화면 미리보기 카드 안 글이다(제목·`04.preview_desc`·리포트 첫 장 일부, ADR-0029 2.4). */
+export const PREVIEW_CARD_SPOT: WatchedSpot = {
+  id: "preview-card",
+  selector: '[data-ux-key="ux.epic_20261104.04.preview_card"]',
+};
+
 /** 점검할 화면 목록이다. 홈, 생년월일, 결과, 결제(luck-deep·match-deep 둘), 받은 사람 초대, 잠긴 궁합, 유형 해설, 그룹, 영수증이다. */
 export const AUDIT_SCREENS: readonly AuditScreen[] = [
   { id: "home", path: "/" },
   { id: "birth", path: "/birth" },
-  { id: "result", path: "/result/{p1ResultId}", expandFirstSection: true },
-  { id: "checkout-luck-deep", path: "/result/{p1ResultId}/checkout" },
-  { id: "checkout-match-deep", path: "/match/{matchId}/checkout" },
+  { id: "result", path: "/result/{p1ResultId}", expandFirstSection: true, watch: [RESULT_SHARE_SPOT] },
+  // P1 결과는 시드가 열기 전 구매를 넣어 두어 결제 화면이 결과 화면으로 다시 보낸다. 사지 않은 P2 결과로 판매 화면을 연다.
+  { id: "checkout-luck-deep", path: "/result/{p2ResultId}/checkout", watch: [PREVIEW_CARD_SPOT] },
+  { id: "checkout-match-deep", path: "/match/{matchId}/checkout", watch: [PREVIEW_CARD_SPOT] },
   { id: "invite", path: "/invite/{inviteId}" },
   { id: "match-locked", path: "/match/{matchId}" },
   { id: "type", path: "/type/구름을-딛는-매" },
@@ -90,9 +131,71 @@ export function summarizeContrast(violations: readonly AxeViolation[]): { violat
   return { violations: nodes.length, nodes };
 }
 
-/** 미달이 하나도 없을 때만 0 이다. 잰 행이 하나도 없으면 아무것도 확인하지 않은 것이라 1 이다. */
+interface AxeResults {
+  violations: readonly AxeViolation[];
+  passes?: readonly AxeViolation[];
+  incomplete?: readonly AxeViolation[];
+}
+
+/** 한 결과 묶음에서 `color-contrast` 노드의 선택자를 모은다. 틀·그림자 DOM 을 거치는(여러 단계) 선택자는 문서에서 바로 찾을 수 없어 뺀다. */
+export function contrastTargets(groups: readonly AxeViolation[] | undefined): string[] {
+  return (groups ?? [])
+    .filter((group) => group.id === "color-contrast")
+    .flatMap((group) => group.nodes)
+    .flatMap((node) => (node.target.length === 1 && typeof node.target[0] === "string" ? [node.target[0]] : []));
+}
+
+export interface SpotHits {
+  found: number;
+  passes: number;
+  violations: number;
+  incomplete: number;
+}
+
+/** 찾은 요소 수와 노드 수로 자리 상태를 정한다. 미달이 하나라도 있으면 미달, 통과 노드만 있으면 통과다. */
+export function classifySpot(hits: SpotHits): SpotStatus {
+  if (hits.found === 0) return "요소 없음";
+  if (hits.violations > 0) return "미달";
+  if (hits.passes > 0) return "통과";
+  return "재지 못함";
+}
+
+/**
+ * 브라우저 안에서 도는 함수다(`page.evaluate`). 바깥 변수를 쓰지 않는다.
+ * 자리 요소를 찾고 묶음마다 선택자가 가리키는 요소가 그 자리이거나 그 안에 있는 노드 수를 센다.
+ */
+export function countSpotHitsInPage(arg: {
+  selector: string;
+  text: string | null;
+  groups: { passes: string[]; violations: string[]; incomplete: string[] };
+}): SpotHits {
+  const spots = Array.from(document.querySelectorAll(arg.selector)).filter(
+    (element) => arg.text === null || (element.textContent ?? "").trim() === arg.text,
+  );
+  const count = (targets: string[]) =>
+    targets.filter((target) => {
+      let element: Element | null = null;
+      try {
+        element = document.querySelector(target);
+      } catch {
+        return false;
+      }
+      return element !== null && spots.some((spot) => spot === element || spot.contains(element));
+    }).length;
+  return {
+    found: spots.length,
+    passes: count(arg.groups.passes),
+    violations: count(arg.groups.violations),
+    incomplete: count(arg.groups.incomplete),
+  };
+}
+
+/** 미달이 하나도 없고 짚은 자리가 모두 통과일 때만 0 이다. 잰 행이 하나도 없으면 아무것도 확인하지 않은 것이라 1 이다. */
 export function auditExitCode(rows: readonly AuditRow[]): 0 | 1 {
-  return rows.length > 0 && rows.every((row) => row.violations === 0) ? 0 : 1;
+  return rows.length > 0 &&
+    rows.every((row) => row.violations === 0 && (row.spots ?? []).every((spot) => spot.status === "통과"))
+    ? 0
+    : 1;
 }
 
 /** 시드 출력 JSON 에서 글자 값만 모은다. `ownerCookie` 도 같은 모음에 든다. */
@@ -115,6 +218,15 @@ interface PwPage {
   goto(url: string, options?: { waitUntil?: "load" }): Promise<{ ok(): boolean; status(): number } | null>;
   locator(selector: string): PwLocator;
   waitForSelector(selector: string, options?: { state?: "visible"; timeout?: number }): Promise<unknown>;
+  evaluate<Arg, Result>(fn: (arg: Arg) => Result, arg: Arg): Promise<Result>;
+  /** 옮겨 간 뒤의 지금 주소다. */
+  url(): string;
+}
+
+/** 연 주소와 다른 경로로 옮겨 갔으면 그 경로를 돌려준다. 같으면 null 이다. */
+export function redirectedPath(requested: string, current: string): string | null {
+  const to = new URL(current).pathname;
+  return new URL(requested).pathname === to ? null : to;
 }
 
 /**
@@ -137,7 +249,7 @@ function attrValue(value: string): string {
  * 처음 접힌 구획 하나를 펼친다. 펼친 본문이 보일 때까지 기다린다.
  * 펼친 판을 재지 못한 까닭을 돌려주고, 펼쳤으면 null 이다.
  */
-export async function expandFirstClosedSection(page: PwPage): Promise<string | null> {
+export async function expandFirstClosedSection(page: Pick<PwPage, "locator" | "waitForSelector">): Promise<string | null> {
   const closed = page.locator(CLOSED_SECTION_SELECTOR);
   if ((await closed.count()) === 0) return "펼칠 접힌 구획을 찾지 못했다";
   const controls = await closed.first().getAttribute("aria-controls", { timeout: EXPAND_WAIT_MS });
@@ -168,8 +280,23 @@ interface PwBrowser {
   close(): Promise<void>;
 }
 type AxeBuilderCtor = new (options: { page: PwPage }) => {
-  withRules(rules: string[]): { analyze(): Promise<{ violations: readonly AxeViolation[] }> };
+  withRules(rules: string[]): { analyze(): Promise<AxeResults> };
 };
+
+/** 짚은 자리마다 검사 결과의 통과·미달·판정 보류 노드 가운데 그 자리 안에 있는 것을 센다. */
+export async function measureSpots(page: PwPage, results: AxeResults, spots: readonly WatchedSpot[]): Promise<SpotCoverage[]> {
+  const groups = {
+    passes: contrastTargets(results.passes),
+    violations: contrastTargets(results.violations),
+    incomplete: contrastTargets(results.incomplete),
+  };
+  const coverage: SpotCoverage[] = [];
+  for (const spot of spots) {
+    const hits = await page.evaluate(countSpotHitsInPage, { selector: spot.selector, text: spot.text ?? null, groups });
+    coverage.push({ spot: spot.id, ...hits, status: classifySpot(hits) });
+  }
+  return coverage;
+}
 
 /** 두 패키지를 불러온다. 없으면 설치 안내를 단 `AuditSetupError` 를 던진다. */
 export async function loadBrowserTools(load: ModuleLoader): Promise<{
@@ -240,8 +367,21 @@ export async function auditContrast(input: {
             rows.push({ screen: screen.id, theme, violations: 1, nodes: [reason] });
             continue;
           }
-          const measure = async () => summarizeContrast((await new AxeBuilder({ page }).withRules(["color-contrast"]).analyze()).violations);
-          rows.push({ screen: screen.id, theme, ...(await measure()) });
+          // 다른 화면으로 다시 보내졌으면 그 화면을 재게 되어 거짓 통과한다(산 결과의 결제 화면이 결과 화면으로 가는 경우).
+          const moved = redirectedPath(url, page.url());
+          if (moved !== null) {
+            rows.push({ screen: screen.id, theme, violations: 1, nodes: [`다른 화면으로 옮겨 갔다: ${moved}`] });
+            continue;
+          }
+          const analyze = () => new AxeBuilder({ page }).withRules(["color-contrast"]).analyze();
+          const measure = async () => summarizeContrast((await analyze()).violations);
+          const results = await analyze();
+          rows.push({
+            screen: screen.id,
+            theme,
+            ...summarizeContrast(results.violations),
+            ...(screen.watch === undefined || screen.watch.length === 0 ? {} : { spots: await measureSpots(page, results, screen.watch) }),
+          });
           if (screen.expandFirstSection) {
             const failure = await expandFirstClosedSection(page);
             // 펼치지 못했으면 그 판은 재지 못한 것이다. 통과로 세지 않는다.
@@ -292,9 +432,19 @@ export async function main(argv: readonly string[], deps: AuditMainDeps = {}): P
     const stdout = rows.flatMap((row) => [
       `${row.screen} ${row.theme} 미달 ${row.violations}개`,
       ...row.nodes.map((node) => `  ${node}`),
+      ...(row.spots ?? []).map(
+        (spot) =>
+          `  측정 자리 ${spot.spot}: ${spot.status} (요소 ${spot.found}개, 통과 노드 ${spot.passes}개, 미달 노드 ${spot.violations}개, 판정 보류 노드 ${spot.incomplete}개)`,
+      ),
     ]);
     const failed = rows.filter((row) => row.violations > 0).length;
-    return { exitCode: auditExitCode(rows), stdout, stderr: [`${rows.length}개 측정, 미달이 있는 측정 ${failed}개`] };
+    const spots = rows.flatMap((row) => row.spots ?? []);
+    const unmeasured = spots.filter((spot) => spot.status === "요소 없음" || spot.status === "재지 못함").length;
+    return {
+      exitCode: auditExitCode(rows),
+      stdout,
+      stderr: [`${rows.length}개 측정, 미달이 있는 측정 ${failed}개, 짚은 자리 ${spots.length}개 가운데 재지 못한 자리 ${unmeasured}개`],
+    };
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     return { exitCode: 2, stdout: [], stderr: [message] };
