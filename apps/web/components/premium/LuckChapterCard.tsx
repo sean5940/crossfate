@@ -62,10 +62,11 @@ export function LuckChapterCard({
           { label: p.wealth, value: c.wealth },
         ].map((row) => (
           <div key={row.label} className="flex gap-3">
-            <dt className="w-8 shrink-0 text-[12px] font-semibold text-[var(--color-gold)]/80">
+            {/* 글자에 색 투명도를 걸지 않는다. gold 80%·text 85% 는 card 와 강조 카드 면 위에서 대비가 떨어진다(ADR-0029 2.4). */}
+            <dt className="w-8 shrink-0 text-[12px] font-semibold text-[var(--color-gold-soft)]">
               {row.label}
             </dt>
-            <dd className="text-[14px] leading-relaxed text-[var(--color-text)]/85">
+            <dd className="text-[14px] leading-relaxed text-[var(--color-text)]">
               {row.value}
             </dd>
           </div>
