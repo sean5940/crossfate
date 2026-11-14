@@ -228,6 +228,8 @@ describe("유료 안내 자리 입력 정하기", () => {
   const CLOSED_EN = resolveSaleOffer(saleContextFor({ country: "US", locale: "en", salesOpen: false }), "luck-deep");
   const EU_KO = resolveSaleOffer(saleContextFor({ country: "DE", locale: "ko", salesOpen: true }), "luck-deep");
   const UNCONFIRMED: ReportView = { kind: "unconfirmed", product: "luck-deep", subjectId: "r1", title: "리포트" };
+  const PRE_OPEN: ReportView = { kind: "pre_open", product: "luck-deep", subjectId: "r1", title: "리포트", toc: [] };
+  const OPENED: ReportView = { kind: "opened", product: "luck-deep", subjectId: "r1", title: "리포트", sections: [], paidItems: null };
   const BASE = {
     reportView: { kind: "unchanged" } as ReportView,
     legacyBodyOpen: false,
@@ -240,14 +242,29 @@ describe("유료 안내 자리 입력 정하기", () => {
     expect(paidSlotInputOf(BASE)).toEqual({ purchased: false, saleOpen: true, salesOffSlot: "notice" });
   });
 
-  it("결제 확인 전 구매는 판매가 닫힌 영어 화면에서도 리포트 자리를 그리는 산 결과다", () => {
-    const input = paidSlotInputOf({ ...BASE, reportView: UNCONFIRMED, locale: "en", reportLocale: "en", offer: CLOSED_EN });
-    expect(input.purchased).toBe(true);
+  it("결제가 확인된 구매는 열기 전이든 연 뒤든 판매가 닫힌 영어 화면에서도 산 결과다", () => {
+    for (const reportView of [PRE_OPEN, OPENED]) {
+      const input = paidSlotInputOf({ ...BASE, reportView, locale: "en", reportLocale: "en", offer: CLOSED_EN });
+      expect(input).toEqual({ purchased: true, saleOpen: false, salesOffSlot: "notice" });
+    }
   });
 
-  it("무료 기간 기록 구매가 열린 결과는 판매가 닫힌 영어 화면에서도 산 결과다", () => {
-    const input = paidSlotInputOf({ ...BASE, legacyBodyOpen: true, locale: "en", reportLocale: "en", offer: CLOSED_EN });
-    expect(input.purchased).toBe(true);
+  it("결제 확인 전 구매는 판매가 닫힌 영어 화면과 한국어·영어 밖 언어 화면에서 사지 않은 결과처럼 자리를 뺀다", () => {
+    const closedEn = paidSlotInputOf({ ...BASE, reportView: UNCONFIRMED, locale: "en", reportLocale: "en", offer: CLOSED_EN });
+    expect(closedEn).toEqual({ purchased: false, saleOpen: false, salesOffSlot: "omit" });
+    const otherLocale = paidSlotInputOf({ ...BASE, reportView: UNCONFIRMED, locale: "ja", reportLocale: "ko" });
+    expect(otherLocale).toEqual({ purchased: false, saleOpen: false, salesOffSlot: "omit" });
+  });
+
+  it("결제 확인 전 구매는 판매가 열린 한국어 화면에서 리포트 자리에 결제 미확인 안내를 그린다", () => {
+    const input = paidSlotInputOf({ ...BASE, reportView: UNCONFIRMED });
+    expect(input).toEqual({ purchased: true, saleOpen: false, salesOffSlot: "notice" });
+  });
+
+  it("무료 기간 기록 구매가 열린 결과는 한국어 화면에서 리포트 자리를 그리고 판매가 닫힌 영어 화면에서는 자리를 뺀다", () => {
+    expect(paidSlotInputOf({ ...BASE, legacyBodyOpen: true }).purchased).toBe(true);
+    const closedEn = paidSlotInputOf({ ...BASE, legacyBodyOpen: true, locale: "en", reportLocale: "en", offer: CLOSED_EN });
+    expect(closedEn).toEqual({ purchased: false, saleOpen: false, salesOffSlot: "omit" });
   });
 
   it("판매 스위치가 꺼진 영어 화면의 사지 않은 결과는 자리를 뺀다", () => {
