@@ -446,7 +446,14 @@ export default async function ResultPage({ params, searchParams }: Params) {
       )}
 
       {/* 결과를 만든 브라우저에만 보인다. 링크를 공유받은 사람은 지울 수 없다. */}
-      {owner && <DeleteReading readingId={id} locale={locale} t={ui.deleteReading} />}
+      {owner && (
+        <DeleteReading
+          readingId={id}
+          locale={locale}
+          t={ui.deleteReading}
+          summaryUxKey="ux.epic_20261104.03.delete_result"
+        />
+      )}
 
       {/* 안내 카드가 화면 위로 지나간 뒤 아래에 붙고 다음 행동 덩어리가 보이면 숨는다. 카드와 같은 결제 화면을 연다. */}
       {model.stickyBuyBarShown && (
