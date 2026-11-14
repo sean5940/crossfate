@@ -149,3 +149,21 @@ QA 시험 수정 task TASK-19 를 만들었다. 대상: `integration_test/accept
 ### 시험 수정 머지 (2026-11-14, TASK-20)
 
 QA 시험 수정 task TASK-20 PR #522 가 에픽 브랜치에 머지됐다. 하네스가 이 task 를 in_progress 로 돌렸고 고아 복구가 에픽 브랜치를 이 PR 에 합친 뒤 구현 문서에 결정 기록 줄을 더하고 다시 검증한다.
+
+### 검토 지적 재작업 (2026-11-14)
+
+무슨 일: 독립 검토의 차단 finding 이 반증에서 살아남았다. 막지 않고 task 를 todo 로 되돌렸다(재작업 1/2회째)
+다음: 이 task 를 집은 워커가 열린 PR #520 가지를 이어 받아 아래 지적을 고친 커밋을 push 한다. 지적이 구현 문서·PR 본문의 기록과 실제가 어긋난다는 것이면 기록을 사실대로 고친다. 지적이 틀렸다고 판단하면 코드를 바꾸지 말고 구현 문서 6절에 반박 근거(파일·줄·명령 출력)를 적은 커밋을 push 한다
+근거: PR #520 · head f6afef6 · 검증: sdlc_task_verify (2026-11-14)
+- F1 · build-engineer-02 · 차단 · 문서결함
+  pr.diff:235-320 이 QA 소유 인수 시험 골든 10개를 엔지니어 task 커밋으로 다시 뽑았다(test/acceptance/fortune-calendar/__golden__/{ar,en,id,ja,th,vi,zh-hans,zh-hant}.result.html, result-r-x.closed.html, test/acceptance/seo-geo-aeo/__golden__/private-result.ko.html). impl/TASK-1.md(pr.diff:18)에 「Product pipeline.yaml owns.qa.snapshots(test/acceptance/*/__golden__/**)에 맞고 … 이 PR 에서 -u 로 다시 뽑았다(10곳 갱신)」라고 적었다. 그 근거가 오히려 이 파일들이 QA 소유임을 보여 준다. task 2절 non-goals 는 「QA 소유 인수 시험 디렉터리의 파일 고치기」를 범위 밖으로 둔다. V5 는 「git diff --name-only origin/epic/epic-20261104...HEAD 가 apps/web/** 와 이 task 의 구현 문서 밖의 경로를 내지 않는다」고 요구한다. 같은 impl 문서의 2026-11-13 결정 기록은 같은 종류의 골든 차이를 「엔지니어 가지에서 손으로 합치거나 다시 뽑지 않고」 QA 시험 수정 task(TASK-8·14·20)로 넘겼다. 이번 회차만 그 경로를 따르지 않았다. 골든 내용은 ShareBar 클래스 변경(text-[var(--color-gold-soft)])이 그대로 반영된 것으로 보이므로, 이 변경을 PR 에서 빼고 needs_test_fix 경로로 QA 시험 수정 task 에 맡겨야 한다.
+
+### blocked 사유 (2026-11-14)
+
+멈춘 이유: 구현은 끝났는데 QA 소유 시험이 낡았거나 테스트 계획과 다르거나 ADR 대로 바꾼 이름을 아직 써서 그 시험을 고쳐야 통과한다(워커가 밝혔거나 검증이 래칫 red 를 그렇게 다시 읽었다) (`needs_test_fix`)
+재개 조건: QA 시험 수정 task 가 원 task PR 가지에서 시험을 고쳐 그 가지에 머지하면 하네스가 in_progress 로 돌리고 고아 복구가 다시 검증한다(pipeline.yaml test_fix: auto). 꺼져 있었으면 `sdlc model-config-set test_fix auto` 로 켠 뒤 `sdlc model-task-unblock <epic> <task>` 를 부르면 미룬 요청으로 시험 수정 task 를 연다
+근거: 워커 마커 BLOCK_REASON=needs_test_fix · 워커가 적은 이유: 멈춘 이유: 검토 지적대로 엔지니어가 다시 뽑은 QA 소유 골든을 되돌렸고 S5 대비 수정에 맞춰 그 골든을 다시 뽑는 일은 QA 시험 수정 task 몫이다(PR https://github.com/sean5940/crossfate/pull/520) · 세션 eb3c4983-2ceb-4782-b4d1-0d29e28e893b · 기록: ultra_run_one (2026-11-14)
+
+### 시험 수정 머지 (2026-11-14, TASK-25)
+
+QA 시험 수정 task TASK-25 PR #530 가 에픽 브랜치에 머지됐다. 하네스가 이 task 를 in_progress 로 돌렸고 고아 복구가 에픽 브랜치를 이 PR 에 합친 뒤 구현 문서에 결정 기록 줄을 더하고 다시 검증한다.

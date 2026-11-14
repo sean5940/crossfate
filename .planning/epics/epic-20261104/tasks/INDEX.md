@@ -3,7 +3,7 @@
 doc-type: task-index
 template-version: task-index/v1.0
 created: 2026-11-12
-last-reviewed: 2026-11-14
+last-reviewed: 2026-11-15
 status: active
 epic-key: epic-20261104
 input-docs:
@@ -24,6 +24,9 @@ related:
   - .planning/epics/epic-20261104/context/TASK-22.md
   - .planning/epics/epic-20261104/context/TASK-23.md
   - .planning/epics/epic-20261104/context/TASK-24.md
+  - .planning/epics/epic-20261104/context/TASK-26.md
+  - .planning/epics/epic-20261104/context/TASK-27.md
+  - .planning/epics/epic-20261104/context/TASK-28.md
 supersedes: null
 superseded-by: null
 ---
@@ -37,6 +40,7 @@ superseded-by: null
 - brief: [brief.md](../brief.md)
 - 설계 사본(S4b 워커용): [context/TASK-0a.md](../context/TASK-0a.md)(ADR-0029 6절 원문, N절 TASK-0a 확인 목록, copy-review-83 규칙, S4a 가 본 Source 값), [context/TASK-0d.md](../context/TASK-0d.md)(테스트 계획 1·4절 원문, 화면 명세 3절 문구), [context/TASK-0b.md](../context/TASK-0b.md)·[TASK-0p](../context/TASK-0p.md)·[TASK-0q](../context/TASK-0q.md)(TC 파일 배치·골든·앞 에픽 시험 맞춤), task 별 context(ADR 해당 절과 그 task 의 TC 원문)
 - 2026-11-14 재계획: S5 서명(SGN-epic-20261104-08, TC-047 fail)에 따라 S3 가 다시 돌아 ADR-0029 2.1·2.4·2.10 과 테스트 계획(새 TC-049, TC-034·039 의 oracle 을 integration 으로)이 바뀌었다. 그 차이만 새 task 넷(TASK-21~24)으로 더했다. 이미 쓴 task 본문은 고치지 않았다(N절 「2026-11-14 재계획」).
+- 2026-11-15 재계획: S3 가 다시 돌아 「이 결과 지우기」 Key `03.delete_result` 가 레지스트리·ADR-0029 2.1·TC-001 에 들고 TC-039 에 `baseline: green` 이 붙었다. 새 task 셋(TASK-26~28)을 더하고 옛 판 V 를 가진 TASK-24 를 dropped 로 두었다(N절 「2026-11-15 재계획」).
 - 리뷰: _N/A_
 
 ## 2. Task 목록
@@ -76,10 +80,14 @@ python3 ~/.ai-config/scripts/task_index_sync.py verify epic-20261104   # 어긋�
 | [TASK-18](./TASK-18.md) | TASK-6 을 막은 시험 고치기(시험 수정) | done | _N/A_ | 3 |
 | [TASK-19](./TASK-19.md) | TASK-1 을 막은 시험 고치기(시험 수정) | dropped | _N/A_ | 3 |
 | [TASK-20](./TASK-20.md) | TASK-1 을 막은 시험 고치기(시험 수정) | done | _N/A_ | 3 |
-| [TASK-21](./TASK-21.md) | 결제 미리보기 카드 투명도 가드 TC-049 와 앞 에픽 시험 묶음 자식 실행 TC-034 를 인수 테스트로 쓰고 골든 prior-acceptance-inventory.json 을 뽑는다 | todo | TASK-0m | 4 |
+| [TASK-21](./TASK-21.md) | 결제 미리보기 카드 투명도 가드 TC-049 와 앞 에픽 시험 묶음 자식 실행 TC-034 를 인수 테스트로 쓰고 골든 prior-acceptance-inventory.json 을 뽑는다 | blocked | TASK-0m | 4 |
 | [TASK-22](./TASK-22.md) | 결제 미리보기 카드 안 글을 card 위 불투명 text·muted 로 그리고 색 투명도 클래스를 걷는다 | todo | TASK-0m, TASK-1, TASK-21 | 5 |
 | [TASK-23](./TASK-23.md) | 결과 공유 상자의 보조 버튼 「공유」 글자를 gold 에서 gold-soft 로 바꾼다 | todo | TASK-0m, TASK-21 | 4 |
-| [TASK-24](./TASK-24.md) | 홈 카드 파일의 raw_color·ai_tell_hex 판정 TC-039 를 인수 테스트로 쓴다 | todo | TASK-0m | 3 |
+| [TASK-24](./TASK-24.md) | 홈 카드 파일의 raw_color·ai_tell_hex 판정 TC-039 를 인수 테스트로 쓴다 | dropped | TASK-0m | 3 |
+| [TASK-25](./TASK-25.md) | TASK-1 을 막은 시험 고치기(시험 수정) | done | _N/A_ | 3 |
+| [TASK-26](./TASK-26.md) | TC-001 이 「이 결과 지우기」 를 새 Key 03.delete_result 로 찾고 거짓 통과 방지 단언을 더하게 인수 시험을 고친다 | todo | TASK-0m | 4 |
+| [TASK-27](./TASK-27.md) | 결과 화면의 「이 결과 지우기」 조작에 Key ux.epic_20261104.03.delete_result 를 단다 | todo | TASK-0m, TASK-26 | 4 |
+| [TASK-28](./TASK-28.md) | 홈 카드 파일의 raw_color·ai_tell_hex 판정 TC-039 를 baseline green 인수 테스트로 쓴다 | todo | TASK-0m | 3 |
 
 ## 3. 실행 순서
 
@@ -104,6 +112,11 @@ TASK-6 (통합 흐름·불러오는 중·검사 도구·배포 체크리스트, 
 TASK-21 (TC-049·034 작성, QA)  ‖  TASK-24 (TC-039 작성, QA)
   ↓
 TASK-22 (미리보기 카드 글, TASK-1 뒤)  ‖  TASK-23 (결과 공유 보조 버튼 글자)
+
+2026-11-15 재계획으로 더한 task (TASK-0m 뒤, 위 사슬과 나란히. TASK-24 는 dropped)
+TASK-26 (TC-001 지우기 Key 로 고침, QA)  ‖  TASK-28 (TC-039 baseline green 작성, QA)
+  ↓
+TASK-27 (결과 화면 지우기 조작에 Key)
 ```
 
 - TASK-0m 다음 줄에 넷이 나란히 선다. TASK-0m 뒤 의존 사슬은 TASK-1 → TASK-5 둘이고, TASK-6 은 나머지 전부에 기대는 통합 흐름 task 하나다.
@@ -137,7 +150,8 @@ TASK-0b·0p·0q 는 TC 를 그 TC 를 `tested-by` 로 가진 task 별 파일에 
 | TASK-22·23 | 034(baseline green) | integration | `integration_test/…/prior-acceptance.test.ts`(21), 골든 `prior-acceptance-inventory.json`(21) | 골든 머리 칸 |
 | TASK-22 | 015·016 | integration | 위 TASK-1 줄의 파일(0b) | `assertLegalCopy` |
 | TASK-23 | 008 | integration | 위 TASK-5 줄의 파일(0p) | `assertResultCopy` |
-| (tested-by 없음) | 039 | integration | `integration_test/…/home-card-lint.test.ts`(24) | 없음 |
+| (tested-by 없음) | 039(baseline green) | integration | `integration_test/…/home-card-lint.test.ts`(28, TASK-24 를 대신한다) | 없음 |
+| TASK-27 | 001 | integration | 위 TASK-5 줄의 `task5-result.test.ts`(0p 가 쓰고 26 이 `DELETE_KEY` 로 고친다) | `assertResultCopy` |
 
 경로의 `…` 는 `acceptance/epic-20261104` 다. device_manual TC 넷(003·038·047)과 `phase: post_deploy` TC-048 은 시험 파일이 없고 S5(048 은 배포 뒤) 사람 서명이다. 그 준비는 TASK-3(038)·TASK-6(003·047 의 스크립트와 체크리스트, 048 의 체크리스트 칸)의 V 가 맡는다. TC-034·039 는 2026-11-14 테스트 계획에서 integration 으로 바뀌어 TASK-21·24 가 시험 파일을 쓴다(그 전 판에서 그 둘의 준비를 맡던 TASK-0q·3·6 의 V 는 고치지 않았다). TC-047 의 「측정 범위 확인」 두 자리(결과 공유 보조 버튼, 결제 미리보기 카드 글)는 TASK-23·22 가 고친 화면을 S5 에서 잰다.
 
@@ -145,7 +159,7 @@ TASK-0b·0p·0q 는 TC 를 그 TC 를 `tested-by` 로 가진 task 별 파일에 
 
 | 대상 | task V |
 |---|---|
-| REQ-epic-20261104-001·002·004~008, UX-epic-20261104-03 | TASK-5(TC-001·002·004~008) |
+| REQ-epic-20261104-001·002·004~008, UX-epic-20261104-03 | TASK-5(TC-001·002·004~008), TASK-27(TC-001 의 지우기 Key `03.delete_result`) |
 | REQ-epic-20261104-003 | TASK-5(배치), TASK-6(TC-003 검사 도구, S5 서명) |
 | REQ-epic-20261104-009 | TASK-5(TC-009) |
 | REQ-epic-20261104-010·011 | TASK-1(TC-012), TASK-5(TC-010·011) |
@@ -159,7 +173,7 @@ TASK-0b·0p·0q 는 TC 를 그 TC 를 `tested-by` 로 가진 task 별 파일에 
 | REQ-epic-20261104-027·028, UX-epic-20261104-09 | TASK-4(문구 값), TASK-6(TC-030·031) |
 | REQ-epic-20261104-029·030·032 | TASK-4(TC-032·033·035) |
 | REQ-epic-20261104-031 | TASK-4(비인수 시험·smoke·골든), TASK-0q(앞 에픽 인수 시험), TASK-21(TC-034 작성), TASK-22·23(TC-034 지킴) |
-| REQ-epic-20261104-033~035, UX-epic-20261104-01·08 | TASK-3(TC-036·037, TC-038 S5 서명), TASK-24(TC-039 작성) |
+| REQ-epic-20261104-033~035, UX-epic-20261104-01·08 | TASK-3(TC-036·037, TC-038 S5 서명), TASK-28(TC-039 작성, TASK-24 를 대신한다) |
 | REQ-epic-20261104-036 | TASK-5(TC-040) |
 | REQ-epic-20261104-037 | TASK-2(TC-041) |
 | REQ-epic-20261104-038 | TASK-5(TC-042) |
@@ -169,10 +183,10 @@ TASK-0b·0p·0q 는 TC 를 그 TC 를 `tested-by` 로 가진 task 별 파일에 
 | NFR-epic-20261104-01 | TASK-6(TC-047 검사 도구, S5 서명), TASK-21(TC-049 작성), TASK-22(TC-049, 미리보기 카드 글), TASK-23(결과 공유 보조 버튼 글자, TC-047 측정 범위 ①) |
 | UX-epic-20261104-03·04(2026-11-14 판의 대비 줄) | TASK-23(03), TASK-22(04) |
 | NFR-epic-20261104-02 | TASK-6(배포 체크리스트 「판정 기간 감시(H)」, TC-048 배포 뒤 서명) |
-| AC-epic-20261104-001~045 | 위 표의 TC 가 `verifies` 로 잇는 task V(AC-003·021 은 TC-003, AC-032 는 TC-034(TASK-21·22·23), AC-035 는 TC-037·038, AC-036 은 TC-039(TASK-24), AC-044 는 TC-047, AC-045 는 TC-048) |
+| AC-epic-20261104-001~045 | 위 표의 TC 가 `verifies` 로 잇는 task V(AC-003·021 은 TC-003, AC-032 는 TC-034(TASK-21·22·23), AC-035 는 TC-037·038, AC-036 은 TC-039(TASK-28), AC-044 는 TC-047, AC-045 는 TC-048) |
 | EVT-epic-20261104-01~08(`observes`) | TC-040(01, TASK-5), TC-043(02·03·04, TASK-6), TC-041(05·06, TASK-2), TC-042(07·08, TASK-5), TC-044(01·05~08, TASK-6). 작성은 진입 웨이브 TASK-0b·0p·0q |
 
-테스트 계획의 TC 49개(001~049)가 모두 어느 task 의 V 에 있다. 자동 TC 45개는 TASK-0b(15)·0p(16)·0q(11)·21(2: 034·049)·24(1: 039)가 하나씩만 `authors` 로 가진다. `baseline: green` 은 TC-020·021·026·027·033·034 여섯이다(2026-11-14 판). PRD 의 must AC 는 모두 위 표의 task V 에 있다. PRD REQ 42개는 모두 scope in 이고 각각 어느 구현 task 의 `implements` 에 있다. 화면 명세 UX-epic-20261104-01~09 도 모두 어느 구현 task 의 `implements` 에 있다.
+테스트 계획의 TC 49개(001~049)가 모두 어느 task 의 V 에 있다. 자동 TC 45개는 TASK-0b(15)·0p(16)·0q(11)·21(2: 034·049)·28(1: 039)가 처음 쓰는 task 로 `authors` 에 가진다. TC-001 만 시험을 고치는 TASK-26 의 `authors` 에도 든다(sdlc-plan 처리 절차 4 의 시험 고침 QA task 규칙. TASK-0p 는 done). dropped 인 TASK-24 의 `authors`(039)는 세지 않는다. `baseline: green` 은 TC-020·021·026·027·033·034·039 일곱이다(2026-11-14 S3 재실행 판). PRD 의 must AC 는 모두 위 표의 task V 에 있다. PRD REQ 42개는 모두 scope in 이고 각각 어느 구현 task 의 `implements` 에 있다. 화면 명세 UX-epic-20261104-01~09 도 모두 어느 구현 task 의 `implements` 에 있다.
 
 ## N. Notes
 
@@ -203,7 +217,19 @@ TASK-0b·0p·0q 는 TC 를 그 TC 를 `tested-by` 로 가진 task 별 파일에 
     - 렌더 스냅숏: TASK-22·23 은 글자색 클래스를 바꿔 앞 에픽 렌더 골든(`test/acceptance/seo-geo-aeo/__golden__/private-*.ko.html`, `test/acceptance/result-expectation-gap/__golden__/paid-slot.*.ko.html` 등)을 깰 수 있다. 두 task 는 그 파일이 Product `pipeline.yaml` 의 `owns.qa.snapshots` 에 들면 자기 PR 에서 다시 뽑는다(ADR-0054). 이 세션은 Product `pipeline.yaml` 을 입력으로 받지 못해 그 키가 있는지 확인하지 못했다. 없으면 `owns.qa.snapshots` 에 스냅숏 glob 을 더한다. 더하지 않으면 두 task 가 `needs_test_fix` 로 멈추고 하네스 시험 수정 task 가 붙는다.
     - 시험 잠금: S4b 잠금 기록의 `tc_counts` 는 진입 웨이브 머지 때 얼린 값이라 TC-034·039·049 가 없다. TASK-21·24 가 머지된 뒤 S5 가 새 TC 수를 읽지 못하면 `sdlc relock-test-env epic-20261104 --reason "2026-11-14 재계획 TC-034·039·049"` 로 다시 만든다(사람 몫).
 - 상류 확인 요청(2026-11-14 재계획에서 더함):
-  7. (QA, `[S3]`) TC-039 에 `baseline: green` 이 없는데 홈 카드는 이미 위반 0 이다(`impl/TASK-3.md`). 테스트 계획 N절 15 가 이 경우를 미리 적었다. TASK-24 는 red-first 에서 멈출 것이 거의 확실하다. 이 계획은 task 글로 예외를 풀지 않았다. S3 가 TC-039 에 `baseline: green` 을 달거나 PO 가 REQ-epic-20261104-035 에 바꿀 것이 없음을 확인해 계획을 고친다.
-  8. (인프라, `[S3]`, 테스트 계획 N절 15 의 요청) ADR-0030 7절 CIC-0002 「이 job 이 돌리지 않는 것」 이 아직 AC-epic-20261104-036·032 를 device_manual 로 적는다. 그 절을 「두 TC 는 이 job 에서 도는 integration 이고 034 는 앞 에픽 인수 시험을 자식 실행으로 한 번 더 돌린다」 로 고친다. S4a 엔지니어는 Product 를 쓰지 못해 여기 남긴다. job 명령·필수 여부는 바뀌지 않아 task 를 막지 않는다.
+  7. (닫힘 2026-11-15: 테스트 계획이 TC-039 에 `baseline: green` 을 달았다. TASK-28 이 대신한다) (QA, `[S3]`) TC-039 에 `baseline: green` 이 없는데 홈 카드는 이미 위반 0 이다(`impl/TASK-3.md`). 테스트 계획 N절 15 가 이 경우를 미리 적었다. TASK-24 는 red-first 에서 멈출 것이 거의 확실하다. 이 계획은 task 글로 예외를 풀지 않았다. S3 가 TC-039 에 `baseline: green` 을 달거나 PO 가 REQ-epic-20261104-035 에 바꿀 것이 없음을 확인해 계획을 고친다.
+  8. (닫힘 2026-11-15: ADR-0030 7절이 고쳐졌다, 테스트 계획 N절 16) (인프라, `[S3]`, 테스트 계획 N절 15 의 요청) ADR-0030 7절 CIC-0002 「이 job 이 돌리지 않는 것」 이 아직 AC-epic-20261104-036·032 를 device_manual 로 적는다. 그 절을 「두 TC 는 이 job 에서 도는 integration 이고 034 는 앞 에픽 인수 시험을 자식 실행으로 한 번 더 돌린다」 로 고친다. S4a 엔지니어는 Product 를 쓰지 못해 여기 남긴다. job 명령·필수 여부는 바뀌지 않아 task 를 막지 않는다.
   9. (PO, `[S2]`, UXDR-0022·ADR-0029 N절) 성별 없이 만든 결과의 유료 안내 자리. 답이 나기 전에는 어느 task 도 그 갈래를 바꾸지 않는다. 테스트 계획도 TC-001 P3 줄에서 그 자리를 단언하지 않는다. 답이 나면 S2·S3 를 거쳐 다시 계획한다.
+- 2026-11-15 재계획(S4a 반복 1, 입력 사본에 `findings/` 없음):
+  - 까닭: 2026-11-14 S3 재실행(그 실행의 마지막 판)이 테스트 계획 N절 2·16 의 요청대로 레지스트리에 `ux.epic_20261104.03.delete_result` 를 더했다(UX-epic-20261104-03 3·4절·creator-end, ADR-0029 2.1·6절 주석, keys.md 53행). 테스트 계획은 TC-001 이 그 Key(`DELETE_KEY`)로 지우기 요소를 찾고 `result_body` 밖·`next_actions` 뒤·글 「이 결과 지우기」 를 단언하게 바꿨다. TC-039 에 `baseline: green` 이 붙었고(N절 9) ADR-0030 7절 CIC-0002 가 TC-034·039 를 integration 으로 고쳤다(N절 16). 테스트 계획 git_blob 은 8678c26f…, ADR-0029 는 ffd3357d… 다.
+  - 고친 것:
+    - TASK-26(QA): TC-001 시험을 `DELETE_KEY` 로 찾고 새 거짓 통과 방지 단언을 더하게 고친다. 지금 파일의 P3 `guide_card`·`sticky_buy_bar` 0개 단언(TASK-5 수리 결정)도 테스트 계획 P3 줄(P3 `paid_slot` 안을 단언하지 않는다)에 맞게 걷는다. Key 상수·env 시험의 Key 수(53·78)를 맞춘다. 작성 뒤 TC-001 은 assertion 으로 red 다.
+    - TASK-27(엔지니어): 결과 화면 `DeleteReading` 의 `summary` 에 Key 를 단다. 같은 컴포넌트를 궁합 화면이 써서 화면 03 Key 가 궁합 화면에 새지 않게 결과 화면에만 단다(선택 prop 하나까지 허용, `context/TASK-27.md` 2절 S4a 주). 자리는 이미 맞다(`page.tsx` 449줄). TASK-26 에 기댄다(시험을 고치는 QA task 를 앞에 두는 규칙).
+    - TASK-28(QA): TC-039 를 `baseline: green` 판으로 쓴다. TASK-24 는 V2 가 「green 이면 needs_human 으로 멈춘다」 는 옛 판이라 본문을 고칠 수 없어 dropped 로 두고 이 task 가 대신한다(`supersedes`). 상류 확인 요청 7 은 닫혔다.
+    - 2절 표 상태 칸을 task 파일에 맞췄다(TASK-21 blocked, TASK-24 dropped, TASK-25 done).
+  - 고치지 않은 것:
+    - TASK-21(blocked, `red_first_missing`: TC-049 가 assertion 이 아니라 예외로 red, PR #528): 시험 작성 결함이라 계획 변경으로 풀 일이 아니다. 그 task 의 재개 조건대로 사람이나 하네스가 todo 로 되돌린다. TASK-22·23 은 그때까지 기다린다. 예외의 원인이 TASK-1(PR #520) 머지 전 결제 화면 상태에 있다면 TASK-21 을 TASK-1 뒤로 미루는 재계획이 필요하다. 이 세션은 PR 을 읽지 못해 원인을 확인하지 못했다.
+    - TASK-6(통합 흐름, todo)은 새 task 에 기대지 않는다. 본문을 고칠 수 없고 6 의 TC(030·031·043~046)는 지우기 Key·홈 카드 판정을 보지 않는다.
+    - ADR-0029 N절 「상류 확인 요청」 의 성별 없이 만든 결과 줄(요청 9)은 아직 답이 없다. TASK-26 은 P3 의 유료 안내 자리를 어느 쪽으로도 단언하지 않는다.
+  - 사람 대기(더함): TASK-24 의 draft PR #529 를 닫는다(TASK-28 이 새 가지로 같은 시험을 쓴다). 상류 확인 요청 8(ADR-0030 7절)은 S3 가 고쳐 닫혔다.
 - 남은 위험: 결과 화면의 지금 결제 구획(TASK-5 가 걷는다)과 TASK-1 의 결제 화면이 epic root 에 함께 있는 중간 상태가 있다. 운영 배포는 이 에픽 전체 한 번이라 운영에는 서지 않는다(ADR-0030). 앞 에픽 인수 시험 가운데 순서·Key 가 바뀌는 단언은 구현 뒤 CIC-0002 에서 red 로 보이고 하네스 시험 수정 경로가 고친다.
