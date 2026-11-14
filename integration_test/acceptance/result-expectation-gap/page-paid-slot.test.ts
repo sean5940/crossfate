@@ -7,6 +7,11 @@
  * 결제 진입 마크업에는 결과 id 가 없다. 결과 id 는 진입을 눌렀을 때 결제창 요청에 실리는 값으로 본다(「진입을 누른 결과」).
  * 그 관측은 시험 도우미 submitPaidCheckoutEntryForTest 하나로 한다. 도우미가 결과 페이지 렌더 트리의 결제 진입 prop 에서
  * 결과 id 를 얻어 운영 결제 진입 액션을 부르므로, 이 파일은 서버 액션·결제 어댑터를 따로 대체하거나 FormData 를 만들지 않는다.
+ *
+ * epic-20261104 가 결과 화면의 결제 구획을 결제 화면으로 옮기고 유료 안내 자리에 안내 카드를 뒀다(ADR-0029 2.1·2.3·2.9, 테스트 계획 epic-20261104 5절).
+ * - 자리 안의 결제 화면 진입은 옛 Key `01.paid_checkout_entry` 에서 안내 카드 버튼 `03.guide_button` 으로 옮겼다. 수·숨김 단언은 그대로다.
+ * - 결제 진입 골든은 결제 화면에서 다시 뽑았다. 그래서 「유료 상품 안내 글」과 「진입 요소 값」은 진입이 가리키는 그 결과의 결제 화면을 그려 그 덩어리와 견준다.
+ * - 판매가 닫힌 영어 화면에서 운세 요약의 다음 형제는 유형 블록에서 구획 목록으로 바뀌었다(새 순서는 유형 → 운세 요약 → 유료 안내 자리 → 구획 목록).
  */
 
 import { existsSync, readFileSync } from "node:fs";
@@ -28,7 +33,7 @@ import {
   expectReactionMessages,
   loadRepresentatives,
 } from "./head-checks";
-import { renderResultHtml, resetRenderContext, useRenderContext } from "./page-render";
+import { CHECKOUT_BLOCK_KEY, CHECKOUT_GOLDEN_NOW, GUIDE_BUTTON_KEY, renderCheckoutHtml, renderResultHtml, resetRenderContext, useRenderContext } from "./page-render";
 import { creatorContext, otherBrowserContexts } from "./support/browser-context";
 import type { BrowserContext } from "./support/browser-context";
 import { uxKey } from "./support/copy";
@@ -121,16 +126,17 @@ function entryTargets(entry: Element, resultId: string): string[] {
 
 /**
  * 판매가 닫힌 영어 화면에서 사지 않은 결과(결제 확인 전·환불 포함)의 모습이다.
- * 유료 안내 자리·결제 진입·열기 Key 요소와 빈 자리 표시 요소가 모두 0개이고 운세 요약 바로 다음이 유형 블록이다.
+ * 유료 안내 자리·결제 진입·열기 Key 요소와 빈 자리 표시 요소가 모두 0개이고 운세 요약 바로 다음이 구획 목록이다.
+ * 자리를 대신하는 요소 없이 다음 덩어리가 바로 온다는 뜻이다. 다음 덩어리는 이 에픽 전에 유형 블록이었다(ADR-0029 2.1 의 새 순서).
  */
 function expectNoPaidSlot(document: Document, label: string): void {
   expect.soft(findAllByKey(document, uxKey("01.paid_slot")).length, `${label} 의 01.paid_slot 요소 수`).toBe(0);
-  expect.soft(findAllByKey(document, uxKey("01.paid_checkout_entry")).length, `${label} 의 결제 진입 요소 수`).toBe(0);
+  expect.soft(findAllByKey(document, GUIDE_BUTTON_KEY).length, `${label} 의 결제 진입 요소 수`).toBe(0);
   expect.soft(document.querySelectorAll('[data-ux-key^="ux.open_to_unlock.01."]').length, `${label} 페이지의 ux.open_to_unlock.01.* 요소 수`).toBe(0);
   expect.soft(document.querySelectorAll("[data-empty]").length, `${label} 의 [data-empty] 요소 수`).toBe(0);
   const summaries = findAllByKey(document, uxKey("01.fortune_summary"));
   expect.soft(summaries.length, `${label} 의 01.fortune_summary 수`).toBe(1);
-  expect.soft(summaries[0]?.nextElementSibling?.getAttribute("data-ux-key"), `${label} 운세 요약의 다음 형제 Key`).toBe(uxKey("01.type_block"));
+  expect.soft(summaries[0]?.nextElementSibling?.getAttribute("data-ux-key"), `${label} 운세 요약의 다음 형제 Key`).toBe(uxKey("02.section_list"));
 }
 
 describe("유료 안내 자리 위치", () => {
@@ -188,21 +194,35 @@ describe("유료 안내 자리 위치", () => {
         expect(slot.closest(`[data-ux-key="${uxKey("02.section_body")}"]`), `${locale} ${label} 접힘 본문 안`).toBeNull();
         expect(isHidden(slot), `${locale} ${label} 유료 안내 자리 숨김`).toBe(false);
 
-        const entries = findAllByKey(slot, uxKey("01.paid_checkout_entry"));
+        const entries = findAllByKey(slot, GUIDE_BUTTON_KEY);
         expect(entries.length, `${locale} ${label} 의 결제 진입 요소 수`).toBe(1);
-        const entry = found(entries[0], "paid_checkout_entry");
-        expect(isHidden(entry), `${locale} ${label} 결제 진입 숨김`).toBe(false);
+        const guideButton = found(entries[0], "guide_button");
+        expect(isHidden(guideButton), `${locale} ${label} 결제 진입 숨김`).toBe(false);
+        // 진입은 그 결과의 결제 화면 주소로 간다. 주소에서 읽은 결과 id 로 결제 화면을 그린다(시험이 손으로 넣지 않는다).
+        const entryTargetId = /^\/result\/([^/?#]+)\/checkout$/.exec(guideButton.getAttribute("href") ?? "")?.[1] ?? null;
+        expect(entryTargetId, `${locale} ${label} 결제 진입이 가리키는 결과 id`).toBe(resultId);
+        close();
 
-        expect(squash(slot.textContent), `${locale} ${label} 유료 상품 안내 글`).toBe(squash(golden.document.body.textContent));
+        // 결제 구획은 결제 화면으로 옮겨 갔다. 진입이 여는 결제 화면의 덩어리를 골든과 견준다.
+        useStore(purchaseStoreFor("none", resultId));
+        useRenderContext(context, resultId);
+        const checkoutHtml = await settle(() => renderCheckoutHtml(locale, entryTargetId ?? resultId, CHECKOUT_GOLDEN_NOW()));
+        expect(checkoutHtml.ok, checkoutHtml.ok ? "" : `${locale} ${label} 결제 화면 렌더: ${describeError(checkoutHtml.error)}`).toBe(true);
+        const checkout = parseHtml(checkoutHtml.ok ? checkoutHtml.value : "");
+        const blocks = findAllByKey(checkout.document, CHECKOUT_BLOCK_KEY);
+        expect(blocks.length, `${locale} ${label} 결제 화면의 04.checkout_block 수`).toBe(1);
+        const block = found(blocks[0], "checkout_block");
 
-        const goldenEntry = entry.tagName === "FORM" || entry.closest("form") !== null
-          ? golden.document.querySelector("form")
-          : golden.document.querySelector(`a[href]`);
+        expect(squash(block.textContent), `${locale} ${label} 유료 상품 안내 글`).toBe(squash(golden.document.body.textContent));
+
+        const entry = block.querySelector("form");
+        expect(entry, `${locale} ${label} 결제 화면의 결제 진입 폼`).not.toBeNull();
+        const goldenEntry = golden.document.querySelector("form");
         expect(goldenEntry, `${locale} ${label} 골든의 같은 진입 요소`).not.toBeNull();
-        const got = entryTargets(entry, resultId);
+        const got = entry === null ? [] : entryTargets(entry, resultId);
         const want = goldenEntry === null ? [] : entryTargets(goldenEntry, "__none__");
         expect(got, `${locale} ${label} 진입 요소 값`).toEqual(want);
-        close();
+        checkout.close();
       }
       golden.close();
     }
@@ -252,7 +272,7 @@ describe("열기 전 본문 누출", () => {
           for (const form of amountForms) {
             expect.soft(slotText.includes(form), `${label} 열기 전 자리 글에 가격 숫자 ${form}`).toBe(false);
           }
-          expect.soft(findAllByKey(locked.document, uxKey("01.paid_checkout_entry")).length, `${label} 열기 전 페이지의 결제 진입 요소 수`).toBe(0);
+          expect.soft(findAllByKey(locked.document, GUIDE_BUTTON_KEY).length, `${label} 열기 전 페이지의 결제 진입 요소 수`).toBe(0);
         }
         for (const key of ["ux.open_to_unlock.01.toc", "ux.open_to_unlock.01.pre_open_notice", "ux.open_to_unlock.01.open_button"]) {
           expect(findAllByKey(lockedSlot, key).length, `${label} 열기 전 ${key} 수`).toBeGreaterThanOrEqual(1);
@@ -268,7 +288,7 @@ describe("열기 전 본문 누출", () => {
           koSlotKeys.set(`opened|${contextLabel}`, slotKeyList(openedSlot));
         } else {
           expect.soft(slotKeyList(openedSlot), `${label} 연 구매 자리 안 Key 목록(ko 와 같음)`).toEqual(koSlotKeys.get(`opened|${contextLabel}`) ?? []);
-          expect.soft(findAllByKey(opened.document, uxKey("01.paid_checkout_entry")).length, `${label} 연 구매 페이지의 결제 진입 요소 수`).toBe(0);
+          expect.soft(findAllByKey(opened.document, GUIDE_BUTTON_KEY).length, `${label} 연 구매 페이지의 결제 진입 요소 수`).toBe(0);
         }
         expect(findAllByKey(openedSlot, "ux.open_to_unlock.01.open_button").length, `${label} 연 구매의 열어보기 버튼 수`).toBe(0);
         expect(findAllByKey(openedSlot, "ux.open_to_unlock.01.section_body").length, `${label} 연 구매의 섹션 본문 수`).toBeGreaterThanOrEqual(1);

@@ -4,8 +4,12 @@
  *
  * 골든은 세 구매 상태(사지 않음·열기 전·연 구매) 로캘 `ko` 로 뽑은 연속 형제 조각이다. `en` 은 유료 판매가 닫혀 골든을 두지 않는다.
  * 뽑는 코드와 규칙은 구현 문서 TASK-15.md 3절 batch 3 에 있고 파일 머리 주석에 뽑은 커밋 sha 와 선택자가 있다.
- * 새 `01.paid_slot` 의 자식 HTML 에서 `paid_checkout_entry` Key 속성 하나만 지우고 결과 id 를 `__RESULT_ID__` 로 바꿔 골든과 견준다.
+ * 새 `01.paid_slot` 의 자식 HTML 에서 결과 id 를 `__RESULT_ID__` 로 바꿔 골든과 견준다.
  * `env:` 케이스는 골든 세 파일의 모양과 `en` 골든이 없음을 본다. 구현이 없어도 통과해야 한다.
+ *
+ * epic-20261104 가 결과 화면의 결제 구획을 결제 화면으로 옮겼다. 사지 않음 골든(결제 진입 골든)은 결제 화면에서 다시 뽑았고(ADR-0029 2.9)
+ * 사지 않음 경우는 그 결과의 결제 화면 덩어리(`04.checkout_block`)를 골든과 견준다. 유료 안내 자리가 하나라는 단언과 열기 전·연 구매 견줌은 그대로다.
+ * 결제 화면의 법 고지 문구 판은 시각으로 갈려 뽑을 때와 견줄 때 같은 고정 시각(`CHECKOUT_GOLDEN_NOW`)을 넘긴다.
  */
 
 import { existsSync, readFileSync } from "node:fs";
@@ -15,8 +19,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { expectKeysMatchRegistry, expectLayoutMessages, expectReactionMessages, loadRepresentatives } from "../../../integration_test/acceptance/result-expectation-gap/head-checks";
 import {
+  CHECKOUT_BLOCK_KEY,
+  CHECKOUT_GOLDEN_NOW,
   GOLDEN_RESULT_ID,
   normalizeSlotHtml,
+  renderCheckoutHtml,
   renderResultHtml,
   resetRenderContext,
   useRenderContext,
@@ -116,8 +123,18 @@ describe("유료 안내 자리 골든", () => {
         const { document, close } = parseHtml(rendered.ok ? rendered.value : "");
         const slots = findAllByKey(document, slotKey);
         expect(slots.length, `${state} ${locale} 의 01.paid_slot 요소 수`).toBe(1);
-        const got = normalizeSlotHtml(slots[0]?.innerHTML ?? "", resultId);
+        let got = normalizeSlotHtml(slots[0]?.innerHTML ?? "", resultId);
         close();
+        if (state === "unpurchased") {
+          // 결제 구획은 결제 화면으로 옮겨 갔다. 사지 않음은 그 결과의 결제 화면 덩어리를 결제 진입 골든과 견준다.
+          const checkoutRendered = await settle(() => renderCheckoutHtml(locale, resultId, CHECKOUT_GOLDEN_NOW()));
+          expect(checkoutRendered.ok, checkoutRendered.ok ? "" : `${state} ${locale} 결제 화면 렌더: ${describeError(checkoutRendered.error)}`).toBe(true);
+          const checkout = parseHtml(checkoutRendered.ok ? checkoutRendered.value : "");
+          const blocks = findAllByKey(checkout.document, CHECKOUT_BLOCK_KEY);
+          expect(blocks.length, `${state} ${locale} 결제 화면의 04.checkout_block 요소 수`).toBe(1);
+          got = normalizeSlotHtml(blocks[0]?.outerHTML ?? "", resultId);
+          checkout.close();
+        }
         const want = goldenBody(state, locale);
         if (got !== want) mismatches.push(`${state} ${locale}`);
         compared ??= { got, want };

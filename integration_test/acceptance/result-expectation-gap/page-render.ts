@@ -37,6 +37,7 @@
 
 import type { Locale as AppLocale } from "@crossfate/narrate";
 
+import { T_NEW } from "../epic-20261104/support/clock";
 import { libDbModule, renderToHtmlStream } from "../open-to-unlock/support/page-env";
 import { OWNER_SECRET_FOR_TESTS, resetSession, useSession } from "../open-to-unlock/support/sessions";
 import type { BrowserSession } from "../open-to-unlock/support/sessions";
@@ -91,15 +92,39 @@ export async function renderResultHtml(locale: AppLocale, id: string): Promise<s
   return renderToHtmlStream(await resultPageElement(locale, id));
 }
 
+/**
+ * 사지 않은 결과의 유료 안내 자리 안 결제 화면 진입 버튼 Key 다.
+ * epic-20261104 가 결과 화면의 결제 구획(옛 Key `01.paid_checkout_entry`)을 걷고 안내 카드의 이 버튼을 뒀다(ADR-0029 2.1·2.3·2.9).
+ */
+export const GUIDE_BUTTON_KEY = "ux.epic_20261104.03.guide_button";
+
+/** 결제 화면의 한 덩어리 Key 다. 결과 화면에 있던 결제 구획(상품 안내·결제 전 안내·동의 칸·결제 버튼)이 이 안으로 옮겨 갔다. */
+export const CHECKOUT_BLOCK_KEY = "ux.epic_20261104.04.checkout_block";
+
+/**
+ * 결제 진입 골든을 뽑고 견줄 때 결제 화면에 넘기는 시각이다. 법 고지 문구 판이 시각으로 갈리므로 고정한다(ADR-0029 2.5).
+ * 해요체 판이 선 뒤(`T_NEW`)로 고정해 벽시계가 판 시작 시각을 지나도 골든이 흔들리지 않는다.
+ */
+export const CHECKOUT_GOLDEN_NOW = (): Date => T_NEW();
+
+/**
+ * 그 결과의 luck-deep 결제 화면(`/result/<id>/checkout`)을 끝까지 렌더한 HTML 문자열이다. 던지면 그대로 던진다.
+ * 결제 화면 시험 진입점은 ADR-0029 6절 `checkoutPageElement` 다.
+ */
+export async function renderCheckoutHtml(locale: "ko" | "en", id: string, now: Date): Promise<string> {
+  const { checkoutPageElement } = await import("@/test-support/epic-20261104/checkout");
+  return renderToHtmlStream(await checkoutPageElement({ product: "luck-deep", subjectId: id, locale, now }));
+}
+
 const USE_ID_PATTERNS = [/«[^»]*»/g, /_R_[A-Za-z0-9]*_/g, /_r_[A-Za-z0-9]+_/g];
 
 /**
- * 골든과 새 `01.paid_slot` 자식 HTML 을 같은 기준으로 맞춘다.
- * 결과 id 를 `__RESULT_ID__` 로, `paid_checkout_entry` Key 속성 하나를 지우고, React `useId` 꼴을 `__ID__` 로 바꾼다.
+ * 골든과 지금 판 조각(`01.paid_slot` 자식 HTML, 사지 않음은 결제 화면 덩어리)을 같은 기준으로 맞춘다.
+ * 결과 id 를 `__RESULT_ID__` 로, React `useId` 꼴을 `__ID__` 로 바꾼다.
+ * 옛 결제 진입 Key(`paid_checkout_entry`) 속성을 지우던 줄은 그 요소가 결과 화면에서 걷혀 뺐다.
  */
 export function normalizeSlotHtml(html: string, id: string): string {
   let out = html.split(id).join("__RESULT_ID__");
-  out = out.replace(/ data-ux-key="ux\.result_expectation_gap\.01\.paid_checkout_entry"/g, "");
   for (const pattern of USE_ID_PATTERNS) out = out.replace(pattern, "__ID__");
   return out;
 }
