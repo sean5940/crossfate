@@ -4,6 +4,16 @@
  *
  * 로캘 `ko`·`en`, 창작자 문맥과 다른 브라우저 문맥 (가) 를 모두 돈다.
  * 던질 수 있는 호출은 settle 로 감싸 assertion 실패로 끝나게 한다.
+ *
+ * epic-20261104 가 결과 본문 순서와 처음 펼침을 바꿨다(ADR-0029 2.1·2.2). 이 두 TC 는 옮긴 것이 아니라 기대값이 바뀐 단언을 담는다.
+ * 테스트 계획 epic-20261104 N절 3 이 AC-result-expectation-gap-001·003 에 CR 이 필요하다고 적은 단언이다.
+ * - TC-001 이 에픽 전: 운세 요약 → 유료 안내 자리 → 유형 덩어리 → (반응 묶음 또는 시기 특징 덩어리) → 구획 목록.
+ *   지금: 유형 덩어리 → 운세 요약 → 유료 안내 자리 → 구획 목록 → (반응 묶음 또는 시기 특징 덩어리).
+ *   「유형 이름·그림이 운세 요약 뒤」는 「운세 요약 앞」으로 뒤집혔다. 「구획이 운세 요약과 유료 안내 자리 뒤」와 「유료 안내 자리가 운세 요약 바로 다음」은 그대로다.
+ * - TC-003 이 에픽 전: 처음 렌더에서 모든 구획이 접혀 있다.
+ *   지금: 구획이 3개 이상이면 성격 설명 하나만 펼쳐 있고 나머지는 접혀 있다. 2개 이하이면 모두 접혀 있다.
+ * - TC-003 의 `assembleResultBody` 호출은 새 필수 칸을 채웠다(ADR-0029 2.9). 읽는 칸(`sections`)과 기대값은 그대로다.
+ *   구획 토글의 문서 순서는 묶음 순서(나는 어떤 사람 → 시기 → 더 보기)라 조립 모델의 묶음(`sectionGroups`)을 편 차례와 견준다.
  */
 
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
@@ -97,7 +107,7 @@ function firstByKey(root: ParentNode, shortKey: string): Element {
 }
 
 describe("결과 본문 배치", () => {
-  it("TC-result-expectation-gap-001 결과 본문 첫 덩어리가 운세 요약이고 유형 이름·성격 설명은 유료 안내 자리 뒤에 온다", async () => {
+  it("TC-result-expectation-gap-001 결과 본문 첫 덩어리가 유형 덩어리이고 운세 요약·유료 안내 자리·성격 설명이 그 뒤에 차례로 온다", async () => {
     await headChecks();
     const { R_MAIN } = await loadRepresentatives();
     const resultId = found(R_MAIN, "R_MAIN");
@@ -107,7 +117,7 @@ describe("결과 본문 배치", () => {
       SELECTION_FIXTURE_INPUTS.find((entry) => `r-reg-${entry.id}` === resultId),
       "R_MAIN 입력",
     );
-    // 뒤 에픽(e2-e3-54-23)이 덩어리 상수에 시기 특징 덩어리를 더했으면 다른 브라우저 문맥에서 유형 덩어리 바로 다음에 온다.
+    // 뒤 에픽(e2-e3-54-23)이 덩어리 상수에 시기 특징 덩어리를 더했으면 다른 브라우저 문맥에서 구획 목록 바로 다음(본문 끝)에 온다.
     // 결과를 만든 브라우저에는 없다. 상수를 읽어 정하므로 더하기 전과 뒤 모두 선다.
     const { RESULT_BODY_CHUNK_ELEMENTS } = await import("@/components/result-layout/ux-key");
     const timingBlockAdded = (RESULT_BODY_CHUNK_ELEMENTS as readonly string[]).includes(TIMING_BLOCK_CHUNK_KEY);
@@ -122,11 +132,12 @@ describe("결과 본문 배치", () => {
       const keys = childKeys(found(bodies[0], "result_body"));
       // 판매가 닫힌 영어 화면에서 사지 않은 결과는 유료 안내 자리가 요소째 없다
       const slotKeys = locale === "ko" ? ["01.paid_slot"] : [];
+      // 새 순서(ADR-0029 2.1): 유형 덩어리 → 운세 요약 → 유료 안내 자리 → 구획 목록 → 반응 묶음(창작자) 또는 시기 특징 덩어리(다른 브라우저)
       const expectedKeys = isCreator
-        ? ["01.fortune_summary", ...slotKeys, "01.type_block", "03.reaction_list", "02.section_list"]
-        : ["01.fortune_summary", ...slotKeys, "01.type_block", "02.section_list"];
+        ? ["01.type_block", "01.fortune_summary", ...slotKeys, "02.section_list", "03.reaction_list"]
+        : ["01.type_block", "01.fortune_summary", ...slotKeys, "02.section_list"];
       const expectedFullKeys = expectedKeys.flatMap((shortKey) =>
-        shortKey === "01.type_block" && !isCreator && timingBlockAdded ? [uxKey(shortKey), TIMING_BLOCK_CHUNK_KEY] : [uxKey(shortKey)],
+        shortKey === "02.section_list" && !isCreator && timingBlockAdded ? [uxKey(shortKey), TIMING_BLOCK_CHUNK_KEY] : [uxKey(shortKey)],
       );
       expect(keys, `${label} 의 직계 자식 덩어리`).toEqual(expectedFullKeys);
 
@@ -137,15 +148,19 @@ describe("결과 본문 배치", () => {
         expect(
           summary.nextElementSibling?.getAttribute("data-ux-key"),
           `${label} 운세 요약의 다음 형제 Key`,
-        ).toBe(uxKey("01.type_block"));
+        ).toBe(uxKey("02.section_list"));
       }
       const slot = locale === "ko" ? firstByKey(document, "01.paid_slot") : null;
-      const later = [
-        firstByKey(document, "01.type_name"),
-        firstByKey(document, "01.type_image"),
-        firstByKey(document, "02.section_toggle"),
-        firstByKey(document, "02.section_body"),
-      ];
+      // 유형 이름·그림은 이제 운세 요약보다 앞이다(이 에픽 전에는 뒤였다).
+      const earlier = [firstByKey(document, "01.type_name"), firstByKey(document, "01.type_image")];
+      for (const element of earlier) {
+        expect(isBefore(element, summary), `${label} ${element.getAttribute("data-ux-key")} 가 운세 요약보다 앞`).toBe(true);
+        if (slot !== null) {
+          expect(isBefore(element, slot), `${label} ${element.getAttribute("data-ux-key")} 가 유료 안내 자리보다 앞`).toBe(true);
+        }
+      }
+      // 구획(첫 구획은 성격 설명)은 그대로 운세 요약과 유료 안내 자리 뒤다.
+      const later = [firstByKey(document, "02.section_toggle"), firstByKey(document, "02.section_body")];
       for (const element of later) {
         expect(isBefore(summary, element), `${label} 운세 요약이 ${element.getAttribute("data-ux-key")} 보다 앞`).toBe(true);
         if (slot !== null) {
@@ -170,10 +185,28 @@ describe("접힘 처음 상태", () => {
     const { assembleResultBody, PERSONALITY_SECTION_ID } = await import("@/server/result-view/assemble");
     const { pickReactionItems } = await import("@/server/result-view/reaction-items");
     const { getResultLayoutMessages } = await import("@/components/result-layout/messages");
+    const { getResultSectionGroupMessages } = await import("@/server/result-view/section-groups");
     const fixtureInput = found(
       SELECTION_FIXTURE_INPUTS.find((entry) => `r-reg-${entry.id}` === resultId),
       "R_MAIN 입력",
     );
+    /**
+     * epic-20261104 가 `assembleResultBody` 입력에 더한 필수 칸이다(ADR-0029 2.9). 이 TC 는 구획 목록만 읽는다.
+     * 유료 안내 자리 판정 칸은 사지 않은 결과 값으로 채운다. 판매가 열린 ko 는 안내 카드이고 닫힌 en 은 자리를 뺀다.
+     */
+    const newRequiredInput = (locale: AppLocale) => ({
+      luckDeepEntryHref: null,
+      luckDeepEntryLabel: null,
+      purchased: false,
+      saleOpen: locale === "ko",
+      salesOffSlot: locale === "ko" ? ("notice" as const) : ("omit" as const),
+      nickname: null,
+      titleFallback: "",
+      typeSlug: "",
+      groupMessages: getResultSectionGroupMessages(locale === "en" ? "en" : "ko"),
+    });
+    /** 구획 토글이 문서에 놓이는 차례다. 묶음 순서대로 편 조립 모델의 구획이다(ADR-0029 2.2). */
+    const inDocumentOrder = (model: ReturnType<typeof assembleResultBody>) => model.sectionGroups.flatMap((group) => group.sections);
 
     for (const { label, locale, context, isCreator } of casesFor(resultId)) {
       const reading = await buildResultReading(fixtureInput.input, locale, SELECTION_REFERENCE_TIME);
@@ -186,26 +219,41 @@ describe("접힘 처음 상태", () => {
         paidSlotShown: locale === "ko",
         // 사지 않았고 판매가 열린 결과(ko)에만 luck-deep 진입을 보인다(ADR-0027 2.7). 판매가 닫힌 en 은 보이지 않는다.
         luckDeepEntryShown: locale === "ko",
+        ...newRequiredInput(locale),
       });
       const { document, close } = await renderDoc(locale, resultId, context);
 
       const toggles = findAllByKey(document, uxKey("02.section_toggle"));
       const bodies = findAllByKey(document, uxKey("02.section_body"));
+      const ordered = inDocumentOrder(model);
       expect(model.sections.length, `${label} 의 구획 수`).toBeGreaterThanOrEqual(1);
       expect(toggles.length, `${label} 의 02.section_toggle 수`).toBe(model.sections.length);
-      expect(toggles.map((toggle) => toggle.textContent), `${label} 의 구획 제목 차례`).toEqual(model.sections.map((section) => section.title));
-      expect(toggles[0]?.textContent, `${label} 첫 구획 제목`).toBe(getResultLayoutMessages(locale).personalityTitle);
+      // 묶음으로 편 차례가 조립 모델 구획을 하나도 빼거나 더하지 않았는지 먼저 본다
+      expect(ordered.map((section) => section.id).sort(), `${label} 의 묶음에 든 구획 목록`).toEqual(model.sections.map((section) => section.id).sort());
+      expect(toggles.map((toggle) => toggle.textContent), `${label} 의 구획 제목 차례`).toEqual(ordered.map((section) => section.title));
+      const personalityTitle = getResultLayoutMessages(locale).personalityTitle;
+      expect(toggles[0]?.textContent, `${label} 첫 구획 제목`).toBe(personalityTitle);
 
+      // 처음 펼침(ADR-0029 2.2): 구획이 3개 이상이면 성격 설명 하나만 펼쳐 있고 나머지는 접혀 있다. 2개 이하이면 모두 접혀 있다.
+      const personalityOpen = toggles.length >= 3;
+      const openBodies: Element[] = [];
       for (const toggle of toggles) {
+        const expectedOpen = personalityOpen && toggle === toggles[0];
         expect(toggle.tagName, `${label} 토글 요소`).toBe("BUTTON");
-        expect(toggle.getAttribute("aria-expanded"), `${label} 토글 aria-expanded`).toBe("false");
+        expect(toggle.getAttribute("aria-expanded"), `${label} 토글 ${toggle.textContent} aria-expanded`).toBe(expectedOpen ? "true" : "false");
         const controlled = document.getElementById(toggle.getAttribute("aria-controls") ?? "");
         expect(controlled?.getAttribute("data-ux-key"), `${label} aria-controls 대상`).toBe(uxKey("02.section_body"));
+        expect(controlled?.hasAttribute("hidden"), `${label} 토글 ${toggle.textContent} 의 본문 hidden`).toBe(!expectedOpen);
+        if (expectedOpen && controlled !== null) openBodies.push(controlled);
       }
+      expect(openBodies.length, `${label} 의 처음 펼친 구획 수`).toBe(personalityOpen ? 1 : 0);
       expect(bodies.length, `${label} 의 02.section_body 수`).toBe(toggles.length);
-      for (const body of bodies) expect(body.hasAttribute("hidden"), `${label} 본문 hidden`).toBe(true);
+      for (const body of bodies) expect(body.hasAttribute("hidden"), `${label} 본문 hidden`).toBe(!openBodies.includes(body));
       for (const sentence of findAllByKey(document, uxKey("02.section_sentence"))) {
-        expect(isHidden(sentence) && sentence.closest(`[data-ux-key="${uxKey("02.section_body")}"]`) !== null, `${label} 문장이 숨은 본문 안`).toBe(true);
+        const sentenceBody = sentence.closest(`[data-ux-key="${uxKey("02.section_body")}"]`);
+        expect(sentenceBody, `${label} 문장이 구획 본문 안`).not.toBeNull();
+        // 펼친 성격 설명 본문의 문장만 보이고 나머지 문장은 숨은 본문 안이다
+        expect(isHidden(sentence), `${label} 문장 숨김 여부`).toBe(sentenceBody === null || !openBodies.includes(sentenceBody));
       }
 
       // 기대 구획 목록: 문장이 1개 이상인 문장 구획과 custom 구획, 그리고 맨 앞 성격 설명 구획
@@ -216,7 +264,7 @@ describe("접힘 처음 상태", () => {
       expect(new Set(model.sections.map((entry) => entry.id)), `${label} 의 모델 구획 목록`).toEqual(new Set(expectedSectionIds));
       for (const section of reading.sections) {
         if (section.kind !== "sentences") continue;
-        const index = model.sections.findIndex((entry) => entry.id === section.id);
+        const index = ordered.findIndex((entry) => entry.id === section.id);
         if (section.sentences.length === 0) {
           expect(index, `${label} 문장 없는 구획 ${section.id} 의 모델 위치`).toBeLessThan(0);
           continue;
@@ -226,9 +274,10 @@ describe("접힘 처음 상태", () => {
         for (const sentence of section.sentences) expect(bodyText.includes(sentence.text), `${label} ${section.id} 문장 ${sentence.text}`).toBe(true);
       }
 
-      const personalityIndex = model.sections.findIndex((entry) => entry.id === PERSONALITY_SECTION_ID);
+      const personalityIndex = ordered.findIndex((entry) => entry.id === PERSONALITY_SECTION_ID);
       expect(personalityIndex, `${label} 성격 설명 구획 위치`).toBeGreaterThanOrEqual(0);
       const personalityBody = found(bodies[personalityIndex], "성격 설명 본문");
+      if (personalityOpen) expect(openBodies[0], `${label} 처음 펼친 본문이 성격 설명 본문`).toBe(personalityBody);
       const reactionCount = pickReactionItems(reading.personality.features).length;
       const features = isCreator ? reading.personality.features.slice(reactionCount) : reading.personality.features;
       const expectedSentences = [...features, ...reading.personality.others].map((sentence) => sentence.text);
@@ -263,6 +312,7 @@ describe("접힘 처음 상태", () => {
       messages: getResultLayoutMessages("ko"),
       paidSlotShown: true,
       luckDeepEntryShown: true,
+      ...newRequiredInput("ko"),
     });
     for (const emptiedId of emptiable.slice(0, 2).map((section) => section.id)) {
       const emptiedTitle = found(
@@ -281,6 +331,7 @@ describe("접힘 처음 상태", () => {
           messages: getResultLayoutMessages("ko"),
           paidSlotShown: true,
           luckDeepEntryShown: true,
+          ...newRequiredInput("ko"),
         });
         const { document, close } = await renderDoc("ko", variantId, creatorContext(variantId));
         const variantTitles = textsByKey(document, uxKey("02.section_toggle"));
@@ -296,7 +347,7 @@ describe("접힘 처음 상태", () => {
         expect.soft(
           variantTitles,
           `${emptiedId} 변형의 나머지 구획 토글 제목과 차례`,
-        ).toEqual(baseModel.sections.filter((section) => section.id !== emptiedId).map((section) => section.title));
+        ).toEqual(inDocumentOrder(baseModel).filter((section) => section.id !== emptiedId).map((section) => section.title));
         expect.soft(variantBodies.filter((body) => (body.textContent ?? "").trim() === "").length, `${emptiedId} 변형의 빈 02.section_body 수`).toBe(0);
         const customIds = baseReading.sections.filter((section) => section.kind === "custom").map((section) => section.id);
         for (const id of customIds) expect.soft(variantModel.sections.some((section) => section.id === id), `custom 구획 ${id} 유지`).toBe(true);
@@ -316,12 +367,14 @@ describe("접힘 처음 상태", () => {
         messages: getResultLayoutMessages("ko"),
         paidSlotShown: true,
         luckDeepEntryShown: true,
+        ...newRequiredInput("ko"),
       });
       const { document, close } = await renderDoc("ko", entry.id, creatorContext(entry.id));
       const entryBodies = findAllByKey(document, uxKey("02.section_body"));
+      const entryOrdered = inDocumentOrder(entryModel);
       for (const section of reading.sections) {
         if (section.kind !== "sentences") continue;
-        const index = entryModel.sections.findIndex((candidate) => candidate.id === section.id);
+        const index = entryOrdered.findIndex((candidate) => candidate.id === section.id);
         if (index < 0) continue;
         const sentenceCount = entryBodies[index] === undefined ? 0 : findAllByKey(entryBodies[index], uxKey("02.section_sentence")).length;
         if (sentenceCount === 0) problems.push(`${entry.id}: 문장 없는 문장 구획 본문 ${section.id}`);
