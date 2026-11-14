@@ -40,6 +40,12 @@ export const RESULT_COPY = {
   },
 } as const;
 
+/**
+ * 결과 화면 끝 「이 결과 지우기」 요소의 글이다(ko). 원문은 context/TASK-26.md 4절의 화면 명세 3절 문구 표다.
+ * 원문 사본이 `COPY_SPEC_PATH` 와 달라 `ALL_COPY` 에 넣지 않는다(env 시험의 원문 대조와 개수 단언은 그 사본만 본다).
+ */
+export const RESULT_DELETE_TEXT = "이 결과 지우기";
+
 /** 결제 화면(UX-04) 문구다. */
 export const CHECKOUT_COPY = {
   productName: "인생 흐름 상세 리포트",

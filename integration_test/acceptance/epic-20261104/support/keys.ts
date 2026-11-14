@@ -1,13 +1,13 @@
 /**
  * epic-20261104 인수 테스트가 함께 쓰는 Key 상수다. 구현 상수를 import 하지 않는다.
  *
- * - `EPIC_KEY_NAMES`: 이 에픽 Key 쉰둘이다. brief 5.2~5.8절 레지스트리 표에서 `uxkey:ux.epic_20261104.` 를 뗀 `NN.요소` 꼴이다.
- *   화면 02·03·04·05·06·07 순서로 6·11·7·2·11·15개다. brief 의 `uxkey:` 52줄과 이름·순서·개수가 같은 것을 리뷰에서 손으로 대조했다. 다르면 레지스트리가 이긴다.
+ * - `EPIC_KEY_NAMES`: 이 에픽 Key 쉰셋이다. brief 5.2~5.8절 레지스트리 표에서 `uxkey:ux.epic_20261104.` 를 뗀 `NN.요소` 꼴이다.
+ *   화면 02·03·04·05·06·07 순서로 6·12·7·2·11·15개다. 2026-11-14 S3 재실행이 더한 `03.delete_result` 는 context/TASK-26.md 4절 레지스트리 행을 따랐다.
+ *   다르면 레지스트리가 이긴다.
  * - 기존 Key 스물둘: 테스트 계획 1절 「Key 표기」가 적은 값이다. 이 에픽 Key 와 겹치면 안 된다.
  * - 산 결과 자리 Key 셋(`TOC_KEY`·`ANYONE_OPENS_KEY`·`OPEN_BUTTON_KEY`): open-to-unlock 01 이 단 값이다.
- * - `DELETE_KEY`: 「이 결과 지우기」 요소에는 아직 `data-ux-key` 가 없어 값을 지어내지 않고 null 로 둔다.
- *   디자이너 레지스트리에 Key 가 더해지면 이 한 줄을 그 값으로 바꾸고 env 시험의 null 단언을 값 단언으로 고친다.
- *   그 전에는 이 Key 로 요소를 찾는 TC 가 요소를 못 찾아 실패한다.
+ * - `DELETE_KEY`: 「이 결과 지우기」 요소의 Key 다. 테스트 계획 1절 Key 표기와 N절 16 이 `03.delete_result` 로 정했다.
+ *   이 에픽 Key 의 하나라서 `EPIC_KEYS` 와 같은 값이다.
  */
 
 export { allByKey, byKey } from "../../epic-20261102/support/keys";
@@ -34,6 +34,7 @@ export const EPIC_KEY_NAMES = [
   "03.match_button",
   "03.sticky_buy_bar",
   "03.sticky_buy_button",
+  "03.delete_result",
   // 04 결제 화면
   "04.checkout_block",
   "04.product_info",
@@ -143,11 +144,13 @@ export const TOC_KEY = "ux.open_to_unlock.01.toc";
 export const ANYONE_OPENS_KEY = "ux.open_to_unlock.01.anyone_opens_notice";
 export const OPEN_BUTTON_KEY = "ux.open_to_unlock.01.open_button";
 
-/** 「이 결과 지우기」 요소의 Key 다. 레지스트리에 아직 없어 null 이다(머리 주석). */
-export const DELETE_KEY: string | null = null;
+/** 「이 결과 지우기」 요소의 Key 다(머리 주석). */
+export const DELETE_KEY: string = EPIC_KEYS["03.delete_result"];
 
-/** null 이 아닌 Key 값 전부다: 이 에픽 52 + 기존 22 + 산 결과 자리 3 = 77개. */
+/**
+ * Key 값 전부다: 이 에픽 53 + 기존 22 + 산 결과 자리 3 = 78개.
+ * `DELETE_KEY` 는 이 에픽 Key 에 이미 들어 있어 따로 더하지 않는다.
+ */
 export function allKeyValues(): string[] {
-  const values = [...Object.values(EPIC_KEYS), ...EXISTING_KEYS, TOC_KEY, ANYONE_OPENS_KEY, OPEN_BUTTON_KEY];
-  return DELETE_KEY === null ? values : [...values, DELETE_KEY];
+  return [...Object.values(EPIC_KEYS), ...EXISTING_KEYS, TOC_KEY, ANYONE_OPENS_KEY, OPEN_BUTTON_KEY];
 }
