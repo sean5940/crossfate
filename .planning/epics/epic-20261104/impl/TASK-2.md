@@ -69,6 +69,10 @@ superseded-by: null
 |---|---|---|---|---|
 | 1 | 아래 「게이트」 줄 참고 | skip: 이름·시그니처가 바뀐 공용 export 없음(`checkFirstView` 입력·반환 그대로, `KEY_WAIT_MS` 는 새 상수). 호출처는 같은 파일 `main` 과 단위 시험뿐 | 시험을 먼저 넣고 스크립트를 고치기 전에 돌려 새 시험 1건 red(`expected 1 to be +0`, `GATE_PARTIAL_RESULT=red checks=1 sha=8fce5d86`). 고친 뒤 16건 green(`GATE_PARTIAL_RESULT=green checks=1 sha=8fce5d86`) | - 테스트: apps/web/scripts/qa/__tests__/first-view-check.test.ts ← S5 TC-epic-20261104-003 — 케이스 1개 더함 / 경계값 0·단위 변환 0·판정 순서 1·null 빈값 0·화면 동작 0<br>- 테스트 이름: 「Key 가 load 뒤에 그려지는 화면도 그려질 때까지 기다려 재고 종료 코드 0이다」 대조, 걸린 것 없음<br>- 케이스 판단: 시나리오 1개 = 케이스 1개(load 직후 상자 없음 → 기다린 뒤 상자 있음). 기존 「Key 요소가 없으면 실패」 시험이 한도 안에 안 그려지는 반대 경우를 본다. 모킹은 playwright 모듈 하나(기존과 같음)<br>- 주석 문체: 직역·의인화·자리 0건 |
 
+- 결정 기록 (2026-11-14, 하네스): `test/acceptance/seo-geo-aeo/__golden__/private-invite.ko.html` 은 낡았거나 테스트 계획과 달라 이 task 구현 위에서 red 였다. 엔지니어 쓰기 범위 밖이라 이 PR 에서 바꾸지 않았고 QA 시험 수정 task TASK-7(PR #475)가 테스트 계획대로 고쳐 에픽 브랜치에 머지했다. 이 브랜치에 에픽 브랜치를 합쳤고 V 판정은 합친 코드에서 다시 돈 검증 결과를 따른다 <!-- test-fix: TASK-7 -->
+
+- 결정 기록 (2026-11-14, 하네스): `test/acceptance/seo-geo-aeo/__golden__/private-invite.ko.html` 은 낡았거나 테스트 계획과 달라 이 task 구현 위에서 red 였다. 엔지니어 쓰기 범위 밖이라 이 PR 에서 바꾸지 않았고 QA 시험 수정 task TASK-11(PR #489)가 테스트 계획대로 고쳐 에픽 브랜치에 머지했다. 이 브랜치에 에픽 브랜치를 합쳤고 V 판정은 합친 코드에서 다시 돈 검증 결과를 따른다 <!-- test-fix: TASK-11 -->
+
 ## N. Notes
 
 - S5 되돌림 근거: 상태 디렉토리 `stages/epic-20261104/S5.back-edge.json`, 서명 판정 `verdict.json`(커밋 8fce5d86).
