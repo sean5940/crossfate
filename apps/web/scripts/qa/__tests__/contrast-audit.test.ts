@@ -4,7 +4,7 @@ import {
   AUDIT_SCREENS,
   auditContrast,
   auditExitCode,
-  CLOSED_SECTION_SELECTORS,
+  CLOSED_SECTION_SELECTOR,
   expandFirstClosedSection,
   fillPathPlaceholders,
   main,
@@ -19,6 +19,7 @@ const failing = { screen: "birth", theme: "light", violations: 2, nodes: ["a", "
 function fakeModules(
   violationsByUrl: Record<string, unknown[]>,
   statusByUrl: Record<string, number> = {},
+  sectionToggles = 1,
 ): { loadModule: ModuleLoader; opened: string[]; measured: string[] } {
   const opened: string[] = [];
   const measured: string[] = [];
@@ -50,12 +51,13 @@ function fakeModules(
                     const status = statusByUrl[url] ?? 200;
                     return { ok: () => status >= 200 && status < 300, status: () => status };
                   },
-                  // 결과 화면처럼 aria-expanded 제목 버튼 하나가 있고 누르면 본문이 보이는 화면이다.
+                  // 결과 화면처럼 aria-expanded 제목 버튼이 sectionToggles 개 있고 누르면 본문이 보이는 화면이다.
                   locator: (selector: string) => ({
-                    count: async () => (selector === CLOSED_SECTION_SELECTORS[0] ? 1 : 0),
+                    count: async () => (selector === CLOSED_SECTION_SELECTOR ? sectionToggles : 0),
                     first: () => ({
                       click: async () => undefined,
-                      getAttribute: async (name: string) => (name === "aria-controls" ? "r1-body" : "false"),
+                      getAttribute: async (name: string) => (name === "aria-controls" ? "r1-body" : null),
+                      isVisible: async () => true,
                     }),
                   }),
                   waitForSelector: async () => undefined,
@@ -74,36 +76,37 @@ function fakeModules(
   return { loadModule, opened, measured };
 }
 
-/** 펼침만 보는 가짜 페이지다. 누른 선택자와 기다린 선택자를 모은다. */
-function fakeSectionPage(options: {
-  toggleCount: number;
-  detailsCount?: number;
-  controls: string | null;
-  opens: boolean;
-  expandedAfterClick?: string;
-}) {
+/**
+ * 펼침만 보는 가짜 페이지다. 누른 선택자와 기다린 선택자를 모은다.
+ * `clicks` 는 누를 때마다 일어나는 일이다. open 은 바로 펼침, late 는 기다림이 끝난 뒤에야 펼침, none 은 버려진 클릭이다.
+ * 펼치면 그 버튼은 닫힌 버튼 선택자에서 빠진다(실제 locator 처럼).
+ */
+function fakeSectionPage(options: { toggleCount: number; controls: string | null; clicks: readonly ("open" | "late" | "none")[] }) {
   const clicked: string[] = [];
   const waited: string[] = [];
+  const state = { open: false, late: false };
   const page = {
     clicked,
     waited,
     goto: async () => null,
     locator: (selector: string) => ({
-      count: async () =>
-        selector === CLOSED_SECTION_SELECTORS[0] ? options.toggleCount : selector === CLOSED_SECTION_SELECTORS[1] ? (options.detailsCount ?? 0) : 0,
+      count: async () => (selector === CLOSED_SECTION_SELECTOR ? options.toggleCount - (state.open ? 1 : 0) : 0),
       first: () => ({
         click: async () => {
+          const effect = options.clicks[clicked.length] ?? "none";
           clicked.push(selector);
+          if (effect === "open") state.open = !state.open;
+          if (effect === "late") state.late = true;
         },
-        getAttribute: async (name: string) => {
-          if (name === "aria-controls") return selector === CLOSED_SECTION_SELECTORS[0] ? options.controls : null;
-          return clicked.length > 0 ? (options.expandedAfterClick ?? "false") : "false";
-        },
+        getAttribute: async (name: string) => (name === "aria-controls" ? options.controls : null),
+        isVisible: async () => state.open,
       }),
     }),
     waitForSelector: async (selector: string) => {
       waited.push(selector);
-      if (!options.opens) throw new Error("timeout");
+      if (state.open) return;
+      if (state.late) state.open = true;
+      throw new Error("timeout");
     },
   };
   return page;
@@ -213,43 +216,59 @@ describe("대비 점검 실행", () => {
     expect(auditExitCode(rows)).toBe(1);
   });
 
-  it("결과 화면은 aria-expanded 제목 버튼을 눌러 본문이 보인 뒤 펼친 판을 한 번 더 잰다", async () => {
-    const page = fakeSectionPage({ toggleCount: 1, controls: "r1-body", opens: true });
+  it("결과 화면은 aria-expanded 제목 버튼을 aria-controls 로 붙잡아 누르고 그 본문이 보일 때까지 기다린다", async () => {
+    const page = fakeSectionPage({ toggleCount: 3, controls: "r1-body", clicks: ["open"] });
 
-    const failure = await expandFirstClosedSection(page);
-
-    expect(failure).toBeNull();
-    expect(page.clicked).toEqual([CLOSED_SECTION_SELECTORS[0]]);
+    expect(await expandFirstClosedSection(page)).toBeNull();
+    expect(page.clicked).toEqual(['button[aria-controls="r1-body"]']);
     expect(page.waited).toEqual(['[id="r1-body"]']);
   });
 
-  it("제목 버튼이 없으면 보이는 details 요약을 누른다", async () => {
-    const page = fakeSectionPage({ toggleCount: 0, detailsCount: 1, controls: null, opens: true });
-
-    expect(await expandFirstClosedSection(page)).toBeNull();
-    expect(page.clicked).toEqual([CLOSED_SECTION_SELECTORS[1]]);
-  });
-
   it("펼칠 구획이 없으면 그 까닭을 돌려준다", async () => {
-    const page = fakeSectionPage({ toggleCount: 0, detailsCount: 0, controls: null, opens: true });
+    const page = fakeSectionPage({ toggleCount: 0, controls: null, clicks: [] });
 
     expect(await expandFirstClosedSection(page)).toBe("펼칠 접힌 구획을 찾지 못했다");
     expect(page.clicked).toEqual([]);
   });
 
-  it("눌러도 본문이 보이지 않으면 한 번 더 누른 뒤 재지 못한 까닭을 돌려준다", async () => {
-    const page = fakeSectionPage({ toggleCount: 1, controls: "r1-body", opens: false });
+  it("첫 클릭이 버려지면 같은 버튼을 한 번 더 눌러 펼친다", async () => {
+    const page = fakeSectionPage({ toggleCount: 2, controls: "r1-body", clicks: ["none", "open"] });
 
-    expect(await expandFirstClosedSection(page)).toContain("펼친 본문이 보이지 않는다");
+    expect(await expandFirstClosedSection(page)).toBeNull();
+    expect(page.clicked).toEqual(['button[aria-controls="r1-body"]', 'button[aria-controls="r1-body"]']);
+  });
+
+  it("눌러도 본문이 보이지 않으면 한 번 더 누른 뒤 재지 못한 까닭을 돌려준다", async () => {
+    const page = fakeSectionPage({ toggleCount: 1, controls: "r1-body", clicks: ["none", "none"] });
+
+    expect(await expandFirstClosedSection(page)).toBe("접힌 구획 버튼을 눌렀지만 펼친 본문이 보이지 않는다");
     expect(page.clicked).toHaveLength(2);
   });
 
-  it("앞선 클릭이 늦게 먹어 이미 펼쳐졌으면 다시 누르지 않는다", async () => {
-    const page = fakeSectionPage({ toggleCount: 1, controls: "r1-body", opens: false, expandedAfterClick: "true" });
+  it("앞선 클릭이 늦게 먹어 본문이 이미 보이면 다시 누르지 않고 펼친 것으로 본다", async () => {
+    const page = fakeSectionPage({ toggleCount: 2, controls: "r1-body", clicks: ["late"] });
 
-    await expandFirstClosedSection(page);
-
+    expect(await expandFirstClosedSection(page)).toBeNull();
     expect(page.clicked).toHaveLength(1);
+  });
+
+  it("펼치지 못한 결과 화면은 +펼침 행을 미달 1개로 담고 그 판은 재지 않는다", async () => {
+    const { loadModule, measured } = fakeModules({}, {}, 0);
+
+    const rows = await auditContrast({
+      baseUrl: "http://localhost:3000",
+      screens: [{ id: "result", path: "/result/{p1ResultId}", expandFirstSection: true }],
+      themes: ["light"],
+      ids: { p1ResultId: "abc" },
+      loadModule,
+    });
+
+    expect(rows).toEqual([
+      { screen: "result", theme: "light", violations: 0, nodes: [] },
+      { screen: "result+펼침", theme: "light", violations: 1, nodes: ["펼칠 접힌 구획을 찾지 못했다"] },
+    ]);
+    expect(measured).toHaveLength(1);
+    expect(auditExitCode(rows)).toBe(1);
   });
 
   it("펼친 판 측정 행은 화면 이름에 +펼침을 붙인다", async () => {

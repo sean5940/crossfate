@@ -104,7 +104,8 @@ export function parseSeedOutput(text: string): Record<string, string> {
 
 interface PwElement {
   click(options?: { timeout?: number }): Promise<void>;
-  getAttribute(name: string): Promise<string | null>;
+  getAttribute(name: string, options?: { timeout?: number }): Promise<string | null>;
+  isVisible(): Promise<boolean>;
 }
 interface PwLocator {
   first(): PwElement;
@@ -117,47 +118,46 @@ interface PwPage {
 }
 
 /**
- * 펼칠 접힌 구획을 찾는 선택자다. 앞의 것부터 본다.
+ * 펼칠 접힌 구획을 찾는 선택자다.
  * 결과 화면 구획은 `details` 가 아니라 `aria-expanded`·`aria-controls` 를 단 제목 버튼이다(`FoldedSectionList`).
- * `details` 는 보이는 것만 고른다. 접힌 구획 본문(`hidden`) 안의 `details` 를 집으면 클릭이 끝나지 않는다.
+ * 보이는 버튼만 고른다. 접힌 본문(`hidden`) 안의 요소를 집으면 클릭이 끝나지 않는다.
  */
-export const CLOSED_SECTION_SELECTORS: readonly string[] = [
-  'button[aria-expanded="false"][aria-controls]:visible',
-  "details:not([open]) > summary:visible",
-];
+export const CLOSED_SECTION_SELECTOR = 'button[aria-expanded="false"][aria-controls]:visible';
 
 /** 하이드레이션 전 클릭은 버려질 수 있어서 펼침이 안 보이면 한 번 더 누른다. */
 const EXPAND_ATTEMPTS = 2;
 const EXPAND_WAIT_MS = 5_000;
+
+/** 속성 선택자의 따옴표 안에 넣을 값이다. */
+function attrValue(value: string): string {
+  return value.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+}
 
 /**
  * 처음 접힌 구획 하나를 펼친다. 펼친 본문이 보일 때까지 기다린다.
  * 펼친 판을 재지 못한 까닭을 돌려주고, 펼쳤으면 null 이다.
  */
 export async function expandFirstClosedSection(page: PwPage): Promise<string | null> {
-  for (const selector of CLOSED_SECTION_SELECTORS) {
-    const closed = page.locator(selector);
-    if ((await closed.count()) === 0) continue;
-    const toggle = closed.first();
-    const controls = await toggle.getAttribute("aria-controls");
-    // aria-controls 가 가리키는 본문이 보이면 펼친 것이다. details 는 펼친 details 안의 본문이 보이는지로 본다.
-    const openedSelector =
-      controls !== null && controls !== "" ? `[id="${controls.replace(/"/g, '\\"')}"]` : "details[open] > summary ~ *";
-    for (let attempt = 0; attempt < EXPAND_ATTEMPTS; attempt += 1) {
-      try {
-        // 앞선 클릭이 늦게 먹어 이미 펼쳐졌으면 다시 누르지 않는다(다시 누르면 도로 접힌다).
-        if (attempt === 0 || (await toggle.getAttribute("aria-expanded")) === "false") {
-          await toggle.click({ timeout: EXPAND_WAIT_MS });
-        }
-        await page.waitForSelector(openedSelector, { state: "visible", timeout: EXPAND_WAIT_MS });
-        return null;
-      } catch {
-        // 다음 시도로 넘어간다.
-      }
+  const closed = page.locator(CLOSED_SECTION_SELECTOR);
+  if ((await closed.count()) === 0) return "펼칠 접힌 구획을 찾지 못했다";
+  const controls = await closed.first().getAttribute("aria-controls", { timeout: EXPAND_WAIT_MS });
+  if (controls === null || controls === "") return "접힌 구획 버튼에 aria-controls 값이 없다";
+  // 펼치면 버튼이 `aria-expanded="false"` 선택자에서 빠지므로 처음 고른 버튼은 aria-controls 값으로 붙잡아 둔다.
+  const toggle = page.locator(`button[aria-controls="${attrValue(controls)}"]`).first();
+  const bodySelector = `[id="${attrValue(controls)}"]`;
+  const body = page.locator(bodySelector).first();
+  for (let attempt = 0; attempt < EXPAND_ATTEMPTS; attempt += 1) {
+    try {
+      // 앞선 클릭이 늦게 먹어 본문이 이미 보이면 다시 누르지 않는다(다시 누르면 도로 접힌다).
+      if (attempt > 0 && (await body.isVisible())) return null;
+      await toggle.click({ timeout: EXPAND_WAIT_MS });
+      await page.waitForSelector(bodySelector, { state: "visible", timeout: EXPAND_WAIT_MS });
+      return null;
+    } catch {
+      // 다음 시도로 넘어간다.
     }
-    return `접힌 구획(${selector})을 눌렀지만 펼친 본문이 보이지 않는다`;
   }
-  return "펼칠 접힌 구획을 찾지 못했다";
+  return "접힌 구획 버튼을 눌렀지만 펼친 본문이 보이지 않는다";
 }
 interface PwContext {
   newPage(): Promise<PwPage>;
@@ -247,7 +247,7 @@ export async function auditContrast(input: {
             // 펼치지 못했으면 그 판은 재지 못한 것이다. 통과로 세지 않는다.
             rows.push(
               failure === null
-                ? { screen: `${screen.id}+펼침`, theme, ...(await measure()) }
+                ?{ screen: `${screen.id}+펼침`, theme, ...(await measure()) }
                 : { screen: `${screen.id}+펼침`, theme, violations: 1, nodes: [failure] },
             );
           }
