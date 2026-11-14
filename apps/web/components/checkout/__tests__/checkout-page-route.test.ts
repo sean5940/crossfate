@@ -23,22 +23,35 @@ const domestic = resolveSaleOffer(saleContextFor({ country: "KR", locale: "ko", 
 
 describe("결제 주소를 연 사람이 가는 곳", () => {
   it("사지 않은 사람이 판매가 닫힌 언어 판에서 열면 404 로 간다", () => {
-    expect(checkoutRoute("unchanged", localeClosed).kind).toBe("not_found");
+    expect(checkoutRoute("unchanged", localeClosed, null).kind).toBe("not_found");
   });
 
   it("사지 않은 사람이 EU·영국에서 열면 결제 불가 안내로 간다", () => {
-    expect(checkoutRoute("unchanged", euUk).kind).toBe("unavailable");
+    expect(checkoutRoute("unchanged", euUk, null).kind).toBe("unavailable");
   });
 
   it("사지 않은 사람이 한국에서 열면 결제 화면을 그린다", () => {
-    expect(checkoutRoute("unchanged", domestic)).toEqual({ kind: "sell", offer: domestic });
+    expect(checkoutRoute("unchanged", domestic, null)).toEqual({ kind: "sell", offer: domestic });
   });
 
   it("리포트를 연 사람이 판매가 닫힌 언어 판에서 열면 자기 리포트로 간다", () => {
-    expect(checkoutRoute("opened", localeClosed).kind).toBe("purchased");
+    expect(checkoutRoute("opened", localeClosed, null).kind).toBe("purchased");
   });
 
   it("사고 아직 열지 않은 사람이 EU·영국에서 열면 자기 리포트로 간다", () => {
-    expect(checkoutRoute("pre_open", euUk).kind).toBe("purchased");
+    expect(checkoutRoute("pre_open", euUk, null).kind).toBe("purchased");
+  });
+
+  // 개발용 결제는 결제 확인 없는 무료 기간 기록을 남겨 리포트 갈래가 `unchanged` 로 남는다.
+  // 결과·궁합 화면은 그 기록으로 본문을 여니 결제 화면도 그 화면으로 보내야 결제하기 뒤에 결제 화면에 갇히지 않는다(S5 smoke).
+  it("무료 기간 기록이 있는 사람이 열면 자기 리포트로 간다", () => {
+    expect(checkoutRoute("unchanged", domestic, { settled: false }).kind).toBe("purchased");
+    expect(checkoutRoute("unchanged", localeClosed, { settled: false }).kind).toBe("purchased");
+    expect(checkoutRoute("unchanged", euUk, { settled: false }).kind).toBe("purchased");
+  });
+
+  it("결제가 확인된 구매가 리포트 원천 없이 unchanged 면 결제 화면을 그대로 그린다", () => {
+    expect(checkoutRoute("unchanged", domestic, { settled: true })).toEqual({ kind: "sell", offer: domestic });
+    expect(checkoutRoute("unchanged", domestic, null)).toEqual({ kind: "sell", offer: domestic });
   });
 });

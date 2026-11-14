@@ -67,7 +67,8 @@ export function ShareBar({ path, kind = "result" }: { path: string; kind?: "resu
         <button
           type="button"
           onClick={share}
-          className="h-11 flex-1 rounded-full bg-[var(--color-gold)]/15 text-[14px] font-semibold text-[var(--color-gold)]"
+          // 연한 금색 바탕 위 금색 글자는 4.23:1 이라 기준 4.5:1 에 모자랐다(S5 대비 점검). 궁합 공유 상자의 카카오톡 버튼과 같은 진한 글자색을 쓴다.
+          className="h-11 flex-1 rounded-full bg-[var(--color-gold)]/15 text-[14px] font-semibold text-[var(--color-gold-soft)]"
         >
           {buttons.share}
         </button>
