@@ -179,6 +179,22 @@ batch 뒤 메인이 고친 것과 마지막 확인(2026-11-13):
 
 - 결정 기록 (2026-11-13, 하네스): `integration_test/acceptance/epic-20261104/task5-entry.test.ts`, `integration_test/acceptance/epic-20261104/task5-result.test.ts`, `test/acceptance/seo-geo-aeo/golden-body-text.test.ts` 은 낡았거나 테스트 계획과 달라 이 task 구현 위에서 red 였다. 엔지니어 쓰기 범위 밖이라 이 PR 에서 바꾸지 않았고 QA 시험 수정 task TASK-17(PR #503)가 테스트 계획대로 고쳐 에픽 브랜치에 머지했다. 이 브랜치에 에픽 브랜치를 합쳤고 V 판정은 합친 코드에서 다시 돈 검증 결과를 따른다 <!-- test-fix: TASK-17 -->
 
+### S5 되돌림 1회차 (2026-11-14, `feat/epic-20261104-TASK-5-r2`)
+
+- 다시 연 까닭: S5 기기 서명이 TC-epic-20261104-003·034·038 을 fail 로 남겼다. 워커는 Product 의 서명 본문을 읽지 못한다. TC 원문(`context/TASK-6.md` 9절, `context/TASK-3.md`)과 같은 되돌림의 다른 PR 로 이 task 몫을 가렸다.
+  - TC-003(결과·초대 첫 화면): 이 task 몫은 결과 화면 쪽이다. PR #508(초대 화면 task 의 되돌림 판)이 서명 기록을 옮겨 적었다. load 직후 Key 상자 48건 중 20건이 없었고 1초 뒤에는 48건 모두 화면 안이며 `scrollY` 가 0 이었다. 화면 배치가 아니라 `first-view-check.ts` 가 Suspense 본문 공개 전에 잰 것이 원인이고 그 PR 이 측정 도구를 고친다.
+  - TC-034: 앞 에픽 인수 시험·smoke·골든 쪽이라 문구·검사 도구 task(PR #513)와 CR 승인 기록 몫이다.
+  - TC-038: 공유 이미지 그림이라 유형 그림 task(PR #510) 몫이다.
+- cut base: `origin/epic/epic-20261104` `92133a91`(PR #509 머지 뒤).
+- 결과 화면 첫 화면을 이 base 에서 직접 쟀다. 지어낸 생년월일 둘(P1: 시각·성별·닉네임 있음, P2: 시각·닉네임 없음)을 `apps/web/.data/store.json` 에 넣고(커밋하지 않음) `web_shot.py` 로 375·1280·375 다크를 찍었다. 여섯 장 모두 HTTP 200·가로 넘침 없음·`scrollY` 0·콘솔 오류 0 이다. 그림에서 유형 그림과 이름은 375 폭에서 위에서 약 140~260px, 1280 폭에서 약 150~230px 자리에 있어 첫 화면(667·800) 안이다. Key 상자 좌표는 재지 않았다(`first-view-check.ts` 실측은 S5 재서명 몫).
+- 결과 화면 코드는 바꾸지 않았다. 바꿀 결함을 찾지 못했다.
+
+| 시험 | 결과 |
+|---|---|
+| `corepack pnpm exec vitest run integration_test/acceptance/epic-20261104/task5-result integration_test/acceptance/epic-20261104/task5-entry test/acceptance/epic-20261104/task5-` | 4파일 16건 통과 |
+| `python3 ~/.ai-config/scripts/ultra/web_shot.py --out .shots/TASK-5-r2 /result/<P1> /result/<P2>` | `WEB_SHOT_RESULT=ok shots=6` |
+| `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base origin/epic/epic-20261104` | `GATE_VERIFY_RESULT=green checks=5 sha=92133a91` |
+
 ## N. Notes
 
 - 착수 지점: ee5d13ec
