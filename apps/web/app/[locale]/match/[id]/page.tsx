@@ -43,6 +43,7 @@ import { MatchReportView } from "@/components/PremiumReports";
 import { localePath } from "@/i18n/config";
 import resultDictionary from "@/i18n/epic-20261104-result.json";
 import { publicPath } from "@/i18n/public-path";
+import { getResultScreenMessages, isEpicDictionaryLocale } from "@/i18n/result-screen";
 import { fmt } from "@/i18n/format";
 import { pageContext } from "@/i18n/server";
 import { emblemPathForArt } from "@/lib/design/emblem-path";
@@ -244,7 +245,10 @@ export default async function MatchPage({ params, searchParams }: Params) {
     const matchProduct = products(locale)["match-deep"];
     const checkoutHref = premiumCheckoutPath("match-deep", reportLocale, id);
     const guideButtonLabel = getGuideCardMessages(reportLocale).buttonLabel;
-    const matchMessages = resultDictionary[reportLocale].match;
+    // 화면 글은 화면 로캘로 읽는다. 유형 카드 소제목과 보내기 상자 제목은 ko·en 밖이면 그 로캘 파일에서 읽는다.
+    // 잠금 안내는 ko·en 이 이 에픽 새 문구이고 그 밖 로캘은 그 로캘 ui.json 의 기존 글(`match.lockedNote`)이다.
+    const matchMessages = getResultScreenMessages(locale).match;
+    const lockedScoreNote = isEpicDictionaryLocale(locale) ? resultDictionary[locale].match.lockedScoreNote : t.lockedNote;
     // 판매가 꺼진 판(골든 sales-off)은 판매 안내 문장이고 닫힌 언어 판은 자리째 없다.
     const paidSlot = guideCardShown ? (
       // 고정 구매 막대는 이 카드가 화면 위로 다 지나간 뒤 나타난다. 막대가 카드를 찾는 id 다.
@@ -282,7 +286,7 @@ export default async function MatchPage({ params, searchParams }: Params) {
                 ]}
               />
             }
-            lockedScore={<LockedScoreCard points={t.points} note={matchMessages.lockedScoreNote} />}
+            lockedScore={<LockedScoreCard points={t.points} note={lockedScoreNote} />}
             yearLine={yearMatchBlock}
             paidSlot={paidSlot}
             shareBox={<MatchShareBox state="locked" url={sharePath} title={matchMessages.shareTitle} />}

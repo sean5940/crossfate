@@ -1,0 +1,11 @@
+{
+  "resultSectionGroups": { "self": "Aku orang yang seperti apa", "timing": "Waktu", "more": "Lihat lainnya" },
+  "resultType": { "link": "Lihat penjelasan tipe" },
+  "match": {
+    "typeCardsHeading": "Tipe kalian berdua",
+    "shareTitle": "Kirim kecocokan ini ke pasanganmu",
+    "shareKakao": "Kirim lewat KakaoTalk",
+    "shareNative": "Kirim lewat aplikasi lain",
+    "loading": "Memuat kecocokan"
+  }
+}

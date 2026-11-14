@@ -5,7 +5,7 @@ import type { Locale as AppLocale } from "@crossfate/narrate";
 import { epicUxKey } from "@/components/checkout/ux-key";
 import { ReactionList } from "@/components/reactions/ReactionList";
 import type { ReactionMessages } from "@/components/reactions/messages";
-import resultDictionary from "@/i18n/epic-20261104-result.json";
+import { getResultScreenMessages } from "@/i18n/result-screen";
 import { ART_VERSION } from "@/lib/artVersion";
 import type { ResultBodyModel } from "@/server/result-view/assemble";
 import { traitAxisOfSource } from "@/server/result-view/timing-item";
@@ -31,14 +31,9 @@ export interface ResultBodyProps {
   afterSections: JSX.Element | null;
 }
 
-type ResultDictionaryLocale = (typeof resultDictionary)["ko"];
-
-const RESULT_DICTIONARY: Readonly<Record<string, ResultDictionaryLocale>> = resultDictionary;
-
-/** 사전에 없는 로캘은 한국어 문구를 쓴다. */
+/** 화면 로캘의 유형 풀이 링크 글이다. ko·en 밖 로캘은 그 로캘 파일에서 읽는다. */
 function typeLinkLabel(locale: AppLocale): string {
-  const messages = Object.hasOwn(RESULT_DICTIONARY, locale) ? RESULT_DICTIONARY[locale] : undefined;
-  return (messages ?? resultDictionary.ko).resultType.link;
+  return getResultScreenMessages(locale).resultType.link;
 }
 
 export function ResultBody({

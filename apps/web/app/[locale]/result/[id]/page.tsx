@@ -44,6 +44,7 @@ import { getResultLayoutMessages } from "@/components/result-layout/messages";
 import { luckDeepEntryLabel, luckDeepEntryPriceLabel } from "@/components/result-layout/timing-messages";
 import { localePath, type AppLocale } from "@/i18n/config";
 import resultDictionary from "@/i18n/epic-20261104-result.json";
+import { isEpicDictionaryLocale } from "@/i18n/result-screen";
 import { fmt } from "@/i18n/format";
 import { pageContext } from "@/i18n/server";
 import { genderPickView } from "@/lib/genderPick";
@@ -295,7 +296,8 @@ export default async function ResultPage({ params, searchParams }: Params) {
   }
 
   // 올해 구획은 올해 단계가 열렸을 때만 `luck_flow` 뒤에 끼운다. 남은 판은 있을 때만 목록 끝에 붙인다.
-  const groupMessages = getResultSectionGroupMessages(reportLocale);
+  // 묶음 소제목은 화면 로캘 글이다. 판매 문맥 언어(reportLocale)와 달리 ko·en 밖 로캘도 그 로캘로 읽는다.
+  const groupMessages = getResultSectionGroupMessages(locale);
   let model = assembleResultBody({
     reading,
     isCreator,
@@ -334,7 +336,8 @@ export default async function ResultPage({ params, searchParams }: Params) {
     <NextActions
       id={NEXT_ACTIONS_ID}
       matchHref={localePath(locale, `/invite/${id}`)}
-      matchLabel={resultDictionary[reportLocale].resultNext.matchButton}
+      // ko·en 은 이 에픽 새 문구, 그 밖 로캘은 그 로캘 ui.json 의 궁합 주 버튼 글이다.
+      matchLabel={isEpicDictionaryLocale(locale) ? resultDictionary[locale].resultNext.matchButton : t.matchCta}
       matchNote={matchCtaNote}
       share={<ShareBar path={`/result/${id}`} />}
       group={groupBlock}
