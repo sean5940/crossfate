@@ -50,6 +50,18 @@ describe("짚은 자리 노드 세기", () => {
     });
   });
 
+  it("함수 소스만 떼어 바깥 변수 없이 돌려도 같은 수를 낸다(page.evaluate 는 소스만 브라우저로 보낸다)", () => {
+    const detached = new Function("document", `return (${countSpotHitsInPage.toString()});`)(document) as typeof countSpotHitsInPage;
+
+    expect(
+      detached({
+        selector: PREVIEW_CARD_SPOT.selector,
+        text: null,
+        groups: { passes: ["#preview-title"], violations: [], incomplete: ["#preview-desc"] },
+      }),
+    ).toEqual({ found: 1, passes: 1, violations: 0, incomplete: 1 });
+  });
+
   it("문서에서 풀 수 없는 선택자는 건너뛴다", () => {
     const hits = countSpotHitsInPage({
       selector: PREVIEW_CARD_SPOT.selector,

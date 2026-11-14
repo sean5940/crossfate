@@ -6,6 +6,7 @@ import {
   auditExitCode,
   classifySpot,
   CLOSED_SECTION_SELECTOR,
+  countSpotHitsInPage,
   expandFirstClosedSection,
   fillPathPlaceholders,
   main,
@@ -26,10 +27,11 @@ function fakeModules(
   statusByUrl: Record<string, number> = {},
   sectionToggles = 1,
   spotPage: { passesByUrl?: Record<string, unknown[]>; hits?: SpotHits; redirectByUrl?: Record<string, string> } = {},
-): { loadModule: ModuleLoader; opened: string[]; measured: string[]; evaluated: unknown[] } {
+): { loadModule: ModuleLoader; opened: string[]; measured: string[]; evaluated: unknown[]; evaluatedFns: unknown[] } {
   const opened: string[] = [];
   const measured: string[] = [];
   const evaluated: unknown[] = [];
+  const evaluatedFns: unknown[] = [];
   class FakeAxeBuilder {
     page: { url(): string };
     constructor(options: { page: { url(): string } }) {
@@ -72,8 +74,9 @@ function fakeModules(
                   }),
                   waitForSelector: async () => undefined,
                   // 브라우저 안 함수는 돌리지 않고 넘긴 인자만 모은 뒤 정해 둔 자리 수를 돌려준다.
-                  evaluate: async (_fn: unknown, arg: unknown) => {
+                  evaluate: async (fn: unknown, arg: unknown) => {
                     evaluated.push(arg);
+                    evaluatedFns.push(fn);
                     return spotPage.hits ?? { found: 0, passes: 0, violations: 0, incomplete: 0 };
                   },
                 };
@@ -88,7 +91,7 @@ function fakeModules(
     }
     return { AxeBuilder: FakeAxeBuilder };
   };
-  return { loadModule, opened, measured, evaluated };
+  return { loadModule, opened, measured, evaluated, evaluatedFns };
 }
 
 /**
@@ -316,7 +319,7 @@ describe("대비 점검 실행", () => {
   });
 
   it("짚은 자리가 있는 화면은 통과 노드 선택자를 넘겨 그 자리 수를 행에 담는다", async () => {
-    const { loadModule, evaluated } = fakeModules({}, {}, 1, {
+    const { loadModule, evaluated, evaluatedFns } = fakeModules({}, {}, 1, {
       passesByUrl: { "http://localhost:3000/result/abc/checkout": [{ id: "color-contrast", nodes: [{ target: [".card h2"] }] }] },
       hits: { found: 1, passes: 1, violations: 0, incomplete: 0 },
     });
@@ -332,6 +335,7 @@ describe("대비 점검 실행", () => {
     expect(evaluated).toEqual([
       { selector: PREVIEW_CARD_SPOT.selector, text: null, groups: { passes: [".card h2"], violations: [], incomplete: [] } },
     ]);
+    expect(evaluatedFns).toEqual([countSpotHitsInPage]);
     expect(rows[0]?.spots).toEqual([{ spot: "preview-card", found: 1, passes: 1, violations: 0, incomplete: 0, status: "통과" }]);
     expect(auditExitCode(rows)).toBe(0);
   });
