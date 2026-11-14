@@ -1,0 +1,11 @@
+{
+  "resultSectionGroups": { "self": "我是什麼樣的人", "timing": "時機", "more": "看更多" },
+  "resultType": { "link": "看類型解說" },
+  "match": {
+    "typeCardsHeading": "兩個人的類型",
+    "shareTitle": "把這份合盤傳給對方",
+    "shareKakao": "用 KakaoTalk 傳送",
+    "shareNative": "用其他 App 傳送",
+    "loading": "正在載入合盤"
+  }
+}

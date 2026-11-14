@@ -1,0 +1,11 @@
+{
+  "resultSectionGroups": { "self": "私はどんな人", "timing": "時期", "more": "もっと見る" },
+  "resultType": { "link": "タイプの解説を見る" },
+  "match": {
+    "typeCardsHeading": "二人のタイプ",
+    "shareTitle": "相手にこの相性を送る",
+    "shareKakao": "カカオトークで送る",
+    "shareNative": "ほかのアプリで送る",
+    "loading": "相性を読み込んでいます"
+  }
+}

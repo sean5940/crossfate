@@ -6,11 +6,15 @@
  * 이 에픽 Key 문자열이 레지스트리와 같은지 본다. `hangulCount('Life 원 Flow')` 는 이 파일이 안 쓴다.
  * 나라 표는 support/countries.ts 의 독립 표다. 구현 상수 `EU_UK_COUNTRY_CODES` 를 돌지 않는다.
  * 대조군 여덟 화면은 셈 도우미가 늘 0 을 내서 거짓 통과하는 일을 막는다.
+ *
+ * epic-20261104(ADR-0029 2.1·2.3·2.8) 뒤 결과·궁합 화면의 결제 진입은 결제 화면으로 가는 안내 카드 버튼·고정 구매 막대 버튼이고
+ * 결제 화면은 상품별 결제 화면 route 다. 그래서 결제 요소 셈에 새 진입 Key 를 더하고(keys.md 97줄), 결제 화면은 route 본문으로 그리며,
+ * EU·영국 화면에 없어야 할 가격 줄·결제 화면 링크에 새 Key(`guide_price`·`04.price`)와 새 결제 화면 주소(`…/checkout`)를 더한다.
+ * 옛 Key·옛 주소 검사는 그대로 둔다. 셈과 검사가 넓어질 뿐 기대값(EU 0, 대조 1 이상·합 8 이상)은 그대로다.
  */
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { checkoutScreenElement } from "@/components/open-step/__tests__/premium-screens";
 import {
   matchPageElement,
   payButtonCount,
@@ -23,6 +27,7 @@ import { describeError, settle } from "../open-to-unlock/support/assert-helpers"
 import { linksContaining, keysInOrder } from "./support/b9-12-dom";
 import { EU_UK_TABLE } from "./support/countries";
 import { withHtml } from "./support/dom";
+import { EPIC_KEYS, checkoutPageElement, guideEntryCount, isCheckoutPagePath } from "./support/guide-entry";
 import { GL_KEYS, OTU_KEYS, expectHeads } from "./support/keys";
 import { renderHtml } from "./support/render";
 import { restoreEnv } from "./support/switch";
@@ -85,19 +90,35 @@ function renderScreen(screen: Screen, locale: Locale, country: string) {
         return resultPageElement({ locale, country, id: SUBJECT_ID, store });
       case "match":
         return matchPageElement({ locale, country, id: SUBJECT_ID, store });
+      // 결제 화면은 상품별 결제 화면 route 본문이다(ADR-0029 2.3·2.4). 그 접속 나라의 판매 문맥으로 그린다.
       case "checkout_luck":
-        return checkoutScreenElement({ product: "luck-deep", subjectId: SUBJECT_ID, locale, country });
+        return checkoutPageElement({ product: "luck-deep", subjectId: SUBJECT_ID, locale, country });
       case "checkout_match":
-        return checkoutScreenElement({ product: "match-deep", subjectId: SUBJECT_ID, locale, country });
+        return checkoutPageElement({ product: "match-deep", subjectId: SUBJECT_ID, locale, country });
     }
   });
 }
 
+/** 결제창을 여는 요소(`payButtonCount`)와 결과·궁합 화면의 결제 화면 진입(안내 카드·고정 구매 막대 버튼) 수다. */
 function payButtons(html: string): number {
-  return withHtml(html, (document) => payButtonCount(document.body));
+  return withHtml(html, (document) => payButtonCount(document.body) + guideEntryCount(document.body));
 }
 
-const OFFER_KEYS = [GL_KEYS["02.offer_price"], GL_KEYS["03.offer_price"], GL_KEYS["04.price"], OTU_KEYS.consentCheckbox];
+/** 결제 화면 주소로 가는 링크다. 옛 `/checkout/` 꼴과 epic-20261104 의 상품별 결제 화면 주소(`…/result/<id>/checkout`)를 함께 본다. */
+function checkoutLinks(html: string): string[] {
+  const all = linksContaining(html, "");
+  return all.filter((href) => href.includes("/checkout/") || isCheckoutPagePath(href));
+}
+
+const OFFER_KEYS = [
+  GL_KEYS["02.offer_price"],
+  GL_KEYS["03.offer_price"],
+  GL_KEYS["04.price"],
+  OTU_KEYS.consentCheckbox,
+  EPIC_KEYS.resultGuidePrice,
+  EPIC_KEYS.matchGuidePrice,
+  EPIC_KEYS.checkoutPrice,
+];
 const PAY_FLOW_KEYS = [GL_KEYS["04.pay_progress"], GL_KEYS["04.pay_error"], OTU_KEYS.payButton];
 
 interface Observed {
@@ -118,7 +139,7 @@ async function observeBlocked(screen: Screen, locale: Locale, country: string): 
   const buttons = payButtons(html);
   if (buttons !== 0) problems.push(`${label} 결제창 요소 ${buttons}개`);
   for (const key of OFFER_KEYS) if (keys.has(key)) problems.push(`${label} 에 ${key} 가 있다`);
-  if (linksContaining(html, "/checkout/").length > 0) problems.push(`${label} 에 결제 화면 링크가 있다`);
+  if (checkoutLinks(html).length > 0) problems.push(`${label} 에 결제 화면 링크가 있다`);
   if (screen.startsWith("checkout")) {
     if (!keys.has(GL_KEYS["04.eu_unavailable_notice"])) problems.push(`${label} 에 결제 불가 안내가 없다`);
     for (const key of PAY_FLOW_KEYS) if (keys.has(key)) problems.push(`${label} 에 결제 진행 요소 ${key} 가 있다`);

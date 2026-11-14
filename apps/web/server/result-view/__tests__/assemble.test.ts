@@ -240,13 +240,29 @@ describe("유료 안내 자리 입력 정하기", () => {
     expect(paidSlotInputOf(BASE)).toEqual({ purchased: false, saleOpen: true, salesOffSlot: "notice" });
   });
 
-  it("결제 확인 전 구매는 판매가 닫힌 영어 화면에서도 리포트 자리를 그리는 산 결과다", () => {
-    const input = paidSlotInputOf({ ...BASE, reportView: UNCONFIRMED, locale: "en", reportLocale: "en", offer: CLOSED_EN });
+  it("결제 확인 전 구매는 판매가 열린 화면에서 리포트 자리를 그리는 산 결과다", () => {
+    const input = paidSlotInputOf({ ...BASE, reportView: UNCONFIRMED });
     expect(input.purchased).toBe(true);
   });
 
-  it("무료 기간 기록 구매가 열린 결과는 판매가 닫힌 영어 화면에서도 산 결과다", () => {
+  it("결제 확인 전 구매는 판매가 닫힌 영어 화면에서 사지 않은 결과처럼 자리를 뺀다(AC-result-expectation-gap-006)", () => {
+    const input = paidSlotInputOf({ ...BASE, reportView: UNCONFIRMED, locale: "en", reportLocale: "en", offer: CLOSED_EN });
+    expect(input).toEqual({ purchased: false, saleOpen: false, salesOffSlot: "omit" });
+  });
+
+  it("무료 기간 기록 구매가 열린 결과는 판매가 열린 화면에서 산 결과다", () => {
+    const input = paidSlotInputOf({ ...BASE, legacyBodyOpen: true });
+    expect(input.purchased).toBe(true);
+  });
+
+  it("무료 기간 기록 갈래(결제 확인 전 행)는 판매가 닫힌 영어 화면에서 자리를 뺀다(TASK-5 전 판과 같다)", () => {
     const input = paidSlotInputOf({ ...BASE, legacyBodyOpen: true, locale: "en", reportLocale: "en", offer: CLOSED_EN });
+    expect(input).toEqual({ purchased: false, saleOpen: false, salesOffSlot: "omit" });
+  });
+
+  it("결제 확인된 구매는 판매가 닫힌 영어 화면에서도 산 결과다(UXDR-0020)", () => {
+    const opened = { kind: "opened" } as unknown as ReportView;
+    const input = paidSlotInputOf({ ...BASE, reportView: opened, locale: "en", reportLocale: "en", offer: CLOSED_EN });
     expect(input.purchased).toBe(true);
   });
 

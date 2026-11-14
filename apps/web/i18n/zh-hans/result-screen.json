@@ -1,0 +1,11 @@
+{
+  "resultSectionGroups": { "self": "我是什么样的人", "timing": "时机", "more": "查看更多" },
+  "resultType": { "link": "查看类型解读" },
+  "match": {
+    "typeCardsHeading": "两个人的类型",
+    "shareTitle": "把这份配对发给对方",
+    "shareKakao": "用 KakaoTalk 发送",
+    "shareNative": "用其他应用发送",
+    "loading": "正在加载配对"
+  }
+}

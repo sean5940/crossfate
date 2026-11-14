@@ -15,7 +15,6 @@ import { isValidElement, type ComponentProps, type ReactElement, type ReactNode 
 import { renderToReadableStream } from "react-dom/server";
 import { vi } from "vitest";
 
-import { checkoutPageContent } from "@/components/checkout/checkout-page";
 import { GenderPick } from "@/components/GenderPick";
 import { withI18nProvider } from "@/components/open-step/refund-policy-page";
 import { PurchaseGuideCard } from "@/components/premium/PurchaseGuideCard";
@@ -122,6 +121,8 @@ async function readSalePriceLabel(input: { locale: "ko" | "en"; resultId: string
  * 운영에서는 한 프로세스에 두 렌더러가 없어 시험 환경에서만 나는 경고라 이 경고 하나만 걸러 `console.error` 오류 수에 넣지 않는다.
  */
 async function mountCheckoutSectionOnce(locale: AppLocale, resultId: string): Promise<void> {
+  // 결제 화면 모듈은 판매 화면 시험 진입점(sale-screens)의 접속 문맥 대체가 걸린 뒤에 불러야 그 문맥을 읽는다(`assertCheckoutReadsInputSale`).
+  const { checkoutPageContent } = await import("@/components/checkout/checkout-page");
   const content = await checkoutPageContent({ product: "luck-deep", id: resultId, locale, now: new Date() });
   const { render } = await import("@testing-library/react");
   const original = console.error;
@@ -138,6 +139,24 @@ async function mountCheckoutSectionOnce(locale: AppLocale, resultId: string): Pr
   const { container, unmount } = mounted;
   unmount();
   container.remove();
+}
+
+/**
+ * 결제 화면(`checkoutPageContent`)과 결제 진입 액션이 읽을 판매 문맥이 시험 입력으로 만든 문맥과 같은지 본다.
+ * 판매 화면 시험 진입점(sale-screens)은 `access-country-source` 를 모듈 대체해 마지막 `resultPageElement` 입력의 문맥을 낸다.
+ * 결제 화면 모듈을 그 대체가 걸린 뒤에 불러야 하므로 이 파일과 `paid-entry-flow` 는 결제 화면을 함수 안에서 늦게 불러온다.
+ * 대체가 안 걸린 채 실제 요청 문맥을 읽으면 조용히 다른 화면을 열지 않고 여기서 던진다.
+ */
+async function assertCheckoutReadsInputSale(input: { locale: "ko" | "en"; country: string | null; salesOpen?: boolean }): Promise<void> {
+  const { saleContextOfInput } = await import("@/components/global-launch/__tests__/sale-screens");
+  const { getSaleContext } = await import("@/server/global-launch/access-country-source");
+  const expected = saleContextOfInput({ locale: input.locale, country: input.country, salesOpen: input.salesOpen });
+  const seen = await getSaleContext(input.locale);
+  if (JSON.stringify(seen) !== JSON.stringify(expected)) {
+    throw new Error(
+      `followLuckDeepEntryForTest: 결제 화면이 읽을 판매 문맥 ${JSON.stringify(seen)} 가 시험 입력 문맥 ${JSON.stringify(expected)} 와 다르다`,
+    );
+  }
 }
 
 export async function followLuckDeepEntryForTest(input: {
@@ -187,6 +206,9 @@ export async function followLuckDeepEntryForTest(input: {
 
   let checkout: PaidEntryCheckoutObservation | null = null;
   if (anchor === "checkout_section") {
+    // 결제 화면도 결과 화면과 같은 시험 입력 판매 문맥(접속 나라·판매 스위치)으로 연다. 실제 요청 문맥으로 열면
+    // 판매가 닫힌 영어 판은 404 이고 해외 접속은 다른 판매 제안이라 결제창이 열리지 않는다.
+    await assertCheckoutReadsInputSale({ locale, country, salesOpen: input.salesOpen });
     if (typeof document !== "undefined") await mountCheckoutSectionOnce(locale, input.resultId);
     // 인수 시험이 `@/app/actions` 를 빈 함수로 대체하므로 실제 서버 액션을 골라 결제 진입에 넘긴다.
     const { unlockReport } = await vi.importActual<typeof import("@/app/actions")>("@/app/actions");

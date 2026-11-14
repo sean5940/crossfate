@@ -154,9 +154,10 @@ function paidSlotContentOf(input: {
 
 /**
  * 결과 페이지가 아는 사실에서 유료 안내 자리 입력 셋(`purchased`·`saleOpen`·`salesOffSlot`)을 정한다. 위에서부터 처음 걸리는 갈래다.
- * (1) 리포트 자리를 그리는 갈래(`unchanged` 가 아닌 리포트 뷰. 결제 미확인도 안내를 그리므로 포함)와 무료 기간 기록 구매가 열린 결과는 산 결과다.
+ * (1) 결제 확인된 구매(pre_open·opened)는 산 결과다.
  * (2) 한국어·영어 밖 언어와 판매 스위치가 꺼진 영어 화면(`locale_closed`)은 자리를 뺀다.
- * (3) 판매 제안이 `sell` 이면 판매가 열린 것이다. (4) 그 밖(EU·영국 등)은 자리를 두고 판매 안내 문장을 보인다.
+ * (3) 결제 미확인처럼 `unchanged` 가 아닌 나머지 리포트 뷰와 무료 기간 기록 구매가 열린 결과는 리포트 자리를 그리는 산 결과다.
+ * (4) 판매 제안이 `sell` 이면 판매가 열린 것이다. (5) 그 밖(EU·영국 등)은 자리를 두고 판매 안내 문장을 보인다.
  */
 export function paidSlotInputOf(input: {
   reportView: ReportView;
@@ -165,11 +166,18 @@ export function paidSlotInputOf(input: {
   reportLocale: AppLocale;
   offer: SaleOffer;
 }): { purchased: boolean; saleOpen: boolean; salesOffSlot: "notice" | "omit" } {
-  if (input.reportView.kind !== "unchanged" || input.legacyBodyOpen) {
+  // 결제 확인되고 환불되지 않은 구매(pre_open·opened)만 닫힌 언어 판에서도 자리를 지킨다(ADR-0016 3절, UXDR-0020).
+  // 결제 미확인·결제 확인 전 행(무료 기간 기록 갈래로 읽히는 것 포함)은 닫힌 언어 판에서 사지 않은 결과처럼 자리를 뺀다
+  // (TASK-5 전 판 page.tsx 의 omitPaidOffer 와 같다, AC-result-expectation-gap-006).
+  const confirmed = input.reportView.kind === "pre_open" || input.reportView.kind === "opened";
+  if (confirmed) {
     return { purchased: true, saleOpen: false, salesOffSlot: "notice" };
   }
   if (input.locale !== input.reportLocale || isLocaleClosedOffer(input.offer)) {
     return { purchased: false, saleOpen: false, salesOffSlot: "omit" };
+  }
+  if (input.reportView.kind !== "unchanged" || input.legacyBodyOpen) {
+    return { purchased: true, saleOpen: false, salesOffSlot: "notice" };
   }
   return { purchased: false, saleOpen: input.offer.kind === "sell", salesOffSlot: "notice" };
 }

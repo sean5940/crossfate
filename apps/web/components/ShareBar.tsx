@@ -9,6 +9,7 @@ import { useI18n } from "@/i18n/client";
 import type { AppLocale } from "@/i18n/config";
 import resultDictionary from "@/i18n/epic-20261104-result.json";
 import { publicPath } from "@/i18n/public-path";
+import { getResultScreenMessages, isEpicDictionaryLocale } from "@/i18n/result-screen";
 import { trackEvent } from "@/lib/analytics/client";
 
 import { card } from "./ui";
@@ -100,14 +101,14 @@ interface KakaoShareSdk {
   Share: { sendScrap(options: { requestUrl: string }): void };
 }
 
-type MatchShareDictionary = (typeof resultDictionary)["ko"]["match"];
-
-const MATCH_SHARE_DICTIONARY: Readonly<Record<string, { match: MatchShareDictionary }>> = resultDictionary;
-
-/** 사전에 없는 로캘은 한국어 버튼 이름을 쓴다. */
-function matchShareLabels(locale: string): MatchShareDictionary {
-  const messages = Object.hasOwn(MATCH_SHARE_DICTIONARY, locale) ? MATCH_SHARE_DICTIONARY[locale] : undefined;
-  return (messages ?? resultDictionary.ko).match;
+/**
+ * 화면 로캘의 버튼 이름이다. 링크 복사는 ko·en 이 이 에픽 새 문구이고 그 밖 로캘은 그 로캘 `ui.json` 의 기존 글(`share.copy`)이다.
+ * 카카오톡·다른 앱 버튼은 ko·en 밖 로캘이 그 로캘 파일(`i18n/<로캘>/result-screen.json`)에서 읽는다.
+ */
+function matchShareLabels(locale: string, existingCopy: string): { shareKakao: string; shareCopy: string; shareNative: string } {
+  const { shareKakao, shareNative } = getResultScreenMessages(locale).match;
+  const shareCopy = isEpicDictionaryLocale(locale) ? resultDictionary[locale].match.shareCopy : existingCopy;
+  return { shareKakao, shareCopy, shareNative };
 }
 
 const SHARE_BUTTON = "h-11 flex-1 touch-manipulation rounded-full text-[14px] font-semibold break-keep";
@@ -120,7 +121,7 @@ const SHARE_BUTTON = "h-11 flex-1 touch-manipulation rounded-full text-[14px] fo
  */
 export function MatchShareBox({ state, url, title, note }: MatchShareBoxProps): JSX.Element {
   const { locale, t: messages } = useI18n();
-  const labels = matchShareLabels(locale);
+  const labels = matchShareLabels(locale, messages.share.copy);
   const [browser, setBrowser] = useState<{ origin: string; kakao: KakaoShareSdk | null; nativeShare: boolean }>({
     origin: "",
     kakao: null,

@@ -11,6 +11,12 @@
  * 진입 목적지는 그 렌더가 그린 판매 자리 앵커 주소(`followLuckDeepEntryForTest` 의 `saleSpotHref`)와 견준다.
  * 나라와 판매 열림은 시험 진입점 입력으로 정한다. 판매 열림 모듈 대체는 쓰지 않는다. 구매 상태는 `seedPurchaseState` 로 정한다.
  * 렌더와 따라가기는 같은 `request-cookie` 모듈 대체(문맥)를 놓은 채 부른다(`readSaleInContext`·`followInContext`).
+ *
+ * epic-20261104 에 맞춰 옮긴 것(Product epics/epic-20261104/test-plan.md 5절 「진입 Key 만 새 Key 로 옮기고 단언의 뜻은 그대로」):
+ * - `BUY_BUTTON` 은 결제 안내 카드 버튼 `ux.epic_20261104.03.guide_button` 이다(`buyButtonsOf`, ADR-0029 2.3·2.9).
+ *   결제 구획과 `OfferArea` 구매 버튼이 결과 화면에서 걷혔다(ADR-0029 2.1 의 3). 그래서 판매 자리는 국내·국내 밖 갈래 모두
+ *   안내 카드(`checkout_section`)나 성별 고르기다. 카드 버튼과 진입은 같은 결제 화면 주소를 연다(ADR-0029 2.3).
+ * - 다른 브라우저의 `timing_block` 자리는 유형 덩어리 다음에서 접힌 구획 목록 다음으로 옮겼다(ADR-0029 2.1 의 5).
  */
 
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -21,7 +27,7 @@ import { ENTRY_LABEL_EXPECTED, ENTRY_LABEL_HEAD, ENTRY_LABEL_TEMPLATE, assertEnt
 import { nextElementAfter } from "./support/dom-order";
 import { P1, P2, toFormBirth } from "./support/fixtures";
 import { assertEntryLabels, assertSupportedLocales, assertTimingSentences, once } from "./support/headers";
-import { REACTION_LIST_KEY, TYPE_NAME_KEY, assertTimingUxKeysMatch, epicKey } from "./support/keys";
+import { REACTION_LIST_KEY, SECTION_LIST_KEY, assertTimingUxKeysMatch, epicKey } from "./support/keys";
 import { useReferenceNow } from "./support/module-holders";
 import { seedPurchaseState, type SaleStateKind } from "./support/purchase-doubles";
 import { CONTEXTS, CONTEXT_LABEL, followInContext, readSaleInContext, type ContextKind } from "./support/render-in-context";
@@ -102,7 +108,8 @@ interface EntrySeen {
   nextIsEntry: boolean;
   lastInList: boolean;
   insideBlockAfterText: boolean;
-  blockFollowsTypeBlock: boolean;
+  /** `01.timing_block` 의 앞 형제가 접힌 구획 목록 `02.section_list` 인가(ADR-0029 2.1 의 5. 옛 판은 유형 이름 덩어리). */
+  blockFollowsSectionList: boolean;
   text: string | null;
   hasFormParts: boolean;
   buyButtonCount: number;
@@ -129,7 +136,6 @@ function readEntry(document: Document, html: string, kind: ContextKind, locale: 
   const list = findByKey(document, REACTION_LIST_KEY);
   const block = findByKey(document, TIMING_BLOCK_KEY);
   const text = findByKey(document, TIMING_TEXT_KEY);
-  const typeName = findByKey(document, TYPE_NAME_KEY);
   const buttons = buyButtonsOf(document);
   const next = sentence === null ? null : nextElementAfter(sentence);
 
@@ -140,7 +146,7 @@ function readEntry(document: Document, html: string, kind: ContextKind, locale: 
     nextIsEntry: entry !== undefined && next === entry,
     lastInList: entry !== undefined && list !== null && list.lastElementChild === entry,
     insideBlockAfterText: entry !== undefined && block !== null && text !== null && block.contains(entry) && isBefore(text, entry),
-    blockFollowsTypeBlock: block !== null && typeName !== null && block.previousElementSibling?.contains(typeName) === true,
+    blockFollowsSectionList: block !== null && block.previousElementSibling?.getAttribute("data-ux-key") === SECTION_LIST_KEY,
     text: entry === undefined ? null : foldText(entry.textContent),
     hasFormParts: entry !== undefined && hasFormParts(entry),
     buyButtonCount: buttons.length,
@@ -200,17 +206,31 @@ function checkSaleSpotHref(where: string, href: string | null, saleSpotHref: str
   else if (href !== saleSpotHref) problems.push(`${where}: 진입 href ${JSON.stringify(href)} 가 saleSpotHref ${JSON.stringify(saleSpotHref)} 와 다르다`);
 }
 
-/** 판매 갈래별 판매 자리·구매 버튼 단언이다(TC-017 원문 「국내 판매 갈래」·「국내 밖 판매 갈래」). 진입이 있든 없든 모든 조합에 건다. */
+/**
+ * 판매 갈래별 판매 자리·구매 버튼 단언이다(TC-017 원문 「국내 판매 갈래」·「국내 밖 판매 갈래」). 진입이 있든 없든 모든 조합에 건다.
+ * epic-20261104 에서 옮긴 것(ADR-0029 2.1 의 3·2.3, 테스트 계획 5절): 결과 화면의 결제 구획과 `OfferArea` 구매 버튼이 걷혔다.
+ * 판매가 열린 사지 않은 결과는 나라와 상관없이 유료 안내 자리에 안내 카드를 둔다. 그래서 국내 갈래의 판매 자리 「결제 구획」 은 카드가 되었다.
+ * 국내 밖 갈래의 판매 자리 「유료 안내 자리 구매 버튼」 도 카드 버튼이 되었다(`followLuckDeepEntryForTest` 는 카드를 `checkout_section` 으로 낸다).
+ * - 국내: 「국내 결과에 판매 자리 말고 구매 버튼을 더 그리지 않는다」 는 뜻을 BUY_BUTTON 수가 카드를 그린 렌더에서만 1 이라는 것으로 옮긴다.
+ * - 국내 밖: 「진입 href 가 같은 렌더 BUY_BUTTON href 와 같다」 는 그대로다. 견줄 따라가기 값은 `buyButtonHref` 대신 `saleSpotHref` 다.
+ *   도우미가 걷힌 구매 버튼 칸(`buyButtonHref`)을 늘 null 로 내고 카드 버튼 주소를 `saleSpotHref` 로 내기 때문이다.
+ * - 성별 없이 만든 결과는 나라와 상관없이 카드·고정 막대 대신 결과를 만든 브라우저에 성별 고르기를 판매 자리로 그린다.
+ *   진입은 그 구획(`#gender-pick`)으로 간다. 2026-11-13 TASK-5 수리 결정을 2026-11-14 수리 메인이 유지하고 진입만 되살렸다
+ *   (Product epics/epic-20261104/discoveries.md 40·42줄, ADR-0027 2.3 「판매 자리가 있으면 진입이 있다」).
+ *   그래서 국내 밖 갈래도 판매 자리가 성별 고르기면 국내 갈래와 같이 BUY_BUTTON 이 0개다. 진입 href 와 saleSpotHref 의 일치는 `checkSaleSpotHref` 가 본다.
+ */
 function checkBranch(where: string, country: string, seen: EntrySeen, obs: EntryObservation, problems: string[]): void {
   const saleSpot = obs.saleSpot ?? null;
+  const expectedButtons = saleSpot === "checkout_section" ? 1 : 0;
   if (country === "KR") {
     if ((obs.buyButtonHref ?? null) !== null) problems.push(`${where}: 국내 판매 buyButtonHref ${JSON.stringify(obs.buyButtonHref)}`);
-    if (seen.buyButtonCount !== 0) problems.push(`${where}: 국내 판매 BUY_BUTTON 수 ${seen.buyButtonCount}`);
+    if (seen.buyButtonCount !== expectedButtons) problems.push(`${where}: 국내 판매 BUY_BUTTON 수 ${seen.buyButtonCount} 기대 ${expectedButtons}(saleSpot ${JSON.stringify(saleSpot)})`);
     if (saleSpot !== null && saleSpot !== "checkout_section" && saleSpot !== "gender_select") problems.push(`${where}: 국내 판매 saleSpot ${JSON.stringify(saleSpot)}`);
   } else if (saleSpot !== null) {
-    if (saleSpot !== "offer_buy_button") problems.push(`${where}: 국내 밖 판매 saleSpot ${JSON.stringify(saleSpot)}`);
-    if (seen.href === null || seen.href !== seen.buyButtonHref || seen.href !== (obs.buyButtonHref ?? null)) {
-      problems.push(`${where}: 진입 href ${JSON.stringify(seen.href)} 가 BUY_BUTTON href ${JSON.stringify(seen.buyButtonHref)} 및 buyButtonHref ${JSON.stringify(obs.buyButtonHref ?? null)} 와 다르다`);
+    if (saleSpot !== "checkout_section" && saleSpot !== "gender_select") problems.push(`${where}: 국내 밖 판매 saleSpot ${JSON.stringify(saleSpot)}`);
+    if (seen.buyButtonCount !== expectedButtons) problems.push(`${where}: 국내 밖 판매 BUY_BUTTON 수 ${seen.buyButtonCount} 기대 ${expectedButtons}(saleSpot ${JSON.stringify(saleSpot)})`);
+    if (saleSpot === "checkout_section" && (seen.href === null || seen.href !== seen.buyButtonHref || seen.href !== (obs.saleSpotHref ?? null))) {
+      problems.push(`${where}: 진입 href ${JSON.stringify(seen.href)} 가 BUY_BUTTON href ${JSON.stringify(seen.buyButtonHref)} 및 saleSpotHref ${JSON.stringify(obs.saleSpotHref ?? null)} 와 다르다`);
     }
   }
 }
@@ -312,7 +332,8 @@ describe("TASK-6 luck-deep 진입", () => {
       const { where, seen, obs } = row;
       const spotExpected = (obs.saleSpot ?? null) === null ? 0 : 1;
       if (seen.entryCount !== spotExpected) problems.push(`${where}: 01.luck_deep_entry 수 ${seen.entryCount} 기대 ${spotExpected}(saleSpot ${JSON.stringify(obs.saleSpot ?? null)})`);
-      if (row.kind === "other" && !seen.blockFollowsTypeBlock) problems.push(`${where}: timing_block 이 유형 이름 덩어리의 다음 형제가 아니다`);
+      // 다른 브라우저의 timing_block 자리: 옛 판 「유형 이름 덩어리의 다음 형제」 를 접힌 구획 목록 다음 형제로 옮겼다(ADR-0029 2.1 의 5)
+      if (row.kind === "other" && !seen.blockFollowsSectionList) problems.push(`${where}: timing_block 이 접힌 구획 목록(section_list)의 다음 형제가 아니다`);
       if (row.name === "rB" && row.locale === "ko" && row.country === "KR" && row.kind === "other") checkNoSaleSpot(where, seen, obs, problems);
 
       checkBranch(where, row.country, seen, obs, problems);
@@ -445,7 +466,9 @@ describe("TASK-6 luck-deep 진입", () => {
         } else if (foreign) {
           if (seen.href === null || seen.href !== seen.buyButtonHref) problems.push(`${where}: 진입 href ${JSON.stringify(seen.href)} 가 BUY_BUTTON href ${JSON.stringify(seen.buyButtonHref)} 와 다르다`);
         } else {
-          if (seen.buyButtonCount !== 0) problems.push(`${where}: 국내 판매 BUY_BUTTON 수 ${seen.buyButtonCount}`);
+          // 옛 판 「KR 렌더는 BUY_BUTTON 0개(판매 자리가 결제 구획)」 를 옮겼다. 결제 구획이 걷히고 국내 판매 자리도 안내 카드가 되어
+          // 진입과 카드 버튼이 같은 결제 화면 주소를 연다(ADR-0029 2.1 의 3·2.3). 이 TC 의 P1 은 성별이 있어 진입이 있으면 카드도 있다.
+          if (seen.href === null || seen.href !== seen.buyButtonHref) problems.push(`${where}: 국내 판매 진입 href ${JSON.stringify(seen.href)} 가 BUY_BUTTON href ${JSON.stringify(seen.buyButtonHref)} 와 다르다`);
           if (seen.hash && !seen.targetSeparate) problems.push(`${where}: 진입 href ${JSON.stringify(seen.href)} 가 가리키는 요소가 렌더 안에 없거나 진입과 겹친다`);
           if (item.state === "none" && obs !== null) checkSaleSpotHref(where, seen.href, obs.saleSpotHref, problems);
         }

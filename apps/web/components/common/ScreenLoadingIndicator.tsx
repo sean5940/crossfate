@@ -12,6 +12,7 @@ import type { JSX } from "react";
 import checkoutDictionary from "@/i18n/epic-20261104-checkout.json";
 import formsDictionary from "@/i18n/epic-20261104-forms.json";
 import resultDictionary from "@/i18n/epic-20261104-result.json";
+import { LOCALE_RESULT_SCREEN } from "@/i18n/result-screen";
 
 import { PageLoadingIndicator } from "./PageLoadingIndicator";
 
@@ -28,7 +29,12 @@ const SCREENS = {
   },
   match: {
     uxKey: "ux.epic_20261104.07.loading_indicator",
-    labels: { ko: resultDictionary.ko.match.loading, en: resultDictionary.en.match.loading },
+    // 궁합 화면은 ko·en 밖 로캘도 그 로캘 파일(`i18n/<로캘>/result-screen.json`)의 글을 쓴다.
+    labels: {
+      ...Object.fromEntries(Object.entries(LOCALE_RESULT_SCREEN).map(([locale, messages]) => [locale, messages.match.loading])),
+      ko: resultDictionary.ko.match.loading,
+      en: resultDictionary.en.match.loading,
+    },
   },
 } satisfies Record<string, { uxKey: string; labels: Labels }>;
 

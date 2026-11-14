@@ -2,10 +2,10 @@
  * 결과 화면 구획 묶음 (ADR-0029 6절). 부수 효과가 없고 서버와 브라우저가 함께 쓴다.
  *
  * 키 목록, 묶음 순서, 키별 묶음은 ADR 이 정한 값이다.
- * 문구는 `i18n/epic-20261104-result.json` 에서 읽는다. `ui.json` 에 키를 더하면 로캘 파일 9개를 함께 고쳐야 해서 따로 뒀다.
+ * 문구는 ko·en 이 `i18n/epic-20261104-result.json`, 그 밖 로캘이 `i18n/<로캘>/result-screen.json` 이다(`i18n/result-screen.ts`).
  */
-import type { AppLocale } from "@/i18n/config";
-import resultDictionary from "@/i18n/epic-20261104-result.json";
+import type { SupportedLocale } from "@/i18n/config";
+import { getResultScreenMessages } from "@/i18n/result-screen";
 
 import type { FoldedSectionModel } from "./assemble";
 
@@ -108,12 +108,7 @@ export function buildSectionGroups(
   });
 }
 
-type ResultDictionaryLocale = (typeof resultDictionary)["ko"];
-
-const RESULT_DICTIONARY: Readonly<Record<string, ResultDictionaryLocale>> = resultDictionary;
-
-/** 사전에 없는 로캘은 한국어 문구를 돌려준다. */
-export function getResultSectionGroupMessages(locale: AppLocale): ResultSectionGroupMessages {
-  const messages = Object.hasOwn(RESULT_DICTIONARY, locale) ? RESULT_DICTIONARY[locale] : undefined;
-  return (messages ?? resultDictionary.ko).resultSectionGroups;
+/** 화면 로캘의 묶음 소제목이다. ko·en 밖 로캘은 그 로캘 파일(`i18n/<로캘>/result-screen.json`)에서 읽는다. */
+export function getResultSectionGroupMessages(locale: SupportedLocale): ResultSectionGroupMessages {
+  return getResultScreenMessages(locale).resultSectionGroups;
 }

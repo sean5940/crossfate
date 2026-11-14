@@ -1,0 +1,11 @@
+{
+  "resultSectionGroups": { "self": "أيّ شخص أنا", "timing": "التوقيت", "more": "المزيد" },
+  "resultType": { "link": "عرض شرح النمط" },
+  "match": {
+    "typeCardsHeading": "نمطا الطرفين",
+    "shareTitle": "أرسل هذا التوافق إلى الطرف الآخر",
+    "shareKakao": "الإرسال عبر KakaoTalk",
+    "shareNative": "الإرسال عبر تطبيق آخر",
+    "loading": "نحمّل قراءة التوافق"
+  }
+}
