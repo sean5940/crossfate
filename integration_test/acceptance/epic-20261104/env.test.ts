@@ -88,17 +88,17 @@ function copyMissingFromSpec(spec: string): string[] {
 }
 
 describe("env: Key 상수", () => {
-  it("env: 이 에픽 Key 이름은 쉰둘이고 화면별로 6·11·7·2·11·15 개다", () => {
+  it("env: 이 에픽 Key 이름은 쉰셋이고 화면별로 6·12·7·2·11·15 개다", () => {
     const perScreen = ["02", "03", "04", "05", "06", "07"].map((screen) => EPIC_KEY_NAMES.filter((name) => name.startsWith(`${screen}.`)).length);
 
-    expect(EPIC_KEY_NAMES).toHaveLength(52);
-    expect(perScreen).toEqual([6, 11, 7, 2, 11, 15]);
+    expect(EPIC_KEY_NAMES).toHaveLength(53);
+    expect(perScreen).toEqual([6, 12, 7, 2, 11, 15]);
   });
 
-  it("env: 이 에픽 Key 값은 쉰둘이 모두 다르고 ux.epic_20261104.NN. 꼴이다", () => {
+  it("env: 이 에픽 Key 값은 쉰셋이 모두 다르고 ux.epic_20261104.NN. 꼴이다", () => {
     const values = Object.values(EPIC_KEYS);
 
-    expect(new Set(values).size).toBe(52);
+    expect(new Set(values).size).toBe(53);
     expect(values.every((value) => /^ux\.epic_20261104\.0[2-7]\.[a-z0-9_]+$/.test(value))).toBe(true);
   });
 
@@ -109,17 +109,17 @@ describe("env: Key 상수", () => {
     expect(EXISTING_KEYS.filter((key) => epicValues.has(key))).toEqual([]);
   });
 
-  it("env: Key 값 일흔일곱이 모두 다른 문자열이다", () => {
+  it("env: Key 값 일흔여덟이 모두 다른 문자열이다", () => {
     const values = allKeyValues();
 
-    expect(values).toHaveLength(77);
+    expect(values).toHaveLength(78);
     expect(new Set(values).size).toBe(values.length);
     expect(values.filter((value) => value === "")).toEqual([]);
   });
 
-  it("env: 「이 결과 지우기」 Key 는 레지스트리에 없어 null 이고 Key 값 목록에 들지 않는다", () => {
-    expect(DELETE_KEY).toBeNull();
-    expect(allKeyValues()).not.toContain(null);
+  it("env: 「이 결과 지우기」 Key 는 ux.epic_20261104.03.delete_result 이고 Key 값 목록에 한 번만 든다", () => {
+    expect(DELETE_KEY).toBe("ux.epic_20261104.03.delete_result");
+    expect(allKeyValues().filter((value) => value === DELETE_KEY)).toHaveLength(1);
   });
 
   it("env: byKey·allByKey 는 같은 Key 요소를 찾고 없는 Key 는 null·빈 배열을 낸다", () => {

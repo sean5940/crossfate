@@ -7,10 +7,10 @@
  * 렌더가 던져도 TypeError 가 아니라 assertion 실패로 끝나도록 `settle` 로 감싸 `ok` 를 먼저 단언한다.
  * 문구 머리 단언은 각 TC 첫머리에서 부르고 `beforeEach` 는 시험 DB 와 문맥을 되돌리기만 한다.
  *
- * 「이 결과 지우기」 의 Key(`DELETE_KEY`)는 승인된 Key 레지스트리에 없고 이번 증분에 더하지 않는다(다음 증분 발견).
- * 그래서 지우기 요소는 Key 대신 뿌리 `details` 로 찾는다. 그 `summary` 글이 그 로캘 문구 사전의 `deleteReading.summary` 값(ko 「이 결과 지우기」)이다.
- * 성별 없이 만든 결과(P3)는 결제 화면이 결과 화면으로 되돌려 보내므로 안내 카드를 그리지 않는다(TASK-5 수리 결정 (2)).
- * 그래서 안내 카드 자리와 `paid_slot` 단언은 P1·P2 에만 건다.
+ * 「이 결과 지우기」 요소는 레지스트리 Key `03.delete_result`(`DELETE_KEY`, 테스트 계획 1절 Key 표기·N절 16)로 찾는다.
+ * 그 글은 문구 사전을 import 하지 않고 화면 명세 3절 문구를 옮긴 시험 상수(`RESULT_DELETE_TEXT`)와 견준다.
+ * 성별 없이 만든 결과(P3)의 유료 안내 자리는 상류 확인 요청의 답을 기다린다(테스트 계획 TC-001 의 P3 줄).
+ * 그래서 P3 는 `03.guide_card`·`paid_slot` 을 뺀 요소의 순서만 보고 `paid_slot` 안(안내 카드·고정 구매 막대)을 단언하지 않는다.
  */
 
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -21,7 +21,7 @@ import type { ResultReading } from "@/server/result-view/result-reading-source";
 import { foldText } from "../epic-20261102/support/tc-helpers";
 import { describeError, found, settle } from "../open-to-unlock/support/assert-helpers";
 import { childKeys, isBefore } from "../result-expectation-gap/support/html-reading";
-import { RESULT_COPY } from "./support/copy";
+import { RESULT_COPY, RESULT_DELETE_TEXT } from "./support/copy";
 import { assertResultCopy } from "./support/copy-heads";
 import {
   assertCreatorBrowserHead,
@@ -35,6 +35,7 @@ import { isInFoldedRegion, nextElementAfter, renderStreamDocument, type StreamDo
 import { P1, P2, P3, createResult, resetFixtureWorld, seedBoughtResult } from "./support/fixtures";
 import {
   ANYONE_OPENS_KEY,
+  DELETE_KEY,
   FORTUNE_SUMMARY_KEY,
   OPEN_BUTTON_KEY,
   PAID_SLOT_KEY,
@@ -112,17 +113,6 @@ async function renderResult(what: string, locale: AppLocale, resultId: string, b
   return rendered.value.document;
 }
 
-/**
- * 「이 결과 지우기」 요소를 찾는다. Key 가 없어 `summary` 글이 `summaryText` 인 `details` 가운데 같은 조건의 `details` 안에 들지 않은 뿌리만 낸다.
- */
-function deleteElements(document: Document, summaryText: string): Element[] {
-  const matching = Array.from(document.querySelectorAll("details")).filter((details) => {
-    const summary = Array.from(details.children).find((child) => child.tagName === "SUMMARY");
-    return summary !== undefined && foldText(summary.textContent) === summaryText;
-  });
-  return matching.filter((details) => !matching.some((other) => other !== details && other.contains(details)));
-}
-
 /** `ResultBodyModel` 조립에 넣는 읽기 결과다. 앞 에픽 조립 시험의 `readingWith` 꼴이다. */
 function readingWith(featureCount: number): ResultReading {
   const sentences = (prefix: string, count: number) =>
@@ -146,23 +136,23 @@ describe("결과 화면 덩어리 순서와 머리", () => {
     const locale = useSalesOpenKo();
     await assertSalesOpenHead();
     const { RESULT_BODY_CHILD_ORDER } = await import("@/server/result-view/assemble");
-    // 이 TC 는 판매가 열린 ko 판만 본다. 지우기 요소의 글은 ko 로캘 사전(`apps/web/i18n/ko/ui.json`)의 deleteReading.summary 값이다.
+    // 이 TC 는 판매가 열린 ko 판만 본다. 지우기 요소의 글은 화면 명세 3절의 ko 문구다.
     expect(locale, "판매가 열린 판의 로캘").toBe("ko");
-    const koUi = (await import("@/i18n/ko/ui.json")).default as { deleteReading?: { summary?: unknown } };
-    const deleteSummary = foldText(String(koUi.deleteReading?.summary ?? ""));
-    expect(deleteSummary, "ko 사전의 deleteReading.summary").not.toBe("");
 
     for (const [personName, person] of PERSONS) {
       const { resultId } = await createResult(person, locale);
-      // 성별 없이 만든 P3 에는 안내 카드가 없다(TASK-5 수리 결정 (2)). 안내 카드 자리와 paid_slot 단언은 P1·P2 에만 건다.
+      // P3 의 유료 안내 자리는 상류 답을 기다린다. guide_card 를 순서에서 빼고 paid_slot 안은 어느 쪽으로도 단언하지 않는다.
       const hasGuideCard = personName !== "P3";
       for (const browser of BROWSERS) {
         const what = `${personName} ${BROWSER_LABEL[browser]}`;
         const document = await renderResult(what, locale, resultId, browser);
 
+        // 거짓 통과 방지: 다음 행동과 지우기 요소가 결과 본문 밖에 있는지 먼저 본다.
         const body = found(byKey(document, RESULT_BODY_KEY), `${what} result_body`);
         const nextActions = found(byKey(document, epicKey("03.next_actions")), `${what} next_actions`);
         expect(body.contains(nextActions), `${what} next_actions 가 result_body 밖에 있다`).toBe(false);
+        const deleteInBody = allByKey(document, DELETE_KEY).filter((element) => body.contains(element));
+        expect(deleteInBody, `${what} result_body 안의 delete_result 수`).toHaveLength(0);
 
         const afterKey = browser === "creator" ? REACTION_LIST_KEY : TIMING_BLOCK_KEY;
         const byUxKey = (key: string) => () => allByKey(document, key);
@@ -174,14 +164,14 @@ describe("결과 화면 덩어리 순서와 머리", () => {
           ["section_group_heading", byUxKey(epicKey("03.section_group_heading"))],
           ["after_sections", byUxKey(afterKey)],
           ["next_actions", byUxKey(epicKey("03.next_actions"))],
-          ["delete", () => deleteElements(document, deleteSummary)],
+          ["delete_result", byUxKey(DELETE_KEY)],
         ];
         // 원문은 여덟 요소가 1개씩인 것을 만든 브라우저에만 요구한다. 다른 브라우저는 보이는 요소끼리 같은 순서면 된다.
         // 「이 결과 지우기」 는 만든 사람에게만 보이므로 다른 브라우저에서는 있을 때만 순서에 넣는다.
         const slots =
           browser === "creator"
             ? creatorSlots
-            : creatorSlots.filter(([name, find]) => name !== "delete" || find().length > 0);
+            : creatorSlots.filter(([name, find]) => name !== "delete_result" || find().length > 0);
         const present: [string, Element][] = [];
         for (const [name, find] of slots) {
           const all = find();
@@ -192,11 +182,14 @@ describe("결과 화면 덩어리 순서와 머리", () => {
         const ordered = [...present].sort((a, b) => (isBefore(a[1], b[1]) ? -1 : 1)).map(([name]) => name);
         expect(ordered, `${what} 문서 순서`).toEqual(slots.map(([name]) => name));
 
-        if (!hasGuideCard) {
-          // 결정 (2)가 되돌아가 P3 에 결제로 가는 진입이 다시 그려지면 여기서 잡는다.
-          expect(allByKey(document, epicKey("03.guide_card")), `${what} guide_card 수`).toHaveLength(0);
-          expect(allByKey(document, epicKey("03.sticky_buy_bar")), `${what} sticky_buy_bar 수`).toHaveLength(0);
-        } else {
+        if (browser === "creator") {
+          const deleteResult = found(present.find(([name]) => name === "delete_result")?.[1], `${what} delete_result`);
+          expect(nextActions.contains(deleteResult), `${what} delete_result 가 next_actions 안에 있지 않다`).toBe(false);
+          expect(isBefore(nextActions, deleteResult), `${what} delete_result 가 next_actions 뒤`).toBe(true);
+          expect(foldText(deleteResult.textContent), `${what} delete_result 글`).toBe(RESULT_DELETE_TEXT);
+        }
+
+        if (hasGuideCard) {
           const guideCard = found(present.find(([name]) => name === "guide_card")?.[1], `${what} guide_card`);
           expect(guideCard.closest(`[data-ux-key="${PAID_SLOT_KEY}"]`), `${what} guide_card 의 paid_slot 조상`).not.toBeNull();
           expect(childKeys(body), `${what} result_body 직계 자식`).toEqual([...RESULT_BODY_CHILD_ORDER.slice(0, 4), afterKey]);
