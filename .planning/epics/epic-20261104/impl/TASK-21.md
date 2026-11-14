@@ -82,6 +82,8 @@ superseded-by: null
 
 | 3 | 리뷰 반영 · V1·V2 다시 확인: TC-049 다시 돌려 견본 단언 통과 뒤 같은 위반 7건(luck-deep 6·match-deep 1)으로 AssertionError, TC-034 1 passed. 고친 것: 판정 함수가 임의 값 그라데이션 배경·임의 속성(`[opacity:.6]`·`[mask-image:…]`·`[color:rgba(…)]`)·v3 `*-opacity-N`·긴 색 머리(`inset-ring`·`drop-shadow`)를 위반으로 잡고 `text-sm/6` 줄높이 약식과 `/100` 알파는 위반에서 뺀다. 추출 파일은 출처 실행이 실패하면 골든을 쓰지 않는다. 자식 리포트 대조 실패 메시지에 파일 수준 실패 원인을 싣는다 | skip: 시험 파일만 고쳤다 | 판별자: 새 견본 13개(위반 8·비위반 5)를 같은 시험 첫머리에서 단언한다 | 테스트: 위 두 파일 수정(새 시험 없음)<br>테스트 이름: 바뀌지 않음<br>케이스 판단: 견본 단언만 늘었다<br>주석 문체: 직역·의인화 0건 |
 
+| 4 | red-first 막힘 재작업(2026-11-15) · 검증이 TC-049 를 `exception_red` 로 봐서 막혔다. 지금 판(6dfdf3a, epic root 병합 뒤)은 단독 실행과 `corepack pnpm test test/acceptance integration_test/acceptance` 전체 실행 모두 TC-049 두 시험이 `AssertionError` 로 실패하고 TC-034 는 통과했다(JSON 리포트 `failureMessages` 확인). 막힌 실행의 예외 본문은 원장에 잘려 있어 재현하지 못했다. 그래서 assertion 밖으로 떨어질 수 있는 길을 막았다. (1) `hookTimeout` 을 60초로 올렸다(기본 10초). (2) `beforeEach` 의 `resetFixtureWorld` 와 머리 단언 `assertSalesOpenHead`(일반 `Error` 를 던짐)를 `settle` 로 받아 `prepared.ok` 단언으로 판정한다. (3) 결과·궁합 픽스처 생성과 지원 모듈 import 를 렌더와 같은 `settle` 안에 넣었다. 고친 뒤 TC-049 두 시험 다시 `AssertionError`(위반 luck-deep 6·match-deep 1). 게이트 래퍼 `GATE_VERIFY_RESULT=green checks=5` | skip: 시험 파일만 고쳤다 | 해당 없음 — 시험 구조만 바꿨고 위반 판정은 그대로다 | 테스트: `integration_test/acceptance/epic-20261104/task22-preview-opacity.test.ts` 수정(새 시험 없음)<br>테스트 이름: 바뀌지 않음<br>케이스 판단: 그대로 2개<br>주석 문체: 직역·의인화 0건 |
+
 ## N. Notes
 
 - 리뷰가 남긴 것: 골든 `tc_ids` 가 빈 파일 36개(smoke·ADR-0019 단위 시험 포함)는 시험을 지워 통과시키는 경우를 TC-034 가 못 잡는다. 테스트 계획 원문은 `tc_ids`·`skipped` 만 견주라고 해서 `total` 하한은 걸지 않았다. 그 시험을 고친 task PR 의 검토가 diff 로 본다(테스트 계획 N절 15).

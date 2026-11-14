@@ -11,7 +11,7 @@
  * - 머리 단언은 판매가 열린 `ko` 문맥(`assertSalesOpenHead`)만 건다. 문구 상수는 견주지 않는다.
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { PremiumProduct } from "@/server/purchases/purchase-store";
 
@@ -33,7 +33,8 @@ vi.mock("@/server/purchases/purchase-store", async (o) => ({ ...(await o<object>
 vi.mock("@/node_modules/next/headers.js", async () => (await import("@/test-support/epic-20261104/fixtures")).fixtureHeadersModule);
 vi.mock("@/node_modules/next/navigation.js", async (o) => ({ ...(await o<object>()), ...(await import("../open-to-unlock/support/page-env")).navigationHooks }));
 vi.mock("@/node_modules/next/cache.js", async () => (await import("../open-to-unlock/support/page-env")).nextCacheModule);
-vi.setConfig({ testTimeout: 60_000 });
+// 훅 한도도 함께 올린다. 기본 10초 훅 한도를 넘기면 시험이 assertion 이 아니라 시간 초과 예외로 떨어진다.
+vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 
 // ---------------------------------------------------------------------------
 // 판정 함수
@@ -241,19 +242,31 @@ function assertSamples(): void {
 
 const opened: StreamDocument[] = [];
 
-beforeEach(async () => {
-  await resetFixtureWorld();
-});
-
 afterEach(() => {
   for (const doc of opened.splice(0)) doc.close();
   resetEpicContext();
 });
 
+/**
+ * 픽스처를 비우고 판매가 열린 `ko` 문맥을 세운다. `resetFixtureWorld` 가 판매 여부까지 되돌리므로 머리 단언보다 먼저 부른다.
+ * 초기화나 머리 단언이 던져도 시험은 예외가 아니라 `prepared.ok` 단언으로 실패한다(red-first 는 assertion 실패만 센다).
+ */
+async function prepareSalesOpenKo(): Promise<void> {
+  const prepared = await settle(async () => {
+    await resetFixtureWorld();
+    useSalesOpenKo();
+    await assertSalesOpenHead();
+  });
+  expect(prepared.ok, `픽스처 초기화와 판매 열림 머리 단언이 던지지 않아야 한다 ${prepared.ok ? "" : describeError(prepared.error)}`).toBe(true);
+}
+
+/** 픽스처 생성·모듈 import·렌더를 한 `settle` 안에서 돌린다. 어느 단계가 던져도 `rendered.ok` 단언으로 실패한다. */
 async function renderCheckout(product: PremiumProduct): Promise<Document> {
-  const subjectId = product === "luck-deep" ? (await createResult(P1)).resultId : (await createLockedMatch()).matchId;
-  const { checkoutPageElement } = await import("@/test-support/epic-20261104");
-  const rendered = await settle(async () => renderStreamDocument(await checkoutPageElement({ product, subjectId, locale: "ko", now: T_NEW() })));
+  const rendered = await settle(async () => {
+    const subjectId = product === "luck-deep" ? (await createResult(P1)).resultId : (await createLockedMatch()).matchId;
+    const { checkoutPageElement } = await import("@/test-support/epic-20261104");
+    return renderStreamDocument(await checkoutPageElement({ product, subjectId, locale: "ko", now: T_NEW() }));
+  });
   expect(rendered.ok, `${product} 결제 화면 렌더가 던지지 않아야 한다 ${rendered.ok ? "" : describeError(rendered.error)}`).toBe(true);
   if (!rendered.ok) throw rendered.error;
   opened.push(rendered.value);
@@ -269,8 +282,7 @@ describe("결제 미리보기 카드 글의 투명도·가림", () => {
   for (const { product, label } of CASES) {
     it(`TC-epic-20261104-049 ${label} 결제 화면의 미리보기 카드 글에 투명도·가림 클래스와 style 이 없다`, async () => {
       assertSamples();
-      useSalesOpenKo();
-      await assertSalesOpenHead();
+      await prepareSalesOpenKo();
       const document = await renderCheckout(product);
 
       const cards = allByKey(document, epicKey("04.preview_card"));
