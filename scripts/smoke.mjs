@@ -235,6 +235,8 @@ const GUIDE_BUTTON = {
 /** 안내 카드 버튼을 눌러 그 상품의 결제 화면으로 간다. 카드 버튼이 하나가 아니면 실패를 남기고 누르지 않는다. */
 async function openCheckoutFromGuideCard(page, screen, label) {
   const button = page.locator(GUIDE_BUTTON[screen]);
+  // 화면이 막 그려진 직후에는 isVisible 이 거짓으로 떨어질 때가 있다. 보일 때까지 잠깐 기다린 뒤 센다.
+  await button.first().waitFor({ state: "visible", timeout: 5000 }).catch(() => {});
   const count = await button.count();
   check(`${label}: 안내 카드 버튼이 하나 보인다`, count === 1 && (await button.isVisible()), `${count}개`);
   if (count !== 1) return;
@@ -295,6 +297,19 @@ async function openResultSections(page) {
 }
 
 /**
+ * 제목이 title 인 결과 구획의 본문 글을 돌려준다. 그 제목의 구획이 없으면 null 이다.
+ * 제목 버튼의 aria-controls 가 가리키는 본문만 읽어 다른 구획 글과 섞이지 않게 한다.
+ */
+async function sectionBodyText(page, title) {
+  const toggle = page.locator(SECTION_TOGGLE).filter({ hasText: title }).first();
+  if ((await toggle.count()) === 0) return null;
+  const bodyId = await toggle.getAttribute("aria-controls");
+  if (!bodyId) return null;
+  const panel = page.locator(`[id="${bodyId}"]`);
+  return (await panel.count()) === 0 ? null : panel.innerText();
+}
+
+/**
  * footer 에 사업자등록번호가 있고, 공정위 조회 링크는 통신판매업 신고번호가
  * 있을 때만 나온다. 공정위 페이지는 신고한 사업자만 싣기 때문이다.
  */
@@ -343,9 +358,12 @@ try {
   check("제목이 뜬다", (await page.title()).includes("교차운세"));
 
   const landing = await page.locator("main").innerText();
-  // 메인은 기능 카드 대시보드다(epic-20261102). 한국어는 카드 셋이다.
-  check("기능 카드 셋을 보여준다",
-    ["개인 운세", "그룹 운세", "궁합"].every((s) => landing.includes(s)));
+  // 메인은 기능 카드 대시보드다(epic-20261102). 한국어 카드는 개인 운세·그룹 운세·궁합 셋인데
+  // 그룹 카드는 단계 표지 FORTUNE_CALENDAR_PHASES 에 group 이 있을 때만 나온다(HomeDashboard groupOpen).
+  // 이 스크립트는 서버의 단계 표지를 모르므로 늘 나오는 두 카드만 요구하고 그룹 카드 유무는 적어 둔다.
+  check("기능 카드를 보여준다",
+    ["개인 운세", "궁합"].every((s) => landing.includes(s)),
+    landing.includes("그룹 운세") ? "그룹 카드 있음" : "그룹 카드 없음(그룹 단계 닫힘)");
   check("네 체계를 소개한다",
     ["사주", "태국 점성술", "서양 점성술", "수비학"]
       .every((s) => landing.includes(s)));
@@ -433,9 +451,12 @@ try {
   check("행운 요소가 나온다",
     body.includes("행운의 색") && body.includes("행운의 방향") && body.includes("행운의 숫자"));
 
-  // 성별을 밝히면 10년 단위 흐름이 실제 나이 구간으로 나온다.
+  // 성별을 밝히면 10년 단위 흐름 구획이 생기고 그 본문에 문장이 있다.
+  // 접힌 구획 목록(result-expectation-gap)에서는 구획 본문에 나이 구간 숫자를 쓰지 않는다. 나이 구간은 상세 리포트 목차에만 있다.
+  const luckBody = await sectionBodyText(page, koUi.fortune.luckTitle);
   check("성별을 밝히면 대운이 나온다",
-    body.includes(koUi.fortune.luckTitle) && /\d+~\d+세/.test(body));
+    luckBody !== null && luckBody.trim().length > 0,
+    luckBody === null ? "구획 없음" : `${luckBody.trim().length}자`);
   check("지금 지나는 구간을 표시한다", body.includes("지금"));
 
   // 십신이나 체계 이름은 접힘 안에만 있어야 한다. 펼치기 전에는 안 보인다.
