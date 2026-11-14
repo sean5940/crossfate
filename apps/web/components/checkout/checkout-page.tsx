@@ -4,7 +4,7 @@
  *
  * 갈래(impl 판정 7). 위에서부터 차례로 본다:
  * - 결과·궁합이 없으면 404 이고 성별 없이 만든 결과는 그 결과 화면으로 보낸다.
- * - 이미 산 대상(열기 전·연 뒤)은 그 결과·궁합 화면으로 보낸다. 판매가 닫힌 언어나 EU·영국 접속이어도 같다.
+ * - 이미 산 대상(열기 전·연 뒤·결제 확인 없는 무료 기간 기록. 개발용 결제가 이 기록을 남긴다)은 그 결과·궁합 화면으로 보낸다. 판매가 닫힌 언어나 EU·영국 접속이어도 같다.
  * - 사지 않았으면 판매 스위치가 꺼진 언어는 404 이고 EU·영국 같은 판매 불가 접속은 결제 불가 안내 한 구획만 그린다.
  * 궁합 미리보기 축 계산처럼 무거운 계산은 이 판정을 모두 지난 뒤에 한다.
  */
@@ -29,10 +29,11 @@ import { getMessages } from "@/i18n/messages";
 import { publicPath } from "@/i18n/public-path";
 import { defaultPayerName } from "@/lib/checkoutCustomer";
 import { isOwner } from "@/lib/ownership";
-import { paymentAdapter } from "@/lib/purchase";
+import { findUnlockedPurchase, paymentAdapter } from "@/lib/purchase";
 import { getMatch, getReading, type StoredMatch, type StoredReading } from "@/lib/store";
 import { getSaleContext } from "@/server/global-launch/access-country-source";
 import { formatPriceLine, isLocaleClosedOffer, resolveSaleOffer, type SaleOffer } from "@/server/global-launch/sale-offer";
+import { legacyBodyOpen } from "@/server/open-step/legacy-body-gate";
 import { getReportView, type ReportView } from "@/server/open-step/report-view";
 import type { PremiumProduct } from "@/server/purchases/purchase-store";
 import { FIXED_READING_REFERENCE_TIME } from "@/server/reading-reference-time";
@@ -65,9 +66,18 @@ export type CheckoutRoute =
 /**
  * 이미 산 대상인지를 판매 불가 판정보다 먼저 본다. 판매가 닫힌 언어 판이나 EU·영국 접속이어도 산 사람은
  * 자기 리포트로 가야 한다. 결과 화면도 판매가 닫힌 언어 판에서 산 결과에는 유료 안내 자리를 둔다(UXDR-0020).
+ *
+ * `purchase` 는 환불되지 않은 구매 행이다(`findUnlockedPurchase`). 개발용 결제가 남기는 무료 기간 기록(`settled` 거짓)은
+ * 리포트 갈래가 `unchanged` 로 남지만 결과·궁합 화면이 같은 판정(`legacyBodyOpen`)으로 본문을 연다.
+ * 그 기록도 산 것으로 보고 화면으로 보낸다. 안 그러면 결제하기 뒤에 결제 화면이 다시 그려져 그 자리에 갇힌다.
  */
-export function checkoutRoute(viewKind: ReportView["kind"], offer: SaleOffer): CheckoutRoute {
+export function checkoutRoute(
+  viewKind: ReportView["kind"],
+  offer: SaleOffer,
+  purchase: { settled: boolean } | null,
+): CheckoutRoute {
   if (viewKind === "pre_open" || viewKind === "opened") return { kind: "purchased" };
+  if (viewKind === "unchanged" && legacyBodyOpen({ kind: "unchanged" }, purchase)) return { kind: "purchased" };
   if (isLocaleClosedOffer(offer)) return { kind: "not_found" };
   if (offer.kind === "unavailable") return { kind: "unavailable" };
   return { kind: "sell", offer };
@@ -140,7 +150,11 @@ export async function checkoutPageContent({ product, id, locale, now, phase }: C
   const ui = getMessages(locale).ui;
 
   const reportView = await getReportView(product, id, undefined, locale);
-  const route = checkoutRoute(reportView.kind, resolveSaleOffer(await getSaleContext(locale), product));
+  const route = checkoutRoute(
+    reportView.kind,
+    resolveSaleOffer(await getSaleContext(locale), product),
+    await findUnlockedPurchase(product, id),
+  );
   if (route.kind === "purchased") {
     redirect(publicPath(locale, product === "luck-deep" ? `/result/${id}` : `/match/${id}`));
   }

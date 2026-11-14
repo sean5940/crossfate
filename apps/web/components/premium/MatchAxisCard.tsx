@@ -27,7 +27,8 @@ export function MatchAxisCard({
     <article className={plain ? undefined : `${card} p-5`}>
       <div className="flex items-baseline justify-between gap-3">
         <h3 className="font-display text-lg font-bold">{a.label}</h3>
-        <span className="shrink-0 text-[11px] text-[var(--color-gold)]/70">{a.kind}</span>
+        {/* 투명도를 주면 바탕과의 대비가 3:1 로 떨어진다(S5 대비 점검). 글자 색은 그대로 진하게 둔다. */}
+        <span className="shrink-0 text-[11px] text-[var(--color-gold)]">{a.kind}</span>
       </div>
 
       {/* 두 사람이 각각 어디에 서 있는지부터 보여준다. */}
