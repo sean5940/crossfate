@@ -10,6 +10,7 @@ import { LuckyPanel } from "@/components/FortunePanels";
 import { DeleteReading } from "@/components/DeleteReading";
 import { ResultViewTracker } from "@/components/analytics/ResultViewTracker";
 import { GenderPick } from "@/components/GenderPick";
+import { GENDER_PICK_ANCHOR } from "@/components/gender-pick-anchor";
 import { getOpenStepMessages } from "@/components/open-step/messages";
 import { getUnconfirmedMessages } from "@/components/global-launch/unconfirmed-messages";
 import { OfferArea } from "@/components/global-launch/OfferArea";
@@ -233,12 +234,16 @@ export default async function ResultPage({ params, searchParams }: Params) {
   // 결제 화면은 열 해 흐름의 첫 장이 없는 결과(성별 없이 만든 결과)를 결과 화면으로 되돌려 보낸다(`checkout-page.tsx`).
   // 그런 결과에 카드·고정 구매 막대·진입을 그리면 눌러도 제자리로 돌아오는 막힌 길이라 구매 진입을 두지 않는다.
   const sellable = luckReport?.chapters[0] !== undefined;
-  // 안내 카드를 그리는 결과에만 luck-deep 진입을 둔다. 카드 버튼·고정 구매 막대·진입은 모두 같은 결제 화면을 연다.
+  // 안내 카드를 그리는 결과에는 luck-deep 진입을 둔다. 카드 버튼·고정 구매 막대·진입은 모두 같은 결제 화면을 연다.
   const guideCardShown = !slotInput.purchased && slotInput.saleOpen && sellable;
+  // 팔 수 없는(성별 없이 만든) 결과에 카드 대신 성별 고르기를 그리는 갈래다. 아래 `guideCard` 의 GenderPick 갈래와 같은 조건이다.
+  // 이 렌더도 판매 자리를 그렸으므로 진입을 두고 성별 고르기 구획으로 보낸다(ADR-0027 2.3 「판매 자리가 있으면 진입이 있다」).
+  const genderPickShown = !slotInput.purchased && slotInput.saleOpen && !sellable && view === "pick";
   const checkoutHref = luckDeepCheckoutTarget(reportLocale, id).href;
+  const entryHref = guideCardShown ? checkoutHref : genderPickShown ? `#${GENDER_PICK_ANCHOR}` : null;
   // 진입은 판매가 열린 ko·en 에서만 그려지므로 금액 글의 언어는 판매 문맥과 같은 reportLocale 로 낸다.
   const entryLabel =
-    guideCardShown && offer.kind === "sell"
+    entryHref !== null && offer.kind === "sell"
       ? luckDeepEntryLabel(locale, luckDeepEntryPriceLabel(offer, reportLocale))
       : null;
 
@@ -298,8 +303,8 @@ export default async function ResultPage({ params, searchParams }: Params) {
     messages: getResultLayoutMessages(locale),
     // 자리를 빼는 갈래(닫힌 언어 판의 사지 않은 결과)만 `omit` 이다.
     paidSlotShown: slotInput.salesOffSlot === "notice",
-    luckDeepEntryShown: guideCardShown,
-    luckDeepEntryHref: guideCardShown ? checkoutHref : null,
+    luckDeepEntryShown: entryHref !== null,
+    luckDeepEntryHref: entryHref,
     luckDeepEntryLabel: entryLabel,
     ...slotInput,
     nickname: stored.nickname ?? null,

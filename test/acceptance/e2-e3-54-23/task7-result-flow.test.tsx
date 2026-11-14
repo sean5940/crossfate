@@ -35,7 +35,7 @@ import { findAllByKey } from "../../../integration_test/acceptance/result-expect
 import { assertEntryLabels, assertSupportedLocales, assertTimingSentences, once } from "../../../integration_test/acceptance/e2-e3-54-23/support/headers";
 import { useReferenceNow, useSaleOpen } from "../../../integration_test/acceptance/e2-e3-54-23/support/module-holders";
 import { createResult, renderResultDocument, resetResultWorld, useCreator } from "../../../integration_test/acceptance/e2-e3-54-23/support/result-world";
-import { FOREIGN_SALE_COUNTRY, assertForeignSaleHead } from "../../../integration_test/acceptance/e2-e3-54-23/support/sale-spot";
+import { FOREIGN_SALE_COUNTRY, assertForeignSaleHead, buyButtonsOf } from "../../../integration_test/acceptance/e2-e3-54-23/support/sale-spot";
 import { mountElement } from "../global-launch/support/b13-15-flow";
 import {
   MEASUREMENT_ID,
@@ -205,7 +205,10 @@ describe("TASK-7 결과 흐름", () => {
     const { getPurchaseStore } = await import("@/server/purchases/purchase-store");
     const { followLuckDeepEntryForTest } = await import("@/test-support/luck-deep-entry-flow");
     const problems: string[] = [];
-    const followed: Array<{ where: string; country: string; resultId: string; obs: LuckDeepEntryObservation; events: ReturnType<typeof eventCalls> }> = [];
+    // paidEntryHref 는 같은 렌더의 유료 안내 자리 결제 진입(BUY_BUTTON) 주소다. 옛 판은 OfferArea 구매 버튼이라
+    // obs.buyButtonHref 로 읽었다. epic-20261104 가 그 버튼을 걷고 결제 안내 카드 버튼으로 옮겨(ADR-0029 2.1 의 3·2.3·2.9,
+    // 테스트 계획 5절 「진입 Key 만 새 Key 로」) 도우미의 buyButtonHref 는 늘 null 이다. 그래서 그린 문서에서 카드 버튼을 읽는다.
+    const followed: Array<{ where: string; country: string; resultId: string; obs: LuckDeepEntryObservation; paidEntryHref: string | null; events: ReturnType<typeof eventCalls> }> = [];
 
     for (const country of ["KR", FOREIGN_SALE_COUNTRY] as const) {
       for (const [label, resultId] of [["rA", rA], ["rB", rB]] as const) {
@@ -222,13 +225,16 @@ describe("TASK-7 결과 흐름", () => {
         const renderedViews = eventCalls(renderProbe).filter((call) => call.name === "checkout_view").length;
         console.log(`TC-018 ${where} 진입을 따라가지 않은 렌더의 checkout_view ${renderedViews}건`);
         renderProbe.restore();
+        const paidEntries = buyButtonsOf(document);
+        const paidEntryHref = paidEntries.length === 1 ? (paidEntries[0]?.getAttribute("href") ?? null) : null;
+        if (country === FOREIGN_SALE_COUNTRY && paidEntries.length !== 1) problems.push(`${where}: 유료 안내 자리 결제 진입 수 ${paidEntries.length}`);
 
         cleanup();
         const followProbe = installGa4Probe();
         probes.push(followProbe);
         const obs = await followLuckDeepEntryForTest({ locale: "ko", resultId, country, salesOpen: true });
         await flush();
-        followed.push({ where, country, resultId, obs, events: eventCalls(followProbe) });
+        followed.push({ where, country, resultId, obs, paidEntryHref, events: eventCalls(followProbe) });
         followProbe.restore();
       }
     }
@@ -236,12 +242,12 @@ describe("TASK-7 결과 흐름", () => {
     const koreanCheckoutResults = followed.filter((row) => row.country === "KR" && row.obs.anchor === "checkout_section").length;
     expect(koreanCheckoutResults, "국내 판매 갈래에서 진입이 결제 구획으로 가는 결과의 수").toBeGreaterThan(0);
 
-    for (const { where, country, resultId, obs, events } of followed) {
+    for (const { where, country, resultId, obs, paidEntryHref, events } of followed) {
       if (obs.saleSpotHref === null) problems.push(`${where}: 판매 자리 앵커 주소가 null 이다`);
       if (obs.entryHref !== obs.saleSpotHref) problems.push(`${where}: 진입 href ${JSON.stringify(obs.entryHref)} 가 판매 자리 앵커 주소 ${JSON.stringify(obs.saleSpotHref)} 와 다르다`);
       if (country === FOREIGN_SALE_COUNTRY) {
-        if (obs.buyButtonHref === null) problems.push(`${where}: 구매 버튼 href 가 null 이다`);
-        if (obs.entryHref !== obs.buyButtonHref) problems.push(`${where}: 진입 href ${JSON.stringify(obs.entryHref)} 가 구매 버튼 href ${JSON.stringify(obs.buyButtonHref)} 와 다르다`);
+        if (paidEntryHref === null) problems.push(`${where}: 구매 버튼 href 가 null 이다`);
+        if (obs.entryHref !== paidEntryHref) problems.push(`${where}: 진입 href ${JSON.stringify(obs.entryHref)} 가 구매 버튼 href ${JSON.stringify(paidEntryHref)} 와 다르다`);
       } else if (obs.buyButtonHref !== null) {
         problems.push(`${where}: 국내 판매인데 구매 버튼 href ${JSON.stringify(obs.buyButtonHref)} 가 있다`);
       }

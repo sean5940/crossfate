@@ -41,6 +41,11 @@ export const REACTION_LIST_KEY = "ux.result_expectation_gap.03.reaction_list";
 export const REACTION_ITEM_KEY = "ux.result_expectation_gap.03.reaction_item";
 export const PAID_CHECKOUT_ENTRY_KEY = "ux.result_expectation_gap.01.paid_checkout_entry";
 export const TYPE_NAME_KEY = "ux.result_expectation_gap.01.type_name";
+export const SECTION_LIST_KEY = "ux.result_expectation_gap.02.section_list";
+
+// epic-20261104 가 단 Key. 결과 화면 유료 안내 자리의 결제 화면 진입이 옛 `paid_checkout_entry`·`OfferArea` 구매 버튼에서
+// 결제 안내 카드 버튼으로 옮겨 갔다(Product epics/epic-20261104/ux/keys.md 48줄·N절, ADR-0029 2.3·2.9).
+export const GUIDE_BUTTON_KEY = "ux.epic_20261104.03.guide_button";
 
 /** 이 에픽 밖 Key 전부다. 이 에픽 Key 가 어느 것과도 겹치지 않는지 볼 때 쓴다. */
 export const EXISTING_KEYS: readonly string[] = [REACTION_LIST_KEY, REACTION_ITEM_KEY, PAID_CHECKOUT_ENTRY_KEY, TYPE_NAME_KEY];
