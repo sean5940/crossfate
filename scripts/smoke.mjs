@@ -715,8 +715,10 @@ try {
   await openCheckoutFromGuideCard(page, "result", "유료 리포트");
   const reportMode = await readPaymentMode(page, "유료 리포트");
   const locked = await page.locator("main").innerText();
+  // 결제 고지는 시행 시각에 따라 open-to-unlock 판(「없습니다」)과 해요체 판(「없어요」)이 갈린다
+  // (apps/web/components/open-step/legal-editions.ts). 두 판에 글자 그대로 남는 구절까지만 본다.
   check("단순 변심 취소·환불 불가를 미리 알린다",
-    locked.includes("열어보기를 누른 뒤에는 단순 변심으로는 환불할 수 없습니다"));
+    locked.includes("열어보기를 누른 뒤에는 단순 변심으로는 환불할 수 없"));
   check("리포트 일부를 미리보기로 보여 준다",
     locked.includes("미리보기") && locked.includes("이 구간에 할 것"));
   check("미성년자 취소권과 부가세 포함을 밝힌다",
