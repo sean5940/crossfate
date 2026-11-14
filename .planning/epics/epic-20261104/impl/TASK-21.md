@@ -22,7 +22,7 @@ superseded-by: null
 ## 판정 요약
 
 - 만드는 것: 인수 시험 파일 둘(TC-049·TC-034), 시험 자식 실행 도움 모듈 하나, 골든 JSON 하나와 그 추출 파일 하나다. 쓰기 범위는 두 acceptance 폴더와 이 문서뿐이다.
-- TC-049 는 epic root 에서 assertion 으로 실패한다(red-first). luck-deep 은 `text-[var(--color-gold)]/80`·`text-[var(--color-text)]/85`(세 줄씩), match-deep 은 `text-[var(--color-gold)]/70` 을 위반으로 싣는다. 견본 판정 단언은 같은 시험 첫머리에서 통과한다.
+- TC-049 는 epic root 에서 assertion 으로 실패한다(red-first). 두 렌더를 한 시험에서 판정한다. 지금 epic root 에서는 luck-deep 이 `text-[var(--color-gold)]/80`·`text-[var(--color-text)]/85`(세 줄씩)를 위반으로 싣는다. match-deep 의 `text-[var(--color-gold)]/70` 은 PR #520 이 이미 뺐다. 견본 판정 단언은 같은 시험 첫머리에서 통과한다.
 - TC-034 는 `baseline: green` 이고 epic root 에서 통과한다. 자식 리포트는 747건·실패 0 이고 골든 대비 빠진 TC ID·skip 증가가 없다.
 - 지금 판정할 것: 골든 `paths` 의 「smoke 문자열을 단언하는 시험」 과 「ADR-0019 골든 시험」 을 워커가 고른 것. ADR-0019 원문을 못 읽어 result-expectation-gap 구현 문서가 ADR-0019 몫이라 적은 단위 시험 둘(`selection-golden.test.ts`·`korean-style.test.ts`)을 넣었다. smoke 는 `scripts/smoke-lib.test.mjs` 와 seo-geo-aeo 의 `english-smoke-targets.test.ts` 를 넣었다.
 - `legal_list` 는 open-to-unlock 테스트 계획과 대조하지 못했다(워커가 Product 를 못 읽음). open-to-unlock 인수 시험 가운데 `OPEN_STEP_` 상수나 「법정」 을 글에 담은 파일의 통과 TC ID 로 채웠다(골든 `note` 칸에 적음).
@@ -83,6 +83,8 @@ superseded-by: null
 | 3 | 리뷰 반영 · V1·V2 다시 확인: TC-049 다시 돌려 견본 단언 통과 뒤 같은 위반 7건(luck-deep 6·match-deep 1)으로 AssertionError, TC-034 1 passed. 고친 것: 판정 함수가 임의 값 그라데이션 배경·임의 속성(`[opacity:.6]`·`[mask-image:…]`·`[color:rgba(…)]`)·v3 `*-opacity-N`·긴 색 머리(`inset-ring`·`drop-shadow`)를 위반으로 잡고 `text-sm/6` 줄높이 약식과 `/100` 알파는 위반에서 뺀다. 추출 파일은 출처 실행이 실패하면 골든을 쓰지 않는다. 자식 리포트 대조 실패 메시지에 파일 수준 실패 원인을 싣는다 | skip: 시험 파일만 고쳤다 | 판별자: 새 견본 13개(위반 8·비위반 5)를 같은 시험 첫머리에서 단언한다 | 테스트: 위 두 파일 수정(새 시험 없음)<br>테스트 이름: 바뀌지 않음<br>케이스 판단: 견본 단언만 늘었다<br>주석 문체: 직역·의인화 0건 |
 
 | 4 | red-first 막힘 재작업(2026-11-15) · 검증이 TC-049 를 `exception_red` 로 봐서 막혔다. 지금 판(6dfdf3a, epic root 병합 뒤)은 단독 실행과 `corepack pnpm test test/acceptance integration_test/acceptance` 전체 실행 모두 TC-049 두 시험이 `AssertionError` 로 실패하고 TC-034 는 통과했다(JSON 리포트 `failureMessages` 확인). 막힌 실행의 예외 본문은 원장에 잘려 있어 재현하지 못했다. 그래서 assertion 밖으로 떨어질 수 있는 길을 막았다. (1) `hookTimeout` 을 60초로 올렸다(기본 10초). (2) `beforeEach` 의 `resetFixtureWorld` 와 머리 단언 `assertSalesOpenHead`(일반 `Error` 를 던짐)를 `settle` 로 받아 `prepared.ok` 단언으로 판정한다. (3) 결과·궁합 픽스처 생성과 지원 모듈 import 를 렌더와 같은 `settle` 안에 넣었다. 고친 뒤 TC-049 두 시험 다시 `AssertionError`(위반 luck-deep 6·match-deep 1). 게이트 래퍼 `GATE_VERIFY_RESULT=green checks=5` | skip: 시험 파일만 고쳤다 | 해당 없음 — 시험 구조만 바꿨고 위반 판정은 그대로다 | 테스트: `integration_test/acceptance/epic-20261104/task22-preview-opacity.test.ts` 수정(새 시험 없음)<br>테스트 이름: 바뀌지 않음<br>케이스 판단: 그대로 2개<br>주석 문체: 직역·의인화 0건 |
+
+| 5 | red-first 막힘 재작업 2회차(2026-11-15) · 검증이 TC-049 를 `green` 으로 봐서 막혔다. 원인: PR #520(TASK-1-r3, 커밋 `c5793272`)이 `MatchAxisCard` 축 종류 글의 70% 투명도를 빼 epic root 에 들어왔다. 그 뒤 궁합 리포트 렌더 시험이 통과해 TC-049 안에 기준 커밋에서 red 였던 green 시험이 섞였다. 결과 리포트 렌더는 여전히 위반 6건이다. 테스트 계획 TC-049 기준값이 「두 렌더 모두 … 위반 0건」 하나라서(context/TASK-21.md 25행) 두 렌더를 한 시험에서 판정하도록 합쳤다. 위반 줄 앞에 렌더 이름을 붙여 어느 카드인지 실패 메시지에 남긴다. 고친 판(0526801e 위)에서 TC-049 1건 `AssertionError`(두 렌더 위반 6건, 모두 결과 리포트), TC-034 1건 통과. 게이트 래퍼 `GATE_VERIFY_RESULT=green checks=5 sha=0526801e` | skip: 시험 파일만 고쳤다 | 해당 없음 — 판정 함수와 견본 단언은 그대로다. 궁합 렌더는 이미 고쳐진 판이라 이 시험으로 되돌려 볼 수 없고 견본 `text-[var(--color-gold)]/80` 단언이 같은 꼴을 지킨다 | 테스트: `integration_test/acceptance/epic-20261104/task22-preview-opacity.test.ts` 수정(시험 2건을 1건으로 합침)<br>테스트 이름: `TC-epic-20261104-049 결과 리포트·궁합 리포트 결제 화면의 미리보기 카드 글에 투명도·가림 클래스와 style 이 없다`<br>케이스 판단: 기준값 하나 = 시험 1개, 렌더 2개를 안에서 돈다<br>주석 문체: 직역·의인화 0건 |
 
 ## N. Notes
 

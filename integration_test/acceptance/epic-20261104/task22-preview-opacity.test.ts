@@ -278,34 +278,44 @@ const CASES: readonly { product: PremiumProduct; label: string }[] = [
   { product: "match-deep", label: "궁합 리포트(잠긴 궁합)" },
 ];
 
-describe("결제 미리보기 카드 글의 투명도·가림", () => {
-  for (const { product, label } of CASES) {
-    it(`TC-epic-20261104-049 ${label} 결제 화면의 미리보기 카드 글에 투명도·가림 클래스와 style 이 없다`, async () => {
-      assertSamples();
-      await prepareSalesOpenKo();
-      const document = await renderCheckout(product);
+/** 한 렌더의 미리보기 카드 구조를 단언하고 위반 목록을 낸다. 위반 목록은 두 렌더를 모은 뒤 한 번에 판정한다. */
+async function previewViolations(product: PremiumProduct, label: string): Promise<string[]> {
+  await prepareSalesOpenKo();
+  const document = await renderCheckout(product);
 
-      const cards = allByKey(document, epicKey("04.preview_card"));
-      expect(cards, `${label} 의 04.preview_card 수`).toHaveLength(1);
-      const card = cards[0]!;
-      const desc = allByKey(document, epicKey("04.preview_desc"));
-      expect(desc.length, `${label} 의 04.preview_desc 수`).toBeGreaterThanOrEqual(1);
-      expect(foldText(desc.map((element) => element.textContent ?? "").join(" ")), `${label} 의 04.preview_desc 글`).not.toBe("");
+  const cards = allByKey(document, epicKey("04.preview_card"));
+  expect(cards, `${label} 의 04.preview_card 수`).toHaveLength(1);
+  const card = cards[0]!;
+  const desc = allByKey(document, epicKey("04.preview_desc"));
+  expect(desc.length, `${label} 의 04.preview_desc 수`).toBeGreaterThanOrEqual(1);
+  expect(foldText(desc.map((element) => element.textContent ?? "").join(" ")), `${label} 의 04.preview_desc 글`).not.toBe("");
 
-      const blockKey = epicKey("04.checkout_block");
-      const ancestors: Element[] = [];
-      let current: Element | null = card;
-      while (current !== null) {
-        ancestors.push(current);
-        if (current.getAttribute("data-ux-key") === blockKey) break;
-        current = current.parentElement;
-      }
-      expect(current, `${label} 의 preview_card 조상에 04.checkout_block 이 있다`).not.toBeNull();
-      const block = current;
-
-      const inspected = new Set<Element>([...ancestors, ...Array.from(card.querySelectorAll("*"))]);
-      const violations = Array.from(inspected).flatMap((element) => elementViolations(element, block));
-      expect(violations, `${label} 미리보기 카드 위반 목록`).toEqual([]);
-    });
+  const blockKey = epicKey("04.checkout_block");
+  const ancestors: Element[] = [];
+  let current: Element | null = card;
+  while (current !== null) {
+    ancestors.push(current);
+    if (current.getAttribute("data-ux-key") === blockKey) break;
+    current = current.parentElement;
   }
+  expect(current, `${label} 의 preview_card 조상에 04.checkout_block 이 있다`).not.toBeNull();
+  const block = current;
+
+  const inspected = new Set<Element>([...ancestors, ...Array.from(card.querySelectorAll("*"))]);
+  return Array.from(inspected).flatMap((element) => elementViolations(element, block).map((line) => `${label} ${line}`));
+}
+
+// 테스트 계획 기준값이 「두 렌더 모두 위반 0건」 하나라서 두 렌더를 한 시험에서 판정한다.
+// 한 렌더만 고쳐진 판에서도 이 TC 는 남은 렌더의 위반으로 실패하고 고쳐진 렌더는 계속 지켜진다.
+describe("결제 미리보기 카드 글의 투명도·가림", () => {
+  it("TC-epic-20261104-049 결과 리포트·궁합 리포트 결제 화면의 미리보기 카드 글에 투명도·가림 클래스와 style 이 없다", async () => {
+    assertSamples();
+    const violations: string[] = [];
+    for (const { product, label } of CASES) {
+      violations.push(...(await previewViolations(product, label)));
+      for (const doc of opened.splice(0)) doc.close();
+      resetEpicContext();
+    }
+    expect(violations, "두 렌더의 미리보기 카드 위반 목록").toEqual([]);
+  });
 });
