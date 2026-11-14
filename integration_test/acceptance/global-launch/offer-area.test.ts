@@ -7,6 +7,15 @@
  * 안내 자리의 Key·결제 버튼 수·결제 불가 안내 문구를 모두 쓰기 때문이다. 이 파일이 기대값으로 쓰는 문구는 구매 버튼과 결제 불가 안내뿐이다.
  * 023 의 따로 만든 결과 넷은 페이지 환경 대체(`@/lib/db`)가 어떤 id 로 물어도 같은 저장 결과를 내서 서로 같은 것이 정상이다.
  * 결제 버튼이 없어야 하는 갈래(024)는 같은 화면의 안내 자리 제목이 있다는 짝 단언을 함께 둔다.
+ *
+ * epic-20261104 가 판매가 열린 접속의 안내 자리를 구매 안내 카드로 바꿨다(ADR-0029 2.1·2.3·2.8·2.9). 단언의 뜻은 그대로 두고 요소만 옮겼다.
+ * - 010: 안내 자리 가격 줄은 `02.offer_price`·`03.offer_price` 에서 안내 카드 가격 줄(`03.guide_price`·`07.guide_price`)로,
+ *   영어 안내 자리 글은 `02.offer_area` 에서 안내 카드(`03.guide_card`)로 옮겼다.
+ * - 025: 결과 페이지의 결제 버튼은 `02.buy_button` 에서 안내 카드의 결제 화면 진입 버튼(`03.guide_button`)으로 옮겼다.
+ *   결제창을 여는 요소는 그 버튼이 여는 결제 화면에 있으므로 같은 접속의 결제 화면에서 센다.
+ * - 023: 나라마다 다른 안내 자리는 결과 화면에서 `paid_slot` 이 통째로 맡는다. 궁합 화면은 안내 자리가 무료 궁합 구획 안으로 들어왔다.
+ *   그래서 결과는 `paid_slot` 을, 궁합은 안내 카드와 판매 안내(`03.offer_area`)를 걷고 나머지를 견준다.
+ * - 성별 없이 만든 결과에는 구매 진입을 그리지 않아서(TASK-5 수리) 010·025 의 결과 페이지는 성별 있는 저장 결과(`genderedSubject`)로 그린다.
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -26,9 +35,13 @@ import {
 import { checkoutScreenElement } from "@/components/open-step/__tests__/premium-screens";
 import { createMemoryPurchaseStore } from "@/server/purchases/memory-purchase-store";
 
+import { RESULT_COPY } from "../epic-20261104/support/copy";
+import { EPIC_KEYS, PAID_SLOT_KEY } from "../epic-20261104/support/keys";
 import { found } from "../open-to-unlock/support/assert-helpers";
+import { genderedSubject } from "../open-to-unlock/support/page-env";
 import { GL_KEYS, SPEC_EN, expectHeads } from "./support/keys";
-import { countInsideKey, innerHtmlWithinKey, ready, renderOk, textOfKey, textWithinKey } from "./support/b4-8-common";
+import { countInsideKey, ready, renderOk, textOfKey, textWithinKey } from "./support/b4-8-common";
+import { hrefOfKey } from "./support/b9-12-dom";
 import { withHtml } from "./support/dom";
 import { BIRTH_INVITER, BIRTH_PARTNER } from "./support/fixtures";
 import { restoreEnv, stubGlobalLaunchEnv } from "./support/switch";
@@ -70,9 +83,11 @@ const payButtonsIn = (html: string): number => withHtml(html, (document) => payB
 const LUCK_DEEP_ENTRY_KEY = "ux.e2_e3_54_23.01.luck_deep_entry";
 
 /**
- * 무료 결과 구획의 안쪽 HTML 에서 안내 자리(`02.offer_area`)와 luck-deep 진입 링크를 걷어 낸 글이다. 구획이 없으면 null 이다.
+ * 무료 결과 구획의 안쪽 HTML 에서 안내 자리와 luck-deep 진입 링크를 걷어 낸 글이다. 구획이 없으면 null 이다.
  * 결과 페이지 새 배치는 안내 자리를 운세 요약 바로 뒤, 무료 결과 구획 안에 둔다. 안내 자리는 나라마다 다르게
  * 그리는 것이 맞으므로(024·025) 023 은 그 자리를 뺀 나머지가 나라와 상관없이 같은지 본다.
+ * 안내 자리는 유료 안내 자리(`paid_slot`)가 통째로 맡는다. 판매가 열린 접속은 그 안에 안내 카드를, 팔지 않는 접속은 판매 안내(`02.offer_area`)를 두고
+ * 아무것도 그리지 않는 접속에는 자리째 없다(ADR-0029 2.1). 그래서 자리째 걷는다. 이 에픽 전에는 `02.offer_area` 만 걷으면 됐다.
  * 진입 링크도 같다. 구매 버튼·결제 구획을 그린 접속에만 그 자리로 가는 링크가 서고 DE·GB 처럼 팔지 않는 접속에는 없다
  * (에픽 e2-e3-54-23 ADR-0027 2.3). 그 링크는 안내 자리로 가는 길이라 무료 결과 구획 목록·결과 문장에 들지 않는다.
  */
@@ -81,8 +96,29 @@ const freeResultWithoutOffer = (html: string): string | null =>
     const free = document.querySelector(`[data-ux-key="${GL_KEYS["02.free_result"]}"]`);
     if (free === null) return null;
     const copy = free.cloneNode(true) as Element;
-    const perCountry = `[data-ux-key="${GL_KEYS["02.offer_area"]}"], [data-ux-key="${LUCK_DEEP_ENTRY_KEY}"]`;
+    const perCountry = `[data-ux-key="${PAID_SLOT_KEY}"], [data-ux-key="${GL_KEYS["02.offer_area"]}"], [data-ux-key="${LUCK_DEEP_ENTRY_KEY}"]`;
     for (const el of Array.from(copy.querySelectorAll(perCountry))) el.remove();
+    return copy.innerHTML;
+  });
+
+/**
+ * 무료 궁합 구획의 안쪽 HTML 에서 안내 자리를 걷어 낸 글이다. 구획이 없으면 null 이다.
+ * 잠긴 궁합 화면은 유료 안내 자리를 잠긴 점수와 보내기 상자 사이, 무료 궁합 구획 안에 둔다(ADR-0029 2.8).
+ * 판매가 열린 접속은 안내 카드(`07.guide_card`)이고 팔지 않는 접속은 판매 안내(`03.offer_area`)다.
+ * 안내 카드는 고정 구매 막대가 찾는 틀 하나에 싸여 있어, 틀이 카드 하나만 담고 있으면 틀째 걷는다.
+ */
+const freeMatchWithoutOffer = (html: string): string | null =>
+  withHtml(html, (document) => {
+    const free = document.querySelector(`[data-ux-key="${GL_KEYS["03.free_match"]}"]`);
+    if (free === null) return null;
+    const copy = free.cloneNode(true) as Element;
+    const perCountry = `[data-ux-key="${EPIC_KEYS["07.guide_card"]}"], [data-ux-key="${GL_KEYS["03.offer_area"]}"]`;
+    for (const el of Array.from(copy.querySelectorAll(perCountry))) {
+      const frame = el.parentElement;
+      const onlyChild = frame !== null && frame !== copy && frame.children.length === 1 && !frame.hasAttribute("data-ux-key");
+      if (onlyChild && (frame.textContent ?? "") === (el.textContent ?? "")) frame.remove();
+      else el.remove();
+    }
     return copy.innerHTML;
   });
 
@@ -96,7 +132,7 @@ describe("TC-global-launch-010 안내 자리 가격과 결제 화면 가격", ()
         checkoutScreenElement({ product: "match-deep", subjectId: "subject-match", locale, country: "US" }),
       );
       const resultPage = await renderOk(`US ${locale} 결과 페이지`, () =>
-        resultPageElement({ locale, country: "US", id: "result-010", store: createMemoryPurchaseStore([]) }),
+        resultPageElement({ locale, country: "US", id: genderedSubject("result-010"), store: createMemoryPurchaseStore([]) }),
       );
       const matchPage = await renderOk(`US ${locale} 궁합 페이지`, () =>
         matchPageElement({ locale, country: "US", id: "match-010", store: createMemoryPurchaseStore([]) }),
@@ -106,11 +142,11 @@ describe("TC-global-launch-010 안내 자리 가격과 결제 화면 가격", ()
       const matchPrice = textOfKey(matchScreen, GL_KEYS["04.price"]);
       expect(luckPrice, `${locale} 운세 결제 화면 가격 글`).not.toBeNull();
       expect(matchPrice, `${locale} 궁합 결제 화면 가격 글`).not.toBeNull();
-      expect(textOfKey(resultPage, GL_KEYS["02.offer_price"]), `${locale} 결과 페이지 가격 줄`).toBe(luckPrice);
-      expect(textOfKey(matchPage, GL_KEYS["03.offer_price"]), `${locale} 궁합 페이지 가격 줄`).toBe(matchPrice);
+      expect(textOfKey(resultPage, EPIC_KEYS["03.guide_price"]), `${locale} 결과 페이지 가격 줄`).toBe(luckPrice);
+      expect(textOfKey(matchPage, EPIC_KEYS["07.guide_price"]), `${locale} 궁합 페이지 가격 줄`).toBe(matchPrice);
 
       if (locale === "en") {
-        const area = textOfKey(resultPage, GL_KEYS["02.offer_area"]);
+        const area = textOfKey(resultPage, EPIC_KEYS["03.guide_card"]);
         expect(area, "en 결과 페이지 안내 자리 글").not.toBeNull();
         expect(hangulCount(area ?? ""), "en 안내 자리의 한글 글자 수").toBe(0);
         expect(area ?? "", "en 안내 자리의 원 글자").not.toContain("원");
@@ -155,7 +191,7 @@ describe("TC-global-launch-023 무료 결과·궁합은 접속 나라와 상관�
     const matchHtml: string[] = [];
     for (const country of COUNTRIES) {
       const html = await renderOk(`${country} 궁합 페이지`, () => matchPageElement({ locale: "en", country, id: created.matchId }));
-      matchHtml.push(found(innerHtmlWithinKey(html, GL_KEYS["03.free_match"]), `${country} 무료 궁합 구획`));
+      matchHtml.push(found(freeMatchWithoutOffer(html), `${country} 무료 궁합 구획`));
     }
     expect(new Set(matchHtml).size, "네 나라 무료 궁합 구획의 종류 수").toBe(1);
   });
@@ -197,12 +233,19 @@ describe("TC-global-launch-025 해외 판매 나라 결제 버튼과 결제 시�
     for (const country of ["US", "SG", "JP", "AU", "BR"]) {
       for (const locale of LOCALES) {
         const what = `${country} ${locale}`;
-        const html = await renderOk(`${what} 결과 페이지`, () => resultPageElement({ locale, country, id: "result-025" }));
-        const buyButton = textOfKey(html, GL_KEYS["02.buy_button"]);
+        const resultId = genderedSubject("result-025");
+        const html = await renderOk(`${what} 결과 페이지`, () => resultPageElement({ locale, country, id: resultId }));
+        // 결과 페이지의 결제 버튼은 안내 카드의 결제 화면 진입 버튼이다. 그 버튼은 그 결과의 결제 화면으로 간다.
+        const buyButton = textOfKey(html, EPIC_KEYS["03.guide_button"]);
         expect(buyButton, `${what} 결제 버튼`).not.toBeNull();
-        // 결과 페이지는 운세 리포트(luck-deep)를 판다. 화면 명세 3절의 상품별 버튼 문구를 본다.
-        if (locale === "en") expect(buyButton, `${what} 결제 버튼 글`).toContain(SPEC_EN.buyButton["luck-deep"]);
-        expect(payButtonsIn(html), `${what} 결제창을 여는 요소 수`).toBeGreaterThanOrEqual(1);
+        // 결과 페이지는 운세 리포트(luck-deep)를 판다. epic-20261104 화면 명세 3절의 안내 카드 버튼 문구를 본다.
+        if (locale === "en") expect(buyButton, `${what} 결제 버튼 글`).toContain(RESULT_COPY.en.guideCardButton);
+        expect(hrefOfKey(html, EPIC_KEYS["03.guide_button"]), `${what} 결제 버튼이 가는 결제 화면 주소`).toBe(
+          `${locale === "en" ? "/en" : ""}/result/${resultId}/checkout`,
+        );
+        // 결제창을 여는 요소는 그 버튼이 여는 결제 화면에 있다. 같은 접속의 결제 화면에서 센다.
+        const checkout = await renderOk(`${what} 결제 화면`, () => checkoutScreenElement({ product: "luck-deep", subjectId: resultId, locale, country }));
+        expect(payButtonsIn(checkout), `${what} 결제창을 여는 요소 수`).toBeGreaterThanOrEqual(1);
 
         const started = await startCheckoutForTest({ product: "luck-deep", subjectId: `subject-${what}`, locale, country }, store);
         ready(started, what);

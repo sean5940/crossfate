@@ -84,8 +84,24 @@ export const nextOgModule = { ImageResponse: FakeImageResponse };
 
 const SAVED_AT = "2026-11-02T01:00:00.000Z";
 
-/** 저장된 결과다. 생년월일 칸만 채운 값이라 페이지가 계산에 쓸 수 있는 가장 단순한 꼴이다. */
+/**
+ * 성별 있는 저장 결과가 필요한 시험이 결과 id 앞에 붙이는 머리말이다. 이 머리말이 없는 id 는 이전과 똑같이 성별 없는 결과다.
+ * epic-20261104 뒤로 성별 없이 만든 결과에는 구매 진입(안내 카드)을 그리지 않는다(결제 화면이 그런 결과를 되돌려 보낸다).
+ * 그래서 「판매가 열린 접속의 개인 결과 페이지에 구매 진입이 있다」를 보는 시험은 `genderedSubject(이름)` 으로 만든 id 를 쓴다.
+ */
+export const GENDERED_SUBJECT_PREFIX = "gendered-";
+
+/** 성별 있는 저장 결과를 내는 결과 id 를 만든다. */
+export function genderedSubject(name: string): string {
+  return `${GENDERED_SUBJECT_PREFIX}${name}`;
+}
+
+/**
+ * 저장된 결과다. 생년월일 칸만 채운 값이라 페이지가 계산에 쓸 수 있는 가장 단순한 꼴이다.
+ * id 가 `GENDERED_SUBJECT_PREFIX` 로 시작할 때만 성별 칸을 더한다.
+ */
 function savedReading(id: string) {
+  if (id.startsWith(GENDERED_SUBJECT_PREFIX)) return { id, input: { date: "1990-05-15", gender: "female" as const }, createdAt: SAVED_AT };
   return { id, input: { date: "1990-05-15" }, createdAt: SAVED_AT };
 }
 

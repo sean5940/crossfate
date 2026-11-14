@@ -6,6 +6,11 @@
  * 이 에픽 Key 문자열이 레지스트리와 같은지 본다. `hangulCount('Life 원 Flow')` 는 이 파일이 안 쓴다.
  * 나라 표는 support/countries.ts 의 독립 표다. 구현 상수 `EU_UK_COUNTRY_CODES` 를 돌지 않는다.
  * 대조군 여덟 화면은 셈 도우미가 늘 0 을 내서 거짓 통과하는 일을 막는다.
+ *
+ * epic-20261104 가 결과·궁합 화면의 결제 구획을 결제 화면으로 옮겼다(ADR-0029 2.1·2.3·2.8). 그 두 화면에는 이제 결제창을 여는 요소가 없고
+ * 그 일을 결제 화면으로 가는 안내 카드 버튼이 이어받았다. 그래서 화면의 결제 요소는 결제창을 여는 요소에 안내 카드 버튼을 더해 센다.
+ * EU·영국 화면은 그 합이 0 이고 대조 화면은 화면마다 1 이상이라는 단언은 그대로다.
+ * 결제 화면 링크도 새 주소 꼴(`/result/<id>/checkout`·`/match/<id>/checkout`)까지 잡게 `/checkout` 이 든 주소로 본다.
  */
 
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -19,6 +24,7 @@ import {
 } from "@/components/global-launch/__tests__/sale-screens";
 import { createMemoryPurchaseStore } from "@/server/purchases/memory-purchase-store";
 
+import { EPIC_KEYS } from "../epic-20261104/support/keys";
 import { describeError, settle } from "../open-to-unlock/support/assert-helpers";
 import { linksContaining, keysInOrder } from "./support/b9-12-dom";
 import { EU_UK_TABLE } from "./support/countries";
@@ -41,7 +47,7 @@ vi.mock("@/node_modules/next/cache.js", async () => (await import("../open-to-un
 vi.mock("@/node_modules/next/og.js", async () => (await import("../open-to-unlock/support/page-env")).nextOgModule);
 vi.mock("@/lib/db", async (importOriginal) => {
   const { libDbModule } = await import("../open-to-unlock/support/page-env");
-  // 성별을 넣은 결과여야 이 에픽 전 한국어 결과 페이지가 결제 구획을 그린다. 대조 KR ko 결과가 결제 요소를 갖는 조건이다.
+  // 성별을 넣은 결과여야 결과 페이지가 구매 진입(이 에픽 전 결제 구획, 지금은 안내 카드)을 그린다. 대조 결과 화면이 결제 요소를 갖는 조건이다.
   const store = () => {
     const base = libDbModule.store();
     return {
@@ -93,8 +99,15 @@ function renderScreen(screen: Screen, locale: Locale, country: string) {
   });
 }
 
+/** 결과·궁합 화면에서 결제 화면으로 가는 안내 카드 버튼 Key 다. */
+const GUIDE_BUTTON_KEYS = [EPIC_KEYS["03.guide_button"], EPIC_KEYS["07.guide_button"]];
+
+/** 화면의 결제 요소 수다. 결제창을 여는 요소에 결과·궁합 화면의 결제 화면 진입(안내 카드 버튼)을 더한다(머리 주석). */
 function payButtons(html: string): number {
-  return withHtml(html, (document) => payButtonCount(document.body));
+  return withHtml(html, (document) => {
+    const guideButtons = GUIDE_BUTTON_KEYS.reduce((sum, key) => sum + document.querySelectorAll(`[data-ux-key="${key}"]`).length, 0);
+    return payButtonCount(document.body) + guideButtons;
+  });
 }
 
 const OFFER_KEYS = [GL_KEYS["02.offer_price"], GL_KEYS["03.offer_price"], GL_KEYS["04.price"], OTU_KEYS.consentCheckbox];
@@ -118,7 +131,7 @@ async function observeBlocked(screen: Screen, locale: Locale, country: string): 
   const buttons = payButtons(html);
   if (buttons !== 0) problems.push(`${label} 결제창 요소 ${buttons}개`);
   for (const key of OFFER_KEYS) if (keys.has(key)) problems.push(`${label} 에 ${key} 가 있다`);
-  if (linksContaining(html, "/checkout/").length > 0) problems.push(`${label} 에 결제 화면 링크가 있다`);
+  if (linksContaining(html, "/checkout").length > 0) problems.push(`${label} 에 결제 화면 링크가 있다`);
   if (screen.startsWith("checkout")) {
     if (!keys.has(GL_KEYS["04.eu_unavailable_notice"])) problems.push(`${label} 에 결제 불가 안내가 없다`);
     for (const key of PAY_FLOW_KEYS) if (keys.has(key)) problems.push(`${label} 에 결제 진행 요소 ${key} 가 있다`);

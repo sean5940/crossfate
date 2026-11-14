@@ -4,7 +4,9 @@
  *
  * 머리 단언: 모든 시험이 끝난 뒤 afterEach 에서 `payButtonCount` 손 조각 2·0, `hangulCount('Life 원 Flow')` 1,
  * 이 에픽 Key 문자열이 레지스트리 문자열과 같은지 본다.
- * 034 는 결과 페이지의 `ux.global_launch.02.buy_button` 을 찾고 결제 시작을 부르기 때문이다.
+ * 034 는 결과 페이지의 결제 버튼을 찾고 결제 시작을 부르기 때문이다.
+ * 결과 페이지의 결제 버튼은 epic-20261104 뒤로 안내 카드의 결제 화면 진입 버튼(`ux.epic_20261104.03.guide_button`)이다(ADR-0029 2.3·2.9).
+ * 이 에픽 전에는 `ux.global_launch.02.buy_button` 이었다. 성별 없이 만든 결과에는 그 버튼을 그리지 않아 성별 있는 저장 결과(`genderedSubject`)로 그린다.
  * 048 의 결제 요청 값은 시험 안 상수다. 기존 `PaymentCheckout` 칸(storeId·channelKey·paymentId·orderName·totalAmount·customData)을 채웠다.
  */
 
@@ -17,7 +19,9 @@ import { payButtonCount, resultPageElement, startCheckoutForTest } from "@/compo
 import { readAccessCountry, withAccessCountryHeader } from "@/lib/geo/access-country";
 import { createMemoryPurchaseStore } from "@/server/purchases/memory-purchase-store";
 
-import { GL_KEYS, expectHeads } from "./support/keys";
+import { EPIC_KEYS } from "../epic-20261104/support/keys";
+import { genderedSubject } from "../open-to-unlock/support/page-env";
+import { expectHeads } from "./support/keys";
 import { countOfKey, ready, renderOk } from "./support/b4-8-common";
 import { restoreEnv, stubGlobalLaunchEnv } from "./support/switch";
 
@@ -66,9 +70,9 @@ describe("TC-global-launch-034 나라를 알 수 없는 접속", () => {
         const store = createMemoryPurchaseStore([]);
 
         const html = await renderOk(`${what} 결과 페이지`, () =>
-          resultPageElement({ locale, country, id: `result-${label}-${locale}`, store }),
+          resultPageElement({ locale, country, id: genderedSubject(`result-${label}-${locale}`), store }),
         );
-        expect(countOfKey(html, GL_KEYS["02.buy_button"]), `${what} 결제 버튼`).toBeGreaterThan(0);
+        expect(countOfKey(html, EPIC_KEYS["03.guide_button"]), `${what} 결제 버튼`).toBeGreaterThan(0);
 
         const started = await startCheckoutForTest({ product: "luck-deep", subjectId: `subject-${label}-${locale}`, locale, country }, store);
         ready(started, what);
