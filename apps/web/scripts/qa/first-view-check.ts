@@ -73,10 +73,23 @@ export function firstViewPassed(result: FirstViewResult): boolean {
   return result.httpError === undefined && result.scrollY === 0 && flags.length > 0 && flags.every((inside) => inside);
 }
 
+/**
+ * Key 가 그려지기를 기다리는 한도(ms)다. React 19.2 서버 렌더는 스트리밍 Suspense 경계(`loading.tsx`)의 본문 공개를
+ * 애니메이션 프레임 단위로 늦춰 load 이벤트 뒤에도 잠깐 로딩 표시만 보인다. load 직후 한 번만 재면 아직 없는 Key 를
+ * 첫 화면 밖으로 적는다(S5 기기 서명에서 48건 중 20건이 load 직후 상자 없음, 1초 뒤 모두 화면 안).
+ */
+export const KEY_WAIT_MS = 10_000;
+
 interface PwPage {
   goto(url: string, options?: { waitUntil?: "load" }): Promise<{ ok(): boolean; status(): number } | null>;
   evaluate<T>(fn: () => T): Promise<T>;
-  locator(selector: string): { count(): Promise<number>; first(): { boundingBox(): Promise<Box | null> } };
+  locator(selector: string): {
+    count(): Promise<number>;
+    first(): {
+      waitFor(options: { state: "visible"; timeout: number }): Promise<void>;
+      boundingBox(): Promise<Box | null>;
+    };
+  };
 }
 interface PwBrowser {
   newContext(options: { viewport: { width: number; height: number }; extraHTTPHeaders?: Record<string, string> }): Promise<{
@@ -110,7 +123,16 @@ export async function checkFirstView(input: {
         // 404·오류 화면에는 Key 가 없어 재도 의미가 없다. 열리지 않은 화면은 실패로 남긴다.
         return { scrollY: 0, inViewport: {}, httpError: response === null ? "응답이 없다" : `HTTP ${response.status()}` };
       }
+      // 모든 Key 가 그려질 때까지 먼저 기다린다. 한도 안에 안 그려진 Key 는 아래에서 첫 화면 밖으로 적힌다.
+      for (const key of input.keys) {
+        await page
+          .locator(`[data-ux-key="${key}"]`)
+          .first()
+          .waitFor({ state: "visible", timeout: KEY_WAIT_MS })
+          .catch(() => undefined);
+      }
       // 라이브 DOM 을 읽는 함수라 브라우저 안에서 돈다. `window` 는 이 파일의 타입 범위(node)에 없다.
+      // 스크롤은 Key 를 기다린 뒤에 읽는다. 본문이 그려진 뒤의 스크롤 위치가 사람이 보는 첫 화면이다.
       const scrollY = await page.evaluate(() => (globalThis as unknown as { scrollY: number }).scrollY);
       const inViewport: Record<string, boolean> = {};
       for (const key of input.keys) {

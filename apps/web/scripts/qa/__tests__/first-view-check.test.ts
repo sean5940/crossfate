@@ -9,29 +9,37 @@ const PHONE = { width: 375, height: 667 };
 function fakePlaywright(
   scrollY: number,
   box: { x: number; y: number; width: number; height: number } | null,
-  options: { status?: number; keyCount?: number } = {},
+  options: { status?: number; keyCount?: number; drawnAfterWait?: boolean } = {},
 ): ModuleLoader {
   const status = options.status ?? 200;
   return async () => ({
     chromium: {
       launch: async () => ({
-        newContext: async () => ({
-          newPage: async () => ({
-            goto: async () => ({ ok: () => status >= 200 && status < 300, status: () => status }),
-            evaluate: async () => scrollY,
-            locator: () => ({
-              count: async () => options.keyCount ?? 1,
-              first: () => ({
-                // 요소가 없을 때 실제 playwright 는 기본 30초를 기다리다 던진다. 가짜는 바로 던져 그 경로를 막는다.
-                boundingBox: async () => {
-                  if (options.keyCount === 0) throw new Error("locator.boundingBox: Timeout 30000ms exceeded");
-                  return box;
-                },
+        newContext: async () => {
+          // drawnAfterWait 면 load 직후에는 Key 가 아직 없고 waitFor 로 기다린 뒤에야 그려진다(스트리밍 경계가 늦게 풀린 화면).
+          let drawn = !options.drawnAfterWait;
+          return {
+            newPage: async () => ({
+              goto: async () => ({ ok: () => status >= 200 && status < 300, status: () => status }),
+              evaluate: async () => scrollY,
+              locator: () => ({
+                count: async () => (drawn ? (options.keyCount ?? 1) : 0),
+                first: () => ({
+                  waitFor: async () => {
+                    if (options.keyCount === 0) throw new Error("locator.waitFor: Timeout exceeded");
+                    drawn = true;
+                  },
+                  // 요소가 없을 때 실제 playwright 는 기본 30초를 기다리다 던진다. 가짜는 바로 던져 그 경로를 막는다.
+                  boundingBox: async () => {
+                    if (options.keyCount === 0) throw new Error("locator.boundingBox: Timeout 30000ms exceeded");
+                    return drawn ? box : null;
+                  },
+                }),
               }),
             }),
-          }),
-          close: async () => undefined,
-        }),
+            close: async () => undefined,
+          };
+        },
         close: async () => undefined,
       }),
     },
@@ -93,6 +101,16 @@ describe("첫 화면 점검 실행", () => {
 
     expect(result.exitCode).toBe(0);
     expect(result.stdout).toHaveLength(6);
+  });
+
+  it("Key 가 load 뒤에 그려지는 화면도 그려질 때까지 기다려 재고 종료 코드 0이다", async () => {
+    const result = await main(["--seed", "seed.json"], {
+      loadModule: fakePlaywright(0, { x: 10, y: 10, width: 100, height: 100 }, { drawnAfterWait: true }),
+      readFile: readSeed,
+    });
+
+    expect(result.exitCode).toBe(0);
+    expect(result.stdout.every((line) => line.endsWith("통과"))).toBe(true);
   });
 
   it("스크롤이 0이 아닌 측정이 있으면 종료 코드 1이다", async () => {
