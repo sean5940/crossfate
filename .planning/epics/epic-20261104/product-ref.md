@@ -1,9 +1,9 @@
 ---
 doc-type: product-ref
 product-project: crossfate
-product-commit: 4d17f02cb469829510deab6a716fa006198f1864
-approval: INDEX-epic-20261104@aa909a796c2e1d465eed0e610f8b5325c99f0c31
-approved-at: 2026-11-14T22:36:16+09:00
+product-commit: bc64d4f85c52b6ae96d432c591e37707c5e2e4fe
+approval: INDEX-epic-20261104@250b5598c470ab28474fc303586243cb03226ad7
+approved-at: 2026-11-15T00:07:36+09:00
 ---
 
 # epic-20261104 Product 참조

@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-14
 last-reviewed: 2026-11-14
-status: todo
+status: dropped
 epic-key: epic-20261104
 task-id: TASK-24
 deps: [TASK-0m]
@@ -49,3 +49,9 @@ superseded-by: null
 
 - 이 task 를 TASK-21 과 나눈 까닭: TC-039 는 작성 직후 green 일 것이 거의 확실해 red-first 검증에서 멈출 수 있다. 같은 task 에 두면 TC-049·034 작성까지 함께 멈춘다.
 - 판정 함수가 실제 `ui_lint` 와 갈리면 판정 함수를 `ui_lint` 에 맞춘다(테스트 계획 TC-039).
+
+### blocked 사유 (2026-11-14)
+
+멈춘 이유: 워커가 사람 판단이 필요하다고 멈췄다 (`needs_human`)
+재개 조건: 워커 로그·PR 본문에 남긴 질문의 답을 정한 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=needs_human · 워커가 적은 이유: TC-039 가 epic root 에서 이미 green(홈 카드 위반 0, 실제 ui_lint 출력 []) 인데 테스트 계획에 baseline: green 이 없어 PO 판단 필요(task V2), draft PR https://github.com/sean5940/crossfate/pull/529 · 세션 38dc513f-636c-47a0-a0c0-e8c48a6fdcb9 · 기록: ultra_run_one (2026-11-14)
