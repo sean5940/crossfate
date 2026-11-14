@@ -4,7 +4,7 @@
  *
  * 갈래(impl 판정 7). 위에서부터 차례로 본다:
  * - 결과·궁합이 없으면 404 이고 성별 없이 만든 결과는 그 결과 화면으로 보낸다.
- * - 이미 산 대상(열기 전·연 뒤·개발용 결제의 무료 기간 기록)은 그 결과·궁합 화면으로 보낸다. 판매가 닫힌 언어나 EU·영국 접속이어도 같다.
+ * - 이미 산 대상(열기 전·연 뒤·결제 확인 없는 무료 기간 기록. 개발용 결제가 이 기록을 남긴다)은 그 결과·궁합 화면으로 보낸다. 판매가 닫힌 언어나 EU·영국 접속이어도 같다.
  * - 사지 않았으면 판매 스위치가 꺼진 언어는 404 이고 EU·영국 같은 판매 불가 접속은 결제 불가 안내 한 구획만 그린다.
  * 궁합 미리보기 축 계산처럼 무거운 계산은 이 판정을 모두 지난 뒤에 한다.
  */
@@ -74,7 +74,7 @@ export type CheckoutRoute =
 export function checkoutRoute(
   viewKind: ReportView["kind"],
   offer: SaleOffer,
-  purchase: { settled: boolean } | null = null,
+  purchase: { settled: boolean } | null,
 ): CheckoutRoute {
   if (viewKind === "pre_open" || viewKind === "opened") return { kind: "purchased" };
   if (viewKind === "unchanged" && legacyBodyOpen({ kind: "unchanged" }, purchase)) return { kind: "purchased" };
