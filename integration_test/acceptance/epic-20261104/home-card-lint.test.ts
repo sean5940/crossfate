@@ -26,8 +26,10 @@ const HOME_CARD_FILES = [
 type ColorRule = "raw_color" | "ai_tell_hex";
 type ColorViolation = { line: number; rule: ColorRule; text: string };
 
-const HEX_RE = /(?<![\w&])#([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\w-])/g;
-const NEXT_RAW_RE = /\brgba?\(/;
+// Python `re` 의 `\w`·`\b` 는 한글 같은 유니코드 글자도 단어 문자로 본다. JS 의 `\w` 는 ASCII 만 봐서 `u` 플래그와
+// `[\p{L}\p{N}_]` 로 도구와 같은 경계를 쓴다(안 그러면 `색#3a3a3a` 를 도구는 넘기고 이 함수만 잡는다).
+const HEX_RE = /(?<![\p{L}\p{N}_&])#([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\p{L}\p{N}_-])/gu;
+const NEXT_RAW_RE = /(?<![\p{L}\p{N}_])rgba?\(/u;
 const IMPORT_RE = /^\s*(?:import\b|export\s+(?:\*|\{[^}]*\})\s+from\b|part\b)/;
 const COMMENT_PREFIXES = ["//", "/*", "*", "{/*"] as const;
 const AI_TELL_HEX = ["F4F1EA", "D97757", "0B0B0B", "111111"] as const;
@@ -86,10 +88,9 @@ function rulesOf(found: ColorViolation[]): string[] {
 describe("epic-20261104 홈 카드 색 리터럴", () => {
   it("TC-epic-20261104-039 판정 견본 넷이 ui_lint 두 규칙대로 나온다", () => {
     expect(uiLintColorViolations("x.tsx", "className='bg-card'")).toEqual([]);
-    expect(rulesOf(uiLintColorViolations("x.tsx", "color: '#3a3a3a'"))).toEqual(["raw_color"]);
+    expect(uiLintColorViolations("x.tsx", "color: '#3a3a3a'")).toEqual([{ line: 1, rule: "raw_color", text: "color: '#3a3a3a'" }]);
     expect(rulesOf(uiLintColorViolations("x.tsx", "background: '#F3F0EA'"))).toEqual(["ai_tell_hex", "raw_color"]);
-    expect(rulesOf(uiLintColorViolations("x.tsx", "rgb(1,2,3)"))).toEqual(["raw_color"]);
-  });
+    expect(rulesOf(uiLintColorViolations("x.tsx", "rgb(1,2,3)"))).toEqual(["raw_color"]);  });
 
   it("TC-epic-20261104-039 홈 카드 컴포넌트 파일에 raw_color·ai_tell_hex 위반이 0 이다", () => {
     expect(HOME_CARD_FILES.length).toBeGreaterThan(0);
