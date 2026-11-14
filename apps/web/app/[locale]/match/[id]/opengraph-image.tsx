@@ -8,7 +8,7 @@ import { buildMatchProfile, buildProfile, fallbackNames } from "@crossfate/narra
 import { fmt } from "@/i18n/format";
 import { getMessages } from "@/i18n/messages";
 import { pageLocale } from "@/i18n/server";
-import { PASTEL_TOKENS } from "@/lib/design/pastel-tokens";
+import { PASTEL_TOKENS, pastelFade } from "@/lib/design/pastel-tokens";
 import { typeEmblemPath } from "@/lib/design/type-emblems";
 import { findUnlockedPurchase } from "@/lib/purchase";
 import { getMatch, getReading } from "@/lib/store";
@@ -118,7 +118,8 @@ export default async function MatchOgImage({
           alignItems: "center",
           justifyContent: "center",
           background: PASTEL_TOKENS.ink,
-          backgroundImage: `radial-gradient(circle at 15% 0%, ${PASTEL_TOKENS.peach} 0%, transparent 55%), radial-gradient(circle at 90% 10%, ${PASTEL_TOKENS.lilac} 0%, transparent 55%)`,
+          // 빛은 같은 색의 알파 0 으로 끝낸다. `transparent` 로 끝내면 ink 면이 회색으로 탁해진다.
+          backgroundImage: `radial-gradient(circle at 15% 0%, ${PASTEL_TOKENS.peach} 0%, ${pastelFade(PASTEL_TOKENS.peach)} 55%), radial-gradient(circle at 90% 10%, ${PASTEL_TOKENS.lilac} 0%, ${pastelFade(PASTEL_TOKENS.lilac)} 55%)`,
           color: PASTEL_TOKENS.text,
           fontFamily: "sans-serif",
         }}

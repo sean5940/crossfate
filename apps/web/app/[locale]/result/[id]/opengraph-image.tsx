@@ -7,7 +7,7 @@ import { buildProfile, luckyItems } from "@crossfate/narrate";
 import { fmt } from "@/i18n/format";
 import { getMessages } from "@/i18n/messages";
 import { pageLocale } from "@/i18n/server";
-import { PASTEL_TOKENS } from "@/lib/design/pastel-tokens";
+import { PASTEL_TOKENS, pastelFade } from "@/lib/design/pastel-tokens";
 import { typeEmblemPath } from "@/lib/design/type-emblems";
 import { getReading } from "@/lib/store";
 import { requestOrigin, shareArtSrc } from "@/lib/typeArt";
@@ -83,7 +83,8 @@ export default async function OgImage({
           justifyContent: "center",
           padding: "0 80px",
           background: PASTEL_TOKENS.ink,
-          backgroundImage: `radial-gradient(circle at 8% 0%, ${PASTEL_TOKENS.peach} 0%, transparent 55%), radial-gradient(circle at 82% 50%, ${PASTEL_TOKENS.lilac} 0%, transparent 55%)`,
+          // 빛은 같은 색의 알파 0 으로 끝낸다. `transparent` 로 끝내면 ink 면이 회색으로 탁해진다.
+          backgroundImage: `radial-gradient(circle at 8% 0%, ${PASTEL_TOKENS.peach} 0%, ${pastelFade(PASTEL_TOKENS.peach)} 55%), radial-gradient(circle at 82% 50%, ${PASTEL_TOKENS.lilac} 0%, ${pastelFade(PASTEL_TOKENS.lilac)} 55%)`,
           color: PASTEL_TOKENS.text,
           fontFamily: "sans-serif",
         }}

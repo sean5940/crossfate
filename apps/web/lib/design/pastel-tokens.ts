@@ -23,6 +23,16 @@ export function pastelTokenValues(): readonly string[] {
 }
 
 /**
+ * 토큰 색의 알파 0 판(`#rrggbb00`)이다. 그라데이션을 투명으로 끝낼 때 `transparent` 대신 쓴다.
+ *
+ * `transparent` 는 투명한 검정이라 공유 이미지 렌더러(satori·resvg)가 그 사이를 검정 쪽으로 섞는다.
+ * 그러면 ink 면이 탁한 회색으로 나온다(S5 TC-epic-20261104-038 서명 실패). 같은 색에서 알파만 빼면 색이 흐려지지 않는다.
+ */
+export function pastelFade(token: (typeof PASTEL_TOKENS)[keyof typeof PASTEL_TOKENS]): string {
+  return `${token}00`;
+}
+
+/**
  * 전역 CSS 글에서 `--color-*` 테마 변수를 읽어 이름(앞 `--` 포함)과 값으로 낸다.
  * 값은 앞뒤 공백을 걷은 그대로다. 같은 이름이 두 번 나오면 먼저 나온 것을 둔다(`@theme` 블록이 앞에 있다).
  */
