@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-12
 last-reviewed: 2026-11-12
-status: todo
+status: done
 epic-key: epic-20261104
 task-id: TASK-0a
 deps: []
@@ -19,6 +19,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-epic-20261104-TASK-0a-20787de8f655
 ---
 
 # TASK-0a: ADR-0029 6절의 새 심볼을 타입 기본값 스텁으로 두고 공용 판정·분석 상수·지금 경로 픽스처는 실제로 채우며 copy-review-83.json 과 Source 대응표를 만든다

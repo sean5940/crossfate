@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-12
 last-reviewed: 2026-11-12
-status: todo
+status: done
 epic-key: epic-20261104
 task-id: TASK-5
 deps: [TASK-0m, TASK-1]
@@ -23,6 +23,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-epic-20261104-TASK-5-86d91c07955d-r1
 ---
 
 # TASK-5: 결과 화면을 유형 → 운세 요약 → 유료 안내 자리 → 세 묶음 접힘 목록 → 반응·시기 특징 순서로 조립해 result_section_open 을 보내고, 잠긴 궁합 화면을 유형 카드 → 잠긴 점수 → 안내 카드 → 보내기 상자로 그려 보내기 이벤트를 단다
@@ -62,3 +63,36 @@ superseded-by: null
 - TC 열여섯을 한 task 가 받는 까닭: 결과 화면과 잠긴 궁합 화면이 같은 안내 카드·막대 배치와 같은 시험 도움(`observeGuideEntryForTest`·`screenTextForTest`)을 써서 나누면 같은 파일을 두 task 가 고친다.
 - device_manual TC-epic-20261104-003(결과 화면 첫 화면에 유형 그림·이름)은 S5 에서 사람이 잰다. 화면 batch 를 끝낼 때 `ui-quality.md` 5절 순서로 375·1280 폭을 한 번 찍어 PR 본문에 붙인다.
 - 남은 위험: 앞 에픽 인수 시험(result-expectation-gap 001·003·007, e2-e3-54-23 의 timing_block 자리)이 이 PR 뒤 CIC-0002 에서 red 가 된다. CR 대상 넷은 CR 승인 뒤, 나머지는 하네스 시험 수정 경로가 고친다(INDEX N절).
+
+### blocked 사유 (2026-11-13)
+
+멈춘 이유: 워커가 런타임 도구(SDK·네트워크·권한)를 쓰지 못했거나 risk:high 검토에 필요한 교차 런타임을 쓸 수 없다 (`runtime_unavailable`)
+재개 조건: 런타임 환경을 고친 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=runtime_unavailable · 워커가 적은 이유: 하위 에이전트 호출이 Cloudflare 403 authentication_failed 로 세 번 연속 실패해 구현 계획과 구현을 맡길 수 없음 · 세션 c0fa91da-424d-49c9-9410-89b0ac143262 · 기록: ultra_run_one (2026-11-13)
+
+### blocked 사유 (2026-11-13)
+
+멈춘 이유: 워커가 사람 판단이 필요하다고 멈췄다 (`needs_human`)
+재개 조건: 워커 로그·PR 본문에 남긴 질문의 답을 정한 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=needs_human · 워커가 적은 이유: 멈춘 이유: 인수 시험 TC-004 는 테스트 계획이 해설 글에 앞말 붙은 유형 이름을 요구해 범위 밖 결정이 필요하고, 성별 없는 결과의 안내 카드가 막힌 길이라 방향 결정이 필요함(TC-001·TC-014 는 QA 소유 시험 쪽 원인) · 세션 09a6f5ec-e4b4-4ade-952c-6696c727c5ed · 기록: ultra_run_one (2026-11-13)
+
+### blocked 사유 (2026-11-13)
+
+멈춘 이유: 구현은 끝났는데 QA 소유 시험이 낡았거나 테스트 계획과 다르거나 ADR 대로 바꾼 이름을 아직 써서 그 시험을 고쳐야 통과한다(워커가 밝혔거나 검증이 래칫 red 를 그렇게 다시 읽었다) (`needs_test_fix`)
+재개 조건: QA 시험 수정 task 가 원 task PR 가지에서 시험을 고쳐 그 가지에 머지하면 하네스가 in_progress 로 돌리고 고아 복구가 다시 검증한다(pipeline.yaml test_fix: auto). 꺼져 있었으면 `sdlc model-config-set test_fix auto` 로 켠 뒤 `sdlc model-task-unblock <epic> <task>` 를 부르면 미룬 요청으로 시험 수정 task 를 연다
+근거: 워커 마커 BLOCK_REASON=needs_test_fix · 워커가 적은 이유: 구현은 끝났고 QA 소유 시험 셋만 고치면 된다(수리 세션 결정대로 TC-001·TC-014, 결정 (1)이 바꾼 유형 페이지 본문 골든 하나 추가). · 세션 4649ed61-e2c5-455b-b4e0-e740af07d437 · 기록: ultra_run_one (2026-11-13)
+
+### 시험 수정 요청 (2026-11-13)
+
+QA 시험 수정 task TASK-17 를 만들었다. 대상: `integration_test/acceptance/epic-20261104/task5-entry.test.ts`, `integration_test/acceptance/epic-20261104/task5-result.test.ts`, `test/acceptance/seo-geo-aeo/golden-body-text.test.ts`. 그 PR 은 이 task PR 가지 `feat/epic-20261104-TASK-5` 로 올라간다. 머지되면 하네스가 이 task 를 in_progress 로 돌리고 고아 복구가 다시 검증한다.
+
+### 시험 수정 머지 (2026-11-13, TASK-17)
+
+QA 시험 수정 task TASK-17 PR #503 가 에픽 브랜치에 머지됐다. 하네스가 이 task 를 in_progress 로 돌렸고 고아 복구가 에픽 브랜치를 이 PR 에 합친 뒤 구현 문서에 결정 기록 줄을 더하고 다시 검증한다.
+
+### S5 되돌림 1회차 (2026-11-14)
+
+다시 연 이유: S5 가 이 task 의 TC 로 결함을 재현했다. L0 가 done 에서 todo 로 다시 열었다
+고칠 결함: S5 기기 서명 fail: TC-epic-20261104-003 (SGN-epic-20261104-01), S5 기기 서명 fail: TC-epic-20261104-034 (SGN-epic-20261104-02), S5 기기 서명 fail: TC-epic-20261104-038 (SGN-epic-20261104-03)
+고칠 것: 실패 TC TC-epic-20261104-003, TC-epic-20261104-034, TC-epic-20261104-038 가 통과하도록 구현을 고친다. 인수 테스트와 테스트 실행 환경은 잠금 대상이라 고치지 않는다
+근거: 상태 디렉토리 `stages/<epic>/S5.back-edge.json` · sha256 앞 12자 c3ec5421f1c2

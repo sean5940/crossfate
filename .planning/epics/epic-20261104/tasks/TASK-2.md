@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-12
 last-reviewed: 2026-11-12
-status: todo
+status: done
 epic-key: epic-20261104
 task-id: TASK-2
 deps: [TASK-0m]
@@ -22,6 +22,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-epic-20261104-TASK-2-f2cc8103adda-r1
 ---
 
 # TASK-2: 생년월일·초대 폼을 개인정보 요약 → 생년월일 칸 → 나머지 칸 → 안내 전문 → 제출 순서로 옮기고 초대 화면을 소유 쿠키로 가른 역할별 배치와 invite_view·invite_submit 이벤트로 그린다
@@ -61,3 +62,52 @@ superseded-by: null
 - 시험 파일 머리 문구 단언은 `assertInviteCopy`(이 task 가 채우는 `getInviteFormMessages`)만 부른다(INDEX 3절).
 - device_manual TC-epic-20261104-003 의 초대 화면 측정(375×667 에서 「내 생년월일」 칸이 첫 화면 안)은 S5 에서 사람이 잰다. 이 task 의 화면 batch 를 끝낼 때 `ui-quality.md` 5절 순서로 375·1280 폭을 한 번 찍어 PR 본문에 붙인다.
 - 남은 위험: 처리방침 링크 높이 44px·본문 크기 글은 클래스로만 정해지고 자동 TC 가 보지 않는다. S5 대비·첫 화면 검사가 본다.
+
+### blocked 사유 (2026-11-13)
+
+멈춘 이유: 구현은 끝났는데 QA 소유 시험이 낡았거나 테스트 계획과 다르거나 ADR 대로 바꾼 이름을 아직 써서 그 시험을 고쳐야 통과한다(워커가 밝혔거나 검증이 래칫 red 를 그렇게 다시 읽었다) (`needs_test_fix`)
+재개 조건: QA 시험 수정 task 가 원 task PR 가지에서 시험을 고쳐 그 가지에 머지하면 하네스가 in_progress 로 돌리고 고아 복구가 다시 검증한다(pipeline.yaml test_fix: auto). 꺼져 있었으면 `sdlc model-config-set test_fix auto` 로 켠 뒤 `sdlc model-task-unblock <epic> <task>` 를 부르면 미룬 요청으로 시험 수정 task 를 연다
+근거: 워커 마커 BLOCK_REASON=needs_test_fix · 워커가 적은 이유: 구현과 draft PR 은 끝났고 QA 소유 초대 HTML 골든(TC-seo-geo-aeo-010)만 다시 뽑으면 된다 · 세션 f1b5a4fc-8170-4011-8b8c-649e3d58b5f2 · 기록: ultra_run_one (2026-11-13)
+
+### 시험 수정 요청 (2026-11-13)
+
+QA 시험 수정 task TASK-7 를 만들었다. 대상: `test/acceptance/seo-geo-aeo/__golden__/private-invite.ko.html`. 그 PR 은 이 task PR 가지 `feat/epic-20261104-TASK-2` 로 올라간다. 머지되면 하네스가 이 task 를 in_progress 로 돌리고 고아 복구가 다시 검증한다.
+
+### 시험 수정 머지 (2026-11-13, TASK-7)
+
+QA 시험 수정 task TASK-7 PR #475 가 에픽 브랜치에 머지됐다. 하네스가 이 task 를 in_progress 로 돌렸고 고아 복구가 에픽 브랜치를 이 PR 에 합친 뒤 구현 문서에 결정 기록 줄을 더하고 다시 검증한다.
+
+### base 충돌 되돌림 (2026-11-13)
+
+무슨 일: 워커 뒤 검증 에서 PR 가지가 epic root 와 충돌했다. 막지 않고 task 를 todo 로 되돌렸다
+다음: 다음 워커 기동 때 하네스가 병합 중 worktree 를 준비하고 그 task 를 집은 워커가 충돌을 푼다
+근거: PR #473 · head f5ffca6 · base epic/epic-20261104 · 검증: sdlc_task_verify (2026-11-13)
+
+### blocked 사유 (2026-11-13)
+
+멈춘 이유: PR 이 이 task 역할의 소유 범위 밖이나 다른 역할 소유 경로를 바꿨다(또는 세션이 메인 체크아웃·상태를 바꿨다) (`scope_violation`)
+재개 조건: 범위 밖 변경을 PR 에서 빼거나 소유 역할의 task 로 옮긴 뒤 todo 로 되돌린다
+근거: PR #473 · head 1832786 · scope: {"git_only": [], "own": [".planning/epics/epic-20261104/impl/TASK-2.md", ".planning/epics/epic-20261104/impl/TASK-7.md"], "partial": false, "paths": 19, "role": "engineer", "violations": [{"kind": "foreign_owned", "path": "test/acceptance/seo-geo-aeo/__golden__/private-invite.ko.html", "repo": "source"}]} · 검증: sdlc_task_verify (2026-11-13)
+
+### 시험 수정 머지 (2026-11-13, TASK-11)
+
+QA 시험 수정 task TASK-11 PR #489 가 에픽 브랜치에 머지됐다. 하네스가 이 task 를 in_progress 로 돌렸고 고아 복구가 에픽 브랜치를 이 PR 에 합친 뒤 구현 문서에 결정 기록 줄을 더하고 다시 검증한다.
+
+### S5 되돌림 1회차 (2026-11-14)
+
+다시 연 이유: S5 가 이 task 의 TC 로 결함을 재현했다. L0 가 done 에서 todo 로 다시 열었다
+고칠 결함: S5 기기 서명 fail: TC-epic-20261104-003 (SGN-epic-20261104-01), S5 기기 서명 fail: TC-epic-20261104-034 (SGN-epic-20261104-02), S5 기기 서명 fail: TC-epic-20261104-038 (SGN-epic-20261104-03)
+고칠 것: 실패 TC TC-epic-20261104-003, TC-epic-20261104-034, TC-epic-20261104-038 가 통과하도록 구현을 고친다. 인수 테스트와 테스트 실행 환경은 잠금 대상이라 고치지 않는다
+근거: 상태 디렉토리 `stages/<epic>/S5.back-edge.json` · sha256 앞 12자 c3ec5421f1c2
+
+### blocked 사유 (2026-11-14)
+
+멈춘 이유: 이 task 의 TC 실행 수가 진입 웨이브에서 얼린 TC 별 테스트 수(잠금 기록 tc_counts)와 다르거나 skip 이 있거나 red 다 (`tc_mismatch`)
+재개 조건: TC 이름 앞머리·skip·실패를 고친 커밋을 PR 브랜치에 올린 뒤 todo 로 되돌린다
+근거: PR #508 · head f644798 · tests: {"red": ["TC-epic-20261104-026", "TC-epic-20261104-027"]} · {"assigned": ["TC-epic-20261104-022", "TC-epic-20261104-023", "TC-epic-20261104-024", "TC-epic-20261104-025", "TC-epic-20261104-026", "TC-epic-20261104-027", "TC-epic-20261104-041"], "counts": {"TC-epic-20261104-022": {"run": 2, "skipped": 0}, "TC-epic-20261104-023": {"run": 2, "skipped": 0}, "TC-epic-20261104-024": {"run": 6, "skipped": 0}, "TC-epic-20261104-025": {"run": 4, "skipped": 0}, "TC-ep… · 검증: sdlc_task_verify (2026-11-14)
+
+### blocked 사유 (2026-11-14)
+
+멈춘 이유: 메인 루트 설정으로 다시 돌린 게이트가 red 다 (`gate_red`)
+재개 조건: 게이트 red 원인을 고친 커밋을 PR 브랜치에 올린 뒤 todo 로 되돌린다
+근거: PR #508 (https://github.com/sean5940/crossfate/pull/508) · head 69e6e25 · 게이트: GATE_VERIFY_RESULT=red checks=5 sha=69e6e25d tree=3eaf526a098a191c347446f06d916a6e70e4b396 tests=unset · 실패: gate: corepack pnpm test --exclude '**/acceptance/**' · 검증: ultra_verify (2026-11-14)
