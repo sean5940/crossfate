@@ -615,8 +615,11 @@ try {
     noTimeBody.includes(resultLayout.ko.birthTimeNotice));
 
   // 성별을 고르지 않은 결과는 10년 단위 흐름 구획을 만들지 않는다(UX-result-expectation-gap-02, Q-35).
+  // 본문 글자가 아니라 구획 제목 버튼으로 본다. 만든 브라우저에 보이는 성별 고르기 안내 문장에도 같은 낱말이 든다.
+  const noGenderLuckToggles = await page.locator(SECTION_TOGGLE).filter({ hasText: koUi.fortune.luckTitle }).count();
   check("성별을 밝히지 않으면 10년 단위 흐름 구획이 없다",
-    !noTimeBody.includes(koUi.fortune.luckTitle));
+    noGenderLuckToggles === 0,
+    `구획 ${noGenderLuckToggles}개`);
   const noGenderUrl = page.url();
 
   console.log("\n[7-2] 성별 없는 결과에서 상세 리포트로");
