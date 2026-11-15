@@ -11,7 +11,7 @@ import type { FaqItem } from "@/server/seo/json-ld";
 
 import { SYSTEM_NAMES_KO, SYSTEM_ORDER, SYSTEM_VALUE_LABELS_KO, SYSTEM_VALUE_SHORT_KO } from "./system-values";
 import type { SystemId } from "./system-values";
-import { getTypeProfiles, typeProfile } from "./type-profiles";
+import { LEADING_LIFT_MIN, getTypeProfiles, typeProfile } from "./type-profiles";
 import type { TypeProfile, TypeProfilesFile } from "./type-profiles";
 
 const KEY_BY_SLUG: ReadonlyMap<string, TypeKey> = new Map(
@@ -106,10 +106,43 @@ function leadingNames(profile: TypeProfile, system: SystemId): readonly string[]
 const maskNames = (text: string, names: readonly string[]): string => names.reduce((rest, name) => rest.split(name).join(MASK), text);
 
 /**
+ * 끌림이 `LEADING_LIFT_MIN` 미만인 값은 `chooseLeading` 이 하나도 못 고른 체계에서 가장 큰 값일 뿐이라 평균보다 조금 높을 뿐이다.
+ * 그런 값을 이 낱말로 말하면 통계보다 세게 말한 것이다. 문구를 훑어 걸린 낱말을 더한다.
+ */
+export const STRONG_CLAIM_WORDS: readonly string[] = [
+  "눈에 띄게",
+  "가장 눈에 띄",
+  "두드러지",
+  "훨씬",
+  "가장 자주",
+  "가장 많이",
+  "가장 앞서",
+  "압도적",
+  "대부분",
+  "월등",
+  "단연",
+];
+
+/** 그 유형 그 체계 끌린 값 가운데 끌림이 `LEADING_LIFT_MIN` 미만인 값이다. 통계 칸이 없으면 약하다고 보지 않는다. */
+function weakLeadingIds(profile: TypeProfile, system: SystemId): readonly string[] {
+  return profile.leading[system].filter((id) => {
+    const stat = profile.systems[system].find((item) => item.value === id);
+    return stat !== undefined && stat.lift < LEADING_LIFT_MIN;
+  });
+}
+
+/** 글이 그 값을 가리키는 이름이다. 수비학 짧은 이름은 숫자 하나라 다른 숫자에 걸리므로 라벨(`생명수 7`)만 쓴다. */
+const mentionNames = (system: SystemId, id: string): readonly string[] =>
+  system === "numerology" ? [SYSTEM_VALUE_LABELS_KO[system][id] ?? ""] : [SYSTEM_VALUE_SHORT_KO[system][id] ?? "", SYSTEM_VALUE_LABELS_KO[system][id] ?? ""];
+
+const strongWordIn = (text: string): string | undefined => STRONG_CLAIM_WORDS.find((word) => text.includes(word));
+
+/**
  * 문구 32개가 ADR-0032 2.2 규칙을 지키는지 본다. 위반마다 `<유형 키>: <이유>` 한 줄이고 지키면 빈 목록이다.
  * 규칙: 32 키가 모두 있고 그 밖 키가 없다 / 풀이·질문·답이 비지 않았다 / 풀이마다 그 체계 끌린 값의 짧은 이름이 모두 든다 /
  * 첫째 질문에 유형 이름과 사주 첫 값이 든다 / 둘째 질문에 서양·수비학·태국 값 이름 하나가 든다 /
- * 네 체계 절 본문이 유형끼리 다르다 / 값 이름을 가린 풀이가 같은 체계의 다른 유형과 같지 않다(같은 틀 복사).
+ * 네 체계 절 본문이 유형끼리 다르다 / 값 이름을 가린 풀이가 같은 체계의 다른 유형과 같지 않다(같은 틀 복사) /
+ * 끌림이 `LEADING_LIFT_MIN` 미만인 값의 체계 풀이와 그 값을 말하는 FAQ 답에 `STRONG_CLAIM_WORDS` 가 없다(통계보다 세게 말하지 않는다).
  */
 export function validateTypePageCopy(
   copy: Readonly<Record<TypeKey, TypePageCopy>> = TYPE_PAGE_COPY_KO,
@@ -155,6 +188,18 @@ export function validateTypePageCopy(
       const sameBody = masked.get(maskedBody);
       if (sameBody === undefined) masked.set(maskedBody, typeKey);
       else problems.push(`${typeKey}: ${SYSTEM_NAMES_KO[system]} 풀이가 ${sameBody} 와 값 이름만 다르다`);
+
+      for (const id of weakLeadingIds(profile, system)) {
+        const short = SYSTEM_VALUE_SHORT_KO[system][id] ?? "";
+        const bodyWord = strongWordIn(body);
+        if (bodyWord !== undefined) problems.push(`${typeKey}: ${SYSTEM_NAMES_KO[system]} 풀이가 끌림 ${LEADING_LIFT_MIN} 미만인 ${short} 을(를) 센 말 "${bodyWord}" 로 풀었다`);
+        const names = mentionNames(system, id).filter((name) => name !== "");
+        typeCopy.faq.forEach((item, index) => {
+          if (!names.some((name) => `${item.question}\n${item.answer}`.includes(name))) return;
+          const faqWord = strongWordIn(item.answer);
+          if (faqWord !== undefined) problems.push(`${typeKey}: FAQ ${index + 1} 답이 끌림 ${LEADING_LIFT_MIN} 미만인 ${short} 을(를) 센 말 "${faqWord}" 로 말한다`);
+        });
+      }
     }
 
     const [first, second] = typeCopy.faq;

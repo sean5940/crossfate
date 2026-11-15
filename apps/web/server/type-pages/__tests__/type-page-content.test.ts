@@ -6,6 +6,7 @@ import { TYPE_PAGE_COPY_KO, TYPE_PAGE_UI_COPY_KO } from "@/content/type-pages/ty
 import type { TypePageCopy } from "@/content/type-pages/type-pages.ko";
 
 import { SYSTEM_VALUE_LABELS_KO, SYSTEM_VALUE_SHORT_KO } from "../system-values";
+import type { SystemId } from "../system-values";
 import {
   typeFaqItems,
   typePageCopyViolations,
@@ -16,6 +17,7 @@ import {
   validateTypePageCopy,
 } from "../type-page-content";
 import { getTypeProfiles } from "../type-profiles";
+import type { TypeProfilesFile } from "../type-profiles";
 
 /**
  * 유형 32개의 통계와 문구를 합성 값으로 대체한다. 실제 생성 파일과 실제 문구는 이 시험이 보지 않는다
@@ -216,6 +218,45 @@ describe("validateTypePageCopy", () => {
   it("통계가 없는 유형은 통계가 없다고 짚는다", () => {
     const profiles = getTypeProfiles();
     expect(validateTypePageCopy(full, { ...profiles, types: without(profiles.types, KEY(4)) })).toEqual([`${KEY(4)}: 통계가 없다`]);
+  });
+
+  describe("끌림이 약한 값을 센 말로 쓴 문구", () => {
+    /** `typeKey` 유형의 `system` 끌린 값 하나가 `lift` 만큼만 끌리는 통계다. 1번째 유형 사주 값은 갑목이다. */
+    function withLift(typeKey: string, system: SystemId, lift: number): TypeProfilesFile {
+      const profiles = getTypeProfiles();
+      const profile = profiles.types[typeKey];
+      if (profile === undefined) throw new Error(`합성 통계에 없는 유형: ${typeKey}`);
+      const value = profile.leading[system][0] ?? "";
+      const stats = [{ value, share: 0.1, lift }];
+      return { ...profiles, types: { ...profiles.types, [typeKey]: { ...profile, systems: { ...profile.systems, [system]: stats } } } };
+    }
+    const strongSaju = patched(KEY(1), (c) => ({ ...c, systems: { ...c.systems, saju: `${KEY(1)} 쪽 하루를 갑목으로 읽어요. 갑목이 훨씬 자주 나와요.` } }));
+    const strongFaq = patched(KEY(1), (c) => ({ ...c, faq: [{ ...c.faq[0], answer: "일간 갑목이 눈에 띄게 많이 나와요." }, c.faq[1]] }));
+
+    it("끌림이 1.25 에 못 미치는 값의 풀이에 `훨씬` 이 있으면 그 풀이를 짚는다", () => {
+      expect(validateTypePageCopy(strongSaju, withLift(KEY(1), "saju", 1.2499))).toEqual([
+        `${KEY(1)}: 사주 풀이가 끌림 1.25 미만인 갑목 을(를) 센 말 "훨씬" 로 풀었다`,
+      ]);
+    });
+
+    it("끌림이 정확히 1.25 이면 같은 풀이도 짚지 않는다", () => {
+      expect(validateTypePageCopy(strongSaju, withLift(KEY(1), "saju", 1.25))).toEqual([]);
+    });
+
+    it("끌림이 약한 값을 말하는 FAQ 답에 `눈에 띄게` 가 있으면 그 답을 짚는다", () => {
+      expect(validateTypePageCopy(strongFaq, withLift(KEY(1), "saju", 1.1))).toEqual([
+        `${KEY(1)}: FAQ 1 답이 끌림 1.25 미만인 갑목 을(를) 센 말 "눈에 띄게" 로 말한다`,
+      ]);
+    });
+
+    it("약한 값이 아닌 다른 값을 말하는 FAQ 답의 센 말은 짚지 않는다", () => {
+      const otherFaq = patched(KEY(1), (c) => ({ ...c, faq: [c.faq[0], { ...c.faq[1], answer: "양자리가 눈에 띄게 많이 나와요." }] }));
+      expect(validateTypePageCopy(otherFaq, withLift(KEY(1), "saju", 1.1))).toEqual([]);
+    });
+
+    it("약한 값을 말해도 센 말이 없으면 짚지 않는다", () => {
+      expect(validateTypePageCopy(full, withLift(KEY(1), "saju", 1.1))).toEqual([]);
+    });
   });
 });
 
