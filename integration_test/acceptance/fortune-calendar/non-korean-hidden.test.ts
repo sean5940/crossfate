@@ -203,6 +203,14 @@ function withoutFortuneElements(html: string): string {
   }
 }
 
+/**
+ * epic-20261115-2 가 공유 부품에 단 Key 속성(`ux.epic_20261115_2.*`)만 지운 HTML 이다. 요소와 다른 속성은 그대로 둔다.
+ * 그 에픽은 속성만 더했으므로 이 속성을 빼면 골든을 뽑을 때의 렌더와 견줄 수 있다.
+ */
+function withoutShareTagKeys(html: string): string {
+  return html.replace(/ data-ux-key="ux\.epic_20261115_2\.[^"]*"/g, "");
+}
+
 function goldenOf(locale: string, kind: "match" | "result"): string | null {
   try {
     return readFileSync(`${GOLDEN_DIR}${locale}.${kind}.html`, "utf8");
@@ -313,7 +321,7 @@ describe("한국어가 아닌 페이지", () => {
           if (counts.getKeptDeepPanels + counts.loadPeriodDeepBody + groupAreaCalls > 0) {
             problems.push(`${tag}: 호출 getKeptDeepPanels ${counts.getKeptDeepPanels} loadPeriodDeepBody ${counts.loadPeriodDeepBody} getResultGroupArea ${groupAreaCalls}`);
           }
-          if (session.name === "O" && one.golden !== null && withoutFortuneElements(rendered.html) !== goldenOf(locale, one.golden)) {
+          if (session.name === "O" && one.golden !== null && withoutFortuneElements(withoutShareTagKeys(rendered.html)) !== goldenOf(locale, one.golden)) {
             problems.push(`${tag}: 골든과 다르다`);
           }
         }

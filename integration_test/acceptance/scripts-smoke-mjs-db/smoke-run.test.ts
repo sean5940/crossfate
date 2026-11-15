@@ -41,9 +41,10 @@ describe("연기 테스트", () => {
     expect(RUN_ID).toBe("smoke-20261114T120000Z-a1b2c3");
     expect(SMOKE_RUN_ID_PATTERN.test(RUN_ID)).toBe(true);
     const expectedHeaders = { [SMOKE_TOKEN_HEADER]: TEST_SECRET, [SMOKE_RUN_HEADER]: RUN_ID };
-    expect(smokeBrowserContextOptions(TEST_SECRET, RUN_ID).extraHTTPHeaders).toEqual(expectedHeaders);
+    // epic-20261115-2(ADR-0034 2.4)가 문맥 헤더에 착지 제외 표지 `x-crossfate-smoke: 1` 을 더했다. 표지 헤더 두 값의 뜻은 그대로다.
+    expect(smokeBrowserContextOptions(TEST_SECRET, RUN_ID).extraHTTPHeaders).toEqual({ "x-crossfate-smoke": "1", ...expectedHeaders });
     expect(smokeMarkerHeaders(TEST_SECRET, RUN_ID)).toEqual(expectedHeaders);
-    expect(smokeBrowserContextOptions(null, RUN_ID).extraHTTPHeaders).toEqual({});
+    expect(smokeBrowserContextOptions(null, RUN_ID).extraHTTPHeaders).toEqual({ "x-crossfate-smoke": "1" });
 
     const finish = async (answer: CheckAnswer, stepsExitCode: 0 | 1) => {
       const double = markerCheckDouble({ baseUrl: BASE_URL, answer });

@@ -89,10 +89,18 @@ function isUpdatingSnapshots(): boolean {
   return state.snapshotState?._updateSnapshot === "all";
 }
 
+/**
+ * epic-20261115-2 가 공유 부품에 단 Key 속성(`ux.epic_20261115_2.*`)만 지운 HTML 이다. 요소와 다른 속성은 그대로 둔다.
+ * 그 에픽은 속성만 더했으므로 이 속성을 빼면 골든을 뽑을 때의 렌더와 견줄 수 있다.
+ */
+function withoutShareTagKeys(html: string): string {
+  return html.replace(/ data-ux-key="ux\.epic_20261115_2\.[^"]*"/g, "");
+}
+
 // 골든이 없으면 vitest 가 조용히 새로 쓰므로, -u 가 아닐 때는 파일이 있는지 먼저 단언한다.
 async function expectGolden(html: string, path: string) {
   if (!isUpdatingSnapshots()) expect(existsSync(path), `골든 파일이 없다: ${path}`).toBe(true);
-  await expect(html).toMatchFileSnapshot(path);
+  await expect(withoutShareTagKeys(html)).toMatchFileSnapshot(path);
 }
 
 describe("단계를 닫은 궁합·결과 페이지", () => {
