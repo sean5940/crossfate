@@ -377,6 +377,7 @@
     "badInvite": "邀請連結不正確。",
     "badPlace": "請從列表重新選擇出生地。",
     "underAge": "未滿 14 歲無法使用。我們沒有確認監護人同意的程序，因此不收集未滿 14 歲者的資料。",
+    "underAgeMin": "Readings are only available for people aged {minAge} or older. Please check the date of birth.",
     "needConsent": "請勾選已了解無法撤回購買，並已看過預覽。",
     "notOwner": "這個結果不是在這個瀏覽器建立的，所以無法在這裡刪除。請寄信到隱私權政策中的聯絡信箱提出申請。",
     "deleteConfirm": "請勾選已了解刪除後無法復原。",
