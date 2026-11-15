@@ -201,6 +201,12 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 - `handleSmokeMarkerCheck`: 저장소가 던지면 값 없이 `smoke_marker_check_failed` 한 줄을 남긴다(ADR 2.7 실패 관측).
 - 테스트: scripts/smoke-lib.test.mjs ← V2 — 기존 케이스 1개 기대값을 `failed`·1 로 바꾸고 「확인 요청은 리다이렉트를 따르지 않고 3xx 면 failed 이다」 1개 추가. revert-to-red: 0개 분기를 끄고 `redirect` 를 빼자 두 케이스 red, 원복 뒤 green.
 
+게이트 red 재확인(2026-11-15, 하네스가 `gate_red` 로 다시 연 뒤):
+- 검증 게이트의 red 는 head `4363d7b3` 코드가 아니라 이 worktree 에 남은 빌드 산출물 때문이었다. 위 Worker 번들 확인에서 돌린 `opennextjs-cloudflare build` 가 `apps/web/.open-next/server-functions/default/` 아래에 소스 트리 사본을 만들고 그 안에 `*.test.ts` 47개가 들어 있었다. `.open-next` 는 gitignore 대상이라 `git status` 에 안 보이지만 루트 vitest 는 이 사본까지 모아 돌린다. 사본 안의 `period-actions.test.ts` 가 모듈 대체 경로가 어긋나 `revalidatePath` 의 `static generation store missing` 으로 5건 실패했다.
+- 같은 head 에서 `corepack pnpm test --exclude '**/acceptance/**' --exclude '**/.open-next/**'` 는 391파일 4174건 통과였다. 실패 파일 수(438 − 391 = 47)가 사본 시험 수와 같다.
+- `.open-next` 안 `*.test.*` 47개를 `git add -f` 뒤 `git rm -f` 로 지우고 게이트 래퍼를 다시 돌리자 `GATE_VERIFY_RESULT=green checks=5 sha=4363d7b3 tree=0761e4d68a0cc57b1a937f7ee02610dc7ea2baa5` 였다. 코드는 바꾸지 않았다.
+- 이 저장소에서 `opennextjs-cloudflare build`·`cf:preview` 를 돌린 worktree 는 같은 거짓 red 를 낸다. 루트 `vitest.config.ts` 에 `.open-next` 제외를 두는 것은 이 task 범위(2절) 밖이라 하지 않았다.
+
 ## N. Notes
 
 - 인수 시험이 구현에 기대는 시그니처(읽기만 했고 고치지 않는다):
