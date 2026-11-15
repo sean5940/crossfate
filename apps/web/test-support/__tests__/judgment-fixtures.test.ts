@@ -3,10 +3,16 @@
  * 대조표 열여섯 행이 모두 `unverifiable` 이라 고친 판정은 0개다(고친 판정 0 - 근거 보기에 규칙 출처 없음).
  * 그래서 고친 판정이 있을 때의 도출은 합성 표로 미리 고정한다.
  */
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+
 import { SUB_AXIS_IDS, TYPE_KEYS } from "@crossfate/axes";
+import { julianDayNumber, termJdn } from "@crossfate/engines";
+import { MATCH_AXES } from "@crossfate/match";
 import { JUDGMENT_AUDIT, auditSystemOf, dependentSystems, fixedSystems } from "@crossfate/narrate";
 import type { JudgmentAuditRow } from "@crossfate/narrate";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import {
   DEPENDENT_SYSTEMS,
@@ -18,6 +24,9 @@ import {
 import { buildResultReading } from "@/server/result-view/result-reading";
 import { TRAIT_AXES } from "@/server/result-view/timing-item";
 
+import { judgmentValueOf, readJudgmentGolden, sentencesForValue } from "../judgment-golden";
+import type { JudgmentGoldenCase } from "../judgment-golden";
+import { findOppositeSentences } from "../opposite-sentence-scan";
 import {
   REGRESSION_FIXTURE_INPUTS,
   REGRESSION_LOCALES,
@@ -270,5 +279,199 @@ describe("회귀 기준 스냅숏", () => {
       draft.subAxes.A2 = 99;
     });
     expect(diffOutsideFixed(base, after, ["axis:A1"])).toEqual(["subAxes.A2"]);
+  });
+});
+
+describe("판정 골든 점검(고친 판정 0 - 근거 보기에 규칙 출처 없음)", () => {
+  // 대조표 열여섯 행이 모두 unverifiable 이라 대조할 행(match·mismatch)이 없고 골든은 빈 배열이다.
+  // 그래서 행마다·값마다·경계 단언은 0건 통과한다. 케이스가 생기면 같은 점검이 바로 걸리도록 점검 함수를 합성 표로 먼저 고정한다.
+  const comparedRows = (audit: readonly JudgmentAuditRow[]) =>
+    audit.filter((row) => row.verdict === "match" || row.verdict === "mismatch");
+
+  /** 대조할 행마다 값 케이스 하나 이상과 경계 앞뒤 케이스 하나씩이 있는지, 케이스 형식이 맞는지 본다. */
+  function goldenShapeProblems(
+    cases: readonly JudgmentGoldenCase[],
+    audit: readonly JudgmentAuditRow[],
+  ): string[] {
+    const problems: string[] = [];
+    for (const row of comparedRows(audit)) {
+      const own = cases.filter((c) => c.system === row.system);
+      for (const value of row.values) {
+        if (!own.some((c) => c.expectedValue === value.value)) problems.push(`${row.system}/${value.value}: no case`);
+      }
+      for (const side of ["below", "above"] as const) {
+        if (!own.some((c) => c.boundary === side)) problems.push(`${row.system}: no ${side} case`);
+      }
+    }
+    for (const c of cases) {
+      if (c.handComputation.trim() === "") problems.push(`${c.id}: empty handComputation`);
+      if (!audit.some((row) => row.system === c.system)) problems.push(`${c.id}: unknown system ${c.system}`);
+    }
+    return problems;
+  }
+
+  /** 입력의 출생일이 12 절의 앞뒤 해 절입일에서 하루 안에 드는 케이스를 낸다. */
+  function nearTermCases(cases: readonly JudgmentGoldenCase[]): string[] {
+    return cases
+      .filter((c) => {
+        const [year = 0, month = 1, day = 1] = c.input.date.split("-").map(Number);
+        const birth = julianDayNumber(year, month, day);
+        return [year - 1, year, year + 1].some((y) =>
+          Array.from({ length: 12 }, (_, index) => index).some((index) => Math.abs(birth - termJdn(y, index)) <= 1),
+        );
+      })
+      .map((c) => c.id);
+  }
+
+  const fixedRow = (over: Partial<JudgmentAuditRow> = {}): JudgmentAuditRow =>
+    makeRow({
+      system: "axis:A1",
+      subAxis: "A1",
+      verdict: "mismatch",
+      values: ["A1_positive", "A1_negative"].map((value) => ({ value, sourceMeaning: "", sentences: [] })),
+      ...over,
+    });
+
+  const goldenCase = (over: Partial<JudgmentGoldenCase>): JudgmentGoldenCase => ({
+    id: "g01",
+    system: "axis:A1",
+    input: { date: "1990-05-15" },
+    expectedValue: "A1_positive",
+    boundary: "none",
+    handComputation: "손으로 센 과정",
+    ...over,
+  });
+
+  it("커밋한 판정 골든은 형식 문제가 없다", async () => {
+    expect(goldenShapeProblems(await readJudgmentGolden(), JUDGMENT_AUDIT)).toEqual([]);
+  });
+
+  it("값 케이스와 경계 앞뒤 케이스가 빠지면 합성 표에서 문제로 잡는다", () => {
+    const problems = goldenShapeProblems([goldenCase({})], [fixedRow()]);
+    expect(problems.sort()).toEqual([
+      "axis:A1/A1_negative: no case",
+      "axis:A1: no above case",
+      "axis:A1: no below case",
+    ]);
+  });
+
+  it("커밋한 판정 골든 입력은 12 절 절입일 하루 안에 들지 않는다", async () => {
+    expect(nearTermCases(await readJudgmentGolden())).toEqual([]);
+  });
+
+  it("출생일이 입춘 절입일이면 합성 케이스를 절입일 근처로 잡는다", () => {
+    const onTerm = goldenCase({ id: "near", input: { date: "1990-02-04" } });
+    const far = goldenCase({ id: "far" });
+    expect(nearTermCases([onTerm, far])).toEqual(["near"]);
+  });
+
+  it("고친 행마다 지금 판의 판정 값이 기대 값과 다른 케이스가 하나 이상이다", async () => {
+    const cases = await readJudgmentGolden();
+    const missing: string[] = [];
+    for (const row of comparedRows(JUDGMENT_AUDIT).filter((r) => r.verdict === "mismatch")) {
+      const differing: string[] = [];
+      for (const c of cases.filter((item) => item.system === row.system)) {
+        const now = await judgmentValueOf(row.system, c.input, "ko", REGRESSION_REFERENCE_TIME);
+        if (now !== c.expectedValue) differing.push(c.id);
+      }
+      if (differing.length === 0) missing.push(row.system);
+    }
+    expect(missing).toEqual([]);
+  });
+});
+
+describe("고친 소축과 궁합 6축 sources 의 겹침(ADR-0033 N절 상류 확인 요청 셋째)", () => {
+  const matchSources = new Set<string>(MATCH_AXES.flatMap((def) => def.sources));
+
+  function fixedSubAxesInMatch(audit: readonly JudgmentAuditRow[]): string[] {
+    const fixed = new Set(fixedSystems(audit));
+    return audit
+      .filter((row) => row.subAxis !== null && fixed.has(row.system) && matchSources.has(row.subAxis))
+      .map((row) => row.subAxis as string);
+  }
+
+  it("지금 대조표에서 고친 소축은 궁합 6축 sources 와 겹치지 않는다", () => {
+    expect(
+      fixedSubAxesInMatch(JUDGMENT_AUDIT),
+      "고친 소축이 궁합 6축 sources 에 든다. ADR-0033 N절 상류 확인 요청 셋째(그 판정을 견주는 목록에서 뺄지)를 연다",
+    ).toEqual([]);
+  });
+
+  it("합성 표에서 고친 소축 A1 은 궁합 6축 sources 와 겹친다고 잡는다", () => {
+    const audit = [makeRow({ system: "axis:A1", subAxis: "A1", verdict: "mismatch" })];
+    expect(fixedSubAxesInMatch(audit)).toEqual(["A1"]);
+  });
+});
+
+describe("판정 값과 문장 데이터를 읽는 도움 함수", () => {
+  const ratedRows = JUDGMENT_AUDIT.filter((row) => row.area !== "pillars");
+
+  it("픽스처 입력의 판정 값은 null 이거나 그 행 값 목록의 positive·negative 중 하나다", async () => {
+    const outside: string[] = [];
+    let found = 0;
+    for (const { id, input } of REGRESSION_FIXTURE_INPUTS) {
+      for (const row of ratedRows) {
+        const value = await judgmentValueOf(row.system, input, "ko", REGRESSION_REFERENCE_TIME);
+        if (value === null) continue;
+        found += 1;
+        if (!row.values.some((v) => v.value === value)) outside.push(`${id}:${row.system}:${value}`);
+      }
+    }
+    expect(found).toBeGreaterThan(0);
+    expect(outside).toEqual([]);
+  });
+
+  it("뜻이 반대가 아닌 대조표 문장의 after 는 문장 데이터가 그 값에 매긴 글과 같다", () => {
+    const differing: string[] = [];
+    for (const row of ratedRows) {
+      for (const value of row.values) {
+        for (const locale of ["ko", "en"] as const) {
+          const data = sentencesForValue(row.system, value.value, locale);
+          for (const s of value.sentences.filter((item) => item.locale === locale && !item.opposite)) {
+            if (data[s.slot] !== s.after) differing.push(`${row.system}/${value.value}/${locale}#${s.slot}`);
+          }
+        }
+      }
+    }
+    expect(differing).toEqual([]);
+  });
+});
+
+describe("뜻이 반대인 문장의 옛 글 찾기", () => {
+  const root = mkdtempSync(join(tmpdir(), "opposite-scan-"));
+  const flipped = makeRow({
+    system: "axis:A1",
+    subAxis: "A1",
+    values: [
+      {
+        value: "A1_positive",
+        sourceMeaning: "",
+        sentences: [{ locale: "ko", slot: 0, before: "반대 글 하나", opposite: true, after: "고친 글 하나" }],
+      },
+    ],
+  });
+
+  function put(relativePath: string, text: string): void {
+    const file = join(root, relativePath);
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, text);
+  }
+
+  afterAll(() => rmSync(root, { recursive: true, force: true }));
+
+  it("문구 파일에 남은 옛 글은 파일과 줄을 내고 시험·대조표·시험 자료 안은 건너뛴다", async () => {
+    put("packages/narrate/src/locales/ko/x.json", '{\n  "a": "반대 글 하나",\n  "b": "다른 글"\n}\n');
+    put("apps/web/components/Y.tsx", 'export const t = "반대 글 하나";\n');
+    put("packages/narrate/src/__tests__/z.test.ts", 'const t = "반대 글 하나";\n');
+    put("packages/narrate/src/audit/rows.ts", 'const t = "반대 글 하나";\n');
+    put("apps/web/test-support/q.ts", 'const t = "반대 글 하나";\n');
+
+    const hits = await findOppositeSentences(root, [flipped]);
+
+    expect(hits.map((hit) => `${hit.file}:${hit.line}`).sort()).toEqual([
+      "apps/web/components/Y.tsx:1",
+      "packages/narrate/src/locales/ko/x.json:2",
+    ]);
+    expect(hits[0]).toMatchObject({ system: "axis:A1", value: "A1_positive", locale: "ko", text: "반대 글 하나" });
   });
 });
