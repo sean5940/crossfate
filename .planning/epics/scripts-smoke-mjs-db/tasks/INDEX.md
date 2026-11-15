@@ -38,7 +38,7 @@ python3 ~/.ai-config/scripts/task_index_sync.py verify scripts-smoke-mjs-db   # 
 
 | Task | 제목 | 상태 | 의존성 | 검증 항목 수 |
 |---|---|---|---|---|
-| [TASK-0a](./TASK-0a.md) | ADR-0031 6절 모듈을 스텁으로 두고 표지 표 이관·표지 저장소·시험 도움 모듈을 더하며 Source 확인 결과를 대응표로 남긴다 | todo | _N/A_ | 6 |
+| [TASK-0a](./TASK-0a.md) | ADR-0031 6절 모듈을 스텁으로 두고 표지 표 이관·표지 저장소·시험 도움 모듈을 더하며 Source 확인 결과를 대응표로 남긴다 | blocked | _N/A_ | 6 |
 | [TASK-0d](./TASK-0d.md) | 인수 테스트 TC 아홉을 TASK-0a 스텁 대상으로 assertion 실패로 쓰고 그 시험이 기대는 실행 환경(시험 대역 batch 의 트랜잭션 성질, 연기 테스트 CLI 의 playwright import)을 환경 시험으로 확인한다 | todo | TASK-0a | 4 |
 | [TASK-0m](./TASK-0m.md) | 진입 웨이브(스텁·인수 테스트·환경 시험)가 epic root 에 머지된 것을 확인하는 머지 게이트 | todo | TASK-0a, TASK-0d | 2 |
 | [TASK-1](./TASK-1.md) | 맞는 토큰 요청의 결과 행과 표지 행을 한 batch 로 쓰고 토큰 확인 경로를 두며 연기 테스트가 표지 헤더를 싣고 끝 확인·대상 막기·실행 요약을 하게 한다 | todo | TASK-0m | 6 |
@@ -89,4 +89,7 @@ TASK-1 (표지 쓰기·확인 경로·연기 테스트)  ‖  TASK-2 (운영 스
   1. (닫힘, 쓰기 범위) 인수 테스트 경로의 QA 소유 문제는 반복 2 에서 TC 작성을 TASK-0d 로 옮겨 닫았다(위 반복 2 줄).
   2. (PO, 미리보기 바인딩) `apps/web/wrangler.jsonc` 에 미리보기 전용 D1 바인딩이 없다. 미리보기 판이 운영 D1 을 쓰면 ADR-0031 2.7 배포 전 확인 2대로 미리보기 Worker 에도 시크릿을 둔다. TASK-0a 대응표가 값을 적는다.
   3. (QA, 결과 둘) 연기 테스트가 실제로 개인 결과를 둘 이상 만드는지와 초대 흐름 상대 결과 아이디를 읽을 길은 TASK-0a 대응표가 적는다(테스트 계획 N절이 TASK-0b 에 맡긴 상류 확인). 지금 판 `smoke.mjs` 는 결과 이동이 넷(424·609·712·854행)이라 둘 이상으로 보인다.
+- 2026-11-15 S4a 다시 실행(새 실행 반복 1, 승인 `INDEX-scripts-smoke-mjs-db@eae0c69` 뒤). 입력 사본에 `findings/` 가 없고 questions.md 에 질문이 없다. 새 brief 스냅샷의 S3 승인은 `DESIGN-scripts-smoke-mjs-db@de8a37e` 이고 그 묶음의 이 에픽 파일 blob(ADR-0031 `262413e`, test-plan `51e6444`, analytics-spec `4400000`, release.json `a72ee6d`, PRD `d34e6a6`)은 `context/TASK-*.md` 머리 표의 blob 과 모두 같다. 바뀐 것은 프로젝트 `DESIGN.md` blob(`62ffc9e`, 다른 에픽의 쓰기)뿐이고 이 에픽은 화면이 없어(PRD 3절) task·V·TC 배정을 바꾸지 않았다. 다시 견준 결과: must AC 여덟이 모두 task V 에 있고, TC 아홉이 한 task(TASK-0d)의 `authors` 와 구현 task 하나의 `tested-by` 에 하나씩 들며, 구현 task 둘이 TASK-0m 뒤에 나란히 선다.
+- TASK-0a 의 `blocked`(PR #561, `scope_violation`)는 이 계획의 범위 결함이 아니다. 근거에 든 경로가 모두 Product 저장소의 다른 에픽 하네스 쓰기(`kind: cross_epic`, `DESIGN.md`·`decisions/adr/0033-…`)다. task 파일의 status·blocked 사유는 S4b 실행 상태라 이 세션은 고치지 않았다(pipeline 「S4b 가 시작된 뒤의 S4a」 불릿). 위반 경로를 지금 owns 로 다시 판정해 되돌리는 길은 `sdlc model-task-unblock scripts-smoke-mjs-db TASK-0a --reason …` 이다.
+- 2026-11-15 S4a 다시 실행 반복 2: 반복 1 findings 한 건(게이트 `task_index_sync` `index_mismatch`, 41행 TASK-0a 상태 칸이 todo 인데 task 파일은 blocked)을 고쳤다. INDEX 2절 표의 TASK-0a 상태 칸을 task 파일 그대로 `blocked` 로 맞췄다. task 파일의 status 는 S4b 실행 상태라 고치지 않았다(위 줄). task·V·TC 배정은 바꾸지 않았다.
 - 앞 에픽 시험 영향: S4a 가 본 `conversion-rate`·`yearly-revisit` 시험은 끝 JSON 을 통째로 견주지 않는다(`context/TASK-0a.md` 3절). 그래서 QA 시험 수정 task 를 TASK-2 앞에 두지 않았다. TASK-0a 대응표가 다르게 찾으면 재계획한다(TASK-2 N절).

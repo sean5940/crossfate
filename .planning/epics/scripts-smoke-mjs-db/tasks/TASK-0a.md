@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-15
 last-reviewed: 2026-11-15
-status: todo
+status: blocked
 epic-key: scripts-smoke-mjs-db
 task-id: TASK-0a
 deps: []
@@ -65,3 +65,9 @@ superseded-by: null
 - stack_references: ~/.ai-config/references/infra/cloudflare-workers.md
 - 스텁 기본값은 TASK-0d 가 쓰는 TC 를 assertion 으로 실패시키는 자리다: TC-001·002 는 `resolveSmokeMarker` 가 `null` 이라 표지 행 0, TC-003 은 `finishSmokeRun` 의 `exitCode` 0, TC-004 는 `guardSmokeTarget` 의 `ok: true`, TC-005 는 `computeConversionExcludingMarked` 의 0, TC-006 은 `parseSmokeRunSummary`·`checkSmokeRun` 기본값, TC-007 은 `selectBackfillCandidates`·`parseDeployTimes`, TC-008 은 `applyBackfill`·`backfillRunId`. 그래서 표지 저장소·도움 모듈을 이 task 가 미리 지어도 red-first 가 선다. 스텁을 몸체로 채우지 않는다.
 - 표지 저장소·`formatSmokeRunSummary`·시험 도움 모듈을 이 task 가 짓는 까닭: 두 구현 task 가 모두 기대는 공용 자리라 한쪽 task 가 지으면 다른 task 가 deps 로 이어져 나란히 돌지 못한다(sdlc-plan 처리 절차 4 「여러 task 가 함께 고칠 수밖에 없는 파일은 TASK-0a 가 자리를 미리 만든다」). 시험 도움 모듈 `apps/web/test-support/**` 는 QA 소유 glob 밖이다(S4a 게이트가 지목하지 않았다).
+
+### blocked 사유 (2026-11-15)
+
+멈춘 이유: PR 이 이 task 역할의 소유 범위 밖이나 다른 역할 소유 경로를 바꿨다(또는 세션이 메인 체크아웃·상태를 바꿨다) (`scope_violation`)
+재개 조건: 범위 밖 변경을 PR 에서 빼거나 소유 역할의 task 로 옮긴 뒤 todo 로 되돌린다
+근거: PR #561 · head 5876e03 · scope: {"foreign": [{"evidence": "harness_write:hw-20261115121342-57318-626fc4e1", "kind": "cross_epic", "path": "DESIGN.md", "repo": "product"}, {"evidence": "harness_write:hw-20261115121704-53745-396f027e", "kind": "cross_epic", "path": "decisions/adr/0033-judgment-audit-and-solar-terms.md", "repo": "product"}, {"evidence": "harness_write:hw-20261115121342-57318-626fc4e1", "kind": "cross_epic", "path":… · 검증: sdlc_task_verify (2026-11-15)
