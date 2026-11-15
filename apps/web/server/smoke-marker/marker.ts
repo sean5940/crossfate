@@ -31,7 +31,7 @@ export async function tokenMatches(given: string, secret: string): Promise<boole
 }
 
 /**
- * 시크릿이 없거나 짧으면, 토큰이 틀리면, 실행 아이디 꼴이 틀리면 null 이다.
+ * 시크릿이 없거나 짧으면, 토큰이 틀리면, 실행 아이디 꼴이 틀리거나 `backfill-` 로 시작하면 null 이다.
  * 토큰 헤더가 왔는데 토큰이나 실행 아이디가 틀리면 값 없이 이유만 한 줄 남긴다.
  */
 export async function resolveSmokeMarker(
@@ -46,7 +46,7 @@ export async function resolveSmokeMarker(
     return null;
   }
   const runId = headers.get(SMOKE_RUN_HEADER);
-  if (runId === null || !SMOKE_RUN_ID_PATTERN.test(runId)) {
+  if (runId === null || !SMOKE_RUN_ID_PATTERN.test(runId) || runId.startsWith(BACKFILL_RUN_ID_PREFIX)) {
     console.warn("smoke_marker_rejected reason=run_id");
     return null;
   }

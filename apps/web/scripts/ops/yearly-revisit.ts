@@ -12,7 +12,9 @@
  *
  * 분모는 2026년(KST)에 만든 결과, 분자는 그 가운데 2027년 1월 네 주 안에 다시 연 결과다.
  * 결과의 만든 시각은 `readings.created_at` 이고 지워진 결과는 분모에 들지 않는다.
- * 출력은 실행 시각 줄, 설명 줄, 분모·분자·비율 줄, 끝에 JSON 한 줄이다.
+ * 연기 테스트 표지(`smoke_markers`)가 붙은 결과는 분모와 분자에서 빼고, `--record` 도 뺀 뒤 분모·분자를 쌓는다.
+ * 표지 표를 읽지 못하면 실패로 끝나고 행은 쌓지 않는다.
+ * 출력은 실행 시각 줄, 설명 줄, 분모·분자·비율 줄, 뺀 표지 결과 수 줄, 끝에 JSON 한 줄이다.
  *
  * 종료 코드
  *   0  계산을 마쳤다(`--record` 면 기록까지)
@@ -21,12 +23,11 @@
  * 에이전트는 사용자 승인 없이 --remote 로 돌리지 않는다.
  */
 
+import { YEARLY_REVISIT_WEEKS, toReportRows } from "../../server/metrics/revisit.ts";
 import {
-  YEARLY_REVISIT_WEEKS,
-  computeYearlyRevisit,
-  formatYearlyRevisit,
-  toReportRows,
-} from "../../server/metrics/revisit.ts";
+  computeYearlyRevisitExcludingMarked,
+  formatMarkedYearlyRevisit,
+} from "../../server/metrics/smoke-exclusion.ts";
 import { runAsEntry } from "./ops-cli.ts";
 import type { OpsResult } from "./ops-cli.ts";
 import { parseRevisitArgs, runRevisit } from "./revisit-cli.ts";
@@ -38,9 +39,10 @@ export function main(argv: string[], deps: RevisitDeps = {}): Promise<OpsResult>
   return runRevisit(USAGE, parseRevisitArgs(argv, ["record"], []), deps, async (args, stores, ranAt) => {
     const results = await stores.results.listResultsCreated();
     const views = await stores.views.listViews(YEARLY_REVISIT_WEEKS);
-    const result = computeYearlyRevisit(results, views);
-    if (args.record) await stores.reports.append(toReportRows(result, ranAt));
-    return { exitCode: 0, lines: formatYearlyRevisit(result, ranAt) };
+    const marked = await stores.markers.listMarkedResultIds();
+    const counted = computeYearlyRevisitExcludingMarked(results, views, marked);
+    if (args.record) await stores.reports.append(toReportRows(counted.revisit, ranAt));
+    return { exitCode: 0, lines: formatMarkedYearlyRevisit(counted, ranAt) };
   });
 }
 
