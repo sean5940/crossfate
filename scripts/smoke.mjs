@@ -27,7 +27,6 @@ import {
   compareRedirects,
   countPayElements,
   detectPaymentMode,
-  finishSmokeRun,
   formatSkipLine,
   guardSmokeTarget,
   isSameOrigin,
@@ -35,6 +34,7 @@ import {
   paidStepPlan,
   parseSmokeArgs,
   resultIdFromUrl,
+  runGuardedSmoke,
   skipResult,
   smokeBrowserContextOptions,
   smokeMarkerHeaders,
@@ -203,25 +203,28 @@ function check(name, ok, detail = "") {
   console.log(`  ${ok ? "통과" : "실패"}  ${name}${detail ? ` — ${detail}` : ""}`);
 }
 
-// 이 실행이 만든 결과의 아이디다. 지우는 단계의 결과도 남기고, 끝에서 표지 확인 경로에 한꺼번에 묻는다.
-const resultIds = new Set();
+// 이 실행이 만든 결과의 아이디를 받는 기록기다. runGuardedSmoke 가 legacyFlow 를 부를 때 넘긴 것을 둔다.
+// 지우는 단계의 결과도 남기고, 가드가 끝에서 표지 확인 경로에 한꺼번에 묻는다.
+let smokeRecorder = null;
 
 function noteResult(url) {
   const id = resultIdFromUrl(url);
-  if (id !== null) resultIds.add(id);
+  if (id !== null) smokeRecorder.addResultId(id);
 }
 
 /**
  * 궁합 화면의 「<이름>의 결과」 링크 둘에서 결과 아이디를 모은다. 상대 결과의 아이디는 궁합이 만들어진 뒤에야 생겨
- * 초대 화면 주소에도 궁합 화면 주소에도 없다. 링크가 두 사람의 결과를 가리키지 않으면 상대 결과를 모으지 못한 것이고,
- * 그 결과는 끝 확인에서 빠진다. 조용히 넘기지 않고 표준 오류에 한 줄 남긴다.
+ * 초대 화면 주소에도 궁합 화면 주소에도 없다. 링크가 두 사람의 결과를 가리키지 않으면 상대 결과를 모으지 못한 것이고
+ * 그 결과는 끝 확인에서 빠진다. 통과로 남지 않게 실패 기록을 남기고 표준 오류에도 한 줄 쓴다.
  */
 async function noteMatchResults(page) {
   const links = page.locator('main a[href*="/result/"]');
   await links.first().waitFor({ state: "attached", timeout: 5000 }).catch(() => {});
   const ids = (await links.evaluateAll((els) => els.map((e) => e.href))).map(resultIdFromUrl).filter((id) => id !== null);
-  ids.forEach((id) => resultIds.add(id));
-  if (new Set(ids).size < 2) {
+  ids.forEach((id) => smokeRecorder.addResultId(id));
+  const collected = new Set(ids).size;
+  check("궁합 화면에서 두 사람의 결과 아이디를 모은다", collected >= 2, `${collected}개`);
+  if (collected < 2) {
     console.error("smoke_marker_result_ids_missing 궁합 화면에서 상대 결과 아이디를 모으지 못했습니다. 그 결과는 끝 확인에 들지 않습니다");
   }
 }
@@ -395,23 +398,46 @@ async function launch() {
   }
 }
 
-const browser = await launch();
-const context = await newMarkedContext(browser, BASE);
-const page = await context.newPage();
+/**
+ * 기존 모드 흐름 전체다. runGuardedSmoke 의 body 로 넘긴다(ADR-0038 2.2).
+ * 브라우저를 띄우고 단계를 돈 뒤 finally 에서 브라우저를 닫고 합계 줄을 낸 다음 summarizeResults 의 종료 코드를 돌려준다.
+ * 이 안에서는 프로세스를 끝내지 않는다. 띄우기·문맥 만들기에서 던지면 가드가 그대로 받아 중단 요약을 낸다.
+ */
+async function legacyFlow(recorder) {
+  smokeRecorder = recorder;
+  const browser = await launch();
+  try {
+    const context = await newMarkedContext(browser, BASE);
+    const page = await context.newPage();
 
-const consoleErrors = [];
-page.on("console", (m) => {
-  if (m.type() === "error") consoleErrors.push(m.text());
-});
-page.on("pageerror", (e) => consoleErrors.push(String(e)));
-// 콘솔에는 "리소스 404" 만 찍혀 어느 주소인지 알 수 없다. 주소를 따로 모은다.
-const badResponses = [];
-page.on("response", (r) => {
-  if (r.status() < 400) return;
-  const from = (page.url() || "").replace(BASE, "");
-  badResponses.push(`${r.status()} ${r.url().replace(BASE, "")} (화면 ${from})`);
-});
+    const consoleErrors = [];
+    page.on("console", (m) => {
+      if (m.type() === "error") consoleErrors.push(m.text());
+    });
+    page.on("pageerror", (e) => consoleErrors.push(String(e)));
+    // 콘솔에는 "리소스 404" 만 찍혀 어느 주소인지 알 수 없다. 주소를 따로 모은다.
+    const badResponses = [];
+    page.on("response", (r) => {
+      if (r.status() < 400) return;
+      const from = (page.url() || "").replace(BASE, "");
+      badResponses.push(`${r.status()} ${r.url().replace(BASE, "")} (화면 ${from})`);
+    });
 
+    await legacySteps({ browser, page, consoleErrors, badResponses });
+  } finally {
+    await browser.close();
+  }
+
+  const summary = summarizeResults(results);
+  console.log(`\n${summary.line}`);
+  return summary.exitCode;
+}
+
+/**
+ * 기존 모드의 단계 [1]~[9] 다. 단계 안에서 던지면 「흐름이 끝까지 진행된다」 실패로 기록하고 끝낸다.
+ * 이 함수로 옮기면서 본문 들여쓰기는 바꾸지 않았다(단계 본문 diff 를 줄이려는 것이다).
+ */
+async function legacySteps({ browser, page, consoleErrors, badResponses }) {
 try {
   console.log("\n[1] 랜딩");
   await page.goto(BASE, { waitUntil: "networkidle" });
@@ -977,20 +1003,19 @@ try {
     [...consoleErrors.slice(0, 2), ...badResponses.slice(0, 4)].join(" | "));
 } catch (e) {
   check("흐름이 끝까지 진행된다", false, String(e).split("\n")[0]);
-} finally {
-  await browser.close();
+}
 }
 
-const summary = summarizeResults(results);
-console.log(`\n${summary.line}`);
-// 브라우저는 위 finally 에서 닫았다. 표지 확인과 실행 요약 한 줄(마지막 줄)은 이 호출이 낸다.
-const finished = await finishSmokeRun({
+// 가드가 시작 줄을 내고 legacyFlow 를 돈 뒤 표지 확인과 실행 요약 한 줄(마지막 줄)을 낸다.
+// 흐름이 던지거나 실패를 기록했거나 끝 확인이 실패하면 요약에 중단 표시를 달고 표준 오류에 이유 한 줄을 쓴다.
+const guarded = await runGuardedSmoke({
   baseUrl: BASE,
   token: markerToken,
   runId: smokeRunId,
-  resultIds: [...resultIds],
-  stepsExitCode: summary.exitCode,
+  now: () => new Date(),
   fetch,
   log: console.log,
+  logError: console.error,
+  body: legacyFlow,
 });
-process.exit(finished.exitCode);
+process.exit(guarded.exitCode);
