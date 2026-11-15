@@ -11,17 +11,25 @@ import {
   SHAKE_TARGET,
 } from "@/components/omikuji/gauge";
 import { SHARE_IMAGE_SIZE } from "@/components/omikuji/share-image";
-import type { OmikujiVerse } from "@/content/omikuji/verses.ko";
+import { OMIKUJI_VERSES_KO, type OmikujiVerse } from "@/content/omikuji/verses.ko";
+import { findFormalEndings, listKoreanScreenSentences } from "@/lib/copy/haeyo";
 
 import { remainingFor, type DrawRecord, type IssueDrawInput } from "../draw-store";
-import { OMIKUJI_GRADE_WEIGHTS, OMIKUJI_GRADES, type OmikujiGrade } from "../grades";
+import { HYUNG_GRADES, OMIKUJI_GRADE_WEIGHTS, OMIKUJI_GRADES, type OmikujiGrade } from "../grades";
 import { OMIKUJI_DRAWS_ENDPOINT, REQUEST_KEY_PATTERN } from "../handle-draw";
 import { createMemoryDrawStore } from "../memory-draw-store";
 import { displayShareUrl, omikujiShareUrl, parseResultParams } from "../paths";
 import { createSeededRandom, uniformInt, type RandomSource } from "../random";
 import { inkArtSrc } from "../result-view";
 import { drawTokenCookieString, newDrawToken, readDrawToken } from "../token";
-import { omikujiCopyViolations, readingSummary, validateOmikujiVerses, verseFor } from "../verses";
+import {
+  HYUNG_FORBIDDEN_TERMS,
+  PRICE_PATTERN,
+  omikujiCopyViolations,
+  readingSummary,
+  validateOmikujiVerses,
+  verseFor,
+} from "../verses";
 
 vi.mock("server-only", () => ({}));
 
@@ -447,6 +455,45 @@ describe("문구 규약 점검", () => {
     expect(omikujiCopyViolations(pool, check)).toEqual([
       { grade: "jungun", field: "#2.todo", rule: "금지어", detail: "체계" },
     ]);
+  });
+});
+
+// 실제 문구 풀(OMIKUJI_VERSES_KO)을 본다. 필수 게이트 시험 이름은 ADR-0035 6절 그대로다.
+describe("실제 문구 풀", () => {
+  it("omikuji verses valid", () => {
+    expect(validateOmikujiVerses()).toEqual([]);
+  });
+
+  it.each(OMIKUJI_GRADES)("omikuji copy %s", (grade) => {
+    expect(omikujiCopyViolations().filter((v) => v.grade === grade)).toEqual([]);
+  });
+
+  it("단계마다 뽑을 수 있는 글이 3편 이상이다", () => {
+    for (const grade of OMIKUJI_GRADES) {
+      expect(OMIKUJI_VERSES_KO[grade].filter((v) => v.retired !== true).length, grade).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it("흉 셋의 모든 글 다섯 글 칸에 금지 낱말과 가격 꼴이 하나도 없다", () => {
+    const hits: string[] = [];
+    for (const grade of HYUNG_GRADES) {
+      for (const v of OMIKUJI_VERSES_KO[grade]) {
+        for (const text of [v.chojang, v.jungjang, v.jongjang, v.reading, v.todo]) {
+          for (const term of HYUNG_FORBIDDEN_TERMS) if (text.includes(term)) hits.push(`${grade}#${v.no}: ${term}`);
+          if (PRICE_PATTERN.test(text)) hits.push(`${grade}#${v.no}: 가격`);
+        }
+      }
+    }
+    expect(hits).toEqual([]);
+  });
+
+  it("풀이와 오늘 해 볼 일은 해요체 목록에 들고 합쇼체 끝맺음이 없다", async () => {
+    const sentences = (await listKoreanScreenSentences()).filter(
+      (s) => s.source === "apps/web/content/omikuji/verses.ko.ts" || s.source === "apps/web/components/omikuji/copy.ts",
+    );
+    expect(sentences.filter((s) => s.source === "apps/web/content/omikuji/verses.ko.ts")).toHaveLength(42);
+    expect(sentences.some((s) => s.text === OMIKUJI_VERSES_KO.daeun[0]?.chojang)).toBe(false);
+    expect(sentences.filter((s) => findFormalEndings(s.text).length > 0)).toEqual([]);
   });
 });
 
