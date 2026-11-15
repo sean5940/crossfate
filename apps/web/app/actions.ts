@@ -22,6 +22,7 @@ import { decideUnlockCheckout, type UnlockCheckoutRejectCode } from "@/server/gl
 import type { PortOneCheckoutParams } from "@/server/payment/checkout-params";
 import { onResultDeleted } from "@/server/groups/on-result-deleted";
 import { paidCheckoutRejection } from "@/server/paid-sale/paid-sale-gate";
+import { getRequestSmokeMarker } from "@/server/smoke-marker/smoke-marker-source";
 import { systemClock } from "@/server/time";
 
 export interface FormState {
@@ -61,12 +62,17 @@ export async function pickGender(
   const locale = readLocale(formData);
   const errors = getMessages(locale).ui.errors;
 
-  const result = await addGenderReading(readPickRequest(formData), {
-    isOwner,
-    getReading,
-    saveReading,
-    grantOwnership,
-  });
+  const marker = await getRequestSmokeMarker();
+  const result = await addGenderReading(
+    readPickRequest(formData),
+    {
+      isOwner,
+      getReading,
+      saveReading,
+      grantOwnership,
+    },
+    marker,
+  );
   if (!result.ok) {
     return {
       error: {

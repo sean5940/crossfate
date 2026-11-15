@@ -5,7 +5,11 @@ import { submitMatch, submitReading } from "../birth-submit";
 
 const saveReading = vi.fn();
 const saveMatch = vi.fn();
+const getRequestSmokeMarker = vi.fn();
 
+vi.mock("@/server/smoke-marker/smoke-marker-source", () => ({
+  getRequestSmokeMarker: () => getRequestSmokeMarker(),
+}));
 vi.mock("../ownership", () => ({ grantOwnership: async () => undefined }));
 vi.mock("../store", () => ({
   saveReading: (...args: unknown[]) => saveReading(...args),
@@ -26,6 +30,7 @@ beforeEach(() => {
   let seq = 0;
   saveReading.mockImplementation(async () => ({ id: `r${++seq}` }));
   saveMatch.mockImplementation(async () => ({ id: "m1" }));
+  getRequestSmokeMarker.mockResolvedValue(null);
 });
 
 afterEach(() => {
@@ -64,5 +69,35 @@ describe("생년월일 제출", () => {
 
     expect(result).toEqual({ ok: false, error: getMessages("en").ui.errors.badInvite });
     expect(saveReading).not.toHaveBeenCalled();
+  });
+});
+
+describe("생년월일 제출의 연기 테스트 표지", () => {
+  const marker = { runId: "20261115T000000Z-ab12cd" };
+  const fields = { locale: "ko", date: "1990-05-17", time: "08:30" };
+
+  it("표지가 있는 요청으로 결과를 만들면 저장이 그 표지를 셋째 인자로 받는다", async () => {
+    getRequestSmokeMarker.mockResolvedValue(marker);
+
+    await submitReading(form(fields));
+
+    expect(saveReading).toHaveBeenCalledTimes(1);
+    expect(saveReading.mock.calls[0]?.[2]).toBe(marker);
+  });
+
+  it("표지가 없는 요청으로 결과를 만들면 저장이 셋째 인자로 null 을 받는다", async () => {
+    await submitReading(form(fields));
+
+    expect(saveReading).toHaveBeenCalledTimes(1);
+    expect(saveReading.mock.calls[0]?.[2]).toBeNull();
+  });
+
+  it("표지가 있는 요청으로 궁합을 만들면 초대받은 사람의 결과 저장이 그 표지를 받는다", async () => {
+    getRequestSmokeMarker.mockResolvedValue(marker);
+
+    await submitMatch(form({ ...fields, inviterId: "inv" }));
+
+    expect(saveReading).toHaveBeenCalledTimes(1);
+    expect(saveReading.mock.calls[0]?.[2]).toBe(marker);
   });
 });
