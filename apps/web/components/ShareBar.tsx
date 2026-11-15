@@ -12,6 +12,7 @@ import resultDictionary from "@/i18n/epic-20261104-result.json";
 import { publicPath } from "@/i18n/public-path";
 import { getResultScreenMessages, isEpicDictionaryLocale } from "@/i18n/result-screen";
 import { trackEvent } from "@/lib/analytics/client";
+import { tagShareUrl } from "@/lib/traffic/share-tag";
 
 import { card } from "./ui";
 
@@ -32,9 +33,10 @@ export function ShareBar({ path, kind = "result" }: { path: string; kind?: "resu
   const url =
     typeof window === "undefined" ? "" : `${window.location.origin}${publicPath(locale, path)}`;
 
+  // 나가는 링크에는 실제로 나간 수단의 표지를 붙인다(ADR-0034 2.1). 공유 시트가 없어 복사로 대신해도 copy 다.
   async function copy() {
     try {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(tagShareUrl(url, "copy"));
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -51,7 +53,7 @@ export function ShareBar({ path, kind = "result" }: { path: string; kind?: "resu
       await navigator.share({
         title: t.shareTitle,
         text: t.shareText,
-        url,
+        url: tagShareUrl(url, "native"),
       });
     } catch {
       // 사용자가 공유를 취소한 경우다. 아무것도 하지 않는다.
@@ -150,7 +152,7 @@ export function MatchShareBox({ state, url, title, note }: MatchShareBoxProps): 
   async function copy() {
     click("copy");
     try {
-      await navigator.clipboard.writeText(fullUrl);
+      await navigator.clipboard.writeText(tagShareUrl(fullUrl, "copy"));
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -160,13 +162,13 @@ export function MatchShareBox({ state, url, title, note }: MatchShareBoxProps): 
 
   function sendKakao() {
     click("kakao");
-    kakao?.Share.sendScrap({ requestUrl: fullUrl });
+    kakao?.Share.sendScrap({ requestUrl: tagShareUrl(fullUrl, "kakao") });
   }
 
   async function share() {
     click("native");
     try {
-      await navigator.share({ title: messages.share.match.shareTitle, text: messages.share.match.shareText, url: fullUrl });
+      await navigator.share({ title: messages.share.match.shareTitle, text: messages.share.match.shareText, url: tagShareUrl(fullUrl, "native") });
     } catch {
       // 사용자가 공유를 취소한 경우다. 아무것도 하지 않는다.
     }
@@ -224,7 +226,7 @@ export function MatchShareBox({ state, url, title, note }: MatchShareBoxProps): 
   );
 }
 
-/** 보내는 궁합 주소. 지금 궁합 화면 주소 그대로이고 쿼리·해시·추적 값을 붙이지 않는다. */
+/** 궁합 화면 대표 주소. 쿼리·해시가 없다. 버튼이 내보낼 때는 이 주소에 출처 표지를 덧붙인다(`tagShareUrl`). */
 export function matchShareUrl(origin: string, locale: AppLocale, matchId: string): string {
   return `${origin}${publicPath(locale, `/match/${matchId}`)}`;
 }

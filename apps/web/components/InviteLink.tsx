@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { useI18n } from "@/i18n/client";
 import { publicPath } from "@/i18n/public-path";
+import { tagShareUrl } from "@/lib/traffic/share-tag";
 
 import { formUxKey } from "./forms/PrivacySummary";
 
@@ -19,9 +20,10 @@ export function InviteLink({ readingId }: { readingId: string }) {
       ? ""
       : `${window.location.origin}${publicPath(locale, `/invite/${readingId}`)}`;
 
+  // 나가는 링크에는 실제로 나간 수단의 표지를 붙인다(ADR-0034 2.1). 공유 시트가 없어 복사로 대신해도 copy 다.
   async function copy() {
     try {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(tagShareUrl(url, "copy"));
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -36,7 +38,7 @@ export function InviteLink({ readingId }: { readingId: string }) {
       return;
     }
     try {
-      await navigator.share({ title: t.title, text: t.body, url });
+      await navigator.share({ title: t.title, text: t.body, url: tagShareUrl(url, "native") });
     } catch {
       // 공유를 취소한 경우다. 아무것도 하지 않는다.
     }
