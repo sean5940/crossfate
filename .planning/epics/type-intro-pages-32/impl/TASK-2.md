@@ -159,6 +159,8 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 - 탐침: 91행을 `TYPE_SLUGS.ko.map((slug) => decodeURI(\`/type/${slug}\`))` 로 임시로 바꿔 `corepack pnpm test integration_test/acceptance/type-intro-pages-32 -t "TC-type-intro-pages-32-00[56]"` 를 돌렸다. TC-005·006 둘 다 통과, 건너뜀 0(나머지 18건은 `-t` 로 빠짐). 탐침은 Edit 로 되돌렸고 커밋하지 않았다.
 - 처리: QA 소유 시험이라 고치지 않고 시험 수정을 요청한다(`needs_test_fix`). V1(integration) 은 그 수정 뒤에 충족된다.
 
+- 결정 기록 (2026-11-15, 하네스): `integration_test/acceptance/type-intro-pages-32/task2-hub.test.ts` 은 낡았거나 테스트 계획과 달라 이 task 구현 위에서 red 였다. 엔지니어 쓰기 범위 밖이라 이 PR 에서 바꾸지 않았고 QA 시험 수정 task TASK-3(PR #577)가 테스트 계획대로 고쳐 에픽 브랜치에 머지했다. 이 브랜치에 에픽 브랜치를 합쳤고 V 판정은 합친 코드에서 다시 돈 검증 결과를 따른다 <!-- test-fix: TASK-3 -->
+
 ## N. Notes
 
 후속 task 와 워커가 읽는 사실이다.
