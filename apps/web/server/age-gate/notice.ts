@@ -4,9 +4,8 @@ export interface UnderAgeMessages {
   underAgeMin: string;
 }
 
-/** 뼈대라 빈 글을 돌려준다. */
+/** 14면 이 에픽 전 문구 그대로이고 그 밖이면 `underAgeMin` 틀에 기준 나이를 넣는다. */
 export function underAgeNoticeText(minAge: number, messages: UnderAgeMessages): string {
-  void minAge;
-  void messages;
-  return "";
+  if (minAge === 14) return messages.underAge;
+  return messages.underAgeMin.replaceAll("{minAge}", String(minAge));
 }
