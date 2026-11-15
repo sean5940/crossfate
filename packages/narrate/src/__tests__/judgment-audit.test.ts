@@ -262,3 +262,18 @@ describe("대조표 문장 옮김", () => {
     expect(transcriptionErrors(JUDGMENT_AUDIT)).toEqual([]);
   });
 });
+
+describe("대조표 행 구성", () => {
+  it("성격 설명 행은 소축 A1~A4 와 영역 A 다섯 개이고 모두 근거 보기에 출처가 없어 unverifiable 이다", () => {
+    const rows = JUDGMENT_AUDIT.filter((row) => row.area === "personality");
+
+    expect(rows.map((row) => row.system)).toEqual([
+      "axis:A1",
+      "axis:A2",
+      "axis:A3",
+      "axis:A4",
+      "domain:A",
+    ]);
+    expect(rows.every((row) => row.verdict === "unverifiable")).toBe(true);
+  });
+});
