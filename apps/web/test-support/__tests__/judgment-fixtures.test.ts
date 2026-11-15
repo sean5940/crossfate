@@ -3,9 +3,10 @@
  * 대조표 열여섯 행이 모두 `unverifiable` 이라 고친 판정은 0개다(고친 판정 0 - 근거 보기에 규칙 출처 없음).
  * 그래서 고친 판정이 있을 때의 도출은 합성 표로 미리 고정한다.
  */
-import { JUDGMENT_AUDIT, dependentSystems, fixedSystems } from "@crossfate/narrate";
+import { SUB_AXIS_IDS, TYPE_KEYS } from "@crossfate/axes";
+import { JUDGMENT_AUDIT, auditSystemOf, dependentSystems, fixedSystems } from "@crossfate/narrate";
 import type { JudgmentAuditRow } from "@crossfate/narrate";
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import {
   DEPENDENT_SYSTEMS,
@@ -14,9 +15,22 @@ import {
   fieldItemOf,
   fixedTraitAxesOf,
 } from "@/server/result-view/fixed-judgments";
+import { buildResultReading } from "@/server/result-view/result-reading";
 import { TRAIT_AXES } from "@/server/result-view/timing-item";
 
+import {
+  REGRESSION_FIXTURE_INPUTS,
+  REGRESSION_LOCALES,
+  REGRESSION_PAIRS,
+  REGRESSION_REFERENCE_TIME,
+  compatSnapshot,
+  diffOutsideFixed,
+  regressionSnapshot,
+} from "../judgment-regression";
+import type { RegressionSentence, RegressionSnapshot } from "../judgment-regression";
+
 vi.mock("server-only", () => ({}));
+vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 
 function makeRow(over: Partial<JudgmentAuditRow> & { system: string }): JudgmentAuditRow {
   return {
@@ -98,5 +112,163 @@ describe("재물·사업 문장 출처의 항목", () => {
     [{ system: "axis_e2", verdict: "early", slot: 0 }, null],
   ] as const)("출처 %j 의 항목은 %s 이다", (source, expected) => {
     expect(fieldItemOf(source)).toBe(expected);
+  });
+});
+
+describe("회귀 기준 픽스처가 읽는 문장 출처", () => {
+  const personalityKeys = new Set(
+    JUDGMENT_AUDIT.filter((row) => row.area === "personality").map((row) => row.system),
+  );
+
+  it.each(REGRESSION_LOCALES)(
+    "%s 판 모든 픽스처의 성격 설명 특징 문장 출처는 대조표 성격 행에 있다",
+    async (locale) => {
+      const missing: string[] = [];
+      for (const { id, input } of REGRESSION_FIXTURE_INPUTS) {
+        const reading = await buildResultReading(input, locale, REGRESSION_REFERENCE_TIME);
+        for (const sentence of [...reading.personality.features, ...reading.personality.others]) {
+          const key = auditSystemOf(sentence.source);
+          if (!personalityKeys.has(key)) missing.push(`${id}:${key}`);
+        }
+      }
+      expect(missing).toEqual([]);
+    },
+  );
+
+  it("재물·사업 구획의 문장은 wealth·business 이고 그 밖 구획과 성격 설명 문장은 null 이다", async () => {
+    const [first] = REGRESSION_FIXTURE_INPUTS;
+    const reading = await buildResultReading(first!.input, "ko", REGRESSION_REFERENCE_TIME);
+    const itemsOf = (id: string) => {
+      const section = reading.sections.find((s) => s.id === id);
+      if (section === undefined || section.kind !== "sentences") return [];
+      return section.sentences.map((s) => fieldItemOf(s.source));
+    };
+    const wealth = itemsOf("domain_b");
+    const business = itemsOf("domain_d");
+    expect(wealth.length).toBeGreaterThan(0);
+    expect(business.length).toBeGreaterThan(0);
+    expect(wealth.every((item) => item === "wealth")).toBe(true);
+    expect(business.every((item) => item === "business")).toBe(true);
+    const others = ["domain_c", "life_flow", "luck_flow", "domain_e", "cautions"].flatMap(itemsOf);
+    const personality = [...reading.personality.features, ...reading.personality.others].map((s) =>
+      fieldItemOf(s.source),
+    );
+    expect(others.length).toBeGreaterThan(0);
+    expect([...others, ...personality].every((item) => item === null)).toBe(true);
+  });
+});
+
+describe("회귀 기준 스냅숏", () => {
+  let base: RegressionSnapshot;
+
+  beforeAll(async () => {
+    const [first] = REGRESSION_FIXTURE_INPUTS;
+    base = await regressionSnapshot(first!.input, "ko", REGRESSION_REFERENCE_TIME);
+  });
+
+  it("같은 입력으로 두 번 뽑으면 같은 스냅숏이 나온다", async () => {
+    const [first] = REGRESSION_FIXTURE_INPUTS;
+    const again = await regressionSnapshot(first!.input, "ko", REGRESSION_REFERENCE_TIME);
+    expect(again).toEqual(base);
+  });
+
+  it("소축 값은 열아홉 개이고 유형 키는 유형 목록에 든다", () => {
+    expect(Object.keys(base.subAxes).sort()).toEqual([...SUB_AXIS_IDS].sort());
+    expect(TYPE_KEYS).toContain(base.typeKey);
+  });
+
+  it("궁합 짝마다 여섯 축을 낸다", async () => {
+    const byId = new Map(REGRESSION_FIXTURE_INPUTS.map(({ id, input }) => [id, input]));
+    for (const pair of REGRESSION_PAIRS) {
+      const snapshot = await compatSnapshot(
+        byId.get(pair.a)!,
+        byId.get(pair.b)!,
+        "ko",
+        REGRESSION_REFERENCE_TIME,
+      );
+      expect(snapshot.axes.map((axis) => axis.id)).toEqual(["M1", "M2", "M3", "M4", "M5", "M6"]);
+    }
+  });
+
+  interface Draft {
+    pillars: { year: string; month: string; day: string; hour: string | null };
+    subAxes: Record<string, number>;
+    typeName: string;
+    yearFortune: string;
+    sections: Record<string, RegressionSentence[]>;
+  }
+
+  /** 기준 스냅숏을 복사해 고친 사본을 낸다. */
+  function changed(mutate: (draft: Draft) => void): RegressionSnapshot {
+    const copy = JSON.parse(JSON.stringify(base)) as Draft;
+    mutate(copy);
+    return copy as unknown as RegressionSnapshot;
+  }
+
+  /** 성격 설명 특징 첫 문장의 대조표 열쇠. */
+  function firstFeatureKey(): string {
+    return auditSystemOf(base.sections.personality_features![0]!);
+  }
+
+  it("안 바꾼 사본과의 차이는 없다", () => {
+    expect(diffOutsideFixed(base, changed(() => {}), [])).toEqual([]);
+  });
+
+  it("올해 운세 글만 바꾼 사본은 yearFortune 하나가 다르다", () => {
+    const after = changed((draft) => {
+      draft.yearFortune = `${draft.yearFortune} 바꿈`;
+    });
+    expect(diffOutsideFixed(base, after, [])).toEqual(["yearFortune"]);
+  });
+
+  it("기둥이 다르면 다른 칸이 달라도 pillars 하나로 끝낸다", () => {
+    const after = changed((draft) => {
+      draft.pillars.day = "바꿈";
+      draft.yearFortune = "바꿈";
+    });
+    expect(diffOutsideFixed(base, after, [])).toEqual(["pillars"]);
+  });
+
+  it("제외한 열쇠의 문장만 바꾼 사본은 차이가 없다", () => {
+    const after = changed((draft) => {
+      draft.sections.personality_features![0]!.text = "바꿈";
+    });
+    expect(diffOutsideFixed(base, after, [firstFeatureKey()])).toEqual([]);
+  });
+
+  it("제외하지 않은 열쇠의 문장을 바꾸면 그 문장 경로가 나온다", () => {
+    const after = changed((draft) => {
+      draft.sections.personality_features![0]!.text = "바꿈";
+    });
+    expect(diffOutsideFixed(base, after, [])).toEqual(["sections.personality_features[0].text"]);
+  });
+
+  it("구획의 문장 수가 다르면 그 구획 길이 경로가 나온다", () => {
+    const after = changed((draft) => {
+      draft.sections.domain_b!.pop();
+    });
+    expect(diffOutsideFixed(base, after, [])).toEqual(["sections.domain_b.length"]);
+  });
+
+  it("제외한 열쇠가 있으면 유형 이름 차이를 보지 않는다", () => {
+    const after = changed((draft) => {
+      draft.typeName = "바꿈";
+    });
+    expect(diffOutsideFixed(base, after, [firstFeatureKey()])).toEqual([]);
+  });
+
+  it("걷어 낼 열쇠가 없으면 유형 이름 차이를 낸다(기둥 열쇠만 있어도 같다)", () => {
+    const after = changed((draft) => {
+      draft.typeName = "바꿈";
+    });
+    expect(diffOutsideFixed(base, after, ["pillars"])).toEqual(["typeName"]);
+  });
+
+  it("제외한 소축의 값은 보지 않고 제외하지 않은 소축의 값은 본다", () => {
+    const after = changed((draft) => {
+      draft.subAxes.A1 = 99;
+      draft.subAxes.A2 = 99;
+    });
+    expect(diffOutsideFixed(base, after, ["axis:A1"])).toEqual(["subAxes.A2"]);
   });
 });
