@@ -8,6 +8,8 @@
 
 import { useState, type JSX } from "react";
 
+import { shareUxKey } from "@/components/share-ux-key";
+
 import { LINK_ACTION_MESSAGES_KO, type LinkActionMessages } from "./group-messages";
 
 export interface LinkActionsProps {
@@ -50,6 +52,7 @@ export function LinkActions({ path, shareText, messages = LINK_ACTION_MESSAGES_K
     <div className="mt-3 flex gap-2">
       <button
         type="button"
+        data-ux-key={shareUxKey("03", "share_button")}
         onClick={share}
         className={`${BUTTON_BASE} bg-[var(--color-gold)]/15 text-[var(--color-gold)]`}
       >
@@ -57,6 +60,7 @@ export function LinkActions({ path, shareText, messages = LINK_ACTION_MESSAGES_K
       </button>
       <button
         type="button"
+        data-ux-key={shareUxKey("03", "copy_button")}
         onClick={copy}
         className={`${BUTTON_BASE} border border-[var(--color-line)] text-[var(--color-text)]`}
       >

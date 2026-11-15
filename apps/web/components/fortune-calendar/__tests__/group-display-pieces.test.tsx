@@ -28,7 +28,10 @@ const PEERS: readonly GroupPeerCard[] = [
 
 function keyNames(container: HTMLElement, screen: string): string[] {
   const prefix = `ux.fortune_calendar.${screen}.`;
-  return Array.from(container.querySelectorAll("[data-ux-key]")).map((el) => (el.getAttribute("data-ux-key") ?? "").replace(prefix, ""));
+  // 공유 유입 에픽의 Key(ux.epic_20261115_2.)는 07 목록에 없어 빼고 견준다.
+  return Array.from(container.querySelectorAll("[data-ux-key]"))
+    .filter((el) => !(el.getAttribute("data-ux-key") ?? "").startsWith("ux.epic_20261115_2."))
+    .map((el) => (el.getAttribute("data-ux-key") ?? "").replace(prefix, ""));
 }
 
 function byKey(container: HTMLElement, screen: string, name: string): HTMLElement[] {

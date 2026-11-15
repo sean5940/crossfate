@@ -5,6 +5,7 @@ import type { JSX } from "react";
 
 import { TrackOnFirstView } from "@/components/analytics/TrackOnFirstView";
 import { epicUxKey } from "@/components/checkout/ux-key";
+import { shareUxKey } from "@/components/share-ux-key";
 import { useI18n } from "@/i18n/client";
 import type { AppLocale } from "@/i18n/config";
 import resultDictionary from "@/i18n/epic-20261104-result.json";
@@ -58,7 +59,7 @@ export function ShareBar({ path, kind = "result" }: { path: string; kind?: "resu
   }
 
   return (
-    <div className={`mt-14 ${card} p-5`}>
+    <div data-ux-key={shareUxKey("01", "share_box")} className={`mt-14 ${card} p-5`}>
       <div className="text-[15px] font-semibold">{t.title}</div>
       <div className="mt-1 text-[13px] leading-relaxed text-[var(--color-muted)]">
         {t.note}
@@ -66,6 +67,7 @@ export function ShareBar({ path, kind = "result" }: { path: string; kind?: "resu
       <div className="mt-4 flex gap-2">
         <button
           type="button"
+          data-ux-key={shareUxKey("01", "share_button")}
           onClick={share}
           // 연한 금색 바탕 위 금색 글자는 4.23:1 이라 기준 4.5:1 에 모자랐다(S5 대비 점검). 궁합 공유 상자의 카카오톡 버튼과 같은 진한 글자색을 쓴다.
           className="h-11 flex-1 rounded-full bg-[var(--color-gold)]/15 text-[14px] font-semibold text-[var(--color-gold-soft)]"
@@ -74,6 +76,7 @@ export function ShareBar({ path, kind = "result" }: { path: string; kind?: "resu
         </button>
         <button
           type="button"
+          data-ux-key={shareUxKey("01", "copy_button")}
           onClick={copy}
           className="h-11 flex-1 rounded-full border border-[var(--color-line)] text-[14px] font-semibold text-[var(--color-text)]"
         >
@@ -181,6 +184,7 @@ export function MatchShareBox({ state, url, title, note }: MatchShareBoxProps): 
         {note && <p className="mt-1 text-[13px] leading-relaxed text-[var(--color-muted)]">{note}</p>}
         <a
           href={url}
+          data-ux-key={shareUxKey("02", "share_url")}
           className="mt-1 block truncate text-[14px] font-semibold text-[var(--color-gold)] underline underline-offset-2"
         >
           {fullUrl}
