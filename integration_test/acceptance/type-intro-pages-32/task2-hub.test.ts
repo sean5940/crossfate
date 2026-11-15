@@ -173,7 +173,9 @@ describe("홈 허브 링크", () => {
     expect(changed, "블롭 해시가 달라진 홈 시험 파일").toEqual([]);
 
     // (4) 같은 파일들을 자식 vitest 로 돌리면 모두 통과해요.
-    const run = runVitestFiles({ files: HOME_TEST_FILES, timeoutMs: 300_000 });
+    // 자식은 process.env 를 물려받아요. 이 파일이 심은 켜진 언어·운영 주소가 넘어가지 않게 먼저 풀어요(테스트 계획: 환경은 지금 환경 그대로).
+    vi.unstubAllEnvs();
+    const run =runVitestFiles({ files: HOME_TEST_FILES, timeoutMs: 300_000 });
     expect(run.report, `자식 vitest 리포트 ${run.outputTail}`).not.toBeNull();
     expect(run.status, `자식 vitest 종료 코드 ${run.outputTail}`).toBe(0);
     const report = run.report as { numFailedTests: number; numPassedTests: number; numPendingTests?: number };
