@@ -147,3 +147,16 @@ export declare function finishSmokeRun(options: {
   fetch: typeof fetch;
   log: (line: string) => void;
 }): Promise<{ exitCode: 0 | 1; summary: SmokeRunSummary; requests: number }>;
+
+export declare const LANDING_SKIP_HEADER: string;
+
+export declare function landingSkipHeaders(): Record<string, string>;
+
+export declare function smokeContextOptions(extra?: Record<string, string>): {
+  extraHTTPHeaders: Record<string, string>;
+};
+
+export declare function newSmokeContext(
+  browser: { newContext(options: object): Promise<unknown> },
+  extra?: Record<string, string>,
+): Promise<unknown>;

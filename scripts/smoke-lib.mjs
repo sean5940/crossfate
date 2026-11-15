@@ -431,3 +431,39 @@ export async function finishSmokeRun({ baseUrl, token, runId, resultIds, stepsEx
   const failed = stepsExitCode === 1 || markerCheck === "failed" || (unmarkedResultIds?.length ?? 0) > 0;
   return { exitCode: failed ? 1 : 0, summary, requests };
 }
+
+// ---- 착지 기록 제외 헤더(ADR-0034 6절) ----
+// 몸체는 TASK-2 가 채운다. 지금은 스텁이다. 타입은 smoke-lib.d.mts 에 있다.
+
+// apps/web/server/landing/decide.ts 의 LANDING_SKIP_HEADERS 첫 항목과 같다.
+export const LANDING_SKIP_HEADER = "x-crossfate-smoke";
+
+/**
+ * 연기 테스트 요청을 착지 기록에서 빼는 헤더를 낸다. 몸체는 `{ "x-crossfate-smoke": "1" }` 이다.
+ *
+ * @returns {Record<string, string>}
+ */
+export function landingSkipHeaders() {
+  return {};
+}
+
+/**
+ * browser.newContext 에 넘길 인자다. 몸체는 착지 제외 헤더와 extra 를 extraHTTPHeaders 에 담는다.
+ *
+ * @param {Record<string, string>} [extra]
+ * @returns {{ extraHTTPHeaders: Record<string, string> }}
+ */
+export function smokeContextOptions(extra) {
+  return { extraHTTPHeaders: {} };
+}
+
+/**
+ * 몸체는 `browser.newContext(smokeContextOptions(extra))` 를 부른다. 스텁은 브라우저를 부르지 않는다.
+ *
+ * @param {{ newContext(options: object): Promise<unknown> }} browser
+ * @param {Record<string, string>} [extra]
+ * @returns {Promise<unknown>}
+ */
+export function newSmokeContext(browser, extra) {
+  return Promise.resolve(undefined);
+}
