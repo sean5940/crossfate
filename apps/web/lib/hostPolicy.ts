@@ -8,8 +8,12 @@
 
 const PRODUCTION_HOSTS = new Set(["crossfate.app", "www.crossfate.app"]);
 
+export function isProductionHost(host: string): boolean {
+  return PRODUCTION_HOSTS.has(host.toLowerCase());
+}
+
 export function noindexOffProduction(url: string, response: Response): Response {
-  if (PRODUCTION_HOSTS.has(new URL(url).hostname.toLowerCase())) return response;
+  if (isProductionHost(new URL(url).hostname)) return response;
 
   // fetch 로 받은 응답의 헤더는 고칠 수 없는 경우가 있어 복사한 응답에 붙인다.
   const headers = new Headers(response.headers);
