@@ -167,6 +167,24 @@ describe("type page copy", () => {
     expect(problems).toEqual([]);
   });
 
+  it("type page copy is valid", () => {
+    expect(validateTypePageCopy()).toEqual([]);
+  });
+
+  it("type page copy target count", () => {
+    expect(copyKeys).toHaveLength(32);
+    expect([...copyKeys].sort()).toEqual([...TYPE_KEYS].sort());
+    const seen: string[] = [];
+    typePageCopyViolations(TYPE_PAGE_COPY_KO, (unit) => {
+      seen.push(unit.id);
+      return [];
+    });
+    expect(new Set(seen).size, "단위 id 가 겹치면 위반이 한 줄로 합쳐져 대상 수가 줄어든다").toBe(seen.length);
+    for (const typeKey of TYPE_KEYS) {
+      expect(seen.filter((id) => id.startsWith(`${typeKey}#`)), `${typeKey} 단위`).toHaveLength(10);
+    }
+  });
+
   it("type page copy ui", () => {
     const fields = Object.entries(TYPE_PAGE_UI_COPY_KO).flatMap(([field, value]) =>
       typeof value === "string" ? [[field, value]] : Object.entries(value).map(([inner, text]) => [`${field}.${inner}`, String(text)]),
