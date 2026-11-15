@@ -3,12 +3,14 @@
  *
  * `validateOmikujiVerses` 는 어긴 것마다 `<grade>#<no>: <이유>` 한 줄을 낸다. 단계 전체에 걸린 위반(단계 없음·
  * 글 수 모자람)은 번호 자리에 `-` 를 쓴다. 흉 셋의 낱말·가격 검사는 문구 다섯 칸 전부(시조 포함)에 건다.
- * `omikujiCopyViolations` 의 기본 점검기 `conventionsCopyCheck` 는 `node:fs` 로 규약 문서를 읽으므로
- * 운영 코드는 이 함수를 부르지 않는다. 시험이 부른다.
+ *
+ * 이 파일은 6절 표기대로 순수하다. `readingSummary`·`verseFor` 를 'use client' 쪽 공유 이미지가 import 하므로
+ * `node:fs` 를 맨 위에서 부르는 `guide-copy` 의 값을 가져오지 않는다(guide-copy 머리 주석: 앱 코드는 그 파일을
+ * import 하지 않는다). 그래서 `omikujiCopyViolations` 는 점검기를 기본값으로 만들지 않고 부르는 쪽(시험)이
+ * `conventionsCopyCheck()` 를 넘긴다. 시그니처는 6절 그대로 두고 점검기를 빼면 바로 던진다.
  */
 
 import type { CopyCheck } from "@/server/guides/guide-copy";
-import { conventionsCopyCheck } from "@/server/guides/guide-copy";
 import { OMIKUJI_DRAW_COPY_KO, OMIKUJI_RESULT_COPY_KO } from "@/components/omikuji/copy";
 import { OMIKUJI_VERSES_KO, type OmikujiVerse } from "@/content/omikuji/verses.ko";
 
@@ -118,12 +120,15 @@ function collectFixedCopy(prefix: string, value: unknown, out: { field: string; 
 /**
  * 풀이·오늘 해 볼 일과 두 화면 고정 문구에 규약 점검기를 돌린다. `grade` 가 null 이면 고정 문구다.
  * 글의 칸 이름은 `#<no>.reading` 꼴이고 고정 문구 칸 이름은 `draw.title`·`result.inkAlt.daeun` 꼴이다.
- * 점검기가 낸 「규칙: 낱말」 문장을 `rule`·`detail` 로 나눈다.
+ * 점검기가 낸 「규칙: 낱말」 문장을 `rule`·`detail` 로 나눈다. 점검기는 부르는 쪽이 넘긴다(머리 주석).
  */
 export function omikujiCopyViolations(
   pool: VersePool = OMIKUJI_VERSES_KO,
-  check: CopyCheck = conventionsCopyCheck(),
+  check?: CopyCheck,
 ): readonly { grade: OmikujiGrade | null; field: string; rule: string; detail: string }[] {
+  if (check === undefined) {
+    throw new Error("omikujiCopyViolations: 점검기를 넘긴다(시험은 conventionsCopyCheck() 를 넘긴다)");
+  }
   const units: { grade: OmikujiGrade | null; field: string; text: string }[] = [];
   for (const grade of OMIKUJI_GRADES) {
     for (const verse of pool[grade]) {

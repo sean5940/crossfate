@@ -13,6 +13,7 @@ import {
 import { SHARE_IMAGE_SIZE } from "@/components/omikuji/share-image";
 import { OMIKUJI_VERSES_KO, type OmikujiVerse } from "@/content/omikuji/verses.ko";
 import { findFormalEndings, listKoreanScreenSentences } from "@/lib/copy/haeyo";
+import { conventionsCopyCheck } from "@/server/guides/guide-copy";
 
 import {
   OMIKUJI_DRAW_COLUMNS,
@@ -502,7 +503,11 @@ describe("글 찾기와 풀이 요약", () => {
 
 describe("문구 규약 점검", () => {
   it("omikuji copy ui", () => {
-    expect(omikujiCopyViolations(validPool()).filter((v) => v.grade === null)).toEqual([]);
+    expect(omikujiCopyViolations(validPool(), conventionsCopyCheck()).filter((v) => v.grade === null)).toEqual([]);
+  });
+
+  it("점검기를 넘기지 않으면 바로 던진다(verses.ts 가 node:fs 를 끌어오지 않게 기본값을 두지 않았다)", () => {
+    expect(() => omikujiCopyViolations(validPool())).toThrow(/점검기/);
   });
 
   it("점검기에 걸린 글은 단계·칸과 규칙·낱말로 나뉘어 나온다", () => {
@@ -523,7 +528,7 @@ describe("실제 문구 풀", () => {
   });
 
   it.each(OMIKUJI_GRADES)("omikuji copy %s", (grade) => {
-    expect(omikujiCopyViolations().filter((v) => v.grade === grade)).toEqual([]);
+    expect(omikujiCopyViolations(undefined, conventionsCopyCheck()).filter((v) => v.grade === grade)).toEqual([]);
   });
 
   it("단계마다 뽑을 수 있는 글이 3편 이상이다", () => {
