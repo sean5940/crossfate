@@ -3,7 +3,7 @@
 doc-type: task-index
 template-version: task-index/v1.0
 created: 2026-11-01
-last-reviewed: 2026-11-13
+last-reviewed: 2026-11-15
 status: active
 epic-key: result-expectation-gap
 input-docs:
@@ -61,7 +61,7 @@ python3 ~/.ai-config/scripts/task_index_sync.py verify result-expectation-gap   
 | [TASK-19](./TASK-19.md) | 결과 페이지 인수 시험을 2026-11-13 판 글로 다시 쓴다 — ADR-0027·0029 가 더한 시기 특징 덩어리·묶음 접힘·안내 카드를 받아들이고, AC 가 정하지 않은 상대 순서 단언을 걷으며, 유료 안내 자리 골든과 결제 화면 진입 골든을 epic root 가 마지막으로 받아들인 main 커밋에서 다시 뽑는다 | dropped | TASK-0m | 5 |
 | [TASK-20](./TASK-20.md) | main(ADR-0027·0029)을 들인 epic root 에서 결제 진입 관측 도우미를 안내 카드 링크 → 결제 화면 길로 옮기고, 결과 페이지가 2026-11-13 판 TC 를 지키게 맞추되 결과 본문 순서와 처음 펼침은 바꾸지 않는다 | dropped | TASK-0m, TASK-19 | 4 |
 | [TASK-21](./TASK-21.md) | 배포 체크리스트 「배포 빌드 확인」 이 골든을 다시 뽑은 뒤 에픽의 커밋도 `baseCommit` 출처로 받게 고친다 | done | TASK-0m | 4 |
-| [TASK-22](./TASK-22.md) | 결과 페이지 인수 시험을 epic root 기준 2026-11-13 판 글로 맞춘다 — ADR-0027 의 시기 특징 덩어리를 받아들이고 AC 가 정하지 않은 상대 순서 단언을 걷으며 유료 안내 자리 골든을 지금 merge-base 에서 다시 뽑는다 | todo | TASK-0m | 5 |
+| [TASK-22](./TASK-22.md) | 결과 페이지 인수 시험을 epic root 기준 2026-11-13 판 글로 맞춘다 — ADR-0027 의 시기 특징 덩어리를 받아들이고 AC 가 정하지 않은 상대 순서 단언을 걷으며 유료 안내 자리 골든을 지금 merge-base 에서 다시 뽑는다 | done | TASK-0m | 5 |
 
 ## 3. 실행 순서
 
@@ -227,4 +227,9 @@ TASK-22 (epic root 기준 2026-11-13 판 결과 페이지 인수 TC·골든 맞�
   - 남은 열린 요청: ADR-0016 N절 fortune-calendar 자리(`[S2]`). epic root 에서 그 자리들이 이미 접힌 구획 안에 있는지는 TASK-5·16(done)이 지었다. TASK-22 의 TC-035 (3) 이 `result_body` 밖 덩어리를 세어 n ≤ 5 를 판정하므로 그 자리가 밖에 남아 넘치면 거기서 드러난다.
   - 로컬 작업 트리(HEAD `c5fd3c26`)는 원격 epic root 4feec4e1 보다 뒤라 ADR-0027 의 `timing_block` 이 없다. 이 세션은 원격 코드를 보지 못했다. 이 세션은 TASK-19·20 의 상태만 `dropped` 로 바꿨고 다른 task 파일 상태는 고치지 않았다.
 - 2026-11-13 S4a 새 단계 루프 실행 반복 1(입력 매니페스트 created 2026-11-13T12:52:34+0900). 입력 사본에 `findings/` 가 없어 고칠 지문이 없었다. 입력 사본의 테스트 계획·ADR-0016·ADR-0020 blob 과 sha256 이 `context/TASK-22.md` 1절 값과 같아 앞 실행(12:45) 뒤 상류가 바뀌지 않았다. 로컬 작업 트리가 이제 원격 epic root 와 같은 `4feec4e1` 이라 앞 실행이 보지 못한 코드를 읽었다: `RESULT_BODY_CHUNK_ELEMENTS` 에 `timing_block` 이 있고 ADR-0029 심볼은 0건이다. 그래서 TASK-22 의 전제(epic root 코드에서 새 판 TC 가 green 이 될 수 있다)가 선다. 그 확인을 `context/TASK-22.md` N절에 한 줄 더했다. task 파일은 바꾸지 않았다(TASK-19·20 dropped, TASK-22 todo 그대로). 작업 디렉토리 루트 `ultra.config.json` 은 Source 루트 정본으로 이어진 심볼릭 링크라 읽지도 고치지도 않았다.
+- 2026-11-15 S4a 재진입 반복 1(입력 매니페스트 created 2026-11-15T10:20:10+0900). 입력 사본에 `findings/` 가 없어 고칠 지문이 없었다. questions.md 에 새 질문·답이 없고 PRD·ADR-0018~0020·UXDR-0020 blob 은 앞 실행과 같다. 바뀐 상류는 ADR-0016(blob `04b3111…`)·ADR-0017(blob `46e3e3c…`)·테스트 계획(blob `0964bf5…`)과 화면 명세 01~04 인데, 모두 N절의 2026-11-15 줄(Product 루트 DESIGN.md 에 다른 에픽 몫 줄이 더해진 것을 대조한 기록, 테스트 계획 N절 20)과 `last-reviewed` 뿐이다. 2절 결정·6절 시그니처·TC 글·기대값·Key·문구가 그대로라 새 task 를 두지 않았고 task 파일은 바꾸지 않았다. 바꾼 것:
+  - `context/TASK-0a.md` 1절 sha 표(ADR-0016·0017·테스트 계획)와 바뀐 범위 문단, `context/TASK-22.md` 1절 sha 표와 N절 한 줄.
+  - INDEX 표의 TASK-22 상태를 task 파일(done, PR #479 머지)에 맞췄다. 이 세션은 task 파일 상태를 고치지 않았다.
+  - 남은 일은 S5 판정과 사람 대기(epic root 의 main 머지·운영 배포 D·device_manual TC 030~032 서명)뿐이다. 열린 상류 확인 요청은 ADR-0016 N절 fortune-calendar 자리(`[S2]`) 그대로다.
+  - 작업 디렉토리 루트 `ultra.config.json` 은 Source 루트 정본으로 이어진 심볼릭 링크라 읽지도 고치지도 않았다.
 - 운영 위험(task 없음): 결과 페이지가 공유 캐시에 실리면 창작자 응답이 다른 브라우저에 나간다(ADR-0016 3절). TASK-5 가 요청 쿠키를 읽어 동적 렌더로 두고 TASK-9 체크리스트의 배포 뒤 확인이 운영 `Cache-Control` 을 본다.

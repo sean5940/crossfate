@@ -23,8 +23,8 @@ S4b 워커는 Product 저장소를 읽지 못한다. 2026-11-13 S4a 계획 세�
 
 | Product 경로 | git blob | sha256 |
 |---|---|---|
-| epics/result-expectation-gap/test-plan.md | 5b7610c1fe24c557d888b5f9b5a4f06c723267bb | 265c8a0161ee896a5b807b8befad7836c412a44127197576f879399814dab573 |
-| decisions/adr/0016-result-page-assembly.md | a61942466864b455bb9c54bcbb96e78a7d732f48 | 363bddf090471e4bff536efc503db2c5328924c74ca449b6ba47996f1a9f999f |
+| epics/result-expectation-gap/test-plan.md | 0964bf5041ee02212a1a24ad05e0675e15a06182 | bf905557020791cb26f6983fa8cf5d573a26e8c2c66437d1dcbfd564c8bf486d |
+| decisions/adr/0016-result-page-assembly.md | 04b311142e962491e178f53269db0928d48e64b7 | 43f3fa732b5088e10509ff2efb16be1adea4f27f3c42e3131a475285de00d4a0 |
 | decisions/adr/0020-deployment.md | 03f69fafa7f9163c23393ab78b33d074d5b5d34a | 4a7d5f71392001098e19ee2aa102c3d4ad8c621a1e4f770f75a162ca19c84939 |
 
 ## 2. 테스트 계획 사본
@@ -167,3 +167,4 @@ CI 명령(job 정의 그대로): CIC-0001 `corepack pnpm install --frozen-lockfi
 
 - 이 사본은 2026-11-13 12:45 S4a 계획 세션이 썼다. 이 세션은 Source 의 로컬 작업 트리(HEAD `c5fd3c26`)만 읽었고 원격 epic root 4feec4e1 의 시험 글은 보지 못했다. 로컬 트리의 `integration_test/acceptance/result-expectation-gap/head-checks.ts` 는 `RESULT_BODY_CHUNK_ELEMENTS` 길이 4 를 단언하고 `apps/web/components/result-layout/ux-key.ts` 의 그 상수에 `timing_block` 이 없다. epic root 4feec4e1 이 main 을 받아들이며 이 둘이 어떻게 바뀌었는지는 TASK-22 워커가 착수 때 본다.
 - 2026-11-13 12:52 S4a 실행 반복 1 이 로컬 작업 트리(HEAD `4feec4e1`, 원격 epic root 와 같은 커밋)를 다시 읽었다. `apps/web/components/result-layout/ux-key.ts` 57~62행의 `RESULT_BODY_CHUNK_ELEMENTS` 에 `ux.e2_e3_54_23.01.timing_block` 이 들어 있고 `TimingBlock.tsx` 가 그 Key 를 단다. `apps/web` 에 `RESULT_BODY_CHILD_ORDER`·`guide_button`·`PurchaseGuideCard`·`initiallyOpenSectionKeys`·`section_group` 은 0건이다(3절 멈춤 조건에 걸리지 않는다). 인수 시험 쪽은 `integration_test/acceptance/result-expectation-gap/head-checks.ts` 61행이 `TIMING_BLOCK_CHUNK_KEY` 를 두고 `page-order.test.ts`·`page-chunks.test.ts` 가 그 키를 `RESULT_BODY_CHUNK_ELEMENTS` 에 들었는지에 따라 갈라 받는다(`timingBlockAdded`). 이 갈래를 이 판 글(다섯 이름을 단언, 다른 브라우저 4)로 고정하는 것이 TASK-22 의 TC-001·035 몫이다.
+- 2026-11-15 S4a 실행 반복 1 이 1절 표를 테스트 계획(blob `0964bf5…`)·ADR-0016(blob `04b3111…`) 새 판으로 고쳤다. 앞 판(`5b7610c…`·`a619424…`)과 다른 곳은 테스트 계획 N절 20 과 ADR-0016 N절 2026-11-15 줄(DESIGN.md 대조 기록), 머리 `last-reviewed` 뿐이라 2·3절 사본은 그대로 맞다.
