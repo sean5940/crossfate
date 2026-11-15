@@ -20,7 +20,8 @@ export type PublicPageKind =
   | "legal"
   | "guide_index"
   | "guide"
-  | "type_index";
+  | "type_index"
+  | "omikuji";
 
 export interface PublicPage {
   key: string;
