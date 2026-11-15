@@ -26,10 +26,11 @@ vi.mock("@/node_modules/next/navigation.js", async (importOriginal) => ({
 }));
 vi.setConfig({ testTimeout: 30_000 });
 
+// ADR-0016 6절 FoldedSectionListProps 의 `sections` 꼴이다. window.gtag 는 두지 않는다.
 const SECTIONS = [
-  { id: "a", title: "구획 A", body: <p>본문-A</p> },
-  { id: "b", title: "구획 B", body: <p>본문-B</p> },
-  { id: "c", title: "구획 C", body: <p>본문-C</p> },
+  { id: "personality", title: "제목-A", body: <p>본문-A</p> },
+  { id: "love", title: "제목-B", body: <p>본문-B</p> },
+  { id: "work", title: "제목-C", body: <p>본문-C</p> },
 ];
 
 beforeEach(() => {
@@ -66,18 +67,18 @@ it("TC-result-expectation-gap-004 구획 하나를 펼쳐도 다른 구획은 �
   expect([bodyElement("본문-A"), bodyElement("본문-B"), bodyElement("본문-C")].map((element) => element !== null), "본문 요소 존재").toEqual([true, true, true]);
   expect([isShown("본문-A"), isShown("본문-B"), isShown("본문-C")], "처음 본문이 보이는지").toEqual([false, false, false]);
 
-  press("구획 A");
+  press("제목-A");
   expect(isShown("본문-A"), "A 를 누른 뒤 A 본문").toBe(true);
-  expect(expandedOf("구획 A")).toBe("true");
+  expect(expandedOf("제목-A")).toBe("true");
   expect([isShown("본문-B"), isShown("본문-C")], "A 를 누른 뒤 B·C 본문").toEqual([false, false]);
-  expect([expandedOf("구획 B"), expandedOf("구획 C")]).toEqual(["false", "false"]);
+  expect([expandedOf("제목-B"), expandedOf("제목-C")]).toEqual(["false", "false"]);
 
-  press("구획 B");
+  press("제목-B");
   expect([isShown("본문-A"), isShown("본문-B"), isShown("본문-C")], "B 를 누른 뒤").toEqual([true, true, false]);
 
-  press("구획 A");
+  press("제목-A");
   expect(isShown("본문-A"), "A 를 다시 누른 뒤 A 본문").toBe(false);
-  expect(expandedOf("구획 A")).toBe("false");
+  expect(expandedOf("제목-A")).toBe("false");
   expect(isShown("본문-B"), "A 를 다시 누른 뒤 B 본문").toBe(true);
 });
 
@@ -105,10 +106,10 @@ it("TC-result-expectation-gap-005 오프라인에서도 접힌 구획을 펼치�
 
   // B 본문이 접힌 채 존재해야 "펼치면 보인다" 가 의미를 가진다. 네트워크 0 은 아무것도 안 해도 통과하므로 보임 단언이 앞선다
   expect(bodyElement("본문-B") !== null, "B 본문 요소 존재").toBe(true);
-  press("구획 B");
+  press("제목-B");
 
   expect(isShown("본문-B"), "B 를 누른 뒤 B 본문").toBe(true);
-  expect(expandedOf("구획 B")).toBe("true");
+  expect(expandedOf("제목-B")).toBe("true");
   expect(network.fetch + network.xhr + network.beacon, "fetch·XMLHttpRequest·sendBeacon 호출 합").toBe(0);
   expect(nav.push.mock.calls.length + nav.replace.mock.calls.length + nav.refresh.mock.calls.length + nav.prefetch.mock.calls.length, "라우터 호출 수").toBe(0);
 });

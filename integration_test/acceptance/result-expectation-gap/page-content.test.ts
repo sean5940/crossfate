@@ -189,7 +189,10 @@ describe("반응 항목 구성", () => {
         const reading = found(await source.reading(entry.id, locale), `${entry.id} ${locale} 읽기`);
         const { document, close } = await renderDoc(locale, entry.id);
         const lists = findAllByKey(document, uxKey("03.reaction_list"));
-        const items = lists[0] === undefined ? [] : findAllByKey(lists[0], uxKey("03.reaction_item"));
+        // 같은 묶음 안의 시기 항목(ux.e2_e3_54_23.02.*)과 진입 링크는 Key 가 달라 세지 않는다(ADR-0027)
+        const items = (lists[0] === undefined ? [] : findAllByKey(lists[0], uxKey("03.reaction_item"))).filter(
+          (item) => item.getAttribute("data-ux-key") === uxKey("03.reaction_item"),
+        );
         if (lists.length !== 1) problems.push(`${entry.id} ${locale}: 03.reaction_list ${lists.length}개`);
         if (items.length < 3 || items.length > 4) problems.push(`${entry.id} ${locale}: 항목 ${items.length}개`);
         const texts = items.map((item) => textsByKey(item, uxKey("03.reaction_text"))[0] ?? "");

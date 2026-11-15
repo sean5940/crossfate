@@ -121,11 +121,16 @@ git rev-parse HEAD
 git fetch origin
 git merge-base origin/main origin/epic/result-expectation-gap
 node -p "require('./apps/web/server/results/__fixtures__/selection-base.json').baseCommit"
+git log --format='%H %ad %s' -1 <baseCommit>
+git log --format='%H %ad %s' -5 -- apps/web/server/results/__fixtures__/selection-base.json
+git branch -r --contains <baseCommit>
 ```
 
 - `git status --porcelain` 은 아무것도 내지 않아야 한다. `git rev-parse HEAD` 의 값이 B 다.
 - 필수 CI 체크 `CIC-0001 local gates`(`cic-0001-local-gates`)가 B 에서 green 인지 PR 이나 커밋의 체크 목록에서 본다. `CIC-0002`(`cic-0002-acceptance`)는 필수가 아니다.
-- 마지막 두 명령의 출력이 같아야 한다. `selection-base.json` 의 `baseCommit` 이 epic root 와 main 이 갈라진 커밋이어야 골든 비교가 옛 선택 기준을 본다.
+- `<baseCommit>` 자리에는 `node -p` 가 낸 값을 그대로 넣는다. `git log -1 <baseCommit>` 이 커밋 한 줄을 내야 한다. 오류가 나면 없는 커밋이라 이 항목을 `확인됨` 으로 적지 않는다.
+- `git merge-base` 와 `node -p` 두 명령의 출력이 같아야 한다는 기준은 두 갈래 가운데 하나를 채우면 통과로 읽는다. (가) 두 출력이 같다. `baseCommit` 이 epic root 와 main 이 갈라진 커밋이라 골든 비교가 옛 선택 기준을 본다. (나) 두 출력이 다르면 `selection-base.json` 을 마지막으로 바꾼 커밋(`git log -5 -- …selection-base.json` 의 첫 줄)이 고르는 규칙을 바꾼 에픽이 골든을 다시 뽑은 커밋이어야 한다(ADR-0026 2.8 e2-e3-54-23, ADR-0029 2.9 epic-20261104). 그리고 `baseCommit` 이 그 에픽 머지 기록에 있어야 한다. `git branch -r --contains <baseCommit>` 에 그 에픽 가지(`origin/epic/<에픽>`)가 나오는지 보고 그 에픽을 main 에 들인 머지 커밋을 `git merge-base --is-ancestor <baseCommit> <그 머지 커밋>` 으로 확인한다(종료 코드 0). 둘 다 아니면 이 항목을 `확인됨` 으로 적지 않는다.
+- (나) 는 이 에픽이 영어 처리방침 열림(2.2)을 기다리는 동안 다른 에픽이 골든을 다시 뽑고 main 에 먼저 들어간 경우다. 그 골든이 main 을 거쳐 B 에 들어오면 `baseCommit` 은 갈라진 main 커밋이 아니라 다시 뽑은 에픽의 커밋이다(ADR-0020 2절 배포 순서 2).
 - epic root 가 main 에 머지된 뒤에는 `origin/epic/result-expectation-gap` 이름이 없을 수 있다. 그때는 머지 커밋의 첫 부모 쪽 갈래 지점을 쓴다. 그 명령 꼴은 머지 시점에 이 줄에 적는다.
 - `selection-base.json` 은 TASK-1 이 만드는 파일이다. 그 파일이 B 에 없으면 이 항목을 `확인됨` 으로 적지 않는다.
 
@@ -137,6 +142,7 @@ node -p "require('./apps/web/server/results/__fixtures__/selection-base.json').b
 | 근거 필수 CI 체크 결과 | |
 | 근거 `baseCommit` 값 | |
 | 근거 epic root 와 갈라진 main 커밋 | |
+| 근거 `baseCommit` 출처((가) 갈라진 main 커밋 / (나) 다시 뽑은 에픽 이름과 그 머지 커밋) | |
 
 ### 2.6 화면 변경 운영 배포(D)
 
