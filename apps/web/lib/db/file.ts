@@ -14,6 +14,7 @@ import type { BirthInput } from "@crossfate/engines";
 import type { ProductId } from "@crossfate/narrate";
 
 import { createFileGroupStore } from "../../server/groups/file-group-store";
+import type { SmokeMarker } from "../../server/smoke-marker/marker";
 
 import type { Purchase, Store, StoredMatch, StoredReading } from "./types";
 import { newId } from "./types";
@@ -111,7 +112,7 @@ export function fileStore(): Store {
   return {
     kind: "file",
 
-    saveReading(input: BirthInput, nickname?: string) {
+    saveReading(input: BirthInput, nickname?: string, marker?: SmokeMarker | null) {
       // 반응 저장·지우기와 같은 파일을 쓰므로 한 번에 하나씩 돈다. 끼면 옛 사본이 방금 쓴 반응을 덮는다.
       return exclusive(async () => {
         const db = await load();
@@ -122,6 +123,13 @@ export function fileStore(): Store {
           createdAt: new Date().toISOString(),
         };
         db.readings[reading.id] = reading;
+        // 결과와 표지를 한 번의 저장으로 쓴다. 표지가 없으면 smokeMarkers 칸을 건드리지 않는다.
+        if (marker) {
+          db.smokeMarkers = {
+            ...db.smokeMarkers,
+            [reading.id]: { markedAt: reading.createdAt, runId: marker.runId },
+          };
+        }
         await save(db);
         return reading;
       });

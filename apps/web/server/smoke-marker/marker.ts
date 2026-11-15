@@ -1,8 +1,6 @@
-/* eslint-disable @typescript-eslint/no-unused-vars -- 판정 몸체는 TASK-1 이 채우는 스텁 */
 /**
  * 연기 테스트가 만든 결과에 표지를 붙일지 가르는 상수와 판정 (ADR-0031 6절).
  *
- * 상수와 타입은 값이 정해져 있고 `tokenMatches`·`resolveSmokeMarker` 는 TASK-1 이 몸체를 채운다.
  * 운영자가 Node 로 직접 읽는 파일이라 값 import 에 `@/` 별칭을 쓰지 않는다.
  */
 
@@ -18,15 +16,37 @@ export interface SmokeMarker {
   runId: string;
 }
 
-/** 스텁이다. 몸체는 SHA-256 다이제스트를 XOR 로 모아 견준다. */
-export async function tokenMatches(given: string, secret: string): Promise<boolean> {
-  return false;
+async function sha256(value: string): Promise<Uint8Array> {
+  return new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
 }
 
-/** 스텁이다. 판정 1~3 이 거짓이면 null 이다. */
+/** 두 값의 SHA-256 다이제스트를 바이트마다 XOR 로 모아 견준다. 길이가 달라도 같은 32바이트끼리 본다. */
+export async function tokenMatches(given: string, secret: string): Promise<boolean> {
+  const [a, b] = await Promise.all([sha256(given), sha256(secret)]);
+  let diff = 0;
+  for (let i = 0; i < a.length; i += 1) diff |= (a[i] ?? 0) ^ (b[i] ?? 0);
+  return diff === 0;
+}
+
+/**
+ * 시크릿이 없거나 짧으면, 토큰이 틀리면, 실행 아이디 꼴이 틀리면 null 이다.
+ * 토큰 헤더가 왔는데 토큰이나 실행 아이디가 틀리면 값 없이 이유만 한 줄 남긴다.
+ */
 export async function resolveSmokeMarker(
   headers: Headers,
   secret: string | null,
 ): Promise<SmokeMarker | null> {
-  return null;
+  if (secret === null || secret.length < SMOKE_MARKER_MIN_SECRET_LENGTH) return null;
+  const token = headers.get(SMOKE_TOKEN_HEADER);
+  if (token === null) return null;
+  if (!(await tokenMatches(token, secret))) {
+    console.warn("smoke_marker_rejected reason=token");
+    return null;
+  }
+  const runId = headers.get(SMOKE_RUN_HEADER);
+  if (runId === null || !SMOKE_RUN_ID_PATTERN.test(runId)) {
+    console.warn("smoke_marker_rejected reason=run_id");
+    return null;
+  }
+  return { runId };
 }
