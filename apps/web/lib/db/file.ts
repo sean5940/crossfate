@@ -7,7 +7,7 @@
  */
 
 import { randomBytes } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import type { BirthInput } from "@crossfate/engines";
@@ -78,9 +78,17 @@ export async function loadFileDb(dir: string = DATA_DIR): Promise<Database> {
   return { readings: {}, matches: {}, purchases: {}, reactions: [] };
 }
 
+/**
+ * 임시 파일에 다 쓴 뒤 이름을 바꿔 덮는다. 구매·표지 저장소도 같은 `store.json` 을 읽어서
+ * 그대로 덮어쓰면 쓰는 도중에 읽은 쪽이 빈 파일을 보고 JSON 해석에서 던진다
+ * (`server/purchases/file-purchase-store.ts` 는 이미 이렇게 쓴다).
+ */
 export async function saveFileDb(db: Database, dir: string = DATA_DIR): Promise<void> {
   await mkdir(dir, { recursive: true });
-  await writeFile(path.join(dir, "store.json"), JSON.stringify(db, null, 2), "utf8");
+  const target = path.join(dir, "store.json");
+  const temp = `${target}.${randomBytes(6).toString("hex")}.tmp`;
+  await writeFile(temp, JSON.stringify(db, null, 2), "utf8");
+  await rename(temp, target);
 }
 
 const load = loadFileDb;
