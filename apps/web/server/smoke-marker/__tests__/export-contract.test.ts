@@ -3,7 +3,7 @@ import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { BACKFILL_RUN_ID_PREFIX, DEPLOY_WINDOW_MS } from "../../metrics/smoke-backfill";
 import { RESULT_COUNT_SCRIPTS, SMOKE_MARKER_READ_COLUMNS } from "../../metrics/smoke-exclusion";
@@ -16,6 +16,9 @@ import {
   SMOKE_RUN_ID_PATTERN,
   SMOKE_TOKEN_HEADER,
 } from "../marker";
+
+// 첫 시험이 apps/web 소스를 모두 읽는다. 전체 게이트의 병렬 부하에서 기본 5초를 넘긴 적이 있다.
+vi.setConfig({ testTimeout: 60_000 });
 
 /** 이 파일에서 저장소 뿌리까지 올라간다(`apps/web/server/smoke-marker/__tests__`). */
 const ROOT = fileURLToPath(new URL("../../../../../", import.meta.url));
