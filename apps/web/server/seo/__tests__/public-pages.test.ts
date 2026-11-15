@@ -49,18 +49,29 @@ describe("등록표 구성", () => {
     console.info(
       `listPublicPages ko,en: ${Object.entries(counts).map(([k, n]) => `${k} ${n}`).join(", ")}, guide_index 0, guide 0, 합 ${pages.length}, paths 합 ${pathTotal}`,
     );
-    expect(counts).toEqual({ home: 1, system: 4, compare: 6, type: 32, legal: 3 });
-    expect(pages).toHaveLength(46);
-    expect(pathTotal).toBe(92);
+    expect(counts).toEqual({ home: 1, system: 4, compare: 6, type_index: 1, type: 32, legal: 3 });
+    expect(pages).toHaveLength(47);
+    expect(pathTotal).toBe(93);
   });
 
-  it("홈, 체계 해설, 비교, 유형, 약관 순서로 나열한다", () => {
+  it("홈, 체계 해설, 비교, 유형 목록, 유형, 약관 순서로 나열한다", () => {
     const kinds = listPublicPages(KO_EN).map((p) => p.kind);
     const firstIndex = (kind: string) => kinds.indexOf(kind as PublicPage["kind"]);
     expect(firstIndex("home")).toBeLessThan(firstIndex("system"));
     expect(firstIndex("system")).toBeLessThan(firstIndex("compare"));
-    expect(firstIndex("compare")).toBeLessThan(firstIndex("type"));
+    expect(firstIndex("compare")).toBeLessThan(firstIndex("type_index"));
+    expect(firstIndex("type_index")).toBeLessThan(firstIndex("type"));
     expect(firstIndex("type")).toBeLessThan(firstIndex("legal"));
+  });
+
+  it("영어가 켜져 있어도 유형 목록은 한국어 경로 /type 하나만 둔다", () => {
+    const hub = findPublicPage("type_index", KO_EN);
+    expect(hub?.slug).toBeNull();
+    expect([...(hub?.paths ?? [])]).toEqual([["ko", "/type"]]);
+  });
+
+  it("한국어만 켜도 유형 목록은 한국어 경로 /type 으로 남는다", () => {
+    expect([...(findPublicPage("type_index", { ENABLED_LOCALES: "ko" })?.paths ?? [])]).toEqual([["ko", "/type"]]);
   });
 
   it("한국어 경로는 접두어가 없고 영어 경로는 en 접두어가 붙는다", () => {
@@ -100,8 +111,8 @@ describe("등록표 구성", () => {
 
 describe("공개 페이지 수", () => {
   it("그 언어 경로가 있는 항목만 세고 영어를 끄면 영어는 0이다", () => {
-    // 위 등록표 구성 시험의 경로 합 92 = 한국어 46 + 영어 46 (약관 3개도 공통 영어 판이 있다)
-    expect(countPublicPages("ko", KO_EN)).toBe(46);
+    // 위 등록표 구성 시험의 경로 합 93 = 한국어 47 + 영어 46 (약관 3개도 공통 영어 판이 있고 유형 목록은 한국어만 있다)
+    expect(countPublicPages("ko", KO_EN)).toBe(47);
     expect(countPublicPages("en", KO_EN)).toBe(46);
     expect(countPublicPages("en", { ENABLED_LOCALES: "ko" })).toBe(0);
   });
