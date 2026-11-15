@@ -500,7 +500,8 @@ function describeThrown(thrown) {
  * body 가 던졌거나 1 을 돌려주면 흐름 실패라 요약에 `aborted: true` 를 달고 1 로 끝난다.
  * 흐름은 통과했지만 끝 확인이 failed 여도 중단 표시를 단다. 중단이면 표준 오류에
  * `smoke_run_aborted reason=<error|step_failed|marker_check_failed>` 한 줄을 쓴다.
- * 브라우저 닫기는 body 의 finally 몫이고 가드 자신은 던지지 않는다. 신호 처리기는 걸지 않는다.
+ * 브라우저 닫기는 body 의 finally 몫이다. body 가 던진 것은 가드가 받아 요약으로 바꾸고 신호 처리기는 걸지 않는다.
+ * baseUrl 이 주소로 읽히지 않으면 시작 줄을 만들 때 던진다(1증분의 finishSmokeRun 과 같은 입력 조건이다).
  *
  * @param {{ baseUrl: string, token: string | null, runId: string, now: () => Date, fetch: typeof fetch, log: (line: string) => void, logError: (line: string) => void, body: (recorder: { addResultId(id: string): void, resultIds(): string[] }) => Promise<0 | 1> }} options
  * @returns {Promise<{ exitCode: 0 | 1, summary: { kind: "smoke_run_summary", runId: string, baseUrl: string, resultIds: string[], unmarkedResultIds: string[] | null, markerCheck: "ok" | "skipped" | "failed", aborted?: true }, requests: number, aborted: boolean }>}
