@@ -398,14 +398,20 @@ export async function finishSmokeRun({ baseUrl, token, runId, resultIds, stepsEx
   let markerCheck = "skipped";
   let requests = 0;
 
-  if (token && ids.length > 0) {
+  if (token && ids.length === 0) {
+    // 토큰을 주고 돌린 실행이 결과 아이디를 하나도 못 모았으면 모으는 쪽이 깨진 것이다.
+    // 초록으로 끝내면 표지 누락을 놓치므로 확인 실패로 센다.
+    markerCheck = "failed";
+  } else if (token) {
     requests = 1;
     markerCheck = "failed";
     try {
+      // 리다이렉트를 따라가면 토큰 헤더가 다른 주소로 실려 나간다. 3xx 는 200 이 아니니 failed 로 남는다.
       const response = await send(`${origin}${MARKER_CHECK_PATH}`, {
         method: "POST",
         headers: { ...smokeMarkerHeaders(token, runId), "content-type": "application/json" },
         body: JSON.stringify({ resultIds: ids }),
+        redirect: "manual",
         signal: AbortSignal.timeout(MARKER_CHECK_TIMEOUT_MS),
       });
       if (response.status === 200) {

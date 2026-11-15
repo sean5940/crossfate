@@ -54,6 +54,8 @@ export async function handleSmokeMarkerCheck(
     const store = deps ? deps.store : getSmokeMarkerStore();
     return { status: 200, unmarked: await store.findUnmarked(resultIds) };
   } catch {
+    // 운영자가 5xx 원인을 찾을 수 있게 이름만 남긴다. 아이디와 헤더 값은 적지 않는다.
+    console.error("smoke_marker_check_failed");
     return { status: 500 };
   }
 }

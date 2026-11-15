@@ -481,11 +481,19 @@ describe("실행 마무리", () => {
     expect(logs).toHaveLength(1);
   });
 
-  it("토큰이 있어도 결과 아이디가 0개면 요청 없이 skipped 이고 종료 코드 0 이다", async () => {
+  it("토큰이 있는데 결과 아이디가 0개면 요청 없이 failed 이고 종료 코드 1 이다", async () => {
     const { result, calls } = await finish(jsonAnswer({ unmarked: [] }), { resultIds: [] });
     expect(calls).toHaveLength(0);
-    expect(result).toMatchObject({ exitCode: 0, requests: 0 });
-    expect(result.summary).toMatchObject({ markerCheck: "skipped", unmarkedResultIds: null, resultIds: [] });
+    expect(result).toMatchObject({ exitCode: 1, requests: 0 });
+    expect(result.summary).toMatchObject({ markerCheck: "failed", unmarkedResultIds: null, resultIds: [] });
+  });
+
+  it("확인 요청은 리다이렉트를 따르지 않고 3xx 면 failed 이다", async () => {
+    const { result, calls } = await finish(async () => new Response(null, { status: 307 }));
+    expect(calls).toHaveLength(1);
+    expect(calls[0].init.redirect).toBe("manual");
+    expect(result).toMatchObject({ exitCode: 1 });
+    expect(result.summary.markerCheck).toBe("failed");
   });
 
   it("토큰이 없으면 요청 없이 skipped 이고 기존 단계가 실패했을 때만 종료 코드 1 이다", async () => {

@@ -195,6 +195,12 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 
 메인 확인(batch 7 뒤, 커밋하지 않은 탐침): `scripts/zz-probe-route.test.mjs` 에서 로컬 http 서버 둘을 다른 origin(`localhost:<p1>`·`127.0.0.1:<p2>`)으로 띄우고 chromium 문맥에 `smokeBrowserContextOptions` 와 `smoke.mjs` 와 같은 `context.route` 를 걸어 대상 페이지가 외부 origin 의 그림·fetch 를 부르게 했다. 대상 origin 은 토큰 헤더를 받았고 외부 origin 요청 2건은 토큰·실행 아이디 헤더를 받지 않아 green 이었다. route 의 같은 origin 분기를 늘 참으로 바꾸자 외부 origin 2건이 두 헤더를 받아 red 였다. 그래서 `route.continue({ headers })` 가 `extraHTTPHeaders` 로 붙은 헤더를 실제로 뺀다. 탐침은 `git add` 뒤 `git rm -f` 로 지웠다. 미결 사안 표의 외부 origin 헤더 관측은 이것으로 닫는다. 결과 아이디 6건 관측(실제 dev 서버 실행)은 미확인으로 남는다.
 
+리뷰 반영(메인, 리뷰 1회차 뒤):
+- Worker 번들: `d1.ts` 가 `smoke-marker-store.ts` 를 값으로 가져와 `worker.ts` 번들에 그 파일의 동적 import(`lib/db/index.ts`·`file.ts`)가 따라 들어온다. `apps/web` 에서 `opennextjs-cloudflare build` 뒤 `wrangler deploy --dry-run --outdir .wrangler/dry-run-task1` 이 번들을 마치고 `--dry-run: exiting now.` 로 끝났다(배포 없음). `nodejs_compat` 이 켜져 있다. workerd 프리뷰 연기 테스트(`cf:preview` + `smoke.mjs`)는 돌리지 않았다.
+- `finishSmokeRun`: 토큰이 있는데 모은 결과 아이디가 0개면 `skipped`·0 대신 요청 없이 `failed`·1 이다. 결과 주소 꼴이 바뀌어 아이디를 하나도 못 모으면 표지 누락을 놓친 채 초록으로 끝나기 때문이다. ADR 2.2 는 이 경우를 정하지 않았다(`skipped` 는 토큰 없는 로컬 대상만 말한다). 확인 요청에 `redirect: "manual"` 을 둬 리다이렉트로 토큰 헤더가 다른 주소에 실려 나가지 않게 했다. 3xx 는 200 이 아니라 `failed` 다.
+- `handleSmokeMarkerCheck`: 저장소가 던지면 값 없이 `smoke_marker_check_failed` 한 줄을 남긴다(ADR 2.7 실패 관측).
+- 테스트: scripts/smoke-lib.test.mjs ← V2 — 기존 케이스 1개 기대값을 `failed`·1 로 바꾸고 「확인 요청은 리다이렉트를 따르지 않고 3xx 면 failed 이다」 1개 추가. revert-to-red: 0개 분기를 끄고 `redirect` 를 빼자 두 케이스 red, 원복 뒤 green.
+
 ## N. Notes
 
 - 인수 시험이 구현에 기대는 시그니처(읽기만 했고 고치지 않는다):
