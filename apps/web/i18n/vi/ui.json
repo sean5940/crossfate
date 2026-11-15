@@ -377,6 +377,7 @@
     "badInvite": "Link mời không hợp lệ.",
     "badPlace": "Hãy chọn lại nơi sinh từ danh sách.",
     "underAge": "Người dưới 14 tuổi tròn không thể sử dụng dịch vụ. Chúng tôi không nhận thông tin của người dưới 14 tuổi khi chưa có quy trình xác nhận sự đồng ý của người giám hộ.",
+    "underAgeMin": "Readings are only available for people aged {minAge} or older. Please check the date of birth.",
     "needConsent": "Hãy đánh dấu xác nhận rằng bạn đã xem phần xem trước và hiểu việc không thể hủy đơn.",
     "notOwner": "Kết quả này không được tạo trên trình duyệt này nên không thể xóa tại đây. Hãy gửi yêu cầu qua email liên hệ ghi trong Chính sách quyền riêng tư.",
     "deleteConfirm": "Hãy đánh dấu xác nhận rằng bạn hiểu đã xóa thì không khôi phục được.",
