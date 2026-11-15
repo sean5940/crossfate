@@ -14,8 +14,21 @@ import { SHARE_IMAGE_SIZE } from "@/components/omikuji/share-image";
 import { OMIKUJI_VERSES_KO, type OmikujiVerse } from "@/content/omikuji/verses.ko";
 import { findFormalEndings, listKoreanScreenSentences } from "@/lib/copy/haeyo";
 
-import { remainingFor, type DrawRecord, type IssueDrawInput } from "../draw-store";
-import { HYUNG_GRADES, OMIKUJI_GRADE_WEIGHTS, OMIKUJI_GRADES, type OmikujiGrade } from "../grades";
+import {
+  OMIKUJI_DRAW_COLUMNS,
+  OMIKUJI_RETENTION_DAYS,
+  remainingFor,
+  type DrawRecord,
+  type IssueDrawInput,
+} from "../draw-store";
+import {
+  HYUNG_GRADES,
+  OMIKUJI_DAILY_LIMIT,
+  OMIKUJI_GRADE_NAMES_KO,
+  OMIKUJI_GRADE_WEIGHTS,
+  OMIKUJI_GRADES,
+  type OmikujiGrade,
+} from "../grades";
 import { OMIKUJI_DRAWS_ENDPOINT, REQUEST_KEY_PATTERN } from "../handle-draw";
 import { createMemoryDrawStore } from "../memory-draw-store";
 import { displayShareUrl, omikujiShareUrl, parseResultParams } from "../paths";
@@ -39,6 +52,39 @@ describe("단계 확률표", () => {
   it("omikuji grade weights sum", () => {
     expect(OMIKUJI_GRADES.map((grade) => OMIKUJI_GRADE_WEIGHTS[grade])).toEqual([1000, 1500, 2500, 3000, 1200, 600, 200]);
     expect(OMIKUJI_GRADES.reduce((sum, grade) => sum + OMIKUJI_GRADE_WEIGHTS[grade], 0)).toBe(10000);
+  });
+
+  it("단계 이름·하루 한도·발급 기록 칸·보관 일수가 ADR 원문 값과 같다", () => {
+    expect(OMIKUJI_GRADES.map((grade) => OMIKUJI_GRADE_NAMES_KO[grade])).toEqual(["대운", "중운", "소운", "보통", "소흉", "중흉", "대흉"]);
+    expect(HYUNG_GRADES).toEqual(["sohyung", "junghyung", "daehyung"]);
+    expect(OMIKUJI_DAILY_LIMIT).toBe(3);
+    expect(OMIKUJI_DRAW_COLUMNS).toEqual(["draw_id", "request_key", "draw_token", "kst_day", "draw_index", "grade", "verse_no", "issued_at"]);
+    expect(OMIKUJI_RETENTION_DAYS).toBe(130);
+  });
+});
+
+describe("흉 문구 기준", () => {
+  it("금지 낱말은 화면 명세의 불안 표현 열둘과 결제로 모는 표현 일곱이다", () => {
+    expect(HYUNG_FORBIDDEN_TERMS).toEqual([
+      "불길", "재앙", "화를 입", "조심하지 않으면", "큰일", "위험", "망하", "죽", "사고", "병", "저주", "액운",
+      "불태우", "없애", "풀어 드려", "막으려면", "지금 바로", "결제", "구매",
+    ]);
+    expect(PRICE_PATTERN.test("3,000원")).toBe(true);
+    expect(PRICE_PATTERN.test("오늘 원하는 일")).toBe(false);
+  });
+
+  it("흉 결과 화면에 함께 그려지는 고정 문구에도 금지 낱말과 가격 꼴이 없다", () => {
+    const texts = [
+      ...Object.values(OMIKUJI_RESULT_COPY_KO).filter((value): value is string => typeof value === "string"),
+      ...Object.values(OMIKUJI_RESULT_COPY_KO.inkAlt),
+      ...([1, 2, 3] as const).map((n) => OMIKUJI_RESULT_COPY_KO.ordinal(n)),
+      ...([1, 2] as const).map((n) => OMIKUJI_RESULT_COPY_KO.redraw(n)),
+    ];
+    const hits = texts.flatMap((text) => [
+      ...HYUNG_FORBIDDEN_TERMS.filter((term) => text.includes(term)).map((term) => `${text}: ${term}`),
+      ...(PRICE_PATTERN.test(text) ? [`${text}: 가격`] : []),
+    ]);
+    expect(hits).toEqual([]);
   });
 });
 
@@ -131,9 +177,21 @@ describe("고른 정수 뽑기", () => {
     const { random } = scriptedRandom([2 ** 32 - 1]);
     expect(uniformInt(random, 1)).toBe(0);
   });
+
+  it("n 이 0·음수·소수면 난수를 부르지 않고 바로 던진다", () => {
+    for (const n of [0, -1, 2.5]) {
+      const { random, calls } = scriptedRandom([1]);
+      expect(() => uniformInt(random, n)).toThrow(RangeError);
+      expect(calls()).toBe(0);
+    }
+  });
 });
 
 describe("시드 난수", () => {
+  it("시드 1 의 첫 값은 xorshift32(13·17·5) 손 계산 값 270369 다", () => {
+    expect(createSeededRandom(1)()).toBe(270369);
+  });
+
   it("같은 시드로 만든 두 난수는 같은 열을 낸다", () => {
     const a = createSeededRandom(42);
     const b = createSeededRandom(42);

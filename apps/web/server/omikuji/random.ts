@@ -32,6 +32,8 @@ export function createSeededRandom(seed: number): RandomSource {
  * 그대로 나머지를 취하면 앞쪽 값이 조금 더 자주 나온다.
  */
 export function uniformInt(random: RandomSource, n: number): number {
+  // n 이 1 미만이거나 정수가 아니면 받을 값이 없어 끝없이 돈다. 뽑을 글이 0편인 풀 같은 잘못된 호출을 바로 드러낸다.
+  if (!Number.isInteger(n) || n < 1 || n > RANGE) throw new RangeError(`uniformInt: n 은 1 이상 2^32 이하 정수여야 한다 (${n})`);
   const limit = RANGE - (RANGE % n);
   for (;;) {
     const value = random();

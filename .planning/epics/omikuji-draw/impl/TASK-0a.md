@@ -162,6 +162,14 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 | 11 | 매핑된 V 없음. static typecheck·lint 는 마지막 전체 게이트에서 통과. 래퍼가 lint 출력을 줄여 경고 수(기준선 2)는 직접 세지 못했다 | skip: 새 파일만 더했다. worktree 에서 graphify MCP 가 막힌다 | 안 돌림: `null` 을 돌려주는 스텁뿐이다 | 테스트: 미작성 — 판정 없는 스텁 컴포넌트다. export 는 batch 12 `exports.test.ts` 가 본다<br>주석 문체: 직역·의인화·자리 0건 |
 | 12 | V1 충족 · static+unit `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base origin/epic/omikuji-draw` → `GATE_VERIFY_RESULT=green checks=5 sha=62e7cd6f tree=09b8d5e43f0d380114b65599229e1af7f308c56c tests=unset`. `git diff --stat origin/epic/omikuji-draw -- test/acceptance integration_test/acceptance` 출력 빈 것 확인<br>V4 충족 · unit `apps/web/server/omikuji/__tests__/exports.test.ts`(28건) + static typecheck·build(라우트 셋 컴파일) 같은 게이트 줄<br>V5 일부 미충족 · static(문서): N절 표는 (가)~(마)와 context 5절 22항목을 16행에 묶어 모두 답한다. (가) 이 워커가 `git diff --stat origin/main -- apps/web/migrations` 출력이 빈 것을 확인해 로컬 `origin/main` 도 `0009_smoke_markers.sql` 까지다. 다음 파일은 `0010_omikuji_draws.sql`. (나) 운영 응답 헤더는 `curl -sI https://crossfate.app/` 가 권한 거부라 보지 못했다. 메인이 PR 본문 전에 확인해야 한다<br>Next 16 확인(리스크 5): `not-found.md` 가 `notFound()` 는 `never` 를 돌려주고 호출만으로 끝난다고 적어 `Promise<JSX.Element>` 반환 페이지에서 호출만 두었다. `route.md` 대로 `POST(request: Request)` 가 `Response` 를 돌려준다. build 통과 | skip: 새 파일만 더했다. worktree 에서 graphify MCP 가 막힌다 | `file-draw-store.ts` 의 `export` 를 빼자 「server/omikuji/file-draw-store.ts 에 표의 이름마다 export 줄이 있다」 red, 되돌려 green | 테스트: exports.test.ts ← V4 — 케이스 28개 / 해당 없음 28(export 누락은 typecheck 가 못 잡아 V4 원문이 요구)<br>테스트 이름: 제목 3개(it 하나·it.each 둘) 대조, 걸린 것 없음<br>케이스 판단: 시나리오 3개 = 케이스 28개 — it.each 가 파일마다 한 건씩 펼친 것이다<br>주석 문체: 직역·의인화·자리 0건 |
 
+### 자율 리뷰 반영 (2026-11-16)
+
+- 고침: `uniformInt` 가 n 이 1 미만·정수 아님·2^32 초과면 바로 `RangeError` 를 던진다(n=0 이면 끝없이 돌던 경로). 시험 「n 이 0·음수·소수면 난수를 부르지 않고 바로 던진다」. 가드를 빼면 n=-1 에서 난수를 한 번 불러 `calls() === 0` 단언이 red 다(n=0 은 끝없이 돌아 revert-to-red 를 실제로 돌리지 않았다).
+- 고침: 값을 고정하지 않던 상수를 단언에 더했다. `HYUNG_FORBIDDEN_TERMS` 열아홉 낱말 목록·`PRICE_PATTERN`, `OMIKUJI_GRADE_NAMES_KO`·`HYUNG_GRADES`·`OMIKUJI_DAILY_LIMIT`·`OMIKUJI_DRAW_COLUMNS`·`OMIKUJI_RETENTION_DAYS`, xorshift 시드 1 첫 값 270369(손 계산). 흉 결과 화면에 함께 그려지는 고정 문구(결과 문구·대체 텍스트·회차·다시 뽑기)도 금지 낱말·가격 꼴 0 을 본다.
+- `GATE_PARTIAL_RESULT=green checks=1 sha=69f929e0 files=1`
+- 미결(사람 판단): `verses.ts` 가 ADR 6절대로 `omikujiCopyViolations` 의 기본 점검기 `conventionsCopyCheck`(`server/guides/guide-copy.ts`, 맨 위에서 `node:fs` import)를 정적으로 가져온다. 같은 파일의 `readingSummary`·`verseFor` 는 런타임 심볼이라 TASK-2 의 클라이언트 `share-image.ts` 나 결과 화면이 `verses.ts` 를 import 하면 `node:fs` 가 브라우저·Workers 번들 그래프에 들어간다. 지금은 앱 코드가 `verses.ts` 를 import 하지 않아 build 가 green 이다. 고치는 길(점검 함수를 다른 파일로 떼기 / `check` 를 필수 인자로)은 둘 다 ADR-0035 6절 경로·시그니처와 갈라져 이 task 가 정하지 않았다.
+- 남긴 권고: 풀이 첫 문장 「…날이에요.」 반복(14편)과 「A보다 B」 꼴 다섯 곳은 규칙 위반이 아니라 고치지 않았다. 대운 1번 풀이 셋째 문장 변경은 TASK-0d 인수 시험이 예시 문장을 글자째 견주면 어긋난다.
+
 ## N. Notes
 
 ### V5 확인 항목 (context/TASK-0a.md 5절 표의 답)
