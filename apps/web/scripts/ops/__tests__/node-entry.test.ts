@@ -24,6 +24,7 @@ const SCRIPT_NAMES = [
   "refunded-after-open",
   "reaction-tally",
   "conversion-rate",
+  "backfill-smoke-markers",
 ];
 
 describe("운영 스크립트를 Node 로 직접 실행", () => {
@@ -39,6 +40,24 @@ describe("운영 스크립트를 Node 로 직접 실행", () => {
       // 모듈을 읽지 못해 죽어도 종료 코드는 1 이다. 사용법 줄이 표준 출력에 있어야 파일을 끝까지 읽고 인자 검사까지 간 것이다.
       expect(run.stdout, `Node 표준 오류: ${run.stderr}`).toMatch(
         new RegExp(`^사용: node apps/web/scripts/ops/${name}\\.ts `, "m"),
+      );
+      expect(run.status).toBe(1);
+    },
+    20_000,
+  );
+
+  it(
+    "yearly-revisit 이 받지 않는 인자(--week)를 받으면 표준 출력에 사용법 줄을 내고 종료 코드 1 로 끝난다",
+    () => {
+      // 인자 없이 돌리면 앱 저장소 길로 정상 종료(0)해서 사용법 줄이 안 나온다. 받지 않는 인자로 인자 오류 길을 탄다.
+      const run = spawnSync(
+        process.execPath,
+        ["--experimental-strip-types", "apps/web/scripts/ops/yearly-revisit.ts", "--week", "2026-10-19"],
+        { cwd: REPO_ROOT, encoding: "utf8", timeout: 20_000 },
+      );
+
+      expect(run.stdout, `Node 표준 오류: ${run.stderr}`).toMatch(
+        /^사용: node apps\/web\/scripts\/ops\/yearly-revisit\.ts /m,
       );
       expect(run.status).toBe(1);
     },

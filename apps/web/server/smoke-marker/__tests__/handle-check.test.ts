@@ -43,6 +43,8 @@ function fakeDeps(overrides: Partial<SmokeMarkerCheckDeps["store"]> = {}, secret
     listMarkedResultIds: vi.fn(async () => new Set<string>()),
     findUnmarked,
     addMarkers: vi.fn(async () => ({ added: 0 })),
+    listMarkers: vi.fn(async () => []),
+    removeBackfillMarkers: vi.fn(async () => ({ removed: [] })),
     ...overrides,
   };
   return { deps: { store, secret } satisfies SmokeMarkerCheckDeps, findUnmarked };

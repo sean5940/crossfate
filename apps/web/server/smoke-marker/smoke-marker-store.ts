@@ -7,7 +7,12 @@
  */
 import type { D1Database, D1PreparedStatement } from "@/lib/db/d1";
 
-import type { SmokeMarker } from "./marker";
+import { BACKFILL_RUN_ID_PREFIX, type SmokeMarker } from "./marker.ts";
+
+export interface SmokeMarkerRow {
+  resultId: string;
+  runId: string;
+}
 
 export interface SmokeMarkerStore {
   /** `smoke_markers.result_id` 전부. */
@@ -16,10 +21,20 @@ export interface SmokeMarkerStore {
   findUnmarked(resultIds: readonly string[]): Promise<string[]>;
   /** 한 번의 쓰기 묶음이다. 이미 표지가 있는 아이디는 건너뛰고 새로 쓴 수만 센다. */
   addMarkers(resultIds: readonly string[], runId: string, now: Date): Promise<{ added: number }>;
+  /** 받은 아이디 가운데 표지 행이 있는 것을 받은 순서로 낸다. 읽는 칸은 `result_id`·`run_id` 다. */
+  listMarkers(resultIds: readonly string[]): Promise<SmokeMarkerRow[]>;
+  /**
+   * 실행 아이디가 `backfill-` 로 시작하는 표지만 한 쓰기 묶음으로 지우고 실제로 지운 아이디를 받은 순서로 낸다.
+   * 빈 목록이면 저장소를 부르지 않는다. 다른 표는 읽거나 쓰지 않는다.
+   */
+  removeBackfillMarkers(resultIds: readonly string[]): Promise<{ removed: string[] }>;
 }
 
 const INSERT_SQL =
   "insert into smoke_markers (result_id, marked_at, run_id) values (?, ?, ?) on conflict (result_id) do nothing";
+
+/** 과거분 표지만 지운다. 접두 길이와 글자는 `BACKFILL_RUN_ID_PREFIX` 에서 만든다. */
+const REMOVE_BACKFILL_SQL = `delete from smoke_markers where result_id = ? and substr(run_id, 1, ${BACKFILL_RUN_ID_PREFIX.length}) = '${BACKFILL_RUN_ID_PREFIX}'`;
 
 /** D1 은 문장 하나에 묶는 값이 100개까지라 `in (...)` 조회를 이 수만큼씩 끊는다. */
 const FIND_CHUNK_SIZE = 90;
@@ -65,6 +80,32 @@ export function createD1SmokeMarkerStore(db: D1Database): SmokeMarkerStore {
       const results = await db.batch(ids.map((id) => smokeMarkerInsertStatement(db, id, { runId }, now)));
       return { added: results.reduce((sum, result) => sum + result.meta.changes, 0) };
     },
+
+    async listMarkers(resultIds) {
+      const ids = uniqueInOrder(resultIds);
+      const runIds = new Map<string, string>();
+      for (let start = 0; start < ids.length; start += FIND_CHUNK_SIZE) {
+        const chunk = ids.slice(start, start + FIND_CHUNK_SIZE);
+        const res = await db
+          .prepare(
+            `select result_id, run_id from smoke_markers where result_id in (${chunk.map(() => "?").join(", ")})`,
+          )
+          .bind(...chunk)
+          .run<{ result_id: string; run_id: string }>();
+        for (const row of res.results) runIds.set(row.result_id, row.run_id);
+      }
+      return ids.flatMap((id) => {
+        const runId = runIds.get(id);
+        return runId === undefined ? [] : [{ resultId: id, runId }];
+      });
+    },
+
+    async removeBackfillMarkers(resultIds) {
+      const ids = uniqueInOrder(resultIds);
+      if (ids.length === 0) return { removed: [] };
+      const results = await db.batch(ids.map((id) => db.prepare(REMOVE_BACKFILL_SQL).bind(id)));
+      return { removed: ids.filter((_, index) => (results[index]?.meta.changes ?? 0) > 0) };
+    },
   };
 }
 
@@ -98,6 +139,34 @@ export function createFileSmokeMarkerStore(dir: string): SmokeMarkerStore {
         return { added };
       });
     },
+
+    async listMarkers(resultIds) {
+      const db = await (await files()).loadFileDb(dir);
+      const markers = db.smokeMarkers ?? {};
+      return uniqueInOrder(resultIds).flatMap((id) => {
+        // `constructor` 같은 아이디가 프로토타입 값을 집지 않게 자기 칸만 본다
+        const marker = Object.hasOwn(markers, id) ? markers[id] : undefined;
+        return marker === undefined ? [] : [{ resultId: id, runId: marker.runId }];
+      });
+    },
+
+    async removeBackfillMarkers(resultIds) {
+      const ids = uniqueInOrder(resultIds);
+      if (ids.length === 0) return { removed: [] };
+      const { exclusive, loadFileDb, saveFileDb } = await files();
+      return exclusive(async () => {
+        const db = await loadFileDb(dir);
+        const markers = db.smokeMarkers ?? {};
+        const removed: string[] = [];
+        for (const id of ids) {
+          if (!Object.hasOwn(markers, id) || !markers[id]?.runId.startsWith(BACKFILL_RUN_ID_PREFIX)) continue;
+          delete markers[id];
+          removed.push(id);
+        }
+        if (removed.length > 0) await saveFileDb({ ...db, smokeMarkers: markers }, dir);
+        return { removed };
+      });
+    },
   };
 }
 
@@ -120,5 +189,7 @@ export function getSmokeMarkerStore(): SmokeMarkerStore {
     listMarkedResultIds: async () => (await choose()).listMarkedResultIds(),
     findUnmarked: async (resultIds) => (await choose()).findUnmarked(resultIds),
     addMarkers: async (resultIds, runId, now) => (await choose()).addMarkers(resultIds, runId, now),
+    listMarkers: async (resultIds) => (await choose()).listMarkers(resultIds),
+    removeBackfillMarkers: async (resultIds) => (await choose()).removeBackfillMarkers(resultIds),
   };
 }
