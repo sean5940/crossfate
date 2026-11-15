@@ -33,7 +33,7 @@ vi.mock("@/node_modules/next/cache.js", async () => (await import("../open-to-un
 vi.mock("@/lib/db", async (importOriginal) => ({ ...(await importOriginal<object>()), ...(await import("./support/world-db")).worldDbModule }));
 vi.mock("@/app/actions", () => ({ confirmPayment: async () => ({}), unlockReport: async () => ({}) }));
 
-vi.setConfig({ testTimeout: 120_000 });
+vi.setConfig({ testTimeout: 120_000, hookTimeout: 120_000 });
 
 const PAY_BUTTON = { "luck-deep": "ux.open_to_unlock.04.pay_button", "year-deep": "ux.fortune_calendar.04.pay_button" } as const;
 

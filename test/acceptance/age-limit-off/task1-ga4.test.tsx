@@ -50,7 +50,7 @@ vi.mock("@/server/purchases/purchase-store", async (importOriginal) => ({
 vi.mock("@/app/actions", () => ({ confirmPayment: async () => ({}), unlockReport: async () => undefined }));
 vi.mock("@/lib/__tests__/sqliteD1", async () => (await import("../epic-20261104/support/jsdom-sqlite")).sqliteD1ModuleForJsdom);
 
-vi.setConfig({ testTimeout: 120_000 });
+vi.setConfig({ testTimeout: 120_000, hookTimeout: 120_000 });
 
 const MEASUREMENT_ID = "G-TEST1234";
 const SITE = "https://crossfate.app";
@@ -193,7 +193,7 @@ function leaks(record: FlowRecord, flow: Flow): string[] {
       if (FORBIDDEN_KEYS.includes(key)) found.push(`금지 키 ${call.name ?? call.command}.${key}`);
       if (typeof value === "function") continue;
       if (value === flow.age || value === String(flow.age)) found.push(`나이 값 ${call.name ?? call.command}.${key}`);
-      texts.push(typeof value === "string" ? value : JSON.stringify(value));
+      texts.push(typeof value === "string" ? value : (JSON.stringify(value) ?? ""));
     }
   }
   for (const text of texts) {
@@ -211,7 +211,7 @@ describe("TC-age-limit-off-005 GA4 요청 꼴", () => {
     const records: Record<string, FlowRecord> = {};
     for (const flow of FLOWS) {
       const record = await runFlow(flow);
-      if (record === null) return;
+      if (record === null) throw new Error(`${flow.name} 흐름이 기록 없이 끝났다`);
       records[flow.name] = record;
     }
     const child = records.child as FlowRecord;

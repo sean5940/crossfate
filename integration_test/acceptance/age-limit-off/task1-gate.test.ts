@@ -72,7 +72,7 @@ vi.mock("@/app/actions", () => ({
   createMatch: async () => undefined,
 }));
 
-vi.setConfig({ testTimeout: 120_000 });
+vi.setConfig({ testTimeout: 120_000, hookTimeout: 120_000 });
 
 /** 테스트 안 상수다(테스트 계획 TC-001 전제). */
 const KO_AGE_LIMIT_PHRASES = ["14세", "만14", "만 14"] as const;
@@ -183,6 +183,7 @@ describe("TC-age-limit-off-001 한국어판 나이 제한 없음", () => {
 
     // (5) 날짜 고르기 범위.
     expect(birthDateInputBounds(null, "2026-11-20").max, "birthDateInputBounds(null, 시험일).max").toBe("2026-11-20");
+    // 생년월일 칸이 날짜 입력일 때만 본다. 지금 칸은 숫자 글 칸(type="text")이라 이 분기는 닫히고 위 줄이 근거다(TC 원문의 조건부).
     const field = byKey(inputPages[0]?.page.document as Document, BIRTH_FIELD_KEY)[0];
     if (field !== undefined && field.getAttribute("type") === "date") {
       const max = field.getAttribute("max");

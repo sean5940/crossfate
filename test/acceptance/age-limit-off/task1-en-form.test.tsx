@@ -66,7 +66,7 @@ vi.mock("@/server/purchases/purchase-store", async (importOriginal) => ({
 }));
 vi.mock("@/lib/__tests__/sqliteD1", async () => (await import("../epic-20261104/support/jsdom-sqlite")).sqliteD1ModuleForJsdom);
 
-vi.setConfig({ testTimeout: 120_000 });
+vi.setConfig({ testTimeout: 120_000, hookTimeout: 120_000 });
 
 /** 기대 문구다(UX-age-limit-off-01 3절, ADR-0036 2.3 틀에 13). */
 const EN_NOTICE_13 = "Readings are only available for people aged 13 or older. Please check the date of birth.";

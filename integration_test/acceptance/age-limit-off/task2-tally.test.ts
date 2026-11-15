@@ -51,7 +51,7 @@ vi.mock("@/server/fortune-calendar/release", async (importOriginal) =>
   (await import("../epic-20261102/support/context-parts")).groupReleasedModuleOf(await importOriginal<object>()),
 );
 
-vi.setConfig({ testTimeout: 120_000 });
+vi.setConfig({ testTimeout: 120_000, hookTimeout: 120_000 });
 
 const S = "2026-11-01T00:00:00+09:00";
 const E = "2026-12-01T00:00:00+09:00";

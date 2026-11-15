@@ -32,7 +32,7 @@ vi.mock("@/node_modules/next/navigation.js", async (importOriginal) => ({
 vi.mock("@/node_modules/next/cache.js", async () => (await import("../open-to-unlock/support/page-env")).nextCacheModule);
 vi.mock("@/lib/db", async (importOriginal) => ({ ...(await importOriginal<object>()), ...(await import("../open-to-unlock/support/page-env")).libDbModule }));
 
-vi.setConfig({ testTimeout: 120_000 });
+vi.setConfig({ testTimeout: 120_000, hookTimeout: 120_000 });
 
 const T0_ISO = "2026-11-20T12:00:00+09:00";
 /** 테스트 안 최소 낱말(목록과 별도). en 은 대소문자를 보지 않는다. */

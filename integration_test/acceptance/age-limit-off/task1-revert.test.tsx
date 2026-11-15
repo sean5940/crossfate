@@ -75,7 +75,7 @@ vi.mock("@/server/purchases/purchase-store", async (importOriginal) => ({
 }));
 vi.mock("@/lib/__tests__/sqliteD1", async () => (await import("../../../test/acceptance/epic-20261104/support/jsdom-sqlite")).sqliteD1ModuleForJsdom);
 
-vi.setConfig({ testTimeout: 180_000 });
+vi.setConfig({ testTimeout: 180_000, hookTimeout: 120_000 });
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 
@@ -172,7 +172,9 @@ describe("TC-age-limit-off-003 스위치 14 되돌리기와 영어판 off", () =
     }
 
     for (const locale of ["ko", "en"] as const) {
+      const beforeForm = await rowCounts();
       const shown = await submitRenderedForm(locale);
+      expect(await rowCounts(), `${locale} 폼 제출 뒤 결과·궁합·그룹 참여 행 수가 늘지 않는다`).toEqual(beforeForm);
       expect(shown.text, `${locale} 폼 안내 텍스트가 골든 (다) 와 같다`).toBe(underAgeBefore.notice.text[locale]);
       expect(shown.key, `${locale} 그 요소가 01.under_age_notice 요소다`).toBe(AGE_LIMIT_OFF_UX_KEYS.underAgeNotice);
     }

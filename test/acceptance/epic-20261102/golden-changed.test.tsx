@@ -83,6 +83,8 @@ const AGE_HEADING_LINES: readonly string[] = ["만 14세 미만 아동", "Childr
  * age-limit-off 준비 줄: 골든과 지금 렌더 두 쪽에서 나이 문장을 같은 규칙으로 뺀다(테스트 계획 N절 상류 확인 3 둘째 선택지).
  * 문장 끝(. ? !) 뒤에서 나눈 조각 가운데 `LEGAL_AGE_PHRASES` 낱말을 담은 조각, 영어 `LEGAL_AGE_CLAUSE_EN` 과 같은 조각,
  * 나이 소제목 줄을 지운다. 요소가 공백 없이 붙은 글("…않습니다.만 14세…")도 나누려고 문장 끝 뒤 공백을 요구하지 않는다.
+ * 소제목이 붙어 한 조각이 된 영어 나이 문장도 지우려고 `LEGAL_AGE_CLAUSE_EN` 을 담은 조각을 지운다.
+ * 조항 번호만 담은 조각(「3.」)도 지운다. 나이 조항을 조항째 지우면 뒤 번호가 하나씩 당겨지기 때문이다(ADR-0036 2.5).
  * 지운 조각이 없으면 공백만 접은 원래 글과 같다.
  */
 function withoutAgeSentences(text: string, locale: "ko" | "en"): string {
@@ -92,7 +94,8 @@ function withoutAgeSentences(text: string, locale: "ko" | "en"): string {
     .filter((piece) => {
       const sentence = piece.trim();
       if (forbidden.some((phrase) => sentence.includes(phrase))) return false;
-      if (locale === "en" && sentence === LEGAL_AGE_CLAUSE_EN) return false;
+      if (locale === "en" && sentence.includes(LEGAL_AGE_CLAUSE_EN)) return false;
+      if (/^\d+\.$/.test(sentence)) return false;
       return !AGE_HEADING_LINES.includes(sentence);
     });
   return foldSpaces(kept.join(""));

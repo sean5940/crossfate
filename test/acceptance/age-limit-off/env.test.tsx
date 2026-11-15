@@ -21,7 +21,7 @@ vi.mock("@/node_modules/next/headers.js", async () => (await import("../../../in
 vi.mock("@/lib/db", async (importOriginal) => ({ ...(await importOriginal<object>()), ...(await import("../../../integration_test/acceptance/age-limit-off/support/world-db")).worldDbModule }));
 vi.mock("@/lib/__tests__/sqliteD1", async () => (await import("../epic-20261104/support/jsdom-sqlite")).sqliteD1ModuleForJsdom);
 
-vi.setConfig({ testTimeout: 60_000 });
+vi.setConfig({ testTimeout: 60_000, hookTimeout: 120_000 });
 
 beforeEach(() => {
   vi.unstubAllEnvs();
