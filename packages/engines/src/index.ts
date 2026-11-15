@@ -8,6 +8,7 @@
 export * from "./types";
 export * from "./julian";
 export * from "./solarTerms";
+export * from "./solar-term-table.generated";
 export * from "./lunar";
 export * from "./kst";
 

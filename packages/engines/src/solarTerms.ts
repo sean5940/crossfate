@@ -15,7 +15,9 @@
  */
 
 import { julianDayNumber } from "./julian";
+import { jdnToSolar } from "./lunar";
 import { solarLongitudeTime } from "./lunar/newMoon";
+import type { JieTermId } from "./solar-term-table.generated";
 import { DEFAULT_TZ_OFFSET } from "./types";
 
 /**
@@ -112,4 +114,37 @@ export function daysToTerm(
   }
 
   return jdn - termJdn(base, idx, offset);
+}
+
+/** 절입 시각의 출처. 표에서 읽었으면 `kasi`, 지금 계산했으면 `computed` 다. */
+export type SolarTermBasis = "kasi" | "computed";
+
+/** `termJdn` 의 `termIndex` 순서와 같다. */
+const JIE_TERM_ORDER: readonly JieTermId[] = [
+  "ipchun", "gyeongchip", "cheongmyeong", "ipha", "mangjong", "soseo",
+  "ipchu", "baengno", "hallo", "ipdong", "daeseol", "sohan",
+];
+
+/**
+ * 그 해 어떤 절이 드는 시각.
+ *
+ * 지금은 표를 읽지 않는 스텁이다. 항상 지금 계산한 절입일의 한국 시각 0시를
+ * 낸다(`computed`). 분 단위 시각은 표를 채우는 TASK-1 이 내놓는다.
+ */
+export function jieEntry(
+  year: number,
+  term: JieTermId,
+): { at: Date; basis: SolarTermBasis } {
+  const day = jdnToSolar(termJdn(year, JIE_TERM_ORDER.indexOf(term)));
+  const at = new Date(Date.UTC(day.year, day.month - 1, day.day) - DEFAULT_TZ_OFFSET * 60_000);
+  return { at, basis: "computed" };
+}
+
+/**
+ * 지금 계산한 절입 시각에서 표 시각을 뺀 분. 표에 없으면 null.
+ *
+ * 지금은 표가 비어 늘 null 이다.
+ */
+export function solarTermDriftMinutes(_year: number, _term: JieTermId): number | null {
+  return null;
 }
