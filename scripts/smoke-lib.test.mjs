@@ -7,8 +7,15 @@ import { describe, expect, it } from "vitest";
 import { EU_UK_COUNTRY_CODES as APP_EU_UK_COUNTRY_CODES } from "../apps/web/lib/geo/sale-region";
 import { TEST_COUNTRY_HEADER as APP_TEST_COUNTRY_HEADER } from "../apps/web/lib/geo/access-country";
 import {
+  SMOKE_RUN_HEADER as APP_SMOKE_RUN_HEADER,
+  SMOKE_RUN_ID_PATTERN,
+  SMOKE_TOKEN_HEADER as APP_SMOKE_TOKEN_HEADER,
+} from "../apps/web/server/smoke-marker/marker";
+import {
   EU_UK_COUNTRY_CODES,
   PAY_BUTTON_SELECTORS,
+  SMOKE_RUN_HEADER,
+  SMOKE_TOKEN_HEADER,
   TEST_COUNTRY_HEADER,
   buildControlTargets,
   buildEuUkTargets,
@@ -17,10 +24,20 @@ import {
   compareRedirects,
   countPayElements,
   detectPaymentMode,
+  finishSmokeRun,
   formatSkipLine,
+  formatSmokeRunSummary,
+  guardSmokeTarget,
+  isLocalDevTarget,
+  isSameOrigin,
+  newSmokeRunId,
   paidStepPlan,
   parseSmokeArgs,
+  resultIdFromUrl,
   skipResult,
+  smokeBrowserContextOptions,
+  smokeMarkerHeaders,
+  stripSmokeHeadersForOrigin,
   summarizeResults,
   tallyEuUkObservations,
 } from "./smoke-lib.mjs";
@@ -245,5 +262,238 @@ describe("비파괴 확인 모드 판정", () => {
     expect(checkEnFirstScreen({ status: 200, html: '<!DOCTYPE html><html lang="en"><body></body></html>' }).ok).toBe(true);
     expect(checkEnFirstScreen({ status: 200, html: '<html lang="ko"><body></body></html>' }).ok).toBe(false);
     expect(checkEnFirstScreen({ status: 404, html: '<html lang="en"></html>' }).ok).toBe(false);
+  });
+});
+
+// ---- 연기 테스트 표지 ----
+
+const BASE = "https://smoke-target.test";
+const TOKEN = "t".repeat(40);
+const RUN_ID = "smoke-20261114T120000Z-a1b2c3";
+
+describe("표지 헤더 이름", () => {
+  it("헤더 이름 둘이 marker.ts 값과 같다", () => {
+    expect(SMOKE_TOKEN_HEADER).toBe(APP_SMOKE_TOKEN_HEADER);
+    expect(SMOKE_RUN_HEADER).toBe(APP_SMOKE_RUN_HEADER);
+  });
+});
+
+describe("로컬 개발 주소 판정", () => {
+  it("호스트 이름이 정확히 localhost 나 127.0.0.1 이면 true 이고 이름을 이어 붙인 주소는 false 다", () => {
+    expect(isLocalDevTarget("http://localhost:8787")).toBe(true);
+    expect(isLocalDevTarget("http://127.0.0.1:3000")).toBe(true);
+    expect(isLocalDevTarget("http://localhost.evil.test")).toBe(false);
+    expect(isLocalDevTarget("https://127.0.0.1.nip.io")).toBe(false);
+    expect(isLocalDevTarget("http://192.168.0.10:3000")).toBe(false);
+  });
+
+  it("IPv6 로컬 주소와 주소가 아닌 글은 false 다", () => {
+    expect(isLocalDevTarget("http://[::1]:3000")).toBe(false);
+    expect(isLocalDevTarget("localhost")).toBe(false);
+    expect(isLocalDevTarget("")).toBe(false);
+  });
+});
+
+describe("실행 아이디", () => {
+  it("UTC 로 바꾼 시각 뒤에 16진수 6자를 붙이고 서버가 받는 꼴에 맞는다", () => {
+    const id = newSmokeRunId(new Date("2026-11-14T21:00:00+09:00"), "a1b2c3");
+    expect(id).toBe(RUN_ID);
+    expect(SMOKE_RUN_ID_PATTERN.test(id)).toBe(true);
+  });
+
+  it("초 아래 값이 있는 시각도 소수 초를 떼고 만든다", () => {
+    expect(newSmokeRunId(new Date("2026-01-02T03:04:05.678Z"), "00ffaa")).toBe("smoke-20260102T030405Z-00ffaa");
+  });
+
+  it("randomHex 가 16진수 6자가 아니면 던진다", () => {
+    for (const bad of ["a1b2c", "a1b2c3d", "zzzzzz", ""]) {
+      expect(() => newSmokeRunId(new Date(0), bad), `randomHex ${JSON.stringify(bad)}`).toThrow();
+    }
+  });
+});
+
+describe("표지 헤더와 브라우저 문맥 인자", () => {
+  it("토큰이 있으면 헤더 둘을 내고 null 이나 빈 문자열이면 빈 객체를 낸다", () => {
+    expect(smokeMarkerHeaders(TOKEN, RUN_ID)).toEqual({ [SMOKE_TOKEN_HEADER]: TOKEN, [SMOKE_RUN_HEADER]: RUN_ID });
+    expect(smokeMarkerHeaders(null, RUN_ID)).toEqual({});
+    expect(smokeMarkerHeaders("", RUN_ID)).toEqual({});
+  });
+
+  it("문맥 인자는 extraHTTPHeaders 하나에 표지 헤더를 담고 토큰이 없으면 비워 둔다", () => {
+    expect(smokeBrowserContextOptions(TOKEN, RUN_ID)).toEqual({ extraHTTPHeaders: smokeMarkerHeaders(TOKEN, RUN_ID) });
+    expect(smokeBrowserContextOptions(null, RUN_ID)).toEqual({ extraHTTPHeaders: {} });
+  });
+});
+
+describe("외부 origin 요청의 표지 헤더", () => {
+  const sent = { [SMOKE_TOKEN_HEADER]: TOKEN, [SMOKE_RUN_HEADER]: RUN_ID, accept: "text/css" };
+
+  it("origin 이 같은 요청은 받은 헤더를 그대로 낸다", () => {
+    expect(isSameOrigin(`${BASE}/result/r1?x=1`, BASE)).toBe(true);
+    expect(stripSmokeHeadersForOrigin(`${BASE}/_next/static/a.js`, `${BASE}/birth`, sent)).toBe(sent);
+  });
+
+  it("호스트·포트·스킴이 다르거나 origin 이 없는 요청은 표지 헤더 둘만 빼고 나머지를 남긴다", () => {
+    for (const url of [
+      "https://fonts.example.com/a.css",
+      "https://smoke-target.test:8443/a.js",
+      "http://smoke-target.test/a.js",
+      "https://smoke-target.test.evil.test/a.js",
+      "data:text/plain,hello",
+    ]) {
+      expect(stripSmokeHeadersForOrigin(url, BASE, sent), url).toEqual({ accept: "text/css" });
+    }
+    expect(sent[SMOKE_TOKEN_HEADER]).toBe(TOKEN);
+  });
+
+  it("헤더 이름의 대소문자가 달라도 표지 헤더를 뺀다", () => {
+    const mixed = { "X-Crossfate-Smoke-Token": TOKEN, "X-CROSSFATE-SMOKE-RUN": RUN_ID, "user-agent": "x" };
+    expect(stripSmokeHeadersForOrigin("https://cdn.example.com/a.js", BASE, mixed)).toEqual({ "user-agent": "x" });
+  });
+});
+
+describe("주소에서 결과 아이디 꺼내기", () => {
+  it("로캘 앞마디와 질의·조각·끝 슬래시가 있어도 아이디를 꺼낸다", () => {
+    expect(resultIdFromUrl(`${BASE}/result/r-smoke_1`)).toBe("r-smoke_1");
+    expect(resultIdFromUrl(`${BASE}/en/result/r2?from=birth#top`)).toBe("r2");
+    expect(resultIdFromUrl(`${BASE}/pt-BR/result/r3/`)).toBe("r3");
+  });
+
+  it("result 뒤에 경로가 더 붙었거나 결과 주소가 아니거나 주소로 읽히지 않으면 null 이다", () => {
+    for (const url of [
+      `${BASE}/result/r1/checkout`,
+      `${BASE}/result/r1/deleted`,
+      `${BASE}/birth`,
+      `${BASE}/match/m1`,
+      `${BASE}/result/`,
+      `${BASE}/a/result/r1`,
+      "/result/r1",
+      "",
+    ]) {
+      expect(resultIdFromUrl(url), url).toBeNull();
+    }
+  });
+});
+
+describe("대상 막기", () => {
+  it("원격 주소에 토큰이 null 이거나 빈 문자열이면 종료 코드 2 와 origin 이 든 줄로 막는다", () => {
+    for (const token of [null, ""]) {
+      expect(guardSmokeTarget({ baseUrl: `${BASE}/birth?x=1`, token })).toEqual({
+        ok: false,
+        exitCode: 2,
+        line: `smoke_marker_token_missing base_url=${BASE}`,
+      });
+    }
+  });
+
+  it("토큰이 있으면 원격 주소도, 로컬 주소면 토큰이 없어도 막지 않는다", () => {
+    expect(guardSmokeTarget({ baseUrl: BASE, token: TOKEN })).toEqual({ ok: true });
+    expect(guardSmokeTarget({ baseUrl: "http://localhost:3000", token: null })).toEqual({ ok: true });
+    expect(guardSmokeTarget({ baseUrl: "http://127.0.0.1:3000", token: "" })).toEqual({ ok: true });
+  });
+});
+
+describe("실행 마무리", () => {
+  // 확인 경로 요청을 모으고 정해 둔 답을 돌려주는 fetch 대역이다.
+  const checkFetch = (answer) => {
+    const calls = [];
+    const send = async (url, init) => {
+      calls.push({ url, init });
+      return answer();
+    };
+    return { send, calls };
+  };
+  const jsonAnswer = (body, status = 200) => () =>
+    new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+
+  const finish = async (answer, overrides = {}) => {
+    const double = checkFetch(answer);
+    const logs = [];
+    const result = await finishSmokeRun({
+      baseUrl: BASE,
+      token: TOKEN,
+      runId: RUN_ID,
+      resultIds: ["r1", "r2"],
+      stepsExitCode: 0,
+      fetch: double.send,
+      log: (line) => logs.push(line),
+      ...overrides,
+    });
+    return { result, calls: double.calls, logs };
+  };
+
+  it("표지 없는 결과가 남으면 종료 코드 1 이고 확인 요청 하나를 두 헤더와 아이디 목록으로 보낸다", async () => {
+    const { result, calls } = await finish(jsonAnswer({ unmarked: ["r2"] }));
+    expect(result.exitCode).toBe(1);
+    expect(result.requests).toBe(1);
+    expect(calls).toHaveLength(1);
+    expect(calls[0].url).toBe(`${BASE}/api/smoke-markers/check`);
+    expect(calls[0].init.method).toBe("POST");
+    const headers = new Headers(calls[0].init.headers);
+    expect(headers.get(SMOKE_TOKEN_HEADER)).toBe(TOKEN);
+    expect(headers.get(SMOKE_RUN_HEADER)).toBe(RUN_ID);
+    expect(headers.get("content-type")).toBe("application/json");
+    expect(JSON.parse(calls[0].init.body)).toEqual({ resultIds: ["r1", "r2"] });
+    expect(result.summary.unmarkedResultIds).toEqual(["r2"]);
+  });
+
+  it("표지 없는 결과가 없으면 종료 코드 0 이고 마지막 로그 줄이 요약 글자와 같다", async () => {
+    const { result, logs } = await finish(jsonAnswer({ unmarked: [] }));
+    expect(result.exitCode).toBe(0);
+    expect(result.summary).toEqual({
+      kind: "smoke_run_summary",
+      runId: RUN_ID,
+      baseUrl: BASE,
+      resultIds: ["r1", "r2"],
+      unmarkedResultIds: [],
+      markerCheck: "ok",
+    });
+    expect(logs.at(-1)).toBe(formatSmokeRunSummary(result.summary));
+  });
+
+  it("확인 경로가 200 이 아니면 markerCheck 가 failed 이고 종료 코드 1 이다", async () => {
+    const { result } = await finish(jsonAnswer({}, 404));
+    expect(result.summary).toMatchObject({ markerCheck: "failed", unmarkedResultIds: null });
+    expect(result.exitCode).toBe(1);
+  });
+
+  it("확인 요청이 네트워크 오류로 던지면 markerCheck 가 failed 이고 요약을 낸다", async () => {
+    const { result, logs } = await finish(() => {
+      throw new Error("연결 끊김");
+    });
+    expect(result.summary.markerCheck).toBe("failed");
+    expect(result.exitCode).toBe(1);
+    expect(logs).toEqual([formatSmokeRunSummary(result.summary)]);
+  });
+
+  it("200 인데 unmarked 가 문자열 배열이 아니면 markerCheck 가 failed 이다", async () => {
+    for (const body of [{}, { unmarked: "r1" }, { unmarked: [1] }]) {
+      const { result } = await finish(jsonAnswer(body));
+      expect(result.summary.markerCheck, JSON.stringify(body)).toBe("failed");
+      expect(result.exitCode).toBe(1);
+    }
+  });
+
+  it("기존 단계가 실패했어도 확인을 하고 요약을 낸 뒤 종료 코드 1 이다", async () => {
+    const { result, logs } = await finish(jsonAnswer({ unmarked: [] }), { stepsExitCode: 1 });
+    expect(result.summary.markerCheck).toBe("ok");
+    expect(result.exitCode).toBe(1);
+    expect(logs).toHaveLength(1);
+  });
+
+  it("토큰이 있어도 결과 아이디가 0개면 요청 없이 skipped 이고 종료 코드 0 이다", async () => {
+    const { result, calls } = await finish(jsonAnswer({ unmarked: [] }), { resultIds: [] });
+    expect(calls).toHaveLength(0);
+    expect(result).toMatchObject({ exitCode: 0, requests: 0 });
+    expect(result.summary).toMatchObject({ markerCheck: "skipped", unmarkedResultIds: null, resultIds: [] });
+  });
+
+  it("토큰이 없으면 요청 없이 skipped 이고 기존 단계가 실패했을 때만 종료 코드 1 이다", async () => {
+    const quiet = await finish(jsonAnswer({ unmarked: [] }), { token: null });
+    expect(quiet.calls).toHaveLength(0);
+    expect(quiet.result).toMatchObject({ exitCode: 0, requests: 0 });
+    expect(quiet.result.summary).toMatchObject({ markerCheck: "skipped", unmarkedResultIds: null });
+    const failedSteps = await finish(jsonAnswer({ unmarked: [] }), { token: null, stepsExitCode: 1 });
+    expect(failedSteps.result.exitCode).toBe(1);
   });
 });
