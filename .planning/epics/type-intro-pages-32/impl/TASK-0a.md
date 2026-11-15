@@ -171,7 +171,8 @@ batch 별 구현 규칙은 다음과 같다.
 - 실제 값 `ux-key.ts`: `TYPE_INTRO_UX_KEYS` `TypeCtaPosition` `TYPE_CTA_UX_KEY`. 실제 값 컴포넌트: `TypeIndexLink`.
 - 스텁 `system-values.ts`: `systemValuesOf`. 스텁 `type-profiles.ts`: `scanBirthInputs` `chooseLeading` `buildTypeProfiles` `serializeTypeProfiles` `getTypeProfiles` `typeProfile` `exampleBirthInput` `formatTypeExampleLine` `parseTypeExampleLine`.
 - 스텁 `type-pages.ko.ts`: `TYPE_PAGE_COPY_KO`(빈 객체). 스텁 `type-page-content.ts`: `typeSystemRows` `typeSystemValueLine` `typeFaqItems` `typePageTitle` `typePageDescription` `validateTypePageCopy` `typePageCopyViolations`.
-- 스텁 파일: `build-type-profiles.ts`(종료 0) `type-system-profiles.generated.json`(빈 `types`) 컴포넌트 여섯(`TypeSystemsSection` `TypeCtaLink` `TypeSystemsCta` `TypeExamplesSection` `TypeFaqSection` `TypeIndexList`) 허브 라우트 기본 export(`notFound()`. `generateMetadata` 는 TASK-2).
+- 스텁 파일: `build-type-profiles.ts`(종료 0) `type-system-profiles.generated.json`(빈 `types`) 컴포넌트 여섯(`TypeSystemsSection` `TypeCtaLink` `TypeSystemsCta` `TypeExamplesSection` `TypeFaqSection` `TypeIndexList`) 허브 라우트 기본 export(`notFound()`)와 `generateMetadata`(빈 메타데이터. 채우는 것은 TASK-2).
+- `getTypeProfiles` 는 생성 파일을 읽어 내는 실제 구현이다. 다만 생성 파일이 아직 빈 `types` 라 내는 값은 틀뿐이다.
 
 ## 5. 리스크·트레이드오프
 
