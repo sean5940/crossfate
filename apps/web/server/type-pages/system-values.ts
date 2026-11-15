@@ -1,3 +1,4 @@
+import { computeNumerologyBirth, computeSajuBirth, computeThai, computeWestern } from "@crossfate/engines";
 import type { BirthInput } from "@crossfate/engines";
 
 export type SystemId = "saju" | "western" | "numerology" | "thai";
@@ -125,8 +126,27 @@ export function allSystemValueLabelsKo(system: SystemId): readonly string[] {
   return SYSTEM_VALUE_IDS[system].map((id) => labels[id] ?? "");
 }
 
-// TASK-1 이 채운다. 지금은 모든 체계에 빈 문자열을 돌려준다.
+const STEMS_KO = "갑을병정무기경신임계";
+
+/** 표 안의 값 이름만 받는다. 표 밖이면 엔진 값이 바뀐 것이라 던진다. */
+function checkedValue(system: SystemId, value: SystemValueId | undefined): SystemValueId {
+  if (value === undefined || !SYSTEM_VALUE_IDS[system].includes(value)) {
+    throw new Error(`${system} 값이 표에 없다: ${String(value)}`);
+  }
+  return value;
+}
+
+/** 수요일 밤(`wedNight`)은 수요일로 접는다. 출생 시각을 비운 입력은 낮 수요일만 나온다. */
+function thaiValueId(key: string): SystemValueId {
+  return key === "wedNight" ? "wed" : key;
+}
+
 export function systemValuesOf(input: BirthInput): Readonly<Record<SystemId, SystemValueId>> {
-  void input;
-  return { saju: "", western: "", numerology: "", thai: "" };
+  const stem = computeSajuBirth(input).raw.day.stem;
+  return {
+    saju: checkedValue("saju", SYSTEM_VALUE_IDS.saju[STEMS_KO.indexOf(stem)]),
+    western: checkedValue("western", SYSTEM_VALUE_IDS.western[computeWestern(input).raw.sun.sign.index]),
+    numerology: checkedValue("numerology", String(computeNumerologyBirth(input).raw.lifePath.n)),
+    thai: checkedValue("thai", thaiValueId(computeThai(input).raw.day.key)),
+  };
 }
