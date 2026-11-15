@@ -298,7 +298,9 @@ describe("이벤트 정의 보존", () => {
     const pay = byKey(container, OTU_PAY_BUTTON);
     expect(consent, "결제 확인 칸").not.toBeNull();
     expect(pay, "결제 버튼").not.toBeNull();
-    if (consent !== null) fireEvent.click(consent);
+    // 동의 칸을 확인한다. 이미 체크돼 있으면 누르지 않는다(누르면 풀린다).
+    if (consent instanceof HTMLInputElement && !consent.checked) fireEvent.click(consent);
+    expect(consent instanceof HTMLInputElement && consent.checked, "결제 확인 칸이 체크됨").toBe(true);
     if (pay !== null) fireEvent.click(pay);
     await waitFor(() => expect(opener.calls(), "결제창 열기 수").toBe(1), { timeout: 5000 });
     await settle();

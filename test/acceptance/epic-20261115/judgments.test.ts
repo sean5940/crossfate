@@ -78,6 +78,10 @@ async function checkArea(areas: readonly Area[], requiredArea: Area, label: stri
     for (const value of row.values) {
       for (const locale of LOCALES) {
         const texts = sentencesForValue(row.system, value.value, locale);
+        // 문장 데이터를 못 찾아 빈 목록이면 반대 문장 검사가 비어 통과한다. 대조할 수 있는 행은 문장이 있어야 한다.
+        if ((row.verdict === "match" || row.verdict === "mismatch") && texts.length === 0) {
+          problems.push(`${row.system} ${value.value} ${locale}: sentencesForValue 가 빈 목록이다`);
+        }
         for (const s of value.sentences) {
           if (s.locale === locale && s.opposite && texts.includes(s.before)) {
             problems.push(`${row.system} ${value.value} ${locale}: 반대 문장 옛 글이 남았다 ${JSON.stringify(s.before)}`);
@@ -112,17 +116,21 @@ async function checkArea(areas: readonly Area[], requiredArea: Area, label: stri
   const regressionInputs = new Set(REGRESSION_FIXTURE_INPUTS.map((item) => JSON.stringify(item.input)));
   for (const row of rows.filter((r) => r.verdict === "unverifiable")) {
     const inputs = [...golden.filter((c) => c.system === row.system).map((c) => c.input), ...REGRESSION_FIXTURE_INPUTS.map((item) => item.input)];
+    // 바꾸기 전 판정 문장이 없던 입력(baseline null)은 지금도 null 이면 같다고 본다. 행 열쇠가 틀려 모든 입력이 null 끼리 같아지는 거짓 통과는 아래 셈으로 막는다.
+    let baselineSeen = 0;
     for (const input of inputs) {
       if (!regressionInputs.has(JSON.stringify(input))) {
         problems.push(`${row.system} ${input.date}: 회귀 기준 덤프에 이 입력이 없다`);
         continue;
       }
       const baseline = await unverifiableBaseline(row.system, input);
+      if (baseline !== null) baselineSeen += 1;
       for (const locale of LOCALES) {
         const actual = await judgmentValueOf(row.system, input, locale, R0());
         if (actual !== baseline) problems.push(`${row.system} ${input.date} ${locale}: 판정 값 ${String(actual)} 바꾸기 전 ${String(baseline)}`);
       }
     }
+    if (baselineSeen === 0) problems.push(`${row.system}: 바꾸기 전 판정 값이 있는 입력이 하나도 없다(행 열쇠나 기준 덤프를 본다)`);
   }
 
   return problems;

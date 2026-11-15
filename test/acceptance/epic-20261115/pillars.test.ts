@@ -101,10 +101,18 @@ describe("TC-001 기둥", () => {
     // 경계가 실제로 시험됐는지 본다.
     for (const minus of jie.filter((c) => c.kind === "jie_minus_1m")) {
       const plus = jie.find((c) => c.kind === "jie_plus_1m" && c.term === minus.term && yearOf(c) === yearOf(minus));
-      if (plus === undefined) continue;
+      if (plus === undefined) {
+        problems.push(`${minus.id}: 같은 해·절의 jie_plus_1m 짝이 없다`);
+        continue;
+      }
       if (minus.expected.month === plus.expected.month) problems.push(`${minus.id}/${plus.id}: 절 앞뒤 기대 월주가 같다(${minus.expected.month})`);
       if (minus.term === "ipchun" && minus.expected.year === plus.expected.year) {
         problems.push(`${minus.id}/${plus.id}: 입춘 앞뒤 기대 연주가 같다(${minus.expected.year})`);
+      }
+    }
+    for (const plus of jie.filter((c) => c.kind === "jie_plus_1m")) {
+      if (!jie.some((c) => c.kind === "jie_minus_1m" && c.term === plus.term && yearOf(c) === yearOf(plus))) {
+        problems.push(`${plus.id}: 같은 해·절의 jie_minus_1m 짝이 없다`);
       }
     }
     for (const { minus, plus } of nyPairs) {

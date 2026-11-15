@@ -42,6 +42,10 @@ describe("고치지 않은 판정의 회귀", () => {
     const base = JSON.parse(readFileSync(resolve(REPO_ROOT, REGRESSION_BASE_PATH), "utf8")) as RegressionBase;
     const referenceTime = new Date(base.referenceTime);
 
+    // 전제: 회귀 기준은 epic root 가 갈라진 main 커밋에서 R0 로 뽑은 것이다. 나중 커밋에서 다시 뽑은 기준과 견주면 늘 같아 거짓 통과한다.
+    expect(base.baseCommit.startsWith("bf5ee444"), `전제: 회귀 기준 baseCommit ${base.baseCommit}`).toBe(true);
+    expect(referenceTime.getTime(), "전제: 회귀 기준 referenceTime 이 R0").toBe(new Date("2026-11-15T00:00:00+09:00").getTime());
+
     // (가) 픽스처가 성별·출생 시각 있음·없음 네 조합을 담고 판정 골든 입력을 모두 담는다.
     const combos = new Set(REGRESSION_FIXTURE_INPUTS.map(({ input }) => `${input.gender !== undefined}-${input.time !== undefined}`));
     expect([...combos].sort(), "머리 (가): 성별·출생 시각 있음·없음 조합").toEqual(["false-false", "false-true", "true-false", "true-true"]);
@@ -100,9 +104,10 @@ describe("고치지 않은 판정의 회귀", () => {
 
         for (const system of rewritten) {
           const row = JUDGMENT_AUDIT.find((r) => r.system === system);
-          for (const [sectionId, list] of Object.entries(before.sections)) {
+          const sectionIds = [...new Set([...Object.keys(before.sections), ...Object.keys(after.sections)])];
+          for (const sectionId of sectionIds) {
             const right = (after.sections[sectionId] ?? []).filter((s) => auditSystemOf(s) === system);
-            const leftOwn = list.filter((s) => auditSystemOf(s) === system);
+            const leftOwn = (before.sections[sectionId] ?? []).filter((s) => auditSystemOf(s) === system);
             if (leftOwn.length !== right.length) {
               problems.push(`${id}.${locale}: ${sectionId} 의 ${system} 문장 수 ${right.length} 기준 ${leftOwn.length}`);
               continue;

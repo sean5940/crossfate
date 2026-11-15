@@ -12,6 +12,10 @@
  * 이번 증분의 값: 고친 판정 0(대조표 16행 전부 unverifiable. 근거 보기에 규칙 출처가 없다).
  * `FIXED_SYSTEMS`·`judgment-golden.json` 이 모두 비어 고를 행이 없고 `rows` 는 빈 배열이다(수리 세션 결정 2026-11-16 00:25 (1)).
  * 다음 증분에서 근거 출처를 정해 고친 판정이 생기면 이 스크립트를 다시 돌린다. 그때는 고친 판정마다 행이 하나 이상인지 아래 단언이 막는다.
+ * 주의: TASK-1·2 가 epic root 에 들어온 뒤에는 판정 코드 경로(`golden-write.ts` `JUDGMENT_CODE_PATHS`)가 bf5ee444 와 달라 쓰기 전에 던진다.
+ * 가드를 끄고 돌리면 `beforeValue` 가 바꾼 판의 값이 되어 L 의 뜻(바꾸기 전 값)이 깨진다.
+ * 그때는 bf5ee444 를 `git worktree add --detach` 로 받은 작업트리에 이 스크립트와 그 판에 없는 고친 판정 목록·판정 골든을 옮겨 돌리거나
+ * `beforeValue` 를 회귀 기준 덤프(`judgment-regression-base.json`, `unverifiableBaseline` 과 같은 길)에서 읽도록 바꾼다. 어느 길로 갈지는 다음 증분이 정한다.
  */
 
 import { describe, expect, it, vi } from "vitest";

@@ -89,15 +89,25 @@ describe("구조 보존", () => {
     if (subDiff.added.length + subDiff.missing.length > 0) problems.push(`SUB_AXIS_IDS 바뀐 id: 더함 ${subDiff.added.join(",")} 빠짐 ${subDiff.missing.join(",")}`);
     if (typeDiff.added.length + typeDiff.missing.length > 0) problems.push(`TYPE_KEYS 바뀐 키: 더함 ${typeDiff.added.join(",")} 빠짐 ${typeDiff.missing.join(",")}`);
 
-    // 반응 항목 키 꼴
-    for (const input of [...judgmentInputs, ...legacyInputs]) {
+    // 반응 항목 키 꼴. 계획의 입력(판정 골든·L)이 이번 증분에 0개라 회귀 픽스처와 표본 앞 20명을 더해 본 키가 0개로 거짓 통과하지 않게 한다.
+    const { REGRESSION_FIXTURE_INPUTS } = await import("@/test-support/judgment-regression");
+    const keyInputs: BirthInput[] = [
+      ...judgmentInputs,
+      ...legacyInputs,
+      ...REGRESSION_FIXTURE_INPUTS.map((item) => item.input),
+      ...sample.slice(0, 20).map((person) => person.input),
+    ];
+    let checkedKeys = 0;
+    for (const input of keyInputs) {
       const reading = await buildResultReading(input, "ko", R0());
       for (const item of pickReactionItems(reading.personality.features)) {
         const key = itemKeyOf(item.source);
+        checkedKeys += 1;
         if (!ITEM_KEY_PATTERN.test(key)) problems.push(`꼴이 틀린 항목 키 ${key} (${input.date})`);
       }
     }
-    console.log(`TC-005 항목 키를 본 입력: 판정 골든 ${judgmentInputs.length}개, L ${legacyInputs.length}개`);
+    if (checkedKeys === 0) problems.push("본 반응 항목 키가 0개다");
+    console.log(`TC-005 항목 키 ${checkedKeys}개를 본 입력: 판정 골든 ${judgmentInputs.length}개, L ${legacyInputs.length}개, 회귀 픽스처·표본 ${keyInputs.length - judgmentInputs.length - legacyInputs.length}개`);
 
     expect(problems, "구조가 바꾸기 전과 어긋난 곳").toEqual([]);
   });

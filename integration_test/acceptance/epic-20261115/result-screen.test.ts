@@ -78,8 +78,16 @@ describe("바꾸기 전 결과의 화면", () => {
         const where = `${row.id} ${row.system} ${locale}`;
         const want = sentencesForValue(row.system, expectedValue, locale);
         const old = sentencesForValue(row.system, row.beforeValue, locale).filter((text) => !want.includes(text));
-        const other = await observeFixedJudgmentScreen({ resultId: row.id, locale, creator: false });
-        const creator = await observeFixedJudgmentScreen({ resultId: row.id, locale, creator: true });
+        // 관측기는 화면 반응 글에 맞는 읽기 문장이 없으면 던진다. 던짐도 어긋난 곳으로 모아 다른 행·로캘 관측이 끊기지 않게 한다.
+        let other: Awaited<ReturnType<typeof observeFixedJudgmentScreen>>;
+        let creator: Awaited<ReturnType<typeof observeFixedJudgmentScreen>>;
+        try {
+          other = await observeFixedJudgmentScreen({ resultId: row.id, locale, creator: false });
+          creator = await observeFixedJudgmentScreen({ resultId: row.id, locale, creator: true });
+        } catch (error) {
+          problems.push(`${where}: 화면 관측이 던졌다 ${String(error)}`);
+          continue;
+        }
         const group = isPersonality ? other.personalityTraits : [...other.wealthTexts, ...other.businessTexts];
 
         if (!group.some((text) => want.includes(text))) problems.push(`${where}: 묶음 글에 골든 값 ${expectedValue} 의 문장이 없다 ${JSON.stringify(group)}`);
