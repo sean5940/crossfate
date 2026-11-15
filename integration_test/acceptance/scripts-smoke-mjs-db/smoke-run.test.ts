@@ -28,7 +28,8 @@ import { TEST_SECRET, repoRoot, tryJson } from "./support/shared";
 vi.setConfig({ testTimeout: 180_000 });
 
 const BASE_URL = "https://smoke-target.test";
-const RUN_ID = newSmokeRunId(new Date("2026-11-14T21:00:00+09:00"), "a1b2c3");
+// 모듈 최상위에서 부르면 구현이 던질 때 두 TC 가 수집 오류로 함께 사라진다. 그래서 시험 안에서 부른다.
+const smokeRunId = () => newSmokeRunId(new Date("2026-11-14T21:00:00+09:00"), "a1b2c3");
 const URL_1 = `${BASE_URL}/result/r-smoke-1`;
 const URL_2 = `${BASE_URL}/en/result/r-smoke-2?from=birth#top`;
 const ALL_IDS = ["r-smoke-1", "r-smoke-2"];
@@ -36,6 +37,7 @@ const ALL_IDS = ["r-smoke-1", "r-smoke-2"];
 describe("연기 테스트", () => {
   it("TC-scripts-smoke-mjs-db-003 결과 하나가 표지 없이 남으면 연기 테스트가 실행 요약을 내고 0 이 아닌 코드로 끝난다", async () => {
     expect([URL_1, URL_2, `${BASE_URL}/birth`].map(resultIdFromUrl)).toEqual(["r-smoke-1", "r-smoke-2", null]);
+    const RUN_ID = smokeRunId();
     expect(RUN_ID).toBe("smoke-20261114T120000Z-a1b2c3");
     expect(SMOKE_RUN_ID_PATTERN.test(RUN_ID)).toBe(true);
     const expectedHeaders = { [SMOKE_TOKEN_HEADER]: TEST_SECRET, [SMOKE_RUN_HEADER]: RUN_ID };
@@ -143,6 +145,7 @@ describe("연기 테스트", () => {
     }
 
     // 대조: 로컬 개발 주소는 토큰이 없어도 막지 않고 요청도 보내지 않는다.
+    const RUN_ID = smokeRunId();
     for (const baseUrl of ["http://localhost:3000", "http://127.0.0.1:3000"]) {
       expect(guardSmokeTarget({ baseUrl, token: null }), `${baseUrl} 대상 확인`).toEqual({ ok: true });
       const rejecting = rejectingFetch();

@@ -72,6 +72,8 @@ describe("표지 쓰기", () => {
       writer: RESULT_ROW_WRITERS[0],
     });
     expect(failed.readingsAdded, "표지 표 없는 대조에서 결과 행이 남음: ADR-0031 2.1 의 같은 batch 결정 위반").toBe(0);
+    // 결과 행 0 이 표지 insert 실패 때문인지 가르려고 결과 아이디도 본다. 쓰기가 실패했으면 결과 아이디를 돌려주지 않는다.
+    expect(failed.resultId, "표지 표 없는 대조의 결과 아이디").toBeNull();
   });
 
   it("TC-scripts-smoke-mjs-db-002 토큰이 없거나 틀리거나 시크릿이 없으면 결과는 생기고 표지 행은 0 이며 응답과 SQL 이 헤더 없는 요청과 같다", async () => {

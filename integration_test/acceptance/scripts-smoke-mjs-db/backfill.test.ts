@@ -94,6 +94,10 @@ describe("과거분", () => {
       jsonLines.filter((line) => line?.record === "unmarked_result"),
       "결과마다 낸 unmarked_result 줄",
     ).toEqual(candidates.unmarked.map((entry) => ({ record: "unmarked_result", ...entry })));
+    expect(
+      jsonLines.filter((line) => line?.record === "unmarked_result_summary").length,
+      "unmarked_result_summary 줄 수",
+    ).toBe(1);
     expect(jsonLines.at(-1), "마지막 줄").toMatchObject({
       record: "unmarked_result_summary",
       candidates: 2,
