@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-unused-vars -- 몸체는 TASK-1 이 채우는 스텁 */
+/* eslint-disable @typescript-eslint/no-unused-vars -- 몸체는 TASK-2 가 채우는 스텁 */
 /**
  * 착지 요청을 일곱 칸으로 나누고 유입 분류를 정하는 순수 모듈이다 (ADR-0034 6절).
  * Worker 타입에 기대지 않고 `@/` 별칭도 쓰지 않는다(Worker 번들이 풀지 못한다).

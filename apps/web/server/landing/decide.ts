@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-unused-vars -- 몸체는 TASK-1 이 채우는 스텁 */
+/* eslint-disable @typescript-eslint/no-unused-vars -- 몸체는 TASK-2 가 채우는 스텁 */
 /**
  * 응답한 요청을 착지로 기록할지 정하는 판정 모듈이다 (ADR-0034 6절).
  * Worker 가 번들로 읽으므로 `@/` 별칭을 쓰지 않는다.
