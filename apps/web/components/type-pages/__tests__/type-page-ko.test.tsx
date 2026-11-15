@@ -4,11 +4,13 @@ import { typeNames, type Locale } from "@crossfate/narrate";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import TypePage from "@/app/[locale]/type/[slug]/page";
+import TypePage, { generateMetadata } from "@/app/[locale]/type/[slug]/page";
 import { TypeExamplesSection } from "@/components/type-pages/TypeExamplesSection";
 import { I18nProvider } from "@/i18n/client";
 import { getMessages, pickClientMessages } from "@/i18n/messages";
 import { toSlug } from "@/lib/typeSlug";
+import { publicPageTitle } from "@/server/seo/page-seo";
+import { findPublicPage } from "@/server/seo/public-pages";
 
 vi.mock("server-only", () => ({}));
 vi.setConfig({ testTimeout: 60_000 });
@@ -138,6 +140,21 @@ describe("한국어 유형 페이지", () => {
     ];
     expect(keysInOrder(root, order)).toEqual(order);
     expect(byKey(root, KEY.pageTitle)[0]!.textContent).toBe(typeNames("ko")[FIRST_TYPE]!.name);
+  });
+});
+
+describe("한국어 유형 페이지 메타 제목", () => {
+  it("32 유형 모두 문서 제목이 공개 페이지 목록의 제목과 같고 서로 다르다", async () => {
+    const titles: string[] = [];
+    for (const typeKey of TYPE_KEYS) {
+      const slug = toSlug(typeNames("ko")[typeKey]!.name);
+      const meta = await generateMetadata({ params: Promise.resolve({ locale: "ko", slug }) });
+      const page = findPublicPage(`type:${typeKey}`);
+      expect(page).not.toBeNull();
+      expect(meta.title).toBe(publicPageTitle(page!, "ko"));
+      titles.push(String(meta.title));
+    }
+    expect(new Set(titles).size).toBe(TYPE_KEYS.length);
   });
 });
 

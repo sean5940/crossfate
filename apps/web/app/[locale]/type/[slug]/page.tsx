@@ -6,6 +6,7 @@ import type { TypeKey } from "@crossfate/axes";
 import { domainCopy, emblemFor, typeNames, type Locale } from "@crossfate/narrate";
 
 import { TypeArt } from "@/components/TypeArt";
+import { TrackOnMount } from "@/components/analytics/TrackOnMount";
 import { uxKeyGL } from "@/components/global-launch/ux-key";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import { TypeCtaLink } from "@/components/type-pages/TypeCtaLink";
@@ -28,7 +29,7 @@ import { alternatesMetadata } from "@/server/seo/alternates";
 import { faqItemsFor } from "@/server/seo/faq-items";
 import { faqJsonLdBlock, webPageJsonLdBlock } from "@/server/seo/page-json-ld";
 import { findPublicPage } from "@/server/seo/public-pages";
-import { typeSystemRows } from "@/server/type-pages/type-page-content";
+import { typePageDescription, typePageTitle, typeSystemRows } from "@/server/type-pages/type-page-content";
 import { typeProfile } from "@/server/type-pages/type-profiles";
 import { TYPE_INTRO_UX_KEYS } from "@/server/type-pages/ux-key";
 
@@ -64,9 +65,13 @@ export async function generateStaticParams({
   }));
 }
 
-/** 메타 설명과 WebPage 블록의 설명이 같은 문장이도록 한 곳에서 만든다. */
-function descriptionOf(template: string, type: { name: string; blurb: string }): string {
-  return fmt(template, { name: type.name, blurb: type.blurb });
+/**
+ * 메타 설명과 WebPage 블록의 설명이 같은 문장이도록 한 곳에서 만든다.
+ * 한국어는 네 체계에서 자주 나오는 값을 담은 설명이고 영어는 지금 문구 그대로다.
+ */
+function descriptionOf(locale: Locale, template: string, found: { key: string; type: { name: string; blurb: string } }): string {
+  if (locale === "ko") return typePageDescription(found.key as TypeKey);
+  return fmt(template, { name: found.type.name, blurb: found.type.blurb });
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
@@ -79,9 +84,14 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   }
 
   const page = findPublicPage(`type:${found.key}`);
+  // 한국어 레이아웃에 title.template 이 없어 뒷붙이를 여기서 붙인다. publicPageTitle 도 같은 식이다(impl TASK-1 D2).
+  const title =
+    locale === "ko"
+      ? `${typePageTitle(found.key as TypeKey)}${ui.meta.titleSuffix}`
+      : fmt(ui.typePage.metaTitle, { name: found.type.name });
   return {
-    title: fmt(ui.typePage.metaTitle, { name: found.type.name }),
-    description: descriptionOf(ui.typePage.metaDescription, found.type),
+    title,
+    description: descriptionOf(locale, ui.typePage.metaDescription, found),
     alternates: page ? alternatesMetadata(page, locale) : undefined,
   };
 }
@@ -120,7 +130,7 @@ export default async function TypePage({ params }: Params) {
   const ld = webPageJsonLdBlock(
     publicPage,
     locale,
-    descriptionOf(t.metaDescription, found.type),
+    descriptionOf(locale, t.metaDescription, found),
   );
   // 화면 FAQ 와 FAQPage 블록이 같은 목록을 받아 질문·답과 순서가 같다.
   const faqItems = isKo && publicPage ? faqItemsFor(publicPage, "ko") : null;
@@ -169,6 +179,8 @@ export default async function TypePage({ params }: Params) {
 
       {isKo && (
         <>
+          {/* 다른 유형 페이지로 옮겨 가도 새로 보낸다(key 가 바뀌면 다시 마운트된다). */}
+          <TrackOnMount key={typeKey} event="type_page_view" params={{ type_key: typeKey }} />
           <div className="mt-8">
             <TypeCtaLink typeKey={typeKey} position="top" href={birthHref} variant="primary">
               {TYPE_PAGE_UI_COPY_KO.ctaLabel}
