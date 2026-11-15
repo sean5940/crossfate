@@ -342,6 +342,31 @@ export function formatTrafficReport(report: TrafficReport, ranAt: Date): string[
   return lines;
 }
 
+/** 조회 범위는 기간과 모든 게시 창을 덮는 가장 이른 시각부터 가장 늦은 시각까지다. */
+function queryRangeOf(args: TrafficArgs): { from: Date; to: Date } {
+  const { start, endExclusive } = periodOf(args);
+  let from = start;
+  let to = endExclusive;
+  for (const post of args.posts) {
+    from = Math.min(from, post.at.getTime());
+    to = Math.max(to, post.at.getTime() + POST_WINDOW_MS);
+  }
+  return { from: new Date(from), to: new Date(to) };
+}
+
+/** Cloudflare 오류 본문에서 오류 코드만 읽는다. 꼴이 다르면 빈 목록이다. */
+function cloudflareCodes(text: string): string[] {
+  try {
+    const parsed: unknown = JSON.parse(text);
+    if (!isRecord(parsed) || !Array.isArray(parsed.errors)) return [];
+    return parsed.errors.flatMap((error: unknown) =>
+      isRecord(error) && typeof error.code === "number" ? [String(error.code)] : [],
+    );
+  } catch {
+    return [];
+  }
+}
+
 /** 몸체는 자격이 없으면 요청을 보내지 않고 종료 코드 2 로 끝난다. */
 export async function runTrafficReport(options: {
   argv: readonly string[];
@@ -350,5 +375,65 @@ export async function runTrafficReport(options: {
   log(line: string): void;
   now: Date;
 }): Promise<{ exitCode: 0 | 1 | 2; requests: number }> {
-  return { exitCode: 0, requests: 0 };
+  const { argv, env, log, now } = options;
+
+  let args: TrafficArgs;
+  try {
+    args = parseTrafficArgs(argv);
+  } catch (error) {
+    if (!(error instanceof TrafficArgsError)) throw error;
+    log(`traffic_report_args_invalid ${error.message}`);
+    log(TRAFFIC_REPORT_USAGE);
+    return { exitCode: 2, requests: 0 };
+  }
+
+  const account = env[TRAFFIC_REPORT_ACCOUNT_ENV];
+  const token = env[TRAFFIC_REPORT_TOKEN_ENV];
+  const url = sqlUrlFor(env);
+  if (account === undefined || account === "" || token === undefined || token === "" || url === null) {
+    log(`traffic_report_credentials_missing ${TRAFFIC_REPORT_ACCOUNT_ENV} 와 ${TRAFFIC_REPORT_TOKEN_ENV} 가 둘 다 필요하다.`);
+    return { exitCode: 2, requests: 0 };
+  }
+
+  const range = queryRangeOf(args);
+  let response: Response;
+  try {
+    response = await options.fetch(url, {
+      method: "POST",
+      headers: { authorization: `Bearer ${token}` },
+      body: landingQuery(range.from, range.to),
+    });
+  } catch {
+    // 오류 메시지에 요청 정보가 실릴 수 있어 적지 않는다.
+    log("traffic_report_failed reason=request_error");
+    return { exitCode: 1, requests: 1 };
+  }
+
+  let text = "";
+  try {
+    text = await response.text();
+  } catch {
+    // 본문을 읽지 못하면 아래에서 상태나 본문 꼴 오류로 끝난다.
+  }
+
+  if (!response.ok) {
+    const codes = cloudflareCodes(text);
+    log(`traffic_report_failed status=${response.status} codes=${codes.length > 0 ? codes.join(",") : "-"}`);
+    return { exitCode: 1, requests: 1 };
+  }
+
+  let rows: LandingRow[];
+  try {
+    rows = parseLandingRows(JSON.parse(text));
+  } catch {
+    log(`traffic_report_failed status=${response.status} reason=body_invalid`);
+    return { exitCode: 1, requests: 1 };
+  }
+  if (rows.length >= LANDING_QUERY_ROW_LIMIT) {
+    log(`traffic_report_failed status=${response.status} reason=truncated rows=${rows.length} 기간을 나눠 다시 돌려야 한다.`);
+    return { exitCode: 1, requests: 1 };
+  }
+
+  for (const line of formatTrafficReport(buildTrafficReport(rows, args), now)) log(line);
+  return { exitCode: 0, requests: 1 };
 }
