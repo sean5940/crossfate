@@ -1,9 +1,16 @@
 // @vitest-environment jsdom
 import { TYPE_KEYS } from "@crossfate/axes";
 import { SIGNS } from "@crossfate/engines";
-import { describe, expect, it } from "vitest";
+import { typeNames, type Locale } from "@crossfate/narrate";
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
+import TypePage from "@/app/[locale]/type/[slug]/page";
+import { TypeIndexLink } from "@/components/type-pages/TypeIndexLink";
 import { TYPE_PAGE_UI_COPY_KO } from "@/content/type-pages/type-pages.ko";
+import { I18nProvider } from "@/i18n/client";
+import { getMessages, pickClientMessages } from "@/i18n/messages";
+import { toSlug } from "@/lib/typeSlug";
 import { allSystemValueLabelsKo } from "@/server/type-pages/system-values";
 import {
   typeIndexPath,
@@ -11,6 +18,30 @@ import {
   typePagePath,
   typePageSlug,
 } from "@/server/type-pages/type-page-content";
+
+vi.mock("server-only", () => ({}));
+vi.setConfig({ testTimeout: 60_000 });
+
+const HUB_LINK_KEY = "ux.type_intro_pages_32.01.hub_link";
+
+function htmlRoot(html: string): HTMLElement {
+  const root = document.createElement("div");
+  root.innerHTML = html;
+  return root;
+}
+
+async function typePageRoot(locale: Locale): Promise<HTMLElement> {
+  const slug = toSlug(typeNames(locale)[TYPE_KEYS[0]!]!.name);
+  const page = await TypePage({ params: Promise.resolve({ locale, slug }) });
+  const messages = pickClientMessages(getMessages(locale).ui);
+  return htmlRoot(
+    renderToStaticMarkup(
+      <I18nProvider locale={locale} messages={messages}>
+        {page}
+      </I18nProvider>,
+    ),
+  );
+}
 
 describe("공용 값 원문 대조", () => {
   it("고정 문구 열세 칸이 화면 명세 표와 같은 글자다", () => {
@@ -98,5 +129,34 @@ describe("유형 slug 와 유형 키 짝", () => {
     expect(typeIndexPath()).toBe("/type");
     const key = TYPE_KEYS[0]!;
     expect(typePagePath(key)).toBe(`/type/${typePageSlug(key)}`);
+  });
+});
+
+describe("유형 목록 허브 링크", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("허브 링크를 그리면 /type 으로 가는 링크 하나가 허브 링크 키를 달고 나온다", () => {
+    const root = htmlRoot(renderToStaticMarkup(<TypeIndexLink uxKey={HUB_LINK_KEY} />));
+    const links = root.querySelectorAll("a");
+    expect(links).toHaveLength(1);
+    expect(links[0]!.getAttribute("href")).toBe("/type");
+    expect(links[0]!.textContent).toBe("32가지 유형 모두 보기");
+    expect(links[0]!.getAttribute("data-ux-key")).toBe(HUB_LINK_KEY);
+  });
+
+  it("한국어 유형 페이지를 그리면 허브 링크가 하나 나온다", async () => {
+    const root = await typePageRoot("ko");
+    expect(root.querySelectorAll(`[data-ux-key="${HUB_LINK_KEY}"]`)).toHaveLength(1);
+  });
+
+  it("영어 유형 페이지를 그리면 허브 링크가 나오지 않는다", async () => {
+    vi.stubEnv("ENABLED_LOCALES", "ko,en");
+    vi.stubEnv("GLOBAL_LAUNCH", "on");
+    const root = await typePageRoot("en");
+    // 페이지가 실제로 그려졌는지 유형 이름 제목으로 먼저 확인한다.
+    expect(root.querySelector("h1")?.textContent).toBe(typeNames("en")[TYPE_KEYS[0]!]!.name);
+    expect(root.querySelectorAll(`[data-ux-key="${HUB_LINK_KEY}"]`)).toHaveLength(0);
   });
 });

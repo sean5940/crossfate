@@ -8,6 +8,7 @@ import { domainCopy, emblemFor, typeNames, type Locale } from "@crossfate/narrat
 import { TypeArt } from "@/components/TypeArt";
 import { uxKeyGL } from "@/components/global-launch/ux-key";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
+import { TypeIndexLink } from "@/components/type-pages/TypeIndexLink";
 import { card, cardAccent } from "@/components/ui";
 import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
@@ -204,6 +205,7 @@ export default async function TypePage({ params }: Params) {
             ))}
         </ul>
       </section>
+      {locale === "ko" && <TypeIndexLink uxKey="ux.type_intro_pages_32.01.hub_link" />}
     </main>
   );
 }
