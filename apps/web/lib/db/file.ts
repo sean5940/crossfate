@@ -34,6 +34,8 @@ export interface Database {
   matches: Record<string, StoredMatch>;
   purchases: Record<string, Purchase>;
   reactions: StoredReaction[];
+  /** 연기 테스트 표지(결과 아이디별). 표지를 쓰기 전에 저장한 파일에는 없다. 칸이 있을 때만 되쓰므로 기존 출력은 그대로다. */
+  smokeMarkers?: Record<string, { markedAt: string; runId: string }>;
 }
 
 /** 반응 저장소도 같은 파일을 읽고 쓰므로 폴더를 받아 내보낸다. */
@@ -65,6 +67,8 @@ export async function loadFileDb(dir: string = DATA_DIR): Promise<Database> {
         purchases,
         // 반응 칸이 생기기 전에 저장한 파일에는 없다.
         reactions: parsed.reactions ?? [],
+        // 표지 칸은 있을 때만 담는다. 옛 파일을 되써도 키가 새로 생기지 않는다.
+        ...(parsed.smokeMarkers ? { smokeMarkers: parsed.smokeMarkers } : {}),
       };
     } catch {
       // 다음 후보를 본다. 예전 이름으로 저장된 파일도 받아들인다.

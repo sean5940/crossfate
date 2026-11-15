@@ -26,7 +26,7 @@ interface D1Result<T> {
   results: T[];
   meta: { changes: number };
 }
-interface D1PreparedStatement {
+export interface D1PreparedStatement {
   bind(...values: unknown[]): D1PreparedStatement;
   first<T = unknown>(): Promise<T | null>;
   run<T = unknown>(): Promise<D1Result<T>>;
