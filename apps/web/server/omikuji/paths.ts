@@ -1,0 +1,38 @@
+/**
+ * 오미쿠지 화면 주소와 공유 주소다 (ADR-0035 6절). 순수 모듈이다.
+ *
+ * 공유 주소는 뽑기 화면 주소에 유입 표시만 붙인다. 뽑기 토큰·뽑기 ID 는 담지 않는다.
+ */
+
+import type { DateKey } from "@/server/fortune-calendar/kst-period";
+import { publicPath } from "@/i18n/public-path";
+
+import type { OmikujiDrawIndex } from "./grades";
+
+export function omikujiPath(): string {
+  return publicPath("ko", "/omikuji");
+}
+
+export function omikujiResultPath(kstDay: DateKey, drawIndex: OmikujiDrawIndex): string {
+  return publicPath("ko", `/omikuji/result/${kstDay}/${drawIndex}`);
+}
+
+const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+/** 결과 주소의 날짜와 회차를 읽는다. 'YYYY-MM-DD' 와 '1'·'2'·'3' 밖이면 null 이다. */
+export function parseResultParams(day: string, n: string): { kstDay: DateKey; drawIndex: OmikujiDrawIndex } | null {
+  if (!DAY_PATTERN.test(day)) return null;
+  if (n !== "1" && n !== "2" && n !== "3") return null;
+  return { kstDay: day, drawIndex: Number(n) as OmikujiDrawIndex };
+}
+
+export const OMIKUJI_SHARE_QUERY = "utm_source=omikuji_share&utm_medium=share&utm_campaign=omikuji-draw";
+
+export function omikujiShareUrl(siteOrigin: string): string {
+  return `${siteOrigin}/omikuji?${OMIKUJI_SHARE_QUERY}`;
+}
+
+/** 링크 상자에 보이는 주소. 앞의 'https://' 를 뗀다. */
+export function displayShareUrl(url: string): string {
+  return url.startsWith("https://") ? url.slice("https://".length) : url;
+}
