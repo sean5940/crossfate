@@ -17,6 +17,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { MatchShareBox, matchShareUrl } from "@/components/ShareBar";
 import { I18nProvider } from "@/i18n/client";
 import { getMessages, pickClientMessages } from "@/i18n/messages";
+import { tagShareUrl } from "@/lib/traffic/share-tag";
 
 const MATCH_PATH = "/match/m-abc";
 
@@ -60,7 +61,7 @@ it("링크 복사를 누르면 지금 주소의 origin 을 붙인 궁합 주소�
     fireEvent.click(screen.getByRole("button", { name: "링크 복사" }));
   });
 
-  expect(writeText.mock.calls).toEqual([["https://crossfate.app/match/m-abc"]]);
+  expect(writeText.mock.calls).toEqual([[tagShareUrl("https://crossfate.app/match/m-abc", "copy")]]);
 });
 
 it("카카오 SDK 가 없는 브라우저에는 카카오톡 버튼이 없다", () => {
@@ -75,7 +76,7 @@ it("카카오 SDK 가 있는 브라우저에서 카카오톡 버튼을 누르면
 
   fireEvent.click(screen.getByRole("button", { name: "카카오톡으로 보내기" }));
 
-  expect(sendScrap.mock.calls).toEqual([[{ requestUrl: "https://crossfate.app/match/m-abc" }]]);
+  expect(sendScrap.mock.calls).toEqual([[{ requestUrl: tagShareUrl("https://crossfate.app/match/m-abc", "kakao") }]]);
 });
 
 it("기기 공유가 없는 브라우저에는 다른 앱으로 보내기 버튼이 없다", () => {
@@ -95,5 +96,5 @@ it("기기 공유가 있는 브라우저에서 다른 앱으로 보내기를 누
     fireEvent.click(screen.getByRole("button", { name: "다른 앱으로 보내기" }));
   });
 
-  expect(share.mock.calls.map(([data]) => data.url)).toEqual(["https://crossfate.app/match/m-abc"]);
+  expect(share.mock.calls.map(([data]) => data.url)).toEqual([tagShareUrl("https://crossfate.app/match/m-abc", "native")]);
 });
