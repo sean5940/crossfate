@@ -6,14 +6,16 @@
 import { describe, expect, it } from "vitest";
 
 import { getResultLayoutMessages, getResultLayoutMessagesForParam, RESULT_LAYOUT_MESSAGES_KO } from "@/components/result-layout/messages";
+import resultLayoutDictionary from "@/i18n/result-layout.json";
 
 describe("결과 화면 문구", () => {
+  // 출생 시각 안내는 epic-20261104 가 83건 판(E1)으로 고쳐 문구 사전 값과 견준다. 그 글자는 인수 시험이 지킨다.
   it("로캘이 ko 이면 한국어 문구 네 개가 나온다", () => {
     expect(getResultLayoutMessages("ko")).toEqual({
       fortuneSummaryTitle: "올해의 운세",
       personalityTitle: "성격 설명",
       loading: "결과를 불러오고 있어요",
-      birthTimeNotice: "출생 시각을 넣지 않아 시간에 따라 달라지는 풀이는 빼고 봤어요.",
+      birthTimeNotice: resultLayoutDictionary.ko.birthTimeNotice,
     });
   });
 

@@ -24,7 +24,7 @@ export function MatchHero({
   return (
     <section className="overflow-hidden rounded-3xl border border-[var(--color-line)] bg-gradient-to-b from-[var(--color-card)] to-[var(--color-ink-soft)]">
       <div className="p-7 text-center">
-        <p className="font-display text-[11px] tracking-[0.35em] text-[var(--color-gold)]/70">
+        <p className="font-display text-[11px] tracking-[0.08em] text-[var(--color-gold)]/70">
           {t.heroEyebrow}
         </p>
         <h2 className="mt-3 font-display text-3xl font-bold text-[var(--color-gold-soft)]">
@@ -69,7 +69,7 @@ export function LockedMatchHero({ t }: { t: T }) {
   return (
     <section className="overflow-hidden rounded-3xl border border-[var(--color-line)] bg-gradient-to-b from-[var(--color-card)] to-[var(--color-ink-soft)]">
       <div className="p-7 text-center">
-        <p className="font-display text-[11px] tracking-[0.35em] text-[var(--color-gold)]/70">
+        <p className="font-display text-[11px] tracking-[0.08em] text-[var(--color-gold)]/70">
           {t.lockedEyebrow}
         </p>
         <div className="mt-6 flex items-baseline justify-center gap-1">

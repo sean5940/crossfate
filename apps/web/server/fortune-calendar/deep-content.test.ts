@@ -15,6 +15,8 @@ vi.mock("@/server/groups/group-deep-content", async (importOriginal) => ({
   groupDeepMembers: groupMembers,
 }));
 
+import { GROUP_DEEP_SECTION_TITLES } from "@/server/groups/group-deep-content";
+
 import { deepOutline, loadGroupDeepBody, loadPeriodDeepBody } from "./deep-content";
 import type { FortunePair } from "./person-source";
 import { weeklyDeepSections } from "./weekly-content";
@@ -106,7 +108,7 @@ describe("기간 상품 목차", () => {
     expect(deepOutline("year-deep")).toEqual(["올해의 큰 흐름", "달마다 흐름", "올해의 조언"]);
   });
 
-  it("그룹 상품은 축별 점수·축별 풀이·같이 일하는 요령 세 항목이다", () => {
-    expect(deepOutline("group-deep")).toEqual(["축별 점수", "축별 풀이", "같이 일하는 요령"]);
+  it("그룹 상품은 일하는 방식 점수·일하는 방식 풀이·같이 일하는 요령 세 항목이다", () => {
+    expect(deepOutline("group-deep")).toEqual([...GROUP_DEEP_SECTION_TITLES]);
   });
 });

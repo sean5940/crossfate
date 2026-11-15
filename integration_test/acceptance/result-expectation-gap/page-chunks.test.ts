@@ -151,7 +151,10 @@ describe("접힘 밖 덩어리 수", () => {
       expect(document.querySelectorAll("[data-empty]").length, `${label} 의 [data-empty] 요소 수`).toBe(0);
       expect(chunks, `${label} 덩어리 Key 직계 자식 수`).toBe(want);
       expect(strays, `${label} 덩어리·구획 목록 밖 직계 자식 수`).toBe(0);
-      expect(openBodies, `${label} 펼친 02.section_body 수`).toBe(0);
+      // CR 대기: result-expectation-gap 계획 글은 처음 펼친 구획 본문을 0개로 보지만 epic-20261104 는 구획이 3개 이상이면
+      // 성격 설명 하나를 처음부터 펼친다(AC-epic-20261104-006, Product decisions/adr/0029 2.2 「처음 펼침」). page-order TC-003 과 같은 규칙이다.
+      const sectionCount = findAllByKey(document, uxKey("02.section_toggle")).length;
+      expect(openBodies, `${label} 펼친 02.section_body 수`).toBe(sectionCount >= 3 ? 1 : 0);
       expect(total, `${label} 접힘 밖 덩어리 수`).toBeLessThanOrEqual(MAX_CHUNKS);
 
       if (state === "opened" && isCreator && locale === "ko" && contextName === "창작자") {

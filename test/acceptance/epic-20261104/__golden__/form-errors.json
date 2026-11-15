@@ -1,0 +1,86 @@
+{
+  "source_commit": "7eb590993818c204759a955237370c9e41740fcd",
+  "extracted_by": "git worktree add --detach <작업트리 경로> 7eb590993818c204759a955237370c9e41740fcd 로 원천 커밋만 꺼내고 그 작업트리에서 corepack pnpm install --frozen-lockfile --prefer-offline 를 돌린 뒤, test/acceptance/epic-20261104/__golden__ 의 *.extract.ts(x)·golden-write.ts·display-probe.ts·vitest.extract.config.ts 를 같은 상대 경로로 복사해 그 작업트리 루트에서 corepack pnpm exec vitest run --config test/acceptance/epic-20261104/__golden__/vitest.extract.config.ts 를 돌려 얻었다. 에픽 작업트리의 apps/web·packages 는 바꾸지 않았다",
+  "birth": {
+    "invalid_date": {
+      "ok": false,
+      "errors": [
+        {
+          "slot": "date",
+          "kind": "validation",
+          "message_key": "ui.errors.badDate"
+        }
+      ],
+      "created": 0,
+      "view_error_display": null,
+      "client": {
+        "display": {
+          "own_key": null,
+          "after_key": "ux.global_launch.01.birth_place_input",
+          "role": null,
+          "aria_live": null,
+          "message_key": "ui.errors.badDate",
+          "alt_keys": []
+        },
+        "crashed": false
+      }
+    },
+    "store_fail": {
+      "ok": false,
+      "errors": [
+        {
+          "slot": "form",
+          "kind": "store",
+          "message_key": ""
+        }
+      ],
+      "created": 0,
+      "view_error_display": null,
+      "client": {
+        "display": null,
+        "crashed": true
+      }
+    }
+  },
+  "invite_guest": {
+    "invalid_date": {
+      "ok": false,
+      "errors": [
+        {
+          "slot": "date",
+          "kind": "validation",
+          "message_key": "ui.errors.badDate"
+        }
+      ],
+      "created": 0,
+      "view_error_display": null,
+      "client": {
+        "display": {
+          "own_key": "ux.global_launch.03.partner_error",
+          "after_key": null,
+          "role": "alert",
+          "aria_live": null,
+          "message_key": "ui.errors.badDate",
+          "alt_keys": []
+        },
+        "crashed": false
+      }
+    },
+    "store_fail": {
+      "ok": false,
+      "errors": [
+        {
+          "slot": "form",
+          "kind": "store",
+          "message_key": ""
+        }
+      ],
+      "created": 0,
+      "view_error_display": null,
+      "client": {
+        "display": null,
+        "crashed": true
+      }
+    }
+  }
+}

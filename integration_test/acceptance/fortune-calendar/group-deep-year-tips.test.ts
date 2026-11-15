@@ -16,6 +16,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { GROUP_PAGE_MESSAGES_KO } from "@/components/fortune-calendar/group-messages";
+import { periodDeepMessagesKo } from "@/components/fortune-calendar/messages";
 import { fcKey } from "@/components/fortune-calendar/ux-key";
 import { workTipYearLine } from "@/server/fortune-calendar/year-content";
 import { getGroupDeepView } from "@/server/groups/group-deep-view";
@@ -84,7 +85,7 @@ const KEY_PAIRS = [
 const GROUP = "gfcaaaaaa2";
 const AT_END_2027 = kstAt("2027-12-31", "23:59:59");
 const AT_START_2028 = kstAt("2028-01-01", "00:00:00");
-const TITLE_DEEP = "내 기준 그룹 상세";
+const TITLE_DEEP = GROUP_PAGE_MESSAGES_KO.deepTitle;
 const TITLE_2027 = "2027년 같이 일하는 요령";
 const TITLE_2028 = "2028년 같이 일하는 요령";
 
@@ -144,7 +145,7 @@ it("TC-fortune-calendar-060 2027년에 산 그룹 상세는 2028년에도 축 �
   expect(textsOfKeyAll(fresh.html, keyOf("07", "tips_title")), "2028 렌더의 요령 제목").toEqual([TITLE_2028]);
   const tipsKeys2028 = [countKey(fresh.html, keyOf("07", "tips_intro")), countKey(fresh.html, keyOf("07", "buy_button")), countKey(fresh.html, keyOf("07", "work_tips"))];
   expect(tipsKeys2028, "2028 요령 부분의 소개·구매 버튼·요령 줄 수").toEqual([1, 1, 0]);
-  expect(textOfKey(fresh.html, keyOf("07", "buy_button")), "2028 구매 버튼").toBe("2028년 그룹 상세 구매하기 · 1,000원");
+  expect(textOfKey(fresh.html, keyOf("07", "buy_button")), "2028 구매 버튼").toBe(periodDeepMessagesKo("group-deep", "2028", true).notBought.buyButton);
   expect(textOfKey(fresh.html, keyOf("07", "past_years_heading")), "지난해 목록 머리말").toBe(CANONICAL_GROUP_PAGE.pastHeading);
   expect(countKey(fresh.html, keyOf("07", "past_year_item")), "지난해 항목 수").toBe(1);
   expect(hrefOfKey(fresh.html, keyOf("07", "past_year_item")) ?? "", "지난해 항목 링크").toContain("year=2027");

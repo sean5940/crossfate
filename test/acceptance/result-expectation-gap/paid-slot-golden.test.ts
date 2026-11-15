@@ -3,9 +3,10 @@
  * 유료 안내 자리 안 표시가 화면을 바꾸기 전 렌더와 같은지 골든 여섯 파일로 견준다(TC-008).
  *
  * 골든은 세 구매 상태(사지 않음·열기 전·연 구매) 로캘 `ko` 로 뽑은 연속 형제 조각이다. `en` 은 유료 판매가 닫혀 골든을 두지 않는다.
- * 기준 커밋은 `git merge-base origin/main origin/epic/result-expectation-gap` 이고 뽑는 규칙은 구현 문서 TASK-22.md 6절에 있다.
- * 파일 머리 주석에 뽑은 커밋 sha 와 선택자가 있다.
+ * 뽑는 규칙은 구현 문서 TASK-22.md 6절에 있다. 그 기준 커밋은 `git merge-base origin/main origin/epic/result-expectation-gap` 였고
+ * 열기 전·연 구매 골든은 epic-20261104 와 main 을 합친 렌더에서 같은 규칙으로 다시 뽑았다. 파일 머리 주석에 뽑은 커밋 sha 와 선택자가 있다.
  * 새 `01.paid_slot` 의 자식 HTML 에서 `paid_checkout_entry` Key 속성 하나만 지우고 결과 id 를 `__RESULT_ID__` 로 바꿔 골든과 견준다.
+ * 사지 않음 상태는 epic-20261104 뒤 골든 대신 결제 안내 카드 모양과 결제 화면 주소로 본다(시험 안 「CR 대기」 주석).
  * `env:` 케이스는 골든 세 파일의 모양과 `en` 골든이 없음을 본다. 구현이 없어도 통과해야 한다.
  */
 
@@ -56,6 +57,9 @@ type GoldenLocale = "ko";
 const STATES: readonly GoldenState[] = ["unpurchased", "locked", "opened"];
 const LOCALES: readonly GoldenLocale[] = ["ko"];
 const PURCHASE_OF: Record<GoldenState, PurchaseState> = { unpurchased: "none", locked: "before-open", opened: "opened" };
+// 사지 않은 결과 유료 안내 자리의 결제 안내 카드와 그 버튼 Key 다(Product epics/epic-20261104/ux/keys.md 46·48줄)
+const GUIDE_CARD_KEY = "ux.epic_20261104.03.guide_card";
+const GUIDE_BUTTON_KEY = "ux.epic_20261104.03.guide_button";
 
 function goldenPath(state: GoldenState, locale: GoldenLocale): string {
   return fileURLToPath(new URL(`./__golden__/paid-slot.${state}.${locale}.html`, import.meta.url));
@@ -118,9 +122,29 @@ describe("유료 안내 자리 골든", () => {
         const slots = findAllByKey(document, slotKey);
         expect(slots.length, `${state} ${locale} 의 01.paid_slot 요소 수`).toBe(1);
         const raw = slots[0]?.innerHTML ?? "";
-        // 이 에픽이 자리 안에 더하는 것은 결제 진입 Key 속성 하나뿐이다. 지우기 전에 사지 않음 1개·산 결과 0개인지 본다.
+        // 옛 결제 진입 Key 속성(`01.paid_checkout_entry`)은 결과 화면의 결제 구획과 함께 걷혔다(ADR-0029 2.1 의 3).
+        // result-expectation-gap 판은 사지 않음 1개를 봤지만 이제 모든 상태에서 0개다. 결제 진입은 아래 사지 않음 갈래가 새 Key 로 본다.
         const entryAttributes = raw.split(`data-ux-key="${uxKey("01.paid_checkout_entry")}"`).length - 1;
-        expect(entryAttributes, `${state} ${locale} 조각의 paid_checkout_entry 속성 수`).toBe(state === "unpurchased" ? 1 : 0);
+        expect(entryAttributes, `${state} ${locale} 조각의 paid_checkout_entry 속성 수`).toBe(0);
+        if (state === "unpurchased") {
+          // CR 대기: 사지 않음 조각을 바꾸기 전 골든(결제 구획 `#paywall` 과 결제 폼)과 견주던 것을 새 승인 동작으로 바꾼다.
+          // epic-20261104 가 결과 화면의 결제 구획을 걷고 자리 안을 결제 안내 카드 하나로 바꿨고(Product decisions/adr/0029 2.1 의 3·2.3,
+          // UXDR-0022 Negative) 결제 진입 골든은 결제 화면 쪽으로 옮겨 간다(ADR-0029 2.9). 「바뀌기 전과 같다」 는 AC-result-expectation-gap-007 이
+          // CR 대상이다(epics/epic-20261104/test-plan.md N절 3). 대체 AC: AC-epic-20261104-009(카드에 결제 칸이 없다)·010(카드 버튼이 그 결과의 결제 화면을 연다).
+          // 골든 파일은 그대로 두고(위 env 케이스가 모양을 본다) 이 상태는 지금 렌더에서 다시 뽑지 않는다.
+          const slot = slots[0];
+          const cards = slot === undefined ? [] : findAllByKey(slot, GUIDE_CARD_KEY);
+          const buttons = slot === undefined ? [] : findAllByKey(slot, GUIDE_BUTTON_KEY);
+          const payFields = slot === undefined ? -1 : slot.querySelectorAll('form, input, button[type="submit"]').length;
+          if (cards.length !== 1) mismatches.push(`${state} ${locale}: 결제 안내 카드 수 ${cards.length}`);
+          if (payFields !== 0) mismatches.push(`${state} ${locale}: 자리 안 결제 칸(form·input·submit) 수 ${payFields}`);
+          if (buttons.length !== 1 || cards[0]?.contains(buttons[0] ?? null) !== true) mismatches.push(`${state} ${locale}: 카드 안 결제 진입 수 ${buttons.length}`);
+          // premiumCheckoutPath('luck-deep', 'ko', id) = 한국어 공개 경로 `/result/<id>/checkout`(ADR-0029 2.3)
+          const href = buttons[0]?.getAttribute("href") ?? null;
+          if (href !== `/result/${resultId}/checkout`) mismatches.push(`${state} ${locale}: 결제 진입 주소 ${JSON.stringify(href)}`);
+          close();
+          continue;
+        }
         const got = normalizeSlotHtml(raw, resultId);
         close();
         const head = readGoldenFile(state, locale).match(/^<!--[\s\S]*?-->/)?.[0] ?? "";

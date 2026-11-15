@@ -1,0 +1,16 @@
+{
+  "ko": {
+    "formPrivacy": {
+      "summary": "넣은 정보는 결과를 보여 주는 데 쓰고 해외 서버에 3년 보관해요.",
+      "policyLink": "개인정보처리방침"
+    },
+    "invite": { "formTitleGuest": "내 생년월일", "formTitleOwner": "상대 생년월일", "loading": "초대를 불러오고 있어요" }
+  },
+  "en": {
+    "formPrivacy": {
+      "summary": "What you enter is used to show your result and is stored on servers outside Korea for 3 years.",
+      "policyLink": "Privacy Policy"
+    },
+    "invite": { "formTitleGuest": "Your date of birth", "formTitleOwner": "Partner's date of birth", "loading": "Loading the invitation" }
+  }
+}

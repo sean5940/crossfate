@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
+import blockedCopy from "@/i18n/blocked.json";
+
 import { blockedResponse, isBlockedCountry } from "../geo/blocked";
+
+const KO_LINE = blockedCopy.lines.find((line) => line.lang === "ko")!.text;
 
 describe("지역 차단", () => {
   it("사우디·카타르·중국 본토에서 들어오면 막는다", () => {
@@ -18,7 +22,7 @@ describe("지역 차단", () => {
     expect(res.status).toBe(451);
     expect(res.headers.get("cache-control")).toBe("no-store");
     const html = await res.text();
-    expect(html).toContain("이 지역에서 이용할 수 없습니다");
+    expect(html).toContain(KO_LINE);
     expect(html).toContain('dir="rtl"');
     expect(html).toContain('name="robots" content="noindex"');
   });

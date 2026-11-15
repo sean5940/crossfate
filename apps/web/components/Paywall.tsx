@@ -100,7 +100,7 @@ export function Paywall({
     <>
     <section ref={sectionRef} id="paywall" tabIndex={-1} className={PRODUCT_SECTION_CLASS}>
       <div className="p-6">
-        <p className="font-display text-xs font-bold tracking-[0.3em] text-[var(--color-gold)]">
+        <p className="font-display text-xs font-bold tracking-[0.08em] text-[var(--color-gold)]">
           {product.eyebrow}
         </p>
         <h2

@@ -1,6 +1,8 @@
 /**
  * e2-e3-54-23 인수 테스트가 기대값으로 쓰는 문구 상수다.
- * 값은 brief 5.1·5.2절 「보이는 문구」 표에서 글자 그대로 옮겼다. 구현 상수를 읽어 만들지 않는다.
+ * 시기 문장과 진입 문구는 brief 5.1·5.2절 「보이는 문구」 표에서 글자 그대로 옮겼고 구현 상수를 읽어 만들지 않는다.
+ * 반응 항목 문구 가운데 epic-20261104 가 바꾸는 칸(맞다·아니다·저장됨·처리하는 중·서버 오류·오프라인 오류)만 ADR-0029 2.9 에 따라
+ * `REACTION_MESSAGES_KO` 에서 읽는다.
  *
  * `assertCopyEqualsAdrConstants` 는 시기 문장 여섯과 진입 문구 둘을 구현 상수와 글자 비교한다.
  * 반응 항목 문구는 대응하는 ADR 상수 이름이 아직 없어 견주지 않는다. TC 가 화면 DOM 과 이 상수를 견준다.
@@ -8,6 +10,8 @@
  */
 
 import { expect } from "vitest";
+
+import { REACTION_MESSAGES_KO } from "@/components/reactions/messages";
 
 import { loadNarrate } from "./axes-access";
 
@@ -70,13 +74,13 @@ export async function assertEntryTemplateFillHead(): Promise<void> {
 
 export const REACTION_COPY_EXPECTED = {
   ko: {
-    yes: "맞다",
-    no: "아니다",
-    saved: "저장됨",
+    yes: REACTION_MESSAGES_KO.yes,
+    no: REACTION_MESSAGES_KO.no,
+    saved: REACTION_MESSAGES_KO.saved,
     clearHint: "같은 답을 다시 누르면 저장한 답을 지워요",
-    progress: "처리하는 중…",
-    errorServer: "처리하지 못했어요. 다시 눌러 주세요.",
-    errorOffline: "인터넷에 연결되어 있지 않아 처리하지 못했어요. 연결을 확인하고 다시 눌러 주세요.",
+    progress: REACTION_MESSAGES_KO.processing,
+    errorServer: REACTION_MESSAGES_KO.errorServer,
+    errorOffline: REACTION_MESSAGES_KO.errorOffline,
   },
   en: {
     yes: "That's me",

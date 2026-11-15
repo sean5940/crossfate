@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { unlockReport } from "@/app/actions";
+import { checkoutPageContent } from "@/components/checkout/checkout-page";
 import { PeriodCheckoutSection } from "@/components/fortune-calendar/PeriodCheckoutSection";
 import { pageContext } from "@/i18n/server";
 import { defaultPayerName } from "@/lib/checkoutCustomer";
@@ -11,17 +12,34 @@ import { getReading } from "@/lib/store";
 import { canShowPeriodCheckout } from "@/server/fortune-calendar/period-checkout";
 import { getNow } from "@/server/fortune-calendar/now-source";
 
-type Params = { params: Promise<{ locale: string; id: string }> };
+type Params = {
+  params: Promise<{ locale: string; id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { ui } = await pageContext(params);
   return { title: ui.result.metaTitle, robots: { index: false, follow: false } };
 }
 
-/** 올해 상세(year-deep) 결제 화면이다. 한국어가 아니거나 단계가 닫혔거나 결과가 없으면 404 다. */
-export default async function ResultCheckoutPage({ params }: Params) {
+/**
+ * 결과 결제 화면이다. 기간 상품 링크(`?product=year-deep|week-deep`)로 들어오면 올해 상세(year-deep) 결제 화면이고
+ * 그 밖이면 결과 리포트(luck-deep) 결제 화면이다(impl A2). 한국어·영어 밖 언어는 결과 리포트를 팔지 않아 404 다.
+ */
+export default async function ResultCheckoutPage({ params, searchParams }: Params) {
   const { locale } = await pageContext(params);
   const { id } = await params;
+  const { product } = await searchParams;
+
+  if (product !== "year-deep" && product !== "week-deep") {
+    if (locale !== "ko" && locale !== "en") notFound();
+    return (
+      <main className="mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20">
+        {await checkoutPageContent({ product: "luck-deep", id, locale, now: getNow() })}
+      </main>
+    );
+  }
+
   if (!(await canShowPeriodCheckout({ product: "year-deep", locale, subjectId: id }))) notFound();
 
   const now = getNow();

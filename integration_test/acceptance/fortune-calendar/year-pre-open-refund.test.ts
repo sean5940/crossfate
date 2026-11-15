@@ -113,7 +113,7 @@ it("TC-fortune-calendar-026 올해 상세는 열기 전 상태를 거치고 열�
 
   // 열기 전 렌더: 제목 목차 고지 순서이고 고지가 버튼 바로 앞 형제이며 목차는 섹션 제목과 같다.
   const page = await settleRender("result-page", { id: "r-x" });
-  const area = deepAreaOf(page.html, "03", "2026년 올해 상세");
+  const area = deepAreaOf(page.html, "03", CANON.title);
   expect(area, `2026 올해 상세 자리 (렌더 던짐: ${describeThrown(page.thrown)})`).not.toBeNull();
   expect(area?.keys.filter((key) => key !== keyOf("03", "toc_item"))).toEqual([
     keyOf("03", "deep_title"),
@@ -123,7 +123,7 @@ it("TC-fortune-calendar-026 올해 상세는 열기 전 상태를 거치고 열�
     keyOf("03", "anyone_opens_notice"),
     keyOf("03", "open_button"),
   ]);
-  expect(textsInDeepArea(page.html, "03", "2026년 올해 상세", "toc_item"), "목차 항목").toEqual([...YEAR_DEEP_SECTION_TITLES]);
+  expect(textsInDeepArea(page.html, "03", CANON.title, "toc_item"), "목차 항목").toEqual([...YEAR_DEEP_SECTION_TITLES]);
   expect(previousSiblingKeyOf(page.html, keyOf("03", "open_button"))).toBe(keyOf("03", "anyone_opens_notice"));
   expect(textOfKey(page.html, keyOf("03", "pre_open_notice"))).toBe(CANON.preOpenNotice);
   expect(textOfKey(page.html, keyOf("03", "anyone_opens_notice"))).toBe(CANON.openNotice);

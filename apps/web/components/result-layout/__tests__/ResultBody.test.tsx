@@ -16,31 +16,54 @@ const ITEMS = ["a", "b", "c"].map((k, i) => ({
   source: { system: "axis", verdict: "v", slot: i },
 }));
 
+const SENTENCE_SECTION = { id: "personality_features", title: "성격 설명", kind: "sentences", sentences: ["기타 문장"] } as const;
+const CUSTOM_SECTION = { id: "lucky_items", title: "행운", kind: "custom" } as const;
+
 function modelWith(
   reactions: boolean,
   summary: Partial<ResultBodyModel["fortuneSummary"]> = {},
-  paidSlotShown = true,
+  paidSlotContent: ResultBodyModel["paidSlotContent"] = "guide_card",
 ): ResultBodyModel {
   return {
     fortuneSummary: { title: "운세", lines: ["올해 문장"], birthTimeNotice: null, ...summary },
-    paidSlotShown,
-    typeBlock: { name: "유형 이름", imageSrc: "/types/a.jpg", imageAlt: "유형 그림" },
+    paidSlotShown: paidSlotContent !== null,
+    title: "",
+    paidSlotContent,
+    stickyBuyBarShown: false,
+    // 구획 목록은 이 묶음에서 그린다. 성격 설명은 첫 묶음, 행운은 끝 묶음에 둔다.
+    sectionGroups: [
+      { id: "self", heading: "나는 어떤 사람", sections: [{ ...SENTENCE_SECTION, sectionKey: "personality", initiallyOpen: false }] },
+      { id: "more", heading: "더 보기", sections: [{ ...CUSTOM_SECTION, sectionKey: "luck_items", initiallyOpen: false }] },
+    ],
+    typeBlock: { name: "유형 이름", imageSrc: "/types/a.jpg", imageAlt: "유형 그림", href: "/type/sample" },
     reactions: reactions ? { items: ITEMS, saved: {} } : null,
     timing: { band: "mid", text: "시기 문장", itemKey: "axis_e2:mid:0", axis: "E2" },
-    sections: [
-      { id: "p", title: "성격 설명", kind: "sentences", sentences: ["기타 문장"] },
-      { id: "lucky_items", title: "행운", kind: "custom" },
-    ],
+    sections: [SENTENCE_SECTION, CUSTOM_SECTION],
     luckDeepEntryShown: false,
     luckDeepEntryHref: null,
     luckDeepEntryLabel: null,
   };
 }
 
+interface Slots {
+  guideCard: React.JSX.Element | null;
+  reportArea: React.JSX.Element | null;
+  salesOffNotice: React.JSX.Element | null;
+  afterSections: React.JSX.Element | null;
+}
+
+/** 유료 안내 자리의 세 갈래에 서로 다른 글을 넣어 어느 갈래가 그려졌는지 글로 가린다. */
+const SLOTS: Slots = {
+  guideCard: <b>안내 카드</b>,
+  reportArea: <b>리포트</b>,
+  salesOffNotice: <b>판매 안내</b>,
+  afterSections: null,
+};
+
 function render(
   model: ResultBodyModel,
   custom: Record<string, React.JSX.Element> = { lucky_items: <i>행운 본문</i> },
-  paidSlot: React.JSX.Element | null = <b>안내</b>,
+  slots: Partial<Slots> = {},
   luckDeepEntry: React.JSX.Element | null = null,
 ): Document {
   const html = renderToStaticMarkup(
@@ -48,10 +71,11 @@ function render(
       model={model}
       resultId="r1"
       locale="ko"
-      paidSlot={paidSlot}
       customSectionBodies={custom}
       reactionMessages={REACTION_MESSAGES_KO}
       luckDeepEntry={luckDeepEntry}
+      {...SLOTS}
+      {...slots}
     />,
   );
   return new DOMParser().parseFromString(html, "text/html");
@@ -63,26 +87,39 @@ function childKeys(doc: Document): (string | null)[] {
 }
 
 describe("결과 본문 직계 자식", () => {
-  it("창작자는 요약·안내 자리·유형·반응 묶음·구획 목록 순서로 다섯 덩어리가 나온다", () => {
+  it("창작자는 유형·요약·안내 자리·구획 목록·반응 묶음 순서로 다섯 덩어리가 나온다", () => {
     expect(childKeys(render(modelWith(true)))).toEqual([
+      "ux.result_expectation_gap.01.type_block",
       "ux.result_expectation_gap.01.fortune_summary",
       "ux.result_expectation_gap.01.paid_slot",
-      "ux.result_expectation_gap.01.type_block",
-      "ux.result_expectation_gap.03.reaction_list",
       "ux.result_expectation_gap.02.section_list",
+      "ux.result_expectation_gap.03.reaction_list",
     ]);
   });
 
-  it("반응 묶음이 없는 모델은 반응 요소 없이 유형 바로 다음에 시기 덩어리가 나온다", () => {
+  it("반응 묶음이 없는 모델은 반응 요소 없이 구획 목록 다음에 시기 덩어리가 나온다", () => {
     const doc = render(modelWith(false));
     expect(childKeys(doc)).toEqual([
+      "ux.result_expectation_gap.01.type_block",
       "ux.result_expectation_gap.01.fortune_summary",
       "ux.result_expectation_gap.01.paid_slot",
-      "ux.result_expectation_gap.01.type_block",
-      "ux.e2_e3_54_23.01.timing_block",
       "ux.result_expectation_gap.02.section_list",
+      "ux.e2_e3_54_23.01.timing_block",
     ]);
-    expect(doc.querySelectorAll('[data-ux-key*=".03."]')).toHaveLength(0);
+    expect(doc.querySelectorAll('[data-ux-key^="ux.result_expectation_gap.03."]')).toHaveLength(0);
+  });
+
+  it("구획 목록 다음 덩어리를 넘겨 주면 모델의 시기 덩어리 대신 그것이 마지막 자식이다", () => {
+    const doc = render(modelWith(false), undefined, { afterSections: <aside data-ux-key="after">넘긴 덩어리</aside> });
+    expect(childKeys(doc).at(-1)).toBe("after");
+    expect(doc.querySelector('[data-ux-key="ux.e2_e3_54_23.01.timing_block"]')).toBeNull();
+  });
+});
+
+describe("유형 덩어리", () => {
+  it("유형 풀이 링크가 모델의 유형 해설 주소를 연다", () => {
+    const link = render(modelWith(false)).querySelector('[data-ux-key="ux.epic_20261104.03.type_link"]');
+    expect([link?.tagName, link?.getAttribute("href"), link?.textContent]).toEqual(["A", "/type/sample", "유형 풀이 보기"]);
   });
 });
 
@@ -170,18 +207,19 @@ describe("창작자의 luck-deep 진입", () => {
 });
 
 describe("유료 안내 자리", () => {
-  it("자리를 두는 모델이면 넘겨 준 안내가 자리 안에 나온다", () => {
-    const slot = render(modelWith(false)).querySelector('[data-ux-key$=".01.paid_slot"]');
-    expect(slot?.textContent).toBe("안내");
-    expect(slot?.hasAttribute("data-empty")).toBe(false);
+  it("모델이 고른 안내 자리 내용마다 넘겨 준 세 갈래 가운데 그 갈래 하나만 자리 안에 나온다", () => {
+    const shown = (["guide_card", "report_area", "sales_off"] as const).map(
+      (content) => render(modelWith(false, {}, content)).querySelector('[data-ux-key$=".01.paid_slot"]')?.textContent,
+    );
+    expect(shown).toEqual(["안내 카드", "리포트", "판매 안내"]);
   });
 
-  it("자리를 빼는 모델이면 자리 요소가 아예 없고 요약 다음 형제가 유형 덩어리다", () => {
-    const doc = render(modelWith(false, {}, false), undefined, null);
+  it("자리를 빼는 모델이면 세 갈래를 넘겨도 자리 요소가 아예 없고 요약 다음 형제가 구획 목록이다", () => {
+    const doc = render(modelWith(false, {}, null));
     expect(doc.querySelector('[data-ux-key$=".01.paid_slot"]')).toBeNull();
-    expect(childKeys(doc).slice(0, 2)).toEqual([
+    expect(childKeys(doc).slice(1, 3)).toEqual([
       "ux.result_expectation_gap.01.fortune_summary",
-      "ux.result_expectation_gap.01.type_block",
+      "ux.result_expectation_gap.02.section_list",
     ]);
   });
 });
@@ -217,6 +255,14 @@ describe("접힌 구획 목록", () => {
     const doc = render(modelWith(false), {});
     expect(doc.querySelectorAll("button")).toHaveLength(1);
     expect(spy).toHaveBeenCalledTimes(1);
+    spy.mockRestore();
+  });
+
+  it("직접 그리는 구획 하나뿐인 묶음에 본문을 넘겨 주지 않으면 그 묶음 소제목도 나오지 않는다", () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const doc = render(modelWith(false), {});
+    const headings = doc.querySelectorAll('[data-ux-key="ux.epic_20261104.03.section_group_heading"]');
+    expect(Array.from(headings).map((h) => h.textContent)).toEqual(["나는 어떤 사람"]);
     spy.mockRestore();
   });
 });

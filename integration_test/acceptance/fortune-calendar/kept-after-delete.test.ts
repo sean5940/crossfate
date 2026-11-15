@@ -88,9 +88,9 @@ it("TC-fortune-calendar-065 지운 그룹의 상세를 산 멤버는 자기 한�
       memberLabel: KEPT_PANEL_MESSAGES_KO.memberLabel(3),
     },
     {
-      title: "2027년 내 기준 그룹 상세",
+      title: KEPT_PANEL_MESSAGES_KO.title(2027),
       groupLine: "2027년 2월 1일에 만든 그룹 · 지워진 그룹",
-      reasonNotice: "그룹은 지워졌지만 산 그룹 상세는 지운 때의 동료로 여기서 계속 볼 수 있어요. 내 결과가 저장된 이 브라우저에만 보여요.",
+      reasonNotice: KEPT_PANEL_MESSAGES_KO.reasonNotice("deleted"),
       memberLabel: "동료 3",
     },
   );
@@ -121,7 +121,7 @@ it("TC-fortune-calendar-065 지운 그룹의 상세를 산 멤버는 자기 한�
   // B 의 쿠키로 자기 결과 페이지를 그린다.
   const forB = await resultPageOf(sessionOf("B"), "r-b");
   expect(countKey(forB.html, keyOf("09", "kept_area")), `B 결과 페이지의 09.kept_area (렌더 던짐: ${describeThrown(forB.thrown)})`).toBe(1);
-  expect(textOfKey(forB.html, keyOf("09", "kept_title")), "남은 판 제목").toBe("2027년 내 기준 그룹 상세");
+  expect(textOfKey(forB.html, keyOf("09", "kept_title")), "남은 판 제목").toBe(KEPT_PANEL_MESSAGES_KO.title(2027));
   expect(textOfKey(forB.html, keyOf("09", "kept_group")), "남은 판 그룹 줄").toBe("2027년 2월 1일에 만든 그룹 · 지워진 그룹");
   expect(textsOfKeyAll(forB.html, keyOf("09", "deep_member_label")), "남은 판 동료 표시").toEqual([peerLabel(1), peerLabel(3)]);
   expect(deepRecordOf(forB.html, "09"), "남은 판의 축 줄·풀이·요령이 지우기 전 기록과 같음").toEqual(record);

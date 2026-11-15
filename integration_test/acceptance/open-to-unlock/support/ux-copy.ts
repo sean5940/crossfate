@@ -9,6 +9,7 @@
  * 구현이 정본과 어긋나거나 아직 빈 문자열이면 본 단언까지 가지 못하고 이 대조에서 assertion 으로 멈춘다.
  *
  * 상수가 brief.md 원문과 같은지는 `support-ux-copy.test.ts` 가 따로 확인한다.
+ * 계약 내용 화면 제공 방법 칸은 에픽 epic-20261104 이 해요체로 바꿔서 대조 함수가 `CONTRACT_DELIVERY_METHOD_HAEYO_KO` 와 견준다.
  * 리포트 자리 고지(화면 01·02)와 결제 화면 고지(화면 04)는 말투와 문장이 달라 칸을 따로 둔다.
  * 계약 내용 화면의 제공 방법 칸 이름(`deliveryMethodLabel`)은 brief.md 에 값이 없다. 비어 있지 않은지만 본다.
  */
@@ -47,6 +48,14 @@ export const UXDR_0003 = {
   },
 } as const;
 
+/**
+ * 계약 내용 화면 제공 방법 칸(`ux.open_to_unlock.05.delivery_method`)의 해요체 판 글이다.
+ * 에픽 epic-20261104 이 이 칸의 뜻·낱말을 두고 문장 끝만 해요체로 바꿨다. 글은 그 에픽 brief.md 「보이는 문구」 표의 「제공 방법 칸 문장」 행을 글자 그대로 옮겼다.
+ * `UXDR_0003.contract.deliveryMethod` 는 open-to-unlock brief.md 5.8 원문 대조(`support-ux-copy.test.ts`)에 계속 쓰므로 그대로 둔다.
+ */
+export const CONTRACT_DELIVERY_METHOD_HAEYO_KO =
+  "결제가 확인되면 리포트 화면에 목차와 열어보기 버튼이 보이고, 열어보기를 눌러야 리포트 본문이 열려요. 열어보기를 누르는 때 리포트 제공이 시작돼요.";
+
 /** brief.md 5.9 UXDR-0004 표의 「고친 문장」 칸 넷과 「두 페이지의 168시간 표현」 행의 고친 구절이다. */
 export const UXDR_0004 = {
   refundClauseOpenTiming:
@@ -81,14 +90,14 @@ export function expectCheckoutMessagesMatchUxdr(): void {
   expect(OPEN_STEP_RETIRED_PHRASES_KO, "OPEN_STEP_RETIRED_PHRASES_KO").toEqual([...AC_RETIRED_PHRASES]);
 }
 
-/** 계약 내용 화면 제공 방법 문구를 상수와 견주고 칸 이름은 비어 있지 않은지만 본다. */
+/** 계약 내용 화면 제공 방법 문구를 해요체 판 상수와 견주고 칸 이름은 비어 있지 않은지만 본다. */
 export function expectContractMessagesMatchUxdr(): void {
-  expect(OPEN_STEP_CONTRACT_MESSAGES_KO.deliveryMethod, "OPEN_STEP_CONTRACT_MESSAGES_KO.deliveryMethod").toBe(UXDR_0003.contract.deliveryMethod);
+  expect(OPEN_STEP_CONTRACT_MESSAGES_KO.deliveryMethod, "OPEN_STEP_CONTRACT_MESSAGES_KO.deliveryMethod").toBe(CONTRACT_DELIVERY_METHOD_HAEYO_KO);
   expect(OPEN_STEP_CONTRACT_MESSAGES_KO.deliveryMethodLabel, "OPEN_STEP_CONTRACT_MESSAGES_KO.deliveryMethodLabel").not.toBe("");
   for (const locale of ["ko", "xx"]) {
     expect(getOpenStepContractMessages(locale), `getOpenStepContractMessages('${locale}')`).toEqual({
       deliveryMethodLabel: OPEN_STEP_CONTRACT_MESSAGES_KO.deliveryMethodLabel,
-      deliveryMethod: UXDR_0003.contract.deliveryMethod,
+      deliveryMethod: CONTRACT_DELIVERY_METHOD_HAEYO_KO,
     });
   }
 }

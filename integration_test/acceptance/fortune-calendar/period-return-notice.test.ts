@@ -13,6 +13,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { periodDeepMessagesKo } from "@/components/fortune-calendar/messages";
 import { fcKey } from "@/components/fortune-calendar/ux-key";
 import { parsePaidMarker, periodReturnPath } from "@/server/fortune-calendar/products";
 import { confirmPeriodPayment, startPeriodPurchase } from "@/server/fortune-calendar/start-purchase";
@@ -102,7 +103,11 @@ const WEEK_BUY = registryKey(KEY_PAIRS[3].registry);
 const WEEK_OPEN = registryKey(KEY_PAIRS[4].registry);
 const YEAR_PAID = registryKey(KEY_PAIRS[7].registry);
 
-const WEEK_PAID_TEXT = "결제가 확인됐어요. 10월 12일(월)부터 시작하는 주의 이번 주 상세예요.";
+// 상세 이름이 들어간 제목과 결제 확인 문구는 ADR-0029 2.9 에 따라 운영 문구 상수에서 읽는다.
+const WEEK_PAID_TEXT = WEEK_DEEP_CANON.paidNotice as string;
+const WEEK_TITLE_NOW = WEEK_DEEP_CANON.title as string;
+const WEEK_TITLE_PAST = periodDeepMessagesKo("week-deep", "2026-10-12", false).title;
+const YEAR_2026_CANON = yearDeepCanon(2026);
 
 interface Crossing {
   started: string;
@@ -199,7 +204,7 @@ describe("결제 복귀 안내", () => {
   it("TC-fortune-calendar-055 경계를 넘긴 결제는 시작한 주·해로 기록되고 복귀가 산 기간 자리에 결제 확인 문구를 보인다", async () => {
     expectKeysEqualRegistry(KEY_PAIRS);
     expectMessagesEqual(await actualDeepMessages("week-deep", "2026-10-12", true), WEEK_DEEP_CANON);
-    expectMessagesEqual({ title: (await actualDeepMessages("week-deep", "2026-10-12", false)).title ?? "" }, { title: "10월 12일 주 상세" });
+    expectMessagesEqual({ title: (await actualDeepMessages("week-deep", "2026-10-12", false)).title ?? "" }, { title: WEEK_TITLE_PAST });
     expectMessagesEqual(await actualDeepMessages("year-deep", "2026", true), yearDeepCanon(2026));
 
     const { requester } = countingRequester();
@@ -235,10 +240,10 @@ describe("결제 복귀 안내", () => {
     expect(nextWeekForbidden.ok, `2026-10-19 주 금지 목록을 만들지 못했다: ${nextWeekForbidden.ok ? "" : describeThrown(nextWeekForbidden.thrown)}`).toBe(true);
     expect(
       {
-        plainKeys: deepAreaOf(plain.html, "01", "이번 주 상세")?.keys ?? [],
+        plainKeys: deepAreaOf(plain.html, "01", WEEK_TITLE_NOW)?.keys ?? [],
         plainPaidCount: countKey(plain.html, WEEK_PAID),
         plainLeaked: nextWeekForbidden.ok ? leakedIn(nextWeekForbidden.value, plain.html) : ["금지 목록 없음"],
-        paidKeys: deepAreaOf(paid.html, "01", "10월 12일 주 상세")?.keys ?? [],
+        paidKeys: deepAreaOf(paid.html, "01", WEEK_TITLE_PAST)?.keys ?? [],
         paidTexts: textsOfKey(paid.html, WEEK_PAID),
         paidPrevious: previousSiblingKeyOf(paid.html, WEEK_PAID),
         paidRole: roleOfKey(paid.html, WEEK_PAID),
@@ -278,9 +283,9 @@ describe("결제 복귀 안내", () => {
     useNow(kstAt("2027-01-01", "00:01:00"));
     const yearPaid = await renderResultPage({ paid: "year:2026", year: "2026" });
     expect(
-      { texts: textsInDeepArea(yearPaid.html, "03", "2026년 올해 상세", "paid_notice"), pageCount: countKey(yearPaid.html, YEAR_PAID) },
+      { texts: textsInDeepArea(yearPaid.html, "03", YEAR_2026_CANON.title as string, "paid_notice"), pageCount: countKey(yearPaid.html, YEAR_PAID) },
       "(나) 복귀 주소의 결과 페이지",
-    ).toEqual({ texts: ["결제가 확인됐어요. 2026년 올해 상세예요."], pageCount: 1 });
+    ).toEqual({ texts: [YEAR_2026_CANON.paidNotice], pageCount: 1 });
 
     // (다) 그룹 상세: B 의 쿠키로 (나)와 같은 시각에 한다.
     const groupStore = createMemoryGroupStore({
@@ -357,7 +362,7 @@ describe("결제 복귀 안내", () => {
     expect(weekByAction, "(마) 이번 주 상세 서버 액션 반환값").toEqual({ keys: ["redirectTo"], redirectTo: week.path, fromRow: week.path });
     expect(
       {
-        keys: deepAreaOf(weekActionPaid.html, "01", "10월 12일 주 상세")?.keys ?? [],
+        keys: deepAreaOf(weekActionPaid.html, "01", WEEK_TITLE_PAST)?.keys ?? [],
         texts: textsOfKey(weekActionPaid.html, WEEK_PAID),
         previous: previousSiblingKeyOf(weekActionPaid.html, WEEK_PAID),
         role: roleOfKey(weekActionPaid.html, WEEK_PAID),
@@ -388,9 +393,9 @@ describe("결제 복귀 안내", () => {
     const yearActionPaid = await renderResultPage(paramsOfRedirect(yearByAction.redirectTo));
     expect(yearByAction, "(마) 올해 상세 서버 액션 반환값").toEqual({ keys: ["redirectTo"], redirectTo: year.path, fromRow: year.path });
     expect(
-      { texts: textsInDeepArea(yearActionPaid.html, "03", "2026년 올해 상세", "paid_notice"), pageCount: countKey(yearActionPaid.html, YEAR_PAID) },
+      { texts: textsInDeepArea(yearActionPaid.html, "03", YEAR_2026_CANON.title as string, "paid_notice"), pageCount: countKey(yearActionPaid.html, YEAR_PAID) },
       "(마) 올해 상세 반환 주소의 결과 페이지",
-    ).toEqual({ texts: ["결제가 확인됐어요. 2026년 올해 상세예요."], pageCount: 1 });
+    ).toEqual({ texts: [YEAR_2026_CANON.paidNotice], pageCount: 1 });
 
     const groupActionStore = createMemoryGroupStore({
       groups: [{ id: GROUP_IDS.G, creatorResultId: "r-a", createdAt: kstAt("2026-12-01", "10:00:00"), nextMemberNo: 3 }],

@@ -1,19 +1,22 @@
 import { describe, expect, it } from "vitest";
 
+import dictionary from "@/i18n/result-reaction.json";
+
 import { getReactionMessages, REACTION_MESSAGES_EN, REACTION_MESSAGES_KO } from "../messages";
 
-// 기대값은 UXDR-0016 2절(ko)과 UX-result-expectation-gap-03 3절(en)의 글자를 그대로 적은 것이다. 구현 쪽 값을 가져다 쓰지 않는다.
+// 기대값은 UXDR-0016 2절(ko)과 UX-result-expectation-gap-03 3절(en)의 글자를 그대로 적은 것이다.
+// 예외로 epic-20261104 가 해요체·83건 판으로 고친 ko 여섯 값(A17·E8)은 문구 사전에서 가져온다. 그 글자는 인수 시험(TC-030·031)이 지킨다.
 describe("반응 문구", () => {
   it("한국어 문구 여덟 값이 승인된 글자와 같다", () => {
     expect(REACTION_MESSAGES_KO).toEqual({
       heading: "이 특징이 나와 맞나요?",
-      yes: "맞다",
-      no: "아니다",
-      saved: "저장됨",
+      yes: dictionary.ko.yes,
+      no: dictionary.ko.no,
+      saved: dictionary.ko.saved,
       clearHint: "같은 답을 다시 누르면 저장한 답을 지워요",
-      processing: "처리하는 중…",
-      errorServer: "처리하지 못했어요. 다시 눌러 주세요.",
-      errorOffline: "인터넷에 연결되어 있지 않아 처리하지 못했어요. 연결을 확인하고 다시 눌러 주세요.",
+      processing: dictionary.ko.processing,
+      errorServer: dictionary.ko.errorServer,
+      errorOffline: dictionary.ko.errorOffline,
     });
   });
 

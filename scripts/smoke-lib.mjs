@@ -6,7 +6,7 @@
  */
 
 // 개발용 어댑터 화면이 그리는 안내 문단의 앞부분이다(apps/web/i18n/ko/ui.json 의 purchase.devNotice).
-const DEV_NOTICE = "아직 결제 수단이 연결되지 않았습니다";
+const DEV_NOTICE = "아직 결제 수단을 연결하지 않았어요";
 
 // 결제창 방식 화면(live 참)이면 CheckoutForm 이 그리는 구매자 정보 입력 칸의 id 다.
 // 포트원 설정이 일부 빠진 배포도 live 가 참이라 같은 칸을 그린다. 이 칸만으로는 둘을 가르지 못한다.

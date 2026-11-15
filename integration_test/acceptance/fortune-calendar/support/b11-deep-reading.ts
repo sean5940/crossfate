@@ -6,7 +6,7 @@
  * - `deepAreaOf(html, screen, title)`: 같은 Key 가 여럿인 `deep_area` 를 안의 제목 글자로 가려 그 영역의 글자와 Key 목록을 낸다.
  * - `countKey(html, key)`: HTML 에서 그 Key 가 몇 번 나오는지 센다.
  * - `previousSiblingKeyOf(html, key)`: 그 Key 요소 바로 앞 형제의 Key 다. 앞 형제가 없거나 Key 가 없으면 null 이다.
- * - `WEEK_DEEP_CANON`·`yearDeepCanon(year)`: UXDR-0006 의 상세 자리 문구 정본이다(화면 명세 01·03 3절 표). 시험이 글자 그대로 옮겨 둔다.
+ * - `WEEK_DEEP_CANON`·`yearDeepCanon(year)`: UXDR-0006 의 상세 자리 문구 정본이다(화면 명세 01·03 3절 표). 목차 머리말·열어보기·여는 중 칸은 글자로 두고, 나머지 칸은 ADR-0029 2.9 에 따라 `periodDeepMessagesKo` 에서 읽는다.
  * - `flattenDeepMessages(messages)`: 구현의 `periodDeepMessagesKo` 값에서 정본과 견줄 칸만 뽑아 한 층 객체로 만든다.
  * - `actualDeepMessages(product, periodKey, isCurrent)`: 던져도 빈 객체로 받아 `expectMessagesEqual` 이 assertion 으로 떨어지게 한다.
  * - `startDeps(store, now, payments)`: `startPeriodPurchase` 의 deps 다. 소유 쿠키는 비어 있고 그룹 저장소는 빈 메모리 저장소다.
@@ -146,30 +146,33 @@ export interface DeepCanon {
 const COMMON_PRE_OPEN = { tocHeading: "목차", openButton: "열어보기", opening: "여는 중…" } as const;
 
 /** 이번 주 상세 자리 문구 정본(UXDR-0006, 화면 명세 01 3절 표). 기준 주는 2026-10-12 다. */
+const WEEK_DEEP_NOW = periodDeepMessagesKo("week-deep", "2026-10-12", true);
+
 export const WEEK_DEEP_CANON: Readonly<Record<string, string>> = {
-  title: "이번 주 상세",
-  intro: "이 궁합의 이번 주에 맞춘 상세가 담겨요. 사면 이 궁합 링크로 여는 누구나 볼 수 있어요.",
-  buyButton: "이번 주 상세 구매하기 · 1,000원",
+  title: WEEK_DEEP_NOW.title,
+  intro: WEEK_DEEP_NOW.notBought.intro,
+  buyButton: WEEK_DEEP_NOW.notBought.buyButton,
   ...COMMON_PRE_OPEN,
-  preOpenNotice: "열어보면 단순 변심으로는 환불할 수 없어요. 열어보기를 누르는 순간 이번 주 상세 제공이 시작돼요.",
-  openNotice: "이 궁합 링크를 가진 사람은 짝을 포함해 누구나 열 수 있고, 누가 열든 그때부터 단순 변심으로는 환불할 수 없어요.",
-  errorServer: "이번 주 상세를 열지 못했어요. 열어보기를 다시 눌러 주세요.",
-  errorOffline: "인터넷에 연결되어 있지 않아 이번 주 상세를 열지 못했어요. 연결을 확인하고 열어보기를 다시 눌러 주세요.",
-  paidNotice: "결제가 확인됐어요. 10월 12일(월)부터 시작하는 주의 이번 주 상세예요.",
+  preOpenNotice: WEEK_DEEP_NOW.preOpen.preOpenNotice,
+  openNotice: WEEK_DEEP_NOW.preOpen.openNotice,
+  errorServer: WEEK_DEEP_NOW.preOpen.errorServer,
+  errorOffline: WEEK_DEEP_NOW.preOpen.errorOffline,
+  paidNotice: WEEK_DEEP_NOW.paidNotice,
 };
 
 /** 올해 상세 자리 문구 정본(UXDR-0006, 화면 명세 03 4.1 표). */
 export function yearDeepCanon(year: number): Readonly<Record<string, string>> {
+  const messages = periodDeepMessagesKo("year-deep", String(year), true);
   return {
-    title: `${year}년 올해 상세`,
-    intro: "이 결과의 올해에 맞춘 상세가 담겨요. 산 해의 상세는 해가 바뀐 뒤에도 다시 볼 수 있어요.",
-    buyButton: "올해 상세 구매하기 · 1,000원",
+    title: messages.title,
+    intro: messages.notBought.intro,
+    buyButton: messages.notBought.buyButton,
     ...COMMON_PRE_OPEN,
-    preOpenNotice: "열어보면 단순 변심으로는 환불할 수 없어요. 열어보기를 누르는 순간 올해 상세 제공이 시작돼요.",
-    openNotice: "이 결과 링크를 가진 사람은 누구나 열 수 있고, 누가 열든 그때부터 단순 변심으로는 환불할 수 없어요.",
-    errorServer: "올해 상세를 열지 못했어요. 열어보기를 다시 눌러 주세요.",
-    errorOffline: "인터넷에 연결되어 있지 않아 올해 상세를 열지 못했어요. 연결을 확인하고 열어보기를 다시 눌러 주세요.",
-    paidNotice: `결제가 확인됐어요. ${year}년 올해 상세예요.`,
+    preOpenNotice: messages.preOpen.preOpenNotice,
+    openNotice: messages.preOpen.openNotice,
+    errorServer: messages.preOpen.errorServer,
+    errorOffline: messages.preOpen.errorOffline,
+    paidNotice: messages.paidNotice,
   };
 }
 

@@ -13,6 +13,65 @@ export interface SelectionSnapshot {
   sections: readonly { sectionId: string; sources: readonly SentenceSource[]; texts: readonly string[] }[];
 }
 
+export interface SnapshotDiff {
+  path: string;
+  field: "text" | "other";
+  before: unknown;
+  after: unknown;
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+/**
+ * 칸마다 재귀로 내려가 값이 다른 곳마다 차이 하나를 낸다. `holder` 는 지금 값을 담은 칸 이름이고 배열 원소는 배열의 칸 이름을 물려받는다.
+ * `texts` 배열의 문자열 원소가 다르면 문장 글 차이(`text`)다. 그 밖의 값, 배열 길이, 키 집합이 다르면 `other` 이고 그 아래는 더 견주지 않는다.
+ */
+function walkDiff(path: string, holder: string, before: unknown, after: unknown, out: SnapshotDiff[]): void {
+  if (Array.isArray(before) && Array.isArray(after)) {
+    if (before.length !== after.length) {
+      out.push({ path, field: "other", before, after });
+      return;
+    }
+    before.forEach((item, index) => walkDiff(`${path}[${index}]`, holder, item, after[index], out));
+    return;
+  }
+  if (isPlainObject(before) && isPlainObject(after)) {
+    const beforeKeys = Object.keys(before).sort();
+    const afterKeys = Object.keys(after).sort();
+    if (beforeKeys.join("\n") !== afterKeys.join("\n")) {
+      out.push({ path, field: "other", before, after });
+      return;
+    }
+    for (const key of beforeKeys) walkDiff(path === "" ? key : `${path}.${key}`, key, before[key], after[key], out);
+    return;
+  }
+  if (Object.is(before, after)) return;
+  const isText = holder === "texts" && typeof before === "string" && typeof after === "string";
+  out.push({ path, field: isText ? "text" : "other", before, after });
+}
+
+/**
+ * 두 골든(또는 두 `snapshots`)을 견줘 문장 글 차이(`text`)와 그 밖 칸 차이(`other`)를 낸다.
+ * 둘 다 `snapshots` 칸을 가진 골든 파일 통째면 `snapshots` 와 `referenceTime` 만 견준다. `baseCommit` 은 다시 뽑을 때마다 바뀌어 보지 않는다.
+ */
+export function diffSelectionSnapshots(before: unknown, after: unknown): readonly SnapshotDiff[] {
+  const out: SnapshotDiff[] = [];
+  if (isPlainObject(before) && isPlainObject(after) && "snapshots" in before && "snapshots" in after) {
+    walkDiff(
+      "",
+      "",
+      { referenceTime: before.referenceTime, snapshots: before.snapshots },
+      { referenceTime: after.referenceTime, snapshots: after.snapshots },
+      out,
+    );
+  } else {
+    walkDiff("", "", before, after, out);
+  }
+  return out;
+}
+
 export const SELECTION_REFERENCE_TIME: Date = new Date("2026-09-06T12:00:00+09:00");
 
 /** 골든은 `ENABLED_LOCALES` 가 아니라 이 두 로캘로 뽑는다. 이 main 에서 en 은 꺼져 있다. */

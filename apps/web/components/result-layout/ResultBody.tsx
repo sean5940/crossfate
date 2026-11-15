@@ -1,14 +1,17 @@
+import Link from "next/link";
 import type { JSX } from "react";
 import type { Locale as AppLocale } from "@crossfate/narrate";
 
+import { epicUxKey } from "@/components/checkout/ux-key";
 import { ReactionList } from "@/components/reactions/ReactionList";
 import type { ReactionMessages } from "@/components/reactions/messages";
+import { getResultScreenMessages } from "@/i18n/result-screen";
 import { ART_VERSION } from "@/lib/artVersion";
 import type { ResultBodyModel } from "@/server/result-view/assemble";
 import { traitAxisOfSource } from "@/server/result-view/timing-item";
 
 import { FoldedSectionList } from "./FoldedSectionList";
-import type { FoldedSectionProps } from "./FoldedSectionList";
+import type { FoldedSectionGroupProps, FoldedSectionProps } from "./FoldedSectionList";
 import { TimingBlock } from "./TimingBlock";
 import { resultUxKey } from "./ux-key";
 
@@ -16,54 +19,124 @@ export interface ResultBodyProps {
   model: ResultBodyModel;
   resultId: string;
   locale: AppLocale;
-  /** 유료 안내 자리 안에 넣을 리포트 자리. `model.paidSlotShown` 이 거짓이면 페이지가 만들지 않고 null 을 넘긴다. */
-  paidSlot: JSX.Element | null;
   customSectionBodies: Readonly<Record<string, JSX.Element>>;
   reactionMessages: ReactionMessages;
   /** 시기 특징 바로 다음 luck-deep 진입. `model.luckDeepEntryShown` 이 거짓이면 받아도 그리지 않는다. */
   luckDeepEntry?: JSX.Element | null;
+  // 아래 세 칸은 유료 안내 자리 안에 들어간다. `model.paidSlotContent` 가 고른 칸 하나만 그린다(ADR-0029 6절).
+  guideCard: JSX.Element | null;
+  reportArea: JSX.Element | null;
+  salesOffNotice: JSX.Element | null;
+  /** 구획 목록 다음 덩어리. null 이면 모델대로 창작자는 반응 목록, 다른 브라우저는 시기 블록을 그린다. */
+  afterSections: JSX.Element | null;
+}
+
+/** 화면 로캘의 유형 풀이 링크 글이다. ko·en 밖 로캘은 그 로캘 파일에서 읽는다. */
+function typeLinkLabel(locale: AppLocale): string {
+  return getResultScreenMessages(locale).resultType.link;
 }
 
 export function ResultBody({
   model,
   resultId,
-  paidSlot,
+  locale,
   customSectionBodies,
   reactionMessages,
   luckDeepEntry = null,
+  guideCard,
+  reportArea,
+  salesOffNotice,
+  afterSections,
 }: ResultBodyProps): JSX.Element {
   const entry = model.luckDeepEntryShown ? luckDeepEntry : null;
-  const sections: FoldedSectionProps[] = [];
-  for (const section of model.sections) {
-    if (section.kind === "sentences") {
-      sections.push({
-        id: section.id,
-        title: section.title,
-        body: (
-          <div className="space-y-2 pb-4">
-            {section.sentences.map((text, index) => (
-              <p key={index} data-ux-key={resultUxKey("02", "section_sentence")}>
-                {text}
-              </p>
-            ))}
-          </div>
-        ),
-      });
-      continue;
+  // 묶음과 처음 펼침은 조립이 정했다. 여기서는 구획마다 본문 요소만 만든다.
+  const groups: FoldedSectionGroupProps[] = model.sectionGroups.flatMap((group): FoldedSectionGroupProps[] => {
+    const sections: FoldedSectionProps[] = [];
+    for (const section of group.sections) {
+      const { id, title, sectionKey, initiallyOpen } = section;
+      if (section.kind === "sentences") {
+        sections.push({
+          id,
+          title,
+          sectionKey,
+          initiallyOpen,
+          body: (
+            <div className="space-y-2 pb-4">
+              {section.sentences.map((text, index) => (
+                <p key={index} data-ux-key={resultUxKey("02", "section_sentence")}>
+                  {text}
+                </p>
+              ))}
+            </div>
+          ),
+        });
+        continue;
+      }
+      const body = customSectionBodies[id];
+      if (!body) {
+        console.error("result-view: 직접 그리는 구획 본문이 없다", id, resultId);
+        continue;
+      }
+      sections.push({ id, title, sectionKey, initiallyOpen, body });
     }
-    const body = customSectionBodies[section.id];
-    if (!body) {
-      console.error("result-view: 직접 그리는 구획 본문이 없다", section.id, resultId);
-      continue;
-    }
-    sections.push({ id: section.id, title: section.title, body });
-  }
+    // 본문을 못 만든 구획만 있던 묶음은 소제목째 뺀다.
+    return sections.length === 0 ? [] : [{ id: group.id, heading: group.heading, sections }];
+  });
+
+  // 유료 안내 자리는 산 결과면 리포트, 판매가 열렸으면 안내 카드, 판매 불가 나라면 판매 안내 문장이다. null 이면 자리째 없다.
+  const paidSlotChild =
+    model.paidSlotContent === "guide_card"
+      ? guideCard
+      : model.paidSlotContent === "report_area"
+        ? reportArea
+        : model.paidSlotContent === "sales_off"
+          ? salesOffNotice
+          : null;
+  const after =
+    afterSections ??
+    (model.reactions ? (
+      <ReactionList
+        resultId={resultId}
+        items={model.reactions.items.map((item) => ({
+          itemKey: item.itemKey,
+          text: item.text,
+          axis: traitAxisOfSource(item.source),
+        }))}
+        saved={model.reactions.saved}
+        messages={reactionMessages}
+        timingItem={{ itemKey: model.timing.itemKey, text: model.timing.text, axis: model.timing.axis }}
+        afterTiming={entry}
+      />
+    ) : (
+      <TimingBlock text={model.timing.text} entry={entry} />
+    ));
 
   return (
-    <div data-ux-key={resultUxKey("01", "result_body")} className="space-y-6">
+    <div data-ux-key={resultUxKey("01", "result_body")} className="space-y-8">
+      <div data-ux-key={resultUxKey("01", "type_block")} className="flex items-center gap-4">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          data-ux-key={resultUxKey("01", "type_image")}
+          src={`${model.typeBlock.imageSrc}?v=${ART_VERSION}`}
+          alt={model.typeBlock.imageAlt}
+          className="h-22 w-22 shrink-0 rounded-full object-cover"
+        />
+        <div className="min-w-0">
+          <p data-ux-key={resultUxKey("01", "type_name")} className="font-display text-[22px] font-bold break-keep text-[var(--color-text)]">
+            {model.typeBlock.name}
+          </p>
+          <Link
+            href={model.typeBlock.href}
+            data-ux-key={epicUxKey("03", "type_link")}
+            className="inline-flex min-h-11 items-center text-sm font-bold text-[var(--color-gold)] underline underline-offset-4 break-keep"
+          >
+            {typeLinkLabel(locale)}
+          </Link>
+        </div>
+      </div>
       <section
         data-ux-key={resultUxKey("01", "fortune_summary")}
-        className="space-y-2 rounded-2xl border border-[var(--color-line)] bg-[var(--color-gold)]/8 p-5"
+        className="space-y-2 rounded-2xl bg-[var(--color-ink-soft)] p-5"
       >
         <h2 data-ux-key={resultUxKey("01", "fortune_summary_title")} className="font-display text-xl font-bold break-keep">
           {model.fortuneSummary.title}
@@ -83,37 +156,10 @@ export function ResultBody({
           </p>
         )}
       </section>
-      {/* 판매가 닫힌 언어 판의 사지 않은 결과는 자리 자체를 두지 않아 다음 형제가 유형 덩어리다(ADR-0016 2절, UXDR-0020). */}
-      {model.paidSlotShown && paidSlot && <div data-ux-key={resultUxKey("01", "paid_slot")}>{paidSlot}</div>}
-      <div data-ux-key={resultUxKey("01", "type_block")} className="flex items-center gap-4">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          data-ux-key={resultUxKey("01", "type_image")}
-          src={`${model.typeBlock.imageSrc}?v=${ART_VERSION}`}
-          alt={model.typeBlock.imageAlt}
-          className="h-[72px] w-[72px] rounded-full object-cover"
-        />
-        <span data-ux-key={resultUxKey("01", "type_name")} className="font-display text-xl font-bold break-keep">
-          {model.typeBlock.name}
-        </span>
-      </div>
-      {/* 반응 묶음이 없는 브라우저(결과를 만들지 않은 곳)는 유형 바로 다음에 시기 문단을 본다. */}
-      {model.reactions === null && <TimingBlock text={model.timing.text} entry={entry} />}
-      {model.reactions && (
-        <ReactionList
-          resultId={resultId}
-          items={model.reactions.items.map((item) => ({
-            itemKey: item.itemKey,
-            text: item.text,
-            axis: traitAxisOfSource(item.source),
-          }))}
-          saved={model.reactions.saved}
-          messages={reactionMessages}
-          timingItem={{ itemKey: model.timing.itemKey, text: model.timing.text, axis: model.timing.axis }}
-          afterTiming={entry}
-        />
-      )}
-      <FoldedSectionList sections={sections} />
+      {/* 판매가 닫힌 언어 판의 사지 않은 결과는 자리 자체를 두지 않아 다음 형제가 구획 목록이다(ADR-0016 2절, UXDR-0020). */}
+      {paidSlotChild !== null && <div data-ux-key={resultUxKey("01", "paid_slot")}>{paidSlotChild}</div>}
+      {groups.length > 0 && <FoldedSectionList groups={groups} />}
+      {after}
     </div>
   );
 }

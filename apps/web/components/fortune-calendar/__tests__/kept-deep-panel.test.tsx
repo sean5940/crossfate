@@ -53,7 +53,7 @@ describe("남은 판의 상태별 표시", () => {
   it("열기 전이면 제목·그룹 줄·까닭 문장 뒤에 목차와 안내, 열어보기 버튼이 나온다", () => {
     const { container } = renderPanel(panelOf({ kind: "pre_open", toc: ["축별 점수", "축별 풀이", "같이 일하는 요령"] }));
     expect(names(container)).toEqual([...HEAD, "toc_heading", "toc", "toc_item", "toc_item", "toc_item", "pre_open_notice", "open_notice", "open_button"]);
-    expect(byKey(container, "kept_title")?.textContent).toBe("2027년 내 기준 그룹 상세");
+    expect(byKey(container, "kept_title")?.textContent).toBe(KEPT_PANEL_MESSAGES_KO.title(2027));
   });
 
   it("연 판이면 동료마다 카드에 표시·축 점수·풀이·요령이 나오고 결제 복귀 요청이면 결제 확인 문구가 까닭 문장 뒤에 낀다", () => {

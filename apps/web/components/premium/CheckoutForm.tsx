@@ -28,7 +28,12 @@ import { PeriodCheckoutBlock } from "@/components/fortune-calendar/PeriodCheckou
 import type { PeriodProduct } from "@/server/purchases/purchase-store";
 
 import { CheckoutOpenStepBlock } from "../open-step/CheckoutOpenStepBlock";
-import { getCheckoutFoldMessages, getOpenStepCheckoutMessages } from "../open-step/checkout-messages";
+import {
+  getCheckoutFoldMessages,
+  getOpenStepCheckoutMessages,
+  type CheckoutFoldMessages,
+  type OpenStepCheckoutMessages,
+} from "../open-step/checkout-messages";
 import { LoadingScreen } from "../LoadingScreen";
 import { checkoutBusyMessage } from "./checkout-busy";
 
@@ -59,6 +64,16 @@ interface Props {
   payFlowDeps?: PayFlowDeps;
   /** 결제 진입 `<form>` 에 달 data-ux-key 다. 결과 페이지의 사기 전 결제 자리만 넘기며 없으면 속성이 없다. */
   entryUxKey?: string;
+  /**
+   * 결제 화면(`CheckoutScreen`) 안에 놓일 때 넘긴다. 법 고지·접힘 문구를 이 값으로 쓰고, 화면이 이미 그린
+   * 금액 줄·미성년자 안내·`checkout_view`·환불 정책 링크를 폼에서 그리지 않는다. 없으면 지금 마크업 그대로다.
+   */
+  screen?: CheckoutFormScreen;
+}
+
+export interface CheckoutFormScreen {
+  messages: OpenStepCheckoutMessages;
+  foldMessages: CheckoutFoldMessages;
 }
 
 export function CheckoutForm(props: Props) {
@@ -85,6 +100,7 @@ function LegacyCheckoutForm({
   initialPhase,
   period,
   entryUxKey,
+  screen,
 }: Omit<Props, "sale" | "payFlowDeps">) {
   const { locale, t: messages } = useI18n();
   const t = messages.paywall;
@@ -222,7 +238,7 @@ function LegacyCheckoutForm({
 
   // 결제창이 닫혔거나 모바일 결제창에서 돌아왔을 때 안내가 화면 밖이면 보이는 곳으로 옮긴다.
   useEffect(() => {
-    if (payError || payFailedBack) alertRef.current?.scrollIntoView({ block: "center" });
+    if (payError || payFailedBack) alertRef.current?.scrollIntoView?.({ block: "center" });
   }, [payError, payFailedBack]);
 
   const consentInputProps = {
@@ -327,16 +343,18 @@ function LegacyCheckoutForm({
           <input type="hidden" name="productId" value={product.id} />
           <input type="hidden" name="targetId" value={targetId} />
 
-          <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-            <span className="text-[13px] whitespace-nowrap text-[var(--color-muted)]">{t.amount}</span>
-            <span className="font-display text-2xl font-bold break-keep text-[var(--color-gold)] sm:text-right">
-              {product.priceLabel}
-            </span>
-          </div>
+          {!screen && (
+            <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+              <span className="text-[13px] whitespace-nowrap text-[var(--color-muted)]">{t.amount}</span>
+              <span className="font-display text-2xl font-bold break-keep text-[var(--color-gold)] sm:text-right">
+                {product.priceLabel}
+              </span>
+            </div>
+          )}
         </>
       )}
 
-      <p className="mt-4 text-[12px] leading-relaxed text-[var(--color-muted)]">{t.minorsNote}</p>
+      {!screen && <p className="mt-4 text-[12px] leading-relaxed text-[var(--color-muted)]">{t.minorsNote}</p>}
 
       {period ? (
         <PeriodCheckoutBlock
@@ -349,8 +367,8 @@ function LegacyCheckoutForm({
         </PeriodCheckoutBlock>
       ) : (
         <CheckoutOpenStepBlock
-          messages={getOpenStepCheckoutMessages(locale)}
-          foldMessages={getCheckoutFoldMessages(locale)}
+          messages={screen?.messages ?? getOpenStepCheckoutMessages(locale)}
+          foldMessages={screen?.foldMessages ?? getCheckoutFoldMessages(locale)}
           refundPolicyHref={publicPath(toAppLocale(locale), "/legal/refund")}
           consentInputProps={consentInputProps}
           payButtonProps={payButtonProps}
@@ -378,9 +396,11 @@ function LegacyCheckoutForm({
         <Link href={localePath(locale, "/legal/terms")} className="text-[var(--color-muted)] underline underline-offset-4">
           {t.termsLink}
         </Link>
-        <Link href={localePath(locale, "/legal/refund")} className="text-[var(--color-muted)] underline underline-offset-4">
-          {t.refundLink}
-        </Link>
+        {!screen && (
+          <Link href={localePath(locale, "/legal/refund")} className="text-[var(--color-muted)] underline underline-offset-4">
+            {t.refundLink}
+          </Link>
+        )}
       </p>
     </form>
   );

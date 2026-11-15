@@ -15,7 +15,7 @@ import type { BirthInput } from "@crossfate/engines";
 import { foldText } from "../epic-20261102/support/tc-helpers";
 import { findAllByKey, findByKey, isBefore } from "../result-expectation-gap/support/html-reading";
 import { bandFixturesB, loadAxes, loadNarrate } from "./support/axes-access";
-import { TIMING_SENTENCES_EXPECTED } from "./support/copy";
+import { REACTION_COPY_EXPECTED, TIMING_SENTENCES_EXPECTED } from "./support/copy";
 import { P1, P2, P3, P4, R0, toFormBirth } from "./support/fixtures";
 import { assertSupportedLocales, assertTimingSentences, once } from "./support/headers";
 import { EPIC_KEY_PREFIX, REACTION_ITEM_KEY, REACTION_LIST_KEY, assertTimingUxKeysMatch, epicKey } from "./support/keys";
@@ -181,7 +181,7 @@ describe("TASK-5 시기 특징 문장", () => {
       if (creator.itemCount !== 0 && (creator.itemCount < 3 || creator.itemCount > 4)) problems.push(`${label}: 03.reaction_item 수 ${creator.itemCount}`);
       if (!creator.itemsBeforeTiming) problems.push(`${label}: 시기 항목이 성격 특징 항목보다 앞이거나 없다`);
       if (creator.textCount !== 1) problems.push(`${label}: 02.timing_item_text 수 ${creator.textCount}`);
-      for (const [name, part, text] of [["02.timing_yes", creator.yes, "맞다"], ["02.timing_no", creator.no, "아니다"]] as const) {
+      for (const [name, part, text] of [["02.timing_yes", creator.yes, REACTION_COPY_EXPECTED.ko.yes], ["02.timing_no", creator.no, REACTION_COPY_EXPECTED.ko.no]] as const) {
         if (part.count !== 1) problems.push(`${label}: ${name} 수 ${part.count}`);
         if (part.tag !== "BUTTON" || part.text !== text || part.pressed !== "false") problems.push(`${label}: ${name} 가 button·${text}·aria-pressed false 가 아니다 ${JSON.stringify(part)}`);
       }

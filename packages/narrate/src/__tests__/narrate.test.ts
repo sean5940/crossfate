@@ -521,10 +521,14 @@ describe("프로필 조립", () => {
   it("체계별 입장이 사람 말로 나온다", () => {
     const p = profileOf(SAMPLES[0]!);
     const lines = p.sections.flatMap((d) => d.details).flatMap((i) => i.systemLines);
+    // 문장 끝("' 쪽으로 봐요.")은 문구가 바뀌어도 검사가 따라가게 사전 틀에서 읽는다.
+    const template = pack(KO).profile.systemLine as string;
+    const ending = template.slice(template.lastIndexOf("'"));
+    expect(ending).toContain("쪽으로");
     expect(lines.length).toBeGreaterThan(0);
     for (const line of lines.slice(0, 10)) {
       expect(line).toMatch(/(사주는|태국 점성술은|서양 점성술은|수비학은)/);
-      expect(line).toMatch(/쪽으로 봅니다/);
+      expect(line.endsWith(ending)).toBe(true);
     }
   });
 
@@ -560,7 +564,7 @@ describe("프로필 조립", () => {
 
 describe("AI 투 문구", () => {
   // 결과 겉면에 쓰이는 문장을 모은다. 축 설명(about)은 접힌 곳에서 무엇을
-  // 보는지 밝히는 말이라 "~봅니다"로 끝나도 되므로 뺀다.
+  // 보는지 밝히는 말이라 겉면 문장으로 세지 않고 뺀다.
   function surfaceCopy(): Array<[string, string]> {
     const out: Array<[string, string]> = [];
     for (const [key, t] of Object.entries(TYPE_NAMES)) {

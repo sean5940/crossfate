@@ -4,7 +4,11 @@
  *
  * 머리 단언: 모든 시험이 끝난 뒤 afterEach 에서 `payButtonCount` 손 조각 2·0, `hangulCount('Life 원 Flow')` 1,
  * 이 에픽 Key 문자열이 레지스트리 문자열과 같은지 본다.
- * 034 는 결과 페이지의 `ux.global_launch.02.buy_button` 을 찾고 결제 시작을 부르기 때문이다.
+ * 034 는 결과 페이지의 결제 버튼을 찾고 결제 시작을 부르기 때문이다.
+ * epic-20261104 뒤 결과 화면의 결제 버튼은 옛 `ux.global_launch.02.buy_button` 이 아니라 결제 화면으로 가는 안내 카드 버튼
+ * `ux.epic_20261104.03.guide_button` 이다(ADR-0029 2.3, keys.md 97줄 「옛 Key 를 찾는 시험은 새 Key 로」).
+ * 성별 없이 만든 결과는 결제 화면이 결과로 되돌려 보내 안내 카드를 그리지 않으므로(결과 page.tsx `sellable`, 2026-11-13 TASK-5 수리 결정)
+ * 결제를 시작할 수 있는 결과를 말하는 034 는 성별을 넣은 결과(id 가 `gendered-` 로 시작)를 연다.
  * 048 의 결제 요청 값은 시험 안 상수다. 기존 `PaymentCheckout` 칸(storeId·channelKey·paymentId·orderName·totalAmount·customData)을 채웠다.
  */
 
@@ -17,8 +21,9 @@ import { payButtonCount, resultPageElement, startCheckoutForTest } from "@/compo
 import { readAccessCountry, withAccessCountryHeader } from "@/lib/geo/access-country";
 import { createMemoryPurchaseStore } from "@/server/purchases/memory-purchase-store";
 
-import { GL_KEYS, expectHeads } from "./support/keys";
+import { expectHeads } from "./support/keys";
 import { countOfKey, ready, renderOk } from "./support/b4-8-common";
+import { EPIC_KEYS } from "./support/guide-entry";
 import { restoreEnv, stubGlobalLaunchEnv } from "./support/switch";
 
 process.env.TZ = "UTC";
@@ -33,10 +38,21 @@ vi.mock("@/node_modules/next/navigation.js", async (importOriginal) => ({
 }));
 vi.mock("@/node_modules/next/cache.js", async () => (await import("../open-to-unlock/support/page-env")).nextCacheModule);
 vi.mock("@/node_modules/next/og.js", async () => (await import("../open-to-unlock/support/page-env")).nextOgModule);
-vi.mock("@/lib/db", async (importOriginal) => ({
-  ...(await importOriginal<object>()),
-  ...(await import("../open-to-unlock/support/page-env")).libDbModule,
-}));
+vi.mock("@/lib/db", async (importOriginal) => {
+  const { libDbModule } = await import("../open-to-unlock/support/page-env");
+  // id 가 `gendered-` 로 시작하면 성별을 넣은 결과를 돌려준다. 성별이 있어야 열 해 흐름 리포트가 생기고 안내 카드가 그려진다.
+  const store = () => {
+    const base = libDbModule.store();
+    return {
+      ...base,
+      getReading: async (id: string) => {
+        const reading = await base.getReading(id);
+        return id.startsWith("gendered-") ? { ...reading, input: { ...reading.input, gender: "female" } } : reading;
+      },
+    };
+  };
+  return { ...(await importOriginal<object>()), ...libDbModule, store };
+});
 vi.mock("@/app/actions", () => ({ confirmPayment: async () => undefined, unlockReport: async () => undefined }));
 vi.mock("@/node_modules/next/server.js", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -66,9 +82,9 @@ describe("TC-global-launch-034 나라를 알 수 없는 접속", () => {
         const store = createMemoryPurchaseStore([]);
 
         const html = await renderOk(`${what} 결과 페이지`, () =>
-          resultPageElement({ locale, country, id: `result-${label}-${locale}`, store }),
+          resultPageElement({ locale, country, id: `gendered-result-${label}-${locale}`, store }),
         );
-        expect(countOfKey(html, GL_KEYS["02.buy_button"]), `${what} 결제 버튼`).toBeGreaterThan(0);
+        expect(countOfKey(html, EPIC_KEYS.resultGuideButton), `${what} 결제 버튼`).toBeGreaterThan(0);
 
         const started = await startCheckoutForTest({ product: "luck-deep", subjectId: `subject-${label}-${locale}`, locale, country }, store);
         ready(started, what);

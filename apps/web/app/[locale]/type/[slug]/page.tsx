@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 
+import type { TypeKey } from "@crossfate/axes";
 import { domainCopy, emblemFor, typeNames, type Locale } from "@crossfate/narrate";
 
 import { TypeArt } from "@/components/TypeArt";
@@ -12,6 +13,7 @@ import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { pageContext, pageLocale } from "@/i18n/server";
 import { hasTypeArt } from "@/lib/typeArt";
+import { shownAsLine } from "@/lib/typeShownNames";
 import { fromSlug, toSlug } from "@/lib/typeSlug";
 import { crossLocaleTypeSlug } from "@/lib/typeSlugRedirect";
 import { alternatesMetadata } from "@/server/seo/alternates";
@@ -96,6 +98,8 @@ export default async function TypePage({ params }: Params) {
     return { id: d.id, copy: domainCopy(d.id, side, locale) };
   });
 
+  const shownAs = shownAsLine(found.key as TypeKey, locale);
+
   const ld = webPageJsonLdBlock(
     findPublicPage(`type:${found.key}`),
     locale,
@@ -107,9 +111,9 @@ export default async function TypePage({ params }: Params) {
       {ld && <JsonLdScript json={ld} />}
       <Link
         href={localePath(locale, "/")}
-        className="font-display text-xs tracking-[0.35em] text-[var(--color-gold)]/70"
+        className="font-display text-xs text-[var(--color-gold-soft)]"
       >
-        CROSSFATE
+        {ui.meta.brand}
       </Link>
 
       <p className="mt-4 text-[13px] text-[var(--color-muted)]">{t.eyebrow}</p>
@@ -132,6 +136,12 @@ export default async function TypePage({ params }: Params) {
       <p className="mt-2 text-center text-[14px] leading-relaxed text-[var(--color-muted)]">
         {found.type.scene}
       </p>
+      {/* 결과 화면은 갈림이 많은 사람에게 앞말 붙은 이름을 보여 준다. 그 이름으로 찾아온 사람도 같은 유형인 줄 알게 한다. */}
+      {shownAs && (
+        <p className="mt-2 text-center text-[13px] leading-relaxed text-[var(--color-muted)]">
+          {shownAs}
+        </p>
+      )}
 
       {sections.map((s) => (
         <section key={s.id} className="mt-12">

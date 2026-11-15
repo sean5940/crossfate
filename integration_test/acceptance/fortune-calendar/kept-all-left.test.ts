@@ -89,7 +89,7 @@ const C_STARTS = kstAt("2027-03-01", "10:00:00");
 const B_STARTS = kstAt("2027-03-01", "11:00:00");
 const RENDER_AT = kstAt("2027-03-02", "12:00:00");
 
-const KEPT_TITLE = "2027년 내 기준 그룹 상세";
+const KEPT_TITLE = KEPT_PANEL_MESSAGES_KO.title(2027);
 const KEPT_GROUP_LINE = "2027년 2월 1일에 만든 그룹 · 내가 나온 그룹";
 const KEPT_ALL_LEFT = "동료가 모두 떠나 보여 줄 궁합이 없어요.";
 

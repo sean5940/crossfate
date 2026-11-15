@@ -112,15 +112,15 @@ it("TC-fortune-calendar-023 2027년에 산 올해 상세는 2028년에도 같은
 
   useNow(kstAt("2027-12-31", "23:59:59"));
   const recordedPage = await settleRender("result-page", { id: "r-x" });
-  const recordedTitles = textsInDeepArea(recordedPage.html, "03", "2027년 올해 상세", "section_title");
-  const recordedBodies = textsInDeepArea(recordedPage.html, "03", "2027년 올해 상세", "section_body");
+  const recordedTitles = textsInDeepArea(recordedPage.html, "03", yearDeepCanon(2027).title as string, "section_title");
+  const recordedBodies = textsInDeepArea(recordedPage.html, "03", yearDeepCanon(2027).title as string, "section_body");
   expect(recordedTitles, `2027 기록 시점의 섹션 제목 (렌더 던짐: ${describeThrown(recordedPage.thrown)})`).toEqual([...YEAR_DEEP_SECTION_TITLES]);
   expect(recordedBodies?.length, "2027 기록 시점의 섹션 본문 수").toBe(YEAR_DEEP_SECTION_TITLES.length);
   expect(recordedBodies?.every((body) => body !== ""), "2027 기록 시점의 섹션 본문이 비지 않음").toBe(true);
 
   useNow(kstAt("2028-01-01", "00:00:00"));
   const nextYearPage = await settleRender("result-page", { id: "r-x" });
-  const current = deepAreaOf(nextYearPage.html, "03", "2028년 올해 상세");
+  const current = deepAreaOf(nextYearPage.html, "03", yearDeepCanon(2028).title as string);
   expect(current, `2028 올해 상세 자리 (렌더 던짐: ${describeThrown(nextYearPage.thrown)})`).not.toBeNull();
   expect(current?.keys ?? [], "2028 자리는 사지 않은 표시").toContain(keyOf("03", "buy_button"));
   expect(countKey(nextYearPage.html, keyOf("03", "past_years")), "지난해 목록").toBe(1);
@@ -129,7 +129,7 @@ it("TC-fortune-calendar-023 2027년에 산 올해 상세는 2028년에도 같은
   if (forbidden.ok) expect(leakedIn(forbidden.value, nextYearPage.html), "2028 본문 조각").toEqual([]);
 
   const pastPage = await settleRender("result-page", { id: "r-x", searchParams: { year: "2027" } });
-  expect(textsInDeepArea(pastPage.html, "03", "2027년 올해 상세", "section_title"), "?year=2027 섹션 제목").toEqual(recordedTitles);
-  expect(textsInDeepArea(pastPage.html, "03", "2027년 올해 상세", "section_body"), "?year=2027 섹션 본문").toEqual(recordedBodies);
+  expect(textsInDeepArea(pastPage.html, "03", yearDeepCanon(2027).title as string, "section_title"), "?year=2027 섹션 제목").toEqual(recordedTitles);
+  expect(textsInDeepArea(pastPage.html, "03", yearDeepCanon(2027).title as string, "section_body"), "?year=2027 섹션 본문").toEqual(recordedBodies);
   expect(await store.getDeepSnapshot(bought.id), "열람 스냅숏").not.toBeNull();
 });
