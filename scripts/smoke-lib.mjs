@@ -110,17 +110,32 @@ const MODE_FLAGS = { "--eu-uk": "eu-uk", "--locale-redirect": "locale-redirect",
 const VALUE_FLAGS = { "--base-url": "base", "--result-id": "resultId", "--match-id": "matchId", "--path": "path" };
 // 값 없이 켜는 플래그다. --inject-paying-page 는 결제 버튼이 있는 페이지를 일부러 EU 대상에 넣어 판정이 1 로 끝나는지 본다.
 const BOOL_FLAGS = { "--inject-paying-page": "injectPayingPage" };
+// 서버에 둔 영어판 기준 나이(AGE_GATE_EN)를 연기 테스트에 알려 준다. 앱의 parseMinAge 와 같은 글자만 받는다.
+const AGE_GATE_EN_FLAG = "--age-gate-en";
+const AGE_GATE_VALUE = /^(?:[1-9]|1[0-9])$/;
 
 /**
- * 명령줄 인자를 읽는다. `--` 낱말이 하나도 없으면 기존 연기 테스트 인자(위치 하나)다.
+ * 명령줄 인자를 읽는다. `--age-gate-en <off|1~19>` 쌍을 먼저 떼어 내고,
+ * 남은 낱말에 `--` 낱말이 하나도 없으면 기존 연기 테스트 인자(위치 하나)다.
+ * `ageGateEn` 키는 그 인자를 줬을 때만 둔다.
  *
  * @param {string[]} argv process.argv
- * @returns {{ mode: "legacy", base: string } | { mode: "eu-uk" | "locale-redirect" | "en-first-screen", base: string, resultId?: string, matchId?: string, path: string } | { error: string }}
+ * @returns {({ mode: "legacy", base: string } | { mode: "eu-uk" | "locale-redirect" | "en-first-screen", base: string, resultId?: string, matchId?: string, path: string }) & { ageGateEn?: "off" | number } | { error: string }}
  */
 export function parseSmokeArgs(argv) {
-  const rest = argv.slice(2);
+  const words = argv.slice(2);
+  const gate = {};
+  const at = words.indexOf(AGE_GATE_EN_FLAG);
+  if (at !== -1) {
+    const value = words[at + 1];
+    if (value === undefined || (value !== "off" && !AGE_GATE_VALUE.test(value))) {
+      return { error: `${AGE_GATE_EN_FLAG} 값은 off 나 1~19 정수여야 합니다` };
+    }
+    gate.ageGateEn = value === "off" ? "off" : Number(value);
+  }
+  const rest = at === -1 ? words : [...words.slice(0, at), ...words.slice(at + 2)];
   if (!rest.some((w) => w.startsWith("--"))) {
-    return { mode: "legacy", base: rest[0] ?? "http://localhost:4310" };
+    return { mode: "legacy", base: rest[0] ?? "http://localhost:4310", ...gate };
   }
   const values = { path: "/birth" };
   const modes = [];
@@ -141,7 +156,37 @@ export function parseSmokeArgs(argv) {
   }
   if (values.base === undefined) return { error: "--base-url 이 필요합니다" };
   if (modes.length !== 1) return { error: "모드 플래그(--eu-uk, --locale-redirect, --en-first-screen)를 하나만 고르세요" };
-  return { mode: modes[0], ...values };
+  return { mode: modes[0], ...values, ...gate };
+}
+
+const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
+// 영어판 기본 기준 나이다(apps/web/server/age-gate/age-gate-config.ts 의 AGE_GATE_DEFAULTS.en).
+const EN_DEFAULT_MIN_AGE = 13;
+
+/**
+ * 영어판 나이 거절 단계에 넣을 생년월일이다. KST 오늘의 내일에서 13년을 뺀 날이라 오늘 만 12세다.
+ * 그 날이 달력에 없는 2월 29일이면 Date.UTC 가 3월 1일로 민다.
+ *
+ * @param {Date} now
+ * @returns {string} YYYYMMDD
+ */
+export function underAgeProbeBirthDate(now) {
+  const kst = new Date(now.getTime() + KST_OFFSET_MS);
+  const birth = new Date(Date.UTC(kst.getUTCFullYear() - EN_DEFAULT_MIN_AGE, kst.getUTCMonth(), kst.getUTCDate() + 1));
+  return birth.toISOString().slice(0, 10).replaceAll("-", "");
+}
+
+/**
+ * 영어판 나이 거절 단계가 안내 글에서 찾을 기준 숫자다. 인자를 주지 않았으면 영어판 기본값 13 이다.
+ * off 이거나 13 미만이면 만 12세 날짜가 거절되지 않으므로 null 을 내고 smoke.mjs 가 단계를 건너뛴다.
+ *
+ * @param {"off" | number | undefined} ageGateEn
+ * @returns {number | null}
+ */
+export function underAgeProbeMinAge(ageGateEn) {
+  if (ageGateEn === undefined) return EN_DEFAULT_MIN_AGE;
+  if (ageGateEn === "off" || ageGateEn < EN_DEFAULT_MIN_AGE) return null;
+  return ageGateEn;
 }
 
 function pagePaths(locale, { resultId, matchId }) {
