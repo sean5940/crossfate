@@ -9,6 +9,11 @@ import type { D1Database, D1PreparedStatement } from "@/lib/db/d1";
 
 import type { SmokeMarker } from "./marker";
 
+export interface SmokeMarkerRow {
+  resultId: string;
+  runId: string;
+}
+
 export interface SmokeMarkerStore {
   /** `smoke_markers.result_id` 전부. */
   listMarkedResultIds(): Promise<ReadonlySet<string>>;
@@ -16,6 +21,13 @@ export interface SmokeMarkerStore {
   findUnmarked(resultIds: readonly string[]): Promise<string[]>;
   /** 한 번의 쓰기 묶음이다. 이미 표지가 있는 아이디는 건너뛰고 새로 쓴 수만 센다. */
   addMarkers(resultIds: readonly string[], runId: string, now: Date): Promise<{ added: number }>;
+  /** 받은 아이디 가운데 표지 행이 있는 것을 받은 순서로 낸다. 읽는 칸은 `result_id`·`run_id` 다. */
+  listMarkers(resultIds: readonly string[]): Promise<SmokeMarkerRow[]>;
+  /**
+   * 실행 아이디가 `backfill-` 로 시작하는 표지만 한 쓰기 묶음으로 지우고 실제로 지운 아이디를 받은 순서로 낸다.
+   * 빈 목록이면 저장소를 부르지 않는다. 다른 표는 읽거나 쓰지 않는다.
+   */
+  removeBackfillMarkers(resultIds: readonly string[]): Promise<{ removed: string[] }>;
 }
 
 const INSERT_SQL =
@@ -65,6 +77,15 @@ export function createD1SmokeMarkerStore(db: D1Database): SmokeMarkerStore {
       const results = await db.batch(ids.map((id) => smokeMarkerInsertStatement(db, id, { runId }, now)));
       return { added: results.reduce((sum, result) => sum + result.meta.changes, 0) };
     },
+
+    // 아래 둘은 스텁이다. 몸체는 뒤 task 가 채운다(ADR-0038 6절).
+    async listMarkers() {
+      return [];
+    },
+
+    async removeBackfillMarkers() {
+      return { removed: [] };
+    },
   };
 }
 
@@ -98,6 +119,15 @@ export function createFileSmokeMarkerStore(dir: string): SmokeMarkerStore {
         return { added };
       });
     },
+
+    // 아래 둘은 스텁이다. 몸체는 뒤 task 가 채운다(ADR-0038 6절).
+    async listMarkers() {
+      return [];
+    },
+
+    async removeBackfillMarkers() {
+      return { removed: [] };
+    },
   };
 }
 
@@ -120,5 +150,7 @@ export function getSmokeMarkerStore(): SmokeMarkerStore {
     listMarkedResultIds: async () => (await choose()).listMarkedResultIds(),
     findUnmarked: async (resultIds) => (await choose()).findUnmarked(resultIds),
     addMarkers: async (resultIds, runId, now) => (await choose()).addMarkers(resultIds, runId, now),
+    listMarkers: async (resultIds) => (await choose()).listMarkers(resultIds),
+    removeBackfillMarkers: async (resultIds) => (await choose()).removeBackfillMarkers(resultIds),
   };
 }

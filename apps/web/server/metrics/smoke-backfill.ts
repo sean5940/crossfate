@@ -11,9 +11,11 @@ import type { SmokeMarkerStore } from "../smoke-marker/smoke-marker-store.ts";
 import type { Period } from "./period.ts";
 import type { ResultCreatedSource } from "./result-created-source.ts";
 
+/** 과거분 표지 접두는 `marker.ts` 에 두고 여기서는 값 그대로 다시 내보낸다(ADR-0038 6절). */
+export { BACKFILL_RUN_ID_PREFIX } from "../smoke-marker/marker.ts";
+
 /** 배포 시각부터 30분이 배포 창이다. */
 export const DEPLOY_WINDOW_MS = 30 * 60 * 1000;
-export const BACKFILL_RUN_ID_PREFIX = "backfill-";
 
 /** 몸체는 `backfill-` 뒤에 `YYYYMMDDTHHmmssZ` 를 붙인다. */
 export function backfillRunId(now: Date): string {
@@ -112,5 +114,27 @@ export async function applyBackfill(
 }
 
 export function formatBackfillApply(result: BackfillApplyResult): string[] {
+  return [];
+}
+
+/** `listed` 는 중복을 뺀 목록 수다. `skippedSmokeRun` 은 `backfill-` 가 아닌 표지, `skippedUnmarked` 는 표지가 없는 아이디다. */
+export interface BackfillRemoveResult {
+  listed: number;
+  removed: number;
+  removedResultIds: string[];
+  skippedSmokeRun: string[];
+  skippedUnmarked: string[];
+}
+
+/**
+ * 몸체는 목록을 `parseCandidateList` 로 읽어 중복을 빼고 `listMarkers` 로 표지를 본 뒤
+ * `backfill-` 표지만 `removeBackfillMarkers` 한 번으로 지운다.
+ */
+export async function removeBackfill(listText: string, markers: SmokeMarkerStore): Promise<BackfillRemoveResult> {
+  return { listed: 0, removed: 0, removedResultIds: [], skippedSmokeRun: [], skippedUnmarked: [] };
+}
+
+/** 몸체는 끝 줄에 `{"record":"smoke_marker_removed",…}` JSON 을 낸다. */
+export function formatBackfillRemove(result: BackfillRemoveResult): string[] {
   return [];
 }

@@ -11,6 +11,8 @@ export const SMOKE_MARKER_SECRET_ENV = "SMOKE_MARKER_TOKEN";
 export const SMOKE_MARKER_MIN_SECRET_LENGTH = 32;
 export const SMOKE_RUN_ID_PATTERN: RegExp = /^[A-Za-z0-9._-]{1,64}$/;
 export const SMOKE_MARKER_COLUMNS = ["result_id", "marked_at", "run_id"] as const;
+/** 과거분 표지의 실행 아이디 접두다(ADR-0038 6절). `smoke-backfill.ts` 가 이 값을 그대로 다시 내보낸다. */
+export const BACKFILL_RUN_ID_PREFIX = "backfill-";
 
 export interface SmokeMarker {
   runId: string;
