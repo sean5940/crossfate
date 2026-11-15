@@ -10,6 +10,7 @@ import { CHECKOUT_LEGAL_MESSAGES_HAEYO_KO } from "../../components/open-step/leg
 import { OPEN_STEP_CHECKOUT_MESSAGES_KO } from "../../components/open-step/checkout-messages";
 import { HOME_MESSAGES_KO } from "../../components/home/messages";
 import { START_INTENT_MESSAGES } from "../../components/start-intent/messages";
+import { TYPE_PAGE_COPY_KO, TYPE_PAGE_UI_COPY_KO } from "../../content/type-pages/type-pages.ko";
 import {
   LOTTO_NOTE_KO,
   WEEK_AREA_MESSAGES_KO,
@@ -112,6 +113,7 @@ const SAMPLE_YEAR = 2026;
 
 const CALENDAR_SOURCE = "apps/web/components/fortune-calendar/messages.ts";
 const GROUP_SOURCE = "apps/web/components/fortune-calendar/group-messages.ts";
+const TYPE_PAGE_SOURCE = "apps/web/content/type-pages/type-pages.ko.ts";
 
 /** 이번 주·올해·그룹 상세의 견본 기간 키와 지난 기간 키다. */
 const PERIOD_SAMPLES = [
@@ -213,6 +215,8 @@ export async function listKoreanScreenSentences(): Promise<readonly ScreenSenten
   });
   collect(out, "apps/web/components/home/messages.ts", "HOME_MESSAGES_KO", "", HOME_MESSAGES_KO);
   collect(out, "apps/web/components/start-intent/messages.ts", "START_INTENT_MESSAGES.ko", "", START_INTENT_MESSAGES.ko);
+  collect(out, TYPE_PAGE_SOURCE, "TYPE_PAGE_COPY_KO", "", TYPE_PAGE_COPY_KO);
+  collect(out, TYPE_PAGE_SOURCE, "TYPE_PAGE_UI_COPY_KO", "", TYPE_PAGE_UI_COPY_KO);
   collectCalendar(out);
   collectGroup(out);
   collectLegalNotices(out);
