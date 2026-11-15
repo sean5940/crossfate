@@ -1,0 +1,264 @@
+import { AXES } from "@crossfate/axes";
+import { describe, expect, it } from "vitest";
+
+import {
+  JUDGMENT_AUDIT,
+  auditSystemOf,
+  dependentSystems,
+  fixedSystems,
+  oppositeSentences,
+  type AuditArea,
+  type AuditSentence,
+  type JudgmentAuditRow,
+} from "../audit/judgment-audit";
+import { copyBook } from "../copy";
+import { pack } from "../packs";
+import type { NarrateLocale } from "../timing";
+
+const LOCALES: readonly NarrateLocale[] = ["ko", "en"];
+
+// 소축 영역이 대조표 area 로 옮겨지는 짝이다. 영역 C·E 는 대조표 밖이다.
+const AREA_OF_DOMAIN: Readonly<Record<string, AuditArea>> = {
+  A: "personality",
+  B: "wealth",
+  D: "business",
+};
+
+function makeRow(over: Partial<JudgmentAuditRow> & { system: string }): JudgmentAuditRow {
+  return {
+    area: "personality",
+    subAxis: null,
+    name: "합성 행",
+    sourceRef: "",
+    sourceRule: "",
+    codeRuleBefore: "",
+    verdict: "unverifiable",
+    inputsFrom: [],
+    values: [],
+    evidence: [],
+    ...over,
+  };
+}
+
+function makeSentence(
+  slot: number,
+  before: string,
+  over: Partial<AuditSentence> = {},
+): AuditSentence {
+  return { locale: "ko", slot, before, opposite: false, after: before, ...over };
+}
+
+/** 표 형식 점검. 어긋난 곳마다 한 줄을 낸다. */
+function auditFormErrors(audit: readonly JudgmentAuditRow[]): string[] {
+  const errors: string[] = [];
+  const systems = new Set(audit.map((row) => row.system));
+
+  if (systems.size !== audit.length) {
+    for (const system of systems) {
+      if (audit.filter((row) => row.system === system).length > 1) {
+        errors.push(`duplicate system: ${system}`);
+      }
+    }
+  }
+
+  const pillarRows = audit.filter((row) => row.area === "pillars");
+  if (pillarRows.length !== 1 || pillarRows[0]?.system !== "pillars") {
+    errors.push(`pillars rows: ${pillarRows.length}`);
+  }
+
+  for (const row of audit) {
+    if (row.verdict === "mismatch" && (row.sourceRef === "" || row.sourceRule === "")) {
+      errors.push(`mismatch without source: ${row.system}`);
+    }
+    for (const input of row.inputsFrom) {
+      if (!systems.has(input)) errors.push(`unknown inputsFrom: ${row.system} -> ${input}`);
+    }
+    if (row.subAxis !== null) {
+      if (row.system !== `axis:${row.subAxis}`) errors.push(`subAxis mismatch: ${row.system}`);
+      const domain = AXES.find((axis) => axis.id === row.subAxis)?.domain ?? "";
+      if (AREA_OF_DOMAIN[domain] !== row.area) errors.push(`area mismatch: ${row.system}`);
+    }
+    for (const value of row.values) {
+      for (const s of value.sentences) {
+        const id = `${row.system}/${value.value}/${s.locale}#${s.slot}`;
+        if (s.opposite && s.after === s.before) errors.push(`opposite sentence unchanged: ${id}`);
+        if (!s.opposite && s.after !== s.before) errors.push(`kept sentence changed: ${id}`);
+      }
+      const slotsOf = (locale: NarrateLocale) =>
+        value.sentences
+          .filter((s) => s.locale === locale)
+          .map((s) => s.slot)
+          .join(",");
+      if (slotsOf("ko") !== slotsOf("en")) {
+        errors.push(`locale slots differ: ${row.system}/${value.value}`);
+      }
+    }
+  }
+  return errors;
+}
+
+/** 문장 데이터에서 그 행·값이 매인 글을 slot 순으로 뽑는다. 문장 데이터를 대조표와 따로 읽는다. */
+function expectedTexts(system: string, value: string, locale: NarrateLocale): readonly string[] | null {
+  const [kind, id] = system.split(":");
+  const side = value.endsWith("_negative") ? "negative" : "positive";
+
+  if (kind === "axis" && id !== undefined) {
+    const copy = (copyBook(locale) as unknown as Record<
+      string,
+      Record<"positive" | "negative", { points: string[] }>
+    >)[id];
+    return copy?.[side].points.slice(0, 2) ?? null;
+  }
+  if (kind === "domain" && id !== undefined) {
+    const domains = pack(locale).domains;
+    if (value.endsWith("_nuance")) {
+      return [(domains.nuance as Record<string, string>)[id] ?? ""];
+    }
+    const copy = (
+      domains.copy as unknown as Record<
+        string,
+        Record<"positive" | "negative", { headline: string; copy: string; points: string[] }>
+      >
+    )[id]?.[side];
+    return copy ? [copy.headline, copy.copy, ...copy.points] : null;
+  }
+  return null;
+}
+
+/** 뜻이 반대가 아닌 문장이 문장 데이터와 글자 단위로 같은지 본다. 어긋난 곳마다 한 줄을 낸다. */
+function transcriptionErrors(audit: readonly JudgmentAuditRow[]): string[] {
+  const errors: string[] = [];
+  for (const row of audit) {
+    for (const value of row.values) {
+      for (const locale of LOCALES) {
+        const expected = expectedTexts(row.system, value.value, locale);
+        if (expected === null) {
+          errors.push(`no sentence data: ${row.system}/${value.value}/${locale}`);
+          continue;
+        }
+        const actual = value.sentences
+          .filter((s) => s.locale === locale)
+          .sort((a, b) => a.slot - b.slot);
+        if (actual.length !== expected.length) {
+          errors.push(
+            `sentence count: ${row.system}/${value.value}/${locale} ${actual.length} != ${expected.length}`,
+          );
+        }
+        actual.forEach((s, i) => {
+          if (s.slot !== i) errors.push(`slot order: ${row.system}/${value.value}/${locale}#${s.slot}`);
+          if (!s.opposite && (s.before !== expected[i] || s.after !== expected[i])) {
+            errors.push(`sentence text: ${row.system}/${value.value}/${locale}#${s.slot}`);
+          }
+        });
+      }
+    }
+  }
+  return errors;
+}
+
+describe("judgment audit rows are well formed", () => {
+  it("합성 표에서 형식 점검이 어긋난 곳마다 오류 한 줄을 낸다", () => {
+    const defective: JudgmentAuditRow[] = [
+      makeRow({ system: "axis:A1", subAxis: "A1", verdict: "mismatch" }),
+      makeRow({ system: "axis:A1", subAxis: "A1" }),
+      makeRow({ system: "axis:A2", subAxis: "A3" }),
+      makeRow({ system: "axis:B1", subAxis: "B1", area: "personality" }),
+      makeRow({ system: "axis:A4", subAxis: "A4", inputsFrom: ["missing"] }),
+      makeRow({
+        system: "axis:A3",
+        subAxis: "A3",
+        values: [
+          {
+            value: "A3_positive",
+            sourceMeaning: "",
+            sentences: [
+              makeSentence(0, "같은 글", { opposite: true }),
+              makeSentence(1, "앞 글", { after: "뒤 글" }),
+            ],
+          },
+        ],
+      }),
+    ];
+
+    expect(auditFormErrors(defective).sort()).toEqual(
+      [
+        "area mismatch: axis:B1",
+        "duplicate system: axis:A1",
+        "kept sentence changed: axis:A3/A3_positive/ko#1",
+        "locale slots differ: axis:A3/A3_positive",
+        "mismatch without source: axis:A1",
+        "opposite sentence unchanged: axis:A3/A3_positive/ko#0",
+        "pillars rows: 0",
+        "subAxis mismatch: axis:A2",
+        "unknown inputsFrom: axis:A4 -> missing",
+      ].sort(),
+    );
+  });
+
+  it("실제 JUDGMENT_AUDIT 은 형식 오류가 없다", () => {
+    expect(auditFormErrors(JUDGMENT_AUDIT)).toEqual([]);
+  });
+});
+
+describe("대조표에서 끌어내는 함수", () => {
+  const audit: JudgmentAuditRow[] = [
+    makeRow({ system: "pillars", area: "pillars" }),
+    makeRow({ system: "axis:A1", subAxis: "A1", verdict: "mismatch", inputsFrom: ["axis:A2"] }),
+    makeRow({ system: "axis:A2", subAxis: "A2", verdict: "mismatch" }),
+    makeRow({ system: "domain:A", inputsFrom: ["axis:A1", "axis:A3"] }),
+    makeRow({ system: "axis:A3", subAxis: "A3" }),
+  ];
+
+  it("fixedSystems 는 mismatch 행의 system 만 낸다", () => {
+    expect(fixedSystems(audit)).toEqual(["axis:A1", "axis:A2"]);
+  });
+
+  it("dependentSystems 는 고친 판정을 입력으로 읽는 행만 내고 고친 판정 자신은 뺀다", () => {
+    expect(dependentSystems(audit)).toEqual(["domain:A"]);
+  });
+
+  it("oppositeSentences 는 뜻이 반대인 문장만 행과 값을 붙여 낸다", () => {
+    const keep = makeSentence(0, "그대로");
+    const flip = makeSentence(1, "반대 글", { opposite: true, after: "고친 글" });
+    const withValues = [
+      makeRow({
+        system: "axis:A1",
+        subAxis: "A1",
+        values: [{ value: "A1_positive", sourceMeaning: "", sentences: [keep, flip] }],
+      }),
+    ];
+
+    expect(oppositeSentences(withValues)).toEqual([
+      { system: "axis:A1", value: "A1_positive", sentence: flip },
+    ]);
+  });
+
+  it("auditSystemOf 는 verdict 의 첫 밑줄 앞을 판정 id 로 붙인다", () => {
+    expect(auditSystemOf({ system: "axis", verdict: "A1_positive" })).toBe("axis:A1");
+    expect(auditSystemOf({ system: "domain", verdict: "D_nuance" })).toBe("domain:D");
+    expect(auditSystemOf({ system: "axis_e2", verdict: "early" })).toBe("axis_e2:early");
+  });
+});
+
+describe("대조표 문장 옮김", () => {
+  it("한 글자 다른 합성 행을 문장 점검이 잡아낸다", () => {
+    const real = copyBook("ko").A1.positive.points;
+    const typo = makeRow({
+      system: "axis:A1",
+      subAxis: "A1",
+      values: [
+        {
+          value: "A1_positive",
+          sourceMeaning: "",
+          sentences: [makeSentence(0, `${real[0]}.`), makeSentence(1, real[1] ?? "")],
+        },
+      ],
+    });
+
+    expect(transcriptionErrors([typo])).toContain("sentence text: axis:A1/A1_positive/ko#0");
+  });
+
+  it("뜻이 반대가 아닌 모든 문장이 문장 데이터와 같다", () => {
+    expect(transcriptionErrors(JUDGMENT_AUDIT)).toEqual([]);
+  });
+});
