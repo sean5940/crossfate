@@ -214,17 +214,16 @@ describe("FAQ JSON-LD", () => {
       expect(entities.map((e) => [e["@type"], e.acceptedAnswer?.["@type"]]), `${label} 원소의 @type`).toEqual(entities.map(() => ["Question", "Answer"]));
     }
 
-    // 대조 페이지 F: FAQ 를 보이지 않는 첫 유형 페이지다.
-    const control = pages.find((p) => p.kind === "type" && faqItemsFor(p, "ko") === null);
-    expect(control, "FAQ 를 보이지 않는 유형 페이지(대조 페이지)").toBeDefined();
-    for (const locale of LOCALES) {
-      const path = control?.paths.get(locale);
-      expect(path, `${locale} 대조 페이지의 공개 경로`).toBeDefined();
-      if (control === undefined || path === undefined) continue;
+    // 대조 페이지 F: 영어 FAQ 를 보이지 않는 첫 유형 페이지다. 한국어 유형 페이지는 FAQ 를 보이므로 영어로 견준다.
+    const control = pages.find((p) => p.kind === "type" && faqItemsFor(p, "en") === null);
+    expect(control, "영어 FAQ 를 보이지 않는 유형 페이지(대조 페이지)").toBeDefined();
+    const path = control?.paths.get("en");
+    expect(path, "en 대조 페이지의 공개 경로").toBeDefined();
+    if (control !== undefined && path !== undefined) {
       const rendered = await renderBlocks(PROD_ORIGIN + path);
-      expect(rendered.error, `${locale} 대조 페이지 렌더 실패 이유`).toBe("");
-      expect(rendered.blocks.filter((b) => blockType(b) === "FAQPage"), `${locale} 대조 페이지 FAQPage`).toEqual([]);
-      expect(textsOf(rendered.html, `[${FAQ_ATTRS.list}]`), `${locale} 대조 페이지의 FAQ 묶음 요소`).toEqual([]);
+      expect(rendered.error, "en 대조 페이지 렌더 실패 이유").toBe("");
+      expect(rendered.blocks.filter((b) => blockType(b) === "FAQPage"), "en 대조 페이지 FAQPage").toEqual([]);
+      expect(textsOf(rendered.html, `[${FAQ_ATTRS.list}]`), "en 대조 페이지의 FAQ 묶음 요소").toEqual([]);
     }
 
     expect(ld.ok, ld.ok ? "" : errorText(ld.error)).toBe(true);

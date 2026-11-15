@@ -102,6 +102,25 @@ describe("resolveSmokeMarker", () => {
     expect(logLines).toEqual(["smoke_marker_rejected reason=token"]);
   });
 
+  it("실행 아이디가 backfill- 로 시작하면 null 이고 이유가 run_id 인 로그를 한 줄만 남기며 시크릿은 담지 않는다", async () => {
+    expect(await resolveSmokeMarker(request(SECRET, "backfill-20261115T130000Z"), SECRET)).toBeNull();
+
+    expect(logLines).toEqual(["smoke_marker_rejected reason=run_id"]);
+    expect(logLines.join("\n")).not.toContain(SECRET);
+  });
+
+  it("실행 아이디가 대문자 Backfill- 로 시작하면 받는다", async () => {
+    expect(await resolveSmokeMarker(request(SECRET, "Backfill-20261115T130000Z"), SECRET)).toEqual({
+      runId: "Backfill-20261115T130000Z",
+    });
+    expect(logLines).toEqual([]);
+  });
+
+  it("토큰이 틀리면 실행 아이디가 backfill- 로 시작해도 이유는 token 하나만 남긴다", async () => {
+    expect(await resolveSmokeMarker(request("wrong-token", "backfill-x"), SECRET)).toBeNull();
+    expect(logLines).toEqual(["smoke_marker_rejected reason=token"]);
+  });
+
   it("거부 로그에는 받은 토큰 값과 시크릿 값이 들어 있지 않다", async () => {
     const wrongToken = "wrong-token-value-0123456789abcdef";
 

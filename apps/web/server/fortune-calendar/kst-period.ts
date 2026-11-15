@@ -7,11 +7,6 @@
  * 정수 일수로 판정한다. 날짜로 되돌릴 때만 UTC 메서드를 쓴다. 서버 시간대와 상관없이 같은 값이 나온다.
  */
 
-import { kstYear } from "@crossfate/axes";
-
-/** 한국 시각 기준의 해. 구현은 `packages/engines/src/kst.ts` 하나이고 축과 이 모듈이 다시 내보낸다 */
-export { kstYear };
-
 /** 'YYYY-MM-DD'. 그 주 월요일의 KST 날짜 */
 export type WeekKey = string;
 
@@ -20,6 +15,15 @@ export type DateKey = string;
 
 const DAY_MS = 86_400_000;
 const KST_OFFSET_MS = 9 * 3_600_000;
+
+/**
+ * 한국 시각 기준의 해. 운영 스크립트가 이 파일을 Node 로 직접 읽어야 해서 패키지를 거치지 않는다.
+ * 식은 `packages/engines/src/kst.ts` 의 `kstYear` 와 같고 단위 테스트가 둘이 같은 값을 내는지 본다.
+ */
+export function kstYear(at: Date): number {
+  return new Date(at.getTime() + KST_OFFSET_MS).getUTCFullYear();
+}
+
 /** 1970-01-05(월)의 일수. 1970-01-01 이 일수 0 이다 */
 const FIRST_MONDAY_DAY = 4;
 

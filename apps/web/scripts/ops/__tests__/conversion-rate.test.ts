@@ -1,8 +1,9 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 
-import { sqliteD1 } from "@/lib/__tests__/sqliteD1";
+import { sqliteD1, sqliteD1UpTo } from "@/lib/__tests__/sqliteD1";
 import type { D1Database } from "@/lib/db/d1";
+import { createD1SmokeMarkerStore } from "@/server/smoke-marker/smoke-marker-store";
 
 import { main } from "../conversion-rate";
 
@@ -37,6 +38,37 @@ describe("conversion-rate 스크립트", () => {
       ratePercent: 50,
       orphanPaid: 0,
     });
+  });
+
+  it("표지가 붙은 결과 둘이 있으면 그 둘을 뺀 결과 수와 뺀 수 2 를 끝 JSON 줄에 낸다", async () => {
+    const db = sqliteD1();
+    await seed(db);
+    for (const id of ["m1", "m2"]) {
+      await db
+        .prepare("insert into readings (id, nickname, input, created_at) values (?, ?, ?, ?)")
+        .bind(id, null, "{}", "2026-11-03T12:00:00+09:00")
+        .run();
+    }
+    await createD1SmokeMarkerStore(db).addMarkers(["m1", "m2"], "smoke-20261114T120000Z-a1b2c3", new Date("2026-11-04T00:00:00Z"));
+
+    const result = await main(["--from", FROM, "--to", TO, "--local"], { openDb: () => db });
+
+    expect(result.exitCode).toBe(0);
+    expect(result.lines).toContain("뺀 표지 결과 수: 2");
+    expect(JSON.parse(result.lines.at(-1) ?? "{}")).toMatchObject({
+      results: 2,
+      convertedResults: 1,
+      ratePercent: 50,
+      excludedMarked: 2,
+    });
+  });
+
+  it("표지 표가 없는 DB(이관 0009 전)면 종료 코드 1 과 실패 줄을 낸다", async () => {
+    const result = await main(["--from", FROM, "--to", TO, "--local"], { openDb: () => sqliteD1UpTo(8) });
+
+    expect(result.exitCode).toBe(1);
+    expect(result.lines).toHaveLength(1);
+    expect(result.lines[0]).toMatch(/^실패: /);
   });
 
   it.each([

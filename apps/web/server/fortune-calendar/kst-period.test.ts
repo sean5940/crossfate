@@ -46,8 +46,10 @@ describe("kstYear: 실행기 시간대와 상관없이 한국 시각의 해를 �
     else process.env.TZ = originalTz;
   });
 
-  it("축 패키지가 내보내는 kstYear 와 이 모듈의 kstYear 는 같은 함수다", () => {
-    expect(kstYear).toBe(axesKstYear);
+  it("축 패키지가 내보내는 kstYear 와 이 모듈의 kstYear 는 해가 바뀌는 순간의 앞뒤에서 같은 해를 낸다", () => {
+    const instants = ["2025-12-31T14:59:59.999Z", "2025-12-31T15:00:00Z", "2026-12-31T14:59:59.999Z", "2026-12-31T15:00:00Z"];
+
+    expect(instants.map((iso) => kstYear(new Date(iso)))).toEqual(instants.map((iso) => axesKstYear(new Date(iso))));
   });
 
   it.each(["UTC", "Asia/Seoul", "Pacific/Kiritimati", "Pacific/Pago_Pago"])(

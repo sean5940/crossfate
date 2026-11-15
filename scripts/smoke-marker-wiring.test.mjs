@@ -26,6 +26,12 @@ describe("smoke.mjs 대상 막기 위치", () => {
     expect(guard).toBeLessThan(at("const browser = await launch();"));
   });
 
+  it("시작 줄을 내는 가드 호출은 대상 막기와 영어판 모드 분기 뒤다", () => {
+    const guarded = at("runGuardedSmoke({");
+    expect(guarded).toBeGreaterThan(at("guardSmokeTarget("));
+    expect(guarded).toBeGreaterThan(at("process.exit(await runGlobalMode(globalArgs))"));
+  });
+
   it("막힌 줄을 표준 오류에 쓰고 그 종료 코드로 끝낸다", () => {
     const guard = at("guardSmokeTarget(");
     const block = smokeSource.slice(guard, guard + 300);
@@ -68,14 +74,50 @@ describe("smoke.mjs 결과 아이디 모으기와 끝 확인", () => {
     expect(flow.match(/await noteMatchResults\(page\);/g)?.length ?? 0).toBe(1);
   });
 
-  it("끝 확인은 브라우저를 닫고 합계를 낸 뒤 한 번만 부르고 그 종료 코드로 끝낸다", () => {
-    expect(count(/finishSmokeRun\(/g)).toBe(1);
-    const finish = at("finishSmokeRun({");
-    expect(finish).toBeGreaterThan(smokeSource.lastIndexOf("await browser.close();"));
-    expect(finish).toBeGreaterThan(at("summarizeResults(results)"));
-    expect(smokeSource).toContain("stepsExitCode: summary.exitCode");
-    expect(smokeSource).toContain("process.exit(finished.exitCode)");
+  it("결과 아이디는 가드가 넘긴 기록기에만 넣는다", () => {
+    expect(count(/smokeRecorder\.addResultId\(/g)).toBe(2);
+    expect(smokeSource).not.toMatch(/\bresultIds\.add\(/);
+    const flow = smokeSource.match(/async function legacyFlow\(recorder\) \{[\s\S]*?\n}\n/)?.[0] ?? "";
+    expect(flow).toContain("smokeRecorder = recorder;");
+  });
+
+  it("궁합 화면에서 결과 아이디를 둘 모으지 못하면 실패로 기록한다", () => {
+    const helper = smokeSource.match(/async function noteMatchResults[\s\S]*?\n}\n/)?.[0] ?? "";
+    expect(helper).toMatch(/check\("궁합 화면에서 두 사람의 결과 아이디를 모은다", collected >= 2/);
+  });
+
+  it("기존 모드 흐름은 가드 한 번으로 감싸고 그 반환 종료 코드로 끝낸다", () => {
+    expect(count(/runGuardedSmoke\(/g)).toBe(1);
+    expect(count(/finishSmokeRun\(/g)).toBe(0);
+    const guarded = at("runGuardedSmoke({");
+    const call = smokeSource.slice(guarded, smokeSource.indexOf("});", guarded));
+    expect(call).toContain("body: legacyFlow");
+    expect(call).toContain("logError: console.error");
+    expect(smokeSource.slice(guarded)).toContain("process.exit(guarded.exitCode)");
     expect(smokeSource).not.toContain("process.exit(summary.exitCode)");
+  });
+
+  it("body 함수는 브라우저를 finally 에서 닫고 합계의 종료 코드를 돌려주며 프로세스를 끝내지 않는다", () => {
+    const flow = smokeSource.match(/async function legacyFlow\(recorder\) \{[\s\S]*?\n}\n/)?.[0] ?? "";
+    const steps = smokeSource.match(/async function legacySteps\([\s\S]*?\n}\n}\n/)?.[0] ?? "";
+    expect(flow, "legacyFlow 본문").not.toBe("");
+    expect(steps, "legacySteps 본문").not.toBe("");
+    expect(flow.indexOf("await browser.close();")).toBeGreaterThan(flow.indexOf("} finally {"));
+    expect(flow.indexOf("const summary = summarizeResults(results);")).toBeGreaterThan(flow.indexOf("await browser.close();"));
+    expect(flow).toContain("return summary.exitCode;");
+    expect(flow).toContain("await legacySteps(");
+    expect(flow).not.toMatch(/process\.exit/);
+    expect(steps).not.toMatch(/process\.exit/);
+  });
+
+  it("process.exit 는 브라우저를 띄우기 전 세 자리와 가드 반환으로 끝내는 한 자리뿐이다", () => {
+    const exits = [...smokeSource.matchAll(/process\.exit(?:Code)?\b[^\n]*/g)].map((m) => m[0]);
+    expect(exits).toEqual([
+      "process.exit(2);",
+      "process.exit(targetGuard.exitCode);",
+      "process.exit(await runGlobalMode(globalArgs));",
+      "process.exit(guarded.exitCode);",
+    ]);
   });
 });
 

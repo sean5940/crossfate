@@ -18,10 +18,13 @@ import { getRevisitReportStore } from "../../server/metrics/revisit-store.ts";
 import type { RevisitReportStore } from "../../server/metrics/revisit-store.ts";
 import { getWeeklyViewStore } from "../../server/metrics/weekly-views.ts";
 import type { WeeklyViewStore } from "../../server/metrics/weekly-views.ts";
+import { getSmokeMarkerStore } from "../../server/smoke-marker/smoke-marker-store.ts";
+import type { SmokeMarkerStore } from "../../server/smoke-marker/smoke-marker-store.ts";
 import type { OpsResult, OpsTarget } from "./ops-cli.ts";
 import {
   createWranglerResultCreatedSource,
   createWranglerRevisitReportStore,
+  createWranglerSmokeMarkerSource,
   createWranglerWeeklyViewStore,
 } from "./revisit-wrangler.ts";
 
@@ -41,6 +44,8 @@ export interface RevisitStores {
   views: WeeklyViewStore;
   reports: RevisitReportStore;
   results: ResultCreatedSource;
+  /** `yearly-revisit` 만 쓴다. 표지 결과를 분모와 분자에서 뺀다. */
+  markers: Pick<SmokeMarkerStore, "listMarkedResultIds">;
 }
 
 export interface RevisitDeps {
@@ -121,7 +126,12 @@ export function parseRevisitArgs(
 /** 대상 인자가 있으면 wrangler 어댑터를, 없으면 앱의 저장소 getter 를 쓴다. */
 export function openRevisitStores(target: OpsTarget | null, wranglerEnv: string | null): RevisitStores {
   if (target === null) {
-    return { views: getWeeklyViewStore(), reports: getRevisitReportStore(), results: getResultCreatedSource() };
+    return {
+      views: getWeeklyViewStore(),
+      reports: getRevisitReportStore(),
+      results: getResultCreatedSource(),
+      markers: getSmokeMarkerStore(),
+    };
   }
   // `refund-adapters.mjs` 의 기본값 `wranglerEnv = null` 을 타입 추론이 null 만 받는 것으로 읽는다. 실제로는 환경 이름 문자열도 받는다.
   const d1 = createWranglerD1({ target, wranglerEnv: wranglerEnv as null });
@@ -129,6 +139,7 @@ export function openRevisitStores(target: OpsTarget | null, wranglerEnv: string 
     views: createWranglerWeeklyViewStore(d1),
     reports: createWranglerRevisitReportStore(d1),
     results: createWranglerResultCreatedSource(d1),
+    markers: createWranglerSmokeMarkerSource(d1),
   };
 }
 

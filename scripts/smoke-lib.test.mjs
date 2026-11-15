@@ -26,6 +26,7 @@ import {
   detectPaymentMode,
   finishSmokeRun,
   formatSkipLine,
+  formatSmokeRunStart,
   formatSmokeRunSummary,
   guardSmokeTarget,
   isLocalDevTarget,
@@ -34,6 +35,7 @@ import {
   paidStepPlan,
   parseSmokeArgs,
   resultIdFromUrl,
+  runGuardedSmoke,
   skipResult,
   smokeBrowserContextOptions,
   smokeMarkerHeaders,
@@ -505,5 +507,187 @@ describe("실행 마무리", () => {
     expect(quiet.result.summary).toMatchObject({ markerCheck: "skipped", unmarkedResultIds: null });
     const failedSteps = await finish(jsonAnswer({ unmarked: [] }), { token: null, stepsExitCode: 1 });
     expect(failedSteps.result.exitCode).toBe(1);
+  });
+
+  it("새 인자 둘을 false 로 주면 인자 없이 부른 것과 요약 줄·종료 코드가 같다", async () => {
+    for (const answer of [jsonAnswer({ unmarked: [] }), jsonAnswer({ unmarked: ["r2"] }), jsonAnswer({}, 404)]) {
+      const plain = await finish(answer);
+      const explicit = await finish(answer, { aborted: false, abortOnCheckFailure: false });
+      expect(explicit.logs).toEqual(plain.logs);
+      expect(explicit.result).toEqual(plain.result);
+      expect("aborted" in plain.result.summary).toBe(false);
+    }
+  });
+
+  it("흐름 실패(aborted)면 아이디가 있을 때 확인을 한 번 하고 중단 칸을 달며 종료 코드 1 이다", async () => {
+    const { result, calls, logs } = await finish(jsonAnswer({ unmarked: [] }), { aborted: true });
+    expect(calls).toHaveLength(1);
+    expect(result).toMatchObject({ exitCode: 1, requests: 1 });
+    expect(result.summary).toMatchObject({ markerCheck: "ok", unmarkedResultIds: [], aborted: true });
+    expect(logs.at(-1)).toBe(formatSmokeRunSummary(result.summary));
+  });
+
+  it("흐름 실패(aborted)이고 아이디가 0개면 토큰이 있어도 요청 없이 skipped 다", async () => {
+    const { result, calls } = await finish(jsonAnswer({ unmarked: [] }), { aborted: true, resultIds: [] });
+    expect(calls).toHaveLength(0);
+    expect(result).toMatchObject({ exitCode: 1, requests: 0 });
+    expect(result.summary).toMatchObject({ markerCheck: "skipped", resultIds: [], aborted: true });
+  });
+
+  it("흐름 실패(aborted)이고 토큰이 없으면 요청 없이 skipped 이고 중단 칸을 단다", async () => {
+    const { result, calls } = await finish(jsonAnswer({ unmarked: [] }), { aborted: true, token: null });
+    expect(calls).toHaveLength(0);
+    expect(result.exitCode).toBe(1);
+    expect(result.summary).toMatchObject({ markerCheck: "skipped", aborted: true });
+  });
+
+  it("abortOnCheckFailure 는 끝 확인이 failed 일 때만 중단 칸을 단다", async () => {
+    const failed = await finish(jsonAnswer({}, 404), { abortOnCheckFailure: true });
+    expect(failed.result.summary.aborted).toBe(true);
+    expect(failed.result.exitCode).toBe(1);
+    const leaked = await finish(jsonAnswer({ unmarked: ["r2"] }), { abortOnCheckFailure: true });
+    expect("aborted" in leaked.result.summary).toBe(false);
+    const quiet = await finish(jsonAnswer({ unmarked: [] }), { abortOnCheckFailure: true, token: null });
+    expect("aborted" in quiet.result.summary).toBe(false);
+    expect(quiet.result.exitCode).toBe(0);
+  });
+});
+
+describe("실행 요약과 시작 줄의 꼴", () => {
+  const base = {
+    kind: "smoke_run_summary",
+    runId: RUN_ID,
+    baseUrl: BASE,
+    resultIds: ["r1"],
+    unmarkedResultIds: null,
+    markerCheck: "failed",
+  };
+
+  it("중단된 요약만 markerCheck 뒤에 aborted 칸을 붙이고 아니면 1증분 여섯 칸 줄이다", () => {
+    expect(Object.keys(JSON.parse(formatSmokeRunSummary({ ...base, aborted: true })))).toEqual([
+      "kind",
+      "runId",
+      "baseUrl",
+      "resultIds",
+      "unmarkedResultIds",
+      "markerCheck",
+      "aborted",
+    ]);
+    expect(formatSmokeRunSummary({ ...base, aborted: true }).endsWith(',"markerCheck":"failed","aborted":true}')).toBe(true);
+    expect(formatSmokeRunSummary(base)).toBe(
+      `{"kind":"smoke_run_summary","runId":"${RUN_ID}","baseUrl":"${BASE}","resultIds":["r1"],"unmarkedResultIds":null,"markerCheck":"failed"}`,
+    );
+  });
+
+  it("시작 줄은 kind·runId·origin·UTC 시각 네 칸이다", () => {
+    const line = formatSmokeRunStart({
+      runId: RUN_ID,
+      baseUrl: `${BASE}/birth?x=1`,
+      startedAt: new Date("2026-11-15T21:00:00+09:00"),
+    });
+    expect(line).toBe(
+      `{"kind":"smoke_run_start","runId":"${RUN_ID}","baseUrl":"${BASE}","startedAt":"2026-11-15T12:00:00.000Z"}`,
+    );
+  });
+});
+
+describe("연기 테스트 가드", () => {
+  const okFetch = async () =>
+    new Response(JSON.stringify({ unmarked: [] }), { status: 200, headers: { "content-type": "application/json" } });
+
+  const guard = async (body, overrides = {}) => {
+    const calls = [];
+    const log = [];
+    const logError = [];
+    const send = overrides.fetch ?? okFetch;
+    const res = await runGuardedSmoke({
+      baseUrl: BASE,
+      token: TOKEN,
+      runId: RUN_ID,
+      now: () => new Date("2026-11-15T21:00:00+09:00"),
+      log: (line) => log.push(line),
+      logError: (line) => logError.push(line),
+      body,
+      ...overrides,
+      fetch: async (url, init) => {
+        calls.push({ url, init });
+        return send(url, init);
+      },
+    });
+    return { res, log, logError, calls };
+  };
+
+  it("기록기는 같은 아이디를 한 번만 넣은 순서로 확인 경로에 넘긴다", async () => {
+    const { res, calls } = await guard(async (recorder) => {
+      recorder.addResultId("b");
+      recorder.addResultId("a");
+      recorder.addResultId("b");
+      expect(recorder.resultIds()).toEqual(["b", "a"]);
+      return 0;
+    });
+    expect(JSON.parse(calls[0].init.body)).toEqual({ resultIds: ["b", "a"] });
+    expect(res.summary.resultIds).toEqual(["b", "a"]);
+    expect(res.exitCode).toBe(0);
+  });
+
+  it("시작 줄은 body 를 부르기 전에 한 번 낸다", async () => {
+    const seen = [];
+    const log = [];
+    await guard(
+      async () => {
+        seen.push(log.length);
+        return 0;
+      },
+      { log: (line) => log.push(line) },
+    );
+    expect(seen).toEqual([1]);
+    expect(JSON.parse(log[0]).kind).toBe("smoke_run_start");
+    expect(log.filter((line) => line.includes('"smoke_run_start"'))).toHaveLength(1);
+  });
+
+  it("Error 가 아닌 값을 던져도 가드는 던지지 않고 error 사유와 첫 줄만 남긴다", async () => {
+    const { res, logError } = await guard(async () => {
+      throw "두 줄\n둘째 줄";
+    });
+    expect(res).toMatchObject({ exitCode: 1, aborted: true });
+    expect(logError).toEqual(["smoke_run_aborted reason=error error=Error: 두 줄"]);
+  });
+
+  it("흐름이 통과해도 끝 확인이 실패하면 marker_check_failed 중단 요약이다", async () => {
+    const { res, logError } = await guard(
+      async (recorder) => {
+        recorder.addResultId("r1");
+        return 0;
+      },
+      { fetch: async () => new Response("{}", { status: 404 }) },
+    );
+    expect(res).toMatchObject({ exitCode: 1, aborted: true });
+    expect(res.summary).toMatchObject({ markerCheck: "failed", aborted: true });
+    expect(logError).toEqual(["smoke_run_aborted reason=marker_check_failed"]);
+  });
+
+  it("오류 이름은 던진 오류의 이름을 쓴다", async () => {
+    const { logError } = await guard(async () => {
+      throw new TypeError("page 없음");
+    });
+    expect(logError).toEqual(["smoke_run_aborted reason=error error=TypeError: page 없음"]);
+  });
+
+  it("토큰 없는 로컬 실행에서 흐름이 통과하면 중단 표시가 없고 0 으로 끝난다", async () => {
+    const { res, logError, calls } = await guard(async (recorder) => {
+      recorder.addResultId("r1");
+      return 0;
+    }, { token: null });
+    expect(calls).toHaveLength(0);
+    expect(res).toMatchObject({ exitCode: 0, aborted: false });
+    expect(res.summary.markerCheck).toBe("skipped");
+    expect(logError).toEqual([]);
+  });
+
+  it("토큰 없는 로컬 실행에서 단계가 실패하면 step_failed 중단 요약이다", async () => {
+    const { res, logError } = await guard(async () => 1, { token: null });
+    expect(res).toMatchObject({ exitCode: 1, aborted: true });
+    expect(res.summary).toMatchObject({ markerCheck: "skipped", aborted: true });
+    expect(logError).toEqual(["smoke_run_aborted reason=step_failed"]);
   });
 });

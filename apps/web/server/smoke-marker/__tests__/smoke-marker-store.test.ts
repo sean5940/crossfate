@@ -39,6 +39,20 @@ function withBatchSpy(db: D1Database) {
   return { db: { prepare: db.prepare.bind(db), batch } as D1Database, batch };
 }
 
+/** 준비한 SQL 문장과 batch 호출을 받아 적는 포장이다. */
+function withPrepareSpy(db: D1Database) {
+  const prepared: string[] = [];
+  const batch = vi.fn(db.batch.bind(db)) as unknown as D1Database["batch"] & ReturnType<typeof vi.fn>;
+  const wrapped = {
+    prepare: (sql: string) => {
+      prepared.push(sql);
+      return db.prepare(sql);
+    },
+    batch,
+  } as D1Database;
+  return { db: wrapped, batch, prepared };
+}
+
 describe("D1 표지 저장소", () => {
   it("표지 둘을 더하면 added 가 2 이고 행마다 now 의 UTC ISO 시각과 실행 아이디가 남는다", async () => {
     const db = sqliteD1();
@@ -141,6 +155,68 @@ describe("D1 표지 저장소", () => {
     expect((await markerRows(db)).map((row) => row.result_id)).toEqual([saved.id]);
   });
 
+  it("표지 행이 있는 아이디만 받은 순서대로 실행 아이디와 함께 내고 없는 아이디와 중복은 뺀다", async () => {
+    const store = createD1SmokeMarkerStore(sqliteD1());
+    await store.addMarkers(["b"], RUN_B, NOW_B);
+    await store.addMarkers(["a"], RUN_A, NOW_A);
+
+    expect(await store.listMarkers(["z", "a", "b", "a"])).toEqual([
+      { resultId: "a", runId: RUN_A },
+      { resultId: "b", runId: RUN_B },
+    ]);
+  });
+
+  it("190개를 물어도 90개 단위 경계(89·90)와 끝 조각의 표지가 받은 순서대로 나온다", async () => {
+    const store = createD1SmokeMarkerStore(sqliteD1());
+    const ids = Array.from({ length: 190 }, (_, index) => `r${String(index).padStart(3, "0")}`);
+    // 저장 순서를 뒤집어 두어 결과 순서가 저장 순서가 아니라 받은 순서임을 본다.
+    await store.addMarkers(["r180", "r090", "r089"], RUN_A, NOW_A);
+
+    expect(await store.listMarkers(ids)).toEqual([
+      { resultId: "r089", runId: RUN_A },
+      { resultId: "r090", runId: RUN_A },
+      { resultId: "r180", runId: RUN_A },
+    ]);
+  });
+
+  it("빈 목록을 물으면 listMarkers 는 빈 목록을 내고 db 를 부르지 않는다", async () => {
+    const { db, prepared } = withPrepareSpy(sqliteD1());
+
+    expect(await createD1SmokeMarkerStore(db).listMarkers([])).toEqual([]);
+    expect(prepared).toEqual([]);
+  });
+
+  it("과거분 표지만 지우고 연기 테스트·대문자 Backfill- 표지와 표지 없는 아이디는 남기거나 건너뛴다", async () => {
+    const db = sqliteD1();
+    const store = createD1SmokeMarkerStore(db);
+    await store.addMarkers(["w1", "w2"], "backfill-20261115T130000Z", NOW_A);
+    await store.addMarkers(["m1"], RUN_A, NOW_A);
+    await store.addMarkers(["o1"], "Backfill-x", NOW_A);
+
+    const result = await store.removeBackfillMarkers(["w1", "m1", "o1", "none", "w1"]);
+
+    expect(result).toEqual({ removed: ["w1"] });
+    expect((await markerRows(db)).map((row) => row.result_id)).toEqual(["m1", "o1", "w2"]);
+  });
+
+  it("빈 목록을 지우면 removed 가 비고 쓰기 묶음도 문장 준비도 부르지 않는다", async () => {
+    const { db, batch, prepared } = withPrepareSpy(sqliteD1());
+
+    expect(await createD1SmokeMarkerStore(db).removeBackfillMarkers([])).toEqual({ removed: [] });
+    expect(batch).not.toHaveBeenCalled();
+    expect(prepared).toEqual([]);
+  });
+
+  it("지우는 문장의 접두 조건이 ADR-0038 에 적힌 글자와 같다", async () => {
+    const { db, prepared } = withPrepareSpy(sqliteD1());
+
+    await createD1SmokeMarkerStore(db).removeBackfillMarkers(["w1"]);
+
+    expect(prepared).toHaveLength(1);
+    expect(prepared[0]).toMatch(/^delete from smoke_markers where /);
+    expect(prepared[0]).toContain("substr(run_id, 1, 9) = 'backfill-'");
+  });
+
   it("표지 insert 문장을 결과 insert 와 한 묶음에 넣으면 두 행이 함께 생긴다", async () => {
     const db = sqliteD1();
 
@@ -211,6 +287,24 @@ describe("파일 표지 저장소", () => {
     const after = await loadFileDb(dir);
     expect(after.smokeMarkers).toEqual({ r1: { markedAt: NOW_A.toISOString(), runId: RUN_A } });
     expect(after.readings).toEqual({ r1: reading });
+  });
+
+  it("두 새 메서드가 D1 구현과 같은 값을 낸다 (받은 순서, 과거분만 삭제, 빈 목록과 파일 없음)", async () => {
+    const dir = await tempDir();
+    const store = createFileSmokeMarkerStore(dir);
+    expect(await store.listMarkers(["a"])).toEqual([]);
+    expect(await store.removeBackfillMarkers(["a"])).toEqual({ removed: [] });
+    await store.addMarkers(["w1"], "backfill-20261115T130000Z", NOW_A);
+    await store.addMarkers(["m1"], RUN_A, NOW_A);
+    await store.addMarkers(["o1"], "Backfill-x", NOW_A);
+
+    expect(await store.listMarkers(["z", "m1", "w1", "m1"])).toEqual([
+      { resultId: "m1", runId: RUN_A },
+      { resultId: "w1", runId: "backfill-20261115T130000Z" },
+    ]);
+    expect(await store.removeBackfillMarkers(["w1", "m1", "o1", "none"])).toEqual({ removed: ["w1"] });
+    expect(Object.keys((await loadFileDb(dir)).smokeMarkers ?? {})).toEqual(["m1", "o1"]);
+    expect(await store.removeBackfillMarkers([])).toEqual({ removed: [] });
   });
 
   it("표지 칸이 없는 파일은 읽어 다시 저장해도 표지 칸이 새로 생기지 않는다", async () => {

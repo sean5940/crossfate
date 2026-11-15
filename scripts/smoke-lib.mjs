@@ -361,14 +361,16 @@ export function resultIdFromUrl(url) {
 
 /**
  * 실행 요약을 JSON 한 줄로 낸다. 호출자 객체의 키 순서와 상관없이 키를 아래 순서로 고정해
- * 같은 요약이면 글자까지 같은 줄이 나온다.
+ * 같은 요약이면 글자까지 같은 줄이 나온다. 중단된 실행(`aborted` 가 true)만 끝에 `"aborted":true` 를 붙이고
+ * 그 밖의 요약은 1증분과 글자까지 같은 여섯 칸 줄이다(ADR-0038 2.2).
  *
- * @param {{ kind: "smoke_run_summary", runId: string, baseUrl: string, resultIds: string[], unmarkedResultIds: string[] | null, markerCheck: "ok" | "skipped" | "failed" }} summary
+ * @param {{ kind: "smoke_run_summary", runId: string, baseUrl: string, resultIds: string[], unmarkedResultIds: string[] | null, markerCheck: "ok" | "skipped" | "failed", aborted?: true }} summary
  * @returns {string}
  */
 export function formatSmokeRunSummary(summary) {
   const { kind, runId, baseUrl, resultIds, unmarkedResultIds, markerCheck } = summary;
-  return JSON.stringify({ kind, runId, baseUrl, resultIds, unmarkedResultIds, markerCheck });
+  const line = { kind, runId, baseUrl, resultIds, unmarkedResultIds, markerCheck };
+  return JSON.stringify(summary.aborted === true ? { ...line, aborted: true } : line);
 }
 
 /**
@@ -388,17 +390,35 @@ export function guardSmokeTarget({ baseUrl, token }) {
  * 확인 경로가 200 이 아니거나 던지거나 본문 꼴이 틀리면 markerCheck 는 failed 다.
  * 기존 단계가 실패했어도(stepsExitCode 1) 확인과 요약은 낸다.
  *
- * @param {{ baseUrl: string, token: string | null, runId: string, resultIds: readonly string[], stepsExitCode: 0 | 1, fetch: typeof fetch, log: (line: string) => void }} options
- * @returns {Promise<{ exitCode: 0 | 1, summary: { kind: "smoke_run_summary", runId: string, baseUrl: string, resultIds: string[], unmarkedResultIds: string[] | null, markerCheck: "ok" | "skipped" | "failed" }, requests: number }>}
+ * 선택 인자 둘(ADR-0038 2.2)은 기본값이 거짓이고 둘 다 거짓이면 1증분 동작·출력 그대로다.
+ * - `aborted` 참(흐름 실패): 요약에 `aborted: true` 를 달고 종료 코드는 늘 1 이다. 모은 아이디가 0 이면
+ *   결과를 만들기 전에 멈춘 실행이라 확인 요청을 보내지 않고 markerCheck 는 skipped 다.
+ * - `abortOnCheckFailure` 참: 끝 확인이 failed 로 끝나면 요약에 `aborted: true` 를 단다.
+ *
+ * @param {{ baseUrl: string, token: string | null, runId: string, resultIds: readonly string[], stepsExitCode: 0 | 1, fetch: typeof fetch, log: (line: string) => void, aborted?: boolean, abortOnCheckFailure?: boolean }} options
+ * @returns {Promise<{ exitCode: 0 | 1, summary: { kind: "smoke_run_summary", runId: string, baseUrl: string, resultIds: string[], unmarkedResultIds: string[] | null, markerCheck: "ok" | "skipped" | "failed", aborted?: true }, requests: number }>}
  */
-export async function finishSmokeRun({ baseUrl, token, runId, resultIds, stepsExitCode, fetch: send, log }) {
+export async function finishSmokeRun({
+  baseUrl,
+  token,
+  runId,
+  resultIds,
+  stepsExitCode,
+  fetch: send,
+  log,
+  aborted = false,
+  abortOnCheckFailure = false,
+}) {
   const origin = new URL(baseUrl).origin;
   const ids = [...resultIds];
+  const flowAborted = aborted === true;
   let unmarkedResultIds = null;
   let markerCheck = "skipped";
   let requests = 0;
 
-  if (token && ids.length === 0) {
+  if (flowAborted && ids.length === 0) {
+    // 결과를 만들기 전에 멈춘 실행은 남은 결과가 없다. 확인 요청 없이 skipped 로 둔다.
+  } else if (token && ids.length === 0) {
     // 토큰을 주고 돌린 실행이 결과 아이디를 하나도 못 모았으면 모으는 쪽이 깨진 것이다.
     // 초록으로 끝내면 표지 누락을 놓치므로 확인 실패로 센다.
     markerCheck = "failed";
@@ -427,8 +447,10 @@ export async function finishSmokeRun({ baseUrl, token, runId, resultIds, stepsEx
   }
 
   const summary = { kind: "smoke_run_summary", runId, baseUrl: origin, resultIds: ids, unmarkedResultIds, markerCheck };
+  if (flowAborted || (abortOnCheckFailure === true && markerCheck === "failed")) summary.aborted = true;
   log(formatSmokeRunSummary(summary));
-  const failed = stepsExitCode === 1 || markerCheck === "failed" || (unmarkedResultIds?.length ?? 0) > 0;
+  const failed =
+    flowAborted || stepsExitCode === 1 || markerCheck === "failed" || (unmarkedResultIds?.length ?? 0) > 0;
   return { exitCode: failed ? 1 : 0, summary, requests };
 }
 
@@ -466,4 +488,90 @@ export function smokeContextOptions(extra) {
  */
 export function newSmokeContext(browser, extra) {
   return browser.newContext(smokeContextOptions(extra));
+}
+
+/**
+ * 실행 시작 줄이다. JSON 한 줄
+ * `{"kind":"smoke_run_start","runId":…,"baseUrl":<origin>,"startedAt":<UTC Z ISO>}` 을 낸다.
+ * 강제 종료로 요약이 없는 실행도 운영자가 이 줄의 시각을 표지 점검 `--window --from` 에 옮긴다.
+ *
+ * @param {{ runId: string, baseUrl: string, startedAt: Date }} start
+ * @returns {string}
+ */
+export function formatSmokeRunStart({ runId, baseUrl, startedAt }) {
+  return JSON.stringify({
+    kind: "smoke_run_start",
+    runId,
+    baseUrl: new URL(baseUrl).origin,
+    startedAt: startedAt.toISOString(),
+  });
+}
+
+/**
+ * 결과 아이디를 모으는 기록기다. 같은 아이디는 한 번만, 넣은 순서로 둔다.
+ *
+ * @returns {{ addResultId(id: string): void, resultIds(): string[] }}
+ */
+function newSmokeRunRecorder() {
+  const ids = new Set();
+  return {
+    addResultId(id) {
+      ids.add(id);
+    },
+    resultIds() {
+      return [...ids];
+    },
+  };
+}
+
+/** 던진 값을 `<이름>: <메시지 첫 줄>` 로 줄인다. */
+function describeThrown(thrown) {
+  const name = thrown instanceof Error ? thrown.name : "Error";
+  const message = thrown instanceof Error ? thrown.message : String(thrown);
+  return `${name}: ${message.split("\n")[0]}`;
+}
+
+/**
+ * 기존 모드 흐름을 감싸는 가드다(ADR-0038 2.2). 시작 줄 → body → finishSmokeRun 순서로 돈다.
+ * body 가 던졌거나 1 을 돌려주면 흐름 실패라 요약에 `aborted: true` 를 달고 1 로 끝난다.
+ * 흐름은 통과했지만 끝 확인이 failed 여도 중단 표시를 단다. 중단이면 표준 오류에
+ * `smoke_run_aborted reason=<error|step_failed|marker_check_failed>` 한 줄을 쓴다.
+ * 브라우저 닫기는 body 의 finally 몫이다. body 가 던진 것은 가드가 받아 요약으로 바꾸고 신호 처리기는 걸지 않는다.
+ * baseUrl 이 주소로 읽히지 않으면 시작 줄을 만들 때 던진다(1증분의 finishSmokeRun 과 같은 입력 조건이다).
+ *
+ * @param {{ baseUrl: string, token: string | null, runId: string, now: () => Date, fetch: typeof fetch, log: (line: string) => void, logError: (line: string) => void, body: (recorder: { addResultId(id: string): void, resultIds(): string[] }) => Promise<0 | 1> }} options
+ * @returns {Promise<{ exitCode: 0 | 1, summary: { kind: "smoke_run_summary", runId: string, baseUrl: string, resultIds: string[], unmarkedResultIds: string[] | null, markerCheck: "ok" | "skipped" | "failed", aborted?: true }, requests: number, aborted: boolean }>}
+ */
+export async function runGuardedSmoke({ baseUrl, token, runId, now, fetch: send, log, logError, body }) {
+  log(formatSmokeRunStart({ runId, baseUrl, startedAt: now() }));
+
+  const recorder = newSmokeRunRecorder();
+  let thrown = null;
+  let stepFailed = false;
+  try {
+    stepFailed = (await body(recorder)) !== 0;
+  } catch (error) {
+    thrown = { error };
+  }
+  const flowFailed = thrown !== null || stepFailed;
+
+  const finished = await finishSmokeRun({
+    baseUrl,
+    token,
+    runId,
+    resultIds: recorder.resultIds(),
+    stepsExitCode: flowFailed ? 1 : 0,
+    fetch: send,
+    log,
+    aborted: flowFailed,
+    abortOnCheckFailure: true,
+  });
+
+  const aborted = finished.summary.aborted === true;
+  if (aborted) {
+    if (thrown !== null) logError(`smoke_run_aborted reason=error error=${describeThrown(thrown.error)}`);
+    else if (stepFailed) logError("smoke_run_aborted reason=step_failed");
+    else logError("smoke_run_aborted reason=marker_check_failed");
+  }
+  return { ...finished, aborted };
 }
