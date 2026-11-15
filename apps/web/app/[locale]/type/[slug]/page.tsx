@@ -8,8 +8,11 @@ import { domainCopy, emblemFor, typeNames, type Locale } from "@crossfate/narrat
 import { TypeArt } from "@/components/TypeArt";
 import { uxKeyGL } from "@/components/global-launch/ux-key";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
+import { TypeCtaLink } from "@/components/type-pages/TypeCtaLink";
 import { TypeIndexLink } from "@/components/type-pages/TypeIndexLink";
+import { TypeSystemsSection } from "@/components/type-pages/TypeSystemsSection";
 import { card, cardAccent } from "@/components/ui";
+import { TYPE_PAGE_UI_COPY_KO } from "@/content/type-pages/type-pages.ko";
 import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { pageContext, pageLocale } from "@/i18n/server";
@@ -17,9 +20,12 @@ import { hasTypeArt } from "@/lib/typeArt";
 import { shownAsLine } from "@/lib/typeShownNames";
 import { fromSlug, toSlug } from "@/lib/typeSlug";
 import { crossLocaleTypeSlug } from "@/lib/typeSlugRedirect";
+import { birthInputPath } from "@/server/guides/guide-routing";
 import { alternatesMetadata } from "@/server/seo/alternates";
 import { webPageJsonLdBlock } from "@/server/seo/page-json-ld";
 import { findPublicPage } from "@/server/seo/public-pages";
+import { typeSystemRows } from "@/server/type-pages/type-page-content";
+import { TYPE_INTRO_UX_KEYS } from "@/server/type-pages/ux-key";
 
 type Params = { params: Promise<{ locale: string; slug: string }> };
 
@@ -100,6 +106,10 @@ export default async function TypePage({ params }: Params) {
   });
 
   const shownAs = shownAsLine(found.key as TypeKey, locale);
+  // 네 체계 절·예시·FAQ·버튼 셋은 한국어 유형 페이지에만 그린다. 영어판은 지금 모양 그대로다.
+  const isKo = locale === "ko";
+  const typeKey = found.key as TypeKey;
+  const birthHref = birthInputPath("ko");
 
   const ld = webPageJsonLdBlock(
     findPublicPage(`type:${found.key}`),
@@ -129,7 +139,10 @@ export default async function TypePage({ params }: Params) {
         />
       </div>
 
-      <h1 className="mt-4 text-center font-display text-4xl font-bold text-[var(--color-gold-soft)]">
+      <h1
+        data-ux-key={isKo ? TYPE_INTRO_UX_KEYS.pageTitle : undefined}
+        className="mt-4 text-center font-display text-4xl font-bold text-[var(--color-gold-soft)]"
+      >
         {found.type.name}
       </h1>
       <p className="mt-3 text-center text-[16px] leading-relaxed">{found.type.blurb}</p>
@@ -142,6 +155,17 @@ export default async function TypePage({ params }: Params) {
         <p className="mt-2 text-center text-[13px] leading-relaxed text-[var(--color-muted)]">
           {shownAs}
         </p>
+      )}
+
+      {isKo && (
+        <>
+          <div className="mt-8">
+            <TypeCtaLink typeKey={typeKey} position="top" href={birthHref} variant="primary">
+              {TYPE_PAGE_UI_COPY_KO.ctaLabel}
+            </TypeCtaLink>
+          </div>
+          <TypeSystemsSection rows={typeSystemRows(typeKey)} />
+        </>
       )}
 
       {sections.map((s) => (
