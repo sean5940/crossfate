@@ -477,7 +477,8 @@ try {
       skip(probeName, "/en/birth 가 404 라 영어판이 꺼진 서버다");
     } else {
       await enPage.fill('input[name="date"]', underAgeProbeBirthDate(new Date()));
-      await enPage.locator('form button[type="submit"]').first().click();
+      // 머리말·바닥글의 다른 폼 버튼을 누르지 않게 생년월일 폼의 제출 버튼 Key 로 고른다.
+      await enPage.locator('[data-ux-key="ux.epic_20261104.02.submit_button"]').click();
       const notice = enPage.locator('[data-ux-key="ux.age_limit_off.01.under_age_notice"]');
       const shown = await notice.waitFor({ timeout: 5000 }).then(() => true, () => false);
       const text = shown ? await notice.innerText() : "";
