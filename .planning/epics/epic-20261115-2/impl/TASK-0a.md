@@ -184,10 +184,21 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 2. `group-display-pieces.test.tsx`: 29~32행 `keyNames` 의 `.map(...)` 앞에 `.filter((el) => !(el.getAttribute("data-ux-key") ?? "").startsWith("ux.epic_20261115_2."))` 를 잇는다. `byKey` 는 정확한 값을 찾아 영향이 없다.
 3. 실패에서 통과로 가는 확인: B6 에서 컴포넌트 속성 줄을 먼저 더해 두 시험이 실패하는 것을 보고 위 두 줄을 더해 통과시킨다. 시험 통과 수는 그대로다.
 
-### N.4 V4 인수 시험 견주기(구현 뒤 채움)
+### N.4 V4 인수 시험 견주기
 
-epic root(`cabb0c26`)와 이 브랜치 B6 뒤에서 각각 `corepack pnpm test test/acceptance integration_test/acceptance` 를 돌려 TC 단위로 견준다. 메인 체크아웃의 브랜치는 바꾸지 않고 epic root 쪽은 별도 worktree 에서 돌린다.
+epic root(`cabb0c26`)와 이 브랜치 B6 뒤(`6bd07510`)에서 각각 `corepack pnpm test test/acceptance integration_test/acceptance --reporter=json` 을 돌려 실패 testcase 이름으로 견줬다. epic root 쪽은 별도 detached worktree(`wt-epic-20261115-2-TASK-0a-base`)에서 돌렸다.
 
-| TC-ID | epic root 결과 | 이 브랜치 결과 | 새로 실패한 단언 한 줄 |
-|---|---|---|---|
-| 구현 뒤 채움 | | | |
+**두 쪽 모두 실패(base 부터 red, 이번 변경과 무관)**: TC-epic-20261104-034, TC-result-expectation-gap-035, TC-scripts-smoke-mjs-db-005·006·007·008.
+
+**이 브랜치에서만 실패한 TC**:
+
+| TC-ID | 시험 파일 | epic root | 이 브랜치 | 실패한 단언 한 줄 |
+|---|---|---|---|---|
+| TC-fortune-calendar-025 | `test/acceptance/fortune-calendar/golden-closed-phase.test.tsx` | 통과 | 실패 | 파일 스냅숏 「이 에픽 전 렌더와 같다」 mismatched |
+| TC-fortune-calendar-050 | `test/acceptance/fortune-calendar/golden-non-korean.test.tsx` 95행 `toMatchFileSnapshot` | 통과 | 실패 | 파일 스냅숏 mismatched. 받은 HTML 의 차이는 `MatchShareBox` 주소 `<a>` 에 붙은 `data-ux-key="ux.epic_20261115_2.02.share_url"` 하나 |
+| TC-fortune-calendar-051 | `integration_test/acceptance/fortune-calendar/non-korean-hidden.test.ts` 322행 | 통과 | 실패 | 「한국어가 아닌 렌더의 어긋난 점: expected [ …(32) ] to deeply equal []」 |
+| TC-seo-geo-aeo-010 | `test/acceptance/seo-geo-aeo/golden-private.test.ts` | 통과 | 실패 | 스냅숏 「한국어 개인 결과·궁합·초대 페이지 HTML 이 이 에픽 전과 같고… 1」 mismatched |
+
+넷 모두 단독 재실행(`-t` 로 그 TC 만)에서도 실패했다. TC-050 의 diff 에서 바뀐 글자는 새 Key 속성뿐임을 눈으로 확인했다. 이 브랜치가 렌더를 바꾼 곳은 공유 부품 다섯의 `data-ux-key` 속성뿐이고(새 스텁 모듈은 앱 코드가 아직 부르지 않는다) 넷 모두 결과·궁합·그룹 화면의 HTML 이나 Key 목록을 통째로 견주는 시험이라 원인은 새 Key 속성이다. QA 소유 경로라 고치지 않고 TASK-0d 에 넘긴다.
+
+**흔들림으로 판정한 것**: TC-epic-20261104-027(`test/acceptance/epic-20261104/task2-forms-golden.test.tsx` 261행 「expected { …(2) } to deeply equal { display: …, crashed: false }」)은 전체 실행에서 한 번 실패했지만 단독 재실행에서 통과했다(17건 중 10건 통과·7건 건너뜀). 받은 사람 초대 폼 시험이라 이번 Key 자리(`SendLinkBox` 의 주소 `<p>`)와 화면이 다르다. 새 실패로 세지 않는다.
