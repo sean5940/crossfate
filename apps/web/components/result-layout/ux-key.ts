@@ -1,3 +1,5 @@
+import type { FixedJudgmentGroup } from "@/server/result-view/assemble";
+
 // TASK-0a 스텁. 몸체는 구현 task 가 채운다(ADR-0016 6절).
 export type ResultScreen = "01" | "02" | "03";
 export type ResultElement01 =
@@ -50,6 +52,11 @@ export function timingUxKey(screen: "01", element: TimingElement01): string;
 export function timingUxKey(screen: "02", element: TimingElement02): string;
 export function timingUxKey(screen: "01" | "02", element: TimingElement01 | TimingElement02): string {
   return `ux.e2_e3_54_23.${screen}.${element}`;
+}
+
+/** 고친 판정 묶음 요소의 UX Key(ADR-0033 6절). */
+export function fixedJudgmentUxKey(element: FixedJudgmentGroup): string {
+  return `ux.epic_20261115.01.${element}`;
 }
 
 // 다섯째 시기 덩어리는 다른 브라우저 문맥에만 있다(ADR-0027 6절).
