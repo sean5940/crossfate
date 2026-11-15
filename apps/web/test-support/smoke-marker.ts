@@ -191,3 +191,105 @@ const WRITER_ADAPTERS: Record<string, (context: WriterContext) => Promise<Writer
   },
 };
 
+/** 대체할 모듈 경로다. 모노레포라 원문 꼴과 `@/node_modules/...` 꼴을 함께 건다(docs/conventions.md 5번 섹션). */
+const MOCKED_PATHS = [
+  "server-only",
+  "@/node_modules/server-only/index.js",
+  "next/headers",
+  "@/node_modules/next/headers.js",
+  "next/navigation",
+  "@/node_modules/next/navigation.js",
+  "next/cache",
+  "@/node_modules/next/cache.js",
+  "@/lib/db",
+  "@/server/smoke-marker/smoke-marker-source",
+] as const;
+
+/**
+ * `RESULT_ROW_WRITERS` 의 호출부 하나(기본은 첫 항목)를 그 헤더·시크릿을 실은 요청처럼 부른다.
+ *
+ * 표지 판정은 실제 `resolveSmokeMarker` 가 하고 `smoke-marker-source` 는 헤더와 시크릿만 넣도록 바꾼다.
+ * 저장소는 넘긴 db 위의 D1 구현이고 요청 쿠키·redirect·캐시 무효화는 이 모듈 안의 대역이다.
+ * 호출부가 던지면 `{ status: 500, resultId: null }` 이다. 목록에 없는 호출부를 넘기면 던진다.
+ */
+export async function createPersonalResultViaRequest(options: {
+  db: D1Database;
+  secret: string | null;
+  headers: Readonly<Record<string, string>>;
+  writer?: string;
+}): Promise<WriterOutcome> {
+  const writer = options.writer ?? RESULT_ROW_WRITERS[0];
+  const adapter = writer !== undefined && RESULT_ROW_WRITERS.includes(writer) ? WRITER_ADAPTERS[writer] : undefined;
+  if (adapter === undefined) throw new Error(`결과 행을 쓰는 호출부 목록에 없거나 부를 방법이 없습니다: ${writer}`);
+
+  const { db, secret } = options;
+  const requestHeaders = new Headers(options.headers);
+  const cookieJar = new Map<string, string>();
+  const headersModule = {
+    headers: async () => {
+      const merged = new Headers(requestHeaders);
+      if (cookieJar.size > 0) merged.set("cookie", [...cookieJar].map(([name, value]) => `${name}=${value}`).join("; "));
+      return merged;
+    },
+    cookies: async () => ({
+      get: (name: string) => {
+        const value = cookieJar.get(name);
+        return value === undefined ? undefined : { name, value };
+      },
+      getAll: () => [...cookieJar].map(([name, value]) => ({ name, value })),
+      has: (name: string) => cookieJar.has(name),
+      set: (name: string, value: string) => {
+        cookieJar.set(name, value);
+      },
+      delete: (name: string) => {
+        cookieJar.delete(name);
+      },
+    }),
+  };
+  const navigationModule = {
+    redirect: (url: string) => {
+      throw Object.assign(new Error("NEXT_REDIRECT"), { redirectUrl: url });
+    },
+    notFound: () => {
+      throw new Error("NEXT_NOT_FOUND");
+    },
+  };
+  const cacheModule = { revalidatePath: () => undefined, revalidateTag: () => undefined };
+
+  // 앞선 호출이 읽어 둔 호출부 모듈이 옛 대체를 쥐고 있지 않게 모듈 캐시를 비우고 건다.
+  vi.resetModules();
+  vi.doMock("server-only", () => ({}));
+  vi.doMock("@/node_modules/server-only/index.js", () => ({}));
+  vi.doMock("next/headers", () => headersModule);
+  vi.doMock("@/node_modules/next/headers.js", () => headersModule);
+  vi.doMock("next/navigation", () => navigationModule);
+  vi.doMock("@/node_modules/next/navigation.js", () => navigationModule);
+  vi.doMock("next/cache", () => cacheModule);
+  vi.doMock("@/node_modules/next/cache.js", () => cacheModule);
+  vi.doMock("@/lib/db", () => ({
+    d1Binding: () => db,
+    store: () => d1Store(db),
+    storeKind: () => "d1" as const,
+  }));
+  vi.doMock("@/server/smoke-marker/smoke-marker-source", async () => {
+    const { resolveSmokeMarker } = await import("@/server/smoke-marker/marker");
+    return {
+      getSmokeMarkerSecret: () => secret,
+      getRequestSmokeMarker: () => resolveSmokeMarker(new Headers(requestHeaders), secret),
+    };
+  });
+
+  // 소유 쿠키 서명은 Worker 밖에서 process.env.OWNER_SECRET 을 읽는다(lib/ownership.ts).
+  const previousOwnerSecret = process.env.OWNER_SECRET;
+  process.env.OWNER_SECRET = SUPPORT_OWNER_SECRET;
+  try {
+    return await adapter({ raw: rawDb(db), cookieJar });
+  } catch {
+    return { status: 500, resultId: null };
+  } finally {
+    if (previousOwnerSecret === undefined) delete process.env.OWNER_SECRET;
+    else process.env.OWNER_SECRET = previousOwnerSecret;
+    for (const path of MOCKED_PATHS) vi.doUnmock(path);
+    vi.resetModules();
+  }
+}
