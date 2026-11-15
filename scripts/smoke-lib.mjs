@@ -388,8 +388,10 @@ export function guardSmokeTarget({ baseUrl, token }) {
  * 확인 경로가 200 이 아니거나 던지거나 본문 꼴이 틀리면 markerCheck 는 failed 다.
  * 기존 단계가 실패했어도(stepsExitCode 1) 확인과 요약은 낸다.
  *
- * @param {{ baseUrl: string, token: string | null, runId: string, resultIds: readonly string[], stepsExitCode: 0 | 1, fetch: typeof fetch, log: (line: string) => void }} options
- * @returns {Promise<{ exitCode: 0 | 1, summary: { kind: "smoke_run_summary", runId: string, baseUrl: string, resultIds: string[], unmarkedResultIds: string[] | null, markerCheck: "ok" | "skipped" | "failed" }, requests: number }>}
+ * 선택 인자 `aborted`·`abortOnCheckFailure` 는 받기만 한다(ADR-0038 6절). 둘의 동작은 뒤 task 가 채운다.
+ *
+ * @param {{ baseUrl: string, token: string | null, runId: string, resultIds: readonly string[], stepsExitCode: 0 | 1, fetch: typeof fetch, log: (line: string) => void, aborted?: boolean, abortOnCheckFailure?: boolean }} options
+ * @returns {Promise<{ exitCode: 0 | 1, summary: { kind: "smoke_run_summary", runId: string, baseUrl: string, resultIds: string[], unmarkedResultIds: string[] | null, markerCheck: "ok" | "skipped" | "failed", aborted?: true }, requests: number }>}
  */
 export async function finishSmokeRun({ baseUrl, token, runId, resultIds, stepsExitCode, fetch: send, log }) {
   const origin = new URL(baseUrl).origin;
@@ -430,4 +432,36 @@ export async function finishSmokeRun({ baseUrl, token, runId, resultIds, stepsEx
   log(formatSmokeRunSummary(summary));
   const failed = stepsExitCode === 1 || markerCheck === "failed" || (unmarkedResultIds?.length ?? 0) > 0;
   return { exitCode: failed ? 1 : 0, summary, requests };
+}
+
+/**
+ * 실행 시작 줄이다. 몸체는 JSON 한 줄
+ * `{"kind":"smoke_run_start","runId":…,"baseUrl":<origin>,"startedAt":<UTC Z ISO>}` 을 낸다.
+ * 지금은 스텁이라 빈 문자열이다.
+ *
+ * @param {{ runId: string, baseUrl: string, startedAt: Date }} start
+ * @returns {string}
+ */
+export function formatSmokeRunStart(start) {
+  return "";
+}
+
+/**
+ * 기존 모드 흐름을 감싸는 가드다(ADR-0038 2.2). 몸체는 시작 줄 → body → finishSmokeRun 순서로 돌고
+ * 흐름이 실패하면 요약에 aborted 를 달며 자기는 던지지 않는다.
+ * 지금은 스텁이라 body 를 부르지 않고 빈 요약을 낸다.
+ *
+ * @param {{ baseUrl: string, token: string | null, runId: string, now: () => Date, fetch: typeof fetch, log: (line: string) => void, logError: (line: string) => void, body: (recorder: { addResultId(id: string): void, resultIds(): string[] }) => Promise<0 | 1> }} options
+ * @returns {Promise<{ exitCode: 0 | 1, summary: { kind: "smoke_run_summary", runId: string, baseUrl: string, resultIds: string[], unmarkedResultIds: string[] | null, markerCheck: "ok" | "skipped" | "failed", aborted?: true }, requests: number, aborted: boolean }>}
+ */
+export async function runGuardedSmoke({ baseUrl, runId }) {
+  const summary = {
+    kind: "smoke_run_summary",
+    runId,
+    baseUrl: new URL(baseUrl).origin,
+    resultIds: [],
+    unmarkedResultIds: null,
+    markerCheck: "skipped",
+  };
+  return { exitCode: 0, summary, requests: 0, aborted: false };
 }
