@@ -52,7 +52,7 @@ superseded-by: null
 ## 4. 검증 기준
 
 - [ ] V1: `corepack pnpm test test/acceptance/age-limit-off integration_test/acceptance/age-limit-off` 에서 TC-age-limit-off-001~007 이 각각 실패하고 실패 사유가 assertion(`AssertionError`·`expect`)이다. import 오류·타입 오류·`TypeError` 로 실패하는 TC 가 0개다(승인된 테스트 계획에 `baseline: green` TC 는 없다). env 시험(`env:` 앞머리)은 실패 0, 건너뜀 0, 통과 1 이상이다.
-- [ ] V2: 실패한 TC 일곱이 모두 같은 첫 단언에서 멈추지 않는다(`plan-qa-07`). 각 TC 의 머리 단언(`ageOnKst` 픽스처 나이, `AGE_LIMIT_OFF_UX_KEYS`, `AGE_GATE_CHECKPOINTS` 셋 이상, `LEGAL_AGE_CLAUSE_EN`·`LEGAL_AGE_PHRASES` 원천 확인, `MINOR_CANCEL_NOTICE_KO` 가 골든에 한 번, `CHILD_AGE_LIMIT`·`PAYMENT_START_ROW_PRODUCTS`, 골든 `source_commit`)은 통과하고 본문 단언에서 실패한다. PR 본문에 TC 별 첫 실패 단언을 한 줄씩 적는다.
+- [ ] V2: 실패한 TC 일곱이 모두 같은 첫 단언에서 멈추지 않는다(`plan-qa-07`). 각 TC 의 머리 단언(`ageOnKst` 픽스처 나이, `AGE_LIMIT_OFF_UX_KEYS`, `AGE_GATE_CHECKPOINTS` 셋 이상, `LEGAL_AGE_CLAUSE_EN`·`LEGAL_AGE_PHRASES` 원천 확인, `MINOR_CANCEL_NOTICE_KO` 가 골든에 한 번, `CHILD_AGE_LIMIT`·`PAYMENT_START_ROW_PRODUCTS`·`PAYMENT_START_MEASURABLE`, 골든 `source_commit`)은 통과하고 본문 단언에서 실패한다. PR 본문에 TC 별 첫 실패 단언을 한 줄씩 적는다.
 - [ ] V3: 골든 셋의 `source_commit` 이 `git merge-base origin/main origin/epic/age-limit-off` 출력과 같고, 같은 원천 커밋에서 두 번 뽑은 결과가 바이트까지 같다(`plan-qa-09`). PR 본문에 두 번 뽑은 명령과 비교 결과를 적는다. `under-age-before.json` (나)의 반환값 넷에 결과 아이디가 없다.
 - [ ] V4: `corepack pnpm test test/acceptance/epic-20261102` 의 실패가 0 이다(이 PR 판, 즉 나이 문장을 지우기 전에도 준비 줄을 단 TC-018·040 이 green). `git diff epic/age-limit-off -- test/acceptance/epic-20261102` 가 두 시험 파일의 준비 줄(나이 문장을 빼는 함수와 그 호출)만 보이고 `expect` 줄과 `__golden__/` 의 변경이 0 이다. `git diff --stat epic/age-limit-off -- apps scripts` 출력이 비어 있다.
 - [ ] V5: CIC-0001 다섯 명령이 green 이다(`bash ~/.ai-config/scripts/ultra/gate_verify.sh`).

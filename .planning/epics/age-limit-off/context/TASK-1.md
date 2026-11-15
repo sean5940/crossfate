@@ -4,13 +4,13 @@ S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 TASK-1 이 �
 
 | 원본(Product) | git_blob |
 |---|---|
-| decisions/adr/0036-age-gate-switch.md | 716506f30c66cdfa173757c4cf95bcf6cfb79704 |
-| epics/age-limit-off/test-plan.md | 48b20eaf2c497a21cce860ab85cb7f0bab6062aa |
-| epics/age-limit-off/prd.md | 76050643ecb6a21d0f9c2800db3dab15ff5fb886 |
+| decisions/adr/0036-age-gate-switch.md | 257b8fe1ab902b46f3a94df77fce4a7f9f783fa9 |
+| epics/age-limit-off/test-plan.md | 349f8f58d34b8abb8a60d5305e9f534567b0c191 |
+| epics/age-limit-off/prd.md | 4d4884faff32445cb94d234d936de3da4baaeec6 |
 
 ## 1. ADR-0036 2.2 나이 제한 스위치
 
-원본: ADR-0036 2.2 (git_blob `716506f30c66cdfa173757c4cf95bcf6cfb79704`)
+원본: ADR-0036 2.2 (git_blob `257b8fe1ab902b46f3a94df77fce4a7f9f783fa9`)
 
 > - 값. 언어판마다 런타임 설정 하나다: `AGE_GATE_KO`·`AGE_GATE_EN`. 값은 `off`(기준 나이 없음, 거절하지 않음)나 1~19 의 정수 문자열이다. 값이 없거나 빈 문자열이면 기본값 `AGE_GATE_DEFAULTS`(ko `null`, en `13`)다. 두 값을 `14` 로 두면 이 에픽 전 동작이다(2.3·2.4).
 > - 읽기. `ageGateConfigFrom(env)`(순수)가 값을 읽고 `getAgeGateConfig()` 만 `process.env` 를 요청마다 읽는다. 따로 된 모듈 `age-gate-source.ts` 에 두어 시험이 `vi.mock` 으로 바꿀 수 있다(ADR-0012 `access-country-source.ts`, ADR-0031 `smoke-marker-source.ts` 와 같은 규칙). 빌드는 이 값을 읽지 않는다.
@@ -58,7 +58,7 @@ S4a 주: 연기 시험 단계 위치는 `scripts/smoke.mjs:463-468`(`context/TAS
 
 ## 4. TC 원문(이 task 의 tested-by)
 
-원본: test-plan.md 2절 (git_blob `48b20eaf2c497a21cce860ab85cb7f0bab6062aa`)
+원본: test-plan.md 2절 (git_blob `349f8f58d34b8abb8a60d5305e9f534567b0c191`)
 
 > ### TC-age-limit-off-001 한국어판에서 만 0세·13세·14세 생년월일이 모두 결과가 되고 입력·결과 화면에 나이 제한 글이 없다
 > verifies: AC-age-limit-off-001; oracle: integration
@@ -90,7 +90,7 @@ S4a 주: 연기 시험 단계 위치는 `scripts/smoke.mjs:463-468`(`context/TAS
 
 ## 5. AC 원문
 
-원본: prd.md 2절 (git_blob `76050643ecb6a21d0f9c2800db3dab15ff5fb886`)
+원본: prd.md 2절 (git_blob `4d4884faff32445cb94d234d936de3da4baaeec6`)
 
 > ### AC-age-limit-off-001 한국어판에서 만 0세·만 13세·만 14세 생년월일이 모두 결과가 되고 제한 안내가 없다
 > 나이 제한 스위치 값을 두지 않은 시험 서버에서 한국어판 개인 결과 입력에 시험일 기준 30일 전 출생(만 0세)·14번째 생일 하루 전 출생(만 13세)·14번째 생일 당일 출생(만 14세) 생년월일을 각각 제출하면 셋 모두 결과가 저장되고 결과 주소가 상태 200 으로 열리며, 입력·결과 화면에 나이 제한 안내 문구와 만 14세 미만 이용 제한 문장이 0건이다. 같은 만 13세 생년월일을 궁합 초대 상대 입력과 그룹 참여 입력에 제출하면 궁합 결과와 그룹 참여가 각각 만들어지고, 한국어판 입력 화면에서 시험일 날짜를 생년월일로 고를 수 있다.

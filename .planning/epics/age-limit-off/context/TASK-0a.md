@@ -2,12 +2,14 @@
 
 S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 TASK-0a 가 따르는 승인본 원문을 옮긴 사본이고, TASK-0d·1·2 도 공통 절(2·3·4·5절)을 이 파일에서 읽는다. 인용 줄(`> `)은 원문 그대로다. 화면 문구·시각 값은 `brief.md` 4절(화면 명세·UXDR·DESIGN.md 사본)이 정본이다.
 
+2026-11-15 S4a 재계획(CR d89091a 반영, PRD 재승인 4d4884f): 원본 해시를 새 승인본으로 바꾸고 결제 시작 행 관련 줄(1절 표, 2절 `PAYMENT_START_*`, 4절 표, 5절 ADR 표와 (자))만 새 원문으로 고쳤다. 다른 절의 인용은 두 승인본 사이에 글자가 같다.
+
 | 원본(Product) | git_blob |
 |---|---|
-| decisions/adr/0036-age-gate-switch.md | 716506f30c66cdfa173757c4cf95bcf6cfb79704 |
-| epics/age-limit-off/test-plan.md | 48b20eaf2c497a21cce860ab85cb7f0bab6062aa |
+| decisions/adr/0036-age-gate-switch.md | 257b8fe1ab902b46f3a94df77fce4a7f9f783fa9 |
+| epics/age-limit-off/test-plan.md | 349f8f58d34b8abb8a60d5305e9f534567b0c191 |
 | epics/age-limit-off/ux/keys.md | a2a923ff15a858cff06c3491c6118dc9fdbeae81 |
-| epics/age-limit-off/prd.md | 76050643ecb6a21d0f9c2800db3dab15ff5fb886 |
+| epics/age-limit-off/prd.md | 4d4884faff32445cb94d234d936de3da4baaeec6 |
 
 ## 1. 이 task 가 실제 값으로 채우는 것과 스텁으로 두는 것
 
@@ -24,13 +26,13 @@ S4a 가 정한 나눔이다(INDEX N절 「공용 값」). 여러 task 의 TC 머
 | `apps/web/server/legal/age-clause.ts` | `LEGAL_AGE_CLAUSE_EN`, `LEGAL_AGE_PHRASES`(5절 (사) 원문에서 뽑는다) | - |
 | `apps/web/components/checkout/minor-notice.ts` | `MINOR_CANCEL_NOTICE_KO`(ko `ui.json` `paywall.minorsNote` 를 가리킨다) | `periodCheckoutMinorNotice`(`null`) |
 | `apps/web/server/metrics/judgment-tally-source.ts` | `JUDGMENT_TALLY_READ_COLUMNS`(실제 칸 이름), 행 타입·포트 타입 | `getJudgmentTallySource`·`createD1JudgmentTallySource`·`createFileJudgmentTallySource`(빈 배열·빈 Set) |
-| `apps/web/server/metrics/judgment-tally.ts` | `CHILD_AGE_LIMIT`, `PAYMENT_START_ROW_PRODUCTS`, `JudgmentTallyResult` | `computeJudgmentTally`(기간과 0·0·0), `formatJudgmentTally`(`[]`) |
+| `apps/web/server/metrics/judgment-tally.ts` | `CHILD_AGE_LIMIT`, `PAYMENT_START_ROW_PRODUCTS`, `PAYMENT_START_MEASURABLE`(`false`), `JudgmentTallyResult` | `computeJudgmentTally`(기간과 0·0·0), `formatJudgmentTally`(`[]`) |
 | `apps/web/scripts/ops/age-judgment-tally.ts` | - | 인자를 읽지 않고 종료 1 |
 | `apps/web/lib/analytics/age-signal.ts` | `AGE_SIGNAL_PARAM_DENYLIST` | `ageSignalParamKeys`(`[]`) |
 
 ## 2. ADR-0036 6절 공개 API 시그니처
 
-원본: ADR-0036 6절 (git_blob `716506f30c66cdfa173757c4cf95bcf6cfb79704`)
+원본: ADR-0036 6절 (git_blob `257b8fe1ab902b46f3a94df77fce4a7f9f783fa9`)
 
 > 경로 머리와 디렉터리 가정은 ADR-0016 6절과 같다. `AppLocale` 은 ADR-0014, `Clock`·`parseIsoWithOffset`·`formatKst` 는 ADR-0001, `kstDateKey` 는 ADR-0005, `Period`·`parsePeriod` 는 ADR-0018, `SmokeMarkerStore` 는 ADR-0031, `D1Database`·`sqliteD1()` 은 ADR-0001, `PeriodProduct`·`PeriodCheckoutBlockProps` 는 ADR-0006, `CheckoutScreenProps` 는 ADR-0029 6절이다. UX Key 는 `data-ux-key` 에 `ux.age_limit_off.<NN>.<element>` 를 단다.
 
@@ -108,7 +110,8 @@ apps/web/server/metrics/judgment-tally-source.ts
 
 apps/web/server/metrics/judgment-tally.ts   // 순수
   export const CHILD_AGE_LIMIT = 14
-  export const PAYMENT_START_ROW_PRODUCTS: readonly string[]   // ['luck-deep', 'year-deep']. TASK-0a 가 결제 시작 행을 만드는지 확인
+  export const PAYMENT_START_ROW_PRODUCTS: readonly string[]   // ['luck-deep', 'year-deep']. luck-deep 은 결제 확인 전 행을 만들지 않는다(2026-11-15 TASK-0a 확인, PAYMENT_START_MEASURABLE)
+  export const PAYMENT_START_MEASURABLE: boolean   // false. luck-deep 이 결제 확인 전 행을 만들지 않는다(2026-11-15 TASK-0a 확인, 2.8 CR). 판정 집계 명령이 paymentStartMeasurable 로 넘긴다
   export interface JudgmentTallyResult { period: Period; personalResults: number; childResults: number; childResultsWithPaymentStart: number | null }   // null = 잴 수 없음
   export function computeJudgmentTally(input: { results: readonly PersonalResultBirthRow[]; paymentStarts: readonly PaymentStartRow[]; marked: ReadonlySet<string>; paymentStartMeasurable: boolean }, period: Period): JudgmentTallyResult
   export function formatJudgmentTally(result: JudgmentTallyResult): string[]   // 2.8 의 넷 줄 + JSON 한 줄(record 'judgment_tally'). 생년월일·아이디·닉네임·표지 수 없음
@@ -134,7 +137,7 @@ apps/web/lib/analytics/__tests__/age-signal.test.ts
 
 ## 3. ADR-0036 2.1 나이 계산
 
-원본: ADR-0036 2.1 (git_blob `716506f30c66cdfa173757c4cf95bcf6cfb79704`)
+원본: ADR-0036 2.1 (git_blob `257b8fe1ab902b46f3a94df77fce4a7f9f783fa9`)
 
 > - 「만 N세」 는 생일 당일에 한 살 오른다. `ageOnKst(birthDate, at)` 는 `at` 의 KST 달력 날짜(ADR-0005 `kstDateKey` 와 같은 날짜)와 생년월일 `YYYY-MM-DD` 로 센 만 나이다. 실행기 시간대와 상관없다.
 > - 2월 29일 출생은 윤년이 아닌 해에 3월 1일을 생일로 센다(`FEB29_BIRTHDAY = 'mar1'`). 민법 160조 3항(해당 날이 없으면 그 달 말일에 기간이 끝난다)대로 2월 28일이 끝난 다음 날 한 살 오른다. 2월 28일로 세는 것보다 하루 늦게 기준 나이에 닿아 거절 쪽으로 엄격하다. AC 픽스처는 2월 29일을 쓰지 않고 단위 시험 `age on kst feb29` 가 이 규칙을 본다.
@@ -154,12 +157,13 @@ apps/web/lib/analytics/__tests__/age-signal.test.ts
 | `LEGAL_AGE_PHRASES.en.required` | `['under 13']` |
 | `MINOR_CANCEL_NOTICE_KO` | ko `ui.json` 의 `paywall.minorsNote` 값(S4a 가 본 글자: `만 19세 미만이 법정대리인 동의 없이 결제하면 본인이나 법정대리인이 계약을 취소할 수 있어요.`). 코드 글자가 정본이다(ADR-0036 2.6). 상수는 그 JSON 값을 import 해 두 글이 따로 바뀌지 않게 한다 |
 | `CHILD_AGE_LIMIT` | `14` |
-| `PAYMENT_START_ROW_PRODUCTS` | `['luck-deep', 'year-deep']`(5절 (자) 확인 뒤) |
+| `PAYMENT_START_ROW_PRODUCTS` | `['luck-deep', 'year-deep']`(상품 목록은 CR 뒤에도 그대로, ADR-0036 2.8) |
+| `PAYMENT_START_MEASURABLE` | `false`(5절 (자), ADR-0036 2.8 CR 결과) |
 | `AGE_SIGNAL_PARAM_DENYLIST` | `['birth_date', 'birth_year', 'age', 'age_band', 'under_age', 'min_age']` |
 
 ## 5. TASK-0a 확인 항목과 S4a 가 이미 본 Source 값
 
-원본: ADR-0036 N절 「Source 를 읽지 못해 가정으로 둔 것」 표 (git_blob `716506f30c66cdfa173757c4cf95bcf6cfb79704`)
+원본: ADR-0036 N절 「Source 를 읽지 못해 가정으로 둔 것」 표 (git_blob `257b8fe1ab902b46f3a94df77fce4a7f9f783fa9`)
 
 > | PRD N절 확인 사항 | 이 ADR 의 자리 | TASK-0a 가 적을 것 |
 > |---|---|---|
@@ -171,7 +175,7 @@ apps/web/lib/analytics/__tests__/age-signal.test.ts
 > | `scripts/smoke.mjs` 거절 문구 | 2.4 | 지금 단계의 위치와 인자 꼴 |
 > | 약관 판 번호·개정 공지·`legal-sentences.ts` | 2.5 | ko 가 고를 수 있는 판 파일 목록, 시행일 줄과 개정 공지 장치 유무, 지울 문장 원문과 `LEGAL_AGE_PHRASES.forbidden`, `legal-sentences.ts` 가 나이 문장을 담는지 |
 > | 개인 결과 표의 생년월일·만든 시각, 상대 입력 저장 위치 | 2.8 | 칸 이름, 상대 입력이 결과 표에 섞이는지 |
-> | luck-deep·year-deep 결제 시작 행 | 2.8 `PAYMENT_START_ROW_PRODUCTS` | 두 상품이 결제 확인 전 행을 만드는지 |
+> | luck-deep·year-deep 결제 시작 행 | 2.8 `PAYMENT_START_ROW_PRODUCTS`·`PAYMENT_START_MEASURABLE` | 확인됨(2026-11-15 TASK-0a): luck-deep 은 결제 확인 전 행을 만들지 않고 year-deep 은 만든다. 2.8 CR 결과대로 셋째 숫자는 잴 수 없음 |
 > | `purchase_button_click` 이름·매개변수 | 2.7 | 운영 코드의 이름과 `product` 값(analytics-spec 과 다르면 명세를 고친다) |
 > | 제출 뒤 주소에 생년월일이 실리는지 | 2.7 | 이동 주소 경로 조각 |
 >
@@ -190,13 +194,13 @@ S4a 가 2026-11-15 epic root(`bf5ee444`)에서 본 값. TASK-0a 는 다시 확�
 - (바) 이 에픽 전 만 14세 미만 거절 시험. `apps/web/lib/__tests__/parse.test.ts:27-39`(`checkAge` 를 `today = 2026-09-25T00:00:00Z` 로 부른다) 하나다. 인수 시험 경로에는 `underAge` 를 찾는 시험이 없고, `test/acceptance/epic-20261104/__golden__/form-errors.json` 은 `badDate` 만 담는다.
 - (사) 약관 원문. 한국어 `apps/web/i18n/legal/KR.ko.json`(판이 여럿 들어 있다: 21·122행 「만 14세 미만은 이용할 수 없습니다. 만 14세 미만의 생년월일로는 결과를 만들지 않습니다.」, 241·385·512·638행 소제목 「만 14세 미만 아동」 과 그 아래 「만 14세 미만의 생년월일로는 결과를 만들지 않고 저장하지도 않습니다.」, 315·451·577·701행 「만 14세 미만 아동의 법정대리인도 같은 권리를 행사할 수 있습니다.」). 영어 `apps/web/i18n/legal/GLOBAL.en.json`(21행 「You must be at least 14 years old to use the service. We do not create results from the date of birth of anyone under 14.」, 134행 소제목 「Children under 14」 와 136행 「We do not create or store a result from the date of birth of anyone under 14.」, 207행 「The legal guardian of a child under 14 can use the same rights.」). 결제 취소 문장(KR 39·138·763·822행, GLOBAL 39·261행 「… without the consent of a legal guardian …」)은 나이 제한 문장이 아니라 남긴다. 판 고르기는 `apps/web/i18n/legal/editions.ts`, 영어 조항 사본 `global-en-clauses.json` 도 확인한다. `test/acceptance/open-to-unlock/support/legal-sentences.ts` 는 S4a 가 grep 한 범위에서 나이 문장을 담지 않았다.
 - (아) 결과 표. `readings(id, nickname, input, created_at)`(`apps/web/migrations/0001_init.sql:12`)이고 생년월일은 `input` JSON 안이다. 궁합 상대(`submitMatch`)와 그룹 참여(`getResultCreator().create`)도 `saveReading` 으로 같은 `readings` 표에 행을 만든다. ADR-0018 `CONVERSION_SQL.results`(`server/metrics/conversion-source.ts:21`)는 `select id, created_at from readings` 라 상대 입력을 빼지 않는다. 그래서 판정 집계는 `matches.reading_b`(궁합 상대)와 그룹 참여로 들어온 결과를 따로 빼야 AC-age-limit-off-006 의 기대값(개인 결과 5)이 선다. 그룹 멤버 표 이름과 「그룹을 만든 사람」 과 「들어온 사람」 을 가르는 칸을 확인해 적는다. `JUDGMENT_TALLY_READ_COLUMNS.results` 는 `['id', 'created_at', 'input']` 꼴이 되고 SQL 은 `json_extract(input, '$.date')` 처럼 생년월일만 고른다(정확한 JSON 경로를 적는다).
-- (자) 결제 시작 행. year-deep 은 `server/fortune-calendar/start-purchase.ts:111` 이 `createPendingPeriodPurchase` 로 결제 확인 전 행을 만든다. luck-deep 이 결제 시작(결제 확인 전)에 `purchases` 행을 만드는지 확인한다. 만들지 않으면 PRD N절대로 `BLOCK_REASON=spec_gap` 로 멈춘다(CR, ADR-0036 2.8).
+- (자) 결제 시작 행. 확인됨, 멈추지 않는다. year-deep 은 `server/fortune-calendar/start-purchase.ts:111` 이 `createPendingPeriodPurchase` 로 결제 확인 전 행을 만든다. luck-deep 은 결제 확인 전 행을 만들지 않는다(2026-11-15 TASK-0a 첫 워커 확인: `server/global-launch/unlock-checkout.ts:4-6` 국내 갈래는 구매 기록을 만들지 않고, `lib/purchase.ts:153` 포트원 `prepare` 는 결제 아이디만 내며, `start-checkout.ts:50` `createPending` 은 엑심베이 갈래뿐이다). 이 사실로 CR(Product d89091a)이 ADR-0036 2.8·6절과 AC-age-limit-off-006·TC-age-limit-off-006 을 고쳤다: `PAYMENT_START_MEASURABLE = false` 를 두고 셋째 숫자는 「잴 수 없음」(`null`)이다. 결제 코드는 바꾸지 않는다. TASK-0a 는 이 확인을 `impl/TASK-0a.md` 에 그대로 옮겨 적기만 한다.
 - (차) 결제 화면 미성년자 안내. `components/checkout/CheckoutScreen.tsx:53` 이 `minorNotice` 를 `p` 로 그리고 `components/checkout/checkout-page.tsx:196` 이 `ui.paywall.minorsNote` 를 넘긴다. year-deep 은 `components/fortune-calendar/PeriodCheckoutBlock.tsx`(지금 `minorNotice` 칸 없음). year-deep 결제 화면 문장·Key 순서를 통째로 견주는 fortune-calendar 시험이 있는지 확인한다.
 - (카) CI. `.github/workflows/ci.yml` CIC-0002 에 JSON 리포터와 `ultra-acceptance-report` 업로드가 이미 있다(`if-no-files-found: ignore`, `retention-days: 14`). ADR-0036 7절대로 workflow 는 바꾸지 않는다.
 
 ## 6. 테스트 계획 1절 공통 규칙(요약 없이 필요한 줄)
 
-원본: test-plan.md 1절 (git_blob `48b20eaf2c497a21cce860ab85cb7f0bab6062aa`). 전문은 `context/TASK-0d.md` 1절이다.
+원본: test-plan.md 1절 (git_blob `349f8f58d34b8abb8a60d5305e9f534567b0c191`). 전문은 `context/TASK-0d.md` 1절이다.
 
 > - 머리 단언: 각 TC 가 쓰는 6절 상수는 그 TC 안에서 먼저 확인한다. 공통 머리에서 다른 task 가 채울 상수를 견주지 않는다.
 > - 생년월일 픽스처(T0 기준): `B0` = `2026-10-21`(30일 전, 만 0세), `B13k` = `2012-11-21`(14번째 생일 하루 전, 만 13세), `B14` = `2012-11-20`(14번째 생일 당일, 만 14세), `B12e` = `2013-11-21`(13번째 생일 하루 전, 만 12세), `B13e` = `2013-11-20`(13번째 생일 당일, 만 13세), `B10` = `2016-05-17`(만 10세), `B30` = `1996-05-17`(만 30세), `BT` = `2026-11-20`(시험일 당일). … TC 는 쓰는 픽스처마다 `ageOnKst(픽스처, T0)` 가 위 나이인지 먼저 단언한다.

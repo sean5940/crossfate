@@ -2,16 +2,18 @@
 
 S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 TASK-2 가 따르는 승인본 원문을 옮긴 사본이다. 6절 시그니처·고정 문구·S4a 가 본 Source 값은 `context/TASK-0a.md` 2·4·5절, 테스트 계획 공통 규칙은 `context/TASK-0d.md` 1절이다. 화면 문구·꼴은 `brief.md` 4.2·4.3·4.4·4.5절이다.
 
+2026-11-15 S4a 재계획(CR d89091a 반영, PRD 재승인 4d4884f): 원본 해시를 새 승인본으로 바꾸고 3절 `PAYMENT_START_ROW_PRODUCTS` 줄, 4절 TC-age-limit-off-006, 5절 AC-age-limit-off-006 을 새 원문으로 고쳤다. 다른 인용은 두 승인본 사이에 글자가 같다.
+
 | 원본(Product) | git_blob |
 |---|---|
-| decisions/adr/0036-age-gate-switch.md | 716506f30c66cdfa173757c4cf95bcf6cfb79704 |
-| epics/age-limit-off/test-plan.md | 48b20eaf2c497a21cce860ab85cb7f0bab6062aa |
-| epics/age-limit-off/prd.md | 76050643ecb6a21d0f9c2800db3dab15ff5fb886 |
-| epics/age-limit-off/analytics-spec.md | 9c68d4afa90770c76c8fce1474fc2c9a6a0e460d |
+| decisions/adr/0036-age-gate-switch.md | 257b8fe1ab902b46f3a94df77fce4a7f9f783fa9 |
+| epics/age-limit-off/test-plan.md | 349f8f58d34b8abb8a60d5305e9f534567b0c191 |
+| epics/age-limit-off/prd.md | 4d4884faff32445cb94d234d936de3da4baaeec6 |
+| epics/age-limit-off/analytics-spec.md | 295a9231438bf76df9d967fbf4cc0a9eaadbd33c |
 
 ## 1. ADR-0036 2.5 약관·처리방침
 
-원본: ADR-0036 2.5 (git_blob `716506f30c66cdfa173757c4cf95bcf6cfb79704`)
+원본: ADR-0036 2.5 (git_blob `257b8fe1ab902b46f3a94df77fce4a7f9f783fa9`)
 
 > - 한국어. `pickLegalEdition({ locale: 'ko', … })` 가 고를 수 있는 판 파일(`apps/web/i18n/legal/KR.ko.json` 과 TASK-0a 가 찾는 다른 ko 판)의 이용약관·개인정보처리방침에서 만 14세 미만 이용 불가, 그 정보를 받지 않거나 지운다, 법정대리인 동의를 받거나 확인한다는 문장을 지운다. 그 문장만 담은 조항·소제목은 조항째 지우고 뒤 조항 번호는 하나씩 당긴다(번호가 본문 안 상호 참조에 쓰였으면 참조도 고친다). 대신 넣는 문장은 없다. 수집 항목 문장은 바꾸지 않는다.
 > - 영어. `GLOBAL.en.json` 의 이용약관·개인정보처리방침 두 문서에서 만 14세 미만 문장 자리를 `LEGAL_AGE_CLAUSE_EN`(`Children under 13 may not use this service.`) 한 문장으로 바꾸고 `data-ux-key="ux.age_limit_off.02.age_clause"` 를 단 요소로 그린다. 한 문서에 나이 문장이 없으면 이용 자격 절(없으면 첫 조항 끝)에 같은 문장을 둔다. parental consent 문장은 지운다.
@@ -49,7 +51,8 @@ S4a 주: luck-deep 의 지금 원천은 `components/checkout/checkout-page.tsx:1
 >   - `personalResults`: 만든 시각이 [S, E) 인 개인 결과 수.
 >   - `childResults`: 그 가운데 `ageOnKst(birthDate, createdAt) < CHILD_AGE_LIMIT`(14) 인 수. 스위치 값과 상관없이 늘 14 다.
 >   - `childResultsWithPaymentStart`: 그 child 결과 가운데 `product_id` 가 `PAYMENT_START_ROW_PRODUCTS` 에 있고 `target_id` 가 그 결과 아이디인 구매 행이 하나 이상 있는 결과 수. 결과마다 한 번만 센다. 구매 시각은 보지 않는다(ADR-0018 4절 D 와 같은 까닭).
->   - `PAYMENT_START_ROW_PRODUCTS` 는 결제 시작 때 행을 만드는 상품이다. 기본 `['luck-deep', 'year-deep']` 이고 TASK-0a 가 두 상품이 결제 시작(결제 확인 전)에 행을 만드는지 확인한다. 하나라도 만들지 않으면 그 상품을 빼지 않고 `childResultsWithPaymentStart` 를 `null`(잴 수 없음)로 낸다. 그 경우 AC-age-limit-off-006 의 기대값 1 이 서지 않으므로 PRD N절대로 S4 를 멈추고 CR 로 올린다.
+>   - `PAYMENT_START_ROW_PRODUCTS` 는 hypothesis MET-age-limit-off-02 가 정한 결제 시작 상품이다. 값은 `['luck-deep', 'year-deep']` 이다. 하나라도 결제 시작(결제 확인 전)에 행을 만들지 않으면 그 상품을 빼지 않고 `childResultsWithPaymentStart` 를 `null`(잴 수 없음)로 낸다(한 상품만 세면 hypothesis 의 분자가 아니다).
+>   - 2026-11-15 CR 결과: TASK-0a 가 luck-deep 은 결제 확인 전 행을 만들지 않는다고 확인했다(PRD N절). 그래서 `PAYMENT_START_MEASURABLE = false` 를 두고 판정 집계 명령은 이 값을 `paymentStartMeasurable` 로 넘겨 셋째 숫자를 `null` 로 낸다. 상품 목록은 그대로 둔다. 결제 확인 행을 결제 시작으로 바꿔 세지 않는다(결제 완료만 세면 hypothesis 가 정의한 「결제 시작」 이 아니다). 결제 코드는 바꾸지 않는다. luck-deep 이 결제 확인 전 행을 만들게 바뀌면 TC-age-limit-off-006 의 `starts` 단언이 빨개지고 그때 이 상수를 다시 정한다. AC-age-limit-off-006 의 셋째 기대값은 「잴 수 없음」 으로 고쳤다.
 > - 출력(`formatJudgmentTally`). 사람이 읽는 넷 줄과 JSON 한 줄이다: 1) `기간 <formatKst(S)> ~ <formatKst(E)>`, 2) `개인 결과 <n>`, 3) `만 14세 미만 결과 <n>`, 4) `결제 시작이 있는 만 14세 미만 결과 <n | 잴 수 없음>`, 5) `{"record":"judgment_tally","from":"…","to":"…","personalResults":n,"childResults":n,"childResultsWithPaymentStart":n|null}`. 생년월일·결과 아이디·닉네임·표지 수를 내지 않는다. 비율은 내지 않는다(운영자가 숫자로 기록하고 판정에서 나눈다). 종료 코드 0 성공, 1 실패(인자 꼴 오류, `from >= to` 포함)다. 오류 메시지에도 행 값을 싣지 않는다.
 > - 판정 기간 중 스위치를 제한 쪽으로 되돌렸으면 운영자는 `--to` 를 되돌린 시각으로 준다(hypothesis 3절).
 
@@ -57,7 +60,7 @@ S4a 주(상대 입력 빼기): 지금 ADR-0018 `CONVERSION_SQL.results`(`server/
 
 ## 4. TC 원문(이 task 의 tested-by)
 
-원본: test-plan.md 2절 (git_blob `48b20eaf2c497a21cce860ab85cb7f0bab6062aa`)
+원본: test-plan.md 2절 (git_blob `349f8f58d34b8abb8a60d5305e9f534567b0c191`)
 
 > ### TC-age-limit-off-004 약관·처리방침 두 언어판의 나이 문장이 기본값과 맞고 법정대리인 동의 문장이 없다
 > verifies: AC-age-limit-off-004; oracle: integration
@@ -66,18 +69,18 @@ S4a 주(상대 입력 빼기): 지금 ADR-0018 `CONVERSION_SQL.results`(`server/
 > - 동작: 로케일 `ko`·`en` 마다 `termsPageElement`·`privacyPageElement` 를 렌더해 본문 텍스트와 HTML 을 얻는다.
 > - 관측 결과: 한국어 두 문서 본문에 `LEGAL_AGE_PHRASES.ko.forbidden` 낱말과 최소 낱말 `14세 미만` 이 0번 나온다. 영어 두 문서 본문에 `under 13` 을 담은 문장이 각각 1개 이상이고, 각 문서에 `02.age_clause` 요소가 1개 이상이며 그 텍스트가 `LEGAL_AGE_CLAUSE_EN` 이다. 영어 두 문서에 `LEGAL_AGE_PHRASES.en.forbidden` 낱말과 최소 낱말이 0번 나온다. 네 문서 모두 동의 문장이 0개다. 대조로 골든 한국어 본문에서는 최소 낱말이 1번 이상 나온다(옛 판에 있던 문장이 지워졌다는 근거).
 >
-> ### TC-age-limit-off-006 판정 집계가 픽스처에서 기간과 숫자 셋(5·2·1)만 내고 어떤 표도 바꾸지 않는다
+> ### TC-age-limit-off-006 판정 집계가 픽스처에서 기간과 숫자 셋(5·2·잴 수 없음)만 내고 어떤 표도 바꾸지 않는다
 > verifies: AC-age-limit-off-006; oracle: integration; observes: EVT-age-limit-off-01
 >
-> - 전제: 기간 S = `2026-11-01T00:00:00+09:00`, E = `2026-12-01T00:00:00+09:00`. `CHILD_AGE_LIMIT` 가 14 이고 `PAYMENT_START_ROW_PRODUCTS` 가 `luck-deep`·`year-deep` 을 담는지 먼저 단언한다. 새 `sqliteD1()` 에 개인 결과를 기존 결과 저장 메서드로 만든 시각을 지정해 넣는다(scripts-smoke-mjs-db 테스트 계획 1절 「결과·구매 넣기」 와 같다). 닉네임은 결과마다 다르다.
+> - 전제: 기간 S = `2026-11-01T00:00:00+09:00`, E = `2026-12-01T00:00:00+09:00`. `CHILD_AGE_LIMIT` 가 14 이고 `PAYMENT_START_ROW_PRODUCTS` 가 `luck-deep`·`year-deep` 을 담으며 `PAYMENT_START_MEASURABLE` 이 `false` 인지 먼저 단언한다(2026-11-15 CR, PRD N절). 새 `sqliteD1()` 에 개인 결과를 기존 결과 저장 메서드로 만든 시각을 지정해 넣는다(scripts-smoke-mjs-db 테스트 계획 1절 「결과·구매 넣기」 와 같다). 닉네임은 결과마다 다르다.
 >   - 기간 안 만 30세 둘: `a1`(만든 시각 `2026-11-10T12:00:00+09:00`)·`a2`(`2026-11-11T12:00:00+09:00`), 둘 다 생년월일 `1996-05-17`, 닉네임 `어른하나`·`어른둘`.
 >   - 기간 안 만 13세 둘(만든 시각 기준 14번째 생일 하루 전): `c1`(`2026-11-15T12:00:00+09:00`, 생년월일 `2012-11-16`, 닉네임 `아이하나`)·`c2`(`2026-11-20T10:00:00+09:00`, `2012-11-21`, `아이둘`).
 >   - 기간 안 14번째 생일 당일 하나: `e1`(`2026-11-18T00:30:00+09:00`, `2012-11-18`, `생일당일`). 이 시각은 UTC 날짜가 11-17 이라 UTC 로 세면 만 13세가 된다(KST 기준을 보는 함정).
 >   - 기간 밖 만 13세 하나: `o1`(`2026-10-20T12:00:00+09:00`, `2012-10-21`, `기간밖`).
 >   - 기간 안 궁합 상대 입력 하나: `a1` 을 초대자로 한 궁합에 상대 생년월일 `2012-11-13`, 닉네임 `상대아이` 를 `2026-11-12T12:00:00+09:00` 에 궁합 상대 저장 경로로 넣는다.
->   - 결제 시작 행: `c1` 을 대상으로 luck-deep 결제 시작을 두 번(결제 대행 대역, 결제 확인 전), `a1` 을 대상으로 `startPeriodPurchase({ product: 'year-deep', subjectId: a1, locale: 'ko' }, null, deps)` 한 번. 표지(`smoke_markers`)는 없다.
-> - 동작: `sqlite_master` 의 모든 사용자 표마다 행 수와 각 행 값을 적는다. `src = createD1JudgmentTallySource(db)` 로 `rows = await src.listPersonalResultBirths()`, `starts = await src.listPaymentStartRows(PAYMENT_START_ROW_PRODUCTS)`, `marked = await src.listMarkedResultIds()` 를 얻고 `r = computeJudgmentTally({ results: rows, paymentStarts: starts, marked, paymentStartMeasurable: true }, parsePeriod(S, E))`, `lines = formatJudgmentTally(r)` 를 부른다. 다시 표마다 행 수와 값을 읽는다. 따로 같은 입력에 `paymentStartMeasurable: false` 로 계산·출력한다.
-> - 관측 결과: `starts` 가 `c1` 대상 luck-deep 둘과 `a1` 대상 year-deep 하나다(두 상품이 결제 확인 전 행을 만든다는 전제 확인, A-age-limit-off-13). `r.personalResults` 5, `r.childResults` 2, `r.childResultsWithPaymentStart` 1 이다. `lines` 가 정확히 다섯 줄이고 차례로 `기간 <formatKst(S)> ~ <formatKst(E)>`, `개인 결과 5`, `만 14세 미만 결과 2`, `결제 시작이 있는 만 14세 미만 결과 1`, JSON 한 줄이다. JSON 의 키가 `record`·`from`·`to`·`personalResults`·`childResults`·`childResultsWithPaymentStart` 여섯뿐이고 `record` 가 `judgment_tally`(EVT-age-limit-off-01 의 기록), 수가 5·2·1 이다. 출력 전체에 픽스처의 생년월일(`YYYY-MM-DD`·`YYYYMMDD`·`YYYY.MM.DD` 꼴), 결과 아이디 일곱(`a1`·`a2`·`c1`·`c2`·`e1`·`o1` 의 실제 아이디와 궁합 아이디), 닉네임 일곱이 0번 나온다. 부른 뒤 모든 표의 행 수와 값이 부르기 전과 같다. `paymentStartMeasurable: false` 는 넷째 줄이 `결제 시작이 있는 만 14세 미만 결과 잴 수 없음` 이고 JSON 의 `childResultsWithPaymentStart` 가 `null` 이다.
+>   - 구매 행: `c1` 을 대상으로 luck-deep 결제 시작을 두 번(결제 대행 대역, 결제 확인 전에서 멈춤), `c2` 를 대상으로 luck-deep 결제를 결제 확인까지 한 번(결제 대행 대역, 기존 결제 확인 저장 경로), `a1` 을 대상으로 `startPeriodPurchase({ product: 'year-deep', subjectId: a1, locale: 'ko' }, null, deps)` 한 번. 표지(`smoke_markers`)는 없다.
+> - 동작: `sqlite_master` 의 모든 사용자 표마다 행 수와 각 행 값을 적는다. `src = createD1JudgmentTallySource(db)` 로 `rows = await src.listPersonalResultBirths()`, `starts = await src.listPaymentStartRows(PAYMENT_START_ROW_PRODUCTS)`, `marked = await src.listMarkedResultIds()` 를 얻고 `r = computeJudgmentTally({ results: rows, paymentStarts: starts, marked, paymentStartMeasurable: PAYMENT_START_MEASURABLE }, parsePeriod(S, E))`, `lines = formatJudgmentTally(r)` 를 부른다(판정 집계 명령이 넘기는 값과 같다). 다시 표마다 행 수와 값을 읽는다. 따로 같은 입력에 `paymentStartMeasurable: true` 로 계산한다(세는 규칙 확인).
+> - 관측 결과: `starts` 가 `c2` 대상 luck-deep 하나(결제 확인 행)와 `a1` 대상 year-deep 하나뿐이고 `c1` 대상 행은 없다. luck-deep 은 결제 확인 전 행을 만들지 않는다는 TASK-0a 확인(A-age-limit-off-13 이 luck-deep 에서 서지 않음)을 지키는 단언이다. 이 단언이 빨개지면 `PAYMENT_START_MEASURABLE` 을 다시 정한다. `r.personalResults` 5, `r.childResults` 2, `r.childResultsWithPaymentStart` 가 `null` 이다. `lines` 가 정확히 다섯 줄이고 차례로 `기간 <formatKst(S)> ~ <formatKst(E)>`, `개인 결과 5`, `만 14세 미만 결과 2`, `결제 시작이 있는 만 14세 미만 결과 잴 수 없음`, JSON 한 줄이다. JSON 의 키가 `record`·`from`·`to`·`personalResults`·`childResults`·`childResultsWithPaymentStart` 여섯뿐이고 `record` 가 `judgment_tally`(EVT-age-limit-off-01 의 기록), 값이 5·2·`null` 이다. 출력 전체에 픽스처의 생년월일(`YYYY-MM-DD`·`YYYYMMDD`·`YYYY.MM.DD` 꼴), 결과 아이디 일곱(`a1`·`a2`·`c1`·`c2`·`e1`·`o1` 의 실제 아이디와 궁합 아이디), 닉네임 일곱이 0번 나온다. 부른 뒤 모든 표의 행 수와 값이 부르기 전과 같다. `paymentStartMeasurable: true` 로 센 `childResultsWithPaymentStart` 는 1 이다(만 14세 미만 `c2` 한 번, 어른 `a1` 의 행은 세지 않는다).
 >
 > ### TC-age-limit-off-007 개인 결과 결제 화면 넷에 같은 미성년자 결제 취소 안내가 구매 버튼 앞에 한 번씩 있다
 > verifies: AC-age-limit-off-007; oracle: integration
@@ -88,16 +91,16 @@ S4a 주(상대 입력 빼기): 지금 ADR-0018 `CONVERSION_SQL.results`(`server/
 
 ## 5. AC 원문
 
-원본: prd.md 2절 (git_blob `76050643ecb6a21d0f9c2800db3dab15ff5fb886`)
+원본: prd.md 2절 (git_blob `4d4884faff32445cb94d234d936de3da4baaeec6`)
 
 > ### AC-age-limit-off-004 약관·처리방침 두 언어판의 나이 문장이 기본값과 맞는다
 > 시험 서버에서 한국어판·영어판 약관과 개인정보 처리방침 화면을 각각 요청하면 한국어판 본문에 만 14세 미만 이용 불가나 수집 거절을 말하는 문장이 0건이고, 영어판 본문에 만 13세 미만 이용 불가를 말하는 문장이 1건 이상이며 만 14세 미만 이용 불가를 말하는 문장이 0건이고, 네 화면 모두 법정대리인 동의를 받거나 확인한다고 말하는 문장이 0건이다. 판정 낱말 목록은 S3 가 이 에픽 전 문서의 해당 문장에서 뽑아 시험에 적는다.
 >
 > ### AC-age-limit-off-006 판정 집계 명령이 픽스처에서 기간과 숫자 셋만 기대값대로 낸다
-> 아래 픽스처를 담은 시험 D1 에서 판정 기간을 주고 판정 집계 명령을 돌리면 출력이 기간과 숫자 셋뿐이고 숫자가 개인 결과 5, 만 14세 미만 결과 2, 결제 시작 행이 있는 만 14세 미만 결과 1 이다. 출력에 픽스처의 생년월일·결과 아이디·닉네임 문자열이 0개이고, 명령을 돌리기 전과 뒤의 표마다 행 수가 같다.
+> 아래 픽스처를 담은 시험 D1 에서 판정 기간을 주고 판정 집계 명령을 돌리면 출력이 기간과 숫자 셋뿐이고 숫자가 개인 결과 5, 만 14세 미만 결과 2 이며 셋째(결제 시작 행이 있는 만 14세 미만 결과)는 숫자 대신 「잴 수 없음」 이다. `luck-deep` 이 결제 확인 전 구매 행을 만들지 않아 결제 시작을 셀 수 없기 때문이다(N절 2026-11-15 CR). 출력에 픽스처의 생년월일·결과 아이디·닉네임 문자열이 0개이고, 명령을 돌리기 전과 뒤의 표마다 행 수가 같다.
 > - 기간 안 개인 결과: 만 30세 2건, 생성 시각 기준 만 13세(14번째 생일 하루 전) 2건, 생성 시각에 14번째 생일 당일인 1건
 > - 기간 밖에 만들어진 만 13세 개인 결과 1건, 기간 안 궁합·그룹 상대로 들어온 만 13세 입력 1건
-> - 구매 표: 기간 안 만 13세 결과 하나를 대상으로 한 `luck-deep` 결제 시작 행(결제 확인 전) 2건, 만 30세 결과 하나를 대상으로 한 `year-deep` 결제 시작 행 1건
+> - 구매 표: 기간 안 만 13세 결과 하나를 대상으로 결제 확인까지 마친 `luck-deep` 행 1건, 만 30세 결과 하나를 대상으로 한 `year-deep` 결제 시작 행(결제 확인 전) 1건. 결제 확인을 마친 `luck-deep` 행이 있어도 셋째는 「잴 수 없음」 이다(결제 완료를 결제 시작으로 바꿔 세지 않는다)
 >
 > ### AC-age-limit-off-007 개인 결과 결제 화면 넷에 같은 미성년자 취소 안내가 구매 버튼 앞에 있다
 > 한국어판에서 시험일 기준 만 10세 결과와 만 30세 결과의 `luck-deep`·`year-deep` 결제 화면 넷을 각각 열면 화면마다 미성년자가 법정대리인 동의 없이 한 결제는 취소할 수 있다는 안내 문장이 문서 순서상 구매 버튼보다 앞에 1건 있고 네 화면의 그 문장이 서로 같다.

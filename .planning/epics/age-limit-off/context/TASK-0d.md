@@ -4,12 +4,12 @@ S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 TASK-0d 가 �
 
 | 원본(Product) | git_blob |
 |---|---|
-| epics/age-limit-off/test-plan.md | 48b20eaf2c497a21cce860ab85cb7f0bab6062aa |
-| decisions/adr/0036-age-gate-switch.md | 716506f30c66cdfa173757c4cf95bcf6cfb79704 |
+| epics/age-limit-off/test-plan.md | 349f8f58d34b8abb8a60d5305e9f534567b0c191 |
+| decisions/adr/0036-age-gate-switch.md | 257b8fe1ab902b46f3a94df77fce4a7f9f783fa9 |
 
 ## 1. 테스트 계획 1절 범위와 전략
 
-원본: test-plan.md 1절 (git_blob `48b20eaf2c497a21cce860ab85cb7f0bab6062aa`)
+원본: test-plan.md 1절 (git_blob `349f8f58d34b8abb8a60d5305e9f534567b0c191`)
 
 > lite 경로라 AC 마다 TC 하나를 둔다(AC 일곱, TC 일곱). 이 에픽의 위험은 다섯이다.
 >
@@ -58,7 +58,7 @@ S4a 주(골든):
 
 ## 2. 테스트 계획 4절 실행 환경
 
-원본: test-plan.md 4절 (git_blob `48b20eaf2c497a21cce860ab85cb7f0bab6062aa`)
+원본: test-plan.md 4절 (git_blob `349f8f58d34b8abb8a60d5305e9f534567b0c191`)
 
 > - 테스트 루트: integration·golden TC(001·003·004·006·007)는 `integration_test/acceptance/age-limit-off/`, widget TC(002·005)는 `test/acceptance/age-limit-off/` 에 둔다. TC-003 은 폼을 렌더하므로 그 파일만 jsdom 환경이다. 두 루트는 Product `pipeline.yaml` 의 `trace.test_roots`(`test/`·`integration_test/`) 아래이고 경로에 `acceptance` 가 들어 ADR-0036 7절 CIC-0002(`corepack pnpm test test/acceptance integration_test/acceptance`)에서 돌고 CIC-0001(`--exclude '**/acceptance/**'`)에서 빠진다.
 > - 실행기: vitest. integration 파일은 머리에 `// @vitest-environment node`, widget 파일과 TC-003 파일은 `// @vitest-environment jsdom` 을 둔다. 공유 설정 파일 없이 테스트 파일 안에서 정한다.
@@ -72,7 +72,7 @@ S4a 가 본 진입점(TC 원문의 이름과 Source 위치): `submitBirthForm`·
 
 ## 3. 테스트 계획 5절 회귀 보존
 
-원본: test-plan.md 5절 (git_blob `48b20eaf2c497a21cce860ab85cb7f0bab6062aa`)
+원본: test-plan.md 5절 (git_blob `349f8f58d34b8abb8a60d5305e9f534567b0c191`)
 
 > - 이 에픽 전 main 의 만 14세 미만 거절 시험(단위·인수): ADR-0036 2.4 대로 단언을 고치지 않고 전제에 스위치 14 준비 줄만 더한다. 그 diff 가 준비 줄뿐인지는 그 task PR 검토가 본다. TC-003 (2) 가 같은 파일을 스위치 14 로 다시 돌린다.
 > - `scripts/smoke.mjs` 와 `scripts/smoke-lib.test.mjs`: 한국어 거절 단계를 영어판 단계로 바꾸는 것(ADR-0036 2.4) 말고 인자 해석·단계 판정 단언은 그대로다. 새 인자 `--age-gate-en` 은 기존 인자 단언을 바꾸지 않는다.

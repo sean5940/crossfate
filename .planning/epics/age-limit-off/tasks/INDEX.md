@@ -59,7 +59,7 @@ TASK-1 (스위치·거절 지점·폼·연기 시험·GA4 단위 시험)  ‖  T
 ```
 
 - TASK-0m 다음 줄에 둘이 나란히 선다. 구현 task 사이에 deps 가 없다(lite: 구현 task 둘, 게이트 밖 task 넷).
-- 두 구현 task 가 함께 쓰는 값(`ageOnKst`·`isUnderMinAge`, Key 상수, `LEGAL_AGE_PHRASES`·`LEGAL_AGE_CLAUSE_EN`, `MINOR_CANCEL_NOTICE_KO`, `CHILD_AGE_LIMIT`·`PAYMENT_START_ROW_PRODUCTS`, `AGE_GATE_CHECKPOINTS`)은 TASK-0a 가 실제로 둔다(`plan-qa-07`). 그래서 TASK-2 의 집계는 TASK-1 의 스위치에 기대지 않는다.
+- 두 구현 task 가 함께 쓰는 값(`ageOnKst`·`isUnderMinAge`, Key 상수, `LEGAL_AGE_PHRASES`·`LEGAL_AGE_CLAUSE_EN`, `MINOR_CANCEL_NOTICE_KO`, `CHILD_AGE_LIMIT`·`PAYMENT_START_ROW_PRODUCTS`·`PAYMENT_START_MEASURABLE`, `AGE_GATE_CHECKPOINTS`)은 TASK-0a 가 실제로 둔다(`plan-qa-07`). 그래서 TASK-2 의 집계는 TASK-1 의 스위치에 기대지 않는다.
 - 같은 파일을 두 구현 task 가 고치지 않게 나눴다. TASK-1 은 `server/age-gate/`·`lib/parse.ts`·`lib/birth-submit.ts`·`server/groups/result-creator.ts`·폼·폼 페이지·`i18n/ko|en/ui.json`·`lib/analytics/age-signal.ts`·`scripts/smoke*`, TASK-2 는 `i18n/legal/`·약관 렌더·`components/checkout/`·`PeriodCheckoutBlock.tsx`·`server/metrics/judgment-tally*`·`scripts/ops/age-judgment-tally.ts` 다.
 
 ### TC 와 파일 배치
@@ -73,7 +73,7 @@ TASK-0d(QA)가 TC 일곱을 모두 쓴다(N절 「lite 에서 바꾼 것」). �
 | TASK-1 | 002 | widget | `test/acceptance/age-limit-off/task1-en-form.test.tsx`(0d) | `AGE_LIMIT_OFF_UX_KEYS`, 영어 문맥 |
 | TASK-1 | 005 | widget | `test/acceptance/age-limit-off/task1-ga4.test.tsx`(0d) | GA4 대역 동작 |
 | TASK-2 | 004 | integration | `integration_test/acceptance/age-limit-off/task2-legal.test.ts`(0d) | `LEGAL_AGE_CLAUSE_EN`, `LEGAL_AGE_PHRASES` 원천, 골든 `source_commit` |
-| TASK-2 | 006 | integration | `integration_test/acceptance/age-limit-off/task2-tally.test.ts`(0d) | `CHILD_AGE_LIMIT`, `PAYMENT_START_ROW_PRODUCTS` |
+| TASK-2 | 006 | integration | `integration_test/acceptance/age-limit-off/task2-tally.test.ts`(0d) | `CHILD_AGE_LIMIT`, `PAYMENT_START_ROW_PRODUCTS`, `PAYMENT_START_MEASURABLE` |
 | TASK-2 | 007 | integration | `integration_test/acceptance/age-limit-off/task2-checkout.test.ts`(0d) | `AGE_LIMIT_OFF_UX_KEYS`, `MINOR_CANCEL_NOTICE_KO` 가 골든에 한 번 |
 | (env) | 없음 | - | `integration_test/acceptance/age-limit-off/env.test.ts`·`test/acceptance/age-limit-off/env.test.tsx`(0d) | 없음 |
 
@@ -93,6 +93,7 @@ TC-007 머리의 `periodCheckoutMinorNotice('year-deep')` 단언은 TASK-2 자�
 
 ## N. Notes
 
+- 재계획(2026-11-15 S4a 다시 연 반복 1, PRD 재승인 4d4884f·S3 재승인 075d4a9). 입력 사본에 `findings/` 가 없어 직전 findings 는 없다. TASK-0a 첫 워커가 luck-deep 은 결제 확인 전 구매 행을 만들지 않는다고 확인해 `spec_gap` 으로 멈췄고, Product CR d89091a 가 ADR-0036 2.8·6절(`PAYMENT_START_MEASURABLE = false`), REQ·AC·TC-age-limit-off-006(셋째 숫자 「잴 수 없음」)을 고쳤다. 고친 곳: TASK-0a(status todo, `PAYMENT_START_MEASURABLE` 실제 값, V4 (자) 는 기록만, V5 단언), TASK-0d V2 머리 단언, TASK-2 3절·V2, context 네 파일의 원본 해시와 바뀐 원문(`context/TASK-0a.md` 1·2·4·5절, `context/TASK-2.md` 3·4·5절). task 구성·deps·TC 배정·파일 배치는 그대로다. 다른 TC 와 ADR 절은 두 승인본 사이에 글자가 같다.
 - 첫 계획(S4a 반복 1). 입력 사본에 `findings/` 가 없어 직전 findings 는 없다. questions.md 의 Q-age-limit-off-01 은 사람이 (나)로 답해 닫혔다(PRD·ADR 기본값에 들어 있다).
 - lite 에서 바꾼 것: TASK-0b 를 두지 않는 것은 lite 그대로다. 단 lite 는 TASK-0a(엔지니어)가 인수 테스트를 쓰게 하는데, 이 저장소의 인수 시험 경로는 Product `pipeline.yaml` `owns.qa.source` 에 들어 엔지니어 PR 이 쓰면 `foreign_owned` 다(type-intro-pages-32 S4a 반복 1 findings `task_path_foreign`). 그래서 진입 웨이브의 QA task TASK-0d(deps 0a)가 `authors` 로 자동 TC 일곱을 가진다(`plan-qa-03`: QA 소유, 스텁 task 에 의존). 게이트 밖 task 는 넷(0a·0d·1·2)이다.
 - TASK-0a 의 V 에 「인수 테스트를 CI 필수 체크에서 빼는 명령」 을 따로 두지 않은 까닭(`plan-infra-07`): 필수 체크 CIC-0001 은 이미 `corepack pnpm test --exclude '**/acceptance/**'` 로 인수 테스트를 뺀다(`.github/workflows/ci.yml` 49행, ADR-0036 7절). TASK-0a V1 이 그 다섯 명령이 green 인지 본다.
@@ -109,7 +110,7 @@ TC-007 머리의 `periodCheckoutMinorNotice('year-deep')` 단언은 TASK-2 자�
   3. epic-20261102 골든 TC-018·040: 세 선택지 가운데 「견줌에서 나이 문장을 빼는 준비 줄」 을 TASK-0d 에 두었다(기대값 무변경, 엔지니어가 QA 골든을 고치지 않는다). 사람이 다른 답(골든을 다시 쓴다, CR)을 주면 TASK-0d 준비 줄을 그 답대로 바꾸는 QA task 를 다시 계획한다.
 - 상류 확인 요청:
   1. (PO) ADR-0036 N절과 테스트 계획은 「TASK-0a 가 ADR N절에 적는다」 고 했지만 S4b 는 Product 를 쓰지 못한다. TASK-0a 의 확인 기록은 `impl/TASK-0a.md` 와 PR 본문에 남는다. ADR N절로 옮기는 일은 PO·사람 몫이다.
-  2. (엔지니어, 조건부) TASK-0a 가 luck-deep 이 결제 확인 전 구매 행을 만들지 않거나 그룹 참여 결과를 가를 칸이 없다고 확인하면 TASK-2 는 `spec_gap` 으로 멈추고 CR(AC-age-limit-off-006)이 필요하다(ADR-0036 2.8). year-deep 결제 화면을 통째로 견주는 앞 에픽 시험이 새 안내로 빨개지면 같은 길이다(ADR-0036 2.6, AC-age-limit-off-007).
+  2. (엔지니어, 조건부) TASK-0a 가 그룹 참여 결과를 가를 칸이 없다고 확인하면 TASK-2 는 `spec_gap` 으로 멈추고 CR(AC-age-limit-off-006)이 필요하다(ADR-0036 2.8). luck-deep 결제 시작 행 갈래는 아래 「재계획」 대로 CR 로 닫혔다. year-deep 결제 화면을 통째로 견주는 앞 에픽 시험이 새 안내로 빨개지면 같은 길이다(ADR-0036 2.6, AC-age-limit-off-007).
 - 남은 위험:
   - 인수 테스트를 TASK-0d 로 옮긴 것이 lite 게이트의 「TASK-0a 가 자동 TC 를 모두 `authors` 로 가진다」 류 검사와 어긋나면 다음 반복 findings 로 받는다. 그때 소유 규칙과 lite 규칙 가운데 어느 쪽을 바꿀지는 사람 몫이다.
   - TASK-1 의 오류 요소 Key 갈림(나이 거절일 때만 `01.under_age_notice`)은 S4a 청사진이다(keys.md N절 「S4a 청사진이 어느 쪽을 남길지 정한다」). 궁합 초대 폼에서 나이 거절일 때 `partner_error` Key 가 빠진다. 그 Key 로 나이 거절을 찾는 앞 시험은 S4a 가 본 범위에 없다(`form-errors.json` 은 `badDate` 만 담는다).

@@ -42,12 +42,12 @@ superseded-by: null
 ## 3. 의존성
 
 - 선행 task: TASK-0m
-- 외부 자원·결정: `impl/TASK-0a.md` 의 확인 기록((사) 판 파일과 지울 원문, (아) 결과·궁합·그룹 표와 생년월일 JSON 경로, (자) 결제 시작 행, (차) year-deep 결제 화면을 통째로 견주는 시험). (자)가 luck-deep 결제 시작 행이 없다고 적었거나 (아)가 그룹 참여 결과를 가를 칸이 없다고 적었으면 이 task 는 `BLOCK_REASON=spec_gap` 으로 멈춘다(ADR-0036 2.8, CR). (차)의 시험이 새 안내 요소로 빨개지면 기대값을 고치지 않고 `BLOCK_REASON=spec_gap` 으로 멈춘다(ADR-0036 2.6). 이 task 는 TASK-1 과 나란히 돌고 파일이 겹치지 않는다(INDEX 3절).
+- 외부 자원·결정: `impl/TASK-0a.md` 의 확인 기록((사) 판 파일과 지울 원문, (아) 결과·궁합·그룹 표와 생년월일 JSON 경로, (자) 결제 시작 행, (차) year-deep 결제 화면을 통째로 견주는 시험). luck-deep 결제 시작 행이 없다는 (자)는 CR 로 닫혔다. 집계는 `PAYMENT_START_MEASURABLE`(`false`, TASK-0a 가 둔 값)을 `paymentStartMeasurable` 로 넘겨 셋째 숫자를 「잴 수 없음」 으로 내고 결제 코드는 바꾸지 않는다(ADR-0036 2.8 CR 결과, `context/TASK-2.md` 3절). (아)가 그룹 참여 결과를 가를 칸이 없다고 적었으면 이 task 는 `BLOCK_REASON=spec_gap` 으로 멈춘다(ADR-0036 2.8, CR). (차)의 시험이 새 안내 요소로 빨개지면 기대값을 고치지 않고 `BLOCK_REASON=spec_gap` 으로 멈춘다(ADR-0036 2.6). 이 task 는 TASK-1 과 나란히 돌고 파일이 겹치지 않는다(INDEX 3절).
 
 ## 4. 검증 기준
 
 - [ ] V1: `corepack pnpm test integration_test/acceptance/age-limit-off -t "TC-age-limit-off-00[467]"` 에서 TC-age-limit-off-004·006·007 이 통과하고 건너뜀이 0 이다(integration).
-- [ ] V2: `corepack pnpm test apps/web/server/metrics` 에서 `judgment tally counts`·`judgment tally output has period and three numbers only`·`judgment tally source is read only` 가 통과하고 건너뜀이 0 이다. 같은 파일에 CLI 본체가 인자 빠짐과 `from >= to` 에 종료 코드 1 을 내고 그 오류 줄에 행 값이 없는지 보는 `it` 하나를 더해 통과한다. PR 본문에 `listPersonalResultBirths` 의 SQL 을 그대로 적는다.
+- [ ] V2: `corepack pnpm test apps/web/server/metrics` 에서 `judgment tally counts`·`judgment tally output has period and three numbers only`·`judgment tally source is read only` 가 통과하고 건너뜀이 0 이다. 같은 파일에 CLI 본체가 인자 빠짐과 `from >= to` 에 종료 코드 1 을 내고 그 오류 줄에 행 값이 없는지 보는 `it` 하나를 더해 통과한다. `git grep -n "PAYMENT_START_MEASURABLE" -- apps/web/scripts/ops/age-judgment-tally.ts` 가 한 줄 이상이다(CLI 가 상수를 넘긴다). PR 본문에 `listPersonalResultBirths` 의 SQL 을 그대로 적는다.
 - [ ] V3: `corepack pnpm test test/acceptance/epic-20261102 test/acceptance/epic-20261104 integration_test/acceptance/epic-20261104` 의 실패가 0 이다(TC-epic-20261102-018·040 은 TASK-0d 준비 줄로 green, 결제 안내 글자 무변경). `corepack pnpm test test/acceptance integration_test/acceptance` 에서 `age-limit-off` 디렉토리 밖 실패 시험 목록이 이 task 를 시작한 epic root 에서 돌린 목록과 같다(새 실패 0, fortune-calendar year-deep 결제 시험 포함). PR 본문에 두 목록의 수를 적는다.
 - [ ] V4: `git diff --stat epic/age-limit-off -- test integration_test apps/web/server/age-gate apps/web/i18n/ko apps/web/i18n/en apps/web/server/metrics/conversion-source.ts` 출력이 비어 있다. `git diff epic/age-limit-off -- apps/web/i18n/legal` 의 지운 줄(`-` 줄)이 모두 `context/TASK-0a.md` 5절 (사)·`impl/TASK-0a.md` 의 나이 문장·소제목이거나 조항 번호·시행일 줄이다(PR 본문에 지운 줄 수와 종류를 적는다).
 - [ ] V5: CIC-0001 다섯 명령이 green 이다(`bash ~/.ai-config/scripts/ultra/gate_verify.sh`). `python3 ~/.ai-config/scripts/sdlc/ui_lint.py apps/web/components/checkout --stack nextjs` 위반이 이 task 를 시작한 epic root 의 같은 명령보다 늘지 않는다.

@@ -9,8 +9,8 @@ project: crossfate
 stack: null
 epic-key: age-limit-off
 input-docs:
-  - epics/age-limit-off/approvals/DESIGN-age-limit-off@5ae77fef358d9c0dec862a4c1e5910ca81db85e3.md
-  - epics/age-limit-off/approvals/PRD-age-limit-off@76050643ecb6a21d0f9c2800db3dab15ff5fb886.md
+  - epics/age-limit-off/approvals/DESIGN-age-limit-off@075d4a99fef16967c43f5ee3428a2249d4a780b4.md
+  - epics/age-limit-off/approvals/PRD-age-limit-off@4d4884faff32445cb94d234d936de3da4baaeec6.md
 related: []
 supersedes: null
 superseded-by: null
@@ -24,27 +24,27 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 
 | 단계 | 승인 ID | 승인 blob | 승인 기록 |
 |---|---|---|---|
-| S2 | PRD-age-limit-off | 76050643ecb6a21d0f9c2800db3dab15ff5fb886 | epics/age-limit-off/approvals/PRD-age-limit-off@76050643ecb6a21d0f9c2800db3dab15ff5fb886.md |
-| S3 | DESIGN-age-limit-off | 5ae77fef358d9c0dec862a4c1e5910ca81db85e3 | epics/age-limit-off/approvals/DESIGN-age-limit-off@5ae77fef358d9c0dec862a4c1e5910ca81db85e3.md |
+| S2 | PRD-age-limit-off | 4d4884faff32445cb94d234d936de3da4baaeec6 | epics/age-limit-off/approvals/PRD-age-limit-off@4d4884faff32445cb94d234d936de3da4baaeec6.md |
+| S3 | DESIGN-age-limit-off | 075d4a99fef16967c43f5ee3428a2249d4a780b4 | epics/age-limit-off/approvals/DESIGN-age-limit-off@075d4a99fef16967c43f5ee3428a2249d4a780b4.md |
 
 ## 2. S2 대상 파일
 
 | Product 경로 | blob |
 |---|---|
-| epics/age-limit-off/prd.md | 76050643ecb6a21d0f9c2800db3dab15ff5fb886 |
+| epics/age-limit-off/prd.md | 4d4884faff32445cb94d234d936de3da4baaeec6 |
 
 ## 3. S3 대상 파일
 
 | Product 경로 | blob |
 |---|---|
 | DESIGN.md | 67b8c1be49e8173299853f69efb22528d361e336 |
-| decisions/adr/0036-age-gate-switch.md | 716506f30c66cdfa173757c4cf95bcf6cfb79704 |
+| decisions/adr/0036-age-gate-switch.md | 257b8fe1ab902b46f3a94df77fce4a7f9f783fa9 |
 | decisions/uxdr/0029-age-gate-screens.md | 28b73fb3685213ea93ac4b2d8a6e66470d831188 |
-| epics/age-limit-off/analytics-spec.md | 9c68d4afa90770c76c8fce1474fc2c9a6a0e460d |
-| epics/age-limit-off/criteria.json | 59647d8b819ed411afecc3d7e131403e8c318500 |
+| epics/age-limit-off/analytics-spec.md | 295a9231438bf76df9d967fbf4cc0a9eaadbd33c |
+| epics/age-limit-off/criteria.json | d64634714e2add4e5e48273a4dbca15722d431ea |
 | epics/age-limit-off/release.json | f55fac6f58bf66d7ad4ae95eac643689eee0b22a |
-| epics/age-limit-off/test-plan.md | 48b20eaf2c497a21cce860ab85cb7f0bab6062aa |
-| epics/age-limit-off/ux/analysis.md | 8d987a9ea1d786e6e4d7b62f4eb7c8d102b3ff9b |
+| epics/age-limit-off/test-plan.md | 349f8f58d34b8abb8a60d5305e9f534567b0c191 |
+| epics/age-limit-off/ux/analysis.md | 28ba9a31f36332c2d56b8c3accb680951412cde4 |
 | epics/age-limit-off/ux/flows.json | d0e15728fe2cebdeb0f44edbf86a5f7f51af84f6 |
 | epics/age-limit-off/ux/keys.md | a2a923ff15a858cff06c3491c6118dc9fdbeae81 |
 | epics/age-limit-off/ux/screens/UX-age-limit-off-01.default.png | ac67408fba577c784cc47f93abca718deb87680b |
