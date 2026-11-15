@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 import {
   createWranglerResultCreatedSource,
   createWranglerRevisitReportStore,
+  createWranglerSmokeMarkerSource,
   createWranglerWeeklyViewStore,
 } from "../revisit-wrangler";
 import { parseRevisitArgs } from "../revisit-cli";
@@ -111,6 +112,17 @@ describe("wrangler 결과 만든 시각 읽기", () => {
     const created = await createWranglerResultCreatedSource(d1).listResultsCreated();
 
     expect(created).toEqual([{ id: "good", createdAt: new Date("2026-12-31T14:59:59Z") }]);
+  });
+});
+
+describe("wrangler 표지 결과 아이디 읽기", () => {
+  it("표지 표의 result_id 만 거는 select 한 문장을 보내고 아이디를 집합으로 낸다", async () => {
+    const d1 = fakeD1([{ result_id: "a" }, { result_id: "b" }, { result_id: "a" }]);
+
+    const marked = await createWranglerSmokeMarkerSource(d1).listMarkedResultIds();
+
+    expect(d1.sent).toEqual(["select result_id from smoke_markers;"]);
+    expect(marked).toEqual(new Set(["a", "b"]));
   });
 });
 
