@@ -36,10 +36,31 @@
  * 에이전트는 사용자 승인 없이 --remote 로 돌리지 않는다.
  */
 
+import { readFile, writeFile } from "node:fs/promises";
+import { parseArgs } from "node:util";
+
+import { createWranglerD1 } from "../../../../scripts/ops/refund-adapters.mjs";
+import type { D1Database } from "../../lib/db/d1.ts";
+import { parsePeriod } from "../../server/metrics/period.ts";
+import type { Period } from "../../server/metrics/period.ts";
+import { createD1ResultCreatedSource } from "../../server/metrics/result-created-source.ts";
+import {
+  applyBackfill,
+  createD1SettledPurchaseTargetSource,
+  formatBackfillApply,
+  formatBackfillCandidates,
+  formatBackfillRemove,
+  formatCandidateList,
+  parseDeployTimes,
+  removeBackfill,
+  selectBackfillCandidates,
+} from "../../server/metrics/smoke-backfill.ts";
 import { BACKFILL_RUN_ID_PREFIX, SMOKE_RUN_ID_PATTERN } from "../../server/smoke-marker/marker.ts";
+import { createD1SmokeMarkerStore } from "../../server/smoke-marker/smoke-marker-store.ts";
 import type { SmokeMarkerStore } from "../../server/smoke-marker/smoke-marker-store.ts";
 import { runAsEntry } from "./ops-cli.ts";
-import type { OpsResult } from "./ops-cli.ts";
+import type { OpsResult, OpsTarget, ParseOutcome } from "./ops-cli.ts";
+import { createReadonlyD1 } from "./ops-readonly-d1.ts";
 import type { QueryableD1 } from "./ops-store.ts";
 
 /** wrangler 문장 하나에 넣는 아이디 수다. 문장 길이를 줄이려고 D1 묶음 한도(100)보다 낮게 잡았다. */
@@ -130,9 +151,161 @@ export function createWranglerSmokeMarkerStore(d1: QueryableD1): SmokeMarkerStor
   };
 }
 
-/** CLI 몸체는 다음 커밋이 채운다. */
-export async function main(_argv: string[]): Promise<OpsResult> {
-  return { exitCode: 1, lines: [] };
+export interface BackfillDeps {
+  /** 시험이 메모리 DB 를 넘긴다. 기본값은 wrangler 로 부르는 읽기 전용 D1 이다. 후보와 적용이 읽는 데 쓴다. */
+  openDb?: (target: OpsTarget, wranglerEnv: string | null) => D1Database;
+  /** 적용·빼기가 표지를 쓰는 저장소다. 기본값은 wrangler 어댑터다. */
+  openMarkerStore?: (target: OpsTarget, wranglerEnv: string | null) => SmokeMarkerStore;
+  readText?: (path: string) => Promise<string>;
+  writeText?: (path: string, text: string) => Promise<void>;
+  now?: () => Date;
+}
+
+type Mode =
+  | { mode: "candidates"; period: Period; deploysPath: string; outPath: string | null }
+  | { mode: "apply"; listPath: string }
+  | { mode: "remove"; listPath: string };
+
+type BackfillArgs = Mode & { target: OpsTarget; wranglerEnv: string | null };
+
+const OPTIONS = {
+  from: { type: "string" },
+  to: { type: "string" },
+  deploys: { type: "string" },
+  out: { type: "string" },
+  apply: { type: "string" },
+  remove: { type: "string" },
+  local: { type: "boolean" },
+  remote: { type: "boolean" },
+  env: { type: "string" },
+} as const;
+
+const ENV_NAME_PATTERN = /^[a-z][a-z0-9_-]{0,31}$/;
+const SCRIPT = "node apps/web/scripts/ops/backfill-smoke-markers.ts";
+const COMMON = "(--local | --remote) [--env <이름>]";
+const USAGE = [
+  `사용: ${SCRIPT} --from <ISO 8601+오프셋> --to <ISO 8601+오프셋> --deploys <파일> [--out <파일>] ${COMMON}`,
+  `  또는 ${SCRIPT} --apply <목록 파일> ${COMMON}`,
+  `  또는 ${SCRIPT} --remove <목록 파일> ${COMMON}`,
+];
+
+type OtherFlag = "from" | "to" | "deploys" | "out" | "apply" | "remove";
+
+function parseBackfillArgs(argv: string[]): ParseOutcome<BackfillArgs> {
+  let values;
+  try {
+    values = parseArgs({ args: argv, options: OPTIONS, strict: true }).values;
+  } catch (error) {
+    return { ok: false, message: `인자를 읽을 수 없다: ${error instanceof Error ? error.message : String(error)}` };
+  }
+
+  if (Boolean(values.local) === Boolean(values.remote)) {
+    return { ok: false, message: "--local 과 --remote 중 정확히 하나를 줘야 한다." };
+  }
+  if (values.env !== undefined && !ENV_NAME_PATTERN.test(values.env)) {
+    return { ok: false, message: "--env 이름 형식이 맞지 않는다." };
+  }
+  const common = { target: values.local ? ("local" as const) : ("remote" as const), wranglerEnv: values.env ?? null };
+
+  const given = (flags: readonly OtherFlag[]) => flags.filter((flag) => values[flag] !== undefined);
+
+  if (values.remove !== undefined) {
+    const mixed = given(["apply", "from", "to", "deploys", "out"]);
+    if (mixed.length > 0) {
+      return { ok: false, message: `--remove 는 ${mixed.map((flag) => `--${flag}`).join(", ")} 와 함께 줄 수 없다.` };
+    }
+    return { ok: true, value: { mode: "remove", listPath: values.remove, ...common } };
+  }
+  if (values.apply !== undefined) {
+    const mixed = given(["from", "to", "deploys", "out"]);
+    if (mixed.length > 0) {
+      return { ok: false, message: `--apply 는 ${mixed.map((flag) => `--${flag}`).join(", ")} 와 함께 줄 수 없다.` };
+    }
+    return { ok: true, value: { mode: "apply", listPath: values.apply, ...common } };
+  }
+
+  if (values.from === undefined || values.to === undefined || values.deploys === undefined) {
+    return { ok: false, message: "--from, --to, --deploys 가 모두 필요하다(또는 --apply, --remove 중 하나)." };
+  }
+  let period: Period;
+  try {
+    period = parsePeriod(values.from, values.to);
+  } catch (error) {
+    return { ok: false, message: `기간을 읽을 수 없다: ${error instanceof Error ? error.message : String(error)}` };
+  }
+  return {
+    ok: true,
+    value: { mode: "candidates", period, deploysPath: values.deploys, outPath: values.out ?? null, ...common },
+  };
+}
+
+function openWranglerD1(target: OpsTarget, wranglerEnv: string | null) {
+  // `refund-adapters.mjs` 의 기본값 `wranglerEnv = null` 을 타입 추론이 null 만 받는 것으로 읽는다. 실제로는 환경 이름 문자열도 받는다.
+  return createWranglerD1({ target, wranglerEnv: wranglerEnv as null });
+}
+
+function openWranglerReadonlyDb(target: OpsTarget, wranglerEnv: string | null): D1Database {
+  return createReadonlyD1(openWranglerD1(target, wranglerEnv).query);
+}
+
+function openWranglerMarkerStore(target: OpsTarget, wranglerEnv: string | null): SmokeMarkerStore {
+  return createWranglerSmokeMarkerStore(openWranglerD1(target, wranglerEnv));
+}
+
+/**
+ * 인자 오류면 오류 한 줄 뒤에 사용법 줄을 붙여 종료 코드 1 로 끝내고 저장소는 열지 않는다.
+ * 던진 오류는 `실패:` 한 줄과 종료 코드 1 이다.
+ */
+export async function main(argv: string[], deps: BackfillDeps = {}): Promise<OpsResult> {
+  const parsed = parseBackfillArgs(argv);
+  if (!parsed.ok) return { exitCode: 1, lines: [parsed.message, ...USAGE] };
+
+  const {
+    openDb = openWranglerReadonlyDb,
+    openMarkerStore = openWranglerMarkerStore,
+    readText = (path: string) => readFile(path, "utf8"),
+    writeText = (path: string, text: string) => writeFile(path, text, "utf8"),
+    now = () => new Date(),
+  } = deps;
+  const args = parsed.value;
+
+  try {
+    if (args.mode === "remove") {
+      const text = await readText(args.listPath);
+      return { exitCode: 0, lines: formatBackfillRemove(await removeBackfill(text, openMarkerStore(args.target, args.wranglerEnv))) };
+    }
+
+    if (args.mode === "apply") {
+      const text = await readText(args.listPath);
+      const applied = await applyBackfill(
+        text,
+        {
+          results: createD1ResultCreatedSource(openDb(args.target, args.wranglerEnv)),
+          markers: openMarkerStore(args.target, args.wranglerEnv),
+        },
+        now(),
+      );
+      return { exitCode: 0, lines: formatBackfillApply(applied) };
+    }
+
+    const deploys = parseDeployTimes(await readText(args.deploysPath));
+    const db = openDb(args.target, args.wranglerEnv);
+    const candidates = selectBackfillCandidates(
+      await createD1ResultCreatedSource(db).listResultsCreated(),
+      await createD1SettledPurchaseTargetSource(db).listSettledTargetIds(),
+      await createD1SmokeMarkerStore(db).listMarkedResultIds(),
+      deploys,
+      args.period,
+    );
+    const lines = formatBackfillCandidates(candidates);
+    if (args.outPath !== null) {
+      await writeText(args.outPath, formatCandidateList(candidates));
+      lines.unshift(`후보 목록을 ${args.outPath} 에 썼다.`);
+    }
+    return { exitCode: 0, lines };
+  } catch (error) {
+    return { exitCode: 1, lines: [`실패: ${error instanceof Error ? error.message : String(error)}`] };
+  }
 }
 
 runAsEntry(import.meta.url, main);
