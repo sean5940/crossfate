@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-02
 last-reviewed: 2026-11-02
-status: todo
+status: done
 epic-key: result-expectation-gap
 task-id: TASK-16
 deps: [TASK-5]
@@ -19,6 +19,7 @@ related:
   - .planning/epics/result-expectation-gap/tasks/TASK-5.md
 supersedes: null
 superseded-by: null
+evidence: verify-result-expectation-gap-TASK-16-c6f0aa5c2422
 ---
 
 # TASK-16: 결과 페이지 새 배치로 깨진 다른 에픽 인수 시험의 위치·접힘 밖 노출 단언만 새 배치에 맞추고 고친 단언 목록을 남긴다

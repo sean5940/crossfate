@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-02
 last-reviewed: 2026-11-02
-status: blocked
+status: done
 epic-key: result-expectation-gap
 task-id: TASK-17
 deps: [TASK-0m, TASK-15, TASK-18]
@@ -21,6 +21,7 @@ related:
   - .planning/epics/result-expectation-gap/tasks/TASK-15.md
 supersedes: null
 superseded-by: null
+evidence: verify-result-expectation-gap-TASK-17-006b673f4454
 ---
 
 # TASK-17: 결과 페이지 인수 시험을 Q-34·35 뒤 판 글로 다시 쓴다 — 판매가 닫힌 `en` 은 사지 않은 결과만 유료 안내 자리를 빼고 산 결과는 자리를 두며, 구획 기대 목록을 읽기에서 만들고, 사지 않음 골든을 결과 아이디가 든 렌더로 다시 뽑는다

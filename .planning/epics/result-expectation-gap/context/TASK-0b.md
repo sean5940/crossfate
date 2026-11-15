@@ -2,7 +2,7 @@
 ---
 doc-type: context
 created: 2026-11-01
-last-reviewed: 2026-11-02
+last-reviewed: 2026-11-13
 status: active
 epic-key: result-expectation-gap
 input-docs:
@@ -16,6 +16,8 @@ superseded-by: null
 # result-expectation-gap 테스트 계획 사본 (S4b 워커용, QA 트랙)
 
 S4b 워커는 Product 저장소를 읽지 못한다. S4a 계획 세션이 승인된 테스트 계획(Product `epics/result-expectation-gap/test-plan.md`, 첫 판 git blob `ba6d672be27a99dcca158bca24cccbb45d4e080c`, 2026-11-02 S3 재진입 판 git blob `73aa8ae793159ab49337603688c57ab8814f387f`, 2026-11-02 Q-result-expectation-gap-29 뒤 재진입 판 git blob `d3779b39a75de4e2bbc007e92cdee7c624bd55ed`, 같은 날 S3 재실행 판 git blob `731c4abb8808e671ffc67b71ab38f857e70413f9`, 같은 날 Q-result-expectation-gap-30~33 답 뒤 재진입 판 git blob `61eb6c7c77bc766ed182ea7f64d09fe28218d822`, 같은 날 Q-result-expectation-gap-34·35 답 뒤 재진입 판 git blob `1f088af6fe9da1b80db55bec488087cb6d361ea9`, 같은 날 Q-result-expectation-gap-36·37 답 뒤 재진입 판 git blob `6b2cee75dfe8afcab72ddf61e7cc3ead4f570684`, 같은 날 Q-result-expectation-gap-38 답 뒤 재진입 판 git blob `2e07553bfccdd1ea5ad1f5f24a7824625c2bb523`, sha256 `e64978a91627f8234970e5fb5aa93a1429b226fb588550f5d7db3014e4baffa9`)의 본문을 2절에 옮겼다. Q-38 뒤 판에서 바뀐 것은 1절 oracle 표 integration 심볼(`submitPaidCheckoutEntryForTest` 더함), TC-result-expectation-gap-006 「진입을 누른 결과」(구매 기록 단언 셋과 결제 화면 렌더를 빼고 시험 도우미 반환의 `checkoutOpened`·`productId`·`targetId`·`error` 를 봄), 원문 N절 16 이다. Q-36·37 뒤 판에서 바뀐 것은 1절 「영어 문맥」(`process.env.ENABLED_LOCALES` 대입 0줄 조건을 이 에픽 두 폴더에만 건다), TC-result-expectation-gap-006(`ko` 진입 마크업의 결과 id 단언을 빼고, 진입을 제출한 뒤 결제 화면과 구매 기록 `target_id` 를 보는 「진입을 누른 결과」 단언과 `R_SECOND` 대조를 더함)·008(사지 않음 골든은 지금 렌더 그대로, 골든의 결과 id 확인을 뺌), 4절 영어 켜기 대입 검사 줄, 5절 결제 진입 골든 줄과 fortune-calendar 대입 줄, 원문 N절 15 다. Q-34·35 뒤 판에서 바뀐 것은 1절 「영어 문맥」(`en` 은 산 결과에만 자리가 있고 사지 않은 결과는 요소째 없다, 빈 `data-empty` 요소 없음), TC-result-expectation-gap-001(`en` 사지 않음은 `01.paid_slot` 없음)·003(「기대 구획 목록」 을 읽기에서 만든다)·006(`ko` 의 결과 id 진입, `en` 세 구매 상태에서 자리 없음)·007(`en` 산 결과도 자리가 있고 Key 목록이 `ko` 와 같으며 가격 없음)·008(사지 않음 골든은 결과 아이디가 든 결제 진입 렌더, 골든 본문에 `R_MAIN` id)·035(`en` 사지 않음 3·2, 산 결과 4·3, `data-empty` 0개), 5절 둘째·셋째 줄, 원문 N절 14 다. Q-30~33 뒤 판에서 바뀐 것은 1절 공통 규칙(「읽기 변형 `withReading`」·「영어 문맥」 두 줄을 더함, `RESULT_LAYOUT_MESSAGES` 값), TC-result-expectation-gap-001(`en` 의 빈 `01.paid_slot`, 직계 자식 다섯)·002(올해 운세 글 문장 나누기, 경계 사례, 출생 시각 없음 안내로 새로 씀)·003(빈 구획 빼기)·006·007(`en` 은 빈 자리)·008(골든을 `ko` 세 상태로, 지금 main 결제 화면 판)·035(빈 `paid_slot` 은 세지 않음, 출생 시각 없음 두 경우, 기준값), 5절 fortune-calendar·seo-geo-aeo 줄과 global-launch 줄, 원문 N절 13 이다. S3 재실행 판에서 바뀐 것은 N절 12(새 답·새 질문 없음, TC 기대값 그대로) 한 줄이다. 첫 재진입 판에서 바뀐 것은 TC-result-expectation-gap-029 의 전제·작성 시점·관측 결과, 5절 global-launch 약관 시험 보존 줄, N절 4 의 번호와 N절 10 이다. Q-29 뒤 판에서 바뀐 것은 TC-result-expectation-gap-020·022 의 전제(기준값 999, 실판매가는 기준값 초과)·`isTestPayment` 경계 값·결제 확인 행 금액과 N절 9 끝·N절 11 이다. 2절 사본도 그 글로 고쳤다. 원문과 다르면 원문이 이긴다. 심볼의 시그니처는 `context/TASK-0a.md` 2절, UX 원문은 brief.md 5절이다. 이 계획에서 `baseline: green` 을 단 TC 는 없다.
+
+2026-11-13 S3 재진입 판(git blob `55e2a58c926d79eb9f6612e83806d6d4f1d7e156`, sha256 `3946ed1ce8eac02464e3c79c670d7c8a9f94799298c105659f43a8c48143c6a0`)에서 바뀐 1절 줄(widget 행, Key 표기, 「뒤 결정과의 관계」)과 TC-result-expectation-gap-001·003·004·005·006·007·008·009·035, 5절 epic-20261104·e2-e3-54-23 줄, 원문 N절 17 은 `context/TASK-19.md` 에 원문으로 옮겼다. 같은 TC 를 이 파일 2절과 그 파일이 다르게 적으면 그 파일이 이긴다. TC-030·031·032 링크 줄에는 `phase: post_deploy` 가 붙었다. 이 판의 작성은 TASK-19, 검증은 TASK-20(TC-004·005·006·007·008·009·035)이다. TC-001·003 은 TASK-5 V 에 남고 ADR-0016 N절 상류 확인 요청 「결과 본문 순서와 처음 펼침」 답 전까지 red 다.
 
 ## 1. TC 와 task
 
