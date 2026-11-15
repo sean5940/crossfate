@@ -289,4 +289,28 @@ describe("대조표 행 구성", () => {
     ]);
     expect(rows.every((row) => row.verdict === "unverifiable")).toBe(true);
   });
+
+  it("사업 행은 소축 D1~D4 와 영역 D 다섯 개이고 모두 unverifiable 이다", () => {
+    const rows = JUDGMENT_AUDIT.filter((row) => row.area === "business");
+
+    expect(rows.map((row) => row.system)).toEqual([
+      "axis:D1",
+      "axis:D2",
+      "axis:D3",
+      "axis:D4",
+      "domain:D",
+    ]);
+    expect(rows.every((row) => row.verdict === "unverifiable")).toBe(true);
+  });
+
+  it("표는 기둥 1행과 성격·재물·사업 각 5행의 열여섯 행이고 모두 unverifiable 이다", () => {
+    const count = (area: JudgmentAuditRow["area"]) =>
+      JUDGMENT_AUDIT.filter((row) => row.area === area).length;
+
+    expect(JUDGMENT_AUDIT).toHaveLength(16);
+    expect([count("pillars"), count("personality"), count("wealth"), count("business")]).toEqual([
+      1, 5, 5, 5,
+    ]);
+    expect(JUDGMENT_AUDIT.filter((row) => row.verdict === "unverifiable")).toHaveLength(16);
+  });
 });

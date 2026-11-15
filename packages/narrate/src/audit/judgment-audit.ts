@@ -13,6 +13,7 @@
 import type { SubAxisId } from "@crossfate/axes";
 
 import type { NarrateLocale } from "../timing";
+import { BUSINESS_ROWS } from "./rows-business";
 import { PERSONALITY_ROWS } from "./rows-personality";
 import { PILLAR_ROW } from "./rows-pillars";
 import { WEALTH_ROWS } from "./rows-wealth";
@@ -77,6 +78,7 @@ export const JUDGMENT_AUDIT: readonly JudgmentAuditRow[] = [
   PILLAR_ROW,
   ...PERSONALITY_ROWS,
   ...WEALTH_ROWS,
+  ...BUSINESS_ROWS,
 ];
 
 /** 규칙이 출처와 어긋나 고치는 판정의 `system`. */
