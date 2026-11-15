@@ -250,3 +250,103 @@ export function checkEnFirstScreen({ status, html }) {
   if (!/<html\b[^>]*\blang="en"/i.test(html)) return { ok: false, reason: 'html lang="en" 이 없음' };
   return { ok: true };
 }
+
+// ---- 연기 테스트 표지(ADR-0031 6절) ----
+// formatSmokeRunSummary 만 몸체가 있고 나머지는 TASK-1 이 몸체를 채우는 스텁이다. 지금은 칸마다 기본값을 낸다.
+// 타입은 smoke-lib.d.mts 에 있다.
+
+/**
+ * 몸체는 URL 호스트 이름이 정확히 localhost 나 127.0.0.1 인지 본다.
+ *
+ * @param {string} baseUrl
+ * @returns {boolean}
+ */
+export function isLocalDevTarget(baseUrl) {
+  return false;
+}
+
+/**
+ * 몸체는 'smoke-' + YYYYMMDDTHHmmssZ + '-' + 16진수 6자를 낸다.
+ *
+ * @param {Date} now
+ * @param {string} randomHex
+ * @returns {string}
+ */
+export function newSmokeRunId(now, randomHex) {
+  return "";
+}
+
+/**
+ * 몸체는 토큰이 있으면 표지 헤더 둘을 낸다. 토큰이 없으면 빈 객체다.
+ *
+ * @param {string | null} token
+ * @param {string} runId
+ * @returns {Record<string, string>}
+ */
+export function smokeMarkerHeaders(token, runId) {
+  return {};
+}
+
+/**
+ * browser.newContext 에 넘길 인자다. 몸체는 smokeMarkerHeaders 값을 그대로 담는다.
+ *
+ * @param {string | null} token
+ * @param {string} runId
+ * @returns {{ extraHTTPHeaders: Record<string, string> }}
+ */
+export function smokeBrowserContextOptions(token, runId) {
+  return { extraHTTPHeaders: {} };
+}
+
+/**
+ * 몸체는 '/result/<id>' 꼴 주소에서 아이디를 꺼낸다(로캘 앞마디·질의·조각은 무시). 아니면 null 이다.
+ *
+ * @param {string} url
+ * @returns {string | null}
+ */
+export function resultIdFromUrl(url) {
+  return null;
+}
+
+/**
+ * 실행 요약을 JSON 한 줄로 낸다. 호출자 객체의 키 순서와 상관없이 키를 아래 순서로 고정해
+ * 같은 요약이면 글자까지 같은 줄이 나온다.
+ *
+ * @param {{ kind: "smoke_run_summary", runId: string, baseUrl: string, resultIds: string[], unmarkedResultIds: string[] | null, markerCheck: "ok" | "skipped" | "failed" }} summary
+ * @returns {string}
+ */
+export function formatSmokeRunSummary(summary) {
+  const { kind, runId, baseUrl, resultIds, unmarkedResultIds, markerCheck } = summary;
+  return JSON.stringify({ kind, runId, baseUrl, resultIds, unmarkedResultIds, markerCheck });
+}
+
+/**
+ * 몸체는 토큰이 비었고 로컬 대상이 아니면 실행을 막는다(종료 코드 2).
+ *
+ * @param {{ baseUrl: string, token: string | null }} options
+ * @returns {{ ok: true } | { ok: false, exitCode: 2, line: string }}
+ */
+export function guardSmokeTarget(options) {
+  return { ok: true };
+}
+
+/**
+ * 몸체는 토큰이 있고 결과 아이디가 하나 이상이면 확인 경로에 한 번 묻고 마지막 줄에 실행 요약을 남긴다.
+ *
+ * @param {{ baseUrl: string, token: string | null, runId: string, resultIds: readonly string[], stepsExitCode: 0 | 1, fetch: typeof fetch, log: (line: string) => void }} options
+ * @returns {Promise<{ exitCode: 0 | 1, summary: { kind: "smoke_run_summary", runId: string, baseUrl: string, resultIds: string[], unmarkedResultIds: string[] | null, markerCheck: "ok" | "skipped" | "failed" }, requests: number }>}
+ */
+export async function finishSmokeRun(options) {
+  return {
+    exitCode: 0,
+    summary: {
+      kind: "smoke_run_summary",
+      runId: "",
+      baseUrl: "",
+      resultIds: [],
+      unmarkedResultIds: null,
+      markerCheck: "skipped",
+    },
+    requests: 0,
+  };
+}
