@@ -64,3 +64,95 @@ export function unverifiableRow(init: UnverifiableRowInit): JudgmentAuditRow {
     evidence: [],
   };
 }
+
+/** 언어별 문장 목록. */
+export interface SideTexts {
+  ko: readonly string[];
+  en: readonly string[];
+}
+
+export interface AxisRowInit {
+  id: SubAxisId;
+  area: AuditArea;
+  name: string;
+  /** 그 소축 `points` 의 앞 둘이다. 결과 화면이 이 둘만 쓴다. */
+  positive: SideTexts;
+  negative: SideTexts;
+}
+
+/**
+ * 소축 행. 값은 `<id>_positive`·`<id>_negative` 이고 문장은 slot 0·1 이다.
+ * 입력은 엔진 값이라 다른 판정을 읽지 않는다(`inputsFrom` 이 빈 목록).
+ */
+export function axisRow(init: AxisRowInit): JudgmentAuditRow {
+  return unverifiableRow({
+    system: `axis:${init.id}`,
+    area: init.area,
+    subAxis: init.id,
+    name: init.name,
+    codeRuleBefore:
+      `packages/axes/src/index.ts:44-73 scoresFor 가 packages/axes/src/rules/<체계>.ts 의 ${init.id} 규칙으로 체계별 점수를 내고 ` +
+      "judge 가 평균 방향을 정한다. 문장은 packages/narrate/src/profile.ts:269-280 이 영역 평균과 같은 쪽으로 기운 소축에서 points 앞 둘을 고른다(bf5ee444 기준)",
+    inputsFrom: [],
+    values: [
+      auditValue(`${init.id}_positive`, keptBilingual(init.positive.ko, init.positive.en)),
+      auditValue(`${init.id}_negative`, keptBilingual(init.negative.ko, init.negative.en)),
+    ],
+  });
+}
+
+/** 영역 문장 한 방향의 묶음. `headline`·`copy`·`points` 순서로 slot 0·1·2~ 이다. */
+export interface DomainSideTexts {
+  headline: string;
+  copy: string;
+  points: readonly string[];
+}
+
+export interface DomainRowInit {
+  domain: "A" | "B" | "D";
+  area: AuditArea;
+  name: string;
+  /** 영역 평균에 드는 소축. 영역 행의 `inputsFrom` 이 된다. */
+  subAxes: readonly SubAxisId[];
+  positive: { ko: DomainSideTexts; en: DomainSideTexts };
+  negative: { ko: DomainSideTexts; en: DomainSideTexts };
+  /** 체계가 갈리는 영역에 덧붙이는 한 줄. slot 0 이다. */
+  nuance: { ko: string; en: string };
+}
+
+function domainTexts(side: DomainSideTexts): string[] {
+  return [side.headline, side.copy, ...side.points];
+}
+
+/**
+ * 영역 행. 값은 `<영역>_positive`·`<영역>_negative`·`<영역>_nuance` 이다.
+ * 영역 평균이 소축 평균이라 `inputsFrom` 은 그 영역 소축 행들이다.
+ */
+export function domainRow(init: DomainRowInit): JudgmentAuditRow {
+  const { domain } = init;
+  return unverifiableRow({
+    system: `domain:${domain}`,
+    area: init.area,
+    subAxis: null,
+    name: init.name,
+    codeRuleBefore:
+      "packages/narrate/src/profile.ts:257-294 domainCopy(영역, 소축 평균 >= 0) 가 headline·copy·points 를 고르고 " +
+      "소축 문장 뒤에 채운다. 갈림이 있는 영역에는 domainNuance 한 줄을 덧붙인다. " +
+      "packages/axes/src/keys.ts:56 domainAverage 가 영역 평균이다(bf5ee444 기준)",
+    inputsFrom: init.subAxes.map((id) => `axis:${id}`),
+    values: [
+      auditValue(
+        `${domain}_positive`,
+        keptBilingual(domainTexts(init.positive.ko), domainTexts(init.positive.en)),
+      ),
+      auditValue(
+        `${domain}_negative`,
+        keptBilingual(domainTexts(init.negative.ko), domainTexts(init.negative.en)),
+      ),
+      auditValue(
+        `${domain}_nuance`,
+        keptBilingual([init.nuance.ko], [init.nuance.en]),
+      ),
+    ],
+  });
+}
