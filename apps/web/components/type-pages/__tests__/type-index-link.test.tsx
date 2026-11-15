@@ -15,6 +15,7 @@ import {
 import { I18nProvider } from "@/i18n/client";
 import { getMessages, pickClientMessages } from "@/i18n/messages";
 import { toSlug } from "@/lib/typeSlug";
+import { publicPageSlugs } from "@/server/seo/public-pages";
 import {
   allSystemValueLabelsKo,
   type SystemId,
@@ -128,6 +129,12 @@ describe("유형 slug 와 유형 키 짝", () => {
     const slugs = TYPE_KEYS.map((key) => typePageSlug(key));
     expect(new Set(slugs).size).toBe(32);
     TYPE_KEYS.forEach((key, index) => expect(typeKeyForSlug(slugs[index]!)).toBe(key));
+    // 공개 페이지 등록표의 유형 slug 와 같은 집합이어야 유형 페이지 주소와 어긋나지 않는다.
+    expect([...slugs].sort()).toEqual([...publicPageSlugs("type")].sort());
+  });
+
+  it("깨진 퍼센트 인코딩 slug 는 던지지 않고 유형 키가 없다", () => {
+    expect(typeKeyForSlug("%E0%A4%A")).toBeNull();
   });
 
   it("주소를 디코딩한 형태의 slug 도 같은 유형 키로 풀린다", () => {
@@ -229,7 +236,7 @@ const SIXTH_SECTION_EXPORTS: Readonly<Record<string, readonly string[]>> = {
   "@/components/type-pages/TypeFaqSection": ["TypeFaqSection"],
   "@/components/type-pages/TypeIndexLink": ["TypeIndexLink"],
   "@/components/type-pages/TypeIndexList": ["TypeIndexList"],
-  "@/app/[locale]/type/page": ["default"],
+  "@/app/[locale]/type/page": ["default", "generateMetadata"],
 };
 
 describe("ADR-0032 6절 새 심볼", () => {

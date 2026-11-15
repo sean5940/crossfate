@@ -16,7 +16,14 @@ const KEY_BY_SLUG: ReadonlyMap<string, TypeKey> = new Map(
 
 /** 한국어 유형 slug 로 유형 키를 찾는다. 인코딩 형과 디코딩 형 slug 를 모두 받는다. */
 export function typeKeyForSlug(slug: string): TypeKey | null {
-  return KEY_BY_SLUG.get(slug) ?? KEY_BY_SLUG.get(toSlug(fromSlug(slug))) ?? null;
+  const direct = KEY_BY_SLUG.get(slug);
+  if (direct !== undefined) return direct;
+  try {
+    return KEY_BY_SLUG.get(toSlug(fromSlug(slug))) ?? null;
+  } catch {
+    // 깨진 퍼센트 인코딩(예: `%E0%A4%A`)은 decodeURIComponent 가 던진다. 없는 slug 로 본다.
+    return null;
+  }
 }
 
 export function typePageHeading(typeKey: TypeKey): string {
