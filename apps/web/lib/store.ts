@@ -7,12 +7,14 @@
 
 import type { BirthInput } from "@crossfate/engines";
 
+import type { SmokeMarker } from "../server/smoke-marker/marker";
+
 import { store } from "./db";
 
 export type { StoredMatch, StoredReading } from "./db";
 
-export async function saveReading(input: BirthInput, nickname?: string) {
-  return store().saveReading(input, nickname);
+export async function saveReading(input: BirthInput, nickname?: string, marker?: SmokeMarker | null) {
+  return store().saveReading(input, nickname, marker);
 }
 
 export async function getReading(id: string) {

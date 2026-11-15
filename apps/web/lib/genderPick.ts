@@ -7,6 +7,8 @@
 
 import type { BirthInput } from "@crossfate/engines";
 
+import type { SmokeMarker } from "../server/smoke-marker/marker";
+
 import type { StoredReading } from "./db/types";
 import { parseGender } from "./parse";
 
@@ -40,7 +42,7 @@ export function readPickRequest(formData: FormData): { readingId: string; gender
 export interface GenderPickDeps {
   isOwner(id: string): Promise<boolean>;
   getReading(id: string): Promise<StoredReading | null>;
-  saveReading(input: BirthInput, nickname?: string): Promise<StoredReading>;
+  saveReading(input: BirthInput, nickname?: string, marker?: SmokeMarker | null): Promise<StoredReading>;
   grantOwnership(id: string): Promise<void>;
 }
 
