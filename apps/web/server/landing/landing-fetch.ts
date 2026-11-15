@@ -1,10 +1,10 @@
-/* eslint-disable @typescript-eslint/no-unused-vars -- 몸체는 TASK-2 가 채우는 스텁 */
 /**
  * OpenNext 처리기를 감싸 착지 요청을 Analytics Engine 에 기록하는 모듈이다 (ADR-0034 6절).
  * Worker 가 번들로 읽으므로 `@/` 별칭을 쓰지 않는다.
- *
- * 지금은 스텁이라 아무것도 기록하지 않고 안쪽 처리기를 그대로 부른다.
  */
+import { isProductionHost } from "../../lib/hostPolicy.ts";
+import { landingPointFor, toDataPoint } from "../../lib/traffic/landing-classify.ts";
+import { landingDecision } from "./decide.ts";
 
 export const LANDING_DATASET_BINDING = "LANDING";
 export const LANDING_DATASET_NAME = "crossfate_landing";
@@ -14,6 +14,8 @@ export type LandingMode = "prod" | "capture" | "off";
 
 /** undefined 와 빈 문자열은 prod, 모르는 값은 off 다. */
 export function landingModeOf(value: string | undefined): LandingMode {
+  if (value === undefined || value === "" || value === "prod") return "prod";
+  if (value === "capture") return "capture";
   return "off";
 }
 
@@ -30,7 +32,32 @@ export interface LandingDeps {
 }
 
 /** 동기로 돌고 던지지 않는다. capture 모드는 `landing_point ` 뒤에 일곱 칸 JSON 을 로그로 남긴다. */
-export function recordLanding(request: Request, response: Response, deps: LandingDeps): void {}
+export function recordLanding(request: Request, response: Response, deps: LandingDeps): void {
+  try {
+    if (deps.mode === "off") return;
+    if (deps.mode === "prod" && deps.dataset === null) return;
+
+    const decision = landingDecision(request, response, {
+      checkHost: deps.mode === "prod",
+      isLandingHost: deps.isLandingHost,
+    });
+    if (!decision.record) return;
+
+    const point = landingPointFor(new URL(request.url), request.headers.get("referer"));
+    if (deps.mode === "capture") {
+      deps.log(`landing_point ${JSON.stringify(point)}`);
+      return;
+    }
+    deps.dataset?.writeDataPoint(toDataPoint(point));
+  } catch {
+    // 로그도 던질 수 있어 한 번 더 감싼다. 요청 값은 줄에 싣지 않는다.
+    try {
+      deps.log("landing_write_failed");
+    } catch {
+      // 기록 실패가 응답을 막아서는 안 된다.
+    }
+  }
+}
 
 export type FetchHandler<E> = (
   request: Request,
@@ -43,5 +70,30 @@ export function withLanding<E extends { LANDING?: LandingSink; LANDING_MODE?: st
   inner: FetchHandler<E>,
   overrides?: Partial<LandingDeps>,
 ): FetchHandler<E> {
-  return (request, env, ctx) => inner(request, env, ctx);
+  let modeInvalidLogged = false;
+
+  return async (request, env, ctx) => {
+    const response = await inner(request, env, ctx);
+    const log = overrides?.log ?? ((line: string) => console.log(line));
+
+    if (overrides?.mode === undefined && !modeInvalidLogged) {
+      const raw = env.LANDING_MODE;
+      if (landingModeOf(raw) === "off" && raw !== "off") {
+        modeInvalidLogged = true;
+        try {
+          log("landing_mode_invalid");
+        } catch {
+          // 로그 실패가 응답을 막아서는 안 된다.
+        }
+      }
+    }
+
+    recordLanding(request, response, {
+      dataset: overrides?.dataset !== undefined ? overrides.dataset : (env.LANDING ?? null),
+      mode: overrides?.mode ?? landingModeOf(env.LANDING_MODE),
+      isLandingHost: overrides?.isLandingHost ?? isProductionHost,
+      log,
+    });
+    return response;
+  };
 }
