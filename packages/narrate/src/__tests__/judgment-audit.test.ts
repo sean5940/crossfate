@@ -276,4 +276,17 @@ describe("대조표 행 구성", () => {
     ]);
     expect(rows.every((row) => row.verdict === "unverifiable")).toBe(true);
   });
+
+  it("재물 행은 소축 B1~B4 와 영역 B 다섯 개이고 모두 unverifiable 이다", () => {
+    const rows = JUDGMENT_AUDIT.filter((row) => row.area === "wealth");
+
+    expect(rows.map((row) => row.system)).toEqual([
+      "axis:B1",
+      "axis:B2",
+      "axis:B3",
+      "axis:B4",
+      "domain:B",
+    ]);
+    expect(rows.every((row) => row.verdict === "unverifiable")).toBe(true);
+  });
 });

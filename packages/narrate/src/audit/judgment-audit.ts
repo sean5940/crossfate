@@ -15,6 +15,7 @@ import type { SubAxisId } from "@crossfate/axes";
 import type { NarrateLocale } from "../timing";
 import { PERSONALITY_ROWS } from "./rows-personality";
 import { PILLAR_ROW } from "./rows-pillars";
+import { WEALTH_ROWS } from "./rows-wealth";
 
 export type AuditArea = "personality" | "wealth" | "business";
 
@@ -72,7 +73,11 @@ export function auditSystemOf(source: { system: string; verdict: string }): stri
   return `${source.system}:${source.verdict.split("_")[0]}`;
 }
 
-export const JUDGMENT_AUDIT: readonly JudgmentAuditRow[] = [PILLAR_ROW, ...PERSONALITY_ROWS];
+export const JUDGMENT_AUDIT: readonly JudgmentAuditRow[] = [
+  PILLAR_ROW,
+  ...PERSONALITY_ROWS,
+  ...WEALTH_ROWS,
+];
 
 /** 규칙이 출처와 어긋나 고치는 판정의 `system`. */
 export function fixedSystems(audit: readonly JudgmentAuditRow[] = JUDGMENT_AUDIT): readonly string[] {
