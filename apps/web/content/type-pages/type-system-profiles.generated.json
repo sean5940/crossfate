@@ -1,0 +1,20 @@
+{
+  "maxLiftBySystem": {
+    "numerology": 0,
+    "saju": 0,
+    "thai": 0,
+    "western": 0
+  },
+  "scan": {
+    "from": "1950-01-01",
+    "genders": [
+      null,
+      "female",
+      "male"
+    ],
+    "to": "2009-12-31"
+  },
+  "totalInputs": 0,
+  "types": {},
+  "version": 1
+}

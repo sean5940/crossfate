@@ -201,7 +201,7 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
 | 1 | V3 충족 · static `gate_verify.sh --base origin/epic/type-intro-pages-32`(install·test·typecheck·lint·build 다섯 개 green). UX Key 상수·체계 값 상수가 ADR 6절 경로에서 export 된다. 값 원문 대조는 batch 3 의 V4 시험이 맡는다 | skip: 신규 파일만 추가했고 기존 export 를 바꾸지 않았다 | 해당 없음 — 시험 없는 상수 batch | 테스트: 미작성 — 상수 표만 두는 batch 라 결함 종류 다섯에 해당하는 판정이 없다. 값 대조 시험은 batch 3 이 쓴다 |
-| 2 | | | | |
+| 2 | V3 충족 · static `gate_verify.sh --base origin/epic/type-intro-pages-32` 다섯 개 green. `type-profiles.ts` 상수 여섯·타입 넷은 실제 값, 함수는 타입 기본값을 돌려주는 스텁이고 생성 JSON 은 빈 `types` 틀이다. 계획의 `node apps/web/scripts/content/build-type-profiles.ts` 직접 실행은 이 워커 권한에서 거부돼 못 돌렸다(스텁은 import 가 없고 파일에 쓰는 코드가 없다. 종료 코드 0 은 확인하지 못했다) | skip: 신규 파일만 추가했고 기존 export 를 바꾸지 않았다 | 해당 없음 — 시험 없는 상수·스텁 batch | 테스트: 미작성 — 상수와 타입 기본값 스텁뿐이라 결함 종류 다섯에 해당하는 판정이 없다. 판정을 채우는 TASK-1 이 시험을 쓴다 |
 | 3 | | | | |
 | 4 | | | | |
 | 5 | | | | |
