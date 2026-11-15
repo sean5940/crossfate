@@ -1,10 +1,8 @@
-/* eslint-disable @typescript-eslint/no-unused-vars -- 몸체는 TASK-2 가 채우는 스텁 */
 /**
  * 응답한 요청을 착지로 기록할지 정하는 판정 모듈이다 (ADR-0034 6절).
  * Worker 가 번들로 읽으므로 `@/` 별칭을 쓰지 않는다.
- *
- * 지금은 스텁이라 늘 기록한다고 답하고 확인된 봇은 없다고 답한다.
  */
+import { isInternalHost, refHostOf } from "../../lib/traffic/landing-classify.ts";
 
 export const LANDING_SKIP_HEADERS: readonly ["x-crossfate-smoke", "x-crossfate-smoke-run"] = [
   "x-crossfate-smoke",
@@ -26,13 +24,36 @@ export type LandingSkipReason =
 
 /** 요청의 `cf` 두 칸과 User-Agent 로 확인된 봇인지 본다. */
 export function isVerifiedBot(request: Request): boolean {
-  return false;
+  const cf = (request as { cf?: { botManagement?: { verifiedBot?: boolean }; verifiedBotCategory?: string } }).cf;
+  if (cf?.botManagement?.verifiedBot === true) return true;
+  if (typeof cf?.verifiedBotCategory === "string" && cf.verifiedBotCategory !== "") return true;
+  return LANDING_CRAWLER_UA_PATTERN.test(request.headers.get("user-agent") ?? "");
 }
 
+/** 까닭 우선순위는 ADR-0034 2.2 번호 순서다: 방법, 상태, RSC 표시와 경로, 문서 아님, 내부 Referer, 호스트, 봇, 표지. */
 export function landingDecision(
   request: Request,
   response: Response,
   opts: { checkHost: boolean; isLandingHost(host: string): boolean },
 ): { record: true } | { record: false; reason: LandingSkipReason } {
+  if (request.method !== "GET") return { record: false, reason: "method" };
+  if (response.status < 200 || response.status > 299) return { record: false, reason: "status" };
+
+  const url = new URL(request.url);
+  const isRscOrInternalPath =
+    request.headers.has("rsc") ||
+    request.headers.has("next-router-prefetch") ||
+    url.searchParams.has("_rsc") ||
+    url.pathname.startsWith("/_next/") ||
+    url.pathname.startsWith("/api/");
+  if (isRscOrInternalPath) return { record: false, reason: "rsc" };
+  if (!(response.headers.get("content-type") ?? "").toLowerCase().startsWith("text/html")) {
+    return { record: false, reason: "not_html" };
+  }
+
+  if (isInternalHost(refHostOf(request.headers.get("referer")))) return { record: false, reason: "internal_referer" };
+  if (opts.checkHost && !opts.isLandingHost(url.hostname)) return { record: false, reason: "host" };
+  if (isVerifiedBot(request)) return { record: false, reason: "bot" };
+  if (LANDING_SKIP_HEADERS.some((name) => request.headers.has(name))) return { record: false, reason: "smoke" };
   return { record: true };
 }

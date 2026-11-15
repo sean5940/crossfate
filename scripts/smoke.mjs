@@ -31,12 +31,13 @@ import {
   formatSkipLine,
   guardSmokeTarget,
   isSameOrigin,
+  landingSkipHeaders,
+  newSmokeContext,
   newSmokeRunId,
   paidStepPlan,
   parseSmokeArgs,
   resultIdFromUrl,
   skipResult,
-  smokeBrowserContextOptions,
   smokeMarkerHeaders,
   stripSmokeHeadersForOrigin,
   summarizeResults,
@@ -48,7 +49,9 @@ import {
 const GLOBAL_CONCURRENCY = 8;
 const GLOBAL_TIMEOUT_MS = 10_000;
 
-async function fetchGlobal(base, path, headers) {
+async function fetchGlobal(base, path, extraHeaders) {
+  // 착지 제외 헤더를 먼저 깔고 호출한 쪽 헤더를 그 위에 얹는다.
+  const headers = { ...landingSkipHeaders(), ...extraHeaders };
   try {
     const res = await fetch(`${base}${path}`, {
       headers: { ...smokeMarkerHeaders(markerToken, smokeRunId), ...headers },
@@ -63,11 +66,12 @@ async function fetchGlobal(base, path, headers) {
 
 /**
  * 표지 헤더를 싣는 브라우저 문맥을 만든다. 이 실행의 페이지는 모두 이 문맥에서 연다.
+ * extra 는 문맥 헤더에 더할 헤더다(예: accept-language).
  * extraHTTPHeaders 는 그 문맥의 모든 요청에 붙어 글꼴·분석·결제 SDK 같은 외부 origin 요청에도 실린다.
- * 그래서 토큰이 있으면 요청마다 origin 을 견주어, 대상 주소와 다른 origin 으로 가는 요청에서는 표지 헤더 둘을 뺀다.
+ * 그래서 토큰이 있으면 요청마다 origin 을 견주어, 대상 주소와 다른 origin 으로 가는 요청에서는 표지 헤더 둘과 착지 제외 헤더를 뺀다.
  */
-async function newMarkedContext(browser, base, options = {}) {
-  const context = await browser.newContext({ ...options, ...smokeBrowserContextOptions(markerToken, smokeRunId) });
+async function newMarkedContext(browser, base, extra = {}) {
+  const context = await newSmokeContext(browser, { ...smokeMarkerHeaders(markerToken, smokeRunId), ...extra });
   if (markerToken) {
     await context.route("**/*", (route) => {
       const request = route.request();
@@ -105,7 +109,7 @@ async function createGlobalFixtures(base) {
   }
   try {
     // 스위치를 켠 빌드는 로케일 없는 주소를 Accept-Language 로 옮긴다. 아래 한국어 라벨을 누르려면 한국어로 연다.
-    const context = await newMarkedContext(browser, base, { locale: "ko-KR" });
+    const context = await newMarkedContext(browser, base, { "accept-language": "ko-KR" });
     const page = await context.newPage();
     await page.goto(`${base}/birth`, { waitUntil: "networkidle" });
     await page.fill('input[name="nickname"]', "지민");
