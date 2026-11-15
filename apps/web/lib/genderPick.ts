@@ -59,6 +59,7 @@ export type AddGenderResult =
 export async function addGenderReading(
   request: { readingId: string; gender: string },
   deps: GenderPickDeps,
+  marker: SmokeMarker | null = null,
 ): Promise<AddGenderResult> {
   if (!request.readingId || !(await deps.isOwner(request.readingId))) {
     return { ok: false, code: "not_owner" };
@@ -74,7 +75,7 @@ export async function addGenderReading(
     return { ok: true, id: stored.id, created: false };
   }
 
-  const created = await deps.saveReading({ ...stored.input, gender }, stored.nickname);
+  const created = await deps.saveReading({ ...stored.input, gender }, stored.nickname, marker);
   await deps.grantOwnership(created.id);
   return { ok: true, id: created.id, created: true };
 }

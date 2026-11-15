@@ -18,13 +18,13 @@ async function count(db: ReturnType<typeof sqliteD1>, table: "readings" | "smoke
 }
 
 describe("saveReading 의 셋째 선택 인자", () => {
-  it("D1 저장소는 표지를 넘겨도 결과 행만 하나 쓰고 표지 행은 쓰지 않으며 반환 모양이 같다", async () => {
+  it("D1 저장소는 표지를 넘기면 결과 행과 표지 행을 하나씩 쓰고 반환 모양은 표지 없을 때와 같다", async () => {
     const db = sqliteD1();
 
     const saved = await d1Store(db).saveReading(INPUT, "닉", { runId: RUN_A });
 
     expect(await count(db, "readings")).toBe(1);
-    expect(await count(db, "smoke_markers")).toBe(0);
+    expect(await count(db, "smoke_markers")).toBe(1);
     expect(Object.keys(saved).sort()).toEqual(["createdAt", "id", "input", "nickname"]);
     expect(saved).toMatchObject({ nickname: "닉", input: INPUT });
   });

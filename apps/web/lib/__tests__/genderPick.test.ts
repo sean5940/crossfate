@@ -1,6 +1,7 @@
 import type { BirthInput } from "@crossfate/engines";
 import { describe, expect, it } from "vitest";
 
+import type { SmokeMarker } from "../../server/smoke-marker/marker";
 import type { StoredReading } from "../db/types";
 import { addGenderReading, genderPickView, readPickRequest, type GenderPickDeps } from "../genderPick";
 
@@ -67,7 +68,7 @@ function fakeDeps(options: { owner: boolean; rows: StoredReading[] }) {
   const rows = [...options.rows];
   const calls = {
     getReading: [] as string[],
-    saveReading: [] as { input: BirthInput; nickname: string | undefined }[],
+    saveReading: [] as { input: BirthInput; nickname: string | undefined; marker: SmokeMarker | null | undefined }[],
     grantOwnership: [] as string[],
   };
   const deps: GenderPickDeps = {
@@ -78,8 +79,8 @@ function fakeDeps(options: { owner: boolean; rows: StoredReading[] }) {
       calls.getReading.push(id);
       return rows.find((row) => row.id === id) ?? null;
     },
-    async saveReading(input, nickname) {
-      calls.saveReading.push({ input, nickname });
+    async saveReading(input, nickname, marker) {
+      calls.saveReading.push({ input, nickname, marker });
       const row: StoredReading = {
         id: `new-${calls.saveReading.length}`,
         nickname,
@@ -169,6 +170,25 @@ describe("성별을 더한 새 결과 만들기", () => {
 
     expect(calls.saveReading).toHaveLength(1);
     expect(calls.saveReading[0]!.nickname).toBeUndefined();
+  });
+
+  it("표지를 받으면 새 결과 저장이 그 표지를 셋째 인자로 받는다", async () => {
+    const marker = { runId: "20261115T000000Z-ab12cd" };
+    const { deps, calls } = fakeDeps({ owner: true, rows: [oldReading()] });
+
+    await addGenderReading({ readingId: OLD_ID, gender: "female" }, deps, marker);
+
+    expect(calls.saveReading).toHaveLength(1);
+    expect(calls.saveReading[0]!.marker).toBe(marker);
+  });
+
+  it("표지를 받지 않으면 새 결과 저장이 셋째 인자로 null 을 받는다", async () => {
+    const { deps, calls } = fakeDeps({ owner: true, rows: [oldReading()] });
+
+    await addGenderReading({ readingId: OLD_ID, gender: "female" }, deps);
+
+    expect(calls.saveReading).toHaveLength(1);
+    expect(calls.saveReading[0]!.marker).toBeNull();
   });
 
   it("새 결과를 만들어도 옛 결과의 저장된 입력에는 성별이 생기지 않는다", async () => {

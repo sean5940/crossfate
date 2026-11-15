@@ -6,6 +6,7 @@ import { grantOwnership } from "@/lib/ownership";
 import { checkAge, errorFieldOf, parseBirthFields, type ErrorField, type ParseResult } from "@/lib/parse";
 import { asAppLocale, parseStartIntent, resultPathAfterBirth, START_INTENT_PARAM } from "@/lib/start-intent";
 import { saveMatch, saveReading } from "@/lib/store";
+import { getRequestSmokeMarker } from "@/server/smoke-marker/smoke-marker-source";
 
 /** 제출이 끝난 결과다. 성공이면 이동할 경로를, 실패면 화면에 띄울 오류 문구를 담는다. */
 export type SubmitResult =
@@ -59,7 +60,8 @@ export async function submitReading(formData: FormData): Promise<SubmitResult> {
     return { ok: false, error: getMessages(locale).ui.errors[parsed.error], errorField: errorFieldOf(parsed.error) };
   }
 
-  const reading = await saveReading(parsed.input, readNickname(formData));
+  const marker = await getRequestSmokeMarker();
+  const reading = await saveReading(parsed.input, readNickname(formData), marker);
   await grantOwnership(reading.id);
 
   // 시작 표시가 있을 때만 공개 주소에 잇는다. 없으면 이 에픽 전 주소를 그대로 쓴다.
@@ -82,7 +84,8 @@ export async function submitMatch(formData: FormData): Promise<SubmitResult> {
   const parsed = readForm(formData, locale);
   if (!parsed.ok) return { ok: false, error: errors[parsed.error], errorField: errorFieldOf(parsed.error) };
 
-  const partner = await saveReading(parsed.input, readNickname(formData));
+  const marker = await getRequestSmokeMarker();
+  const partner = await saveReading(parsed.input, readNickname(formData), marker);
   await grantOwnership(partner.id);
   const match = await saveMatch(inviterId, partner.id);
 

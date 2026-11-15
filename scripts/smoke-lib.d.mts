@@ -106,6 +106,10 @@ export declare function checkEnFirstScreen(screen: { status: number; html: strin
 
 // ---- 연기 테스트 표지(ADR-0031 6절) ----
 
+export declare const SMOKE_TOKEN_HEADER: string;
+
+export declare const SMOKE_RUN_HEADER: string;
+
 export declare function isLocalDevTarget(baseUrl: string): boolean;
 
 export declare function newSmokeRunId(now: Date, randomHex: string): string;
@@ -116,6 +120,14 @@ export declare function smokeBrowserContextOptions(
   token: string | null,
   runId: string,
 ): { extraHTTPHeaders: Record<string, string> };
+
+export declare function isSameOrigin(requestUrl: string, baseUrl: string): boolean;
+
+export declare function stripSmokeHeadersForOrigin(
+  requestUrl: string,
+  baseUrl: string,
+  headers: Record<string, string>,
+): Record<string, string>;
 
 export declare function resultIdFromUrl(url: string): string | null;
 

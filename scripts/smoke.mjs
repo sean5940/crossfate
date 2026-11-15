@@ -7,8 +7,12 @@
  * 사용법: node scripts/smoke.mjs [베이스URL]
  * 결제창 방식(포트원) 화면이면 결제창을 여는 단계만 SKIP 으로 나오고 합계에 건너뜀 개수가 붙는다.
  * 결제 버튼 앞까지 보이는 가격·고지·입력 칸 검사는 두 방식 모두에서 돈다.
+ *
+ * 표지 토큰은 환경 변수로만 받는다(인자로 받으면 셸 기록에 남는다). 토큰이 있으면 이 실행이 만든 결과에
+ * 표지를 붙이고 끝에서 표지 확인 경로에 물어 실행 요약 한 줄을 마지막에 낸다. 토큰이 없으면 로컬 개발 주소만 돌린다.
  */
 
+import { randomBytes } from "node:crypto";
 import { chromium } from "playwright";
 // 화면 문장 기대값은 문구 사전에서 읽는다. 문구를 고쳐도 이 파일의 글자를 따로 맞추지 않아도 된다.
 import koUi from "../apps/web/i18n/ko/ui.json" with { type: "json" };
@@ -23,10 +27,18 @@ import {
   compareRedirects,
   countPayElements,
   detectPaymentMode,
+  finishSmokeRun,
   formatSkipLine,
+  guardSmokeTarget,
+  isSameOrigin,
+  newSmokeRunId,
   paidStepPlan,
   parseSmokeArgs,
+  resultIdFromUrl,
   skipResult,
+  smokeBrowserContextOptions,
+  smokeMarkerHeaders,
+  stripSmokeHeadersForOrigin,
   summarizeResults,
   tallyEuUkObservations,
 } from "./smoke-lib.mjs";
@@ -39,7 +51,7 @@ const GLOBAL_TIMEOUT_MS = 10_000;
 async function fetchGlobal(base, path, headers) {
   try {
     const res = await fetch(`${base}${path}`, {
-      headers,
+      headers: { ...smokeMarkerHeaders(markerToken, smokeRunId), ...headers },
       redirect: "manual",
       signal: AbortSignal.timeout(GLOBAL_TIMEOUT_MS),
     });
@@ -47,6 +59,23 @@ async function fetchGlobal(base, path, headers) {
   } catch {
     return { status: null, location: null, html: "" };
   }
+}
+
+/**
+ * 표지 헤더를 싣는 브라우저 문맥을 만든다. 이 실행의 페이지는 모두 이 문맥에서 연다.
+ * extraHTTPHeaders 는 그 문맥의 모든 요청에 붙어 글꼴·분석·결제 SDK 같은 외부 origin 요청에도 실린다.
+ * 그래서 토큰이 있으면 요청마다 origin 을 견주어, 대상 주소와 다른 origin 으로 가는 요청에서는 표지 헤더 둘을 뺀다.
+ */
+async function newMarkedContext(browser, base, options = {}) {
+  const context = await browser.newContext({ ...options, ...smokeBrowserContextOptions(markerToken, smokeRunId) });
+  if (markerToken) {
+    await context.route("**/*", (route) => {
+      const request = route.request();
+      if (isSameOrigin(request.url(), base)) return route.continue();
+      return route.continue({ headers: stripSmokeHeadersForOrigin(request.url(), base, request.headers()) });
+    });
+  }
+  return context;
 }
 
 async function mapLimited(items, limit, fn) {
@@ -76,7 +105,8 @@ async function createGlobalFixtures(base) {
   }
   try {
     // 스위치를 켠 빌드는 로케일 없는 주소를 Accept-Language 로 옮긴다. 아래 한국어 라벨을 누르려면 한국어로 연다.
-    const page = await browser.newPage({ locale: "ko-KR" });
+    const context = await newMarkedContext(browser, base, { locale: "ko-KR" });
+    const page = await context.newPage();
     await page.goto(`${base}/birth`, { waitUntil: "networkidle" });
     await page.fill('input[name="nickname"]', "지민");
     await page.fill('input[name="date"]', "19940315");
@@ -151,6 +181,16 @@ if (globalArgs.error) {
   console.error(globalArgs.error);
   process.exit(2);
 }
+
+// 토큰 없이 로컬 개발 주소가 아닌 곳을 대상으로 하면 어떤 요청도 보내기 전에 여기서 멈춘다.
+const markerToken = process.env.SMOKE_MARKER_TOKEN || null;
+const targetGuard = guardSmokeTarget({ baseUrl: globalArgs.base, token: markerToken });
+if (!targetGuard.ok) {
+  console.error(targetGuard.line);
+  process.exit(targetGuard.exitCode);
+}
+const smokeRunId = newSmokeRunId(new Date(), randomBytes(3).toString("hex"));
+
 if (globalArgs.mode !== "legacy") {
   process.exit(await runGlobalMode(globalArgs));
 }
@@ -161,6 +201,29 @@ const results = [];
 function check(name, ok, detail = "") {
   results.push({ name, ok, detail });
   console.log(`  ${ok ? "통과" : "실패"}  ${name}${detail ? ` — ${detail}` : ""}`);
+}
+
+// 이 실행이 만든 결과의 아이디다. 지우는 단계의 결과도 남기고, 끝에서 표지 확인 경로에 한꺼번에 묻는다.
+const resultIds = new Set();
+
+function noteResult(url) {
+  const id = resultIdFromUrl(url);
+  if (id !== null) resultIds.add(id);
+}
+
+/**
+ * 궁합 화면의 「<이름>의 결과」 링크 둘에서 결과 아이디를 모은다. 상대 결과의 아이디는 궁합이 만들어진 뒤에야 생겨
+ * 초대 화면 주소에도 궁합 화면 주소에도 없다. 링크가 두 사람의 결과를 가리키지 않으면 상대 결과를 모으지 못한 것이고,
+ * 그 결과는 끝 확인에서 빠진다. 조용히 넘기지 않고 표준 오류에 한 줄 남긴다.
+ */
+async function noteMatchResults(page) {
+  const links = page.locator('main a[href*="/result/"]');
+  await links.first().waitFor({ state: "attached", timeout: 5000 }).catch(() => {});
+  const ids = (await links.evaluateAll((els) => els.map((e) => e.href))).map(resultIdFromUrl).filter((id) => id !== null);
+  ids.forEach((id) => resultIds.add(id));
+  if (new Set(ids).size < 2) {
+    console.error("smoke_marker_result_ids_missing 궁합 화면에서 상대 결과 아이디를 모으지 못했습니다. 그 결과는 끝 확인에 들지 않습니다");
+  }
 }
 
 /**
@@ -333,7 +396,8 @@ async function launch() {
 }
 
 const browser = await launch();
-const page = await browser.newPage();
+const context = await newMarkedContext(browser, BASE);
+const page = await context.newPage();
 
 const consoleErrors = [];
 page.on("console", (m) => {
@@ -422,6 +486,7 @@ try {
   check("제출하면 계산 중 화면이 뜬다", await loading.isVisible(),
     (await loading.isVisible()) ? (await loading.innerText()).split("\n")[0] : "안 보임");
   await page.waitForURL("**/result/**", { timeout: 15000 });
+  noteResult(page.url());
   await page.unroute("**/birth", slowSubmit);
   await settled(page);
   check("결과가 뜨면 계산 중 화면이 사라진다", (await loading.count()) === 0);
@@ -492,6 +557,7 @@ try {
   await page.getByRole("button", { name: /궁합 보기|계산하는 중/ }).click();
   await page.waitForURL("**/match/**", { timeout: 15000 });
   await settled(page);
+  await noteMatchResults(page);
   check("궁합 결과로 이동한다", page.url().includes("/match/"));
 
   // 궁합은 점수부터 유료다. 열기 전에는 점수가 새지 않고, 가격과 담긴 것을
@@ -607,6 +673,7 @@ try {
   await page.check('input[name="unknownTime"]');
   await page.getByRole("button", { name: /내 운세 보기|계산하는 중/ }).click();
   await page.waitForURL("**/result/**", { timeout: 15000 });
+  noteResult(page.url());
   await settled(page);
   await openResultSections(page);
   const noTimeBody = await page.locator("body").innerText();
@@ -659,6 +726,7 @@ try {
   await pickBox.getByRole("button", { name: "여성" }).click();
   await page.waitForURL((u) => u.href.includes("/result/") && u.href.split("#")[0] !== noGenderUrl,
     { timeout: 15000 });
+  noteResult(page.url());
   await settled(page);
   page.off("request", onPickRequest);
   check("성별 선택 요청에 생년월일이 실리지 않는다",
@@ -678,7 +746,7 @@ try {
     (await page.locator('input[name="consent"]').count()) === 1 && (await page.locator("main").innerText()).includes("미리보기"));
 
   // 쿠키 없는 브라우저에서는 구획이 없고, 성별 있는 결과는 기존처럼 안내 카드가 보인다.
-  const outsider = await browser.newContext();
+  const outsider = await newMarkedContext(browser, BASE);
   const outsiderPage = await outsider.newPage();
   await outsiderPage.goto(noGenderUrl, { waitUntil: "networkidle" });
   check("링크를 받은 사람에게는 성별 고르기 구획과 버튼이 없다",
@@ -710,6 +778,7 @@ try {
   await page.fill('input[name="date"]', "19940204");
   await page.getByRole("button", { name: /내 운세 보기|계산하는 중/ }).click();
   await page.waitForURL("**/result/**", { timeout: 15000 });
+  noteResult(page.url());
   await settled(page);
   await openResultSections(page);
   const lunarBody = await page.locator("body").innerText();
@@ -852,6 +921,7 @@ try {
   await page.fill('input[name="time"]', "1000");
   await page.getByRole("button", { name: /내 운세 보기|계산하는 중/ }).click();
   await page.waitForURL("**/result/**", { timeout: 15000 });
+  noteResult(page.url());
   await settled(page);
   await openResultSections(page);
   const placeBody = await page.locator("body").innerText();
@@ -895,7 +965,7 @@ try {
   consoleErrors.splice(errorsBeforeGone);
 
   // 다른 브라우저(쿠키 없음)에서는 지우기 칸이 보이지 않는다.
-  const stranger = await browser.newContext();
+  const stranger = await newMarkedContext(browser, BASE);
   const strangerPage = await stranger.newPage();
   await strangerPage.goto(resultUrl, { waitUntil: "networkidle" });
   check("링크를 받은 사람에게는 지우기 칸이 없다",
@@ -913,4 +983,14 @@ try {
 
 const summary = summarizeResults(results);
 console.log(`\n${summary.line}`);
-process.exit(summary.exitCode);
+// 브라우저는 위 finally 에서 닫았다. 표지 확인과 실행 요약 한 줄(마지막 줄)은 이 호출이 낸다.
+const finished = await finishSmokeRun({
+  baseUrl: BASE,
+  token: markerToken,
+  runId: smokeRunId,
+  resultIds: [...resultIds],
+  stepsExitCode: summary.exitCode,
+  fetch,
+  log: console.log,
+});
+process.exit(finished.exitCode);
