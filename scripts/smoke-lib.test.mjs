@@ -320,8 +320,10 @@ describe("표지 헤더와 브라우저 문맥 인자", () => {
   });
 
   it("문맥 인자는 extraHTTPHeaders 하나에 표지 헤더를 담고 토큰이 없으면 비워 둔다", () => {
-    expect(smokeBrowserContextOptions(TOKEN, RUN_ID)).toEqual({ extraHTTPHeaders: smokeMarkerHeaders(TOKEN, RUN_ID) });
-    expect(smokeBrowserContextOptions(null, RUN_ID)).toEqual({ extraHTTPHeaders: {} });
+    expect(smokeBrowserContextOptions(TOKEN, RUN_ID)).toEqual({
+      extraHTTPHeaders: { "x-crossfate-smoke": "1", ...smokeMarkerHeaders(TOKEN, RUN_ID) },
+    });
+    expect(smokeBrowserContextOptions(null, RUN_ID)).toEqual({ extraHTTPHeaders: { "x-crossfate-smoke": "1" } });
   });
 });
 
