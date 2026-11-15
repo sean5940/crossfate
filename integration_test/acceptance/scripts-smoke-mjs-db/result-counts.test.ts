@@ -144,6 +144,9 @@ describe("결과 수와 점검", () => {
     const r = checkSmokeRun(parseSmokeRunSummary(text), existing, marked);
     expect(r.unmarked, "표지 없이 남은 결과 수").toBe(1);
     expect(r, "점검 결과").toEqual({
+      mode: "summary",
+      aborted: false,
+      window: null,
       runId: RUN_A,
       checked: 3,
       missingFromResults: 1,
@@ -155,6 +158,9 @@ describe("결과 수와 점검", () => {
     const record = lastJson(formatSmokeRunCheck(r, new Date("2026-11-14T21:30:00+09:00")));
     expect(record, "점검 출력의 마지막 JSON 줄").toEqual({
       record: "smoke_run_checked",
+      mode: "summary",
+      aborted: false,
+      window: null,
       runId: RUN_A,
       checked: 3,
       missingFromResults: 1,
@@ -162,7 +168,7 @@ describe("결과 수와 점검", () => {
       unmarkedResultIds: ["r-b"],
       leak: "1_2",
     });
-    expect(Object.keys(record ?? {}), "점검 기록의 키 수").toHaveLength(7);
+    expect(Object.keys(record ?? {}), "점검 기록의 키 수").toHaveLength(10);
 
     // 표지 없는 아이디가 0·2·3 개인 합성 요약이 새는 정도 세 칸으로 갈린다.
     const leakOf = (ids: string[], markedIds: string[]) => {
