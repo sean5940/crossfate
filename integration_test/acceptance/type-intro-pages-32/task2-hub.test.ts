@@ -88,7 +88,8 @@ describe("유형 허브", () => {
     expect(TYPE_PAGE_UI_COPY_KO.hubLink, "허브 링크 글 고정 문구").toBe(HUB_LINK_LABEL);
     expect(TYPE_PAGE_UI_COPY_KO.hubTitle, "허브 제목 고정 문구").toBe(HUB_TITLE);
     expect(robotsAllows("User-agent: *\nDisallow: /type\n", "*", "/type"), "robotsAllows 가 /type 차단 글을 차단으로 읽는지").toBe(false);
-    const typePaths = TYPE_SLUGS.ko.map((slug) => `/type/${slug}`);
+    // 테스트 계획 1절: 주소는 `pathOf` 값끼리 글자 그대로 견준다. slug 목록은 퍼센트 인코딩 형이라 기대 경로에도 같은 `pathOf` 를 씌워요.
+    const typePaths = TYPE_SLUGS.ko.map((slug) => pathOf(`/type/${slug}`));
 
     // (가) 유형 페이지마다 허브 링크가 하나 있어요(TASK-0a 가 이미 뒀어요).
     const pages = await koTypePages();

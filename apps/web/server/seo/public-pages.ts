@@ -43,7 +43,7 @@ function entry(
 
 /**
  * 공개 페이지 등록표. 켜진 언어와 한국어·영어의 교집합 언어마다 경로를 둔다.
- * 순서는 홈, 체계 해설, 비교, 유형, 약관, 해설 글 목록, 해설 글이다.
+ * 순서는 홈, 체계 해설, 비교, 유형 목록, 유형, 약관, 해설 글 목록, 해설 글이다.
  * 해설 글 갈래는 표지가 켜졌을 때만 만든다.
  */
 export function listPublicPages(env?: Env): readonly PublicPage[] {
@@ -64,6 +64,9 @@ export function listPublicPages(env?: Env): readonly PublicPage[] {
     for (const l of locales) if (findCompare(l, compare.slug)) paths.set(l, publicPath(l, `/compare/${compare.slug}`));
     pages.push(entry(`compare:${compare.slug}`, "compare", compare.slug, paths));
   }
+
+  // 유형 목록은 한국어에만 있다(TASK-2). 켜진 언어에는 한국어가 늘 들어 있다(parseEnabledLocales).
+  pages.push(entry("type_index", "type_index", null, new Map<SiteLocale, string>([["ko", publicPath("ko", "/type")]])));
 
   for (const [typeKey, koType] of Object.entries(typeNames("ko"))) {
     const paths = new Map<SiteLocale, string>();
