@@ -11,6 +11,9 @@
 import type { BirthInput } from "@crossfate/engines";
 import type { ProductId } from "@crossfate/narrate";
 
+// 타입만 가져오므로 번들에 들지 않는다. worker.ts 도 이 파일을 쓰므로 `@/` 별칭 없이 상대 경로로 가져온다.
+import type { SmokeMarker } from "../../server/smoke-marker/marker";
+
 export interface StoredReading {
   id: string;
   nickname?: string;
@@ -54,7 +57,11 @@ export interface Store {
   /** 어디에 쓰고 있는지. 화면에 밝힐 때 쓴다. */
   readonly kind: "file" | "d1";
 
-  saveReading(input: BirthInput, nickname?: string): Promise<StoredReading>;
+  /**
+   * 개인 결과 하나를 쓴다. 셋째 인자는 연기 테스트 표지다(ADR-0031).
+   * 지금 두 구현은 이 인자를 쓰지 않는다. 표지를 같은 쓰기에 더하는 일은 TASK-1 이 한다.
+   */
+  saveReading(input: BirthInput, nickname?: string, marker?: SmokeMarker | null): Promise<StoredReading>;
   getReading(id: string): Promise<StoredReading | null>;
   deleteReading(id: string): Promise<boolean>;
 

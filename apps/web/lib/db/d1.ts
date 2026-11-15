@@ -17,6 +17,8 @@ import type { ProductId } from "@crossfate/narrate";
 
 // worker.ts 의 예약 작업도 이 파일을 쓰므로 `@/` 별칭 없이 상대 경로로 가져온다.
 import { purgeExpiredGroupStatements } from "../../server/groups/d1-group-statements";
+import type { SmokeMarker } from "../../server/smoke-marker/marker";
+import { smokeMarkerInsertStatement } from "../../server/smoke-marker/smoke-marker-store";
 
 import type { Purchase, Store, StoredMatch, StoredReading } from "./types";
 import { newId } from "./types";
@@ -26,7 +28,7 @@ interface D1Result<T> {
   results: T[];
   meta: { changes: number };
 }
-interface D1PreparedStatement {
+export interface D1PreparedStatement {
   bind(...values: unknown[]): D1PreparedStatement;
   first<T = unknown>(): Promise<T | null>;
   run<T = unknown>(): Promise<D1Result<T>>;
@@ -96,15 +98,21 @@ export function d1Store(db: D1Database): Store {
   return {
     kind: "d1",
 
-    async saveReading(input: BirthInput, nickname?: string) {
+    async saveReading(input: BirthInput, nickname?: string, marker?: SmokeMarker | null) {
       const id = freshId();
-      const createdAt = new Date().toISOString();
-      await db
+      const now = new Date();
+      const createdAt = now.toISOString();
+      const insert = db
         .prepare(
           "insert into readings (id, nickname, input, created_at) values (?, ?, ?, ?)",
         )
-        .bind(id, nickname ?? null, JSON.stringify(input), createdAt)
-        .run();
+        .bind(id, nickname ?? null, JSON.stringify(input), createdAt);
+      if (marker) {
+        // 표지가 실패하면 결과 행도 남지 않게 한 묶음(D1 batch 는 한 트랜잭션)으로 쓴다.
+        await db.batch([insert, smokeMarkerInsertStatement(db, id, marker, now)]);
+      } else {
+        await insert.run();
+      }
       return { id, ...(nickname ? { nickname } : {}), input, createdAt };
     },
 

@@ -7,6 +7,7 @@ import { isEnabledLocale } from "@/i18n/config";
 import { ownershipSetCookieValue } from "@/lib/ownership";
 import { checkAge, parseBirthFields } from "@/lib/parse";
 import { deleteReading, saveReading } from "@/lib/store";
+import { getRequestSmokeMarker } from "@/server/smoke-marker/smoke-marker-source";
 
 import { onResultDeleted } from "./on-result-deleted";
 
@@ -61,7 +62,8 @@ export interface ResultCreator {
 export function getResultCreator(): ResultCreator {
   return {
     create: async (input, _locale) => {
-      const reading = await saveReading(input);
+      const marker = await getRequestSmokeMarker();
+      const reading = await saveReading(input, undefined, marker);
       // 결과마다 쿠키 이름이 달라서 이미 가진 다른 결과의 소유 쿠키는 덮이지 않는다.
       return { resultId: reading.id, setCookie: (await ownershipSetCookieValue(reading.id)) ?? "" };
     },

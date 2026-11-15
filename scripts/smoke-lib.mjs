@@ -250,3 +250,184 @@ export function checkEnFirstScreen({ status, html }) {
   if (!/<html\b[^>]*\blang="en"/i.test(html)) return { ok: false, reason: 'html lang="en" 이 없음' };
   return { ok: true };
 }
+
+// ---- 연기 테스트 표지(ADR-0031 6절) ----
+// 타입은 smoke-lib.d.mts 에 있다.
+
+// apps/web/server/smoke-marker/marker.ts 의 SMOKE_TOKEN_HEADER·SMOKE_RUN_HEADER 와 같다. smoke-lib.test.mjs 가 앱 값과 같은지 묶는다.
+export const SMOKE_TOKEN_HEADER = "x-crossfate-smoke-token";
+export const SMOKE_RUN_HEADER = "x-crossfate-smoke-run";
+
+const SMOKE_RUN_ID_HEX = /^[0-9a-fA-F]{6}$/;
+const RESULT_PATH = /^\/(?:[a-z]{2}(?:-[A-Za-z]{2,4})?\/)?result\/([A-Za-z0-9_-]+)\/?$/;
+const MARKER_CHECK_PATH = "/api/smoke-markers/check";
+const MARKER_CHECK_TIMEOUT_MS = 10_000;
+
+function parseUrl(url) {
+  try {
+    return new URL(url);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * URL 호스트 이름이 정확히 localhost 나 127.0.0.1 인지 본다. 주소로 읽히지 않으면 false 다.
+ *
+ * @param {string} baseUrl
+ * @returns {boolean}
+ */
+export function isLocalDevTarget(baseUrl) {
+  const hostname = parseUrl(baseUrl)?.hostname;
+  return hostname === "localhost" || hostname === "127.0.0.1";
+}
+
+/**
+ * 'smoke-' + YYYYMMDDTHHmmssZ(UTC) + '-' + 16진수 6자를 낸다. randomHex 가 16진수 6자가 아니면 던진다.
+ *
+ * @param {Date} now
+ * @param {string} randomHex
+ * @returns {string}
+ */
+export function newSmokeRunId(now, randomHex) {
+  if (!SMOKE_RUN_ID_HEX.test(randomHex)) throw new Error("randomHex 는 16진수 6자여야 합니다");
+  const stamp = now.toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z");
+  return `smoke-${stamp}-${randomHex}`;
+}
+
+/**
+ * 토큰이 있으면 표지 헤더 둘을 낸다. 토큰이 null 이거나 비었으면 빈 객체다.
+ *
+ * @param {string | null} token
+ * @param {string} runId
+ * @returns {Record<string, string>}
+ */
+export function smokeMarkerHeaders(token, runId) {
+  if (!token) return {};
+  return { [SMOKE_TOKEN_HEADER]: token, [SMOKE_RUN_HEADER]: runId };
+}
+
+/**
+ * browser.newContext 에 넘길 인자다. smokeMarkerHeaders 값을 그대로 담는다.
+ *
+ * @param {string | null} token
+ * @param {string} runId
+ * @returns {{ extraHTTPHeaders: Record<string, string> }}
+ */
+export function smokeBrowserContextOptions(token, runId) {
+  return { extraHTTPHeaders: smokeMarkerHeaders(token, runId) };
+}
+
+/**
+ * 두 주소의 origin(스킴·호스트·포트)이 같은지 본다. 어느 쪽이든 주소로 읽히지 않거나 origin 이 없으면(data:·blob:) false 다.
+ *
+ * @param {string} requestUrl
+ * @param {string} baseUrl
+ * @returns {boolean}
+ */
+export function isSameOrigin(requestUrl, baseUrl) {
+  const request = parseUrl(requestUrl);
+  const base = parseUrl(baseUrl);
+  if (request === null || base === null || request.origin === "null") return false;
+  return request.origin === base.origin;
+}
+
+/**
+ * 브라우저 문맥의 extraHTTPHeaders 는 외부 글꼴·분석·결제 SDK 요청에도 붙는다.
+ * 요청 주소가 대상 주소와 origin 이 다르면 표지 헤더 둘을 뺀 복사본을 내고, 같으면 받은 객체를 그대로 낸다.
+ * 헤더 이름은 대소문자를 가리지 않고 비교한다.
+ *
+ * @param {string} requestUrl
+ * @param {string} baseUrl
+ * @param {Record<string, string>} headers
+ * @returns {Record<string, string>}
+ */
+export function stripSmokeHeadersForOrigin(requestUrl, baseUrl, headers) {
+  if (isSameOrigin(requestUrl, baseUrl)) return headers;
+  const marker = new Set([SMOKE_TOKEN_HEADER, SMOKE_RUN_HEADER]);
+  return Object.fromEntries(Object.entries(headers).filter(([name]) => !marker.has(name.toLowerCase())));
+}
+
+/**
+ * '/result/<id>' 꼴 주소에서 아이디를 꺼낸다(로캘 앞마디·질의·조각은 무시). 주소로 읽히지 않거나 그 꼴이 아니면 null 이다.
+ *
+ * @param {string} url
+ * @returns {string | null}
+ */
+export function resultIdFromUrl(url) {
+  const pathname = parseUrl(url)?.pathname;
+  return pathname?.match(RESULT_PATH)?.[1] ?? null;
+}
+
+/**
+ * 실행 요약을 JSON 한 줄로 낸다. 호출자 객체의 키 순서와 상관없이 키를 아래 순서로 고정해
+ * 같은 요약이면 글자까지 같은 줄이 나온다.
+ *
+ * @param {{ kind: "smoke_run_summary", runId: string, baseUrl: string, resultIds: string[], unmarkedResultIds: string[] | null, markerCheck: "ok" | "skipped" | "failed" }} summary
+ * @returns {string}
+ */
+export function formatSmokeRunSummary(summary) {
+  const { kind, runId, baseUrl, resultIds, unmarkedResultIds, markerCheck } = summary;
+  return JSON.stringify({ kind, runId, baseUrl, resultIds, unmarkedResultIds, markerCheck });
+}
+
+/**
+ * 토큰이 비었고 로컬 대상이 아니면 실행을 막는다(종료 코드 2). 요청은 보내지 않는다.
+ *
+ * @param {{ baseUrl: string, token: string | null }} options
+ * @returns {{ ok: true } | { ok: false, exitCode: 2, line: string }}
+ */
+export function guardSmokeTarget({ baseUrl, token }) {
+  if (token || isLocalDevTarget(baseUrl)) return { ok: true };
+  const origin = parseUrl(baseUrl)?.origin ?? baseUrl;
+  return { ok: false, exitCode: 2, line: `smoke_marker_token_missing base_url=${origin}` };
+}
+
+/**
+ * 토큰이 있고 결과 아이디가 하나 이상이면 확인 경로에 한 번 묻고 마지막 줄에 실행 요약을 남긴다.
+ * 확인 경로가 200 이 아니거나 던지거나 본문 꼴이 틀리면 markerCheck 는 failed 다.
+ * 기존 단계가 실패했어도(stepsExitCode 1) 확인과 요약은 낸다.
+ *
+ * @param {{ baseUrl: string, token: string | null, runId: string, resultIds: readonly string[], stepsExitCode: 0 | 1, fetch: typeof fetch, log: (line: string) => void }} options
+ * @returns {Promise<{ exitCode: 0 | 1, summary: { kind: "smoke_run_summary", runId: string, baseUrl: string, resultIds: string[], unmarkedResultIds: string[] | null, markerCheck: "ok" | "skipped" | "failed" }, requests: number }>}
+ */
+export async function finishSmokeRun({ baseUrl, token, runId, resultIds, stepsExitCode, fetch: send, log }) {
+  const origin = new URL(baseUrl).origin;
+  const ids = [...resultIds];
+  let unmarkedResultIds = null;
+  let markerCheck = "skipped";
+  let requests = 0;
+
+  if (token && ids.length === 0) {
+    // 토큰을 주고 돌린 실행이 결과 아이디를 하나도 못 모았으면 모으는 쪽이 깨진 것이다.
+    // 초록으로 끝내면 표지 누락을 놓치므로 확인 실패로 센다.
+    markerCheck = "failed";
+  } else if (token) {
+    requests = 1;
+    markerCheck = "failed";
+    try {
+      // 리다이렉트를 따라가면 토큰 헤더가 다른 주소로 실려 나간다. 3xx 는 200 이 아니니 failed 로 남는다.
+      const response = await send(`${origin}${MARKER_CHECK_PATH}`, {
+        method: "POST",
+        headers: { ...smokeMarkerHeaders(token, runId), "content-type": "application/json" },
+        body: JSON.stringify({ resultIds: ids }),
+        redirect: "manual",
+        signal: AbortSignal.timeout(MARKER_CHECK_TIMEOUT_MS),
+      });
+      if (response.status === 200) {
+        const { unmarked } = await response.json();
+        if (Array.isArray(unmarked) && unmarked.every((id) => typeof id === "string")) {
+          unmarkedResultIds = unmarked;
+          markerCheck = "ok";
+        }
+      }
+    } catch {
+      // 네트워크 오류와 깨진 본문은 markerCheck 가 failed 로 남는 것으로 알린다.
+    }
+  }
+
+  const summary = { kind: "smoke_run_summary", runId, baseUrl: origin, resultIds: ids, unmarkedResultIds, markerCheck };
+  log(formatSmokeRunSummary(summary));
+  const failed = stepsExitCode === 1 || markerCheck === "failed" || (unmarkedResultIds?.length ?? 0) > 0;
+  return { exitCode: failed ? 1 : 0, summary, requests };
+}
