@@ -23,6 +23,21 @@ describe("비교 페이지 제목", () => {
   });
 });
 
+describe("유형 허브 페이지 제목", () => {
+  const TYPE_INDEX: PublicPage = { key: "type_index", kind: "type_index", slug: null, paths: new Map(), lastModified: null };
+  const HUB_TITLE = "사주·별자리·수비학·태국 점성술로 본 32가지 유형";
+
+  it("한국어 페이지 제목과 h1 은 허브 제목 문구다", () => {
+    expect(publicPageTitle(TYPE_INDEX, "ko")).toBe(HUB_TITLE);
+    expect(publicPageHeading(TYPE_INDEX, "ko")).toBe(HUB_TITLE);
+  });
+
+  it("영어 판은 없어서 제목과 h1 을 구하면 던진다", () => {
+    expect(() => publicPageTitle(TYPE_INDEX, "en")).toThrow();
+    expect(() => publicPageHeading(TYPE_INDEX, "en")).toThrow();
+  });
+});
+
 describe("해설 글 목록과 글의 페이지 제목", () => {
   const GUIDE_INDEX: PublicPage = { key: "guide_index", kind: "guide_index", slug: null, paths: new Map(), lastModified: null };
 
