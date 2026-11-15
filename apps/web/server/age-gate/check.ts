@@ -1,7 +1,6 @@
-import "server-only";
-import type { AppLocale } from "@/i18n/config";
-import type { AgeGateConfig } from "./age-gate-config.ts";
-import type { IsoDate } from "./age.ts";
+import { minAgeFor, type AgeGateConfig } from "./age-gate-config.ts";
+import { getAgeGateConfig } from "./age-gate-source.ts";
+import { ageOnKst, type IsoDate } from "./age.ts";
 
 export type BirthAgeCheck = { ok: true } | { ok: false; reason: "under_age"; minAge: number };
 
@@ -15,12 +14,16 @@ export const AGE_GATE_CHECKPOINTS: readonly string[] = [
   "apps/web/server/groups/result-creator.ts#parseJoinInput",
 ];
 
-/** 뼈대라 어느 서버 경로에도 잇지 않았고 항상 통과시킨다. */
+/**
+ * 그 언어판의 기준 나이로 생년월일을 거른다. `at` 은 서버 시각이고 KST 달력 날짜로 센다.
+ * 기준 나이가 없으면 누구도 거르지 않는다. 설정을 안 넘기면 요청 때 환경값을 읽는다.
+ */
 export function checkBirthAge(
-  input: { birthDate: IsoDate; locale: AppLocale; at: Date },
-  config?: AgeGateConfig,
+  input: { birthDate: IsoDate; locale: string; at: Date },
+  config: AgeGateConfig = getAgeGateConfig(),
 ): BirthAgeCheck {
-  void input;
-  void config;
+  const minAge = minAgeFor(input.locale, config);
+  if (minAge === null) return { ok: true };
+  if (ageOnKst(input.birthDate, input.at) < minAge) return { ok: false, reason: "under_age", minAge };
   return { ok: true };
 }

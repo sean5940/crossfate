@@ -1,10 +1,21 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import enUi from "@/i18n/en/ui.json";
 import koUi from "@/i18n/ko/ui.json";
 import globalEnLegal from "@/i18n/legal/GLOBAL.en.json";
 import krKoLegal from "@/i18n/legal/KR.ko.json";
 import { AGE_SIGNAL_PARAM_DENYLIST } from "@/lib/analytics/age-signal";
 import { MINOR_CANCEL_NOTICE_KO } from "@/components/checkout/minor-notice";
-import { FEB29_BIRTHDAY, ageOnKst, isUnderMinAge } from "@/server/age-gate/age";
+import {
+  FEB29_BIRTHDAY,
+  ageOnKst,
+  birthDateInputBounds,
+  isFutureBirthDate,
+  isUnderMinAge,
+} from "@/server/age-gate/age";
+import { ageGateConfigFrom, minAgeFor, parseMinAge } from "@/server/age-gate/age-gate-config";
+import { getAgeGateConfig } from "@/server/age-gate/age-gate-source";
+import { checkBirthAge } from "@/server/age-gate/check";
+import { underAgeNoticeText } from "@/server/age-gate/notice";
 import { AGE_LIMIT_OFF_UX_KEYS } from "@/server/age-gate/ux-key";
 import { LEGAL_AGE_CLAUSE_EN, LEGAL_AGE_PHRASES } from "@/server/legal/age-clause";
 import {
@@ -131,5 +142,144 @@ describe("공용 값 뼈대", () => {
     for (const phrase of LEGAL_AGE_PHRASES.en.forbidden) {
       expect(LEGAL_AGE_CLAUSE_EN.includes(phrase), phrase).toBe(false);
     }
+  });
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.restoreAllMocks();
+});
+
+describe("기준 나이 설정", () => {
+  it("age gate config parse", () => {
+    // 값이 없거나 비면 언어판 기본값을 쓰라는 뜻이다. off 는 기준 나이 없음이다.
+    expect(parseMinAge(undefined)).toEqual({ value: "default", invalid: false });
+    expect(parseMinAge("")).toEqual({ value: "default", invalid: false });
+    expect(parseMinAge("off")).toEqual({ value: null, invalid: false });
+    for (const raw of ["1", "13", "14", "19"]) {
+      expect(parseMinAge(raw)).toEqual({ value: Number(raw), invalid: false });
+    }
+
+    expect(ageGateConfigFrom({ AGE_GATE_EN: "off" })).toEqual({ config: { ko: null, en: null }, invalid: [] });
+    expect(ageGateConfigFrom({})).toEqual({ config: { ko: null, en: 13 }, invalid: [] });
+    expect(ageGateConfigFrom({ AGE_GATE_KO: "16", AGE_GATE_EN: "off" }).config).toEqual({ ko: 16, en: null });
+
+    // 설정에 없는 언어판은 설정과 상관없이 이 에픽 전 기준 14다.
+    expect(minAgeFor("ko", { ko: 16, en: null })).toBe(16);
+    expect(minAgeFor("en", { ko: 16, en: null })).toBeNull();
+    expect(minAgeFor("ja", { ko: null, en: null })).toBe(14);
+  });
+
+  it("age gate invalid falls back to 14", () => {
+    // 오타가 제한을 푸는 쪽(off)이나 기본값으로 가지 않고 14로 떨어진다.
+    for (const raw of ["0", "20", "abc", "13.5", " 13", "Off"]) {
+      expect(parseMinAge(raw), raw).toEqual({ value: 14, invalid: true });
+    }
+    expect(ageGateConfigFrom({ AGE_GATE_KO: "abc" })).toEqual({
+      config: { ko: 14, en: 13 },
+      invalid: ["AGE_GATE_KO"],
+    });
+
+    // 환경값은 부를 때마다 읽는다. 처음 읽은 값을 붙들고 있으면 이 단언이 깨진다.
+    vi.stubEnv("AGE_GATE_KO", "off");
+    vi.stubEnv("AGE_GATE_EN", "");
+    expect(getAgeGateConfig()).toEqual({ ko: null, en: 13 });
+    vi.stubEnv("AGE_GATE_KO", "16");
+    expect(getAgeGateConfig()).toEqual({ ko: 16, en: 13 });
+
+    // 틀린 값은 이름만 한 줄 남기고 값 글자는 로그에 싣지 않는다.
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.stubEnv("AGE_GATE_KO", "abc");
+    expect(getAgeGateConfig()).toEqual({ ko: 14, en: 13 });
+    expect(logged).toHaveBeenCalledTimes(1);
+    expect(logged).toHaveBeenCalledWith("age_gate_invalid AGE_GATE_KO");
+  });
+});
+
+describe("나이 거절 판정", () => {
+  const config = { ko: 14, en: 13 };
+
+  it("ko 기준 나이가 없으면 갓 태어난 아이도 통과한다", () => {
+    expect(checkBirthAge({ birthDate: "2026-11-19", locale: "ko", at: T0 }, { ko: null, en: 13 })).toEqual({
+      ok: true,
+    });
+  });
+
+  it("ko 기준 14에서 14번째 생일 하루 전은 거절하고 생일 당일은 통과한다", () => {
+    expect(checkBirthAge({ birthDate: "2012-11-21", locale: "ko", at: T0 }, config)).toEqual({
+      ok: false,
+      reason: "under_age",
+      minAge: 14,
+    });
+    expect(checkBirthAge({ birthDate: "2012-11-20", locale: "ko", at: T0 }, config)).toEqual({ ok: true });
+  });
+
+  it("en 기준 13에서 13번째 생일 하루 전은 거절하고 생일 당일은 통과한다", () => {
+    expect(checkBirthAge({ birthDate: "2013-11-21", locale: "en", at: T0 }, config)).toEqual({
+      ok: false,
+      reason: "under_age",
+      minAge: 13,
+    });
+    expect(checkBirthAge({ birthDate: "2013-11-20", locale: "en", at: T0 }, config)).toEqual({ ok: true });
+  });
+
+  it("설정에 없는 언어판은 두 언어를 끈 설정에서도 만 14세 미만을 거절한다", () => {
+    expect(checkBirthAge({ birthDate: "2012-11-21", locale: "ja", at: T0 }, { ko: null, en: null })).toEqual({
+      ok: false,
+      reason: "under_age",
+      minAge: 14,
+    });
+  });
+
+  it("설정을 넘기지 않으면 환경값을 읽어 판정한다", () => {
+    vi.stubEnv("AGE_GATE_KO", "14");
+    expect(checkBirthAge({ birthDate: "2012-11-21", locale: "ko", at: T0 })).toEqual({
+      ok: false,
+      reason: "under_age",
+      minAge: 14,
+    });
+  });
+});
+
+describe("미래 생년월일 판정", () => {
+  it("오늘 날짜는 미래가 아니고 내일 날짜는 미래다", () => {
+    expect(isFutureBirthDate("2026-11-20", T0)).toBe(false);
+    expect(isFutureBirthDate("2026-11-21", T0)).toBe(true);
+  });
+
+  it("KST 새벽 00:30 에는 UTC 로는 전날이어도 KST 오늘 날짜를 미래로 보지 않는다", () => {
+    const kstDawn = new Date("2026-11-21T00:30:00+09:00");
+    expect(isFutureBirthDate("2026-11-21", kstDawn)).toBe(false);
+    expect(isFutureBirthDate("2026-11-22", kstDawn)).toBe(true);
+  });
+});
+
+describe("안내 문구", () => {
+  it("under age notice keeps legacy text at 14", () => {
+    // 14는 이 에픽 전 문구를 글자까지 그대로 낸다.
+    expect(underAgeNoticeText(14, koUi.errors)).toBe(koUi.errors.underAge);
+    expect(underAgeNoticeText(14, enUi.errors)).toBe(enUi.errors.underAge);
+
+    const en13 = underAgeNoticeText(13, enUi.errors);
+    expect(en13).toBe("Readings are only available for people aged 13 or older. Please check the date of birth.");
+    expect(en13).not.toContain("14");
+
+    expect(underAgeNoticeText(16, koUi.errors)).toBe(
+      "만 16세 이상만 결과를 볼 수 있어요. 생년월일을 다시 확인해 주세요.",
+    );
+  });
+});
+
+describe("생년월일 칸 범위", () => {
+  it("birth date bounds max today when off", () => {
+    // 기준 나이가 없으면 오늘이 상한이다. 숫자가 있으면 오늘에서 그 햇수를 뺀 날이 상한이다.
+    const today = "2026-11-20";
+    expect(birthDateInputBounds(null, today)).toEqual({ min: "1900-01-01", max: "2026-11-20" });
+    expect(birthDateInputBounds(13, today)).toEqual({ min: "1900-01-01", max: "2013-11-20" });
+    expect(birthDateInputBounds(14, today)).toEqual({ min: "1900-01-01", max: "2012-11-20" });
+
+    // 2월 29일의 N 년 전이 평년이면 2월 28일이다. 3월 1일에 태어난 사람은 아직 N 살이 아니다.
+    expect(birthDateInputBounds(14, "2028-02-29").max).toBe("2014-02-28");
+    expect(birthDateInputBounds(4, "2028-02-29").max).toBe("2024-02-29");
   });
 });
