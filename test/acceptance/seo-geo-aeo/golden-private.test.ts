@@ -96,7 +96,6 @@ function insideClosedFold(el: Element, regions: readonly Element[]): boolean {
   return regions.some((region) => region.contains(el));
 }
 
-/** 닫힌 접힘 영역과 script 를 지운 뒤 남은 본문 글이다. 화면에 처음 보이는 글이다. */
 /**
  * epic-20261115-2 가 공유 부품에 단 Key 속성(`ux.epic_20261115_2.*`)만 지운 HTML 이다. 요소와 다른 속성은 그대로 둔다.
  * 그 에픽은 속성만 더했으므로 이 속성을 빼면 골든을 뽑을 때의 렌더와 견줄 수 있다.
@@ -105,6 +104,7 @@ function withoutShareTagKeys(html: string): string {
   return html.replace(/ data-ux-key="ux\.epic_20261115_2\.[^"]*"/g, "");
 }
 
+/** 닫힌 접힘 영역과 script 를 지운 뒤 남은 본문 글이다. 화면에 처음 보이는 글이다. */
 function textOutsideFolds(html: string): string {
   const dom = new JSDOM(html);
   const { document } = dom.window;

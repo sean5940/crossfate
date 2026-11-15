@@ -353,7 +353,8 @@ describe("TC-epic-20261115-2-009 착지 데이터 포인트 칸", () => {
 
     const point = landingPointFor(new URL(PROBE_URL), "https://disquiet.io/");
 
-    expect(Object.keys(point)).toEqual([...LANDING_BLOB_FIELDS]);
+    // 원문은 키 이름 일곱이 같은지만 요구한다. 칸 순서는 toDataPoint 의 blobs 단언이 본다.
+    expect(Object.keys(point).sort()).toEqual([...LANDING_BLOB_FIELDS].sort());
     expect(ds.points()).toHaveLength(1);
     expect(toDataPoint(point)).toEqual(ds.points()[0]);
     expectNoForbidden(JSON.stringify(point), "landingPointFor 결과");

@@ -81,7 +81,7 @@ superseded-by: null
 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
-| 1 | V3(고친 TC 둘) 충족 · `corepack pnpm test` 여섯 파일: TC-epic-20261104-029 「보낸 주소가 tagShareUrl 결과와 같음: expected 'https://crossfate.app/match/…' to be ''」, TC-scripts-smoke-mjs-db-003 「expected { …(2) } to deeply equal { 'x-crossfate-smoke': '1', …(2) }」 둘 다 assertion 실패. TC-fortune-calendar-025·050·051·TC-seo-geo-aeo-010 통과(TASK-0a N.4 에서 실패였다) | skip: 시험 파일만 고쳤다 | 스텁 위에서 red 가 곧 red-first 확인이다 | 테스트: 기존 TC 여섯의 기대값만 고침(새 testcase 없음) |
+| 1 | V3(고친 TC 둘) 충족 · `corepack pnpm test` 여섯 파일: TC-epic-20261104-029 「보낸 주소가 tagShareUrl 결과와 같음: expected 'https://crossfate.app/match/…' to be ''」, TC-scripts-smoke-mjs-db-003 「expected { …(2) } to deeply equal { 'x-crossfate-smoke': '1', …(2) }」 둘 다 assertion 실패. TC-fortune-calendar-025·050·051·TC-seo-geo-aeo-010 통과(TASK-0a N.4 에서 실패였다) | skip: 시험 파일만 고쳤다 | 스텁 위에서 red 가 곧 red-first 확인이다 | 테스트: 기존 TC 여섯의 기대값만 고침(새 testcase 없음) — `test/acceptance/epic-20261104/task5-match-share.test.tsx`(029)·`integration_test/acceptance/scripts-smoke-mjs-db/smoke-run.test.ts`(003)·`test/acceptance/fortune-calendar/golden-closed-phase.test.tsx`(025)·`test/acceptance/fortune-calendar/golden-non-korean.test.tsx`(050)·`integration_test/acceptance/fortune-calendar/non-korean-hidden.test.ts`(051)·`test/acceptance/seo-geo-aeo/golden-private.test.ts`(010) ← V3 |
 | 2 | V1(TASK-2 몫 008~011·014)·V4 충족 · env 시험 4건 통과, TC-008(9건)·009(3)·010(2)·011(4)·014(9) 모두 assertion 실패. V4 Grep: `process\.env\.[A-Z_]+ *=` 0줄, `process\.env\.TZ` 0줄, `fetch\(` 는 `env.test.ts` 40행 한 곳(주소 `baseUrl` = 같은 시험 안 `http://127.0.0.1:<빈 포트>/sql`) | skip: 시험 파일만 새로 썼다 | 스텁이 red 자리다. TC 마다 원문 기대와 대조했다 | 테스트: `integration_test/acceptance/epic-20261115-2/env.test.ts`·`landing-record.test.ts`·`landing-classify.test.ts`·`smoke-landing.test.ts` ← V1·V4 |
 | 3 | V1(012·013) 충족 · TC-012(2건)·013(3건) assertion 실패. 시험 서버는 파일 안 `127.0.0.1` 빈 포트, `runTrafficReport` 에 `env` 객체와 전역 `fetch` 참조만 넘긴다 | skip: 시험 파일만 | 스텁이 red 자리다 | 테스트: `integration_test/acceptance/epic-20261115-2/traffic-report.test.ts` ← V1 |
 | 4 | V1(001·006) 충족 · TC-001 assertion 실패(「shareCampaignOf 열 곳: expected [ null, … ] to deeply equal [ 'result', … ]」), TC-006 통과(baseline green). 006 의 표지 판 경로를 일부러 틀리게 바꾸면 「/result/R 페이지 결과 종류: expected 'notFound' to be 'drawn'」 로 실패하고 되돌린 뒤 통과 | skip: 시험 파일만 | 006 은 일부러 틀린 기대로 red 확인 뒤 되돌림 | 테스트: `integration_test/acceptance/epic-20261115-2/share-tag.test.ts`·`private-pages-utm.test.ts` ← V1 |
@@ -99,6 +99,10 @@ superseded-by: null
 - TC-006 의 `/group/G/join` 은 seo-geo-aeo `pageCall` 이 나머지 경로 페이지로 보내므로 `app/[locale]/group/[id]/join/page.tsx` 를 직접 부른다. 결과·궁합·초대는 seo-geo-aeo 픽스처(`r-seo`·`m-seo`·`i-seo`)이고 그룹은 시험 안 메모리 그룹이다. `/en/result/R` 은 영어를 켜 그려지는 데까지 본다.
 - TC-013 「사람이 읽는 줄에 두 게시처 줄이 없다」: 게시처 줄의 글 모양을 원문이 정하지 않아 `news.hada.io`·`x.com`·`twitter.com`·`t.co`·단독 `x` 가 없고 `geeknews` 가 든 줄은 출처 나눔 줄뿐인지로 본다.
 - 결과·초대 골든의 복사 버튼 이름은 앞 에픽 문구(「초대 링크 복사」)다. TC 는 골든 이름 집합과 견준다.
+- TC-003 은 원문에 없는 「상자 안 버튼 이름 집합이 골든과 같다」 를 002·004·005 와 맞춰 함께 본다. 버튼 구성은 ADR 상 그대로라 올바른 구현은 통과한다.
+- TC-014 1 의 `smokeBrowserContextOptions` 는 원문이 「내보내면」 이라 조건부지만 지금 판이 내보내고 TC-scripts-smoke-mjs-db-003 도 그 함수를 부르므로 늘 부른다.
+- V5 의 diff 범위에는 이 구현 문서(`.planning/epics/epic-20261115-2/impl/TASK-0d.md`)가 더 든다. QA 워커 규칙이 이 한 경로를 이 task 소유로 둔다.
+- 사전 리뷰 반영: TC-009 (3) 의 키 목록을 순서 없이 견주게 고쳤다(원문은 이름 일곱만 요구). TC-001 의 `map` 에 함수를 바로 넘기던 두 곳을 화살표로 감쌌다(둘째 인자 오작동 방지).
 
 ### N.2 V3 인수 시험 견주기(epic root `8c40dea2` 와 이 브랜치)
 

@@ -83,7 +83,7 @@ describe("공유 링크 표지 함수", () => {
       `${O}/type/x`,
       `${O}/`,
     ];
-    expect(campaignPaths.map(shareCampaignOf), "shareCampaignOf 열 곳").toEqual([
+    expect(campaignPaths.map((path) => shareCampaignOf(path)), "shareCampaignOf 열 곳").toEqual([
       "result",
       "result",
       "match",
@@ -126,7 +126,7 @@ describe("공유 링크 표지 함수", () => {
     expect(noCampaignTagged, "캠페인 없는 주소").toBe(noCampaign);
 
     // (4) 표지를 붙였던 주소는 붙이기 전 주소로 돌아간다
-    expect(tagged.map(stripShareTag), "(2) 결과의 표지 뺀 주소").toEqual([resultUrl, resultUrl, resultUrl]);
+    expect(tagged.map((url) => stripShareTag(url)), "(2) 결과의 표지 뺀 주소").toEqual([resultUrl, resultUrl, resultUrl]);
     expect(stripShareTag(matchTagged), "(3) 첫째의 표지 뺀 주소").toBe(plainMatch);
     expect(stripShareTag(retagged), "(3) 둘째의 표지 뺀 주소").toBe(`${O}/invite/i1?keep=1`);
     expect(stripShareTag(noCampaignTagged), "(3) 셋째의 표지 뺀 주소").toBe(noCampaign);
