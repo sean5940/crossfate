@@ -12,6 +12,7 @@ export interface SmokeRunSummary {
   resultIds: string[];
   unmarkedResultIds: string[] | null;
   markerCheck: "ok" | "skipped" | "failed";
+  aborted?: true;
 }
 
 type PaymentMode = "dev" | "portone" | "unknown";
@@ -146,4 +147,25 @@ export declare function finishSmokeRun(options: {
   stepsExitCode: 0 | 1;
   fetch: typeof fetch;
   log: (line: string) => void;
+  aborted?: boolean;
+  abortOnCheckFailure?: boolean;
 }): Promise<{ exitCode: 0 | 1; summary: SmokeRunSummary; requests: number }>;
+
+export declare function formatSmokeRunStart(start: { runId: string; baseUrl: string; startedAt: Date }): string;
+
+/** 같은 아이디는 한 번만, 넣은 순서로 둔다. */
+export interface SmokeRunRecorder {
+  addResultId(id: string): void;
+  resultIds(): string[];
+}
+
+export declare function runGuardedSmoke(options: {
+  baseUrl: string;
+  token: string | null;
+  runId: string;
+  now: () => Date;
+  fetch: typeof fetch;
+  log: (line: string) => void;
+  logError: (line: string) => void;
+  body: (recorder: SmokeRunRecorder) => Promise<0 | 1>;
+}): Promise<{ exitCode: 0 | 1; summary: SmokeRunSummary; requests: number; aborted: boolean }>;

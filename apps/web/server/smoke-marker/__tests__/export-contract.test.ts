@@ -7,8 +7,10 @@ import { describe, expect, it, vi } from "vitest";
 
 import { BACKFILL_RUN_ID_PREFIX, DEPLOY_WINDOW_MS } from "../../metrics/smoke-backfill";
 import { RESULT_COUNT_SCRIPTS, SMOKE_MARKER_READ_COLUMNS } from "../../metrics/smoke-exclusion";
+import { RUN_WINDOW_TAIL_MS } from "../../metrics/smoke-run-check";
 import { SMOKE_MARKER_CHECK_ENDPOINT, SMOKE_MARKER_CHECK_MAX_IDS } from "../handle-check";
 import {
+  BACKFILL_RUN_ID_PREFIX as MARKER_BACKFILL_RUN_ID_PREFIX,
   SMOKE_MARKER_COLUMNS,
   SMOKE_MARKER_MIN_SECRET_LENGTH,
   SMOKE_MARKER_SECRET_ENV,
@@ -48,6 +50,7 @@ const EXPORTS_BY_FILE: ReadonlyArray<{ file: string; names: readonly string[] }>
       "SMOKE_MARKER_MIN_SECRET_LENGTH",
       "SMOKE_RUN_ID_PATTERN",
       "SMOKE_MARKER_COLUMNS",
+      "BACKFILL_RUN_ID_PREFIX",
       "SmokeMarker",
       "tokenMatches",
       "resolveSmokeMarker",
@@ -60,6 +63,7 @@ const EXPORTS_BY_FILE: ReadonlyArray<{ file: string; names: readonly string[] }>
   {
     file: "apps/web/server/smoke-marker/smoke-marker-store.ts",
     names: [
+      "SmokeMarkerRow",
       "SmokeMarkerStore",
       "getSmokeMarkerStore",
       "createD1SmokeMarkerStore",
@@ -105,8 +109,13 @@ const EXPORTS_BY_FILE: ReadonlyArray<{ file: string; names: readonly string[] }>
       "SmokeRunSummary",
       "parseSmokeRunSummary",
       "LeakBucket",
+      "SmokeCheckMode",
+      "SmokeRunWindow",
+      "RUN_WINDOW_TAIL_MS",
       "SmokeRunCheckResult",
       "checkSmokeRun",
+      "inRunWindow",
+      "checkSmokeWindow",
       "formatSmokeRunCheck",
     ],
   },
@@ -114,7 +123,6 @@ const EXPORTS_BY_FILE: ReadonlyArray<{ file: string; names: readonly string[] }>
     file: "apps/web/server/metrics/smoke-backfill.ts",
     names: [
       "DEPLOY_WINDOW_MS",
-      "BACKFILL_RUN_ID_PREFIX",
       "backfillRunId",
       "parseDeployTimes",
       "inDeployWindow",
@@ -131,6 +139,9 @@ const EXPORTS_BY_FILE: ReadonlyArray<{ file: string; names: readonly string[] }>
       "BackfillApplyDeps",
       "applyBackfill",
       "formatBackfillApply",
+      "BackfillRemoveResult",
+      "removeBackfill",
+      "formatBackfillRemove",
     ],
   },
   {
@@ -207,5 +218,14 @@ describe("ADR-0031 6절 export 계약", () => {
   it("배포 창은 30분이고 과거분 실행 아이디는 backfill- 로 시작한다", () => {
     expect(DEPLOY_WINDOW_MS).toBe(1_800_000);
     expect(BACKFILL_RUN_ID_PREFIX).toBe("backfill-");
+  });
+
+  it("과거분 접두는 marker.ts 값을 smoke-backfill.ts 가 그대로 다시 내보낸다(ADR-0038 6절)", () => {
+    expect(MARKER_BACKFILL_RUN_ID_PREFIX).toBe("backfill-");
+    expect(BACKFILL_RUN_ID_PREFIX).toBe(MARKER_BACKFILL_RUN_ID_PREFIX);
+  });
+
+  it("점검 창 꼬리는 15분이다(ADR-0038 6절)", () => {
+    expect(RUN_WINDOW_TAIL_MS).toBe(900_000);
   });
 });
