@@ -30,6 +30,7 @@ export const HOME_MODULE = `${APP}/page.tsx`;
 export const TYPE_MODULE = `${APP}/type/[slug]/page.tsx`;
 export const REST_MODULE = `${APP}/[...rest]/page.tsx`;
 export const LAYOUT_MODULE = `${APP}/layout.tsx`;
+export const TYPE_HUB_MODULE = `${APP}/type/page.tsx`;
 
 /** 첫 조각 뒤 조각 수와 모양에 따라 정해지는 페이지다. 이름 조각 하나를 받는 칸은 매개변수 이름을 함께 적는다. */
 const SEGMENT_PAGES: Record<string, { dir: string; param?: string }> = {
@@ -61,6 +62,7 @@ export function pageCall(url: string): PageTarget {
   if (head === undefined) return { module: HOME_MODULE, params: { locale } };
 
   if (head === "guides" && tail === undefined) return { module: `${APP}/guides/page.tsx`, params: { locale } };
+  if (head === "type" && tail === undefined) return { module: TYPE_HUB_MODULE, params: { locale } };
 
   const entry = SEGMENT_PAGES[head];
   if (entry !== undefined && more.length === 0) {

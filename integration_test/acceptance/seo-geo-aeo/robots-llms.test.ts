@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { requireFromWeb } from "../open-to-unlock/support/web-modules";
 import { ENV_JA, ENV_KO, ENV_OPS, PROD_ORIGIN, ROBOTS_UAS, LEGAL_PATHS } from "./support/constants";
 import { pathOf, privateLike, restOf, underPath } from "./support/paths";
-import { expectedCount, expectedPublicUrls } from "./support/public-urls";
+import { TYPE_HUB_URL_KO, expectedCount, expectedPublicUrls, hubCount } from "./support/public-urls";
 import { robotsAllows, robotsSitemaps } from "./support/robots";
 import { robotsText } from "./support/serialize";
 import { attempt, errorText, mdLinks, setDiff, stubEnvs } from "./support/tc-helpers";
@@ -194,8 +194,10 @@ describe("llms.txt", () => {
 
     for (const [lang, heading] of [["ko", "## 한국어"], ["en", "## English"]] as const) {
       const links = mdLinks(sections.get(heading) ?? "");
-      const expected = expectedPublicUrls([lang]).filter((u) => !legal.has(u));
-      expect(links.length, `${heading} 절 링크 수(기대 개수에서 약관 몫을 뺀 값)`).toBe(expectedCount(lang) - LEGAL_PATHS[lang]!.length);
+      // 유형 허브는 llms.txt 에 싣지 않으므로 기대 주소와 개수에서 뺀다.
+      const expected = expectedPublicUrls([lang]).filter((u) => !legal.has(u) && u !== TYPE_HUB_URL_KO);
+      expect(links.length, `${heading} 절 링크 수(기대 개수에서 약관·허브 몫을 뺀 값)`).toBe(expectedCount(lang) - LEGAL_PATHS[lang]!.length - hubCount(lang));
+      expect(links.filter((l) => pathOf(l.url) === "/type"), `${heading} 절의 /type 링크 수`).toHaveLength(0);
       expect(setDiff(links.map((l) => pathOf(l.url)), expected.map(pathOf)), `${heading} 절 링크 경로 집합의 차이`).toBe("");
       const ranks = links.map((l) => rankOf(l.url));
       expect(ranks, `${heading} 절 링크 차례`).toEqual([...ranks].sort((a, b) => a - b));

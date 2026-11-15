@@ -7,6 +7,7 @@ import { NoticeBanner } from "@/components/NoticeBanner";
 import { GuideIndexLink } from "@/components/guides/GuideIndexLink";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import { HomeDashboard } from "@/components/home/HomeDashboard";
+import { TypeIndexLink } from "@/components/type-pages/TypeIndexLink";
 import { getHomeMessages } from "@/components/home/messages";
 import { localePath, type AppLocale } from "@/i18n/config";
 import { buttonPrimary, card } from "@/components/ui";
@@ -99,6 +100,13 @@ export default async function Home({ params }: Params) {
       />
 
       {guideLinkLang && <GuideIndexLink lang={guideLinkLang} />}
+      {/* 유형 목록은 한국어에만 있다(TASK-2). 해설 글 링크와 같은 꼴로 그 바로 다음에 둔다. */}
+      {locale === "ko" && (
+        <TypeIndexLink
+          uxKey="ux.type_intro_pages_32.03.hub_link"
+          className="mt-3 flex min-h-[52px] items-center justify-between rounded-2xl border border-[var(--color-line)] px-4 text-[15px] font-semibold break-keep wrap-break-word"
+        />
+      )}
 
       <section className="mt-16">
         <h2 className="font-display text-2xl font-bold">{t.whyTitle}</h2>
