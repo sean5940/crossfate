@@ -87,8 +87,8 @@ export async function saveFileDb(db: Database, dir: string = DATA_DIR): Promise<
   await mkdir(dir, { recursive: true });
   const target = path.join(dir, "store.json");
   const temp = `${target}.${randomBytes(6).toString("hex")}.tmp`;
-  await writeFile(temp, JSON.stringify(db, null, 2), "utf8");
-  await rename(temp, target);
+  await writeFile(/*turbopackIgnore: true*/ temp, JSON.stringify(db, null, 2), "utf8");
+  await rename(/*turbopackIgnore: true*/ temp, /*turbopackIgnore: true*/ target);
 }
 
 const load = loadFileDb;

@@ -109,7 +109,11 @@ export function getSmokeMarkerStore(): SmokeMarkerStore {
       const binding = (await import("../../lib/db/index.ts")).d1Binding();
       if (binding) return createD1SmokeMarkerStore(binding);
       return createFileSmokeMarkerStore((await import("../../lib/db/file.ts")).DATA_DIR);
-    })();
+    })().catch((error: unknown) => {
+      // 고르다 실패한 것을 붙들고 있지 않게 비워 다음 호출이 다시 고른다.
+      chosen = null;
+      throw error;
+    });
     return chosen;
   };
   return {
