@@ -11,6 +11,7 @@ import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import { TypeCtaLink } from "@/components/type-pages/TypeCtaLink";
 import { TypeIndexLink } from "@/components/type-pages/TypeIndexLink";
 import { TypeExamplesSection } from "@/components/type-pages/TypeExamplesSection";
+import { TypeFaqSection } from "@/components/type-pages/TypeFaqSection";
 import { TypeSystemsCta } from "@/components/type-pages/TypeSystemsCta";
 import { TypeSystemsSection } from "@/components/type-pages/TypeSystemsSection";
 import { card, cardAccent } from "@/components/ui";
@@ -24,7 +25,8 @@ import { fromSlug, toSlug } from "@/lib/typeSlug";
 import { crossLocaleTypeSlug } from "@/lib/typeSlugRedirect";
 import { birthInputPath } from "@/server/guides/guide-routing";
 import { alternatesMetadata } from "@/server/seo/alternates";
-import { webPageJsonLdBlock } from "@/server/seo/page-json-ld";
+import { faqItemsFor } from "@/server/seo/faq-items";
+import { faqJsonLdBlock, webPageJsonLdBlock } from "@/server/seo/page-json-ld";
 import { findPublicPage } from "@/server/seo/public-pages";
 import { typeSystemRows } from "@/server/type-pages/type-page-content";
 import { typeProfile } from "@/server/type-pages/type-profiles";
@@ -113,16 +115,21 @@ export default async function TypePage({ params }: Params) {
   const isKo = locale === "ko";
   const typeKey = found.key as TypeKey;
   const birthHref = birthInputPath("ko");
+  const publicPage = findPublicPage(`type:${found.key}`);
 
   const ld = webPageJsonLdBlock(
-    findPublicPage(`type:${found.key}`),
+    publicPage,
     locale,
     descriptionOf(t.metaDescription, found.type),
   );
+  // 화면 FAQ 와 FAQPage 블록이 같은 목록을 받아 질문·답과 순서가 같다.
+  const faqItems = isKo && publicPage ? faqItemsFor(publicPage, "ko") : null;
+  const faqLd = faqItems ? faqJsonLdBlock(publicPage, "ko", faqItems) : null;
 
   return (
     <main data-ux-key={uxKeyGL("06", "content")} className="mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20">
       {ld && <JsonLdScript json={ld} />}
+      {faqLd && <JsonLdScript json={faqLd} />}
       <Link
         href={localePath(locale, "/")}
         className="font-display text-xs text-[var(--color-gold-soft)]"
@@ -203,13 +210,27 @@ export default async function TypePage({ params }: Params) {
         <p className="text-[15px] leading-relaxed">
           {fmt(t.note, { name: found.type.name })}
         </p>
-        <Link
-          href={localePath(locale, "/birth")}
-          className="mt-4 flex h-12 items-center justify-center rounded-full bg-[var(--color-gold)] text-[15px] font-semibold text-[var(--color-ink)]"
-        >
-          {t.cta}
-        </Link>
+        {/* 한국어판은 이 버튼 대신 FAQ 뒤 맨 아래 버튼을 둔다. 한 자리에 같은 버튼 둘을 두지 않는다. */}
+        {!isKo && (
+          <Link
+            href={localePath(locale, "/birth")}
+            className="mt-4 flex h-12 items-center justify-center rounded-full bg-[var(--color-gold)] text-[15px] font-semibold text-[var(--color-ink)]"
+          >
+            {t.cta}
+          </Link>
+        )}
       </section>
+
+      {isKo && (
+        <>
+          {faqItems && <TypeFaqSection items={faqItems} />}
+          <div className="mt-8">
+            <TypeCtaLink typeKey={typeKey} position="bottom" href={birthHref} variant="primary">
+              {TYPE_PAGE_UI_COPY_KO.ctaLabel}
+            </TypeCtaLink>
+          </div>
+        </>
+      )}
 
       <section className="mt-12">
         <h2 className="font-display text-2xl font-bold">{t.othersTitle}</h2>

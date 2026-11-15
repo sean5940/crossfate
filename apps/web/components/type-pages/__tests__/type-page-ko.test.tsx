@@ -23,6 +23,9 @@ const KEY = {
   ctaSystems: "ux.type_intro_pages_32.01.cta_systems",
   exampleSection: "ux.type_intro_pages_32.01.example_section",
   exampleItem: "ux.type_intro_pages_32.01.example_item",
+  faqSection: "ux.type_intro_pages_32.01.faq_section",
+  faqQuestion: "ux.type_intro_pages_32.01.faq_question",
+  ctaBottom: "ux.type_intro_pages_32.01.cta_bottom",
   hubLink: "ux.type_intro_pages_32.01.hub_link",
 } as const;
 
@@ -70,7 +73,7 @@ function allKeys(root: ParentNode): string[] {
 }
 
 describe("한국어 유형 페이지", () => {
-  it.each([KEY.ctaTop, KEY.ctaSystems])("%s 버튼 하나가 「내 유형 확인하기」 글로 생년월일 입력 주소를 연다", async (key) => {
+  it.each([KEY.ctaTop, KEY.ctaSystems, KEY.ctaBottom])("%s 버튼 하나가 「내 유형 확인하기」 글로 생년월일 입력 주소를 연다", async (key) => {
     const root = await typePageRoot("ko");
     const buttons = byKey(root, key);
     expect(buttons).toHaveLength(1);
@@ -107,9 +110,32 @@ describe("한국어 유형 페이지", () => {
     ]);
   });
 
-  it("유형 이름 제목 뒤로 맨 위 버튼·네 체계 절·절 뒤 버튼·예시 절·허브 링크가 차례로 한 번씩 나온다", async () => {
+  it("FAQ 절이 펼친 질문 셋을 담고 마지막은 유형 확인 방법을 묻는다", async () => {
+    const sections = byKey(await typePageRoot("ko"), KEY.faqSection);
+    expect(sections).toHaveLength(1);
+    const questions = byKey(sections[0]!, KEY.faqQuestion).map((question) => question.textContent);
+    expect(questions).toHaveLength(3);
+    expect(questions[2]).toBe("내 유형은 어떻게 확인하나요?");
+  });
+
+  it("안내 카드의 옛 버튼 없이 생년월일 입력으로 가는 링크는 버튼 셋뿐이다", async () => {
     const root = await typePageRoot("ko");
-    const order = [KEY.pageTitle, KEY.ctaTop, KEY.systemsSection, KEY.ctaSystems, KEY.exampleSection, KEY.hubLink];
+    const birthLinks = [...root.querySelectorAll('a[href="/birth"]')].map((link) => link.getAttribute("data-ux-key"));
+    expect(birthLinks).toEqual([KEY.ctaTop, KEY.ctaSystems, KEY.ctaBottom]);
+  });
+
+  it("유형 이름 제목 뒤로 버튼·네 체계 절·예시 절·FAQ 절·허브 링크가 화면 명세 순서대로 한 번씩 나온다", async () => {
+    const root = await typePageRoot("ko");
+    const order = [
+      KEY.pageTitle,
+      KEY.ctaTop,
+      KEY.systemsSection,
+      KEY.ctaSystems,
+      KEY.exampleSection,
+      KEY.faqSection,
+      KEY.ctaBottom,
+      KEY.hubLink,
+    ];
     expect(keysInOrder(root, order)).toEqual(order);
     expect(byKey(root, KEY.pageTitle)[0]!.textContent).toBe(typeNames("ko")[FIRST_TYPE]!.name);
   });
@@ -132,5 +158,13 @@ describe("영어 유형 페이지", () => {
       .map((el) => el.getAttribute("data-ux-key") ?? "")
       .filter((key) => key.startsWith("ux.type_intro_pages_32."));
     expect(epicKeys).toEqual([]);
+  });
+
+  it("안내 카드의 옛 버튼 하나를 그대로 둔다", async () => {
+    vi.stubEnv("ENABLED_LOCALES", "ko,en");
+    vi.stubEnv("GLOBAL_LAUNCH", "on");
+    const root = await typePageRoot("en");
+    const oldLabel = getMessages("en").ui.typePage.cta;
+    expect([...root.querySelectorAll("a")].filter((link) => link.textContent === oldLabel)).toHaveLength(1);
   });
 });
