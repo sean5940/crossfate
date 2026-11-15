@@ -71,3 +71,9 @@ superseded-by: null
 멈춘 이유: PR 이 이 task 역할의 소유 범위 밖이나 다른 역할 소유 경로를 바꿨다(또는 세션이 메인 체크아웃·상태를 바꿨다) (`scope_violation`)
 재개 조건: 범위 밖 변경을 PR 에서 빼거나 소유 역할의 task 로 옮긴 뒤 todo 로 되돌린다
 근거: PR #561 · head 5876e03 · scope: {"foreign": [{"evidence": "harness_write:hw-20261115121342-57318-626fc4e1", "kind": "cross_epic", "path": "DESIGN.md", "repo": "product"}, {"evidence": "harness_write:hw-20261115121704-53745-396f027e", "kind": "cross_epic", "path": "decisions/adr/0033-judgment-audit-and-solar-terms.md", "repo": "product"}, {"evidence": "harness_write:hw-20261115121342-57318-626fc4e1", "kind": "cross_epic", "path":… · 검증: sdlc_task_verify (2026-11-15)
+
+### blocked 사유 (2026-11-15)
+
+멈춘 이유: PR 이 이 task 역할의 소유 범위 밖이나 다른 역할 소유 경로를 바꿨다(또는 세션이 메인 체크아웃·상태를 바꿨다) (`scope_violation`)
+재개 조건: 범위 밖 변경을 PR 에서 빼거나 소유 역할의 task 로 옮긴 뒤 todo 로 되돌린다
+근거: PR #561 · head b9b3859 · scope: {"foreign": [{"evidence": "harness_write:hw-20261115124333-41012-a9c56fd6", "kind": "cross_epic", "path": "DESIGN.md", "repo": "product"}, {"evidence": "harness_write:hw-20261115124333-41012-a9c56fd6", "kind": "cross_epic", "path": "decisions/adr/0033-judgment-audit-and-solar-terms.md", "repo": "product"}, {"evidence": "harness_write:hw-20261115125129-49640-e447a287", "kind": "cross_epic", "path":… · 검증: sdlc_task_verify (2026-11-15)

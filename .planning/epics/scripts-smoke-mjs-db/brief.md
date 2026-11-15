@@ -9,7 +9,7 @@ project: crossfate
 stack: null
 epic-key: scripts-smoke-mjs-db
 input-docs:
-  - epics/scripts-smoke-mjs-db/approvals/DESIGN-scripts-smoke-mjs-db@de8a37ee88fff4572cd830cd817716e6c3433561.md
+  - epics/scripts-smoke-mjs-db/approvals/DESIGN-scripts-smoke-mjs-db@bcfe02e792fc9da51e3288e2948f31539d7d137f.md
   - epics/scripts-smoke-mjs-db/approvals/PRD-scripts-smoke-mjs-db@d34e6a611d86739b11ab2913c04c1e6a8a48398d.md
 related: []
 supersedes: null
@@ -25,7 +25,7 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 | 단계 | 승인 ID | 승인 blob | 승인 기록 |
 |---|---|---|---|
 | S2 | PRD-scripts-smoke-mjs-db | d34e6a611d86739b11ab2913c04c1e6a8a48398d | epics/scripts-smoke-mjs-db/approvals/PRD-scripts-smoke-mjs-db@d34e6a611d86739b11ab2913c04c1e6a8a48398d.md |
-| S3 | DESIGN-scripts-smoke-mjs-db | de8a37ee88fff4572cd830cd817716e6c3433561 | epics/scripts-smoke-mjs-db/approvals/DESIGN-scripts-smoke-mjs-db@de8a37ee88fff4572cd830cd817716e6c3433561.md |
+| S3 | DESIGN-scripts-smoke-mjs-db | bcfe02e792fc9da51e3288e2948f31539d7d137f | epics/scripts-smoke-mjs-db/approvals/DESIGN-scripts-smoke-mjs-db@bcfe02e792fc9da51e3288e2948f31539d7d137f.md |
 
 ## 2. S2 대상 파일
 
@@ -37,7 +37,7 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 
 | Product 경로 | blob |
 |---|---|
-| DESIGN.md | 62ffc9e45babfb49f0cb2cf5f85d092fca094f38 |
+| DESIGN.md | 67b8c1be49e8173299853f69efb22528d361e336 |
 | decisions/adr/0031-smoke-test-markers.md | 262413e7d4656c0cd3669abef97b51504aa48c01 |
 | epics/scripts-smoke-mjs-db/analytics-spec.md | 4400000ff2d21eea40bd213fb0f8ef4c52676fe4 |
 | epics/scripts-smoke-mjs-db/criteria.json | bbfd62ad1ff523c1620c9a00170dea42f639bf26 |
@@ -52,7 +52,7 @@ S3 승인 묶음에 이 에픽의 화면 명세가 없다.
 
 ### 4.1 프로젝트 DESIGN.md
 
-- 출처: `DESIGN.md` (승인 blob `62ffc9e45babfb49f0cb2cf5f85d092fca094f38`)
+- 출처: `DESIGN.md` (승인 blob `67b8c1be49e8173299853f69efb22528d361e336`)
 
 원문:
 
@@ -172,7 +172,7 @@ S3 승인 묶음에 이 에픽의 화면 명세가 없다.
 > ## 서체 (Typography)
 >
 > - 가족 둘: 제목은 Gowun Dodum(둥근 고딕, `--font-display`, Tailwind `font-display`), 본문은 Noto Sans KR(`--font-body`). 웹 글꼴로 내려받는다. 세리프는 쓰지 않는다. 둘 다 고딕 계열이라 구분은 글자 끝의 둥근 맛과 크기로 한다. 옛 판처럼 바탕체와 고딕으로 갈리지 않으므로 제목 크기를 본문보다 분명히 키운다.
-> - 붓글씨 꼴(Nanum Brush Script, OFL, `brushFamily`)은 예외 한 곳이다. 흔들어 뽑는 운세 결과 화면의 화선지 판 안 시조 세 줄(22px 400, text 색)과 그 판을 옮긴 저장 이미지에만 쓴다. 제목·버튼·풀이·안내에는 쓰지 않는다. 운영자가 「수묵화 위 붓글씨 느낌의 시조」 를 정해서 들였다(omikuji-draw idea.md N절, UXDR-9001). 웹 글꼴로 내려받지 못하면 Gowun Dodum 으로 떨어지고 그때도 줄 셋은 그대로 읽힌다. 붓 획이 가늘어 22px 아래로 줄이지 않는다.
+> - 붓글씨 꼴(Nanum Brush Script, OFL, `brushFamily`)은 예외 한 곳이다. 흔들어 뽑는 운세 결과 화면의 화선지 판 안 시조 세 줄(22px 400, text 색)과 그 판을 옮긴 저장 이미지에만 쓴다. 제목·버튼·풀이·안내에는 쓰지 않는다. 운영자가 「수묵화 위 붓글씨 느낌의 시조」 를 정해서 들였다(omikuji-draw idea.md N절, UXDR-0028). 웹 글꼴로 내려받지 못하면 Gowun Dodum 으로 떨어지고 그때도 줄 셋은 그대로 읽힌다. 붓 획이 가늘어 22px 아래로 줄이지 않는다.
 > - 제목 서체는 h1·h2·기능 이름·상품 이름에만 쓴다. 버튼·입력·고지·숫자에는 본문 서체를 쓴다.
 > - 숫자: 결과 수처럼 견줘 보는 숫자에만 `tabular-nums` 를 건다. 본문 숫자에는 걸지 않는다(`design-korean.md` 5절).
 > - 굵기: 400(본문), 600(버튼·짧은 강조·링크 상자 주소), 700(기능 이름·고지 문장·결과 수 숫자). 제목은 화면 코드가 700 을 건다. 그러나 Gowun Dodum 은 400 한 굵기만 있고 글꼴 주소(`app/[locale]/layout.tsx`)도 굵기를 달지 않았다. 700 은 브라우저가 겉만 두껍게 덧칠한 가짜 굵기다(U-16).
@@ -236,8 +236,8 @@ S3 승인 묶음에 이 에픽의 화면 명세가 없다.
 > - 펼친 FAQ(유형 페이지 FAQ, UXDR-0025): 접힘 없이 질문 `h3`(본문 16px 700)과 답(본문 16px)을 line 실선 사이에 쌓는다. 화면 문장과 FAQ 구조화 데이터를 같은 원본에서 만든다.
 > - 유형 목록 줄(유형 목록 허브, UXDR-0025): 기능 줄과 같은 꼴. 줄 전체가 링크, 안에 유형 이름(제목 서체 17px)과 한 줄 소개(caption muted), 오른쪽 장식 꺾쇠 SVG. 그림을 두지 않는다(U-14).
 > - 같은 행동 버튼의 반복(유형 페이지 결과 만들기 세 자리, UXDR-0025): 같은 글을 쓰고 맨 위·맨 아래만 주 버튼, 가운데는 안내 한 줄 + 테두리 버튼으로 낮춘다. 한 화면 높이 안에 채움 버튼 둘이 함께 보이지 않게 한다.
-> - 흔들기 게이지(draw-gauge, UXDR-9001): ink-soft 홈에 border 1px(card 위 3.45:1), 채움은 text 색 한 색(홈 위 12.83:1). 높이 20, 알약. `role="progressbar"` 와 `aria-valuenow` 로 진행을 읽힌다. 움직임 줄이기면 채움을 단계로 끊어 바꾼다. 장밋빛을 쓰지 않는다(누를 곳이 아니다).
-> - 화선지 판(ink-paper, UXDR-9001): 뽑기 결과 화면에 하나. card 바탕·line 테두리·반경 16 의 판 안에 위에서부터 붓글씨 시조 세 줄, 오른쪽 끝에 낙관, 판 너비의 수묵화. 판 안에 다른 상자를 넣지 않는다. 수묵화는 먹 한 색이고 그림 위쪽 절반을 옅게 비워 둔다. 일곱 단계 모두 같은 판·같은 색이고 길흉을 색으로 가르지 않는다.
+> - 흔들기 게이지(draw-gauge, UXDR-0028): ink-soft 홈에 border 1px(card 위 3.45:1), 채움은 text 색 한 색(홈 위 12.83:1). 높이 20, 알약. `role="progressbar"` 와 `aria-valuenow` 로 진행을 읽힌다. 움직임 줄이기면 채움을 단계로 끊어 바꾼다. 장밋빛을 쓰지 않는다(누를 곳이 아니다).
+> - 화선지 판(ink-paper, UXDR-0028): 뽑기 결과 화면에 하나. card 바탕·line 테두리·반경 16 의 판 안에 위에서부터 붓글씨 시조 세 줄, 오른쪽 끝에 낙관, 판 너비의 수묵화. 판 안에 다른 상자를 넣지 않는다. 수묵화는 먹 한 색이고 그림 위쪽 절반을 옅게 비워 둔다. 일곱 단계 모두 같은 판·같은 색이고 길흉을 색으로 가르지 않는다.
 > - 낙관(seal): 48px 정사각, 반경 6, gold-soft 바탕에 card 글자(7.52:1) 16px 제목 서체로 단계 이름 두 글자. 인주 빛을 장밋빛 진한 쪽에서 가져왔다. 화면에서 장식이라 `aria-hidden`, 단계 이름은 h1 이 말한다. 주 버튼(gold 채움)과 같은 화면에 있지만 버튼 모양이 아니고 크기가 작아 누를 곳으로 읽히지 않는다.
 > - 절 제목(`h2`)은 제목 서체 24px·행간 1.3 이다. 유형 페이지의 기존 다섯 절 제목 크기가 코드에서 다르면 코드 값을 따르고 이 줄을 고친다.
 >
@@ -309,7 +309,7 @@ S3 승인 묶음에 이 에픽의 화면 명세가 없다.
 > | 유형 페이지 버튼 반복 | 절마다 채운 「내 유형 확인하기」 주 버튼 | 예. 문단마다 CTA 를 다는 랜딩 키트 | 맨 위·맨 아래만 주 버튼, 가운데는 테두리 버튼(UXDR-0025) |
 > | 유형 FAQ | 질문마다 접힘 + 꺾쇠 아코디언 | 일부. 흔한 FAQ 키트이고 보이는 FAQ 와 구조화 데이터의 일치 판정을 흐린다 | 펼친 질문·답 목록(UXDR-0025) |
 > | 동의 배너 | 짙은 바탕 전체 폭 띠에 밝은 「모두 허용」 주 버튼과 회색 「거부」 글자 링크, 또는 가운데 모달 | 예. 흔한 쿠키 배너 키트이고 허용 쪽으로 모는 꼴이다 | card 띠에 같은 꼴 조용한 버튼 둘(muted 테두리). 모달·뒤 덮개 없이 페이지를 그대로 쓰게 했다(REQ-epic-20261102-022·027) |
-> | 뽑기 결과(omikuji) | 크림·양피지 바탕에 기울인 세리프 시조, 테라코타 인장, 단계마다 다른 색 카드 | 예. 「동양풍 운세」 를 들으면 맞히는 모양이고 크림 + 세리프 + 테라코타는 Claude 흔적 그대로다 | 바탕을 크림이 아니라 흰 화선지(card)로, 글자를 세리프가 아니라 운영자가 정한 붓글씨 꼴로, 인장을 테라코타가 아니라 gold-soft(색상각 약 343°)로 두었다. 단계 색을 나누지 않고 같은 판에 이름과 낙관 글자로만 가른다(UXDR-9001). 붓글씨·수묵화 자체는 주제(운영자 결정)가 정한 재료라 흔적으로 세지 않는다 |
+> | 뽑기 결과(omikuji) | 크림·양피지 바탕에 기울인 세리프 시조, 테라코타 인장, 단계마다 다른 색 카드 | 예. 「동양풍 운세」 를 들으면 맞히는 모양이고 크림 + 세리프 + 테라코타는 Claude 흔적 그대로다 | 바탕을 크림이 아니라 흰 화선지(card)로, 글자를 세리프가 아니라 운영자가 정한 붓글씨 꼴로, 인장을 테라코타가 아니라 gold-soft(색상각 약 343°)로 두었다. 단계 색을 나누지 않고 같은 판에 이름과 낙관 글자로만 가른다(UXDR-0028). 붓글씨·수묵화 자체는 주제(운영자 결정)가 정한 재료라 흔적으로 세지 않는다 |
 > | 흔들기 화면 | 흔드는 폰 그림·뽑기 통 일러스트와 반짝이는 별, 퍼센트 큰 숫자 | 예. 장식 그림과 큰 숫자 히어로 | 그림 없이 먹색 게이지 하나와 문장 한 줄. 진행 숫자를 보이지 않고 게이지가 말한다 |
 > | 흉 결과 | 어두운 먹 바탕 + 붉은 경고, 「액운을 막으려면」 버튼 | 예. 공포로 결제에 모는 운세 키트 | 길과 같은 판, 위로하는 풀이, 「오늘 해 볼 일」 한 줄. 불태우기·가격 없음(Q-omikuji-draw-01 답). 흉 문구 금지어 표는 UX-omikuji-draw-02 명세에 있다 |
 >

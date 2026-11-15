@@ -1,9 +1,9 @@
 ---
 doc-type: product-ref
 product-project: crossfate
-product-commit: f441b2b89572fb44446e6eaf19be7da08472bbef
-approval: INDEX-scripts-smoke-mjs-db@c7a65125b57228e351be5eb4de6e529007589d9a
-approved-at: 2026-11-15T12:32:26+09:00
+product-commit: cef18fa433072a5f9d31225c04e77ddd8902b82c
+approval: INDEX-scripts-smoke-mjs-db@f451ac9839404d982bbab3e5c0054759b8d9ed04
+approved-at: 2026-11-15T13:16:25+09:00
 ---
 
 # scripts-smoke-mjs-db Product 참조
