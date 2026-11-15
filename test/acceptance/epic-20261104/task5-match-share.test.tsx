@@ -108,11 +108,13 @@ function statusDisplays(box: Element): { place: string; kind: string; text: stri
   }));
 }
 
-/** 보내는 주소가 쿼리·해시·추적 값 없는 궁합 주소 그대로인지 본다. */
-function expectPlainMatchUrl(actual: string | undefined, expected: string, matchId: string, what: string): void {
-  expect(expected, `${what} matchShareUrl 가 궁합 주소`).toContain(`/match/${matchId}`);
-  expect(actual, `${what} 보낸 주소`).toBe(expected);
-  expect(actual ?? "", `${what} 쿼리·해시·utm_ 없음`).not.toMatch(/[?#]|utm_/);
+/**
+ * 보내는 주소가 지금 궁합 주소에 그 수단의 출처 표지를 단 주소와 글자까지 같은지 본다.
+ * epic-20261115-2(ADR-0034 2.7)가 버튼이 내보내는 링크에 표지를 붙여 기대값을 `tagShareUrl(<지금 주소>, <수단>)` 으로 바꿨다.
+ */
+function expectTaggedMatchUrl(actual: string | undefined, plain: string, tagged: string, matchId: string, what: string): void {
+  expect(plain, `${what} matchShareUrl 가 궁합 주소`).toContain(`/match/${matchId}`);
+  expect(actual, `${what} 보낸 주소가 tagShareUrl 결과와 같음`).toBe(tagged);
 }
 
 /** 카카오 대역이 받은 공유 호출(`sendDefault`·`sendScrap`)만 모은다. */
@@ -128,6 +130,9 @@ describe("잠긴 궁합 보내기 상자", () => {
     const { matchId, resultId } = await createLockedMatch();
     const { matchShareUrl } = await import("@/components/ShareBar");
     const url = matchShareUrl(window.location.origin, "ko", matchId);
+    const { tagShareUrl } = await import("@/lib/traffic/share-tag");
+    const copyUrl = tagShareUrl(url, "copy");
+    const kakaoUrl = tagShareUrl(url, "kakao");
     const clipboard = installClipboardStub();
     const kakao = installKakaoStub();
     setNativeShare(true);
@@ -137,13 +142,14 @@ describe("잠긴 궁합 보내기 상자", () => {
     press(found(byKey(locked, epicKey("07.share_copy")), "잠긴 궁합 07.share_copy"));
     await flush();
     expect(clipboard.writes, "복사를 누른 횟수").toHaveLength(1);
-    expectPlainMatchUrl(clipboard.writes[0], url, matchId, "잠긴 궁합 복사");
+    expectTaggedMatchUrl(clipboard.writes[0], url, copyUrl, matchId, "잠긴 궁합 복사");
 
     press(found(byKey(locked, epicKey("07.share_kakao")), "잠긴 궁합 07.share_kakao"));
     await flush();
     const shares = kakaoShareCalls(kakao);
     expect(shares, "카카오 공유 호출 수").toHaveLength(1);
     expect(JSON.stringify(shares[0]?.args), "카카오 대역이 받은 인자에 든 주소").toContain(url);
+    expect(JSON.stringify(shares[0]?.args), "카카오 대역이 받은 인자에 든 kakao 표지 주소").toContain(JSON.stringify(kakaoUrl));
 
     clipboard.rejectAlways();
     press(found(byKey(locked, epicKey("07.share_copy")), "잠긴 궁합 07.share_copy(거부 뒤)"));
