@@ -308,14 +308,14 @@ export function smokeMarkerHeaders(token, runId) {
 }
 
 /**
- * browser.newContext 에 넘길 인자다. smokeMarkerHeaders 값을 그대로 담는다.
+ * browser.newContext 에 넘길 인자다. 착지 제외 헤더와 smokeMarkerHeaders 값을 함께 담는다.
  *
  * @param {string | null} token
  * @param {string} runId
  * @returns {{ extraHTTPHeaders: Record<string, string> }}
  */
 export function smokeBrowserContextOptions(token, runId) {
-  return { extraHTTPHeaders: smokeMarkerHeaders(token, runId) };
+  return smokeContextOptions(smokeMarkerHeaders(token, runId));
 }
 
 /**
@@ -334,7 +334,7 @@ export function isSameOrigin(requestUrl, baseUrl) {
 
 /**
  * 브라우저 문맥의 extraHTTPHeaders 는 외부 글꼴·분석·결제 SDK 요청에도 붙는다.
- * 요청 주소가 대상 주소와 origin 이 다르면 표지 헤더 둘을 뺀 복사본을 내고, 같으면 받은 객체를 그대로 낸다.
+ * 요청 주소가 대상 주소와 origin 이 다르면 표지 헤더 둘과 착지 제외 헤더를 뺀 복사본을 내고, 같으면 받은 객체를 그대로 낸다.
  * 헤더 이름은 대소문자를 가리지 않고 비교한다.
  *
  * @param {string} requestUrl
@@ -344,7 +344,7 @@ export function isSameOrigin(requestUrl, baseUrl) {
  */
 export function stripSmokeHeadersForOrigin(requestUrl, baseUrl, headers) {
   if (isSameOrigin(requestUrl, baseUrl)) return headers;
-  const marker = new Set([SMOKE_TOKEN_HEADER, SMOKE_RUN_HEADER]);
+  const marker = new Set([SMOKE_TOKEN_HEADER, SMOKE_RUN_HEADER, LANDING_SKIP_HEADER]);
   return Object.fromEntries(Object.entries(headers).filter(([name]) => !marker.has(name.toLowerCase())));
 }
 
@@ -452,6 +452,42 @@ export async function finishSmokeRun({
   const failed =
     flowAborted || stepsExitCode === 1 || markerCheck === "failed" || (unmarkedResultIds?.length ?? 0) > 0;
   return { exitCode: failed ? 1 : 0, summary, requests };
+}
+
+// ---- 착지 기록 제외 헤더(ADR-0034 6절) ----
+// 타입은 smoke-lib.d.mts 에 있다.
+
+// apps/web/server/landing/decide.ts 의 LANDING_SKIP_HEADERS 첫 항목과 같다. smoke-headers.test.ts 가 같은 값인지 묶는다.
+export const LANDING_SKIP_HEADER = "x-crossfate-smoke";
+
+/**
+ * 연기 테스트 요청을 착지 기록에서 빼는 헤더를 낸다.
+ *
+ * @returns {Record<string, string>}
+ */
+export function landingSkipHeaders() {
+  return { [LANDING_SKIP_HEADER]: "1" };
+}
+
+/**
+ * browser.newContext 에 넘길 인자다. 착지 제외 헤더와 extra 를 extraHTTPHeaders 에 담는다.
+ *
+ * @param {Record<string, string>} [extra]
+ * @returns {{ extraHTTPHeaders: Record<string, string> }}
+ */
+export function smokeContextOptions(extra) {
+  return { extraHTTPHeaders: { ...landingSkipHeaders(), ...extra } };
+}
+
+/**
+ * `browser.newContext(smokeContextOptions(extra))` 를 한 번 부른다.
+ *
+ * @param {{ newContext(options: object): Promise<unknown> }} browser
+ * @param {Record<string, string>} [extra]
+ * @returns {Promise<unknown>}
+ */
+export function newSmokeContext(browser, extra) {
+  return browser.newContext(smokeContextOptions(extra));
 }
 
 /**

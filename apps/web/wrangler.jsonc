@@ -40,6 +40,9 @@
       "migrations_dir": "migrations"
     }
   ],
+  // 외부 문서 요청마다 착지 한 건(일곱 칸)을 쓰는 Analytics Engine(server/landing/landing-fetch.ts).
+  // LANDING_MODE 는 vars 에 박지 않고 대시보드나 배포 때 넣는다. 개발 서버(env.dev)에는 두지 않는다.
+  "analytics_engine_datasets": [{ "binding": "LANDING", "dataset": "crossfate_landing" }],
   // 배포 뒤 대시보드에서 켠 값을 코드가 다시 덮지 않도록 둔다.
   // ENABLED_LOCALES·GLOBAL_LAUNCH·GLOBAL_SALES 세 값은 여기에 vars 로 박지 않고 대시보드나 배포 때 넣는다.
   // 박으면 keep_vars 로 지켜 둔 대시보드 값을 덮고 개발 서버와 프리뷰까지 영어가 켜진다.

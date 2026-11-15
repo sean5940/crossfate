@@ -41,12 +41,13 @@ describe("smoke.mjs 대상 막기 위치", () => {
 });
 
 describe("smoke.mjs 표지 헤더", () => {
-  it("브라우저 문맥은 표지 문맥을 만드는 함수 한 곳에서만 만들고 browser.newPage 는 부르지 않는다", () => {
-    expect(count(/\bbrowser\.newContext\(/g)).toBe(1);
+  it("브라우저 문맥은 표지 문맥을 만드는 함수 한 곳에서 newSmokeContext 로만 만들고 browser.newPage 는 부르지 않는다", () => {
+    expect(count(/\.newContext\(/g)).toBe(0);
     expect(count(/\bbrowser\.newPage\(/g)).toBe(0);
+    expect(count(/\bnewSmokeContext\(/g)).toBe(1);
     const helper = smokeSource.match(/async function newMarkedContext[\s\S]*?\n}\n/)?.[0] ?? "";
-    expect(helper).toContain("browser.newContext(");
-    expect(helper).toContain("smokeBrowserContextOptions(markerToken, smokeRunId)");
+    expect(helper).toContain("newSmokeContext(");
+    expect(helper).toContain("smokeMarkerHeaders(markerToken, smokeRunId)");
   });
 
   it("토큰이 있을 때만 문맥에 route 를 걸어 외부 origin 요청의 표지 헤더를 뺀다", () => {

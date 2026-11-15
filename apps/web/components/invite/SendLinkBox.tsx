@@ -6,13 +6,14 @@ import type { JSX, ReactNode } from "react";
 
 import { LINK_LINE_CLASS } from "@/components/fortune-calendar/link-box";
 import { formUxKey } from "@/components/forms/PrivacySummary";
+import { shareUxKey } from "@/components/share-ux-key";
 import { card } from "@/components/ui";
 
 export function SendLinkBox({ title, url, children }: { title: string; url: string; children: ReactNode }): JSX.Element {
   return (
     <div data-ux-key={formUxKey("06", "send_link_box")} className={`mt-6 ${card} p-4`}>
       <p className="text-[14px] font-semibold">{title}</p>
-      <p className={LINK_LINE_CLASS}>{url}</p>
+      <p data-ux-key={shareUxKey("02", "invite_url")} className={LINK_LINE_CLASS}>{url}</p>
       <div className="mt-3 flex gap-2">{children}</div>
     </div>
   );

@@ -64,11 +64,15 @@ const TABLES: Record<string, ReadonlySet<string>> = {
 };
 
 const PREFIX = "ux.fortune_calendar.";
+const EPIC_KEY_PREFIX = "ux.epic_20261115_2.";
 const seen = new Set<string>();
 
 /** 렌더 결과의 `data-ux-key` 를 전부 표와 맞춰 본다. 표 밖의 Key 가 있으면 그 목록으로 실패한다. */
 function expectKeysInTables(view: RenderResult) {
-  const keys = Array.from(view.container.querySelectorAll("[data-ux-key]")).map((el) => el.getAttribute("data-ux-key") ?? "");
+  // 공유 유입 에픽의 Key 는 05·07 표에 없어 여기서 뺀다. 그 값은 share-ux-key.test.ts 와 인수 시험이 본다.
+  const keys = Array.from(view.container.querySelectorAll("[data-ux-key]"))
+    .map((el) => el.getAttribute("data-ux-key") ?? "")
+    .filter((key) => !key.startsWith(EPIC_KEY_PREFIX));
   const outside = keys.filter((key) => {
     const [screen, name] = key.startsWith(PREFIX) ? key.slice(PREFIX.length).split(".") : [];
     return screen === undefined || name === undefined || TABLES[screen]?.has(name) !== true;

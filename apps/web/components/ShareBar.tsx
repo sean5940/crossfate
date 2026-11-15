@@ -5,12 +5,14 @@ import type { JSX } from "react";
 
 import { TrackOnFirstView } from "@/components/analytics/TrackOnFirstView";
 import { epicUxKey } from "@/components/checkout/ux-key";
+import { shareUxKey } from "@/components/share-ux-key";
 import { useI18n } from "@/i18n/client";
 import type { AppLocale } from "@/i18n/config";
 import resultDictionary from "@/i18n/epic-20261104-result.json";
 import { publicPath } from "@/i18n/public-path";
 import { getResultScreenMessages, isEpicDictionaryLocale } from "@/i18n/result-screen";
 import { trackEvent } from "@/lib/analytics/client";
+import { tagShareUrl } from "@/lib/traffic/share-tag";
 
 import { card } from "./ui";
 
@@ -31,9 +33,10 @@ export function ShareBar({ path, kind = "result" }: { path: string; kind?: "resu
   const url =
     typeof window === "undefined" ? "" : `${window.location.origin}${publicPath(locale, path)}`;
 
+  // 나가는 링크에는 실제로 나간 수단의 표지를 붙인다(ADR-0034 2.1). 공유 시트가 없어 복사로 대신해도 copy 다.
   async function copy() {
     try {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(tagShareUrl(url, "copy"));
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -50,7 +53,7 @@ export function ShareBar({ path, kind = "result" }: { path: string; kind?: "resu
       await navigator.share({
         title: t.shareTitle,
         text: t.shareText,
-        url,
+        url: tagShareUrl(url, "native"),
       });
     } catch {
       // 사용자가 공유를 취소한 경우다. 아무것도 하지 않는다.
@@ -58,7 +61,7 @@ export function ShareBar({ path, kind = "result" }: { path: string; kind?: "resu
   }
 
   return (
-    <div className={`mt-14 ${card} p-5`}>
+    <div data-ux-key={shareUxKey("01", "share_box")} className={`mt-14 ${card} p-5`}>
       <div className="text-[15px] font-semibold">{t.title}</div>
       <div className="mt-1 text-[13px] leading-relaxed text-[var(--color-muted)]">
         {t.note}
@@ -66,6 +69,7 @@ export function ShareBar({ path, kind = "result" }: { path: string; kind?: "resu
       <div className="mt-4 flex gap-2">
         <button
           type="button"
+          data-ux-key={shareUxKey("01", "share_button")}
           onClick={share}
           // 연한 금색 바탕 위 금색 글자는 4.23:1 이라 기준 4.5:1 에 모자랐다(S5 대비 점검). 궁합 공유 상자의 카카오톡 버튼과 같은 진한 글자색을 쓴다.
           className="h-11 flex-1 rounded-full bg-[var(--color-gold)]/15 text-[14px] font-semibold text-[var(--color-gold-soft)]"
@@ -74,6 +78,7 @@ export function ShareBar({ path, kind = "result" }: { path: string; kind?: "resu
         </button>
         <button
           type="button"
+          data-ux-key={shareUxKey("01", "copy_button")}
           onClick={copy}
           className="h-11 flex-1 rounded-full border border-[var(--color-line)] text-[14px] font-semibold text-[var(--color-text)]"
         >
@@ -147,7 +152,7 @@ export function MatchShareBox({ state, url, title, note }: MatchShareBoxProps): 
   async function copy() {
     click("copy");
     try {
-      await navigator.clipboard.writeText(fullUrl);
+      await navigator.clipboard.writeText(tagShareUrl(fullUrl, "copy"));
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -157,13 +162,13 @@ export function MatchShareBox({ state, url, title, note }: MatchShareBoxProps): 
 
   function sendKakao() {
     click("kakao");
-    kakao?.Share.sendScrap({ requestUrl: fullUrl });
+    kakao?.Share.sendScrap({ requestUrl: tagShareUrl(fullUrl, "kakao") });
   }
 
   async function share() {
     click("native");
     try {
-      await navigator.share({ title: messages.share.match.shareTitle, text: messages.share.match.shareText, url: fullUrl });
+      await navigator.share({ title: messages.share.match.shareTitle, text: messages.share.match.shareText, url: tagShareUrl(fullUrl, "native") });
     } catch {
       // 사용자가 공유를 취소한 경우다. 아무것도 하지 않는다.
     }
@@ -181,6 +186,7 @@ export function MatchShareBox({ state, url, title, note }: MatchShareBoxProps): 
         {note && <p className="mt-1 text-[13px] leading-relaxed text-[var(--color-muted)]">{note}</p>}
         <a
           href={url}
+          data-ux-key={shareUxKey("02", "share_url")}
           className="mt-1 block truncate text-[14px] font-semibold text-[var(--color-gold)] underline underline-offset-2"
         >
           {fullUrl}
@@ -220,7 +226,7 @@ export function MatchShareBox({ state, url, title, note }: MatchShareBoxProps): 
   );
 }
 
-/** 보내는 궁합 주소. 지금 궁합 화면 주소 그대로이고 쿼리·해시·추적 값을 붙이지 않는다. */
+/** 궁합 화면 대표 주소. 쿼리·해시가 없다. 버튼이 내보낼 때는 이 주소에 출처 표지를 덧붙인다(`tagShareUrl`). */
 export function matchShareUrl(origin: string, locale: AppLocale, matchId: string): string {
   return `${origin}${publicPath(locale, `/match/${matchId}`)}`;
 }

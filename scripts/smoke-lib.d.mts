@@ -151,6 +151,19 @@ export declare function finishSmokeRun(options: {
   abortOnCheckFailure?: boolean;
 }): Promise<{ exitCode: 0 | 1; summary: SmokeRunSummary; requests: number }>;
 
+export declare const LANDING_SKIP_HEADER: string;
+
+export declare function landingSkipHeaders(): Record<string, string>;
+
+export declare function smokeContextOptions(extra?: Record<string, string>): {
+  extraHTTPHeaders: Record<string, string>;
+};
+
+export declare function newSmokeContext(
+  browser: { newContext(options: object): Promise<unknown> },
+  extra?: Record<string, string>,
+): Promise<unknown>;
+
 export declare function formatSmokeRunStart(start: { runId: string; baseUrl: string; startedAt: Date }): string;
 
 /** 같은 아이디는 한 번만, 넣은 순서로 둔다. */

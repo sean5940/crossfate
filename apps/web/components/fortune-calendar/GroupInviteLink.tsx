@@ -5,6 +5,8 @@
  * 한 페이지에 하나만 둔다. 혼자인 그룹에서는 `GroupPeerList` 가 안내 문구 아래에 이 컴포넌트를 그린다.
  */
 
+import { shareUxKey } from "@/components/share-ux-key";
+
 import { LINK_ACTION_MESSAGES_KO } from "./group-messages";
 import { LINK_BOX_CLASS, LINK_LINE_CLASS } from "./link-box";
 import { LinkActions } from "./LinkActions";
@@ -17,7 +19,7 @@ export interface GroupInviteLinkProps {
 
 export function GroupInviteLink({ invitePath, label }: GroupInviteLinkProps) {
   return (
-    <div className={`${LINK_BOX_CLASS} mt-6`}>
+    <div data-ux-key={shareUxKey("03", "invite_box")} className={`${LINK_BOX_CLASS} mt-6`}>
       <p className="text-[13px] text-[var(--color-muted)]" {...fcKeyAttr("07", "invite_link_label")}>
         {label}
       </p>
