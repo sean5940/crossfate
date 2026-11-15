@@ -16,6 +16,7 @@ import { checkoutScreenElement } from "@/components/open-step/__tests__/premium-
 import { refundPolicyPageElement, termsPageElement } from "@/components/open-step/refund-policy-page";
 import { createMemoryPurchaseStore } from "@/server/purchases/memory-purchase-store";
 import type { PremiumProduct } from "@/server/purchases/purchase-store";
+import { LEGAL_AGE_CLAUSE_EN, LEGAL_AGE_PHRASES } from "@/server/legal/age-clause";
 
 import { installBrowserStubs, mountElement, payButtonOf, removeBrowserStubs } from "../global-launch/support/b13-15-flow";
 import { FIXTURE_SUBJECTS, GL_KEYS, OTU_KEYS, byKey, checkConsent, found, restoreEnv, stubGlobalLaunchEnv } from "../global-launch/support/widget";
@@ -89,6 +90,28 @@ function mainText(root: ParentNode): string {
   return foldSpaces(found(root.querySelector("main"), "main 요소").textContent ?? "");
 }
 
+/** 나이 문장만 담은 소제목 줄이다(age-limit-off 테스트 계획 N절 상류 확인 3 의 (ㄷ)). */
+const AGE_HEADING_LINES: readonly string[] = ["만 14세 미만 아동", "Children under 14"];
+
+/**
+ * age-limit-off 준비 줄: 골든과 지금 렌더 두 쪽에서 나이 문장을 같은 규칙으로 뺀다(테스트 계획 N절 상류 확인 3 둘째 선택지).
+ * 문장 끝(. ? !) 뒤에서 나눈 조각 가운데 `LEGAL_AGE_PHRASES` 낱말을 담은 조각, 영어 `LEGAL_AGE_CLAUSE_EN` 과 같은 조각,
+ * 나이 소제목 줄을 지운다. 요소가 공백 없이 붙은 글("…주세요.만 14세…")도 나누려고 문장 끝 뒤 공백을 요구하지 않는다.
+ * 지운 조각이 없으면 공백만 접은 원래 글과 같다.
+ */
+function withoutAgeSentences(text: string, locale: "ko" | "en"): string {
+  const forbidden: readonly string[] = LEGAL_AGE_PHRASES[locale].forbidden;
+  const kept = foldSpaces(text)
+    .split(/(?<=[.!?])/)
+    .filter((piece) => {
+      const sentence = piece.trim();
+      if (forbidden.some((phrase) => sentence.includes(phrase))) return false;
+      if (locale === "en" && sentence === LEGAL_AGE_CLAUSE_EN) return false;
+      return !AGE_HEADING_LINES.includes(sentence);
+    });
+  return foldSpaces(kept.join(""));
+}
+
 describe("TC-epic-20261102-018 동의 칸 문구와 약관·환불 정책 본문", () => {
   it("TC-epic-20261102-018 상품마다 동의 칸 문구가 골든의 consent_label 과 글자 그대로 같다", async () => {
     for (const product of PRODUCTS) {
@@ -104,12 +127,14 @@ describe("TC-epic-20261102-018 동의 칸 문구와 약관·환불 정책 본문
 
   it("TC-epic-20261102-018 로케일 ko·en 마다 이용약관과 환불 정책 본문이 골든과 글자 그대로 같다", async () => {
     for (const locale of ["ko", "en"] as const) {
-      const golden = LEGAL_GOLDEN[locale];
+      const golden = { ...LEGAL_GOLDEN[locale], terms: withoutAgeSentences(LEGAL_GOLDEN[locale].terms, locale) };
       expect(golden.source_commit, `legal-pages.${locale} 의 source_commit`).toBe(GOLDEN_SOURCE_COMMIT);
       expect(golden.terms.length, `legal-pages.${locale} 이용약관 골든 길이`).toBeGreaterThan(0);
       expect(golden.refund.length, `legal-pages.${locale} 환불 정책 골든 길이`).toBeGreaterThan(0);
 
       const terms = await mountElement(() => termsPageElement(locale), `${locale} 이용약관`);
+      const termsMain = found(terms.querySelector("main"), "main 요소");
+      termsMain.textContent = withoutAgeSentences(termsMain.textContent ?? "", locale);
       expect(mainText(terms), `${locale} 이용약관 본문`).toBe(golden.terms);
       cleanup();
       const refund = await mountElement(() => refundPolicyPageElement(locale), `${locale} 환불 정책`);
