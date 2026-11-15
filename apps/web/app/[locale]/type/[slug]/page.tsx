@@ -6,10 +6,17 @@ import type { TypeKey } from "@crossfate/axes";
 import { domainCopy, emblemFor, typeNames, type Locale } from "@crossfate/narrate";
 
 import { TypeArt } from "@/components/TypeArt";
+import { TrackOnMount } from "@/components/analytics/TrackOnMount";
 import { uxKeyGL } from "@/components/global-launch/ux-key";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
+import { TypeCtaLink } from "@/components/type-pages/TypeCtaLink";
 import { TypeIndexLink } from "@/components/type-pages/TypeIndexLink";
+import { TypeExamplesSection } from "@/components/type-pages/TypeExamplesSection";
+import { TypeFaqSection } from "@/components/type-pages/TypeFaqSection";
+import { TypeSystemsCta } from "@/components/type-pages/TypeSystemsCta";
+import { TypeSystemsSection } from "@/components/type-pages/TypeSystemsSection";
 import { card, cardAccent } from "@/components/ui";
+import { TYPE_PAGE_UI_COPY_KO } from "@/content/type-pages/type-pages.ko";
 import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { pageContext, pageLocale } from "@/i18n/server";
@@ -17,9 +24,14 @@ import { hasTypeArt } from "@/lib/typeArt";
 import { shownAsLine } from "@/lib/typeShownNames";
 import { fromSlug, toSlug } from "@/lib/typeSlug";
 import { crossLocaleTypeSlug } from "@/lib/typeSlugRedirect";
+import { birthInputPath } from "@/server/guides/guide-routing";
 import { alternatesMetadata } from "@/server/seo/alternates";
-import { webPageJsonLdBlock } from "@/server/seo/page-json-ld";
+import { faqItemsFor } from "@/server/seo/faq-items";
+import { faqJsonLdBlock, webPageJsonLdBlock } from "@/server/seo/page-json-ld";
 import { findPublicPage } from "@/server/seo/public-pages";
+import { typePageDescription, typePageTitle, typeSystemRows } from "@/server/type-pages/type-page-content";
+import { typeProfile } from "@/server/type-pages/type-profiles";
+import { TYPE_INTRO_UX_KEYS } from "@/server/type-pages/ux-key";
 
 type Params = { params: Promise<{ locale: string; slug: string }> };
 
@@ -53,9 +65,13 @@ export async function generateStaticParams({
   }));
 }
 
-/** 메타 설명과 WebPage 블록의 설명이 같은 문장이도록 한 곳에서 만든다. */
-function descriptionOf(template: string, type: { name: string; blurb: string }): string {
-  return fmt(template, { name: type.name, blurb: type.blurb });
+/**
+ * 메타 설명과 WebPage 블록의 설명이 같은 문장이도록 한 곳에서 만든다.
+ * 한국어는 네 체계에서 자주 나오는 값을 담은 설명이고 영어는 지금 문구 그대로다.
+ */
+function descriptionOf(locale: Locale, template: string, found: { key: string; type: { name: string; blurb: string } }): string {
+  if (locale === "ko") return typePageDescription(found.key as TypeKey);
+  return fmt(template, { name: found.type.name, blurb: found.type.blurb });
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
@@ -68,9 +84,14 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   }
 
   const page = findPublicPage(`type:${found.key}`);
+  // 한국어 레이아웃에 title.template 이 없어 뒷붙이를 여기서 붙인다. publicPageTitle 도 같은 식이다(impl TASK-1 D2).
+  const title =
+    locale === "ko"
+      ? `${typePageTitle(found.key as TypeKey)}${ui.meta.titleSuffix}`
+      : fmt(ui.typePage.metaTitle, { name: found.type.name });
   return {
-    title: fmt(ui.typePage.metaTitle, { name: found.type.name }),
-    description: descriptionOf(ui.typePage.metaDescription, found.type),
+    title,
+    description: descriptionOf(locale, ui.typePage.metaDescription, found),
     alternates: page ? alternatesMetadata(page, locale) : undefined,
   };
 }
@@ -100,16 +121,25 @@ export default async function TypePage({ params }: Params) {
   });
 
   const shownAs = shownAsLine(found.key as TypeKey, locale);
+  // 네 체계 절·예시·FAQ·버튼 셋은 한국어 유형 페이지에만 그린다. 영어판은 지금 모양 그대로다.
+  const isKo = locale === "ko";
+  const typeKey = found.key as TypeKey;
+  const birthHref = birthInputPath("ko");
+  const publicPage = findPublicPage(`type:${found.key}`);
 
   const ld = webPageJsonLdBlock(
-    findPublicPage(`type:${found.key}`),
+    publicPage,
     locale,
-    descriptionOf(t.metaDescription, found.type),
+    descriptionOf(locale, t.metaDescription, found),
   );
+  // 화면 FAQ 와 FAQPage 블록이 같은 목록을 받아 질문·답과 순서가 같다.
+  const faqItems = isKo && publicPage ? faqItemsFor(publicPage, "ko") : null;
+  const faqLd = faqItems ? faqJsonLdBlock(publicPage, "ko", faqItems) : null;
 
   return (
     <main data-ux-key={uxKeyGL("06", "content")} className="mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20">
       {ld && <JsonLdScript json={ld} />}
+      {faqLd && <JsonLdScript json={faqLd} />}
       <Link
         href={localePath(locale, "/")}
         className="font-display text-xs text-[var(--color-gold-soft)]"
@@ -129,7 +159,10 @@ export default async function TypePage({ params }: Params) {
         />
       </div>
 
-      <h1 className="mt-4 text-center font-display text-4xl font-bold text-[var(--color-gold-soft)]">
+      <h1
+        data-ux-key={isKo ? TYPE_INTRO_UX_KEYS.pageTitle : undefined}
+        className="mt-4 text-center font-display text-4xl font-bold text-[var(--color-gold-soft)]"
+      >
         {found.type.name}
       </h1>
       <p className="mt-3 text-center text-[16px] leading-relaxed">{found.type.blurb}</p>
@@ -142,6 +175,21 @@ export default async function TypePage({ params }: Params) {
         <p className="mt-2 text-center text-[13px] leading-relaxed text-[var(--color-muted)]">
           {shownAs}
         </p>
+      )}
+
+      {isKo && (
+        <>
+          {/* 다른 유형 페이지로 옮겨 가도 새로 보낸다(key 가 바뀌면 다시 마운트된다). */}
+          <TrackOnMount key={typeKey} event="type_page_view" params={{ type_key: typeKey }} />
+          <div className="mt-8">
+            <TypeCtaLink typeKey={typeKey} position="top" href={birthHref} variant="primary">
+              {TYPE_PAGE_UI_COPY_KO.ctaLabel}
+            </TypeCtaLink>
+          </div>
+          <TypeSystemsSection rows={typeSystemRows(typeKey)} />
+          <TypeSystemsCta typeKey={typeKey} href={birthHref} />
+          <TypeExamplesSection examples={typeProfile(typeKey).examples} />
+        </>
       )}
 
       {sections.map((s) => (
@@ -174,13 +222,27 @@ export default async function TypePage({ params }: Params) {
         <p className="text-[15px] leading-relaxed">
           {fmt(t.note, { name: found.type.name })}
         </p>
-        <Link
-          href={localePath(locale, "/birth")}
-          className="mt-4 flex h-12 items-center justify-center rounded-full bg-[var(--color-gold)] text-[15px] font-semibold text-[var(--color-ink)]"
-        >
-          {t.cta}
-        </Link>
+        {/* 한국어판은 이 버튼 대신 FAQ 뒤 맨 아래 버튼을 둔다. 한 자리에 같은 버튼 둘을 두지 않는다. */}
+        {!isKo && (
+          <Link
+            href={localePath(locale, "/birth")}
+            className="mt-4 flex h-12 items-center justify-center rounded-full bg-[var(--color-gold)] text-[15px] font-semibold text-[var(--color-ink)]"
+          >
+            {t.cta}
+          </Link>
+        )}
       </section>
+
+      {isKo && (
+        <>
+          {faqItems && <TypeFaqSection items={faqItems} />}
+          <div className="mt-8">
+            <TypeCtaLink typeKey={typeKey} position="bottom" href={birthHref} variant="primary">
+              {TYPE_PAGE_UI_COPY_KO.ctaLabel}
+            </TypeCtaLink>
+          </div>
+        </>
+      )}
 
       <section className="mt-12">
         <h2 className="font-display text-2xl font-bold">{t.othersTitle}</h2>

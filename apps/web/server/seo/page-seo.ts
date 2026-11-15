@@ -9,6 +9,7 @@ import { findGuide } from "@/lib/systemGuide";
 import { getGuideArticles } from "@/server/guides/guide-source";
 import { isGuideLang } from "@/server/guides/guide-types";
 import { GUIDE_UI_COPY } from "@/server/guides/guide-ui-copy";
+import { typePageTitle } from "@/server/type-pages/type-page-content";
 
 import type { SiteLocale } from "./locales";
 import type { PublicPage } from "./public-pages";
@@ -44,6 +45,8 @@ export function publicPageTitle(page: PublicPage, locale: SiteLocale): string {
     case "type": {
       const type = typeNames(locale)[typeKeyOf(page)];
       if (!type) throw missing(page, locale);
+      // 한국어 유형 페이지의 generateMetadata 와 같은 식이다(impl TASK-1 D2).
+      if (locale === "ko") return `${typePageTitle(typeKeyOf(page))}${ui.meta.titleSuffix}`;
       return fmt(ui.typePage.metaTitle, { name: type.name });
     }
     case "legal": {

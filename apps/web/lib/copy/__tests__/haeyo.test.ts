@@ -6,9 +6,12 @@ import { describe, expect, it, vi } from "vitest";
 
 import { OPEN_STEP_CHECKOUT_MESSAGES_KO } from "../../../components/open-step/checkout-messages";
 import { YEAR_AREA_MESSAGES_KO } from "../../../components/fortune-calendar/messages";
-import { HAEYO_ALLOWLIST, LEGAL_BODY_SOURCES, findFormalEndings, listKoreanScreenSentences } from "../haeyo";
+import { TYPE_PAGE_COPY_KO, TYPE_PAGE_UI_COPY_KO } from "../../../content/type-pages/type-pages.ko";
+import { HAEYO_ALLOWLIST, LEGAL_BODY_SOURCES, findFormalEndings, listFormalViolations, listKoreanScreenSentences } from "../haeyo";
 
 vi.setConfig({ testTimeout: 60_000 });
+
+const TYPE_PAGE_SOURCE = "apps/web/content/type-pages/type-pages.ko.ts";
 
 describe("합쇼체 끝맺음 찾기", () => {
   it("문장 끝이 습니다·십시오·받침 ㅂ 뒤 니다·습니까면 그 끝맺음을 하나씩 낸다", () => {
@@ -50,6 +53,47 @@ describe("한국어 화면 문장 목록", () => {
     expect(
       sentences.filter((sentence) => LEGAL_BODY_SOURCES.some((prefix) => sentence.source.startsWith(prefix) || sentence.key.startsWith(prefix))),
     ).toEqual([]);
+  });
+
+  it("유형 페이지 문구는 유형 32개의 풀이 넷과 FAQ 질문·답 넷이 모두 목록에 든다", async () => {
+    const sentences = await listKoreanScreenSentences();
+    const copySentences = sentences.filter((sentence) => sentence.source === TYPE_PAGE_SOURCE && sentence.key.startsWith("TYPE_PAGE_COPY_KO."));
+    const [firstKey, firstCopy] = Object.entries(TYPE_PAGE_COPY_KO)[0]!;
+
+    expect(copySentences).toHaveLength(Object.keys(TYPE_PAGE_COPY_KO).length * 8);
+    expect(copySentences).toContainEqual({
+      source: TYPE_PAGE_SOURCE,
+      key: `TYPE_PAGE_COPY_KO.${firstKey}.systems.saju`,
+      text: firstCopy.systems.saju,
+    });
+    expect(copySentences).toContainEqual({
+      source: TYPE_PAGE_SOURCE,
+      key: `TYPE_PAGE_COPY_KO.${firstKey}.faq[1].answer`,
+      text: firstCopy.faq[1].answer,
+    });
+  });
+
+  it("유형 페이지 고정 문구는 버튼 글과 안내 문장이 목록에 든다", async () => {
+    const sentences = await listKoreanScreenSentences();
+
+    expect(sentences).toContainEqual({
+      source: TYPE_PAGE_SOURCE,
+      key: "TYPE_PAGE_UI_COPY_KO.ctaLabel",
+      text: TYPE_PAGE_UI_COPY_KO.ctaLabel,
+    });
+    expect(sentences).toContainEqual({
+      source: TYPE_PAGE_SOURCE,
+      key: "TYPE_PAGE_UI_COPY_KO.faqFixed.answer",
+      text: TYPE_PAGE_UI_COPY_KO.faqFixed.answer,
+    });
+  });
+
+  it("유형 페이지 문구에는 합쇼체로 끝나는 문장이 없다", async () => {
+    const sentences = await listKoreanScreenSentences();
+    const typePageSentences = sentences.filter((sentence) => sentence.source === TYPE_PAGE_SOURCE);
+
+    expect(typePageSentences.length).toBeGreaterThan(0);
+    expect(listFormalViolations(typePageSentences)).toEqual([]);
   });
 
   it("허용 목록 항목은 모두 목록에 있고 그 글은 결제 화면 법 고지 옛 판 글이다", async () => {
