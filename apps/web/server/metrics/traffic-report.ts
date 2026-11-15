@@ -7,8 +7,9 @@
 
 import { parseArgs } from "node:util";
 
+import { SRC_CLASSES } from "../../lib/traffic/landing-classify.ts";
 import type { SrcClass } from "../../lib/traffic/landing-classify.ts";
-import { parseIsoWithOffset } from "../time.ts";
+import { formatKst, parseIsoWithOffset } from "../time.ts";
 
 export const TRAFFIC_REPORT_ACCOUNT_ENV = "CLOUDFLARE_ACCOUNT_ID";
 export const TRAFFIC_REPORT_TOKEN_ENV = "CLOUDFLARE_API_TOKEN";
@@ -51,6 +52,8 @@ export class TrafficArgsError extends Error {}
 export const TRAFFIC_REPORT_USAGE =
   "사용: node apps/web/scripts/ops/traffic-report.ts --from <YYYY-MM-DD> --to <YYYY-MM-DD> [--post <disquiet|geeknews|x>=<ISO 8601 + 오프셋>]...";
 
+const DAY_MS = 86_400_000;
+const WEEK_MS = 7 * DAY_MS;
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const KST_MIDNIGHT = "T00:00:00+09:00";
 const DEFAULT_SQL_URL_BASE = "https://api.cloudflare.com/client/v4/accounts";
@@ -205,35 +208,138 @@ export interface TrafficReport {
   posts: PostRow[];
 }
 
+function emptyCounts(): Record<SrcClass, number> {
+  return { share: 0, post: 0, search_google: 0, search_naver: 0, search_other: 0, ai: 0, referral: 0, unknown: 0 };
+}
+
+function srcClassOf(row: LandingRow): SrcClass {
+  return (SRC_CLASSES as readonly string[]).includes(row.srcClass) ? (row.srcClass as SrcClass) : "unknown";
+}
+
+function toSrcCounts(bySrc: Record<SrcClass, number>): SrcCounts {
+  const total = SRC_CLASSES.reduce((sum, key) => sum + bySrc[key], 0);
+  return {
+    bySrc,
+    total,
+    identified: total - bySrc.unknown,
+    // 정수 산술로 먼저 반올림해 부동소수점 오차가 소수 한 자리에 끼지 않게 한다.
+    unknownPercent: total === 0 ? null : Math.round((bySrc.unknown * 1000) / total) / 10,
+  };
+}
+
+/** 기간은 `[from 00:00 KST, to 다음 날 00:00 KST)` 다. KST 는 서머타임이 없어 하루가 늘 24시간이다. */
+function periodOf(args: TrafficArgs): { start: number; endExclusive: number } {
+  return {
+    start: parseIsoWithOffset(`${args.from}${KST_MIDNIGHT}`).getTime(),
+    endExclusive: parseIsoWithOffset(`${args.to}${KST_MIDNIGHT}`).getTime() + DAY_MS,
+  };
+}
+
+function kstDate(ms: number): string {
+  return formatKst(new Date(ms)).slice(0, 10);
+}
+
+function compareText(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
 /** 몸체는 가중치(sample_interval)를 합해 센다. */
 export function buildTrafficReport(rows: readonly LandingRow[], args: TrafficArgs): TrafficReport {
-  return {
-    from: args.from,
-    to: args.to,
-    weeks: [],
-    total: {
-      bySrc: {
-        share: 0,
-        post: 0,
-        search_google: 0,
-        search_naver: 0,
-        search_other: 0,
-        ai: 0,
-        referral: 0,
-        unknown: 0,
-      },
-      total: 0,
-      identified: 0,
-      unknownPercent: null,
-    },
-    breakdown: [],
-    posts: [],
-  };
+  const { start, endExclusive } = periodOf(args);
+  const weekCount = Math.ceil((endExclusive - start) / WEEK_MS);
+  const weekCounts = Array.from({ length: weekCount }, emptyCounts);
+  const totalCounts = emptyCounts();
+  const breakdownByKey = new Map<string, BreakdownRow>();
+
+  for (const row of rows) {
+    const at = row.at.getTime();
+    if (at < start || at >= endExclusive) continue;
+    const srcClass = srcClassOf(row);
+    const week = weekCounts[Math.floor((at - start) / WEEK_MS)];
+    if (week === undefined) continue;
+    week[srcClass] += row.weight;
+    totalCounts[srcClass] += row.weight;
+
+    if (srcClass === "share" || srcClass === "post") {
+      const key = JSON.stringify([srcClass, row.utmSource, row.utmCampaign]);
+      const entry = breakdownByKey.get(key);
+      if (entry === undefined) {
+        breakdownByKey.set(key, { srcClass, utmSource: row.utmSource, utmCampaign: row.utmCampaign, count: row.weight });
+      } else {
+        entry.count += row.weight;
+      }
+    }
+  }
+
+  const weeks = weekCounts.map((bySrc, index) => ({
+    start: kstDate(start + index * WEEK_MS),
+    end: kstDate(Math.min(start + (index + 1) * WEEK_MS, endExclusive) - DAY_MS),
+    ...toSrcCounts(bySrc),
+  }));
+
+  const breakdown = [...breakdownByKey.values()].sort(
+    (a, b) =>
+      b.count - a.count ||
+      compareText(`${a.srcClass} ${a.utmSource} ${a.utmCampaign}`, `${b.srcClass} ${b.utmSource} ${b.utmCampaign}`),
+  );
+
+  const posts = args.posts.map(({ publisher, at }) => {
+    const windowStart = at.getTime();
+    const windowEnd = windowStart + POST_WINDOW_MS;
+    const hosts: readonly string[] = PUBLISHER_HOSTS[publisher];
+    let postLandings = 0;
+    let referralLandings = 0;
+    for (const row of rows) {
+      const rowAt = row.at.getTime();
+      if (rowAt < windowStart || rowAt >= windowEnd) continue;
+      if (row.srcClass === "post" && row.utmSource === publisher) postLandings += row.weight;
+      else if (row.srcClass === "referral" && hosts.includes(row.refHost)) referralLandings += row.weight;
+    }
+    return { publisher, at, postLandings, referralLandings };
+  });
+
+  return { from: args.from, to: args.to, weeks, total: toSrcCounts(totalCounts), breakdown, posts };
+}
+
+function percentText(percent: number | null): string {
+  return percent === null ? "-" : `${percent.toFixed(1)}%`;
+}
+
+function countsText(counts: SrcCounts): string {
+  const perSrc = SRC_CLASSES.map((key) => `${key}=${counts.bySrc[key]}`).join(" ");
+  return `전체 ${counts.total}  확인 ${counts.identified}  unknown ${percentText(counts.unknownPercent)}  ${perSrc}`;
 }
 
 /** 몸체는 끝 줄에 `{"record":"traffic_report",…}` JSON 을 낸다. */
 export function formatTrafficReport(report: TrafficReport, ranAt: Date): string[] {
-  return [];
+  const lines = [`기간 ${report.from} ~ ${report.to} (KST)  실행 ${formatKst(ranAt)}`];
+  for (const week of report.weeks) lines.push(`주 ${week.start} ~ ${week.end}  ${countsText(week)}`);
+  lines.push(`기간 합계  ${countsText(report.total)}`);
+
+  lines.push("출처 나눔");
+  if (report.breakdown.length === 0) lines.push("  없음");
+  for (const row of report.breakdown) lines.push(`  ${row.srcClass} ${row.utmSource} ${row.utmCampaign}  ${row.count}`);
+
+  if (report.posts.length > 0) {
+    lines.push("게시처별 게시 뒤 7일 착지");
+    for (const post of report.posts) {
+      lines.push(`  ${post.publisher} ${formatKst(post.at)}  post ${post.postLandings}  referral ${post.referralLandings}`);
+    }
+  }
+
+  lines.push(
+    JSON.stringify({
+      record: "traffic_report",
+      from: report.from,
+      to: report.to,
+      ranAt: formatKst(ranAt),
+      weeks: report.weeks,
+      total: report.total,
+      breakdown: report.breakdown,
+      posts: report.posts.map((post) => ({ ...post, at: formatKst(post.at) })),
+    }),
+  );
+  return lines;
 }
 
 /** 몸체는 자격이 없으면 요청을 보내지 않고 종료 코드 2 로 끝난다. */
