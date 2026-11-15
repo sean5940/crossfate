@@ -12,7 +12,15 @@ import { getGuideArticles } from "@/server/guides/guide-source";
 import { SITE_LOCALES, type SiteLocale } from "./locales";
 import { isIndexingReleased } from "./release";
 
-export type PublicPageKind = "home" | "system" | "compare" | "type" | "legal" | "guide_index" | "guide";
+export type PublicPageKind =
+  | "home"
+  | "system"
+  | "compare"
+  | "type"
+  | "legal"
+  | "guide_index"
+  | "guide"
+  | "type_index";
 
 export interface PublicPage {
   key: string;

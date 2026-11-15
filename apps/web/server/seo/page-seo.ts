@@ -1,5 +1,6 @@
 import { typeNames } from "@crossfate/narrate";
 
+import { TYPE_PAGE_UI_COPY_KO } from "@/content/type-pages/type-pages.ko";
 import { getMessages } from "@/i18n/messages";
 import { fmt } from "@/i18n/format";
 import { findCompare, compareNames } from "@/lib/compareGuide";
@@ -58,6 +59,9 @@ export function publicPageTitle(page: PublicPage, locale: SiteLocale): string {
       if (!article) throw missing(page, locale);
       return article.title;
     }
+    case "type_index":
+      if (locale !== "ko") throw missing(page, locale);
+      return TYPE_PAGE_UI_COPY_KO.hubTitle;
     default:
       throw new Error(`${page.kind} 의 제목은 해설 글 문구 파일 몫입니다`);
   }
@@ -89,6 +93,9 @@ export function publicPageHeading(page: PublicPage, locale: SiteLocale): string 
       if (!doc) throw missing(page, locale);
       return doc.title;
     }
+    case "type_index":
+      if (locale !== "ko") throw missing(page, locale);
+      return TYPE_PAGE_UI_COPY_KO.hubTitle;
     default:
       throw new Error(`${page.kind} 의 제목은 해설 글 문구 파일 몫입니다`);
   }
