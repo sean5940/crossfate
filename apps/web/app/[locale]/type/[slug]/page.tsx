@@ -10,6 +10,8 @@ import { uxKeyGL } from "@/components/global-launch/ux-key";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import { TypeCtaLink } from "@/components/type-pages/TypeCtaLink";
 import { TypeIndexLink } from "@/components/type-pages/TypeIndexLink";
+import { TypeExamplesSection } from "@/components/type-pages/TypeExamplesSection";
+import { TypeSystemsCta } from "@/components/type-pages/TypeSystemsCta";
 import { TypeSystemsSection } from "@/components/type-pages/TypeSystemsSection";
 import { card, cardAccent } from "@/components/ui";
 import { TYPE_PAGE_UI_COPY_KO } from "@/content/type-pages/type-pages.ko";
@@ -25,6 +27,7 @@ import { alternatesMetadata } from "@/server/seo/alternates";
 import { webPageJsonLdBlock } from "@/server/seo/page-json-ld";
 import { findPublicPage } from "@/server/seo/public-pages";
 import { typeSystemRows } from "@/server/type-pages/type-page-content";
+import { typeProfile } from "@/server/type-pages/type-profiles";
 import { TYPE_INTRO_UX_KEYS } from "@/server/type-pages/ux-key";
 
 type Params = { params: Promise<{ locale: string; slug: string }> };
@@ -165,6 +168,8 @@ export default async function TypePage({ params }: Params) {
             </TypeCtaLink>
           </div>
           <TypeSystemsSection rows={typeSystemRows(typeKey)} />
+          <TypeSystemsCta typeKey={typeKey} href={birthHref} />
+          <TypeExamplesSection examples={typeProfile(typeKey).examples} />
         </>
       )}
 

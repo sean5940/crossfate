@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import TypePage from "@/app/[locale]/type/[slug]/page";
+import { TypeExamplesSection } from "@/components/type-pages/TypeExamplesSection";
 import { I18nProvider } from "@/i18n/client";
 import { getMessages, pickClientMessages } from "@/i18n/messages";
 import { toSlug } from "@/lib/typeSlug";
@@ -19,8 +20,21 @@ const KEY = {
   systemsSection: "ux.type_intro_pages_32.01.systems_section",
   systemItem: "ux.type_intro_pages_32.01.system_item",
   systemName: "ux.type_intro_pages_32.01.system_name",
+  ctaSystems: "ux.type_intro_pages_32.01.cta_systems",
+  exampleSection: "ux.type_intro_pages_32.01.example_section",
+  exampleItem: "ux.type_intro_pages_32.01.example_item",
   hubLink: "ux.type_intro_pages_32.01.hub_link",
 } as const;
+
+/** 네 체계 절 안에만 있는 Key 다. 절과 절 뒤 버튼 사이에서 이것 말고는 나오면 안 된다. */
+const SYSTEMS_INNER_KEYS: readonly string[] = [
+  KEY.systemsSection,
+  "ux.type_intro_pages_32.01.systems_heading",
+  KEY.systemItem,
+  KEY.systemName,
+  "ux.type_intro_pages_32.01.system_value",
+  "ux.type_intro_pages_32.01.system_body",
+];
 
 const FIRST_TYPE = TYPE_KEYS[0]!;
 
@@ -51,14 +65,33 @@ function keysInOrder(root: ParentNode, wanted: readonly string[]): string[] {
     .filter((key) => wanted.includes(key));
 }
 
+function allKeys(root: ParentNode): string[] {
+  return [...root.querySelectorAll("[data-ux-key]")].map((el) => el.getAttribute("data-ux-key") ?? "");
+}
+
 describe("한국어 유형 페이지", () => {
-  it("맨 위 버튼 하나가 「내 유형 확인하기」 글로 생년월일 입력 주소를 연다", async () => {
+  it.each([KEY.ctaTop, KEY.ctaSystems])("%s 버튼 하나가 「내 유형 확인하기」 글로 생년월일 입력 주소를 연다", async (key) => {
     const root = await typePageRoot("ko");
-    const buttons = byKey(root, KEY.ctaTop);
+    const buttons = byKey(root, key);
     expect(buttons).toHaveLength(1);
     expect(buttons[0]!.tagName).toBe("A");
     expect(buttons[0]!.getAttribute("href")).toBe("/birth");
     expect(buttons[0]!.textContent).toBe("내 유형 확인하기");
+  });
+
+  it("네 체계 절과 절 뒤 버튼 사이에 절 밖 Key 요소가 없다", async () => {
+    const keys = allKeys(await typePageRoot("ko"));
+    const between = keys.slice(keys.indexOf(KEY.systemsSection), keys.indexOf(KEY.ctaSystems));
+    expect(between.length).toBeGreaterThan(1);
+    expect(between.filter((key) => !SYSTEMS_INNER_KEYS.includes(key))).toEqual([]);
+  });
+
+  it("생년월일 예시 절이 「YYYY년 M월 D일생」 꼴 예시 줄을 하나 이상 담는다", async () => {
+    const sections = byKey(await typePageRoot("ko"), KEY.exampleSection);
+    expect(sections).toHaveLength(1);
+    const lines = byKey(sections[0]!, KEY.exampleItem).map((item) => item.textContent ?? "");
+    expect(lines.length).toBeGreaterThanOrEqual(1);
+    for (const line of lines) expect(line).toMatch(/^\d{4}년 \d{1,2}월 \d{1,2}일생( 여성| 남성)?$/);
   });
 
   it("네 체계 절 하나에 소절 넷이 사주·서양 점성술·수비학·태국 점성술 순서로 있다", async () => {
@@ -74,11 +107,17 @@ describe("한국어 유형 페이지", () => {
     ]);
   });
 
-  it("유형 이름 제목 뒤로 맨 위 버튼·네 체계 절·허브 링크가 차례로 한 번씩 나온다", async () => {
+  it("유형 이름 제목 뒤로 맨 위 버튼·네 체계 절·절 뒤 버튼·예시 절·허브 링크가 차례로 한 번씩 나온다", async () => {
     const root = await typePageRoot("ko");
-    const order = [KEY.pageTitle, KEY.ctaTop, KEY.systemsSection, KEY.hubLink];
+    const order = [KEY.pageTitle, KEY.ctaTop, KEY.systemsSection, KEY.ctaSystems, KEY.exampleSection, KEY.hubLink];
     expect(keysInOrder(root, order)).toEqual(order);
     expect(byKey(root, KEY.pageTitle)[0]!.textContent).toBe(typeNames("ko")[FIRST_TYPE]!.name);
+  });
+});
+
+describe("생년월일 예시 절", () => {
+  it("예시가 없으면 빈 절이나 안내 문구 없이 아무것도 그리지 않는다", () => {
+    expect(renderToStaticMarkup(<TypeExamplesSection examples={[]} />)).toBe("");
   });
 });
 
