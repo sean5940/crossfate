@@ -12,6 +12,9 @@ import { isGlobalLaunchEnabled, localePath } from "@/i18n/config";
 import { pageContext } from "@/i18n/server";
 import { visitorCountry } from "@/lib/geo/visitor";
 import { asAppLocale, parseStartIntent, START_INTENT_PARAM, birthMatchLinkHref } from "@/lib/start-intent";
+import { minAgeFor } from "@/server/age-gate/age-gate-config";
+import { getAgeGateConfig } from "@/server/age-gate/age-gate-source";
+import { underAgeNoticeText } from "@/server/age-gate/notice";
 
 type Params = { params: Promise<{ locale: string }> };
 type PageProps = Params & {
@@ -35,6 +38,8 @@ export default async function BirthPage({ params, searchParams }: PageProps) {
   const matchLink = birthMatchLinkHref(localePath(locale, "/birth"), app, intent);
   // 문구 사전에 없는 로캘은 한국어 요약을 쓴다.
   const privacy = getFormPrivacyMessages(app ?? "ko");
+  // 기준 나이는 요청마다 읽는다. 위 `visitorCountry` 가 요청 헤더를 읽어 이 페이지는 요청 때 그린다.
+  const minAge = minAgeFor(locale, getAgeGateConfig());
 
   return (
     <main className="mx-auto w-full max-w-md px-6 pt-14 sm:max-w-xl sm:px-8 sm:pt-20">
@@ -62,6 +67,8 @@ export default async function BirthPage({ params, searchParams }: PageProps) {
               submit: formUxKey("02", "submit_button"),
               submitText: uxKeyGL("01", "submit_button"),
             }}
+            minAge={minAge}
+            underAgeNotice={minAge === null ? undefined : underAgeNoticeText(minAge, ui.errors)}
             extraFields={<StartIntentField intent={intent} />}
             // 받는 항목과 목적과 보관 기간과 해외 보관 사실을 넣기 전에 알린다.
             summary={
