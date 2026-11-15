@@ -1,3 +1,4 @@
+import { TYPE_KEYS } from "@crossfate/axes";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -5,6 +6,7 @@ import {
   RESULT_SECTION_GROUP_ORDER,
   RESULT_SECTION_KEYS,
 } from "@/server/result-view/section-groups";
+import { TYPE_CTA_UX_KEY } from "@/server/type-pages/ux-key";
 
 import {
   ANALYTICS_EVENT_PARAMS,
@@ -46,6 +48,39 @@ describe("새 분석 이벤트의 매개변수 거르기", () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     expect(sanitizeEventParams("invite_view", { role: "admin" } as never)).toBeNull();
   });
+
+  it("유형 페이지 조회 이벤트는 type_key 가 유형 키이면 그 값을 통과시킨다", () => {
+    const typeKey = TYPE_KEYS[0]!;
+    expect(sanitizeEventParams("type_page_view", { type_key: typeKey })).toEqual({ type_key: typeKey });
+  });
+
+  it("유형 버튼 클릭 이벤트는 cta_position 이 top·systems·bottom 이면 type_key 와 함께 통과시킨다", () => {
+    const typeKey = TYPE_KEYS[0]!;
+    for (const ctaPosition of ["top", "systems", "bottom"] as const) {
+      expect(sanitizeEventParams("type_cta_click", { type_key: typeKey, cta_position: ctaPosition })).toEqual({
+        type_key: typeKey,
+        cta_position: ctaPosition,
+      });
+    }
+  });
+
+  it("유형 버튼 클릭 이벤트는 cta_position 이 middle 이면 null 을 돌려준다", () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    expect(
+      sanitizeEventParams("type_cta_click", { type_key: TYPE_KEYS[0]!, cta_position: "middle" } as never),
+    ).toBeNull();
+  });
+
+  it("유형 버튼 클릭 이벤트는 type_key 가 유형 키 밖이면 null 을 돌려준다", () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    expect(
+      sanitizeEventParams("type_cta_click", { type_key: "없는-유형", cta_position: "top" } as never),
+    ).toBeNull();
+  });
+
+  it("유형 버튼 클릭 이벤트가 허용하는 위치는 버튼 위치별 UX Key 표의 키와 같다", () => {
+    expect(ANALYTICS_EVENT_PARAM_VALUES.type_cta_click?.cta_position).toEqual(Object.keys(TYPE_CTA_UX_KEY));
+  });
 });
 
 describe("초대 화면 주소의 아이디 가리기", () => {
@@ -77,7 +112,15 @@ describe("ADR-0029 가 정한 분석·구획 상수", () => {
     expect(ANALYTICS_EVENT_PARAM_VALUES).toEqual({
       result_section_open: { section: RESULT_SECTION_KEYS },
       result_section_view: { section: ["timing"] },
+      type_cta_click: { cta_position: ["top", "systems", "bottom"] },
     });
+  });
+
+  it("유형 소개 이벤트 둘의 매개변수 이름이 ADR-0032 와 같다", () => {
+    expect([ANALYTICS_EVENT_PARAMS.type_page_view, ANALYTICS_EVENT_PARAMS.type_cta_click]).toEqual([
+      ["type_key"],
+      ["type_key", "cta_position"],
+    ]);
   });
 
   it("구획 키는 ADR 표의 열한 개가 앞에 오고 모든 키가 묶음 하나에 든다", () => {

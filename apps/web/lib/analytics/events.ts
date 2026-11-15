@@ -14,6 +14,7 @@ import type { ResultSectionKey } from "@/server/result-view/section-groups";
 // 타입만 가져온다. 컴파일 때 지워지므로 서버 전용 모듈과 클라이언트 컴포넌트가 번들에 끌려오지 않는다.
 import type { MatchShareMethod, MatchShareState } from "@/components/ShareBar";
 import type { InviteRole } from "@/server/invite/invite-role";
+import type { TypeCtaPosition } from "@/server/type-pages/ux-key";
 
 export type CheckoutProduct = "luck-deep" | "match-deep";
 
@@ -34,6 +35,8 @@ export interface AnalyticsEventParamMap {
   invite_submit: { role: InviteRoleValue };
   match_share_box_view: { state: MatchShareStateValue };
   match_share_click: { state: MatchShareStateValue; method: MatchShareMethodValue };
+  type_page_view: { type_key: TypeKey };
+  type_cta_click: { type_key: TypeKey; cta_position: TypeCtaPosition };
 }
 
 export type AnalyticsEventName = keyof AnalyticsEventParamMap;
@@ -51,6 +54,8 @@ export const ANALYTICS_EVENT_PARAMS = {
   invite_submit: ["role"],
   match_share_box_view: ["state"],
   match_share_click: ["state", "method"],
+  type_page_view: ["type_key"],
+  type_cta_click: ["type_key", "cta_position"],
 } as const satisfies Readonly<Record<AnalyticsEventName, readonly string[]>>;
 
 export const ANALYTICS_PARAM_VALUES = {
@@ -73,6 +78,7 @@ export const ANALYTICS_EVENT_PARAM_VALUES: Readonly<
 > = {
   result_section_open: { section: RESULT_SECTION_KEYS },
   result_section_view: { section: ["timing"] },
+  type_cta_click: { cta_position: ["top", "systems", "bottom"] },
 };
 
 /** 이벤트의 허용 키 전부가 허용 값 안일 때만 그 키들을 담은 새 객체를 낸다. 하나라도 밖이면 null 이다. */
