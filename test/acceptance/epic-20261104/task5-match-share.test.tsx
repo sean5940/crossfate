@@ -55,7 +55,8 @@ vi.mock("@/node_modules/next/headers.js", async () => (await import("@/test-supp
 vi.mock("@/node_modules/next/navigation.js", async (o) => ({ ...(await o<object>()), ...(await import("../../../integration_test/acceptance/open-to-unlock/support/page-env")).navigationHooks }));
 vi.mock("@/node_modules/next/cache.js", async () => (await import("../../../integration_test/acceptance/open-to-unlock/support/page-env")).nextCacheModule);
 vi.mock("@/lib/__tests__/sqliteD1", async () => (await import("./support/jsdom-sqlite")).sqliteD1ModuleForJsdom);
-vi.setConfig({ testTimeout: 60_000 });
+// 첫 beforeEach 의 resetFixtureWorld 가 픽스처 모듈을 처음 싣느라 기본 훅 한도(10초)를 넘겨 029 가 assertion 이 아닌 시간 초과로 실패했다.
+vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 
 const OPENED_AT = new Date("2026-11-10T00:00:00.000Z");
 
