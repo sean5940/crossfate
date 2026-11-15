@@ -3,21 +3,37 @@ import { TYPE_KEYS } from "@crossfate/axes";
 import { SIGNS } from "@crossfate/engines";
 import { typeNames, type Locale } from "@crossfate/narrate";
 import { renderToStaticMarkup } from "react-dom/server";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, expectTypeOf, it, vi } from "vitest";
 
 import TypePage from "@/app/[locale]/type/[slug]/page";
 import { TypeIndexLink } from "@/components/type-pages/TypeIndexLink";
-import { TYPE_PAGE_UI_COPY_KO } from "@/content/type-pages/type-pages.ko";
+import {
+  TYPE_PAGE_UI_COPY_KO,
+  type TypePageCopy,
+  type TypePageUiCopy,
+} from "@/content/type-pages/type-pages.ko";
 import { I18nProvider } from "@/i18n/client";
 import { getMessages, pickClientMessages } from "@/i18n/messages";
 import { toSlug } from "@/lib/typeSlug";
-import { allSystemValueLabelsKo } from "@/server/type-pages/system-values";
+import {
+  allSystemValueLabelsKo,
+  type SystemId,
+  type SystemValueId,
+} from "@/server/type-pages/system-values";
 import {
   typeIndexPath,
   typeKeyForSlug,
   typePagePath,
   typePageSlug,
+  type TypeSystemRow,
 } from "@/server/type-pages/type-page-content";
+import type {
+  SystemValueStat,
+  TypeExample,
+  TypeProfile,
+  TypeProfilesFile,
+} from "@/server/type-pages/type-profiles";
+import type { TypeCtaPosition } from "@/server/type-pages/ux-key";
 
 vi.mock("server-only", () => ({}));
 vi.setConfig({ testTimeout: 60_000 });
@@ -158,5 +174,89 @@ describe("유형 목록 허브 링크", () => {
     // 페이지가 실제로 그려졌는지 유형 이름 제목으로 먼저 확인한다.
     expect(root.querySelector("h1")?.textContent).toBe(typeNames("en")[TYPE_KEYS[0]!]!.name);
     expect(root.querySelectorAll(`[data-ux-key="${HUB_LINK_KEY}"]`)).toHaveLength(0);
+  });
+});
+
+// ADR-0032 6절이 적은 경로와 런타임 이름. 타입 이름은 런타임에 남지 않아 위 import type 을 typecheck 가 확인한다.
+const SIXTH_SECTION_EXPORTS: Readonly<Record<string, readonly string[]>> = {
+  "@/server/type-pages/system-values": [
+    "SYSTEM_ORDER",
+    "SYSTEM_NAMES_KO",
+    "SYSTEM_VALUE_IDS",
+    "SYSTEM_VALUE_LABELS_KO",
+    "SYSTEM_VALUE_SHORT_KO",
+    "allSystemValueLabelsKo",
+    "systemValuesOf",
+  ],
+  "@/server/type-pages/type-profiles": [
+    "TYPE_PROFILE_SCAN",
+    "TYPE_EXAMPLE_SCAN_FIRST",
+    "LEADING_LIFT_MIN",
+    "LEADING_VALUE_MAX",
+    "TYPE_EXAMPLE_MAX",
+    "TYPE_PROFILES_PATH",
+    "scanBirthInputs",
+    "chooseLeading",
+    "buildTypeProfiles",
+    "serializeTypeProfiles",
+    "getTypeProfiles",
+    "typeProfile",
+    "exampleBirthInput",
+    "formatTypeExampleLine",
+    "parseTypeExampleLine",
+  ],
+  "@/content/type-pages/type-pages.ko": ["TYPE_PAGE_COPY_KO", "TYPE_PAGE_UI_COPY_KO"],
+  "@/server/type-pages/type-page-content": [
+    "typeKeyForSlug",
+    "typePageSlug",
+    "typePagePath",
+    "typeIndexPath",
+    "typePageHeading",
+    "typeTagline",
+    "typeSystemRows",
+    "typeSystemValueLine",
+    "typeFaqItems",
+    "typePageTitle",
+    "typePageDescription",
+    "validateTypePageCopy",
+    "typePageCopyViolations",
+  ],
+  "@/server/type-pages/ux-key": ["TYPE_INTRO_UX_KEYS", "TYPE_CTA_UX_KEY"],
+  "@/components/type-pages/TypeSystemsSection": ["TypeSystemsSection"],
+  "@/components/type-pages/TypeCtaLink": ["TypeCtaLink"],
+  "@/components/type-pages/TypeSystemsCta": ["TypeSystemsCta"],
+  "@/components/type-pages/TypeExamplesSection": ["TypeExamplesSection"],
+  "@/components/type-pages/TypeFaqSection": ["TypeFaqSection"],
+  "@/components/type-pages/TypeIndexLink": ["TypeIndexLink"],
+  "@/components/type-pages/TypeIndexList": ["TypeIndexList"],
+  "@/app/[locale]/type/page": ["default"],
+};
+
+describe("ADR-0032 6절 새 심볼", () => {
+  it("6절 런타임 심볼이 모두 그 경로에서 export 된다", async () => {
+    expect(Object.keys(SIXTH_SECTION_EXPORTS)).toHaveLength(13);
+    const missing: string[] = [];
+    for (const [path, names] of Object.entries(SIXTH_SECTION_EXPORTS)) {
+      const mod = (await import(/* @vite-ignore */ path)) as Record<string, unknown>;
+      for (const name of names) {
+        if (mod[name] === undefined) missing.push(`${path} ${name}`);
+      }
+    }
+    expect(missing).toEqual([]);
+
+    expectTypeOf<
+      [
+        SystemId,
+        SystemValueId,
+        SystemValueStat,
+        TypeExample,
+        TypeProfile,
+        TypeProfilesFile,
+        TypePageCopy,
+        TypePageUiCopy,
+        TypeSystemRow,
+        TypeCtaPosition,
+      ]
+    >().not.toBeAny();
   });
 });
