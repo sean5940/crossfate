@@ -3,9 +3,10 @@
  * 대조표 열여섯 행이 모두 `unverifiable` 이라 고친 판정은 0개다(고친 판정 0 - 근거 보기에 규칙 출처 없음).
  * 그래서 고친 판정이 있을 때의 도출은 합성 표로 미리 고정한다.
  */
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { SUB_AXIS_IDS, TYPE_KEYS } from "@crossfate/axes";
 import { julianDayNumber, termJdn } from "@crossfate/engines";
@@ -24,10 +25,17 @@ import {
 import { buildResultReading } from "@/server/result-view/result-reading";
 import { TRAIT_AXES } from "@/server/result-view/timing-item";
 
-import { judgmentValueOf, readJudgmentGolden, sentencesForValue } from "../judgment-golden";
+import {
+  judgmentValueOf,
+  readJudgmentGolden,
+  sentencesForValue,
+  unverifiableBaseline,
+} from "../judgment-golden";
 import type { JudgmentGoldenCase } from "../judgment-golden";
 import { findOppositeSentences } from "../opposite-sentence-scan";
 import {
+  REGRESSION_BASE_COMMIT,
+  REGRESSION_BASE_PATH,
   REGRESSION_FIXTURE_INPUTS,
   REGRESSION_LOCALES,
   REGRESSION_PAIRS,
@@ -40,6 +48,8 @@ import type { RegressionSentence, RegressionSnapshot } from "../judgment-regress
 
 vi.mock("server-only", () => ({}));
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
+
+const REPO_ROOT = fileURLToPath(new URL("../../../..", import.meta.url));
 
 function makeRow(over: Partial<JudgmentAuditRow> & { system: string }): JudgmentAuditRow {
   return {
@@ -434,6 +444,89 @@ describe("판정 값과 문장 데이터를 읽는 도움 함수", () => {
       }
     }
     expect(differing).toEqual([]);
+  });
+});
+
+describe("회귀 기준 파일(바꾸기 전 판)", () => {
+  interface BaseFile {
+    baseCommit: string;
+    referenceTime: string;
+    snapshots: Record<string, Record<string, RegressionSnapshot>>;
+    compat: Record<string, Record<string, { axes: unknown[] }>>;
+  }
+
+  const base = JSON.parse(readFileSync(resolve(REPO_ROOT, REGRESSION_BASE_PATH), "utf8")) as BaseFile;
+  const inputById = new Map(REGRESSION_FIXTURE_INPUTS.map(({ id, input }) => [id, input]));
+
+  it("기준 파일에 뽑은 커밋과 기준 시각이 적혀 있다", () => {
+    expect(base.baseCommit).toBe(REGRESSION_BASE_COMMIT);
+    expect(base.referenceTime).toBe(REGRESSION_REFERENCE_TIME.toISOString());
+  });
+
+  it("픽스처는 성별과 출생 시각의 있음·없음 네 조합을 모두 담는다", () => {
+    const combos = new Set(
+      REGRESSION_FIXTURE_INPUTS.map(({ input }) => `${input.gender === undefined ? "성별 없음" : "성별 있음"}/${input.time === undefined ? "시각 없음" : "시각 있음"}`),
+    );
+    expect([...combos].sort()).toEqual(["성별 없음/시각 없음", "성별 없음/시각 있음", "성별 있음/시각 없음", "성별 있음/시각 있음"]);
+  });
+
+  it("판정 골든의 입력은 모두 픽스처에 들어 있다", async () => {
+    const goldenInputs = (await readJudgmentGolden()).map((c) => JSON.stringify(c.input));
+    const fixtureInputs = new Set(REGRESSION_FIXTURE_INPUTS.map(({ input }) => JSON.stringify(input)));
+    expect(goldenInputs.filter((input) => !fixtureInputs.has(input))).toEqual([]);
+  });
+
+  it("궁합 짝은 셋 이상이고 두 사람이 모두 픽스처에 있다", () => {
+    expect(REGRESSION_PAIRS.length).toBeGreaterThanOrEqual(3);
+    expect(REGRESSION_PAIRS.filter((pair) => !inputById.has(pair.a) || !inputById.has(pair.b))).toEqual([]);
+  });
+
+  it("기준 파일은 픽스처와 궁합 짝마다 두 로캘의 스냅숏을 담는다", () => {
+    const missing: string[] = [];
+    for (const { id } of REGRESSION_FIXTURE_INPUTS) {
+      for (const locale of REGRESSION_LOCALES) {
+        if (Object.keys(base.snapshots[id]?.[locale]?.subAxes ?? {}).length !== SUB_AXIS_IDS.length) missing.push(`${id}/${locale}`);
+      }
+    }
+    for (const { id } of REGRESSION_PAIRS) {
+      for (const locale of REGRESSION_LOCALES) {
+        if (base.compat[id]?.[locale]?.axes.length !== 6) missing.push(`${id}/${locale}`);
+      }
+    }
+    expect(missing).toEqual([]);
+  });
+
+  it("지금 판의 스냅숏은 기둥이 같은 픽스처에서 기준 파일과 차이가 없다", async () => {
+    const differing: string[] = [];
+    for (const { id, input } of REGRESSION_FIXTURE_INPUTS) {
+      for (const locale of REGRESSION_LOCALES) {
+        const now = await regressionSnapshot(input, locale, REGRESSION_REFERENCE_TIME);
+        const paths = diffOutsideFixed(base.snapshots[id]![locale]!, now, [...FIXED_SYSTEMS, ...DEPENDENT_SYSTEMS]);
+        // 기둥이 달라진 픽스처는 이 비교에서 뺀다(기둥을 고치는 증분이 따로 본다).
+        if (paths.length > 0 && paths[0] !== "pillars") differing.push(`${id}/${locale}: ${paths.join(", ")}`);
+      }
+    }
+    expect(differing).toEqual([]);
+  });
+
+  it("판정을 대조하지 못한 행은 지금 판정 값이 기준 파일의 바꾸기 전 값과 같다", async () => {
+    const unverifiable = JUDGMENT_AUDIT.filter((row) => row.verdict === "unverifiable" && row.area !== "pillars");
+    const differing: string[] = [];
+    let compared = 0;
+    for (const { id, input } of REGRESSION_FIXTURE_INPUTS) {
+      for (const row of unverifiable) {
+        const before = await unverifiableBaseline(row.system, input);
+        const now = await judgmentValueOf(row.system, input, "ko", REGRESSION_REFERENCE_TIME);
+        if (before !== null) compared += 1;
+        if (before !== now) differing.push(`${id}:${row.system}`);
+      }
+    }
+    expect(compared).toBeGreaterThan(0);
+    expect(differing).toEqual([]);
+  });
+
+  it("기준 파일에 없는 입력의 바꾸기 전 값은 null 이다", async () => {
+    expect(await unverifiableBaseline("domain:A", { date: "1955-01-01" })).toBeNull();
   });
 });
 
