@@ -145,6 +145,7 @@ describe("연기 테스트 가드", () => {
     expect(notFound.res.exitCode, "(iii) 종료 코드").toBe(1);
     expect(notFound.res.aborted, "(iii) 반환 aborted").toBe(true);
     expect(notFound.res.summary.markerCheck, "(iii) 요약의 확인 결과").toBe("failed");
+    expect(summaryRecord(notFound)?.aborted, "(iii) 요약 줄의 중단 표시").toBe(true);
     expect(notFound.logError, "(iii) 표준 오류 줄").toEqual(["smoke_run_aborted reason=marker_check_failed"]);
 
     // (iv) 흐름과 확인이 끝까지 갔고 표지 없는 아이디가 있으면 1 이지만 중단 표시는 없다.

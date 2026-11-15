@@ -104,6 +104,7 @@ describe("표지 점검", () => {
     });
     expect(keysOf(record), "점검 기록의 키").toEqual(CHECKED_KEYS);
     expect(lines.join("\n").includes("1990-05-15"), "출력에 결과 표의 생년월일이 섞였는가").toBe(false);
+    expect(lines.join("\n").includes("female"), "출력에 결과 표의 다른 입력 값이 섞였는가").toBe(false);
   });
 
   it("TC-scripts-smoke-mjs-db-i2-004 부분 요약을 넣으면 표지 점검이 표지 없는 아이디를 세고 중단된 실행이라고 표시한다", async () => {
