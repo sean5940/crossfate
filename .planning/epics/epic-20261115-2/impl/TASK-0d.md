@@ -116,3 +116,24 @@ superseded-by: null
 | TC-epic-20261104-034, TC-result-expectation-gap-035, TC-scripts-smoke-mjs-db-005·006·007·008 | 실패 | 실패 | base 부터 red(TASK-0a N.4 와 같다). 이번에 고치지 않은 파일이다 |
 
 이 에픽 TC 와 위 두 TC 밖의 새 실패는 0 이다.
+
+### N.3 TC 마다 결과와 첫 실패 단언(V1, 마지막 실행)
+
+| TC | 결과 | 첫 실패 단언 |
+|---|---|---|
+| 001 | assertion 실패 | shareCampaignOf 열 곳: expected [ null, … ] to deeply equal [ 'result', … ] |
+| 002 | assertion 실패 | 결과 공유 상자 「공유」 링크의 표지: expected {} to deeply equal { source: 'native', … } |
+| 003 | assertion 실패 | 잠긴 궁합 「카카오톡으로 보내기」 링크의 표지: expected {} to deeply equal { source: 'kakao', … } |
+| 004 | assertion 실패 | 초대 링크 상자 「공유」 링크의 표지: expected {} to deeply equal { source: 'native', … } |
+| 005 | assertion 실패 | 그룹 화면 초대 링크 상자 「공유」 링크의 표지: expected {} to deeply equal { source: 'native', … } |
+| 006·007 | 통과(baseline green) | - |
+| 008(9건) | assertion 실패 | (A) 기본 요청 쓰인 수: expected +0 to be 1 |
+| 009(3건) | assertion 실패 | expected [] to have a length of 1 but got +0 |
+| 010(2건) | assertion 실패 | thrower 호출 수: expected +0 to be 1 |
+| 011(4건) | assertion 실패 | ?utm_medium=share + 구글 Referer: expected '' to be 'share' |
+| 012(2건) | assertion 실패 | requests: expected +0 to be 1 |
+| 013(3건) | assertion 실패 | 시험 서버 요청 수: expected [] to have a length of 1 but got +0 |
+| 014(9건) | assertion 실패 | landingSkipHeaders: expected {} to deeply equal { 'x-crossfate-smoke': '1' } |
+| env 4건 | 통과 | - |
+
+`fetch(` 목록(V4): `integration_test/acceptance/epic-20261115-2/env.test.ts` 40행 한 곳, 주소는 같은 시험 안 시험 서버 주소 변수 `baseUrl`(127.0.0.1 빈 포트). 보고 스크립트 TC 는 전역 `fetch` 참조와 시험 서버 주소 `serverUrl` 을 담은 env 객체만 넘긴다.
