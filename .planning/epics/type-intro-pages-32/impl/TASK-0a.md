@@ -202,7 +202,7 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 |---|---|---|---|---|
 | 1 | V3 충족 · static `gate_verify.sh --base origin/epic/type-intro-pages-32`(install·test·typecheck·lint·build 다섯 개 green). UX Key 상수·체계 값 상수가 ADR 6절 경로에서 export 된다. 값 원문 대조는 batch 3 의 V4 시험이 맡는다 | skip: 신규 파일만 추가했고 기존 export 를 바꾸지 않았다 | 해당 없음 — 시험 없는 상수 batch | 테스트: 미작성 — 상수 표만 두는 batch 라 결함 종류 다섯에 해당하는 판정이 없다. 값 대조 시험은 batch 3 이 쓴다 |
 | 2 | V3 충족 · static `gate_verify.sh --base origin/epic/type-intro-pages-32` 다섯 개 green. `type-profiles.ts` 상수 여섯·타입 넷은 실제 값, 함수는 타입 기본값을 돌려주는 스텁이고 생성 JSON 은 빈 `types` 틀이다. 계획의 `node apps/web/scripts/content/build-type-profiles.ts` 직접 실행은 이 워커 권한에서 거부돼 못 돌렸다(스텁은 import 가 없고 파일에 쓰는 코드가 없다. 종료 코드 0 은 확인하지 못했다) | skip: 신규 파일만 추가했고 기존 export 를 바꾸지 않았다 | 해당 없음 — 시험 없는 상수·스텁 batch | 테스트: 미작성 — 상수와 타입 기본값 스텁뿐이라 결함 종류 다섯에 해당하는 판정이 없다. 판정을 채우는 TASK-1 이 시험을 쓴다 |
-| 3 | | | | |
+| 3 | V4 충족 · unit `apps/web/components/type-pages/__tests__/type-index-link.test.tsx`(고정 문구 13칸 원문·사주 10·태국 7·서양 12(엔진 SIGNS)·생명수 12 정규식·유형 키 32개 slug 왕복·디코딩 형·모르는 slug 와 빈 문자열 null). V3 static 은 `gate_verify.sh --base` 전체 다섯 개가 green 이었다(사주·태국 시험 케이스를 둘로 나누기 전 회차). 나눈 뒤에는 `--only` 로 시험 통과를 다시 확인했다 | skip: 신규 파일만 추가했다 | 구현을 임시로 틀리게 했다. `hubLink` 를 `32가지 유형 보기` 로 바꾸고 `typeKeyForSlug` 의 정규화 재조회를 뺐다. 결과 red 2건(고정 문구 열세 칸·디코딩 형 slug). 되돌린 뒤 green | 테스트: apps/web/components/type-pages/__tests__/type-index-link.test.tsx ← V4 — 케이스 9개 / 경계값 0·단위 변환 0·판정 순서 0·null 빈값 1·화면 동작 0. 나머지 8개는 V4 가 요구한 공용 값 원문 대조라 결함 종류 다섯에 들지 않는다<br>테스트 이름: 제목 9개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 9개 = 케이스 9개. 사주와 태국을 한 케이스에 두었다가 결과가 둘이라 둘로 나눔<br>주석 문체: 직역·의인화·자리 0건 |
 | 4 | | | | |
 | 5 | | | | |
 | 6 | | | | |
