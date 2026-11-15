@@ -144,7 +144,8 @@ export function createFileSmokeMarkerStore(dir: string): SmokeMarkerStore {
       const db = await (await files()).loadFileDb(dir);
       const markers = db.smokeMarkers ?? {};
       return uniqueInOrder(resultIds).flatMap((id) => {
-        const marker = markers[id];
+        // `constructor` 같은 아이디가 프로토타입 값을 집지 않게 자기 칸만 본다
+        const marker = Object.hasOwn(markers, id) ? markers[id] : undefined;
         return marker === undefined ? [] : [{ resultId: id, runId: marker.runId }];
       });
     },
@@ -158,7 +159,7 @@ export function createFileSmokeMarkerStore(dir: string): SmokeMarkerStore {
         const markers = db.smokeMarkers ?? {};
         const removed: string[] = [];
         for (const id of ids) {
-          if (!markers[id]?.runId.startsWith(BACKFILL_RUN_ID_PREFIX)) continue;
+          if (!Object.hasOwn(markers, id) || !markers[id]?.runId.startsWith(BACKFILL_RUN_ID_PREFIX)) continue;
           delete markers[id];
           removed.push(id);
         }
