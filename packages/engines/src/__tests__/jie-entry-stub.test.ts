@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { jieEntry, solarTermDriftMinutes, termJdn } from "../solarTerms";
-import type { JieTermId } from "../solar-term-table.generated";
+import { SOLAR_TERM_TABLE, type JieTermId } from "../solar-term-table.generated";
 
 // termJdn 의 termIndex 순서다. 소한은 해가 바뀐 1월이다.
 const JIE_TERMS: readonly JieTermId[] = [
@@ -14,27 +14,36 @@ function jdnOfKstDate(at: Date): number {
   return Math.floor(at.getTime() / 86_400_000 + 2_440_587.5 + 540 / 1440 + 0.5);
 }
 
-describe("jieEntry 스텁", () => {
-  it("1990년과 2000년의 열두 절 모두 시각의 한국 날짜가 termJdn 의 절입일과 같다", () => {
-    for (const year of [1990, 2000]) {
+describe("jieEntry", () => {
+  it("표에 있는 해는 표의 한국 시각을 그대로 내고 출처가 kasi 다", () => {
+    expect(jieEntry(2024, "ipchun")).toEqual({ at: new Date("2024-02-04T17:27:00+09:00"), basis: "kasi" });
+    // 소한은 그 해의 절로 적지만 해가 바뀐 1월에 든다.
+    expect(jieEntry(2024, "sohan").at).toEqual(new Date("2025-01-05T11:33:00+09:00"));
+  });
+
+  it("표 범위 밖 해와 missingYears 의 해는 지금 계산이고 한국 날짜가 termJdn 의 절입일과 같다", () => {
+    const missing = SOLAR_TERM_TABLE.missingYears;
+    expect(missing).toContain(1910);
+    expect(missing).toContain(2050);
+    for (const year of [1850, 1910, 2050, 2200]) {
       JIE_TERMS.forEach((term, index) => {
-        expect(jdnOfKstDate(jieEntry(year, term).at), `${year}년 ${term}`).toBe(
-          termJdn(year, index),
-        );
+        const entry = jieEntry(year, term);
+        expect(entry.basis, `${year}년 ${term}`).toBe("computed");
+        expect(jdnOfKstDate(entry.at), `${year}년 ${term}`).toBe(termJdn(year, index));
+        expect(Math.abs(entry.at.getTime() % 60_000), `${year}년 ${term} 분 단위`).toBe(0);
+        expect(solarTermDriftMinutes(year, term), `${year}년 ${term}`).toBeNull();
       });
     }
   });
 
-  it("2024년 입춘은 한국 시각 2월 4일 0시를 내고 소한은 이듬해 1월에 든다", () => {
-    expect(jieEntry(2024, "ipchun").at.toISOString()).toBe("2024-02-03T15:00:00.000Z");
-
-    const sohan = jieEntry(1990, "sohan").at;
-    expect(sohan.getUTCFullYear()).toBe(1991);
-    expect(sohan.getUTCMonth()).toBe(0);
+  it("같은 해·절은 몇 번 불러도 같은 시각이다(시계를 읽지 않는다)", () => {
+    expect(jieEntry(1990, "ipchun").at.getTime()).toBe(jieEntry(1990, "ipchun").at.getTime());
+    expect(jieEntry(2050, "ipchun").at.getTime()).toBe(jieEntry(2050, "ipchun").at.getTime());
   });
 
-  it("표가 비어 있는 동안 출처는 computed 이고 표와의 차이는 null 이다", () => {
-    expect(jieEntry(1990, "ipchun").basis).toBe("computed");
-    expect(solarTermDriftMinutes(1990, "ipchun")).toBeNull();
+  it("표에 있는 해의 차이는 지금 계산 시각에서 표 시각을 뺀 분이다", () => {
+    const drift = solarTermDriftMinutes(1990, "ipchun");
+    expect(drift).not.toBeNull();
+    expect(Number.isInteger(drift)).toBe(true);
   });
 });
