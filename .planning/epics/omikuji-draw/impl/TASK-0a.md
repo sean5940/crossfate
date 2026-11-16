@@ -176,6 +176,13 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 - 같은 파일을 `--only` 로 따로 돌리면 `GATE_PARTIAL_RESULT=green checks=1 sha=f4350a2e files=3` 이다. 이 시험은 오미쿠지 코드를 import 하지 않는다(import 는 `@crossfate/axes`·`@crossfate/engines`·`../system-values`·`../type-profiles` 뿐). 이 PR 이 동작을 깨뜨린 것이 아니라 병렬 부하에서 6만여 입력을 훑는 hook 이 기본 hook 한도 10초를 넘긴 것이다.
 - 고침: 파일 머리의 `vi.setConfig({ testTimeout: 60_000 })` 에 `hookTimeout: 60_000` 을 더했다. 앞 주석이 이미 「병렬 부하에서도 기본 한도를 넘지 않게 올린다」고 적어 두었는데 hook 한도만 빠져 있었다. 이 task 범위 밖 파일이지만 게이트를 지키는 한 줄이라 함께 고쳤다.
 
+### CI red 재확인 (2026-11-16)
+
+- 하네스가 head `840650d6` 를 `ci_red` 로 막았다. 근거 꼬리는 단위 시험 단계의 `Unhandled Error`(`processTimers node:internal/timers`)였고 어느 시험 파일인지는 꼬리에 없다.
+- GitHub 실행 43786792166(같은 head, pull_request)에서는 `CIC-0001 local gates` 의 test·typecheck·lint·build 단계가 모두 success 다. 실행 전체가 cancelled 로 끝난 것은 필수 체크가 아닌 `CIC-0002 acceptance` 가 10분 한도에 걸려서다.
+- 이 worktree 에서 같은 head 로 다시 돌렸다. 래퍼 `GATE_VERIFY_RESULT=green checks=5 sha=840650d6 tree=a876ca1e2121174fb8cbc30fa613e63dae9c0030 tests=unset`. 단위 시험 명령을 따로 한 번 더 돌려 424파일 4696건 통과, Unhandled Error 0건이었다.
+- 이 PR 의 변경 파일 35개에는 `setTimeout`·`setInterval`·`useFakeTimers` 가 한 곳도 없다(`git diff origin/epic/omikuji-draw -G 'setTimeout|setInterval|useFakeTimers' --stat` 출력이 비었다). 타이머 콜백에서 난 오류는 이 PR 코드가 아니라 병렬 부하에서 기존 시험이 늦게 끝나며 낸 것으로 본다. 어느 파일인지 재현하지 못해 base 시험은 고치지 않았다.
+
 ## N. Notes
 
 ### V5 확인 항목 (context/TASK-0a.md 5절 표의 답)
