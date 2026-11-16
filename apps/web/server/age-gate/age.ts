@@ -32,9 +32,24 @@ export function isUnderMinAge(birthDate: IsoDate, minAge: number | null, at: Dat
   return ageOnKst(birthDate, at) < minAge;
 }
 
-/** 아직 폼에 연결하지 않은 뼈대다. 날짜 칸 범위는 뒤 task 가 채운다. */
+/** 생년월일이 `at` 의 KST 오늘보다 뒤면 참이다. 아직 태어나지 않은 날짜다. */
+export function isFutureBirthDate(birthDate: IsoDate, at: Date): boolean {
+  return ageOnKst(birthDate, at) < 0;
+}
+
+/**
+ * 생년월일 칸의 범위다. `max` 는 가장 늦게 태어난 사람의 날짜다.
+ * 기준 나이가 없으면 오늘이고 숫자 N 이면 오늘에서 N 년을 뺀 날이다.
+ * 2월 29일에서 N 년 전이 평년이면 2월 28일을 쓴다(그 사람은 3월 1일에 한 살 오른다).
+ */
 export function birthDateInputBounds(minAge: number | null, todayKst: IsoDate): { min: IsoDate; max: IsoDate } {
-  void minAge;
-  void todayKst;
-  return { min: "", max: "" };
+  const min = "1900-01-01";
+  if (minAge === null) return { min, max: todayKst };
+
+  const [year = 0, month = 0, day = 0] = todayKst.split("-").map(Number);
+  const targetYear = year - minAge;
+  const isLeap = (targetYear % 4 === 0 && targetYear % 100 !== 0) || targetYear % 400 === 0;
+  const targetDay = month === 2 && day === 29 && !isLeap ? 28 : day;
+  const pad = (n: number, width: number) => String(n).padStart(width, "0");
+  return { min, max: `${pad(targetYear, 4)}-${pad(month, 2)}-${pad(targetDay, 2)}` };
 }

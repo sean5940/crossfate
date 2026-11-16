@@ -4,7 +4,9 @@
  * 서버 액션은 클라이언트에서 fetch로 호출되므로 curl 로는 재현하기 어렵다.
  * 실제 브라우저를 띄워 사람이 하는 것과 같은 순서로 눌러본다.
  *
- * 사용법: node scripts/smoke.mjs [베이스URL]
+ * 사용법: node scripts/smoke.mjs [베이스URL] [--age-gate-en off|1~19]
+ * --age-gate-en 은 서버에 둔 영어판 기준 나이(AGE_GATE_EN)다. 빼면 기본값 13 으로 보고 영어판 나이 거절 단계를 돈다.
+ * off 나 13 미만이면 그 단계를 SKIP 한다. 영어판이 꺼진 서버(/en/birth 가 404)도 SKIP 이다.
  * 결제창 방식(포트원) 화면이면 결제창을 여는 단계만 SKIP 으로 나오고 합계에 건너뜀 개수가 붙는다.
  * 결제 버튼 앞까지 보이는 가격·고지·입력 칸 검사는 두 방식 모두에서 돈다.
  *
@@ -41,6 +43,8 @@ import {
   stripSmokeHeadersForOrigin,
   summarizeResults,
   tallyEuUkObservations,
+  underAgeProbeBirthDate,
+  underAgeProbeMinAge,
 } from "./smoke-lib.mjs";
 
 // 영어판 모드(`--` 플래그가 있을 때만). 아래 기존 흐름은 이 분기를 지나쳐 그대로 돈다.
@@ -195,7 +199,7 @@ if (globalArgs.mode !== "legacy") {
   process.exit(await runGlobalMode(globalArgs));
 }
 
-const BASE = process.argv[2] ?? "http://localhost:4310";
+const BASE = globalArgs.base;
 
 const results = [];
 function check(name, ok, detail = "") {
@@ -460,12 +464,28 @@ try {
   await err.waitFor({ timeout: 5000 });
   check("달력에 없는 날짜에 오류를 보여준다", await err.isVisible());
 
-  // 만 14세 미만의 정보로는 결과를 만들지 않는다.
-  await page.fill('input[name="date"]', "20150101");
-  await page.getByRole("button", { name: /내 운세 보기|계산하는 중/ }).click();
-  const young = page.locator(`text=${koUi.errors.underAge}`);
-  await young.waitFor({ timeout: 5000 });
-  check("만 14세 미만이면 결과를 만들지 않는다", await young.isVisible());
+  // 영어판은 기준 나이(기본 13)에 못 미치면 결과를 만들지 않는다. 한국어판은 기준 나이가 없다.
+  // 아래 한국어 흐름이 이 화면의 입력 칸을 이어 쓰므로 같은 문맥의 새 페이지에서 본다.
+  const probeName = "영어판에서 기준 나이에 못 미치면 결과를 만들지 않는다";
+  const probeMinAge = underAgeProbeMinAge(globalArgs.ageGateEn);
+  if (probeMinAge === null) {
+    skip(probeName, `--age-gate-en ${globalArgs.ageGateEn} 이라 만 12세 날짜가 거절되지 않는다`);
+  } else {
+    const enPage = await context.newPage();
+    const enBirth = await enPage.goto(`${BASE}/en/birth`, { waitUntil: "networkidle" });
+    if (enBirth?.status() === 404) {
+      skip(probeName, "/en/birth 가 404 라 영어판이 꺼진 서버다");
+    } else {
+      await enPage.fill('input[name="date"]', underAgeProbeBirthDate(new Date()));
+      // 머리말·바닥글의 다른 폼 버튼을 누르지 않게 생년월일 폼의 제출 버튼 Key 로 고른다.
+      await enPage.locator('[data-ux-key="ux.epic_20261104.02.submit_button"]').click();
+      const notice = enPage.locator('[data-ux-key="ux.age_limit_off.01.under_age_notice"]');
+      const shown = await notice.waitFor({ timeout: 5000 }).then(() => true, () => false);
+      const text = shown ? await notice.innerText() : "";
+      check(probeName, shown && text.includes(String(probeMinAge)), shown ? text : "나이 안내가 나오지 않음");
+    }
+    await enPage.close();
+  }
 
   console.log("\n[4] 결과 생성");
   await page.fill('input[name="nickname"]', "지민");

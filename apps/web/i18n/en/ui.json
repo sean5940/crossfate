@@ -377,6 +377,7 @@
     "badInvite": "This invite link isn't valid.",
     "badPlace": "Please pick your place of birth from the list again.",
     "underAge": "This service isn't available to anyone under 14. We don't accept information from anyone under 14 without a way to confirm a guardian's consent.",
+    "underAgeMin": "Readings are only available for people aged {minAge} or older. Please check the date of birth.",
     "needConsent": "Please confirm that you understand the withdrawal limits and have checked the preview.",
     "notOwner": "These results weren't created in this browser, so you can't delete them here. Please send a request to the contact email listed in the Privacy Policy.",
     "deleteConfirm": "Please confirm that you understand this can't be undone.",

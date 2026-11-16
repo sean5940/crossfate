@@ -377,6 +377,7 @@
     "badInvite": "招待リンクが正しくありません。",
     "badPlace": "生まれた場所を一覧からもう一度選んでください。",
     "underAge": "満14歳未満の方はご利用いただけません。満14歳未満の方の情報は、保護者の同意を確かめる手続きなしには受け付けていません。",
+    "underAgeMin": "Readings are only available for people aged {minAge} or older. Please check the date of birth.",
     "needConsent": "申込みの撤回の制限とプレビューを確認したことに、チェックを入れてください。",
     "notOwner": "このブラウザで作った結果ではないため、ここでは削除できません。プライバシーポリシーに記載のお問い合わせメールでご依頼ください。",
     "deleteConfirm": "削除すると元に戻せないことを確認のうえ、チェックを入れてください。",

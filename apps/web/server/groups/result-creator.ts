@@ -5,8 +5,10 @@ import { DEFAULT_LOCALE } from "@crossfate/narrate";
 
 import { isEnabledLocale } from "@/i18n/config";
 import { ownershipSetCookieValue } from "@/lib/ownership";
-import { checkAge, parseBirthFields } from "@/lib/parse";
+import { parseBirthFields } from "@/lib/parse";
 import { deleteReading, saveReading } from "@/lib/store";
+import { isFutureBirthDate } from "@/server/age-gate/age";
+import { checkBirthAge } from "@/server/age-gate/check";
 import { getRequestSmokeMarker } from "@/server/smoke-marker/smoke-marker-source";
 
 import { onResultDeleted } from "./on-result-deleted";
@@ -16,7 +18,7 @@ import { onResultDeleted } from "./on-result-deleted";
  *
  * Source 배치 확인(impl 문서 N절 행 12·20): 초대 입력 칸은 `date`·`time`·`unknownTime`·`gender`·`calendar`·`leapMonth`·
  * `placeCountry`·`placeCity`·`placeName`·`placeLat`·`placeLon`·`placeTz`·`locale`·`nickname` 이다 (`app/actions.ts:35-62`).
- * `parseForm` 은 `"use server"` 파일 안에 있어 밖에서 못 쓴다. 공개 해석 함수는 `lib/parse.ts` 의 `parseBirthFields`(`:159`)·`checkAge`(`:105`) 다.
+ * `parseForm` 은 `"use server"` 파일 안에 있어 밖에서 못 쓴다. 공개 해석 함수는 `lib/parse.ts` 의 `parseBirthFields`(`:159`) 이고 나이 거절은 `checkBirthAge` 가 맡는다.
  * 결과 저장은 `saveReading(input, nickname)` (`lib/store`) 이고 소유 쿠키 발급은 `lib/ownership.ts` 변경이 필요해 TASK-11 몫이다.
  * 시험은 `vi.mock("@/lib/store")` 나 `vi.mock("@/server/groups/result-creator")` 로 바꿔 끼운다.
  */
@@ -25,12 +27,13 @@ import { onResultDeleted } from "./on-result-deleted";
 export type JoinBirthInput = BirthInput;
 
 /**
- * 한 사람 분만 받는다. 꼴이 틀리거나 만 14세 미만이면 null 이다.
+ * 한 사람 분만 받는다. 꼴이 틀리거나 그 언어판의 기준 나이에 못 미치면 null 이다.
  * 칸 이름과 해석은 기존 결과 만들기 서버 액션과 같다. 닉네임과 둘째 사람 칸은 읽지 않는다.
  */
 export function parseJoinInput(form: FormData): JoinBirthInput | null {
   const field = (name: string) => String(form.get(name) ?? "");
-  const locale = field("locale");
+  const rawLocale = field("locale");
+  const locale = isEnabledLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
   const parsed = parseBirthFields({
     date: field("date"),
     time: field("time"),
@@ -46,9 +49,13 @@ export function parseJoinInput(form: FormData): JoinBirthInput | null {
       lon: field("placeLon"),
       tz: field("placeTz"),
     },
-    locale: isEnabledLocale(locale) ? locale : DEFAULT_LOCALE,
+    locale,
   });
-  if (!parsed.ok || checkAge(parsed.input.date)) return null;
+  if (!parsed.ok) return null;
+  const at = new Date();
+  if (!checkBirthAge({ birthDate: parsed.input.date, locale, at }).ok) return null;
+  // 기준 나이가 없는 언어판에서도 아직 태어나지 않은 날짜는 막는다.
+  if (isFutureBirthDate(parsed.input.date, at)) return null;
   return parsed.input;
 }
 

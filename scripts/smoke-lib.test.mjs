@@ -40,7 +40,10 @@ import {
   stripSmokeHeadersForOrigin,
   summarizeResults,
   tallyEuUkObservations,
+  underAgeProbeBirthDate,
+  underAgeProbeMinAge,
 } from "./smoke-lib.mjs";
+import { ageOnKst } from "../apps/web/server/age-gate/age";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -210,6 +213,54 @@ describe("연기 테스트 인자", () => {
       locale: "en",
       path: "/en/result/r1",
     });
+  });
+
+  it("--age-gate-en 에 off 나 1~19 정수를 주면 그 값을 싣고 위치 인자는 기존 모드로 읽는다", () => {
+    const base = "http://localhost:3000";
+    expect(parseSmokeArgs(argv(base, "--age-gate-en", "off"))).toEqual({ mode: "legacy", base, ageGateEn: "off" });
+    expect(parseSmokeArgs(argv("--age-gate-en", "13", base))).toEqual({ mode: "legacy", base, ageGateEn: 13 });
+    expect(parseSmokeArgs(argv(base, "--age-gate-en", "1"))).toEqual({ mode: "legacy", base, ageGateEn: 1 });
+    expect(parseSmokeArgs(argv(base, "--age-gate-en", "19"))).toEqual({ mode: "legacy", base, ageGateEn: 19 });
+  });
+
+  it("--age-gate-en 값이 0·20·abc 이거나 빠지면 오류를 낸다", () => {
+    const base = "http://localhost:3000";
+    expect(parseSmokeArgs(argv(base, "--age-gate-en", "0"))).toHaveProperty("error");
+    expect(parseSmokeArgs(argv(base, "--age-gate-en", "20"))).toHaveProperty("error");
+    expect(parseSmokeArgs(argv(base, "--age-gate-en", "abc"))).toHaveProperty("error");
+    expect(parseSmokeArgs(argv(base, "--age-gate-en"))).toHaveProperty("error");
+  });
+});
+
+describe("영어판 나이 거절 단계", () => {
+  it("KST 로 2026-11-20 이면 그 날 자정 직후든 밤이든 13년 전 내일인 20131121 을 낸다", () => {
+    const early = new Date("2026-11-20T00:30:00+09:00");
+    const late = new Date("2026-11-20T23:59:00+09:00");
+    expect(underAgeProbeBirthDate(early)).toBe("20131121");
+    expect(underAgeProbeBirthDate(late)).toBe("20131121");
+  });
+
+  it("13년 전 내일이 달력에 없는 2월 29일이면 3월 1일을 내고 그 날짜는 오늘 만 12세다", () => {
+    const now = new Date("2028-02-28T12:00:00+09:00");
+    expect(underAgeProbeBirthDate(now)).toBe("20150301");
+    expect(ageOnKst("2015-03-01", now)).toBe(12);
+  });
+
+  it("13년 전 내일이 윤년 2월 29일이면 그 날짜를 내고 그 날짜는 오늘 만 12세다", () => {
+    const now = new Date("2029-02-28T12:00:00+09:00");
+    expect(underAgeProbeBirthDate(now)).toBe("20160229");
+    expect(ageOnKst("2016-02-29", now)).toBe(12);
+  });
+
+  it("기준 나이를 주지 않으면 13 이고 13 이상을 주면 그 값을 안내 글에서 찾을 숫자로 쓴다", () => {
+    expect(underAgeProbeMinAge(undefined)).toBe(13);
+    expect(underAgeProbeMinAge(13)).toBe(13);
+    expect(underAgeProbeMinAge(16)).toBe(16);
+  });
+
+  it("기준 나이가 off 이거나 12 처럼 13 미만이면 만 12세 날짜가 거절되지 않아 null 이다", () => {
+    expect(underAgeProbeMinAge("off")).toBeNull();
+    expect(underAgeProbeMinAge(12)).toBeNull();
   });
 });
 

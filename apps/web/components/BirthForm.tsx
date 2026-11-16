@@ -7,6 +7,7 @@ import { useI18n } from "@/i18n/client";
 import { fmt } from "@/i18n/format";
 import { offersLunar } from "@/lib/geo/place";
 import { formatBirthDate, formatBirthTime } from "@/lib/inputFormat";
+import { AGE_LIMIT_OFF_UX_KEYS } from "@/server/age-gate/ux-key";
 
 import { useInjectedFormAction } from "./invite/InviteFormClient";
 import { LoadingScreen } from "./LoadingScreen";
@@ -35,6 +36,13 @@ interface Props {
   summary?: ReactNode;
   /** 제출 버튼 바로 앞에 둘 개인정보 안내 전문. */
   notice?: ReactNode;
+  /** 이 언어판의 기준 나이다. null 이면 나이로 거절하지 않는다. 페이지가 서버에서 읽어 넘긴다. */
+  minAge?: number | null;
+  /**
+   * 서버가 나이로 거절할 때 돌려주는 안내 글이다. 페이지가 서버에서 같은 함수로 만들어 넘긴다.
+   * 제출 결과의 오류 글이 이 글과 같으면 나이 거절로 보고 오류 문단에 나이 안내 Key 를 단다.
+   */
+  underAgeNotice?: string;
 }
 
 export function BirthForm({
@@ -48,6 +56,8 @@ export function BirthForm({
   heading,
   summary,
   notice,
+  minAge,
+  underAgeNotice,
 }: Props) {
   const { locale, t: messages } = useI18n();
   const t = messages.birthForm;
@@ -75,6 +85,8 @@ export function BirthForm({
   const [unknownTime, setUnknownTime] = useState(false);
   const [gender, setGender] = useState("");
   const [calendar, setCalendar] = useState("solar");
+  // 한 요소에 Key 를 하나만 달 수 있어 나이 거절일 때는 나이 안내 Key 가 오류 Key 를 대신한다.
+  const isUnderAge = minAge != null && underAgeNotice !== undefined && state.error === underAgeNotice;
 
   return (
     <form
@@ -277,8 +289,8 @@ export function BirthForm({
       {state.error && (
         <p
           id="birth-error"
-          data-ux-key={uxKeys?.error}
-          role={uxKeys?.error ? "alert" : undefined}
+          data-ux-key={isUnderAge ? AGE_LIMIT_OFF_UX_KEYS.underAgeNotice : uxKeys?.error}
+          role={isUnderAge || uxKeys?.error ? "alert" : undefined}
           className="rounded-xl border border-[var(--color-split)]/40 bg-[var(--color-split)]/10 px-4 py-3 text-[13px] text-[var(--color-split)]"
         >
           {state.error}
