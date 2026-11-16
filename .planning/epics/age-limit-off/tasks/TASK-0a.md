@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-15
 last-reviewed: 2026-11-15
-status: todo
+status: done
 epic-key: age-limit-off
 task-id: TASK-0a
 deps: []
@@ -18,6 +18,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-age-limit-off-TASK-0a-6d5c17ee2875
 ---
 
 # TASK-0a: ADR-0036 6절 새 심볼을 스텁으로 두고 여러 task 가 함께 쓰는 나이 계산·상수·Key 는 실제 값으로 채우며, ADR-0036 N절 확인 항목을 Source 에서 확인해 적는다

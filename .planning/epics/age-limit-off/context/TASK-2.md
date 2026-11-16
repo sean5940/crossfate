@@ -4,16 +4,18 @@ S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 TASK-2 가 �
 
 2026-11-15 S4a 재계획(CR d89091a 반영, PRD 재승인 4d4884f): 원본 해시를 새 승인본으로 바꾸고 3절 `PAYMENT_START_ROW_PRODUCTS` 줄, 4절 TC-age-limit-off-006, 5절 AC-age-limit-off-006 을 새 원문으로 고쳤다. 다른 인용은 두 승인본 사이에 글자가 같다.
 
+2026-11-16 S4a 재계획(CR b9c985f 반영, S3 재승인): 원본 해시를 새 승인본으로 바꾸고 2절 「앞 에픽 결제 시험과의 관계」 줄과 그 CR 결과 줄을 새 원문으로 고쳤으며 2a절(테스트 계획 5절의 year-deep 줄)을 더했다. 1·3절 ADR 인용과 4절 TC 원문은 두 승인본 사이에 글자가 같다.
+
 | 원본(Product) | git_blob |
 |---|---|
-| decisions/adr/0036-age-gate-switch.md | 257b8fe1ab902b46f3a94df77fce4a7f9f783fa9 |
-| epics/age-limit-off/test-plan.md | 349f8f58d34b8abb8a60d5305e9f534567b0c191 |
+| decisions/adr/0036-age-gate-switch.md | 20d61e7c0ba47d4067a62fe01b4d493e133b72d4 |
+| epics/age-limit-off/test-plan.md | e4b67fb3fa42ced9f0f85953ff585c8c769a63d2 |
 | epics/age-limit-off/prd.md | 4d4884faff32445cb94d234d936de3da4baaeec6 |
 | epics/age-limit-off/analytics-spec.md | 295a9231438bf76df9d967fbf4cc0a9eaadbd33c |
 
 ## 1. ADR-0036 2.5 약관·처리방침
 
-원본: ADR-0036 2.5 (git_blob `257b8fe1ab902b46f3a94df77fce4a7f9f783fa9`)
+원본: ADR-0036 2.5 (git_blob `20d61e7c0ba47d4067a62fe01b4d493e133b72d4`)
 
 > - 한국어. `pickLegalEdition({ locale: 'ko', … })` 가 고를 수 있는 판 파일(`apps/web/i18n/legal/KR.ko.json` 과 TASK-0a 가 찾는 다른 ko 판)의 이용약관·개인정보처리방침에서 만 14세 미만 이용 불가, 그 정보를 받지 않거나 지운다, 법정대리인 동의를 받거나 확인한다는 문장을 지운다. 그 문장만 담은 조항·소제목은 조항째 지우고 뒤 조항 번호는 하나씩 당긴다(번호가 본문 안 상호 참조에 쓰였으면 참조도 고친다). 대신 넣는 문장은 없다. 수집 항목 문장은 바꾸지 않는다.
 > - 영어. `GLOBAL.en.json` 의 이용약관·개인정보처리방침 두 문서에서 만 14세 미만 문장 자리를 `LEGAL_AGE_CLAUSE_EN`(`Children under 13 may not use this service.`) 한 문장으로 바꾸고 `data-ux-key="ux.age_limit_off.02.age_clause"` 를 단 요소로 그린다. 한 문서에 나이 문장이 없으면 이용 자격 절(없으면 첫 조항 끝)에 같은 문장을 둔다. parental consent 문장은 지운다.
@@ -36,9 +38,22 @@ S4a 주:
 > - luck-deep(·match-deep). `CheckoutScreen` 의 ko `minorNotice` 를 이 상수에서 받게 하고(지금 문구 원천이 다른 곳이면 그 원천 값을 이 상수가 가리키게 해 두 글이 따로 바뀔 수 없게 한다) 그 요소에 `data-ux-key="ux.age_limit_off.03.minor_cancel_notice"` 를 단다. 자리(상품 정보 안, `pay_button` 보다 문서 순서상 앞, 접힘 밖)와 꼴(본문 크기 muted)은 그대로다. `CHECKOUT_BLOCK_ORDER` 는 블록 단위라 바뀌지 않는다.
 > - year-deep. `PeriodCheckoutBlock` 에 선택 칸 `minorNotice?: string | null` 을 더하고 값이 있으면 담긴 것 설명 바로 뒤, 상품 제공 방법 앞에 `p`(같은 Key, 본문 크기 muted, 띠 칸 클래스 없음)로 그린다. 결제 화면이 `periodCheckoutMinorNotice(product)` 를 넘기고 이 함수는 `year-deep` 이면 `MINOR_CANCEL_NOTICE_KO`, 그 밖이면 `null` 이다. `PeriodCheckoutMessages` 꼴은 바꾸지 않는다(그 메시지를 통째로 견주는 시험이 깨지지 않게).
 > - 결과 나이와 무관. 두 화면 모두 결과의 생년월일을 읽어 문장을 바꾸거나 숨기지 않는다.
-> - 앞 에픽 결제 시험과의 관계. year-deep 결제 화면의 문장 목록이나 Key 요소 순서를 통째로 견주는 fortune-calendar 시험이 있어 새 요소로 빨개지면 PRD N절대로 S4 를 멈추고 CR 로 범위를 고친다(기대값을 바꾸지 않는다). TASK-0a 가 그런 단언이 있는지 N절에 적는다. luck-deep 은 요소를 더하지 않고 속성만 더하므로 닿지 않는다.
+> - 앞 에픽 결제 시험과의 관계. year-deep 결제 화면의 문장 목록이나 Key 요소 순서를 통째로 견주는 fortune-calendar 시험이 있어 새 요소로 빨개지면 PRD N절대로 S4 를 멈추고 CR 로 범위를 고친다. TASK-0a 가 그런 단언이 있는지 N절에 적는다. luck-deep 은 요소를 더하지 않고 속성만 더하므로 닿지 않는다.
+>   - 2026-11-16 CR 결과: TASK-0a 가 확인한 그 시험은 `apps/web/components/fortune-calendar/__tests__/period-checkout-screen.test.tsx` 의 「결제 화면은 상품 이름부터 결제 버튼까지 문서 순서대로 그려진다」 `it.each` 하나다(week-deep·year-deep 의 `[data-ux-key]` 목록을 순서까지 `toEqual` 로 견준다). TASK-2 가 그 시험의 기대값을 상품별로 나눠 고친다. week-deep 기대 목록은 글자 그대로 둔다. year-deep 기대 목록은 지금 열 Key 를 그대로 두고 `ux.fortune_calendar.04.product_description` 과 `ux.fortune_calendar.04.delivery_method` 사이에 `ux.age_limit_off.03.minor_cancel_notice` 하나만 끼운다. 같은 파일의 다른 시험(금액·대상·숨은 입력·`data-*`·체크 칸)은 고치지 않는다. 앞 에픽이 단언하던 열 Key 와 그 순서는 하나도 빠지지 않고 새 요소의 자리(설명 바로 뒤, 제공 방법 앞)까지 단언하게 되므로 시험이 느슨해지지 않는다. 이 밖에 앞 에픽 시험이 새 요소로 빨개지면 그 diff 가 같은 자리에 같은 요소 하나를 끼우는 것뿐일 때만 같은 방식으로 고치고, 그 밖의 기대값 수정이 필요하면 `BLOCK_REASON=spec_gap` 으로 멈춘다.
+
+원본: ADR-0036 7절 CIC-0001 「앞 에픽 시험」 줄 (같은 git_blob)
+
+> - 앞 에픽 시험: 2.4 대로 만 14세 미만 거절 시험은 단언을 고치지 않고 전제만 스위치 14 로 둔다. 2.5 대로 법 문장 목록 시험은 PRD 가 바꾸라고 정한 나이 문장 항목만 같은 커밋에서 고친다. 2.6 CR 결과대로 year-deep 결제 화면을 통째로 견주는 시험은 year-deep 기대 목록에 새 안내 Key 하나를 제자리에 끼우는 것만 고친다. 그 밖의 기대값 수정이 필요하면 S4 를 멈춰 CR 로 올린다. 반환 타입 필수 칸 추가가 없어 통째 비교로 줄줄이 빨개지는 시험은 없다.
 
 S4a 주: luck-deep 의 지금 원천은 `components/checkout/checkout-page.tsx:196` 의 `ui.paywall.minorsNote`, 그리는 곳은 `components/checkout/CheckoutScreen.tsx:53` 이다. `PeriodCheckoutBlock.tsx` 머리 주석은 「`input type="hidden"` 과 `data-ux-key` 밖의 `data-*` 를 내지 않는다」 고 적었다. 새 `p` 도 그 규칙 안이다.
+
+## 2a. 테스트 계획 5절 회귀 보존(year-deep 결제 화면 시험)
+
+원본: test-plan.md 5절 (git_blob `e4b67fb3fa42ced9f0f85953ff585c8c769a63d2`)
+
+> - year-deep 결제 화면의 Key 요소 순서를 통째로 견주는 fortune-calendar 시험(`apps/web/components/fortune-calendar/__tests__/period-checkout-screen.test.tsx` 의 「결제 화면은 상품 이름부터 결제 버튼까지 문서 순서대로 그려진다」 `it.each`): ADR-0036 2.6 의 2026-11-16 CR 결과대로 기대값을 상품별로 나눈다. week-deep 기대 목록은 글자 그대로 두고, year-deep 기대 목록은 지금 열 Key 와 그 순서를 그대로 둔 채 `ux.fortune_calendar.04.product_description` 과 `ux.fortune_calendar.04.delivery_method` 사이에 `ux.age_limit_off.03.minor_cancel_notice` 하나만 끼운다. 같은 파일의 다른 시험(금액·대상·숨은 입력·`data-*`·체크 칸)은 고치지 않는다. 그 diff 가 이 한 Key 끼우기와 상품별 나누기뿐인지는 그 task PR 검토가 본다. 그 밖의 앞 에픽 시험이 새 요소로 빨개지면 같은 자리에 같은 요소 하나를 끼우는 diff 일 때만 같은 방식으로 고치고, 다른 기대값 수정이 필요하면 S4 를 멈춘다(`BLOCK_REASON=spec_gap`). luck-deep 결제 화면은 요소를 더하지 않고 속성만 더해 닿지 않는다. 새 요소의 자리(설명 뒤, 제공 방법 앞)는 이 고친 시험이 단언하고 TC-007 은 AC 대로 결제 버튼 앞인지를 본다.
+
+S4a 주: TASK-0a 확인 기록(`impl/TASK-0a.md` (차))에서 그 `it.each` 는 54~73행이고 75~107행의 금액·대상·숨은 입력·`data-*` 시험은 영향이 없다.
 
 ## 3. ADR-0036 2.8 판정 집계 명령
 
@@ -60,7 +75,7 @@ S4a 주(상대 입력 빼기): 지금 ADR-0018 `CONVERSION_SQL.results`(`server/
 
 ## 4. TC 원문(이 task 의 tested-by)
 
-원본: test-plan.md 2절 (git_blob `349f8f58d34b8abb8a60d5305e9f534567b0c191`)
+원본: test-plan.md 2절 (git_blob `e4b67fb3fa42ced9f0f85953ff585c8c769a63d2`)
 
 > ### TC-age-limit-off-004 약관·처리방침 두 언어판의 나이 문장이 기본값과 맞고 법정대리인 동의 문장이 없다
 > verifies: AC-age-limit-off-004; oracle: integration

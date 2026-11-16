@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-15
 last-reviewed: 2026-11-15
-status: todo
+status: done
 epic-key: age-limit-off
 task-id: TASK-0m
 deps: [TASK-0a, TASK-0d]
@@ -16,6 +16,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: gate-age-limit-off-TASK-0m
 ---
 
 # TASK-0m: 진입 웨이브(스텁·공용 값·확인 기록, 인수 테스트·골든·앞 에픽 골든 TC 준비 줄)가 epic root 에 머지된 것을 확인하는 머지 게이트

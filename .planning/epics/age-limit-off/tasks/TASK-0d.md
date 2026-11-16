@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-15
 last-reviewed: 2026-11-15
-status: todo
+status: done
 epic-key: age-limit-off
 task-id: TASK-0d
 deps: [TASK-0a]
@@ -22,6 +22,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-age-limit-off-TASK-0d-088f1e6c0444
 ---
 
 # TASK-0d: 테스트 계획의 TC 일곱을 인수 테스트로 쓰고 이 에픽 전 판에서 골든 셋을 뽑으며, 시험 환경을 확인하는 env 시험을 두고, 나이 문장 변경으로 빨개질 epic-20261102 약관·처리방침 골든 TC 둘에 준비 줄을 더한다

@@ -3,7 +3,7 @@
 doc-type: task-index
 template-version: task-index/v1.0
 created: 2026-11-15
-last-reviewed: 2026-11-15
+last-reviewed: 2026-11-16
 status: active
 epic-key: age-limit-off
 input-docs:
@@ -38,10 +38,10 @@ python3 ~/.ai-config/scripts/task_index_sync.py verify age-limit-off   # 어긋�
 
 | Task | 제목 | 상태 | 의존성 | 검증 항목 수 |
 |---|---|---|---|---|
-| [TASK-0a](./TASK-0a.md) | ADR-0036 6절 새 심볼을 스텁으로 두고 여러 task 가 함께 쓰는 나이 계산·상수·Key 는 실제 값으로 채우며, ADR-0036 N절 확인 항목을 Source 에서 확인해 적는다 | todo | _N/A_ | 5 |
-| [TASK-0d](./TASK-0d.md) | 테스트 계획의 TC 일곱을 인수 테스트로 쓰고 이 에픽 전 판에서 골든 셋을 뽑으며, 시험 환경을 확인하는 env 시험을 두고, 나이 문장 변경으로 빨개질 epic-20261102 약관·처리방침 골든 TC 둘에 준비 줄을 더한다 | todo | TASK-0a | 5 |
-| [TASK-0m](./TASK-0m.md) | 진입 웨이브(스텁·공용 값·확인 기록, 인수 테스트·골든·앞 에픽 골든 TC 준비 줄)가 epic root 에 머지된 것을 확인하는 머지 게이트 | todo | TASK-0a, TASK-0d | 2 |
-| [TASK-1](./TASK-1.md) | 생년월일을 받는 세 서버 경로가 언어판별 런타임 스위치(`AGE_GATE_KO`·`AGE_GATE_EN`, 기본 ko 없음·en 13)를 읽는 `checkBirthAge` 하나로 거절을 가르게 하고, 거절 안내·폼·연기 시험·GA4 나이 키 금지 시험을 맞춘다 | todo | TASK-0m | 5 |
+| [TASK-0a](./TASK-0a.md) | ADR-0036 6절 새 심볼을 스텁으로 두고 여러 task 가 함께 쓰는 나이 계산·상수·Key 는 실제 값으로 채우며, ADR-0036 N절 확인 항목을 Source 에서 확인해 적는다 | done | _N/A_ | 5 |
+| [TASK-0d](./TASK-0d.md) | 테스트 계획의 TC 일곱을 인수 테스트로 쓰고 이 에픽 전 판에서 골든 셋을 뽑으며, 시험 환경을 확인하는 env 시험을 두고, 나이 문장 변경으로 빨개질 epic-20261102 약관·처리방침 골든 TC 둘에 준비 줄을 더한다 | done | TASK-0a | 5 |
+| [TASK-0m](./TASK-0m.md) | 진입 웨이브(스텁·공용 값·확인 기록, 인수 테스트·골든·앞 에픽 골든 TC 준비 줄)가 epic root 에 머지된 것을 확인하는 머지 게이트 | done | TASK-0a, TASK-0d | 2 |
+| [TASK-1](./TASK-1.md) | 생년월일을 받는 세 서버 경로가 언어판별 런타임 스위치(`AGE_GATE_KO`·`AGE_GATE_EN`, 기본 ko 없음·en 13)를 읽는 `checkBirthAge` 하나로 거절을 가르게 하고, 거절 안내·폼·연기 시험·GA4 나이 키 금지 시험을 맞춘다 | done | TASK-0m | 5 |
 | [TASK-2](./TASK-2.md) | 약관·처리방침의 만 14세 미만 문장을 한국어판에서 지우고 영어판은 만 13세 문장으로 바꾸며, 개인 결과 결제 화면 둘에 같은 미성년자 결제 취소 안내를 두고, 판정 집계 명령 `age-judgment-tally` 를 읽기 전용으로 만든다 | todo | TASK-0m | 5 |
 
 ## 3. 실행 순서
@@ -93,6 +93,7 @@ TC-007 머리의 `periodCheckoutMinorNotice('year-deep')` 단언은 TASK-2 자�
 
 ## N. Notes
 
+- 재계획(2026-11-16 S4a 다시 연 반복 1, S3 재승인 — Product CR b9c985f 로 ADR-0036 blob 이 20d61e7 로, 테스트 계획이 e4b67fb 로 바뀌었다). 입력 사본에 `findings/` 가 없어 직전 findings 는 없다. TASK-2 워커가 `apps/web/components/fortune-calendar/__tests__/period-checkout-screen.test.tsx:54-73` 의 year-deep Key 순서 `it.each` 가 새 `ux.age_limit_off.03.minor_cancel_notice` 요소로 빨개지는 것을 확인해 `spec_gap` 으로 멈췄고(TASK-2 blocked 사유), CR 이 ADR-0036 2.6·3절 Risks·7절과 테스트 계획 5절을 「year-deep 기대 목록에 새 Key 하나를 `product_description` 과 `delivery_method` 사이에 끼우고 상품별로 나눈다, week-deep 과 다른 단언은 그대로」 로 고쳤다. 고친 곳: TASK-2(status todo, 2절에 그 단위 시험 파일, 3절 멈춤 조건을 CR 결과로, V3 에 `apps/web/components/fortune-calendar` 시험 통과, V4 에 그 파일 diff 범위, N절 재계획 줄), `context/TASK-2.md`(원본 해시, 2절 CR 결과와 7절 줄 원문, 2a절 테스트 계획 5절 원문). 그 시험은 인수 시험 경로가 아니라 엔지니어 task 가 고칠 수 있다(TASK-1 도 `apps/web/**/__tests__/` 단위 시험을 고쳐 머지됐다). 그래서 QA task 를 앞에 두지 않는다. task 구성·deps·TC 배정은 그대로다. TASK-0a·0d·0m·1 은 done 이라 본문과 context 사본을 고치지 않았다(그 사본이 인용한 ADR 2.1·2.2~2.4·2.7·6절·N절 표와 TC 원문은 새 승인본과 글자가 같다. 다른 곳은 테스트 계획 5절 year-deep 줄 하나이고 `context/TASK-0d.md` 3절에 옛 글이 남는다).
 - 재계획(2026-11-15 S4a 다시 연 반복 1, PRD 재승인 4d4884f·S3 재승인 075d4a9). 입력 사본에 `findings/` 가 없어 직전 findings 는 없다. TASK-0a 첫 워커가 luck-deep 은 결제 확인 전 구매 행을 만들지 않는다고 확인해 `spec_gap` 으로 멈췄고, Product CR d89091a 가 ADR-0036 2.8·6절(`PAYMENT_START_MEASURABLE = false`), REQ·AC·TC-age-limit-off-006(셋째 숫자 「잴 수 없음」)을 고쳤다. 고친 곳: TASK-0a(status todo, `PAYMENT_START_MEASURABLE` 실제 값, V4 (자) 는 기록만, V5 단언), TASK-0d V2 머리 단언, TASK-2 3절·V2, context 네 파일의 원본 해시와 바뀐 원문(`context/TASK-0a.md` 1·2·4·5절, `context/TASK-2.md` 3·4·5절). task 구성·deps·TC 배정·파일 배치는 그대로다. 다른 TC 와 ADR 절은 두 승인본 사이에 글자가 같다.
 - 첫 계획(S4a 반복 1). 입력 사본에 `findings/` 가 없어 직전 findings 는 없다. questions.md 의 Q-age-limit-off-01 은 사람이 (나)로 답해 닫혔다(PRD·ADR 기본값에 들어 있다).
 - lite 에서 바꾼 것: TASK-0b 를 두지 않는 것은 lite 그대로다. 단 lite 는 TASK-0a(엔지니어)가 인수 테스트를 쓰게 하는데, 이 저장소의 인수 시험 경로는 Product `pipeline.yaml` `owns.qa.source` 에 들어 엔지니어 PR 이 쓰면 `foreign_owned` 다(type-intro-pages-32 S4a 반복 1 findings `task_path_foreign`). 그래서 진입 웨이브의 QA task TASK-0d(deps 0a)가 `authors` 로 자동 TC 일곱을 가진다(`plan-qa-03`: QA 소유, 스텁 task 에 의존). 게이트 밖 task 는 넷(0a·0d·1·2)이다.
@@ -110,7 +111,7 @@ TC-007 머리의 `periodCheckoutMinorNotice('year-deep')` 단언은 TASK-2 자�
   3. epic-20261102 골든 TC-018·040: 세 선택지 가운데 「견줌에서 나이 문장을 빼는 준비 줄」 을 TASK-0d 에 두었다(기대값 무변경, 엔지니어가 QA 골든을 고치지 않는다). 사람이 다른 답(골든을 다시 쓴다, CR)을 주면 TASK-0d 준비 줄을 그 답대로 바꾸는 QA task 를 다시 계획한다.
 - 상류 확인 요청:
   1. (PO) ADR-0036 N절과 테스트 계획은 「TASK-0a 가 ADR N절에 적는다」 고 했지만 S4b 는 Product 를 쓰지 못한다. TASK-0a 의 확인 기록은 `impl/TASK-0a.md` 와 PR 본문에 남는다. ADR N절로 옮기는 일은 PO·사람 몫이다.
-  2. (엔지니어, 조건부) TASK-0a 가 그룹 참여 결과를 가를 칸이 없다고 확인하면 TASK-2 는 `spec_gap` 으로 멈추고 CR(AC-age-limit-off-006)이 필요하다(ADR-0036 2.8). luck-deep 결제 시작 행 갈래는 아래 「재계획」 대로 CR 로 닫혔다. year-deep 결제 화면을 통째로 견주는 앞 에픽 시험이 새 안내로 빨개지면 같은 길이다(ADR-0036 2.6, AC-age-limit-off-007).
+  2. (엔지니어, 조건부) TASK-0a 가 그룹 참여 결과를 가를 칸이 없다고 확인하면 TASK-2 는 `spec_gap` 으로 멈추고 CR(AC-age-limit-off-006)이 필요하다(ADR-0036 2.8). luck-deep 결제 시작 행 갈래는 아래 「재계획」 대로 CR 로 닫혔다. year-deep 결제 화면을 통째로 견주는 앞 에픽 시험 갈래도 2026-11-16 CR b9c985f 로 닫혔다(ADR-0036 2.6 CR 결과, 맨 위 「재계획」 줄).
 - 남은 위험:
   - 인수 테스트를 TASK-0d 로 옮긴 것이 lite 게이트의 「TASK-0a 가 자동 TC 를 모두 `authors` 로 가진다」 류 검사와 어긋나면 다음 반복 findings 로 받는다. 그때 소유 규칙과 lite 규칙 가운데 어느 쪽을 바꿀지는 사람 몫이다.
   - TASK-1 의 오류 요소 Key 갈림(나이 거절일 때만 `01.under_age_notice`)은 S4a 청사진이다(keys.md N절 「S4a 청사진이 어느 쪽을 남길지 정한다」). 궁합 초대 폼에서 나이 거절일 때 `partner_error` Key 가 빠진다. 그 Key 로 나이 거절을 찾는 앞 시험은 S4a 가 본 범위에 없다(`form-errors.json` 은 `badDate` 만 담는다).

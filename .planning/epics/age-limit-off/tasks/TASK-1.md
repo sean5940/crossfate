@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-15
 last-reviewed: 2026-11-15
-status: todo
+status: done
 epic-key: age-limit-off
 task-id: TASK-1
 deps: [TASK-0m]
@@ -21,6 +21,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-age-limit-off-TASK-1-038b02a1a533
 ---
 
 # TASK-1: 생년월일을 받는 세 서버 경로가 언어판별 런타임 스위치(`AGE_GATE_KO`·`AGE_GATE_EN`, 기본 ko 없음·en 13)를 읽는 `checkBirthAge` 하나로 거절을 가르게 하고, 거절 안내·폼·연기 시험·GA4 나이 키 금지 시험을 맞춘다
