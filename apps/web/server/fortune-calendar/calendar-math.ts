@@ -30,8 +30,11 @@ export function dayPillar(date: DateKey): Pillar {
   return pillarFromIndex(julianDayNumber(year, month, day) + 49);
 }
 
-/** (year - 4) mod 60. 양력 해 경계 */
-export function yearPillar(year: number): Pillar {
+/**
+ * 달력 해의 세운. (year - 4) mod 60. 양력 해 경계라 출생 연주(입춘 경계, 엔진 `computePillars`)와 다르다.
+ * 출생 기둥 계산 자리를 엔진 한 곳으로 모으면서 이름을 `yearPillar` 에서 바꿨다.
+ */
+export function calendarYearPillar(year: number): Pillar {
   return pillarFromIndex(year - 4);
 }
 

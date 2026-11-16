@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { groupIndex, tenGodGroup, yearPillar, type Stem } from "./calendar-math";
+import { calendarYearPillar, groupIndex, tenGodGroup, type Stem } from "./calendar-math";
 import type { FortunePerson } from "./person-source";
 import { groupSentenceIndex, workTipYearLine, workYearLine } from "./year-content";
 import { WORK_TIP_LINES, WORK_YEAR_LINES, YEAR_PLACEHOLDER } from "./year-dictionary";
@@ -11,7 +11,7 @@ function personOf(dayMaster: number, month: number): FortunePerson {
 
 /** 그해 천간이 그 사람의 일간과 맺는 무리 번호 둘을 이은 값이다. */
 function groupPairOf(viewer: FortunePerson, peer: FortunePerson, year: number): string {
-  const stem = yearPillar(year).stem;
+  const stem = calendarYearPillar(year).stem;
   return `${groupIndex(tenGodGroup(viewer.dayMaster, stem))}-${groupIndex(tenGodGroup(peer.dayMaster, stem))}`;
 }
 
