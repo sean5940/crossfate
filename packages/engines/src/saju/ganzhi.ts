@@ -1,10 +1,10 @@
 /**
  * 간지 계산.
  *
- * 년주는 입춘, 월주는 절기를 경계로 삼는다. 절기가 드는 날짜는
- * `solarTerms.ts` 가 태양 황경으로 계산한다. 경계는 날짜로만 가르므로 절기가
- * 든 바로 그날 태어난 사람은 실제와 다른 달로 잡힐 수 있고, 이 한계는
- * 체계 해설 화면에서 밝힌다.
+ * 년주는 입춘, 월주는 절기를 경계로 삼는다. 여기 `yearPillar`·`monthPillar` 는
+ * 절기가 드는 날짜(`solarTerms.ts` 가 태양 황경으로 계산)로만 가른다. 출생
+ * 기둥은 `pillars.ts` 의 `computePillars` 가 KASI 절입 시각 표로 분 단위까지
+ * 가르고 표에 없는 해나 출생 시각이 없을 때만 이 날짜 단위 계산을 쓴다.
  */
 
 import { julianDayNumber } from "../julian";
@@ -101,26 +101,33 @@ export function sajuYear(year: number, month: number, day: number, offset?: numb
   return sajuYearAt(year, month, day, offset);
 }
 
-/** 년주. 서기 4년이 갑자년이다. */
-export function yearPillar(year: number, month: number, day: number, offset?: number): Pillar {
-  return pillarFromIndex(sajuYear(year, month, day, offset) - 4);
+/** 사주에서 세는 해의 간지. 서기 4년이 갑자년이다. */
+export function yearPillarOf(sajuYearValue: number): Pillar {
+  return pillarFromIndex(sajuYearValue - 4);
 }
 
 /**
- * 월주.
+ * 절기 구간 순번(0 이 인월, 11 이 축월)의 월주.
  *
- * 월지는 절기로 정해지고, 월간은 년간에서 오호둔으로 끌어낸다.
+ * 월지는 절기로 정해지고 월간은 년간에서 오호둔으로 끌어낸다.
  */
+export function monthPillarOf(yearStem: Stem, termIdx: number): Pillar {
+  const branch = BRANCHES[(termIdx + 2) % 12]!;
+  // 갑기년은 병인월에서 시작하고, 년간이 하나 갈 때마다 월간이 둘 간다.
+  const startStem = (STEMS.indexOf(yearStem) % 5) * 2 + 2;
+  const stem = STEMS[(startStem + termIdx) % 10]!;
+  return { stem, branch };
+}
+
+/** 년주. 절입을 날짜로 가른다. 출생 기둥은 `pillars.ts` 의 `computePillars` 가 센다. */
+export function yearPillar(year: number, month: number, day: number, offset?: number): Pillar {
+  return yearPillarOf(sajuYear(year, month, day, offset));
+}
+
+/** 월주. 절입을 날짜로 가른다. 출생 기둥은 `pillars.ts` 의 `computePillars` 가 센다. */
 export function monthPillar(year: number, month: number, day: number, offset?: number): Pillar {
   const termIdx = solarTermIndex(month, day, year, offset);
-  const branch = BRANCHES[(termIdx + 2) % 12]!;
-
-  const yStem = yearPillar(year, month, day, offset).stem;
-  // 갑기년은 병인월에서 시작하고, 년간이 하나 갈 때마다 월간이 둘 간다.
-  const startStem = (STEMS.indexOf(yStem) % 5) * 2 + 2;
-  const stem = STEMS[(startStem + termIdx) % 10]!;
-
-  return { stem, branch };
+  return monthPillarOf(yearPillarOf(sajuYear(year, month, day, offset)).stem, termIdx);
 }
 
 /** 시지. 자시는 23시에 시작해 다음 날 1시 전까지다. */
