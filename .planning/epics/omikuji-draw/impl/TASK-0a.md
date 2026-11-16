@@ -170,6 +170,12 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 - 미결(사람 판단): `verses.ts` 가 ADR 6절대로 `omikujiCopyViolations` 의 기본 점검기 `conventionsCopyCheck`(`server/guides/guide-copy.ts`, 맨 위에서 `node:fs` import)를 정적으로 가져온다. 같은 파일의 `readingSummary`·`verseFor` 는 런타임 심볼이라 TASK-2 의 클라이언트 `share-image.ts` 나 결과 화면이 `verses.ts` 를 import 하면 `node:fs` 가 브라우저·Workers 번들 그래프에 들어간다. 지금은 앱 코드가 `verses.ts` 를 import 하지 않아 build 가 green 이다. 고치는 길(점검 함수를 다른 파일로 떼기 / `check` 를 필수 인자로)은 둘 다 ADR-0035 6절 경로·시그니처와 갈라져 이 task 가 정하지 않았다.
 - 남긴 권고: 풀이 첫 문장 「…날이에요.」 반복(14편)과 「A보다 B」 꼴 다섯 곳은 규칙 위반이 아니라 고치지 않았다. 대운 1번 풀이 셋째 문장 변경은 TASK-0d 인수 시험이 예시 문장을 글자째 견주면 어긋난다.
 
+### 게이트 red 재작업 (2026-11-16)
+
+- 하네스가 head `f4350a2e` 의 단위 시험 게이트를 red 로 막았다. 같은 head 에서 래퍼를 다시 돌리자 `apps/web/server/type-pages/__tests__/type-profiles.test.ts` 한 파일만 `Hook timed out in 10000ms`(80행 `beforeAll` 의 `buildTypeProfiles`)로 실패했다(424파일 중 1, 4677건 통과).
+- 같은 파일을 `--only` 로 따로 돌리면 `GATE_PARTIAL_RESULT=green checks=1 sha=f4350a2e files=3` 이다. 이 시험은 오미쿠지 코드를 import 하지 않는다(import 는 `@crossfate/axes`·`@crossfate/engines`·`../system-values`·`../type-profiles` 뿐). 이 PR 이 동작을 깨뜨린 것이 아니라 병렬 부하에서 6만여 입력을 훑는 hook 이 기본 hook 한도 10초를 넘긴 것이다.
+- 고침: 파일 머리의 `vi.setConfig({ testTimeout: 60_000 })` 에 `hookTimeout: 60_000` 을 더했다. 앞 주석이 이미 「병렬 부하에서도 기본 한도를 넘지 않게 올린다」고 적어 두었는데 hook 한도만 빠져 있었다. 이 task 범위 밖 파일이지만 게이트를 지키는 한 줄이라 함께 고쳤다.
+
 ## N. Notes
 
 ### V5 확인 항목 (context/TASK-0a.md 5절 표의 답)

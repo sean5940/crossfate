@@ -13,8 +13,9 @@ import {
 } from "../type-profiles";
 import type { SystemValueStat, TypeProfilesFile } from "../type-profiles";
 
-// 입력 65,745 개를 두 번 훑는다. 병렬 부하에서도 기본 5초 한도를 넘지 않게 올린다.
-vi.setConfig({ testTimeout: 60_000 });
+// 입력 65,745 개를 두 번 훑는다. 병렬 부하에서도 기본 한도(시험 5초·hook 10초)를 넘지 않게 올린다.
+// beforeAll 의 buildTypeProfiles 도 전부 훑으므로 hook 한도도 함께 올린다.
+vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 
 const stat = (value: string, lift: number): SystemValueStat => ({ value, share: 0.1, lift });
 
