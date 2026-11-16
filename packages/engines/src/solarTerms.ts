@@ -15,9 +15,8 @@
  */
 
 import { julianDayNumber } from "./julian";
-import { jdnToSolar } from "./lunar";
 import { solarLongitudeTime } from "./lunar/newMoon";
-import type { JieTermId } from "./solar-term-table.generated";
+import { SOLAR_TERM_TABLE, type JieTermId } from "./solar-term-table.generated";
 import { DEFAULT_TZ_OFFSET } from "./types";
 
 /**
@@ -45,6 +44,11 @@ export function termJdn(
   termIndex: number,
   offset = DEFAULT_TZ_OFFSET,
 ): number {
+  return Math.floor(termMoment(year, termIndex) + offset / 1440 + 0.5);
+}
+
+/** 그 해 어떤 절기가 드는 순간의 율리우스일(소수). `termJdn` 이 이 값을 날짜로 내린다. */
+function termMoment(year: number, termIndex: number): number {
   const idx = ((termIndex % 12) + 12) % 12;
   const lon = termLongitude(idx);
 
@@ -53,8 +57,7 @@ export function termJdn(
   const approxYear = idx === 11 ? year + 1 : year;
   const guess = julianDayNumber(approxYear, approxMonth, 6);
 
-  const exact = solarLongitudeTime(lon, guess - 0.5);
-  return Math.floor(exact + offset / 1440 + 0.5);
+  return solarLongitudeTime(lon, guess - 0.5);
 }
 
 /**
@@ -120,31 +123,61 @@ export function daysToTerm(
 export type SolarTermBasis = "kasi" | "computed";
 
 /** `termJdn` 의 `termIndex` 순서와 같다. */
-const JIE_TERM_ORDER: readonly JieTermId[] = [
+export const JIE_TERM_ORDER: readonly JieTermId[] = [
   "ipchun", "gyeongchip", "cheongmyeong", "ipha", "mangjong", "soseo",
   "ipchu", "baengno", "hallo", "ipdong", "daeseol", "sohan",
 ];
 
+const MINUTE_MS = 60_000;
+const KST_OFFSET_MINUTES = 540;
+
+/** 표 시각(`YYYY-MM-DDTHH:mm`, 한국 표준시)을 순간(UTC 밀리초)으로 바꾼다. */
+function kstToMs(kst: string): number {
+  return Date.parse(`${kst}:00Z`) - KST_OFFSET_MINUTES * MINUTE_MS;
+}
+
+/** 표를 해·절로 찾는다. `missingYears` 의 해는 항목이 없어 찾지 못한다. */
+const TABLE_MS = new Map<string, number>(
+  SOLAR_TERM_TABLE.entries.map((entry) => [`${entry.year}:${entry.term}`, kstToMs(entry.kst)]),
+);
+
+/** 열두 절이 모두 표에 있는 해. */
+const TABLE_YEARS = new Set<number>(
+  SOLAR_TERM_TABLE.entries
+    .map((entry) => entry.year)
+    .filter((year) => JIE_TERM_ORDER.every((term) => TABLE_MS.has(`${year}:${term}`))),
+);
+
+/** 그 해 열두 절의 시각이 모두 표에 있는가. 없으면 기둥은 지금 계산(날짜 단위)으로 센다. */
+export function hasTableYear(year: number): boolean {
+  return TABLE_YEARS.has(year);
+}
+
+/** 지금 계산한 절입 순간을 분 단위로 맞춘 UTC 밀리초. */
+function computedMs(year: number, term: JieTermId): number {
+  const jd = termMoment(year, JIE_TERM_ORDER.indexOf(term));
+  return Math.round(((jd - 2_440_587.5) * 86_400_000) / MINUTE_MS) * MINUTE_MS;
+}
+
 /**
  * 그 해 어떤 절이 드는 시각.
  *
- * 지금은 표를 읽지 않는 스텁이다. 항상 지금 계산한 절입일의 한국 시각 0시를
- * 낸다(`computed`). 분 단위 시각은 표를 채우는 TASK-1 이 내놓는다.
+ * 표(KASI 24절기)에 있으면 그 시각이고 출처는 `kasi` 다. 표 범위 밖 해와
+ * `missingYears` 의 해는 태양 황경으로 지금 계산한 순간을 분 단위로 맞춰 낸다
+ * (`computed`). 시계를 읽지 않는다. 소한은 해가 바뀐 1월에 든다.
  */
 export function jieEntry(
   year: number,
   term: JieTermId,
 ): { at: Date; basis: SolarTermBasis } {
-  const day = jdnToSolar(termJdn(year, JIE_TERM_ORDER.indexOf(term)));
-  const at = new Date(Date.UTC(day.year, day.month - 1, day.day) - DEFAULT_TZ_OFFSET * 60_000);
-  return { at, basis: "computed" };
+  const fromTable = TABLE_MS.get(`${year}:${term}`);
+  if (fromTable !== undefined) return { at: new Date(fromTable), basis: "kasi" };
+  return { at: new Date(computedMs(year, term)), basis: "computed" };
 }
 
-/**
- * 지금 계산한 절입 시각에서 표 시각을 뺀 분. 표에 없으면 null.
- *
- * 지금은 표가 비어 늘 null 이다.
- */
-export function solarTermDriftMinutes(_year: number, _term: JieTermId): number | null {
-  return null;
+/** 지금 계산한 절입 시각에서 표 시각을 뺀 분. 표에 없으면 null. */
+export function solarTermDriftMinutes(year: number, term: JieTermId): number | null {
+  const fromTable = TABLE_MS.get(`${year}:${term}`);
+  if (fromTable === undefined) return null;
+  return Math.round((computedMs(year, term) - fromTable) / MINUTE_MS);
 }

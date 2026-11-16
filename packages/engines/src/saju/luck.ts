@@ -14,9 +14,7 @@ import type { Gender } from "../types";
 import {
   BRANCHES,
   STEMS,
-  monthPillar,
   stemPolarity,
-  yearPillar,
   type Pillar,
   type Stem,
 } from "./ganzhi";
@@ -63,18 +61,21 @@ export interface LuckPeriod {
 /**
  * 월주에서 방향대로 짚어 나가며 대운을 만든다.
  *
- * `offset` 은 태어난 곳의 표준시(UTC 기준 분)다. 절기 날짜를 그 시간대로 센다.
+ * 연주·월주는 `computePillars` 와 같은 출생 기둥(`sajuBirthPillars`)을 받는다.
+ * `offset` 은 태어난 곳의 표준시(UTC 기준 분)다. 시작 나이의 절기 날수를 그
+ * 시간대 날짜로 센다.
  */
 export function luckPeriods(
   year: number,
   month: number,
   day: number,
   gender: Gender,
+  pillars: { year: Pillar; month: Pillar },
   count = 8,
   offset?: number,
 ): LuckPeriod[] {
-  const mp = monthPillar(year, month, day, offset);
-  const direction = luckDirection(yearPillar(year, month, day, offset).stem, gender);
+  const mp = pillars.month;
+  const direction = luckDirection(pillars.year.stem, gender);
   const startAge = luckStartAge(year, month, day, direction, offset);
 
   const stemIdx = STEMS.indexOf(mp.stem);

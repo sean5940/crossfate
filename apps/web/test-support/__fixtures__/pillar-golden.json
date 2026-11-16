@@ -1,1 +1,407 @@
-[]
+[
+  {
+    "id": "jie-1965-ipchun-minus",
+    "kind": "jie_minus_1m",
+    "input": { "date": "1965-02-04", "time": "09:45" },
+    "term": "ipchun",
+    "entryKst": "1965-02-04T09:46",
+    "expected": { "year": "갑진", "month": "정축", "day": "기축", "hour": "기사" },
+    "handComputation": "표 1965 입춘 1965-02-04T09:46 의 1분 앞. 입춘 전이라 사주 해 1964, (1964-4) mod 60 = 40 갑진. 1964 소한 뒤라 축월(11번째), 갑년 월간 시작 병(2)+11 = 정, 정축. 일주: 2000-01-01 순번 54(무오)에서 1965-01-01 까지 -12783일 → 51, 2월 4일은 +34 → 85 mod 60 = 25 기축. 시주: 9시 사시(5), 기일은 갑자시부터라 갑+5 = 기, 기사."
+  },
+  {
+    "id": "jie-1965-ipchun-plus",
+    "kind": "jie_plus_1m",
+    "input": { "date": "1965-02-04", "time": "09:47" },
+    "term": "ipchun",
+    "entryKst": "1965-02-04T09:46",
+    "expected": { "year": "을사", "month": "무인", "day": "기축", "hour": "기사" },
+    "handComputation": "표 1965 입춘 1965-02-04T09:46 의 1분 뒤. 사주 해 1965, (1965-4) mod 60 = 41 을사. 인월(0번째), 을년 월간 시작 무(4)+0 = 무인. 일주는 앞 케이스와 같은 날 25 기축. 시주 9시 사시, 기일 갑+5 = 기사."
+  },
+  {
+    "id": "jie-1965-gyeongchip-minus",
+    "kind": "jie_minus_1m",
+    "input": { "date": "1965-03-06", "time": "04:00" },
+    "term": "gyeongchip",
+    "entryKst": "1965-03-06T04:01",
+    "expected": { "year": "을사", "month": "무인", "day": "기미", "hour": "병인" },
+    "handComputation": "표 1965 경칩 1965-03-06T04:01 의 1분 앞. 입춘 뒤라 사주 해 1965 을사. 경칩 전이라 인월(0), 을년 무(4)+0 = 무인. 일주: 1965-01-01 순번 51 + 64일(3월 6일) = 115 mod 60 = 55 기미. 시주: 4시 인시(2), 기일 갑+2 = 병인."
+  },
+  {
+    "id": "jie-1965-gyeongchip-plus",
+    "kind": "jie_plus_1m",
+    "input": { "date": "1965-03-06", "time": "04:02" },
+    "term": "gyeongchip",
+    "entryKst": "1965-03-06T04:01",
+    "expected": { "year": "을사", "month": "기묘", "day": "기미", "hour": "병인" },
+    "handComputation": "표 1965 경칩 1965-03-06T04:01 의 1분 뒤. 사주 해 1965 을사. 묘월(1), 을년 무(4)+1 = 기, 기묘. 일주 55 기미, 시주 4시 인시 병인(앞 케이스와 같음)."
+  },
+  {
+    "id": "jie-1970-ipchun-minus",
+    "kind": "jie_minus_1m",
+    "input": { "date": "1970-02-04", "time": "14:45" },
+    "term": "ipchun",
+    "entryKst": "1970-02-04T14:46",
+    "expected": { "year": "기유", "month": "정축", "day": "을묘", "hour": "계미" },
+    "handComputation": "표 1970 입춘 1970-02-04T14:46 의 1분 앞. 사주 해 1969, (1969-4) mod 60 = 45 기유. 축월(11), 기년 월간 시작 병(2)+11 = 정축. 일주: 2000-01-01 순번 54 에서 1970-01-01 까지 -10957일 → 17, +34일 = 51 을묘. 시주: 14시 미시(7), 을일은 병자시부터라 병(2)+7 = 계, 계미."
+  },
+  {
+    "id": "jie-1970-ipchun-plus",
+    "kind": "jie_plus_1m",
+    "input": { "date": "1970-02-04", "time": "14:47" },
+    "term": "ipchun",
+    "entryKst": "1970-02-04T14:46",
+    "expected": { "year": "경술", "month": "무인", "day": "을묘", "hour": "계미" },
+    "handComputation": "표 1970 입춘의 1분 뒤. 사주 해 1970, 46 경술. 인월(0), 경년 월간 시작 무(4) → 무인. 일주 51 을묘, 시주 14시 계미(앞과 같음)."
+  },
+  {
+    "id": "jie-1970-ipchu-minus",
+    "kind": "jie_minus_1m",
+    "input": { "date": "1970-08-08", "time": "07:53" },
+    "term": "ipchu",
+    "entryKst": "1970-08-08T07:54",
+    "expected": { "year": "경술", "month": "계미", "day": "경신", "hour": "경진" },
+    "handComputation": "표 1970 입추 1970-08-08T07:54 의 1분 앞. 사주 해 1970 경술. 입추 전이라 미월(5), 경년 무(4)+5 = 계, 계미. 일주: 1970-01-01 순번 17 + 219일(8월 8일) = 236 mod 60 = 56 경신. 시주: 7시 진시(4), 경일은 병자시부터라 병(2)+4 = 경, 경진."
+  },
+  {
+    "id": "jie-1970-ipchu-plus",
+    "kind": "jie_plus_1m",
+    "input": { "date": "1970-08-08", "time": "07:55" },
+    "term": "ipchu",
+    "entryKst": "1970-08-08T07:54",
+    "expected": { "year": "경술", "month": "갑신", "day": "경신", "hour": "경진" },
+    "handComputation": "표 1970 입추의 1분 뒤. 신월(6), 경년 무(4)+6 = 갑(10 mod 10 = 0), 갑신. 일주 56 경신, 시주 7시 경진."
+  },
+  {
+    "id": "jie-1975-ipchun-minus",
+    "kind": "jie_minus_1m",
+    "input": { "date": "1975-02-04", "time": "19:58" },
+    "term": "ipchun",
+    "entryKst": "1975-02-04T19:59",
+    "expected": { "year": "갑인", "month": "정축", "day": "신사", "hour": "무술" },
+    "handComputation": "표 1975 입춘 1975-02-04T19:59 의 1분 앞. 사주 해 1974, (1974-4) mod 60 = 50 갑인. 축월(11), 갑년 병(2)+11 = 정축. 일주: 1975-01-01 순번(54-9131 mod 60) 43 + 34일 = 77 mod 60 = 17 신사. 시주: 19시 술시(10), 신일은 무자시부터라 무(4)+10 = 14 mod 10 = 4 무, 무술."
+  },
+  {
+    "id": "jie-1975-ipchun-plus",
+    "kind": "jie_plus_1m",
+    "input": { "date": "1975-02-04", "time": "20:00" },
+    "term": "ipchun",
+    "entryKst": "1975-02-04T19:59",
+    "expected": { "year": "을묘", "month": "무인", "day": "신사", "hour": "무술" },
+    "handComputation": "표 1975 입춘의 1분 뒤(20:00). 사주 해 1975, 51 을묘. 인월, 을년 무인. 일주 17 신사. 20시도 술시(10)라 무술."
+  },
+  {
+    "id": "jie-1975-ipha-minus",
+    "kind": "jie_minus_1m",
+    "input": { "date": "1975-05-06", "time": "12:26" },
+    "term": "ipha",
+    "entryKst": "1975-05-06T12:27",
+    "expected": { "year": "을묘", "month": "경진", "day": "임자", "hour": "병오" },
+    "handComputation": "표 1975 입하 1975-05-06T12:27 의 1분 앞. 사주 해 1975 을묘. 진월(2), 을년 무(4)+2 = 경진. 일주: 1975-01-01 순번 43 + 125일(5월 6일) = 168 mod 60 = 48 임자. 시주: 12시 오시(6), 임일은 경자시부터라 경(6)+6 = 12 mod 10 = 2 병, 병오."
+  },
+  {
+    "id": "jie-1975-ipha-plus",
+    "kind": "jie_plus_1m",
+    "input": { "date": "1975-05-06", "time": "12:28" },
+    "term": "ipha",
+    "entryKst": "1975-05-06T12:27",
+    "expected": { "year": "을묘", "month": "신사", "day": "임자", "hour": "병오" },
+    "handComputation": "표 1975 입하의 1분 뒤. 사월(3), 을년 무(4)+3 = 신사. 일주 48 임자, 시주 12시 병오."
+  },
+  {
+    "id": "jie-1980-ipchun-minus",
+    "kind": "jie_minus_1m",
+    "input": { "date": "1980-02-05", "time": "01:08" },
+    "term": "ipchun",
+    "entryKst": "1980-02-05T01:09",
+    "expected": { "year": "기미", "month": "정축", "day": "무신", "hour": "계축" },
+    "handComputation": "표 1980 입춘 1980-02-05T01:09 의 1분 앞. 사주 해 1979, (1979-4) mod 60 = 55 기미. 축월(11), 기년 병(2)+11 = 정축. 일주: 1980-01-01 순번(54-7305 mod 60) 9 + 35일(2월 5일) = 44 무신. 시주: 1시 축시(1), 무일은 임자시부터라 임(8)+1 = 계, 계축."
+  },
+  {
+    "id": "jie-1980-ipchun-plus",
+    "kind": "jie_plus_1m",
+    "input": { "date": "1980-02-05", "time": "01:10" },
+    "term": "ipchun",
+    "entryKst": "1980-02-05T01:09",
+    "expected": { "year": "경신", "month": "무인", "day": "무신", "hour": "계축" },
+    "handComputation": "표 1980 입춘의 1분 뒤. 사주 해 1980, 56 경신. 인월, 경년 무인. 일주 44 무신, 시주 1시 계축."
+  },
+  {
+    "id": "jie-1980-daeseol-minus",
+    "kind": "jie_minus_1m",
+    "input": { "date": "1980-12-07", "time": "08:00" },
+    "term": "daeseol",
+    "entryKst": "1980-12-07T08:01",
+    "expected": { "year": "경신", "month": "정해", "day": "갑인", "hour": "무진" },
+    "handComputation": "표 1980 대설 1980-12-07T08:01 의 1분 앞. 사주 해 1980 경신. 해월(9), 경년 무(4)+9 = 13 mod 10 = 3 정, 정해. 일주: 1980 은 윤년이라 12월 7일은 1월 1일부터 341일 뒤, 9 + 341 = 350 mod 60 = 50 갑인. 시주: 8시 진시(4), 갑일은 갑자시부터라 갑+4 = 무진."
+  },
+  {
+    "id": "jie-1980-daeseol-plus",
+    "kind": "jie_plus_1m",
+    "input": { "date": "1980-12-07", "time": "08:02" },
+    "term": "daeseol",
+    "entryKst": "1980-12-07T08:01",
+    "expected": { "year": "경신", "month": "무자", "day": "갑인", "hour": "무진" },
+    "handComputation": "표 1980 대설의 1분 뒤. 자월(10), 경년 무(4)+10 = 무, 무자. 일주 50 갑인, 시주 8시 무진."
+  },
+  {
+    "id": "jie-1985-ipchun-minus",
+    "kind": "jie_minus_1m",
+    "input": { "date": "1985-02-04", "time": "06:11" },
+    "term": "ipchun",
+    "entryKst": "1985-02-04T06:12",
+    "expected": { "year": "갑자", "month": "정축", "day": "갑술", "hour": "정묘" },
+    "handComputation": "표 1985 입춘 1985-02-04T06:12 의 1분 앞. 사주 해 1984, (1984-4) mod 60 = 0 갑자. 축월, 갑년 정축. 일주: 1985-01-01 순번(54-5478 mod 60) 36 + 34일 = 70 mod 60 = 10 갑술. 시주: 6시 묘시(3), 갑일 갑+3 = 정묘."
+  },
+  {
+    "id": "jie-1985-ipchun-plus",
+    "kind": "jie_plus_1m",
+    "input": { "date": "1985-02-04", "time": "06:13" },
+    "term": "ipchun",
+    "entryKst": "1985-02-04T06:12",
+    "expected": { "year": "을축", "month": "무인", "day": "갑술", "hour": "정묘" },
+    "handComputation": "표 1985 입춘의 1분 뒤. 사주 해 1985, 1 을축. 인월, 을년 무인. 일주 10 갑술, 시주 6시 정묘."
+  },
+  {
+    "id": "jie-1985-ipdong-minus",
+    "kind": "jie_minus_1m",
+    "input": { "date": "1985-11-07", "time": "20:28" },
+    "term": "ipdong",
+    "entryKst": "1985-11-07T20:29",
+    "expected": { "year": "을축", "month": "병술", "day": "경술", "hour": "병술" },
+    "handComputation": "표 1985 입동 1985-11-07T20:29 의 1분 앞. 사주 해 1985 을축. 술월(8), 을년 무(4)+8 = 12 mod 10 = 2 병, 병술. 일주: 1985-01-01 순번 36 + 310일(11월 7일) = 346 mod 60 = 46 경술. 시주: 20시 술시(10), 경일은 병자시부터라 병(2)+10 = 12 mod 10 = 2 병, 병술."
+  },
+  {
+    "id": "jie-1985-ipdong-plus",
+    "kind": "jie_plus_1m",
+    "input": { "date": "1985-11-07", "time": "20:30" },
+    "term": "ipdong",
+    "entryKst": "1985-11-07T20:29",
+    "expected": { "year": "을축", "month": "정해", "day": "경술", "hour": "병술" },
+    "handComputation": "표 1985 입동의 1분 뒤. 해월(9), 을년 무(4)+9 = 13 mod 10 = 3 정, 정해. 일주 46 경술, 시주 20시 병술."
+  },
+  {
+    "id": "jie-1990-ipchun-minus",
+    "kind": "jie_minus_1m",
+    "input": { "date": "1990-02-04", "time": "11:13" },
+    "term": "ipchun",
+    "entryKst": "1990-02-04T11:14",
+    "expected": { "year": "기사", "month": "정축", "day": "경자", "hour": "임오" },
+    "handComputation": "표 1990 입춘 1990-02-04T11:14 의 1분 앞. 사주 해 1989, (1989-4) mod 60 = 5 기사. 축월, 기년 병(2)+11 = 정축. 일주: 1990-01-01 순번(54-3652 mod 60) 2 + 34일 = 36 경자. 시주: 11시 오시(6), 경일 병(2)+6 = 8 임, 임오."
+  },
+  {
+    "id": "jie-1990-ipchun-plus",
+    "kind": "jie_plus_1m",
+    "input": { "date": "1990-02-04", "time": "11:15" },
+    "term": "ipchun",
+    "entryKst": "1990-02-04T11:14",
+    "expected": { "year": "경오", "month": "무인", "day": "경자", "hour": "임오" },
+    "handComputation": "표 1990 입춘의 1분 뒤. 사주 해 1990, 6 경오. 인월, 경년 무인. 일주 36 경자, 시주 11시 임오."
+  },
+  {
+    "id": "jie-1990-gyeongchip-minus",
+    "kind": "jie_minus_1m",
+    "input": { "date": "1990-03-06", "time": "05:18" },
+    "term": "gyeongchip",
+    "entryKst": "1990-03-06T05:19",
+    "expected": { "year": "경오", "month": "무인", "day": "경오", "hour": "기묘" },
+    "handComputation": "표 1990 경칩 1990-03-06T05:19 의 1분 앞. 사주 해 1990 경오. 인월(0), 경년 무인. 일주: 1990-01-01 순번 2 + 64일 = 66 mod 60 = 6 경오. 시주: 5시 묘시(3), 경일 병(2)+3 = 5 기, 기묘."
+  },
+  {
+    "id": "jie-1990-gyeongchip-plus",
+    "kind": "jie_plus_1m",
+    "input": { "date": "1990-03-06", "time": "05:20" },
+    "term": "gyeongchip",
+    "entryKst": "1990-03-06T05:19",
+    "expected": { "year": "경오", "month": "기묘", "day": "경오", "hour": "기묘" },
+    "handComputation": "표 1990 경칩의 1분 뒤. 묘월(1), 경년 무(4)+1 = 기묘. 일주 6 경오, 시주 5시 기묘."
+  },
+  {
+    "id": "jie-1995-ipchun-minus",
+    "kind": "jie_minus_1m",
+    "input": { "date": "1995-02-04", "time": "16:12" },
+    "term": "ipchun",
+    "entryKst": "1995-02-04T16:13",
+    "expected": { "year": "갑술", "month": "정축", "day": "병인", "hour": "병신" },
+    "handComputation": "표 1995 입춘 1995-02-04T16:13 의 1분 앞. 사주 해 1994, (1994-4) mod 60 = 10 갑술. 축월, 갑년 정축. 일주: 1995-01-01 순번(54-1826 mod 60) 28 + 34일 = 62 mod 60 = 2 병인. 시주: 16시 신시(8), 병일은 무자시부터라 무(4)+8 = 12 mod 10 = 2 병, 병신."
+  },
+  {
+    "id": "jie-1995-ipchun-plus",
+    "kind": "jie_plus_1m",
+    "input": { "date": "1995-02-04", "time": "16:14" },
+    "term": "ipchun",
+    "entryKst": "1995-02-04T16:13",
+    "expected": { "year": "을해", "month": "무인", "day": "병인", "hour": "병신" },
+    "handComputation": "표 1995 입춘의 1분 뒤. 사주 해 1995, 11 을해. 인월, 을년 무인. 일주 2 병인, 시주 16시 병신."
+  },
+  {
+    "id": "jie-1995-ipchu-minus",
+    "kind": "jie_minus_1m",
+    "input": { "date": "1995-08-08", "time": "08:51" },
+    "term": "ipchu",
+    "entryKst": "1995-08-08T08:52",
+    "expected": { "year": "을해", "month": "계미", "day": "신미", "hour": "임진" },
+    "handComputation": "표 1995 입추 1995-08-08T08:52 의 1분 앞. 사주 해 1995 을해. 미월(5), 을년 무(4)+5 = 계미. 일주: 1995-01-01 순번 28 + 219일 = 247 mod 60 = 7 신미. 시주: 8시 진시(4), 신일은 무자시부터라 무(4)+4 = 8 임, 임진."
+  },
+  {
+    "id": "jie-1995-ipchu-plus",
+    "kind": "jie_plus_1m",
+    "input": { "date": "1995-08-08", "time": "08:53" },
+    "term": "ipchu",
+    "entryKst": "1995-08-08T08:52",
+    "expected": { "year": "을해", "month": "갑신", "day": "신미", "hour": "임진" },
+    "handComputation": "표 1995 입추의 1분 뒤. 신월(6), 을년 무(4)+6 = 갑신. 일주 7 신미, 시주 8시 임진."
+  },
+  {
+    "id": "jie-2000-ipchun-minus",
+    "kind": "jie_minus_1m",
+    "input": { "date": "2000-02-04", "time": "21:39" },
+    "term": "ipchun",
+    "entryKst": "2000-02-04T21:40",
+    "expected": { "year": "기묘", "month": "정축", "day": "임진", "hour": "신해" },
+    "handComputation": "표 2000 입춘 2000-02-04T21:40 의 1분 앞. 사주 해 1999, (1999-4) mod 60 = 15 기묘. 축월, 기년 정축. 일주: 2000-01-01 순번 54 + 34일 = 88 mod 60 = 28 임진. 시주: 21시 해시(11), 임일은 경자시부터라 경(6)+11 = 17 mod 10 = 7 신, 신해."
+  },
+  {
+    "id": "jie-2000-ipchun-plus",
+    "kind": "jie_plus_1m",
+    "input": { "date": "2000-02-04", "time": "21:41" },
+    "term": "ipchun",
+    "entryKst": "2000-02-04T21:40",
+    "expected": { "year": "경진", "month": "무인", "day": "임진", "hour": "신해" },
+    "handComputation": "표 2000 입춘의 1분 뒤. 사주 해 2000, 16 경진. 인월, 경년 무인. 일주 28 임진, 시주 21시 신해."
+  },
+  {
+    "id": "jie-2000-ipha-minus",
+    "kind": "jie_minus_1m",
+    "input": { "date": "2000-05-05", "time": "13:49" },
+    "term": "ipha",
+    "entryKst": "2000-05-05T13:50",
+    "expected": { "year": "경진", "month": "경진", "day": "계해", "hour": "기미" },
+    "handComputation": "표 2000 입하 2000-05-05T13:50 의 1분 앞. 사주 해 2000 경진. 진월(2), 경년 무(4)+2 = 경진. 일주: 2000 은 윤년이라 5월 5일은 1월 1일부터 125일 뒤, 54 + 125 = 179 mod 60 = 59 계해. 시주: 13시 미시(7), 계일은 임자시부터라 임(8)+7 = 15 mod 10 = 5 기, 기미."
+  },
+  {
+    "id": "jie-2000-ipha-plus",
+    "kind": "jie_plus_1m",
+    "input": { "date": "2000-05-05", "time": "13:51" },
+    "term": "ipha",
+    "entryKst": "2000-05-05T13:50",
+    "expected": { "year": "경진", "month": "신사", "day": "계해", "hour": "기미" },
+    "handComputation": "표 2000 입하의 1분 뒤. 사월(3), 경년 무(4)+3 = 신사. 일주 59 계해, 시주 13시 기미."
+  },
+  {
+    "id": "jie-2005-ipchun-minus",
+    "kind": "jie_minus_1m",
+    "input": { "date": "2005-02-04", "time": "02:42" },
+    "term": "ipchun",
+    "entryKst": "2005-02-04T02:43",
+    "expected": { "year": "갑신", "month": "정축", "day": "기미", "hour": "을축" },
+    "handComputation": "표 2005 입춘 2005-02-04T02:43 의 1분 앞. 사주 해 2004, (2004-4) mod 60 = 20 갑신. 축월, 갑년 정축. 일주: 2005-01-01 은 2000-01-01 부터 1827일 뒤라 순번 (54+1827) mod 60 = 21, +34일 = 55 기미. 시주: 2시 축시(1), 기일 갑+1 = 을축."
+  },
+  {
+    "id": "jie-2005-ipchun-plus",
+    "kind": "jie_plus_1m",
+    "input": { "date": "2005-02-04", "time": "02:44" },
+    "term": "ipchun",
+    "entryKst": "2005-02-04T02:43",
+    "expected": { "year": "을유", "month": "무인", "day": "기미", "hour": "을축" },
+    "handComputation": "표 2005 입춘의 1분 뒤. 사주 해 2005, 21 을유. 인월, 을년 무인. 일주 55 기미, 시주 2시 을축."
+  },
+  {
+    "id": "jie-2005-daeseol-minus",
+    "kind": "jie_minus_1m",
+    "input": { "date": "2005-12-07", "time": "09:32" },
+    "term": "daeseol",
+    "entryKst": "2005-12-07T09:33",
+    "expected": { "year": "을유", "month": "정해", "day": "을축", "hour": "신사" },
+    "handComputation": "표 2005 대설 2005-12-07T09:33 의 1분 앞. 사주 해 2005 을유. 해월(9), 을년 무(4)+9 = 정해. 일주: 2005-01-01 순번 21 + 340일(12월 7일) = 361 mod 60 = 1 을축. 시주: 9시 사시(5), 을일은 병자시부터라 병(2)+5 = 7 신, 신사."
+  },
+  {
+    "id": "jie-2005-daeseol-plus",
+    "kind": "jie_plus_1m",
+    "input": { "date": "2005-12-07", "time": "09:34" },
+    "term": "daeseol",
+    "entryKst": "2005-12-07T09:33",
+    "expected": { "year": "을유", "month": "무자", "day": "을축", "hour": "신사" },
+    "handComputation": "표 2005 대설의 1분 뒤. 자월(10), 을년 무(4)+10 = 무자. 일주 1 을축, 시주 9시 신사."
+  },
+  {
+    "id": "jie-2010-ipchun-minus",
+    "kind": "jie_minus_1m",
+    "input": { "date": "2010-02-04", "time": "07:47" },
+    "term": "ipchun",
+    "entryKst": "2010-02-04T07:48",
+    "expected": { "year": "기축", "month": "정축", "day": "을유", "hour": "경진" },
+    "handComputation": "표 2010 입춘 2010-02-04T07:48 의 1분 앞. 사주 해 2009, (2009-4) mod 60 = 25 기축. 축월, 기년 정축. 일주: 2010-01-01 은 2000-01-01 부터 3653일 뒤라 순번 (54+3653) mod 60 = 47, +34일 = 81 mod 60 = 21 을유. 시주: 7시 진시(4), 을일 병(2)+4 = 경진."
+  },
+  {
+    "id": "jie-2010-ipchun-plus",
+    "kind": "jie_plus_1m",
+    "input": { "date": "2010-02-04", "time": "07:49" },
+    "term": "ipchun",
+    "entryKst": "2010-02-04T07:48",
+    "expected": { "year": "경인", "month": "무인", "day": "을유", "hour": "경진" },
+    "handComputation": "표 2010 입춘의 1분 뒤. 사주 해 2010, 26 경인. 인월, 경년 무인. 일주 21 을유, 시주 7시 경진."
+  },
+  {
+    "id": "jie-2010-ipdong-minus",
+    "kind": "jie_minus_1m",
+    "input": { "date": "2010-11-07", "time": "21:42" },
+    "term": "ipdong",
+    "entryKst": "2010-11-07T21:43",
+    "expected": { "year": "경인", "month": "병술", "day": "신유", "hour": "기해" },
+    "handComputation": "표 2010 입동 2010-11-07T21:43 의 1분 앞. 사주 해 2010 경인. 술월(8), 경년 무(4)+8 = 병술. 일주: 2010-01-01 순번 47 + 310일 = 357 mod 60 = 57 신유. 시주: 21시 해시(11), 신일은 무자시부터라 무(4)+11 = 15 mod 10 = 5 기, 기해."
+  },
+  {
+    "id": "jie-2010-ipdong-plus",
+    "kind": "jie_plus_1m",
+    "input": { "date": "2010-11-07", "time": "21:44" },
+    "term": "ipdong",
+    "entryKst": "2010-11-07T21:43",
+    "expected": { "year": "경인", "month": "정해", "day": "신유", "hour": "기해" },
+    "handComputation": "표 2010 입동의 1분 뒤. 해월(9), 경년 무(4)+9 = 정해. 일주 57 신유, 시주 21시 기해."
+  },
+  {
+    "id": "new-year-1990-minus",
+    "kind": "new_year_minus",
+    "input": { "date": "1990-12-31", "time": "23:59" },
+    "term": null,
+    "entryKst": null,
+    "expected": { "year": "경오", "month": "무자", "day": "경오", "hour": "병자" },
+    "handComputation": "1991 입춘(1991-02-04) 전이라 사주 해 1990 경오. 1990 대설(1990-12-07T18:14) 뒤, 1990 소한(1991-01-06T05:28) 전이라 자월(10), 경년 무(4)+10 = 무자. 일주: ZI_HOUR_RULE day_changes_at_00 이라 23:59 도 12월 31일, 1990-01-01 순번 2 + 364일 = 366 mod 60 = 6 경오. 시주: 23시 자시(0), 경일 병(2)+0 = 병자."
+  },
+  {
+    "id": "new-year-1991-plus",
+    "kind": "new_year_plus",
+    "input": { "date": "1991-01-01", "time": "00:00" },
+    "term": null,
+    "entryKst": null,
+    "expected": { "year": "경오", "month": "무자", "day": "신미", "hour": "무자" },
+    "handComputation": "1991 입춘 전이라 사주 해는 그대로 1990 경오(연주는 1월 1일이 아니라 입춘에서 바뀐다). 아직 1990 소한 전이라 자월 무자. 일주: 앞날 6 경오의 다음 7 신미. 시주: 0시 자시(0), 신일은 무자시부터라 무자."
+  },
+  {
+    "id": "zi-1990-0515-2300",
+    "kind": "zi_hour",
+    "input": { "date": "1990-05-15", "time": "23:00" },
+    "term": null,
+    "entryKst": null,
+    "expected": { "year": "경오", "month": "신사", "day": "경진", "hour": "병자" },
+    "handComputation": "사주 해 1990 경오. 1990 입하(1990-05-06) 뒤 망종 전이라 사월(3), 경년 무(4)+3 = 신사. 일주: ZI_HOUR_RULE day_changes_at_00 이라 23:00 은 5월 15일, 1990-01-01 순번 2 + 134일 = 136 mod 60 = 16 경진. 시주: 23시 자시(0), 경일 병(2)+0 = 병자."
+  },
+  {
+    "id": "zi-1990-0515-2359",
+    "kind": "zi_hour",
+    "input": { "date": "1990-05-15", "time": "23:59" },
+    "term": null,
+    "entryKst": null,
+    "expected": { "year": "경오", "month": "신사", "day": "경진", "hour": "병자" },
+    "handComputation": "23:00 케이스와 같다. day_changes_at_00 이라 자정 전까지 5월 15일 경진, 시주 자시 병자. 연주 경오, 월주 신사."
+  },
+  {
+    "id": "zi-1990-0516-0030",
+    "kind": "zi_hour",
+    "input": { "date": "1990-05-16", "time": "00:30" },
+    "term": null,
+    "entryKst": null,
+    "expected": { "year": "경오", "month": "신사", "day": "신사", "hour": "무자" },
+    "handComputation": "자정이 지나 5월 16일, 일주는 앞날 16 경진의 다음 17 신사. 시주: 0시 자시(0), 신일은 무자시부터라 무자. 연주 경오, 월주 신사."
+  }
+]
