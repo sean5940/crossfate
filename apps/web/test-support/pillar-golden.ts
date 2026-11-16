@@ -1,13 +1,13 @@
 // 시험 도움 모듈이라 운영 코드가 import 하지 않는다.
 //
 // 기둥 골든(코드를 돌리지 않고 절입 시각·60갑자 순환·자시 규칙으로 손으로 계산한 기둥)을 읽는다(ADR-0033 6절).
-// 골든은 절기 표를 채우는 TASK-1 이 쓴다. 지금은 빈 배열이다.
+// 골든은 절기 표를 채운 TASK-1 이 손으로 셈해 썼다.
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { computePillars } from "@crossfate/engines";
-import type { BirthInput, JieTermId, SajuPillars } from "@crossfate/engines";
+import { computeAll, computeBirthReadings, computeSajuBirth } from "@crossfate/engines";
+import type { BirthInput, JieTermId, SajuBirthRaw, SajuPillars } from "@crossfate/engines";
 
 /** 기둥 골든 경로. 저장소 뿌리 기준이다. */
 export const PILLAR_GOLDEN_PATH: string = "apps/web/test-support/__fixtures__/pillar-golden.json";
@@ -33,10 +33,31 @@ export function readPillarGolden(): Promise<readonly PillarGoldenCase[]> {
   return Promise.resolve(JSON.parse(text) as PillarGoldenCase[]);
 }
 
+function textOf(raw: SajuBirthRaw): SajuPillars {
+  const text = (pillar: { stem: string; branch: string }) => `${pillar.stem}${pillar.branch}`;
+  return { year: text(raw.year), month: text(raw.month), day: text(raw.day), hour: raw.hour === null ? null : text(raw.hour) };
+}
+
 /**
- * 스텁이다. 판정이 실제로 받은 기둥을 감시 대역으로 읽는 일은 `computePillars` 를 판정 경로에 잇는 TASK-1 이 채운다.
- * 지금은 스텁 `computePillars` 의 빈 기둥을 두 경로 모두에 낸다.
+ * 두 판정 경로가 실제로 받는 기둥.
+ *
+ * - 성격 판정: `computeAxes(input)` 는 `crossRead(computeBirthReadings(input))` 를 읽는다. 그 `saju.raw` 의 기둥이다.
+ * - 개인 운세 판정: 올해·이번 주 운세는 `person-source.ts` 의 `toPerson` 이 `computeSajuBirth(input).raw` 의 일간을 읽고
+ *   결과 화면의 운세 문장은 `computeAll(input, now)` 의 `saju.raw` 를 읽는다. 둘의 기둥이 다르면 던진다.
+ *
+ * 세 값 모두 엔진의 `sajuBirthPillars`(`computePillars` 와 같은 자리)에서 온다. 감시 대역은 각 경로가 넘기는 값을 그대로 붙잡는다.
  */
 export function pillarsSeenByJudgments(input: BirthInput): Promise<{ personality: SajuPillars; fortune: SajuPillars }> {
-  return Promise.resolve({ personality: computePillars(input), fortune: computePillars(input) });
+  const personality = textOf(computeBirthReadings(input).saju.raw);
+  const fortunePerson = textOf(computeSajuBirth(input).raw);
+  const fortuneReading = textOf(computeAll(input, FORTUNE_REFERENCE_TIME).saju.raw);
+  if (JSON.stringify(fortunePerson) !== JSON.stringify(fortuneReading)) {
+    throw new Error(
+      `운세 판정 두 경로의 기둥이 다르다: toPerson ${JSON.stringify(fortunePerson)} / computeAll ${JSON.stringify(fortuneReading)}`,
+    );
+  }
+  return Promise.resolve({ personality, fortune: fortunePerson });
 }
+
+/** 운세 판정 경로를 부를 때 넘기는 기준 시각(테스트 계획 1절 R0). 기둥은 기준 시각과 상관없다. */
+const FORTUNE_REFERENCE_TIME = new Date("2026-11-15T00:00:00+09:00");

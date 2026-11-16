@@ -2,6 +2,7 @@
  * ADR-0033 6절이 정한 공개 이름이 모두 있는지 확인한다. 값을 정한 상수와 경로는 원문과 견준다.
  * 이름은 `.planning/epics/epic-20261115/context/TASK-0a.md` 2절 순서로 든다. 이 표가 PR 본문 V2 표(심볼마다 실제·스텁 한 줄)의 출처다.
  * 상태는 이 task 가 낸 값이다. 「스텁」 은 TASK-1·TASK-2 가 채울 자리이고 「타입」 은 값이 없는 타입 이름이다.
+ * TASK-1 이 절기 표·`jieEntry`·`solarTermDriftMinutes`·`computePillars`·`pillarBasisOf`·`pillarsSeenByJudgments` 를 채워 「실제」 로 옮겼다.
  * 6절의 `SectionSentences`·`FoldedSectionModel.groupRuns`·시험 `sentence data equals audit after`·`solar term table is well formed` 는
  * task 2절이 이 task 에서 제외한 것이라 표에 없다.
  */
@@ -31,15 +32,15 @@ const EXPORT_TABLE: readonly (readonly [string, readonly (readonly [string, Stat
       ["JieTermId", "타입"],
       ["SolarTermEntry", "타입"],
       ["SolarTermTable", "타입"],
-      ["SOLAR_TERM_TABLE", "스텁"],
+      ["SOLAR_TERM_TABLE", "실제"],
     ],
   ],
   [
     "packages/engines/src/solarTerms.ts",
     [
       ["SolarTermBasis", "타입"],
-      ["jieEntry", "스텁"],
-      ["solarTermDriftMinutes", "스텁"],
+      ["jieEntry", "실제"],
+      ["solarTermDriftMinutes", "실제"],
     ],
   ],
   [
@@ -49,8 +50,8 @@ const EXPORT_TABLE: readonly (readonly [string, readonly (readonly [string, Stat
       ["ZI_HOUR_RULE", "실제"],
       ["SajuPillars", "타입"],
       ["PillarBasis", "타입"],
-      ["computePillars", "스텁"],
-      ["pillarBasisOf", "스텁"],
+      ["computePillars", "실제"],
+      ["pillarBasisOf", "실제"],
     ],
   ],
   [
@@ -97,7 +98,7 @@ const EXPORT_TABLE: readonly (readonly [string, readonly (readonly [string, Stat
       ["PillarGoldenKind", "타입"],
       ["PillarGoldenCase", "타입"],
       ["readPillarGolden", "실제"],
-      ["pillarsSeenByJudgments", "스텁"],
+      ["pillarsSeenByJudgments", "실제"],
     ],
   ],
   [
