@@ -10,7 +10,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useReducer, useRef, type CSSProperties, type JSX } from "react";
 
 import { buttonPrimary, card } from "../ui";
-import type { OmikujiDrawCopy } from "./copy";
+import { OMIKUJI_DRAW_COPY_KO, type OmikujiDrawCopy } from "./copy";
 import { postDraw, rememberFreshDraw } from "./draw-client";
 import { drawPageReducer, gaugeValue, initialDrawPageState, type DrawPageEvent, type DrawPageState } from "./draw-state";
 import { motionSupport, requestMotionPermission } from "./gauge";
@@ -205,4 +205,13 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
       )}
     </section>
   );
+}
+
+/**
+ * 서버 페이지가 쓰는 한국어 판이다. 문구 객체에는 `remaining` 같은 함수 칸이 있어
+ * 서버 컴포넌트가 클라이언트 컴포넌트에 props 로 넘기면 직렬화에서 렌더가 실패한다.
+ * 그래서 문구는 클라이언트 쪽에서 붙인다.
+ */
+export function OmikujiDrawPanelKo(props: Omit<OmikujiDrawPanelProps, "copy">): JSX.Element {
+  return <OmikujiDrawPanel {...props} copy={OMIKUJI_DRAW_COPY_KO} />;
 }

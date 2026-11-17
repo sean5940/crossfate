@@ -12,7 +12,7 @@ import { notFound } from "next/navigation";
 import type { JSX } from "react";
 
 import { OMIKUJI_DRAW_COPY_KO } from "@/components/omikuji/copy";
-import { OmikujiDrawPanel } from "@/components/omikuji/OmikujiDrawPanel";
+import { OmikujiDrawPanelKo } from "@/components/omikuji/OmikujiDrawPanel";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import { localePath } from "@/i18n/config";
 import { pageContext } from "@/i18n/server";
@@ -69,7 +69,7 @@ export default async function OmikujiPage({ params }: Params): Promise<JSX.Eleme
       </h1>
       <p className="mt-3 text-base leading-relaxed text-[var(--color-muted)]">{COPY.intro}</p>
       <div className="mt-6">
-        <OmikujiDrawPanel remaining={remaining} lastResultPath={remaining === 0 ? omikujiResultPath(today, 3) : null} copy={COPY} />
+        <OmikujiDrawPanelKo remaining={remaining} lastResultPath={remaining === 0 ? omikujiResultPath(today, 3) : null} />
       </div>
     </main>
   );
