@@ -1,20 +1,23 @@
 /**
  * 광고 열기 시험 대역이다 (ADR-0037 6절). 인수 시험과 비인수 시험이 함께 쓴다.
  *
- * `adUnlockScreenElement` 만 스텁이다(빈 `<div />`). TASK-3 이 운영 route 렌더로 채운다.
+ * `adUnlockScreenElement` 는 운영 결과·궁합 페이지와 결제 화면 본문을 그대로 렌더한다(TASK-3).
  * SSV 쿼리 꼴은 `context/TASK-0a.md` 4절 S4a 주를 따른다. 실제 Google 꼴과 다르면 TASK-1 이 이 대역과 함께 맞춘다.
  */
 
 import { createPrivateKey, sign } from "node:crypto";
 
 import { createElement, type JSX } from "react";
+import { vi } from "vitest";
 
 import { GPT_SCRIPT_SRC, type RewardedAdDriver, type RewardedAdOutcome } from "@/components/ad-unlock/rewarded-ad";
 import type { AppLocale } from "@/i18n/config";
-import { AD_REWARDED_UNIT_PATH_ENV, MONETIZATION_MODE_ENV } from "@/server/ad-unlock/mode";
+import { AD_REWARDED_UNIT_PATH_ENV, MONETIZATION_MODE_ENV, monetizationConfig } from "@/server/ad-unlock/mode";
+import type { MonetizationPageDeps } from "@/server/ad-unlock/page-state";
 import type { SsvKeySource } from "@/server/ad-unlock/ssv";
 import { getAdUnlockStore, type AdUnlockStore } from "@/server/ad-unlock/store";
-import { newAdRequestId } from "@/server/ad-unlock/token";
+import { AD_UNLOCK_COOKIE, newAdRequestId } from "@/server/ad-unlock/token";
+import type { SaleContext } from "@/server/global-launch/sale-offer";
 import type { PremiumProduct, PurchaseStore } from "@/server/purchases/purchase-store";
 
 /** 시험 광고 단위 경로다. */
@@ -137,10 +140,64 @@ export interface AdUnlockScreenInput {
   driver?: RewardedAdDriver;
 }
 
-/** 스텁이다. 빈 `<div />` 를 낸다. */
+/**
+ * 운영 화면을 그 모드·쿠키·시계·접속 나라로 렌더한다. `detail` 은 `product` 의 결제 화면 주소 본문이다.
+ *
+ * 모드·쿠키·저장소·시계는 `process.env` 를 바꾸지 않고 `loadMonetizationSlot` 의 `deps` 로 넘긴다(ADR-0037 7절).
+ * 페이지는 `deps` 를 받지 않으므로 이 호출 동안만 그 함수를 감싸 시험 입력을 끼운다. `driver` 는 서버 렌더 HTML 에 닿지 않아 쓰지 않는다.
+ * 페이지 모듈은 함수 안에서 불러온다. `server-only` 대체가 없는 비인수 시험도 이 파일을 불러오기 때문이다.
+ */
 export async function adUnlockScreenElement(input: AdUnlockScreenInput): Promise<JSX.Element> {
-  void input;
-  return createElement("div");
+  // sale-screens 를 가장 먼저 불러온다. 그 파일의 접속 나라 대체가 그 모듈을 처음 평가하기 전에 등록돼야 걸린다.
+  const screens = await import("@/components/global-launch/__tests__/sale-screens");
+  const pageState = await import("@/server/ad-unlock/page-state");
+  const purchaseStore = await import("@/server/purchases/purchase-store");
+  const { createMemoryAdUnlockStore } = await import("@/server/ad-unlock/memory-store");
+
+  const now = input.now ?? new Date();
+  const deps: Partial<MonetizationPageDeps> = {
+    store: input.stores?.adUnlock ?? createMemoryAdUnlockStore(),
+    purchases: input.stores?.purchases,
+    clock: { now: () => now },
+    config: monetizationConfig(adModeEnv(input.mode)),
+    cookieHeader: input.adUnlockToken ? `${AD_UNLOCK_COOKIE}=${input.adUnlockToken}` : null,
+  };
+  const original = pageState.loadMonetizationSlot;
+  const spies: { mockRestore(): void }[] = [
+    vi.spyOn(pageState, "loadMonetizationSlot").mockImplementation((product, subjectId) => original(product, subjectId, deps)),
+  ];
+  const purchases = input.stores?.purchases;
+  // 리포트 갈래와 구매 읽기도 같은 구매 기록을 보게 한다.
+  if (purchases !== undefined) spies.push(vi.spyOn(purchaseStore, "getPurchaseStore").mockReturnValue(purchases));
+  try {
+    if (input.screen === "detail") return await detailElement(input, now, screens.saleContextOfInput);
+    const make = input.screen === "result" ? screens.resultPageElement : screens.matchPageElement;
+    return await make({ locale: input.locale, country: input.country ?? null, salesOpen: input.salesOpen, id: input.subjectId });
+  } finally {
+    for (const spy of spies) spy.mockRestore();
+  }
+}
+
+/** 결제 화면 route 와 같은 틀로 `checkoutPageContent` 를 그린다. 판매 문맥은 결과 페이지 진입점과 같은 값을 이 호출 동안만 끼운다. */
+async function detailElement(
+  input: AdUnlockScreenInput,
+  now: Date,
+  saleContextOfInput: (input: { locale: AppLocale; country: string | null; salesOpen?: boolean }) => SaleContext,
+): Promise<JSX.Element> {
+  const source = await import("@/server/global-launch/access-country-source");
+  const { checkoutPageContent } = await import("@/components/checkout/checkout-page");
+  const { withI18nProvider } = await import("@/components/open-step/refund-policy-page");
+
+  vi.stubEnv("ENABLED_LOCALES", "ko,en");
+  if (input.salesOpen !== false) vi.stubEnv("GLOBAL_LAUNCH", "on");
+  const ctx = saleContextOfInput({ locale: input.locale, country: input.country ?? null, salesOpen: input.salesOpen });
+  const spy = vi.spyOn(source, "getSaleContext").mockResolvedValue(ctx);
+  try {
+    const content = await checkoutPageContent({ product: input.product, id: input.subjectId, locale: input.locale, now });
+    return withI18nProvider(input.locale, createElement("main", { className: "mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20" }, content));
+  } finally {
+    spy.mockRestore();
+  }
 }
 
 /** 요청을 만들고 `grant` 를 거쳐 열기 기록을 남긴다. `granted` 가 아니면 던진다. */
