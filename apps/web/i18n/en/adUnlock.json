@@ -1,0 +1,13 @@
+{
+  "rewardNotice": "Watch one ad to the end and this detailed reading unlocks in this browser for 30 days. You can still see your basic reading without watching.",
+  "watchButton": "Watch an ad to unlock",
+  "browserNote": "Other browsers that open this link need to watch their own ad.",
+  "checking": "Confirming your ad view",
+  "failNotConfirmed": "We couldn't confirm your ad view. Please try again.",
+  "failNotFinished": "The ad was closed before the end, so the reading didn't unlock. Please try again.",
+  "failOffline": "Your connection dropped, so we couldn't confirm your ad view. Please try again once you're back online.",
+  "unavailable": "No ad is available right now. Please try again in a moment.",
+  "retry": "Try again",
+  "unlockedNote": "Unlocked with an ad in this browser. You can see it without ads until {date}.",
+  "viewDetail": "View detailed reading"
+}

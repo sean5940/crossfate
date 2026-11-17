@@ -6,6 +6,7 @@
  */
 import { pack } from "@crossfate/narrate";
 
+import { AD_UNLOCK_MESSAGES_KO } from "../../components/ad-unlock/messages";
 import { CHECKOUT_LEGAL_MESSAGES_HAEYO_KO } from "../../components/open-step/legal-editions";
 import { OPEN_STEP_CHECKOUT_MESSAGES_KO } from "../../components/open-step/checkout-messages";
 import { HOME_MESSAGES_KO } from "../../components/home/messages";
@@ -241,6 +242,7 @@ export async function listKoreanScreenSentences(): Promise<readonly ScreenSenten
   collectGroup(out);
   collectLegalNotices(out);
   collectOmikuji(out);
+  collect(out, "apps/web/components/ad-unlock/messages.ts", "AD_UNLOCK_MESSAGES_KO", "", AD_UNLOCK_MESSAGES_KO);
   collectNarrate(out);
 
   const seen = new Set<string>();

@@ -27,6 +27,8 @@ export interface ResultBodyProps {
   guideCard: JSX.Element | null;
   reportArea: JSX.Element | null;
   salesOffNotice: JSX.Element | null;
+  /** 광고 모드의 광고 열기 카드. 유료 안내 자리 안에 들어가고 `model.paidSlotContent` 가 `reward_card` 일 때만 그린다. */
+  rewardCard?: JSX.Element | null;
   /** 구획 목록 다음 덩어리. null 이면 모델대로 창작자는 반응 목록, 다른 브라우저는 시기 블록을 그린다. */
   afterSections: JSX.Element | null;
 }
@@ -46,6 +48,7 @@ export function ResultBody({
   guideCard,
   reportArea,
   salesOffNotice,
+  rewardCard = null,
   afterSections,
 }: ResultBodyProps): JSX.Element {
   const entry = model.luckDeepEntryShown ? luckDeepEntry : null;
@@ -83,7 +86,7 @@ export function ResultBody({
     return sections.length === 0 ? [] : [{ id: group.id, heading: group.heading, sections }];
   });
 
-  // 유료 안내 자리는 산 결과면 리포트, 판매가 열렸으면 안내 카드, 판매 불가 나라면 판매 안내 문장이다. null 이면 자리째 없다.
+  // 유료 안내 자리는 산 결과면 리포트, 판매가 열렸으면 안내 카드, 판매 불가 나라면 판매 안내 문장, 광고 모드면 광고 열기 카드다. null 이면 자리째 없다.
   const paidSlotChild =
     model.paidSlotContent === "guide_card"
       ? guideCard
@@ -91,7 +94,9 @@ export function ResultBody({
         ? reportArea
         : model.paidSlotContent === "sales_off"
           ? salesOffNotice
-          : null;
+          : model.paidSlotContent === "reward_card"
+            ? rewardCard
+            : null;
   const after =
     afterSections ??
     (model.reactions ? (

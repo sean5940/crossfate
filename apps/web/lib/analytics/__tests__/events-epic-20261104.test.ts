@@ -113,6 +113,10 @@ describe("ADR-0029 가 정한 분석·구획 상수", () => {
       result_section_open: { section: RESULT_SECTION_KEYS },
       result_section_view: { section: ["timing"] },
       type_cta_click: { cta_position: ["top", "systems", "bottom"] },
+      reward_offer_view: { product: ["luck-deep", "match-deep"], surface: ["result_card", "detail"], locale: ["ko", "en"] },
+      reward_ad_start: { product: ["luck-deep", "match-deep"], surface: ["result_card", "detail"], locale: ["ko", "en"] },
+      reward_ad_granted: { product: ["luck-deep", "match-deep"], locale: ["ko", "en"] },
+      reward_ad_unavailable: { product: ["luck-deep", "match-deep"], locale: ["ko", "en"], reason: ["no_fill", "unsupported"] },
     });
   });
 

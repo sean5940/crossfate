@@ -221,6 +221,36 @@ describe("유료 안내 자리를 둘지", () => {
     const model = assemble(readingWith(3), { epic: { saleOpen: false, salesOffSlot: "omit" } });
     expect([model.paidSlotContent, model.stickyBuyBarShown]).toEqual([null, false]);
   });
+
+  it.each([
+    ["광고 열기 제안", { kind: "ad_offer", unitPath: "/1234567/test_rewarded" }],
+    ["광고로 연 기록", { kind: "ad_unlocked", expiresAt: new Date("2026-12-31T03:00:00.000Z") }],
+  ] as const)("%s이 있으면 산 결과로 넘겨도 광고 카드 자리이고 고정 구매 막대는 없다", (_label, monetization) => {
+    const model = assemble(readingWith(3), { epic: { purchased: true, saleOpen: true, monetization } });
+    expect([model.paidSlotContent, model.stickyBuyBarShown]).toEqual(["reward_card", false]);
+  });
+
+  it("광고 카드 자리면 페이지가 자리를 빼고 시기 뒤 진입을 두라고 넘겨도 자리를 두고 진입은 뺀다", () => {
+    const model = assemble(readingWith(3), {
+      paidSlotShown: false,
+      epic: {
+        luckDeepEntryShown: true,
+        luckDeepEntryHref: "/result/r1#luck-deep",
+        luckDeepEntryLabel: "상세 풀이 보기",
+        saleOpen: false,
+        salesOffSlot: "omit",
+        monetization: { kind: "ad_offer", unitPath: "/1234567/test_rewarded" },
+      },
+    });
+    expect([model.paidSlotShown, model.luckDeepEntryShown, model.luckDeepEntryHref, model.luckDeepEntryLabel]).toEqual([true, false, null, null]);
+  });
+
+  it("광고 모드가 아니라는 판정(unchanged)을 넘기면 그 칸이 없을 때와 같은 모델이다", () => {
+    const epic = { luckDeepEntryShown: true, luckDeepEntryHref: "/result/r1#luck-deep", luckDeepEntryLabel: "상세 풀이 보기" } as const;
+    const without = assemble(readingWith(3), { epic });
+    const unchanged = assemble(readingWith(3), { epic: { ...epic, monetization: { kind: "unchanged" } } });
+    expect(unchanged).toEqual(without);
+  });
 });
 
 describe("유료 안내 자리 입력 정하기", () => {

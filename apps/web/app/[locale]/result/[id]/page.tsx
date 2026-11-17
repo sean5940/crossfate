@@ -6,6 +6,8 @@ import type { JSX, ReactNode } from "react";
 import { computeAll } from "@crossfate/engines";
 import { buildLuckReport, luckyItems, products, systemSummaries, typeNames } from "@crossfate/narrate";
 
+import { getAdUnlockMessages } from "@/components/ad-unlock/messages";
+import { RewardCard } from "@/components/ad-unlock/RewardCard";
 import { LuckyPanel } from "@/components/FortunePanels";
 import { DeleteReading } from "@/components/DeleteReading";
 import { ResultViewTracker } from "@/components/analytics/ResultViewTracker";
@@ -54,6 +56,8 @@ import { isOwner } from "@/lib/ownership";
 import { asAppLocale, parseStartIntent, resolveStartSlot, START_INTENT_PARAM } from "@/lib/start-intent";
 import { getReading } from "@/lib/store";
 import { toSlug } from "@/lib/typeSlug";
+import { adOfferIncludes, withoutPriceSegments } from "@/server/ad-unlock/offer-copy";
+import { loadMonetizationSlot } from "@/server/ad-unlock/page-state";
 import { getWeeklyViewStore, recordWeeklyView } from "@/server/metrics/weekly-views";
 import { legacyBodyOpen } from "@/server/open-step/legacy-body-gate";
 import { getNow } from "@/server/fortune-calendar/now-source";
@@ -235,6 +239,12 @@ export default async function ResultPage({ params, searchParams }: Params) {
   // 결제 화면은 열 해 흐름의 첫 장이 없는 결과(성별 없이 만든 결과)를 결과 화면으로 되돌려 보낸다(`checkout-page.tsx`).
   // 그런 결과에 카드·고정 구매 막대·진입을 그리면 눌러도 제자리로 돌아오는 막힌 길이라 구매 진입을 두지 않는다.
   const sellable = luckReport?.chapters[0] !== undefined;
+  // 광고 열기 갈래는 구매 흔적이 없고 ko·en 화면이며 팔 수 있는 결과에서만 읽는다(ADR-0037). 그 밖에는 이 칸이 비어 결제 모드와 같다.
+  const monetization =
+    reportView.kind === "unchanged" && !legacyBodyOpen(reportView, purchase) && locale === reportLocale && sellable
+      ? await loadMonetizationSlot("luck-deep", id)
+      : undefined;
+  const adSlot = monetization !== undefined && monetization.kind !== "unchanged" ? monetization : null;
   // 안내 카드를 그리는 결과에는 luck-deep 진입을 둔다. 카드 버튼·고정 구매 막대·진입은 모두 같은 결제 화면을 연다.
   const guideCardShown = !slotInput.purchased && slotInput.saleOpen && sellable;
   // 팔 수 없는(성별 없이 만든) 결과에 카드 대신 성별 고르기를 그리는 갈래다. 아래 `guideCard` 의 GenderPick 갈래와 같은 조건이다.
@@ -314,6 +324,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
     // 유형 해설 페이지 주소는 그 로캘의 유형 이름으로 짓는다. 결과에 보이는 이름은 앞말이 붙어 해설 페이지가 못 찾는다.
     typeSlug: toSlug(typeNames(locale)[reading.typeKey]?.name ?? reading.typeBlock.name),
     groupMessages,
+    monetization,
   });
   // 팔 수 없는 결과는 안내 카드 자리에 카드 대신 이 에픽 전 그 자리의 안내(결과를 만든 브라우저의 성별 고르기)만 두고 막대를 숨긴다.
   if (model.paidSlotContent === "guide_card" && !sellable) model = { ...model, stickyBuyBarShown: false };
@@ -338,7 +349,8 @@ export default async function ResultPage({ params, searchParams }: Params) {
       matchHref={localePath(locale, `/invite/${id}`)}
       // ko·en 은 이 에픽 새 문구, 그 밖 로캘은 그 로캘 ui.json 의 궁합 주 버튼 글이다.
       matchLabel={isEpicDictionaryLocale(locale) ? resultDictionary[locale].resultNext.matchButton : t.matchCta}
-      matchNote={matchCtaNote}
+      // 광고 갈래에서는 궁합 안내 줄의 가격 조각을 뺀다. 광고로 여는 화면에 가격을 보이면 사야 한다고 읽힌다.
+      matchNote={adSlot !== null ? withoutPriceSegments(matchCtaNote) : matchCtaNote}
       share={<ShareBar path={`/result/${id}`} />}
       group={groupBlock}
     />
@@ -409,6 +421,21 @@ export default async function ResultPage({ params, searchParams }: Params) {
     ) : view === "paywall" && luckReport ? (
       <LuckReportView report={luckReport} settled={purchase?.settled ?? false} receipt={receipt} t={ui} />
     ) : null;
+  // 광고 모드는 광고 열기 카드다. 「상세 풀이 보기」 는 결제 화면 주소로 가고 광고로 연 본문은 그 주소에서 그린다.
+  const rewardCard =
+    model.paidSlotContent !== "reward_card" || adSlot === null ? null : (
+      <RewardCard
+        slot={adSlot}
+        product="luck-deep"
+        subjectId={id}
+        locale={reportLocale}
+        productName={luckDeepProduct.name}
+        intro={luckDeepProduct.tagline}
+        includes={adOfferIncludes("luck-deep", luckDeepProduct.includes)}
+        messages={getAdUnlockMessages(reportLocale)}
+        detailHref={checkoutHref}
+      />
+    );
   // 판매 불가 나라(EU·영국 등)는 그 판의 판매 안내 문장이다. 결제 화면으로 가는 링크가 없다.
   const salesOffNotice =
     model.paidSlotContent !== "sales_off" ? null : (
@@ -433,6 +460,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
           guideCard={guideCard}
           reportArea={reportArea}
           salesOffNotice={salesOffNotice}
+          rewardCard={rewardCard}
           afterSections={null}
         />
       </div>

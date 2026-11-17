@@ -21,6 +21,9 @@ export type CheckoutProduct = "luck-deep" | "match-deep";
 type InviteRoleValue = InviteRole;
 type MatchShareStateValue = MatchShareState;
 type MatchShareMethodValue = MatchShareMethod;
+type RewardSurface = "result_card" | "detail";
+type RewardLocale = "ko" | "en";
+type RewardUnavailableReason = "no_fill" | "unsupported";
 
 export interface AnalyticsEventParamMap {
   home_view: { layout: "dashboard" };
@@ -37,6 +40,10 @@ export interface AnalyticsEventParamMap {
   match_share_click: { state: MatchShareStateValue; method: MatchShareMethodValue };
   type_page_view: { type_key: TypeKey };
   type_cta_click: { type_key: TypeKey; cta_position: TypeCtaPosition };
+  reward_offer_view: { product: CheckoutProduct; surface: RewardSurface; locale: RewardLocale };
+  reward_ad_start: { product: CheckoutProduct; surface: RewardSurface; locale: RewardLocale };
+  reward_ad_granted: { product: CheckoutProduct; locale: RewardLocale };
+  reward_ad_unavailable: { product: CheckoutProduct; locale: RewardLocale; reason: RewardUnavailableReason };
 }
 
 export type AnalyticsEventName = keyof AnalyticsEventParamMap;
@@ -56,6 +63,10 @@ export const ANALYTICS_EVENT_PARAMS = {
   match_share_click: ["state", "method"],
   type_page_view: ["type_key"],
   type_cta_click: ["type_key", "cta_position"],
+  reward_offer_view: ["product", "surface", "locale"],
+  reward_ad_start: ["product", "surface", "locale"],
+  reward_ad_granted: ["product", "locale"],
+  reward_ad_unavailable: ["product", "locale", "reason"],
 } as const satisfies Readonly<Record<AnalyticsEventName, readonly string[]>>;
 
 export const ANALYTICS_PARAM_VALUES = {
@@ -79,6 +90,10 @@ export const ANALYTICS_EVENT_PARAM_VALUES: Readonly<
   result_section_open: { section: RESULT_SECTION_KEYS },
   result_section_view: { section: ["timing"] },
   type_cta_click: { cta_position: ["top", "systems", "bottom"] },
+  reward_offer_view: { product: ["luck-deep", "match-deep"], surface: ["result_card", "detail"], locale: ["ko", "en"] },
+  reward_ad_start: { product: ["luck-deep", "match-deep"], surface: ["result_card", "detail"], locale: ["ko", "en"] },
+  reward_ad_granted: { product: ["luck-deep", "match-deep"], locale: ["ko", "en"] },
+  reward_ad_unavailable: { product: ["luck-deep", "match-deep"], locale: ["ko", "en"], reason: ["no_fill", "unsupported"] },
 };
 
 /** 이벤트의 허용 키 전부가 허용 값 안일 때만 그 키들을 담은 새 객체를 낸다. 하나라도 밖이면 null 이다. */

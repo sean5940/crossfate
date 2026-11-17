@@ -5,6 +5,7 @@
  * 갈래(impl 판정 7). 위에서부터 차례로 본다:
  * - 결과·궁합이 없으면 404 이고 성별 없이 만든 결과는 그 결과 화면으로 보낸다.
  * - 이미 산 대상(열기 전·연 뒤·결제 확인 없는 무료 기간 기록. 개발용 결제가 이 기록을 남긴다)은 그 결과·궁합 화면으로 보낸다. 판매가 닫힌 언어나 EU·영국 접속이어도 같다.
+ * - 구매 흔적이 없는데 광고 열기 갈래(광고 모드이거나 광고로 연 브라우저)면 판매 판정 없이 광고 열기 화면이나 상세 본문을 그린다(ADR-0037 2.2).
  * - 사지 않았으면 판매 스위치가 꺼진 언어는 404 이고 EU·영국 같은 판매 불가 접속은 결제 불가 안내 한 구획만 그린다.
  * 궁합 미리보기 축 계산처럼 무거운 계산은 이 판정을 모두 지난 뒤에 한다.
  */
@@ -31,6 +32,7 @@ import { defaultPayerName } from "@/lib/checkoutCustomer";
 import { isOwner } from "@/lib/ownership";
 import { findUnlockedPurchase, paymentAdapter } from "@/lib/purchase";
 import { getMatch, getReading, type StoredMatch, type StoredReading } from "@/lib/store";
+import { loadMonetizationSlot } from "@/server/ad-unlock/page-state";
 import { getSaleContext } from "@/server/global-launch/access-country-source";
 import { formatPriceLine, isLocaleClosedOffer, resolveSaleOffer, type SaleOffer } from "@/server/global-launch/sale-offer";
 import { legacyBodyOpen } from "@/server/open-step/legacy-body-gate";
@@ -38,6 +40,7 @@ import { getReportView, type ReportView } from "@/server/open-step/report-view";
 import type { PremiumProduct } from "@/server/purchases/purchase-store";
 import { FIXED_READING_REFERENCE_TIME } from "@/server/reading-reference-time";
 
+import { adCheckoutContent } from "./ad-checkout";
 import { CheckoutScreen } from "./CheckoutScreen";
 import { MINOR_CANCEL_NOTICE_KO } from "./minor-notice";
 import { getCheckoutScreenMessages } from "./screen-messages";
@@ -151,11 +154,13 @@ export async function checkoutPageContent({ product, id, locale, now, phase }: C
   const ui = getMessages(locale).ui;
 
   const reportView = await getReportView(product, id, undefined, locale);
-  const route = checkoutRoute(
-    reportView.kind,
-    resolveSaleOffer(await getSaleContext(locale), product),
-    await findUnlockedPurchase(product, id),
-  );
+  const purchase = await findUnlockedPurchase(product, id);
+  // 광고 열기 갈래는 판매 판정보다 먼저 본다(ADR-0037 2.2). 구매 흔적이 있는 대상은 지금 갈래 그대로다.
+  if (reportView.kind === "unchanged" && !legacyBodyOpen(reportView, purchase)) {
+    const slot = await loadMonetizationSlot(product, id);
+    if (slot.kind !== "unchanged") return adCheckoutContent({ slot, product, id, locale, loadSubject });
+  }
+  const route = checkoutRoute(reportView.kind, resolveSaleOffer(await getSaleContext(locale), product), purchase);
   if (route.kind === "purchased") {
     redirect(publicPath(locale, product === "luck-deep" ? `/result/${id}` : `/match/${id}`));
   }
