@@ -140,6 +140,8 @@ task 의 V 문구는 사용자 의도 그대로 옮겼다. `verify_gate_mapping.
 
 V3 앞뒤 대조: base(37c3349e)의 `corepack pnpm test test/acceptance integration_test/acceptance` 는 1421건 중 38건 실패(이 에픽 9건 = TC-002 (1)·TC-003·005·006·008 의 d1·file, 에픽 밖 29건 = TC-epic-20261104-034·omikuji-draw 005·008·009·010·011·012·014·result-expectation-gap-035). 뒤 수치는 마지막 커밋 뒤 같은 명령으로 잰다(PR 본문에 적는다).
 
+- 결정 기록 (2026-11-18, 하네스): `test/acceptance/ad-open-global/support/subjects.ts` 은 낡았거나 테스트 계획과 달라 이 task 구현 위에서 red 였다. 엔지니어 쓰기 범위 밖이라 이 PR 에서 바꾸지 않았고 QA 시험 수정 task TASK-5(PR #661)가 테스트 계획대로 고쳐 에픽 브랜치에 머지했다. 이 브랜치에 에픽 브랜치를 합쳤고 V 판정은 합친 코드에서 다시 돈 검증 결과를 따른다 <!-- test-fix: TASK-5 -->
+
 ## N. Notes
 
 - stack_references: `~/.ai-config/stacks/nextjs/ui-guidelines.md` `~/.ai-config/references/ui-quality.md` `~/.ai-config/references/infra/cloudflare-workers.md`. 결제 모드 화면 회귀는 TC-001 이 지킨다.
