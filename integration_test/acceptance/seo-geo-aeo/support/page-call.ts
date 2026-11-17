@@ -44,6 +44,7 @@ const SEGMENT_PAGES: Record<string, { dir: string; param?: string }> = {
   match: { dir: "match/[id]", param: "id" },
   invite: { dir: "invite/[id]", param: "id" },
   deleted: { dir: "deleted" },
+  omikuji: { dir: "omikuji" },
 };
 
 export interface PageTarget {
