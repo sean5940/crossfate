@@ -2,12 +2,11 @@
  * 뽑기 난수다 (ADR-0035 2.5·6절). 순수 모듈이다.
  *
  * 난수는 0 이상 2^32 미만 정수를 내는 함수 하나로 받는다. 운영은 Web Crypto, 시험은 시드 난수를 넘긴다.
- * `drawOutcome` 은 TASK-1 이 채운다. 지금은 타입이 허용하는 중립값을 돌려준다.
  */
 
 import { OMIKUJI_VERSES_KO, type OmikujiVerse } from "@/content/omikuji/verses.ko";
 
-import type { OmikujiGrade } from "./grades";
+import { OMIKUJI_GRADES, OMIKUJI_GRADE_WEIGHTS, type OmikujiGrade } from "./grades";
 
 export type RandomSource = () => number;
 
@@ -46,11 +45,28 @@ export interface DrawOutcome {
   verseNo: number;
 }
 
+/** 확률표 합. 만분율이라 10000 이다. */
+const WEIGHT_TOTAL = 10000;
+
+/**
+ * 단계를 먼저 고르고 그 단계의 뽑을 수 있는 글(retired 가 아닌 글)에서 한 편을 고른다.
+ * 난수는 단계에 한 번, 글에 한 번 쓴다. 번호는 배열 순서가 아니라 글의 `no` 다.
+ */
 export function drawOutcome(
   random: RandomSource = cryptoRandom,
   pool: Readonly<Record<OmikujiGrade, readonly OmikujiVerse[]>> = OMIKUJI_VERSES_KO,
 ): DrawOutcome {
-  void random;
-  void pool;
-  return { grade: "botong", verseNo: 0 };
+  const roll = uniformInt(random, WEIGHT_TOTAL);
+  let upTo = 0;
+  let grade: OmikujiGrade = OMIKUJI_GRADES[OMIKUJI_GRADES.length - 1] as OmikujiGrade;
+  for (const candidate of OMIKUJI_GRADES) {
+    upTo += OMIKUJI_GRADE_WEIGHTS[candidate];
+    if (roll < upTo) {
+      grade = candidate;
+      break;
+    }
+  }
+  const drawable = pool[grade].filter((verse) => verse.retired !== true);
+  const verse = drawable[uniformInt(random, drawable.length)] as OmikujiVerse;
+  return { grade, verseNo: verse.no };
 }
