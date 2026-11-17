@@ -14,15 +14,17 @@ import type { OmikujiGrade } from "@/server/omikuji/grades";
 import { OMIKUJI_BRUSH_FONT } from "./brush-font";
 import { OMIKUJI_RESULT_COPY_KO } from "./copy";
 import { OmikujiSaveButton } from "./OmikujiSaveButton";
+import { OmikujiShareBox } from "./OmikujiShareBox";
 import { createShareImageSlot, renderShareImage, type ShareImageSpec } from "./share-image";
 
 export function OmikujiResultActions(props: { spec: ShareImageSpec; grade: OmikujiGrade; shareUrl: string }): JSX.Element {
-  const { spec, grade } = props;
+  const { spec, grade, shareUrl } = props;
   const [slot] = useState(() => createShareImageSlot(() => renderShareImage(spec, undefined, OMIKUJI_BRUSH_FONT.style.fontFamily)));
 
   return (
     <div className="flex flex-col gap-6">
       <OmikujiSaveButton spec={spec} grade={grade} copy={OMIKUJI_RESULT_COPY_KO} slot={slot} />
+      <OmikujiShareBox url={shareUrl} grade={grade} copy={OMIKUJI_RESULT_COPY_KO} imageReady={() => slot.peek()} />
     </div>
   );
 }
