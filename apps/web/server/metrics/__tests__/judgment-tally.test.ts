@@ -96,6 +96,34 @@ describe("판정 집계 계산", () => {
     expect(measured[3]).toBe("결제 시작이 있는 만 14세 미만 결과 1");
     expect((JSON.parse(measured[4] ?? "null") as Record<string, unknown>).childResultsWithPaymentStart).toBe(1);
   });
+
+  it("judgment tally does not count future birth dates as child", () => {
+    const results = [
+      row("adult", "1996-05-17", "2026-11-10T12:00:00+09:00"),
+      row("child", "2012-11-16", "2026-11-15T12:00:00+09:00"),
+    ];
+    const paymentStarts = [{ product: "luck-deep", targetId: "child" }];
+    const base = computeJudgmentTally(
+      { results, paymentStarts, marked: new Set(), paymentStartMeasurable: true },
+      period,
+    );
+
+    // 만든 시각의 KST 날짜(11-15)보다 하루 뒤 생년월일이다. KST 자정 직후라 UTC 날짜로는 11-14 다.
+    const future = row("future", "2026-11-16", "2026-11-15T00:30:00+09:00");
+    const withFuture = computeJudgmentTally(
+      {
+        results: [...results, future],
+        paymentStarts: [...paymentStarts, { product: "year-deep", targetId: "future" }],
+        marked: new Set(),
+        paymentStartMeasurable: true,
+      },
+      period,
+    );
+
+    expect(withFuture.personalResults).toBe(base.personalResults + 1);
+    expect(withFuture.childResults).toBe(base.childResults);
+    expect(withFuture.childResultsWithPaymentStart).toBe(base.childResultsWithPaymentStart);
+  });
 });
 
 async function insertReading(db: D1Database, id: string, birthDate: string | null): Promise<void> {

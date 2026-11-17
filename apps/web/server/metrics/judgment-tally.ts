@@ -38,7 +38,11 @@ export function computeJudgmentTally(
   period: Period,
 ): JudgmentTallyResult {
   const personal = input.results.filter((row) => !input.marked.has(row.id) && inPeriod(row.createdAt, period));
-  const children = personal.filter((row) => ageOnKst(row.birthDate, row.createdAt) < CHILD_AGE_LIMIT);
+  // 만든 시각보다 뒤의 생년월일은 만 나이가 없어 child 로 세지 않는다. 개인 결과 수에는 남는다.
+  const children = personal.filter((row) => {
+    const age = ageOnKst(row.birthDate, row.createdAt);
+    return age >= 0 && age < CHILD_AGE_LIMIT;
+  });
 
   let childResultsWithPaymentStart: number | null = null;
   if (input.paymentStartMeasurable) {

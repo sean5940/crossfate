@@ -252,6 +252,41 @@ describe("미래 생년월일 판정", () => {
     expect(isFutureBirthDate("2026-11-21", kstDawn)).toBe(false);
     expect(isFutureBirthDate("2026-11-22", kstDawn)).toBe(true);
   });
+
+  it("future birth date rejected when gate off", () => {
+    // 기준 나이가 없어도 T0 의 KST 날짜보다 뒤인 생년월일은 꼴이 틀린 입력으로 거절한다.
+    const off = { ko: null, en: null };
+    expect(checkBirthAge({ birthDate: "2026-11-21", locale: "ko", at: T0 }, off)).toEqual({
+      ok: false,
+      reason: "future_date",
+    });
+    expect(checkBirthAge({ birthDate: "2026-11-21", locale: "en", at: T0 }, off)).toEqual({
+      ok: false,
+      reason: "future_date",
+    });
+    expect(checkBirthAge({ birthDate: "2026-11-20", locale: "ko", at: T0 }, off)).toEqual({ ok: true });
+
+    // KST 새벽이면 UTC 날짜는 전날이지만 KST 오늘 날짜는 미래가 아니다.
+    const kstDawn = new Date("2026-11-21T00:30:00+09:00");
+    expect(checkBirthAge({ birthDate: "2026-11-21", locale: "ko", at: kstDawn }, off)).toEqual({ ok: true });
+    expect(checkBirthAge({ birthDate: "2026-11-22", locale: "ko", at: kstDawn }, off)).toEqual({
+      ok: false,
+      reason: "future_date",
+    });
+
+    // 기준 나이가 숫자면 같은 미래 날짜가 이 에픽 전처럼 나이 거절로 걸린다.
+    const on = { ko: 14, en: 13 };
+    expect(checkBirthAge({ birthDate: "2026-11-21", locale: "ko", at: T0 }, on)).toEqual({
+      ok: false,
+      reason: "under_age",
+      minAge: 14,
+    });
+    expect(checkBirthAge({ birthDate: "2026-11-21", locale: "en", at: T0 }, on)).toEqual({
+      ok: false,
+      reason: "under_age",
+      minAge: 13,
+    });
+  });
 });
 
 describe("안내 문구", () => {

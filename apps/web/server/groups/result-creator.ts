@@ -7,7 +7,6 @@ import { isEnabledLocale } from "@/i18n/config";
 import { ownershipSetCookieValue } from "@/lib/ownership";
 import { parseBirthFields } from "@/lib/parse";
 import { deleteReading, saveReading } from "@/lib/store";
-import { isFutureBirthDate } from "@/server/age-gate/age";
 import { checkBirthAge } from "@/server/age-gate/check";
 import { getRequestSmokeMarker } from "@/server/smoke-marker/smoke-marker-source";
 
@@ -52,10 +51,8 @@ export function parseJoinInput(form: FormData): JoinBirthInput | null {
     locale,
   });
   if (!parsed.ok) return null;
-  const at = new Date();
-  if (!checkBirthAge({ birthDate: parsed.input.date, locale, at }).ok) return null;
-  // 기준 나이가 없는 언어판에서도 아직 태어나지 않은 날짜는 막는다.
-  if (isFutureBirthDate(parsed.input.date, at)) return null;
+  // 나이 거절과 아직 태어나지 않은 날짜(`future_date`) 모두 꼴이 틀린 입력으로 본다.
+  if (!checkBirthAge({ birthDate: parsed.input.date, locale, at: new Date() }).ok) return null;
   return parsed.input;
 }
 
