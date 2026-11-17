@@ -19,7 +19,8 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const DIRS = [
-  { base: join(ROOT, "apps/web/i18n"), skip: new Set() },
+  // adUnlock.json 은 광고 열기(ADR-0037)가 켜진 ko·en 에만 둔다. ko↔en 키 짝은 messageKeys.test.ts 가 본다.
+  { base: join(ROOT, "apps/web/i18n"), skip: new Set(["adUnlock.json"]) },
   { base: join(ROOT, "packages/narrate/src/locales"), skip: new Set() },
 ];
 
