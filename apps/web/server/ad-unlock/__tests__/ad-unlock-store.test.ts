@@ -1,9 +1,14 @@
 // @vitest-environment node
-import { describe, expect, it } from "vitest";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+import { afterAll, describe, expect, it } from "vitest";
 
 import { sqliteD1, sqliteD1UpTo, tableColumns } from "@/lib/__tests__/sqliteD1";
 
 import { createD1AdUnlockStore } from "../d1-store";
+import { AD_REWARD_COUNT_FILE_NAME, AD_UNLOCK_FILE_NAME, createFileAdUnlockStore } from "../file-store";
 import { createMemoryAdUnlockStore } from "../memory-store";
 import { AD_REWARD_COUNT_COLUMNS, type AdUnlockStore, type GrantResult, type RewardCountRow } from "../store";
 
@@ -20,9 +25,23 @@ const after = (base: Date, ms: number): Date => new Date(base.getTime() + ms);
 const sortedCounts = (rows: RewardCountRow[]): RewardCountRow[] =>
   [...rows].sort((a, b) => `${a.kstDay}/${a.product}/${a.locale}`.localeCompare(`${b.kstDay}/${b.product}/${b.locale}`));
 
+const tempDirs: string[] = [];
+
+/** 시험마다 새 임시 디렉터리를 만든다. `apps/web/.data` 는 건드리지 않는다. */
+function newTempDir(): string {
+  const dir = mkdtempSync(join(tmpdir(), "ad-unlock-file-store-"));
+  tempDirs.push(dir);
+  return dir;
+}
+
+afterAll(() => {
+  for (const dir of tempDirs) rmSync(dir, { recursive: true, force: true });
+});
+
 const implementations:[string, () => AdUnlockStore][] = [
   ["메모리", () => createMemoryAdUnlockStore()],
   ["D1", () => createD1AdUnlockStore(sqliteD1())],
+  ["파일", () => createFileAdUnlockStore(newTempDir())],
 ];
 
 interface RequestOverrides {
@@ -276,9 +295,13 @@ describe.each(implementations)("광고로 열기 저장소 %s", (_name, create) 
   });
 });
 
-describe("메모리와 D1 의 확정 판정", () => {
-  it("같은 입력을 차례로 넣으면 결과와 행 목록이 메모리와 D1 에서 같다", async () => {
-    const stores = [createMemoryAdUnlockStore(), createD1AdUnlockStore(sqliteD1())];
+describe("메모리와 D1 과 파일의 확정 판정", () => {
+  it("같은 입력을 차례로 넣으면 결과와 행 목록이 메모리·D1·파일에서 같다", async () => {
+    const stores = [
+      createMemoryAdUnlockStore(),
+      createD1AdUnlockStore(sqliteD1()),
+      createFileAdUnlockStore(newTempDir()),
+    ];
     const outcomes: GrantResult[][] = [];
     const lists: unknown[] = [];
 
@@ -304,7 +327,83 @@ describe("메모리와 D1 의 확정 판정", () => {
 
     expect(outcomes[0]).toEqual(["granted", "duplicate", "duplicate", "granted", "expired_request", "unknown_request"]);
     expect(outcomes[1]).toEqual(outcomes[0]);
+    expect(outcomes[2]).toEqual(outcomes[0]);
     expect(lists[1]).toEqual(lists[0]);
+    expect(lists[2]).toEqual(lists[0]);
+  });
+});
+
+describe("파일 저장소의 파일 구성", () => {
+  const TEXT_OF = (dir: string, name: string): string => readFileSync(join(dir, name), "utf8");
+
+  it("확정하면 요청·열기 파일과 건수 파일 둘만 남고 임시 파일은 남지 않는다", async () => {
+    const dir = newTempDir();
+    const store = createFileAdUnlockStore(dir);
+    const requestId = await request(store, 1);
+
+    await claim(store, requestId, 1, after(T0, MINUTE));
+
+    expect(readdirSync(dir).sort()).toEqual([AD_REWARD_COUNT_FILE_NAME, AD_UNLOCK_FILE_NAME]);
+  });
+
+  it("건수 파일에는 요청 ID·토큰·결과 ID·거래 ID 글이 없고 요청·열기 파일에는 건수 칸이 없다", async () => {
+    const dir = newTempDir();
+    const store = createFileAdUnlockStore(dir);
+    const requestId = await request(store, 1);
+    await claim(store, requestId, 1, after(T0, MINUTE));
+
+    const countText = TEXT_OF(dir, AD_REWARD_COUNT_FILE_NAME);
+    const unlockText = TEXT_OF(dir, AD_UNLOCK_FILE_NAME);
+
+    expect([requestId, TOKEN_A, SUBJECT, "tx-1"].filter((value) => countText.includes(value))).toEqual([]);
+    expect(["kstDay", "count"].filter((key) => unlockText.includes(key))).toEqual([]);
+  });
+
+  it("두 파일이 아직 없으면 빈 기록으로 시작한다", async () => {
+    const store = createFileAdUnlockStore(newTempDir());
+
+    expect([await store.listRequestRows(), await store.listUnlockRows(), await store.listRewardCounts()]).toEqual([
+      [],
+      [],
+      [],
+    ]);
+  });
+
+  it("두 파일의 JSON 이 깨져 있으면 새 요청이 그 위에 기록을 다시 쓰고 건수는 빈 채로 읽힌다", async () => {
+    const dir = newTempDir();
+    writeFileSync(join(dir, AD_UNLOCK_FILE_NAME), "{ 깨진 json", "utf8");
+    writeFileSync(join(dir, AD_REWARD_COUNT_FILE_NAME), "{ 깨진 json", "utf8");
+    const store = createFileAdUnlockStore(dir);
+
+    await request(store, 1);
+
+    expect((await store.listRequestRows()).map((row) => row.requestId)).toEqual(["request-00000001"]);
+    expect(await store.listRewardCounts()).toEqual([]);
+  });
+
+  it("같은 요청을 다른 transaction_id 로 동시에 확정하면 하나만 granted 이고 건수는 1 이다", async () => {
+    const store = createFileAdUnlockStore(newTempDir());
+    const requestId = await request(store, 1);
+
+    const results = await Promise.all([
+      claim(store, requestId, 1, after(T0, MINUTE), "tx-1"),
+      claim(store, requestId, 2, after(T0, MINUTE), "tx-2"),
+    ]);
+
+    expect([...results].sort()).toEqual(["duplicate", "granted"]);
+    expect((await store.listRewardCounts()).map((row) => row.count)).toEqual([1]);
+  });
+
+  it("저장소를 다시 열어도 앞서 확정한 기록과 건수가 그대로 읽힌다", async () => {
+    const dir = newTempDir();
+    const first = createFileAdUnlockStore(dir);
+    const requestId = await request(first, 1);
+    await claim(first, requestId, 1, after(T0, MINUTE));
+
+    const reopened = createFileAdUnlockStore(dir);
+
+    expect((await reopened.listRequestRows()).map((row) => row.grantedAt)).toEqual([after(T0, MINUTE)]);
+    expect((await reopened.listRewardCounts()).map((row) => row.count)).toEqual([1]);
   });
 });
 
