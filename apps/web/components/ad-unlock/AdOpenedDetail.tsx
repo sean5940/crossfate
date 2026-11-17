@@ -1,25 +1,42 @@
 /**
  * 광고로 연 상세 풀이 본문 화면이다 (ADR-0037 6절, UX-02 opened). 서버 컴포넌트다.
  *
- * 스텁이다. 아무것도 그리지 않는다. TASK-2 가 채운다.
+ * 제목 → 만료 안내 → 본문(궁합이면 유료 항목 다음 리포트) 순서다. 막 연 화면이면 `AdGrantTracker` 가 확정 이벤트를 한 번 보낸다.
+ * `subjectId` 는 ADR 6절 시그니처에 없던 칸이다. 열림 표시가 상품과 결과 ID 가 둘 다 맞아야 꺼내지므로 함께 받는다.
  */
 
 import type { JSX } from "react";
 
 import type { MatchPaidItemsLabels } from "@/components/open-step/messages";
+import { MatchPaidItemsView } from "@/components/open-step/MatchPaidItemsView";
+import { OpenedReport } from "@/components/open-step/OpenedReport";
 import type { AppLocale } from "@/i18n/config";
 import type { AdOpenedDetailView } from "@/server/ad-unlock/page-state";
 
-import type { AdUnlockMessages } from "./messages";
+import { AdGrantTracker } from "./AdGrantTracker";
+import { unlockedNoteText, type AdUnlockMessages } from "./messages";
+import { uxKeyAd } from "./ux-key";
 
 export interface AdOpenedDetailProps {
   view: AdOpenedDetailView;
+  subjectId: string;
   locale: AppLocale;
   messages: AdUnlockMessages;
   paidItemsLabels?: MatchPaidItemsLabels;
 }
 
-export function AdOpenedDetail(props: AdOpenedDetailProps): JSX.Element | null {
-  void props;
-  return null;
+export function AdOpenedDetail({ view, subjectId, locale, messages, paidItemsLabels }: AdOpenedDetailProps): JSX.Element | null {
+  return (
+    <section>
+      <AdGrantTracker product={view.product} subjectId={subjectId} locale={locale} />
+      <h1 className="font-display text-3xl break-keep text-[var(--color-gold-soft)]">{view.title}</h1>
+      <p data-ux-key={uxKeyAd("02", "unlocked_note")} className="mt-3 text-sm leading-relaxed text-[var(--color-muted)] break-keep">
+        {unlockedNoteText(messages, view.expiresAt, locale)}
+      </p>
+      <div data-ux-key={uxKeyAd("02", "detail_body")}>
+        {view.paidItems !== null && paidItemsLabels !== undefined && <MatchPaidItemsView items={view.paidItems} labels={paidItemsLabels} />}
+        <OpenedReport product={view.product} title={view.title} sections={view.sections} />
+      </div>
+    </section>
+  );
 }

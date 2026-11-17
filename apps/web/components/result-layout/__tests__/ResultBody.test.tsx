@@ -49,14 +49,16 @@ interface Slots {
   guideCard: React.JSX.Element | null;
   reportArea: React.JSX.Element | null;
   salesOffNotice: React.JSX.Element | null;
+  rewardCard: React.JSX.Element | null;
   afterSections: React.JSX.Element | null;
 }
 
-/** 유료 안내 자리의 세 갈래에 서로 다른 글을 넣어 어느 갈래가 그려졌는지 글로 가린다. */
+/** 유료 안내 자리의 네 갈래에 서로 다른 글을 넣어 어느 갈래가 그려졌는지 글로 가린다. */
 const SLOTS: Slots = {
   guideCard: <b>안내 카드</b>,
   reportArea: <b>리포트</b>,
   salesOffNotice: <b>판매 안내</b>,
+  rewardCard: <b>광고 카드</b>,
   afterSections: null,
 };
 
@@ -207,11 +209,11 @@ describe("창작자의 luck-deep 진입", () => {
 });
 
 describe("유료 안내 자리", () => {
-  it("모델이 고른 안내 자리 내용마다 넘겨 준 세 갈래 가운데 그 갈래 하나만 자리 안에 나온다", () => {
-    const shown = (["guide_card", "report_area", "sales_off"] as const).map(
+  it("모델이 고른 안내 자리 내용마다 넘겨 준 네 갈래 가운데 그 갈래 하나만 자리 안에 나온다", () => {
+    const shown = (["guide_card", "report_area", "sales_off", "reward_card"] as const).map(
       (content) => render(modelWith(false, {}, content)).querySelector('[data-ux-key$=".01.paid_slot"]')?.textContent,
     );
-    expect(shown).toEqual(["안내 카드", "리포트", "판매 안내"]);
+    expect(shown).toEqual(["안내 카드", "리포트", "판매 안내", "광고 카드"]);
   });
 
   it("자리를 빼는 모델이면 세 갈래를 넘겨도 자리 요소가 아예 없고 요약 다음 형제가 구획 목록이다", () => {

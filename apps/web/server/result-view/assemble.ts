@@ -5,6 +5,7 @@ import type { ResultLayoutMessages } from "@/components/result-layout/messages";
 import type { AppLocale, SupportedLocale } from "@/i18n/config";
 import resultDictionary from "@/i18n/epic-20261104-result.json";
 import { publicPath } from "@/i18n/public-path";
+import type { MonetizationSlot } from "../ad-unlock/slot";
 import { isLocaleClosedOffer, paidEntryOpenForLocale, type SaleContext, type SaleOffer } from "../global-launch/sale-offer";
 import type { ReportView } from "../open-step/report-view";
 import type { ReactionValue } from "../reactions/reaction-store";
@@ -24,8 +25,8 @@ export type FoldedSectionModel =
   | { id: string; title: string; kind: "sentences"; sentences: readonly string[] }
   | { id: string; title: string; kind: "custom" };
 
-/** 유료 안내 자리에 무엇을 그릴지(ADR-0029 6절). null 이면 자리가 없다. */
-export type PaidSlotContent = "guide_card" | "report_area" | "sales_off" | null;
+/** 유료 안내 자리에 무엇을 그릴지(ADR-0029 6절). null 이면 자리가 없다. `reward_card` 는 광고 모드의 광고 열기 카드다(ADR-0037). */
+export type PaidSlotContent = "guide_card" | "report_area" | "sales_off" | "reward_card" | null;
 
 /**
  * result_body 직계 자식의 순서(ADR-0029 6절). paid_slot 은 paidSlotContent 가 null 이면 없다.
@@ -87,6 +88,8 @@ export function assembleResultBody(input: {
   titleFallback: string;
   typeSlug: string;
   groupMessages: ResultSectionGroupMessages;
+  /** 광고 모드의 유료 안내 자리 판정이다. 없거나 `unchanged` 면 출력이 이 칸이 없던 때와 같다. */
+  monetization?: MonetizationSlot;
 }): ResultBodyModel {
   const { reading, isCreator, saved, messages } = input;
   const items = isCreator ? pickReactionItems(reading.personality.features) : [];
@@ -118,7 +121,10 @@ export function assembleResultBody(input: {
   });
 
   const sections = [...personality, ...rest];
-  const paidSlotContent = paidSlotContentOf(input);
+  // 광고 갈래가 구매·판매 판정보다 먼저다. 영어 판매 닫힘 판에서 페이지가 자리를 빼라고 넘겨도 광고 카드는 그 자리에 둔다(UXDR-0030).
+  // 광고 카드와 시기 특징 뒤 진입이 같은 상품을 두 번 권하지 않게 진입은 끈다.
+  const rewardCard = input.monetization !== undefined && input.monetization.kind !== "unchanged";
+  const paidSlotContent = rewardCard ? "reward_card" : paidSlotContentOf(input);
 
   return {
     fortuneSummary: {
@@ -126,7 +132,7 @@ export function assembleResultBody(input: {
       lines: pickFortuneSummary(reading.yearFortune).lines,
       birthTimeNotice: reading.birthTimeKnown ? null : messages.birthTimeNotice,
     },
-    paidSlotShown: input.paidSlotShown,
+    paidSlotShown: rewardCard || input.paidSlotShown,
     title: resultTitle(input.nickname, reading.locale, input.titleFallback),
     typeBlock: { ...reading.typeBlock, href: typePagePath(reading.locale, input.typeSlug) },
     paidSlotContent,
@@ -135,9 +141,9 @@ export function assembleResultBody(input: {
     reactions,
     timing: { band: reading.timing.band, text: reading.timing.text, itemKey: timingKey, axis: "E2" },
     sections,
-    luckDeepEntryShown: input.luckDeepEntryShown,
-    luckDeepEntryHref: input.luckDeepEntryHref,
-    luckDeepEntryLabel: input.luckDeepEntryLabel,
+    luckDeepEntryShown: !rewardCard && input.luckDeepEntryShown,
+    luckDeepEntryHref: rewardCard ? null : input.luckDeepEntryHref,
+    luckDeepEntryLabel: rewardCard ? null : input.luckDeepEntryLabel,
   };
 }
 
