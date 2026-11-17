@@ -44,6 +44,8 @@ interface Googletag {
   enums: { OutOfPageFormat: { REWARDED: unknown } };
   defineOutOfPageSlot(unitPath: string, format: unknown): GptSlot | null;
   pubads(): GptPubAds;
+  /** 시험 대역에는 없을 수 있어 선택으로 둔다. */
+  enableServices?(): unknown;
   display(slot: GptSlot): unknown;
   destroySlots(slots: GptSlot[]): unknown;
 }
@@ -102,44 +104,47 @@ function attachSsvCustomData(slot: GptSlot, customData: string): boolean {
 
 function showRewardedSlot(googletag: Googletag, unitPath: string, customData: string): Promise<RewardedAdOutcome> {
   return new Promise<RewardedAdOutcome>((resolve) => {
+    let slot: GptSlot | null = null;
+    let pubads: GptPubAds | null = null;
+    let granted = false;
+    let done = false;
+
+    const onRenderEnded: GptListener = (event) => {
+      if (event.slot === slot && event.isEmpty === true) finish(NO_FILL);
+    };
+    const onReady: GptListener = (event) => {
+      if (event.slot !== slot) return;
+      clearTimeout(timer);
+      event.makeRewardedVisible?.();
+    };
+    const onGranted: GptListener = (event) => {
+      if (event.slot === slot) granted = true;
+    };
+    const onClosed: GptListener = (event) => {
+      if (event.slot === slot) finish({ kind: granted ? "closed_after_grant" : "closed_early" });
+    };
+    const listeners: Array<[string, GptListener]> = [
+      ["slotRenderEnded", onRenderEnded],
+      ["rewardedSlotReady", onReady],
+      ["rewardedSlotGranted", onGranted],
+      ["rewardedSlotClosed", onClosed],
+    ];
+
+    // 결과는 한 번만 낸다. 낼 때 시한 타이머와 리스너를 모두 걷고 슬롯을 지운다.
+    function finish(outcome: RewardedAdOutcome): void {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      for (const [type, listener] of listeners) pubads?.removeEventListener(type, listener);
+      if (slot !== null) googletag.destroySlots([slot]);
+      resolve(outcome);
+    }
+
+    // 시한은 명령 줄에 넣기 전에 건다. 스크립트가 불러와졌어도 GPT 가 줄을 비우지 못하면 콜백이 영영 안 돈다.
+    const timer = setTimeout(() => finish(NO_FILL), AD_READY_TIMEOUT_MS);
+
     googletag.cmd.push(() => {
-      let slot: GptSlot | null = null;
-      let pubads: GptPubAds | null = null;
-      let timer: ReturnType<typeof setTimeout> | undefined;
-      let granted = false;
-      let done = false;
-
-      const onRenderEnded: GptListener = (event) => {
-        if (event.slot === slot && event.isEmpty === true) finish(NO_FILL);
-      };
-      const onReady: GptListener = (event) => {
-        if (event.slot !== slot) return;
-        clearTimeout(timer);
-        event.makeRewardedVisible?.();
-      };
-      const onGranted: GptListener = (event) => {
-        if (event.slot === slot) granted = true;
-      };
-      const onClosed: GptListener = (event) => {
-        if (event.slot === slot) finish({ kind: granted ? "closed_after_grant" : "closed_early" });
-      };
-      const listeners: Array<[string, GptListener]> = [
-        ["slotRenderEnded", onRenderEnded],
-        ["rewardedSlotReady", onReady],
-        ["rewardedSlotGranted", onGranted],
-        ["rewardedSlotClosed", onClosed],
-      ];
-
-      // 결과는 한 번만 낸다. 낼 때 시한 타이머와 리스너를 모두 걷고 슬롯을 지운다.
-      function finish(outcome: RewardedAdOutcome): void {
-        if (done) return;
-        done = true;
-        clearTimeout(timer);
-        for (const [type, listener] of listeners) pubads?.removeEventListener(type, listener);
-        if (slot !== null) googletag.destroySlots([slot]);
-        resolve(outcome);
-      }
-
+      if (done) return;
       try {
         slot = googletag.defineOutOfPageSlot(unitPath, googletag.enums.OutOfPageFormat.REWARDED);
         if (slot === null) return finish(UNSUPPORTED);
@@ -148,7 +153,8 @@ function showRewardedSlot(googletag: Googletag, unitPath: string, customData: st
         pubads.setPrivacySettings({ nonPersonalizedAds: true });
         if (!attachSsvCustomData(slot, customData)) return finish(UNSUPPORTED);
         for (const [type, listener] of listeners) pubads.addEventListener(type, listener);
-        timer = setTimeout(() => finish(NO_FILL), AD_READY_TIMEOUT_MS);
+        // 보상형 예제 순서대로 서비스를 켠 뒤 띄운다. 이미 켰으면 GPT 가 다시 켜지 않는다.
+        googletag.enableServices?.();
         googletag.display(slot);
       } catch {
         finish(UNSUPPORTED);

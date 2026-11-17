@@ -10,8 +10,11 @@ const REWARDED_FORMAT = { name: "REWARDED" };
 type Listener = (event: Record<string, unknown>) => void;
 
 /** 가짜 `googletag` 한 벌이다. `emit` 으로 GPT 이벤트를 흉내 내고 슬롯·리스너 상태를 들여다본다. */
-function createFakeGoogletag(options: { slotNull?: boolean; withSetConfig?: boolean; defineThrows?: boolean } = {}) {
-  const { slotNull = false, withSetConfig = true, defineThrows = false } = options;
+function createFakeGoogletag(
+  options: { slotNull?: boolean; withSetConfig?: boolean; defineThrows?: boolean; cmdStuck?: boolean } = {},
+) {
+  const { slotNull = false, withSetConfig = true, defineThrows = false, cmdStuck = false } = options;
+  const calls: string[] = [];
   const listeners = new Map<string, Set<Listener>>();
   const slot: Record<string, unknown> = { addService: vi.fn() };
   if (withSetConfig) slot.setConfig = vi.fn();
@@ -26,18 +29,25 @@ function createFakeGoogletag(options: { slotNull?: boolean; withSetConfig?: bool
   };
   const googletag = {
     apiReady: true,
-    cmd: { push: (callback: () => void) => callback() },
+    // cmdStuck 이면 스크립트는 불러왔어도 GPT 가 명령 줄을 비우지 못한 상태다.
+    cmd: { push: (callback: () => void) => (cmdStuck ? undefined : callback()) },
     enums: { OutOfPageFormat: { REWARDED: REWARDED_FORMAT } },
     defineOutOfPageSlot: vi.fn(() => {
       if (defineThrows) throw new Error("GPT 오류");
       return slotNull ? null : slot;
     }),
     pubads: () => pubads,
-    display: vi.fn(),
+    enableServices: vi.fn(() => {
+      calls.push("enableServices");
+    }),
+    display: vi.fn(() => {
+      calls.push("display");
+    }),
     destroySlots: vi.fn(),
   };
   return {
     googletag,
+    calls,
     slot,
     pubads,
     emit: (type: string, event: Record<string, unknown> = {}) => {
@@ -139,6 +149,7 @@ describe("GPT 보상형 광고 드라이버", () => {
     expect(fake.pubads.setPrivacySettings).toHaveBeenCalledWith({ nonPersonalizedAds: true });
     expect(fake.slot.setConfig).toHaveBeenCalledWith({ rewardedServerSideVerificationOptions: { customData: "req-1" } });
     expect(fake.googletag.display).toHaveBeenCalledWith(fake.slot);
+    expect(fake.calls).toEqual(["enableServices", "display"]);
   });
 
   it("광고가 준비되면 확인 창 없이 바로 보여 준다", async () => {
@@ -227,6 +238,18 @@ describe("GPT 보상형 광고 드라이버", () => {
 
     await vi.advanceTimersByTimeAsync(1);
     expect(shown.outcome()).toEqual({ kind: "unavailable", reason: "no_fill" });
+  });
+
+  it("GPT 가 명령 줄을 끝내 비우지 않아도 8000ms 에 no_fill 을 내고 슬롯을 만들지 않는다", async () => {
+    const fake = createFakeGoogletag({ cmdStuck: true });
+    const shown = await beginShow(fake);
+
+    await vi.advanceTimersByTimeAsync(7999);
+    expect(shown.outcome()).toBeUndefined();
+
+    await vi.advanceTimersByTimeAsync(1);
+    expect(shown.outcome()).toEqual({ kind: "unavailable", reason: "no_fill" });
+    expect(fake.googletag.defineOutOfPageSlot).not.toHaveBeenCalled();
   });
 
   it("광고가 준비되면 시한 타이머를 지워서 오래 보는 동안 no_fill 이 나지 않는다", async () => {
