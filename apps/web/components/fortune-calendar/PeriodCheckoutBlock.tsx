@@ -10,6 +10,7 @@
 import type React from "react";
 
 import { NOTICE_BOX_CLASS } from "@/components/open-step/notice-style";
+import { AGE_LIMIT_OFF_UX_KEYS } from "@/server/age-gate/ux-key";
 import type { PeriodProduct } from "@/server/purchases/purchase-store";
 
 import type { PeriodCheckoutMessages } from "./messages";
@@ -18,6 +19,8 @@ import { checkoutScreenOf, fcKeyAttr, openNoticeElement } from "./ux-key";
 export interface PeriodCheckoutBlockProps {
   product: PeriodProduct;
   messages: PeriodCheckoutMessages;
+  /** 담긴 것 설명 바로 뒤에 그릴 미성년자 안내 글이다. 없으면 그리지 않는다. */
+  minorNotice?: string | null;
   consentInputProps?: Omit<React.InputHTMLAttributes<HTMLInputElement>, "type">;
   payButtonProps?: Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "children">;
   children?: React.ReactNode;
@@ -26,6 +29,7 @@ export interface PeriodCheckoutBlockProps {
 export function PeriodCheckoutBlock({
   product,
   messages,
+  minorNotice,
   consentInputProps,
   payButtonProps,
   children,
@@ -51,6 +55,14 @@ export function PeriodCheckoutBlock({
       <p {...fcKeyAttr(screen, "product_description")} className="mt-3 text-[14px] leading-relaxed">
         {messages.description}
       </p>
+      {minorNotice && (
+        <p
+          data-ux-key={AGE_LIMIT_OFF_UX_KEYS.minorCancelNotice}
+          className="mt-2 text-[14px] leading-relaxed text-[var(--color-muted)]"
+        >
+          {minorNotice}
+        </p>
+      )}
 
       <h3 className="mt-5 text-[13px] font-semibold">{messages.deliveryMethodHeading}</h3>
       <p

@@ -32,11 +32,38 @@ interface Case {
   subjectId: string;
   screen: "02" | "04";
   target: string;
+  keys: readonly string[];
 }
 
+const WEEK_DEEP_KEYS = [
+  "ux.fortune_calendar.02.product_name",
+  "ux.fortune_calendar.02.target",
+  "ux.fortune_calendar.02.price",
+  "ux.fortune_calendar.02.product_description",
+  "ux.fortune_calendar.02.delivery_method",
+  "ux.fortune_calendar.02.withdrawal_notice",
+  "ux.fortune_calendar.02.anyone_opens_notice",
+  "ux.fortune_calendar.02.consent_label",
+  "ux.fortune_calendar.02.consent_checkbox",
+  "ux.fortune_calendar.02.pay_button",
+];
+const YEAR_DEEP_KEYS = [
+  "ux.fortune_calendar.04.product_name",
+  "ux.fortune_calendar.04.target",
+  "ux.fortune_calendar.04.price",
+  "ux.fortune_calendar.04.product_description",
+  "ux.age_limit_off.03.minor_cancel_notice",
+  "ux.fortune_calendar.04.delivery_method",
+  "ux.fortune_calendar.04.withdrawal_notice",
+  "ux.fortune_calendar.04.anyone_opens_notice",
+  "ux.fortune_calendar.04.consent_label",
+  "ux.fortune_calendar.04.consent_checkbox",
+  "ux.fortune_calendar.04.pay_button",
+];
+
 const CASES: readonly Case[] = [
-  { product: "week-deep", subjectId: "m-fc-x", screen: "02", target: "대상: 이 궁합 · 10월 12일(월)부터 시작하는 주" },
-  { product: "year-deep", subjectId: "r-x", screen: "04", target: "대상: 이 결과 · 2026년" },
+  { product: "week-deep", subjectId: "m-fc-x", screen: "02", target: "대상: 이 궁합 · 10월 12일(월)부터 시작하는 주", keys: WEEK_DEEP_KEYS },
+  { product: "year-deep", subjectId: "r-x", screen: "04", target: "대상: 이 결과 · 2026년", keys: YEAR_DEEP_KEYS },
 ];
 const PRICE = "1,000원 · 한 번만 결제";
 
@@ -56,20 +83,7 @@ describe("기간 상품 결제 화면", () => {
 
     const keys = Array.from(container.querySelectorAll("[data-ux-key]")).map((node) => node.getAttribute("data-ux-key"));
 
-    expect(keys).toEqual(
-      [
-        "product_name",
-        "target",
-        "price",
-        "product_description",
-        "delivery_method",
-        "withdrawal_notice",
-        "anyone_opens_notice",
-        "consent_label",
-        "consent_checkbox",
-        "pay_button",
-      ].map((element) => `ux.fortune_calendar.${c.screen}.${element}`),
-    );
+    expect(keys).toEqual(c.keys);
   });
 
   it.each(CASES)("$product 결제 화면의 금액 줄은 1,000원 한 번만 결제다", async (c) => {
