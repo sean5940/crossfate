@@ -6,7 +6,7 @@ import {
   stemElement,
   tenGod,
   tenGodGroup,
-  calendarYearPillar,
+  yearPillar,
   type Stem,
   type TenGod,
   type TenGodGroup,
@@ -79,17 +79,17 @@ describe("dayPillar: 기존 사주 모듈의 일주와 같다", () => {
   });
 });
 
-describe("calendarYearPillar: 양력 해의 세운", () => {
+describe("yearPillar: 양력 해의 세운", () => {
   it("2026·2027·2028 의 순번은 42·43·44 다", () => {
-    expect([2026, 2027, 2028].map((year) => calendarYearPillar(year).index)).toEqual([42, 43, 44]);
+    expect([2026, 2027, 2028].map((year) => yearPillar(year).index)).toEqual([42, 43, 44]);
   });
 
   it("서기 4년은 순번 0(갑자)이다", () => {
-    expect(calendarYearPillar(4).index).toBe(0);
+    expect(yearPillar(4).index).toBe(0);
   });
 
   it("서기 3년은 음수 나머지를 순번 59 로 바로잡는다", () => {
-    expect(calendarYearPillar(3).index).toBe(59);
+    expect(yearPillar(3).index).toBe(59);
   });
 });
 
