@@ -2,14 +2,14 @@
 ---
 doc-type: design-doc
 template-version: design-doc/v1.0
-created: 2026-11-15
-last-reviewed: 2026-11-15
+created: 2026-11-17
+last-reviewed: 2026-11-17
 status: active
 project: crossfate
 stack: null
 epic-key: epic-20261115
 input-docs:
-  - epics/epic-20261115/approvals/DESIGN-epic-20261115@d8d91e27e864b0097c55e977fc027cc54bf73054.md
+  - epics/epic-20261115/approvals/DESIGN-epic-20261115@b38cd15023b32fa289b8fc01b875cb0049214423.md
   - epics/epic-20261115/approvals/PRD-epic-20261115@e46d16f2f561fe9eb7bdb7c84fd387966d219d23.md
 related: []
 supersedes: null
@@ -25,7 +25,7 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 | 단계 | 승인 ID | 승인 blob | 승인 기록 |
 |---|---|---|---|
 | S2 | PRD-epic-20261115 | e46d16f2f561fe9eb7bdb7c84fd387966d219d23 | epics/epic-20261115/approvals/PRD-epic-20261115@e46d16f2f561fe9eb7bdb7c84fd387966d219d23.md |
-| S3 | DESIGN-epic-20261115 | d8d91e27e864b0097c55e977fc027cc54bf73054 | epics/epic-20261115/approvals/DESIGN-epic-20261115@d8d91e27e864b0097c55e977fc027cc54bf73054.md |
+| S3 | DESIGN-epic-20261115 | b38cd15023b32fa289b8fc01b875cb0049214423 | epics/epic-20261115/approvals/DESIGN-epic-20261115@b38cd15023b32fa289b8fc01b875cb0049214423.md |
 
 ## 2. S2 대상 파일
 
@@ -37,22 +37,22 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 
 | Product 경로 | blob |
 |---|---|
-| DESIGN.md | 67b8c1be49e8173299853f69efb22528d361e336 |
-| decisions/adr/0033-judgment-audit-and-solar-terms.md | c52af5fa6089dfda7a3feb1dc91cf3774764df41 |
+| DESIGN.md | 6ae79a35a3896bf7692f3b18490ae89e81514909 |
+| decisions/adr/0033-judgment-audit-and-solar-terms.md | f87bf9a0cc688faf97f3fb03afee1abef485b3b4 |
 | decisions/uxdr/0026-fixed-judgment-copy-in-place.md | 5caf7bce48e1b573800ff04383e7d9311eff33c7 |
 | epics/epic-20261115/analytics-spec.md | 72caf6574ab2f9d8e1d94ba61306894c6b72ecda |
 | epics/epic-20261115/criteria.json | 263ef8d94483fedca2277f7bff011f69d4f47a74 |
 | epics/epic-20261115/release.json | c0d65f4d31f0c1281eabde7d6208db4ca35f419b |
-| epics/epic-20261115/test-plan.md | 1818edaa9cbb5cf6df2c1a66df14fec23f050c39 |
-| epics/epic-20261115/ux/analysis.md | 7727602d1a95be6d322579c288b11f3c4c36fc58 |
+| epics/epic-20261115/test-plan.md | 298671af69477a7e83356bfa34fa2948a81ca230 |
+| epics/epic-20261115/ux/analysis.md | a9bfbfed85e9be991ab2c999e90d64c320f99390 |
 | epics/epic-20261115/ux/flows.json | 9ca200cbfeb8b60dd0c7b5ac6f311e148aaa861a |
 | epics/epic-20261115/ux/keys.md | d00dc7824d7c5bbdee830abc488fdd1b44bda464 |
 | epics/epic-20261115/ux/screens/UX-epic-20261115-01.default.png | bd6ce900c80da9cc3ea4fcc68453e2f6adf53814 |
-| epics/epic-20261115/ux/screens/UX-epic-20261115-01.md | daa161805cebcaacfafd8635776d18e365082d1b |
+| epics/epic-20261115/ux/screens/UX-epic-20261115-01.md | d55f61b8a0ee1ab779089d1fe810db82d5471ff9 |
 | epics/epic-20261115/ux/screens/UX-epic-20261115-01.shared.png | 3f24b89b067727dbe1b10191355ceeb7d2d754dd |
 | epics/epic-20261115/ux/screens/UX-epic-20261115-02.default.png | 0b4b13a83f900482c5b1eb0fd1cb4bf6d516700c |
-| epics/epic-20261115/ux/screens/UX-epic-20261115-02.md | 1b36f20141d80c5a2386a292f6139adddb44ccb3 |
-| epics/epic-20261115/ux/screens/source.json | 0ed4b184eca36dc42a3e8f45b70cd6a77d349417 |
+| epics/epic-20261115/ux/screens/UX-epic-20261115-02.md | c7aef0c47186983a58ac00d43ba83a01fefed968 |
+| epics/epic-20261115/ux/screens/source.json | 0819b6051c3189300117c735d9e3b169e3380175 |
 | epics/epic-20261115/ux/screens/source/claude-design/UX-epic-20261115-01.default.dc.html | 70f81c2ae34ec48ec101b03dfd8733d7d989a57a |
 | epics/epic-20261115/ux/screens/source/claude-design/UX-epic-20261115-01.shared.dc.html | 06a842fe33e8206e8d9f0cbeeb8ed605b07db6d1 |
 | epics/epic-20261115/ux/screens/source/claude-design/UX-epic-20261115-02.default.dc.html | 44ed79712615479f6f4f7e1f94e5f688366fd655 |
@@ -65,7 +65,7 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 
 ### 4.1 UX-epic-20261115-01 개인 결과 화면(판정을 고친 문장)
 
-- 출처: `epics/epic-20261115/ux/screens/UX-epic-20261115-01.md` (승인 blob `daa161805cebcaacfafd8635776d18e365082d1b`)
+- 출처: `epics/epic-20261115/ux/screens/UX-epic-20261115-01.md` (승인 blob `d55f61b8a0ee1ab779089d1fe810db82d5471ff9`)
 - decided-by: UXDR-0026
 - `na:` 상태: loading, empty, error, offline
 
@@ -109,7 +109,7 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 
 ### 4.2 UX-epic-20261115-02 luck-deep 결제 화면(바꾸지 않음)
 
-- 출처: `epics/epic-20261115/ux/screens/UX-epic-20261115-02.md` (승인 blob `1b36f20141d80c5a2386a292f6139adddb44ccb3`)
+- 출처: `epics/epic-20261115/ux/screens/UX-epic-20261115-02.md` (승인 blob `c7aef0c47186983a58ac00d43ba83a01fefed968`)
 - decided-by: UXDR-0026
 - `na:` 상태: loading, empty, error, offline
 
@@ -149,7 +149,7 @@ Decision 절 원문:
 
 ### 4.4 프로젝트 DESIGN.md
 
-- 출처: `DESIGN.md` (승인 blob `67b8c1be49e8173299853f69efb22528d361e336`)
+- 출처: `DESIGN.md` (승인 blob `6ae79a35a3896bf7692f3b18490ae89e81514909`)
 
 원문:
 
@@ -336,6 +336,7 @@ Decision 절 원문:
 > - 흔들기 게이지(draw-gauge, UXDR-0028): ink-soft 홈에 border 1px(card 위 3.45:1), 채움은 text 색 한 색(홈 위 12.83:1). 높이 20, 알약. `role="progressbar"` 와 `aria-valuenow` 로 진행을 읽힌다. 움직임 줄이기면 채움을 단계로 끊어 바꾼다. 장밋빛을 쓰지 않는다(누를 곳이 아니다).
 > - 화선지 판(ink-paper, UXDR-0028): 뽑기 결과 화면에 하나. card 바탕·line 테두리·반경 16 의 판 안에 위에서부터 붓글씨 시조 세 줄, 오른쪽 끝에 낙관, 판 너비의 수묵화. 판 안에 다른 상자를 넣지 않는다. 수묵화는 먹 한 색이고 그림 위쪽 절반을 옅게 비워 둔다. 일곱 단계 모두 같은 판·같은 색이고 길흉을 색으로 가르지 않는다.
 > - 낙관(seal): 48px 정사각, 반경 6, gold-soft 바탕에 card 글자(7.52:1) 16px 제목 서체로 단계 이름 두 글자. 인주 빛을 장밋빛 진한 쪽에서 가져왔다. 화면에서 장식이라 `aria-hidden`, 단계 이름은 h1 이 말한다. 주 버튼(gold 채움)과 같은 화면에 있지만 버튼 모양이 아니고 크기가 작아 누를 곳으로 읽히지 않는다.
+> - 출처 줄(UXDR-0032, epic-20261115-i2): 결과 화면 근거 보기 안에서 판정 하나가 따른 출처를 밝히는 글 줄 묶음. 위쪽 line 1px 구분선과 12px 띄움 아래 줄 사이 4px 로 판정 이름(본문 14px 700, text) → 라벨 「따른 문헌」(13px, muted) → 문헌 이름(16px 600, text) → 규칙 요지(16px, text)를 쌓는다. 출처를 정하지 못한 판정은 라벨·문헌 이름·요지 대신 자체 해석 문장(16px, text) 한 줄이다. 상자·배지·아이콘·왼쪽 색 줄을 두지 않고 문헌 판정과 자체 해석 판정을 색으로 가르지 않는다. 근거 보기 면이 ink 든 ink-soft 든 text·muted 가 본문 합격이다.
 > - 절 제목(`h2`)은 제목 서체 24px·행간 1.3 이다. 유형 페이지의 기존 다섯 절 제목 크기가 코드에서 다르면 코드 값을 따르고 이 줄을 고친다.
 >
 > ## 화면 규칙 (UI/UX 개선 기준)
@@ -408,6 +409,7 @@ Decision 절 원문:
 > | 동의 배너 | 짙은 바탕 전체 폭 띠에 밝은 「모두 허용」 주 버튼과 회색 「거부」 글자 링크, 또는 가운데 모달 | 예. 흔한 쿠키 배너 키트이고 허용 쪽으로 모는 꼴이다 | card 띠에 같은 꼴 조용한 버튼 둘(muted 테두리). 모달·뒤 덮개 없이 페이지를 그대로 쓰게 했다(REQ-epic-20261102-022·027) |
 > | 뽑기 결과(omikuji) | 크림·양피지 바탕에 기울인 세리프 시조, 테라코타 인장, 단계마다 다른 색 카드 | 예. 「동양풍 운세」 를 들으면 맞히는 모양이고 크림 + 세리프 + 테라코타는 Claude 흔적 그대로다 | 바탕을 크림이 아니라 흰 화선지(card)로, 글자를 세리프가 아니라 운영자가 정한 붓글씨 꼴로, 인장을 테라코타가 아니라 gold-soft(색상각 약 343°)로 두었다. 단계 색을 나누지 않고 같은 판에 이름과 낙관 글자로만 가른다(UXDR-0028). 붓글씨·수묵화 자체는 주제(운영자 결정)가 정한 재료라 흔적으로 세지 않는다 |
 > | 흔들기 화면 | 흔드는 폰 그림·뽑기 통 일러스트와 반짝이는 별, 퍼센트 큰 숫자 | 예. 장식 그림과 큰 숫자 히어로 | 그림 없이 먹색 게이지 하나와 문장 한 줄. 진행 숫자를 보이지 않고 게이지가 말한다 |
+> | 판정 출처 표기 | 문장마다 「검증됨」 배지나 각주 번호, 왼쪽 색 줄을 두른 인용 상자에 기울인 문헌 구절, 출처 없는 판정은 회색으로 흐리게 | 예. 의미 없는 배지·왼쪽 색 줄·색만으로 상태 가르기 흔적이고 상태 배지 짝은 대비 미달이다(U-15) | 근거 보기 안에만 line 구분선 아래 글 줄로 둔다. 문헌 본문은 옮기지 않고 서명과 자기 말 요지만, 자체 해석은 같은 글자색의 문장 한 줄로 밝힌다(UXDR-0032) |
 > | 흉 결과 | 어두운 먹 바탕 + 붉은 경고, 「액운을 막으려면」 버튼 | 예. 공포로 결제에 모는 운세 키트 | 길과 같은 판, 위로하는 풀이, 「오늘 해 볼 일」 한 줄. 불태우기·가격 없음(Q-omikuji-draw-01 답). 흉 문구 금지어 표는 UX-omikuji-draw-02 명세에 있다 |
 >
 > 판정 요약: AI 기본값과 겹치는 곳은 셋이다. 아이보리 바탕 자체(크림 바탕 흔적), 위쪽 두 색 빛(번짐 배경 흔적), 분홍·라일락이라는 카테고리 클리셰다. 비켜 간 곳은 세리프 제거, 테라코타가 아닌 장밋빛(색상각 약 347°), 라일락·살구를 글자와 버튼이 아니라 면에만 쓰는 것, 둥근 고딕 제목이다. 이것으로 닮음이 없어졌다고 말하지 않는다. 남은 흔적은 영문 대문자 눈썹(U-04)과 고지 띠 왼쪽 줄(U-13)과 결제 구획의 그라데이션 상자(U-05)이고 시안 단계의 추측 시험과 독립 검토에서 다시 판정한다.

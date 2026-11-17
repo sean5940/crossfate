@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-15
 last-reviewed: 2026-11-15
-status: todo
+status: dropped
 epic-key: epic-20261115
 task-id: TASK-2
 deps: [TASK-0m]
@@ -65,3 +65,14 @@ REQ-epic-20261115-002·003(판정·문장 고치기), 004(결과 화면), 005·0
 - 렌더 스냅숏: 묶음 `div` 와 바뀐 문장 때문에 앞 에픽 결과 화면 렌더 골든(`test/acceptance/fortune-calendar/__golden__/*.result.html`, `test/acceptance/seo-geo-aeo/__golden__/private-result.ko.html`, 유형 페이지 본문 골든 `test/acceptance/seo-geo-aeo/__golden__/body-text/**` 등)이 깨질 수 있다. 그 파일이 Product `pipeline.yaml` 의 `owns.qa.snapshots` glob 에 들면 이 PR 에서 `-u` 로 다시 뽑는다(ADR-0054). 들지 않으면 고치지 않고 깨진 파일 목록을 적어 `BLOCK_REASON=needs_test_fix` 로 끝낸다.
 - TASK-1 과 나란히 돈다. 둘 다 `selection-base.json` 을 다시 뽑을 수 있다. 늦게 머지되는 쪽이 epic root 를 받아 다시 뽑는다.
 - 남은 위험: `mismatch` 행이 많으면 한 워커 세션(3600초)에 끝나지 않을 수 있다. 그때 needs_human 으로 멈추고 사람이 판정 고치기와 화면 묶음을 나누는 재계획을 정한다.
+
+### blocked 사유 (2026-11-16)
+
+멈춘 이유: 워커가 task 명세의 빈 곳 때문에 멈췄다 (`spec_gap`)
+재개 조건: task 명세를 보강한 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=spec_gap · 워커가 적은 이유: 대조표 16행이 모두 unverifiable(고칠 mismatch 판정 0건)이라 판정 고치기 범위가 비었다. 그래서 task V1·V2(TC-002·003·004·007)가 머리 단언에서 실패하고, 대조표를 고치는 일은 task 범위 밖이다. · 세션 2d035a7b-c140-48d4-a317-86a0de71f1c3 · 기록: ultra_run_one (2026-11-16)
+
+### 시간 상자로 뺌 (2026-11-17)
+
+사유: timebox. 증분 기한 2026-11-15T22:47:56+09:00 에 이 task 가 끝나지 않아 하네스가 계획에서 뺐다(dropped)
+다음 증분으로 미룬 AC: AC-epic-20261115-002, AC-epic-20261115-003, AC-epic-20261115-004, AC-epic-20261115-005, AC-epic-20261115-006, AC-epic-20261115-007, AC-epic-20261115-008

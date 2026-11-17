@@ -3,7 +3,7 @@
 doc-type: task-index
 template-version: task-index/v1.0
 created: 2026-11-15
-last-reviewed: 2026-11-15
+last-reviewed: 2026-11-17
 status: active
 epic-key: epic-20261115
 input-docs:
@@ -38,11 +38,11 @@ python3 ~/.ai-config/scripts/task_index_sync.py verify epic-20261115   # 어긋�
 
 | Task | 제목 | 상태 | 의존성 | 검증 항목 수 |
 |---|---|---|---|---|
-| [TASK-0a](./TASK-0a.md) | ADR-0033 6절 새 심볼을 스텁으로 두고, 대조표 `JUDGMENT_AUDIT` 와 그 표에서 끌어내는 목록·판정 골든·회귀 기준·시험 도움 모듈을 실제로 채운다(대조 task) | todo | _N/A_ | 5 |
-| [TASK-0d](./TASK-0d.md) | 테스트 계획의 TC 아홉을 인수 테스트로 쓰고, 시험 환경을 확인하는 env 시험과 base 커밋에서 뽑는 시험 골든 둘(`axes-keys.json`·바꾸기 전 결과 덤프)을 둔다 | todo | TASK-0a | 5 |
-| [TASK-0m](./TASK-0m.md) | 진입 웨이브(스텁·대조표·회귀 기준·인수 테스트)가 epic root 에 머지된 것을 확인하는 머지 게이트 | todo | TASK-0a, TASK-0d | 2 |
-| [TASK-1](./TASK-1.md) | KASI 절입 시각 표를 받아 커밋하고, 모든 기둥 계산을 `computePillars` 하나로 모아 연주·월주를 그 표의 분 단위 절입 시각에서 바꾼다 | todo | TASK-0m | 5 |
-| [TASK-2](./TASK-2.md) | 대조표의 `mismatch` 판정만 출처 규칙으로 고치고 뜻이 반대인 문장을 `after` 로 바꿔 쓰며, 결과 화면 구획 본문에 모양 없는 묶음 셋을 단다 | todo | TASK-0m | 6 |
+| [TASK-0a](./TASK-0a.md) | ADR-0033 6절 새 심볼을 스텁으로 두고, 대조표 `JUDGMENT_AUDIT` 와 그 표에서 끌어내는 목록·판정 골든·회귀 기준·시험 도움 모듈을 실제로 채운다(대조 task) | done | _N/A_ | 5 |
+| [TASK-0d](./TASK-0d.md) | 테스트 계획의 TC 아홉을 인수 테스트로 쓰고, 시험 환경을 확인하는 env 시험과 base 커밋에서 뽑는 시험 골든 둘(`axes-keys.json`·바꾸기 전 결과 덤프)을 둔다 | done | TASK-0a | 5 |
+| [TASK-0m](./TASK-0m.md) | 진입 웨이브(스텁·대조표·회귀 기준·인수 테스트)가 epic root 에 머지된 것을 확인하는 머지 게이트 | done | TASK-0a, TASK-0d | 2 |
+| [TASK-1](./TASK-1.md) | KASI 절입 시각 표를 받아 커밋하고, 모든 기둥 계산을 `computePillars` 하나로 모아 연주·월주를 그 표의 분 단위 절입 시각에서 바꾼다 | done | TASK-0m | 5 |
+| [TASK-2](./TASK-2.md) | 대조표의 `mismatch` 판정만 출처 규칙으로 고치고 뜻이 반대인 문장을 `after` 로 바꿔 쓰며, 결과 화면 구획 본문에 모양 없는 묶음 셋을 단다 | dropped | TASK-0m | 6 |
 
 ## 3. 실행 순서
 
@@ -90,6 +90,12 @@ TASK-0d(QA)가 TC 아홉을 모두 쓴다(N절 「lite 에서 바꾼 것」). �
 
 ## N. Notes
 
+- 2026-11-17 S3 를 세 번째로 다시 승인(DESIGN-epic-20261115@d8d91e2)한 뒤의 S4a 재계획 반복 1. 입력 사본에 `findings/` 가 없어 직전 findings 는 없고 questions.md 에 열린 질문이 없다.
+  - 상류 대조: 입력 PRD(blob e46d16f)·UXDR-0026(blob 7b238bc)·keys.md(blob d00dc78)는 지난 계획 입력과 같다. ADR-0033(blob f87bf9a)·테스트 계획(blob 298671a)·화면 명세 UX-epic-20261115-01(blob d55f61b)·02(blob c7aef0c)는 N절에 재실행 줄만 늘었고 이 계획이 기대는 ADR 2절·6절·7절, TC 001~009 의 범위·오라클·링크·`baseline: green` 표지, 화면 Key 셋이 그대로다. 그래서 task 분해·deps·V·TC 배정을 바꾸지 않았다. task 파일은 시점 박제라 본문을 고치지 않았고 이 INDEX 의 2절 상태 칸만 task 파일에 맞췄다.
+  - 실행 상태: TASK-0a·0d·0m·1 은 검증된 done 이다. TASK-0a 대조표 16행(기둥 1·성격 5·재물 5·사업 5)이 모두 `unverifiable`(근거 보기가 규칙 출처를 적지 않음)이라 `FIXED_SYSTEMS`·`DEPENDENT_SYSTEMS`·`FIXED_TRAIT_AXES` 가 빈 목록이다(`impl/TASK-0a.md`). TASK-2 는 고칠 `mismatch` 판정이 0 이라 `spec_gap` 으로 멈췄고 시간 상자(기한 2026-11-15T22:47:56+09:00)가 dropped 로 뺐다. 미룬 AC 는 AC-epic-20261115-002~008 이고 미룸 기록(WVR `defer: timebox`)이 S5 AC 표에서 제외로 적는다. 이 증분에 남는 must AC 는 AC-epic-20261115-001(TASK-1, TC-001)이다.
+  - TASK-2 를 todo 로 되살리지 않은 까닭: 상류(대조표의 출처 부재)가 바뀌지 않아 되살리면 같은 머리 단언에서 다시 `spec_gap` 으로 멈춘다. 근거 보기 출처를 정하고 성격·재물·사업 판정을 다시 대조하는 일은 다음 증분(epic-20261115-i2, ADR-0033 N절 「01 N절이 적은 근거 보기 출처 줄(UXDR-0032)」)이 맡는다. 상류 확인 요청 넷째(`mismatch` 0)는 TASK-0a 결정 기록대로 열지 않았다.
+  - 새로 claim 할 task 가 없어 `context/TASK-<n>.md` 사본의 ADR 해시(옛 blob)를 고치지 않았다. 바뀐 ADR 부분이 N절 기록 줄뿐이라 사본 내용과 어긋나지 않는다.
+  - 드레인 설정 `ultra.config.json` 은 Source 루트 정본으로 이어진 심볼릭 링크로 있어 읽지도 고치지도 않았다.
 - 첫 계획(S4a 반복 1). 입력 사본에 `findings/` 가 없어 직전 findings 는 없다. questions.md 에 열린 질문이 없다. 이 세션은 Source 저장소를 읽었다(5절 값은 `context/TASK-0a.md` 5절).
 - lite 에서 바꾼 것: TASK-0b 를 두지 않는 것은 lite 그대로다. 단 lite 는 TASK-0a(엔지니어)가 인수 테스트를 쓰게 하는데, 이 저장소의 인수 시험 경로는 Product `pipeline.yaml` `owns.qa.source` 에 들어 엔지니어 PR 이 쓰면 `foreign_owned` 다(type-intro-pages-32 S4a 반복 1 findings `task_path_foreign` 과 같다). 그래서 진입 웨이브의 QA task TASK-0d(deps 0a)가 `authors` 로 자동 TC 아홉을 가진다(`plan-qa-03`: QA 소유, 스텁 task 에 의존). 게이트 밖 task 는 넷(0a·0d·1·2)이다.
 - TASK-0a 의 V 에 「인수 테스트를 CI 필수 체크에서 빼는 명령」(`plan-infra-07`): 필수 체크 CIC-0001 은 이미 `corepack pnpm test --exclude '**/acceptance/**'` 로 인수 테스트를 뺀다(`.github/workflows/ci.yml` 49행, ADR-0033 7절). TASK-0a V1 이 그 다섯 명령이 green 인지 본다. vitest 판의 제외 꼴이 ADR-0009 의 `--exclude-tags acceptance` 와 같은 뜻이다.

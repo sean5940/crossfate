@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-15
 last-reviewed: 2026-11-15
-status: todo
+status: done
 epic-key: epic-20261115
 task-id: TASK-0a
 deps: []
@@ -18,6 +18,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-epic-20261115-TASK-0a-70251fb3d6df
 ---
 
 # TASK-0a: ADR-0033 6절 새 심볼을 스텁으로 두고, 대조표 `JUDGMENT_AUDIT` 와 그 표에서 끌어내는 목록·판정 골든·회귀 기준·시험 도움 모듈을 실제로 채운다(대조 task)
@@ -68,3 +69,21 @@ lite 경로(ADR-0028) 진입 웨이브의 첫 task 이자 ADR-0033 이 말하는
 - 회귀 기준을 이 task 가 뽑는 까닭: 테스트 계획은 시험 작성 task 가 뽑는다고 적었지만 ADR-0033 6절 경로(`apps/web/test-support/__fixtures__/`)가 엔지니어 소유라 QA task 가 쓰지 못한다. 이 task 는 판정 코드를 바꾸지 않으므로 이 판이 epic root 가 갈라진 main 커밋(`bf5ee444`)의 판정과 같다. `baseCommit` 에는 그 커밋을 적는다.
 - `FIXED_SYSTEMS`·`DEPENDENT_SYSTEMS`·`FIXED_TRAIT_AXES` 와 끌어내는 함수를 스텁이 아니라 실제로 두는 까닭: 테스트 계획 N절이 `baseline: green` 인 TC-006·007 이 작성 시점에 이 값을 읽어야 선다고 적었다.
 - 남은 위험: 대조표 행이 많고 출처 글을 옮겨 적는 일이라 한 워커 세션(3600초)에 끝나지 않을 수 있다. 끝나지 않으면 needs_human 으로 멈추고 사람이 대조표만 떼는 재계획을 정한다(lite 묶음 상한 다섯 안에서 한 자리가 남는다).
+
+### blocked 사유 (2026-11-15)
+
+멈춘 이유: 워커가 task 명세의 빈 곳 때문에 멈췄다 (`spec_gap`)
+재개 조건: task 명세를 보강한 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=spec_gap · 워커가 적은 이유: 근거 보기가 규칙 출처를 적지 않아 모든 행이 unverifiable(mismatch 0, FIXED_TRAIT_AXES 빈 목록)이고 SentenceSource.system 이 판정을 가리키지 않아 6절 행 열쇠를 정할 수 없음 — ADR-0033 N절 상류 확인 요청 넷째·첫째 · 세션 2169f4ee-0d7c-4457-bf03-75d4883246ef · 기록: ultra_run_one (2026-11-15)
+
+### blocked 사유 (2026-11-15)
+
+멈춘 이유: PR 이 이 task 역할의 소유 범위 밖이나 다른 역할 소유 경로를 바꿨다(또는 세션이 메인 체크아웃·상태를 바꿨다) (`scope_violation`)
+재개 조건: 범위 밖 변경을 PR 에서 빼거나 소유 역할의 task 로 옮긴 뒤 todo 로 되돌린다
+근거: PR #616 · head 3a8f1e2 · scope: {"foreign": [{"evidence": "harness_write:hw-20261115221924-29225-62ba1962", "kind": "cross_epic", "path": "decisions/adr/0036-age-gate-switch.md", "repo": "product"}, {"evidence": "harness_write:hw-20261115221924-29225-62ba1962", "kind": "cross_epic", "path": "epics/age-limit-off/analytics-spec.md", "repo": "product"}, {"evidence": "harness_write:hw-20261115221924-29225-62ba1962", "kind": "cross_e… · 검증: sdlc_task_verify (2026-11-15)
+
+### 검토 지적 재작업 (2026-11-15)
+
+무슨 일: 독립 검토의 차단 finding 이 반증에서 살아남았다. 막지 않고 task 를 todo 로 되돌렸다(재작업 1/2회째)
+다음: 이 task 를 집은 워커가 열린 PR #616 가지를 이어 받아 아래 지적을 고친 커밋을 push 한다. 지적이 구현 문서·PR 본문의 기록과 실제가 어긋난다는 것이면 기록을 사실대로 고친다. 지적이 틀렸다고 판단하면 코드를 바꾸지 말고 구현 문서 6절에 반박 근거(파일·줄·명령 출력)를 적은 커밋을 push 한다
+근거: PR #616 · head 3a8f1e2 · 검증: sdlc_task_verify (2026-11-15)

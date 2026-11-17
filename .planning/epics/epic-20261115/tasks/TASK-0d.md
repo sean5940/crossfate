@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-15
 last-reviewed: 2026-11-15
-status: todo
+status: done
 epic-key: epic-20261115
 task-id: TASK-0d
 deps: [TASK-0a]
@@ -22,6 +22,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-epic-20261115-TASK-0d-e6ae7bdd03ba
 ---
 
 # TASK-0d: 테스트 계획의 TC 아홉을 인수 테스트로 쓰고, 시험 환경을 확인하는 env 시험과 base 커밋에서 뽑는 시험 골든 둘(`axes-keys.json`·바꾸기 전 결과 덤프)을 둔다
@@ -69,3 +70,21 @@ superseded-by: null
 - 이 task 가 인수 테스트를 쓰는 까닭: lite 규칙은 TASK-0a(엔지니어)가 쓰게 하지만 이 저장소의 인수 시험 경로는 QA 소유다(type-intro-pages-32 S4a 반복 1 findings `task_path_foreign` 과 같은 사정). 진입 웨이브의 QA task 를 TASK-0a 뒤에 하나 두어 여기로 모았다. TC 가 아홉이라 나누지 않는다.
 - 테스트 계획은 회귀 기준·`axes-keys.json`·L 덤프를 시험 작성 task 가 뽑는다고 적었다. 회귀 기준은 ADR-0033 6절 경로가 엔지니어 소유라 TASK-0a 가 뽑았고, 나머지 둘은 QA 경로에 두어 이 task 가 뽑는다.
 - 남은 위험: TC-007 머리 단언은 L 결과 가운데 반응 항목에 `FIXED_TRAIT_AXES` 축이 든 결과를 요구한다. 없으면 이 task 는 `BLOCK_REASON=spec_gap` 으로 멈추고 사유에 ADR-0033 N절 상류 확인 요청 첫째(반응 항목을 내는 성격 판정이 고쳐지지 않음)를 적는다. TC 를 건너뛰게 바꾸지 않는다.
+
+### blocked 사유 (2026-11-15)
+
+멈춘 이유: 워커가 task 명세의 빈 곳 때문에 멈췄다 (`spec_gap`)
+재개 조건: task 명세를 보강한 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=spec_gap · 워커가 적은 이유: FIXED_SYSTEMS·FIXED_TRAIT_AXES·judgment-golden 이 모두 비어(대조표 16행 전부 unverifiable) 옛 결과 픽스처를 만들 수 없고 TC-007 머리 단언이 설 수 없음 — task Notes 멈춤 조건, ADR-0033 N절 상류 확인 요청 첫째(반응 항목을 내는 성격 판정이 고쳐지지 않음) · 세션 701f8cbc-2d20-4b61-9efa-39ef05ace99c · 기록: ultra_run_one (2026-11-15)
+
+### blocked 사유 (2026-11-16)
+
+멈춘 이유: 메인 루트 설정으로 다시 돌린 게이트가 red 다 (`gate_red`)
+재개 조건: 게이트 red 원인을 고친 커밋을 PR 브랜치에 올린 뒤 todo 로 되돌린다
+근거: PR #626 (https://github.com/sean5940/crossfate/pull/626) · head e6ae7bd · 게이트: GATE_VERIFY_RESULT=red checks=5 sha=e6ae7bdd tree=494b48ac299aa7103b29c0db67e97ffb7b03f6b3 tests=unset · 실패: gate: corepack pnpm test --exclude '**/acceptance/**' · 검증: ultra_verify (2026-11-16)
+
+### blocked 사유 (2026-11-16)
+
+멈춘 이유: 워커가 사람 판단이 필요하다고 멈췄다 (`needs_human`)
+재개 조건: 워커 로그·PR 본문에 남긴 질문의 답을 정한 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=needs_human · 워커가 적은 이유: 멈춘 이유: 단위 시험 게이트의 `type-profiles.test.ts` beforeAll 이 10초 한도를 넘겨 실패함. 에픽 기준 커밋 0114bc05 에서도 같은 실패이고 부하 평균은 188~266이었음. 고칠 파일이 엔지니어 소유 앱 시험이라 QA task 범위 밖임 · 세션 a3bc68eb-b732-4fc5-b33b-a64c4df211bb · 기록: ultra_run_one (2026-11-16)

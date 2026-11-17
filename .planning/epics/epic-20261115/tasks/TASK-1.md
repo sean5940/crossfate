@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-15
 last-reviewed: 2026-11-15
-status: todo
+status: done
 epic-key: epic-20261115
 task-id: TASK-1
 deps: [TASK-0m]
@@ -21,6 +21,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-epic-20261115-TASK-1-3f3a80134c49
 ---
 
 # TASK-1: KASI 절입 시각 표를 받아 커밋하고, 모든 기둥 계산을 `computePillars` 하나로 모아 연주·월주를 그 표의 분 단위 절입 시각에서 바꾼다
@@ -63,3 +64,9 @@ REQ-epic-20261115-001 을 구현한다(ADR-0033 2.1·2.3). 지금 엔진은 절�
 - 절기 표를 이 task 에 둔 까닭: ADR-0033 N절은 대조 task(TASK-0a)가 표를 커밋한다고 적었지만 표를 받으려면 KASI 키가 있어야 하고 무인 워커가 Keychain 을 읽는다는 보장이 없다. 표가 진입 웨이브를 막지 않게 표·기둥 골든을 그 값을 쓰는 이 task 로 옮겼다. TC-001 의 머리 단언은 이 task 가 채우는 값만 견준다.
 - 키가 없을 때: 워커 환경에 `KASI_SERVICE_KEY` 가 없고 표가 비어 있으면 표를 지어 넣지 않고 `BLOCK_REASON=needs_human` 으로 멈춘다. 재개 조건: 사람이 이 task 브랜치(또는 epic root)에서 `fetch-kasi-solar-terms` 를 돌려 `solar-term-table.generated.ts` 를 커밋한다. INDEX 「사람 대기」 가 TASK-0a 머지 직후 먼저 돌리기를 권한다.
 - 남은 위험: KASI 응답이 분 단위가 아니면 1분 앞뒤 픽스처를 세울 수 없다(V1 의 spec_gap).
+
+### blocked 사유 (2026-11-16)
+
+멈춘 이유: 워커가 사람 판단이 필요하다고 멈췄다 (`needs_human`)
+재개 조건: 워커 로그·PR 본문에 남긴 질문의 답을 정한 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=needs_human · 워커가 적은 이유: KASI 키 유무를 확인할 수 없고 절입 시각 표가 비어 있다. 수집 스크립트 실행이 권한에 막혀 표를 채울 수 없어 task 메모의 멈춤 조건대로 사람이 표를 커밋하기를 기다린다. · 세션 d19604bf-379b-47f2-9c25-8d948de9e010 · 기록: ultra_run_one (2026-11-16)
