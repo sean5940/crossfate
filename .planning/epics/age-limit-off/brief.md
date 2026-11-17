@@ -2,14 +2,14 @@
 ---
 doc-type: design-doc
 template-version: design-doc/v1.0
-created: 2026-11-16
-last-reviewed: 2026-11-16
+created: 2026-11-17
+last-reviewed: 2026-11-17
 status: active
 project: crossfate
 stack: null
 epic-key: age-limit-off
 input-docs:
-  - epics/age-limit-off/approvals/DESIGN-age-limit-off@5ddf8941f3cc7d1292a98c502e1cdf5e095d21cc.md
+  - epics/age-limit-off/approvals/DESIGN-age-limit-off@62a069f76291542545f62f158b240835ac90cc27.md
   - epics/age-limit-off/approvals/PRD-age-limit-off@4d4884faff32445cb94d234d936de3da4baaeec6.md
 related: []
 supersedes: null
@@ -25,7 +25,7 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 | 단계 | 승인 ID | 승인 blob | 승인 기록 |
 |---|---|---|---|
 | S2 | PRD-age-limit-off | 4d4884faff32445cb94d234d936de3da4baaeec6 | epics/age-limit-off/approvals/PRD-age-limit-off@4d4884faff32445cb94d234d936de3da4baaeec6.md |
-| S3 | DESIGN-age-limit-off | 5ddf8941f3cc7d1292a98c502e1cdf5e095d21cc | epics/age-limit-off/approvals/DESIGN-age-limit-off@5ddf8941f3cc7d1292a98c502e1cdf5e095d21cc.md |
+| S3 | DESIGN-age-limit-off | 62a069f76291542545f62f158b240835ac90cc27 | epics/age-limit-off/approvals/DESIGN-age-limit-off@62a069f76291542545f62f158b240835ac90cc27.md |
 
 ## 2. S2 대상 파일
 
@@ -38,12 +38,12 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 | Product 경로 | blob |
 |---|---|
 | DESIGN.md | 67b8c1be49e8173299853f69efb22528d361e336 |
-| decisions/adr/0036-age-gate-switch.md | 20d61e7c0ba47d4067a62fe01b4d493e133b72d4 |
+| decisions/adr/0036-age-gate-switch.md | 09c08c85c8f273cad4f02bbf42a770d351b3ce25 |
 | decisions/uxdr/0029-age-gate-screens.md | 28b73fb3685213ea93ac4b2d8a6e66470d831188 |
 | epics/age-limit-off/analytics-spec.md | 295a9231438bf76df9d967fbf4cc0a9eaadbd33c |
 | epics/age-limit-off/criteria.json | d64634714e2add4e5e48273a4dbca15722d431ea |
 | epics/age-limit-off/release.json | f55fac6f58bf66d7ad4ae95eac643689eee0b22a |
-| epics/age-limit-off/test-plan.md | e4b67fb3fa42ced9f0f85953ff585c8c769a63d2 |
+| epics/age-limit-off/test-plan.md | 75e9a622510e0e8e05a9675f621cd6a411c39977 |
 | epics/age-limit-off/ux/analysis.md | 28ba9a31f36332c2d56b8c3accb680951412cde4 |
 | epics/age-limit-off/ux/flows.json | d0e15728fe2cebdeb0f44edbf86a5f7f51af84f6 |
 | epics/age-limit-off/ux/keys.md | a2a923ff15a858cff06c3491c6118dc9fdbeae81 |

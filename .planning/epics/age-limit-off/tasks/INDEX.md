@@ -3,7 +3,7 @@
 doc-type: task-index
 template-version: task-index/v1.0
 created: 2026-11-15
-last-reviewed: 2026-11-16
+last-reviewed: 2026-11-17
 status: active
 epic-key: age-limit-off
 input-docs:
@@ -93,6 +93,7 @@ TC-007 머리의 `periodCheckoutMinorNotice('year-deep')` 단언은 TASK-2 자�
 
 ## N. Notes
 
+- 재계획(2026-11-17 S4a 다시 연 반복 1, S3 재승인 — Product CR 2ba606c 로 ADR-0036 blob 이 09c08c85 로, 테스트 계획이 75e9a622 로 바뀌었다). 입력 사본에 `findings/` 가 없어 직전 findings 는 없다. TASK-2 워커가 처리방침 나이 조항을 조항째 지우자 `reaction-privacy-page.test.ts` 조항 번호 단언이 빨개지고 `age-gate.test.ts:138` 과 V4 가 맞서며 시행일 시험이 고정돼 있어 `spec_gap` 으로 두 번째 멈췄다(TASK-2 blocked 사유 2026-11-17). CR 이 ADR-0036 2.5(시행일·개정일 올리기 보류, 번호 당김, 낱말 단언 뒤집기, 이전 판 글도 지움)·2.6(year-deep 폼 맨 위 Key 없는 안내 줄 빼기)·7절(앞 에픽 단위 시험 기대값 허용 꼴 넷)과 테스트 계획 1절·TC-004·TC-007·5절을 고쳤다. 고친 곳: TASK-2(status todo, 2절에 `privacy-placement.ts`·`reaction-privacy-page.test.ts`·`age-gate.test.ts` 두 줄·`premium/CheckoutForm.tsx` year-deep 줄, 날짜 무변경, 3절 멈춤 조건을 허용 꼴 넷으로, V3·V4 범위, N절에 앞 시도 브랜치 `feat/age-limit-off-TASK-2-r2` head `2deb187a` 옮기기 안내), `context/TASK-2.md`(새 원본 해시, 2.5·2.6·7절·테스트 계획 5절·TC-004·TC-007 새 원문). 고칠 앞 에픽 시험은 모두 `apps/web/**/__tests__/` 단위 시험이라 엔지니어 task 가 고친다. 인수 시험 경로 수정은 필요 없다(TASK-0d 준비 줄이 epic-20261102 TC-018·040 의 번호 조각까지 이미 뺐다). task 구성·deps·TC 배정은 그대로다. TASK-0a·0d·0m·1 은 done 이라 본문과 context 사본을 고치지 않았다(`context/TASK-0d.md` 3절에 테스트 계획 5절의 옛 글이 남는다).
 - 재계획(2026-11-16 S4a 다시 연 반복 1, S3 재승인 — Product CR b9c985f 로 ADR-0036 blob 이 20d61e7 로, 테스트 계획이 e4b67fb 로 바뀌었다). 입력 사본에 `findings/` 가 없어 직전 findings 는 없다. TASK-2 워커가 `apps/web/components/fortune-calendar/__tests__/period-checkout-screen.test.tsx:54-73` 의 year-deep Key 순서 `it.each` 가 새 `ux.age_limit_off.03.minor_cancel_notice` 요소로 빨개지는 것을 확인해 `spec_gap` 으로 멈췄고(TASK-2 blocked 사유), CR 이 ADR-0036 2.6·3절 Risks·7절과 테스트 계획 5절을 「year-deep 기대 목록에 새 Key 하나를 `product_description` 과 `delivery_method` 사이에 끼우고 상품별로 나눈다, week-deep 과 다른 단언은 그대로」 로 고쳤다. 고친 곳: TASK-2(status todo, 2절에 그 단위 시험 파일, 3절 멈춤 조건을 CR 결과로, V3 에 `apps/web/components/fortune-calendar` 시험 통과, V4 에 그 파일 diff 범위, N절 재계획 줄), `context/TASK-2.md`(원본 해시, 2절 CR 결과와 7절 줄 원문, 2a절 테스트 계획 5절 원문). 그 시험은 인수 시험 경로가 아니라 엔지니어 task 가 고칠 수 있다(TASK-1 도 `apps/web/**/__tests__/` 단위 시험을 고쳐 머지됐다). 그래서 QA task 를 앞에 두지 않는다. task 구성·deps·TC 배정은 그대로다. TASK-0a·0d·0m·1 은 done 이라 본문과 context 사본을 고치지 않았다(그 사본이 인용한 ADR 2.1·2.2~2.4·2.7·6절·N절 표와 TC 원문은 새 승인본과 글자가 같다. 다른 곳은 테스트 계획 5절 year-deep 줄 하나이고 `context/TASK-0d.md` 3절에 옛 글이 남는다).
 - 재계획(2026-11-15 S4a 다시 연 반복 1, PRD 재승인 4d4884f·S3 재승인 075d4a9). 입력 사본에 `findings/` 가 없어 직전 findings 는 없다. TASK-0a 첫 워커가 luck-deep 은 결제 확인 전 구매 행을 만들지 않는다고 확인해 `spec_gap` 으로 멈췄고, Product CR d89091a 가 ADR-0036 2.8·6절(`PAYMENT_START_MEASURABLE = false`), REQ·AC·TC-age-limit-off-006(셋째 숫자 「잴 수 없음」)을 고쳤다. 고친 곳: TASK-0a(status todo, `PAYMENT_START_MEASURABLE` 실제 값, V4 (자) 는 기록만, V5 단언), TASK-0d V2 머리 단언, TASK-2 3절·V2, context 네 파일의 원본 해시와 바뀐 원문(`context/TASK-0a.md` 1·2·4·5절, `context/TASK-2.md` 3·4·5절). task 구성·deps·TC 배정·파일 배치는 그대로다. 다른 TC 와 ADR 절은 두 승인본 사이에 글자가 같다.
 - 첫 계획(S4a 반복 1). 입력 사본에 `findings/` 가 없어 직전 findings 는 없다. questions.md 의 Q-age-limit-off-01 은 사람이 (나)로 답해 닫혔다(PRD·ADR 기본값에 들어 있다).
