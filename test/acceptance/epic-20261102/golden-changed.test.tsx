@@ -17,6 +17,7 @@ import { CHECKOUT_FOLDED_SENTENCES_KO } from "@/components/open-step/checkout-me
 import { GA4_DATA_RETENTION_MONTHS } from "@/lib/analytics/settings";
 import { publicPath } from "@/i18n/public-path";
 import type { PremiumProduct } from "@/server/purchases/purchase-store";
+import { LEGAL_AGE_CLAUSE_EN, LEGAL_AGE_PHRASES } from "@/server/legal/age-clause";
 
 import { assertCopyEqualsAdrConstants, RESTRICTION_SENTENCE } from "../../../integration_test/acceptance/epic-20261102/support/copy";
 import { EPIC_KEYS, OTU_CONSENT_LABEL, OTU_DELIVERY_METHOD, OTU_ANYONE_OPENS_NOTICE, OTU_WITHDRAWAL_NOTICE, byKey } from "../../../integration_test/acceptance/epic-20261102/support/keys";
@@ -73,6 +74,31 @@ function visibleText(root: HTMLElement): string {
 
 function isHidden(node: Element): boolean {
   return node.closest('[hidden], [aria-hidden="true"], details:not([open])') !== null;
+}
+
+/** 나이 문장만 담은 소제목 줄이다(age-limit-off 테스트 계획 N절 상류 확인 3 의 (ㄷ)). */
+const AGE_HEADING_LINES: readonly string[] = ["만 14세 미만 아동", "Children under 14"];
+
+/**
+ * age-limit-off 준비 줄: 골든과 지금 렌더 두 쪽에서 나이 문장을 같은 규칙으로 뺀다(테스트 계획 N절 상류 확인 3 둘째 선택지).
+ * 문장 끝(. ? !) 뒤에서 나눈 조각 가운데 `LEGAL_AGE_PHRASES` 낱말을 담은 조각, 영어 `LEGAL_AGE_CLAUSE_EN` 과 같은 조각,
+ * 나이 소제목 줄을 지운다. 요소가 공백 없이 붙은 글("…않습니다.만 14세…")도 나누려고 문장 끝 뒤 공백을 요구하지 않는다.
+ * 소제목이 붙어 한 조각이 된 영어 나이 문장도 지우려고 `LEGAL_AGE_CLAUSE_EN` 을 담은 조각을 지운다.
+ * 조항 번호만 담은 조각(「3.」)도 지운다. 나이 조항을 조항째 지우면 뒤 번호가 하나씩 당겨지기 때문이다(ADR-0036 2.5).
+ * 지운 조각이 없으면 공백만 접은 원래 글과 같다.
+ */
+function withoutAgeSentences(text: string, locale: "ko" | "en"): string {
+  const forbidden: readonly string[] = LEGAL_AGE_PHRASES[locale].forbidden;
+  const kept = foldSpaces(text)
+    .split(/(?<=[.!?])/)
+    .filter((piece) => {
+      const sentence = piece.trim();
+      if (forbidden.some((phrase) => sentence.includes(phrase))) return false;
+      if (locale === "en" && sentence.includes(LEGAL_AGE_CLAUSE_EN)) return false;
+      if (/^\d+\.$/.test(sentence)) return false;
+      return !AGE_HEADING_LINES.includes(sentence);
+    });
+  return foldSpaces(kept.join(""));
 }
 
 describe("TC-epic-20261102-014 안내 설명 문장의 자리", () => {
@@ -135,7 +161,7 @@ describe("TC-epic-20261102-040 처리방침의 GA4 항목 밖 본문", () => {
   for (const locale of ["ko", "en"] as const) {
     it(`TC-epic-20261102-040 ${locale}: GA4 절을 뺀 본문은 골든과 같고 보유 기간 글은 GA4 설정 상수에서 나온다`, async () => {
       // 머리 단언: 바뀐 판에서 뽑은 골든을 막고 문구 상수가 ADR 상수와 같다.
-      const golden = PRIVACY_GOLDEN[locale];
+      const golden = { ...PRIVACY_GOLDEN[locale], main_text: withoutAgeSentences(PRIVACY_GOLDEN[locale].main_text, locale) };
       expect(golden.source_commit, `privacy-page.${locale} 의 source_commit`).toBe(GOLDEN_SOURCE_COMMIT);
       expect(golden.main_text.length, `privacy-page.${locale} 본문 길이`).toBeGreaterThan(0);
       expect(golden.main_text.includes("Google Analytics"), `privacy-page.${locale} 골든이 GA4 항목을 담는다`).toBe(false);
@@ -153,6 +179,7 @@ describe("TC-epic-20261102-040 처리방침의 GA4 항목 밖 본문", () => {
       }
       const main = found(page.querySelector("main"), "main 요소").cloneNode(true) as HTMLElement;
       main.querySelectorAll(`[data-ux-key="${EPIC_KEYS["06.ga4_section"]}"]`).forEach((node) => node.remove());
+      main.textContent = withoutAgeSentences(main.textContent ?? "", locale);
       expect(foldSpaces(main.textContent ?? ""), `${locale} GA4 절을 뺀 본문`).toBe(golden.main_text);
 
       const retention = found(byKey(page, EPIC_KEYS["06.retention"]), "06.retention");

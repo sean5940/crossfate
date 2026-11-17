@@ -19,6 +19,9 @@ import { visitorCountry } from "@/lib/geo/visitor";
 import { asAppLocale } from "@/lib/start-intent";
 import { getReading } from "@/lib/store";
 import { requestOrigin } from "@/lib/typeArt";
+import { minAgeFor } from "@/server/age-gate/age-gate-config";
+import { getAgeGateConfig } from "@/server/age-gate/age-gate-source";
+import { underAgeNoticeText } from "@/server/age-gate/notice";
 import { getInviteRoleCheck } from "@/server/invite/invite-role";
 import { readRequestCookieHeader } from "@/server/result-view/request-cookie";
 
@@ -53,6 +56,8 @@ export default async function InvitePage({ params }: Params) {
   const app = asAppLocale(locale);
   const privacy = getFormPrivacyMessages(app ?? "ko");
   const formMessages = getInviteFormMessages(app ?? "ko");
+  // 기준 나이는 요청마다 읽는다. 위 `visitorCountry` 가 요청 헤더를 읽어 이 페이지는 요청 때 그린다.
+  const minAge = minAgeFor(locale, getAgeGateConfig());
 
   // 궁합 판단의 기준을 미리 밝혀둔다. 이걸 모르면 결과가 자의적으로 보인다.
   const howTo = (
@@ -84,6 +89,8 @@ export default async function InvitePage({ params }: Params) {
           defaultCountry={country}
           inviterId={id}
           nicknameLabel={t.partnerNickname}
+          minAge={minAge}
+          underAgeNotice={minAge === null ? undefined : underAgeNoticeText(minAge, ui.errors)}
           uxKeys={{
             form: formUxKey("06", "invite_form"),
             field: formUxKey("06", "birth_field"),

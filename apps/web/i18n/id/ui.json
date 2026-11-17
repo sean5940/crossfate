@@ -377,6 +377,7 @@
     "badInvite": "Tautan undangan tidak valid.",
     "badPlace": "Pilih lagi tempat lahir dari daftar.",
     "underAge": "Pengguna di bawah 14 tahun tidak dapat menggunakan layanan ini. Kami tidak menerima data anak di bawah 14 tahun tanpa prosedur verifikasi persetujuan orang tua atau wali.",
+    "underAgeMin": "Readings are only available for people aged {minAge} or older. Please check the date of birth.",
     "needConsent": "Beri tanda bahwa kamu sudah memahami pembatasan pembatalan dan sudah melihat pratinjau.",
     "notOwner": "Hasil ini tidak dibuat di browser ini, jadi tidak bisa dihapus dari sini. Kirim permintaan ke email kontak yang tercantum di Kebijakan Privasi.",
     "deleteConfirm": "Beri tanda bahwa kamu sudah memahami penghapusan tidak bisa dibatalkan.",

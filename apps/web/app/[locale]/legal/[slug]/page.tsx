@@ -51,6 +51,8 @@ import {
   legalDocs,
   UPCOMING_VERSION_ANCHOR,
 } from "@/lib/legal";
+import { AGE_LIMIT_OFF_UX_KEYS } from "@/server/age-gate/ux-key";
+import { LEGAL_AGE_CLAUSE_EN } from "@/server/legal/age-clause";
 import { alternatesMetadata } from "@/server/seo/alternates";
 import { findPublicPage } from "@/server/seo/public-pages";
 
@@ -161,6 +163,7 @@ export default async function LegalPage({ params }: Params) {
                   return (
                     <p
                       key={p}
+                      data-ux-key={common && p === LEGAL_AGE_CLAUSE_EN ? AGE_LIMIT_OFF_UX_KEYS.ageClause : undefined}
                       className="text-[14px] leading-relaxed text-[var(--color-text)]/85"
                     >
                       {clauseMessages && split ? (

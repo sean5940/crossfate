@@ -1,0 +1,95 @@
+{
+  "source_commit": "bf5ee4443f35ec68ce1816fbc0e92e5e3a72edac",
+  "extracted_by": "git worktree add --detach <작업트리 경로> bf5ee4443f35ec68ce1816fbc0e92e5e3a72edac 로 원천 커밋만 꺼내고 그 작업트리에서 corepack pnpm install --frozen-lockfile --prefer-offline 를 돌린 뒤, integration_test/acceptance/age-limit-off/support/world.ts·world-db.ts 와 같은 폴더 __golden__ 의 *.extract.tsx·golden-write.ts·vitest.extract.config.ts 를 같은 상대 경로로 복사해 그 작업트리 루트에서 corepack pnpm exec vitest run --config integration_test/acceptance/age-limit-off/__golden__/vitest.extract.config.ts 를 돌려 얻었다. 에픽 작업트리의 apps/web·packages 는 바꾸지 않았다",
+  "selector_basis": "원천 커밋에 안내 요소를 찾는 인수 시험이 없다. 개인 결과 폼의 오류 요소가 p#birth-error 하나이고 원천 커밋의 연기 시험은 underAge 글로 찾는다(TASK-0a 확인 (라)·(마)·(바))",
+  "fixture": {
+    "at": "2026-11-20T12:00:00+09:00",
+    "birthDate": "2012-11-21",
+    "other_fields": {
+      "time": "08:30",
+      "gender": "male",
+      "placeName": "서울",
+      "nickname": "나이시험"
+    }
+  },
+  "under_age_messages": {
+    "ko": "만 14세 미만은 이용할 수 없어요. 보호자 동의를 확인할 방법이 없어서 만 14세 미만의 정보는 받지 않아요.",
+    "en": "This service isn't available to anyone under 14. We don't accept information from anyone under 14 without a way to confirm a guardian's consent."
+  },
+  "calls": {
+    "ko_personal": {
+      "returned": {
+        "ok": false,
+        "error": "만 14세 미만은 이용할 수 없어요. 보호자 동의를 확인할 방법이 없어서 만 14세 미만의 정보는 받지 않아요.",
+        "errorField": "date"
+      },
+      "before": {
+        "readings": 1,
+        "matches": 0,
+        "groupMembers": 1
+      },
+      "after": {
+        "readings": 1,
+        "matches": 0,
+        "groupMembers": 1
+      }
+    },
+    "ko_invitee": {
+      "returned": {
+        "ok": false,
+        "error": "만 14세 미만은 이용할 수 없어요. 보호자 동의를 확인할 방법이 없어서 만 14세 미만의 정보는 받지 않아요.",
+        "errorField": "date"
+      },
+      "before": {
+        "readings": 1,
+        "matches": 0,
+        "groupMembers": 1
+      },
+      "after": {
+        "readings": 1,
+        "matches": 0,
+        "groupMembers": 1
+      }
+    },
+    "ko_group_join": {
+      "returned": {
+        "status": "error",
+        "code": "invalid_input"
+      },
+      "before": {
+        "readings": 1,
+        "matches": 0,
+        "groupMembers": 1
+      },
+      "after": {
+        "readings": 1,
+        "matches": 0,
+        "groupMembers": 1
+      }
+    },
+    "en_personal": {
+      "returned": {
+        "ok": false,
+        "error": "This service isn't available to anyone under 14. We don't accept information from anyone under 14 without a way to confirm a guardian's consent.",
+        "errorField": "date"
+      },
+      "before": {
+        "readings": 1,
+        "matches": 0,
+        "groupMembers": 1
+      },
+      "after": {
+        "readings": 1,
+        "matches": 0,
+        "groupMembers": 1
+      }
+    }
+  },
+  "notice": {
+    "selector": "#birth-error",
+    "text": {
+      "ko": "만 14세 미만은 이용할 수 없어요. 보호자 동의를 확인할 방법이 없어서 만 14세 미만의 정보는 받지 않아요.",
+      "en": "This service isn't available to anyone under 14. We don't accept information from anyone under 14 without a way to confirm a guardian's consent."
+    }
+  }
+}
