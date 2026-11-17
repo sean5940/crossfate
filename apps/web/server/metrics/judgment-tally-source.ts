@@ -15,12 +15,14 @@ import type { IsoDate } from "../age-gate/age.ts";
  * 개인 결과에서 빼려고 두 표를 더 읽는다.
  */
 export const JUDGMENT_TALLY_READ_COLUMNS = {
-  results: ["id", "created_at", "input"],
+  readings: ["id", "created_at", "input"],
   purchases: ["product_id", "target_id"],
   smoke_markers: ["result_id"],
   matches: ["reading_b"],
   work_group_members: ["result_id", "join_request_id"],
-} as const;
+} as const satisfies Readonly<
+  Record<"readings" | "purchases" | "smoke_markers" | "matches" | "work_group_members", readonly string[]>
+>;
 
 /**
  * D1 에서 읽는 문장이다. 개인 결과는 궁합 상대로 만든 결과와 그룹 참여로 만든 결과를 뺀 나머지다.

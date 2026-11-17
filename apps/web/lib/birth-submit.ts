@@ -6,7 +6,6 @@ import { grantOwnership } from "@/lib/ownership";
 import { errorFieldOf, parseBirthFields, type ErrorField, type ParseResult } from "@/lib/parse";
 import { asAppLocale, parseStartIntent, resultPathAfterBirth, START_INTENT_PARAM } from "@/lib/start-intent";
 import { saveMatch, saveReading } from "@/lib/store";
-import { isFutureBirthDate } from "@/server/age-gate/age";
 import { checkBirthAge } from "@/server/age-gate/check";
 import { underAgeNoticeText } from "@/server/age-gate/notice";
 import { getRequestSmokeMarker } from "@/server/smoke-marker/smoke-marker-source";
@@ -28,12 +27,11 @@ export type ReadFormResult = ParseResult | { ok: false; error: "underAge"; minAg
 export function readForm(formData: FormData, locale: Locale): ReadFormResult {
   const parsed = parseForm(formData, locale);
   if (!parsed.ok) return parsed;
-  const at = new Date();
-  const age = checkBirthAge({ birthDate: parsed.input.date, locale, at });
-  if (!age.ok) return { ok: false, error: "underAge", minAge: age.minAge };
-  // 기준 나이가 없는 언어판에서도 아직 태어나지 않은 날짜는 막는다.
-  if (isFutureBirthDate(parsed.input.date, at)) return { ok: false, error: "badDate" };
-  return parsed;
+  const age = checkBirthAge({ birthDate: parsed.input.date, locale, at: new Date() });
+  if (age.ok) return parsed;
+  // 아직 태어나지 않은 날짜는 꼴이 틀린 날짜와 같은 오류로 돌려준다.
+  if (age.reason === "future_date") return { ok: false, error: "badDate" };
+  return { ok: false, error: "underAge", minAge: age.minAge };
 }
 
 /** 거절 이유를 그 언어판 문구로 바꾼다. 나이 거절은 기준 나이가 든 안내를 쓴다. */
