@@ -194,7 +194,8 @@ export async function handleSsvCallback(
   let callback: SsvCallback | null;
   try {
     callback = await verifySsvCallback(rawQuery, deps.keys ?? (defaultKeys ??= createFetchSsvKeySource()));
-  } catch {
+  } catch (error) {
+    console.error("ad-unlock: SSV 키 목록을 받지 못해 서명을 확인하지 못했습니다", error);
     return ssvFailure(500, "store_failed");
   }
   if (callback === null) return ssvFailure(403, "bad_signature");
@@ -212,7 +213,8 @@ export async function handleSsvCallback(
     if (result !== "granted") return { body: { status: "ignored" }, status: 200 };
     await purgeAfterGrant(adStore, now);
     return { body: { status: "granted" }, status: 200 };
-  } catch {
+  } catch (error) {
+    console.error("ad-unlock: SSV 확정을 저장하지 못했습니다", error);
     return ssvFailure(500, "store_failed");
   }
 }
