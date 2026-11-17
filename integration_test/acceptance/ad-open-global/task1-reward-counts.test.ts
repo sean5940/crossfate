@@ -126,7 +126,9 @@ describe("TC-ad-open-global-010 서버 보상 건수 표", () => {
         const dir = one.dir;
         const files = await storeCall(() => readDirTexts(dir));
         const texts = files.ok ? files.value : {};
-        const countFiles = Object.entries(texts).filter(([, text]) => text.includes(`"${DAY0}"`));
+        // 건수 파일은 KST 다음 날 글(DAY1)이 든 파일이다. 다른 기록의 시각은 모두 UTC ISO 라 이 글이 나오지 않는다.
+        // 따옴표를 붙이지 않아 건수 칸을 합성 키(`2026-12-02|match-deep|en`)로 적는 꼴도 고른다.
+        const countFiles = Object.entries(texts).filter(([, text]) => text.includes(DAY1));
         expect(countFiles.length, `TC-010 (4) 건수를 담은 파일 수 (${kind})`).toBeGreaterThanOrEqual(1);
         for (const [name, text] of countFiles) {
           expect(forbidden.filter((value) => text.includes(value)), `TC-010 (4) 건수 파일 ${name} 에 든 식별 값 (${kind})`).toEqual([]);

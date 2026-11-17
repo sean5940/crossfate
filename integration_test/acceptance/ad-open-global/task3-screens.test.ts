@@ -320,7 +320,7 @@ describe("TC-ad-open-global-003 서명이 맞는 콜백 뒤에만 열린다", ()
       const opened = seeScreen(htmlOf(await renderAdScreen(detailInput(t)), `TC-003 (4) 결제 화면 ${tag}`), "luck-deep", titles);
       expectDetail(opened, `TC-003 (4) ${tag}`);
       expect(opened.rewardBlock, `TC-003 (4) 광고 열기 묶음 수 ${tag}`).toBe(0);
-      const handlerBodies = JSON.stringify([first, pending, granted].map((r) => (r.ok ? r.value.body : null)));
+      const handlerBodies = JSON.stringify([first, pending, granted, afterGrant].map((r) => (r.ok ? r.value.body : null)));
       expect(titles.filter((title) => handlerBodies.includes(title)), `TC-003 (4) 처리기 응답에 든 구획 제목 ${tag}`).toEqual([]);
 
       // (5) 같은 콜백 재전송. (6) 같은 거래 다른 요청. (7) 60분 지난 요청. (8) 요청 ID 꼴이 아닌 custom_data.
@@ -333,6 +333,8 @@ describe("TC-ad-open-global-003 서명이 맞는 콜백 뒤에만 열린다", ()
       const q3 = bodyField(q3Request, "requestId") ?? "";
       const t3 = cookieParts(q3Request.ok ? q3Request.value.setCookie : null).value;
       const late = await ssv(world, world.signer.signedQuery({ customData: q3, transactionId: "tx-3" }), T0_PLUS_61);
+      // q2·q3 가 실제로 만들어져야 (6)·(7) 이 「같은 거래 다른 요청」·「늦은 콜백」 경우가 된다.
+      expect([bodyField(q2Request, "status"), bodyField(q3Request, "status")], `TC-003 (6)(7) q2·q3 요청 응답 status ${tag}`).toEqual(["created", "created"]);
       const notRequest = await ssv(world, world.signer.signedQuery({ customData: "not-a-request", transactionId: "tx-8" }), T0);
       const ignored = [resent, sameTx, late, notRequest].map((r) => ({ status: r.ok ? r.value.status : THREW, body: bodyField(r, "status") }));
       expect(ignored, `TC-003 (5)~(8) 응답 ${tag}`).toEqual(Array(4).fill({ status: 200, body: "ignored" }));
@@ -472,6 +474,27 @@ describe("TC-ad-open-global-006 해외 판매가 닫힌 en 접속의 광고 열�
           expect(offer.payButtons, `TC-006 (2) 결제 버튼 수 ${what}`).toBe(0);
           expect(priceMatchCount(offer.bodyText), `TC-006 (2) 본문 가격 꼴 수 ${what}`).toBe(0);
           expectNoDetail(offer, `TC-006 (2) ${what}`);
+
+          // (2') 같은 진입점·같은 입력에서 모드만 바꾼 대조. DE 는 판매 스위치를 비워도 결제 모드가 판매 불가 안내(eu_uk)라
+          // 판매 판정이 unavailable 을 내는 갈래를 광고 모드가 앞질러 막는지 본다. US 는 진입점 입력에 해외 결제 스위치 칸이 없어 (1) 대조만 둔다.
+          if (country === "DE") {
+            const sameInput = (mode: "pay" | "ad") =>
+              ({
+                screen: "detail",
+                product,
+                subjectId: id,
+                locale: "en",
+                country,
+                mode,
+                adUnlockToken: null,
+                now: new Date(T0),
+                stores: { adUnlock: world.store, purchases: world.purchases },
+              }) as const;
+            const payDe = seeScreen(htmlOf(await renderAdScreen(sameInput("pay")), `TC-006 (2') 결제 모드 ${what}`), product, enTitles);
+            expect(payDe.unavailable, `TC-006 (2') 같은 입력 결제 모드 판매 불가 안내 표지 수 ${what}`).toBe(1);
+            const adDe = seeScreen(htmlOf(await renderAdScreen(sameInput("ad")), `TC-006 (2') 광고 모드 ${what}`), product, enTitles);
+            expect([adDe.unavailable, adDe.rewardBlock], `TC-006 (2') 같은 입력 광고 모드 판매 불가 안내·광고 열기 묶음 수 ${what}`).toEqual([0, 1]);
+          }
 
           // (3) 광고로 연 토큰으로 다시 렌더한다.
           const opened = await openWithAd(world, null, product, id, "en", T0);

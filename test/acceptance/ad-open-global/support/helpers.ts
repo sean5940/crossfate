@@ -136,10 +136,13 @@ export function parseHtml(html: string): Document {
   return new DOMParser().parseFromString(html, "text/html");
 }
 
-/** 사이트 공통 틀(`header`·`footer` 요소)을 뺀 화면 본문 글이다(테스트 계획 1절 「결제 요소를 세는 범위」, TASK-0a 기록 (사)). */
+/**
+ * 사이트 공통 틀(`header`·`footer` 요소)을 뺀 화면 본문 글이다(테스트 계획 1절 「결제 요소를 세는 범위」, TASK-0a 기록 (사)).
+ * 화면에 보이지 않는 `script`·`style` 글도 뺀다. node 루트 `bodyText` 와 같은 규칙이다.
+ */
 export function bodyText(doc: Document): string {
   const body = doc.body.cloneNode(true) as HTMLElement;
-  for (const frame of body.querySelectorAll("header, footer")) frame.remove();
+  for (const frame of body.querySelectorAll("header, footer, script, style")) frame.remove();
   return norm(body.textContent ?? "");
 }
 
