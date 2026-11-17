@@ -6,6 +6,7 @@ import {
   RESULT_SECTION_GROUP_ORDER,
   RESULT_SECTION_KEYS,
 } from "@/server/result-view/section-groups";
+import { OMIKUJI_GRADES, OMIKUJI_VISITS } from "@/server/omikuji/grades";
 import { TYPE_CTA_UX_KEY } from "@/server/type-pages/ux-key";
 
 import {
@@ -113,6 +114,16 @@ describe("ADR-0029 가 정한 분석·구획 상수", () => {
       result_section_open: { section: RESULT_SECTION_KEYS },
       result_section_view: { section: ["timing"] },
       type_cta_click: { cta_position: ["top", "systems", "bottom"] },
+      omikuji_draw: {
+        grade: OMIKUJI_GRADES,
+        draw_index: ["1", "2", "3"],
+        input: ["shake", "alt"],
+        visit: OMIKUJI_VISITS,
+      },
+      omikuji_share_view: { grade: OMIKUJI_GRADES },
+      omikuji_share: { grade: OMIKUJI_GRADES, method: ["image", "link", "native"] },
+      omikuji_saju_cta_view: { grade: OMIKUJI_GRADES },
+      omikuji_saju_cta_click: { grade: OMIKUJI_GRADES },
     });
   });
 

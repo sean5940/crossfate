@@ -14,6 +14,8 @@ import type { ResultSectionKey } from "@/server/result-view/section-groups";
 // 타입만 가져온다. 컴파일 때 지워지므로 서버 전용 모듈과 클라이언트 컴포넌트가 번들에 끌려오지 않는다.
 import type { MatchShareMethod, MatchShareState } from "@/components/ShareBar";
 import type { InviteRole } from "@/server/invite/invite-role";
+import { OMIKUJI_GRADES, OMIKUJI_VISITS } from "@/server/omikuji/grades";
+import type { OmikujiGrade, OmikujiInput, OmikujiVisit } from "@/server/omikuji/grades";
 import type { TypeCtaPosition } from "@/server/type-pages/ux-key";
 
 export type CheckoutProduct = "luck-deep" | "match-deep";
@@ -37,6 +39,11 @@ export interface AnalyticsEventParamMap {
   match_share_click: { state: MatchShareStateValue; method: MatchShareMethodValue };
   type_page_view: { type_key: TypeKey };
   type_cta_click: { type_key: TypeKey; cta_position: TypeCtaPosition };
+  omikuji_draw: { grade: OmikujiGrade; draw_index: "1" | "2" | "3"; input: OmikujiInput; visit: OmikujiVisit };
+  omikuji_share_view: { grade: OmikujiGrade };
+  omikuji_share: { grade: OmikujiGrade; method: "image" | "link" | "native" };
+  omikuji_saju_cta_view: { grade: OmikujiGrade };
+  omikuji_saju_cta_click: { grade: OmikujiGrade };
 }
 
 export type AnalyticsEventName = keyof AnalyticsEventParamMap;
@@ -56,6 +63,11 @@ export const ANALYTICS_EVENT_PARAMS = {
   match_share_click: ["state", "method"],
   type_page_view: ["type_key"],
   type_cta_click: ["type_key", "cta_position"],
+  omikuji_draw: ["grade", "draw_index", "input", "visit"],
+  omikuji_share_view: ["grade"],
+  omikuji_share: ["grade", "method"],
+  omikuji_saju_cta_view: ["grade"],
+  omikuji_saju_cta_click: ["grade"],
 } as const satisfies Readonly<Record<AnalyticsEventName, readonly string[]>>;
 
 export const ANALYTICS_PARAM_VALUES = {
@@ -79,6 +91,16 @@ export const ANALYTICS_EVENT_PARAM_VALUES: Readonly<
   result_section_open: { section: RESULT_SECTION_KEYS },
   result_section_view: { section: ["timing"] },
   type_cta_click: { cta_position: ["top", "systems", "bottom"] },
+  omikuji_draw: {
+    grade: OMIKUJI_GRADES,
+    draw_index: ["1", "2", "3"],
+    input: ["shake", "alt"],
+    visit: OMIKUJI_VISITS,
+  },
+  omikuji_share_view: { grade: OMIKUJI_GRADES },
+  omikuji_share: { grade: OMIKUJI_GRADES, method: ["image", "link", "native"] },
+  omikuji_saju_cta_view: { grade: OMIKUJI_GRADES },
+  omikuji_saju_cta_click: { grade: OMIKUJI_GRADES },
 };
 
 /** 이벤트의 허용 키 전부가 허용 값 안일 때만 그 키들을 담은 새 객체를 낸다. 하나라도 밖이면 null 이다. */
