@@ -62,6 +62,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.unstubAllEnvs();
   adDriver.current = null;
   resetAdWorld();
   resetAnalyticsDoubles();
@@ -222,6 +223,8 @@ describe("광고 열기 분석 이벤트", () => {
 
   it(`${TC} (4) 영어 상세 화면의 광고 열기 묶음은 보임·누름·광고 없음에 한 번씩 보내고 새 광고를 연 다시 시도에 reward_ad_start 만 더 보낸다`, async () => {
     expectHead("(4)");
+    // 영어 요청을 서버 처리기가 받으려면 en 이 켜진 언어여야 한다. CI job 환경에는 넣지 않고 이 시험 안에서만 켠다(테스트 계획 4절 「환경 값」).
+    vi.stubEnv("ENABLED_LOCALES", "ko,en");
     const ga4 = installGa4();
     const observer = installIntersectionObserver();
     const M = seedSubject({ product: "match-deep", locale: "en" });
