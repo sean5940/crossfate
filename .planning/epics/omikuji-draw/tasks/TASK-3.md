@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-15
 last-reviewed: 2026-11-15
-status: todo
+status: dropped
 epic-key: omikuji-draw
 task-id: TASK-3
 deps: [TASK-1, TASK-2]
@@ -58,3 +58,8 @@ superseded-by: null
 - stack_references: `~/.ai-config/stacks/nextjs/ui-guidelines.md`, `~/.ai-config/references/ui-quality.md`
 - 이 task 를 따로 둔 까닭: TC-005 는 발급 API(TASK-1)와 결과 라우트를, TC-010 은 뽑기 화면(TASK-1)·결과 화면(TASK-2)·이벤트 표(TASK-2)를 함께 본다. 둘을 TASK-1·2 가운데 하나에 두면 그 task 가 다른 task 에 기대어 TASK-0m 다음 줄에 하나만 선다(INDEX 3절).
 - 운영 배포(ADR 2.11 체크리스트, 운영 D1 이관, GA4 측정기준·주요 이벤트, 처리방침 시행일, 사이트맵 재제출)는 운영자 몫이다. release.json `target` 이 `none` 이라 S6 가 열리지 않는다.
+
+### 시간 상자로 뺌 (2026-11-17)
+
+사유: timebox. 증분 기한 2026-11-15T22:57:56+09:00 에 이 task 가 끝나지 않아 하네스가 계획에서 뺐다(dropped)
+다음 증분으로 미룬 AC: AC-omikuji-draw-004, AC-omikuji-draw-006, AC-omikuji-draw-007, AC-omikuji-draw-008

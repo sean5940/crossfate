@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-15
 last-reviewed: 2026-11-15
-status: todo
+status: done
 epic-key: omikuji-draw
 task-id: TASK-1
 deps: [TASK-0m]
@@ -21,6 +21,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-omikuji-draw-TASK-1-eb9ff01b07b6
 ---
 
 # TASK-1: 서버 발급(이관·D1·파일 저장소·확률표 난수·방문 구분·발급 API·토큰 쿠키·보관 지우기)과 뽑기 화면 `/omikuji`(흔들기·누르고 있기 게이지, 권한·거부·기다림·실패·소진 상태)을 만들고 등록표 항목과 처리방침 항목을 더한다

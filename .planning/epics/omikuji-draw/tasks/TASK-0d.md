@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-15
 last-reviewed: 2026-11-15
-status: todo
+status: done
 epic-key: omikuji-draw
 task-id: TASK-0d
 deps: [TASK-0a]
@@ -23,6 +23,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-omikuji-draw-TASK-0d-045c90f1953b
 ---
 
 # TASK-0d: 테스트 계획의 자동 TC 열다섯을 인수 테스트로 쓰고 시험 환경을 확인하는 env 시험을 두며, 뽑기 화면 등록표 항목으로 바뀔 seo-geo-aeo 공개 주소 기대값을 맞춘다

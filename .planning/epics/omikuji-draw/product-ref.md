@@ -1,9 +1,9 @@
 ---
 doc-type: product-ref
 product-project: crossfate
-product-commit: a7ef8ec77704b88b022617ad28e00908e3d0597d
-approval: INDEX-omikuji-draw@d4ff8cc4e2bd0c23db8731bfc4cd649be3a7d018
-approved-at: 2026-11-15T23:38:10+09:00
+product-commit: 942d72c427463c51a9293e2dccd774bcb8a908ef
+approval: INDEX-omikuji-draw@f84c37fea63fd4a213afdfa250f4dc1cd6e20f0d
+approved-at: 2026-11-17T16:58:28+09:00
 ---
 
 # omikuji-draw Product 참조

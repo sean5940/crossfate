@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-15
 last-reviewed: 2026-11-15
-status: todo
+status: done
 epic-key: omikuji-draw
 task-id: TASK-0a
 deps: []
@@ -18,6 +18,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-omikuji-draw-TASK-0a-24d94a462b17
 ---
 
 # TASK-0a: ADR-0035 6절 새 심볼을 스텁으로 두고 세 구현 task 가 함께 쓰는 단계·경로·토큰·문구 상수와 문구 풀·메모리 저장소는 실제로 채우며, ADR-0035 N절 확인 항목을 Source 에서 확인해 적는다
@@ -70,3 +71,35 @@ lite 경로(ADR-0028) 진입 웨이브의 첫 task 다. 이 저장소는 인수 
 - 문구 풀을 이 task 가 쓰는 까닭: TASK-1(발급·`verseFor`)과 TASK-2(결과 화면·흉 단언)가 함께 쓰는 값이라 한쪽이 쓰면 다른 쪽 TC 가 그 task 에 매인다(`plan-qa-07`). 풀만으로 green 이 되는 인수 TC 는 없다(TC-007 은 `drawOutcome`·저장소, TC-008 은 결과 화면이 있어야 한다).
 - 메모리 저장소를 실제로 채우는 까닭: TASK-1 의 widget TC(가짜 서버)와 TASK-2 의 결과 화면 TC(`seedRecord`)가 둘 다 쓴다. 저장소만으로 green 이 되는 인수 TC 는 없다.
 - 남은 위험: 문구 풀 21편을 한 워커 세션(3600초 상한)에 쓰지 못하면 needs_human 으로 멈춘다. 그때 사람이 문구를 채우거나 스텁·상수와 문구 풀을 두 PR 로 나눈다.
+
+### blocked 사유 (2026-11-16)
+
+멈춘 이유: 워커가 사람 판단이 필요하다고 멈췄다 (`needs_human`)
+재개 조건: 워커 로그·PR 본문에 남긴 질문의 답을 정한 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=needs_human · 워커가 적은 이유: verses.ts 의 node:fs import 경로를 어떻게 바꿀지 사람이 정해야 함(ADR-0035 6절과 갈라지는 결정) · 세션 7f7a345a-eaac-464e-a39b-8daa7df6a657 · 기록: ultra_run_one (2026-11-16)
+
+### blocked 사유 (2026-11-16)
+
+멈춘 이유: 메인 루트 설정으로 다시 돌린 게이트가 red 다 (`gate_red`)
+재개 조건: 게이트 red 원인을 고친 커밋을 PR 브랜치에 올린 뒤 todo 로 되돌린다
+근거: PR #624 (https://github.com/sean5940/crossfate/pull/624) · head f4350a2 · 게이트: GATE_VERIFY_RESULT=red checks=5 sha=f4350a2e tree=52b0e0b2e1ad5c50e9324fbbdf53dba198da0902 tests=unset · 실패: gate: corepack pnpm test --exclude '**/acceptance/**' · 검증: ultra_verify (2026-11-16)
+
+### blocked 사유 (2026-11-16)
+
+멈춘 이유: PR 의 CI 필수 체크가 green 이 아니거나 필수 체크가 하나도 없다 (`ci_red`)
+재개 조건: CI 를 green 으로 돌리거나 필수 체크를 마련한 뒤(브랜치 보호 적용은 ci_required.py 출력. 보호를 걸 수 없으면 PR head 의 workflow 에 acceptance 밖 job 이 있어야 한다) todo 로 되돌린다
+근거: PR #624 · head 840650d · ci: {"excluded": ["CIC-0002 acceptance"], "failed": ["CIC-0001 local gates"], "jobs": {"CIC-0001 local gates": {"failed_step": 5, "rc": 1, "skipped_uses": 2, "steps": 3, "tail": "\u001b[90m \u001b[2m❯\u001b[22m processTimers node:internal/timers:\u001b[2m523:7\u001b[22m\u001b[39m\n\n\n\u001b[31m⎯⎯⎯⎯⎯⎯\u001b[39m\u001b[1m\u001b[41m Unhandled Error \u001b[49m\u001b[22m\u001b[31m⎯⎯⎯⎯⎯⎯⎯\u001b[39m\n\u001b[… · 검증: sdlc_task_verify (2026-11-16)
+
+### 검토 지적 재작업 (2026-11-16)
+
+무슨 일: 독립 검토의 차단 finding 이 반증에서 살아남았다. 막지 않고 task 를 todo 로 되돌렸다(재작업 1/2회째)
+다음: 이 task 를 집은 워커가 열린 PR #624 가지를 이어 받아 아래 지적을 고친 커밋을 push 한다. 지적이 구현 문서·PR 본문의 기록과 실제가 어긋난다는 것이면 기록을 사실대로 고친다. 지적이 틀렸다고 판단하면 코드를 바꾸지 말고 구현 문서 6절에 반박 근거(파일·줄·명령 출력)를 적은 커밋을 push 한다
+근거: PR #624 · head 22d690e · 검증: sdlc_task_verify (2026-11-16)
+- F1 · build-engineer-01 · 차단 · 문서결함
+  V5 asks for this answer in both impl/TASK-0a.md and the PR body: "(나) 운영 응답의 `Permissions-Policy` 가 `accelerometer`·`gyroscope` 를 막는지와 그 자리". The impl doc only covers the code side and says the production response was never checked. impl/TASK-0a.md:195 says "코드에는 센서를 막는 자리가 없다. 운영 응답은 못 봤다(미결 사안 둘째 행)". Line 163 self-reports "V5 일부 미충족 ... (나) 운영 응답 헤더는 `curl -sI https://crossfate.app/` 가 권한 거부라 보지 못했다". The open-items table at line 33 still lists this as unresolved. TASK-1 needs this answer to decide on sensor input (shake), so V5 is not met as written. Fill in the confirmed production header value and where it is set, or have a person record the answer.
+
+### blocked 사유 (2026-11-16)
+
+멈춘 이유: 워커가 런타임 도구(SDK·네트워크·권한)를 쓰지 못했거나 risk:high 검토에 필요한 교차 런타임을 쓸 수 없다 (`runtime_unavailable`)
+재개 조건: 런타임 환경을 고친 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=runtime_unavailable · 워커가 적은 이유: 멈춘 이유: 운영 응답 헤더 확인에 쓸 `curl -sI https://crossfate.app/` 이 무인 권한에서 거부되고 `WebFetch` 도 막혀 있습니다. V5 (나) 운영 값은 사람이 확인해야 합니다. · 세션 5c770454-5c19-4c9b-834e-64077c3246df · 기록: ultra_run_one (2026-11-16)

@@ -8,6 +8,10 @@ S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 TASK-3 이 �
 | epics/omikuji-draw/test-plan.md | 670ae2f620d3880c2466b14d723641d766037fad |
 | epics/omikuji-draw/analytics-spec.md | f0117910ab45fa839fc955e7a3608382b2751cde |
 
+### S4a 재계획 주 (2026-11-17)
+
+이 task 는 시간 상자로 빠졌다(`status: dropped`, WVR-omikuji-draw-01~04). S3 를 다시 연 뒤 승인본은 ADR-0035 git_blob `56227a2d8111d8aa3140676b3457b4fe9080ee66`, 테스트 계획 git_blob `86e503e4d6aaf733503803ef514e4d364d94f767` 이다. 이 task 가 따르는 2.1(결과 화면 줄)·2.8 은 바뀌지 않았다. 바뀐 것은 2.11 배포 전 7(미룬 AC 의 코드와 TC 가 green 이어야 운영에 낸다)이다. 테스트 계획 엔지니어 확인 요청 1(페이지 시험 진입점)은 열려 있다. 결과 라우트를 `cookies()`·`getDrawStore()`·`Date` 로 읽는 꼴(`tasks/TASK-3.md` 2절)을 지키면 TC-005 가 `vi.mock` 꼴로 부른다.
+
 ## 1. ADR-0035 2.8 `omikuji_draw` 원문
 
 원본: `decisions/adr/0035-omikuji-server-draw.md` 2.8 (git_blob `3c0d9d2c97cb25129dbe43b04ae524238be5d822`)

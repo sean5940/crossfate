@@ -2,14 +2,14 @@
 ---
 doc-type: design-doc
 template-version: design-doc/v1.0
-created: 2026-11-15
-last-reviewed: 2026-11-15
+created: 2026-11-17
+last-reviewed: 2026-11-17
 status: active
 project: crossfate
 stack: null
 epic-key: omikuji-draw
 input-docs:
-  - epics/omikuji-draw/approvals/DESIGN-omikuji-draw@4aea374d471721e4c938ed812b192a97d7d3374b.md
+  - epics/omikuji-draw/approvals/DESIGN-omikuji-draw@157fe74f9897cec17688cc045075b40a6c98b888.md
   - epics/omikuji-draw/approvals/PRD-omikuji-draw@40ec44e3c32c73e37bb53659c4cf667cd22d451a.md
 related: []
 supersedes: null
@@ -25,7 +25,7 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 | 단계 | 승인 ID | 승인 blob | 승인 기록 |
 |---|---|---|---|
 | S2 | PRD-omikuji-draw | 40ec44e3c32c73e37bb53659c4cf667cd22d451a | epics/omikuji-draw/approvals/PRD-omikuji-draw@40ec44e3c32c73e37bb53659c4cf667cd22d451a.md |
-| S3 | DESIGN-omikuji-draw | 4aea374d471721e4c938ed812b192a97d7d3374b | epics/omikuji-draw/approvals/DESIGN-omikuji-draw@4aea374d471721e4c938ed812b192a97d7d3374b.md |
+| S3 | DESIGN-omikuji-draw | 157fe74f9897cec17688cc045075b40a6c98b888 | epics/omikuji-draw/approvals/DESIGN-omikuji-draw@157fe74f9897cec17688cc045075b40a6c98b888.md |
 
 ## 2. S2 대상 파일
 
@@ -37,13 +37,13 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 
 | Product 경로 | blob |
 |---|---|
-| DESIGN.md | 67b8c1be49e8173299853f69efb22528d361e336 |
-| decisions/adr/0035-omikuji-server-draw.md | 3c0d9d2c97cb25129dbe43b04ae524238be5d822 |
+| DESIGN.md | 6ae79a35a3896bf7692f3b18490ae89e81514909 |
+| decisions/adr/0035-omikuji-server-draw.md | 56227a2d8111d8aa3140676b3457b4fe9080ee66 |
 | decisions/uxdr/0028-omikuji-draw-screens.md | 96548b6b87d8876798b4106696f8396e9c589015 |
 | epics/omikuji-draw/analytics-spec.md | f0117910ab45fa839fc955e7a3608382b2751cde |
-| epics/omikuji-draw/criteria.json | c823e95ac07660140b785f654b04ab7f8f359c5a |
-| epics/omikuji-draw/release.json | 177e48ed6d17a933ed42bb4829fe84db5af4ed8f |
-| epics/omikuji-draw/test-plan.md | 670ae2f620d3880c2466b14d723641d766037fad |
+| epics/omikuji-draw/criteria.json | f6162142d2eef8c9c1b64f4e3986b07e517c8d20 |
+| epics/omikuji-draw/release.json | b4bf79c21069a0f0b0af809c260ddb84c1888d74 |
+| epics/omikuji-draw/test-plan.md | 86e503e4d6aaf733503803ef514e4d364d94f767 |
 | epics/omikuji-draw/ux/analysis.md | cef0a5d044d7ad22977ce132f5387f8c81a13177 |
 | epics/omikuji-draw/ux/flows.json | 7546c411d99af5a602ba1b61eef6404809b07355 |
 | epics/omikuji-draw/ux/keys.md | 593daa4fdefa359fe78c7ebf6262d9c2774bace5 |
@@ -56,11 +56,11 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 | epics/omikuji-draw/ux/screens/UX-omikuji-draw-01.offline.png | d9bc8534ac9cbe8d28d1cef63b7944f3831c36ff |
 | epics/omikuji-draw/ux/screens/UX-omikuji-draw-01.shaking.png | 2f5b8f9dcaeffbbdd70ccd7fe08c4ad019b71471 |
 | epics/omikuji-draw/ux/screens/UX-omikuji-draw-02.bottom.png | ac962d8ac27f18605b50cb94792fde78f8fc188d |
-| epics/omikuji-draw/ux/screens/UX-omikuji-draw-02.default.png | b527566d741a67c95f097aac397230214367a70c |
+| epics/omikuji-draw/ux/screens/UX-omikuji-draw-02.default.png | d18a2533e45a49b76b2f3693b55d4b5825952d49 |
 | epics/omikuji-draw/ux/screens/UX-omikuji-draw-02.error.png | 51f0e3dda97c1376fa52de639feb0c589529978d |
 | epics/omikuji-draw/ux/screens/UX-omikuji-draw-02.hyung.png | 38a06f972733207192129f65e28ebf0241a82e79 |
-| epics/omikuji-draw/ux/screens/UX-omikuji-draw-02.md | a3bb3452cbb534315f7ccc2b5f4ecc4b5b4ed68d |
-| epics/omikuji-draw/ux/screens/source.json | 2ce930199855fb3b15915c568df6ab3ee40686b9 |
+| epics/omikuji-draw/ux/screens/UX-omikuji-draw-02.md | 6f40273917a4561c598c54e80abed62d716973f9 |
+| epics/omikuji-draw/ux/screens/source.json | a5af235c4ba83954abb57316e973dd2d737b9322 |
 | epics/omikuji-draw/ux/screens/source/claude-design/UX-omikuji-draw-01.default.dc.html | c6a150392d2da7a0cad7cb6b8832e3973f714df7 |
 | epics/omikuji-draw/ux/screens/source/claude-design/UX-omikuji-draw-01.denied.dc.html | c88ff97485a6b981934b226381eaba2247714b58 |
 | epics/omikuji-draw/ux/screens/source/claude-design/UX-omikuji-draw-01.empty.dc.html | f5cb8dc866bad9a0f473184b1b931e60bd395265 |
@@ -69,7 +69,7 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 | epics/omikuji-draw/ux/screens/source/claude-design/UX-omikuji-draw-01.offline.dc.html | 902ee6c737abf8b0901ea3cfda052c510e63a918 |
 | epics/omikuji-draw/ux/screens/source/claude-design/UX-omikuji-draw-01.shaking.dc.html | 31202984473078c6e8cdda5676d6031b239c6149 |
 | epics/omikuji-draw/ux/screens/source/claude-design/UX-omikuji-draw-02.bottom.dc.html | 49c9ea243616ffb1aef4a379f651ca919da32731 |
-| epics/omikuji-draw/ux/screens/source/claude-design/UX-omikuji-draw-02.default.dc.html | a085eb13c24d5ac541f351f26d6043ac765f5888 |
+| epics/omikuji-draw/ux/screens/source/claude-design/UX-omikuji-draw-02.default.dc.html | 501b5c9f497d4365c5da7c94bd5a8d64edcab7b1 |
 | epics/omikuji-draw/ux/screens/source/claude-design/UX-omikuji-draw-02.error.dc.html | 62172bd30970fdea7577076089e8ae0a4e6f798b |
 | epics/omikuji-draw/ux/screens/source/claude-design/UX-omikuji-draw-02.hyung.dc.html | 8688d75c9073b5564be939eb283f73f6d8a7488f |
 | epics/omikuji-draw/ux/screens/source/claude-design/canvas.json | 3e3e6fcfbde67d8b3a83d09733c1b60669737ba5 |
@@ -182,7 +182,7 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 
 ### 4.2 UX-omikuji-draw-02 뽑기 결과 화면
 
-- 출처: `epics/omikuji-draw/ux/screens/UX-omikuji-draw-02.md` (승인 blob `a3bb3452cbb534315f7ccc2b5f4ecc4b5b4ed68d`)
+- 출처: `epics/omikuji-draw/ux/screens/UX-omikuji-draw-02.md` (승인 blob `6f40273917a4561c598c54e80abed62d716973f9`)
 - decided-by: UXDR-0028
 - `na:` 상태: loading, empty, offline
 
@@ -243,7 +243,7 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 > | 시조 초장(대운 예시) | 동쪽 산 솔가지에 아침 해 걸렸으니 |
 > | 시조 중장(대운 예시) | 먹 갈아 펴는 종이 바람마저 순하구나 |
 > | 시조 종장(대운 예시) | 오늘은 마음 가는 길 그대로 걸으시라 |
-> | 풀이(대운 예시) | 막혔던 일이 하나씩 풀리는 날이에요. 미뤄 둔 시작이 있다면 오늘 가볍게 첫걸음을 내디뎌 보세요. 좋은 흐름은 곁의 사람과 나눌수록 오래가요. |
+> | 풀이(대운 예시) | 막혔던 일이 하나씩 풀리는 날이에요. 미뤄 둔 시작이 있다면 오늘 가볍게 첫걸음을 내디뎌 보세요. 좋은 일은 곁의 사람과 나눌수록 오래가요. |
 > | 오늘 해 볼 일(대운 예시) | 오늘 해 볼 일: 미뤄 둔 연락 하나 보내기 |
 > | 시조 초장(대흉 예시) | 먹구름 낮게 깔려 빗소리 잦아드니 |
 > | 시조 중장(대흉 예시) | 서두른 걸음일랑 처마 밑에 쉬어 가오 |
@@ -305,7 +305,7 @@ Decision 절 원문:
 
 ### 4.4 프로젝트 DESIGN.md
 
-- 출처: `DESIGN.md` (승인 blob `67b8c1be49e8173299853f69efb22528d361e336`)
+- 출처: `DESIGN.md` (승인 blob `6ae79a35a3896bf7692f3b18490ae89e81514909`)
 
 원문:
 
@@ -492,6 +492,7 @@ Decision 절 원문:
 > - 흔들기 게이지(draw-gauge, UXDR-0028): ink-soft 홈에 border 1px(card 위 3.45:1), 채움은 text 색 한 색(홈 위 12.83:1). 높이 20, 알약. `role="progressbar"` 와 `aria-valuenow` 로 진행을 읽힌다. 움직임 줄이기면 채움을 단계로 끊어 바꾼다. 장밋빛을 쓰지 않는다(누를 곳이 아니다).
 > - 화선지 판(ink-paper, UXDR-0028): 뽑기 결과 화면에 하나. card 바탕·line 테두리·반경 16 의 판 안에 위에서부터 붓글씨 시조 세 줄, 오른쪽 끝에 낙관, 판 너비의 수묵화. 판 안에 다른 상자를 넣지 않는다. 수묵화는 먹 한 색이고 그림 위쪽 절반을 옅게 비워 둔다. 일곱 단계 모두 같은 판·같은 색이고 길흉을 색으로 가르지 않는다.
 > - 낙관(seal): 48px 정사각, 반경 6, gold-soft 바탕에 card 글자(7.52:1) 16px 제목 서체로 단계 이름 두 글자. 인주 빛을 장밋빛 진한 쪽에서 가져왔다. 화면에서 장식이라 `aria-hidden`, 단계 이름은 h1 이 말한다. 주 버튼(gold 채움)과 같은 화면에 있지만 버튼 모양이 아니고 크기가 작아 누를 곳으로 읽히지 않는다.
+> - 출처 줄(UXDR-0032, epic-20261115-i2): 결과 화면 근거 보기 안에서 판정 하나가 따른 출처를 밝히는 글 줄 묶음. 위쪽 line 1px 구분선과 12px 띄움 아래 줄 사이 4px 로 판정 이름(본문 14px 700, text) → 라벨 「따른 문헌」(13px, muted) → 문헌 이름(16px 600, text) → 규칙 요지(16px, text)를 쌓는다. 출처를 정하지 못한 판정은 라벨·문헌 이름·요지 대신 자체 해석 문장(16px, text) 한 줄이다. 상자·배지·아이콘·왼쪽 색 줄을 두지 않고 문헌 판정과 자체 해석 판정을 색으로 가르지 않는다. 근거 보기 면이 ink 든 ink-soft 든 text·muted 가 본문 합격이다.
 > - 절 제목(`h2`)은 제목 서체 24px·행간 1.3 이다. 유형 페이지의 기존 다섯 절 제목 크기가 코드에서 다르면 코드 값을 따르고 이 줄을 고친다.
 >
 > ## 화면 규칙 (UI/UX 개선 기준)
@@ -564,6 +565,7 @@ Decision 절 원문:
 > | 동의 배너 | 짙은 바탕 전체 폭 띠에 밝은 「모두 허용」 주 버튼과 회색 「거부」 글자 링크, 또는 가운데 모달 | 예. 흔한 쿠키 배너 키트이고 허용 쪽으로 모는 꼴이다 | card 띠에 같은 꼴 조용한 버튼 둘(muted 테두리). 모달·뒤 덮개 없이 페이지를 그대로 쓰게 했다(REQ-epic-20261102-022·027) |
 > | 뽑기 결과(omikuji) | 크림·양피지 바탕에 기울인 세리프 시조, 테라코타 인장, 단계마다 다른 색 카드 | 예. 「동양풍 운세」 를 들으면 맞히는 모양이고 크림 + 세리프 + 테라코타는 Claude 흔적 그대로다 | 바탕을 크림이 아니라 흰 화선지(card)로, 글자를 세리프가 아니라 운영자가 정한 붓글씨 꼴로, 인장을 테라코타가 아니라 gold-soft(색상각 약 343°)로 두었다. 단계 색을 나누지 않고 같은 판에 이름과 낙관 글자로만 가른다(UXDR-0028). 붓글씨·수묵화 자체는 주제(운영자 결정)가 정한 재료라 흔적으로 세지 않는다 |
 > | 흔들기 화면 | 흔드는 폰 그림·뽑기 통 일러스트와 반짝이는 별, 퍼센트 큰 숫자 | 예. 장식 그림과 큰 숫자 히어로 | 그림 없이 먹색 게이지 하나와 문장 한 줄. 진행 숫자를 보이지 않고 게이지가 말한다 |
+> | 판정 출처 표기 | 문장마다 「검증됨」 배지나 각주 번호, 왼쪽 색 줄을 두른 인용 상자에 기울인 문헌 구절, 출처 없는 판정은 회색으로 흐리게 | 예. 의미 없는 배지·왼쪽 색 줄·색만으로 상태 가르기 흔적이고 상태 배지 짝은 대비 미달이다(U-15) | 근거 보기 안에만 line 구분선 아래 글 줄로 둔다. 문헌 본문은 옮기지 않고 서명과 자기 말 요지만, 자체 해석은 같은 글자색의 문장 한 줄로 밝힌다(UXDR-0032) |
 > | 흉 결과 | 어두운 먹 바탕 + 붉은 경고, 「액운을 막으려면」 버튼 | 예. 공포로 결제에 모는 운세 키트 | 길과 같은 판, 위로하는 풀이, 「오늘 해 볼 일」 한 줄. 불태우기·가격 없음(Q-omikuji-draw-01 답). 흉 문구 금지어 표는 UX-omikuji-draw-02 명세에 있다 |
 >
 > 판정 요약: AI 기본값과 겹치는 곳은 셋이다. 아이보리 바탕 자체(크림 바탕 흔적), 위쪽 두 색 빛(번짐 배경 흔적), 분홍·라일락이라는 카테고리 클리셰다. 비켜 간 곳은 세리프 제거, 테라코타가 아닌 장밋빛(색상각 약 347°), 라일락·살구를 글자와 버튼이 아니라 면에만 쓰는 것, 둥근 고딕 제목이다. 이것으로 닮음이 없어졌다고 말하지 않는다. 남은 흔적은 영문 대문자 눈썹(U-04)과 고지 띠 왼쪽 줄(U-13)과 결제 구획의 그라데이션 상자(U-05)이고 시안 단계의 추측 시험과 독립 검토에서 다시 판정한다.

@@ -9,6 +9,16 @@ S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 TASK-2 가 �
 | epics/omikuji-draw/ux/screens/UX-omikuji-draw-02.md | a3bb3452cbb534315f7ccc2b5f4ecc4b5b4ed68d |
 | epics/omikuji-draw/analytics-spec.md | f0117910ab45fa839fc955e7a3608382b2751cde |
 
+### S4a 재계획 주 (2026-11-17)
+
+이 task 는 시간 상자로 빠졌다(`status: dropped`, WVR-omikuji-draw-01~04). 아래 사본은 첫 계획 때 blob 이다. S3 를 다시 연 뒤 승인본은 ADR-0035 git_blob `56227a2d8111d8aa3140676b3457b4fe9080ee66`, 테스트 계획 git_blob `86e503e4d6aaf733503803ef514e4d364d94f767`, UX-omikuji-draw-02 git_blob `6f40273917a4561c598c54e80abed62d716973f9` 이다(analytics-spec 은 같다). 다음 증분이 이 일을 다시 계획할 때 바뀐 점:
+
+- ADR 2.5 모듈 경계: `omikujiCopyViolations` 는 `apps/web/server/omikuji/verses-copy.ts`(시험·서버 전용)로 옮긴다. `verses.ts` 는 Node 전용 모듈을 import 하지 않아 `share-image.ts` 가 그대로 import 한다. 2026-11-17 Source 의 `verses.ts` 는 아직 그 함수를 품고 `CopyCheck` 를 type import 로만 받는다. `share-image.ts` 를 쓰기 전에 분리한다.
+- ADR 2.11 배포 전 7: 미룬 AC-omikuji-draw-004·006·007·008 의 코드와 TC 가 green 이어야 운영에 낸다. 그 전에는 등록표 항목(`/omikuji`)도 운영에 나가지 않는다.
+- 테스트 계획: 누르고 있기 다 채움은 `HOLD_FULL_MS`(기준 + 50ms), 누름은 `fireEvent`. TC 목록·oracle 은 그대로다.
+- 첫 시도의 막힘(수묵화 webp 를 무인 권한으로 만들지 못함, PR #637 draft)은 그대로 남은 위험이다.
+- UX-omikuji-draw-02 는 대운 예시 풀이 셋째 문장만 바뀌었다. 고정 문구(`OMIKUJI_RESULT_COPY_KO`)는 그대로다.
+
 ## 1. ADR-0035 2.7·2.8(이벤트 정의) 원문
 
 원본: `decisions/adr/0035-omikuji-server-draw.md` (git_blob `3c0d9d2c97cb25129dbe43b04ae524238be5d822`)

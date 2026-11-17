@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-15
 last-reviewed: 2026-11-15
-status: todo
+status: dropped
 epic-key: omikuji-draw
 task-id: TASK-2
 deps: [TASK-0m]
@@ -61,3 +61,14 @@ superseded-by: null
 - 흉 결과 화면 전체 글에 「흉 문구 기준」 낱말이 0개여야 한다(TC-008). 고정 문구(저장 안내·본편 안내 등)도 그 화면 글에 든다. TASK-0a 문구가 걸리면 이 task 는 문구를 고치지 않고 `BLOCK_REASON=spec_gap` 으로 멈춘다.
 - 남은 위험: `next/font/google` 은 빌드 때 글꼴을 내려받는다. 워커 머신·CI 빌드에 네트워크가 없으면 빌드가 red 다. 그때 `next/font/local` 로 글꼴 파일(OFL)을 저장소에 넣는 길을 PR 본문에 적고 멈춘다(ADR 2.7 을 바꾸는 일이라 사람이 정한다).
 - 남은 위험: TASK-1 과 같은 시각에 돈다. 두 task 의 2절 경로는 겹치지 않는다(`apps/web/server/omikuji/__tests__/omikuji.test.ts` 는 이 task 만 고친다).
+
+### blocked 사유 (2026-11-17)
+
+멈춘 이유: 워커가 사람 판단이 필요하다고 멈췄다 (`needs_human`)
+재개 조건: 워커 로그·PR 본문에 남긴 질문의 답을 정한 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=needs_human · 워커가 적은 이유: 수묵화 webp 일곱 장 생성이 무인 권한(node 스크립트 실행 거부)에 막혀 V2 와 게이트가 red 다. PR https://github.com/sean5940/crossfate/pull/637 은 draft 로 열어 두었다 · 세션 2e06593d-7f11-45e6-85b4-94424a8b4169 · 기록: ultra_run_one (2026-11-17)
+
+### 시간 상자로 뺌 (2026-11-17)
+
+사유: timebox. 증분 기한 2026-11-15T22:57:56+09:00 에 이 task 가 끝나지 않아 하네스가 계획에서 뺐다(dropped)
+다음 증분으로 미룬 AC: AC-omikuji-draw-004, AC-omikuji-draw-006, AC-omikuji-draw-007, AC-omikuji-draw-008

@@ -3,7 +3,7 @@
 doc-type: task-index
 template-version: task-index/v1.0
 created: 2026-11-15
-last-reviewed: 2026-11-15
+last-reviewed: 2026-11-17
 status: active
 epic-key: omikuji-draw
 input-docs:
@@ -39,12 +39,12 @@ python3 ~/.ai-config/scripts/task_index_sync.py verify omikuji-draw   # 어긋�
 
 | Task | 제목 | 상태 | 의존성 | 검증 항목 수 |
 |---|---|---|---|---|
-| [TASK-0a](./TASK-0a.md) | ADR-0035 6절 새 심볼을 스텁으로 두고 세 구현 task 가 함께 쓰는 단계·경로·토큰·문구 상수와 문구 풀·메모리 저장소는 실제로 채우며, ADR-0035 N절 확인 항목을 Source 에서 확인해 적는다 | todo | _N/A_ | 5 |
-| [TASK-0d](./TASK-0d.md) | 테스트 계획의 자동 TC 열다섯을 인수 테스트로 쓰고 시험 환경을 확인하는 env 시험을 두며, 뽑기 화면 등록표 항목으로 바뀔 seo-geo-aeo 공개 주소 기대값을 맞춘다 | todo | TASK-0a | 5 |
-| [TASK-0m](./TASK-0m.md) | 진입 웨이브(스텁·공용 값·인수 테스트·seo-geo-aeo 기대값 맞춤)가 epic root 에 머지된 것을 확인하는 머지 게이트 | todo | TASK-0a, TASK-0d | 2 |
-| [TASK-1](./TASK-1.md) | 서버 발급(이관·D1·파일 저장소·확률표 난수·방문 구분·발급 API·토큰 쿠키·보관 지우기)과 뽑기 화면 `/omikuji`(흔들기·누르고 있기 게이지, 권한·거부·기다림·실패·소진 상태)을 만들고 등록표 항목과 처리방침 항목을 더한다 | todo | TASK-0m | 5 |
-| [TASK-2](./TASK-2.md) | 결과 화면 컴포넌트(화선지 판·시조·수묵화 일곱 장·붓글씨 글꼴·풀이·오늘 해 볼 일·다시 뽑기·본편 길)와 결과 이미지 저장·링크 상자·시스템 공유를 만들고 다섯 이벤트를 `trackEvent` 한 길에 더한다 | todo | TASK-0m | 5 |
-| [TASK-3](./TASK-3.md) | 색인하지 않는 결과 라우트 `/omikuji/result/<KST 날짜>/<회차>` 를 토큰 쿠키로만 열리게 잇고, 새로 발급된 뽑기의 결과가 처음 그려질 때만 `omikuji_draw` 를 한 번 보내 뽑기에서 결과까지의 흐름을 닫는다 | todo | TASK-1, TASK-2 | 5 |
+| [TASK-0a](./TASK-0a.md) | ADR-0035 6절 새 심볼을 스텁으로 두고 세 구현 task 가 함께 쓰는 단계·경로·토큰·문구 상수와 문구 풀·메모리 저장소는 실제로 채우며, ADR-0035 N절 확인 항목을 Source 에서 확인해 적는다 | done | _N/A_ | 5 |
+| [TASK-0d](./TASK-0d.md) | 테스트 계획의 자동 TC 열다섯을 인수 테스트로 쓰고 시험 환경을 확인하는 env 시험을 두며, 뽑기 화면 등록표 항목으로 바뀔 seo-geo-aeo 공개 주소 기대값을 맞춘다 | done | TASK-0a | 5 |
+| [TASK-0m](./TASK-0m.md) | 진입 웨이브(스텁·공용 값·인수 테스트·seo-geo-aeo 기대값 맞춤)가 epic root 에 머지된 것을 확인하는 머지 게이트 | done | TASK-0a, TASK-0d | 2 |
+| [TASK-1](./TASK-1.md) | 서버 발급(이관·D1·파일 저장소·확률표 난수·방문 구분·발급 API·토큰 쿠키·보관 지우기)과 뽑기 화면 `/omikuji`(흔들기·누르고 있기 게이지, 권한·거부·기다림·실패·소진 상태)을 만들고 등록표 항목과 처리방침 항목을 더한다 | done | TASK-0m | 5 |
+| [TASK-2](./TASK-2.md) | 결과 화면 컴포넌트(화선지 판·시조·수묵화 일곱 장·붓글씨 글꼴·풀이·오늘 해 볼 일·다시 뽑기·본편 길)와 결과 이미지 저장·링크 상자·시스템 공유를 만들고 다섯 이벤트를 `trackEvent` 한 길에 더한다 | dropped | TASK-0m | 5 |
+| [TASK-3](./TASK-3.md) | 색인하지 않는 결과 라우트 `/omikuji/result/<KST 날짜>/<회차>` 를 토큰 쿠키로만 열리게 잇고, 새로 발급된 뽑기의 결과가 처음 그려질 때만 `omikuji_draw` 를 한 번 보내 뽑기에서 결과까지의 흐름을 닫는다 | dropped | TASK-1, TASK-2 | 5 |
 
 ## 3. 실행 순서
 
@@ -97,6 +97,19 @@ TASK-0d(QA)가 자동 TC 열다섯을 모두 쓴다(N절 「lite 에서 바꾼 �
 
 ## N. Notes
 
+- 2026-11-17 S3 를 다시 연 뒤의 S4a 반복 1(재계획). 입력 사본에 `findings/` 가 없다. questions.md 는 Q-omikuji-draw-01(`[S0]`, 답 있음) 하나이고 `[S3]` 질문이 없다.
+  - 지금 상태: TASK-0a(PR #624)·TASK-0d(PR #633)·TASK-0m·TASK-1(PR #635)은 done 이다. TASK-2·TASK-3 은 증분 기한(2026-11-15T22:57:56+09:00)에 끝나지 않아 하네스가 시간 상자로 뺐다(dropped). AC-omikuji-draw-004·006·007·008 은 WVR-omikuji-draw-01~04 로 다음 증분에 미뤘다. 이 재계획은 증분 범위를 넓히지 않는다. 두 task 를 다시 todo 로 올리거나 같은 일을 새 task 로 더하면 기한이 지난 증분에 미룬 AC 를 다시 들이는 일이라 하지 않았다. 다음 증분이 같은 TC(005·008~012·014·017)로 그 AC 를 다시 덮는다(테스트 계획 N절).
+  - task 본문은 시점 박제라 고치지 않았다(`_conventions.md` 6절). 이 INDEX 2절 상태 칸만 task 파일 frontmatter(done 넷·dropped 둘)에 맞췄다.
+  - 다시 연 S3 의 ADR-0035(git_blob `56227a2d`) 차이와 이 계획에 미치는 것:
+    - 2.1 `Permissions-Policy` 가 운영 응답에 없다(TASK-0a 기록과 같다). llms.txt 생성기가 `omikuji` 를 명시해 뺀다: TASK-1 이 머지했다.
+    - 2.3 파일 저장소가 `omikuji-draws.json` 따로 된 파일에 쓴다: TASK-1 이 머지했다.
+    - 2.5 `omikujiCopyViolations` 를 `verses-copy.ts` 로 뗀다: Source `apps/web/server/omikuji/verses.ts` 는 아직 그 함수를 품고 `CopyCheck` 를 type import 로만 받아 `node:fs` 를 끌어오지 않는다. ADR N절이 「`share-image.ts` 를 쓰기 전에 그 task 가 분리한다」 고 했으므로 dropped TASK-2 몫으로 남겼다(`context/TASK-2.md` 재계획 주).
+    - 2.9 처리방침 문단을 시행 중인 2026-11-06 판에서 새 판으로 옮김: PR #641(`fix/omikuji-draw-privacy-edition`)이 epic root 에 머지했다(HEAD 9029046e). 남은 일은 배포 전 6 의 운영자 확인이다.
+    - 2.11 배포 전 7: 미룬 AC 의 코드와 TC 가 green 이 될 때까지 운영에 내지 않는다. 이 증분은 epic root 에 머지만 하고 운영 배포는 다음 증분 뒤 운영자가 체크리스트로 한다.
+  - 6절 시그니처·2.6 상수·7절 CI 명령·로컬 게이트 다섯 명령은 그대로라 남은 task V 를 바꿀 것이 없다. 드레인 설정 `ultra.config.json` 은 이번에도 Source 루트 정본으로 이어진 심볼릭 링크라 읽지도 고치지도 않았다.
+  - 다시 연 테스트 계획(git_blob `86e503e4`)은 TC 목록·oracle·링크 줄이 같다. 바뀐 것(누르고 있기 `HOLD_FULL_MS`, `fireEvent`, 기존 D1 대역)은 TASK-0d PR #633 이 이미 그 꼴로 썼다.
+  - dropped 두 task 의 설계 사본에 새 blob 과 차이를 「S4a 재계획 주」 로 덧붙였다(`context/TASK-2.md`·`context/TASK-3.md`). 다음 증분 계획이 읽는다.
+  - 상류 확인 요청: (PO) 다음 증분을 열 때 TASK-2·3 의 일을 새 task 로 다시 세운다. 첫 시도 TASK-2 는 수묵화 webp 일곱 장을 무인 권한으로 만들지 못해 멈췄다(PR #637 draft). 사람이 일곱 파일을 먼저 넣거나 만드는 길을 정해야 같은 자리에서 멈추지 않는다.
 - 첫 계획(S4a 반복 1). 입력 사본에 `findings/` 가 없어 직전 findings 는 없다. questions.md 의 질문은 Q-omikuji-draw-01(`[S0]`, 답 있음) 하나이고 그 답(흉 결과에 가격·결제 길 없음)은 TASK-2 범위와 제외에 옮겼다.
 - lite 에서 바꾼 것:
   - TASK-0b 를 두지 않는 것은 lite 그대로다. 단 lite 는 TASK-0a(엔지니어)가 인수 테스트를 쓰게 하는데, 이 저장소의 인수 시험 경로는 Product `pipeline.yaml` `owns.qa.source` 에 들어 엔지니어 PR 이 쓰면 `foreign_owned` 다(type-intro-pages-32 S4a 반복 1 findings `task_path_foreign` 선례). 그래서 진입 웨이브의 QA task TASK-0d(deps 0a)가 `authors` 로 자동 TC 열다섯을 가진다(`plan-qa-03`: QA 소유, 스텁 task 에 의존). 자동 TC 가 스물 이하라 TASK-0p 로 나누지 않는다.
