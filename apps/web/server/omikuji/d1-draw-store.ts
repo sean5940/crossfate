@@ -98,8 +98,10 @@ export function createD1DrawStore(db: D1Database): DrawStore {
     },
 
     async purgeIssuedBefore(cutoff) {
+      // issued_at 은 늘 toISOString() 의 같은 길이 UTC 글이라 글자 비교가 시각 비교와 같다.
+      // 함수로 감싸지 않아야 omikuji_draws_issued_idx 를 타 발급마다 표 전체를 훑지 않는다.
       const res = await db
-        .prepare("delete from omikuji_draws where julianday(issued_at) < julianday(?)")
+        .prepare("delete from omikuji_draws where issued_at < ?")
         .bind(cutoff.toISOString())
         .run();
       return res.meta.changes;
