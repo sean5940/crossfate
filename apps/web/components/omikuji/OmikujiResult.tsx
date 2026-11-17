@@ -14,7 +14,9 @@ import { card } from "../ui";
 import { OMIKUJI_BRUSH_FONT } from "./brush-font";
 import { OMIKUJI_RESULT_COPY_KO } from "./copy";
 import { OmikujiDrawTracker } from "./OmikujiDrawTracker";
+import { OmikujiResultActions } from "./OmikujiResultActions";
 import { OmikujiSajuCta } from "./OmikujiSajuCta";
+import { buildShareImageSpec } from "./share-image";
 
 const UX = "ux.omikuji_draw.02.";
 
@@ -22,7 +24,7 @@ const buttonOutline =
   "flex h-11 w-full touch-manipulation items-center justify-center rounded-full border border-[var(--color-line)] px-5 text-[14px] font-semibold text-[var(--color-text)] break-keep";
 
 export function OmikujiResult(props: { view: OmikujiResultView; shareUrl: string; sajuHref: string }): JSX.Element {
-  const { view, sajuHref } = props;
+  const { view, shareUrl, sajuHref } = props;
   const { verse } = view;
   const copy = OMIKUJI_RESULT_COPY_KO;
   const sijo = [
@@ -76,6 +78,8 @@ export function OmikujiResult(props: { view: OmikujiResultView; shareUrl: string
       <p data-ux-key={`${UX}todo_line`} className="text-base font-semibold leading-relaxed">
         {copy.todoPrefix + verse.todo}
       </p>
+
+      <OmikujiResultActions spec={buildShareImageSpec(view)} grade={view.grade} shareUrl={shareUrl} />
 
       {redrawLabel !== null && (
         <a data-ux-key={`${UX}redraw`} href={omikujiPath()} className={buttonOutline}>
