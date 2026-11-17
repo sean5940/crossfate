@@ -8,18 +8,15 @@
 
 import { standardCivil, standardOffset } from "../julian";
 import { kstYear } from "../kst";
+import { sajuBirthPillars } from "../pillars";
 import type { BirthInput, SystemReading } from "../types";
 import {
   BRANCHES,
   STEMS,
   branchElement,
   branchPolarity,
-  dayPillar,
-  hourPillar,
-  monthPillar,
   stemElement,
   stemPolarity,
-  yearPillar,
   type Element,
   type Pillar,
 } from "./ganzhi";
@@ -107,15 +104,13 @@ function tally(
 
 /** 기준 시각을 읽지 않는 사주 값. 세운과 지금 지나는 대운은 `computeSaju` 가 더한다. */
 export function computeSajuBirth(input: BirthInput): SystemReading<SajuBirthRaw> {
-  // 서머타임을 걷어 낸 표준시로 기둥을 세우고 절기 날짜도 그 표준시로 가른다.
+  // 기둥은 `computePillars` 와 같은 한 곳(`sajuBirthPillars`)에서 받는다.
+  // 대운 날수는 서머타임을 걷어 낸 표준시 날짜로 센다.
   const civil = standardCivil(input);
   const offset = standardOffset(input);
   const hasHour = Boolean(input.time);
 
-  const year = yearPillar(civil.year, civil.month, civil.day, offset);
-  const month = monthPillar(civil.year, civil.month, civil.day, offset);
-  const day = dayPillar(civil.year, civil.month, civil.day);
-  const hour = hasHour ? hourPillar(day.stem, civil.hour) : null;
+  const { year, month, day, hour } = sajuBirthPillars(input);
 
   const dayEl = stemElement(day.stem);
   const dayPol = stemPolarity(day.stem);
@@ -160,6 +155,7 @@ export function computeSajuBirth(input: BirthInput): SystemReading<SajuBirthRaw>
       civil.month,
       civil.day,
       input.gender,
+      { year, month },
       8,
       offset,
     );

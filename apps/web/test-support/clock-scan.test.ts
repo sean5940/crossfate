@@ -71,6 +71,49 @@ describe("findClockReads: 종류 판정", () => {
   });
 });
 
+describe("findClockReads: 절입 시각 표", () => {
+  const TABLE = "engines/src/solar-term-table.generated.ts";
+
+  it("절입 시각 표 파일의 일시 문자열 리터럴은 기준 시각이 아니라 데이터라서 찾지 않는다", async () => {
+    plant({
+      [TABLE]: `export const T = { fetchedAt: "${DAY}T02:55:44.159Z", entries: [{ year: 2031, term: "ipchun", kst: "${DAY}T11:26" }] };\n`,
+    });
+
+    expect(await findClockReads(dir)).toEqual([]);
+  });
+
+  it("같은 글자라도 다른 파일이면 고정 시각으로 찾는다. 이름이 .generated.ts 로 끝나도 같다", async () => {
+    const body = `export const T = { entries: [{ year: 2031, term: "ipchun", kst: "${DAY}T11:26" }] };\n`;
+    plant({
+      "engines/src/other-table.generated.ts": body,
+      "narrate/src/solar-term-table.generated.ts": body,
+    });
+
+    expect(summary(await findClockReads(dir))).toEqual([
+      "engines/src/other-table.generated.ts:1 fixed_reference",
+      "narrate/src/solar-term-table.generated.ts:1 fixed_reference",
+    ]);
+  });
+
+  it("절입 시각 표 파일에서도 날짜 문자열로 만든 Date, 인자 없는 new Date(), Date.now() 는 찾는다", async () => {
+    plant({
+      [TABLE]: [
+        `export const REF = new Date("${DAY}T00:00:00+09:00");`,
+        "export const now = () => new Date();",
+        "export const t = Date.now();",
+        "export const d = new Date(FIXED_REFERENCE_NOW);",
+      ].join("\n"),
+    });
+
+    expect(summary(await findClockReads(dir))).toEqual([
+      `${TABLE}:1 fixed_reference`,
+      `${TABLE}:2 new_date_no_arg`,
+      `${TABLE}:3 date_now`,
+      `${TABLE}:4 fixed_reference`,
+    ]);
+  });
+});
+
 describe("findClockReads: 주석과 줄 번호", () => {
   it("줄 주석과 블록 주석 안의 new Date()·Date.now() 는 찾지 않는다", async () => {
     plant({

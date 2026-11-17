@@ -30,7 +30,12 @@ export function dayPillar(date: DateKey): Pillar {
   return pillarFromIndex(julianDayNumber(year, month, day) + 49);
 }
 
-/** (year - 4) mod 60. 양력 해 경계 */
+/**
+ * (year - 4) mod 60. 양력 해 경계
+ *
+ * 운세 달력의 세운이라 양력 1월 1일에 바뀐다. 입춘 절입 시각에서 바뀌는 출생 연주는
+ * 엔진 `computePillars` 가 따로 센다. 이름은 ADR-0005 6절 공개 이름이라 바꾸지 않는다.
+ */
 export function yearPillar(year: number): Pillar {
   return pillarFromIndex(year - 4);
 }

@@ -11,7 +11,7 @@ import type { ReactionValue } from "../reactions/reaction-store";
 import { pickFortuneSummary } from "./fortune-summary";
 import { pickReactionItems } from "./reaction-items";
 import type { ReactionItem } from "./reaction-items";
-import type { ResultReading } from "./result-reading-source";
+import type { ReadingSentence, ResultReading } from "./result-reading-source";
 import { buildSectionGroups } from "./section-groups";
 import type { ResultSectionGroupMessages, SectionGroupModel } from "./section-groups";
 import { timingItemKey } from "./timing-item";
@@ -44,6 +44,27 @@ export const RESULT_BODY_CHILD_ORDER: readonly [
   "ux.result_expectation_gap.02.section_list",
   "ux.result_expectation_gap.03.reaction_list",
 ];
+
+/** 고친 판정이 문장을 내는 묶음(ADR-0033 6절). 화면은 이 묶음마다 UX Key 를 단다. */
+export type FixedJudgmentGroup = "personality_traits" | "wealth_text" | "business_text";
+
+/** 문장 목록 `[start, end)` 연속 구간 하나가 한 묶음에 든다. */
+export interface SentenceGroupRun {
+  group: FixedJudgmentGroup;
+  start: number;
+  end: number;
+}
+
+/**
+ * 구획 문장 가운데 고친 판정 묶음의 연속 구간을 낸다. 스텁이라 늘 빈 배열이다(TASK-2 가 채운다).
+ * `personalityFeatureCount` 는 성격 설명 구획 앞쪽 특징 문장 수이고 그 밖 구획은 0 이다.
+ */
+export function sentenceGroupRuns(
+  _sentences: readonly ReadingSentence[],
+  _options: { personalityFeatureCount: number },
+): readonly SentenceGroupRun[] {
+  return [];
+}
 
 export interface ResultBodyModel {
   fortuneSummary: { title: string; lines: readonly string[]; birthTimeNotice: string | null };
