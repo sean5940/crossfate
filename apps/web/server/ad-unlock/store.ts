@@ -1,15 +1,18 @@
 /**
  * 광고로 열기 저장소의 모양이다 (ADR-0037 2.3·6절).
  *
- * `getAdUnlockStore` 는 아직 모듈 하나에 한 번 만든 메모리 저장소를 낸다. D1·파일 구현은 TASK-1 이
- * `getDrawStore`(`apps/web/server/omikuji/draw-store.ts`)와 같은 기준으로 고른다.
- * 이 파일과 `memory-store.ts` 가 서로 import 하므로 상수는 함수 본문 안에서만 읽는다.
+ * `getAdUnlockStore` 는 `getDrawStore`(`apps/web/server/omikuji/draw-store.ts`)와 같은 기준으로 D1·파일 구현을 고르고
+ * 한 번 만든 저장소를 재사용한다. 메모리 구현(`memory-store.ts`)은 시험이 직접 만든다.
+ * 이 파일과 `memory-store.ts`·`d1-store.ts`·`file-store.ts` 가 서로 import 하므로 상수는 함수 본문 안에서만 읽는다.
  */
 
+import { d1Binding } from "@/lib/db";
+import { DATA_DIR } from "@/lib/db/file";
 import type { DateKey } from "@/server/fortune-calendar/kst-period";
 import type { PremiumProduct } from "@/server/purchases/purchase-store";
 
-import { createMemoryAdUnlockStore } from "./memory-store";
+import { createD1AdUnlockStore } from "./d1-store";
+import { createFileAdUnlockStore } from "./file-store";
 
 export const AD_REQUEST_GRANT_WINDOW_MINUTES = 60;
 export const AD_REQUEST_RETENTION_HOURS = 24;
@@ -76,7 +79,10 @@ export interface AdUnlockStore {
 
 let cached: AdUnlockStore | null = null;
 
+/** D1 바인딩이 있으면 D1, 없으면(로컬 `next dev`) 파일에 둔다. 뽑기 저장소와 같은 기준이다. */
 export function getAdUnlockStore(): AdUnlockStore {
-  cached ??= createMemoryAdUnlockStore();
+  if (cached) return cached;
+  const db = d1Binding();
+  cached = db ? createD1AdUnlockStore(db) : createFileAdUnlockStore(DATA_DIR);
   return cached;
 }
