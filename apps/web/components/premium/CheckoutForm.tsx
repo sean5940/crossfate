@@ -25,6 +25,7 @@ import {
 
 import type { PeriodCheckoutMessages } from "@/components/fortune-calendar/messages";
 import { PeriodCheckoutBlock } from "@/components/fortune-calendar/PeriodCheckoutBlock";
+import { AGE_LIMIT_OFF_UX_KEYS } from "@/server/age-gate/ux-key";
 import type { PeriodProduct } from "@/server/purchases/purchase-store";
 
 import { CheckoutOpenStepBlock } from "../open-step/CheckoutOpenStepBlock";
@@ -57,7 +58,12 @@ interface Props {
   /** 시험용이다. 처음부터 대기나 실패 표시를 띄운다. 운영 화면은 넘기지 않으며 비우면 표시가 달라지지 않는다. */
   initialPhase?: "idle" | "pending" | "failed";
   /** 이번 주·올해·그룹 상세 결제 화면이다. 있으면 숨은 입력·금액 행·열어보기 블록이 기간 상품 쪽으로 바뀐다. */
-  period?: { product: PeriodProduct; messages: PeriodCheckoutMessages };
+  period?: {
+    product: PeriodProduct;
+    messages: PeriodCheckoutMessages;
+    /** 블록 안 담긴 것 설명 뒤에 그릴 미성년자 안내다. 있으면 폼 맨 위 안내 줄을 그리지 않아 문장이 한 번만 나온다. */
+    minorNotice?: string | null;
+  };
   /** 판매 제안이다. 있고 팔 수 있으면 가격 줄·공용 결제 흐름 갈래를 탄다. 없으면 이 에픽 전 결제 화면 그대로다. */
   sale?: SaleOffer;
   /** 시험용이다. 판매 제안 갈래의 결제 시작과 결제창을 대신한다. */
@@ -354,12 +360,20 @@ function LegacyCheckoutForm({
         </>
       )}
 
-      {!screen && <p className="mt-4 text-[12px] leading-relaxed text-[var(--color-muted)]">{t.minorsNote}</p>}
+      {!screen && !period?.minorNotice && (
+        <p
+          data-ux-key={period ? undefined : AGE_LIMIT_OFF_UX_KEYS.minorCancelNotice}
+          className="mt-4 text-[12px] leading-relaxed text-[var(--color-muted)]"
+        >
+          {t.minorsNote}
+        </p>
+      )}
 
       {period ? (
         <PeriodCheckoutBlock
           product={period.product}
           messages={period.messages}
+          minorNotice={period.minorNotice}
           consentInputProps={consentInputProps}
           payButtonProps={payButtonProps}
         >
