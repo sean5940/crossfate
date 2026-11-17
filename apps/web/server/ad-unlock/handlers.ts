@@ -3,12 +3,13 @@
  *
  * `handleAdRequest` 의 순서는 형식이 값싼 것부터다. (1) content-type (2) 본문 꼴 (3) 모드 (4) 접근·존재
  * (5) 이미 열림 (6) 요청 발급. 415·400·409 는 저장소·구매 저장소·접근 판정을 부르기 전에 끝난다.
- * 쿠키는 `created` 응답에만 쓴다. `handleSsvCallback` 은 TASK-1 이 채울 스텁이다.
+ * 쿠키는 `created` 응답에만 쓴다.
  */
 
 import { isLocaleEnabled } from "@/i18n/config";
 import { store } from "@/lib/db";
 import { targetExists } from "@/lib/payment/confirm";
+import { kstDateKey } from "@/server/fortune-calendar/kst-period";
 import { getReportAccess } from "@/server/open-step/report-access";
 import { isPremiumProduct } from "@/server/purchases/purchase-rules";
 import { getPurchaseStore, type PremiumProduct, type PurchaseStore } from "@/server/purchases/purchase-store";
@@ -16,9 +17,10 @@ import { systemClock, type Clock } from "@/server/time";
 
 import { getMonetizationConfig, type MonetizationConfig } from "./mode";
 import { hasSettledPurchase } from "./slot";
-import { createFetchSsvKeySource, type SsvKeySource } from "./ssv";
+import { createFetchSsvKeySource, parseSsvQuery, verifySsvCallback, type SsvCallback, type SsvKeySource } from "./ssv";
 import {
   AD_REQUEST_RETENTION_HOURS,
+  AD_REWARD_COUNT_RETENTION_DAYS,
   getAdUnlockStore,
   type AdLocale,
   type AdRequestStatus,
@@ -67,6 +69,7 @@ export interface AdUnlockDeps {
 const SUBJECT_ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
 
 const MS_PER_HOUR = 3_600_000;
+const MS_PER_DAY = 24 * MS_PER_HOUR;
 
 type AdRequestHandled = {
   body: AdRequestResponse;
@@ -166,14 +169,66 @@ export async function handleAdRequestStatus(
   }
 }
 
-/** 스텁이다. TASK-1 이 서명 확인과 확정을 채운다. */
+/** 24시간 키 캐시를 요청 사이에 나누려고 모듈에 하나만 둔다. `deps.keys` 가 있으면 쓰지 않는다. */
+let defaultKeys: SsvKeySource | null = null;
+
+const ssvFailure = (status: 400 | 403 | 500, code: "invalid_input" | "bad_signature" | "store_failed") => ({
+  body: { status: "error", code } as const,
+  status,
+});
+
+/**
+ * Google 서버의 SSV 콜백이다. 순서는 (1) 쿼리 꼴 400 (2) 서명 403 (3) 요청 ID·거래 ID 꼴 (4) 확정이다.
+ * 서명이 맞은 뒤의 중복·늦은 콜백·모르는 요청은 모두 200 `ignored` 라 Google 이 재시도하지 않는다.
+ * 서명을 가리지 못한 경우(키 목록을 받지 못함)와 확정 오류는 500 이라 Google 이 다시 보낸다.
+ */
 export async function handleSsvCallback(
   request: Request,
   deps: Partial<AdUnlockDeps> = {},
 ): Promise<{ body: SsvResponse; status: 200 | 400 | 403 | 500 }> {
-  void request;
-  void deps;
-  return { body: { status: "error", code: "store_failed" }, status: 500 };
+  // 서명 대상이 글자 그대로여야 하므로 `URL.searchParams` 로 다시 만들지 않고 첫 `?` 뒤를 자른다.
+  const queryAt = request.url.indexOf("?");
+  const rawQuery = queryAt < 0 ? "" : (request.url.slice(queryAt + 1).split("#")[0] ?? "");
+  if (parseSsvQuery(rawQuery) === null) return ssvFailure(400, "invalid_input");
+
+  let callback: SsvCallback | null;
+  try {
+    callback = await verifySsvCallback(rawQuery, deps.keys ?? (defaultKeys ??= createFetchSsvKeySource()));
+  } catch {
+    return ssvFailure(500, "store_failed");
+  }
+  if (callback === null) return ssvFailure(403, "bad_signature");
+
+  const { customData, transactionId } = callback;
+  if (customData === null || !HEX32_PATTERN.test(customData) || transactionId === null || transactionId === "") {
+    return { body: { status: "ignored" }, status: 200 };
+  }
+
+  try {
+    const adStore = deps.store ?? getAdUnlockStore();
+    const now = (deps.clock ?? systemClock).now();
+    const grantId = (deps.newGrantId ?? (() => crypto.randomUUID()))();
+    const result = await adStore.grant({ requestId: customData, transactionId, grantId, now });
+    if (result !== "granted") return { body: { status: "ignored" }, status: 200 };
+    await purgeAfterGrant(adStore, now);
+    return { body: { status: "granted" }, status: 200 };
+  } catch {
+    return ssvFailure(500, "store_failed");
+  }
+}
+
+/** 확정 뒤 만료된 열기 행과 보관 기간(240일)이 지난 건수 행을 지운다. 둘 중 하나가 실패해도 응답은 그대로 두고 로그만 남긴다. */
+async function purgeAfterGrant(adStore: AdUnlockStore, now: Date): Promise<void> {
+  try {
+    await adStore.purgeUnlocksExpiredBefore(now);
+  } catch (error) {
+    console.warn("ad-unlock: 만료된 열기 기록을 지우지 못했습니다", error);
+  }
+  try {
+    await adStore.purgeCountsBefore(kstDateKey(new Date(now.getTime() - AD_REWARD_COUNT_RETENTION_DAYS * MS_PER_DAY)));
+  } catch (error) {
+    console.warn("ad-unlock: 보관 기간이 지난 건수 기록을 지우지 못했습니다", error);
+  }
 }
 
 /** JSON 본문에 Cache-Control no-store 와 Set-Cookie 를 단다. */
