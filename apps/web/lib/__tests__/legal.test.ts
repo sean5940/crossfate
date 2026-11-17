@@ -91,6 +91,16 @@ describe("약관 판", () => {
     expect(cookies.paragraphs).not.toContain("분석 도구나 광고용 쿠키는 쓰지 않습니다.");
   });
 
+  it("한국 처리방침 쿠키 조항은 흔들어 뽑는 운세의 omikuji_token·130일 보관·센서 값을 받지 않는다는 문장을 담고 조항 수는 14 그대로다", () => {
+    const privacy = legalDocs("ko").find((d) => d.slug === "privacy")!;
+    const cookies = privacy.sections.find((s) => s.heading === "쿠키와 방문 통계")!;
+    const text = cookies.paragraphs.join(" ");
+    expect(text).toContain("omikuji_token");
+    expect(text).toContain("130일");
+    expect(text).toContain("움직임 센서 값은 받지 않습니다");
+    expect(privacy.sections).toHaveLength(14);
+  });
+
   it("방문 통계를 처음 밝힌 2026년 10월 9일 방침은 이전 판으로 남아 있다", () => {
     const previous = legalDocs("ko").find((d) => d.slug === "privacy")!.previous!.find((v) => v.updatedAt === "2026-10-09")!;
     const cookies = previous.sections.find((s) => s.heading === "쿠키와 방문 통계")!;

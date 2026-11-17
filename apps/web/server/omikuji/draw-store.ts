@@ -2,14 +2,16 @@
  * 뽑기 발급 기록 저장소의 모양이다 (ADR-0035 2.3·6절).
  *
  * 표 `omikuji_draws` 의 칸은 여덟뿐이고 IP·센서 값·생년월일·입력 방식 칸이 없다.
- * `getDrawStore` 는 지금 모듈 안에 하나 만든 메모리 저장소를 돌려준다. 호출마다 새로 만들면 발급 기록이
- * 사라지기 때문이다. D1·파일 구현을 고르는 일은 TASK-1 이 `getReactionStore` 와 같은 꼴로 바꾼다.
+ * `getDrawStore` 는 `getReactionStore` 와 같은 꼴로 D1·파일 구현을 고르고 한 번 만든 저장소를 재사용한다.
  */
 
+import { d1Binding } from "@/lib/db";
+import { DATA_DIR } from "@/lib/db/file";
 import type { DateKey } from "@/server/fortune-calendar/kst-period";
 
+import { createD1DrawStore } from "./d1-draw-store";
+import { createFileDrawStore } from "./file-draw-store";
 import { OMIKUJI_DAILY_LIMIT, type OmikujiDrawIndex, type OmikujiGrade } from "./grades";
-import { createMemoryDrawStore } from "./memory-draw-store";
 import type { DrawKey } from "./visit";
 
 export const OMIKUJI_DRAW_COLUMNS = [
@@ -64,8 +66,11 @@ export interface DrawStore {
 
 let cached: DrawStore | null = null;
 
+/** D1 바인딩이 있으면 D1, 없으면(로컬 `next dev`) 파일에 둔다. 반응 저장소와 같은 기준이다. */
 export function getDrawStore(): DrawStore {
-  cached ??= createMemoryDrawStore();
+  if (cached) return cached;
+  const db = d1Binding();
+  cached = db ? createD1DrawStore(db) : createFileDrawStore(DATA_DIR);
   return cached;
 }
 
