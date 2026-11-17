@@ -26,3 +26,8 @@
 ## 결제·구매 판정
 
 - **개발용 결제는 `settled=0` 이고 `payment_id` 가 있는 행을 남긴다.** 결과·궁합 화면은 이 행으로 본문을 연다. 결제 화면이 다른 판정을 쓰면 산 것을 다시 팔려 든다. 두 쪽 모두 `legacyBodyOpen` 하나를 쓴다. 같은 판정을 두 곳에서 따로 구현하지 않는다.
+- **`purchases` 는 시도 기록이 아니다.** 결제 확인(confirm) 뒤에만 행을 쓴다. 결제 시작(`apps/web/lib/purchase.ts` 의 `prepare`)은 `paymentId` UUID 만 만들고 D1 에 쓰지 않는다. 그래서 결제 시작·시도 수는 D1 으로 잴 수 없다. 포트원 콘솔과 GA4 `purchase_button_click` 으로 본다. age-limit-off 가 MET-02(결제 시작 수)를 잴 수 없다고 정한 근거다.
+
+## 운영 응답 헤더
+
+- **`Permissions-Policy` 를 붙이는 코드는 저장소에 없다.** `worker.ts` 의 `noindexOffProduction` 은 `X-Robots-Tag` 만 붙이고 `public/_headers` 는 `Cache-Control` 뿐이다. 2026-11-17 운영 `/`·`/ko` 응답에도 이 헤더가 없어 흔들기 센서(가속도계·자이로)를 막지 않는다. Cloudflare 영역 설정에서 헤더를 더하면 이 판단이 바뀐다.
