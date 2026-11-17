@@ -9,7 +9,7 @@ export const COMMON_ENGLISH_EDITION_KEY = "GLOBAL.en";
  * 홍콩판은 보유 기간(7번째)과 자료 삭제(8번째)가 따로 있어 보유 기간 앞에 둔다.
  */
 export const REACTION_PLACEMENT: Readonly<Record<string, { clauseCount: number; insertBefore: number }>> = {
-  "KR.ko": { clauseCount: 14, insertBefore: 4 },
+  "KR.ko": { clauseCount: 13, insertBefore: 3 },
   [COMMON_ENGLISH_EDITION_KEY]: { clauseCount: 14, insertBefore: 4 },
   "JP.ja": { clauseCount: 17, insertBefore: 6 },
   "TW.zh-hant": { clauseCount: 14, insertBefore: 8 },
