@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { createPublicKey, verify } from "node:crypto";
+import { createPublicKey, generateKeyPairSync, sign, verify } from "node:crypto";
 
 import { describe, expect, it, vi } from "vitest";
 
@@ -34,6 +34,7 @@ import * as modeModule from "../mode";
 import * as pageStateModule from "../page-state";
 import * as slotModule from "../slot";
 import * as ssvModule from "../ssv";
+import { derToP1363 } from "../ssv";
 import * as storeModule from "../store";
 import * as tokenModule from "../token";
 import {
@@ -930,6 +931,61 @@ describe("시험 대역", () => {
     const missing = expected.flatMap(([module, names]) => names.filter((name) => module[name] === undefined));
     expect(missing).toEqual([]);
     expect(GPT_SCRIPT_SELECTOR).toBe('script[src="https://securepubads.g.doubleclick.net/tag/js/gpt.js"]');
+  });
+});
+
+/** `30 len 02 len r 02 len s` 꼴의 짧은 형식 DER 서명을 바이트로 만든다. 길이 칸은 인자 길이를 그대로 쓴다. */
+function derOf(r: readonly number[], s: readonly number[]): Uint8Array {
+  const body = [0x02, r.length, ...r, 0x02, s.length, ...s];
+  return Uint8Array.from([0x30, body.length, ...body]);
+}
+
+describe("DER 서명 변환", () => {
+  it("ad unlock der to p1363", () => {
+    const { privateKey, publicKey } = generateKeyPairSync("ec", { namedCurve: "prime256v1" });
+    for (let index = 0; index < 200; index += 1) {
+      const message = Buffer.from(`ssv-message-${index}`);
+      const der = sign("sha256", message, { key: privateKey, dsaEncoding: "der" });
+
+      const p1363 = derToP1363(new Uint8Array(der));
+
+      expect(p1363).toHaveLength(64);
+      expect(verify("sha256", message, { key: publicKey, dsaEncoding: "ieee-p1363" }, p1363)).toBe(true);
+    }
+  });
+
+  it("앞 0x00 은 떼고 짧은 정수는 왼쪽을 0 으로 채워 r 과 s 를 각각 32바이트로 이어 붙인다", () => {
+    const der = derOf([0x05], [0x00, 0x80, 0x01]);
+
+    const p1363 = derToP1363(der);
+
+    expect([...p1363.subarray(0, 32)]).toEqual([...new Array<number>(31).fill(0), 0x05]);
+    expect([...p1363.subarray(32)]).toEqual([...new Array<number>(30).fill(0), 0x80, 0x01]);
+  });
+
+  it("앞 0x00 을 떼면 32바이트가 되는 33바이트 정수는 받는다", () => {
+    const r = [0x00, 0x80, ...new Array<number>(31).fill(0x11)];
+
+    const p1363 = derToP1363(derOf(r, [0x01]));
+
+    expect([...p1363.subarray(0, 32)]).toEqual(r.slice(1));
+  });
+
+  const broken: Array<[string, Uint8Array]> = [
+    ["빈 바이트열", new Uint8Array()],
+    ["시퀀스 태그가 0x30 이 아님", Uint8Array.from([0x31, 0x06, 0x02, 0x01, 0x05, 0x02, 0x01, 0x05])],
+    ["시퀀스 길이가 실제보다 큼", Uint8Array.from([0x30, 0x07, 0x02, 0x01, 0x05, 0x02, 0x01, 0x05])],
+    ["시퀀스 길이가 긴 형식(0x81)", Uint8Array.from([0x30, 0x81, 0x06, 0x02, 0x01, 0x05, 0x02, 0x01, 0x05])],
+    ["r 의 태그가 0x02 가 아님", Uint8Array.from([0x30, 0x06, 0x03, 0x01, 0x05, 0x02, 0x01, 0x05])],
+    ["s 뒤에 바이트가 남음", Uint8Array.from([0x30, 0x07, 0x02, 0x01, 0x05, 0x02, 0x01, 0x05, 0xff])],
+    ["정수 길이가 0", Uint8Array.from([0x30, 0x04, 0x02, 0x00, 0x02, 0x00])],
+    ["정수가 시퀀스 끝을 넘음", Uint8Array.from([0x30, 0x05, 0x02, 0x05, 0x01, 0x02, 0x01])],
+    ["r 이 음수 꼴(앞 0x00 없이 최상위 비트 1)", derOf([0x80], [0x01])],
+    ["r 이 32바이트를 넘음", derOf(new Array<number>(33).fill(0x01), [0x01])],
+  ];
+
+  it.each(broken)("꼴이 틀린 서명은 던진다: %s", (_label, der) => {
+    expect(() => derToP1363(der)).toThrow();
   });
 });
 
