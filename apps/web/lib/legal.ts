@@ -150,6 +150,11 @@ export interface LegalVersion {
   updatedAt: string;
   intro: string;
   sections: LegalSection[];
+  /**
+   * 그 판의 개정 공지 문구. 적용 전에 맨 위에 있다가 더 새 판이 생겨 이전 판으로 내려간 판만 갖는다.
+   * 지난 시각으로 그릴 때 `legalDocAt` 이 그 판의 예고 공지를 다시 낸다.
+   */
+  notice?: NoticeText;
 }
 
 export interface LegalDocument {
@@ -406,32 +411,46 @@ export interface LegalDocumentAt {
  * 바로 앞 판(previous 첫째)을 지금 판으로 보여 주고 새 판은 따로 낸다. 적용일 이전 판정은 서버 시계로 한다.
  * 적용일 전 TERMS_NOTICE_LEAD_DAYS 일부터는 문서의 notice 문구로 공지를 낸다. 적용일이 되면 새 판이
  * 지금 판이 되고 공지는 내려간다. 처리방침이 "적용일 7일 전부터 이 페이지에 알립니다"라고 약속한 자리다.
+ *
+ * 적용일이 오지 않은 판이 둘 이상일 수 있다(적용 전 판을 두고 그 뒤 판을 또 더한 경우, 지난 시각으로 그리는 시험).
+ * 그래서 맨 위 판부터 최신순으로 내려가며 적용일이 지난 첫 판을 지금 판으로 둔다. 새 판으로는 그 바로 다음 판만
+ * 미리 보이고 공지도 그 판의 notice 로 낸다. 이전 판으로 내려간 판의 notice 는 그 판 항목에 남겨 둔다.
  */
 export function legalDocAt(doc: LegalDocument, now: Date, locale: Locale): LegalDocumentAt {
   const today = kstDate(now);
-  const [inForce, ...older] = doc.previous ?? [];
-  if (today === null || today >= doc.updatedAt || inForce === undefined) {
+  const previous = doc.previous ?? [];
+  if (today === null || today >= doc.updatedAt || previous.length === 0) {
     return { doc, upcoming: null, notice: null };
   }
 
+  const chain: LegalVersion[] = [
+    { title: doc.title, updatedAt: doc.updatedAt, intro: doc.intro, sections: doc.sections, notice: doc.notice },
+    ...previous,
+  ];
+  // 모든 판의 적용일이 아직 오지 않았으면 가장 옛 판을 지금 판으로 둔다(판이 둘뿐일 때의 예전 동작과 같다).
+  const found = chain.findIndex((v) => v.updatedAt <= today);
+  const at = found === -1 ? chain.length - 1 : found;
+  const inForce = chain[at]!;
+  const next = chain[at - 1]!;
+
   const upcoming: LegalVersion = {
-    title: fmt(doc.upcomingTitle ?? "{date}", { date: legalDateText(locale, doc.updatedAt) }),
-    updatedAt: doc.updatedAt,
-    intro: doc.intro,
-    sections: doc.sections,
+    title: fmt(doc.upcomingTitle ?? "{date}", { date: legalDateText(locale, next.updatedAt) }),
+    updatedAt: next.updatedAt,
+    intro: next.intro,
+    sections: next.sections,
   };
   const current: LegalDocument = {
     ...doc,
     updatedAt: inForce.updatedAt,
     intro: inForce.intro,
     sections: inForce.sections,
-    previous: older,
+    previous: chain.slice(at + 1),
   };
-  const notice = doc.notice
+  const notice = next.notice
     ? buildNotice(now, {
-        text: doc.notice,
+        text: next.notice,
         href: `${localePath(locale, `/legal/${doc.slug}`)}#${UPCOMING_VERSION_ANCHOR}`,
-        effectiveDate: doc.updatedAt,
+        effectiveDate: next.updatedAt,
         leadDays: TERMS_NOTICE_LEAD_DAYS,
         formatDate: (date) => legalDateText(locale, date),
       })
