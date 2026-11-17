@@ -16,6 +16,8 @@ import {
   products,
 } from "@crossfate/narrate";
 
+import { getAdUnlockMessages } from "@/components/ad-unlock/messages";
+import { RewardCard } from "@/components/ad-unlock/RewardCard";
 import { MatchCard } from "@/components/MatchCard";
 import { AdvicePanel, MatchHero, PeopleStrip } from "@/components/MatchPanels";
 import { DeleteReading } from "@/components/DeleteReading";
@@ -51,6 +53,8 @@ import { isOwner } from "@/lib/ownership";
 import { findUnlockedPurchase } from "@/lib/purchase";
 import { receiptBusiness, receiptForOwner } from "@/lib/receipt";
 import { getMatch, getReading } from "@/lib/store";
+import { adOfferIncludes } from "@/server/ad-unlock/offer-copy";
+import { loadMonetizationSlot } from "@/server/ad-unlock/page-state";
 import { getMatchWeekView } from "@/server/fortune-calendar/match-week-view";
 import type { MatchWeekView } from "@/server/fortune-calendar/match-week-view";
 import { getNow } from "@/server/fortune-calendar/now-source";
@@ -122,9 +126,12 @@ export default async function MatchPage({ params, searchParams }: Params) {
   // 영어 판매는 판매 스위치가 켜졌을 때만 연다.
   // 스위치가 꺼진 영어 화면(locale_closed)과 한국어·영어 밖 언어는 사지 않은 궁합에 유료 안내 자리를 두지 않는다.
   const omitPaidOffer = purchase === null && (locale !== reportLocale || isLocaleClosedOffer(offer));
+  // 광고 열기 갈래는 잠긴 궁합의 ko·en 화면에서만 읽는다(ADR-0037). 광고 갈래면 판매 판정보다 먼저 광고 열기 카드를 둔다.
+  const monetization = mode === "locked" && locale === reportLocale ? await loadMonetizationSlot("match-deep", id) : null;
+  const adSlot = monetization !== null && monetization.kind !== "unchanged" ? monetization : null;
   // 판매가 열렸으면 결제 화면으로 가는 안내 카드, 판매 불가 나라면 판매 안내 문장이다. 이 화면에서는 결제를 시작하지 않는다.
-  const guideCardShown = !omitPaidOffer && offer.kind === "sell";
-  const salesOffShown = !omitPaidOffer && offer.kind === "unavailable";
+  const guideCardShown = adSlot === null && !omitPaidOffer && offer.kind === "sell";
+  const salesOffShown = adSlot === null && !omitPaidOffer && offer.kind === "unavailable";
 
   // 한국어이고 이번 주 단계가 열렸을 때만 이번 주 자리를 만든다.
   let weekView: MatchWeekView | null = null;
@@ -250,7 +257,22 @@ export default async function MatchPage({ params, searchParams }: Params) {
     const matchMessages = getResultScreenMessages(locale).match;
     const lockedScoreNote = isEpicDictionaryLocale(locale) ? resultDictionary[locale].match.lockedScoreNote : t.lockedNote;
     // 판매가 꺼진 판(골든 sales-off)은 판매 안내 문장이고 닫힌 언어 판은 자리째 없다.
-    const paidSlot = guideCardShown ? (
+    // 광고 모드는 안내 카드와 같은 간격에 광고 열기 카드를 둔다. 「상세 풀이 보기」 는 결제 화면 주소로 간다.
+    const paidSlot = adSlot !== null ? (
+      <div className="mt-8">
+        <RewardCard
+          slot={adSlot}
+          product="match-deep"
+          subjectId={id}
+          locale={reportLocale}
+          productName={matchProduct.name}
+          intro={matchProduct.tagline}
+          includes={adOfferIncludes("match-deep", matchProduct.includes)}
+          messages={getAdUnlockMessages(reportLocale)}
+          detailHref={checkoutHref}
+        />
+      </div>
+    ) : guideCardShown ? (
       // 고정 구매 막대는 이 카드가 화면 위로 다 지나간 뒤 나타난다. 막대가 카드를 찾는 id 다.
       <div id={GUIDE_CARD_ID} className="mt-8">
         <PurchaseGuideCard
