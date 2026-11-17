@@ -208,6 +208,7 @@ describe("TC-omikuji-draw-005 새로고침과 같은 요청 키 재시도", () =
         expect(byKey(doc1, key), `(4) 첫 렌더 ${key} 개수`).toHaveLength(1);
         expect(textsOf(doc2, key), `(4) 새로고침 ${key} 글`).toEqual(textsOf(doc1, key));
       }
+      expect(byKey(doc1, K.inkArt), "(4) 첫 렌더 수묵화 개수").toHaveLength(1);
       const ink1 = byKey(doc1, K.inkArt)[0];
       const ink2 = byKey(doc2, K.inkArt)[0];
       expect([ink2?.getAttribute("src"), ink2?.getAttribute("alt")], "(4) 수묵화 src 와 alt").toEqual([ink1?.getAttribute("src"), ink1?.getAttribute("alt")]);

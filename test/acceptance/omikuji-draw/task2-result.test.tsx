@@ -217,6 +217,12 @@ describe("TC-omikuji-draw-008 결과 화면 구성", () => {
     const cta = found(allByKey(rendered.container, K.sajuCta)[0], "대운 화면의 02.saju_cta");
     fireEvent.click(cta);
 
+    // 이동은 누름 이벤트를 보낸 뒤에 일어난다. GA4 대역이 콜백을 타이머로 부르므로 이동을 기다린다.
+    for (let i = 0; i < 100 && nav.assigned().length === 0; i += 1) {
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 10));
+      });
+    }
     expect(nav.assigned(), "location.assign 호출 수").toHaveLength(1);
     expect(pathOf(nav.assigned()[0] ?? ""), "location.assign 인자의 경로").toBe(BIRTH_KO);
   });

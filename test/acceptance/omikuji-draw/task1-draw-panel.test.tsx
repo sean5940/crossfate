@@ -41,6 +41,7 @@ import { installMotion, sendMotion, shakeEvents, type MotionKind } from "./suppo
 import { fakeDrawServer, type FakeDrawServer, type RecordedRequest } from "./support/fake-server";
 import { installNavigation, replaceSpy } from "./support/router";
 import {
+  advance,
   allByKey,
   flushMount,
   gaugeValueOf,
@@ -216,9 +217,9 @@ async function checkHoldContext(kind: "available-ios" | "none" | "denied-ios"): 
   if (kind === "none") {
     expect(allByKey(world.container, K.shakeStart), "none: 01.shake_start 개수").toHaveLength(0);
     expect(allByKey(world.container, K.permissionNote), "none: 01.permission_note 개수").toHaveLength(0);
-  } else {
-    expect(allByKey(world.container, K.deniedNotice), `${kind}: 권한을 묻기 전 01.denied_notice 개수`).toHaveLength(0);
   }
+  // 거부 안내는 권한을 거부한 뒤에만 보인다. 센서가 없는 문맥과 권한을 묻기 전에는 0개다.
+  expect(allByKey(world.container, K.deniedNotice), `${kind}: 권한을 묻기 전 01.denied_notice 개수`).toHaveLength(0);
   if (kind === "denied-ios") {
     fireEvent.click(found(allByKey(world.container, K.shakeStart)[0], "denied-ios: 누를 01.shake_start"));
     await until(() => allByKey(world.container, K.deniedNotice).length > 0);
@@ -230,6 +231,8 @@ async function checkHoldContext(kind: "available-ios" | "none" | "denied-ios"): 
   // (가) 다 차기 전에 떼면 요청이 0건이고 게이지가 0 이다
   let hold = found(allByKey(world.container, K.holdButton)[0], `${kind} (가) 누를 01.hold_button`);
   pressHold(hold, HOLD_DURATION_MS - 1);
+  // 뗀 뒤에도 시간이 흐르게 해서 떼고도 계속 세는 구현을 잡는다.
+  advance(HOLD_DURATION_MS);
   await pause(30);
   expect(world.server.requests.length, `${kind} (가) 요청 수`).toBe(0);
   expect(gaugeValueOf(world.container, K.gauge), `${kind} (가) 뗀 뒤 01.gauge 의 aria-valuenow`).toBe(0);

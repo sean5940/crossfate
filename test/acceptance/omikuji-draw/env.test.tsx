@@ -478,7 +478,9 @@ describe("env: 내려받기·클립보드·공유 대역", () => {
 });
 
 describe("env: 렌더·시간·GA4 도우미", () => {
-  it("env: 화면 컴포넌트가 아직 비어 있어도 renderPanel 은 던지지 않고 allByKey 는 배열을 낸다", async () => {
+  it("env: renderPanel 은 센서 없는 문맥에서 던지지 않고 allByKey 는 배열을 낸다", async () => {
+    // jsdom 에는 matchMedia 가 없어서 센서 문맥을 먼저 놓는다.
+    installMotion("none");
     const { container } = await renderPanel({ remaining: 3 });
 
     expect(Array.isArray(allByKey(container, K.holdButton))).toBe(true);
