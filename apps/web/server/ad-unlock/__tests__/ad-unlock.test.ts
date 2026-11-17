@@ -367,13 +367,29 @@ function postRequest(options: { body?: unknown; raw?: string; contentType?: stri
 
 const tokenCookie = (token: string): string => `${AD_UNLOCK_COOKIE}=${token}`;
 
-/** 접근 판정과 존재 확인은 호출 수를 세는 대체 함수이고 저장소 둘은 메모리 구현이다. */
+/** 객체의 메서드를 부를 때마다 이름을 calls 에 쌓는 대역을 낸다. 원래 메서드는 그대로 돈다. */
+function countingProxy<T extends object>(target: T, calls: string[]): T {
+  return new Proxy(target, {
+    get(obj, key, receiver) {
+      const value: unknown = Reflect.get(obj, key, receiver);
+      if (typeof value !== "function") return value;
+      return (...args: unknown[]) => {
+        calls.push(String(key));
+        return (value as (...a: unknown[]) => unknown).apply(obj, args);
+      };
+    },
+  });
+}
+
+/** 접근 판정과 존재 확인은 호출 수를 세는 대체 함수이고 저장소 둘은 호출을 세는 메모리 구현이다. */
 function adDeps(overrides: Partial<AdUnlockDeps> = {}) {
   const calls = { canView: 0, subjectExists: 0 };
+  const storeCalls: string[] = [];
+  const purchaseCalls: string[] = [];
   const store = createMemoryAdUnlockStore();
   const deps: Partial<AdUnlockDeps> = {
-    store,
-    purchases: createMemoryPurchaseStore([]),
+    store: countingProxy(store, storeCalls),
+    purchases: countingProxy(createMemoryPurchaseStore([]), purchaseCalls),
     clock: { now: () => NOW },
     config: adConfig,
     access: {
@@ -388,20 +404,32 @@ function adDeps(overrides: Partial<AdUnlockDeps> = {}) {
     },
     ...overrides,
   };
-  return { deps, store, calls };
+  return { deps, store, calls, storeCalls, purchaseCalls };
 }
 
 describe("광고 열기 요청 처리기", () => {
   it("content-type 이 JSON 이 아니면 415 이고 저장소·접근 판정을 부르지 않으며 쿠키를 쓰지 않는다", async () => {
-    const { deps, store, calls } = adDeps();
+    const { deps, store, calls, storeCalls, purchaseCalls } = adDeps();
     const result = await handleAdRequest(postRequest({ contentType: "text/plain" }), deps);
     expect(result).toEqual({ body: { status: "error", code: "unsupported_media_type" }, status: 415, setCookie: null });
     expect(calls).toEqual({ canView: 0, subjectExists: 0 });
+    expect(storeCalls).toEqual([]);
+    expect(purchaseCalls).toEqual([]);
     expect(await store.listRequestRows()).toEqual([]);
   });
 
-  it("본문이 JSON 이 아니거나 상품·언어·결과 ID 꼴이 틀리면 400 invalid_input 이다", async () => {
-    const { deps, calls } = adDeps();
+  it("본문이 JSON 이 아니거나 상품·언어·결과 ID 꼴이 틀리면 400 invalid_input 이고 저장소를 부르지 않는다", async () => {
+    // 개발자 셸이나 CI 가 영어를 켜 두어도 en 이 꺼진 판으로 본다.
+    vi.stubEnv("ENABLED_LOCALES", "ko");
+    try {
+      await expectInvalidInputs();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  async function expectInvalidInputs(): Promise<void> {
+    const { deps, calls, storeCalls, purchaseCalls } = adDeps();
     const good = { product: "luck-deep", subjectId: SUBJECT_ID, locale: "ko" };
     const bodies: Array<{ body?: unknown; raw?: string }> = [
       { raw: "{" },
@@ -417,13 +445,17 @@ describe("광고 열기 요청 처리기", () => {
       expect(result).toEqual({ body: { status: "error", code: "invalid_input" }, status: 400, setCookie: null });
     }
     expect(calls.canView).toBe(0);
-  });
+    expect(storeCalls).toEqual([]);
+    expect(purchaseCalls).toEqual([]);
+  }
 
-  it("결제 모드면 409 ad_mode_off 이고 쿠키를 쓰지 않으며 저장소·접근 판정을 부르지 않는다", async () => {
-    const { deps, store, calls } = adDeps({ config: payConfig });
-    const result = await handleAdRequest(postRequest(), deps);
+  it("결제 모드면 409 ad_mode_off 이고 쿠키를 쓰지 않으며 저장소·구매 기록·접근 판정을 부르지 않는다", async () => {
+    const { deps, store, calls, storeCalls, purchaseCalls } = adDeps({ config: payConfig });
+    const result = await handleAdRequest(postRequest({ cookie: tokenCookie(TOKEN) }), deps);
     expect(result).toEqual({ body: { status: "error", code: "ad_mode_off" }, status: 409, setCookie: null });
     expect(calls).toEqual({ canView: 0, subjectExists: 0 });
+    expect(storeCalls).toEqual([]);
+    expect(purchaseCalls).toEqual([]);
     expect(await store.listRequestRows()).toEqual([]);
   });
 
@@ -591,7 +623,7 @@ describe("JSON 응답과 라우트", () => {
     expect(jsonNoStore({ body: {}, status: 200, setCookie: null }).headers.get("set-cookie")).toBeNull();
   });
 
-  it("환경값이 없을 때 요청 라우트 POST 는 409 ad_mode_off 와 no-store 를 내고 쿠키를 쓰지 않는다", async () => {
+  it("결제 모드일 때 요청 라우트 POST 는 409 ad_mode_off 와 no-store 를 내고 쿠키를 쓰지 않는다", async () => {
     vi.stubEnv(MONETIZATION_MODE_ENV, "pay");
     try {
       const response = await postRequestRoute(postRequest());
