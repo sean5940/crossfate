@@ -23,7 +23,7 @@ const SAVED_AT = "2026-11-02T01:00:00.000Z";
 interface SeededReading {
   id: string;
   nickname?: string;
-  input: { date: string };
+  input: { date: string; time: string; gender: "female" | "male" };
   createdAt: string;
 }
 
@@ -52,17 +52,26 @@ export interface SeedSubjectInput {
   locale?: "ko" | "en";
 }
 
-/** luck-deep 이면 개인 결과 하나, match-deep 이면 결과 둘을 이은 궁합 하나를 만들고 그 아이디를 낸다. */
+/**
+ * luck-deep 이면 개인 결과 하나, match-deep 이면 결과 둘을 이은 궁합 하나를 만들고 그 아이디를 낸다.
+ * 결과에는 시각과 성별을 넣는다. 결제 화면은 성별 없는 결과를 결과 화면으로 돌려보내서
+ * TC-002 (1) 의 결제 모드 대조 렌더가 던지지 않게 하려는 것이다(node 루트 `support/helpers.ts` 의 시드와 같은 값).
+ */
 export function seedSubject(input: SeedSubjectInput): string {
-  const reading = (): SeededReading => {
+  const reading = (gender: "female" | "male"): SeededReading => {
     const id = nextId("R");
-    const saved = { id, nickname: input.name ?? PII[2], input: { date: input.birth ?? PII[0] }, createdAt: SAVED_AT };
+    const saved = {
+      id,
+      nickname: input.name ?? PII[2],
+      input: { date: input.birth ?? PII[0], time: "08:30", gender },
+      createdAt: SAVED_AT,
+    };
     readings.set(id, saved);
     return saved;
   };
-  if (input.product === "luck-deep") return reading().id;
-  const a = reading();
-  const b = reading();
+  if (input.product === "luck-deep") return reading("female").id;
+  const a = reading("female");
+  const b = reading("male");
   const id = nextId("M");
   matches.set(id, { id, a: a.id, b: b.id, createdAt: SAVED_AT });
   return id;
