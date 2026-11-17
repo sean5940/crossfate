@@ -8,6 +8,7 @@ import { LEGAL_SLUGS, legalDocs } from "@/lib/legal";
 import { findGuide, SYSTEM_SLUGS } from "@/lib/systemGuide";
 import { toSlug } from "@/lib/typeSlug";
 import { getGuideArticles } from "@/server/guides/guide-source";
+import { omikujiPath } from "@/server/omikuji/paths";
 
 import { SITE_LOCALES, type SiteLocale } from "./locales";
 import { isIndexingReleased } from "./release";
@@ -44,7 +45,7 @@ function entry(
 
 /**
  * 공개 페이지 등록표. 켜진 언어와 한국어·영어의 교집합 언어마다 경로를 둔다.
- * 순서는 홈, 체계 해설, 비교, 유형 목록, 유형, 약관, 해설 글 목록, 해설 글이다.
+ * 순서는 홈, 체계 해설, 비교, 유형 목록, 유형, 뽑기 화면, 약관, 해설 글 목록, 해설 글이다.
  * 해설 글 갈래는 표지가 켜졌을 때만 만든다.
  */
 export function listPublicPages(env?: Env): readonly PublicPage[] {
@@ -76,6 +77,11 @@ export function listPublicPages(env?: Env): readonly PublicPage[] {
       if (name !== undefined) paths.set(l, publicPath(l, `/type/${toSlug(name)}`));
     }
     pages.push(entry(`type:${typeKey}`, "type", toSlug(koType.name), paths));
+  }
+
+  // 뽑기 화면은 한국어에만 있다(ADR-0035 2.1). 한국어가 꺼진 빌드에서는 담지 않는다.
+  if (locales.includes("ko")) {
+    pages.push(entry("omikuji", "omikuji", null, new Map<SiteLocale, string>([["ko", omikujiPath()]])));
   }
 
   for (const slug of LEGAL_SLUGS) {

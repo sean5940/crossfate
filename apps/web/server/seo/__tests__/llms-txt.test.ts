@@ -41,6 +41,12 @@ describe("llms.txt 본문", () => {
     expect(text.endsWith("\n")).toBe(true);
   });
 
+  it("뽑기 화면 링크는 어느 절에도 싣지 않는다", () => {
+    const text = buildLlmsTxt();
+    expect(text).not.toContain(`](${ORIGIN}/omikuji`);
+    expect(text).not.toContain("/omikuji");
+  });
+
   it("한국어 절에는 유형 목록 링크가 없고 유형 32개 링크는 남는다", () => {
     const text = buildLlmsTxt();
     const koSection = text.slice(text.indexOf("## 한국어"), text.indexOf("## English"));
