@@ -1,4 +1,7 @@
 // @vitest-environment node
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
+
 import { describe, expect, it, vi } from "vitest";
 
 import { OMIKUJI_DRAW_COPY_KO, OMIKUJI_RESULT_COPY_KO } from "@/components/omikuji/copy";
@@ -573,5 +576,35 @@ describe("ADR-0035 6절이 값을 정한 상수", () => {
     expect(OMIKUJI_DRAWS_ENDPOINT).toBe("/api/omikuji/draws");
     expect(REQUEST_KEY_PATTERN).toEqual(/^[A-Za-z0-9-]{16,64}$/);
     expect(inkArtSrc("daehyung")).toBe("/omikuji/ink/daehyung.webp");
+  });
+});
+
+// webp 머리에서 가로·세로를 읽는다. VP8(손실)·VP8L(무손실)·VP8X(확장) 세 꼴을 본다.
+function webpSize(buf: Buffer): { width: number; height: number } | null {
+  if (buf.length < 30) return null;
+  if (buf.toString("ascii", 0, 4) !== "RIFF" || buf.toString("ascii", 8, 12) !== "WEBP") return null;
+  const chunk = buf.toString("ascii", 12, 16);
+  if (chunk === "VP8X") {
+    return { width: 1 + buf.readUIntLE(24, 3), height: 1 + buf.readUIntLE(27, 3) };
+  }
+  if (chunk === "VP8 ") {
+    return { width: buf.readUInt16LE(26) & 0x3fff, height: buf.readUInt16LE(28) & 0x3fff };
+  }
+  if (chunk === "VP8L") {
+    const bits = buf.readUInt32LE(21);
+    return { width: 1 + (bits & 0x3fff), height: 1 + ((bits >>> 14) & 0x3fff) };
+  }
+  return null;
+}
+
+// 수묵화 일곱 장은 `node scripts/make-omikuji-ink.mjs` 가 만든다 (ADR-0035 2.5, UX-omikuji-draw-02 자산 목록).
+describe("결과 화면 수묵화 자산", () => {
+  it("omikuji ink assets exist", () => {
+    const publicDir = path.resolve(__dirname, "../../../public");
+    for (const grade of OMIKUJI_GRADES) {
+      const file = path.join(publicDir, inkArtSrc(grade));
+      expect(existsSync(file), `${inkArtSrc(grade)} 이 없다`).toBe(true);
+      expect(webpSize(readFileSync(file)), inkArtSrc(grade)).toEqual({ width: 1080, height: 1080 });
+    }
   });
 });
