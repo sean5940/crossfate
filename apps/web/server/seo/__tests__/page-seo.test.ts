@@ -43,6 +43,21 @@ describe("유형 허브 페이지 제목", () => {
   });
 });
 
+describe("오미쿠지 뽑기 페이지 제목", () => {
+  const OMIKUJI: PublicPage = { key: "omikuji", kind: "omikuji", slug: null, paths: new Map(), lastModified: null };
+  const DRAW_TITLE = "흔들어 뽑는 오늘의 운세";
+
+  it("한국어 페이지 제목과 h1 은 꼬리 없이 뽑기 화면 제목 문구다", () => {
+    expect(publicPageTitle(OMIKUJI, "ko")).toBe(DRAW_TITLE);
+    expect(publicPageHeading(OMIKUJI, "ko")).toBe(DRAW_TITLE);
+  });
+
+  it("영어 판은 없어서 제목과 h1 을 구하면 던진다", () => {
+    expect(() => publicPageTitle(OMIKUJI, "en")).toThrow();
+    expect(() => publicPageHeading(OMIKUJI, "en")).toThrow();
+  });
+});
+
 describe("유형 페이지 제목", () => {
   const typeKey = TYPE_KEYS[0]!;
   const TYPE_PAGE: PublicPage = { key: `type:${typeKey}`, kind: "type", slug: null, paths: new Map(), lastModified: null };

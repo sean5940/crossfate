@@ -199,8 +199,11 @@ describe("처리방침 화면의 개정 예고", () => {
   it("적용일이 되면 새 판이 본문이 되고 공지와 미리 보기가 내려가며 10월 23일 판은 이전 판 접힘으로 간다", async () => {
     const html = await renderAt("2026-11-06T00:00:00+09:00");
     expect(countOf(html, NOTICE_START)).toBe(0);
-    expect(countOf(html, UPCOMING_SUMMARY)).toBe(0);
+    // 미리 보기 접힘은 그 뒤 2026-11-25 판(흔들어 뽑는 운세) 하나만 남고 11월 6일 판은 본문이다.
+    expect(countOf(html, UPCOMING_SUMMARY)).toBe(1);
+    expect(html).toContain("2026년 11월 25일부터 적용할 방침");
     expect(html.indexOf(NEW_LINE)).toBeGreaterThan(-1);
+    expect(html.indexOf(NEW_LINE)).toBeLessThan(html.indexOf(UPCOMING_SUMMARY));
     expect(html.indexOf(GROUP_ITEM)).toBeLessThan(html.indexOf("<details"));
     expect(html.indexOf(OLD_LINE)).toBeGreaterThan(html.indexOf("<details"));
   });
