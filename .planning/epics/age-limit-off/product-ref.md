@@ -1,9 +1,9 @@
 ---
 doc-type: product-ref
 product-project: crossfate
-product-commit: ac96156bd5cfb9f20d100994c69dca6058113e9c
-approval: INDEX-age-limit-off@758c5abc873c7fc30ae22d02ce7c8ba745fbcd57
-approved-at: 2026-11-17T11:09:44+09:00
+product-commit: 37150b6f8ee5608f6cd37ea41d112830e1595120
+approval: INDEX-age-limit-off@077375ddfcbe8fc71145782e2f001c39e010162e
+approved-at: 2026-11-17T23:02:11+09:00
 ---
 
 # age-limit-off Product 참조

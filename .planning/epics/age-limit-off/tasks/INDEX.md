@@ -13,6 +13,7 @@ related:
   - .planning/epics/age-limit-off/context/TASK-0d.md
   - .planning/epics/age-limit-off/context/TASK-1.md
   - .planning/epics/age-limit-off/context/TASK-2.md
+  - .planning/epics/age-limit-off/context/TASK-3.md
 supersedes: null
 superseded-by: null
 ---
@@ -24,7 +25,7 @@ superseded-by: null
 교차운세 생년월일 입력의 만 14세 미만 제한을 한국어판에서 풀고 영어판은 만 13세 미만만 거절한다(lite 경로, ADR-0028). 생년월일을 받는 세 서버 경로(개인 결과·궁합 초대 상대·그룹 참여)가 언어판별 런타임 스위치 `AGE_GATE_KO`·`AGE_GATE_EN`(값이 없으면 ko 없음·en 13, Worker 시크릿)을 요청마다 읽는 `checkBirthAge` 하나로 거절을 가르고, 두 값을 `14` 로 두면 이 에픽 전 동작·문구로 돌아간다. 한국어 약관·처리방침의 만 14세 미만 문장을 지우고 영어판은 만 13세 문장으로 바꾸며, luck-deep·year-deep 결제 화면에 같은 미성년자 결제 취소 안내를 두고, 판정 날 운영자가 쓸 읽기 전용 집계 명령 `age-judgment-tally` 를 더한다. GA4 에는 아무것도 더하지 않고 나이 키를 막는 단위 시험을 둔다(ADR-0036, UXDR-0029). 배포는 운영자가 체크리스트로 한다(release.json `target: none`).
 
 - brief: [brief.md](../brief.md)
-- 설계 사본(S4b 워커용): [context/TASK-0a.md](../context/TASK-0a.md)(ADR-0036 6절 원문, 2.1, 고정 문구·Key, 확인 항목과 S4a 가 본 Source 값), [context/TASK-0d.md](../context/TASK-0d.md)(테스트 계획 1·4·5절, 상류 확인 3 처리, 시험 파일 배치), [context/TASK-1.md](../context/TASK-1.md)(ADR-0036 2.2~2.4·2.7, S4a 청사진, TC 넷, AC 넷), [context/TASK-2.md](../context/TASK-2.md)(ADR-0036 2.5·2.6·2.8, TC 셋, AC 셋)
+- 설계 사본(S4b 워커용): [context/TASK-0a.md](../context/TASK-0a.md)(ADR-0036 6절 원문, 2.1, 고정 문구·Key, 확인 항목과 S4a 가 본 Source 값), [context/TASK-0d.md](../context/TASK-0d.md)(테스트 계획 1·4·5절, 상류 확인 3 처리, 시험 파일 배치), [context/TASK-1.md](../context/TASK-1.md)(ADR-0036 2.2~2.4·2.7, S4a 청사진, TC 넷, AC 넷), [context/TASK-2.md](../context/TASK-2.md)(ADR-0036 2.5·2.6·2.8, TC 셋, AC 셋), [context/TASK-3.md](../context/TASK-3.md)(ADR-0036 2026-11-17 재승인본 2.1·2.3·2.8·6절의 미래 생년월일 결정, 테스트 계획 5절 끝 줄, S4a 가 본 Source 값)
 - 리뷰: _N/A_
 
 ## 2. Task 목록
@@ -42,7 +43,8 @@ python3 ~/.ai-config/scripts/task_index_sync.py verify age-limit-off   # 어긋�
 | [TASK-0d](./TASK-0d.md) | 테스트 계획의 TC 일곱을 인수 테스트로 쓰고 이 에픽 전 판에서 골든 셋을 뽑으며, 시험 환경을 확인하는 env 시험을 두고, 나이 문장 변경으로 빨개질 epic-20261102 약관·처리방침 골든 TC 둘에 준비 줄을 더한다 | done | TASK-0a | 5 |
 | [TASK-0m](./TASK-0m.md) | 진입 웨이브(스텁·공용 값·확인 기록, 인수 테스트·골든·앞 에픽 골든 TC 준비 줄)가 epic root 에 머지된 것을 확인하는 머지 게이트 | done | TASK-0a, TASK-0d | 2 |
 | [TASK-1](./TASK-1.md) | 생년월일을 받는 세 서버 경로가 언어판별 런타임 스위치(`AGE_GATE_KO`·`AGE_GATE_EN`, 기본 ko 없음·en 13)를 읽는 `checkBirthAge` 하나로 거절을 가르게 하고, 거절 안내·폼·연기 시험·GA4 나이 키 금지 시험을 맞춘다 | done | TASK-0m | 5 |
-| [TASK-2](./TASK-2.md) | 약관·처리방침의 만 14세 미만 문장을 한국어판에서 지우고 영어판은 만 13세 문장으로 바꾸며, 개인 결과 결제 화면 둘에 같은 미성년자 결제 취소 안내를 두고, 판정 집계 명령 `age-judgment-tally` 를 읽기 전용으로 만든다 | todo | TASK-0m | 5 |
+| [TASK-2](./TASK-2.md) | 약관·처리방침의 만 14세 미만 문장을 한국어판에서 지우고 영어판은 만 13세 문장으로 바꾸며, 개인 결과 결제 화면 둘에 같은 미성년자 결제 취소 안내를 두고, 판정 집계 명령 `age-judgment-tally` 를 읽기 전용으로 만든다 | done | TASK-0m | 5 |
+| [TASK-3](./TASK-3.md) | 미래 생년월일 거절을 `checkBirthAge` 의 `future_date` 갈래로 옮기고, 판정 집계가 생성 시각보다 뒤의 생년월일을 만 14세 미만으로 세지 않게 하며, 단위 시험 둘을 더한다 | todo | TASK-0m | 5 |
 
 ## 3. 실행 순서
 
@@ -55,10 +57,10 @@ TASK-0d (TC 001~007 인수 테스트, 골든 셋, env 시험, epic-20261102 TC-0
   ↓
 TASK-0m [머지 게이트]
   ↓
-TASK-1 (스위치·거절 지점·폼·연기 시험·GA4 단위 시험)  ‖  TASK-2 (약관·결제 안내·판정 집계)
+TASK-1 (스위치·거절 지점·폼·연기 시험·GA4 단위 시험)  ‖  TASK-2 (약관·결제 안내·판정 집계)  ‖  TASK-3 (미래 생년월일 future_date·집계 child 제외)
 ```
 
-- TASK-0m 다음 줄에 둘이 나란히 선다. 구현 task 사이에 deps 가 없다(lite: 구현 task 둘, 게이트 밖 task 넷).
+- TASK-0m 다음 줄에 셋이 나란히 선다. 구현 task 사이에 deps 가 없다(게이트 밖 task 다섯). TASK-1·2 는 done 이고 TASK-3 은 그 둘이 머지된 epic root 위에서 돈다.
 - 두 구현 task 가 함께 쓰는 값(`ageOnKst`·`isUnderMinAge`, Key 상수, `LEGAL_AGE_PHRASES`·`LEGAL_AGE_CLAUSE_EN`, `MINOR_CANCEL_NOTICE_KO`, `CHILD_AGE_LIMIT`·`PAYMENT_START_ROW_PRODUCTS`·`PAYMENT_START_MEASURABLE`, `AGE_GATE_CHECKPOINTS`)은 TASK-0a 가 실제로 둔다(`plan-qa-07`). 그래서 TASK-2 의 집계는 TASK-1 의 스위치에 기대지 않는다.
 - 같은 파일을 두 구현 task 가 고치지 않게 나눴다. TASK-1 은 `server/age-gate/`·`lib/parse.ts`·`lib/birth-submit.ts`·`server/groups/result-creator.ts`·폼·폼 페이지·`i18n/ko|en/ui.json`·`lib/analytics/age-signal.ts`·`scripts/smoke*`, TASK-2 는 `i18n/legal/`·약관 렌더·`components/checkout/`·`PeriodCheckoutBlock.tsx`·`server/metrics/judgment-tally*`·`scripts/ops/age-judgment-tally.ts` 다.
 
@@ -85,6 +87,7 @@ TC-007 머리의 `periodCheckoutMinorNotice('year-deep')` 단언은 TASK-2 자�
 |---|---|
 | REQ-age-limit-off-001·002·003·005, UX-age-limit-off-01 | TASK-1(TC-001·002·003·005) |
 | REQ-age-limit-off-004·006·007, UX-age-limit-off-02·03 | TASK-2(TC-004·006·007) |
+| REQ-age-limit-off-001·006 의 미래 생년월일 갈래(ADR-0036 2.1·2.8, AC 밖 단위 시험 둘) | TASK-3(TC-001·003·006 회귀, V1 단위 시험) |
 | AC-age-limit-off-001~007 | TC-001~007 이 `verifies` 로 잇는 위 task V |
 | EVT-age-limit-off-01(`observes`) | TC-006(TASK-2). 작성은 진입 웨이브 TASK-0d |
 | EVT-age-limit-off-02·03(`observes`) | TC-005(TASK-1). 작성은 진입 웨이브 TASK-0d |
@@ -93,6 +96,7 @@ TC-007 머리의 `periodCheckoutMinorNotice('year-deep')` 단언은 TASK-2 자�
 
 ## N. Notes
 
+- 재계획(2026-11-17 S4a 다시 연 반복 1, 둘째. S3 재승인 — ADR-0036 blob c973c05, 테스트 계획 blob c68c6ca). 입력 사본에 `findings/` 가 없어 직전 findings 는 없다. TASK-0a·0d·0m·1·2 는 모두 done 이다(INDEX 표의 TASK-2 상태 칸을 task 파일대로 done 으로 맞췄다). 재승인본이 S4b 발견을 받아 더한 결정 가운데 코드가 바뀌는 셋을 새 구현 task TASK-3 으로 두었다: (1) `checkBirthAge` 의 `future_date` 갈래와 거절 지점이 이 함수만으로 판정하기(ADR-0036 2.1·2.3, 지금은 TASK-1 이 `isFutureBirthDate` 로 거절 지점에서 따로 거른다), (2) 판정 집계가 생성 시각보다 뒤의 생년월일을 child 로 세지 않기(2.8, 지금 `judgment-tally.ts:41` 은 음수 나이를 child 로 센다), (3) 6절 `JUDGMENT_TALLY_READ_COLUMNS` 키 이름 `readings`. 단위 시험 둘(`future birth date rejected when gate off`·`judgment tally does not count future birth dates as child`)은 AC 밖이라(테스트 계획 5절 끝 줄) TC 가 아니라 TASK-3 V1 이 본다. TASK-3 의 `tested-by` 는 바뀐 코드가 지나는 TC-001·003·006(이미 green, 회귀 확인)이다. 나머지 새 결정(`server-only` 표지 없음, 폼 `underAgeNotice` props, 쓰지 않는 `birthDateInputBounds`)은 이미 구현된 그대로를 ADR 이 받아들여 task 가 필요 없다. 배포 전 확인 3(`cf:preview`)은 운영자 몫이다(아래 「사람 대기」). done task 의 본문과 context 사본은 고치지 않았다. lite 규칙의 「구현 task 1~2개」 를 넘어 구현 task 가 셋이 됐다. 앞 둘이 done 이라 합칠 곳이 없고 게이트 밖 task 는 다섯으로 lite 상한 안이다.
 - 재계획(2026-11-17 S4a 다시 연 반복 1, S3 재승인 — Product CR 2ba606c 로 ADR-0036 blob 이 09c08c85 로, 테스트 계획이 75e9a622 로 바뀌었다). 입력 사본에 `findings/` 가 없어 직전 findings 는 없다. TASK-2 워커가 처리방침 나이 조항을 조항째 지우자 `reaction-privacy-page.test.ts` 조항 번호 단언이 빨개지고 `age-gate.test.ts:138` 과 V4 가 맞서며 시행일 시험이 고정돼 있어 `spec_gap` 으로 두 번째 멈췄다(TASK-2 blocked 사유 2026-11-17). CR 이 ADR-0036 2.5(시행일·개정일 올리기 보류, 번호 당김, 낱말 단언 뒤집기, 이전 판 글도 지움)·2.6(year-deep 폼 맨 위 Key 없는 안내 줄 빼기)·7절(앞 에픽 단위 시험 기대값 허용 꼴 넷)과 테스트 계획 1절·TC-004·TC-007·5절을 고쳤다. 고친 곳: TASK-2(status todo, 2절에 `privacy-placement.ts`·`reaction-privacy-page.test.ts`·`age-gate.test.ts` 두 줄·`premium/CheckoutForm.tsx` year-deep 줄, 날짜 무변경, 3절 멈춤 조건을 허용 꼴 넷으로, V3·V4 범위, N절에 앞 시도 브랜치 `feat/age-limit-off-TASK-2-r2` head `2deb187a` 옮기기 안내), `context/TASK-2.md`(새 원본 해시, 2.5·2.6·7절·테스트 계획 5절·TC-004·TC-007 새 원문). 고칠 앞 에픽 시험은 모두 `apps/web/**/__tests__/` 단위 시험이라 엔지니어 task 가 고친다. 인수 시험 경로 수정은 필요 없다(TASK-0d 준비 줄이 epic-20261102 TC-018·040 의 번호 조각까지 이미 뺐다). task 구성·deps·TC 배정은 그대로다. TASK-0a·0d·0m·1 은 done 이라 본문과 context 사본을 고치지 않았다(`context/TASK-0d.md` 3절에 테스트 계획 5절의 옛 글이 남는다).
 - 재계획(2026-11-16 S4a 다시 연 반복 1, S3 재승인 — Product CR b9c985f 로 ADR-0036 blob 이 20d61e7 로, 테스트 계획이 e4b67fb 로 바뀌었다). 입력 사본에 `findings/` 가 없어 직전 findings 는 없다. TASK-2 워커가 `apps/web/components/fortune-calendar/__tests__/period-checkout-screen.test.tsx:54-73` 의 year-deep Key 순서 `it.each` 가 새 `ux.age_limit_off.03.minor_cancel_notice` 요소로 빨개지는 것을 확인해 `spec_gap` 으로 멈췄고(TASK-2 blocked 사유), CR 이 ADR-0036 2.6·3절 Risks·7절과 테스트 계획 5절을 「year-deep 기대 목록에 새 Key 하나를 `product_description` 과 `delivery_method` 사이에 끼우고 상품별로 나눈다, week-deep 과 다른 단언은 그대로」 로 고쳤다. 고친 곳: TASK-2(status todo, 2절에 그 단위 시험 파일, 3절 멈춤 조건을 CR 결과로, V3 에 `apps/web/components/fortune-calendar` 시험 통과, V4 에 그 파일 diff 범위, N절 재계획 줄), `context/TASK-2.md`(원본 해시, 2절 CR 결과와 7절 줄 원문, 2a절 테스트 계획 5절 원문). 그 시험은 인수 시험 경로가 아니라 엔지니어 task 가 고칠 수 있다(TASK-1 도 `apps/web/**/__tests__/` 단위 시험을 고쳐 머지됐다). 그래서 QA task 를 앞에 두지 않는다. task 구성·deps·TC 배정은 그대로다. TASK-0a·0d·0m·1 은 done 이라 본문과 context 사본을 고치지 않았다(그 사본이 인용한 ADR 2.1·2.2~2.4·2.7·6절·N절 표와 TC 원문은 새 승인본과 글자가 같다. 다른 곳은 테스트 계획 5절 year-deep 줄 하나이고 `context/TASK-0d.md` 3절에 옛 글이 남는다).
 - 재계획(2026-11-15 S4a 다시 연 반복 1, PRD 재승인 4d4884f·S3 재승인 075d4a9). 입력 사본에 `findings/` 가 없어 직전 findings 는 없다. TASK-0a 첫 워커가 luck-deep 은 결제 확인 전 구매 행을 만들지 않는다고 확인해 `spec_gap` 으로 멈췄고, Product CR d89091a 가 ADR-0036 2.8·6절(`PAYMENT_START_MEASURABLE = false`), REQ·AC·TC-age-limit-off-006(셋째 숫자 「잴 수 없음」)을 고쳤다. 고친 곳: TASK-0a(status todo, `PAYMENT_START_MEASURABLE` 실제 값, V4 (자) 는 기록만, V5 단언), TASK-0d V2 머리 단언, TASK-2 3절·V2, context 네 파일의 원본 해시와 바뀐 원문(`context/TASK-0a.md` 1·2·4·5절, `context/TASK-2.md` 3·4·5절). task 구성·deps·TC 배정·파일 배치는 그대로다. 다른 TC 와 ADR 절은 두 승인본 사이에 글자가 같다.
@@ -105,7 +109,7 @@ TC-007 머리의 `periodCheckoutMinorNotice('year-deep')` 단언은 TASK-2 자�
 - 판정 집계의 「개인 결과」 집합(ADR-0036 2.8 과 AC-age-limit-off-006): S4a 가 본 Source 에서 궁합 상대와 그룹 참여 결과도 `readings` 행이고 ADR-0018 전환율 SQL 은 그것을 빼지 않는다(`context/TASK-0a.md` 5절 (아)). ADR-0036 2.8 이 「같은 SQL 조건으로 뺀다」 고 이미 정해 두었으므로 TASK-2 가 집계 SQL 에서 뺀다. 전환율 정의는 고치지 않는다.
 - 웹 venture 기본 task(SEO 파일·지표 동의 배너·바닥 법적 링크)는 두지 않았다. release.json `target` 이 `none` 이라 해당 없다(`plan-infra-08`). `ultra.config.json` `gates` 의 마지막 운영 빌드 줄은 CIC-0001 의 `corepack pnpm build` 가 이미 맡는다(release.json `build.command` 와 같은 글자).
 - 사람 대기:
-  - 운영 배포: ADR-0036 2.9 체크리스트로 운영자가 한다(S6 는 열리지 않는다). 배포 전 시크릿 없음 확인, 배포 전 판정 집계 한 번, 배포 끝 시각(판정 기간 시작), 조기 중단 때 시크릿 두 값 `14`, 판정 날 집계가 사람 몫이다. 체크리스트 파일(`deploy-checklist.md`)을 만드는 task 는 두지 않았다. TC·AC 가 없고 운영자 기록이라 배포 PR 에서 운영자가 만든다.
+  - 운영 배포: ADR-0036 2.9 체크리스트로 운영자가 한다(S6 는 열리지 않는다). 배포 전 시크릿 없음 확인, 배포 전 `cf:preview` 에서 `.dev.vars` 의 `AGE_GATE_EN` 을 `13`·`14`·`off` 로 바꿔 가며 `/en` 거절이 따라 바뀌는지 보기(따라 바뀌지 않으면 배포하지 않는다), 배포 전 판정 집계 한 번, 배포 끝 시각(판정 기간 시작), 조기 중단 때 시크릿 두 값 `14`, 판정 날 집계가 사람 몫이다. 체크리스트 파일(`deploy-checklist.md`)을 만드는 task 는 두지 않았다. TC·AC 가 없고 운영자 기록이라 배포 PR 에서 운영자가 만든다.
 - 열린 점(사람): 테스트 계획 N절 상류 확인 요청 셋은 승인된 ADR-0036 이 고치지 않아 열려 있다. S4a 의 처리:
   1. 판정 집계 CLI 본체 함수가 6절에 없다: TC-006 은 테스트 계획대로 세 함수를 조합한다. CLI 인자 오류는 TASK-2 V2 의 단위 시험이 본다.
   2. 폼 컴포넌트 이름·그룹 참여 진입점·그룹 참여 Key: S4a 가 본 이름을 `context/TASK-0d.md` 2절에 적었고 TASK-0a 가 확인해 기록한다(`BirthForm`·`JoinForm`, `group-actions.ts`).
