@@ -1,8 +1,57 @@
 // @vitest-environment node
+import { createPublicKey, verify } from "node:crypto";
+
 import { describe, expect, it, vi } from "vitest";
 
+import * as requestStatusRouteModule from "@/app/api/ad-unlock/requests/[requestId]/route";
 import { GET as getRequestStatusRoute } from "@/app/api/ad-unlock/requests/[requestId]/route";
+import * as requestsRouteModule from "@/app/api/ad-unlock/requests/route";
 import { POST as postRequestRoute } from "@/app/api/ad-unlock/requests/route";
+import * as ssvRouteModule from "@/app/api/ad-unlock/ssv/route";
+import * as adGrantTrackerModule from "@/components/ad-unlock/AdGrantTracker";
+import * as adOpenedDetailModule from "@/components/ad-unlock/AdOpenedDetail";
+import * as rewardCardModule from "@/components/ad-unlock/RewardCard";
+import * as rewardUnlockPanelModule from "@/components/ad-unlock/RewardUnlockPanel";
+import * as rewardUnlockScreenModule from "@/components/ad-unlock/RewardUnlockScreen";
+import * as messagesModule from "@/components/ad-unlock/messages";
+import * as rewardedAdModule from "@/components/ad-unlock/rewarded-ad";
+import * as unlockClientModule from "@/components/ad-unlock/unlock-client";
+import * as unlockStateModule from "@/components/ad-unlock/unlock-state";
+import * as uxKeyModule from "@/components/ad-unlock/ux-key";
+import * as testSupportModule from "@/test-support/ad-unlock";
+import {
+  GPT_SCRIPT_SELECTOR,
+  adModeEnv,
+  createTestSsvSigner,
+  fakeRewardedAdDriver,
+  seedAdUnlockForTest,
+} from "@/test-support/ad-unlock";
+import * as d1StoreModule from "../d1-store";
+import * as fileStoreModule from "../file-store";
+import * as handlersModule from "../handlers";
+import * as memoryStoreModule from "../memory-store";
+import * as modeModule from "../mode";
+import * as pageStateModule from "../page-state";
+import * as slotModule from "../slot";
+import * as ssvModule from "../ssv";
+import * as storeModule from "../store";
+import * as tokenModule from "../token";
+import {
+  AD_UNLOCK_MESSAGES_EN,
+  AD_UNLOCK_MESSAGES_KO,
+  formatUnlockUntil,
+  getAdUnlockMessages,
+  unlockedNoteText,
+} from "@/components/ad-unlock/messages";
+import { AD_READY_TIMEOUT_MS } from "@/components/ad-unlock/rewarded-ad";
+import {
+  AD_GRANT_CONFIRM_TIMEOUT_MS,
+  AD_GRANT_POLL_INTERVAL_MS,
+  rememberFreshGrant,
+  takeFreshGrant,
+} from "@/components/ad-unlock/unlock-client";
+import { uxKeyAd } from "@/components/ad-unlock/ux-key";
+import { findFormalEndings, listKoreanScreenSentences } from "@/lib/copy/haeyo";
 import { createMemoryPurchaseStore } from "@/server/purchases/memory-purchase-store";
 import { purchaseRecord } from "@/server/purchases/__tests__/support/store-fixtures";
 
@@ -564,3 +613,298 @@ describe("JSON 응답과 라우트", () => {
     expect(await response.json()).toEqual({ status: "not_found" });
   });
 });
+
+/** brief.md 4.1·4.2 「보이는 문구 절 원문」 표를 옮겨 적은 값이다. 열린 안내는 날짜 자리를 `{date}` 로 바꿨다. */
+const SPEC_MESSAGES_KO = {
+  rewardNotice: "광고 한 편을 끝까지 보면 이 상세 풀이가 이 브라우저에서 30일 동안 열려요. 광고를 보지 않아도 기본 풀이는 그대로 볼 수 있어요.",
+  watchButton: "광고 보고 열기",
+  browserNote: "링크로 이 화면을 연 다른 브라우저는 광고를 따로 봐야 열려요.",
+  checking: "광고 시청을 확인하고 있어요",
+  failNotConfirmed: "광고 시청을 확인하지 못했어요. 다시 시도해 주세요.",
+  failNotFinished: "광고를 끝까지 보지 않아 열지 못했어요. 다시 시도해 주세요.",
+  failOffline: "인터넷 연결이 끊겨 광고 시청을 확인하지 못했어요. 연결된 뒤 다시 시도해 주세요.",
+  unavailable: "지금 볼 수 있는 광고가 없어요. 잠시 뒤에 다시 시도해 주세요.",
+  retry: "다시 시도",
+  unlockedNote: "이 브라우저에서 광고로 연 상세 풀이예요. {date}까지 광고 없이 볼 수 있어요.",
+  viewDetail: "상세 풀이 보기",
+};
+
+const SPEC_MESSAGES_EN = {
+  rewardNotice:
+    "Watch one ad to the end and this detailed reading unlocks in this browser for 30 days. You can still see your basic reading without watching.",
+  watchButton: "Watch an ad to unlock",
+  browserNote: "Other browsers that open this link need to watch their own ad.",
+  checking: "Confirming your ad view",
+  failNotConfirmed: "We couldn't confirm your ad view. Please try again.",
+  failNotFinished: "The ad was closed before the end, so the reading didn't unlock. Please try again.",
+  failOffline: "Your connection dropped, so we couldn't confirm your ad view. Please try again once you're back online.",
+  unavailable: "No ad is available right now. Please try again in a moment.",
+  retry: "Try again",
+  unlockedNote: "Unlocked with an ad in this browser. You can see it without ads until {date}.",
+  viewDetail: "View detailed reading",
+};
+
+describe("광고 열기 문구", () => {
+  it("ad unlock messages match spec", () => {
+    expect(AD_UNLOCK_MESSAGES_KO).toEqual(SPEC_MESSAGES_KO);
+    expect(AD_UNLOCK_MESSAGES_EN).toEqual(SPEC_MESSAGES_EN);
+    expect(getAdUnlockMessages("ko")).toEqual(SPEC_MESSAGES_KO);
+    expect(getAdUnlockMessages("en")).toEqual(SPEC_MESSAGES_EN);
+  });
+
+  it("열린 안내는 만료 시각의 한국 날짜를 ko·en 날짜 꼴로 넣은 문장이다", () => {
+    const expiresAt = new Date("2026-12-31T03:00:00.000Z");
+    expect(unlockedNoteText(AD_UNLOCK_MESSAGES_KO, expiresAt, "ko")).toBe(
+      "이 브라우저에서 광고로 연 상세 풀이예요. 2026년 12월 31일까지 광고 없이 볼 수 있어요.",
+    );
+    expect(unlockedNoteText(AD_UNLOCK_MESSAGES_EN, expiresAt, "en")).toBe(
+      "Unlocked with an ad in this browser. You can see it without ads until December 31, 2026.",
+    );
+  });
+
+  it("만료 날짜는 UTC 가 아니라 한국 시각으로 자정을 넘긴 순간부터 다음 날이다", () => {
+    expect(formatUnlockUntil(new Date("2026-12-31T14:59:59.999Z"), "ko")).toBe("2026년 12월 31일");
+    expect(formatUnlockUntil(new Date("2026-12-31T15:00:00.000Z"), "ko")).toBe("2027년 1월 1일");
+    expect(formatUnlockUntil(new Date("2026-12-31T15:00:00.000Z"), "en")).toBe("January 1, 2027");
+  });
+
+  it("한국어 문구 열한 칸이 해요체 점검 목록에 들고 합쇼체 끝맺음이 없다", async () => {
+    const sentences = (await listKoreanScreenSentences()).filter(
+      (sentence) => sentence.source === "apps/web/components/ad-unlock/messages.ts",
+    );
+    expect(sentences.map((sentence) => sentence.key).sort()).toEqual(
+      Object.keys(SPEC_MESSAGES_KO)
+        .map((name) => `AD_UNLOCK_MESSAGES_KO.${name}`)
+        .sort(),
+    );
+    expect(sentences.flatMap((sentence) => findFormalEndings(sentence.text))).toEqual([]);
+  });
+});
+
+describe("광고 열기 화면 Key 와 시간 상수", () => {
+  it("화면 번호와 요소 이름을 brief 의 UX Key 열아홉 글자 그대로 잇는다", () => {
+    const pairs = [
+      ["01", "reward_card"],
+      ["01", "reward_notice"],
+      ["01", "watch_button"],
+      ["01", "checking_message"],
+      ["01", "fail_message"],
+      ["01", "retry_button"],
+      ["01", "unavailable_message"],
+      ["01", "unlocked_note"],
+      ["01", "view_detail"],
+      ["02", "reward_block"],
+      ["02", "reward_notice"],
+      ["02", "watch_button"],
+      ["02", "browser_note"],
+      ["02", "checking_message"],
+      ["02", "fail_message"],
+      ["02", "retry_button"],
+      ["02", "unavailable_message"],
+      ["02", "unlocked_note"],
+      ["02", "detail_body"],
+    ] as const;
+    expect(pairs.map(([screen, element]) => uxKeyAd(screen, element))).toEqual([
+      "ux.ad_open_global.01.reward_card",
+      "ux.ad_open_global.01.reward_notice",
+      "ux.ad_open_global.01.watch_button",
+      "ux.ad_open_global.01.checking_message",
+      "ux.ad_open_global.01.fail_message",
+      "ux.ad_open_global.01.retry_button",
+      "ux.ad_open_global.01.unavailable_message",
+      "ux.ad_open_global.01.unlocked_note",
+      "ux.ad_open_global.01.view_detail",
+      "ux.ad_open_global.02.reward_block",
+      "ux.ad_open_global.02.reward_notice",
+      "ux.ad_open_global.02.watch_button",
+      "ux.ad_open_global.02.browser_note",
+      "ux.ad_open_global.02.checking_message",
+      "ux.ad_open_global.02.fail_message",
+      "ux.ad_open_global.02.retry_button",
+      "ux.ad_open_global.02.unavailable_message",
+      "ux.ad_open_global.02.unlocked_note",
+      "ux.ad_open_global.02.detail_body",
+    ]);
+  });
+
+  it("확인 대기 20초·묻는 간격 1초·광고 준비 8초를 밀리초로 둔다", () => {
+    expect(AD_GRANT_CONFIRM_TIMEOUT_MS).toBe(20_000);
+    expect(AD_GRANT_POLL_INTERVAL_MS).toBe(1_000);
+    expect(AD_READY_TIMEOUT_MS).toBe(8_000);
+  });
+});
+
+/** sessionStorage 대신 넘기는 메모리 저장소다. 시험 환경이 node 라 window 가 없다. */
+function memoryStorage(): Storage {
+  const map = new Map<string, string>();
+  return {
+    get length() {
+      return map.size;
+    },
+    clear: () => map.clear(),
+    getItem: (key) => map.get(key) ?? null,
+    key: (index) => [...map.keys()][index] ?? null,
+    removeItem: (key) => {
+      map.delete(key);
+    },
+    setItem: (key, value) => {
+      map.set(key, value);
+    },
+  };
+}
+
+describe("막 연 상세 표시", () => {
+  it("남긴 상품·결과와 같으면 한 번만 true 이고 꺼낸 뒤에는 false 다", () => {
+    const storage = memoryStorage();
+    rememberFreshGrant({ product: "luck-deep", subjectId: SUBJECT_ID }, storage);
+    expect(takeFreshGrant("luck-deep", SUBJECT_ID, storage)).toBe(true);
+    expect(takeFreshGrant("luck-deep", SUBJECT_ID, storage)).toBe(false);
+  });
+
+  it("상품이나 결과가 다르면 false 이고 남긴 값은 그때 지워진다", () => {
+    const storage = memoryStorage();
+    rememberFreshGrant({ product: "luck-deep", subjectId: SUBJECT_ID }, storage);
+    expect(takeFreshGrant("match-deep", SUBJECT_ID, storage)).toBe(false);
+    expect(takeFreshGrant("luck-deep", SUBJECT_ID, storage)).toBe(false);
+
+    rememberFreshGrant({ product: "luck-deep", subjectId: SUBJECT_ID }, storage);
+    expect(takeFreshGrant("luck-deep", "zzzz9999", storage)).toBe(false);
+    expect(storage.length).toBe(0);
+  });
+});
+
+describe("시험 대역", () => {
+  it("광고 모드 환경은 시험 단위 경로와 함께 광고 모드로 읽히고 결제·빈 환경·단위 경로 없는 광고 스위치는 결제 모드다", () => {
+    expect(monetizationConfig(adModeEnv("ad"))).toEqual({ mode: "ad", unitPath: "/1234567/crossfate_test_rewarded" });
+    expect(monetizationConfig(adModeEnv("unset"))).toEqual({ mode: "pay", unitPath: null });
+    expect(monetizationConfig(adModeEnv("pay"))).toEqual({ mode: "pay", unitPath: null });
+    expect(monetizationConfig({ MONETIZATION_MODE: "ad" })).toEqual({ mode: "pay", unitPath: null });
+  });
+
+  it("SSV 서명 쿼리는 signature·key_id 로 끝나고 그 앞 내용이 시험 공개 키의 DER 서명과 맞는다", async () => {
+    const signer = await createTestSsvSigner();
+    const query = signer.signedQuery({ customData: REQUEST_ID, transactionId: "tx-1" });
+    const pairs = query.split("&").map((pair) => pair.split("="));
+    expect(pairs.slice(-2).map(([name]) => name)).toEqual(["signature", "key_id"]);
+    expect(pairs.at(-1)?.[1]).toBe(signer.keyId);
+    expect(pairs.map(([name]) => name).slice(0, -2)).toEqual([
+      "ad_network",
+      "ad_unit",
+      "custom_data",
+      "reward_amount",
+      "reward_item",
+      "timestamp",
+      "transaction_id",
+    ]);
+    expect(query).toContain(`custom_data=${REQUEST_ID}`);
+    expect(query).toContain(`ad_unit=${encodeURIComponent(UNIT_PATH)}`);
+
+    const [key] = await signer.keySource.keys();
+    expect(key?.keyId).toBe(signer.keyId);
+    expect(verifiesWith(key?.spkiBase64 ?? "", query)).toBe(true);
+  });
+
+  it("틀린 서명 쿼리는 같은 내용이지만 시험 공개 키로 확인되지 않는다", async () => {
+    const signer = await createTestSsvSigner();
+    const input = { customData: REQUEST_ID, transactionId: "tx-1" };
+    const good = signer.signedQuery(input);
+    const bad = signer.badSignatureQuery(input);
+    expect(bad.split("&signature=")[0]).toBe(good.split("&signature=")[0]);
+    const [key] = await signer.keySource.keys();
+    expect(verifiesWith(key?.spkiBase64 ?? "", bad)).toBe(false);
+  });
+
+  it("가짜 광고 드라이버에 결과 목록을 주면 부를 때마다 차례로 내고 끝 값을 되풀이하며 받은 입력을 쌓는다", async () => {
+    const driver = fakeRewardedAdDriver(["no_fill", "closed_after_grant"]);
+    const input = { unitPath: UNIT_PATH, customData: REQUEST_ID };
+    expect(await driver.show(input)).toEqual({ kind: "unavailable", reason: "no_fill" });
+    expect(await driver.show(input)).toEqual({ kind: "closed_after_grant" });
+    expect(await driver.show(input)).toEqual({ kind: "closed_after_grant" });
+    expect(driver.calls).toEqual([input, input, input]);
+  });
+
+  it("가짜 광고 드라이버에 결과 하나를 주면 부를 때마다 그 결과를 낸다", async () => {
+    const driver = fakeRewardedAdDriver("closed_early");
+    const input = { unitPath: UNIT_PATH, customData: REQUEST_ID };
+    expect(await driver.show(input)).toEqual({ kind: "closed_early" });
+    expect(await driver.show(input)).toEqual({ kind: "closed_early" });
+  });
+
+  it("열기 기록 시드는 확정을 거쳐 연 시각부터 30일 기록과 그날 건수 하나를 남긴다", async () => {
+    const store = createMemoryAdUnlockStore();
+    await seedAdUnlockForTest({ token: TOKEN, product: "match-deep", subjectId: SUBJECT_ID, unlockedAt: NOW }, store);
+    expect(await store.findActiveUnlock(TOKEN, "match-deep", SUBJECT_ID, NOW)).toEqual({
+      token: TOKEN,
+      product: "match-deep",
+      subjectId: SUBJECT_ID,
+      unlockedAt: NOW,
+      expiresAt: new Date("2026-12-31T03:00:00.000Z"),
+    });
+    expect(await store.listRewardCounts()).toEqual([{ kstDay: "2026-12-01", product: "match-deep", locale: "ko", count: 1 }]);
+  });
+
+  it("ADR-0037 6절의 값 심볼이 모두 그 경로에서 export 된다", () => {
+    const expected: ReadonlyArray<readonly [Record<string, unknown>, readonly string[]]> = [
+      [modeModule, ["MONETIZATION_MODE_ENV", "AD_REWARDED_UNIT_PATH_ENV", "AD_UNIT_PATH_PATTERN", "monetizationConfig", "getMonetizationConfig"]],
+      [slotModule, ["AD_UNLOCK_REOPEN_DAYS", "hasSettledPurchase", "resolveMonetizationSlot", "unlockExpiresAt"]],
+      [
+        tokenModule,
+        ["AD_UNLOCK_COOKIE", "AD_UNLOCK_COOKIE_MAX_AGE_S", "newAdUnlockToken", "newAdRequestId", "HEX32_PATTERN", "readAdUnlockToken", "adUnlockCookieString"],
+      ],
+      [
+        storeModule,
+        ["AD_REQUEST_GRANT_WINDOW_MINUTES", "AD_REQUEST_RETENTION_HOURS", "AD_REWARD_COUNT_RETENTION_DAYS", "AD_REWARD_COUNT_COLUMNS", "getAdUnlockStore"],
+      ],
+      [d1StoreModule, ["createD1AdUnlockStore"]],
+      [fileStoreModule, ["createFileAdUnlockStore"]],
+      [memoryStoreModule, ["createMemoryAdUnlockStore"]],
+      [ssvModule, ["SSV_VERIFIER_KEYS_URL", "createFetchSsvKeySource", "parseSsvQuery", "derToP1363", "verifySsvCallback"]],
+      [
+        handlersModule,
+        ["AD_REQUESTS_ENDPOINT", "AD_SSV_ENDPOINT", "handleAdRequest", "handleAdRequestStatus", "handleSsvCallback", "jsonNoStore"],
+      ],
+      [requestsRouteModule, ["POST"]],
+      [requestStatusRouteModule, ["GET"]],
+      [ssvRouteModule, ["GET"]],
+      [pageStateModule, ["loadMonetizationSlot", "loadAdOpenedDetail"]],
+      [uxKeyModule, ["uxKeyAd"]],
+      [messagesModule, ["AD_UNLOCK_MESSAGES_KO", "AD_UNLOCK_MESSAGES_EN", "getAdUnlockMessages", "formatUnlockUntil", "unlockedNoteText"]],
+      [rewardedAdModule, ["GPT_SCRIPT_SRC", "AD_READY_TIMEOUT_MS", "loadGpt", "gptRewardedAdDriver"]],
+      [
+        unlockClientModule,
+        [
+          "AD_GRANT_CONFIRM_TIMEOUT_MS",
+          "AD_GRANT_POLL_INTERVAL_MS",
+          "postAdRequest",
+          "getAdRequestStatus",
+          "waitForGrant",
+          "FRESH_GRANT_KEY",
+          "rememberFreshGrant",
+          "takeFreshGrant",
+        ],
+      ],
+      [unlockStateModule, ["INITIAL_REWARD_UNLOCK", "rewardUnlockReducer", "retryPlan"]],
+      [rewardUnlockPanelModule, ["RewardUnlockPanel"]],
+      [rewardCardModule, ["RewardCard"]],
+      [rewardUnlockScreenModule, ["RewardUnlockScreen"]],
+      [adOpenedDetailModule, ["AdOpenedDetail"]],
+      [adGrantTrackerModule, ["AdGrantTracker"]],
+      [
+        testSupportModule,
+        ["createTestSsvSigner", "fakeRewardedAdDriver", "adModeEnv", "adUnlockScreenElement", "seedAdUnlockForTest", "GPT_SCRIPT_SELECTOR"],
+      ],
+    ];
+    expect(expected).toHaveLength(24);
+    const missing = expected.flatMap(([module, names]) => names.filter((name) => module[name] === undefined));
+    expect(missing).toEqual([]);
+    expect(GPT_SCRIPT_SELECTOR).toBe('script[src="https://securepubads.g.doubleclick.net/tag/js/gpt.js"]');
+  });
+});
+
+/** `&signature=` 앞 내용을 SPKI 공개 키와 DER 서명으로 확인한다. 시험 대역의 서명 길과 따로 node:crypto 로 본다. */
+function verifiesWith(spkiBase64: string, query: string): boolean {
+  const [signed, rest] = query.split("&signature=");
+  const signature = rest?.split("&key_id=")[0] ?? "";
+  const publicKey = createPublicKey({ key: Buffer.from(spkiBase64, "base64"), format: "der", type: "spki" });
+  return verify("sha256", Buffer.from(signed ?? "", "utf8"), { key: publicKey, dsaEncoding: "der" }, Buffer.from(signature, "base64url"));
+}
