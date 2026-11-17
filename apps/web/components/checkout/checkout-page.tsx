@@ -39,6 +39,7 @@ import type { PremiumProduct } from "@/server/purchases/purchase-store";
 import { FIXED_READING_REFERENCE_TIME } from "@/server/reading-reference-time";
 
 import { CheckoutScreen } from "./CheckoutScreen";
+import { MINOR_CANCEL_NOTICE_KO } from "./minor-notice";
 import { getCheckoutScreenMessages } from "./screen-messages";
 
 export interface CheckoutPageInput {
@@ -193,7 +194,7 @@ export async function checkoutPageContent({ product, id, locale, now, phase }: C
       product={product}
       productName={productInfo.name}
       priceLabel={formatPriceLine(route.offer, locale) ?? productInfo.priceLabel}
-      minorNotice={ui.paywall.minorsNote}
+      minorNotice={locale === "ko" ? MINOR_CANCEL_NOTICE_KO : ui.paywall.minorsNote}
       intro={productInfo.tagline}
       preview={{ title: screenMessages.previewTitle, desc: screenMessages.previewDesc, excerpt: subject.excerpt }}
     >

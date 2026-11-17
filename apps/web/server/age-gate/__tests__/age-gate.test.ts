@@ -120,7 +120,7 @@ describe("공용 값 뼈대", () => {
     expect(AGE_SIGNAL_PARAM_DENYLIST).toEqual(["birth_date", "birth_year", "age", "age_band", "under_age", "min_age"]);
 
     // 법 문장 낱말은 판 파일의 실제 글에서 찾는다. 원문 사본을 따로 두지 않는다.
-    // TASK-2 가 판 파일에서 이 에픽 전 나이 문장을 지우면 낱말이 글에서 사라지므로 이 단언도 함께 고쳐야 한다.
+    // TASK-2 가 판 파일에서 이 에픽 전 나이 문장을 지웠으므로 이제 어느 글에도 이 낱말이 없어야 한다.
     const koStrings = collectStrings(krKoLegal);
     const enStrings = collectStrings(globalEnLegal);
     const koCancel = koStrings.filter((text) => text.includes("만 19세 미만"));
@@ -135,7 +135,7 @@ describe("공용 값 뼈대", () => {
     for (const { forbidden, all, cancel } of phraseChecks) {
       expect(forbidden.length).toBeGreaterThan(0);
       for (const phrase of forbidden) {
-        expect(all.some((text) => text.includes(phrase)), phrase).toBe(true);
+        expect(all.some((text) => text.includes(phrase)), phrase).toBe(false);
         expect(cancel.some((text) => text.includes(phrase)), phrase).toBe(false);
       }
     }

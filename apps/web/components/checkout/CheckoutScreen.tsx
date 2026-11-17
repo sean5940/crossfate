@@ -11,6 +11,7 @@ import type { JSX, ReactNode } from "react";
 
 import { TrackOnMount } from "@/components/analytics/TrackOnMount";
 import { card } from "@/components/ui";
+import { AGE_LIMIT_OFF_UX_KEYS } from "@/server/age-gate/ux-key";
 import type { PremiumProduct } from "@/server/purchases/purchase-store";
 
 import { epicUxKey } from "./ux-key";
@@ -50,7 +51,9 @@ export function CheckoutScreen({
         <p data-ux-key={epicUxKey("04", "price")} className="mt-4 text-2xl font-bold break-keep text-[var(--color-gold-soft)]">
           {priceLabel}
         </p>
-        <p className="mt-2 text-base leading-relaxed text-[var(--color-muted)]">{minorNotice}</p>
+        <p data-ux-key={AGE_LIMIT_OFF_UX_KEYS.minorCancelNotice} className="mt-2 text-base leading-relaxed text-[var(--color-muted)]">
+          {minorNotice}
+        </p>
       </div>
 
       <div data-ux-key={epicUxKey("04", "preview_card")} className={`${card} mt-6 p-5`}>
