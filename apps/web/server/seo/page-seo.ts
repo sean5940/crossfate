@@ -1,5 +1,6 @@
 import { typeNames } from "@crossfate/narrate";
 
+import { OMIKUJI_DRAW_COPY_KO } from "@/components/omikuji/copy";
 import { TYPE_PAGE_UI_COPY_KO } from "@/content/type-pages/type-pages.ko";
 import { getMessages } from "@/i18n/messages";
 import { fmt } from "@/i18n/format";
@@ -65,6 +66,9 @@ export function publicPageTitle(page: PublicPage, locale: SiteLocale): string {
     case "type_index":
       if (locale !== "ko") throw missing(page, locale);
       return TYPE_PAGE_UI_COPY_KO.hubTitle;
+    case "omikuji":
+      if (locale !== "ko") throw missing(page, locale);
+      return OMIKUJI_DRAW_COPY_KO.title;
     default:
       throw new Error(`${page.kind} 의 제목은 해설 글 문구 파일 몫입니다`);
   }
@@ -99,6 +103,9 @@ export function publicPageHeading(page: PublicPage, locale: SiteLocale): string 
     case "type_index":
       if (locale !== "ko") throw missing(page, locale);
       return TYPE_PAGE_UI_COPY_KO.hubTitle;
+    case "omikuji":
+      if (locale !== "ko") throw missing(page, locale);
+      return OMIKUJI_DRAW_COPY_KO.title;
     default:
       throw new Error(`${page.kind} 의 제목은 해설 글 문구 파일 몫입니다`);
   }

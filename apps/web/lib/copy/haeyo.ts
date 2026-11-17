@@ -9,7 +9,9 @@ import { pack } from "@crossfate/narrate";
 import { CHECKOUT_LEGAL_MESSAGES_HAEYO_KO } from "../../components/open-step/legal-editions";
 import { OPEN_STEP_CHECKOUT_MESSAGES_KO } from "../../components/open-step/checkout-messages";
 import { HOME_MESSAGES_KO } from "../../components/home/messages";
+import { OMIKUJI_DRAW_COPY_KO, OMIKUJI_RESULT_COPY_KO } from "../../components/omikuji/copy";
 import { START_INTENT_MESSAGES } from "../../components/start-intent/messages";
+import { OMIKUJI_VERSES_KO } from "../../content/omikuji/verses.ko";
 import { TYPE_PAGE_COPY_KO, TYPE_PAGE_UI_COPY_KO } from "../../content/type-pages/type-pages.ko";
 import {
   LOTTO_NOTE_KO,
@@ -190,6 +192,24 @@ function collectLegalNotices(out: ScreenSentence[]): void {
   collect(out, "apps/web/lib/receipt.ts", "RECEIPT_DELIVERY_METHOD_KO", "", RECEIPT_DELIVERY_METHOD_KO);
 }
 
+const OMIKUJI_COPY_SOURCE = "apps/web/components/omikuji/copy.ts";
+const OMIKUJI_VERSES_SOURCE = "apps/web/content/omikuji/verses.ko.ts";
+
+/** 오미쿠지 두 화면 고정 문구와 문구 풀의 풀이·오늘 해 볼 일이다. 시조 세 줄은 시조 말투라 담지 않는다(ADR-0035 2.5). */
+function collectOmikuji(out: ScreenSentence[]): void {
+  collect(out, OMIKUJI_COPY_SOURCE, "OMIKUJI_DRAW_COPY_KO", "", OMIKUJI_DRAW_COPY_KO, { remaining: [[0], [1], [2], [3]] });
+  collect(out, OMIKUJI_COPY_SOURCE, "OMIKUJI_RESULT_COPY_KO", "", OMIKUJI_RESULT_COPY_KO, {
+    ordinal: [[1], [2], [3]],
+    redraw: [[1], [2]],
+  });
+  for (const [grade, verses] of Object.entries(OMIKUJI_VERSES_KO)) {
+    for (const verse of verses) {
+      collect(out, OMIKUJI_VERSES_SOURCE, `${grade}#${verse.no}.reading`, "", verse.reading);
+      collect(out, OMIKUJI_VERSES_SOURCE, `${grade}#${verse.no}.todo`, "", verse.todo);
+    }
+  }
+}
+
 function collectNarrate(out: ScreenSentence[]): void {
   for (const [file, dictionary] of Object.entries(pack("ko"))) {
     collect(out, `packages/narrate/src/locales/ko/${file}.json`, "", "", dictionary);
@@ -220,6 +240,7 @@ export async function listKoreanScreenSentences(): Promise<readonly ScreenSenten
   collectCalendar(out);
   collectGroup(out);
   collectLegalNotices(out);
+  collectOmikuji(out);
   collectNarrate(out);
 
   const seen = new Set<string>();
