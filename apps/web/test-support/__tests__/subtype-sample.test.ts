@@ -3,7 +3,10 @@ import { TYPE_KEYS, computeAxes } from "@crossfate/axes";
 import { describe, expect, it, vi } from "vitest";
 
 import { SUBTYPES_PER_TYPE, SUBTYPE_SPEC, isDividedType } from "../../../../packages/axes/src/subtypes";
+import { buildResultReading } from "../../server/result-view/result-reading";
+import { subtypeResultKindOf } from "../../server/result-view/subtype-reading";
 import { SUBTYPE_CODES } from "../../server/result-view/subtypes";
+import { REGRESSION_REFERENCE_TIME } from "../judgment-regression";
 import {
   SUBTYPE_REGRESSION_PAIRS,
   subtypeCoverage,
@@ -98,6 +101,26 @@ describe("subtypeKindFixtures", () => {
     const tally = { "subtype-trait": 0, "axis-only": 0, undivided: 0 };
     for (const fixture of fixtures) tally[fixture.kind] += 1;
     expect(counts).toEqual(tally);
+  });
+
+  // 604명의 결과 읽기를 세 번씩 만든다.
+  it("604명 표본의 갈래별 수는 결과 읽기의 갈래로 센 수와 같고 세부형 문장을 끈 읽기로 세도 같다", { timeout: 600_000 }, async () => {
+    const sample = syntheticSample604();
+    const byReading = { "subtype-trait": 0, "axis-only": 0, undivided: 0 };
+    const byPlainReading = { "subtype-trait": 0, "axis-only": 0, undivided: 0 };
+    for (const { input } of sample) {
+      byReading[subtypeResultKindOf(await buildResultReading(input, "ko", REGRESSION_REFERENCE_TIME))] += 1;
+      byPlainReading[
+        subtypeResultKindOf(await buildResultReading(input, "ko", REGRESSION_REFERENCE_TIME, { subtypeSentences: false }))
+      ] += 1;
+    }
+
+    const counts = await subtypeKindCounts(sample);
+
+    expect(counts).toEqual(byReading);
+    expect(counts).toEqual(byPlainReading);
+    // 세 갈래가 모두 나와야 갈래 하나로 몰리는 잘못을 잡는다.
+    expect(Object.values(counts).every((count) => count > 0)).toBe(true);
   });
 });
 

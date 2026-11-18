@@ -5,6 +5,7 @@
 // `dump-subtype-regression` 스크립트가 Node 로 직접 읽으므로 새 모듈은 상대 경로로 가져온다.
 import { TYPE_KEYS, computeAxes, type TypeKey } from "@crossfate/axes";
 import type { BirthInput } from "@crossfate/engines";
+import type { Locale as AppLocale } from "@crossfate/narrate";
 
 import { isDividedType, subtypeOf } from "../../../packages/axes/src/subtypes";
 import { buildResultReading } from "../server/result-view/result-reading";
@@ -100,6 +101,38 @@ export async function subtypeKindCounts(
   const counts: Record<SubtypeResultKind, number> = { "subtype-trait": 0, "axis-only": 0, undivided: 0 };
   for (const { input } of sample) counts[await kindOf(input)] += 1;
   return counts;
+}
+
+/**
+ * 운영 결과 읽기 경로(`buildResultReading`)를 그 기준 시각으로 돌려 유형 키와 세부형 코드를 낸다.
+ * 세부형 코드는 결과 읽기의 `subtype.code` 그대로다. 그 칸이 빈 문자열인 동안에는 빈 문자열을 낸다.
+ */
+export async function subtypeSnapshot(
+  input: BirthInput,
+  locale: AppLocale,
+  referenceTime: Date,
+): Promise<{ typeKey: TypeKey; subtypeCode: SubtypeCode }> {
+  const reading = await buildResultReading(input, locale, referenceTime);
+  return { typeKey: reading.typeKey, subtypeCode: reading.subtype.code };
+}
+
+/** 사람마다 기준 시각을 바꿔 가며 유형 키나 세부형 코드가 하나라도 달라진 사람의 id 를 모은다. */
+export async function countSubtypeChanges(
+  sample: readonly { id: string; input: BirthInput }[],
+  times: readonly Date[],
+): Promise<{ changed: readonly string[] }> {
+  const changed: string[] = [];
+  for (const person of sample) {
+    const typeKeys = new Set<TypeKey>();
+    const codes = new Set<SubtypeCode>();
+    for (const at of times) {
+      const snapshot = await subtypeSnapshot(person.input, "ko", at);
+      typeKeys.add(snapshot.typeKey);
+      codes.add(snapshot.subtypeCode);
+    }
+    if (typeKeys.size > 1 || codes.size > 1) changed.push(person.id);
+  }
+  return { changed };
 }
 
 const fixtureIdByCode = new Map(subtypeFixtureInputs().map((fixture) => [fixture.subtypeCode, fixture.id]));
