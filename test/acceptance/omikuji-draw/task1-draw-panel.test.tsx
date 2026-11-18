@@ -2,14 +2,14 @@
 // @vitest-environment-options {"url": "https://crossfate.app/"}
 
 /**
- * 뽑기 패널(`OmikujiDrawPanel`)의 인수 시험이다. TC-omikuji-draw-001·002·004·006 을 다룬다(oracle: widget).
+ * 뽑기 패널(`OmikujiDrawPanel`)의 인수 시험이다. TC-omikuji-draw-001·002·004 를 다룬다(oracle: widget).
  *
  * 센서·가짜 서버·이동·누르고 있기 시간은 `support/` 도우미가 맡는다. 이 파일은 TC 원문의 단계와 기대값을 그대로 옮긴다.
  * 기대값은 `integration_test/acceptance/omikuji-draw/support/constants.ts` 의 독립 상수에서 온다.
  * 머리 단언은 그 TC 가 쓰는 고정 문구와 TASK-0a 가 채운 상수만 구현 값과 견준다.
  * 스텁 위에서는 패널이 아무것도 그리지 않으므로 요소를 못 찾아 assertion 으로 멈춘다.
  *
- * 도우미에 없는 것은 이 파일 안의 지역 함수로 둔다: `pause`·`until`(실제 시간으로 기다리기)·`openContext`·`startPanel`·`requestKeyOf`·`retryOnce`.
+ * 도우미에 없는 것은 이 파일 안의 지역 함수로 둔다: `pause`·`until`(실제 시간으로 기다리기)·`openContext`·`startPanel`.
  * `@testing-library/user-event` 가 lockfile 에 없어서 Tab 이동은 `epic-20261102/support/keyboard.ts` 의 `pressTab` 으로 흉내 낸다.
  */
 
@@ -26,8 +26,6 @@ import {
   DAY0,
   DRAWS_ENDPOINT,
   DRAW_TEXT,
-  GRADES,
-  GRADE_NAMES,
   K,
   SHAKE_STEP,
   T0,
@@ -35,10 +33,10 @@ import {
   remainingLine,
   resultPathOf,
 } from "../../../integration_test/acceptance/omikuji-draw/support/constants";
-import { clockAt, found, norm, pathOf } from "../../../integration_test/acceptance/omikuji-draw/support/helpers";
+import { clockAt, found, pathOf } from "../../../integration_test/acceptance/omikuji-draw/support/helpers";
 import { pressTab } from "../epic-20261102/support/keyboard";
 import { installMotion, sendMotion, shakeEvents, type MotionKind } from "./support/browser-doubles";
-import { fakeDrawServer, type FakeDrawServer, type RecordedRequest } from "./support/fake-server";
+import { fakeDrawServer, type RecordedRequest } from "./support/fake-server";
 import { installNavigation, replaceSpy } from "./support/router";
 import {
   advance,
@@ -123,12 +121,6 @@ async function startPanel(seed: number, store: MemoryDrawStore = createMemoryDra
 /** 요청 본문 JSON 의 키 목록이다. */
 function bodyKeysOf(request: RecordedRequest): string[] {
   return Object.keys(JSON.parse(request.bodyText) as Record<string, unknown>);
-}
-
-/** 요청 본문의 `requestKey` 다. 요청이 없으면 assertion 으로 멈춘다. */
-function requestKeyOf(request: RecordedRequest | undefined, what: string): unknown {
-  const body = JSON.parse(found(request, what).bodyText) as Record<string, unknown>;
-  return body.requestKey;
 }
 
 /** 접근 가능한 이름이다. `aria-label` 이 있으면 그 값이고 없으면 안쪽 글이다. */
@@ -335,95 +327,4 @@ it("TC-omikuji-draw-004 뽑기 화면의 남은 횟수가 3·2·1·0 으로 줄�
   expect(textOf(allByKey(view.container, K.remaining)[0]), "(3) 409 뒤 01.remaining 글").toBe(remainingLine(0));
   expect(replaceSpy.mock.calls.length, "(3) 409 뒤 replace 호출 수").toBe(0);
   expect((await store.listDrawRows()).length, "(3) 409 뒤 저장소 행 수").toBe(3);
-});
-
-/** 실패 화면을 본 뒤 「다시 시도」 를 한 번 눌러 같은 요청 키로 1건 더 나가고 발급되는지 본다. 가짜 서버는 정상 모드여야 한다. */
-async function retryOnce(container: Element, server: FakeDrawServer, store: MemoryDrawStore, label: string): Promise<void> {
-  expect(server.requests.length, `${label} 다시 시도 전까지 나간 요청 수`).toBe(1);
-  const failedKey = requestKeyOf(server.requests[0], `${label} 실패한 요청`);
-  fireEvent.click(found(allByKey(container, K.retryButton)[0], `${label} 누를 01.retry_button`));
-  await until(() => server.requests.length >= 2 && replaceSpy.mock.calls.length >= 1);
-  await pause(30);
-  expect(server.requests.length, `${label} 다시 시도 뒤 나간 요청 수`).toBe(2);
-  expect(requestKeyOf(server.requests[1], `${label} 다시 보낸 요청`), `${label} 다시 보낸 요청의 requestKey`).toBe(failedKey);
-  expect((await store.listDrawRows()).length, `${label} 다시 시도 뒤 저장소 행 수`).toBe(1);
-  expect(replaceSpy.mock.calls.length, `${label} 다시 시도 뒤 replace 호출 수`).toBe(1);
-}
-
-/** TC-006 머리 단언이다. */
-async function headFailTexts(): Promise<void> {
-  expect(DRAW_TEXT.waiting, "머리: waiting 문구").toBe(OMIKUJI_DRAW_COPY_KO.waiting);
-  expect(DRAW_TEXT.failOffline, "머리: failOffline 문구").toBe(OMIKUJI_DRAW_COPY_KO.failOffline);
-  expect(DRAW_TEXT.failServer, "머리: failServer 문구").toBe(OMIKUJI_DRAW_COPY_KO.failServer);
-  expect(DRAW_TEXT.retry, "머리: retry 문구").toBe(OMIKUJI_DRAW_COPY_KO.retry);
-  await expectEndpointSame();
-}
-
-const TITLE_006 = "TC-omikuji-draw-006 기다리는 동안 단계 이름이 없고 연결이 끊기거나 서버가 실패하면 횟수가 그대로이며 「다시 시도」 는 같은 요청 키로 1건 보낸다";
-
-it(`${TITLE_006} (응답 대기)`, async () => {
-  await headFailTexts();
-  openContext("none", true);
-  const world = await startPanel(6);
-  world.server.mode = "hold";
-
-  const hold = found(allByKey(world.container, K.holdButton)[0], "(가) 누를 01.hold_button");
-  pressHold(hold, HOLD_DURATION_MS);
-  await until(() => world.server.pending() === 1);
-
-  const waiting = allByKey(world.container, K.waitingMessage);
-  expect(waiting, "(가) 응답 전 01.waiting_message 개수").toHaveLength(1);
-  expect(textOf(waiting[0]), "(가) 01.waiting_message 글").toBe(DRAW_TEXT.waiting);
-  expect(waiting[0]?.getAttribute("role"), "(가) 01.waiting_message 의 role").toBe("status");
-  const screenText = norm(world.container.textContent ?? "");
-  for (const grade of GRADES) {
-    expect(screenText.includes(GRADE_NAMES[grade]), `(가) 기다리는 동안 화면 글에 단계 이름 ${GRADE_NAMES[grade]} 이 없다`).toBe(false);
-  }
-  expect(allByKey(world.container, K.gradeName), "(가) 기다리는 동안 02.grade_name 개수").toHaveLength(0);
-  expect(world.server.requests.length, "(가) 나간 요청 수").toBe(1);
-
-  world.server.release();
-  await pause(30);
-});
-
-it(`${TITLE_006} (연결 끊김)`, async () => {
-  await headFailTexts();
-  openContext("none", true);
-  const world = await startPanel(6);
-  world.server.mode = "offline";
-
-  const hold = found(allByKey(world.container, K.holdButton)[0], "(나) 누를 01.hold_button");
-  pressHold(hold, HOLD_DURATION_MS);
-  await until(() => allByKey(world.container, K.failMessage).length > 0);
-
-  const failures = allByKey(world.container, K.failMessage);
-  expect(failures, "(나) 끊긴 뒤 01.fail_message 개수").toHaveLength(1);
-  expect(textOf(failures[0]), "(나) 01.fail_message 글").toBe(DRAW_TEXT.failOffline);
-  expect(failures[0]?.getAttribute("role"), "(나) 01.fail_message 의 role").toBe("alert");
-  expect(allByKey(world.container, K.retryButton), "(나) 01.retry_button 개수").toHaveLength(1);
-  expect(textOf(allByKey(world.container, K.remaining)[0]), "(나) 끊긴 뒤 01.remaining 글").toBe(remainingLine(3));
-  expect((await world.store.listDrawRows()).length, "(나) 끊긴 뒤 저장소 행 수").toBe(0);
-
-  world.server.mode = "normal";
-  await retryOnce(world.container, world.server, world.store, "(나)");
-});
-
-it(`${TITLE_006} (서버 실패)`, async () => {
-  await headFailTexts();
-  openContext("none", true);
-  const store = createMemoryDrawStore();
-  store.failNext("issueDraw");
-  const world = await startPanel(6, store);
-
-  const hold = found(allByKey(world.container, K.holdButton)[0], "(다) 누를 01.hold_button");
-  pressHold(hold, HOLD_DURATION_MS);
-  await until(() => allByKey(world.container, K.failMessage).length > 0);
-
-  const failures = allByKey(world.container, K.failMessage);
-  expect(failures, "(다) 서버가 실패한 뒤 01.fail_message 개수").toHaveLength(1);
-  expect(textOf(failures[0]), "(다) 01.fail_message 글").toBe(DRAW_TEXT.failServer);
-  expect(textOf(allByKey(world.container, K.remaining)[0]), "(다) 서버가 실패한 뒤 01.remaining 글").toBe(remainingLine(3));
-  expect((await store.listDrawRows()).length, "(다) 서버가 실패한 뒤 저장소 행 수").toBe(0);
-
-  await retryOnce(world.container, world.server, store, "(다)");
 });

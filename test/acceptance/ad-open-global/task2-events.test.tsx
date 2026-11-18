@@ -81,10 +81,13 @@ const send = trackEvent as unknown as (name: string, params: Record<string, unkn
 
 const EXPIRES_AT = new Date("2026-12-31T03:00:00.000Z");
 
+// omikuji-draw-i2(ADR-0041 2.9)가 reward_ad_granted 의 허용 키에 surface 를 더한다. 상세 풀이 갈래는 surface 없이 나가므로 실제로 나가는 키(REWARD_EVENT_PARAMS)는 그대로다.
+const HEAD_ALLOWED_KEYS = { ...REWARD_EVENT_PARAMS, reward_ad_granted: ["product", "surface", "locale"] } as const;
+
 /** 머리: 네 이벤트 매개변수 이름과, 동의한 대역이 직접 부른 이벤트를 잡는지. `part` 는 실패 메시지를 TC 부분마다 다르게 한다. */
 function expectHead(part: string): void {
   for (const name of REWARD_EVENTS) {
-    expect(PARAMS[name], `TC-009 ${part} 머리: ANALYTICS_EVENT_PARAMS.${name}`).toEqual(REWARD_EVENT_PARAMS[name]);
+    expect(PARAMS[name], `TC-009 ${part} 머리: ANALYTICS_EVENT_PARAMS.${name}`).toEqual(HEAD_ALLOWED_KEYS[name]);
   }
   const head = installGa4();
   send("reward_ad_start", { product: "luck-deep", surface: "detail", locale: "ko" });

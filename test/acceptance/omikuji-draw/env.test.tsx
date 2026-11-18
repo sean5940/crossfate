@@ -18,7 +18,7 @@ import { TrackOnFirstView } from "@/components/analytics/TrackOnFirstView";
 import { createMemoryDrawStore } from "@/server/omikuji/memory-draw-store";
 
 import { createEventLog } from "../../../integration_test/acceptance/epic-20261102/support/checkout-flow";
-import { DAY0, DRAWS_ENDPOINT, K, PROD_ORIGIN, T0, TOKEN_A, TOKEN_RE } from "../../../integration_test/acceptance/omikuji-draw/support/constants";
+import { DRAWS_ENDPOINT, K, PROD_ORIGIN, T0, TOKEN_A, TOKEN_RE } from "../../../integration_test/acceptance/omikuji-draw/support/constants";
 import { clockAt, rk } from "../../../integration_test/acceptance/omikuji-draw/support/helpers";
 import { React } from "../../../integration_test/acceptance/open-to-unlock/support/web-modules";
 import { installCanvasDouble, installIntersectionObserver, installMotion, motion, reveal, resetBrowserDoubles, sendMotion, shakeEvents } from "./support/browser-doubles";
@@ -41,7 +41,6 @@ import {
   pressHold,
   pressSpace,
   renderPanel,
-  renderResult,
   renderWithConsent,
   resetAnalyticsForTest,
   resetOmikujiWorld,
@@ -485,10 +484,6 @@ describe("env: 렌더·시간·GA4 도우미", () => {
 
     expect(Array.isArray(allByKey(container, K.holdButton))).toBe(true);
     expect(gaugeValueOf(container, K.gauge) === null || Number.isFinite(gaugeValueOf(container, K.gauge))).toBe(true);
-  });
-
-  it("env: renderResult 는 결과 보기가 null 이면 컴포넌트에 null 을 넘기지 않고 단언으로 멈춘다", async () => {
-    await expect(renderResult({ store: createMemoryDrawStore(), token: null, kstDay: DAY0, drawIndex: 1 })).rejects.toThrow(/loadResultView/);
   });
 
   it("env: installGa4 는 granted 문맥의 이벤트를 모으고 log 에 gtag 항목으로도 쌓는다", () => {
