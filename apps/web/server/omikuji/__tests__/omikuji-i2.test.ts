@@ -1,6 +1,11 @@
 // @vitest-environment node
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
 import { describe, expect, it } from "vitest";
 
+import { OMIKUJI_BURN_DURATION_MS, OMIKUJI_BURN_EASING } from "@/components/omikuji/OmikujiBurnStage";
 import {
   OMIKUJI_BURN_COPY_KO,
   OMIKUJI_DRAW_COPY_KO,
@@ -203,5 +208,81 @@ describe("불태우기·공유 페이지·소리 문구 값", () => {
     expect(OMIKUJI_SHARED_COPY_KO.description("대운")).toBe(
       "수묵화 위 시조 한 수로 받은 대운 풀이예요. 폰을 흔들어 나도 오늘의 운세를 뽑아 보세요.",
     );
+  });
+});
+
+describe("불태우기 연출 상수", () => {
+  it("연출 시간 2400ms 와 곡선 cubic-bezier(0.4, 0, 0.6, 1) 이 ADR-0041 값과 같다", () => {
+    expect(OMIKUJI_BURN_DURATION_MS).toBe(2400);
+    expect(OMIKUJI_BURN_EASING).toBe("cubic-bezier(0.4, 0, 0.6, 1)");
+  });
+});
+
+const WEB_ROOT = fileURLToPath(new URL("../../../", import.meta.url));
+const FOLLOWED_DIRS = ["server/omikuji/", "components/omikuji/", "content/omikuji/"];
+const SOURCE_EXTENSIONS = [".ts", ".tsx"];
+
+/** 값 import 의 경로 글을 모은다. `import type` 과 `export ... from` 은 건너뛴다. */
+function valueImportSpecifiers(source: string): string[] {
+  const named = [...source.matchAll(/^import\s+(?!type\s)[^;]*?\sfrom\s+["']([^"']+)["']/gm)];
+  const bare = [...source.matchAll(/^import\s+["']([^"']+)["']/gm)];
+  return [...named, ...bare].map((match) => match[1] ?? "");
+}
+
+/** `@/` 와 상대 경로를 apps/web 기준 파일로 푼다. 소스 파일이 아니면 null 이다. */
+function resolveSource(fromFile: string, specifier: string): string | null {
+  const base = specifier.startsWith("@/")
+    ? path.join(WEB_ROOT, specifier.slice(2))
+    : specifier.startsWith(".")
+      ? path.resolve(path.dirname(fromFile), specifier)
+      : null;
+  if (base === null) return null;
+  const candidates = [...SOURCE_EXTENSIONS.map((ext) => `${base}${ext}`), ...SOURCE_EXTENSIONS.map((ext) => path.join(base, `index${ext}`))];
+  return candidates.find((candidate) => existsSync(candidate)) ?? null;
+}
+
+/** 시작 파일에서 값 import 를 따라가며 `node:` 로 시작하는 import 가 있는 (파일, 경로) 를 모은다. */
+function nodeBuiltinImports(starts: readonly string[]): string[] {
+  const seen = new Set<string>();
+  const found: string[] = [];
+  const queue = [...starts];
+  for (let file = queue.pop(); file !== undefined; file = queue.pop()) {
+    if (seen.has(file)) continue;
+    seen.add(file);
+    for (const specifier of valueImportSpecifiers(readFileSync(file, "utf8"))) {
+      if (specifier.startsWith("node:")) {
+        found.push(`${path.relative(WEB_ROOT, file)} -> ${specifier}`);
+        continue;
+      }
+      const target = resolveSource(file, specifier);
+      if (target === null) continue;
+      const relative = path.relative(WEB_ROOT, target);
+      if (FOLLOWED_DIRS.some((dir) => relative.startsWith(dir))) queue.push(target);
+    }
+  }
+  return found;
+}
+
+describe("브라우저 번들에 들어가는 모듈", () => {
+  it("omikuji client modules avoid node builtins", () => {
+    const componentsDir = path.join(WEB_ROOT, "components/omikuji");
+    const components = readdirSync(componentsDir)
+      .filter((name) => SOURCE_EXTENSIONS.some((ext) => name.endsWith(ext)))
+      .map((name) => path.join(componentsDir, name));
+    const starts = [
+      path.join(WEB_ROOT, "server/omikuji/verses.ts"),
+      path.join(WEB_ROOT, "server/omikuji/share-id.ts"),
+      path.join(WEB_ROOT, "server/omikuji/paths.ts"),
+      ...components,
+    ];
+
+    expect(components.length).toBeGreaterThan(0);
+    expect(nodeBuiltinImports(starts)).toEqual([]);
+  });
+
+  it("import 를 따라가는 탐색은 시작 파일이 간접으로 부르는 node 모듈을 찾아낸다", () => {
+    const starts = [path.join(WEB_ROOT, "server/omikuji/draw-store.ts")];
+
+    expect(nodeBuiltinImports(starts)).toContain("server/omikuji/file-draw-store.ts -> node:fs");
   });
 });
