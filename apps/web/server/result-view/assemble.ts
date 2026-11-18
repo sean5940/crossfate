@@ -5,6 +5,7 @@ import type { ResultLayoutMessages } from "@/components/result-layout/messages";
 import type { AppLocale, SupportedLocale } from "@/i18n/config";
 import resultDictionary from "@/i18n/epic-20261104-result.json";
 import { publicPath } from "@/i18n/public-path";
+import { isEpicDictionaryLocale } from "@/i18n/result-screen";
 import type { MonetizationSlot } from "../ad-unlock/slot";
 import { isLocaleClosedOffer, paidEntryOpenForLocale, type SaleContext, type SaleOffer } from "../global-launch/sale-offer";
 import type { ReportView } from "../open-step/report-view";
@@ -16,6 +17,7 @@ import type { ReactionItem } from "./reaction-items";
 import type { ReadingSentence, ResultReading } from "./result-reading-source";
 import { buildSectionGroups } from "./section-groups";
 import type { ResultSectionGroupMessages, SectionGroupModel } from "./section-groups";
+import { sourceNotesFor } from "./source-notes";
 import type { SourceNoteModel } from "./source-notes";
 import { timingItemKey } from "./timing-item";
 
@@ -165,9 +167,26 @@ export function assembleResultBody(input: {
         ]
       : [];
 
+  // 근거 보기 출처 줄은 성격 설명 전체 → 직업 → 재물 문장 순으로 판정마다 한 번 낸다. 반응 항목으로 옮긴 특징도
+  // 넣어야 만든 브라우저와 다른 브라우저의 출처 줄이 같다. 라벨·자체 해석 문구가 ko·en 뿐이라 그 밖 로캘은 내지 않는다.
+  const sourceNotes = isEpicDictionaryLocale(reading.locale)
+    ? sourceNotesFor(
+        [
+          ...reading.personality.features,
+          ...reading.personality.others,
+          ...sectionSentencesOf(reading, "domain_d"),
+          ...sectionSentencesOf(reading, "domain_b"),
+        ],
+        reading.locale,
+        { showJudgmentName: true },
+      )
+    : [];
+
   // 문장이 0개인 구획은 제목째 뺀다. custom 은 문장 수를 몰라 그대로 둔다.
   const rest: FoldedSectionModel[] = reading.sections.flatMap((section): FoldedSectionModel[] => {
-    if (section.kind === "custom") return [section];
+    if (section.kind === "custom") {
+      return [section.id === "cross_compare" && sourceNotes.length > 0 ? { ...section, sourceNotes } : section];
+    }
     if (section.sentences.length === 0) return [];
     const runs = sentenceGroupRuns(section.sentences, { personalityFeatureCount: 0 });
     return [
@@ -206,6 +225,12 @@ export function assembleResultBody(input: {
     luckDeepEntryHref: rewardCard ? null : input.luckDeepEntryHref,
     luckDeepEntryLabel: rewardCard ? null : input.luckDeepEntryLabel,
   };
+}
+
+/** 읽기 결과에서 id 가 맞는 문장 구획의 문장. 없거나 직접 그리는 구획이면 빈 목록이다. */
+function sectionSentencesOf(reading: ResultReading, id: string): readonly ReadingSentence[] {
+  const section = reading.sections.find((s) => s.id === id);
+  return section?.kind === "sentences" ? section.sentences : [];
 }
 
 /** 유료 안내 자리 내용. 산 결과가 먼저고 그다음이 판매 열림이며 마지막이 판매 안내 문장을 두는지다. */

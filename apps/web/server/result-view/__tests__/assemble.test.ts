@@ -203,6 +203,66 @@ describe("구획의 묶음 구간 칸", () => {
   });
 });
 
+describe("근거 보기 구획의 출처 줄 칸", () => {
+  function said(verdicts: readonly string[], system = "axis"): ReadingSentence[] {
+    return verdicts.map((verdict, slot) => ({ text: `${verdict}${slot}`, source: { system, verdict, slot } }));
+  }
+
+  // 읽기 결과 구획 순서는 재물이 직업보다 앞이다. 출처 줄 순서가 이 순서를 따르지 않는지 보려고 일부러 이렇게 둔다.
+  function readingWithEvidence(extra: Partial<ResultReading> = {}): ResultReading {
+    return readingWith(0, {
+      personality: { features: said(["A1_positive", "A2_positive"]), others: said(["A_positive"], "domain") },
+      sections: [
+        { id: "domain_b", title: "재물", kind: "sentences", sentences: said(["B1_positive"]) },
+        { id: "domain_d", title: "직업", kind: "sentences", sentences: said(["D1_positive", "A1_negative"]) },
+        { id: "cross_compare", title: "근거", kind: "custom" },
+        { id: "lucky_items", title: "행운", kind: "custom" },
+      ],
+      ...extra,
+    });
+  }
+
+  function sectionOf(model: ResultBodyModel, id: string) {
+    return model.sections.find((s) => s.id === id);
+  }
+
+  function notedSystems(model: ResultBodyModel): string[] | undefined {
+    const section = sectionOf(model, "cross_compare");
+    return section?.kind === "custom" ? section.sourceNotes?.map((n) => n.system) : undefined;
+  }
+
+  it("근거 보기 구획에만 성격 설명·직업·재물 문장 순으로 판정마다 출처 줄 하나가 붙는다", () => {
+    const model = assemble(readingWithEvidence());
+    expect(notedSystems(model)).toEqual(["axis:A1", "axis:A2", "domain:A", "axis:D1", "axis:B1"]);
+    expect(sectionOf(model, "lucky_items")).not.toHaveProperty("sourceNotes");
+  });
+
+  it("반응 항목으로 옮긴 특징이 있어도 만든 브라우저의 출처 줄이 다른 브라우저와 같다", () => {
+    const reading = readingWithEvidence({
+      personality: {
+        features: said(["A1_positive", "A2_positive", "A3_positive", "A4_positive", "A1_negative", "A1_negative"]),
+        others: [],
+      },
+    });
+    const creator = notedSystems(assemble(reading, { isCreator: true }));
+    expect(creator).toEqual(notedSystems(assemble(reading, { isCreator: false })));
+    expect(creator?.slice(0, 4)).toEqual(["axis:A1", "axis:A2", "axis:A3", "axis:A4"]);
+  });
+
+  it("한국어·영어 밖 로캘이면 근거 보기 구획에 출처 줄 칸이 없다", () => {
+    const model = assemble(readingWithEvidence({ locale: "ja" }));
+    expect(sectionOf(model, "cross_compare")).not.toHaveProperty("sourceNotes");
+  });
+
+  it("범위 안 판정 문장이 하나도 없으면 근거 보기 구획에 출처 줄 칸이 없다", () => {
+    const reading = readingWithEvidence({
+      personality: { features: said(["E2_mid"]), others: [] },
+      sections: [{ id: "cross_compare", title: "근거", kind: "custom" }],
+    });
+    expect(sectionOf(assemble(reading), "cross_compare")).not.toHaveProperty("sourceNotes");
+  });
+});
+
 describe("운세 요약 모델", () => {
   it("올해 운세가 한 문장이면 요약은 그 한 줄이고 제목은 사전 문구다", () => {
     const model = assemble(readingWith(3, { yearFortune: [{ text: "올해는 길어요.", source: { system: "axis", verdict: "v", slot: 0 } }] }));
