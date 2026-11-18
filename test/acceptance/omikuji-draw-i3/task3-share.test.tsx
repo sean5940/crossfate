@@ -24,7 +24,7 @@ import { loadResultView } from "@/server/omikuji/result-view";
 import { verseFor } from "@/server/omikuji/verses";
 
 import { DAY0, PROD_ORIGIN, SHARE_PATH_RE, TOKEN_A, key } from "./support/constants";
-import { advance, installCanvasDouble, installIntersectionObserver, installNavigation, resetWidgetWorld } from "./support/browser";
+import { advance, installCanvasDouble, installIntersectionObserver, installNavigation, resetWidgetWorld, seedPrivateTexts } from "./support/browser";
 import { installGa4 } from "./support/ga4";
 import { allByKey, expectOk, firstSentence, leaks, pathOf, pd, shareIdOf, squash, textOf } from "./support/helpers";
 import { placeResultDoubles, press, renderResult, until } from "./support/ui";
@@ -45,6 +45,7 @@ vi.setConfig({ testTimeout: 120_000, hookTimeout: 120_000 });
 
 beforeEach(() => {
   vi.stubEnv("NEXT_PUBLIC_SITE_URL", PROD_ORIGIN);
+  seedPrivateTexts();
 });
 
 afterEach(() => {

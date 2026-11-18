@@ -29,7 +29,7 @@ import { HOLD_ADVANCE_MS } from "@/test-support/omikuji";
 import { clearAllCookies, freshDocument, ga4Total, installRequestCounters, resetAnalyticsDoubles, viewEventCount } from "../../../integration_test/acceptance/epic-20261102/support/ga4-count";
 import { installResizeObserverStub, resetResizeObserverStub } from "../epic-20261102/support/consent-render";
 
-import { DAY0, GRADES, GRADE_NAMES, SHARE_ID_RE, TOKEN_A, i2Key, key, oldKey, resultPathOf } from "./support/constants";
+import { BIRTH_TEXT, DAY0, GRADES, GRADE_NAMES, SHARE_ID_RE, WISH_TEXT, i2Key, key, oldKey, resultPathOf } from "./support/constants";
 import { fakeServer, resetFakeServers, type FakeServer } from "./support/fake-server";
 import { installGa4, userParams, type Ga4Double } from "./support/ga4";
 import { allByKey, norm, textOf } from "./support/helpers";
@@ -43,12 +43,13 @@ import {
   replaceSpy,
   resetWidgetWorld,
   sendMotion,
+  seedPrivateTexts,
   shakeEvents,
   useFakeClock,
   watchGa4Fetch,
 } from "./support/browser";
 import { pause, renderPanel, renderResult, resultTargetOf, until, type ResultTarget } from "./support/ui";
-import { makeWorld, seed, type OmikujiTestWorld } from "./support/world";
+import { makeWorld, type OmikujiTestWorld } from "./support/world";
 
 // 루트 node_modules 에는 next 와 server-only 가 없고 apps/web 에만 있다. 대체 키는 apps/web 쪽 실제 파일 경로다.
 vi.mock("server-only", () => ({}));
@@ -65,6 +66,7 @@ vi.setConfig({ testTimeout: 120_000, hookTimeout: 120_000 });
 
 beforeEach(() => {
   window.sessionStorage.clear();
+  seedPrivateTexts();
   installResizeObserverStub();
 });
 
@@ -280,13 +282,17 @@ async function drawViaPanel(input: { via: "shake" | "hold"; remaining: number; l
   return target as ResultTarget;
 }
 
-/** `omikuji_draw` 매개변수 값이 토큰·뽑기 ID·공유 ID·시조·풀이·진폭 어느 것과도 같지 않고 담지도 않는다. */
-async function expectNoIdentifiers(ga4: Ga4Double, world: OmikujiTestWorld, token: string): Promise<void> {
+/**
+ * `omikuji_draw` 매개변수 값이 토큰·뽑기 ID·공유 ID·시조·풀이·진폭·미리 넣어 둔 생년월일·소원 글 어느 것과도 같지 않고 담지도 않는다.
+ * `token` 은 가짜 서버가 발급 응답으로 단지에 넣은 실제 토큰(`server.token()`)이다. 비어 있으면 아무 값도 견주지 못하므로 먼저 막는다.
+ */
+async function expectNoIdentifiers(ga4: Ga4Double, world: OmikujiTestWorld, token: string | null): Promise<void> {
+  expect(token === null || token === "", "발급 응답으로 단지에 든 토큰이 비어 있다").toBe(false);
   const rows = await world.store.listDrawRows();
   const shareIds = (await world.store.listShareRows()).map((row) => row.shareId);
   expect(shareIds.length, "공유 ID 가 붙어 있다").toBeGreaterThanOrEqual(1);
   for (const id of shareIds) expect(id, "공유 ID 꼴").toMatch(SHARE_ID_RE);
-  const needles = [token, String(AMP), ...shareIds];
+  const needles = [token as string, String(AMP), BIRTH_TEXT, WISH_TEXT, ...shareIds];
   for (const row of rows) {
     needles.push(row.drawId);
     const verse = verseFor(row.grade, row.verseNo);
@@ -323,7 +329,7 @@ describe("TC-omikuji-draw-i3-009 omikuji_draw", () => {
     await renderResult(world, server.token(), target);
     await flushMount();
     expect(ga4.eventsNamed("omikuji_draw"), "(가) 새로고침 렌더 뒤 누적 omikuji_draw 수").toHaveLength(1);
-    await expectNoIdentifiers(ga4, world, TOKEN_A);
+    await expectNoIdentifiers(ga4, world, server.token());
   });
 
   it(`${T009} (나) 같은 날 누르고 있기로 둘째 뽑기를 하면 결과가 처음 그려질 때 input alt·visit repeat 로 1건 나간다`, async () => {
@@ -331,10 +337,16 @@ describe("TC-omikuji-draw-i3-009 omikuji_draw", () => {
     const ga4 = installGa4();
     openDrawContext();
     const world = makeWorld("memory");
-    await seed(world, { grade: "botong", token: TOKEN_A, kstDay: DAY0, drawIndex: 1 });
-    const server = fakeServer({ world, random: createSeededRandom(5), token: TOKEN_A });
+    const server = fakeServer({ world, random: createSeededRandom(5) });
 
-    const target = await drawViaPanel({ via: "hold", remaining: 2, lastResultPath: resultPathOf(DAY0, 1) });
+    // 원문대로 (가) 의 세계를 이어 쓴다: 첫 뽑기의 결과가 처음 그려져 1건이 쌓인 뒤 같은 날 둘째 뽑기를 한다.
+    const firstTarget = await drawViaPanel({ via: "shake", remaining: 3, lastResultPath: null });
+    await renderResult(world, server.token(), firstTarget);
+    await flushMount();
+    expect(ga4.eventsNamed("omikuji_draw"), "(나) 첫 뽑기 결과 첫 렌더 뒤 누적 omikuji_draw 수").toHaveLength(1);
+    cleanup();
+
+    const target =await drawViaPanel({ via: "hold", remaining: 2, lastResultPath: resultPathOf(DAY0, 1) });
     await renderResult(world, server.token(), target);
     await flushMount();
 
@@ -342,9 +354,9 @@ describe("TC-omikuji-draw-i3-009 omikuji_draw", () => {
     const second = rows.find((row) => row.drawIndex === 2);
     expect(second, "(나) 둘째 뽑기 행").toBeDefined();
     const events = ga4.eventsNamed("omikuji_draw");
-    expect(events, "(나) 결과 첫 렌더 뒤 omikuji_draw 수").toHaveLength(1);
-    expect(userParams(events[0]), "(나) omikuji_draw 매개변수").toEqual({ grade: second?.grade, draw_index: "2", input: "alt", visit: "repeat" });
-    await expectNoIdentifiers(ga4, world, TOKEN_A);
+    expect(events, "(나) 둘째 결과 첫 렌더 뒤 누적 omikuji_draw 수").toHaveLength(2);
+    expect(userParams(events[1]), "(나) 둘째 omikuji_draw 매개변수").toEqual({ grade: second?.grade, draw_index: "2", input: "alt", visit: "repeat" });
+    await expectNoIdentifiers(ga4, world, server.token());
   });
 
   it(`${T009} (다) 응답이 끊겨 다시 시도로 받은 결과도 처음 그려질 때 1건 나간다`, async () => {
@@ -352,23 +364,35 @@ describe("TC-omikuji-draw-i3-009 omikuji_draw", () => {
     const ga4 = installGa4();
     openDrawContext();
     const world = makeWorld("memory");
-    await seed(world, { grade: "botong", token: TOKEN_A, kstDay: DAY0, drawIndex: 1 });
-    await seed(world, { grade: "soun", token: TOKEN_A, kstDay: DAY0, drawIndex: 2 });
-    const server = fakeServer({ world, random: createSeededRandom(5), token: TOKEN_A });
-    server.net = "drop";
+    const server = fakeServer({ world, random: createSeededRandom(5) });
 
+    // 원문대로 (가)(나) 의 세계를 이어 쓴다: 앞 두 뽑기의 결과가 처음 그려져 2건이 쌓인 뒤 셋째 뽑기에서 응답이 끊긴다.
+    const firstTarget = await drawViaPanel({ via: "shake", remaining: 3, lastResultPath: null });
+    await renderResult(world, server.token(), firstTarget);
+    await flushMount();
+    expect(ga4.eventsNamed("omikuji_draw"), "(다) 첫 뽑기 결과 첫 렌더 뒤 누적 omikuji_draw 수").toHaveLength(1);
+    cleanup();
+    const secondTarget = await drawViaPanel({ via: "hold", remaining: 2, lastResultPath: resultPathOf(DAY0, 1) });
+    await renderResult(world, server.token(), secondTarget);
+    await flushMount();
+    expect(ga4.eventsNamed("omikuji_draw"), "(다) 둘째 뽑기 결과 첫 렌더 뒤 누적 omikuji_draw 수").toHaveLength(2);
+    cleanup();
+
+    server.net = "drop";
+    const sent = server.requests.length;
     const panel = await renderPanel({ remaining: 1, lastResultPath: resultPathOf(DAY0, 2) });
     await flushMount();
     pressHold(one(panel.container, HOLD, "(다) 누를 old01.hold_button"), HOLD_ADVANCE_MS);
     await until(() => allByKey(panel.container, key("01.fail_message")).length > 0);
-    expect(ga4.eventsNamed("omikuji_draw"), "(다) 응답이 끊긴 패널 단계의 omikuji_draw 수").toHaveLength(0);
+    expect(ga4.eventsNamed("omikuji_draw"), "(다) 응답이 끊긴 패널 단계의 누적 omikuji_draw 수").toHaveLength(2);
 
     one(panel.container, key("01.fail_message"), "(다) 끊긴 뒤 01.fail_message");
     server.net = "normal";
+    const replaced = replaceSpy.mock.calls.length;
     fireEvent.click(one(panel.container, key("01.retry_button"), "(다) 누를 01.retry_button"));
-    await until(() => replaceSpy.mock.calls.length >= 1);
-    expect(server.requests, "(다) 나간 발급 요청 수").toHaveLength(2);
-    expect(requestKeyOf(server, 1), "(다) 다시 보낸 요청의 requestKey 가 끊긴 요청과 같다").toBe(requestKeyOf(server, 0));
+    await until(() => replaceSpy.mock.calls.length > replaced);
+    expect(server.requests.length - sent, "(다) 셋째 뽑기에서 나간 발급 요청 수").toBe(2);
+    expect(requestKeyOf(server, sent + 1), "(다) 다시 보낸 요청의 requestKey 가 끊긴 요청과 같다").toBe(requestKeyOf(server, sent));
     expect((await world.store.listDrawRows()).filter((row) => row.drawIndex === 3), "(다) 셋째 회차 행").toHaveLength(1);
     const target = resultTargetOf(String(replaceSpy.mock.calls.at(-1)?.[0]));
     expect(target, "(다) router.replace 로 간 결과 주소 꼴").not.toBeNull();
@@ -378,9 +402,9 @@ describe("TC-omikuji-draw-i3-009 omikuji_draw", () => {
     await flushMount();
     const third = (await world.store.listDrawRows()).find((row) => row.drawIndex === 3);
     const events = ga4.eventsNamed("omikuji_draw");
-    expect(events, "(다) 결과 첫 렌더 뒤 omikuji_draw 수").toHaveLength(1);
-    expect(userParams(events[0]), "(다) omikuji_draw 매개변수").toEqual({ grade: third?.grade, draw_index: "3", input: "alt", visit: "repeat" });
-    await expectNoIdentifiers(ga4, world, TOKEN_A);
+    expect(events, "(다) 셋째 결과 첫 렌더 뒤 누적 omikuji_draw 수").toHaveLength(3);
+    expect(userParams(events[2]), "(다) 셋째 omikuji_draw 매개변수").toEqual({ grade: third?.grade, draw_index: "3", input: "alt", visit: "repeat" });
+    await expectNoIdentifiers(ga4, world, server.token());
   });
 
   it(`${T009} (라) 동의를 거부한 문맥에서는 같은 뽑기에도 GA4 요청이 0건이고 동의한 문맥에서는 1건이다`, async () => {

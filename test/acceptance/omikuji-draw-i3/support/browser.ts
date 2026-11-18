@@ -19,6 +19,8 @@
  * - `installNavigation(log?)`: 이동 기록이다. `next/navigation` 대체(`navigationModule`)는 `navigation.ts` 에 두고 여기서 다시 내보낸다.
  *   `vi.mock` 팩토리는 가벼운 `./support/navigation` 에서 불러온다(이 파일을 부르면 팩토리가 자기 자신을 기다려 멈춘다).
  * - `createMemoryStorage()`·`createThrowingStorage()`·`installThrowingStorage(name)`: 저장소 대역이다.
+ * - `seedPrivateTexts()`: 생년월일·소원 꼴 글(`BIRTH_TEXT`·`WISH_TEXT`)을 `localStorage`·`sessionStorage` 에 미리 넣는다(테스트 계획 1절 「개인정보 대조」).
+ *   `leaks()` 로 누출을 보는 jsdom 시험이 `beforeEach` 에서 부른다. 걷기는 `resetWidgetWorld()` 가 두 저장소를 비우며 한다.
  * - 가짜 타이머: `useFakeClock()`·`advance(ms)`·`flushMount()`. `pressHold(button, ms)`.
  * - `resetWidgetWorld()`: 화면·GA4·대역·가짜 서버·이동·타이머·저장소·임시 폴더를 모두 걷는다. 시험은 `afterEach` 에서 부른다.
  */
@@ -40,7 +42,7 @@ import {
   trackRestore,
 } from "../../omikuji-draw/support/browser-doubles";
 
-import { AD_HOST_RE } from "./constants";
+import { AD_HOST_RE, BIRTH_TEXT, WISH_TEXT } from "./constants";
 import { resetFakeServers } from "./fake-server";
 import { resetGa4 } from "./ga4";
 import { pathOf } from "./helpers";
@@ -384,6 +386,18 @@ export function pressHold(button: Element, ms: number, options: { release?: bool
   fireEvent.pointerDown(button);
   advance(ms);
   if (options.release !== false) fireEvent.pointerUp(button);
+}
+
+/** 시험 전용 저장 키다. 소리 선택 키(`omikuji:sound`)와 겹치지 않는다. */
+export const PRIVATE_BIRTH_KEY = "test:private-birth";
+export const PRIVATE_WISH_KEY = "test:private-wish";
+
+/** 생년월일·소원 꼴 글을 `localStorage` 와 `sessionStorage` 에 미리 넣는다. 화면 밖 저장 값이 새는지 `leaks()` 로 보려는 것이다. */
+export function seedPrivateTexts(): void {
+  for (const storage of [window.localStorage, window.sessionStorage]) {
+    storage.setItem(PRIVATE_BIRTH_KEY, BIRTH_TEXT);
+    storage.setItem(PRIVATE_WISH_KEY, WISH_TEXT);
+  }
 }
 
 /** 화면·GA4·브라우저 대역·가짜 서버·이동·가짜 타이머·저장소·파일 세계 임시 폴더를 모두 걷는다. */

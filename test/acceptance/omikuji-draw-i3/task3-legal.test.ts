@@ -6,6 +6,7 @@
  * 판 내용은 앞 증분이 머지했고 이 증분은 바꾸지 않으므로 둘 다 쓰자마자 통과한다.
  * 머리 단언은 이전 판 주소를 만드는 `legalEditionHref` 와 지운 문장 상수가 비지 않는지만 본다.
  * 지금 판은 시행일 이후의 시각이라야 고르는 판이다. 그래서 화면과 판 데이터를 읽는 동안 시계를 시행일 뒤로 옮긴다.
+ * `pickLegalEdition` 은 판 이름(`KR.ko`)만 돌려주므로 그 이름을 확인한 뒤 같은 판의 본문을 `legalDocs` 로 읽는다.
  * 저장소는 쓰지 않는다.
  */
 
@@ -13,7 +14,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import LegalEditionPage from "@/app/[locale]/legal/[slug]/editions/[date]/page";
 import LegalPage from "@/app/[locale]/legal/[slug]/page";
-import { PRIVACY_SLUG, findPastEdition, legalEditionHref, legalHref } from "@/i18n/legal/editions";
+import { PRIVACY_SLUG, findPastEdition, legalEditionHref, legalHref, pickLegalEdition } from "@/i18n/legal/editions";
 import { legalDocs } from "@/lib/legal";
 
 import { T0 } from "./support/constants";
@@ -46,7 +47,8 @@ const CUR = "2026-11-25";
 const PREV = "2026-11-06";
 const PREV_PATH = `${pathOf(legalHref("ko", PRIVACY_SLUG))}/editions/${PREV}`;
 const DRAW_MARKS = ["뽑기 토큰", "omikuji_token"];
-const COLLECT_RE = /처리하는 개인정보 항목/;
+const COLLECT_HEADING = "처리하는 개인정보 항목";
+const COLLECT_RE = new RegExp(COLLECT_HEADING);
 const KEEP_RE = /(보유|보관).*기간/;
 
 /** 8714abcb 가 처리방침 이전 판에서 지운 줄이다. 소제목 하나와 문장 둘이다. */
@@ -72,8 +74,9 @@ function koreanDateOf(iso: string): string {
   return `${year}년 ${month}월 ${day}일`;
 }
 
-/** 지금 판 처리방침 데이터다. 판 데이터의 한국 판이다. */
+/** 지금 판 처리방침 데이터다. `pickLegalEdition` 이 고른 한국 판의 본문을 `legalDocs` 로 읽는다. */
 function currentDoc() {
+  expect(pickLegalEdition({ locale: "ko", country: null }), "지금 판 이름").toBe("KR.ko");
   return legalDocs("ko", null).find((doc) => doc.slug === PRIVACY_SLUG);
 }
 
@@ -101,7 +104,7 @@ function expectHead016(): void {
 
 /** 지금 판 화면을 그리고 시행일이 새 판 시행일로 보이는지 먼저 본다. */
 async function renderCurrentWithDate(): Promise<RenderedHtml> {
-  expect(currentDoc()?.updatedAt, "지금 판 시행일").toBe(CUR);
+  expect((await afterEffectiveDate(() => currentDoc()))?.updatedAt, "지금 판 시행일").toBe(CUR);
   const rendered = await renderCurrent();
   expect([CUR, koreanDateOf(CUR)].some((text) => rendered.bodyText().includes(text)), "화면에 지금 판 시행일이 보인다").toBe(true);
   return rendered;
@@ -198,6 +201,8 @@ describe("TC-omikuji-draw-i3-016 처리방침에서 지운 만 14세 미만 문�
 
     const texts = [JSON.stringify(current ?? null), JSON.stringify(past?.body ?? null)];
 
+    // 양성 대조: 같은 직렬 글에 지금 판에 실제로 있는 수집 항목 절 제목이 든다. 글이 비거나 통째로 달라졌다면 0번 검사는 아무것도 못 막는다.
+    for (const text of texts) expect(countOf(text, COLLECT_HEADING), "양성 대조: 직렬 글의 수집 항목 절 제목").toBeGreaterThanOrEqual(1);
     for (const text of texts) for (const sentence of MINOR_SENTENCES) expect(countOf(text, sentence), `직렬 글의 「${sentence}」`).toBe(0);
   });
 });

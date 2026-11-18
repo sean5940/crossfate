@@ -27,7 +27,7 @@ import { BIRTH_KO, DAY0, GRADES, TOKEN_A, key } from "./support/constants";
 import { resetFakeServers } from "./support/fake-server";
 import { installGa4, userParams, type Ga4Double } from "./support/ga4";
 import { allByKey, leaks, pathOf } from "./support/helpers";
-import { createEventLog, installIntersectionObserver, installNavigation, resetWidgetWorld, reveal, type EventLog } from "./support/browser";
+import { createEventLog, installIntersectionObserver, installNavigation, resetWidgetWorld, reveal, seedPrivateTexts, type EventLog } from "./support/browser";
 import { flush, pause, placeResultDoubles, press, renderResult, until } from "./support/ui";
 import { makeWorld, seed, sid, type OmikujiTestWorld } from "./support/world";
 
@@ -46,6 +46,7 @@ vi.setConfig({ testTimeout: 120_000, hookTimeout: 120_000 });
 
 beforeEach(() => {
   window.sessionStorage.clear();
+  seedPrivateTexts();
   installResizeObserverStub();
 });
 
