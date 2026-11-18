@@ -178,6 +178,6 @@ describe("ADR-0033 이 값을 정한 상수", () => {
     expect(JUDGMENT_GOLDEN_PATH).toBe("apps/web/test-support/__fixtures__/judgment-golden.json");
     expect(PILLAR_GOLDEN_PATH).toBe("apps/web/test-support/__fixtures__/pillar-golden.json");
     expect(REGRESSION_BASE_PATH).toBe("apps/web/test-support/__fixtures__/judgment-regression-base.json");
-    expect(LEGACY_JUDGMENT_RESULTS_PATH).toBe("test/acceptance/epic-20261115/__golden__/legacy-judgment-results.json");
+    expect(LEGACY_JUDGMENT_RESULTS_PATH).toBe("apps/web/test-support/__fixtures__/legacy-judgment-results.json");
   });
 });

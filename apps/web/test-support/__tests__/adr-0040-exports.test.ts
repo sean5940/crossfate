@@ -1,16 +1,21 @@
 /**
  * ADR-0040 6절이 정한 공개 이름이 모두 있는지 확인한다. 값을 정한 상수는 원문과 견준다.
  * 이름은 `.planning/epics/epic-20261115-i2/context/TASK-0a.md` 6절 순서로 든다.
- * 이 표는 TASK-0a batch 1 이 낸 심볼만 담는다. 시험 도움 모듈(`judgment-base.ts`·`source-note-screen.ts`)과
- * `dump-judgment-base.ts` 는 batch 2 가 이 파일에 더한다.
- * 상태는 이 batch 가 낸 값이다. 「스텁」 은 TASK-1 이 채울 자리이고 「타입」 은 값이 없는 타입 이름이다.
+ * 이 표는 TASK-0a batch 1 의 심볼에 batch 2 의 시험 도움 모듈(`judgment-base.ts`·`source-note-screen.ts`)을 더했다.
+ * `dump-judgment-base.ts` 는 CLI 라 export 이름이 없고 아래 시험이 파일 머리의 사용법 글로 본다.
+ * 상태는 심볼을 낸 batch 가 정한 값이다. 「스텁」 은 TASK-1 이 채울 자리이고 「타입」 은 값이 없는 타입 이름이다.
  */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { AUDIT_SYSTEM_ATTR, fixedJudgmentUxKey, sourceNoteUxKey } from "@/components/result-layout/ux-key";
+
+import { JUDGMENT_BASE_COMMIT, RULE_SOURCE_BASE_PATH, SENTENCE_TABLE_BASE_PATH } from "../judgment-base";
+import { REGRESSION_BASE_COMMIT } from "../judgment-regression";
+
+vi.mock("server-only", () => ({}));
 
 const REPO_ROOT = fileURLToPath(new URL("../../../..", import.meta.url));
 
@@ -54,6 +59,26 @@ const EXPORT_TABLE: readonly (readonly [string, readonly (readonly [string, Stat
     ],
   ],
   ["apps/web/components/result-layout/SourceNote.tsx", [["SourceNote", "스텁"]]],
+  [
+    "apps/web/test-support/judgment-base.ts",
+    [
+      ["JUDGMENT_BASE_COMMIT", "실제"],
+      ["SENTENCE_TABLE_BASE_PATH", "실제"],
+      ["RULE_SOURCE_BASE_PATH", "실제"],
+      ["baseSentencesForValue", "실제"],
+      ["ruleSourceText", "실제"],
+      ["baseRuleSourceText", "실제"],
+      ["baseJudgmentValue", "실제"],
+    ],
+  ],
+  [
+    "apps/web/test-support/source-note-screen.ts",
+    [
+      ["SourceNoteObservation", "타입"],
+      ["observeSourceNotes", "실제"],
+      ["fixtureShowingSystem", "실제"],
+    ],
+  ],
 ];
 
 function hasExportLine(source: string, name: string): boolean {
@@ -89,5 +114,21 @@ describe("ADR-0040 이 값을 정한 상수", () => {
 
   it("출처 줄이 어느 판정의 줄인지 다는 속성 이름은 data-audit-system 이다", () => {
     expect(AUDIT_SYSTEM_ATTR).toBe("data-audit-system");
+  });
+
+  it("바꾸기 전 커밋은 epic root 의 40자 sha 이고 기준 파일 경로는 시험 픽스처 폴더 아래다", () => {
+    expect(JUDGMENT_BASE_COMMIT).toBe("80fa60607fa6aa78bce6471148ce53bc44e4c267");
+    expect(SENTENCE_TABLE_BASE_PATH).toBe("apps/web/test-support/__fixtures__/sentence-table-base.json");
+    expect(RULE_SOURCE_BASE_PATH).toBe("apps/web/test-support/__fixtures__/judgment-rule-source-base.json");
+  });
+
+  it("회귀 기준 도움 모듈의 옛 기준 커밋 이름은 JUDGMENT_BASE_COMMIT 과 같은 값이다", () => {
+    expect(REGRESSION_BASE_COMMIT).toBe(JUDGMENT_BASE_COMMIT);
+  });
+
+  it("dump-judgment-base 스크립트는 --out-dir 과 --base-commit 인자를 받는다", () => {
+    const source = readFileSync(`${REPO_ROOT}apps/web/scripts/dump-judgment-base.ts`, "utf8");
+    expect(source).toContain('"out-dir"');
+    expect(source).toContain('"base-commit"');
   });
 });
