@@ -1,0 +1,202 @@
+<!-- template: impl-plan/v1.3 -->
+---
+doc-type: impl-plan
+template-version: impl-plan/v1.3
+created: 2026-11-18
+last-reviewed: 2026-11-18
+status: active
+epic-key: omikuji-draw-i3
+task-id: TASK-0d
+input-docs:
+  - .planning/epics/omikuji-draw-i3/brief.md
+  - .planning/epics/omikuji-draw-i3/tasks/TASK-0d.md
+related: []
+supersedes: null
+superseded-by: null
+---
+
+# Impl: TASK-0d 자동 TC 열여섯의 인수 테스트와 env 시험, 앞 증분 인수 시험 걷기, ad-open-global TC-009 되돌리기
+
+## 판정 요약
+
+- 만드는 것: `test/acceptance/omikuji-draw-i3/` 에 TC 열여섯을 담은 시험 파일 아홉과 env 시험 둘과 도우미 열하나를 새로 쓴다. 앞 증분 `omikuji-draw-i2/` 에서는 시험 파일 일곱과 안 쓰는 도우미 둘을 `git rm` 으로 지운다. 남는 시험 셋(`task1-shared-page.test.ts`·`env.test.ts`·`env.test.tsx`)과 도우미에서는 TC-004 `it` 와 불태우기 줄을 뺀다. ad-open-global TC-009 머리 단언은 PR #679 이전 꼴로 되돌린다. `apps/web/**` 는 읽기만 한다.
+- 지금 판정할 것:
+  1. `checkoutFlowScreenElement` 확인(task Notes 멈춤 조건): 있다. `apps/web/components/global-launch/__tests__/sale-screens.tsx:157` 에 `export function checkoutFlowScreenElement(input: CheckoutFlowScreenInput): Promise<JSX.Element>` 가 있다. `integration_test/acceptance/epic-20261102/support/checkout-flow.ts:174` 의 `mountFlow` 가 이것을 부른다. 앞 증분 TC-019 도 `mountFlow` 로 썼다. `spec_gap` 이 아니다.
+  2. batch 를 권장 6개가 아니라 9개로 나눴다. 권장 꼴은 batch 1 이 도우미 열과 env 시험 둘을 함께 받아 파일 5개 상한을 넘는다. 상세는 3절이다. TC 파일 셋씩 묶은 batch 3~5 는 200줄을 넘는다(리스크 1).
+  3. ad-open-global 되돌림 꼴: PR #679 의 두 커밋이 같은 줄을 건드렸다. `1150725e` 가 `HEAD_ALLOWED_KEYS` 를 더했고 `6845518b` 가 그 줄을 정렬 비교로 바꿨다. task 문구(「`REWARD_EVENT_PARAMS` 를 그대로 견줌」)대로 `1150725e` 이전 글자인 `expect(PARAMS[name], …).toEqual(REWARD_EVENT_PARAMS[name])` 로 되돌린다. 정렬 비교와 그 주석도 함께 사라진다. 정렬 비교를 남기려면 `REWARD_EVENT_PARAMS` 를 정렬해 견주는 꼴이 된다. 두 꼴 모두 TASK-1 머지 뒤 green 이다.
+  4. 남는 i2 env 시험 줄 빼기 범위: 불태우기 전용 `it` 하나(`confirmBurn`)는 통째로 지운다. 불태우기 줄이 섞인 `it` 넷(홀더·시험 세계 시드·`drawReq`/`burnReq`·`pd`·가짜 서버 주소)은 그 줄만 빼고 이름의 불태우기·광고 모드 말도 뺀다. 공유 페이지 TC-007 의 `03.burned_title` 걸러내기와 `pd(world, token, "pay")` 의 모드 인자도 뺀다. task 는 V4 `rg` 세 낱말만 적었다. 그러나 TASK-1 이 `burn.ts`·`burn-store.ts` 를 지우면 그 import 와 `vi.mock` 이 남은 시험을 import 오류로 깨므로 모듈 import 와 `vi.mock` 도 뺀다.
+  5. 첫 증분 `redirect` 단언: `test/acceptance/omikuji-draw/`·`integration_test/acceptance/omikuji-draw/` 에서 `redirect`·`NEXT_REDIRECT`·`isRedirectError`·`renderOmikujiResultPage` 를 Grep 했다. 단언은 0건이고 `support/router.ts:50` 주석 한 줄만 걸린다. 걷을 것이 없다.
+  6. 다른 인수 시험 점검: `omikuji_burn`·`OMIKUJI_BURN`·`seedOmikujiBurn`·`burnCopy` 를 `test/` 와 `integration_test/` 에서 Grep 하면 `omikuji-draw-i2/` 여섯 파일뿐이다. `reward_*` 를 쓰는 파일은 i2 둘과 ad-open-global 둘(`task2-events.test.tsx`·`support/constants.ts`)이다. 처리방침 판 목록을 견주는 `epic-20261102`·`global-launch` 등은 판 목록과 시행일이 그대로라(ADR 2.8) 고칠 것이 없다. batch 9 가 전체 실행으로 한 번 더 본다.
+  7. TC-016 `MINOR_SENTENCES`: `impl/TASK-0a.md` (나)의 세 줄을 배열 상수로 둔다. 소제목 `만 14세 미만 아동`, 문장 `만 14세 미만의 생년월일로는 결과를 만들지 않고 저장하지도 않습니다.`, 문장 `만 14세 미만 아동의 법정대리인도 같은 권리를 행사할 수 있습니다.` 이다. 현재 `KR.ko.json` 에 `14세` 가 0건이라 TC-016 은 통과한다.
+  8. V4 의 `rg` 는 무인 권한에서 막힐 수 있어 Grep 도구로 센다. 커밋된 검사 스크립트가 없어도 `static` 으로 배정한 것은 TASK-0a 선례를 따른다.
+- 남은 위험: V3 의 새 실패 둘(ad-open-global TC-009 머리와 i2 TC-020 여덟 칸)은 TASK-1 머지 전까지 red 이다. CIC-0002 는 비필수라 정상이다. 열 TC 가 스텁 위에서 assertion 으로만 red 가 되는지는 시험을 써 봐야 알 수 있다(리스크 2). 가짜 타이머와 `reveal` 을 쓰는 시험이 느려 간헐 시간 초과가 날 수 있다. V4 의 static 검사는 저장소에 남지 않는다.
+
+| 미결 사안 | 대기처 | 필요한 조치 |
+|---|---|---|
+
+## 1. 가정·전제
+
+- A1: 쓰기 범위는 `test/acceptance/**`·`integration_test/acceptance/**` 와 이 문서뿐이다. `apps/web/**` 는 시그니처와 export 이름만 보고 구현 본문은 읽지 않는다. 막히면 시험을 고쳐 맞추지 않고 `BLOCK_REASON=spec_gap` 으로 멈춘다.
+- A2: i3 도우미는 i2 `support/` 를 import 하지 않고 복사해 i3 꼴로 고친다. i2 `support/` 는 다음 증분이 지울 수 있어야 한다. 첫 증분 `test/acceptance/omikuji-draw/support/browser-doubles.ts` 와 앞 에픽 도우미(`epic-20261102/support/*`·`open-to-unlock/support/*`·`global-launch/support/*`)는 i2 가 하던 대로 import 한다.
+- A3: `vi.mock` 키는 i2 꼴을 따른다. 루트 `node_modules` 에 `next`·`server-only` 가 없어 `@/node_modules/server-only/index.js`·`@/node_modules/next/font/local/index.js`·`@/node_modules/next/headers.js`·`@/node_modules/next/navigation.js` 로 건다(`apps/web` 의 `@` 별칭). 기본 export 진입점은 `getDrawStore` 만 홀더 세계로 바꾼다(TASK-0a (바)).
+- A4: V4 의 두 집합 때문에 글자를 조심한다. i3 폴더 안 모든 글(주석 포함)에서 `TC-omikuji-draw-i3-NNN` 은 001~016 만 쓴다. device TC 번호는 쓰지 않는다. i2 폴더에는 지운 TC 번호(`i2-001~006·008·009·010~012·014~019`)와 `seedOmikujiBurn`·`OMIKUJI_BURNED_PREVIEW_PATH`·`world.burns` 가 주석에도 남지 않게 한다.
+- A5: 이름 규칙은 task 와 같다. 테스트 이름 앞머리는 TC-ID 이고 env 는 `env:` 다. 저장소 둘을 도는 TC(001·005·008·012)는 `describe.each(DB_KINDS)` 로 끝에 `(sqlite)`·`(file)` 을 붙인다. 파일 머리에 node 는 `// @vitest-environment node` 를 둔다. jsdom 은 `// @vitest-environment jsdom` 과 `@vitest-environment-options {"url": "https://crossfate.app/"}`(i2 `env.test.tsx` 와 같다)를 둔다.
+- A6: red-first 규약. 스텁이 던지거나 null 을 내는 호출(`resolveOmikujiResultPage`·`buildShareImageSpec`·`renderShareImage` 등)은 `settle`/`expectOk`/`outcomeOf` 로 감싸 값으로 받는다. 요소를 쓰기 전에 `expect(el).not.toBeNull()` 이나 개수 단언을 둔다. 그래야 `TypeError`·import 오류가 아니라 assertion 으로 실패한다. 머리 단언은 그 TC 가 쓰는 0a 값만 견준다(`plan-qa-07`).
+- A7: 새 화면을 띄우거나 결함을 고치는 task 가 아니라 컨테이너 대안 비교와 근본 원인 표는 뺐다. graphify MCP 는 이 worktree 에서 막혀 영향 범위를 Read·단일 경로 Grep·qmd 로 확인했다. 출처 칸은 `read` 다.
+
+## 2. 영향 파일
+
+신규 파일 경로는 이 문서가 정한 위치이고 나머지는 모두 실재를 확인했다.
+
+| 파일 | 변경 종류 | 사유 | 출처 |
+|---|---|---|---|
+| `test/acceptance/omikuji-draw-i3/support/constants.ts` | 신규 | 독립 상수(i2 `constants.ts` 에서 복사). Key 머리 셋, `SHARE_QUERY`, `T_OLD`·`DAY_OLD`·`CUTOFF`, `BIRTH_TEXT`·`WISH_TEXT`, 단계와 흉 문구 기준, `AD_HOST_RE`. 불태우기 상수(`URGE_TERMS`·`FATE_TERMS`·`TIME_RE`)는 뺀다 | read |
+| `test/acceptance/omikuji-draw-i3/support/helpers.ts` | 신규 | `norm`·`squash`·`pathOf`·`shareIdOf`·`leaks`·`firstSentence`·`cookieOf`·`pd(world, token)`·`drawReq`·`rk`, `settle`·`expectOk`·`outcomeOf`·`dayPlus`·`kstTime`·`findSeed`·`allByKey`·`textOf`·`tabbable` | read |
+| `test/acceptance/omikuji-draw-i3/support/world.ts` | 신규 | `makeWorld`(파일 세계 접두 `omikuji-i3-<pid>-`)·`seed`·`sid`·`DB_KINDS`·`disposeWorlds`. `burns` 를 만지지 않는다 | read |
+| `test/acceptance/omikuji-draw-i3/support/modules.ts` | 신규 | `nextFontModule`·`sqliteD1NodeOnlyModule`·`holder`·`nextHeadersModule`·`drawStoreModule`. `burnStoreModule` 은 없다 | read |
+| `test/acceptance/omikuji-draw-i3/support/html.ts` | 신규 | `renderHtml`(`renderToStaticMarkup` 문자열을 `JSDOM` 으로 읽어 `[data-ux-key]` 로 찾는다). i2 `html.ts` 복사 | read |
+| `test/acceptance/omikuji-draw-i3/support/legal.ts` | 신규 | `sectionText`·`leadText`·`linksBeforeFirstH2`(i2 `task1.ts` 에서 복사. TC-015·016 몫) | read |
+| `test/acceptance/omikuji-draw-i3/support/ga4.ts` | 신규 | `installGa4`·`userParams`·`resetGa4`와 `renderWithConsent`·`installGtagProbe`·`resetAnalyticsForTest` 다시 내보내기 | read |
+| `test/acceptance/omikuji-draw-i3/support/navigation.ts` | 신규 | `next/navigation` 대체와 이동 기록. i2 와 달리 `pushSpy` 를 export 하고 `pushed()` 를 더한다. TC-003 의 「이동한 경로」 가 `replace`·`push`·`location.assign` 을 모두 받기 때문이다 | read |
+| `test/acceptance/omikuji-draw-i3/support/fake-server.ts` | 신규 | 발급 경로만 처리하는 가짜 서버. 모드 `hold`·`offline`·`drop` 과 `requests`·`token()`·`release()`·`pending()`·`restore()`. 불태우기 경로와 `mode` 인자는 없다 | read |
+| `test/acceptance/omikuji-draw-i3/support/browser.ts` | 신규 | jsdom 대역. i2 `browser.ts` 에 클립보드·시스템 공유·내려받기 대역(i2 `task2.ts` 에서 복사)과 광고 요청 감시(`script[src]`·`fetch` 주소·`window.googletag`)를 더한다. 새 대역은 `trackRestore` 로 걷어 `resetWidgetWorld()` 한 번에 걷힌다 | read |
+| `test/acceptance/omikuji-draw-i3/support/ui.ts` | 신규 | `renderPanel`·`renderResult`(`resolveOmikujiResultPage` 기반)·`press`·`pause`·`until`·`flush`·`advanceMs` | read |
+| `test/acceptance/omikuji-draw-i3/env.test.ts` | 신규 | node env 시험(`env:` 앞머리) | read |
+| `test/acceptance/omikuji-draw-i3/env.test.tsx` | 신규 | jsdom env 시험(`env:` 앞머리) | read |
+| `test/acceptance/omikuji-draw-i3/task1-server.test.ts` | 신규 | TC-004·008·012(node) | read |
+| `test/acceptance/omikuji-draw-i3/task1-events.test.tsx` | 신규 | TC-011·013(jsdom) | read |
+| `test/acceptance/omikuji-draw-i3/task1-sound.test.tsx` | 신규 | TC-014(jsdom) | read |
+| `test/acceptance/omikuji-draw-i3/task2-result-server.test.ts` | 신규 | TC-001·005(node) | read |
+| `test/acceptance/omikuji-draw-i3/task2-result.test.tsx` | 신규 | TC-003(jsdom) | read |
+| `test/acceptance/omikuji-draw-i3/task2-draw-panel.test.tsx` | 신규 | TC-002·009(jsdom) | read |
+| `test/acceptance/omikuji-draw-i3/task3-share.test.tsx` | 신규 | TC-006·007(jsdom) | read |
+| `test/acceptance/omikuji-draw-i3/task3-events.test.tsx` | 신규 | TC-010(jsdom) | read |
+| `test/acceptance/omikuji-draw-i3/task3-legal.test.ts` | 신규 | TC-015·016(node) | read |
+| `test/acceptance/omikuji-draw-i2/task2-draw-panel.test.tsx` | 삭제 | i2 TC-002·012 | read |
+| `test/acceptance/omikuji-draw-i2/task2-draw-server.test.ts` | 삭제 | i2 TC-001·006·018 | read |
+| `test/acceptance/omikuji-draw-i2/task2-events.test.tsx` | 삭제 | i2 TC-014·015 | read |
+| `test/acceptance/omikuji-draw-i2/task2-result.test.tsx` | 삭제 | i2 TC-003·005 | read |
+| `test/acceptance/omikuji-draw-i2/task3-burn-server.test.ts` | 삭제 | i2 TC-008~011 중 서버 몫(옮기지 않는다) | read |
+| `test/acceptance/omikuji-draw-i2/task3-burn-ui.test.tsx` | 삭제 | i2 TC-008~011 중 화면 몫(옮기지 않는다) | read |
+| `test/acceptance/omikuji-draw-i2/task1-events.test.tsx` | 삭제 | i2 TC-016·017·019 | read |
+| `test/acceptance/omikuji-draw-i2/support/task2.ts` | 삭제 | 지워질 시험만 쓴다(Grep 호출처 `task2-*` 넷) | read |
+| `test/acceptance/omikuji-draw-i2/support/task3.ts` | 삭제 | 지워질 시험만 쓴다(Grep 호출처 `task2-events`·`task3-burn-ui`) | read |
+| `test/acceptance/omikuji-draw-i2/task1-shared-page.test.ts` | 수정 | TC-004 `describe` 와 그것만 쓰던 import 를 걷는다. `burn-store` 모듈 대체·`03.burned_title` 걸러내기·`pd(…, "pay")` 인자를 뺀다. TC-020 `VIEW_KEYS` 에서 `burned` 를 뺀다(여덟 칸). 머리 주석의 지운 TC 번호도 뺀다 | read |
+| `test/acceptance/omikuji-draw-i2/env.test.ts` | 수정 | 불태우기 줄과 `it` 정리(판정 요약 4) | read |
+| `test/acceptance/omikuji-draw-i2/support/helpers.ts` | 수정 | `burnReq`·`OMIKUJI_BURNS_ENDPOINT` import·`AdMode`·`pd` 의 `mode` 인자 제거 | read |
+| `test/acceptance/omikuji-draw-i2/support/fake-server.ts` | 수정 | 불태우기 두 경로·`mode`·`monetizationConfig`/`adModeEnv`/`burn` import·머리 주석 제거 | read |
+| `test/acceptance/omikuji-draw-i2/support/modules.ts` | 수정 | `burnStoreModule` 과 머리 주석의 `burn-store` 줄 제거 | read |
+| `test/acceptance/omikuji-draw-i2/support/world.ts` | 수정 | `confirmBurn`·`seedOmikujiBurn` import 와 재내보내기 제거 | read |
+| `test/acceptance/ad-open-global/task2-events.test.tsx` | 수정 | 84~86행(주석과 `HEAD_ALLOWED_KEYS`)을 지우고 `expectHead` 의 비교를 `1150725e` 이전 꼴로 되돌린다. 94·193·200·245·249행의 다른 `surface` 줄은 둔다 | read |
+
+**손대지 말 것**: `apps/web/**` 전부, `.github/`, `ultra.config.json`. 첫 증분 `test/acceptance/omikuji-draw/`·`integration_test/acceptance/omikuji-draw/` 의 TC-omikuji-draw-001~004·007 시험(`redirect` 단언이 없어 걷을 것도 없다). 남기는 i2 TC-007·013·020 의 불태우기 밖 단언. i2 `env.test.tsx`(불태우기 심볼이 없다. `burn-x` 는 광고 드라이버 customData 글자라 둔다). i2 `support/browser.ts`·`ga4.ts`·`html.ts`·`navigation.ts`·`task1.ts`. ad-open-global 의 상세 풀이 이벤트와 SSV 갈래 기대값. seo-geo-aeo·type-intro-pages-32·llms.txt·등록표·처리방침 판 목록 시험. 골든 파일(없다).
+
+## 3. Commit 로드맵
+
+batch 마다 그 batch 시험을 `corepack pnpm test <그 파일>` 로 돌린다. 인수 경로는 `tsconfig` 와 eslint 밖이라 `typecheck`·`lint` 가 이 task 를 덮지 않는다. 착수 전에 한 번 `corepack pnpm test test/acceptance integration_test/acceptance --reporter=json --outputFile.json=/tmp/omikuji-i3-0d-base.json` 을 돌려 base 실패 목록을 받아 둔다(V3 비교 기준). 지우는 batch 6 이 TC 를 쓰는 batch 3~5 뒤라 i2 원천을 먼저 읽을 수 있다. 이 task 는 결함 종류 다섯의 단위 테스트가 아니라 인수 테스트 작성이라 신규 시험 파일이 곧 batch 의 포함 파일이다.
+
+| Batch | 제목 | 포함 파일 | 검증 |
+|---|---|---|---|
+| 1 | node 공용 도우미와 env 시험 | `support/constants.ts` · `helpers.ts` · `world.ts` · `modules.ts` · `env.test.ts` | `corepack pnpm test test/acceptance/omikuji-draw-i3/env.test.ts` 통과 1 이상 실패 0 건너뜀 0 |
+| 2 | jsdom 도우미와 env 시험 | `support/ga4.ts` · `navigation.ts` · `fake-server.ts` · `browser.ts` · `env.test.tsx` | `corepack pnpm test test/acceptance/omikuji-draw-i3/env.test.tsx` 같은 기준 |
+| 3 | TASK-1 몫 TC(004·008·011~014) | `task1-server.test.ts` · `task1-events.test.tsx` · `task1-sound.test.tsx` · `support/html.ts` · `support/ui.ts` | 파일별 실행. 004·011·012·013 통과 008·014 assertion 실패 |
+| 4 | TASK-2 몫 TC(001·002·003·005·009) | `task2-result-server.test.ts` · `task2-result.test.tsx` · `task2-draw-panel.test.tsx` | 파일별 실행. 다섯 모두 assertion 실패 |
+| 5 | TASK-3 몫 TC(006·007·010·015·016) | `task3-share.test.tsx` · `task3-events.test.tsx` · `task3-legal.test.ts` · `support/legal.ts` | 파일별 실행. 006·007·010 assertion 실패 015·016 통과 |
+| 6 | 앞 증분 시험 파일 걷기 | i2 시험 일곱과 `support/task2.ts`·`task3.ts` 를 `git rm` | 남은 i2 시험(`task1-shared-page`·`env.test.ts`·`env.test.tsx`)이 import 오류 없이 돈다. 첫 증분 `redirect` Grep 0건 재확인 |
+| 7 | 남는 공유 페이지 시험 정리 | `omikuji-draw-i2/task1-shared-page.test.ts` | 파일 실행. TC-007·013 통과. TC-020 은 `burned` 칸 때문에 red(V3 새 실패 1) |
+| 8 | 남는 i2 env 시험과 도우미의 불태우기 줄 빼기 | i2 `env.test.ts` · `support/helpers.ts` · `fake-server.ts` · `modules.ts` · `world.ts` | i2 `env.test.ts`·`env.test.tsx` 통과. i2 폴더 Grep 두 검사 0줄 |
+| 9 | ad-open-global TC-009 되돌리기와 전체 확인 | `ad-open-global/task2-events.test.tsx` | CIC-0002 명령 전체 실행(base 보고서와 비교)과 `gate_verify.sh` |
+
+batch 메모(워커가 쓸 때 보는 자리).
+
+- **batch 1·2**: `vi.mock` 은 호이스팅 때문에 시험 파일 머리에 직접 건다. `modules.ts` 머리 주석에 줄을 적어 둔다. env 시험이 보는 것은 task 2절 env 항목 그대로다. `env.test.ts` 는 ci.yml 의 CIC-0001 제외 패턴이 i3 파일 경로를 거르는지, `server-only`·`next/font/local` 대체, `sqliteD1()` 의 `omikuji_draw_shares`, 세 `db` 시험 세계 생성과 해제(`WORLD_ROOT_PREFIX` 개수), `next/headers` 대체, 순수 도우미(`pd`·`drawReq`·`shareIdOf`·`leaks`·`squash`)를 본다. `env.test.tsx` 는 `stubMonetizationMode`·`renderWithConsent`·`installGtagProbe`·`resetAnalyticsForTest` import, `next/navigation` 대체, `IntersectionObserver`·`localStorage`·`sessionStorage`·`play`·`vibrate`·`clipboard`·`share`·캔버스 대역을 놓았다 걷으면 원래 값이 돌아오는지, 가짜 서버 세 모드를 본다. 구현이 채워진 뒤에도 통과해야 하므로 스텁 값에 기대는 단언은 두지 않는다.
+- **원천과 TC 별 red-first 계획**(원문은 `context/TASK-N.md` 3절). 첫 실패 칸은 스텁 위 예상이다. 쓴 뒤 실제 값으로 PR 본문에 한 줄씩 적는다.
+
+| TC | 파일 | 옮겨 쓸 i2 원천 | 머리 단언(0a 값) | 스텁 위 첫 실패 단언 |
+|---|---|---|---|---|
+| 004 | task1-server | i2-004(`task1-shared-page`) | `HYUNG_FORBIDDEN_TERMS` 가 `ANXIETY_TERMS`·`PUSH_TERMS` 열아홉을 담음 | 없음(통과) |
+| 008 | task1-server | i2-006(`task2-draw-server`) | `SHARE_ID_PATTERN`·`SHARE_ID_MAX_ATTEMPTS`=3·`OMIKUJI_SHARE_QUERY` | (4) `view` 키에 `burned` 가 있음. (1)(2)(3)(5)는 통과 |
+| 011 | task1-events | i2-016(`task1-events`) 재 상태 갈래 뺌 | `ANALYTICS_EVENT_PARAMS.omikuji_shared_view` | 없음(통과) |
+| 012 | task1-server | i2-018(`task2-draw-server`) | `OMIKUJI_VISITS`·`RETURN_WINDOW_DAYS` | 없음(통과) |
+| 013 | task1-events | i2-019(`task1-events`) | 없음 | 없음(통과) |
+| 014 | task1-sound | i2-012(`task2-draw-panel`) | `SOUND_PREF_KEY`·`OMIKUJI_SOUND_SRC`(`.wav`)·`soundToggle` 문구 | (가) `01.sound_toggle` 이 0개(`SoundToggle` 스텁) |
+| 001 | task2-result-server | i2-001(`task2-draw-server`) | `REQUEST_KEY_PATTERN`·`findSeed` | (3) `out.kind` 가 `found` 아님. (1)(2)는 통과 |
+| 005 | task2-result-server | 없음(신규) | 문구 셋 | (가) `02.not_found_title` 0개. (바) 기본 export 의 404 는 통과 |
+| 003 | task2-result | i2-003 + 광고 모드 | `INK_ALT`·`sajuCta`·`PRICE_RE`·`AD_HOST_RE` 양성 대조·`stubMonetizationMode('ad')` | 첫 렌더의 `out.kind` 가 `found` 아님 |
+| 002 | task2-draw-panel | i2-002 | 문구 넷(`waiting`·`failOffline`·`failServer`·`retry`) | (가) `01.waiting_message`(i3 Key) 0개. 패널이 옛 Key 를 단다 |
+| 009 | task2-draw-panel | i2-014(`task2-events`) | `ANALYTICS_EVENT_PARAMS.omikuji_draw` | (가) 결과 첫 렌더가 `found` 아님. 패널 단계 0건 단언은 통과 |
+| 006 | task3-share | i2-005(`task2-result`) | 문구 다섯 | (1) `renderShareImage` 스텁이라 `fillText` 글에 `중운` 없음(호출은 `expectOk` 로 감쌈) |
+| 007 | task3-share | 없음(신규) | 문구 둘 | 결과 렌더가 `found` 아님 또는 `02.copy_link` 0개 |
+| 010 | task3-events | i2-015(`task2-events`) + i2-017 값 표 | 이벤트 표와 값 표 | (2) `02.save_image` 0개. (1)(8)은 통과 |
+| 015 | task3-legal | i2-013(`task1-shared-page`) | `legalEditionHref` 의 `pathOf` | 없음(통과) |
+| 016 | task3-legal | 없음(신규) | `MINOR_SENTENCES` 가 비지 않고 `만 14세` 를 담음 | 없음(통과). red 면 남은 문장과 자리를 PR 본문에 적는다 |
+
+- 공통 규칙: 결과 화면은 `resolveOmikujiResultPage` 를 `outcomeOf` 로 감싸 부른다. `found` 단언을 먼저 하고 그다음에 렌더한다. `not_found` 요소는 스텁이 `<></>` 라 그려도 던지지 않는다. 기본 export(`OmikujiResultPage`·`OmikujiDrawPage`)는 `holder.world` 와 `holder.token` 을 정한 뒤에 부른다. 결과 라우트의 404 는 오류 `digest`(`NEXT_HTTP_ERROR_FALLBACK;404`)로, 리디렉트는 `NEXT_REDIRECT` 시작으로 가린다(`outcomeOf`). 시계를 안 받는 진입점은 `vi.useFakeTimers({ toFake: ["Date"] })` 와 `vi.setSystemTime` 으로 옮기고 끝에서 되돌린다. 파일 머리에서 `vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 })`(렌더가 많은 jsdom 시험은 더 길게)와 `NEXT_PUBLIC_SITE_URL` 스텁·`unstubAllEnvs` 를 둔다.
+- 머리 단언 한계: task2 파일은 소리 상수를 견주지 않고 task1 파일은 저장 이미지 값을 견주지 않는다. `ANALYTICS_EVENT_PARAMS` 의 뽑기 이벤트 값은 그것을 쓰는 TC 안에서만 본다.
+- TC-013 은 i2 `task1-events.test.tsx` 머리의 `vi.mock` 열(`page-env` 의 `next/headers`·`next/navigation`·`next/cache`·`next/og`·`@/lib/db`·`@/app/actions`·`next/server` 와 `globalLaunchOnConfig`)과 019 본문을 그대로 옮긴다. TC-011 과 한 파일이라 둘이 같은 `vi.mock` 아래서 돈다.
+- TC-010 (8)의 셋 밖 값 호출은 i2-017 의 값 표 규칙에서 `omikuji_burn_done`·`reward_*` 갈래를 빼고 옮긴다. TC-014 의 「들리는 재생」 은 `muted` 가 거짓이고 `volume > 0` 인 기록(`isAudible`)이다.
+- TC-016: 세 줄을 `MINOR_SENTENCES` 로 두고 `.every((s) => s.includes('만 14세'))` 를 머리에서 본다. `impl/TASK-0a.md` (나)를 못 읽으면 `git show 8714abcb -- apps/web/i18n/legal` 의 지워진 줄에서 옮긴다.
+- **batch 6**: `git rm` 으로 지운다(`rm` 은 막혀 있다). 지운 뒤 Grep 으로 `omikuji-draw-i2` 아래 `support/task2`·`support/task3` import 가 0줄인지 센다.
+- **batch 7**: TC-004 `describe`(133~169행)를 걷는다. 그것만 쓰던 import(`OMIKUJI_MIN_VERSES_PER_GRADE`·`HYUNG_FORBIDDEN_TERMS`·`validateOmikujiVerses`·`ANXIETY_TERMS`·`PUSH_TERMS`·`PRICE_RE`·`HYUNG`, 다른 데서 안 쓰이면 `GRADES` 도)는 Grep 으로 확인해 뺀다. 62행 `burn-store` 모듈 대체, 237행 `|| name === key("03.burned_title")` 와 단언 메시지의 「재 상태 제목」, 102·315·361행 `pd(…, "pay")` 의 인자, 348행 `"burned"` 를 고친다. 머리 주석(3·5행)의 TC 번호 `004` 를 뺀다.
+- **batch 8**: i2 `env.test.ts` 의 131·136·138행(`getOmikujiBurnStore`·`burnStoreModule`), 169행(`world.burns`), 181~191행(`confirmBurn` `it` 통째), 317·323~325행(`burnReq`), 331·336·339행(`pd` 의 `ad` 모드와 `config?.mode`), 431~446행(불태우기 주소. `other` 404 줄은 남긴다)과 import 와 51행 `vi.mock` 을 고친다. 도우미 다섯은 판정 요약 4 대로 고친다.
+- **batch 9**: Edit 로 84~86행을 지우고 89~92행을 되돌린다. 전체 실행의 JSON 은 `/tmp/omikuji-i3-0d-after.json` 으로 받아 실패 이름을 base 와 견준다.
+
+## 4. 검증 매핑
+
+| Task 검증 (Vn) | Batch | 게이트 | 시나리오 | 사람이 눈으로 확인할 것 |
+|---|---|---|---|---|
+| V1 | 1, 3, 4, 5 | integration | node 시험 `env.test.ts`·`task1-server`·`task2-result-server`·`task3-legal` 을 파일별로 돌린다. TC-001·005·008 은 assertion 실패 004·012·015·016 은 통과 env 는 통과 1 이상 실패 0 건너뜀 0 | `corepack pnpm test test/acceptance/omikuji-draw-i3` 에서 TC-omikuji-draw-i3-001·002·003·005·006·007·008·009·010·014 가 각각 실패하고 실패 사유가 assertion(`AssertionError`·`expect`)이다. import 오류·타입 오류·`TypeError` 로 실패하는 TC 가 0개다. TC-004·011·012·013·015·016 은 승인된 테스트 계획의 `baseline: green` 이라 통과다(TC-016 이 red 면 지금 판에 지운 문장이 남은 것이고 그것도 받는다. PR 본문에 남은 문장과 자리를 적는다). env 시험(`env:` 앞머리)은 실패 0, 건너뜀 0, 통과 1 이상이다. |
+| V1 | 2, 3, 4, 5 | widget | jsdom 시험 `env.test.tsx`·`task1-events`·`task1-sound`·`task2-result`·`task2-draw-panel`·`task3-share`·`task3-events` 를 파일별로 돌린다. 002·003·006·007·009·010·014 는 assertion 실패 011·013 은 통과 | 같은 문구 |
+| V2 | 3, 4, 5 | integration | 서버 TC 의 머리 단언(0a 값)은 통과하고 본문 단언(TC-008 (4) `burned` 키, TC-001 (3) `found`, TC-005 (가) not-found 요소)에서 실패한다. 첫 실패 단언은 TC 별로 다르게 둔다 | 실패한 TC 열이 모두 같은 첫 단언에서 멈추지 않는다(`plan-qa-07`). 각 TC 의 머리 단언 가운데 TASK-0a 가 채운 값(새 문구 다섯·`SHARE_ID_MAX_ATTEMPTS`·`OMIKUJI_SHARE_QUERY`·`SOUND_PREF_KEY`·`OMIKUJI_SOUND_SRC`·기존 문구 상수·`ANALYTICS_EVENT_PARAMS` 의 뽑기 이벤트)은 통과하고 본문 단언에서 실패한다. PR 본문에 TC 별 첫 실패 단언을 한 줄씩 적는다. |
+| V2 | 3, 4, 5 | widget | 화면 TC 의 머리는 통과하고 본문(TC-014 (가) `01.sound_toggle`, TC-002 (가) `01.waiting_message`, TC-003·009 의 `found`, TC-006 (1), TC-007·010 의 요소 개수)에서 실패한다 | 같은 문구 |
+| V3 | 6, 7, 8, 9 | integration | `corepack pnpm test test/acceptance integration_test/acceptance` 를 JSON 으로 받아 착수 전 base 보고서와 실패 이름을 견준다. 새 실패는 ad-open-global TC-009 머리와 i2 TC-020 키 집합 둘뿐이다 | `corepack pnpm test test/acceptance integration_test/acceptance` 에서 이 에픽 밖 시험의 새 실패가 둘뿐이다. ad-open-global TC-009 의 머리 단언(되돌린 기대값)과 TC-omikuji-draw-i2-020 의 view 키 집합 단언(`burned` 를 뺀 여덟 칸)이다. 둘 다 TASK-1 이 `surface` 키와 `burned` 칸을 걷으면 green 이 된다. TC-omikuji-draw-001~004·007 과 TC-omikuji-draw-i2-007·013, TC-020 의 나머지 단언은 통과한다. PR 본문에 새로 실패한 시험 이름과 첫 실패 단언을 적는다. |
+| V4 | 6, 7, 8, 9 | static | Grep 도구로 센다(`rg` 는 무인 권한에서 막힐 수 있다). (a) i3 폴더에서 `TC-omikuji-draw-i3-[0-9]{3}` 의 집합이 001~016 과 같다. (b) i2 폴더에서 `TC-omikuji-draw-i2-0(0[1-6]\|08\|09\|1[0-2]\|1[4-9])` 가 0줄이다. (c) i2 폴더에서 `seedOmikujiBurn\|OMIKUJI_BURNED_PREVIEW_PATH\|world\.burns` 가 0줄이다. (d) `git diff --stat origin/epic/omikuji-draw-i3 -- apps` 출력이 비어 있다. 저장소에 커밋된 검사 스크립트는 없다(리스크 7) | `rg -o --no-filename "TC-omikuji-draw-i3-[0-9]{3}" test/acceptance/omikuji-draw-i3 \| sort -u` 의 집합이 frontmatter `authors` 열과 같다. `rg -n "TC-omikuji-draw-i2-0(0[1-6]\|08\|09\|1[0-2]\|1[4-9])" test/acceptance/omikuji-draw-i2` 가 0줄이고 `rg -n "seedOmikujiBurn\|OMIKUJI_BURNED_PREVIEW_PATH\|world\.burns" test/acceptance/omikuji-draw-i2` 가 0줄이다. `git diff --stat epic/omikuji-draw-i3 -- apps` 출력이 비어 있다. |
+| V5 | 9 | static | `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base origin/epic/omikuji-draw-i3` 의 install·test(인수 제외)·typecheck·lint·build 가 green 이다. `~` 를 절대 경로로 풀지 않는다 | CIC-0001 다섯 명령이 green 이다(`bash ~/.ai-config/scripts/ultra/gate_verify.sh`). |
+
+## 5. 리스크·트레이드오프
+
+- 리스크 1: 줄 수. batch 3~5 는 TC 파일 셋씩이라 200줄을 넘는다. 대부분 i2 시험에서 옮긴 줄이다. 대응은 5개 파일 상한을 지키고 리뷰는 옛 파일과 견주게 하는 것이다. 파일마다 나누면 batch 가 열일곱이 된다.
+- 리스크 2: 스텁 위 red 가 `TypeError` 나 시간 초과로 새는 것. 대응은 A6 의 감싸기와 요소 개수 단언을 앞에 두는 것이다. batch 마다 실패 메시지를 읽어 확인한다. 스텁이 예상과 달리 요소를 내면(예: `OmikujiShareBox` 가 null 이 아님) 첫 실패 칸을 실제 값으로 고쳐 적는다.
+- 리스크 3: V3 비교 기준. 앞 증분 TC 중 base 에서 이미 red 인 것이 많았다(TASK-0a 기록 74건). 대응은 착수 전 base 보고서를 만들고 새로 깨진 이름만 세는 것이다. 같은 `store.json` 을 쓰는 시험이 병렬로 거짓 실패하면 그 파일만 단독으로 다시 돌려 가른다. open-to-unlock brief 대조 시험 2건은 base 부터 red 라 회귀로 세지 않는다.
+- 리스크 4: `vi.mock` 키를 `next/font/local` 처럼 줄여 쓰면 루트 `node_modules` 에 `next` 가 없어 import 오류가 난다. 대응은 A3 이다.
+- 리스크 5: TASK-1 이 `burn.ts`·`burn-store.ts`·`world.burns`·`mode` 인자를 걷을 때 i2 와 i3 시험이 깨지지 않아야 한다. 대응은 batch 6~8 이 i2 의 import 와 `vi.mock` 까지 빼고 i3 는 처음부터 참조하지 않는 것이다(batch 9 Grep).
+- 리스크 6: 복사한 i2 도우미가 같은 뜻으로 두 곳에 남는다. 대응은 다음 증분이 i2 를 지울 때 i3 가 독립이라는 점이다.
+- 리스크 7: V4 의 static 검사는 Grep 으로 세는 일회성이다. 대응은 결과를 PR 본문에 옮기는 것이다.
+- fan-in 확인: graphify 는 worktree 에서 막혀 skip 했다. 이 task 는 export 된 심볼을 고치지 않는다. 시험 파일을 새로 쓰거나 지우고 시험 도우미를 고칠 뿐이다. 대신 `omikuji-draw-i2/support`·`support/task[23]` 를 저장소 전체에서 Grep 했다. 지우는 `task2.ts` 의 호출처는 지워질 `task2-*` 넷이고 `task3.ts` 의 호출처는 `task2-events`·`task3-burn-ui` 다. 같은 Grep 이 이 호출처를 실제로 찾았으니 남는 시험의 호출처 0 은 대조군이 있는 결과다. 고치는 i2 도우미 다섯도 i2 폴더 밖 호출처가 없다(`.planning` 문서만 걸렸다).
+- 트레이드오프: i3 도우미를 복사하면 줄이 늘지만 i2 삭제와 독립으로 진행된다.
+
+## 6. 자가검증 기록
+
+<!--
+batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하면 그 자리에서 증발해,
+나중에 "규칙을 안 지킨 것"과 "적을 자리가 없던 것"을 못 가른다.
+비어 있으면 `_N/A_` 로 채우지 않는다 — **비어 있다는 것 자체가 미실행 신호**다
+(`templates/_conventions.md` 빈 섹션 규약의 예외).
+조건부로 무엇을 더 적는지는 `skills/impl-worker/SKILL.md` 가 SSoT 다.
+
+`V 대조` 칸: V별 충족/미충족과 실제로 돌린 게이트. 배정을 바꿨으면
+  `V2 충족 · unit test/foo_test.dart (재조정: golden → unit, {사유})`
+`테스트` 칸: `~/.ai-config/references/test-conventions.md` 「보고」의 `테스트:`·`테스트 이름:`·`케이스 판단:`
+(상한 예외면 `모킹:`) 줄에 이어 `주석 문체:` 줄을 `<br>` 로 잇는다. 칸을 새로 만들지 않는다.
+"통과" 한 마디는 점검 기록이 아니다 — 점검하지 않아도 채워진다.
+-->
+
+| batch | V 대조 | graphify | revert-to-red | 테스트 |
+|---|---|---|---|---|
+| 1 | V1(env 몫) 충족 · integration test/acceptance/omikuji-draw-i3/env.test.ts (통과 33 · 실패 0 · 건너뜀 0, 래퍼 끝 줄 `GATE_PARTIAL_RESULT=green`). 래퍼는 `--only` 로 이 파일을 돌렸고 맨 명령 대체는 쓰지 않았다. 나머지 V(TC 열여섯의 red 판정)는 batch 3~5 몫 | skip: graphify MCP 가 이 worktree 에서 막혀 있고 이 batch 는 `test/acceptance` 새 파일만 쓰며 export 된 앱 심볼을 고치지 않는다 | 판별자: env 시험이 도우미를 실제로 부르는지. `DB_KINDS` 기대값을 일부러 틀리게 고쳐 돌리자 1건 실패(32 통과)로 red 가 됐고 되돌린 뒤 33건 green. 임시 변경은 Edit 로 넣고 되돌렸다 | 테스트: test/acceptance/omikuji-draw-i3/env.test.ts ← V1 — 케이스 33개 / 경계값 0·단위 변환 0·판정 순서 0·null 빈값 0·화면 동작 0 (제품 판정이 아니라 시험 환경과 도우미가 서는지 보는 확인 시험이라 결함 종류 다섯에 해당하지 않는다. V1 의 env 기준이 근거다)<br>테스트 이름: 제목 33개 대조, `가른다` 가 든 제목 1개 → `나눈다` 로 고침. 앞머리는 모두 `env:` 이고 TC-ID 글자는 쓰지 않았다<br>케이스 판단: 시나리오 33개 = 케이스 33개, `it.each` 셋(sqlite·file·memory)은 저장소 구현마다 한 시나리오로 셌다. 삭제·합침 없음<br>주석 문체: 직역·의인화·자리 0건 (Grep 으로 `덮는`·`가른`·`흘려`·`집는`·`붙잡`·`자리` 0줄 확인) |
+| 2 | V1(env 몫) 충족 · widget test/acceptance/omikuji-draw-i3/env.test.tsx (통과 38 · 실패 0 · 건너뜀 0). 래퍼 `--only` 로 돌렸고 끝 줄 `GATE_PARTIAL_RESULT=green`. env 두 파일을 함께 돌린 마지막 회차도 green(files=2). 맨 명령 대체는 쓰지 않았다. 나머지 V(TC 의 red 판정)는 batch 3~5 몫 | skip: graphify MCP 가 이 worktree 에서 막혀 있고 이 batch 는 `test/acceptance` 새 파일만 쓰며 export 된 앱 심볼을 고치지 않는다 | 판별자: 새 도우미가 실제 동작을 보는지. 첫 회차에서 광고 요청 감시가 앞 시험이 문서에 남긴 script 를 세고 drop 시험이 content-type 없는 요청으로 발급 0건을 본 두 건이 assertion(`toEqual`·`toHaveLength`)으로 실패했다(36 통과 · 2 실패). 감시 쪽은 감시 중 붙은 script 요소만 모으고 걷을 때 떼도록 고치고 시험 쪽은 헤더를 달아 38건 green. 임시 변경 없이 실제 실패 회차로 갈음한다 | 테스트: test/acceptance/omikuji-draw-i3/env.test.tsx ← V1 — 케이스 38개 / 경계값 0·단위 변환 0·판정 순서 0·null 빈값 0·화면 동작 0 (제품 판정이 아니라 시험 환경과 브라우저 대역이 서는지 보는 확인 시험이라 결함 종류 다섯에 해당하지 않는다. V1 의 env 기준이 근거다)<br>테스트 이름: 제목 38개 대조, 걸린 것 없음. 앞머리는 모두 `env:` 이고 TC-ID 글자는 쓰지 않았다<br>케이스 판단: 시나리오 38개 = 케이스 38개, 삭제·합침 없음. 대역마다 놓기와 걷기를 한 시험에 둔 것은 걷은 뒤 원래 값 복귀가 그 대역의 결과 하나이기 때문이다<br>주석 문체: 직역·의인화·자리 0건 (Grep 으로 `덮는`·`가른`·`흘려`·`집는`·`붙잡`·`자리`·연결어미 뒤 쉼표 0줄 확인). `constants.ts` 의 `PUSH_TERMS` 안 `불태우` 는 흉 문구 기준 낱말이라 남긴다 |
+| 3 | | | | |
+| 4 | | | | |
+| 5 | | | | |
+| 6 | | | | |
+| 7 | | | | |
+| 8 | | | | |
+| 9 | | | | |
+
+## N. Notes
+
+착수 지점: 5bf467d8
+
+- 이 task 는 시험을 쓰는 task 라 batch 의 revert-to-red 는 「시험이 지키는 판정을 임시로 깨 red 가 되는지」 가 아니라 「스텁 위에서 red 였던 TC 의 첫 실패 단언이 예상 칸과 같은지」 로 갈음한다. 워커는 되돌리기에 `git checkout`·`git stash` 를 쓰지 않고 Edit 로 임시 복구한다.
+- 무인 권한 메모: 파일 지우기는 `git rm`, 재귀 grep 과 `rg` 는 Grep 도구, 쓰기는 Edit·Write 만 쓴다. Bash 에 `cd`·`git -C`·파이프·리다이렉트·서브셸을 쓰지 않는다. JSON 리포트는 vitest 의 `--outputFile.json=` 인자로 `/tmp` 에 받아 Read·Grep 으로 읽는다.
+- 글쓰기: 시험 이름과 주석은 한국어이고 코드 식별자는 영어다. 문체 게이트가 시험 이름과 주석을 본다. 연결어미 뒤 쉼표(`~하고,` `~지만,` `~해서,`)를 쓰지 않는다. 이모지와 한자도 쓰지 않는다.
