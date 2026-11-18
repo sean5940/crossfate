@@ -28,64 +28,20 @@ const EXPORT_TABLE: readonly (readonly [string, readonly string[]])[] = [
       "OMIKUJI_PREVIEW_VERSION",
       "OMIKUJI_PREVIEW_SIZE",
       "omikujiPreviewPath",
-      "OMIKUJI_BURNED_PREVIEW_PATH",
       "formatDrawDateKo",
     ],
   ],
   [
     "server/omikuji/verses.ts",
-    [
-      "OMIKUJI_MIN_VERSES_PER_GRADE",
-      "HYUNG_FORBIDDEN_TERMS",
-      "BURN_FORBIDDEN_TERMS",
-      "BURN_TIME_PATTERN",
-      "burnCopyViolations",
-    ],
+    ["OMIKUJI_MIN_VERSES_PER_GRADE", "HYUNG_FORBIDDEN_TERMS"],
   ],
-  [
-    "server/omikuji/burn-store.ts",
-    [
-      "BURN_REQUEST_ID_PATTERN",
-      "newBurnRequestId",
-      "BURN_REQUEST_RETENTION_HOURS",
-      "BurnRequestStatus",
-      "BurnGrantResult",
-      "OmikujiBurnStore",
-      "getOmikujiBurnStore",
-    ],
-  ],
-  ["server/omikuji/d1-burn-store.ts", ["createD1OmikujiBurnStore"]],
-  ["server/omikuji/file-burn-store.ts", ["createFileOmikujiBurnStore"]],
-  ["server/omikuji/memory-burn-store.ts", ["MemoryOmikujiBurnStore", "createMemoryOmikujiBurnStore"]],
-  [
-    "server/omikuji/burn.ts",
-    [
-      "OMIKUJI_BURNS_ENDPOINT",
-      "burnOfferVisible",
-      "BurnRequestErrorCode",
-      "BurnRequestResponse",
-      "BurnStatusResponse",
-      "BurnDeps",
-      "handleBurnRequest",
-      "handleBurnStatus",
-    ],
-  ],
-  ["app/api/omikuji/burns/route.ts", ["POST"]],
-  ["app/api/omikuji/burns/[requestId]/route.ts", ["GET"]],
   [
     "server/omikuji/result-view.ts",
     ["OmikujiResultView", "OmikujiPageDeps", "loadResultView", "OmikujiSharedView", "loadSharedView"],
   ],
   [
     "components/omikuji/copy.ts",
-    [
-      "OmikujiDrawCopy",
-      "OmikujiResultCopy",
-      "OmikujiBurnCopy",
-      "OMIKUJI_BURN_COPY_KO",
-      "OmikujiSharedCopy",
-      "OMIKUJI_SHARED_COPY_KO",
-    ],
+    ["OmikujiDrawCopy", "OmikujiResultCopy", "OmikujiSharedCopy", "OMIKUJI_SHARED_COPY_KO"],
   ],
   ["components/omikuji/ux-key.ts", ["OmikujiI2Screen", "uxKeyI2"]],
   [
@@ -108,13 +64,6 @@ const EXPORT_TABLE: readonly (readonly [string, readonly string[]])[] = [
     ],
   ],
   ["components/omikuji/SoundToggle.tsx", ["SoundToggle"]],
-  ["components/omikuji/burn-client.ts", ["PostBurnResult", "postBurnRequest", "waitForBurnGrant"]],
-  [
-    "components/omikuji/OmikujiBurnStage.tsx",
-    ["OMIKUJI_BURN_DURATION_MS", "OMIKUJI_BURN_EASING", "OmikujiBurnStage"],
-  ],
-  ["components/omikuji/OmikujiBurnBlock.tsx", ["OmikujiBurnBlockProps", "OmikujiBurnBlock"]],
-  ["components/omikuji/OmikujiBurnedView.tsx", ["OmikujiBurnedView"]],
   ["components/omikuji/OmikujiShared.tsx", ["OmikujiShared"]],
   ["components/omikuji/OmikujiShareNotFound.tsx", ["OmikujiShareNotFound"]],
   [
@@ -126,14 +75,7 @@ const EXPORT_TABLE: readonly (readonly [string, readonly string[]])[] = [
   ["scripts/omikuji-preview/render.mts", ["PreviewSpec", "previewSpecs", "previewInputHash"]],
   [
     "test-support/omikuji.ts",
-    [
-      "OmikujiTestWorld",
-      "createOmikujiTestWorld",
-      "seedOmikujiDraw",
-      "omikujiPageDeps",
-      "seedOmikujiBurn",
-      "HOLD_ADVANCE_MS",
-    ],
+    ["OmikujiTestWorld", "createOmikujiTestWorld", "seedOmikujiDraw", "omikujiPageDeps", "HOLD_ADVANCE_MS"],
   ],
 ];
 

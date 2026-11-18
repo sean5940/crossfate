@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 /**
- * 뽑기 판의 소리·진동 자리(ADR-0042 6절)를 본다. 토글과 소리 함수는 TASK-1 이 채울 때까지 스텁이다.
+ * 뽑기 판의 소리·진동 자리(ADR-0042 6절)를 본다.
  * 라우터와 소리 모듈의 저장소 읽기·쓰기·게이트만 대역으로 바꾸고 플레이어는 props 로 넣는다.
  * 루트 vitest 설정에 globals 가 없어서 afterEach(cleanup) 을 직접 둔다.
  * jsdom 에는 matchMedia 가 없어 마운트 때 센서 판정이 던진다. 마우스 기기처럼 늘 거짓을 답하게 채운다.
@@ -43,10 +43,12 @@ function renderPanel() {
 }
 
 describe("뽑기 판의 소리·진동 자리", () => {
-  it("남은 뽑기 3번으로 그리면 소리·진동 켜기 토글은 아직 하나도 없다", () => {
+  it("남은 뽑기 3번으로 그리면 소리·진동 켜기 토글이 하나 그려지고 꺼짐이다", () => {
     const { container } = renderPanel();
 
-    expect(container.querySelectorAll('[data-ux-key="ux.omikuji_draw_i3.01.sound_toggle"]')).toHaveLength(0);
+    const toggles = container.querySelectorAll('[data-ux-key="ux.omikuji_draw_i3.01.sound_toggle"]');
+    expect(toggles).toHaveLength(1);
+    expect(toggles[0]?.getAttribute("aria-pressed")).toBe("false");
     expect(container.querySelector('[data-ux-key="ux.omikuji_draw.01.remaining"]')?.textContent).toBe("오늘 남은 뽑기 3번");
   });
 

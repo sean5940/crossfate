@@ -4,9 +4,9 @@
  * batch 마다 자기 몫을 더한다. 이 파일은 공유 ID 충돌 재시도와 6절 새 이름의 export 줄을 본다.
  */
 import { mkdtemp, rm } from "node:fs/promises";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -33,6 +33,8 @@ import { createMemoryDrawStore } from "../memory-draw-store";
 import { omikujiShareUrl } from "../paths";
 import { loadResultView } from "../result-view";
 import { SHARE_ID_PATTERN } from "../share-id";
+import { importClosure } from "./import-graph";
+import { OMIKUJI_SOUND_SAMPLE_RATE, synthesizeCue } from "../../../scripts/omikuji-sound/render.mts";
 
 const WEB_ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 
@@ -159,6 +161,141 @@ describe("공유 주소와 소리 상수 (ADR-0042 6절)", () => {
   });
 });
 
+interface WavInfo {
+  marks: [string, string, string, string];
+  format: number;
+  channels: number;
+  sampleRate: number;
+  bitsPerSample: number;
+  durationMs: number;
+  /** 16비트 샘플 절댓값의 최댓값이다. */
+  peak: number;
+}
+
+/** 44바이트 머리의 PCM WAV 를 읽는다. 표지 넷은 RIFF·WAVE·fmt ·data 자리의 글자다. */
+function readWav(bytes: Uint8Array): WavInfo {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const ascii = (offset: number) => String.fromCharCode(...bytes.subarray(offset, offset + 4));
+  const sampleRate = view.getUint32(24, true);
+  const channels = view.getUint16(22, true);
+  const bitsPerSample = view.getUint16(34, true);
+  const dataBytes = view.getUint32(40, true);
+  let peak = 0;
+  for (let offset = 44; offset + 1 < 44 + dataBytes && offset + 1 < bytes.length; offset += 2) {
+    peak = Math.max(peak, Math.abs(view.getInt16(offset, true)));
+  }
+  return {
+    marks: [ascii(0), ascii(8), ascii(12), ascii(36)],
+    format: view.getUint16(20, true),
+    channels,
+    sampleRate,
+    bitsPerSample,
+    durationMs: (dataBytes / (sampleRate * channels * (bitsPerSample / 8))) * 1000,
+    peak,
+  };
+}
+
+describe("효과음 합성 (ADR-0042 2.7)", () => {
+  it("같은 시드로 두 번 합성하면 같은 바이트이고 시드를 바꾸면 다른 바이트다", () => {
+    for (const cue of ["shake", "open"] as const) {
+      expect(Buffer.from(synthesizeCue(cue, 7)).equals(Buffer.from(synthesizeCue(cue, 7))), `${cue}: 같은 시드`).toBe(true);
+      expect(Buffer.from(synthesizeCue(cue, 7)).equals(Buffer.from(synthesizeCue(cue, 8))), `${cue}: 다른 시드`).toBe(false);
+    }
+  });
+
+  it("합성한 두 소리는 16비트 모노 22050Hz PCM WAV 이고 길이가 흔들기 400ms 열기 800ms 이하다", () => {
+    for (const [cue, maxMs] of [["shake", 400], ["open", 800]] as const) {
+      const wav = readWav(synthesizeCue(cue));
+      expect(wav.marks, `${cue}: 머리 표지`).toEqual(["RIFF", "WAVE", "fmt ", "data"]);
+      expect([wav.format, wav.channels, wav.sampleRate, wav.bitsPerSample], `${cue}: PCM·모노·표본율·비트`).toEqual([1, 1, 22050, 16]);
+      expect(OMIKUJI_SOUND_SAMPLE_RATE).toBe(22050);
+      expect(wav.durationMs, `${cue}: 길이 하한`).toBeGreaterThanOrEqual(50);
+      expect(wav.durationMs, `${cue}: 길이 상한`).toBeLessThanOrEqual(maxMs);
+    }
+  });
+
+  it("omikuji sound assets exist", () => {
+    const dir = join(WEB_ROOT, "public/omikuji/sound");
+    expect(readdirSync(dir).sort(), "소리 폴더의 파일(mp3 없음)").toEqual(["open.wav", "shake.wav"]);
+    for (const cue of ["shake", "open"] as const) {
+      const wav = readWav(readFileSync(join(dir, `${cue}.wav`)));
+      expect(wav.marks, `${cue}: 머리 표지`).toEqual(["RIFF", "WAVE", "fmt ", "data"]);
+      expect([wav.format, wav.channels, wav.sampleRate, wav.bitsPerSample], `${cue}: PCM·모노·표본율·비트`).toEqual([
+        1,
+        1,
+        OMIKUJI_SOUND_SAMPLE_RATE,
+        16,
+      ]);
+      expect(wav.durationMs, `${cue}: 길이 하한`).toBeGreaterThanOrEqual(50);
+      expect(wav.durationMs, `${cue}: 길이 상한`).toBeLessThanOrEqual(OMIKUJI_SOUND_MAX_MS[cue]);
+      expect(wav.peak, `${cue}: 무음이 아님`).toBeGreaterThan(1000);
+    }
+  });
+});
+
+const AD_MODULE_PATTERN = /ad-unlock|rewarded-ad/;
+const DRAW_MODULE_DIRS = ["components/omikuji", "server/omikuji", "app/[locale]/omikuji"];
+
+/** 세 디렉터리에서 시험 폴더 밖의 소스 파일을 모은다. */
+function drawModuleSources(): string[] {
+  return DRAW_MODULE_DIRS.flatMap((dir) =>
+    readdirSync(join(WEB_ROOT, dir), { recursive: true, encoding: "utf8" })
+      .filter((name) => /\.tsx?$/.test(name) && !name.split(sep).includes("__tests__"))
+      .map((name) => join(WEB_ROOT, dir, name)),
+  );
+}
+
+/** 시작 파일에서 값 import 를 따라가 닿는 파일 가운데 경로에 광고 모듈이 들거나 `getMonetizationConfig` 글자가 든 파일을 모은다. */
+function adCodeHits(starts: readonly string[]): string[] {
+  return importClosure(starts).flatMap(({ file }) => {
+    const relativePath = relative(WEB_ROOT, file);
+    return [
+      ...(AD_MODULE_PATTERN.test(relativePath) ? [`${relativePath} (광고 모듈 경로)`] : []),
+      ...(readFileSync(file, "utf8").includes("getMonetizationConfig") ? [`${relativePath} (getMonetizationConfig)`] : []),
+    ];
+  });
+}
+
+/** 소스의 모든 import·재내보내기 문(`import type` 포함)에서 경로 글에 광고 모듈이 드는 것을 모은다. */
+function adImportPathsIn(source: string): string[] {
+  const statements = source.matchAll(/^(?:import|export)\s[^;]*?\sfrom\s+["']([^"']+)["']|^import\s+["']([^"']+)["']/gm);
+  return [...statements].map((match) => match[1] ?? match[2] ?? "").filter((specifier) => AD_MODULE_PATTERN.test(specifier));
+}
+
+function adImportPaths(files: readonly string[]): string[] {
+  return files.flatMap((file) => adImportPathsIn(readFileSync(file, "utf8")).map((specifier) => `${relative(WEB_ROOT, file)} -> ${specifier}`));
+}
+
+describe("뽑기·결과·공유 모듈의 광고 코드 경계 (ADR-0042 2.2)", () => {
+  it("omikuji modules avoid ad code", () => {
+    const starts = drawModuleSources();
+
+    expect(starts.length).toBeGreaterThan(0);
+    expect(adCodeHits(starts)).toEqual([]);
+    expect(adImportPaths(starts)).toEqual([]);
+  });
+
+  it("광고 모듈을 가져오는 파일에서 시작하면 경로에 광고 모듈이 든 파일이 잡힌다", () => {
+    const hits = adCodeHits([join(WEB_ROOT, "components/checkout/ad-checkout.tsx")]);
+
+    expect(hits.filter((hit) => hit.startsWith("server/ad-unlock/") && hit.endsWith("(광고 모듈 경로)"))).not.toEqual([]);
+  });
+
+  it("getMonetizationConfig 를 내는 모듈에서 시작하면 그 글자가 든 파일이 잡힌다", () => {
+    expect(adCodeHits([join(WEB_ROOT, "server/ad-unlock/mode.ts")])).toContain("server/ad-unlock/mode.ts (getMonetizationConfig)");
+  });
+
+  it("타입만 가져오는 import 와 재내보내기도 경로 글자로 잡힌다", () => {
+    const source = [
+      'import type { MonetizationConfig } from "@/server/ad-unlock/mode";',
+      'export { RewardUnlockPanel } from "@/components/ad-unlock/RewardUnlockPanel";',
+      'import { OMIKUJI_SOUND_SRC } from "./sound";',
+    ].join("\n");
+
+    expect(adImportPathsIn(source)).toEqual(["@/server/ad-unlock/mode", "@/components/ad-unlock/RewardUnlockPanel"]);
+  });
+});
+
 describe.each(["memory", "sqlite", "file"] as const)("결과 화면 값 읽기(%s 세계)", (db) => {
   const DAY = "2026-12-01";
 
@@ -189,7 +326,7 @@ describe.each(["memory", "sqlite", "file"] as const)("결과 화면 값 읽기(%
     expect(await world.store.listShareRows()).toHaveLength(1);
   });
 
-  it("맞는 토큰으로 읽으면 남은 횟수와 단계 이름과 그림 경로가 그 뽑기 값이고 재 상태가 아니다", async () => {
+  it("맞는 토큰으로 읽으면 남은 횟수와 단계 이름과 그림 경로가 그 뽑기 값이다", async () => {
     const world = createOmikujiTestWorld({ db });
     await seedOmikujiDraw(world, { token: TOKEN, kstDay: DAY, drawIndex: 2, grade: "daeun", verseNo: 1 });
 
@@ -202,7 +339,6 @@ describe.each(["memory", "sqlite", "file"] as const)("결과 화면 값 읽기(%
       gradeName: "대운",
       inkSrc: "/omikuji/ink/daeun.webp",
       remainingToday: 1,
-      burned: false,
     });
     expect(view?.verse.no).toBe(1);
   });
