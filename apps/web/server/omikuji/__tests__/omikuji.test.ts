@@ -369,6 +369,11 @@ describe("두 화면 고정 문구", () => {
         "생년월일을 넣으면 사주, 서양 점성술, 수비학, 태국 점성술 네 가지 풀이를 겹친 내 운세를 볼 수 있어요.",
       sajuCta: "생년월일로 교차운세 보기",
       imageFooter: "교차운세 crossfate.app",
+      copyManualNote: "링크를 자동으로 복사하지 못했어요. 아래 주소를 선택해서 직접 복사해 주세요.",
+      copyManualFieldLabel: "공유 주소",
+      notFoundTitle: "이 뽑기를 찾을 수 없어요",
+      notFoundMessage: "주소가 잘못됐거나 보관 기간이 지나 지워진 뽑기예요.",
+      notFoundLink: "오늘의 운세 뽑으러 가기",
     });
   });
 

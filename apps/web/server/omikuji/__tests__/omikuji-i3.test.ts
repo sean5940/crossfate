@@ -11,7 +11,9 @@ import { fileURLToPath } from "node:url";
 
 import { afterEach, describe, expect, it } from "vitest";
 
+import { OMIKUJI_RESULT_COPY_KO } from "@/components/omikuji/copy";
 import { OMIKUJI_SOUND_MAX_MS, OMIKUJI_SOUND_SRC } from "@/components/omikuji/sound";
+import { uxKeyI3 } from "@/components/omikuji/ux-key";
 import type { D1Database } from "@/lib/db/d1";
 import { sqliteD1 } from "@/lib/__tests__/sqliteD1";
 
@@ -145,10 +147,30 @@ describe("공유 주소와 소리 상수 (ADR-0042 6절)", () => {
   });
 });
 
+describe("i3 UX Key 와 새 문구 (ADR-0042 6절)", () => {
+  it("결과 화면의 UX Key 는 ux.omikuji_draw_i3 머리에 화면 번호와 요소 이름을 붙여 만든다", () => {
+    expect(uxKeyI3("02", "copy_manual_field")).toBe("ux.omikuji_draw_i3.02.copy_manual_field");
+    expect(uxKeyI3("01", "sound_toggle")).toBe("ux.omikuji_draw_i3.01.sound_toggle");
+  });
+
+  it("직접 복사 안내와 찾을 수 없음 문구 다섯이 화면 명세 표와 글자까지 같다", () => {
+    const { copyManualNote, copyManualFieldLabel, notFoundTitle, notFoundMessage, notFoundLink } =
+      OMIKUJI_RESULT_COPY_KO;
+    expect({ copyManualNote, copyManualFieldLabel, notFoundTitle, notFoundMessage, notFoundLink }).toEqual({
+      copyManualNote: "링크를 자동으로 복사하지 못했어요. 아래 주소를 선택해서 직접 복사해 주세요.",
+      copyManualFieldLabel: "공유 주소",
+      notFoundTitle: "이 뽑기를 찾을 수 없어요",
+      notFoundMessage: "주소가 잘못됐거나 보관 기간이 지나 지워진 뽑기예요.",
+      notFoundLink: "오늘의 운세 뽑으러 가기",
+    });
+  });
+});
+
 /** 파일(apps/web 기준)과 그 파일이 내보내야 하는 이름. batch 마다 자기 몫을 더한다. */
 const EXPORT_TABLE: readonly (readonly [string, readonly string[]])[] = [
   ["server/omikuji/draw-store.ts", ["SHARE_ID_MAX_ATTEMPTS", "ShareIdConflictError"]],
   ["components/omikuji/sound.ts", ["OMIKUJI_SOUND_SRC", "OMIKUJI_SOUND_MAX_MS"]],
+  ["components/omikuji/ux-key.ts", ["OmikujiI3Screen", "uxKeyI3"]],
 ];
 
 function hasExportLine(source: string, name: string): boolean {
