@@ -567,14 +567,13 @@ describe("실제 문구 풀", () => {
     expect(sentences.filter((s) => findFormalEndings(s.text).length > 0)).toEqual([]);
   });
 
-  it("불태우기·공유 페이지 문구와 소리 토글은 해요체 목록에 들고 합쇼체 끝맺음이 없다", async () => {
+  it("공유 페이지 문구와 소리 토글은 해요체 목록에 들고 합쇼체 끝맺음이 없다", async () => {
     const sentences = (await listKoreanScreenSentences()).filter(
       (s) => s.source === "apps/web/components/omikuji/copy.ts",
     );
     const keys = sentences.map((s) => s.key);
-    expect(keys.filter((key) => key.startsWith("OMIKUJI_BURN_COPY_KO."))).toHaveLength(13);
-    // 글 11칸과 제목·설명 함수에 일곱 단계 이름을 준 14줄이다.
-    expect(keys.filter((key) => key.startsWith("OMIKUJI_SHARED_COPY_KO."))).toHaveLength(25);
+    // 글 6칸과 제목·설명 함수에 일곱 단계 이름을 준 14줄이다.
+    expect(keys.filter((key) => key.startsWith("OMIKUJI_SHARED_COPY_KO."))).toHaveLength(20);
     expect(keys).toContain("OMIKUJI_DRAW_COPY_KO.soundToggle");
     expect(sentences.filter((s) => findFormalEndings(s.text).length > 0)).toEqual([]);
   });
