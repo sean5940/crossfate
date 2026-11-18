@@ -309,6 +309,11 @@ const EXPORT_TABLE: readonly (readonly [string, readonly string[]])[] = [
   ["components/omikuji/share-image-context.tsx", ["OmikujiShareImageProvider", "useShareImage"]],
   ["components/omikuji/OmikujiSaveButton.tsx", ["OmikujiSaveButton"]],
   ["components/omikuji/OmikujiShareBox.tsx", ["OmikujiShareBoxProps", "OmikujiShareBox"]],
+  ["components/omikuji/OmikujiResultNotFound.tsx", ["OmikujiResultNotFound"]],
+  [
+    "app/[locale]/omikuji/result/[day]/[n]/page.tsx",
+    ["dynamic", "OmikujiResultPageOutcome", "resolveOmikujiResultPage", "generateMetadata"],
+  ],
 ];
 
 function hasExportLine(source: string, name: string): boolean {
@@ -320,5 +325,10 @@ describe("ADR-0042 6절 새 이름", () => {
   it.each(EXPORT_TABLE)("%s 에 표의 이름마다 export 줄이 있다", (file, names) => {
     const source = readFileSync(`${WEB_ROOT}${file}`, "utf8");
     expect(names.filter((name) => !hasExportLine(source, name))).toEqual([]);
+  });
+
+  it("결과 라우트의 not-found.tsx 는 NotFound 함수를 기본 export 로 낸다", () => {
+    const source = readFileSync(`${WEB_ROOT}app/[locale]/omikuji/result/[day]/[n]/not-found.tsx`, "utf8");
+    expect(source).toMatch(/^export default function NotFound\b/m);
   });
 });
