@@ -1,8 +1,8 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 
-import type { ReadingSentence, SentenceSource } from "../result-reading-source";
-import { subtypeKindOfFeatures } from "../subtype-reading";
+import type { ReadingSentence, ResultReading, SentenceSource } from "../result-reading-source";
+import { subtypeKindOfFeatures, subtypeResultKindOf } from "../subtype-reading";
 import { SUBTYPE_SYSTEM } from "../subtypes";
 
 const sentence = (system: string, verdict: string, slot: number): ReadingSentence => ({
@@ -49,5 +49,22 @@ describe("subtypeKindOfFeatures", () => {
     const features = [...axisSentences.slice(0, 4), sentence("domain", "A_negative", 2)];
 
     expect(subtypeKindOfFeatures(false, features)).toBe("undivided");
+  });
+});
+
+describe("subtypeResultKindOf", () => {
+  const readingOf = (axis: "A1" | null, features: readonly ReadingSentence[]): ResultReading =>
+    ({
+      subtype: { code: "", typeKey: "발산-순환-속전-확장-만기", n: 1, axis },
+      personality: { features, others: [] },
+    }) as unknown as ResultReading;
+  const domainFeatures = [...axisSentences.slice(0, 4), sentence("domain", "A_positive", 2)];
+
+  it("결과 읽기에 가르는 소축이 없으면 성격 특징에 영역 문장이 있어도 undivided 다", () => {
+    expect(subtypeResultKindOf(readingOf(null, domainFeatures))).toBe("undivided");
+  });
+
+  it("결과 읽기에 가르는 소축이 있으면 성격 특징의 영역 문장으로 subtype-trait 다", () => {
+    expect(subtypeResultKindOf(readingOf("A1", domainFeatures))).toBe("subtype-trait");
   });
 });
