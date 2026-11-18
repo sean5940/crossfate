@@ -1,14 +1,17 @@
 /**
  * 뽑기 화면의 소리·진동이다 (ADR-0041 2.7·6절). 클라이언트 컴포넌트에서만 쓴다.
- * 상수는 실제 값이고 함수는 TASK-2 가 채울 때까지 아무 일도 하지 않는다.
+ * 상수는 실제 값이고 함수는 TASK-1 이 채울 때까지 아무 일도 하지 않는다.
  */
 
 export const SOUND_PREF_KEY = "omikuji:sound";
 
 export const OMIKUJI_SOUND_SRC = {
-  shake: "/omikuji/sound/shake.mp3",
-  open: "/omikuji/sound/open.mp3",
+  shake: "/omikuji/sound/shake.wav",
+  open: "/omikuji/sound/open.wav",
 } as const;
+
+/** 두 효과음 파일이 넘으면 안 되는 길이(ms) */
+export const OMIKUJI_SOUND_MAX_MS = { shake: 400, open: 800 } as const;
 
 export const SOUND_VOLUME = 0.6;
 export const SHAKE_CUE_INTERVAL_MS = 400;

@@ -11,6 +11,7 @@ import { fileURLToPath } from "node:url";
 
 import { afterEach, describe, expect, it } from "vitest";
 
+import { OMIKUJI_SOUND_MAX_MS, OMIKUJI_SOUND_SRC } from "@/components/omikuji/sound";
 import type { D1Database } from "@/lib/db/d1";
 import { sqliteD1 } from "@/lib/__tests__/sqliteD1";
 
@@ -18,6 +19,7 @@ import { createD1DrawStore } from "../d1-draw-store";
 import { SHARE_ID_MAX_ATTEMPTS, ShareIdConflictError, type DrawStore, type IssueDrawInput } from "../draw-store";
 import { createFileDrawStore } from "../file-draw-store";
 import { createMemoryDrawStore } from "../memory-draw-store";
+import { omikujiShareUrl } from "../paths";
 
 const WEB_ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 
@@ -130,9 +132,23 @@ describe("공유 ID 충돌 재시도 (ADR-0042 2.1 다)", () => {
   });
 });
 
+describe("공유 주소와 소리 상수 (ADR-0042 6절)", () => {
+  it("공유 주소의 유입 표시 캠페인은 omikuji-draw-i3 이다", () => {
+    expect(omikujiShareUrl("https://x.example", "k7Qm2xPa9cZZ")).toBe(
+      "https://x.example/omikuji/s/k7Qm2xPa9cZZ?utm_source=omikuji_share&utm_medium=share&utm_campaign=omikuji-draw-i3",
+    );
+  });
+
+  it("효과음 경로는 wav 이고 길이 상한은 흔들기 400ms 열기 800ms 다", () => {
+    expect(OMIKUJI_SOUND_SRC).toEqual({ shake: "/omikuji/sound/shake.wav", open: "/omikuji/sound/open.wav" });
+    expect(OMIKUJI_SOUND_MAX_MS).toEqual({ shake: 400, open: 800 });
+  });
+});
+
 /** 파일(apps/web 기준)과 그 파일이 내보내야 하는 이름. batch 마다 자기 몫을 더한다. */
 const EXPORT_TABLE: readonly (readonly [string, readonly string[]])[] = [
   ["server/omikuji/draw-store.ts", ["SHARE_ID_MAX_ATTEMPTS", "ShareIdConflictError"]],
+  ["components/omikuji/sound.ts", ["OMIKUJI_SOUND_SRC", "OMIKUJI_SOUND_MAX_MS"]],
 ];
 
 function hasExportLine(source: string, name: string): boolean {
