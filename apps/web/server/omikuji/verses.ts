@@ -43,8 +43,52 @@ export const HYUNG_FORBIDDEN_TERMS: readonly string[] = [
 
 export const PRICE_PATTERN = /\d[\d,]*\s*원/;
 
+/** 불태우기 묶음·재 상태 문구의 금지 낱말: 불안 표현 열둘, 재촉 표현 여덟, 운이 바뀐다는 말 넷. 부분 문자열로 센다. */
+export const BURN_FORBIDDEN_TERMS: readonly string[] = [
+  "불길",
+  "재앙",
+  "화를 입",
+  "조심하지 않으면",
+  "큰일",
+  "위험",
+  "망하",
+  "죽",
+  "사고",
+  "병",
+  "저주",
+  "액운",
+  "지금 바로",
+  "서둘러",
+  "남은 시간",
+  "곧 사라",
+  "마감",
+  "놓치",
+  "오늘만",
+  "안 태우면",
+  "운이 바뀌",
+  "나쁜 기운",
+  "씻어",
+  "막아",
+];
+
+/** 불태우기 문구에 숫자 뒤 「초」·「분」 이 붙은 시간 꼴을 쓰지 않는다. */
+export const BURN_TIME_PATTERN = /\d+\s*(초|분)/;
+
+/** 글마다 걸린 금지 낱말과 시간 꼴을 차례로 모아 낸다. 비어 있으면 위반이 없다. */
+export function burnCopyViolations(texts: readonly string[]): readonly string[] {
+  const hits: string[] = [];
+  for (const text of texts) {
+    for (const term of BURN_FORBIDDEN_TERMS) if (text.includes(term)) hits.push(term);
+    const time = BURN_TIME_PATTERN.exec(text);
+    if (time !== null) hits.push(time[0]);
+  }
+  return hits;
+}
+
 const TODO_PREFIX = OMIKUJI_RESULT_COPY_KO.todoPrefix;
-const MIN_DRAWABLE = 3;
+/** 단계마다 뽑을 수 있어야 하는 글의 최소 편수다. */
+export const OMIKUJI_MIN_VERSES_PER_GRADE = 5;
+const MIN_DRAWABLE = OMIKUJI_MIN_VERSES_PER_GRADE;
 const TEXT_FIELDS = ["chojang", "jungjang", "jongjang", "reading", "todo"] as const;
 const SIJO_FIELDS = ["chojang", "jungjang", "jongjang"] as const;
 

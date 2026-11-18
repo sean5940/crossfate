@@ -359,12 +359,20 @@ describe("처리방침 흔들어 뽑는 운세 개정 (2026-11-25)", () => {
     expect(groupEdition.updatedAt).toBe("2026-11-06");
     expect(textOf(groupEdition.sections)).not.toMatch(/흔들어 뽑는 운세|omikuji_token/);
     expect(textOf(groupEdition.sections)).toContain("이 방침은 2026년 11월 6일부터 적용합니다.");
-    // 맨 위 판과 다른 곳은 쿠키 절의 더한 문단 셋과 마지막 절의 적용일 두 줄뿐이다.
+    // 맨 위 판과 다른 곳은 수집 항목·보유 기간 절에 하나씩, 쿠키 절에 셋 더한 문단과 마지막 절의 적용일 두 줄뿐이다.
     const added = privacy()
       .sections.flatMap((s) => s.paragraphs)
       .filter((p) => !groupEdition.sections.some((g) => g.paragraphs.includes(p)));
-    expect(added).toHaveLength(5);
-    expect(added.filter((p) => p.startsWith("흔들어 뽑는 운세"))).toHaveLength(3);
+    expect(added).toHaveLength(7);
+    expect(added.filter((p) => p.startsWith("흔들어 뽑는 운세"))).toHaveLength(5);
+  });
+
+  it.each([
+    { when: "적용일 전날 23:59:59", at: "2026-11-24T23:59:59+09:00", result: "없다", summary: undefined },
+    { when: "적용일 00:00:00", at: "2026-11-25T00:00:00+09:00", result: "11월 6일 판을 가리킨다", summary: "2026-11-06" },
+  ])("$when 에 처리방침을 그리면 첫머리 바뀐 점 요약이 $result", ({ at, summary }) => {
+    const view = legalDocAt(privacy(), new Date(at), "ko");
+    expect(view.doc.changeSummary?.previousDate).toBe(summary);
   });
 
   // 처리방침이 "적용일 7일 전부터 이 페이지에 알립니다"라고 약속한다.

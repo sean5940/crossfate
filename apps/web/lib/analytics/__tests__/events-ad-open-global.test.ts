@@ -20,7 +20,7 @@ describe("광고 열기 이벤트 매개변수 이름", () => {
     ]).toEqual([
       ["product", "surface", "locale"],
       ["product", "surface", "locale"],
-      ["product", "locale"],
+      ["product", "locale", "surface"],
       ["product", "locale", "reason"],
     ]);
   });
@@ -47,6 +47,13 @@ describe("광고 열기 이벤트 매개변수 거르기", () => {
     silenceWarn();
 
     expect(sanitizeEventParams("reward_ad_granted", { product: "luck-deep", locale: "ja" } as never)).toBeNull();
+  });
+
+  it("상세 풀이의 광고 보상 이벤트는 surface 없이 보내면 product·locale 두 키로 그대로 나간다", () => {
+    expect(sanitizeEventParams("reward_ad_granted", { product: "match-deep", locale: "en" })).toEqual({
+      product: "match-deep",
+      locale: "en",
+    });
   });
 
   it("광고 없음 이벤트의 reason 은 no_fill 과 unsupported 만 통과한다", () => {

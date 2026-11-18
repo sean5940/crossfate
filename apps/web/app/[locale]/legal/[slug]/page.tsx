@@ -21,6 +21,7 @@ import {
   splitClauseParagraph,
 } from "@/components/open-step/legal-clause-messages";
 import { getOpenStepTermsMessages } from "@/components/open-step/terms-messages";
+import { LegalChangeSummary } from "@/components/legal/LegalChangeSummary";
 import { PrivacyGa4Section } from "@/components/legal/PrivacyGa4Section";
 import { NoticeBanner } from "@/components/NoticeBanner";
 import { PreviousVersions } from "@/components/PreviousVersions";
@@ -148,6 +149,9 @@ export default async function LegalPage({ params }: Params) {
         {fmt(t.updatedAt, { date: doc.updatedAt })}
       </p>
       <p className="mt-5 text-[15px] leading-relaxed">{doc.intro}</p>
+      {doc.changeSummary && (locale === "ko" || locale === "en") && (
+        <LegalChangeSummary locale={locale} slug={doc.slug} summary={doc.changeSummary} />
+      )}
 
       <Body>
         {doc.sections.map((s, i) => (

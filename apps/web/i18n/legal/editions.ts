@@ -1,5 +1,6 @@
 // 시그니처는 ADR-0014 6절 그대로.
-import { editionFor } from "@/lib/legal";
+import { editionFor, legalDocs, type LegalVersion } from "@/lib/legal";
+import type { DateKey } from "@/server/fortune-calendar/kst-period";
 
 import type { AppLocale } from "../config";
 
@@ -17,3 +18,20 @@ export function legalHref(locale: AppLocale, slug: string): string {
 
 // 값은 lib/legal.ts 의 LEGAL_SLUGS 에서 옮겼다.
 export const PRIVACY_SLUG = "privacy";
+
+// 아래 둘은 ADR-0041 6절 시그니처다. 지난 판 화면이 쓴다.
+export function legalEditionHref(locale: AppLocale, slug: string, effectiveDate: DateKey): string {
+  return `${legalHref(locale, slug)}/editions/${effectiveDate}`;
+}
+
+/** 그 문서의 이전 판 가운데 적용일이 effectiveDate 인 판. 없는 문서나 날짜면 null 이다. 지금 맨 위 판은 찾지 않는다. */
+export function findPastEdition(input: {
+  locale: AppLocale;
+  country: string | null;
+  slug: string;
+  effectiveDate: DateKey;
+}): { effectiveDate: DateKey; body: LegalVersion } | null {
+  const doc = legalDocs(input.locale, input.country).find((d) => d.slug === input.slug);
+  const body = doc?.previous?.find((version) => version.updatedAt === input.effectiveDate);
+  return body ? { effectiveDate: input.effectiveDate, body } : null;
+}

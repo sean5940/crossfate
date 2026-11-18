@@ -30,7 +30,6 @@ export const TOKEN_COOKIE = "omikuji_token";
 
 /** 경로다. 결과 경로는 날짜와 회차로 만든다. */
 export const DRAW_PATH = "/omikuji";
-export const BIRTH_KO = "/birth";
 export function resultPathOf(day: string, n: number): string {
   return `/omikuji/result/${day}/${n}`;
 }
@@ -62,7 +61,6 @@ export const EXPECTED_SHARE: Readonly<Record<Grade, number>> = {
 /** 흉 문구 기준이다(UX-omikuji-draw-02 「흉 문구 기준」). 부분 문자열로 센다. */
 export const ANXIETY_TERMS = ["불길", "재앙", "화를 입", "조심하지 않으면", "큰일", "위험", "망하", "죽", "사고", "병", "저주", "액운"] as const;
 export const PUSH_TERMS = ["불태우", "없애", "풀어 드려", "막으려면", "지금 바로", "결제", "구매"] as const;
-export const FORBIDDEN_TERMS: readonly string[] = [...ANXIETY_TERMS, ...PUSH_TERMS];
 /** 가격 꼴이다. */
 export const PRICE_RE = /\d[\d,]*\s*원/;
 
@@ -77,8 +75,6 @@ export function needSamples(shakeTarget: number): number {
 export const MEASUREMENT_ID = "G-TEST1234";
 /** 이벤트 매개변수에서 GA4 기본 칸으로 치는 이름이다. 사용자 정의 매개변수는 이 칸을 뺀 키다. */
 export const GA4_BASE_PARAMS = ["page_location", "page_referrer", "page_title", "event_callback", "event_timeout", "transport_type"] as const;
-/** 이 에픽이 더하는 다섯 이벤트다. */
-export const OMIKUJI_EVENTS = ["omikuji_draw", "omikuji_share_view", "omikuji_share", "omikuji_saju_cta_view", "omikuji_saju_cta_click"] as const;
 
 /** UX Key 머리다. 실제 값은 이 머리에 `NN.element` 를 붙인다. */
 export const UX_HEAD = "ux.omikuji_draw.";
@@ -139,32 +135,4 @@ export const DRAW_TEXT = {
   retry: "다시 시도",
   exhausted: "오늘 뽑기 세 번을 모두 썼어요. 다음 뽑기는 한국 시간 내일 0시부터 할 수 있어요.",
   lastResultLink: "오늘 마지막 결과 다시 보기",
-} as const;
-
-/** 결과 화면 고정 문구다. 정본은 UX-omikuji-draw-02 3절 표다. */
-export const RESULT_TEXT = {
-  ordinals: { 1: "오늘 첫 번째 뽑기", 2: "오늘 두 번째 뽑기", 3: "오늘 세 번째 뽑기" },
-  inkAlt: {
-    daeun: "대운 수묵화: 동쪽 산 소나무 위로 아침 해가 걸린 그림",
-    jungun: "중운 수묵화: 보름달 아래 매화 가지가 핀 그림",
-    soun: "소운 수묵화: 바람에 살짝 기운 대나무 몇 줄기 그림",
-    botong: "보통 수묵화: 잔잔한 물 위 돌다리가 이어진 그림",
-    sohyung: "소흉 수묵화: 옅은 안개 속 산길이 굽어 오르는 그림",
-    junghyung: "중흉 수묵화: 비 내리는 처마 아래 빈 의자가 놓인 그림",
-    daehyung: "대흉 수묵화: 먹구름 아래 처마 끝에 작은 등불이 켜진 그림",
-  } satisfies Record<Grade, string>,
-  todoPrefix: "오늘 해 볼 일: ",
-  saveButton: "이미지로 저장",
-  saveBusy: "이미지를 만드는 중이에요",
-  saveNote: "이미지에는 단계, 그림, 시조, 풀이 요약만 담겨요. 생년월일이나 소원은 담기지 않아요.",
-  saveDone: "이미지를 저장했어요",
-  saveFailed: "이미지를 만들지 못했어요. 한 번 더 눌러 주세요.",
-  shareBoxLabel: "친구에게 뽑기 링크 보내기",
-  shareButton: "공유",
-  copyButton: "링크 복사",
-  copyDone: "링크를 복사했어요",
-  redraw: { 1: "다시 뽑기(오늘 1번 남음)", 2: "다시 뽑기(오늘 2번 남음)" },
-  sajuLead: "생년월일을 넣으면 사주, 서양 점성술, 수비학, 태국 점성술 네 가지 풀이를 겹친 내 운세를 볼 수 있어요.",
-  sajuCta: "생년월일로 교차운세 보기",
-  imageFooter: "교차운세 crossfate.app",
 } as const;

@@ -11,7 +11,8 @@
     "cf:preview": "pnpm d1:local && opennextjs-cloudflare build && opennextjs-cloudflare preview --local-upstream localhost:8787",
     "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "d1:local": "wrangler d1 migrations apply crossfate-db --local",
-    "d1:remote": "wrangler d1 migrations apply crossfate-db --remote"
+    "d1:remote": "wrangler d1 migrations apply crossfate-db --remote",
+    "omikuji:previews": "node --import \"data:text/javascript,import { register } from 'node:module'; import { pathToFileURL } from 'node:url'; register('./scripts/ops/alias-hook.mjs', pathToFileURL('./'));\" scripts/omikuji-preview/render.mts"
   },
   "dependencies": {
     "@crossfate/axes": "workspace:*",
@@ -24,13 +25,17 @@
     "react-dom": "19.2.8"
   },
   "devDependencies": {
+    "@fontsource/gowun-dodum": "^5.3.0",
+    "@fontsource/nanum-brush-script": "^5.3.0",
     "@opennextjs/cloudflare": "^1.20.6",
+    "@resvg/resvg-js": "^2.6.2",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.3.4",
+    "satori": "^0.63.2",
     "server-only": "^0.0.1",
     "tailwindcss": "^4",
     "typescript": "^5",

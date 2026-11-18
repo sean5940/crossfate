@@ -2,7 +2,13 @@ import { describe, expect, it } from "vitest";
 
 import { COMMON_ENGLISH_LEGAL_MESSAGES } from "@/components/global-launch/common-english-legal";
 import clauses from "@/i18n/legal/global-en-clauses.json";
-import { COMMON_ENGLISH_LEGAL_EDITION, legalHref, pickLegalEdition } from "@/i18n/legal/editions";
+import {
+  COMMON_ENGLISH_LEGAL_EDITION,
+  findPastEdition,
+  legalEditionHref,
+  legalHref,
+  pickLegalEdition,
+} from "@/i18n/legal/editions";
 
 import { editionFor } from "../legal";
 
@@ -27,6 +33,23 @@ describe("legalHref", () => {
   it("로케일과 slug 로 /로케일/legal/slug 주소를 만든다", () => {
     expect(legalHref("en", "refund")).toBe("/en/legal/refund");
     expect(legalHref("ko", "terms")).toBe("/ko/legal/terms");
+  });
+});
+
+describe("지난 판 주소와 조회", () => {
+  it("처리방침의 2026-11-06 판 주소는 /ko/legal/privacy/editions/2026-11-06 이다", () => {
+    expect(legalEditionHref("ko", "privacy", "2026-11-06")).toBe("/ko/legal/privacy/editions/2026-11-06");
+  });
+
+  it("처리방침 이전 판 가운데 2026-11-06 을 찾으면 그 판 본문을 돌려준다", () => {
+    const past = findPastEdition({ locale: "ko", country: "KR", slug: "privacy", effectiveDate: "2026-11-06" });
+    expect(past?.effectiveDate).toBe("2026-11-06");
+    expect(past?.body.updatedAt).toBe("2026-11-06");
+    expect(past?.body.title).toBe("2026년 11월 6일부터 적용한 방침");
+  });
+
+  it("이전 판에 없는 날짜를 찾으면 null 을 돌려준다", () => {
+    expect(findPastEdition({ locale: "ko", country: "KR", slug: "privacy", effectiveDate: "2020-01-01" })).toBeNull();
   });
 });
 
