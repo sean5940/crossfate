@@ -10,13 +10,11 @@ import "server-only";
 import { OMIKUJI_RESULT_COPY_KO } from "@/components/omikuji/copy";
 import type { OmikujiVerse } from "@/content/omikuji/verses.ko";
 import type { DateKey } from "@/server/fortune-calendar/kst-period";
-import type { MonetizationConfig } from "@/server/ad-unlock/mode";
 import type { Clock } from "@/server/time";
 
-import { getOmikujiBurnStore, type OmikujiBurnStore } from "./burn-store";
 import { getDrawStore, remainingFor, type DrawStore } from "./draw-store";
 import { OMIKUJI_GRADE_NAMES_KO, type OmikujiDrawIndex, type OmikujiGrade } from "./grades";
-import { OMIKUJI_BURNED_PREVIEW_PATH, omikujiPreviewPath } from "./paths";
+import { omikujiPreviewPath } from "./paths";
 import { readingSummary, verseFor } from "./verses";
 
 export interface OmikujiResultView {
@@ -29,15 +27,12 @@ export interface OmikujiResultView {
   inkAlt: string;
   remainingToday: number;
   shareId: string;
-  burned: boolean;
 }
 
-/** 결과·공유 페이지의 의존성. `burns` 가 null 이면 태운 시각을 null 로 본다. */
+/** 결과·공유 페이지의 의존성이다. */
 export interface OmikujiPageDeps {
   store: DrawStore;
-  burns: OmikujiBurnStore | null;
   clock: Clock;
-  config: MonetizationConfig;
   cookieHeader: string | null;
   siteOrigin: string;
 }
@@ -64,7 +59,6 @@ export async function loadResultView(
     inkAlt: OMIKUJI_RESULT_COPY_KO.inkAlt[record.grade],
     remainingToday: await remainingFor(store, token, record.kstDay),
     shareId: await store.ensureShareId(record.drawId),
-    burned: false,
   };
 }
 
@@ -81,14 +75,10 @@ export interface OmikujiSharedView {
   readingSummary: string;
   inkSrc: string;
   inkAlt: string;
-  burned: boolean;
   previewPath: string;
 }
 
-/**
- * 공유 ID 로 읽은 뽑기를 공유 보기로 바꾼다. 꼴이 틀린 ID·기록 없음·글 번호가 풀에 없음은 모두 null(404)이다.
- * 재 상태여도 단계·시조는 실제 값으로 채운다. 숨기는 일은 컴포넌트가 한다.
- */
+/** 공유 ID 로 읽은 뽑기를 공유 보기로 바꾼다. 꼴이 틀린 ID·기록 없음·글 번호가 풀에 없음은 모두 null(404)이다. */
 export async function loadSharedView(
   shareId: string,
   deps: Partial<OmikujiPageDeps> = {},
@@ -98,8 +88,6 @@ export async function loadSharedView(
   if (record === null) return null;
   const verse = verseFor(record.grade, record.verseNo);
   if (verse === null) return null;
-  const burns = deps.burns === undefined ? getOmikujiBurnStore() : deps.burns;
-  const burned = burns !== null && (await burns.findBurn(record.drawId)) !== null;
   return {
     kstDay: record.kstDay,
     grade: record.grade,
@@ -108,7 +96,6 @@ export async function loadSharedView(
     readingSummary: readingSummary(verse.reading),
     inkSrc: inkArtSrc(record.grade),
     inkAlt: OMIKUJI_RESULT_COPY_KO.inkAlt[record.grade],
-    burned,
-    previewPath: burned ? OMIKUJI_BURNED_PREVIEW_PATH : omikujiPreviewPath(record.grade, record.verseNo),
+    previewPath: omikujiPreviewPath(record.grade, record.verseNo),
   };
 }

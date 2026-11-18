@@ -189,7 +189,7 @@ describe.each(["memory", "sqlite", "file"] as const)("결과 화면 값 읽기(%
     expect(await world.store.listShareRows()).toHaveLength(1);
   });
 
-  it("맞는 토큰으로 읽으면 남은 횟수와 단계 이름과 그림 경로가 그 뽑기 값이고 재 상태가 아니다", async () => {
+  it("맞는 토큰으로 읽으면 남은 횟수와 단계 이름과 그림 경로가 그 뽑기 값이다", async () => {
     const world = createOmikujiTestWorld({ db });
     await seedOmikujiDraw(world, { token: TOKEN, kstDay: DAY, drawIndex: 2, grade: "daeun", verseNo: 1 });
 
@@ -202,7 +202,6 @@ describe.each(["memory", "sqlite", "file"] as const)("결과 화면 값 읽기(%
       gradeName: "대운",
       inkSrc: "/omikuji/ink/daeun.webp",
       remainingToday: 1,
-      burned: false,
     });
     expect(view?.verse.no).toBe(1);
   });
