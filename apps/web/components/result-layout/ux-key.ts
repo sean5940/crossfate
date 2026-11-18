@@ -1,4 +1,4 @@
-import type { FixedJudgmentGroup } from "@/server/result-view/assemble";
+import type { FixedJudgmentGroup, SubtypeGroup } from "@/server/result-view/assemble";
 
 // TASK-0a 스텁. 몸체는 구현 task 가 채운다(ADR-0016 6절).
 export type ResultScreen = "01" | "02" | "03";
@@ -69,6 +69,11 @@ export type SourceNoteElement =
 /** 근거 보기 출처 줄 요소의 UX Key(ADR-0040 6절). */
 export function sourceNoteUxKey(element: SourceNoteElement): string {
   return `ux.epic_20261115_i2.01.${element}`;
+}
+
+/** 세부형 문장 묶음 요소의 UX Key(ADR-0039 6절). */
+export function subtypeUxKey(element: SubtypeGroup): string {
+  return `ux.epic_20261116.01.${element}`;
 }
 
 /** 출처 줄 바깥 요소가 어느 판정의 줄인지 다는 속성 이름. */
