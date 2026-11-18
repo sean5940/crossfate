@@ -1,0 +1,252 @@
+<!-- template: impl-plan/v1.3 -->
+---
+doc-type: impl-plan
+template-version: impl-plan/v1.3
+created: 2026-11-18
+last-reviewed: 2026-11-18
+status: active
+epic-key: epic-20261116
+task-id: TASK-0a
+input-docs:
+  - .planning/epics/epic-20261116/brief.md
+  - .planning/epics/epic-20261116/tasks/TASK-0a.md
+  - .planning/epics/epic-20261116/context/TASK-0a.md
+related: []
+supersedes: null
+superseded-by: null
+---
+
+# Impl: TASK-0a 세부형 자르기 표 SUBTYPE_SPEC 을 604명 표본으로 박고 6절 심볼과 시험 도움 모듈을 두며 바꾸기 전 기준·옛 결과 덤프를 뽑는다
+
+## 판정 요약
+
+- 만드는 것: 사용자에게 보이는 변화가 없는 scaffold. 새 파일 26개와 기존 파일 12곳의 export·칸·스텁. 18 batch 를 세 단계로 나눈다. 1단계는 새 파일만으로 자르기와 V5 판정을 한다. 2단계는 새 파일만 있는 상태에서 기준을 뽑는다. 3단계가 기존 파일을 고친다.
+- 지금 판정할 것:
+  - 기준 덤프 스크립트는 평 Node 로 결과·궁합·유형 페이지 렌더(TSX)와 공유 그림(`opengraph-image.tsx`)을 읽지 못한다. S4a 사본 7절 4는 스크립트가 직접 부르는 것으로 적었다. 이 계획은 스크립트를 Node 발사기로 두고 렌더는 vitest 수집 파일(batch 8)이 하게 한다(A1). 명령 모양은 V3 그대로다.
+  - `subtypeSnapshot`·`countSubtypeChanges`·`observeSubtypeScreen` 은 `reading.subtype` 과 `subtypeUxKey` 가 있어야 컴파일된다. 3단계 batch 17 에 둔다(A6).
+  - `typeCodeOf` 는 narrate 의 비공개 `TYPE_PART_CODE` 를 export 하지 않고 같은 표를 둔다. 32 유형에서 `type32` 와 같은지 단위 시험으로 본다(A4).
+  - 새 파일끼리의 import 는 상대 경로로 쓰고 batch 11·12 에서 패키지 이름으로 바꾼다(A5).
+- 남은 위험:
+  - V5 (3)(`reactionWithoutTypeSentence.count > 0`)이 거의 확실히 걸린다(A3·R1). 그러면 batch 5 끝에서 `BLOCK_REASON=spec_gap` 으로 멈추고 batch 6 이후는 상류 답 뒤 재개한다.
+  - 기준 덤프의 공유 그림 sha256 은 vitest 안 Satori 결과라 같은 환경에서 두 번 같아야 V3 가 선다(R2). 이 세션은 코드를 돌리지 못해 Node 실행은 미확인이다(이 기계 22.19.0. `.nvmrc` 22.23.4).
+  - 인수 시험 3곳의 `ResultReading` 리터럴에 `subtype` 칸이 없다. 운영 코드는 그 칸을 읽지 않아 동작은 같다(R4).
+  - `verify_gate_mapping.py` 는 Bash 거부로 돌리지 못했다. 배정은 손으로 확인했다. 오케스트레이터가 `GATE_MAPPING=green` 을 확인해야 한다.
+
+| 미결 사안 | 대기처 | 필요한 조치 |
+|---|---|---|
+
+## 1. 가정·전제
+
+- A1 (Node 와 렌더): `node apps/web/scripts/*.ts` 는 Node 22.23.4 에서 타입 제거만으로 돈다. 근거는 `apps/web/scripts/ops/__tests__/node-entry.test.ts` 와 선례 `calibrate-timing.ts`·`dump-judgment-base.ts` 머리 주석이다. 22.18 부터 기본이라 이 기계 22.19.0 도 같다. 선례 규칙을 따른다.
+  - 진입 파일의 정적 import 는 `import type` 과 `.ts` 를 붙인 상대 경로(`./ops/ops-cli.ts`)만 쓴다. 패키지·`@/` 별칭·확장자 없는 상대 경로는 `register(new URL("./ops/alias-hook.mjs", import.meta.url))` 뒤에 동적 `import()` 로 가져온다. `enum` 과 매개변수 속성은 쓰지 않는다.
+  - `.tsx` 는 Node 가 읽지 못한다. 결과·궁합·유형 페이지 요소와 `opengraph-image.tsx` 는 TSX 와 `server-only` 를 끌고 온다. 렌더 선례(`test-support/epic-20261104/screens.ts` 의 `screenTextForTest`·`fetchOgImageForTest`)도 vitest 의 `vi.mock` 위에서만 돈다.
+  - 그래서 렌더가 드는 `currentSubtypeRegression()` 은 vitest 전용이다. 발사기 `dump-subtype-regression.ts` 는 `process.execPath` 로 vitest(`createRequire(import.meta.url).resolve("vitest/vitest.mjs")`)를 별도 설정으로 띄우고 결과를 임시 파일 JSON 으로 받는다. 설정은 수집 파일만 `include` 하고 그 이름이 `*.test.ts` 가 아니라 CIC-0001 에 잡히지 않는다. 이 길이 막히면 `BLOCK_REASON=spec_gap`(사유: 렌더 경로)으로 멈춘다.
+- A2 (기준 커밋): epic root `e5642f19` 의 40자는 `e5642f19b8542d51782f4f6e2f53b55c8b6a25f1` 이다. cut base `a94fcb42` 는 그 바로 아래이고 `git diff --stat e5642f19 a94fcb42` 가 `.planning` 14개 파일뿐이라 `apps`·`packages` 는 같다. `--base-commit` 에는 epic root 40자를 준다. 가드는 `git diff --name-only --diff-filter=MDR <sha> -- apps packages` 가 비어야 통과다. 새 파일은 `A` 라 걸리지 않는다.
+- A3 (유형 단위 판정): 정적 읽기로 `TYPE_SENTENCE_JUDGMENTS = { personality: ["domain:A"], wealth: ["domain:B"] }` 와 `WEALTH_SECTION_ID = "domain_b"` 가 나온다.
+  - 근거: `profile.ts:257-294` 가 영역 문장 `domain:<영역>_<positive|negative>` 를 영역 평균 부호로 고르고 그 부호는 `typeKeyOf`(`keys.ts:62-77`)의 그 영역 칸과 같다.
+  - 성격 `others` 의 slot 0·1 은 늘 `domain:A_*` 이고 재물 구획 `domain_b`(`result-reading.ts:35-40`)의 slot 0·1 도 늘 `domain:B_*` 다. 두 절의 `withTypeSentence` 는 0 이 아니다.
+  - `FIXED_SYSTEMS` 는 빈 목록이라(`row-builders.ts` 의 `unverifiableRow`) 겹침은 「없음」이다.
+  - 영역 쪽과 같은 방향 소축이 둘 이상이면 `pickReactionItems` 의 앞 4개가 모두 `axis:` 문장이다(V5 (3) 예상).
+  - 워커는 같은 파일을 열어 확인한다. 시험(batch 3)이 값을 데이터로 다시 고정한다.
+- A4 (유형 코드): `typeCodeOf(typeKey)` 는 `profile.ts:65` `TYPE_PART_CODE`(발산 out·축적 acc·순환 cir·속전 fast·만전 slow·확장 exp·심화 dep·만기 late·조기 early)를 다섯 칸마다 옮겨 `-` 로 잇는다. 없는 낱말이면 던진다. `profile.ts` 는 고치지 않는다. 시험은 `syntheticSample604()` 에서 유형 키마다 첫 사람을 골라 `buildReadingBundle(...).type32` 와 견준다. 코드는 100자 이하이고 항목 키 `subtype32:<코드>:<slot>` 은 `ITEM_KEY_PATTERN`(`reaction-items.ts:5`)과 128자에 든다.
+- A5 (import 경로): 1·2단계 새 파일이 axes·narrate 의 새 모듈을 쓸 때는 `../../../../packages/axes/src/subtypes` 처럼 상대 경로(확장자 없음)나 `import type` 으로 쓴다. tsconfig 가 composite 가 아니고 `noEmit` 이라 타입 검사를 통과한다. 평 Node 에서는 alias hook 이 푼다.
+- A6 (stub 시점): `ResultReading.subtype` 은 batch 13 에서 필수 칸이 된다. 그 전에는 `reading.subtype.code` 를 읽는 `subtypeSnapshot` 과 `subtypeUxKey` 를 쓰는 `observeSubtypeScreen` 을 만들 수 없다.
+- A7 (buildResultReading 스텁): 넷째 인자는 `yearOrOptions?: number | ResultReadingOptions`(`{ subtypeSentences?: boolean; summaryYear?: number }`)다. 숫자면 `summaryYear` 로 쓰고 객체면 `summaryYear` 만 꺼낸다. `subtypeSentences` 는 읽지 않는다. `applySubtypeSentences` 와 `computeAxes` 는 부르지 않는다(연결은 TASK-3 몫이다). `reading.subtype` 은 `buildReadingBundle` 의 읽기 리터럴에 `{ code: "", typeKey: typeKeyOf(cross.verdicts), n: 1, axis: SUB_AXIS_IDS[0]! }` 로 싣는다.
+- A8 (호출처, 2.4): `buildResultReading` 의 운영 호출은 `result-reading-source.ts` 하나다(결과 페이지와 반응 API 가 `getResultReadingSource()` 로 쓴다. 기본값 유지). 그 밖은 `test-support/judgment-golden.ts:61`·`timing-sample.ts` 의 `typeSnapshot` 과 시험이다. 두 test-support 파일에 `{ subtypeSentences: false }` 를 넘긴다(batch 16). `buildReadingBundle` 직접 호출처 넷(`investment-advice.ts`·`korean-sentences.ts`·`selection-snapshot.ts`·`judgment-regression.ts`)은 `options` 를 받지 않아 안 고친다.
+- A9 (짝): `SUBTYPE_REGRESSION_PAIRS` 는 8쌍(같은 대유형 4 + 다른 대유형 4. id `sp01`~`sp08`)이다. task 가 개수를 정하지 않아 관습적인 값으로 둔다.
+- A10 (UI 아님): 화면을 바꾸지 않는다. brief 「UX 요지」와 맞출 것은 `subtypeUxKey(element)` 의 `ux.epic_20261116.01.<element>`(brief 4.1·4.3)와 「모양 없는 묶음」뿐이고 context 6절과 같다. 다만 UXDR-0031 사본 blob 이 context 표(`5b94a85f`)와 brief 3절(`761f70f7`)에서 다르다. Key 꼴과 묶음 정의는 같아 막지 않는다.
+- A11 (시험 이름): ADR 6절의 영어 이름(`subtype spec covers sample` 등)을 `it` 이름으로 그대로 쓴다. 골든 TC 가 이름을 찾는다. 나머지 이름과 주석은 한국어 평서문이다.
+
+## 2. 영향 파일
+
+대괄호는 만들거나 고치는 batch 다. 새 파일 디렉터리 가운데 `__tests__` 들은 이미 있고 `packages/narrate/src/subtypes` 와 `apps/web/test-support/__collect__` 만 새로 만든다. 같은 이름의 파일은 아직 없다(디렉터리 목록으로 확인).
+
+1·2단계 새 파일
+
+| 파일 | 변경 종류 | 사유 | 출처 |
+|---|---|---|---|
+| `packages/axes/src/subtypes.ts` | 신규 | 6절 axes 심볼 [B1]. `SUBTYPE_SPEC` 값 [B5]. export [B11] | read |
+| `packages/axes/src/__tests__/subtypes.test.ts` | 신규 | `chooseSubtypeRule` 시험 [B1]. `subtypeOf` 경계 [B5] | read |
+| `packages/narrate/src/subtypes/subtype-sentences.ts` | 신규 | 6절 narrate 심볼. 자료만 빈 기록 [B2] | read |
+| `packages/narrate/src/subtypes/data/types-01-16.ts` · `types-17-32.ts` | 신규 | 로캘마다 유형 앞 16·뒤 16 의 빈 기록 [B2] | read |
+| `packages/narrate/src/__tests__/subtype-sentences.test.ts` | 신규 | `sharedTypeSentences`·`normalizeSentenceForOverlap` [B2] | read |
+| `apps/web/server/result-view/subtypes.ts` | 신규 | 6절 web 심볼(`server-only` 없음) [B3] | read |
+| `apps/web/server/result-view/__tests__/subtypes.test.ts` | 신규 | 단위 시험 셋과 값 고정 [B3] | read |
+| `apps/web/scripts/calibrate-subtypes.ts` | 신규 | 2.2 절차·`reach`·`--check` [B4] | read |
+| `apps/web/scripts/ops/__tests__/calibrate-subtypes.test.ts` | 신규 | 종료 코드(주입)와 Node 직접 실행. 선례 `calibrate-timing.test.ts` 자리 [B4] | read |
+| `.planning/epics/epic-20261116/impl/calibrate-subtypes.json` | 신규 | 스크립트 출력 [B5] | read |
+| `apps/web/test-support/subtype-sample.ts` | 신규 | `subtypeCoverage`·`subtypeFixtureInputs`·`SUBTYPE_REGRESSION_PAIRS` [B6]. 스냅숏 둘 [B17] | read |
+| `apps/web/test-support/__tests__/subtype-sample.test.ts` | 신규 | `subtype spec covers sample`·픽스처 꼴 [B6]. 스냅숏 [B17] | read |
+| `apps/web/test-support/subtype-regression.ts` | 신규 | 상수·타입·읽기·`currentSubtypeRegression`·`diffOutsideSubtype` [B7] | read |
+| `apps/web/test-support/__tests__/subtype-regression.test.ts` | 신규 | `diffOutsideSubtype` [B7] | read |
+| `apps/web/test-support/__collect__/subtype-regression.collect.ts` | 신규 | vitest 수집 파일 [B8] | read |
+| `apps/web/test-support/__collect__/vitest.collect.config.ts` | 신규 | `@` 별칭·`include`·긴 시험 한도 [B8] | read |
+| `apps/web/scripts/dump-subtype-regression.ts` | 신규 | 발사기. 인자·가드·vitest 호출·쓰기·`--check` [B9] | read |
+| `apps/web/scripts/ops/__tests__/dump-subtype-regression.test.ts` | 신규 | 인자·가드 종료 1(주입)·Node 직접 실행 [B9] | read |
+| `apps/web/test-support/__fixtures__/subtype-regression-base.json` · `legacy-subtype-results.json` | 신규 | 기준과 옛 결과 덤프(출력물) [B10] | read |
+| `apps/web/test-support/__tests__/subtype-regression-base.test.ts` | 신규 | 덤프 꼴 [B10] | read |
+
+3단계 기존 파일 수정과 마지막 새 파일
+
+| 파일 | 변경 종류 | 사유 | 출처 |
+|---|---|---|---|
+| `packages/axes/src/index.ts` | 수정 | `export * from "./subtypes";` [B11] | read |
+| `packages/narrate/src/index.ts` | 수정 | `export * from "./subtypes/subtype-sentences";` [B11] | read |
+| `apps/web/server/result-view/result-reading-source.ts` | 수정 | `ResultReading.subtype` 필수 칸(타입만 import) [B13] | read |
+| `apps/web/server/result-view/result-reading.ts` | 수정 | `ResultReadingOptions`·넷째 인자·`subtype` 스텁 [B13] | read |
+| `apps/web/server/result-view/__tests__/result-reading.test.ts` | 수정 | 키 목록 시험을 기존 칸만 견주게 고치고 스텁·인자 시험을 더함 [B13] | read |
+| `apps/web/server/result-view/__tests__/assemble.test.ts` | 수정 | 생성 함수 `readingWith`(49행)가 `subtype` 을 채움. 기대값 그대로 [B13] | read |
+| `apps/web/server/result-view/subtype-reading.ts` | 신규 | `applySubtypeSentences` 스텁 [B14] | read |
+| `apps/web/server/result-view/assemble.ts` | 수정 | `SubtypeGroup`·`SubtypeRun`·`subtypeRunsOf`(빈 배열)·`subtypeRuns?` [B14] | read |
+| `apps/web/components/result-layout/ux-key.ts` | 수정 | `subtypeUxKey`(실제) [B14] | read |
+| `apps/web/components/result-layout/SectionSentences.tsx` | 수정 | `subtypeRuns?` prop 을 타입에만 더함. 마크업 그대로 [B14] | read |
+| `apps/web/server/results/korean-sentences.ts` | 수정 | 한국어 `SUBTYPE_SENTENCES` 문장을 목록에 포함(지금 0개) [B15] | read |
+| `apps/web/test-support/judgment-golden.ts` · `timing-sample.ts` | 수정 | `{ subtypeSentences: false }` [B16] | read |
+| `apps/web/test-support/subtype-screen.ts` | 신규 | `observeSubtypeScreen` [B17] | read |
+| `apps/web/test-support/__tests__/subtype-screen.test.ts` | 신규 | 렌더 연결 스모크 한 건 [B17] | read |
+| `apps/web/test-support/__tests__/adr-0039-exports.test.ts` | 신규 | 6절 export 표와 스텁 상태. 선례 `adr-0040-exports.test.ts` [B18] | read |
+
+새 파일 가운데 상대 import 가 남은 것(`subtype-sentences.ts`·web `subtypes.ts`·`calibrate-subtypes.ts`·`subtype-sample.ts`·`subtype-regression.ts`)은 패키지 이름으로 바꾼다 [B11·B12].
+
+비인수 단위 시험(CIC-0001)이 가는 시험 파일
+
+| 시험 | 시험 파일 | batch |
+|---|---|---|
+| `subtype spec covers sample` | `apps/web/test-support/__tests__/subtype-sample.test.ts` | 6 |
+| `subtype codes fit item key and ga4 value` | `apps/web/server/result-view/__tests__/subtypes.test.ts` | 3 |
+| `subtype source maps to type axis` | 같은 파일 | 3 |
+| `chooseSubtypeRule` 절차(동점·후보 없음 null) | `packages/axes/src/__tests__/subtypes.test.ts` | 1 |
+| `isTypeSentenceSource` 가 `<영역>_nuance` 에 거짓 | `apps/web/server/result-view/__tests__/subtypes.test.ts` | 3 |
+| 6절 export 표 | `apps/web/test-support/__tests__/adr-0039-exports.test.ts` | 18 |
+| 픽스처 꼴(64개·코드 집합·짝 종류) | `apps/web/test-support/__tests__/subtype-sample.test.ts` | 6 |
+| 덤프 꼴(32행·`inputId`·유형 키 집합) | `apps/web/test-support/__tests__/subtype-regression-base.test.ts` | 10 |
+
+**손대지 말 것**: `computeAxes` 반환 꼴. `SUB_AXIS_IDS`·`TYPE_KEYS`. `packages/narrate/src/profile.ts`. `packages/narrate/src/locales`·`packages/engines`·`packages/match`. `apps/web/lib/analytics`(`events.ts` 포함)와 `apps/web/components/reactions`. `ResultBody.tsx`. `getResultReadingSource` 가 넘기는 `kstYear(now)`. `apps/web/server/results/__fixtures__/selection-base.json`. `seedLegacyResults(db)` 를 인자 하나로 부르는 기존 시험. `test/acceptance/**`·`integration_test/acceptance/**`·`ultra.config.json`·`.github/workflows/**`.
+
+## 3. Commit 로드맵
+
+한 batch 는 한 commit 이다. 순서는 task Notes 의 (1)(2)(3)이고 바꾸지 않는다. 6절 기록 갱신은 해당 batch 커밋에 같이 넣고 파일 수에 세지 않는다.
+
+| Batch | 제목 | 포함 파일 | 검증 |
+|---|---|---|---|
+| 1 | [1단계] axes 절차와 타입 | `packages/axes/src/subtypes.ts`(`SUBTYPE_SPEC` 은 `{}`. `subtypeOf` 는 표에 없으면 던진다)·`packages/axes/src/__tests__/subtypes.test.ts` | `corepack pnpm test packages/axes`. `chooseSubtypeRule`: 같은 소축 안 동점이면 작은 v. 소축 사이 점수 동점이면 `SUB_AXIS_IDS` 앞쪽. 값 하나뿐인 소축 제외. 1명·빈 목록·모두 같은 값이면 null. E2·E3 는 점수가 커도 제외. 정확히 반으로 갈리는 값 |
+| 2 | [1단계] narrate 세부형 문장 틀 | `packages/narrate/src/subtypes/subtype-sentences.ts`·`data/types-01-16.ts`·`data/types-17-32.ts`·`packages/narrate/src/__tests__/subtype-sentences.test.ts` | `corepack pnpm test packages/narrate`. `sharedTypeSentences` 는 32 유형×두 절×ko·en 길이 7이고 앞 두 칸이 제목줄·설명이며 A칸·B칸 쪽이 맞다. `normalizeSentenceForOverlap` 은 공백·구두점·기호를 지우고 en 은 소문자로 바꾸며 한글은 보존한다. 자료가 비어 `subtypeSentences` 는 빈 목록이고 `subtypeSentenceOverlaps()` 는 `[]` 다 |
+| 3 | [1단계] web `subtypes.ts` | `apps/web/server/result-view/subtypes.ts`·`apps/web/server/result-view/__tests__/subtypes.test.ts` | `corepack pnpm test apps/web/server/result-view`. 코드 64개 유일·`ITEM_KEY_PATTERN`·128자·100자. `traitAxisOfSource` 가 `type` 이고 `variantOfSource` 는 왕복한다. `isTypeSentenceSource` 는 `domain:A_positive` slot 0 에서 참이고 `domain:A_nuance`·`axis:A1_positive`·다른 절 열쇠에서 거짓이다. `typeCodeOf` 32개가 `type32` 와 같다. 604명 `ko` 읽기에서 참인 문장의 글이 `sharedTypeSentences(...)[slot]` 과 같다. `WEALTH_SECTION_ID` 구획이 읽기에 있다. 판정 열쇠가 `JUDGMENT_AUDIT` 의 성격·재물 영역 행(`subAxis` null)이다 |
+| 4 | [1단계] 자르기 스크립트 | `apps/web/scripts/calibrate-subtypes.ts`·`apps/web/scripts/ops/__tests__/calibrate-subtypes.test.ts` | 시험: 인자 오류(둘 다 줌·둘 다 없음)면 종료 1. 나눌 수 없는 유형(주입)이면 종료 1과 표준 오류에 유형 키·표본 수. `--check` 가 표와 다르면 종료 1. 인자 없이 띄우면 사용법 줄. 출력 JSON 은 `{ spec, coverage, scores, reach }`(나눌 수 없는 유형이 있으면 `unsplittable` 추가). 표준 출력에 유형별 한 줄(키·소축·자르는 값·두 세부형 인원)과 `FIXED_SYSTEMS` 겹침 |
+| 5 | [1단계] 표 박기와 V5 판정 | `packages/axes/src/subtypes.ts`(`SUBTYPE_SPEC` 32키)·`packages/axes/src/__tests__/subtypes.test.ts`(`subtypeOf`)·`.planning/epics/epic-20261116/impl/calibrate-subtypes.json` | `node apps/web/scripts/calibrate-subtypes.ts --out .planning/epics/epic-20261116/impl/calibrate-subtypes.json` 의 표를 `SUBTYPE_SPEC` 으로 옮긴다. `--check` 종료 0. `corepack pnpm test packages/axes`. `subtypeOf`: 값이 자르는 값보다 작으면 1 같거나 크면 2(정확히 같은 값과 바로 아래 값). 32키 전부 표에 있고 `axis` 가 E2·E3 가 아니며 `cut` 이 유한. 끝에 「V5 판정 단계」 |
+| 6 | [2단계] 표본 도움 | `apps/web/test-support/subtype-sample.ts`·`apps/web/test-support/__tests__/subtype-sample.test.ts` | `corepack pnpm test apps/web/test-support/__tests__/subtype-sample.test.ts`. `subtype spec covers sample`(유형마다 코드 2개·`SUBTYPE_CODES` 마다 1명 이상·`missing` 빈 목록). `subtypeFixtureInputs()` 64개·코드 집합이 `SUBTYPE_CODES`·코드마다 표본 id 순 첫 사람. `SUBTYPE_REGRESSION_PAIRS` 8쌍·id 가 픽스처에 있고 두 종류 짝이 각각 하나 이상 |
+| 7 | [2단계] 기준 도움 | `apps/web/test-support/subtype-regression.ts`·`apps/web/test-support/__tests__/subtype-regression.test.ts` | `corepack pnpm test apps/web/test-support/__tests__/subtype-regression.test.ts`. `diffOutsideSubtype`: 같으면 `[]`. 글·출처·길이가 다르면 경로. `baseCommit` 만 다르면 `[]`. `subtype32` 출처 문장은 성격·재물 안에서 견주지 않는다. `nonTypeSentencesInSubtypeSections` 에는 `isTypeSentenceSource` 가 거짓이고 `system` 도 `subtype32` 가 아닌 문장만 담는다. `currentSubtypeRegression()` 은 `fixtureDb()` 를 초기화하고 픽스처 결과·궁합을 저장한 뒤 읽는다. 부르는 쪽이 `vi.mock` 을 건다(머리 주석) |
+| 8 | [2단계] 수집 파일 | `apps/web/test-support/__collect__/subtype-regression.collect.ts`·`apps/web/test-support/__collect__/vitest.collect.config.ts` | 수집 파일이 `fixed-judgment-screen.test.ts` 와 같은 대역(`server-only`·`next/headers`·`next/navigation`·`@/lib/db`)을 걸고 `currentSubtypeRegression()` 결과를 `SUBTYPE_REGRESSION_OUT` 경로에 쓴다. `process.execPath` 로 `vitest.mjs run --config .../vitest.collect.config.ts` 를 한 번 돌려 파일이 생기는지 보고 `vitest list` 에 이 파일이 없는지 본다 |
+| 9 | [2단계] 덤프 발사기 | `apps/web/scripts/dump-subtype-regression.ts`·`apps/web/scripts/ops/__tests__/dump-subtype-regression.test.ts` | 시험: 인자 오류면 종료 1. 가드(`git diff` 결과 주입)가 비어 있지 않으면 종료 1 이고 아무것도 쓰지 않는다. `--check` 는 가드 없이 `diffOutsideSubtype` 로 견주고 차이 경로를 내며 종료 1. Node 직접 실행 사용법 줄. `--base-commit` 은 40자 16진수만 받는다 |
+| 10 | [2단계] 기준 뽑기 | `apps/web/test-support/__fixtures__/subtype-regression-base.json`·`apps/web/test-support/__fixtures__/legacy-subtype-results.json`·`apps/web/test-support/__tests__/subtype-regression-base.test.ts` | 아래 「기준 뽑는 절차」. `corepack pnpm test apps/web/test-support/__tests__/subtype-regression-base.test.ts` |
+| 11 | [3단계] 패키지 export | `packages/axes/src/index.ts`·`packages/narrate/src/index.ts`·`packages/narrate/src/subtypes/subtype-sentences.ts` | `corepack pnpm typecheck` |
+| 12 | [3단계] 상대 경로를 패키지 이름으로 | `apps/web/server/result-view/subtypes.ts`·`apps/web/scripts/calibrate-subtypes.ts`·`apps/web/test-support/subtype-sample.ts`·`apps/web/test-support/subtype-regression.ts` | `corepack pnpm typecheck`. `corepack pnpm test packages/axes packages/narrate apps/web/server/result-view apps/web/test-support/__tests__`. 두 스크립트의 `--check` 종료 0 |
+| 13 | [3단계] 읽기 칸과 옵션 | `apps/web/server/result-view/result-reading-source.ts`·`apps/web/server/result-view/result-reading.ts`·`apps/web/server/result-view/__tests__/result-reading.test.ts`·`apps/web/server/result-view/__tests__/assemble.test.ts` | `corepack pnpm test apps/web/server/result-view`. 키 목록 시험은 `timing`·`typeKey`·`subtype` 을 빼고 견준다(기대 배열 그대로). 새 시험: `subtype` 이 `{ code: "", typeKey: reading.typeKey, n: 1, axis: SUB_AXIS_IDS[0] }`. 넷째 인자 `2027` 과 `{ summaryYear: 2027 }` 이 같은 읽기. `{ subtypeSentences: false }` 와 기본의 문장이 같다 |
+| 14 | [3단계] 화면 쪽 스텁 심볼 | `apps/web/server/result-view/subtype-reading.ts`·`apps/web/server/result-view/assemble.ts`·`apps/web/components/result-layout/ux-key.ts`·`apps/web/components/result-layout/SectionSentences.tsx` | `corepack pnpm typecheck`. `corepack pnpm test apps/web/server/result-view apps/web/components/result-layout`. 기존 마크업 시험이 그대로 통과한다. 값 고정은 batch 18 이 맡는다 |
+| 15 | [3단계] 한국어 문장 목록 | `apps/web/server/results/korean-sentences.ts` | `corepack pnpm test apps/web/server/results`(`korean-style.test.ts` 키 유일 검사 포함. `selection-base.json` 그대로). 키는 `subtype:<유형 키>:<n>:<절>[<i>]` 꼴. 목록 길이 그대로 |
+| 16 | [3단계] 호출처 인자 | `apps/web/test-support/judgment-golden.ts`·`apps/web/test-support/timing-sample.ts` | `corepack pnpm test apps/web/test-support apps/web/server/results` |
+| 17 | [3단계] 읽기 칸을 쓰는 시험 도움 | `apps/web/test-support/subtype-sample.ts`·`apps/web/test-support/subtype-screen.ts`·`apps/web/test-support/__tests__/subtype-sample.test.ts`·`apps/web/test-support/__tests__/subtype-screen.test.ts` | `corepack pnpm test apps/web/test-support/__tests__`. `subtypeSnapshot` 의 `typeKey` 가 `computeAxes` 와 같고 `subtypeCode` 는 `""`. `countSubtypeChanges` 는 표본 8명×기준 시각 셋에서 `{ changed: [] }`. `observeSubtypeScreen` 은 한 픽스처를 렌더해 `subtypeCode` `""`·두 본문 목록 비어 있지 않음·두 묶음 `[]`. 구획 손잡이는 기존 Key 로 찾고 운영 컴포넌트에 더하지 않는다 |
+| 18 | [3단계] export 표와 전체 게이트 | `apps/web/test-support/__tests__/adr-0039-exports.test.ts` | `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base a94fcb421d48cbdca778730207bc74a9ec324924`. 두 스크립트 `--check`. V4 명령. 표 상태: `SUBTYPE_SENTENCES` 자료·`applySubtypeSentences`·`subtypeRunsOf`·`ResultReading.subtype` 값은 스텁이고 나머지는 실제 |
+
+**V5 판정 단계(batch 5 끝. 다음 batch 를 시작하기 전)**: 셈 값을 이 순서로 읽는다.
+1. `calibrate-subtypes` 종료 코드가 1 이면 (1) 「나눌 수 없는 대유형」(`[S2]`)이다. 유형 키와 표본 수를 사유에 적는다. `SUBTYPE_SPEC` 은 나뉜 유형까지만 박는다.
+2. `TYPE_SENTENCE_JUDGMENTS.personality` 나 `.wealth` 가 비었거나 `reach` 의 `withTypeSentence` 가 0 이면 (2) 「유형 단위 출처가 없을 때」(`[S0]`)다. 같은 대유형 안 성격·재물 문장 묶음 가짓수(604명을 유형 키별로 묶어 절마다 문장 출처 열쇠 집합의 크기)를 `/tmp` 임시 스크립트로 세어 함께 적는다.
+3. `reach.reactionWithoutTypeSentence.count > 0` 이면 (3) 「반응 항목에 세부형 문장이 없는 결과」(`[S2]`)다. 수와 `firstIds` 앞 다섯 id 를 적는다.
+
+하나라도 맞으면 batch 1~5 커밋과 아래 6절 확인 기록만 남기고 batch 6 은 시작하지 않은 채 `BLOCK_REASON=spec_gap` 으로 멈춘다. `pickReactionItems` 를 고치지 않고 소축 문장을 세부형 문장으로 바꾸지도 않는다(PRD N절·ADR-0039 2.4). 셋 다 아니면 batch 6 으로 간다.
+
+**기준 뽑는 절차(batch 10)**: batch 9 커밋이 HEAD 이고 `apps`·`packages` 의 기존 파일을 아직 고치지 않은 상태에서 한다.
+1. `git log --format=%H -n 1 HEAD` 를 기록한다. 이것이 「기준을 뽑은 커밋」이고 PR 본문에 적는다.
+2. `node apps/web/scripts/dump-subtype-regression.ts --base-commit e5642f19b8542d51782f4f6e2f53b55c8b6a25f1 --out apps/web/test-support/__fixtures__/subtype-regression-base.json --legacy-out apps/web/test-support/__fixtures__/legacy-subtype-results.json` 을 돌린다.
+3. 같은 명령을 `--out`·`--legacy-out` 만 `/tmp/subtype-regression-rerun/` 로 바꿔 한 번 더 돌리고 `cmp` 로 두 쌍이 같은지 본다.
+4. 가드 확인: `apps/web/server/result-view/result-reading.ts` 끝에 공백 한 줄을 더한 사본에서 2번 명령(출력은 `/tmp`)이 종료 1 로 멈추고 아무것도 쓰지 않는지 본 뒤 `git restore` 로 되돌린다.
+5. 두 파일 머리 `baseCommit`=epic root 40자·`referenceTime`=`2026-11-17T00:00:00+09:00`. `personal` 은 픽스처 64개×ko·en. `compat` 은 8쌍×ko·en. `typePages` 는 32 유형 키의 ko. 덤프는 32행(대유형마다 번호 1 픽스처. 행은 `id`·`input`·`createdAt`·`inputId`)이다.
+6. 기준을 뽑은 환경(OS·`process.version`·vitest 판)을 확인 기록에 적는다. 공유 그림 sha256 은 글꼴·렌더러가 같은 환경에서만 같다(ADR-0039 2.7).
+
+## 4. 검증 매핑
+
+한 V 에 행이 여럿이면 문구는 첫 행에만 옮기고 나머지 행은 「위 행과 같은 V」로 줄였다.
+
+| Task 검증 (Vn) | Batch | 게이트 | 시나리오 | 사람이 눈으로 확인할 것 |
+|---|---|---|---|---|
+| V1 | 18 | static | `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base a94fcb421d48cbdca778730207bc74a9ec324924` 의 install·typecheck·lint·build 단계. `git diff --stat epic/epic-20261116 -- test/acceptance integration_test/acceptance` 가 비어 있다(로컬 ref 가 없으면 `origin/epic/epic-20261116`) | CIC-0001 다섯 명령(`corepack pnpm install --frozen-lockfile --prefer-offline`, `corepack pnpm test --exclude '**/acceptance/**'`, `corepack pnpm typecheck`, `corepack pnpm --filter @crossfate/web lint`, `corepack pnpm build`)이 green 이다(`bash ~/.ai-config/scripts/ultra/gate_verify.sh`). 둘째 명령이 인수 테스트를 CI 필수 체크에서 빼는 명령이다(lite, `plan-infra-07`). `git diff --stat epic/epic-20261116 -- test/acceptance integration_test/acceptance` 출력이 비어 있다. |
+| V1 | 18 | unit | `corepack pnpm test --exclude '**/acceptance/**'` 전체. 기존 시험이 기대값 그대로 통과한다 | 위 행과 같은 V |
+| V2 | 5 | static | `node apps/web/scripts/calibrate-subtypes.ts --check` 종료 0(batch 12·18 에서 다시). 표준 출력 표의 유형별 한 줄을 PR 본문에 옮긴다 | `node apps/web/scripts/calibrate-subtypes.ts --check` 가 종료 0 이다. `corepack pnpm test packages/axes apps/web/server/result-view apps/web/test-support/__tests__` 가 통과하고 건너뜀이 0 이며 그 안에 2절 「비인수 단위 시험」 이 모두 돈다(`subtype spec covers sample` 은 604명 표본에서 유형마다 코드 둘, `missing` 빈 목록). PR 본문에 유형마다 가르는 소축·자르는 값·두 세부형 인원을 한 줄씩 적는다. |
+| V2 | 6 | unit | 위 세 경로 시험 전부(건너뜀 0). 2절 시험 표의 파일이다. `subtype spec covers sample` 은 batch 6. 절차·경계는 batch 1·5. 코드·출처·판정은 batch 3 | 위 행과 같은 V |
+| V3 | 10 | integration | 「기준 뽑는 절차」 2·3·4. 같은 명령 두 번의 출력이 `cmp` 로 같고 기존 파일을 고친 사본에서 종료 1 이다(실제 git·파일 입출력·vitest 자식 프로세스·Satori) | 바꾸기 전 기준이 기존 파일을 고치기 전 코드에서 나왔다. 기준을 뽑은 커밋에서 `node apps/web/scripts/dump-subtype-regression.ts --base-commit <epic root 40자 sha> --out apps/web/test-support/__fixtures__/subtype-regression-base.json --legacy-out apps/web/test-support/__fixtures__/legacy-subtype-results.json` 를 두 번 돌려(두 번째는 임시 디렉터리) 출력이 같다. 기존 파일 한 줄을 바꾼 작업 사본에서 같은 명령이 종료 1 로 멈춘다(확인 뒤 되돌린다). 두 파일의 `baseCommit` 이 그 sha(`git log --oneline -1 e5642f19` 로 확인)이고 `referenceTime` 이 `2026-11-17T00:00:00+09:00` 이다. 기준은 `personal` 에 픽스처 64개 × ko·en, `compat` 에 `SUBTYPE_REGRESSION_PAIRS` 전부 × ko·en, `typePages` 에 32 유형 키의 ko 를 담는다. 덤프는 32행이고 행마다 `inputId` 가 있다. PR 본문에 기준을 뽑은 커밋 sha 를 적는다. |
+| V3 | 10 | unit | `subtype-regression-base.test.ts`(꼴·머리)와 `dump-subtype-regression.test.ts`(가드 종료 1·인자) | 위 행과 같은 V |
+| V4 | 18 | integration | `node apps/web/scripts/dump-subtype-regression.ts --check` 종료 0(차이 경로 0개). 스텁을 더한 판에서 기준과 같은 값이 나온다 | 스텁을 더한 뒤에도 바뀐 것이 없다. `node apps/web/scripts/dump-subtype-regression.ts --check` 가 종료 0 이다(차이 경로 0개). `corepack pnpm test apps/web/server/results` 가 `selection-base.json` 을 고치지 않고 통과한다. `git diff --stat epic/epic-20261116 -- packages/narrate/src/locales packages/engines packages/match apps/web/lib/analytics apps/web/components/reactions` 출력이 비어 있다. 6절 심볼이 모두 그 경로에서 export 되고(`adr-0039-exports.test.ts`) PR 본문에 심볼마다 상태(실제·스텁)를 한 줄씩 적는다. `buildResultReading(input, 'ko', R0)` 의 `subtype.code` 는 빈 문자열이다(실제 세부형으로 채우지 않았다). |
+| V4 | 18 | static | 위 `git diff --stat` 출력이 비어 있고 `selection-base.json` 이 `git diff` 에 없다 | 위 행과 같은 V |
+| V4 | 18 | unit | `corepack pnpm test apps/web/server/results`. `adr-0039-exports.test.ts`(6절 심볼 export 표). `result-reading.test.ts`(스텁 `subtype.code` 가 `""`, batch 13) | 위 행과 같은 V |
+| V5 | 5 | static | `calibrate-subtypes.json` 의 `reach` 세 값과 종료 코드를 「V5 판정 단계」 조건식으로 읽는다. 4절 항목·`reach`·`FIXED_SYSTEMS` 겹침을 6절 확인 기록에 한 줄씩 적는다. 기록이 있는지는 PR 본문 확인 표에서 사람이 본다 | 확인 기록(`impl/TASK-0a.md`·PR 본문)에 `context/TASK-0a.md` 4절 확인 항목의 답과 `calibrate-subtypes.json` 의 `reach` 값, `FIXED_SYSTEMS` 와 `TYPE_SENTENCE_JUDGMENTS` 의 겹침(열쇠 목록이나 「없음」)이 한 줄씩 있다. batch 1 에서 아래 가운데 하나라도 맞으면 batch 1 커밋과 확인 기록만 남기고 그 뒤 batch 를 시작하지 않은 채 `BLOCK_REASON=spec_gap` 으로 멈추며 사유에 그 항목과 셈 값을 적는다: (1) `calibrate-subtypes` 가 종료 1(나눌 수 없는 대유형. 그 유형 키와 표본 수) → 상류 확인 요청 「나눌 수 없는 대유형」(`[S2]`), (2) `TYPE_SENTENCE_JUDGMENTS.personality` 나 `.wealth` 가 비거나 `reach` 의 `withTypeSentence` 가 0 인 절이 있음 → 「유형 단위 출처가 없을 때」(`[S0]`. 판정 열쇠 목록과 같은 대유형 안 성격·재물 문장 묶음 가짓수를 함께 적는다), (3) `reach.reactionWithoutTypeSentence.count` 가 0 보다 큼 → 「반응 항목에 세부형 문장이 없는 결과」(`[S2]`. 그 수와 앞 다섯 id). |
+
+## 5. 리스크·트레이드오프
+
+- R1 (V5 (3) 예상 적중): 같은 방향 소축이 둘 이상인 결과는 반응 항목 앞 4개가 모두 `axis:` 문장이라 세부형으로 바꿀 `domain:A` 문장이 없다. 대응은 계획된 정지다. batch 1~5 와 확인 기록만 남기고 상류 답((a) 성격 특징 목록 뒤쪽 세부형 문장을 앞 3~4 자리로 옮김 또는 (b) AC-006 을 좁힘)을 기다린다. 답을 받으면 batch 6 부터 재개한다.
+- R2 (렌더 기준의 환경 의존): 공유 그림 sha256 은 vitest 안 Satori 결과다. 유형 그림 자기 주소 fetch 가 실패하면 문양으로 물러서 다른 기계와 값이 다를 수 있다. 대응은 환경 기록과 두 번 돌려 `cmp` 하는 것이다. 렌더가 192개라 시간이 든다(공유 그림 144개·궁합 화면 16개·유형 페이지 32개). 수집 파일은 시험 한도를 크게 올린다. 세션 3600초 안에 못 끝내면 batch 단위로 끊어 `needs_human` 으로 보고한다.
+- R3 (공용 심볼 fan-in): graphify MCP 는 worktree 에서 hook 이 막아 못 불렀다(graphify skip 사유). Grep 으로 셌다. `ResultReading` 참조 파일은 13개이고 리터럴로 만드는 곳은 비인수 1곳(`assemble.test.ts:49`)이다. 나머지는 `as unknown as` 캐스트나 읽기다. `buildResultReading` 운영 호출과 `SectionSentences` 호출(`ResultBody.tsx:67`)은 각 1곳이다. 새 칸은 선택이거나 필수 칸 하나(`ResultReading.subtype`)라 caller 5곳 이하로 닫힌다. 필수 칸은 ADR 2.9 가 정했고 리터럴 1곳을 batch 13 에서 같이 고친다. caller 0 근거는 쓰지 않았다.
+- R4 (인수 시험 리터럴): `integration_test/acceptance/epic-20261104/task5-result.test.ts`·`integration_test/acceptance/result-expectation-gap/env.test.ts`·`test/acceptance/ad-open-global/task2-panel.test.tsx` 의 `ResultReading` 리터럴에는 `subtype` 이 없다. 인수 경로는 영향 밖이고 타입 검사 범위에도 없다. 대응은 base 와 같은 방식으로 돌려 달라지는 것이 있으면 확인 기록에 적고 TASK-0d 에 넘기는 것이다.
+- R5 (부동소수점 자르는 값): 소축 값은 정수 점수 합을 체계 수로 나눈 평균(−2~2)이라 JSON 왕복이 정확하다. 비교는 `< cut` 만 쓰고 `subtypeOf` 경계 시험이 `cut` 자신과 바로 아래 값을 본다.
+- R6 (시험 실행): `.worktrees/` 사본이 있으면 파일 저장소 시험이 거짓 실패한다(AGENTS.md). 첫 회차에만 실패하면 그 파일만 단독으로 다시 돌린다. 렌더가 드는 시험은 파일 머리에서 `vi.setConfig({ testTimeout: 60_000 })` 를 건다.
+- R7 (`typeCodeOf` 표 복제): 표가 둘이 된다. 32 유형에서 `type32` 와 같음을 보는 시험이 어긋남을 잡는다.
+
+## 6. 자가검증 기록
+
+<!--
+batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하면 증발한다.
+비어 있으면 `_N/A_` 로 채우지 않는다. 비어 있다는 것 자체가 미실행 신호다.
+`V 대조` 칸: V별 충족/미충족과 실제로 돌린 게이트. 배정을 바꿨으면 `V2 충족 · unit <파일> (재조정: <게이트> → unit. <사유>)`.
+`테스트` 칸: `~/.ai-config/references/test-conventions.md` 「보고」의 `테스트:`·`테스트 이름:`·`케이스 판단:`(상한 예외면 `모킹:`) 줄에 이어 `주석 문체:` 줄을 `<br>` 로 잇는다.
+-->
+
+| batch | V 대조 | graphify | revert-to-red | 테스트 |
+|---|---|---|---|---|
+| 1 | | | | |
+| 2 | | | | |
+| 3 | | | | |
+| 4 | | | | |
+| 5 | | | | |
+| 6 | | | | |
+| 7 | | | | |
+| 8 | | | | |
+| 9 | | | | |
+| 10 | | | | |
+| 11 | | | | |
+| 12 | | | | |
+| 13 | | | | |
+| 14 | | | | |
+| 15 | | | | |
+| 16 | | | | |
+| 17 | | | | |
+| 18 | | | | |
+
+확인 기록(V5. 워커가 채운다. 값은 N절 「Source 대조」의 정적 값과 같은지 다른지를 함께 적는다)
+
+| 항목 | 답 |
+|---|---|
+| 성격·재물 판정 열쇠(`TYPE_SENTENCE_JUDGMENTS`) | |
+| 재물 문장 구획 id(`WEALTH_SECTION_ID`) | |
+| 유형 키 → 유형 코드 대응표(32개) | |
+| 대유형별 공용 성격·재물 목록 길이(ko·en) | |
+| 소축 값 범위와 자료형 | |
+| `calibrate-subtypes` 출력(유형마다 소축·자르는 값·두 세부형 인원) | |
+| `reach` 세 값 | |
+| `FIXED_SYSTEMS` 와 `TYPE_SENTENCE_JUDGMENTS` 의 겹침 | |
+| 읽기 생성 함수 호출처와 `{ subtypeSentences: false }` 를 넘긴 곳 | |
+| 구획 본문 컴포넌트 이름 | |
+| 결과 읽기·`ANALYTICS_EVENT_PARAMS`·`trait_feedback` 을 통째로 견주는 기존 시험 파일 | |
+| `groupRuns` 가 main 에 있는지 | |
+| 배포 체크리스트 경로 | |
+| 기준을 뽑은 커밋 sha 와 환경 | |
+
+## N. Notes
+
+- 착수 지점: a94fcb42
+- stack_references: `~/.ai-config/stacks/nextjs/ui-guidelines.md`. UI 변경이 없어 대조 항목은 없다.
+- Source 대조(2026-11-18. context 5절 값과 이 worktree 의 Source). 같은 것: `computeAxes` 반환 꼴(`packages/axes/src/index.ts:134`). `SUB_AXIS_IDS` 19개와 `TYPE_KEYS` 32개(`TypeKey` 는 `string` 이라 부분 표를 받는다). `buildResultReading` 넷째 인자 `summaryYear?: number`(`result-reading.ts:223`). 재물 구획 id `domain_b`와 성격 구획 id `personality_features`(`assemble.ts:26`). `groupRuns`(main 에 있다)와 구획 본문 컴포넌트 `SectionSentences`(`ResultBody.tsx:67`). `FIXED_SYSTEMS` 빈 목록. `trait_feedback: ["axis","value"]`(`events.ts:72`)와 `ReactionItem.tsx:169` 의 `trackEvent`. 다른 것은 둘이다.
+  - `trait_feedback` 을 보내는 곳은 `ReactionItem.tsx:169` 이고 `ReactionList.tsx` 도 같은 이벤트를 언급한다(TASK-3 몫).
+  - 604명 표본의 출처는 `apps/web/test-support/timing-sample.ts` 의 `syntheticSample604()`(ADR-0026 2.6)다. id 는 `s000`~`s603` 이다.
+- 결과 읽기를 통째로 견주는 기존 시험(비인수): `result-reading.test.ts:57` 의 키 목록은 고치고 `assemble.test.ts:49` 의 `readingWith` 는 `subtype` 을 채운다. `result-reading-source.test.ts` 는 같은 코드가 만든 두 읽기끼리 견줘 그대로다. `timing-item.test.ts:19`·`handle-reaction.test.ts:22` 는 캐스트라 그대로다. 인수 3곳은 R4 다. `ANALYTICS_EVENT_PARAMS`·`trait_feedback` 을 통째로 견주는 시험(`apps/web/lib/analytics/__tests__/events.test.ts`·인수 `test/acceptance/epic-20261102/ga4-privacy.test.tsx:224` 등)은 TASK-3 이 고친다.
+- 배포 체크리스트: 이 에픽 폴더에는 아직 없다. 앞 에픽 선례는 `.planning/epics/epic-20261104/deploy-checklist.md` 이고 `apps/web/scripts/qa/__tests__/deploy-checklist.test.ts:9` 가 읽는다.
+- epic-20261115-i2 와의 순서: i2 는 이미 epic root 에 들어 있다. `FIXED_SYSTEMS` 가 비어 `TYPE_SENTENCE_JUDGMENTS` 와 겹치지 않는다. 겹치면 확인 기록에 열쇠를 적고 context 1절 마지막 항목대로 한다.
+- 정지 뒤 재개: V5 로 멈췄다면 상류 답 뒤 batch 6 부터 같은 브랜치에서 잇는다. 답이 `reach` 정의나 `isTypeSentenceSource` 를 바꾸면 batch 3·4·5 를 고치는 일이라 새 계획이 필요하다.
