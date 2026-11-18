@@ -83,7 +83,7 @@ describe("결과 본문 모델 조립", () => {
   it("창작자이고 특징이 6개면 앞 4개가 반응 항목이 되고 성격 설명 구획에는 나머지 특징과 기타만 담긴다", () => {
     const model = assemble(readingWith(6), { isCreator: true });
     expect(model.reactions?.items.map((i) => i.text)).toEqual(["특징0", "특징1", "특징2", "특징3"]);
-    expect(model.sections[0]).toEqual({
+    expect(model.sections[0]).toMatchObject({
       id: PERSONALITY_SECTION_ID,
       title: messages.personalityTitle,
       kind: "sentences",
@@ -164,6 +164,42 @@ describe("결과 본문 모델 조립", () => {
       ...EPIC_INPUT,
     });
     expect(model.reactions?.saved).toEqual({ "axis:A1_positive:1": "no" });
+  });
+});
+
+describe("구획의 묶음 구간 칸", () => {
+  const WEALTH_SOURCE = { system: "axis", verdict: "B1_positive", slot: 0 };
+
+  it("특징이 6개이면 창작자는 남은 앞 두 특징이 성격 특징 구간이고 다른 브라우저는 특징 여섯이 구간이다", () => {
+    const creator = assemble(readingWith(6), { isCreator: true });
+    const other = assemble(readingWith(6), { isCreator: false });
+    expect(creator.sections[0]).toMatchObject({ groupRuns: [{ group: "personality_traits", start: 0, end: 2 }] });
+    expect(other.sections[0]).toMatchObject({ groupRuns: [{ group: "personality_traits", start: 0, end: 6 }] });
+  });
+
+  it("성격 설명 구획에 특징이 하나도 남지 않으면 묶음 구간 칸이 없다", () => {
+    const reading = readingWith(0, { personality: { features: [], others: sentences("기타", 2) } });
+    expect(assemble(reading).sections[0]).not.toHaveProperty("groupRuns");
+  });
+
+  it("재물 출처 문장이 든 구획은 재물 구간을 갖고 묶음에 드는 문장이 없는 구획은 칸이 없다", () => {
+    const reading = readingWith(3, {
+      sections: [
+        {
+          id: "domain_b",
+          title: "재물",
+          kind: "sentences",
+          sentences: [
+            { text: "재물1", source: WEALTH_SOURCE },
+            { text: "재물2", source: { ...WEALTH_SOURCE, slot: 1 } },
+          ],
+        },
+        { id: "life_flow", title: "삶", kind: "sentences", sentences: sentences("삶", 2) },
+      ],
+    });
+    const byId = new Map(assemble(reading).sections.map((s) => [s.id, s]));
+    expect(byId.get("domain_b")).toMatchObject({ groupRuns: [{ group: "wealth_text", start: 0, end: 2 }] });
+    expect(byId.get("life_flow")).not.toHaveProperty("groupRuns");
   });
 });
 
