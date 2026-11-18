@@ -9,23 +9,30 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
+vi.mock("@/node_modules/server-only/index.js", () => ({}));
 
 import { OMIKUJI_RESULT_COPY_KO } from "@/components/omikuji/copy";
 import { OMIKUJI_SOUND_MAX_MS, OMIKUJI_SOUND_SRC } from "@/components/omikuji/sound";
 import { uxKeyI3 } from "@/components/omikuji/ux-key";
 import type { D1Database } from "@/lib/db/d1";
 import { sqliteD1 } from "@/lib/__tests__/sqliteD1";
+import { createOmikujiTestWorld, seedOmikujiDraw } from "@/test-support/omikuji";
 
 import { createD1DrawStore } from "../d1-draw-store";
 import { SHARE_ID_MAX_ATTEMPTS, ShareIdConflictError, type DrawStore, type IssueDrawInput } from "../draw-store";
 import { createFileDrawStore } from "../file-draw-store";
 import { createMemoryDrawStore } from "../memory-draw-store";
 import { omikujiShareUrl } from "../paths";
+import { loadResultView } from "../result-view";
+import { SHARE_ID_PATTERN } from "../share-id";
 
 const WEB_ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 
 const TOKEN = "a".repeat(32);
+const OTHER_TOKEN = "b".repeat(32);
 const ID_A = "AAAAAAAAAAAA";
 const ID_B = "BBBBBBBBBBBB";
 const ID_C = "CCCCCCCCCCCC";
@@ -144,6 +151,55 @@ describe("공유 주소와 소리 상수 (ADR-0042 6절)", () => {
   it("효과음 경로는 wav 이고 길이 상한은 흔들기 400ms 열기 800ms 다", () => {
     expect(OMIKUJI_SOUND_SRC).toEqual({ shake: "/omikuji/sound/shake.wav", open: "/omikuji/sound/open.wav" });
     expect(OMIKUJI_SOUND_MAX_MS).toEqual({ shake: 400, open: 800 });
+  });
+});
+
+describe.each(["memory", "sqlite", "file"] as const)("결과 화면 값 읽기(%s 세계)", (db) => {
+  const DAY = "2026-12-01";
+
+  it("토큰이 없거나 다른 토큰이거나 없는 회차거나 풀에 없는 글 번호면 null 이다", async () => {
+    const world = createOmikujiTestWorld({ db });
+    await seedOmikujiDraw(world, { token: TOKEN, kstDay: DAY, drawIndex: 1, grade: "daeun" });
+    await seedOmikujiDraw(world, { token: OTHER_TOKEN, kstDay: DAY, drawIndex: 1, grade: "soun", verseNo: 9999 });
+    const deps = { store: world.store };
+
+    expect(await loadResultView(null, DAY, 1, deps)).toBeNull();
+    expect(await loadResultView("c".repeat(32), DAY, 1, deps)).toBeNull();
+    expect(await loadResultView(TOKEN, DAY, 2, deps)).toBeNull();
+    expect(await loadResultView(OTHER_TOKEN, DAY, 1, deps)).toBeNull();
+    // 양성 대조: 같은 토큰·날짜·회차로 읽히는 뽑기는 null 이 아니다
+    expect(await loadResultView(TOKEN, DAY, 1, deps)).not.toBeNull();
+  });
+
+  it("맞는 토큰으로 읽으면 12자 꼴 공유 ID 가 붙고 두 번 읽어도 같다", async () => {
+    const world = createOmikujiTestWorld({ db });
+    await seedOmikujiDraw(world, { token: TOKEN, kstDay: DAY, drawIndex: 2, grade: "daeun", verseNo: 1 });
+    const deps = { store: world.store };
+
+    const first = await loadResultView(TOKEN, DAY, 2, deps);
+    const second = await loadResultView(TOKEN, DAY, 2, deps);
+
+    expect(first?.shareId).toMatch(SHARE_ID_PATTERN);
+    expect(second?.shareId).toBe(first?.shareId);
+    expect(await world.store.listShareRows()).toHaveLength(1);
+  });
+
+  it("맞는 토큰으로 읽으면 남은 횟수와 단계 이름과 그림 경로가 그 뽑기 값이고 재 상태가 아니다", async () => {
+    const world = createOmikujiTestWorld({ db });
+    await seedOmikujiDraw(world, { token: TOKEN, kstDay: DAY, drawIndex: 2, grade: "daeun", verseNo: 1 });
+
+    const view = await loadResultView(TOKEN, DAY, 2, { store: world.store });
+
+    expect(view).toMatchObject({
+      kstDay: DAY,
+      drawIndex: 2,
+      grade: "daeun",
+      gradeName: "대운",
+      inkSrc: "/omikuji/ink/daeun.webp",
+      remainingToday: 1,
+      burned: false,
+    });
+    expect(view?.verse.no).toBe(1);
   });
 });
 
