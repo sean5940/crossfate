@@ -34,6 +34,7 @@ import { omikujiShareUrl } from "../paths";
 import { loadResultView } from "../result-view";
 import { SHARE_ID_PATTERN } from "../share-id";
 import { importClosure } from "./import-graph";
+import { OMIKUJI_SOUND_SAMPLE_RATE, synthesizeCue } from "../../../scripts/omikuji-sound/render.mts";
 
 const WEB_ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 
@@ -157,6 +158,60 @@ describe("공유 주소와 소리 상수 (ADR-0042 6절)", () => {
   it("효과음 경로는 wav 이고 길이 상한은 흔들기 400ms 열기 800ms 다", () => {
     expect(OMIKUJI_SOUND_SRC).toEqual({ shake: "/omikuji/sound/shake.wav", open: "/omikuji/sound/open.wav" });
     expect(OMIKUJI_SOUND_MAX_MS).toEqual({ shake: 400, open: 800 });
+  });
+});
+
+interface WavInfo {
+  marks: [string, string, string, string];
+  format: number;
+  channels: number;
+  sampleRate: number;
+  bitsPerSample: number;
+  durationMs: number;
+  /** 16비트 샘플 절댓값의 최댓값이다. */
+  peak: number;
+}
+
+/** 44바이트 머리의 PCM WAV 를 읽는다. 표지 넷은 RIFF·WAVE·fmt ·data 자리의 글자다. */
+function readWav(bytes: Uint8Array): WavInfo {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const ascii = (offset: number) => String.fromCharCode(...bytes.subarray(offset, offset + 4));
+  const sampleRate = view.getUint32(24, true);
+  const channels = view.getUint16(22, true);
+  const bitsPerSample = view.getUint16(34, true);
+  const dataBytes = view.getUint32(40, true);
+  let peak = 0;
+  for (let offset = 44; offset + 1 < 44 + dataBytes && offset + 1 < bytes.length; offset += 2) {
+    peak = Math.max(peak, Math.abs(view.getInt16(offset, true)));
+  }
+  return {
+    marks: [ascii(0), ascii(8), ascii(12), ascii(36)],
+    format: view.getUint16(20, true),
+    channels,
+    sampleRate,
+    bitsPerSample,
+    durationMs: (dataBytes / (sampleRate * channels * (bitsPerSample / 8))) * 1000,
+    peak,
+  };
+}
+
+describe("효과음 합성 (ADR-0042 2.7)", () => {
+  it("같은 시드로 두 번 합성하면 같은 바이트이고 시드를 바꾸면 다른 바이트다", () => {
+    for (const cue of ["shake", "open"] as const) {
+      expect(Buffer.from(synthesizeCue(cue, 7)).equals(Buffer.from(synthesizeCue(cue, 7))), `${cue}: 같은 시드`).toBe(true);
+      expect(Buffer.from(synthesizeCue(cue, 7)).equals(Buffer.from(synthesizeCue(cue, 8))), `${cue}: 다른 시드`).toBe(false);
+    }
+  });
+
+  it("합성한 두 소리는 16비트 모노 22050Hz PCM WAV 이고 길이가 흔들기 400ms 열기 800ms 이하다", () => {
+    for (const [cue, maxMs] of [["shake", 400], ["open", 800]] as const) {
+      const wav = readWav(synthesizeCue(cue));
+      expect(wav.marks, `${cue}: 머리 표지`).toEqual(["RIFF", "WAVE", "fmt ", "data"]);
+      expect([wav.format, wav.channels, wav.sampleRate, wav.bitsPerSample], `${cue}: PCM·모노·표본율·비트`).toEqual([1, 1, 22050, 16]);
+      expect(OMIKUJI_SOUND_SAMPLE_RATE).toBe(22050);
+      expect(wav.durationMs, `${cue}: 길이 하한`).toBeGreaterThanOrEqual(50);
+      expect(wav.durationMs, `${cue}: 길이 상한`).toBeLessThanOrEqual(maxMs);
+    }
   });
 });
 
