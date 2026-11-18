@@ -7,7 +7,12 @@ import type { JSX } from "react";
 
 import type { OmikujiResultView } from "@/server/omikuji/result-view";
 
-export function OmikujiResult(props: { view: OmikujiResultView; shareUrl: string; sajuHref: string }): JSX.Element | null {
+export function OmikujiResult(props: {
+  view: OmikujiResultView;
+  shareUrl: string;
+  sajuHref: string;
+  burnBlock?: JSX.Element | null;
+}): JSX.Element | null {
   void props;
   return null;
 }

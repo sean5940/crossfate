@@ -9,6 +9,7 @@
 
 import type { DrawRecord, DrawStore } from "./draw-store";
 import { OMIKUJI_DAILY_LIMIT, type OmikujiDrawIndex } from "./grades";
+import { SHARE_ID_PATTERN, newShareId } from "./share-id";
 
 export interface MemoryDrawStore extends DrawStore {
   failNext(method: keyof DrawStore, error?: Error): void;
@@ -18,6 +19,7 @@ const copyRecord = (record: DrawRecord): DrawRecord => ({ ...record, issuedAt: n
 
 export function createMemoryDrawStore(seed: readonly DrawRecord[] = []): MemoryDrawStore {
   let rows: DrawRecord[] = seed.map(copyRecord);
+  let shares: { drawId: string; shareId: string; createdAt: Date }[] = [];
   const pendingErrors = new Map<keyof DrawStore, Error>();
 
   function throwIfPending(method: keyof DrawStore): void {
@@ -59,10 +61,37 @@ export function createMemoryDrawStore(seed: readonly DrawRecord[] = []): MemoryD
       throwIfPending("listTokenDraws");
       return rows.filter((row) => row.token === token).map(({ kstDay, drawIndex }) => ({ kstDay, drawIndex }));
     },
+    ensureShareId: async (drawId, newId = newShareId) => {
+      throwIfPending("ensureShareId");
+      const earlier = shares.find((share) => share.drawId === drawId);
+      if (earlier !== undefined) return earlier.shareId;
+      // 처음 한 번 + 겹쳤을 때 두 번까지 다시
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const shareId = newId();
+        if (shares.some((share) => share.shareId === shareId)) continue;
+        shares.push({ drawId, shareId, createdAt: new Date() });
+        return shareId;
+      }
+      throw new Error("공유 ID 가 세 번 모두 다른 뽑기와 겹쳤습니다");
+    },
+    findByShareId: async (shareId) => {
+      // D1·파일처럼 꼴이 틀린 ID 는 저장소에 닿기 전에 null 이다. 실패 주입도 그 뒤에서만 걸린다.
+      if (!SHARE_ID_PATTERN.test(shareId)) return null;
+      throwIfPending("findByShareId");
+      const share = shares.find((row) => row.shareId === shareId);
+      const found = share === undefined ? undefined : rows.find((row) => row.drawId === share.drawId);
+      return found === undefined ? null : copyRecord(found);
+    },
+    listShareRows: async () => {
+      throwIfPending("listShareRows");
+      return shares.map((share) => ({ ...share, createdAt: new Date(share.createdAt.getTime()) }));
+    },
     purgeIssuedBefore: async (cutoff) => {
       throwIfPending("purgeIssuedBefore");
       const before = rows.length;
-      rows = rows.filter((row) => row.issuedAt.getTime() >= cutoff.getTime());
+      const purgedIds = new Set(rows.filter((row) => row.issuedAt.getTime() < cutoff.getTime()).map((row) => row.drawId));
+      shares = shares.filter((share) => !purgedIds.has(share.drawId));
+      rows = rows.filter((row) => !purgedIds.has(row.drawId));
       return before - rows.length;
     },
     listDrawRows: async () => {

@@ -17,6 +17,7 @@ import {
 } from "../events";
 
 const ORIGIN = "https://crossfate.app";
+const OMIKUJI_GRADES = ["daeun", "jungun", "soun", "botong", "sohyung", "junghyung", "daehyung"];
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -117,6 +118,18 @@ describe("ADR-0029 가 정한 분석·구획 상수", () => {
       reward_ad_start: { product: ["luck-deep", "match-deep"], surface: ["result_card", "detail"], locale: ["ko", "en"] },
       reward_ad_granted: { product: ["luck-deep", "match-deep"], locale: ["ko", "en"] },
       reward_ad_unavailable: { product: ["luck-deep", "match-deep"], locale: ["ko", "en"], reason: ["no_fill", "unsupported"] },
+      omikuji_draw: {
+        grade: OMIKUJI_GRADES,
+        draw_index: ["1", "2", "3"],
+        input: ["shake", "alt"],
+        visit: ["first", "return", "repeat"],
+      },
+      omikuji_share_view: { grade: OMIKUJI_GRADES },
+      omikuji_share: { grade: OMIKUJI_GRADES, method: ["image", "link", "native"] },
+      omikuji_saju_cta_view: { grade: OMIKUJI_GRADES },
+      omikuji_saju_cta_click: { grade: OMIKUJI_GRADES },
+      omikuji_shared_view: { grade: OMIKUJI_GRADES },
+      omikuji_burn_done: { grade: OMIKUJI_GRADES },
     });
   });
 
