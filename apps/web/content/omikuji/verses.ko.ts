@@ -99,7 +99,7 @@ export const OMIKUJI_VERSES_KO: Readonly<Record<OmikujiGrade, readonly OmikujiVe
     {
       no: 4,
       chojang: "텃밭에 상추 솎아 바구니에 담았으니",
-      jungjang: "옆집 담 너머로 한 줌 건네 주었구나",
+      jungjang: "옆집 담 너머로 한 줌 건네주었구나",
       jongjang: "나눈 손 빈 적 없으니 저녁 밥상 넉넉하리",
       reading:
         "작게 나눈 것이 고맙다는 말로 돌아오는 날이에요. 남는 반찬이나 간식이 있으면 옆자리 사람과 나눠 보세요. 나눠 먹다 시작된 이야기로 저녁이 즐거워져요.",
