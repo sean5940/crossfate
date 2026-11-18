@@ -159,6 +159,13 @@ export function sanitizeEventParams<E extends AnalyticsEventName>(
     }
     sanitized[key] = value;
   }
+  if (name === "reward_ad_granted" && (sanitized.product === "omikuji_burn") !== (sanitized.surface !== undefined)) {
+    // 불태우기 갈래만 surface 를 달고 상세 풀이 갈래는 달지 않는다. 짝이 어긋나면 갈래를 잘못 셀 수 있어 보내지 않는다.
+    if (process.env.NODE_ENV !== "production") {
+      console.warn("분석 이벤트 reward_ad_granted 의 product 와 surface 짝이 맞지 않아 보내지 않는다");
+    }
+    return null;
+  }
   return sanitized;
 }
 
