@@ -86,8 +86,8 @@ export function burnCopyViolations(texts: readonly string[]): readonly string[] 
 }
 
 const TODO_PREFIX = OMIKUJI_RESULT_COPY_KO.todoPrefix;
-/** 단계마다 뽑을 수 있어야 하는 글의 최소 편수다. 글을 늘리는 task 가 5 로 올린다. */
-export const OMIKUJI_MIN_VERSES_PER_GRADE = 3;
+/** 단계마다 뽑을 수 있어야 하는 글의 최소 편수다. */
+export const OMIKUJI_MIN_VERSES_PER_GRADE = 5;
 const MIN_DRAWABLE = OMIKUJI_MIN_VERSES_PER_GRADE;
 const TEXT_FIELDS = ["chojang", "jungjang", "jongjang", "reading", "todo"] as const;
 const SIJO_FIELDS = ["chojang", "jungjang", "jongjang"] as const;
