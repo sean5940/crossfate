@@ -41,6 +41,7 @@ import { LuckDeepEntry } from "@/components/result-layout/LuckDeepEntry";
 import { NextActions } from "@/components/result-layout/NextActions";
 import { ResultBody } from "@/components/result-layout/ResultBody";
 import { ResultHeader } from "@/components/result-layout/ResultHeader";
+import { SourceNote } from "@/components/result-layout/SourceNote";
 import { luckDeepCheckoutTarget } from "@/components/result-layout/luck-deep-checkout-target";
 import { getResultLayoutMessages } from "@/components/result-layout/messages";
 import { luckDeepEntryLabel, luckDeepEntryPriceLabel } from "@/components/result-layout/timing-messages";
@@ -356,6 +357,10 @@ export default async function ResultPage({ params, searchParams }: Params) {
     />
   );
 
+  // 근거 보기 끝 출처 줄은 조립이 `cross_compare` 구획에 실은 것이다. 접힌 본문도 서버 렌더 HTML 에 담긴다.
+  const crossCompare = model.sections.find((s) => s.id === "cross_compare");
+  const sourceNotes = crossCompare?.kind === "custom" ? (crossCompare.sourceNotes ?? []) : [];
+
   // 접힌 구획 가운데 문장이 아니라 화면 조각으로 그리는 본문이다.
   const customSectionBodies: Record<string, JSX.Element> = {
     lucky_items: <LuckyPanel lucky={lucky} t={ui.fortune} />,
@@ -372,6 +377,8 @@ export default async function ResultPage({ params, searchParams }: Params) {
             <span className="text-[13px]">{s.summary}</span>
           </div>
         ))}
+        {isEpicDictionaryLocale(locale) &&
+          sourceNotes.map((note) => <SourceNote key={note.system} note={note} locale={locale} />)}
       </div>
     ),
   };

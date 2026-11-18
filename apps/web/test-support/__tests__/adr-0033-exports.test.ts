@@ -85,7 +85,7 @@ const EXPORT_TABLE: readonly (readonly [string, readonly (readonly [string, Stat
     [
       ["FixedJudgmentGroup", "타입"],
       ["SentenceGroupRun", "타입"],
-      ["sentenceGroupRuns", "스텁"],
+      ["sentenceGroupRuns", "실제"],
     ],
   ],
   ["apps/web/components/result-layout/ux-key.ts", [["fixedJudgmentUxKey", "실제"]]],

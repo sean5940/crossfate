@@ -146,5 +146,6 @@ describe("표지 토큰 환경 변수 이름", () => {
     expect(lines).toHaveLength(2);
     expect(lines.some((line) => line.startsWith("apps/web/server/smoke-marker/marker.ts:") && line.includes("export const SMOKE_MARKER_SECRET_ENV"))).toBe(true);
     expect(lines.some((line) => line.startsWith("scripts/smoke.mjs:") && line.includes(`process.env.${needle}`))).toBe(true);
-  });
+    // 저장소 파일을 모두 읽어 병렬 부하에서 기본 5초 한도를 넘긴 적이 있다(CI 자체 호스팅 러너·로컬 모두).
+  }, 60_000);
 });
