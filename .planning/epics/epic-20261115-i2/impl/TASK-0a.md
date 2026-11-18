@@ -2,7 +2,8 @@
 
 ## 판정 요약
 
-- 지금 판정할 것: 범위 안 15행을 모두 `source.kind: 'none'`(자체 해석)으로 정했다. 그래서 대상 판정이 0개다(`TARGET_SYSTEMS`·`FIXED_SYSTEMS`·`DEPENDENT_SYSTEMS`·`TARGET_TRAIT_AXES` 가 모두 빈 목록). task V5(3)·ADR-0040 N절 「대상 판정 0개」 에 걸려 대조표와 기준을 커밋한 채 `needs_human` 으로 멈춘다.
+- 지금 판정할 것: 범위 안 15행을 모두 `source.kind: 'none'`(자체 해석)으로 정했다. 그래서 대상 판정이 0개다(`TARGET_SYSTEMS`·`FIXED_SYSTEMS`·`DEPENDENT_SYSTEMS`·`TARGET_TRAIT_AXES` 가 모두 빈 목록).
+- 결정(2026-11-18 하네스 답): 이 증분을 대상 판정 0개로 닫는다(아래 (a)). ADR-0040 N절 「대상 판정 0개일 때」 가 이미 정한 대로 사실을 적고 허브에 알리며 질문을 열지 않는다. 판정 기간을 시작하지 않고 AC-007 은 서지 않는다. 출처 줄과 자체 해석 표기(AC-001)는 선다. 문헌 대조는 다시 하지 않았다. (b) 는 ADR 개정이라 다음 증분 후보로 넘긴다(아래 「남은 위험」).
 - 까닭 둘:
   1. 읽은 후보 문헌이 이 판정들의 두 쪽(발산·축적, 고정·변동 수입, 조직·독립 등)을 십신 조건으로 가르는 대목을 적지 않았다. 고전은 재성으로 부자인가를, 관성으로 귀한가를 가르고, 성정은 오행 편고·지지 조합으로 말한다.
   2. 구조 문제: 모든 소축 판정 값은 사주·서양 점성술·수비학·태국 점성술 네 체계 점수의 평균이다(`packages/axes/src/definitions.ts` 30~51행 `participants`, `packages/axes/src/index.ts` `scoresFor`). 사주 문헌 한 대목으로는 같은 출생 입력의 판정 값을 손으로 셀 수 없다. ADR-0040 2.1 「규칙을 적었다」 정의를 어느 문헌도 채울 수 없는 구조다. 영역 행은 소축 평균이라 같다.
@@ -42,8 +43,13 @@
 - 1증분 시험 도움 모듈 이름과 6절 이름: `judgment-golden.ts`·`judgment-regression.ts`·`legacy-results.ts`·`fixed-judgment-screen.ts` 그대로이고 6절 새 이름(`judgment-base.ts`·`source-note-screen.ts`)을 새 파일로 더했다. 기준 커밋 상수는 `JUDGMENT_BASE_COMMIT` 이고 옛 `REGRESSION_BASE_COMMIT` 은 같은 값 별칭이다.
 - 유형 페이지 문구가 고친 문장을 쓰는가: 고친 문장이 없어 해당 없음.
 - `JUDGMENT_BASE_COMMIT`: `80fa60607fa6aa78bce6471148ce53bc44e4c267`(`git log -1 --format=%H 80fa6060` 으로 확인, 「Merge pull request #662 from sean5940/epic/ad-open-global」).
-- 픽스처 L: 0행. 고르는 조건 (가)~(다)가 모두 대상 판정을 전제해 해당이 없고 판정 골든이 빈 목록이다. task V4 의 「L 이 비어 있지 않다」 는 대상 판정 0개에서 설 수 없다.
-- 멈춤: task V5(3) 「`TARGET_TRAIT_AXES` 가 빔」 에 걸린다 → `needs_human`(ADR-0040 N절 「대상 판정 0개」).
+- 픽스처 L: 0행. 고르는 조건 (가)~(다)가 모두 대상 판정을 전제해 대상 0개에서는 해당 없음이다. L 0행을 그대로 두고 행을 지어내지 않았다. 판정 골든도 빈 목록이다.
+- V5(3) 멈춤: 대상 판정 0개 — ADR-0040 N절대로 진행, 허브 알림은 수리 보고로 했다.
+
+## 5. 남은 위험
+
+- 다음 증분 후보(「판정 값」 을 사주 규칙 몫 `packages/axes/src/rules/saju.ts` 로 좁혀 다시 대조하는 길, ADR 개정 필요). 이 길을 열 때 볼 것 둘: (1) `dump-judgment-base.ts` 의 판정 코드 경로 해시 가드가 `packages/match` 를 보지 않는다. (2) 소축 행의 `codeRule` 은 규칙 하나가 아니라 집계 함수(`packages/axes/src/index.ts` `scoresFor`)를 가리킨다.
+- 대조표 해석 정확성은 시험이 보지 못한다. 15행 모두 자체 해석이라 이번에는 문헌 위치 대조 검토가 없다.
 - 게이트: 전체 시험에서 법 문서 시험 5건이 실패한다. base(`origin/epic/epic-20261115-i2` 6b8dfc9e) 비교 worktree 에서 같은 다섯 파일을 돌려 같은 이름 5건이 실패하는 것을 봤다. 이 PR 이 새로 깨뜨린 시험은 없다. typecheck·lint·build 는 green.
 
 ## 6. 자가검증 기록
