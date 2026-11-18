@@ -66,7 +66,6 @@ const EXPORT_TABLE: readonly (readonly [string, readonly string[]])[] = [
   ["components/omikuji/SoundToggle.tsx", ["SoundToggle"]],
   ["components/omikuji/OmikujiShared.tsx", ["OmikujiShared"]],
   ["components/omikuji/OmikujiShareNotFound.tsx", ["OmikujiShareNotFound"]],
-  ["app/[locale]/omikuji/result/[day]/[n]/page.tsx", ["renderOmikujiResultPage"]],
   [
     "app/[locale]/omikuji/s/[shareId]/page.tsx",
     ["dynamic", "generateMetadata", "renderOmikujiSharedPage"],
