@@ -399,9 +399,11 @@ function verse(no: number, overrides: Partial<OmikujiVerse> = {}): OmikujiVerse 
   };
 }
 
-/** 단계마다 규칙을 모두 지킨 글 세 편을 둔 풀 */
+/** 단계마다 규칙을 모두 지킨 글 다섯 편을 둔 풀 */
 function validPool(): Pool {
-  return Object.fromEntries(OMIKUJI_GRADES.map((grade) => [grade, [verse(1), verse(2), verse(3)]])) as Pool;
+  return Object.fromEntries(
+    OMIKUJI_GRADES.map((grade) => [grade, [verse(1), verse(2), verse(3), verse(4), verse(5)]]),
+  ) as Pool;
 }
 
 function poolWith(change: (pool: Pool) => void): Pool {
@@ -422,16 +424,16 @@ describe("문구 풀 검사", () => {
       ["soun#-: 단계가 없다"],
     ],
     [
-      "글이 두 편뿐이면",
+      "글이 네 편뿐이면",
       poolWith((pool) => pool.botong.pop()),
-      ["botong#-: 뽑을 수 있는 글이 2편이다(3편 이상이어야 한다)"],
+      ["botong#-: 뽑을 수 있는 글이 4편이다(5편 이상이어야 한다)"],
     ],
     [
-      "세 편이 모두 뽑히지 않는 글이면",
+      "다섯 편이 모두 뽑히지 않는 글이면",
       poolWith((pool) => {
         pool.jungun = pool.jungun.map((v) => ({ ...v, retired: true as const }));
       }),
-      ["jungun#-: 뽑을 수 있는 글이 0편이다(3편 이상이어야 한다)"],
+      ["jungun#-: 뽑을 수 있는 글이 0편이다(5편 이상이어야 한다)"],
     ],
     [
       "번호가 겹치면",
@@ -490,10 +492,10 @@ describe("문구 풀 검사", () => {
 describe("글 찾기와 풀이 요약", () => {
   it("뽑히지 않는 글도 번호로 찾고 없는 번호는 null 이다", () => {
     const pool = poolWith((pool) => {
-      pool.daehyung.push(verse(4, { retired: true }));
+      pool.daehyung.push(verse(6, { retired: true }));
     });
-    expect(verseFor("daehyung", 4, pool)?.retired).toBe(true);
-    expect(verseFor("daehyung", 5, pool)).toBeNull();
+    expect(verseFor("daehyung", 6, pool)?.retired).toBe(true);
+    expect(verseFor("daehyung", 7, pool)).toBeNull();
   });
 
   it("풀이 요약은 첫 마침표·물음표·느낌표까지다", () => {
@@ -532,9 +534,9 @@ describe("실제 문구 풀", () => {
     expect(omikujiCopyViolations(undefined, conventionsCopyCheck()).filter((v) => v.grade === grade)).toEqual([]);
   });
 
-  it("단계마다 뽑을 수 있는 글이 3편 이상이다", () => {
+  it("단계마다 뽑을 수 있는 글이 5편 이상이다", () => {
     for (const grade of OMIKUJI_GRADES) {
-      expect(OMIKUJI_VERSES_KO[grade].filter((v) => v.retired !== true).length, grade).toBeGreaterThanOrEqual(3);
+      expect(OMIKUJI_VERSES_KO[grade].filter((v) => v.retired !== true).length, grade).toBeGreaterThanOrEqual(5);
     }
   });
 
@@ -555,7 +557,7 @@ describe("실제 문구 풀", () => {
     const sentences = (await listKoreanScreenSentences()).filter(
       (s) => s.source === "apps/web/content/omikuji/verses.ko.ts" || s.source === "apps/web/components/omikuji/copy.ts",
     );
-    expect(sentences.filter((s) => s.source === "apps/web/content/omikuji/verses.ko.ts")).toHaveLength(42);
+    expect(sentences.filter((s) => s.source === "apps/web/content/omikuji/verses.ko.ts")).toHaveLength(70);
     expect(sentences.some((s) => s.text === OMIKUJI_VERSES_KO.daeun[0]?.chojang)).toBe(false);
     expect(sentences.filter((s) => findFormalEndings(s.text).length > 0)).toEqual([]);
   });

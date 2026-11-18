@@ -21,7 +21,10 @@ import {
   SOUND_VOLUME,
 } from "@/components/omikuji/sound";
 import { uxKeyI2 } from "@/components/omikuji/ux-key";
+import { OMIKUJI_VERSES_KO, type OmikujiVerse } from "@/content/omikuji/verses.ko";
 
+import { type PreviewSpec, previewInputHash, previewSpecs } from "../../../scripts/omikuji-preview/render.mts";
+import { OMIKUJI_GRADES, type OmikujiGrade } from "../grades";
 import {
   OMIKUJI_BURNED_PREVIEW_PATH,
   OMIKUJI_PREVIEW_SIZE,
@@ -78,6 +81,108 @@ describe("공유 주소와 날짜 줄", () => {
     expect(formatDrawDateKo("2026-12-01")).toBe("2026년 12월 1일에 뽑은 운세");
     expect(formatDrawDateKo("2026-01-09")).toBe("2026년 1월 9일에 뽑은 운세");
     expect(formatDrawDateKo("2026-11-17")).toBe("2026년 11월 17일에 뽑은 운세");
+  });
+});
+
+function previewVerse(no: number, chojang: string, retired?: true): OmikujiVerse {
+  return {
+    no,
+    chojang,
+    jungjang: "바람 따라 고개 돌려 먼 데를 보니",
+    jongjang: "오늘은 천천히 걸어도 좋으시라",
+    reading: "천천히 가도 닿는 날이에요.",
+    todo: "창문 열고 바람 쐬기",
+    ...(retired === undefined ? {} : { retired }),
+  };
+}
+
+/** 대운에 내린 글 하나를 섞고 나머지 단계는 한 편씩 둔 풀 */
+const PREVIEW_POOL: Record<OmikujiGrade, OmikujiVerse[]> = {
+  daeun: [previewVerse(1, "동쪽 산 솔가지에"), previewVerse(2, "봄 강물 얼음 풀려", true)],
+  jungun: [previewVerse(1, "들녘에 이삭 익어")],
+  soun: [previewVerse(1, "처마 끝 낙숫물이")],
+  botong: [previewVerse(1, "장터에 해가 높아")],
+  sohyung: [previewVerse(1, "소나기 지나간 뒤")],
+  junghyung: [previewVerse(1, "얼음장 밑으로도")],
+  daehyung: [previewVerse(4, "먹구름 낮게 깔려")],
+};
+
+describe("미리보기 입력 목록과 해시", () => {
+  it("내린 글이 섞인 풀이면 글마다 <단계>-<번호>.png 한 장씩과 burned.png 한 장이 나온다", () => {
+    expect(previewSpecs(PREVIEW_POOL).map((spec) => spec.file)).toEqual([
+      "daeun-1.png",
+      "daeun-2.png",
+      "jungun-1.png",
+      "soun-1.png",
+      "botong-1.png",
+      "sohyung-1.png",
+      "junghyung-1.png",
+      "daehyung-4.png",
+      "burned.png",
+    ]);
+  });
+
+  it("재 상태 입력은 단계 이름·시조·수묵화 칸이 null 이고 글 입력은 그 단계 수묵화 파일 이름을 담는다", () => {
+    const specs = previewSpecs(PREVIEW_POOL);
+    expect(specs.find((spec) => spec.file === "burned.png")).toEqual({
+      file: "burned.png",
+      gradeName: null,
+      sijo: null,
+      inkFile: null,
+      footer: "교차운세 crossfate.app",
+      version: "v1",
+    });
+    expect(specs.find((spec) => spec.file === "daeun-2.png")).toEqual({
+      file: "daeun-2.png",
+      gradeName: "대운",
+      sijo: ["봄 강물 얼음 풀려", "바람 따라 고개 돌려 먼 데를 보니", "오늘은 천천히 걸어도 좋으시라"],
+      inkFile: "daeun.png",
+      footer: "교차운세 crossfate.app",
+      version: "v1",
+    });
+  });
+
+  it("같은 입력은 같은 해시이고 시조 한 줄이나 판 이름이 바뀌면 다른 해시다", () => {
+    const base: PreviewSpec = {
+      file: "daeun-1.png",
+      gradeName: "대운",
+      sijo: ["가", "나", "다"],
+      inkFile: "daeun.png",
+      footer: "교차운세 crossfate.app",
+      version: "v1",
+    };
+    expect(previewInputHash({ ...base })).toBe(previewInputHash(base));
+    expect(previewInputHash({ ...base, sijo: ["가", "나", "라"] })).not.toBe(previewInputHash(base));
+    expect(previewInputHash({ ...base, version: "v2" })).not.toBe(previewInputHash(base));
+  });
+});
+
+const PUBLIC_DIR = fileURLToPath(new URL("../../../public", import.meta.url));
+
+/** PNG 머리(IHDR)의 가로·세로. 파일이 없거나 서명이 PNG 가 아니면 null 이다. */
+function pngSize(file: string): { width: number; height: number } | null {
+  if (!existsSync(file)) return null;
+  const bytes = readFileSync(file);
+  if (bytes.subarray(0, 8).toString("hex") !== "89504e470d0a1a0a") return null;
+  return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) };
+}
+
+// 필수 게이트 시험 이름은 ADR-0041 6절 그대로다. 문구를 고치고 그림을 다시 그리지 않으면 여기서 막힌다.
+describe("미리보기 그림 자산", () => {
+  it("omikuji preview assets match pool", () => {
+    const pagePaths = [
+      ...OMIKUJI_GRADES.flatMap((grade) => OMIKUJI_VERSES_KO[grade].map((verse) => omikujiPreviewPath(grade, verse.no))),
+      OMIKUJI_BURNED_PREVIEW_PATH,
+    ];
+    expect(pagePaths.length).toBeGreaterThan(1);
+    expect(pagePaths.filter((page) => pngSize(path.join(PUBLIC_DIR, page))?.width !== 800)).toEqual([]);
+    expect(pagePaths.filter((page) => pngSize(path.join(PUBLIC_DIR, page))?.height !== 400)).toEqual([]);
+
+    const dir = path.join(PUBLIC_DIR, "omikuji/og", OMIKUJI_PREVIEW_VERSION);
+    const specs = previewSpecs();
+    const manifest: unknown = JSON.parse(readFileSync(path.join(dir, "manifest.json"), "utf8"));
+    expect(manifest).toEqual(Object.fromEntries(specs.map((spec) => [spec.file, previewInputHash(spec)])));
+    expect(readdirSync(dir).sort()).toEqual([...specs.map((spec) => spec.file), "manifest.json"].sort());
   });
 });
 

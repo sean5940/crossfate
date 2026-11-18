@@ -24,7 +24,8 @@ export type CheckoutProduct = "luck-deep" | "match-deep";
 type InviteRoleValue = InviteRole;
 type MatchShareStateValue = MatchShareState;
 type MatchShareMethodValue = MatchShareMethod;
-type RewardSurface = "result_card" | "detail";
+type RewardProduct = CheckoutProduct | "omikuji_burn";
+type RewardSurface = "result_card" | "detail" | "omikuji_result";
 type RewardLocale = "ko" | "en";
 type RewardUnavailableReason = "no_fill" | "unsupported";
 
@@ -43,9 +44,12 @@ export interface AnalyticsEventParamMap {
   match_share_click: { state: MatchShareStateValue; method: MatchShareMethodValue };
   type_page_view: { type_key: TypeKey };
   type_cta_click: { type_key: TypeKey; cta_position: TypeCtaPosition };
-  reward_offer_view: { product: CheckoutProduct; surface: RewardSurface; locale: RewardLocale };
-  reward_ad_start: { product: CheckoutProduct; surface: RewardSurface; locale: RewardLocale };
-  reward_ad_granted: { product: CheckoutProduct; locale: RewardLocale };
+  reward_offer_view: { product: RewardProduct; surface: RewardSurface; locale: RewardLocale };
+  reward_ad_start: { product: RewardProduct; surface: RewardSurface; locale: RewardLocale };
+  // 상세 풀이 갈래는 surface 없이 지금처럼 나가고 불태우기 갈래만 surface 를 단다.
+  reward_ad_granted:
+    | { product: CheckoutProduct; locale: RewardLocale }
+    | { product: "omikuji_burn"; surface: "omikuji_result"; locale: "ko" };
   reward_ad_unavailable: { product: CheckoutProduct; locale: RewardLocale; reason: RewardUnavailableReason };
   omikuji_draw: { grade: OmikujiGrade; draw_index: "1" | "2" | "3"; input: OmikujiInput; visit: OmikujiVisit };
   omikuji_share_view: { grade: OmikujiGrade };
@@ -75,7 +79,7 @@ export const ANALYTICS_EVENT_PARAMS = {
   type_cta_click: ["type_key", "cta_position"],
   reward_offer_view: ["product", "surface", "locale"],
   reward_ad_start: ["product", "surface", "locale"],
-  reward_ad_granted: ["product", "locale"],
+  reward_ad_granted: ["product", "locale", "surface"],
   reward_ad_unavailable: ["product", "locale", "reason"],
   omikuji_draw: ["grade", "draw_index", "input", "visit"],
   omikuji_share_view: ["grade"],
@@ -107,9 +111,17 @@ export const ANALYTICS_EVENT_PARAM_VALUES: Readonly<
   result_section_open: { section: RESULT_SECTION_KEYS },
   result_section_view: { section: ["timing"] },
   type_cta_click: { cta_position: ["top", "systems", "bottom"] },
-  reward_offer_view: { product: ["luck-deep", "match-deep"], surface: ["result_card", "detail"], locale: ["ko", "en"] },
-  reward_ad_start: { product: ["luck-deep", "match-deep"], surface: ["result_card", "detail"], locale: ["ko", "en"] },
-  reward_ad_granted: { product: ["luck-deep", "match-deep"], locale: ["ko", "en"] },
+  reward_offer_view: {
+    product: ["luck-deep", "match-deep", "omikuji_burn"],
+    surface: ["result_card", "detail", "omikuji_result"],
+    locale: ["ko", "en"],
+  },
+  reward_ad_start: {
+    product: ["luck-deep", "match-deep", "omikuji_burn"],
+    surface: ["result_card", "detail", "omikuji_result"],
+    locale: ["ko", "en"],
+  },
+  reward_ad_granted: { product: ["luck-deep", "match-deep", "omikuji_burn"], locale: ["ko", "en"], surface: ["omikuji_result"] },
   reward_ad_unavailable: { product: ["luck-deep", "match-deep"], locale: ["ko", "en"], reason: ["no_fill", "unsupported"] },
   omikuji_draw: { grade: OMIKUJI_GRADES, draw_index: ["1", "2", "3"], input: ["shake", "alt"], visit: OMIKUJI_VISITS },
   omikuji_share_view: { grade: OMIKUJI_GRADES },
@@ -120,6 +132,11 @@ export const ANALYTICS_EVENT_PARAM_VALUES: Readonly<
   omikuji_burn_done: { grade: OMIKUJI_GRADES },
 };
 
+/** 값이 없어도 되는 허용 키. 값이 없으면 그 키만 빼고 보내며 값이 있으면 허용 값 안이어야 한다. */
+const OPTIONAL_EVENT_PARAMS: Readonly<Partial<Record<AnalyticsEventName, readonly string[]>>> = {
+  reward_ad_granted: ["surface"],
+};
+
 /** 이벤트의 허용 키 전부가 허용 값 안일 때만 그 키들을 담은 새 객체를 낸다. 하나라도 밖이면 null 이다. */
 export function sanitizeEventParams<E extends AnalyticsEventName>(
   name: E,
@@ -128,9 +145,11 @@ export function sanitizeEventParams<E extends AnalyticsEventName>(
   const keys: readonly string[] = ANALYTICS_EVENT_PARAMS[name];
   const allowedValues: Readonly<Record<string, readonly string[]>> = ANALYTICS_PARAM_VALUES;
   const eventValues = ANALYTICS_EVENT_PARAM_VALUES[name];
+  const optionalKeys = OPTIONAL_EVENT_PARAMS[name];
   const sanitized: Record<string, string> = {};
   for (const key of keys) {
     const value = (params as Record<string, unknown>)[key];
+    if (value === undefined && optionalKeys?.includes(key)) continue;
     const allowed = eventValues?.[key] ?? allowedValues[key];
     if (typeof value !== "string" || allowed === undefined || !allowed.includes(value)) {
       if (process.env.NODE_ENV !== "production") {
@@ -139,6 +158,13 @@ export function sanitizeEventParams<E extends AnalyticsEventName>(
       return null;
     }
     sanitized[key] = value;
+  }
+  if (name === "reward_ad_granted" && (sanitized.product === "omikuji_burn") !== (sanitized.surface !== undefined)) {
+    // 불태우기 갈래만 surface 를 달고 상세 풀이 갈래는 달지 않는다. 짝이 어긋나면 갈래를 잘못 셀 수 있어 보내지 않는다.
+    if (process.env.NODE_ENV !== "production") {
+      console.warn("분석 이벤트 reward_ad_granted 의 product 와 surface 짝이 맞지 않아 보내지 않는다");
+    }
+    return null;
   }
   return sanitized;
 }

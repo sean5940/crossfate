@@ -87,3 +87,26 @@ describe("뽑기 이벤트의 매개변수 거르기", () => {
     expect(sanitizeEventParams("omikuji_burn_done", { grade: "daeun2" } as never)).toBeNull();
   });
 });
+
+describe("불태우기 광고 이벤트의 매개변수 거르기", () => {
+  it("불태우기 광고 보상 이벤트는 surface 가 omikuji_result 면 세 키를 모두 보낸다", () => {
+    expect(
+      sanitizeEventParams("reward_ad_granted", { product: "omikuji_burn", surface: "omikuji_result", locale: "ko" }),
+    ).toEqual({ product: "omikuji_burn", locale: "ko", surface: "omikuji_result" });
+  });
+
+  it("광고 보상 이벤트는 surface 가 omikuji_result 밖의 값이면 null 을 돌려준다", () => {
+    silenceWarn();
+    expect(
+      sanitizeEventParams("reward_ad_granted", { product: "omikuji_burn", surface: "x", locale: "ko" } as never),
+    ).toBeNull();
+  });
+
+  it("광고 보상 이벤트는 불태우기에 surface 가 없거나 상세 풀이에 surface 가 붙으면 null 을 돌려준다", () => {
+    silenceWarn();
+    expect(sanitizeEventParams("reward_ad_granted", { product: "omikuji_burn", locale: "ko" } as never)).toBeNull();
+    expect(
+      sanitizeEventParams("reward_ad_granted", { product: "luck-deep", surface: "omikuji_result", locale: "ko" } as never),
+    ).toBeNull();
+  });
+});
