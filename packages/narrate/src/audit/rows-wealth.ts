@@ -1,5 +1,14 @@
-import type { JudgmentAuditRow } from "./judgment-audit";
+import type { AuditSource, JudgmentAuditRow } from "./judgment-audit";
 import { axisRow, domainRow } from "./row-builders";
+
+/** 재물 행 다섯이 함께 쓰는 출처. 읽은 후보에서 판정의 두 쪽을 가르는 조건을 찾지 못해 자체 해석이다. */
+const WEALTH_SOURCE: AuditSource = {
+  kind: "none",
+  reason:
+    "후보 (1) 『자평진전』 은 공개 판본을 직접 읽지 못했다(위키문헌에 없고 ctext 는 자동 접근을 막는다). " +
+    "후보 (2) 『적천수』 육친론·귀천빈부길흉수요론(위키문헌 집요본 38·41편)과 『적천수천미』 하지장(김승종·김기승 2021 옮김)은 재성으로 부자인가만 가르고 이 판정의 두 쪽을 가르는 조건을 적지 않았다. " +
+    "이 판정 값은 네 체계 점수의 평균이라 사주 문헌 한 대목으로 손으로 셀 수 없다.",
+};
 
 /**
  * 재물 행 다섯. 소축 B1~B4 와 영역 B 다.
@@ -12,6 +21,8 @@ export const WEALTH_ROWS: readonly JudgmentAuditRow[] = [
     id: "B1",
     area: "wealth",
     name: "획득 경로",
+    nameEn: "Way of earning",
+    source: WEALTH_SOURCE,
     positive: {
       ko: [
         "퇴근 후나 주말에 하는 일에서 더 쏠쏠하게 벌어요.",
@@ -37,6 +48,8 @@ export const WEALTH_ROWS: readonly JudgmentAuditRow[] = [
     id: "B2",
     area: "wealth",
     name: "축적 성향",
+    nameEn: "Saving tendency",
+    source: WEALTH_SOURCE,
     positive: {
       ko: [
         "잔고는 늘 얼마 없는데 여기저기 넣어 둔 돈은 꽤 돼요.",
@@ -62,6 +75,8 @@ export const WEALTH_ROWS: readonly JudgmentAuditRow[] = [
     id: "B3",
     area: "wealth",
     name: "위험 감수",
+    nameEn: "Risk appetite",
+    source: WEALTH_SOURCE,
     positive: {
       ko: [
         "성공할 확률이 낮아도 잘되면 크게 버는 일에 끌려요.",
@@ -87,6 +102,8 @@ export const WEALTH_ROWS: readonly JudgmentAuditRow[] = [
     id: "B4",
     area: "wealth",
     name: "재물 시기",
+    nameEn: "Money timing",
+    source: WEALTH_SOURCE,
     positive: {
       ko: [
         "스물다섯 살 때 통장만 보고 앞날을 짐작하면 틀려요.",
@@ -112,6 +129,8 @@ export const WEALTH_ROWS: readonly JudgmentAuditRow[] = [
     domain: "B",
     area: "wealth",
     name: "재물 영역 문장",
+    nameEn: "Money summary",
+    source: WEALTH_SOURCE,
     subAxes: ["B1", "B2", "B3", "B4"],
     positive: {
       ko: {

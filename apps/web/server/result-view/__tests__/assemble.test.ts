@@ -83,7 +83,7 @@ describe("결과 본문 모델 조립", () => {
   it("창작자이고 특징이 6개면 앞 4개가 반응 항목이 되고 성격 설명 구획에는 나머지 특징과 기타만 담긴다", () => {
     const model = assemble(readingWith(6), { isCreator: true });
     expect(model.reactions?.items.map((i) => i.text)).toEqual(["특징0", "특징1", "특징2", "특징3"]);
-    expect(model.sections[0]).toEqual({
+    expect(model.sections[0]).toMatchObject({
       id: PERSONALITY_SECTION_ID,
       title: messages.personalityTitle,
       kind: "sentences",
@@ -164,6 +164,102 @@ describe("결과 본문 모델 조립", () => {
       ...EPIC_INPUT,
     });
     expect(model.reactions?.saved).toEqual({ "axis:A1_positive:1": "no" });
+  });
+});
+
+describe("구획의 묶음 구간 칸", () => {
+  const WEALTH_SOURCE = { system: "axis", verdict: "B1_positive", slot: 0 };
+
+  it("특징이 6개이면 창작자는 남은 앞 두 특징이 성격 특징 구간이고 다른 브라우저는 특징 여섯이 구간이다", () => {
+    const creator = assemble(readingWith(6), { isCreator: true });
+    const other = assemble(readingWith(6), { isCreator: false });
+    expect(creator.sections[0]).toMatchObject({ groupRuns: [{ group: "personality_traits", start: 0, end: 2 }] });
+    expect(other.sections[0]).toMatchObject({ groupRuns: [{ group: "personality_traits", start: 0, end: 6 }] });
+  });
+
+  it("성격 설명 구획에 특징이 하나도 남지 않으면 묶음 구간 칸이 없다", () => {
+    const reading = readingWith(0, { personality: { features: [], others: sentences("기타", 2) } });
+    expect(assemble(reading).sections[0]).not.toHaveProperty("groupRuns");
+  });
+
+  it("재물 출처 문장이 든 구획은 재물 구간을 갖고 묶음에 드는 문장이 없는 구획은 칸이 없다", () => {
+    const reading = readingWith(3, {
+      sections: [
+        {
+          id: "domain_b",
+          title: "재물",
+          kind: "sentences",
+          sentences: [
+            { text: "재물1", source: WEALTH_SOURCE },
+            { text: "재물2", source: { ...WEALTH_SOURCE, slot: 1 } },
+          ],
+        },
+        { id: "life_flow", title: "삶", kind: "sentences", sentences: sentences("삶", 2) },
+      ],
+    });
+    const byId = new Map(assemble(reading).sections.map((s) => [s.id, s]));
+    expect(byId.get("domain_b")).toMatchObject({ groupRuns: [{ group: "wealth_text", start: 0, end: 2 }] });
+    expect(byId.get("life_flow")).not.toHaveProperty("groupRuns");
+  });
+});
+
+describe("근거 보기 구획의 출처 줄 칸", () => {
+  function said(verdicts: readonly string[], system = "axis"): ReadingSentence[] {
+    return verdicts.map((verdict, slot) => ({ text: `${verdict}${slot}`, source: { system, verdict, slot } }));
+  }
+
+  // 읽기 결과 구획 순서는 재물이 직업보다 앞이다. 출처 줄 순서가 이 순서를 따르지 않는지 보려고 일부러 이렇게 둔다.
+  function readingWithEvidence(extra: Partial<ResultReading> = {}): ResultReading {
+    return readingWith(0, {
+      personality: { features: said(["A1_positive", "A2_positive"]), others: said(["A_positive"], "domain") },
+      sections: [
+        { id: "domain_b", title: "재물", kind: "sentences", sentences: said(["B1_positive"]) },
+        { id: "domain_d", title: "직업", kind: "sentences", sentences: said(["D1_positive", "A1_negative"]) },
+        { id: "cross_compare", title: "근거", kind: "custom" },
+        { id: "lucky_items", title: "행운", kind: "custom" },
+      ],
+      ...extra,
+    });
+  }
+
+  function sectionOf(model: ResultBodyModel, id: string) {
+    return model.sections.find((s) => s.id === id);
+  }
+
+  function notedSystems(model: ResultBodyModel): string[] | undefined {
+    const section = sectionOf(model, "cross_compare");
+    return section?.kind === "custom" ? section.sourceNotes?.map((n) => n.system) : undefined;
+  }
+
+  it("근거 보기 구획에만 성격 설명·직업·재물 문장 순으로 판정마다 출처 줄 하나가 붙는다", () => {
+    const model = assemble(readingWithEvidence());
+    expect(notedSystems(model)).toEqual(["axis:A1", "axis:A2", "domain:A", "axis:D1", "axis:B1"]);
+    expect(sectionOf(model, "lucky_items")).not.toHaveProperty("sourceNotes");
+  });
+
+  it("반응 항목으로 옮긴 특징이 있어도 만든 브라우저의 출처 줄이 다른 브라우저와 같다", () => {
+    const reading = readingWithEvidence({
+      personality: {
+        features: said(["A1_positive", "A2_positive", "A3_positive", "A4_positive", "A1_negative", "A1_negative"]),
+        others: [],
+      },
+    });
+    const creator = notedSystems(assemble(reading, { isCreator: true }));
+    expect(creator).toEqual(notedSystems(assemble(reading, { isCreator: false })));
+    expect(creator?.slice(0, 4)).toEqual(["axis:A1", "axis:A2", "axis:A3", "axis:A4"]);
+  });
+
+  it("한국어·영어 밖 로캘이면 근거 보기 구획에 출처 줄 칸이 없다", () => {
+    const model = assemble(readingWithEvidence({ locale: "ja" }));
+    expect(sectionOf(model, "cross_compare")).not.toHaveProperty("sourceNotes");
+  });
+
+  it("범위 안 판정 문장이 하나도 없으면 근거 보기 구획에 출처 줄 칸이 없다", () => {
+    const reading = readingWithEvidence({
+      personality: { features: said(["E2_mid"]), others: [] },
+      sections: [{ id: "cross_compare", title: "근거", kind: "custom" }],
+    });
+    expect(sectionOf(assemble(reading), "cross_compare")).not.toHaveProperty("sourceNotes");
   });
 });
 

@@ -1,5 +1,14 @@
-import type { JudgmentAuditRow } from "./judgment-audit";
+import type { AuditSource, JudgmentAuditRow } from "./judgment-audit";
 import { axisRow, domainRow } from "./row-builders";
+
+/** 성격 행 다섯이 함께 쓰는 출처. 읽은 후보에서 판정의 두 쪽을 가르는 조건을 찾지 못해 자체 해석이다. */
+const PERSONALITY_SOURCE: AuditSource = {
+  kind: "none",
+  reason:
+    "후보 (1) 『적천수』 성정론(위키문헌 집요본 34편)은 오행 편고·지지 조합·양인국으로 성정을 말하고 이 판정의 두 쪽을 십신 조건으로 가르지 않는다. " +
+    "후보 (2) 공개 논문(홍성규 외 2020, 상담 장면 명리 활용 연구 동향)도 외향·내향 비교 연구를 요약할 뿐 조건을 적지 않았다. " +
+    "이 판정 값은 사주·서양 점성술·수비학·태국 점성술 네 체계 점수의 평균이라 사주 문헌 한 대목으로 손으로 셀 수 없다.",
+};
 
 /**
  * 성격 설명 행 다섯. 소축 A1~A4 와 영역 A 다.
@@ -12,6 +21,8 @@ export const PERSONALITY_ROWS: readonly JudgmentAuditRow[] = [
     id: "A1",
     area: "personality",
     name: "에너지 방향",
+    nameEn: "Energy direction",
+    source: PERSONALITY_SOURCE,
     positive: {
       ko: [
         "사람들 앞에서 한바탕 떠들고 나면 힘이 나요.",
@@ -37,6 +48,8 @@ export const PERSONALITY_ROWS: readonly JudgmentAuditRow[] = [
     id: "A2",
     area: "personality",
     name: "행동 시점",
+    nameEn: "Action timing",
+    source: PERSONALITY_SOURCE,
     positive: {
       ko: [
         "일단 시작해 놓고 방법은 하면서 찾아요.",
@@ -62,6 +75,8 @@ export const PERSONALITY_ROWS: readonly JudgmentAuditRow[] = [
     id: "A3",
     area: "personality",
     name: "변화 태도",
+    nameEn: "Attitude to change",
+    source: PERSONALITY_SOURCE,
     positive: {
       ko: [
         "환경이 바뀌면 손이 더 빨라져요.",
@@ -87,6 +102,8 @@ export const PERSONALITY_ROWS: readonly JudgmentAuditRow[] = [
     id: "A4",
     area: "personality",
     name: "감정 표현",
+    nameEn: "Emotional expression",
+    source: PERSONALITY_SOURCE,
     positive: {
       ko: [
         "숨기려 해도 티가 나서 차라리 말하는 게 나아요.",
@@ -112,6 +129,8 @@ export const PERSONALITY_ROWS: readonly JudgmentAuditRow[] = [
     domain: "A",
     area: "personality",
     name: "성격 설명 영역 문장",
+    nameEn: "Personality summary",
+    source: PERSONALITY_SOURCE,
     subAxes: ["A1", "A2", "A3", "A4"],
     positive: {
       ko: {

@@ -85,7 +85,7 @@ const EXPORT_TABLE: readonly (readonly [string, readonly (readonly [string, Stat
     [
       ["FixedJudgmentGroup", "타입"],
       ["SentenceGroupRun", "타입"],
-      ["sentenceGroupRuns", "스텁"],
+      ["sentenceGroupRuns", "실제"],
     ],
   ],
   ["apps/web/components/result-layout/ux-key.ts", [["fixedJudgmentUxKey", "실제"]]],
@@ -168,16 +168,16 @@ describe("ADR-0033 6절 공개 이름", () => {
 });
 
 describe("ADR-0033 이 값을 정한 상수", () => {
-  it("고친 판정 묶음 Key 셋이 ux.epic_20261115.01 아래 요소 이름이다", () => {
-    expect(fixedJudgmentUxKey("personality_traits")).toBe("ux.epic_20261115.01.personality_traits");
-    expect(fixedJudgmentUxKey("wealth_text")).toBe("ux.epic_20261115.01.wealth_text");
-    expect(fixedJudgmentUxKey("business_text")).toBe("ux.epic_20261115.01.business_text");
+  it("고친 판정 묶음 Key 셋이 ux.epic_20261115_i2.01 아래 요소 이름이다", () => {
+    expect(fixedJudgmentUxKey("personality_traits")).toBe("ux.epic_20261115_i2.01.personality_traits");
+    expect(fixedJudgmentUxKey("wealth_text")).toBe("ux.epic_20261115_i2.01.wealth_text");
+    expect(fixedJudgmentUxKey("business_text")).toBe("ux.epic_20261115_i2.01.business_text");
   });
 
   it("시험 자료 경로 넷이 6절이 정한 값과 같다", () => {
     expect(JUDGMENT_GOLDEN_PATH).toBe("apps/web/test-support/__fixtures__/judgment-golden.json");
     expect(PILLAR_GOLDEN_PATH).toBe("apps/web/test-support/__fixtures__/pillar-golden.json");
     expect(REGRESSION_BASE_PATH).toBe("apps/web/test-support/__fixtures__/judgment-regression-base.json");
-    expect(LEGACY_JUDGMENT_RESULTS_PATH).toBe("test/acceptance/epic-20261115/__golden__/legacy-judgment-results.json");
+    expect(LEGACY_JUDGMENT_RESULTS_PATH).toBe("apps/web/test-support/__fixtures__/legacy-judgment-results.json");
   });
 });

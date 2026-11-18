@@ -2,12 +2,25 @@
  * 판정 대조표(`JUDGMENT_AUDIT`)에서 끌어내는 고친 판정 목록(ADR-0033 2.4·2.8·6절).
  * 목록을 손으로 따로 적지 않는다. 대조표 행이 바뀌면 이 목록이 따라 바뀐다.
  */
-import { JUDGMENT_AUDIT, auditSystemOf, dependentSystems, fixedSystems } from "@crossfate/narrate";
+import {
+  JUDGMENT_AUDIT,
+  auditSystemOf,
+  dependentSystems,
+  fixedSystems,
+  inScopeSystems,
+  targetSystems,
+} from "@crossfate/narrate";
 import type { JudgmentAuditRow } from "@crossfate/narrate";
 
 import type { SentenceSource } from "./result-reading-source";
 import { TRAIT_AXES } from "./timing-item";
 import type { TraitAxis } from "./timing-item";
+
+/** 성격·재물·사업 행. 출처 줄은 이 목록의 판정마다 낸다(ADR-0040 2.3). */
+export const IN_SCOPE_SYSTEMS: readonly string[] = inScopeSystems(JUDGMENT_AUDIT);
+
+/** 출처가 문헌인 범위 안 행. 문헌에서 규칙을 못 찾은 행은 들지 않아 지금은 빈 목록이다. */
+export const TARGET_SYSTEMS: readonly string[] = targetSystems(JUDGMENT_AUDIT);
 
 export const FIXED_SYSTEMS: readonly string[] = fixedSystems(JUDGMENT_AUDIT);
 
@@ -33,6 +46,21 @@ export function fixedTraitAxesOf(audit: readonly JudgmentAuditRow[]): readonly T
 }
 
 export const FIXED_TRAIT_AXES: readonly TraitAxis[] = fixedTraitAxesOf(JUDGMENT_AUDIT);
+
+/**
+ * 대상 판정 가운데 성격 행의 축(소축이면 소축 ID 아니면 `type`)을 `TRAIT_AXES` 순서로 낸다.
+ * E2·E3 는 들지 않는다. 의존으로 `type` 을 더하지 않는다.
+ */
+export function targetTraitAxesOf(audit: readonly JudgmentAuditRow[]): readonly TraitAxis[] {
+  const target = new Set(targetSystems(audit));
+  const axes = new Set<TraitAxis>();
+  for (const row of audit) {
+    if (row.area === "personality" && target.has(row.system)) axes.add(row.subAxis ?? "type");
+  }
+  return TRAIT_AXES.filter((axis) => axes.has(axis) && axis !== "E2" && axis !== "E3");
+}
+
+export const TARGET_TRAIT_AXES: readonly TraitAxis[] = targetTraitAxesOf(JUDGMENT_AUDIT);
 
 export type FieldItemId = "wealth" | "business";
 

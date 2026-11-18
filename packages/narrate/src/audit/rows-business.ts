@@ -1,5 +1,14 @@
-import type { JudgmentAuditRow } from "./judgment-audit";
+import type { AuditSource, JudgmentAuditRow } from "./judgment-audit";
 import { axisRow, domainRow } from "./row-builders";
+
+/** 사업 행 다섯이 함께 쓰는 출처. 읽은 후보에서 판정의 두 쪽을 가르는 조건을 찾지 못해 자체 해석이다. */
+const BUSINESS_SOURCE: AuditSource = {
+  kind: "none",
+  reason:
+    "후보 (1) 『자평진전』 은 공개 판본을 직접 읽지 못했다. " +
+    "후보 (2) 『적천수』 귀천빈부길흉수요론(위키문헌 집요본 41편)과 『적천수천미』 하지장(김승종·김기승 2021 옮김)은 관성으로 귀한가만 가르고 소속·성장·인정·압박을 가르는 조건을 적지 않았다. " +
+    "이 판정 값은 네 체계 점수의 평균이라 사주 문헌 한 대목으로 손으로 셀 수 없다.",
+};
 
 /**
  * 사업 행 다섯. 소축 D1~D4 와 영역 D(일)다. 사업을 영역 D 로 보는 것은 가정이다.
@@ -12,6 +21,8 @@ export const BUSINESS_ROWS: readonly JudgmentAuditRow[] = [
     id: "D1",
     area: "business",
     name: "소속 형태",
+    nameEn: "Type of affiliation",
+    source: BUSINESS_SOURCE,
     positive: {
       ko: [
         "출퇴근과 보고가 빡빡하면 실력이 반토막 나요.",
@@ -37,6 +48,8 @@ export const BUSINESS_ROWS: readonly JudgmentAuditRow[] = [
     id: "D2",
     area: "business",
     name: "성장 방식",
+    nameEn: "Way of growing",
+    source: BUSINESS_SOURCE,
     positive: {
       ko: [
         "관심 있는 분야가 늘 서너 개는 돼요.",
@@ -62,6 +75,8 @@ export const BUSINESS_ROWS: readonly JudgmentAuditRow[] = [
     id: "D3",
     area: "business",
     name: "인정 경로",
+    nameEn: "Path to recognition",
+    source: BUSINESS_SOURCE,
     positive: {
       ko: [
         "눈에 안 띄는 일만 맡으면 한 일이 묻혀요.",
@@ -87,6 +102,8 @@ export const BUSINESS_ROWS: readonly JudgmentAuditRow[] = [
     id: "D4",
     area: "business",
     name: "압박 내성",
+    nameEn: "Pressure tolerance",
+    source: BUSINESS_SOURCE,
     positive: {
       ko: [
         "마감이 없으면 일이 시작되지 않아요.",
@@ -112,6 +129,8 @@ export const BUSINESS_ROWS: readonly JudgmentAuditRow[] = [
     domain: "D",
     area: "business",
     name: "일 영역 문장",
+    nameEn: "Work summary",
+    source: BUSINESS_SOURCE,
     subAxes: ["D1", "D2", "D3", "D4"],
     positive: {
       ko: {

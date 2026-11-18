@@ -8,7 +8,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { REACTION_MESSAGES_KO } from "@/components/reactions/messages";
 import { ResultBody } from "@/components/result-layout/ResultBody";
-import type { ResultBodyModel } from "@/server/result-view/assemble";
+import type { ResultBodyModel, SentenceGroupRun } from "@/server/result-view/assemble";
 
 const ITEMS = ["a", "b", "c"].map((k, i) => ({
   itemKey: `axis:v:${i}`,
@@ -266,5 +266,53 @@ describe("접힌 구획 목록", () => {
     const headings = doc.querySelectorAll('[data-ux-key="ux.epic_20261104.03.section_group_heading"]');
     expect(Array.from(headings).map((h) => h.textContent)).toEqual(["나는 어떤 사람"]);
     spy.mockRestore();
+  });
+});
+
+describe("문장 구획의 모양 없는 묶음", () => {
+  const SENTENCES = ["가", "나", "다", "라", "마", "바"];
+  // 같은 재물 묶음이 묶음 없는 문장 「마」 를 사이에 두고 두 구간으로 갈린다.
+  const RUNS: readonly SentenceGroupRun[] = [
+    { group: "personality_traits", start: 0, end: 2 },
+    { group: "wealth_text", start: 3, end: 4 },
+    { group: "wealth_text", start: 5, end: 6 },
+  ];
+  const GROUP = '[data-ux-key^="ux.epic_20261115_i2.01."]';
+  const SENTENCE = '[data-ux-key="ux.result_expectation_gap.02.section_sentence"]';
+
+  function modelWithSentences(groupRuns?: readonly SentenceGroupRun[]): ResultBodyModel {
+    const section = { ...SENTENCE_SECTION, sentences: SENTENCES, ...(groupRuns ? { groupRuns } : {}) };
+    return {
+      ...modelWith(false),
+      sectionGroups: [
+        { id: "self", heading: "나는 어떤 사람", sections: [{ ...section, sectionKey: "personality", initiallyOpen: false }] },
+      ],
+      sections: [section],
+    };
+  }
+
+  function textsOf(root: Element | Document | null | undefined): (string | null)[] {
+    return Array.from(root?.querySelectorAll(SENTENCE) ?? []).map((p) => p.textContent);
+  }
+
+  it("묶음 구간이 셋이면 contents 묶음 요소 셋에 각 구간의 문장만 차례로 든다", () => {
+    const groups = Array.from(render(modelWithSentences(RUNS)).querySelectorAll(GROUP));
+    expect(groups.map((g) => [g.getAttribute("data-ux-key"), g.className, textsOf(g)])).toEqual([
+      ["ux.epic_20261115_i2.01.personality_traits", "contents", ["가", "나"]],
+      ["ux.epic_20261115_i2.01.wealth_text", "contents", ["라"]],
+      ["ux.epic_20261115_i2.01.wealth_text", "contents", ["바"]],
+    ]);
+  });
+
+  it("묶음으로 감싸도 접힌 본문 안 문장의 순서와 글이 모델 그대로다", () => {
+    const body = render(modelWithSentences(RUNS)).querySelector('[data-ux-key$=".02.section_body"][hidden]');
+    expect(textsOf(body)).toEqual(SENTENCES);
+  });
+
+  it("묶음 구간이 없는 구획은 묶음 요소 없이 문장이 예전 간격 컨테이너에 바로 든다", () => {
+    const doc = render(modelWithSentences());
+    expect(doc.querySelectorAll(GROUP)).toHaveLength(0);
+    const sentences = Array.from(doc.querySelectorAll(SENTENCE));
+    expect(sentences.map((p) => p.parentElement?.className)).toEqual(SENTENCES.map(() => "space-y-2 pb-4"));
   });
 });

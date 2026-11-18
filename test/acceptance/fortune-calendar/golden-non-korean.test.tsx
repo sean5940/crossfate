@@ -20,6 +20,11 @@
  * 「두 사람의 유형」 등)를 그려 회귀였다. apps/web 이 그 로캘 문구(`i18n/<로캘>/result-screen.json`, 기존 `ui.json` 값)를 읽게
  * 고친 뒤 일곱 로캘 골든도 다시 뽑았다. 차이는 위와 같은 배치뿐이다. 남은 한글 「링크 복사」 는 시험 도우미가 ko I18nProvider 로
  * 감싸서 생기고 결과 골든의 한글 조각은 이 에픽 전 골든에도 있던 것이다.
+ *
+ * 골든 대체(epic-20261115-i2 TASK-1 시험 수정): 결과 골든 여덟을 TASK-1(PR #684) 렌더로 다시 뽑았다. 바뀐 것은 판정 문장
+ * 묶음 div(`ux.epic_20261115_i2.01.*`, class contents)와 묶음을 품은 구획 본문의 간격 클래스(space-y-2 → flex flex-col gap-2)이고
+ * en 은 접힌 근거 보기 안 출처 줄(`source_note`)이 더 붙었다(UXDR-0026·UXDR-0032). 궁합 골든 여덟은 그대로다.
+ * 이 골든은 integration_test/acceptance/fortune-calendar/non-korean-hidden.test.ts(TC-fortune-calendar-051)도 읽는다.
  */
 
 import { existsSync } from "node:fs";

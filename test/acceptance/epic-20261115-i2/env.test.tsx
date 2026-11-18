@@ -2,9 +2,10 @@
 // @vitest-environment-options {"url": "https://crossfate.app/"}
 
 /**
- * epic-20261115 인수 시험 환경 확인(jsdom). TC 가 아니라 이름 앞머리가 `env:` 다.
- * GA4 대역(`installGtagProbe`)이 이벤트를 잡는지와 결제 화면 시험 진입점(`checkoutFlowScreenElement`·`checkoutPageElement`)을 jsdom 에서 import 할 수 있는지 본다.
- * 모듈 대체 줄은 `events.test.tsx` 와 같다.
+ * epic-20261115-i2 인수 시험 환경 확인(jsdom). TC 가 아니라 이름 앞머리가 `env:` 다.
+ * GA4 대역(`installGtagProbe`)이 이벤트를 잡는지, 결제 화면 시험 진입점 `checkoutPageElement` 를 jsdom 에서 import 할 수 있는지,
+ * jsdom 용 옛 결과 넣기 대체로 L 을 시험 D1 에 넣을 수 있는지 본다. 모듈 대체 줄은 위젯 TC 파일과 같다.
+ * 출처 줄 관측기(`observeSourceNotes`)는 모듈을 읽을 때 `new URL(…, import.meta.url)` 를 파일 경로로 풀어 jsdom 에서 던지므로 node env 시험이 import 를 본다.
  */
 
 import { afterAll, describe, expect, it, vi } from "vitest";
@@ -32,7 +33,7 @@ afterAll(() => {
   vi.resetModules();
 });
 
-describe("epic-20261115 시험 환경(jsdom)", () => {
+describe("epic-20261115-i2 시험 환경(jsdom)", () => {
   it("env: installGtagProbe 대역이 result_section_view 한 건을 잡는다", () => {
     resetAnalyticsForTest();
     const probe = installGtagProbe({ consent: "granted", measurementId: "G-TEST1234", callbackDelayMs: 0 });
@@ -45,10 +46,15 @@ describe("epic-20261115 시험 환경(jsdom)", () => {
     }
   });
 
-  it("env: 결제 화면 시험 진입점 checkoutFlowScreenElement 와 checkoutPageElement 를 import 할 수 있다", async () => {
-    const { checkoutFlowScreenElement } = await import("@/components/global-launch/__tests__/sale-screens");
+  it("env: 결제 화면 시험 진입점 checkoutPageElement 를 import 할 수 있다", async () => {
     const { checkoutPageElement } = await import("@/test-support/epic-20261104");
-    expect(typeof checkoutFlowScreenElement, "checkoutFlowScreenElement").toBe("function");
     expect(typeof checkoutPageElement, "checkoutPageElement").toBe("function");
+  });
+
+  it("env: jsdom 에서 시험 D1 에 seedLegacyResults(db, LEGACY_JUDGMENT_RESULTS_PATH) 로 L 을 넣을 수 있다", async () => {
+    const { resetFixtureDb } = await import("@/test-support/epic-20261104/fixtures");
+    const { LEGACY_JUDGMENT_RESULTS_PATH, seedLegacyResults } = await import("@/test-support/legacy-results");
+    const seeded = await seedLegacyResults(resetFixtureDb(), LEGACY_JUDGMENT_RESULTS_PATH);
+    expect(Array.isArray(seeded), "L 덤프를 넣은 결과 목록").toBe(true);
   });
 });

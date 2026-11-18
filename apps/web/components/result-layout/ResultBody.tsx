@@ -12,6 +12,7 @@ import { traitAxisOfSource } from "@/server/result-view/timing-item";
 
 import { FoldedSectionList } from "./FoldedSectionList";
 import type { FoldedSectionGroupProps, FoldedSectionProps } from "./FoldedSectionList";
+import { SectionSentences } from "./SectionSentences";
 import { TimingBlock } from "./TimingBlock";
 import { resultUxKey } from "./ux-key";
 
@@ -63,15 +64,7 @@ export function ResultBody({
           title,
           sectionKey,
           initiallyOpen,
-          body: (
-            <div className="space-y-2 pb-4">
-              {section.sentences.map((text, index) => (
-                <p key={index} data-ux-key={resultUxKey("02", "section_sentence")}>
-                  {text}
-                </p>
-              ))}
-            </div>
-          ),
+          body: <SectionSentences sentences={section.sentences} groupRuns={section.groupRuns} />,
         });
         continue;
       }

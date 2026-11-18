@@ -5,16 +5,20 @@ import type { ResultLayoutMessages } from "@/components/result-layout/messages";
 import type { AppLocale, SupportedLocale } from "@/i18n/config";
 import resultDictionary from "@/i18n/epic-20261104-result.json";
 import { publicPath } from "@/i18n/public-path";
+import { isEpicDictionaryLocale } from "@/i18n/result-screen";
 import type { MonetizationSlot } from "../ad-unlock/slot";
 import { isLocaleClosedOffer, paidEntryOpenForLocale, type SaleContext, type SaleOffer } from "../global-launch/sale-offer";
 import type { ReportView } from "../open-step/report-view";
 import type { ReactionValue } from "../reactions/reaction-store";
+import { fieldItemOf } from "./fixed-judgments";
 import { pickFortuneSummary } from "./fortune-summary";
 import { pickReactionItems } from "./reaction-items";
 import type { ReactionItem } from "./reaction-items";
 import type { ReadingSentence, ResultReading } from "./result-reading-source";
 import { buildSectionGroups } from "./section-groups";
 import type { ResultSectionGroupMessages, SectionGroupModel } from "./section-groups";
+import { sourceNotesFor } from "./source-notes";
+import type { SourceNoteModel } from "./source-notes";
 import { timingItemKey } from "./timing-item";
 
 // 선택 골든(`selection-snapshot.ts`)이 성격 특징 구획을 이 이름으로 고정했다. 반응 항목 시험이
@@ -22,8 +26,15 @@ import { timingItemKey } from "./timing-item";
 export const PERSONALITY_SECTION_ID = "personality_features";
 
 export type FoldedSectionModel =
-  | { id: string; title: string; kind: "sentences"; sentences: readonly string[] }
-  | { id: string; title: string; kind: "custom" };
+  | {
+      id: string;
+      title: string;
+      kind: "sentences";
+      sentences: readonly string[];
+      /** 모양 없는 묶음에 드는 문장 구간. 묶음 없는 구획에는 키가 없다. */
+      groupRuns?: readonly SentenceGroupRun[];
+    }
+  | { id: string; title: string; kind: "custom"; sourceNotes?: readonly SourceNoteModel[] };
 
 /** 유료 안내 자리에 무엇을 그릴지(ADR-0029 6절). null 이면 자리가 없다. `reward_card` 는 광고 모드의 광고 열기 카드다(ADR-0037). */
 export type PaidSlotContent = "guide_card" | "report_area" | "sales_off" | "reward_card" | null;
@@ -56,15 +67,29 @@ export interface SentenceGroupRun {
   end: number;
 }
 
+const FIELD_ITEM_GROUP = { wealth: "wealth_text", business: "business_text" } as const;
+
 /**
- * 구획 문장 가운데 고친 판정 묶음의 연속 구간을 낸다. 스텁이라 늘 빈 배열이다(TASK-2 가 채운다).
+ * 구획 문장 가운데 모양 없는 묶음에 드는 문장의 연속 구간을 낸다. 문장 하나는 묶음 하나나 없음이다.
+ * 위치가 `personalityFeatureCount` 미만이면 `personality_traits` 이고 아니면 출처가 재물·사업 항목(`fieldItemOf`)일 때
+ * `wealth_text`·`business_text` 다. 같은 묶음이고 이웃한 문장은 한 구간으로 합치고 묶음 없는 문장이 끼면 구간이 갈린다.
  * `personalityFeatureCount` 는 성격 설명 구획 앞쪽 특징 문장 수이고 그 밖 구획은 0 이다.
  */
 export function sentenceGroupRuns(
-  _sentences: readonly ReadingSentence[],
-  _options: { personalityFeatureCount: number },
+  sentences: readonly ReadingSentence[],
+  options: { personalityFeatureCount: number },
 ): readonly SentenceGroupRun[] {
-  return [];
+  const runs: SentenceGroupRun[] = [];
+  sentences.forEach((sentence, index) => {
+    const field = fieldItemOf(sentence.source);
+    const group: FixedJudgmentGroup | null =
+      index < options.personalityFeatureCount ? "personality_traits" : field === null ? null : FIELD_ITEM_GROUP[field];
+    if (group === null) return;
+    const last = runs[runs.length - 1];
+    if (last !== undefined && last.group === group && last.end === index) last.end = index + 1;
+    else runs.push({ group, start: index, end: index + 1 });
+  });
+  return runs;
 }
 
 export interface ResultBodyModel {
@@ -125,20 +150,54 @@ export function assembleResultBody(input: {
       }
     : null;
 
-  const personalitySentences = [
-    ...reading.personality.features.slice(items.length),
-    ...reading.personality.others,
-  ].map((s) => s.text);
+  const personalitySentences = [...reading.personality.features.slice(items.length), ...reading.personality.others];
+  const personalityRuns = sentenceGroupRuns(personalitySentences, {
+    personalityFeatureCount: reading.personality.features.length - items.length,
+  });
   const personality: FoldedSectionModel[] =
     personalitySentences.length > 0
-      ? [{ id: PERSONALITY_SECTION_ID, title: messages.personalityTitle, kind: "sentences", sentences: personalitySentences }]
+      ? [
+          {
+            id: PERSONALITY_SECTION_ID,
+            title: messages.personalityTitle,
+            kind: "sentences",
+            sentences: personalitySentences.map((s) => s.text),
+            ...(personalityRuns.length > 0 ? { groupRuns: personalityRuns } : {}),
+          },
+        ]
       : [];
+
+  // 근거 보기 출처 줄은 성격 설명 전체 → 직업 → 재물 문장 순으로 판정마다 한 번 낸다. 반응 항목으로 옮긴 특징도
+  // 넣어야 만든 브라우저와 다른 브라우저의 출처 줄이 같다. 라벨·자체 해석 문구가 ko·en 뿐이라 그 밖 로캘은 내지 않는다.
+  const sourceNotes = isEpicDictionaryLocale(reading.locale)
+    ? sourceNotesFor(
+        [
+          ...reading.personality.features,
+          ...reading.personality.others,
+          ...sectionSentencesOf(reading, "domain_d"),
+          ...sectionSentencesOf(reading, "domain_b"),
+        ],
+        reading.locale,
+        { showJudgmentName: true },
+      )
+    : [];
 
   // 문장이 0개인 구획은 제목째 뺀다. custom 은 문장 수를 몰라 그대로 둔다.
   const rest: FoldedSectionModel[] = reading.sections.flatMap((section): FoldedSectionModel[] => {
-    if (section.kind === "custom") return [section];
+    if (section.kind === "custom") {
+      return [section.id === "cross_compare" && sourceNotes.length > 0 ? { ...section, sourceNotes } : section];
+    }
     if (section.sentences.length === 0) return [];
-    return [{ id: section.id, title: section.title, kind: "sentences", sentences: section.sentences.map((s) => s.text) }];
+    const runs = sentenceGroupRuns(section.sentences, { personalityFeatureCount: 0 });
+    return [
+      {
+        id: section.id,
+        title: section.title,
+        kind: "sentences",
+        sentences: section.sentences.map((s) => s.text),
+        ...(runs.length > 0 ? { groupRuns: runs } : {}),
+      },
+    ];
   });
 
   const sections = [...personality, ...rest];
@@ -166,6 +225,12 @@ export function assembleResultBody(input: {
     luckDeepEntryHref: rewardCard ? null : input.luckDeepEntryHref,
     luckDeepEntryLabel: rewardCard ? null : input.luckDeepEntryLabel,
   };
+}
+
+/** 읽기 결과에서 id 가 맞는 문장 구획의 문장. 없거나 직접 그리는 구획이면 빈 목록이다. */
+function sectionSentencesOf(reading: ResultReading, id: string): readonly ReadingSentence[] {
+  const section = reading.sections.find((s) => s.id === id);
+  return section?.kind === "sentences" ? section.sentences : [];
 }
 
 /** 유료 안내 자리 내용. 산 결과가 먼저고 그다음이 판매 열림이며 마지막이 판매 안내 문장을 두는지다. */

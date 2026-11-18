@@ -33,8 +33,8 @@ import {
 } from "../judgment-golden";
 import type { JudgmentGoldenCase } from "../judgment-golden";
 import { findOppositeSentences } from "../opposite-sentence-scan";
+import { JUDGMENT_BASE_COMMIT } from "../judgment-base";
 import {
-  REGRESSION_BASE_COMMIT,
   REGRESSION_BASE_PATH,
   REGRESSION_FIXTURE_INPUTS,
   REGRESSION_LOCALES,
@@ -56,6 +56,9 @@ function makeRow(over: Partial<JudgmentAuditRow> & { system: string }): Judgment
     area: "personality",
     subAxis: null,
     name: "합성 행",
+    nameEn: "Synthetic row",
+    source: null,
+    codeRule: null,
     sourceRef: "",
     sourceRule: "",
     codeRuleBefore: "",
@@ -459,8 +462,8 @@ describe("회귀 기준 파일(바꾸기 전 판)", () => {
   const inputById = new Map(REGRESSION_FIXTURE_INPUTS.map(({ id, input }) => [id, input]));
 
   it("기준 파일에 뽑은 커밋과 기준 시각이 적혀 있다", () => {
-    expect(base.baseCommit).toBe(REGRESSION_BASE_COMMIT);
-    expect(base.referenceTime).toBe(REGRESSION_REFERENCE_TIME.toISOString());
+    expect(base.baseCommit).toBe(JUDGMENT_BASE_COMMIT);
+    expect(new Date(base.referenceTime).toISOString()).toBe(REGRESSION_REFERENCE_TIME.toISOString());
   });
 
   it("픽스처는 성별과 출생 시각의 있음·없음 네 조합을 모두 담는다", () => {
