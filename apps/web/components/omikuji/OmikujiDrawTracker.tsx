@@ -1,11 +1,18 @@
 "use client";
 
 /**
- * 결과 화면이 그려질 때 방금 뽑은 결과면 뽑기 이벤트를 한 번 보낸다 (ADR-0035 6절). TASK-3 이 채운다.
+ * 결과 화면이 그려질 때 방금 뽑은 결과면 뽑기 이벤트를 한 번 보낸다 (ADR-0035 6절, ADR-0042 2.3).
+ * 새 발급 표시는 꺼내면서 지워지므로 개발 모드에서 효과가 두 번 돌아도 둘째는 표시가 없어 한 번만 보낸다.
+ * 새로고침과 「오늘 마지막 결과 다시 보기」 는 뽑기 판 응답을 거치지 않아 표시가 없으니 보내지 않는다.
  */
 
+import { useEffect } from "react";
+
+import { trackEvent } from "@/lib/analytics/client";
 import type { DateKey } from "@/server/fortune-calendar/kst-period";
 import type { OmikujiDrawIndex, OmikujiGrade } from "@/server/omikuji/grades";
+
+import { takeFreshDraw } from "./draw-client";
 
 export function OmikujiDrawTracker(props: {
   kstDay: DateKey;
@@ -13,6 +20,18 @@ export function OmikujiDrawTracker(props: {
   grade: OmikujiGrade;
   storage?: Storage;
 }): null {
-  void props;
+  const { kstDay, drawIndex, grade, storage } = props;
+
+  useEffect(() => {
+    const fresh = takeFreshDraw(kstDay, drawIndex, storage);
+    if (fresh === null) return;
+    trackEvent("omikuji_draw", {
+      grade,
+      draw_index: String(drawIndex) as "1" | "2" | "3",
+      input: fresh.input,
+      visit: fresh.visit,
+    });
+  }, [kstDay, drawIndex, grade, storage]);
+
   return null;
 }

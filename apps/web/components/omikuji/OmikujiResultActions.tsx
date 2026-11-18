@@ -1,0 +1,31 @@
+"use client";
+
+/**
+ * 결과 화면의 이미지 저장 버튼과 링크 상자를 묶는다 (ADR-0042 2.4·6절, UX-omikuji-draw-i3-02).
+ *
+ * 두 컴포넌트가 받는 문구 묶음에는 함수 칸(`ordinal`·`redraw`)이 있어 서버 컴포넌트가 그대로 넘기면 운영 렌더가 실패한다.
+ * 그래서 서버는 이미지 명세·공유 주소·단계만 넘기고 문구는 여기서 한국어판을 붙인다.
+ * 두 자식이 아무것도 그리지 않으면 묶음이 비어 `empty:hidden` 으로 여백도 남지 않는다.
+ */
+
+import type { JSX } from "react";
+
+import type { OmikujiGrade } from "@/server/omikuji/grades";
+
+import { OMIKUJI_RESULT_COPY_KO } from "./copy";
+import { OmikujiSaveButton } from "./OmikujiSaveButton";
+import { OmikujiShareBox } from "./OmikujiShareBox";
+import type { ShareImageSpec } from "./share-image";
+import { OmikujiShareImageProvider } from "./share-image-context";
+
+export function OmikujiResultActions(props: { spec: ShareImageSpec; url: string; grade: OmikujiGrade }): JSX.Element {
+  const { spec, url, grade } = props;
+  return (
+    <OmikujiShareImageProvider spec={spec}>
+      <div className="mt-8 flex flex-col gap-6 empty:hidden">
+        <OmikujiSaveButton grade={grade} copy={OMIKUJI_RESULT_COPY_KO} />
+        <OmikujiShareBox url={url} grade={grade} copy={OMIKUJI_RESULT_COPY_KO} />
+      </div>
+    </OmikujiShareImageProvider>
+  );
+}

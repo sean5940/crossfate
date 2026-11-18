@@ -4,6 +4,7 @@
  * 뽑기 판이다 (ADR-0035 2.6·6절, UX-omikuji-draw-01). 문구는 `copy` 로만 받는다(메시지 사전 없이 그린다).
  * 서버 렌더에서는 센서 판정 전이라 「흔들기 시작」 을 그리지 않고 마운트 뒤에 판정한다.
  * 요청 키는 렌더가 아니라 게이지를 채운 이벤트 처리기에서 만든다. 「다시 시도」 는 같은 요청 키로 한 번 보낸다.
+ * 응답이 `replay` 여도 새 발급 표시를 남긴다(ADR-0042 2.3).
  *
  * 소리·진동(ADR-0042 6절): 서버 렌더와 첫 클라이언트 렌더가 같은 글을 내도록 처음에는 꺼짐으로 그린다.
  * 저장된 선택은 마운트 뒤에 읽고 플레이어와 게이트도 그때 만든다. 켜짐 여부는 처리기가 ref 로 읽고 렌더는 상태만 쓴다.
@@ -28,6 +29,7 @@ import {
 import { SoundToggle } from "./SoundToggle";
 import { useHoldPress, type HoldPressHandlers } from "./use-hold-press";
 import { useShakeSensor } from "./use-shake-sensor";
+import { uxKeyI3 } from "./ux-key";
 
 export interface OmikujiDrawPanelProps {
   remaining: number;
@@ -43,6 +45,7 @@ export interface OmikujiDrawPanelProps {
 }
 
 const UX = "ux.omikuji_draw.01.";
+const KEY_I3 = (element: string) => uxKeyI3("01", element);
 
 /** 게이지를 100 에 닿게 한 이벤트에만 새 요청 키를 붙인다. */
 type PanelAction = { event: DrawPageEvent; requestKey?: string };
@@ -124,8 +127,8 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
     const input = state.input;
     void postDraw(state.requestKey, undefined, endpoint).then((result) => {
       if (result.kind === "issued") {
-        const { kstDay, drawIndex, remaining, replay, resultPath, visit } = result.body;
-        if (!replay) rememberFreshDraw({ kstDay, drawIndex, input, visit });
+        const { kstDay, drawIndex, remaining, resultPath, visit } = result.body;
+        rememberFreshDraw({ kstDay, drawIndex, input, visit });
         dispatch({ event: { type: "issued", remaining } });
         gateRef.current?.onIssued();
         router.replace(resultPath);
@@ -238,7 +241,7 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
           )}
 
           {phase === "loading" && (
-            <p data-ux-key={`${UX}waiting_message`} role="status" className="flex items-center gap-3 text-base">
+            <p data-ux-key={KEY_I3("waiting_message")} role="status" className="flex items-center gap-3 text-base">
               <span aria-hidden="true" className="flex gap-1">
                 {[0, 200, 400].map((delay) => (
                   <span key={delay} style={{ animationDelay: `${delay}ms` }} className="h-2 w-2 rounded-full bg-[var(--color-text)] motion-safe:animate-pulse" />
@@ -250,13 +253,13 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
 
           {failed ? (
             <>
-              <p data-ux-key={`${UX}fail_message`} role="alert" className="flex gap-2 rounded-xl bg-[var(--color-ink-soft)] p-3 text-sm font-bold leading-relaxed">
+              <p data-ux-key={KEY_I3("fail_message")} role="alert" className="flex gap-2 rounded-xl bg-[var(--color-ink-soft)] p-3 text-sm font-bold leading-relaxed">
                 <span className="text-[var(--color-split)]">
                   <NoticeIcon kind={phase === "offline" ? "offline" : "alert"} />
                 </span>
                 {phase === "offline" ? copy.failOffline : copy.failServer}
               </p>
-              <button data-ux-key={`${UX}retry_button`} type="button" onClick={() => dispatch({ event: { type: "retry" } })} className={`${buttonPrimary} w-full`}>
+              <button data-ux-key={KEY_I3("retry_button")} type="button" onClick={() => dispatch({ event: { type: "retry" } })} className={`${buttonPrimary} w-full`}>
                 {copy.retry}
               </button>
             </>
