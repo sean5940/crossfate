@@ -1,12 +1,13 @@
 // @vitest-environment node
 /**
- * TASK-1·2 몫 TC-epic-20261115-005(baseline: green): 결정성 시험과 32 유형 시험이 통과하고
+ * TASK-2 몫 TC-epic-20261115-i2-005(baseline: green): 결정성 시험과 32 유형 시험이 통과하고
  * 소축 ID·유형 키 집합이 바꾸기 전과 같으며 반응 항목 키가 기존 꼴이다.
  *
- * 파일 머리 공통 단언은 없다(TASK-0d context 3절 표).
- * 골든 `axes-keys.json` 은 epic root 가 갈라진 main 커밋 bf5ee444 의 `SUB_AXIS_IDS`·`TYPE_KEYS` 다(`__golden__/axes-keys.qextract.ts`).
+ * 파일 머리 단언: `axes-keys.json` 의 `source_commit` 이 `JUDGMENT_BASE_COMMIT` 이고 표본 604명의 id 가 서로 다르다.
+ * 이 파일은 이 에픽 Key 를 찾지 않아 Key 단언을 두지 않는다(테스트 계획 1절 「Key」).
+ * 골든 `axes-keys.json` 은 `JUDGMENT_BASE_COMMIT` 판의 `SUB_AXIS_IDS`·`TYPE_KEYS` 다(`test/acceptance/epic-20261115-i2/__golden__/axes-keys.qextract.ts`).
  * 604명 표본을 기준 시각 셋으로 여러 번 계산해 오래 걸린다. 시간 제한은 이 파일 안에서만 올린다(테스트 계획 4절).
- * 픽스처 L 이 비어 있으면 L 입력의 항목 키 단언은 대상이 없다(수리 세션 결정 (1)).
+ * 판정 골든·L 이 비어 항목 키를 볼 입력이 0개가 되지 않게 회귀 픽스처와 표본 앞 20명을 더해 본다(1증분 같은 TC 와 같다).
  */
 
 import { readFileSync } from "node:fs";
@@ -23,7 +24,7 @@ vi.mock("@/node_modules/server-only/index.js", () => ({}));
 
 vi.setConfig({ testTimeout: 900_000 });
 
-const AXES_KEYS_GOLDEN = "test/acceptance/epic-20261115/__golden__/axes-keys.json";
+const AXES_KEYS_GOLDEN = "test/acceptance/epic-20261115-i2/__golden__/axes-keys.json";
 
 interface AxesKeysGolden {
   source_commit: string;
@@ -36,16 +37,17 @@ function setDiff(actual: readonly string[], expected: readonly string[]): { adde
 }
 
 describe("구조 보존", () => {
-  it("TC-epic-20261115-005 결정성 시험과 32 유형 시험이 통과하고 소축 ID·유형 키 집합이 바꾸기 전과 같으며 반응 항목 키가 기존 꼴이다", async () => {
+  it("TC-epic-20261115-i2-005 결정성 시험과 32 유형 시험이 통과하고 소축 ID·유형 키 집합이 바꾸기 전과 같으며 반응 항목 키가 기존 꼴이다", async () => {
+    const { JUDGMENT_BASE_COMMIT } = await import("@/test-support/judgment-base");
     const golden = JSON.parse(readFileSync(resolve(REPO_ROOT, AXES_KEYS_GOLDEN), "utf8")) as AxesKeysGolden;
-    expect(golden.source_commit.startsWith("bf5ee444"), "axes-keys.json 의 source_commit").toBe(true);
+    expect(golden.source_commit, "머리: axes-keys.json 의 source_commit 이 JUDGMENT_BASE_COMMIT").toBe(JUDGMENT_BASE_COMMIT);
 
     const { syntheticSample604, countTypeChanges, BOUNDARY_REFERENCE_TIMES, withoutGender, typeKeyCoverage, typeCoveragePasses } = await import(
       "@/test-support/timing-sample"
     );
     const sample = syntheticSample604();
-    expect(sample, "표본 길이").toHaveLength(604);
-    expect(new Set(sample.map((person) => person.id)).size, "표본 id 가 서로 다르다").toBe(604);
+    expect(sample, "머리: 표본 길이").toHaveLength(604);
+    expect(new Set(sample.map((person) => person.id)).size, "머리: 표본 id 가 서로 다르다").toBe(604);
 
     const { computeAxes, SUB_AXIS_IDS, TYPE_KEYS } = await loadAxes();
     const { readJudgmentGolden } = await import("@/test-support/judgment-golden");
@@ -62,15 +64,15 @@ describe("구조 보존", () => {
       sample.map((person) => ({ id: person.id, input: withoutGender(person.input) })),
       BOUNDARY_REFERENCE_TIMES,
     );
-    if (changed.changed.length > 0) problems.push(`유형이 바뀐 사람(성별 있음): ${changed.changed.join(",")}`);
-    if (changedWithoutGender.changed.length > 0) problems.push(`유형이 바뀐 사람(성별 없음): ${changedWithoutGender.changed.join(",")}`);
+    if (changed.changed.length > 0) problems.push(`유형이 바뀐 사람(성별 있음): ${changed.changed.join(" ")}`);
+    if (changedWithoutGender.changed.length > 0) problems.push(`유형이 바뀐 사람(성별 없음): ${changedWithoutGender.changed.join(" ")}`);
 
     // 32 유형
     const coverage = typeKeyCoverage(sample);
     const missingWith = TYPE_KEYS.filter((key) => !coverage.withGender.has(key));
     const missingCombined = TYPE_KEYS.filter((key) => !coverage.combined.has(key));
-    if (coverage.withGender.size !== 32 || missingWith.length > 0) problems.push(`성별 있는 집단 유형 ${coverage.withGender.size}개, 빠진 키 ${missingWith.join(",")}`);
-    if (coverage.combined.size !== 32 || missingCombined.length > 0) problems.push(`합친 표본 유형 ${coverage.combined.size}개, 빠진 키 ${missingCombined.join(",")}`);
+    if (coverage.withGender.size !== 32 || missingWith.length > 0) problems.push(`성별 있는 집단 유형 ${coverage.withGender.size}개, 빠진 키 ${missingWith.join(" ")}`);
+    if (coverage.combined.size !== 32 || missingCombined.length > 0) problems.push(`합친 표본 유형 ${coverage.combined.size}개, 빠진 키 ${missingCombined.join(" ")}`);
     if (!typeCoveragePasses(coverage)) problems.push("typeCoveragePasses 가 거짓이다");
 
     // 같은 입력의 축 계산이 두 번 같다.
@@ -86,10 +88,10 @@ describe("구조 보존", () => {
     if (TYPE_KEYS.length !== 32) problems.push(`TYPE_KEYS ${TYPE_KEYS.length}개`);
     const subDiff = setDiff([...SUB_AXIS_IDS], golden.SUB_AXIS_IDS);
     const typeDiff = setDiff([...TYPE_KEYS], golden.TYPE_KEYS);
-    if (subDiff.added.length + subDiff.missing.length > 0) problems.push(`SUB_AXIS_IDS 바뀐 id: 더함 ${subDiff.added.join(",")} 빠짐 ${subDiff.missing.join(",")}`);
-    if (typeDiff.added.length + typeDiff.missing.length > 0) problems.push(`TYPE_KEYS 바뀐 키: 더함 ${typeDiff.added.join(",")} 빠짐 ${typeDiff.missing.join(",")}`);
+    if (subDiff.added.length + subDiff.missing.length > 0) problems.push(`SUB_AXIS_IDS 바뀐 id: 더함 ${subDiff.added.join(" ")} 빠짐 ${subDiff.missing.join(" ")}`);
+    if (typeDiff.added.length + typeDiff.missing.length > 0) problems.push(`TYPE_KEYS 바뀐 키: 더함 ${typeDiff.added.join(" ")} 빠짐 ${typeDiff.missing.join(" ")}`);
 
-    // 반응 항목 키 꼴. 계획의 입력(판정 골든·L)이 이번 증분에 0개라 회귀 픽스처와 표본 앞 20명을 더해 본 키가 0개로 거짓 통과하지 않게 한다.
+    // 반응 항목 키 꼴
     const { REGRESSION_FIXTURE_INPUTS } = await import("@/test-support/judgment-regression");
     const keyInputs: BirthInput[] = [
       ...judgmentInputs,
