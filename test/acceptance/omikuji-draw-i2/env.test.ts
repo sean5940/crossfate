@@ -36,10 +36,10 @@ import {
   resultPathOf,
 } from "./support/constants";
 import { fakeServer, resetFakeServers } from "./support/fake-server";
-import { burnReq, cookieOf, drawReq, firstSentence, leaks, norm, pathOf, pd, pngSize, rk, shareIdOf } from "./support/helpers";
+import { cookieOf, drawReq, firstSentence, leaks, norm, pathOf, pd, pngSize, rk, shareIdOf } from "./support/helpers";
 import { renderHtml } from "./support/html";
-import { burnStoreModule, drawStoreModule, holder, nextFontModule, nextHeadersModule, resetHolder } from "./support/modules";
-import { DB_KINDS, WORLD_ROOT_PREFIX, confirmBurn, disposeWorlds, makeWorld, seed } from "./support/world";
+import { drawStoreModule, holder, nextFontModule, nextHeadersModule, resetHolder } from "./support/modules";
+import { DB_KINDS, WORLD_ROOT_PREFIX, disposeWorlds, makeWorld, seed } from "./support/world";
 
 // 루트 node_modules 에는 next 와 server-only 가 없고 apps/web 에만 있다. 대체 키는 apps/web 쪽 실제 파일 경로다.
 vi.mock("server-only", () => ({}));
@@ -48,7 +48,6 @@ vi.mock("@/node_modules/next/font/google/index.js", async () => (await import(".
 vi.mock("@/node_modules/next/font/local/index.js", async () => (await import("./support/modules")).nextFontModule);
 vi.mock("@/node_modules/next/headers.js", async () => (await import("./support/modules")).nextHeadersModule);
 vi.mock("@/server/omikuji/draw-store", async (importOriginal) => (await import("./support/modules")).drawStoreModule(await importOriginal<object>()));
-vi.mock("@/server/omikuji/burn-store", async (importOriginal) => (await import("./support/modules")).burnStoreModule(await importOriginal<object>()));
 
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 
@@ -126,16 +125,13 @@ describe("env: 모듈 대체", () => {
     expect(nextHeadersModule.headers).toBeTypeOf("function");
   });
 
-  it("env: 홀더에 세계를 넣으면 getDrawStore 와 getOmikujiBurnStore 가 그 세계의 저장소를 낸다", async () => {
+  it("env: 홀더에 세계를 넣으면 getDrawStore 가 그 세계의 저장소를 낸다", async () => {
     const { getDrawStore } = await import("@/server/omikuji/draw-store");
-    const { getOmikujiBurnStore } = await import("@/server/omikuji/burn-store");
     const world = makeWorld("memory");
     holder.world = world;
 
     expect(getDrawStore()).toBe(world.store);
-    expect(getOmikujiBurnStore()).toBe(world.burns);
     expect(drawStoreModule({ other: 1 })).toMatchObject({ other: 1 });
-    expect(burnStoreModule({ other: 2 })).toMatchObject({ other: 2 });
   });
 
   it("env: 홀더가 비어 있을 때 저장소를 부르면 시험 시작에서 세계를 넣으라는 오류가 난다", async () => {
@@ -166,7 +162,6 @@ describe("env: sqliteD1 과 시험 세계", () => {
     expect(shareId).toMatch(SHARE_ID_RE);
     expect(await world.store.ensureShareId(record.drawId)).toBe(shareId);
     expect((await world.store.findByShareId(shareId))?.drawId).toBe(record.drawId);
-    expect(typeof world.burns.grantBurn).toBe("function");
   });
 
   it("env: 시험 세계의 시계는 시작 시각에서 set 으로 옮긴 시각을 낸다", () => {
@@ -176,18 +171,6 @@ describe("env: sqliteD1 과 시험 세계", () => {
     world.clock.set(new Date(T_NEXT));
 
     expect(world.clock.now().toISOString()).toBe(T_NEXT);
-  });
-
-  it("env: 메모리 세계에서 요청을 만든 뒤 confirmBurn 을 부르면 granted 이고 태운 기록이 남는다", async () => {
-    const world = makeWorld("memory");
-    const record = await seed(world, { grade: "daehyung" });
-    const requestId = `burn-${"0".repeat(32)}`;
-    await world.burns.createBurnRequest({ requestId, drawId: record.drawId, token: TOKEN_A, createdAt: world.clock.now() });
-
-    const result = await confirmBurn(world, requestId, 1);
-
-    expect(result).toBe("granted");
-    expect((await world.burns.listBurnRows()).map((row) => row.drawId)).toEqual([record.drawId]);
   });
 
   it("env: 회차를 건너뛰어 시드하면 앞 회차를 채우고 이미 있는 회차를 다시 시드하면 던진다", async () => {
@@ -312,31 +295,27 @@ describe("env: 순수 도우미", () => {
     expect(pngSize(new Uint8Array(4))).toBeNull();
   });
 
-  it("env: drawReq 와 burnReq 는 운영 주소로 POST 하고 cookie 를 주면 머리에 달며 안 주면 머리가 없다", async () => {
+  it("env: drawReq 는 운영 주소로 POST 하고 cookie 를 주면 머리에 달며 안 주면 머리가 없다", async () => {
     const draw = drawReq({ requestKey: rk(1), cookie: cookieOf(TOKEN_A) });
-    const burn = burnReq({ kstDay: DAY0, drawIndex: 2 });
+    const noCookie = drawReq({ requestKey: rk(2) });
 
     expect(draw.method).toBe("POST");
     expect(draw.url).toBe(`${PROD_ORIGIN}/api/omikuji/draws`);
     expect(draw.headers.get("cookie")).toBe(`omikuji_token=${TOKEN_A}`);
     expect(await draw.json()).toEqual({ requestKey: rk(1) });
-    expect(burn.url).toBe(`${PROD_ORIGIN}/api/omikuji/burns`);
-    expect(burn.headers.get("cookie")).toBeNull();
-    expect(await burn.json()).toEqual({ kstDay: DAY0, drawIndex: 2 });
+    expect(noCookie.headers.get("cookie")).toBeNull();
   });
 
-  it("env: pd 는 운영 주소와 쿠키 토큰과 광고 모드를 담은 페이지 deps 를 내고 토큰이 null 이면 cookieHeader 도 null 이다", () => {
+  it("env: pd 는 운영 주소와 쿠키 토큰을 담은 페이지 deps 를 내고 토큰이 null 이면 cookieHeader 도 null 이다", () => {
     const world = makeWorld("memory");
 
-    const withToken = pd(world, TOKEN_A, "ad");
+    const withToken = pd(world, TOKEN_A);
     const withoutToken = pd(world, null);
 
     expect(withToken.siteOrigin).toBe(PROD_ORIGIN);
     expect(withToken.cookieHeader).toBe(`omikuji_token=${TOKEN_A}`);
-    expect(withToken.config?.mode).toBe("ad");
     expect(withToken.store).toBe(world.store);
     expect(withoutToken.cookieHeader).toBeNull();
-    expect(withoutToken.config?.mode).not.toBe("ad");
   });
 });
 
@@ -428,21 +407,13 @@ describe("env: 가짜 서버", () => {
     expect(await world.store.listDrawRows()).toEqual([]);
   });
 
-  it("env: 불태우기 주소와 상태 주소는 요청이 기록되고 알 수 없는 주소는 404 다", async () => {
-    const server = fakeServer({ world: makeWorld("memory"), mode: "ad", token: TOKEN_A });
+  it("env: 알 수 없는 주소는 요청이 기록되고 404 다", async () => {
+    const server = fakeServer({ world: makeWorld("memory"), token: TOKEN_A });
 
-    const burn = await fetch("/api/omikuji/burns", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ kstDay: DAY0, drawIndex: 1 }) });
-    const status = await fetch(`/api/omikuji/burns/burn-${"0".repeat(32)}`);
     const other = await fetch("/api/elsewhere");
 
-    expect(burn).toBeInstanceOf(Response);
-    expect(status).toBeInstanceOf(Response);
     expect(other.status).toBe(404);
-    expect(server.requests.map((request) => `${request.method} ${request.path}`)).toEqual([
-      "POST /api/omikuji/burns",
-      `GET /api/omikuji/burns/burn-${"0".repeat(32)}`,
-      "GET /api/elsewhere",
-    ]);
+    expect(server.requests.map((request) => `${request.method} ${request.path}`)).toEqual(["GET /api/elsewhere"]);
   });
 
   it("env: 걷으면 fetch 가 원래 값으로 돌아온다", () => {

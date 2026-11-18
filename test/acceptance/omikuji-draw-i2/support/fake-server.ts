@@ -5,30 +5,23 @@
  * 경로에 따라 처리기를 부른 뒤 응답으로 돌려준다.
  *
  * - `POST /api/omikuji/draws`: `handleDrawRequest(request, { store, clock, random })` 와 `drawResponse`. 응답의 `setCookie` 로 단지를 고친다.
- * - `POST /api/omikuji/burns`: `handleBurnRequest`. `GET /api/omikuji/burns/<requestId>`: `handleBurnStatus`.
- *   deps 는 `{ draws: world.store, burns: world.burns, clock: world.clock, config: monetizationConfig(adModeEnv(mode)) }` 다.
  * - 그 밖의 경로는 404 응답이다.
  *
  * 부른 요청마다 `{ method, path, bodyText }` 를 `requests` 에 쌓는다. `path` 는 쿼리를 뺀 경로다.
  *
- * 인자의 `mode` 는 광고 모드(`'pay'`·`'ad'`·`'unset'`, 기본 `'pay'`)다. 네트워크 상태는 `server.net` 으로 바꾼다.
+ * 네트워크 상태는 `server.net` 으로 바꾼다.
  * - `normal`: 처리기를 부르고 바로 응답한다.
  * - `hold`: 처리기를 부르되 응답은 시험이 `release()` 를 부를 때까지 보류한다. 단지도 응답을 풀 때 고친다.
  * - `offline`: 처리기를 부르지 않고 `TypeError('Failed to fetch')` 로 reject 한다. 요청은 `requests` 에 남는다.
  *
- * 「서버가 확인한다」 는 시험이 `confirmBurn(world, requestId, n)`(`world.ts`)을 부르는 것이다.
  * 되돌리는 것은 반환값의 `restore` 나 `resetFakeServers` 다. 시험은 `afterEach` 에서 `resetFakeServers()` 를 부른다.
  */
 
-import { adModeEnv } from "@/test-support/ad-unlock";
 import type { OmikujiTestWorld } from "@/test-support/omikuji";
-import { monetizationConfig } from "@/server/ad-unlock/mode";
-import { handleBurnRequest, handleBurnStatus, OMIKUJI_BURNS_ENDPOINT } from "@/server/omikuji/burn";
 import { drawResponse, handleDrawRequest, OMIKUJI_DRAWS_ENDPOINT } from "@/server/omikuji/handle-draw";
 import type { RandomSource } from "@/server/omikuji/random";
 
 import { PROD_ORIGIN, TOKEN_COOKIE } from "./constants";
-import type { AdMode } from "./helpers";
 
 export type NetState = "normal" | "hold" | "offline";
 
@@ -57,7 +50,6 @@ export interface FakeServerInput {
   world: OmikujiTestWorld;
   /** 안 주면 처리기의 기본 난수다. */
   random?: RandomSource;
-  mode?: AdMode;
   /** 이미 브라우저에 있는 뽑기 토큰이다. 안 주면 단지가 빈 채로 시작한다. */
   token?: string;
 }
@@ -90,7 +82,7 @@ function jsonResponse(body: unknown, status: number): Response {
 }
 
 export function fakeServer(input: FakeServerInput): FakeServer {
-  const { world, random, mode = "pay" } = input;
+  const { world, random } = input;
   const host = globalThis as { fetch?: typeof fetch };
   const originalFetch = host.fetch;
   const held: Array<() => void> = [];
@@ -132,7 +124,6 @@ export function fakeServer(input: FakeServerInput): FakeServer {
     const cookie = [...jar].map(([name, value]) => `${name}=${value}`).join("; ");
     if (cookie !== "") headers.set("cookie", cookie);
     const request = new Request(url.toString(), { method, headers, body: method === "GET" || method === "HEAD" ? undefined : bodyText });
-    const burnDeps = { draws: world.store, burns: world.burns, clock: world.clock, config: monetizationConfig(adModeEnv(mode)) };
 
     let response: Response;
     let setCookie: string | null = null;
@@ -140,12 +131,6 @@ export function fakeServer(input: FakeServerInput): FakeServer {
       const result = await handleDrawRequest(request, random === undefined ? { store: world.store, clock: world.clock } : { store: world.store, clock: world.clock, random });
       response = drawResponse(result);
       setCookie = result.setCookie;
-    } else if (method === "POST" && url.pathname === OMIKUJI_BURNS_ENDPOINT) {
-      const handled = await handleBurnRequest(request, burnDeps);
-      response = jsonResponse(handled.body, handled.status);
-    } else if (method === "GET" && url.pathname.startsWith(`${OMIKUJI_BURNS_ENDPOINT}/`)) {
-      const handled = await handleBurnStatus(request, decodeURIComponent(url.pathname.slice(OMIKUJI_BURNS_ENDPOINT.length + 1)), burnDeps);
-      response = jsonResponse(handled.body, handled.status);
     } else {
       response = jsonResponse({ status: "error", code: "not_found" }, 404);
     }
