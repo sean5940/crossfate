@@ -6,10 +6,18 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { computeAxes } from "@crossfate/axes";
-import type { SentenceSource } from "../server/result-view/result-reading-source";
+import { SUB_AXIS_IDS, TYPE_KEYS, computeAxes } from "@crossfate/axes";
+import type { TypeKey } from "@crossfate/axes";
+import type { BirthInput } from "@crossfate/engines";
+import type { Locale as AppLocale } from "@crossfate/narrate";
+import { pickReactionItems } from "../server/result-view/reaction-items";
+import { buildResultReading } from "../server/result-view/result-reading";
+import type { ReadingSentence, SentenceSource } from "../server/result-view/result-reading-source";
+import { isTypeSentenceSource, WEALTH_SECTION_ID } from "../server/result-view/subtypes";
+import { timingItemKey } from "../server/result-view/timing-item";
 import { isDividedType } from "../../../packages/axes/src/subtypes";
-import { subtypeFixtureInputs } from "./subtype-sample";
+import { REGRESSION_LOCALES, REGRESSION_REFERENCE_TEXT, REGRESSION_REFERENCE_TIME } from "./judgment-regression";
+import { SUBTYPE_REGRESSION_PAIRS, subtypeFixtureInputs, subtypeKindFixtures } from "./subtype-sample";
 import type { SubtypeKindFixture } from "./subtype-sample";
 
 /** 기준 파일 경로(저장소 뿌리 기준). */
@@ -160,4 +168,109 @@ export function diffUnchangedReactions(
 ): readonly string[] {
   const unchangedIds = fixtures.filter((fixture) => fixture.kind !== "subtype-trait").map((fixture) => fixture.id);
   return diffPersonalFields(before, after, unchangedIds, ["reactionItems"]);
+}
+
+/** 화면과 공유 그림을 그려야 얻는 값을 만드는 쪽이다. 평 node 스크립트는 hook 으로, 시험은 `vi.mock` 으로 환경을 갖춰 넘긴다. */
+export interface RegressionRenderer {
+  /** 개인 결과 공유 그림 응답 바이트의 sha256(16진수). */
+  personalShareImageSha256(fixtureId: string, locale: AppLocale): Promise<string>;
+  /** 궁합 결과 화면 본문 글과 궁합 공유 그림 응답 바이트의 sha256. */
+  compat(pair: { id: string; a: string; b: string }, locale: AppLocale): Promise<CompatRegression>;
+  /** 유형 페이지 본문 글. 그 로캘 페이지가 없으면 null 이다. */
+  typePageText(typeKey: TypeKey, locale: AppLocale): Promise<string | null>;
+}
+
+/** 유형 페이지가 있는 로캘이다. 영어판은 한국어판만큼 풀어 쓰지 않아 기준에 담지 않는다. */
+const TYPE_PAGE_LOCALES: readonly AppLocale[] = ["ko"];
+
+function plain(list: readonly ReadingSentence[]): { source: SentenceSource; text: string }[] {
+  return list.map((sentence) => ({ source: sentence.source, text: sentence.text }));
+}
+
+async function personalRegression(
+  input: BirthInput,
+  locale: AppLocale,
+  shareImageSha256: string,
+): Promise<PersonalRegression> {
+  const reading = await buildResultReading(input, locale, REGRESSION_REFERENCE_TIME);
+  const { features, others } = reading.personality;
+  const personality = [...features, ...others];
+  const wealthSection = reading.sections.find((section) => section.kind === "sentences" && section.id === WEALTH_SECTION_ID);
+  const wealth = wealthSection?.kind === "sentences" ? wealthSection.sentences : [];
+
+  const otherSections: Record<string, { source: SentenceSource; text: string }[]> = { year_fortune: plain(reading.yearFortune) };
+  for (const section of reading.sections) {
+    if (section.kind === "sentences" && section.id !== WEALTH_SECTION_ID) otherSections[section.id] = plain(section.sentences);
+  }
+
+  const nonTypeSentencesInSubtypeSections = [
+    ...personality
+      .filter((sentence) => !isTypeSentenceSource(sentence.source, "personality"))
+      .map((sentence) => ({ section: "personality", source: sentence.source, text: sentence.text })),
+    ...wealth
+      .filter((sentence) => !isTypeSentenceSource(sentence.source, "wealth"))
+      .map((sentence) => ({ section: "wealth", source: sentence.source, text: sentence.text })),
+  ];
+
+  return {
+    typeName: reading.typeBlock.name,
+    otherSections,
+    nonTypeSentencesInSubtypeSections,
+    shareImageSha256,
+    subtypeSections: { personality: plain(personality), wealth: plain(wealth) },
+    reactionItems: [
+      ...pickReactionItems(features).map((item) => ({ itemKey: item.itemKey, text: item.text })),
+      { itemKey: timingItemKey(reading.timing.band), text: reading.timing.text },
+    ],
+  };
+}
+
+/** 지금 코드로 기준 파일과 같은 꼴의 값을 만든다. 기준 파일은 `baseCommit` 에 바꾸기 전 커밋 sha 를 적어 이 함수로 뽑는다. */
+export async function buildSubtypeRegression(renderer: RegressionRenderer, baseCommit: string): Promise<SubtypeRegressionBase> {
+  const fixtures = await subtypeKindFixtures();
+
+  const personal: SubtypeRegressionBase["personal"] = {};
+  for (const fixture of fixtures) {
+    const byLocale: { [locale: string]: PersonalRegression } = {};
+    for (const locale of REGRESSION_LOCALES) {
+      byLocale[locale] = await personalRegression(
+        fixture.input,
+        locale,
+        await renderer.personalShareImageSha256(fixture.id, locale),
+      );
+    }
+    personal[fixture.id] = byLocale;
+  }
+
+  const compat: SubtypeRegressionBase["compat"] = {};
+  for (const pair of SUBTYPE_REGRESSION_PAIRS) {
+    const byLocale: { [locale: string]: CompatRegression } = {};
+    for (const locale of REGRESSION_LOCALES) byLocale[locale] = await renderer.compat(pair, locale);
+    compat[pair.id] = byLocale;
+  }
+
+  const typePages: SubtypeRegressionBase["typePages"] = {};
+  for (const typeKey of TYPE_KEYS) {
+    const byLocale: { [locale: string]: string } = {};
+    for (const locale of TYPE_PAGE_LOCALES) {
+      const text = await renderer.typePageText(typeKey, locale);
+      if (text !== null) byLocale[locale] = text;
+    }
+    typePages[typeKey] = byLocale;
+  }
+
+  return {
+    baseCommit,
+    referenceTime: REGRESSION_REFERENCE_TEXT,
+    personal,
+    compat,
+    typePages,
+    subAxisIds: [...SUB_AXIS_IDS],
+    typeKeys: [...TYPE_KEYS],
+  };
+}
+
+/** 바꾼 판에서 기준 파일과 같은 꼴의 값을 만든다. `baseCommit` 은 `HEAD` 다. */
+export function currentSubtypeRegression(renderer: RegressionRenderer): Promise<SubtypeRegressionBase> {
+  return buildSubtypeRegression(renderer, "HEAD");
 }
