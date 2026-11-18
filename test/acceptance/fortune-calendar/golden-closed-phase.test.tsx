@@ -18,6 +18,11 @@
  * 6축 점수·match-deep 본문·luck-deep 본문·올해 문장 글은 그대로다. ADR-0029 2.9 「다른 에픽 시험 맞추기」 가 fortune-calendar
  * 인수 시험의 순서 단언을 새 값으로 고치라고 정했다. 시각 넷의 같음 단언은 그대로다. AC-fortune-calendar-041 의
  * 「이 에픽 전 렌더와 같다」 문장 해석은 CR 을 기다린다.
+ *
+ * 골든 대체(epic-20261115-i2 TASK-1 시험 수정): 결과 골든을 TASK-1(PR #684) 렌더로 다시 뽑았다. 바뀐 것은 셋뿐이다.
+ * 판정 문장 묶음 div(`ux.epic_20261115_i2.01.personality_traits`·`wealth_text`·`business_text`, class contents),
+ * 묶음을 품은 구획 본문의 간격 클래스(space-y-2 → flex flex-col gap-2), 접힌 근거 보기 안 출처 줄(`source_note`)이다
+ * (UXDR-0026·UXDR-0032, 테스트 계획 5절 「결과 화면 HTML 시험은 묶음 div 와 근거 보기 출처 줄 밖이 그대로」). 궁합 골든은 그대로다.
  */
 
 import { existsSync } from "node:fs";
