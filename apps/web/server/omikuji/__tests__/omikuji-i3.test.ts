@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
@@ -19,7 +19,12 @@ import { OMIKUJI_SOUND_MAX_MS, OMIKUJI_SOUND_SRC } from "@/components/omikuji/so
 import { uxKeyI3 } from "@/components/omikuji/ux-key";
 import type { D1Database } from "@/lib/db/d1";
 import { sqliteD1 } from "@/lib/__tests__/sqliteD1";
-import { createOmikujiTestWorld, seedOmikujiDraw } from "@/test-support/omikuji";
+import {
+  createOmikujiTestWorld,
+  omikujiPageDeps,
+  seedOmikujiDraw,
+  stubMonetizationMode,
+} from "@/test-support/omikuji";
 
 import { createD1DrawStore } from "../d1-draw-store";
 import { SHARE_ID_MAX_ATTEMPTS, ShareIdConflictError, type DrawStore, type IssueDrawInput } from "../draw-store";
@@ -203,6 +208,75 @@ describe.each(["memory", "sqlite", "file"] as const)("결과 화면 값 읽기(%
   });
 });
 
+describe("시험 세계의 광고 모드 바꾸기와 사이트 주소 (ADR-0042 6절)", () => {
+  const MODE = "MONETIZATION_MODE";
+  const UNIT = "AD_REWARDED_UNIT_PATH";
+  const saved: Record<string, string | undefined> = {};
+
+  beforeEach(() => {
+    saved[MODE] = process.env[MODE];
+    saved[UNIT] = process.env[UNIT];
+  });
+
+  afterEach(() => {
+    for (const key of [MODE, UNIT]) {
+      if (saved[key] === undefined) delete process.env[key];
+      else process.env[key] = saved[key];
+    }
+  });
+
+  it("광고 모드를 고르면 모드 값이 ad 이고 광고 단위 경로가 글자로 들어간다", () => {
+    const restore = stubMonetizationMode("ad");
+
+    expect(process.env[MODE]).toBe("ad");
+    expect(typeof process.env[UNIT]).toBe("string");
+    restore();
+  });
+
+  it("되돌리는 함수를 부르면 바꾸기 전 두 값으로 돌아간다", () => {
+    process.env[MODE] = "pay";
+    process.env[UNIT] = "/before/unit";
+
+    stubMonetizationMode("ad")();
+
+    expect([process.env[MODE], process.env[UNIT]]).toEqual(["pay", "/before/unit"]);
+  });
+
+  it("바꾸기 전에 없던 값은 되돌린 뒤에도 없다", () => {
+    delete process.env[MODE];
+    delete process.env[UNIT];
+
+    stubMonetizationMode("ad")();
+
+    expect([MODE in process.env, UNIT in process.env]).toEqual([false, false]);
+  });
+
+  it("결제 모드와 미설정 모드도 되돌리면 앞 값으로 돌아간다", () => {
+    process.env[MODE] = "ad";
+    process.env[UNIT] = "/before/unit";
+
+    const restorePay = stubMonetizationMode("pay");
+    const payValues = [process.env[MODE], process.env[UNIT]];
+    restorePay();
+    const afterPay = [process.env[MODE], process.env[UNIT]];
+    const restoreUnset = stubMonetizationMode("unset");
+    const unsetValues = [process.env[MODE], process.env[UNIT]];
+    restoreUnset();
+
+    expect(payValues).toEqual(["pay", undefined]);
+    expect(afterPay).toEqual(["ad", "/before/unit"]);
+    expect(unsetValues).toEqual([undefined, undefined]);
+    expect([process.env[MODE], process.env[UNIT]]).toEqual(["ad", "/before/unit"]);
+  });
+
+  it("사이트 주소를 주면 그 값이고 주지 않으면 시험용 기본 주소다", () => {
+    const world = createOmikujiTestWorld();
+
+    expect(omikujiPageDeps(world, { siteOrigin: "https://x.example" }).siteOrigin).toBe("https://x.example");
+    expect(omikujiPageDeps(world, {}).siteOrigin).toBe("https://crossfate.example");
+  });
+});
+
 describe("i3 UX Key 와 새 문구 (ADR-0042 6절)", () => {
   it("결과 화면의 UX Key 는 ux.omikuji_draw_i3 머리에 화면 번호와 요소 이름을 붙여 만든다", () => {
     expect(uxKeyI3("02", "copy_manual_field")).toBe("ux.omikuji_draw_i3.02.copy_manual_field");
@@ -227,6 +301,7 @@ const EXPORT_TABLE: readonly (readonly [string, readonly string[]])[] = [
   ["server/omikuji/draw-store.ts", ["SHARE_ID_MAX_ATTEMPTS", "ShareIdConflictError"]],
   ["components/omikuji/sound.ts", ["OMIKUJI_SOUND_SRC", "OMIKUJI_SOUND_MAX_MS"]],
   ["components/omikuji/ux-key.ts", ["OmikujiI3Screen", "uxKeyI3"]],
+  ["test-support/omikuji.ts", ["stubMonetizationMode"]],
 ];
 
 function hasExportLine(source: string, name: string): boolean {
