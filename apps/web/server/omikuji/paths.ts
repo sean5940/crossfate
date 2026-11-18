@@ -30,7 +30,7 @@ export function omikujiSharePath(shareId: string): string {
   return publicPath("ko", `/omikuji/s/${shareId}`);
 }
 
-export const OMIKUJI_SHARE_QUERY = "utm_source=omikuji_share&utm_medium=share&utm_campaign=omikuji-draw-i2";
+export const OMIKUJI_SHARE_QUERY = "utm_source=omikuji_share&utm_medium=share&utm_campaign=omikuji-draw-i3";
 
 export function omikujiShareUrl(siteOrigin: string, shareId: string): string {
   return `${siteOrigin}${omikujiSharePath(shareId)}?${OMIKUJI_SHARE_QUERY}`;

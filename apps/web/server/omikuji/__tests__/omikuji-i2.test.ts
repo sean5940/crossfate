@@ -64,9 +64,9 @@ describe("공유 ID", () => {
 describe("공유 주소와 날짜 줄", () => {
   it("공유 주소는 공유 페이지 경로에 유입 표시를 붙이고 뽑기 토큰·ID 를 싣지 않는다", () => {
     expect(omikujiSharePath("k7Qm2xPa9cZZ")).toBe("/omikuji/s/k7Qm2xPa9cZZ");
-    expect(OMIKUJI_SHARE_QUERY).toBe("utm_source=omikuji_share&utm_medium=share&utm_campaign=omikuji-draw-i2");
+    expect(OMIKUJI_SHARE_QUERY).toBe("utm_source=omikuji_share&utm_medium=share&utm_campaign=omikuji-draw-i3");
     expect(omikujiShareUrl("https://x.example", "k7Qm2xPa9cZZ")).toBe(
-      "https://x.example/omikuji/s/k7Qm2xPa9cZZ?utm_source=omikuji_share&utm_medium=share&utm_campaign=omikuji-draw-i2",
+      "https://x.example/omikuji/s/k7Qm2xPa9cZZ?utm_source=omikuji_share&utm_medium=share&utm_campaign=omikuji-draw-i3",
     );
   });
 
@@ -195,7 +195,7 @@ describe("뽑기 화면 Key 와 소리 상수", () => {
 
   it("소리·진동 상수가 ADR-0041 2.7 의 값과 같다", () => {
     expect(SOUND_PREF_KEY).toBe("omikuji:sound");
-    expect(OMIKUJI_SOUND_SRC).toEqual({ shake: "/omikuji/sound/shake.mp3", open: "/omikuji/sound/open.mp3" });
+    expect(OMIKUJI_SOUND_SRC).toEqual({ shake: "/omikuji/sound/shake.wav", open: "/omikuji/sound/open.wav" });
     expect(SOUND_VOLUME).toBe(0.6);
     expect(SHAKE_CUE_INTERVAL_MS).toBe(400);
     expect(SHAKE_VIBRATION_MS).toBe(30);

@@ -13,7 +13,7 @@ import path from "node:path";
 import { sqliteD1 } from "@/lib/__tests__/sqliteD1";
 import { HOLD_DURATION_MS } from "@/components/omikuji/gauge";
 import { adModeEnv } from "@/test-support/ad-unlock";
-import { monetizationConfig } from "@/server/ad-unlock/mode";
+import { AD_REWARDED_UNIT_PATH_ENV, MONETIZATION_MODE_ENV, monetizationConfig } from "@/server/ad-unlock/mode";
 import type { DateKey } from "@/server/fortune-calendar/kst-period";
 import { newBurnRequestId, type OmikujiBurnStore } from "@/server/omikuji/burn-store";
 import { createD1OmikujiBurnStore } from "@/server/omikuji/d1-burn-store";
@@ -101,7 +101,7 @@ export async function seedOmikujiDraw(
 
 export function omikujiPageDeps(
   world: OmikujiTestWorld,
-  input: { token?: string | null; mode?: "pay" | "ad" | "unset" } = {},
+  input: { token?: string | null; mode?: "pay" | "ad" | "unset"; siteOrigin?: string } = {},
 ): Partial<OmikujiPageDeps> {
   return {
     store: world.store,
@@ -109,7 +109,28 @@ export function omikujiPageDeps(
     clock: world.clock,
     config: monetizationConfig(adModeEnv(input.mode ?? "pay")),
     cookieHeader: input.token === undefined || input.token === null ? null : `${DRAW_TOKEN_COOKIE}=${input.token}`,
-    siteOrigin: TEST_SITE_ORIGIN,
+    siteOrigin: input.siteOrigin ?? TEST_SITE_ORIGIN,
+  };
+}
+
+/**
+ * `process.env` 의 광고 모드 두 값(`MONETIZATION_MODE`·`AD_REWARDED_UNIT_PATH`)을 그 모드의 값으로 바꾸고
+ * 앞 값으로 되돌리는 함수를 준다. 없던 값은 없는 채로 돌아간다. 광고 모드를 켠 문맥을 시험할 때 쓴다.
+ */
+export function stubMonetizationMode(mode: "pay" | "ad" | "unset"): () => void {
+  const next = adModeEnv(mode);
+  const keys = [MONETIZATION_MODE_ENV, AD_REWARDED_UNIT_PATH_ENV];
+  const before = keys.map((key) => [key, process.env[key]] as const);
+  for (const key of keys) {
+    const value = next[key];
+    if (value === undefined) delete process.env[key];
+    else process.env[key] = value;
+  }
+  return () => {
+    for (const [key, value] of before) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
   };
 }
 

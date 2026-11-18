@@ -7,7 +7,7 @@
  * `failNext` 는 메서드마다 대기 오류를 하나 두고, 그 메서드의 다음 호출이 상태를 건드리기 전에 한 번 던진 뒤 비운다.
  */
 
-import type { DrawRecord, DrawStore } from "./draw-store";
+import { SHARE_ID_MAX_ATTEMPTS, ShareIdConflictError, type DrawRecord, type DrawStore } from "./draw-store";
 import { OMIKUJI_DAILY_LIMIT, type OmikujiDrawIndex } from "./grades";
 import { SHARE_ID_PATTERN, newShareId } from "./share-id";
 
@@ -65,14 +65,13 @@ export function createMemoryDrawStore(seed: readonly DrawRecord[] = []): MemoryD
       throwIfPending("ensureShareId");
       const earlier = shares.find((share) => share.drawId === drawId);
       if (earlier !== undefined) return earlier.shareId;
-      // 처음 한 번 + 겹쳤을 때 두 번까지 다시
-      for (let attempt = 0; attempt < 3; attempt++) {
+      for (let attempt = 0; attempt < SHARE_ID_MAX_ATTEMPTS; attempt++) {
         const shareId = newId();
         if (shares.some((share) => share.shareId === shareId)) continue;
         shares.push({ drawId, shareId, createdAt: new Date() });
         return shareId;
       }
-      throw new Error("공유 ID 가 세 번 모두 다른 뽑기와 겹쳤습니다");
+      throw new ShareIdConflictError();
     },
     findByShareId: async (shareId) => {
       // D1·파일처럼 꼴이 틀린 ID 는 저장소에 닿기 전에 null 이다. 실패 주입도 그 뒤에서만 걸린다.
