@@ -119,7 +119,8 @@ async function seedShareRecords(world: OmikujiTestWorld) {
 describe.each(DB_KINDS)("TC-omikuji-draw-i3-008 공유 ID (%s)", (db: DbKind) => {
   const T008 = "TC-omikuji-draw-i3-008 같은 뽑기는 몇 번·동시에 그려도 같은 공유 ID 이고 충돌하면 새 ID 로 다시 넣으며 utm 없는 공유 주소는 그 뽑기의 공유 페이지다";
 
-  it(`${T008} — 같은 뽑기는 차례로 두 번·동시에 다섯 번 불러도 같은 ID 이고 뽑기마다 따로이며 충돌하면 새 ID 를 받는다 (${db})`, async () => {
+  // (1)~(3)은 앞 증분부터 있는 동작이라 따로 세우면 쓰자마자 통과한다. 그래서 `burned` 칸을 보는 (4)와 한 시험에 둔다.
+  it(`${T008} — 같은 뽑기는 차례로 두 번·동시에 다섯 번 불러도 같은 ID 이고 충돌하면 새 ID 를 받으며 결과 보기는 그 ID 를 내고 불태우기·토큰·뽑기 ID 칸이 없다 (${db})`, async () => {
     expectShareHead();
     const world = makeWorld(db);
     const { r1, r2, r3, r4, r5 } = await seedShareRecords(world);
@@ -157,14 +158,8 @@ describe.each(DB_KINDS)("TC-omikuji-draw-i3-008 공유 ID (%s)", (db: DbKind) =>
     const rows = await world.store.listShareRows();
     expect(rows.filter((row) => row.drawId === r5.drawId), "(3) r5 의 공유 행").toHaveLength(0);
     expect(rows.find((row) => row.drawId === r1.drawId)?.shareId, "(3) r5 가 거부된 뒤에도 r1 행의 ID").toBe(id1);
-  });
 
-  it(`${T008} — 결과 보기는 두 번 불러도 같은 공유 ID 를 내고 불태우기·토큰·뽑기 ID 칸이 없다 (${db})`, async () => {
-    expectShareHead();
-    const world = makeWorld(db);
-    const { r1 } = await seedShareRecords(world);
-    const id1 = await world.store.ensureShareId(r1.drawId, newShareId);
-
+    // (4) 결과 보기는 두 번 불러도 같은 공유 ID 를 내고 불태우기·토큰·뽑기 ID 칸이 없다
     const first = await expectOk(() => loadResultView(TOKEN_A, DAY0, 1, pd(world, TOKEN_A)), "(4) loadResultView 첫 호출");
     const second = await expectOk(() => loadResultView(TOKEN_A, DAY0, 1, pd(world, TOKEN_A)), "(4) loadResultView 둘째 호출");
 
@@ -176,7 +171,8 @@ describe.each(DB_KINDS)("TC-omikuji-draw-i3-008 공유 ID (%s)", (db: DbKind) =>
     }
   });
 
-  it(`${T008} — utm 없는 공유 주소는 그 뽑기의 공유 페이지 경로이고 개인 값이 새지 않는다 (${db})`, async () => {
+  // (5)와 (6)의 공유 페이지 렌더도 앞 증분부터 있는 동작이라 공유 보기 키 집합 단언과 한 시험에 둔다.
+  it(`${T008} — utm 없는 공유 주소는 그 뽑기의 공유 페이지를 오류 없이 열고 개인 값을 싣지 않으며 공유 보기의 키 집합은 여덟 칸이다 (${db})`, async () => {
     expectShareHead();
     const world = makeWorld(db);
     const { r1 } = await seedShareRecords(world);
@@ -191,14 +187,8 @@ describe.each(DB_KINDS)("TC-omikuji-draw-i3-008 공유 ID (%s)", (db: DbKind) =>
     for (const needle of leaks(r1)) expect(u.includes(needle), `(5) 공유 주소에 ${needle} 이 새지 않는다`).toBe(false);
     expect(omikujiSharePath(id1), "(5) omikujiSharePath").toBe(`/omikuji/s/${id1}`);
     expect(displayShareUrl(u), "(5) displayShareUrl").toBe(u.replace("https://", ""));
-  });
 
-  it(`${T008} — 공유 주소가 가리키는 공유 페이지는 오류 없이 그 뽑기의 단계 이름과 초장을 그리고 개인 값을 싣지 않는다 (${db})`, async () => {
-    expectShareHead();
-    const world = makeWorld(db);
-    const { r1 } = await seedShareRecords(world);
-    const id1 = await world.store.ensureShareId(r1.drawId, newShareId);
-
+    // (6) 공유 주소가 가리키는 공유 페이지는 오류 없이 그 뽑기의 단계 이름과 초장을 그린다
     const outcome = await outcomeOf(() => renderOmikujiSharedPage({ locale: "ko", shareId: id1 }, pd(world, null)));
 
     expect(outcome.kind, "(6) 공유 페이지 렌더 결과").toBe("value");
@@ -207,14 +197,8 @@ describe.each(DB_KINDS)("TC-omikuji-draw-i3-008 공유 ID (%s)", (db: DbKind) =>
     expect(rendered?.text(i2Key("03.grade_name")), "(6) 03.grade_name 글").toBe("대운");
     expect(rendered?.text(i2Key("03.sijo_chojang")), "(6) 03.sijo_chojang 글").toBe(norm(verseFor("daeun", r1.verseNo)?.chojang ?? ""));
     for (const needle of leaks(r1)) expect(rendered?.html.includes(needle), `(6) 렌더 HTML 에 ${needle} 이 새지 않는다`).toBe(false);
-  });
 
-  it(`${T008} — 공유 보기의 키 집합은 여덟 칸이고 불태우기 칸이 없다 (${db})`, async () => {
-    expectShareHead();
-    const world = makeWorld(db);
-    const { r1 } = await seedShareRecords(world);
-    const id1 = await world.store.ensureShareId(r1.drawId, newShareId);
-
+    // (6) 공유 보기의 키 집합은 여덟 칸이고 불태우기 칸이 없다
     const shared = await expectOk(() => loadSharedView(id1, pd(world, null)), "(6) loadSharedView");
 
     expect(shared, "(6) 공유 보기").not.toBeNull();

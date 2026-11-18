@@ -213,6 +213,16 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 - 고친 뒤 실행: `corepack pnpm test test/acceptance/omikuji-draw-i3 --reporter=json --outputFile.json=/tmp/omikuji-i3-0d-fix.json` 로 154건 중 통과 97·실패 57·건너뜀 0·todo 0. TC 별 실패는 이전과 같다(001 2·002 3·003 8·005 14·006 6·007 3·008 4·009 4·010 8·014 5). 실패 57건 모두 `AssertionError` 이고 `TypeError`·시간 초과·import 오류는 0건이다. TC-004·011·012·013·015·016 과 `env:` 는 실패 0이다. 바뀐 것은 실패 이름이 아니라 첫 실패 칸이다. TC-009 (다)는 앞 뽑기 결과 렌더가 먼저라 `결과 화면(2026-12-01 1) 판정 종류: expected 'not_found' to be 'found'` 에서 멈춘다(이전에는 `01.fail_message` 개수). 이 때문에 (나)(다)의 이어 쓴 뒷부분(누적 2·3건, `drop` 다시 시도)은 스텁 위에서 실행되지 않는다. 앞 두 뽑기를 패널로 끝까지 하는 길과 `drop` 으로 `01.fail_message` 를 기다리는 곳까지는 렌더 단언을 임시로 뺀 시험 한 번으로 확인했고(실패는 기대대로 `(다) 끊긴 뒤 01.fail_message 개수` 에서 났다) 임시 변경은 되돌렸다. 다시 시도와 누적 3건 단언은 TASK-2 머지 뒤에야 처음 돈다.
 - 테스트: 새 시험 없음(기존 시험과 도우미 보강 다섯 파일 변경, `it` 154개 그대로)<br>테스트 이름: 고치지 않았다(TC-009 (나)(다) 제목은 그대로이고 본문만 바꿨다)<br>케이스 판단: 시나리오 = 케이스 그대로, 삭제·합침 없음<br>주석 문체: 직역·의인화·자리 0건 (바꾼 주석은 `seedPrivateTexts`·`expectNoIdentifiers`·`currentDoc`·TC-009 (나)(다) 이어 쓰기·양성 대조 줄 설명 여섯 곳이고 연결어미 뒤 쉼표 없음)
 
+검증 막힘 재작업(2026-11-19, 검증이 `red_first_missing` 으로 막은 head a5530ff0 에서 이어 고쳤다). 쓴 범위는 `test/acceptance/omikuji-draw-i3/task1-server.test.ts`·`task3-events.test.tsx` 와 이 문서뿐이다.
+
+- 원인: 실패 57건은 모두 `AssertionError` 였고 파일 단위 오류·건너뜀·todo 도 0건이었다. 막힌 까닭은 `baseline: green` 이 아닌 TC 두 개에 스텁 위에서 통과하는 시험이 따로 서 있었기 때문이다. TC-008 의 시험 다섯 가운데 셋(공유 ID 부여·공유 주소·공유 페이지 렌더, 저장소 둘이라 6건)과 TC-010 (8)(1건)이다. 검증(`red_first_check.tc_verdict`)은 시험 단위로 보고 기준 커밋에 없던 시험이 green 이면 그 TC 를 막는다. 위 batch 3·5 기록의 「TC-008 통과 6」·「TC-010 (8) 통과」 가 그 7건이다.
+- 고친 것: 본문 단언은 한 줄도 빼거나 바꾸지 않고 `it` 경계만 옮겼다. 합쳐서 겹치게 된 준비 줄과 머리 단언 호출(`expectShareHead()` 다섯 번이 두 번, `expectHead010()` 한 번)만 줄었다. TC-008 은 저장소마다 시험 둘로 묶었다. 첫 시험은 원문 (1)(2)(3) 뒤에 (4) 결과 보기를 잇고 둘째 시험은 (5) 공유 주소 뒤에 (6) 공유 페이지 렌더와 공유 보기 키 집합을 잇는다. TC-010 (8)은 같은 「보내지 않는다」 갈래인 (7) 끝에 이었다(화면을 걷고 GA4 기록을 비운 뒤 직접 호출한다). 시험 수는 154개에서 147개가 됐다(TC-008 10→4, TC-010 9→8).
+- 고친 뒤 실행: `corepack pnpm test test/acceptance/omikuji-draw-i3 --reporter=json --outputFile.json=/tmp/omikuji-i3-0d-refix.json` 로 147건 중 통과 90·실패 57·건너뜀 0·todo 0. 통과 90건은 `env:` 71건과 baseline green TC 19건(004 2·011 4·012 3·013 1·015 6·016 3)뿐이다. 실패 57건(001 2·002 3·003 8·005 14·006 6·007 3·008 4·009 4·010 8·014 5)은 모두 `AssertionError` 이고 파일 단위 오류는 0건이다. TC-008 첫 시험은 `(4) 첫 호출 보기에 든 불태우기·토큰·뽑기 ID 칸: expected [ 'burned' ] to deeply equal []` 에서, 둘째 시험은 `(6) 공유 보기 키 집합: expected [ Array(9) ] to deeply equal [ Array(8) ]` 에서 멈춘다. 앞에 이은 (1)(2)(3)(5)와 (6) 렌더 단언은 그 앞에서 통과한다.
+- 리뷰 뒤 탐침: TC-010 (7)(8) 시험은 스텁 위에서 양성 대조 렌더의 `found` 단언에서 멈춰 뒤에 이은 (8) 갈래가 돌지 않는다. 그래서 (7) 갈래를 Edit 로 임시로 건너뛰게 해 그 파일만 돌렸다. 대역 넷을 놓고 화면을 걷은 문맥에서 (8) 갈래가 통과했고((7)(8) 통과, 나머지 여덟은 그대로 실패) 임시 변경은 되돌렸다.
+- 못 본 것: 결과 화면을 실제로 그렸다 걷은 뒤의 (8) 갈래는 TASK-3 머지 뒤에 처음 돈다. TC-008 (4)의 둘째 호출 단언도 TASK-1 머지 뒤에 처음 돈다.
+- 인수 시험을 뺀 실행: `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base origin/epic/omikuji-draw-i3` 가 install·test(인수 제외)·typecheck·lint·build 다섯 모두 `gate ok` 이고 끝 줄 `GATE_VERIFY_RESULT=green checks=5` 다.
+- 테스트: 새 시험 없음(`task1-server.test.ts`·`task3-events.test.tsx` 의 기존 시험을 합침, `it` 147개)<br>테스트 이름: 제목 3개 고침(TC-008 둘과 TC-010 `(7)(8)`). 앞머리 TC-ID 와 끝의 `(sqlite)`·`(file)` 은 그대로이고 연결어미 뒤 쉼표 없음<br>케이스 판단: 시나리오는 그대로이고 케이스만 7개 줄었다. 삭제한 본문 단언 없음<br>주석 문체: 직역·의인화·자리 0건 (새 주석은 합친 까닭 세 곳과 이어 쓴 번호 줄 넷)
+
 ## N. Notes
 
 착수 지점: 5bf467d8

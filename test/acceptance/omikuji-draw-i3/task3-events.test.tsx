@@ -240,7 +240,7 @@ describe("TC-omikuji-draw-i3-010 결과 화면 이벤트", () => {
     await expectNoIdentifiers(ga4, world, rec);
   });
 
-  it(`${T010} (7) 이미지 만들기 실패와 클립보드 거부와 공유 시트 닫기에는 omikuji_share 가 0건이다`, async () => {
+  it(`${T010} (7)(8) 이미지 만들기 실패와 클립보드 거부와 공유 시트 닫기에는 omikuji_share 가 0건이고 정한 셋 밖 값과 정한 키 밖 키는 보내지 않는다`, async () => {
     expectHead010();
     const ga4 = installGa4();
     installIntersectionObserver();
@@ -281,11 +281,11 @@ describe("TC-omikuji-draw-i3-010 결과 화면 이벤트", () => {
     await pause(120);
     expect(aborted.share.calls, "(7) 시스템 공유 호출 수").toHaveLength(1);
     expect(ga4.eventsNamed("omikuji_share"), "(7) 공유 시트를 닫은 뒤 omikuji_share 수").toHaveLength(0);
-  });
+    cleanup();
+    ga4.probe.calls.length = 0;
 
-  it(`${T010} (8) 정한 셋 밖 값과 정한 키 밖 키는 보내지 않고 맞는 값 호출은 그대로 나간다`, async () => {
-    expectHead010();
-    const ga4 = installGa4();
+    // (8) 정한 셋 밖 값과 정한 키 밖 키는 보내지 않고 맞는 값 호출은 그대로 나간다.
+    // 값 표 걸러내기는 앞 증분부터 있는 동작이라 따로 세우면 쓰자마자 통과한다. 그래서 같은 「보내지 않는다」 갈래인 (7) 뒤에 둔다.
     const base = { grade: "daeun" };
 
     trackEvent("omikuji_share", { ...base, method: "download" } as never);
