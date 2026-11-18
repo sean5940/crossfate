@@ -13,8 +13,8 @@ function silenceWarn(): void {
   vi.spyOn(console, "warn").mockImplementation(() => {});
 }
 
-describe("뽑기 이벤트 일곱의 허용 키", () => {
-  it("일곱 이벤트가 ADR 표와 같은 키를 같은 차례로 보낸다", () => {
+describe("뽑기 이벤트 여섯의 허용 키", () => {
+  it("여섯 이벤트가 ADR 표와 같은 키를 같은 차례로 보낸다", () => {
     expect([
       ANALYTICS_EVENT_PARAMS.omikuji_draw,
       ANALYTICS_EVENT_PARAMS.omikuji_share_view,
@@ -22,8 +22,7 @@ describe("뽑기 이벤트 일곱의 허용 키", () => {
       ANALYTICS_EVENT_PARAMS.omikuji_saju_cta_view,
       ANALYTICS_EVENT_PARAMS.omikuji_saju_cta_click,
       ANALYTICS_EVENT_PARAMS.omikuji_shared_view,
-      ANALYTICS_EVENT_PARAMS.omikuji_burn_done,
-    ]).toEqual([["grade", "draw_index", "input", "visit"], ["grade"], ["grade", "method"], ["grade"], ["grade"], ["grade"], ["grade"]]);
+    ]).toEqual([["grade", "draw_index", "input", "visit"], ["grade"], ["grade", "method"], ["grade"], ["grade"], ["grade"]]);
   });
 
   it("이벤트별 허용 값이 단계 일곱·회차 셋·입력 둘·방문 셋·공유 방법 셋이다", () => {
@@ -34,7 +33,6 @@ describe("뽑기 이벤트 일곱의 허용 키", () => {
       visit: ["first", "return", "repeat"],
     });
     expect(ANALYTICS_EVENT_PARAM_VALUES.omikuji_share).toEqual({ grade: GRADES, method: ["image", "link", "native"] });
-    expect(ANALYTICS_EVENT_PARAM_VALUES.omikuji_burn_done).toEqual({ grade: GRADES });
     expect(ANALYTICS_EVENT_PARAM_VALUES.omikuji_shared_view).toEqual({ grade: GRADES });
   });
 });
@@ -78,35 +76,12 @@ describe("뽑기 이벤트의 매개변수 거르기", () => {
       grade: "botong",
     });
   });
-
-  it("불태우기 완료 이벤트는 단계가 일곱 값 중 하나일 때만 통과한다", () => {
-    silenceWarn();
-    expect(GRADES.map((grade) => sanitizeEventParams("omikuji_burn_done", { grade } as never))).toEqual(
-      GRADES.map((grade) => ({ grade })),
-    );
-    expect(sanitizeEventParams("omikuji_burn_done", { grade: "daeun2" } as never)).toBeNull();
-  });
 });
 
-describe("불태우기 광고 이벤트의 매개변수 거르기", () => {
-  it("불태우기 광고 보상 이벤트는 surface 가 omikuji_result 면 세 키를 모두 보낸다", () => {
+describe("광고 보상 이벤트의 매개변수 거르기", () => {
+  it("상세 풀이 광고 보상에 surface 를 실어도 허용 키가 아니라 버려진다", () => {
     expect(
-      sanitizeEventParams("reward_ad_granted", { product: "omikuji_burn", surface: "omikuji_result", locale: "ko" }),
-    ).toEqual({ product: "omikuji_burn", locale: "ko", surface: "omikuji_result" });
-  });
-
-  it("광고 보상 이벤트는 surface 가 omikuji_result 밖의 값이면 null 을 돌려준다", () => {
-    silenceWarn();
-    expect(
-      sanitizeEventParams("reward_ad_granted", { product: "omikuji_burn", surface: "x", locale: "ko" } as never),
-    ).toBeNull();
-  });
-
-  it("광고 보상 이벤트는 불태우기에 surface 가 없거나 상세 풀이에 surface 가 붙으면 null 을 돌려준다", () => {
-    silenceWarn();
-    expect(sanitizeEventParams("reward_ad_granted", { product: "omikuji_burn", locale: "ko" } as never)).toBeNull();
-    expect(
-      sanitizeEventParams("reward_ad_granted", { product: "luck-deep", surface: "omikuji_result", locale: "ko" } as never),
-    ).toBeNull();
+      sanitizeEventParams("reward_ad_granted", { product: "luck-deep", locale: "ko", surface: "result_card" } as never),
+    ).toEqual({ product: "luck-deep", locale: "ko" });
   });
 });
