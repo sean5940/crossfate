@@ -49,7 +49,8 @@ describe("성격 판정 골든", () => {
 
     // 머리 (다): 회귀 픽스처가 골든 입력을 모두 담는다.
     const fixtureKeys = new Set(REGRESSION_FIXTURE_INPUTS.map(({ input }) => JSON.stringify(input)));
-    expect(golden.filter((c) => !fixtureKeys.has(JSON.stringify(c.input))).map((c) => c.id), "머리 (다): 회귀 픽스처에 없는 골든 입력").toEqual([]);
+    const allGolden = await (await import("@/test-support/judgment-golden")).readJudgmentGolden();
+    expect(allGolden.filter((c) => !fixtureKeys.has(JSON.stringify(c.input))).map((c) => c.id), "머리 (다): 회귀 픽스처에 없는 골든 입력").toEqual([]);
 
     const problems = await areaProblems(["personality"], "personality");
     expect(problems, "성격 판정이 출처 골든·바꾸기 전 기준과 어긋난 곳").toEqual([]);

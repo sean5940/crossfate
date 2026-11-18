@@ -27,7 +27,7 @@ import { seedResultR } from "../../../integration_test/acceptance/epic-20261115-
 import { installIntersectionObserverStub, resetIntersectionObserverStub } from "../epic-20261104/support/observer";
 
 import { REGRESSION_FIRST_FIXTURE } from "./support/regression-first";
-import { KEY, allByKey, byKey, customParams, eventCalls, fixtureDbHandle, freshDb, installProbe, probeCountOfOneEvent, restoreProbes, settle, visit } from "./support/widget-context";
+import { KEY, allByKey, byKey, customParams, eventCalls, fixtureDbHandle, freshDb, installOpenerDouble, installProbe, probeCountOfOneEvent, restoreProbes, settle, visit } from "./support/widget-context";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
@@ -87,6 +87,8 @@ describe("결과 보기·결제 화면 보기 이벤트", () => {
     expect(new URL(href, "https://crossfate.app").pathname.endsWith(`/result/${resultId}/checkout`), `guide_button href ${href}`).toBe(true);
     cleanup();
 
+    // 결제창 여는 호출을 기록하는 대역을 넘긴다(테스트 계획 TC-008 동작). 이 TC 는 누르지 않아 호출 수는 보지 않는다.
+    await installOpenerDouble();
     visit(new URL(href, "https://crossfate.app").pathname);
     const { checkoutPageElement } = await import("@/test-support/epic-20261104");
     render(await checkoutPageElement({ product: "luck-deep", subjectId: resultId, locale: "ko", now: T_NEW() }));

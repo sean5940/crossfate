@@ -135,7 +135,9 @@ describe("반응 저장 이벤트", () => {
     expect(TARGET_TRAIT_AXES, "trait_feedback axis 가 TARGET_TRAIT_AXES 안").toContain(params.axis);
     expect(params.value, "trait_feedback value").toBe("yes");
 
-    const forbidden = [input.date, input.date.replaceAll("-", ""), input.gender, input.time, (input as { place?: string }).place, resultId].filter(
+    // 출생지는 BirthInput 의 위도·경도 칸이다. 숫자라 매개변수 값과 견주려고 글로 바꾼다.
+    const place = [input.lat, input.lon].filter((value): value is number => typeof value === "number").map(String);
+    const forbidden = [input.date, input.date.replaceAll("-", ""), input.gender, input.time, ...place, resultId].filter(
       (value): value is string => typeof value === "string" && value !== "",
     );
     const leaked = eventCalls(probe).flatMap((call) =>

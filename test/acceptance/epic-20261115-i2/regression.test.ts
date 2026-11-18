@@ -56,8 +56,9 @@ describe("고치지 않은 판정의 회귀", () => {
     expect(REGRESSION_PAIRS.length, "머리 (나): REGRESSION_PAIRS 수").toBeGreaterThanOrEqual(3);
 
     // 머리 (다): 기둥 행을 뺀 고친 판정·그 값을 읽는 판정이 모두 범위 안이다.
+    const pillarSystems = new Set(JUDGMENT_AUDIT.filter((row) => row.area === "pillars").map((row) => row.system));
     expect(
-      [...FIXED_SYSTEMS, ...DEPENDENT_SYSTEMS].filter((system) => system !== "pillars" && !IN_SCOPE_SYSTEMS.includes(system)),
+      [...FIXED_SYSTEMS, ...DEPENDENT_SYSTEMS].filter((system) => !pillarSystems.has(system) && !IN_SCOPE_SYSTEMS.includes(system)),
       "머리 (다): 범위 밖 판정이 고친 값을 읽는다(ADR-0040 2.6 CR 신호)",
     ).toEqual([]);
 
