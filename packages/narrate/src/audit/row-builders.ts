@@ -11,9 +11,23 @@ import type { NarrateLocale } from "../timing";
 import type {
   AuditArea,
   AuditSentence,
+  AuditSource,
   AuditValue,
+  CodeRuleRef,
   JudgmentAuditRow,
 } from "./judgment-audit";
+
+/** 소축 판정의 코드 규칙. 체계별 점수를 내는 `scoresFor` 와 그 점수를 모으는 `crossRead` 다. */
+const AXIS_CODE_RULE: CodeRuleRef = {
+  file: "packages/axes/src/index.ts",
+  symbols: ["scoresFor", "crossRead"],
+};
+
+/** 영역 판정의 코드 규칙. 영역 평균의 부호로 문장을 고르는 `domainCopy` 와 갈림 한 줄을 고르는 `domainNuance` 다. */
+const DOMAIN_CODE_RULE: CodeRuleRef = {
+  file: "packages/narrate/src/domainCopy.ts",
+  symbols: ["domainCopy", "domainNuance"],
+};
 
 /** 문장 목록을 `firstSlot` 부터 한 줄씩 옮긴다. 반대 뜻이 아니라서 `after` 는 `before` 와 같다. */
 export function keptSentences(
@@ -49,6 +63,9 @@ export interface UnverifiableRowInit {
   area: AuditArea;
   subAxis: SubAxisId | null;
   name: string;
+  nameEn: string;
+  source: AuditSource;
+  codeRule: CodeRuleRef;
   codeRuleBefore: string;
   inputsFrom: readonly string[];
   values: readonly AuditValue[];
@@ -75,6 +92,8 @@ export interface AxisRowInit {
   id: SubAxisId;
   area: AuditArea;
   name: string;
+  nameEn: string;
+  source: AuditSource;
   /** 그 소축 `points` 의 앞 둘이다. 결과 화면이 이 둘만 쓴다. */
   positive: SideTexts;
   negative: SideTexts;
@@ -90,6 +109,9 @@ export function axisRow(init: AxisRowInit): JudgmentAuditRow {
     area: init.area,
     subAxis: init.id,
     name: init.name,
+    nameEn: init.nameEn,
+    source: init.source,
+    codeRule: AXIS_CODE_RULE,
     codeRuleBefore:
       `packages/axes/src/index.ts:44-73 scoresFor 가 packages/axes/src/rules/<체계>.ts 의 ${init.id} 규칙으로 체계별 점수를 내고 ` +
       "judge 가 평균 방향을 정한다. 문장은 packages/narrate/src/profile.ts:269-280 이 영역 평균과 같은 쪽으로 기운 소축에서 points 앞 둘을 고른다(bf5ee444 기준)",
@@ -112,6 +134,8 @@ export interface DomainRowInit {
   domain: "A" | "B" | "D";
   area: AuditArea;
   name: string;
+  nameEn: string;
+  source: AuditSource;
   /** 영역 평균에 드는 소축. 영역 행의 `inputsFrom` 이 된다. */
   subAxes: readonly SubAxisId[];
   positive: { ko: DomainSideTexts; en: DomainSideTexts };
@@ -135,6 +159,9 @@ export function domainRow(init: DomainRowInit): JudgmentAuditRow {
     area: init.area,
     subAxis: null,
     name: init.name,
+    nameEn: init.nameEn,
+    source: init.source,
+    codeRule: DOMAIN_CODE_RULE,
     codeRuleBefore:
       "packages/narrate/src/profile.ts:257-294 domainCopy(영역, 소축 평균 >= 0) 가 headline·copy·points 를 고르고 " +
       "소축 문장 뒤에 채운다. 갈림이 있는 영역에는 domainNuance 한 줄을 덧붙인다. " +

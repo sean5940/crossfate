@@ -12,6 +12,9 @@ export const PILLAR_ROW: JudgmentAuditRow = {
   area: "pillars",
   subAxis: null,
   name: "사주 네 기둥",
+  nameEn: "Four pillars",
+  source: null,
+  codeRule: null,
   sourceRef: "",
   sourceRule: "",
   codeRuleBefore:

@@ -46,6 +46,31 @@ export interface AuditEvidence {
   after: string;
 }
 
+export interface LocalizedText {
+  ko: string;
+  en: string;
+}
+
+/**
+ * 판정 규칙을 읽은 출처. `literature` 의 한국어 `title` 은 『서명』 으로 묶고 `gist` 는 해요체 자기 말 요지다.
+ * `none` 은 후보 문헌에서 규칙을 찾지 못한 자체 해석이고 `reason` 에 본 문헌과 까닭을 적는다.
+ */
+export type AuditSource =
+  | {
+      kind: "literature";
+      title: LocalizedText;
+      locator: LocalizedText;
+      edition: string;
+      gist: LocalizedText;
+    }
+  | { kind: "none"; reason: string };
+
+/** 코드 규칙이 있는 파일 하나와 그 파일의 최상위 선언 이름(규칙 함수와 그것이 부르는 판정 도움 함수). */
+export interface CodeRuleRef {
+  file: string;
+  symbols: readonly string[];
+}
+
 export interface JudgmentAuditRow {
   /** `auditSystemOf` 가 내는 열쇠. 표 안에서 하나뿐이다. 기둥 행은 `pillars` 다. */
   system: string;
@@ -53,6 +78,12 @@ export interface JudgmentAuditRow {
   /** 소축 판정이면 그 ID. 영역·기둥 판정이면 null. */
   subAxis: SubAxisId | null;
   name: string;
+  /** 판정 이름 영어. 출처 줄 영어 판에 쓴다. */
+  nameEn: string;
+  /** 범위 안 행(성격·재물·사업)은 null 이 아니다. 기둥 행은 null. `none` ⇔ `verdict` 가 `unverifiable`. */
+  source: AuditSource | null;
+  /** 범위 안 행은 null 이 아니다. 기둥 행은 null. */
+  codeRule: CodeRuleRef | null;
   /** 근거 보기가 가리키는 출처(책·장절이나 주소). 없으면 빈 문자열. */
   sourceRef: string;
   /** 출처에 적힌 규칙. */
@@ -80,6 +111,27 @@ export const JUDGMENT_AUDIT: readonly JudgmentAuditRow[] = [
   ...WEALTH_ROWS,
   ...BUSINESS_ROWS,
 ];
+
+/** 성격·재물·사업 행의 `system`. 기둥 행은 뺀다. */
+export function inScopeSystems(audit: readonly JudgmentAuditRow[] = JUDGMENT_AUDIT): readonly string[] {
+  return audit.filter((row) => row.area !== "pillars").map((row) => row.system);
+}
+
+/** 범위 안 행 가운데 출처가 문헌인 행의 `system`. 이 증분이 규칙을 대조한 판정이다. */
+export function targetSystems(audit: readonly JudgmentAuditRow[] = JUDGMENT_AUDIT): readonly string[] {
+  const inScope = new Set(inScopeSystems(audit));
+  return audit
+    .filter((row) => inScope.has(row.system) && row.source?.kind === "literature")
+    .map((row) => row.system);
+}
+
+/** `system` 열쇠의 행. 없으면 null. */
+export function auditRowOf(
+  system: string,
+  audit: readonly JudgmentAuditRow[] = JUDGMENT_AUDIT,
+): JudgmentAuditRow | null {
+  return audit.find((row) => row.system === system) ?? null;
+}
 
 /** 규칙이 출처와 어긋나 고치는 판정의 `system`. */
 export function fixedSystems(audit: readonly JudgmentAuditRow[] = JUDGMENT_AUDIT): readonly string[] {
