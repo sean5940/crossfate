@@ -13,6 +13,7 @@ import path from "node:path";
 
 import type { DrawRecord, DrawStore } from "./draw-store";
 import { OMIKUJI_DAILY_LIMIT, type OmikujiDrawIndex } from "./grades";
+import { SHARE_ID_PATTERN, newShareId } from "./share-id";
 import type { DrawKey } from "./visit";
 
 export const DRAW_FILE_NAME = "omikuji-draws.json";
@@ -21,31 +22,42 @@ interface StoredDraw extends Omit<DrawRecord, "issuedAt"> {
   issuedAt: string;
 }
 
+interface StoredShare {
+  drawId: string;
+  shareId: string;
+  createdAt: string;
+}
+
 const toRecord = (row: StoredDraw): DrawRecord => ({ ...row, issuedAt: new Date(row.issuedAt) });
 
 export function createFileDrawStore(dir: string): DrawStore {
   const file = path.join(/*turbopackIgnore: true*/ dir, DRAW_FILE_NAME);
 
-  function load(): StoredDraw[] {
+  function loadFile(): { draws: StoredDraw[]; shares: StoredShare[] } {
     try {
       const parsed: unknown = JSON.parse(readFileSync(/*turbopackIgnore: true*/ file, "utf8"));
-      const draws = (parsed as { draws?: unknown } | null)?.draws;
-      return Array.isArray(draws) ? (draws as StoredDraw[]) : [];
+      const { draws, shares } = (parsed ?? {}) as { draws?: unknown; shares?: unknown };
+      return {
+        draws: Array.isArray(draws) ? (draws as StoredDraw[]) : [],
+        shares: Array.isArray(shares) ? (shares as StoredShare[]) : [],
+      };
     } catch {
-      return [];
+      return { draws: [], shares: [] };
     }
   }
 
-  function save(rows: readonly StoredDraw[]): void {
+  const load = (): StoredDraw[] => loadFile().draws;
+
+  function save(draws: readonly StoredDraw[], shares: readonly StoredShare[]): void {
     mkdirSync(/*turbopackIgnore: true*/ dir, { recursive: true });
     const temp = `${file}.${crypto.randomUUID()}.tmp`;
-    writeFileSync(/*turbopackIgnore: true*/ temp, JSON.stringify({ draws: rows }, null, 2), "utf8");
+    writeFileSync(/*turbopackIgnore: true*/ temp, JSON.stringify({ draws, shares }, null, 2), "utf8");
     renameSync(/*turbopackIgnore: true*/ temp, /*turbopackIgnore: true*/ file);
   }
 
   return {
     issueDraw: async (input) => {
-      const rows = load();
+      const { draws: rows, shares } = loadFile();
       const earlier = rows.find((row) => row.token === input.token && row.requestKey === input.requestKey);
       if (earlier !== undefined) return { kind: "issued", record: toRecord(earlier), fresh: false };
       const used = rows.filter((row) => row.token === input.token && row.kstDay === input.kstDay).length;
@@ -60,7 +72,7 @@ export function createFileDrawStore(dir: string): DrawStore {
         verseNo: input.verseNo,
         issuedAt: input.issuedAt.toISOString(),
       };
-      save([...rows, stored]);
+      save([...rows, stored], shares);
       return { kind: "issued", record: toRecord(stored), fresh: true };
     },
 
@@ -76,10 +88,39 @@ export function createFileDrawStore(dir: string): DrawStore {
         .filter((row) => row.token === token)
         .map((row): DrawKey => ({ kstDay: row.kstDay, drawIndex: row.drawIndex })),
 
+    ensureShareId: async (drawId, newId = newShareId) => {
+      const { draws, shares } = loadFile();
+      const earlier = shares.find((share) => share.drawId === drawId);
+      if (earlier !== undefined) return earlier.shareId;
+      // 처음 한 번 + 겹쳤을 때 두 번까지 다시
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const shareId = newId();
+        if (shares.some((share) => share.shareId === shareId)) continue;
+        save(draws, [...shares, { drawId, shareId, createdAt: new Date().toISOString() }]);
+        return shareId;
+      }
+      throw new Error("공유 ID 가 세 번 모두 다른 뽑기와 겹쳤습니다");
+    },
+
+    findByShareId: async (shareId) => {
+      if (!SHARE_ID_PATTERN.test(shareId)) return null;
+      const { draws, shares } = loadFile();
+      const share = shares.find((row) => row.shareId === shareId);
+      const found = share === undefined ? undefined : draws.find((row) => row.drawId === share.drawId);
+      return found === undefined ? null : toRecord(found);
+    },
+
+    listShareRows: async () =>
+      loadFile().shares.map((share) => ({ ...share, createdAt: new Date(share.createdAt) })),
+
     purgeIssuedBefore: async (cutoff) => {
-      const rows = load();
+      const { draws: rows, shares } = loadFile();
       const kept = rows.filter((row) => new Date(row.issuedAt).getTime() >= cutoff.getTime());
-      if (kept.length !== rows.length) save(kept);
+      if (kept.length !== rows.length) {
+        const keptIds = new Set(kept.map((row) => row.drawId));
+        const purgedIds = new Set(rows.filter((row) => !keptIds.has(row.drawId)).map((row) => row.drawId));
+        save(kept, shares.filter((share) => !purgedIds.has(share.drawId)));
+      }
       return rows.length - kept.length;
     },
 

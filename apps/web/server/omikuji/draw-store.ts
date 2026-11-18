@@ -58,7 +58,16 @@ export interface DrawStore {
   countDraws(token: string, kstDay: DateKey): Promise<number>;
   /** 그 토큰의 모든 행의 날짜·회차. 순서는 정하지 않는다. */
   listTokenDraws(token: string): Promise<readonly DrawKey[]>;
-  /** 지운 행 수 */
+  /**
+   * 그 뽑기의 공유 ID. 있으면 그 값이고 없으면 `newId` 로 만들어 넣고 읽는다(같은 뽑기는 늘 같은 ID).
+   * 공유 ID 가 다른 뽑기와 겹치면 새 ID 로 두 번까지 다시 하고 그래도 안 되면 던진다. 실패해도 던진다.
+   */
+  ensureShareId(drawId: string, newId?: () => string): Promise<string>;
+  /** 공유 ID 로 뽑기 행을 읽는다. 꼴이 틀린 ID 는 저장소를 부르지 않고 null 이다. */
+  findByShareId(shareId: string): Promise<DrawRecord | null>;
+  /** 시험·운영 확인용 전체 공유 행 */
+  listShareRows(): Promise<{ drawId: string; shareId: string; createdAt: Date }[]>;
+  /** 지운 행 수(뽑기 행만 센다). 지울 뽑기의 공유 행도 함께 지운다. */
   purgeIssuedBefore(cutoff: Date): Promise<number>;
   /** 시험·운영 확인용 전체 행 */
   listDrawRows(): Promise<DrawRecord[]>;
