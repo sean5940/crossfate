@@ -105,9 +105,9 @@ describe("결과 주소 읽기", () => {
 });
 
 describe("공유 주소", () => {
-  it("공유 주소는 뽑기 화면 주소에 유입 표시만 붙인다", () => {
-    expect(omikujiShareUrl("https://x.example")).toBe(
-      "https://x.example/omikuji?utm_source=omikuji_share&utm_medium=share&utm_campaign=omikuji-draw",
+  it("공유 주소는 결과별 공유 페이지 주소에 유입 표시만 붙인다", () => {
+    expect(omikujiShareUrl("https://x.example", "k7Qm2xPa9cZZ")).toBe(
+      "https://x.example/omikuji/s/k7Qm2xPa9cZZ?utm_source=omikuji_share&utm_medium=share&utm_campaign=omikuji-draw-i2",
     );
   });
 

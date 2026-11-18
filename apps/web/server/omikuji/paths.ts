@@ -7,7 +7,7 @@
 import type { DateKey } from "@/server/fortune-calendar/kst-period";
 import { publicPath } from "@/i18n/public-path";
 
-import type { OmikujiDrawIndex } from "./grades";
+import type { OmikujiDrawIndex, OmikujiGrade } from "./grades";
 
 export function omikujiPath(): string {
   return publicPath("ko", "/omikuji");
@@ -26,10 +26,30 @@ export function parseResultParams(day: string, n: string): { kstDay: DateKey; dr
   return { kstDay: day, drawIndex: Number(n) as OmikujiDrawIndex };
 }
 
-export const OMIKUJI_SHARE_QUERY = "utm_source=omikuji_share&utm_medium=share&utm_campaign=omikuji-draw";
+export function omikujiSharePath(shareId: string): string {
+  return publicPath("ko", `/omikuji/s/${shareId}`);
+}
 
-export function omikujiShareUrl(siteOrigin: string): string {
-  return `${siteOrigin}/omikuji?${OMIKUJI_SHARE_QUERY}`;
+export const OMIKUJI_SHARE_QUERY = "utm_source=omikuji_share&utm_medium=share&utm_campaign=omikuji-draw-i2";
+
+export function omikujiShareUrl(siteOrigin: string, shareId: string): string {
+  return `${siteOrigin}${omikujiSharePath(shareId)}?${OMIKUJI_SHARE_QUERY}`;
+}
+
+export const OMIKUJI_PREVIEW_VERSION = "v1";
+
+export const OMIKUJI_PREVIEW_SIZE = { width: 800, height: 400 } as const;
+
+export function omikujiPreviewPath(grade: OmikujiGrade, verseNo: number): string {
+  return `/omikuji/og/${OMIKUJI_PREVIEW_VERSION}/${grade}-${verseNo}.png`;
+}
+
+export const OMIKUJI_BURNED_PREVIEW_PATH = `/omikuji/og/${OMIKUJI_PREVIEW_VERSION}/burned.png`;
+
+/** 공유 페이지 날짜 줄. '2026-12-01' 을 '2026년 12월 1일에 뽑은 운세' 로 쓴다(월·일의 앞 0 은 뗀다). */
+export function formatDrawDateKo(kstDay: DateKey): string {
+  const [year, month, day] = kstDay.split("-");
+  return `${year}년 ${Number(month)}월 ${Number(day)}일에 뽑은 운세`;
 }
 
 /** 링크 상자에 보이는 주소. 앞의 'https://' 를 뗀다. */
