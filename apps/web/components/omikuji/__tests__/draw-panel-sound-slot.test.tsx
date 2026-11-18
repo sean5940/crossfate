@@ -7,7 +7,7 @@
  * jsdom 에는 matchMedia 가 없어 마운트 때 센서 판정이 던진다. 마우스 기기처럼 늘 거짓을 답하게 채운다.
  */
 
-import { cleanup, fireEvent, render } from "@testing-library/react";
+import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn(), push: vi.fn() }) }));
@@ -19,6 +19,7 @@ vi.mock("../sound", async (importOriginal) => ({
 }));
 
 import { OMIKUJI_DRAW_COPY_KO } from "../copy";
+import { HOLD_DURATION_MS } from "../gauge";
 import { OmikujiDrawPanel } from "../OmikujiDrawPanel";
 import { createFeedbackGate, readSoundPreference } from "../sound";
 
@@ -72,5 +73,40 @@ describe("뽑기 판의 소리·진동 자리", () => {
     fireEvent.pointerDown(holdButton);
 
     expect(sound.unlock).toHaveBeenCalledTimes(1);
+  });
+
+  it("소리를 켜 둔 채 Space 를 누르고 있으면 처음 누를 때 한 번만 소리를 열고 다른 키에는 열지 않는다", () => {
+    vi.mocked(readSoundPreference).mockReturnValueOnce(true);
+    const { sound, holdButton } = renderPanel();
+
+    fireEvent.keyDown(holdButton, { key: "a" });
+    expect(sound.unlock).toHaveBeenCalledTimes(0);
+
+    fireEvent.keyDown(holdButton, { key: " " });
+    fireEvent.keyDown(holdButton, { key: " ", repeat: true });
+
+    expect(sound.unlock).toHaveBeenCalledTimes(1);
+  });
+
+  it("누르고 있어 게이지가 다 차면 소리 게이트에 게이지 100 을 넘긴다", () => {
+    vi.useFakeTimers();
+    // 게이지가 차면 뽑기 요청이 나간다. 응답이 오지 않게 두고 게이트에 넘어간 값만 본다.
+    vi.stubGlobal("fetch", vi.fn(() => new Promise<Response>(() => {})));
+    const onGauge = vi.fn();
+    vi.mocked(createFeedbackGate).mockReturnValueOnce({ onGauge, onIssued() {} });
+    try {
+      const { holdButton } = renderPanel();
+
+      fireEvent.pointerDown(holdButton);
+      act(() => {
+        vi.advanceTimersByTime(HOLD_DURATION_MS);
+      });
+
+      expect(onGauge.mock.calls.at(-1)?.[0]).toBe(100);
+    } finally {
+      vi.unstubAllGlobals();
+      vi.stubGlobal("matchMedia", (query: string) => ({ matches: false, media: query }));
+      vi.useRealTimers();
+    }
   });
 });
