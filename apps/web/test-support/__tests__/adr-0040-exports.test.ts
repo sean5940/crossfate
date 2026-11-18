@@ -55,10 +55,10 @@ const EXPORT_TABLE: readonly (readonly [string, readonly (readonly [string, Stat
     "apps/web/server/result-view/source-notes.ts",
     [
       ["SourceNoteModel", "타입"],
-      ["sourceNotesFor", "스텁"],
+      ["sourceNotesFor", "실제"],
     ],
   ],
-  ["apps/web/components/result-layout/SourceNote.tsx", [["SourceNote", "스텁"]]],
+  ["apps/web/components/result-layout/SourceNote.tsx", [["SourceNote", "실제"]]],
   [
     "apps/web/test-support/judgment-base.ts",
     [
