@@ -213,6 +213,24 @@ describe("효과음 합성 (ADR-0042 2.7)", () => {
       expect(wav.durationMs, `${cue}: 길이 상한`).toBeLessThanOrEqual(maxMs);
     }
   });
+
+  it("omikuji sound assets exist", () => {
+    const dir = join(WEB_ROOT, "public/omikuji/sound");
+    expect(readdirSync(dir).sort(), "소리 폴더의 파일(mp3 없음)").toEqual(["open.wav", "shake.wav"]);
+    for (const cue of ["shake", "open"] as const) {
+      const wav = readWav(readFileSync(join(dir, `${cue}.wav`)));
+      expect(wav.marks, `${cue}: 머리 표지`).toEqual(["RIFF", "WAVE", "fmt ", "data"]);
+      expect([wav.format, wav.channels, wav.sampleRate, wav.bitsPerSample], `${cue}: PCM·모노·표본율·비트`).toEqual([
+        1,
+        1,
+        OMIKUJI_SOUND_SAMPLE_RATE,
+        16,
+      ]);
+      expect(wav.durationMs, `${cue}: 길이 하한`).toBeGreaterThanOrEqual(50);
+      expect(wav.durationMs, `${cue}: 길이 상한`).toBeLessThanOrEqual(OMIKUJI_SOUND_MAX_MS[cue]);
+      expect(wav.peak, `${cue}: 무음이 아님`).toBeGreaterThan(1000);
+    }
+  });
 });
 
 const AD_MODULE_PATTERN = /ad-unlock|rewarded-ad/;
