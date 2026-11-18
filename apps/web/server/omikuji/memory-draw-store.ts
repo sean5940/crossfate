@@ -75,8 +75,9 @@ export function createMemoryDrawStore(seed: readonly DrawRecord[] = []): MemoryD
       throw new Error("공유 ID 가 세 번 모두 다른 뽑기와 겹쳤습니다");
     },
     findByShareId: async (shareId) => {
-      throwIfPending("findByShareId");
+      // D1·파일처럼 꼴이 틀린 ID 는 저장소에 닿기 전에 null 이다. 실패 주입도 그 뒤에서만 걸린다.
       if (!SHARE_ID_PATTERN.test(shareId)) return null;
+      throwIfPending("findByShareId");
       const share = shares.find((row) => row.shareId === shareId);
       const found = share === undefined ? undefined : rows.find((row) => row.drawId === share.drawId);
       return found === undefined ? null : copyRecord(found);

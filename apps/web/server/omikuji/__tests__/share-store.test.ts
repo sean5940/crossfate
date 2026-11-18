@@ -139,6 +139,16 @@ describe.each(stores)("%s 저장소의 공유 ID", (_name, make) => {
   });
 });
 
+describe("메모리 저장소의 공유 ID 실패 주입", () => {
+  it("꼴이 틀린 ID 는 실패를 걸어 두어도 D1·파일처럼 저장소에 닿지 않고 null 이다", async () => {
+    const store = createMemoryDrawStore();
+    store.failNext("findByShareId");
+
+    expect(await store.findByShareId("bad")).toBeNull();
+    await expect(store.findByShareId("k7Qm2xPa9cZZ")).rejects.toThrow();
+  });
+});
+
 describe("D1 저장소의 공유 ID 읽기와 이관", () => {
   it("꼴이 틀린 ID 로 읽으면 D1 에 문장을 보내지 않는다", async () => {
     const db = sqliteD1();
@@ -153,6 +163,24 @@ describe("D1 저장소의 공유 ID 읽기와 이관", () => {
 
     expect(await createD1DrawStore(counting).findByShareId("bad")).toBeNull();
     expect(prepared).toBe(0);
+  });
+
+  it("공유 ID 가 이미 있는 뽑기는 새 행을 넣지 않고 그 값을 낸다", async () => {
+    const db = sqliteD1();
+    const store = createD1DrawStore(db);
+    await store.issueDraw(input(1));
+    const first = await store.ensureShareId("draw-id-1");
+    const sqls: string[] = [];
+    const recording: D1Database = {
+      ...db,
+      prepare: (sql) => {
+        sqls.push(sql);
+        return db.prepare(sql);
+      },
+    };
+
+    expect(await createD1DrawStore(recording).ensureShareId("draw-id-1", () => "k7Qm2xPa9cZZ")).toBe(first);
+    expect(sqls.some((sql) => sql.startsWith("insert"))).toBe(false);
   });
 
   it("공유 표 이관 전(11번까지 적용한 DB)에도 발급은 그대로 된다", async () => {

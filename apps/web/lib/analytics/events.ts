@@ -14,6 +14,7 @@ import type { ResultSectionKey } from "@/server/result-view/section-groups";
 // 타입만 가져온다. 컴파일 때 지워지므로 서버 전용 모듈과 클라이언트 컴포넌트가 번들에 끌려오지 않는다.
 import type { MatchShareMethod, MatchShareState } from "@/components/ShareBar";
 import type { InviteRole } from "@/server/invite/invite-role";
+// 이 줄만 값 import 다. grades.ts 는 다른 모듈을 import 하지 않는 상수 파일이라 번들에 끌려오는 것이 없다.
 import { OMIKUJI_GRADES, OMIKUJI_VISITS } from "@/server/omikuji/grades";
 import type { OmikujiGrade, OmikujiInput, OmikujiVisit } from "@/server/omikuji/grades";
 import type { TypeCtaPosition } from "@/server/type-pages/ux-key";

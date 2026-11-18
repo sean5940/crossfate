@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -121,6 +121,21 @@ describe("파일 발급 기록 저장소", () => {
     const columnsOfKeys = Object.keys(rows[0] ?? {}).length;
     expect(columnsOfKeys).toBe(OMIKUJI_DRAW_COLUMNS.length);
     expect(rows[0]?.issuedAt).toEqual(new Date("2026-12-01T01:00:00.000Z"));
+  });
+
+  it("공유 칸이 없는 옛 꼴 파일에 공유 ID 를 붙여도 앞 발급 기록이 그대로 남는다", async () => {
+    await createFileDrawStore(dir).issueDraw(input(1));
+    // 앞 증분이 쓴 꼴처럼 shares 칸을 뗀다
+    const path = join(dir, DRAW_FILE_NAME);
+    const { draws } = JSON.parse(await readFile(path, "utf8")) as { draws: unknown[] };
+    await writeFile(path, JSON.stringify({ draws }), "utf8");
+
+    const store = createFileDrawStore(dir);
+    const shareId = await store.ensureShareId("draw-id-1", () => "k7Qm2xPa9cZZ");
+
+    expect(shareId).toBe("k7Qm2xPa9cZZ");
+    expect((await store.listDrawRows()).map((row) => row.drawId)).toEqual(["draw-id-1"]);
+    expect((await store.findByShareId(shareId))?.drawId).toBe("draw-id-1");
   });
 
   it("발급 기록은 store.json 이 아닌 별도 파일에 쓴다", async () => {

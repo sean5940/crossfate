@@ -113,6 +113,16 @@ export function createD1DrawStore(db: D1Database): DrawStore {
     },
 
     async ensureShareId(drawId, newId = newShareId) {
+      const readShareId = async () =>
+        (
+          await db
+            .prepare("select share_id from omikuji_draw_shares where draw_id = ?")
+            .bind(drawId)
+            .first<{ share_id: string }>()
+        )?.share_id ?? null;
+      // 이미 붙인 뽑기는 쓰기 없이 그 값을 낸다(파일·메모리 저장소와 같은 의미)
+      const existing = await readShareId();
+      if (existing !== null) return existing;
       // 처음 한 번 + 겹쳤을 때 두 번까지 다시
       for (let attempt = 0; attempt < 3; attempt++) {
         try {
@@ -122,11 +132,9 @@ export function createD1DrawStore(db: D1Database): DrawStore {
           if (!isShareIdCollision(error)) throw error;
           continue;
         }
-        const row = await db
-          .prepare("select share_id from omikuji_draw_shares where draw_id = ?")
-          .bind(drawId)
-          .first<{ share_id: string }>();
-        if (row !== null) return row.share_id;
+        // 동시에 다른 렌더가 먼저 넣었으면 on conflict 로 넘어가고 그 값을 읽는다
+        const stored = await readShareId();
+        if (stored !== null) return stored;
       }
       throw new Error("공유 ID 가 세 번 모두 다른 뽑기와 겹쳤습니다");
     },
