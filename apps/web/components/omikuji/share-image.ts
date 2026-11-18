@@ -65,7 +65,15 @@ const MUTED = "dimgray";
 const GOLD = "darkgoldenrod";
 const SANS = '"Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
 
-/** 글자 수 단위로 줄을 나눈다. 단어 경계를 우선하고 한 단어가 너무 길면 글자 사이에서 자른다. */
+/** 줄이 `max` 개를 넘으면 앞의 `max` 줄만 남기고 마지막 줄 끝에 말줄임표를 붙인다. */
+function clampLines(lines: string[], max: number): string[] {
+  if (lines.length <= max) return lines;
+  const kept = lines.slice(0, max);
+  kept[max - 1] = `${kept[max - 1] ?? ""}…`;
+  return kept;
+}
+
+/** 글자 단위로 줄을 나눈다. 한글은 띄어쓰기 사이가 아니어도 줄을 바꾼다. */
 function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
   const lines: string[] = [];
   let line = "";
@@ -132,31 +140,32 @@ export async function renderShareImage(spec: ShareImageSpec, doc: Document = doc
 
   if (art !== null) {
     const boxW = width - 240;
-    const boxH = 380;
+    const boxH = 360;
     const ratio = Math.min(boxW / (art.naturalWidth || boxW), boxH / (art.naturalHeight || boxH));
     const w = (art.naturalWidth || boxW) * ratio;
     const h = (art.naturalHeight || boxH) * ratio;
-    ctx.drawImage(art, (width - w) / 2, 640 + (boxH - h) / 2, w, h);
+    ctx.drawImage(art, (width - w) / 2, 580 + (boxH - h) / 2, w, h);
   }
 
+  // 위에서부터 쌓는다. 풀이 3줄(1000·1052·1104)과 할 일 2줄(1170·1220)이 가장 길 때도 아래 표기(1310)와 겹치지 않는다.
   ctx.fillStyle = INK;
   ctx.font = `38px ${SANS}`;
-  let y = 1090;
-  for (const line of wrapLines(ctx, spec.readingSummary, maxWidth).slice(0, 3)) {
+  let y = 1000;
+  for (const line of clampLines(wrapLines(ctx, spec.readingSummary, maxWidth), 3)) {
     ctx.fillText(line, centerX, y);
-    y += 56;
+    y += 52;
   }
 
   ctx.fillStyle = GOLD;
   ctx.font = `bold 34px ${SANS}`;
-  for (const line of wrapLines(ctx, spec.todoLine, maxWidth).slice(0, 2)) {
+  for (const line of clampLines(wrapLines(ctx, spec.todoLine, maxWidth), 2)) {
     ctx.fillText(line, centerX, y + 14);
     y += 50;
   }
 
   ctx.fillStyle = MUTED;
   ctx.font = `30px ${SANS}`;
-  ctx.fillText(spec.footer, centerX, height - 60);
+  ctx.fillText(spec.footer, centerX, height - 40);
 
   return await new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((blob) => (blob === null ? reject(new Error("toBlob returned null")) : resolve(blob)), "image/png");

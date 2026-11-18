@@ -42,6 +42,7 @@ export function OmikujiShareBox(props: OmikujiShareBoxProps): JSX.Element {
   const [manual, setManual] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const field = useRef<HTMLTextAreaElement | null>(null);
+  const sharing = useRef(false);
 
   useEffect(
     () => () => {
@@ -75,10 +76,17 @@ export function OmikujiShareBox(props: OmikujiShareBoxProps): JSX.Element {
       await copyLink();
       return;
     }
-    const blob = image.ready();
-    const outcome = await nativeShare({ url, file: blob === null ? null : shareImageFile(blob) }, nav);
-    if (outcome === "shared") trackEvent("omikuji_share", { grade, method: "native" });
-    else if (outcome === "failed") await copyLink();
+    // 공유 시트가 열려 있는 동안 다시 누르면 InvalidStateError 가 나 허위 복사로 번지므로 막는다.
+    if (sharing.current) return;
+    sharing.current = true;
+    try {
+      const blob = image.ready();
+      const outcome = await nativeShare({ url, file: blob === null ? null : shareImageFile(blob) }, nav);
+      if (outcome === "shared") trackEvent("omikuji_share", { grade, method: "native" });
+      else if (outcome === "failed") await copyLink();
+    } finally {
+      sharing.current = false;
+    }
   };
 
   return (
