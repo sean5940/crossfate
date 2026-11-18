@@ -103,6 +103,88 @@ export async function calibrateFromAxes(
   return unsplittable.length === 0 ? { spec, coverage, scores } : { spec, coverage, scores, unsplittable };
 }
 
+/** 604명 읽기에서 `reach` 세 값을 센다. 표본 순서가 `firstIds` 순서다. */
+export async function countReach(readings: readonly { id: string; reading: ResultReading }[]): Promise<Reach> {
+  const { webSubtypes, reactionItems } = await loadModules();
+  let personality = 0;
+  let wealth = 0;
+  const withoutReaction: string[] = [];
+
+  for (const { id, reading } of readings) {
+    const { features, others } = reading.personality;
+    if ([...features, ...others].some((s) => webSubtypes.isTypeSentenceSource(s.source, "personality"))) personality += 1;
+
+    const wealthSection = reading.sections.find((section) => section.id === webSubtypes.WEALTH_SECTION_ID);
+    if (
+      wealthSection?.kind === "sentences" &&
+      wealthSection.sentences.some((s) => webSubtypes.isTypeSentenceSource(s.source, "wealth"))
+    ) {
+      wealth += 1;
+    }
+
+    const items = reactionItems.pickReactionItems(features);
+    if (!items.some((item) => webSubtypes.isTypeSentenceSource(item.source, "personality"))) withoutReaction.push(id);
+  }
+
+  return {
+    personality: { withTypeSentence: personality },
+    wealth: { withTypeSentence: wealth },
+    reactionWithoutTypeSentence: { count: withoutReaction.length, firstIds: withoutReaction.slice(0, 5) },
+  };
+}
+
+/** 표본을 돌려 표와 `reach` 를 낸다. 표본을 주지 않으면 합성 604명이다. */
+export async function runCalibration(sample?: readonly { id: string; input: BirthInput }[]): Promise<SubtypeCalibration> {
+  const { axes, resultReading, sample: sampleModule } = await loadModules();
+  const people = sample ?? sampleModule.syntheticSample604();
+
+  const table = await calibrateFromAxes(people.map((person) => axes.computeAxes(person.input)));
+  const readings = people.map((person) => ({
+    id: person.id,
+    reading: resultReading.buildReadingBundle(person.input, "ko", sampleModule.REFERENCE_TIME_2026_09_06).reading,
+  }));
+
+  return { ...table, reach: await countReach(readings) };
+}
+
+/** 셈한 표와 코드의 표가 다른 유형 키마다 한 줄이다. 같으면 빈 목록이다. */
+export function diffSpec(
+  computed: Readonly<Record<string, SubtypeRule>>,
+  code: Readonly<Record<string, SubtypeRule>>,
+): string[] {
+  const show = (rule: SubtypeRule | undefined): string => (rule === undefined ? "없음" : `${rule.axis} ${rule.cut}`);
+  const keys = [...new Set([...Object.keys(computed), ...Object.keys(code)])];
+  return keys
+    .filter((key) => show(computed[key]) !== show(code[key]))
+    .map((key) => `${key}: 셈 ${show(computed[key])} / 코드 ${show(code[key])}`);
+}
+
+async function reportLines(calibration: SubtypeCalibration): Promise<string[]> {
+  const { axes, webSubtypes, fixed } = await loadModules();
+  const lines = ["| 유형 키 | 가르는 소축 | 자르는 값 | 세부형 1 인원 | 세부형 2 인원 |", "|---|---|---|---|---|"];
+  for (const typeKey of axes.TYPE_KEYS) {
+    const rule = calibration.spec[typeKey];
+    const count = calibration.coverage[typeKey];
+    if (rule === undefined || count === undefined) {
+      const n = calibration.unsplittable?.find((entry) => entry.typeKey === typeKey)?.n ?? 0;
+      lines.push(`| ${typeKey} | 나눌 수 없음 | - | 표본 ${n}명 | - |`);
+    } else {
+      lines.push(`| ${typeKey} | ${rule.axis} | ${rule.cut} | ${count["1"]} | ${count["2"]} |`);
+    }
+  }
+
+  const { personality, wealth, reactionWithoutTypeSentence: reaction } = calibration.reach;
+  const typeJudgments = Object.values(webSubtypes.TYPE_SENTENCE_JUDGMENTS).flat();
+  const overlap = fixed.FIXED_SYSTEMS.filter((key) => typeJudgments.includes(key));
+  lines.push(
+    "",
+    `reach 성격 withTypeSentence=${personality.withTypeSentence} 재물 withTypeSentence=${wealth.withTypeSentence}`,
+    `reach reactionWithoutTypeSentence count=${reaction.count} firstIds=${reaction.firstIds.join(",")}`,
+    `FIXED_SYSTEMS 와 TYPE_SENTENCE_JUDGMENTS 겹침: ${overlap.length === 0 ? "없음" : overlap.join(", ")}`,
+  );
+  return lines;
+}
+
 export interface CalibrateDeps {
   /** 시험이 셈 결과를 바꿔 넣는다. 기본값은 합성 604명으로 돌리는 `runCalibration` 이다. */
   calibrate?: () => Promise<SubtypeCalibration>;
