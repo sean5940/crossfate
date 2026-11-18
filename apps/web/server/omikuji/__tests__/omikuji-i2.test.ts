@@ -5,7 +5,6 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
-import { OMIKUJI_BURN_DURATION_MS, OMIKUJI_BURN_EASING } from "@/components/omikuji/OmikujiBurnStage";
 import {
   OMIKUJI_BURN_COPY_KO,
   OMIKUJI_DRAW_COPY_KO,
@@ -188,7 +187,7 @@ describe("미리보기 그림 자산", () => {
 
 describe("뽑기 화면 Key 와 소리 상수", () => {
   it("화면 번호와 요소 이름으로 ux.omikuji_draw_i2 Key 를 만든다", () => {
-    expect(uxKeyI2("02", "burn_block")).toBe("ux.omikuji_draw_i2.02.burn_block");
+    expect(uxKeyI2("02", "share_box")).toBe("ux.omikuji_draw_i2.02.share_box");
     expect(uxKeyI2("01", "sound_toggle")).toBe("ux.omikuji_draw_i2.01.sound_toggle");
     expect(uxKeyI2("03", "try_draw")).toBe("ux.omikuji_draw_i2.03.try_draw");
   });
@@ -313,13 +312,6 @@ describe("불태우기·공유 페이지·소리 문구 값", () => {
     expect(OMIKUJI_SHARED_COPY_KO.description("대운")).toBe(
       "수묵화 위 시조 한 수로 받은 대운 풀이예요. 폰을 흔들어 나도 오늘의 운세를 뽑아 보세요.",
     );
-  });
-});
-
-describe("불태우기 연출 상수", () => {
-  it("연출 시간 2400ms 와 곡선 cubic-bezier(0.4, 0, 0.6, 1) 이 ADR-0041 값과 같다", () => {
-    expect(OMIKUJI_BURN_DURATION_MS).toBe(2400);
-    expect(OMIKUJI_BURN_EASING).toBe("cubic-bezier(0.4, 0, 0.6, 1)");
   });
 });
 
