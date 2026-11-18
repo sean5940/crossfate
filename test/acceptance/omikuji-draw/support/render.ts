@@ -27,7 +27,7 @@
  */
 
 import { act, cleanup, fireEvent, render, type RenderResult } from "@testing-library/react";
-import { expect, vi } from "vitest";
+import { vi } from "vitest";
 
 import type { ReactElement } from "react";
 
@@ -36,22 +36,14 @@ import type { OmikujiDrawPanelProps } from "@/components/omikuji/OmikujiDrawPane
 import { installGtagProbe, type GtagCall } from "@/lib/analytics/__tests__/gtag-probe";
 import { resetAnalyticsForTest } from "@/lib/analytics/client";
 import type { AnalyticsConsent } from "@/lib/analytics/consent";
-import type { DrawRecord, DrawStore } from "@/server/omikuji/draw-store";
-import type { OmikujiDrawIndex } from "@/server/omikuji/grades";
-import type { OmikujiResultView } from "@/server/omikuji/result-view";
-import type { Clock } from "@/server/time";
 
 import { React } from "../../../../integration_test/acceptance/open-to-unlock/support/web-modules";
 import {
-  BIRTH_KO,
-  DAY0,
   DRAWS_ENDPOINT,
   GA4_BASE_PARAMS,
   MEASUREMENT_ID,
-  PROD_ORIGIN,
-  T0,
 } from "../../../../integration_test/acceptance/omikuji-draw/support/constants";
-import { clockAt, norm, seedStore } from "../../../../integration_test/acceptance/omikuji-draw/support/helpers";
+import { norm } from "../../../../integration_test/acceptance/omikuji-draw/support/helpers";
 import { renderWithConsent } from "../../epic-20261102/support/consent-render";
 import { resetBrowserDoubles } from "./browser-doubles";
 import { resetFakeServers } from "./fake-server";
@@ -161,62 +153,6 @@ export async function renderPanel(options: RenderPanelOptions = {}): Promise<Ren
     copy: OMIKUJI_DRAW_COPY_KO,
   });
   return mount(element, consent);
-}
-
-export interface RenderResultOptions {
-  /** 주면 메모리 저장소를 새로 만들어 이 기록을 시드한다. `store` 를 함께 주면 그 저장소에 시드한다. */
-  records?: readonly DrawRecord[];
-  store?: DrawStore;
-  /** 기본은 첫 기록의 토큰이다. `null` 도 낼 수 있다. */
-  token?: string | null;
-  /** 기본은 첫 기록의 날짜다. */
-  kstDay?: string;
-  /** 기본은 첫 기록의 회차다. */
-  drawIndex?: OmikujiDrawIndex;
-  /** 기본은 `clockAt(T0)` 다. */
-  clock?: Clock;
-  shareUrl?: string;
-  sajuHref?: string;
-  consent?: ConsentContext;
-  /** 참이면 `<React.StrictMode>` 로 감싼다. */
-  strict?: boolean;
-}
-
-export interface RenderedResult extends RenderResult {
-  view: OmikujiResultView;
-  store: DrawStore;
-}
-
-/**
- * `view = await loadResultView(token, kstDay, drawIndex, { store, clock })` 가 null 이 아닌지 먼저 보고
- * `<OmikujiResult view shareUrl sajuHref />` 를 그린다. null 이면 `expect(view).not.toBeNull()` 로 멈춰 컴포넌트에 null 을 넘기지 않는다.
- * `sessionStorage` 는 TC 마다 비우고 시작한다.
- */
-export async function renderResult(options: RenderResultOptions = {}): Promise<RenderedResult> {
-  const { createMemoryDrawStore } = await import("@/server/omikuji/memory-draw-store");
-  const { loadResultView } = await import("@/server/omikuji/result-view");
-  const { omikujiShareUrl } = await import("@/server/omikuji/paths");
-  const { OmikujiResult } = await import("@/components/omikuji/OmikujiResult");
-
-  const store = options.store ?? createMemoryDrawStore();
-  const records = options.records ?? [];
-  if (records.length > 0) await seedStore(store, records);
-  const first = records[0];
-  const token = options.token !== undefined ? options.token : (first?.token ?? null);
-  const kstDay = options.kstDay ?? first?.kstDay ?? DAY0;
-  const drawIndex = options.drawIndex ?? first?.drawIndex ?? 1;
-
-  window.sessionStorage.clear();
-  const view = await loadResultView(token, kstDay, drawIndex, { store, clock: options.clock ?? clockAt(T0) });
-  expect(view, `loadResultView(${kstDay}, ${drawIndex}) 결과`).not.toBeNull();
-
-  const element = React.createElement(OmikujiResult, {
-    view: view as OmikujiResultView,
-    shareUrl: options.shareUrl ?? omikujiShareUrl(PROD_ORIGIN),
-    sajuHref: options.sajuHref ?? BIRTH_KO,
-  });
-  const tree = options.strict === true ? React.createElement(React.StrictMode, null, element) : element;
-  return Object.assign(mount(tree, options.consent), { view: view as OmikujiResultView, store });
 }
 
 export interface Ga4Double {

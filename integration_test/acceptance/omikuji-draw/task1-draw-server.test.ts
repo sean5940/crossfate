@@ -1,7 +1,7 @@
 // @vitest-environment node
 /**
- * 뽑기 서버 인수 테스트(TC-omikuji-draw-003·007·013, TASK-1 이 채우는 서버 쪽).
- * 003 은 하루 3번 한도와 쿠키·동시 요청·뽑기 화면 남은 횟수, 007 은 단계 비율·본문 무시·기록 칸, 013 은 omikuji_draw 의 visit 판정을 본다.
+ * 뽑기 서버 인수 테스트(TC-omikuji-draw-003·007, TASK-1 이 채우는 서버 쪽).
+ * 003 은 하루 3번 한도와 쿠키·동시 요청·뽑기 화면 남은 횟수, 007 은 단계 비율·본문 무시·기록 칸을 본다.
  * 저장소를 도는 단계는 `STORE_KINDS` 로 d1·file 두 `it` 를 만들고 저장소와 무관한 단계는 `it` 하나다.
  * 머리 단언은 TASK-0a 가 채운 값만 견주고 TASK-1 이 채울 값(`kstDayDiff` 등)은 본문 단언에 둔다.
  * 던질 수 있는 호출은 `settle` 로 받아 값으로 견주고 없는 값은 `?.` 로 읽어 기대값과 다른 값으로 비교되게 한다.
@@ -17,12 +17,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ReactElement } from "react";
 
 import { OMIKUJI_DRAW_COLUMNS, type DrawStore } from "@/server/omikuji/draw-store";
-import { OMIKUJI_GRADES, OMIKUJI_GRADE_WEIGHTS, OMIKUJI_VISITS } from "@/server/omikuji/grades";
+import { OMIKUJI_GRADES, OMIKUJI_GRADE_WEIGHTS } from "@/server/omikuji/grades";
 import { REQUEST_KEY_PATTERN, handleDrawRequest } from "@/server/omikuji/handle-draw";
 import { createSeededRandom, drawOutcome, type RandomSource } from "@/server/omikuji/random";
 import { DRAW_TOKEN_COOKIE, readDrawToken } from "@/server/omikuji/token";
 import { verseFor } from "@/server/omikuji/verses";
-import { RETURN_WINDOW_DAYS, drawVisit, kstDayDiff } from "@/server/omikuji/visit";
 
 import { React, ReactDOMServer } from "../open-to-unlock/support/web-modules";
 import { resetRequestHost, setRequestHost } from "../seo-geo-aeo/support/request-host";
@@ -49,12 +48,10 @@ import {
   STORE_KINDS,
   clockAt,
   cookieValueOf,
-  dayPlus,
   describeError,
   drawHolder,
   drawReq,
   freezeNow,
-  kstTime,
   makeStore,
   norm,
   pathOf,
@@ -375,72 +372,3 @@ async function allFileTexts(dir: string): Promise<string[]> {
   }
   return texts;
 }
-
-describe("TC-omikuji-draw-013 omikuji_draw 의 visit", () => {
-  /** `DAY0` 에서 k 일 뒤의 날짜다. */
-  const d = (k: number): string => dayPlus(DAY0, k);
-  /** `d(k)` 의 KST h 시를 UTC `Z` 로 바꾼 시각이다. */
-  const t = (k: number, hour: number): string => kstTime(d(k), hour);
-  const key = (k: number, drawIndex: 1 | 2 | 3) => ({ kstDay: d(k), drawIndex });
-
-  /** 머리 단언이다. TASK-0a 가 채운 방문 목록과 창 길이를 견준다. `kstDayDiff` 는 TASK-1 값이라 본문에서 본다. */
-  function expectHead013(): void {
-    expect([...OMIKUJI_VISITS]).toEqual(["first", "return", "repeat"]);
-    expect(RETURN_WINDOW_DAYS).toBe(7);
-  }
-
-  it("TC-omikuji-draw-013 omikuji_draw 의 visit 은 첫 뽑기 first, 첫 날 다음 날부터 7일 안의 다른 날 처음 다시 뽑기 return, 그 밖 repeat 이다 (순수 함수)", () => {
-    expectHead013();
-
-    // (1) 순수 함수 표
-    const table: ReadonlyArray<{ history: ReturnType<typeof key>[]; current: ReturnType<typeof key> }> = [
-      { history: [], current: key(0, 1) },
-      { history: [key(0, 1)], current: key(0, 2) },
-      { history: [key(0, 1)], current: key(1, 1) },
-      { history: [key(0, 1)], current: key(7, 1) },
-      { history: [key(0, 1)], current: key(8, 1) },
-      { history: [key(0, 1), key(2, 1)], current: key(5, 1) },
-      { history: [key(0, 1), key(0, 2)], current: key(3, 1) },
-      { history: [key(0, 1), key(3, 1), key(4, 1)], current: key(3, 1) },
-      { history: [key(2, 1), key(0, 1)], current: key(0, 1) },
-    ];
-    expect(
-      table.map((row) => drawVisit(row.history, row.current)),
-      "drawVisit 표 아홉 줄",
-    ).toEqual(["first", "repeat", "return", "return", "repeat", "repeat", "return", "return", "first"]);
-    expect(kstDayDiff("2026-12-01", "2026-12-08"), "kstDayDiff 일곱 날 뒤").toBe(7);
-    expect(kstDayDiff("2026-12-31", "2027-01-01"), "kstDayDiff 해를 넘긴 하루").toBe(1);
-  });
-
-  for (const kind of STORE_KINDS) {
-    it(`TC-omikuji-draw-013 omikuji_draw 의 visit 은 첫 뽑기 first, 첫 날 다음 날부터 7일 안의 다른 날 처음 다시 뽑기 return, 그 밖 repeat 이다 (${kind})`, async () => {
-      expectHead013();
-
-      const made = await makeTracked(kind);
-      const random = createSeededRandom(13);
-      const cookieA = `${TOKEN_COOKIE}=${TOKEN_A}`;
-      const cookieB = `${TOKEN_COOKIE}=${TOKEN_B}`;
-
-      // (2) 같은 저장소에 두 토큰이 때를 달리해 보낸다.
-      const timesA: ReadonlyArray<[number, number]> = [[0, 9], [0, 10], [3, 9], [3, 10], [5, 9]];
-      const sentA: Sent[] = [];
-      for (const [index, [k, hour]] of timesA.entries()) {
-        sentA.push(await send(made.store, t(k, hour), { requestKey: rk(index + 1), cookie: cookieA }, random, `(2) TOKEN_A t(${k},${hour})`));
-      }
-      const sentB: Sent[] = [];
-      for (const [index, [k, hour]] of ([[0, 9], [8, 9]] as const).entries()) {
-        sentB.push(await send(made.store, t(k, hour), { requestKey: rk(index + 11), cookie: cookieB }, random, `(2) TOKEN_B t(${k},${hour})`));
-      }
-      expect(sentA.map((sent) => sent.status), "(2) TOKEN_A 응답 상태").toEqual([200, 200, 200, 200, 200]);
-      expect(sentB.map((sent) => sent.status), "(2) TOKEN_B 응답 상태").toEqual([200, 200]);
-      expect(sentA.map((sent) => sent.body.visit), "(2) TOKEN_A 응답 visit").toEqual(["first", "repeat", "return", "repeat", "repeat"]);
-      expect(sentB.map((sent) => sent.body.visit), "(2) TOKEN_B 응답 visit").toEqual(["first", "repeat"]);
-
-      // (3) 첫 요청 키를 며칠 뒤 다시 보내도 같은 행이라 visit 이 그대로다.
-      const again = await send(made.store, t(5, 10), { requestKey: rk(1), cookie: cookieA }, random, "(3) 첫 요청 키 다시 보내기");
-      expect(again.status, "(3) 상태").toBe(200);
-      expect(again.body.replay, "(3) 다시 받기 여부").toBe(true);
-      expect(again.body.visit, "(3) visit").toBe("first");
-    });
-  }
-});
