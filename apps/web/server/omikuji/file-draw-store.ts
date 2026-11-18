@@ -11,7 +11,7 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-import type { DrawRecord, DrawStore } from "./draw-store";
+import { SHARE_ID_MAX_ATTEMPTS, ShareIdConflictError, type DrawRecord, type DrawStore } from "./draw-store";
 import { OMIKUJI_DAILY_LIMIT, type OmikujiDrawIndex } from "./grades";
 import { SHARE_ID_PATTERN, newShareId } from "./share-id";
 import type { DrawKey } from "./visit";
@@ -92,14 +92,13 @@ export function createFileDrawStore(dir: string): DrawStore {
       const { draws, shares } = loadFile();
       const earlier = shares.find((share) => share.drawId === drawId);
       if (earlier !== undefined) return earlier.shareId;
-      // 처음 한 번 + 겹쳤을 때 두 번까지 다시
-      for (let attempt = 0; attempt < 3; attempt++) {
+      for (let attempt = 0; attempt < SHARE_ID_MAX_ATTEMPTS; attempt++) {
         const shareId = newId();
         if (shares.some((share) => share.shareId === shareId)) continue;
         save(draws, [...shares, { drawId, shareId, createdAt: new Date().toISOString() }]);
         return shareId;
       }
-      throw new Error("공유 ID 가 세 번 모두 다른 뽑기와 겹쳤습니다");
+      throw new ShareIdConflictError();
     },
 
     findByShareId: async (shareId) => {

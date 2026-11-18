@@ -1,0 +1,148 @@
+// @vitest-environment node
+/**
+ * omikuji-draw-i3 증분(ADR-0042)의 비인수 필수 게이트 시험이다.
+ * batch 마다 자기 몫을 더한다. 이 파일은 공유 ID 충돌 재시도와 6절 새 이름의 export 줄을 본다.
+ */
+import { mkdtemp, rm } from "node:fs/promises";
+import { readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { afterEach, describe, expect, it } from "vitest";
+
+import type { D1Database } from "@/lib/db/d1";
+import { sqliteD1 } from "@/lib/__tests__/sqliteD1";
+
+import { createD1DrawStore } from "../d1-draw-store";
+import { SHARE_ID_MAX_ATTEMPTS, ShareIdConflictError, type DrawStore, type IssueDrawInput } from "../draw-store";
+import { createFileDrawStore } from "../file-draw-store";
+import { createMemoryDrawStore } from "../memory-draw-store";
+
+const WEB_ROOT = fileURLToPath(new URL("../../../", import.meta.url));
+
+const TOKEN = "a".repeat(32);
+const ID_A = "AAAAAAAAAAAA";
+const ID_B = "BBBBBBBBBBBB";
+const ID_C = "CCCCCCCCCCCC";
+
+function input(n: number): IssueDrawInput {
+  return {
+    drawId: `draw-id-${n}`,
+    requestKey: `request-key-${String(n).padStart(8, "0")}`,
+    token: TOKEN,
+    kstDay: "2026-12-01",
+    grade: "botong",
+    verseNo: 1,
+    issuedAt: new Date("2026-12-01T01:00:00.000Z"),
+  };
+}
+
+/** 값을 차례로 내고 다 쓰면 마지막 값을 되풀이하며 부른 횟수를 센다. */
+function countingGenerator(...ids: string[]): { next: () => string; calls: () => number } {
+  let calls = 0;
+  return {
+    next: () => ids[Math.min(calls++, ids.length - 1)] as string,
+    calls: () => calls,
+  };
+}
+
+const dirs: string[] = [];
+
+afterEach(async () => {
+  await Promise.all(dirs.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
+});
+
+const stores: [string, (db?: D1Database) => Promise<DrawStore>][] = [
+  ["D1(sqliteD1)", async (db = sqliteD1()) => createD1DrawStore(db)],
+  [
+    "파일",
+    async () => {
+      const dir = await mkdtemp(join(tmpdir(), "omikuji-i3-share-"));
+      dirs.push(dir);
+      return createFileDrawStore(dir);
+    },
+  ],
+  ["메모리", async () => createMemoryDrawStore()],
+];
+
+describe("공유 ID 충돌 재시도 (ADR-0042 2.1 다)", () => {
+  it("omikuji share id retries on collision", async () => {
+    for (const [name, make] of stores) {
+      // 앞 두 번 남의 ID 를 내면 셋째 ID 가 붙는다
+      const store = await make();
+      await store.issueDraw(input(1));
+      await store.issueDraw(input(2));
+      await store.issueDraw(input(3));
+      await store.ensureShareId("draw-id-1", () => ID_A);
+      const twice = countingGenerator(ID_A, ID_A, ID_B);
+      expect(await store.ensureShareId("draw-id-2", twice.next), `${name}: 두 번 겹친 뒤 셋째 ID`).toBe(ID_B);
+      expect(twice.calls(), `${name}: 두 번 겹친 뒤 생성기 호출 수`).toBe(3);
+
+      // 세 번 모두 남의 ID 면 ShareIdConflictError 로 거부되고 공유 행은 늘지 않는다
+      const always = countingGenerator(ID_A);
+      await expect(store.ensureShareId("draw-id-3", always.next), `${name}: 세 번 모두 겹침`).rejects.toBeInstanceOf(
+        ShareIdConflictError,
+      );
+      expect(always.calls(), `${name}: 세 번 모두 겹칠 때 생성기 호출 수`).toBe(SHARE_ID_MAX_ATTEMPTS);
+      const rows = await store.listShareRows();
+      expect(
+        rows.map((row) => [row.drawId, row.shareId]),
+        `${name}: 거부된 뽑기의 공유 행 0개와 남의 행 그대로`,
+      ).toEqual([
+        ["draw-id-1", ID_A],
+        ["draw-id-2", ID_B],
+      ]);
+    }
+
+    for (const [name, make] of stores) {
+      // 같은 뽑기에 두 번과 동시에 다섯 번 부르면 모두 같은 ID 이고 공유 행은 1개다
+      const store = await make();
+      await store.issueDraw(input(4));
+      const first = await store.ensureShareId("draw-id-4", () => ID_C);
+      const second = await store.ensureShareId("draw-id-4", () => ID_A);
+      expect(second, `${name}: 두 번째 요청`).toBe(first);
+      const parallel = await Promise.all([1, 2, 3, 4, 5].map(() => store.ensureShareId("draw-id-4")));
+      expect(new Set([first, ...parallel]).size, `${name}: 동시 다섯 번`).toBe(1);
+      expect(await store.listShareRows(), `${name}: 공유 행 수`).toHaveLength(1);
+    }
+
+    // D1 은 넣는 문장이 모두 대상 없는 on conflict do nothing 이다. draw_id 로 대상을 좁히면 share_id 충돌이 던진다.
+    const db = sqliteD1();
+    const inserts: string[] = [];
+    const recording: D1Database = {
+      ...db,
+      prepare: (sql) => {
+        if (sql.includes("insert into omikuji_draw_shares")) inserts.push(sql);
+        return db.prepare(sql);
+      },
+    };
+    const d1 = createD1DrawStore(recording);
+    await d1.issueDraw(input(1));
+    await d1.issueDraw(input(2));
+    await d1.ensureShareId("draw-id-1", () => ID_A);
+    await d1.ensureShareId("draw-id-2", countingGenerator(ID_A, ID_B).next);
+    expect(inserts.length, "D1: 공유 행을 넣는 문장 수").toBe(3);
+    for (const sql of inserts) {
+      expect(sql, "D1: 대상 없는 do nothing").toMatch(/on conflict do nothing/);
+      expect(sql, "D1: draw_id 대상 없음").not.toMatch(/on conflict\s*\(/);
+    }
+  });
+});
+
+/** 파일(apps/web 기준)과 그 파일이 내보내야 하는 이름. batch 마다 자기 몫을 더한다. */
+const EXPORT_TABLE: readonly (readonly [string, readonly string[]])[] = [
+  ["server/omikuji/draw-store.ts", ["SHARE_ID_MAX_ATTEMPTS", "ShareIdConflictError"]],
+];
+
+function hasExportLine(source: string, name: string): boolean {
+  const pattern = new RegExp(`^export (?:type|interface|const|function|async function|class) ${name}\\b`, "m");
+  return pattern.test(source);
+}
+
+describe("ADR-0042 6절 새 이름", () => {
+  it.each(EXPORT_TABLE)("%s 에 표의 이름마다 export 줄이 있다", (file, names) => {
+    const source = readFileSync(`${WEB_ROOT}${file}`, "utf8");
+    expect(names.filter((name) => !hasExportLine(source, name))).toEqual([]);
+  });
+});
