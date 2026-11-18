@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { SUB_AXIS_IDS, type SubAxisId } from "../keys";
-import { chooseSubtypeRule, subtypeOf } from "../subtypes";
+import { SUB_AXIS_IDS, TYPE_KEYS, type SubAxisId } from "../keys";
+import { SUBTYPE_AXIS_EXCLUDED, SUBTYPE_SPEC, chooseSubtypeRule, subtypeOf } from "../subtypes";
 
 /** 사람마다 정한 소축 값으로 만든 목록. 정하지 않은 소축은 모두 0 이라 값이 하나뿐인 소축이 된다. */
 function people(rows: Partial<Record<SubAxisId, number>>[]): Record<SubAxisId, number>[] {
@@ -88,5 +88,40 @@ describe("subtypeOf", () => {
     const axes = { subAxes: people([{}])[0]!, typeKey: "없는-유형" };
 
     expect(() => subtypeOf(axes)).toThrow("없는-유형");
+  });
+
+  it("가르는 소축 값이 자르는 값과 같으면 세부형 2 다", () => {
+    for (const [typeKey, rule] of Object.entries(SUBTYPE_SPEC)) {
+      const result = subtypeOf({ subAxes: people([{ [rule.axis]: rule.cut }])[0]!, typeKey });
+
+      expect(result, typeKey).toEqual({ typeKey, n: 2, axis: rule.axis });
+    }
+  });
+
+  it("가르는 소축 값이 자르는 값보다 조금이라도 작으면 세부형 1 이다", () => {
+    for (const [typeKey, rule] of Object.entries(SUBTYPE_SPEC)) {
+      const result = subtypeOf({ subAxes: people([{ [rule.axis]: rule.cut - 1e-9 }])[0]!, typeKey });
+
+      expect(result, typeKey).toEqual({ typeKey, n: 1, axis: rule.axis });
+    }
+  });
+});
+
+describe("SUBTYPE_SPEC", () => {
+  // 604명 표본에 한 명뿐이라 나눌 수 없는 대유형 셋은 표에 없다. 상류 답이 오면 32개로 채우고 이 시험을 32개 검사로 바꾼다.
+  it("표에 든 유형 키가 모두 유형 키 32개 안에 있다", () => {
+    expect(Object.keys(SUBTYPE_SPEC).filter((typeKey) => !TYPE_KEYS.includes(typeKey))).toEqual([]);
+  });
+
+  it("가르는 소축에 시기 소축 E2 와 E3 가 없다", () => {
+    const axes = Object.values(SUBTYPE_SPEC).map((rule) => rule.axis);
+
+    expect(axes.filter((axis) => SUBTYPE_AXIS_EXCLUDED.includes(axis))).toEqual([]);
+  });
+
+  it("자르는 값이 모두 유한한 수다", () => {
+    const cuts = Object.values(SUBTYPE_SPEC).map((rule) => rule.cut);
+
+    expect(cuts.filter((cut) => !Number.isFinite(cut))).toEqual([]);
   });
 });
