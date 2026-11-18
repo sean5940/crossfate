@@ -33,6 +33,7 @@ import {
   omikujiShareUrl,
 } from "../paths";
 import { SHARE_ID_LENGTH, SHARE_ID_PATTERN, newShareId } from "../share-id";
+import { SOURCE_EXTENSIONS, WEB_ROOT, nodeBuiltinImports } from "./import-graph";
 
 describe("공유 ID", () => {
   it("omikuji share id format", () => {
@@ -216,51 +217,6 @@ describe("공유 페이지·소리 문구 값", () => {
     );
   });
 });
-
-const WEB_ROOT = fileURLToPath(new URL("../../../", import.meta.url));
-const FOLLOWED_DIRS = ["server/omikuji/", "components/omikuji/", "content/omikuji/"];
-const SOURCE_EXTENSIONS = [".ts", ".tsx"];
-
-/** 값 import 의 경로 글을 모은다. `import type` 과 `export ... from` 은 건너뛴다. */
-function valueImportSpecifiers(source: string): string[] {
-  const named = [...source.matchAll(/^import\s+(?!type\s)[^;]*?\sfrom\s+["']([^"']+)["']/gm)];
-  const bare = [...source.matchAll(/^import\s+["']([^"']+)["']/gm)];
-  return [...named, ...bare].map((match) => match[1] ?? "");
-}
-
-/** `@/` 와 상대 경로를 apps/web 기준 파일로 푼다. 소스 파일이 아니면 null 이다. */
-function resolveSource(fromFile: string, specifier: string): string | null {
-  const base = specifier.startsWith("@/")
-    ? path.join(WEB_ROOT, specifier.slice(2))
-    : specifier.startsWith(".")
-      ? path.resolve(path.dirname(fromFile), specifier)
-      : null;
-  if (base === null) return null;
-  const candidates = [...SOURCE_EXTENSIONS.map((ext) => `${base}${ext}`), ...SOURCE_EXTENSIONS.map((ext) => path.join(base, `index${ext}`))];
-  return candidates.find((candidate) => existsSync(candidate)) ?? null;
-}
-
-/** 시작 파일에서 값 import 를 따라가며 `node:` 로 시작하는 import 가 있는 (파일, 경로) 를 모은다. */
-function nodeBuiltinImports(starts: readonly string[]): string[] {
-  const seen = new Set<string>();
-  const found: string[] = [];
-  const queue = [...starts];
-  for (let file = queue.pop(); file !== undefined; file = queue.pop()) {
-    if (seen.has(file)) continue;
-    seen.add(file);
-    for (const specifier of valueImportSpecifiers(readFileSync(file, "utf8"))) {
-      if (specifier.startsWith("node:")) {
-        found.push(`${path.relative(WEB_ROOT, file)} -> ${specifier}`);
-        continue;
-      }
-      const target = resolveSource(file, specifier);
-      if (target === null) continue;
-      const relative = path.relative(WEB_ROOT, target);
-      if (FOLLOWED_DIRS.some((dir) => relative.startsWith(dir))) queue.push(target);
-    }
-  }
-  return found;
-}
 
 describe("브라우저 번들에 들어가는 모듈", () => {
   it("omikuji client modules avoid node builtins", () => {

@@ -4,9 +4,9 @@
  * batch 마다 자기 몫을 더한다. 이 파일은 공유 ID 충돌 재시도와 6절 새 이름의 export 줄을 본다.
  */
 import { mkdtemp, rm } from "node:fs/promises";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -33,6 +33,7 @@ import { createMemoryDrawStore } from "../memory-draw-store";
 import { omikujiShareUrl } from "../paths";
 import { loadResultView } from "../result-view";
 import { SHARE_ID_PATTERN } from "../share-id";
+import { importClosure } from "./import-graph";
 
 const WEB_ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 
@@ -156,6 +157,69 @@ describe("공유 주소와 소리 상수 (ADR-0042 6절)", () => {
   it("효과음 경로는 wav 이고 길이 상한은 흔들기 400ms 열기 800ms 다", () => {
     expect(OMIKUJI_SOUND_SRC).toEqual({ shake: "/omikuji/sound/shake.wav", open: "/omikuji/sound/open.wav" });
     expect(OMIKUJI_SOUND_MAX_MS).toEqual({ shake: 400, open: 800 });
+  });
+});
+
+const AD_MODULE_PATTERN = /ad-unlock|rewarded-ad/;
+const DRAW_MODULE_DIRS = ["components/omikuji", "server/omikuji", "app/[locale]/omikuji"];
+
+/** 세 디렉터리에서 시험 폴더 밖의 소스 파일을 모은다. */
+function drawModuleSources(): string[] {
+  return DRAW_MODULE_DIRS.flatMap((dir) =>
+    readdirSync(join(WEB_ROOT, dir), { recursive: true, encoding: "utf8" })
+      .filter((name) => /\.tsx?$/.test(name) && !name.split(sep).includes("__tests__"))
+      .map((name) => join(WEB_ROOT, dir, name)),
+  );
+}
+
+/** 시작 파일에서 값 import 를 따라가 닿는 파일 가운데 경로에 광고 모듈이 들거나 `getMonetizationConfig` 글자가 든 파일을 모은다. */
+function adCodeHits(starts: readonly string[]): string[] {
+  return importClosure(starts).flatMap(({ file }) => {
+    const relativePath = relative(WEB_ROOT, file);
+    return [
+      ...(AD_MODULE_PATTERN.test(relativePath) ? [`${relativePath} (광고 모듈 경로)`] : []),
+      ...(readFileSync(file, "utf8").includes("getMonetizationConfig") ? [`${relativePath} (getMonetizationConfig)`] : []),
+    ];
+  });
+}
+
+/** 소스의 모든 import·재내보내기 문(`import type` 포함)에서 경로 글에 광고 모듈이 드는 것을 모은다. */
+function adImportPathsIn(source: string): string[] {
+  const statements = source.matchAll(/^(?:import|export)\s[^;]*?\sfrom\s+["']([^"']+)["']|^import\s+["']([^"']+)["']/gm);
+  return [...statements].map((match) => match[1] ?? match[2] ?? "").filter((specifier) => AD_MODULE_PATTERN.test(specifier));
+}
+
+function adImportPaths(files: readonly string[]): string[] {
+  return files.flatMap((file) => adImportPathsIn(readFileSync(file, "utf8")).map((specifier) => `${relative(WEB_ROOT, file)} -> ${specifier}`));
+}
+
+describe("뽑기·결과·공유 모듈의 광고 코드 경계 (ADR-0042 2.2)", () => {
+  it("omikuji modules avoid ad code", () => {
+    const starts = drawModuleSources();
+
+    expect(starts.length).toBeGreaterThan(0);
+    expect(adCodeHits(starts)).toEqual([]);
+    expect(adImportPaths(starts)).toEqual([]);
+  });
+
+  it("광고 모듈을 가져오는 파일에서 시작하면 경로에 광고 모듈이 든 파일이 잡힌다", () => {
+    const hits = adCodeHits([join(WEB_ROOT, "components/checkout/ad-checkout.tsx")]);
+
+    expect(hits.filter((hit) => hit.startsWith("server/ad-unlock/") && hit.endsWith("(광고 모듈 경로)"))).not.toEqual([]);
+  });
+
+  it("getMonetizationConfig 를 내는 모듈에서 시작하면 그 글자가 든 파일이 잡힌다", () => {
+    expect(adCodeHits([join(WEB_ROOT, "server/ad-unlock/mode.ts")])).toContain("server/ad-unlock/mode.ts (getMonetizationConfig)");
+  });
+
+  it("타입만 가져오는 import 와 재내보내기도 경로 글자로 잡힌다", () => {
+    const source = [
+      'import type { MonetizationConfig } from "@/server/ad-unlock/mode";',
+      'export { RewardUnlockPanel } from "@/components/ad-unlock/RewardUnlockPanel";',
+      'import { OMIKUJI_SOUND_SRC } from "./sound";',
+    ].join("\n");
+
+    expect(adImportPathsIn(source)).toEqual(["@/server/ad-unlock/mode", "@/components/ad-unlock/RewardUnlockPanel"]);
   });
 });
 
