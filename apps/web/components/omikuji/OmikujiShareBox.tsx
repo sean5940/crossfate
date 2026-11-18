@@ -11,12 +11,14 @@ import type { OmikujiGrade } from "@/server/omikuji/grades";
 
 import type { OmikujiResultCopy } from "./copy";
 
-export function OmikujiShareBox(props: {
+export interface OmikujiShareBoxProps {
   url: string;
   grade: OmikujiGrade;
   copy: OmikujiResultCopy;
-  imageReady?: () => Promise<Blob> | null;
-}): JSX.Element | null {
+  nav?: Navigator;
+}
+
+export function OmikujiShareBox(props: OmikujiShareBoxProps): JSX.Element | null {
   void props;
   return null;
 }

@@ -10,12 +10,12 @@ import type { JSX } from "react";
 import type { OmikujiGrade } from "@/server/omikuji/grades";
 
 import type { OmikujiResultCopy } from "./copy";
-import type { ShareImageSpec } from "./share-image";
+import type { saveShareImage } from "./share-image";
 
 export function OmikujiSaveButton(props: {
-  spec: ShareImageSpec;
   grade: OmikujiGrade;
   copy: OmikujiResultCopy;
+  save?: typeof saveShareImage;
 }): JSX.Element | null {
   void props;
   return null;

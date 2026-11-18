@@ -302,6 +302,13 @@ const EXPORT_TABLE: readonly (readonly [string, readonly string[]])[] = [
   ["components/omikuji/sound.ts", ["OMIKUJI_SOUND_SRC", "OMIKUJI_SOUND_MAX_MS"]],
   ["components/omikuji/ux-key.ts", ["OmikujiI3Screen", "uxKeyI3"]],
   ["test-support/omikuji.ts", ["stubMonetizationMode"]],
+  [
+    "components/omikuji/share-actions.ts",
+    ["CopyOutcome", "copyShareUrl", "canNativeShare", "NativeShareOutcome", "nativeShare"],
+  ],
+  ["components/omikuji/share-image-context.tsx", ["OmikujiShareImageProvider", "useShareImage"]],
+  ["components/omikuji/OmikujiSaveButton.tsx", ["OmikujiSaveButton"]],
+  ["components/omikuji/OmikujiShareBox.tsx", ["OmikujiShareBoxProps", "OmikujiShareBox"]],
 ];
 
 function hasExportLine(source: string, name: string): boolean {
