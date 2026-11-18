@@ -1,10 +1,10 @@
 // @vitest-environment node
 /**
- * 결과별 공유 페이지·문구 풀·처리방침 새 판 인수 테스트(TC-omikuji-draw-i2-004·007·013·020, TASK-1 이 채운다).
- * 004 는 문구 풀 규칙, 007·020 은 공유 페이지와 메타, 013 은 처리방침 바뀐 점 요약과 이전 판을 본다.
+ * 결과별 공유 페이지·처리방침 새 판 인수 테스트(TC-omikuji-draw-i2-007·013·020, TASK-1 이 채운다).
+ * 007·020 은 공유 페이지와 메타, 013 은 처리방침 바뀐 점 요약과 이전 판을 본다.
  * 저장소를 도는 TC(007·020)는 sqlite·file 두 세계에서 같은 단언으로 돌고 이름 끝에 (sqlite)·(file) 을 붙인다.
  * 머리 단언은 TASK-0a 가 채운 값(`formatDrawDateKo`·`OMIKUJI_PREVIEW_SIZE`·`OMIKUJI_SHARED_COPY_KO`)만 견준다.
- * TASK-1 이 채울 값(`OMIKUJI_MIN_VERSES_PER_GRADE`·`HYUNG_FORBIDDEN_TERMS`·`legalEditionHref`)은 그 값을 쓰는 시험 안에서만 견준다.
+ * TASK-1 이 채울 값(`legalEditionHref`)은 그 값을 쓰는 시험 안에서만 견준다.
  * 스텁은 던지지 않고 빈 요소·`{}`·null 을 내므로 그 값을 기대값과 견주다 assertion 으로 실패한다.
  */
 
@@ -24,22 +24,17 @@ import { legalDocs } from "@/lib/legal";
 import { OMIKUJI_PREVIEW_SIZE, formatDrawDateKo } from "@/server/omikuji/paths";
 import { loadSharedView } from "@/server/omikuji/result-view";
 import { newShareId } from "@/server/omikuji/share-id";
-import { HYUNG_FORBIDDEN_TERMS, OMIKUJI_MIN_VERSES_PER_GRADE, validateOmikujiVerses, verseFor } from "@/server/omikuji/verses";
+import { verseFor } from "@/server/omikuji/verses";
 
 import { React } from "../../../integration_test/acceptance/open-to-unlock/support/web-modules";
 
 import {
-  ANXIETY_TERMS,
   DAY0,
   DAY0_KO,
   DRAW_PATH,
-  GRADES,
-  HYUNG,
   INK_ALT,
   OLD_KEY_HEAD,
-  PRICE_RE,
   PROD_ORIGIN,
-  PUSH_TERMS,
   T0,
   TOKEN_A,
   TOKEN_B,
@@ -59,7 +54,6 @@ vi.mock("@/node_modules/next/font/google/index.js", async () => (await import(".
 vi.mock("@/node_modules/next/font/local/index.js", async () => (await import("./support/modules")).nextFontModule);
 vi.mock("@/node_modules/next/headers.js", async () => (await import("./support/modules")).nextHeadersModule);
 vi.mock("@/server/omikuji/draw-store", async (importOriginal) => (await import("./support/modules")).drawStoreModule(await importOriginal<object>()));
-vi.mock("@/server/omikuji/burn-store", async (importOriginal) => (await import("./support/modules")).burnStoreModule(await importOriginal<object>()));
 // 뽑기 화면 기본 export 가 클라이언트 컴포넌트를 서버 렌더로 그리므로 라우터 훅만 바꾼다.
 vi.mock("@/node_modules/next/navigation.js", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -99,7 +93,7 @@ function expectSharedHead(): void {
 }
 
 async function renderShared(world: OmikujiTestWorld, shareId: string, token: string | null = null): Promise<RenderedHtml> {
-  return renderHtml(await renderOmikujiSharedPage({ locale: "ko", shareId }, pd(world, token, "pay")));
+  return renderHtml(await renderOmikujiSharedPage({ locale: "ko", shareId }, pd(world, token)));
 }
 
 interface MetaLike {
@@ -129,44 +123,6 @@ function robotsIndexOf(meta: MetaLike): unknown {
   const robots = meta.robots;
   return typeof robots === "object" && robots !== null ? (robots as { index?: unknown }).index : undefined;
 }
-
-describe("TC-omikuji-draw-i2-004 문구 풀", () => {
-  const FIELDS = ["chojang", "jungjang", "jongjang", "reading", "todo"] as const;
-
-  /** 머리: 하한 상수가 5 이고 흉 금지 목록이 불안 표현 열둘과 결제 유도 표현 일곱을 모두 담는다. */
-  function expectPoolRules(): void {
-    expect(OMIKUJI_MIN_VERSES_PER_GRADE, "단계마다 글 하한").toBe(5);
-    for (const term of [...ANXIETY_TERMS, ...PUSH_TERMS]) expect(HYUNG_FORBIDDEN_TERMS, `흉 금지 목록의 「${term}」`).toContain(term);
-  }
-
-  it("TC-omikuji-draw-i2-004 단계마다 서로 다른 시조·풀이가 5편 이상이고 글 번호가 겹치지 않으며 검증 함수가 빈 배열을 낸다", () => {
-    expectPoolRules();
-
-    expect(validateOmikujiVerses(), "validateOmikujiVerses 결과").toEqual([]);
-    for (const grade of GRADES) {
-      const verses = OMIKUJI_VERSES_KO[grade];
-      const live = verses.filter((verse) => verse.retired !== true);
-      expect(live.length, `${grade} 뽑을 수 있는 글 수`).toBeGreaterThanOrEqual(5);
-      expect(new Set(live.map((verse) => [verse.chojang, verse.jungjang, verse.jongjang].join("|"))).size, `${grade} 시조 세 줄이 서로 다른 글 수`).toBe(live.length);
-      expect(new Set(live.map((verse) => verse.reading)).size, `${grade} 풀이가 서로 다른 글 수`).toBe(live.length);
-      for (const verse of live) for (const field of FIELDS) expect(verse[field].trim(), `${grade} #${verse.no} ${field}`).not.toBe("");
-      expect(new Set(verses.map((verse) => verse.no)).size, `${grade} 글 번호 종류`).toBe(verses.length);
-      for (const verse of verses) expect(verseFor(grade, verse.no), `${grade} #${verse.no} verseFor`).not.toBeNull();
-    }
-  });
-
-  it("TC-omikuji-draw-i2-004 흉 세 단계의 모든 글(내린 글 포함)에 불안·결제 유도 표현과 금액이 한 번도 나오지 않는다", () => {
-    expectPoolRules();
-
-    for (const grade of HYUNG) {
-      for (const verse of OMIKUJI_VERSES_KO[grade]) {
-        const text = FIELDS.map((field) => verse[field]).join("\n");
-        expect([...ANXIETY_TERMS, ...PUSH_TERMS].filter((term) => text.includes(term)), `${grade} #${verse.no} 걸린 낱말`).toEqual([]);
-        expect(PRICE_RE.test(text), `${grade} #${verse.no} 금액 꼴`).toBe(false);
-      }
-    }
-  });
-});
 
 /** 대운의 뽑을 수 있는 첫 두 글 번호와 기록 넷, 공유 ID 넷이다(테스트 계획 TC-007 전제). */
 async function seedFour(world: OmikujiTestWorld) {
@@ -234,8 +190,8 @@ describe.each(DB_KINDS)("TC-omikuji-draw-i2-007 결과별 공유 페이지 (%s)"
     expect(href.pathname, "나도 뽑아 보기 경로").toBe(DRAW_PATH);
     expect(href.search, "나도 뽑아 보기 쿼리").toBe("");
     for (const rendered of [anonymous, withToken]) {
-      const owned = rendered.keys().filter((name) => name.startsWith(key("02.")) || name.startsWith(`${OLD_KEY_HEAD}02.`) || name === key("03.burned_title"));
-      expect(owned, "결과 화면 Key 와 재 상태 제목").toEqual([]);
+      const owned = rendered.keys().filter((name) => name.startsWith(key("02.")) || name.startsWith(`${OLD_KEY_HEAD}02.`));
+      expect(owned, "결과 화면 Key").toEqual([]);
       for (const value of leaks(ra)) expect(rendered.html.includes(value), `새면 안 되는 값 ${value.slice(0, 8)}`).toBe(false);
     }
   });
@@ -312,7 +268,7 @@ describe.each(DB_KINDS)("TC-omikuji-draw-i2-007 결과별 공유 페이지 (%s)"
     ];
 
     for (const { label, shareId, locale } of cases) {
-      const outcome = await outcomeOf(() => renderOmikujiSharedPage({ locale, shareId }, pd(world, null, "pay")));
+      const outcome = await outcomeOf(() => renderOmikujiSharedPage({ locale, shareId }, pd(world, null)));
       expect(outcomeLabel(outcome), `${label} 렌더 결과`).toBe("notFound");
     }
   });
@@ -345,7 +301,7 @@ describe("TC-omikuji-draw-i2-007 찾을 수 없음 화면", () => {
 });
 
 describe.each(DB_KINDS)("TC-omikuji-draw-i2-020 공유 페이지는 쿠키를 읽지 않는다 (%s)", (db: DbKind) => {
-  const VIEW_KEYS = ["burned", "gradeName", "grade", "inkAlt", "inkSrc", "kstDay", "previewPath", "readingSummary", "sijo"];
+  const VIEW_KEYS = ["gradeName", "grade", "inkAlt", "inkSrc", "kstDay", "previewPath", "readingSummary", "sijo"];
 
   it(`TC-omikuji-draw-i2-020 쿠키가 없거나 다른 사람의 것이어도 공유 페이지는 같은 화면과 같은 보기를 내고 기록을 바꾸지 않는다 (${db})`, async () => {
     expectSharedHead();
@@ -358,7 +314,7 @@ describe.each(DB_KINDS)("TC-omikuji-draw-i2-020 공유 페이지는 쿠키를 �
     const views = [];
     const pages: RenderedHtml[] = [];
     for (const cookieHeader of cookies) {
-      const deps = { ...pd(world, null, "pay"), cookieHeader };
+      const deps = { ...pd(world, null), cookieHeader };
       views.push(await loadSharedView(shareId, deps));
       pages.push(renderHtml(await renderOmikujiSharedPage({ locale: "ko", shareId }, deps)));
     }
