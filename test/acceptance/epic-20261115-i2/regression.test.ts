@@ -1,0 +1,129 @@
+// @vitest-environment node
+/**
+ * TASK-2 몫 TC-epic-20261115-i2-006(baseline: green): 고친 판정과 그 값을 입력으로 쓰는 판정 밖 결과가 바꾸기 전 커밋과 같다.
+ *
+ * 파일 머리 단언: 대조표 상수 일치(`IN_SCOPE_SYSTEMS`·`FIXED_SYSTEMS`·`DEPENDENT_SYSTEMS`)와 TC 머리 (가)~(바).
+ * 회귀 기준 `REGRESSION_BASE_PATH` 는 TASK-0a 가 `JUDGMENT_BASE_COMMIT` 판정 코드에서 `dump-judgment-base` 로 뽑았다.
+ * 이 증분은 바꾸기 전 커밋에 기둥 수정이 이미 들어 있어 모든 픽스처를 견준다(ADR-0040 2.6). 출처 줄은 스냅숏에 들지 않는다.
+ */
+
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+import { describe, expect, it, vi } from "vitest";
+
+import type { CompatSnapshot, RegressionSnapshot } from "@/test-support/judgment-regression";
+
+import { LOCALES, R0, REPO_ROOT, loadNarrate } from "../../../integration_test/acceptance/epic-20261115-i2/support/heads";
+
+vi.mock("server-only", () => ({}));
+vi.mock("@/node_modules/server-only/index.js", () => ({}));
+
+vi.setConfig({ testTimeout: 600_000 });
+
+interface RegressionBase {
+  baseCommit: string;
+  referenceTime: string;
+  snapshots: Record<string, Record<string, RegressionSnapshot>>;
+  compat: Record<string, Record<string, CompatSnapshot>>;
+}
+
+describe("고치지 않은 판정의 회귀", () => {
+  it("TC-epic-20261115-i2-006 고친 판정과 그 값을 입력으로 쓰는 판정 밖 결과가 바꾸기 전 커밋과 같다", async () => {
+    const { JUDGMENT_AUDIT, inScopeSystems, fixedSystems, dependentSystems, oppositeSentences } = await loadNarrate();
+    const { IN_SCOPE_SYSTEMS, FIXED_SYSTEMS, DEPENDENT_SYSTEMS } = await import("@/server/result-view/fixed-judgments");
+    const { JUDGMENT_BASE_COMMIT } = await import("@/test-support/judgment-base");
+    const { REGRESSION_BASE_PATH, REGRESSION_FIXTURE_INPUTS, REGRESSION_PAIRS, regressionSnapshot, compatSnapshot, diffOutsideFixed } = await import(
+      "@/test-support/judgment-regression"
+    );
+    const { readJudgmentGolden } = await import("@/test-support/judgment-golden");
+
+    // 머리: 끌어낸 목록이 대조표와 같다.
+    expect([...IN_SCOPE_SYSTEMS], "머리: IN_SCOPE_SYSTEMS 가 inScopeSystems(JUDGMENT_AUDIT) 와 같다").toEqual([...inScopeSystems(JUDGMENT_AUDIT)]);
+    expect([...FIXED_SYSTEMS], "머리: FIXED_SYSTEMS 가 fixedSystems(JUDGMENT_AUDIT) 와 같다").toEqual([...fixedSystems(JUDGMENT_AUDIT)]);
+    expect([...DEPENDENT_SYSTEMS], "머리: DEPENDENT_SYSTEMS 가 dependentSystems(JUDGMENT_AUDIT) 와 같다").toEqual([...dependentSystems(JUDGMENT_AUDIT)]);
+
+    // 머리 (가): 회귀 기준은 바꾸기 전 커밋에서 R0 로 뽑은 것이다.
+    const base = JSON.parse(readFileSync(resolve(REPO_ROOT, REGRESSION_BASE_PATH), "utf8")) as RegressionBase;
+    expect(base.baseCommit, "머리 (가): 회귀 기준 baseCommit 이 JUDGMENT_BASE_COMMIT").toBe(JUDGMENT_BASE_COMMIT);
+    expect(new Date(base.referenceTime).getTime(), "머리 (가): 회귀 기준 referenceTime 이 R0").toBe(R0().getTime());
+
+    // 머리 (나): 픽스처가 성별·출생 시각 있음·없음 네 조합과 판정 골든 입력을 담고 궁합 짝이 셋 이상이다.
+    const combos = new Set(REGRESSION_FIXTURE_INPUTS.map(({ input }) => `${input.gender !== undefined}-${input.time !== undefined}`));
+    expect([...combos].sort(), "머리 (나): 성별·출생 시각 있음·없음 조합").toEqual(["false-false", "false-true", "true-false", "true-true"]);
+    const fixtureKeys = new Set(REGRESSION_FIXTURE_INPUTS.map(({ input }) => JSON.stringify(input)));
+    expect((await readJudgmentGolden()).filter((c) => !fixtureKeys.has(JSON.stringify(c.input))).map((c) => c.id), "머리 (나): 회귀 픽스처에 없는 판정 골든 입력").toEqual([]);
+    expect(REGRESSION_PAIRS.length, "머리 (나): REGRESSION_PAIRS 수").toBeGreaterThanOrEqual(3);
+
+    // 머리 (다): 기둥 행을 뺀 고친 판정·그 값을 읽는 판정이 모두 범위 안이다.
+    expect(
+      [...FIXED_SYSTEMS, ...DEPENDENT_SYSTEMS].filter((system) => system !== "pillars" && !IN_SCOPE_SYSTEMS.includes(system)),
+      "머리 (다): 범위 밖 판정이 고친 값을 읽는다(ADR-0040 2.6 CR 신호)",
+    ).toEqual([]);
+
+    // 머리 (라): 반대 문장은 고친 판정에만 있다.
+    const opposite = oppositeSentences(JUDGMENT_AUDIT);
+    expect([...new Set(opposite.map((item) => item.system))].filter((system) => !FIXED_SYSTEMS.includes(system)), "머리 (라): 고친 판정 밖 반대 문장").toEqual([]);
+
+    // 머리 (마): 제외 범위
+    const auditNoPillars = JUDGMENT_AUDIT.filter((row) => row.area !== "pillars");
+    const excluded = [...fixedSystems(auditNoPillars), ...dependentSystems(auditNoPillars)];
+    const allowed = new Set([...FIXED_SYSTEMS, ...DEPENDENT_SYSTEMS]);
+    expect(excluded.filter((system) => !allowed.has(system)), "머리 (마): FIXED_SYSTEMS ∪ DEPENDENT_SYSTEMS 밖의 제외").toEqual([]);
+
+    // 머리 (바): diffOutsideFixed 가 거짓 통과하지 않는다.
+    const firstId = REGRESSION_FIXTURE_INPUTS[0]?.id ?? "";
+    const sampleSnapshot = base.snapshots[firstId]?.ko;
+    expect(sampleSnapshot, `머리 (바): 기준 스냅숏 ${firstId}.ko`).toBeDefined();
+    if (sampleSnapshot !== undefined) {
+      const altered = { ...sampleSnapshot, yearFortune: `${sampleSnapshot.yearFortune} (바꾼 글)` };
+      expect(diffOutsideFixed(sampleSnapshot, altered, excluded).length, "머리 (바): yearFortune 만 바꾼 사본과의 차이").toBeGreaterThan(0);
+    }
+
+    // 동작과 관측
+    const excludedSet = new Set(excluded);
+    const problems: string[] = [];
+    let compared = 0;
+    for (const { id, input } of REGRESSION_FIXTURE_INPUTS) {
+      for (const locale of LOCALES) {
+        const before = base.snapshots[id]?.[locale];
+        if (before === undefined) {
+          problems.push(`${id}.${locale}: 기준 스냅숏이 없다`);
+          continue;
+        }
+        const after = await regressionSnapshot(input, locale, R0());
+        compared += 1;
+        for (const path of diffOutsideFixed(before, after, excluded)) problems.push(`${id}.${locale}: ${path}`);
+        const judgmentKeys = [...new Set([...Object.keys(before.judgments), ...Object.keys(after.judgments)])].filter((key) => !excludedSet.has(key));
+        for (const key of judgmentKeys) {
+          if (before.judgments[key] !== after.judgments[key]) problems.push(`${id}.${locale}: judgments.${key} ${String(after.judgments[key])} 기준 ${String(before.judgments[key])}`);
+        }
+        if (JSON.stringify(before.timing) !== JSON.stringify(after.timing)) problems.push(`${id}.${locale}: timing`);
+        if (before.yearFortune !== after.yearFortune) problems.push(`${id}.${locale}: yearFortune`);
+        if (JSON.stringify(before.weekly) !== JSON.stringify(after.weekly)) problems.push(`${id}.${locale}: weekly`);
+      }
+    }
+
+    let comparedPairs = 0;
+    for (const pair of REGRESSION_PAIRS) {
+      const a = REGRESSION_FIXTURE_INPUTS.find((item) => item.id === pair.a)?.input;
+      const b = REGRESSION_FIXTURE_INPUTS.find((item) => item.id === pair.b)?.input;
+      if (a === undefined || b === undefined) {
+        problems.push(`${pair.id}: 짝의 입력이 회귀 픽스처에 없다`);
+        continue;
+      }
+      comparedPairs += 1;
+      for (const locale of LOCALES) {
+        const before = base.compat[pair.id]?.[locale];
+        const after = await compatSnapshot(a, b, locale, R0());
+        if (JSON.stringify(before) !== JSON.stringify(after)) problems.push(`${pair.id}.${locale}: 궁합 6축이 기준과 다르다`);
+      }
+    }
+
+    console.log(`TC-006 견준 스냅숏 ${compared}개, 궁합 짝 ${comparedPairs}개, 제외 판정 ${excluded.length}개`);
+    if (compared === 0) problems.push("견준 스냅숏이 없다");
+    if (comparedPairs === 0) problems.push("견준 궁합 짝이 없다");
+
+    expect(problems, "고치지 않은 판정이 바꾸기 전과 어긋난 곳").toEqual([]);
+  });
+});
