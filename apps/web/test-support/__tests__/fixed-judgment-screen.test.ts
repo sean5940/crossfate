@@ -2,7 +2,7 @@
 /**
  * 고친 판정 화면 관측기의 순수 파서와 렌더 연결, 옛 결과 넣기의 경로 인자를 확인한다.
  * 대체한 것은 server-only·요청 범위(next/headers·next/navigation)·결과 저장소(@/lib/db)다.
- * 지금은 화면에 묶음이 없어 묶음 글 세 목록은 비어 있고 반응 항목만 찬다.
+ * 성격 설명 구획 본문에 성격 특징 묶음이 생겨(TASK-1) 만든 브라우저에서도 반응 항목으로 옮긴 앞 특징을 뺀 나머지가 묶음 글로 읽힌다.
  */
 
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -110,14 +110,18 @@ describe("결과 화면 관측", () => {
     return first!.resultId;
   }
 
-  it("만든 브라우저는 특징 반응 항목과 시기 항목을 읽고 묶음 글 목록은 비어 있다", async () => {
+  it("만든 브라우저는 특징 반응 항목과 시기 항목을 읽고 성격 특징 묶음에는 반응 항목 글이 없다", async () => {
     const resultId = await seedOne();
 
     const observed = await observeFixedJudgmentScreen({ resultId, locale: "ko", creator: true });
 
-    expect(observed.personalityTraits).toEqual([]);
-    expect(observed.wealthTexts).toEqual([]);
-    expect(observed.businessTexts).toEqual([]);
+    expect(observed.personalityTraits.length).toBeGreaterThan(0);
+    const reactionTexts = new Set(observed.reactionItems.map((item) => item.text));
+    expect(observed.personalityTraits.filter((text) => reactionTexts.has(text))).toEqual([]);
+    // 재물 묶음이 선다. 한 문장은 재물·사업 가운데 재물 하나에만 든다(UX-epic-20261115-i2-01 1-1절).
+    expect(observed.wealthTexts.length).toBeGreaterThan(0);
+    const wealth = new Set(observed.wealthTexts);
+    expect(observed.businessTexts.filter((text) => wealth.has(text))).toEqual([]);
     expect(observed.reactionItems.length).toBeGreaterThanOrEqual(4);
     expect(observed.reactionItems.at(-1)?.axis).toBe("E2");
     expect(observed.reactionItems.every((item) => TRAIT_AXES.includes(item.axis))).toBe(true);
