@@ -2,15 +2,15 @@
 ---
 doc-type: design-doc
 template-version: design-doc/v1.0
-created: 2026-11-18
-last-reviewed: 2026-11-18
+created: 2026-11-19
+last-reviewed: 2026-11-19
 status: active
 project: crossfate
 stack: null
 epic-key: epic-20261116
 input-docs:
-  - epics/epic-20261116/approvals/DESIGN-epic-20261116@7154a63e92cb6c330754b66bea2217ba5987b597.md
-  - epics/epic-20261116/approvals/PRD-epic-20261116@1e288e2c2966b663450be9a0b377a49afc077085.md
+  - epics/epic-20261116/approvals/DESIGN-epic-20261116@08622e8dd1d835f414cd904023c66f840a00235d.md
+  - epics/epic-20261116/approvals/PRD-epic-20261116@ee4125b44739c64d50a55c223e6902ef77214e9b.md
 related: []
 supersedes: null
 superseded-by: null
@@ -24,44 +24,46 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 
 | 단계 | 승인 ID | 승인 blob | 승인 기록 |
 |---|---|---|---|
-| S2 | PRD-epic-20261116 | 1e288e2c2966b663450be9a0b377a49afc077085 | epics/epic-20261116/approvals/PRD-epic-20261116@1e288e2c2966b663450be9a0b377a49afc077085.md |
-| S3 | DESIGN-epic-20261116 | 7154a63e92cb6c330754b66bea2217ba5987b597 | epics/epic-20261116/approvals/DESIGN-epic-20261116@7154a63e92cb6c330754b66bea2217ba5987b597.md |
+| S2 | PRD-epic-20261116 | ee4125b44739c64d50a55c223e6902ef77214e9b | epics/epic-20261116/approvals/PRD-epic-20261116@ee4125b44739c64d50a55c223e6902ef77214e9b.md |
+| S3 | DESIGN-epic-20261116 | 08622e8dd1d835f414cd904023c66f840a00235d | epics/epic-20261116/approvals/DESIGN-epic-20261116@08622e8dd1d835f414cd904023c66f840a00235d.md |
 
 ## 2. S2 대상 파일
 
 | Product 경로 | blob |
 |---|---|
-| epics/epic-20261116/prd.md | 1e288e2c2966b663450be9a0b377a49afc077085 |
+| epics/epic-20261116/prd.md | ee4125b44739c64d50a55c223e6902ef77214e9b |
 
 ## 3. S3 대상 파일
 
 | Product 경로 | blob |
 |---|---|
 | DESIGN.md | 6ae79a35a3896bf7692f3b18490ae89e81514909 |
-| decisions/adr/0039-subtype-sentences.md | 10e4f0b4caa5d8b856c2ebb159991db4c8990d47 |
-| decisions/uxdr/0031-subtype-copy-in-place.md | ffd69436ad73e222d6053cb594118c56781b78ea |
-| decisions/uxdr/0035-subtype-reaction-last-slot.md | 4fd2c3be334afeab70bbf1307fd4da8750077cfd |
-| epics/epic-20261116/analytics-spec.md | 3d4e0eb0f5e2f4de7c1e333e87001262c85f97a6 |
+| decisions/adr/0039-subtype-sentences.md | 32fc59f8afa0af46d709dbc99330e1ad1658cc24 |
+| decisions/uxdr/0031-subtype-copy-in-place.md | fcad13700ca8b4c11f2cbccbb7e941fc75cd39bb |
+| decisions/uxdr/0035-subtype-reaction-last-slot.md | c7468596353a888e1ecbeb6d560172186fe21747 |
+| epics/epic-20261116/analytics-spec.md | b4cb04c0a6a4438f03454056507bb55401d0ca74 |
 | epics/epic-20261116/criteria.json | f959c1b46ba1a725cd02f04b290921bf8245f5ac |
 | epics/epic-20261116/release.json | a999f17ccb9bd8be0f0ab322a8b0bf15bad6804c |
-| epics/epic-20261116/test-plan.md | 6a67a95fba4d2c3d2cd4d869382afe228b8392d1 |
-| epics/epic-20261116/ux/analysis.md | d019141584c90934695b594ce40ec36e3a713941 |
+| epics/epic-20261116/test-plan.md | 77d38e9c67819627d1de680c9d684fa04fa77817 |
+| epics/epic-20261116/ux/analysis.md | eb4e8d450073eb061fade424f6ad71fa1ce7c431 |
 | epics/epic-20261116/ux/flows.json | b133c3593284a8dd62fb18ae01e084aa2ef48eea |
-| epics/epic-20261116/ux/keys.md | 34496f906c7663d45cd4267d1527881eaa31b925 |
-| epics/epic-20261116/ux/screens/UX-epic-20261116-01.default.png | 686929714a4de4e6e358ffc49303814d25dd4693 |
-| epics/epic-20261116/ux/screens/UX-epic-20261116-01.md | dfd97511f9721f2f044cc06ab655efe235f9e264 |
-| epics/epic-20261116/ux/screens/UX-epic-20261116-01.reactions.png | f468c003a6eb0829c4bab338f412b79147de6f70 |
-| epics/epic-20261116/ux/screens/UX-epic-20261116-01.shared.png | 893f479cddd1c5412a9db5ce19cceacdf43a4d7c |
-| epics/epic-20261116/ux/screens/UX-epic-20261116-01.undivided.png | ed50e14815b40685ccdc345a7ca28d2d096f62db |
+| epics/epic-20261116/ux/keys.md | 403a975db4abe1939cefd95620f85eceeca3b355 |
+| epics/epic-20261116/ux/screens/UX-epic-20261116-01.axis-traits.png | bdbbabef7ab017ca1772dfe2585d9c6e23e336c2 |
+| epics/epic-20261116/ux/screens/UX-epic-20261116-01.default.png | 1296960d1c3efde195c4727928eed5579e8a2740 |
+| epics/epic-20261116/ux/screens/UX-epic-20261116-01.md | 0292deedbfa4d11570a4f26179dc215f44cb454e |
+| epics/epic-20261116/ux/screens/UX-epic-20261116-01.reactions.png | 59aea2a8bda26bf997e6e0ad86a6fd12f57a327a |
+| epics/epic-20261116/ux/screens/UX-epic-20261116-01.shared.png | b4883ee124c17750284fec56f0042de87363dba1 |
+| epics/epic-20261116/ux/screens/UX-epic-20261116-01.undivided.png | 2ef118da7fcf7f21aa5d395add1de151874dee0d |
 | epics/epic-20261116/ux/screens/UX-epic-20261116-02.default.png | c87eb0514006ed82b29cc4f2502c99ea5966ffc8 |
-| epics/epic-20261116/ux/screens/UX-epic-20261116-02.md | e4128311f3146a5e190e6b50174f5de4a9791cba |
-| epics/epic-20261116/ux/screens/source.json | 51792adf00933db27e5f91870821674bb27719c5 |
-| epics/epic-20261116/ux/screens/source/claude-design/UX-epic-20261116-01.default.dc.html | 58a38204cbb2d95915289c475766ae2cb2be088e |
-| epics/epic-20261116/ux/screens/source/claude-design/UX-epic-20261116-01.reactions.dc.html | ff15fdbe270ebdb47ac1bd23e7dec5b8d9064563 |
-| epics/epic-20261116/ux/screens/source/claude-design/UX-epic-20261116-01.shared.dc.html | 3e37f99ab03cab00ebd7580d54c2ae5d61b6fc3f |
-| epics/epic-20261116/ux/screens/source/claude-design/UX-epic-20261116-01.undivided.dc.html | 81872c064cc3306fbc1f9ab801ff391be0bc1ed5 |
+| epics/epic-20261116/ux/screens/UX-epic-20261116-02.md | 7d236db3e5cabdeba1ab2ec51ad7d27ef1ff9de8 |
+| epics/epic-20261116/ux/screens/source.json | 99b892de9307a36c06f5c965eae65e78311a1766 |
+| epics/epic-20261116/ux/screens/source/claude-design/UX-epic-20261116-01.axis-traits.dc.html | ee32dcfecb66fbbd0978a99c065afe574b09bc6e |
+| epics/epic-20261116/ux/screens/source/claude-design/UX-epic-20261116-01.default.dc.html | 3821596244c8be5a499e197e1f8e5925f1de368c |
+| epics/epic-20261116/ux/screens/source/claude-design/UX-epic-20261116-01.reactions.dc.html | 1ed5972a827232c7470f06ff7e99cf3ab367c00a |
+| epics/epic-20261116/ux/screens/source/claude-design/UX-epic-20261116-01.shared.dc.html | 4d07bffbe0df264f7057de0b6baa4a7f30af907b |
+| epics/epic-20261116/ux/screens/source/claude-design/UX-epic-20261116-01.undivided.dc.html | a9fed428f4468f978aada66d7e0c9a81fd9a8718 |
 | epics/epic-20261116/ux/screens/source/claude-design/UX-epic-20261116-02.default.dc.html | e27e8cd2a2f49ccb74d250140928c56521567cef |
-| epics/epic-20261116/ux/screens/source/claude-design/canvas.json | 1f415db8ecbc20856c1fe9f096740e37907b9bd2 |
+| epics/epic-20261116/ux/screens/source/claude-design/canvas.json | 2f96852b799a62b0a7130ae18a37c1437e6023f2 |
 | epics/epic-20261116/ux/screens/source/claude-design/support.js | cb65b9c538568f8223ecbf8c90766df6a848f6fa |
 
 ## 4. UX 요지
@@ -70,17 +72,18 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 
 ### 4.1 UX-epic-20261116-01 개인 결과 화면(세부형 성격·재물운 문장)
 
-- 출처: `epics/epic-20261116/ux/screens/UX-epic-20261116-01.md` (승인 blob `dfd97511f9721f2f044cc06ab655efe235f9e264`)
+- 출처: `epics/epic-20261116/ux/screens/UX-epic-20261116-01.md` (승인 blob `0292deedbfa4d11570a4f26179dc215f44cb454e`)
 - decided-by: UXDR-0031, UXDR-0035
 - `na:` 상태: loading, empty, error, offline
 
 상태별 명세 `default` 원문:
 
-> 나눌 수 있는 대유형의 결과, 결과를 만든 브라우저의 접힌 구획 목록 자리다(REQ-epic-20261116-002·004·008, AC-epic-20261116-002·004·008).
+> 나눌 수 있는 대유형이고 성격 특징에 세부형 문장이 있는 결과, 결과를 만든 브라우저의 접힌 구획 목록 자리다(REQ-epic-20261116-002·004·008, AC-epic-20261116-002·004·008).
 >
-> - 성격 설명 구획 본문의 `subtype_personality` 는 그 결과 세부형의 성격 문장 가운데 반응 항목에 들지 않은 것을 담는다. 그런 문장이 0개면 묶음도 없다. 구획 자체가 목록에서 빠지는 규칙(반응 항목을 뺀 나머지가 0문장)은 UXDR-0015 그대로다.
-> - 지금 규칙이 골랐다가 세부형 문장에 자리를 내준 성격 특징 문장(`reactions` 절)은 성격 설명 구획 본문에 지금 순서대로 남는다. 소축 출처 문장이라 묶음 밖이다.
+> - 성격 설명 구획 본문의 `subtype_personality` 는 그 결과 세부형의 성격 제목줄·설명과, 세부형 특징 문장 가운데 반응 항목에 들지 않은 것을 담는다. 구획 자체가 목록에서 빠지는 규칙(반응 항목을 뺀 나머지가 0문장)은 UXDR-0015 그대로다.
+> - 지금 규칙이 골랐다가 세부형 문장에 자리를 내준 성격 특징 문장(`reactions` 절)은 성격 설명 구획 본문에 지금 순서대로 남는다. 소축 문장이라 묶음 밖이다.
 > - 재물 구획 본문의 `subtype_wealth` 는 그 결과 세부형의 재물운 문장을 담는다. 재물 문장에는 반응 항목이 없어 고르는 칸이 없다.
+> - 두 구획에서 지금 대유형 판정이 고르던 자리의 문장은 모두 묶음 안에 있고 대유형 공용 문장 묶음에만 있는 문장이 0개다(AC-epic-20261116-002).
 > - 묶음 밖 문장, 애정·직업·흐름 구획, 유형 이름, 유형 덩어리는 바꾸기 전 커밋과 같다(REQ-epic-20261116-004).
 > - 세부형 문장의 글은 지금 문장 판(해요체)의 말투·길이를 따르고 한국어·영어 판을 함께 쓴다. 문장 목록의 정본은 엔지니어 트랙의 세부형 문장 묶음이다.
 > - 보이지 않는 이벤트:
@@ -89,14 +92,15 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 
 상태별 명세 `reactions` 원문:
 
-> 나눌 수 있는 대유형의 결과, 결과를 만든 브라우저의 반응 항목 묶음 자리다(REQ-epic-20261116-006·007, AC-epic-20261116-006·007). default 와 같은 페이지의 아래쪽이다.
+> 나눌 수 있는 대유형이고 성격 특징에 세부형 문장이 있는 결과, 결과를 만든 브라우저의 반응 항목 묶음 자리다(REQ-epic-20261116-006·007, AC-epic-20261116-006·007). default 와 같은 페이지의 아래쪽이다.
 >
 > - 반응 항목 묶음(`ux.result_expectation_gap.03.reaction_list`)의 성격 특징 항목은 3개 이상 4개 이하다. 묶음 제목·항목 카드·맞다·아니다 버튼·저장됨·처리 중·오류 표시는 UX-result-expectation-gap-03 그대로다.
 > - 어느 문장이 드는가(REQ-epic-20261116-006):
 >   - 지금 규칙(성격 특징 문장 앞에서부터 3~4개, ADR-0016 `pickReactionItems`)이 고른 항목에 세부형 문장이 하나라도 있으면 지금 규칙이 고른 그대로다.
->   - 하나도 없고 그 결과의 성격 특징에 세부형 문장이 있으면, 지금 규칙이 고른 마지막 항목을 빼고 성격 특징 순서에서 가장 앞선 세부형 문장 하나를 넣는다.
+>   - 하나도 없으면 지금 규칙이 고른 마지막 항목을 빼고 성격 특징 순서에서 가장 앞선 세부형 문장 하나를 넣는다.
+>   - 성격 제목줄·설명은 성격 특징이 아니라서 반응 항목에 들지 않는다. 성격 특징에 세부형 문장이 없는 결과는 이 절이 아니라 `axis-traits`·`undivided` 절을 따른다.
 > - 어디에 놓는가(UXDR-0035): 들어온 세부형 문장은 빠진 항목이 있던 마지막 성격 특징 자리에 놓는다. 앞 항목들의 순서는 바뀌지 않는다. 세부형 문장은 성격 특징 순서에서 앞 항목들보다 뒤라 묶음 안 순서가 성격 특징 순서 그대로다. 시기 특징 항목과 luck-deep 진입(e2-e3-54-23)은 그 뒤에 지금처럼 온다.
-> - 세부형 문장 항목과 그 밖의 항목은 모양이 같다. 표시·배지·안내를 붙이지 않는다(UXDR-0031). 가름은 항목 키와 이벤트가 맡는다: 세부형 문장 항목의 항목 키는 판정 자리에 세부형 코드가 들고(꼴은 엔지니어 트랙 ADR) 그 밖의 항목 키는 바꾸기 전 그대로다.
+> - 세부형 문장 항목과 그 밖의 항목은 모양이 같다. 표시·배지·안내를 붙이지 않는다(UXDR-0031). 가름은 항목 키와 이벤트가 맡는다: 세부형 문장 항목의 항목 키는 판정 자리에 세부형 코드가 들고(꼴은 엔지니어 트랙 ADR) 그 문장 자리에 바꾸기 전 규칙이 주던 키(`domain:A_<쪽>:<slot>`)와 다르다. 그 밖의 항목 키는 바꾸기 전 그대로다.
 > - 반응 항목으로 간 문장은 성격 설명 구획 본문에서 빠지고 빠진 항목은 구획 본문에 남는다(default 절). 같은 문장이 두 곳에 함께 보이지 않는다.
 > - 보이지 않는 이벤트: 반응 항목에서 맞다·아니다 저장 응답을 받으면 `trait_feedback`(`axis`, `value`) 한 번. 그 항목이 세부형 문장이면 `variant` 에 그 결과의 세부형 코드를 더하고 세부형 문장이 아니면 `variant` 를 보내지 않는다(REQ-epic-20261116-007, AC-epic-20261116-007). 매개변수에 출생 입력 값을 담지 않는다. 저장이 실패하거나 같은 쪽을 다시 눌러 지우면 보내지 않는다(지금 규칙).
 > - 시안은 성격 특징 항목 3개인 결과에서 지금 규칙이 고른 항목에 세부형 문장이 없던 경우다. 셋째 자리가 세부형 문장이다. 항목이 4개인 결과에서는 넷째 자리다.
@@ -106,15 +110,26 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 > 나눌 수 있는 대유형의 결과, 다른 브라우저(결과 링크를 받은 사람, REQ-epic-20261116-002·004).
 >
 > - 반응 항목 묶음이 없고 그 자리에 시기 특징 덩어리(`ux.e2_e3_54_23.01.timing_block`)가 지금처럼 온다.
-> - 성격 설명 구획 본문은 성격 특징 문장 전부를 지금 순서대로 보이고 `subtype_personality` 는 그 가운데 그 결과 세부형의 성격 문장 전부를 담는다. 반응 항목 고르기가 바뀌어도 이 문맥의 화면은 달라지지 않는다(UXDR-0035).
+> - 성격 설명 구획 본문은 성격 절의 문장 전부를 지금 순서대로 보이고 `subtype_personality` 는 그 가운데 그 결과 세부형의 성격 문장 전부(제목줄·설명과 세부형 특징 문장)를 담는다. 성격 특징이 모두 소축 문장인 결과는 제목줄·설명만 담는다. 반응 항목 고르기가 바뀌어도 이 문맥의 화면은 달라지지 않는다(UXDR-0035).
 > - `subtype_wealth` 와 이벤트(`result_view`, 결제 화면 진입)는 default 와 같다. `trait_feedback` 은 반응 항목이 없어 나가지 않는다.
+
+상태별 명세 `axis-traits` 원문:
+
+> 나눌 수 있는 대유형이고 성격 특징이 모두 소축 문장인 결과, 결과를 만든 브라우저다(REQ-epic-20261116-002·006·007, AC-epic-20261116-002·006). 604명 표본에서 나눌 수 있는 대유형 결과 601명 가운데 311명이 이 갈래다(PRD N절 Q-epic-20261116-03 가정).
+>
+> - 성격 설명 구획의 `subtype_personality` 는 그 결과 세부형의 성격 제목줄·설명만 담는다. 성격 특징 문장은 모두 소축 문장이라 묶음 밖에 지금 순서대로 남고 반응 항목에 든 것은 지금처럼 구획 본문에서 빠진다.
+> - 재물 구획의 `subtype_wealth` 는 default 와 같이 그 결과 세부형의 재물운 문장을 담는다.
+> - 반응 항목은 지금 규칙이 고른 성격 특징 문장 앞 3~4개 그대로이고 항목 키도 바꾸기 전 그대로다. 세부형 문장 항목이 없다. `trait_feedback` 에 `variant` 를 보내지 않는다.
+> - 세부형 문장에 답할 자리를 새로 만들지 않는다. 제목줄·설명에 맞다·아니다를 붙이지 않고 그 자리가 없다는 안내도 두지 않는다(UXDR-0035, PRD 6절 다음 증분).
+> - `result_view` 와 결제 화면 진입은 default 와 같다. 이 결과도 세부형 문장을 본 결과다(hypothesis 2절 MET-epic-20261116-02 분모).
+> - 다른 브라우저에서 열면 `shared` 절을 따른다.
 
 상태별 명세 `undivided` 원문:
 
 > 나눌 수 없는 대유형의 결과다(REQ-epic-20261116-002·006·007, AC-epic-20261116-002·006). 결과를 만든 브라우저든 다른 브라우저든 같다.
 >
-> - 성격 설명·재물 구획의 문장은 대유형 공용 문장 그대로이고 바꾸기 전 커밋과 같다. `subtype_personality`·`subtype_wealth` 묶음이 없다.
-> - 반응 항목은 지금 규칙이 고른 성격 특징 문장 앞 3~4개 그대로이고 항목 키도 바꾸기 전 대유형 키 그대로다. `trait_feedback` 에 `variant` 를 보내지 않는다.
+> - 성격 절·재물 구획의 문장은 대유형 공용 문장 그대로이고 바꾸기 전 커밋과 같다. `subtype_personality`·`subtype_wealth` 묶음이 없다.
+> - 반응 항목은 지금 규칙이 고른 성격 특징 문장 앞 3~4개 그대로이고 항목 키도 바꾸기 전 그대로다. `trait_feedback` 에 `variant` 를 보내지 않는다.
 > - 이 결과가 나눌 수 없는 대유형이라는 안내를 두지 않는다. 화면만 보면 바꾸기 전과 구별되지 않는다.
 > - `result_view` 와 결제 화면 진입은 default 와 같다.
 
@@ -125,6 +140,7 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 > | 자리 | 문구 |
 > |---|---|
 > | 세부형 성격 문장 묶음(시안 자리표시) | 그 결과 세부형의 성격 문장(세부형 문장 묶음의 글) |
+> | 세부형 성격 문장 묶음(axis-traits 시안 자리표시) | 그 결과 세부형의 성격 제목줄·설명(세부형 문장 묶음의 글) |
 > | 세부형 재물운 문장 묶음(시안 자리표시) | 그 결과 세부형의 재물운 문장(세부형 문장 묶음의 글) |
 > | 반응 항목 첫째 문장(reactions 시안 자리표시) | 지금 규칙이 고른 첫째 특징 문장 |
 > | 반응 항목 둘째 문장(reactions 시안 자리표시) | 지금 규칙이 고른 둘째 특징 문장 |
@@ -134,12 +150,12 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 
 | UXKEY | 설명 |
 |---|---|
-| uxkey:ux.epic_20261116.01.subtype_personality | 나눌 수 있는 대유형의 결과에서 성격 설명 구획 본문 안의 그 결과 세부형 성격 문장(지금 대유형 판정이 고르던 자리)을 감싸는 묶음. 모양이 없다. 결과를 만든 브라우저는 반응 항목에 들지 않은 세부형 문장, 다른 브라우저는 세부형 문장 전부를 담는다. 담을 문장이 0개면 없다. 나눌 수 없는 대유형의 결과에는 없다 |
+| uxkey:ux.epic_20261116.01.subtype_personality | 나눌 수 있는 대유형의 결과에서 그 결과 세부형 성격 문장(지금 대유형 판정이 고르던 자리: 성격 제목줄·설명과 소축 문장이 아닌 특징 자리)을 지금 자리에서 감싸는 묶음. 모양이 없다. 결과를 만든 브라우저는 반응 항목에 들지 않은 세부형 문장, 다른 브라우저는 세부형 문장 전부를 담는다. 성격 특징이 모두 소축 문장인 결과는 제목줄·설명만 담는다. 담을 문장이 0개면 없다. 나눌 수 없는 대유형의 결과에는 없다 |
 | uxkey:ux.epic_20261116.01.subtype_wealth | 나눌 수 있는 대유형의 결과에서 재물 구획 본문 안의 그 결과 세부형 재물운 문장(지금 대유형 판정이 고르던 자리)을 감싸는 묶음. 모양이 없다. 나눌 수 없는 대유형의 결과에는 없다 |
 
 ### 4.2 UX-epic-20261116-02 luck-deep 결제 화면(바꾸지 않음)
 
-- 출처: `epics/epic-20261116/ux/screens/UX-epic-20261116-02.md` (승인 blob `e4128311f3146a5e190e6b50174f5de4a9791cba`)
+- 출처: `epics/epic-20261116/ux/screens/UX-epic-20261116-02.md` (승인 blob `7d236db3e5cabdeba1ab2ec51ad7d27ef1ff9de8`)
 - decided-by: UXDR-0031
 - `na:` 상태: loading, empty, error, offline
 
@@ -163,7 +179,7 @@ UX Key: 레지스트리에 화면 UX ID UX-epic-20261116-02 행이 없다
 
 ### 4.3 UXDR-0031: 세부형 성격·재물운 문장은 결과 화면의 지금 자리에서 글만 바꾸고 세부형을 화면에 드러내지 않는다
 
-- 출처: `decisions/uxdr/0031-subtype-copy-in-place.md` (승인 blob `ffd69436ad73e222d6053cb594118c56781b78ea`)
+- 출처: `decisions/uxdr/0031-subtype-copy-in-place.md` (승인 blob `fcad13700ca8b4c11f2cbccbb7e941fc75cd39bb`)
 
 Decision 절 원문:
 
@@ -173,14 +189,14 @@ Decision 절 원문:
 >
 > - 화면 꼴·순서·구획 이름·버튼 문구는 UX-epic-20261104-03·04 그대로다. 결제 화면은 바꾸지 않는다.
 > - 세부형 이름·코드·배지와 「유형을 더 잘게 나눴어요」 같은 안내를 두지 않는다. 옛 결과 링크를 다시 열어도 같다.
-> - 새 Key 는 묶음 요소 둘(`ux.epic_20261116.01.subtype_personality`·`subtype_wealth`)이다. 안의 문장 요소는 기존 Key 를 그대로 단다(요소 하나에 Key 하나). 묶음은 테두리·바탕·여백을 더하지 않는다. epic-20261115 의 묶음이 먼저 있으면 그 안에서 세부형 문장만 한 겹 더 감싼다.
+> - 새 Key 는 묶음 요소 둘(`ux.epic_20261116.01.subtype_personality`·`subtype_wealth`)이다. 성격 묶음은 세부형의 성격 제목줄·설명과 소축 문장이 아닌 특징 자리의 문장을 지금 자리에서 감싼다. 성격 특징이 모두 소축 문장인 결과에서는 제목줄·설명만 감싼다. 안의 문장 요소는 기존 Key 를 그대로 단다(요소 하나에 Key 하나). 묶음은 테두리·바탕·여백을 더하지 않는다. epic-20261115 의 묶음이 먼저 있으면 그 안에서 세부형 문장만 한 겹 더 감싼다.
 > - 반응 항목은 모양·문구·개수(3~4개)가 지금 그대로이고 세부형 문장 항목과 그 밖의 항목을 화면에서 가르지 않는다. 가름은 항목 키(판정 자리의 세부형 코드)와 `trait_feedback` 의 `variant` 가 맡는다. 어느 문장이 반응 항목에 들고 어느 자리에 놓이는지는 UXDR-0035 이 정한다.
 > - 나눌 수 없는 대유형의 결과에는 묶음 요소도 두지 않는다. 화면이 바꾸기 전과 같다(UXDR-0035).
 > - 세부형 문장은 지금 문장 판의 해요체와 길이를 따르고 한국어·영어 판을 함께 쓴다.
 
 ### 4.4 UXDR-0035: 세부형 문장은 반응 항목의 마지막 성격 특징 자리에 넣고 성격 특징 문장의 순서는 바꾸지 않는다
 
-- 출처: `decisions/uxdr/0035-subtype-reaction-last-slot.md` (승인 blob `4fd2c3be334afeab70bbf1307fd4da8750077cfd`)
+- 출처: `decisions/uxdr/0035-subtype-reaction-last-slot.md` (승인 blob `c7468596353a888e1ecbeb6d560172186fe21747`)
 
 Decision 절 원문:
 
@@ -194,6 +210,7 @@ Decision 절 원문:
 > - 지금 규칙이 고른 항목에 세부형 문장이 이미 있는 결과는 아무것도 바꾸지 않는다. 그 세부형 문장은 지금 자리(마지막이 아닐 수 있다)에 그대로 있다.
 > - 세부형 문장 항목은 다른 항목과 모양이 같다. 「새 문장」 표시·배지·안내를 붙이지 않는다(UXDR-0031).
 > - 나눌 수 없는 대유형의 결과: 화면에 더하는 것이 없다. 문장·반응 항목·항목 키가 바꾸기 전과 같고 세부형 묶음 요소(`subtype_personality`·`subtype_wealth`)도 그리지 않는다. 나눌 수 없는 대유형이라는 안내를 두지 않는다.
+> - 성격 특징이 모두 소축 문장인 결과(나눌 수 있는 대유형): 반응 항목 묶음은 지금 규칙이 고른 성격 특징 문장 앞 3~4개 그대로이고 항목 키도 바꾸기 전 그대로다. 세부형 문장에 답할 자리를 새로 만들지 않는다. 성격 제목줄·설명에 맞다·아니다를 붙이지 않고 그 자리가 없다는 안내도 두지 않는다. 세부형 성격 묶음은 제목줄·설명만 감싸고 재물운 묶음은 다른 나눌 수 있는 대유형의 결과와 같다(UX-epic-20261116-01 `axis-traits`).
 
 ### 4.5 프로젝트 DESIGN.md
 
