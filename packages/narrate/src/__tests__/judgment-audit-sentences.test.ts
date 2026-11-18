@@ -46,10 +46,12 @@ function sentenceData(system: string, value: string, locale: NarrateLocale): rea
 /**
  * 대조표 `values` 의 문장 `after` 가 문장 데이터와 slot 마다 같은지 본다.
  * 뜻이 반대인 문장도 `after` 로 견주므로 반대 문장을 데이터에서 고치지 않았으면 여기서 걸린다.
- * 어긋난 곳마다 한 줄을 낸다. 기둥 행은 문장이 없어 건너뛴다.
+ * 반대 문장인데 `after` 가 `before` 와 같은 경우는 `judgment-audit.test.ts` 의 형식 점검이 잡는다.
+ * 어긋난 곳마다 한 줄을 내고 견준 문장 수를 함께 낸다. 기둥 행은 문장이 없어 건너뛴다.
  */
-function afterMismatches(audit: readonly JudgmentAuditRow[]): string[] {
+function afterMismatches(audit: readonly JudgmentAuditRow[]): { errors: string[]; compared: number } {
   const errors: string[] = [];
+  let compared = 0;
   for (const row of audit) {
     if (row.area === "pillars") continue;
     for (const value of row.values) {
@@ -68,13 +70,17 @@ function afterMismatches(audit: readonly JudgmentAuditRow[]): string[] {
           errors.push(`sentence count: ${id} ${afters.length} != ${data.length}`);
         }
         data.forEach((text, slot) => {
+          compared += 1;
           if (afters[slot] !== text) errors.push(`after differs: ${id}#${slot}`);
         });
       }
     }
   }
-  return errors;
+  return { errors, compared };
 }
+
+const koErrors = (audit: readonly JudgmentAuditRow[]): string[] =>
+  afterMismatches(audit).errors.filter((e) => e.includes("/ko"));
 
 function sentence(slot: number, before: string, over: Partial<AuditSentence> = {}): AuditSentence {
   return { locale: "ko", slot, before, opposite: false, after: before, ...over };
@@ -101,7 +107,11 @@ function a1Row(sentences: readonly AuditSentence[]): JudgmentAuditRow {
 
 describe("judgment audit sentences", () => {
   it("sentence data equals audit after", () => {
-    expect(afterMismatches(JUDGMENT_AUDIT)).toEqual([]);
+    const { errors, compared } = afterMismatches(JUDGMENT_AUDIT);
+
+    expect(errors).toEqual([]);
+    // 범위 안 열다섯 행의 문장을 실제로 견줬는지 본다. 빈 표에서 거짓으로 통과하지 않게 한다.
+    expect(compared).toBeGreaterThan(0);
   });
 
   it("뜻이 반대인 문장을 문장 데이터에서 고치지 않았으면 그 slot 을 잡아낸다", () => {
@@ -112,9 +122,8 @@ describe("judgment audit sentences", () => {
     ]);
     const rewritten = a1Row([sentence(0, "옛 글", { opposite: true, after: first }), sentence(1, second)]);
 
-    expect(afterMismatches([notRewritten]).filter((e) => e.includes("/ko"))).toEqual([
-      "after differs: axis:A1/A1_positive/ko#0",
-    ]);
-    expect(afterMismatches([rewritten]).filter((e) => e.includes("/ko"))).toEqual([]);
+    // 합성 행은 ko 문장만 가져 en 쪽 오류가 따로 나온다. ko 쪽만 본다.
+    expect(koErrors([notRewritten])).toEqual(["after differs: axis:A1/A1_positive/ko#0"]);
+    expect(koErrors([rewritten])).toEqual([]);
   });
 });
