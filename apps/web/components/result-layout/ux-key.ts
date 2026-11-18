@@ -54,10 +54,25 @@ export function timingUxKey(screen: "01" | "02", element: TimingElement01 | Timi
   return `ux.e2_e3_54_23.${screen}.${element}`;
 }
 
-/** 고친 판정 묶음 요소의 UX Key(ADR-0033 6절). */
+/** 고친 판정 묶음 요소의 UX Key(ADR-0033 6절, 머리는 ADR-0040 6절이 바꿨다). */
 export function fixedJudgmentUxKey(element: FixedJudgmentGroup): string {
-  return `ux.epic_20261115.01.${element}`;
+  return `ux.epic_20261115_i2.01.${element}`;
 }
+
+export type SourceNoteElement =
+  | "source_note"
+  | "source_judgment"
+  | "source_title"
+  | "source_gist"
+  | "self_interpretation";
+
+/** 근거 보기 출처 줄 요소의 UX Key(ADR-0040 6절). */
+export function sourceNoteUxKey(element: SourceNoteElement): string {
+  return `ux.epic_20261115_i2.01.${element}`;
+}
+
+/** 출처 줄 바깥 요소가 어느 판정의 줄인지 다는 속성 이름. */
+export const AUDIT_SYSTEM_ATTR = "data-audit-system" as const;
 
 // 다섯째 시기 덩어리는 다른 브라우저 문맥에만 있다(ADR-0027 6절).
 export const RESULT_BODY_CHUNK_ELEMENTS = [

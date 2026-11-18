@@ -1,14 +1,22 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
 import { AXES } from "@crossfate/axes";
 import { describe, expect, it } from "vitest";
 
 import {
   JUDGMENT_AUDIT,
+  auditRowOf,
   auditSystemOf,
   dependentSystems,
   fixedSystems,
+  inScopeSystems,
   oppositeSentences,
+  targetSystems,
   type AuditArea,
   type AuditSentence,
+  type AuditSource,
+  type CodeRuleRef,
   type JudgmentAuditRow,
 } from "../audit/judgment-audit";
 import { copyBook } from "../copy";
@@ -16,6 +24,17 @@ import { pack } from "../packs";
 import type { NarrateLocale } from "../timing";
 
 const LOCALES: readonly NarrateLocale[] = ["ko", "en"];
+
+// packages/narrate/src/__tests__ 에서 저장소 뿌리까지 네 칸 위다.
+const REPO_ROOT = fileURLToPath(new URL("../../../..", import.meta.url));
+
+const LITERATURE = {
+  kind: "literature",
+  title: { ko: "『합성 문헌』", en: "Synthetic Text" },
+  locator: { ko: "1장", en: "Ch. 1" },
+  edition: "합성 판본",
+  gist: { ko: "합성 요지예요.", en: "A synthetic gist." },
+} as const satisfies AuditSource;
 
 // 소축 영역이 대조표 area 로 옮겨지는 짝이다. 영역 C·E 는 대조표 밖이다.
 const AREA_OF_DOMAIN: Readonly<Record<string, AuditArea>> = {
@@ -29,6 +48,9 @@ function makeRow(over: Partial<JudgmentAuditRow> & { system: string }): Judgment
     area: "personality",
     subAxis: null,
     name: "합성 행",
+    nameEn: "Synthetic row",
+    source: null,
+    codeRule: null,
     sourceRef: "",
     sourceRule: "",
     codeRuleBefore: "",
@@ -95,6 +117,65 @@ function auditFormErrors(audit: readonly JudgmentAuditRow[]): string[] {
     }
   }
   return errors;
+}
+
+const isBlank = (text: string): boolean => text.trim() === "";
+
+/** 출처·코드 규칙 칸 점검(ADR-0040 2.2). 어긋난 곳마다 한 줄을 낸다. */
+function sourceFormErrors(audit: readonly JudgmentAuditRow[]): string[] {
+  const errors: string[] = [];
+  for (const row of audit) {
+    if (isBlank(row.nameEn)) errors.push(`empty nameEn: ${row.system}`);
+
+    if (row.area === "pillars") {
+      if (row.source !== null || row.codeRule !== null) errors.push(`pillars with source: ${row.system}`);
+      continue;
+    }
+
+    const { source, codeRule } = row;
+    if (source === null) {
+      errors.push(`no source: ${row.system}`);
+    } else {
+      if ((source.kind === "none") !== (row.verdict === "unverifiable")) {
+        errors.push(`source kind vs verdict: ${row.system}`);
+      }
+      if (source.kind === "none") {
+        if (isBlank(source.reason)) errors.push(`empty reason: ${row.system}`);
+      } else {
+        const fields: readonly (readonly [string, string])[] = [
+          ["title.ko", source.title.ko],
+          ["title.en", source.title.en],
+          ["locator.ko", source.locator.ko],
+          ["locator.en", source.locator.en],
+          ["gist.ko", source.gist.ko],
+          ["gist.en", source.gist.en],
+          ["edition", source.edition],
+        ];
+        for (const [name, text] of fields) {
+          if (isBlank(text)) errors.push(`empty ${name}: ${row.system}`);
+        }
+        if (!source.title.ko.includes("『") || !source.title.ko.includes("』")) {
+          errors.push(`title.ko not quoted: ${row.system}`);
+        }
+      }
+    }
+
+    if (codeRule === null) errors.push(`no codeRule: ${row.system}`);
+    else if (codeRule.symbols.length === 0) errors.push(`empty codeRule symbols: ${row.system}`);
+
+    if (row.verdict === "match" && oppositeSentences([row]).length > 0) {
+      errors.push(`opposite sentence in match row: ${row.system}`);
+    }
+  }
+  return errors;
+}
+
+/** `ref.file` 에 최상위 선언(function·const)으로 없는 심볼 이름. */
+function missingSymbols(ref: CodeRuleRef): string[] {
+  const text = readFileSync(`${REPO_ROOT}${ref.file}`, "utf8");
+  return ref.symbols.filter(
+    (symbol) => !new RegExp(`^(?:export )?(?:async )?(?:function|const) ${symbol}\\b`, "m").test(text),
+  );
 }
 
 /** 문장 데이터에서 그 행·값이 매인 글을 slot 순으로 뽑는다. 문장 데이터를 대조표와 따로 읽는다. */
@@ -198,6 +279,81 @@ describe("judgment audit rows are well formed", () => {
   it("실제 JUDGMENT_AUDIT 은 형식 오류가 없다", () => {
     expect(auditFormErrors(JUDGMENT_AUDIT)).toEqual([]);
   });
+
+  it("합성 표에서 출처·코드 규칙 칸이 어긋난 곳마다 오류 한 줄을 낸다", () => {
+    const codeRule: CodeRuleRef = { file: "f", symbols: ["x"] };
+    const defective: JudgmentAuditRow[] = [
+      makeRow({ system: "pillars", area: "pillars", source: { kind: "none", reason: "x" } }),
+      makeRow({ system: "axis:A1", subAxis: "A1", nameEn: "" }),
+      makeRow({
+        system: "axis:A2",
+        subAxis: "A2",
+        source: { kind: "none", reason: " " },
+        verdict: "match",
+        codeRule,
+      }),
+      makeRow({
+        system: "axis:A3",
+        subAxis: "A3",
+        source: {
+          ...LITERATURE,
+          title: { ko: "합성 문헌", en: "Synthetic Text" },
+          gist: { ko: "요지", en: "" },
+        },
+        codeRule: { file: "f", symbols: [] },
+      }),
+      makeRow({
+        system: "axis:A4",
+        subAxis: "A4",
+        source: LITERATURE,
+        verdict: "match",
+        codeRule,
+        values: [
+          {
+            value: "A4_positive",
+            sourceMeaning: "",
+            sentences: [makeSentence(0, "앞 글", { opposite: true, after: "뒤 글" })],
+          },
+        ],
+      }),
+    ];
+
+    expect(sourceFormErrors(defective).sort()).toEqual(
+      [
+        "empty codeRule symbols: axis:A3",
+        "empty gist.en: axis:A3",
+        "empty nameEn: axis:A1",
+        "empty reason: axis:A2",
+        "no codeRule: axis:A1",
+        "no source: axis:A1",
+        "opposite sentence in match row: axis:A4",
+        "pillars with source: pillars",
+        "source kind vs verdict: axis:A2",
+        "source kind vs verdict: axis:A3",
+        "title.ko not quoted: axis:A3",
+      ].sort(),
+    );
+  });
+
+  it("실제 JUDGMENT_AUDIT 은 범위 안 열다섯 행마다 출처와 코드 규칙이 있고 기둥 행은 둘 다 null 이다", () => {
+    const inScope = JUDGMENT_AUDIT.filter((row) => row.area !== "pillars");
+    const pillars = JUDGMENT_AUDIT.filter((row) => row.area === "pillars");
+
+    expect(inScope).toHaveLength(15);
+    expect(inScope.every((row) => row.source !== null && row.codeRule !== null)).toBe(true);
+    expect(pillars.map((row) => [row.source, row.codeRule])).toEqual([[null, null]]);
+    expect(sourceFormErrors(JUDGMENT_AUDIT)).toEqual([]);
+  });
+
+  it("범위 안 행의 코드 규칙 심볼은 그 파일에 최상위 선언으로 있다", () => {
+    const refs = JUDGMENT_AUDIT.flatMap((row) => (row.codeRule === null ? [] : [row.codeRule]));
+
+    expect(refs).toHaveLength(15);
+    expect(refs.flatMap(missingSymbols)).toEqual([]);
+    expect(missingSymbols({ file: "packages/axes/src/index.ts", symbols: ["scoresFor", "noSuchRule"] })).toEqual([
+      "noSuchRule",
+    ]);
+  });
 });
 
 describe("대조표에서 끌어내는 함수", () => {
@@ -215,6 +371,27 @@ describe("대조표에서 끌어내는 함수", () => {
 
   it("dependentSystems 는 고친 판정을 입력으로 읽는 행만 내고 고친 판정 자신은 뺀다", () => {
     expect(dependentSystems(audit)).toEqual(["domain:A"]);
+  });
+
+  describe("범위와 대상 목록", () => {
+    const pillarsWithSource = makeRow({ system: "pillars", area: "pillars", source: LITERATURE });
+    const a1 = makeRow({ system: "axis:A1", subAxis: "A1", source: LITERATURE, verdict: "match" });
+    const a2 = makeRow({ system: "axis:A2", subAxis: "A2", source: { kind: "none", reason: "찾지 못했다" } });
+    const b = makeRow({ system: "domain:B", area: "wealth", source: LITERATURE, verdict: "mismatch" });
+    const scoped = [pillarsWithSource, a1, a2, b];
+
+    it("inScopeSystems 는 기둥 행을 뺀 성격·재물·사업 행의 system 을 낸다", () => {
+      expect(inScopeSystems(scoped)).toEqual(["axis:A1", "axis:A2", "domain:B"]);
+    });
+
+    it("targetSystems 는 범위 안 행 가운데 출처가 문헌인 행만 낸다", () => {
+      expect(targetSystems(scoped)).toEqual(["axis:A1", "domain:B"]);
+    });
+
+    it("auditRowOf 는 system 열쇠의 행을 내고 없는 열쇠면 null 을 낸다", () => {
+      expect(auditRowOf("axis:A2", scoped)).toBe(a2);
+      expect(auditRowOf("axis:C1", scoped)).toBeNull();
+    });
   });
 
   it("oppositeSentences 는 뜻이 반대인 문장만 행과 값을 붙여 낸다", () => {

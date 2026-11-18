@@ -15,6 +15,7 @@ import type { ReactionItem } from "./reaction-items";
 import type { ReadingSentence, ResultReading } from "./result-reading-source";
 import { buildSectionGroups } from "./section-groups";
 import type { ResultSectionGroupMessages, SectionGroupModel } from "./section-groups";
+import type { SourceNoteModel } from "./source-notes";
 import { timingItemKey } from "./timing-item";
 
 // 선택 골든(`selection-snapshot.ts`)이 성격 특징 구획을 이 이름으로 고정했다. 반응 항목 시험이
@@ -23,7 +24,7 @@ export const PERSONALITY_SECTION_ID = "personality_features";
 
 export type FoldedSectionModel =
   | { id: string; title: string; kind: "sentences"; sentences: readonly string[] }
-  | { id: string; title: string; kind: "custom" };
+  | { id: string; title: string; kind: "custom"; sourceNotes?: readonly SourceNoteModel[] };
 
 /** 유료 안내 자리에 무엇을 그릴지(ADR-0029 6절). null 이면 자리가 없다. `reward_card` 는 광고 모드의 광고 열기 카드다(ADR-0037). */
 export type PaidSlotContent = "guide_card" | "report_area" | "sales_off" | "reward_card" | null;

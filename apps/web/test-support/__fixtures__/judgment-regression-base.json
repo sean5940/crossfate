@@ -1,6 +1,6 @@
 {
-  "baseCommit": "bf5ee444",
-  "referenceTime": "2026-11-14T15:00:00.000Z",
+  "baseCommit": "80fa60607fa6aa78bce6471148ce53bc44e4c267",
+  "referenceTime": "2026-11-17T00:00:00+09:00",
   "snapshots": {
     "r01": {
       "ko": {
@@ -35,8 +35,8 @@
         "typeName": "종잡을 수 없는 돌 위의 황금 벌",
         "yearFortune": "2026년은 맡을 책임이 갑자기 늘어나는 해예요. 사람을 만나 이야기하는 자리가 부쩍 늘어요.",
         "weekly": {
-          "week": "2026-11-09",
-          "line": "좋아하는 노래를 같이 들으면 분위기가 부드러워져요."
+          "week": "2026-11-16",
+          "line": "서로 아끼는 물건을 빌려주며 가까워져요."
         },
         "sections": {
           "year_fortune": [
@@ -495,6 +495,24 @@
               ]
             }
           }
+        },
+        "judgments": {
+          "pillars": null,
+          "axis:A1": null,
+          "axis:A2": "A2_positive",
+          "axis:A3": "A3_positive",
+          "axis:A4": null,
+          "domain:A": "A_positive",
+          "axis:B1": "B1_negative",
+          "axis:B2": null,
+          "axis:B3": "B3_negative",
+          "axis:B4": null,
+          "domain:B": "B_negative",
+          "axis:D1": null,
+          "axis:D2": "D2_negative",
+          "axis:D3": null,
+          "axis:D4": null,
+          "domain:D": "D_negative"
         }
       },
       "en": {
@@ -529,8 +547,8 @@
         "typeName": "Blended Golden Stone Bee",
         "yearFortune": "2026년은 맡을 책임이 갑자기 늘어나는 해예요. 사람을 만나 이야기하는 자리가 부쩍 늘어요.",
         "weekly": {
-          "week": "2026-11-09",
-          "line": "좋아하는 노래를 같이 들으면 분위기가 부드러워져요."
+          "week": "2026-11-16",
+          "line": "서로 아끼는 물건을 빌려주며 가까워져요."
         },
         "sections": {
           "year_fortune": [
@@ -989,6 +1007,24 @@
               ]
             }
           }
+        },
+        "judgments": {
+          "pillars": null,
+          "axis:A1": null,
+          "axis:A2": "A2_positive",
+          "axis:A3": "A3_positive",
+          "axis:A4": null,
+          "domain:A": "A_positive",
+          "axis:B1": "B1_negative",
+          "axis:B2": null,
+          "axis:B3": "B3_negative",
+          "axis:B4": null,
+          "domain:B": "B_negative",
+          "axis:D1": null,
+          "axis:D2": "D2_negative",
+          "axis:D3": null,
+          "axis:D4": null,
+          "domain:D": "D_negative"
         }
       }
     },
@@ -1025,8 +1061,8 @@
         "typeName": "종잡을 수 없는 새벽의 제비",
         "yearFortune": "2026년은 나와 결이 닮은 사람들 사이에서 마음이 편해지는 해예요. 가족과 가까운 사람을 챙길 일이 많아져요.",
         "weekly": {
-          "week": "2026-11-09",
-          "line": "둘이 함께 웃은 장면 하나가 이번 주를 대표해요."
+          "week": "2026-11-16",
+          "line": "같이 요리하다 보면 의견이 자연스럽게 모여요."
         },
         "sections": {
           "year_fortune": [
@@ -1479,6 +1515,24 @@
               ]
             }
           }
+        },
+        "judgments": {
+          "pillars": null,
+          "axis:A1": "A1_positive",
+          "axis:A2": "A2_positive",
+          "axis:A3": null,
+          "axis:A4": "A4_positive",
+          "domain:A": "A_positive",
+          "axis:B1": "B1_positive",
+          "axis:B2": "B2_positive",
+          "axis:B3": null,
+          "axis:B4": null,
+          "domain:B": "B_positive",
+          "axis:D1": "D1_positive",
+          "axis:D2": "D2_positive",
+          "axis:D3": "D3_positive",
+          "axis:D4": null,
+          "domain:D": "D_positive"
         }
       },
       "en": {
@@ -1513,8 +1567,8 @@
         "typeName": "Blended Dawn Swallow",
         "yearFortune": "2026년은 나와 결이 닮은 사람들 사이에서 마음이 편해지는 해예요. 가족과 가까운 사람을 챙길 일이 많아져요.",
         "weekly": {
-          "week": "2026-11-09",
-          "line": "둘이 함께 웃은 장면 하나가 이번 주를 대표해요."
+          "week": "2026-11-16",
+          "line": "같이 요리하다 보면 의견이 자연스럽게 모여요."
         },
         "sections": {
           "year_fortune": [
@@ -1967,6 +2021,24 @@
               ]
             }
           }
+        },
+        "judgments": {
+          "pillars": null,
+          "axis:A1": "A1_positive",
+          "axis:A2": "A2_positive",
+          "axis:A3": null,
+          "axis:A4": "A4_positive",
+          "domain:A": "A_positive",
+          "axis:B1": "B1_positive",
+          "axis:B2": "B2_positive",
+          "axis:B3": null,
+          "axis:B4": null,
+          "domain:B": "B_positive",
+          "axis:D1": "D1_positive",
+          "axis:D2": "D2_positive",
+          "axis:D3": "D3_positive",
+          "axis:D4": null,
+          "domain:D": "D_positive"
         }
       }
     },
@@ -2003,8 +2075,8 @@
         "typeName": "그때그때 다른 돌 위의 황금 벌",
         "yearFortune": "2026년은 맡을 책임이 갑자기 늘어나는 해예요. 사람을 만나 이야기하는 자리가 부쩍 늘어요.",
         "weekly": {
-          "week": "2026-11-09",
-          "line": "좋아하는 노래를 같이 들으면 분위기가 부드러워져요."
+          "week": "2026-11-16",
+          "line": "서로 아끼는 물건을 빌려주며 가까워져요."
         },
         "sections": {
           "year_fortune": [
@@ -2451,6 +2523,24 @@
               ]
             }
           }
+        },
+        "judgments": {
+          "pillars": null,
+          "axis:A1": null,
+          "axis:A2": "A2_positive",
+          "axis:A3": "A3_positive",
+          "axis:A4": null,
+          "domain:A": "A_positive",
+          "axis:B1": "B1_negative",
+          "axis:B2": null,
+          "axis:B3": "B3_negative",
+          "axis:B4": null,
+          "domain:B": "B_negative",
+          "axis:D1": "D1_negative",
+          "axis:D2": "D2_negative",
+          "axis:D3": null,
+          "axis:D4": null,
+          "domain:D": "D_negative"
         }
       },
       "en": {
@@ -2485,8 +2575,8 @@
         "typeName": "Layered Golden Stone Bee",
         "yearFortune": "2026년은 맡을 책임이 갑자기 늘어나는 해예요. 사람을 만나 이야기하는 자리가 부쩍 늘어요.",
         "weekly": {
-          "week": "2026-11-09",
-          "line": "좋아하는 노래를 같이 들으면 분위기가 부드러워져요."
+          "week": "2026-11-16",
+          "line": "서로 아끼는 물건을 빌려주며 가까워져요."
         },
         "sections": {
           "year_fortune": [
@@ -2933,6 +3023,24 @@
               ]
             }
           }
+        },
+        "judgments": {
+          "pillars": null,
+          "axis:A1": null,
+          "axis:A2": "A2_positive",
+          "axis:A3": "A3_positive",
+          "axis:A4": null,
+          "domain:A": "A_positive",
+          "axis:B1": "B1_negative",
+          "axis:B2": null,
+          "axis:B3": "B3_negative",
+          "axis:B4": null,
+          "domain:B": "B_negative",
+          "axis:D1": "D1_negative",
+          "axis:D2": "D2_negative",
+          "axis:D3": null,
+          "axis:D4": null,
+          "domain:D": "D_negative"
         }
       }
     },
@@ -2969,8 +3077,8 @@
         "typeName": "산그늘 곰",
         "yearFortune": "2026년은 꾸준히 모으고 지켜 온 것이 빛을 보는 해예요. 예상하지 못한 변화가 찾아와 계획을 바꾸게 돼요.",
         "weekly": {
-          "week": "2026-11-09",
-          "line": "약속 시간을 넉넉하게 잡으면 다툴 일이 줄어요."
+          "week": "2026-11-16",
+          "line": "연락이 뜸했다면 이번 주에 먼저 말을 걸어 보세요."
         },
         "sections": {
           "year_fortune": [
@@ -3405,6 +3513,24 @@
               ]
             }
           }
+        },
+        "judgments": {
+          "pillars": null,
+          "axis:A1": "A1_negative",
+          "axis:A2": "A2_negative",
+          "axis:A3": null,
+          "axis:A4": "A4_negative",
+          "domain:A": "A_negative",
+          "axis:B1": "B1_negative",
+          "axis:B2": null,
+          "axis:B3": "B3_negative",
+          "axis:B4": null,
+          "domain:B": "B_negative",
+          "axis:D1": "D1_positive",
+          "axis:D2": "D2_positive",
+          "axis:D3": null,
+          "axis:D4": "D4_positive",
+          "domain:D": "D_positive"
         }
       },
       "en": {
@@ -3439,8 +3565,8 @@
         "typeName": "Mountain Shade Bear",
         "yearFortune": "2026년은 꾸준히 모으고 지켜 온 것이 빛을 보는 해예요. 예상하지 못한 변화가 찾아와 계획을 바꾸게 돼요.",
         "weekly": {
-          "week": "2026-11-09",
-          "line": "약속 시간을 넉넉하게 잡으면 다툴 일이 줄어요."
+          "week": "2026-11-16",
+          "line": "연락이 뜸했다면 이번 주에 먼저 말을 걸어 보세요."
         },
         "sections": {
           "year_fortune": [
@@ -3875,6 +4001,24 @@
               ]
             }
           }
+        },
+        "judgments": {
+          "pillars": null,
+          "axis:A1": "A1_negative",
+          "axis:A2": "A2_negative",
+          "axis:A3": null,
+          "axis:A4": "A4_negative",
+          "domain:A": "A_negative",
+          "axis:B1": "B1_negative",
+          "axis:B2": null,
+          "axis:B3": "B3_negative",
+          "axis:B4": null,
+          "domain:B": "B_negative",
+          "axis:D1": "D1_positive",
+          "axis:D2": "D2_positive",
+          "axis:D3": null,
+          "axis:D4": "D4_positive",
+          "domain:D": "D_positive"
         }
       }
     },
@@ -3911,8 +4055,8 @@
         "typeName": "구름을 딛는 매",
         "yearFortune": "2026년은 하고 싶은 일을 꺼내 놓을수록 즐거워지는 해예요. 한 해를 닫으며 미뤄 둔 매듭을 짓게 돼요.",
         "weekly": {
-          "week": "2026-11-09",
-          "line": "퇴근 후 십 분만 통화해도 하루가 가벼워져요."
+          "week": "2026-11-16",
+          "line": "저녁 산책이 이번 주 가장 편한 대화 시간이에요."
         },
         "sections": {
           "year_fortune": [
@@ -4260,6 +4404,24 @@
               ]
             }
           }
+        },
+        "judgments": {
+          "pillars": null,
+          "axis:A1": "A1_positive",
+          "axis:A2": "A2_positive",
+          "axis:A3": null,
+          "axis:A4": "A4_positive",
+          "domain:A": "A_positive",
+          "axis:B1": null,
+          "axis:B2": "B2_positive",
+          "axis:B3": "B3_positive",
+          "axis:B4": "B4_positive",
+          "domain:B": "B_positive",
+          "axis:D1": null,
+          "axis:D2": "D2_positive",
+          "axis:D3": "D3_positive",
+          "axis:D4": "D4_positive",
+          "domain:D": "D_positive"
         }
       },
       "en": {
@@ -4294,8 +4456,8 @@
         "typeName": "Cloudstride Hawk",
         "yearFortune": "2026년은 하고 싶은 일을 꺼내 놓을수록 즐거워지는 해예요. 한 해를 닫으며 미뤄 둔 매듭을 짓게 돼요.",
         "weekly": {
-          "week": "2026-11-09",
-          "line": "퇴근 후 십 분만 통화해도 하루가 가벼워져요."
+          "week": "2026-11-16",
+          "line": "저녁 산책이 이번 주 가장 편한 대화 시간이에요."
         },
         "sections": {
           "year_fortune": [
@@ -4643,6 +4805,24 @@
               ]
             }
           }
+        },
+        "judgments": {
+          "pillars": null,
+          "axis:A1": "A1_positive",
+          "axis:A2": "A2_positive",
+          "axis:A3": null,
+          "axis:A4": "A4_positive",
+          "domain:A": "A_positive",
+          "axis:B1": null,
+          "axis:B2": "B2_positive",
+          "axis:B3": "B3_positive",
+          "axis:B4": "B4_positive",
+          "domain:B": "B_positive",
+          "axis:D1": null,
+          "axis:D2": "D2_positive",
+          "axis:D3": "D3_positive",
+          "axis:D4": "D4_positive",
+          "domain:D": "D_positive"
         }
       }
     },
@@ -4679,8 +4859,8 @@
         "typeName": "종잡을 수 없는 구름 아래 담비",
         "yearFortune": "2026년은 하고 싶은 일을 꺼내 놓을수록 즐거워지는 해예요. 서두르지 않고 사람들과 보조를 맞추는 편이 잘 맞아요.",
         "weekly": {
-          "week": "2026-11-09",
-          "line": "서로 말없이 있어도 어색하지 않은 시간이 길어져요."
+          "week": "2026-11-16",
+          "line": "기대하지 않았던 곳에서 좋은 소식을 같이 들어요."
         },
         "sections": {
           "year_fortune": [
@@ -5034,6 +5214,24 @@
               ]
             }
           }
+        },
+        "judgments": {
+          "pillars": null,
+          "axis:A1": null,
+          "axis:A2": "A2_negative",
+          "axis:A3": null,
+          "axis:A4": null,
+          "domain:A": "A_negative",
+          "axis:B1": null,
+          "axis:B2": "B2_positive",
+          "axis:B3": null,
+          "axis:B4": null,
+          "domain:B": "B_positive",
+          "axis:D1": "D1_positive",
+          "axis:D2": "D2_positive",
+          "axis:D3": null,
+          "axis:D4": null,
+          "domain:D": "D_positive"
         }
       },
       "en": {
@@ -5068,8 +5266,8 @@
         "typeName": "Blended Cloudshadow Marten",
         "yearFortune": "2026년은 하고 싶은 일을 꺼내 놓을수록 즐거워지는 해예요. 서두르지 않고 사람들과 보조를 맞추는 편이 잘 맞아요.",
         "weekly": {
-          "week": "2026-11-09",
-          "line": "서로 말없이 있어도 어색하지 않은 시간이 길어져요."
+          "week": "2026-11-16",
+          "line": "기대하지 않았던 곳에서 좋은 소식을 같이 들어요."
         },
         "sections": {
           "year_fortune": [
@@ -5423,6 +5621,24 @@
               ]
             }
           }
+        },
+        "judgments": {
+          "pillars": null,
+          "axis:A1": null,
+          "axis:A2": "A2_negative",
+          "axis:A3": null,
+          "axis:A4": null,
+          "domain:A": "A_negative",
+          "axis:B1": null,
+          "axis:B2": "B2_positive",
+          "axis:B3": null,
+          "axis:B4": null,
+          "domain:B": "B_positive",
+          "axis:D1": "D1_positive",
+          "axis:D2": "D2_positive",
+          "axis:D3": null,
+          "axis:D4": null,
+          "domain:D": "D_positive"
         }
       }
     },
@@ -5459,8 +5675,8 @@
         "typeName": "그때그때 다른 이른 들녘 소",
         "yearFortune": "2026년은 나와 결이 닮은 사람들 사이에서 마음이 편해지는 해예요. 혼자 생각하고 정리하는 시간이 꼭 필요해요.",
         "weekly": {
-          "week": "2026-11-09",
-          "line": "같이 보기로 한 영화를 이번 주에는 정말 보게 돼요."
+          "week": "2026-11-16",
+          "line": "늦게까지 이야기하다 보면 서로 몰랐던 면이 보여요."
         },
         "sections": {
           "year_fortune": [
@@ -5808,6 +6024,24 @@
               ]
             }
           }
+        },
+        "judgments": {
+          "pillars": null,
+          "axis:A1": null,
+          "axis:A2": null,
+          "axis:A3": "A3_negative",
+          "axis:A4": null,
+          "domain:A": "A_negative",
+          "axis:B1": null,
+          "axis:B2": "B2_negative",
+          "axis:B3": "B3_negative",
+          "axis:B4": null,
+          "domain:B": "B_negative",
+          "axis:D1": null,
+          "axis:D2": null,
+          "axis:D3": "D3_positive",
+          "axis:D4": null,
+          "domain:D": "D_positive"
         }
       },
       "en": {
@@ -5842,8 +6076,8 @@
         "typeName": "Layered Early Field Ox",
         "yearFortune": "2026년은 나와 결이 닮은 사람들 사이에서 마음이 편해지는 해예요. 혼자 생각하고 정리하는 시간이 꼭 필요해요.",
         "weekly": {
-          "week": "2026-11-09",
-          "line": "같이 보기로 한 영화를 이번 주에는 정말 보게 돼요."
+          "week": "2026-11-16",
+          "line": "늦게까지 이야기하다 보면 서로 몰랐던 면이 보여요."
         },
         "sections": {
           "year_fortune": [
@@ -6191,6 +6425,24 @@
               ]
             }
           }
+        },
+        "judgments": {
+          "pillars": null,
+          "axis:A1": null,
+          "axis:A2": null,
+          "axis:A3": "A3_negative",
+          "axis:A4": null,
+          "domain:A": "A_negative",
+          "axis:B1": null,
+          "axis:B2": "B2_negative",
+          "axis:B3": "B3_negative",
+          "axis:B4": null,
+          "domain:B": "B_negative",
+          "axis:D1": null,
+          "axis:D2": null,
+          "axis:D3": "D3_positive",
+          "axis:D4": null,
+          "domain:D": "D_positive"
         }
       }
     },
@@ -6227,8 +6479,8 @@
         "typeName": "새벽의 제비",
         "yearFortune": "2026년은 낯선 분야를 배우고 싶어지는 해예요. 해 온 일의 성과가 눈에 보이게 쌓여 가요.",
         "weekly": {
-          "week": "2026-11-09",
-          "line": "서로 바쁜 중에도 안부 한 줄이 큰 힘이 돼요."
+          "week": "2026-11-16",
+          "line": "서로 아끼는 물건을 빌려주며 가까워져요."
         },
         "sections": {
           "year_fortune": [
@@ -6564,6 +6816,24 @@
               ]
             }
           }
+        },
+        "judgments": {
+          "pillars": null,
+          "axis:A1": "A1_positive",
+          "axis:A2": "A2_positive",
+          "axis:A3": null,
+          "axis:A4": "A4_positive",
+          "domain:A": "A_positive",
+          "axis:B1": null,
+          "axis:B2": "B2_positive",
+          "axis:B3": "B3_positive",
+          "axis:B4": "B4_positive",
+          "domain:B": "B_positive",
+          "axis:D1": null,
+          "axis:D2": "D2_positive",
+          "axis:D3": "D3_positive",
+          "axis:D4": "D4_positive",
+          "domain:D": "D_positive"
         }
       },
       "en": {
@@ -6598,8 +6868,8 @@
         "typeName": "Dawn Swallow",
         "yearFortune": "2026년은 낯선 분야를 배우고 싶어지는 해예요. 해 온 일의 성과가 눈에 보이게 쌓여 가요.",
         "weekly": {
-          "week": "2026-11-09",
-          "line": "서로 바쁜 중에도 안부 한 줄이 큰 힘이 돼요."
+          "week": "2026-11-16",
+          "line": "서로 아끼는 물건을 빌려주며 가까워져요."
         },
         "sections": {
           "year_fortune": [
@@ -6935,6 +7205,24 @@
               ]
             }
           }
+        },
+        "judgments": {
+          "pillars": null,
+          "axis:A1": "A1_positive",
+          "axis:A2": "A2_positive",
+          "axis:A3": null,
+          "axis:A4": "A4_positive",
+          "domain:A": "A_positive",
+          "axis:B1": null,
+          "axis:B2": "B2_positive",
+          "axis:B3": "B3_positive",
+          "axis:B4": "B4_positive",
+          "domain:B": "B_positive",
+          "axis:D1": null,
+          "axis:D2": "D2_positive",
+          "axis:D3": "D3_positive",
+          "axis:D4": "D4_positive",
+          "domain:D": "D_positive"
         }
       }
     },
@@ -6971,8 +7259,8 @@
         "typeName": "새벽의 제비",
         "yearFortune": "2026년은 맡을 책임이 갑자기 늘어나는 해예요. 사람을 만나 이야기하는 자리가 부쩍 늘어요.",
         "weekly": {
-          "week": "2026-11-09",
-          "line": "좋아하는 노래를 같이 들으면 분위기가 부드러워져요."
+          "week": "2026-11-16",
+          "line": "서로 아끼는 물건을 빌려주며 가까워져요."
         },
         "sections": {
           "year_fortune": [
@@ -7425,6 +7713,24 @@
               ]
             }
           }
+        },
+        "judgments": {
+          "pillars": null,
+          "axis:A1": "A1_positive",
+          "axis:A2": "A2_positive",
+          "axis:A3": null,
+          "axis:A4": "A4_positive",
+          "domain:A": "A_positive",
+          "axis:B1": null,
+          "axis:B2": "B2_positive",
+          "axis:B3": null,
+          "axis:B4": null,
+          "domain:B": "B_positive",
+          "axis:D1": null,
+          "axis:D2": null,
+          "axis:D3": null,
+          "axis:D4": "D4_positive",
+          "domain:D": "D_positive"
         }
       },
       "en": {
@@ -7459,8 +7765,8 @@
         "typeName": "Dawn Swallow",
         "yearFortune": "2026년은 맡을 책임이 갑자기 늘어나는 해예요. 사람을 만나 이야기하는 자리가 부쩍 늘어요.",
         "weekly": {
-          "week": "2026-11-09",
-          "line": "좋아하는 노래를 같이 들으면 분위기가 부드러워져요."
+          "week": "2026-11-16",
+          "line": "서로 아끼는 물건을 빌려주며 가까워져요."
         },
         "sections": {
           "year_fortune": [
@@ -7913,6 +8219,24 @@
               ]
             }
           }
+        },
+        "judgments": {
+          "pillars": null,
+          "axis:A1": "A1_positive",
+          "axis:A2": "A2_positive",
+          "axis:A3": null,
+          "axis:A4": "A4_positive",
+          "domain:A": "A_positive",
+          "axis:B1": null,
+          "axis:B2": "B2_positive",
+          "axis:B3": null,
+          "axis:B4": null,
+          "domain:B": "B_positive",
+          "axis:D1": null,
+          "axis:D2": null,
+          "axis:D3": null,
+          "axis:D4": "D4_positive",
+          "domain:D": "D_positive"
         }
       }
     },
@@ -7949,8 +8273,8 @@
         "typeName": "종잡을 수 없는 무쇠빛 오소리",
         "yearFortune": "2026년은 낯선 분야를 배우고 싶어지는 해예요. 혼자 생각하고 정리하는 시간이 꼭 필요해요.",
         "weekly": {
-          "week": "2026-11-09",
-          "line": "오해가 생기면 문자보다 목소리로 푸는 편이 빨라요."
+          "week": "2026-11-16",
+          "line": "늦게까지 이야기하다 보면 서로 몰랐던 면이 보여요."
         },
         "sections": {
           "year_fortune": [
@@ -8409,6 +8733,24 @@
               ]
             }
           }
+        },
+        "judgments": {
+          "pillars": null,
+          "axis:A1": "A1_negative",
+          "axis:A2": null,
+          "axis:A3": "A3_negative",
+          "axis:A4": null,
+          "domain:A": "A_negative",
+          "axis:B1": null,
+          "axis:B2": "B2_negative",
+          "axis:B3": null,
+          "axis:B4": "B4_negative",
+          "domain:B": "B_negative",
+          "axis:D1": null,
+          "axis:D2": "D2_positive",
+          "axis:D3": null,
+          "axis:D4": null,
+          "domain:D": "D_positive"
         }
       },
       "en": {
@@ -8443,8 +8785,8 @@
         "typeName": "Blended Iron Badger",
         "yearFortune": "2026년은 낯선 분야를 배우고 싶어지는 해예요. 혼자 생각하고 정리하는 시간이 꼭 필요해요.",
         "weekly": {
-          "week": "2026-11-09",
-          "line": "오해가 생기면 문자보다 목소리로 푸는 편이 빨라요."
+          "week": "2026-11-16",
+          "line": "늦게까지 이야기하다 보면 서로 몰랐던 면이 보여요."
         },
         "sections": {
           "year_fortune": [
@@ -8903,6 +9245,24 @@
               ]
             }
           }
+        },
+        "judgments": {
+          "pillars": null,
+          "axis:A1": "A1_negative",
+          "axis:A2": null,
+          "axis:A3": "A3_negative",
+          "axis:A4": null,
+          "domain:A": "A_negative",
+          "axis:B1": null,
+          "axis:B2": "B2_negative",
+          "axis:B3": null,
+          "axis:B4": "B4_negative",
+          "domain:B": "B_negative",
+          "axis:D1": null,
+          "axis:D2": "D2_positive",
+          "axis:D3": null,
+          "axis:D4": null,
+          "domain:D": "D_positive"
         }
       }
     }
