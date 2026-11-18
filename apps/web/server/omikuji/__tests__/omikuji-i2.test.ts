@@ -25,7 +25,6 @@ import { OMIKUJI_VERSES_KO, type OmikujiVerse } from "@/content/omikuji/verses.k
 import { type PreviewSpec, previewInputHash, previewSpecs } from "../../../scripts/omikuji-preview/render.mts";
 import { OMIKUJI_GRADES, type OmikujiGrade } from "../grades";
 import {
-  OMIKUJI_BURNED_PREVIEW_PATH,
   OMIKUJI_PREVIEW_SIZE,
   OMIKUJI_PREVIEW_VERSION,
   OMIKUJI_SHARE_QUERY,
@@ -69,11 +68,10 @@ describe("공유 주소와 날짜 줄", () => {
     );
   });
 
-  it("미리보기 경로는 판 이름·단계·글 번호로 만들고 재 상태는 burned.png 다", () => {
+  it("미리보기 경로는 판 이름·단계·글 번호로 만든다", () => {
     expect(OMIKUJI_PREVIEW_VERSION).toBe("v1");
     expect(OMIKUJI_PREVIEW_SIZE).toEqual({ width: 800, height: 400 });
     expect(omikujiPreviewPath("daehyung", 7)).toBe("/omikuji/og/v1/daehyung-7.png");
-    expect(OMIKUJI_BURNED_PREVIEW_PATH).toBe("/omikuji/og/v1/burned.png");
   });
 
   it("날짜가 1일이면 '1일', 두 자리 달·일이면 그대로 쓴다", () => {
@@ -107,7 +105,7 @@ const PREVIEW_POOL: Record<OmikujiGrade, OmikujiVerse[]> = {
 };
 
 describe("미리보기 입력 목록과 해시", () => {
-  it("내린 글이 섞인 풀이면 글마다 <단계>-<번호>.png 한 장씩과 burned.png 한 장이 나온다", () => {
+  it("내린 글이 섞인 풀이면 글마다 <단계>-<번호>.png 한 장씩이 나온다", () => {
     expect(previewSpecs(PREVIEW_POOL).map((spec) => spec.file)).toEqual([
       "daeun-1.png",
       "daeun-2.png",
@@ -117,20 +115,11 @@ describe("미리보기 입력 목록과 해시", () => {
       "sohyung-1.png",
       "junghyung-1.png",
       "daehyung-4.png",
-      "burned.png",
     ]);
   });
 
-  it("재 상태 입력은 단계 이름·시조·수묵화 칸이 null 이고 글 입력은 그 단계 수묵화 파일 이름을 담는다", () => {
+  it("글 입력은 그 단계 수묵화 파일 이름을 담는다", () => {
     const specs = previewSpecs(PREVIEW_POOL);
-    expect(specs.find((spec) => spec.file === "burned.png")).toEqual({
-      file: "burned.png",
-      gradeName: null,
-      sijo: null,
-      inkFile: null,
-      footer: "교차운세 crossfate.app",
-      version: "v1",
-    });
     expect(specs.find((spec) => spec.file === "daeun-2.png")).toEqual({
       file: "daeun-2.png",
       gradeName: "대운",
@@ -169,10 +158,9 @@ function pngSize(file: string): { width: number; height: number } | null {
 // 필수 게이트 시험 이름은 ADR-0041 6절 그대로다. 문구를 고치고 그림을 다시 그리지 않으면 여기서 막힌다.
 describe("미리보기 그림 자산", () => {
   it("omikuji preview assets match pool", () => {
-    const pagePaths = [
-      ...OMIKUJI_GRADES.flatMap((grade) => OMIKUJI_VERSES_KO[grade].map((verse) => omikujiPreviewPath(grade, verse.no))),
-      OMIKUJI_BURNED_PREVIEW_PATH,
-    ];
+    const pagePaths = OMIKUJI_GRADES.flatMap((grade) =>
+      OMIKUJI_VERSES_KO[grade].map((verse) => omikujiPreviewPath(grade, verse.no)),
+    );
     expect(pagePaths.length).toBeGreaterThan(1);
     expect(pagePaths.filter((page) => pngSize(path.join(PUBLIC_DIR, page))?.width !== 800)).toEqual([]);
     expect(pagePaths.filter((page) => pngSize(path.join(PUBLIC_DIR, page))?.height !== 400)).toEqual([]);

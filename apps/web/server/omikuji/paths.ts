@@ -44,8 +44,6 @@ export function omikujiPreviewPath(grade: OmikujiGrade, verseNo: number): string
   return `/omikuji/og/${OMIKUJI_PREVIEW_VERSION}/${grade}-${verseNo}.png`;
 }
 
-export const OMIKUJI_BURNED_PREVIEW_PATH = `/omikuji/og/${OMIKUJI_PREVIEW_VERSION}/burned.png`;
-
 /** 공유 페이지 날짜 줄. '2026-12-01' 을 '2026년 12월 1일에 뽑은 운세' 로 쓴다(월·일의 앞 0 은 뗀다). */
 export function formatDrawDateKo(kstDay: DateKey): string {
   const [year, month, day] = kstDay.split("-");
