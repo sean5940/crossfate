@@ -87,7 +87,8 @@ const HEAD_ALLOWED_KEYS = { ...REWARD_EVENT_PARAMS, reward_ad_granted: ["product
 /** 머리: 네 이벤트 매개변수 이름과, 동의한 대역이 직접 부른 이벤트를 잡는지. `part` 는 실패 메시지를 TC 부분마다 다르게 한다. */
 function expectHead(part: string): void {
   for (const name of REWARD_EVENTS) {
-    expect(PARAMS[name], `TC-009 ${part} 머리: ANALYTICS_EVENT_PARAMS.${name}`).toEqual(HEAD_ALLOWED_KEYS[name]);
+    // 키 순서는 뜻이 없어 정렬해 견준다(새 키를 어디에 끼워 넣어도 같은 집합이면 맞다).
+    expect([...(PARAMS[name] ?? [])].sort(), `TC-009 ${part} 머리: ANALYTICS_EVENT_PARAMS.${name}`).toEqual([...HEAD_ALLOWED_KEYS[name]].sort());
   }
   const head = installGa4();
   send("reward_ad_start", { product: "luck-deep", surface: "detail", locale: "ko" });

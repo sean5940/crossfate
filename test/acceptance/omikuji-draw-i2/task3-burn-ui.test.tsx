@@ -463,11 +463,12 @@ it(`${TC11} 네 이벤트의 모든 매개변수 값에 토큰·뽑기 ID·요�
   const block = one(document, key("02.burn_block"), "02.burn_block");
   revealAround(io.observed, block, 0.6, reveal);
   const requestId = await burnThrough(scene);
-  const shareId = await scene.world.store.ensureShareId(scene.rec.drawId);
+  // 흐름 중에 붙은 공유 ID 만 새어 나갈 수 있다. 새로 만들지 않고 저장소에 있는 것을 읽는다.
+  const shareIds = (await scene.world.store.listShareRows()).map((row) => (row as { shareId: string }).shareId);
 
   for (const name of BURN_EVENTS) expect(ga4.eventsNamed(name).length, `${name} 건수`).toBeGreaterThanOrEqual(1);
   const values = BURN_EVENTS.flatMap((name) => ga4.eventsNamed(name).map((call) => JSON.stringify(userParams(call))));
-  const found = [...leaks(scene.rec), requestId, shareId].filter((secret) => values.some((value) => value.includes(secret)));
+  const found = [...leaks(scene.rec), requestId, ...shareIds].filter((secret) => values.some((value) => value.includes(secret)));
   expect(found, "이벤트 매개변수에 나온 식별자").toEqual([]);
 });
 

@@ -24,6 +24,7 @@ import { DAY0, GRADES, GRADE_NAMES, key, oldKey, resultPathOf } from "./support/
 import { fakeServer, type FakeServer } from "./support/fake-server";
 import { norm } from "./support/helpers";
 import {
+  advance,
   createEventLog,
   flushMount,
   installAudioDouble,
@@ -113,6 +114,9 @@ function expectNoOldFailKeys(container: HTMLElement, label: string): void {
 
 /** 실패 화면을 본 뒤 「다시 시도」 를 한 번 눌러 같은 요청 키로 1건 더 나가고 발급되는지 본다. 가짜 서버는 정상 모드여야 한다. */
 async function retryOnce(container: HTMLElement, server: FakeServer, world: OmikujiTestWorld, label: string): Promise<void> {
+  // 가짜 타이머 아래라 타이머로 거는 자동 재전송은 시간을 앞당겨야 드러난다. 30초를 흘려도 요청이 1건이어야 한다.
+  advance(30_000);
+  await pause(30);
   expect(server.requests, `${label} 다시 시도 전까지 나간 요청 수`).toHaveLength(1);
   const failedKey = requestKeyOf(server, 0);
   const retry = allByKey(container, key("01.retry_button"))[0] ?? null;

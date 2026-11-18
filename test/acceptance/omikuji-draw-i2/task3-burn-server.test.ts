@@ -306,7 +306,8 @@ function runCases(db: DbKind): void {
     expect(res.body, "응답 본문").toMatchObject({ status: "created" });
     const requestId = String((res.body as { requestId?: unknown }).requestId);
     expect(BURN_REQUEST_ID_PATTERN.test(requestId), `요청 ID 꼴 ${requestId}`).toBe(true);
-    expect("setCookie" in res, "응답의 setCookie").toBe(false);
+    // 쿠키를 쓰지 않는다는 뜻이다. 칸이 없거나 null 이면 된다(발급 처리기처럼 setCookie: null 을 내도 맞다).
+    expect((res as { setCookie?: unknown }).setCookie ?? null, "응답의 setCookie").toBeNull();
 
     const status = await must("상태 처리기", () => handleBurnStatus(statusReq(requestId, TOKEN_A), requestId, burnDeps(world, "ad")));
     expect(status.body, "상태 응답").toEqual({ status: "pending" });

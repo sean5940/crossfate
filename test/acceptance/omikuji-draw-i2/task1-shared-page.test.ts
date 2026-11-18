@@ -219,8 +219,10 @@ describe.each(DB_KINDS)("TC-omikuji-draw-i2-007 결과별 공유 페이지 (%s)"
     ["03.sijo_chojang", "03.sijo_jungjang", "03.sijo_jongjang"].forEach((name, index) => {
       expect(anonymous.all(key(name)), `${name} 요소 수`).toHaveLength(1);
       expect(anonymous.text(key(name)), `${name} 글`).toBe(norm(lines[index] as string));
+      expect(art?.querySelector(`[data-ux-key="${key(name)}"]`) ?? null, `${name} 가 화선지 판 안에 있다`).not.toBeNull();
     });
     const order = anonymous.keys();
+    expect(order.indexOf(key("03.ink_art")), "수묵화가 초장 앞").toBeLessThan(order.indexOf(key("03.sijo_chojang")));
     expect(order.indexOf(key("03.sijo_chojang")), "초장이 중장 앞").toBeLessThan(order.indexOf(key("03.sijo_jungjang")));
     expect(order.indexOf(key("03.sijo_jungjang")), "중장이 종장 앞").toBeLessThan(order.indexOf(key("03.sijo_jongjang")));
     expect(anonymous.text(key("03.reading_summary")), "풀이 요약").toBe(norm(firstSentence(verse?.reading ?? "")));
@@ -366,7 +368,7 @@ describe.each(DB_KINDS)("TC-omikuji-draw-i2-020 공유 페이지는 쿠키를 �
     expect(pages[2]?.html, "TOKEN_B 쿠키로 연 화면").toBe(pages[0]?.html);
     expect(views[1], "TOKEN_A 쿠키의 보기").toEqual(views[0]);
     expect(views[2], "TOKEN_B 쿠키의 보기").toEqual(views[0]);
-    expect(Object.keys(views[0] ?? {}).sort(), "보기 키 집합").toEqual(VIEW_KEYS);
+    expect(Object.keys(views[0] ?? {}).sort(), "보기 키 집합").toEqual([...VIEW_KEYS].sort());
     for (const page of pages) {
       expect(page.keys().filter((name) => name.startsWith(key("02."))), "결과 화면 Key").toEqual([]);
     }

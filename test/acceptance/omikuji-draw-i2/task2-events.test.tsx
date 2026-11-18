@@ -66,6 +66,7 @@ import {
   until,
   type ResultTarget,
 } from "./support/task2";
+import { watchGa4Fetch } from "./support/task3";
 import { makeWorld, seed, type OmikujiTestWorld } from "./support/world";
 
 // 루트 node_modules 에는 next 와 server-only 가 없고 apps/web 에만 있다. 대체 키는 apps/web 쪽 실제 파일 경로다.
@@ -251,13 +252,15 @@ describe("TC-omikuji-draw-i2-014 omikuji_draw", () => {
     swapToDeniedDocument(ga4);
     const world = makeWorld("memory");
     const server = fakeServer({ world, random: createSeededRandom(5) });
+    // 가짜 서버가 요청 세기 대역의 fetch 를 덮으므로 GA4 주소로 가는 fetch 는 그 위에서 따로 센다.
+    const ga4Fetch = watchGa4Fetch();
     const target = await drawViaPanel({ via: "shake", remaining: 3, lastResultPath: null, consent: "denied" });
     await renderResultPage(world, server.token(), "pay", target, "denied");
     await flushMount();
     await pause(60);
 
     expect(await world.store.listDrawRows(), "(다) 거부 문맥에서 발급된 행").toHaveLength(1);
-    expect(ga4Total(), "(다) GA4 요청 합").toBe(0);
+    expect(ga4Total() + ga4Fetch.count(), "(다) GA4 요청 합").toBe(0);
     expect(viewEventCount("omikuji_draw"), "(다) dataLayer 의 omikuji_draw 항목 수").toBe(0);
   });
 });
