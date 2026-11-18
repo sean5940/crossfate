@@ -30,4 +30,25 @@ describe("반응 항목 키", () => {
     // 반응 항목이 하나도 없으면 키 대조와 본문 대조가 빈 목록끼리만 견준다.
     expect(checked).toBeGreaterThan(0);
   });
+
+  it("창작자 본문은 항목 키로 빼도 지금의 앞 n 개를 뺀 나머지와 같다", async () => {
+    // 세부형 문장이 아직 없어 반응 항목은 앞 n 개다. 한 결과 안에서 항목 키가 겹치면 키 기준 제거가 더 많이 뺀다.
+    for (const { id, input } of syntheticSample604()) {
+      const reading = await buildResultReading(input, "ko", REGRESSION_REFERENCE_TIME, { subtypeSentences: false });
+      const { features, others } = reading.personality;
+      const items = selectReactionItems(features);
+
+      const body = personalityBodySentences(reading.personality, items);
+
+      expect(body, id).toEqual([...features.slice(items.length), ...others]);
+    }
+  });
+
+  it("세부형의 대유형 키는 화면 유형 키와 같다", async () => {
+    for (const { id, input } of syntheticSample604()) {
+      const reading = await buildResultReading(input, "ko", REGRESSION_REFERENCE_TIME);
+
+      expect(reading.subtype.typeKey, id).toBe(reading.typeKey);
+    }
+  });
 });
