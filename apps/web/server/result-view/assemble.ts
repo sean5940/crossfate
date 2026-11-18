@@ -12,7 +12,7 @@ import type { ReportView } from "../open-step/report-view";
 import type { ReactionValue } from "../reactions/reaction-store";
 import { fieldItemOf } from "./fixed-judgments";
 import { pickFortuneSummary } from "./fortune-summary";
-import { pickReactionItems } from "./reaction-items";
+import { personalityBodySentences, selectReactionItems } from "./reaction-items";
 import type { ReactionItem } from "./reaction-items";
 import type { ReadingSentence, ResultReading } from "./result-reading-source";
 import { buildSectionGroups } from "./section-groups";
@@ -33,6 +33,8 @@ export type FoldedSectionModel =
       sentences: readonly string[];
       /** 모양 없는 묶음에 드는 문장 구간. 묶음 없는 구획에는 키가 없다. */
       groupRuns?: readonly SentenceGroupRun[];
+      /** 세부형 문장 묶음 구간(ADR-0039 2.5). 세부형 문장이 없는 구획에는 키가 없다. */
+      subtypeRuns?: readonly SubtypeRun[];
     }
   | { id: string; title: string; kind: "custom"; sourceNotes?: readonly SourceNoteModel[] };
 
@@ -92,6 +94,28 @@ export function sentenceGroupRuns(
   return runs;
 }
 
+/** 세부형 문장이 드는 묶음(ADR-0039 6절). 성격 설명 구획은 `subtype_personality`, 재물 구획은 `subtype_wealth` 다. */
+export type SubtypeGroup = "subtype_personality" | "subtype_wealth";
+
+/** 문장 목록 `[start, end)` 연속 구간 하나가 세부형 묶음 하나에 든다. */
+export interface SubtypeRun {
+  group: SubtypeGroup;
+  start: number;
+  end: number;
+}
+
+/**
+ * 세부형 출처 문장의 연속 구간을 낸다. `splitAt`(판정 묶음 경계)에서 구간을 자른다.
+ * 결과 읽기에 세부형 출처 문장이 아직 없어 지금은 빈 목록을 낸다. 문장을 바꾸는 task 가 채운다.
+ */
+export function subtypeRunsOf(
+  _sentences: readonly ReadingSentence[],
+  _group: SubtypeGroup,
+  _splitAt?: readonly number[],
+): readonly SubtypeRun[] {
+  return [];
+}
+
 export interface ResultBodyModel {
   fortuneSummary: { title: string; lines: readonly string[]; birthTimeNotice: string | null };
   /** 유료 안내 자리를 렌더 트리에 둘지. 페이지가 판매 제안(`locale_closed` 면 자리 없음)과 구매 여부로 정한다(ADR-0012 2절·ADR-0021). */
@@ -138,7 +162,7 @@ export function assembleResultBody(input: {
   monetization?: MonetizationSlot;
 }): ResultBodyModel {
   const { reading, isCreator, saved, messages } = input;
-  const items = isCreator ? pickReactionItems(reading.personality.features) : [];
+  const items = isCreator ? selectReactionItems(reading.personality.features) : [];
   const timingKey = timingItemKey(reading.timing.band);
   // 창작자면 반응 묶음이 늘 있다. 성격 특징이 3개 미만이어도 시기 항목을 둘 목록이 필요하다(ADR-0027 2.3).
   const reactions = isCreator
@@ -150,7 +174,8 @@ export function assembleResultBody(input: {
       }
     : null;
 
-  const personalitySentences = [...reading.personality.features.slice(items.length), ...reading.personality.others];
+  const personalitySentences = personalityBodySentences(reading.personality, isCreator ? items : null);
+  // 본문 앞쪽에 남은 특징 문장 수다. 마지막 반응 항목이 다른 특징 문장으로 바뀌어도 수는 같다.
   const personalityRuns = sentenceGroupRuns(personalitySentences, {
     personalityFeatureCount: reading.personality.features.length - items.length,
   });
