@@ -7,6 +7,7 @@
  *   스텁이 던지거나 `found` 가 아니면 요소를 쓰기 전에 단언 실패로 멈춘다.
  * - 기다리기: `pause`(실제 시간)·`until`(조건이 참이 될 때까지)·`flush`(마이크로태스크와 매크로태스크 몇 바퀴)·`advanceMs`(가짜 타이머를 나눠 앞당김).
  * - 누르기: `press`(누르고 거기서 시작한 비동기 갱신이 가라앉을 때까지 기다림).
+ * - 결과 화면 대역: `placeResultDoubles`(내려받기·캔버스·클립보드·시스템 공유 대역을 한꺼번에 놓음).
  * - 소리 기록: `logAudioPlays` 는 이미 놓인 오디오 대역을 감싸 「들리는 재생」 을 이벤트 기록에도 쌓는다.
  *
  * 놓은 대역은 `resetBrowserDoubles()`(`resetWidgetWorld()` 가 부른다)가 걷는다.
@@ -15,10 +16,19 @@
 import { act, fireEvent, type RenderResult } from "@testing-library/react";
 import { expect, vi } from "vitest";
 
-import { replaceProperty, trackRestore } from "../../omikuji-draw/support/browser-doubles";
+import { replaceProperty, trackRestore, type CanvasDouble } from "../../omikuji-draw/support/browser-doubles";
 
 import { React } from "../../../../integration_test/acceptance/open-to-unlock/support/web-modules";
 
+import {
+  installCanvasDouble,
+  installClipboardDouble,
+  installDownloadDouble,
+  installShareDouble,
+  type ClipboardDouble,
+  type DownloadDouble,
+  type ShareDouble,
+} from "./browser";
 import type { EventLog } from "./ga4";
 import { expectOk, outcomeOf, pathOf, pd } from "./helpers";
 import type { OmikujiTestWorld } from "./world";
@@ -85,6 +95,31 @@ export function logAudioPlays(log: EventLog): void {
     return inner.call(this);
   });
   trackRestore(undo);
+}
+
+export interface ResultDoubleOptions {
+  /** 클립보드 쓰기 문맥이다. 기본은 허용이다. */
+  clipboard?: "allow" | "deny" | "none";
+  /** 시스템 공유 문맥이다. 기본은 없음이고 `resolve` 는 공유를 마치며 `abort` 는 `AbortError` 로 끝난다. */
+  share?: "none" | "resolve" | "abort";
+  /** 참이면 캔버스 `toBlob` 이 `null` 을 내 이미지 만들기가 실패한다. */
+  toBlobNull?: boolean;
+}
+
+export interface ResultDoubles {
+  clipboard: ClipboardDouble;
+  share: ShareDouble;
+  download: DownloadDouble;
+  canvas: CanvasDouble;
+}
+
+/** 결과 화면의 저장·복사·공유가 쓰는 브라우저 대역(내려받기·캔버스·클립보드·시스템 공유)을 한꺼번에 놓는다. 걷기는 `resetWidgetWorld()` 가 한다. */
+export function placeResultDoubles(options: ResultDoubleOptions = {}): ResultDoubles {
+  const download = installDownloadDouble();
+  const canvas = installCanvasDouble(options.toBlobNull === true ? { toBlobNull: true } : {});
+  const clipboard = installClipboardDouble({ mode: options.clipboard ?? "allow" });
+  const share = options.share === undefined || options.share === "none" ? installShareDouble({ supported: false }) : installShareDouble({ outcome: options.share });
+  return { clipboard, share, download, canvas };
 }
 
 export interface PanelOptions {
