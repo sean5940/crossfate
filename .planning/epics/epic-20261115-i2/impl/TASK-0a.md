@@ -1,0 +1,38 @@
+# impl/TASK-0a — 대조표 출처 칸, ADR-0040 6절 심볼, 바꾸기 전 기준
+
+## 판정 요약
+
+- 지금 판정할 것: 범위 안 15행을 모두 `source.kind: 'none'`(자체 해석)으로 정했다. 그래서 대상 판정이 0개다(`TARGET_SYSTEMS`·`FIXED_SYSTEMS`·`DEPENDENT_SYSTEMS`·`TARGET_TRAIT_AXES` 가 모두 빈 목록). task V5(3)·ADR-0040 N절 「대상 판정 0개」 에 걸려 대조표와 기준을 커밋한 채 `needs_human` 으로 멈춘다.
+- 까닭 둘:
+  1. 읽은 후보 문헌이 이 판정들의 두 쪽(발산·축적, 고정·변동 수입, 조직·독립 등)을 십신 조건으로 가르는 대목을 적지 않았다. 고전은 재성으로 부자인가를, 관성으로 귀한가를 가르고, 성정은 오행 편고·지지 조합으로 말한다.
+  2. 구조 문제: 모든 소축 판정 값은 사주·서양 점성술·수비학·태국 점성술 네 체계 점수의 평균이다(`packages/axes/src/definitions.ts` 30~51행 `participants`, `packages/axes/src/index.ts` `scoresFor`). 사주 문헌 한 대목으로는 같은 출생 입력의 판정 값을 손으로 셀 수 없다. ADR-0040 2.1 「규칙을 적었다」 정의를 어느 문헌도 채울 수 없는 구조다. 영역 행은 소축 평균이라 같다.
+- 사람이 정할 것: (a) 이 증분을 「대상 판정 0개」 로 닫고 출처 줄(자체 해석 표기)만 내보낸다 / (b) 「판정 값」 을 사주 규칙 몫(`packages/axes/src/rules/saju.ts`)으로 좁혀 다시 대조한다(ADR 개정). 워커는 (b) 를 스스로 고르지 않았다.
+- UI: 화면 파일은 바꾸지 않는다. `SourceNote.tsx` 는 `null` 을 내는 스텁이다.
+
+## 1. 읽은 문헌 (행 고르기 근거)
+
+| 후보 | 판본 | 읽은 대목 | 결과 |
+|---|---|---|---|
+| 『자평진전』 | 공개 판본 없음 | 위키문헌 자평진전·자평진전평주 제목 세 가지 404, ctext.org 는 자동 접근 차단 화면 | 직접 읽지 못해 고르지 않음(ADR-0040 2.1). 김승종·김기승(2021)이 옮긴 정관·식신·편관·상관 장 구절은 대귀격 판단이다. 인용만 보고 고르지 않는다 |
+| 『적천수』 | 위키문헌 https://zh.wikisource.org/wiki/%E6%BB%B4%E5%A4%A9%E9%AB%93 (집요본, 1.1~1.42) | 34 성정론, 38 육친론, 41 귀천빈부길흉수요론 | 성정은 오행 편고·지지 조합·양인국 조건, 재는 부와 빈·처, 관성은 귀함. 15행 판정의 두 쪽을 가르는 조건 없음 |
+| 『적천수천미』 하지장 | 김승종·김기승(2021) 「『자평진전』, 『적천수』의 부·귀 해석체계 특징 고찰」, Industry Promotion Research 6(3):71-78, https://koreascience.kr/article/JAKO202123861770326.page | 재기통문 일곱 조건(74쪽), 관성이회 일곱 조건(75쪽) | 부자인가·귀한가의 판단. 수입 형태·축적·위험·시기·소속·성장·인정·압박 내성 조건 없음 |
+| 공개 논문(성격) | 홍성규 외(2020) 「상담 장면에서의 명리의 활용에 대한 국내 연구 동향 분석」, J of Oriental Neuropsychiatry 31(4):289-299, https://www.koreascience.kr/article/JAKO202008848920442.pdf | 293쪽 MBTI 외향·내향 비교 연구 요약, 294~295쪽 직업 연구 | 외향·내향을 오행 개수 비율로 견준 연구를 요약할 뿐 판정 조건 없음(통계 검정도 없다고 적음) |
+| 참고(후보 밖) | 『연해자평』 위키문헌 https://zh.wikisource.org/wiki/%E6%B7%B5%E6%B5%B7%E5%AD%90%E5%B9%B3 | 정재론·편재론 | 편재를 「재물에 인색하지 않다」 로만 말하고 정재 쪽 대응 조건이 없다. 후보 목록 밖이라 고르지 않음 |
+
+## 2. 범위 안 행
+
+- 15행: `axis:A1`~`A4`·`domain:A`(성격), `axis:B1`~`B4`·`domain:B`(재물), `axis:D1`~`D4`·`domain:D`(사업). 1증분 16행에서 기둥(`pillars`)을 뺀 수와 같다. 성격 행의 판정 단위는 소축 넷과 영역 하나다(유형 판정 행은 1증분처럼 없다).
+- 사업 행을 영역 D(일)로 본 1증분 가정: 결과 화면 직업 구획 id 가 `domain_d` 라 맞다.
+
+## 3. Batch
+
+- batch 1: 대조표 타입·칸·함수, 행 15개 `nameEn`·`source`·`codeRule`, `fixed-judgments.ts` 목록, `ux-key.ts`, 출처 줄 스텁 둘, i18n 고정 문구, 단위 시험(`judgment-audit.test.ts` 더한 단언, `source note copy passes korean sentence guard`, `adr-0040-exports.test.ts`), 1증분 엔지니어 시험의 바뀐 상수 단언.
+- batch 2: 시험 도움 `judgment-base.ts`·`source-note-screen.ts`, `judgment-regression.ts`(`judgments` 칸, `JUDGMENT_BASE_COMMIT`), `legacy-results.ts` 경로, 스크립트 `dump-judgment-base.ts`(판정 코드 해시 가드)와 그것이 쓰는 기준 파일 넷.
+
+## 6. 자가검증 기록
+
+(batch 마다 아래에 적는다)
+
+| batch | V 대조 | graphify | revert-to-red | 테스트 |
+|---|---|---|---|---|
+| 1 | 이 batch 에 매핑된 V 표가 이 문서에 없어 brief 의 범위 7항목으로 대조했다. 대조표 칸·함수, 행 15개 칸, 목록 상수, UX Key, 스텁 둘, i18n 문구는 `unit` 으로 돌았다(typecheck·lint·build 포함 green). 전체 시험 게이트는 이 batch 파일과 무관한 법 문서 시험 다섯(`legal.test.ts`·`legalAgeClause.test.ts`·`privacy-placement.test.ts`·`reaction-privacy-page.test.ts`·`age-gate.test.ts`)이 빨개서 red 다 | skip: 이 작업트리에 `.planning/graphify-out/graph.json` 이 없다. 대신 Grep 으로 `JudgmentAuditRow`·`fixedJudgmentUxKey` 사용처를 훑었다. `JudgmentAuditRow` 필수 칸 추가에 맞춰 만드는 쪽 둘(`row-builders.ts`·`rows-pillars.ts`)과 시험 합성 행 둘(`judgment-audit.test.ts`·`judgment-fixtures.test.ts`)을 고쳤고, `fixedJudgmentUxKey` 는 caller 가 시험 셋과 관측기 하나다 | `targetSystems` 의 `literature` 판정을 `none` 으로 임시로 뒤집으면 `judgment-audit.test.ts`·`target-trait-axes.test.ts` 세 건이 빨개졌고 되돌려 green 이다 | 테스트: `packages/narrate/src/__tests__/judgment-audit.test.ts`·`apps/web/test-support/__tests__/{adr-0040-exports,source-note-copy,target-trait-axes}.test.ts` ← brief 7항 — 케이스 22개 / 경계값 0·단위 변환 0·판정 순서 0·null 빈값 0·화면 동작 0 (대조표 칸 점검과 목록 도출이라 다섯 종류 밖이고 brief 7항이 요구한 단언이다)<br>테스트 이름: 제목 22개 대조, 걸린 것 없음<br>케이스 판단: 시나리오 22개 = 케이스 22개, 모두 brief 7항 대응<br>주석 문체: 직역·의인화·자리 0건 |
