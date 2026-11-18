@@ -13,6 +13,7 @@
  * - `installClipboardDouble({ mode })`: `allow` 는 인자를 쌓고 resolve 하고 `deny` 는 쌓고 `NotAllowedError` 로 reject 하며 `none` 은 `navigator.clipboard` 를 지운다.
  * - `installShareDouble({ supported, outcome })`: `navigator.share` 가 인자를 쌓는다. `canShare` 는 `() => true` 다. `supported: false` 는 둘을 지운다.
  * - `installDownloadDouble()`: `URL.createObjectURL`·`revokeObjectURL` 과 `HTMLAnchorElement.prototype.click` 을 기록 함수로 바꾼다.
+ * - `watchGa4Fetch()`: GA4 주소로 가는 `fetch` 호출만 세는 얇은 감싸개다. 가짜 서버를 놓은 뒤에 놓는다.
  * - `installAdWatch()`: 광고 요청 감시다. 문서에 붙는 `script[src]` 주소와 `fetch` 가 받은 주소를 모으고 `window.googletag` 가 있는지 본다.
  *   가짜 서버를 놓은 뒤에 이것을 놓는다. 가짜 서버가 `fetch` 를 통째로 바꾸므로 먼저 놓으면 감시가 사라진다.
  * - `installNavigation(log?)`: 이동 기록이다. `next/navigation` 대체(`navigationModule`)는 `navigation.ts` 에 두고 여기서 다시 내보낸다.
@@ -300,6 +301,28 @@ export function installAdWatch(): AdWatch {
     adRequests: () => [...scriptSrcs(), ...seenFetches].filter((url) => AD_HOST_RE.test(url)),
     restore,
   };
+}
+
+const GA4_HOSTS = ["googletagmanager.com", "google-analytics.com", "analytics.google.com"] as const;
+
+/**
+ * 지금 `fetch` 를 감싸 GA4 주소로 가는 호출을 센다. 그 호출은 밖으로 보내지 않고 나머지는 원래 `fetch` 로 넘긴다.
+ * 에픽 20261102 의 요청 세기(`installRequestCounters`)는 `fetch` 전체를 덮어쓰고 가짜 서버도 `fetch` 를 통째로 바꾼다.
+ * 그래서 동의 거부 문맥에서는 가짜 서버를 놓은 뒤에 이것을 놓아 GA4 주소 호출만 따로 센다.
+ */
+export function watchGa4Fetch(): { count(): number } {
+  const host = globalThis as unknown as { fetch: typeof fetch };
+  const inner = host.fetch;
+  let count = 0;
+  const undo = replaceProperty(host, "fetch", (...args: Parameters<typeof fetch>) => {
+    if (GA4_HOSTS.some((name) => urlOf(args[0]).includes(name))) {
+      count += 1;
+      return Promise.resolve(new Response(null, { status: 204 }));
+    }
+    return inner(...args);
+  });
+  trackRestore(undo);
+  return { count: () => count };
 }
 
 /** 메모리에만 담는 `Storage` 대역이다. `OmikujiDrawPanel` 의 `storage` 칸에 넘긴다. */
