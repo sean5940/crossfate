@@ -21,10 +21,10 @@ import {
   SOUND_VOLUME,
 } from "@/components/omikuji/sound";
 import { uxKeyI2 } from "@/components/omikuji/ux-key";
-import type { OmikujiVerse } from "@/content/omikuji/verses.ko";
+import { OMIKUJI_VERSES_KO, type OmikujiVerse } from "@/content/omikuji/verses.ko";
 
 import { type PreviewSpec, previewInputHash, previewSpecs } from "../../../scripts/omikuji-preview/render.mts";
-import type { OmikujiGrade } from "../grades";
+import { OMIKUJI_GRADES, type OmikujiGrade } from "../grades";
 import {
   OMIKUJI_BURNED_PREVIEW_PATH,
   OMIKUJI_PREVIEW_SIZE,
@@ -154,6 +154,35 @@ describe("미리보기 입력 목록과 해시", () => {
     expect(previewInputHash({ ...base })).toBe(previewInputHash(base));
     expect(previewInputHash({ ...base, sijo: ["가", "나", "라"] })).not.toBe(previewInputHash(base));
     expect(previewInputHash({ ...base, version: "v2" })).not.toBe(previewInputHash(base));
+  });
+});
+
+const PUBLIC_DIR = fileURLToPath(new URL("../../../public", import.meta.url));
+
+/** PNG 머리(IHDR)의 가로·세로. 파일이 없거나 서명이 PNG 가 아니면 null 이다. */
+function pngSize(file: string): { width: number; height: number } | null {
+  if (!existsSync(file)) return null;
+  const bytes = readFileSync(file);
+  if (bytes.subarray(0, 8).toString("hex") !== "89504e470d0a1a0a") return null;
+  return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) };
+}
+
+// 필수 게이트 시험 이름은 ADR-0041 6절 그대로다. 문구를 고치고 그림을 다시 그리지 않으면 여기서 막힌다.
+describe("미리보기 그림 자산", () => {
+  it("omikuji preview assets match pool", () => {
+    const pagePaths = [
+      ...OMIKUJI_GRADES.flatMap((grade) => OMIKUJI_VERSES_KO[grade].map((verse) => omikujiPreviewPath(grade, verse.no))),
+      OMIKUJI_BURNED_PREVIEW_PATH,
+    ];
+    expect(pagePaths.length).toBeGreaterThan(1);
+    expect(pagePaths.filter((page) => pngSize(path.join(PUBLIC_DIR, page))?.width !== 800)).toEqual([]);
+    expect(pagePaths.filter((page) => pngSize(path.join(PUBLIC_DIR, page))?.height !== 400)).toEqual([]);
+
+    const dir = path.join(PUBLIC_DIR, "omikuji/og", OMIKUJI_PREVIEW_VERSION);
+    const specs = previewSpecs();
+    const manifest: unknown = JSON.parse(readFileSync(path.join(dir, "manifest.json"), "utf8"));
+    expect(manifest).toEqual(Object.fromEntries(specs.map((spec) => [spec.file, previewInputHash(spec)])));
+    expect(readdirSync(dir).sort()).toEqual([...specs.map((spec) => spec.file), "manifest.json"].sort());
   });
 });
 
