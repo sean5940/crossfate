@@ -7,7 +7,7 @@ TASK-0a(스텁·공용 값·확인 기록) 워커가 읽는다. 인용(`> `)은 
 | decisions/adr/0046-close-i4-findings.md | 52043f3cb9ea4cd13b30257fe9e811d881a3fea5 |
 | decisions/uxdr/0038-save-status-single-place.md | b5a57deacb717de4fe8fa130cc5079c9fdf3bab2 |
 | epics/omikuji-draw-i5/prd.md | 1e8db97bf6e0489f673b098be944858083898672 |
-| epics/omikuji-draw-i5/test-plan.md | fb0e0cdcb31db46bf51c0788dbd5b4ab89c19925 |
+| epics/omikuji-draw-i5/test-plan.md | 5e17525bd925c8d7eca40ec1208d1153236f1999 |
 | epics/omikuji-draw-i5/ux/keys.md | 96e97a7d4a0b9f246a93af9390a11849a8e59aff |
 
 ## 1. ADR-0046 6절 공개 API 시그니처(원문)

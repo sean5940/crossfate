@@ -6,7 +6,7 @@ TASK-1(옛 Key 정리·흉 끝맺음 기준·저장 상태 문단·이벤트 규
 |---|---|
 | decisions/adr/0046-close-i4-findings.md | 52043f3cb9ea4cd13b30257fe9e811d881a3fea5 |
 | decisions/uxdr/0038-save-status-single-place.md | b5a57deacb717de4fe8fa130cc5079c9fdf3bab2 |
-| epics/omikuji-draw-i5/test-plan.md | fb0e0cdcb31db46bf51c0788dbd5b4ab89c19925 |
+| epics/omikuji-draw-i5/test-plan.md | 5e17525bd925c8d7eca40ec1208d1153236f1999 |
 | epics/omikuji-draw-i5/analytics-spec.md | b18a00073572dd731ff3bd7ca4f43ae647084cdc |
 
 ## 1. ADR-0046 2.1 옛 UX Key 정리와 Key 이동(원문)

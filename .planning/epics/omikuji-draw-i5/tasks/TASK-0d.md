@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-19
 last-reviewed: 2026-11-19
-status: todo
+status: done
 epic-key: omikuji-draw-i5
 task-id: TASK-0d
 deps: [TASK-0a]
@@ -22,6 +22,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-omikuji-draw-i5-TASK-0d-51f40bbfa3a1
 ---
 
 # TASK-0d: 테스트 계획의 자동 TC 열을 인수 테스트로 쓰고 시험 환경을 확인하는 env 시험을 두며, 앞 증분 인수 시험의 저장 상태 문단 Key 이름을 i5 로 바꾼다
@@ -66,3 +67,21 @@ superseded-by: null
 - 이 task 가 인수 테스트를 쓰는 까닭: lite 규칙은 TASK-0a(엔지니어)가 쓰게 하지만 이 저장소의 인수 시험 경로는 QA 소유다. 자동 TC 가 아홉이라 TASK-0p 로 나누지 않는다.
 - 이름 바꾸기를 이 task 가 하는 까닭: TASK-1 이 Key 를 옮기면 앞 증분 인수 시험이 깨지는데 엔지니어 task 는 QA 소유 시험을 고칠 수 없다. ADR 2.1 은 「같은 변경」 이라 적었지만 소유 경로 때문에 앞 task 로 옮겼다(sdlc-plan 처리 절차 4).
 - 남은 위험: TC-003 의 저장 실패 진입점(`toBlob` 이 `null`)과 TC-009 의 `checkoutFlowScreenElement` 는 앞 증분 시험 도우미가 쓰던 꼴을 옮긴다. Source 에 없으면 `BLOCK_REASON=spec_gap` 으로 멈춘다. TC-001 (2) 는 S4a 주대로 범위를 넓힌다.
+
+### blocked 사유 (2026-11-19)
+
+멈춘 이유: 인수 테스트가 assertion 실패로만 red 가 아니거나 테스트가 없는 TC 가 있거나 --exclude-tags acceptance 실행이 green 이 아니다 (`red_first_missing`)
+재개 조건: 인수 테스트를 assertion 실패로 red 가 되게 고치고 나머지 테스트를 green 으로 맞춘 뒤 todo 로 되돌린다
+근거: PR #760 · head c8314f7 · tests: {"counts": {"TC-omikuji-draw-i5-001": 3, "TC-omikuji-draw-i5-002": 6, "TC-omikuji-draw-i5-003": 1, "TC-omikuji-draw-i5-004": 1, "TC-omikuji-draw-i5-005": 5, "TC-omikuji-draw-i5-006": 3, "TC-omikuji-draw-i5-007": 6, "TC-omikuji-draw-i5-008": 2, "TC-omikuji-draw-i5-009": 3}, "exclude_green": true, "exclude_run": 5556, "load_errors": [], "mode": "red_first", "preserved": ["TC-omikuji-draw-i5-004", "T… · 검증: sdlc_task_verify (2026-11-19)
+
+### blocked 사유 (2026-11-19)
+
+멈춘 이유: 메인 루트 설정으로 다시 돌린 게이트가 red 다 (`gate_red`)
+재개 조건: 게이트 red 원인을 고친 커밋을 PR 브랜치에 올린 뒤 todo 로 되돌린다
+근거: PR #760 (https://github.com/sean5940/crossfate/pull/760) · head 51f40bb · 게이트: GATE_VERIFY_RESULT=red checks=5 sha=51f40bbf tree=f6879d913d882a855bacebeb31f87c1447047191 tests=unset · 실패: gate: corepack pnpm build · 검증: ultra_verify (2026-11-19)
+
+### blocked 사유 (2026-11-19)
+
+멈춘 이유: 워커가 런타임 도구(SDK·네트워크·권한)를 쓰지 못했거나 risk:high 검토에 필요한 교차 런타임을 쓸 수 없다 (`runtime_unavailable`)
+재개 조건: 런타임 환경을 고친 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=runtime_unavailable · 워커가 적은 이유: 마지막 줄 직전 이유: 게이트 `build` 단계가 asdf 심의 `pnpm` 부재(nodejs 22.23.4 설치본)로 실패하며, 코드나 QA 소유 범위로 고칠 수 없다. · 세션 8a07deb1-257f-4414-a2d5-84ce3a250822 · 기록: ultra_run_one (2026-11-19)

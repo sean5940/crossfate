@@ -5,7 +5,7 @@ TASK-2(소리 `unlock` 한 번 규칙·뽑기 화면 첫 효과음) 워커가 �
 | 원본(Product) | git_blob |
 |---|---|
 | decisions/adr/0046-close-i4-findings.md | 52043f3cb9ea4cd13b30257fe9e811d881a3fea5 |
-| epics/omikuji-draw-i5/test-plan.md | fb0e0cdcb31db46bf51c0788dbd5b4ab89c19925 |
+| epics/omikuji-draw-i5/test-plan.md | 5e17525bd925c8d7eca40ec1208d1153236f1999 |
 
 ## 1. ADR-0046 2.4 소리(원문)
 

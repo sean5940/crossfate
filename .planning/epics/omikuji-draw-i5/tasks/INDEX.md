@@ -38,9 +38,9 @@ python3 ~/.ai-config/scripts/task_index_sync.py verify omikuji-draw-i5   # 어�
 
 | Task | 제목 | 상태 | 의존성 | 검증 항목 수 |
 |---|---|---|---|---|
-| [TASK-0a](./TASK-0a.md) | ADR-0046 6절 새 심볼을 스텁으로 두고 여러 task 와 시험이 함께 쓰는 값(`uxKeyI5`·`hyungPoolWithClosings`)은 실제로 채우며, ADR N절 확인 항목 여섯을 Source 에서 확인해 적는다 | todo | _N/A_ | 4 |
-| [TASK-0d](./TASK-0d.md) | 테스트 계획의 자동 TC 열을 인수 테스트로 쓰고 시험 환경을 확인하는 env 시험을 두며, 앞 증분 인수 시험의 저장 상태 문단 Key 이름을 i5 로 바꾼다 | todo | TASK-0a | 5 |
-| [TASK-0m](./TASK-0m.md) | 진입 웨이브(스텁·공용 값·인수 테스트·옛 인수 시험 Key 이름 바꾸기)가 epic root 에 머지된 것을 확인하는 머지 게이트 | todo | TASK-0a, TASK-0d | 2 |
+| [TASK-0a](./TASK-0a.md) | ADR-0046 6절 새 심볼을 스텁으로 두고 여러 task 와 시험이 함께 쓰는 값(`uxKeyI5`·`hyungPoolWithClosings`)은 실제로 채우며, ADR N절 확인 항목 여섯을 Source 에서 확인해 적는다 | done | _N/A_ | 4 |
+| [TASK-0d](./TASK-0d.md) | 테스트 계획의 자동 TC 열을 인수 테스트로 쓰고 시험 환경을 확인하는 env 시험을 두며, 앞 증분 인수 시험의 저장 상태 문단 Key 이름을 i5 로 바꾼다 | done | TASK-0a | 5 |
+| [TASK-0m](./TASK-0m.md) | 진입 웨이브(스텁·공용 값·인수 테스트·옛 인수 시험 Key 이름 바꾸기)가 epic root 에 머지된 것을 확인하는 머지 게이트 | done | TASK-0a, TASK-0d | 2 |
 | [TASK-1](./TASK-1.md) | 옮긴 UX Key 목록을 채우고 소스 훑기 시험을 두며, 흉 끝맺음 기준을 걷혀요 0편으로 조이고 양성 대조 시험을 두며, 저장 상태 문단을 i5 Key 의 늘 있는 한 자리로 고치고, 이벤트 규격·수묵화 파일이 지켜지는지 확인한다 | todo | TASK-0m | 8 |
 | [TASK-2](./TASK-2.md) | 소리 `unlock` 을 요소마다 한 번만 풀게 하고 켜짐이 저장된 브라우저의 「흔들기 시작」·「꾹 눌러서 뽑기」 누름 첫 줄에서 소리를 풀어 첫 효과음이 거부되지 않게 한다 | todo | TASK-0m | 7 |
 

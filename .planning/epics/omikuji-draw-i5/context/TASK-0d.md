@@ -4,7 +4,7 @@ TASK-0d(QA)가 자동 TC 아홉(001~009)을 인수 테스트로 쓸 때 읽는�
 
 | 원본(Product) | git_blob |
 |---|---|
-| epics/omikuji-draw-i5/test-plan.md | fb0e0cdcb31db46bf51c0788dbd5b4ab89c19925 |
+| epics/omikuji-draw-i5/test-plan.md | 5e17525bd925c8d7eca40ec1208d1153236f1999 |
 | decisions/adr/0046-close-i4-findings.md | 52043f3cb9ea4cd13b30257fe9e811d881a3fea5 |
 | epics/omikuji-draw-i5/analytics-spec.md | b18a00073572dd731ff3bd7ca4f43ae647084cdc |
 

@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-19
 last-reviewed: 2026-11-19
-status: todo
+status: done
 epic-key: omikuji-draw-i5
 task-id: TASK-0a
 deps: []
@@ -18,6 +18,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-omikuji-draw-i5-TASK-0a-6712c7b2ac81
 ---
 
 # TASK-0a: ADR-0046 6절 새 심볼을 스텁으로 두고 여러 task 와 시험이 함께 쓰는 값(`uxKeyI5`·`hyungPoolWithClosings`)은 실제로 채우며, ADR N절 확인 항목 여섯을 Source 에서 확인해 적는다
