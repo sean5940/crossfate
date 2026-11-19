@@ -163,8 +163,8 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
 
   // iOS 는 누름 처리 안에서 부른 권한 요청만 받으므로 처리기 첫 문장에서 부른다.
   const startShaking = () => {
-    void requestMotionPermission(window).then((result) => dispatch({ event: { type: "permission", result } }));
     unlockIfOn();
+    void requestMotionPermission(window).then((result) => dispatch({ event: { type: "permission", result } }));
   };
 
   const holdWithSound: HoldPressHandlers = {

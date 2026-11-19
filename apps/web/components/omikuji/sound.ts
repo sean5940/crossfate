@@ -74,6 +74,7 @@ export interface SoundPlayerOptions {
 export function createSoundPlayer(options: SoundPlayerOptions = {}): SoundPlayer {
   const create = options.create ?? ((src: string) => new Audio(src));
   let audio: Record<SoundCue, HTMLAudioElement> | null = null;
+  const unlocked = new WeakSet<HTMLAudioElement>();
   const make = (cue: SoundCue): HTMLAudioElement => {
     const el = create(OMIKUJI_SOUND_SRC[cue]);
     el.volume = SOUND_VOLUME;
@@ -91,12 +92,22 @@ export function createSoundPlayer(options: SoundPlayerOptions = {}): SoundPlayer
   return {
     prepare,
     // 브라우저는 사용자가 누른 처리기 안에서 한 번 재생한 요소만 뒤에 재생해 준다. 그래서 소리 없이 한 번 틀었다 멈춘다.
+    // 요소마다 한 번만 푼다. 풀린 요소와 시도 중인 요소는 건너뛰고, 브라우저가 거부하면 풀림을 취소해 다음 호출이 다시 시도한다.
     unlock() {
       prepare();
       if (audio === null) return;
       for (const el of [audio.shake, audio.open]) {
+        if (unlocked.has(el)) continue;
+        unlocked.add(el);
         el.muted = true;
-        playQuietly(el);
+        try {
+          Promise.resolve(el.play()).catch((error: unknown) => {
+            // 곧바로 pause 하면 재생 약속이 AbortError 로 끝나는 것은 정상이라 풀림을 남긴다.
+            if ((error as { name?: string } | null)?.name !== "AbortError") unlocked.delete(el);
+          });
+        } catch {
+          unlocked.delete(el);
+        }
         el.pause();
         el.muted = false;
       }
