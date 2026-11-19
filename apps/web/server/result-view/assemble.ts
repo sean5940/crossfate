@@ -12,7 +12,7 @@ import type { ReportView } from "../open-step/report-view";
 import type { ReactionValue } from "../reactions/reaction-store";
 import { fieldItemOf } from "./fixed-judgments";
 import { pickFortuneSummary } from "./fortune-summary";
-import { personalityBodySentences, selectReactionItems } from "./reaction-items";
+import { personalityBodySentences, selectReactionItemsFor } from "./reaction-items";
 import type { ReactionItem } from "./reaction-items";
 import type { ReadingSentence, ResultReading } from "./result-reading-source";
 import { buildSectionGroups } from "./section-groups";
@@ -171,7 +171,7 @@ export function assembleResultBody(input: {
   monetization?: MonetizationSlot;
 }): ResultBodyModel {
   const { reading, isCreator, saved, messages } = input;
-  const items = isCreator ? selectReactionItems(reading.personality.features) : [];
+  const items = isCreator ? selectReactionItemsFor(reading.personality) : [];
   const timingKey = timingItemKey(reading.timing.band);
   // 창작자면 반응 묶음이 늘 있다. 성격 특징이 3개 미만이어도 시기 항목을 둘 목록이 필요하다(ADR-0027 2.3).
   const reactions = isCreator
