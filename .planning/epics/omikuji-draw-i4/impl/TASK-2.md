@@ -72,3 +72,5 @@ superseded-by: null
 고친 풀이의 마지막 어절 분포(흉 15편): 보세요 2, 나머지 열세 어절(맑아져요·두세요·있어요·넉넉해요·와요·않아요·중이에요·찾아요·나와요·지나가요·날씨예요·잦아들어요·따뜻해져요)은 1편씩이고 걷혀요는 0편입니다. 고치기 전에는 「와요」 3편이 상한이었습니다.
 
 결정 기록(시험 수정 요청): `test/acceptance/omikuji-draw-i2/task1-shared-page.test.ts:184` 의 TC-omikuji-draw-i2-007(sqlite·file 두 건)이 옛 Key `ux.omikuji_draw_i2.03.reading_summary` 로 풀이 요약을 찾아 red 입니다. 이 task 가 ADR-0044 2.6 에 따라 Key 를 i4 로 옮긴 것이 원인이고 계획 원문(TASK-2 범위 「공유 페이지 Key」)과 어긋나는 쪽은 시험입니다. 탐침으로 그 한 줄만 `ux.omikuji_draw_i4.03.reading_summary` 로 바꾸면 파일 24건이 모두 통과함을 확인했고 탐침은 원복했습니다. QA 소유 경로라 `needs_test_fix` 로 넘깁니다.
+
+- 결정 기록 (2026-11-19, 하네스): `test/acceptance/omikuji-draw-i2/task1-shared-page.test.ts` 은 낡았거나 테스트 계획과 달라 이 task 구현 위에서 red 였다. 엔지니어 쓰기 범위 밖이라 이 PR 에서 바꾸지 않았고 QA 시험 수정 task TASK-4(PR #736)가 테스트 계획대로 고쳐 에픽 브랜치에 머지했다. 이 브랜치에 에픽 브랜치를 합쳤고 V 판정은 합친 코드에서 다시 돈 검증 결과를 따른다 <!-- test-fix: TASK-4 -->
