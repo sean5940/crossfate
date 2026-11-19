@@ -924,7 +924,7 @@ const K12: Pair = [
   set(
     [
       "팀에서 목소리도 크고 판이 벌어지면 제일 먼저 뛰어드는 사람이에요.",
-      "아이디어를 말하자마자 직접 손을 대서 길을 내요. 한 번 들어가면 끝까지 깊게 파고들어서 믿음을 얻어요.",
+      "아이디어를 말하자마자 직접 손을 대서 길을 내요. 한번 맡은 일은 끝까지 깊게 파고들어서 믿음을 얻어요.",
       "새 프로젝트가 나오면 공지가 뜨자마자 지원서부터 써요.",
       "동네에 모임이 생기면 첫 모임부터 가서 이것저것 도와요.",
       "회의에서 의견을 물으면 바로 손을 들고 길게 답해요.",
@@ -967,7 +967,7 @@ const E12: Pair = [
   set(
     [
       "You're loud on the team and the first to jump in when a game starts.",
-      "You voice an idea and put your hands on it right away to clear the way. Once you're in, you dig deep to the end and earn trust.",
+      "You voice an idea and put your hands on it right away to clear the way. Whatever you take on, you dig deep to the end and earn trust.",
       "When a new project comes up, you write your application the moment it's announced.",
       "When a neighborhood group forms, you go to the first meeting and help with one thing or another.",
       "When asked your opinion in a meeting, your hand goes up and you answer at length.",
@@ -1177,12 +1177,12 @@ const K15: Pair = [
     ],
     [
       "가족 행사나 모임에 쓰는 돈은 아끼지 않지만 혼자만의 몫도 따로 두는 사람이에요.",
-      "명절이나 경조사에는 넉넉하게 챙기고 나머지는 차분히 모아요. 사람들 사이에서 지출한 만큼 혼자 쓰는 돈은 아끼지 않고 챙겨 둬요.",
+      "명절이나 경조사에는 넉넉하게 챙기고 나머지는 차분히 모아요. 사람들 사이에서 쓴 만큼 혼자 쉬는 날에 쓸 돈도 따로 챙겨 둬요.",
       "경조사비는 미리 한 해 치를 따로 모아 두고 써요.",
       "집들이 같은 큰 모임 뒤에는 한동안 외식을 줄여서 균형을 맞춰요.",
       "혼자 쉴 수 있는 공간에 쓰는 돈은 우선순위가 높아요.",
       "가족 모임 회비는 낼 때 내고 나머지 지출은 혼자 정해요.",
-      "모임이 많은 달엔 혼자 보내는 날의 지출을 거의 없애요.",
+      "모임이 많은 달엔 혼자 쉬는 날을 하나 정해 그날 쓸 몫을 지켜 둬요.",
     ],
   ),
   set(
@@ -1225,7 +1225,7 @@ const E15: Pair = [
       "After a big get-together like a housewarming, you cut eating out for a while to balance things.",
       "Money spent on a space where you can rest alone ranks high.",
       "You pay family gathering dues when they're due and decide the rest of your spending alone.",
-      "In a month with many gatherings, you nearly zero out spending on your days alone.",
+      "In a month with many gatherings, you pick one day to rest alone and protect the money set aside for it.",
     ],
   ),
   set(
