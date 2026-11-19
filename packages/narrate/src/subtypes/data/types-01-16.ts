@@ -722,6 +722,182 @@ const E08: Pair = [
   ),
 ];
 
+// ───── 9. 발산-축적-속전-확장-만기 (B2: 1 모아 두는 쪽 / 2 굴려서 키우는 쪽) ─────
+
+const K09: Pair = [
+  set(
+    [
+      "나서길 좋아해도 손에 쥔 건 꼭 쥐고 있는 사람이에요.",
+      "여럿이 있을 땐 분위기를 이끌고 돈 앞에서는 차분해져요. 한 번 모으기 시작하면 목표 금액까지 쉬지 않고 가요.",
+      "친구들 사이에서 가장 먼저 목돈을 만든 사람이라는 소리를 들어요.",
+      "새 일을 시작할 때도 이미 모아 둔 돈으로 해결하려고 해요.",
+      "신나게 놀다가도 월말이 되면 통장부터 확인해요.",
+      "무슨 일이 생겨도 믿을 구석이 있어서 표정에 여유가 있어요.",
+      "쌓여 가는 숫자를 보는 게 취미 같은 일이에요.",
+    ],
+    [
+      "들어온 돈을 차곡차곡 모아 두는 데서 힘을 얻는 사람이에요.",
+      "월급이 들어오면 쓸 몫을 빼고 나머지는 손대지 않아요. 잔고가 늘어나는 걸 보면 마음이 든든해서 다시 아끼게 돼요.",
+      "남들이 이것저것 시도하는 동안 나는 통장에 쌓인 숫자를 믿어요.",
+      "큰 지출이 생겨도 따로 모은 돈에서 해결하는 일이 많아요.",
+      "돈을 굴리자는 제안엔 일단 내 통장부터 확인하고 대답해요.",
+      "모은 돈이 일정 선을 넘으면 그때서야 조금 써도 되겠다고 생각해요.",
+      "쓸 곳이 있어도 돈이 줄어드는 게 불편해서 한 번 더 고민해요.",
+    ],
+  ),
+  set(
+    [
+      "나서길 좋아하고 돈도 움직이게 해서 키우는 사람이에요.",
+      "여럿이 있을 땐 분위기를 이끌고 돈 앞에서도 가만있지 못해요. 모아 둔 돈을 이리저리 돌려서 늘리는 데서 재미를 느껴요.",
+      "친구들 사이에서 돈 얘기가 나오면 늘 새로운 방법을 아는 사람으로 통해요.",
+      "새 일을 시작할 때 모아 둔 돈을 종잣돈 삼아 판을 키워요.",
+      "신나게 놀다가도 월말이 되면 돈이 어디서 일하고 있는지 점검해요.",
+      "잔고는 적어도 여기저기 넣어 둔 돈이 꽤 돼서 든든해요.",
+      "돈이 돌아다니면서 늘어나는 걸 보는 게 취미 같은 일이에요.",
+    ],
+    [
+      "들어온 돈을 굴려서 키우는 데서 힘을 얻는 사람이에요.",
+      "월급이 들어오면 쓸 몫을 빼고 나머지는 어디에 돌릴지 궁리해요. 돈을 쓰고 나면 이상하게 그만큼 다시 들어와서 겁이 덜 나요.",
+      "남들이 통장만 불리는 동안 나는 돈이 돌 수 있는 길을 찾아요.",
+      "큰 지출이 생겨도 다시 벌 구석을 찾아서 메꿔요.",
+      "돈을 굴리자는 제안엔 일단 어떻게 돌아가는지부터 물어봐요.",
+      "잔고가 늘면 쉬게 두기보다 다음에 돌릴 곳을 찾아요.",
+      "쓸 곳이 있으면 쓰는 만큼 다시 벌면 된다고 생각해요.",
+    ],
+  ),
+];
+
+const E09: Pair = [
+  set(
+    [
+      "You love stepping up, but you hold tight to what's in your hands.",
+      "In a group, you lead the mood and then become calm in front of money. Once you start saving, you keep going without a break until the target.",
+      "Among friends, you're the one known for having built a lump sum first.",
+      "Even when you start something new, you try to cover it with money you've already saved.",
+      "Even in the middle of a good time, you check your account when the month ends.",
+      "Whatever happens, you have something to fall back on, so your face stays relaxed.",
+      "Watching the number pile up is practically a hobby.",
+    ],
+    [
+      "You draw strength from putting the money that comes in away bit by bit.",
+      "When your pay arrives, you take out what you'll spend and don't touch the rest. Seeing the balance grow reassures you, which makes you save even more.",
+      "While others try one thing after another, you trust the number piling up in your account.",
+      "When a big expense appears, you often cover it from the money you set aside.",
+      "When someone suggests putting money to work, you check your own account first before answering.",
+      "Only after your savings pass a certain line do you think it's okay to spend a little.",
+      "Even when you have somewhere to spend, you hesitate once more because shrinking money bothers you.",
+    ],
+  ),
+  set(
+    [
+      "You love stepping up, and you like to keep money moving so it grows.",
+      "In a group, you lead the mood, and in front of money you can't sit still either. You enjoy turning what you've saved around to make it bigger.",
+      "When money comes up among friends, you're known as the one who always knows a new way.",
+      "When you start something new, you use savings as seed money and make it bigger.",
+      "Even in the middle of a good time, you check at month's end where your money is working.",
+      "Your balance is small, but the money you've placed here and there adds up, which steadies you.",
+      "Watching money grow as it travels around is practically a hobby.",
+    ],
+    [
+      "You draw strength from putting the money that comes in to work so it grows.",
+      "When your pay arrives, you take out what you'll spend and think about where to turn the rest. Somehow after you spend, as much comes back, so you're less afraid.",
+      "While others only grow their account, you look for paths for money to travel.",
+      "Even when a big expense appears, you find another way to earn and cover it.",
+      "When someone suggests putting money to work, you first ask how it actually runs.",
+      "When your balance grows, you look for the next place to put it rather than let it rest.",
+      "If there's something to spend on, you figure you'll just earn it back.",
+    ],
+  ),
+];
+
+// ───── 10. 발산-축적-속전-확장-조기 (B1: 1 수입이 일정한 쪽 / 2 몰렸다 비었다 하는 쪽) ─────
+
+const K10: Pair = [
+  set(
+    [
+      "활발하게 움직여도 하루의 틀은 일정하게 지키는 사람이에요.",
+      "사람 만나고 일 벌이는 건 좋아해도 출근 시간과 식사 시간은 늘 비슷해요. 같은 리듬이 있어야 마음 놓고 새로운 걸 시도해요.",
+      "주말에 약속이 많아도 일요일 밤에는 월요일 준비를 해 둬요.",
+      "새로운 일을 벌여도 본업의 시간은 건드리지 않아요.",
+      "매달 같은 날 같은 일을 하는 루틴이 오히려 편해요.",
+      "갑자기 일정이 바뀌면 활발한 사람이라도 한참 정리가 필요해요.",
+      "하루 일과가 어긋난 날엔 이유 없이 불안해요.",
+    ],
+    [
+      "정해진 날 정해진 만큼 들어오는 돈이 있어야 마음이 놓이는 사람이에요.",
+      "월급처럼 때가 일정한 수입이 있으면 거기에 맞춰 적금도 생활비도 척척 짜요. 모아 두는 힘이 이 안정에서 나와요.",
+      "한 달 수입을 물으면 바로 숫자로 대답할 수 있어요.",
+      "부업을 하더라도 본업 월급이 밑바탕에 있어야 해요.",
+      "자동이체 날짜를 월급날 다음 날로 맞춰 두면 마음이 편해요.",
+      "수입이 들쭉날쭉한 일은 아무리 좋아 보여도 선뜻 못 해요.",
+      "같은 금액이 꾸준히 들어올 때 저축 계획이 제일 잘 지켜져요.",
+    ],
+  ),
+  set(
+    [
+      "그날그날 판이 달라지는 걸 오히려 즐기는 사람이에요.",
+      "사람 만나고 일 벌이는 걸 좋아하고 하루의 틀은 그때그때 바뀌어요. 바쁜 날과 한가한 날의 차이가 커도 크게 개의치 않아요.",
+      "주말에 약속이 많으면 일요일 밤에도 일정이 이어져요.",
+      "새로운 일을 벌이면 본업의 시간도 거기에 맞춰 바꿔요.",
+      "매달 다른 일이 들어오는 게 오히려 신이 나요.",
+      "일정이 갑자기 바뀌면 오히려 의욕이 생겨요.",
+      "하루 일과가 어긋난 날엔 뜻밖의 기회를 만나기도 해요.",
+    ],
+    [
+      "돈이 한꺼번에 몰려 들어왔다가 한동안 뜸해도 크게 놀라지 않는 사람이에요.",
+      "한 군데서만 버는 걸로는 성에 안 차서 여러 곳에서 돈을 만들어요. 많이 들어온 달과 빈 달의 차이가 커서 계획은 시기에 맞춰 바꿔요.",
+      "한 달 수입을 물으면 이번 달은 이렇고 지난달은 저랬다고 설명해요.",
+      "본업 외의 일에서 더 쏠쏠하게 버는 때가 있어요.",
+      "큰 입금이 들어오는 날을 기준으로 지출 날짜를 정해요.",
+      "수입이 일정한 일은 안정적이어도 조금 답답하게 느껴져요.",
+      "돈이 몰린 달엔 바로 뜸한 달 몫을 따로 빼 두려 해요.",
+    ],
+  ),
+];
+
+const E10: Pair = [
+  set(
+    [
+      "You move energetically, but you keep the frame of your day steady.",
+      "You like meeting people and starting things, yet your start time and mealtimes are always about the same. With that same rhythm, you feel free to try something new.",
+      "Even when the weekend is full of plans, you set up for Monday on Sunday night.",
+      "Even when you start something new, you leave your main job's hours alone.",
+      "A routine of doing the same thing on the same day each month actually feels comfortable.",
+      "Even an outgoing person needs a good while to reorganize when the schedule suddenly changes.",
+      "On a day when your routine slips, you feel uneasy for no reason.",
+    ],
+    [
+      "You feel secure only when money arrives on a set day in a set amount.",
+      "With income that comes on a fixed schedule, like a salary, you fit savings and living costs around it smoothly. Your power to save comes from this stability.",
+      "If someone asks your monthly income, you can answer in numbers right away.",
+      "Even when you take a side gig, you need your main salary underneath it.",
+      "You feel at ease when auto-transfers fall the day after payday.",
+      "You can't bring yourself to take on work with uneven income, however good it looks.",
+      "Your savings plan holds best when the same amount comes in steadily.",
+    ],
+  ),
+  set(
+    [
+      "You actually enjoy it when each day turns out different.",
+      "You like meeting people and starting things, and the frame of your day shifts as needed. Even with a big gap between busy and slow days, it doesn't bother you much.",
+      "When the weekend is full of plans, your schedule runs on into Sunday night.",
+      "When you start something new, you change your main job's hours to fit.",
+      "Different work coming in every month actually excites you.",
+      "When the schedule suddenly changes, you actually get more motivated.",
+      "On a day when your routine slips, you sometimes run into an unexpected chance.",
+    ],
+    [
+      "You aren't shaken when money floods in all at once and then goes quiet for a while.",
+      "Earning in only one place isn't enough for you, so you make money in several. The gap between a big month and an empty one is wide, so you shift your plans to fit the season.",
+      "If someone asks your monthly income, you explain that this month was like this and last month like that.",
+      "There are times you earn more from work outside your main job.",
+      "You set spending dates based on the day a big deposit arrives.",
+      "Work with steady income may be stable but feels a bit confining.",
+      "In a month when money piles up, you try to set aside the share for the quiet month right away.",
+    ],
+  ),
+];
+
 export const SUBTYPE_SENTENCES_01_16: Readonly<
   Record<NarrateLocale, Readonly<Partial<Record<TypeKey, Pair>>>>
 > = {
@@ -734,6 +910,8 @@ export const SUBTYPE_SENTENCES_01_16: Readonly<
     "발산-순환-만전-확장-조기": K06,
     "발산-순환-만전-심화-만기": K07,
     "발산-순환-만전-심화-조기": K08,
+    "발산-축적-속전-확장-만기": K09,
+    "발산-축적-속전-확장-조기": K10,
   },
   en: {
     "발산-순환-속전-확장-만기": E01,
@@ -744,5 +922,7 @@ export const SUBTYPE_SENTENCES_01_16: Readonly<
     "발산-순환-만전-확장-조기": E06,
     "발산-순환-만전-심화-만기": E07,
     "발산-순환-만전-심화-조기": E08,
+    "발산-축적-속전-확장-만기": E09,
+    "발산-축적-속전-확장-조기": E10,
   },
 };
