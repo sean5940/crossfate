@@ -181,7 +181,7 @@ describe.each(DB_KINDS)("TC-omikuji-draw-i2-007 결과별 공유 페이지 (%s)"
     expect(order.indexOf(key("03.ink_art")), "수묵화가 초장 앞").toBeLessThan(order.indexOf(key("03.sijo_chojang")));
     expect(order.indexOf(key("03.sijo_chojang")), "초장이 중장 앞").toBeLessThan(order.indexOf(key("03.sijo_jungjang")));
     expect(order.indexOf(key("03.sijo_jungjang")), "중장이 종장 앞").toBeLessThan(order.indexOf(key("03.sijo_jongjang")));
-    expect(anonymous.text(key("03.reading_summary")), "풀이 요약").toBe(norm(firstSentence(verse?.reading ?? "")));
+    expect(anonymous.text("ux.omikuji_draw_i4.03.reading_summary"), "풀이 요약").toBe(norm(firstSentence(verse?.reading ?? "")));
     const tryDraw = anonymous.all(key("03.try_draw"));
     expect(tryDraw, "나도 뽑아 보기 요소 수").toHaveLength(1);
     expect(tryDraw[0]?.tagName, "나도 뽑아 보기 태그").toBe("A");

@@ -75,7 +75,7 @@ export interface TypeSnapshot {
  * E2·E3 판정은 `computeAxes` 에서 읽는다.
  */
 export async function typeSnapshot(input: BirthInput, locale: AppLocale, referenceTime: Date): Promise<TypeSnapshot> {
-  const reading = await buildResultReading(input, locale, referenceTime);
+  const reading = await buildResultReading(input, locale, referenceTime, { subtypeSentences: false });
   const names = typeNames(locale);
   const typeKey = reading.typeKey;
 

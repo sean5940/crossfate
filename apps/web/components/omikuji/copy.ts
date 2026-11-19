@@ -5,6 +5,7 @@
  * 타입만 `import type` 으로 가져온다.
  */
 
+import type { DateKey } from "../../server/fortune-calendar/kst-period";
 import type { OmikujiDrawIndex, OmikujiGrade } from "../../server/omikuji/grades";
 
 export interface OmikujiDrawCopy {
@@ -72,6 +73,8 @@ export interface OmikujiResultCopy {
   notFoundTitle: string;
   notFoundMessage: string;
   notFoundLink: string;
+  /** 지난 날짜 결과에서 횟수 없이 뽑기 화면으로 보내는 링크 글이다 (ADR-0044 2.2). 함수 칸이 아니라 문자열이다. */
+  redrawPast: string;
 }
 
 const ORDINAL_WORDS: Readonly<Record<OmikujiDrawIndex, string>> = { 1: "첫", 2: "두", 3: "세" };
@@ -106,7 +109,17 @@ export const OMIKUJI_RESULT_COPY_KO: OmikujiResultCopy = {
   notFoundTitle: "이 뽑기를 찾을 수 없어요",
   notFoundMessage: "주소가 잘못됐거나 보관 기간이 지나 지워진 뽑기예요.",
   notFoundLink: "오늘의 운세 뽑으러 가기",
+  redrawPast: "오늘의 운세 뽑으러 가기",
 };
+
+/**
+ * 지난 날짜 결과의 회차 줄이다 (ADR-0044 6절). 예: '2026년 11월 26일 첫 번째 뽑기'.
+ * 월·일에 0 을 붙이지 않는다. 회차 낱말은 오늘 줄(`ordinal`)과 같다.
+ */
+export function formatPastRoundLine(kstDay: DateKey, drawIndex: OmikujiDrawIndex): string {
+  const [year, month, day] = kstDay.split("-");
+  return `${year}년 ${Number(month)}월 ${Number(day)}일 ${ORDINAL_WORDS[drawIndex]} 번째 뽑기`;
+}
 
 /** 결과별 공유 페이지의 고정 문구다 (ADR-0041 6절). 값은 공유 페이지 명세 3절 표와 글자까지 같다. */
 export interface OmikujiSharedCopy {

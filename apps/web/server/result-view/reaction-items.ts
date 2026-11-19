@@ -1,4 +1,5 @@
-import type { ReadingSentence, SentenceSource } from "./result-reading-source";
+import type { ReadingSentence, ResultReading, SentenceSource } from "./result-reading-source";
+import { SUBTYPE_SYSTEM } from "./subtypes";
 
 export const REACTION_ITEMS_MIN = 3;
 export const REACTION_ITEMS_MAX = 4;
@@ -21,4 +22,28 @@ export function pickReactionItems(features: readonly ReadingSentence[]): readonl
     text: f.text,
     source: f.source,
   }));
+}
+
+/**
+ * 반응 항목을 고른다(ADR-0039 2.6). 지금 규칙(`pickReactionItems`)이 고른 항목에 세부형 문장이 없고
+ * 그 뒤 특징 문장에 세부형 문장이 있으면 마지막 항목 하나만 가장 앞선 세부형 문장으로 바꾼다. 항목 수는 그대로다.
+ */
+export function selectReactionItems(features: readonly ReadingSentence[]): readonly ReactionItem[] {
+  const base = pickReactionItems(features);
+  if (base.length === 0 || base.some((item) => item.source.system === SUBTYPE_SYSTEM)) return base;
+  const swap = features.slice(base.length).find((f) => f.source.system === SUBTYPE_SYSTEM);
+  if (swap === undefined) return base;
+  return [...base.slice(0, -1), { itemKey: itemKeyOf(swap.source), text: swap.text, source: swap.source }];
+}
+
+/**
+ * 성격 설명 구획 본문 문장이다. 특징 문장 뒤에 나머지 성격 문장을 지금 순서대로 잇고 반응 항목이 된 특징 문장만 뺀다.
+ * 반응 항목은 특징 문장에서만 고르므로 나머지 문장은 빼지 않는다. `reactionItems` 가 null(다른 브라우저)이면 전부다.
+ */
+export function personalityBodySentences(
+  personality: ResultReading["personality"],
+  reactionItems: readonly ReactionItem[] | null,
+): readonly ReadingSentence[] {
+  const picked = new Set((reactionItems ?? []).map((item) => item.itemKey));
+  return [...personality.features.filter((f) => !picked.has(itemKeyOf(f.source))), ...personality.others];
 }

@@ -58,7 +58,7 @@ export async function judgmentValueOf(
   locale: AppLocale,
   referenceTime: Date,
 ): Promise<string | null> {
-  const reading = await buildResultReading(input, locale, referenceTime);
+  const reading = await buildResultReading(input, locale, referenceTime, { subtypeSentences: false });
   const sentences = [
     ...reading.personality.features,
     ...reading.personality.others,

@@ -87,7 +87,7 @@ export const K = {
   shakePrompt: `${UX_HEAD}01.shake_prompt`,
   permissionNote: `${UX_HEAD}01.permission_note`,
   altHint: `${UX_HEAD}01.alt_hint`,
-  holdButton: `${UX_HEAD}01.hold_button`,
+  holdButton: "ux.omikuji_draw_i4.01.hold_draw",
   deniedNotice: `${UX_HEAD}01.denied_notice`,
   waitingMessage: `${UX_HEAD}01.waiting_message`,
   failMessage: `${UX_HEAD}01.fail_message`,

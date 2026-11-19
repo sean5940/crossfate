@@ -203,7 +203,7 @@ describe("접힘 처음 상태", () => {
     const { SELECTION_FIXTURE_INPUTS, SELECTION_REFERENCE_TIME } = await import("@/server/results/selection-snapshot");
     const { assembleResultBody, PERSONALITY_SECTION_ID } = await import("@/server/result-view/assemble");
     const { getResultSectionGroupMessages } = await import("@/server/result-view/section-groups");
-    const { pickReactionItems } = await import("@/server/result-view/reaction-items");
+    const { personalityBodySentences, selectReactionItems } = await import("@/server/result-view/reaction-items");
     const { getResultLayoutMessages } = await import("@/components/result-layout/messages");
     const fixtureInput = found(
       SELECTION_FIXTURE_INPUTS.find((entry) => `r-reg-${entry.id}` === resultId),
@@ -307,9 +307,8 @@ describe("접힘 처음 상태", () => {
       const personalityIndex = shown.findIndex((entry) => entry.id === PERSONALITY_SECTION_ID);
       expect(personalityIndex, `${label} 성격 설명 구획 위치`).toBeGreaterThanOrEqual(0);
       const personalityBody = found(bodyOfTitle(getResultLayoutMessages(locale).personalityTitle), "성격 설명 본문");
-      const reactionCount = pickReactionItems(reading.personality.features).length;
-      const features = isCreator ? reading.personality.features.slice(reactionCount) : reading.personality.features;
-      const expectedSentences = [...features, ...reading.personality.others].map((sentence) => sentence.text);
+      const items = selectReactionItems(reading.personality.features);
+      const expectedSentences = personalityBodySentences(reading.personality, isCreator ? items : null).map((sentence) => sentence.text);
       expect(
         textsByKey(personalityBody, uxKey("02.section_sentence")),
         `${label} 성격 설명 본문 문장`,

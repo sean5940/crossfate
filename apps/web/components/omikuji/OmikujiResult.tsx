@@ -15,14 +15,17 @@ import { card } from "@/components/ui";
 import type { OmikujiResultView } from "@/server/omikuji/result-view";
 
 import { brushFont } from "./brush-font";
-import { OMIKUJI_RESULT_COPY_KO, type OmikujiResultCopy } from "./copy";
+import { OMIKUJI_RESULT_COPY_KO, formatPastRoundLine, type OmikujiResultCopy } from "./copy";
 import { OmikujiDrawTracker } from "./OmikujiDrawTracker";
 import { OmikujiResultActions } from "./OmikujiResultActions";
 import { OmikujiSajuCta } from "./OmikujiSajuCta";
 import { buildShareImageSpec } from "./share-image";
-import { uxKeyI3 } from "./ux-key";
+import { uxKeyI3, uxKeyI4 } from "./ux-key";
 
+/** 앞 증분 Key 를 그대로 쓰는 요소(시조 줄·할 일 줄)다. */
 const key = (element: string) => uxKeyI3("02", element);
+/** 이 증분이 옮긴 Key 다 (ADR-0044 2.6). */
+const keyI4 = (element: string) => uxKeyI4("02", element);
 
 const buttonOutline =
   "mt-8 flex h-11 w-full items-center justify-center rounded-full border border-[var(--color-line)] text-sm font-semibold text-[var(--color-text)] break-keep";
@@ -45,11 +48,13 @@ export function OmikujiResult(props: {
   return (
     <main className="mx-auto w-full max-w-md px-6 pb-16 pt-8 sm:px-8 sm:pt-20">
       <OmikujiDrawTracker kstDay={view.kstDay} drawIndex={view.drawIndex} grade={view.grade} />
-      <p className="text-sm text-[var(--color-muted)]">{copy.ordinal(view.drawIndex)}</p>
-      <h1 data-ux-key={key("grade_name")} className="mt-1 break-keep font-display text-4xl font-bold leading-tight">
+      <p className="text-sm text-[var(--color-muted)]">
+        {view.isPast ? formatPastRoundLine(view.kstDay, view.drawIndex) : copy.ordinal(view.drawIndex)}
+      </p>
+      <h1 data-ux-key={keyI4("grade_name")} className="mt-1 break-keep font-display text-4xl font-bold leading-tight">
         {view.gradeName}
       </h1>
-      <figure data-ux-key={key("result_art")} className={`${card} mt-4 overflow-hidden`}>
+      <figure data-ux-key={keyI4("result_art")} className={`${card} mt-4 overflow-hidden`}>
         <div className={`${brushFont.className} px-5 pt-5 text-[22px] leading-snug`}>
           <p data-ux-key={key("sijo_chojang")} className="break-keep">{verse.chojang}</p>
           <p data-ux-key={key("sijo_jungjang")} className="break-keep">{verse.jungjang}</p>
@@ -63,20 +68,35 @@ export function OmikujiResult(props: {
             {view.gradeName}
           </span>
         </div>
-        {/* eslint-disable-next-line @next/next/no-img-element -- 정적 자산 그림이라 이미지 최적화를 쓰지 않는다 */}
-        <img data-ux-key={key("ink_art")} src={view.inkSrc} alt={view.inkAlt} className="mt-3 h-48 w-full object-contain" />
+        {/* 그림 틀은 2:1 이고 너비를 판에 맞춘다. 그림 요청이 실패해도 대체 글이 보이지 않게 글자 크기를 0 으로 둔다. */}
+        <div className="mt-3 aspect-[2/1] w-full">
+          {/* eslint-disable-next-line @next/next/no-img-element -- 정적 자산 그림이라 이미지 최적화를 쓰지 않는다 */}
+          <img
+            data-ux-key={keyI4("ink_art")}
+            src={view.inkSrc}
+            alt={view.inkAlt}
+            className="block h-full w-full object-contain"
+            style={{ fontSize: 0, color: "transparent" }}
+          />
+        </div>
       </figure>
-      <p data-ux-key={key("reading")} className="mt-6 text-base leading-relaxed">
+      <p data-ux-key={keyI4("reading")} className="mt-6 text-base leading-relaxed">
         {verse.reading}
       </p>
       <p data-ux-key={key("todo_line")} className="mt-3 text-base font-semibold">
         {`${copy.todoPrefix}${verse.todo}`}
       </p>
       <OmikujiResultActions spec={buildShareImageSpec(view, copy)} url={shareUrl} grade={view.grade} />
-      {redraw !== null && (
-        <Link data-ux-key={key("redraw")} href={redrawHref} className={buttonOutline}>
-          {copy.redraw(redraw)}
+      {view.isPast ? (
+        <Link data-ux-key={keyI4("redraw_past")} href={redrawHref} className={buttonOutline}>
+          {copy.redrawPast}
         </Link>
+      ) : (
+        redraw !== null && (
+          <Link data-ux-key={keyI4("redraw")} href={redrawHref} className={buttonOutline}>
+            {copy.redraw(redraw)}
+          </Link>
+        )
       )}
       <div className="mt-8 border-t border-[var(--color-line)] pt-5">
         <p className="text-sm leading-relaxed text-[var(--color-muted)]">{copy.sajuLead}</p>

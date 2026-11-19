@@ -78,7 +78,7 @@ afterEach(() => {
   clearAllCookies();
 });
 
-const HOLD = oldKey("01.hold_button");
+const HOLD = "ux.omikuji_draw_i4.01.hold_draw";
 
 /** `key` 요소 하나를 낸다. 없으면 단언 실패로 멈춘다. */
 function one(root: ParentNode, elementKey: string, label: string): Element {
