@@ -17,11 +17,11 @@ import type { DateKey } from "@/server/fortune-calendar/kst-period";
 import { createD1DrawStore } from "@/server/omikuji/d1-draw-store";
 import type { DrawRecord, DrawStore } from "@/server/omikuji/draw-store";
 import { createFileDrawStore } from "@/server/omikuji/file-draw-store";
-import type { OmikujiDrawIndex, OmikujiGrade } from "@/server/omikuji/grades";
+import { OMIKUJI_GRADES, type OmikujiDrawIndex, type OmikujiGrade } from "@/server/omikuji/grades";
 import { createMemoryDrawStore } from "@/server/omikuji/memory-draw-store";
 import type { OmikujiPageDeps } from "@/server/omikuji/result-view";
 import { DRAW_TOKEN_COOKIE } from "@/server/omikuji/token";
-import { OMIKUJI_VERSES_KO } from "@/content/omikuji/verses.ko";
+import { OMIKUJI_VERSES_KO, type OmikujiVerse } from "@/content/omikuji/verses.ko";
 import type { Clock } from "@/server/time";
 
 export interface OmikujiTestWorld {
@@ -145,6 +145,29 @@ export function stubAudio(options: StubAudioOptions = {}): { created: string[]; 
       target.Audio = before;
     },
   };
+}
+
+/**
+ * 소흉·중흉·대흉에 `closings` 길이만큼 풀이를 나눠 채운 풀이다 (ADR-0046 6절). 풀이 i 의 마지막 문장은
+ * `<편마다 다른 앞 어절들> <closings[i]>.` 이다. 길·보통 단계는 빈 목록이고 실제 풀(`OMIKUJI_VERSES_KO`)은 바꾸지 않는다.
+ */
+export function hyungPoolWithClosings(closings: readonly string[]): Readonly<Record<OmikujiGrade, readonly OmikujiVerse[]>> {
+  const hyungGrades: readonly OmikujiGrade[] = ["sohyung", "junghyung", "daehyung"];
+  const pool = Object.fromEntries(OMIKUJI_GRADES.map((grade) => [grade, [] as OmikujiVerse[]])) as Record<OmikujiGrade, OmikujiVerse[]>;
+  closings.forEach((closing, index) => {
+    const grade = hyungGrades[index % hyungGrades.length] as OmikujiGrade;
+    const bucket = pool[grade];
+    const no = bucket.length + 1;
+    bucket.push({
+      no,
+      chojang: `시험 초장 ${index + 1}`,
+      jungjang: `시험 중장 ${index + 1}`,
+      jongjang: `시험 종장 ${index + 1}`,
+      reading: `${index + 1}번째 시험 풀이는 말이 다릅니다. 오늘은 ${index + 1}번째 장면을 천천히 보면 ${closing}.`,
+      todo: `시험 할 일 ${index + 1}`,
+    });
+  });
+  return pool;
 }
 
 /**
