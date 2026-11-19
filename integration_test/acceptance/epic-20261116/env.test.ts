@@ -39,8 +39,9 @@ async function seededFixtures(): Promise<FixtureSet> {
 }
 
 describe("epic-20261116 시험 환경(node)", () => {
-  it("env: CIC-0002 명령의 테스트 루트에 이 에픽 시험 파일이 있다", () => {
+  it("env: CIC-0002 명령의 두 테스트 루트에 이 에픽 시험 파일이 있다", () => {
     const testFiles = (dir: string) => readdirSync(resolve(REPO_ROOT, dir)).filter((name) => /\.test\.tsx?$/.test(name));
+    expect(testFiles("test/acceptance/epic-20261116").length, "test/acceptance/epic-20261116 시험 파일 수").toBeGreaterThan(0);
     expect(testFiles("integration_test/acceptance/epic-20261116").length, "integration_test/acceptance/epic-20261116 시험 파일 수").toBeGreaterThan(0);
   });
 
@@ -72,5 +73,20 @@ describe("epic-20261116 시험 환경(node)", () => {
     expect(last, "F 의 마지막 결과").toBeDefined();
     const observed = await observeSubtypeScreen({ resultId: last!.resultId, locale: "ko", creator: false });
     expect(observed.personalityTexts.length, `${last!.resultId} 의 성격 구획 문장 수`).toBeGreaterThan(0);
+  });
+
+  it("env: jsdom 용 옛 결과 넣기 대체 모듈의 경로 상수가 원본과 같다", async () => {
+    const { LEGACY_RESULT_FIXTURES_PATH, LEGACY_JUDGMENT_RESULTS_PATH } = await import("@/test-support/legacy-results");
+    const { LEGACY_SUBTYPE_RESULTS_PATH } = await import("@/test-support/subtype-regression");
+    const { legacyResultsModuleForJsdom, LEGACY_SUBTYPE_RESULTS_PATH: jsdomSubtypePath } = await import("../../../test/acceptance/epic-20261116/support/jsdom-legacy-results");
+    expect(legacyResultsModuleForJsdom.LEGACY_RESULT_FIXTURES_PATH, "LEGACY_RESULT_FIXTURES_PATH").toBe(LEGACY_RESULT_FIXTURES_PATH);
+    expect(legacyResultsModuleForJsdom.LEGACY_JUDGMENT_RESULTS_PATH, "LEGACY_JUDGMENT_RESULTS_PATH").toBe(LEGACY_JUDGMENT_RESULTS_PATH);
+    expect(jsdomSubtypePath, "LEGACY_SUBTYPE_RESULTS_PATH").toBe(LEGACY_SUBTYPE_RESULTS_PATH);
+  });
+
+  it("env: jsdom 용 회귀 기준 시각 대체 값이 원본과 같다", async () => {
+    const { REGRESSION_REFERENCE_TIME } = await import("@/test-support/judgment-regression");
+    const { REGRESSION_REFERENCE_TIME: jsdomTime } = await import("../../../test/acceptance/epic-20261116/support/jsdom-subtype-support");
+    expect(jsdomTime.getTime(), "REGRESSION_REFERENCE_TIME").toBe(REGRESSION_REFERENCE_TIME.getTime());
   });
 });
