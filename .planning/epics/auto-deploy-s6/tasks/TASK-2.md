@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-19
 last-reviewed: 2026-11-19
-status: todo
+status: dropped
 epic-key: auto-deploy-s6
 task-id: TASK-2
 deps: [TASK-0m, TASK-1]

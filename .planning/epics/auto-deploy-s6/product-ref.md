@@ -1,9 +1,9 @@
 ---
 doc-type: product-ref
 product-project: crossfate
-product-commit: b33b85fa75020c352ffa3fe3bfecfdc908c57f93
-approval: INDEX-auto-deploy-s6@f78bc1dc0fa91cf1adcf3ca4b22b12b4c46036c0
-approved-at: 2026-11-19T11:56:32+09:00
+product-commit: e1d0c926e69d1f84e1d8710448378b07eed3268d
+approval: INDEX-auto-deploy-s6@6a6b8186774505252114051a298ed2a9138ce081
+approved-at: 2026-11-19T23:03:50+09:00
 ---
 
 # auto-deploy-s6 Product 참조

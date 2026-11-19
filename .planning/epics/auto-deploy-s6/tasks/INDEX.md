@@ -39,12 +39,12 @@ python3 ~/.ai-config/scripts/task_index_sync.py verify auto-deploy-s6   # 어긋
 
 | Task | 제목 | 상태 | 의존성 | 검증 항목 수 |
 |---|---|---|---|---|
-| [TASK-0a](./TASK-0a.md) | ADR-0043 6절의 새 심볼을 스텁으로 두고 여러 task 가 함께 쓰는 값(라벨·상수·감시 경로·구매 버튼 키·옛 규칙 문장)과 시험 세계(`createReleaseTestWorld`)는 실제로 채우며 ADR N절 확인 항목을 Source·하네스에서 확인해 적는다 | todo | _N/A_ | 4 |
-| [TASK-0d](./TASK-0d.md) | 테스트 계획의 자동 TC 열셋을 인수 테스트로 쓰고 시험 환경을 확인하는 env 시험을 둔다 | todo | TASK-0a | 5 |
-| [TASK-0m](./TASK-0m.md) | 진입 웨이브(스텁·시험 세계·인수 테스트)가 epic root 에 머지된 것을 확인하는 머지 게이트 | todo | TASK-0a, TASK-0d | 2 |
-| [TASK-1](./TASK-1.md) | 스모크 판정·감시 루프·사전 점검·기록과 리포트 줄·비밀 가리기·AGENTS 규칙 검사를 채우고 AGENTS.md 에 2026-11-18 결정을 적으며 브라우저 스모크 드라이버를 둔다 | todo | TASK-0m | 4 |
-| [TASK-2](./TASK-2.md) | 배포 차례 `runRelease` 와 이관 단계 `runMigrateStep` 을 채워 사전 점검 → 빌드 → 미리보기 → 스모크 → 되감기 지점 → 이관 → 운영 반영 → 감시 → 스스로 되돌림 순서와 멈춤 규칙을 세운다 | todo | TASK-0m, TASK-1 | 4 |
-| [TASK-3](./TASK-3.md) | wrangler 위의 실제 배포 대상 `createCloudflareReleaseTarget` 과 명령줄 진입(`release:run`·`release:doctor`·`release:migrate`)·`release:build`·미리보기 Worker 환경 `env.preview` 와 배포 체크리스트를 둔다 | todo | TASK-0m | 5 |
+| [TASK-0a](./TASK-0a.md) | ADR-0043 6절의 새 심볼을 스텁으로 두고 여러 task 가 함께 쓰는 값(라벨·상수·감시 경로·구매 버튼 키·옛 규칙 문장)과 시험 세계(`createReleaseTestWorld`)는 실제로 채우며 ADR N절 확인 항목을 Source·하네스에서 확인해 적는다 | done | _N/A_ | 4 |
+| [TASK-0d](./TASK-0d.md) | 테스트 계획의 자동 TC 열셋을 인수 테스트로 쓰고 시험 환경을 확인하는 env 시험을 둔다 | done | TASK-0a | 5 |
+| [TASK-0m](./TASK-0m.md) | 진입 웨이브(스텁·시험 세계·인수 테스트)가 epic root 에 머지된 것을 확인하는 머지 게이트 | done | TASK-0a, TASK-0d | 2 |
+| [TASK-1](./TASK-1.md) | 스모크 판정·감시 루프·사전 점검·기록과 리포트 줄·비밀 가리기·AGENTS 규칙 검사를 채우고 AGENTS.md 에 2026-11-18 결정을 적으며 브라우저 스모크 드라이버를 둔다 | done | TASK-0m | 4 |
+| [TASK-2](./TASK-2.md) | 배포 차례 `runRelease` 와 이관 단계 `runMigrateStep` 을 채워 사전 점검 → 빌드 → 미리보기 → 스모크 → 되감기 지점 → 이관 → 운영 반영 → 감시 → 스스로 되돌림 순서와 멈춤 규칙을 세운다 | dropped | TASK-0m, TASK-1 | 4 |
+| [TASK-3](./TASK-3.md) | wrangler 위의 실제 배포 대상 `createCloudflareReleaseTarget` 과 명령줄 진입(`release:run`·`release:doctor`·`release:migrate`)·`release:build`·미리보기 Worker 환경 `env.preview` 와 배포 체크리스트를 둔다 | done | TASK-0m | 5 |
 
 ## 3. 실행 순서
 
