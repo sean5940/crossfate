@@ -898,6 +898,182 @@ const E10: Pair = [
   ),
 ];
 
+// ───── 12. 발산-축적-속전-심화-조기 (A2: 1 지켜보다 들어감 / 2 먼저 움직임) ─────
+
+const K12: Pair = [
+  set(
+    [
+      "팀에서 목소리는 큰데 막상 판이 벌어지면 한 걸음 물러나 보는 사람이에요.",
+      "아이디어를 말하는 건 빠르지만 실제로 손을 대는 건 다른 사람이 길을 낸 뒤예요. 한 번 들어가면 끝까지 깊게 파고들어서 믿음을 얻어요.",
+      "새 프로젝트가 나오면 다들 지원할 때까지 며칠은 상황을 봐요.",
+      "동네에 모임이 생기면 몇 번 지켜본 뒤에야 가입해요.",
+      "회의에서 의견을 물으면 한 번 정리하고 나서 짧게 답해요.",
+      "처음 해 보는 일은 먼저 해 본 사람에게 순서부터 물어요.",
+      "일단 해 보자는 분위기엔 조건부터 확인하고 따라가요.",
+    ],
+    [
+      "돈이 걸린 일에서는 남들이 움직인 뒤에야 따라가는 사람이에요.",
+      "새로운 지출이나 모임 회비 앞에서 한 번쯤 주변이 어떻게 하는지 살펴봐요. 확인을 마치면 이미 모아 둔 돈 안에서만 움직여서 크게 흔들리지 않아요.",
+      "공동 구매는 주문이 몇 건 쌓인 걸 확인한 뒤에 참여해요.",
+      "새로운 정기 결제는 한 달 쓰고 있는 사람의 후기를 듣고 나서 시작해요.",
+      "친구가 돈 되는 일이라며 권해도 일단 지켜보겠다고 해요.",
+      "큰 지출은 한 번에 결정하지 않고 몇 주 동안 지켜보다 정해요.",
+      "모아 둔 돈에 손대기 전에 다른 방법이 없는지 몇 번을 따져 봐요.",
+    ],
+  ),
+  set(
+    [
+      "팀에서 목소리도 크고 판이 벌어지면 제일 먼저 뛰어드는 사람이에요.",
+      "아이디어를 말하자마자 직접 손을 대서 길을 내요. 한 번 들어가면 끝까지 깊게 파고들어서 믿음을 얻어요.",
+      "새 프로젝트가 나오면 공지가 뜨자마자 지원서부터 써요.",
+      "동네에 모임이 생기면 첫 모임부터 가서 이것저것 도와요.",
+      "회의에서 의견을 물으면 바로 손을 들고 길게 답해요.",
+      "처음 해 보는 일도 일단 시작하고 순서는 하면서 익혀요.",
+      "일단 해 보자는 분위기엔 앞장서서 따라붙어요.",
+    ],
+    [
+      "돈이 걸린 일에서도 먼저 움직이는 사람이에요.",
+      "새로운 지출이나 모임 회비 앞에서 주변을 기다리지 않고 먼저 내요. 그래도 모아 둔 돈의 틀은 지키니까 크게 흔들리지는 않아요.",
+      "공동 구매는 주문을 연 쪽이 나라서 첫 번째로 참여해요.",
+      "새로운 정기 결제는 일단 써 보고 마음에 들면 후기를 남겨요.",
+      "친구가 돈 되는 일이라며 권하면 어떤 일인지부터 물으러 나서요.",
+      "큰 지출도 마음이 정해지면 그 주 안에 결정해요.",
+      "모아 둔 돈에 손대는 일도 필요하다고 판단하면 주저 없이 해요.",
+    ],
+  ),
+];
+
+const E12: Pair = [
+  set(
+    [
+      "You're loud on the team, but when a game really starts you step back and watch.",
+      "You're quick to voice ideas, but you put your hands to the real work only after someone else has cleared the way. Once you're in, you dig deep to the end and earn trust.",
+      "When a new project comes up, you watch the situation for a few days until everyone has applied.",
+      "When a neighborhood group forms, you join only after observing a few times.",
+      "When asked your opinion in a meeting, you sort your thoughts first and answer briefly.",
+      "For something you've never done, you ask someone who has what the order of steps is.",
+      "When the mood is let's just try it, you check the conditions first and then follow.",
+    ],
+    [
+      "When money is on the line, you follow after others have moved.",
+      "Facing a new expense or group fee, you look at what the people around you do first. After checking, you stay inside the money you've already saved, so you don't get shaken.",
+      "For a group order, you join after seeing a few orders pile up.",
+      "For a new subscription, you start after hearing from someone who has used it for a month.",
+      "When a friend recommends something as a money-maker, you say you'll watch for now.",
+      "You don't decide on a big expense at once but watch it for a few weeks before settling.",
+      "Before touching your savings, you check several times whether there's another way.",
+    ],
+  ),
+  set(
+    [
+      "You're loud on the team and the first to jump in when a game starts.",
+      "You voice an idea and put your hands on it right away to clear the way. Once you're in, you dig deep to the end and earn trust.",
+      "When a new project comes up, you write your application the moment it's announced.",
+      "When a neighborhood group forms, you go to the first meeting and help with one thing or another.",
+      "When asked your opinion in a meeting, your hand goes up and you answer at length.",
+      "Even for something you've never done, you start first and learn the steps as you go.",
+      "When the mood is let's just try it, you step out in front and follow through.",
+    ],
+    [
+      "Even when money is on the line, you move first.",
+      "Facing a new expense or group fee, you pay first without waiting on the people around you. You still keep to the frame of your savings, so you don't get shaken much.",
+      "For a group order, you're the one who opens it, so you join first.",
+      "For a new subscription, you just try it and leave a review if you like it.",
+      "When a friend recommends something as a money-maker, you go and ask what it is first.",
+      "Even a big expense you decide within the week once your mind is made up.",
+      "Even touching your savings, you do it without hesitation if you judge it necessary.",
+    ],
+  ),
+];
+
+// ───── 13. 발산-축적-만전-확장-만기 (C4: 1 붙어 있어야 편함 / 2 거리가 있어야 편함) ─────
+
+const K13: Pair = [
+  set(
+    [
+      "사람을 좋아하고 마음을 주면 곁에 꼭 붙어 있어야 편한 사람이에요.",
+      "여러 사람과 어울리면서도 정이 든 사이는 매일 얼굴을 봐야 마음이 놓여요. 하루 연락이 끊기면 괜히 무슨 일 있나 싶어서 먼저 안부를 물어요.",
+      "친한 사람과는 매일 영상통화나 메시지를 주고받는 게 자연스러워요.",
+      "며칠 연락이 뜸하면 마음이 식었나 싶어서 불안해져요.",
+      "같이 있는 시간이 길수록 사이가 더 단단해진다고 믿어요.",
+      "서로의 하루를 시시콜콜 아는 사이가 제일 편해요.",
+      "혼자 보내는 주말이 길어지면 누구라도 만나려고 연락해요.",
+    ],
+    [
+      "돈을 쓸 때도 가까운 사람과 함께 모으고 함께 쓰는 사람이에요.",
+      "알뜰하게 모으는 쪽이라 가까운 사람이 생기면 공동 통장이나 같은 목표를 만들어요. 함께 모으는 돈이 있으면 혼자일 때보다 더 오래 버텨요.",
+      "가족이나 연인과 생활비를 합쳐서 쓰는 게 마음 편해요.",
+      "같이 여행 갈 돈을 매달 함께 모으는 게 즐거워요.",
+      "큰돈을 쓰기 전엔 가까운 사람과 먼저 상의해야 마음이 놓여요.",
+      "내 돈 네 돈을 딱 나누는 사이는 어딘가 서먹하게 느껴져요.",
+      "함께 쓸 때 돈이 아깝지 않고 오히려 불어나는 기분이에요.",
+    ],
+  ),
+  set(
+    [
+      "사람을 좋아해도 각자 시간을 가져야 사이가 좋아지는 사람이에요.",
+      "여러 사람과 어울리면서도 정이 든 사이일수록 적당한 거리를 두어야 편해요. 며칠 연락이 뜸해도 마음이 식은 게 아니라서 다시 만나면 반가워요.",
+      "친한 사람과도 매일 연락하자는 약속은 부담스러워요.",
+      "며칠 연락이 뜸해도 마음은 그대로라고 믿어요.",
+      "각자 시간을 보내고 만났을 때 할 얘기가 더 많아진다고 느껴요.",
+      "서로의 하루를 다 알지 못해도 믿을 수 있는 사이가 제일 편해요.",
+      "혼자 보내는 주말이 길어져도 오히려 개운해요.",
+    ],
+    [
+      "돈을 쓸 때도 가까운 사람과 각자 몫을 따로 관리하는 사람이에요.",
+      "알뜰하게 모으는 쪽이라 가까운 사이일수록 통장은 따로 두어야 마음이 편해요. 각자 모은 돈이 있어야 서로 부담을 안 주고 오래가요.",
+      "가족이나 연인과 생활비는 나누어 내고 개인 돈은 서로 묻지 않아요.",
+      "같이 여행 갈 돈도 각자 모아서 당일에 맞춰 봐요.",
+      "큰돈을 쓰기 전엔 혼자 정리하고 나중에 알려 줘도 괜찮다고 느껴요.",
+      "내 돈 네 돈을 딱 나누는 사이가 오히려 깔끔하게 느껴져요.",
+      "혼자 쓸 돈이 따로 있을 때 마음이 가장 가벼워요.",
+    ],
+  ),
+];
+
+const E13: Pair = [
+  set(
+    [
+      "You love people, and once you give your heart you feel best staying close.",
+      "You mix with many people, but with someone you care about, you only feel at ease seeing them every day. If a day passes without contact, you wonder if something is wrong and check in first.",
+      "With close people, daily video calls or messages feel natural.",
+      "When contact goes quiet for a few days, you get anxious that their feelings cooled.",
+      "You believe a bond gets firmer the more time you spend together.",
+      "A relationship where you know each other's day down to the details is the most comfortable.",
+      "When a weekend alone drags on, you reach out to meet anyone at all.",
+    ],
+    [
+      "When it comes to money, you save and spend together with those close to you.",
+      "You tend to save carefully, and once someone gets close, you make a joint account or a shared goal. Money saved together keeps you going longer than when you're alone.",
+      "Pooling living costs with family or a partner feels comfortable.",
+      "Saving together every month for a shared trip is a joy.",
+      "Before a big purchase, you feel at ease only after talking it over with someone close.",
+      "A relationship where yours and mine are cleanly split feels somehow distant.",
+      "When you spend together, the money doesn't feel wasted and even feels like it grows.",
+    ],
+  ),
+  set(
+    [
+      "You love people, but a relationship does best when each of you has your own time.",
+      "You mix with many people, but the closer someone is, the more you need a fitting distance. Even when contact goes quiet for days, your feelings haven't cooled, and you're glad when you meet again.",
+      "Even with close people, a promise to contact each other every day feels heavy.",
+      "You believe feelings stay the same even when contact goes quiet for a few days.",
+      "You feel you have more to say when you meet after spending time apart.",
+      "A relationship you can trust without knowing each other's whole day is the most comfortable.",
+      "Even when a weekend alone drags on, you feel refreshed.",
+    ],
+    [
+      "When it comes to money, you manage your own share separately even with close people.",
+      "You tend to save carefully, and the closer someone is, the more comfortable you are keeping separate accounts. Having your own savings keeps you from burdening each other and lasts longer.",
+      "With family or a partner, you split living costs and don't ask about each other's personal money.",
+      "Even for a shared trip, each of you saves separately and you match up on the day.",
+      "You feel fine sorting out a big purchase alone and telling them later.",
+      "A relationship where yours and mine are cleanly split feels clean.",
+      "You feel lightest when you have money that's yours alone to spend.",
+    ],
+  ),
+];
+
 export const SUBTYPE_SENTENCES_01_16: Readonly<
   Record<NarrateLocale, Readonly<Partial<Record<TypeKey, Pair>>>>
 > = {
@@ -912,6 +1088,8 @@ export const SUBTYPE_SENTENCES_01_16: Readonly<
     "발산-순환-만전-심화-조기": K08,
     "발산-축적-속전-확장-만기": K09,
     "발산-축적-속전-확장-조기": K10,
+    "발산-축적-속전-심화-조기": K12,
+    "발산-축적-만전-확장-만기": K13,
   },
   en: {
     "발산-순환-속전-확장-만기": E01,
@@ -924,5 +1102,7 @@ export const SUBTYPE_SENTENCES_01_16: Readonly<
     "발산-순환-만전-심화-조기": E08,
     "발산-축적-속전-확장-만기": E09,
     "발산-축적-속전-확장-조기": E10,
+    "발산-축적-속전-심화-조기": E12,
+    "발산-축적-만전-확장-만기": E13,
   },
 };
