@@ -16,7 +16,7 @@ import { OMIKUJI_VERSES_KO } from "@/content/omikuji/verses.ko";
 import type { OmikujiGrade } from "@/server/omikuji/grades";
 import type { OmikujiResultView } from "@/server/omikuji/result-view";
 
-import { OMIKUJI_RESULT_COPY_KO } from "../copy";
+import { OMIKUJI_RESULT_COPY_KO, formatPastRoundLine } from "../copy";
 import { OmikujiDrawTracker } from "../OmikujiDrawTracker";
 import { OmikujiResult } from "../OmikujiResult";
 import { OmikujiResultActions } from "../OmikujiResultActions";
@@ -24,7 +24,9 @@ import { OmikujiSajuCta } from "../OmikujiSajuCta";
 
 vi.mock("next/font/local", () => ({ default: () => ({ className: "brush" }) }));
 
-const KEY = (element: string) => `ux.omikuji_draw_i3.02.${element}`;
+/** i4 로 옮긴 Key 여덟 개와 새 Key 다. 시조 줄·할 일 줄·본편 길 Key 는 앞 증분(i3) 그대로다. */
+const MOVED_KEYS = ["grade_name", "result_art", "ink_art", "reading", "save_image", "redraw", "redraw_past"];
+const KEY = (element: string) => `ux.omikuji_draw_i${MOVED_KEYS.includes(element) ? 4 : 3}.02.${element}`;
 const DRAW_PATH = "/omikuji";
 const BIRTH_PATH = "/birth";
 
@@ -121,6 +123,45 @@ describe("결과 본문 구성", () => {
     const { container } = renderResult(viewOf("daeun", { drawIndex }));
 
     expect(container.querySelector("main > p")?.textContent).toBe(line);
+  });
+
+  it("그림은 2:1 틀 안의 img 하나이고 틀 안에 글이 없다", () => {
+    const { container } = renderResult(viewOf("jungun"));
+
+    const ink = byKey(container, "ink_art")[0] as Element;
+    const frame = ink.parentElement as Element;
+    expect(frame.className).toContain("aspect-[2/1]");
+    expect(frame.className).toContain("w-full");
+    expect(frame.textContent).toBe("");
+    expect(container.querySelectorAll(".border-dashed")).toHaveLength(0);
+  });
+});
+
+describe("지난 날짜 결과", () => {
+  it.each([
+    [1, "2026년 12월 1일 첫 번째 뽑기"],
+    [2, "2026년 12월 1일 두 번째 뽑기"],
+    [3, "2026년 12월 1일 세 번째 뽑기"],
+  ] as const)("%i회차면 회차 줄이 뽑은 날짜를 달고 「%s」 다", (drawIndex, line) => {
+    const { container } = renderResult(viewOf("daeun", { drawIndex, isPast: true }));
+
+    expect(container.querySelector("main > p")?.textContent).toBe(line);
+  });
+
+  it.each([0, 1, 2])("남은 횟수가 %i 여도 다시 뽑기 대신 숫자 없는 뽑기 링크 하나가 뽑기 화면으로 간다", (remainingToday) => {
+    const { container } = renderResult(viewOf("daeun", { remainingToday, isPast: true }));
+
+    expect(byKey(container, "redraw")).toHaveLength(0);
+    const links = byKey(container, "redraw_past");
+    expect(links).toHaveLength(1);
+    expect(links[0]?.textContent).toBe(OMIKUJI_RESULT_COPY_KO.redrawPast);
+    expect(links[0]?.getAttribute("href")).toBe(DRAW_PATH);
+    expect(container.textContent).not.toContain("다시 뽑기");
+  });
+
+  it("월과 일이 두 자리여도 날짜를 그대로 쓴다", () => {
+    expect(formatPastRoundLine("2026-11-26", 1)).toBe("2026년 11월 26일 첫 번째 뽑기");
+    expect(formatPastRoundLine("2027-01-05", 3)).toBe("2027년 1월 5일 세 번째 뽑기");
   });
 });
 
