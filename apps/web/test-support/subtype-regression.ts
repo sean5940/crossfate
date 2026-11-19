@@ -2,7 +2,8 @@
 //
 // 세부형 문장을 바꾸기 전 판의 값(기준 파일)을 읽고 바꾼 판의 값과 견준다(ADR-0039 2.7·6절).
 // `dump-subtype-regression` 스크립트가 Node 로 직접 읽으므로 새 모듈은 상대 경로로 가져오고 타입만 가져올 때는 `import type` 으로 적는다.
-import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -10,13 +11,25 @@ import { SUB_AXIS_IDS, TYPE_KEYS, computeAxes } from "@crossfate/axes";
 import type { TypeKey } from "@crossfate/axes";
 import type { BirthInput } from "@crossfate/engines";
 import type { Locale as AppLocale } from "@crossfate/narrate";
-import { pickReactionItems } from "../server/result-view/reaction-items";
+import { selectReactionItems } from "../server/result-view/reaction-items";
 import { buildResultReading } from "../server/result-view/result-reading";
 import type { ReadingSentence, SentenceSource } from "../server/result-view/result-reading-source";
-import { isTypeSentenceSource, SUBTYPE_SYSTEM, WEALTH_SECTION_ID } from "../server/result-view/subtypes";
+import {
+  isTypeSentenceItemKey,
+  isTypeSentenceSource,
+  SUBTYPE_SYSTEM,
+  typeSentenceIndexOf,
+  variantOfSource,
+  WEALTH_SECTION_ID,
+} from "../server/result-view/subtypes";
 import { timingItemKey } from "../server/result-view/timing-item";
 import { isDividedType } from "../../../packages/axes/src/subtypes";
+import type { SubtypeSection } from "../../../packages/narrate/src/subtypes/subtype-sentences";
+import { TYPE_PAGE_FIXES, typePageSentences } from "../../../packages/narrate/src/subtypes/type-page-fixes";
+import type { TypePageFixes } from "../../../packages/narrate/src/subtypes/type-page-fixes";
+import type { NarrateLocale } from "../../../packages/narrate/src/timing";
 import { REGRESSION_LOCALES, REGRESSION_REFERENCE_TEXT, REGRESSION_REFERENCE_TIME } from "./judgment-regression";
+import { readPinnedNodeVersion } from "./pinned-node";
 import { SUBTYPE_REGRESSION_PAIRS, subtypeFixtureInputs, subtypeKindFixtures } from "./subtype-sample";
 import type { SubtypeKindFixture } from "./subtype-sample";
 
@@ -28,6 +41,13 @@ export const LEGACY_SUBTYPE_RESULTS_PATH: string = "apps/web/test-support/__fixt
 
 const REPO_ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 
+/** 기준 파일을 뽑는 고정 Node 판이다. 저장소 뿌리 `.nvmrc` 에서 읽는다. */
+export const PINNED_NODE_VERSION: string = readPinnedNodeVersion(REPO_ROOT);
+
+/** 인수 시험 해시를 뽑는 두 뿌리와, 해시에서 뺄 이 에픽의 인수 시험 경로 조각이다. */
+const ACCEPTANCE_ROOTS = ["test/acceptance", "integration_test/acceptance"] as const;
+const OWN_EPIC_DIR = "epic-20261116-i2";
+
 export interface PersonalRegression {
   typeName: string;
   otherSections: Readonly<Record<string, readonly { source: SentenceSource; text: string }[]>>;
@@ -38,8 +58,8 @@ export interface PersonalRegression {
     personality: readonly { source: SentenceSource; text: string }[];
     wealth: readonly { source: SentenceSource; text: string }[];
   };
-  /** 바꾸기 전 코드의 반응 항목(`pickReactionItems` + 시기 항목). 성격 특징에 세부형 문장이 없는 픽스처에서 통째로 견준다. */
-  reactionItems: readonly { itemKey: string; text: string }[];
+  /** 화면이 내는 반응 항목(`selectReactionItems` + 시기 항목). `variant` 는 세부형 문장 항목의 세부형 코드이고 그 밖은 null 이다. */
+  reactionItems: readonly { itemKey: string; text: string; variant: string | null }[];
 }
 
 export interface CompatRegression {
@@ -50,10 +70,20 @@ export interface CompatRegression {
 export interface SubtypeRegressionBase {
   baseCommit: string;
   referenceTime: string;
+  /** 기준을 뽑은 실행 환경이다. 공유 그림 sha256 은 이 셋이 같을 때만 같다. */
+  nodeVersion: string;
+  platform: string;
+  arch: string;
   personal: { [inputId: string]: { [locale: string]: PersonalRegression } };
   compat: { [pairId: string]: { [locale: string]: CompatRegression } };
   /** 본문 글. 그 로캘 페이지가 없으면 칸이 없다. */
   typePages: { [typeKey: string]: { [locale: string]: string } };
+  /** 유형 페이지 성격·재물운 절의 문장 목록(`typePageSentences`). */
+  typePageSentences: Readonly<
+    Record<NarrateLocale, Readonly<Record<TypeKey, { personality: readonly string[]; wealth: readonly string[] }>>>
+  >;
+  /** 인수 시험 파일 경로(저장소 뿌리 기준 `/` 경로) → 원본 바이트 sha256. 이 에픽의 인수 시험은 뺀다. */
+  acceptanceTestSha256: Readonly<Record<string, string>>;
   subAxisIds: readonly string[];
   typeKeys: readonly string[];
 }
@@ -74,6 +104,31 @@ function pushIfDiffers(paths: string[], path: string, left: unknown, right: unkn
 
 function unionKeys(...records: readonly (object | undefined)[]): string[] {
   return [...new Set(records.flatMap((record) => Object.keys(record ?? {})))];
+}
+
+/**
+ * 인수 시험 파일(`*.test.ts`·`*.test.tsx`)의 경로 → 원본 바이트 sha256 이다. 범위는 `test/acceptance`·`integration_test/acceptance`
+ * 아래이고 이 에픽(`epic-20261116-i2`) 경로는 뺀다. 키는 `repoRoot` 기준 `/` 경로이고 정렬해서 담는다.
+ */
+export function acceptanceTestSha256(repoRoot: string = REPO_ROOT): Record<string, string> {
+  const paths = ACCEPTANCE_ROOTS.flatMap((root) =>
+    readdirSync(resolve(repoRoot, root), { recursive: true, encoding: "utf8" })
+      .map((relative) => `${root}/${relative.split("\\").join("/")}`)
+      .filter((path) => /\.test\.tsx?$/.test(path) && !path.includes(OWN_EPIC_DIR)),
+  );
+  return Object.fromEntries(
+    paths.sort().map((path) => [path, createHash("sha256").update(readFileSync(resolve(repoRoot, path))).digest("hex")]),
+  );
+}
+
+/** 경로 집합을 비교해 해시가 달라졌거나 지워졌거나 새로 생긴 경로를 정렬해서 낸다. */
+export function changedAcceptanceTests(
+  base: Readonly<Record<string, string>>,
+  current: Readonly<Record<string, string>>,
+): readonly string[] {
+  return unionKeys(base, current)
+    .filter((path) => base[path] !== current[path])
+    .sort();
 }
 
 /**
@@ -126,48 +181,92 @@ export function diffOutsideSubtype(before: SubtypeRegressionBase, after: Subtype
   return paths;
 }
 
-/** 칸 이름이 `fields` 인 칸이 다른 개인 칸의 경로를 `inputIds` 의 id 마다 모은다. */
-function diffPersonalFields(
+/** 로캘마다 `inputIds` 의 id 별로 `differs` 가 참인 개인 칸의 경로(`personal.<id>.<로캘>.<칸>`)를 모은다. */
+function diffPersonalField(
   before: SubtypeRegressionBase,
   after: SubtypeRegressionBase,
   inputIds: readonly string[],
-  fields: readonly ("subtypeSections" | "reactionItems")[],
+  field: "subtypeSections" | "reactionItems",
+  differs: (id: string, locale: NarrateLocale, left: PersonalRegression, right: PersonalRegression) => boolean,
 ): string[] {
   const paths: string[] = [];
   for (const id of inputIds) {
     for (const locale of unionKeys(before.personal[id], after.personal[id])) {
       const left = before.personal[id]?.[locale];
       const right = after.personal[id]?.[locale];
-      for (const field of fields) {
-        pushIfDiffers(paths, `personal.${id}.${locale}.${field}`, left?.[field], right?.[field]);
-      }
+      const changed =
+        left === undefined || right === undefined ? left !== right : differs(id, locale as NarrateLocale, left, right);
+      if (changed) paths.push(`personal.${id}.${locale}.${field}`);
     }
   }
   return paths;
 }
 
+/** 유형 페이지 새 문장 기록(`fixes`)에서 그 위치의 새 글이다. 그 위치가 기록에 없으면 undefined 다. */
+function fixedText(
+  fixes: TypePageFixes,
+  locale: NarrateLocale,
+  typeKey: TypeKey,
+  section: SubtypeSection,
+  index: number,
+): string | undefined {
+  return fixes[locale][typeKey]?.[section]?.[index];
+}
+
+const SECTIONS: readonly SubtypeSection[] = ["personality", "wealth"];
+
 /**
- * 나눌 수 없는 대유형의 픽스처에서 `subtypeSections`·`reactionItems` 가 다른 자리의 경로 목록이다.
+ * 나눌 수 없는 대유형의 픽스처에서 `subtypeSections` 가 다른 자리의 경로 목록이다. 반응 항목은 `diffUnchangedReactions` 가 본다.
+ * 문장의 출처와 개수는 그대로여야 하고 글은 유형 단위 문장이 `fixes` 위치에 놓인 자리만 새 글로 바뀔 수 있다.
  * 나눌 수 없는 대유형의 픽스처가 하나도 없으면 견줄 것이 없어 빈 목록이다.
  */
-export function diffUndivided(before: SubtypeRegressionBase, after: SubtypeRegressionBase): readonly string[] {
-  const undividedIds = subtypeFixtureInputs()
-    .filter((fixture) => !isDividedType(computeAxes(fixture.input).typeKey))
-    .map((fixture) => fixture.id);
-  return diffPersonalFields(before, after, undividedIds, ["subtypeSections", "reactionItems"]);
+export function diffUndivided(
+  before: SubtypeRegressionBase,
+  after: SubtypeRegressionBase,
+  fixes: TypePageFixes = TYPE_PAGE_FIXES,
+): readonly string[] {
+  const typeKeyById = new Map(subtypeFixtureInputs().map((fixture) => [fixture.id, computeAxes(fixture.input).typeKey]));
+  const undividedIds = [...typeKeyById].filter(([, typeKey]) => !isDividedType(typeKey)).map(([id]) => id);
+  return diffPersonalField(before, after, undividedIds, "subtypeSections", (id, locale, left, right) =>
+    SECTIONS.some((section) => {
+      const a = left.subtypeSections[section];
+      const b = right.subtypeSections[section];
+      if (a.length !== b.length) return true;
+      return a.some((sentence, index) => {
+        const other = b[index]!;
+        if (!sameJson(sentence.source, other.source)) return true;
+        if (sentence.text === other.text) return false;
+        const at = typeSentenceIndexOf(sentence.source, section);
+        return at === null || fixedText(fixes, locale, typeKeyById.get(id)!, section, at) !== other.text;
+      });
+    }),
+  );
 }
 
 /**
- * `fixtures` 가운데 갈래가 `axis-only`·`undivided` 인 입력에서 `reactionItems`(키·글·순서)가 다른 자리의 경로 목록이다.
- * `subtype-trait` 픽스처는 보지 않는다. 호출자가 `subtypeKindFixtures()` 를 넘긴다.
+ * `fixtures` 가운데 갈래가 `undivided`(나눌 수 없는 대유형)인 입력에서 `reactionItems` 가 다른 자리의 경로 목록이다.
+ * 항목 키·개수·순서는 모두 견준다. 글은 유형 단위 성격 문장 항목이 `fixes` 위치에 놓인 자리만 새 글로 바뀔 수 있다.
+ * `axis-only`·`subtype-trait` 픽스처는 보지 않는다. 호출자가 `subtypeKindFixtures()` 를 넘긴다.
  */
 export function diffUnchangedReactions(
   before: SubtypeRegressionBase,
   after: SubtypeRegressionBase,
   fixtures: readonly SubtypeKindFixture[],
+  fixes: TypePageFixes = TYPE_PAGE_FIXES,
 ): readonly string[] {
-  const unchangedIds = fixtures.filter((fixture) => fixture.kind !== "subtype-trait").map((fixture) => fixture.id);
-  return diffPersonalFields(before, after, unchangedIds, ["reactionItems"]);
+  const undivided = fixtures.filter((fixture) => fixture.kind === "undivided");
+  const typeKeyById = new Map(undivided.map((fixture) => [fixture.id, computeAxes(fixture.input).typeKey]));
+  return diffPersonalField(before, after, [...typeKeyById.keys()], "reactionItems", (id, locale, left, right) => {
+    if (left.reactionItems.length !== right.reactionItems.length) return true;
+    return left.reactionItems.some((item, index) => {
+      const other = right.reactionItems[index]!;
+      if (item.itemKey !== other.itemKey) return true;
+      if (item.text === other.text) return false;
+      if (!isTypeSentenceItemKey(item.itemKey, "personality")) return true;
+      const slot = Number(item.itemKey.split(":")[2]);
+      return fixedText(fixes, locale, typeKeyById.get(id)!, "personality", slot) !== other.text;
+    });
+  });
 }
 
 /** 화면과 공유 그림을 그려야 얻는 값을 만드는 쪽이다. 평 node 스크립트는 hook 으로, 시험은 `vi.mock` 으로 환경을 갖춰 넘긴다. */
@@ -219,8 +318,12 @@ async function personalRegression(
     shareImageSha256,
     subtypeSections: { personality: plain(personality), wealth: plain(wealth) },
     reactionItems: [
-      ...pickReactionItems(features).map((item) => ({ itemKey: item.itemKey, text: item.text })),
-      { itemKey: timingItemKey(reading.timing.band), text: reading.timing.text },
+      ...selectReactionItems(features).map((item) => ({
+        itemKey: item.itemKey,
+        text: item.text,
+        variant: variantOfSource(item.source) ?? null,
+      })),
+      { itemKey: timingItemKey(reading.timing.band), text: reading.timing.text, variant: null },
     ],
   };
 }
@@ -259,12 +362,28 @@ export async function buildSubtypeRegression(renderer: RegressionRenderer, baseC
     typePages[typeKey] = byLocale;
   }
 
+  const pageSentences = (locale: NarrateLocale) =>
+    Object.fromEntries(
+      TYPE_KEYS.map((typeKey) => [
+        typeKey,
+        {
+          personality: typePageSentences(typeKey, "personality", locale),
+          wealth: typePageSentences(typeKey, "wealth", locale),
+        },
+      ]),
+    ) as SubtypeRegressionBase["typePageSentences"][NarrateLocale];
+
   return {
     baseCommit,
     referenceTime: REGRESSION_REFERENCE_TEXT,
+    nodeVersion: process.versions.node,
+    platform: process.platform,
+    arch: process.arch,
     personal,
     compat,
     typePages,
+    typePageSentences: { ko: pageSentences("ko"), en: pageSentences("en") },
+    acceptanceTestSha256: acceptanceTestSha256(),
     subAxisIds: [...SUB_AXIS_IDS],
     typeKeys: [...TYPE_KEYS],
   };
