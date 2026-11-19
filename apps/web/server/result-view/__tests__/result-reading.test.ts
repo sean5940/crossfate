@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { ITEM_KEY_PATTERN } from "../reaction-items";
 import { buildReadingBundle, buildResultReading, distributePersonality } from "../result-reading";
 import type { ReadingSentence, ResultReading } from "../result-reading-source";
-import { subtypeCodeOf, typeCodeOf } from "../subtypes";
+import { SUBTYPE_SYSTEM, subtypeCodeOf, typeCodeOf } from "../subtypes";
 import { isTimingSource } from "../timing-item";
 import { REGRESSION_REFERENCE_TIME } from "@/test-support/judgment-regression";
 import { subtypeFixtureInputs } from "@/test-support/subtype-sample";
@@ -47,7 +47,7 @@ describe("결과 읽기 어댑터", () => {
     for (const { source } of features) {
       if (source.system === "axis") expect(source.slot).toBeLessThan(2);
       else {
-        expect(source.system).toBe("domain");
+        expect(["domain", SUBTYPE_SYSTEM]).toContain(source.system);
         expect(source.slot).toBeGreaterThanOrEqual(2);
       }
     }

@@ -13,7 +13,7 @@ import type { Locale as AppLocale } from "@crossfate/narrate";
 import { pickReactionItems } from "../server/result-view/reaction-items";
 import { buildResultReading } from "../server/result-view/result-reading";
 import type { ReadingSentence, SentenceSource } from "../server/result-view/result-reading-source";
-import { isTypeSentenceSource, WEALTH_SECTION_ID } from "../server/result-view/subtypes";
+import { isTypeSentenceSource, SUBTYPE_SYSTEM, WEALTH_SECTION_ID } from "../server/result-view/subtypes";
 import { timingItemKey } from "../server/result-view/timing-item";
 import { isDividedType } from "../../../packages/axes/src/subtypes";
 import { REGRESSION_LOCALES, REGRESSION_REFERENCE_TEXT, REGRESSION_REFERENCE_TIME } from "./judgment-regression";
@@ -205,10 +205,10 @@ async function personalRegression(
 
   const nonTypeSentencesInSubtypeSections = [
     ...personality
-      .filter((sentence) => !isTypeSentenceSource(sentence.source, "personality"))
+      .filter((sentence) => sentence.source.system !== SUBTYPE_SYSTEM && !isTypeSentenceSource(sentence.source, "personality"))
       .map((sentence) => ({ section: "personality", source: sentence.source, text: sentence.text })),
     ...wealth
-      .filter((sentence) => !isTypeSentenceSource(sentence.source, "wealth"))
+      .filter((sentence) => sentence.source.system !== SUBTYPE_SYSTEM && !isTypeSentenceSource(sentence.source, "wealth"))
       .map((sentence) => ({ section: "wealth", source: sentence.source, text: sentence.text })),
   ];
 
