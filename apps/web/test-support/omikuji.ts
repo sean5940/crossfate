@@ -17,7 +17,7 @@ import type { DateKey } from "@/server/fortune-calendar/kst-period";
 import { createD1DrawStore } from "@/server/omikuji/d1-draw-store";
 import type { DrawRecord, DrawStore } from "@/server/omikuji/draw-store";
 import { createFileDrawStore } from "@/server/omikuji/file-draw-store";
-import { OMIKUJI_GRADES, type OmikujiDrawIndex, type OmikujiGrade } from "@/server/omikuji/grades";
+import { HYUNG_GRADES, OMIKUJI_GRADES, type OmikujiDrawIndex, type OmikujiGrade } from "@/server/omikuji/grades";
 import { createMemoryDrawStore } from "@/server/omikuji/memory-draw-store";
 import type { OmikujiPageDeps } from "@/server/omikuji/result-view";
 import { DRAW_TOKEN_COOKIE } from "@/server/omikuji/token";
@@ -152,10 +152,9 @@ export function stubAudio(options: StubAudioOptions = {}): { created: string[]; 
  * `<편마다 다른 앞 어절들> <closings[i]>.` 이다. 길·보통 단계는 빈 목록이고 실제 풀(`OMIKUJI_VERSES_KO`)은 바꾸지 않는다.
  */
 export function hyungPoolWithClosings(closings: readonly string[]): Readonly<Record<OmikujiGrade, readonly OmikujiVerse[]>> {
-  const hyungGrades: readonly OmikujiGrade[] = ["sohyung", "junghyung", "daehyung"];
   const pool = Object.fromEntries(OMIKUJI_GRADES.map((grade) => [grade, [] as OmikujiVerse[]])) as Record<OmikujiGrade, OmikujiVerse[]>;
   closings.forEach((closing, index) => {
-    const grade = hyungGrades[index % hyungGrades.length] as OmikujiGrade;
+    const grade = HYUNG_GRADES[index % HYUNG_GRADES.length] as OmikujiGrade;
     const bucket = pool[grade];
     const no = bucket.length + 1;
     bucket.push({
