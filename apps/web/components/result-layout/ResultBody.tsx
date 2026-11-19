@@ -64,7 +64,13 @@ export function ResultBody({
           title,
           sectionKey,
           initiallyOpen,
-          body: <SectionSentences sentences={section.sentences} groupRuns={section.groupRuns} />,
+          body: (
+            <SectionSentences
+              sentences={section.sentences}
+              groupRuns={section.groupRuns}
+              subtypeRuns={section.subtypeRuns}
+            />
+          ),
         });
         continue;
       }

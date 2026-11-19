@@ -8,7 +8,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { REACTION_MESSAGES_KO } from "@/components/reactions/messages";
 import { ResultBody } from "@/components/result-layout/ResultBody";
-import type { ResultBodyModel, SentenceGroupRun } from "@/server/result-view/assemble";
+import type { ResultBodyModel, SentenceGroupRun, SubtypeRun } from "@/server/result-view/assemble";
 
 const ITEMS = ["a", "b", "c"].map((k, i) => ({
   itemKey: `axis:v:${i}`,
@@ -280,8 +280,16 @@ describe("문장 구획의 모양 없는 묶음", () => {
   const GROUP = '[data-ux-key^="ux.epic_20261115_i2.01."]';
   const SENTENCE = '[data-ux-key="ux.result_expectation_gap.02.section_sentence"]';
 
-  function modelWithSentences(groupRuns?: readonly SentenceGroupRun[]): ResultBodyModel {
-    const section = { ...SENTENCE_SECTION, sentences: SENTENCES, ...(groupRuns ? { groupRuns } : {}) };
+  function modelWithSentences(
+    groupRuns?: readonly SentenceGroupRun[],
+    subtypeRuns?: readonly SubtypeRun[],
+  ): ResultBodyModel {
+    const section = {
+      ...SENTENCE_SECTION,
+      sentences: SENTENCES,
+      ...(groupRuns ? { groupRuns } : {}),
+      ...(subtypeRuns ? { subtypeRuns } : {}),
+    };
     return {
       ...modelWith(false),
       sectionGroups: [
@@ -314,5 +322,12 @@ describe("문장 구획의 모양 없는 묶음", () => {
     expect(doc.querySelectorAll(GROUP)).toHaveLength(0);
     const sentences = Array.from(doc.querySelectorAll(SENTENCE));
     expect(sentences.map((p) => p.parentElement?.className)).toEqual(SENTENCES.map(() => "space-y-2 pb-4"));
+  });
+
+  it("모델 구획의 세부형 구간은 처음 렌더의 접힌 본문 안에서 그 구간 문장만 담은 세부형 묶음이 된다", () => {
+    const subtypeRuns: readonly SubtypeRun[] = [{ group: "subtype_personality", start: 1, end: 2 }];
+    const body = render(modelWithSentences(RUNS, subtypeRuns)).querySelector('[data-ux-key$=".02.section_body"][hidden]');
+    const groups = Array.from(body?.querySelectorAll('[data-ux-key="ux.epic_20261116.01.subtype_personality"]') ?? []);
+    expect(groups.map((g) => [g.className, textsOf(g)])).toEqual([["contents", ["나"]]]);
   });
 });
