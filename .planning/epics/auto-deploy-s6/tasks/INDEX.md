@@ -43,7 +43,7 @@ python3 ~/.ai-config/scripts/task_index_sync.py verify auto-deploy-s6   # 어긋
 | [TASK-0d](./TASK-0d.md) | 테스트 계획의 자동 TC 열셋을 인수 테스트로 쓰고 시험 환경을 확인하는 env 시험을 둔다 | done | TASK-0a | 5 |
 | [TASK-0m](./TASK-0m.md) | 진입 웨이브(스텁·시험 세계·인수 테스트)가 epic root 에 머지된 것을 확인하는 머지 게이트 | done | TASK-0a, TASK-0d | 2 |
 | [TASK-1](./TASK-1.md) | 스모크 판정·감시 루프·사전 점검·기록과 리포트 줄·비밀 가리기·AGENTS 규칙 검사를 채우고 AGENTS.md 에 2026-11-18 결정을 적으며 브라우저 스모크 드라이버를 둔다 | done | TASK-0m | 4 |
-| [TASK-2](./TASK-2.md) | 배포 차례 `runRelease` 와 이관 단계 `runMigrateStep` 을 채워 사전 점검 → 빌드 → 미리보기 → 스모크 → 되감기 지점 → 이관 → 운영 반영 → 감시 → 스스로 되돌림 순서와 멈춤 규칙을 세운다 | dropped | TASK-0m, TASK-1 | 4 |
+| [TASK-2](./TASK-2.md) | 배포 차례 `runRelease` 와 이관 단계 `runMigrateStep` 을 채워 사전 점검 → 빌드 → 미리보기 → 스모크 → 되감기 지점 → 이관 → 운영 반영 → 감시 → 스스로 되돌림 순서와 멈춤 규칙을 세운다 | todo | TASK-0m, TASK-1 | 4 |
 | [TASK-3](./TASK-3.md) | wrangler 위의 실제 배포 대상 `createCloudflareReleaseTarget` 과 명령줄 진입(`release:run`·`release:doctor`·`release:migrate`)·`release:build`·미리보기 Worker 환경 `env.preview` 와 배포 체크리스트를 둔다 | done | TASK-0m | 5 |
 
 ## 3. 실행 순서
@@ -61,6 +61,8 @@ TASK-1 (순수 함수·AGENTS.md)  ‖  TASK-3 (wrangler 어댑터·CLI·env.pre
   ↓
 TASK-2 (runRelease 차례)
 ```
+
+- TASK-1·TASK-3 은 이미 done 이다. 남은 구현 task 는 TASK-2 하나다.
 
 - TASK-0m 다음 줄에 둘이 나란히 선다. TASK-0m 뒤 사슬은 둘이다(TASK-0m → TASK-1 → TASK-2). TASK-2 는 TASK-1 의 함수가 동작해야 TC-001~007 이 green 이 되므로 기댄다. TASK-3 은 TASK-0a 스텁 타입만 쓰고 TASK-1·2 에 기대지 않는다.
 - 같은 파일을 둘이 함께 고치지 않게 나눴다. `apps/web/scripts/release/`: TASK-1 은 `preview-smoke.ts`·`watch.ts`·`doctor.ts`·`records.ts`·`redact.ts`·`agents-rules.ts`, TASK-2 는 `run.ts`, TASK-3 은 `cloudflare-target.ts`·`cli.ts`(그리고 `build.mjs`). 루트 `AGENTS.md` 는 TASK-1 만, `apps/web/package.json`·`wrangler.jsonc`·`release.config.json` 은 TASK-3 만 고친다. 비인수 시험은 ADR 가 한 파일(`release.test.ts`)로 적은 것을 task 별 파일 넷으로 나눴다(`it` 이름은 ADR 그대로): `release-world.test.ts`(TASK-0a), `release-records.test.ts`·`release-agents.test.ts`(TASK-1), `release-run.test.ts`(TASK-2), `release-target.test.ts`(TASK-3).
@@ -96,6 +98,7 @@ TASK-0d(QA)가 자동 TC 열셋을 모두 쓴다(N절 「lite 에서 바꾼 것�
 
 ## N. Notes
 
+- 재계획(2026-11-19, 반복 2): TASK-2 가 `dropped` 인데 `run.ts` 의 `runRelease`·`runMigrateStep` 이 아직 TASK-0a 스텁이라 TC-001~007 의 구현 task 가 없었다. 반복 1 은 대체 task TASK-4 를 새로 뒀지만 lite 게이트가 dropped 도 세어 게이트를 뺀 task 가 여섯이 됐다(상한 다섯). 커밋된 TASK-2 파일은 지울 수 없어 TASK-4 를 지우고 TASK-2 를 `todo` 로 다시 열었다. 본문은 그대로이고 워커 확인 셋(빌드 값 검사 위치, 오래된 버전 꼬리표, 스텁 상태)은 `context/TASK-2.md` 7절에 있다. 게이트를 뺀 묶음은 TASK-0a·0d·1·2·3 다섯이다. TASK-2 를 왜 dropped 로 했는지 입력 사본에 기록이 없어 사람이 확인할 일이다(되살린 것이 그 결정과 어긋나면 사람이 다시 정한다). 이 세션은 git·Bash 를 쓸 수 없어 커밋 이력을 보지 못했다. 이 세션 시작 때 `brief.md` 에 미커밋 변경이 있었고 읽기만 했다.
 - 첫 계획(S4a 반복 1). 입력 사본에 `findings/` 가 없어 직전 findings 는 없다. questions.md 의 Q-auto-deploy-s6-01·02 는 `[S0]` 이고 답 (나)·(나)가 PRD·ADR 에 반영돼 있다. `[S3]` 질문은 없다.
 - lite 에서 바꾼 것:
   - TASK-0b 를 두지 않는 것은 lite 그대로다. 단 lite 는 TASK-0a(엔지니어)가 인수 테스트를 쓰게 하는데, 이 저장소의 인수 시험 경로는 Product `pipeline.yaml` `owns.qa.source` 에 들어 엔지니어 PR 이 쓰면 `foreign_owned` 다(omikuji-draw-i3 선례). 그래서 진입 웨이브의 QA task TASK-0d(deps 0a)가 `authors` 로 자동 TC 열셋을 가진다(`plan-qa-03`). 스물을 넘지 않아 TASK-0p 로 나누지 않는다.

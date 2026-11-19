@@ -105,3 +105,11 @@ verifies: AC-auto-deploy-s6-007; oracle: integration; observes: EVT-auto-deploy-
 - 전제: (가) wrangler 인증 없음: `runWorld({ env: { CLOUDFLARE_ACCOUNT_ID: 'acct-test' }, whoami: false })`. (나) 계정 id 없음: `runWorld({ env: { CLOUDFLARE_API_TOKEN: 'token-test-0123456789' }, configAccountId: null })`. (다) 대조: `runWorld({ env: {}, whoami: true, configAccountId: 'acct-from-config' })`.
 - 동작: 경우마다 `runRelease` 를 한 번 부른다.
 - 관측 결과: (가)·(나) 는 `exitCode` 2, `deployed.outcome` `halted`, `failedStep` `사전 점검` 이다. `log` 에 `deploy_doctor missing=` 로 시작하는 줄이 정확히 하나이고 (가) 는 `deploy_doctor missing=wrangler 인증`, (나) 는 `deploy_doctor missing=계정 id` 다. `previewDeploys()` 0, `build` 0번, 호출에 `deployPreview`·`applyMigrations`·`promote` 가 없고 활성 배포가 `before` 와 깊게 같다. `release_deployed` 기록 줄이 정확히 하나 있다(사전 점검에서 멈춘 병합도 분모에 남는다). (나) 는 `log` 줄과 `res.report` 줄 어디에도 `token-test-0123456789` 가 없다. (다) 는 `exitCode` 0 이고 `deploy_doctor missing=` 줄이 없다.
+
+## 7. 재계획 메모(2026-11-19, S4a 반복 2)
+
+TASK-2 는 한때 dropped 였고 `run.ts` 의 `runRelease`·`runMigrateStep` 은 아직 TASK-0a 스텁이다. lite 게이트가 dropped 까지 세어 대체 task 를 따로 두면 여섯이 되므로 TASK-2 를 다시 todo 로 열었다. 워커는 아래 셋을 따른다.
+
+- 인수 시험 파일은 이미 머지돼 있다(`test/acceptance/auto-deploy-s6/task2-run.test.ts`, TASK-0d). 시험은 고치지 않는다. 채운 뒤 TC-001~007 일곱이 처음 모두 green 이어야 한다.
+- 확인 1(빌드 값 검사 위치): 시험 세계 기본 `env` 에 `NEXT_PUBLIC_SITE_URL` 이 없을 수 있다. `REQUIRED_BUILD_ENV` 를 `deps.env` 로만 검사하면 TC-001·002·006 이 빌드 단계에서 멈춘다. 먼저 `test-support/release.ts` 의 기본 `env` 를 읽고 값이 없으면 `runRelease` 가 `deps.env` 에 저장소 `.env.production` 에서 읽은 값을 합친 뒤 검사하게 둔다(`run.ts` 안에서만 푼다. 시험 세계와 시험은 고치지 않는다). 그래도 TC 와 맞지 않으면 `BLOCK_REASON=spec_gap` 으로 멈춘다.
+- 확인 2(오래된 버전 꼬리표): `activeDeployment()` 가 `commit: null`(꼬리표 없는 옛 판)을 주면 같은 병합 커밋 재실행으로 보지 않고 처음부터 돈다(TASK-3 A8).
