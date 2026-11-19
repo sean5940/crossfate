@@ -32,6 +32,9 @@ export function uxKeyI5(screen: OmikujiI5Screen, element: "save_status"): string
 
 /**
  * 옛 Key 문자열과 옮긴 Key 문자열의 쌍이다 (ADR-0046 6절). 옛 문자열은 소스에 글자째 적지 않고 조각을 이어 만든다.
- * 스텁이다. 값은 TASK-1 이 채운다.
+ * 소스 훑기 시험이 `from` 이 소스에 남지 않았는지 본다.
  */
-export const MOVED_UX_KEYS: readonly { readonly from: string; readonly to: string }[] = [];
+export const MOVED_UX_KEYS: readonly { readonly from: string; readonly to: string }[] = [
+  { from: ["ux.omikuji_draw", "01", "hold_button"].join("."), to: uxKeyI4("01", "hold_draw") },
+  { from: ["ux.omikuji_draw_i3", "02", "save_status"].join("."), to: uxKeyI5("02", "save_status") },
+];
