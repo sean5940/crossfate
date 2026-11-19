@@ -140,10 +140,10 @@ describe("TC-omikuji-draw-i4-004 이미지 저장", () => {
         const sharesBefore = ga4.eventsNamed("omikuji_share").length;
         const failedScreen = await renderResult(world, TOKEN_A, { day: DAY0, n: 1 });
         await press(one(failedScreen.container, k4("02.save_image"), "(3) 02.save_image"));
-        await until(() => textOf(allByKey(failedScreen.container, o3("02.save_status"))[0]) !== "");
+        await until(() => textOf(allByKey(failedScreen.container, "ux.omikuji_draw_i5.02.save_status")[0]) !== "");
         await pause(60);
         expect(ga4.eventsNamed("omikuji_share").length - sharesBefore, "(3) 저장 실패 뒤 늘어난 omikuji_share 수").toBe(0);
-        expect(textOf(allByKey(failedScreen.container, o3("02.save_status"))[0]), "(3) 02.save_status 글").toBe(SAVE_FAIL_TEXT);
+        expect(textOf(allByKey(failedScreen.container, "ux.omikuji_draw_i5.02.save_status")[0]), "(3) 02.save_status 글").toBe(SAVE_FAIL_TEXT);
         expect(failed.draws.calls.filter((call) => call.src === inkPathOf(g)).length, "(3) 실패 문맥의 수묵화 drawImage 기록 수").toBeLessThanOrEqual(1);
         expect(failed.doubles.download.objectUrlBlobs, "(3) URL.createObjectURL 호출 수").toHaveLength(0);
 
