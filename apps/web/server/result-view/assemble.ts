@@ -20,7 +20,7 @@ import type { ResultSectionGroupMessages, SectionGroupModel } from "./section-gr
 import { sourceNotesFor } from "./source-notes";
 import type { SourceNoteModel } from "./source-notes";
 import { typeJudgmentSentencesOf } from "./subtype-reading";
-import { WEALTH_SECTION_ID } from "./subtypes";
+import { SUBTYPE_SYSTEM, WEALTH_SECTION_ID } from "./subtypes";
 import { timingItemKey } from "./timing-item";
 
 // 선택 골든(`selection-snapshot.ts`)이 성격 특징 구획을 이 이름으로 고정했다. 반응 항목 시험이
@@ -107,15 +107,22 @@ export interface SubtypeRun {
 }
 
 /**
- * 세부형 출처 문장의 연속 구간을 낸다. `splitAt`(판정 묶음 경계)에서 구간을 자른다.
- * 결과 읽기에 세부형 출처 문장이 아직 없어 지금은 빈 목록을 낸다. 문장을 바꾸는 task 가 채운다.
+ * 세부형 출처 문장의 연속 구간을 낸다. 이웃한 세부형 문장은 한 구간으로 합치고 다른 문장이 끼면 구간이 갈린다.
+ * `splitAt` 에 든 위치(판정 묶음의 `start`·`end`)에서는 이웃해도 새 구간을 연다. 그래서 구간 하나는 판정 묶음 하나의 안이나 밖에 통째로 든다.
  */
 export function subtypeRunsOf(
-  _sentences: readonly ReadingSentence[],
-  _group: SubtypeGroup,
-  _splitAt?: readonly number[],
+  sentences: readonly ReadingSentence[],
+  group: SubtypeGroup,
+  splitAt: readonly number[] = [],
 ): readonly SubtypeRun[] {
-  return [];
+  const runs: SubtypeRun[] = [];
+  sentences.forEach((sentence, index) => {
+    if (sentence.source.system !== SUBTYPE_SYSTEM) return;
+    const last = runs[runs.length - 1];
+    if (last !== undefined && last.end === index && !splitAt.includes(index)) last.end = index + 1;
+    else runs.push({ group, start: index, end: index + 1 });
+  });
+  return runs;
 }
 
 export interface ResultBodyModel {
@@ -181,6 +188,7 @@ export function assembleResultBody(input: {
   const personalityRuns = sentenceGroupRuns(personalitySentences, {
     personalityFeatureCount: reading.personality.features.length - items.length,
   });
+  const personalitySubtypeRuns = subtypeRunsOf(personalitySentences, "subtype_personality", runEdgesOf(personalityRuns));
   const personality: FoldedSectionModel[] =
     personalitySentences.length > 0
       ? [
@@ -190,6 +198,7 @@ export function assembleResultBody(input: {
             kind: "sentences",
             sentences: personalitySentences.map((s) => s.text),
             ...(personalityRuns.length > 0 ? { groupRuns: personalityRuns } : {}),
+            ...(personalitySubtypeRuns.length > 0 ? { subtypeRuns: personalitySubtypeRuns } : {}),
           },
         ]
       : [];
@@ -216,10 +225,11 @@ export function assembleResultBody(input: {
       return [section.id === "cross_compare" && sourceNotes.length > 0 ? { ...section, sourceNotes } : section];
     }
     if (section.sentences.length === 0) return [];
-    const runs = sentenceGroupRuns(
-      section.id === WEALTH_SECTION_ID ? typeJudgmentSentencesOf(section.sentences, "B") : section.sentences,
-      { personalityFeatureCount: 0 },
-    );
+    const wealth = section.id === WEALTH_SECTION_ID;
+    const runs = sentenceGroupRuns(wealth ? typeJudgmentSentencesOf(section.sentences, "B") : section.sentences, {
+      personalityFeatureCount: 0,
+    });
+    const subtypeRuns = wealth ? subtypeRunsOf(section.sentences, "subtype_wealth", runEdgesOf(runs)) : [];
     return [
       {
         id: section.id,
@@ -227,6 +237,7 @@ export function assembleResultBody(input: {
         kind: "sentences",
         sentences: section.sentences.map((s) => s.text),
         ...(runs.length > 0 ? { groupRuns: runs } : {}),
+        ...(subtypeRuns.length > 0 ? { subtypeRuns } : {}),
       },
     ];
   });
@@ -256,6 +267,11 @@ export function assembleResultBody(input: {
     luckDeepEntryHref: rewardCard ? null : input.luckDeepEntryHref,
     luckDeepEntryLabel: rewardCard ? null : input.luckDeepEntryLabel,
   };
+}
+
+/** 판정 묶음 구간의 시작·끝 위치. 세부형 구간을 이 위치에서 자른다. */
+function runEdgesOf(runs: readonly SentenceGroupRun[]): number[] {
+  return runs.flatMap((run) => [run.start, run.end]);
 }
 
 /** 읽기 결과에서 id 가 맞는 문장 구획의 문장. 없거나 직접 그리는 구획이면 빈 목록이다. */

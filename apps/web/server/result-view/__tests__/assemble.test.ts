@@ -12,6 +12,7 @@ import {
   luckDeepEntryShownFor,
   paidSlotInputOf,
   resultTitle,
+  subtypeRunsOf,
   typePagePath,
 } from "../assemble";
 import type { ResultBodyModel } from "../assemble";
@@ -306,10 +307,14 @@ describe("세부형 출처 문장이 든 읽기의 입력 보존", () => {
   it("재물 구획에 세부형 출처 문장이 섞여도 재물 묶음 구간이 대유형 판정 출처였을 때와 같다", () => {
     const { judged, subtyped } = readingPair();
 
-    const runs = (reading: ResultReading) => assemble(reading).sections.find((s) => s.id === "domain_b");
+    // 세부형 묶음 구간(`subtypeRuns`)은 세부형 출처 문장에만 생겨 두 읽기가 다르다. 판정 묶음 구간만 견준다.
+    const runs = (reading: ResultReading) => {
+      const section = assemble(reading).sections.find((s) => s.id === "domain_b");
+      return section?.kind === "sentences" ? section.groupRuns : undefined;
+    };
 
     expect(fieldItemOf({ system: "domain", verdict: "B_positive", slot: 2 })).toBe("wealth");
-    expect(runs(subtyped)).toMatchObject({ groupRuns: [{ group: "wealth_text", start: 0, end: 3 }] });
+    expect(runs(subtyped)).toEqual([{ group: "wealth_text", start: 0, end: 3 }]);
     expect(runs(subtyped)).toEqual(runs(judged));
   });
 
@@ -323,6 +328,81 @@ describe("세부형 출처 문장이 든 읽기의 입력 보존", () => {
 
     expect(notes(subtyped)?.map((n) => n.system)).toEqual(["axis:A1", "domain:A", "axis:B1", "domain:B"]);
     expect(notes(subtyped)).toEqual(notes(judged));
+  });
+});
+
+describe("세부형 묶음 구간", () => {
+  const axis = (text: string, slot: number): ReadingSentence => ({
+    text,
+    source: { system: "axis", verdict: "A1_positive", slot },
+  });
+  const sub = (text: string, slot: number): ReadingSentence => ({
+    text,
+    source: { system: SUBTYPE_SYSTEM, verdict: "t01-1", slot },
+  });
+
+  it("소축 문장이 끼면 세부형 구간이 둘로 갈리고 이웃한 세부형 문장은 한 구간에 든다", () => {
+    const runs = subtypeRunsOf([sub("가", 2), sub("나", 3), axis("다", 0), sub("라", 4)], "subtype_personality");
+    expect(runs).toEqual([
+      { group: "subtype_personality", start: 0, end: 2 },
+      { group: "subtype_personality", start: 3, end: 4 },
+    ]);
+  });
+
+  // 특징 여섯 가운데 셋째·다섯째·여섯째가 세부형 문장이다. 앞 넷에 세부형 문장이 있어 만든 브라우저의 반응 항목은 앞 넷 그대로다.
+  const personalityReading = readingWith(0, {
+    personality: {
+      features: [axis("소축1", 0), axis("소축2", 1), sub("세부2", 2), axis("소축3", 3), sub("세부4", 4), sub("세부5", 5)],
+      others: [sub("세부1", 1), axis("기타", 6)],
+    },
+  });
+
+  it.each([
+    [
+      "다른 브라우저",
+      false,
+      [
+        { start: 2, end: 3 },
+        { start: 4, end: 6 },
+        { start: 6, end: 7 },
+      ],
+    ],
+    [
+      "만든 브라우저",
+      true,
+      [
+        { start: 0, end: 2 },
+        { start: 2, end: 3 },
+      ],
+    ],
+  ] as const)("%s의 성격 설명 구획은 세부형 구간이 특징 묶음 끝에서 갈린 채 실린다", (_label, isCreator, expected) => {
+    const section = assemble(personalityReading, { isCreator }).sections[0];
+    expect(section).toMatchObject({ id: PERSONALITY_SECTION_ID });
+    expect(section?.kind === "sentences" ? section.subtypeRuns : undefined).toEqual(
+      expected.map((run) => ({ group: "subtype_personality", ...run })),
+    );
+  });
+
+  it("재물 구획의 세부형 문장은 재물 세부형 구간이 되고 세부형 문장이 없는 구획에는 칸이 없다", () => {
+    const reading = readingWith(3, {
+      sections: [
+        {
+          id: "domain_b",
+          title: "재물",
+          kind: "sentences",
+          sentences: [
+            { text: "재물 소축", source: { system: "axis", verdict: "B1_positive", slot: 0 } },
+            sub("재물 세부 첫째", 2),
+            sub("재물 세부 둘째", 3),
+          ],
+        },
+        { id: "life_flow", title: "삶", kind: "sentences", sentences: sentences("삶", 2) },
+      ],
+    });
+    const byId = new Map(assemble(reading).sections.map((s) => [s.id, s]));
+    expect(byId.get("domain_b")).toMatchObject({ subtypeRuns: [{ group: "subtype_wealth", start: 1, end: 3 }] });
+    expect(byId.get("life_flow")).not.toHaveProperty("subtypeRuns");
+    expect(byId.get(PERSONALITY_SECTION_ID)).not.toHaveProperty("subtypeRuns");
   });
 });
 
