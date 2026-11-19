@@ -65,6 +65,7 @@ function viewOf(grade: OmikujiGrade, overrides: Partial<Omit<OmikujiResultView, 
     inkAlt: OMIKUJI_RESULT_COPY_KO.inkAlt[grade],
     remainingToday: 2,
     shareId: "k7Qm2xPa9c",
+    isPast: false,
     ...overrides,
   } satisfies Omit<OmikujiResultView, "burned">;
   return view as OmikujiResultView;

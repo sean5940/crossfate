@@ -36,6 +36,9 @@ export function omikujiShareUrl(siteOrigin: string, shareId: string): string {
   return `${siteOrigin}${omikujiSharePath(shareId)}?${OMIKUJI_SHARE_QUERY}`;
 }
 
+/** 개인 결과 주소와 기록 없음 404 가 함께 다는 robots 지시다 (ADR-0044 2.1). */
+export const OMIKUJI_RESULT_ROBOTS = { index: false, follow: false } as const;
+
 export const OMIKUJI_PREVIEW_VERSION = "v1";
 
 export const OMIKUJI_PREVIEW_SIZE = { width: 800, height: 400 } as const;

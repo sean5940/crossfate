@@ -27,6 +27,8 @@ export interface OmikujiResultView {
   inkAlt: string;
   remainingToday: number;
   shareId: string;
+  /** 뽑은 KST 날짜가 오늘보다 앞이면 참이다 (ADR-0044 2.2). 지금은 항상 false 다. TASK-1 이 판정을 채운다. */
+  isPast: boolean;
 }
 
 /** 결과·공유 페이지의 의존성이다. */
@@ -59,6 +61,7 @@ export async function loadResultView(
     inkAlt: OMIKUJI_RESULT_COPY_KO.inkAlt[record.grade],
     remainingToday: await remainingFor(store, token, record.kstDay),
     shareId: await store.ensureShareId(record.drawId),
+    isPast: false,
   };
 }
 

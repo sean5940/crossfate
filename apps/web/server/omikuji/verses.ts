@@ -50,6 +50,23 @@ const MIN_DRAWABLE = OMIKUJI_MIN_VERSES_PER_GRADE;
 const TEXT_FIELDS = ["chojang", "jungjang", "jongjang", "reading", "todo"] as const;
 const SIJO_FIELDS = ["chojang", "jungjang", "jongjang"] as const;
 
+/** 흉 풀이 끝맺음 기준이다 (ADR-0044 2.5). 소흉·중흉·대흉을 합쳐 마지막 어절이 같은 풀이는 이 편수 이하여야 한다. */
+export const HYUNG_CLOSING_MAX_SAME = 3;
+/** 「걷혀요」 로 끝나는 풀이는 이 편수 이하여야 한다 (ADR-0044 2.5). */
+export const HYUNG_CLOSING_CLEAR_MAX = 2;
+
+/** 풀이의 마지막 문장의 마지막 어절이다. 스텁(빈 글)이다. TASK-2 가 채운다. */
+export function lastWordOf(reading: string): string {
+  void reading;
+  return "";
+}
+
+/** 흉 풀이 끝맺음 위반 목록이다. 스텁(빈 배열)이다. TASK-2 가 채운다. */
+export function hyungClosingViolations(pool: VersePool = OMIKUJI_VERSES_KO): string[] {
+  void pool;
+  return [];
+}
+
 /** 단계와 번호로 글을 찾는다. 뽑히지 않는 글(retired)도 찾는다. */
 export function verseFor(grade: OmikujiGrade, verseNo: number, pool: VersePool = OMIKUJI_VERSES_KO): OmikujiVerse | null {
   return pool[grade].find((verse) => verse.no === verseNo) ?? null;

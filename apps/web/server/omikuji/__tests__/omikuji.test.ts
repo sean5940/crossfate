@@ -374,6 +374,7 @@ describe("두 화면 고정 문구", () => {
       notFoundTitle: "이 뽑기를 찾을 수 없어요",
       notFoundMessage: "주소가 잘못됐거나 보관 기간이 지나 지워진 뽑기예요.",
       notFoundLink: "오늘의 운세 뽑으러 가기",
+      redrawPast: "오늘의 운세 뽑으러 가기",
     });
   });
 
