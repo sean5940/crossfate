@@ -5,7 +5,7 @@
  * 뽑기 화면 소리 인수 시험이다. TC-omikuji-draw-i5-004·005 를 다룬다(oracle: widget).
  * 004 는 소리를 켜는 누름이 소리를 내지 않고 두 소리 파일을 한 번씩 받으며 켜고 꺼도 버튼 너비 클래스가 같은지 본다(baseline: green).
  * 005 는 켜짐이 저장된 방문에서 흔들기 시작과 꾹 눌러서 뽑기를 누르는 순간 소리를 풀어 두는지,
- * 두 번째 누름은 아무것도 하지 않는지, 꺼짐과 재생 거부에서는 뽑기만 끝나는지 본다. (가)~(마) 를 따로 `it` 으로 둔다.
+ * 두 번째 누름은 아무것도 하지 않는지, 꺼짐과 재생 거부에서는 뽑기만 끝나는지 본다. (가)~(마) 는 한 `it` 안에서 차례로 돌며 앞 항목이 실패해도 뒤 항목이 돈다.
  *
  * 파일 머리에서 견주는 것은 이 에픽 소리 대역의 성질(들리는 재생·소리 없는 재생 판정)뿐이다.
  * 구현 상수(`SOUND_PREF_KEY`·`OMIKUJI_SOUND_SRC`·`HOLD_ADVANCE_MS`)는 각 TC 안에서 먼저 본다.
@@ -24,6 +24,7 @@ import { logAudioPlays } from "../omikuji-draw-i3/support/ui";
 import { SOUND_OPEN, SOUND_PREF, SOUND_SHAKE, k4, old01 } from "./support/constants";
 import { fakeServer, type FakeServer } from "./support/fake-server";
 import { createEventLog, type EventLog } from "./support/ga4";
+import { runSteps } from "./support/helpers";
 import {
   advance,
   collectRuntimeErrors,
@@ -194,7 +195,21 @@ function expectHead005(): void {
 }
 
 describe("TC-omikuji-draw-i5-005 누르는 순간 소리 풀기", () => {
-  it(`${T005} (가)`, async () => {
+  // red-first 판정은 TC 안의 모든 테스트가 assertion 실패여야 통과라 (가)~(마) 를 한 `it` 으로 묶고 항목 사이에 렌더를 정리한다.
+  it(`${T005} (가)(나)(다)(라)(마)`, async () => {
+    await runSteps(
+      [
+        ["(가)", tc005Ka],
+        ["(나)", tc005Na],
+        ["(다)", tc005Da],
+        ["(라)", tc005Ra],
+        ["(마)", tc005Ma],
+      ],
+      resetWidgetWorld,
+    );
+  });
+
+  async function tc005Ka(): Promise<void> {
     expectHead005();
     const { sound, log } = soundOnVisit({ iosRule: true });
     const permission = installMotionPermission();
@@ -228,9 +243,9 @@ describe("TC-omikuji-draw-i5-005 누르는 순간 소리 풀기", () => {
     expect(opens[0]?.rejected, "(가) 펴는 소리가 거부되지 않는다").toBeUndefined();
     expect(audibleBeforeReplace(log, SOUND_OPEN), "(가) 펴는 소리가 router.replace 보다 앞이다").toBe(true);
     expect(sound.playLog.filter((record) => record.rejected === true), "(가) 거부된 재생").toEqual([]);
-  });
+  }
 
-  it(`${T005} (나)`, async () => {
+  async function tc005Na(): Promise<void> {
     expectHead005();
     const { sound, log } = soundOnVisit({ iosRule: true });
     installMotion("none");
@@ -257,9 +272,9 @@ describe("TC-omikuji-draw-i5-005 누르는 순간 소리 풀기", () => {
     expect(audibleOf(sound.playLog, SOUND_OPEN).length, "(나) 펴는 소리의 들리는 재생 수").toBeGreaterThanOrEqual(1);
     expect(audibleBeforeReplace(log, SOUND_OPEN), "(나) 펴는 소리가 router.replace 보다 앞이다").toBe(true);
     expect(sound.playLog.filter((record) => record.rejected === true), "(나) 거부된 재생").toEqual([]);
-  });
+  }
 
-  it(`${T005} (다)`, async () => {
+  async function tc005Da(): Promise<void> {
     expectHead005();
     const { sound } = soundOnVisit({ iosRule: true });
     installMotion("none");
@@ -277,9 +292,9 @@ describe("TC-omikuji-draw-i5-005 누르는 순간 소리 풀기", () => {
 
     fireEvent.pointerDown(one(container, HOLD, "(다) 다시 누를 i4.01.hold_draw"));
     expect(sound.playLog.length, `(다) 두 번째 누름 직후 재생 기록 수(늘어난 기록: ${JSON.stringify(sound.playLog.slice(afterCancel))})`).toBe(afterCancel);
-  });
+  }
 
-  it(`${T005} (라)`, async () => {
+  async function tc005Ra(): Promise<void> {
     expectHead005();
     window.localStorage.clear();
     installNavigation();
@@ -309,9 +324,9 @@ describe("TC-omikuji-draw-i5-005 누르는 순간 소리 풀기", () => {
     expect(sound.playLog, "(라) 재생 기록").toEqual([]);
     expect(soundFiles(sound.created), "(라) 소리 파일 요청").toEqual([]);
     expect(soundFetches(server), "(라) 가짜 서버가 받은 /omikuji/sound/ 요청").toBe(0);
-  });
+  }
 
-  it(`${T005} (마)`, async () => {
+  async function tc005Ma(): Promise<void> {
     expectHead005();
     const { sound } = soundOnVisit({ rejectAll: true });
     installMotion("none");
@@ -329,5 +344,5 @@ describe("TC-omikuji-draw-i5-005 누르는 순간 소리 풀기", () => {
     expect(replaceSpy, "(마) router.replace").toHaveBeenCalledTimes(1);
     expect(runtime.errors, `(마) 모은 오류: ${runtime.errors.map((text) => text.slice(0, 120)).join(" | ")}`).toEqual([]);
     expect(document.querySelectorAll('[role="alert"]'), "(마) 화면 전체의 role=alert 요소 수").toHaveLength(0);
-  });
+  }
 });

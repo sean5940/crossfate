@@ -30,7 +30,7 @@ superseded-by: null
 
 ## 1. 가정·전제
 
-- A1: TC-001·002 의 관측 항목은 (1)~(5) 별 `it` 로 나누고 이름 끝에 `(1)` 같은 표지를 붙입니다. 한 단언이 실패해도 뒤 단언이 돌게 하려는 것입니다(`plan-qa-07`).
+- A1: TC-001·002·005 의 관측 항목은 TC 마다 `it` 하나 안에서 `runSteps`(support/helpers.ts)로 차례로 돌리고 이름 끝에 `(1)(2)(3)` 같은 표지를 모아 붙입니다. 한 항목이 실패해도 뒤 항목이 돌고(`plan-qa-07`) 하나라도 실패하면 `AssertionError` 하나로 끝납니다. 처음에는 항목별 `it` 로 나눴으나 red-first 판정(`red_first_check.tc_verdict`)이 기준에 없던 TC 의 테스트 중 green 이 하나라도 있으면 `red_first_missing` 으로 막아서 한 `it` 로 묶었습니다(PR #760 재개).
 - A2: TC-003 의 「눌리지 않는다」는 `disabled` 또는 `aria-disabled="true"` 로 판정합니다.
 - A3: 저장 실패 진입점은 앞 증분 TC-004 와 같은 `toBlob` 이 `null` 을 내는 길입니다(`support/tc123.ts` 의 `holdToBlob`). 새 주입 지점을 더하지 않았습니다.
 - A4: TC-005 (다) 의 「같은 렌더」 는 새 `it` 안의 같은 조작(켜짐 저장, 첫 누름, 절반만 눌렀다 놓기, 다시 누르기)으로 옮겼습니다.
@@ -82,7 +82,7 @@ TC 별 결과(인수 시험 전체 1767건 중 13건 실패. base 는 6건 실�
 
 | TC | 결과 | 첫 실패 단언 |
 |---|---|---|
-| 001 | (1)(2) 통과 | (3) `expected [] to have a length of 1 but got +0` (`MOVED_UX_KEYS` 가 빈 배열) |
+| 001 | (1)(2) 통과(한 `it` 안) | (3) `expected [] to have a length of 1 but got +0` (`MOVED_UX_KEYS` 가 빈 배열) |
 | 002 | (1)(2)(3)(5) 통과 | 전제 `HYUNG_CLOSING_CLEAR_MAX: expected 2 to be +0`, (4) `expected 0 to be greater than or equal to 1` |
 | 003 | 실패 | 첫 화면 (1) `저장 상태 문단 개수: expected [] to have a length of 1 but got +0` |
 | 004·006·007·008·009 | 통과(`baseline: green`) | - |

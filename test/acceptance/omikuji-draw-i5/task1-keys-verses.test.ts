@@ -4,7 +4,8 @@
  * 001 은 시험·헬퍼 소스에 첫 증분 꾹 눌러서 뽑기 단추의 옛 Key 가 없고 현재 Key 로 그 단추를 찾으며 옮긴 Key 목록에 그 쌍이 있는지 본다.
  * 002 는 흉 끝맺음 검사가 같은 끝 어절 4편 이상이나 걷혀요로 끝나는 풀이를 위반으로 내고 실제 풀은 위반이 없으며 바뀌지 않는지 본다.
  *
- * 관측 항목 (1)(2)(3)… 은 앞 항목이 실패해도 뒤 항목이 돌도록 `it` 을 나눈다. 이름은 모두 TC-ID 로 시작하고 끝에 항목 표지를 단다.
+ * 관측 항목 (1)(2)(3)… 은 TC 마다 `it` 하나 안에서 `runSteps` 로 차례로 돈다. 앞 항목이 실패해도 뒤 항목이 돌고 하나라도 실패하면 AssertionError 로 끝난다.
+ * 이름은 TC-ID 로 시작하고 끝에 항목 표지를 단다.
  * 머리 단언은 이 파일의 TC 가 쓰는 값(`uxKeyI4`·흉 끝맺음 상수·`endWordOf` 성질)만 견준다. `uxKeyI5` 와 저장 상태 문단 쌍은 보지 않는다.
  * 옛 Key 는 support 상수(조각 이어 붙이기)에서만 가져온다. 글자째 적으면 이 파일이 소스 훑기에 걸린다.
  */
@@ -21,7 +22,7 @@ import { HYUNG_CLOSING_CLEAR_MAX, HYUNG_CLOSING_MAX_SAME, hyungClosingViolations
 import { hyungPoolWithClosings } from "@/test-support/omikuji";
 
 import { HYUNG, OLD_HOLD } from "./support/constants";
-import { endWordOf } from "./support/helpers";
+import { endWordOf, runSteps } from "./support/helpers";
 
 // 루트 node_modules 에는 server-only 가 없고 apps/web 에만 있다. 대체 키는 apps/web 쪽 실제 파일 경로다.
 vi.mock("server-only", () => ({}));
@@ -88,17 +89,28 @@ function assertTc001Premise(): void {
 }
 
 describe("TC-omikuji-draw-i5-001 앞 증분 UX Key 정리", () => {
-  it("TC-omikuji-draw-i5-001 시험과 헬퍼 어디에도 첫 증분 꾹 눌러서 뽑기 단추의 옛 Key 가 없다 (1)", () => {
+  it("TC-omikuji-draw-i5-001 옛 단추 Key 가 없고 현재 Key 로 단추를 찾으며 옮긴 Key 쌍이 있다 (1)(2)(3)", async () => {
     assertTc001Premise();
+    await runSteps([
+      ["(1)", tc001Item1],
+      ["(2)", tc001Item2],
+      ["(3)", tc001Item3],
+    ]);
+  });
+});
+
+function tc001Item1(): void {
+  {
     const files = [...sourceFiles(join(REPO_ROOT, "test")), ...sourceFiles(join(REPO_ROOT, "integration_test"))];
     expect(files.length, "(1) 훑은 파일 수").toBeGreaterThan(0);
 
     const holders = files.filter((file) => readFileSync(file, "utf8").includes(OLD_HOLD)).map((file) => relative(REPO_ROOT, file));
     expect(holders, "(1) 옛 단추 Key 가 든 파일").toEqual([]);
-  });
+  }
+}
 
-  it("TC-omikuji-draw-i5-001 인수 시험과 헬퍼가 현재 Key 로 꾹 눌러서 뽑기 단추를 찾는다 (2)", () => {
-    assertTc001Premise();
+function tc001Item2(): void {
+  {
     // 테스트 계획은 앞 증분 공유 페이지 시험(ACC_I2)과 그 support/ 만 보라 했지만 그 둘에는 단추 Key 가 없다.
     // 그래서 S4a 주(context/TASK-0d.md 2절)대로 대상을 test/acceptance·integration_test/acceptance 아래 시험·헬퍼 전체로 넓힌다.
     const files = [...sourceFiles(join(REPO_ROOT, "test/acceptance")), ...sourceFiles(join(REPO_ROOT, "integration_test/acceptance"))];
@@ -106,16 +118,15 @@ describe("TC-omikuji-draw-i5-001 앞 증분 UX Key 정리", () => {
 
     const count = files.reduce((sum, file) => sum + occurrences(readFileSync(file, "utf8"), NEW_HOLD), 0);
     expect(count, "(2) 인수 시험·헬퍼에 현재 단추 Key 가 나온 횟수").toBeGreaterThanOrEqual(1);
-  });
+  }
+}
 
-  it("TC-omikuji-draw-i5-001 옮긴 Key 목록에 옛 단추 Key 에서 현재 Key 로 가는 쌍이 하나 있다 (3)", () => {
-    assertTc001Premise();
-    expect(Array.isArray(MOVED_UX_KEYS), "(3) MOVED_UX_KEYS 가 배열이다").toBe(true);
+function tc001Item3(): void {
+  expect(Array.isArray(MOVED_UX_KEYS), "(3) MOVED_UX_KEYS 가 배열이다").toBe(true);
 
-    const pairs = (Array.isArray(MOVED_UX_KEYS) ? MOVED_UX_KEYS : []).filter((pair) => pair.from === OLD_HOLD && pair.to === NEW_HOLD);
-    expect(pairs, "(3) 옛 단추 Key → 현재 단추 Key 쌍").toHaveLength(1);
-  });
-});
+  const pairs = (Array.isArray(MOVED_UX_KEYS) ? MOVED_UX_KEYS : []).filter((pair) => pair.from === OLD_HOLD && pair.to === NEW_HOLD);
+  expect(pairs, "(3) 옛 단추 Key → 현재 단추 Key 쌍").toHaveLength(1);
+}
 
 // ---- TC-omikuji-draw-i5-002 ----
 
@@ -163,13 +174,26 @@ const SAME_THREE = ["와요", "와요", "와요", ...DISTINCT.slice(0, 6)];
 const ONE_CLEAR = ["걷혀요", ...DISTINCT.slice(0, 8)];
 
 describe("TC-omikuji-draw-i5-002 흉 끝맺음 검사", () => {
-  it("TC-omikuji-draw-i5-002 흉 끝맺음 기준은 같은 끝 어절 3편까지이고 걷혀요는 한 편도 허용하지 않는다 (전제)", () => {
-    expect(HYUNG_CLOSING_MAX_SAME, "전제: HYUNG_CLOSING_MAX_SAME").toBe(3);
-    expect(HYUNG_CLOSING_CLEAR_MAX, "전제: HYUNG_CLOSING_CLEAR_MAX").toBe(0);
-  });
-
-  it("TC-omikuji-draw-i5-002 지금 흉 풀은 끝맺음 위반이 없다 (1)", () => {
+  it("TC-omikuji-draw-i5-002 흉 끝맺음 기준과 풀 검사: 상수·실제 풀·4편·3편·걷혀요·불변 (전제)(1)(2)(3)(4)(5)", async () => {
     assertTc002Premise();
+    await runSteps([
+      ["(전제)", tc002Premise],
+      ["(1)", tc002Item1],
+      ["(2)", tc002Item2],
+      ["(3)", tc002Item3],
+      ["(4)", tc002Item4],
+      ["(5)", tc002Item5],
+    ]);
+  });
+});
+
+function tc002Premise(): void {
+  expect(HYUNG_CLOSING_MAX_SAME, "전제: HYUNG_CLOSING_MAX_SAME").toBe(3);
+  expect(HYUNG_CLOSING_CLEAR_MAX, "전제: HYUNG_CLOSING_CLEAR_MAX").toBe(0);
+}
+
+function tc002Item1(): void {
+  {
     const live = endWordCounts(OMIKUJI_VERSES_KO as unknown as VersePool);
     expect(totalCount(live), "(1) 실제 흉 풀이 수").toBeGreaterThan(0);
     expect(maxCount(live), "(1) 실제 흉 풀에서 같은 끝 어절 최다 편수").toBeLessThanOrEqual(3);
@@ -177,20 +201,22 @@ describe("TC-omikuji-draw-i5-002 흉 끝맺음 검사", () => {
 
     expect(hyungClosingViolations(OMIKUJI_VERSES_KO), "(1) hyungClosingViolations(OMIKUJI_VERSES_KO)").toEqual([]);
     expect(hyungClosingViolations(), "(1) hyungClosingViolations()").toEqual([]);
-  });
+  }
+}
 
-  it("TC-omikuji-draw-i5-002 끝 어절이 같은 풀이 4편이 든 풀은 위반이 나온다 (2)", () => {
-    assertTc002Premise();
+function tc002Item2(): void {
+  {
     const pool = hyungPoolWithClosings(SAME_FOUR);
     const counts = endWordCounts(pool as unknown as VersePool);
     expect(totalCount(counts), "(2) 시험 풀의 흉 풀이 수").toBe(9);
     expect(counts.get("와요"), "(2) 시험 풀에서 와요로 끝나는 풀이 수").toBe(4);
 
     expect(hyungClosingViolations(pool as never).length, "(2) 같은 끝 어절 4편인 풀의 위반 수").toBeGreaterThanOrEqual(1);
-  });
+  }
+}
 
-  it("TC-omikuji-draw-i5-002 끝 어절이 같은 풀이 3편까지인 풀은 위반이 없다 (3)", () => {
-    assertTc002Premise();
+function tc002Item3(): void {
+  {
     const pool = hyungPoolWithClosings(SAME_THREE);
     const counts = endWordCounts(pool as unknown as VersePool);
     expect(totalCount(counts), "(3) 시험 풀의 흉 풀이 수").toBe(9);
@@ -198,10 +224,11 @@ describe("TC-omikuji-draw-i5-002 흉 끝맺음 검사", () => {
     expect(maxCount(counts), "(3) 시험 풀에서 같은 끝 어절 최다 편수").toBeLessThanOrEqual(3);
 
     expect(hyungClosingViolations(pool as never), "(3) 같은 끝 어절 3편인 풀의 위반").toEqual([]);
-  });
+  }
+}
 
-  it("TC-omikuji-draw-i5-002 걷혀요로 끝나는 풀이 한 편이 든 풀은 위반이 나온다 (4)", () => {
-    assertTc002Premise();
+function tc002Item4(): void {
+  {
     const pool = hyungPoolWithClosings(ONE_CLEAR);
     const counts = endWordCounts(pool as unknown as VersePool);
     expect(totalCount(counts), "(4) 시험 풀의 흉 풀이 수").toBe(9);
@@ -209,15 +236,16 @@ describe("TC-omikuji-draw-i5-002 흉 끝맺음 검사", () => {
     expect(maxCount(counts), "(4) 시험 풀에서 같은 끝 어절 최다 편수(중복 없음)").toBe(1);
 
     expect(hyungClosingViolations(pool as never).length, "(4) 걷혀요 1편인 풀의 위반 수").toBeGreaterThanOrEqual(1);
-  });
+  }
+}
 
-  it("TC-omikuji-draw-i5-002 검사를 여러 번 불러도 실제 문구 풀은 글자 하나 바뀌지 않는다 (5)", () => {
-    assertTc002Premise();
+function tc002Item5(): void {
+  {
     // 이 항목만 돌려도 뜻이 서도록 (1)~(4) 의 호출을 모두 다시 한 뒤 지문을 견준다.
     hyungClosingViolations(OMIKUJI_VERSES_KO);
     hyungClosingViolations();
     for (const closings of [SAME_FOUR, SAME_THREE, ONE_CLEAR]) hyungClosingViolations(hyungPoolWithClosings(closings) as never);
 
     expect(JSON.stringify(OMIKUJI_VERSES_KO) === SNAPSHOT, "(5) 실제 문구 풀 지문이 시험 전과 같다").toBe(true);
-  });
-});
+  }
+}
