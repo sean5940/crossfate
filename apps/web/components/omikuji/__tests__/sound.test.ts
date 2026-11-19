@@ -6,7 +6,7 @@ import { createFeedbackGate, createSoundPlayer, readSoundPreference, writeSoundP
 /** 낸 소리 이름을 차례로 적는 시험용 플레이어다. */
 function recordingPlayer(): { player: SoundPlayer; cues: SoundCue[] } {
   const cues: SoundCue[] = [];
-  return { player: { unlock() {}, play: (cue) => cues.push(cue) }, cues };
+  return { player: { prepare() {}, unlock() {}, play: (cue) => cues.push(cue) }, cues };
 }
 
 /** 받은 진동 패턴을 차례로 적는 시험용 navigator 다. */
@@ -135,46 +135,84 @@ interface FakeAudio {
   pause(): void;
 }
 
-/** 오디오 요소 대신 재생·멈춤을 적는 객체를 만드는 시험용 문서다. `play` 가 낼 약속을 고를 수 있다. */
-function fakeDocument(playResult: () => Promise<void> = () => Promise.resolve()): { doc: Document; elements: FakeAudio[] } {
+/** 오디오 요소 대신 재생·멈춤을 적는 객체를 만드는 시험용 `create` 다. `play` 가 낼 약속을 고를 수 있다. */
+function fakeCreate(playResult: () => Promise<void> = () => Promise.resolve()): { create: (src: string) => HTMLAudioElement; elements: FakeAudio[] } {
   const elements: FakeAudio[] = [];
-  const doc = {
-    createElement: () => {
-      const el: FakeAudio = {
-        src: "",
-        volume: 1,
-        preload: "",
-        muted: false,
-        currentTime: 0,
-        log: [],
-        play() {
-          el.log.push(el.muted ? "소리 없는 재생" : "재생");
-          return playResult();
-        },
-        pause() {
-          el.log.push("멈춤");
-        },
-      };
-      elements.push(el);
-      return el;
-    },
+  const create = (src: string) => {
+    const el: FakeAudio = {
+      src,
+      volume: 1,
+      preload: "",
+      muted: false,
+      currentTime: 0,
+      log: [],
+      play() {
+        el.log.push(el.muted ? "소리 없는 재생" : "재생");
+        return playResult();
+      },
+      pause() {
+        el.log.push("멈춤");
+      },
+    };
+    elements.push(el);
+    return el as unknown as HTMLAudioElement;
   };
-  return { doc: doc as unknown as Document, elements };
+  return { create, elements };
 }
 
 describe("createSoundPlayer", () => {
-  it("unlock 하면 두 소리를 소리 없이 한 번씩 재생하고 멈춘 뒤 음소거를 푼다", () => {
-    const { doc, elements } = fakeDocument();
-    createSoundPlayer(doc).unlock();
+  it("만들기만 하면 오디오 요소를 하나도 만들지 않는다", () => {
+    const { create, elements } = fakeCreate();
+    createSoundPlayer({ create });
+    expect(elements).toEqual([]);
+  });
+
+  it("prepare 하면 두 파일을 한 번씩 만들고 음량과 preload 를 정하며 두 번째부터는 더 만들지 않는다", () => {
+    const { create, elements } = fakeCreate();
+    const player = createSoundPlayer({ create });
+    player.prepare();
+    player.prepare();
+    expect(elements.map((el) => [el.src, el.volume, el.preload, el.log])).toEqual([
+      ["/omikuji/sound/shake.wav", 0.6, "auto", []],
+      ["/omikuji/sound/open.wav", 0.6, "auto", []],
+    ]);
+  });
+
+  it("prepare 전에 play 하면 아무것도 만들지 않고 던지지 않는다", () => {
+    const { create, elements } = fakeCreate();
+    const player = createSoundPlayer({ create });
+    expect(() => player.play("open")).not.toThrow();
+    expect(elements).toEqual([]);
+  });
+
+  it("unlock 하면 먼저 prepare 를 부르고 두 소리를 소리 없이 한 번씩 재생하고 멈춘 뒤 음소거를 푼다", () => {
+    const { create, elements } = fakeCreate();
+    createSoundPlayer({ create }).unlock();
     expect(elements.map((el) => [el.src, el.log, el.muted])).toEqual([
       ["/omikuji/sound/shake.wav", ["소리 없는 재생", "멈춤"], false],
       ["/omikuji/sound/open.wav", ["소리 없는 재생", "멈춤"], false],
     ]);
   });
 
+  it("오디오를 만들다 던지면 삼키고 다음 prepare 에서 다시 시도한다", () => {
+    const { create, elements } = fakeCreate();
+    let fail = true;
+    const player = createSoundPlayer({
+      create: (src) => {
+        if (fail) throw new Error("오디오 없음");
+        return create(src);
+      },
+    });
+    expect(() => player.prepare()).not.toThrow();
+    fail = false;
+    player.prepare();
+    expect(elements).toHaveLength(2);
+  });
+
   it("브라우저가 재생을 거부해도 고른 소리를 처음부터 재생하려 하고 거부는 처리되지 않은 채 남지 않는다", async () => {
-    const { doc, elements } = fakeDocument(() => Promise.reject(new Error("자동 재생 거부")));
-    const player = createSoundPlayer(doc);
+    const { create, elements } = fakeCreate(() => Promise.reject(new Error("자동 재생 거부")));
+    const player = createSoundPlayer({ create });
+    player.prepare();
     const open = elements[1] as FakeAudio;
     open.currentTime = 0.5;
     player.play("open");
