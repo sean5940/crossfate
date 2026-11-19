@@ -240,6 +240,8 @@ batch 8 은 V5·V6 결과와 PR 본문에 옮길 목록(바뀐 기존 시험 파
 - 스냅숏 diff 는 한 줄 HTML 이라 줄 단위로 읽지 못했고 영어·한국어 결과만 달라졌다는 것(다른 로캘 스냅숏 일치)과 묶음 `div`·문장 바뀜이 원인이라는 것까지만 확인했다.
 - `web_shot.py` 375·1280 화면 확인은 합성 결과를 `.data/store.json` 에 넣어야 해서 하지 않았다. 묶음이 화면에 그려지는 것은 TC-002(widget) green 으로 본다.
 
+- 결정 기록 (2026-11-19, 하네스): `test/acceptance/fortune-calendar/golden-closed-phase.test.tsx`, `test/acceptance/fortune-calendar/golden-non-korean.test.tsx`, `test/acceptance/seo-geo-aeo/golden-private.test.ts`, `test/acceptance/result-expectation-gap/selection-golden.test.ts`, `integration_test/acceptance/result-expectation-gap/reaction-api.test.ts`, `integration_test/acceptance/fortune-calendar/non-korean-hidden.test.ts` 은 낡았거나 테스트 계획과 달라 이 task 구현 위에서 red 였다. 엔지니어 쓰기 범위 밖이라 이 PR 에서 바꾸지 않았고 QA 시험 수정 task TASK-4(PR #732)가 테스트 계획대로 고쳐 에픽 브랜치에 머지했다. 이 브랜치에 에픽 브랜치를 합쳤고 V 판정은 합친 코드에서 다시 돈 검증 결과를 따른다 <!-- test-fix: TASK-4 -->
+
 ## N. Notes
 
 - 코드와 문서가 어긋난 곳은 코드를 기준으로 적었다(판정 요약 「지금 판정할 것」 1~3).
