@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-19
 last-reviewed: 2026-11-19
-status: todo
+status: blocked
 epic-key: epic-20261116-i2
 task-id: TASK-0a
 deps: []
@@ -66,3 +66,15 @@ lite 경로(ADR-0028) 진입 웨이브의 첫 task 다. 사용자에게 보이�
 - `ANALYTICS_PARAM_VALUES.variant` 를 이 task 가 넓히는 까닭: TASK-0d 가 허용 셋을 통째로 견주는 앞 증분 시험을 `SUBTYPE_CODES` 로 미리 고친다. ADR-0045 는 TASK-1 몫으로 적었지만 `reaction_view` 이벤트 자체는 TASK-1 이 더한다.
 - 이 계획이 ADR 위치와 다르게 정한 것: 유형 페이지 Key 도우미는 ADR 6절이 `apps/web/components/type-pages/ux-key.ts` 라 적었지만 Source 에서 본 실제 파일은 `apps/web/server/type-pages/ux-key.ts` 다(TASK-2 가 쓴다). 확인 1 에서 실제 위치를 적는다.
 - 남은 위험: 확인 8개·시험 도움 넷·덤프 스크립트·기준 뽑기·스텁을 한 워커 세션(3600초)에 다 못 끝낼 수 있다. 못 끝내면 batch 단위로 끊어 `needs_human` 으로 보고한다. 공유 그림 sha256 은 글꼴·렌더러 판이 같은 환경에서만 같다. 기준을 뽑은 환경(`platform`·`arch`·Node 판)을 확인 기록에 적는다. 같은 판인데 macOS 와 Linux CI 의 해시가 갈리면 TASK-0d·TASK-3 이 멈추고 사람이 해시 칸 처리를 정한다(ADR-0045 2.5).
+
+### blocked 사유 (2026-11-19)
+
+멈춘 이유: 워커가 사람 판단이 필요하다고 멈췄다 (`needs_human`)
+재개 조건: 워커 로그·PR 본문에 남긴 질문의 답을 정한 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=needs_human · 워커가 적은 이유: 멈춘 이유: 워커 머신 Node가 v22.19.0이라 고정 판 22.23.4가 필요한 기준 파일 뽑기(V3)를 할 수 없다. · 세션 d86285b3-3f02-4b8a-b703-8bee6694415b · 기록: ultra_run_one (2026-11-19)
+
+### blocked 사유 (2026-11-19)
+
+멈춘 이유: 워커가 task 명세의 빈 곳 때문에 멈췄다 (`spec_gap`)
+재개 조건: task 명세를 보강한 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=spec_gap · 워커가 적은 이유: 기록은 worktree 의 `.planning/epics/epic-20261116-i2/impl/TASK-0a.md` 와 `impl/type-page-fix-targets.json` 에 있습니다. · 세션 8ba7bf0e-9596-4450-9d3e-41d988e560fc · 기록: ultra_run_one (2026-11-19)

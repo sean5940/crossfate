@@ -3,7 +3,7 @@
 
 S4b 워커는 Product 를 읽지 못한다. 정본은 Product 이고 아래 해시와 다르면 낡은 것이다.
 
-- 원본: `decisions/adr/0045-reaction-slot-and-type-page-overlap.md` / git_blob `561766ebcc4eb18da8fb11788e362b213b6114d5` (2.4·2.5·2.6·2.7·7절)
+- 원본: `decisions/adr/0045-reaction-slot-and-type-page-overlap.md` / git_blob `d17943f419d65fec8c0f3e1deceaf4671d8e1c09` (2.4·2.5·2.6·2.7·7절)
 - 원본: `epics/epic-20261116-i2/prd.md` / git_blob `2272cae30bf1543624c04b42e7f449094dabe6b7` (REQ-004~007, AC-005~008)
 - 이 task 가 따르는 TC 원문(TC-epic-20261116-i2-005·007·008·009)은 `context/TASK-0d.md` 3절 사본에 있다. 고친 시험 목록과 변경 목록은 `test/acceptance/epic-20261116-i2/support/changed-expectations.json` 이다.
 - 유형 페이지 문장 규칙(겹침의 정의·고치는 문장 고르기·새 문장의 조건)은 `context/TASK-2.md` 1절이다. 이 task 는 영어 쪽에 같은 규칙을 적용한다.
