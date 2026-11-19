@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="600" viewBox="0 0 1200 600">
+  <defs>
+    <filter id="wash" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="14"/></filter>
+    <filter id="soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="3"/></filter>
+  </defs>
+  <g fill="#201c1e" stroke="none">
+    <!-- 옅은 안개 속 먼 산 -->
+    <path d="M300 420 C420 280 520 200 640 170 C760 200 880 300 1000 420 Z" opacity="0.14" filter="url(#wash)"/>
+    <path d="M0 470 C150 380 300 330 460 320 C560 330 640 390 720 470 Z" opacity="0.24" filter="url(#wash)"/>
+    <!-- 굽어 오르는 산길 -->
+    <path d="M300 590 C400 540 330 500 450 470 C560 444 500 400 600 372 C690 348 650 310 730 288" fill="none" stroke="#201c1e" stroke-width="14" stroke-linecap="round" opacity="0.5" filter="url(#soft)"/>
+    <!-- 가까운 산자락 -->
+    <path d="M0 600 C80 540 200 520 300 540 C380 556 440 590 500 600 Z" opacity="0.5" filter="url(#soft)"/>
+    <!-- 안개 띠: 먹을 거의 비워 둔 흰 줄은 투명으로 남긴다 -->
+    <ellipse cx="760" cy="440" rx="320" ry="26" opacity="0.1" filter="url(#wash)"/>
+    <ellipse cx="520" cy="360" rx="260" ry="20" opacity="0.1" filter="url(#wash)"/>
+    <!-- 길 끝의 작은 나무 -->
+    <path d="M740 292 L740 262" stroke="#201c1e" stroke-width="5" stroke-linecap="round" opacity="0.6"/>
+    <ellipse cx="740" cy="250" rx="22" ry="18" opacity="0.5" filter="url(#soft)"/>
+  </g>
+</svg>

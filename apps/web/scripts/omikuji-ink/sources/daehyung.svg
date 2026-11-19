@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="600" viewBox="0 0 1200 600">
+  <defs>
+    <filter id="wash" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="16"/></filter>
+    <filter id="soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="2.4"/></filter>
+  </defs>
+  <g fill="#201c1e" stroke="none">
+    <!-- 먹구름: 낮고 무겁게 번진다 -->
+    <ellipse cx="320" cy="130" rx="300" ry="86" opacity="0.62" filter="url(#wash)"/>
+    <ellipse cx="640" cy="100" rx="330" ry="80" opacity="0.7" filter="url(#wash)"/>
+    <ellipse cx="960" cy="140" rx="280" ry="84" opacity="0.6" filter="url(#wash)"/>
+    <ellipse cx="560" cy="190" rx="260" ry="54" opacity="0.34" filter="url(#wash)"/>
+    <!-- 처마 끝 -->
+    <path d="M470 330 C600 346 760 346 900 330 C880 366 850 378 820 380 C720 388 620 388 540 380 C510 378 486 364 470 330 Z" opacity="0.84" filter="url(#soft)"/>
+    <path d="M520 382 L520 560 M850 382 L850 560" stroke="#201c1e" stroke-width="12" stroke-linecap="round" opacity="0.5"/>
+    <!-- 처마 끝에 켜진 작은 등불: 먹의 옅은 번짐으로 불빛을 대신한다 -->
+    <path d="M690 380 L690 408" stroke="#201c1e" stroke-width="4" opacity="0.8"/>
+    <ellipse cx="690" cy="440" rx="22" ry="30" opacity="0.7" filter="url(#soft)"/>
+    <ellipse cx="690" cy="440" rx="62" ry="70" opacity="0.1" filter="url(#wash)"/>
+    <path d="M674 470 L706 470" stroke="#201c1e" stroke-width="5" stroke-linecap="round" opacity="0.8"/>
+    <!-- 굵은 비 -->
+    <g fill="none" stroke="#201c1e" stroke-linecap="round" stroke-width="3" opacity="0.3" filter="url(#soft)">
+      <path d="M180 220 L162 320"/><path d="M270 230 L252 330"/><path d="M1010 226 L992 326"/><path d="M1090 236 L1072 336"/>
+      <path d="M230 340 L212 440"/><path d="M1050 346 L1032 446"/>
+    </g>
+  </g>
+</svg>
