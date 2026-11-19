@@ -124,8 +124,13 @@ describe("createReleaseTestWorld", () => {
     const times = world.target.calls().map((call) => Date.parse(call.at));
     expect(times).toHaveLength(3);
     for (let i = 1; i < times.length; i += 1) {
-      expect(times[i]).toBeGreaterThanOrEqual(times[i - 1] as number);
+      expect(times[i]).toBeGreaterThan(times[i - 1] as number);
     }
+    expect(world.target.calls().map((call) => [call.method, call.stage])).toEqual([
+      ["whoami", null],
+      ["deployPreview", "preview"],
+      ["promote", "production"],
+    ]);
     expect((times[2] as number) - (times[1] as number)).toBeGreaterThanOrEqual(30_000);
     expect(world.target.previewDeploys()).toBe(1);
   });

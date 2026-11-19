@@ -150,8 +150,14 @@ export function createReleaseTestWorld(options: ReleaseWorldOptions = {}): Relea
     rewinds: () => 0,
   };
 
+  const smokeOptions = options.smoke ?? {};
   const smoke = createFakeSmokeDriver(
-    { home: 200, result: 200, checkout: 200, purchaseButtonVisible: true, ...options.smoke },
+    {
+      home: smokeOptions.home === undefined ? 200 : smokeOptions.home,
+      result: smokeOptions.result === undefined ? 200 : smokeOptions.result,
+      checkout: smokeOptions.checkout === undefined ? 200 : smokeOptions.checkout,
+      purchaseButtonVisible: smokeOptions.purchaseButtonVisible ?? true,
+    },
     tick,
   );
   const probe = createFakeWatchProbe(options.prodStatus, tick);

@@ -32,6 +32,7 @@ BLOCKER 없음. (가)에서 하네스 S6 가 Source 의 `release:run` 을 부르
 | 미결 사안 | 대기처 | 필요한 조치 |
 |---|---|---|
 | `previewOrigin` 자리 표시 문자열 | 운영자(TASK-3 의 2.11 준비) | 미리보기 Worker 주소를 채운다 |
+| 시험 세계가 미리보기 단계의 아직 적용하지 않은 이관을 운영 `pending` 옵션과 같게 채운다(ADR 6절이 미리보기 기본을 정하지 않았다) | TASK-2 | 미리보기를 `[]` 로 두어야 하면 `test-support/release.ts` 한 줄만 고친다 |
 | `WATCH_PATHS` 셋째 경로의 D1 읽기 | TASK-1 | 아래 (사)를 본다. 아이디 꼴 검증이 있으면 경로를 바꾼다 |
 
 ## 1. 가정·전제
@@ -79,7 +80,7 @@ BLOCKER 없음. (가)에서 하네스 S6 가 Source 의 `release:run` 을 부르
 - (나) 확인함. `wrangler.jsonc`: Worker 이름 `crossfate`, D1 binding `DB`·`crossfate-db`·`migrations_dir` `migrations`, `account_id` 칸 없음, `routes` 는 `crossfate.app`·`www.crossfate.app`(custom domain), `triggers.crons` `0 18 * * *`, `keep_vars` true. `release.json` `project` 와의 일치는 확인 못함: Product 저장소를 읽지 못한다. context 5절이 같다고 적었다.
 - (다) 확인함. `cf:build` 는 `opennextjs-cloudflare build`, `cf:deploy` 는 `opennextjs-cloudflare build && opennextjs-cloudflare deploy`(다시 빌드한다), `d1:remote` 는 `wrangler d1 migrations apply crossfate-db --remote` 다(`apps/web/package.json` 10~14행).
 - (라) 부분 확인. wrangler 4.139.0(`corepack pnpm --filter @crossfate/web exec wrangler --version`)에서 `--help` 로 본 명령: `d1 migrations list <db> --remote`(적용하지 않은 파일 목록), `d1 time-travel info <db> --json`(북마크), `deployments status --name --json`(활성 배포), `versions deploy --version-id … --percentage 100 --message … -y`(되돌리기·꼬리표는 `--version-tag`). 이관 적용은 `d1 migrations apply`(`--remote`)이고 물음 없이 돌리는 옵션은 도움말로 확인하지 못했다. 출력 꼴은 원격을 건드리는 명령을 돌리지 않아 확인 못함. TASK-3 이 고정 출력 시험으로 맞춘다.
-- (마) 확인함. 빌드가 읽는 값: `apps/web/.env.production` 의 `NEXT_PUBLIC_SITE_URL`(`https://crossfate.app`)·`NEXT_PUBLIC_CF_BEACON_TOKEN`·`GA4_MEASUREMENT_ID`(저장소에 올라 있어 셸에서 줄 필요 없다). `apps/web/.env.example` 은 `ENABLED_LOCALES`·`GLOBAL_LAUNCH`·`GLOBAL_SALES` 를 빌드하는 셸에서 주라고 적지만 비어도 되는 값이다. 그래서 `REQUIRED_BUILD_ENV` 는 `['NEXT_PUBLIC_SITE_URL']` 로 뒀다. 사이트 주소를 읽는 함수 이름 `getSiteOrigin` 은 `apps/web/lib` 안에서 찾지 못했다(확인 못함). 환경 변수 이름은 `NEXT_PUBLIC_SITE_URL` 이다.
+- (마) 확인함. 빌드가 읽는 값: `apps/web/.env.production` 의 `NEXT_PUBLIC_SITE_URL`(`https://crossfate.app`)·`NEXT_PUBLIC_CF_BEACON_TOKEN`·`GA4_MEASUREMENT_ID`(저장소에 올라 있어 셸에서 줄 필요 없다). `apps/web/.env.example` 은 `ENABLED_LOCALES`·`GLOBAL_LAUNCH`·`GLOBAL_SALES` 를 빌드하는 셸에서 주라고 적지만 비어도 되는 값이다. 그래서 `REQUIRED_BUILD_ENV` 는 `['NEXT_PUBLIC_SITE_URL']` 로 뒀다. 사이트 주소는 `getSiteOrigin`(`apps/web/server/seo/site-origin.ts` 14행)이 `process.env.NEXT_PUBLIC_SITE_URL` 로 읽고 비면 `SiteOriginError` 를 던진다. 이 값은 `.env.production` 에 있어 셸 환경에는 없을 수 있고 시험 세계 기본 `env` 에도 없다. TASK-2 가 `REQUIRED_BUILD_ENV` 를 `deps.env` 로 검사하면 기본 세계가 빌드 앞에서 멈추므로 검사 위치(`.env.production` 을 합친 값인지)를 TASK-2 가 정한다.
 - (바) 확인함. 결제 화면 구매 버튼 키는 `ux.open_to_unlock.04.pay_button`(`components/checkout/CheckoutScreen.tsx` 80행)이다. 결제 주소 꼴은 `/result/<id>/checkout`(`app/[locale]/result/[id]/checkout`)이다. `scripts/smoke.mjs` 는 `page.goto(base + 경로)`·`context.route` 로 외부 출처 헤더를 거르는 꼴이고 TASK-1 이 그 기동·입력 단계를 본다.
 - (사) 부분 확인. `WATCH_PATHS` = `/`, `/guides`, `/result/release-watch-probe`. 셋째 경로는 `getReading`(D1)을 부른 뒤 없으면 `notFound()`(`app/[locale]/result/[id]/page.tsx` 100~101행)라 D1 이 죽으면 5xx 가 난다. 아이디 꼴 검증이 먼저 걸러 D1 에 닿지 않는지는 확인 못함.
 - (아) 확인함. AGENTS.md 112행(「운영 적용은 사용자 승인 뒤 이 순서로 한다 …」)이 같은 취지를 되풀이한다. 117행이 `AGENTS_RETIRED_RULE` 이고 글자 그대로 옮겼다. 112행은 TASK-1 이 같은 PR 에서 고친다.
