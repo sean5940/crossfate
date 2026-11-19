@@ -12,21 +12,23 @@ export interface SubtypeTallyItem {
   itemKey: string;
   yes: number;
   no: number;
-  yesRatePercent: number | null;
+  yesRatePercent: number;
 }
 
+/** `items` 는 `itemKey` 오름차순이다. */
 export interface SubtypeTallyGroup {
-  subtype: SubtypeCode;
+  variant: SubtypeCode;
   yes: number;
   no: number;
-  yesRatePercent: number | null;
+  yesRatePercent: number;
   items: SubtypeTallyItem[];
 }
 
 export interface SubtypeTallyResult {
   period: Period;
+  /** `variant` 오름차순이고 기간 안 행이 없는 코드는 없다. */
   subtypes: SubtypeTallyGroup[];
-  /** 세부형을 알 수 없는 반응이다. */
+  /** `variantOfItemKey` 가 null 인 키의 행이다. 행이 없으면 0·0·null·빈 목록이다. */
   unclassified: { yes: number; no: number; yesRatePercent: number | null; items: SubtypeTallyItem[] };
 }
 

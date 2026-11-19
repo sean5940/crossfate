@@ -40,7 +40,9 @@ export function selectReactionItems(features: readonly ReadingSentence[]): reado
  * 성격 판정 결과 전체로 반응 항목을 고른다(ADR-0045 2.6). 지금은 스텁이라 `selectReactionItems(features)` 와 같은 값을 낸다.
  * 세부형 문장 후보를 `others` 에서 고르는 새 규칙은 반응 고르기 task 가 이 함수 안에 넣는다.
  */
-export function selectReactionItemsFor(personality: ResultReading["personality"]): readonly ReactionItem[] {
+export function selectReactionItemsFor(
+  personality: Pick<ResultReading["personality"], "features" | "others">,
+): readonly ReactionItem[] {
   return selectReactionItems(personality.features);
 }
 
