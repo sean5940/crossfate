@@ -12,7 +12,8 @@ import { resolve } from "node:path";
 import { afterAll, describe, expect, it, vi } from "vitest";
 
 import { expectFixtureHead, seedFixtureResults, type FixtureSet } from "./support/fixture-results";
-import { REPO_ROOT } from "./support/heads";
+import { REPO_ROOT, loadAxes } from "./support/heads";
+import { enableBaseRenderEnv, regressionRenderer } from "./support/regression-after";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
@@ -88,5 +89,26 @@ describe("epic-20261116 시험 환경(node)", () => {
     const { REGRESSION_REFERENCE_TIME } = await import("@/test-support/judgment-regression");
     const { REGRESSION_REFERENCE_TIME: jsdomTime } = await import("../../../test/acceptance/epic-20261116/support/jsdom-subtype-support");
     expect(jsdomTime.getTime(), "REGRESSION_REFERENCE_TIME").toBe(REGRESSION_REFERENCE_TIME.getTime());
+  });
+
+  it("env: 회귀 렌더러가 vitest 안에서 개인·궁합 공유 그림 sha256 과 궁합 본문과 유형 페이지 본문을 낸다", async () => {
+    enableBaseRenderEnv();
+    try {
+      const renderer = await regressionRenderer();
+      const { subtypeKindFixtures, SUBTYPE_REGRESSION_PAIRS } = await import("@/test-support/subtype-sample");
+      const { TYPE_KEYS } = await loadAxes();
+      const fixture = (await subtypeKindFixtures())[0];
+      const pair = SUBTYPE_REGRESSION_PAIRS[0];
+      expect(fixture, "첫 픽스처").toBeDefined();
+      expect(pair, "첫 궁합 짝").toBeDefined();
+
+      expect(await renderer.personalShareImageSha256(fixture!.id, "ko"), `${fixture!.id} 개인 공유 그림 sha256`).toMatch(/^[0-9a-f]{64}$/);
+      const compat = await renderer.compat(pair!, "ko");
+      expect(compat.shareImageSha256, `${pair!.id} 궁합 공유 그림 sha256`).toMatch(/^[0-9a-f]{64}$/);
+      expect(compat.bodyText.length, `${pair!.id} 궁합 본문 글자 수`).toBeGreaterThan(0);
+      expect((await renderer.typePageText(TYPE_KEYS[0]!, "ko"))?.length ?? 0, `${TYPE_KEYS[0]} 유형 페이지 본문 글자 수`).toBeGreaterThan(0);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });
