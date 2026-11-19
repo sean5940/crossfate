@@ -6,10 +6,18 @@
 import { readFileSync } from "node:fs";
 
 import type { Clock } from "../../server/time.ts";
-import { formatRecordLine, migrationSequence, type ReleaseDeployedRecord, type ReleaseMigrationRecord } from "./records.ts";
+import { checkDeployCredentials, formatDoctor } from "./doctor.ts";
+import { evaluateSmoke, SMOKE_CHECK_LABELS_KO, type SmokeDriver } from "./preview-smoke.ts";
+import {
+  formatRecordLine,
+  migrationSequence,
+  onTime,
+  renderReleaseReport,
+  type ReleaseDeployedRecord,
+  type ReleaseMigrationRecord,
+} from "./records.ts";
 import { redactSecrets } from "./redact.ts";
-import type { SmokeDriver } from "./preview-smoke.ts";
-import type { ReleaseConfig, ReleaseTarget } from "./types.ts";
+import { RELEASE_STEP_LABELS_KO, type ReleaseConfig, type ReleaseStep, type ReleaseTarget } from "./types.ts";
 import type { WatchProbe } from "./watch.ts";
 
 /**
@@ -71,15 +79,7 @@ function emptyDeployed(input: Pick<ReleaseInput, "mergeCommit" | "mergeCommitAt"
   };
 }
 
-/** 스텁은 빈 기록과 종료 코드 1 을 돌려준다. throw 하지 않는다. */
-export function runRelease(input: ReleaseInput, deps: ReleaseDeps): Promise<ReleaseResult> {
-  return Promise.resolve({
-    exitCode: 1,
-    deployed: emptyDeployed(input, deps.clock.now()),
-    migration: null,
-    report: [],
-  });
-}
+type Env = Readonly<Record<string, string | undefined>>;
 
 function errorText(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
@@ -221,6 +221,126 @@ async function migrateCore(
     rewindEndedAt: rewindPointAt,
     migrateEndedAt: null,
   };
+}
+
+/**
+ * 2.2 차례다. throw 하지 않는다. 어느 꼴로 끝나도 `release_deployed` 줄을 맨 끝에 한 번 낸다.
+ * 운영 D1 을 되감는 호출은 없다. 되돌림은 코드(`activate`)뿐이다.
+ */
+export async function runRelease(input: ReleaseInput, deps: ReleaseDeps): Promise<ReleaseResult> {
+  const { target, clock } = deps;
+  const secure = (text: string): string => redactSecrets(text, deps.env);
+  const deployed = emptyDeployed(input, clock.now());
+  deployed.humanApprovals = input.humanApprovals ?? 0;
+  let migration: ReleaseMigrationRecord | null = null;
+  let exitCode: ReleaseResult["exitCode"] = 1;
+
+  const stamp = (step: ReleaseStep): string => {
+    const endedAt = clock.now().toISOString();
+    deployed.steps.push({ step, endedAt });
+    return endedAt;
+  };
+  const halt = (step: ReleaseStep, reason: string, code: ReleaseResult["exitCode"] = 1, check: string | null = null): void => {
+    deployed.outcome = "halted";
+    deployed.failedStep = RELEASE_STEP_LABELS_KO[step];
+    deployed.failedCheck = check;
+    deployed.reason = secure(reason);
+    exitCode = code;
+  };
+
+  let current: ReleaseStep = "doctor";
+  try {
+    // 1 사전 점검
+    const doctor = await checkDeployCredentials(deps.env, { whoami: () => target.whoami(), configAccountId: deps.configAccountId });
+    if (!doctor.ok) {
+      for (const line of formatDoctor(doctor)) deps.log(secure(line));
+      halt("doctor", `빠진 항목: ${doctor.missing.join(", ")}`, 2);
+    } else {
+      stamp("doctor");
+      const before = await target.activeDeployment();
+      // 꼬리표가 없는 옛 판(commit null)은 같은 병합 커밋 재실행으로 보지 않는다.
+      const alreadyLive = before.commit !== null && before.commit === input.mergeCommit;
+      deployed.previousVersionId = before.versionId;
+
+      let proceed = true;
+      if (!alreadyLive) {
+        // 2 빌드: 한 번만 빌드하고 미리보기와 운영이 같은 산출물을 쓴다.
+        current = "build";
+        const set = Object.fromEntries(Object.entries(deps.env).filter(([, value]) => value !== undefined && value !== ""));
+        const buildEnv: Env = { ...readEnvProduction(), ...set };
+        const missing = REQUIRED_BUILD_ENV.filter((name) => (buildEnv[name] ?? "") === "");
+        if (missing.length > 0) {
+          halt("build", `빌드 값이 비었다: ${missing.join(", ")}`);
+          proceed = false;
+        } else {
+          await deps.build();
+          stamp("build");
+        }
+
+        // 3 미리보기 배포
+        let previewUrl = deps.config.previewOrigin;
+        if (proceed) {
+          current = "preview_deploy";
+          try {
+            const waiting = await target.listPendingMigrations("preview");
+            if (waiting.length > 0) {
+              const applied = await target.applyMigrations("preview");
+              if (!applied.ok) throw new Error(applied.error ?? "미리보기 이관 적용이 실패했다");
+            }
+            const preview = await target.deployPreview(input.mergeCommit);
+            previewUrl = preview.url || previewUrl;
+            stamp("preview_deploy");
+          } catch (error) {
+            halt("preview_deploy", errorText(error));
+            proceed = false;
+          }
+        }
+
+        // 4 미리보기 스모크
+        if (proceed) {
+          current = "preview_smoke";
+          const checks = evaluateSmoke(await deps.smoke.observe(previewUrl));
+          const failedCheck = checks.find((check) => !check.ok);
+          if (failedCheck) {
+            halt("preview_smoke", failedCheck.detail, 1, SMOKE_CHECK_LABELS_KO[failedCheck.id]);
+            proceed = false;
+          } else {
+            deployed.previewSmokePassedAt = stamp("preview_smoke");
+          }
+        }
+      }
+
+      // 5·6 되감기 지점과 이관
+      if (proceed) {
+        current = "rewind_point";
+        const core = await migrateCore(input, { target, clock, env: deps.env, log: deps.log }, alreadyLive);
+        migration = core.migration;
+        deployed.rewindPoint = migration?.rewindPoint ?? null;
+        if (core.rewindEndedAt !== null) deployed.steps.push({ step: "rewind_point", endedAt: core.rewindEndedAt });
+        if (core.migrateEndedAt !== null) deployed.steps.push({ step: "migrate", endedAt: core.migrateEndedAt });
+        if (core.failure !== null) {
+          halt(core.failure.step, core.failure.reason);
+          proceed = false;
+        }
+      }
+
+      // 7 운영 반영과 8 운영 감시, 9 스스로 되돌림은 다음 커밋이 채운다.
+      void proceed;
+    }
+  } catch (error) {
+    // 대역이나 포트가 던져도 차례는 throw 하지 않고 멈춘 꼴로 끝낸다.
+    halt(current, errorText(error));
+  }
+
+  deployed.finishedAt = clock.now().toISOString();
+  deployed.on_time = onTime(deployed);
+  deployed.elapsedSeconds =
+    deployed.prodLiveAt === null ? null : (Date.parse(deployed.prodLiveAt) - Date.parse(deployed.mergeCommitAt)) / 1000;
+
+  const report = renderReleaseReport(deployed, migration).map(secure);
+  // 기록 줄은 맨 끝에 한 번이다.
+  deps.log(secure(formatRecordLine(deployed)));
+  return { exitCode, deployed, migration, report };
 }
 
 export interface MigrateResult {
