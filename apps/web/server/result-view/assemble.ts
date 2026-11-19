@@ -19,6 +19,8 @@ import { buildSectionGroups } from "./section-groups";
 import type { ResultSectionGroupMessages, SectionGroupModel } from "./section-groups";
 import { sourceNotesFor } from "./source-notes";
 import type { SourceNoteModel } from "./source-notes";
+import { typeJudgmentSentencesOf } from "./subtype-reading";
+import { WEALTH_SECTION_ID } from "./subtypes";
 import { timingItemKey } from "./timing-item";
 
 // 선택 골든(`selection-snapshot.ts`)이 성격 특징 구획을 이 이름으로 고정했다. 반응 항목 시험이
@@ -194,13 +196,14 @@ export function assembleResultBody(input: {
 
   // 근거 보기 출처 줄은 성격 설명 전체 → 직업 → 재물 문장 순으로 판정마다 한 번 낸다. 반응 항목으로 옮긴 특징도
   // 넣어야 만든 브라우저와 다른 브라우저의 출처 줄이 같다. 라벨·자체 해석 문구가 ko·en 뿐이라 그 밖 로캘은 내지 않는다.
+  // 세부형 출처 문장은 바꾸기 전 판정 출처로 되돌려 읽는다. 그러지 않으면 `domain:A`·`domain:B` 줄이 사라진다.
   const sourceNotes = isEpicDictionaryLocale(reading.locale)
     ? sourceNotesFor(
         [
-          ...reading.personality.features,
-          ...reading.personality.others,
+          ...typeJudgmentSentencesOf(reading.personality.features, "A"),
+          ...typeJudgmentSentencesOf(reading.personality.others, "A"),
           ...sectionSentencesOf(reading, "domain_d"),
-          ...sectionSentencesOf(reading, "domain_b"),
+          ...typeJudgmentSentencesOf(sectionSentencesOf(reading, WEALTH_SECTION_ID), "B"),
         ],
         reading.locale,
         { showJudgmentName: true },
@@ -213,7 +216,10 @@ export function assembleResultBody(input: {
       return [section.id === "cross_compare" && sourceNotes.length > 0 ? { ...section, sourceNotes } : section];
     }
     if (section.sentences.length === 0) return [];
-    const runs = sentenceGroupRuns(section.sentences, { personalityFeatureCount: 0 });
+    const runs = sentenceGroupRuns(
+      section.id === WEALTH_SECTION_ID ? typeJudgmentSentencesOf(section.sentences, "B") : section.sentences,
+      { personalityFeatureCount: 0 },
+    );
     return [
       {
         id: section.id,

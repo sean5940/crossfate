@@ -18,6 +18,21 @@ export function applySubtypeSentences(reading: ResultReading, _subtype: Subtype)
 }
 
 /**
+ * 세부형 출처 문장의 출처만 세부형 문장으로 바꾸기 전 판정(`domain:<영역>_positive`)으로 되돌린 사본을 낸다.
+ * 근거 보기 출처 줄과 판정 묶음(`groupRuns`)은 이 출처를 읽는다. 글·순서·길이는 그대로다.
+ */
+export function typeJudgmentSentencesOf(
+  sentences: readonly ReadingSentence[],
+  area: "A" | "B",
+): readonly ReadingSentence[] {
+  return sentences.map((sentence) =>
+    sentence.source.system === SUBTYPE_SYSTEM
+      ? { ...sentence, source: { system: "domain", verdict: `${area}_positive`, slot: sentence.source.slot } }
+      : sentence,
+  );
+}
+
+/**
  * `subtype-trait`: 나눌 수 있는 대유형이고 성격 특징에 세부형 문장(대유형 판정 자리)이 있다.
  * `axis-only`: 나눌 수 있는 대유형이고 성격 특징이 모두 소축 문장이다.
  * `undivided`: 나눌 수 없는 대유형이다.
