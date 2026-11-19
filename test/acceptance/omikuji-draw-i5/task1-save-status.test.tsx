@@ -171,6 +171,7 @@ describe("TC-omikuji-draw-i5-003 저장 상태 문단", () => {
 
     // (4) 같은 화면에서 정상 Blob 으로 바꾸고 다시 눌러 마친다
     blob.hold();
+    expect(byKey(SAVE_KEY), "(4) 저장 버튼 개수").toHaveLength(1);
     await press(byKey(SAVE_KEY)[0] as Element);
     expect(statusText(), "(4) 다시 누른 직후 저장 상태 문단 글").toBe("");
     expect(await until(() => blob.waiting() >= 1), "(4) 다시 누른 뒤 붙잡은 toBlob 호출이 있다").toBe(true);
