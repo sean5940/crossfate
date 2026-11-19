@@ -11,7 +11,7 @@ import { SUB_AXIS_IDS, TYPE_KEYS, computeAxes } from "@crossfate/axes";
 import type { TypeKey } from "@crossfate/axes";
 import type { BirthInput } from "@crossfate/engines";
 import type { Locale as AppLocale } from "@crossfate/narrate";
-import { selectReactionItems } from "../server/result-view/reaction-items";
+import { selectReactionItemsFor } from "../server/result-view/reaction-items";
 import { buildResultReading } from "../server/result-view/result-reading";
 import type { ReadingSentence, SentenceSource } from "../server/result-view/result-reading-source";
 import {
@@ -406,7 +406,7 @@ async function personalRegression(
     shareImageSha256,
     subtypeSections: { personality: plain(personality), wealth: plain(wealth) },
     reactionItems: [
-      ...selectReactionItems(features).map((item) => ({
+      ...selectReactionItemsFor(reading.personality).map((item) => ({
         itemKey: item.itemKey,
         text: item.text,
         variant: variantOfSource(item.source) ?? null,

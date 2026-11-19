@@ -9,7 +9,7 @@ import { renderToReadableStream } from "react-dom/server";
 
 import { resultPageElement } from "@/components/result-layout/result-page-element";
 import { fixedJudgmentUxKey, resultUxKey, timingUxKey } from "@/components/result-layout/ux-key";
-import { selectReactionItems } from "@/server/result-view/reaction-items";
+import { selectReactionItemsFor } from "@/server/result-view/reaction-items";
 import { getResultReadingSource } from "@/server/result-view/result-reading-source";
 import { timingItemKey, traitAxisOfSource } from "@/server/result-view/timing-item";
 import type { TraitAxis } from "@/server/result-view/timing-item";
@@ -86,7 +86,7 @@ export async function observeFixedJudgmentScreen(input: {
   const reading = await getResultReadingSource().reading(input.resultId, input.locale, REGRESSION_REFERENCE_TIME);
   if (reading === null) throw new Error(`결과를 읽지 못했습니다: ${input.resultId}`);
   const candidates = [
-    ...selectReactionItems(reading.personality.features).map((item) => ({
+    ...selectReactionItemsFor(reading.personality).map((item) => ({
       itemKey: item.itemKey,
       text: item.text,
       axis: traitAxisOfSource(item.source),
