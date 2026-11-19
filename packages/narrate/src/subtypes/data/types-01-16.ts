@@ -1250,6 +1250,94 @@ const E15: Pair = [
   ),
 ];
 
+// ───── 16. 발산-축적-만전-심화-조기 (A1: 1 혼자 있어야 충전 / 2 사람을 만나야 충전) ─────
+
+const K16: Pair = [
+  set(
+    [
+      "학교나 모임에서 중심에 서도 충전은 혼자 하는 사람이에요.",
+      "동기들 사이에서 분위기를 이끌지만 수업이나 회식이 끝나면 곧장 집으로 가요. 사람 속에서 쓴 힘을 혼자 있는 시간에 다시 채워요.",
+      "동기 모임이 끝나면 뒤풀이는 한 번만 가고 먼저 일어나요.",
+      "회식에서 건배사를 하고 나면 조용한 자리로 옮겨서 숨을 돌려요.",
+      "과제나 일은 혼자 있을 때 훨씬 빨리 끝나요.",
+      "같이 공부하자는 말보다 각자 하고 만나서 얘기하자는 쪽이 편해요.",
+      "사람이 많은 학기 초에는 주말마다 혼자 쉬는 시간을 꼭 확보해요.",
+    ],
+    [
+      "모임에서 중심이 되어도 돈은 혼자 차분히 관리하는 사람이에요.",
+      "총무나 회비 담당을 맡으면 깔끔하게 정리하지만 개인 돈은 혼자 모아요. 모임에서 쓰는 몫과 내 몫을 분명히 나눠야 마음이 편해요.",
+      "회식비는 정해 둔 한도 안에서 쓰고 그다음은 혼자 모아요.",
+      "동기들이 같이 사자고 해도 내 계획에 맞지 않으면 정중히 빠져요.",
+      "모임 지출은 가계부에 따로 적어서 한도를 넘지 않게 해요.",
+      "혼자 쓸 공부 자료나 장비에는 아끼지 않고 돈을 써요.",
+      "사람이 많은 시기엔 모임 비용이 늘지 않게 한 달 예산을 미리 정해 둬요.",
+    ],
+  ),
+  set(
+    [
+      "학교나 모임에서 중심에 서면 점점 힘이 나는 사람이에요.",
+      "동기들 사이에서 분위기를 이끌고 수업이나 회식이 끝나도 아쉬워서 뒤풀이까지 챙겨요. 사람 속에서 힘을 얻어 다음 날도 활기차게 시작해요.",
+      "동기 모임이 끝나도 뒤풀이를 두 번 세 번 이어 가요.",
+      "회식에서 건배사를 하고 나면 더 신나서 다른 테이블까지 돌아요.",
+      "과제나 일은 같이 앉아서 해야 더 잘 풀려요.",
+      "각자 하고 만나자는 말보다 같이 공부하자는 쪽이 편해요.",
+      "사람이 많은 학기 초에는 주말마다 새 사람을 만날 약속을 잡아요.",
+    ],
+    [
+      "모임에서 중심이 되면 돈도 사람들 속에서 아낌없이 쓰는 사람이에요.",
+      "총무나 회비 담당을 맡으면 앞장서서 챙기고 모임 분위기를 위해 먼저 내기도 해요. 모임에서 쓰는 돈은 아쉽지 않고 나머지는 알뜰히 모아요.",
+      "회식비가 조금 넘쳐도 분위기가 좋으면 아쉬워하지 않아요.",
+      "동기들이 같이 사자고 하면 계획에 없어도 기꺼이 합류해요.",
+      "모임 지출은 가계부에 따로 적지 않아도 큰 부담이 없어요.",
+      "같이 쓸 공부 자료나 장비는 아낌없이 사서 나눠요.",
+      "사람이 많은 시기엔 모임 비용이 늘어도 다른 곳에서 줄여서 메워요.",
+    ],
+  ),
+];
+
+const E16: Pair = [
+  set(
+    [
+      "Even at the center of school or a group, you recharge alone.",
+      "You lead the mood among classmates, but once class or dinner ends you head straight home. You refill the energy you spent among people in time alone.",
+      "When a classmates' get-together ends, you go to just one after-party and leave first.",
+      "After giving a toast at a team dinner, you move somewhere quiet to catch your breath.",
+      "Assignments and work get done much faster when you're alone.",
+      "You'd rather each do your part and meet to talk than say let's study together.",
+      "At the busy start of a term, you always secure some time to rest alone each weekend.",
+    ],
+    [
+      "Even at the center of a group, you manage your money calmly on your own.",
+      "If you're put in charge of dues, you keep them tidy, but your own money you save alone. You feel at ease only when you clearly separate what you spend for the group from your own share.",
+      "You spend dinner money within a set limit and save alone after that.",
+      "Even when classmates suggest buying something together, you politely skip it if it doesn't fit your plan.",
+      "You write group expenses separately in your budget so they don't pass the limit.",
+      "You don't skimp on study materials or gear you'll use alone.",
+      "In busy seasons, you fix the month's budget in advance so group costs don't grow.",
+    ],
+  ),
+  set(
+    [
+      "You grow more energetic the more you're at the center of school or a group.",
+      "You lead the mood among classmates, and even when class or dinner ends, you don't want to stop and arrange the after-party. You gain strength from people and start the next day lively.",
+      "Even after a classmates' get-together ends, you carry the after-party on a second and third round.",
+      "After giving a toast at a team dinner, you get even more excited and go around to other tables.",
+      "Assignments and work go better when you sit down and do them together.",
+      "You'd rather say let's study together than each do your part and meet.",
+      "At the busy start of a term, you line up plans to meet new people every weekend.",
+    ],
+    [
+      "When you're at the center of a group, you spend money freely among people.",
+      "If you're put in charge of dues, you take the lead and sometimes pay first to keep the mood good. Money spent on the group doesn't sting, and you save the rest carefully.",
+      "Even if the dinner bill runs a bit over, you don't mind when the mood is good.",
+      "When classmates suggest buying something together, you gladly join even if it wasn't in your plan.",
+      "Even without writing group expenses separately in your budget, it isn't much of a burden.",
+      "You buy study materials or gear to share without hesitation.",
+      "In busy seasons, even when group costs grow, you cover them by cutting somewhere else.",
+    ],
+  ),
+];
+
 export const SUBTYPE_SENTENCES_01_16: Readonly<
   Record<NarrateLocale, Readonly<Partial<Record<TypeKey, Pair>>>>
 > = {
@@ -1268,6 +1356,7 @@ export const SUBTYPE_SENTENCES_01_16: Readonly<
     "발산-축적-만전-확장-만기": K13,
     "발산-축적-만전-확장-조기": K14,
     "발산-축적-만전-심화-만기": K15,
+    "발산-축적-만전-심화-조기": K16,
   },
   en: {
     "발산-순환-속전-확장-만기": E01,
@@ -1284,5 +1373,6 @@ export const SUBTYPE_SENTENCES_01_16: Readonly<
     "발산-축적-만전-확장-만기": E13,
     "발산-축적-만전-확장-조기": E14,
     "발산-축적-만전-심화-만기": E15,
+    "발산-축적-만전-심화-조기": E16,
   },
 };
