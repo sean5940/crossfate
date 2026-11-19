@@ -153,11 +153,11 @@ export async function expectReactionMessages(locale: AppLocale): Promise<void> {
 
 /** 입력 목록 길이와 대표 결과 R_MAIN·R_SECOND·k1·k2 를 단언 없이 낸다. 입력 목록이 비면 길이 0과 전부 null 이다. */
 export async function loadRepresentatives() {
-  const { pickReactionItems } = await import("@/server/result-view/reaction-items");
+  const { selectReactionItems } = await import("@/server/result-view/reaction-items");
   const entries = await loadReadings(["ko"]);
   const representatives = pickRepresentatives(
     entries.flatMap((entry) => (entry.readings.ko === undefined ? [] : [{ id: entry.id, reading: entry.readings.ko }])),
-    pickReactionItems,
+    selectReactionItems,
   );
   return { count: entries.length, ...representatives };
 }

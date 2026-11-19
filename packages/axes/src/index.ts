@@ -30,6 +30,7 @@ export * from "./definitions";
 export * from "./verdict";
 export * from "./keys";
 export * from "./splits";
+export * from "./subtypes";
 export * from "./time/kst";
 export * from "./timing/indicators";
 export * from "./timing/judge";

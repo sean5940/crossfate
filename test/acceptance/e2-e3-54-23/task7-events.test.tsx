@@ -333,7 +333,8 @@ describe("TASK-7 이벤트 컴포넌트", () => {
     await press(noButton, "(2) 소축 항목 아니다");
     const step2 = sinceMark(mark);
     if (step2.length !== 1) problems.push(`(2) 새 이벤트 수 ${step2.length}`);
-    if (JSON.stringify(step2[0]?.params) !== JSON.stringify({ axis: fixture.chosen.item.axis, value: "no" })) problems.push(`(2) 매개변수 ${JSON.stringify(step2[0]?.params)}`);
+    const expectedParams2 = { axis: fixture.chosen.item.axis, value: "no", ...(fixture.chosen.item.variant === undefined ? {} : { variant: fixture.chosen.item.variant }) };
+    if (JSON.stringify(step2[0]?.params) !== JSON.stringify(expectedParams2)) problems.push(`(2) 매개변수 ${JSON.stringify(step2[0]?.params)}`);
     if (fixture.chosen.item.axis === "E2" || fixture.chosen.item.axis === "E3") problems.push(`(2) 소축이 ${fixture.chosen.item.axis} 이다`);
     if (!(TRAIT_AXES as readonly string[]).includes(fixture.chosen.item.axis)) problems.push(`(2) ${fixture.chosen.item.axis} 가 TRAIT_AXES 밖이다`);
 

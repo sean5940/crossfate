@@ -177,7 +177,7 @@ describe("운세 요약 줄", () => {
 describe("반응 항목 구성", () => {
   it("TC-result-expectation-gap-009 반응 항목은 성격 설명 앞에서부터 이어진 특징 문장 3~4개이고 항목마다 선택지 둘이 있다", async () => {
     await headChecks();
-    const { pickReactionItems, REACTION_ITEMS_MIN, REACTION_ITEMS_MAX } = await import("@/server/result-view/reaction-items");
+    const { pickReactionItems, selectReactionItems, REACTION_ITEMS_MIN, REACTION_ITEMS_MAX } = await import("@/server/result-view/reaction-items");
     const entries = await loadReadings(["ko"]);
     expect(entries.length, "READINGS 길이").toBeGreaterThanOrEqual(32);
     const source = createReadingSource({});
@@ -196,7 +196,9 @@ describe("반응 항목 구성", () => {
         if (lists.length !== 1) problems.push(`${entry.id} ${locale}: 03.reaction_list ${lists.length}개`);
         if (items.length < 3 || items.length > 4) problems.push(`${entry.id} ${locale}: 항목 ${items.length}개`);
         const texts = items.map((item) => textsByKey(item, uxKey("03.reaction_text"))[0] ?? "");
-        const expectedTexts = reading.personality.features.slice(0, items.length).map((feature) => feature.text);
+        // 마지막 항목을 뺀 앞 항목은 앞 특징 문장 그대로이고 마지막 항목만 selectReactionItems 가 고른 글이다. 세부형 문장이 없으면 앞 특징 문장과 같다.
+        const selectedTexts = selectReactionItems(reading.personality.features).map((item) => item.text);
+        const expectedTexts = [...reading.personality.features.slice(0, items.length - 1).map((feature) => feature.text), selectedTexts[items.length - 1]];
         if (JSON.stringify(texts) !== JSON.stringify(expectedTexts)) problems.push(`${entry.id} ${locale}: 항목 글이 앞 특징 문장과 다름`);
         for (const [index, item] of items.entries()) {
           const yes = findAllByKey(item, uxKey("03.reaction_yes"));
@@ -205,7 +207,7 @@ describe("반응 항목 구성", () => {
           if (!bothButtons) problems.push(`${entry.id} ${locale}: ${index + 1}번 항목 선택지가 버튼 둘이 아님`);
         }
         close();
-        itemKeysByLocale[locale] = pickReactionItems(reading.personality.features).map((item) => item.itemKey);
+        itemKeysByLocale[locale] = selectReactionItems(reading.personality.features).map((item) => item.itemKey);
       }
       if (JSON.stringify(itemKeysByLocale.ko) !== JSON.stringify(itemKeysByLocale.en)) problems.push(`${entry.id}: ko·en itemKey 목록이 다름`);
     }

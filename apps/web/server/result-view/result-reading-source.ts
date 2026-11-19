@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { TimingBand, TypeKey } from "@crossfate/axes";
+import type { SubAxisId, SubtypeNumber, TimingBand, TypeKey } from "@crossfate/axes";
 import type { Locale as AppLocale } from "@crossfate/narrate";
 
 import { getReading } from "@/lib/store";
@@ -8,6 +8,7 @@ import { kstYear } from "@/server/fortune-calendar/kst-period";
 import { FIXED_READING_REFERENCE_TIME } from "@/server/reading-reference-time";
 
 import { buildResultReading } from "./result-reading";
+import type { SubtypeCode } from "./subtypes";
 import { isTimingSource } from "./timing-item";
 
 export interface SentenceSource {
@@ -52,6 +53,11 @@ export interface ResultReading {
   timing: TimingSentence;
   /** `result_view` 매개변수와 화면 유형이 같은 값을 쓴다. */
   typeKey: TypeKey;
+  /**
+   * 이 결과의 세부형(ADR-0039 2.4). 나눌 수 없는 대유형은 `n` 이 1 이고 `axis` 가 null 이다.
+   * `code` 는 `buildResultReading` 이 `${유형 코드}-${번호}` 꼴로 채운다.
+   */
+  subtype: { code: SubtypeCode; typeKey: TypeKey; n: SubtypeNumber; axis: SubAxisId | null };
 }
 
 /** 출처 판정이 E2·E3 면 참이다. 성격 특징에서 그 문장을 뺄 때 쓴다. */
