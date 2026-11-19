@@ -57,6 +57,8 @@ function readingWith(featureCount: number, extra: Partial<ResultReading> = {}): 
     sections: [],
     timing: { band: "mid", text: "시기 문장", source: { system: "axis_e2", verdict: "mid", slot: 0 } },
     typeKey: "발산-순환-속전-확장-만기",
+    // 이 유형은 소축 A2 로 나뉜다. 세부형 코드는 결과 읽기처럼 빈 문자열로 둔다.
+    subtype: { code: "", typeKey: "발산-순환-속전-확장-만기", n: 1, axis: "A2" },
     ...extra,
   };
 }

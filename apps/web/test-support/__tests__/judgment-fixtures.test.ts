@@ -147,7 +147,7 @@ describe("회귀 기준 픽스처가 읽는 문장 출처", () => {
     async (locale) => {
       const missing: string[] = [];
       for (const { id, input } of REGRESSION_FIXTURE_INPUTS) {
-        const reading = await buildResultReading(input, locale, REGRESSION_REFERENCE_TIME);
+        const reading = await buildResultReading(input, locale, REGRESSION_REFERENCE_TIME, { subtypeSentences: false });
         for (const sentence of [...reading.personality.features, ...reading.personality.others]) {
           const key = auditSystemOf(sentence.source);
           if (!personalityKeys.has(key)) missing.push(`${id}:${key}`);
@@ -159,7 +159,7 @@ describe("회귀 기준 픽스처가 읽는 문장 출처", () => {
 
   it("재물·사업 구획의 문장은 wealth·business 이고 그 밖 구획과 성격 설명 문장은 null 이다", async () => {
     const [first] = REGRESSION_FIXTURE_INPUTS;
-    const reading = await buildResultReading(first!.input, "ko", REGRESSION_REFERENCE_TIME);
+    const reading = await buildResultReading(first!.input, "ko", REGRESSION_REFERENCE_TIME, { subtypeSentences: false });
     const itemsOf = (id: string) => {
       const section = reading.sections.find((s) => s.id === id);
       if (section === undefined || section.kind !== "sentences") return [];

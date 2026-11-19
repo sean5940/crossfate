@@ -1,6 +1,6 @@
 import type { JSX } from "react";
 
-import type { SentenceGroupRun } from "@/server/result-view/assemble";
+import type { SentenceGroupRun, SubtypeRun } from "@/server/result-view/assemble";
 
 import { fixedJudgmentUxKey, resultUxKey } from "./ux-key";
 
@@ -8,6 +8,8 @@ export interface SectionSentencesProps {
   sentences: readonly string[];
   /** 모양 없는 묶음에 드는 `[start, end)` 구간. 앞에서부터 겹치지 않게 놓인다. */
   groupRuns?: readonly SentenceGroupRun[];
+  /** 세부형 문장 묶음 구간(ADR-0039 2.5). 지금은 받기만 하고 마크업은 바꾸지 않는다. */
+  subtypeRuns?: readonly SubtypeRun[];
 }
 
 function sentence(text: string, index: number): JSX.Element {
