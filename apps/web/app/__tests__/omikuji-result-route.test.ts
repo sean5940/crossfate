@@ -158,7 +158,7 @@ describe("결과 라우트 기본 export", () => {
 
 describe("결과 라우트 메타데이터와 소스", () => {
   it("쿠키와 시험 세계 없이 메타데이터를 만들면 색인 금지 값이 나온다", async () => {
-    expect((await generateMetadata()).robots).toEqual({ index: false });
+    expect((await generateMetadata()).robots).toEqual({ index: false, follow: false });
   });
 
   it("라우트 소스에 리디렉트 호출과 옛 진입점 이름이 없다", () => {
