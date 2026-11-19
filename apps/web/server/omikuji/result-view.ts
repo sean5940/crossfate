@@ -9,8 +9,8 @@ import "server-only";
 
 import { OMIKUJI_RESULT_COPY_KO } from "@/components/omikuji/copy";
 import type { OmikujiVerse } from "@/content/omikuji/verses.ko";
-import type { DateKey } from "@/server/fortune-calendar/kst-period";
-import type { Clock } from "@/server/time";
+import { kstDateKey, type DateKey } from "@/server/fortune-calendar/kst-period";
+import { systemClock, type Clock } from "@/server/time";
 
 import { getDrawStore, remainingFor, type DrawStore } from "./draw-store";
 import { OMIKUJI_GRADE_NAMES_KO, type OmikujiDrawIndex, type OmikujiGrade } from "./grades";
@@ -27,6 +27,8 @@ export interface OmikujiResultView {
   inkAlt: string;
   remainingToday: number;
   shareId: string;
+  /** 뽑은 KST 날짜가 오늘(서버 렌더 시각의 KST 날짜)보다 앞이면 참이다 (ADR-0044 2.2). 읽기만 한다. */
+  isPast: boolean;
 }
 
 /** 결과·공유 페이지의 의존성이다. */
@@ -59,6 +61,7 @@ export async function loadResultView(
     inkAlt: OMIKUJI_RESULT_COPY_KO.inkAlt[record.grade],
     remainingToday: await remainingFor(store, token, record.kstDay),
     shareId: await store.ensureShareId(record.drawId),
+    isPast: kstDateKey((deps?.clock ?? systemClock).now()) > record.kstDay,
   };
 }
 

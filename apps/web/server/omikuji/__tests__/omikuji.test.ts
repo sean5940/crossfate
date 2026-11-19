@@ -374,6 +374,7 @@ describe("두 화면 고정 문구", () => {
       notFoundTitle: "이 뽑기를 찾을 수 없어요",
       notFoundMessage: "주소가 잘못됐거나 보관 기간이 지나 지워진 뽑기예요.",
       notFoundLink: "오늘의 운세 뽑으러 가기",
+      redrawPast: "오늘의 운세 뽑으러 가기",
     });
   });
 
@@ -398,7 +399,8 @@ function verse(no: number, overrides: Partial<OmikujiVerse> = {}): OmikujiVerse 
     chojang: "물가에 앉은 해오라기 한 마리",
     jungjang: "바람 따라 고개 돌려 먼 데를 보니",
     jongjang: "오늘은 천천히 걸어도 좋으시라",
-    reading: "천천히 가도 닿는 날이에요. 산책을 해 보세요.",
+    // 흉 끝맺음 검사(같은 마지막 어절 3편 이하)에 걸리지 않게 번호마다 마지막 어절을 달리한다.
+    reading: `천천히 가도 닿는 날이에요. ${["산책을 해 보세요", "차 한 잔 하세요", "일찍 쉬어요", "창을 열어 둬요", "웃어 봐요"][no % 5]}.`,
     todo: "창문 열고 바람 쐬기",
     ...overrides,
   };

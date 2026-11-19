@@ -17,7 +17,7 @@ import type { OmikujiSharedView } from "@/server/omikuji/result-view";
 
 import { brushFont } from "./brush-font";
 import type { OmikujiSharedCopy } from "./copy";
-import { uxKeyI2 } from "./ux-key";
+import { uxKeyI2, uxKeyI4 } from "./ux-key";
 
 const key = (element: string) => uxKeyI2("03", element);
 
@@ -50,7 +50,7 @@ export function OmikujiShared(props: {
           {view.gradeName}
         </span>
       </figure>
-      <p data-ux-key={key("reading_summary")} className="mt-4 text-base leading-relaxed">
+      <p data-ux-key={uxKeyI4("03", "reading_summary")} className="mt-4 text-base leading-relaxed">
         {view.readingSummary}
       </p>
       <div className="mt-5 border-t border-[var(--color-line)] pt-4">

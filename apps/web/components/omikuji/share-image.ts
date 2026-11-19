@@ -139,11 +139,10 @@ export async function renderShareImage(spec: ShareImageSpec, doc: Document = doc
   });
 
   if (art !== null) {
-    const boxW = width - 240;
+    // 수묵화는 가로세로 2:1 이다. 칸 높이 360 안에 들도록 너비 기준으로 높이를 잡는다(dw / dh = 2).
     const boxH = 360;
-    const ratio = Math.min(boxW / (art.naturalWidth || boxW), boxH / (art.naturalHeight || boxH));
-    const w = (art.naturalWidth || boxW) * ratio;
-    const h = (art.naturalHeight || boxH) * ratio;
+    const w = Math.min(width - 240, boxH * 2);
+    const h = w / 2;
     ctx.drawImage(art, (width - w) / 2, 580 + (boxH - h) / 2, w, h);
   }
 

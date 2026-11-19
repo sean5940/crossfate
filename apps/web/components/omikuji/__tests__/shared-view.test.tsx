@@ -33,7 +33,9 @@ const VIEW = {
 } as unknown as OmikujiSharedView;
 
 function keyed(container: HTMLElement, element: string): Element[] {
-  return [...container.querySelectorAll(`[data-ux-key="ux.omikuji_draw_i2.03.${element}"]`)];
+  // 풀이 요약 Key 만 i4 로 옮겼다. 나머지는 앞 증분 Key 그대로다.
+  const increment = element === "reading_summary" ? "i4" : "i2";
+  return [...container.querySelectorAll(`[data-ux-key="ux.omikuji_draw_${increment}.03.${element}"]`)];
 }
 
 describe("공유 페이지 본문", () => {

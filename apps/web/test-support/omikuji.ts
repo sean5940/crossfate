@@ -104,6 +104,49 @@ export function omikujiPageDeps(
   };
 }
 
+export interface StubAudioOptions {
+  /** `play()` 가 끝나지 않는 Promise 를 돌려준다. */
+  delay?: boolean;
+  /** `play()` 가 `NotAllowedError` 로 reject 한다. */
+  reject?: boolean;
+}
+
+/**
+ * `globalThis.Audio` 를 기록용 대역으로 바꾼다 (ADR-0044 6절). `created` 는 `new Audio(src)` 의 src,
+ * `plays` 는 `play()` 가 불린 src 다. `restore()` 가 앞 값을 되돌린다.
+ */
+export function stubAudio(options: StubAudioOptions = {}): { created: string[]; plays: string[]; restore(): void } {
+  const created: string[] = [];
+  const plays: string[] = [];
+  const target = globalThis as { Audio?: unknown };
+  const before = target.Audio;
+  class StubAudio {
+    src: string;
+    preload = "";
+    currentTime = 0;
+    constructor(src = "") {
+      this.src = src;
+      created.push(src);
+    }
+    play(): Promise<void> {
+      plays.push(this.src);
+      if (options.delay === true) return new Promise<void>(() => {});
+      if (options.reject === true) return Promise.reject(new DOMException("", "NotAllowedError"));
+      return Promise.resolve();
+    }
+    pause(): void {}
+    load(): void {}
+  }
+  target.Audio = StubAudio;
+  return {
+    created,
+    plays,
+    restore() {
+      target.Audio = before;
+    },
+  };
+}
+
 /**
  * `process.env` 의 광고 모드 두 값(`MONETIZATION_MODE`·`AD_REWARDED_UNIT_PATH`)을 그 모드의 값으로 바꾸고
  * 앞 값으로 되돌리는 함수를 준다. 없던 값은 없는 채로 돌아간다. 광고 모드를 켠 문맥을 시험할 때 쓴다.

@@ -416,7 +416,7 @@ describe("시험 세계의 광고 모드 바꾸기와 사이트 주소 (ADR-0042
 describe("i3 UX Key 와 새 문구 (ADR-0042 6절)", () => {
   it("결과 화면의 UX Key 는 ux.omikuji_draw_i3 머리에 화면 번호와 요소 이름을 붙여 만든다", () => {
     expect(uxKeyI3("02", "copy_manual_field")).toBe("ux.omikuji_draw_i3.02.copy_manual_field");
-    expect(uxKeyI3("01", "sound_toggle")).toBe("ux.omikuji_draw_i3.01.sound_toggle");
+    expect(uxKeyI3("01", "waiting_message")).toBe("ux.omikuji_draw_i3.01.waiting_message");
   });
 
   it("직접 복사 안내와 찾을 수 없음 문구 다섯이 화면 명세 표와 글자까지 같다", () => {

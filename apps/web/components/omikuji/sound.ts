@@ -47,6 +47,8 @@ export function writeSoundPreference(on: boolean, storage?: Storage | null): voi
 export type SoundCue = "shake" | "open";
 
 export interface SoundPlayer {
+  /** 두 효과음 파일을 받기 시작한다. 처음 부를 때만 요소를 만들고 두 번째부터는 아무것도 하지 않는다. */
+  prepare(): void;
   unlock(): void;
   play(cue: SoundCue): void;
 }
@@ -60,19 +62,38 @@ function playQuietly(el: HTMLMediaElement): void {
   }
 }
 
-/** 소리마다 오디오 요소를 하나씩 만들어 둔다. 만들 때는 재생하지 않는다. */
-export function createSoundPlayer(doc: Document = document): SoundPlayer {
+export interface SoundPlayerOptions {
+  /** 오디오 요소를 만드는 함수다. 주지 않으면 `new Audio(src)` 다. */
+  create?: (src: string) => HTMLAudioElement;
+}
+
+/**
+ * 만들 때는 아무것도 받지 않는다. 소리 파일은 `prepare()` 가 처음 불릴 때 받기 시작한다(ADR-0044 2.4).
+ * 소리를 꺼 둔 방문은 `prepare()` 를 부르지 않아 효과음 파일 요청이 0건이다.
+ */
+export function createSoundPlayer(options: SoundPlayerOptions = {}): SoundPlayer {
+  const create = options.create ?? ((src: string) => new Audio(src));
+  let audio: Record<SoundCue, HTMLAudioElement> | null = null;
   const make = (cue: SoundCue): HTMLAudioElement => {
-    const el = doc.createElement("audio");
-    el.src = OMIKUJI_SOUND_SRC[cue];
+    const el = create(OMIKUJI_SOUND_SRC[cue]);
     el.volume = SOUND_VOLUME;
     el.preload = "auto";
     return el;
   };
-  const audio: Record<SoundCue, HTMLAudioElement> = { shake: make("shake"), open: make("open") };
+  const prepare = () => {
+    if (audio !== null) return;
+    try {
+      audio = { shake: make("shake"), open: make("open") };
+    } catch {
+      // 오디오를 만들 수 없는 환경이면 소리 없이 넘어간다. 다음 호출에서 다시 시도한다.
+    }
+  };
   return {
+    prepare,
     // 브라우저는 사용자가 누른 처리기 안에서 한 번 재생한 요소만 뒤에 재생해 준다. 그래서 소리 없이 한 번 틀었다 멈춘다.
     unlock() {
+      prepare();
+      if (audio === null) return;
       for (const el of [audio.shake, audio.open]) {
         el.muted = true;
         playQuietly(el);
@@ -81,6 +102,7 @@ export function createSoundPlayer(doc: Document = document): SoundPlayer {
       }
     },
     play(cue) {
+      if (audio === null) return;
       const el = audio[cue];
       try {
         el.currentTime = 0;
