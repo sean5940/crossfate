@@ -11,6 +11,8 @@ import { TRAIT_AXES } from "@/server/result-view/timing-item";
 import type { TraitAxis } from "@/server/result-view/timing-item";
 import { RESULT_SECTION_KEYS } from "@/server/result-view/section-groups";
 import type { ResultSectionKey } from "@/server/result-view/section-groups";
+import { SUBTYPE_SENTENCE_CODES } from "@/server/result-view/subtypes";
+import type { SubtypeCode } from "@/server/result-view/subtypes";
 // 타입만 가져온다. 컴파일 때 지워지므로 서버 전용 모듈과 클라이언트 컴포넌트가 번들에 끌려오지 않는다.
 import type { MatchShareMethod, MatchShareState } from "@/components/ShareBar";
 import type { InviteRole } from "@/server/invite/invite-role";
@@ -36,7 +38,8 @@ export interface AnalyticsEventParamMap {
   purchase_button_click: { product: CheckoutProduct };
   result_view: { type_key: TypeKey; type_changed: "true" | "false" };
   result_section_view: { section: "timing" };
-  trait_feedback: { axis: TraitAxis; value: "yes" | "no" };
+  // 세부형 문장 항목만 variant 에 그 결과 세부형 코드를 단다.
+  trait_feedback: { axis: TraitAxis; value: "yes" | "no"; variant?: SubtypeCode };
   result_section_open: { section: ResultSectionKey };
   invite_view: { role: InviteRoleValue };
   invite_submit: { role: InviteRoleValue };
@@ -69,7 +72,7 @@ export const ANALYTICS_EVENT_PARAMS = {
   purchase_button_click: ["product"],
   result_view: ["type_key", "type_changed"],
   result_section_view: ["section"],
-  trait_feedback: ["axis", "value"],
+  trait_feedback: ["axis", "value", "variant"],
   result_section_open: ["section"],
   invite_view: ["role"],
   invite_submit: ["role"],
@@ -102,6 +105,7 @@ export const ANALYTICS_PARAM_VALUES = {
   role: ["owner", "guest"],
   state: ["locked", "unlocked"],
   method: ["kakao", "copy", "native"],
+  variant: SUBTYPE_SENTENCE_CODES,
 } as const;
 
 /** 이벤트마다 같은 이름의 매개변수에 다른 허용 값을 줄 때 쓰는 표다. 여기 있으면 `ANALYTICS_PARAM_VALUES` 보다 먼저 본다. */
@@ -133,8 +137,9 @@ export const ANALYTICS_EVENT_PARAM_VALUES: Readonly<
 };
 
 /** 값이 없어도 되는 허용 키. 값이 없으면 그 키만 빼고 보내며 값이 있으면 허용 값 안이어야 한다. */
-const OPTIONAL_EVENT_PARAMS: Readonly<Partial<Record<AnalyticsEventName, readonly string[]>>> = {
+export const ANALYTICS_OPTIONAL_PARAMS: Readonly<Partial<Record<AnalyticsEventName, readonly string[]>>> = {
   reward_ad_granted: ["surface"],
+  trait_feedback: ["variant"],
 };
 
 /** 이벤트의 허용 키 전부가 허용 값 안일 때만 그 키들을 담은 새 객체를 낸다. 하나라도 밖이면 null 이다. */
@@ -145,7 +150,7 @@ export function sanitizeEventParams<E extends AnalyticsEventName>(
   const keys: readonly string[] = ANALYTICS_EVENT_PARAMS[name];
   const allowedValues: Readonly<Record<string, readonly string[]>> = ANALYTICS_PARAM_VALUES;
   const eventValues = ANALYTICS_EVENT_PARAM_VALUES[name];
-  const optionalKeys = OPTIONAL_EVENT_PARAMS[name];
+  const optionalKeys = ANALYTICS_OPTIONAL_PARAMS[name];
   const sanitized: Record<string, string> = {};
   for (const key of keys) {
     const value = (params as Record<string, unknown>)[key];

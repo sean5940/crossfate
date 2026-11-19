@@ -1,4 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
+import { SUBTYPE_CODES, SUBTYPE_SENTENCE_CODES } from "@/server/result-view/subtypes";
+
 import { pageKind, sanitizeEventParams, sanitizePageUrl } from "../events";
 
 const ORIGIN = "https://crossfate.app";
@@ -44,6 +46,28 @@ describe("sanitizeEventParams", () => {
       axis: "E2",
       value: "yes",
     });
+  });
+
+  it("반응 이벤트에 세부형 문장 코드를 variant 로 넣으면 소축·값과 함께 그 코드가 실린다", () => {
+    const variant = SUBTYPE_SENTENCE_CODES[0];
+    expect(variant).toBeDefined();
+    expect(sanitizeEventParams("trait_feedback", { axis: "E2", value: "yes", variant })).toEqual({
+      axis: "E2",
+      value: "yes",
+      variant,
+    });
+  });
+
+  // 나눌 수 없는 대유형의 코드는 세부형 코드 목록에는 있지만 세부형 문장이 없어 variant 로 보내지 않는다.
+  const undividedCode = SUBTYPE_CODES.find((code) => !SUBTYPE_SENTENCE_CODES.includes(code));
+
+  it.each([
+    ["목록에 없는 문자열", "t99-9"],
+    ["나눌 수 없는 대유형의 코드", undividedCode],
+  ])("반응 이벤트의 variant 가 %s 이면 null 을 돌려준다", (_label, variant) => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    expect(variant).toBeDefined();
+    expect(sanitizeEventParams("trait_feedback", { axis: "E2", value: "yes", variant })).toBeNull();
   });
 
   it("시기 문단 이벤트는 section 이 timing 이면 통과시킨다", () => {

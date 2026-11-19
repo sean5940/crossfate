@@ -1,7 +1,7 @@
 /**
  * ADR-0039 6절이 정한 공개 이름이 모두 있는지 확인한다. 값을 정한 상수는 원문과 견준다.
  * 이름은 `.planning/epics/epic-20261116/context/TASK-0a.md` 6절 순서로 든다. `subtypeKindOfFeatures` 는 같은 문서 7절 10 이 더했다.
- * `ReactionList.tsx`·`events.ts` 의 바뀌는 칸은 TASK-3 몫이라 이 표에 넣지 않았다.
+ * `ReactionList.tsx`·`events.ts` 의 두 줄은 TASK-3 이 칸을 더하면서 표 끝에 넣었다.
  * 상태는 TASK-0a 가 정한 값이다. 「스텁」 은 TASK-3 이 몸체를 채울 심볼이고 「타입」 은 값이 없는 타입 이름이다.
  * `ResultReading` 은 칸 `subtype` 의 `code` 만 빈 문자열이라 「스텁」 으로 적었다.
  * CLI 둘(`calibrate-subtypes.ts`·`dump-subtype-regression.ts`)은 export 이름이 없고 아래 시험이 받는 인자 이름으로 본다.
@@ -151,6 +151,14 @@ const EXPORT_TABLE: readonly (readonly [string, readonly (readonly [string, Stat
       ["observeSubtypeScreen", "실제"],
     ],
   ],
+  [
+    "apps/web/lib/analytics/events.ts",
+    [
+      ["ANALYTICS_OPTIONAL_PARAMS", "실제"],
+      ["ANALYTICS_PARAM_VALUES", "실제"],
+    ],
+  ],
+  ["apps/web/components/reactions/ReactionList.tsx", [["ReactionListItem", "타입"]]],
 ];
 
 function hasExportLine(source: string, name: string): boolean {
