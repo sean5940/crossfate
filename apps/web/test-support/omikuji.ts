@@ -2,8 +2,7 @@
  * 오미쿠지 뽑기 인수 시험이 쓰는 시험 세계다 (ADR-0041 6절, 테스트 계획 1절 「시드」).
  *
  * 세 가지 저장소 세계를 만든다. `memory` 는 메모리 구현이고 `sqlite` 는 `sqliteD1()` 위 D1 구현이고 `file` 은 임시 디렉터리
- * 위 파일 구현이다. 불태우기 저장소의 D1·파일 구현은 TASK-3 이 채울 때까지 스텁이라 그 두 세계에서 `seedOmikujiBurn` 은
- * 태운 기록을 남기지 못하고 던지지도 않는다.
+ * 위 파일 구현이다.
  */
 
 import { mkdtempSync } from "node:fs";
@@ -13,16 +12,12 @@ import path from "node:path";
 import { sqliteD1 } from "@/lib/__tests__/sqliteD1";
 import { HOLD_DURATION_MS } from "@/components/omikuji/gauge";
 import { adModeEnv } from "@/test-support/ad-unlock";
-import { monetizationConfig } from "@/server/ad-unlock/mode";
+import { AD_REWARDED_UNIT_PATH_ENV, MONETIZATION_MODE_ENV } from "@/server/ad-unlock/mode";
 import type { DateKey } from "@/server/fortune-calendar/kst-period";
-import { newBurnRequestId, type OmikujiBurnStore } from "@/server/omikuji/burn-store";
-import { createD1OmikujiBurnStore } from "@/server/omikuji/d1-burn-store";
 import { createD1DrawStore } from "@/server/omikuji/d1-draw-store";
 import type { DrawRecord, DrawStore } from "@/server/omikuji/draw-store";
-import { createFileOmikujiBurnStore } from "@/server/omikuji/file-burn-store";
 import { createFileDrawStore } from "@/server/omikuji/file-draw-store";
 import type { OmikujiDrawIndex, OmikujiGrade } from "@/server/omikuji/grades";
-import { createMemoryOmikujiBurnStore } from "@/server/omikuji/memory-burn-store";
 import { createMemoryDrawStore } from "@/server/omikuji/memory-draw-store";
 import type { OmikujiPageDeps } from "@/server/omikuji/result-view";
 import { DRAW_TOKEN_COOKIE } from "@/server/omikuji/token";
@@ -31,7 +26,6 @@ import type { Clock } from "@/server/time";
 
 export interface OmikujiTestWorld {
   store: DrawStore;
-  burns: OmikujiBurnStore;
   clock: Clock & { set(at: Date): void };
 }
 
@@ -51,14 +45,13 @@ export function createOmikujiTestWorld(input: { now?: Date; db?: "sqlite" | "mem
   };
   const db = input.db ?? "memory";
   if (db === "sqlite") {
-    const d1 = sqliteD1();
-    return { store: createD1DrawStore(d1), burns: createD1OmikujiBurnStore(d1), clock };
+    return { store: createD1DrawStore(sqliteD1()), clock };
   }
   if (db === "file") {
     const dir = mkdtempSync(path.join(tmpdir(), "omikuji-world-"));
-    return { store: createFileDrawStore(dir), burns: createFileOmikujiBurnStore(dir), clock };
+    return { store: createFileDrawStore(dir), clock };
   }
-  return { store: createMemoryDrawStore(), burns: createMemoryOmikujiBurnStore(), clock };
+  return { store: createMemoryDrawStore(), clock };
 }
 
 /** 주지 않으면 그 단계에서 뽑히지 않는(retired) 글이 아닌 첫 글의 번호다. */
@@ -101,35 +94,33 @@ export async function seedOmikujiDraw(
 
 export function omikujiPageDeps(
   world: OmikujiTestWorld,
-  input: { token?: string | null; mode?: "pay" | "ad" | "unset" } = {},
+  input: { token?: string | null; siteOrigin?: string } = {},
 ): Partial<OmikujiPageDeps> {
   return {
     store: world.store,
-    burns: world.burns,
     clock: world.clock,
-    config: monetizationConfig(adModeEnv(input.mode ?? "pay")),
     cookieHeader: input.token === undefined || input.token === null ? null : `${DRAW_TOKEN_COOKIE}=${input.token}`,
-    siteOrigin: TEST_SITE_ORIGIN,
+    siteOrigin: input.siteOrigin ?? TEST_SITE_ORIGIN,
   };
 }
 
 /**
- * 그 뽑기의 태운 시각을 `grantBurn` 을 거쳐 남긴다. 결과가 `granted` 가 아니어도 던지지 않는다
- * (D1·파일 세계의 불태우기 저장소는 TASK-3 이 채울 때까지 스텁이다).
+ * `process.env` 의 광고 모드 두 값(`MONETIZATION_MODE`·`AD_REWARDED_UNIT_PATH`)을 그 모드의 값으로 바꾸고
+ * 앞 값으로 되돌리는 함수를 준다. 없던 값은 없는 채로 돌아간다. 광고 모드를 켠 문맥을 시험할 때 쓴다.
  */
-export async function seedOmikujiBurn(world: OmikujiTestWorld, input: { drawId: string; burnedAt: Date }): Promise<void> {
-  const draw = (await world.store.listDrawRows()).find((row) => row.drawId === input.drawId);
-  const requestId = newBurnRequestId();
-  await world.burns.createBurnRequest({
-    requestId,
-    drawId: input.drawId,
-    token: draw?.token ?? "",
-    createdAt: input.burnedAt,
-  });
-  await world.burns.grantBurn({
-    requestId,
-    transactionId: `seed-${requestId}`,
-    grantId: `seed-grant-${requestId}`,
-    now: input.burnedAt,
-  });
+export function stubMonetizationMode(mode: "pay" | "ad" | "unset"): () => void {
+  const next = adModeEnv(mode);
+  const keys = [MONETIZATION_MODE_ENV, AD_REWARDED_UNIT_PATH_ENV];
+  const before = keys.map((key) => [key, process.env[key]] as const);
+  for (const key of keys) {
+    const value = next[key];
+    if (value === undefined) delete process.env[key];
+    else process.env[key] = value;
+  }
+  return () => {
+    for (const [key, value] of before) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  };
 }

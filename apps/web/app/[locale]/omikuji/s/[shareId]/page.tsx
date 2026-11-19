@@ -30,8 +30,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { locale, shareId } = await params;
   const view = locale === "ko" ? await loadSharedView(shareId) : null;
   if (view === null) return { title: COPY.notFoundTitle, robots: { index: false } };
-  const title = view.burned ? COPY.burnedPageTitle : COPY.pageTitle(view.gradeName);
-  const description = view.burned ? COPY.burnedDescription : COPY.description(view.gradeName);
+  const title = COPY.pageTitle(view.gradeName);
+  const description = COPY.description(view.gradeName);
   const url = absoluteUrl(omikujiSharePath(shareId));
   return {
     title,

@@ -5,7 +5,6 @@
  */
 
 import { omikujiPageDeps, type OmikujiTestWorld } from "@/test-support/omikuji";
-import { OMIKUJI_BURNS_ENDPOINT } from "@/server/omikuji/burn";
 import type { DrawRecord } from "@/server/omikuji/draw-store";
 import { OMIKUJI_DRAWS_ENDPOINT } from "@/server/omikuji/handle-draw";
 import type { OmikujiPageDeps } from "@/server/omikuji/result-view";
@@ -13,8 +12,6 @@ import type { OmikujiPageDeps } from "@/server/omikuji/result-view";
 import { PROD_ORIGIN, SHARE_PATH_RE, TOKEN_A, TOKEN_B, TOKEN_COOKIE } from "./constants";
 
 export { rk } from "./constants";
-
-export type AdMode = "pay" | "ad" | "unset";
 
 /** 공백 문자 연속을 공백 하나로 접고 앞뒤 공백을 뗀다. 화면 글은 모두 이 값으로 견준다. */
 export function norm(text: string): string {
@@ -54,9 +51,9 @@ export function pngSize(bytes: Uint8Array): { width: number; height: number } | 
   return { width: view.getUint32(16), height: view.getUint32(20) };
 }
 
-/** 페이지 deps 다. `token` 은 쿠키 토큰이고 공유 페이지에는 null 을 준다. `mode` 는 광고 모드(`'ad'` 켜짐)다. */
-export function pd(world: OmikujiTestWorld, token: string | null, mode: AdMode = "pay"): Partial<OmikujiPageDeps> {
-  return { ...omikujiPageDeps(world, { token, mode }), siteOrigin: PROD_ORIGIN };
+/** 페이지 deps 다. `token` 은 쿠키 토큰이고 공유 페이지에는 null 을 준다. */
+export function pd(world: OmikujiTestWorld, token: string | null): Partial<OmikujiPageDeps> {
+  return { ...omikujiPageDeps(world, { token }), siteOrigin: PROD_ORIGIN };
 }
 
 /** 발급 요청(`POST /api/omikuji/draws`)이다. `cookie` 는 `Cookie` 머리 값 전체이고 없으면 머리를 달지 않는다. */
@@ -67,17 +64,6 @@ export function drawReq(input: { requestKey: string; cookie?: string }): Request
     method: "POST",
     headers,
     body: JSON.stringify({ requestKey: input.requestKey }),
-  });
-}
-
-/** 불태우기 요청(`POST /api/omikuji/burns`)이다. `cookie` 는 `Cookie` 머리 값 전체이고 없으면 머리를 달지 않는다. */
-export function burnReq(input: { kstDay: string; drawIndex: number; cookie?: string }): Request {
-  const headers: Record<string, string> = { "content-type": "application/json" };
-  if (input.cookie !== undefined) headers.cookie = input.cookie;
-  return new Request(PROD_ORIGIN + OMIKUJI_BURNS_ENDPOINT, {
-    method: "POST",
-    headers,
-    body: JSON.stringify({ kstDay: input.kstDay, drawIndex: input.drawIndex }),
   });
 }
 

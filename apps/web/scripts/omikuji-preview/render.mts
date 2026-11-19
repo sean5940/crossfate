@@ -1,7 +1,7 @@
 /**
  * 공유 미리보기 PNG 를 미리 그리는 개발 스크립트다 (ADR-0041 2.4·6절).
  *
- * `previewSpecs` 는 문구 풀의 모든 글(retired 포함)과 재 상태 한 장의 그림 입력을 낸다. `previewInputHash` 는 그 입력의
+ * `previewSpecs` 는 문구 풀의 모든 글(retired 포함)의 그림 입력을 낸다. `previewInputHash` 는 그 입력의
  * sha256 이고 `manifest.json` 에 파일 이름별로 적힌다. 문구를 고치면 해시가 바뀌어 일치 시험이 다시 그리라고 막는다.
  *
  * `corepack pnpm --filter @crossfate/web omikuji:previews [-- --out <폴더>]` 로 돌린다. 기본 출력은 `public/omikuji/og/<판>/` 이다.
@@ -31,20 +31,17 @@ import type { OpsResult } from "../ops/ops-cli.ts";
 
 export interface PreviewSpec {
   file: string;
-  gradeName: string | null;
-  sijo: readonly [string, string, string] | null;
-  inkFile: string | null;
+  gradeName: string;
+  sijo: readonly [string, string, string];
+  inkFile: string;
   footer: "교차운세 crossfate.app";
   version: string;
 }
 
-/**
- * 글마다 `<grade>-<no>.png` 한 장과 재 상태 `burned.png` 한 장이다. `inkFile` 은 그 단계 수묵화 원본 파일 이름이다.
- * 재 상태는 단계·시조·수묵화가 없어 세 칸이 null 이다.
- */
+/** 글마다 `<grade>-<no>.png` 한 장이다. `inkFile` 은 그 단계 수묵화 원본 파일 이름이다. */
 export function previewSpecs(pool: Readonly<Record<OmikujiGrade, readonly OmikujiVerse[]>> = OMIKUJI_VERSES_KO): PreviewSpec[] {
   const footer = OMIKUJI_SHARED_COPY_KO.previewFooter;
-  const specs: PreviewSpec[] = OMIKUJI_GRADES.flatMap((grade) =>
+  return OMIKUJI_GRADES.flatMap((grade) =>
     pool[grade].map((verse) => ({
       file: `${grade}-${verse.no}.png`,
       gradeName: OMIKUJI_GRADE_NAMES_KO[grade],
@@ -54,8 +51,6 @@ export function previewSpecs(pool: Readonly<Record<OmikujiGrade, readonly Omikuj
       version: OMIKUJI_PREVIEW_VERSION,
     })),
   );
-  specs.push({ file: "burned.png", gradeName: null, sijo: null, inkFile: null, footer, version: OMIKUJI_PREVIEW_VERSION });
-  return specs;
 }
 
 /** `JSON.stringify(spec)` 의 sha256 hex */
@@ -114,11 +109,11 @@ function paper(left: Box, right: Box[], footer: string): Box {
 }
 
 function verseTree(spec: PreviewSpec, ink: string | null): Box {
-  const [chojang, jungjang, jongjang] = spec.sijo ?? ["", "", ""];
+  const [chojang, jungjang, jongjang] = spec.sijo;
   return paper(
     inkArea(ink),
     [
-      box({ fontSize: 28, marginBottom: 18 }, spec.gradeName ?? ""),
+      box({ fontSize: 28, marginBottom: 18 }, spec.gradeName),
       box({ flexDirection: "column", fontFamily: BRUSH, fontSize: 31, lineHeight: 1.4 }, [
         box({}, chojang),
         box({}, jungjang),
@@ -141,10 +136,6 @@ function verseTree(spec: PreviewSpec, ink: string | null): Box {
     ],
     spec.footer,
   );
-}
-
-function burnedTree(spec: PreviewSpec): Box {
-  return paper(inkArea(null), [box({ fontFamily: BRUSH, fontSize: 46 }, OMIKUJI_SHARED_COPY_KO.burnedTitle)], spec.footer);
 }
 
 async function loadFonts(): Promise<{ name: string; data: Buffer; weight: 400; style: "normal" }[]> {
@@ -185,13 +176,9 @@ export async function main(argv: string[]): Promise<OpsResult> {
   const missingInk = new Set<string>();
   const manifest: [string, string][] = [];
   for (const spec of specs) {
-    let tree: Box;
-    if (spec.inkFile === null) tree = burnedTree(spec);
-    else {
-      const ink = await inkDataUrl(spec.inkFile);
-      if (ink === null) missingInk.add(spec.inkFile);
-      tree = verseTree(spec, ink);
-    }
+    const ink = await inkDataUrl(spec.inkFile);
+    if (ink === null) missingInk.add(spec.inkFile);
+    const tree = verseTree(spec, ink);
     const svg = await satori(tree as unknown as ReactNode, { ...OMIKUJI_PREVIEW_SIZE, fonts });
     await writeFile(path.join(out, spec.file), new Resvg(svg).render().asPng());
     manifest.push([spec.file, previewInputHash(spec)]);

@@ -1,0 +1,31 @@
+/**
+ * 뽑기 결과를 찾을 수 없을 때의 본문이다 (ADR-0042 6절, UX-omikuji-draw-i3-02). 서버 컴포넌트다.
+ * 공유 페이지의 찾을 수 없음 보기와 같은 꼴이고 Key 머리만 이 증분 결과 화면('02')이다.
+ * 막다른 화면이라 뽑기 화면으로 가는 버튼을 유일한 행동인 주 버튼으로 둔다. 이벤트를 보내지 않고 쿠키를 읽지 않는다.
+ */
+
+import Link from "next/link";
+import type { JSX } from "react";
+
+import { buttonPrimary } from "@/components/ui";
+import { omikujiPath } from "@/server/omikuji/paths";
+
+import { OMIKUJI_RESULT_COPY_KO, type OmikujiResultCopy } from "./copy";
+import { uxKeyI3 } from "./ux-key";
+
+export function OmikujiResultNotFound(props: { copy?: OmikujiResultCopy; drawHref?: string }): JSX.Element {
+  const { copy = OMIKUJI_RESULT_COPY_KO, drawHref = omikujiPath() } = props;
+  return (
+    <main className="mx-auto w-full max-w-md px-6 pt-14 sm:px-8 sm:pt-20">
+      <h1 data-ux-key={uxKeyI3("02", "not_found_title")} className="break-keep font-display text-3xl font-bold">
+        {copy.notFoundTitle}
+      </h1>
+      <p data-ux-key={uxKeyI3("02", "not_found_message")} className="mt-3 text-base leading-relaxed text-[var(--color-muted)]">
+        {copy.notFoundMessage}
+      </p>
+      <Link data-ux-key={uxKeyI3("02", "not_found_link")} href={drawHref} className={`${buttonPrimary} mt-8 w-full break-keep`}>
+        {copy.notFoundLink}
+      </Link>
+    </main>
+  );
+}
