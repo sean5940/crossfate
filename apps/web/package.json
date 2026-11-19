@@ -12,6 +12,10 @@
     "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "d1:local": "wrangler d1 migrations apply crossfate-db --local",
     "d1:remote": "wrangler d1 migrations apply crossfate-db --remote",
+    "release:build": "node scripts/release/build.mjs",
+    "release:run": "node --experimental-strip-types scripts/release/cli.ts run",
+    "release:doctor": "node --experimental-strip-types scripts/release/cli.ts doctor",
+    "release:migrate": "node --experimental-strip-types scripts/release/cli.ts migrate",
     "omikuji:previews": "node --import \"data:text/javascript,import { register } from 'node:module'; import { pathToFileURL } from 'node:url'; register('./scripts/ops/alias-hook.mjs', pathToFileURL('./'));\" scripts/omikuji-preview/render.mts",
     "omikuji:sounds": "node --import \"data:text/javascript,import { register } from 'node:module'; import { pathToFileURL } from 'node:url'; register('./scripts/ops/alias-hook.mjs', pathToFileURL('./'));\" scripts/omikuji-sound/render.mts"
   },
