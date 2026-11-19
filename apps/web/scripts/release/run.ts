@@ -18,7 +18,7 @@ import {
 } from "./records.ts";
 import { redactSecrets } from "./redact.ts";
 import { RELEASE_STEP_LABELS_KO, type ReleaseConfig, type ReleaseStep, type ReleaseTarget } from "./types.ts";
-import type { WatchProbe } from "./watch.ts";
+import { watchProduction, type WatchProbe } from "./watch.ts";
 
 /**
  * 운영 빌드가 읽고 빌드하는 셸이나 `.env.production` 에서 와야 하는 값이다. `NEXT_PUBLIC_SITE_URL` 은
