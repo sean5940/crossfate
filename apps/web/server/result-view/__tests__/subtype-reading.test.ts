@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { ReadingSentence, ResultReading, SentenceSource } from "../result-reading-source";
-import { subtypeKindOfFeatures, subtypeResultKindOf } from "../subtype-reading";
+import { subtypeKindOfFeatures, subtypeResultKindOf, typeJudgmentSentencesOf } from "../subtype-reading";
 import { SUBTYPE_SYSTEM } from "../subtypes";
 
 const sentence = (system: string, verdict: string, slot: number): ReadingSentence => ({
@@ -50,6 +50,28 @@ describe("subtypeKindOfFeatures", () => {
 
     expect(subtypeKindOfFeatures(false, features)).toBe("undivided");
   });
+});
+
+describe("typeJudgmentSentencesOf", () => {
+  it("세부형 출처 문장만 영역 판정 출처로 되돌리고 글·순서·자리 번호와 다른 출처 문장은 그대로 둔다", () => {
+    const input: ReadingSentence[] = [
+      { text: "소축", source: { system: "axis", verdict: "A1_positive", slot: 0 } },
+      { text: "세부형 첫째", source: { system: SUBTYPE_SYSTEM, verdict: "t01-2", slot: 2 } },
+      { text: "갈림", source: { system: "domain", verdict: "A_nuance", slot: 0 } },
+      { text: "세부형 둘째", source: { system: SUBTYPE_SYSTEM, verdict: "t01-2", slot: 4 } },
+    ];
+
+    const reverted = typeJudgmentSentencesOf(input, "B");
+
+    expect(reverted).toEqual([
+      input[0],
+      { text: "세부형 첫째", source: { system: "domain", verdict: "B_positive", slot: 2 } },
+      input[2],
+      { text: "세부형 둘째", source: { system: "domain", verdict: "B_positive", slot: 4 } },
+    ]);
+    expect(input[1]?.source.system).toBe(SUBTYPE_SYSTEM);
+  });
+
 });
 
 describe("subtypeResultKindOf", () => {

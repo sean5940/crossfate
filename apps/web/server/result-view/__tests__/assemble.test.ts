@@ -12,10 +12,13 @@ import {
   luckDeepEntryShownFor,
   paidSlotInputOf,
   resultTitle,
+  subtypeRunsOf,
   typePagePath,
 } from "../assemble";
 import type { ResultBodyModel } from "../assemble";
+import { fieldItemOf } from "../fixed-judgments";
 import type { ReadingSentence, ResultReading } from "../result-reading-source";
+import { SUBTYPE_SYSTEM } from "../subtypes";
 
 // 리포트 갈래를 실제 getReportView 로 구하려고 불러온다. 저장소는 deps 로 넘기므로 getPurchaseStore 가 불리면 안 된다.
 // 모듈 대체는 purchase-store 가 끌어오는 D1 바인딩 모듈과 서버 전용 표지를 불러오지 않으려는 것이다.
@@ -57,8 +60,8 @@ function readingWith(featureCount: number, extra: Partial<ResultReading> = {}): 
     sections: [],
     timing: { band: "mid", text: "시기 문장", source: { system: "axis_e2", verdict: "mid", slot: 0 } },
     typeKey: "발산-순환-속전-확장-만기",
-    // 이 유형은 소축 A2 로 나뉜다. 세부형 코드는 결과 읽기처럼 빈 문자열로 둔다.
-    subtype: { code: "", typeKey: "발산-순환-속전-확장-만기", n: 1, axis: "A2" },
+    // 이 유형은 소축 A2 로 나뉜다. 유형 키 목록의 첫째라 유형 코드는 t01 이고 세부형 번호는 1 이다.
+    subtype: { code: "t01-1", typeKey: "발산-순환-속전-확장-만기", n: 1, axis: "A2" },
     ...extra,
   };
 }
@@ -262,6 +265,144 @@ describe("근거 보기 구획의 출처 줄 칸", () => {
       sections: [{ id: "cross_compare", title: "근거", kind: "custom" }],
     });
     expect(sectionOf(assemble(reading), "cross_compare")).not.toHaveProperty("sourceNotes");
+  });
+});
+
+describe("세부형 출처 문장이 든 읽기의 입력 보존", () => {
+  const typed = (text: string, system: string, verdict: string, slot: number): ReadingSentence => ({
+    text,
+    source: { system, verdict, slot },
+  });
+  // 대유형 판정 출처(domain)로 만든 읽기와 같은 자리·글을 세부형 출처로 바꾼 읽기를 한 쌍으로 만든다.
+  function readingPair(): { judged: ResultReading; subtyped: ResultReading } {
+    const build = (system: string, verdictOf: (area: "A" | "B") => string): ResultReading =>
+      readingWith(0, {
+        personality: {
+          features: [
+            typed("소축", "axis", "A1_positive", 0),
+            typed("성격 판정", system, verdictOf("A"), 2),
+          ],
+          others: [typed("성격 나머지", system, verdictOf("A"), 3)],
+        },
+        sections: [
+          {
+            id: "domain_b",
+            title: "재물",
+            kind: "sentences",
+            sentences: [
+              typed("재물 소축", "axis", "B1_positive", 0),
+              typed("재물 판정 첫째", system, verdictOf("B"), 2),
+              typed("재물 판정 둘째", system, verdictOf("B"), 3),
+            ],
+          },
+          { id: "cross_compare", title: "근거", kind: "custom" },
+        ],
+      });
+    return {
+      judged: build("domain", (area) => `${area}_positive`),
+      subtyped: build(SUBTYPE_SYSTEM, () => "t01-1"),
+    };
+  }
+
+  it("재물 구획에 세부형 출처 문장이 섞여도 재물 묶음 구간이 대유형 판정 출처였을 때와 같다", () => {
+    const { judged, subtyped } = readingPair();
+
+    // 세부형 묶음 구간(`subtypeRuns`)은 세부형 출처 문장에만 생겨 두 읽기가 다르다. 판정 묶음 구간만 견준다.
+    const runs = (reading: ResultReading) => {
+      const section = assemble(reading).sections.find((s) => s.id === "domain_b");
+      return section?.kind === "sentences" ? section.groupRuns : undefined;
+    };
+
+    expect(fieldItemOf({ system: "domain", verdict: "B_positive", slot: 2 })).toBe("wealth");
+    expect(runs(subtyped)).toEqual([{ group: "wealth_text", start: 0, end: 3 }]);
+    expect(runs(subtyped)).toEqual(runs(judged));
+  });
+
+  it("성격·재물에 세부형 출처 문장이 있어도 근거 보기 출처 줄이 대유형 판정 출처였을 때와 같다", () => {
+    const { judged, subtyped } = readingPair();
+
+    const notes = (reading: ResultReading) => {
+      const section = assemble(reading).sections.find((s) => s.id === "cross_compare");
+      return section?.kind === "custom" ? section.sourceNotes : undefined;
+    };
+
+    expect(notes(subtyped)?.map((n) => n.system)).toEqual(["axis:A1", "domain:A", "axis:B1", "domain:B"]);
+    expect(notes(subtyped)).toEqual(notes(judged));
+  });
+});
+
+describe("세부형 묶음 구간", () => {
+  const axis = (text: string, slot: number): ReadingSentence => ({
+    text,
+    source: { system: "axis", verdict: "A1_positive", slot },
+  });
+  const sub = (text: string, slot: number): ReadingSentence => ({
+    text,
+    source: { system: SUBTYPE_SYSTEM, verdict: "t01-1", slot },
+  });
+
+  it("소축 문장이 끼면 세부형 구간이 둘로 갈리고 이웃한 세부형 문장은 한 구간에 든다", () => {
+    const runs = subtypeRunsOf([sub("가", 2), sub("나", 3), axis("다", 0), sub("라", 4)], "subtype_personality");
+    expect(runs).toEqual([
+      { group: "subtype_personality", start: 0, end: 2 },
+      { group: "subtype_personality", start: 3, end: 4 },
+    ]);
+  });
+
+  // 특징 여섯 가운데 셋째·다섯째·여섯째가 세부형 문장이다. 앞 넷에 세부형 문장이 있어 만든 브라우저의 반응 항목은 앞 넷 그대로다.
+  const personalityReading = readingWith(0, {
+    personality: {
+      features: [axis("소축1", 0), axis("소축2", 1), sub("세부2", 2), axis("소축3", 3), sub("세부4", 4), sub("세부5", 5)],
+      others: [sub("세부1", 1), axis("기타", 6)],
+    },
+  });
+
+  it.each([
+    [
+      "다른 브라우저",
+      false,
+      [
+        { start: 2, end: 3 },
+        { start: 4, end: 6 },
+        { start: 6, end: 7 },
+      ],
+    ],
+    [
+      "만든 브라우저",
+      true,
+      [
+        { start: 0, end: 2 },
+        { start: 2, end: 3 },
+      ],
+    ],
+  ] as const)("%s의 성격 설명 구획은 세부형 구간이 특징 묶음 끝에서 갈린 채 실린다", (_label, isCreator, expected) => {
+    const section = assemble(personalityReading, { isCreator }).sections[0];
+    expect(section).toMatchObject({ id: PERSONALITY_SECTION_ID });
+    expect(section?.kind === "sentences" ? section.subtypeRuns : undefined).toEqual(
+      expected.map((run) => ({ group: "subtype_personality", ...run })),
+    );
+  });
+
+  it("재물 구획의 세부형 문장은 재물 세부형 구간이 되고 세부형 문장이 없는 구획에는 칸이 없다", () => {
+    const reading = readingWith(3, {
+      sections: [
+        {
+          id: "domain_b",
+          title: "재물",
+          kind: "sentences",
+          sentences: [
+            { text: "재물 소축", source: { system: "axis", verdict: "B1_positive", slot: 0 } },
+            sub("재물 세부 첫째", 2),
+            sub("재물 세부 둘째", 3),
+          ],
+        },
+        { id: "life_flow", title: "삶", kind: "sentences", sentences: sentences("삶", 2) },
+      ],
+    });
+    const byId = new Map(assemble(reading).sections.map((s) => [s.id, s]));
+    expect(byId.get("domain_b")).toMatchObject({ subtypeRuns: [{ group: "subtype_wealth", start: 1, end: 3 }] });
+    expect(byId.get("life_flow")).not.toHaveProperty("subtypeRuns");
+    expect(byId.get(PERSONALITY_SECTION_ID)).not.toHaveProperty("subtypeRuns");
   });
 });
 

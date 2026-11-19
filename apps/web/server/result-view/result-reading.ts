@@ -30,6 +30,7 @@ import {
   tenGodName,
 } from "./sentence-sources";
 import { applySubtypeSentences } from "./subtype-reading";
+import { subtypeCodeOf } from "./subtypes";
 import { TIMING_ITEM_SYSTEM, isTimingSource, traitAxisOfSource } from "./timing-item";
 
 /** 영역 구획의 id. 성격(A)은 `personality` 로 따로 담는다. */
@@ -210,7 +211,7 @@ export function buildReadingBundle(
       source: { system: TIMING_ITEM_SYSTEM, verdict: timing.band, slot: 0 },
     },
     typeKey: typeKeyOf(cross.verdicts),
-    // 세부형 코드는 아직 빈 문자열이다. 유형 키·번호·가르는 소축은 실제 값이라 갈래(`subtypeResultKindOf`)가 읽는다.
+    // 세부형 코드는 `buildResultReading` 이 채운다. 유형 키·번호·가르는 소축은 실제 값이라 갈래(`subtypeResultKindOf`)가 읽는다.
     subtype: { code: "", ...subtypeOf(computeAxes(input)) },
   };
   assertSourcesValid(reading);
@@ -237,7 +238,8 @@ export function buildResultReading(
   yearOrOptions?: number | ResultReadingOptions,
 ): Promise<ResultReading> {
   const options = typeof yearOrOptions === "number" ? { summaryYear: yearOrOptions } : (yearOrOptions ?? {});
-  const reading = buildReadingBundle(input, locale, referenceTime, options.summaryYear).reading;
+  const bundle = buildReadingBundle(input, locale, referenceTime, options.summaryYear).reading;
+  const reading: ResultReading = { ...bundle, subtype: { ...bundle.subtype, code: subtypeCodeOf(bundle.subtype) } };
   if (options.subtypeSentences === false) return Promise.resolve(reading);
   return Promise.resolve(applySubtypeSentences(reading, reading.subtype));
 }

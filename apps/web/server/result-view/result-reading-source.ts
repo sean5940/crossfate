@@ -55,7 +55,7 @@ export interface ResultReading {
   typeKey: TypeKey;
   /**
    * 이 결과의 세부형(ADR-0039 2.4). 나눌 수 없는 대유형은 `n` 이 1 이고 `axis` 가 null 이다.
-   * 지금은 `code` 만 빈 문자열이다. 세부형 코드를 채우는 일은 문장을 바꾸는 task 가 맡는다.
+   * `code` 는 `buildResultReading` 이 `${유형 코드}-${번호}` 꼴로 채운다.
    */
   subtype: { code: SubtypeCode; typeKey: TypeKey; n: SubtypeNumber; axis: SubAxisId | null };
 }
