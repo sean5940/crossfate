@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { ITEM_KEY_PATTERN } from "../reaction-items";
 import { buildReadingBundle, buildResultReading, distributePersonality } from "../result-reading";
 import type { ReadingSentence, ResultReading } from "../result-reading-source";
+import { subtypeCodeOf, typeCodeOf } from "../subtypes";
 import { isTimingSource } from "../timing-item";
 import { REGRESSION_REFERENCE_TIME } from "@/test-support/judgment-regression";
 import { subtypeFixtureInputs } from "@/test-support/subtype-sample";
@@ -132,17 +133,34 @@ describe("결과 읽기의 시기 칸과 유형 키", () => {
 });
 
 describe("결과 읽기의 세부형 칸", () => {
-  it("세부형 픽스처를 읽으면 세부형 코드는 빈 문자열이고 유형 키·번호·가르는 소축은 출생 입력의 세부형과 같다", async () => {
+  it("세부형 픽스처를 읽으면 세부형 코드가 유형 키·번호로 만든 코드이고 유형 키·번호·가르는 소축은 출생 입력의 세부형과 같다", async () => {
     const fixtures = subtypeFixtureInputs();
     for (const { id, input } of fixtures) {
       const { subtype } = await buildResultReading(input, "ko", REGRESSION_REFERENCE_TIME);
-      expect(subtype.code, id).toBe("");
-      expect({ typeKey: subtype.typeKey, n: subtype.n, axis: subtype.axis }, id).toEqual(subtypeOf(computeAxes(input)));
+      const expected = subtypeOf(computeAxes(input));
+      expect(subtype.code, id).toBe(subtypeCodeOf(expected));
+      expect({ typeKey: subtype.typeKey, n: subtype.n, axis: subtype.axis }, id).toEqual(expected);
     }
     // 픽스처에 세부형 2 와 나눌 수 없는 대유형이 함께 있어야 번호와 빈 소축을 모두 본다.
     const subtypes = fixtures.map(({ input }) => subtypeOf(computeAxes(input)));
     expect(subtypes.some((subtype) => subtype.n === 2)).toBe(true);
     expect(subtypes.some((subtype) => subtype.axis === null)).toBe(true);
+  });
+
+  it("세부형 문장으로 바꾸지 않는 읽기도 세부형 코드가 세부형 문장으로 바꾼 읽기와 같다", async () => {
+    for (const { id, input } of subtypeFixtureInputs()) {
+      const plain = await buildResultReading(input, "ko", REGRESSION_REFERENCE_TIME, { subtypeSentences: false });
+      const full = await buildResultReading(input, "ko", REGRESSION_REFERENCE_TIME);
+      expect(plain.subtype.code, id).toBe(full.subtype.code);
+      expect(plain.subtype.code, id).not.toBe("");
+    }
+  });
+
+  it("나눌 수 없는 대유형을 읽으면 세부형 코드는 유형 코드에 번호 1 을 붙인 값이다", async () => {
+    const undivided = subtypeFixtureInputs().find(({ input }) => subtypeOf(computeAxes(input)).axis === null);
+    expect(undivided).toBeDefined();
+    const { subtype } = await buildResultReading(undivided!.input, "ko", REGRESSION_REFERENCE_TIME);
+    expect(subtype.code).toBe(`${typeCodeOf(subtype.typeKey)}-1`);
   });
 
   it("넷째 인자로 해를 숫자로 주든 summaryYear 칸으로 주든 올해 운세 문장이 같고 해를 주지 않은 읽기와는 다르다", async () => {
