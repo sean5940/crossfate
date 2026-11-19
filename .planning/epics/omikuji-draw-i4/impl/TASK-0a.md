@@ -69,7 +69,7 @@ superseded-by: null
 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
-| 1 | V1 충족 · `gate_verify.sh` `GATE_VERIFY_RESULT=green checks=5`(첫 회차는 `omikuji.test.ts` 문구 칸 기대값이 새 칸 때문에 red 였고 기대값에 한 줄을 더해 green). V2 충족 · `omikuji-i4.test.ts` 통과. V3 충족 · typecheck green. V4 충족 · 7절 | skip: worktree 에 graph.json 이 없다. 바뀐 export 는 칸·상수 추가뿐이라 호출처가 깨질 일이 없고 typecheck 로 확인 | 미실행: 상수·스텁 추가라 되돌릴 판정 로직이 없다 | 테스트: `apps/web/server/omikuji/__tests__/omikuji-i4.test.ts` ← V2 — 케이스 7개 / 경계값 0·단위 변환 0·판정 순서 0·null 빈값 0·상수 값 4·대역 동작 3<br>테스트 이름: 신규 파일이라 기존 제목과 겹침 없음<br>케이스 판단: 시나리오 7개 = 케이스 7개, 모두 V2 문장에 대응<br>주석 문체: 직역·의인화·자리 0건 |
+| 1 | V1 충족 · `gate_verify.sh` `GATE_VERIFY_RESULT=green checks=5`(첫 회차는 `omikuji.test.ts` 문구 칸 기대값이 새 칸 때문에 red 였고 기대값에 한 줄을 더해 green). V2 충족 · `omikuji-i4.test.ts` 통과. V3 충족 · typecheck green. V4 충족 · 7절 | skip: worktree 에 graph.json 이 없다. 바뀐 export 는 칸·상수 추가뿐이라 호출처가 깨질 일이 없고 typecheck 로 확인 | 미실행: 상수·스텁 추가라 되돌릴 판정 로직이 없다 | 테스트: `apps/web/server/omikuji/__tests__/omikuji-i4.test.ts` ← V2 — 케이스 7개 / 경계값 0·단위 변환 0·판정 순서 0·null 빈값 0·상수 값 4·대역 동작 3<br>테스트 이름: 신규 파일이라 기존 제목과 겹침 없음<br>기존 시험 수정: `apps/web/components/omikuji/__tests__/omikuji-result.test.tsx` 뷰 리터럴에 `isPast: false` 한 줄(타입 맞춤), `apps/web/server/omikuji/__tests__/omikuji.test.ts` 문구 칸 기대값에 `redrawPast` 한 줄 — 새 판정 없음<br>케이스 판단: 시나리오 7개 = 케이스 7개, 모두 V2 문장에 대응<br>주석 문체: 직역·의인화·자리 0건 |
 
 ## 7. TASK-0a 확인 항목 일곱 (context/TASK-0a.md 4절)
 
