@@ -55,16 +55,53 @@ export const HYUNG_CLOSING_MAX_SAME = 3;
 /** 「걷혀요」 로 끝나는 풀이는 이 편수 이하여야 한다 (ADR-0044 2.5). */
 export const HYUNG_CLOSING_CLEAR_MAX = 2;
 
-/** 풀이의 마지막 문장의 마지막 어절이다. 스텁(빈 글)이다. TASK-2 가 채운다. */
+/** 편수 제한이 따로 걸린 마지막 어절이다. */
+const CLEAR_WORD = "걷혀요";
+
+/** 흉 단계별로 이 편수 아래로 줄이지 않는다. 값은 끝맺음을 고치기 전 `retired` 아닌 편수다(ADR-0044 2.5). */
+export const HYUNG_POOL_FLOOR: Readonly<Record<"sohyung" | "junghyung" | "daehyung", number>> = {
+  sohyung: 5,
+  junghyung: 5,
+  daehyung: 5,
+};
+
+/**
+ * 풀이의 마지막 문장의 마지막 어절이다. 문장은 `.`·`!`·`?`·`…` 뒤 공백으로 나누고
+ * 끝의 문장부호·따옴표·닫는 괄호는 뗀다.
+ */
 export function lastWordOf(reading: string): string {
-  void reading;
-  return "";
+  const sentences = reading
+    .trim()
+    .split(/(?<=[.!?…])\s+/)
+    .filter((sentence) => sentence.trim() !== "");
+  const last = (sentences.at(-1) ?? "").replace(/[.!?…"'“”‘’」』)\s]+$/u, "");
+  return last.split(/\s+/).at(-1) ?? "";
 }
 
-/** 흉 풀이 끝맺음 위반 목록이다. 스텁(빈 배열)이다. TASK-2 가 채운다. */
+/**
+ * 흉 풀이 끝맺음 위반 목록이다 (ADR-0044 2.5). 소흉·중흉·대흉의 뽑히는 풀이를 합쳐 마지막 어절별로 세고
+ * 같은 어절이 `HYUNG_CLOSING_MAX_SAME` 편을 넘거나 「걷혀요」 가 `HYUNG_CLOSING_CLEAR_MAX` 편을 넘으면
+ * 그 어절과 해당 풀이 위치(`<grade>#<no>`)를 한 줄로 낸다.
+ */
 export function hyungClosingViolations(pool: VersePool = OMIKUJI_VERSES_KO): string[] {
-  void pool;
-  return [];
+  const byWord = new Map<string, string[]>();
+  for (const grade of HYUNG_GRADES) {
+    for (const verse of pool[grade] ?? []) {
+      if (verse.retired === true) continue;
+      const word = lastWordOf(verse.reading);
+      byWord.set(word, [...(byWord.get(word) ?? []), `${grade}#${verse.no}`]);
+    }
+  }
+  const problems: string[] = [];
+  for (const [word, at] of byWord) {
+    if (at.length > HYUNG_CLOSING_MAX_SAME) {
+      problems.push(`마지막 어절 「${word}」 가 ${at.length}편이다(${HYUNG_CLOSING_MAX_SAME}편 이하여야 한다): ${at.join(", ")}`);
+    }
+    if (word === CLEAR_WORD && at.length > HYUNG_CLOSING_CLEAR_MAX) {
+      problems.push(`「${CLEAR_WORD}」 로 끝나는 풀이가 ${at.length}편이다(${HYUNG_CLOSING_CLEAR_MAX}편 이하여야 한다): ${at.join(", ")}`);
+    }
+  }
+  return problems;
 }
 
 /** 단계와 번호로 글을 찾는다. 뽑히지 않는 글(retired)도 찾는다. */
@@ -109,6 +146,7 @@ export function validateOmikujiVerses(pool: VersePool = OMIKUJI_VERSES_KO): read
       }
     }
   }
+  problems.push(...hyungClosingViolations(pool));
   return problems;
 }
 
