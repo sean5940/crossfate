@@ -151,7 +151,7 @@ describe("TC-omikuji-draw-i3-006 저장 이미지와 링크 공유", () => {
     expect(doubles.download.clicks, "(2) a 요소 click 수").toHaveLength(1);
     expect(doubles.download.clicks[0]?.href, "(2) 내려받기 주소").toBe("blob:omikuji-test/1");
     expect(doubles.download.clicks[0]?.download, "(2) 내려받기 파일 이름").toBe("crossfate-omikuji.png");
-    expect(textOf(allByKey(view.container, key("02.save_status"))[0]), "(2) 02.save_status 글").toBe(OMIKUJI_RESULT_COPY_KO.saveDone);
+    expect(textOf(allByKey(view.container, "ux.omikuji_draw_i5.02.save_status")[0]), "(2) 02.save_status 글").toBe(OMIKUJI_RESULT_COPY_KO.saveDone);
   });
 
   it(`${T006} (3) 링크 복사를 두 번 눌러도 같은 공유 ID 의 utm 단 공유 주소가 복사되고 복사 완료 글은 2초 뒤 돌아온다`, async () => {
