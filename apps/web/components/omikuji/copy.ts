@@ -67,6 +67,11 @@ export interface OmikujiResultCopy {
   sajuLead: string;
   sajuCta: string;
   imageFooter: "교차운세 crossfate.app";
+  copyManualNote: string;
+  copyManualFieldLabel: "공유 주소";
+  notFoundTitle: string;
+  notFoundMessage: string;
+  notFoundLink: string;
 }
 
 const ORDINAL_WORDS: Readonly<Record<OmikujiDrawIndex, string>> = { 1: "첫", 2: "두", 3: "세" };
@@ -96,71 +101,33 @@ export const OMIKUJI_RESULT_COPY_KO: OmikujiResultCopy = {
   sajuLead: "생년월일을 넣으면 사주, 서양 점성술, 수비학, 태국 점성술 네 가지 풀이를 겹친 내 운세를 볼 수 있어요.",
   sajuCta: "생년월일로 교차운세 보기",
   imageFooter: "교차운세 crossfate.app",
-};
-
-/** 불태우기 묶음과 재 상태의 고정 문구다 (ADR-0041 6절). 값은 결과 화면 명세 3절 표와 글자까지 같다. */
-export interface OmikujiBurnCopy {
-  offerTitle: string;
-  notice: string;
-  button: string;
-  checking: string;
-  failNotConfirmed: string;
-  failNotFinished: string;
-  failOffline: string;
-  unavailable: string;
-  retry: string;
-  burning: string;
-  burnedTitle: string;
-  burnedArtAlt: string;
-  burnedNote: string;
-}
-
-export const OMIKUJI_BURN_COPY_KO: OmikujiBurnCopy = {
-  offerTitle: "원하면 이 종이를 태워 보낼 수 있어요",
-  notice: "광고 한 편을 끝까지 보면 이 결과가 적힌 종이가 타서 재가 돼요. 태우지 않아도 풀이는 그대로 볼 수 있어요.",
-  button: "광고 보고 불태우기",
-  checking: "광고 시청을 확인하고 있어요",
-  failNotConfirmed: "광고 시청을 확인하지 못했어요. 다시 시도해 주세요.",
-  failNotFinished: "광고를 끝까지 보지 않아 태우지 못했어요. 다시 시도해 주세요.",
-  failOffline: "인터넷 연결이 끊겨 광고 시청을 확인하지 못했어요. 연결된 뒤 다시 시도해 주세요.",
-  unavailable: "지금 볼 수 있는 광고가 없어요. 잠시 뒤에 다시 시도해 주세요.",
-  retry: "다시 시도",
-  burning: "종이를 태우고 있어요",
-  burnedTitle: "태워 보낸 뽑기",
-  burnedArtAlt: "재 그림: 타고 남은 화선지 재 몇 줌",
-  burnedNote: "이 뽑기는 종이째 태워 재가 됐어요. 남은 하루는 가볍게 보내요.",
+  copyManualNote: "링크를 자동으로 복사하지 못했어요. 아래 주소를 선택해서 직접 복사해 주세요.",
+  copyManualFieldLabel: "공유 주소",
+  notFoundTitle: "이 뽑기를 찾을 수 없어요",
+  notFoundMessage: "주소가 잘못됐거나 보관 기간이 지나 지워진 뽑기예요.",
+  notFoundLink: "오늘의 운세 뽑으러 가기",
 };
 
 /** 결과별 공유 페이지의 고정 문구다 (ADR-0041 6절). 값은 공유 페이지 명세 3절 표와 글자까지 같다. */
 export interface OmikujiSharedCopy {
   tryHint: string;
   tryButton: string;
-  burnedTitle: string;
-  burnedArtAlt: string;
-  burnedNote: string;
   notFoundTitle: string;
   notFoundMessage: string;
   notFoundLink: string;
   pageTitle(gradeName: string): string;
   description(gradeName: string): string;
-  burnedPageTitle: string;
-  burnedDescription: string;
   previewFooter: "교차운세 crossfate.app";
 }
 
 export const OMIKUJI_SHARED_COPY_KO: OmikujiSharedCopy = {
   tryHint: "폰을 흔들어 하루 세 번, 내 오늘의 운세도 뽑을 수 있어요.",
   tryButton: "나도 뽑아 보기",
-  burnedTitle: "태워 보낸 뽑기",
-  burnedArtAlt: "재 그림: 타고 남은 화선지 재 몇 줌",
-  burnedNote: "뽑은 사람이 이 종이를 태워 보내 재만 남았어요. 오늘의 운세는 직접 뽑아 보세요.",
   notFoundTitle: "이 뽑기를 찾을 수 없어요",
   notFoundMessage: "주소가 잘못됐거나 보관 기간이 지나 지워진 뽑기예요.",
   notFoundLink: "오늘의 운세 뽑으러 가기",
   pageTitle: (gradeName) => `흔들어 뽑은 오늘의 운세 ${gradeName} - 교차운세`,
   description: (gradeName) =>
     `수묵화 위 시조 한 수로 받은 ${gradeName} 풀이예요. 폰을 흔들어 나도 오늘의 운세를 뽑아 보세요.`,
-  burnedPageTitle: "태워 보낸 뽑기 - 교차운세",
-  burnedDescription: "뽑은 사람이 태워 보낸 운세예요. 폰을 흔들어 나도 오늘의 운세를 뽑아 보세요.",
   previewFooter: "교차운세 crossfate.app",
 };

@@ -1,0 +1,213 @@
+// @vitest-environment jsdom
+
+/**
+ * 뽑기 결과 본문이 무엇을 그리고 본편 길을 누르면 어디로 가는지 본다.
+ * 붓글씨 글꼴은 Next 빌드 때만 풀리므로 이름만 돌려주는 대역으로 바꾼다.
+ * 이동은 `location.assign` 대역으로 센다. 시험 환경에는 gtag 가 없어 `trackEventThen` 이 기다리지 않고 곧바로 이동을 부른다.
+ * 분석 이벤트를 보냈는지는 시험하지 않는다(test-conventions 「쓰지 않는 것」).
+ * 루트 vitest 설정에 globals 가 없어서 afterEach(cleanup) 을 직접 둔다.
+ */
+
+import { cleanup, fireEvent, render } from "@testing-library/react";
+import { isValidElement, type ReactElement, type ReactNode } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { OMIKUJI_VERSES_KO } from "@/content/omikuji/verses.ko";
+import type { OmikujiGrade } from "@/server/omikuji/grades";
+import type { OmikujiResultView } from "@/server/omikuji/result-view";
+
+import { OMIKUJI_RESULT_COPY_KO } from "../copy";
+import { OmikujiDrawTracker } from "../OmikujiDrawTracker";
+import { OmikujiResult } from "../OmikujiResult";
+import { OmikujiResultActions } from "../OmikujiResultActions";
+import { OmikujiSajuCta } from "../OmikujiSajuCta";
+
+vi.mock("next/font/local", () => ({ default: () => ({ className: "brush" }) }));
+
+const KEY = (element: string) => `ux.omikuji_draw_i3.02.${element}`;
+const DRAW_PATH = "/omikuji";
+const BIRTH_PATH = "/birth";
+
+const GRADE_NAMES: Readonly<Record<OmikujiGrade, string>> = {
+  daeun: "대운",
+  jungun: "중운",
+  soun: "소운",
+  botong: "보통",
+  sohyung: "소흉",
+  junghyung: "중흉",
+  daehyung: "대흉",
+};
+const GRADES = Object.keys(GRADE_NAMES) as OmikujiGrade[];
+
+const assign = vi.fn();
+
+beforeEach(() => {
+  vi.stubGlobal("location", { assign });
+});
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+  vi.clearAllMocks();
+});
+
+/** 그 단계의 뽑을 수 있는 첫 글로 지은 결과 값이다. `burned` 칸은 다른 task 가 지우므로 짓지 않는다. */
+function viewOf(grade: OmikujiGrade, overrides: Partial<Omit<OmikujiResultView, "burned">> = {}): OmikujiResultView {
+  const verse = OMIKUJI_VERSES_KO[grade].find((candidate) => candidate.retired !== true);
+  if (verse === undefined) throw new Error(`${grade} 단계에 뽑을 수 있는 글이 없다`);
+  const view = {
+    kstDay: "2026-12-01",
+    drawIndex: 1,
+    grade,
+    gradeName: GRADE_NAMES[grade],
+    verse,
+    inkSrc: `/omikuji/ink/${grade}.webp`,
+    inkAlt: OMIKUJI_RESULT_COPY_KO.inkAlt[grade],
+    remainingToday: 2,
+    shareId: "k7Qm2xPa9c",
+    ...overrides,
+  } satisfies Omit<OmikujiResultView, "burned">;
+  return view as OmikujiResultView;
+}
+
+function renderResult(view: OmikujiResultView) {
+  return render(
+    <OmikujiResult view={view} shareUrl="https://crossfate.example/omikuji/s/k7Qm2xPa9c" sajuHref={BIRTH_PATH} redrawHref={DRAW_PATH} />,
+  );
+}
+
+function byKey(root: ParentNode, element: string): Element[] {
+  return [...root.querySelectorAll(`[data-ux-key="${KEY(element)}"]`)];
+}
+
+describe("결과 본문 구성", () => {
+  it.each(GRADES)("%s 결과를 그리면 단계 이름·화선지 판·풀이·오늘 해 볼 일·본편 길이 한 번씩 나온다", (grade) => {
+    const view = viewOf(grade);
+    const { container } = renderResult(view);
+
+    const names = byKey(container, "grade_name");
+    expect(names).toHaveLength(1);
+    expect(names[0]?.tagName).toBe("H1");
+    expect(names[0]?.textContent).toBe(GRADE_NAMES[grade]);
+
+    const arts = byKey(container, "result_art");
+    expect(arts).toHaveLength(1);
+    const art = arts[0] as Element;
+    const inks = byKey(art, "ink_art");
+    expect(inks).toHaveLength(1);
+    expect(inks[0]?.tagName).toBe("IMG");
+    expect(inks[0]?.getAttribute("alt")).toBe(OMIKUJI_RESULT_COPY_KO.inkAlt[grade]);
+    const lines = ["sijo_chojang", "sijo_jungjang", "sijo_jongjang"].map((name) => byKey(art, name));
+    for (const line of lines) expect(line).toHaveLength(1);
+    expect(lines.map((line) => line[0]?.textContent)).toEqual([view.verse.chojang, view.verse.jungjang, view.verse.jongjang]);
+    const [first, second, third] = lines.map((line) => line[0] as Element);
+    expect((first as Element).compareDocumentPosition(second as Element) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+    expect((second as Element).compareDocumentPosition(third as Element) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+    const seals = art.querySelectorAll('[aria-hidden="true"]');
+    expect(seals).toHaveLength(1);
+    expect(seals[0]?.textContent).toBe(GRADE_NAMES[grade]);
+
+    expect(byKey(container, "reading").map((node) => node.textContent)).toEqual([view.verse.reading]);
+    expect(byKey(container, "todo_line").map((node) => node.textContent)).toEqual([`오늘 해 볼 일: ${view.verse.todo}`]);
+    expect(byKey(container, "saju_cta").map((node) => node.textContent)).toEqual(["생년월일로 교차운세 보기"]);
+  });
+
+  it.each([
+    [1, "오늘 첫 번째 뽑기"],
+    [2, "오늘 두 번째 뽑기"],
+    [3, "오늘 세 번째 뽑기"],
+  ] as const)("%i회차 결과를 그리면 회차 줄이 「%s」 다", (drawIndex, line) => {
+    const { container } = renderResult(viewOf("daeun", { drawIndex }));
+
+    expect(container.querySelector("main > p")?.textContent).toBe(line);
+  });
+});
+
+describe("다시 뽑기", () => {
+  it.each([1, 2])("오늘 %i번 남았으면 그 횟수를 적은 다시 뽑기가 뽑기 화면으로 간다", (remainingToday) => {
+    const { container } = renderResult(viewOf("daeun", { remainingToday }));
+
+    const redraws = byKey(container, "redraw");
+    expect(redraws).toHaveLength(1);
+    expect(redraws[0]?.textContent).toBe(`다시 뽑기(오늘 ${remainingToday}번 남음)`);
+    expect(redraws[0]?.getAttribute("href")).toBe(DRAW_PATH);
+  });
+
+  it("오늘 뽑기를 다 썼으면 다시 뽑기가 없다", () => {
+    const { container } = renderResult(viewOf("daeun", { remainingToday: 0 }));
+
+    expect(byKey(container, "redraw")).toHaveLength(0);
+  });
+});
+
+describe("흉 결과", () => {
+  it.each(["sohyung", "junghyung", "daehyung"] as const)(
+    "%s 결과를 그리면 불태우기·가격·결제 글이 없고 링크는 뽑기 화면과 생년월일 입력 둘뿐이다",
+    (grade) => {
+      const { container } = renderResult(viewOf(grade));
+
+      const text = container.textContent ?? "";
+      for (const term of ["불태우기", "결제", "구매"]) expect(text).not.toContain(term);
+      expect(text).not.toMatch(/\d[\d,]*\s*원/);
+      const hrefs = [...container.querySelectorAll("a[href]")].map((anchor) => anchor.getAttribute("href"));
+      expect(hrefs.sort()).toEqual([BIRTH_PATH, DRAW_PATH]);
+    },
+  );
+});
+
+describe("본편 길", () => {
+  it("본편 길을 그냥 누르면 브라우저 이동을 막고 생년월일 입력으로 한 번 이동한다", () => {
+    const { container } = renderResult(viewOf("jungun"));
+
+    const notPrevented = fireEvent.click(byKey(container, "saju_cta")[0] as Element);
+
+    expect(notPrevented).toBe(false);
+    expect(assign.mock.calls).toEqual([[BIRTH_PATH]]);
+  });
+
+  it("본편 길을 Ctrl 을 누른 채 누르면 직접 이동하지 않고 브라우저 기본 동작에 맡긴다", () => {
+    const { container } = renderResult(viewOf("jungun"));
+
+    const notPrevented = fireEvent.click(byKey(container, "saju_cta")[0] as Element, { ctrlKey: true });
+
+    expect(notPrevented).toBe(true);
+    expect(assign).not.toHaveBeenCalled();
+  });
+});
+
+const CLIENT_COMPONENTS: readonly unknown[] = [OmikujiResultActions, OmikujiSajuCta, OmikujiDrawTracker];
+
+function clientElements(node: ReactNode, out: ReactElement[] = []): ReactElement[] {
+  if (Array.isArray(node)) {
+    for (const child of node) clientElements(child as ReactNode, out);
+    return out;
+  }
+  if (!isValidElement(node)) return out;
+  if (CLIENT_COMPONENTS.includes(node.type)) out.push(node);
+  clientElements((node.props as { children?: ReactNode }).children, out);
+  return out;
+}
+
+/** 값 안 어디든(객체·배열 속까지) 함수가 있으면 그 경로를 모두 돌려준다. */
+function functionPaths(value: unknown, path = "props"): string[] {
+  if (typeof value === "function") return [path];
+  if (value === null || typeof value !== "object") return [];
+  return Object.entries(value).flatMap(([key, inner]) => functionPaths(inner, `${path}.${key}`));
+}
+
+describe("클라이언트 경계", () => {
+  it("결과 본문이 클라이언트 컴포넌트 셋에 넘기는 props 에 함수가 하나도 없다", () => {
+    expect(functionPaths({ copy: OMIKUJI_RESULT_COPY_KO })).toContain("props.copy.ordinal");
+
+    const tree = OmikujiResult({
+      view: viewOf("daeun"),
+      shareUrl: "https://crossfate.example/omikuji/s/k7Qm2xPa9c",
+      sajuHref: BIRTH_PATH,
+      redrawHref: DRAW_PATH,
+    });
+    const elements = clientElements(tree);
+
+    expect(elements.map((element) => element.type)).toEqual([OmikujiDrawTracker, OmikujiResultActions, OmikujiSajuCta]);
+    expect(elements.flatMap((element) => functionPaths(element.props))).toEqual([]);
+  });
+});

@@ -11,7 +11,6 @@ import { CHECKOUT_LEGAL_MESSAGES_HAEYO_KO } from "../../components/open-step/leg
 import { OPEN_STEP_CHECKOUT_MESSAGES_KO } from "../../components/open-step/checkout-messages";
 import { HOME_MESSAGES_KO } from "../../components/home/messages";
 import {
-  OMIKUJI_BURN_COPY_KO,
   OMIKUJI_DRAW_COPY_KO,
   OMIKUJI_RESULT_COPY_KO,
   OMIKUJI_SHARED_COPY_KO,
@@ -210,7 +209,6 @@ function collectOmikuji(out: ScreenSentence[]): void {
     ordinal: [[1], [2], [3]],
     redraw: [[1], [2]],
   });
-  collect(out, OMIKUJI_COPY_SOURCE, "OMIKUJI_BURN_COPY_KO", "", OMIKUJI_BURN_COPY_KO);
   collect(out, OMIKUJI_COPY_SOURCE, "OMIKUJI_SHARED_COPY_KO", "", OMIKUJI_SHARED_COPY_KO, {
     pageTitle: OMIKUJI_GRADE_NAME_SAMPLES.map((name) => [name]),
     description: OMIKUJI_GRADE_NAME_SAMPLES.map((name) => [name]),

@@ -4,27 +4,48 @@
  * 뽑기 판이다 (ADR-0035 2.6·6절, UX-omikuji-draw-01). 문구는 `copy` 로만 받는다(메시지 사전 없이 그린다).
  * 서버 렌더에서는 센서 판정 전이라 「흔들기 시작」 을 그리지 않고 마운트 뒤에 판정한다.
  * 요청 키는 렌더가 아니라 게이지를 채운 이벤트 처리기에서 만든다. 「다시 시도」 는 같은 요청 키로 한 번 보낸다.
+ * 응답이 `replay` 여도 새 발급 표시를 남긴다(ADR-0042 2.3).
+ *
+ * 소리·진동(ADR-0042 6절): 서버 렌더와 첫 클라이언트 렌더가 같은 글을 내도록 처음에는 꺼짐으로 그린다.
+ * 저장된 선택은 마운트 뒤에 읽고 플레이어와 게이트도 그때 만든다. 켜짐 여부는 처리기가 ref 로 읽고 렌더는 상태만 쓴다.
  */
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useReducer, useRef, type CSSProperties, type JSX } from "react";
+import { useCallback, useEffect, useReducer, useRef, useState, type CSSProperties, type JSX } from "react";
 
 import { buttonPrimary, card } from "../ui";
 import { OMIKUJI_DRAW_COPY_KO, type OmikujiDrawCopy } from "./copy";
 import { postDraw, rememberFreshDraw } from "./draw-client";
 import { drawPageReducer, gaugeValue, initialDrawPageState, type DrawPageEvent, type DrawPageState } from "./draw-state";
 import { motionSupport, requestMotionPermission } from "./gauge";
-import { useHoldPress } from "./use-hold-press";
+import {
+  createFeedbackGate,
+  createSoundPlayer,
+  readSoundPreference,
+  writeSoundPreference,
+  type FeedbackGate,
+  type SoundPlayer,
+} from "./sound";
+import { SoundToggle } from "./SoundToggle";
+import { useHoldPress, type HoldPressHandlers } from "./use-hold-press";
 import { useShakeSensor } from "./use-shake-sensor";
+import { uxKeyI3 } from "./ux-key";
 
 export interface OmikujiDrawPanelProps {
   remaining: number;
   lastResultPath: string | null;
   copy: OmikujiDrawCopy;
   endpoint?: string;
+  /** 주지 않으면 마운트 뒤 `createSoundPlayer()` 로 만든다. */
+  sound?: SoundPlayer;
+  /** 소리 선택을 남길 저장소다. 주지 않으면 `window.localStorage` 이고 접근이 막히면 null 이다. */
+  storage?: Storage | null;
+  /** 주지 않으면 `window.navigator` 다. */
+  nav?: Navigator;
 }
 
 const UX = "ux.omikuji_draw.01.";
+const KEY_I3 = (element: string) => uxKeyI3("01", element);
 
 /** 게이지를 100 에 닿게 한 이벤트에만 새 요청 키를 붙인다. */
 type PanelAction = { event: DrawPageEvent; requestKey?: string };
@@ -39,6 +60,16 @@ const buttonOutline =
 
 /** 누르고 있는 동안 글 선택·길게 누르기 메뉴·화면 끌기가 끼어들지 않게 한다. */
 const holdGuard = "select-none touch-none [-webkit-touch-callout:none]";
+
+/** 주입한 저장소가 없으면 브라우저 저장소를 쓴다. 사생활 모드처럼 접근이 막힌 브라우저면 null 이다. */
+function soundStorage(storage: Storage | null | undefined): Storage | null {
+  if (storage !== undefined) return storage;
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
 
 /** 느낌표 원과 끊긴 연결 꼴이다. 장식이라 읽지 않는다. */
 const ICON_PATHS = {
@@ -55,14 +86,19 @@ function NoticeIcon({ kind }: { kind: keyof typeof ICON_PATHS }): JSX.Element {
 }
 
 export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
-  const { copy, endpoint } = props;
+  const { copy, endpoint, sound, storage, nav } = props;
   const router = useRouter();
   const [state, dispatch] = useReducer(panelReducer, undefined, () => initialDrawPageState(props.remaining, props.lastResultPath));
   // 응답을 기다리는 요청이 있으면 다시 그려져도 두 번 보내지 않는다(개발 모드의 효과 두 번 실행 포함).
   const sending = useRef(false);
+  const [soundOn, setSoundOn] = useState(false);
+  const soundOnRef = useRef(false);
+  const playerRef = useRef<SoundPlayer | null>(null);
+  const gateRef = useRef<FeedbackGate | null>(null);
 
   const fill = useCallback((type: "shake_progress" | "hold_progress", gauge: number) => {
     dispatch({ event: { type, gauge }, requestKey: gauge >= 100 ? crypto.randomUUID() : undefined });
+    gateRef.current?.onGauge(gauge, performance.now());
   }, []);
   const onShake = useCallback((gauge: number) => fill("shake_progress", gauge), [fill]);
   const onSilent = useCallback(() => dispatch({ event: { type: "sensor_silent" } }), []);
@@ -74,15 +110,27 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
     dispatch({ event: { type: "sensor_detected", support: motionSupport(window) } });
   }, []);
 
+  // 저장된 소리 선택은 마운트 뒤에 읽는다. 플레이어는 document 를 건드릴 수 있어 렌더 중에 만들지 않는다.
+  useEffect(() => {
+    const player = sound ?? createSoundPlayer();
+    playerRef.current = player;
+    const on = readSoundPreference(soundStorage(storage));
+    soundOnRef.current = on;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- 브라우저 저장소는 서버 렌더에 없어 마운트 직후 한 번 맞춘다
+    setSoundOn(on);
+    gateRef.current = createFeedbackGate({ enabled: () => soundOnRef.current, player, nav: nav ?? window.navigator });
+  }, [sound, storage, nav]);
+
   useEffect(() => {
     if (state.phase !== "loading" || state.requestKey === null || state.input === null || sending.current) return;
     sending.current = true;
     const input = state.input;
     void postDraw(state.requestKey, undefined, endpoint).then((result) => {
       if (result.kind === "issued") {
-        const { kstDay, drawIndex, remaining, replay, resultPath, visit } = result.body;
-        if (!replay) rememberFreshDraw({ kstDay, drawIndex, input, visit });
+        const { kstDay, drawIndex, remaining, resultPath, visit } = result.body;
+        rememberFreshDraw({ kstDay, drawIndex, input, visit });
         dispatch({ event: { type: "issued", remaining } });
+        gateRef.current?.onIssued();
         router.replace(resultPath);
         return;
       }
@@ -92,8 +140,35 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
     });
   }, [state.phase, state.requestKey, state.input, endpoint, router]);
 
+  // 브라우저는 사용자가 누른 처리기 안에서 연 소리만 재생하게 해 준다. 그래서 켜짐이면 누를 때 소리를 연다.
+  const unlockIfOn = () => {
+    if (soundOnRef.current) playerRef.current?.unlock();
+  };
+
+  const onSoundChange = (on: boolean) => {
+    soundOnRef.current = on;
+    setSoundOn(on);
+    writeSoundPreference(on, soundStorage(storage));
+    if (on) playerRef.current?.unlock();
+  };
+
   // iOS 는 누름 처리 안에서 부른 권한 요청만 받으므로 처리기 첫 문장에서 부른다.
-  const startShaking = () => void requestMotionPermission(window).then((result) => dispatch({ event: { type: "permission", result } }));
+  const startShaking = () => {
+    void requestMotionPermission(window).then((result) => dispatch({ event: { type: "permission", result } }));
+    unlockIfOn();
+  };
+
+  const holdWithSound: HoldPressHandlers = {
+    ...hold,
+    onPointerDown: (event) => {
+      unlockIfOn();
+      hold.onPointerDown(event);
+    },
+    onKeyDown: (event) => {
+      if (!event.repeat && (event.key === " " || event.key === "Enter")) unlockIfOn();
+      hold.onKeyDown(event);
+    },
+  };
 
   const { phase, sensor } = state;
   const gauge = gaugeValue(state);
@@ -104,9 +179,12 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
 
   return (
     <section aria-busy={phase === "loading"} className={`${card} flex flex-col gap-4 p-5`}>
-      <p data-ux-key={`${UX}remaining`} className="text-base font-bold">
-        {copy.remaining(state.remaining as 0 | 1 | 2 | 3)}
-      </p>
+      <div className="flex items-center justify-between gap-3">
+        <p data-ux-key={`${UX}remaining`} className="text-base font-bold">
+          {copy.remaining(state.remaining as 0 | 1 | 2 | 3)}
+        </p>
+        {phase !== "exhausted" && <SoundToggle label={copy.soundToggle} on={soundOn} onChange={onSoundChange} />}
+      </div>
 
       {phase === "exhausted" ? (
         <>
@@ -163,7 +241,7 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
           )}
 
           {phase === "loading" && (
-            <p data-ux-key={`${UX}waiting_message`} role="status" className="flex items-center gap-3 text-base">
+            <p data-ux-key={KEY_I3("waiting_message")} role="status" className="flex items-center gap-3 text-base">
               <span aria-hidden="true" className="flex gap-1">
                 {[0, 200, 400].map((delay) => (
                   <span key={delay} style={{ animationDelay: `${delay}ms` }} className="h-2 w-2 rounded-full bg-[var(--color-text)] motion-safe:animate-pulse" />
@@ -175,13 +253,13 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
 
           {failed ? (
             <>
-              <p data-ux-key={`${UX}fail_message`} role="alert" className="flex gap-2 rounded-xl bg-[var(--color-ink-soft)] p-3 text-sm font-bold leading-relaxed">
+              <p data-ux-key={KEY_I3("fail_message")} role="alert" className="flex gap-2 rounded-xl bg-[var(--color-ink-soft)] p-3 text-sm font-bold leading-relaxed">
                 <span className="text-[var(--color-split)]">
                   <NoticeIcon kind={phase === "offline" ? "offline" : "alert"} />
                 </span>
                 {phase === "offline" ? copy.failOffline : copy.failServer}
               </p>
-              <button data-ux-key={`${UX}retry_button`} type="button" onClick={() => dispatch({ event: { type: "retry" } })} className={`${buttonPrimary} w-full`}>
+              <button data-ux-key={KEY_I3("retry_button")} type="button" onClick={() => dispatch({ event: { type: "retry" } })} className={`${buttonPrimary} w-full`}>
                 {copy.retry}
               </button>
             </>
@@ -194,7 +272,7 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
                 data-ux-key={`${UX}hold_button`}
                 type="button"
                 disabled={phase === "loading"}
-                {...hold}
+                {...holdWithSound}
                 className={`${sensor === "available" ? buttonOutline : `${buttonPrimary} w-full`} break-keep px-5 ${holdGuard}`}
               >
                 {copy.holdButton}

@@ -10,7 +10,7 @@
 import type { D1Database } from "@/lib/db/d1";
 import type { DateKey } from "@/server/fortune-calendar/kst-period";
 
-import type { DrawRecord, DrawStore } from "./draw-store";
+import { SHARE_ID_MAX_ATTEMPTS, ShareIdConflictError, type DrawRecord, type DrawStore } from "./draw-store";
 import { OMIKUJI_DAILY_LIMIT, type OmikujiDrawIndex, type OmikujiGrade } from "./grades";
 import { SHARE_ID_PATTERN, newShareId } from "./share-id";
 import type { DrawKey } from "./visit";
@@ -38,15 +38,11 @@ const JOINED_COLUMNS = SELECT_COLUMNS.split(", ")
   .map((column) => `d.${column}`)
   .join(", ");
 
-// share_id 칸 유일 제약에 걸린 오류만 가린다. draw_id 는 on conflict do nothing 이 먼저 받는다.
+// 대상 없는 on conflict do nothing 은 draw_id 와 share_id 어느 유일 제약에 걸려도 넣지 않고 넘어간다.
+// 어느 쪽에 걸렸는지는 오류 글이 아니라 insert 뒤 draw_id 로 다시 읽어 가린다.
 const INSERT_SHARE = `insert into omikuji_draw_shares (draw_id, share_id, created_at)
   values (?, ?, ?)
-  on conflict (draw_id) do nothing`;
-
-function isShareIdCollision(error: unknown): boolean {
-  const text = String(error);
-  return text.includes("UNIQUE constraint failed") && text.includes("omikuji_draw_shares.share_id");
-}
+  on conflict do nothing`;
 
 function toRecord(row: DrawRow): DrawRecord {
   return {
@@ -123,20 +119,13 @@ export function createD1DrawStore(db: D1Database): DrawStore {
       // 이미 붙인 뽑기는 쓰기 없이 그 값을 낸다(파일·메모리 저장소와 같은 의미)
       const existing = await readShareId();
       if (existing !== null) return existing;
-      // 처음 한 번 + 겹쳤을 때 두 번까지 다시
-      for (let attempt = 0; attempt < 3; attempt++) {
-        try {
-          await db.prepare(INSERT_SHARE).bind(drawId, newId(), new Date().toISOString()).run();
-        } catch (error) {
-          // 다른 뽑기가 이미 쓴 공유 ID 와 겹친 우연만 다시 한다. 다른 오류는 그대로 던진다.
-          if (!isShareIdCollision(error)) throw error;
-          continue;
-        }
-        // 동시에 다른 렌더가 먼저 넣었으면 on conflict 로 넘어가고 그 값을 읽는다
+      for (let attempt = 0; attempt < SHARE_ID_MAX_ATTEMPTS; attempt++) {
+        await db.prepare(INSERT_SHARE).bind(drawId, newId(), new Date().toISOString()).run();
+        // 방금 넣은 행이거나 동시에 다른 렌더가 먼저 넣은 행이면 값이 있다. 없으면 share_id 가 겹쳐 넣지 못한 것이다.
         const stored = await readShareId();
         if (stored !== null) return stored;
       }
-      throw new Error("공유 ID 가 세 번 모두 다른 뽑기와 겹쳤습니다");
+      throw new ShareIdConflictError();
     },
 
     async findByShareId(shareId) {

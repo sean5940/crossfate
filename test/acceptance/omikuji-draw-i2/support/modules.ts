@@ -4,7 +4,7 @@
  * `vi.mock` 은 호이스팅 때문에 이 파일이 대신 걸 수 없다. 시험 파일이 머리에서 건다. 루트 `node_modules` 에는 `next`·`server-only` 가
  * 없고 `apps/web` 에만 있어 대체 키는 `apps/web` 쪽 실제 파일 경로다(`@` 가 `apps/web`).
  *
- * node 시험 파일 머리(페이지 기본 export·`generateMetadata` 를 부르는 시험은 마지막 둘도 건다):
+ * node 시험 파일 머리(페이지 기본 export·`generateMetadata` 를 부르는 시험은 마지막 하나도 건다):
  *
  *   vi.mock("server-only", () => ({}));
  *   vi.mock("@/node_modules/server-only/index.js", () => ({}));
@@ -12,7 +12,6 @@
  *   vi.mock("@/node_modules/next/font/local/index.js", async () => (await import("./support/modules")).nextFontModule);
  *   vi.mock("@/node_modules/next/headers.js", async () => (await import("./support/modules")).nextHeadersModule);
  *   vi.mock("@/server/omikuji/draw-store", async (importOriginal) => (await import("./support/modules")).drawStoreModule(await importOriginal<object>()));
- *   vi.mock("@/server/omikuji/burn-store", async (importOriginal) => (await import("./support/modules")).burnStoreModule(await importOriginal<object>()));
  *
  * jsdom 시험 파일은 위 다섯에 더해 아래를 건다(`navigationModule` 은 `navigation.ts` 에 있다).
  * 팩토리가 `browser.ts` 를 부르면 안 된다. 화면 컴포넌트가 `next/navigation` 을 다시 불러 팩토리가 자기 자신을 기다리다 멈춘다.
@@ -57,7 +56,7 @@ export const sqliteD1NodeOnlyModule = {
 
 /**
  * 페이지 기본 export·`generateMetadata` 처럼 deps 를 받지 않는 진입점을 부르는 시험의 홀더다.
- * 시험이 `holder.world` 와 `holder.token` 을 정하면 `next/headers` 의 쿠키와 `getDrawStore`·`getOmikujiBurnStore` 가 그 값을 낸다.
+ * 시험이 `holder.world` 와 `holder.token` 을 정하면 `next/headers` 의 쿠키와 `getDrawStore` 가 그 값을 낸다.
  * 시험은 `afterEach` 에서 `resetHolder()` 를 부른다.
  */
 export const holder: { world: OmikujiTestWorld | null; token: string | null } = { world: null, token: null };
@@ -97,9 +96,4 @@ export const nextHeadersModule = {
 /** `getDrawStore` 만 홀더 세계의 저장소를 내도록 바꾼 `draw-store` 모듈이다. */
 export function drawStoreModule(original: object): object {
   return { ...original, getDrawStore: () => heldWorld().store };
-}
-
-/** `getOmikujiBurnStore` 만 홀더 세계의 불태우기 저장소를 내도록 바꾼 `burn-store` 모듈이다. */
-export function burnStoreModule(original: object): object {
-  return { ...original, getOmikujiBurnStore: () => heldWorld().burns };
 }

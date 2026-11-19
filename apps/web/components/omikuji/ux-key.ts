@@ -8,3 +8,10 @@ export type OmikujiI2Screen = "01" | "02" | "03";
 export function uxKeyI2(screen: OmikujiI2Screen, element: string): string {
   return `ux.omikuji_draw_i2.${screen}.${element}`;
 }
+
+/** 이 증분(omikuji-draw-i3)이 새로 만드는 화면의 UX Key 이름이다 (ADR-0042 6절). 공유 페이지('03')는 `uxKeyI2` 가 맡는다. */
+export type OmikujiI3Screen = "01" | "02";
+
+export function uxKeyI3(screen: OmikujiI3Screen, element: string): string {
+  return `ux.omikuji_draw_i3.${screen}.${element}`;
+}
