@@ -16,8 +16,12 @@ import {
   acceptanceTestSha256,
   buildSubtypeRegression,
   changedAcceptanceTests,
+  diffDividedSections,
+  diffOutsideSubtype,
+  diffTypePageFixes,
   diffUndivided,
   diffUnchangedReactions,
+  typePageBodyOutsideSections,
   type RegressionRenderer,
   type SubtypeRegressionBase,
 } from "../subtype-regression";
@@ -192,6 +196,109 @@ describe("diffUnchangedReactions", () => {
 
       expect(diffUnchangedReactions(base, withChanged(id, "reactionItems"), fixtures), kind).toEqual([]);
     }
+  });
+});
+
+describe("diffDividedSections", () => {
+  it("나눌 수 있는 대유형 픽스처의 성격 문장 한 칸을 바꾼 사본에서 그 칸의 경로를 낸다", () => {
+    for (const kind of ["axis-only", "subtype-trait"] as const) {
+      const { id } = ofKind(kind)();
+
+      expect(diffDividedSections(base, withChanged(id, "subtypeSections"), fixtures), kind).toEqual([
+        `personal.${id}.ko.subtypeSections`,
+      ]);
+    }
+  });
+
+  it("나눌 수 없는 대유형 픽스처의 성격 문장을 바꾼 사본은 보지 않아 빈 목록이다", () => {
+    const { id } = undivided();
+
+    expect(diffDividedSections(base, withChanged(id, "subtypeSections"), fixtures)).toEqual([]);
+  });
+});
+
+describe("diffTypePageFixes", () => {
+  const [first, second] = [TYPE_KEYS[0]!, TYPE_KEYS[1]!];
+
+  it("기준 값을 그대로 견주면 빈 목록이다", () => {
+    expect(diffTypePageFixes(base, structuredClone(base), NO_FIXES)).toEqual([]);
+  });
+
+  it("새 문장 기록이 비어 있으면 문장 한 칸만 달라도 그 위치의 경로를 낸다", () => {
+    const copy = clone();
+    copy.typePageSentences.ko[first]!.wealth[2] = "바뀐 재물 문장";
+
+    expect(diffTypePageFixes(base, copy, NO_FIXES)).toEqual([`typePageSentences.ko.${first}.wealth.2`]);
+  });
+
+  /** 유형 둘의 성격 0번이 같은 문장이고 둘째 유형의 성격 1번은 유일한 문장인 `before`, 그리고 `second` 의 두 자리를 새 글로 바꾼 `after` 다. */
+  function overlapPair() {
+    const before = clone();
+    before.typePageSentences.ko[first]!.personality[0] = "겹치는 문장";
+    before.typePageSentences.ko[second]!.personality[0] = "겹치는 문장";
+    before.typePageSentences.ko[second]!.personality[1] = "유일한 문장 가나다";
+    const after = structuredClone(before) as Mutable<SubtypeRegressionBase>;
+    after.typePageSentences.ko[second]!.personality[0] = "새 문장 하나";
+    after.typePageSentences.ko[second]!.personality[1] = "새 문장 둘";
+    return { before, after };
+  }
+
+  it("겹치던 문장이 새 문장 위치에서 바뀌면 빈 목록이다", () => {
+    const { before, after } = overlapPair();
+    after.typePageSentences.ko[second]!.personality[1] = "유일한 문장 가나다";
+    const fixes: TypePageFixes = { ko: { [second]: { personality: { 0: "새 문장 하나" } } }, en: {} };
+
+    expect(diffTypePageFixes(before, after, fixes)).toEqual([]);
+  });
+
+  it("새 문장 위치여도 겹치지 않던 문장이 바뀌면 그 위치의 경로를 낸다", () => {
+    const { before, after } = overlapPair();
+    after.typePageSentences.ko[second]!.personality[0] = "겹치는 문장";
+    const fixes: TypePageFixes = { ko: { [second]: { personality: { 1: "새 문장 둘" } } }, en: {} };
+
+    expect(diffTypePageFixes(before, after, fixes)).toEqual([`typePageSentences.ko.${second}.personality.1`]);
+  });
+
+  it("절 목록의 길이가 다르면 자리 없이 그 절의 경로를 낸다", () => {
+    const copy = clone();
+    copy.typePageSentences.en[first]!.personality.pop();
+
+    expect(diffTypePageFixes(base, copy, NO_FIXES)).toEqual([`typePageSentences.en.${first}.personality`]);
+  });
+});
+
+describe("typePageBodyOutsideSections", () => {
+  it("긴 문장부터 지우고 공백을 하나로 줄여 두 절 문장을 뺀 나머지를 낸다", () => {
+    const sentences = {
+      personality: ["짧은 문장", "짧은 문장에 이어지는 긴 문장"],
+      wealth: ["돈 문장"],
+    };
+    const body = "머리 짧은 문장에 이어지는 긴 문장 가운데 짧은 문장 돈 문장 꼬리";
+
+    expect(typePageBodyOutsideSections("ko", TYPE_KEYS[0]!, body, sentences)).toBe("머리 가운데 꼬리");
+  });
+});
+
+describe("diffOutsideSubtype 의 유형 페이지 본문", () => {
+  const typeKey = TYPE_KEYS[0]!;
+
+  /** 두 절 문장 사이사이에 머리·꼬리를 붙인 본문과 그 문장 목록을 `typeKey` 의 ko 칸에 넣은 사본이다. */
+  function withPage(personalityTwo: string, tail: string): SubtypeRegressionBase {
+    const copy = clone();
+    const sentences = { personality: ["성격 하나", personalityTwo], wealth: ["재물 하나"] };
+    copy.typePageSentences.ko[typeKey] = sentences;
+    copy.typePages[typeKey]!.ko = `머리 ${sentences.personality.join(" ")} 가운데 ${sentences.wealth.join(" ")} ${tail}`;
+    return copy;
+  }
+
+  it("두 절 문장이 바뀌어도 나머지 본문이 같으면 빈 목록이다", () => {
+    expect(diffOutsideSubtype(withPage("성격 둘", "꼬리"), withPage("새로 쓴 성격 둘", "꼬리"))).toEqual([]);
+  });
+
+  it("두 절 문장 밖 본문이 바뀌면 그 유형 페이지의 경로를 낸다", () => {
+    expect(diffOutsideSubtype(withPage("성격 둘", "꼬리"), withPage("성격 둘", "바뀐 꼬리"))).toEqual([
+      `typePages.${typeKey}.ko`,
+    ]);
   });
 });
 

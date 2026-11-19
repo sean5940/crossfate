@@ -24,6 +24,7 @@ import {
 } from "../server/result-view/subtypes";
 import { timingItemKey } from "../server/result-view/timing-item";
 import { isDividedType } from "../../../packages/axes/src/subtypes";
+import { normalizeSentenceForOverlap } from "../../../packages/narrate/src/subtypes/subtype-sentences";
 import type { SubtypeSection } from "../../../packages/narrate/src/subtypes/subtype-sentences";
 import { TYPE_PAGE_FIXES, typePageSentences } from "../../../packages/narrate/src/subtypes/type-page-fixes";
 import type { TypePageFixes } from "../../../packages/narrate/src/subtypes/type-page-fixes";
@@ -132,8 +133,36 @@ export function changedAcceptanceTests(
 }
 
 /**
+ * 유형 페이지를 그린 글에서 성격·재물운 두 절 문장(`sentences`)을 지우고 공백을 하나로 줄인 값이다.
+ * 긴 문장부터 지워 짧은 문장이 긴 문장의 일부일 때 조각이 남지 않게 한다.
+ * `locale`·`typeKey` 는 지우는 데 쓰지 않는다. 호출하는 쪽이 어느 쪽 글인지 밝히려고 받는다.
+ */
+export function typePageBodyOutsideSections(
+  _locale: NarrateLocale,
+  _typeKey: TypeKey,
+  body: string,
+  sentences: { personality: readonly string[]; wealth: readonly string[] },
+): string {
+  const longestFirst = [...sentences.personality, ...sentences.wealth].sort((a, b) => b.length - a.length);
+  return longestFirst
+    .reduce((rest, sentence) => rest.split(sentence).join(""), body)
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** 그 쪽 기준의 유형 페이지 본문에서 두 절 문장을 지운 값이다. 그 로캘 페이지가 없으면 undefined 다. */
+function typePageBodyOutside(base: SubtypeRegressionBase, typeKey: string, locale: string): string | undefined {
+  const body = base.typePages[typeKey]?.[locale];
+  if (body === undefined) return undefined;
+  const sentences = base.typePageSentences[locale as NarrateLocale][typeKey as TypeKey];
+  return typePageBodyOutsideSections(locale as NarrateLocale, typeKey as TypeKey, body, sentences);
+}
+
+/**
  * `baseCommit`·`subtypeSections`·`reactionItems` 밖 칸에서 다른 자리의 경로 목록이다. 같으면 빈 목록이다.
  * 개인·궁합·유형 페이지는 칸마다 경로를 내고 `subAxisIds`·`typeKeys` 는 순서까지 견준다.
+ * 유형 페이지 본문은 성격·재물운 두 절 문장을 뺀 나머지만 견준다. 새 칸 `typePageSentences`·`acceptanceTestSha256`·
+ * `nodeVersion`·`platform`·`arch` 는 견주지 않는다.
  */
 export function diffOutsideSubtype(before: SubtypeRegressionBase, after: SubtypeRegressionBase): readonly string[] {
   const paths: string[] = [];
@@ -173,8 +202,8 @@ export function diffOutsideSubtype(before: SubtypeRegressionBase, after: Subtype
       pushIfDiffers(
         paths,
         `typePages.${typeKey}.${locale}`,
-        before.typePages[typeKey]?.[locale],
-        after.typePages[typeKey]?.[locale],
+        typePageBodyOutside(before, typeKey, locale),
+        typePageBodyOutside(after, typeKey, locale),
       );
     }
   }
@@ -214,6 +243,7 @@ function fixedText(
 }
 
 const SECTIONS: readonly SubtypeSection[] = ["personality", "wealth"];
+const NARRATE_LOCALES: readonly NarrateLocale[] = ["ko", "en"];
 
 /**
  * 나눌 수 없는 대유형의 픽스처에서 `subtypeSections` 가 다른 자리의 경로 목록이다. 반응 항목은 `diffUnchangedReactions` 가 본다.
@@ -267,6 +297,64 @@ export function diffUnchangedReactions(
       return fixedText(fixes, locale, typeKeyById.get(id)!, "personality", slot) !== other.text;
     });
   });
+}
+
+/**
+ * 나눌 수 있는 대유형 픽스처(`undivided` 가 아닌 갈래)의 `subtypeSections`(성격·재물 문장의 글과 출처)가 다른 자리의 경로 목록이다.
+ * 호출자가 `subtypeKindFixtures()` 를 넘긴다.
+ */
+export function diffDividedSections(
+  before: SubtypeRegressionBase,
+  after: SubtypeRegressionBase,
+  fixtures: readonly SubtypeKindFixture[],
+): readonly string[] {
+  const dividedIds = fixtures.filter((fixture) => fixture.kind !== "undivided").map((fixture) => fixture.id);
+  return diffPersonalField(before, after, dividedIds, "subtypeSections", (_id, _locale, left, right) =>
+    !sameJson(left.subtypeSections, right.subtypeSections),
+  );
+}
+
+/**
+ * 유형 페이지 성격·재물운 문장 목록(`typePageSentences`)이 다른 위치의 경로 목록이다.
+ * 다른 위치가 `fixes` 위치이고 `before` 에서 로캘 안 다른 위치와 겹치던 문장이면 통과한다.
+ * `before` 에서 겹치지 않던 문장이 바뀌었거나 절 목록의 길이가 다르면 경로로 낸다.
+ * 경로는 `typePageSentences.<로캘>.<유형 키>.<절>.<자리>` 이고 길이가 다르면 자리 없이 절까지다.
+ */
+export function diffTypePageFixes(
+  before: SubtypeRegressionBase,
+  after: SubtypeRegressionBase,
+  fixes: TypePageFixes = TYPE_PAGE_FIXES,
+): readonly string[] {
+  const paths: string[] = [];
+  for (const locale of NARRATE_LOCALES) {
+    const counts = new Map<string, number>();
+    for (const typeKey of TYPE_KEYS) {
+      for (const section of SECTIONS) {
+        for (const text of before.typePageSentences[locale][typeKey][section]) {
+          const key = normalizeSentenceForOverlap(text, locale);
+          counts.set(key, (counts.get(key) ?? 0) + 1);
+        }
+      }
+    }
+
+    for (const typeKey of TYPE_KEYS) {
+      for (const section of SECTIONS) {
+        const left = before.typePageSentences[locale][typeKey][section];
+        const right = after.typePageSentences[locale][typeKey][section];
+        const base = `typePageSentences.${locale}.${typeKey}.${section}`;
+        if (left.length !== right.length) {
+          paths.push(base);
+          continue;
+        }
+        left.forEach((text, index) => {
+          if (text === right[index]) return;
+          const overlapped = counts.get(normalizeSentenceForOverlap(text, locale))! > 1;
+          if (fixedText(fixes, locale, typeKey, section, index) === undefined || !overlapped) paths.push(`${base}.${index}`);
+        });
+      }
+    }
+  }
+  return paths;
 }
 
 /** 화면과 공유 그림을 그려야 얻는 값을 만드는 쪽이다. 평 node 스크립트는 hook 으로, 시험은 `vi.mock` 으로 환경을 갖춰 넘긴다. */
