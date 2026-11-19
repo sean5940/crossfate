@@ -285,9 +285,11 @@ describe("TC-omikuji-draw-i4-008 결과 화면 이벤트", () => {
     expect(out.kind, "(마) 결과 화면 진입점 호출 결과").toBe("value");
     const resolved = out.kind === "value" ? out.value : null;
     expect(resolved?.kind, "(마) 판정 종류").toBe("not_found");
-    render((resolved as NonNullable<typeof resolved>).element);
+    const notFound = render((resolved as NonNullable<typeof resolved>).element);
     await flush();
 
+    // 양성 대조: 화면이 이 에픽 Key 로 실제로 그려졌다(구현이 Key 를 옮기기 전에는 여기서 멈춘다).
+    one(notFound.container, k4("02.not_found_title"), "(마) 02.not_found_title");
     expect(ga4.events().map((call) => call.name), "(마) 찾을 수 없음 화면의 이벤트").toEqual([]);
     expectNoLeaks(ga4, rec, ss, "(마)");
   });
