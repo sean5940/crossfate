@@ -22,7 +22,7 @@ superseded-by: null
 
 BLOCKER 없음. (가)에서 하네스 S6 가 Source 의 `release:run` 을 부르는 자리가 있음을 확인해 멈춤 조건이 풀렸다.
 
-- 만드는 것: `apps/web/scripts/release/` 파일 아홉과 `release.config.json`, 시험 세계 `apps/web/test-support/release.ts`, 시험 한 파일. 기존 파일은 고치지 않았다.
+- 만드는 것: `apps/web/scripts/release/` 파일 아홉과 `release.config.json`, 시험 세계 `apps/web/test-support/release.ts`, 시험 한 파일. 기존 파일은 한 곳만 고쳤다. CI 시간 초과를 막으려고 `FoldedSectionList.test.tsx` 머리에 `vi.setConfig({ testTimeout: 60_000 })` 한 줄을 더했다(아래 2절·6절).
 - 지금 판정할 것:
   1. `REQUIRED_BUILD_ENV` 를 `['NEXT_PUBLIC_SITE_URL']` 하나로 뒀다. 나머지 빌드 값은 (마)를 본다. TASK-2 가 더 필요하다고 보면 이 값만 고친다.
   2. `release.config.json` 의 `previewOrigin` 은 운영자가 채울 자리 표시 문자열이고 `d1.preview` 는 `crossfate-preview-db` 로 가정했다. 확인 근거는 `env.dev` 의 이름 꼴(`crossfate-dev-db`)이다.
@@ -51,6 +51,7 @@ BLOCKER 없음. (가)에서 하네스 S6 가 Source 의 `release:run` 을 부르
 | `apps/web/test-support/release.ts` | 신규 | `createReleaseTestWorld` 실제 구현 |
 | `apps/web/test-support/release-fakes.ts` | 신규 | 시험 세계가 쓰는 스모크·감시 대역(한 파일이 커서 나눴다) |
 | `apps/web/scripts/release/__tests__/release-world.test.ts` | 신규 | V2 |
+| `apps/web/components/result-layout/__tests__/FoldedSectionList.test.tsx` | 수정(범위 밖, 3줄) | 이 PR 의 CI `CIC-0001 local gates` 가 이 시험의 5초 시간 초과로 red 였다. 하네스가 ci_red 막힘을 워커가 고치도록 다시 열었고 AGENTS.md 「검증」 절의 규약(렌더가 많은 시험은 파일 머리에서 `vi.setConfig` 로 올린다)대로 60초로 올렸다. 시험 단언은 바꾸지 않았다 |
 
 ## 3. 심볼 상태 (context 4절 차례)
 
@@ -93,5 +94,6 @@ BLOCKER 없음. (가)에서 하네스 S6 가 Source 의 `release:run` 을 부르
 | 1 | `apps/web/scripts/release/__tests__/release-world.test.ts` (12건: release shared values 3건, createReleaseTestWorld 9건) | 통과 12 건너뜀 0 |
 
 - 게이트 래퍼: `GATE_VERIFY_RESULT=green checks=5`(install·test·typecheck·lint·build).
+- 범위 밖 수정 기록: `FoldedSectionList.test.tsx` 의 시간 한도 상향(위 2절). 이 task 의 코드와 무관한 병렬 부하 시간 초과라 그 파일 한 줄만 올렸고 되돌리면 CI 가 다시 red 가 된다. task 2절 범위를 넘으므로 리뷰어가 승인할 사안이다.
 - 인수 시험 경로 변경: `git diff --stat origin/epic/auto-deploy-s6 -- test/acceptance integration_test/acceptance` 출력이 비어 있다.
 - 시험 세계는 스텁 `runRelease` 와 함께 돌려 보지 않았다. `runRelease` 가 스텁이라 인수 TC 는 TASK-2 가 채울 때까지 green 이 되지 않는다(task N절).
