@@ -1,5 +1,5 @@
 /**
- * 운영 감시 (ADR-0043 2.6). 상수는 실제 값이고 함수는 스텁이다. 본문은 TASK-1 이 채운다.
+ * 운영 감시 (ADR-0043 2.6). 읽기 요청만 보내고 되돌리지는 않는다. 되돌림은 `runRelease` 가 맡는다.
  */
 
 import type { Clock } from "../../server/time.ts";
@@ -35,24 +35,54 @@ export interface WatchResult {
   endedAt: string;
 }
 
-/** status 가 null 이거나 500 이상인 비율이다. 표본 0 이면 0 이다. 스텁은 0 이다. */
-export function serverErrorRatio(_samples: readonly WatchSample[]): number {
-  return 0;
+function isServerError(sample: WatchSample): boolean {
+  return sample.status === null || sample.status >= 500;
 }
 
-/** 스텁은 요청 0 인 결과를 돌려준다. */
-export function watchProduction(deps: {
+/** status 가 null 이거나 500 이상인 비율이다. 표본 0 이면 0 이다. */
+export function serverErrorRatio(samples: readonly WatchSample[]): number {
+  if (samples.length === 0) return 0;
+  return samples.filter(isServerError).length / samples.length;
+}
+
+export async function watchProduction(deps: {
   probe: WatchProbe;
   clock: Clock;
   sleep(ms: number): Promise<void>;
   origin: string;
 }): Promise<WatchResult> {
-  return Promise.resolve({
-    requests: 0,
-    serverErrors: 0,
-    ratio: 0,
-    breached: false,
-    breachedAt: null,
+  const samples: WatchSample[] = [];
+  const startedAt = deps.clock.now().getTime();
+  let breachedAt: string | null = null;
+
+  for (;;) {
+    for (const path of WATCH_PATHS) {
+      let status: number | null;
+      try {
+        status = await deps.probe.get(`${deps.origin}${path}`);
+      } catch {
+        status = null;
+      }
+      samples.push({ at: deps.clock.now().toISOString(), path, status });
+    }
+
+    // 바퀴가 끝날 때마다 본다. 요청이 모자라면 비율이 커도 넘은 것으로 세지 않는다.
+    if (samples.length >= WATCH_MIN_REQUESTS && serverErrorRatio(samples) > WATCH_MAX_5XX_RATIO) {
+      breachedAt = deps.clock.now().toISOString();
+      break;
+    }
+
+    const elapsed = deps.clock.now().getTime() - startedAt;
+    if (elapsed + WATCH_INTERVAL_MS >= WATCH_WINDOW_MS) break;
+    await deps.sleep(WATCH_INTERVAL_MS);
+  }
+
+  return {
+    requests: samples.length,
+    serverErrors: samples.filter(isServerError).length,
+    ratio: serverErrorRatio(samples),
+    breached: breachedAt !== null,
+    breachedAt,
     endedAt: deps.clock.now().toISOString(),
-  });
+  };
 }
