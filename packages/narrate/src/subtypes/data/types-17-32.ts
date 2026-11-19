@@ -531,7 +531,92 @@ export const SUBTYPE_SENTENCES_17_32: Readonly<
         ],
       },
     ],
-    // KO-END
+    // 가르는 소축 A3(낮은 쪽이 한곳에 오래 머무는 쪽). 오래 다니는 직장 장면. 재물은 축적 쪽이다.
+    "축적-축적-만전-심화-만기": [
+      {
+        personality: [
+          "한 직장에서 십 년을 채우는 일이 자연스러운 사람이에요.",
+          "회사가 바뀌면 일하는 방법까지 다시 배워야 해서 몸이 먼저 무거워져요. 같은 자리에서 쌓은 신뢰가 제일 큰 재산이라고 생각해요.",
+          "팀이 개편된다는 소문만 들어도 며칠 동안 일이 손에 안 잡혀요.",
+          "이직 제안이 와도 조건을 보기 전에 지금 자리의 장점부터 떠올려요.",
+          "익숙한 책상 배치가 바뀌면 적응하는 데 한 주가 걸려요.",
+          "오래 같이 일한 동료가 떠나면 한동안 일할 맛이 떨어져요.",
+          "한 곳에 오래 있다 보니 나가야 할 때를 놓쳤다는 말을 들은 적이 있어요.",
+        ],
+        wealth: [
+          "수입이 오래 일정할수록 마음이 놓이는 사람이에요.",
+          "한 직장에서 받는 월급이 늘 같은 날 같은 크기로 들어오는 게 가장 든든해요. 그 월급을 기준으로 적금과 생활비를 나눠 둔 지가 몇 년째예요.",
+          "월급 통장을 오래 한 은행에 두고 거래 기록을 쌓아 가요.",
+          "수입이 불규칙한 일은 아무리 벌이가 좋아 보여도 선뜻 시작하지 못해요.",
+          "연말 정산 환급액을 미리 계산해서 연초에 계획에 넣어 둬요.",
+          "회사를 옮길 때 쓸 퇴직금과 이동 기간 생활비를 따로 모아 둬요.",
+          "월급이 들어온 날 저축과 고정비를 먼저 정리해 두면 한 달이 조용해요.",
+        ],
+      },
+      {
+        personality: [
+          "한곳에 오래 머무는 편이지만 변화가 필요한 때는 스스로 알아채는 사람이에요.",
+          "같은 회사에서 몇 해를 보내도 일이 반복된다 싶으면 먼저 새 업무를 요청해요. 크게 옮기지는 않아도 작은 변화로 숨통을 틔워요.",
+          "팀이 바뀌면 처음엔 긴장해도 한 달이면 새 자리에 익숙해져요.",
+          "이직 제안이 오면 거절하더라도 조건은 꼼꼼히 살펴봐요.",
+          "같은 일을 삼 년 하면 업무 방식을 한 번은 통째로 바꿔요.",
+          "오래 있던 자리를 떠나기 전에는 마지막 한 해 동안 천천히 정리해요.",
+          "해마다 한 번은 지금 회사에 계속 있을지 혼자 조용히 따져 봐요.",
+        ],
+        wealth: [
+          "안정된 수입을 지키면서도 부수입 한 줄을 늘 곁에 두는 사람이에요.",
+          "본업의 월급이 중심이어도 작은 수입원 하나쯤은 따로 만들어 둬요. 그 돈은 쓰지 않고 모아 두었다가 정말 필요한 때를 위해 남겨요.",
+          "연말이면 올해 부수입이 얼마였는지 따로 정리해 봐요.",
+          "회사 복지 포인트는 기한 전에 알뜰하게 소진해요.",
+          "이직을 고민하는 해에는 석 달 치 생활비를 먼저 모아 둬요.",
+          "수입이 늘어도 소비 수준은 한 해 더 기다렸다가 올려요.",
+          "예상 못 한 지출 몫으로 월급의 일부를 비상 통장에 먼저 넣어 둬요.",
+        ],
+      },
+    ],
+    // 가르는 소축 A3(낮은 쪽이 한곳에 오래 머무는 쪽). 오래 산 집·오래 쓴 물건 장면. 재물은 축적 쪽이다.
+    "축적-축적-만전-심화-조기": [
+      {
+        personality: [
+          "이사를 생각만 해도 마음이 먼저 무거워지는 사람이에요.",
+          "같은 동네에서 오래 살면서 길가의 나무 모양까지 익혀 둔 집이 제일 편해요. 새로운 동네에서는 편의점 위치만 알아내는 데도 한 달이 걸려요.",
+          "낡은 의자가 편하다며 같은 걸 십 년째 쓰고 있어요.",
+          "가구 위치를 바꾸면 며칠은 밤에 방 안에서 헤매요.",
+          "계약이 끝나가는 집이라도 재계약부터 먼저 알아봐요.",
+          "단골 미용실이 문을 닫으면 몇 달간 머리 모양에 신경이 안 쓰여요.",
+          "여행에서 돌아오면 집 냄새가 제일 먼저 반가워요.",
+        ],
+        wealth: [
+          "산 물건은 닳을 때까지 쓰고 고쳐 쓰는 사람이에요.",
+          "십 년 된 냄비와 가방을 수리해 가며 쓰는 일이 자랑스러워요. 새것을 사는 날은 일 년에 손에 꼽을 만큼이에요.",
+          "고장 난 가전은 수리 견적부터 받아 보고 정해요.",
+          "옷은 한 번 사면 같은 걸 오 년 넘게 입어요.",
+          "이사를 가지 않으니 이사 비용으로 나갈 돈이 모여요.",
+          "큰 물건은 수명을 따져서 교체 시기에 맞춰 미리 적립해 둬요.",
+          "집 안 물건을 한 해에 하나만 새로 들이기로 정해 두면 지출이 일정해요.",
+        ],
+      },
+      {
+        personality: [
+          "자리를 잘 안 옮기지만 가끔은 환경을 바꾸고 싶어 하는 사람이에요.",
+          "같은 집에 오래 살면서도 한두 해에 한 번씩 가구 배치를 바꾸며 기분을 돌려요. 이사를 가겠다고 말은 해도 막상 짐을 싸는 건 쉽게 못 해요.",
+          "새로 생긴 동네 가게는 한 번쯤 들러 보고 괜찮으면 단골이 돼요.",
+          "이사 후보지를 지도에서 가끔 구경하며 상상만 해요.",
+          "오래 쓰던 물건을 새것으로 바꿀 때는 한동안 어색해하다 곧 익숙해져요.",
+          "여행을 다녀오면 한동안 다른 동네에 살고 싶다는 생각이 들어요.",
+          "마음이 답답한 날에는 낯선 동네로 한 정거장만 더 가 봐요.",
+        ],
+        wealth: [
+          "물건은 아끼면서도 가끔 한 번은 큰맘 먹고 바꾸는 사람이에요.",
+          "오래 쓴 물건을 오랜 고민 끝에 새것으로 바꿔요. 그렇게 바꾼 물건은 다시 십 년쯤 쓸 만한 좋은 것으로 골라요.",
+          "새 물건을 들이기 전에 쓰던 것을 중고로 팔 방법부터 알아봐요.",
+          "집 분위기를 바꾸려고 작은 소품 하나에 돈을 써요.",
+          "큰맘 먹고 사는 물건은 후기와 보증 기간을 꼼꼼히 비교해요.",
+          "교체 주기가 가까운 물건 목록을 적어 두면 한꺼번에 몰리는 지출이 줄어요.",
+          "큰 지출은 한 해에 한 번만 하기로 정해 두면 마음이 가벼워요.",
+        ],
+      },
+    ],
   },
   en: {
     "축적-순환-속전-확장-만기": [
@@ -1038,6 +1123,89 @@ export const SUBTYPE_SENTENCES_17_32: Readonly<
         ],
       },
     ],
-    // EN-END
+    "축적-축적-만전-심화-만기": [
+      {
+        personality: [
+          "Spending ten years at one workplace comes naturally to you.",
+          "When the company changes, you'd have to relearn even how you work best, so your body feels heavy first. You think the trust built up in one place is your greatest asset.",
+          "Just a rumor that the team is being reorganized leaves you unable to focus for days.",
+          "When a job offer comes, you think of the good points of your current seat before looking at the terms.",
+          "If the layout of your familiar desk changes, it takes a week to adjust.",
+          "When a coworker you've long worked with leaves, work loses its savor for a while.",
+          "You've been told that you stayed so long in one place that you missed the moment to leave.",
+        ],
+        wealth: [
+          "You feel at ease when your income stays steady for a long time.",
+          "What reassures you most is a salary that arrives on the same day in the same amount. For years now, you've split savings and living costs on the basis of that pay.",
+          "You keep your salary account at one bank for a long time and build up its record.",
+          "Work with irregular income, however well it seems to pay, is hard for you to start.",
+          "You work out your year-end tax refund in advance and put it in your plans at the start of the year.",
+          "You save separately for severance and living costs between jobs in case you move companies.",
+          "On the day your pay arrives, sorting savings and fixed costs first keeps the month quiet.",
+        ],
+      },
+      {
+        personality: [
+          "You tend to stay put, but you notice for yourself when change is needed.",
+          "Even after years at the same company, if work starts to feel repetitive, you're the one to ask for a new assignment. You don't make big moves, but small changes give you room to breathe.",
+          "When the team changes, you're tense at first but used to the new seat within a month.",
+          "When a job offer comes, you look at the terms carefully even if you turn it down.",
+          "After three years of the same work, you overhaul how you do it at least once.",
+          "Before leaving a long-held post, you wind things down slowly over the final year.",
+          "Once a year, you quietly weigh up on your own whether to stay at your current company.",
+        ],
+        wealth: [
+          "You protect a stable income but always keep a line of side income nearby.",
+          "Even with your main salary at the center, you build up one small separate source. You don't spend that money; you save it for when you really need it.",
+          "At year-end, you tally up how much side income you made this year.",
+          "You use up company welfare points carefully before they expire.",
+          "In a year you're thinking about changing jobs, you first set aside three months' living expenses.",
+          "Even if your income grows, you wait a year before raising your spending level.",
+          "For unexpected costs, you put part of your pay into an emergency account first.",
+        ],
+      },
+    ],
+    "축적-축적-만전-심화-조기": [
+      {
+        personality: [
+          "Even thinking about moving makes your heart feel heavy first.",
+          "A home where you've lived in the same neighborhood for years, down to the shape of the trees on the street, feels best. In a new neighborhood, even finding the convenience store takes a month.",
+          "You say the worn-out chair is comfortable and you've used the same one for ten years.",
+          "If you move the furniture, you stumble around your room at night for a few days.",
+          "Even when a lease is nearly over, you look into renewing it first.",
+          "When your regular hair salon closes, you don't care about your hairstyle for months.",
+          "After a trip, the smell of home is the first thing you're glad to meet again.",
+        ],
+        wealth: [
+          "You use what you buy until it wears out, and then you repair it.",
+          "You're proud of repairing and still using a ten-year-old pot and bag. Days when you buy something new can be counted on one hand in a year.",
+          "When an appliance breaks, you get a repair quote before deciding.",
+          "Once you buy a piece of clothing, you wear it for more than five years.",
+          "Because you don't move, the money that would go to moving costs piles up.",
+          "For big items, you work out their lifespan and put money aside ahead of the replacement time.",
+          "Deciding to bring only one new item into the house per year keeps your spending steady.",
+        ],
+      },
+      {
+        personality: [
+          "You don't often change places, but sometimes you want a change of scene.",
+          "Even living in the same home for years, you shift the furniture every year or two to turn your mood around. You say you'll move, but packing is something you can't easily bring yourself to do.",
+          "A new shop in the neighborhood, you stop by once, and if it's good, you become a regular.",
+          "You sometimes browse possible places to move on a map and just imagine.",
+          "When you swap an old item for a new one, it feels awkward for a while and soon becomes familiar.",
+          "After a trip, you spend a while thinking you'd like to live in a different neighborhood.",
+          "On days when you feel stuck, you ride one stop past your usual one to a place you don't know.",
+        ],
+        wealth: [
+          "You're careful with things, but now and then you make one big swap.",
+          "After long deliberation, you swap an item you've used for years for a new one. You pick something good enough to last another ten years or so.",
+          "Before bringing in something new, you first look into how to resell the old one.",
+          "To change the feel of your home, you spend money on one small prop.",
+          "For the big purchase you finally commit to, you compare reviews and warranty periods carefully.",
+          "Writing a list of items nearing replacement time reduces the spending that piles up all at once.",
+          "Deciding on one big expense a year makes your mind lighter.",
+        ],
+      },
+    ],
   },
 };
