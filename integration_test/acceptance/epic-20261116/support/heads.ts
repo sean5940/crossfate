@@ -40,7 +40,7 @@ export interface SampleTypeCounts {
 }
 
 /**
- * `computeAxes(input).typeKey` 로 유형별 인원을 직접 세어 나눌 수 있는 대유형과 없는 대유형을 가른다(PRD 2절 정의).
+ * `computeAxes(input).typeKey` 로 유형별 인원을 직접 세어 나눌 수 있는 대유형과 없는 대유형으로 나눈다(PRD 2절 정의).
  * `isDividedType` 은 부르지 않는다. 그 판정이 이 셈과 같은지는 TC-001 이 본다.
  */
 export async function sampleTypeCounts(sample: readonly { id: string; input: BirthInput }[]): Promise<SampleTypeCounts> {
