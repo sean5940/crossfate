@@ -21,7 +21,7 @@ vi.mock("../sound", async (importOriginal) => ({
 import { OMIKUJI_DRAW_COPY_KO } from "../copy";
 import { HOLD_DURATION_MS } from "../gauge";
 import { OmikujiDrawPanel } from "../OmikujiDrawPanel";
-import { createFeedbackGate, readSoundPreference } from "../sound";
+import { createFeedbackGate, readSoundPreference, writeSoundPreference } from "../sound";
 
 vi.stubGlobal("matchMedia", (query: string) => ({ matches: false, media: query }));
 
@@ -33,11 +33,11 @@ afterEach(() => {
 const storage = {} as Storage;
 
 function renderPanel() {
-  const sound = { unlock: vi.fn(), play: vi.fn() };
+  const sound = { prepare: vi.fn(), unlock: vi.fn(), play: vi.fn() };
   const { container } = render(
     <OmikujiDrawPanel remaining={3} lastResultPath={null} copy={OMIKUJI_DRAW_COPY_KO} sound={sound} storage={storage} />,
   );
-  const holdButton = container.querySelector('[data-ux-key="ux.omikuji_draw.01.hold_button"]');
+  const holdButton = container.querySelector('[data-ux-key="ux.omikuji_draw_i4.01.hold_draw"]');
   if (holdButton === null) throw new Error("꾹 눌러서 뽑기 버튼이 없다");
   return { container, sound, holdButton };
 }
@@ -46,7 +46,7 @@ describe("뽑기 판의 소리·진동 자리", () => {
   it("남은 뽑기 3번으로 그리면 소리·진동 켜기 토글이 하나 그려지고 꺼짐이다", () => {
     const { container } = renderPanel();
 
-    const toggles = container.querySelectorAll('[data-ux-key="ux.omikuji_draw_i3.01.sound_toggle"]');
+    const toggles = container.querySelectorAll('[data-ux-key="ux.omikuji_draw_i4.01.sound_toggle"]');
     expect(toggles).toHaveLength(1);
     expect(toggles[0]?.getAttribute("aria-pressed")).toBe("false");
     expect(container.querySelector('[data-ux-key="ux.omikuji_draw.01.remaining"]')?.textContent).toBe("오늘 남은 뽑기 3번");
@@ -60,12 +60,40 @@ describe("뽑기 판의 소리·진동 자리", () => {
     expect(createFeedbackGate).toHaveBeenCalledTimes(1);
   });
 
-  it("소리를 꺼 둔 채 꾹 눌러서 뽑기를 누르면 소리를 열지 않는다", () => {
+  it("소리를 꺼 둔 채 꾹 눌러서 뽑기를 누르면 소리를 열지 않고 파일도 받지 않는다", () => {
     const { sound, holdButton } = renderPanel();
 
     fireEvent.pointerDown(holdButton);
 
     expect(sound.unlock).toHaveBeenCalledTimes(0);
+    expect(sound.prepare).toHaveBeenCalledTimes(0);
+    expect(sound.play).toHaveBeenCalledTimes(0);
+  });
+
+  it("켜짐이 저장돼 있으면 누르지 않아도 마운트 뒤 파일을 한 번 받는다", () => {
+    vi.mocked(readSoundPreference).mockReturnValueOnce(true);
+    const { sound } = renderPanel();
+
+    expect(sound.prepare).toHaveBeenCalledTimes(1);
+    expect(sound.unlock).toHaveBeenCalledTimes(0);
+  });
+
+  it("토글을 켜면 저장한 뒤 파일을 받고 소리를 열되 소리를 내지 않고 끄면 더 부르지 않는다", () => {
+    const { container, sound } = renderPanel();
+    const toggle = container.querySelector('[data-ux-key="ux.omikuji_draw_i4.01.sound_toggle"]');
+    if (toggle === null) throw new Error("토글이 없다");
+
+    fireEvent.click(toggle);
+    expect(writeSoundPreference).toHaveBeenLastCalledWith(true, storage);
+    expect(sound.prepare).toHaveBeenCalledTimes(1);
+    expect(sound.unlock).toHaveBeenCalledTimes(1);
+    expect(sound.prepare.mock.invocationCallOrder[0]).toBeLessThan(sound.unlock.mock.invocationCallOrder[0] as number);
+    expect(sound.play).toHaveBeenCalledTimes(0);
+
+    fireEvent.click(toggle);
+    expect(writeSoundPreference).toHaveBeenLastCalledWith(false, storage);
+    expect(sound.prepare).toHaveBeenCalledTimes(1);
+    expect(sound.unlock).toHaveBeenCalledTimes(1);
   });
 
   it("소리를 켜 둔 채 꾹 눌러서 뽑기를 누르면 소리를 한 번 연다", () => {

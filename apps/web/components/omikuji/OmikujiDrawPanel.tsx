@@ -8,6 +8,9 @@
  *
  * 소리·진동(ADR-0042 6절): 서버 렌더와 첫 클라이언트 렌더가 같은 글을 내도록 처음에는 꺼짐으로 그린다.
  * 저장된 선택은 마운트 뒤에 읽고 플레이어와 게이트도 그때 만든다. 켜짐 여부는 처리기가 ref 로 읽고 렌더는 상태만 쓴다.
+ *
+ * 효과음 파일(ADR-0044 2.4): 플레이어를 만들 때는 받지 않는다. 켜짐이 저장돼 있으면 마운트 뒤, 아니면 켜는 누름에서 `prepare()` 로 받기 시작한다.
+ * 꺼져 있으면 `prepare`·`unlock`·`play` 를 부르지 않는다. 발급 뒤 이동은 소리를 기다리지 않고 소리 실패를 화면에 알리지 않는다.
  */
 
 import { useRouter } from "next/navigation";
@@ -29,7 +32,7 @@ import {
 import { SoundToggle } from "./SoundToggle";
 import { useHoldPress, type HoldPressHandlers } from "./use-hold-press";
 import { useShakeSensor } from "./use-shake-sensor";
-import { uxKeyI3 } from "./ux-key";
+import { uxKeyI3, uxKeyI4 } from "./ux-key";
 
 export interface OmikujiDrawPanelProps {
   remaining: number;
@@ -118,6 +121,8 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
     soundOnRef.current = on;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- 브라우저 저장소는 서버 렌더에 없어 마운트 직후 한 번 맞춘다
     setSoundOn(on);
+    // 켜짐이 저장돼 있으면 누르기 전에 효과음 파일을 받아 둔다. 꺼짐이면 파일을 요청하지 않는다(ADR-0044 2.4).
+    if (on) player.prepare();
     gateRef.current = createFeedbackGate({ enabled: () => soundOnRef.current, player, nav: nav ?? window.navigator });
   }, [sound, storage, nav]);
 
@@ -149,7 +154,11 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
     soundOnRef.current = on;
     setSoundOn(on);
     writeSoundPreference(on, soundStorage(storage));
-    if (on) playerRef.current?.unlock();
+    // 켜는 누름은 파일을 받고 소리를 여는 데까지만 하고 소리를 내지 않는다. 끄면 재생·진동은 게이트가 막는다.
+    if (on) {
+      playerRef.current?.prepare();
+      playerRef.current?.unlock();
+    }
   };
 
   // iOS 는 누름 처리 안에서 부른 권한 요청만 받으므로 처리기 첫 문장에서 부른다.
@@ -269,7 +278,7 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
                 {copy.altHint}
               </p>
               <button
-                data-ux-key={`${UX}hold_button`}
+                data-ux-key={uxKeyI4("01", "hold_draw")}
                 type="button"
                 disabled={phase === "loading"}
                 {...holdWithSound}

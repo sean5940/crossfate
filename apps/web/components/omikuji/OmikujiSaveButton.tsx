@@ -19,7 +19,7 @@ import type { OmikujiGrade } from "@/server/omikuji/grades";
 import type { OmikujiResultCopy } from "./copy";
 import { saveShareImage } from "./share-image";
 import { useShareImage } from "./share-image-context";
-import { uxKeyI3 } from "./ux-key";
+import { uxKeyI3, uxKeyI4 } from "./ux-key";
 
 const key = (element: string) => uxKeyI3("02", element);
 
@@ -71,7 +71,7 @@ export function OmikujiSaveButton(props: {
         <button
           ref={setNode}
           type="button"
-          data-ux-key={key("save_image")}
+          data-ux-key={uxKeyI4("02", "save_image")}
           aria-disabled={busy}
           onClick={onClick}
           className="flex min-h-12 w-full items-center justify-center rounded-full bg-[var(--color-gold)] px-6 text-base font-bold text-[var(--color-card)] break-keep aria-disabled:opacity-60"
@@ -81,13 +81,8 @@ export function OmikujiSaveButton(props: {
       </TrackOnFirstView>
       <p className="text-xs leading-relaxed text-[var(--color-muted)]">{copy.saveNote}</p>
       <p data-ux-key={key("save_status")} aria-live="polite" className="text-sm font-semibold empty:hidden">
-        {state === "done" ? copy.saveDone : null}
+        {state === "done" ? copy.saveDone : state === "failed" ? copy.saveFailed : null}
       </p>
-      {state === "failed" && (
-        <p role="alert" className="rounded-md bg-[var(--color-gold-soft)] px-3 py-2 text-sm break-keep">
-          {copy.saveFailed}
-        </p>
-      )}
     </div>
   );
 }
