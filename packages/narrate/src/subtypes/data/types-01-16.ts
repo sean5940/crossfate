@@ -546,6 +546,182 @@ const E06: Pair = [
   ),
 ];
 
+// ───── 7. 발산-순환-만전-심화-만기 (A3: 1 한곳에 오래 머묾 / 2 새 곳으로 옮겨 다님) ─────
+
+const K07: Pair = [
+  set(
+    [
+      "같은 동네 같은 단골집에서 편안함을 느끼는 사람이에요.",
+      "사람들과 어울리는 걸 좋아해도 늘 돌아오는 자리가 정해져 있어요. 한곳에 오래 있을수록 사람과 일이 깊어져서 신뢰를 얻어요.",
+      "십 년 넘게 다닌 미용실이나 식당이 있어요.",
+      "이사 얘기가 나오면 짐 싸는 것보다 동네 사람들과 헤어지는 게 먼저 걸려요.",
+      "같은 곳에서 오래 일한 덕에 그 자리에서 믿을 만한 사람으로 통해요.",
+      "여행을 가도 마음에 든 숙소에 다음 해에 또 가요.",
+      "자리를 옮기고 나면 한동안 마음 붙일 곳을 못 찾아 헤매요.",
+    ],
+    [
+      "돈이 오가는 일도 오래 알고 지낸 곳에서 하는 사람이에요.",
+      "수입이 몰려 들어와도 새 곳을 찾기보다 단골이나 아는 사람에게 써요. 오래 거래한 곳에서는 덤도 받고 믿고 맡길 수 있어요.",
+      "물건은 늘 가던 가게에서 사는 게 마음이 편해요.",
+      "이사나 이직 때문에 드는 돈이 부담이라 한곳에 오래 머물러요.",
+      "오래 거래한 사람이 알려 주는 정보를 제일 믿어요.",
+      "자주 가는 곳에서는 외상처럼 믿고 맡겨 주는 경우도 있어요.",
+      "수입이 몰린 달에도 쓰는 곳은 거의 같아서 지출 패턴이 눈에 보여요.",
+    ],
+  ),
+  set(
+    [
+      "한곳에 오래 있으면 시들해져서 새 곳을 찾아 나서는 사람이에요.",
+      "사람들과 어울리는 건 좋아하지만 같은 자리가 반복되면 답답해져요. 환경이 바뀌면 표정도 손도 빨라져서 새 판에서 더 빛나요.",
+      "가던 가게도 몇 번 가면 다른 곳을 찾아보고 싶어져요.",
+      "이사 얘기가 나오면 짐 싸는 설렘이 동네 사람들과 헤어지는 아쉬움보다 커요.",
+      "같은 곳에서 오래 일하면 몸이 근질거려서 자리를 옮기고 싶어져요.",
+      "여행을 가면 같은 숙소를 다시 가는 일은 거의 없어요.",
+      "자리를 옮기고 나면 일주일 안에 새 단골을 만들어요.",
+    ],
+    [
+      "돈이 오가는 일도 새로운 곳으로 옮겨 다니며 하는 사람이에요.",
+      "수입이 몰려 들어오면 새로 생긴 곳이나 낯선 방법에 먼저 써 봐요. 옮겨 다니면서 알게 된 정보가 돈이 될 때가 많아요.",
+      "물건은 새로 생긴 가게나 다른 지역의 가게에서 사 보는 편이에요.",
+      "이사나 이직으로 드는 돈은 새 출발의 값으로 여겨서 덜 아까워요.",
+      "처음 만난 사람이 알려 준 정보도 일단 들어 봐요.",
+      "새로운 곳에서는 첫 방문 혜택을 챙기는 재미가 있어요.",
+      "수입이 몰린 달마다 쓰는 곳이 달라서 지출 패턴을 잡기 어려워요.",
+    ],
+  ),
+];
+
+const E07: Pair = [
+  set(
+    [
+      "You feel at ease in the same neighborhood and the same regular spots.",
+      "You love being with people, but there's always a place you come back to. The longer you stay in one place, the deeper your people and your work get, and you earn trust.",
+      "You've been going to the same salon or restaurant for over ten years.",
+      "When moving comes up, leaving the neighbors weighs on you more than packing.",
+      "Because you've worked in one place so long, you're the one people count on there.",
+      "Even on trips, you return to the same lodging you liked the year before.",
+      "After a move, you wander for a while before you find a place to settle in.",
+    ],
+    [
+      "You do your money business with places you've known for a long time.",
+      "Even when income piles up, you spend at regular spots and with people you know instead of hunting for new ones. Places you've dealt with for years give you extras and you can trust them.",
+      "You feel better buying from the shop you always go to.",
+      "Moves and job changes cost money, so you stay put for a long time.",
+      "You trust information from people you've dealt with for years most.",
+      "At places you visit often, they sometimes let you pay later on trust.",
+      "Even in a month when income piles up, you spend in much the same places, so your pattern is easy to see.",
+    ],
+  ),
+  set(
+    [
+      "When you stay in one place too long you wilt, so you go looking for somewhere new.",
+      "You like being with people, but a repeating setting makes you restless. Once your surroundings change, your face and hands both speed up and you shine in the new place.",
+      "After a few visits to a shop, you start wanting to find another one.",
+      "When moving comes up, the excitement of packing is bigger than the sadness of leaving the neighbors.",
+      "When you've worked in one place for long, you get itchy and want to switch.",
+      "On trips, you almost never go back to the same lodging.",
+      "Within a week of moving, you've found new regular spots.",
+    ],
+    [
+      "You do your money business by moving around to new places.",
+      "When income piles up, you try newly opened places and unfamiliar methods first. Information you pick up while moving around often turns into money.",
+      "You tend to buy from newly opened shops or shops in a different area.",
+      "You count the cost of moves and job changes as the price of a fresh start, so it stings less.",
+      "You listen to tips from people you've just met.",
+      "In new places, you enjoy catching first-visit deals.",
+      "The places you spend change every month income piles up, so your pattern is hard to pin down.",
+    ],
+  ),
+];
+
+// ───── 8. 발산-순환-만전-심화-조기 (A1: 1 혼자 있어야 충전 / 2 사람을 만나야 충전) ─────
+
+const K08: Pair = [
+  set(
+    [
+      "친구도 애인도 좋지만 혼자 있는 시간이 있어야 마음이 정리되는 사람이에요.",
+      "가까운 사람 곁에서도 활기차게 웃다가 어느 순간 혼자가 되고 싶어져요. 그 시간이 지나면 더 다정한 모습으로 돌아와요.",
+      "애인과 보내는 주말이 이어지면 평일 저녁 하루는 혼자 보내고 싶어요.",
+      "친구들 단체 대화방은 읽기만 하고 답은 한참 뒤에 달아요.",
+      "깊은 이야기를 나눈 날일수록 집에 와서 한참 가만히 있어요.",
+      "혼자 있다고 하면 무슨 일 있냐고 걱정하는 사람이 많아요.",
+      "사람이 많은 연말 모임 뒤에는 며칠 연락을 쉬어야 회복돼요.",
+    ],
+    [
+      "친한 사람과 돈을 쓰다가도 혼자 쓰는 시간이 따로 필요한 사람이에요.",
+      "수입이 몰려 들어오면 친구나 애인과 쓰고 나서 남은 건 혼자만의 시간에 써요. 혼자 쓰는 몫을 챙겨 둬야 마음이 안 지쳐요.",
+      "모임에서 크게 한턱을 내고 나면 며칠은 혼자 소박하게 지내요.",
+      "애인 선물은 오래 고르고 내 것은 혼자 조용히 사요.",
+      "친구들과 여행 경비를 나누고도 혼자 쓸 용돈은 따로 빼 둬요.",
+      "돈이 몰렸다 비는 달엔 사람 만나는 횟수부터 조정해요.",
+      "큰돈이 들어오면 사람들 몰래 먼저 혼자 계획을 세워요.",
+    ],
+  ),
+  set(
+    [
+      "친구든 애인이든 곁에 사람이 있어야 마음이 차오르는 사람이에요.",
+      "가까운 사람과 있을 때 가장 환하게 웃고 그 에너지로 일주일을 버텨요. 혼자 있는 날이 길어지면 쉽게 가라앉아요.",
+      "애인과 보내는 주말이 이어져도 평일 저녁에 친구를 또 불러요.",
+      "친구들 단체 대화방엔 읽자마자 답을 달아요.",
+      "깊은 이야기를 나눈 날일수록 집에 와서도 계속 연락을 이어 가요.",
+      "혼자 있는 시간이 길어지면 먼저 누구한테라도 연락해요.",
+      "사람이 많은 연말 모임 뒤에는 오히려 더 놀고 싶어져요.",
+    ],
+    [
+      "친한 사람들과 돈을 쓸 때 가장 흥이 나는 사람이에요.",
+      "수입이 몰려 들어오면 친구나 애인과 함께 쓰는 데 먼저 나눠요. 같이 쓴 기억이 남아야 돈이 제값을 했다고 느껴요.",
+      "모임에서 크게 한턱을 내고 나면 다음 모임이 더 기다려져요.",
+      "애인 선물도 친구 선물도 고르는 시간이 즐거워서 자주 사요.",
+      "친구들과 여행 경비를 나누면 혼자 쓸 용돈은 따로 안 빼도 불안하지 않아요.",
+      "돈이 몰렸다 비는 달에도 사람 만나는 횟수는 줄이지 않으려 해요.",
+      "큰돈이 들어오면 사람들한테 제일 먼저 소식을 전해요.",
+    ],
+  ),
+];
+
+const E08: Pair = [
+  set(
+    [
+      "You love your friends and your partner, but your mind only settles when you have time alone.",
+      "Even beside someone close you laugh brightly, then at some point you want to be alone. After that time, you come back even warmer.",
+      "After weekends with your partner pile up, you want one weeknight to yourself.",
+      "You read the friends' group chat and reply a long while later.",
+      "The deeper the conversation you had, the longer you sit quietly at home afterward.",
+      "Many people worry something is wrong when you say you're staying in alone.",
+      "After a crowded year-end party, you need a few days off contact to recover.",
+    ],
+    [
+      "You spend money with close people, but you also need a share for yourself.",
+      "When income piles up, you spend it with friends or your partner first and put what's left into time alone. Keeping a share just for yourself keeps you from wearing out.",
+      "After treating everyone at a get-together, you live simply and alone for a few days.",
+      "You take ages choosing a gift for your partner and buy your own things quietly by yourself.",
+      "Even after splitting a trip with friends, you keep pocket money aside to spend alone.",
+      "In a month when money comes and goes, you adjust how often you meet people first.",
+      "When a big sum arrives, you make a plan on your own before telling anyone.",
+    ],
+  ),
+  set(
+    [
+      "You feel full only when someone, friend or partner, is by your side.",
+      "You smile brightest around close people and get through the week on that energy. When days alone stretch on, you sink easily.",
+      "Even when weekends with your partner stack up, you call a friend over on weeknights too.",
+      "In the friends' group chat, you reply as soon as you read.",
+      "The deeper the conversation you had, the more you keep texting at home afterward.",
+      "When time alone gets long, you reach out to somebody first.",
+      "After a crowded year-end party, you want to go out even more.",
+    ],
+    [
+      "You're happiest when you spend money with the people you're close to.",
+      "When income piles up, you share it first by spending with friends or your partner. Only when there's a memory of spending together does the money feel well spent.",
+      "After treating everyone at a get-together, you look forward to the next one even more.",
+      "You enjoy picking gifts for your partner and friends so much that you buy often.",
+      "When you split a trip with friends, you don't feel anxious without separate pocket money.",
+      "Even in a month when money comes and goes, you try not to cut back on seeing people.",
+      "When a big sum arrives, the first thing you do is tell the people around you.",
+    ],
+  ),
+];
+
 export const SUBTYPE_SENTENCES_01_16: Readonly<
   Record<NarrateLocale, Readonly<Partial<Record<TypeKey, Pair>>>>
 > = {
@@ -556,6 +732,8 @@ export const SUBTYPE_SENTENCES_01_16: Readonly<
     "발산-순환-속전-심화-조기": K04,
     "발산-순환-만전-확장-만기": K05,
     "발산-순환-만전-확장-조기": K06,
+    "발산-순환-만전-심화-만기": K07,
+    "발산-순환-만전-심화-조기": K08,
   },
   en: {
     "발산-순환-속전-확장-만기": E01,
@@ -564,5 +742,7 @@ export const SUBTYPE_SENTENCES_01_16: Readonly<
     "발산-순환-속전-심화-조기": E04,
     "발산-순환-만전-확장-만기": E05,
     "발산-순환-만전-확장-조기": E06,
+    "발산-순환-만전-심화-만기": E07,
+    "발산-순환-만전-심화-조기": E08,
   },
 };
