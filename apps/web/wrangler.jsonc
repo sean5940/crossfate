@@ -80,6 +80,8 @@
       "name": "crossfate-preview",
       "routes": [],
       "workers_dev": true,
+      // 운영의 정리 cron 을 이어받지 않도록 비워 둔다.
+      "triggers": { "crons": [] },
       "d1_databases": [
         {
           "binding": "DB",

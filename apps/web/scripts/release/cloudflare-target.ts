@@ -17,7 +17,7 @@ export interface CommandRunner {
 }
 
 const MIGRATION_FILE = /\b\d{4}_[A-Za-z0-9_-]+\.sql\b/g;
-const VERSION_ID = /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/;
+const VERSION_ID = /Current Version ID:\s*([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i;
 
 /**
  * `wrangler d1 migrations list` 출력에서 아직 적용하지 않은 이관 파일 이름을 번호 순으로 뽑는다.
@@ -146,7 +146,7 @@ export function createCloudflareReleaseTarget(options: {
     async deployPreview(commit) {
       const result = await opennext(["deploy", "--env", config.previewEnv, "--tag", commit]);
       if (result.code !== 0) throw new Error(`미리보기 배포 실패: ${lastMessage(result)}`);
-      const versionId = VERSION_ID.exec(`${result.stdout}\n${result.stderr}`)?.[0] ?? "";
+      const versionId = VERSION_ID.exec(`${result.stdout}\n${result.stderr}`)?.[1] ?? "";
       return { versionId, url: config.previewOrigin };
     },
 

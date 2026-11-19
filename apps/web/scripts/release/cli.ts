@@ -96,7 +96,7 @@ export async function main(
   } catch (error) {
     out(`실패: ${error instanceof Error ? error.message : String(error)}`);
     for (const line of USAGE) out(line);
-    return 1;
+    return subcommand === "doctor" ? 2 : 1;
   }
 
   try {
@@ -174,7 +174,7 @@ export async function main(
     return result.exitCode;
   } catch (error) {
     out(`실패: ${error instanceof Error ? error.message : String(error)}`);
-    return 1;
+    return subcommand === "doctor" ? 2 : 1;
   }
 }
 

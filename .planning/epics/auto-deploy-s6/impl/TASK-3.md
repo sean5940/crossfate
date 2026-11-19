@@ -40,6 +40,7 @@ BLOCKER 없음. 원격 명령은 하나도 돌리지 않았다. 대역 `CommandR
 - A4: 이관 목록은 `wrangler d1 migrations list` 출력 속 `NNNN_이름.sql` 을 모두 뽑아 번호 순으로 낸다.
 - A5: `--approvals` 를 `release:run -- ...` 로 넘길 때 패키지 관리자가 `--` 를 그대로 넘기는 판이 있어 첫 `--` 는 버린다.
 - A6: 빌드 단계는 `node apps/web/scripts/release/build.mjs` 를 저장소 뿌리에서 돌린다. 이 스크립트는 `release:build` 와 같다.
+- A8: 독립 리뷰의 지적 셋을 고쳤다. `env.preview` 에 `triggers.crons` 를 빈 목록으로 둬 운영 cron 을 이어받지 않게 했고 미리보기 버전 id 는 `Current Version ID:` 뒤 값만 읽고 `doctor` 의 인자·설정 오류는 종료 코드 2 로 냈다. 리뷰가 짚은 나머지(`redactSecrets` 스텁은 TASK-1 몫, 오래된 버전 꼬리표 null 해석은 TASK-2 몫)는 이 task 밖이다.
 - A7: `createBrowserSmokeDriver`·`checkDeployCredentials`·`redactSecrets`·`runRelease` 는 TASK-1·2 가 채운다. 이 task 는 이름과 시그니처만 쓴다.
 
 ## 2. 영향 파일
@@ -49,6 +50,7 @@ BLOCKER 없음. 원격 명령은 하나도 돌리지 않았다. 대역 `CommandR
 | `apps/web/scripts/release/cloudflare-target.ts` | 수정 | 스텁을 wrangler 어댑터와 파서로 채움 |
 | `apps/web/scripts/release/cli.ts` | 수정 | `run`·`doctor`·`migrate` 진입 |
 | `apps/web/scripts/release/build.mjs` | 신규 | `release:build` 진입(install → cf:build) |
+| `apps/web/scripts/release/process-runner.ts` | 신규 | 실제 프로세스를 띄우는 `CommandRunner`(stdin 닫음) |
 | `apps/web/package.json` | 수정 | 스크립트 넷 추가 |
 | `apps/web/wrangler.jsonc` | 수정 | `env.preview` 추가 |
 | `apps/web/scripts/release/__tests__/release-target.test.ts` | 신규 | 비인수 필수 게이트 시험 |
