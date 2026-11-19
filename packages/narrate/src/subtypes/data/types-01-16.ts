@@ -370,6 +370,182 @@ const E04: Pair = [
   ),
 ];
 
+// ───── 5. 발산-순환-만전-확장-만기 (B3: 1 원금을 지키는 쪽 / 2 위험을 감수하는 쪽) ─────
+
+const K05: Pair = [
+  set(
+    [
+      "신나게 움직이다가도 잃을 수 있는 건 미리 따져 보는 사람이에요.",
+      "새로운 일에 눈을 반짝이면서도 발을 들이기 전에 최악의 경우를 한 번 그려 봐요. 그래서 크게 넘어지는 일은 드물어요.",
+      "처음 가 보는 곳은 돌아올 길을 알아 둔 다음에 마음 놓고 즐겨요.",
+      "재밌어 보이는 제안을 받아도 조건을 한 줄씩 읽어 보고 답해요.",
+      "모험적인 계획엔 항상 대안 하나를 같이 세워 둬요.",
+      "남들이 다 한다는 일도 내가 잃을 게 뭔지 알고 나서 움직여요.",
+      "재미와 안전 사이에서 선을 정해 두고 그 안에서 마음껏 놀아요.",
+    ],
+    [
+      "돈이 오가는 시기에도 지킬 몫을 먼저 떼어 두는 사람이에요.",
+      "수입이 몰려 들어오는 달에는 먼저 남겨 둘 만큼부터 따로 빼요. 나머지는 마음 편히 쓰고 돌려도 부담이 없어요.",
+      "월급날 가장 먼저 하는 일이 통장 쪼개기예요.",
+      "크게 벌 수 있다는 얘기를 들어도 잃으면 얼마인지부터 물어봐요.",
+      "돈이 뜸한 달을 대비한 몫을 늘 따로 두고 건드리지 않아요.",
+      "친구가 같이 돈을 걸자는 일엔 한 발 물러서서 구경해요.",
+      "수입이 들쭉날쭉해도 최소한 나가는 돈은 반드시 막아 둬요.",
+    ],
+  ),
+  set(
+    [
+      "신나는 일이 보이면 잃을 수 있다는 걱정보다 해 볼 마음이 앞서는 사람이에요.",
+      "성공할 확률이 낮아도 잘되면 크게 달라지는 일에 마음이 가요. 넘어져도 이야깃거리가 생겼다며 다시 일어나요.",
+      "처음 가 보는 곳은 길을 잃을 각오를 하고 일단 들어가요.",
+      "재밌어 보이는 제안을 받으면 조건은 하면서 보자고 해요.",
+      "모험적인 계획엔 대안 없이 한 길로 밀어붙이는 편이에요.",
+      "남들이 아직 안 한 일이라는 말에 오히려 눈이 반짝여요.",
+      "안전한 길만 가면 답답해서 일부러 한 번은 선을 넘어 봐요.",
+    ],
+    [
+      "돈이 오가는 시기엔 크게 걸어야 직성이 풀리는 사람이에요.",
+      "수입이 몰려 들어오는 달에는 확률이 낮아도 터지면 큰 곳에 마음이 가요. 잃어도 이번엔 이렇게 배웠다고 넘겨요.",
+      "월급날 가장 먼저 하는 일이 어디에 크게 걸어 볼지 떠올리는 거예요.",
+      "크게 벌 수 있다는 얘기를 들으면 얼마를 벌지부터 물어봐요.",
+      "돈이 뜸한 달이 와도 다음 기회를 위해 쓸 수 있는 몫을 열어 둬요.",
+      "친구가 같이 돈을 걸자고 하면 이유를 듣기도 전에 반은 넘어가요.",
+      "수입이 들쭉날쭉해도 오히려 판이 커지는 쪽을 좋아해요.",
+    ],
+  ),
+];
+
+const E05: Pair = [
+  set(
+    [
+      "Even while you're moving eagerly, you tally up what could be lost first.",
+      "You light up at something new, yet before stepping in you picture the worst case once. That's why you rarely fall hard.",
+      "In a place you've never been, you learn the way back before you relax and enjoy it.",
+      "Even when a fun-looking offer comes in, you read the terms line by line before answering.",
+      "Every adventurous plan comes with a backup plan beside it.",
+      "Even for something everyone is doing, you move only after you know what you stand to lose.",
+      "You set a line between fun and safe, and play to the fullest within it.",
+    ],
+    [
+      "Even when money is moving, you set aside the part to protect first.",
+      "In a month when income piles up, you separate what you'll keep before anything else. The rest you can spend or put to work without any weight on your mind.",
+      "The first thing you do on payday is split your account.",
+      "Even when you hear you could make a lot, you ask first how much you could lose.",
+      "You always keep a separate share for thin months and never touch it.",
+      "When a friend wants to put money in together, you step back and watch.",
+      "Even when income swings, you make sure the bare minimum going out is covered.",
+    ],
+  ),
+  set(
+    [
+      "When something exciting shows up, your wish to try it comes before any worry about losing.",
+      "You're drawn to things with long odds that would change everything if they work. Even when you fall, you get back up saying at least you have a story.",
+      "In a place you've never been, you walk in ready to get lost.",
+      "When a fun-looking offer comes in, you say let's sort out the terms as we go.",
+      "On an adventurous plan, you tend to push down one road with no backup.",
+      "When someone says nobody has done it yet, your eyes light up.",
+      "If you only take the safe road, you feel stifled, so you step over the line on purpose once in a while.",
+    ],
+    [
+      "When money is moving, you only feel satisfied when you bet big.",
+      "In a month when income piles up, you're drawn to long shots with a large payoff. Even when you lose, you shrug and say that's what you learned this time.",
+      "The first thing you do on payday is think about where to put in big.",
+      "When you hear you could make a lot, you ask first how much you'd make.",
+      "Even in a thin month, you leave some room to spend on the next chance.",
+      "When a friend wants to put money in together, you're half sold before hearing why.",
+      "Even when income swings, you actually like it when the stakes get bigger.",
+    ],
+  ),
+];
+
+// ───── 6. 발산-순환-만전-확장-조기 (A1: 1 혼자 있어야 충전 / 2 사람을 만나야 충전) ─────
+
+const K06: Pair = [
+  set(
+    [
+      "새로운 사람은 좋아하지만 충전은 꼭 혼자 있는 시간에 하는 사람이에요.",
+      "새 모임에 나가서 이야기도 잘 나누고 돌아오는 길엔 완전히 지쳐 있어요. 다음 모임까지 혼자 쉴 시간이 있어야 계속 나갈 수 있어요.",
+      "동호회 첫 모임은 재밌게 다녀와도 다음 날 하루는 아무 약속도 안 잡아요.",
+      "새로 알게 된 사람과 친해지고 싶어도 연락은 일주일에 한두 번이 편해요.",
+      "낯선 사람들 속에서 활기차 보이는 날은 집에서 말 한마디 안 할 때가 많아요.",
+      "함께 하는 여행도 하루쯤은 혼자 걷는 시간이 꼭 필요해요.",
+      "인맥이 넓다는 말을 들어도 마음 놓고 쉬는 곳은 내 방이에요.",
+    ],
+    [
+      "새로운 일에 돈을 쓰더라도 혼자 조용히 결정하는 사람이에요.",
+      "돈이 몰려 들어오면 새로운 배움이나 장비에 쓰지만 누구한테도 의논하지 않아요. 혼자 비교하고 혼자 결제해야 후회가 적어요.",
+      "새 동호회에 필요한 장비는 혼자 후기를 며칠씩 찾아보고 골라요.",
+      "회비나 모임 비용이 부담스러운 모임이면 조용히 빠져나가요.",
+      "큰돈을 쓰기 전엔 아무도 없는 시간에 가계부를 열어 봐요.",
+      "수입이 몰린 달엔 혼자 즐길 수 있는 곳에 먼저 써요.",
+      "돈이 뜸한 달엔 사람 만나는 비용부터 줄이고 혼자 보내요.",
+    ],
+  ),
+  set(
+    [
+      "새로운 사람을 만날수록 힘이 나는 사람이에요.",
+      "새 모임에 나가면 첫날부터 연락처를 몇 개씩 받아 와요. 돌아오는 길에도 에너지가 남아서 다음 약속을 먼저 잡아요.",
+      "동호회 첫 모임이 끝나면 바로 다음 주 모임부터 챙겨요.",
+      "새로 알게 된 사람과는 날마다 메시지를 주고받아도 즐거워요.",
+      "낯선 사람들 속에서 활기찬 날은 집에 와서도 누구한테 얘기하고 싶어요.",
+      "함께 하는 여행은 하루 종일 같이 다녀야 제일 좋아요.",
+      "인맥이 넓다는 말을 들으면 그 말대로 사람 사이에서 쉬어요.",
+    ],
+    [
+      "새로운 일에 돈을 쓸 땐 사람들과 같이 쓰는 걸 좋아하는 사람이에요.",
+      "돈이 몰려 들어오면 같이 배울 사람을 모아 한꺼번에 등록하고는 해요. 사람들과 함께하면 돈이 덜 아깝고 더 오래 하게 돼요.",
+      "새 동호회에 필요한 장비는 먼저 하고 있는 사람한테 물어서 같이 사요.",
+      "회비나 모임 비용은 사람 만나는 값이라 생각해서 아끼지 않아요.",
+      "큰돈을 쓰기 전엔 사람들한테 의견부터 물어봐요.",
+      "수입이 몰린 달엔 사람이 많은 곳에 먼저 써요.",
+      "돈이 뜸한 달에도 사람 만나는 비용만큼은 마지막까지 남겨요.",
+    ],
+  ),
+];
+
+const E06: Pair = [
+  set(
+    [
+      "You like meeting new people, but you recharge only in time alone.",
+      "You go to a new group, talk well, and come home completely spent. You can keep going only if you have time to rest alone before the next one.",
+      "Even after a fun first club meeting, you keep the next day free of any plans.",
+      "Even when you want to get close to someone new, once or twice a week is the right amount of contact.",
+      "On days you seem energetic among strangers, you often say nothing at home.",
+      "Even on a trip with others, you need at least a day of walking by yourself.",
+      "People say you know everyone, but the place you truly relax is your own room.",
+    ],
+    [
+      "Even when you spend on something new, you decide it quietly by yourself.",
+      "When money comes in a rush, you put it into a class or gear without asking anyone. You regret less when you compare alone and pay alone.",
+      "For gear a new club needs, you read reviews alone for days before choosing.",
+      "If dues or group costs feel heavy, you quietly slip out of the group.",
+      "Before a big purchase, you open your budget in a time when nobody is around.",
+      "In a month when money piles up, you spend first on something you can enjoy alone.",
+      "In a thin month, you cut meeting-up costs first and spend the time alone.",
+    ],
+  ),
+  set(
+    [
+      "The more new people you meet, the more energy you have.",
+      "At a new group, you come away with a few contacts on the first day. You still have energy on the way home, so you set up the next meetup first.",
+      "As soon as the first club meeting ends, you start planning for next week's.",
+      "Even trading messages every day with someone new is fun for you.",
+      "On days you're lively among strangers, you want to tell someone about it when you get home.",
+      "On a trip with others, being together all day is the best part.",
+      "When people say you know everyone, you take that to heart and rest among people.",
+    ],
+    [
+      "When you spend on something new, you like to spend it together with others.",
+      "When money comes in a rush, you gather people to learn with and sign up all at once. Doing it together makes the money feel lighter and you keep at it longer.",
+      "For gear a new club needs, you ask someone already in it and buy together.",
+      "You treat dues and group costs as the price of meeting people and don't skimp.",
+      "Before a big purchase, you ask people what they think first.",
+      "In a month when money piles up, you spend first where there are lots of people.",
+      "Even in a thin month, meeting-up money is the last thing to go.",
+    ],
+  ),
+];
+
 export const SUBTYPE_SENTENCES_01_16: Readonly<
   Record<NarrateLocale, Readonly<Partial<Record<TypeKey, Pair>>>>
 > = {
@@ -378,11 +554,15 @@ export const SUBTYPE_SENTENCES_01_16: Readonly<
     "발산-순환-속전-확장-조기": K02,
     "발산-순환-속전-심화-만기": K03,
     "발산-순환-속전-심화-조기": K04,
+    "발산-순환-만전-확장-만기": K05,
+    "발산-순환-만전-확장-조기": K06,
   },
   en: {
     "발산-순환-속전-확장-만기": E01,
     "발산-순환-속전-확장-조기": E02,
     "발산-순환-속전-심화-만기": E03,
     "발산-순환-속전-심화-조기": E04,
+    "발산-순환-만전-확장-만기": E05,
+    "발산-순환-만전-확장-조기": E06,
   },
 };
