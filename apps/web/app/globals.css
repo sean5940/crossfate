@@ -43,6 +43,16 @@ html {
     outline: 2px solid var(--color-gold-soft);
     outline-offset: 2px;
   }
+
+  /*
+   * 한국어 제목·버튼·링크·라벨은 낱말 가운데서 줄을 끊지 않는다. 폭 375 홈 제목이
+   * 「내 성 / 격」 으로 끊겼다. 본문 문단은 그대로 두고 띄어쓰기가 없는 일본어·중국어에는
+   * 걸지 않는다. 긴 낱말이 칸을 넘지 않게 overflow-wrap 을 함께 준다.
+   */
+  :lang(ko) :where(h1, h2, h3, button, a, label, summary, th) {
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
 }
 
 body {
