@@ -1,6 +1,7 @@
 import { TYPE_KEYS } from "@crossfate/axes";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { isDividedType } from "../../../axes/src/subtypes";
 import { domainCopy } from "../domainCopy";
 import {
   SUBTYPE_SENTENCES,
@@ -58,18 +59,20 @@ describe("겹침 비교용 문장 정규화", () => {
   });
 });
 
-describe("세부형 문장 자료가 비어 있을 때", () => {
-  it("문장 자료를 아직 채우지 않아 유형 키 32개 모두 로캘마다 null 이다", () => {
+describe("나눌 수 없는 대유형의 세부형 문장 자료", () => {
+  it("유형 키 32개가 모두 칸을 갖고 나눌 수 없는 대유형은 로캘마다 null 이다", () => {
     for (const locale of LOCALES) {
       expect(Object.keys(SUBTYPE_SENTENCES[locale]).sort()).toEqual([...TYPE_KEYS].sort());
       for (const typeKey of TYPE_KEYS) {
+        if (isDividedType(typeKey)) continue;
         expect(SUBTYPE_SENTENCES[locale][typeKey], `${locale} ${typeKey}`).toBeNull();
       }
     }
   });
 
-  it("문장 자료를 아직 채우지 않아 모든 유형·세부형·절에서 빈 목록이 나온다", () => {
+  it("나눌 수 없는 대유형은 모든 세부형·절에서 빈 목록이 나온다", () => {
     for (const typeKey of TYPE_KEYS) {
+      if (isDividedType(typeKey)) continue;
       for (const locale of LOCALES) {
         expect(subtypeSentences(typeKey, 1, "personality", locale)).toEqual([]);
         expect(subtypeSentences(typeKey, 2, "wealth", locale)).toEqual([]);
