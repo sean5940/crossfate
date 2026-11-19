@@ -8,6 +8,7 @@ import type { ReactionMessages } from "@/components/reactions/messages";
 import { getResultScreenMessages } from "@/i18n/result-screen";
 import { ART_VERSION } from "@/lib/artVersion";
 import type { ResultBodyModel } from "@/server/result-view/assemble";
+import { variantOfSource } from "@/server/result-view/subtypes";
 import { traitAxisOfSource } from "@/server/result-view/timing-item";
 
 import { FoldedSectionList } from "./FoldedSectionList";
@@ -105,6 +106,7 @@ export function ResultBody({
           itemKey: item.itemKey,
           text: item.text,
           axis: traitAxisOfSource(item.source),
+          variant: variantOfSource(item.source),
         }))}
         saved={model.reactions.saved}
         messages={reactionMessages}
