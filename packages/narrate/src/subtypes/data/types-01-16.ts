@@ -1074,6 +1074,182 @@ const E13: Pair = [
   ),
 ];
 
+// ───── 14. 발산-축적-만전-확장-조기 (A1: 1 혼자 있어야 충전 / 2 사람을 만나야 충전) ─────
+
+const K14: Pair = [
+  set(
+    [
+      "여행을 좋아하지만 혼자 떠나는 길에서 가장 편안한 사람이에요.",
+      "새로운 곳에 가면 눈이 반짝이고 말도 잘 걸지만 일정은 혼자 짜야 편해요. 여럿이 가는 여행은 하루쯤은 따로 다니는 시간이 있어야 끝까지 즐거워요.",
+      "휴가를 앞두면 같이 갈 사람보다 혼자 쓸 일정부터 짜 봐요.",
+      "여행지에서 만난 사람과 반나절 얘기하고 헤어지는 게 딱 좋아요.",
+      "단체 여행에서는 점심만 같이 먹고 오후는 따로 보내고 싶어요.",
+      "숙소에 돌아와 조용히 하루를 정리하는 시간이 여행의 하이라이트예요.",
+      "휴가가 끝나면 사람 만나는 약속 없이 하루는 푹 쉬어요.",
+    ],
+    [
+      "여행이나 휴가에 쓰는 돈도 혼자 계획해서 모으는 사람이에요.",
+      "휴가비는 일 년 내내 조금씩 따로 모아서 혼자 쓸 곳을 정해 둬요. 같이 가자는 말에 흔들려서 쓰는 일은 별로 없어요.",
+      "여행 경비는 내 몫만큼만 미리 계산해서 모아 둬요.",
+      "비싼 단체 투어보다 내 속도에 맞는 소박한 일정에 돈을 써요.",
+      "휴가를 위해 매달 일정액을 떼어 두는 게 즐거워요.",
+      "친구들이 갑자기 가자고 해도 예산이 없으면 정중히 다음을 기약해요.",
+      "혼자만의 휴가에 쓰는 돈은 아까워하지 않고 다른 지출은 줄여요.",
+    ],
+  ),
+  set(
+    [
+      "여행을 좋아하고 사람들과 함께 떠날 때 가장 신나는 사람이에요.",
+      "새로운 곳에 가면 눈이 반짝이고 처음 보는 사람한테도 먼저 말을 걸어요. 일정도 여럿이 함께 짤 때가 제일 즐거워요.",
+      "휴가를 앞두면 누구랑 갈지부터 단체 대화방을 열어요.",
+      "여행지에서 만난 사람과 연락처를 주고받고 다음 여행을 약속해요.",
+      "단체 여행에서는 하루 종일 같이 다니는 게 제일 좋아요.",
+      "숙소에 돌아와서도 일행과 밤늦게까지 수다를 떨어요.",
+      "휴가가 끝나면 여행 사진을 같이 본다는 핑계로 또 모여요.",
+    ],
+    [
+      "여행이나 휴가에 쓰는 돈도 사람들과 함께 나눠서 쓰는 사람이에요.",
+      "휴가비는 같이 갈 사람들과 함께 모아서 쓸 곳을 정해요. 같이 낼 때 돈이 덜 무겁고 추억은 더 커지는 기분이에요.",
+      "여행 경비는 일행과 공동 통장을 만들어서 모아요.",
+      "혼자 하는 소박한 일정보다 여럿이 하는 단체 투어에 기꺼이 써요.",
+      "휴가를 위해 일행과 함께 모으는 날짜를 정해 두는 게 즐거워요.",
+      "친구들이 갑자기 가자고 하면 예산을 어떻게든 맞춰 봐요.",
+      "사람들과 보내는 휴가엔 쓰는 돈이 아깝지 않아서 다른 지출을 줄여요.",
+    ],
+  ),
+];
+
+const E14: Pair = [
+  set(
+    [
+      "You love travel, but you're most comfortable on a trip you take alone.",
+      "In a new place your eyes light up and you strike up conversations, yet you like planning the schedule alone. Even on a group trip, you enjoy it to the end only if you have a stretch to wander on your own.",
+      "Before a vacation, you sketch your own schedule before you think about who might join.",
+      "Chatting half a day with someone you met on the road and then parting ways is just right.",
+      "On a group trip, you'd like to share lunch and spend the afternoon apart.",
+      "Sorting out the day quietly back at the lodging is the highlight of the trip.",
+      "After a vacation, you take a full day to rest with no plans to see anyone.",
+    ],
+    [
+      "You plan and save for travel money by yourself.",
+      "You set a little aside all year for vacation and decide where to spend it alone. You rarely spend it because someone said let's go together.",
+      "You work out only your own share of the trip costs and save it in advance.",
+      "You spend on a modest plan at your own pace rather than an expensive group tour.",
+      "Setting aside a fixed amount every month for a vacation is a pleasure.",
+      "When friends suddenly say let's go and there's no budget, you politely say another time.",
+      "You don't begrudge the money spent on a solo vacation and trim other spending instead.",
+    ],
+  ),
+  set(
+    [
+      "You love travel, and you're happiest setting out with other people.",
+      "In a new place your eyes light up and you speak first even to someone you've never met. You enjoy planning the schedule most when you do it together.",
+      "As a vacation approaches, you open a group chat to see who's coming first.",
+      "You trade contacts with people you meet on the road and make plans for the next trip.",
+      "On a group trip, the best part is being together all day.",
+      "Even after returning to the lodging, you chat late into the night with your group.",
+      "After the vacation, you gather again on the excuse of looking at trip photos.",
+    ],
+    [
+      "You share the cost of travel with other people.",
+      "You save for a vacation together with whoever's coming and decide where to spend it. Paying together makes the money feel lighter and the memories feel bigger.",
+      "For trip costs, you set up a joint account with your group and save into it.",
+      "You gladly pay for a group tour over a modest plan done alone.",
+      "Setting the dates to save together for a vacation is a pleasure.",
+      "When friends suddenly say let's go, you find a way to fit it into the budget.",
+      "Money spent on a vacation with others doesn't feel wasted, so you trim other spending.",
+    ],
+  ),
+];
+
+// ───── 15. 발산-축적-만전-심화-만기 (A1: 1 혼자 있어야 충전 / 2 사람을 만나야 충전) ─────
+
+const K15: Pair = [
+  set(
+    [
+      "가족이나 오래된 친구 앞에서 활발하지만 힘은 혼자 있을 때 채우는 사람이에요.",
+      "명절에 친척들이 모이면 분위기를 띄우고 다 같이 웃게 해 줘요. 집에 돌아오면 아무 말 없이 한참 누워 있어야 기운이 돌아와요.",
+      "명절 연휴가 길면 중간에 하루는 혼자 산책을 나가요.",
+      "가족 모임에서 말을 많이 한 날은 밤에 전화기를 꺼 두고 싶어요.",
+      "오래 알고 지낸 친구도 한 달에 한두 번 만나는 게 딱 알맞아요.",
+      "집들이를 하면 손님이 가고 나서 혼자 정리하는 시간이 제일 편해요.",
+      "큰 행사를 치르고 난 뒤에는 며칠 조용히 지내야 나다워져요.",
+    ],
+    [
+      "가족 행사나 모임에 쓰는 돈은 아끼지 않지만 혼자만의 몫도 따로 두는 사람이에요.",
+      "명절이나 경조사에는 넉넉하게 챙기고 나머지는 차분히 모아요. 사람들 사이에서 지출한 만큼 혼자 쓰는 돈은 아끼지 않고 챙겨 둬요.",
+      "경조사비는 미리 한 해 치를 따로 모아 두고 써요.",
+      "집들이 같은 큰 모임 뒤에는 한동안 외식을 줄여서 균형을 맞춰요.",
+      "혼자 쉴 수 있는 공간에 쓰는 돈은 우선순위가 높아요.",
+      "가족 모임 회비는 낼 때 내고 나머지 지출은 혼자 정해요.",
+      "모임이 많은 달엔 혼자 보내는 날의 지출을 거의 없애요.",
+    ],
+  ),
+  set(
+    [
+      "가족이나 오래된 친구 틈에 있을 때 가장 힘이 나는 사람이에요.",
+      "명절에 친척들이 모이면 분위기를 띄우고 제일 늦게까지 남아 있어요. 집에 돌아와도 단체 대화방에서 한참 더 얘기해요.",
+      "명절 연휴가 길어도 하루도 빠짐없이 누구든 만나요.",
+      "가족 모임에서 말을 많이 한 날은 밤에도 전화로 이야기를 이어 가요.",
+      "오래 알고 지낸 친구는 매주 만나도 얘깃거리가 남아요.",
+      "집들이를 하면 손님이 가고 나서 허전해서 누구한테 전화해요.",
+      "큰 행사를 치르고 난 뒤에는 그 여운으로 다시 모임을 잡아요.",
+    ],
+    [
+      "가족 행사나 모임에 쓰는 돈을 아까워하지 않는 사람이에요.",
+      "명절이나 경조사에는 넉넉하게 쓰고 사람들 사이에서 쓴 돈은 아쉬워하지 않아요. 나머지는 차분히 모아서 다음 모임을 준비해요.",
+      "경조사비는 얼마가 들든 마음 가는 대로 챙겨요.",
+      "집들이 같은 큰 모임 뒤에도 외식 약속이 빠지지 않아요.",
+      "사람들이 모일 수 있는 공간에 쓰는 돈은 우선순위가 높아요.",
+      "가족 모임 회비는 넉넉히 내고 모임 뒤풀이도 챙겨요.",
+      "모임이 많은 달엔 다른 지출을 줄여서라도 사람 만나는 돈은 지켜요.",
+    ],
+  ),
+];
+
+const E15: Pair = [
+  set(
+    [
+      "You're lively around family and old friends, but you refill your energy alone.",
+      "When relatives gather for the holiday, you lift the mood and get everyone laughing. Once home, you need to lie quietly for a long while before your energy returns.",
+      "When a holiday break is long, you slip out for a solo walk partway through.",
+      "After a day of talking a lot at a family gathering, you want to switch your phone off at night.",
+      "Even with a friend you've known for years, once or twice a month is just right.",
+      "After a housewarming, the time spent tidying up alone once the guests leave is the most comfortable.",
+      "After a big event, you need a few quiet days before you feel like yourself again.",
+    ],
+    [
+      "You don't skimp on family events, but you keep a share just for yourself.",
+      "For holidays and family occasions, you're generous and save the rest calmly. As much as you spend among people, you also make sure to keep money for yourself.",
+      "You set aside a year's worth of gift money ahead of time and spend from it.",
+      "After a big get-together like a housewarming, you cut eating out for a while to balance things.",
+      "Money spent on a space where you can rest alone ranks high.",
+      "You pay family gathering dues when they're due and decide the rest of your spending alone.",
+      "In a month with many gatherings, you nearly zero out spending on your days alone.",
+    ],
+  ),
+  set(
+    [
+      "You get your strongest energy among family and old friends.",
+      "When relatives gather for the holiday, you lift the mood and stay till the very end. Even after you get home, you keep chatting in the group chat.",
+      "Even when a holiday break is long, you meet someone every single day.",
+      "After a day of talking a lot at a family gathering, you keep going over the phone at night.",
+      "With friends you've known for years, you still have things to talk about when you meet every week.",
+      "After a housewarming, the quiet once the guests leave feels empty, so you call someone.",
+      "After a big event, you set up another get-together on the afterglow.",
+    ],
+    [
+      "You don't begrudge money spent on family events and gatherings.",
+      "For holidays and family occasions, you spend generously and don't regret what you spend among people. You save the rest calmly and prepare for the next gathering.",
+      "For gift money, you give however much your heart tells you.",
+      "Even after a big get-together like a housewarming, the dinner plans don't stop.",
+      "Money spent on a place where people can gather ranks high.",
+      "You pay family gathering dues generously and cover the after-party too.",
+      "In a month with many gatherings, you trim other spending to protect the money for seeing people.",
+    ],
+  ),
+];
+
 export const SUBTYPE_SENTENCES_01_16: Readonly<
   Record<NarrateLocale, Readonly<Partial<Record<TypeKey, Pair>>>>
 > = {
@@ -1090,6 +1266,8 @@ export const SUBTYPE_SENTENCES_01_16: Readonly<
     "발산-축적-속전-확장-조기": K10,
     "발산-축적-속전-심화-조기": K12,
     "발산-축적-만전-확장-만기": K13,
+    "발산-축적-만전-확장-조기": K14,
+    "발산-축적-만전-심화-만기": K15,
   },
   en: {
     "발산-순환-속전-확장-만기": E01,
@@ -1104,5 +1282,7 @@ export const SUBTYPE_SENTENCES_01_16: Readonly<
     "발산-축적-속전-확장-조기": E10,
     "발산-축적-속전-심화-조기": E12,
     "발산-축적-만전-확장-만기": E13,
+    "발산-축적-만전-확장-조기": E14,
+    "발산-축적-만전-심화-만기": E15,
   },
 };
