@@ -55,7 +55,9 @@ export async function watchProduction(deps: {
   const startedAt = deps.clock.now().getTime();
   let breachedAt: string | null = null;
 
-  for (;;) {
+  // 시계가 sleep 에 따라 가지 않는 대역이어도 끝나도록 바퀴 수에도 상한을 둔다.
+  const maxLaps = Math.ceil(WATCH_WINDOW_MS / WATCH_INTERVAL_MS);
+  for (let lap = 1; ; lap += 1) {
     for (const path of WATCH_PATHS) {
       let status: number | null;
       try {
@@ -73,7 +75,7 @@ export async function watchProduction(deps: {
     }
 
     const elapsed = deps.clock.now().getTime() - startedAt;
-    if (elapsed + WATCH_INTERVAL_MS >= WATCH_WINDOW_MS) break;
+    if (lap >= maxLaps || elapsed + WATCH_INTERVAL_MS >= WATCH_WINDOW_MS) break;
     await deps.sleep(WATCH_INTERVAL_MS);
   }
 

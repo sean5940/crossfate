@@ -123,7 +123,7 @@ export function createBrowserSmokeDriver(): SmokeDriver {
         await page.locator('label:has-text("여성")').click();
         await page.getByRole("button", { name: /내 운세 보기|계산하는 중/ }).click();
         await page.waitForURL("**/result/**", { timeout: NAV_TIMEOUT_MS });
-        const resultUrl = page.url();
+        const resultUrl = page.url().split("?")[0]?.split("#")[0] ?? page.url();
         if (!sameOrigin(base, resultUrl)) return result;
 
         const resultPage = await page.goto(resultUrl, { waitUntil: "networkidle" });
