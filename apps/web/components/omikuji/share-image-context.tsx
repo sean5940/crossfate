@@ -2,25 +2,66 @@
 
 /**
  * 결과 공유 이미지를 한 번만 그려 저장 버튼과 링크 상자가 함께 쓰게 하는 문맥이다 (ADR-0042 6절).
- * TASK-3 이 채운다. 지금은 공급자가 children 을 그대로 그리고 훅은 빈 그림과 null 을 돌려준다.
+ * 처음 `ensure` 때 그리기를 한 번 돌려 Promise 를 붙잡는다. 실패하면 붙잡은 것을 버려 다음 `ensure` 가 다시 그린다.
  */
 
+import { createContext, useContext, useEffect, useMemo, useRef } from "react";
 import type { JSX, ReactNode } from "react";
 
-import type { ShareImageSpec } from "./share-image";
+import { renderShareImage, type ShareImageSpec } from "./share-image";
+
+interface ShareImageHandle {
+  ensure(): Promise<Blob>;
+  ready(): Blob | null;
+}
+
+const NO_PROVIDER: ShareImageHandle = {
+  ensure: () => Promise.reject(new Error("OmikujiShareImageProvider 밖에서 부를 수 없다")),
+  ready: () => null,
+};
+
+const ShareImageContext = createContext<ShareImageHandle>(NO_PROVIDER);
 
 export function OmikujiShareImageProvider(props: {
   spec: ShareImageSpec;
   children: ReactNode;
   render?: (spec: ShareImageSpec) => Promise<Blob>;
 }): JSX.Element {
-  return <>{props.children}</>;
+  const pending = useRef<Promise<Blob> | null>(null);
+  const done = useRef<Blob | null>(null);
+  const latest = useRef(props);
+  useEffect(() => {
+    latest.current = props;
+  });
+
+  const handle = useMemo<ShareImageHandle>(
+    () => ({
+      ensure() {
+        if (pending.current === null) {
+          const { spec, render = renderShareImage } = latest.current;
+          const attempt = render(spec).then(
+            (blob) => {
+              done.current = blob;
+              return blob;
+            },
+            (error: unknown) => {
+              if (pending.current === attempt) pending.current = null;
+              throw error;
+            },
+          );
+          pending.current = attempt;
+        }
+        return pending.current;
+      },
+      ready: () => done.current,
+    }),
+    [],
+  );
+
+  return <ShareImageContext.Provider value={handle}>{props.children}</ShareImageContext.Provider>;
 }
 
 /** ensure 는 그림을 그려 돌려주고 ready 는 다 그렸으면 그 그림, 아니면 null 이다. */
-export function useShareImage(): { ensure(): Promise<Blob>; ready(): Blob | null } {
-  return {
-    ensure: async () => new Blob([], { type: "image/png" }),
-    ready: () => null,
-  };
+export function useShareImage(): ShareImageHandle {
+  return useContext(ShareImageContext);
 }
