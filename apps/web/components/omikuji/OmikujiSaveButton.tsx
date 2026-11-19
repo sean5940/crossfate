@@ -6,7 +6,8 @@
  * 버튼이 처음 보이면 `omikuji_share_view` 를 한 번 보내고 이미지를 미리 그려 둔다. 눌렀을 때 바로 저장 시트가 뜨게 하려는 것이다.
  * iOS 는 사용자 동작 밖에서 시작한 파일 저장과 공유를 막는다.
  * 저장하면 안내와 `omikuji_share`(image)를 낸다. 저장 창을 닫으면 아무것도 내지 않는다.
- * 이미지 만들기나 저장이 실패하면 안내 띠만 띄우고 이벤트는 내지 않는다.
+ * 이미지 만들기나 저장이 실패하면 저장 상태 문단에 안내를 쓰고 이벤트는 내지 않는다.
+ * 저장 상태 문단은 평소에도 DOM 에 있다. 비었을 때는 바깥 `gap-2` 가 남기는 위 간격만 되돌려 높이를 차지하지 않게 한다.
  */
 
 import { useEffect, useState } from "react";
@@ -19,9 +20,7 @@ import type { OmikujiGrade } from "@/server/omikuji/grades";
 import type { OmikujiResultCopy } from "./copy";
 import { saveShareImage } from "./share-image";
 import { useShareImage } from "./share-image-context";
-import { uxKeyI3, uxKeyI4 } from "./ux-key";
-
-const key = (element: string) => uxKeyI3("02", element);
+import { uxKeyI4, uxKeyI5 } from "./ux-key";
 
 type SaveState = "idle" | "busy" | "done" | "failed";
 
@@ -65,6 +64,7 @@ export function OmikujiSaveButton(props: {
   };
 
   const busy = state === "busy";
+  const statusText = state === "done" ? copy.saveDone : state === "failed" ? copy.saveFailed : null;
   return (
     <div aria-busy={busy} className="flex flex-col gap-2">
       <TrackOnFirstView event="omikuji_share_view" params={{ grade }}>
@@ -80,8 +80,12 @@ export function OmikujiSaveButton(props: {
         </button>
       </TrackOnFirstView>
       <p className="text-xs leading-relaxed text-[var(--color-muted)]">{copy.saveNote}</p>
-      <p data-ux-key={key("save_status")} aria-live="polite" className="text-sm font-semibold empty:hidden">
-        {state === "done" ? copy.saveDone : state === "failed" ? copy.saveFailed : null}
+      <p
+        data-ux-key={uxKeyI5("02", "save_status")}
+        aria-live="polite"
+        className={statusText === null ? "-mt-2 min-h-0 text-sm font-semibold" : "text-sm font-semibold"}
+      >
+        {statusText}
       </p>
     </div>
   );
