@@ -92,9 +92,12 @@ export const KEY_HEAD = "ux.omikuji_draw_i3.";
 export const I2_KEY_HEAD = "ux.omikuji_draw_i2.";
 export const OLD_KEY_HEAD = "ux.omikuji_draw.";
 
+/** omikuji-draw-i4 가 이름을 옮긴 Key 다(ADR-0044 2.6). 이 요소는 `ux.omikuji_draw_i4.` 머리로 찾는다. */
+const MOVED_TO_I4 = new Set(["01.sound_toggle", "02.grade_name", "02.result_art", "02.ink_art", "02.reading", "02.save_image", "02.redraw", "02.not_found_title", "02.not_found_link"]);
+
 /** `key('02.share_url')` 은 `ux.omikuji_draw_i3.02.share_url` 이다. */
 export function key(nnElement: string): string {
-  return `${KEY_HEAD}${nnElement}`;
+  return `${MOVED_TO_I4.has(nnElement) ? "ux.omikuji_draw_i4." : KEY_HEAD}${nnElement}`;
 }
 
 /** `i2Key('03.grade_name')` 은 `ux.omikuji_draw_i2.03.grade_name` 이다. 앞 증분 공유 페이지 Key 에 쓴다. */

@@ -15,7 +15,7 @@ import type { JSX } from "react";
 import { OmikujiResult } from "@/components/omikuji/OmikujiResult";
 import { OmikujiResultNotFound } from "@/components/omikuji/OmikujiResultNotFound";
 import { birthInputPath } from "@/server/guides/guide-routing";
-import { omikujiPath, omikujiShareUrl, parseResultParams } from "@/server/omikuji/paths";
+import { OMIKUJI_RESULT_ROBOTS, omikujiPath, omikujiShareUrl, parseResultParams } from "@/server/omikuji/paths";
 import { loadResultView, type OmikujiPageDeps } from "@/server/omikuji/result-view";
 import { DRAW_TOKEN_COOKIE, readDrawToken } from "@/server/omikuji/token";
 import { getSiteOrigin } from "@/server/seo/site-origin";
@@ -51,7 +51,7 @@ export async function resolveOmikujiResultPage(
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { robots: { index: false } };
+  return { robots: { ...OMIKUJI_RESULT_ROBOTS } };
 }
 
 export default async function OmikujiResultPage({
