@@ -51,7 +51,7 @@ it("TC-result-expectation-gap-013 항목 키 하나가 판정 하나에 대응�
   await expectFixturesReady();
   const { handleReactionRequest } = await import("@/server/reactions/handle-reaction");
   const { getCreatorCheck } = await import("@/server/result-view/creator-check");
-  const { ITEM_KEY_PATTERN, itemKeyOf, pickReactionItems } = await import("@/server/result-view/reaction-items");
+  const { ITEM_KEY_PATTERN, itemKeyOf, selectReactionItems } = await import("@/server/result-view/reaction-items");
   const { PERSONALITY_SECTION_ID } = await import("@/server/result-view/assemble");
   const { SELECTION_FIXTURE_INPUTS, SELECTION_REFERENCE_TIME, dumpSelection } = await import("@/server/results/selection-snapshot");
 
@@ -71,7 +71,7 @@ it("TC-result-expectation-gap-013 항목 키 하나가 판정 하나에 대응�
     const store = createMemoryReactionStore();
     const deps = { store, clock: CLOCK, creators: getCreatorCheck(), readings: createReadingSource({}) };
     const cookie = creatorCookieHeaderFor([entry.id]);
-    const items = pickReactionItems(reading.personality.features);
+    const items = selectReactionItems(reading.personality.features);
 
     for (const item of items) {
       const sent = await settle(() => handleReactionRequest(requestOf({ resultId: entry.id, itemKey: item.itemKey, op: "save", value: "yes" }, cookie), deps));
