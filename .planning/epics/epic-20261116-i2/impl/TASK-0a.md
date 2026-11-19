@@ -189,7 +189,7 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
 | 1 | V2 충족(batch 1 몫) · unit `packages/narrate/src/subtypes/__tests__/type-page-fixes.test.ts`. 래퍼 `--only` green, 전체 게이트는 install·test·typecheck·lint green 이고 build 만 asdf 의 `pnpm` shim 이 버전을 못 찾아(`No preset version installed for command pnpm`, exit 126) red 다. 환경 문제라 batch 와 무관하다 | skip: 새 파일만 더했고 기존 export 를 바꾸지 않았다. `.planning/graphify-out/graph.json` 도 없다 | 판별자: `typePageFixTargets` 의 `seen.has(key)` 를 `!seen.has(key)` 로 뒤집으면 10개 중 5개 red(래퍼 `--only`). 되돌린 뒤 green | - 테스트: `packages/narrate/src/subtypes/__tests__/type-page-fixes.test.ts` ← V2 — 케이스 10개 / 경계값 2·단위 변환 0·판정 순서 6·null 빈값 2·화면 동작 0<br>- 테스트 이름: 제목 10개 대조, 걸린 것 없음<br>- 케이스 판단: 시나리오 10개 = 케이스 10개, 모두 V·결함 종류 대응<br>- 주석 문체: 직역·의인화·자리 0건 |
-| 2 | | | | |
+| 2 | V2 충족(batch 2 몫) · unit `apps/web/server/metrics/__tests__/subtype-tally.test.ts`(래퍼 `--only` green). typecheck 는 batch 3 뒤 전체 게이트에서 함께 본다 | skip: 새 파일만 더했고 기존 export 를 바꾸지 않았다. `.planning/graphify-out/graph.json` 도 없다 | 판별자: `tallyReactionsBySubtype` 의 `unclassified.yes` 를 1 로 바꾸면 3개 중 1개 red(래퍼 `--only`). 되돌린 뒤 green | - 테스트: `apps/web/server/metrics/__tests__/subtype-tally.test.ts` ← V2 — 케이스 3개 / 경계값 0·단위 변환 0·판정 순서 0·null 빈값 3·화면 동작 0<br>- 테스트 이름: 제목 3개 대조, 걸린 것 없음<br>- 케이스 판단: 시나리오 3개 = 케이스 3개, 모두 V·결함 종류 대응(스텁 꼴을 고정해 반응 집계 task 가 바꿀 때 알아채게 하는 시험이다)<br>- 주석 문체: 직역·의인화·자리 0건 |
 | 3 | | | | |
 | 4 | | | | |
 | 5 | | | | |
