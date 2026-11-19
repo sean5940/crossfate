@@ -1,6 +1,6 @@
 /**
- * 배포 차례를 쥐는 실행기 (ADR-0043 2.2). `REQUIRED_BUILD_ENV` 는 실제 값이고 `runRelease` 는
- * 아직 스텁이다. 이관 단계 `runMigrateStep` 은 2.5 대로 채웠다.
+ * 배포 차례를 쥐는 실행기 (ADR-0043 2.2). `runRelease` 가 차례 전부를 돌고 `runMigrateStep` 은
+ * 그 안의 이관 단계(2.5)만 따로 돈다. 바깥 세계는 모두 포트 뒤에 있다.
  */
 
 import { readFileSync } from "node:fs";
@@ -324,8 +324,52 @@ export async function runRelease(input: ReleaseInput, deps: ReleaseDeps): Promis
         }
       }
 
-      // 7 운영 반영과 8 운영 감시, 9 스스로 되돌림은 다음 커밋이 채운다.
-      void proceed;
+      // 7 운영 반영
+      if (proceed && !alreadyLive) {
+        current = "promote";
+        const promoted = await target.promote(input.mergeCommit);
+        deployed.versionId = promoted.versionId;
+        deployed.prodLiveAt = stamp("promote");
+      } else if (proceed) {
+        deployed.versionId = before.versionId;
+      }
+
+      // 8 운영 감시와 9 스스로 되돌림
+      if (proceed) {
+        current = "watch";
+        const watched = await watchProduction({
+          probe: deps.probe,
+          clock,
+          sleep: (ms) => deps.sleep(ms),
+          origin: deps.config.productionOrigin,
+        });
+        deployed.watch = { requests: watched.requests, serverErrors: watched.serverErrors };
+        stamp("watch");
+        if (!watched.breached) {
+          deployed.outcome = "live";
+          exitCode = 0;
+        } else {
+          current = "rollback";
+          deployed.reason = secure(`감시 5xx 비율 ${watched.ratio.toFixed(2)} 가 상한을 넘었다`);
+          if (alreadyLive) {
+            // 같은 병합 커밋 재실행이라 배포 전 판을 모른다. 되돌릴 곳이 없다.
+            deployed.outcome = "rollback_failed";
+            deployed.reason = secure("같은 병합 커밋 재실행이라 되돌릴 배포 전 판을 알 수 없다");
+            exitCode = 4;
+          } else {
+            try {
+              await target.activate(before.versionId);
+              deployed.rolledBackAt = stamp("rollback");
+              deployed.outcome = "self_rollback";
+              exitCode = 3;
+            } catch (error) {
+              deployed.outcome = "rollback_failed";
+              deployed.reason = secure(`코드 되돌림이 실패했다: ${errorText(error)}`);
+              exitCode = 4;
+            }
+          }
+        }
+      }
     }
   } catch (error) {
     // 대역이나 포트가 던져도 차례는 throw 하지 않고 멈춘 꼴로 끝낸다.
