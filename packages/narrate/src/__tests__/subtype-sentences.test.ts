@@ -1,14 +1,11 @@
 import { TYPE_KEYS } from "@crossfate/axes";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { isDividedType } from "../../../axes/src/subtypes";
 import { domainCopy } from "../domainCopy";
 import {
-  SUBTYPE_SENTENCES,
   normalizeSentenceForOverlap,
   sharedTypeSentences,
   subtypeSentenceOverlaps,
-  subtypeSentences,
   type SubtypeOverlapData,
 } from "../subtypes/subtype-sentences";
 
@@ -59,29 +56,44 @@ describe("겹침 비교용 문장 정규화", () => {
   });
 });
 
-describe("나눌 수 없는 대유형의 세부형 문장 자료", () => {
-  it("유형 키 32개가 모두 칸을 갖고 나눌 수 없는 대유형은 로캘마다 null 이다", () => {
+describe("세부형 문장 자료가 비어 있을 때", () => {
+  // 실제 자료 파일은 문장 task 가 채웠으므로 두 자료 파일을 빈 자료로 바꿔 다시 불러온다.
+  async function loadEmpty() {
+    vi.resetModules();
+    vi.doMock("../subtypes/data/types-01-16", () => ({ SUBTYPE_SENTENCES_01_16: { ko: {}, en: {} } }));
+    vi.doMock("../subtypes/data/types-17-32", () => ({ SUBTYPE_SENTENCES_17_32: { ko: {}, en: {} } }));
+    return import("../subtypes/subtype-sentences");
+  }
+
+  afterEach(() => {
+    vi.doUnmock("../subtypes/data/types-01-16");
+    vi.doUnmock("../subtypes/data/types-17-32");
+    vi.resetModules();
+  });
+
+  it("문장 자료가 비어 있으면 유형 키 32개 모두 로캘마다 null 이다", async () => {
+    const mod = await loadEmpty();
     for (const locale of LOCALES) {
-      expect(Object.keys(SUBTYPE_SENTENCES[locale]).sort()).toEqual([...TYPE_KEYS].sort());
+      expect(Object.keys(mod.SUBTYPE_SENTENCES[locale]).sort()).toEqual([...TYPE_KEYS].sort());
       for (const typeKey of TYPE_KEYS) {
-        if (isDividedType(typeKey)) continue;
-        expect(SUBTYPE_SENTENCES[locale][typeKey], `${locale} ${typeKey}`).toBeNull();
+        expect(mod.SUBTYPE_SENTENCES[locale][typeKey], `${locale} ${typeKey}`).toBeNull();
       }
     }
   });
 
-  it("나눌 수 없는 대유형은 모든 세부형·절에서 빈 목록이 나온다", () => {
+  it("문장 자료가 비어 있으면 모든 유형·세부형·절에서 빈 목록이 나온다", async () => {
+    const mod = await loadEmpty();
     for (const typeKey of TYPE_KEYS) {
-      if (isDividedType(typeKey)) continue;
       for (const locale of LOCALES) {
-        expect(subtypeSentences(typeKey, 1, "personality", locale)).toEqual([]);
-        expect(subtypeSentences(typeKey, 2, "wealth", locale)).toEqual([]);
+        expect(mod.subtypeSentences(typeKey, 1, "personality", locale)).toEqual([]);
+        expect(mod.subtypeSentences(typeKey, 2, "wealth", locale)).toEqual([]);
       }
     }
   });
 
-  it("자료를 주지 않고 부르면 겹치는 문장 쌍이 하나도 나오지 않는다", () => {
-    expect(subtypeSentenceOverlaps()).toEqual([]);
+  it("문장 자료가 비어 있고 자료를 주지 않고 부르면 겹치는 문장 쌍이 하나도 나오지 않는다", async () => {
+    const mod = await loadEmpty();
+    expect(mod.subtypeSentenceOverlaps()).toEqual([]);
   });
 });
 
