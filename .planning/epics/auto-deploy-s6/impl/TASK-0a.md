@@ -48,6 +48,7 @@ BLOCKER 없음. (가)에서 하네스 S6 가 Source 의 `release:run` 을 부르
 | `apps/web/scripts/release/{doctor,preview-smoke,watch,records,redact,agents-rules,run,cloudflare-target,cli}.ts` | 신규 | 상수는 실제 값, 함수는 스텁 |
 | `apps/web/release.config.json` | 신규 | 실제 값과 자리 표시 문자열 |
 | `apps/web/test-support/release.ts` | 신규 | `createReleaseTestWorld` 실제 구현 |
+| `apps/web/test-support/release-fakes.ts` | 신규 | 시험 세계가 쓰는 스모크·감시 대역(한 파일이 커서 나눴다) |
 | `apps/web/scripts/release/__tests__/release-world.test.ts` | 신규 | V2 |
 
 ## 3. 심볼 상태 (context 4절 차례)
