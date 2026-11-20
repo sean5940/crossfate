@@ -25,6 +25,13 @@ export const TYPE_INTRO_UX_KEYS = {
   homeHubLink: "ux.type_intro_pages_32.03.hub_link",
 } as const;
 
+/** 유형 페이지 성격·재물운 절의 문장 묶음(절 제목은 묶음 밖)이다. 화면 명세 UX-epic-20261116-i2-02 의 Key 둘이다. */
+export type TypePageSectionGroup = "personality_section" | "wealth_section";
+
+export function typePageUxKey(element: TypePageSectionGroup): string {
+  return `ux.epic_20261116_i2.02.${element}`;
+}
+
 export type TypeCtaPosition = "top" | "systems" | "bottom";
 
 export const TYPE_CTA_UX_KEY: Readonly<Record<TypeCtaPosition, string>> = {

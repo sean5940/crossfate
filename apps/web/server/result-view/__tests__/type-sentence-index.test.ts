@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { computeAxes, subtypeOf } from "@crossfate/axes";
-import { sharedTypeSentences, subtypeSentences, type SubtypeSection } from "@crossfate/narrate";
+import { sharedTypeSentences, subtypeSentences, typePageSentences, type SubtypeSection } from "@crossfate/narrate";
 import { describe, expect, it, vi } from "vitest";
 
 import { REGRESSION_REFERENCE_TIME } from "@/test-support/judgment-regression";
@@ -68,7 +68,21 @@ describe("세부형 문장 바꾸기", () => {
       const after = applySubtypeSentences(before, before.subtype);
 
       if (kind === "undivided") {
-        expect(after, id).toEqual(before);
+        // 나눌 수 없는 대유형은 대유형 판정 자리 문장만 유형 페이지 문장으로 바뀌고 출처·순서·개수는 그대로다(ADR-0045 2.4).
+        expect(after.sections.map((s) => s.id), id).toEqual(before.sections.map((s) => s.id));
+        const undividedPairs: readonly [SubtypeSection, readonly ReadingSentence[], readonly ReadingSentence[]][] = [
+          ["personality", before.personality.features, after.personality.features],
+          ["personality", before.personality.others, after.personality.others],
+          ["wealth", wealthOf(before), wealthOf(after)],
+        ];
+        for (const [section, left, right] of undividedPairs) {
+          expect(right.length, `${id} ${section}`).toBe(left.length);
+          left.forEach((sentence, i) => {
+            const index = typeSentenceIndexOf(sentence.source, section);
+            const text = index === null ? sentence.text : typePageSentences(before.typeKey, section, "ko")[index];
+            expect(right[i], `${id} ${section} ${i}`).toEqual({ text, source: sentence.source });
+          });
+        }
         continue;
       }
       if (kind === "axis-only") expect(after.personality.features, id).toEqual(before.personality.features);
@@ -105,8 +119,13 @@ describe("세부형 문장 바꾸기", () => {
           left.forEach((sentence, i) => {
             const label = `${locale} ${id} ${section} ${i}`;
             const index = typeSentenceIndexOf(sentence.source, section);
-            if (axis === null || index === null) {
+            if (index === null) {
               expect(right[i], label).toEqual(sentence);
+              return;
+            }
+            if (axis === null) {
+              // 나눌 수 없는 대유형은 유형 페이지 문장으로 바뀌고 출처는 그대로다.
+              expect(right[i], label).toEqual({ text: typePageSentences(typeKey, section, locale)[index], source: sentence.source });
               return;
             }
             const text = subtypeSentences(typeKey, n, section, locale)[index];

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { TYPE_KEYS } from "@crossfate/axes";
-import { typeNames, type Locale } from "@crossfate/narrate";
+import { typeNames, typePageSentences, type Locale } from "@crossfate/narrate";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -140,6 +140,68 @@ describe("한국어 유형 페이지", () => {
     ];
     expect(keysInOrder(root, order)).toEqual(order);
     expect(byKey(root, KEY.pageTitle)[0]!.textContent).toBe(typeNames("ko")[FIRST_TYPE]!.name);
+  });
+});
+
+describe("유형 페이지 성격·재물운 문장 묶음 (UX-epic-20261116-i2-02)", () => {
+  // 화면 명세의 Key 를 글자 그대로 옮겼다.
+  const GROUP_KEYS = {
+    personality: "ux.epic_20261116_i2.02.personality_section",
+    wealth: "ux.epic_20261116_i2.02.wealth_section",
+  } as const;
+
+  async function pageRoot(typeKey: (typeof TYPE_KEYS)[number], locale: Locale): Promise<HTMLElement> {
+    const slug = toSlug(typeNames(locale)[typeKey]!.name);
+    const page = await TypePage({ params: Promise.resolve({ locale, slug }) });
+    const root = document.createElement("div");
+    root.innerHTML = renderToStaticMarkup(
+      <I18nProvider locale={locale} messages={pickClientMessages(getMessages(locale).ui)}>
+        {page}
+      </I18nProvider>,
+    );
+    return root;
+  }
+
+  /** 묶음 안 문장을 문서 순서(첫머리·설명·짚을 점)로 읽는다. */
+  function sentencesIn(group: Element): string[] {
+    return [...group.querySelectorAll("p, li")].map((el) => el.textContent ?? "");
+  }
+
+  it("ko 유형 페이지 32장마다 두 묶음이 정확히 하나씩 서고 절 제목을 담지 않으며 글이 typePageSentences 와 같다", async () => {
+    for (const typeKey of TYPE_KEYS) {
+      const root = await pageRoot(typeKey, "ko");
+      for (const section of ["personality", "wealth"] as const) {
+        const groups = byKey(root, GROUP_KEYS[section]);
+        expect(groups, `${typeKey} ${section}`).toHaveLength(1);
+        const group = groups[0]!;
+        expect(group.className).toBe("contents");
+        expect(group.querySelector("h1, h2, h3")).toBeNull();
+        expect(sentencesIn(group)).toEqual(typePageSentences(typeKey, section, "ko"));
+        // 절 제목은 묶음 밖 같은 절 안에 있다.
+        expect(group.parentElement?.querySelector(":scope > h2")?.textContent).toBeTruthy();
+      }
+    }
+  });
+
+  it("성격 묶음이 재물운 묶음보다 앞에 나오고 둘은 서로 다른 글이다", async () => {
+    const root = await pageRoot(FIRST_TYPE, "ko");
+    const order = [GROUP_KEYS.personality, GROUP_KEYS.wealth];
+
+    expect(keysInOrder(root, order)).toEqual(order);
+    expect(sentencesIn(byKey(root, GROUP_KEYS.personality)[0]!)).not.toEqual(sentencesIn(byKey(root, GROUP_KEYS.wealth)[0]!));
+  });
+
+  it("en 유형 페이지도 두 묶음이 하나씩 서고 글이 typePageSentences 와 같다", async () => {
+    vi.stubEnv("ENABLED_LOCALES", "ko,en");
+    vi.stubEnv("GLOBAL_LAUNCH", "on");
+    for (const typeKey of [TYPE_KEYS[0]!, TYPE_KEYS[1]!, TYPE_KEYS[31]!]) {
+      const root = await pageRoot(typeKey, "en");
+      for (const section of ["personality", "wealth"] as const) {
+        const groups = byKey(root, GROUP_KEYS[section]);
+        expect(groups).toHaveLength(1);
+        expect(sentencesIn(groups[0]!)).toEqual(typePageSentences(typeKey, section, "en"));
+      }
+    }
   });
 });
 
