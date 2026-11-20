@@ -257,6 +257,14 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 
 3. ui_lint 기존 위반: 없음(`ui_lint.py --json apps/web` = `[]`).
 
+### 결정 기록 (시험 수정 요청)
+
+- 위 2번 표 앞 열두 파일(옛 결과·공유 Key 원인)은 이 task 가 의도해 옮긴 Key 의 옛 기대값을 단언한다. QA 소유 경로(`test/acceptance/**`)라 엔지니어가 고치지 않고 시험 수정을 요청한다(`needs_test_fix`).
+- 계획 원문과의 관계: task 본문 2절과 ADR-0047 2.5 가 「옮긴 짝만 이름 바꾸기」를 정했다. 구현은 task V 와 ADR 대로 끝났다. 시험 기대값만 옛 Key 라 계획과 어긋난다.
+- 원인 확인: 대표 두 파일(`omikuji-draw-i4/task1-save-image.test.tsx`·`omikuji-draw-i5/task1-save-status.test.tsx`)을 래퍼로 다시 돌려 실패가 모두 옛 Key 요소 개수 0(`toHaveLength(1)` 기대)임을 확인했다. 나머지 열 파일은 batch 4 뒤 실행 출력의 실패 메시지로만 분류했다.
+- 임시 탐침(시험을 고쳐 게이트가 green 이 되는지 보는 것)은 돌리지 못했다. 편집 경계 훅이 QA 경로 편집을 막고 수정한 파일을 되돌릴 명령도 없어서다. 그래서 「이름만 바꾸면 green」 은 실행으로 확인하지 못했고 QA 시험 수정 task 가 확인한다.
+- 다른 이유로 red 인 여섯 파일(뽑기 화면 옛 Key 와 단계 가중치)은 이 task 가 옮긴 Key 가 아니라서 이 요청에 넣지 않았다. base 에서 이미 red 인지는 확인하지 못했다.
+
 ## N. Notes
 
 - stack_references: `~/.ai-config/stacks/nextjs/ui-guidelines.md`, `~/.ai-config/references/ui-quality.md`, `~/.ai-config/references/design-korean.md`
