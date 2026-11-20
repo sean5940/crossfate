@@ -9,14 +9,21 @@
  * - `issueRequests(server)`: 가짜 서버가 받은 뽑기 발급 요청이다.
  * - `recordFetch()`: `fetch` 호출의 주소(쿼리 포함)와 요청 머리를 모은다. 가짜 서버를 놓은 뒤에 놓는다.
  * - `gaugeValue(element)`: 진행 막대의 `aria-valuenow` 숫자다.
+ * - `captureT0()`: 첫 발급 요청이 `fetch` 로 나간 순간의 `Date.now()` 를 적는다. 연출 시각표의 기준 `t0` 다.
+ * - `advanceTo(absMs)`: 가짜 시계를 절대 시각 `absMs` 까지 앞당긴다.
+ * - `holdUntilIssued(button, clock)`: 꾹 누르기를 시작해 발급 요청이 나갈 때까지 1ms 씩 시계를 옮기고 손을 뗀다.
+ * - `scriptedFetch(plan)`: 발급 요청마다 서버 오류(500)를 낼지 가짜 서버로 넘길지 정하고 요청 본문을 모은다.
+ * - `softChecks()`: 단언 실패를 모아 두었다가 끝에서 한 번에 낸다. 시각표 한 줄이 틀려도 뒤 시각을 이어서 본다.
  */
 
-import { expect } from "vitest";
+import { act, fireEvent } from "@testing-library/react";
+import { expect, vi } from "vitest";
 
 import { replaceProperty, trackRestore } from "../../omikuji-draw/support/browser-doubles";
-import { motion, sendMotion } from "../../omikuji-draw-i5/support/browser";
+import { advance, motion, sendMotion } from "../../omikuji-draw-i5/support/browser";
 import type { FakeServer } from "../../omikuji-draw-i5/support/fake-server";
 import { allByKey } from "../../omikuji-draw-i5/support/helpers";
+import { advanceMs } from "../../omikuji-draw-i5/support/ui";
 
 import { SENSOR_MARKS, shakeAmps } from "./constants";
 
@@ -114,4 +121,127 @@ export function recordFetch(): { calls: FetchRecord[] } {
     }),
   );
   return { calls };
+}
+
+const ISSUE_PATH = "/api/omikuji/draws";
+
+/** `fetch` 인자가 뽑기 발급 요청(POST, 발급 경로)인가. */
+function isIssueCall(input: RequestInfo | URL, init: RequestInit | undefined): boolean {
+  const isRequest = typeof Request !== "undefined" && input instanceof Request;
+  const url = isRequest ? input.url : String(input);
+  const method = (init?.method ?? (isRequest ? input.method : "GET")).toUpperCase();
+  return method === "POST" && url.includes(ISSUE_PATH);
+}
+
+/** 발급 요청 본문 글이다. 문자열이 아니면 빈 글이다(앱은 JSON 문자열을 보낸다). */
+function issueBodyText(init: RequestInit | undefined): string {
+  return typeof init?.body === "string" ? init.body : "";
+}
+
+export interface IssueClock {
+  /** 첫 발급 요청이 나갔는가. */
+  issued(): boolean;
+  /** 첫 발급 요청이 나간 순간의 `Date.now()` 다. 아직 안 나갔으면 단언 실패로 멈춘다. */
+  t0(): number;
+}
+
+/** 첫 발급 `fetch` 가 불린 순간의 `Date.now()` 를 적는다. 가짜 서버를 놓은 뒤, 가짜 시계를 켠 뒤에 놓는다. 걷기는 `resetWidgetWorld()` 가 한다. */
+export function captureT0(): IssueClock {
+  const host = globalThis as unknown as { fetch: typeof fetch };
+  const inner = host.fetch;
+  let at: number | null = null;
+  trackRestore(
+    replaceProperty(host, "fetch", (...args: Parameters<typeof fetch>) => {
+      if (at === null && isIssueCall(args[0], args[1])) at = Date.now();
+      return inner(...args);
+    }),
+  );
+  return {
+    issued: () => at !== null,
+    t0: () => {
+      expect(at, "첫 발급 요청이 나간 시각").not.toBeNull();
+      return at as number;
+    },
+  };
+}
+
+/** 가짜 시계를 절대 시각 `absMs` 까지 앞당긴다. 이미 지난 시각이면 단언 실패로 멈춘다. */
+export async function advanceTo(absMs: number): Promise<void> {
+  const delta = absMs - Date.now();
+  expect(delta, `advanceTo: 목표 시각 ${absMs} 가 지금(${Date.now()}) 보다 앞서지 않는다`).toBeGreaterThanOrEqual(0);
+  if (delta > 0) await advanceMs(delta);
+}
+
+/**
+ * 꾹 누르기를 시작해 발급 요청이 나갈 때까지 시계를 옮기고 손을 뗀다. 요청이 나간 `t0` 를 낸다.
+ * 앞의 `coarseMs` 는 한 번에 옮기고 이후는 1ms 씩 옮겨 요청이 나가는 시각을 1ms 안으로 잰다. 상한은 `coarseMs + 400`ms 다.
+ */
+export async function holdUntilIssued(button: Element, clock: IssueClock, coarseMs: number): Promise<number> {
+  fireEvent.pointerDown(button);
+  advance(coarseMs);
+  for (let i = 0; i < 400 && !clock.issued(); i += 1) {
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1);
+    });
+  }
+  const t0 = clock.t0();
+  fireEvent.pointerUp(button);
+  return t0;
+}
+
+export type ScriptStep = "server_error" | "pass";
+
+export interface ScriptedFetch {
+  /** 지금까지 나간 발급 요청의 본문 글이다. 서버 오류로 막은 요청도 들어 있다. */
+  bodies: string[];
+}
+
+/**
+ * 발급 요청마다 `plan` 의 차례대로 `server_error` 면 500(`{"status":"error","code":"server_error"}`)을 내고 `pass` 면 아래 `fetch`(가짜 서버)로 넘긴다.
+ * 계획이 끝난 뒤의 요청은 모두 넘긴다. 가짜 서버를 놓은 뒤에 놓는다. 걷기는 `resetWidgetWorld()` 가 한다.
+ */
+export function scriptedFetch(plan: readonly ScriptStep[]): ScriptedFetch {
+  const host = globalThis as unknown as { fetch: typeof fetch };
+  const inner = host.fetch;
+  const bodies: string[] = [];
+  trackRestore(
+    replaceProperty(host, "fetch", (...args: Parameters<typeof fetch>) => {
+      const [input, init] = args;
+      if (!isIssueCall(input, init)) return inner(...args);
+      const step = plan[bodies.length] ?? "pass";
+      bodies.push(issueBodyText(init));
+      if (step === "pass") return inner(...args);
+      return Promise.resolve(
+        new Response(JSON.stringify({ status: "error", code: "server_error" }), {
+          status: 500,
+          headers: { "content-type": "application/json", "cache-control": "no-store" },
+        }),
+      );
+    }),
+  );
+  return { bodies };
+}
+
+export interface SoftChecks {
+  /** `run` 안의 단언이 실패하면 사유를 모으고 넘어간다. 단언 실패가 아닌 예외는 그대로 던진다. */
+  check(label: string, run: () => void): void;
+  /** 모은 사유가 있으면 단언 실패 하나로 낸다. */
+  done(): void;
+}
+
+export function softChecks(): SoftChecks {
+  const failures: string[] = [];
+  return {
+    check(label, run) {
+      try {
+        run();
+      } catch (error) {
+        if (!(error instanceof Error) || error.name !== "AssertionError") throw error;
+        failures.push(error.message.includes(label) ? error.message : `${label} ${error.message}`);
+      }
+    },
+    done() {
+      if (failures.length > 0) expect.fail(failures.join("\n"));
+    },
+  };
 }
