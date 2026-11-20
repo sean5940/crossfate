@@ -1,0 +1,37 @@
+[
+  {
+    "path": "integration_test/acceptance/epic-20261116/reaction-items.test.ts",
+    "acs": ["AC-epic-20261116-i2-001"],
+    "reason": "ADR-0045 2.6 의 1 반응 항목: axis-only 결과의 화면 반응 항목은 마지막 특징 자리만 새 규칙이 바꾸므로 그 자리를 뺀 앞 항목·키 목록·기준 대조로 견주고 diffUnchangedReactions 거짓 통과 방지 머리는 나눌 수 없는 대유형 픽스처로 바꾼다"
+  },
+  {
+    "path": "integration_test/acceptance/epic-20261116/subtype-screen.test.ts",
+    "acs": ["AC-epic-20261116-i2-001", "AC-epic-20261116-i2-005"],
+    "reason": "ADR-0045 2.6 의 1·3 반응 항목·기준 파일 견줌: 기준 파일이 이미 세부형 문장을 담아 판정 자리 수를 세부형 출처로도 세고 axis-only 결과가 세부형 항목을 하나 갖는 것을 허용한다"
+  },
+  {
+    "path": "integration_test/acceptance/result-expectation-gap/page-content.test.ts",
+    "acs": ["AC-epic-20261116-i2-001"],
+    "reason": "ADR-0045 2.6 의 1 반응 항목: 특징에 세부형 문장이 없고 성격 설명에 세부형 문장이 있는 결과는 마지막 자리 글을 견주지 않고 항목 수와 앞 항목만 견준다"
+  },
+  {
+    "path": "integration_test/acceptance/result-expectation-gap/page-order.test.ts",
+    "acs": ["AC-epic-20261116-i2-001"],
+    "reason": "ADR-0045 2.6 의 1 반응 항목: 기대 본문 문장을 만드는 반응 항목을 selectReactionItemsFor 로 고른다"
+  },
+  {
+    "path": "integration_test/acceptance/result-expectation-gap/reaction-api.test.ts",
+    "acs": ["AC-epic-20261116-i2-001"],
+    "reason": "ADR-0045 2.6 의 1 반응 항목: 저장 요청을 보낼 항목을 selectReactionItemsFor 로 고르고 세부형 항목의 출처를 그 읽기의 성격 문장(features·others)에서도 찾는다"
+  },
+  {
+    "path": "test/acceptance/epic-20261115-i2/trait-feedback.test.tsx",
+    "acs": ["AC-epic-20261116-i2-001"],
+    "reason": "ADR-0045 2.6 의 1 반응 항목: 화면에 나가는 반응 항목을 selectReactionItemsFor 로 골라 variant 를 그 항목 출처의 variantOfSource 로 견준다"
+  },
+  {
+    "path": "test/acceptance/epic-20261116/trait-feedback-variant.test.tsx",
+    "acs": ["AC-epic-20261116-i2-001"],
+    "reason": "ADR-0045 2.6 의 1·2 반응 항목·variant: axis-only 결과의 첫 항목은 그 항목 출처에 variantOfSource 가 값을 내면 세부형 코드 variant 를 갖고 아니면 variant 키가 없다"
+  }
+]
