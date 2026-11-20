@@ -31,6 +31,26 @@ export const OMIKUJI_GRADE_WEIGHTS: Readonly<Record<OmikujiGrade, number>> = {
   daehyung: 200,
 };
 
+/** 스텁이다. 새 확률표(십만분율) 합이다. 기존 만분율 표는 그대로 두고 구현 task 가 표와 함께 바꾼다. */
+export const OMIKUJI_WEIGHT_TOTAL = 100000;
+
+/** 스텁이다. 기존 만분율 표를 100 으로 나눈 값이라 새 표와 다르다. 구현 task 가 바꾼다. */
+export const OMIKUJI_GRADE_PERCENT: Readonly<Record<OmikujiGrade, number>> = Object.fromEntries(
+  OMIKUJI_GRADES.map((grade) => [grade, OMIKUJI_GRADE_WEIGHTS[grade] / 100]),
+) as Record<OmikujiGrade, number>;
+
+/** 스텁이다. 구간을 읽지 않고 보통을 낸다. 구현 task 가 누적 구간 판정으로 바꾼다. */
+export function gradeForRoll(roll: number): OmikujiGrade {
+  void roll;
+  return "botong";
+}
+
+/** 스텁이다. 위반을 찾지 않고 빈 배열을 낸다. 구현 task 가 표 검사를 채운다. */
+export function validateGradeWeights(weights: Readonly<Record<OmikujiGrade, number>> = OMIKUJI_GRADE_WEIGHTS): readonly string[] {
+  void weights;
+  return [];
+}
+
 export const OMIKUJI_DAILY_LIMIT = 3;
 
 export type OmikujiDrawIndex = 1 | 2 | 3;
