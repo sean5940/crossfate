@@ -17,7 +17,7 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useReducer, useRef, useState, type CSSProperties, type JSX } from "react";
 
-import { buttonPrimary, card } from "../ui";
+import { CALM_OUTLINE, CALM_PRIMARY } from "./calm";
 import { OMIKUJI_DRAW_COPY_KO, type OmikujiDrawCopy } from "./copy";
 import { postDraw, rememberFreshDraw } from "./draw-client";
 import { drawStageReducer, initialDrawStage, pullDurationMs, shakeEndDelayMs } from "./draw-stage";
@@ -60,9 +60,6 @@ function panelReducer(state: DrawPageState, action: PanelAction): DrawPageState 
   const { requestKey } = action;
   return drawPageReducer(state, action.event, requestKey === undefined ? undefined : () => requestKey);
 }
-
-const buttonOutline =
-  "flex h-11 w-full touch-manipulation items-center justify-center rounded-full border border-[var(--color-line)] text-sm font-semibold text-[var(--color-text)] disabled:opacity-60";
 
 /** 누르고 있는 동안 글 선택·길게 누르기 메뉴·화면 끌기가 끼어들지 않게 한다. */
 const holdGuard = "select-none touch-none [-webkit-touch-callout:none]";
@@ -226,7 +223,7 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
   const gaugeStyle = { "--gauge": (gauge / 100).toFixed(2), "--gauge-step": (Math.floor(gauge / 25) / 4).toFixed(2) } as CSSProperties;
 
   return (
-    <section aria-busy={phase === "loading"} className={`${card} flex flex-col gap-4 p-5`}>
+    <section aria-busy={phase === "loading"} className="flex min-w-0 flex-col gap-4">
       <div className="flex items-center justify-between gap-3">
         <p data-ux-key={uxKeyE20261119("01", "remaining")} className="text-base font-bold">
           {copy.remaining(state.remaining as 0 | 1 | 2 | 3)}
@@ -242,7 +239,7 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
             {copy.exhausted}
           </p>
           {state.lastResultPath !== null && (
-            <a data-ux-key={uxKeyE20261119("01", "last_result_link")} href={state.lastResultPath} className={`${buttonPrimary} w-full break-keep px-5`}>
+            <a data-ux-key={uxKeyE20261119("01", "last_result_link")} href={state.lastResultPath} className={`${CALM_PRIMARY} w-full break-keep`}>
               {copy.lastResultLink}
             </a>
           )}
@@ -261,7 +258,7 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
             aria-valuemax={100}
             aria-valuenow={gauge}
             style={gaugeStyle}
-            className="h-5 w-full overflow-hidden rounded-full border border-[var(--color-border)] bg-[var(--color-ink-soft)]"
+            className="h-2 w-full overflow-hidden rounded-sm border border-[var(--color-border)] bg-[var(--color-card)]"
           >
             <div className="h-full w-full origin-left scale-x-[var(--gauge)] bg-[var(--color-text)] transition-transform duration-100 motion-reduce:scale-x-[var(--gauge-step)] motion-reduce:transition-none" />
           </div>
@@ -274,7 +271,7 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
 
           {canShake && (
             <>
-              <button data-ux-key={uxKeyE20261119("01", "shake_start")} type="button" onClick={startShaking} className={`${buttonPrimary} w-full break-keep px-5`}>
+              <button data-ux-key={uxKeyE20261119("01", "shake_start")} type="button" onClick={startShaking} className={`${CALM_PRIMARY} w-full break-keep`}>
                 {copy.shakeStart}
               </button>
               <p data-ux-key={`${UX}permission_note`} className="text-sm leading-relaxed text-[var(--color-muted)]">
@@ -284,7 +281,7 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
           )}
 
           {sensor === "denied" && (
-            <p data-ux-key={`${UX}denied_notice`} role="status" className="flex gap-2 rounded-xl bg-[var(--color-ink-soft)] p-3 text-sm font-bold leading-relaxed">
+            <p data-ux-key={`${UX}denied_notice`} role="status" className="flex gap-2 rounded-calm bg-[var(--color-ink-soft)] p-3 text-sm font-bold leading-relaxed">
               <NoticeIcon kind="alert" />
               {copy.deniedNotice}
             </p>
@@ -294,7 +291,7 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
             <p data-ux-key={uxKeyE20261119("01", "waiting_message")} role="status" className="flex items-center gap-3 text-base">
               <span aria-hidden="true" className="flex gap-1">
                 {[0, 200, 400].map((delay) => (
-                  <span key={delay} style={{ animationDelay: `${delay}ms` }} className="h-2 w-2 rounded-full bg-[var(--color-text)] motion-safe:animate-pulse" />
+                  <span key={delay} style={{ animationDelay: `${delay}ms` }} className="h-2 w-2 rounded-sm bg-[var(--color-text)] motion-safe:animate-pulse" />
                 ))}
               </span>
               {copy.waiting}
@@ -303,19 +300,19 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
 
           {failed ? (
             <>
-              <p data-ux-key={uxKeyE20261119("01", "fail_message")} role="alert" className="flex gap-2 rounded-xl bg-[var(--color-ink-soft)] p-3 text-sm font-bold leading-relaxed">
+              <p data-ux-key={uxKeyE20261119("01", "fail_message")} role="alert" className="flex gap-2 rounded-calm border border-[var(--color-split)] bg-[var(--color-card)] p-3 text-sm font-bold leading-relaxed">
                 <span className="text-[var(--color-split)]">
                   <NoticeIcon kind={phase === "offline" ? "offline" : "alert"} />
                 </span>
                 {phase === "offline" ? copy.failOffline : copy.failServer}
               </p>
-              <button data-ux-key={uxKeyE20261119("01", "retry_button")} type="button" onClick={() => dispatch({ event: { type: "retry" } })} className={`${buttonPrimary} w-full`}>
+              <button data-ux-key={uxKeyE20261119("01", "retry_button")} type="button" onClick={() => dispatch({ event: { type: "retry" } })} className={`${CALM_PRIMARY} w-full break-keep`}>
                 {copy.retry}
               </button>
             </>
           ) : (
             <>
-              <p data-ux-key={`${UX}alt_hint`} className="text-sm leading-relaxed text-[var(--color-muted)]">
+              <p data-ux-key={`${UX}alt_hint`} className="border-t border-[var(--color-line)] pt-4 text-sm leading-relaxed text-[var(--color-muted)]">
                 {copy.altHint}
               </p>
               <button
@@ -323,7 +320,7 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
                 type="button"
                 disabled={phase === "loading"}
                 {...holdWithSound}
-                className={`${sensor === "available" ? buttonOutline : `${buttonPrimary} w-full`} break-keep px-5 ${holdGuard}`}
+                className={`${sensor === "available" ? CALM_OUTLINE : CALM_PRIMARY} w-full break-keep ${holdGuard}`}
               >
                 {copy.holdButton}
               </button>
