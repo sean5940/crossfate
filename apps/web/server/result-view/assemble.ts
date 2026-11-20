@@ -12,13 +12,15 @@ import type { ReportView } from "../open-step/report-view";
 import type { ReactionValue } from "../reactions/reaction-store";
 import { fieldItemOf } from "./fixed-judgments";
 import { pickFortuneSummary } from "./fortune-summary";
-import { pickReactionItems } from "./reaction-items";
+import { personalityBodySentences, selectReactionItems } from "./reaction-items";
 import type { ReactionItem } from "./reaction-items";
 import type { ReadingSentence, ResultReading } from "./result-reading-source";
 import { buildSectionGroups } from "./section-groups";
 import type { ResultSectionGroupMessages, SectionGroupModel } from "./section-groups";
 import { sourceNotesFor } from "./source-notes";
 import type { SourceNoteModel } from "./source-notes";
+import { typeJudgmentSentencesOf } from "./subtype-reading";
+import { SUBTYPE_SYSTEM, WEALTH_SECTION_ID } from "./subtypes";
 import { timingItemKey } from "./timing-item";
 
 // 선택 골든(`selection-snapshot.ts`)이 성격 특징 구획을 이 이름으로 고정했다. 반응 항목 시험이
@@ -33,6 +35,8 @@ export type FoldedSectionModel =
       sentences: readonly string[];
       /** 모양 없는 묶음에 드는 문장 구간. 묶음 없는 구획에는 키가 없다. */
       groupRuns?: readonly SentenceGroupRun[];
+      /** 세부형 문장 묶음 구간(ADR-0039 2.5). 세부형 문장이 없는 구획에는 키가 없다. */
+      subtypeRuns?: readonly SubtypeRun[];
     }
   | { id: string; title: string; kind: "custom"; sourceNotes?: readonly SourceNoteModel[] };
 
@@ -92,6 +96,35 @@ export function sentenceGroupRuns(
   return runs;
 }
 
+/** 세부형 문장이 드는 묶음(ADR-0039 6절). 성격 설명 구획은 `subtype_personality`, 재물 구획은 `subtype_wealth` 다. */
+export type SubtypeGroup = "subtype_personality" | "subtype_wealth";
+
+/** 문장 목록 `[start, end)` 연속 구간 하나가 세부형 묶음 하나에 든다. */
+export interface SubtypeRun {
+  group: SubtypeGroup;
+  start: number;
+  end: number;
+}
+
+/**
+ * 세부형 출처 문장의 연속 구간을 낸다. 이웃한 세부형 문장은 한 구간으로 합치고 다른 문장이 끼면 구간이 갈린다.
+ * `splitAt` 에 든 위치(판정 묶음의 `start`·`end`)에서는 이웃해도 새 구간을 연다. 그래서 구간 하나는 판정 묶음 하나의 안이나 밖에 통째로 든다.
+ */
+export function subtypeRunsOf(
+  sentences: readonly ReadingSentence[],
+  group: SubtypeGroup,
+  splitAt: readonly number[] = [],
+): readonly SubtypeRun[] {
+  const runs: SubtypeRun[] = [];
+  sentences.forEach((sentence, index) => {
+    if (sentence.source.system !== SUBTYPE_SYSTEM) return;
+    const last = runs[runs.length - 1];
+    if (last !== undefined && last.end === index && !splitAt.includes(index)) last.end = index + 1;
+    else runs.push({ group, start: index, end: index + 1 });
+  });
+  return runs;
+}
+
 export interface ResultBodyModel {
   fortuneSummary: { title: string; lines: readonly string[]; birthTimeNotice: string | null };
   /** 유료 안내 자리를 렌더 트리에 둘지. 페이지가 판매 제안(`locale_closed` 면 자리 없음)과 구매 여부로 정한다(ADR-0012 2절·ADR-0021). */
@@ -138,7 +171,7 @@ export function assembleResultBody(input: {
   monetization?: MonetizationSlot;
 }): ResultBodyModel {
   const { reading, isCreator, saved, messages } = input;
-  const items = isCreator ? pickReactionItems(reading.personality.features) : [];
+  const items = isCreator ? selectReactionItems(reading.personality.features) : [];
   const timingKey = timingItemKey(reading.timing.band);
   // 창작자면 반응 묶음이 늘 있다. 성격 특징이 3개 미만이어도 시기 항목을 둘 목록이 필요하다(ADR-0027 2.3).
   const reactions = isCreator
@@ -150,10 +183,12 @@ export function assembleResultBody(input: {
       }
     : null;
 
-  const personalitySentences = [...reading.personality.features.slice(items.length), ...reading.personality.others];
+  const personalitySentences = personalityBodySentences(reading.personality, isCreator ? items : null);
+  // 본문 앞쪽에 남은 특징 문장 수다. 마지막 반응 항목이 다른 특징 문장으로 바뀌어도 수는 같다.
   const personalityRuns = sentenceGroupRuns(personalitySentences, {
     personalityFeatureCount: reading.personality.features.length - items.length,
   });
+  const personalitySubtypeRuns = subtypeRunsOf(personalitySentences, "subtype_personality", runEdgesOf(personalityRuns));
   const personality: FoldedSectionModel[] =
     personalitySentences.length > 0
       ? [
@@ -163,19 +198,21 @@ export function assembleResultBody(input: {
             kind: "sentences",
             sentences: personalitySentences.map((s) => s.text),
             ...(personalityRuns.length > 0 ? { groupRuns: personalityRuns } : {}),
+            ...(personalitySubtypeRuns.length > 0 ? { subtypeRuns: personalitySubtypeRuns } : {}),
           },
         ]
       : [];
 
   // 근거 보기 출처 줄은 성격 설명 전체 → 직업 → 재물 문장 순으로 판정마다 한 번 낸다. 반응 항목으로 옮긴 특징도
   // 넣어야 만든 브라우저와 다른 브라우저의 출처 줄이 같다. 라벨·자체 해석 문구가 ko·en 뿐이라 그 밖 로캘은 내지 않는다.
+  // 세부형 출처 문장은 바꾸기 전 판정 출처로 되돌려 읽는다. 그러지 않으면 `domain:A`·`domain:B` 줄이 사라진다.
   const sourceNotes = isEpicDictionaryLocale(reading.locale)
     ? sourceNotesFor(
         [
-          ...reading.personality.features,
-          ...reading.personality.others,
+          ...typeJudgmentSentencesOf(reading.personality.features, "A"),
+          ...typeJudgmentSentencesOf(reading.personality.others, "A"),
           ...sectionSentencesOf(reading, "domain_d"),
-          ...sectionSentencesOf(reading, "domain_b"),
+          ...typeJudgmentSentencesOf(sectionSentencesOf(reading, WEALTH_SECTION_ID), "B"),
         ],
         reading.locale,
         { showJudgmentName: true },
@@ -188,7 +225,11 @@ export function assembleResultBody(input: {
       return [section.id === "cross_compare" && sourceNotes.length > 0 ? { ...section, sourceNotes } : section];
     }
     if (section.sentences.length === 0) return [];
-    const runs = sentenceGroupRuns(section.sentences, { personalityFeatureCount: 0 });
+    const wealth = section.id === WEALTH_SECTION_ID;
+    const runs = sentenceGroupRuns(wealth ? typeJudgmentSentencesOf(section.sentences, "B") : section.sentences, {
+      personalityFeatureCount: 0,
+    });
+    const subtypeRuns = wealth ? subtypeRunsOf(section.sentences, "subtype_wealth", runEdgesOf(runs)) : [];
     return [
       {
         id: section.id,
@@ -196,6 +237,7 @@ export function assembleResultBody(input: {
         kind: "sentences",
         sentences: section.sentences.map((s) => s.text),
         ...(runs.length > 0 ? { groupRuns: runs } : {}),
+        ...(subtypeRuns.length > 0 ? { subtypeRuns } : {}),
       },
     ];
   });
@@ -225,6 +267,11 @@ export function assembleResultBody(input: {
     luckDeepEntryHref: rewardCard ? null : input.luckDeepEntryHref,
     luckDeepEntryLabel: rewardCard ? null : input.luckDeepEntryLabel,
   };
+}
+
+/** 판정 묶음 구간의 시작·끝 위치. 세부형 구간을 이 위치에서 자른다. */
+function runEdgesOf(runs: readonly SentenceGroupRun[]): number[] {
+  return runs.flatMap((run) => [run.start, run.end]);
 }
 
 /** 읽기 결과에서 id 가 맞는 문장 구획의 문장. 없거나 직접 그리는 구획이면 빈 목록이다. */

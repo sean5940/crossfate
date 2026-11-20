@@ -5,7 +5,7 @@
  * TASK-1·2 몫 TC-epic-20261115-i2-007: 대상 판정의 반응 항목에서 맞다를 저장하면 trait_feedback 이 대상 판정 축 값으로 1건 나가고 출생 입력 값이 없다.
  *
  * 파일 머리 단언: GA4 대역 1건 확인(테스트 계획 1절 「GA4 대역」)과 TC 머리(`TARGET_TRAIT_AXES` 꼴, L 에서 대상 판정 축 반응 항목 고르기).
- * 이 파일은 이 에픽 Key 를 찾지 않아 Key 단언을 두지 않는다. 반응 항목과 축은 기존 함수(`buildResultReading`·`pickReactionItems`·`traitAxisOfSource`)로 고른다.
+ * 이 파일은 이 에픽 Key 를 찾지 않아 Key 단언을 두지 않는다. 반응 항목과 축은 기존 함수(`buildResultReading`·`selectReactionItems`·`traitAxisOfSource`)로 고른다.
  * 이번 증분은 대상 판정이 0개라(TASK-0a, ADR-0040 N절) `TARGET_TRAIT_AXES` 가 비어 머리에서 assertion 으로 멈춘다.
  * 테스트 계획은 이 TC 에 baseline: green 을 달았지만 그 판단은 대상 판정이 있다는 전제였다. 건너뛰게 바꾸지 않고 계획의 메시지를 싣고 실패하게 둔다(하네스 수리 결정 2026-11-18 (3)).
  * 반응 요청은 `POST /api/result-reactions` 를 `handleReactionRequest` 로 넘기는 대역(`createReactionBridge`)으로 받는다.
@@ -84,12 +84,15 @@ describe("반응 저장 이벤트", () => {
     // 머리: L 결과 가운데 반응 항목에 대상 판정 축이 든 첫 결과 r 과 그 항목 i
     const { LEGACY_JUDGMENT_RESULTS_PATH, seedLegacyResults } = await import("@/test-support/legacy-results");
     const { buildResultReading } = await import("@/server/result-view/result-reading");
-    const { pickReactionItems } = await import("@/server/result-view/reaction-items");
+    const { selectReactionItems } = await import("@/server/result-view/reaction-items");
+    const { variantOfSource } = await import("@/server/result-view/subtypes");
     const seeded = await seedLegacyResults(await fixtureDbHandle(), LEGACY_JUDGMENT_RESULTS_PATH);
-    let chosen: { resultId: string; input: (typeof seeded)[number]["input"]; item: { text: string; axis: string } } | null = null;
+    let chosen: { resultId: string; input: (typeof seeded)[number]["input"]; item: { text: string; axis: string; variant: string | undefined } } | null = null;
     for (const row of seeded) {
-      const items = pickReactionItems((await buildResultReading(row.input, "ko", R0())).personality.features);
-      const item = items.map((candidate) => ({ text: candidate.text, axis: traitAxisOfSource(candidate.source) })).find((candidate) => TARGET_TRAIT_AXES.includes(candidate.axis));
+      const items = selectReactionItems((await buildResultReading(row.input, "ko", R0())).personality.features);
+      const item = items
+        .map((candidate) => ({ text: candidate.text, axis: traitAxisOfSource(candidate.source), variant: variantOfSource(candidate.source) as string | undefined }))
+        .find((candidate) => TARGET_TRAIT_AXES.includes(candidate.axis));
       if (item !== undefined) {
         chosen = { resultId: row.resultId, input: row.input, item };
         break;
@@ -130,7 +133,10 @@ describe("반응 저장 이벤트", () => {
     const feedback = eventCalls(probe).filter((call) => call.name === "trait_feedback");
     expect(feedback, "trait_feedback 수").toHaveLength(1);
     const params = customParams(feedback[0] as GtagCall);
-    expect(Object.keys(params).sort(), "trait_feedback 사용자 정의 매개변수 키").toEqual(["axis", "value"]);
+    expect(Object.keys(params).sort(), "trait_feedback 사용자 정의 매개변수 키(variant 는 세부형 항목일 때만)").toEqual(
+      item.variant === undefined ? ["axis", "value"] : ["axis", "value", "variant"],
+    );
+    expect(params.variant, "trait_feedback variant").toBe(item.variant);
     expect(params.axis, "trait_feedback axis").toBe(item.axis);
     expect(TARGET_TRAIT_AXES, "trait_feedback axis 가 TARGET_TRAIT_AXES 안").toContain(params.axis);
     expect(params.value, "trait_feedback value").toBe("yes");

@@ -1,5 +1,5 @@
-import { kstYear } from "@crossfate/axes";
-import { fmt, pack, type Locale } from "@crossfate/narrate";
+import { TYPE_KEYS, kstYear } from "@crossfate/axes";
+import { SUBTYPE_SENTENCES, fmt, pack, type Locale } from "@crossfate/narrate";
 
 import { buildReadingBundle } from "../result-view/result-reading";
 import { SELECTION_FIXTURE_INPUTS, SELECTION_REFERENCE_TIME } from "./selection-snapshot";
@@ -65,6 +65,15 @@ export function listKoreanResultSentences(): readonly KoreanSentence[] {
   const files = { types: ko.types, domains: ko.domains, axes: ko.axes, fortune: ko.fortune, profile: ko.profile };
   for (const [file, dict] of Object.entries(files)) {
     for (const [k, v] of Object.entries(dict)) collect(file, v, [k], raw);
+  }
+
+  // 세부형 문장은 개인 결과의 성격·재물 문장을 바꿔 들어가므로 같은 문체 검사를 받는다(ADR-0039 2.3).
+  for (const typeKey of TYPE_KEYS) {
+    SUBTYPE_SENTENCES.ko[typeKey]?.forEach((set, index) => {
+      for (const section of ["personality", "wealth"] as const) {
+        set[section].forEach((text, i) => raw.push({ key: `subtype.${typeKey}.${index + 1}.${section}[${i}]`, text }));
+      }
+    });
   }
 
   for (const { id, input } of SELECTION_FIXTURE_INPUTS) {

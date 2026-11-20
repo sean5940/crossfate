@@ -5,7 +5,7 @@
 /**
  * 반응 항목의 선택지를 눌러 저장하고 덮어쓰는 흐름을 본다(TC-010, TC-011).
  * 화면의 `fetch` 는 반응 다리(`createReactionBridge`)가 실제 `handleReactionRequest` 로 이어 주고
- * 저장소는 메모리 구현이다. 항목은 대표 결과 R_MAIN 의 읽기에서 `pickReactionItems` 로 만든다.
+ * 저장소는 메모리 구현이다. 항목은 대표 결과 R_MAIN 의 읽기에서 `selectReactionItems` 로 만든다.
  * 루트 vitest 설정에 globals 가 없어서 afterEach(cleanup) 을 직접 둔다.
  */
 
@@ -51,9 +51,9 @@ async function prepare() {
   await expectFixturesReady();
   const { R_MAIN, k1 } = await loadRepresentatives();
   const entries = await loadReadings(["ko"]);
-  const { pickReactionItems } = await import("@/server/result-view/reaction-items");
+  const { selectReactionItems } = await import("@/server/result-view/reaction-items");
   const features = entries.find((entry) => entry.id === R_MAIN)?.readings.ko?.personality.features ?? [];
-  const items = pickReactionItems(features).map(({ itemKey, text }) => ({ itemKey, text }));
+  const items = selectReactionItems(features).map(({ itemKey, text }) => ({ itemKey, text }));
   return { resultId: R_MAIN as string, k1: k1 as string, items };
 }
 

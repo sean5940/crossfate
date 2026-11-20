@@ -1,0 +1,386 @@
+{
+  "baseCommit": "e5642f19b8542d51782f4f6e2f53b55c8b6a25f1",
+  "referenceTime": "2026-11-17T00:00:00+09:00",
+  "rows": [
+    {
+      "id": "legacy-subtype-t01",
+      "input": {
+        "date": "1950-10-18",
+        "gender": "male",
+        "lat": 37.5665,
+        "lon": 126.978,
+        "time": "08:00"
+      },
+      "createdAt": "2026-11-16T15:00:00.000Z",
+      "inputId": "s008"
+    },
+    {
+      "id": "legacy-subtype-t02",
+      "input": {
+        "date": "1951-05-23",
+        "gender": "male",
+        "lat": 37.5665,
+        "lon": 126.978,
+        "time": "02:00"
+      },
+      "createdAt": "2026-11-16T15:00:00.000Z",
+      "inputId": "s014"
+    },
+    {
+      "id": "legacy-subtype-t03",
+      "input": {
+        "date": "1950-08-06",
+        "gender": "male",
+        "lat": 37.5665,
+        "lon": 126.978,
+        "time": "18:00"
+      },
+      "createdAt": "2026-11-16T15:00:00.000Z",
+      "inputId": "s006"
+    },
+    {
+      "id": "legacy-subtype-t04",
+      "input": {
+        "date": "2000-01-25",
+        "gender": "male",
+        "lat": 37.5665,
+        "lon": 126.978,
+        "time": "00:00"
+      },
+      "createdAt": "2026-11-16T15:00:00.000Z",
+      "inputId": "s504"
+    },
+    {
+      "id": "legacy-subtype-t05",
+      "input": {
+        "date": "1952-02-01",
+        "gender": "female",
+        "lat": 37.5665,
+        "lon": 126.978,
+        "time": "03:00"
+      },
+      "createdAt": "2026-11-16T15:00:00.000Z",
+      "inputId": "s021"
+    },
+    {
+      "id": "legacy-subtype-t06",
+      "input": {
+        "date": "1950-02-06",
+        "gender": "female",
+        "lat": 37.5665,
+        "lon": 126.978,
+        "time": "07:00"
+      },
+      "createdAt": "2026-11-16T15:00:00.000Z",
+      "inputId": "s001"
+    },
+    {
+      "id": "legacy-subtype-t07",
+      "input": {
+        "date": "1962-02-13",
+        "gender": "male",
+        "lat": 37.5665,
+        "lon": 126.978,
+        "time": "14:00"
+      },
+      "createdAt": "2026-11-16T15:00:00.000Z",
+      "inputId": "s122"
+    },
+    {
+      "id": "legacy-subtype-t08",
+      "input": {
+        "date": "1958-05-06",
+        "gender": "male",
+        "lat": 37.5665,
+        "lon": 126.978,
+        "time": "12:00"
+      },
+      "createdAt": "2026-11-16T15:00:00.000Z",
+      "inputId": "s084"
+    },
+    {
+      "id": "legacy-subtype-t09",
+      "input": {
+        "date": "1955-08-31",
+        "gender": "female",
+        "lat": 37.5665,
+        "lon": 126.978,
+        "time": "15:00"
+      },
+      "createdAt": "2026-11-16T15:00:00.000Z",
+      "inputId": "s057"
+    },
+    {
+      "id": "legacy-subtype-t10",
+      "input": {
+        "date": "1950-05-26",
+        "gender": "male",
+        "lat": 37.5665,
+        "lon": 126.978,
+        "time": "04:00"
+      },
+      "createdAt": "2026-11-16T15:00:00.000Z",
+      "inputId": "s004"
+    },
+    {
+      "id": "legacy-subtype-t11",
+      "input": {
+        "date": "1968-03-06",
+        "gender": "female",
+        "lat": 37.5665,
+        "lon": 126.978
+      },
+      "createdAt": "2026-11-16T15:00:00.000Z",
+      "inputId": "s183"
+    },
+    {
+      "id": "legacy-subtype-t12",
+      "input": {
+        "date": "1957-05-08",
+        "gender": "male",
+        "lat": 37.5665,
+        "lon": 126.978,
+        "time": "14:00"
+      },
+      "createdAt": "2026-11-16T15:00:00.000Z",
+      "inputId": "s074"
+    },
+    {
+      "id": "legacy-subtype-t13",
+      "input": {
+        "date": "1951-03-12",
+        "gender": "male",
+        "lat": 37.5665,
+        "lon": 126.978,
+        "time": "12:00"
+      },
+      "createdAt": "2026-11-16T15:00:00.000Z",
+      "inputId": "s012"
+    },
+    {
+      "id": "legacy-subtype-t14",
+      "input": {
+        "date": "1950-09-11",
+        "gender": "female",
+        "lat": 37.5665,
+        "lon": 126.978
+      },
+      "createdAt": "2026-11-16T15:00:00.000Z",
+      "inputId": "s007"
+    },
+    {
+      "id": "legacy-subtype-t15",
+      "input": {
+        "date": "1959-08-21",
+        "gender": "female",
+        "lat": 37.5665,
+        "lon": 126.978,
+        "time": "07:00"
+      },
+      "createdAt": "2026-11-16T15:00:00.000Z",
+      "inputId": "s097"
+    },
+    {
+      "id": "legacy-subtype-t16",
+      "input": {
+        "date": "1958-11-04",
+        "gender": "female",
+        "lat": 37.5665,
+        "lon": 126.978,
+        "time": "23:00"
+      },
+      "createdAt": "2026-11-16T15:00:00.000Z",
+      "inputId": "s089"
+    },
+    {
+      "id": "legacy-subtype-t17",
+      "input": {
+        "date": "1955-07-25",
+        "gender": "male",
+        "lat": 37.5665,
+        "lon": 126.978,
+        "time": "08:00"
+      },
+      "createdAt": "2026-11-16T15:00:00.000Z",
+      "inputId": "s056"
+    },
+    {
+      "id": "legacy-subtype-t18",
+      "input": {
+        "date": "1957-02-25",
+        "gender": "male",
+        "lat": 37.5665,
+        "lon": 126.978,
+        "time": "00:00"
+      },
+      "createdAt": "2026-11-16T15:00:00.000Z",
+      "inputId": "s072"
+    },
+    {
+      "id": "legacy-subtype-t19",
+      "input": {
+        "date": "1956-10-03",
+        "gender": "male",
+        "lat": 37.5665,
+        "lon": 126.978,
+        "time": "20:00"
+      },
+      "createdAt": "2026-11-16T15:00:00.000Z",
+      "inputId": "s068"
+    },
+    {
+      "id": "legacy-subtype-t20",
+      "input": {
+        "date": "1975-03-26",
+        "gender": "male",
+        "lat": 37.5665,
+        "lon": 126.978,
+        "time": "02:00"
+      },
+      "createdAt": "2026-11-16T15:00:00.000Z",
+      "inputId": "s254"
+    },
+    {
+      "id": "legacy-subtype-t21",
+      "input": {
+        "date": "1953-11-16",
+        "gender": "female",
+        "lat": 37.5665,
+        "lon": 126.978
+      },
+      "createdAt": "2026-11-16T15:00:00.000Z",
+      "inputId": "s039"
+    },
+    {
+      "id": "legacy-subtype-t22",
+      "input": {
+        "date": "1998-03-07",
+        "gender": "female",
+        "lat": 37.5665,
+        "lon": 126.978,
+        "time": "11:00"
+      },
+      "createdAt": "2026-11-16T15:00:00.000Z",
+      "inputId": "s485"
+    },
+    {
+      "id": "legacy-subtype-t23",
+      "input": {
+        "date": "1972-02-26",
+        "gender": "female",
+        "lat": 37.5665,
+        "lon": 126.978
+      },
+      "createdAt": "2026-11-16T15:00:00.000Z",
+      "inputId": "s223"
+    },
+    {
+      "id": "legacy-subtype-t24",
+      "input": {
+        "date": "1990-08-18",
+        "gender": "female",
+        "lat": 37.5665,
+        "lon": 126.978,
+        "time": "07:00"
+      },
+      "createdAt": "2026-11-16T15:00:00.000Z",
+      "inputId": "s409"
+    },
+    {
+      "id": "legacy-subtype-t25",
+      "input": {
+        "date": "1961-07-10",
+        "gender": "male",
+        "lat": 37.5665,
+        "lon": 126.978,
+        "time": "20:00"
+      },
+      "createdAt": "2026-11-16T15:00:00.000Z",
+      "inputId": "s116"
+    },
+    {
+      "id": "legacy-subtype-t26",
+      "input": {
+        "date": "1963-07-06",
+        "gender": "male",
+        "lat": 37.5665,
+        "lon": 126.978,
+        "time": "16:00"
+      },
+      "createdAt": "2026-11-16T15:00:00.000Z",
+      "inputId": "s136"
+    },
+    {
+      "id": "legacy-subtype-t27",
+      "input": {
+        "date": "1979-07-04",
+        "gender": "female",
+        "lat": 37.5665,
+        "lon": 126.978,
+        "time": "15:00"
+      },
+      "createdAt": "2026-11-16T15:00:00.000Z",
+      "inputId": "s297"
+    },
+    {
+      "id": "legacy-subtype-t28",
+      "input": {
+        "date": "2003-05-07",
+        "gender": "female",
+        "lat": 37.5665,
+        "lon": 126.978,
+        "time": "15:00"
+      },
+      "createdAt": "2026-11-16T15:00:00.000Z",
+      "inputId": "s537"
+    },
+    {
+      "id": "legacy-subtype-t29",
+      "input": {
+        "date": "1954-12-20",
+        "gender": "male",
+        "lat": 37.5665,
+        "lon": 126.978,
+        "time": "14:00"
+      },
+      "createdAt": "2026-11-16T15:00:00.000Z",
+      "inputId": "s050"
+    },
+    {
+      "id": "legacy-subtype-t30",
+      "input": {
+        "date": "1965-09-11",
+        "gender": "male",
+        "lat": 37.5665,
+        "lon": 126.978,
+        "time": "02:00"
+      },
+      "createdAt": "2026-11-16T15:00:00.000Z",
+      "inputId": "s158"
+    },
+    {
+      "id": "legacy-subtype-t31",
+      "input": {
+        "date": "1954-03-04",
+        "gender": "male",
+        "lat": 37.5665,
+        "lon": 126.978,
+        "time": "06:00"
+      },
+      "createdAt": "2026-11-16T15:00:00.000Z",
+      "inputId": "s042"
+    },
+    {
+      "id": "legacy-subtype-t32",
+      "input": {
+        "date": "1954-05-16",
+        "gender": "male",
+        "lat": 37.5665,
+        "lon": 126.978,
+        "time": "20:00"
+      },
+      "createdAt": "2026-11-16T15:00:00.000Z",
+      "inputId": "s044"
+    }
+  ]
+}

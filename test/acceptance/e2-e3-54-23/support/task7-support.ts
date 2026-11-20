@@ -113,14 +113,15 @@ export function switchableReactionStore(base: ReactionStore): SwitchableReaction
 export interface ReactionFixture {
   input: BirthInput;
   reading: Awaited<ReturnType<typeof import("@/server/result-view/result-reading").buildResultReading>>;
-  items: { itemKey: string; text: string; axis: string }[];
+  items: { itemKey: string; text: string; axis: string; variant?: string }[];
   timingItem: { itemKey: string; text: string; axis: "E2" };
 }
 
 /** 한 입력의 결과 읽기에서 반응 묶음이 받는 항목들을 만든다. 시기 칸이 없으면 assertion 으로 멈춘다. */
 export async function buildReactionFixture(input: BirthInput): Promise<ReactionFixture> {
   const { buildResultReading } = await import("@/server/result-view/result-reading");
-  const { pickReactionItems } = await import("@/server/result-view/reaction-items");
+  const { selectReactionItems } = await import("@/server/result-view/reaction-items");
+  const { variantOfSource } = await import("@/server/result-view/subtypes");
   const { timingItemKey, traitAxisOfSource } = await import("@/server/result-view/timing-item");
 
   const reading = await buildResultReading(input, "ko", R0());
@@ -130,7 +131,10 @@ export async function buildReactionFixture(input: BirthInput): Promise<ReactionF
   return {
     input,
     reading,
-    items: pickReactionItems(reading.personality.features).map(({ itemKey, text, source }) => ({ itemKey, text, axis: traitAxisOfSource(source) })),
+    items: selectReactionItems(reading.personality.features).map(({ itemKey, text, source }) => {
+      const variant = variantOfSource(source);
+      return { itemKey, text, axis: traitAxisOfSource(source), ...(variant === undefined ? {} : { variant }) };
+    }),
     timingItem: { itemKey: timingItemKey(timing.band), text: timing.text, axis: "E2" },
   };
 }

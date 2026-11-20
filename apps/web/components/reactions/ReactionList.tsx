@@ -8,6 +8,7 @@ import type { JSX, ReactNode } from "react";
 
 import { resultUxKey } from "@/components/result-layout/ux-key";
 import type { ReactionValue } from "@/server/reactions/reaction-store";
+import type { SubtypeCode } from "@/server/result-view/subtypes";
 import type { TraitAxis } from "@/server/result-view/timing-item";
 
 import { ReactionItem } from "./ReactionItem";
@@ -16,10 +17,12 @@ import type { ReactionMessages } from "./messages";
 // ADR-0027 은 `axis`·`timingItem` 을 필수로 두지만 앞 에픽 인수 시험이 두 칸 없이 그려서 선택 칸으로 둔다.
 // `timingItem` 은 성격 특징 항목 뒤에 시기 항목으로 그린다. `afterTiming` 은 시기 항목 다음에 섹션의 마지막 자식으로 그린다.
 // `axis` 는 항목에 넘겨 저장 뒤 `trait_feedback` 에 싣는다. 없으면 그 항목은 이벤트를 보내지 않는다.
+// `variant` 는 세부형 문장 항목의 세부형 코드다. 있으면 `trait_feedback` 의 `variant` 로 함께 싣는다(ADR-0039 6절).
 export interface ReactionListItem {
   itemKey: string;
   text: string;
   axis?: TraitAxis;
+  variant?: SubtypeCode;
 }
 
 export interface ReactionListProps {
@@ -50,6 +53,7 @@ export function ReactionList(props: ReactionListProps): JSX.Element {
           messages={props.messages}
           endpoint={props.endpoint}
           axis={item.axis}
+          subtypeCode={item.variant}
         />
       ))}
       {props.timingItem && (

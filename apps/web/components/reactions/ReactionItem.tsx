@@ -22,6 +22,7 @@ import { resultUxKey, timingUxKey } from "@/components/result-layout/ux-key";
 import { trackEvent } from "@/lib/analytics/client";
 import type { ReactionRequest } from "@/server/reactions/handle-reaction";
 import type { ReactionValue } from "@/server/reactions/reaction-store";
+import type { SubtypeCode } from "@/server/result-view/subtypes";
 import type { TraitAxis } from "@/server/result-view/timing-item";
 
 import { card } from "../ui";
@@ -44,6 +45,8 @@ export interface ReactionItemProps {
   variant?: ReactionItemVariant;
   /** 이 문장이 나온 소축이다. 빼면 저장해도 `trait_feedback` 을 보내지 않는다. */
   axis?: TraitAxis;
+  /** 세부형 문장 항목의 세부형 코드다. 있으면 `trait_feedback` 에 `variant` 로 싣는다. 시기 항목 모양을 고르는 `variant` 와 다른 칸이다. */
+  subtypeCode?: SubtypeCode;
 }
 
 type ItemPart = "item" | "text" | "yes" | "no" | "saved" | "clear_hint" | "progress" | "error";
@@ -154,6 +157,7 @@ export function ReactionItem(props: ReactionItemProps): JSX.Element {
   const keys = ITEM_KEYS[variant];
   const style = STYLES[variant];
   const axis = props.axis;
+  const subtypeCode = props.subtypeCode;
 
   useEffect(() => {
     if (previousPhase.current === "loading" && state.phase !== "loading") pressedRef.current?.focus();
@@ -166,8 +170,9 @@ export function ReactionItem(props: ReactionItemProps): JSX.Element {
     const value = pendingFeedback.current;
     if (value === null) return;
     pendingFeedback.current = null;
-    if (axis !== undefined) trackEvent("trait_feedback", { axis, value });
-  }, [state, axis]);
+    if (axis === undefined) return;
+    trackEvent("trait_feedback", subtypeCode === undefined ? { axis, value } : { axis, value, variant: subtypeCode });
+  }, [state, axis, subtypeCode]);
 
   async function onPress(value: ReactionValue, button: HTMLButtonElement) {
     if (requesting.current || loading) return;
