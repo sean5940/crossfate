@@ -37,7 +37,7 @@ function renderPanel() {
   const { container } = render(
     <OmikujiDrawPanel remaining={3} lastResultPath={null} copy={OMIKUJI_DRAW_COPY_KO} sound={sound} storage={storage} />,
   );
-  const holdButton = container.querySelector('[data-ux-key="ux.omikuji_draw_i4.01.hold_draw"]');
+  const holdButton = container.querySelector('[data-ux-key="ux.epic_20261119.01.hold_draw"]');
   if (holdButton === null) throw new Error("꾹 눌러서 뽑기 버튼이 없다");
   return { container, sound, holdButton };
 }
@@ -46,10 +46,10 @@ describe("뽑기 판의 소리·진동 자리", () => {
   it("남은 뽑기 3번으로 그리면 소리·진동 켜기 토글이 하나 그려지고 꺼짐이다", () => {
     const { container } = renderPanel();
 
-    const toggles = container.querySelectorAll('[data-ux-key="ux.omikuji_draw_i4.01.sound_toggle"]');
+    const toggles = container.querySelectorAll('[data-ux-key="ux.epic_20261119.01.sound_toggle"]');
     expect(toggles).toHaveLength(1);
     expect(toggles[0]?.getAttribute("aria-pressed")).toBe("false");
-    expect(container.querySelector('[data-ux-key="ux.omikuji_draw.01.remaining"]')?.textContent).toBe("오늘 남은 뽑기 3번");
+    expect(container.querySelector('[data-ux-key="ux.epic_20261119.01.remaining"]')?.textContent).toBe("오늘 남은 뽑기 3번");
   });
 
   it("그리고 나면 넘긴 저장소에서 소리 선택을 한 번 읽고 소리 게이트를 하나 만든다", () => {
@@ -80,7 +80,7 @@ describe("뽑기 판의 소리·진동 자리", () => {
 
   it("토글을 켜면 저장한 뒤 파일을 받고 소리를 열되 소리를 내지 않고 끄면 더 부르지 않는다", () => {
     const { container, sound } = renderPanel();
-    const toggle = container.querySelector('[data-ux-key="ux.omikuji_draw_i4.01.sound_toggle"]');
+    const toggle = container.querySelector('[data-ux-key="ux.epic_20261119.01.sound_toggle"]');
     if (toggle === null) throw new Error("토글이 없다");
 
     fireEvent.click(toggle);

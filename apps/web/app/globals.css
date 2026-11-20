@@ -175,6 +175,61 @@ body {
   }
 }
 
+/*
+ * 뽑기 화면의 산통(UXDR-0039).
+ *
+ * 흔들림 단계에서는 통이 바닥 가운데를 축으로 기울었다 돌아오며 끝마다 덜컥인다.
+ * 막대 단계에서는 뽑힌 막대가 통 안에서 올라온다. 각도·주기·거리·시간은
+ * PullBucket.tsx 가 STAGE_MOTION 에서 CSS 변수로 넘긴다. 움직임 줄이기면
+ * data-motion 이 reduced 라 걸리지 않고, 미디어 질의로도 한 번 더 멈춘다.
+ */
+.bucket-body,
+.bucket-pulled {
+  transform-box: fill-box;
+}
+
+.bucket-body {
+  transform-origin: 50% 100%;
+}
+
+[data-motion="full"][data-stage="shake"] .bucket-body {
+  animation: bucket-shake var(--bucket-period) linear infinite;
+}
+
+[data-motion="full"] .bucket-pulled {
+  animation: bucket-rise var(--bucket-rise-time) var(--bucket-ease) both;
+}
+
+@keyframes bucket-shake {
+  0%,
+  50%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: rotate(var(--bucket-angle)) translateY(calc(var(--bucket-jolt) * -1));
+  }
+  75% {
+    transform: rotate(calc(var(--bucket-angle) * -1)) translateY(calc(var(--bucket-jolt) * -1));
+  }
+}
+
+@keyframes bucket-rise {
+  from {
+    transform: translateY(var(--bucket-rise));
+  }
+  to {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bucket-body,
+  .bucket-pulled {
+    animation: none;
+  }
+}
+
 /* 인쇄할 때는 계약 내용 구획만 나오게 한다. 구획과 그 조상·자손을 뺀 나머지는
    자리까지 없애 빈 쪽이 따라 나오지 않게 한다. 인쇄 버튼도 숨긴다. */
 @media print {

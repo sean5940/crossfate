@@ -7,6 +7,8 @@ const QUERY = "(prefers-reduced-motion: reduce)";
 function subscribe(onChange: () => void): () => void {
   if (typeof window.matchMedia !== "function") return () => {};
   const media = window.matchMedia(QUERY);
+  // 변경 알림을 못 다는 matchMedia 면 처음 읽은 값을 그대로 쓴다.
+  if (typeof media.addEventListener !== "function") return () => {};
   media.addEventListener("change", onChange);
   return () => media.removeEventListener("change", onChange);
 }
