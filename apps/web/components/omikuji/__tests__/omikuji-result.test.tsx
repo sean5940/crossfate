@@ -21,12 +21,18 @@ import { OmikujiDrawTracker } from "../OmikujiDrawTracker";
 import { OmikujiResult } from "../OmikujiResult";
 import { OmikujiResultActions } from "../OmikujiResultActions";
 import { OmikujiSajuCta } from "../OmikujiSajuCta";
+import { uxKeyE20261119, uxKeyI3, uxKeyI4, type EpicKeyElement } from "../ux-key";
 
 vi.mock("next/font/local", () => ({ default: () => ({ className: "brush" }) }));
 
-/** i4 로 옮긴 Key 여덟 개와 새 Key 다. 시조 줄·할 일 줄·본편 길 Key 는 앞 증분(i3) 그대로다. */
-const MOVED_KEYS = ["grade_name", "result_art", "ink_art", "reading", "save_image", "redraw", "redraw_past"];
-const KEY = (element: string) => `ux.omikuji_draw_i${MOVED_KEYS.includes(element) ? 4 : 3}.02.${element}`;
+/** 레지스트리 요소는 이 에픽(epic-20261119) Key 다. 시조 줄은 앞 증분(i3), 지난 결과의 다시 뽑기는 i4 Key 그대로다. */
+const SIJO_KEYS = ["sijo_chojang", "sijo_jungjang", "sijo_jongjang"];
+const KEY = (element: string) =>
+  SIJO_KEYS.includes(element)
+    ? uxKeyI3("02", element)
+    : element === "redraw_past"
+      ? uxKeyI4("02", element)
+      : uxKeyE20261119("02", element as EpicKeyElement<"02">);
 const DRAW_PATH = "/omikuji";
 const BIRTH_PATH = "/birth";
 
@@ -111,8 +117,8 @@ describe("결과 본문 구성", () => {
     expect(seals[0]?.textContent).toBe(GRADE_NAMES[grade]);
 
     expect(byKey(container, "reading").map((node) => node.textContent)).toEqual([view.verse.reading]);
-    expect(byKey(container, "todo_line").map((node) => node.textContent)).toEqual([`오늘 해 볼 일: ${view.verse.todo}`]);
-    expect(byKey(container, "saju_cta").map((node) => node.textContent)).toEqual(["생년월일로 교차운세 보기"]);
+    expect(byKey(container, "today_task").map((node) => node.textContent)).toEqual([`오늘 해 볼 일: ${view.verse.todo}`]);
+    expect(byKey(container, "main_path").map((node) => node.textContent)).toEqual(["생년월일로 교차운세 보기"]);
   });
 
   it.each([
@@ -201,7 +207,7 @@ describe("본편 길", () => {
   it("본편 길을 그냥 누르면 브라우저 이동을 막고 생년월일 입력으로 한 번 이동한다", () => {
     const { container } = renderResult(viewOf("jungun"));
 
-    const notPrevented = fireEvent.click(byKey(container, "saju_cta")[0] as Element);
+    const notPrevented = fireEvent.click(byKey(container, "main_path")[0] as Element);
 
     expect(notPrevented).toBe(false);
     expect(assign.mock.calls).toEqual([[BIRTH_PATH]]);
@@ -210,7 +216,7 @@ describe("본편 길", () => {
   it("본편 길을 Ctrl 을 누른 채 누르면 직접 이동하지 않고 브라우저 기본 동작에 맡긴다", () => {
     const { container } = renderResult(viewOf("jungun"));
 
-    const notPrevented = fireEvent.click(byKey(container, "saju_cta")[0] as Element, { ctrlKey: true });
+    const notPrevented = fireEvent.click(byKey(container, "main_path")[0] as Element, { ctrlKey: true });
 
     expect(notPrevented).toBe(true);
     expect(assign).not.toHaveBeenCalled();

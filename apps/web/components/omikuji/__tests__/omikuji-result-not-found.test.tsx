@@ -10,11 +10,13 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { OMIKUJI_RESULT_COPY_KO } from "../copy";
 import { OmikujiResultNotFound } from "../OmikujiResultNotFound";
+import { uxKeyE20261119, uxKeyI3, type EpicKeyElement } from "../ux-key";
 
 afterEach(cleanup);
 
-/** 제목·링크 Key 는 이 증분(i4)으로 옮겼고 안내 Key 는 앞 증분(i3) 그대로다. */
-const KEY = (element: string) => `ux.omikuji_draw_i${element === "not_found_message" ? 3 : 4}.02.${element}`;
+/** 제목·링크 Key 는 이 에픽(epic-20261119)으로 옮겼고 안내 Key 는 앞 증분(i3) 그대로다. */
+const KEY = (element: string) =>
+  element === "not_found_message" ? uxKeyI3("02", element) : uxKeyE20261119("02", element as EpicKeyElement<"02">);
 const GRADE_NAMES = ["대운", "중운", "소운", "보통", "소흉", "중흉", "대흉"];
 
 describe("결과 찾을 수 없음 화면", () => {
