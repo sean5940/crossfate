@@ -90,17 +90,39 @@ describe("세부형 문장을 넣는 반응 항목 고르기", () => {
   });
 });
 
-describe("select reaction items for stub", () => {
-  const others = [subtypeSentence(0), subtypeSentence(1)];
-  const lists: [string, ReadingSentence[]][] = [
-    ["특징 문장 2개", features(2)],
-    ["특징 문장 3개", features(3)],
-    ["특징 문장 6개", features(6)],
-    ["세부형 문장이 뒤에 있는 목록", [...features(4), subtypeSentence(2), subtypeSentence(3)]],
-  ];
+describe("select reaction items for", () => {
+  const others = [subtypeSentence(3), subtypeSentence(0), subtypeSentence(1)];
 
-  it.each(lists)("select reaction items for stub equals select reaction items: %s", (_name, list) => {
+  it("특징 문장이 2개면 others 에 후보가 있어도 항목을 내지 않는다", () => {
+    expect(selectReactionItemsFor({ features: features(2), others })).toEqual([]);
+  });
+
+  it("특징 문장이 모두 소축 문장이면 others 에서 slot 이 가장 작은 세부형 문장이 마지막 자리로 간다", () => {
+    const items = selectReactionItemsFor({ features: features(6), others });
+
+    expect(items.map((i) => i.text)).toEqual(["문장0", "문장1", "문장2", "세부형0"]);
+    expect(items[3]?.itemKey).toBe(`${SUBTYPE_SYSTEM}:t01-1:0`);
+  });
+
+  it("특징 문장이 3개면 3개 항목의 마지막 자리가 바뀐다", () => {
+    const items = selectReactionItemsFor({ features: features(3), others });
+
+    expect(items.map((i) => i.text)).toEqual(["문장0", "문장1", "세부형0"]);
+  });
+
+  it("others 에 세부형 문장이 없으면 지금 항목 그대로다", () => {
+    const plain = [{ text: "기타", source: { system: "domain", verdict: "A_positive", slot: 0 } }];
+
+    expect(selectReactionItemsFor({ features: features(5), others: plain })).toEqual(pickReactionItems(features(5)));
+  });
+
+  it("특징 문장에 세부형 문장이 있으면 select reaction items 와 같다", () => {
+    const list = [...features(4), subtypeSentence(2), subtypeSentence(3)];
+
     expect(selectReactionItemsFor({ features: list, others })).toEqual(selectReactionItems(list));
+    expect(selectReactionItemsFor({ features: [...features(3), subtypeSentence(2)], others })).toEqual(
+      pickReactionItems([...features(3), subtypeSentence(2)]),
+    );
   });
 });
 
@@ -125,5 +147,19 @@ describe("성격 설명 본문 문장", () => {
     const items = selectReactionItems(personality.features);
 
     expect(personalityBodySentences(personality, items).map((s) => s.text)).toEqual(["문장3", "기타"]);
+  });
+
+  it("others 의 세부형 문장이 반응 항목이 되면 본문에서 빠지고 자리를 내준 특징 문장이 남는다", () => {
+    const withCandidate = [...others, subtypeSentence(0), subtypeSentence(1)];
+    const personality = { features: features(5), others: withCandidate };
+    const items = selectReactionItemsFor(personality);
+
+    expect(items.map((i) => i.text)).toEqual(["문장0", "문장1", "문장2", "세부형0"]);
+    expect(personalityBodySentences(personality, items).map((s) => s.text)).toEqual([
+      "문장3",
+      "문장4",
+      "기타",
+      "세부형1",
+    ]);
   });
 });
