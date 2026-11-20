@@ -5,6 +5,7 @@
  * `spawnSync` 로 돌리고 그 JSON 리포트를 읽는다. 이름 거르기가 있으면 `-t <정규식>` 을 더한다.
  * 자식 환경에서 `GA4_MEASUREMENT_ID`·`GLOBAL_LAUNCH`·`ENABLED_LOCALES` 를 지운다.
  * 부모 vitest 가 남긴 `VITEST*` 변수도 지운다(자식 vitest 가 자기를 작업자 프로세스로 오인하지 않게).
+ * 일꾼 수 상한(`VITEST_MAX_*`·`VITEST_MIN_*`)만 남긴다.
  * 경로 목록에 `epic-20261104` 가 든 경로가 있으면 던진다(자기 자신을 다시 돌리지 않는다).
  *
  * 읽은 리포트마다 거짓 통과를 막는 단언(`assertReportSane`)을 먼저 건다:
@@ -49,6 +50,12 @@ export type ChildRun = {
 
 const CLEARED_ENV = ["GA4_MEASUREMENT_ID", "GLOBAL_LAUNCH", "ENABLED_LOCALES"];
 
+/**
+ * 일꾼 수 상한 변수다. 이 변수는 지우지 않고 자식에게 넘긴다.
+ * 지우면 자식 vitest 가 코어 수만큼 일꾼을 띄운다. 2026-11-20 부모가 일꾼 2개로 묶인 실행에서 자식이 7개를 띄웠다.
+ */
+const WORKER_LIMIT_ENV = /^VITEST_(MAX|MIN)_(WORKERS|FORKS|THREADS)$/;
+
 /** 경로 목록을 자식 vitest 로 한 번 돌리고 리포트를 읽는다. 단언은 하지 않는다. */
 export function runChildTests(paths: readonly string[], opts: { namePattern?: string } = {}): ChildRun {
   const self = paths.filter((path) => path.includes("epic-20261104"));
@@ -58,7 +65,7 @@ export function runChildTests(paths: readonly string[], opts: { namePattern?: st
   const reportPath = join(mkdtempSync(join(tmpdir(), "epic-20261104-child-")), "report.json");
   const env: NodeJS.ProcessEnv = { ...process.env };
   for (const name of CLEARED_ENV) delete env[name];
-  for (const name of Object.keys(env)) if (name.startsWith("VITEST")) delete env[name];
+  for (const name of Object.keys(env)) if (name.startsWith("VITEST") && !WORKER_LIMIT_ENV.test(name)) delete env[name];
 
   const args = ["pnpm", "test", ...paths, "--reporter=json", `--outputFile.json=${reportPath}`];
   if (opts.namePattern !== undefined) args.push("-t", opts.namePattern);

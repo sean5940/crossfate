@@ -52,7 +52,8 @@ it("prior-acceptance-inventory.json 을 뽑는다", () => {
   const reportPath = join(mkdtempSync(join(tmpdir(), "prior-acceptance-")), "report.json");
   const env: NodeJS.ProcessEnv = { ...process.env };
   for (const name of ["GA4_MEASUREMENT_ID", "GLOBAL_LAUNCH", "ENABLED_LOCALES"]) delete env[name];
-  for (const name of Object.keys(env)) if (name.startsWith("VITEST")) delete env[name];
+  // 일꾼 수 상한(VITEST_MAX_*·VITEST_MIN_*)은 남긴다. 지우면 자식 vitest 가 코어 수만큼 일꾼을 띄운다.
+  for (const name of Object.keys(env)) if (name.startsWith("VITEST") && !/^VITEST_(MAX|MIN)_(WORKERS|FORKS|THREADS)$/.test(name)) delete env[name];
 
   const child = spawnSync("corepack", ["pnpm", "test", ...PRIOR_PATHS, "--reporter=json", `--outputFile.json=${reportPath}`], {
     cwd: ROOT,
