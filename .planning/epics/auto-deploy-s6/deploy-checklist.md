@@ -15,9 +15,9 @@
 
 | 항목 | 상태 | 확인 시각 | 근거 |
 |---|---|---|---|
-| 준비 1 API 토큰·계정 id | 미확인 | | 적을 것: 무인 세션이 쓰는 Cloudflare API 토큰에 Workers 쓰기와 D1 쓰기 권한이 있는지, 계정 id 가 등록부 자리에 있는지(값은 적지 않는다). `corepack pnpm --filter @crossfate/web release:doctor` 가 `deploy_doctor ok` 를 낸 시각 |
-| 준비 2 미리보기 D1·주소 | 미확인 | | 적을 것: 미리보기 D1 을 만든 시각. `apps/web/wrangler.jsonc` `env.preview` 의 `database_id`(자리 표시 `REPLACE_WITH_PREVIEW_D1_ID`)와 `apps/web/release.config.json` 의 `previewOrigin`·`d1.preview` 를 채워 머지한 PR 번호 |
-| 준비 3 미리보기 시크릿 | 미확인 | | 적을 것: 미리보기 Worker(`crossfate-preview`)에 운영 Worker 와 같은 이름의 시크릿을 시험 값으로 넣은 시각. `wrangler secret list --env preview` 로 이름만 대조한 결과 |
+| 준비 1 API 토큰·계정 id | 확인 | 2026-11-20 09:11 KST | S6 첫 실행의 사전 점검 단계가 통과했다(실행기 기록 `doctor` 단계 끝 시각 00:11:36Z). 원래 적을 것: 무인 세션이 쓰는 Cloudflare API 토큰에 Workers 쓰기와 D1 쓰기 권한이 있는지, 계정 id 가 등록부 자리에 있는지(값은 적지 않는다). `corepack pnpm --filter @crossfate/web release:doctor` 가 `deploy_doctor ok` 를 낸 시각 |
+| 준비 2 미리보기 D1·주소 | 확인 | 2026-11-20 09:30 KST | 미리보기 D1(`crossfate-preview-db`)을 만들고 id 와 `previewOrigin`(`https://crossfate-preview.green5940.workers.dev`)을 채운 PR 이 이 변경이다. 이관 0001~0012 를 적용했고 Worker `crossfate-preview` 를 첫 배포했다(버전 5f68144d, `/`·`/omikuji`·`/en` 200). 원래 적을 것: 미리보기 D1 을 만든 시각. `apps/web/wrangler.jsonc` `env.preview` 의 `database_id`(자리 표시 `REPLACE_WITH_PREVIEW_D1_ID`)와 `apps/web/release.config.json` 의 `previewOrigin`·`d1.preview` 를 채워 머지한 PR 번호 |
+| 준비 3 미리보기 시크릿 | 부분 확인 | 2026-11-20 09:32 KST | 시험 값으로 `PAYMENT_MODE=dev`·`OWNER_SECRET`·`GLOBAL_LAUNCH`·`ENABLED_LOCALES` 넷만 넣었다(`wrangler secret list --env preview` 로 이름 확인). 운영의 나머지 시크릿(포트원·사이트 인증·달력 단계)은 넣지 않았다. 결제는 개발용 어댑터를 쓴다. 원래 적을 것: 미리보기 Worker(`crossfate-preview`)에 운영 Worker 와 같은 이름의 시크릿을 시험 값으로 넣은 시각. `wrangler secret list --env preview` 로 이름만 대조한 결과 |
 | 준비 4 Time Travel 창 | 미확인 | | 적을 것: 운영 D1 의 Time Travel 보존 기간(일)과 그것을 읽은 시각 |
 | 첫 자동 배포 확인 | 미확인 | | 적을 것: 이 에픽 root 가 main 에 병합된 뒤 S6 첫 차례가 운영 반영까지 끝난 시각. Product `epics/auto-deploy-s6/release-report.md` 의 시각 셋(병합 커밋·미리보기 스모크 통과·운영 반영 끝)과 사람 승인 기록 수 0. 운영 활성 배포가 그 병합 커밋의 판인지. 운영 주소 `/` 가 5xx 없이 열리는지(TC-auto-deploy-s6-014 서명) |
 

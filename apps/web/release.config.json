@@ -1,6 +1,6 @@
 {
   "productionOrigin": "https://crossfate.app",
-  "previewOrigin": "https://crossfate-preview.<운영자가 채움>.workers.dev",
+  "previewOrigin": "https://crossfate-preview.green5940.workers.dev",
   "previewEnv": "preview",
   "d1": {
     "production": "crossfate-db",
