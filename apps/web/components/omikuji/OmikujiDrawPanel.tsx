@@ -5,6 +5,7 @@
  * 서버 렌더에서는 센서 판정 전이라 「흔들기 시작」 을 그리지 않고 마운트 뒤에 판정한다.
  * 요청 키는 렌더가 아니라 게이지를 채운 이벤트 처리기에서 만든다. 「다시 시도」 는 같은 요청 키로 한 번 보낸다.
  * 응답이 `replay` 여도 새 발급 표시를 남긴다(ADR-0042 2.3).
+ * 발급 응답이 와도 곧바로 옮기지 않고 산통 연출(ADR-0047 2.3)이 끝난 뒤에 결과로 간다.
  *
  * 소리·진동(ADR-0042 6절): 서버 렌더와 첫 클라이언트 렌더가 같은 글을 내도록 처음에는 꺼짐으로 그린다.
  * 저장된 선택은 마운트 뒤에 읽고 플레이어와 게이트도 그때 만든다. 켜짐 여부는 처리기가 ref 로 읽고 렌더는 상태만 쓴다.
@@ -19,8 +20,10 @@ import { useCallback, useEffect, useReducer, useRef, useState, type CSSPropertie
 import { buttonPrimary, card } from "../ui";
 import { OMIKUJI_DRAW_COPY_KO, type OmikujiDrawCopy } from "./copy";
 import { postDraw, rememberFreshDraw } from "./draw-client";
+import { drawStageReducer, initialDrawStage, pullDurationMs, shakeEndDelayMs } from "./draw-stage";
 import { drawPageReducer, gaugeValue, initialDrawPageState, type DrawPageEvent, type DrawPageState } from "./draw-state";
 import { motionSupport, requestMotionPermission } from "./gauge";
+import { PullBucket } from "./PullBucket";
 import {
   createFeedbackGate,
   createSoundPlayer,
@@ -31,8 +34,9 @@ import {
 } from "./sound";
 import { SoundToggle } from "./SoundToggle";
 import { useHoldPress, type HoldPressHandlers } from "./use-hold-press";
+import { usePrefersReducedMotion } from "./use-reduced-motion";
 import { useShakeSensor } from "./use-shake-sensor";
-import { uxKeyI3, uxKeyI4 } from "./ux-key";
+import { uxKeyE20261119 } from "./ux-key";
 
 export interface OmikujiDrawPanelProps {
   remaining: number;
@@ -48,7 +52,6 @@ export interface OmikujiDrawPanelProps {
 }
 
 const UX = "ux.omikuji_draw.01.";
-const KEY_I3 = (element: string) => uxKeyI3("01", element);
 
 /** 게이지를 100 에 닿게 한 이벤트에만 새 요청 키를 붙인다. */
 type PanelAction = { event: DrawPageEvent; requestKey?: string };
@@ -98,6 +101,13 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
   const soundOnRef = useRef(false);
   const playerRef = useRef<SoundPlayer | null>(null);
   const gateRef = useRef<FeedbackGate | null>(null);
+  const reducedMotion = usePrefersReducedMotion();
+  // 산통 연출 단계다. 뽑기 판 상태(phase)와 따로 두고 연출 동안 판은 loading 에 머문다.
+  const [drawStage, stageDispatch] = useReducer(drawStageReducer, undefined, initialDrawStage);
+  const beganKey = useRef<string | null>(null);
+  const shakeStartedAt = useRef(0);
+  const issued = useRef<{ entry: Parameters<typeof rememberFreshDraw>[0]; resultPath: string } | null>(null);
+  const finished = useRef(false);
 
   const fill = useCallback((type: "shake_progress" | "hold_progress", gauge: number) => {
     dispatch({ event: { type, gauge }, requestKey: gauge >= 100 ? crypto.randomUUID() : undefined });
@@ -130,20 +140,49 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
     if (state.phase !== "loading" || state.requestKey === null || state.input === null || sending.current) return;
     sending.current = true;
     const input = state.input;
+    // 연출은 요청 키마다 한 번 시작한다. 「다시 시도」 는 같은 키라 흔들지 않고 응답이 오면 막대 단계로 간다.
+    if (beganKey.current !== state.requestKey) {
+      beganKey.current = state.requestKey;
+      shakeStartedAt.current = performance.now();
+      stageDispatch({ type: "begin", motion: reducedMotion ? "reduced" : "full" });
+    }
     void postDraw(state.requestKey, undefined, endpoint).then((result) => {
       if (result.kind === "issued") {
         const { kstDay, drawIndex, remaining, resultPath, visit } = result.body;
-        rememberFreshDraw({ kstDay, drawIndex, input, visit });
+        // 결과로는 연출이 끝난 뒤에 간다(아래 done 효과).
+        issued.current = { entry: { kstDay, drawIndex, input, visit }, resultPath };
         dispatch({ event: { type: "issued", remaining } });
         gateRef.current?.onIssued();
-        router.replace(resultPath);
+        stageDispatch({ type: "response_ok" });
         return;
       }
       sending.current = false;
+      stageDispatch({ type: "response_failed" });
       if (result.kind === "exhausted") dispatch({ event: { type: "exhausted", lastResultPath: result.body.lastResultPath } });
       else dispatch({ event: { type: result.kind } });
     });
-  }, [state.phase, state.requestKey, state.input, endpoint, router]);
+  }, [state.phase, state.requestKey, state.input, endpoint, reducedMotion]);
+
+  // 응답이 오면 흔들림은 오가던 한 번을 마저 오간 끝에서 멈춘다. 막대 단계는 올라와 머문 시간이 지나면 끝난다.
+  // 마운트를 떠나면 타이머를 지운다.
+  useEffect(() => {
+    if (drawStage.stage === "shake" && drawStage.responded) {
+      const timer = setTimeout(() => stageDispatch({ type: "shake_end" }), shakeEndDelayMs(performance.now() - shakeStartedAt.current));
+      return () => clearTimeout(timer);
+    }
+    if (drawStage.stage === "pull") {
+      const timer = setTimeout(() => stageDispatch({ type: "pull_end" }), pullDurationMs(drawStage.motion));
+      return () => clearTimeout(timer);
+    }
+  }, [drawStage]);
+
+  // 연출이 끝나면 새 발급 표시를 남기고 결과로 한 번만 간다. 라우터가 렌더마다 새 객체여도 두 번 가지 않는다.
+  useEffect(() => {
+    if (drawStage.stage !== "done" || issued.current === null || finished.current) return;
+    finished.current = true;
+    rememberFreshDraw(issued.current.entry);
+    router.replace(issued.current.resultPath);
+  }, [drawStage.stage, router]);
 
   // 브라우저는 사용자가 누른 처리기 안에서 연 소리만 재생하게 해 준다. 그래서 켜짐이면 누를 때 소리를 연다.
   const unlockIfOn = () => {
@@ -189,19 +228,21 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
   return (
     <section aria-busy={phase === "loading"} className={`${card} flex flex-col gap-4 p-5`}>
       <div className="flex items-center justify-between gap-3">
-        <p data-ux-key={`${UX}remaining`} className="text-base font-bold">
+        <p data-ux-key={uxKeyE20261119("01", "remaining")} className="text-base font-bold">
           {copy.remaining(state.remaining as 0 | 1 | 2 | 3)}
         </p>
         {phase !== "exhausted" && <SoundToggle label={copy.soundToggle} on={soundOn} onChange={onSoundChange} />}
       </div>
 
+      <PullBucket stage={drawStage.stage} motion={reducedMotion ? "reduced" : "full"} />
+
       {phase === "exhausted" ? (
         <>
-          <p data-ux-key={`${UX}exhausted_message`} role="status" className="text-base leading-relaxed">
+          <p data-ux-key={uxKeyE20261119("01", "sold_out_message")} role="status" className="text-base leading-relaxed">
             {copy.exhausted}
           </p>
           {state.lastResultPath !== null && (
-            <a data-ux-key={`${UX}last_result_link`} href={state.lastResultPath} className={`${buttonPrimary} w-full break-keep px-5`}>
+            <a data-ux-key={uxKeyE20261119("01", "last_result_link")} href={state.lastResultPath} className={`${buttonPrimary} w-full break-keep px-5`}>
               {copy.lastResultLink}
             </a>
           )}
@@ -213,7 +254,7 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
           </p>
 
           <div
-            data-ux-key={`${UX}gauge`}
+            data-ux-key={uxKeyE20261119("01", "gauge")}
             role="progressbar"
             aria-label={copy.gaugeLabel}
             aria-valuemin={0}
@@ -233,7 +274,7 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
 
           {canShake && (
             <>
-              <button data-ux-key={`${UX}shake_start`} type="button" onClick={startShaking} className={`${buttonPrimary} w-full break-keep px-5`}>
+              <button data-ux-key={uxKeyE20261119("01", "shake_start")} type="button" onClick={startShaking} className={`${buttonPrimary} w-full break-keep px-5`}>
                 {copy.shakeStart}
               </button>
               <p data-ux-key={`${UX}permission_note`} className="text-sm leading-relaxed text-[var(--color-muted)]">
@@ -250,7 +291,7 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
           )}
 
           {phase === "loading" && (
-            <p data-ux-key={KEY_I3("waiting_message")} role="status" className="flex items-center gap-3 text-base">
+            <p data-ux-key={uxKeyE20261119("01", "waiting_message")} role="status" className="flex items-center gap-3 text-base">
               <span aria-hidden="true" className="flex gap-1">
                 {[0, 200, 400].map((delay) => (
                   <span key={delay} style={{ animationDelay: `${delay}ms` }} className="h-2 w-2 rounded-full bg-[var(--color-text)] motion-safe:animate-pulse" />
@@ -262,13 +303,13 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
 
           {failed ? (
             <>
-              <p data-ux-key={KEY_I3("fail_message")} role="alert" className="flex gap-2 rounded-xl bg-[var(--color-ink-soft)] p-3 text-sm font-bold leading-relaxed">
+              <p data-ux-key={uxKeyE20261119("01", "fail_message")} role="alert" className="flex gap-2 rounded-xl bg-[var(--color-ink-soft)] p-3 text-sm font-bold leading-relaxed">
                 <span className="text-[var(--color-split)]">
                   <NoticeIcon kind={phase === "offline" ? "offline" : "alert"} />
                 </span>
                 {phase === "offline" ? copy.failOffline : copy.failServer}
               </p>
-              <button data-ux-key={KEY_I3("retry_button")} type="button" onClick={() => dispatch({ event: { type: "retry" } })} className={`${buttonPrimary} w-full`}>
+              <button data-ux-key={uxKeyE20261119("01", "retry_button")} type="button" onClick={() => dispatch({ event: { type: "retry" } })} className={`${buttonPrimary} w-full`}>
                 {copy.retry}
               </button>
             </>
@@ -278,7 +319,7 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
                 {copy.altHint}
               </p>
               <button
-                data-ux-key={uxKeyI4("01", "hold_draw")}
+                data-ux-key={uxKeyE20261119("01", "hold_draw")}
                 type="button"
                 disabled={phase === "loading"}
                 {...holdWithSound}

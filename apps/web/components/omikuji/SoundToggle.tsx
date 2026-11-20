@@ -10,7 +10,7 @@
 
 import type { JSX } from "react";
 
-import { uxKeyI4 } from "./ux-key";
+import { uxKeyE20261119 } from "./ux-key";
 
 /** 스피커 몸통에 사선을 그은 꼴(꺼짐)과 소리 파동 두 줄을 더한 꼴(켜짐)이다. 장식이라 읽지 않는다. */
 const SPEAKER = "M2.5 6h2.5l3.5-3v10l-3.5-3h-2.5z";
@@ -28,7 +28,7 @@ const ON_STYLE = "border-[var(--color-text)] bg-[var(--color-ink-soft)] shadow-[
 export function SoundToggle(props: { label: string; on: boolean; onChange(on: boolean): void }): JSX.Element {
   const { label, on, onChange } = props;
   return (
-    <button data-ux-key={uxKeyI4("01", "sound_toggle")} type="button" aria-pressed={on} onClick={() => onChange(!on)} className={`${base} ${on ? ON_STYLE : OFF_STYLE}`}>
+    <button data-ux-key={uxKeyE20261119("01", "sound_toggle")} type="button" aria-pressed={on} onClick={() => onChange(!on)} className={`${base} ${on ? ON_STYLE : OFF_STYLE}`}>
       <svg aria-hidden="true" viewBox="0 0 16 16" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2">
         <path d={ICON_PATHS[on ? "on" : "off"]} strokeLinecap="round" strokeLinejoin="round" />
       </svg>
