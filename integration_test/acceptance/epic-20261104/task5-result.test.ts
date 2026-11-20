@@ -127,6 +127,8 @@ function readingWith(featureCount: number): ResultReading {
     sections: [],
     timing: { band: "mid", text: "시기 문장", source: { system: "axis_e2", verdict: "mid", slot: 0 } },
     typeKey: "발산-순환-속전-확장-만기",
+    // 앞 에픽이 `ResultReading.subtype` 을 필수 칸으로 더했고 이 에픽의 조립이 `subtype.code` 를 읽는다. 나눌 수 없는 대유형 꼴이다.
+    subtype: { code: "t01-1", typeKey: "발산-순환-속전-확장-만기", n: 1, axis: null },
   } as ResultReading;
 }
 

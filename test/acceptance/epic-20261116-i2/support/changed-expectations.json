@@ -33,5 +33,10 @@
     "path": "test/acceptance/epic-20261116/trait-feedback-variant.test.tsx",
     "acs": ["AC-epic-20261116-i2-001"],
     "reason": "ADR-0045 2.6 의 1·2 반응 항목·variant: axis-only 결과의 첫 항목은 그 항목 출처에 variantOfSource 가 값을 내면 세부형 코드 variant 를 갖고 아니면 variant 키가 없다"
+  },
+  {
+    "path": "integration_test/acceptance/epic-20261104/task5-result.test.ts",
+    "acs": ["AC-epic-20261116-i2-001"],
+    "reason": "ADR-0045 2.6 의 1 반응 항목: 결과 본문 조립이 reading.subtype.code 를 읽으므로 조립 시험의 읽기 결과 픽스처가 필수 칸 subtype 을 나눌 수 없는 대유형 꼴로 갖는다. 단언은 그대로다"
   }
 ]
