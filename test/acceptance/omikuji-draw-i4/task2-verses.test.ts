@@ -93,7 +93,7 @@ const T005 = "TC-omikuji-draw-i4-005 흉 풀이 끝맺음이 한 어절로 몰�
 describe("TC-omikuji-draw-i4-005 흉 풀이 끝맺음", () => {
   it(T005, () => {
     // 머리 단언
-    expect([HYUNG_CLOSING_MAX_SAME, HYUNG_CLOSING_CLEAR_MAX], "머리: 끝맺음 기준 상수").toEqual([3, 2]);
+    expect([HYUNG_CLOSING_MAX_SAME, HYUNG_CLOSING_CLEAR_MAX], "머리: 끝맺음 기준 상수").toEqual([3, 0]);
     expect(Object.values(HYUNG_BEFORE).every((n) => n >= 5), "머리: 변경 전 편수가 모두 5 이상이다").toBe(true);
     expect(endWordOf("오늘은 쉬어 가요. 구름은 내일이면 걷혀요."), "머리: endWordOf 걷혀요").toBe("걷혀요");
     expect(endWordOf("이미 충분히 잘하고 있어요!"), "머리: endWordOf 있어요").toBe("있어요");
