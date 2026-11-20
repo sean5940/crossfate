@@ -38,7 +38,7 @@ export const HOLD_ADVANCE_MS: number = HOLD_DURATION_MS + 50;
 
 /**
  * 단계별 roll 구간 `[시작, 끝)` 이다(십만분율, ADR-0047). 구현 가중치가 아니라 이 파일 안의 독립 표라서
- * 구현이 표를 잘못 바꿔도 이 도우미는 같이 움직이지 않는다.
+ * 구현이 표를 잘못 바꿔도 이 값은 그대로 남는다.
  */
 const ROLL_RANGE: Readonly<Record<OmikujiGrade, readonly [number, number]>> = {
   daeun: [0, 3750],
