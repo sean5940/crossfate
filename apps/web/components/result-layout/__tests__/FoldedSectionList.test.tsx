@@ -18,6 +18,9 @@ import { trackEvent } from "@/lib/analytics/client";
 
 vi.mock("@/lib/analytics/client", () => ({ trackEvent: vi.fn() }));
 
+// 병렬 부하에서 기본 5초 한도를 넘겨 CI 에서만 시간 초과로 실패한 적이 있어 파일 머리에서 올린다.
+vi.setConfig({ testTimeout: 60_000 });
+
 afterEach(() => {
   cleanup();
   vi.mocked(trackEvent).mockReset();

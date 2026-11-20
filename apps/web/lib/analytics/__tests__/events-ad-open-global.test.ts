@@ -20,7 +20,7 @@ describe("광고 열기 이벤트 매개변수 이름", () => {
     ]).toEqual([
       ["product", "surface", "locale"],
       ["product", "surface", "locale"],
-      ["product", "locale", "surface"],
+      ["product", "locale"],
       ["product", "locale", "reason"],
     ]);
   });

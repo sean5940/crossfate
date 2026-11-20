@@ -52,7 +52,7 @@ describe("구조 보존", () => {
     const { computeAxes, SUB_AXIS_IDS, TYPE_KEYS } = await loadAxes();
     const { readJudgmentGolden } = await import("@/test-support/judgment-golden");
     const { buildResultReading } = await import("@/server/result-view/result-reading");
-    const { ITEM_KEY_PATTERN, itemKeyOf, pickReactionItems } = await import("@/server/result-view/reaction-items");
+    const { ITEM_KEY_PATTERN, itemKeyOf, selectReactionItems } = await import("@/server/result-view/reaction-items");
     const judgmentInputs = (await readJudgmentGolden()).map((c) => c.input);
     const legacyInputs = (await readLegacyJudgmentDump()).rows.map((row) => row.input);
 
@@ -102,7 +102,7 @@ describe("구조 보존", () => {
     let checkedKeys = 0;
     for (const input of keyInputs) {
       const reading = await buildResultReading(input, "ko", R0());
-      for (const item of pickReactionItems(reading.personality.features)) {
+      for (const item of selectReactionItems(reading.personality.features)) {
         const key = itemKeyOf(item.source);
         checkedKeys += 1;
         if (!ITEM_KEY_PATTERN.test(key)) problems.push(`꼴이 틀린 항목 키 ${key} (${input.date})`);

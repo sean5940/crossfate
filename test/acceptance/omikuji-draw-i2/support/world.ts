@@ -12,7 +12,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import { createOmikujiTestWorld, seedOmikujiDraw, seedOmikujiBurn, type OmikujiTestWorld } from "@/test-support/omikuji";
+import { createOmikujiTestWorld, seedOmikujiDraw, type OmikujiTestWorld } from "@/test-support/omikuji";
 import type { DateKey } from "@/server/fortune-calendar/kst-period";
 import type { DrawRecord } from "@/server/omikuji/draw-store";
 import type { OmikujiDrawIndex, OmikujiGrade } from "@/server/omikuji/grades";
@@ -64,10 +64,3 @@ export function seed(world: OmikujiTestWorld, input: SeedInput): Promise<DrawRec
   const base = { token, kstDay, drawIndex, grade };
   return seedOmikujiDraw(world, verseNo === undefined ? base : { ...base, verseNo });
 }
-
-/** 불태우기 요청의 「서버가 확인한다」다. `n` 은 거래·보상 식별자 끝 번호다. 결과(`granted` 등)를 그대로 낸다. */
-export function confirmBurn(world: OmikujiTestWorld, requestId: string, n: number): ReturnType<OmikujiTestWorld["burns"]["grantBurn"]> {
-  return world.burns.grantBurn({ requestId, transactionId: `tx-${n}`, grantId: `g-${n}`, now: world.clock.now() });
-}
-
-export { seedOmikujiBurn };

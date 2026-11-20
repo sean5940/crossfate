@@ -30,11 +30,14 @@ export function omikujiSharePath(shareId: string): string {
   return publicPath("ko", `/omikuji/s/${shareId}`);
 }
 
-export const OMIKUJI_SHARE_QUERY = "utm_source=omikuji_share&utm_medium=share&utm_campaign=omikuji-draw-i2";
+export const OMIKUJI_SHARE_QUERY = "utm_source=omikuji_share&utm_medium=share&utm_campaign=omikuji-draw-i3";
 
 export function omikujiShareUrl(siteOrigin: string, shareId: string): string {
   return `${siteOrigin}${omikujiSharePath(shareId)}?${OMIKUJI_SHARE_QUERY}`;
 }
+
+/** 개인 결과 주소와 기록 없음 404 가 함께 다는 robots 지시다 (ADR-0044 2.1). */
+export const OMIKUJI_RESULT_ROBOTS = { index: false, follow: false } as const;
 
 export const OMIKUJI_PREVIEW_VERSION = "v1";
 
@@ -43,8 +46,6 @@ export const OMIKUJI_PREVIEW_SIZE = { width: 800, height: 400 } as const;
 export function omikujiPreviewPath(grade: OmikujiGrade, verseNo: number): string {
   return `/omikuji/og/${OMIKUJI_PREVIEW_VERSION}/${grade}-${verseNo}.png`;
 }
-
-export const OMIKUJI_BURNED_PREVIEW_PATH = `/omikuji/og/${OMIKUJI_PREVIEW_VERSION}/burned.png`;
 
 /** 공유 페이지 날짜 줄. '2026-12-01' 을 '2026년 12월 1일에 뽑은 운세' 로 쓴다(월·일의 앞 0 은 뗀다). */
 export function formatDrawDateKo(kstDay: DateKey): string {

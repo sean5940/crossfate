@@ -1,22 +1,88 @@
 "use client";
 
 /**
- * 결과 이미지 저장 버튼이다 (ADR-0035 6절, UX-omikuji-draw-02). TASK-3 이 그린다. 지금은 아무것도 그리지 않는다.
- * 반환 타입은 null 을 돌려주려고 넓혀 두었고 TASK-3 이 `JSX.Element` 로 좁힌다.
+ * 결과 이미지 저장 버튼이다 (ADR-0042 2.5·6절, UX-omikuji-draw-i3-02 save_image·save_status).
+ *
+ * 버튼이 처음 보이면 `omikuji_share_view` 를 한 번 보내고 이미지를 미리 그려 둔다. 눌렀을 때 바로 저장 시트가 뜨게 하려는 것이다.
+ * iOS 는 사용자 동작 밖에서 시작한 파일 저장과 공유를 막는다.
+ * 저장하면 안내와 `omikuji_share`(image)를 낸다. 저장 창을 닫으면 아무것도 내지 않는다.
+ * 이미지 만들기나 저장이 실패하면 안내 띠만 띄우고 이벤트는 내지 않는다.
  */
 
+import { useEffect, useState } from "react";
 import type { JSX } from "react";
 
+import { TrackOnFirstView } from "@/components/analytics/TrackOnFirstView";
+import { trackEvent } from "@/lib/analytics/client";
 import type { OmikujiGrade } from "@/server/omikuji/grades";
 
 import type { OmikujiResultCopy } from "./copy";
-import type { ShareImageSpec } from "./share-image";
+import { saveShareImage } from "./share-image";
+import { useShareImage } from "./share-image-context";
+import { uxKeyI3, uxKeyI4 } from "./ux-key";
+
+const key = (element: string) => uxKeyI3("02", element);
+
+type SaveState = "idle" | "busy" | "done" | "failed";
 
 export function OmikujiSaveButton(props: {
-  spec: ShareImageSpec;
   grade: OmikujiGrade;
   copy: OmikujiResultCopy;
-}): JSX.Element | null {
-  void props;
-  return null;
+  save?: typeof saveShareImage;
+}): JSX.Element {
+  const { grade, copy, save = saveShareImage } = props;
+  const image = useShareImage();
+  const [state, setState] = useState<SaveState>("idle");
+  const [node, setNode] = useState<Element | null>(null);
+
+  // 버튼이 처음 보이면 이미지를 미리 그린다. 실패는 누른 뒤에 다시 시도하니 여기서는 삼킨다.
+  useEffect(() => {
+    if (node === null || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      observer.disconnect();
+      image.ensure().catch(() => undefined);
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [node, image]);
+
+  const onClick = async () => {
+    if (state === "busy") return;
+    setState("busy");
+    try {
+      const blob = await image.ensure();
+      const outcome = await save(blob);
+      if (outcome === "saved") {
+        setState("done");
+        trackEvent("omikuji_share", { grade, method: "image" });
+      } else {
+        setState("idle");
+      }
+    } catch {
+      setState("failed");
+    }
+  };
+
+  const busy = state === "busy";
+  return (
+    <div aria-busy={busy} className="flex flex-col gap-2">
+      <TrackOnFirstView event="omikuji_share_view" params={{ grade }}>
+        <button
+          ref={setNode}
+          type="button"
+          data-ux-key={uxKeyI4("02", "save_image")}
+          aria-disabled={busy}
+          onClick={onClick}
+          className="flex min-h-12 w-full items-center justify-center rounded-full bg-[var(--color-gold)] px-6 text-base font-bold text-[var(--color-card)] break-keep aria-disabled:opacity-60"
+        >
+          {busy ? copy.saveBusy : copy.saveButton}
+        </button>
+      </TrackOnFirstView>
+      <p className="text-xs leading-relaxed text-[var(--color-muted)]">{copy.saveNote}</p>
+      <p data-ux-key={key("save_status")} aria-live="polite" className="text-sm font-semibold empty:hidden">
+        {state === "done" ? copy.saveDone : state === "failed" ? copy.saveFailed : null}
+      </p>
+    </div>
+  );
 }

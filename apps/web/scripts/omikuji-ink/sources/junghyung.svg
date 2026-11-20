@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="600" viewBox="0 0 1200 600">
+  <defs>
+    <filter id="wash" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="10"/></filter>
+    <filter id="soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="2"/></filter>
+  </defs>
+  <g fill="#201c1e" stroke="none">
+    <!-- 처마: 위쪽 가로로 뻗고 끝이 살짝 올라간다 -->
+    <path d="M120 120 C400 150 800 150 1080 120 C1040 160 1000 176 960 178 C760 190 440 190 240 178 C190 176 150 160 120 120 Z" opacity="0.82" filter="url(#soft)"/>
+    <path d="M200 190 L200 270 M1000 190 L1000 270" stroke="#201c1e" stroke-width="12" stroke-linecap="round" opacity="0.6"/>
+    <!-- 비 -->
+    <g fill="none" stroke="#201c1e" stroke-linecap="round" stroke-width="3" opacity="0.38" filter="url(#soft)">
+      <path d="M300 210 L284 290"/><path d="M380 220 L364 308"/><path d="M470 214 L454 296"/>
+      <path d="M560 222 L544 310"/><path d="M650 214 L634 300"/><path d="M740 220 L724 306"/>
+      <path d="M830 214 L814 298"/><path d="M920 222 L904 306"/><path d="M340 300 L324 380"/>
+      <path d="M520 310 L504 392"/><path d="M700 302 L684 384"/><path d="M880 308 L864 390"/>
+    </g>
+    <!-- 젖은 바닥 -->
+    <ellipse cx="600" cy="520" rx="420" ry="30" opacity="0.16" filter="url(#wash)"/>
+    <!-- 빈 의자 -->
+    <g opacity="0.84" filter="url(#soft)">
+      <rect x="540" y="400" width="130" height="14" rx="5"/>
+      <rect x="548" y="412" width="12" height="100" rx="5"/>
+      <rect x="650" y="412" width="12" height="100" rx="5"/>
+      <rect x="548" y="304" width="12" height="104" rx="5"/>
+      <rect x="650" y="304" width="12" height="104" rx="5"/>
+      <rect x="544" y="300" width="124" height="12" rx="5"/>
+      <rect x="548" y="340" width="114" height="8" rx="4" opacity="0.7"/>
+    </g>
+  </g>
+</svg>

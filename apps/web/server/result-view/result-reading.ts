@@ -1,4 +1,4 @@
-import { crossRead, splitCountOf, typeKeyOf, type DomainId } from "@crossfate/axes";
+import { computeAxes, crossRead, splitCountOf, subtypeOf, typeKeyOf, type DomainId } from "@crossfate/axes";
 import { computeAll } from "@crossfate/engines";
 import {
   buildProfile,
@@ -29,6 +29,8 @@ import {
   sentence,
   tenGodName,
 } from "./sentence-sources";
+import { applySubtypeSentences } from "./subtype-reading";
+import { subtypeCodeOf } from "./subtypes";
 import { TIMING_ITEM_SYSTEM, isTimingSource, traitAxisOfSource } from "./timing-item";
 
 /** 영역 구획의 id. 성격(A)은 `personality` 로 따로 담는다. */
@@ -209,6 +211,8 @@ export function buildReadingBundle(
       source: { system: TIMING_ITEM_SYSTEM, verdict: timing.band, slot: 0 },
     },
     typeKey: typeKeyOf(cross.verdicts),
+    // 세부형 코드는 `buildResultReading` 이 채운다. 유형 키·번호·가르는 소축은 실제 값이라 갈래(`subtypeResultKindOf`)가 읽는다.
+    subtype: { code: "", ...subtypeOf(computeAxes(input)) },
   };
   assertSourcesValid(reading);
 
@@ -220,11 +224,22 @@ export function buildReadingBundle(
   };
 }
 
+/** `subtypeSentences` 가 false 면 세부형 문장으로 바꾸지 않는다(기본 true). `summaryYear` 는 숫자 넷째 인자와 같다. */
+export interface ResultReadingOptions {
+  subtypeSentences?: boolean;
+  summaryYear?: number;
+}
+
+/** 넷째 인자가 숫자면 지금처럼 올해 운세 요약의 해다. */
 export function buildResultReading(
   input: BirthFixtureInput,
   locale: AppLocale,
   referenceTime: Date,
-  summaryYear?: number,
+  yearOrOptions?: number | ResultReadingOptions,
 ): Promise<ResultReading> {
-  return Promise.resolve(buildReadingBundle(input, locale, referenceTime, summaryYear).reading);
+  const options = typeof yearOrOptions === "number" ? { summaryYear: yearOrOptions } : (yearOrOptions ?? {});
+  const bundle = buildReadingBundle(input, locale, referenceTime, options.summaryYear).reading;
+  const reading: ResultReading = { ...bundle, subtype: { ...bundle.subtype, code: subtypeCodeOf(bundle.subtype) } };
+  if (options.subtypeSentences === false) return Promise.resolve(reading);
+  return Promise.resolve(applySubtypeSentences(reading, reading.subtype));
 }

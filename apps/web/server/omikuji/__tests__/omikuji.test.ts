@@ -107,7 +107,7 @@ describe("결과 주소 읽기", () => {
 describe("공유 주소", () => {
   it("공유 주소는 결과별 공유 페이지 주소에 유입 표시만 붙인다", () => {
     expect(omikujiShareUrl("https://x.example", "k7Qm2xPa9cZZ")).toBe(
-      "https://x.example/omikuji/s/k7Qm2xPa9cZZ?utm_source=omikuji_share&utm_medium=share&utm_campaign=omikuji-draw-i2",
+      "https://x.example/omikuji/s/k7Qm2xPa9cZZ?utm_source=omikuji_share&utm_medium=share&utm_campaign=omikuji-draw-i3",
     );
   });
 
@@ -369,6 +369,12 @@ describe("두 화면 고정 문구", () => {
         "생년월일을 넣으면 사주, 서양 점성술, 수비학, 태국 점성술 네 가지 풀이를 겹친 내 운세를 볼 수 있어요.",
       sajuCta: "생년월일로 교차운세 보기",
       imageFooter: "교차운세 crossfate.app",
+      copyManualNote: "링크를 자동으로 복사하지 못했어요. 아래 주소를 선택해서 직접 복사해 주세요.",
+      copyManualFieldLabel: "공유 주소",
+      notFoundTitle: "이 뽑기를 찾을 수 없어요",
+      notFoundMessage: "주소가 잘못됐거나 보관 기간이 지나 지워진 뽑기예요.",
+      notFoundLink: "오늘의 운세 뽑으러 가기",
+      redrawPast: "오늘의 운세 뽑으러 가기",
     });
   });
 
@@ -393,7 +399,8 @@ function verse(no: number, overrides: Partial<OmikujiVerse> = {}): OmikujiVerse 
     chojang: "물가에 앉은 해오라기 한 마리",
     jungjang: "바람 따라 고개 돌려 먼 데를 보니",
     jongjang: "오늘은 천천히 걸어도 좋으시라",
-    reading: "천천히 가도 닿는 날이에요. 산책을 해 보세요.",
+    // 흉 끝맺음 검사(같은 마지막 어절 3편 이하)에 걸리지 않게 번호마다 마지막 어절을 달리한다.
+    reading: `천천히 가도 닿는 날이에요. ${["산책을 해 보세요", "차 한 잔 하세요", "일찍 쉬어요", "창을 열어 둬요", "웃어 봐요"][no % 5]}.`,
     todo: "창문 열고 바람 쐬기",
     ...overrides,
   };
@@ -562,14 +569,13 @@ describe("실제 문구 풀", () => {
     expect(sentences.filter((s) => findFormalEndings(s.text).length > 0)).toEqual([]);
   });
 
-  it("불태우기·공유 페이지 문구와 소리 토글은 해요체 목록에 들고 합쇼체 끝맺음이 없다", async () => {
+  it("공유 페이지 문구와 소리 토글은 해요체 목록에 들고 합쇼체 끝맺음이 없다", async () => {
     const sentences = (await listKoreanScreenSentences()).filter(
       (s) => s.source === "apps/web/components/omikuji/copy.ts",
     );
     const keys = sentences.map((s) => s.key);
-    expect(keys.filter((key) => key.startsWith("OMIKUJI_BURN_COPY_KO."))).toHaveLength(13);
-    // 글 11칸과 제목·설명 함수에 일곱 단계 이름을 준 14줄이다.
-    expect(keys.filter((key) => key.startsWith("OMIKUJI_SHARED_COPY_KO."))).toHaveLength(25);
+    // 글 6칸과 제목·설명 함수에 일곱 단계 이름을 준 14줄이다.
+    expect(keys.filter((key) => key.startsWith("OMIKUJI_SHARED_COPY_KO."))).toHaveLength(20);
     expect(keys).toContain("OMIKUJI_DRAW_COPY_KO.soundToggle");
     expect(sentences.filter((s) => findFormalEndings(s.text).length > 0)).toEqual([]);
   });
