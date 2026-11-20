@@ -20,7 +20,8 @@ import type { OmikujiGrade } from "@/server/omikuji/grades";
 import type { OmikujiResultCopy } from "./copy";
 import { saveShareImage } from "./share-image";
 import { useShareImage } from "./share-image-context";
-import { uxKeyI4, uxKeyI5 } from "./ux-key";
+import { CALM_PRIMARY } from "./calm";
+import { uxKeyE20261119 } from "./ux-key";
 
 type SaveState = "idle" | "busy" | "done" | "failed";
 
@@ -71,17 +72,17 @@ export function OmikujiSaveButton(props: {
         <button
           ref={setNode}
           type="button"
-          data-ux-key={uxKeyI4("02", "save_image")}
+          data-ux-key={uxKeyE20261119("02", "save_image")}
           aria-disabled={busy}
           onClick={onClick}
-          className="flex min-h-12 w-full items-center justify-center rounded-full bg-[var(--color-gold)] px-6 text-base font-bold text-[var(--color-card)] break-keep aria-disabled:opacity-60"
+          className={`${CALM_PRIMARY} w-full break-keep`}
         >
           {busy ? copy.saveBusy : copy.saveButton}
         </button>
       </TrackOnFirstView>
       <p className="text-xs leading-relaxed text-[var(--color-muted)]">{copy.saveNote}</p>
       <p
-        data-ux-key={uxKeyI5("02", "save_status")}
+        data-ux-key={uxKeyE20261119("02", "save_status")}
         aria-live="polite"
         className={statusText === null ? "-mt-2 min-h-0 text-sm font-semibold" : "text-sm font-semibold"}
       >
