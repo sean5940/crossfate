@@ -84,7 +84,28 @@ export const MOVED_SCREEN_01: readonly { readonly from: string; readonly to: str
   { from: ["ux.omikuji_draw_i4", "01", "hold_draw"].join("."), to: uxKeyE20261119("01", "hold_draw") },
   { from: ["ux.omikuji_draw", "01", "exhausted_message"].join("."), to: uxKeyE20261119("01", "sold_out_message") },
 ];
-export const MOVED_SCREEN_02_03: readonly { readonly from: string; readonly to: string }[] = [];
+/** 이 에픽이 결과(02)·공유(03) 화면에서 옮긴 옛 Key 짝이다. 공유 화면 날짜 줄(`shared_date`)은 옛 Key 가 없어 넣지 않는다. */
+export const MOVED_SCREEN_02_03: readonly { readonly from: string; readonly to: string }[] = [
+  { from: ["ux.omikuji_draw_i4", "02", "grade_name"].join("."), to: uxKeyE20261119("02", "grade_name") },
+  { from: ["ux.omikuji_draw_i4", "02", "result_art"].join("."), to: uxKeyE20261119("02", "result_art") },
+  { from: ["ux.omikuji_draw_i4", "02", "ink_art"].join("."), to: uxKeyE20261119("02", "ink_art") },
+  { from: ["ux.omikuji_draw_i4", "02", "reading"].join("."), to: uxKeyE20261119("02", "reading") },
+  { from: ["ux.omikuji_draw_i3", "02", "todo_line"].join("."), to: uxKeyE20261119("02", "today_task") },
+  { from: ["ux.omikuji_draw_i4", "02", "redraw"].join("."), to: uxKeyE20261119("02", "redraw") },
+  { from: ["ux.omikuji_draw_i3", "02", "saju_cta"].join("."), to: uxKeyE20261119("02", "main_path") },
+  { from: ["ux.omikuji_draw_i4", "02", "save_image"].join("."), to: uxKeyE20261119("02", "save_image") },
+  { from: ["ux.omikuji_draw_i5", "02", "save_status"].join("."), to: uxKeyE20261119("02", "save_status") },
+  { from: ["ux.omikuji_draw_i3", "02", "native_share"].join("."), to: uxKeyE20261119("02", "share_button") },
+  { from: ["ux.omikuji_draw_i3", "02", "copy_link"].join("."), to: uxKeyE20261119("02", "copy_link") },
+  { from: ["ux.omikuji_draw_i4", "02", "not_found_title"].join("."), to: uxKeyE20261119("02", "not_found_title") },
+  { from: ["ux.omikuji_draw_i4", "02", "not_found_link"].join("."), to: uxKeyE20261119("02", "not_found_link") },
+  { from: ["ux.omikuji_draw_i2", "03", "grade_name"].join("."), to: uxKeyE20261119("03", "grade_name") },
+  { from: ["ux.omikuji_draw_i2", "03", "ink_art"].join("."), to: uxKeyE20261119("03", "ink_art") },
+  { from: ["ux.omikuji_draw_i4", "03", "reading_summary"].join("."), to: uxKeyE20261119("03", "reading_summary") },
+  { from: ["ux.omikuji_draw_i2", "03", "try_draw"].join("."), to: uxKeyE20261119("03", "join_draw") },
+  { from: ["ux.omikuji_draw_i2", "03", "not_found_title"].join("."), to: uxKeyE20261119("03", "not_found_title") },
+  { from: ["ux.omikuji_draw_i2", "03", "not_found_link"].join("."), to: uxKeyE20261119("03", "not_found_link") },
+];
 
 /**
  * 옛 Key 문자열과 옮긴 Key 문자열의 쌍이다 (ADR-0046 6절). 옛 문자열은 소스에 글자째 적지 않고 조각을 이어 만든다.
