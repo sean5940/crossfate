@@ -33,7 +33,6 @@ import {
 } from "@/server/omikuji/grades";
 import { createSeededRandom, drawOutcome, uniformInt } from "@/server/omikuji/random";
 import { verseFor } from "@/server/omikuji/verses";
-import { randomForRoll, rollFor } from "@/test-support/omikuji";
 
 import { runSteps } from "../omikuji-draw-i5/support/helpers";
 import {
@@ -48,6 +47,7 @@ import {
   shakeAmps,
   type Grade,
 } from "./support/constants";
+import { randomForRoll, rollFor } from "./support/roll";
 
 vi.mock("server-only", async () => (await import("./support/modules")).serverOnlyModule);
 vi.mock("@/node_modules/server-only/index.js", async () => (await import("./support/modules")).serverOnlyModule);
