@@ -2,14 +2,14 @@
 ---
 doc-type: design-doc
 template-version: design-doc/v1.0
-created: 2026-11-19
-last-reviewed: 2026-11-19
+created: 2026-11-20
+last-reviewed: 2026-11-20
 status: active
 project: crossfate
 stack: null
 epic-key: epic-20261119
 input-docs:
-  - epics/epic-20261119/approvals/DESIGN-epic-20261119@0d063de593c7f7466e1b25c435cf00fd00538076.md
+  - epics/epic-20261119/approvals/DESIGN-epic-20261119@781f167eee5ff1cae6ff0ff3a619e6ed4addae1a.md
   - epics/epic-20261119/approvals/PRD-epic-20261119@72d3a171afd3861cd00ddc1f5aaf7876fea36a2f.md
 related: []
 supersedes: null
@@ -25,7 +25,7 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 | 단계 | 승인 ID | 승인 blob | 승인 기록 |
 |---|---|---|---|
 | S2 | PRD-epic-20261119 | 72d3a171afd3861cd00ddc1f5aaf7876fea36a2f | epics/epic-20261119/approvals/PRD-epic-20261119@72d3a171afd3861cd00ddc1f5aaf7876fea36a2f.md |
-| S3 | DESIGN-epic-20261119 | 0d063de593c7f7466e1b25c435cf00fd00538076 | epics/epic-20261119/approvals/DESIGN-epic-20261119@0d063de593c7f7466e1b25c435cf00fd00538076.md |
+| S3 | DESIGN-epic-20261119 | 781f167eee5ff1cae6ff0ff3a619e6ed4addae1a | epics/epic-20261119/approvals/DESIGN-epic-20261119@781f167eee5ff1cae6ff0ff3a619e6ed4addae1a.md |
 
 ## 2. S2 대상 파일
 
@@ -43,7 +43,7 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 | epics/epic-20261119/analytics-spec.md | ef2df234fb1161b5f6db6730d9df4d85cfac08a1 |
 | epics/epic-20261119/criteria.json | e8319b21471d9ed7bf1c4da6102599fe21fada88 |
 | epics/epic-20261119/release.json | 1f8747ee7e5a41000c6e39cd356698202f921338 |
-| epics/epic-20261119/test-plan.md | 616ab03efe0ab255cd250fbfa852e8c9856fca8b |
+| epics/epic-20261119/test-plan.md | 1acadae04198e36cc7771edb47692601450619f5 |
 | epics/epic-20261119/ux/analysis.md | 65179e569032700167f6ee9d4fe94dbcc189469e |
 | epics/epic-20261119/ux/flows.json | 04545feeef53d1f58548e97ef0a56e0e14caae9b |
 | epics/epic-20261119/ux/keys.md | 2efbf48d6da28d457462994f1e854731643ca169 |

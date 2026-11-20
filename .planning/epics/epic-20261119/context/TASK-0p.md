@@ -2,7 +2,7 @@
 
 TASK-0p 는 TASK-0a 와 같은 입력 사본을 쓴다. 중복을 피하려고 같은 디렉토리의 `context/TASK-0a.md` 를 정본으로 가리킨다. 원본과 해시는 그 파일 머리와 같다.
 
-- `epics/epic-20261119/test-plan.md` git_blob 616ab03efe0ab255cd250fbfa852e8c9856fca8b
+- `epics/epic-20261119/test-plan.md` git_blob 1acadae04198e36cc7771edb47692601450619f5 (2026-11-20 재생산 판. TC-013 에 `baseline: green` 이 붙었다. TC-006·TC-013 둘은 쓰는 시점에 green 이어도 된다)
 - `decisions/adr/0047-calm-draw-odds-stage.md` git_blob 3d554eb8ff87f705cc6b1155c3a20dc1e7c5a734
 - `epics/epic-20261119/ux/keys.md` git_blob 2efbf48d6da28d457462994f1e854731643ca169
 

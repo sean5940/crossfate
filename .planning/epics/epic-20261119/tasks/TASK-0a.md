@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-20
 last-reviewed: 2026-11-20
-status: todo
+status: done
 epic-key: epic-20261119
 task-id: TASK-0a
 deps: []
@@ -16,6 +16,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-epic-20261119-TASK-0a-06ebd504be48
 ---
 
 # TASK-0a: 인터페이스 스텁

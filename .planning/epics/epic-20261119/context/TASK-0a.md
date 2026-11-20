@@ -5,7 +5,7 @@
 워커는 Product 를 읽지 못하므로 이 사본이 정본이다. 원본과 해시:
 
 - `decisions/adr/0047-calm-draw-odds-stage.md` git_blob 3d554eb8ff87f705cc6b1155c3a20dc1e7c5a734 (6절 사본)
-- `epics/epic-20261119/test-plan.md` git_blob 616ab03efe0ab255cd250fbfa852e8c9856fca8b (TC 원문 사본, 줄이 길어 줄바꿈만 손봤다)
+- `epics/epic-20261119/test-plan.md` git_blob 1acadae04198e36cc7771edb47692601450619f5 (TC 원문 사본, 줄이 길어 줄바꿈만 손봤다. 2026-11-20 재생산 판: TC-013 에 `baseline: green` 이 붙었다. 앞 판 616ab03e 와 다른 곳은 그것뿐이다. `baseline: green` 은 TC-006·TC-013 둘이다)
 - `epics/epic-20261119/ux/keys.md` git_blob 2efbf48d6da28d457462994f1e854731643ca169 (Key 32개)
 
 ## 1. ADR-0047 6절 공개 API 시그니처 (스텁 근거)
@@ -202,9 +202,9 @@ verifies: AC-epic-20261119-007; oracle: widget; observes: EVT-epic-20261119-01
 - 관측 결과: (가) 확정부터 연출 끝(`replaceSpy` 호출)까지 `omikuji_draw` 가 0건이다(연출 단계는 이벤트를 보내지 않는다). 결과 화면 첫 렌더 뒤 정확히 1건이고 사용자 정의 매개변수에 `grade`·`draw_index`·`input` 세 키가 모두 있고 키 집합이 `{grade, draw_index, input, visit}` 안이다. `grade` 가 `GRADES` 안이고 G1 과 같으며 `draw_index` 가 `'1'`, `input` 이 `'alt'`, `visit` 이 `'first'` 다. 새로고침 뒤 더 늘지 않는다. (나) 1건 더 늘어 누적 2건이고 `{ grade: G2, draw_index: '2', input: 'shake', visit: 'repeat' }` 다. (다) 1건 더 늘고 `{ grade: G3, draw_index: '1', visit: 'return' }` 이고 `input`·`grade` 가 허용 값 안이다. 세 건 모두 매개변수 값이 `TOKEN_A`·단지 토큰·행의 `drawId`·시조 세 줄·`reading` 어느 것과도 같지 않고 담지도 않는다. (라) 렌더 전체에서 `omikuji_draw` 가 0건이다. (마) GA4 요청 합이 0 이고 `window.dataLayer` 에 `omikuji_draw` 항목이 0건이다. 소리·진동을 켜는 누름과 연출 단계 변화는 어느 경우에도 이벤트를 만들지 않는다(`omikuji_draw` 외 이벤트도 0건).
 
 ### TC-epic-20261119-013 동의한 세션에서 뽑기 화면 경로를 열면 page_view 가 경로 /omikuji 로 한 번 나가고 쿼리는 빠지며 동의 전에는 나가지 않는다
-verifies: AC-epic-20261119-007; oracle: widget; observes: EVT-epic-20261119-02
+verifies: AC-epic-20261119-007; oracle: widget; observes: EVT-epic-20261119-02; baseline: green
 
-- 전제: 1절 「GA4 대역」(`installGtagProbe`)·`renderWithConsent`(epic-20261102 계획). 이 이벤트는 GA4 가 자동으로 내는 `page_view` 이고 코드를 더하지 않는다(analytics-spec EVT-02). 시험은 앱의 분석 제공자(ADR-0024 의 한 길)가 이 경로를 gtag 로 알리는 호출을 본다. `page_view` 가 `gtag('event','page_view',…)` 로 나가는지 `gtag('config', id, { page_path })` 의 자동 전송으로 나가는지는 첫 task 가 ADR-0024 구현으로 확인해(확인 항목 1) 기록의 읽기만 맞춘다. 이 TC 는 어느 쪽이든 「뽑기 화면 경로의 페이지 보기」 호출이 기록에 있는지를 본다.
+- 전제: 1절 「GA4 대역」(`installGtagProbe`)·`renderWithConsent`(epic-20261102 계획). 이 TC 는 앞 증분이 이미 만든 `page_view` 동작(뽑기 화면 경로 `/omikuji` 를 쿼리 없이 한 번 알리고 동의 전에는 보내지 않음)을 이 증분이 그대로 보존하는지 보는 새 TC 라 쓰는 시점에 green 이다(`baseline: green`). 이 증분은 그 동작을 바꾸지 않는다. 이 이벤트는 GA4 가 자동으로 내는 `page_view` 이고 코드를 더하지 않는다(analytics-spec EVT-02). 시험은 앱의 분석 제공자(ADR-0024 의 한 길)가 이 경로를 gtag 로 알리는 호출을 본다. `page_view` 가 `gtag('event','page_view',…)` 로 나가는지 `gtag('config', id, { page_path })` 의 자동 전송으로 나가는지는 첫 task 가 ADR-0024 구현으로 확인해(확인 항목 1) 기록의 읽기만 맞춘다. 이 TC 는 어느 쪽이든 「뽑기 화면 경로의 페이지 보기」 호출이 기록에 있는지를 본다.
 - 동작: (가) 허용(`initialConsent: 'granted'`)한 세션에서 경로를 `/omikuji?utm_source=omikuji_share&utm_medium=share&utm_campaign=omikuji-draw-i3` 로 두고 앱 틀과 뽑기 화면을 렌더한다. (나) 같은 세션에서 경로를 `/omikuji/result/2026-12-01/1` 로 옮긴다. (다) 경로를 `/omikuji/s/abc` 로 옮긴다. (라) 거부(`denied`) 문맥에서 (가) 를 되풀이한다. (마) 고르기 전(`pending`) 문맥에서 (가) 를 하고 이어 허용을 고른다.
 - 관측 결과: (가) 뽑기 화면 경로의 페이지 보기 호출이 정확히 1건이고 그 경로 값이 `/omikuji`(쿼리·`utm_*` 가 빠진 값)다. (나)(다) 결과 화면·공유 페이지 경로의 호출은 MET-03 이 세지 않는 다른 경로 값(`/omikuji/result/…`, `/omikuji/s/…`)이고 `/omikuji` 와 같지 않다. (라) GA4 요청 합이 0 이고 `window.dataLayer` 에 페이지 보기 항목이 0건이다. (마) 고르기 전에는 0건이고 허용한 뒤 한 번 나간다(메모리에 두었다가 보낸다, ADR-0024).
 
