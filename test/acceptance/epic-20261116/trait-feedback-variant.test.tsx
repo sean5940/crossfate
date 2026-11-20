@@ -209,11 +209,12 @@ describe("반응 저장 이벤트의 variant", () => {
     expect(leakedValues(q.result, saveQ.all), "(나) 이벤트 매개변수 값에 든 출생 입력·결과 아이디").toEqual([]);
 
     // (다)
-    expect(aObservation.reactionItems.filter((item) => item.variant !== null).map((item) => item.itemKey), "(다) a 의 variant 있는 반응 항목").toEqual([]);
+    // epic-20261116-i2: axis-only 결과의 마지막 자리는 세부형 문장 항목일 수 있다. variant 는 그 항목 출처에 variantOfSource 가 값을 내면 그 결과의 세부형 코드이고 아니면 없다.
     const saveA = await saveYes(aResult, k.text);
     expect(saveA.feedback, "(다) trait_feedback 수").toHaveLength(1);
     const paramsA = customParams(saveA.feedback[0] as GtagCall);
-    expect(Object.keys(paramsA), "(다) variant 키").not.toContain("variant");
+    if (k.variant === null) expect(Object.keys(paramsA), "(다) variant 키").not.toContain("variant");
+    else expect(paramsA.variant, "(다) variant 가 a 의 세부형 코드").toBe(aObservation.subtypeCode);
     expect(paramsA.value, "(다) value").toBe("yes");
     expect(leakedValues(aResult, saveA.all), "(다) 이벤트 매개변수 값에 든 출생 입력·결과 아이디").toEqual([]);
 
