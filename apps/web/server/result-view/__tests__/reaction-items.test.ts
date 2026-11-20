@@ -8,6 +8,7 @@ import {
   personalityBodySentences,
   pickReactionItems,
   selectReactionItems,
+  selectReactionItemsFor,
 } from "../reaction-items";
 import type { ReadingSentence } from "../result-reading-source";
 import { SUBTYPE_SYSTEM } from "../subtypes";
@@ -86,6 +87,20 @@ describe("세부형 문장을 넣는 반응 항목 고르기", () => {
 
   it("특징 문장이 2개면 뒤에 세부형 문장이 없어도 항목을 내지 않는다", () => {
     expect(selectReactionItems([features(1)[0]!, subtypeSentence(2)])).toEqual([]);
+  });
+});
+
+describe("select reaction items for stub", () => {
+  const others = [subtypeSentence(0), subtypeSentence(1)];
+  const lists: [string, ReadingSentence[]][] = [
+    ["특징 문장 2개", features(2)],
+    ["특징 문장 3개", features(3)],
+    ["특징 문장 6개", features(6)],
+    ["세부형 문장이 뒤에 있는 목록", [...features(4), subtypeSentence(2), subtypeSentence(3)]],
+  ];
+
+  it.each(lists)("select reaction items for stub equals select reaction items: %s", (_name, list) => {
+    expect(selectReactionItemsFor({ features: list, others })).toEqual(selectReactionItems(list));
   });
 });
 

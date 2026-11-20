@@ -58,16 +58,21 @@ describe("sanitizeEventParams", () => {
     });
   });
 
-  // 나눌 수 없는 대유형의 코드는 세부형 코드 목록에는 있지만 세부형 문장이 없어 variant 로 보내지 않는다.
+  // 나눌 수 없는 대유형의 코드도 세부형 코드 목록에 있어 variant 로 허용한다(반응 집계가 대유형 단위로 센다).
   const undividedCode = SUBTYPE_CODES.find((code) => !SUBTYPE_SENTENCE_CODES.includes(code));
 
-  it.each([
-    ["목록에 없는 문자열", "t99-9"],
-    ["나눌 수 없는 대유형의 코드", undividedCode],
-  ])("반응 이벤트의 variant 가 %s 이면 null 을 돌려준다", (_label, variant) => {
+  it("반응 이벤트의 variant 가 나눌 수 없는 대유형의 코드이면 그 코드가 실린다", () => {
+    expect(undividedCode).toBeDefined();
+    expect(sanitizeEventParams("trait_feedback", { axis: "E2", value: "yes", variant: undividedCode })).toEqual({
+      axis: "E2",
+      value: "yes",
+      variant: undividedCode,
+    });
+  });
+
+  it("반응 이벤트의 variant 가 목록에 없는 문자열이면 null 을 돌려준다", () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
-    expect(variant).toBeDefined();
-    expect(sanitizeEventParams("trait_feedback", { axis: "E2", value: "yes", variant })).toBeNull();
+    expect(sanitizeEventParams("trait_feedback", { axis: "E2", value: "yes", variant: "t99-9" })).toBeNull();
   });
 
   it("시기 문단 이벤트는 section 이 timing 이면 통과시킨다", () => {

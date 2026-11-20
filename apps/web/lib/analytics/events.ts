@@ -11,7 +11,7 @@ import { TRAIT_AXES } from "@/server/result-view/timing-item";
 import type { TraitAxis } from "@/server/result-view/timing-item";
 import { RESULT_SECTION_KEYS } from "@/server/result-view/section-groups";
 import type { ResultSectionKey } from "@/server/result-view/section-groups";
-import { SUBTYPE_SENTENCE_CODES } from "@/server/result-view/subtypes";
+import { SUBTYPE_CODES } from "@/server/result-view/subtypes";
 import type { SubtypeCode } from "@/server/result-view/subtypes";
 // 타입만 가져온다. 컴파일 때 지워지므로 서버 전용 모듈과 클라이언트 컴포넌트가 번들에 끌려오지 않는다.
 import type { MatchShareMethod, MatchShareState } from "@/components/ShareBar";
@@ -100,7 +100,7 @@ export const ANALYTICS_PARAM_VALUES = {
   role: ["owner", "guest"],
   state: ["locked", "unlocked"],
   method: ["kakao", "copy", "native"],
-  variant: SUBTYPE_SENTENCE_CODES,
+  variant: SUBTYPE_CODES,
 } as const;
 
 /** 이벤트마다 같은 이름의 매개변수에 다른 허용 값을 줄 때 쓰는 표다. 여기 있으면 `ANALYTICS_PARAM_VALUES` 보다 먼저 본다. */

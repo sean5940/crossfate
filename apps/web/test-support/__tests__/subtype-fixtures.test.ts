@@ -9,6 +9,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { REGRESSION_REFERENCE_TEXT } from "../judgment-regression";
 import {
   LEGACY_SUBTYPE_RESULTS_PATH,
+  PINNED_NODE_VERSION,
   readSubtypeRegressionBase,
   type SubtypeRegressionBase,
 } from "../subtype-regression";
@@ -18,7 +19,10 @@ import { SUBTYPE_REGRESSION_PAIRS, subtypeKindFixtures } from "../subtype-sample
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 
 const REPO_ROOT = fileURLToPath(new URL("../../../..", import.meta.url));
-const BASE_COMMIT = "e5642f19b8542d51782f4f6e2f53b55c8b6a25f1";
+/** 기준 파일을 뽑은 커밋. TASK-0a 가 epic root 의 `d2c5aaec` 에서 다시 뽑았다. */
+const BASE_COMMIT = "d2c5aaec196ba45845ca778fbe46d693b13eb14d";
+/** 옛 결과 덤프는 다시 뽑지 않아 앞 증분의 커밋을 그대로 담는다. */
+const LEGACY_BASE_COMMIT = "e5642f19b8542d51782f4f6e2f53b55c8b6a25f1";
 const LOCALES = ["en", "ko"];
 
 interface LegacyDump {
@@ -37,6 +41,42 @@ describe("바꾸기 전 기준 파일", () => {
   it("기준을 뽑은 커밋과 기준 시각이 바꾸기 전 커밋과 고정 기준 시각이다", () => {
     expect(base.baseCommit).toBe(BASE_COMMIT);
     expect(base.referenceTime).toBe(REGRESSION_REFERENCE_TEXT);
+  });
+
+  it("기준을 뽑은 Node 판이 고정 판이고 실행 환경 칸이 비어 있지 않다", () => {
+    expect(base.nodeVersion).toBe(PINNED_NODE_VERSION);
+    expect(base.platform).not.toBe("");
+    expect(base.arch).not.toBe("");
+  });
+
+  it.each(["ko", "en"] as const)("유형 페이지 문장 칸의 %s 는 유형 키 32개이고 칸마다 성격·재물 문장이 있다", (locale) => {
+    expect(Object.keys(base.typePageSentences[locale]).sort()).toEqual([...TYPE_KEYS].sort());
+    for (const typeKey of TYPE_KEYS) {
+      const entry = base.typePageSentences[locale][typeKey];
+      expect(entry.personality.length, `${locale} ${typeKey} personality`).toBeGreaterThan(0);
+      expect(entry.wealth.length, `${locale} ${typeKey} wealth`).toBeGreaterThan(0);
+    }
+  });
+
+  it("인수 시험 해시 칸은 인수 시험 경로의 파일 해시이고 이 에픽 디렉터리 경로가 없다", () => {
+    const paths = Object.keys(base.acceptanceTestSha256);
+
+    expect(paths.length).toBeGreaterThan(0);
+    for (const path of paths) {
+      expect(path, path).toMatch(/^(test|integration_test)\/acceptance\/.+\.test\.tsx?$/);
+      expect(path, path).not.toContain("epic-20261116-i2");
+      expect(base.acceptanceTestSha256[path], path).toMatch(/^[0-9a-f]{64}$/);
+    }
+  });
+
+  it("개인 반응 항목마다 variant 칸이 있고 세부형 코드이거나 null 이다", () => {
+    const items = Object.values(base.personal).flatMap((byLocale) => Object.values(byLocale).flatMap((entry) => entry.reactionItems));
+
+    expect(items.length).toBeGreaterThan(0);
+    for (const item of items) {
+      expect(item).toHaveProperty("variant");
+      expect(item.variant === null || /^t[0-9]{2}-[12]$/.test(item.variant), item.itemKey).toBe(true);
+    }
   });
 
   it("개인 칸의 id 집합이 갈래 픽스처의 id 집합과 같고 칸마다 ko·en 이 있다", async () => {
@@ -75,7 +115,7 @@ describe("바꾸기 전 옛 결과 덤프", () => {
   const dump = JSON.parse(readFileSync(`${REPO_ROOT}${LEGACY_SUBTYPE_RESULTS_PATH}`, "utf8")) as LegacyDump;
 
   it("머리에 바꾸기 전 커밋과 고정 기준 시각이 있다", () => {
-    expect(dump.baseCommit).toBe(BASE_COMMIT);
+    expect(dump.baseCommit).toBe(LEGACY_BASE_COMMIT);
     expect(dump.referenceTime).toBe(REGRESSION_REFERENCE_TEXT);
   });
 
