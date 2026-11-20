@@ -19,6 +19,7 @@ import type { DrawRecord, DrawStore } from "@/server/omikuji/draw-store";
 import { createFileDrawStore } from "@/server/omikuji/file-draw-store";
 import { HYUNG_GRADES, OMIKUJI_GRADES, type OmikujiDrawIndex, type OmikujiGrade } from "@/server/omikuji/grades";
 import { createMemoryDrawStore } from "@/server/omikuji/memory-draw-store";
+import type { RandomSource } from "@/server/omikuji/random";
 import type { OmikujiPageDeps } from "@/server/omikuji/result-view";
 import { DRAW_TOKEN_COOKIE } from "@/server/omikuji/token";
 import { OMIKUJI_VERSES_KO, type OmikujiVerse } from "@/content/omikuji/verses.ko";
@@ -35,7 +36,36 @@ const TEST_SITE_ORIGIN = "https://crossfate.example";
 /** 누르고 있기 시험이 시계를 앞당길 값이다. 게이지가 차는 때에서 한 프레임 넘겨야 경계에 걸리지 않는다. */
 export const HOLD_ADVANCE_MS: number = HOLD_DURATION_MS + 50;
 
-export function createOmikujiTestWorld(input: { now?: Date; db?: "sqlite" | "memory" | "file" } = {}): OmikujiTestWorld {
+/**
+ * 단계별 roll 구간 `[시작, 끝)` 이다(십만분율, ADR-0047). 구현 가중치가 아니라 이 파일 안의 독립 표라서
+ * 구현이 표를 잘못 바꿔도 이 도우미는 같이 움직이지 않는다.
+ */
+const ROLL_RANGE: Readonly<Record<OmikujiGrade, readonly [number, number]>> = {
+  daeun: [0, 3750],
+  jungun: [3750, 9375],
+  soun: [9375, 18750],
+  botong: [18750, 30000],
+  sohyung: [30000, 72000],
+  junghyung: [72000, 93000],
+  daehyung: [93000, 100000],
+};
+
+/** 그 단계 구간의 가운데 정수 roll 이다. */
+export function rollFor(grade: OmikujiGrade): number {
+  const [low, high] = ROLL_RANGE[grade];
+  return Math.floor((low + high) / 2);
+}
+
+/**
+ * 첫 호출은 `roll`, 이후 호출은 `verseRoll` 을 내는 난수원이다. `uniformInt` 가 raw 를 n 으로 나눈 나머지라
+ * raw 가 n 보다 작으면 그 값이 그대로 나온다. 첫 호출은 단계 roll 이고 이후 호출은 시조 고르기다.
+ */
+export function randomForRoll(roll: number, verseRoll = 0): RandomSource {
+  let calls = 0;
+  return () => (calls++ === 0 ? roll : verseRoll);
+}
+
+export function createOmikujiTestWorld(input:{ now?: Date; db?: "sqlite" | "memory" | "file" } = {}): OmikujiTestWorld {
   let current = input.now ?? new Date("2026-12-01T01:00:00.000Z");
   const clock = {
     now: () => new Date(current.getTime()),
