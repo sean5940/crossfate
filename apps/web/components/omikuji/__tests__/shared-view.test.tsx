@@ -13,6 +13,7 @@ import type { OmikujiSharedView } from "@/server/omikuji/result-view";
 
 import { OMIKUJI_SHARED_COPY_KO } from "../copy";
 import { OmikujiShared } from "../OmikujiShared";
+import { uxKeyE20261119, uxKeyI2, type EpicKeyElement } from "../ux-key";
 
 vi.mock("next/font/local", () => ({ default: () => ({ className: "brush" }) }));
 vi.mock("@/components/analytics/TrackOnMount", () => ({ TrackOnMount: () => null }));
@@ -33,9 +34,11 @@ const VIEW = {
 } as unknown as OmikujiSharedView;
 
 function keyed(container: HTMLElement, element: string): Element[] {
-  // 풀이 요약 Key 만 i4 로 옮겼다. 나머지는 앞 증분 Key 그대로다.
-  const increment = element === "reading_summary" ? "i4" : "i2";
-  return [...container.querySelectorAll(`[data-ux-key="ux.omikuji_draw_${increment}.03.${element}"]`)];
+  // 시조 줄만 앞 증분(i2) Key 그대로다. 나머지는 레지스트리 Key 로 옮겼다.
+  const key = element.startsWith("sijo_")
+    ? uxKeyI2("03", element)
+    : uxKeyE20261119("03", element as EpicKeyElement<"03">);
+  return [...container.querySelectorAll(`[data-ux-key="${key}"]`)];
 }
 
 describe("공유 페이지 본문", () => {
@@ -48,7 +51,7 @@ describe("공유 페이지 본문", () => {
     expect(keyed(container, "sijo_jongjang")[0]?.textContent).toBe("종장 글");
     expect(keyed(container, "reading_summary")[0]?.textContent).toBe("풀이 요약 글.");
     expect(container.textContent).toContain(OMIKUJI_SHARED_COPY_KO.tryHint);
-    const tryDraw = keyed(container, "try_draw");
+    const tryDraw = keyed(container, "join_draw");
     expect(tryDraw).toHaveLength(1);
     expect(tryDraw[0]?.getAttribute("href")).toBe("/omikuji");
     expect(tryDraw[0]?.textContent).toBe(OMIKUJI_SHARED_COPY_KO.tryButton);
