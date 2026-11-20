@@ -26,7 +26,7 @@ describe("omikuji i4 공용 값", () => {
 
   it("흉 끝맺음 상수", () => {
     expect(HYUNG_CLOSING_MAX_SAME).toBe(3);
-    expect(HYUNG_CLOSING_CLEAR_MAX).toBe(2);
+    expect(HYUNG_CLOSING_CLEAR_MAX).toBe(0);
   });
 });
 

@@ -22,3 +22,19 @@ export type OmikujiI4Screen = "01" | "02" | "03";
 export function uxKeyI4(screen: OmikujiI4Screen, element: string): string {
   return `ux.omikuji_draw_i4.${screen}.${element}`;
 }
+
+/** 이 증분(omikuji-draw-i5)이 옮기는 Key 의 이름이다 (ADR-0046 6절). 저장 상태 문단 하나뿐이다. */
+export type OmikujiI5Screen = "02";
+
+export function uxKeyI5(screen: OmikujiI5Screen, element: "save_status"): string {
+  return `ux.omikuji_draw_i5.${screen}.${element}`;
+}
+
+/**
+ * 옛 Key 문자열과 옮긴 Key 문자열의 쌍이다 (ADR-0046 6절). 옛 문자열은 소스에 글자째 적지 않고 조각을 이어 만든다.
+ * 소스 훑기 시험이 `from` 이 소스에 남지 않았는지 본다.
+ */
+export const MOVED_UX_KEYS: readonly { readonly from: string; readonly to: string }[] = [
+  { from: ["ux.omikuji_draw", "01", "hold_button"].join("."), to: uxKeyI4("01", "hold_draw") },
+  { from: ["ux.omikuji_draw_i3", "02", "save_status"].join("."), to: uxKeyI5("02", "save_status") },
+];

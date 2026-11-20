@@ -52,8 +52,8 @@ const SIJO_FIELDS = ["chojang", "jungjang", "jongjang"] as const;
 
 /** 흉 풀이 끝맺음 기준이다 (ADR-0044 2.5). 소흉·중흉·대흉을 합쳐 마지막 어절이 같은 풀이는 이 편수 이하여야 한다. */
 export const HYUNG_CLOSING_MAX_SAME = 3;
-/** 「걷혀요」 로 끝나는 풀이는 이 편수 이하여야 한다 (ADR-0044 2.5). */
-export const HYUNG_CLOSING_CLEAR_MAX = 2;
+/** 「걷혀요」 로 끝나는 풀이는 이 편수 이하여야 한다. 현재 풀에 0편이라 0 으로 조였다 (ADR-0046 2.2). */
+export const HYUNG_CLOSING_CLEAR_MAX = 0;
 
 /** 편수 제한이 따로 걸린 마지막 어절이다. */
 const CLEAR_WORD = "걷혀요";
