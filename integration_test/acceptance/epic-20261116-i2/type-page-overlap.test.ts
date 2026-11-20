@@ -184,8 +184,10 @@ describe("유형 페이지 문장 겹침", () => {
       }
     }
 
-    // (라) F 의 undivided 결과(ko·en)
-    for (const fixture of fixtures.filter((candidate) => candidate.kind === "undivided")) {
+    // (라) F 의 undivided 결과(ko·en). 견준 유형 문장 수를 세어 빈 순회로 통과하지 않게 한다.
+    let comparedTypeSentences = 0;
+    const undividedFixtures = fixtures.filter((candidate) => candidate.kind === "undivided");
+    for (const fixture of undividedFixtures) {
       const typeKey = computeAxes(fixture.input).typeKey;
       for (const locale of LOCALES) {
         const reading = await buildResultReading(fixture.input, locale, R0());
@@ -198,6 +200,7 @@ describe("유형 페이지 문장 겹침", () => {
           lists[section].forEach((sentence, index) => {
             const where = `${fixture.id} ${locale} ${section}#${index}`;
             if (isTypeSentenceSource(sentence.source, section)) {
+              comparedTypeSentences += 1;
               const at = typeSentenceIndexOf(sentence.source, section);
               const expected = at === null ? undefined : typePageSentences(typeKey, section, locale)[at];
               if (sentence.text !== expected) problems.undivided.push(`${where}: "${sentence.text}" / 페이지 "${expected}"`);
@@ -240,7 +243,10 @@ describe("유형 페이지 문장 겹침", () => {
     const perGroup = GROUP_ORDER.map((group) => `${group} ${problems[group].length}`).join(" / ");
     const firstFailed = failed[0];
     const detail = firstFailed === undefined ? "" : `첫 어긋난 묶음 ${firstFailed}(${GROUP_TITLE[firstFailed]}) 앞 다섯: ${problems[firstFailed].slice(0, 5).join(" | ")}`;
-    console.log(`TC-epic-20261116-i2-005 before 겹침 묶음 ko ${groupCount("ko")} en ${groupCount("en")} / 지금 겹침 묶음 ${nowGroups.size} / 고친 위치 ${fixPositions.length}`);
+    console.log(`TC-epic-20261116-i2-005 before 겹침 묶음 ko ${groupCount("ko")} en ${groupCount("en")} / 지금 겹침 묶음 ${nowGroups.size} / 고친 위치 ${fixPositions.length} / undivided 픽스처 ${undividedFixtures.length}·견준 유형 문장 ${comparedTypeSentences}`);
+    if (TYPE_KEYS.some((typeKey) => !isDividedType(typeKey))) {
+      expect(comparedTypeSentences, "(라) 견준 나눌 수 없는 대유형 결과의 유형 문장 수").toBeGreaterThan(0);
+    }
     expect(failed.length, `묶음별 어긋난 곳 수: ${perGroup}. ${detail}`).toBe(0);
   });
 });

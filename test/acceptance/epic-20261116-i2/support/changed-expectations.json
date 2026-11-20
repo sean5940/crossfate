@@ -7,7 +7,7 @@
   {
     "path": "integration_test/acceptance/epic-20261116/subtype-screen.test.ts",
     "acs": ["AC-epic-20261116-i2-001", "AC-epic-20261116-i2-005"],
-    "reason": "ADR-0045 2.6 의 1·3 반응 항목·기준 파일 견줌: 기준 파일이 이미 세부형 문장을 담아 판정 자리 수를 세부형 출처로도 세고 axis-only 결과가 세부형 항목을 하나 갖는 것을 허용한다"
+    "reason": "ADR-0045 2.6 의 앞 증분 기준 파일 견줌과 반응 항목: 기준 파일이 이미 세부형 문장을 담아 판정 자리 수를 세부형 출처로도 세고 axis-only 결과가 세부형 항목을 하나 갖는 것을 허용한다"
   },
   {
     "path": "integration_test/acceptance/result-expectation-gap/page-content.test.ts",

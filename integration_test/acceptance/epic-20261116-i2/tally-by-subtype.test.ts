@@ -67,7 +67,7 @@ describe("세부형별 반응 집계", () => {
       ...make(key(c2, 1), 0, 1, new Date("2026-11-01T23:59:59+09:00")),
     ];
 
-    // 기대 표: 손으로 센 리터럴이다. 키 순서는 코드 단위 오름차순이다(axis < domain < subtype32 < axis_e2 는 아니다: 첫 글자 비교).
+    // 기대 표: 손으로 센 리터럴이다. 키 순서는 코드 단위 오름차순이다(`axis:` < `axis_e2:` < `domain:` < `subtype32:`).
     const expected = {
       subtypes: [
         { variant: c1, yes: 4, no: 3, yesRatePercent: 57.14, items: [
