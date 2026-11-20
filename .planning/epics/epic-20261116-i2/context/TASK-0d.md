@@ -4,9 +4,9 @@
 S4b 워커는 Product 를 읽지 못한다. 이 파일은 Product 원문의 사본이다. 정본은 Product 이고 아래 해시와 다르면 낡은 것이다.
 
 - 원본: `epics/epic-20261116-i2/test-plan.md` / git_blob `f66606a6d3f0827b27cb25890ffc883e6accd176`
-- 원본: `decisions/adr/0045-reaction-slot-and-type-page-overlap.md` / git_blob `561766ebcc4eb18da8fb11788e362b213b6114d5`
+- 원본: `decisions/adr/0045-reaction-slot-and-type-page-overlap.md` / git_blob `d17943f419d65fec8c0f3e1deceaf4671d8e1c09`
 - 원본: `epics/epic-20261116-i2/prd.md` / git_blob `2272cae30bf1543624c04b42e7f449094dabe6b7`
-- 원본: `epics/epic-20261116-i2/analytics-spec.md` / git_blob `0d7c68865588e7b1a38c6b770a420896d6019e32`
+- 원본: `epics/epic-20261116-i2/analytics-spec.md` / git_blob `3a1dcd79120c552629fd1e38de7cc1ac45229544`
 
 이 사본은 TC 원문 전체(3절)를 싣는다. 구현 task(TASK-1·2·3)의 context 는 자기 TC 를 이 파일 3절에서 가리킨다.
 

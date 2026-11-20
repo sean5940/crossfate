@@ -3,7 +3,7 @@
 
 S4b 워커는 Product 를 읽지 못한다. 정본은 Product 이고 아래 해시와 다르면 낡은 것이다.
 
-- 원본: `decisions/adr/0045-reaction-slot-and-type-page-overlap.md` / git_blob `561766ebcc4eb18da8fb11788e362b213b6114d5` (2.4·6절 발췌)
+- 원본: `decisions/adr/0045-reaction-slot-and-type-page-overlap.md` / git_blob `d17943f419d65fec8c0f3e1deceaf4671d8e1c09` (2.4·6절 발췌)
 - 원본: `epics/epic-20261116-i2/ux/screens/UX-epic-20261116-i2-02.md` / git_blob `ce944f1e4604eb72f013ecfbd25261499ddd3f3a` (default·보이는 문구)
 - 원본: `epics/epic-20261116-i2/ux/keys.md` / git_blob `f2b55bfb5ba67868a5453c044a6ae96e32dfa361`
 - 이 task 가 따르는 TC 원문: TC-epic-20261116-i2-006(이 task 의 tested-by)과 TC-005(TASK-3 이 닫는다)는 `context/TASK-0d.md` 3절 사본에 있다.

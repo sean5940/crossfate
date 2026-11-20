@@ -39,7 +39,7 @@ python3 ~/.ai-config/scripts/task_index_sync.py verify epic-20261116-i2   # 어�
 
 | Task | 제목 | 상태 | 의존성 | 검증 항목 수 |
 |---|---|---|---|---|
-| [TASK-0a](./TASK-0a.md) | ADR-0045 N절 확인 항목을 답하고, 스텁·시험 도움을 두며, 회귀 기준 파일을 고정 Node 판(22.23.4)에서 B 기준으로 다시 뽑는다 | todo | _N/A_ | 5 |
+| [TASK-0a](./TASK-0a.md) | ADR-0045 N절 확인 항목을 답하고, 스텁·시험 도움을 두며, 회귀 기준 파일을 고정 Node 판(22.23.4)에서 B 기준으로 다시 뽑는다 | blocked | _N/A_ | 5 |
 | [TASK-0d](./TASK-0d.md) | 테스트 계획의 TC 아홉을 인수 테스트로 쓰고, 기존 인수 시험의 반응 항목·`variant`·유형 페이지 문장 단언을 새 규칙을 받는 꼴로 미리 고친다 | todo | TASK-0a | 5 |
 | [TASK-0m](./TASK-0m.md) | 진입 웨이브(확인 항목 답·스텁·시험 도움·새 기준 파일·인수 테스트)가 epic root 에 머지된 것을 확인하는 머지 게이트 | todo | TASK-0a, TASK-0d | 2 |
 | [TASK-1](./TASK-1.md) | 반응 항목 마지막 자리를 성격 설명의 세부형 문장으로 바꾸고, `reaction_view` 를 보내며, 세부형별 반응 집계를 만든다 | todo | TASK-0m | 5 |

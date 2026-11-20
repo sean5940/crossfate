@@ -3,9 +3,9 @@
 
 S4b 워커는 Product 를 읽지 못한다. 정본은 Product 이고 아래 해시와 다르면 낡은 것이다.
 
-- 원본: `decisions/adr/0045-reaction-slot-and-type-page-overlap.md` / git_blob `561766ebcc4eb18da8fb11788e362b213b6114d5` (2.1·2.2·2.3·6절 발췌)
+- 원본: `decisions/adr/0045-reaction-slot-and-type-page-overlap.md` / git_blob `d17943f419d65fec8c0f3e1deceaf4671d8e1c09` (2.1·2.2·2.3·6절 발췌)
 - 원본: `decisions/uxdr/0037-reaction-slot-subtype.md` / git_blob `816ff62695c965229fae6f21f0b1c9d77d64d0ec` (Decision)
-- 원본: `epics/epic-20261116-i2/analytics-spec.md` / git_blob `0d7c68865588e7b1a38c6b770a420896d6019e32` (EVT-01·02)
+- 원본: `epics/epic-20261116-i2/analytics-spec.md` / git_blob `3a1dcd79120c552629fd1e38de7cc1ac45229544` (EVT-01·02)
 - 이 task 가 따르는 TC 원문(TC-epic-20261116-i2-001·002·003·004)은 `context/TASK-0d.md` 3절 사본에 있다(같은 해시 원본). 인수 시험은 TASK-0d 가 이미 썼고 epic root 에 머지돼 있다. 시험 파일을 고치지 않는다.
 
 ## 1. 반응 자리 (ADR-0045 2.1)
