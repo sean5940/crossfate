@@ -3,10 +3,10 @@
  */
 
 export const SHAKE_NOISE_FLOOR = 3;
-export const SHAKE_TARGET = 300;
-/** 흔들기 문턱의 앞 증분 값과 배수다. 지금은 배수가 1이라 문턱이 그대로다. 구현 task 가 `SHAKE_TARGET` 과 잇는다. */
+/** 흔들기 문턱의 앞 증분 값과 배수다. 문턱은 앞 값의 2배다(ADR-0047 2.2). 문턱을 다시 조정할 때는 배수만 바꾼다. */
 export const SHAKE_TARGET_BASE = 300;
-export const SHAKE_TARGET_FACTOR = 1;
+export const SHAKE_TARGET_FACTOR = 2;
+export const SHAKE_TARGET = SHAKE_TARGET_BASE * SHAKE_TARGET_FACTOR;
 export const HOLD_DURATION_MS = 1500;
 export const SENSOR_SILENCE_MS = 3000;
 
