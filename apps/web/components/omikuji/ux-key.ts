@@ -79,8 +79,11 @@ export const EPIC_20261119_KEYS: readonly string[] = [
   "ux.epic_20261119.03.not_found_link",
 ];
 
-/** 이 에픽이 옮기는 옛 Key 짝이다. 구현 task 가 `from` 을 조각 이어 붙이기로 만들어 채운다. */
-export const MOVED_SCREEN_01: readonly { readonly from: string; readonly to: string }[] = [];
+/** 이 에픽이 뽑기 화면(01)에서 옮긴 옛 Key 짝이다. 옛 문자열은 소스에 글자째 적지 않고 조각을 이어 만든다. */
+export const MOVED_SCREEN_01: readonly { readonly from: string; readonly to: string }[] = [
+  { from: ["ux.omikuji_draw_i4", "01", "hold_draw"].join("."), to: uxKeyE20261119("01", "hold_draw") },
+  { from: ["ux.omikuji_draw", "01", "exhausted_message"].join("."), to: uxKeyE20261119("01", "sold_out_message") },
+];
 export const MOVED_SCREEN_02_03: readonly { readonly from: string; readonly to: string }[] = [];
 
 /**
