@@ -14,16 +14,21 @@
  * - `holdUntilIssued(button, clock)`: 꾹 누르기를 시작해 발급 요청이 나갈 때까지 1ms 씩 시계를 옮기고 손을 뗀다.
  * - `scriptedFetch(plan)`: 발급 요청마다 서버 오류(500)를 낼지 가짜 서버로 넘길지 정하고 요청 본문을 모은다.
  * - `softChecks()`: 단언 실패를 모아 두었다가 끝에서 한 번에 낸다. 시각표 한 줄이 틀려도 뒤 시각을 이어서 본다.
+ * - `ga4Calls(probe)`: GA4 대역의 호출 기록이다. 비어 있으면 `window.dataLayer` 에서 읽는다.
+ * - `drawVia(input)`: 새 패널에서 한 번 뽑아 연출이 끝나 이동한 결과 주소를 낸다. 연출 중에 시계를 나눠 앞당기며 `onStep` 을 부른다.
  */
 
-import { act, fireEvent } from "@testing-library/react";
+import { act, cleanup, fireEvent } from "@testing-library/react";
 import { expect, vi } from "vitest";
 
+import { HOLD_ADVANCE_MS } from "@/test-support/omikuji";
+
 import { replaceProperty, trackRestore } from "../../omikuji-draw/support/browser-doubles";
-import { advance, motion, sendMotion } from "../../omikuji-draw-i5/support/browser";
+import { advance, flushMount, installMotion, motion, pressHold, replaceSpy, sendMotion } from "../../omikuji-draw-i5/support/browser";
 import type { FakeServer } from "../../omikuji-draw-i5/support/fake-server";
+import type { GtagCall } from "../../omikuji-draw-i5/support/ga4";
 import { allByKey } from "../../omikuji-draw-i5/support/helpers";
-import { advanceMs } from "../../omikuji-draw-i5/support/ui";
+import { advanceMs, flush, press, renderPanel, resultTargetOf, type ResultTarget } from "../../omikuji-draw-i5/support/ui";
 
 import { SENSOR_MARKS, shakeAmps } from "./constants";
 
@@ -49,6 +54,22 @@ export { PROD_ORIGIN, TOKEN_A, GRADE_NAMES } from "../../omikuji-draw-i5/support
 export { allByKey, expectOk, norm, pathOf, pd, runSteps, textOf } from "../../omikuji-draw-i5/support/helpers";
 export { advanceMs, flush, pause, placeResultDoubles, press, renderPanel, renderResult, resultTargetOf, until } from "../../omikuji-draw-i5/support/ui";
 export { makeWorld, seed, sid, type OmikujiTestWorld } from "../../omikuji-draw-i5/support/world";
+export {
+  clearAllCookies,
+  freshDocument,
+  ga4Total,
+  installGa4,
+  installGtagProbe,
+  installRequestCounters,
+  renderWithConsent,
+  resetAnalyticsDoubles,
+  resetAnalyticsForTest,
+  userParams,
+  viewEventCount,
+  type Ga4Double,
+  type GtagCall,
+} from "../../omikuji-draw-i5/support/ga4";
+export { watchGa4Fetch } from "../../omikuji-draw-i5/support/browser";
 
 /** `key` 요소 하나를 낸다. 없거나 여럿이면 단언 실패로 멈춘다. */
 export function one(root: ParentNode, key: string, label: string): Element {
@@ -244,4 +265,69 @@ export function softChecks(): SoftChecks {
       if (failures.length > 0) expect.fail(failures.join("\n"));
     },
   };
+}
+
+/** GA4 대역의 호출 기록이다. 대역이 아무것도 못 받았으면 `window.dataLayer` 항목을 같은 꼴로 읽어 낸다. */
+export function ga4Calls(probe: { calls: GtagCall[] }): GtagCall[] {
+  if (probe.calls.length > 0) return probe.calls;
+  const layer = (window as unknown as { dataLayer?: unknown }).dataLayer;
+  if (!Array.isArray(layer)) return [];
+  return layer.map((item) => {
+    const [command, name, params] = Array.from(item as ArrayLike<unknown>);
+    const call: GtagCall = { command: String(command) };
+    if (typeof name === "string") call.name = name;
+    if (typeof params === "object" && params !== null) call.params = params as Record<string, unknown>;
+    return call;
+  });
+}
+
+/** 뽑기(01) 화면 레지스트리 값이다. `uxKeyE20261119` 를 부르지 않고 글자째 둔다. */
+const DRAW_HOLD_KEY = "ux.epic_20261119.01.hold_draw";
+const DRAW_SHAKE_KEY = "ux.epic_20261119.01.shake_start";
+
+export interface DrawViaInput {
+  via: "shake" | "hold";
+  remaining: number;
+  lastResultPath: string | null;
+  /** 흔들기로 뽑을 때 보낼 표본 수다. 앞 문턱의 2배 이상으로 준다. */
+  shakeTotal?: number;
+  consent?: "denied";
+  /** 패널을 그린 뒤 뽑기 전에 할 일이다(소리 토글 누르기 등). */
+  beforeDraw?: (root: HTMLElement) => void | Promise<void>;
+  /** 확정 직후와 연출 중 250ms 마다 부른다. 결과 주소로 이동하는 순간부터는 부르지 않는다. */
+  onStep?: () => void;
+}
+
+/**
+ * 새 패널에서 한 번 뽑아 연출이 끝나 `router.replace` 로 간 결과 주소를 날짜·회차로 낸다. 패널은 지우고 낸다.
+ * 센서 문맥을 이 함수가 놓는다(`hold` 는 센서 없음, `shake` 는 안드로이드). 가짜 타이머·가짜 서버는 부르는 쪽이 먼저 놓는다.
+ * 연출 시간은 따로 알지 않고 250ms 씩 앞당기며 이동이 일어날 때까지 본다. 상한은 10초다.
+ */
+export async function drawVia(input: DrawViaInput): Promise<ResultTarget> {
+  installMotion(input.via === "hold" ? "none" : "available-android");
+  const before = replaceSpy.mock.calls.length;
+  const panel = await renderPanel({
+    remaining: input.remaining,
+    lastResultPath: input.lastResultPath,
+    ...(input.consent === undefined ? {} : { consent: input.consent }),
+  });
+  await flushMount();
+  if (input.beforeDraw !== undefined) await input.beforeDraw(panel.container);
+  if (input.via === "hold") {
+    pressHold(one(panel.container, DRAW_HOLD_KEY, "꾹 눌러서 뽑기 버튼"), HOLD_ADVANCE_MS);
+  } else {
+    await press(one(panel.container, DRAW_SHAKE_KEY, "흔들기 시작 버튼"));
+    shakeFeeder().feed(input.shakeTotal ?? 1000);
+  }
+  await flush();
+  input.onStep?.();
+  for (let i = 0; i < 40 && replaceSpy.mock.calls.length === before; i += 1) {
+    await advanceMs(250);
+    if (replaceSpy.mock.calls.length === before) input.onStep?.();
+  }
+  expect(replaceSpy.mock.calls.length, "연출이 끝나 결과 주소로 이동한 횟수").toBe(before + 1);
+  const target = resultTargetOf(String(replaceSpy.mock.calls.at(-1)?.[0]));
+  expect(target, "router.replace 로 간 결과 주소 꼴").not.toBeNull();
+  cleanup();
+  return target as ResultTarget;
 }
