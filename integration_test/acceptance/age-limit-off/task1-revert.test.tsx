@@ -131,7 +131,9 @@ async function submitRenderedForm(locale: WorldLocale): Promise<{ text: string |
 function childVitestEnv(extra: Readonly<Record<string, string>>): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = {};
   for (const [name, value] of Object.entries(process.env)) {
-    if (!name.startsWith("VITEST") && name !== "NODE_OPTIONS" && name !== "TEST") env[name] = value;
+    // 일꾼 수 상한(VITEST_MAX_*·VITEST_MIN_*)은 넘긴다. 지우면 자식 vitest 가 코어 수만큼 일꾼을 띄운다.
+    const workerLimit = /^VITEST_(MAX|MIN)_(WORKERS|FORKS|THREADS)$/.test(name);
+    if ((!name.startsWith("VITEST") || workerLimit) && name !== "NODE_OPTIONS" && name !== "TEST") env[name] = value;
   }
   return { ...env, ...extra };
 }
