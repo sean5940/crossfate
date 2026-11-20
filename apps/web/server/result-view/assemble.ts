@@ -12,7 +12,7 @@ import type { ReportView } from "../open-step/report-view";
 import type { ReactionValue } from "../reactions/reaction-store";
 import { fieldItemOf } from "./fixed-judgments";
 import { pickFortuneSummary } from "./fortune-summary";
-import { personalityBodySentences, selectReactionItemsFor } from "./reaction-items";
+import { itemKeyOf, personalityBodySentences, selectReactionItemsFor } from "./reaction-items";
 import type { ReactionItem } from "./reaction-items";
 import type { ReadingSentence, ResultReading } from "./result-reading-source";
 import { buildSectionGroups } from "./section-groups";
@@ -140,6 +140,8 @@ export interface ResultBodyModel {
   /** `sections` 를 세 묶음으로 나눈 것이다. 구획이 없는 묶음은 없다. */
   sectionGroups: readonly SectionGroupModel[];
   reactions: { items: readonly ReactionItem[]; saved: Readonly<Record<string, ReactionValue>> } | null;
+  /** `reaction_view` 의 `variant` 다. 반응 항목 묶음이 그려지고 항목이 1개 이상일 때만 그 결과의 세부형 코드이고 아니면 null 이다. */
+  reactionViewVariant: string | null;
   sections: readonly FoldedSectionModel[];
   timing: { band: TimingBand; text: string; itemKey: string; axis: "E2" };
   /** 시기 특징 바로 다음에 luck-deep 진입을 그릴지. 페이지가 `luckDeepEntryShownFor` 로 정한다. */
@@ -184,9 +186,10 @@ export function assembleResultBody(input: {
     : null;
 
   const personalitySentences = personalityBodySentences(reading.personality, isCreator ? items : null);
-  // 본문 앞쪽에 남은 특징 문장 수다. 마지막 반응 항목이 다른 특징 문장으로 바뀌어도 수는 같다.
+  // 본문 앞쪽에 남은 특징 문장 수다. 마지막 반응 항목이 `others` 의 세부형 문장으로 바뀌면 특징 문장이 하나 더 남는다.
+  const itemKeys = new Set(items.map((i) => i.itemKey));
   const personalityRuns = sentenceGroupRuns(personalitySentences, {
-    personalityFeatureCount: reading.personality.features.length - items.length,
+    personalityFeatureCount: reading.personality.features.filter((f) => !itemKeys.has(itemKeyOf(f.source))).length,
   });
   const personalitySubtypeRuns = subtypeRunsOf(personalitySentences, "subtype_personality", runEdgesOf(personalityRuns));
   const personality: FoldedSectionModel[] =
@@ -261,6 +264,7 @@ export function assembleResultBody(input: {
     stickyBuyBarShown: paidSlotContent === "guide_card",
     sectionGroups: buildSectionGroups(sections, input.groupMessages),
     reactions,
+    reactionViewVariant: reactions !== null && items.length > 0 ? reading.subtype.code : null,
     timing: { band: reading.timing.band, text: reading.timing.text, itemKey: timingKey, axis: "E2" },
     sections,
     luckDeepEntryShown: !rewardCard && input.luckDeepEntryShown,

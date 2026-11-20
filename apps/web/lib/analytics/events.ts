@@ -41,6 +41,8 @@ export interface AnalyticsEventParamMap {
   // 세부형 문장 항목만 variant 에 그 결과 세부형 코드를 단다.
   trait_feedback: { axis: TraitAxis; value: "yes" | "no"; variant?: SubtypeCode };
   result_section_open: { section: ResultSectionKey };
+  // 반응 항목 묶음이 그려졌을 때 한 번. variant 는 그 결과의 세부형 코드다.
+  reaction_view: { variant: SubtypeCode };
   invite_view: { role: InviteRoleValue };
   invite_submit: { role: InviteRoleValue };
   match_share_box_view: { state: MatchShareStateValue };
@@ -70,6 +72,7 @@ export const ANALYTICS_EVENT_PARAMS = {
   result_section_view: ["section"],
   trait_feedback: ["axis", "value", "variant"],
   result_section_open: ["section"],
+  reaction_view: ["variant"],
   invite_view: ["role"],
   invite_submit: ["role"],
   match_share_box_view: ["state"],
