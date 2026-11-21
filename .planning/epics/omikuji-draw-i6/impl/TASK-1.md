@@ -88,7 +88,13 @@ superseded-by: null
 - 개발 서버가 `NEXT_PUBLIC_SITE_URL` 을 요구해 결과 화면이 처음 500 이었다. `apps/web/.env.development.local`(gitignore 대상)에 측정용 주소를 잠깐 두어 풀었고 측정 뒤 값을 비웠다. 코드 결함이 아니다.
 - 결과 화면에 닿는 길: 시드 없이 실행하면 스크립트가 브라우저 안에서 `POST /api/omikuji/draws` 를 한 번 불러 받은 결과 주소(`/omikuji/result/2026-11-21/1`)를 연다.
 
-## 8. 첫 게이트 회차의 시간 초과
+## 8. 전체 게이트의 시간 초과 기록
+
+- 커밋을 나눈 뒤 마지막 전체 게이트(`sha=bad34373`)도 시험 1건이 실패했다. `apps/web/components/omikuji/__tests__/draw-panel-sound-slot.test.tsx` 의 「남은 뽑기 3번으로 그리면 소리·진동 켜기 토글이 하나 그려지고 꺼짐이다」 가 5000ms 한도를 넘겼다. 같은 회차 환경 준비 시간이 4306초였다(병렬 부하). typecheck·lint·build 는 통과했다.
+- 이 시험은 `OmikujiDrawPanel` 과 소리 모듈만 불러오고 이번에 바꾼 `OmikujiSaveButton`·`save-gap` 을 import 하지 않는다. 그 파일만 래퍼로 단독 실행하면 통과한다(`GATE_PARTIAL_RESULT=green`). 이 PR 의 회귀로 보지 않는다.
+- 같은 코드(`OmikujiSaveButton.tsx`·`save-gap-check.ts` 내용은 커밋 분할 전과 같다)로 돌린 앞선 전체 게이트는 `GATE_VERIFY_RESULT=green checks=5` 였다. 마지막 회차는 red 로 남았다.
+
+### 첫 회차
 
 - 첫 전체 게이트 회차에서 시험 1건이 실패했다. 같은 회차에 `[vitest-worker]: Timeout calling "onTaskUpdate"`·`"fetch"` 미처리 오류가 3건 나왔고 실행이 5582초 걸렸다(병렬 부하). 래퍼가 실패한 시험 이름을 줄여 어느 시험인지는 못 읽었다.
 - 같은 트리(`tree=0fd1a54c…`)로 다시 돌린 전체 게이트는 green 이다. 저장 영역을 읽는 기존 시험 다섯 파일도 단독으로 통과했다. 그래서 부하성 간헐 실패로 보지만 어느 시험이었는지는 확인하지 못했다.
