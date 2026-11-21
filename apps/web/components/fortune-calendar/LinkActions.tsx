@@ -8,6 +8,9 @@
 
 import { useState, type JSX } from "react";
 
+import { shareUxKey } from "@/components/share-ux-key";
+import { tagShareUrl } from "@/lib/traffic/share-tag";
+
 import { LINK_ACTION_MESSAGES_KO, type LinkActionMessages } from "./group-messages";
 
 export interface LinkActionsProps {
@@ -24,9 +27,11 @@ export function LinkActions({ path, shareText, messages = LINK_ACTION_MESSAGES_K
 
   const fullUrl = () => new URL(path, window.location.origin).toString();
 
+  // 나가는 링크에는 실제로 나간 수단의 표지를 붙인다(ADR-0034 2.1). 그룹 들어오기 경로만 group 표지가 붙고 다른 경로는 그대로다.
+  // 공유 시트가 없어 복사로 대신해도 copy 다.
   async function copy() {
     try {
-      await navigator.clipboard.writeText(fullUrl());
+      await navigator.clipboard.writeText(tagShareUrl(fullUrl(), "copy"));
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -40,7 +45,7 @@ export function LinkActions({ path, shareText, messages = LINK_ACTION_MESSAGES_K
       return;
     }
     try {
-      await navigator.share({ title: messages.shareTitle, text: shareText, url: fullUrl() });
+      await navigator.share({ title: messages.shareTitle, text: shareText, url: tagShareUrl(fullUrl(), "native") });
     } catch {
       // 공유를 취소한 경우다. 아무것도 하지 않는다.
     }
@@ -50,6 +55,7 @@ export function LinkActions({ path, shareText, messages = LINK_ACTION_MESSAGES_K
     <div className="mt-3 flex gap-2">
       <button
         type="button"
+        data-ux-key={shareUxKey("03", "share_button")}
         onClick={share}
         className={`${BUTTON_BASE} bg-[var(--color-gold)]/15 text-[var(--color-gold)]`}
       >
@@ -57,6 +63,7 @@ export function LinkActions({ path, shareText, messages = LINK_ACTION_MESSAGES_K
       </button>
       <button
         type="button"
+        data-ux-key={shareUxKey("03", "copy_button")}
         onClick={copy}
         className={`${BUTTON_BASE} border border-[var(--color-line)] text-[var(--color-text)]`}
       >

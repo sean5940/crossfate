@@ -1,3 +1,5 @@
+import type { FixedJudgmentGroup, SubtypeGroup } from "@/server/result-view/assemble";
+
 // TASK-0a 스텁. 몸체는 구현 task 가 채운다(ADR-0016 6절).
 export type ResultScreen = "01" | "02" | "03";
 export type ResultElement01 =
@@ -7,7 +9,6 @@ export type ResultElement01 =
   | "fortune_summary_line"
   | "birth_time_notice"
   | "paid_slot"
-  | "paid_checkout_entry"
   | "type_block"
   | "type_image"
   | "type_name"
@@ -52,6 +53,31 @@ export function timingUxKey(screen: "02", element: TimingElement02): string;
 export function timingUxKey(screen: "01" | "02", element: TimingElement01 | TimingElement02): string {
   return `ux.e2_e3_54_23.${screen}.${element}`;
 }
+
+/** 고친 판정 묶음 요소의 UX Key(ADR-0033 6절, 머리는 ADR-0040 6절이 바꿨다). */
+export function fixedJudgmentUxKey(element: FixedJudgmentGroup): string {
+  return `ux.epic_20261115_i2.01.${element}`;
+}
+
+export type SourceNoteElement =
+  | "source_note"
+  | "source_judgment"
+  | "source_title"
+  | "source_gist"
+  | "self_interpretation";
+
+/** 근거 보기 출처 줄 요소의 UX Key(ADR-0040 6절). */
+export function sourceNoteUxKey(element: SourceNoteElement): string {
+  return `ux.epic_20261115_i2.01.${element}`;
+}
+
+/** 세부형 문장 묶음 요소의 UX Key(ADR-0039 6절). */
+export function subtypeUxKey(element: SubtypeGroup): string {
+  return `ux.epic_20261116.01.${element}`;
+}
+
+/** 출처 줄 바깥 요소가 어느 판정의 줄인지 다는 속성 이름. */
+export const AUDIT_SYSTEM_ATTR = "data-audit-system" as const;
 
 // 다섯째 시기 덩어리는 다른 브라우저 문맥에만 있다(ADR-0027 6절).
 export const RESULT_BODY_CHUNK_ELEMENTS = [

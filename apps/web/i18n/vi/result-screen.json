@@ -1,0 +1,11 @@
+{
+  "resultSectionGroups": { "self": "Tôi là người thế nào", "timing": "Thời điểm", "more": "Xem thêm" },
+  "resultType": { "link": "Xem giải nghĩa kiểu người" },
+  "match": {
+    "typeCardsHeading": "Kiểu người của hai người",
+    "shareTitle": "Gửi kết quả hợp đôi này cho người ấy",
+    "shareKakao": "Gửi qua KakaoTalk",
+    "shareNative": "Gửi qua ứng dụng khác",
+    "loading": "Đang tải kết quả hợp đôi"
+  }
+}

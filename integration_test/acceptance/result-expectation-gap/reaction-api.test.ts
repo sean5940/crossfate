@@ -51,8 +51,9 @@ it("TC-result-expectation-gap-013 항목 키 하나가 판정 하나에 대응�
   await expectFixturesReady();
   const { handleReactionRequest } = await import("@/server/reactions/handle-reaction");
   const { getCreatorCheck } = await import("@/server/result-view/creator-check");
-  const { ITEM_KEY_PATTERN, itemKeyOf, pickReactionItems } = await import("@/server/result-view/reaction-items");
+  const { ITEM_KEY_PATTERN, itemKeyOf, selectReactionItemsFor } = await import("@/server/result-view/reaction-items");
   const { PERSONALITY_SECTION_ID } = await import("@/server/result-view/assemble");
+  const { SUBTYPE_SYSTEM, isTypeSentenceSource } = await import("@/server/result-view/subtypes");
   const { SELECTION_FIXTURE_INPUTS, SELECTION_REFERENCE_TIME, dumpSelection } = await import("@/server/results/selection-snapshot");
 
   const readings = await loadReadings(["ko"]);
@@ -71,7 +72,8 @@ it("TC-result-expectation-gap-013 항목 키 하나가 판정 하나에 대응�
     const store = createMemoryReactionStore();
     const deps = { store, clock: CLOCK, creators: getCreatorCheck(), readings: createReadingSource({}) };
     const cookie = creatorCookieHeaderFor([entry.id]);
-    const items = pickReactionItems(reading.personality.features);
+    // 화면이 내는 반응 항목은 selectReactionItemsFor 가 고른다(epic-20261116-i2). 마지막 자리가 성격 설명(others)의 세부형 문장일 수 있다.
+    const items = selectReactionItemsFor(reading.personality);
 
     for (const item of items) {
       const sent = await settle(() => handleReactionRequest(requestOf({ resultId: entry.id, itemKey: item.itemKey, op: "save", value: "yes" }, cookie), deps));
@@ -98,7 +100,17 @@ it("TC-result-expectation-gap-013 항목 키 하나가 판정 하나에 대응�
         problems.push(`${entry.id} ${key}: 키 조각이 source ${JSON.stringify(source)} 와 다르다`);
       }
       if (itemKeyOf(source) !== key) problems.push(`${entry.id} ${key}: itemKeyOf 가 ${itemKeyOf(source)} 이다`);
-      if (!personalitySources.some((candidate) => JSON.stringify(candidate) === JSON.stringify(source))) {
+      // 세부형 문장 항목(출처 system 이 subtype32)은 대유형 판정이 고르던 자리에 들어앉은 문장이다(ADR-0039 6절).
+      // 그 자리의 옛 출처는 같은 slot 에서 isTypeSentenceSource 가 참인 판정 출처라서 구획 sources 와는 그 출처로 견준다.
+      // 새 규칙(epic-20261116-i2)에서는 마지막 자리가 성격 설명(others)의 세부형 문장일 수 있어 그 문장은 옛 선택 덤프의 구획 출처에 같은 자리 판정 출처가 없다.
+      // 그때는 selectReactionItemsFor 에 넣은 읽기의 성격 문장(features·others) 출처에서 같은 출처를 찾는다.
+      const readingSources = [...reading.personality.features, ...reading.personality.others].map((sentence) => sentence.source);
+      const slotSource =
+        source.system === SUBTYPE_SYSTEM
+          ? (personalitySources.find((candidate) => candidate.slot === source.slot && isTypeSentenceSource(candidate, "personality")) ??
+            readingSources.find((candidate) => JSON.stringify(candidate) === JSON.stringify(source)))
+          : personalitySources.find((candidate) => JSON.stringify(candidate) === JSON.stringify(source));
+      if (slotSource === undefined) {
         problems.push(`${entry.id} ${key}: source 가 성격 설명 구획 sources 에 없다`);
       }
       const triples = triplesByKey.get(key) ?? new Set<string>();

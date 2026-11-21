@@ -13,12 +13,12 @@ export interface HomeMessages {
 }
 
 export const HOME_MESSAGES_KO: HomeMessages = {
-  introTitle: "생년월일 하나로 네 가지 운세를 겹쳐 봐요",
+  introTitle: "생년월일로 보는 내 성격, 연애, 돈 이야기",
   introLead: "어느 운세든 생년월일 입력으로 시작해요. 설치나 가입은 없어요.",
   readingCountTemplate: "지금까지 {count}번 운세를 봤어요",
   cards: {
-    personal: { name: "개인 운세", desc: "네 가지 풀이를 겹쳐 내 운세를 봐요" },
-    group: { name: "그룹 운세", desc: "동료·친구와 초대 링크 하나로 함께 봐요" },
+    personal: { name: "개인 운세", desc: "성격부터 연애·일·돈까지 무료로 봐요" },
+    group: { name: "그룹 운세", desc: "동료와 초대 링크 하나로 함께 봐요" },
     match: { name: "궁합", desc: "둘이서 봐요. 상대는 링크로 생년월일만 넣어요" },
   },
 };

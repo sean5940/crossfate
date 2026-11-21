@@ -1,7 +1,7 @@
 {
   "title": "CROSSFATE",
   "lines": [
-    { "lang": "ko", "text": "교차운세는 이 지역에서 이용할 수 없습니다." },
+    { "lang": "ko", "text": "교차운세는 이 지역에서 이용할 수 없어요." },
     { "lang": "en", "text": "CROSSFATE is not available in your region." },
     { "lang": "zh-Hans", "text": "交叉运势在您所在的地区无法使用。" },
     { "lang": "ar", "dir": "rtl", "text": "خدمة CROSSFATE غير متاحة في منطقتك." }

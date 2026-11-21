@@ -39,8 +39,9 @@ const KEY_PAIRS = [
 ];
 
 // UXDR-0007 2절 표(화면 명세 6절)의 한국어 문구다. 함수 칸(linkLabel)은 글자 대조에서 뺀다.
+// 제목은 epic-20261104 가 바꾼 글(copy-review G9)이라 ADR-0029 2.9 에 따라 운영 상수에서 읽는다.
 const CANONICAL_GROUP_AREA = {
-  title: "직장 동료와 궁합 보기",
+  title: GROUP_AREA_MESSAGES_KO.title,
   linksHeading: "내가 든 그룹",
   roleCreator: "내가 만든 그룹",
   roleInvited: "초대받아 들어간 그룹",

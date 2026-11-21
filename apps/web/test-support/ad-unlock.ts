@@ -1,0 +1,226 @@
+/**
+ * 광고 열기 시험 대역이다 (ADR-0037 6절). 인수 시험과 비인수 시험이 함께 쓴다.
+ *
+ * `adUnlockScreenElement` 는 운영 결과·궁합 페이지와 결제 화면 본문을 그대로 렌더한다(TASK-3).
+ * SSV 쿼리 꼴은 `context/TASK-0a.md` 4절 S4a 주를 따른다. 실제 Google 꼴과 다르면 TASK-1 이 이 대역과 함께 맞춘다.
+ */
+
+import { createPrivateKey, sign } from "node:crypto";
+
+import { createElement, type JSX } from "react";
+import { vi } from "vitest";
+
+import { GPT_SCRIPT_SRC, type RewardedAdDriver, type RewardedAdOutcome } from "@/components/ad-unlock/rewarded-ad";
+import type { AppLocale } from "@/i18n/config";
+import { AD_REWARDED_UNIT_PATH_ENV, MONETIZATION_MODE_ENV, monetizationConfig } from "@/server/ad-unlock/mode";
+import type { MonetizationPageDeps } from "@/server/ad-unlock/page-state";
+import type { SsvKeySource } from "@/server/ad-unlock/ssv";
+import { getAdUnlockStore, type AdUnlockStore } from "@/server/ad-unlock/store";
+import { AD_UNLOCK_COOKIE, newAdRequestId } from "@/server/ad-unlock/token";
+import type { SaleContext } from "@/server/global-launch/sale-offer";
+import type { PremiumProduct, PurchaseStore } from "@/server/purchases/purchase-store";
+
+/** 시험 광고 단위 경로다. */
+const TEST_UNIT_PATH = "/1234567/crossfate_test_rewarded";
+const TEST_AD_NETWORK = "5450213213286189855";
+const TEST_KEY_ID = "3335741209";
+/** 서명 대상 `timestamp` 기본값이다. 실행 시각에 따라 쿼리가 바뀌지 않게 고정한다. */
+const DEFAULT_TIMESTAMP_MS = Date.UTC(2026, 11, 1, 3, 0, 0);
+
+export interface TestSsvSigner {
+  keySource: SsvKeySource;
+  keyId: string;
+  /** `?` 없는 쿼리 문자열이다. 끝 두 칸이 `signature`·`key_id` 다. */
+  signedQuery(input: { customData: string; transactionId: string; adUnit?: string; timestampMs?: number }): string;
+  badSignatureQuery(input: { customData: string; transactionId: string }): string;
+}
+
+function toBase64(bytes: Uint8Array): string {
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary);
+}
+
+function toBase64UrlNoPadding(bytes: Uint8Array): string {
+  return toBase64(bytes).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+/**
+ * WebCrypto 로 만든 P-256 시험 키 쌍으로 서명한 SSV 콜백 쿼리를 만든다.
+ * `signedQuery` 는 동기 함수라 비동기인 WebCrypto `sign` 을 쓸 수 없다. 개인 키를 PKCS#8 로 꺼내
+ * 동기인 `node:crypto` `sign` 으로 DER 서명을 만든다. 이 대역은 시험(node)에서만 돈다.
+ */
+export async function createTestSsvSigner(): Promise<TestSsvSigner> {
+  const pair = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+  const spki = new Uint8Array(await crypto.subtle.exportKey("spki", pair.publicKey));
+  const pkcs8 = new Uint8Array(await crypto.subtle.exportKey("pkcs8", pair.privateKey));
+  const privateKey = createPrivateKey({ key: Buffer.from(pkcs8), format: "der", type: "pkcs8" });
+  const keys = [{ keyId: TEST_KEY_ID, spkiBase64: toBase64(spki) }] as const;
+
+  function content(input: { customData: string; transactionId: string; adUnit?: string; timestampMs?: number }): string {
+    return [
+      `ad_network=${encodeURIComponent(TEST_AD_NETWORK)}`,
+      `ad_unit=${encodeURIComponent(input.adUnit ?? TEST_UNIT_PATH)}`,
+      `custom_data=${encodeURIComponent(input.customData)}`,
+      "reward_amount=1",
+      "reward_item=unlock",
+      `timestamp=${input.timestampMs ?? DEFAULT_TIMESTAMP_MS}`,
+      `transaction_id=${encodeURIComponent(input.transactionId)}`,
+    ].join("&");
+  }
+
+  function withSignature(signed: string, der: Uint8Array): string {
+    return `${signed}&signature=${toBase64UrlNoPadding(der)}&key_id=${TEST_KEY_ID}`;
+  }
+
+  function derSignature(signed: string): Uint8Array {
+    return new Uint8Array(sign("sha256", Buffer.from(signed, "utf8"), { key: privateKey, dsaEncoding: "der" }));
+  }
+
+  return {
+    keySource: { keys: async () => keys },
+    keyId: TEST_KEY_ID,
+    signedQuery(input) {
+      const signed = content(input);
+      return withSignature(signed, derSignature(signed));
+    },
+    /** 서명 마지막 바이트를 뒤집는다. 글자가 아니라 바이트를 바꿔야 디코드 값이 확실히 달라진다. */
+    badSignatureQuery(input) {
+      const signed = content(input);
+      const broken = derSignature(signed);
+      broken[broken.length - 1] = (broken[broken.length - 1] ?? 0) ^ 0xff;
+      return withSignature(signed, broken);
+    },
+  };
+}
+
+export type FakeAdScript = "closed_after_grant" | "closed_early" | "no_fill" | "unsupported";
+
+function outcomeOf(script: FakeAdScript): RewardedAdOutcome {
+  if (script === "no_fill" || script === "unsupported") return { kind: "unavailable", reason: script };
+  return { kind: script };
+}
+
+/** 배열이면 호출마다 차례로 쓰고 끝 값을 되풀이한다. 받은 입력은 `calls` 에 쌓인다. */
+export function fakeRewardedAdDriver(
+  script: FakeAdScript | readonly FakeAdScript[],
+): RewardedAdDriver & { calls: { unitPath: string; customData: string }[] } {
+  const scripts: readonly FakeAdScript[] = typeof script === "string" ? [script] : script;
+  const calls: { unitPath: string; customData: string }[] = [];
+  return {
+    calls,
+    async show(input) {
+      const index = Math.min(calls.length, scripts.length - 1);
+      calls.push({ unitPath: input.unitPath, customData: input.customData });
+      const next = scripts[index];
+      if (next === undefined) throw new Error("fakeRewardedAdDriver 에 결과를 하나 이상 넘겨야 한다");
+      return outcomeOf(next);
+    },
+  };
+}
+
+/** `ad` 는 시험 광고 단위 경로를 함께 넣는다. `pay` 는 스위치만, `unset` 은 빈 환경이다. */
+export function adModeEnv(mode: "pay" | "ad" | "unset"): Readonly<Record<string, string | undefined>> {
+  if (mode === "ad") return { [MONETIZATION_MODE_ENV]: "ad", [AD_REWARDED_UNIT_PATH_ENV]: TEST_UNIT_PATH };
+  if (mode === "pay") return { [MONETIZATION_MODE_ENV]: "pay" };
+  return {};
+}
+
+export interface AdUnlockScreenInput {
+  screen: "result" | "match" | "detail";
+  product: PremiumProduct;
+  subjectId: string;
+  locale: AppLocale;
+  country?: string | null;
+  salesOpen?: boolean;
+  mode: "pay" | "ad" | "unset";
+  adUnlockToken?: string | null;
+  now?: Date;
+  stores?: { adUnlock?: AdUnlockStore; purchases?: PurchaseStore };
+  driver?: RewardedAdDriver;
+}
+
+/**
+ * 운영 화면을 그 모드·쿠키·시계·접속 나라로 렌더한다. `detail` 은 `product` 의 결제 화면 주소 본문이다.
+ *
+ * 모드·쿠키·저장소·시계는 `process.env` 를 바꾸지 않고 `loadMonetizationSlot` 의 `deps` 로 넘긴다(ADR-0037 7절).
+ * 페이지는 `deps` 를 받지 않으므로 이 호출 동안만 그 함수를 감싸 시험 입력을 끼운다. `driver` 는 서버 렌더 HTML 에 닿지 않아 쓰지 않는다.
+ * 페이지 모듈은 함수 안에서 불러온다. `server-only` 대체가 없는 비인수 시험도 이 파일을 불러오기 때문이다.
+ */
+export async function adUnlockScreenElement(input: AdUnlockScreenInput): Promise<JSX.Element> {
+  // sale-screens 를 가장 먼저 불러온다. 그 파일의 접속 나라 대체가 그 모듈을 처음 평가하기 전에 등록돼야 걸린다.
+  const screens = await import("@/components/global-launch/__tests__/sale-screens");
+  const pageState = await import("@/server/ad-unlock/page-state");
+  const purchaseStore = await import("@/server/purchases/purchase-store");
+  const { createMemoryAdUnlockStore } = await import("@/server/ad-unlock/memory-store");
+
+  const now = input.now ?? new Date();
+  const deps: Partial<MonetizationPageDeps> = {
+    store: input.stores?.adUnlock ?? createMemoryAdUnlockStore(),
+    purchases: input.stores?.purchases,
+    clock: { now: () => now },
+    config: monetizationConfig(adModeEnv(input.mode)),
+    cookieHeader: input.adUnlockToken ? `${AD_UNLOCK_COOKIE}=${input.adUnlockToken}` : null,
+  };
+  const original = pageState.loadMonetizationSlot;
+  const spies: { mockRestore(): void }[] = [
+    vi.spyOn(pageState, "loadMonetizationSlot").mockImplementation((product, subjectId) => original(product, subjectId, deps)),
+  ];
+  const purchases = input.stores?.purchases;
+  // 리포트 갈래와 구매 읽기도 같은 구매 기록을 보게 한다.
+  if (purchases !== undefined) spies.push(vi.spyOn(purchaseStore, "getPurchaseStore").mockReturnValue(purchases));
+  try {
+    if (input.screen === "detail") return await detailElement(input, now, screens.saleContextOfInput);
+    const make = input.screen === "result" ? screens.resultPageElement : screens.matchPageElement;
+    return await make({ locale: input.locale, country: input.country ?? null, salesOpen: input.salesOpen, id: input.subjectId });
+  } finally {
+    for (const spy of spies) spy.mockRestore();
+  }
+}
+
+/** 결제 화면 route 와 같은 틀로 `checkoutPageContent` 를 그린다. 판매 문맥은 결과 페이지 진입점과 같은 값을 이 호출 동안만 끼운다. */
+async function detailElement(
+  input: AdUnlockScreenInput,
+  now: Date,
+  saleContextOfInput: (input: { locale: AppLocale; country: string | null; salesOpen?: boolean }) => SaleContext,
+): Promise<JSX.Element> {
+  const source = await import("@/server/global-launch/access-country-source");
+  const { checkoutPageContent } = await import("@/components/checkout/checkout-page");
+  const { withI18nProvider } = await import("@/components/open-step/refund-policy-page");
+
+  vi.stubEnv("ENABLED_LOCALES", "ko,en");
+  if (input.salesOpen !== false) vi.stubEnv("GLOBAL_LAUNCH", "on");
+  const ctx = saleContextOfInput({ locale: input.locale, country: input.country ?? null, salesOpen: input.salesOpen });
+  const spy = vi.spyOn(source, "getSaleContext").mockResolvedValue(ctx);
+  try {
+    const content = await checkoutPageContent({ product: input.product, id: input.subjectId, locale: input.locale, now });
+    return withI18nProvider(input.locale, createElement("main", { className: "mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20" }, content));
+  } finally {
+    spy.mockRestore();
+  }
+}
+
+/** 요청을 만들고 `grant` 를 거쳐 열기 기록을 남긴다. `granted` 가 아니면 던진다. */
+export async function seedAdUnlockForTest(
+  input: { token: string; product: PremiumProduct; subjectId: string; unlockedAt: Date },
+  store: AdUnlockStore = getAdUnlockStore(),
+): Promise<void> {
+  const requestId = newAdRequestId();
+  await store.createRequest({
+    requestId,
+    token: input.token,
+    product: input.product,
+    subjectId: input.subjectId,
+    locale: "ko",
+    createdAt: input.unlockedAt,
+  });
+  const result = await store.grant({
+    requestId,
+    transactionId: `seed-${requestId}`,
+    grantId: crypto.randomUUID(),
+    now: input.unlockedAt,
+  });
+  if (result !== "granted") throw new Error(`seedAdUnlockForTest: grant 결과가 ${result} 다`);
+}
+
+export const GPT_SCRIPT_SELECTOR = `script[src="${GPT_SCRIPT_SRC}"]`;

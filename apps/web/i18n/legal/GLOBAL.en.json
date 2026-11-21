@@ -18,7 +18,7 @@
         "paragraphs": [
           "You use the service without signing up. You do not need an account to see your result.",
           "A result is stored at a randomly generated address. Anyone who knows the address can see the result page. The page shows the year and weekday you were born and the age range you are in now. Please choose carefully who you send the address to.",
-          "You must be at least 14 years old to use the service. We do not create results from the date of birth of anyone under 14."
+          "Children under 13 may not use this service."
         ]
       },
       {
@@ -131,9 +131,9 @@
         ]
       },
       {
-        "heading": "Children under 14",
+        "heading": "Children",
         "paragraphs": [
-          "We do not create or store a result from the date of birth of anyone under 14."
+          "Children under 13 may not use this service."
         ]
       },
       {
@@ -203,8 +203,7 @@
         "heading": "Your rights and how to use them",
         "paragraphs": [
           "You can ask to see, correct, delete or stop the processing of your information. Please email us at {email} with your result address. We act within 10 days of receiving the request and tell you the outcome.",
-          "In the browser that created the result, you can delete it right away with \"Delete this result\" on the result page. If you ask by email, please include the date of birth you entered for that result. We act after we confirm it matches.",
-          "The legal guardian of a child under 14 can use the same rights."
+          "In the browser that created the result, you can delete it right away with \"Delete this result\" on the result page. If you ask by email, please include the date of birth you entered for that result. We act after we confirm it matches."
         ]
       },
       {

@@ -1,0 +1,204 @@
+{
+  "source_commit": "4ef657cbdebe8f708939f708b201a9f13733f846",
+  "extracted_by": "corepack pnpm exec vitest run --config test/acceptance/epic-20261115-2/golden.vitest.config.ts",
+  "entries": [
+    {
+      "spot": "result",
+      "button_name": "공유",
+      "navigator_share": true,
+      "method": "native",
+      "urls": [
+        "https://crossfate.app/result/MEFSY3SF"
+      ]
+    },
+    {
+      "spot": "result",
+      "button_name": "링크 복사",
+      "navigator_share": true,
+      "method": "copy",
+      "urls": [
+        "https://crossfate.app/result/MEFSY3SF"
+      ]
+    },
+    {
+      "spot": "result",
+      "button_name": "공유",
+      "navigator_share": false,
+      "method": "copy",
+      "urls": [
+        "https://crossfate.app/result/MEFSY3SF"
+      ]
+    },
+    {
+      "spot": "result",
+      "button_name": "링크 복사",
+      "navigator_share": false,
+      "method": "copy",
+      "urls": [
+        "https://crossfate.app/result/MEFSY3SF"
+      ]
+    },
+    {
+      "spot": "match_locked",
+      "button_name": "카카오톡으로 보내기",
+      "navigator_share": true,
+      "method": "kakao",
+      "urls": [
+        "https://crossfate.app/match/gpOktcbX"
+      ]
+    },
+    {
+      "spot": "match_locked",
+      "button_name": "링크 복사",
+      "navigator_share": true,
+      "method": "copy",
+      "urls": [
+        "https://crossfate.app/match/gpOktcbX"
+      ]
+    },
+    {
+      "spot": "match_locked",
+      "button_name": "다른 앱으로 보내기",
+      "navigator_share": true,
+      "method": "native",
+      "urls": [
+        "https://crossfate.app/match/gpOktcbX"
+      ]
+    },
+    {
+      "spot": "match_unlocked",
+      "button_name": "카카오톡으로 보내기",
+      "navigator_share": true,
+      "method": "kakao",
+      "urls": [
+        "https://crossfate.app/match/gpOktcbX"
+      ]
+    },
+    {
+      "spot": "match_unlocked",
+      "button_name": "링크 복사",
+      "navigator_share": true,
+      "method": "copy",
+      "urls": [
+        "https://crossfate.app/match/gpOktcbX"
+      ]
+    },
+    {
+      "spot": "match_unlocked",
+      "button_name": "다른 앱으로 보내기",
+      "navigator_share": true,
+      "method": "native",
+      "urls": [
+        "https://crossfate.app/match/gpOktcbX"
+      ]
+    },
+    {
+      "spot": "invite_owner",
+      "button_name": "공유",
+      "navigator_share": true,
+      "method": "native",
+      "urls": [
+        "https://crossfate.app/invite/MEFSY3SF"
+      ]
+    },
+    {
+      "spot": "invite_owner",
+      "button_name": "초대 링크 복사",
+      "navigator_share": true,
+      "method": "copy",
+      "urls": [
+        "https://crossfate.app/invite/MEFSY3SF"
+      ]
+    },
+    {
+      "spot": "invite_owner",
+      "button_name": "공유",
+      "navigator_share": false,
+      "method": "copy",
+      "urls": [
+        "https://crossfate.app/invite/MEFSY3SF"
+      ]
+    },
+    {
+      "spot": "invite_owner",
+      "button_name": "초대 링크 복사",
+      "navigator_share": false,
+      "method": "copy",
+      "urls": [
+        "https://crossfate.app/invite/MEFSY3SF"
+      ]
+    },
+    {
+      "spot": "group_page",
+      "button_name": "공유",
+      "navigator_share": true,
+      "method": "native",
+      "urls": [
+        "https://crossfate.app/ko/group/gfcaaaaaa2/join"
+      ]
+    },
+    {
+      "spot": "group_page",
+      "button_name": "링크 복사",
+      "navigator_share": true,
+      "method": "copy",
+      "urls": [
+        "https://crossfate.app/ko/group/gfcaaaaaa2/join"
+      ]
+    },
+    {
+      "spot": "group_page",
+      "button_name": "공유",
+      "navigator_share": false,
+      "method": "copy",
+      "urls": [
+        "https://crossfate.app/ko/group/gfcaaaaaa2/join"
+      ]
+    },
+    {
+      "spot": "group_page",
+      "button_name": "링크 복사",
+      "navigator_share": false,
+      "method": "copy",
+      "urls": [
+        "https://crossfate.app/ko/group/gfcaaaaaa2/join"
+      ]
+    },
+    {
+      "spot": "group_result_area",
+      "button_name": "공유",
+      "navigator_share": true,
+      "method": "native",
+      "urls": [
+        "https://crossfate.app/ko/group/gfcaaaaaa2/join"
+      ]
+    },
+    {
+      "spot": "group_result_area",
+      "button_name": "링크 복사",
+      "navigator_share": true,
+      "method": "copy",
+      "urls": [
+        "https://crossfate.app/ko/group/gfcaaaaaa2/join"
+      ]
+    },
+    {
+      "spot": "group_result_area",
+      "button_name": "공유",
+      "navigator_share": false,
+      "method": "copy",
+      "urls": [
+        "https://crossfate.app/ko/group/gfcaaaaaa2/join"
+      ]
+    },
+    {
+      "spot": "group_result_area",
+      "button_name": "링크 복사",
+      "navigator_share": false,
+      "method": "copy",
+      "urls": [
+        "https://crossfate.app/ko/group/gfcaaaaaa2/join"
+      ]
+    }
+  ]
+}

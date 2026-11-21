@@ -7,6 +7,8 @@
 
 import type { BirthInput } from "@crossfate/engines";
 
+import type { SmokeMarker } from "../server/smoke-marker/marker";
+
 import type { StoredReading } from "./db/types";
 import { parseGender } from "./parse";
 
@@ -40,7 +42,7 @@ export function readPickRequest(formData: FormData): { readingId: string; gender
 export interface GenderPickDeps {
   isOwner(id: string): Promise<boolean>;
   getReading(id: string): Promise<StoredReading | null>;
-  saveReading(input: BirthInput, nickname?: string): Promise<StoredReading>;
+  saveReading(input: BirthInput, nickname?: string, marker?: SmokeMarker | null): Promise<StoredReading>;
   grantOwnership(id: string): Promise<void>;
 }
 
@@ -57,6 +59,7 @@ export type AddGenderResult =
 export async function addGenderReading(
   request: { readingId: string; gender: string },
   deps: GenderPickDeps,
+  marker: SmokeMarker | null = null,
 ): Promise<AddGenderResult> {
   if (!request.readingId || !(await deps.isOwner(request.readingId))) {
     return { ok: false, code: "not_owner" };
@@ -72,7 +75,7 @@ export async function addGenderReading(
     return { ok: true, id: stored.id, created: false };
   }
 
-  const created = await deps.saveReading({ ...stored.input, gender }, stored.nickname);
+  const created = await deps.saveReading({ ...stored.input, gender }, stored.nickname, marker);
   await deps.grantOwnership(created.id);
   return { ok: true, id: created.id, created: true };
 }

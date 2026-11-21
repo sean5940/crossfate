@@ -90,9 +90,9 @@ async function prepare() {
   await expectFixturesReady();
   const { R_MAIN, k1 } = await loadRepresentatives();
   const entries = await loadReadings(["ko"]);
-  const { pickReactionItems } = await import("@/server/result-view/reaction-items");
+  const { selectReactionItems } = await import("@/server/result-view/reaction-items");
   const features = entries.find((entry) => entry.id === R_MAIN)?.readings.ko?.personality.features ?? [];
-  const items = pickReactionItems(features).map(({ itemKey, text }) => ({ itemKey, text }));
+  const items = selectReactionItems(features).map(({ itemKey, text }) => ({ itemKey, text }));
   return { resultId: R_MAIN as string, k1: k1 as string, items };
 }
 

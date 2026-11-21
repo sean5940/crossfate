@@ -3,6 +3,15 @@
  * 비공개 페이지(결과·궁합·초대) 골든 인수 테스트.
  * 골든은 이 에픽 전 코드로 `ko` 렌더한 HTML 이다. 만들 때는 명령에 `-u` 를 붙인다.
  * 견주기 전에 FAQ 표지 속성 넷을 지운다. 이 에픽이 새로 다는 속성이라 그 밖의 차이만 골든과 견준다.
+ *
+ * 2026-11-14 epic-20261104 TASK-5(PR #501) 뒤 결과·궁합 골든을 다시 뽑았다. 바뀐 것은 ADR-0029 이 정한 새 배치뿐이다:
+ * 머리 h1·영문 눈썹 제거(2.1), 유형 덩어리 → 운세 요약 → 유료 안내 자리 → 묶은 접힘 목록 순서(2.1·2.2),
+ * 결과 화면의 결제 구획·미리보기·동의 칸을 걷고 결제 화면으로 가는 안내 카드로 바꿈(2.1·2.3), 잠긴 궁합의 유형 카드 → 잠긴 점수 →
+ * 안내 카드 → 보내기 상자(2.8). 초대 골든은 바뀌지 않았고 체계 비교가 접힘 안에 있다는 단언(AC-seo-geo-aeo-018)은 새 렌더에서도 그대로 선다.
+ *
+ * 2026-11-18 epic-20261115-i2 TASK-1(PR #684) 뒤 결과 골든을 다시 뽑았다. 바뀐 것은 판정 문장 묶음 div(`ux.epic_20261115_i2.01.*`,
+ * class contents), 묶음을 품은 구획 본문의 간격 클래스(space-y-2 → flex flex-col gap-2), 접힌 근거 보기 안 출처 줄(`source_note`)뿐이다
+ * (UXDR-0026·UXDR-0032). 궁합·초대 골든은 그대로다.
  */
 
 import { JSDOM } from "jsdom";
@@ -91,6 +100,14 @@ function insideClosedFold(el: Element, regions: readonly Element[]): boolean {
   return regions.some((region) => region.contains(el));
 }
 
+/**
+ * epic-20261115-2 가 공유 부품에 단 Key 속성(`ux.epic_20261115_2.*`)만 지운 HTML 이다. 요소와 다른 속성은 그대로 둔다.
+ * 그 에픽은 속성만 더했으므로 이 속성을 빼면 골든을 뽑을 때의 렌더와 견줄 수 있다.
+ */
+function withoutShareTagKeys(html: string): string {
+  return html.replace(/ data-ux-key="ux\.epic_20261115_2\.[^"]*"/g, "");
+}
+
 /** 닫힌 접힘 영역과 script 를 지운 뒤 남은 본문 글이다. 화면에 처음 보이는 글이다. */
 function textOutsideFolds(html: string): string {
   const dom = new JSDOM(html);
@@ -114,7 +131,7 @@ describe("비공개 페이지 골든", () => {
     }
 
     for (const { kind } of KINDS) {
-      await expect(stripFaqAttrs(htmls[kind] ?? ""), `${kind} 골든`).toMatchFileSnapshot(goldenPath(`private-${kind}.ko.html`));
+      await expect(withoutShareTagKeys(stripFaqAttrs(htmls[kind] ?? "")), `${kind} 골든`).toMatchFileSnapshot(goldenPath(`private-${kind}.ko.html`));
     }
 
     // 체계 비교는 접힘 안에만 있다. 결과에는 체계 요약이 반드시 있다. 궁합(이 픽스처는 열기 전이라 체계 이야기가 없다)과

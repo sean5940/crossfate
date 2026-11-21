@@ -1,0 +1,58 @@
+{
+  "source_commit": "7eb590993818c204759a955237370c9e41740fcd",
+  "extracted_by": "git worktree add --detach <작업트리 경로> 7eb590993818c204759a955237370c9e41740fcd 로 원천 커밋만 꺼내고 그 작업트리에서 corepack pnpm install --frozen-lockfile --prefer-offline 를 돌린 뒤, test/acceptance/epic-20261104/__golden__ 의 *.qextract.ts(x)·q-golden-write.ts·vitest.extract-q.config.ts 를 같은 상대 경로로 복사해 그 작업트리 루트에서 corepack pnpm exec vitest run --config test/acceptance/epic-20261104/__golden__/vitest.extract-q.config.ts 를 돌려 얻었다. 에픽 작업트리의 apps/web·packages 는 바꾸지 않았다",
+  "cases": [
+    {
+      "edition": "en",
+      "screen": "result",
+      "paidSlotPresent": false,
+      "noticeKey": null,
+      "noticeText": null,
+      "inputs": {
+        "locale": "en",
+        "country": "US",
+        "salesOpen": false,
+        "overseasSales": true
+      }
+    },
+    {
+      "edition": "en",
+      "screen": "match",
+      "paidSlotPresent": false,
+      "noticeKey": null,
+      "noticeText": null,
+      "inputs": {
+        "locale": "en",
+        "country": "US",
+        "salesOpen": false,
+        "overseasSales": true
+      }
+    },
+    {
+      "edition": "ko-foreign",
+      "screen": "result",
+      "paidSlotPresent": true,
+      "noticeKey": "sale.ko.unavailableNotice",
+      "noticeText": "지금 계신 나라에서는 유료 상품을 살 수 없어요. 무료 결과는 그대로 볼 수 있어요.",
+      "inputs": {
+        "locale": "ko",
+        "country": "DE",
+        "salesOpen": true,
+        "overseasSales": false
+      }
+    },
+    {
+      "edition": "ko-foreign",
+      "screen": "match",
+      "paidSlotPresent": true,
+      "noticeKey": "sale.ko.unavailableNotice",
+      "noticeText": "지금 계신 나라에서는 유료 상품을 살 수 없어요. 무료 결과는 그대로 볼 수 있어요.",
+      "inputs": {
+        "locale": "ko",
+        "country": "DE",
+        "salesOpen": true,
+        "overseasSales": false
+      }
+    }
+  ]
+}

@@ -12,9 +12,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { COMPARE_PATHS, COMPARE_SLUGS, LEGAL_PATHS, N_CMP, N_SYS, OFF_LOCALES, OFF_LOCALES_JA, OTHER_ORIGIN, PROD_ORIGIN, ROBOTS_UAS, SYSTEM_PATHS, SYSTEM_SLUGS, TYPE_NAMES, TYPE_SLUGS } from "./support/constants";
 import { collectJsonLd } from "./support/json-ld";
-import { HOME_MODULE, REST_MODULE, TYPE_MODULE, htmlLangOf, pageCall, renderLocaleLayout, renderUrl } from "./support/page-call";
+import { HOME_MODULE, REST_MODULE, TYPE_HUB_MODULE, TYPE_MODULE, htmlLangOf, pageCall, renderLocaleLayout, renderUrl } from "./support/page-call";
 import { pathOf, privateLike, restOf, underPath } from "./support/paths";
-import { expectedCount, expectedPublicUrls, pp } from "./support/public-urls";
+import { OMIKUJI_URL_KO, TYPE_HUB_URL_KO, expectedCount, expectedPublicUrls, hubCount, omikujiCount, pp } from "./support/public-urls";
 import { attempt } from "./support/tc-helpers";
 import { resetRequestHost, setRequestHost } from "./support/request-host";
 import { robotsAllows, robotsSitemaps } from "./support/robots";
@@ -78,17 +78,31 @@ describe("env: 공개 경로 도우미", () => {
     expect(new Set(urls).size).toBe(urls.length);
   });
 
-  it("env: 해설 글을 뺀 기대 주소는 한국어·영어 모두 약관 셋을 더해 46개다", () => {
+  it("env: 해설 글을 뺀 기대 주소는 한국어가 허브와 뽑기 화면을 더해 48개이고 영어는 46개다", () => {
     const withoutGuides = (urls: string[]) => urls.filter((u) => !u.includes("/guides"));
-    expect(withoutGuides(expectedPublicUrls(["ko"], []))).toHaveLength(46);
+    expect(withoutGuides(expectedPublicUrls(["ko"], []))).toHaveLength(48);
     expect(withoutGuides(expectedPublicUrls(["en"], []))).toHaveLength(46);
+  });
+
+  it("env: 유형 허브 주소는 한국어 기대 주소에 한 건이고 영어 기대 주소에는 없다", () => {
+    expect(expectedPublicUrls(["ko"], []).filter((u) => u === TYPE_HUB_URL_KO)).toHaveLength(1);
+    expect(expectedPublicUrls(["en"], []).filter((u) => u.endsWith("/type"))).toEqual([]);
+    expect(TYPE_HUB_URL_KO).toBe(`${PROD_ORIGIN}/type`);
+  });
+
+  it("env: 뽑기 화면 주소는 한국어 기대 주소에 한 건이고 영어 기대 주소에는 없다", () => {
+    expect(expectedPublicUrls(["ko"], []).filter((u) => u === OMIKUJI_URL_KO)).toHaveLength(1);
+    expect(expectedPublicUrls(["en"], []).filter((u) => u.endsWith("/omikuji"))).toEqual([]);
+    expect(OMIKUJI_URL_KO).toBe(`${PROD_ORIGIN}/omikuji`);
+    expect(omikujiCount("ko")).toBe(1);
+    expect(omikujiCount("en")).toBe(0);
   });
 
   it("env: 언어별 기대 주소 수는 expectedCount 와 같고 글 출처 대역의 글 수만큼 늘어난다", () => {
     for (const l of ["ko", "en"]) {
       expect(expectedPublicUrls([l]), l).toHaveLength(expectedCount(l));
     }
-    expect(expectedCount("ko")).toBe(1 + N_SYS + N_CMP + 32 + LEGAL_PATHS.ko!.length + 1 + 2);
+    expect(expectedCount("ko")).toBe(1 + N_SYS + N_CMP + 32 + LEGAL_PATHS.ko!.length + 1 + 2 + hubCount("ko") + omikujiCount("ko"));
     expect(expectedCount("en")).toBe(1 + N_SYS + N_CMP + 32 + 3 + 1 + 2);
     expect(expectedCount("ja")).toBe(1 + N_SYS + N_CMP + 32);
   });
@@ -230,9 +244,18 @@ describe("env: 페이지 호출 표", () => {
     expect(pageCall(`${OTHER_ORIGIN}/en/type/x`)).toEqual(pageCall(`${PROD_ORIGIN}/en/type/x`));
   });
 
-  it("env: 표에 없는 경로와 조각이 모자란 경로는 나머지 조각을 담아 [...rest] 로 간다", () => {
+  it("env: 표에 없는 경로는 나머지 조각을 담아 [...rest] 로 간다", () => {
     expect(pageCall(`${PROD_ORIGIN}/no-such/page`)).toEqual({ module: REST_MODULE, params: { locale: "ko", rest: ["no-such", "page"] } });
-    expect(pageCall(`${PROD_ORIGIN}/type`)).toEqual({ module: REST_MODULE, params: { locale: "ko", rest: ["type"] } });
+  });
+
+  it("env: 슬러그 없는 /type 주소는 유형 허브 모듈과 ko 매개변수로 풀린다", () => {
+    expect(pageCall(`${PROD_ORIGIN}/type`)).toEqual({ module: TYPE_HUB_MODULE, params: { locale: "ko" } });
+  });
+
+  it("env: 뽑기 주소는 뽑기 모듈과 ko 매개변수로 풀린다", () => {
+    const { module, params } = pageCall(`${PROD_ORIGIN}/omikuji`);
+    expect(module.endsWith("/omikuji/page.tsx")).toBe(true);
+    expect(params).toEqual({ locale: "ko" });
   });
 
   it("env: ja 접두 목록 주소는 guides 목록 모듈과 ja 매개변수로 풀린다", () => {

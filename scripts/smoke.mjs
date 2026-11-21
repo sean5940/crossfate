@@ -4,12 +4,22 @@
  * 서버 액션은 클라이언트에서 fetch로 호출되므로 curl 로는 재현하기 어렵다.
  * 실제 브라우저를 띄워 사람이 하는 것과 같은 순서로 눌러본다.
  *
- * 사용법: node scripts/smoke.mjs [베이스URL]
+ * 사용법: node scripts/smoke.mjs [베이스URL] [--age-gate-en off|1~19]
+ * --age-gate-en 은 서버에 둔 영어판 기준 나이(AGE_GATE_EN)다. 빼면 기본값 13 으로 보고 영어판 나이 거절 단계를 돈다.
+ * off 나 13 미만이면 그 단계를 SKIP 한다. 영어판이 꺼진 서버(/en/birth 가 404)도 SKIP 이다.
  * 결제창 방식(포트원) 화면이면 결제창을 여는 단계만 SKIP 으로 나오고 합계에 건너뜀 개수가 붙는다.
  * 결제 버튼 앞까지 보이는 가격·고지·입력 칸 검사는 두 방식 모두에서 돈다.
+ *
+ * 표지 토큰은 환경 변수로만 받는다(인자로 받으면 셸 기록에 남는다). 토큰이 있으면 이 실행이 만든 결과에
+ * 표지를 붙이고 끝에서 표지 확인 경로에 물어 실행 요약 한 줄을 마지막에 낸다. 토큰이 없으면 로컬 개발 주소만 돌린다.
  */
 
+import { randomBytes } from "node:crypto";
 import { chromium } from "playwright";
+// 화면 문장 기대값은 문구 사전에서 읽는다. 문구를 고쳐도 이 파일의 글자를 따로 맞추지 않아도 된다.
+import koUi from "../apps/web/i18n/ko/ui.json" with { type: "json" };
+import resultLayout from "../apps/web/i18n/result-layout.json" with { type: "json" };
+import koDomains from "../packages/narrate/src/locales/ko/domains.json" with { type: "json" };
 import {
   TEST_COUNTRY_HEADER,
   buildControlTargets,
@@ -20,11 +30,22 @@ import {
   countPayElements,
   detectPaymentMode,
   formatSkipLine,
+  guardSmokeTarget,
+  isSameOrigin,
+  landingSkipHeaders,
+  newSmokeContext,
+  newSmokeRunId,
   paidStepPlan,
   parseSmokeArgs,
+  resultIdFromUrl,
+  runGuardedSmoke,
   skipResult,
+  smokeMarkerHeaders,
+  stripSmokeHeadersForOrigin,
   summarizeResults,
   tallyEuUkObservations,
+  underAgeProbeBirthDate,
+  underAgeProbeMinAge,
 } from "./smoke-lib.mjs";
 
 // 영어판 모드(`--` 플래그가 있을 때만). 아래 기존 흐름은 이 분기를 지나쳐 그대로 돈다.
@@ -32,10 +53,12 @@ import {
 const GLOBAL_CONCURRENCY = 8;
 const GLOBAL_TIMEOUT_MS = 10_000;
 
-async function fetchGlobal(base, path, headers) {
+async function fetchGlobal(base, path, extraHeaders) {
+  // 착지 제외 헤더를 먼저 깔고 호출한 쪽 헤더를 그 위에 얹는다.
+  const headers = { ...landingSkipHeaders(), ...extraHeaders };
   try {
     const res = await fetch(`${base}${path}`, {
-      headers,
+      headers: { ...smokeMarkerHeaders(markerToken, smokeRunId), ...headers },
       redirect: "manual",
       signal: AbortSignal.timeout(GLOBAL_TIMEOUT_MS),
     });
@@ -43,6 +66,24 @@ async function fetchGlobal(base, path, headers) {
   } catch {
     return { status: null, location: null, html: "" };
   }
+}
+
+/**
+ * 표지 헤더를 싣는 브라우저 문맥을 만든다. 이 실행의 페이지는 모두 이 문맥에서 연다.
+ * extra 는 문맥 헤더에 더할 헤더다(예: accept-language).
+ * extraHTTPHeaders 는 그 문맥의 모든 요청에 붙어 글꼴·분석·결제 SDK 같은 외부 origin 요청에도 실린다.
+ * 그래서 토큰이 있으면 요청마다 origin 을 견주어, 대상 주소와 다른 origin 으로 가는 요청에서는 표지 헤더 둘과 착지 제외 헤더를 뺀다.
+ */
+async function newMarkedContext(browser, base, extra = {}) {
+  const context = await newSmokeContext(browser, { ...smokeMarkerHeaders(markerToken, smokeRunId), ...extra });
+  if (markerToken) {
+    await context.route("**/*", (route) => {
+      const request = route.request();
+      if (isSameOrigin(request.url(), base)) return route.continue();
+      return route.continue({ headers: stripSmokeHeadersForOrigin(request.url(), base, request.headers()) });
+    });
+  }
+  return context;
 }
 
 async function mapLimited(items, limit, fn) {
@@ -72,7 +113,8 @@ async function createGlobalFixtures(base) {
   }
   try {
     // 스위치를 켠 빌드는 로케일 없는 주소를 Accept-Language 로 옮긴다. 아래 한국어 라벨을 누르려면 한국어로 연다.
-    const page = await browser.newPage({ locale: "ko-KR" });
+    const context = await newMarkedContext(browser, base, { "accept-language": "ko-KR" });
+    const page = await context.newPage();
     await page.goto(`${base}/birth`, { waitUntil: "networkidle" });
     await page.fill('input[name="nickname"]', "지민");
     await page.fill('input[name="date"]', "19940315");
@@ -147,16 +189,52 @@ if (globalArgs.error) {
   console.error(globalArgs.error);
   process.exit(2);
 }
+
+// 토큰 없이 로컬 개발 주소가 아닌 곳을 대상으로 하면 어떤 요청도 보내기 전에 여기서 멈춘다.
+const markerToken = process.env.SMOKE_MARKER_TOKEN || null;
+const targetGuard = guardSmokeTarget({ baseUrl: globalArgs.base, token: markerToken });
+if (!targetGuard.ok) {
+  console.error(targetGuard.line);
+  process.exit(targetGuard.exitCode);
+}
+const smokeRunId = newSmokeRunId(new Date(), randomBytes(3).toString("hex"));
+
 if (globalArgs.mode !== "legacy") {
   process.exit(await runGlobalMode(globalArgs));
 }
 
-const BASE = process.argv[2] ?? "http://localhost:4310";
+const BASE = globalArgs.base;
 
 const results = [];
 function check(name, ok, detail = "") {
   results.push({ name, ok, detail });
   console.log(`  ${ok ? "통과" : "실패"}  ${name}${detail ? ` — ${detail}` : ""}`);
+}
+
+// 이 실행이 만든 결과의 아이디를 받는 기록기다. runGuardedSmoke 가 legacyFlow 를 부를 때 넘긴 것을 둔다.
+// 지우는 단계의 결과도 남기고, 가드가 끝에서 표지 확인 경로에 한꺼번에 묻는다.
+let smokeRecorder = null;
+
+function noteResult(url) {
+  const id = resultIdFromUrl(url);
+  if (id !== null) smokeRecorder.addResultId(id);
+}
+
+/**
+ * 궁합 화면의 「<이름>의 결과」 링크 둘에서 결과 아이디를 모은다. 상대 결과의 아이디는 궁합이 만들어진 뒤에야 생겨
+ * 초대 화면 주소에도 궁합 화면 주소에도 없다. 링크가 두 사람의 결과를 가리키지 않으면 상대 결과를 모으지 못한 것이고
+ * 그 결과는 끝 확인에서 빠진다. 통과로 남지 않게 실패 기록을 남기고 표준 오류에도 한 줄 쓴다.
+ */
+async function noteMatchResults(page) {
+  const links = page.locator('main a[href*="/result/"]');
+  await links.first().waitFor({ state: "attached", timeout: 5000 }).catch(() => {});
+  const ids = (await links.evaluateAll((els) => els.map((e) => e.href))).map(resultIdFromUrl).filter((id) => id !== null);
+  ids.forEach((id) => smokeRecorder.addResultId(id));
+  const collected = new Set(ids).size;
+  check("궁합 화면에서 두 사람의 결과 아이디를 모은다", collected >= 2, `${collected}개`);
+  if (collected < 2) {
+    console.error("smoke_marker_result_ids_missing 궁합 화면에서 상대 결과 아이디를 모으지 못했습니다. 그 결과는 끝 확인에 들지 않습니다");
+  }
 }
 
 /**
@@ -189,7 +267,7 @@ async function checkCheckoutArea(page, label, mode) {
   const main = page.locator("main");
   if (mode === "dev") {
     check(`${label}: 결제 수단이 없다는 것을 밝힌다`,
-      (await main.innerText()).includes("아직 결제 수단이 연결되지 않았습니다"));
+      (await main.innerText()).includes(koUi.purchase.devNotice));
   }
   if (mode === "portone") {
     const visible = [];
@@ -213,6 +291,47 @@ function shouldOpenCheckout(mode, label) {
     skip(label, "결제창을 열어야 하는 단계라 건너뜀 (포트원 설정이 일부 빠진 배포도 같은 화면이니 설정은 따로 확인)");
   }
   return plan.run;
+}
+
+/**
+ * 결과·궁합 화면은 결제 구획 대신 안내 카드(ADR-0029)를 그리고, 결제는 카드 버튼이 여는 결제 화면
+ * (`/result/<id>/checkout`·`/match/<id>/checkout`)에서 한다. 아래는 그 Key 다. 03 은 결과 화면, 07 은 잠긴 궁합 화면이다.
+ */
+const GUIDE_CARD = {
+  result: '[data-ux-key="ux.epic_20261104.03.guide_card"]',
+  match: '[data-ux-key="ux.epic_20261104.07.guide_card"]',
+};
+const GUIDE_BUTTON = {
+  result: '[data-ux-key="ux.epic_20261104.03.guide_button"]',
+  match: '[data-ux-key="ux.epic_20261104.07.guide_button"]',
+};
+
+/** 안내 카드 버튼을 눌러 그 상품의 결제 화면으로 간다. 카드 버튼이 하나가 아니면 실패를 남기고 누르지 않는다. */
+async function openCheckoutFromGuideCard(page, screen, label) {
+  const button = page.locator(GUIDE_BUTTON[screen]);
+  // 화면이 막 그려진 직후에는 isVisible 이 거짓으로 떨어질 때가 있다. 보일 때까지 잠깐 기다린 뒤 센다.
+  await button.first().waitFor({ state: "visible", timeout: 5000 }).catch(() => {});
+  const count = await button.count();
+  check(`${label}: 안내 카드 버튼이 하나 보인다`, count === 1 && (await button.isVisible()), `${count}개`);
+  if (count !== 1) return;
+  await button.click();
+  await page.waitForURL("**/checkout", { timeout: 10000 });
+  await settled(page);
+  check(`${label}: 안내 카드 버튼이 결제 화면으로 간다`, page.url().endsWith("/checkout"), page.url().replace(BASE, ""));
+}
+
+/** 화면에서 Key 요소들이 문서 순서대로 늘어서 있는지 본다. 없는 Key 가 있으면 그 이름을 적는다. */
+async function checkKeyOrder(page, name, keys) {
+  const verdict = await page.evaluate((list) => {
+    const els = list.map((k) => document.querySelector(`[data-ux-key="${k}"]`));
+    const missing = list.filter((_, i) => els[i] === null);
+    let ordered = missing.length === 0;
+    for (let i = 1; ordered && i < els.length; i++) {
+      if (!(els[i - 1].compareDocumentPosition(els[i]) & Node.DOCUMENT_POSITION_FOLLOWING)) ordered = false;
+    }
+    return { missing, ordered };
+  }, keys);
+  check(name, verdict.ordered, verdict.missing.length > 0 ? `없는 Key ${verdict.missing.join(", ")}` : "");
 }
 
 /**
@@ -252,6 +371,19 @@ async function openResultSections(page) {
 }
 
 /**
+ * 제목이 title 인 결과 구획의 본문 글을 돌려준다. 그 제목의 구획이 없으면 null 이다.
+ * 제목 버튼의 aria-controls 가 가리키는 본문만 읽어 다른 구획 글과 섞이지 않게 한다.
+ */
+async function sectionBodyText(page, title) {
+  const toggle = page.locator(SECTION_TOGGLE).filter({ hasText: title }).first();
+  if ((await toggle.count()) === 0) return null;
+  const bodyId = await toggle.getAttribute("aria-controls");
+  if (!bodyId) return null;
+  const panel = page.locator(`[id="${bodyId}"]`);
+  return (await panel.count()) === 0 ? null : panel.innerText();
+}
+
+/**
  * footer 에 사업자등록번호가 있고, 공정위 조회 링크는 통신판매업 신고번호가
  * 있을 때만 나온다. 공정위 페이지는 신고한 사업자만 싣기 때문이다.
  */
@@ -274,22 +406,46 @@ async function launch() {
   }
 }
 
-const browser = await launch();
-const page = await browser.newPage();
+/**
+ * 기존 모드 흐름 전체다. runGuardedSmoke 의 body 로 넘긴다(ADR-0038 2.2).
+ * 브라우저를 띄우고 단계를 돈 뒤 finally 에서 브라우저를 닫고 합계 줄을 낸 다음 summarizeResults 의 종료 코드를 돌려준다.
+ * 이 안에서는 프로세스를 끝내지 않는다. 띄우기·문맥 만들기에서 던지면 가드가 그대로 받아 중단 요약을 낸다.
+ */
+async function legacyFlow(recorder) {
+  smokeRecorder = recorder;
+  const browser = await launch();
+  try {
+    const context = await newMarkedContext(browser, BASE);
+    const page = await context.newPage();
 
-const consoleErrors = [];
-page.on("console", (m) => {
-  if (m.type() === "error") consoleErrors.push(m.text());
-});
-page.on("pageerror", (e) => consoleErrors.push(String(e)));
-// 콘솔에는 "리소스 404" 만 찍혀 어느 주소인지 알 수 없다. 주소를 따로 모은다.
-const badResponses = [];
-page.on("response", (r) => {
-  if (r.status() < 400) return;
-  const from = (page.url() || "").replace(BASE, "");
-  badResponses.push(`${r.status()} ${r.url().replace(BASE, "")} (화면 ${from})`);
-});
+    const consoleErrors = [];
+    page.on("console", (m) => {
+      if (m.type() === "error") consoleErrors.push(m.text());
+    });
+    page.on("pageerror", (e) => consoleErrors.push(String(e)));
+    // 콘솔에는 "리소스 404" 만 찍혀 어느 주소인지 알 수 없다. 주소를 따로 모은다.
+    const badResponses = [];
+    page.on("response", (r) => {
+      if (r.status() < 400) return;
+      const from = (page.url() || "").replace(BASE, "");
+      badResponses.push(`${r.status()} ${r.url().replace(BASE, "")} (화면 ${from})`);
+    });
 
+    await legacySteps({ browser, page, consoleErrors, badResponses });
+  } finally {
+    await browser.close();
+  }
+
+  const summary = summarizeResults(results);
+  console.log(`\n${summary.line}`);
+  return summary.exitCode;
+}
+
+/**
+ * 기존 모드의 단계 [1]~[9] 다. 단계 안에서 던지면 「흐름이 끝까지 진행된다」 실패로 기록하고 끝낸다.
+ * 이 함수로 옮기면서 본문 들여쓰기는 바꾸지 않았다(단계 본문 diff 를 줄이려는 것이다).
+ */
+async function legacySteps({ browser, page, consoleErrors, badResponses }) {
 try {
   console.log("\n[1] 랜딩");
   await page.goto(BASE, { waitUntil: "networkidle" });
@@ -300,13 +456,16 @@ try {
   check("제목이 뜬다", (await page.title()).includes("교차운세"));
 
   const landing = await page.locator("main").innerText();
-  // 메인은 기능 카드 대시보드다(epic-20261102). 한국어는 카드 셋이다.
-  check("기능 카드 셋을 보여준다",
-    ["개인 운세", "그룹 운세", "궁합"].every((s) => landing.includes(s)));
+  // 메인은 기능 카드 대시보드다(epic-20261102). 한국어 카드는 개인 운세·그룹 운세·궁합 셋인데
+  // 그룹 카드는 단계 표지 FORTUNE_CALENDAR_PHASES 에 group 이 있을 때만 나온다(HomeDashboard groupOpen).
+  // 이 스크립트는 서버의 단계 표지를 모르므로 늘 나오는 두 카드만 요구하고 그룹 카드 유무는 적어 둔다.
+  check("기능 카드를 보여준다",
+    ["개인 운세", "궁합"].every((s) => landing.includes(s)),
+    landing.includes("그룹 운세") ? "그룹 카드 있음" : "그룹 카드 없음(그룹 단계 닫힘)");
   check("네 체계를 소개한다",
     ["사주", "태국 점성술", "서양 점성술", "수비학"]
       .every((s) => landing.includes(s)));
-  check("궁합 설명이 있다", landing.includes("연인 궁합도 봅니다"));
+  check("궁합 설명이 있다", landing.includes(koUi.home.matchTitle));
   check("자주 묻는 질문이 있다", landing.includes("자주 묻는 질문"));
 
   // 문답을 검색엔진이 읽을 수 있게 구조화해 둔다.
@@ -331,16 +490,32 @@ try {
   console.log("\n[3] 잘못된 입력을 걸러낸다");
   await page.fill('input[name="date"]', "19940230");
   await page.getByRole("button", { name: /내 운세 보기|계산하는 중/ }).click();
-  const err = page.locator("text=생년월일을 숫자 여덟 자리로");
+  const err = page.locator(`text=${koUi.errors.badDate}`);
   await err.waitFor({ timeout: 5000 });
   check("달력에 없는 날짜에 오류를 보여준다", await err.isVisible());
 
-  // 만 14세 미만의 정보로는 결과를 만들지 않는다.
-  await page.fill('input[name="date"]', "20150101");
-  await page.getByRole("button", { name: /내 운세 보기|계산하는 중/ }).click();
-  const young = page.locator("text=만 14세 미만은 이용할 수 없습니다");
-  await young.waitFor({ timeout: 5000 });
-  check("만 14세 미만이면 결과를 만들지 않는다", await young.isVisible());
+  // 영어판은 기준 나이(기본 13)에 못 미치면 결과를 만들지 않는다. 한국어판은 기준 나이가 없다.
+  // 아래 한국어 흐름이 이 화면의 입력 칸을 이어 쓰므로 같은 문맥의 새 페이지에서 본다.
+  const probeName = "영어판에서 기준 나이에 못 미치면 결과를 만들지 않는다";
+  const probeMinAge = underAgeProbeMinAge(globalArgs.ageGateEn);
+  if (probeMinAge === null) {
+    skip(probeName, `--age-gate-en ${globalArgs.ageGateEn} 이라 만 12세 날짜가 거절되지 않는다`);
+  } else {
+    const enPage = await context.newPage();
+    const enBirth = await enPage.goto(`${BASE}/en/birth`, { waitUntil: "networkidle" });
+    if (enBirth?.status() === 404) {
+      skip(probeName, "/en/birth 가 404 라 영어판이 꺼진 서버다");
+    } else {
+      await enPage.fill('input[name="date"]', underAgeProbeBirthDate(new Date()));
+      // 머리말·바닥글의 다른 폼 버튼을 누르지 않게 생년월일 폼의 제출 버튼 Key 로 고른다.
+      await enPage.locator('[data-ux-key="ux.epic_20261104.02.submit_button"]').click();
+      const notice = enPage.locator('[data-ux-key="ux.age_limit_off.01.under_age_notice"]');
+      const shown = await notice.waitFor({ timeout: 5000 }).then(() => true, () => false);
+      const text = shown ? await notice.innerText() : "";
+      check(probeName, shown && text.includes(String(probeMinAge)), shown ? text : "나이 안내가 나오지 않음");
+    }
+    await enPage.close();
+  }
 
   console.log("\n[4] 결과 생성");
   await page.fill('input[name="nickname"]', "지민");
@@ -361,6 +536,7 @@ try {
   check("제출하면 계산 중 화면이 뜬다", await loading.isVisible(),
     (await loading.isVisible()) ? (await loading.innerText()).split("\n")[0] : "안 보임");
   await page.waitForURL("**/result/**", { timeout: 15000 });
+  noteResult(page.url());
   await page.unroute("**/birth", slowSubmit);
   await settled(page);
   check("결과가 뜨면 계산 중 화면이 사라진다", (await loading.count()) === 0);
@@ -386,13 +562,16 @@ try {
   check("영역별 운세가 모두 나온다",
     ["재물운", "애정운", "직업운"].every((s) => body.includes(s)));
   check("인생의 흐름이 나온다",
-    body.includes("인생의 흐름") && body.includes("초년"));
+    body.includes(koUi.fortune.lifeTitle) && body.includes("초년"));
   check("행운 요소가 나온다",
     body.includes("행운의 색") && body.includes("행운의 방향") && body.includes("행운의 숫자"));
 
-  // 성별을 밝히면 10년 단위 흐름이 실제 나이 구간으로 나온다.
+  // 성별을 밝히면 10년 단위 흐름 구획이 생기고 그 본문에 문장이 있다.
+  // 접힌 구획 목록(result-expectation-gap)에서는 구획 본문에 나이 구간 숫자를 쓰지 않는다. 나이 구간은 상세 리포트 목차에만 있다.
+  const luckBody = await sectionBodyText(page, koUi.fortune.luckTitle);
   check("성별을 밝히면 대운이 나온다",
-    body.includes("10년 단위의 흐름") && /\d+~\d+세/.test(body));
+    luckBody !== null && luckBody.trim().length > 0,
+    luckBody === null ? "구획 없음" : `${luckBody.trim().length}자`);
   check("지금 지나는 구간을 표시한다", body.includes("지금"));
 
   // 십신이나 체계 이름은 접힘 안에만 있어야 한다. 펼치기 전에는 안 보인다.
@@ -401,6 +580,19 @@ try {
     (surface.match(/정재|편재|정관|편관|식신|상관|타크사|보리완|깔라끼니/) ?? [])[0] ?? "");
   check("체계 이름이 표면에 드러나지 않는다",
     !/수비학|서양 점성술/.test(surface));
+
+  // 결과 화면은 머리 제목 → 유형 → 운세 요약 → 구매 안내 카드 → 접힌 구획 목록 → 다음 행동 순서다(epic-20261104).
+  // 결제 구획(#paywall)은 걷혀 결과 화면에는 결제 확인 칸이 없다.
+  await checkKeyOrder(page, "결과 화면이 제목, 유형, 운세 요약, 안내 카드, 구획 목록, 다음 행동 순서다", [
+    "ux.epic_20261104.03.result_title",
+    "ux.result_expectation_gap.01.type_block",
+    "ux.result_expectation_gap.01.fortune_summary",
+    "ux.epic_20261104.03.guide_card",
+    "ux.result_expectation_gap.02.section_list",
+    "ux.epic_20261104.03.next_actions",
+  ]);
+  check("결과 화면에 결제 구획이 없다",
+    (await page.locator("#paywall").count()) === 0 && (await page.locator('input[name="consent"]').count()) === 0);
 
   console.log("\n[5] 궁합 초대");
   await page.getByRole("link", { name: "궁합 보러 가기" }).click();
@@ -415,21 +607,36 @@ try {
   await page.getByRole("button", { name: /궁합 보기|계산하는 중/ }).click();
   await page.waitForURL("**/match/**", { timeout: 15000 });
   await settled(page);
+  await noteMatchResults(page);
   check("궁합 결과로 이동한다", page.url().includes("/match/"));
 
   // 궁합은 점수부터 유료다. 열기 전에는 점수가 새지 않고, 가격과 담긴 것을
   // 먼저 밝혀야 한다. 두 사람의 유형은 각자의 무료 결과라 보여도 된다.
   const lockedMatch = await page.locator("main").innerText();
-  // 총평과 "두 사람의 결"은 연 뒤에만 나온다.
+  // 총평과 두 사람 머리 눈썹(match.heroEyebrow)은 연 뒤에만 나온다.
   check("열기 전에는 궁합 점수가 보이지 않는다",
     lockedMatch.includes("??") && !/\d{2}\s*점/.test(lockedMatch) &&
-      !lockedMatch.includes("두 사람의 결"));
+      !lockedMatch.includes(koUi.match.heroEyebrow));
   check("궁합 가격과 담긴 것을 먼저 밝힌다",
     lockedMatch.includes("궁합 풀이") && lockedMatch.includes("1,000원"));
   check("열기 전에도 두 사람은 보인다",
     lockedMatch.includes("지민") && lockedMatch.includes("현우"));
 
-  check("궁합도 한 항목을 미리보기로 보여 준다", lockedMatch.includes("미리보기"));
+  // 잠긴 궁합 화면은 유형 카드 → 잠긴 점수 → 안내 카드 → 보내기 상자 순서다(epic-20261104).
+  await checkKeyOrder(page, "잠긴 궁합 화면이 유형 카드, 잠긴 점수, 안내 카드, 보내기 상자 순서다", [
+    "ux.epic_20261104.07.type_cards",
+    "ux.epic_20261104.07.locked_score",
+    "ux.epic_20261104.07.guide_card",
+    "ux.epic_20261104.07.share_box",
+  ]);
+  check("잠긴 궁합 화면에 결제 구획이 없다",
+    (await page.locator("#paywall").count()) === 0 && (await page.locator('input[name="consent"]').count()) === 0);
+
+  // 미리보기·결제 고지·결제 칸은 안내 카드 버튼이 여는 결제 화면에 있다.
+  const matchUrl = page.url();
+  await openCheckoutFromGuideCard(page, "match", "궁합");
+  check("궁합 결제 화면이 한 항목을 미리보기로 보여 준다",
+    (await page.locator("main").innerText()).includes("미리보기"));
 
   const matchMode = await readPaymentMode(page, "궁합 열기");
   await checkCheckoutArea(page, "궁합", matchMode);
@@ -437,7 +644,9 @@ try {
     // 결제 수단이 없는 동안에는 돈을 받지 않고 연다. 취소·환불 안내 확인 칸을 먼저 체크한다.
     await page.locator('input[name="consent"]').check();
     await page.getByRole("button", { name: /결제하기/ }).click();
-    await page.getByText("두 사람의 결").waitFor({ timeout: 15000 });
+    // 산 궁합은 결제 화면이 궁합 화면으로 되돌려 보낸다. 개발 서버 없이 맞춘 기대라 처음 돌릴 때 이 대기를 확인한다.
+    await page.waitForURL((u) => !u.pathname.endsWith("/checkout"), { timeout: 15000 });
+    await page.getByText(koUi.match.heroEyebrow).waitFor({ timeout: 15000 });
 
     const matchBody = await page.locator("body").innerText();
     check("두 사람 이름이 나온다",
@@ -451,7 +660,7 @@ try {
     // 유형 이름이 조합식에서 고유 이름으로 바뀌어 낱말로는 찾을 수 없다.
     // 두 사람 카드가 실제로 그려졌는지로 확인한다.
     check("두 사람 각각의 결이 나온다",
-      matchBody.includes("두 사람의 결") &&
+      matchBody.includes(koUi.match.heroEyebrow) &&
         (await page.locator("main section a, main section div").filter({ hasText: "지민" }).count()) > 0);
     // 카드 제목은 축 이름("기질 결합") 대신 생활어로 나온다.
     check("궁합 여섯 가지가 모두 나온다",
@@ -501,7 +710,7 @@ try {
     const res = await page.request.get(`${BASE}${pathname}${search}`);
     return { status: res.status(), type: res.headers()["content-type"], bytes: (await res.body()).length };
   }
-  for (const [label, url] of [["결과", resultUrl], ["궁합", page.url()]]) {
+  for (const [label, url] of [["결과", resultUrl], ["궁합", matchUrl]]) {
     const img = await shareImage(url);
     check(`${label} 공유 이미지가 그려진다`,
       img?.status === 200 && img.type === "image/png" && img.bytes > 10_000,
@@ -514,16 +723,20 @@ try {
   await page.check('input[name="unknownTime"]');
   await page.getByRole("button", { name: /내 운세 보기|계산하는 중/ }).click();
   await page.waitForURL("**/result/**", { timeout: 15000 });
+  noteResult(page.url());
   await settled(page);
   await openResultSections(page);
   const noTimeBody = await page.locator("body").innerText();
   // 출생 시각 없음 안내 문구는 UX-result-expectation-gap-01 화면 명세의 글이다.
   check("시간이 없으면 정밀도가 떨어진다고 밝힌다",
-    noTimeBody.includes("출생 시각을 넣지 않아"));
+    noTimeBody.includes(resultLayout.ko.birthTimeNotice));
 
   // 성별을 고르지 않은 결과는 10년 단위 흐름 구획을 만들지 않는다(UX-result-expectation-gap-02, Q-35).
+  // 본문 글자가 아니라 구획 제목 버튼으로 본다. 만든 브라우저에 보이는 성별 고르기 안내 문장에도 같은 낱말이 든다.
+  const noGenderLuckToggles = await page.locator(SECTION_TOGGLE).filter({ hasText: koUi.fortune.luckTitle }).count();
   check("성별을 밝히지 않으면 10년 단위 흐름 구획이 없다",
-    !noTimeBody.includes("10년 단위의 흐름"));
+    noGenderLuckToggles === 0,
+    `구획 ${noGenderLuckToggles}개`);
   const noGenderUrl = page.url();
 
   console.log("\n[7-2] 성별 없는 결과에서 상세 리포트로");
@@ -563,6 +776,7 @@ try {
   await pickBox.getByRole("button", { name: "여성" }).click();
   await page.waitForURL((u) => u.href.includes("/result/") && u.href.split("#")[0] !== noGenderUrl,
     { timeout: 15000 });
+  noteResult(page.url());
   await settled(page);
   page.off("request", onPickRequest);
   check("성별 선택 요청에 생년월일이 실리지 않는다",
@@ -572,36 +786,35 @@ try {
   const pickedBody = await page.locator("main").innerText();
   check("성별을 고르면 다른 결과 주소로 이동한다",
     page.url().split("#")[0] !== noGenderUrl && /\/result\/[A-Za-z0-9_-]+/.test(page.url()));
-  check("새 결과에 결제 확인 칸과 미리보기가 있다",
-    (await page.locator('input[name="consent"]').count()) === 1 && pickedBody.includes("미리보기"));
+  // 결제 확인 칸과 미리보기는 결과 화면이 아니라 안내 카드 버튼이 여는 결제 화면에 있다.
+  // 성별을 고른 뒤 이동 주소의 #paywall 앵커는 걷힌 요소를 가리켜 "이동 직후 결제 구획이 화면에 보인다" 검사는 옮길 곳이 없어 뺐다.
+  check("새 결과에 안내 카드가 하나 있고 결제 확인 칸은 결과 화면에 없다",
+    (await page.locator(GUIDE_CARD.result).count()) === 1 && (await page.locator('input[name="consent"]').count()) === 0);
   check("새 결과에는 성별을 넣지 않았다는 문구가 없다", !pickedBody.includes("성별을 넣지 않아서"));
-  check("이동 직후 결제 구획이 화면에 보인다",
-    await page.evaluate(() => {
-      const el = document.getElementById("paywall");
-      if (!el) return false;
-      const r = el.getBoundingClientRect();
-      return r.top < window.innerHeight && r.bottom > 0;
-    }));
+  await openCheckoutFromGuideCard(page, "result", "새 결과");
+  check("새 결과의 결제 화면에 결제 확인 칸과 미리보기가 있다",
+    (await page.locator('input[name="consent"]').count()) === 1 && (await page.locator("main").innerText()).includes("미리보기"));
 
-  // 쿠키 없는 브라우저에서는 구획이 없고, 성별 있는 결과는 기존처럼 결제 구획이 보인다.
-  const outsider = await browser.newContext();
+  // 쿠키 없는 브라우저에서는 구획이 없고, 성별 있는 결과는 기존처럼 안내 카드가 보인다.
+  const outsider = await newMarkedContext(browser, BASE);
   const outsiderPage = await outsider.newPage();
   await outsiderPage.goto(noGenderUrl, { waitUntil: "networkidle" });
   check("링크를 받은 사람에게는 성별 고르기 구획과 버튼이 없다",
     (await outsiderPage.locator("[data-gender-pick]").count()) === 0 &&
       (await outsiderPage.getByRole("button", { name: "여성" }).count()) === 0);
   await outsiderPage.goto(resultUrl, { waitUntil: "networkidle" });
-  check("성별 있는 결과는 링크를 받은 사람에게도 결제 구획이 보인다",
-    (await outsiderPage.locator("main").innerText()).includes("인생 흐름 상세 리포트"));
+  check("성별 있는 결과는 링크를 받은 사람에게도 안내 카드가 보인다",
+    (await outsiderPage.locator(GUIDE_CARD.result).count()) === 1 &&
+      (await outsiderPage.locator("main").innerText()).includes("인생 흐름 상세 리포트"));
   await outsider.close();
 
   // 입력 폼 안내는 개인 결과 폼에만 있다.
   await page.goto(`${BASE}/birth`, { waitUntil: "networkidle" });
   check("입력 폼에 상세 리포트에 성별이 필요하다는 안내가 있다",
-    (await page.locator("form").first().innerText()).includes("성별을 골라야 열 수 있"));
+    (await page.locator("form").first().innerText()).includes(koUi.birthForm.genderReportNote));
   await page.goto(inviteUrl, { waitUntil: "networkidle" });
   check("궁합 상대 폼에는 그 안내가 없다",
-    !(await page.locator("form").first().innerText()).includes("성별을 골라야 열 수 있"));
+    !(await page.locator("form").first().innerText()).includes(koUi.birthForm.genderReportNote));
 
   // 발언권과 계산 근거는 접힘 안에 둔다. 신뢰를 위한 정보이지 읽을거리가
   // 아니라서 펼친 사람에게만 보이면 된다.
@@ -615,6 +828,7 @@ try {
   await page.fill('input[name="date"]', "19940204");
   await page.getByRole("button", { name: /내 운세 보기|계산하는 중/ }).click();
   await page.waitForURL("**/result/**", { timeout: 15000 });
+  noteResult(page.url());
   await settled(page);
   await openResultSections(page);
   const lunarBody = await page.locator("body").innerText();
@@ -634,16 +848,20 @@ try {
 
   console.log("\n[8-4] 유료 리포트");
   await page.goto(resultUrl, { waitUntil: "networkidle" });
+  // 결과 화면은 안내 카드까지만 보이고 가격·고지·결제 칸은 카드 버튼이 여는 결제 화면에 있다.
   // 결제 버튼 앞까지는 결제창 방식 화면에서도 같은 가격·고지가 보여야 한다.
   // 결제창을 여는 단계(버튼을 누른 뒤)만 방식에 따라 건너뛴다.
+  // 옛 결제 구획의 "무료로 이미 보신 것" 나란히 밝히기는 안내 카드·결제 화면 어디에도 옮길 글이 없어 이 검사에서 뺐다.
+  const guideText = await page.locator("main").innerText();
+  check("무료 결과 뒤에 상세 리포트를 안내한다",
+    guideText.includes("인생 흐름 상세 리포트") && guideText.includes("1,000원"));
+  await openCheckoutFromGuideCard(page, "result", "유료 리포트");
   const reportMode = await readPaymentMode(page, "유료 리포트");
   const locked = await page.locator("main").innerText();
-  check("무료 결과 뒤에 상세 리포트를 안내한다",
-    locked.includes("인생 흐름 상세 리포트") && locked.includes("1,000원"));
-  check("무료로 이미 본 것을 나란히 밝힌다",
-    locked.includes("무료로 이미 보신 것"));
+  // 결제 고지는 시행 시각에 따라 open-to-unlock 판(「없습니다」)과 해요체 판(「없어요」)이 갈린다
+  // (apps/web/components/open-step/legal-editions.ts). 두 판에 글자 그대로 남는 구절까지만 본다.
   check("단순 변심 취소·환불 불가를 미리 알린다",
-    locked.includes("열어보기를 누른 뒤에는 단순 변심으로는 환불할 수 없습니다"));
+    locked.includes("열어보기를 누른 뒤에는 단순 변심으로는 환불할 수 없"));
   check("리포트 일부를 미리보기로 보여 준다",
     locked.includes("미리보기") && locked.includes("이 구간에 할 것"));
   check("미성년자 취소권과 부가세 포함을 밝힌다",
@@ -668,15 +886,17 @@ try {
     await unlocking.waitFor({ state: "visible", timeout: 3000 }).catch(() => {});
     check("리포트를 여는 동안 계산 중 화면이 뜬다", await unlocking.isVisible(),
       (await unlocking.isVisible()) ? (await unlocking.innerText()).split("\n")[0] : "안 보임");
+    // 산 결과는 결제 화면이 결과 화면으로 되돌려 보낸다. 개발 서버 없이 맞춘 기대라 처음 돌릴 때 이 대기를 확인한다.
+    await page.waitForURL((u) => !u.pathname.endsWith("/checkout"), { timeout: 15000 });
     await settled(page);
     await page.unroute("**/result/**", slowUnlock);
     await page.waitForTimeout(1000);
     const unlockedReport = await page.locator("main").innerText();
     check("열면 구간별 상세가 나온다",
-      unlockedReport.includes("10년 단위 흐름 상세") &&
+      unlockedReport.includes(koUi.premium.luckTitle) &&
         unlockedReport.includes("이 구간에 할 것"));
     check("돈을 받지 않았음을 리포트에도 남긴다",
-      unlockedReport.includes("돈을 받지 않았습니다"));
+      unlockedReport.includes(koUi.premium.unsettled));
   }
 
   console.log("\n[8-5] 약관과 정책");
@@ -714,7 +934,7 @@ try {
   const typePage = await page.locator("main").innerText();
   check("유형 페이지가 열린다", typePage.includes("새벽의 제비"));
   check("유형 페이지에 영역별 풀이가 있다",
-    ["타고난 성격", "재물운", "애정운", "직업운"].every((s) => typePage.includes(s)));
+    [koDomains.copy.A.positive.title, "재물운", "애정운", "직업운"].every((s) => typePage.includes(s)));
 
   console.log("\n[8-7] 출생지");
   await page.goto(`${BASE}/birth`, { waitUntil: "networkidle" });
@@ -751,12 +971,13 @@ try {
   await page.fill('input[name="time"]', "1000");
   await page.getByRole("button", { name: /내 운세 보기|계산하는 중/ }).click();
   await page.waitForURL("**/result/**", { timeout: 15000 });
+  noteResult(page.url());
   await settled(page);
   await openResultSections(page);
   const placeBody = await page.locator("body").innerText();
   check("결과에 출생지와 그때 시차를 밝힌다",
     placeBody.includes("뉴욕 · 미국 · UTC-4"),
-    (placeBody.match(/출생지\s*[^\n]+/) ?? [])[0] ?? "");
+    (placeBody.match(new RegExp(`${koUi.result.placeLabel}\\s*[^\\n]+`)) ?? [])[0] ?? "");
   check("서머타임을 빼고 사주를 봤다고 적는다",
     placeBody.includes("서머타임 1시간을 빼고"));
   const placeResultUrl = page.url();
@@ -794,7 +1015,7 @@ try {
   consoleErrors.splice(errorsBeforeGone);
 
   // 다른 브라우저(쿠키 없음)에서는 지우기 칸이 보이지 않는다.
-  const stranger = await browser.newContext();
+  const stranger = await newMarkedContext(browser, BASE);
   const strangerPage = await stranger.newPage();
   await strangerPage.goto(resultUrl, { waitUntil: "networkidle" });
   check("링크를 받은 사람에게는 지우기 칸이 없다",
@@ -806,10 +1027,19 @@ try {
     [...consoleErrors.slice(0, 2), ...badResponses.slice(0, 4)].join(" | "));
 } catch (e) {
   check("흐름이 끝까지 진행된다", false, String(e).split("\n")[0]);
-} finally {
-  await browser.close();
+}
 }
 
-const summary = summarizeResults(results);
-console.log(`\n${summary.line}`);
-process.exit(summary.exitCode);
+// 가드가 시작 줄을 내고 legacyFlow 를 돈 뒤 표지 확인과 실행 요약 한 줄(마지막 줄)을 낸다.
+// 흐름이 던지거나 실패를 기록했거나 끝 확인이 실패하면 요약에 중단 표시를 달고 표준 오류에 이유 한 줄을 쓴다.
+const guarded = await runGuardedSmoke({
+  baseUrl: BASE,
+  token: markerToken,
+  runId: smokeRunId,
+  now: () => new Date(),
+  fetch,
+  log: console.log,
+  logError: console.error,
+  body: legacyFlow,
+});
+process.exit(guarded.exitCode);

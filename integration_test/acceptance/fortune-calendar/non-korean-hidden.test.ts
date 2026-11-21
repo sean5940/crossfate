@@ -33,7 +33,7 @@ import { parseHtml } from "../open-to-unlock/support/dom-reading";
 import { useStore } from "../open-to-unlock/support/store-holder";
 import { weekForbidden } from "./support/b08-week-deep";
 import { prepareStores, registryKey } from "./support/b07-page";
-import { actualDeepMessages, describeThrown, hrefOfKey, deepAreaOf, countKey, keyOf, startDeps } from "./support/b11-deep-reading";
+import { WEEK_DEEP_CANON, actualDeepMessages, describeThrown, hrefOfKey, deepAreaOf, countKey, keyOf, startDeps, yearDeepCanon } from "./support/b11-deep-reading";
 import { kstAt } from "./support/dates";
 import { buildPeriodForbidden, leakedIn } from "./support/forbidden";
 import type { PeriodForbidden } from "./support/forbidden";
@@ -203,6 +203,14 @@ function withoutFortuneElements(html: string): string {
   }
 }
 
+/**
+ * epic-20261115-2 가 공유 부품에 단 Key 속성(`ux.epic_20261115_2.*`)만 지운 HTML 이다. 요소와 다른 속성은 그대로 둔다.
+ * 그 에픽은 속성만 더했으므로 이 속성을 빼면 골든을 뽑을 때의 렌더와 견줄 수 있다.
+ */
+function withoutShareTagKeys(html: string): string {
+  return html.replace(/ data-ux-key="ux\.epic_20261115_2\.[^"]*"/g, "");
+}
+
 function goldenOf(locale: string, kind: "match" | "result"): string | null {
   try {
     return readFileSync(`${GOLDEN_DIR}${locale}.${kind}.html`, "utf8");
@@ -213,13 +221,16 @@ function goldenOf(locale: string, kind: "match" | "result"): string | null {
 
 describe("한국어가 아닌 페이지", () => {
   it("TC-fortune-calendar-051 한국어가 아닌 페이지는 산 상세·그룹 링크·남은 판·새 결제를 그리지 않고 한국어 페이지는 그린다", async () => {
+    // 제목은 ADR-0029 2.9 에 따라 운영 문구 상수에서 읽는다.
+    const weekTitle = WEEK_DEEP_CANON.title as string;
+    const yearTitle = yearDeepCanon(2026).title as string;
     expectKeysEqualRegistry(KEY_PAIRS);
     expectMessagesEqual(
       {
         weekTitle: (await actualDeepMessages("week-deep", "2026-10-12", true)).title ?? "",
         yearTitle: (await actualDeepMessages("year-deep", "2026", true)).title ?? "",
       },
-      { weekTitle: "이번 주 상세", yearTitle: "2026년 올해 상세" },
+      { weekTitle, yearTitle },
     );
 
     const week = await settle(() => weekForbidden(PAIR_X.matchId, PAIR_X.pair, "2026-10-12"));
@@ -245,12 +256,12 @@ describe("한국어가 아닌 페이지", () => {
     const areaKeys = (html: string | undefined, screen: "01" | "03", title: string) => deepAreaOf(html ?? "", screen, title)?.keys ?? [];
     expect(
       {
-        weekOpened: areaKeys(koWeekOpened?.html, "01", "이번 주 상세").includes(keyOf("01", "lotto_lines")),
-        weekPreOpen: areaKeys(koWeekPreOpen?.html, "01", "이번 주 상세").includes(keyOf("01", "open_button")),
-        weekPreOpenNoBody: !areaKeys(koWeekPreOpen?.html, "01", "이번 주 상세").includes(keyOf("01", "lotto_lines")),
-        yearOpened: areaKeys(koYearOpened?.html, "03", "2026년 올해 상세").includes(keyOf("03", "section_body")),
-        yearPreOpen: areaKeys(koYearPreOpen?.html, "03", "2026년 올해 상세").includes(keyOf("03", "open_button")),
-        yearPreOpenNoBody: !areaKeys(koYearPreOpen?.html, "03", "2026년 올해 상세").includes(keyOf("03", "section_body")),
+        weekOpened: areaKeys(koWeekOpened?.html, "01", weekTitle).includes(keyOf("01", "lotto_lines")),
+        weekPreOpen: areaKeys(koWeekPreOpen?.html, "01", weekTitle).includes(keyOf("01", "open_button")),
+        weekPreOpenNoBody: !areaKeys(koWeekPreOpen?.html, "01", weekTitle).includes(keyOf("01", "lotto_lines")),
+        yearOpened: areaKeys(koYearOpened?.html, "03", yearTitle).includes(keyOf("03", "section_body")),
+        yearPreOpen: areaKeys(koYearPreOpen?.html, "03", yearTitle).includes(keyOf("03", "open_button")),
+        yearPreOpenNoBody: !areaKeys(koYearPreOpen?.html, "03", yearTitle).includes(keyOf("03", "section_body")),
         groupLinkHref: hrefOfKey(koKept?.html ?? "", GROUP_LINK_ITEM),
         keptAreaCount: countKey(koKept?.html ?? "", KEPT_AREA),
         weekBodyShown: week.ok ? leakedIn(week.value, koWeekOpened?.html ?? "").length > 0 : false,
@@ -310,7 +321,7 @@ describe("한국어가 아닌 페이지", () => {
           if (counts.getKeptDeepPanels + counts.loadPeriodDeepBody + groupAreaCalls > 0) {
             problems.push(`${tag}: 호출 getKeptDeepPanels ${counts.getKeptDeepPanels} loadPeriodDeepBody ${counts.loadPeriodDeepBody} getResultGroupArea ${groupAreaCalls}`);
           }
-          if (session.name === "O" && one.golden !== null && withoutFortuneElements(rendered.html) !== goldenOf(locale, one.golden)) {
+          if (session.name === "O" && one.golden !== null && withoutFortuneElements(withoutShareTagKeys(rendered.html)) !== goldenOf(locale, one.golden)) {
             problems.push(`${tag}: 골든과 다르다`);
           }
         }

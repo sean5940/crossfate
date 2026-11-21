@@ -21,6 +21,7 @@ import {
   splitClauseParagraph,
 } from "@/components/open-step/legal-clause-messages";
 import { getOpenStepTermsMessages } from "@/components/open-step/terms-messages";
+import { LegalChangeSummary } from "@/components/legal/LegalChangeSummary";
 import { PrivacyGa4Section } from "@/components/legal/PrivacyGa4Section";
 import { NoticeBanner } from "@/components/NoticeBanner";
 import { PreviousVersions } from "@/components/PreviousVersions";
@@ -51,6 +52,8 @@ import {
   legalDocs,
   UPCOMING_VERSION_ANCHOR,
 } from "@/lib/legal";
+import { AGE_LIMIT_OFF_UX_KEYS } from "@/server/age-gate/ux-key";
+import { LEGAL_AGE_CLAUSE_EN } from "@/server/legal/age-clause";
 import { alternatesMetadata } from "@/server/seo/alternates";
 import { findPublicPage } from "@/server/seo/public-pages";
 
@@ -130,9 +133,9 @@ export default async function LegalPage({ params }: Params) {
     <main className="mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20">
       <Link
         href={localePath(locale, "/")}
-        className="font-display text-xs tracking-[0.35em] text-[var(--color-gold)]/70"
+        className="font-display text-xs text-[var(--color-gold-soft)]"
       >
-        CROSSFATE
+        {ui.meta.brand}
       </Link>
 
       {notice && (
@@ -146,6 +149,9 @@ export default async function LegalPage({ params }: Params) {
         {fmt(t.updatedAt, { date: doc.updatedAt })}
       </p>
       <p className="mt-5 text-[15px] leading-relaxed">{doc.intro}</p>
+      {doc.changeSummary && (locale === "ko" || locale === "en") && (
+        <LegalChangeSummary locale={locale} slug={doc.slug} summary={doc.changeSummary} />
+      )}
 
       <Body>
         {doc.sections.map((s, i) => (
@@ -161,6 +167,7 @@ export default async function LegalPage({ params }: Params) {
                   return (
                     <p
                       key={p}
+                      data-ux-key={common && p === LEGAL_AGE_CLAUSE_EN ? AGE_LIMIT_OFF_UX_KEYS.ageClause : undefined}
                       className="text-[14px] leading-relaxed text-[var(--color-text)]/85"
                     >
                       {clauseMessages && split ? (

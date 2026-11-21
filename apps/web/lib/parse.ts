@@ -9,6 +9,8 @@ import { lunarCalendarOffset, lunarToSolar } from "@crossfate/engines";
 import type { BirthInput, Gender, LunarCalendar } from "@crossfate/engines";
 import { DEFAULT_LOCALE, type Locale } from "@crossfate/narrate";
 
+import { LEGACY_MIN_AGE } from "../server/age-gate/age-gate-config";
+import { isUnderMinAge } from "../server/age-gate/age";
 import { lunarCalendarFor, parsePlace, type PlaceFields } from "./geo/place";
 import { zoneOffsets } from "./geo/zone";
 
@@ -93,23 +95,14 @@ export function errorFieldOf(error: ParseError): ErrorField {
   return "date";
 }
 
-/** 결과를 만들지 않는 나이. 개인정보 보호법 제22조의2 가 법정대리인 동의를 요구하는 나이다. */
-export const MIN_AGE = 14;
-
 /**
- * 만 나이가 기준에 못 미치면 `underAge` 를 돌려준다.
+ * 이 에픽 전 기준(만 14세)으로 `underAge` 를 돌려준다.
  *
- * 만 14세 미만의 정보는 법정대리인 동의와 확인 절차 없이 다루지 않기로 했다.
- * 저장하기 전에 걸러서 결과를 만들지 않는다. 날짜는 양력 `YYYY-MM-DD` 다.
+ * 서버 경로는 언어판별 기준 나이를 아는 `checkBirthAge` 를 쓰고 이 함수를 부르지 않는다.
+ * 날짜는 양력 `YYYY-MM-DD` 다.
  */
 export function checkAge(date: string, today: Date = new Date()): ParseError | null {
-  const [y, m, d] = date.split("-").map(Number);
-  const ty = today.getUTCFullYear();
-  const tm = today.getUTCMonth() + 1;
-  const td = today.getUTCDate();
-  const hadBirthday = tm > m! || (tm === m! && td >= d!);
-  const age = ty - y! - (hadBirthday ? 0 : 1);
-  return age < MIN_AGE ? "underAge" : null;
+  return isUnderMinAge(date, LEGACY_MIN_AGE, today) ? "underAge" : null;
 }
 
 export type ParseResult =

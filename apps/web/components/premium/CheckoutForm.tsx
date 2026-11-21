@@ -25,10 +25,16 @@ import {
 
 import type { PeriodCheckoutMessages } from "@/components/fortune-calendar/messages";
 import { PeriodCheckoutBlock } from "@/components/fortune-calendar/PeriodCheckoutBlock";
+import { AGE_LIMIT_OFF_UX_KEYS } from "@/server/age-gate/ux-key";
 import type { PeriodProduct } from "@/server/purchases/purchase-store";
 
 import { CheckoutOpenStepBlock } from "../open-step/CheckoutOpenStepBlock";
-import { getCheckoutFoldMessages, getOpenStepCheckoutMessages } from "../open-step/checkout-messages";
+import {
+  getCheckoutFoldMessages,
+  getOpenStepCheckoutMessages,
+  type CheckoutFoldMessages,
+  type OpenStepCheckoutMessages,
+} from "../open-step/checkout-messages";
 import { LoadingScreen } from "../LoadingScreen";
 import { checkoutBusyMessage } from "./checkout-busy";
 
@@ -52,13 +58,28 @@ interface Props {
   /** 시험용이다. 처음부터 대기나 실패 표시를 띄운다. 운영 화면은 넘기지 않으며 비우면 표시가 달라지지 않는다. */
   initialPhase?: "idle" | "pending" | "failed";
   /** 이번 주·올해·그룹 상세 결제 화면이다. 있으면 숨은 입력·금액 행·열어보기 블록이 기간 상품 쪽으로 바뀐다. */
-  period?: { product: PeriodProduct; messages: PeriodCheckoutMessages };
+  period?: {
+    product: PeriodProduct;
+    messages: PeriodCheckoutMessages;
+    /** 블록 안 담긴 것 설명 뒤에 그릴 미성년자 안내다. 있으면 폼 맨 위 안내 줄을 그리지 않아 문장이 한 번만 나온다. */
+    minorNotice?: string | null;
+  };
   /** 판매 제안이다. 있고 팔 수 있으면 가격 줄·공용 결제 흐름 갈래를 탄다. 없으면 이 에픽 전 결제 화면 그대로다. */
   sale?: SaleOffer;
   /** 시험용이다. 판매 제안 갈래의 결제 시작과 결제창을 대신한다. */
   payFlowDeps?: PayFlowDeps;
   /** 결제 진입 `<form>` 에 달 data-ux-key 다. 결과 페이지의 사기 전 결제 자리만 넘기며 없으면 속성이 없다. */
   entryUxKey?: string;
+  /**
+   * 결제 화면(`CheckoutScreen`) 안에 놓일 때 넘긴다. 법 고지·접힘 문구를 이 값으로 쓰고, 화면이 이미 그린
+   * 금액 줄·미성년자 안내·`checkout_view`·환불 정책 링크를 폼에서 그리지 않는다. 없으면 지금 마크업 그대로다.
+   */
+  screen?: CheckoutFormScreen;
+}
+
+export interface CheckoutFormScreen {
+  messages: OpenStepCheckoutMessages;
+  foldMessages: CheckoutFoldMessages;
 }
 
 export function CheckoutForm(props: Props) {
@@ -85,6 +106,7 @@ function LegacyCheckoutForm({
   initialPhase,
   period,
   entryUxKey,
+  screen,
 }: Omit<Props, "sale" | "payFlowDeps">) {
   const { locale, t: messages } = useI18n();
   const t = messages.paywall;
@@ -222,7 +244,7 @@ function LegacyCheckoutForm({
 
   // 결제창이 닫혔거나 모바일 결제창에서 돌아왔을 때 안내가 화면 밖이면 보이는 곳으로 옮긴다.
   useEffect(() => {
-    if (payError || payFailedBack) alertRef.current?.scrollIntoView({ block: "center" });
+    if (payError || payFailedBack) alertRef.current?.scrollIntoView?.({ block: "center" });
   }, [payError, payFailedBack]);
 
   const consentInputProps = {
@@ -327,21 +349,31 @@ function LegacyCheckoutForm({
           <input type="hidden" name="productId" value={product.id} />
           <input type="hidden" name="targetId" value={targetId} />
 
-          <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-            <span className="text-[13px] whitespace-nowrap text-[var(--color-muted)]">{t.amount}</span>
-            <span className="font-display text-2xl font-bold break-keep text-[var(--color-gold)] sm:text-right">
-              {product.priceLabel}
-            </span>
-          </div>
+          {!screen && (
+            <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+              <span className="text-[13px] whitespace-nowrap text-[var(--color-muted)]">{t.amount}</span>
+              <span className="font-display text-2xl font-bold break-keep text-[var(--color-gold)] sm:text-right">
+                {product.priceLabel}
+              </span>
+            </div>
+          )}
         </>
       )}
 
-      <p className="mt-4 text-[12px] leading-relaxed text-[var(--color-muted)]">{t.minorsNote}</p>
+      {!screen && !period?.minorNotice && (
+        <p
+          data-ux-key={period ? undefined : AGE_LIMIT_OFF_UX_KEYS.minorCancelNotice}
+          className="mt-4 text-[12px] leading-relaxed text-[var(--color-muted)]"
+        >
+          {t.minorsNote}
+        </p>
+      )}
 
       {period ? (
         <PeriodCheckoutBlock
           product={period.product}
           messages={period.messages}
+          minorNotice={period.minorNotice}
           consentInputProps={consentInputProps}
           payButtonProps={payButtonProps}
         >
@@ -349,8 +381,8 @@ function LegacyCheckoutForm({
         </PeriodCheckoutBlock>
       ) : (
         <CheckoutOpenStepBlock
-          messages={getOpenStepCheckoutMessages(locale)}
-          foldMessages={getCheckoutFoldMessages(locale)}
+          messages={screen?.messages ?? getOpenStepCheckoutMessages(locale)}
+          foldMessages={screen?.foldMessages ?? getCheckoutFoldMessages(locale)}
           refundPolicyHref={publicPath(toAppLocale(locale), "/legal/refund")}
           consentInputProps={consentInputProps}
           payButtonProps={payButtonProps}
@@ -378,9 +410,11 @@ function LegacyCheckoutForm({
         <Link href={localePath(locale, "/legal/terms")} className="text-[var(--color-muted)] underline underline-offset-4">
           {t.termsLink}
         </Link>
-        <Link href={localePath(locale, "/legal/refund")} className="text-[var(--color-muted)] underline underline-offset-4">
-          {t.refundLink}
-        </Link>
+        {!screen && (
+          <Link href={localePath(locale, "/legal/refund")} className="text-[var(--color-muted)] underline underline-offset-4">
+            {t.refundLink}
+          </Link>
+        )}
       </p>
     </form>
   );

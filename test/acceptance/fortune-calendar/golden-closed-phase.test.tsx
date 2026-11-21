@@ -10,6 +10,19 @@
  * 기준 시각은 가짜 타이머(Date 만)로 고정한다. 이 에픽 전 코드에는 now-source 모듈이 없어 모듈 대체를 쓰지 않는다.
  * 궁합 m-fc-x 에는 match-deep, 결과 r-x 에는 luck-deep 연 구매(ADR-0001 픽스처)를 두고 세션 O(소유 쿠키 없음)에서 그린다.
  * 이 파일은 Key 와 문구 상수를 쓰지 않아 key-check 도우미 대조가 없다(`ux.fortune_calendar.` 접두 Key 가 없다는 단언만 둔다).
+ *
+ * 골든 대체(epic-20261104 TASK-5, CR 대기): 두 골든을 TASK-5 머지(08de1663) 뒤 렌더로 다시 뽑았다. 바뀐 것은 그 에픽의 승인된
+ * 화면 배치뿐이다. 궁합은 머리 영문 눈썹 「궁합」 제거와 공유 상자를 보내기 상자(`MatchShareBox`, Key 07.share_*)로 바꾼 것
+ * (ADR-0029 2.8 「머리 영문 눈썹은 그리지 않는다」·「보내기 상자 MatchShareBox 는 … 같은 부품」), 결과는 머리 h1 하나 →
+ * 유형 덩어리 → 운세 요약 → 세 묶음 접힌 구획(첫 구획 펼침) → 시기 특징 → 다음 행동 순서다(ADR-0029 2.1, UXDR-0022 결정).
+ * 6축 점수·match-deep 본문·luck-deep 본문·올해 문장 글은 그대로다. ADR-0029 2.9 「다른 에픽 시험 맞추기」 가 fortune-calendar
+ * 인수 시험의 순서 단언을 새 값으로 고치라고 정했다. 시각 넷의 같음 단언은 그대로다. AC-fortune-calendar-041 의
+ * 「이 에픽 전 렌더와 같다」 문장 해석은 CR 을 기다린다.
+ *
+ * 골든 대체(epic-20261115-i2 TASK-1 시험 수정): 결과 골든을 TASK-1(PR #684) 렌더로 다시 뽑았다. 바뀐 것은 셋뿐이다.
+ * 판정 문장 묶음 div(`ux.epic_20261115_i2.01.personality_traits`·`wealth_text`·`business_text`, class contents),
+ * 묶음을 품은 구획 본문의 간격 클래스(space-y-2 → flex flex-col gap-2), 접힌 근거 보기 안 출처 줄(`source_note`)이다
+ * (UXDR-0026·UXDR-0032, 테스트 계획 5절 「결과 화면 HTML 시험은 묶음 div 와 근거 보기 출처 줄 밖이 그대로」). 궁합 골든은 그대로다.
  */
 
 import { existsSync } from "node:fs";
@@ -81,10 +94,18 @@ function isUpdatingSnapshots(): boolean {
   return state.snapshotState?._updateSnapshot === "all";
 }
 
+/**
+ * epic-20261115-2 가 공유 부품에 단 Key 속성(`ux.epic_20261115_2.*`)만 지운 HTML 이다. 요소와 다른 속성은 그대로 둔다.
+ * 그 에픽은 속성만 더했으므로 이 속성을 빼면 골든을 뽑을 때의 렌더와 견줄 수 있다.
+ */
+function withoutShareTagKeys(html: string): string {
+  return html.replace(/ data-ux-key="ux\.epic_20261115_2\.[^"]*"/g, "");
+}
+
 // 골든이 없으면 vitest 가 조용히 새로 쓰므로, -u 가 아닐 때는 파일이 있는지 먼저 단언한다.
 async function expectGolden(html: string, path: string) {
   if (!isUpdatingSnapshots()) expect(existsSync(path), `골든 파일이 없다: ${path}`).toBe(true);
-  await expect(html).toMatchFileSnapshot(path);
+  await expect(withoutShareTagKeys(html)).toMatchFileSnapshot(path);
 }
 
 describe("단계를 닫은 궁합·결과 페이지", () => {

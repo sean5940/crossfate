@@ -98,7 +98,9 @@ describe("올해 영역 (화면 03)", () => {
 
   it("올해와 다음 해가 다르면 제목에는 올해가, 새해 안내에는 다음 해가 나온다", () => {
     const { container } = render(createElement(YearArea, { view: YEAR_VIEW, messages: YEAR_AREA_MESSAGES_KO }));
-    expect(container.querySelector('[data-ux-key="ux.fortune_calendar.03.year_title"]')?.textContent).toBe("2026년 올해 운세");
+    expect(container.querySelector('[data-ux-key="ux.fortune_calendar.03.year_title"]')?.textContent).toBe(
+      YEAR_AREA_MESSAGES_KO.title(2026),
+    );
     expect(container.querySelector('[data-ux-key="ux.fortune_calendar.03.next_change_notice"]')?.textContent).toBe(
       "올해 운세는 2027년 1월 1일에 바뀌어요.",
     );

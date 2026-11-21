@@ -12,6 +12,10 @@ vi.mock("@/lib/store", () => ({
   }),
 }));
 
+vi.mock("@/server/smoke-marker/smoke-marker-source", () => ({
+  getRequestSmokeMarker: vi.fn(async () => null),
+}));
+
 vi.mock("../on-result-deleted", () => ({
   onResultDeleted: vi.fn(async (id: string) => {
     calls.push(`onResultDeleted:${id}`);
@@ -19,6 +23,7 @@ vi.mock("../on-result-deleted", () => ({
 }));
 
 import { saveReading } from "@/lib/store";
+import { getRequestSmokeMarker } from "@/server/smoke-marker/smoke-marker-source";
 
 import { onResultDeleted } from "../on-result-deleted";
 import { getResultCreator, parseJoinInput } from "../result-creator";
@@ -71,10 +76,20 @@ describe("getResultCreator", () => {
     const { resultId, setCookie } = await getResultCreator().create(input, "ko");
 
     expect(resultId).toBe("newres1");
-    expect(saveReading).toHaveBeenCalledWith(input);
+    expect(saveReading).toHaveBeenLastCalledWith(input, undefined, null);
     expect(setCookie).toMatch(/^own_newres1=[A-Za-z0-9_-]+; /);
     expect(setCookie).toContain("HttpOnly");
     expect(setCookie.match(/own_/g)).toHaveLength(1);
+  });
+
+  it("표지가 있는 요청으로 결과를 만들면 저장이 그 표지를 셋째 인자로 받는다", async () => {
+    const marker = { runId: "20261115T000000Z-ab12cd" };
+    vi.mocked(getRequestSmokeMarker).mockResolvedValueOnce(marker);
+    const input = parseJoinInput(formOf({ date: "1990-05-17" }))!;
+
+    await getResultCreator().create(input, "ko");
+
+    expect(saveReading).toHaveBeenLastCalledWith(input, undefined, marker);
   });
 
   it("보상으로 지우면 결과를 지운 뒤에 그룹 정리를 부른다", async () => {

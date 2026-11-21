@@ -12,6 +12,13 @@ import type { D1Database } from "@/lib/db/d1";
 /** 덤프 JSON 경로. 저장소 뿌리 기준이다. */
 export const LEGACY_RESULT_FIXTURES_PATH: string = "test/acceptance/e2-e3-54-23/__golden__/legacy-results.json";
 
+/**
+ * 바꾸기 전 커밋에서 만든 판정 골든 픽스처 결과 행 덤프 경로(픽스처 L, ADR-0040 6절). 저장소 뿌리 기준이다.
+ * `dump-judgment-base` 스크립트가 쓴다. 머리(`baseCommit`·`referenceTime`) 뒤 `rows` 가 결과 행이고
+ * 행마다 `goldenCaseId`·`system`·`beforeValue` 를 함께 적는다. 넣을 때는 `id`·`input`·`createdAt` 만 읽는다.
+ */
+export const LEGACY_JUDGMENT_RESULTS_PATH: string = "apps/web/test-support/__fixtures__/legacy-judgment-results.json";
+
 const REPO_ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 
 interface LegacyRow {
@@ -20,8 +27,12 @@ interface LegacyRow {
   createdAt: string;
 }
 
-export async function seedLegacyResults(db: D1Database): Promise<readonly { resultId: string; input: BirthInput }[]> {
-  const dump = JSON.parse(readFileSync(resolve(REPO_ROOT, LEGACY_RESULT_FIXTURES_PATH), "utf8")) as { rows: LegacyRow[] };
+/** `path` 를 주지 않으면 `LEGACY_RESULT_FIXTURES_PATH` 의 덤프를 넣는다. */
+export async function seedLegacyResults(
+  db: D1Database,
+  path: string = LEGACY_RESULT_FIXTURES_PATH,
+): Promise<readonly { resultId: string; input: BirthInput }[]> {
+  const dump = JSON.parse(readFileSync(resolve(REPO_ROOT, path), "utf8")) as { rows: LegacyRow[] };
   const seeded: { resultId: string; input: BirthInput }[] = [];
   for (const row of dump.rows) {
     await db

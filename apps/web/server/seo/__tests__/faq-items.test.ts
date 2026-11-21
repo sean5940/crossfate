@@ -1,9 +1,13 @@
 // @vitest-environment node
-import { describe, expect, it, vi } from "vitest";
+import { TYPE_KEYS } from "@crossfate/axes";
+import type { TypeKey } from "@crossfate/axes";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { getFaq } from "@/lib/faq";
+import { typeFaqItems } from "@/server/type-pages/type-page-content";
 
 import { faqItemsFor, listFaqPages, normalizeFaqText } from "../faq-items";
+import { faqJsonLdBlock } from "../page-json-ld";
 import { findPublicPage, type PublicPage } from "../public-pages";
 
 const KO_EN = { ENABLED_LOCALES: "ko,en" };
@@ -16,6 +20,12 @@ vi.mock("@/lib/faq", async (importOriginal) => {
 function home(): PublicPage {
   const page = findPublicPage("home", KO_EN);
   if (page === null) throw new Error("홈이 등록표에 없다");
+  return page;
+}
+
+function typePage(typeKey: TypeKey): PublicPage {
+  const page = findPublicPage(`type:${typeKey}`, KO_EN);
+  if (page === null) throw new Error(`유형 페이지가 등록표에 없다: ${typeKey}`);
   return page;
 }
 
@@ -49,13 +59,59 @@ describe("faqItemsFor", () => {
   });
 });
 
-describe("listFaqPages", () => {
-  it("FAQ 를 보이는 홈만 모은다", () => {
-    for (const locale of ["ko", "en"] as const) {
-      const pages = listFaqPages(locale, KO_EN);
-      expect(pages.map((p) => p.key)).toEqual(["home"]);
-      for (const page of pages) expect(faqItemsFor(page, locale)).not.toBeNull();
+describe("faqItemsFor 유형 페이지", () => {
+  it("한국어 유형 32개는 모두 유형 문구의 질문 둘과 고정 질문 하나, 모두 셋을 낸다", () => {
+    for (const typeKey of TYPE_KEYS) {
+      expect(faqItemsFor(typePage(typeKey), "ko")).toEqual(typeFaqItems(typeKey));
+      expect(typeFaqItems(typeKey)).toHaveLength(3);
     }
+  });
+
+  it("영어 판은 같은 유형 페이지여도 null 이다", () => {
+    const page = typePage(TYPE_KEYS[0]!);
+    expect(page.paths.get("en")).toBeDefined();
+    expect(faqItemsFor(page, "en")).toBeNull();
+  });
+
+  it("한국어 경로가 없는 유형 페이지는 null 이다", () => {
+    const enOnly: PublicPage = { ...typePage(TYPE_KEYS[0]!), paths: new Map([["en", "/en/type/x"]]) };
+    expect(faqItemsFor(enOnly, "ko")).toBeNull();
+  });
+});
+
+describe("listFaqPages", () => {
+  it("한국어는 홈과 유형 32개를 모으고 영어는 홈만 모은다", () => {
+    const ko = listFaqPages("ko", KO_EN);
+    expect(ko.map((p) => p.key)).toEqual(["home", ...TYPE_KEYS.map((typeKey) => `type:${typeKey}`)]);
+    expect(ko).toHaveLength(33);
+    expect(listFaqPages("en", KO_EN).map((p) => p.key)).toEqual(["home"]);
+    for (const page of ko) expect(faqItemsFor(page, "ko")).not.toBeNull();
+  });
+});
+
+describe("faqJsonLdBlock", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("색인 표지가 켜지면 FAQPage 블록의 질문이 화면 FAQ 와 같은 순서로 나온다", () => {
+    vi.stubEnv("SEO_GEO_AEO_INDEXING", "on");
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://crossfate.app");
+    const typeKey = TYPE_KEYS[0]!;
+    const items = typeFaqItems(typeKey);
+
+    const block = faqJsonLdBlock(typePage(typeKey), "ko", items);
+
+    const parsed = JSON.parse(block ?? "null") as { "@type": string; mainEntity: { name: string }[] };
+    expect(parsed["@type"]).toBe("FAQPage");
+    expect(parsed.mainEntity.map((entity) => entity.name)).toEqual(items.map((item) => item.question));
+  });
+
+  it("색인 표지가 꺼지면 같은 입력에도 null 이다", () => {
+    vi.stubEnv("SEO_GEO_AEO_INDEXING", "off");
+    const typeKey = TYPE_KEYS[0]!;
+
+    expect(faqJsonLdBlock(typePage(typeKey), "ko", typeFaqItems(typeKey))).toBeNull();
   });
 });
 

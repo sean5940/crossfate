@@ -41,6 +41,19 @@ describe("llms.txt 본문", () => {
     expect(text.endsWith("\n")).toBe(true);
   });
 
+  it("뽑기 화면 링크는 어느 절에도 싣지 않는다", () => {
+    const text = buildLlmsTxt();
+    expect(text).not.toContain(`](${ORIGIN}/omikuji`);
+    expect(text).not.toContain("/omikuji");
+  });
+
+  it("한국어 절에는 유형 목록 링크가 없고 유형 32개 링크는 남는다", () => {
+    const text = buildLlmsTxt();
+    const koSection = text.slice(text.indexOf("## 한국어"), text.indexOf("## English"));
+    expect(koSection).not.toContain(`](${ORIGIN}/type)`);
+    expect(koSection.split("\n").filter((l) => l.includes(`](${ORIGIN}/type/`))).toHaveLength(32);
+  });
+
   it("영어가 꺼진 설정이면 영어 절이 없다", () => {
     vi.stubEnv("ENABLED_LOCALES", "ko");
     const text = buildLlmsTxt();

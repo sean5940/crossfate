@@ -1,6 +1,8 @@
 /**
  * epic-20261102 인수 테스트가 기대값으로 쓰는 문구 상수다.
- * 값은 화면 명세 3절(`context/TASK-1.md` 2~7절 표)에서 글자 그대로 옮겼다. 구현 상수를 읽어 만들지 않는다.
+ * 값은 화면 명세 3절(`context/TASK-1.md` 2~7절 표)에서 글자 그대로 옮겼다. 다만 epic-20261104 가 바꾸는 칸은 ADR-0029 2.9 에 따라
+ * 운영 상수에서 읽는다: 홈 소개 제목과 카드 셋의 이름·설명은 `HOME_MESSAGES_KO`, 결제 안내 접힘 문구는 `CHECKOUT_FOLD_MESSAGES_KO` 와
+ * `getCheckoutLegalMessages`(`KO_LEGAL_COPY`), 궁합 시작 표시의 입력 화면 제목과 결과 자리 제목은 `START_INTENT_MESSAGES`. 나머지 칸은 글자 그대로 두고 구현 상수를 읽지 않는다.
  *
  * `assertCopyEqualsAdrConstants` 는 이 상수와 ADR 상수를 글자 비교한다. TC 의 각 `it` 첫 줄에서 그 시험이 쓰는 묶음만 골라 부른다
  * (구현 task 가 자기 묶음만으로 red→green 하도록 나눴다).
@@ -11,19 +13,27 @@
 
 import { expect } from "vitest";
 
+import { HOME_MESSAGES_KO } from "@/components/home/messages";
+import { CHECKOUT_FOLD_MESSAGES_KO } from "@/components/open-step/checkout-messages";
+import { getCheckoutLegalMessages } from "@/components/open-step/legal-editions";
+import { START_INTENT_MESSAGES } from "@/components/start-intent/messages";
+
+/** 판을 고르는 시각이다. 렌더도 같은 시계를 쓰므로 지금 판과 새 판 어느 쪽에서도 같은 글이 나온다. */
+const KO_LEGAL_COPY = getCheckoutLegalMessages("ko", "luck-deep", new Date());
+
 /** 제한 사실 문장이다. 접힘 밖에 있어야 하는 한 문장이다. */
 export const RESTRICTION_SENTENCE = "열어보기를 누른 뒤에는 단순 변심으로는 환불할 수 없습니다.";
 
 export const HOME_COPY = {
   ko: {
-    introTitle: "생년월일 하나로 네 가지 운세를 겹쳐 봐요",
+    introTitle: HOME_MESSAGES_KO.introTitle,
     introLead: "어느 운세든 생년월일 입력으로 시작해요. 설치나 가입은 없어요.",
     readingCountTemplate: "지금까지 <N>번 운세를 봤어요",
     readingCountExample: "지금까지 1,235번 운세를 봤어요",
     cards: {
-      personal: { name: "개인 운세", desc: "네 가지 풀이를 겹쳐 내 운세를 봐요" },
-      group: { name: "그룹 운세", desc: "동료·친구와 초대 링크 하나로 함께 봐요" },
-      match: { name: "궁합", desc: "둘이서 봐요. 상대는 링크로 생년월일만 넣어요" },
+      personal: { name: HOME_MESSAGES_KO.cards.personal.name, desc: HOME_MESSAGES_KO.cards.personal.desc },
+      group: { name: HOME_MESSAGES_KO.cards.group!.name, desc: HOME_MESSAGES_KO.cards.group!.desc },
+      match: { name: HOME_MESSAGES_KO.cards.match.name, desc: HOME_MESSAGES_KO.cards.match.desc },
     },
   },
   en: {
@@ -47,9 +57,9 @@ export const START_COPY = {
       slotHeading: "여기서 그룹 운세를 시작해요",
     },
     match: {
-      birthTitle: "궁합을 시작해요",
+      birthTitle: START_INTENT_MESSAGES.ko.match!.birthTitle,
       birthLead: "먼저 내 생년월일을 넣어요. 결과가 나오면 궁합 초대 자리로 바로 가요.",
-      slotHeading: "여기서 궁합을 시작해요",
+      slotHeading: START_INTENT_MESSAGES.ko.match!.slotHeading,
     },
   },
   en: {
@@ -62,16 +72,15 @@ export const START_COPY = {
 } as const;
 
 export const FOLD_COPY = {
-  toggleClosed: "결제 전 안내 더 보기",
-  toggleOpen: "결제 전 안내 접기",
-  heading1: "상품 제공 방법",
-  paragraph1: "결제가 확인되면 이 화면에 리포트 목차와 열어보기 버튼이 보입니다. 열어보기를 눌러야 리포트 본문이 열리며, 그때 리포트 제공이 시작됩니다.",
+  toggleClosed: CHECKOUT_FOLD_MESSAGES_KO.foldOpen,
+  toggleOpen: CHECKOUT_FOLD_MESSAGES_KO.foldClose,
+  heading1: CHECKOUT_FOLD_MESSAGES_KO.deliveryMethodHeading,
+  paragraph1: KO_LEGAL_COPY.deliveryMethod,
   heading2: "청약철회 안내",
   paragraph2:
     "열어보기를 누르기 전에는 결제가 확인된 날의 다음 날을 1일로 세어 7일째 되는 날이 끝날 때(한국 시각 23:59:59)까지 문의하시면 결제 금액 전액을 환불해 드립니다.",
   heading3: "누가 열 수 있나요",
-  paragraph3:
-    "결제가 확인되면 이 결과 링크를 가진 사람은 누구나 어느 브라우저에서나 열어보기를 누를 수 있으며, 누가 열든 그때부터 단순 변심으로는 환불할 수 없습니다.",
+  paragraph3: KO_LEGAL_COPY.anyoneOpensNotice,
   refundLink: "환불 정책 보기",
 } as const;
 

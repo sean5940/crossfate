@@ -1,5 +1,5 @@
 /**
- * wrangler 로 부르는 D1 위의 재열람 지표 어댑터 셋이다. 열람 기록 읽기, 실행 기록 쌓기·읽기, 결과 만든 시각 읽기를 낸다.
+ * wrangler 로 부르는 D1 위의 재열람 지표 어댑터 넷이다. 열람 기록 읽기, 실행 기록 쌓기·읽기, 결과 만든 시각 읽기, 표지 결과 아이디 읽기를 낸다.
  *
  * 운영자가 Node 로 직접 읽는 파일이다. 상대 import 에 `.ts` 확장자를 붙이고 `@/` 별칭을 값으로 가져오지 않는다.
  *
@@ -13,6 +13,7 @@ import { reportRowFromDb } from "../../server/metrics/revisit-store.ts";
 import type { RevisitReportDbRow, RevisitReportStore } from "../../server/metrics/revisit-store.ts";
 import type { ResultCreatedSource } from "../../server/metrics/result-created-source.ts";
 import type { ViewKind, WeeklyViewStore } from "../../server/metrics/weekly-views.ts";
+import type { SmokeMarkerStore } from "../../server/smoke-marker/smoke-marker-store.ts";
 import type { QueryableD1 } from "./ops-store.ts";
 
 const VIEW_KINDS: readonly string[] = ["match", "result", "group"];
@@ -70,6 +71,16 @@ export function createWranglerRevisitReportStore(d1: QueryableD1): RevisitReport
         "select report, target, kind, denominator, numerator, rate_percent, ran_at from revisit_reports order by rowid;",
       );
       return rows.map(reportRowFromDb);
+    },
+  };
+}
+
+/** 결과 수 스크립트가 표지 결과를 빼려고 읽는다. 표지 표의 `result_id` 한 칸만 읽는다. */
+export function createWranglerSmokeMarkerSource(d1: QueryableD1): Pick<SmokeMarkerStore, "listMarkedResultIds"> {
+  return {
+    listMarkedResultIds: async () => {
+      const rows = await d1.query<{ result_id: string }>("select result_id from smoke_markers;");
+      return new Set(rows.map((row) => row.result_id));
     },
   };
 }

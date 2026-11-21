@@ -1,5 +1,7 @@
 import { typeNames } from "@crossfate/narrate";
 
+import { OMIKUJI_DRAW_COPY_KO } from "@/components/omikuji/copy";
+import { TYPE_PAGE_UI_COPY_KO } from "@/content/type-pages/type-pages.ko";
 import { getMessages } from "@/i18n/messages";
 import { fmt } from "@/i18n/format";
 import { findCompare, compareNames } from "@/lib/compareGuide";
@@ -8,6 +10,7 @@ import { findGuide } from "@/lib/systemGuide";
 import { getGuideArticles } from "@/server/guides/guide-source";
 import { isGuideLang } from "@/server/guides/guide-types";
 import { GUIDE_UI_COPY } from "@/server/guides/guide-ui-copy";
+import { typePageTitle } from "@/server/type-pages/type-page-content";
 
 import type { SiteLocale } from "./locales";
 import type { PublicPage } from "./public-pages";
@@ -43,6 +46,8 @@ export function publicPageTitle(page: PublicPage, locale: SiteLocale): string {
     case "type": {
       const type = typeNames(locale)[typeKeyOf(page)];
       if (!type) throw missing(page, locale);
+      // 한국어 유형 페이지의 generateMetadata 와 같은 식이다(impl TASK-1 D2).
+      if (locale === "ko") return `${typePageTitle(typeKeyOf(page))}${ui.meta.titleSuffix}`;
       return fmt(ui.typePage.metaTitle, { name: type.name });
     }
     case "legal": {
@@ -58,6 +63,12 @@ export function publicPageTitle(page: PublicPage, locale: SiteLocale): string {
       if (!article) throw missing(page, locale);
       return article.title;
     }
+    case "type_index":
+      if (locale !== "ko") throw missing(page, locale);
+      return TYPE_PAGE_UI_COPY_KO.hubTitle;
+    case "omikuji":
+      if (locale !== "ko") throw missing(page, locale);
+      return OMIKUJI_DRAW_COPY_KO.title;
     default:
       throw new Error(`${page.kind} 의 제목은 해설 글 문구 파일 몫입니다`);
   }
@@ -89,6 +100,12 @@ export function publicPageHeading(page: PublicPage, locale: SiteLocale): string 
       if (!doc) throw missing(page, locale);
       return doc.title;
     }
+    case "type_index":
+      if (locale !== "ko") throw missing(page, locale);
+      return TYPE_PAGE_UI_COPY_KO.hubTitle;
+    case "omikuji":
+      if (locale !== "ko") throw missing(page, locale);
+      return OMIKUJI_DRAW_COPY_KO.title;
     default:
       throw new Error(`${page.kind} 의 제목은 해설 글 문구 파일 몫입니다`);
   }

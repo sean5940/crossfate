@@ -32,7 +32,8 @@ export interface RunInTimezoneOptions {
 function childEnv(tz: string, outFile: string, extra: Record<string, string>): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = { ...process.env, ...extra, TZ: tz, TZ_PROBE_OUT: outFile, NO_COLOR: "1" };
   for (const key of Object.keys(env)) {
-    if (key.startsWith("VITEST")) delete env[key];
+    // 일꾼 수 상한(VITEST_MAX_*·VITEST_MIN_*)은 남긴다. 지우면 자식 vitest 가 코어 수만큼 일꾼을 띄운다.
+    if (key.startsWith("VITEST") && !/^VITEST_(MAX|MIN)_(WORKERS|FORKS|THREADS)$/.test(key)) delete env[key];
   }
   return env;
 }

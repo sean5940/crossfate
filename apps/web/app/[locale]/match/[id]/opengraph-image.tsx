@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-import { crossRead } from "@crossfate/axes";
+import { crossRead, typeKeyOf } from "@crossfate/axes";
 import { computeBirthReadings } from "@crossfate/engines";
 import { matchRead } from "@crossfate/match";
 import { buildMatchProfile, buildProfile, fallbackNames } from "@crossfate/narrate";
@@ -8,6 +8,8 @@ import { buildMatchProfile, buildProfile, fallbackNames } from "@crossfate/narra
 import { fmt } from "@/i18n/format";
 import { getMessages } from "@/i18n/messages";
 import { pageLocale } from "@/i18n/server";
+import { PASTEL_TOKENS, pastelFade } from "@/lib/design/pastel-tokens";
+import { typeEmblemPath } from "@/lib/design/type-emblems";
 import { findUnlockedPurchase } from "@/lib/purchase";
 import { getMatch, getReading } from "@/lib/store";
 import { requestOrigin, shareArtSrc } from "@/lib/typeArt";
@@ -32,6 +34,8 @@ export const alt = getMessages("ko").ui.og.matchAlt;
  *
  * 가운데에 점수를 두고 양옆에 두 사람의 유형 그림을 놓는다. 이름은 그림
  * 아래에 둔다. 닉네임이 열두 자까지라 한 줄에 "A x B" 로 늘어놓으면 넘친다.
+ *
+ * 색은 파스텔 토큰(`PASTEL_TOKENS`)에서만 가져오고 그림은 화면과 같은 유형 SVG 다(ADR-0029 2.10).
  */
 export default async function MatchOgImage({
   params,
@@ -57,8 +61,8 @@ export default async function MatchOgImage({
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            background: "#0d0f16",
-            color: "#d8b26a",
+            background: PASTEL_TOKENS.ink,
+            color: PASTEL_TOKENS.gold,
             fontSize: 48,
           }}
         >
@@ -86,8 +90,8 @@ export default async function MatchOgImage({
   const origin = await requestOrigin();
   // 점수·등급·개수를 보일지는 궁합 페이지와 같은 갈래 판정에서 나온 한 함수로 정한다.
   const [artA, artB, view, purchase] = await Promise.all([
-    shareArtSrc(profileA.typeArt, origin),
-    shareArtSrc(profileB.typeArt, origin),
+    shareArtSrc(typeEmblemPath(typeKeyOf(crossA.verdicts)), origin),
+    shareArtSrc(typeEmblemPath(typeKeyOf(crossB.verdicts)), origin),
     getReportView("match-deep", id),
     findUnlockedPurchase("match-deep", id),
   ]);
@@ -113,17 +117,15 @@ export default async function MatchOgImage({
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          background: "#0d0f16",
-          backgroundImage:
-            "radial-gradient(circle at 50% 12%, #1e2436 0%, transparent 62%)",
-          color: "#e8e6e1",
+          background: PASTEL_TOKENS.ink,
+          // 빛은 같은 색의 알파 0 으로 끝낸다. `transparent` 로 끝내면 ink 면이 회색으로 탁해진다.
+          backgroundImage: `radial-gradient(circle at 15% 0%, ${PASTEL_TOKENS.peach} 0%, ${pastelFade(PASTEL_TOKENS.peach)} 55%), radial-gradient(circle at 90% 10%, ${PASTEL_TOKENS.lilac} 0%, ${pastelFade(PASTEL_TOKENS.lilac)} 55%)`,
+          color: PASTEL_TOKENS.text,
           fontFamily: "sans-serif",
         }}
       >
-        <div
-          style={{ fontSize: 22, letterSpacing: 10, color: "#d8b26a", opacity: 0.75 }}
-        >
-          CROSSFATE
+        <div style={{ fontSize: 22, letterSpacing: 4, color: PASTEL_TOKENS.gold }}>
+          {ui.meta.brand}
         </div>
 
         <div
@@ -134,12 +136,7 @@ export default async function MatchOgImage({
             marginTop: 34,
           }}
         >
-          <Person
-            name={nameA}
-            typeName={profileA.typeName}
-            src={artA}
-            hue={profileA.emblem.hue}
-          />
+          <Person name={nameA} typeName={profileA.typeName} src={artA} />
 
           <div
             style={{
@@ -153,19 +150,20 @@ export default async function MatchOgImage({
               style={{
                 display: "flex",
                 alignItems: "baseline",
-                color: reveal === "full" ? "#d8b26a" : "rgba(216, 178, 106, 0.4)",
+                // 점수를 감출 때는 흐린 금색 대신 muted 토큰으로 물러 보이게 한다.
+                color: reveal === "full" ? PASTEL_TOKENS.gold : PASTEL_TOKENS.muted,
               }}
             >
               <span style={{ fontSize: 148, fontWeight: 700, lineHeight: 1 }}>
                 {reveal === "full" ? String(profile.score) : "??"}
               </span>
-              <span style={{ fontSize: 40, marginLeft: 8, color: "#8d93a5" }}>
+              <span style={{ fontSize: 40, marginLeft: 8, color: PASTEL_TOKENS.muted }}>
                 {t.points}
               </span>
             </div>
 
             <div
-              style={{ marginTop: 14, fontSize: 40, fontWeight: 700, color: "#f0dcb0" }}
+              style={{ marginTop: 14, fontSize: 40, fontWeight: 700, color: PASTEL_TOKENS.text }}
             >
               {reveal === "none" ? t.matchLocked : profile.grade}
             </div>
@@ -179,10 +177,10 @@ export default async function MatchOgImage({
                       display: "flex",
                       padding: "10px 18px",
                       borderRadius: 999,
-                      border: "1px solid #2a3042",
-                      background: "#151824",
+                      border: `1px solid ${PASTEL_TOKENS.line}`,
+                      background: PASTEL_TOKENS.card,
                       fontSize: 20,
-                      color: "#8d93a5",
+                      color: PASTEL_TOKENS.muted,
                     }}
                   >
                     {chip}
@@ -192,15 +190,10 @@ export default async function MatchOgImage({
             )}
           </div>
 
-          <Person
-            name={nameB}
-            typeName={profileB.typeName}
-            src={artB}
-            hue={profileB.emblem.hue}
-          />
+          <Person name={nameB} typeName={profileB.typeName} src={artB} />
         </div>
 
-        <div style={{ marginTop: 40, fontSize: 22, color: "#8d93a5" }}>
+        <div style={{ marginTop: 40, fontSize: 22, color: PASTEL_TOKENS.muted }}>
           {t.matchFooter}
         </div>
       </div>
@@ -212,23 +205,20 @@ export default async function MatchOgImage({
 /**
  * 한 사람의 유형 그림과 이름.
  *
- * 그림이 없으면 유형 색으로 칠한 판으로 물러선다.
+ * 그림을 못 가져오면 peach 에서 lilac 으로 번지는 판으로 물러선다.
  */
 function Person({
   name,
   typeName,
   src,
-  hue,
 }: {
   name: string;
   typeName: string;
   src: string | null;
-  hue: number;
 }) {
   const frame = {
     borderRadius: 24,
-    border: "2px solid #2a3042",
-    boxShadow: "0 20px 60px rgba(0, 0, 0, 0.55)",
+    border: `2px solid ${PASTEL_TOKENS.line}`,
   };
 
   return (
@@ -249,7 +239,7 @@ function Person({
             display: "flex",
             width: 220,
             height: 220,
-            backgroundImage: `radial-gradient(circle, hsla(${hue}, 70%, 62%, 0.45) 0%, #151824 70%)`,
+            backgroundImage: `radial-gradient(circle, ${PASTEL_TOKENS.peach} 0%, ${PASTEL_TOKENS.lilac} 70%)`,
           }}
         />
       )}
@@ -260,7 +250,7 @@ function Person({
           // 닉네임은 열두 자까지 받는다. 길면 줄여서 한 줄에 담는다.
           fontSize: name.length > 8 ? 22 : 30,
           fontWeight: 700,
-          color: "#e8e6e1",
+          color: PASTEL_TOKENS.text,
         }}
       >
         {name}
@@ -271,7 +261,7 @@ function Person({
           marginTop: 6,
           fontSize: 20,
           lineHeight: 1.3,
-          color: "#8d93a5",
+          color: PASTEL_TOKENS.muted,
           textAlign: "center",
           wordBreak: "keep-all",
         }}

@@ -1,0 +1,1551 @@
+{
+  "source_commit": "7eb590993818c204759a955237370c9e41740fcd",
+  "extracted_by": "corepack pnpm exec vitest run --config test/acceptance/epic-20261104/__golden__/vitest.extract.config.ts prior-acceptance (출처 커밋 일회 worktree 에 이 추출 파일과 설정을 옮겨 돌림)",
+  "note": "legal_list 는 open-to-unlock 테스트 계획과 대조하지 않았다. open-to-unlock 인수 시험 가운데 OPEN_STEP_ 상수나 「법정」 을 글에 담은 파일의 통과 TC ID 다.",
+  "child_exit_code": 0,
+  "numTotalTests": 747,
+  "numFailedTests": 0,
+  "paths": [
+    "test/acceptance/epic-20261102",
+    "integration_test/acceptance/epic-20261102",
+    "test/acceptance/result-expectation-gap",
+    "integration_test/acceptance/result-expectation-gap",
+    "test/acceptance/fortune-calendar",
+    "integration_test/acceptance/fortune-calendar",
+    "test/acceptance/open-to-unlock",
+    "integration_test/acceptance/open-to-unlock",
+    "test/acceptance/e2-e3-54-23",
+    "integration_test/acceptance/e2-e3-54-23",
+    "scripts/smoke-lib.test.mjs",
+    "integration_test/acceptance/seo-geo-aeo/english-smoke-targets.test.ts",
+    "apps/web/server/results/__tests__/selection-golden.test.ts",
+    "apps/web/server/results/__tests__/korean-style.test.ts"
+  ],
+  "files": {
+    "apps/web/server/results/__tests__/korean-style.test.ts": {
+      "tc_ids": [],
+      "skipped": 0,
+      "total": 9
+    },
+    "apps/web/server/results/__tests__/selection-golden.test.ts": {
+      "tc_ids": [],
+      "skipped": 0,
+      "total": 7
+    },
+    "integration_test/acceptance/e2-e3-54-23/env.test.ts": {
+      "tc_ids": [],
+      "skipped": 0,
+      "total": 47
+    },
+    "integration_test/acceptance/e2-e3-54-23/task11-type-coverage.test.ts": {
+      "tc_ids": [
+        "TC-e2-e3-54-23-035"
+      ],
+      "skipped": 0,
+      "total": 3
+    },
+    "integration_test/acceptance/e2-e3-54-23/task2-band-pair.test.ts": {
+      "tc_ids": [
+        "TC-e2-e3-54-23-004"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/e2-e3-54-23/task2-deploy-precondition.test.ts": {
+      "tc_ids": [
+        "TC-e2-e3-54-23-033",
+        "TC-e2-e3-54-23-034"
+      ],
+      "skipped": 0,
+      "total": 2
+    },
+    "integration_test/acceptance/e2-e3-54-23/task2-spec-doc.test.ts": {
+      "tc_ids": [
+        "TC-e2-e3-54-23-013"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/e2-e3-54-23/task2-timing-indicators.test.ts": {
+      "tc_ids": [
+        "TC-e2-e3-54-23-003",
+        "TC-e2-e3-54-23-005"
+      ],
+      "skipped": 0,
+      "total": 2
+    },
+    "integration_test/acceptance/e2-e3-54-23/task2-type-stability.test.ts": {
+      "tc_ids": [
+        "TC-e2-e3-54-23-001",
+        "TC-e2-e3-54-23-002"
+      ],
+      "skipped": 0,
+      "total": 2
+    },
+    "integration_test/acceptance/e2-e3-54-23/task3-current-phase-words.test.ts": {
+      "tc_ids": [
+        "TC-e2-e3-54-23-015"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/e2-e3-54-23/task4-fixed-reference-tests.test.ts": {
+      "tc_ids": [
+        "TC-e2-e3-54-23-010"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/e2-e3-54-23/task4-reference-time.test.ts": {
+      "tc_ids": [
+        "TC-e2-e3-54-23-008",
+        "TC-e2-e3-54-23-009",
+        "TC-e2-e3-54-23-011"
+      ],
+      "skipped": 0,
+      "total": 3
+    },
+    "integration_test/acceptance/e2-e3-54-23/task5-result-view.test.ts": {
+      "tc_ids": [
+        "TC-e2-e3-54-23-020",
+        "TC-e2-e3-54-23-021"
+      ],
+      "skipped": 0,
+      "total": 2
+    },
+    "integration_test/acceptance/e2-e3-54-23/task5-timing-block.test.ts": {
+      "tc_ids": [
+        "TC-e2-e3-54-23-014",
+        "TC-e2-e3-54-23-016",
+        "TC-e2-e3-54-23-024"
+      ],
+      "skipped": 0,
+      "total": 3
+    },
+    "integration_test/acceptance/e2-e3-54-23/task6-luck-deep-entry.test.ts": {
+      "tc_ids": [
+        "TC-e2-e3-54-23-017",
+        "TC-e2-e3-54-23-019"
+      ],
+      "skipped": 0,
+      "total": 2
+    },
+    "integration_test/acceptance/epic-20261102/checkout-layout.test.ts": {
+      "tc_ids": [
+        "TC-epic-20261102-013",
+        "TC-epic-20261102-017"
+      ],
+      "skipped": 0,
+      "total": 3
+    },
+    "integration_test/acceptance/epic-20261102/env.test.ts": {
+      "tc_ids": [],
+      "skipped": 0,
+      "total": 28
+    },
+    "integration_test/acceptance/epic-20261102/home-cards.test.ts": {
+      "tc_ids": [
+        "TC-epic-20261102-001",
+        "TC-epic-20261102-002"
+      ],
+      "skipped": 0,
+      "total": 2
+    },
+    "integration_test/acceptance/epic-20261102/privacy-page.test.ts": {
+      "tc_ids": [
+        "TC-epic-20261102-039"
+      ],
+      "skipped": 0,
+      "total": 2
+    },
+    "integration_test/acceptance/epic-20261102/reading-count-perf.test.ts": {
+      "tc_ids": [
+        "TC-epic-20261102-029"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/epic-20261102/reading-count.test.ts": {
+      "tc_ids": [
+        "TC-epic-20261102-008",
+        "TC-epic-20261102-009",
+        "TC-epic-20261102-010",
+        "TC-epic-20261102-011",
+        "TC-epic-20261102-012"
+      ],
+      "skipped": 0,
+      "total": 5
+    },
+    "integration_test/acceptance/epic-20261102/start-intent.test.ts": {
+      "tc_ids": [
+        "TC-epic-20261102-004",
+        "TC-epic-20261102-006"
+      ],
+      "skipped": 0,
+      "total": 3
+    },
+    "integration_test/acceptance/fortune-calendar/date-course.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-014"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/env.test.ts": {
+      "tc_ids": [],
+      "skipped": 0,
+      "total": 20
+    },
+    "integration_test/acceptance/fortune-calendar/group-all-left.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-071"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/group-confirm-before-removal.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-068"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/group-create.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-027"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/group-creator-left.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-063"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/group-deep-leak-guard.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-059"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/group-deep-viewer-scope.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-033"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/group-deep-year-axes.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-081"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/group-deep-year-tips.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-060"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/group-delete.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-035"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/group-device-notice.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-074"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/group-full-members.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-030"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/group-join.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-029"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/group-late-join-share.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-061"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/group-leave.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-034"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/group-new-year-buy.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-079"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/group-non-korean-redirect.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-070"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/group-non-member-view.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-062"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/group-peer-cards.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-031"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/group-pre-open-refund.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-064"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/group-privacy-address.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-043"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/group-request-idempotent.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-041"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/group-simple-year-line.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-058"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/group-solo-invite.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-037"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/group-solo-no-buy.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-072"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/group-store-failure.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-038"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/group-zero-members.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-085"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/home-screen-notice.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-049"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/kept-after-delete.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-065"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/kept-after-leave-confirmed.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-077"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/kept-after-leave-unconfirmed.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-075"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/kept-all-left.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-086"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/kept-leave-peer-removed.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-076"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/kept-left-peer-removed.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-078"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/kept-peer-removed.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-066"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/kept-unopened-deleted.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-067"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/lotto-copy-ban.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-083"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/lotto-lines.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-012"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/lotto-stable.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-013"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/luck-deep-kept.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-024"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/next-change-notice.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-048",
+        "TC-fortune-calendar-056"
+      ],
+      "skipped": 0,
+      "total": 2
+    },
+    "integration_test/acceptance/fortune-calendar/non-korean-hidden.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-051"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/period-return-notice.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-055"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/refunded-hidden.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-080"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/result-delete-member.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-036"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/result-group-links.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-069"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/revisit-mondays.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-054"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/sub-axes-real-source.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-088"
+      ],
+      "skipped": 0,
+      "total": 7
+    },
+    "integration_test/acceptance/fortune-calendar/support-dates-pairs.test.ts": {
+      "tc_ids": [],
+      "skipped": 0,
+      "total": 12
+    },
+    "integration_test/acceptance/fortune-calendar/support-forbidden.test.ts": {
+      "tc_ids": [],
+      "skipped": 0,
+      "total": 13
+    },
+    "integration_test/acceptance/fortune-calendar/support-groups.test.ts": {
+      "tc_ids": [],
+      "skipped": 0,
+      "total": 13
+    },
+    "integration_test/acceptance/fortune-calendar/support-observe-keys.test.ts": {
+      "tc_ids": [],
+      "skipped": 0,
+      "total": 9
+    },
+    "integration_test/acceptance/fortune-calendar/support-purchase-stores.test.ts": {
+      "tc_ids": [],
+      "skipped": 0,
+      "total": 12
+    },
+    "integration_test/acceptance/fortune-calendar/support-purchases.test.ts": {
+      "tc_ids": [],
+      "skipped": 0,
+      "total": 14
+    },
+    "integration_test/acceptance/fortune-calendar/support-render.test.ts": {
+      "tc_ids": [],
+      "skipped": 0,
+      "total": 7
+    },
+    "integration_test/acceptance/fortune-calendar/support-stubs.test.ts": {
+      "tc_ids": [],
+      "skipped": 0,
+      "total": 7
+    },
+    "integration_test/acceptance/fortune-calendar/support-target-seed.test.ts": {
+      "tc_ids": [],
+      "skipped": 0,
+      "total": 4
+    },
+    "integration_test/acceptance/fortune-calendar/support-watch.test.ts": {
+      "tc_ids": [],
+      "skipped": 0,
+      "total": 7
+    },
+    "integration_test/acceptance/fortune-calendar/week-basis.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-002"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/week-boundary.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-001"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/week-buy-state.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-007"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/week-content-stable.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-015"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/week-duplicate-start.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-017"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/week-free-line.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-003"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/week-leak-guard.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-004"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/week-open-sessions.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-009"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/week-past-weeks.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-010"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/week-pre-open-refund.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-016"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/week-purchase-scope.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-011"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/week-restart-stores.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-008"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/week-start-purchase.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-005"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/weekly-line-repeat.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-082"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/weekly-revisit.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-046"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/weekly-view-privacy.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-084"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/weekly-view-record.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-044"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/weekly-view-skip.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-045"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/work-axis-scores.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-032"
+      ],
+      "skipped": 0,
+      "total": 9
+    },
+    "integration_test/acceptance/fortune-calendar/year-boundary.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-020"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/year-fortune-line.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-021"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/year-match-line.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-057"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/year-past-years.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-023"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/year-pre-open-refund.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-026"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/year-start-purchase.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-022"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/fortune-calendar/yearly-revisit.test.ts": {
+      "tc_ids": [
+        "TC-fortune-calendar-047"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/open-to-unlock/backfill.test.ts": {
+      "tc_ids": [
+        "TC-open-to-unlock-024"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/open-to-unlock/consent-record.test.ts": {
+      "tc_ids": [
+        "TC-open-to-unlock-058"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/open-to-unlock/env.test.ts": {
+      "tc_ids": [],
+      "skipped": 0,
+      "total": 21
+    },
+    "integration_test/acceptance/open-to-unlock/guarded-routes.test.ts": {
+      "tc_ids": [
+        "TC-open-to-unlock-016",
+        "TC-open-to-unlock-040"
+      ],
+      "skipped": 0,
+      "total": 2
+    },
+    "integration_test/acceptance/open-to-unlock/match-paid-items.test.ts": {
+      "tc_ids": [
+        "TC-open-to-unlock-048"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/open-to-unlock/open-report-failure.test.ts": {
+      "tc_ids": [
+        "TC-open-to-unlock-012",
+        "TC-open-to-unlock-017"
+      ],
+      "skipped": 0,
+      "total": 2
+    },
+    "integration_test/acceptance/open-to-unlock/open-report-success.test.ts": {
+      "tc_ids": [
+        "TC-open-to-unlock-007",
+        "TC-open-to-unlock-009"
+      ],
+      "skipped": 0,
+      "total": 2
+    },
+    "integration_test/acceptance/open-to-unlock/open-two-sessions.test.ts": {
+      "tc_ids": [
+        "TC-open-to-unlock-010",
+        "TC-open-to-unlock-045"
+      ],
+      "skipped": 0,
+      "total": 2
+    },
+    "integration_test/acceptance/open-to-unlock/refund-after-open.test.ts": {
+      "tc_ids": [
+        "TC-open-to-unlock-033"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/open-to-unlock/refund-before-deploy.test.ts": {
+      "tc_ids": [
+        "TC-open-to-unlock-054"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/open-to-unlock/refund-inquiry.test.ts": {
+      "tc_ids": [
+        "TC-open-to-unlock-035",
+        "TC-open-to-unlock-036",
+        "TC-open-to-unlock-037",
+        "TC-open-to-unlock-038",
+        "TC-open-to-unlock-043"
+      ],
+      "skipped": 0,
+      "total": 5
+    },
+    "integration_test/acceptance/open-to-unlock/refund-kst-window.test.ts": {
+      "tc_ids": [
+        "TC-open-to-unlock-044"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/open-to-unlock/refund-output.test.ts": {
+      "tc_ids": [
+        "TC-open-to-unlock-023"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/open-to-unlock/refund-ran-at.test.ts": {
+      "tc_ids": [
+        "TC-open-to-unlock-055"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/open-to-unlock/refund-run.test.ts": {
+      "tc_ids": [
+        "TC-open-to-unlock-018",
+        "TC-open-to-unlock-019",
+        "TC-open-to-unlock-020",
+        "TC-open-to-unlock-021",
+        "TC-open-to-unlock-022"
+      ],
+      "skipped": 0,
+      "total": 5
+    },
+    "integration_test/acceptance/open-to-unlock/report-pages.test.ts": {
+      "tc_ids": [
+        "TC-open-to-unlock-001",
+        "TC-open-to-unlock-002",
+        "TC-open-to-unlock-011",
+        "TC-open-to-unlock-041",
+        "TC-open-to-unlock-046"
+      ],
+      "skipped": 0,
+      "total": 5
+    },
+    "integration_test/acceptance/open-to-unlock/report-view.test.ts": {
+      "tc_ids": [
+        "TC-open-to-unlock-003",
+        "TC-open-to-unlock-004"
+      ],
+      "skipped": 0,
+      "total": 2
+    },
+    "integration_test/acceptance/open-to-unlock/store-conditional-update.test.ts": {
+      "tc_ids": [
+        "TC-open-to-unlock-042"
+      ],
+      "skipped": 0,
+      "total": 3
+    },
+    "integration_test/acceptance/open-to-unlock/support-dom.test.ts": {
+      "tc_ids": [],
+      "skipped": 0,
+      "total": 13
+    },
+    "integration_test/acceptance/open-to-unlock/support-match-paid.test.ts": {
+      "tc_ids": [],
+      "skipped": 0,
+      "total": 15
+    },
+    "integration_test/acceptance/open-to-unlock/support-owner-cookie.test.ts": {
+      "tc_ids": [],
+      "skipped": 0,
+      "total": 4
+    },
+    "integration_test/acceptance/open-to-unlock/support-phrases.test.ts": {
+      "tc_ids": [],
+      "skipped": 0,
+      "total": 14
+    },
+    "integration_test/acceptance/open-to-unlock/support-report.test.ts": {
+      "tc_ids": [],
+      "skipped": 0,
+      "total": 9
+    },
+    "integration_test/acceptance/open-to-unlock/support-seeds.test.ts": {
+      "tc_ids": [],
+      "skipped": 0,
+      "total": 14
+    },
+    "integration_test/acceptance/open-to-unlock/support-sessions.test.ts": {
+      "tc_ids": [],
+      "skipped": 0,
+      "total": 17
+    },
+    "integration_test/acceptance/open-to-unlock/support-store-rows.test.ts": {
+      "tc_ids": [],
+      "skipped": 0,
+      "total": 2
+    },
+    "integration_test/acceptance/open-to-unlock/support-store.test.ts": {
+      "tc_ids": [],
+      "skipped": 0,
+      "total": 9
+    },
+    "integration_test/acceptance/open-to-unlock/support-ux-copy.test.ts": {
+      "tc_ids": [],
+      "skipped": 0,
+      "total": 3
+    },
+    "integration_test/acceptance/open-to-unlock/support-ux-registry.test.ts": {
+      "tc_ids": [],
+      "skipped": 0,
+      "total": 3
+    },
+    "integration_test/acceptance/open-to-unlock/support-web.test.ts": {
+      "tc_ids": [],
+      "skipped": 0,
+      "total": 8
+    },
+    "integration_test/acceptance/open-to-unlock/unopened-rate.test.ts": {
+      "tc_ids": [
+        "TC-open-to-unlock-025",
+        "TC-open-to-unlock-026",
+        "TC-open-to-unlock-031"
+      ],
+      "skipped": 0,
+      "total": 3
+    },
+    "integration_test/acceptance/result-expectation-gap/env.test.ts": {
+      "tc_ids": [],
+      "skipped": 0,
+      "total": 21
+    },
+    "integration_test/acceptance/result-expectation-gap/korean-style.test.ts": {
+      "tc_ids": [
+        "TC-result-expectation-gap-025"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/result-expectation-gap/ops-conversion-before.test.ts": {
+      "tc_ids": [
+        "TC-result-expectation-gap-022"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/result-expectation-gap/ops-conversion.test.ts": {
+      "tc_ids": [
+        "TC-result-expectation-gap-020",
+        "TC-result-expectation-gap-021"
+      ],
+      "skipped": 0,
+      "total": 2
+    },
+    "integration_test/acceptance/result-expectation-gap/ops-reaction-tally.test.ts": {
+      "tc_ids": [
+        "TC-result-expectation-gap-019"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/result-expectation-gap/page-chunks.test.ts": {
+      "tc_ids": [
+        "TC-result-expectation-gap-035"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/result-expectation-gap/page-content.test.ts": {
+      "tc_ids": [
+        "TC-result-expectation-gap-002",
+        "TC-result-expectation-gap-009"
+      ],
+      "skipped": 0,
+      "total": 2
+    },
+    "integration_test/acceptance/result-expectation-gap/page-creator-only.test.ts": {
+      "tc_ids": [
+        "TC-result-expectation-gap-028",
+        "TC-result-expectation-gap-033"
+      ],
+      "skipped": 0,
+      "total": 2
+    },
+    "integration_test/acceptance/result-expectation-gap/page-order.test.ts": {
+      "tc_ids": [
+        "TC-result-expectation-gap-001",
+        "TC-result-expectation-gap-003"
+      ],
+      "skipped": 0,
+      "total": 2
+    },
+    "integration_test/acceptance/result-expectation-gap/page-paid-slot.test.ts": {
+      "tc_ids": [
+        "TC-result-expectation-gap-006",
+        "TC-result-expectation-gap-007"
+      ],
+      "skipped": 0,
+      "total": 2
+    },
+    "integration_test/acceptance/result-expectation-gap/privacy-item.test.ts": {
+      "tc_ids": [
+        "TC-result-expectation-gap-029"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/result-expectation-gap/reaction-api.test.ts": {
+      "tc_ids": [
+        "TC-result-expectation-gap-013",
+        "TC-result-expectation-gap-027"
+      ],
+      "skipped": 0,
+      "total": 2
+    },
+    "integration_test/acceptance/result-expectation-gap/reaction-delete.test.ts": {
+      "tc_ids": [
+        "TC-result-expectation-gap-018"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/result-expectation-gap/reaction-store.test.ts": {
+      "tc_ids": [
+        "TC-result-expectation-gap-012"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "integration_test/acceptance/seo-geo-aeo/english-smoke-targets.test.ts": {
+      "tc_ids": [
+        "TC-seo-geo-aeo-062"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "scripts/smoke-lib.test.mjs": {
+      "tc_ids": [],
+      "skipped": 0,
+      "total": 28
+    },
+    "test/acceptance/e2-e3-54-23/env.test.tsx": {
+      "tc_ids": [],
+      "skipped": 0,
+      "total": 15
+    },
+    "test/acceptance/e2-e3-54-23/task2-golden.test.tsx": {
+      "tc_ids": [
+        "TC-e2-e3-54-23-006",
+        "TC-e2-e3-54-23-007"
+      ],
+      "skipped": 0,
+      "total": 2
+    },
+    "test/acceptance/e2-e3-54-23/task4-golden.test.tsx": {
+      "tc_ids": [
+        "TC-e2-e3-54-23-012"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "test/acceptance/e2-e3-54-23/task7-baseline-green.test.tsx": {
+      "tc_ids": [
+        "TC-e2-e3-54-23-027",
+        "TC-e2-e3-54-23-031",
+        "TC-e2-e3-54-23-032"
+      ],
+      "skipped": 0,
+      "total": 3
+    },
+    "test/acceptance/e2-e3-54-23/task7-events.test.tsx": {
+      "tc_ids": [
+        "TC-e2-e3-54-23-022",
+        "TC-e2-e3-54-23-023",
+        "TC-e2-e3-54-23-025",
+        "TC-e2-e3-54-23-026"
+      ],
+      "skipped": 0,
+      "total": 4
+    },
+    "test/acceptance/e2-e3-54-23/task7-ga4-script-failure.test.tsx": {
+      "tc_ids": [
+        "TC-e2-e3-54-23-030"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "test/acceptance/e2-e3-54-23/task7-result-flow.test.tsx": {
+      "tc_ids": [
+        "TC-e2-e3-54-23-018",
+        "TC-e2-e3-54-23-028",
+        "TC-e2-e3-54-23-029"
+      ],
+      "skipped": 0,
+      "total": 3
+    },
+    "test/acceptance/epic-20261102/checkout-events.test.tsx": {
+      "tc_ids": [
+        "TC-epic-20261102-024",
+        "TC-epic-20261102-025"
+      ],
+      "skipped": 0,
+      "total": 5
+    },
+    "test/acceptance/epic-20261102/consent-banner.test.tsx": {
+      "tc_ids": [
+        "TC-epic-20261102-030",
+        "TC-epic-20261102-031",
+        "TC-epic-20261102-032"
+      ],
+      "skipped": 0,
+      "total": 6
+    },
+    "test/acceptance/epic-20261102/consent-persist.test.tsx": {
+      "tc_ids": [
+        "TC-epic-20261102-033",
+        "TC-epic-20261102-034"
+      ],
+      "skipped": 0,
+      "total": 4
+    },
+    "test/acceptance/epic-20261102/consent-withdraw.test.tsx": {
+      "tc_ids": [
+        "TC-epic-20261102-035",
+        "TC-epic-20261102-036",
+        "TC-epic-20261102-038"
+      ],
+      "skipped": 0,
+      "total": 6
+    },
+    "test/acceptance/epic-20261102/env.keyboard.test.tsx": {
+      "tc_ids": [],
+      "skipped": 0,
+      "total": 4
+    },
+    "test/acceptance/epic-20261102/env.test.tsx": {
+      "tc_ids": [],
+      "skipped": 0,
+      "total": 20
+    },
+    "test/acceptance/epic-20261102/ga4-failure.test.tsx": {
+      "tc_ids": [
+        "TC-epic-20261102-027"
+      ],
+      "skipped": 0,
+      "total": 3
+    },
+    "test/acceptance/epic-20261102/ga4-privacy.test.tsx": {
+      "tc_ids": [
+        "TC-epic-20261102-026"
+      ],
+      "skipped": 0,
+      "total": 2
+    },
+    "test/acceptance/epic-20261102/golden-changed.test.tsx": {
+      "tc_ids": [
+        "TC-epic-20261102-014",
+        "TC-epic-20261102-040"
+      ],
+      "skipped": 0,
+      "total": 4
+    },
+    "test/acceptance/epic-20261102/golden-unchanged.test.tsx": {
+      "tc_ids": [
+        "TC-epic-20261102-018",
+        "TC-epic-20261102-019",
+        "TC-epic-20261102-020"
+      ],
+      "skipped": 0,
+      "total": 6
+    },
+    "test/acceptance/epic-20261102/home-dashboard.test.tsx": {
+      "tc_ids": [
+        "TC-epic-20261102-003",
+        "TC-epic-20261102-022",
+        "TC-epic-20261102-023"
+      ],
+      "skipped": 0,
+      "total": 7
+    },
+    "test/acceptance/epic-20261102/notice-fold.test.tsx": {
+      "tc_ids": [
+        "TC-epic-20261102-015",
+        "TC-epic-20261102-016"
+      ],
+      "skipped": 0,
+      "total": 3
+    },
+    "test/acceptance/epic-20261102/start-slot.test.tsx": {
+      "tc_ids": [
+        "TC-epic-20261102-005"
+      ],
+      "skipped": 0,
+      "total": 3
+    },
+    "test/acceptance/fortune-calendar/checkout-screens.test.tsx": {
+      "tc_ids": [
+        "TC-fortune-calendar-006"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "test/acceptance/fortune-calendar/env.test.tsx": {
+      "tc_ids": [],
+      "skipped": 0,
+      "total": 6
+    },
+    "test/acceptance/fortune-calendar/golden-closed-phase.test.tsx": {
+      "tc_ids": [
+        "TC-fortune-calendar-025"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "test/acceptance/fortune-calendar/golden-non-korean.test.tsx": {
+      "tc_ids": [
+        "TC-fortune-calendar-050"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "test/acceptance/fortune-calendar/group-action-busy.test.tsx": {
+      "tc_ids": [
+        "TC-fortune-calendar-040"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "test/acceptance/fortune-calendar/group-action-failure.test.tsx": {
+      "tc_ids": [
+        "TC-fortune-calendar-039"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "test/acceptance/fortune-calendar/group-confirm-dialog.test.tsx": {
+      "tc_ids": [
+        "TC-fortune-calendar-073"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "test/acceptance/fortune-calendar/group-confirm-last-member.test.tsx": {
+      "tc_ids": [
+        "TC-fortune-calendar-087"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "test/acceptance/fortune-calendar/group-create-area.test.tsx": {
+      "tc_ids": [
+        "TC-fortune-calendar-028"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "test/acceptance/fortune-calendar/period-open-area.test.tsx": {
+      "tc_ids": [
+        "TC-fortune-calendar-018"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "test/acceptance/open-to-unlock/anyone-notice.test.tsx": {
+      "tc_ids": [
+        "TC-open-to-unlock-047"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "test/acceptance/open-to-unlock/checkout-block.test.tsx": {
+      "tc_ids": [
+        "TC-open-to-unlock-051",
+        "TC-open-to-unlock-059"
+      ],
+      "skipped": 0,
+      "total": 2
+    },
+    "test/acceptance/open-to-unlock/checkout-screen.test.tsx": {
+      "tc_ids": [
+        "TC-open-to-unlock-050",
+        "TC-open-to-unlock-053"
+      ],
+      "skipped": 0,
+      "total": 3
+    },
+    "test/acceptance/open-to-unlock/contract-screen.test.tsx": {
+      "tc_ids": [
+        "TC-open-to-unlock-052"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "test/acceptance/open-to-unlock/env.test.tsx": {
+      "tc_ids": [],
+      "skipped": 0,
+      "total": 12
+    },
+    "test/acceptance/open-to-unlock/legal-clause-sentence.test.tsx": {
+      "tc_ids": [
+        "TC-open-to-unlock-061"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "test/acceptance/open-to-unlock/open-flow.test.tsx": {
+      "tc_ids": [
+        "TC-open-to-unlock-008",
+        "TC-open-to-unlock-013"
+      ],
+      "skipped": 0,
+      "total": 2
+    },
+    "test/acceptance/open-to-unlock/open-match-paid.test.tsx": {
+      "tc_ids": [
+        "TC-open-to-unlock-049"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "test/acceptance/open-to-unlock/open-states.test.tsx": {
+      "tc_ids": [
+        "TC-open-to-unlock-014",
+        "TC-open-to-unlock-015"
+      ],
+      "skipped": 0,
+      "total": 2
+    },
+    "test/acceptance/open-to-unlock/refund-policy-page.test.tsx": {
+      "tc_ids": [
+        "TC-open-to-unlock-060",
+        "TC-open-to-unlock-062"
+      ],
+      "skipped": 0,
+      "total": 2
+    },
+    "test/acceptance/open-to-unlock/report-area.test.tsx": {
+      "tc_ids": [
+        "TC-open-to-unlock-005",
+        "TC-open-to-unlock-006"
+      ],
+      "skipped": 0,
+      "total": 2
+    },
+    "test/acceptance/open-to-unlock/terms-page.test.tsx": {
+      "tc_ids": [
+        "TC-open-to-unlock-063"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "test/acceptance/open-to-unlock/terms-section.test.tsx": {
+      "tc_ids": [
+        "TC-open-to-unlock-027"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "test/acceptance/result-expectation-gap/env.test.tsx": {
+      "tc_ids": [],
+      "skipped": 0,
+      "total": 8
+    },
+    "test/acceptance/result-expectation-gap/folded-sections.test.tsx": {
+      "tc_ids": [
+        "TC-result-expectation-gap-004",
+        "TC-result-expectation-gap-005"
+      ],
+      "skipped": 0,
+      "total": 2
+    },
+    "test/acceptance/result-expectation-gap/loading-indicator.test.tsx": {
+      "tc_ids": [
+        "TC-result-expectation-gap-023"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "test/acceptance/result-expectation-gap/paid-slot-golden.test.ts": {
+      "tc_ids": [
+        "TC-result-expectation-gap-008"
+      ],
+      "skipped": 0,
+      "total": 2
+    },
+    "test/acceptance/result-expectation-gap/reaction-offline-clear.test.tsx": {
+      "tc_ids": [
+        "TC-result-expectation-gap-016",
+        "TC-result-expectation-gap-017"
+      ],
+      "skipped": 0,
+      "total": 2
+    },
+    "test/acceptance/result-expectation-gap/reaction-pending-error.test.tsx": {
+      "tc_ids": [
+        "TC-result-expectation-gap-014",
+        "TC-result-expectation-gap-015"
+      ],
+      "skipped": 0,
+      "total": 2
+    },
+    "test/acceptance/result-expectation-gap/reaction-reopen.test.tsx": {
+      "tc_ids": [
+        "TC-result-expectation-gap-034"
+      ],
+      "skipped": 0,
+      "total": 1
+    },
+    "test/acceptance/result-expectation-gap/reaction-save.test.tsx": {
+      "tc_ids": [
+        "TC-result-expectation-gap-010",
+        "TC-result-expectation-gap-011"
+      ],
+      "skipped": 0,
+      "total": 2
+    },
+    "test/acceptance/result-expectation-gap/selection-golden.test.ts": {
+      "tc_ids": [
+        "TC-result-expectation-gap-024",
+        "TC-result-expectation-gap-026"
+      ],
+      "skipped": 0,
+      "total": 2
+    }
+  },
+  "legal_list": [
+    {
+      "tc_id": "TC-open-to-unlock-047",
+      "file": "test/acceptance/open-to-unlock/anyone-notice.test.tsx"
+    },
+    {
+      "tc_id": "TC-open-to-unlock-051",
+      "file": "test/acceptance/open-to-unlock/checkout-block.test.tsx"
+    },
+    {
+      "tc_id": "TC-open-to-unlock-059",
+      "file": "test/acceptance/open-to-unlock/checkout-block.test.tsx"
+    },
+    {
+      "tc_id": "TC-open-to-unlock-052",
+      "file": "test/acceptance/open-to-unlock/contract-screen.test.tsx"
+    },
+    {
+      "tc_id": "TC-open-to-unlock-061",
+      "file": "test/acceptance/open-to-unlock/legal-clause-sentence.test.tsx"
+    },
+    {
+      "tc_id": "TC-open-to-unlock-008",
+      "file": "test/acceptance/open-to-unlock/open-flow.test.tsx"
+    },
+    {
+      "tc_id": "TC-open-to-unlock-013",
+      "file": "test/acceptance/open-to-unlock/open-flow.test.tsx"
+    },
+    {
+      "tc_id": "TC-open-to-unlock-049",
+      "file": "test/acceptance/open-to-unlock/open-match-paid.test.tsx"
+    },
+    {
+      "tc_id": "TC-open-to-unlock-014",
+      "file": "test/acceptance/open-to-unlock/open-states.test.tsx"
+    },
+    {
+      "tc_id": "TC-open-to-unlock-015",
+      "file": "test/acceptance/open-to-unlock/open-states.test.tsx"
+    },
+    {
+      "tc_id": "TC-open-to-unlock-060",
+      "file": "test/acceptance/open-to-unlock/refund-policy-page.test.tsx"
+    },
+    {
+      "tc_id": "TC-open-to-unlock-062",
+      "file": "test/acceptance/open-to-unlock/refund-policy-page.test.tsx"
+    },
+    {
+      "tc_id": "TC-open-to-unlock-005",
+      "file": "test/acceptance/open-to-unlock/report-area.test.tsx"
+    },
+    {
+      "tc_id": "TC-open-to-unlock-006",
+      "file": "test/acceptance/open-to-unlock/report-area.test.tsx"
+    },
+    {
+      "tc_id": "TC-open-to-unlock-063",
+      "file": "test/acceptance/open-to-unlock/terms-page.test.tsx"
+    },
+    {
+      "tc_id": "TC-open-to-unlock-027",
+      "file": "test/acceptance/open-to-unlock/terms-section.test.tsx"
+    },
+    {
+      "tc_id": "TC-open-to-unlock-058",
+      "file": "integration_test/acceptance/open-to-unlock/consent-record.test.ts"
+    },
+    {
+      "tc_id": "TC-open-to-unlock-016",
+      "file": "integration_test/acceptance/open-to-unlock/guarded-routes.test.ts"
+    },
+    {
+      "tc_id": "TC-open-to-unlock-040",
+      "file": "integration_test/acceptance/open-to-unlock/guarded-routes.test.ts"
+    },
+    {
+      "tc_id": "TC-open-to-unlock-054",
+      "file": "integration_test/acceptance/open-to-unlock/refund-before-deploy.test.ts"
+    }
+  ]
+}

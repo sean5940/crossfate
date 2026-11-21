@@ -8,6 +8,7 @@
 
 import { useState, type JSX } from "react";
 
+import { shareUxKey } from "@/components/share-ux-key";
 import type { ResultGroupLink } from "@/server/groups/result-group-area";
 
 import { useGroupAction } from "./group-action-state";
@@ -83,7 +84,7 @@ export function GroupArea(props: GroupAreaProps): JSX.Element {
             disabled={loading}
             aria-busy={loading ? true : undefined}
             onClick={create}
-            className="mt-4 flex h-14 w-full touch-manipulation items-center justify-center gap-2 rounded-full bg-[var(--color-gold)] text-lg font-bold text-[var(--color-ink)] transition-transform active:scale-[0.98] disabled:opacity-50"
+            className="mt-4 flex min-h-11 w-full touch-manipulation items-center justify-center gap-2 rounded-full border border-[var(--color-line)] text-sm font-semibold text-[var(--color-text)] transition-transform active:scale-[0.98] motion-reduce:transition-none disabled:opacity-50"
             {...fcKeyAttr("05", "create_button")}
           >
             {loading ? (
@@ -110,7 +111,7 @@ export function GroupArea(props: GroupAreaProps): JSX.Element {
             {messages.created}
           </p>
           {/* 동료에게 보낼 초대 링크가 이 자리의 주인공이라 먼저 둔다. 그룹 주소는 내가 열어 볼 곳이라 이동 버튼으로 둔다. */}
-          <div className={LINK_BOX_CLASS}>
+          <div data-ux-key={shareUxKey("03", "invite_box")} className={LINK_BOX_CLASS}>
             <p className="text-[13px] text-[var(--color-muted)]" {...fcKeyAttr("05", "invite_link_label")}>
               {messages.inviteLinkLabel}
             </p>

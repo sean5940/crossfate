@@ -66,7 +66,8 @@ const WEEK_MESSAGES_CANONICAL = {
   homeScreen: "이 주소를 홈 화면에 추가하거나 즐겨찾기에 넣어 두고 다시 찾아오세요.",
 };
 const YEAR_MESSAGES_CANONICAL = {
-  title: "2026년 올해 운세",
+  // 올해 영역 제목은 epic-20261104 가 바꾼 글(copy-review E6)이라 ADR-0029 2.9 에 따라 운영 함수에서 읽는다.
+  title: YEAR_AREA_MESSAGES_KO.title(2026),
   nextChange: "올해 운세는 2027년 1월 1일에 바뀌어요.",
   homeScreen: "이 주소를 홈 화면에 추가하거나 즐겨찾기에 넣어 두고 다시 찾아오세요.",
 };

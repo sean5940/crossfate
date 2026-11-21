@@ -4,6 +4,7 @@
  */
 
 import type { FormState } from "@/app/actions";
+import { periodCheckoutMinorNotice } from "@/components/checkout/minor-notice";
 import { CheckoutForm } from "@/components/premium/CheckoutForm";
 import { PERIOD_PRODUCT_PRICE, periodKeyOf } from "@/server/fortune-calendar/products";
 import type { PeriodProduct } from "@/server/purchases/purchase-store";
@@ -29,7 +30,7 @@ export function PeriodCheckoutSection({ product, subjectId, now, live, payerName
       action={action}
       live={live}
       payerName={payerName}
-      period={{ product, messages }}
+      period={{ product, messages, minorNotice: periodCheckoutMinorNotice(product) }}
     />
   );
 }

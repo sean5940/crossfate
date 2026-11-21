@@ -13,7 +13,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { PeriodDeepArea } from "@/components/fortune-calendar/PeriodDeepArea";
 import { YearMatchLine } from "@/components/fortune-calendar/YearMatchLine";
-import { Paywall } from "@/components/Paywall";
+import { LockedMatchBody, type LockedMatchBodyProps } from "@/components/match/LockedMatchBody";
+import { PurchaseGuideCard } from "@/components/premium/PurchaseGuideCard";
 import * as matchWeekView from "@/server/fortune-calendar/match-week-view";
 import * as nowSource from "@/server/fortune-calendar/now-source";
 import { createMemoryWeeklyViewStore } from "@/server/metrics/weekly-views";
@@ -118,21 +119,6 @@ function findAll(node: unknown, type: unknown, found: ReactElement[] = []): Reac
   return found;
 }
 
-/** type 요소 바로 다음에 오는 형제를 찾는다. 자식 배열 안에서 이웃한 것만 본다. */
-function siblingAfter(node: unknown, type: unknown): unknown {
-  if (Array.isArray(node)) {
-    const at = node.findIndex((child) => isValidElement(child) && child.type === type);
-    if (at >= 0) return node[at + 1];
-    for (const child of node) {
-      const found = siblingAfter(child, type);
-      if (found !== undefined) return found;
-    }
-  } else if (isValidElement(node)) {
-    return siblingAfter((node.props as { children?: unknown }).children, type);
-  }
-  return undefined;
-}
-
 describe("궁합 페이지 이번 주 자리 게이트", () => {
   it("한국어가 아닌 로캘에서 단계가 열려 있으면 이번 주 뷰는 부르지 않고 기준 시각만 한 번 읽는다", async () => {
     await prepareStores({});
@@ -197,17 +183,22 @@ describe("궁합 페이지 이번 주 자리 게이트", () => {
     expect(functionProps).toEqual([]);
   });
 
-  it("구매 전 화면에서 그해 궁합 문장 바로 다음 형제는 결제 안내다", async () => {
+  it("구매 전 화면에서 그해 궁합 문장 바로 다음은 결제 안내 카드다", async () => {
     await prepareStores({});
     const element = await renderPage("ko");
-    const next = siblingAfter(element, YearMatchLine);
-    expect(findAll(element, YearMatchLine)).toHaveLength(1);
-    expect(isValidElement(next) ? next.type : next).toBe(Paywall);
+    const bodies = findAll(element, LockedMatchBody);
+    expect(bodies).toHaveLength(1);
+    // 잠긴 본문은 그해 궁합 문장(yearLine) 바로 다음에 유료 안내 자리(paidSlot)를 그린다.
+    const { yearLine, paidSlot } = bodies[0]!.props as LockedMatchBodyProps;
+    expect(isValidElement(yearLine) ? yearLine.type : yearLine).toBe(YearMatchLine);
+    expect(findAll(paidSlot, PurchaseGuideCard)).toHaveLength(1);
   });
 
   it("이번 주 단계가 닫혀 있으면 구매 전 화면에 그해 궁합 문장이 없다", async () => {
     await prepareStores({ released: false });
     const element = await renderPage("ko");
-    expect(findAll(element, YearMatchLine)).toHaveLength(0);
+    const bodies = findAll(element, LockedMatchBody);
+    expect(bodies).toHaveLength(1);
+    expect((bodies[0]!.props as LockedMatchBodyProps).yearLine).toBeNull();
   });
 });

@@ -14,8 +14,9 @@ import { kstWeekKey } from "@/server/fortune-calendar/kst-period";
 import { weeklyLine } from "@/server/fortune-calendar/weekly-content";
 import { computeWeeklyBasis } from "@/server/fortune-calendar/weekly-basis";
 
+import { findAllByKey, parseHtml } from "../open-to-unlock/support/dom-reading";
 import { keysInside, orderOfKeys, prepareStores, registryKey, renderMatchPage, textOfKey, textsOfKey } from "./support/b07-page";
-import { WEEK_DEEP_MESSAGES_CANONICAL, firstBlockText, followsInDocument, weekDeepMessagesFlat } from "./support/b08-week-deep";
+import { WEEK_DEEP_MESSAGES_CANONICAL, firstBlockText, weekDeepMessagesFlat } from "./support/b08-week-deep";
 import { kstAt } from "./support/dates";
 import { expectKeysEqualRegistry, expectMessagesEqual } from "./support/key-check";
 import { resetFortuneCalendar } from "./support/module-mocks";
@@ -62,6 +63,41 @@ const [WEEK_AREA, WEEK_TITLE, WEEK_RANGE, WEEKLY_LINE, DEEP_AREA, DEEP_INTRO, CO
 
 const NOW = kstAt("2026-10-14");
 
+const FORTUNE_KEY_PREFIX = "ux.fortune_calendar.";
+const DOCUMENT_POSITION_FOLLOWING = 4;
+
+/** 요소의 글자에서 이 에픽(fortune-calendar) Key 가 붙은 하위 요소의 글자를 뺀다. */
+function textWithoutFortuneElements(node: Element): string {
+  const copy = node.cloneNode(true) as Element;
+  copy.querySelectorAll(`[data-ux-key^="${FORTUNE_KEY_PREFIX}"]`).forEach((inner) => inner.remove());
+  return (copy.textContent ?? "").trim();
+}
+
+/**
+ * `earlierKey` 요소가 문서 순서에서 기존 첫 블록보다 앞인지 본다. 기존 첫 블록은 이 에픽 Key 요소를 뺀 글자가
+ * `existingFirstBlock` 과 같은 요소다.
+ *
+ * 찾는 법만 옮겼다(뜻·기대값은 그대로). epic-20261104 ADR-0029 2.8 이 잠긴 궁합 본문을
+ * 유형 카드 → 잠긴 점수 → 그해 궁합 문장 → 유료 안내 자리 → 보내기 상자 → 끝 요소 순서로 정하면서
+ * 그해 궁합 문장(`01.year_match_line`)이 기존 첫 블록(`free_match` 덩어리) 안으로 들어왔다. 그래서 연 판의 그 덩어리 글자는
+ * 닫은 판 첫 블록 글자에 이 에픽의 그해 문장이 더해진 것이라 글자 그대로는 같은 요소를 못 찾는다.
+ * 이 에픽 Key 요소의 글자를 빼고 견주면 닫은 판의 그 블록을 다시 찾는다.
+ */
+function precedesExistingFirstBlock(html: string, earlierKey: string, existingFirstBlock: string): boolean {
+  const { document, close } = parseHtml(html);
+  try {
+    const earlier = findAllByKey(document, earlierKey)[0];
+    if (earlier === undefined || existingFirstBlock === "") return false;
+    const later = Array.from(document.body.querySelectorAll("*")).find(
+      (node) => !node.contains(earlier) && !earlier.contains(node) && textWithoutFortuneElements(node) === existingFirstBlock,
+    );
+    if (later === undefined) return false;
+    return (earlier.compareDocumentPosition(later) & DOCUMENT_POSITION_FOLLOWING) !== 0;
+  } finally {
+    close();
+  }
+}
+
 describe("궁합 페이지 맨 앞 무료 한 줄 운세", () => {
   it("TC-fortune-calendar-003 궁합 페이지 맨 앞에 무료 한 줄 운세가 있다", async () => {
     expectKeysEqualRegistry(KEY_PAIRS);
@@ -79,8 +115,8 @@ describe("궁합 페이지 맨 앞 무료 한 줄 운세", () => {
     expect(originalFirstBlock, "단계를 닫은 궁합 페이지의 첫 블록 글자").not.toBe("");
     expect(keysInside(html, WEEK_AREA)?.filter((key) => [WEEK_TITLE, WEEK_RANGE, WEEKLY_LINE].includes(key))).toEqual([WEEK_TITLE, WEEK_RANGE, WEEKLY_LINE]);
     expect(textOfKey(html, WEEKLY_LINE)).toBe(weeklyLine(computeWeeklyBasis(PAIR_X.pair, kstWeekKey(NOW))));
-    expect(followsInDocument(html, WEEK_AREA, originalFirstBlock), "week_area 가 기존 첫 블록보다 앞").toBe(true);
-    expect(followsInDocument(html, DEEP_AREA, originalFirstBlock), "deep_area 가 기존 첫 블록보다 앞").toBe(true);
+    expect(precedesExistingFirstBlock(html, WEEK_AREA, originalFirstBlock), "week_area 가 기존 첫 블록보다 앞").toBe(true);
+    expect(precedesExistingFirstBlock(html, DEEP_AREA, originalFirstBlock), "deep_area 가 기존 첫 블록보다 앞").toBe(true);
     const [weekAt, deepAt] = orderOfKeys(html, [WEEK_AREA, DEEP_AREA]) as [number, number];
     expect(weekAt >= 0 && weekAt < deepAt, "week_area 다음에 deep_area").toBe(true);
     expect(keysInside(html, DEEP_AREA)?.filter((key) => [DEEP_INTRO, CONTENTS, BUY_BUTTON].includes(key))).toEqual([DEEP_INTRO, CONTENTS, BUY_BUTTON]);

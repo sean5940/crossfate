@@ -28,15 +28,15 @@ describe("한국어 개인정보처리방침 화면", () => {
   it.each([
     ["새 판 적용일 전", "2026-11-02T12:00:00+09:00"],
     ["새 판 적용일 뒤", "2026-11-06T00:00:00+09:00"],
-  ])("%s 에도 반응 기록 항목이 한 번 나오고 5번이며 뒤 조항 번호가 하나씩 밀린다", async (_label, at) => {
+  ])("%s 에도 반응 기록 항목이 한 번 나오고 4번이며 뒤 조항 번호가 하나씩 밀린다", async (_label, at) => {
     const html = await render("privacy", at);
     const titles = headings(html);
 
     expect(html.split(`data-ux-key="${ITEM_KEY}reaction_privacy_item"`).length - 1).toBe(1);
-    expect(titles).toContain("4. 결과 주소와 공개 범위");
-    expect(titles).toContain("5. 결과 반응 기록");
-    expect(titles).toContain("6. 보유 기간과 파기");
-    expect(titles).toContain("15. 처리방침의 변경");
+    expect(titles).toContain("3. 결과 주소와 공개 범위");
+    expect(titles).toContain("4. 결과 반응 기록");
+    expect(titles).toContain("5. 보유 기간과 파기");
+    expect(titles).toContain("14. 처리방침의 변경");
   });
 
   it("이전 판과 새 판 미리 보기 접힘 안에는 반응 기록 항목이 없다", async () => {

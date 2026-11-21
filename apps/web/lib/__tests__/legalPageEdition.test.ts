@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { splitClauseParagraph } from "@/components/open-step/legal-clause-messages";
 import { PREVIOUS_VERSIONS_UX_KEY } from "@/components/open-step/refund-policy-page";
 
+import LegalEditionPage from "../../app/[locale]/legal/[slug]/editions/[date]/page";
 import LegalPage from "../../app/[locale]/legal/[slug]/page";
 import { EDITIONS, legalDocAt, legalDocs } from "../legal";
 
@@ -199,9 +200,34 @@ describe("처리방침 화면의 개정 예고", () => {
   it("적용일이 되면 새 판이 본문이 되고 공지와 미리 보기가 내려가며 10월 23일 판은 이전 판 접힘으로 간다", async () => {
     const html = await renderAt("2026-11-06T00:00:00+09:00");
     expect(countOf(html, NOTICE_START)).toBe(0);
-    expect(countOf(html, UPCOMING_SUMMARY)).toBe(0);
+    // 미리 보기 접힘은 그 뒤 2026-11-25 판(흔들어 뽑는 운세) 하나만 남고 11월 6일 판은 본문이다.
+    expect(countOf(html, UPCOMING_SUMMARY)).toBe(1);
+    expect(html).toContain("2026년 11월 25일부터 적용할 방침");
     expect(html.indexOf(NEW_LINE)).toBeGreaterThan(-1);
+    expect(html.indexOf(NEW_LINE)).toBeLessThan(html.indexOf(UPCOMING_SUMMARY));
     expect(html.indexOf(GROUP_ITEM)).toBeLessThan(html.indexOf("<details"));
     expect(html.indexOf(OLD_LINE)).toBeGreaterThan(html.indexOf("<details"));
+  });
+
+  const PREVIOUS_EDITION_LINK = 'href="/ko/legal/privacy/editions/2026-11-06"';
+
+  it("뽑기 개정 판이 적용되기 전에 처리방침을 열면 첫머리에 이전 판 링크가 없다", async () => {
+    const html = await renderAt("2026-11-02T12:00:00+09:00");
+    expect(countOf(html, PREVIOUS_EDITION_LINK)).toBe(0);
+  });
+
+  it("뽑기 개정 판이 적용된 뒤 처리방침을 열면 첫 조항 제목 앞에 이전 판 링크가 하나 있다", async () => {
+    const html = await renderAt("2027-01-01T12:00:00+09:00");
+    expect(countOf(html, PREVIOUS_EDITION_LINK)).toBe(1);
+    expect(html.indexOf(PREVIOUS_EDITION_LINK)).toBeLessThan(html.indexOf("<h2"));
+  });
+});
+
+describe("약관 지난 판 화면", () => {
+  it("이전 판에 없는 날짜로 지난 판을 열면 404 로 끝난다", async () => {
+    const params = Promise.resolve({ locale: "ko", slug: "privacy", date: "2020-01-01" });
+    await expect(LegalEditionPage({ params })).rejects.toMatchObject({
+      digest: expect.stringMatching(/^NEXT_HTTP_ERROR_FALLBACK;404/),
+    });
   });
 });

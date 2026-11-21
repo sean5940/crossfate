@@ -14,9 +14,10 @@
  *
  * 결제 확인된 구매는 결제가 확인되고 환불되지 않았고 테스트 결제가 아닌 luck-deep 구매다.
  * 한 결과에 구매가 둘이어도 결제 확인된 결과는 하나로 센다. 분모가 0 이면 비율은 계산 불가다.
- * 이 에픽이 만든 반응 표는 읽지 않는다. D1 은 읽기 전용으로만 부른다.
+ * 읽는 표는 결과 표(`readings`), 구매 표(`purchases`), 연기 테스트 표지 표(`smoke_markers`)다. 반응 표는 읽지 않는다. D1 은 읽기 전용으로만 부른다.
+ * 표지가 붙은 결과는 결과 수와 결제 확인된 결과 수에서 뺀다. 표지 표가 없는 DB(이관 0009 전)에서는 실패로 끝난다.
  *
- * 출력은 첫 줄에 기간, 이어서 결과 수·결제 확인된 결과 수·전환 비율·결과가 없는 결제 수 줄, 끝에 JSON 한 줄이다.
+ * 출력은 첫 줄에 기간, 이어서 결과 수·결제 확인된 결과 수·전환 비율·결과가 없는 결제 수·뺀 표지 결과 수 줄, 끝에 JSON 한 줄이다.
  *
  * 종료 코드
  *   0  측정을 마쳤다
@@ -26,8 +27,9 @@
  * 에이전트는 사용자 승인 없이 --remote 로 돌리지 않는다.
  */
 
-import { computeConversion, formatConversion } from "../../server/metrics/conversion.ts";
 import { createD1ConversionSource } from "../../server/metrics/conversion-source.ts";
+import { computeConversionExcludingMarked, formatMarkedConversion } from "../../server/metrics/smoke-exclusion.ts";
+import { createD1SmokeMarkerStore } from "../../server/smoke-marker/smoke-marker-store.ts";
 import { runAsEntry } from "./ops-cli.ts";
 import type { OpsResult } from "./ops-cli.ts";
 import { parsePeriodArgs, runPeriodOps } from "./ops-period-cli.ts";
@@ -39,8 +41,14 @@ const USAGE =
 export function main(argv: string[], deps: PeriodOpsDeps = {}): Promise<OpsResult> {
   return runPeriodOps(USAGE, parsePeriodArgs(argv), deps, async (period, db) => {
     const source = createD1ConversionSource(db);
-    return formatConversion(
-      computeConversion(await source.listPersonalResults(), await source.listLuckDeepPurchases(), period),
+    const marked = await createD1SmokeMarkerStore(db).listMarkedResultIds();
+    return formatMarkedConversion(
+      computeConversionExcludingMarked(
+        await source.listPersonalResults(),
+        await source.listLuckDeepPurchases(),
+        period,
+        marked,
+      ),
     );
   });
 }

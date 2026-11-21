@@ -10,9 +10,25 @@ import { pp } from "./paths";
 
 export { pp };
 
+/** 한국어 유형 허브(`/type`)의 공개 주소다. 허브는 한국어에만 있다. */
+export const TYPE_HUB_URL_KO = PROD_ORIGIN + pp("ko", "/type");
+
+/** 언어 l 의 유형 허브 수다. 한국어만 1이다. */
+export function hubCount(l: string): number {
+  return l === "ko" ? 1 : 0;
+}
+
+/** 한국어 뽑기 화면(`/omikuji`)의 공개 주소다. 뽑기는 한국어에만 있다. */
+export const OMIKUJI_URL_KO = PROD_ORIGIN + pp("ko", "/omikuji");
+
+/** 언어 l 의 뽑기 화면 수다. 한국어만 1이다. */
+export function omikujiCount(l: string): number {
+  return l === "ko" ? 1 : 0;
+}
+
 /** 언어 l 의 공개 페이지 수다. 글 출처의 그 언어 글 수만 구현에서 읽는다. */
 export function expectedCount(l: string, articles: readonly GuideArticle[] = getGuideArticles()): number {
-  const base = 1 + N_SYS + N_CMP + 32 + (LEGAL_PATHS[l] ?? []).length;
+  const base = 1 + N_SYS + N_CMP + hubCount(l) + 32 + omikujiCount(l) + (LEGAL_PATHS[l] ?? []).length;
   if (l !== "ko" && l !== "en") return base;
   return base + 1 + articles.filter((a) => a.lang === l).length;
 }
@@ -27,8 +43,10 @@ export function expectedPublicUrls(
     const paths: string[] = [pp(l, "")];
     for (const slug of SYSTEM_SLUGS) paths.push(pp(l, `/system/${slug}`));
     for (const slug of COMPARE_SLUGS) paths.push(pp(l, `/compare/${slug}`));
+    if (hubCount(l) === 1) paths.push(pp(l, "/type"));
     const slugs = l === "ko" || l === "en" ? TYPE_SLUGS[l] : [];
     for (const slug of slugs) paths.push(pp(l, `/type/${slug}`));
+    if (omikujiCount(l) === 1) paths.push(pp(l, "/omikuji"));
     for (const p of LEGAL_PATHS[l] ?? []) paths.push(pp(l, p));
     if (l === "ko" || l === "en") {
       paths.push(pp(l, "/guides"));

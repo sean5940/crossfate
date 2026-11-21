@@ -94,6 +94,7 @@ describe("SaleCheckoutForm 서버 액션 응답", () => {
     pay();
 
     await waitFor(() => expect(byKey(PAY_ERROR)).not.toBeNull());
-    expect(scrollIntoView).toHaveBeenCalledWith({ block: "center" });
+    // 스크롤은 안내가 그려진 뒤 useEffect 에서 부른다. 부하가 크면 effect 가 DOM 커밋보다 늦게 돌아 곧장 단언하면 간헐 실패한다.
+    await waitFor(() => expect(scrollIntoView).toHaveBeenCalledWith({ block: "center" }));
   });
 });

@@ -1,29 +1,35 @@
 @import "tailwindcss";
 
 /*
- * 운세 서비스의 밤하늘 톤. 어두운 바탕에 금빛 강조를 얹는다.
+ * 밝은 잡지 톤. 따뜻한 아이보리 바탕에 장밋빛 강조, 라일락·살구는 면에만 쓴다.
+ * 토큰 이름(ink·gold)은 옛 밤하늘 판에서 왔다. 화면 300여 곳이 이름으로 쓰므로
+ * 이름은 두고 뜻만 옮겼다: ink = 바탕, gold = 주 강조색, gold-soft = 진한 강조 글자.
+ * 대비 값은 DESIGN.md 「색」 표가 기준이다.
  * 갈림(split)은 붉은 계열, 합의(consensus)는 푸른 계열로 구분한다.
  */
 @theme {
-  --color-ink: #0d0f16;
-  --color-ink-soft: #151824;
-  --color-card: #1a1e2c;
-  --color-line: #2a3042;
-  --color-gold: #d8b26a;
-  --color-gold-soft: #f0dcb0;
-  --color-text: #e8e6e1;
-  --color-muted: #8d93a5;
+  --color-ink: #fbf7f2;
+  --color-ink-soft: #f5eee8;
+  --color-card: #ffffff;
+  --color-line: #ece2da;
+  --color-border: #958690;
+  --color-gold: #b4475f;
+  --color-gold-soft: #8f3550;
+  --color-text: #2e2530;
+  --color-muted: #6e6169;
+  --color-lilac: #ebe4f7;
+  --color-peach: #fce6dc;
 
-  --color-split: #e0736c;
-  --color-consensus: #6aa9d8;
-  --color-majority: #c9a227;
+  --color-split: #c0453b;
+  --color-consensus: #366aa8;
+  --color-majority: #8a6208;
 
-  --font-display: "Gowun Batang", ui-serif, Georgia, serif;
+  --font-display: "Gowun Dodum", ui-sans-serif, system-ui, sans-serif;
   --font-body: "Noto Sans KR", ui-sans-serif, system-ui, sans-serif;
 }
 
 html {
-  color-scheme: dark;
+  color-scheme: light;
   scroll-padding-bottom: var(--consent-banner-h, 0px);
 }
 
@@ -37,11 +43,22 @@ html {
     outline: 2px solid var(--color-gold-soft);
     outline-offset: 2px;
   }
+
+  /*
+   * 한국어 제목·버튼·링크·라벨은 낱말 가운데서 줄을 끊지 않는다. 폭 375 홈 제목이
+   * 「내 성 / 격」 으로 끊겼다. 본문 문단은 그대로 두고 띄어쓰기가 없는 일본어·중국어에는
+   * 걸지 않는다. 긴 낱말이 칸을 넘지 않게 overflow-wrap 을 함께 준다.
+   */
+  :lang(ko) :where(h1, h2, h3, button, a, label, summary, th) {
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
 }
 
 body {
   background:
-    radial-gradient(ellipse 80% 50% at 50% -10%, #1e2436 0%, transparent 60%),
+    radial-gradient(ellipse 70% 40% at 15% -5%, var(--color-peach) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 95% 0%, var(--color-lilac) 0%, transparent 55%),
     var(--color-ink);
   color: var(--color-text);
   font-family: var(--font-body);
@@ -155,6 +172,61 @@ body {
   }
   .loading-core {
     animation-duration: 3s;
+  }
+}
+
+/*
+ * 뽑기 화면의 산통(UXDR-0039).
+ *
+ * 흔들림 단계에서는 통이 바닥 가운데를 축으로 기울었다 돌아오며 끝마다 덜컥인다.
+ * 막대 단계에서는 뽑힌 막대가 통 안에서 올라온다. 각도·주기·거리·시간은
+ * PullBucket.tsx 가 STAGE_MOTION 에서 CSS 변수로 넘긴다. 움직임 줄이기면
+ * data-motion 이 reduced 라 걸리지 않고, 미디어 질의로도 한 번 더 멈춘다.
+ */
+.bucket-body,
+.bucket-pulled {
+  transform-box: fill-box;
+}
+
+.bucket-body {
+  transform-origin: 50% 100%;
+}
+
+[data-motion="full"][data-stage="shake"] .bucket-body {
+  animation: bucket-shake var(--bucket-period) linear infinite;
+}
+
+[data-motion="full"] .bucket-pulled {
+  animation: bucket-rise var(--bucket-rise-time) var(--bucket-ease) both;
+}
+
+@keyframes bucket-shake {
+  0%,
+  50%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: rotate(var(--bucket-angle)) translateY(calc(var(--bucket-jolt) * -1));
+  }
+  75% {
+    transform: rotate(calc(var(--bucket-angle) * -1)) translateY(calc(var(--bucket-jolt) * -1));
+  }
+}
+
+@keyframes bucket-rise {
+  from {
+    transform: translateY(var(--bucket-rise));
+  }
+  to {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bucket-body,
+  .bucket-pulled {
+    animation: none;
   }
 }
 

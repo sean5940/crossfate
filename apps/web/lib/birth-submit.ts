@@ -3,9 +3,12 @@ import { DEFAULT_LOCALE, type Locale } from "@crossfate/narrate";
 import { isEnabledLocale, localePath } from "@/i18n/config";
 import { getMessages } from "@/i18n/messages";
 import { grantOwnership } from "@/lib/ownership";
-import { checkAge, errorFieldOf, parseBirthFields, type ErrorField, type ParseResult } from "@/lib/parse";
+import { errorFieldOf, parseBirthFields, type ErrorField, type ParseResult } from "@/lib/parse";
 import { asAppLocale, parseStartIntent, resultPathAfterBirth, START_INTENT_PARAM } from "@/lib/start-intent";
 import { saveMatch, saveReading } from "@/lib/store";
+import { checkBirthAge } from "@/server/age-gate/check";
+import { underAgeNoticeText } from "@/server/age-gate/notice";
+import { getRequestSmokeMarker } from "@/server/smoke-marker/smoke-marker-source";
 
 /** 제출이 끝난 결과다. 성공이면 이동할 경로를, 실패면 화면에 띄울 오류 문구를 담는다. */
 export type SubmitResult =
@@ -18,11 +21,23 @@ export function readLocale(formData: FormData): Locale {
   return isEnabledLocale(value) ? value : DEFAULT_LOCALE;
 }
 
-export function readForm(formData: FormData, locale: Locale): ParseResult {
+/** 나이 거절이면 그 언어판의 기준 나이를 함께 담는다. 안내 문구에 숫자를 넣는 데 쓴다. */
+export type ReadFormResult = ParseResult | { ok: false; error: "underAge"; minAge: number };
+
+export function readForm(formData: FormData, locale: Locale): ReadFormResult {
   const parsed = parseForm(formData, locale);
   if (!parsed.ok) return parsed;
-  const age = checkAge(parsed.input.date);
-  return age ? { ok: false, error: age } : parsed;
+  const age = checkBirthAge({ birthDate: parsed.input.date, locale, at: new Date() });
+  if (age.ok) return parsed;
+  // 아직 태어나지 않은 날짜는 꼴이 틀린 날짜와 같은 오류로 돌려준다.
+  if (age.reason === "future_date") return { ok: false, error: "badDate" };
+  return { ok: false, error: "underAge", minAge: age.minAge };
+}
+
+/** 거절 이유를 그 언어판 문구로 바꾼다. 나이 거절은 기준 나이가 든 안내를 쓴다. */
+function rejectionText(locale: Locale, rejected: Extract<ReadFormResult, { ok: false }>): string {
+  const errors = getMessages(locale).ui.errors;
+  return "minAge" in rejected ? underAgeNoticeText(rejected.minAge, errors) : errors[rejected.error];
 }
 
 function parseForm(formData: FormData, locale: Locale): ParseResult {
@@ -56,10 +71,11 @@ export async function submitReading(formData: FormData): Promise<SubmitResult> {
   const locale = readLocale(formData);
   const parsed = readForm(formData, locale);
   if (!parsed.ok) {
-    return { ok: false, error: getMessages(locale).ui.errors[parsed.error], errorField: errorFieldOf(parsed.error) };
+    return { ok: false, error: rejectionText(locale, parsed), errorField: errorFieldOf(parsed.error) };
   }
 
-  const reading = await saveReading(parsed.input, readNickname(formData));
+  const marker = await getRequestSmokeMarker();
+  const reading = await saveReading(parsed.input, readNickname(formData), marker);
   await grantOwnership(reading.id);
 
   // 시작 표시가 있을 때만 공개 주소에 잇는다. 없으면 이 에픽 전 주소를 그대로 쓴다.
@@ -80,9 +96,10 @@ export async function submitMatch(formData: FormData): Promise<SubmitResult> {
   if (!inviterId) return { ok: false, error: errors.badInvite };
 
   const parsed = readForm(formData, locale);
-  if (!parsed.ok) return { ok: false, error: errors[parsed.error], errorField: errorFieldOf(parsed.error) };
+  if (!parsed.ok) return { ok: false, error: rejectionText(locale, parsed), errorField: errorFieldOf(parsed.error) };
 
-  const partner = await saveReading(parsed.input, readNickname(formData));
+  const marker = await getRequestSmokeMarker();
+  const partner = await saveReading(parsed.input, readNickname(formData), marker);
   await grantOwnership(partner.id);
   const match = await saveMatch(inviterId, partner.id);
 

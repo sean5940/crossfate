@@ -1,0 +1,345 @@
+"use client";
+
+/**
+ * 뽑기 판이다 (ADR-0035 2.6·6절, UX-omikuji-draw-01). 문구는 `copy` 로만 받는다(메시지 사전 없이 그린다).
+ * 서버 렌더에서는 센서 판정 전이라 「흔들기 시작」 을 그리지 않고 마운트 뒤에 판정한다.
+ * 요청 키는 렌더가 아니라 게이지를 채운 이벤트 처리기에서 만든다. 「다시 시도」 는 같은 요청 키로 한 번 보낸다.
+ * 응답이 `replay` 여도 새 발급 표시를 남긴다(ADR-0042 2.3).
+ * 발급 응답이 와도 곧바로 옮기지 않고 산통 연출(ADR-0047 2.3)이 끝난 뒤에 결과로 간다.
+ *
+ * 소리·진동(ADR-0042 6절): 서버 렌더와 첫 클라이언트 렌더가 같은 글을 내도록 처음에는 꺼짐으로 그린다.
+ * 저장된 선택은 마운트 뒤에 읽고 플레이어와 게이트도 그때 만든다. 켜짐 여부는 처리기가 ref 로 읽고 렌더는 상태만 쓴다.
+ *
+ * 효과음 파일(ADR-0044 2.4): 플레이어를 만들 때는 받지 않는다. 켜짐이 저장돼 있으면 마운트 뒤, 아니면 켜는 누름에서 `prepare()` 로 받기 시작한다.
+ * 꺼져 있으면 `prepare`·`unlock`·`play` 를 부르지 않는다. 발급 뒤 이동은 소리를 기다리지 않고 소리 실패를 화면에 알리지 않는다.
+ */
+
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useReducer, useRef, useState, type CSSProperties, type JSX } from "react";
+
+import { buttonPrimary, card } from "../ui";
+import { OMIKUJI_DRAW_COPY_KO, type OmikujiDrawCopy } from "./copy";
+import { postDraw, rememberFreshDraw } from "./draw-client";
+import { drawStageReducer, initialDrawStage, pullDurationMs, shakeEndDelayMs } from "./draw-stage";
+import { drawPageReducer, gaugeValue, initialDrawPageState, type DrawPageEvent, type DrawPageState } from "./draw-state";
+import { motionSupport, requestMotionPermission } from "./gauge";
+import { PullBucket } from "./PullBucket";
+import {
+  createFeedbackGate,
+  createSoundPlayer,
+  readSoundPreference,
+  writeSoundPreference,
+  type FeedbackGate,
+  type SoundPlayer,
+} from "./sound";
+import { SoundToggle } from "./SoundToggle";
+import { useHoldPress, type HoldPressHandlers } from "./use-hold-press";
+import { usePrefersReducedMotion } from "./use-reduced-motion";
+import { useShakeSensor } from "./use-shake-sensor";
+import { uxKeyE20261119 } from "./ux-key";
+
+export interface OmikujiDrawPanelProps {
+  remaining: number;
+  lastResultPath: string | null;
+  copy: OmikujiDrawCopy;
+  endpoint?: string;
+  /** 주지 않으면 마운트 뒤 `createSoundPlayer()` 로 만든다. */
+  sound?: SoundPlayer;
+  /** 소리 선택을 남길 저장소다. 주지 않으면 `window.localStorage` 이고 접근이 막히면 null 이다. */
+  storage?: Storage | null;
+  /** 주지 않으면 `window.navigator` 다. */
+  nav?: Navigator;
+}
+
+const UX = "ux.omikuji_draw.01.";
+
+/** 게이지를 100 에 닿게 한 이벤트에만 새 요청 키를 붙인다. */
+type PanelAction = { event: DrawPageEvent; requestKey?: string };
+
+function panelReducer(state: DrawPageState, action: PanelAction): DrawPageState {
+  const { requestKey } = action;
+  return drawPageReducer(state, action.event, requestKey === undefined ? undefined : () => requestKey);
+}
+
+const buttonOutline =
+  "flex h-11 w-full touch-manipulation items-center justify-center rounded-full border border-[var(--color-line)] text-sm font-semibold text-[var(--color-text)] disabled:opacity-60";
+
+/** 누르고 있는 동안 글 선택·길게 누르기 메뉴·화면 끌기가 끼어들지 않게 한다. */
+const holdGuard = "select-none touch-none [-webkit-touch-callout:none]";
+
+/** 주입한 저장소가 없으면 브라우저 저장소를 쓴다. 사생활 모드처럼 접근이 막힌 브라우저면 null 이다. */
+function soundStorage(storage: Storage | null | undefined): Storage | null {
+  if (storage !== undefined) return storage;
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+/** 느낌표 원과 끊긴 연결 꼴이다. 장식이라 읽지 않는다. */
+const ICON_PATHS = {
+  alert: "M8 1.5a6.5 6.5 0 1 1 0 13a6.5 6.5 0 1 1 0-13M8 4.75v3.5M8 11.25h.01",
+  offline: "M2 2l12 12M8 13h.01M5.5 10.5a3.5 3.5 0 0 1 4-.7M2.5 7.5a8 8 0 0 1 3-1.8M13.5 7.5a8 8 0 0 0-3.7-2",
+};
+
+function NoticeIcon({ kind }: { kind: keyof typeof ICON_PATHS }): JSX.Element {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 16 16" className="mt-1 h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2">
+      <path d={ICON_PATHS[kind]} strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
+  const { copy, endpoint, sound, storage, nav } = props;
+  const router = useRouter();
+  const [state, dispatch] = useReducer(panelReducer, undefined, () => initialDrawPageState(props.remaining, props.lastResultPath));
+  // 응답을 기다리는 요청이 있으면 다시 그려져도 두 번 보내지 않는다(개발 모드의 효과 두 번 실행 포함).
+  const sending = useRef(false);
+  const [soundOn, setSoundOn] = useState(false);
+  const soundOnRef = useRef(false);
+  const playerRef = useRef<SoundPlayer | null>(null);
+  const gateRef = useRef<FeedbackGate | null>(null);
+  const reducedMotion = usePrefersReducedMotion();
+  // 산통 연출 단계다. 뽑기 판 상태(phase)와 따로 두고 연출 동안 판은 loading 에 머문다.
+  const [drawStage, stageDispatch] = useReducer(drawStageReducer, undefined, initialDrawStage);
+  const beganKey = useRef<string | null>(null);
+  const shakeStartedAt = useRef(0);
+  const issued = useRef<{ entry: Parameters<typeof rememberFreshDraw>[0]; resultPath: string } | null>(null);
+  const finished = useRef(false);
+
+  const fill = useCallback((type: "shake_progress" | "hold_progress", gauge: number) => {
+    dispatch({ event: { type, gauge }, requestKey: gauge >= 100 ? crypto.randomUUID() : undefined });
+    gateRef.current?.onGauge(gauge, performance.now());
+  }, []);
+  const onShake = useCallback((gauge: number) => fill("shake_progress", gauge), [fill]);
+  const onSilent = useCallback(() => dispatch({ event: { type: "sensor_silent" } }), []);
+  const hold = useHoldPress((gauge) => fill("hold_progress", gauge), () => dispatch({ event: { type: "hold_released" } }));
+
+  useShakeSensor(state.phase === "shaking", onShake, onSilent);
+
+  useEffect(() => {
+    dispatch({ event: { type: "sensor_detected", support: motionSupport(window) } });
+  }, []);
+
+  // 저장된 소리 선택은 마운트 뒤에 읽는다. 플레이어는 document 를 건드릴 수 있어 렌더 중에 만들지 않는다.
+  useEffect(() => {
+    const player = sound ?? createSoundPlayer();
+    playerRef.current = player;
+    const on = readSoundPreference(soundStorage(storage));
+    soundOnRef.current = on;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- 브라우저 저장소는 서버 렌더에 없어 마운트 직후 한 번 맞춘다
+    setSoundOn(on);
+    // 켜짐이 저장돼 있으면 누르기 전에 효과음 파일을 받아 둔다. 꺼짐이면 파일을 요청하지 않는다(ADR-0044 2.4).
+    if (on) player.prepare();
+    gateRef.current = createFeedbackGate({ enabled: () => soundOnRef.current, player, nav: nav ?? window.navigator });
+  }, [sound, storage, nav]);
+
+  useEffect(() => {
+    if (state.phase !== "loading" || state.requestKey === null || state.input === null || sending.current) return;
+    sending.current = true;
+    const input = state.input;
+    // 연출은 요청 키마다 한 번 시작한다. 「다시 시도」 는 같은 키라 흔들지 않고 응답이 오면 막대 단계로 간다.
+    if (beganKey.current !== state.requestKey) {
+      beganKey.current = state.requestKey;
+      shakeStartedAt.current = performance.now();
+      stageDispatch({ type: "begin", motion: reducedMotion ? "reduced" : "full" });
+    }
+    void postDraw(state.requestKey, undefined, endpoint).then((result) => {
+      if (result.kind === "issued") {
+        const { kstDay, drawIndex, remaining, resultPath, visit } = result.body;
+        // 결과로는 연출이 끝난 뒤에 간다(아래 done 효과).
+        issued.current = { entry: { kstDay, drawIndex, input, visit }, resultPath };
+        dispatch({ event: { type: "issued", remaining } });
+        gateRef.current?.onIssued();
+        stageDispatch({ type: "response_ok" });
+        return;
+      }
+      sending.current = false;
+      stageDispatch({ type: "response_failed" });
+      if (result.kind === "exhausted") dispatch({ event: { type: "exhausted", lastResultPath: result.body.lastResultPath } });
+      else dispatch({ event: { type: result.kind } });
+    });
+  }, [state.phase, state.requestKey, state.input, endpoint, reducedMotion]);
+
+  // 응답이 오면 흔들림은 오가던 한 번을 마저 오간 끝에서 멈춘다. 막대 단계는 올라와 머문 시간이 지나면 끝난다.
+  // 마운트를 떠나면 타이머를 지운다.
+  useEffect(() => {
+    if (drawStage.stage === "shake" && drawStage.responded) {
+      const timer = setTimeout(() => stageDispatch({ type: "shake_end" }), shakeEndDelayMs(performance.now() - shakeStartedAt.current));
+      return () => clearTimeout(timer);
+    }
+    if (drawStage.stage === "pull") {
+      const timer = setTimeout(() => stageDispatch({ type: "pull_end" }), pullDurationMs(drawStage.motion));
+      return () => clearTimeout(timer);
+    }
+  }, [drawStage]);
+
+  // 연출이 끝나면 새 발급 표시를 남기고 결과로 한 번만 간다. 라우터가 렌더마다 새 객체여도 두 번 가지 않는다.
+  useEffect(() => {
+    if (drawStage.stage !== "done" || issued.current === null || finished.current) return;
+    finished.current = true;
+    rememberFreshDraw(issued.current.entry);
+    router.replace(issued.current.resultPath);
+  }, [drawStage.stage, router]);
+
+  // 브라우저는 사용자가 누른 처리기 안에서 연 소리만 재생하게 해 준다. 그래서 켜짐이면 누를 때 소리를 연다.
+  const unlockIfOn = () => {
+    if (soundOnRef.current) playerRef.current?.unlock();
+  };
+
+  const onSoundChange = (on: boolean) => {
+    soundOnRef.current = on;
+    setSoundOn(on);
+    writeSoundPreference(on, soundStorage(storage));
+    // 켜는 누름은 파일을 받고 소리를 여는 데까지만 하고 소리를 내지 않는다. 끄면 재생·진동은 게이트가 막는다.
+    if (on) {
+      playerRef.current?.prepare();
+      playerRef.current?.unlock();
+    }
+  };
+
+  // iOS 는 누름 처리 안에서 부른 권한 요청만 받으므로 처리기 첫 문장에서 부른다.
+  const startShaking = () => {
+    unlockIfOn();
+    void requestMotionPermission(window).then((result) => dispatch({ event: { type: "permission", result } }));
+  };
+
+  const holdWithSound: HoldPressHandlers = {
+    ...hold,
+    onPointerDown: (event) => {
+      unlockIfOn();
+      hold.onPointerDown(event);
+    },
+    onKeyDown: (event) => {
+      if (!event.repeat && (event.key === " " || event.key === "Enter")) unlockIfOn();
+      hold.onKeyDown(event);
+    },
+  };
+
+  const { phase, sensor } = state;
+  const gauge = gaugeValue(state);
+  const failed = phase === "error" || phase === "offline";
+  const canShake = sensor === "available" && phase === "idle";
+  // 움직임 줄이기에서는 채움을 25 단위로 끊어 보인다. 서버와 브라우저가 같은 글을 내도록 자릿수를 고정한다.
+  const gaugeStyle = { "--gauge": (gauge / 100).toFixed(2), "--gauge-step": (Math.floor(gauge / 25) / 4).toFixed(2) } as CSSProperties;
+
+  return (
+    <section aria-busy={phase === "loading"} className={`${card} flex flex-col gap-4 p-5`}>
+      <div className="flex items-center justify-between gap-3">
+        <p data-ux-key={uxKeyE20261119("01", "remaining")} className="text-base font-bold">
+          {copy.remaining(state.remaining as 0 | 1 | 2 | 3)}
+        </p>
+        {phase !== "exhausted" && <SoundToggle label={copy.soundToggle} on={soundOn} onChange={onSoundChange} />}
+      </div>
+
+      <PullBucket stage={drawStage.stage} motion={reducedMotion ? "reduced" : "full"} />
+
+      {phase === "exhausted" ? (
+        <>
+          <p data-ux-key={uxKeyE20261119("01", "sold_out_message")} role="status" className="text-base leading-relaxed">
+            {copy.exhausted}
+          </p>
+          {state.lastResultPath !== null && (
+            <a data-ux-key={uxKeyE20261119("01", "last_result_link")} href={state.lastResultPath} className={`${buttonPrimary} w-full break-keep px-5`}>
+              {copy.lastResultLink}
+            </a>
+          )}
+        </>
+      ) : (
+        <>
+          <p data-ux-key={`${UX}wish_hint`} className="text-sm leading-relaxed text-[var(--color-muted)]">
+            {copy.wishHint}
+          </p>
+
+          <div
+            data-ux-key={uxKeyE20261119("01", "gauge")}
+            role="progressbar"
+            aria-label={copy.gaugeLabel}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={gauge}
+            style={gaugeStyle}
+            className="h-5 w-full overflow-hidden rounded-full border border-[var(--color-border)] bg-[var(--color-ink-soft)]"
+          >
+            <div className="h-full w-full origin-left scale-x-[var(--gauge)] bg-[var(--color-text)] transition-transform duration-100 motion-reduce:scale-x-[var(--gauge-step)] motion-reduce:transition-none" />
+          </div>
+
+          {phase === "shaking" && (
+            <p data-ux-key={`${UX}shake_prompt`} aria-live="polite" className="text-base font-semibold">
+              {copy.shakePrompt}
+            </p>
+          )}
+
+          {canShake && (
+            <>
+              <button data-ux-key={uxKeyE20261119("01", "shake_start")} type="button" onClick={startShaking} className={`${buttonPrimary} w-full break-keep px-5`}>
+                {copy.shakeStart}
+              </button>
+              <p data-ux-key={`${UX}permission_note`} className="text-sm leading-relaxed text-[var(--color-muted)]">
+                {copy.permissionNote}
+              </p>
+            </>
+          )}
+
+          {sensor === "denied" && (
+            <p data-ux-key={`${UX}denied_notice`} role="status" className="flex gap-2 rounded-xl bg-[var(--color-ink-soft)] p-3 text-sm font-bold leading-relaxed">
+              <NoticeIcon kind="alert" />
+              {copy.deniedNotice}
+            </p>
+          )}
+
+          {phase === "loading" && (
+            <p data-ux-key={uxKeyE20261119("01", "waiting_message")} role="status" className="flex items-center gap-3 text-base">
+              <span aria-hidden="true" className="flex gap-1">
+                {[0, 200, 400].map((delay) => (
+                  <span key={delay} style={{ animationDelay: `${delay}ms` }} className="h-2 w-2 rounded-full bg-[var(--color-text)] motion-safe:animate-pulse" />
+                ))}
+              </span>
+              {copy.waiting}
+            </p>
+          )}
+
+          {failed ? (
+            <>
+              <p data-ux-key={uxKeyE20261119("01", "fail_message")} role="alert" className="flex gap-2 rounded-xl bg-[var(--color-ink-soft)] p-3 text-sm font-bold leading-relaxed">
+                <span className="text-[var(--color-split)]">
+                  <NoticeIcon kind={phase === "offline" ? "offline" : "alert"} />
+                </span>
+                {phase === "offline" ? copy.failOffline : copy.failServer}
+              </p>
+              <button data-ux-key={uxKeyE20261119("01", "retry_button")} type="button" onClick={() => dispatch({ event: { type: "retry" } })} className={`${buttonPrimary} w-full`}>
+                {copy.retry}
+              </button>
+            </>
+          ) : (
+            <>
+              <p data-ux-key={`${UX}alt_hint`} className="text-sm leading-relaxed text-[var(--color-muted)]">
+                {copy.altHint}
+              </p>
+              <button
+                data-ux-key={uxKeyE20261119("01", "hold_draw")}
+                type="button"
+                disabled={phase === "loading"}
+                {...holdWithSound}
+                className={`${sensor === "available" ? buttonOutline : `${buttonPrimary} w-full`} break-keep px-5 ${holdGuard}`}
+              >
+                {copy.holdButton}
+              </button>
+            </>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
+/**
+ * 서버 페이지가 쓰는 한국어 판이다. 문구 객체에는 `remaining` 같은 함수 칸이 있어
+ * 서버 컴포넌트가 클라이언트 컴포넌트에 props 로 넘기면 직렬화에서 렌더가 실패한다.
+ * 그래서 문구는 클라이언트 쪽에서 붙인다.
+ */
+export function OmikujiDrawPanelKo(props: Omit<OmikujiDrawPanelProps, "copy">): JSX.Element {
+  return <OmikujiDrawPanel {...props} copy={OMIKUJI_DRAW_COPY_KO} />;
+}

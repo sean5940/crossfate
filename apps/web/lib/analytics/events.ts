@@ -9,8 +9,27 @@ import type { HomeCardId } from "@/components/home/messages";
 import { SUPPORTED_LOCALES } from "@/i18n/config";
 import { TRAIT_AXES } from "@/server/result-view/timing-item";
 import type { TraitAxis } from "@/server/result-view/timing-item";
+import { RESULT_SECTION_KEYS } from "@/server/result-view/section-groups";
+import type { ResultSectionKey } from "@/server/result-view/section-groups";
+import { SUBTYPE_CODES } from "@/server/result-view/subtypes";
+import type { SubtypeCode } from "@/server/result-view/subtypes";
+// 타입만 가져온다. 컴파일 때 지워지므로 서버 전용 모듈과 클라이언트 컴포넌트가 번들에 끌려오지 않는다.
+import type { MatchShareMethod, MatchShareState } from "@/components/ShareBar";
+import type { InviteRole } from "@/server/invite/invite-role";
+// 이 줄만 값 import 다. grades.ts 는 다른 모듈을 import 하지 않는 상수 파일이라 번들에 끌려오는 것이 없다.
+import { OMIKUJI_GRADES, OMIKUJI_VISITS } from "@/server/omikuji/grades";
+import type { OmikujiGrade, OmikujiInput, OmikujiVisit } from "@/server/omikuji/grades";
+import type { TypeCtaPosition } from "@/server/type-pages/ux-key";
 
 export type CheckoutProduct = "luck-deep" | "match-deep";
+
+type InviteRoleValue = InviteRole;
+type MatchShareStateValue = MatchShareState;
+type MatchShareMethodValue = MatchShareMethod;
+type RewardProduct = CheckoutProduct;
+type RewardSurface = "result_card" | "detail";
+type RewardLocale = "ko" | "en";
+type RewardUnavailableReason = "no_fill" | "unsupported";
 
 export interface AnalyticsEventParamMap {
   home_view: { layout: "dashboard" };
@@ -19,7 +38,27 @@ export interface AnalyticsEventParamMap {
   purchase_button_click: { product: CheckoutProduct };
   result_view: { type_key: TypeKey; type_changed: "true" | "false" };
   result_section_view: { section: "timing" };
-  trait_feedback: { axis: TraitAxis; value: "yes" | "no" };
+  // 세부형 문장 항목만 variant 에 그 결과 세부형 코드를 단다.
+  trait_feedback: { axis: TraitAxis; value: "yes" | "no"; variant?: SubtypeCode };
+  result_section_open: { section: ResultSectionKey };
+  // 반응 항목 묶음이 그려졌을 때 한 번. variant 는 그 결과의 세부형 코드다.
+  reaction_view: { variant: SubtypeCode };
+  invite_view: { role: InviteRoleValue };
+  invite_submit: { role: InviteRoleValue };
+  match_share_box_view: { state: MatchShareStateValue };
+  match_share_click: { state: MatchShareStateValue; method: MatchShareMethodValue };
+  type_page_view: { type_key: TypeKey };
+  type_cta_click: { type_key: TypeKey; cta_position: TypeCtaPosition };
+  reward_offer_view: { product: RewardProduct; surface: RewardSurface; locale: RewardLocale };
+  reward_ad_start: { product: RewardProduct; surface: RewardSurface; locale: RewardLocale };
+  reward_ad_granted: { product: CheckoutProduct; locale: RewardLocale };
+  reward_ad_unavailable: { product: CheckoutProduct; locale: RewardLocale; reason: RewardUnavailableReason };
+  omikuji_draw: { grade: OmikujiGrade; draw_index: "1" | "2" | "3"; input: OmikujiInput; visit: OmikujiVisit };
+  omikuji_share_view: { grade: OmikujiGrade };
+  omikuji_share: { grade: OmikujiGrade; method: "image" | "link" | "native" };
+  omikuji_saju_cta_view: { grade: OmikujiGrade };
+  omikuji_saju_cta_click: { grade: OmikujiGrade };
+  omikuji_shared_view: { grade: OmikujiGrade };
 }
 
 export type AnalyticsEventName = keyof AnalyticsEventParamMap;
@@ -31,7 +70,25 @@ export const ANALYTICS_EVENT_PARAMS = {
   purchase_button_click: ["product"],
   result_view: ["type_key", "type_changed"],
   result_section_view: ["section"],
-  trait_feedback: ["axis", "value"],
+  trait_feedback: ["axis", "value", "variant"],
+  result_section_open: ["section"],
+  reaction_view: ["variant"],
+  invite_view: ["role"],
+  invite_submit: ["role"],
+  match_share_box_view: ["state"],
+  match_share_click: ["state", "method"],
+  type_page_view: ["type_key"],
+  type_cta_click: ["type_key", "cta_position"],
+  reward_offer_view: ["product", "surface", "locale"],
+  reward_ad_start: ["product", "surface", "locale"],
+  reward_ad_granted: ["product", "locale"],
+  reward_ad_unavailable: ["product", "locale", "reason"],
+  omikuji_draw: ["grade", "draw_index", "input", "visit"],
+  omikuji_share_view: ["grade"],
+  omikuji_share: ["grade", "method"],
+  omikuji_saju_cta_view: ["grade"],
+  omikuji_saju_cta_click: ["grade"],
+  omikuji_shared_view: ["grade"],
 } as const satisfies Readonly<Record<AnalyticsEventName, readonly string[]>>;
 
 export const ANALYTICS_PARAM_VALUES = {
@@ -43,7 +100,35 @@ export const ANALYTICS_PARAM_VALUES = {
   section: ["timing"],
   axis: TRAIT_AXES,
   value: ["yes", "no"],
+  role: ["owner", "guest"],
+  state: ["locked", "unlocked"],
+  method: ["kakao", "copy", "native"],
+  variant: SUBTYPE_CODES,
 } as const;
+
+/** 이벤트마다 같은 이름의 매개변수에 다른 허용 값을 줄 때 쓰는 표다. 여기 있으면 `ANALYTICS_PARAM_VALUES` 보다 먼저 본다. */
+export const ANALYTICS_EVENT_PARAM_VALUES: Readonly<
+  Partial<Record<AnalyticsEventName, Readonly<Record<string, readonly string[]>>>>
+> = {
+  result_section_open: { section: RESULT_SECTION_KEYS },
+  result_section_view: { section: ["timing"] },
+  type_cta_click: { cta_position: ["top", "systems", "bottom"] },
+  reward_offer_view: { product: ["luck-deep", "match-deep"], surface: ["result_card", "detail"], locale: ["ko", "en"] },
+  reward_ad_start: { product: ["luck-deep", "match-deep"], surface: ["result_card", "detail"], locale: ["ko", "en"] },
+  reward_ad_granted: { product: ["luck-deep", "match-deep"], locale: ["ko", "en"] },
+  reward_ad_unavailable: { product: ["luck-deep", "match-deep"], locale: ["ko", "en"], reason: ["no_fill", "unsupported"] },
+  omikuji_draw: { grade: OMIKUJI_GRADES, draw_index: ["1", "2", "3"], input: ["shake", "alt"], visit: OMIKUJI_VISITS },
+  omikuji_share_view: { grade: OMIKUJI_GRADES },
+  omikuji_share: { grade: OMIKUJI_GRADES, method: ["image", "link", "native"] },
+  omikuji_saju_cta_view: { grade: OMIKUJI_GRADES },
+  omikuji_saju_cta_click: { grade: OMIKUJI_GRADES },
+  omikuji_shared_view: { grade: OMIKUJI_GRADES },
+};
+
+/** 값이 없어도 되는 허용 키. 값이 없으면 그 키만 빼고 보내며 값이 있으면 허용 값 안이어야 한다. */
+export const ANALYTICS_OPTIONAL_PARAMS: Readonly<Partial<Record<AnalyticsEventName, readonly string[]>>> = {
+  trait_feedback: ["variant"],
+};
 
 /** 이벤트의 허용 키 전부가 허용 값 안일 때만 그 키들을 담은 새 객체를 낸다. 하나라도 밖이면 null 이다. */
 export function sanitizeEventParams<E extends AnalyticsEventName>(
@@ -52,10 +137,13 @@ export function sanitizeEventParams<E extends AnalyticsEventName>(
 ): Record<string, string> | null {
   const keys: readonly string[] = ANALYTICS_EVENT_PARAMS[name];
   const allowedValues: Readonly<Record<string, readonly string[]>> = ANALYTICS_PARAM_VALUES;
+  const eventValues = ANALYTICS_EVENT_PARAM_VALUES[name];
+  const optionalKeys = ANALYTICS_OPTIONAL_PARAMS[name];
   const sanitized: Record<string, string> = {};
   for (const key of keys) {
     const value = (params as Record<string, unknown>)[key];
-    const allowed = allowedValues[key];
+    if (value === undefined && optionalKeys?.includes(key)) continue;
+    const allowed = eventValues?.[key] ?? allowedValues[key];
     if (typeof value !== "string" || allowed === undefined || !allowed.includes(value)) {
       if (process.env.NODE_ENV !== "production") {
         console.warn(`분석 이벤트 ${name} 의 ${key} 값이 허용 목록 밖이라 보내지 않는다`);

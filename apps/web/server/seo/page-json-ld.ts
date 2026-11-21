@@ -24,6 +24,13 @@ export function homeJsonLdBlocks(locale: SiteLocale, faqItems: readonly FaqItem[
   ];
 }
 
+/** 홈 밖 페이지의 FAQPage 블록. 홈과 같은 가드를 따른다. 달 수 없거나 질문이 없으면 null 이다. */
+export function faqJsonLdBlock(page: PublicPage | null, locale: SiteLocale, items: readonly FaqItem[]): string | null {
+  if (!isIndexingReleased()) return null;
+  if (page === null || page.paths.get(locale) === undefined) return null;
+  return faqPageJsonLd({ locale, items });
+}
+
 /** 유형·체계 해설·비교 페이지의 WebPage 블록. 달 수 없는 경우는 null 이다. */
 export function webPageJsonLdBlock(page: PublicPage | null, locale: SiteLocale, description: string): string | null {
   if (!isIndexingReleased()) return null;

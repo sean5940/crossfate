@@ -108,6 +108,7 @@ describe("판정·출처 자리 골든", () => {
     await expectFixturesReady();
     const { SELECTION_FIXTURE_INPUTS, SELECTION_REFERENCE_TIME, dumpSelection } = await import("@/server/results/selection-snapshot");
     const { buildResultReading } = await import("@/server/result-view/result-reading");
+    const { SUBTYPE_SYSTEM } = await import("@/server/result-view/subtypes");
     expect(SELECTION_FIXTURE_INPUTS.length, "SELECTION_FIXTURE_INPUTS 길이").toBeGreaterThanOrEqual(32);
 
     let differentSentences = 0;
@@ -145,7 +146,9 @@ describe("판정·출처 자리 골든", () => {
         ...read.personality.others,
         ...read.sections.flatMap((section) => (section.kind === "sentences" ? section.sentences : [])),
       ];
-      const outsiders = sentences.filter((sentence) => !goldenTexts.has(sentence.text));
+      // 나눌 수 있는 대유형은 대유형 판정이 고르던 자리가 세부형 문장이 된다(ADR-0039 2.3, TC-epic-20261116-002).
+      // 그 문장은 출처 system 이 subtype32 이라 골든 글에 없는 것이 맞고, 나머지 문장은 바꾸기 전 글과 같아야 한다.
+      const outsiders = sentences.filter((sentence) => sentence.source.system !== SUBTYPE_SYSTEM && !goldenTexts.has(sentence.text));
       if (outsiders.length > 0) missing.push(`${id}: 읽기 en 문장 ${outsiders.length}개가 골든에 없음`);
     }
     expect(missing, "골든에 없거나 던진 경우").toEqual([]);

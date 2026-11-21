@@ -43,6 +43,22 @@ describe("사이트맵 항목", () => {
     expect(home?.alternates?.languages).toEqual({ ko: `${ORIGIN}/`, en: `${ORIGIN}/en`, "x-default": `${ORIGIN}/` });
   });
 
+  it("유형 목록은 한국어 주소 하나로 들어가고 대체 주소는 한국어와 x-default 둘이다", () => {
+    const entries = buildSitemap();
+    const hub = entries.filter((e) => e.url === `${ORIGIN}/type`);
+    expect(hub).toHaveLength(1);
+    expect(hub[0]?.alternates?.languages).toEqual({ ko: `${ORIGIN}/type`, "x-default": `${ORIGIN}/type` });
+    expect(entries.some((e) => e.url === `${ORIGIN}/en/type`)).toBe(false);
+  });
+
+  it("뽑기 화면은 한국어 주소 하나로 들어가고 대체 주소는 한국어와 x-default 둘이다", () => {
+    const entries = buildSitemap();
+    const draw = entries.filter((e) => e.url === `${ORIGIN}/omikuji`);
+    expect(draw).toHaveLength(1);
+    expect(draw[0]?.alternates?.languages).toEqual({ ko: `${ORIGIN}/omikuji`, "x-default": `${ORIGIN}/omikuji` });
+    expect(entries.some((e) => e.url === `${ORIGIN}/en/omikuji`)).toBe(false);
+  });
+
   it("일본어가 켜지면 일본어 홈 주소만 더해지고 그 아래 페이지는 없다", () => {
     vi.stubEnv("ENABLED_LOCALES", "ko,en,ja");
     expect(buildSitemap().filter((e) => e.url.startsWith(`${ORIGIN}/ja`))).toEqual([{ url: `${ORIGIN}/ja` }]);

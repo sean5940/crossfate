@@ -12,6 +12,19 @@
  * 예외 하나: 결과 페이지 위쪽 올해 운세 요약 줄은 2026-11-04 사용자 결정으로 한국 시간 1월 1일 0시에 그해 문장으로 바뀐다.
  * 해를 넘는 결과 비교는 요약 줄만 떼고 견주고 요약 줄은 그해 숫자를 따로 단언한다. 골든은 2026 년 시각의 렌더 그대로다.
  * 이 파일은 Key 와 문구 상수를 쓰지 않아 key-check 도우미 대조가 없다(`ux.fortune_calendar.` 접두 Key 가 없다는 단언만 둔다).
+ *
+ * 골든 대체(epic-20261104 TASK-5, CR 대기): en 두 골든만 TASK-5 머지(08de1663) 뒤 렌더로 다시 뽑았다. 바뀐 것은 잠긴 궁합 배치
+ * (유형 카드 → 잠긴 점수 → 보내기 상자 → 끝 요소, ADR-0029 2.8·UXDR-0022)와 결과 배치(ADR-0029 2.1)이고 새 영어 문구는
+ * 화면 명세 UX-epic-20261104-03·07 3절의 영어 판 줄과 같다. 같은 커밋에서 단계를 연 렌더와 닫은 렌더가 로캘 여덟 모두 글자 그대로 같았다.
+ * 나머지 일곱 로캘(ja·zh-hant·zh-hans·th·vi·id·ar)은 TASK-5 판이 그 로캘 화면에 한국어 문구(「궁합 보러 가기」·묶음 소제목·
+ * 「두 사람의 유형」 등)를 그려 회귀였다. apps/web 이 그 로캘 문구(`i18n/<로캘>/result-screen.json`, 기존 `ui.json` 값)를 읽게
+ * 고친 뒤 일곱 로캘 골든도 다시 뽑았다. 차이는 위와 같은 배치뿐이다. 남은 한글 「링크 복사」 는 시험 도우미가 ko I18nProvider 로
+ * 감싸서 생기고 결과 골든의 한글 조각은 이 에픽 전 골든에도 있던 것이다.
+ *
+ * 골든 대체(epic-20261115-i2 TASK-1 시험 수정): 결과 골든 여덟을 TASK-1(PR #684) 렌더로 다시 뽑았다. 바뀐 것은 판정 문장
+ * 묶음 div(`ux.epic_20261115_i2.01.*`, class contents)와 묶음을 품은 구획 본문의 간격 클래스(space-y-2 → flex flex-col gap-2)이고
+ * en 은 접힌 근거 보기 안 출처 줄(`source_note`)이 더 붙었다(UXDR-0026·UXDR-0032). 궁합 골든 여덟은 그대로다.
+ * 이 골든은 integration_test/acceptance/fortune-calendar/non-korean-hidden.test.ts(TC-fortune-calendar-051)도 읽는다.
  */
 
 import { existsSync } from "node:fs";
@@ -81,10 +94,18 @@ function isUpdatingSnapshots(): boolean {
   return state.snapshotState?._updateSnapshot === "all";
 }
 
+/**
+ * epic-20261115-2 가 공유 부품에 단 Key 속성(`ux.epic_20261115_2.*`)만 지운 HTML 이다. 요소와 다른 속성은 그대로 둔다.
+ * 그 에픽은 속성만 더했으므로 이 속성을 빼면 골든을 뽑을 때의 렌더와 견줄 수 있다.
+ */
+function withoutShareTagKeys(html: string): string {
+  return html.replace(/ data-ux-key="ux\.epic_20261115_2\.[^"]*"/g, "");
+}
+
 // 골든이 없으면 vitest 가 조용히 새로 쓰므로, -u 가 아닐 때는 파일이 있는지 먼저 단언한다.
 async function expectGolden(html: string, path: string) {
   if (!isUpdatingSnapshots()) expect(existsSync(path), `골든 파일이 없다: ${path}`).toBe(true);
-  await expect(html).toMatchFileSnapshot(path);
+  await expect(withoutShareTagKeys(html)).toMatchFileSnapshot(path);
 }
 
 describe("한국어가 아닌 궁합·결과 페이지", () => {

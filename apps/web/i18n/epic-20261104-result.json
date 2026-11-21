@@ -1,0 +1,40 @@
+{
+  "ko": {
+    "resultSectionGroups": { "self": "나는 어떤 사람", "timing": "시기", "more": "더 보기" },
+    "resultHeader": { "titleWithName": "{nickname}님의 운세" },
+    "resultType": { "link": "유형 풀이 보기" },
+    "resultNext": { "matchButton": "궁합 보러 가기" },
+    "sourceNote": {
+      "label": "따른 문헌",
+      "selfInterpretation": "이 풀이는 이름 있는 명리 문헌에서 규칙을 찾지 못해 교차운세 자체 해석을 따랐어요."
+    },
+    "match": {
+      "typeCardsHeading": "두 사람의 유형",
+      "lockedScoreNote": "궁합을 열면 점수와 총평이 나와요.",
+      "shareTitle": "상대에게 이 궁합 보내기",
+      "shareKakao": "카카오톡으로 보내기",
+      "shareCopy": "링크 복사",
+      "shareNative": "다른 앱으로 보내기",
+      "loading": "궁합을 불러오고 있어요"
+    }
+  },
+  "en": {
+    "resultSectionGroups": { "self": "About you", "timing": "Timing", "more": "More" },
+    "resultHeader": { "titleWithName": "Your fortune, {nickname}" },
+    "resultType": { "link": "See your type" },
+    "resultNext": { "matchButton": "Check our match" },
+    "sourceNote": {
+      "label": "Source",
+      "selfInterpretation": "We couldn't find a rule for this reading in a named saju text, so it follows Crossfate's own interpretation."
+    },
+    "match": {
+      "typeCardsHeading": "Your two types",
+      "lockedScoreNote": "Unlock to see your score and summary.",
+      "shareTitle": "Send this match",
+      "shareKakao": "Share on KakaoTalk",
+      "shareCopy": "Copy link",
+      "shareNative": "Share via another app",
+      "loading": "Loading your match"
+    }
+  }
+}
