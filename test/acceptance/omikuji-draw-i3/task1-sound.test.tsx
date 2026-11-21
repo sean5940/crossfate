@@ -56,7 +56,7 @@ afterEach(() => {
 
 const TITLE = "TC-omikuji-draw-i3-014 소리·진동은 기본 꺼짐이고 켰을 때만 채우는 동안과 결과가 열릴 때 나며 고른 값이 새로고침 뒤에도 남고 진동이 없어도 뽑힌다";
 const TOGGLE = key("01.sound_toggle");
-const HOLD = "ux.omikuji_draw_i4.01.hold_draw";
+const HOLD = key("01.hold_draw");
 
 /** 머리: 저장 키·소리 자산 경로·토글 문구가 계획 값과 같다. */
 function expectHead(): void {

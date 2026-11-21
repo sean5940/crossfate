@@ -6,7 +6,7 @@
 
 import { OMIKUJI_VERSES_KO, type OmikujiVerse } from "@/content/omikuji/verses.ko";
 
-import { OMIKUJI_GRADES, OMIKUJI_GRADE_WEIGHTS, type OmikujiGrade } from "./grades";
+import { OMIKUJI_WEIGHT_TOTAL, gradeForRoll, type OmikujiGrade } from "./grades";
 
 export type RandomSource = () => number;
 
@@ -45,9 +45,6 @@ export interface DrawOutcome {
   verseNo: number;
 }
 
-/** 확률표 합. 만분율이라 10000 이다. */
-const WEIGHT_TOTAL = 10000;
-
 /**
  * 단계를 먼저 고르고 그 단계의 뽑을 수 있는 글(retired 가 아닌 글)에서 한 편을 고른다.
  * 난수는 단계에 한 번, 글에 한 번 쓴다. 번호는 배열 순서가 아니라 글의 `no` 다.
@@ -56,16 +53,7 @@ export function drawOutcome(
   random: RandomSource = cryptoRandom,
   pool: Readonly<Record<OmikujiGrade, readonly OmikujiVerse[]>> = OMIKUJI_VERSES_KO,
 ): DrawOutcome {
-  const roll = uniformInt(random, WEIGHT_TOTAL);
-  let upTo = 0;
-  let grade: OmikujiGrade = OMIKUJI_GRADES[OMIKUJI_GRADES.length - 1] as OmikujiGrade;
-  for (const candidate of OMIKUJI_GRADES) {
-    upTo += OMIKUJI_GRADE_WEIGHTS[candidate];
-    if (roll < upTo) {
-      grade = candidate;
-      break;
-    }
-  }
+  const grade = gradeForRoll(uniformInt(random, OMIKUJI_WEIGHT_TOTAL));
   const drawable = pool[grade].filter((verse) => verse.retired !== true);
   const verse = drawable[uniformInt(random, drawable.length)] as OmikujiVerse;
   return { grade, verseNo: verse.no };

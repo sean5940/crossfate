@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
-import { MOVED_UX_KEYS } from "@/components/omikuji/ux-key";
+import { MOVED_SCREEN_01, MOVED_SCREEN_02_03, MOVED_UX_KEYS } from "@/components/omikuji/ux-key";
 import { OMIKUJI_VERSES_KO } from "@/content/omikuji/verses.ko";
 import { hyungPoolWithClosings } from "@/test-support/omikuji";
 
@@ -45,14 +45,18 @@ function sourceFiles(root: string): string[] {
 describe("omikuji moved keys leave no old strings", () => {
   it("omikuji moved keys leave no old strings", () => {
     expect(MOVED_UX_KEYS.length).toBeGreaterThan(0);
-    const files = [
-      ...sourceFiles(join(REPO_ROOT, "apps/web")),
-      ...sourceFiles(join(REPO_ROOT, "test")),
-      ...sourceFiles(join(REPO_ROOT, "integration_test")),
-    ];
-    expect(files.length).toBeGreaterThan(0);
-    const contents = files.map((file) => [relative(REPO_ROOT, file), readFileSync(file, "utf8")] as const);
+    const readAll = (roots: string[]) =>
+      roots
+        .flatMap((root) => sourceFiles(join(REPO_ROOT, root)))
+        .map((file) => [relative(REPO_ROOT, file), readFileSync(file, "utf8")] as const);
+    const appContents = readAll(["apps/web"]);
+    const allContents = readAll(["apps/web", "test", "integration_test"]);
+    expect(appContents.length).toBeGreaterThan(0);
+    // 이 에픽(epic-20261119)이 옮긴 짝은 `apps/web` 만 본다. 앞 증분 인수 시험(`test`·`integration_test`)은
+    // 시험 수정 요청으로 QA 가 새 Key 로 옮길 때까지 옛 글자를 가진다(ADR-0047 2.5, 에픽 TASK-2 V2).
+    const epicPairs = new Set<unknown>([...MOVED_SCREEN_01, ...MOVED_SCREEN_02_03]);
     for (const pair of MOVED_UX_KEYS) {
+      const contents = epicPairs.has(pair) ? appContents : allContents;
       const holders = contents.filter(([, text]) => text.includes(pair.from)).map(([file]) => file);
       expect(holders, `옛 Key ${pair.from} 가 남은 파일`).toEqual([]);
     }

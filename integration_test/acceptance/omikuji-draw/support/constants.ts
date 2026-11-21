@@ -47,15 +47,18 @@ export const GRADE_NAMES: Readonly<Record<Grade, string>> = {
   daehyung: "대흉",
 };
 export const HYUNG: readonly Grade[] = ["sohyung", "junghyung", "daehyung"];
-/** PRD N절 확률표다. */
+/**
+ * 확률표다. 흉 계열 합 70% 로 바뀐 값이다(epic-20261119 PRD REQ-003·AC-005 의 N절 새 확률표).
+ * 처음 값(대운 10·중운 15·소운 25·보통 30·소흉 12·중흉 6·대흉 2)은 이 에픽의 요구로 대체됐다.
+ */
 export const EXPECTED_SHARE: Readonly<Record<Grade, number>> = {
-  daeun: 0.1,
-  jungun: 0.15,
-  soun: 0.25,
-  botong: 0.3,
-  sohyung: 0.12,
-  junghyung: 0.06,
-  daehyung: 0.02,
+  daeun: 0.0375,
+  jungun: 0.05625,
+  soun: 0.09375,
+  botong: 0.1125,
+  sohyung: 0.42,
+  junghyung: 0.21,
+  daehyung: 0.07,
 };
 
 /** 흉 문구 기준이다(UX-omikuji-draw-02 「흉 문구 기준」). 부분 문자열로 센다. */
@@ -78,22 +81,40 @@ export const GA4_BASE_PARAMS = ["page_location", "page_referrer", "page_title", 
 
 /** UX Key 머리다. 실제 값은 이 머리에 `NN.element` 를 붙인다. */
 export const UX_HEAD = "ux.omikuji_draw.";
+/**
+ * epic-20261119 가 뽑기 화면(01)에서 레지스트리 값으로 옮긴 요소다(ADR-0047 6절, `MOVED_SCREEN_01`).
+ * 옛 요소 이름 → 새 요소 이름이다. 이 요소는 `ux.epic_20261119.01.` 머리로 찾는다.
+ */
+export const E0119_MOVED_01: Readonly<Record<string, string>> = {
+  remaining: "remaining",
+  sound_toggle: "sound_toggle",
+  gauge: "gauge",
+  shake_start: "shake_start",
+  hold_button: "hold_draw",
+  hold_draw: "hold_draw",
+  waiting_message: "waiting_message",
+  fail_message: "fail_message",
+  retry_button: "retry_button",
+  exhausted_message: "sold_out_message",
+  last_result_link: "last_result_link",
+};
+export const E0119_HEAD = "ux.epic_20261119.";
 export const K = {
   pageTitle: `${UX_HEAD}01.page_title`,
-  remaining: `${UX_HEAD}01.remaining`,
+  remaining: `${E0119_HEAD}01.${E0119_MOVED_01.remaining}`,
   wishHint: `${UX_HEAD}01.wish_hint`,
-  gauge: `${UX_HEAD}01.gauge`,
-  shakeStart: `${UX_HEAD}01.shake_start`,
+  gauge: `${E0119_HEAD}01.${E0119_MOVED_01.gauge}`,
+  shakeStart: `${E0119_HEAD}01.${E0119_MOVED_01.shake_start}`,
   shakePrompt: `${UX_HEAD}01.shake_prompt`,
   permissionNote: `${UX_HEAD}01.permission_note`,
   altHint: `${UX_HEAD}01.alt_hint`,
-  holdButton: "ux.omikuji_draw_i4.01.hold_draw",
+  holdButton: `${E0119_HEAD}01.${E0119_MOVED_01.hold_draw}`,
   deniedNotice: `${UX_HEAD}01.denied_notice`,
-  waitingMessage: `${UX_HEAD}01.waiting_message`,
-  failMessage: `${UX_HEAD}01.fail_message`,
-  retryButton: `${UX_HEAD}01.retry_button`,
-  exhaustedMessage: `${UX_HEAD}01.exhausted_message`,
-  lastResultLink: `${UX_HEAD}01.last_result_link`,
+  waitingMessage: `${E0119_HEAD}01.${E0119_MOVED_01.waiting_message}`,
+  failMessage: `${E0119_HEAD}01.${E0119_MOVED_01.fail_message}`,
+  retryButton: `${E0119_HEAD}01.${E0119_MOVED_01.retry_button}`,
+  exhaustedMessage: `${E0119_HEAD}01.${E0119_MOVED_01.exhausted_message}`,
+  lastResultLink: `${E0119_HEAD}01.${E0119_MOVED_01.last_result_link}`,
   gradeName: `${UX_HEAD}02.grade_name`,
   resultArt: `${UX_HEAD}02.result_art`,
   inkArt: `${UX_HEAD}02.ink_art`,

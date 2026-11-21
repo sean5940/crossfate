@@ -34,19 +34,19 @@ describe("drawOutcome", () => {
   it("단계 난수가 누적 확률의 경계에 닿으면 경계 값부터 다음 단계가 된다", () => {
     const cases: ReadonlyArray<[number, OmikujiGrade]> = [
       [0, "daeun"],
-      [999, "daeun"],
-      [1000, "jungun"],
-      [2499, "jungun"],
-      [2500, "soun"],
-      [4999, "soun"],
-      [5000, "botong"],
-      [7999, "botong"],
-      [8000, "sohyung"],
-      [9199, "sohyung"],
-      [9200, "junghyung"],
-      [9799, "junghyung"],
-      [9800, "daehyung"],
-      [9999, "daehyung"],
+      [3749, "daeun"],
+      [3750, "jungun"],
+      [9374, "jungun"],
+      [9375, "soun"],
+      [18749, "soun"],
+      [18750, "botong"],
+      [29999, "botong"],
+      [30000, "sohyung"],
+      [71999, "sohyung"],
+      [72000, "junghyung"],
+      [92999, "junghyung"],
+      [93000, "daehyung"],
+      [99999, "daehyung"],
     ];
 
     const grades = cases.map(([roll]) => drawOutcome(scripted([roll, 0]).random).grade);
@@ -55,7 +55,7 @@ describe("drawOutcome", () => {
   });
 
   it("단계를 먼저 고르고 그 단계의 글을 다음에 골라 난수를 두 번 쓴다", () => {
-    const { random, calls } = scripted([5000, 1]);
+    const { random, calls } = scripted([24000, 1]);
 
     const outcome = drawOutcome(random, {
       ...OMIKUJI_VERSES_KO,
@@ -69,7 +69,7 @@ describe("drawOutcome", () => {
   it("retired 글은 뽑지 않고 글 번호는 배열 순서가 아니라 글의 no 로 낸다", () => {
     const pool = { ...OMIKUJI_VERSES_KO, botong: [verse(10, true), verse(20), verse(30), verse(40)] };
 
-    const picked = [0, 1, 2].map((index) => drawOutcome(scripted([5000, index]).random, pool).verseNo);
+    const picked = [0, 1, 2].map((index) => drawOutcome(scripted([24000, index]).random, pool).verseNo);
 
     expect(picked).toEqual([20, 30, 40]);
   });

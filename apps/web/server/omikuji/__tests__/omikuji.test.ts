@@ -26,7 +26,6 @@ import {
   HYUNG_GRADES,
   OMIKUJI_DAILY_LIMIT,
   OMIKUJI_GRADE_NAMES_KO,
-  OMIKUJI_GRADE_WEIGHTS,
   OMIKUJI_GRADES,
   type OmikujiGrade,
 } from "../grades";
@@ -50,11 +49,6 @@ vi.mock("server-only", () => ({}));
 const TOKEN = "0123456789abcdef0123456789abcdef";
 
 describe("단계 확률표", () => {
-  it("omikuji grade weights sum", () => {
-    expect(OMIKUJI_GRADES.map((grade) => OMIKUJI_GRADE_WEIGHTS[grade])).toEqual([1000, 1500, 2500, 3000, 1200, 600, 200]);
-    expect(OMIKUJI_GRADES.reduce((sum, grade) => sum + OMIKUJI_GRADE_WEIGHTS[grade], 0)).toBe(10000);
-  });
-
   it("단계 이름·하루 한도·발급 기록 칸·보관 일수가 ADR 원문 값과 같다", () => {
     expect(OMIKUJI_GRADES.map((grade) => OMIKUJI_GRADE_NAMES_KO[grade])).toEqual(["대운", "중운", "소운", "보통", "소흉", "중흉", "대흉"]);
     expect(HYUNG_GRADES).toEqual(["sohyung", "junghyung", "daehyung"]);
@@ -585,7 +579,7 @@ describe("실제 문구 풀", () => {
 describe("ADR-0035 6절이 값을 정한 상수", () => {
   it("게이지·센서·요청·그림 상수가 원문 값과 같다", () => {
     expect(SHAKE_NOISE_FLOOR).toBe(3);
-    expect(SHAKE_TARGET).toBe(300);
+    expect(SHAKE_TARGET).toBe(600);
     expect(HOLD_DURATION_MS).toBe(1500);
     expect(SENSOR_SILENCE_MS).toBe(3000);
     expect(INITIAL_SHAKE).toEqual({ last: null, total: 0, gauge: 0 });

@@ -30,6 +30,62 @@ export function uxKeyI5(screen: OmikujiI5Screen, element: "save_status"): string
   return `ux.omikuji_draw_i5.${screen}.${element}`;
 }
 
+/** 이 에픽(epic-20261119)의 UX Key 이름이다 (ADR-0047 6절). 요소 이름은 화면별 레지스트리 값만 받는다. */
+export type EpicKeyScreen = "01" | "02" | "03";
+
+export type EpicKeyElement<S extends EpicKeyScreen> = S extends "01"
+  ? "remaining" | "sound_toggle" | "bucket" | "pulled_stick" | "gauge" | "shake_start" | "hold_draw" | "waiting_message" | "fail_message" | "retry_button" | "sold_out_message" | "last_result_link"
+  : S extends "02"
+    ? "grade_name" | "result_art" | "ink_art" | "reading" | "today_task" | "save_image" | "save_status" | "share_button" | "copy_link" | "redraw" | "main_path" | "not_found_title" | "not_found_link"
+    : "shared_date" | "grade_name" | "ink_art" | "reading_summary" | "join_draw" | "not_found_title" | "not_found_link";
+
+export function uxKeyE20261119<S extends EpicKeyScreen>(screen: S, element: EpicKeyElement<S>): string {
+  return `ux.epic_20261119.${screen}.${element}`;
+}
+
+/** 이 에픽의 UX Key 레지스트리 서른둘이다. 화면 01 열두 개, 02 열세 개, 03 일곱 개다. */
+export const EPIC_20261119_KEYS: readonly string[] = [
+  "ux.epic_20261119.01.remaining",
+  "ux.epic_20261119.01.sound_toggle",
+  "ux.epic_20261119.01.bucket",
+  "ux.epic_20261119.01.pulled_stick",
+  "ux.epic_20261119.01.gauge",
+  "ux.epic_20261119.01.shake_start",
+  "ux.epic_20261119.01.hold_draw",
+  "ux.epic_20261119.01.waiting_message",
+  "ux.epic_20261119.01.fail_message",
+  "ux.epic_20261119.01.retry_button",
+  "ux.epic_20261119.01.sold_out_message",
+  "ux.epic_20261119.01.last_result_link",
+  "ux.epic_20261119.02.grade_name",
+  "ux.epic_20261119.02.result_art",
+  "ux.epic_20261119.02.ink_art",
+  "ux.epic_20261119.02.reading",
+  "ux.epic_20261119.02.today_task",
+  "ux.epic_20261119.02.save_image",
+  "ux.epic_20261119.02.save_status",
+  "ux.epic_20261119.02.share_button",
+  "ux.epic_20261119.02.copy_link",
+  "ux.epic_20261119.02.redraw",
+  "ux.epic_20261119.02.main_path",
+  "ux.epic_20261119.02.not_found_title",
+  "ux.epic_20261119.02.not_found_link",
+  "ux.epic_20261119.03.shared_date",
+  "ux.epic_20261119.03.grade_name",
+  "ux.epic_20261119.03.ink_art",
+  "ux.epic_20261119.03.reading_summary",
+  "ux.epic_20261119.03.join_draw",
+  "ux.epic_20261119.03.not_found_title",
+  "ux.epic_20261119.03.not_found_link",
+];
+
+/** 이 에픽이 뽑기 화면(01)에서 옮긴 옛 Key 짝이다. 옛 문자열은 소스에 글자째 적지 않고 조각을 이어 만든다. */
+export const MOVED_SCREEN_01: readonly { readonly from: string; readonly to: string }[] = [
+  { from: ["ux.omikuji_draw_i4", "01", "hold_draw"].join("."), to: uxKeyE20261119("01", "hold_draw") },
+  { from: ["ux.omikuji_draw", "01", "exhausted_message"].join("."), to: uxKeyE20261119("01", "sold_out_message") },
+];
+export const MOVED_SCREEN_02_03: readonly { readonly from: string; readonly to: string }[] = [];
+
 /**
  * 옛 Key 문자열과 옮긴 Key 문자열의 쌍이다 (ADR-0046 6절). 옛 문자열은 소스에 글자째 적지 않고 조각을 이어 만든다.
  * 소스 훑기 시험이 `from` 이 소스에 남지 않았는지 본다.
@@ -37,4 +93,6 @@ export function uxKeyI5(screen: OmikujiI5Screen, element: "save_status"): string
 export const MOVED_UX_KEYS: readonly { readonly from: string; readonly to: string }[] = [
   { from: ["ux.omikuji_draw", "01", "hold_button"].join("."), to: uxKeyI4("01", "hold_draw") },
   { from: ["ux.omikuji_draw_i3", "02", "save_status"].join("."), to: uxKeyI5("02", "save_status") },
+  ...MOVED_SCREEN_01,
+  ...MOVED_SCREEN_02_03,
 ];
