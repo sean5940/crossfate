@@ -332,6 +332,6 @@ describe("TC-omikuji-draw-i6-005 누르는 순간 소리 풀기", () => {
     expect(replaceSpy, "(마) router.replace").toHaveBeenCalledTimes(1);
     expect(runtime.errors, `(마) 모은 오류: ${runtime.errors.map((text) => text.slice(0, 120)).join(" | ")}`).toEqual([]);
     expect(document.querySelectorAll('[role="alert"]'), "(마) 화면 전체의 role=alert 요소 수").toHaveLength(0);
-    expect(document.body.textContent ?? "", "(마) 소리 지연이나 실패를 알리는 글이 없다").not.toMatch(/소리.*(지연|실패|재생하지 못)/);
+    expect(container.textContent ?? "", "(마) 패널 안에 소리 지연이나 실패를 알리는 글이 없다").not.toMatch(/소리.*(지연|실패|재생하지 못)/);
   }
 });

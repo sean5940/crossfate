@@ -62,7 +62,7 @@ import {
   watchGa4Fetch,
 } from "./support/browser";
 import { findByKeys, oneOfKeys } from "./support/keys";
-import { drawViaPanel } from "./support/tc-helpers";
+import { drawViaPanel, holdToBlob } from "./support/tc-helpers";
 import { flush, pause, placeResultDoubles, press, renderResult, until } from "./support/ui";
 import { makeWorld, seed, sid, type OmikujiTestWorld } from "./support/world";
 
@@ -187,6 +187,8 @@ describe("TC-omikuji-draw-i6-003 공유 이벤트", () => {
     const ga4 = installGa4();
     openResultContext();
     const doubles = placeResultDoubles();
+    // `toBlob` 의 답을 붙잡아 「저장을 마치기 전」 시점을 만든다.
+    const blob = holdToBlob();
     const { world } = await worldWith("sohyung");
     const view = await renderToday(world);
     const save = oneOfKeys(view.container, SAVE_BTN_KEYS, "(가) 저장 버튼");
@@ -200,6 +202,9 @@ describe("TC-omikuji-draw-i6-003 공유 이벤트", () => {
     // (나) 이미지 저장을 마친다
     expect(ga4.eventsNamed("omikuji_share"), "(나) 저장 마침 전 omikuji_share 수").toHaveLength(0);
     await press(save);
+    expect(await until(() => blob.waiting() >= 1), "(나) 붙잡은 toBlob 호출이 있다").toBe(true);
+    expect(ga4.eventsNamed("omikuji_share"), "(나) 누른 직후 저장을 마치기 전 omikuji_share 수").toHaveLength(0);
+    blob.answer("blob");
     await until(() => doubles.download.clicks.length >= 1 && ga4.eventsNamed("omikuji_share").length >= 1);
     expect(ga4.eventsNamed("omikuji_share").map(userParams), "(나) 저장 마침 뒤 omikuji_share").toEqual([{ ...SOHYUNG, method: "image" }]);
     expectShareShape(ga4, "(가)(나)");
