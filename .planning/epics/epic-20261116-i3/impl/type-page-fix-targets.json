@@ -1,0 +1,4206 @@
+{
+  "ko": [
+    {
+      "typeKey": "발산-순환-속전-확장-조기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-순환-속전-확장-조기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-순환-속전-확장-조기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-순환-속전-확장-조기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-순환-속전-확장-조기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-순환-속전-확장-조기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-순환-속전-확장-조기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-순환-속전-확장-조기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-순환-속전-확장-조기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-순환-속전-확장-조기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-순환-속전-확장-조기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-순환-속전-확장-조기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-순환-속전-확장-조기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-순환-속전-확장-조기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-만기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-만기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-만기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-만기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-만기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-만기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-만기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-만기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-만기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-만기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-만기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-만기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-만기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-만기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-조기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-조기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-조기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-조기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-조기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-조기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-조기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-조기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-조기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-조기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-조기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-조기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-조기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-조기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-만기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-만기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-만기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-만기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-만기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-만기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-만기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-만기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-만기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-만기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-만기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-만기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-만기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-만기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-조기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-조기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-조기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-조기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-조기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-조기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-조기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-조기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-조기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-조기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-조기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-조기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-조기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-조기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-만기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-만기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-만기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-만기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-만기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-만기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-만기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-만기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-만기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-만기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-만기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-만기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-만기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-만기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-조기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-조기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-조기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-조기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-조기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-조기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-조기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-조기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-조기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-조기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-조기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-조기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-조기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-조기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-축적-속전-확장-만기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-축적-속전-확장-만기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-축적-속전-확장-만기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-축적-속전-확장-만기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-축적-속전-확장-만기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-축적-속전-확장-만기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-축적-속전-확장-만기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-축적-속전-확장-조기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-축적-속전-확장-조기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-축적-속전-확장-조기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-축적-속전-확장-조기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-축적-속전-확장-조기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-축적-속전-확장-조기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-축적-속전-확장-조기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-축적-속전-확장-조기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-축적-속전-확장-조기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-축적-속전-확장-조기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-축적-속전-확장-조기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-축적-속전-확장-조기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-축적-속전-확장-조기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-축적-속전-확장-조기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-만기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-만기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-만기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-만기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-만기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-만기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-만기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-만기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-만기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-만기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-만기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-만기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-만기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-만기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-조기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-조기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-조기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-조기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-조기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-조기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-조기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-조기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-조기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-조기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-조기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-조기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-조기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-조기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-만기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-만기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-만기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-만기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-만기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-만기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-만기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-만기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-만기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-만기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-만기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-만기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-만기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-만기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-조기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-조기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-조기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-조기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-조기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-조기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-조기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-조기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-조기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-조기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-조기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-조기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-조기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-조기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-만기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-만기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-만기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-만기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-만기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-만기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-만기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-만기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-만기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-만기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-만기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-만기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-만기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-만기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-조기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-조기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-조기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-조기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-조기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-조기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-조기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-조기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-조기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-조기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-조기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-조기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-조기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-조기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-순환-속전-확장-만기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-순환-속전-확장-만기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-순환-속전-확장-만기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-순환-속전-확장-만기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-순환-속전-확장-만기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-순환-속전-확장-만기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-순환-속전-확장-만기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-순환-속전-확장-조기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-순환-속전-확장-조기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-순환-속전-확장-조기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-순환-속전-확장-조기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-순환-속전-확장-조기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-순환-속전-확장-조기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-순환-속전-확장-조기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-순환-속전-확장-조기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-순환-속전-확장-조기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-순환-속전-확장-조기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-순환-속전-확장-조기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-순환-속전-확장-조기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-순환-속전-확장-조기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-순환-속전-확장-조기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-만기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-만기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-만기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-만기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-만기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-만기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-만기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-만기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-만기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-만기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-만기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-만기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-만기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-만기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-조기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-조기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-조기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-조기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-조기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-조기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-조기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-조기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-조기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-조기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-조기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-조기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-조기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-조기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-만기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-만기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-만기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-만기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-만기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-만기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-만기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-만기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-만기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-만기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-만기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-만기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-만기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-만기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-조기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-조기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-조기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-조기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-조기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-조기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-조기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-조기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-조기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-조기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-조기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-조기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-조기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-조기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-만기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-만기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-만기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-만기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-만기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-만기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-만기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-만기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-만기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-만기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-만기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-만기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-만기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-만기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-조기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-조기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-조기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-조기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-조기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-조기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-조기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-조기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-조기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-조기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-조기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-조기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-조기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-조기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-만기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-만기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-만기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-만기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-만기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-만기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-만기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-만기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-만기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-만기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-만기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-만기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-만기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-만기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-조기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-조기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-조기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-조기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-조기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-조기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-조기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-조기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-조기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-조기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-조기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-조기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-조기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-조기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-만기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-만기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-만기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-만기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-만기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-만기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-만기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-만기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-만기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-만기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-만기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-만기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-만기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-만기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-조기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-조기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-조기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-조기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-조기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-조기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-조기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-조기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-조기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-조기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-조기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-조기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-조기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-조기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-만기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-만기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-만기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-만기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-만기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-만기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-만기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-만기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-만기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-만기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-만기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-만기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-만기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-만기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-조기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-조기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-조기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-조기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-조기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-조기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-조기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-조기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-조기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-조기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-조기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-조기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-조기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-조기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-만기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-만기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-만기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-만기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-만기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-만기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-만기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-만기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-만기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-만기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-만기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-만기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-만기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-만기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-조기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-조기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-조기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-조기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-조기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-조기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-조기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-조기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-조기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-조기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-조기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-조기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-조기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-조기",
+      "section": "wealth",
+      "index": 6
+    }
+  ],
+  "en": [
+    {
+      "typeKey": "발산-순환-속전-확장-조기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-순환-속전-확장-조기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-순환-속전-확장-조기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-순환-속전-확장-조기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-순환-속전-확장-조기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-순환-속전-확장-조기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-순환-속전-확장-조기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-순환-속전-확장-조기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-순환-속전-확장-조기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-순환-속전-확장-조기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-순환-속전-확장-조기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-순환-속전-확장-조기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-순환-속전-확장-조기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-순환-속전-확장-조기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-만기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-만기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-만기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-만기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-만기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-만기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-만기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-만기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-만기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-만기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-만기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-만기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-만기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-만기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-조기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-조기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-조기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-조기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-조기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-조기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-조기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-조기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-조기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-조기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-조기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-조기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-조기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-순환-속전-심화-조기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-만기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-만기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-만기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-만기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-만기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-만기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-만기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-만기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-만기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-만기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-만기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-만기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-만기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-만기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-조기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-조기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-조기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-조기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-조기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-조기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-조기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-조기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-조기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-조기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-조기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-조기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-조기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-순환-만전-확장-조기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-만기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-만기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-만기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-만기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-만기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-만기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-만기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-만기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-만기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-만기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-만기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-만기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-만기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-만기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-조기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-조기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-조기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-조기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-조기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-조기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-조기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-조기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-조기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-조기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-조기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-조기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-조기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-순환-만전-심화-조기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-축적-속전-확장-만기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-축적-속전-확장-만기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-축적-속전-확장-만기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-축적-속전-확장-만기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-축적-속전-확장-만기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-축적-속전-확장-만기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-축적-속전-확장-만기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-축적-속전-확장-조기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-축적-속전-확장-조기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-축적-속전-확장-조기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-축적-속전-확장-조기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-축적-속전-확장-조기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-축적-속전-확장-조기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-축적-속전-확장-조기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-축적-속전-확장-조기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-축적-속전-확장-조기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-축적-속전-확장-조기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-축적-속전-확장-조기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-축적-속전-확장-조기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-축적-속전-확장-조기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-축적-속전-확장-조기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-만기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-만기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-만기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-만기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-만기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-만기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-만기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-만기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-만기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-만기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-만기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-만기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-만기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-만기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-조기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-조기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-조기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-조기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-조기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-조기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-조기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-조기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-조기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-조기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-조기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-조기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-조기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-축적-속전-심화-조기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-만기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-만기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-만기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-만기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-만기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-만기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-만기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-만기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-만기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-만기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-만기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-만기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-만기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-만기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-조기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-조기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-조기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-조기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-조기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-조기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-조기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-조기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-조기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-조기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-조기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-조기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-조기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-축적-만전-확장-조기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-만기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-만기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-만기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-만기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-만기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-만기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-만기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-만기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-만기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-만기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-만기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-만기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-만기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-만기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-조기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-조기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-조기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-조기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-조기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-조기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-조기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-조기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-조기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-조기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-조기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-조기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-조기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "발산-축적-만전-심화-조기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-순환-속전-확장-만기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-순환-속전-확장-만기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-순환-속전-확장-만기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-순환-속전-확장-만기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-순환-속전-확장-만기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-순환-속전-확장-만기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-순환-속전-확장-만기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-순환-속전-확장-조기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-순환-속전-확장-조기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-순환-속전-확장-조기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-순환-속전-확장-조기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-순환-속전-확장-조기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-순환-속전-확장-조기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-순환-속전-확장-조기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-순환-속전-확장-조기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-순환-속전-확장-조기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-순환-속전-확장-조기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-순환-속전-확장-조기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-순환-속전-확장-조기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-순환-속전-확장-조기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-순환-속전-확장-조기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-만기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-만기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-만기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-만기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-만기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-만기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-만기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-만기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-만기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-만기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-만기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-만기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-만기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-만기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-조기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-조기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-조기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-조기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-조기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-조기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-조기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-조기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-조기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-조기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-조기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-조기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-조기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-순환-속전-심화-조기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-만기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-만기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-만기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-만기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-만기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-만기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-만기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-만기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-만기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-만기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-만기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-만기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-만기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-만기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-조기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-조기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-조기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-조기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-조기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-조기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-조기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-조기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-조기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-조기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-조기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-조기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-조기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-순환-만전-확장-조기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-만기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-만기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-만기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-만기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-만기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-만기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-만기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-만기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-만기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-만기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-만기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-만기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-만기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-만기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-조기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-조기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-조기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-조기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-조기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-조기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-조기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-조기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-조기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-조기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-조기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-조기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-조기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-순환-만전-심화-조기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-만기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-만기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-만기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-만기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-만기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-만기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-만기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-만기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-만기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-만기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-만기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-만기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-만기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-만기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-조기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-조기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-조기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-조기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-조기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-조기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-조기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-조기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-조기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-조기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-조기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-조기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-조기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-축적-속전-확장-조기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-만기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-만기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-만기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-만기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-만기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-만기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-만기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-만기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-만기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-만기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-만기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-만기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-만기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-만기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-조기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-조기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-조기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-조기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-조기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-조기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-조기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-조기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-조기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-조기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-조기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-조기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-조기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-축적-속전-심화-조기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-만기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-만기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-만기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-만기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-만기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-만기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-만기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-만기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-만기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-만기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-만기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-만기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-만기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-만기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-조기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-조기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-조기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-조기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-조기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-조기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-조기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-조기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-조기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-조기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-조기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-조기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-조기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-축적-만전-확장-조기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-만기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-만기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-만기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-만기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-만기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-만기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-만기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-만기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-만기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-만기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-만기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-만기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-만기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-만기",
+      "section": "wealth",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-조기",
+      "section": "personality",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-조기",
+      "section": "personality",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-조기",
+      "section": "personality",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-조기",
+      "section": "personality",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-조기",
+      "section": "personality",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-조기",
+      "section": "personality",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-조기",
+      "section": "personality",
+      "index": 6
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-조기",
+      "section": "wealth",
+      "index": 0
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-조기",
+      "section": "wealth",
+      "index": 1
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-조기",
+      "section": "wealth",
+      "index": 2
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-조기",
+      "section": "wealth",
+      "index": 3
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-조기",
+      "section": "wealth",
+      "index": 4
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-조기",
+      "section": "wealth",
+      "index": 5
+    },
+    {
+      "typeKey": "축적-축적-만전-심화-조기",
+      "section": "wealth",
+      "index": 6
+    }
+  ]
+}

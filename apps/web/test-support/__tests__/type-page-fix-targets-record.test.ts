@@ -12,7 +12,7 @@ import { describe, expect, it } from "vitest";
 import { typePageFixTargets } from "../../../../packages/narrate/src/subtypes/type-page-fixes";
 
 const RECORD_PATH = fileURLToPath(
-  new URL("../../../../.planning/epics/epic-20261116-i2/impl/type-page-fix-targets.json", import.meta.url),
+  new URL("../../../../.planning/epics/epic-20261116-i3/impl/type-page-fix-targets.json", import.meta.url),
 );
 
 const record = JSON.parse(readFileSync(RECORD_PATH, "utf8")) as { ko: unknown; en: unknown };
