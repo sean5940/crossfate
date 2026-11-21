@@ -59,6 +59,17 @@ export function drawStageReducer(state: DrawStageState, event: DrawStageEvent): 
   }
 }
 
+/**
+ * 결과 효과음·진동을 지금 내야 하는지 낸다 (ADR-0050 6절).
+ * 스텁이다. 구현 task 가 `next.stage === 'done' && prev.stage !== 'done' && !alreadyFired` 로 채운다.
+ */
+export function resultEffectsDue(prev: DrawStageState, next: DrawStageState, alreadyFired: boolean): boolean {
+  void prev;
+  void next;
+  void alreadyFired;
+  return false;
+}
+
 /** 흔들기 시작에서 잰 경과(ms)에서 흔들림이 끝나는 때까지 남은 ms 다. 흔들림은 적어도 4번 오가고 한 번을 마저 오간 끝에서 선다. */
 export function shakeEndDelayMs(elapsedMs: number): number {
   const elapsed = Math.max(0, elapsedMs);
