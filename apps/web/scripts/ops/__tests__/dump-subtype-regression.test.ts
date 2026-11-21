@@ -31,6 +31,7 @@ const emptyLocale = Object.fromEntries(TYPE_KEYS.map((typeKey) => [typeKey, empt
 
 const emptyBase = (baseCommit: string): SubtypeRegressionBase => ({
   baseCommit,
+  sourceCommit: baseCommit,
   referenceTime: "2026-11-17T00:00:00+09:00",
   nodeVersion: PINNED_NODE_VERSION,
   platform: "test",
@@ -39,6 +40,7 @@ const emptyBase = (baseCommit: string): SubtypeRegressionBase => ({
   compat: {},
   typePages: {},
   typePageSentences: { ko: emptyLocale, en: emptyLocale },
+  typePageMeta: { ko: {}, en: {} },
   acceptanceTestSha256: {},
   subAxisIds: [],
   typeKeys: [],
