@@ -20,7 +20,7 @@ superseded-by: null
 
 ## 판정 요약
 
-- 만드는 것: 자동 TC 열일곱(001~017)의 인수 테스트를 `test/acceptance/epic-20261119-i2/` 에 쓴다. 앞 증분 시험의 옛 Key 를 새 접두로 바꾼다. 진동 대역 `stubVibrate()` 를 시험 도우미에 더한다.
+- 만드는 것: 자동 TC 열일곱(001~017)의 인수 테스트를 `test/acceptance/epic-20261119-i2/` 에 쓴다. 앞 증분 시험의 옛 Key 를 새 접두로 바꾼다. 진동 대역 `stubVibrate()` 를 새 시험 폴더의 지원 파일에 둔다.
 - 지금 판정할 것: TC-016(라) 소진(409)의 남은 횟수 기대값이 테스트 계획 원문과 화면 명세에서 서로 다르다. 이 시험은 그 숫자를 견주지 않는다.
 - 남은 위험: 앞 증분 시험 다섯 곳이 흉 결과에서 본편 길을 찾는다. 구현 task 가 흉 결과에서 본편 길을 빼면 그 시험이 red 가 된다.
 
@@ -32,7 +32,7 @@ superseded-by: null
 
 - A1: 바꿀 파일이 많고 batch 가 여럿이라 이 세션이 시험 작성을 전경 subagent 다섯에 나눠 맡겼다(옛 Key 정리 하나, TC 묶음 넷). 구현 코드는 읽지 않았다.
 - A2: 앞 증분 도우미(`test/acceptance/epic-20261119/support/*`, `omikuji-draw-i5/support/*`)는 import 로 재사용했다. 그 파일은 옛 Key 이름 바꾸기 외에는 바꾸지 않았다.
-- A3: `apps/web/test-support/omikuji.ts` 는 `stubVibrate()` 만 더했다. 기존 도우미 시그니처는 그대로다.
+- A3: `stubVibrate()` 는 `test/acceptance/epic-20261119-i2/support/vibrate.ts` 에 둔다. 처음에는 `apps/web/test-support/omikuji.ts` 에 더했으나 그 경로가 이 역할의 소유 밖이라 검증이 막았다(task 명세 2절의 대비책). 그 파일은 base 와 같게 되돌렸다.
 - A4: qmd MCP 가 연결에 실패해 Read 와 단일 경로 Grep 으로 조사했다.
 - A5: TC-010 의 본편 길 Key 는 새 값, 옛 값(조각 이어 붙이기), 앞 증분 Key `ux.omikuji_draw_i3.02.saju_cta` 중 정확히 하나가 있으면 통과한다. 지금 앱이 본편 길을 마지막 Key 로 그려서 `baseline: green` 이 서려면 이 값이 필요했다.
 - A6: TC-015~017 은 소리·진동·`callLog` 를 첫 발급 요청이 나간 시각 `t0` 부터 센다. 지금 앱이 꾹 누르는 동안에도 흔들기 소리·진동을 내기 때문이다. 소리는 무음이 아닌 재생만 센다.
@@ -60,7 +60,7 @@ superseded-by: null
 | `test/acceptance/epic-20261119-i2/tc-015-effects-at-done.test.tsx` | 추가 | TC-015 |
 | `test/acceptance/epic-20261119-i2/tc-016-effects-off-failure.test.tsx` | 추가 | TC-016 |
 | `test/acceptance/epic-20261119-i2/tc-017-reduced-motion-effects.test.tsx` | 추가 | TC-017 |
-| `apps/web/test-support/omikuji.ts` | 수정 | `stubVibrate()` 추가 |
+| `test/acceptance/epic-20261119-i2/support/vibrate.ts` | 추가 | `stubVibrate()` 진동 대역. TC-015~017 이 import 한다 |
 | `test/acceptance/epic-20261119/support/kit.ts`, `support/constants.ts` | 수정 | 옛 Key 를 새 접두로 이름만 바꿈 |
 | `test/acceptance/epic-20261119/tc-002`·`tc-005`·`tc-009`·`tc-010`·`tc-011`·`tc-012`·`tc-014`·`tc-015`·`tc-016`·`tc-017` | 수정 | 옛 Key 이름 바꿈. tc-002·tc-017 은 흉 결과의 본편 길 기대를 0개로 |
 | `test/acceptance/omikuji-draw-i2/env.test.ts`, `support/constants.ts` | 수정 | 옛 Key 이름 바꿈 |
@@ -79,7 +79,7 @@ superseded-by: null
 | V3 | 통과 | `corepack pnpm test test/acceptance/epic-20261119-i2` JSON 리포트: 17건 수집, 실패 13건이 모두 `AssertionError`, 통과 넷은 004·007·010·013, skip·todo 0건, 수집 오류 0건. TC-014 는 새 Key 요소 개수 단언으로 red 다 |
 | V4 | 통과 | `it` 이름 17개가 모두 `TC-epic-20261119-i2-<NNN>` 로 시작한다. 파일 머리가 001·008·011·012·013 은 `node` 이고 나머지는 `jsdom` 이다 |
 | V5 | 통과 | `ux\.epic_20261119\.` 검색이 `test/`·`integration_test/` 에서 0건이다 |
-| V6 | 확인 필요 | 변경 경로가 `test/`·`integration_test/`·`apps/web/test-support/` 와 이 구현 문서뿐이다. `integration_test/` 는 task 명세 V6 의 두 경로 밖이다(옛 Key 상수 한 파일) |
+| V6 | 확인 필요 | 변경 경로가 `test/`·`integration_test/` 와 이 구현 문서뿐이다(`apps/web/` 는 바꾸지 않는다). `integration_test/` 는 task 명세 V6 의 두 경로 밖이다(옛 Key 상수 한 파일) |
 
 테스트 칸(파일과 결함 종류):
 
@@ -121,6 +121,7 @@ superseded-by: null
 
 ## 7. 발견 목록
 
+- 시험 도우미 경로: `apps/web/test-support/omikuji.ts` 는 QA 소유 밖이라 `stubVibrate()` 를 `test/acceptance/epic-20261119-i2/support/vibrate.ts` 에 두었다. 구현 task 가 도우미를 `test-support` 로 올리고 싶으면 그 쪽에서 옮긴다.
 - 계획 불일치: TC-016(라) 소진(409)의 남은 횟수가 계획 원문은 3 이고 화면 명세는 0 이며 지금 앱도 0 이다. 시험은 이 숫자를 견주지 않고 효과 0·이동 0·소진 안내만 견준다.
 - 앱 Key 가 아직 옛 값이다: 뽑기 화면에 앞 증분 Key 여섯이 남아 있고 본편 길은 `ux.omikuji_draw_i3.02.saju_cta` 로 그려진다. 앞 에픽의 이름 바꾸기가 앱에 다 들어가지 않았다. TC-002·003·005·006·009·011·014~017 이 이 때문에 red 다.
 - 앞 증분 시험 다섯 곳이 흉 결과에서 본편 길을 찾는다. 이 시험 task 는 네 갈래 밖이라 고치지 않았다. 흉 결과에서 본편 길을 빼면 red 가 된다.

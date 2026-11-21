@@ -19,7 +19,8 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { HOLD_ADVANCE_MS, stubAudio, stubVibrate } from "@/test-support/omikuji";
+import { HOLD_ADVANCE_MS, stubAudio } from "@/test-support/omikuji";
+import { stubVibrate } from "./support/vibrate";
 
 import { DAY0, T0 } from "../epic-20261119/support/constants";
 import {
