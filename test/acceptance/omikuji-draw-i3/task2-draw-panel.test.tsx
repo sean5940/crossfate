@@ -29,7 +29,7 @@ import { HOLD_ADVANCE_MS } from "@/test-support/omikuji";
 import { clearAllCookies, freshDocument, ga4Total, installRequestCounters, resetAnalyticsDoubles, viewEventCount } from "../../../integration_test/acceptance/epic-20261102/support/ga4-count";
 import { installResizeObserverStub, resetResizeObserverStub } from "../epic-20261102/support/consent-render";
 
-import { BIRTH_TEXT, DAY0, GRADES, GRADE_NAMES, SHARE_ID_RE, WISH_TEXT, i2Key, key, oldKey, resultPathOf } from "./support/constants";
+import { BIRTH_TEXT, DAY0, GRADES, GRADE_NAMES, SHARE_ID_RE, WISH_TEXT, i2Key, key, legacyKey, oldKey, resultPathOf } from "./support/constants";
 import { fakeServer, resetFakeServers, type FakeServer } from "./support/fake-server";
 import { installGa4, userParams, type Ga4Double } from "./support/ga4";
 import { allByKey, norm, textOf } from "./support/helpers";
@@ -78,7 +78,7 @@ afterEach(() => {
   clearAllCookies();
 });
 
-const HOLD = "ux.omikuji_draw_i4.01.hold_draw";
+const HOLD = key("01.hold_draw");
 
 /** `key` 요소 하나를 낸다. 없으면 단언 실패로 멈춘다. */
 function one(root: ParentNode, elementKey: string, label: string): Element {
@@ -136,7 +136,7 @@ function requestKeyOf(server: FakeServer, index: number): unknown {
 function expectNoOldFailKeys(container: HTMLElement, label: string): void {
   for (const element of ["01.waiting_message", "01.fail_message", "01.retry_button"]) {
     expect(allByKey(container, i2Key(element)), `${label} 옛 i2 Key ${i2Key(element)} 개수`).toHaveLength(0);
-    expect(allByKey(container, oldKey(element)), `${label} 첫 증분 Key ${oldKey(element)} 개수`).toHaveLength(0);
+    expect(allByKey(container, legacyKey(element)), `${label} 첫 증분 Key ${legacyKey(element)} 개수`).toHaveLength(0);
   }
 }
 

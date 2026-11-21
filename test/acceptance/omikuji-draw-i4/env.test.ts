@@ -208,7 +208,9 @@ describe("env: 상수와 순수 도우미", () => {
     expect(k4("02.redraw_past")).toBe("ux.omikuji_draw_i4.02.redraw_past");
     expect(o3("02.todo_line")).toBe("ux.omikuji_draw_i3.02.todo_line");
     expect(i2("03.reading_summary")).toBe("ux.omikuji_draw_i2.03.reading_summary");
-    expect(old01("remaining")).toBe("ux.omikuji_draw.01.remaining");
+    expect(old01("wish_hint")).toBe("ux.omikuji_draw.01.wish_hint");
+    // epic-20261119 가 옮긴 뽑기 화면 요소는 새 레지스트리 머리를 붙인다.
+    expect(old01("remaining")).toBe("ux.epic_20261119.01.remaining");
   });
 
   it("env: KST 자정 경계 두 시각은 UTC 날짜가 같고 KST 날짜는 하루 차이다", () => {

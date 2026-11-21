@@ -50,9 +50,28 @@ export const I3_KEY_HEAD = "ux.omikuji_draw_i3.";
 export const I2_KEY_HEAD = "ux.omikuji_draw_i2.";
 export const OLD_KEY_HEAD = "ux.omikuji_draw.";
 
-/** `k4('02.redraw_past')` 는 `ux.omikuji_draw_i4.02.redraw_past` 이다. */
+/**
+ * epic-20261119 가 뽑기 화면(01)에서 옮긴 요소다. 옛 요소 이름 → 새 요소 이름이고 `ux.epic_20261119.01.` 머리로 찾는다.
+ * `old01`·`k4` 가 이 표를 거친다.
+ */
+const E0119_MOVED_01: Readonly<Record<string, string>> = {
+  remaining: "remaining",
+  sound_toggle: "sound_toggle",
+  gauge: "gauge",
+  shake_start: "shake_start",
+  hold_button: "hold_draw",
+  hold_draw: "hold_draw",
+  waiting_message: "waiting_message",
+  fail_message: "fail_message",
+  retry_button: "retry_button",
+  exhausted_message: "sold_out_message",
+  last_result_link: "last_result_link",
+};
+
+/** `k4('02.redraw_past')` 는 `ux.omikuji_draw_i4.02.redraw_past` 이다. 이 에픽(epic-20261119)이 옮긴 뽑기 화면 요소는 `ux.epic_20261119.01.*` 이다. */
 export function k4(nnElement: string): string {
-  return `${I4_KEY_HEAD}${nnElement}`;
+  const moved = nnElement.startsWith("01.") ? E0119_MOVED_01[nnElement.slice(3)] : undefined;
+  return moved === undefined ? `${I4_KEY_HEAD}${nnElement}` : `ux.epic_20261119.01.${moved}`;
 }
 
 /** `o3('02.todo_line')` 은 `ux.omikuji_draw_i3.02.todo_line` 이다. 앞 증분 결과 화면 요소와 옮겨 간 Key 의 옛 이름에 쓴다. */
@@ -65,9 +84,10 @@ export function i2(nnElement: string): string {
   return `${I2_KEY_HEAD}${nnElement}`;
 }
 
-/** `old01('remaining')` 은 `ux.omikuji_draw.01.remaining` 이다. 첫 증분 뽑기 화면 요소에 쓴다. */
+/** `old01('wish_hint')` 는 `ux.omikuji_draw.01.wish_hint` 이다. 첫 증분 뽑기 화면 요소에 쓴다. 이 에픽(epic-20261119)이 옮긴 요소는 `ux.epic_20261119.01.*` 이다. */
 export function old01(element: string): string {
-  return `${OLD_KEY_HEAD}01.${element}`;
+  const moved = E0119_MOVED_01[element];
+  return moved === undefined ? `${OLD_KEY_HEAD}01.${element}` : `ux.epic_20261119.01.${moved}`;
 }
 
 /** 단계 파일 이름이다. 기대 경로는 `'/omikuji/ink/' + INK_FILE[g] + INK_EXT` 이다. */

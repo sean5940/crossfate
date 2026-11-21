@@ -286,9 +286,9 @@ describe("TC-omikuji-draw-007 단계 비율과 기록 칸", () => {
   function expectHead007(): void {
     expect([...OMIKUJI_GRADES]).toEqual([...GRADES]);
     for (const grade of GRADES) {
-      expect(OMIKUJI_GRADE_WEIGHTS[grade] / 10000, `가중치 ${grade}`).toBeCloseTo(EXPECTED_SHARE[grade], 10);
+      expect(OMIKUJI_GRADE_WEIGHTS[grade] / 100000, `가중치 ${grade}`).toBeCloseTo(EXPECTED_SHARE[grade], 10);
     }
-    expect(GRADES.reduce((sum, grade) => sum + OMIKUJI_GRADE_WEIGHTS[grade], 0)).toBe(10000);
+    expect(GRADES.reduce((sum, grade) => sum + OMIKUJI_GRADE_WEIGHTS[grade], 0)).toBe(100000);
     expect([...OMIKUJI_DRAW_COLUMNS]).toEqual([...COLUMNS]);
   }
 
