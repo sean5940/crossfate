@@ -12,6 +12,7 @@ import type { ResultBodyModel } from "@/server/result-view/assemble";
 import { variantOfSource } from "@/server/result-view/subtypes";
 import { traitAxisOfSource } from "@/server/result-view/timing-item";
 
+import type { ResultBodyLayout } from "./layout";
 import { FoldedSectionList } from "./FoldedSectionList";
 import type { FoldedSectionGroupProps, FoldedSectionProps } from "./FoldedSectionList";
 import { SectionSentences } from "./SectionSentences";
@@ -34,6 +35,8 @@ export interface ResultBodyProps {
   rewardCard?: JSX.Element | null;
   /** 구획 목록 다음 덩어리. null 이면 모델대로 창작자는 반응 목록, 다른 브라우저는 시기 블록을 그린다. */
   afterSections: JSX.Element | null;
+  /** 폭 1024 이상 배치(UXDR-0043). 선택 칸이고 아직 그리지 않는다. */
+  layout?: ResultBodyLayout;
 }
 
 /** 화면 로캘의 유형 풀이 링크 글이다. ko·en 밖 로캘은 그 로캘 파일에서 읽는다. */
