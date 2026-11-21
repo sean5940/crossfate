@@ -129,7 +129,8 @@ function tc001Item2(): void {
 function tc001Item3(): void {
   expect(Array.isArray(MOVED_UX_KEYS), "(3) MOVED_UX_KEYS 가 배열이다").toBe(true);
 
-  const pairs = (Array.isArray(MOVED_UX_KEYS) ? MOVED_UX_KEYS : []).filter((pair) => pair.from === OLD_HOLD && pair.to === NEW_HOLD);
+  // 도착 값은 이 증분(epic-20261119-i2)이 옮긴 현재 단추 Key 다. ADR-0050 2.6 이 `MOVED_UX_KEYS` 의 `to` 를 모두 새 목록 안으로 정한다.
+  const pairs = (Array.isArray(MOVED_UX_KEYS) ? MOVED_UX_KEYS : []).filter((pair) => pair.from === OLD_HOLD && pair.to === CURRENT_HOLD);
   expect(pairs, "(3) 옛 단추 Key → 현재 단추 Key 쌍").toHaveLength(1);
 }
 

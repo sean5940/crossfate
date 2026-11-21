@@ -36,6 +36,7 @@ superseded-by: null
 - A4: qmd MCP 가 연결에 실패해 Read 와 단일 경로 Grep 으로 조사했다.
 - A5: TC-010 의 본편 길 Key 는 새 값, 옛 값(조각 이어 붙이기), 앞 증분 Key `ux.omikuji_draw_i3.02.saju_cta` 중 정확히 하나가 있으면 통과한다. 지금 앱이 본편 길을 마지막 Key 로 그려서 `baseline: green` 이 서려면 이 값이 필요했다.
 - A6: TC-015~017 은 소리·진동·`callLog` 를 첫 발급 요청이 나간 시각 `t0` 부터 센다. 지금 앱이 꾹 누르는 동안에도 흔들기 소리·진동을 내기 때문이다. 소리는 무음이 아닌 재생만 센다.
+- A8: TC-009 의 「오늘 해 볼 일」 글 비교는 `toContain` 이다. 화면 글이 `오늘 해 볼 일: <문구 풀 글>` 꼴이라 원문의 「같다」 를 그대로 견줄 수 없다. 단계 이름 비교도 `toContain` 이다.
 - A7: TC-014·016(가)는 `t0 + 1120` 을 거쳐 `t0 + 2380` 으로 간다. 한 번에 뛰면 막대 단계 타이머가 늦게 걸려 이동이 밀린다.
 
 ## 2. 영향 파일
@@ -114,7 +115,7 @@ superseded-by: null
   - `omikuji-draw-i3/env.test.ts`: 옛 Key 도우미 값 이름 바꿈
   - `omikuji-draw-i3/task2-result.test.tsx`: 흉 결과 본편 길 0개
   - `omikuji-draw-i4/env.test.ts`: 옛 Key 도우미 값 이름 바꿈
-  - `omikuji-draw-i5/task1-keys-verses.test.ts`: 옛 Key 이름 바꿈
+  - `omikuji-draw-i5/task1-keys-verses.test.ts`: 옛 Key 이름 바꿈과 `MOVED_UX_KEYS` 단추 짝의 도착 값을 현재(새 접두) 단추 Key 로 고침(TC-011(5)가 모든 `to` 를 새 목록 안으로 요구해서 옛 도착 값과 서로 막는다)
 
 게이트: `GATE_VERIFY_RESULT=green checks=5 sha=f259954b`(설치·단위 테스트·타입 검사·린트·빌드).
 
