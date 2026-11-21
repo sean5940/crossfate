@@ -32,8 +32,13 @@ vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 
 // ---- TC-omikuji-draw-i5-001 ----
 
-/** 현재 꾹 눌러서 뽑기 단추 Key 다(테스트 안 독립 상수). */
+/** 첫 증분 단추 Key 가 이 증분 앞에서 한 번 옮겨 간 값이다(테스트 안 독립 상수). 옮긴 Key 쌍의 `to` 다. */
 const NEW_HOLD = "ux.omikuji_draw_i4.01.hold_draw";
+/**
+ * 지금 꾹 눌러서 뽑기 단추 Key 다(테스트 안 독립 상수). epic-20261119 가 단추 Key 를 한 번 더 옮겼다(ADR-0047 6절).
+ * 인수 시험이 단추를 찾는 값이라 (2)가 이 값이 시험에 나온 횟수를 센다.
+ */
+const CURRENT_HOLD = "ux.epic_20261119.01.hold_draw";
 
 const SELF = fileURLToPath(import.meta.url);
 const REPO_ROOT = fileURLToPath(new URL("../../../", import.meta.url));
@@ -116,7 +121,7 @@ function tc001Item2(): void {
     const files = [...sourceFiles(join(REPO_ROOT, "test/acceptance")), ...sourceFiles(join(REPO_ROOT, "integration_test/acceptance"))];
     expect(files.length, "(2) 훑은 파일 수").toBeGreaterThan(0);
 
-    const count = files.reduce((sum, file) => sum + occurrences(readFileSync(file, "utf8"), NEW_HOLD), 0);
+    const count = files.reduce((sum, file) => sum + occurrences(readFileSync(file, "utf8"), CURRENT_HOLD), 0);
     expect(count, "(2) 인수 시험·헬퍼에 현재 단추 Key 가 나온 횟수").toBeGreaterThanOrEqual(1);
   }
 }

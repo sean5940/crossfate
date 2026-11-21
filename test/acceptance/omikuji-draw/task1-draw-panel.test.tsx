@@ -80,10 +80,19 @@ async function pause(ms: number): Promise<void> {
   });
 }
 
-/** 조건이 참이 될 때까지 최대 1초 기다린다. 끝내 거짓이면 거짓을 돌려주고 단언은 부른 쪽이 한다. */
+/**
+ * 조건이 참이 될 때까지 최대 6초 기다린다. 끝내 거짓이면 거짓을 돌려주고 단언은 부른 쪽이 한다.
+ * 뽑기 연출(흔들림 한 바퀴 이상 + 막대 단계, 최대 2.4초 안팎, epic-20261119 ADR-0047)이 끝나야 결과로 이동해서 처음 1초에서 늘렸다.
+ * 가짜 타이머가 켜져 있으면 연출 타이머가 저절로 흐르지 않아서 한 바퀴마다 가짜 시각을 100ms 앞당긴다.
+ */
 async function until(predicate: () => boolean | Promise<boolean>): Promise<boolean> {
-  for (let i = 0; i < 40; i += 1) {
+  for (let i = 0; i < 240; i += 1) {
     if (await predicate()) return true;
+    if (vi.isFakeTimers()) {
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(100);
+      });
+    }
     await pause(25);
   }
   return predicate();

@@ -95,8 +95,32 @@ export const OLD_KEY_HEAD = "ux.omikuji_draw.";
 /** omikuji-draw-i4 가 이름을 옮긴 Key 다(ADR-0044 2.6). 이 요소는 `ux.omikuji_draw_i4.` 머리로 찾는다. */
 const MOVED_TO_I4 = new Set(["01.sound_toggle", "02.grade_name", "02.result_art", "02.ink_art", "02.reading", "02.save_image", "02.redraw", "02.not_found_title", "02.not_found_link"]);
 
-/** `key('02.share_url')` 은 `ux.omikuji_draw_i3.02.share_url` 이다. */
+/**
+ * epic-20261119 가 뽑기 화면(01)에서 옮긴 요소다. 옛 요소 이름 → 새 요소 이름이고 `ux.epic_20261119.01.` 머리로 찾는다.
+ * 이 파일은 다른 증분 도우미를 읽지 않아 같은 표를 여기에도 둔다.
+ */
+const E0119_MOVED_01: Readonly<Record<string, string>> = {
+  remaining: "remaining",
+  sound_toggle: "sound_toggle",
+  gauge: "gauge",
+  shake_start: "shake_start",
+  hold_button: "hold_draw",
+  hold_draw: "hold_draw",
+  waiting_message: "waiting_message",
+  fail_message: "fail_message",
+  retry_button: "retry_button",
+  exhausted_message: "sold_out_message",
+  last_result_link: "last_result_link",
+};
+
+function movedTo0119(nnElement: string): string | undefined {
+  return nnElement.startsWith("01.") ? E0119_MOVED_01[nnElement.slice(3)] : undefined;
+}
+
+/** `key('02.share_url')` 은 `ux.omikuji_draw_i3.02.share_url` 이다. 이 에픽(epic-20261119)이 옮긴 뽑기 화면 요소는 `ux.epic_20261119.01.*` 이다. */
 export function key(nnElement: string): string {
+  const moved = movedTo0119(nnElement);
+  if (moved !== undefined) return `ux.epic_20261119.01.${moved}`;
   return `${MOVED_TO_I4.has(nnElement) ? "ux.omikuji_draw_i4." : KEY_HEAD}${nnElement}`;
 }
 
@@ -107,5 +131,11 @@ export function i2Key(nnElement: string): string {
 
 /** `oldKey('01.remaining')` 은 `ux.omikuji_draw.01.remaining` 이다. 첫 증분 뽑기 화면 Key 에 쓴다. */
 export function oldKey(nnElement: string): string {
+  const moved = movedTo0119(nnElement);
+  return moved === undefined ? `${OLD_KEY_HEAD}${nnElement}` : `ux.epic_20261119.01.${moved}`;
+}
+
+/** `legacyKey('01.waiting_message')` 는 첫 증분 머리를 그대로 붙인 `ux.omikuji_draw.01.waiting_message` 이다. 옮겨 간 옛 Key 가 화면에 없는지 볼 때 쓴다. */
+export function legacyKey(nnElement: string): string {
   return `${OLD_KEY_HEAD}${nnElement}`;
 }
