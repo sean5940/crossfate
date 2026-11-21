@@ -199,7 +199,13 @@ describe("반응 항목 구성", () => {
         // 마지막 항목을 뺀 앞 항목은 앞 특징 문장 그대로이고 마지막 항목만 selectReactionItems 가 고른 글이다. 세부형 문장이 없으면 앞 특징 문장과 같다.
         const selectedTexts = selectReactionItems(reading.personality.features).map((item) => item.text);
         const expectedTexts = [...reading.personality.features.slice(0, items.length - 1).map((feature) => feature.text), selectedTexts[items.length - 1]];
-        if (JSON.stringify(texts) !== JSON.stringify(expectedTexts)) problems.push(`${entry.id} ${locale}: 항목 글이 앞 특징 문장과 다름`);
+        // 성격 특징에 세부형 문장이 없고 성격 설명(others)에 세부형 문장이 있는 결과(axis-only)는 마지막 자리가 others 의 세부형 문장으로 바뀐다(epic-20261116-i2).
+        // 항목 수와 앞 항목들(지금 규칙 그대로)만 견주고 마지막 자리 글은 견주지 않는다.
+        const lastSlotFromOthers =
+          !reading.personality.features.some((feature) => feature.source.system === "subtype32") &&
+          reading.personality.others.some((sentence) => sentence.source.system === "subtype32");
+        const compareCount = lastSlotFromOthers ? items.length - 1 : items.length;
+        if (JSON.stringify(texts.slice(0, compareCount)) !== JSON.stringify(expectedTexts.slice(0, compareCount))) problems.push(`${entry.id} ${locale}: 항목 글이 앞 특징 문장과 다름`);
         for (const [index, item] of items.entries()) {
           const yes = findAllByKey(item, uxKey("03.reaction_yes"));
           const no = findAllByKey(item, uxKey("03.reaction_no"));

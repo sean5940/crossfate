@@ -37,6 +37,7 @@ function modelWith(
     ],
     typeBlock: { name: "유형 이름", imageSrc: "/types/a.jpg", imageAlt: "유형 그림", href: "/type/sample" },
     reactions: reactions ? { items: ITEMS, saved: {} } : null,
+    reactionViewVariant: reactions ? "t01-1" : null,
     timing: { band: "mid", text: "시기 문장", itemKey: "axis_e2:mid:0", axis: "E2" },
     sections: [SENTENCE_SECTION, CUSTOM_SECTION],
     luckDeepEntryShown: false,

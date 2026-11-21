@@ -96,6 +96,20 @@ describe("결과 본문 모델 조립", () => {
     });
   });
 
+  it("반응 항목이 있는 창작자 모델만 reaction_view 의 variant 로 결과의 세부형 코드를 싣는다", () => {
+    expect(assemble(readingWith(6), { isCreator: true }).reactionViewVariant).toBe("t01-1");
+    expect(assemble(readingWith(6), { isCreator: false }).reactionViewVariant).toBeNull();
+    expect(assemble(readingWith(2), { isCreator: true }).reactionViewVariant).toBeNull();
+  });
+
+  it("마지막 반응 항목이 others 의 세부형 문장으로 바뀌어도 본문에는 자리를 내준 특징 문장이 남는다", () => {
+    const subtypeOther: ReadingSentence = { text: "세부형0", source: { system: "subtype32", verdict: "t01-1", slot: 0 } };
+    const reading = readingWith(6, { personality: { features: sentences("특징", 6), others: [subtypeOther, ...sentences("기타", 1)] } });
+    const model = assemble(reading, { isCreator: true });
+    expect(model.reactions?.items.map((i) => i.text)).toEqual(["특징0", "특징1", "특징2", "세부형0"]);
+    expect(model.sections[0]).toMatchObject({ sentences: ["특징3", "특징4", "특징5", "기타0"] });
+  });
+
   it("창작자가 아니면 반응 묶음이 없고 특징 전체가 성격 설명 구획에 담긴다", () => {
     const model = assembleResultBody({
       reading: readingWith(6),
@@ -603,6 +617,7 @@ describe("구획 끼우기", () => {
     stickyBuyBarShown: false,
     sectionGroups: [],
     reactions: null,
+    reactionViewVariant: null,
     timing: { band: "mid", text: "", itemKey: "axis_e2:mid:0", axis: "E2" },
     sections: [
       { id: PERSONALITY_SECTION_ID, title: "성격", kind: "custom" },

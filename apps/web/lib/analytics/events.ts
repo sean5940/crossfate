@@ -11,7 +11,7 @@ import { TRAIT_AXES } from "@/server/result-view/timing-item";
 import type { TraitAxis } from "@/server/result-view/timing-item";
 import { RESULT_SECTION_KEYS } from "@/server/result-view/section-groups";
 import type { ResultSectionKey } from "@/server/result-view/section-groups";
-import { SUBTYPE_SENTENCE_CODES } from "@/server/result-view/subtypes";
+import { SUBTYPE_CODES } from "@/server/result-view/subtypes";
 import type { SubtypeCode } from "@/server/result-view/subtypes";
 // 타입만 가져온다. 컴파일 때 지워지므로 서버 전용 모듈과 클라이언트 컴포넌트가 번들에 끌려오지 않는다.
 import type { MatchShareMethod, MatchShareState } from "@/components/ShareBar";
@@ -41,6 +41,8 @@ export interface AnalyticsEventParamMap {
   // 세부형 문장 항목만 variant 에 그 결과 세부형 코드를 단다.
   trait_feedback: { axis: TraitAxis; value: "yes" | "no"; variant?: SubtypeCode };
   result_section_open: { section: ResultSectionKey };
+  // 반응 항목 묶음이 그려졌을 때 한 번. variant 는 그 결과의 세부형 코드다.
+  reaction_view: { variant: SubtypeCode };
   invite_view: { role: InviteRoleValue };
   invite_submit: { role: InviteRoleValue };
   match_share_box_view: { state: MatchShareStateValue };
@@ -70,6 +72,7 @@ export const ANALYTICS_EVENT_PARAMS = {
   result_section_view: ["section"],
   trait_feedback: ["axis", "value", "variant"],
   result_section_open: ["section"],
+  reaction_view: ["variant"],
   invite_view: ["role"],
   invite_submit: ["role"],
   match_share_box_view: ["state"],
@@ -100,7 +103,7 @@ export const ANALYTICS_PARAM_VALUES = {
   role: ["owner", "guest"],
   state: ["locked", "unlocked"],
   method: ["kakao", "copy", "native"],
-  variant: SUBTYPE_SENTENCE_CODES,
+  variant: SUBTYPE_CODES,
 } as const;
 
 /** 이벤트마다 같은 이름의 매개변수에 다른 허용 값을 줄 때 쓰는 표다. 여기 있으면 `ANALYTICS_PARAM_VALUES` 보다 먼저 본다. */

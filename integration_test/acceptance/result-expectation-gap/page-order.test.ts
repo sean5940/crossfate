@@ -203,7 +203,7 @@ describe("접힘 처음 상태", () => {
     const { SELECTION_FIXTURE_INPUTS, SELECTION_REFERENCE_TIME } = await import("@/server/results/selection-snapshot");
     const { assembleResultBody, PERSONALITY_SECTION_ID } = await import("@/server/result-view/assemble");
     const { getResultSectionGroupMessages } = await import("@/server/result-view/section-groups");
-    const { personalityBodySentences, selectReactionItems } = await import("@/server/result-view/reaction-items");
+    const { personalityBodySentences, selectReactionItemsFor } = await import("@/server/result-view/reaction-items");
     const { getResultLayoutMessages } = await import("@/components/result-layout/messages");
     const fixtureInput = found(
       SELECTION_FIXTURE_INPUTS.find((entry) => `r-reg-${entry.id}` === resultId),
@@ -307,7 +307,8 @@ describe("접힘 처음 상태", () => {
       const personalityIndex = shown.findIndex((entry) => entry.id === PERSONALITY_SECTION_ID);
       expect(personalityIndex, `${label} 성격 설명 구획 위치`).toBeGreaterThanOrEqual(0);
       const personalityBody = found(bodyOfTitle(getResultLayoutMessages(locale).personalityTitle), "성격 설명 본문");
-      const items = selectReactionItems(reading.personality.features);
+      // 화면이 내는 반응 항목은 selectReactionItemsFor 가 고른다(epic-20261116-i2).
+      const items = selectReactionItemsFor(reading.personality);
       const expectedSentences = personalityBodySentences(reading.personality, isCreator ? items : null).map((sentence) => sentence.text);
       expect(
         textsByKey(personalityBody, uxKey("02.section_sentence")),

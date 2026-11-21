@@ -139,8 +139,9 @@ describe("결과 화면의 세부형 문장", () => {
           const ownW = subtypeSentences(typeKey, n, "wealth", locale);
           const oldP = sharedTypeSentences(typeKey, "personality", locale).filter((sentence) => !ownP.includes(sentence));
           const oldW = sharedTypeSentences(typeKey, "wealth", locale).filter((sentence) => !ownW.includes(sentence));
-          const slotsP = baseSections.personality.filter(({ source }) => isTypeSentenceSource(source, "personality")).length;
-          const slotsW = baseSections.wealth.filter(({ source }) => isTypeSentenceSource(source, "wealth")).length;
+          // 기준 파일이 이미 세부형 문장을 담은 커밋에서 뽑혀(epic-20261116-i2) 판정 자리 문장은 출처가 세부형이다. 두 출처를 모두 센다.
+          const slotsP = baseSections.personality.filter(({ source }) => isTypeSentenceSource(source, "personality") || source.system === SUBTYPE_SYSTEM).length;
+          const slotsW = baseSections.wealth.filter(({ source }) => isTypeSentenceSource(source, "wealth") || source.system === SUBTYPE_SYSTEM).length;
 
           for (const { context, observed } of views) {
             const reactionTexts = observed.reactionItems.map((item) => item.text);
@@ -167,7 +168,8 @@ describe("결과 화면의 세부형 문장", () => {
           const merged = new Set([...subtypeItems.map((item) => item.text), ...creator.subtypePersonality]);
           const otherSet = new Set(other.subtypePersonality);
           const mergeSame = merged.size === otherSet.size && [...merged].every((text) => otherSet.has(text));
-          if (strayItems.length > 0 || !mergeSame || (result.kind === "axis-only" && subtypeItems.length > 0)) {
+          // axis-only 결과는 새 규칙(epic-20261116-i2)에서 세부형 항목을 하나 가진다. 둘 이상이면 어긋난다.
+          if (strayItems.length > 0 || !mergeSame || (result.kind === "axis-only" && subtypeItems.length > 1)) {
             problems.creatorBundle.push(`${where("C")}: 세부형 항목 ${subtypeItems.length}개(목록 밖 글 ${strayItems.length}개) 항목+묶음 ${merged.size}개 / 다른 브라우저 묶음 ${otherSet.size}개`);
           }
         } else {
