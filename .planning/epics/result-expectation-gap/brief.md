@@ -2,15 +2,15 @@
 ---
 doc-type: design-doc
 template-version: design-doc/v1.0
-created: 2026-11-15
-last-reviewed: 2026-11-15
+created: 2026-11-21
+last-reviewed: 2026-11-21
 status: active
 project: crossfate
 stack: null
 epic-key: result-expectation-gap
 input-docs:
   - epics/result-expectation-gap/approvals/2P-result-expectation-gap-01@703fa9b348704490a59b5bb114bfa3a2100103a0.md
-  - epics/result-expectation-gap/approvals/DESIGN-result-expectation-gap@19fbadcfc4fd8e9aa75bcaf5cd6f77b50a01a9bd.md
+  - epics/result-expectation-gap/approvals/DESIGN-result-expectation-gap@b247ccb8a890bff15b9017dbd4550dc411cf8ca3.md
   - epics/result-expectation-gap/approvals/PRD-result-expectation-gap@929658495fe3b0e54eb0a36fe9ce36e4bb1c2a75.md
 related: []
 supersedes: null
@@ -27,7 +27,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 |---|---|---|---|
 | S1 | 2P-result-expectation-gap-01 | 703fa9b348704490a59b5bb114bfa3a2100103a0 | epics/result-expectation-gap/approvals/2P-result-expectation-gap-01@703fa9b348704490a59b5bb114bfa3a2100103a0.md |
 | S2 | PRD-result-expectation-gap | 929658495fe3b0e54eb0a36fe9ce36e4bb1c2a75 | epics/result-expectation-gap/approvals/PRD-result-expectation-gap@929658495fe3b0e54eb0a36fe9ce36e4bb1c2a75.md |
-| S3 | DESIGN-result-expectation-gap | 19fbadcfc4fd8e9aa75bcaf5cd6f77b50a01a9bd | epics/result-expectation-gap/approvals/DESIGN-result-expectation-gap@19fbadcfc4fd8e9aa75bcaf5cd6f77b50a01a9bd.md |
+| S3 | DESIGN-result-expectation-gap | b247ccb8a890bff15b9017dbd4550dc411cf8ca3 | epics/result-expectation-gap/approvals/DESIGN-result-expectation-gap@b247ccb8a890bff15b9017dbd4550dc411cf8ca3.md |
 
 ## 2. S1 대상 파일
 
@@ -46,50 +46,51 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 
 | Product 경로 | blob |
 |---|---|
-| DESIGN.md | 53d7766f52dcf42d9c8ee556e29e46026c8519d5 |
+| DESIGN.md | ea86fa1a1b67ff36e218eda2f3c3eecd85070efa |
 | decisions/adr/0013-eximbay-channel-payment.md | a9aace2798c1df353b93ced72b3231fe625111a0 |
 | decisions/adr/0014-english-locale-and-common-legal-edition.md | 563cea94c4b8835ceafcb213f9ef76a2267cddfb |
 | decisions/adr/0015-global-launch-deployment.md | 522e583dd740a6301a7dd494d8b967a2117a3ea1 |
-| decisions/adr/0016-result-page-assembly.md | 04b311142e962491e178f53269db0928d48e64b7 |
+| decisions/adr/0016-result-page-assembly.md | 4ad1000ec765255dff41e79a4b7a64abc7e891de |
 | decisions/adr/0017-reaction-store-and-api.md | 46e3e3c7567bc4fc2fcb4ef58395039daf9d74a7 |
 | decisions/adr/0018-operator-tally-and-conversion.md | 6f581ed9e96819db3f174568d57fe9b687dfa188 |
 | decisions/adr/0019-korean-sentence-rewrite-guard.md | 7ac271614911ee023e0aee5158df83803b0848e8 |
-| decisions/adr/0020-deployment.md | 03f69fafa7f9163c23393ab78b33d074d5b5d34a |
+| decisions/adr/0020-deployment.md | 29f2d4fd21dfb875c94a8c95b624a2647d4f74dd |
 | decisions/uxdr/0015-fortune-first-and-folded-sections.md | 1a0d4a514b6d351d5a2cd42b74a7cdbee11d02eb |
 | decisions/uxdr/0016-reaction-item-states.md | 77997fe4256a32960d683c38c9f677fe541ab7b6 |
 | decisions/uxdr/0017-reaction-privacy-item-copy.md | 582e565282c297043dc39b59d378b245ac49bd85 |
 | decisions/uxdr/0020-paid-slot-for-buyers-when-sales-off.md | c7886b4cfd95f4285771c910f91d17444c2a0361 |
+| decisions/uxdr/0043-wide-layout.md | 1d0f97361884805aa0228c622070bbfbee7d5170 |
 | epics/result-expectation-gap/release.json | 94cee109ad4e97914168a85228742937c747768c |
-| epics/result-expectation-gap/test-plan.md | 0964bf5041ee02212a1a24ad05e0675e15a06182 |
+| epics/result-expectation-gap/test-plan.md | ed3fc3b45a2acf7ac3122645b30ae392f174fa36 |
 | epics/result-expectation-gap/ux/analysis.md | 38eeb9816475d44873bc9e25f1416ef65b9b8f5c |
 | epics/result-expectation-gap/ux/flows.json | 80d609e5383fd08e797ab752985036ced15a0cb7 |
 | epics/result-expectation-gap/ux/keys.md | 08932066265b7c929b54846a1be6b07e78c29644 |
-| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.default.png | 41bc38a5a9b52775965d71b0b800a43238b6bd23 |
-| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.loading.png | 68df8c8be61f9420f20a525897c5096fc6ab5fb5 |
-| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.md | b2580080ad0bf0b4a18b911e4d3c2e5720542fea |
-| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.notime.png | a5276c382d8b9aab25e5b19060d5c6ac2ed51d43 |
-| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.opened.png | 22ce1757d45ed4bac21778d5c3295fe4db71e0c8 |
-| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.purchased.png | 865a3a871e3b0c7bc48b0a5192f44652f916bdeb |
-| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.shared.png | f88a5cc329a7ee85b81d0eeead2fc9f6218f2665 |
+| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.default.png | 0195640642e1afaece7beb937f491f72fec98086 |
+| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.loading.png | 9dab8806faa965aa3cc95de4939313ce6148e94b |
+| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.md | 228e62e19548c911e4aa85063fa07ee812049118 |
+| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.notime.png | 09632e308fbbfcf2f6711135b98c3438e956f84d |
+| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.opened.png | 199da00f5919ac0659ded8170b22e1d6d5a59fee |
+| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.purchased.png | f8b8bc8a91e552600e3115349b11c422553b26f2 |
+| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.shared.png | 0472b980278d6215e3d7a20daddc3fc2c44105a8 |
 | epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-02.default.png | 53a6a91befffb63bce0c8c0afcda47ba8a6a4524 |
 | epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-02.expanded.png | 2d1646b36d1bb0e39095552b25e733de81baf224 |
-| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-02.md | a59f47ca2ef85dcff3e8c6375d0b052336beccbb |
+| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-02.md | 745b525e19539d46623e6adf2a2d739bdaccb837 |
 | epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-02.offline.png | 0e34b9f62fc8ab762c08db8e2bad4d56cc988bc6 |
 | epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-02.shared.png | e828b911908d9eca0e97622c337e42edbc49a7fc |
 | epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-03.default.png | 4d781f3c14e2700f44832aa4a7720f90cba1b14d |
 | epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-03.error.png | e683f96a4de781a0eb9840176498c8919e6dc9c3 |
 | epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-03.loading.png | 12c5f79b48ed066f8be060a51911b58b984265eb |
-| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-03.md | 00c1823f6220ba724354c2a49b854a7dcdb3828d |
+| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-03.md | 539163cee21ceddfbc741996241172149ebf6dc5 |
 | epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-03.offline.png | 65ac06544c209a01f650aa365563a3d9962cd1a0 |
 | epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-04.default.png | dd63053460a9597ff372e17c637dc1d6517842eb |
-| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-04.md | 527612ebdb9f18d1db2169de8f9621446797f0aa |
+| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-04.md | 3e6419595d708f2aa569b39f59bb46c47e17447d |
 | epics/result-expectation-gap/ux/screens/source.json | d1806e04dd1b308ee40b525c01fbe250f6d005e0 |
-| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-01.default.dc.html | 4287aa37ce01e9773280ff32b4e56dc6256e7d3c |
-| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-01.loading.dc.html | d3a6deea3d7bfc9fb830ddca70109865722a34ae |
-| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-01.notime.dc.html | df8e327d902f1a38e23c0e197a7b30cd31234576 |
-| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-01.opened.dc.html | 15415868e60cd106778db9fcefc3c08c89949b47 |
-| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-01.purchased.dc.html | 95e5ee7eff4fbe604b1c87a3bc11fe37d011709c |
-| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-01.shared.dc.html | 532f7a1e2ee12a7245103edd1c3cd34324002fc9 |
+| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-01.default.dc.html | 6885f90043cabcd033339463a2ad54fecbbd1992 |
+| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-01.loading.dc.html | 7579b711727a60f52ee1012470b3e8b49f91090e |
+| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-01.notime.dc.html | ce3e7d8229b8996c9a38741c69536464e1e466b7 |
+| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-01.opened.dc.html | 4de808200d8f2eafe36f7ae5f99720e242640578 |
+| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-01.purchased.dc.html | fdb5ec7083e239f4722e6ad212c0e08ae6377239 |
+| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-01.shared.dc.html | d0cf3db4e7f379e2906164917e51ac9fd56cd769 |
 | epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-02.default.dc.html | 905658551db19926f9c776df3cf93451f3959cae |
 | epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-02.expanded.dc.html | 26a95d4566503c3de263b953effe8a65a19613cf |
 | epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-02.offline.dc.html | 6e3c2577fb2c4b87640cd90c43c26cec8ab6d92a |
@@ -100,7 +101,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 | epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-03.offline.dc.html | 8d34950e8e40e8848bb67093552dea4f7d1c01cf |
 | epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-04.default.dc.html | 90697527d7e6728dfc535d56606642ba87426bb4 |
 | epics/result-expectation-gap/ux/screens/source/claude-design/canvas.json | 9f62e7cfb6f8a8830ac7f573f9f4f277f59654e2 |
-| epics/result-expectation-gap/ux/screens/source/claude-design/support.js | 910d9a3fc1c0827f43bc5bdccfd97f774a6e3f3e |
+| epics/result-expectation-gap/ux/screens/source/claude-design/support.js | f4305825a7e668f2e5fa39a08954c15a5b02de48 |
 
 ## 5. UX 요지
 
@@ -108,8 +109,8 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 
 ### 5.1 UX-result-expectation-gap-01 결과 페이지 첫머리와 배치
 
-- 출처: `epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.md` (승인 blob `b2580080ad0bf0b4a18b911e4d3c2e5720542fea`)
-- decided-by: UXDR-0015, UXDR-0020
+- 출처: `epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.md` (승인 blob `228e62e19548c911e4aa85063fa07ee812049118`)
+- decided-by: UXDR-0015, UXDR-0020, UXDR-0043
 - `na:` 상태: empty, error, offline
 
 상태별 명세 `default` 원문:
@@ -209,7 +210,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 
 ### 5.2 UX-result-expectation-gap-02 접힌 구획
 
-- 출처: `epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-02.md` (승인 blob `a59f47ca2ef85dcff3e8c6375d0b052336beccbb`)
+- 출처: `epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-02.md` (승인 blob `745b525e19539d46623e6adf2a2d739bdaccb837`)
 - decided-by: UXDR-0015
 - `na:` 상태: loading, empty, error
 
@@ -276,7 +277,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 
 ### 5.3 UX-result-expectation-gap-03 반응 항목
 
-- 출처: `epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-03.md` (승인 blob `00c1823f6220ba724354c2a49b854a7dcdb3828d`)
+- 출처: `epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-03.md` (승인 blob `539163cee21ceddfbc741996241172149ebf6dc5`)
 - decided-by: UXDR-0016
 - `na:` 상태: empty
 
@@ -358,7 +359,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 
 ### 5.4 UX-result-expectation-gap-04 개인정보 처리방침 반응 기록 항목
 
-- 출처: `epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-04.md` (승인 blob `527612ebdb9f18d1db2169de8f9621446797f0aa`)
+- 출처: `epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-04.md` (승인 blob `3e6419595d708f2aa569b39f59bb46c47e17447d`)
 - decided-by: UXDR-0017
 - `na:` 상태: loading, empty, error, offline
 
@@ -468,9 +469,27 @@ Decision 절 원문:
 > - 새 화면 문구와 새 Key 가 없다. 자리 안 요소는 open-to-unlock Key(`ux.open_to_unlock.01.*`)를 그대로 쓴다(UXDR-0012 부연 Key).
 > - 시안: 새 아트보드를 두지 않았다. 산 결과의 자리는 판매 상태와 상관없이 기존 `UX-result-expectation-gap-01.purchased`·`.opened` 아트보드와 같은 배치다. 문구가 영어인 것만 다르고 그 문구는 기존 open-to-unlock 영어 문구다.
 
-### 5.9 프로젝트 DESIGN.md
+### 5.9 UXDR-0043: 결과 페이지의 폭 1280 구성
 
-- 출처: `DESIGN.md` (승인 blob `53d7766f52dcf42d9c8ee556e29e46026c8519d5`)
+- 출처: `decisions/uxdr/0043-wide-layout.md` (승인 blob `1d0f97361884805aa0228c622070bbfbee7d5170`)
+
+Decision 절 원문:
+
+> **결정**: 폭 1024 이상에서 결과 페이지를 두 단(왼쪽 읽는 단 640, 오른쪽 유료 안내 단 320)으로 두고, 유료 안내 자리는 문서 순서를 그대로 둔 채 칸 배치만 오른쪽으로 옮긴다.
+>
+> 부연:
+>
+> - 머리줄과 본문은 같은 폭 1000 틀(가운데, 좌우 여백 32 이상) 안에 있고 머리줄 글자와 본문 왼쪽 끝이 틀의 왼쪽 선에 맞는다. 단 사이는 40 이다.
+> - 왼쪽 단: 운세 요약, 유형 이름·그림, 반응 항목, 접힌 구획 목록. 오른쪽 단: 유료 안내 자리(윗끝은 운세 요약 윗끝에 맞춘다). 스크롤을 따라다니게 하지 않는다.
+> - 연 뒤(opened)처럼 유료 안내 자리가 길거나 해외 판매가 꺼진 판의 사지 않은 결과처럼 자리가 없으면 단은 하나(폭 640, 가운데)이고 자리가 있으면 모바일처럼 운세 요약 바로 아래에 온다.
+> - 폭 1024 미만은 한 단이다. 폭 390 시안(지금 아트보드)이 그대로 맞다.
+> - 남는 면에는 바탕(ink)만 둔다. 장식·광고·추가 안내를 더하지 않는다.
+> - 개인정보 처리방침(UX-04)은 약관 페이지의 기존 한 단(본문 최대 폭 640)을 그대로 쓴다. 법적 문서는 줄 길이가 읽기를 정하므로 두 단으로 나누지 않는다.
+> - 새 색·서체·Key 를 더하지 않는다. DESIGN.md 는 고치지 않는다(다른 에픽 승인 묶음이 같은 blob 을 묶는다). 이 결과 페이지 한 화면의 예외로 이 문서가 정한다.
+
+### 5.10 프로젝트 DESIGN.md
+
+- 출처: `DESIGN.md` (승인 blob `ea86fa1a1b67ff36e218eda2f3c3eecd85070efa`)
 
 원문:
 
@@ -482,6 +501,7 @@ Decision 절 원문:
 > 값의 출처는 Source 저장소 `apps/web/app/globals.css` 의 `@theme` 과 `apps/web/components/ui.ts` 다. 이 파일과 그 둘이 어긋나면 코드가 지금 사용자가 보는 화면이므로 이 파일을 코드에 맞춘다. 값을 바꿀 때는 `globals.css`·`ui.ts`·이 파일을 같은 PR 에서 함께 고친다(`ui.ts` 머리 주석이 말하는 캔버스 디자인 시스템 보드도 함께). 이 판의 값은 파스텔 개편 가지(`design/pastel-tokens`)의 `globals.css` 를 따른다. main 에 병합되기 전까지 운영 화면은 앞 판(밤하늘)이다.
 > 토큰 이름은 옛 밤하늘 판에서 왔고 화면 300여 곳이 쓰므로 그대로 두고 뜻만 옮겼다: `ink` = 페이지 바탕(아이보리), `gold` = 주 강조색(장밋빛), `gold-soft` = 진한 강조 글자. 이름이 금빛을 말하지 않는다. 글에서 「주 강조색」·「장밋빛」은 `gold` 를 가리킨다.
 > 이번 개편은 frontmatter 와 Overview·색 역할·서체·깊이·개선 대상·기본값 반증 절만 새로 썼다. 「단계 토큰」·「Components」·「화면 규칙」 본문 가운데 옛 값을 말하는 줄(입력칸의 line 테두리, 결제 구획의 금 70% 2px 테두리와 남색 그라데이션, 입력칸 포커스 gold 60% 3.9:1, 고정 구매 바의 검정 그림자 등)은 아직 다시 쓰지 않았다. 어긋나면 frontmatter 와 이 파일의 색 역할·대비 표가 우선한다.
+> 2026-11-19 추가(epic-20261119 S3): 뽑기·뽑기 결과·결과별 공유 페이지 세 화면만 차분한 먹과 종이 판으로 다듬었다(UXDR-0039, 「뽑기 화면의 차분한 판」 절). 팔레트와 주 색은 그대로다.
 > 처음 쓴 판(2026-11-02, epic-20261102 S3)은 와이어프레임 중립값을 정본으로 적어 실제 사이트와 달랐다. 그 판에서 나온 결정 가운데 화면 구조에 관한 것(기능 줄, 결과 수 줄, 고지 띠, 접힘, 동의 띠, 보조 진입 링크, 시기 특징 문단)은 이 판의 토큰으로 옮겨 살렸다.
 >
 > ## Overview
@@ -497,7 +517,7 @@ Decision 절 원문:
 > | 역할 | 이름 | 값 | 쓰는 곳 |
 > |---|---|---|---|
 > | 바탕 | ink | #fbf7f2 | 페이지 바탕, 주 버튼 위 글자, 조용한 버튼 바탕 |
-> | 바탕 빛 | (토큰 아님) | peach #fce6dc, lilac #ebe4f7 | `body` 위쪽 타원 radial 둘. 왼쪽 위(15% -5%)에 살구 오른쪽 위(95% 0%)에 라일락이 번져 첫 화면 머리만 화사하다 |
+> | 바탕 빛 | (토큰 아님) | peach #fce6dc, lilac #ebe4f7 | `body` 위쪽 타원 radial 둘. 왼쪽 위(15% -5%)에 살구 오른쪽 위(95% 0%)에 라일락이 번져 첫 화면 머리만 화사하다. 뽑기·뽑기 결과·결과별 공유 페이지 세 화면은 이 빛을 깔지 않는다(UXDR-0039) |
 > | 가라앉은 면 | ink-soft | #f5eee8 | 조용한 면·접힘 바탕, 고정 구매 바(95%) |
 > | 올린 면 | card | #ffffff | 카드, 입력칸·선택 칸 바탕, 링크 상자, 동의 띠, 기능 줄 hover·focus |
 > | 장식 선 | line | #ece2da | 카드 테두리, 기능 줄 사이 선, 장식 구분선(`.thin-rule`). 컨트롤 경계로 쓰지 않는다 |
@@ -590,6 +610,7 @@ Decision 절 원문:
 > ## 서체 (Typography)
 >
 > - 가족 둘: 제목은 Gowun Dodum(둥근 고딕, `--font-display`, Tailwind `font-display`), 본문은 Noto Sans KR(`--font-body`). 웹 글꼴로 내려받는다. 세리프는 쓰지 않는다. 둘 다 고딕 계열이라 구분은 글자 끝의 둥근 맛과 크기로 한다. 옛 판처럼 바탕체와 고딕으로 갈리지 않으므로 제목 크기를 본문보다 분명히 키운다.
+> - 붓글씨 꼴(Nanum Brush Script, OFL, `brushFamily`)은 예외 한 곳이다. 흔들어 뽑는 운세 결과 화면의 화선지 판 안 시조 세 줄(22px 400, text 색)과 그 판을 옮긴 저장 이미지에만 쓴다. 제목·버튼·풀이·안내에는 쓰지 않는다. 운영자가 「수묵화 위 붓글씨 느낌의 시조」 를 정해서 들였다(omikuji-draw idea.md N절, UXDR-0028). 웹 글꼴로 내려받지 못하면 Gowun Dodum 으로 떨어지고 그때도 줄 셋은 그대로 읽힌다. 붓 획이 가늘어 22px 아래로 줄이지 않는다.
 > - 제목 서체는 h1·h2·기능 이름·상품 이름에만 쓴다. 버튼·입력·고지·숫자에는 본문 서체를 쓴다.
 > - 숫자: 결과 수처럼 견줘 보는 숫자에만 `tabular-nums` 를 건다. 본문 숫자에는 걸지 않는다(`design-korean.md` 5절).
 > - 굵기: 400(본문), 600(버튼·짧은 강조·링크 상자 주소), 700(기능 이름·고지 문장·결과 수 숫자). 제목은 화면 코드가 700 을 건다. 그러나 Gowun Dodum 은 400 한 굵기만 있고 글꼴 주소(`app/[locale]/layout.tsx`)도 굵기를 달지 않았다. 700 은 브라우저가 겉만 두껍게 덧칠한 가짜 굵기다(U-16).
@@ -653,7 +674,26 @@ Decision 절 원문:
 > - 펼친 FAQ(유형 페이지 FAQ, UXDR-0025): 접힘 없이 질문 `h3`(본문 16px 700)과 답(본문 16px)을 line 실선 사이에 쌓는다. 화면 문장과 FAQ 구조화 데이터를 같은 원본에서 만든다.
 > - 유형 목록 줄(유형 목록 허브, UXDR-0025): 기능 줄과 같은 꼴. 줄 전체가 링크, 안에 유형 이름(제목 서체 17px)과 한 줄 소개(caption muted), 오른쪽 장식 꺾쇠 SVG. 그림을 두지 않는다(U-14).
 > - 같은 행동 버튼의 반복(유형 페이지 결과 만들기 세 자리, UXDR-0025): 같은 글을 쓰고 맨 위·맨 아래만 주 버튼, 가운데는 안내 한 줄 + 테두리 버튼으로 낮춘다. 한 화면 높이 안에 채움 버튼 둘이 함께 보이지 않게 한다.
+> - 흔들기 게이지(draw-gauge, UXDR-0028, 2026-11-19 UXDR-0039 로 바뀜): card 홈에 border 1px(card 위 3.45:1), 채움은 text 색 한 색(card 위 14.74:1). 높이 8, 반경 4 의 가는 줄이다(앞 판은 높이 20 알약). `role="progressbar"` 와 `aria-valuenow` 로 진행을 읽힌다. 움직임 줄이기면 채움을 단계로 끊어 바꾼다. 장밋빛을 쓰지 않는다(누를 곳이 아니다).
+> - 화선지 판(ink-paper, UXDR-0028, 2026-11-19 UXDR-0039 로 바뀜): 뽑기 결과 화면과 결과별 공유 페이지에 각 하나. card 바탕·line 테두리·반경 2 의 얇은 판(앞 판은 반경 16) 안에 위에서부터 붓글씨 시조 세 줄, 오른쪽 끝에 낙관, 판 너비의 수묵화. 안 여백은 위 20·좌우 20·아래 16 이다. 판 안에 다른 상자를 넣지 않는다. 수묵화는 먹 한 색이고 그림 위쪽 절반을 옅게 비워 둔다. 일곱 단계 모두 같은 판·같은 색이고 길흉을 색으로 가르지 않는다.
+> - 낙관(seal, 2026-11-19 UXDR-0039 로 바뀜): 40px 정사각(앞 판은 48px), 반경 2, gold-soft 바탕에 card 글자(7.52:1) 14px 제목 서체로 단계 이름 두 글자. 인주 빛을 장밋빛 진한 쪽에서 가져왔다. 화면에서 장식이라 `aria-hidden`, 단계 이름은 h1 이 말한다. 주 버튼(gold 채움)과 같은 화면에 있지만 버튼 모양이 아니고 크기가 작아 누를 곳으로 읽히지 않는다.
+> - 출처 줄(UXDR-0032, epic-20261115-i2): 결과 화면 근거 보기 안에서 판정 하나가 따른 출처를 밝히는 글 줄 묶음. 위쪽 line 1px 구분선과 12px 띄움 아래 줄 사이 4px 로 판정 이름(본문 14px 700, text) → 라벨 「따른 문헌」(13px, muted) → 문헌 이름(16px 600, text) → 규칙 요지(16px, text)를 쌓는다. 출처를 정하지 못한 판정은 라벨·문헌 이름·요지 대신 자체 해석 문장(16px, text) 한 줄이다. 상자·배지·아이콘·왼쪽 색 줄을 두지 않고 문헌 판정과 자체 해석 판정을 색으로 가르지 않는다. 근거 보기 면이 ink 든 ink-soft 든 text·muted 가 본문 합격이다.
 > - 절 제목(`h2`)은 제목 서체 24px·행간 1.3 이다. 유형 페이지의 기존 다섯 절 제목 크기가 코드에서 다르면 코드 값을 따르고 이 줄을 고친다.
+>
+> ## 뽑기 화면의 차분한 판 (UXDR-0039, epic-20261119)
+>
+> 2026-11-19 사용자 평가(오미쿠지가 유아틱하고 촌스럽다)로 뽑기·뽑기 결과·결과별 공유 페이지 세 화면만 차분하게 다듬었다. 이 절이 그 세 화면의 시각 정본이고 위 Components 의 같은 이름 항목과 어긋나면 이 절이 우선한다. 팔레트와 주 색(gold #b4475f)은 바꾸지 않았다. 사이트의 다른 화면은 그대로다.
+>
+> - 바탕: ink 한 색이다. 이 세 화면에는 위쪽 살구·라일락 빛(「바탕 빛」)을 깔지 않는다. 면은 card(흰 판)와 선(line·border)으로만 나눈다.
+> - 컨트롤: 반경 8(`rounded.calm`)로 통일한다. 주 버튼(button-primary-calm)은 gold 채움·ink 글자 17px 600·높이 52 이고 한 화면에 하나다. 보조 행동은 테두리 버튼(button-outline-calm, border 1px, text 글자, 높이 44)이다. 장밋빛 옅은 면 보조 버튼(gold 15%)은 이 세 화면에서 쓰지 않는다. 소리·진동 토글(toggle-calm)은 꺼짐과 켜짐의 테두리 굵기를 같게 두어 너비가 변하지 않는다. 눌리지 않는 버튼은 ink-soft 바탕 muted 글자(5.11:1)다.
+> - 제목: Gowun Dodum 400 한 굵기로 28px(뽑기 제목·찾을 수 없음), 32px(결과·공유 화면의 단계 이름). 굵기를 덧칠하지 않는다. 읽는 글(풀이·풀이 요약)은 16px 행간 1.8, 소개·안내는 14px 행간 1.6, 보조 안내는 13px 이다. 회차 줄·날짜 줄은 14px muted 다.
+> - 구분: 상자 대신 위쪽 line 1px 선과 여백으로 묶음을 가른다(대체 조작 묶음, 본편 길, 「나도 뽑아 보기」 묶음, 오늘 해 볼 일의 위아래 선). 링크 상자만 card 바탕·line 테두리·반경 8 의 상자다. 상자 안에 상자를 넣지 않는다.
+> - 산통(ink-bucket): 뽑기 화면 가운데에 하나. 먹 한 색의 선 그림이다(text 1.2~1.5px 선, 통은 card 면, 열린 입은 text 28%, 산가지 일곱은 ink-soft 면에 text 테두리, 바닥 그림자 타원은 text 10%). 뽑혀 나온 막대 하나만 끝 16px 이 gold-soft 다. 별·반짝임·귀여운 얼굴 같은 장식을 더하지 않는다.
+> - 산통 연출(motion): 위 frontmatter 의 `motion` 값을 쓴다. 뽑기 확정 → 흔들림(통이 ±8° 로 280ms 마다 오가고 오갈 때마다 2px 덜컥, 응답이 올 때까지 반복하며 적어도 4번) → 응답이 오면 통이 서고 막대 하나가 52px 올라옴(560ms) → 700ms 머문 뒤 결과 화면. 움직임 줄이기면 기울임·이동이 없고 막대 하나가 바로 올라온 자리에 보이다가 700ms 뒤 결과로 간다. 응답이 오류면 흔들림이 멈추고 통이 선다.
+> - 대비(손 계산, 위 색 역할 표와 같은 식): text/card 14.74:1, text/ink 13.83:1, muted/ink 5.50:1(13~14px 안내), muted/ink-soft 5.11:1(눌리지 않는 버튼), ink/gold 4.91:1(주 버튼), card/gold-soft 7.52:1(낙관), gold/ink 4.91:1(본편 길 글자 링크), gold/card 5.24:1(링크 상자 주소), split/card 5.05:1(실패 안내 아이콘·테두리), border/card 3.45:1(게이지 홈·토글·보조 버튼 테두리). 모두 합격선(본문 4.5:1, 경계 3:1) 안이다.
+> - 넘침 방지(epic-20261119-i2, 폭 375·1280): 세 화면은 가로 넘침이 0 이다. 본문 열의 자식 flex·grid 칸은 `min-width: 0` 이고 문장은 `word-break: keep-all` 과 `overflow-wrap: anywhere` 를 함께 건다. 시조 줄은 줄바꿈을 허용해 어절 단위로 접히고 `white-space: nowrap` 을 쓰지 않는다. 수묵화는 판 너비 100%·`max-width: 100%`·2:1 이고 링크 상자 주소만 한 줄 말줄임이다. 산통은 `transform` 으로만 기울고 부모에 `overflow-x: clip` 을 둔다. 저장 이미지를 만들 틀은 문서 폭을 늘리지 않는다. 고정 px 폭·음수 margin·화면보다 넓은 이미지를 쓰지 않는다. 새 색을 더하지 않는다.
+> - 효과 시점(epic-20261119-i2): 효과음·진동·남은 횟수 갱신은 산통 연출(막대가 올라와 700ms 머문 구간)이 끝나 결과 단계로 넘어간 뒤 한 번씩 난다. 연출 중 「오늘 남은 뽑기 N번」 은 뽑기 전 값이다. 움직임 줄이기에서도 순서가 같고 오류·연결 끊김이면 효과도 갱신도 없다.
+> - 흉 결과(epic-20261119-i2): 소흉·중흉·대흉 결과 화면은 길과 같은 판이고 불태우기 낱말·가격·구매로 가는 링크·본편 안내와 본편 길이 없이 「오늘 해 볼 일」 한 줄과 저장·공유·다시 뽑기로 끝난다.
 >
 > ## 화면 규칙 (UI/UX 개선 기준)
 >
@@ -723,6 +763,16 @@ Decision 절 원문:
 > | 유형 페이지 버튼 반복 | 절마다 채운 「내 유형 확인하기」 주 버튼 | 예. 문단마다 CTA 를 다는 랜딩 키트 | 맨 위·맨 아래만 주 버튼, 가운데는 테두리 버튼(UXDR-0025) |
 > | 유형 FAQ | 질문마다 접힘 + 꺾쇠 아코디언 | 일부. 흔한 FAQ 키트이고 보이는 FAQ 와 구조화 데이터의 일치 판정을 흐린다 | 펼친 질문·답 목록(UXDR-0025) |
 > | 동의 배너 | 짙은 바탕 전체 폭 띠에 밝은 「모두 허용」 주 버튼과 회색 「거부」 글자 링크, 또는 가운데 모달 | 예. 흔한 쿠키 배너 키트이고 허용 쪽으로 모는 꼴이다 | card 띠에 같은 꼴 조용한 버튼 둘(muted 테두리). 모달·뒤 덮개 없이 페이지를 그대로 쓰게 했다(REQ-epic-20261102-022·027) |
+> | 뽑기 결과(omikuji) | 크림·양피지 바탕에 기울인 세리프 시조, 테라코타 인장, 단계마다 다른 색 카드 | 예. 「동양풍 운세」 를 들으면 맞히는 모양이고 크림 + 세리프 + 테라코타는 Claude 흔적 그대로다 | 바탕을 크림이 아니라 흰 화선지(card)로, 글자를 세리프가 아니라 운영자가 정한 붓글씨 꼴로, 인장을 테라코타가 아니라 gold-soft(색상각 약 343°)로 두었다. 단계 색을 나누지 않고 같은 판에 이름과 낙관 글자로만 가른다(UXDR-0028). 붓글씨·수묵화 자체는 주제(운영자 결정)가 정한 재료라 흔적으로 세지 않는다 |
+> | 흔들기 화면 | 흔드는 폰 그림·뽑기 통 일러스트와 반짝이는 별, 퍼센트 큰 숫자 | 예. 장식 그림과 큰 숫자 히어로 | 그림 없이 먹색 게이지 하나와 문장 한 줄. 진행 숫자를 보이지 않고 게이지가 말한다 |
+> | 판정 출처 표기 | 문장마다 「검증됨」 배지나 각주 번호, 왼쪽 색 줄을 두른 인용 상자에 기울인 문헌 구절, 출처 없는 판정은 회색으로 흐리게 | 예. 의미 없는 배지·왼쪽 색 줄·색만으로 상태 가르기 흔적이고 상태 배지 짝은 대비 미달이다(U-15) | 근거 보기 안에만 line 구분선 아래 글 줄로 둔다. 문헌 본문은 옮기지 않고 서명과 자기 말 요지만, 자체 해석은 같은 글자색의 문장 한 줄로 밝힌다(UXDR-0032) |
+> | 흉 결과 | 어두운 먹 바탕 + 붉은 경고, 「액운을 막으려면」 버튼 | 예. 공포로 결제에 모는 운세 키트 | 길과 같은 판, 위로하는 풀이, 「오늘 해 볼 일」 한 줄. 불태우기·가격 없음(Q-omikuji-draw-01 답). 흉 문구 금지어 표는 UX-omikuji-draw-02 명세에 있다 |
+> | 뽑기 화면 바탕(epic-20261119) | 첫 화면 위쪽에 살구·라일락 번짐 빛 두 개 | 예. 이 판이 사이트 바탕으로 이미 깔고 있던 것인데 「유아틱하다」 는 평가가 이 화면들에 모였다. 모서리 번짐 얼룩은 AI 랜딩의 흔한 장식이다 | 세 화면에서 빛을 걷고 ink 한 색만 둔다(UXDR-0039). 사이트 다른 화면의 바탕 빛은 이 절 범위 밖이라 남는다 |
+> | 뽑기 버튼·게이지(epic-20261119) | 알약 56px 큰 버튼, 20px 굵은 알약 게이지, 장밋빛 옅은 면 보조 버튼 | 예. 둥글고 통통한 알약 키트가 유아틱한 인상의 주된 원인이다. 옅은 면 보조 버튼은 대비 4.24:1 미달이기도 하다 | 컨트롤 반경 8, 주 버튼 52, 게이지는 높이 8 의 가는 줄, 보조 행동은 border 테두리 버튼으로 바꿨다. 장밋빛은 주 버튼 하나에만 둔다 |
+> | 산통 그림(epic-20261119) | 귀여운 둥근 통 일러스트, 반짝이는 별, 흔들리는 폰 그림 | 예. 장식 그림이고 추측 시험에서 카테고리만 듣고 맞힌다 | 먹 한 색의 선 그림이다. 통은 곧은 옆선과 가는 띠 둘, 산가지 일곱. 별·반짝임·얼굴을 두지 않는다. 뽑혀 나온 막대 끝의 gold-soft 표지 하나만 색이 있고 그것은 「뽑힌 것」 이라는 뜻이다 |
+> | 뽑기 연출(epic-20261119) | 화면 전체가 흔들리고 별이 터지는 효과, 진행 퍼센트 큰 숫자 | 예. 연출 키트 | 통 하나만 기울고 막대 하나가 올라온다. 길이는 2.4초 안팎이고 움직임 줄이기면 이동이 없다. 진행 숫자를 보이지 않는다 |
+>
+> 형제 프로젝트 견줌(2026-11-19, 입력 사본 `settings/sibling-colors.md`): 주 색 gold #b4475f(색상각 약 347° 의 장밋빛)는 형제의 보라 #6a2a8a, 청록 #0a6b57·#0b6e4f, 노랑 #f0be00, 남색 #2347a8 과 모두 다르다. 이번 판은 주 색을 바꾸지 않았다. 바탕 ink #fbf7f2 도 형제의 보라빛 #eae4f2, 흰색 #ffffff, 회녹색 #f3f6f4, 회청색 #e3e6e8·#f4f6fa 와 겹치지 않는 따뜻한 아이보리다.
 >
 > 판정 요약: AI 기본값과 겹치는 곳은 셋이다. 아이보리 바탕 자체(크림 바탕 흔적), 위쪽 두 색 빛(번짐 배경 흔적), 분홍·라일락이라는 카테고리 클리셰다. 비켜 간 곳은 세리프 제거, 테라코타가 아닌 장밋빛(색상각 약 347°), 라일락·살구를 글자와 버튼이 아니라 면에만 쓰는 것, 둥근 고딕 제목이다. 이것으로 닮음이 없어졌다고 말하지 않는다. 남은 흔적은 영문 대문자 눈썹(U-04)과 고지 띠 왼쪽 줄(U-13)과 결제 구획의 그라데이션 상자(U-05)이고 시안 단계의 추측 시험과 독립 검토에서 다시 판정한다.
 >
