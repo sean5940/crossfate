@@ -2,14 +2,14 @@
 ---
 doc-type: design-doc
 template-version: design-doc/v1.0
-created: 2026-11-20
-last-reviewed: 2026-11-20
+created: 2026-11-21
+last-reviewed: 2026-11-21
 status: active
 project: crossfate
 stack: null
 epic-key: omikuji-draw-i6
 input-docs:
-  - epics/omikuji-draw-i6/approvals/DESIGN-omikuji-draw-i6@14cd31fc71bc2fe5d0336b6a806db3bbceb84cee.md
+  - epics/omikuji-draw-i6/approvals/DESIGN-omikuji-draw-i6@46273ab93a279d3a94a95ee0c4ae3dfb75684674.md
   - epics/omikuji-draw-i6/approvals/PRD-omikuji-draw-i6@d6e52dadf37b10d40053a1365ead43785d72c4ef.md
 related: []
 supersedes: null
@@ -25,7 +25,7 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 | 단계 | 승인 ID | 승인 blob | 승인 기록 |
 |---|---|---|---|
 | S2 | PRD-omikuji-draw-i6 | d6e52dadf37b10d40053a1365ead43785d72c4ef | epics/omikuji-draw-i6/approvals/PRD-omikuji-draw-i6@d6e52dadf37b10d40053a1365ead43785d72c4ef.md |
-| S3 | DESIGN-omikuji-draw-i6 | 14cd31fc71bc2fe5d0336b6a806db3bbceb84cee | epics/omikuji-draw-i6/approvals/DESIGN-omikuji-draw-i6@14cd31fc71bc2fe5d0336b6a806db3bbceb84cee.md |
+| S3 | DESIGN-omikuji-draw-i6 | 46273ab93a279d3a94a95ee0c4ae3dfb75684674 | epics/omikuji-draw-i6/approvals/DESIGN-omikuji-draw-i6@46273ab93a279d3a94a95ee0c4ae3dfb75684674.md |
 
 ## 2. S2 대상 파일
 
@@ -37,13 +37,13 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 
 | Product 경로 | blob |
 |---|---|
-| DESIGN.md | e15c5918fc23c13cde4822f1770ca794f263581f |
-| decisions/adr/0048-save-gap-structure.md | 4a466de3b9ed13b3ea1db9d8c2784659038b2926 |
+| DESIGN.md | ea86fa1a1b67ff36e218eda2f3c3eecd85070efa |
+| decisions/adr/0048-save-gap-structure.md | 2c318d739f71570e84e0297cebe9cd7f6917a6f5 |
 | decisions/uxdr/0040-save-gap-and-signoffs.md | 64c6c87ea6a78a747c76c2b388ae56a134fbfca2 |
 | epics/omikuji-draw-i6/analytics-spec.md | dc2954454aacccfea33ff3cdd6df3fce30af04e7 |
 | epics/omikuji-draw-i6/criteria.json | 503b36de0d2b23fdc4dbf628f8e07a957a7aabfe |
-| epics/omikuji-draw-i6/release.json | 248293b02e7bb0b4c8c28049a8d2ee30c06f14ec |
-| epics/omikuji-draw-i6/test-plan.md | 72c7f76cc88f498245f9e123860f676215ad664f |
+| epics/omikuji-draw-i6/release.json | 8a3faaaa80382b9505158c09210f86fda8843aba |
+| epics/omikuji-draw-i6/test-plan.md | 25a83fcd7b9d61af491bc5c04950e4112a691a22 |
 | epics/omikuji-draw-i6/ux/analysis.md | 960dab8f35ce10bb193e098077b90ee90bccc461 |
 | epics/omikuji-draw-i6/ux/flows.json | 66819ceacc396edc7b36f91b0853319bbeb0e9c9 |
 | epics/omikuji-draw-i6/ux/keys.md | dc0c4cfd0434e8886d2bcda743546563b78c4e1b |
@@ -219,7 +219,7 @@ Decision 절 원문:
 
 ### 4.4 프로젝트 DESIGN.md
 
-- 출처: `DESIGN.md` (승인 blob `e15c5918fc23c13cde4822f1770ca794f263581f`)
+- 출처: `DESIGN.md` (승인 blob `ea86fa1a1b67ff36e218eda2f3c3eecd85070efa`)
 
 원문:
 
@@ -421,6 +421,9 @@ Decision 절 원문:
 > - 산통(ink-bucket): 뽑기 화면 가운데에 하나. 먹 한 색의 선 그림이다(text 1.2~1.5px 선, 통은 card 면, 열린 입은 text 28%, 산가지 일곱은 ink-soft 면에 text 테두리, 바닥 그림자 타원은 text 10%). 뽑혀 나온 막대 하나만 끝 16px 이 gold-soft 다. 별·반짝임·귀여운 얼굴 같은 장식을 더하지 않는다.
 > - 산통 연출(motion): 위 frontmatter 의 `motion` 값을 쓴다. 뽑기 확정 → 흔들림(통이 ±8° 로 280ms 마다 오가고 오갈 때마다 2px 덜컥, 응답이 올 때까지 반복하며 적어도 4번) → 응답이 오면 통이 서고 막대 하나가 52px 올라옴(560ms) → 700ms 머문 뒤 결과 화면. 움직임 줄이기면 기울임·이동이 없고 막대 하나가 바로 올라온 자리에 보이다가 700ms 뒤 결과로 간다. 응답이 오류면 흔들림이 멈추고 통이 선다.
 > - 대비(손 계산, 위 색 역할 표와 같은 식): text/card 14.74:1, text/ink 13.83:1, muted/ink 5.50:1(13~14px 안내), muted/ink-soft 5.11:1(눌리지 않는 버튼), ink/gold 4.91:1(주 버튼), card/gold-soft 7.52:1(낙관), gold/ink 4.91:1(본편 길 글자 링크), gold/card 5.24:1(링크 상자 주소), split/card 5.05:1(실패 안내 아이콘·테두리), border/card 3.45:1(게이지 홈·토글·보조 버튼 테두리). 모두 합격선(본문 4.5:1, 경계 3:1) 안이다.
+> - 넘침 방지(epic-20261119-i2, 폭 375·1280): 세 화면은 가로 넘침이 0 이다. 본문 열의 자식 flex·grid 칸은 `min-width: 0` 이고 문장은 `word-break: keep-all` 과 `overflow-wrap: anywhere` 를 함께 건다. 시조 줄은 줄바꿈을 허용해 어절 단위로 접히고 `white-space: nowrap` 을 쓰지 않는다. 수묵화는 판 너비 100%·`max-width: 100%`·2:1 이고 링크 상자 주소만 한 줄 말줄임이다. 산통은 `transform` 으로만 기울고 부모에 `overflow-x: clip` 을 둔다. 저장 이미지를 만들 틀은 문서 폭을 늘리지 않는다. 고정 px 폭·음수 margin·화면보다 넓은 이미지를 쓰지 않는다. 새 색을 더하지 않는다.
+> - 효과 시점(epic-20261119-i2): 효과음·진동·남은 횟수 갱신은 산통 연출(막대가 올라와 700ms 머문 구간)이 끝나 결과 단계로 넘어간 뒤 한 번씩 난다. 연출 중 「오늘 남은 뽑기 N번」 은 뽑기 전 값이다. 움직임 줄이기에서도 순서가 같고 오류·연결 끊김이면 효과도 갱신도 없다.
+> - 흉 결과(epic-20261119-i2): 소흉·중흉·대흉 결과 화면은 길과 같은 판이고 불태우기 낱말·가격·구매로 가는 링크·본편 안내와 본편 길이 없이 「오늘 해 볼 일」 한 줄과 저장·공유·다시 뽑기로 끝난다.
 >
 > ## 화면 규칙 (UI/UX 개선 기준)
 >

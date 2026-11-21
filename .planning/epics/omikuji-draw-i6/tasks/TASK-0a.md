@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-21
 last-reviewed: 2026-11-21
-status: todo
+status: blocked
 epic-key: omikuji-draw-i6
 task-id: TASK-0a
 deps: []
@@ -57,3 +57,9 @@ lite 경로(ADR-0028) 진입 웨이브의 첫 task 다. 이 저장소의 인수 
 - 스텁이 `gapBetween`=0·`saveGapVerdict`=항상 통과인 까닭: TC-002 가 8·위반·빈 배열 경우로 assertion red 가 되어야 하고 TASK-1 이 실제 판정을 채우면 green 이 된다. 상수·여백 함수를 실제로 채운 까닭: TC-002 가 먼저 상수를 확인하고 TC-001 이 같은 함수를 부르며 컴포넌트는 아직 `-mt-2` 구조라 TC-001 은 구조 단언으로 red 다(`plan-qa-07`).
 - `scripts/qa/` 는 엔지니어가 쓰는 경로다(앞 에픽 epic-20261104 TASK-6 이 `contrast-audit.ts` 를 엔지니어 task 로 만들었다). 소유가 다르면(`foreign_owned`) 파일을 억지로 옮기지 말고 `BLOCK_REASON=spec_gap` 으로 멈추고 막힌 경로와 소유 glob 을 `impl/TASK-0a.md` 에 적는다.
 - 남은 위험: 확인 항목 값이 4절 S4a 주와 다르면 TASK-0d·TASK-1 범위가 달라질 수 있다. 다른 값을 `impl/TASK-0a.md` 에 적고 이어 간다.
+
+### blocked 사유 (2026-11-21)
+
+멈춘 이유: 메인 루트 설정으로 다시 돌린 게이트가 red 다 (`gate_red`)
+재개 조건: 게이트 red 원인을 고친 커밋을 PR 브랜치에 올린 뒤 todo 로 되돌린다
+근거: PR #798 (https://github.com/sean5940/crossfate/pull/798) · head 642a211 · 게이트: GATE_VERIFY_RESULT=red checks=5 sha=642a211d tree=b5816c77857171c29d588ecb4c1ef6cf59b34410 tests=unset · 실패: gate: corepack pnpm test --exclude '**/acceptance/**' · 검증: ultra_verify (2026-11-21)
