@@ -69,12 +69,12 @@ afterEach(() => {
   resetWidgetWorld();
 });
 
-const E_BUCKET = "ux.epic_20261119.01.bucket";
-const E_STICK = "ux.epic_20261119.01.pulled_stick";
-const E_WAIT = "ux.epic_20261119.01.waiting_message";
-const E_HOLD = "ux.epic_20261119.01.hold_draw";
-const E_SHAKE = "ux.epic_20261119.01.shake_start";
-const E_GAUGE = "ux.epic_20261119.01.gauge";
+const E_BUCKET = "ux.epic_20261119_i2.01.bucket";
+const E_STICK = "ux.epic_20261119_i2.01.pulled_stick";
+const E_WAIT = "ux.epic_20261119_i2.01.waiting_message";
+const E_HOLD = "ux.epic_20261119_i2.01.hold_draw";
+const E_SHAKE = "ux.epic_20261119_i2.01.shake_start";
+const E_GAUGE = "ux.epic_20261119_i2.01.gauge";
 
 /** 시험 시간표(독립 계산). 최소 흔들림은 네 번이고 한 번이 280ms 다. 막대는 560ms 올라와 700ms 머문다. */
 const MIN_SHAKE = 4 * 280;

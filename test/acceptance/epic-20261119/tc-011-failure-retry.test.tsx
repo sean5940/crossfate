@@ -70,17 +70,17 @@ afterEach(() => {
   resetWidgetWorld();
 });
 
-const E_BUCKET = "ux.epic_20261119.01.bucket";
-const E_STICK = "ux.epic_20261119.01.pulled_stick";
-const E_WAIT = "ux.epic_20261119.01.waiting_message";
-const E_HOLD = "ux.epic_20261119.01.hold_draw";
-const E_SHAKE = "ux.epic_20261119.01.shake_start";
-const E_GAUGE = "ux.epic_20261119.01.gauge";
-const E_FAIL = "ux.epic_20261119.01.fail_message";
-const E_RETRY = "ux.epic_20261119.01.retry_button";
-const E_SOLD = "ux.epic_20261119.01.sold_out_message";
-const E_LAST = "ux.epic_20261119.01.last_result_link";
-const E_REMAINING = "ux.epic_20261119.01.remaining";
+const E_BUCKET = "ux.epic_20261119_i2.01.bucket";
+const E_STICK = "ux.epic_20261119_i2.01.pulled_stick";
+const E_WAIT = "ux.epic_20261119_i2.01.waiting_message";
+const E_HOLD = "ux.epic_20261119_i2.01.hold_draw";
+const E_SHAKE = "ux.epic_20261119_i2.01.shake_start";
+const E_GAUGE = "ux.epic_20261119_i2.01.gauge";
+const E_FAIL = "ux.epic_20261119_i2.01.fail_message";
+const E_RETRY = "ux.epic_20261119_i2.01.retry_button";
+const E_SOLD = "ux.epic_20261119_i2.01.sold_out_message";
+const E_LAST = "ux.epic_20261119_i2.01.last_result_link";
+const E_REMAINING = "ux.epic_20261119_i2.01.remaining";
 
 /** 화면 문구다(UX-epic-20261119-01 3절). */
 const FAIL_SERVER = "뽑기를 받지 못했어요. 남은 횟수는 그대로예요.";

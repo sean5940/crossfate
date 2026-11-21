@@ -38,7 +38,7 @@ const NEW_HOLD = "ux.omikuji_draw_i4.01.hold_draw";
  * 지금 꾹 눌러서 뽑기 단추 Key 다(테스트 안 독립 상수). epic-20261119 가 단추 Key 를 한 번 더 옮겼다(ADR-0047 6절).
  * 인수 시험이 단추를 찾는 값이라 (2)가 이 값이 시험에 나온 횟수를 센다.
  */
-const CURRENT_HOLD = "ux.epic_20261119.01.hold_draw";
+const CURRENT_HOLD = "ux.epic_20261119_i2.01.hold_draw";
 
 const SELF = fileURLToPath(import.meta.url);
 const REPO_ROOT = fileURLToPath(new URL("../../../", import.meta.url));

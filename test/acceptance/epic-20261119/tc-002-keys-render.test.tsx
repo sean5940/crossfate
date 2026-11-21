@@ -59,10 +59,10 @@ afterEach(() => {
 });
 
 /** 화면 번호별 Key 머리와, 그 화면에서 정확히 하나씩 있어야 하는 Key 다. */
-const PREFIX_DRAW = "ux.epic_20261119.01.";
-const PREFIX_RESULT = "ux.epic_20261119.02.";
-const PREFIX_SHARE = "ux.epic_20261119.03.";
-const ANY_PREFIX = "ux.epic_20261119.";
+const PREFIX_DRAW = "ux.epic_20261119_i2.01.";
+const PREFIX_RESULT = "ux.epic_20261119_i2.02.";
+const PREFIX_SHARE = "ux.epic_20261119_i2.03.";
+const ANY_PREFIX = "ux.epic_20261119_i2.";
 
 const DRAW_ONCE = ["remaining", "sound_toggle", "bucket", "gauge", "shake_start", "hold_draw"].map((name) => `${PREFIX_DRAW}${name}`);
 
@@ -77,7 +77,6 @@ const RESULT_ONCE = [
   "share_button",
   "copy_link",
   "redraw",
-  "main_path",
 ].map((name) => `${PREFIX_RESULT}${name}`);
 const SHARE_ONCE = ["shared_date", "grade_name", "ink_art", "reading_summary", "join_draw"].map((name) => `${PREFIX_SHARE}${name}`);
 
@@ -134,6 +133,7 @@ describe("TC-epic-20261119-002 세 화면의 레지스트리 Key", () => {
           async () => {
             const view = await renderResult(world, TOKEN_A, { day: DAY0, n: 1 });
             expectKeys(view.container, { once: RESULT_ONCE, label: "(2) 결과 화면" });
+            expect(allByKey(view.container, `${PREFIX_RESULT}main_path`), "(2) 소흉 결과 화면의 main_path 개수").toHaveLength(0);
             expectPlain(document.body, "(2) 결과 화면");
           },
         ],

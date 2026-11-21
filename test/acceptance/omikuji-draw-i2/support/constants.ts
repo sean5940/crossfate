@@ -89,7 +89,7 @@ export function key(nnElement: string): string {
 }
 
 /**
- * epic-20261119 가 뽑기 화면(01)에서 옮긴 요소다. 옛 요소 이름 → 새 요소 이름이고 `ux.epic_20261119.01.` 머리로 찾는다.
+ * epic-20261119 가 뽑기 화면(01)에서 옮긴 요소다. 옛 요소 이름 → 새 요소 이름이고 `ux.epic_20261119_i2.01.` 머리로 찾는다.
  * 이 파일은 다른 증분 도우미를 읽지 않아 같은 표를 여기에도 둔다.
  */
 const E0119_MOVED_01: Readonly<Record<string, string>> = {
@@ -106,8 +106,8 @@ const E0119_MOVED_01: Readonly<Record<string, string>> = {
   last_result_link: "last_result_link",
 };
 
-/** `oldKey('01.remaining')` 은 앞 증분 뽑기 화면 요소의 Key 다. 이 에픽이 옮긴 요소는 `ux.epic_20261119.01.remaining` 이고 나머지는 `ux.omikuji_draw.01.*` 이다. */
+/** `oldKey('01.remaining')` 은 앞 증분 뽑기 화면 요소의 Key 다. 이 에픽이 옮긴 요소는 `ux.epic_20261119_i2.01.remaining` 이고 나머지는 `ux.omikuji_draw.01.*` 이다. */
 export function oldKey(nnElement: string): string {
   const moved = nnElement.startsWith("01.") ? E0119_MOVED_01[nnElement.slice(3)] : undefined;
-  return moved === undefined ? `${OLD_KEY_HEAD}${nnElement}` : `ux.epic_20261119.01.${moved}`;
+  return moved === undefined ? `${OLD_KEY_HEAD}${nnElement}` : `ux.epic_20261119_i2.01.${moved}`;
 }
