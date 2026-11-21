@@ -83,7 +83,7 @@ superseded-by: null
 테스트 칸(파일과 결함 종류):
 
 - `tc-001-calm-source.test.ts`: 소스의 음수 margin·`whitespace-nowrap` 위반을 잡는다.
-- `tc-002-keys-render.test.tsx`: 세 화면에 레지스트리 Key 가 없으면 잡는다.
+- `epic-20261119-i2/tc-002-keys-render.test.tsx`: 세 화면에 레지스트리 Key 가 없으면 잡는다.
 - `tc-003-draw-event.test.tsx`: `omikuji_draw` 의 시점·횟수·재방문 구분이 틀리면 잡는다.
 - `tc-004-page-view.test.tsx`: 뽑기 화면 `page_view` 경로(baseline).
 - `tc-005-share-events.test.tsx`: `omikuji_share` 의 방식·횟수·실패 때 0건이 틀리면 잡는다.
@@ -99,7 +99,22 @@ superseded-by: null
 - `tc-015-effects-at-done.test.tsx`: 응답 직후 소리·진동·남은 횟수가 나가면 잡는다.
 - `tc-016-effects-off-failure.test.tsx`: 꺼짐·오류·끊김·소진·다시 시도의 효과가 틀리면 잡는다.
 - `tc-017-reduced-motion-effects.test.tsx`: 움직임 줄이기의 효과 시점이 틀리면 잡는다.
-- 고친 앞 증분 시험: `tc-002-keys-render.test.tsx`·`tc-017-hyung-result.test.tsx`(epic-20261119 쪽, 흉 결과의 본편 길 0개)와 `task2-result.test.tsx`(omikuji-draw-i3, 같은 갈래). 그 밖은 옛 Key 이름만 바꿨다.
+- 고친 앞 증분 시험은 새 시험이 아니라 기존 시험의 수정이다. 옛 Key 이름만 바꾼 것은 이름 바꾸기가 틀리면 그 시험이 새 Key 를 못 찾아 red 가 되는 것으로 잡는다. 이 칸은 파일마다 한 줄이다.
+  - `epic-20261119/tc-002-keys-render.test.tsx`: 옛 Key 이름 바꿈과 흉 결과 본편 길 0개(소흉 화면에서 `main_path` 가 남으면 잡는다)
+  - `epic-20261119/tc-005-shake-threshold.test.tsx`: 옛 Key 이름 바꿈
+  - `epic-20261119/tc-009-stage-timeline.test.tsx`: 옛 Key 이름 바꿈
+  - `epic-20261119/tc-010-reduced-motion.test.tsx`: 옛 Key 이름 바꿈
+  - `epic-20261119/tc-011-failure-retry.test.tsx`: 옛 Key 이름 바꿈
+  - `epic-20261119/tc-012-draw-event.test.tsx`: 옛 Key 이름 바꿈
+  - `epic-20261119/tc-014-share-events.test.tsx`: 옛 Key 이름 바꿈
+  - `epic-20261119/tc-015-saju-cta.test.tsx`: 옛 Key 이름 바꿈
+  - `epic-20261119/tc-016-event-privacy.test.tsx`: 옛 Key 이름 바꿈
+  - `epic-20261119/tc-017-hyung-result.test.tsx`: 옛 Key 이름 바꿈과 흉 결과 본편 길 0개
+  - `omikuji-draw-i2/env.test.ts`: 옛 Key 도우미 값 이름 바꿈
+  - `omikuji-draw-i3/env.test.ts`: 옛 Key 도우미 값 이름 바꿈
+  - `omikuji-draw-i3/task2-result.test.tsx`: 흉 결과 본편 길 0개
+  - `omikuji-draw-i4/env.test.ts`: 옛 Key 도우미 값 이름 바꿈
+  - `omikuji-draw-i5/task1-keys-verses.test.ts`: 옛 Key 이름 바꿈
 
 게이트: `GATE_VERIFY_RESULT=green checks=5 sha=f259954b`(설치·단위 테스트·타입 검사·린트·빌드).
 
