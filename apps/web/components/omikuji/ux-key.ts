@@ -79,6 +79,47 @@ export const EPIC_20261119_KEYS: readonly string[] = [
   "ux.epic_20261119.03.not_found_link",
 ];
 
+/** 이 에픽(epic-20261119-i2)의 UX Key 이름이다 (ADR-0050 6절). 화면·요소 이름은 앞 에픽과 같고 접두만 다르다. */
+export function uxKeyE20261119I2<S extends EpicKeyScreen>(screen: S, element: EpicKeyElement<S>): string {
+  return `ux.epic_20261119_i2.${screen}.${element}`;
+}
+
+/** 이 에픽(epic-20261119-i2)의 UX Key 레지스트리 서른둘이다. 화면 01 열두 개, 02 열세 개, 03 일곱 개다. */
+export const EPIC_20261119_I2_KEYS: readonly string[] = [
+  "ux.epic_20261119_i2.01.remaining",
+  "ux.epic_20261119_i2.01.sound_toggle",
+  "ux.epic_20261119_i2.01.bucket",
+  "ux.epic_20261119_i2.01.pulled_stick",
+  "ux.epic_20261119_i2.01.gauge",
+  "ux.epic_20261119_i2.01.shake_start",
+  "ux.epic_20261119_i2.01.hold_draw",
+  "ux.epic_20261119_i2.01.waiting_message",
+  "ux.epic_20261119_i2.01.fail_message",
+  "ux.epic_20261119_i2.01.retry_button",
+  "ux.epic_20261119_i2.01.sold_out_message",
+  "ux.epic_20261119_i2.01.last_result_link",
+  "ux.epic_20261119_i2.02.grade_name",
+  "ux.epic_20261119_i2.02.result_art",
+  "ux.epic_20261119_i2.02.ink_art",
+  "ux.epic_20261119_i2.02.reading",
+  "ux.epic_20261119_i2.02.today_task",
+  "ux.epic_20261119_i2.02.save_image",
+  "ux.epic_20261119_i2.02.save_status",
+  "ux.epic_20261119_i2.02.share_button",
+  "ux.epic_20261119_i2.02.copy_link",
+  "ux.epic_20261119_i2.02.redraw",
+  "ux.epic_20261119_i2.02.main_path",
+  "ux.epic_20261119_i2.02.not_found_title",
+  "ux.epic_20261119_i2.02.not_found_link",
+  "ux.epic_20261119_i2.03.shared_date",
+  "ux.epic_20261119_i2.03.grade_name",
+  "ux.epic_20261119_i2.03.ink_art",
+  "ux.epic_20261119_i2.03.reading_summary",
+  "ux.epic_20261119_i2.03.join_draw",
+  "ux.epic_20261119_i2.03.not_found_title",
+  "ux.epic_20261119_i2.03.not_found_link",
+];
+
 /** 이 에픽이 뽑기 화면(01)에서 옮긴 옛 Key 짝이다. 옛 문자열은 소스에 글자째 적지 않고 조각을 이어 만든다. */
 export const MOVED_SCREEN_01: readonly { readonly from: string; readonly to: string }[] = [
   { from: ["ux.omikuji_draw_i4", "01", "hold_draw"].join("."), to: uxKeyE20261119("01", "hold_draw") },
