@@ -148,6 +148,32 @@ export function stubAudio(options: StubAudioOptions = {}): { created: string[]; 
 }
 
 /**
+ * `navigator.vibrate` 를 기록용 대역으로 바꾼다 (ADR-0050 6절). `calls` 는 부른 차례대로 받은 패턴이고 숫자 하나는 `[숫자]` 로 접는다.
+ * `restore()` 가 앞 값(없었으면 없는 채로)을 되돌린다. 진동을 못 쓰는 기기를 만들 때는 이 대역을 놓지 않는다.
+ */
+export function stubVibrate(): { calls: number[][]; restore(): void } {
+  const calls: number[][] = [];
+  const target = navigator as unknown as { vibrate?: unknown };
+  const had = Object.prototype.hasOwnProperty.call(navigator, "vibrate");
+  const before = target.vibrate;
+  Object.defineProperty(navigator, "vibrate", {
+    configurable: true,
+    writable: true,
+    value: (pattern: number | number[]): boolean => {
+      calls.push(Array.isArray(pattern) ? [...pattern] : [pattern]);
+      return true;
+    },
+  });
+  return {
+    calls,
+    restore() {
+      if (had) Object.defineProperty(navigator, "vibrate", { configurable: true, writable: true, value: before });
+      else delete target.vibrate;
+    },
+  };
+}
+
+/**
  * 소흉·중흉·대흉에 `closings` 길이만큼 풀이를 나눠 채운 풀이다 (ADR-0046 6절). 풀이 i 의 마지막 문장은
  * `<편마다 다른 앞 어절들> <closings[i]>.` 이다. 길·보통 단계는 빈 목록이고 실제 풀(`OMIKUJI_VERSES_KO`)은 바꾸지 않는다.
  */
