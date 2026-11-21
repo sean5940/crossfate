@@ -37,7 +37,7 @@ python3 ~/.ai-config/scripts/task_index_sync.py verify omikuji-draw-i6   # 어�
 
 | Task | 제목 | 상태 | 의존성 | 검증 항목 수 |
 |---|---|---|---|---|
-| [TASK-0a](./TASK-0a.md) | ADR-0048 6절 새 심볼을 두되 함께 쓰는 값(`uxKeyI6`·`save-gap.ts` 상수와 여백 함수)은 실제로 채우고 측정 판정 함수는 스텁으로 두며, ADR N절 확인 항목 여섯을 Source 에서 확인해 적는다 | todo | _N/A_ | 4 |
+| [TASK-0a](./TASK-0a.md) | ADR-0048 6절 새 심볼을 두되 함께 쓰는 값(`uxKeyI6`·`save-gap.ts` 상수와 여백 함수)은 실제로 채우고 측정 판정 함수는 스텁으로 두며, ADR N절 확인 항목 여섯을 Source 에서 확인해 적는다 | blocked | _N/A_ | 4 |
 | [TASK-0d](./TASK-0d.md) | 테스트 계획의 자동 TC 여덟(001~008)을 인수 테스트로 쓰고 시험 환경을 확인하는 env 시험을 둔다 | todo | TASK-0a | 5 |
 | [TASK-0m](./TASK-0m.md) | 진입 웨이브(스텁·공용 값·인수 테스트)가 epic root 에 머지된 것을 확인하는 머지 게이트 | todo | TASK-0a, TASK-0d | 2 |
 | [TASK-1](./TASK-1.md) | 저장 영역을 부모 간격·음수 여백 없이 「버튼 → 저장 상태 문단 → 저장 안내」 순으로 고치고 간격 측정 스크립트를 완성하며, 소리·수묵화·이벤트 코드는 바꾸지 않고 시험·서명이 지키는지 확인한다 | todo | TASK-0m | 9 |
