@@ -45,7 +45,7 @@ const GROUP_TITLE: Record<Group, string> = {
   traitUnchanged: "subtype-trait 결과의 sel 이 selectReactionItems 와 다르다",
   undivided: "undivided 결과의 sel 이 base 와 키·개수·순서가 다르거나 세부형 항목이 있다",
   kindCounts: "subtypeKindCounts 의 갈래별 수가 시험이 직접 센 수와 다른 곳",
-  afterAxisOnly: "F 의 axis-only 결과(ko·en)의 after 반응 항목이 before 와 마지막 자리만 다르지 않은 곳",
+  afterAxisOnly: "F 의 axis-only 결과(ko·en)의 after 반응 항목이 before 와 키·글·순서가 다르거나 마지막 특징 자리가 세부형 문장 항목이 아닌 곳",
   afterUndivided: "F 의 undivided 결과의 after 반응 항목이 before 와 키·개수·순서가 다른 곳",
   afterTrait: "F 의 subtype-trait 결과의 after 반응 항목이 before 와 키·글·순서가 다른 곳",
   localeKeys: "F 의 axis-only 결과에서 ko·en 새 항목 키가 다른 곳",
@@ -160,11 +160,12 @@ describe("반응 항목 한 자리", () => {
         const where = `${fixture.id}(${fixture.kind}) ${locale}`;
         compared[fixture.kind].add(fixture.id);
         if (fixture.kind === "axis-only") {
-          // 앞 항목·시기 항목(끝)은 같고 마지막 특징 자리(끝에서 둘째)만 다르다.
+          // 기준 파일을 앞 증분이 끝난 판(i3 의 B)에서 다시 뽑았다. before 는 이미 앞 증분 규칙이 적용된 값이라 이 증분은 반응 항목을 바꾸지 않으므로
+          // before 와 after 가 키·글·순서까지 같다. 마지막 특징 자리(끝에서 둘째)는 양쪽 모두 세부형 문장 항목이다(ADR-0049 2.6, 갈래 i3-002).
           const at = left.length - 2;
-          const sameOutside = left.length === right.length && left.every((item, index) => index === at || (item.itemKey === right[index]?.itemKey && item.text === right[index]?.text));
-          const changedLast = left[at]?.itemKey !== right[at]?.itemKey && right[at]?.itemKey.startsWith(`${SUBTYPE_SYSTEM}:`) === true;
-          if (!sameOutside || !changedLast) problems.afterAxisOnly.push(`${where}: before [${left.map((item) => item.itemKey)}] after [${right.map((item) => item.itemKey)}]`);
+          const unchanged = sameItems(left, right);
+          const lastIsSubtype = left[at]?.itemKey.startsWith(`${SUBTYPE_SYSTEM}:`) === true && right[at]?.itemKey.startsWith(`${SUBTYPE_SYSTEM}:`) === true;
+          if (!unchanged || !lastIsSubtype) problems.afterAxisOnly.push(`${where}: before [${left.map((item) => item.itemKey)}] after [${right.map((item) => item.itemKey)}]`);
           newKeys[locale] = right[at]?.itemKey ?? "";
         } else if (fixture.kind === "undivided") {
           if (!sameKeys(left, right)) problems.afterUndivided.push(`${where}: before [${left.map((item) => item.itemKey)}] after [${right.map((item) => item.itemKey)}]`);
