@@ -41,7 +41,9 @@ import { LuckDeepEntry } from "@/components/result-layout/LuckDeepEntry";
 import { NextActions } from "@/components/result-layout/NextActions";
 import { ResultBody } from "@/components/result-layout/ResultBody";
 import { ResultHeader } from "@/components/result-layout/ResultHeader";
+import { ResultPageFrame } from "@/components/result-layout/ResultPageFrame";
 import { SourceNote } from "@/components/result-layout/SourceNote";
+import { paidSlotStateOf, resultBodyLayout } from "@/components/result-layout/layout";
 import { luckDeepCheckoutTarget } from "@/components/result-layout/luck-deep-checkout-target";
 import { getResultLayoutMessages } from "@/components/result-layout/messages";
 import { luckDeepEntryLabel, luckDeepEntryPriceLabel } from "@/components/result-layout/timing-messages";
@@ -335,6 +337,8 @@ export default async function ResultPage({ params, searchParams }: Params) {
   if (keptBlock !== null) {
     model = insertSectionAfter(model, "", { id: "kept_deep", title: keptTitle, kind: "custom" }, groupMessages);
   }
+  // 폭 1024 이상에서 두 단인지 한 단인지는 확정된 모델의 유료 안내 자리와 구매 상태로 한 번만 정한다(UXDR-0043).
+  const layout = resultBodyLayout(paidSlotStateOf({ paidSlotShown: model.paidSlotShown, viewKind: reportView.kind }));
   if (model.fortuneSummary.lines.length === 0) console.error("result-view: 운세 요약 줄이 없다", id);
   if (isCreator && model.reactions?.items.length === 0) console.warn(`result-view: 반응 항목이 ${REACTION_ITEMS_MIN}개보다 적다`, id);
   // 진입을 그리지 않는 결과는 요소를 만들지 않는다. 그릴 때만 구매 버튼과 같은 주소의 글자 링크를 넘긴다.
@@ -451,44 +455,52 @@ export default async function ResultPage({ params, searchParams }: Params) {
 
   return (
     // 고정 구매 막대가 있는 결과는 막대가 마지막 내용을 가리지 않게 본문 끝을 막대 높이만큼 띄운다.
-    <main className={`mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20 ${model.stickyBuyBarShown ? "pb-24" : ""}`}>
-      <ResultHeader title={model.title} />
+    // 폭 규칙은 틀(ResultPageFrame)의 클래스에 두고 main 에는 좌우 여백과 위아래 띄움만 둔다.
+    <main className={`mx-auto w-full px-6 pt-14 sm:px-8 sm:pt-20 ${model.stickyBuyBarShown ? "pb-24" : ""}`}>
+      <ResultPageFrame
+        layout={layout}
+        header={<ResultHeader title={model.title} />}
+        pageEnd={
+          <>
+            {matchSlot ? (
+              <StartSlot intent="match" heading={startMessages.slotHeading}>
+                {nextActions}
+              </StartSlot>
+            ) : (
+              nextActions
+            )}
 
-      <div data-ux-key={uxKeyGL("02", "free_result")}>
-        {/* result_body 직계 자식은 덩어리로 세므로 추적은 그 밖 이 래퍼 안에 둔다. */}
-        <ResultViewTracker typeKey={reading.typeKey} />
-        <ResultBody
-          model={model}
-          resultId={id}
-          locale={locale}
-          customSectionBodies={customSectionBodies}
-          reactionMessages={getReactionMessages(locale)}
-          luckDeepEntry={luckDeepEntry}
-          guideCard={guideCard}
-          reportArea={reportArea}
-          salesOffNotice={salesOffNotice}
-          rewardCard={rewardCard}
-          afterSections={null}
-        />
-      </div>
-
-      {matchSlot ? (
-        <StartSlot intent="match" heading={startMessages.slotHeading}>
-          {nextActions}
-        </StartSlot>
-      ) : (
-        nextActions
-      )}
-
-      {/* 결과를 만든 브라우저에만 보인다. 링크를 공유받은 사람은 지울 수 없다. */}
-      {owner && (
-        <DeleteReading
-          readingId={id}
-          locale={locale}
-          t={ui.deleteReading}
-          summaryUxKey="ux.epic_20261104.03.delete_result"
-        />
-      )}
+            {/* 결과를 만든 브라우저에만 보인다. 링크를 공유받은 사람은 지울 수 없다. */}
+            {owner && (
+              <DeleteReading
+                readingId={id}
+                locale={locale}
+                t={ui.deleteReading}
+                summaryUxKey="ux.epic_20261104.03.delete_result"
+              />
+            )}
+          </>
+        }
+      >
+        <div data-ux-key={uxKeyGL("02", "free_result")}>
+          {/* result_body 직계 자식은 덩어리로 세므로 추적은 그 밖 이 래퍼 안에 둔다. */}
+          <ResultViewTracker typeKey={reading.typeKey} />
+          <ResultBody
+            model={model}
+            resultId={id}
+            locale={locale}
+            customSectionBodies={customSectionBodies}
+            reactionMessages={getReactionMessages(locale)}
+            luckDeepEntry={luckDeepEntry}
+            guideCard={guideCard}
+            reportArea={reportArea}
+            salesOffNotice={salesOffNotice}
+            rewardCard={rewardCard}
+            afterSections={null}
+            layout={layout}
+          />
+        </div>
+      </ResultPageFrame>
 
       {/* 안내 카드가 화면 위로 지나간 뒤 아래에 붙고 다음 행동 덩어리가 보이면 숨는다. 카드와 같은 결제 화면을 연다. */}
       {model.stickyBuyBarShown && (

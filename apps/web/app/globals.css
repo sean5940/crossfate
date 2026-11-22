@@ -26,6 +26,19 @@
 
   --font-display: "Gowun Dodum", ui-sans-serif, system-ui, sans-serif;
   --font-body: "Noto Sans KR", ui-sans-serif, system-ui, sans-serif;
+
+  /*
+   * 결과 페이지 폭 1024 이상 배치(UXDR-0043). 값은 layout.ts 의 RESULT_WIDE_BREAKPOINT_PX·RESULT_LAYOUT_WIDTHS 와 같다.
+   * 좁은 틀 38rem(608)은 예전 max-w-2xl(672)에서 좌우 여백 32 둘을 뺀 글 폭이다.
+   * 오른쪽 칸 320 은 2fr·1fr 비율에서 나오므로 따로 두지 않는다. 좌우 여백 32 는 main 의 sm:px-8 이 준다.
+   */
+  --breakpoint-result-wide: 1024px;
+  --result-frame-narrow: 38rem;
+  --result-frame-split: 1000px;
+  --result-frame-single: 640px;
+  --result-column-left: minmax(0, 2fr);
+  --result-column-right: minmax(0, 1fr);
+  --result-column-gap: 40px;
 }
 
 html {
@@ -83,6 +96,31 @@ body {
     var(--color-line),
     transparent
   );
+}
+
+/*
+ * 결과 페이지 틀(ResultPageFrame). 폭 1024 미만은 예전과 같은 글 폭 608 이다.
+ * 폭 1024 이상에서 두 단(split)이면 1000 이고 한 단(single)이면 640 이다. 페이지 끝(다음 행동·지우기)은 늘 640 안에 둔다.
+ * 100vw 를 쓰지 않는다. 스크롤바 폭만큼 가로로 넘친다.
+ */
+.result-frame {
+  margin-inline: auto;
+  width: 100%;
+  max-width: var(--result-frame-narrow);
+}
+
+@media (width >= theme(--breakpoint-result-wide)) {
+  .result-frame[data-result-layout="split"] {
+    max-width: var(--result-frame-split);
+  }
+
+  .result-frame[data-result-layout="single"] {
+    max-width: var(--result-frame-single);
+  }
+
+  .result-page-end {
+    max-width: var(--result-frame-single);
+  }
 }
 
 /*
