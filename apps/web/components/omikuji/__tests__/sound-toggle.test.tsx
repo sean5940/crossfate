@@ -26,7 +26,7 @@ describe("SoundToggle", () => {
 
     expect(button.getAttribute("type")).toBe("button");
     expect(button.getAttribute("aria-pressed")).toBe("false");
-    expect(button.getAttribute("data-ux-key")).toBe("ux.epic_20261119.01.sound_toggle");
+    expect(button.getAttribute("data-ux-key")).toBe("ux.epic_20261119_i2.01.sound_toggle");
   });
 
   it("켜짐으로 그리면 같은 이름으로 눌린 상태다", () => {
