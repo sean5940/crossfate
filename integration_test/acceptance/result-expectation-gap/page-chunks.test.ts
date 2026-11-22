@@ -6,7 +6,9 @@
  * 덩어리 수는 (1) 결과 본문 직계 자식 중 덩어리 Key 요소 수, (2) 직계 자식 중 덩어리 Key 와 구획 목록 밖의 요소 수,
  * (3) 결과 본문 밖에 보이는 본문 덩어리 묶음 수, (4) 숨은 조상이 없는 `02.section_body` 수의 합이다.
  * (3) 은 main 안에서 결과 본문의 조상도 자손도 아니고 숨은 조상이 없으며 글이 모두 a·button·label 안에 있지 않은
- * p·li·blockquote·article 을 모아 그 요소가 든 main 직계 자식(결과 본문을 담은 직계 자식이면 그 안의 결과 본문 형제) 단위로 묶어 센다.
+ * p·li·blockquote·article 을 모아 그 요소가 든 덩어리 단위로 묶어 센다. 단위는 `chunkUnitOf` 가 고른다.
+ * 폭 1024 이상 배치의 틀(`data-result-part`)이 있으면 header·page_end 요소 각각과 body 요소 안 결과 본문의 형제 각각이고
+ * 틀이 없거나 그 밖 영역이면 main 직계 자식(결과 본문을 담은 직계 자식이면 그 안의 결과 본문 형제)이다.
  * 접힌 구획의 제목은 세지 않는다.
  */
 
@@ -83,6 +85,25 @@ async function headChecks(): Promise<void> {
   await expectFixturesReady();
 }
 
+/**
+ * 결과 본문 밖 글 요소가 속한 덩어리 단위를 고른다(TC-035 (3), 폭 1024 이상 배치의 틀 UXDR-0043).
+ * `data-result-part` 요소가 있는 영역은 `header`·`page_end` 요소 각각과 `body` 요소 안에서 결과 본문의 형제인 직계 자식 각각을 단위로 센다.
+ * 그 요소 밖 영역과 틀이 없는 지금 판은 main 직계 자식 각각을 단위로 센다.
+ * 결과 본문을 담은 직계 자식이면 그 안에서 결과 본문의 형제를 단위로 센다.
+ */
+function chunkUnitOf(element: Element, main: Element, body: Element): Element {
+  const part = element.closest("[data-result-part]");
+  if (part !== null && main.contains(part)) {
+    if (part.getAttribute("data-result-part") !== "body") return part;
+    let unit: Element = element;
+    while (unit.parentElement !== null && unit.parentElement !== part && !unit.parentElement.contains(body)) unit = unit.parentElement;
+    return unit;
+  }
+  let unit: Element = element;
+  while (unit.parentElement !== null && unit.parentElement !== main && !unit.parentElement.contains(body)) unit = unit.parentElement;
+  return unit;
+}
+
 describe("접힘 밖 덩어리 수", () => {
   it("TC-result-expectation-gap-035 처음 렌더에서 접힘 밖 덩어리가 모든 언어 판·구매 상태·브라우저 문맥에서 5개 이하다", async () => {
     await headChecks();
@@ -135,17 +156,13 @@ describe("접힘 밖 덩어리 수", () => {
       const outsideUnits = new Set<Element>();
       for (const element of Array.from(main.querySelectorAll("p, li, blockquote, article"))) {
         if (body.contains(element) || element.contains(body) || isHidden(element) || !textOutsideControls(element)) continue;
-        // main 직계 자식 단위로 묶는다. 결과 본문을 담은 직계 자식이면 그 안에서 결과 본문의 형제 단위로 묶는다.
-        let unit: Element = element;
-        while (unit.parentElement !== null && unit.parentElement !== main && !unit.parentElement.contains(body)) unit = unit.parentElement;
-        outsideUnits.add(unit);
+        outsideUnits.add(chunkUnitOf(element, main, body));
       }
       const outside = outsideUnits.size;
       // (4) 처음 렌더에서 펼친 구획 본문
       const openBodies = findAllByKey(document, uxKey("02.section_body")).filter((element) => !isHidden(element)).length;
       const total = chunks + strays + outside + openBodies;
       console.log(`접힘 밖 덩어리: ${total} (${label})`);
-
       // 두 문맥 모두 4(창작자는 반응 묶음, 다른 브라우저는 시기 특징 덩어리). 판매가 닫힌 영어 화면의 사지 않은 결과만 자리가 없어 3이다.
       const want = locale === "en" && state === "none" ? 3 : 4;
       expect(document.querySelectorAll("[data-empty]").length, `${label} 의 [data-empty] 요소 수`).toBe(0);
