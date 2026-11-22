@@ -8,6 +8,12 @@ export const WATCH_WINDOW_MS = 600_000;
 export const WATCH_INTERVAL_MS = 30_000;
 export const WATCH_MAX_5XX_RATIO = 0.05;
 export const WATCH_MIN_REQUESTS = 6;
+/**
+ * 오류가 이 수 이상이어야 넘은 것으로 센다. 요청 하나의 일시 오류는 창 초반(요청 6~12건)에는
+ * 비율이 8~17% 라 상한을 넘기므로(2026-11-21 운영 배포가 12건 중 1건으로 되돌림에 들어갔다)
+ * 비율만으로는 ADR-0043 2.6 이 말한 「일시 오류 하나는 넘지 않는다」 를 지키지 못한다.
+ */
+export const WATCH_MIN_ERRORS = 2;
 
 /**
  * 감시가 돌아가며 요청하는 공개 경로다. `/result/<없는 아이디>` 는 `getReading`(D1)을 읽은 뒤 404 를 낸다.
@@ -68,8 +74,12 @@ export async function watchProduction(deps: {
       samples.push({ at: deps.clock.now().toISOString(), path, status });
     }
 
-    // 바퀴가 끝날 때마다 본다. 요청이 모자라면 비율이 커도 넘은 것으로 세지 않는다.
-    if (samples.length >= WATCH_MIN_REQUESTS && serverErrorRatio(samples) > WATCH_MAX_5XX_RATIO) {
+    // 바퀴가 끝날 때마다 본다. 요청이 모자라거나 오류가 하나뿐이면 비율이 커도 넘은 것으로 세지 않는다.
+    if (
+      samples.length >= WATCH_MIN_REQUESTS &&
+      samples.filter(isServerError).length >= WATCH_MIN_ERRORS &&
+      serverErrorRatio(samples) > WATCH_MAX_5XX_RATIO
+    ) {
       breachedAt = deps.clock.now().toISOString();
       break;
     }
