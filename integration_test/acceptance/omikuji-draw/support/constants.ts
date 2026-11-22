@@ -83,7 +83,7 @@ export const GA4_BASE_PARAMS = ["page_location", "page_referrer", "page_title", 
 export const UX_HEAD = "ux.omikuji_draw.";
 /**
  * epic-20261119 가 뽑기 화면(01)에서 레지스트리 값으로 옮긴 요소다(ADR-0047 6절, `MOVED_SCREEN_01`).
- * 옛 요소 이름 → 새 요소 이름이다. 이 요소는 `ux.epic_20261119.01.` 머리로 찾는다.
+ * 옛 요소 이름 → 새 요소 이름이다. 이 요소는 `ux.epic_20261119_i2.01.` 머리로 찾는다.
  */
 export const E0119_MOVED_01: Readonly<Record<string, string>> = {
   remaining: "remaining",
@@ -98,7 +98,7 @@ export const E0119_MOVED_01: Readonly<Record<string, string>> = {
   exhausted_message: "sold_out_message",
   last_result_link: "last_result_link",
 };
-export const E0119_HEAD = "ux.epic_20261119.";
+export const E0119_HEAD = "ux.epic_20261119_i2.";
 export const K = {
   pageTitle: `${UX_HEAD}01.page_title`,
   remaining: `${E0119_HEAD}01.${E0119_MOVED_01.remaining}`,

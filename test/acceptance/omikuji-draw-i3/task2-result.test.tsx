@@ -136,6 +136,11 @@ function expectResultScreen(container: HTMLElement, grade: Grade, verse: Omikuji
   expect(todos, `${label} 02.todo_line 개수`).toHaveLength(1);
   expect(textOf(todos[0]), `${label} 02.todo_line 글`).toBe(norm(`오늘 해 볼 일: ${verse.todo}`));
   const ctas = allByKey(container, key("02.saju_cta"));
+  // 소흉·중흉·대흉 결과에는 본편 길이 없다(ADR-0050 2.6 넷째 갈래).
+  if ((HYUNG as readonly Grade[]).includes(grade)) {
+    expect(ctas, `${label} 02.saju_cta 개수(흉은 없다)`).toHaveLength(0);
+    return;
+  }
   expect(ctas, `${label} 02.saju_cta 개수`).toHaveLength(1);
   expect(textOf(ctas[0]), `${label} 02.saju_cta 글`).toBe(OMIKUJI_RESULT_COPY_KO.sajuCta);
 }

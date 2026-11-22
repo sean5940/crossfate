@@ -60,9 +60,9 @@ afterEach(() => {
   resetWidgetWorld();
 });
 
-const E_SHAKE = "ux.epic_20261119.01.shake_start";
-const E_GAUGE = "ux.epic_20261119.01.gauge";
-const E_WAIT = "ux.epic_20261119.01.waiting_message";
+const E_SHAKE = "ux.epic_20261119_i2.01.shake_start";
+const E_GAUGE = "ux.epic_20261119_i2.01.gauge";
+const E_WAIT = "ux.epic_20261119_i2.01.waiting_message";
 
 /** 요청 본문 JSON 의 키다. JSON 이 아니면 그 사실을 한 칸짜리 키로 낸다. */
 function bodyKeys(bodyText: string): string[] {

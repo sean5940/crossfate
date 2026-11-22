@@ -53,10 +53,10 @@ afterEach(() => {
   resetWidgetWorld();
 });
 
-const E_TODAY = "ux.epic_20261119.02.today_task";
-const E_READING = "ux.epic_20261119.02.reading";
-const E_MAIN = "ux.epic_20261119.02.main_path";
-const E_GRADE_NAME = "ux.epic_20261119.02.grade_name";
+const E_TODAY = "ux.epic_20261119_i2.02.today_task";
+const E_READING = "ux.epic_20261119_i2.02.reading";
+const E_MAIN = "ux.epic_20261119_i2.02.main_path";
+const E_GRADE_NAME = "ux.epic_20261119_i2.02.grade_name";
 
 const BURN = "불태우기";
 const PRICE = /[0-9][0-9,]*\s*원/;
@@ -68,6 +68,7 @@ interface Screen {
   hrefs: string[];
   controlTexts: string[];
   mainHref: string | null;
+  mainCount: number;
   keys: string[];
   todayCount: number;
   todayText: string;
@@ -91,6 +92,7 @@ async function readScreen(grade: Grade): Promise<Screen> {
     hrefs: links.map((link) => link.getAttribute("href") ?? ""),
     controlTexts: controls.map((control) => norm(control.textContent ?? "")),
     mainHref: allByKey(root, E_MAIN)[0]?.getAttribute("href") ?? null,
+    mainCount: allByKey(root, E_MAIN).length,
     keys: [...new Set([...root.querySelectorAll("[data-ux-key]")].map((element) => element.getAttribute("data-ux-key") ?? ""))].sort(),
     todayCount: today.length,
     todayText: textOf(today[0]),
@@ -129,14 +131,14 @@ describe("TC-epic-20261119-017 흉 결과 화면", () => {
           expect(buyHrefs, `(${grade}) 구매 길 주소 조각을 가진 a 의 href`).toEqual([]);
           const buyControls = screen.controlTexts.filter((text) => BUY_WORDS.test(text));
           expect(buyControls, `(${grade}) 구매·결제를 말하는 링크·버튼 글`).toEqual([]);
-          expect(screen.mainHref, `(${grade}) E_MAIN 의 href 는 대운 결과 화면과 같다`).toBe(reference?.mainHref);
+          expect(screen.mainCount, `(${grade}) E_MAIN 개수`).toBe(0);
           expect(screen.todayCount, `(${grade}) E_TODAY 개수`).toBe(1);
           expect(screen.todayText, `(${grade}) E_TODAY 글 머리`).toMatch(/^오늘 해 볼 일/);
           expect(screen.verseTodo, `(${grade}) 문구 풀에서 읽은 오늘 해 볼 일이 비어 있다`).not.toBe("");
           expect(screen.todayText, `(${grade}) E_TODAY 글에 문구 풀의 오늘 해 볼 일이 든다`).toContain(screen.verseTodo);
           expect(screen.readingText, `(${grade}) E_READING 글이 비어 있다`).not.toBe("");
           expect(screen.gradeName, `(${grade}) 단계 이름`).toContain(GRADE_NAMES[grade]);
-          expect(screen.keys, `(${grade}) 화면 요소 Key 집합은 대운 결과 화면과 같다`).toEqual(reference?.keys);
+          expect(screen.keys, `(${grade}) 화면 요소 Key 집합은 대운 결과 화면에서 E_MAIN 을 뺀 것과 같다`).toEqual(reference?.keys.filter((key) => key !== E_MAIN));
         },
       ] as const),
     ]);

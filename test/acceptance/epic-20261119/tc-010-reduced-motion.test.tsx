@@ -64,10 +64,10 @@ afterEach(() => {
   resetWidgetWorld();
 });
 
-const E_BUCKET = "ux.epic_20261119.01.bucket";
-const E_STICK = "ux.epic_20261119.01.pulled_stick";
-const E_WAIT = "ux.epic_20261119.01.waiting_message";
-const E_HOLD = "ux.epic_20261119.01.hold_draw";
+const E_BUCKET = "ux.epic_20261119_i2.01.bucket";
+const E_STICK = "ux.epic_20261119_i2.01.pulled_stick";
+const E_WAIT = "ux.epic_20261119_i2.01.waiting_message";
+const E_HOLD = "ux.epic_20261119_i2.01.hold_draw";
 
 /** 막대가 머무는 시간(독립 값)이다. 움직임 줄이기에서는 올라오는 시간 없이 이 시간만 있다. */
 const PULL_HOLD = 700;
