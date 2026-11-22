@@ -176,7 +176,7 @@ describe("뽑기 화면 Key 와 소리 상수", () => {
   it("화면 번호와 요소 이름으로 ux.omikuji_draw_i2 Key 를 만든다", () => {
     expect(uxKeyI2("02", "share_box")).toBe("ux.omikuji_draw_i2.02.share_box");
     expect(uxKeyI2("01", "sound_toggle")).toBe("ux.omikuji_draw_i2.01.sound_toggle");
-    expect(uxKeyI2("03", "try_draw")).toBe("ux.omikuji_draw_i2.03.try_draw");
+    expect(uxKeyI2("03", "sijo_chojang")).toBe("ux.omikuji_draw_i2.03.sijo_chojang");
   });
 
   it("소리·진동 상수가 ADR-0041 2.7 의 값과 같다", () => {
