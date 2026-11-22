@@ -59,6 +59,8 @@ export interface AnalyticsEventParamMap {
   omikuji_saju_cta_view: { grade: OmikujiGrade };
   omikuji_saju_cta_click: { grade: OmikujiGrade };
   omikuji_shared_view: { grade: OmikujiGrade };
+  // 출생 정보 입력을 시작한 사실만 보낸다. 매개변수는 없다. 보내는 코드는 뒤 task 가 둔다.
+  calc_start: Record<never, never>;
 }
 
 export type AnalyticsEventName = keyof AnalyticsEventParamMap;
@@ -89,6 +91,7 @@ export const ANALYTICS_EVENT_PARAMS = {
   omikuji_saju_cta_view: ["grade"],
   omikuji_saju_cta_click: ["grade"],
   omikuji_shared_view: ["grade"],
+  calc_start: [],
 } as const satisfies Readonly<Record<AnalyticsEventName, readonly string[]>>;
 
 export const ANALYTICS_PARAM_VALUES = {
