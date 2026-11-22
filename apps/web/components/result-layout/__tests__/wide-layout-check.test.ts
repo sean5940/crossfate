@@ -5,8 +5,9 @@
 
 import { describe, expect, it } from "vitest";
 
-import { judgeRow } from "@/scripts/qa/wide-layout-check";
-import type { WideLayoutRow } from "@/scripts/qa/wide-layout-check";
+import type { ModuleLoader } from "@/scripts/qa/contrast-audit";
+import { judgeRow, main, USAGE } from "@/scripts/qa/wide-layout-check";
+import type { PageMeasure, WideLayoutRow } from "@/scripts/qa/wide-layout-check";
 
 /** 폭 1280 두 단 결과가 화면 명세 기준을 모두 지킨 값이다. */
 const GOOD_SPLIT: WideLayoutRow = {
@@ -98,5 +99,115 @@ describe("판정", () => {
 
   it("화면이 열리지 않은 칸은 그 까닭 한 줄로 어긋난다", () => {
     expect(judgeRow(splitRow({ httpError: "HTTP 404" }))).toEqual([expect.stringContaining("HTTP 404")]);
+  });
+});
+
+/** 모든 화면이 같은 측정값을 돌려주는 가짜 playwright 모듈이다. 연 주소와 창 폭을 기록한다. */
+function fakePlaywright(measure: (width: number) => PageMeasure, status = 200): { load: ModuleLoader; visits: string[] } {
+  const visits: string[] = [];
+  const load: ModuleLoader = async () => ({
+    chromium: {
+      launch: async () => ({
+        newContext: async ({ viewport }: { viewport: { width: number } }) => ({
+          newPage: async () => ({
+            goto: async (url: string) => {
+              visits.push(`${new URL(url).pathname} ${viewport.width}`);
+              return { ok: () => status >= 200 && status < 300, status: () => status };
+            },
+            locator: () => ({ first: () => ({ waitFor: async () => undefined }) }),
+            evaluate: async () => measure(viewport.width),
+          }),
+          close: async () => undefined,
+        }),
+        close: async () => undefined,
+      }),
+    },
+  });
+  return { load, visits };
+}
+
+function measureFor(layout: "split" | "single") {
+  return (width: number): PageMeasure => {
+    return {
+      ...GOOD_SPLIT,
+      layout,
+      innerWidth: width,
+      scrollWidth: width,
+      ...(width === 1280 ? {} : { columnLeft: null, columnRight: null }),
+    };
+  };
+}
+
+describe("실행", () => {
+  it("--help 는 사용법을 표준 출력에 내고 종료 코드 0 이다", async () => {
+    expect(await main(["--help"])).toEqual({ exitCode: 0, stdout: [USAGE], stderr: [] });
+  });
+
+  it("두 단 결과를 정하지 않으면 종료 코드 2 다", async () => {
+    const result = await main([]);
+    expect(result.exitCode).toBe(2);
+    expect(result.stderr[0]).toContain("--seed 나 --split-id");
+  });
+
+  it("모르는 인자는 종료 코드 2 다", async () => {
+    expect((await main(["--width", "1280"])).exitCode).toBe(2);
+  });
+
+  it("시드 출력에 p2ResultId 가 없으면 종료 코드 2 다", async () => {
+    const result = await main(["--seed", "seed.json"], { readFile: () => JSON.stringify({ p1ResultId: "r1" }) });
+    expect(result.exitCode).toBe(2);
+    expect(result.stderr[0]).toContain("p2ResultId");
+  });
+
+  it("시드의 p2ResultId 를 세 폭에서 열고 한 단 id 가 없으면 건너뛴 것을 JSON 한 줄에 적는다", async () => {
+    const { load, visits } = fakePlaywright(measureFor("split"));
+    const result = await main(["--seed", "seed.json", "--base", "http://localhost:4000"], {
+      loadModule: load,
+      readFile: () => JSON.stringify({ p2ResultId: "r-p2" }),
+    });
+    expect(visits).toEqual(["/result/r-p2 1024", "/result/r-p2 1280", "/result/r-p2 1440"]);
+    expect(result.stdout).toHaveLength(1);
+    const output = JSON.parse(result.stdout[0] ?? "") as { base: string; rows: WideLayoutRow[]; skipped: string[]; failures: string[] };
+    expect({ base: output.base, rows: output.rows.length, skipped: output.skipped, failures: output.failures }).toEqual({
+      base: "http://localhost:4000",
+      rows: 3,
+      skipped: ["single"],
+      failures: [],
+    });
+    expect(result.exitCode).toBe(0);
+    expect(result.stderr).toContain("--single-id 가 없어 한 단 측정을 건너뛰었다");
+  });
+
+  it("두 단 결과가 한 단으로 그려지면 종료 코드 1 이고 어긋남을 출력에 적는다", async () => {
+    const { load } = fakePlaywright(measureFor("single"));
+    const result = await main(["--split-id", "r-split", "--single-id", "r-single"], { loadModule: load });
+    const output = JSON.parse(result.stdout[0] ?? "") as { rows: WideLayoutRow[]; failures: string[] };
+    expect(output.rows.map((row) => `${row.kind} ${row.width}`)).toEqual([
+      "split 1024",
+      "split 1280",
+      "split 1440",
+      "single 1024",
+      "single 1280",
+      "single 1440",
+    ]);
+    expect(output.failures.filter((line) => line.includes("기대 split"))).toHaveLength(3);
+    expect(result.exitCode).toBe(1);
+  });
+
+  it("결과가 열리지 않으면 그 칸이 실패라 종료 코드 1 이다", async () => {
+    const { load } = fakePlaywright(measureFor("split"), 404);
+    const result = await main(["--split-id", "missing"], { loadModule: load });
+    expect(result.exitCode).toBe(1);
+    expect(result.stdout[0]).toContain("HTTP 404");
+  });
+
+  it("playwright 를 불러오지 못하면 종료 코드 2 다", async () => {
+    const result = await main(["--split-id", "r-split"], {
+      loadModule: async () => {
+        throw new Error("Cannot find module");
+      },
+    });
+    expect(result.exitCode).toBe(2);
+    expect(result.stderr[0]).toContain("playwright");
   });
 });
