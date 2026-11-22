@@ -1,7 +1,7 @@
 import { TYPE_KEYS, type TypeKey } from "@crossfate/axes";
 import { describe, expect, it } from "vitest";
 
-import { sharedTypeSentences, type SubtypeSection } from "../subtype-sentences";
+import { normalizeSentenceForOverlap, sharedTypeSentences, type SubtypeSection } from "../subtype-sentences";
 import {
   TYPE_PAGE_FIXES,
   typePageFixTargets,
@@ -73,9 +73,16 @@ describe("유형 페이지 문장 목록", () => {
 
     for (const locale of ["ko", "en"] as const) {
       expect(typePageSentences(T(0), "personality", locale, empty)).toEqual(sharedTypeSentences(T(0), "personality", locale));
-      expect(typePageSentences(T(0), "personality", locale)).toEqual(sharedTypeSentences(T(0), "personality", locale));
     }
-    expect(TYPE_PAGE_FIXES).toEqual({ ko: {}, en: {} });
+  });
+
+  it("영어 기록은 아직 비어 있어 영어 유형 페이지 문장은 공용 문장 목록과 같다", () => {
+    expect(TYPE_PAGE_FIXES.en).toEqual({});
+    for (const typeKey of TYPE_KEYS) {
+      for (const section of ["personality", "wealth"] as const) {
+        expect(typePageSentences(typeKey, section, "en")).toEqual(sharedTypeSentences(typeKey, section, "en"));
+      }
+    }
   });
 
   it("기록에 칸이 있으면 그 자리만 새 문장이고 길이와 나머지 자리는 그대로다", () => {
@@ -148,5 +155,61 @@ describe("유형 페이지 겹침", () => {
         text: "세부와 같은 글",
       },
     ]);
+  });
+});
+
+describe("유형 페이지 한국어 문장 (ADR-0045 2.4)", () => {
+  const cellsOf = (fixes: TypePageFixes["ko"]): string[] =>
+    Object.entries(fixes).flatMap(([typeKey, sections]) =>
+      Object.entries(sections ?? {}).flatMap(([section, lines]) => Object.keys(lines).map((index) => `${typeKey}/${section}/${index}`)),
+    );
+
+  it("type page fixes match overlaps (ko)", () => {
+    const targets = typePageFixTargets("ko").map((t) => `${t.typeKey}/${t.section}/${t.index}`);
+
+    expect(targets.length).toBeGreaterThan(0);
+    expect(cellsOf(TYPE_PAGE_FIXES.ko).sort()).toEqual([...targets].sort());
+    // 위치 수는 절마다 센다. 성격·재물운 모두 고친다.
+    for (const section of ["personality", "wealth"] as const) {
+      expect(typePageFixTargets("ko").filter((t) => t.section === section).length).toBeGreaterThan(0);
+    }
+  });
+
+  it("type page sentences do not overlap (ko)", () => {
+    expect(typePageOverlaps().filter((overlap) => overlap.locale === "ko")).toEqual([]);
+  });
+
+  it("고친 위치만 새 문장이고 길이와 나머지 자리는 공용 목록 그대로다", () => {
+    for (const typeKey of TYPE_KEYS) {
+      for (const section of ["personality", "wealth"] as const) {
+        const shared = sharedTypeSentences(typeKey, section, "ko");
+        const page = typePageSentences(typeKey, section, "ko");
+        const fixed = TYPE_PAGE_FIXES.ko[typeKey]?.[section] ?? {};
+        expect(page).toHaveLength(shared.length);
+        page.forEach((text, index) => {
+          if (fixed[index] === undefined) expect(text).toBe(shared[index]);
+          else {
+            expect(text).toBe(fixed[index]);
+            expect(text).not.toBe(shared[index]);
+          }
+        });
+      }
+    }
+  });
+
+  it("겹치지 않던 문장은 고치지 않는다", () => {
+    // 고친 문장의 원문(공용 문장)은 모두 정규화 뒤 앞선 위치와 같은 글이다.
+    const seen = new Set<string>();
+    for (const typeKey of TYPE_KEYS) {
+      for (const section of ["personality", "wealth"] as const) {
+        const fixed = TYPE_PAGE_FIXES.ko[typeKey]?.[section] ?? {};
+        sharedTypeSentences(typeKey, section, "ko").forEach((text, index) => {
+          const key = normalizeSentenceForOverlap(text, "ko");
+          if (fixed[index] !== undefined) expect(seen.has(key)).toBe(true);
+          else expect(seen.has(key)).toBe(false);
+          seen.add(key);
+        });
+      }
+    }
   });
 });

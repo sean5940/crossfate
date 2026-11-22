@@ -1,5 +1,5 @@
 import { TYPE_KEYS, kstYear } from "@crossfate/axes";
-import { SUBTYPE_SENTENCES, fmt, pack, type Locale } from "@crossfate/narrate";
+import { SUBTYPE_SENTENCES, TYPE_PAGE_FIXES, fmt, pack, type Locale } from "@crossfate/narrate";
 
 import { buildReadingBundle } from "../result-view/result-reading";
 import { SELECTION_FIXTURE_INPUTS, SELECTION_REFERENCE_TIME } from "./selection-snapshot";
@@ -74,6 +74,15 @@ export function listKoreanResultSentences(): readonly KoreanSentence[] {
         set[section].forEach((text, i) => raw.push({ key: `subtype.${typeKey}.${index + 1}.${section}[${i}]`, text }));
       }
     });
+  }
+
+  // 유형 페이지 겹침을 고친 새 문장도 나눌 수 없는 대유형의 개인 결과에 들어가므로 같은 검사를 받는다(ADR-0045 2.4).
+  for (const [typeKey, sections] of Object.entries(TYPE_PAGE_FIXES.ko)) {
+    for (const [section, fixed] of Object.entries(sections ?? {})) {
+      for (const [index, text] of Object.entries(fixed)) {
+        raw.push({ key: `type_page_fix.${typeKey}.${section}[${index}]`, text });
+      }
+    }
   }
 
   for (const { id, input } of SELECTION_FIXTURE_INPUTS) {

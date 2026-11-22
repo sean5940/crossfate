@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 
 import type { TypeKey } from "@crossfate/axes";
-import { domainCopy, emblemFor, typeNames, type Locale } from "@crossfate/narrate";
+import { domainCopy, emblemFor, typeNames, typePageSentences, type Locale } from "@crossfate/narrate";
 
 import { TypeArt } from "@/components/TypeArt";
 import { TrackOnMount } from "@/components/analytics/TrackOnMount";
@@ -31,7 +31,7 @@ import { faqJsonLdBlock, webPageJsonLdBlock } from "@/server/seo/page-json-ld";
 import { findPublicPage } from "@/server/seo/public-pages";
 import { typePageDescription, typePageTitle, typeSystemRows } from "@/server/type-pages/type-page-content";
 import { typeProfile } from "@/server/type-pages/type-profiles";
-import { TYPE_INTRO_UX_KEYS } from "@/server/type-pages/ux-key";
+import { TYPE_INTRO_UX_KEYS, typePageUxKey } from "@/server/type-pages/ux-key";
 
 type Params = { params: Promise<{ locale: string; slug: string }> };
 
@@ -192,30 +192,50 @@ export default async function TypePage({ params }: Params) {
         </>
       )}
 
-      {sections.map((s) => (
-        <section key={s.id} className="mt-12">
-          <h2 className="font-display text-2xl font-bold text-[var(--color-gold-soft)]">
-            {s.copy.title}
-          </h2>
-          <p className="mt-4 text-[17px] font-semibold leading-relaxed">
-            {s.copy.headline}
-          </p>
-          <p className="mt-3 text-[15px] leading-relaxed text-[var(--color-text)]/90">
-            {s.copy.copy}
-          </p>
-          <ul className="mt-5 space-y-2.5">
-            {s.copy.points.map((p) => (
-              <li
-                key={p}
-                className="flex gap-3 rounded-xl border border-[var(--color-line)] bg-[var(--color-card)] px-4 py-3"
+      {sections.map((s) => {
+        // 성격(영역 A)·재물운(영역 B) 절의 문장은 겹침을 고친 `typePageSentences` 를 읽고 문장 묶음에 Key 를 단다. 절 제목은 묶음 밖이다.
+        // 문장 자료가 있는 ko·en 만 읽는다. 그 밖 로캘은 지금 그대로 영역 문구를 그린다.
+        const narrateLocale = locale === "ko" || locale === "en" ? locale : null;
+        const group = s.id === "A" ? "personality" : s.id === "B" ? "wealth" : null;
+        const grouped = narrateLocale !== null && group !== null;
+        const [headline = s.copy.headline, body = s.copy.copy, ...points] = grouped
+          ? typePageSentences(typeKey, group, narrateLocale)
+          : [s.copy.headline, s.copy.copy, ...s.copy.points];
+        const sentences = (
+          <>
+            <p className="mt-4 text-[17px] font-semibold leading-relaxed">{headline}</p>
+            <p className="mt-3 text-[15px] leading-relaxed text-[var(--color-text)]/90">{body}</p>
+            <ul className="mt-5 space-y-2.5">
+              {points.map((p) => (
+                <li
+                  key={p}
+                  className="flex gap-3 rounded-xl border border-[var(--color-line)] bg-[var(--color-card)] px-4 py-3"
+                >
+                  <span className="mt-[9px] h-1 w-1 shrink-0 rounded-full bg-[var(--color-gold)]" />
+                  <span className="text-[14px] leading-relaxed">{p}</span>
+                </li>
+              ))}
+            </ul>
+          </>
+        );
+        return (
+          <section key={s.id} className="mt-12">
+            <h2 className="font-display text-2xl font-bold text-[var(--color-gold-soft)]">
+              {s.copy.title}
+            </h2>
+            {!grouped ? (
+              sentences
+            ) : (
+              <div
+                data-ux-key={typePageUxKey(group === "personality" ? "personality_section" : "wealth_section")}
+                className="contents"
               >
-                <span className="mt-[9px] h-1 w-1 shrink-0 rounded-full bg-[var(--color-gold)]" />
-                <span className="text-[14px] leading-relaxed">{p}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
+                {sentences}
+              </div>
+            )}
+          </section>
+        );
+      })}
 
       {/* 이 페이지는 유형의 큰 틀만 보여준다. 개인 결과는 훨씬 잘게 갈린다. */}
       <section className={`mt-12 ${cardAccent} p-5`}>
