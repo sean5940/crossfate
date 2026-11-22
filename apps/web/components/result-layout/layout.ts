@@ -25,17 +25,21 @@ export type PaidSlotState = "offer" | "pre_open" | "opened";
 
 export type ResultBodyLayout = "split" | "single";
 
-/** 스텁이다. 판정 규칙은 뒤 task 가 채운다. 지금은 자리가 있든 없든 null 을 돌려준다. */
+/**
+ * 유료 안내 자리가 없으면 구매 상태를 보지 않고 null 이다.
+ * 자리가 있으면 열린 구매는 opened, 열기 전은 pre_open 이고 그 밖의 값은 모두 offer 다.
+ */
 export function paidSlotStateOf(input: {
   paidSlotShown: boolean;
   viewKind: ReportView["kind"];
 }): PaidSlotState | null {
-  void input;
-  return null;
+  if (!input.paidSlotShown) return null;
+  if (input.viewKind === "opened") return "opened";
+  if (input.viewKind === "pre_open") return "pre_open";
+  return "offer";
 }
 
-/** 스텁이다. 판정 규칙은 뒤 task 가 채운다. 지금은 늘 한 단이다. */
+/** 짧은 안내(offer·pre_open)는 두 단이고 자리가 없거나 본문이 열린 결과(null·opened)는 한 단이다. 화면 폭은 읽지 않는다. */
 export function resultBodyLayout(state: PaidSlotState | null): ResultBodyLayout {
-  void state;
-  return "single";
+  return state === "offer" || state === "pre_open" ? "split" : "single";
 }
