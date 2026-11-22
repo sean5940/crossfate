@@ -11,7 +11,7 @@ import { resultPageElement } from "@/components/result-layout/result-page-elemen
 import { resultUxKey, subtypeUxKey, timingUxKey } from "@/components/result-layout/ux-key";
 import { PERSONALITY_SECTION_ID } from "@/server/result-view/assemble";
 import { creatorCookieHeader } from "@/server/result-view/creator-check";
-import { selectReactionItems } from "@/server/result-view/reaction-items";
+import { selectReactionItemsFor } from "@/server/result-view/reaction-items";
 import { getResultReadingSource } from "@/server/result-view/result-reading-source";
 import { subtypeResultKindOf, type SubtypeResultKind } from "@/server/result-view/subtype-reading";
 import { WEALTH_SECTION_ID, variantOfSource, type SubtypeCode } from "@/server/result-view/subtypes";
@@ -99,7 +99,7 @@ export async function observeSubtypeScreen(input: {
   const reading = await getResultReadingSource().reading(input.resultId, input.locale, REGRESSION_REFERENCE_TIME);
   if (reading === null) throw new Error(`결과를 읽지 못했습니다: ${input.resultId}`);
   const candidates = [
-    ...selectReactionItems(reading.personality.features).map((item) => ({
+    ...selectReactionItemsFor(reading.personality).map((item) => ({
       itemKey: item.itemKey,
       text: item.text,
       axis: traitAxisOfSource(item.source),

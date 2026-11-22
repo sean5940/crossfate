@@ -20,4 +20,5 @@ export * from "./timing";
 export * from "./year";
 export * from "./audit/judgment-audit";
 export * from "./subtypes/subtype-sentences";
+export * from "./subtypes/type-page-fixes";
 export { copyBook } from "./copy";

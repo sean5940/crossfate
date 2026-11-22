@@ -84,12 +84,13 @@ describe("반응 저장 이벤트", () => {
     // 머리: L 결과 가운데 반응 항목에 대상 판정 축이 든 첫 결과 r 과 그 항목 i
     const { LEGACY_JUDGMENT_RESULTS_PATH, seedLegacyResults } = await import("@/test-support/legacy-results");
     const { buildResultReading } = await import("@/server/result-view/result-reading");
-    const { selectReactionItems } = await import("@/server/result-view/reaction-items");
+    // 화면이 내는 반응 항목은 selectReactionItemsFor 가 고른다(epic-20261116-i2: axis-only 결과의 마지막 자리는 성격 설명의 세부형 문장일 수 있다).
+    const { selectReactionItemsFor } = await import("@/server/result-view/reaction-items");
     const { variantOfSource } = await import("@/server/result-view/subtypes");
     const seeded = await seedLegacyResults(await fixtureDbHandle(), LEGACY_JUDGMENT_RESULTS_PATH);
     let chosen: { resultId: string; input: (typeof seeded)[number]["input"]; item: { text: string; axis: string; variant: string | undefined } } | null = null;
     for (const row of seeded) {
-      const items = selectReactionItems((await buildResultReading(row.input, "ko", R0())).personality.features);
+      const items = selectReactionItemsFor((await buildResultReading(row.input, "ko", R0())).personality);
       const item = items
         .map((candidate) => ({ text: candidate.text, axis: traitAxisOfSource(candidate.source), variant: variantOfSource(candidate.source) as string | undefined }))
         .find((candidate) => TARGET_TRAIT_AXES.includes(candidate.axis));

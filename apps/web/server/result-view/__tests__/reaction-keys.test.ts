@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { REGRESSION_REFERENCE_TIME } from "@/test-support/judgment-regression";
 import { syntheticSample604 } from "@/test-support/timing-sample";
 
-import { itemKeyOf, personalityBodySentences, selectReactionItems } from "../reaction-items";
+import { itemKeyOf, personalityBodySentences, selectReactionItems, selectReactionItemsFor } from "../reaction-items";
 import { buildResultReading } from "../result-reading";
 import { reactionItemKeysOf, timingItemKey } from "../timing-item";
 
@@ -15,17 +15,23 @@ describe("반응 항목 키", () => {
   it("reaction keys match selected items", async () => {
     let checked = 0;
     for (const { id, input } of syntheticSample604().slice(0, 30)) {
-      const reading = await buildResultReading(input, "ko", REGRESSION_REFERENCE_TIME);
-      const items = selectReactionItems(reading.personality.features);
-      const timingKey = timingItemKey(reading.timing.band);
+      const keysByLocale: string[][] = [];
+      for (const locale of ["ko", "en"] as const) {
+        const reading = await buildResultReading(input, locale, REGRESSION_REFERENCE_TIME);
+        const items = selectReactionItemsFor(reading.personality);
+        const timingKey = timingItemKey(reading.timing.band);
 
-      const keys = reactionItemKeysOf(reading);
+        const keys = reactionItemKeysOf(reading);
 
-      expect(keys.filter((key) => key !== timingKey), id).toEqual(items.map((item) => item.itemKey));
-      const itemKeys = new Set(items.map((item) => item.itemKey));
-      const body = personalityBodySentences(reading.personality, items);
-      expect(body.filter((sentence) => itemKeys.has(itemKeyOf(sentence.source))), id).toEqual([]);
-      checked += items.length;
+        expect(keys.filter((key) => key !== timingKey), `${id} ${locale}`).toEqual(items.map((item) => item.itemKey));
+        const itemKeys = new Set(items.map((item) => item.itemKey));
+        const body = personalityBodySentences(reading.personality, items);
+        expect(body.filter((sentence) => itemKeys.has(itemKeyOf(sentence.source))), `${id} ${locale}`).toEqual([]);
+        checked += items.length;
+        keysByLocale.push(items.map((item) => item.itemKey));
+      }
+      // 공용 목록 순번이 항목 키라 한국어와 영어가 같은 키를 낸다.
+      expect(keysByLocale[1], `${id} ko·en 항목 키`).toEqual(keysByLocale[0]);
     }
     // 반응 항목이 하나도 없으면 키 대조와 본문 대조가 빈 목록끼리만 견준다.
     expect(checked).toBeGreaterThan(0);

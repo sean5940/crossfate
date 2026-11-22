@@ -85,10 +85,11 @@ describe("반응 항목 고르기", () => {
     const sampleKey = itemKeyOf({ system: SUBTYPE_SYSTEM, verdict: SUBTYPE_SENTENCE_CODES[0]!, slot: 0 });
     expect(ITEM_KEY_PATTERN.test(sampleKey), `머리: 세부형 항목 키 ${sampleKey} 가 ITEM_KEY_PATTERN 에 맞는다`).toBe(true);
 
-    // 머리: diffUnchangedReactions 가 거짓 통과하지 않는다. axis-only 픽스처 한 칸의 반응 항목 글 하나만 바꾼 사본은 차이로 잡힌다.
+    // 머리: diffUnchangedReactions 가 거짓 통과하지 않는다. 나눌 수 없는 대유형 픽스처 한 칸의 반응 항목 글 하나만 바꾼 사본은 차이로 잡힌다.
+    // (epic-20261116-i2 가 diffUnchangedReactions 를 나눌 수 없는 대유형 픽스처만 보게 바꿔 axis-only 픽스처 대신 이 갈래로 견준다. ADR-0045 2.6 의 1)
     const before = await readSubtypeRegressionBase();
-    const axisOnlyFixture = set.fixtures.find((fixture) => fixture.kind === "axis-only");
-    expect(axisOnlyFixture, "머리: axis-only 갈래 픽스처").toBeDefined();
+    const axisOnlyFixture = set.fixtures.find((fixture) => fixture.kind === "undivided");
+    expect(axisOnlyFixture, "머리: 나눌 수 없는 대유형 갈래 픽스처").toBeDefined();
     const tampered = structuredClone(before);
     const firstItem = tampered.personal[axisOnlyFixture!.id]?.ko?.reactionItems[0] as { text: string } | undefined;
     expect(firstItem, `머리: ${axisOnlyFixture!.id} 기준의 ko 반응 항목`).toBeDefined();
@@ -143,7 +144,9 @@ describe("반응 항목 고르기", () => {
       } else {
         own[divided ? "axis-only" : "undivided"] += 1;
         const subItems = sel.filter((item) => item.source.system === SUBTYPE_SYSTEM);
-        const sameKeys = sameList(reactionItemKeysOf(reading), reactionItemKeysOf(plain));
+        // 나눌 수 있는 대유형(axis-only)은 마지막 특징 자리(끝에서 둘째)만 새 규칙이 바꾸므로 그 자리를 뺀 키 목록으로 견준다.
+        const withoutNewSlot = (keys: readonly string[]) => (divided ? keys.filter((_, index) => index !== keys.length - 2) : keys);
+        const sameKeys = sameList(withoutNewSlot(reactionItemKeysOf(reading)), withoutNewSlot(reactionItemKeysOf(plain)));
         if (!sameItems(sel, plainBase) || subItems.length > 0 || !sameKeys) problems.unchanged.push(`${id}: sel 이 바꾸기 전 항목과 다르거나 세부형 항목 ${subItems.length}개 키 목록 같음 ${sameKeys}`);
       }
     }
@@ -182,12 +185,16 @@ describe("반응 항목 고르기", () => {
         }
         if (locale === "ko") koItems = items;
         const selected = selectReactionItems(reading.personality.features);
-        if (!sameList(items.map((item) => item.itemKey), reactionItemKeysOf(reading)) || !sameItems(items.slice(0, selected.length), selected)) {
+        // axis-only 는 마지막 특징 자리만 새 규칙이 바꾸므로 그 자리를 뺀 앞 항목들을 견준다(항목 수는 같다).
+        const compareCount = result.kind === "axis-only" ? selected.length - 1 : selected.length;
+        if (!sameList(items.map((item) => item.itemKey), reactionItemKeysOf(reading)) || !sameItems(items.slice(0, compareCount), selected.slice(0, compareCount))) {
           problems.screenKeys.push(`${where(locale)}: 화면 항목 키 [${items.map((item) => item.itemKey)}] 결과 읽기 키 [${reactionItemKeysOf(reading)}]`);
         }
         if (result.kind !== "subtype-trait") {
           const baseItems = before.personal[result.inputId]?.[locale]?.reactionItems ?? [];
-          if (!sameItems(items, baseItems)) problems.screenBase.push(`${where(locale)}: 화면 항목 ${items.length}개 기준 ${baseItems.length}개`);
+          // axis-only 는 끝에서 둘째(마지막 특징 자리)만 다르다. 그 자리를 뺀 항목 수와 나머지 항목이 기준과 같다.
+          const outsideNewSlot = (list: readonly Item[]) => (result.kind === "axis-only" ? list.filter((_, index) => index !== list.length - 2) : list);
+          if (items.length !== baseItems.length || !sameItems(outsideNewSlot(items), outsideNewSlot(baseItems))) problems.screenBase.push(`${where(locale)}: 화면 항목 ${items.length}개 기준 ${baseItems.length}개`);
         }
       }
       if (!sameList(keysByLocale.ko ?? [], keysByLocale.en ?? [])) problems.screenKeys.push(`${result.resultId}: ko·en reactionItemKeysOf 가 다르다`);

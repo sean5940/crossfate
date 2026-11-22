@@ -4,6 +4,7 @@ import type { Locale as AppLocale } from "@crossfate/narrate";
 
 import { epicUxKey } from "@/components/checkout/ux-key";
 import { ReactionList } from "@/components/reactions/ReactionList";
+import { ReactionViewTracker } from "@/components/reactions/ReactionViewTracker";
 import type { ReactionMessages } from "@/components/reactions/messages";
 import { getResultScreenMessages } from "@/i18n/result-screen";
 import { ART_VERSION } from "@/lib/artVersion";
@@ -100,19 +101,22 @@ export function ResultBody({
   const after =
     afterSections ??
     (model.reactions ? (
-      <ReactionList
-        resultId={resultId}
-        items={model.reactions.items.map((item) => ({
-          itemKey: item.itemKey,
-          text: item.text,
-          axis: traitAxisOfSource(item.source),
-          variant: variantOfSource(item.source),
-        }))}
-        saved={model.reactions.saved}
-        messages={reactionMessages}
-        timingItem={{ itemKey: model.timing.itemKey, text: model.timing.text, axis: model.timing.axis }}
-        afterTiming={entry}
-      />
+      <>
+        {model.reactionViewVariant !== null && <ReactionViewTracker variant={model.reactionViewVariant} />}
+        <ReactionList
+          resultId={resultId}
+          items={model.reactions.items.map((item) => ({
+            itemKey: item.itemKey,
+            text: item.text,
+            axis: traitAxisOfSource(item.source),
+            variant: variantOfSource(item.source),
+          }))}
+          saved={model.reactions.saved}
+          messages={reactionMessages}
+          timingItem={{ itemKey: model.timing.itemKey, text: model.timing.text, axis: model.timing.axis }}
+          afterTiming={entry}
+        />
+      </>
     ) : (
       <TimingBlock text={model.timing.text} entry={entry} />
     ));

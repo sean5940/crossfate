@@ -4,7 +4,7 @@
 import { SUB_AXIS_IDS } from "@crossfate/axes";
 import type { SubAxisId, TimingBand } from "@crossfate/axes";
 
-import { itemKeyOf, selectReactionItems } from "./reaction-items";
+import { itemKeyOf, selectReactionItemsFor } from "./reaction-items";
 import type { ResultReading, SentenceSource } from "./result-reading-source";
 
 export const TIMING_ITEM_SYSTEM = "axis_e2";
@@ -16,7 +16,7 @@ export function timingItemKey(band: TimingBand): string {
 /** 성격 특징 반응 항목 키와 시기 항목 키를 함께 낸다. 반응 저장 요청의 항목 키 검증이 쓴다. */
 export function reactionItemKeysOf(reading: ResultReading): readonly string[] {
   return [
-    ...selectReactionItems(reading.personality.features).map((item) => item.itemKey),
+    ...selectReactionItemsFor(reading.personality).map((item) => item.itemKey),
     timingItemKey(reading.timing.band),
   ];
 }

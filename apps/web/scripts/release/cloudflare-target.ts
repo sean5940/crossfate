@@ -103,6 +103,22 @@ function lastMessage(result: { stdout: string; stderr: string }): string {
   return lines.length > 0 ? lines[lines.length - 1]! : "원인을 알 수 없다";
 }
 
+/** 오류 상자 테두리(│ ╰ ─ 따위)뿐인 줄은 뜻이 없어 뺀다. */
+const BORDER_ONLY = /^[\s│┃║╭╮╰╯┌┐└┘─━═]*$/u;
+
+/**
+ * 출력 끝에서 뜻이 있는 줄을 최대 `count` 줄 모아 한 줄로 돌려준다.
+ * 마지막 한 줄만 남기면 wrangler 오류 상자의 닫는 테두리(`│`)가 남아 원인이 사라진다(2026-11-21 코드 되돌림 실패).
+ * 되돌림 실패처럼 원인이 꼭 남아야 하는 곳에서만 쓴다. 나머지는 `lastMessage` 가 한 줄로 낸다.
+ */
+function tailMessage(result: { stdout: string; stderr: string }, count = 4): string {
+  const lines = `${result.stderr}\n${result.stdout}`
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => !BORDER_ONLY.test(line));
+  return lines.length > 0 ? lines.slice(-count).join(" / ") : "원인을 알 수 없다";
+}
+
 export function createCloudflareReleaseTarget(options: {
   runner: CommandRunner;
   config: ReleaseConfig;
@@ -182,8 +198,20 @@ export function createCloudflareReleaseTarget(options: {
     },
 
     async activate(versionId) {
-      const result = await wrangler(["versions", "deploy", `${versionId}@100%`, "--yes"]);
-      if (result.code !== 0) throw new Error(`코드 되돌림 실패: ${lastMessage(result)}`);
+      // 되돌림은 한 번 실패하면 운영이 깨진 판에 남으므로 세 번까지 다시 해 본다.
+      // 입력이 막힌 비대화형 실행이라 `CI=true` 를 준다(이관 적용과 같다).
+      const attempts = 3;
+      const failures: string[] = [];
+      for (let attempt = 1; attempt <= attempts; attempt += 1) {
+        try {
+          const result = await wrangler(["versions", "deploy", `${versionId}@100%`, "--yes"], { CI: "true" });
+          if (result.code === 0) return;
+          failures.push(`${attempt}회 종료 코드 ${result.code}: ${tailMessage(result)}`);
+        } catch (error) {
+          failures.push(`${attempt}회 ${error instanceof Error ? error.message : String(error)}`);
+        }
+      }
+      throw new Error(`코드 되돌림 실패: ${failures.join(" ; ")}`);
     },
   };
 }

@@ -13,6 +13,7 @@ import { RELEASE_OUTCOME_LABELS_KO, RELEASE_STEP_LABELS_KO } from "../types.ts";
 import {
   WATCH_INTERVAL_MS,
   WATCH_MAX_5XX_RATIO,
+  WATCH_MIN_ERRORS,
   WATCH_MIN_REQUESTS,
   WATCH_PATHS,
   WATCH_WINDOW_MS,
@@ -50,6 +51,7 @@ describe("release shared values", () => {
     expect(WATCH_INTERVAL_MS).toBe(30_000);
     expect(WATCH_MAX_5XX_RATIO).toBe(0.05);
     expect(WATCH_MIN_REQUESTS).toBe(6);
+    expect(WATCH_MIN_ERRORS).toBe(2);
     expect(WATCH_PATHS.length).toBeGreaterThanOrEqual(3);
     expect(WATCH_PATHS).toContain("/");
   });
