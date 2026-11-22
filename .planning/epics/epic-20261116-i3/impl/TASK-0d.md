@@ -30,11 +30,12 @@ superseded-by: null
   - TC-006 은 「바뀐 경로 ⊆ 목록 경로」 를 단언하고 `pre-red` 행은 바뀌지 않은 파일이어도 허용한다(앞 증분 TC-008 은 집합 동일을 요구했지만 이 증분은 `pre-red` 행이 바뀌지 않은 파일이라 다르다. 계획 원문 「목록에 모두 있고」 의 뜻).
   - 갈래 확인용 글(TC-006 동작의 마지막 줄)은 행의 `시험 이름` 앞머리 TC-ID 또는 문자열이 가리킨 파일 본문에 있는지로 본다.
   - 시간 제한은 파일 머리에서 `vi.setConfig({ testTimeout })` 로 올린다. job 명령은 바꾸지 않는다.
-- 지금 판정할 것: 없음. 계획과 다르게 가는 결정 없음.
+- 2026-11-23 검증 막힘 뒤 바뀐 것: 검증이 이 PR 을 소유 범위 위반으로 막았다. `acceptance-diff.md` 는 QA 소유 경로(`test/acceptance/**`·`integration_test/acceptance/**`)가 아니다. 이 PR 에서 `acceptance-diff.md` 행 아홉 줄과 `reaction-slot.test.ts` 수정을 뺐다. 위 가정 가운데 둘째·셋째 줄은 이제 이 PR 에 해당하지 않는다. 자세한 기록은 6절 「검증 막힘 재작업」 에 있다.
+- 지금 판정할 것: `acceptance-diff.md` 행을 어느 역할의 task 가 쓸지 사람이 정한다. task 명세 Notes 는 이 경우 `needs_human` 으로 멈추라고 적었다.
 
 | 미결 사안 | 대기처 | 필요한 조치 |
 |---|---|---|
-| 없음 | - | - |
+| `acceptance-diff.md` 행 아홉 줄과 `reaction-slot.test.ts` 기대값 수정이 이 PR 에 없다 | 사람(계획) | 엔지니어 task 가 행을 쓰고 시험 수정을 QA 에 요청하게 하거나 QA 소유 경로에 `acceptance-diff.md` 를 더한다 |
 
 ## 1. 가정·전제
 
@@ -59,8 +60,8 @@ superseded-by: null
 | `integration_test/acceptance/epic-20261116-i3/type-page-ux-key.test.ts` | 신규 | TC-004 |
 | `integration_test/acceptance/epic-20261116-i3/reaction-keys.test.ts` | 신규 | TC-007 |
 | `test/acceptance/epic-20261116-i3/calc-start.test.tsx` | 신규 | TC-008 |
-| 기존 인수 시험(새 기준에서 깨진 것) | 수정 | 기준 파일 칸·`ANALYTICS_EVENT_PARAMS` 통째 견줌. 실행 결과로 정한다 |
-| `.planning/epics/epic-20261116-i3/acceptance-diff.md` | 수정 | 고친 시험·`pre-red` 행 |
+| 기존 인수 시험(새 기준에서 깨진 것) | 수정했다가 되돌림 | `reaction-slot.test.ts` 하나를 고쳤다가 2026-11-23 에 기준 판으로 되돌렸다(6절 「검증 막힘 재작업」) |
+| `.planning/epics/epic-20261116-i3/acceptance-diff.md` | 수정했다가 되돌림 | QA 소유 경로가 아니라 행 아홉 줄을 뺐다. 지금은 기준 판과 같다 |
 
 **손대지 말 것**: `apps`·`packages`·`.github`·`ultra.config.json`·i2 이하 앞 에픽 디렉터리의 `support/` 파일(읽기만). 이 에픽 디렉터리 밖 기존 시험은 새 기준에서 깨진 것만 고친다.
 
@@ -115,6 +116,36 @@ superseded-by: null
 | 5 | V1·V2·V3 그대로 충족 · integration 고친 뒤 `type-page-ux-key.test.ts`·`regression.test.ts` 를 JSON 리포트(`/tmp/i3-0d-resume-edit.json`)로 돌려 9건 중 통과 4·실패 5·건너뜀 0 이다. 실패 5건은 TC-004 본문이고 첫 단언이 고치기 전과 같다. `node-pin-and-share-hash.test.ts`·`changed-expectations.test.ts` 는 통과한다. 고치기 전 새 디렉터리 전체 실행(`/tmp/i3-0d-resume-new.json`)은 53건 중 통과 32·실패 21·건너뜀 0·todo 0 이고 실패는 모두 `AssertionError` 다 | skip: 운영 심볼 변경 없음 | skip: 기대값의 숫자를 같은 값의 식으로 바꾸고 견준 칸을 세는 조건만 좁혔다. 단언이 잡는 범위는 넓어지지 않았다 | 테스트: `integration_test/acceptance/epic-20261116-i3/type-page-ux-key.test.ts`(장 수 기대값 64·32 를 `LOCALES.length * TYPE_KEYS.length`·`TYPE_KEYS.length` 로)·`test/acceptance/epic-20261116-i3/node-pin-and-share-hash.test.ts`(기준 해시가 있는 칸만 견준 칸으로 센다. 견준 칸 130) ← V1·V3<br>케이스 판단: 새 케이스 없음<br>주석 문체: 직역·의인화·자리 0건 |
 
 - `acceptance-diff.md` 첫 행 문구를 코드와 맞췄다(마지막 특징 자리가 before·after 양쪽 모두 세부형 문장 항목).
+
+### 검증 막힘 재작업 (2026-11-23, batch 6)
+
+검증이 PR #827(head `a29f106`)을 `scope_violation` 으로 막았다. 이 PR 의 변경 경로를 QA 소유 범위와 견주니 `.planning/epics/epic-20261116-i3/acceptance-diff.md` 하나가 범위 밖이다. 나머지는 두 인수 시험 루트 아래 파일과 이 구현 문서다. 앞 증분(i2)은 같은 이유로 변경 목록을 `test/acceptance/epic-20261116-i2/support/changed-expectations.json` 에 뒀다(`epic-20261116-i2/tasks/TASK-0d.md` 47·77줄).
+
+| batch | V 대조 | graphify | revert-to-red | 테스트 |
+|---|---|---|---|---|
+| 6 | V1·V2·V3·V5 충족, V4 는 이 PR 에서 「고친 시험 없음」 으로 바뀜 · integration `corepack pnpm test test/acceptance/epic-20261116-i3 integration_test/acceptance/epic-20261116-i3 integration_test/acceptance/epic-20261116-i2/reaction-slot.test.ts --reporter=json --outputFile=/tmp/i3-0d-r3-new.json` 결과 54건 중 통과 32·실패 22·건너뜀 0·todo 0 이다. 이 에픽 디렉터리 53건은 통과 32·실패 21 로 batch 5 와 같다. TC-006 두 건은 빈 목록과 바뀐 경로 0 으로 통과한다. 실패 22건은 모두 `AssertionError` 로 시작한다. 나머지 1건은 `TC-epic-20261116-i2-001` 이고 기준 가지에서도 red 다(아래 설명). `git diff --stat origin/epic/epic-20261116-i3 -- integration_test/acceptance/epic-20261116-i2 .planning/epics/epic-20261116-i3/acceptance-diff.md apps packages .github` 출력이 비어 있다 | skip: 운영 심볼 변경 없음 | skip: 두 파일을 기준 판으로 되돌렸을 뿐 새 단언이 없다 | 테스트: 새로 쓰거나 고친 시험 없음. `integration_test/acceptance/epic-20261116-i2/reaction-slot.test.ts` 와 `acceptance-diff.md` 는 기준 가지와 같은 내용이다<br>케이스 판단: 새 케이스 없음<br>주석 문체: 새 주석 없음 |
+
+- 뺀 것 1: `acceptance-diff.md` 행 아홉 줄. QA 역할이 쓸 수 없는 경로다.
+- 뺀 것 2: `reaction-slot.test.ts` 의 axis-only 기대값 수정. 이 수정만 남기면 TC-006 이 「바뀐 경로가 목록에 없다」 로 실패한다. TC-006 은 계획이 `baseline: green` 으로 정한 TC 라 행과 함께 빼야 통과한다.
+- 남은 red: `TC-epic-20261116-i2-001` 은 TASK-0a 가 기준 파일을 다시 뽑은 뒤부터 기준 가지에서 red 다(갈래 `i3-002`). 이 PR 이 새로 깨뜨린 것이 아니다.
+- 되살리는 법: 커밋 `e5577c5d` 의 `reaction-slot.test.ts` 변경(160~170줄과 48줄 제목)과 아래 아홉 행이 그대로 쓸 수 있는 내용이다. 행과 시험 수정이 같은 PR 에 있어야 TC-006 이 통과한다.
+- 사람이 정할 것: (1) 엔지니어 task 가 아홉 행을 쓰고 `reaction-slot.test.ts` 수정은 그 가지에서 QA 시험 수정으로 받는다. (2) 또는 QA 소유 경로에 `.planning/epics/*/acceptance-diff.md` 를 더하고 이 재작업 커밋을 되돌린다.
+
+올릴 아홉 행(커밋 `e5577c5d`·`a29f1067` 의 `acceptance-diff.md` 에 있던 그대로다):
+
+| 시험 파일 | 시험 이름 | 갈래 | 달라진 기대값·증거 요지 |
+|---|---|---|---|
+| `integration_test/acceptance/epic-20261116-i2/reaction-slot.test.ts` | TC-epic-20261116-i2-001 | i3-002 | axis-only 픽스처의 after 반응 항목 기대값을 「before 와 키·글·순서가 같고 마지막 특징 자리가 양쪽 모두 세부형 문장 항목이다」 로 고친다 |
+| `integration_test/acceptance/epic-20261116-i2/changed-expectations.test.ts` | TC-epic-20261116-i2-008 | pre-red | 고치지 않는다. `impl/TASK-0a.md` 확인 6 의 (a) 줄 |
+| `integration_test/acceptance/epic-20261116-i2/type-page-overlap.test.ts` | TC-epic-20261116-i2-005 | pre-red | 고치지 않는다. 같은 확인 6 의 (b) 줄 |
+| `test/acceptance/epic-20261119/tc-001-calm-source.test.ts` | TC-epic-20261119-001 | pre-red | 고치지 않는다. 같은 확인 6 의 (c) 줄 |
+| `test/acceptance/epic-20261119/tc-002-keys-render.test.tsx` | TC-epic-20261119-002 | pre-red | 고치지 않는다. 같은 확인 6 의 (d) 줄 |
+| `test/acceptance/epic-20261119/tc-014-share-events.test.tsx` | TC-epic-20261119-014 | pre-red | 고치지 않는다. 같은 확인 6 의 (e) 줄 |
+| `test/acceptance/epic-20261119/tc-015-saju-cta.test.tsx` | TC-epic-20261119-015 | pre-red | 고치지 않는다. 같은 확인 6 의 (f) 줄 |
+| `test/acceptance/epic-20261119/tc-016-event-privacy.test.tsx` | TC-epic-20261119-016 | pre-red | 고치지 않는다. 같은 확인 6 의 (g) 줄 |
+| `test/acceptance/epic-20261119/tc-017-hyung-result.test.tsx` | TC-epic-20261119-017 | pre-red | 고치지 않는다. 같은 확인 6 의 (h) 줄 |
+
+- PR #827 본문은 게시 뒤 고치지 않아 「앞 증분 반응 항목 시험을 고쳤다」 와 「기대값 변경 목록에 행을 올렸다」 가 그대로 남아 있다. 지금 가지에는 그 둘이 없다.
 
 ### 계획 원문과 다르게 쓴 곳
 
