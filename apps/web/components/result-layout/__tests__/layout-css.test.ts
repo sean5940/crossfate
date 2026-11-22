@@ -8,6 +8,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { RESULT_LAYOUT_WIDTHS, RESULT_WIDE_BREAKPOINT_PX } from "@/components/result-layout/layout";
+import { resultUxKey } from "@/components/result-layout/ux-key";
 
 const CSS = readFileSync(new URL("../../../app/globals.css", import.meta.url), "utf8");
 const WIDE_QUERY = "(width >= theme(--breakpoint-result-wide))";
@@ -90,6 +91,12 @@ describe("배치 규칙", () => {
     expect(GRID_RULES.length).toBeGreaterThan(0);
     expect(frameWidthRules.length).toBeGreaterThan(0);
     expect([...GRID_RULES, ...frameWidthRules].filter((rule) => rule.media !== WIDE_QUERY).map((rule) => rule.selector)).toEqual([]);
+  });
+
+  it("격자 규칙이 줄을 정하는 Key 끝 이름은 결과 본문이 내는 운세 요약·유형 Key 의 끝 이름과 같다", () => {
+    const inCss = GRID_RULES.flatMap((rule) => [...rule.selector.matchAll(/\[data-ux-key\$="([^"]+)"\]/g)].map((match) => match[1]));
+    const rendered = [resultUxKey("01", "fortune_summary"), resultUxKey("01", "type_block")].map((key) => key.slice(key.lastIndexOf(".")));
+    expect([...new Set(inCss)].sort()).toEqual(rendered.sort());
   });
 
   it("격자의 열 정의에 고정 px 숫자가 없다", () => {
