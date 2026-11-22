@@ -16,8 +16,9 @@ import { formatDrawDateKo } from "@/server/omikuji/paths";
 import type { OmikujiSharedView } from "@/server/omikuji/result-view";
 
 import { brushFont } from "./brush-font";
+import { CALM_WRAP } from "./calm";
 import type { OmikujiSharedCopy } from "./copy";
-import { uxKeyI2, uxKeyI4 } from "./ux-key";
+import { uxKeyE20261119I2, uxKeyI2 } from "./ux-key";
 
 const key = (element: string) => uxKeyI2("03", element);
 
@@ -31,17 +32,25 @@ export function OmikujiShared(props: {
   return (
     <>
       <TrackOnMount event="omikuji_shared_view" params={{ grade: view.grade }} />
-      <p className="mt-3 text-sm text-[var(--color-muted)]">{formatDrawDateKo(view.kstDay)}</p>
-      <h1 data-ux-key={key("grade_name")} className="mt-1 break-keep font-display text-4xl font-bold leading-tight">
+      <p
+        data-ux-key={uxKeyE20261119I2("03", "shared_date")}
+        className={`mt-3 ${CALM_WRAP} text-sm text-[var(--color-muted)]`}
+      >
+        {formatDrawDateKo(view.kstDay)}
+      </p>
+      <h1
+        data-ux-key={uxKeyE20261119I2("03", "grade_name")}
+        className={`mt-1 ${CALM_WRAP} font-display text-4xl font-bold leading-tight`}
+      >
         {view.gradeName}
       </h1>
       <figure data-ux-key={key("result_art")} className={`${card} relative mt-4 overflow-hidden`}>
         {/* eslint-disable-next-line @next/next/no-img-element -- 정적 자산 그림이라 이미지 최적화를 쓰지 않는다 */}
-        <img data-ux-key={key("ink_art")} src={view.inkSrc} alt={view.inkAlt} className="h-24 w-full object-contain" />
+        <img data-ux-key={uxKeyE20261119I2("03", "ink_art")} src={view.inkSrc} alt={view.inkAlt} className="h-24 w-full object-contain" />
         <div className={`${brushFont.className} px-5 pb-4 pt-3 text-[22px] leading-snug`}>
-          <p data-ux-key={key("sijo_chojang")} className="break-keep">{chojang}</p>
-          <p data-ux-key={key("sijo_jungjang")} className="break-keep">{jungjang}</p>
-          <p data-ux-key={key("sijo_jongjang")} className="break-keep">{jongjang}</p>
+          <p data-ux-key={key("sijo_chojang")} className={CALM_WRAP}>{chojang}</p>
+          <p data-ux-key={key("sijo_jungjang")} className={CALM_WRAP}>{jungjang}</p>
+          <p data-ux-key={key("sijo_jongjang")} className={CALM_WRAP}>{jongjang}</p>
         </div>
         <span
           aria-hidden="true"
@@ -50,12 +59,12 @@ export function OmikujiShared(props: {
           {view.gradeName}
         </span>
       </figure>
-      <p data-ux-key={uxKeyI4("03", "reading_summary")} className="mt-4 text-base leading-relaxed">
+      <p data-ux-key={uxKeyE20261119I2("03", "reading_summary")} className={`mt-4 ${CALM_WRAP} text-base leading-relaxed`}>
         {view.readingSummary}
       </p>
       <div className="mt-5 border-t border-[var(--color-line)] pt-4">
-        <p className="text-sm leading-relaxed text-[var(--color-muted)]">{copy.tryHint}</p>
-        <Link data-ux-key={key("try_draw")} href={drawHref} className={`${buttonPrimary} mt-3 w-full break-keep`}>
+        <p className={`${CALM_WRAP} text-sm leading-relaxed text-[var(--color-muted)]`}>{copy.tryHint}</p>
+        <Link data-ux-key={uxKeyE20261119I2("03", "join_draw")} href={drawHref} className={`${buttonPrimary} mt-3 w-full ${CALM_WRAP}`}>
           {copy.tryButton}
         </Link>
       </div>
