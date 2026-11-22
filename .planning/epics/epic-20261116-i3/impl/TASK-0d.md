@@ -104,7 +104,34 @@ superseded-by: null
 
 - 결정 기록(`TASK-0a` 하네스 결정): V5 (4) 의 여섯 밖 red 8건(epic-20261119 인수 시험 6·epic-20261116-i2 인수 시험 2)은 B 부터 있던 red 라 고치지 않고 `acceptance-diff.md` 에 `pre-red` 행으로 올렸다. 증거는 `/tmp/i3-acceptance-b.json`(저장소 밖 기록)과 `impl/TASK-0a.md` 확인 6 의 줄이다. 알려진 여섯 red 는 행으로 올리지 않았다(하네스 결정이 8건만 올리라고 했다).
 - V4 의 「`시험 파일` 집합 = `git diff --name-only` 목록」 은 `pre-red` 행 때문에 글자 그대로는 같지 않다. 바뀐 파일 집합(`reaction-slot.test.ts` 하나)은 모두 목록에 있고 목록의 나머지 8행은 바뀌지 않은 `pre-red` 파일이다. TC-006 은 「바뀐 경로 ⊆ 목록」 으로 이 규칙을 지킨다.
-- ADR 과 시험이 다른 곳 없음. QA 시험 수정 요청(`needs_test_fix`) 없음.
+- QA 시험 수정 요청(`needs_test_fix`) 없음.
+
+### 리뷰 반영 (2026-11-23, batch 5)
+
+리뷰를 두 묶음(baseline TC·red TC)으로 받았고 원문과 실행 결과로 다시 확인해 아래만 고쳤다.
+
+| batch | V 대조 | graphify | revert-to-red | 테스트 |
+|---|---|---|---|---|
+| 5 | V1·V2·V3 그대로 충족 · integration 고친 뒤 `type-page-ux-key.test.ts`·`regression.test.ts` 를 JSON 리포트(`/tmp/i3-0d-resume-edit.json`)로 돌려 9건 중 통과 4·실패 5·건너뜀 0 이다. 실패 5건은 TC-004 본문이고 첫 단언이 고치기 전과 같다. `node-pin-and-share-hash.test.ts`·`changed-expectations.test.ts` 는 통과한다. 고치기 전 새 디렉터리 전체 실행(`/tmp/i3-0d-resume-new.json`)은 53건 중 통과 32·실패 21·건너뜀 0·todo 0 이고 실패는 모두 `AssertionError` 다 | skip: 운영 심볼 변경 없음 | skip: 기대값의 숫자를 같은 값의 식으로 바꾸고 견준 칸을 세는 조건만 좁혔다. 단언이 잡는 범위는 넓어지지 않았다 | 테스트: `integration_test/acceptance/epic-20261116-i3/type-page-ux-key.test.ts`(장 수 기대값 64·32 를 `LOCALES.length * TYPE_KEYS.length`·`TYPE_KEYS.length` 로)·`test/acceptance/epic-20261116-i3/node-pin-and-share-hash.test.ts`(기준 해시가 있는 칸만 견준 칸으로 센다. 견준 칸 130) ← V1·V3<br>케이스 판단: 새 케이스 없음<br>주석 문체: 직역·의인화·자리 0건 |
+
+- `acceptance-diff.md` 첫 행 문구를 코드와 맞췄다(마지막 특징 자리가 before·after 양쪽 모두 세부형 문장 항목).
+
+### 계획 원문과 다르게 쓴 곳
+
+- TC-003 머리 (다)와 두 절 밖 본문: 원문은 `before.typePages` 가 `ko`·`en` 을 담는다고 적었다. 기준 파일은 한국어 본문 32장만 담는다(`impl/TASK-0a.md` 확인 (바)). 시험은 한국어 32장만 견준다. 앞 증분 시험(`test/acceptance/epic-20261116-i2/regression.test.ts` 88줄)과 같은 처리다. 영어 유형 페이지는 메타 64칸(`diffTypePageMeta`)과 두 절 문장(TC-001·002)만 본다.
+- TC-004 (나): 원문은 렌더 결과의 `data-ux-key` 값이 모두 `typePageUxKey` 출력 집합 안이라고 적었다. 유형 페이지 틀이 그리는 `ux.global_launch.06.content` 하나는 대조에서 뺐다. 이 Key 는 앞 에픽 global-launch 의 것이고 두 접두(`ux.type_intro_pages_32.01.`·`ux.epic_20261116_i2.02.`)에 들지 않는다. 이 값 밖의 Key 는 모두 출력 집합 안이어야 한다.
+- TC-001·002 머리 (3): 원문은 `before` 의 문장 하나를 다른 위치 문장으로 바꾼 사본이 묶음을 1 늘린다고 적었다. 기준은 896위치가 모두 겹침 묶음에 들어 있어(TC-002 진단 줄: 겹치지 않던 0곳) 그렇게 바꿔도 묶음 수가 늘지 않는다. 겹침이 없는 바탕 사본을 만들고 거기서 두 위치를 같게 만든 사본으로 본다.
+- TC-001 (바): 원문은 `diffTypePageFixes(before, after)` 가 낸 위치를 `listKoreanResultSentences()` 의 검사에 넣는다고 적었다. 시험은 기준과 지금 판을 직접 견줘 달라진 위치를 찾고 `findStyleViolations`·`findFormalEndings` 에 넣는다. 구현이 낸 위치 목록을 믿지 않으려는 것이다.
+- TC-007 (가)(나): `zz` 읽기에 같은 키의 문장이 없을 때 글이 정본 읽기의 글인지는 단언하지 않는다. 지금 `zz` 읽기는 한국어 읽기 사본이라 그 갈래를 타지 않는다. 항목 수·키·순서는 세 문맥을 견준다.
+
+### 리뷰 소견 가운데 고치지 않은 것
+
+- TC-007 (라) 꼴이 틀린 키(`''`·`'x'`·`'a b'`·300자): 리뷰는 지금 API 가 `invalid_input` 을 내니 계획대로 구현해도 green 이 안 된다고 봤다. 실행 결과(`/tmp/i3-0d-resume-new.json`)에서도 지금 응답은 `{"status":"error","code":"invalid_input"}` 이다. 시험은 원문 `context/TASK-1.md` 80줄(이 키들에 「응답이 모두 400 `unknown_item`」)과 ADR-0049 6절(「목록에 itemKey 가 없으면 400 unknown_item」) 그대로라 고치지 않았다. 응답을 원문대로 맞추는 일은 TC-007 을 맡은 구현 task 몫이다. PR 본문 「먼저 볼 곳」에 적었다.
+- TC-008 (가)·(다): 실패 메시지에 오류 표시 없음·이벤트 순서 어긋남 줄이 없다. (가)는 Key 스텁 `""` 와 `calc_start` 0건, (다)는 `calc_start` 0건으로만 red 다.
+- `reaction-slot.test.ts` 의 문구·단언 모양 변경: `context/TASK-0d.md` 4절 (2)(기준 파일의 새 판)와 「앞 증분 시험을 새 기준 파일 판으로 고치는 수정」 안이다. 항목 수·묶음 모양 단언은 그대로다.
+- TC-002 에 거짓 통과 방지 단언 둘을 더하자는 제안: 원문 전제는 TC-001 과 같은 머리 단언 두 줄만 정했다. 더하지 않았다.
+- TC-005 의 Linux 실행기: 기준 파일 `platform` 이 `darwin` 이라 CIC-0002(Linux)에서 공유 그림 해시가 다르면 red 다. 원문 `context/TASK-3.md` 19줄이 정한 순서(해시가 다르면 기준을 CI 값으로 바꾼다)이고 이 task 범위 밖이다.
+- `acceptance-diff.md` 에 알려진 여섯 red 를 올리지 않은 것은 위 하네스 결정대로다.
 
 ## N. Notes
 

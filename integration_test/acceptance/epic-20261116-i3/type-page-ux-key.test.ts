@@ -160,8 +160,9 @@ describe("유형 페이지 화면 Key 본문", () => {
     const outputSet = new Set<string>();
     for (const element of await typePageUxElements()) outputSet.add(await uxKeyOf(element));
     const problems: string[] = [];
+    const { TYPE_KEYS } = await loadAxes();
     const pages = await renderAll(problems);
-    expect(pages.length, "렌더에 성공한 장 수").toBe(64);
+    expect(pages.length, "렌더에 성공한 장 수").toBe(LOCALES.length * TYPE_KEYS.length);
     for (const { locale, typeKey, keys } of pages) {
       const outside = notAllowed(keys.filter((key) => !PAGE_FRAME_KEYS.has(key)), outputSet);
       if (outside.length > 0) problems.push(`${locale}/${typeKey}: 출력 집합 밖 Key ${JSON.stringify([...new Set(outside)])}`);
@@ -171,8 +172,9 @@ describe("유형 페이지 화면 Key 본문", () => {
 
   it(`${ID} (나) 한국어 유형 페이지 32장이 모두 제목·세 CTA·세 절 요소의 Key 를 담는다`, async () => {
     const problems: string[] = [];
+    const { TYPE_KEYS } = await loadAxes();
     const pages = (await renderAll(problems)).filter((page) => page.locale === "ko");
-    expect(pages.length, "렌더에 성공한 한국어 장 수").toBe(32);
+    expect(pages.length, "렌더에 성공한 한국어 장 수").toBe(TYPE_KEYS.length);
     const required = new Map<string, string>();
     for (const element of KO_REQUIRED) required.set(element, await uxKeyOf(element));
     for (const { typeKey, keys } of pages) {
@@ -185,8 +187,9 @@ describe("유형 페이지 화면 Key 본문", () => {
   it(`${ID} (나) 유형 페이지마다 성격·재물 절 Key 요소가 정확히 1개씩이다`, async () => {
     const keys = [await uxKeyOf("personality_section"), await uxKeyOf("wealth_section")];
     const problems: string[] = [];
+    const { TYPE_KEYS } = await loadAxes();
     const pages = await renderAll(problems);
-    expect(pages.length, "렌더에 성공한 장 수").toBe(64);
+    expect(pages.length, "렌더에 성공한 장 수").toBe(LOCALES.length * TYPE_KEYS.length);
     for (const { locale, typeKey, keys: pageKeys } of pages) {
       for (const key of keys) {
         const count = pageKeys.filter((candidate) => candidate === key).length;

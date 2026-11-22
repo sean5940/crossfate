@@ -111,16 +111,21 @@ describe("고정 Node 판과 공유 그림 해시", () => {
     const after = await afterRegression();
     const mismatched: string[] = [];
     let compared = 0;
+    // 기준 칸이 없는 자리는 양쪽이 모두 없어 같아 보일 수 있다. 기준 해시가 있는 칸만 견준 칸으로 센다.
     for (const fixture of fixtures) {
       for (const locale of LOCALES) {
+        const base = before.personal[fixture.id]?.[locale]?.shareImageSha256;
+        if (typeof base !== "string") continue;
         compared += 1;
-        if (after.personal[fixture.id]?.[locale]?.shareImageSha256 !== before.personal[fixture.id]?.[locale]?.shareImageSha256) mismatched.push(`개인 ${fixture.id} ${locale}`);
+        if (after.personal[fixture.id]?.[locale]?.shareImageSha256 !== base) mismatched.push(`개인 ${fixture.id} ${locale}`);
       }
     }
     for (const pair of SUBTYPE_REGRESSION_PAIRS) {
       for (const locale of LOCALES) {
+        const base = before.compat[pair.id]?.[locale]?.shareImageSha256;
+        if (typeof base !== "string") continue;
         compared += 1;
-        if (after.compat[pair.id]?.[locale]?.shareImageSha256 !== before.compat[pair.id]?.[locale]?.shareImageSha256) mismatched.push(`궁합 ${pair.id} ${locale}`);
+        if (after.compat[pair.id]?.[locale]?.shareImageSha256 !== base) mismatched.push(`궁합 ${pair.id} ${locale}`);
       }
     }
     expect(compared, "견준 공유 그림 칸 수가 0 이 아니다").toBeGreaterThan(0);
