@@ -7,7 +7,10 @@
  * iOS 는 사용자 동작 밖에서 시작한 파일 저장과 공유를 막는다.
  * 저장하면 안내와 `omikuji_share`(image)를 낸다. 저장 창을 닫으면 아무것도 내지 않는다.
  * 이미지 만들기나 저장이 실패하면 저장 상태 문단에 안내를 쓰고 이벤트는 내지 않는다.
- * 저장 상태 문단은 평소에도 DOM 에 있다. 비었을 때는 바깥 `gap-2` 가 남기는 위 간격만 되돌려 높이를 차지하지 않게 한다.
+ * 저장 영역은 「버튼 → 저장 상태 문단 → 저장 안내」 순서다(ADR-0048 2.1~2.3).
+ * 부모는 자식 사이 간격을 두지 않고 문단과 안내가 각자 위 여백만 가진다. 문단이 비면 자식도 여백도 0 이라
+ * 버튼과 안내 사이가 8px 한 칸이고 문구가 차면 문단 앞뒤가 8px 씩 두 칸이다.
+ * 저장 상태 문단은 평소에도 DOM 에 있다(`aria-live` 영역이라 문구가 들어오기 전에 읽는 프로그램이 안다).
  */
 
 import { useEffect, useState } from "react";
@@ -18,9 +21,10 @@ import { trackEvent } from "@/lib/analytics/client";
 import type { OmikujiGrade } from "@/server/omikuji/grades";
 
 import type { OmikujiResultCopy } from "./copy";
+import { SAVE_NOTE_MARGIN_CLASS, saveStatusMarginClass } from "./save-gap";
 import { saveShareImage } from "./share-image";
 import { useShareImage } from "./share-image-context";
-import { uxKeyI4, uxKeyI5 } from "./ux-key";
+import { uxKeyI4, uxKeyI5, uxKeyI6 } from "./ux-key";
 
 type SaveState = "idle" | "busy" | "done" | "failed";
 
@@ -66,7 +70,7 @@ export function OmikujiSaveButton(props: {
   const busy = state === "busy";
   const statusText = state === "done" ? copy.saveDone : state === "failed" ? copy.saveFailed : null;
   return (
-    <div aria-busy={busy} className="flex flex-col gap-2">
+    <div aria-busy={busy} className="flex flex-col">
       <TrackOnFirstView event="omikuji_share_view" params={{ grade }}>
         <button
           ref={setNode}
@@ -79,13 +83,18 @@ export function OmikujiSaveButton(props: {
           {busy ? copy.saveBusy : copy.saveButton}
         </button>
       </TrackOnFirstView>
-      <p className="text-xs leading-relaxed text-[var(--color-muted)]">{copy.saveNote}</p>
       <p
         data-ux-key={uxKeyI5("02", "save_status")}
         aria-live="polite"
-        className={statusText === null ? "-mt-2 min-h-0 text-sm font-semibold" : "text-sm font-semibold"}
+        className={`${saveStatusMarginClass(statusText !== null)} text-sm font-semibold`.trim()}
       >
         {statusText}
+      </p>
+      <p
+        data-ux-key={uxKeyI6("02", "save_note")}
+        className={`${SAVE_NOTE_MARGIN_CLASS} text-xs leading-relaxed text-[var(--color-muted)]`}
+      >
+        {copy.saveNote}
       </p>
     </div>
   );
