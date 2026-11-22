@@ -55,7 +55,7 @@ export async function renderOmikujiSharedPage(
   const view = await loadSharedView(params.shareId, deps);
   if (view === null) notFound();
   return (
-    <main className="mx-auto w-full max-w-md px-6 pt-8 sm:px-8 sm:pt-20">
+    <main data-calm="true" className="mx-auto w-full min-w-0 max-w-md px-6 pt-8 sm:px-8 sm:pt-20">
       <Link href={localePath("ko", "/")} className="font-display text-xs text-[var(--color-gold-soft)]">
         {getMessages("ko").ui.meta.brand}
       </Link>

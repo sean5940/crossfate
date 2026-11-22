@@ -11,24 +11,23 @@
 import Link from "next/link";
 import type { JSX } from "react";
 
-import { card } from "@/components/ui";
 import type { OmikujiResultView } from "@/server/omikuji/result-view";
 
 import { brushFont } from "./brush-font";
+import { CALM_OUTLINE } from "./calm";
 import { OMIKUJI_RESULT_COPY_KO, formatPastRoundLine, type OmikujiResultCopy } from "./copy";
 import { OmikujiDrawTracker } from "./OmikujiDrawTracker";
 import { OmikujiResultActions } from "./OmikujiResultActions";
 import { OmikujiSajuCta } from "./OmikujiSajuCta";
 import { buildShareImageSpec } from "./share-image";
-import { uxKeyI3, uxKeyI4 } from "./ux-key";
+import { uxKeyE20261119, uxKeyI3, uxKeyI4 } from "./ux-key";
 
-/** 앞 증분 Key 를 그대로 쓰는 요소(시조 줄·할 일 줄)다. */
+/** 앞 증분 Key 를 그대로 쓰는 요소(시조 줄)다. */
 const key = (element: string) => uxKeyI3("02", element);
-/** 이 증분이 옮긴 Key 다 (ADR-0044 2.6). */
+/** i4 Key 를 그대로 쓰는 요소(지난 결과의 다시 뽑기)다 (ADR-0044 2.6). */
 const keyI4 = (element: string) => uxKeyI4("02", element);
 
-const buttonOutline =
-  "mt-8 flex h-11 w-full items-center justify-center rounded-full border border-[var(--color-line)] text-sm font-semibold text-[var(--color-text)] break-keep";
+const redrawButton = `${CALM_OUTLINE} mt-8 w-full break-keep`;
 
 /** 다시 뽑기에 보일 남은 횟수다. 1·2 밖의 값(다 쓴 0 포함)이면 null 이라 버튼을 그리지 않는다. */
 function redrawCount(remainingToday: number): 1 | 2 | null {
@@ -41,20 +40,28 @@ export function OmikujiResult(props: {
   sajuHref: string;
   redrawHref: string;
   copy?: OmikujiResultCopy;
+  /** 라우트 틀이 넘기는 차분한 화면 표지다. 루트 요소에 그대로 붙는다. */
+  "data-calm"?: "true";
 }): JSX.Element {
   const { view, shareUrl, sajuHref, redrawHref, copy = OMIKUJI_RESULT_COPY_KO } = props;
   const { verse } = view;
   const redraw = redrawCount(view.remainingToday);
   return (
-    <main className="mx-auto w-full max-w-md px-6 pb-16 pt-8 sm:px-8 sm:pt-20">
+    <main data-calm={props["data-calm"]} className="mx-auto w-full min-w-0 max-w-md px-6 pb-16 pt-8 sm:px-8 sm:pt-20">
       <OmikujiDrawTracker kstDay={view.kstDay} drawIndex={view.drawIndex} grade={view.grade} />
       <p className="text-sm text-[var(--color-muted)]">
         {view.isPast ? formatPastRoundLine(view.kstDay, view.drawIndex) : copy.ordinal(view.drawIndex)}
       </p>
-      <h1 data-ux-key={keyI4("grade_name")} className="mt-1 break-keep font-display text-4xl font-bold leading-tight">
+      <h1
+        data-ux-key={uxKeyE20261119("02", "grade_name")}
+        className="mt-1 break-keep font-display text-[32px] font-normal leading-tight"
+      >
         {view.gradeName}
       </h1>
-      <figure data-ux-key={keyI4("result_art")} className={`${card} mt-4 overflow-hidden`}>
+      <figure
+        data-ux-key={uxKeyE20261119("02", "result_art")}
+        className="mt-4 overflow-hidden rounded-xs border border-[var(--color-line)] bg-[var(--color-card)] pb-4"
+      >
         <div className={`${brushFont.className} px-5 pt-5 text-[22px] leading-snug`}>
           <p data-ux-key={key("sijo_chojang")} className="break-keep">{verse.chojang}</p>
           <p data-ux-key={key("sijo_jungjang")} className="break-keep">{verse.jungjang}</p>
@@ -63,7 +70,7 @@ export function OmikujiResult(props: {
         <div className="flex justify-end px-5 pt-3">
           <span
             aria-hidden="true"
-            className="flex size-12 items-center justify-center rounded-md bg-[var(--color-gold-soft)] font-display text-base text-[var(--color-card)]"
+            className="flex size-10 items-center justify-center rounded-xs bg-[var(--color-gold-soft)] font-display text-sm text-[var(--color-card)]"
           >
             {view.gradeName}
           </span>
@@ -72,7 +79,7 @@ export function OmikujiResult(props: {
         <div className="mt-3 aspect-[2/1] w-full">
           {/* eslint-disable-next-line @next/next/no-img-element -- 정적 자산 그림이라 이미지 최적화를 쓰지 않는다 */}
           <img
-            data-ux-key={keyI4("ink_art")}
+            data-ux-key={uxKeyE20261119("02", "ink_art")}
             src={view.inkSrc}
             alt={view.inkAlt}
             className="block h-full w-full object-contain"
@@ -80,20 +87,23 @@ export function OmikujiResult(props: {
           />
         </div>
       </figure>
-      <p data-ux-key={keyI4("reading")} className="mt-6 text-base leading-relaxed">
+      <p data-ux-key={uxKeyE20261119("02", "reading")} className="mt-6 text-base leading-[1.8]">
         {verse.reading}
       </p>
-      <p data-ux-key={key("todo_line")} className="mt-3 text-base font-semibold">
+      <p
+        data-ux-key={uxKeyE20261119("02", "today_task")}
+        className="mt-4 border-y border-[var(--color-line)] py-3 text-base font-semibold"
+      >
         {`${copy.todoPrefix}${verse.todo}`}
       </p>
       <OmikujiResultActions spec={buildShareImageSpec(view, copy)} url={shareUrl} grade={view.grade} />
       {view.isPast ? (
-        <Link data-ux-key={keyI4("redraw_past")} href={redrawHref} className={buttonOutline}>
+        <Link data-ux-key={keyI4("redraw_past")} href={redrawHref} className={redrawButton}>
           {copy.redrawPast}
         </Link>
       ) : (
         redraw !== null && (
-          <Link data-ux-key={keyI4("redraw")} href={redrawHref} className={buttonOutline}>
+          <Link data-ux-key={uxKeyE20261119("02", "redraw")} href={redrawHref} className={redrawButton}>
             {copy.redraw(redraw)}
           </Link>
         )

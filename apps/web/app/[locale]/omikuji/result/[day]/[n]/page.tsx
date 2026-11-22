@@ -46,7 +46,16 @@ export async function resolveOmikujiResultPage(
   const shareUrl = omikujiShareUrl(deps?.siteOrigin ?? getSiteOrigin(), view.shareId);
   return {
     kind: "found",
-    element: <OmikujiResult view={view} shareUrl={shareUrl} sajuHref={birthInputPath("ko")} redrawHref={omikujiPath()} />,
+    // 라우트 틀이 차분한 화면 표지를 넘기고 결과 화면이 루트 요소에 붙인다(바탕 빛 끄기, UXDR-0039).
+    element: (
+      <OmikujiResult
+        view={view}
+        shareUrl={shareUrl}
+        sajuHref={birthInputPath("ko")}
+        redrawHref={omikujiPath()}
+        data-calm="true"
+      />
+    ),
   };
 }
 
