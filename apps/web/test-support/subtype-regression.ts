@@ -47,7 +47,14 @@ export const PINNED_NODE_VERSION: string = readPinnedNodeVersion(REPO_ROOT);
 
 /** 인수 시험 해시를 뽑는 두 뿌리와, 해시에서 뺄 이 에픽의 인수 시험 경로 조각이다. */
 const ACCEPTANCE_ROOTS = ["test/acceptance", "integration_test/acceptance"] as const;
-const OWN_EPIC_DIR = "epic-20261116-i2";
+const OWN_EPIC_DIR = "epic-20261116-i3";
+
+/** 유형 페이지 한 쪽의 주소와 메타 제목·설명이다. */
+export interface TypePageMetaEntry {
+  path: string;
+  title: string;
+  description: string;
+}
 
 export interface PersonalRegression {
   typeName: string;
@@ -70,6 +77,8 @@ export interface CompatRegression {
 
 export interface SubtypeRegressionBase {
   baseCommit: string;
+  /** 기준을 뽑은 커밋이다. `baseCommit` 과 같은 40자 sha 이고 바꾼 판에서는 `HEAD` 다. */
+  sourceCommit: string;
   referenceTime: string;
   /** 기준을 뽑은 실행 환경이다. 공유 그림 sha256 은 이 셋이 같을 때만 같다. */
   nodeVersion: string;
@@ -83,6 +92,8 @@ export interface SubtypeRegressionBase {
   typePageSentences: Readonly<
     Record<NarrateLocale, Readonly<Record<TypeKey, { personality: readonly string[]; wealth: readonly string[] }>>>
   >;
+  /** 유형 페이지 메타(`generateMetadata` 의 제목·설명)다. 로캘 → 유형 키 순이다. 렌더러가 메서드를 주지 않으면 비어 있다. */
+  typePageMeta: Readonly<Record<NarrateLocale, Readonly<Partial<Record<TypeKey, TypePageMetaEntry>>>>>;
   /** 인수 시험 파일 경로(저장소 뿌리 기준 `/` 경로) → 원본 바이트 sha256. 이 에픽의 인수 시험은 뺀다. */
   acceptanceTestSha256: Readonly<Record<string, string>>;
   subAxisIds: readonly string[];
@@ -109,7 +120,7 @@ function unionKeys(...records: readonly (object | undefined)[]): string[] {
 
 /**
  * 인수 시험 파일(`*.test.ts`·`*.test.tsx`)의 경로 → 원본 바이트 sha256 이다. 범위는 `test/acceptance`·`integration_test/acceptance`
- * 아래이고 이 에픽(`epic-20261116-i2`) 경로는 뺀다. 키는 `repoRoot` 기준 `/` 경로이고 정렬해서 담는다.
+ * 아래이고 이 에픽(`epic-20261116-i3`) 경로는 뺀다. 키는 `repoRoot` 기준 `/` 경로이고 정렬해서 담는다.
  */
 export function acceptanceTestSha256(repoRoot: string = REPO_ROOT): Record<string, string> {
   const paths = ACCEPTANCE_ROOTS.flatMap((root) =>
@@ -161,8 +172,8 @@ function typePageBodyOutside(base: SubtypeRegressionBase, typeKey: string, local
 /**
  * `baseCommit`·`subtypeSections`·`reactionItems` 밖 칸에서 다른 자리의 경로 목록이다. 같으면 빈 목록이다.
  * 개인·궁합·유형 페이지는 칸마다 경로를 내고 `subAxisIds`·`typeKeys` 는 순서까지 견준다.
- * 유형 페이지 본문은 성격·재물운 두 절 문장을 뺀 나머지만 견준다. 새 칸 `typePageSentences`·`acceptanceTestSha256`·
- * `nodeVersion`·`platform`·`arch` 는 견주지 않는다.
+ * 유형 페이지 본문은 성격·재물운 두 절 문장을 뺀 나머지만 견준다. 새 칸 `typePageSentences`·`typePageMeta`·`acceptanceTestSha256`·
+ * `sourceCommit`·`nodeVersion`·`platform`·`arch` 는 견주지 않는다.
  */
 export function diffOutsideSubtype(before: SubtypeRegressionBase, after: SubtypeRegressionBase): readonly string[] {
   const paths: string[] = [];
@@ -357,6 +368,31 @@ export function diffTypePageFixes(
   return paths;
 }
 
+const META_FIELDS = ["path", "title", "description"] as const;
+
+/**
+ * 유형 페이지 메타(`typePageMeta`)가 다른 칸의 경로 목록이다. 같으면 빈 목록이다.
+ * 로캘(ko·en) 다음 유형 순서(`TYPE_KEYS`)로 보고 경로는 `typePageMeta.<로캘>.<유형 키>.<칸>` 이다.
+ * 한쪽에만 있는 유형은 칸 없이 `typePageMeta.<로캘>.<유형 키>` 다.
+ */
+export function diffTypePageMeta(before: SubtypeRegressionBase, after: SubtypeRegressionBase): readonly string[] {
+  const paths: string[] = [];
+  for (const locale of NARRATE_LOCALES) {
+    for (const typeKey of TYPE_KEYS) {
+      const left = before.typePageMeta[locale][typeKey];
+      const right = after.typePageMeta[locale][typeKey];
+      const base = `typePageMeta.${locale}.${typeKey}`;
+      if (left === undefined && right === undefined) continue;
+      if (left === undefined || right === undefined) {
+        paths.push(base);
+        continue;
+      }
+      for (const field of META_FIELDS) pushIfDiffers(paths, `${base}.${field}`, left[field], right[field]);
+    }
+  }
+  return paths;
+}
+
 /** 화면과 공유 그림을 그려야 얻는 값을 만드는 쪽이다. 평 node 스크립트는 hook 으로, 시험은 `vi.mock` 으로 환경을 갖춰 넘긴다. */
 export interface RegressionRenderer {
   /** 개인 결과 공유 그림 응답 바이트의 sha256(16진수). */
@@ -365,6 +401,8 @@ export interface RegressionRenderer {
   compat(pair: { id: string; a: string; b: string }, locale: AppLocale): Promise<CompatRegression>;
   /** 유형 페이지 본문 글. 그 로캘 페이지가 없으면 null 이다. */
   typePageText(typeKey: TypeKey, locale: AppLocale): Promise<string | null>;
+  /** 유형 페이지 메타. 없는 렌더러는 `typePageMeta` 칸이 빈 채로 남는다. */
+  typePageMeta?(typeKey: TypeKey, locale: NarrateLocale): Promise<TypePageMetaEntry>;
 }
 
 /** 유형 페이지가 있는 로캘이다. 영어판은 한국어판만큼 풀어 쓰지 않아 기준에 담지 않는다. */
@@ -450,6 +488,13 @@ export async function buildSubtypeRegression(renderer: RegressionRenderer, baseC
     typePages[typeKey] = byLocale;
   }
 
+  const typePageMeta: { [locale in NarrateLocale]: { [typeKey: string]: TypePageMetaEntry } } = { ko: {}, en: {} };
+  if (renderer.typePageMeta !== undefined) {
+    for (const locale of NARRATE_LOCALES) {
+      for (const typeKey of TYPE_KEYS) typePageMeta[locale][typeKey] = await renderer.typePageMeta(typeKey, locale);
+    }
+  }
+
   const pageSentences = (locale: NarrateLocale) =>
     Object.fromEntries(
       TYPE_KEYS.map((typeKey) => [
@@ -463,6 +508,7 @@ export async function buildSubtypeRegression(renderer: RegressionRenderer, baseC
 
   return {
     baseCommit,
+    sourceCommit: baseCommit,
     referenceTime: REGRESSION_REFERENCE_TEXT,
     nodeVersion: process.versions.node,
     platform: process.platform,
@@ -471,6 +517,7 @@ export async function buildSubtypeRegression(renderer: RegressionRenderer, baseC
     compat,
     typePages,
     typePageSentences: { ko: pageSentences("ko"), en: pageSentences("en") },
+    typePageMeta,
     acceptanceTestSha256: acceptanceTestSha256(),
     subAxisIds: [...SUB_AXIS_IDS],
     typeKeys: [...TYPE_KEYS],

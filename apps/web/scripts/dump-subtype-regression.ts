@@ -11,12 +11,12 @@
  *   node apps/web/scripts/dump-subtype-regression.ts --check
  *   node apps/web/scripts/dump-subtype-regression.ts --check-all
  * `--check` 는 가드 없이 지금 판의 값을 만들어 커밋된 기준과 견준다. 나눌 수 없는 대유형의 성격·재물 문장과 반응 항목,
- * 성격 특징에 세부형 문장이 없는 픽스처의 반응 항목, 유형 페이지 문장 목록(고친 위치 밖), 나눌 수 있는 대유형의 `subtypeSections`,
- * 그 밖 칸이 다르면 그 경로를 내고 종료 코드 1 이다.
+ * 성격 특징에 세부형 문장이 없는 픽스처의 반응 항목, 유형 페이지 문장 목록(고친 위치 밖), 유형 페이지 메타(`typePageMeta`),
+ * 나눌 수 있는 대유형의 `subtypeSections`, 그 밖 칸이 다르면 그 경로를 내고 종료 코드 1 이다.
  * `--check-all` 은 거기에 모든 픽스처의 `subtypeSections`·`reactionItems` 까지 견준다. 문장을 바꾸기 전에만 종료 코드 0 이다.
  *
  * 궁합·유형 페이지·공유 그림은 평 node 로 그려야 해서 시험이 `vi.mock` 으로 하는 일을 `ops/subtype-render-hook.mjs` 가 모듈 해석 단계에서 한다.
- * 그리는 쪽은 `ops/subtype-plain-renderer.ts` 다.
+ * 그리는 쪽은 `ops/subtype-plain-renderer.ts` 이고 유형 페이지 메타는 `ops/subtype-type-page-meta.ts` 가 그 위에 얹는다.
  * 공유 그림 sha256 은 글꼴·렌더러 판이 같은 환경에서만 같다. 기준을 뽑은 환경을 확인 기록에 적는다.
  */
 
@@ -30,6 +30,7 @@ import { parseArgs } from "node:util";
 import { runAsEntry } from "./ops/ops-cli.ts";
 import type { OpsResult } from "./ops/ops-cli.ts";
 import { plainNodeRenderer } from "./ops/subtype-plain-renderer.ts";
+import { withTypePageMeta } from "./ops/subtype-type-page-meta.ts";
 import { readPinnedNodeVersion } from "../test-support/pinned-node.ts";
 import type { SubtypeRegressionBase } from "../test-support/subtype-regression.ts";
 
@@ -93,7 +94,7 @@ const defaultDeps: Required<DumpDeps> = {
   buildBase: async (baseCommit) => {
     const { fixtures, pairs } = await loadRenderInputs();
     const { buildSubtypeRegression } = await import("../test-support/subtype-regression.ts");
-    return buildSubtypeRegression(await plainNodeRenderer(fixtures, pairs), baseCommit);
+    return buildSubtypeRegression(await withTypePageMeta(await plainNodeRenderer(fixtures, pairs)), baseCommit);
   },
   buildLegacyRows: async () => {
     const { subtypeFixtureInputs } = await import("../test-support/subtype-sample.ts");
@@ -119,9 +120,10 @@ const defaultDeps: Required<DumpDeps> = {
     const { fixtures, pairs } = await loadRenderInputs();
     const regression = await import("../test-support/subtype-regression.ts");
     const before = await regression.readSubtypeRegressionBase();
-    const after = await regression.currentSubtypeRegression(await plainNodeRenderer(fixtures, pairs));
+    const after = await regression.currentSubtypeRegression(await withTypePageMeta(await plainNodeRenderer(fixtures, pairs)));
     const paths = [
       ...regression.diffOutsideSubtype(before, after),
+      ...regression.diffTypePageMeta(before, after),
       ...regression.diffUndivided(before, after),
       ...regression.diffUnchangedReactions(before, after, fixtures),
       ...regression.diffTypePageFixes(before, after),

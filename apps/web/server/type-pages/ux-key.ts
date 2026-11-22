@@ -25,6 +25,42 @@ export const TYPE_INTRO_UX_KEYS = {
   homeHubLink: "ux.type_intro_pages_32.03.hub_link",
 } as const;
 
+/**
+ * 유형 페이지 화면 요소 이름 21개다(ADR-0049). 앞 19개는 `TYPE_INTRO_UX_KEYS` 의 요소 순서와 같다.
+ */
+export const TYPE_PAGE_UX_ELEMENTS = [
+  "page_title",
+  "cta_top",
+  "systems_section",
+  "systems_heading",
+  "system_item",
+  "system_name",
+  "system_value",
+  "system_body",
+  "cta_systems",
+  "example_section",
+  "example_heading",
+  "example_item",
+  "faq_section",
+  "faq_heading",
+  "faq_item",
+  "faq_question",
+  "faq_answer",
+  "cta_bottom",
+  "hub_link",
+  "personality_section",
+  "wealth_section",
+] as const;
+
+export type TypePageUxElement = (typeof TYPE_PAGE_UX_ELEMENTS)[number];
+
+/**
+ * 요소의 화면 Key 다. 스텁이라 빈 문자열을 낸다. 실제 값은 TASK-1 이 정한다.
+ */
+export function typePageUxKey(_element: TypePageUxElement): string {
+  return "";
+}
+
 export type TypeCtaPosition = "top" | "systems" | "bottom";
 
 export const TYPE_CTA_UX_KEY: Readonly<Record<TypeCtaPosition, string>> = {

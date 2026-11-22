@@ -19,8 +19,8 @@ import { SUBTYPE_REGRESSION_PAIRS, subtypeKindFixtures } from "../subtype-sample
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 
 const REPO_ROOT = fileURLToPath(new URL("../../../..", import.meta.url));
-/** 기준 파일을 뽑은 커밋. TASK-0a 가 epic root 의 `d2c5aaec` 에서 다시 뽑았다. */
-const BASE_COMMIT = "d2c5aaec196ba45845ca778fbe46d693b13eb14d";
+/** 기준 파일을 뽑은 커밋. 이 증분 TASK-0a 가 epic root 의 `9b92f776` 에서 다시 뽑았다. */
+const BASE_COMMIT = "9b92f77671d0083e414ef3817edd89b7f912c988";
 /** 옛 결과 덤프는 다시 뽑지 않아 앞 증분의 커밋을 그대로 담는다. */
 const LEGACY_BASE_COMMIT = "e5642f19b8542d51782f4f6e2f53b55c8b6a25f1";
 const LOCALES = ["en", "ko"];
@@ -40,6 +40,7 @@ describe("바꾸기 전 기준 파일", () => {
 
   it("기준을 뽑은 커밋과 기준 시각이 바꾸기 전 커밋과 고정 기준 시각이다", () => {
     expect(base.baseCommit).toBe(BASE_COMMIT);
+    expect(base.sourceCommit).toBe(BASE_COMMIT);
     expect(base.referenceTime).toBe(REGRESSION_REFERENCE_TEXT);
   });
 
@@ -64,8 +65,29 @@ describe("바꾸기 전 기준 파일", () => {
     expect(paths.length).toBeGreaterThan(0);
     for (const path of paths) {
       expect(path, path).toMatch(/^(test|integration_test)\/acceptance\/.+\.test\.tsx?$/);
-      expect(path, path).not.toContain("epic-20261116-i2");
+      expect(path, path).not.toContain("epic-20261116-i3");
       expect(base.acceptanceTestSha256[path], path).toMatch(/^[0-9a-f]{64}$/);
+    }
+  });
+
+  it("인수 시험 해시 칸이 앞 증분(i2) 인수 시험 경로를 담는다", () => {
+    const paths = Object.keys(base.acceptanceTestSha256);
+
+    expect(paths.some((path) => path.includes("epic-20261116-i2"))).toBe(true);
+  });
+
+  it("type page meta in baseline: ko·en 모두 유형 키 32개이고 path·title·description 이 비어 있지 않다", () => {
+    for (const locale of ["ko", "en"] as const) {
+      const byType = base.typePageMeta[locale];
+
+      expect(Object.keys(byType).sort(), locale).toEqual([...TYPE_KEYS].sort());
+      for (const typeKey of TYPE_KEYS) {
+        const entry = byType[typeKey];
+
+        expect(entry?.path, `${locale} ${typeKey} path`).toBeTruthy();
+        expect(entry?.title, `${locale} ${typeKey} title`).toBeTruthy();
+        expect(entry?.description, `${locale} ${typeKey} description`).toBeTruthy();
+      }
     }
   });
 

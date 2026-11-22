@@ -19,11 +19,13 @@ import {
   diffDividedSections,
   diffOutsideSubtype,
   diffTypePageFixes,
+  diffTypePageMeta,
   diffUndivided,
   diffUnchangedReactions,
   typePageBodyOutsideSections,
   type RegressionRenderer,
   type SubtypeRegressionBase,
+  type TypePageMetaEntry,
 } from "../subtype-regression";
 import { subtypeKindFixtures, type SubtypeKindFixture } from "../subtype-sample";
 
@@ -267,6 +269,54 @@ describe("diffTypePageFixes", () => {
   });
 });
 
+describe("diffTypePageMeta", () => {
+  const [first, second] = [TYPE_KEYS[0]!, TYPE_KEYS[1]!];
+  const entry = (typeKey: string, locale: string): TypePageMetaEntry => ({
+    path: `/${locale}/type/${typeKey}`,
+    title: `${typeKey} 제목`,
+    description: `${typeKey} 설명`,
+  });
+
+  /** 로캘 둘의 유형 둘에 메타가 있는 사본이다. */
+  function withMeta(): Mutable<SubtypeRegressionBase> {
+    const copy = clone();
+    for (const locale of ["ko", "en"] as const) {
+      for (const typeKey of [first, second]) copy.typePageMeta[locale][typeKey] = entry(typeKey, locale);
+    }
+    return copy;
+  }
+
+  it("같은 사본을 견주면 빈 목록이다", () => {
+    expect(diffTypePageMeta(withMeta(), withMeta())).toEqual([]);
+  });
+
+  it.each(["path", "title", "description"] as const)("메타의 %s 한 칸만 바꾼 사본에서 그 칸의 경로를 낸다", (field) => {
+    const after = withMeta();
+    after.typePageMeta.en[second]![field] = "바뀐 값";
+
+    expect(diffTypePageMeta(withMeta(), after)).toEqual([`typePageMeta.en.${second}.${field}`]);
+  });
+
+  it("한쪽에만 있는 유형은 칸 없이 그 유형의 경로를 낸다", () => {
+    const after = withMeta();
+    delete after.typePageMeta.ko[first];
+
+    expect(diffTypePageMeta(withMeta(), after)).toEqual([`typePageMeta.ko.${first}`]);
+    expect(diffTypePageMeta(after, withMeta())).toEqual([`typePageMeta.ko.${first}`]);
+  });
+
+  it("로캘 순서 다음 유형 순서로 경로를 낸다", () => {
+    const after = withMeta();
+    after.typePageMeta.en[first]!.title = "바뀜";
+    after.typePageMeta.ko[second]!.title = "바뀜";
+
+    expect(diffTypePageMeta(withMeta(), after)).toEqual([
+      `typePageMeta.ko.${second}.title`,
+      `typePageMeta.en.${first}.title`,
+    ]);
+  });
+});
+
 describe("typePageBodyOutsideSections", () => {
   it("긴 문장부터 지우고 공백을 하나로 줄여 두 절 문장을 뺀 나머지를 낸다", () => {
     const sentences = {
@@ -330,7 +380,8 @@ describe("인수 시험 해시 범위", () => {
       "test/acceptance/epic-a/two.test.tsx": "둘",
       "test/acceptance/epic-a/support/helper.ts": "도움",
       "integration_test/acceptance/epic-b/three.test.ts": "셋",
-      "integration_test/acceptance/epic-20261116-i2/four.test.ts": "이 에픽",
+      "integration_test/acceptance/epic-20261116-i3/four.test.ts": "이 에픽",
+      "integration_test/acceptance/epic-20261116-i2/six.test.ts": "앞 증분",
       "integration_test/acceptance/epic-20261116/five.test.ts": "앞 에픽",
     };
     for (const [path, text] of Object.entries(files)) {
@@ -339,6 +390,7 @@ describe("인수 시험 해시 범위", () => {
     }
 
     expect(acceptanceTestSha256(root)).toEqual({
+      "integration_test/acceptance/epic-20261116-i2/six.test.ts": sha("앞 증분"),
       "integration_test/acceptance/epic-20261116/five.test.ts": sha("앞 에픽"),
       "integration_test/acceptance/epic-b/three.test.ts": sha("셋"),
       "test/acceptance/epic-a/one.test.ts": sha("하나"),
@@ -354,7 +406,8 @@ describe("기준 값에 새로 들어간 칸", () => {
 
     expect(paths.length).toBeGreaterThan(0);
     expect(paths).toEqual([...paths].sort());
-    expect(paths.filter((path) => path.includes("epic-20261116-i2"))).toEqual([]);
+    expect(paths.filter((path) => path.includes("epic-20261116-i3"))).toEqual([]);
+    expect(paths.some((path) => path.includes("epic-20261116-i2"))).toBe(true);
     expect(base.acceptanceTestSha256[first!]).toBe(createHash("sha256").update(readFileSync(join(REPO_ROOT, first!))).digest("hex"));
   });
 
@@ -368,6 +421,31 @@ describe("기준 값에 새로 들어간 칸", () => {
         expect(base.typePageSentences[locale][typeKey].personality, `${locale} ${typeKey}`).toHaveLength(7);
         expect(base.typePageSentences[locale][typeKey].wealth, `${locale} ${typeKey}`).toHaveLength(7);
       }
+    }
+  });
+
+  it("메타 메서드가 없는 렌더러는 typePageMeta 를 빈 칸으로 담고 sourceCommit 은 baseCommit 과 같다", () => {
+    expect(base.typePageMeta).toEqual({ ko: {}, en: {} });
+    expect(base.sourceCommit).toBe(base.baseCommit);
+    expect(base.sourceCommit).toBe("test-sha");
+  });
+
+  it("메타 메서드가 있는 렌더러는 로캘 둘 × 유형 32개의 메타를 담는다", async () => {
+    const withMeta: RegressionRenderer = {
+      ...renderer,
+      typePageMeta: (typeKey, locale) =>
+        Promise.resolve({ path: `/${locale}/type/${typeKey}`, title: `${locale} ${typeKey} 제목`, description: `${locale} 설명` }),
+    };
+
+    const built = await buildSubtypeRegression(withMeta, "test-sha");
+
+    for (const locale of ["ko", "en"] as const) {
+      expect(Object.keys(built.typePageMeta[locale])).toEqual([...TYPE_KEYS]);
+      expect(built.typePageMeta[locale][TYPE_KEYS[0]!]).toEqual({
+        path: `/${locale}/type/${TYPE_KEYS[0]}`,
+        title: `${locale} ${TYPE_KEYS[0]} 제목`,
+        description: `${locale} 설명`,
+      });
     }
   });
 
