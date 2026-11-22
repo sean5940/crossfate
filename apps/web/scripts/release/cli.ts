@@ -5,7 +5,8 @@
  *   doctor                                                                                                              종료 코드 0·2
  *   migrate --merge-commit <sha> [--declared <이름,…>] [--record <파일>]                                                 종료 코드 0·1
  *
- * `--record` 파일은 `{ "deployed": ReleaseDeployedRecord | null, "migration": ReleaseMigrationRecord | null, "report": string[] }` 이다.
+ * `--record` 파일은 `{ "deployed": ReleaseDeployedRecord | null, "migration": ReleaseMigrationRecord | null, "report": string[], "productionOrigin"?: string }` 이다.
+ * `productionOrigin` 은 `run` 만 적는다. 하네스 S6 가 이 값을 운영 주소로 읽어 S7 측정 상태에 넘긴다(없으면 workers.dev 주소로 떨어진다).
  * stdin 을 읽지 않는다. 사람 입력을 기다리는 자리가 없다.
  *
  * 운영자가 Node 로 직접 읽는 파일이다(`node --experimental-strip-types apps/web/scripts/release/cli.ts`).
@@ -67,7 +68,7 @@ function splitDeclared(raw: string | undefined): string[] {
 
 function writeRecord(
   path: string | undefined,
-  record: { deployed: unknown; migration: unknown; report: string[] },
+  record: { deployed: unknown; migration: unknown; report: string[]; productionOrigin?: string },
   env: Env,
 ): void {
   if (path === undefined) return;
@@ -170,7 +171,11 @@ export async function main(
       },
     );
     for (const line of result.report) out(line);
-    writeRecord(values.record, { deployed: result.deployed, migration: result.migration, report: result.report }, env);
+    writeRecord(
+      values.record,
+      { deployed: result.deployed, migration: result.migration, report: result.report, productionOrigin: config.productionOrigin },
+      env,
+    );
     return result.exitCode;
   } catch (error) {
     out(`실패: ${error instanceof Error ? error.message : String(error)}`);
