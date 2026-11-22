@@ -29,7 +29,7 @@
 
   /*
    * 결과 페이지 폭 1024 이상 배치(UXDR-0043). 값은 layout.ts 의 RESULT_WIDE_BREAKPOINT_PX·RESULT_LAYOUT_WIDTHS 와 같다.
-   * 좁은 틀 38rem(608)은 예전 max-w-2xl(672)에서 좌우 여백 32 둘을 뺀 글 폭이다.
+   * 좁은 틀 38rem(608)은 예전 main 최대 폭 42rem(672)에서 좌우 여백 32 둘을 뺀 글 폭이다.
    * 오른쪽 칸 320 은 2fr·1fr 비율에서 나오므로 따로 두지 않는다. 좌우 여백 32 는 main 의 sm:px-8 이 준다.
    */
   --breakpoint-result-wide: 1024px;
