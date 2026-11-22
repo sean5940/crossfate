@@ -16,11 +16,13 @@ import { trackEvent } from "@/lib/analytics/client";
 import type { OmikujiGrade } from "@/server/omikuji/grades";
 import { displayShareUrl } from "@/server/omikuji/paths";
 
+import { CALM_URL_LINE, CALM_WRAP } from "./calm";
 import type { OmikujiResultCopy } from "./copy";
 import { canNativeShare, copyShareUrl, nativeShare, shareImageFile } from "./share-actions";
 import { useShareImage } from "./share-image-context";
-import { uxKeyI3 } from "./ux-key";
+import { uxKeyE20261119I2, uxKeyI3 } from "./ux-key";
 
+/** 레지스트리에 없어 앞 증분 Key 를 그대로 쓰는 요소(상자·주소 줄·직접 복사 칸)다. */
 const key = (element: string) => uxKeyI3("02", element);
 
 const COPY_DONE_MS = 2000;
@@ -32,8 +34,7 @@ export interface OmikujiShareBoxProps {
   nav?: Navigator;
 }
 
-const buttonClass =
-  "flex min-h-11 flex-1 items-center justify-center rounded-full border border-[var(--color-line)] px-4 text-sm font-semibold text-[var(--color-text)] break-keep";
+const buttonClass = `flex min-h-11 flex-1 items-center justify-center rounded-full border border-[var(--color-line)] px-4 text-sm font-semibold text-[var(--color-text)] ${CALM_WRAP}`;
 
 export function OmikujiShareBox(props: OmikujiShareBoxProps): JSX.Element {
   const { url, grade, copy, nav } = props;
@@ -91,21 +92,21 @@ export function OmikujiShareBox(props: OmikujiShareBoxProps): JSX.Element {
 
   return (
     <div data-ux-key={key("share_box")} className="flex flex-col gap-3 rounded-xl border border-[var(--color-line)] p-4">
-      <p className="text-sm font-semibold break-keep">{copy.shareBoxLabel}</p>
-      <p data-ux-key={key("share_url")} className="break-all text-xs text-[var(--color-muted)]">
+      <p className={`text-sm font-semibold ${CALM_WRAP}`}>{copy.shareBoxLabel}</p>
+      <p data-ux-key={key("share_url")} className={`${CALM_URL_LINE} text-xs text-[var(--color-muted)]`}>
         {displayShareUrl(url)}
       </p>
       <div className="flex gap-2">
-        <button type="button" data-ux-key={key("native_share")} onClick={share} className={buttonClass}>
+        <button type="button" data-ux-key={uxKeyE20261119I2("02", "share_button")} onClick={share} className={buttonClass}>
           {copy.shareButton}
         </button>
-        <button type="button" data-ux-key={key("copy_link")} onClick={copyLink} className={buttonClass}>
+        <button type="button" data-ux-key={uxKeyE20261119I2("02", "copy_link")} onClick={copyLink} className={buttonClass}>
           {copied ? copy.copyDone : copy.copyButton}
         </button>
       </div>
       {manual && (
         <>
-          <p data-ux-key={key("copy_manual_note")} role="status" className="text-xs leading-relaxed text-[var(--color-muted)]">
+          <p data-ux-key={key("copy_manual_note")} role="status" className={`${CALM_WRAP} text-xs leading-relaxed text-[var(--color-muted)]`}>
             {copy.copyManualNote}
           </p>
           <textarea

@@ -7,7 +7,7 @@
  * iOS 는 사용자 동작 밖에서 시작한 파일 저장과 공유를 막는다.
  * 저장하면 안내와 `omikuji_share`(image)를 낸다. 저장 창을 닫으면 아무것도 내지 않는다.
  * 이미지 만들기나 저장이 실패하면 저장 상태 문단에 안내를 쓰고 이벤트는 내지 않는다.
- * 저장 상태 문단은 평소에도 DOM 에 있다. 비었을 때는 바깥 `gap-2` 가 남기는 위 간격만 되돌려 높이를 차지하지 않게 한다.
+ * 저장 상태 문단은 평소에도 DOM 에 있다. 위 간격 `mt-2` 는 문구가 있을 때만 줘서 비었을 때는 높이를 차지하지 않게 한다.
  */
 
 import { useEffect, useState } from "react";
@@ -17,10 +17,11 @@ import { TrackOnFirstView } from "@/components/analytics/TrackOnFirstView";
 import { trackEvent } from "@/lib/analytics/client";
 import type { OmikujiGrade } from "@/server/omikuji/grades";
 
+import { CALM_WRAP } from "./calm";
 import type { OmikujiResultCopy } from "./copy";
 import { saveShareImage } from "./share-image";
 import { useShareImage } from "./share-image-context";
-import { uxKeyI4, uxKeyI5 } from "./ux-key";
+import { uxKeyE20261119I2 } from "./ux-key";
 
 type SaveState = "idle" | "busy" | "done" | "failed";
 
@@ -66,24 +67,24 @@ export function OmikujiSaveButton(props: {
   const busy = state === "busy";
   const statusText = state === "done" ? copy.saveDone : state === "failed" ? copy.saveFailed : null;
   return (
-    <div aria-busy={busy} className="flex flex-col gap-2">
+    <div aria-busy={busy} className="flex flex-col">
       <TrackOnFirstView event="omikuji_share_view" params={{ grade }}>
         <button
           ref={setNode}
           type="button"
-          data-ux-key={uxKeyI4("02", "save_image")}
+          data-ux-key={uxKeyE20261119I2("02", "save_image")}
           aria-disabled={busy}
           onClick={onClick}
-          className="flex min-h-12 w-full items-center justify-center rounded-full bg-[var(--color-gold)] px-6 text-base font-bold text-[var(--color-card)] break-keep aria-disabled:opacity-60"
+          className={`flex min-h-12 w-full items-center justify-center rounded-full bg-[var(--color-gold)] px-6 text-base font-bold text-[var(--color-card)] ${CALM_WRAP} aria-disabled:opacity-60`}
         >
           {busy ? copy.saveBusy : copy.saveButton}
         </button>
       </TrackOnFirstView>
-      <p className="text-xs leading-relaxed text-[var(--color-muted)]">{copy.saveNote}</p>
+      <p className={`mt-2 ${CALM_WRAP} text-xs leading-relaxed text-[var(--color-muted)]`}>{copy.saveNote}</p>
       <p
-        data-ux-key={uxKeyI5("02", "save_status")}
+        data-ux-key={uxKeyE20261119I2("02", "save_status")}
         aria-live="polite"
-        className={statusText === null ? "-mt-2 min-h-0 text-sm font-semibold" : "text-sm font-semibold"}
+        className={statusText === null ? `min-h-0 ${CALM_WRAP} text-sm font-semibold` : `mt-2 ${CALM_WRAP} text-sm font-semibold`}
       >
         {statusText}
       </p>
