@@ -83,9 +83,60 @@ export const GA4_BASE_PARAMS = ["page_location", "page_referrer", "page_title", 
 export const KEY_HEAD = "ux.omikuji_draw_i2.";
 export const OLD_KEY_HEAD = "ux.omikuji_draw.";
 
-/** `key('02.share_url')` 는 `ux.omikuji_draw_i2.02.share_url` 이다. */
+/** 에픽 epic-20261119-i2 가 새 레지스트리로 옮긴 Key 머리다. 실제 값은 머리에 `NN.element` 를 붙인다. */
+export const E2_KEY_HEAD = "ux.epic_20261119_i2.";
+
+/** 레지스트리 32개 가운데 결과 화면(02)과 공유 페이지(03) 요소 20개다. 값은 에픽 brief 의 레지스트리 표에서 옮겼다. */
+const E2_REGISTRY_02_03: ReadonlySet<string> = new Set([
+  "02.grade_name",
+  "02.result_art",
+  "02.ink_art",
+  "02.reading",
+  "02.today_task",
+  "02.save_image",
+  "02.save_status",
+  "02.share_button",
+  "02.copy_link",
+  "02.redraw",
+  "02.main_path",
+  "02.not_found_title",
+  "02.not_found_link",
+  "03.shared_date",
+  "03.grade_name",
+  "03.ink_art",
+  "03.reading_summary",
+  "03.join_draw",
+  "03.not_found_title",
+  "03.not_found_link",
+]);
+
+/** 레지스트리 01 요소 12개다. */
+const E2_REGISTRY_01: ReadonlySet<string> = new Set([
+  "01.remaining",
+  "01.sound_toggle",
+  "01.bucket",
+  "01.pulled_stick",
+  "01.gauge",
+  "01.shake_start",
+  "01.hold_draw",
+  "01.waiting_message",
+  "01.fail_message",
+  "01.retry_button",
+  "01.sold_out_message",
+  "01.last_result_link",
+]);
+
+/** `e2('02.main_path')` 는 `ux.epic_20261119_i2.02.main_path` 다. 레지스트리 32개 밖 값이면 던져 오타가 부정 단언을 조용히 통과시키지 않게 한다. */
+export function e2(nnElement: string): string {
+  if (!E2_REGISTRY_01.has(nnElement) && !E2_REGISTRY_02_03.has(nnElement)) {
+    throw new Error(`레지스트리에 없는 요소다: ${nnElement}`);
+  }
+  return `${E2_KEY_HEAD}${nnElement}`;
+}
+
+/** `key('02.share_url')` 는 `ux.omikuji_draw_i2.02.share_url` 이다. 레지스트리 02·03 요소는 새 Key 로 낸다. */
 export function key(nnElement: string): string {
-  return `${KEY_HEAD}${nnElement}`;
+  return E2_REGISTRY_02_03.has(nnElement) ? e2(nnElement) : `${KEY_HEAD}${nnElement}`;
 }
 
 /**
