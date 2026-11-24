@@ -39,6 +39,15 @@ export function paidSlotStateOf(input: {
   return "offer";
 }
 
+/**
+ * 페이지가 유료 안내 자리 요소를 실제로 그리는지로 `paidSlotStateOf` 의 `paidSlotShown` 을 고른다(UXDR-0043 「옆에 둘 자리가 없으면 한 단」).
+ * 조립이 자리를 두기로 했어도 안에 그릴 것이 없으면 `ResultBody` 가 자리 요소를 만들지 않는다.
+ * 성별 없이 만든 결과를 만든 브라우저가 아닌 곳에서 열 때가 그렇다. 그런 결과는 자리가 없는 결과로 읽는다.
+ */
+export function renderedPaidSlotShown(input: { paidSlotShown: boolean; slotRendered: boolean }): boolean {
+  return input.paidSlotShown && input.slotRendered;
+}
+
 /** 짧은 안내(offer·pre_open)는 두 단이고 자리가 없거나 본문이 열린 결과(null·opened)는 한 단이다. 화면 폭은 읽지 않는다. */
 export function resultBodyLayout(state: PaidSlotState | null): ResultBodyLayout {
   return state === "offer" || state === "pre_open" ? "split" : "single";

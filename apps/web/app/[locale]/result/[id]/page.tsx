@@ -43,7 +43,7 @@ import { ResultBody } from "@/components/result-layout/ResultBody";
 import { ResultHeader } from "@/components/result-layout/ResultHeader";
 import { ResultPageFrame } from "@/components/result-layout/ResultPageFrame";
 import { SourceNote } from "@/components/result-layout/SourceNote";
-import { paidSlotStateOf, resultBodyLayout } from "@/components/result-layout/layout";
+import { paidSlotStateOf, renderedPaidSlotShown, resultBodyLayout } from "@/components/result-layout/layout";
 import { luckDeepCheckoutTarget } from "@/components/result-layout/luck-deep-checkout-target";
 import { getResultLayoutMessages } from "@/components/result-layout/messages";
 import { luckDeepEntryLabel, luckDeepEntryPriceLabel } from "@/components/result-layout/timing-messages";
@@ -337,8 +337,6 @@ export default async function ResultPage({ params, searchParams }: Params) {
   if (keptBlock !== null) {
     model = insertSectionAfter(model, "", { id: "kept_deep", title: keptTitle, kind: "custom" }, groupMessages);
   }
-  // 폭 1024 이상에서 두 단인지 한 단인지는 확정된 모델의 유료 안내 자리와 구매 상태로 한 번만 정한다(UXDR-0043).
-  const layout = resultBodyLayout(paidSlotStateOf({ paidSlotShown: model.paidSlotShown, viewKind: reportView.kind }));
   if (model.fortuneSummary.lines.length === 0) console.error("result-view: 운세 요약 줄이 없다", id);
   if (isCreator && model.reactions?.items.length === 0) console.warn(`result-view: 반응 항목이 ${REACTION_ITEMS_MIN}개보다 적다`, id);
   // 진입을 그리지 않는 결과는 요소를 만들지 않는다. 그릴 때만 구매 버튼과 같은 주소의 글자 링크를 넘긴다.
@@ -452,6 +450,18 @@ export default async function ResultPage({ params, searchParams }: Params) {
     model.paidSlotContent !== "sales_off" ? null : (
       <OfferArea offer={offer} locale={reportLocale} messages={getSaleMessages(reportLocale)} checkoutHref={checkoutHref} />
     );
+
+  // 폭 1024 이상에서 두 단인지 한 단인지는 유료 안내 자리와 구매 상태로 한 번만 정한다(UXDR-0043).
+  // 자리 안에 그릴 것이 없으면(성별 없이 만든 결과를 다른 브라우저로 열 때) 자리 요소가 없어 오른쪽 칸이 비므로 한 단이다.
+  const layout = resultBodyLayout(
+    paidSlotStateOf({
+      paidSlotShown: renderedPaidSlotShown({
+        paidSlotShown: model.paidSlotShown,
+        slotRendered: (guideCard ?? reportArea ?? rewardCard ?? salesOffNotice) !== null,
+      }),
+      viewKind: reportView.kind,
+    }),
+  );
 
   return (
     // 고정 구매 막대가 있는 결과는 막대가 마지막 내용을 가리지 않게 본문 끝을 막대 높이만큼 띄운다.

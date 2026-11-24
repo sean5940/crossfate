@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   paidSlotStateOf,
+  renderedPaidSlotShown,
   resultBodyLayout,
   RESULT_LAYOUT_WIDTHS,
   RESULT_WIDE_BREAKPOINT_PX,
@@ -54,6 +55,38 @@ describe("유료 안내 자리의 구매 상태", () => {
     expect(resultBodyLayout("offer")).toBe("split");
     expect(resultBodyLayout("opened")).toBe("single");
     expect(resultBodyLayout(null)).toBe("single");
+  });
+});
+
+describe("유료 안내 자리 요소를 실제로 그리는지", () => {
+  const layoutOf = (input: Parameters<typeof renderedPaidSlotShown>[0], viewKind: string) =>
+    resultBodyLayout(paidSlotStateOf({ paidSlotShown: renderedPaidSlotShown(input), viewKind: viewKind as never }));
+
+  it.each(["unchanged", "unconfirmed", "pre_open", "opened", "future_kind"] as const)(
+    "자리 안에 그린 것이 없으면 viewKind 가 %s 여도 한 단이다",
+    (viewKind) => {
+      const input = { paidSlotShown: true, slotRendered: false };
+      expect(renderedPaidSlotShown(input)).toBe(false);
+      expect(layoutOf(input, viewKind)).toBe("single");
+    },
+  );
+
+  it("자리를 빼기로 한 결과는 그린 것이 있다고 넘겨도 한 단이다", () => {
+    const input = { paidSlotShown: false, slotRendered: true };
+    expect(renderedPaidSlotShown(input)).toBe(false);
+    expect(layoutOf(input, "unchanged")).toBe("single");
+  });
+
+  it.each([
+    ["unchanged", "split"],
+    ["unconfirmed", "split"],
+    ["pre_open", "split"],
+    ["opened", "single"],
+    ["future_kind", "split"],
+  ] as const)("자리 요소를 그렸으면 viewKind %s 의 판정 그대로 %s 이다", (viewKind, want) => {
+    const input = { paidSlotShown: true, slotRendered: true };
+    expect(renderedPaidSlotShown(input)).toBe(true);
+    expect(layoutOf(input, viewKind)).toBe(want);
   });
 });
 
