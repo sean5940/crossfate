@@ -233,6 +233,7 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 채팅으로만 보고하
 - V2 골든: 다시 뽑을 골든·스냅숏이 없다(A6).
 - V3 대조: `git diff --name-only origin/feat/epic-20261119-i2-TASK-2` 가 시험 파일 17개를 냈고 모두 task 2절 목록 안이다. 2절 목록 가운데 `omikuji-draw-i3/task1-server.test.ts`·`omikuji-draw-i4/task2-verses.test.ts` 는 도우미 변경으로 닫혀 편집이 없다. 여기에 이 구현 문서가 더해진다.
 - 전체 게이트: `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base origin/feat/epic-20261119-i2-TASK-2` 끝 줄은 `GATE_VERIFY_RESULT=green checks=5 sha=2f504ca0 tree=f7646dd3578d8f48b309d1f0b6959800104a2e5f tests=unset` 이다. 설치·비인수 시험·타입 검사·린트·빌드 다섯이 돌았다(`gate mode: full`).
+- 리뷰 반영: 사전 리뷰에 차단 소견은 없었다. 제안 하나를 받아 i3 `task3-events.test.tsx` (2) 의 중흉 대조에 양성 대조 한 줄(`omikuji_share_view` 1건)을 더했다. i4 (다) 와 같은 모양이고 보기 이벤트 0건 단언이 이벤트 대역이 죽어서 참이 되는 일을 막는다(근거 R4). 더한 뒤 `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base origin/feat/epic-20261119-i2-TASK-2 --only test/acceptance/omikuji-draw-i3/task3-events.test.tsx` 가 green 이다.
 - 계획 5절 (4) 와 task 2절의 겹침: 중흉 결과에서 본편 길을 찾던 두 시험(i3 task3-events (2), i4 task3-events (다))은 중흉 0개 단언(계획 5절 (4))과 대운 픽스처의 보기·누름 이벤트 단언(task 2절, ADR-0050 2.3)을 함께 둔다. 「판정 요약」 지금 판정할 것 (1) 이 그 까닭이다.
 
 ## N. Notes

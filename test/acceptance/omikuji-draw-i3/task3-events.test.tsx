@@ -173,6 +173,8 @@ describe("TC-omikuji-draw-i3-010 결과 화면 이벤트", () => {
     const hyungView = await renderJunghyung(hyung.world);
     expect(allByKey(hyungView.container, key("02.main_path")), "(2) 중흉 02.main_path 개수").toHaveLength(0);
     reveal(one(hyungView.container, key("02.save_image"), "(2) 중흉 02.save_image"), 0.6);
+    // 양성 대조: 저장 버튼 보기는 나가므로 이벤트 대역이 살아 있다.
+    expect(ga4.eventsNamed("omikuji_share_view"), "(2) 중흉 보임 뒤 omikuji_share_view 수").toHaveLength(1);
     expect(ga4.eventsNamed("omikuji_saju_cta_view"), "(2) 중흉 보임 뒤 omikuji_saju_cta_view 수").toHaveLength(0);
     cleanup();
     ga4.probe.calls.length = 0;
