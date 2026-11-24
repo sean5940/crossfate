@@ -8,7 +8,7 @@
  * 009 는 판정 기준이 쓰는 본편 길 보기·누름과 결제 화면 이벤트가 앞 정의 그대로 나가는지 본다.
  *
  * 머리 단언은 각 TC 가 쓰는 `ANALYTICS_EVENT_PARAMS`·`ANALYTICS_EVENT_PARAM_VALUES` 칸만 견준다. 소리 대역 성질은 견주지 않는다.
- * 저장 버튼은 앞 증분 Key(`i4.02.save_image`)로, 링크 복사·기기 공유·본편 길은 그 앞 증분 Key(`o3.02.*`)로 찾는다.
+ * 저장 버튼·링크 복사·기기 공유·본편 길은 새 레지스트리 Key(`k4.02.save_image`·`k4.02.copy_link`·`k4.02.share_button`·`k4.02.main_path`)로 찾는다. 직접 복사 입력란만 레지스트리 밖이라 앞 증분 Key(`o3.02.copy_manual_field`)로 찾는다.
  * 이벤트를 안 보내는 쪽(실패·취소·동의 거부)은 같은 `it` 안에서 같은 조작이 1건을 보내는 것을 먼저 본다.
  * 세 TC 가 같은 파일에서 같은 모듈 대체 아래 돈다. 결제 화면(009)이 앞 에픽 시험 하네스의 대체를 써서 그 열을 함께 건다.
  * 저장소는 `db: 'memory'` 만 쓴다.
@@ -160,8 +160,8 @@ function renderToday(world: OmikujiTestWorld, consent?: "denied") {
 const T007 = "TC-omikuji-draw-i5-007 이미지 저장·링크 복사·기기 공유는 omikuji_share 를 grade 와 method 두 매개변수로 한 번씩 보내고 실패·취소·직접 복사에는 보내지 않으며 저장·공유 버튼이 보이면 omikuji_share_view 가 나간다";
 const SOHYUNG = { grade: "sohyung" } as const;
 const SAVE = k4("02.save_image");
-const COPY = o3("02.copy_link");
-const NATIVE = o3("02.native_share");
+const COPY = k4("02.copy_link");
+const NATIVE = k4("02.share_button");
 const MANUAL_FIELD = o3("02.copy_manual_field");
 
 /** 머리: 공유 이벤트 매개변수 이름과 method 값 표가 계획 값과 같다. */
@@ -223,7 +223,7 @@ describe("TC-omikuji-draw-i5-007 공유 이벤트", () => {
     const { world } = await worldWith("sohyung");
     const view = await renderToday(world);
 
-    await press(one(view.container, COPY, "(다) o3.02.copy_link"));
+    await press(one(view.container, COPY, "(다) k4.02.copy_link"));
     await until(() => ga4.eventsNamed("omikuji_share").length >= 1);
 
     expect(doubles.clipboard.writes, "(다) 클립보드 쓰기 수").toHaveLength(1);
@@ -239,7 +239,7 @@ describe("TC-omikuji-draw-i5-007 공유 이벤트", () => {
     const { world } = await worldWith("sohyung");
     const view = await renderToday(world);
 
-    await press(one(view.container, NATIVE, "(라) o3.02.native_share"));
+    await press(one(view.container, NATIVE, "(라) k4.02.share_button"));
     await until(() => ga4.eventsNamed("omikuji_share").length >= 1);
 
     expect(doubles.share.calls, "(라) navigator.share 호출 수").toHaveLength(1);
@@ -265,7 +265,7 @@ describe("TC-omikuji-draw-i5-007 공유 이벤트", () => {
     // (마) 공유 시트를 닫는다(AbortError)
     const aborted = placeResultDoubles({ share: "abort" });
     view = await renderToday(world);
-    await press(one(view.container, NATIVE, "(마) o3.02.native_share"));
+    await press(one(view.container, NATIVE, "(마) k4.02.share_button"));
     await pause(120);
     expect(aborted.share.calls, "(마) navigator.share 호출 수").toHaveLength(1);
     expect(ga4.eventsNamed("omikuji_share"), "(마) 공유 취소 뒤 omikuji_share 수").toHaveLength(0);
@@ -274,7 +274,7 @@ describe("TC-omikuji-draw-i5-007 공유 이벤트", () => {
     // (바) 클립보드 쓰기가 거부돼 직접 복사 칸이 열린다
     const denied = placeResultDoubles({ clipboard: "deny" });
     view = await renderToday(world);
-    await press(one(view.container, COPY, "(바) o3.02.copy_link"));
+    await press(one(view.container, COPY, "(바) k4.02.copy_link"));
     await pause(120);
     expect(denied.clipboard.writes, "(바) 거부된 클립보드에 쓰려 한 횟수").toHaveLength(1);
     expect(view.container.querySelectorAll(`[data-ux-key="${MANUAL_FIELD}"]`), "(바) 직접 복사 칸 수").toHaveLength(1);
@@ -429,9 +429,9 @@ describe("TC-omikuji-draw-i5-008 이벤트 개인정보", () => {
     reveal(save, 0.6);
     await press(save);
     await until(() => doubles.download.clicks.length >= 1 && ga4.eventsNamed("omikuji_share").length >= 1);
-    await press(one(view.container, COPY, "(2) o3.02.copy_link"));
+    await press(one(view.container, COPY, "(2) k4.02.copy_link"));
     await until(() => ga4.eventsNamed("omikuji_share").length >= 2);
-    await press(one(view.container, NATIVE, "(2) o3.02.native_share"));
+    await press(one(view.container, NATIVE, "(2) k4.02.share_button"));
     await until(() => ga4.eventsNamed("omikuji_share").length >= 3);
     cleanup();
 
@@ -499,8 +499,8 @@ describe("TC-omikuji-draw-i5-008 이벤트 개인정보", () => {
     reveal(save, 0.6);
     await press(save);
     await until(() => doubles.download.clicks.length >= 1);
-    await press(one(view.container, COPY, "거부 (2) o3.02.copy_link"));
-    await press(one(view.container, NATIVE, "거부 (2) o3.02.native_share"));
+    await press(one(view.container, COPY, "거부 (2) k4.02.copy_link"));
+    await press(one(view.container, NATIVE, "거부 (2) k4.02.share_button"));
     await pause(60);
     cleanup();
 
@@ -518,7 +518,7 @@ describe("TC-omikuji-draw-i5-008 이벤트 개인정보", () => {
 
 const T009 = "TC-omikuji-draw-i5-009 판정 기준이 쓰는 본편 길 보기·누름과 결제 화면 이벤트가 앞 정의 그대로 나간다";
 const DAEUN = { grade: "daeun" } as const;
-const CTA = o3("02.saju_cta");
+const CTA = k4("02.main_path");
 
 /** 머리: 본편 길 이벤트 매개변수 이름이 계획 값과 같다. */
 function expectHead009(): void {
@@ -546,7 +546,7 @@ describe("TC-omikuji-draw-i5-009 본편 길·결제 화면 이벤트", () => {
     await flush();
     expect(ga4.eventsNamed("omikuji_saju_cta_view"), "(가) 렌더 직후 omikuji_saju_cta_view 수").toHaveLength(0);
     expect(ga4.eventsNamed("omikuji_saju_cta_click"), "(가) 렌더 직후 omikuji_saju_cta_click 수").toHaveLength(0);
-    const cta = one(view.container, CTA, "(가) o3.02.saju_cta");
+    const cta = one(view.container, CTA, "(가) k4.02.main_path");
 
     reveal(cta, 0.6);
     expect(ga4.eventsNamed("omikuji_saju_cta_view").map(userParams), "(가) 첫 reveal 뒤 omikuji_saju_cta_view").toEqual([DAEUN]);
@@ -568,14 +568,14 @@ describe("TC-omikuji-draw-i5-009 본편 길·결제 화면 이벤트", () => {
 
     // 양성 대조: 동의한 문맥에서는 같은 보임이 omikuji_saju_cta_view 를 보낸다.
     const control = await renderToday(world);
-    reveal(one(control.container, CTA, "양성 대조 o3.02.saju_cta"), 0.6);
+    reveal(one(control.container, CTA, "양성 대조 k4.02.main_path"), 0.6);
     expect(ga4.eventsNamed("omikuji_saju_cta_view"), "양성 대조: 동의한 문맥의 omikuji_saju_cta_view 수").toHaveLength(1);
 
     swapToDeniedDocument(ga4);
     const nav = openResultContext();
     placeResultDoubles();
     const denied = await renderToday(world, "denied");
-    const cta = one(denied.container, CTA, "(다) o3.02.saju_cta");
+    const cta = one(denied.container, CTA, "(다) k4.02.main_path");
     reveal(cta, 0.6);
     reveal(cta, 0.6);
     await press(cta);
