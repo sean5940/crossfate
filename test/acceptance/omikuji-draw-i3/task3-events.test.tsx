@@ -74,6 +74,7 @@ const SIX = [...FIVE, "omikuji_shared_view"] as const;
 /** 샘플 공유 ID 다. 정한 셋 밖 값을 보내는 호출에 쓴다. */
 const SID = "k7Qm2xPa9cZZ";
 const GRADE = { grade: "junghyung" } as const;
+const GRADE_OK = { grade: "daeun" } as const;
 
 /** 머리: 이벤트 매개변수 이름과 값 표가 구현의 같은 칸과 글자째 같다. */
 function expectHead010(): void {
@@ -104,6 +105,13 @@ function one(root: ParentNode, elementKey: string, label: string): Element {
   return list[0] as Element;
 }
 
+/** 대운 기록 하나를 둔 세계다. 흉 결과에는 본편 길이 없어(ADR-0050 2.3) 본편 길 이벤트는 길 단계로 잰다. */
+async function daeunWorld(): Promise<{ world: OmikujiTestWorld; rec: Awaited<ReturnType<typeof seed>> }> {
+  const world = makeWorld("memory");
+  const rec = await seed(world, { grade: "daeun", token: TOKEN_A, kstDay: DAY0, drawIndex: 1 });
+  return { world, rec };
+}
+
 /** 중흉 기록 하나를 둔 세계다. */
 async function junghyungWorld(): Promise<{ world: OmikujiTestWorld; rec: Awaited<ReturnType<typeof seed>> }> {
   const world = makeWorld("memory");
@@ -115,10 +123,14 @@ function renderJunghyung(world: OmikujiTestWorld, consent?: "denied") {
   return renderResult(world, TOKEN_A, { day: DAY0, n: 1 }, consent);
 }
 
+function renderDaeun(world: OmikujiTestWorld, consent?: "denied") {
+  return renderResult(world, TOKEN_A, { day: DAY0, n: 1 }, consent);
+}
+
 /** 모든 이벤트 매개변수 값에 토큰·뽑기 ID·요청 키·생년월일·소원 글·공유 ID·시조 세 줄·풀이가 없다. */
-async function expectNoIdentifiers(ga4: Ga4Double, world: OmikujiTestWorld, rec: Awaited<ReturnType<typeof seed>>): Promise<void> {
+async function expectNoIdentifiers(ga4: Ga4Double, world: OmikujiTestWorld, rec: Awaited<ReturnType<typeof seed>>, grade: "junghyung" | "daeun" = "junghyung"): Promise<void> {
   const shareId = await sid(world, rec);
-  const verse = verseFor("junghyung", rec.verseNo);
+  const verse = verseFor(grade, rec.verseNo);
   expect(verse, "기록의 단계·문구 번호로 찾은 글").not.toBeNull();
   const needles = [...leaks(rec), shareId, ...(verse === null ? [] : [verse.chojang, verse.jungjang, verse.jongjang, verse.reading])];
   const values = ga4.events().flatMap((call) => Object.values(userParams(call)).map(String));
@@ -155,22 +167,32 @@ describe("TC-omikuji-draw-i3-010 결과 화면 이벤트", () => {
     installIntersectionObserver();
     installNavigation();
     placeResultDoubles();
-    const { world } = await junghyungWorld();
-    const view = await renderJunghyung(world);
+
+    // 흉 결과에는 본편 길이 없어 보기 이벤트도 0건이다(ADR-0050 2.3). 확인한 뒤 화면과 기록을 비우고 대운으로 넘어간다.
+    const hyung = await junghyungWorld();
+    const hyungView = await renderJunghyung(hyung.world);
+    expect(allByKey(hyungView.container, key("02.main_path")), "(2) 중흉 02.main_path 개수").toHaveLength(0);
+    reveal(one(hyungView.container, key("02.save_image"), "(2) 중흉 02.save_image"), 0.6);
+    expect(ga4.eventsNamed("omikuji_saju_cta_view"), "(2) 중흉 보임 뒤 omikuji_saju_cta_view 수").toHaveLength(0);
+    cleanup();
+    ga4.probe.calls.length = 0;
+
+    const { world } = await daeunWorld();
+    const view = await renderDaeun(world);
     const save = one(view.container, key("02.save_image"), "(2) 02.save_image");
-    const cta = one(view.container, key("02.saju_cta"), "(2) 02.saju_cta");
+    const cta = one(view.container, key("02.main_path"), "(2) 02.main_path");
 
     reveal(save, 0.4);
     expect(ga4.eventsNamed("omikuji_share_view"), "(2) 0.4 뒤 omikuji_share_view 수").toHaveLength(0);
     reveal(save, 0.6);
     expect(ga4.eventsNamed("omikuji_share_view"), "(2) 0.6 첫 번째 뒤 omikuji_share_view 수").toHaveLength(1);
-    expect(userParams(ga4.eventsNamed("omikuji_share_view")[0]), "(2) omikuji_share_view 매개변수").toEqual(GRADE);
+    expect(userParams(ga4.eventsNamed("omikuji_share_view")[0]), "(2) omikuji_share_view 매개변수").toEqual(GRADE_OK);
     reveal(save, 0.6);
     expect(ga4.eventsNamed("omikuji_share_view"), "(2) 0.6 두 번째 뒤 omikuji_share_view 수").toHaveLength(1);
     reveal(cta, 0.6);
     reveal(cta, 0.6);
     expect(ga4.eventsNamed("omikuji_saju_cta_view"), "(2) omikuji_saju_cta_view 수").toHaveLength(1);
-    expect(userParams(ga4.eventsNamed("omikuji_saju_cta_view")[0]), "(2) omikuji_saju_cta_view 매개변수").toEqual(GRADE);
+    expect(userParams(ga4.eventsNamed("omikuji_saju_cta_view")[0]), "(2) omikuji_saju_cta_view 매개변수").toEqual(GRADE_OK);
   });
 
   it(`${T010} (3) 이미지 저장을 마치면 omikuji_share 가 method image 로 1건 나간다`, async () => {
@@ -214,7 +236,7 @@ describe("TC-omikuji-draw-i3-010 결과 화면 이벤트", () => {
     const { world, rec } = await junghyungWorld();
     const view = await renderJunghyung(world);
 
-    await press(one(view.container, key("02.native_share"), "(5) 02.native_share"));
+    await press(one(view.container, key("02.share_button"), "(5) 02.share_button"));
     await until(() => ga4.eventsNamed("omikuji_share").length >= 1);
 
     expect(doubles.share.calls, "(5) navigator.share 호출 수").toHaveLength(1);
@@ -229,15 +251,15 @@ describe("TC-omikuji-draw-i3-010 결과 화면 이벤트", () => {
     const ga4 = installGa4(log);
     installIntersectionObserver();
     placeResultDoubles();
-    const { world, rec } = await junghyungWorld();
-    const view = await renderJunghyung(world);
+    const { world, rec } = await daeunWorld();
+    const view = await renderDaeun(world);
 
-    await press(one(view.container, key("02.saju_cta"), "(6) 02.saju_cta"));
+    await press(one(view.container, key("02.main_path"), "(6) 02.main_path"));
     await until(() => nav.navigated().length >= 1);
 
-    expect(ga4.eventsNamed("omikuji_saju_cta_click").map(userParams), "(6) omikuji_saju_cta_click").toEqual([GRADE]);
+    expect(ga4.eventsNamed("omikuji_saju_cta_click").map(userParams), "(6) omikuji_saju_cta_click").toEqual([GRADE_OK]);
     expect(clickBeforeMove(log), "(6) omikuji_saju_cta_click 이 이동보다 앞이다").toBe(true);
-    await expectNoIdentifiers(ga4, world, rec);
+    await expectNoIdentifiers(ga4, world, rec, "daeun");
   });
 
   it(`${T010} (7)(8) 이미지 만들기 실패와 클립보드 거부와 공유 시트 닫기에는 omikuji_share 가 0건이고 정한 셋 밖 값과 정한 키 밖 키는 보내지 않는다`, async () => {
@@ -277,7 +299,7 @@ describe("TC-omikuji-draw-i3-010 결과 화면 이벤트", () => {
     // 공유 시트를 닫으면 AbortError 로 끝난다.
     const aborted = placeResultDoubles({ share: "abort" });
     view = await renderJunghyung(world);
-    await press(one(view.container, key("02.native_share"), "(7) 공유 시트 닫기 문맥 02.native_share"));
+    await press(one(view.container, key("02.share_button"), "(7) 공유 시트 닫기 문맥 02.share_button"));
     await pause(120);
     expect(aborted.share.calls, "(7) 시스템 공유 호출 수").toHaveLength(1);
     expect(ga4.eventsNamed("omikuji_share"), "(7) 공유 시트를 닫은 뒤 omikuji_share 수").toHaveLength(0);
@@ -319,18 +341,18 @@ describe("TC-omikuji-draw-i3-010 결과 화면 이벤트", () => {
     installIntersectionObserver();
     installNavigation();
     placeResultDoubles();
-    const { world } = await junghyungWorld();
+    const { world } = await daeunWorld();
 
     // 양성 대조: 동의한 문맥에서는 같은 보임이 omikuji_share_view 를 보낸다.
-    const control = await renderJunghyung(world);
+    const control = await renderDaeun(world);
     reveal(one(control.container, key("02.save_image"), "양성 대조 02.save_image"), 0.6);
     expect(ga4.eventsNamed("omikuji_share_view"), "양성 대조: 동의한 문맥의 omikuji_share_view 수").toHaveLength(1);
 
     swapToDeniedDocument(ga4);
     const nav = installNavigation();
-    const denied = await renderJunghyung(world, "denied");
+    const denied = await renderDaeun(world, "denied");
     const save = one(denied.container, key("02.save_image"), "(9) 02.save_image");
-    const cta = one(denied.container, key("02.saju_cta"), "(9) 02.saju_cta");
+    const cta = one(denied.container, key("02.main_path"), "(9) 02.main_path");
     reveal(save, 0.4);
     reveal(save, 0.6);
     reveal(save, 0.6);
