@@ -78,7 +78,7 @@ describe("cloudflare target", () => {
 
   it("cloudflare target promotes without building and has no rewind method", async () => {
     const status = JSON.stringify({ versions: [{ version_id: "v-old", percentage: 0 }, { version_id: "v-new", percentage: 100 }] });
-    const versions = JSON.stringify([{ id: "v-new", annotations: { "workers/tag": "merge-sha" } }]);
+    const versions = JSON.stringify({ id: "v-new", annotations: { "workers/tag": "merge-sha" } });
     const { target, calls } = makeTarget([{ stdout: "Current Version ID: 11111111-2222-3333-4444-555555555555" }, { stdout: status }, { stdout: versions }]);
 
     const promoted = await target.promote("merge-sha");
@@ -100,6 +100,28 @@ describe("cloudflare target", () => {
         "whoami",
       ].sort(),
     );
+  });
+
+  it("운영 활성 판의 꼬리표는 최근 목록이 아니라 그 버전 하나를 직접 읽는다", async () => {
+    const status = JSON.stringify({ versions: [{ version_id: "v-live", percentage: 100 }] });
+    const view = JSON.stringify({ id: "v-live", annotations: { "workers/tag": "live-sha" }, metadata: {} });
+    const { target, calls } = makeTarget([{ stdout: status }, { stdout: view }]);
+
+    expect(await target.activeDeployment()).toEqual({ versionId: "v-live", commit: "live-sha" });
+    expect(calls[1]?.args).toEqual(["pnpm", "exec", "wrangler", "versions", "view", "v-live", "--json"]);
+    expect(calls.some((call) => call.args.includes("list"))).toBe(false);
+  });
+
+  it("운영 활성 판을 읽지 못하거나 다른 버전이 오거나 꼬리표가 없으면 커밋은 null 이다", async () => {
+    const status = JSON.stringify({ versions: [{ version_id: "v-live", percentage: 100 }] });
+    for (const view of [
+      { code: 1, stderr: "not found" },
+      { stdout: JSON.stringify({ id: "v-other", annotations: { "workers/tag": "x" } }) },
+      { stdout: JSON.stringify({ id: "v-live", annotations: {} }) },
+    ]) {
+      const { target } = makeTarget([{ stdout: status }, view]);
+      expect(await target.activeDeployment()).toEqual({ versionId: "v-live", commit: null });
+    }
   });
 
   it("트래픽 없는 운영 버전은 빌드 없이 opennext upload 로 커밋 꼬리표를 달아 올린다", async () => {
@@ -145,6 +167,15 @@ describe("cloudflare target", () => {
       { env: { CLOUDFLARE_ACCOUNT_ID: "acct" }, reply: { ok: true, status: 200, body: {} } },
       { env: { CLOUDFLARE_API_TOKEN: "tok-secret", CLOUDFLARE_ACCOUNT_ID: "acct" }, reply: { ok: false, status: 403, body: { success: false } } },
       { env: { CLOUDFLARE_API_TOKEN: "tok-secret", CLOUDFLARE_ACCOUNT_ID: "acct" }, reply: { ok: true, status: 200, body: { success: true, result: {} } } },
+      // previews_enabled 칸이 없거나 참거짓이 아니면 꺼짐으로 읽지 않고 멈춘다.
+      {
+        env: { CLOUDFLARE_API_TOKEN: "tok-secret", CLOUDFLARE_ACCOUNT_ID: "acct" },
+        reply: { ok: true, status: 200, body: { success: true, result: { subdomain: { enabled: true } } } },
+      },
+      {
+        env: { CLOUDFLARE_API_TOKEN: "tok-secret", CLOUDFLARE_ACCOUNT_ID: "acct" },
+        reply: { ok: true, status: 200, body: { success: true, result: { subdomain: { enabled: true, previews_enabled: "false" } } } },
+      },
     ];
     for (const item of bad) {
       const target = createCloudflareReleaseTarget({

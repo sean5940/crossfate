@@ -91,19 +91,18 @@ function parseActiveVersion(stdout: string): ActiveVersion {
   throw new Error("운영 활성 배포를 읽지 못했다");
 }
 
-/** `wrangler versions list --json` 에서 버전 하나의 꼬리표를 읽는다. 없으면 null 이다. */
+/**
+ * `wrangler versions view <id> --json` 에서 그 버전의 꼬리표를 읽는다. 다른 버전이 오거나 없으면 null 이다.
+ * `versions list` 는 최근 10개만 보여 준다(wrangler 4.139). 관문 길은 후보를 자주 올려 활성 판이 그 밖으로 밀리므로 하나를 직접 읽는다.
+ */
 function parseVersionTag(stdout: string, versionId: string): string | null {
   const parsed = extractJson(stdout);
-  if (!Array.isArray(parsed)) return null;
-  for (const item of parsed) {
-    if (item === null || typeof item !== "object") continue;
-    const record = item as { id?: unknown; annotations?: unknown };
-    if (record.id !== versionId) continue;
-    if (record.annotations === null || typeof record.annotations !== "object") return null;
-    const tag = (record.annotations as Record<string, unknown>)["workers/tag"];
-    return typeof tag === "string" && tag !== "" ? tag : null;
-  }
-  return null;
+  if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+  const record = parsed as { id?: unknown; annotations?: unknown };
+  if (record.id !== versionId) return null;
+  if (record.annotations === null || typeof record.annotations !== "object") return null;
+  const tag = (record.annotations as Record<string, unknown>)["workers/tag"];
+  return typeof tag === "string" && tag !== "" ? tag : null;
 }
 
 function lastMessage(result: { stdout: string; stderr: string }): string {
@@ -150,9 +149,9 @@ export function createCloudflareReleaseTarget(options: {
     stage === "preview" ? [config.d1.preview, "--env", config.previewEnv, "--remote"] : [config.d1.production, "--remote"];
 
   async function readVersionTag(versionId: string): Promise<string | null> {
-    const list = await wrangler(["versions", "list", "--json"]);
-    if (list.code !== 0) return null;
-    return parseVersionTag(list.stdout, versionId);
+    const view = await wrangler(["versions", "view", versionId, "--json"]);
+    if (view.code !== 0) return null;
+    return parseVersionTag(view.stdout, versionId);
   }
 
   async function activeDeployment(): Promise<DeploymentInfo> {
@@ -258,8 +257,11 @@ export function createCloudflareReleaseTarget(options: {
       if (!response.ok || body?.success !== true || subdomain === null || typeof subdomain !== "object") {
         throw new Error(`버전 미리보기 설정을 읽지 못했다: 응답 ${response.status}`);
       }
-      // wrangler 와 같게 칸이 없으면 꺼짐으로 읽는다.
-      return subdomain.previews_enabled === true;
+      // wrangler 는 칸이 없으면 꺼짐으로 읽지만 여기서는 모르면 멈춘다. 켜진 채로 후보를 올리지 않는다.
+      if (typeof subdomain.previews_enabled !== "boolean") {
+        throw new Error("버전 미리보기 설정을 읽지 못했다: previews_enabled 칸이 없거나 참거짓이 아니다");
+      }
+      return subdomain.previews_enabled;
     },
   };
 }
