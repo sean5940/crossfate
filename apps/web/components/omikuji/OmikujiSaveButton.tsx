@@ -11,6 +11,7 @@
  * 부모는 자식 사이 간격을 두지 않고 문단과 안내가 각자 위 여백만 가진다. 문단이 비면 자식도 여백도 0 이라
  * 버튼과 안내 사이가 8px 한 칸이고 문구가 차면 문단 앞뒤가 8px 씩 두 칸이다.
  * 저장 상태 문단은 평소에도 DOM 에 있다(`aria-live` 영역이라 문구가 들어오기 전에 읽는 프로그램이 안다).
+ * 글이 있는 요소에는 `CALM_WRAP` 을 붙여 좁은 화면에서 넘치지 않게 한다.
  */
 
 import { useEffect, useState } from "react";
@@ -20,11 +21,12 @@ import { TrackOnFirstView } from "@/components/analytics/TrackOnFirstView";
 import { trackEvent } from "@/lib/analytics/client";
 import type { OmikujiGrade } from "@/server/omikuji/grades";
 
+import { CALM_WRAP } from "./calm";
 import type { OmikujiResultCopy } from "./copy";
 import { SAVE_NOTE_MARGIN_CLASS, saveStatusMarginClass } from "./save-gap";
 import { saveShareImage } from "./share-image";
 import { useShareImage } from "./share-image-context";
-import { uxKeyI4, uxKeyI5, uxKeyI6 } from "./ux-key";
+import { uxKeyE20261119I2, uxKeyI6 } from "./ux-key";
 
 type SaveState = "idle" | "busy" | "done" | "failed";
 
@@ -75,24 +77,24 @@ export function OmikujiSaveButton(props: {
         <button
           ref={setNode}
           type="button"
-          data-ux-key={uxKeyI4("02", "save_image")}
+          data-ux-key={uxKeyE20261119I2("02", "save_image")}
           aria-disabled={busy}
           onClick={onClick}
-          className="flex min-h-12 w-full items-center justify-center rounded-full bg-[var(--color-gold)] px-6 text-base font-bold text-[var(--color-card)] break-keep aria-disabled:opacity-60"
+          className={`flex min-h-12 w-full items-center justify-center rounded-full bg-[var(--color-gold)] px-6 text-base font-bold text-[var(--color-card)] ${CALM_WRAP} aria-disabled:opacity-60`}
         >
           {busy ? copy.saveBusy : copy.saveButton}
         </button>
       </TrackOnFirstView>
       <p
-        data-ux-key={uxKeyI5("02", "save_status")}
+        data-ux-key={uxKeyE20261119I2("02", "save_status")}
         aria-live="polite"
-        className={`${saveStatusMarginClass(statusText !== null)} text-sm font-semibold`.trim()}
+        className={`${saveStatusMarginClass(statusText !== null)} ${CALM_WRAP} text-sm font-semibold`.trim()}
       >
         {statusText}
       </p>
       <p
         data-ux-key={uxKeyI6("02", "save_note")}
-        className={`${SAVE_NOTE_MARGIN_CLASS} text-xs leading-relaxed text-[var(--color-muted)]`}
+        className={`${SAVE_NOTE_MARGIN_CLASS} ${CALM_WRAP} text-xs leading-relaxed text-[var(--color-muted)]`}
       >
         {copy.saveNote}
       </p>

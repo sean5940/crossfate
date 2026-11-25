@@ -14,7 +14,8 @@ import { TrackOnFirstView } from "@/components/analytics/TrackOnFirstView";
 import { trackEvent, trackEventThen } from "@/lib/analytics/client";
 import type { OmikujiGrade } from "@/server/omikuji/grades";
 
-import { uxKeyI3 } from "./ux-key";
+import { CALM_WRAP } from "./calm";
+import { uxKeyE20261119I2 } from "./ux-key";
 
 export function OmikujiSajuCta(props: { grade: OmikujiGrade; href: string; label: string }): JSX.Element {
   const { grade, href, label } = props;
@@ -37,11 +38,11 @@ export function OmikujiSajuCta(props: { grade: OmikujiGrade; href: string; label
   return (
     <TrackOnFirstView event="omikuji_saju_cta_view" params={{ grade }}>
       <a
-        data-ux-key={uxKeyI3("02", "saju_cta")}
+        data-ux-key={uxKeyE20261119I2("02", "main_path")}
         href={href}
         onClick={onClick}
         onAuxClick={onAuxClick}
-        className="inline-flex min-h-11 items-center break-keep text-sm font-bold text-[var(--color-gold)] underline underline-offset-4"
+        className={`inline-flex min-h-11 items-center ${CALM_WRAP} text-sm font-bold text-[var(--color-gold)] underline underline-offset-4`}
       >
         {label}
       </a>

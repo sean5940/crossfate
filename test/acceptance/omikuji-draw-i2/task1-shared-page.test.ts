@@ -32,6 +32,7 @@ import {
   DAY0,
   DAY0_KO,
   DRAW_PATH,
+  E2_KEY_HEAD,
   INK_ALT,
   OLD_KEY_HEAD,
   PROD_ORIGIN,
@@ -181,16 +182,18 @@ describe.each(DB_KINDS)("TC-omikuji-draw-i2-007 결과별 공유 페이지 (%s)"
     expect(order.indexOf(key("03.ink_art")), "수묵화가 초장 앞").toBeLessThan(order.indexOf(key("03.sijo_chojang")));
     expect(order.indexOf(key("03.sijo_chojang")), "초장이 중장 앞").toBeLessThan(order.indexOf(key("03.sijo_jungjang")));
     expect(order.indexOf(key("03.sijo_jungjang")), "중장이 종장 앞").toBeLessThan(order.indexOf(key("03.sijo_jongjang")));
-    expect(anonymous.text("ux.omikuji_draw_i4.03.reading_summary"), "풀이 요약").toBe(norm(firstSentence(verse?.reading ?? "")));
-    const tryDraw = anonymous.all(key("03.try_draw"));
+    expect(anonymous.text(key("03.reading_summary")), "풀이 요약").toBe(norm(firstSentence(verse?.reading ?? "")));
+    const tryDraw = anonymous.all(key("03.join_draw"));
     expect(tryDraw, "나도 뽑아 보기 요소 수").toHaveLength(1);
     expect(tryDraw[0]?.tagName, "나도 뽑아 보기 태그").toBe("A");
-    expect(anonymous.text(key("03.try_draw")), "나도 뽑아 보기 글").toBe(TRY_BUTTON);
+    expect(anonymous.text(key("03.join_draw")), "나도 뽑아 보기 글").toBe(TRY_BUTTON);
     const href = new URL(tryDraw[0]?.getAttribute("href") ?? "", PROD_ORIGIN);
     expect(href.pathname, "나도 뽑아 보기 경로").toBe(DRAW_PATH);
     expect(href.search, "나도 뽑아 보기 쿼리").toBe("");
     for (const rendered of [anonymous, withToken]) {
-      const owned = rendered.keys().filter((name) => name.startsWith(key("02.")) || name.startsWith(`${OLD_KEY_HEAD}02.`));
+      const owned = rendered
+        .keys()
+        .filter((name) => name.startsWith(key("02.")) || name.startsWith(`${OLD_KEY_HEAD}02.`) || name.startsWith(`${E2_KEY_HEAD}02.`));
       expect(owned, "결과 화면 Key").toEqual([]);
       for (const value of leaks(ra)) expect(rendered.html.includes(value), `새면 안 되는 값 ${value.slice(0, 8)}`).toBe(false);
     }
@@ -326,7 +329,7 @@ describe.each(DB_KINDS)("TC-omikuji-draw-i2-020 공유 페이지는 쿠키를 �
     expect(views[2], "TOKEN_B 쿠키의 보기").toEqual(views[0]);
     expect(Object.keys(views[0] ?? {}).sort(), "보기 키 집합").toEqual([...VIEW_KEYS].sort());
     for (const page of pages) {
-      expect(page.keys().filter((name) => name.startsWith(key("02."))), "결과 화면 Key").toEqual([]);
+      expect(page.keys().filter((name) => name.startsWith(key("02.")) || name.startsWith(`${E2_KEY_HEAD}02.`)), "결과 화면 Key").toEqual([]);
     }
     expect(await world.store.listDrawRows(), "뽑기 행 목록").toEqual(rowsBefore.draws);
     expect(await world.store.listShareRows(), "공유 행 목록").toEqual(rowsBefore.shares);

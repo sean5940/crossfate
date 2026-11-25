@@ -242,7 +242,7 @@ describe("env: 순수 도우미", () => {
     expect(key("02.share_url")).toBe("ux.omikuji_draw_i2.02.share_url");
     expect(oldKey("01.wish_hint")).toBe("ux.omikuji_draw.01.wish_hint");
     // epic-20261119 가 옮긴 뽑기 화면 요소는 새 레지스트리 머리를 붙인다.
-    expect(oldKey("01.remaining")).toBe("ux.epic_20261119.01.remaining");
+    expect(oldKey("01.remaining")).toBe("ux.epic_20261119_i2.01.remaining");
   });
 
   it("env: 단계 상수는 일곱 단계가 이름과 수묵화 설명을 모두 갖고 흉이 셋 흉 아님이 넷이다", () => {

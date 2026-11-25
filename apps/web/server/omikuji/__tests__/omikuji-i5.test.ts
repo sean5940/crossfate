@@ -45,10 +45,13 @@ function sourceFiles(root: string): string[] {
 describe("omikuji moved keys leave no old strings", () => {
   it("omikuji moved keys leave no old strings", () => {
     expect(MOVED_UX_KEYS.length).toBeGreaterThan(0);
+    // 옛 Key 는 모두 `ux.<증분 이름>` 머리로 시작한다. 쉰다섯 짝을 파일마다 훑지 않도록 그 머리가 든 파일만 남긴다.
+    const heads = [...new Set(MOVED_UX_KEYS.map((pair) => pair.from.split(".").slice(0, 2).join(".")))];
     const readAll = (roots: string[]) =>
       roots
         .flatMap((root) => sourceFiles(join(REPO_ROOT, root)))
-        .map((file) => [relative(REPO_ROOT, file), readFileSync(file, "utf8")] as const);
+        .map((file) => [relative(REPO_ROOT, file), readFileSync(file, "utf8")] as const)
+        .filter(([, text]) => heads.some((head) => text.includes(head)));
     const appContents = readAll(["apps/web"]);
     const allContents = readAll(["apps/web", "test", "integration_test"]);
     expect(appContents.length).toBeGreaterThan(0);
@@ -57,10 +60,12 @@ describe("omikuji moved keys leave no old strings", () => {
     const epicPairs = new Set<unknown>([...MOVED_SCREEN_01, ...MOVED_SCREEN_02_03]);
     for (const pair of MOVED_UX_KEYS) {
       const contents = epicPairs.has(pair) ? appContents : allContents;
-      const holders = contents.filter(([, text]) => text.includes(pair.from)).map(([file]) => file);
+      // 뒤에 낱말 글자가 이어지면 세지 않는다. 남겨 둔 Key `redraw_past` 가 옮긴 Key `redraw` 에 걸리지 않게 한다.
+      const oldKey = new RegExp(`${pair.from.replace(/\./g, "\\.")}(?!\\w)`);
+      const holders = contents.filter(([, text]) => text.includes(pair.from) && oldKey.test(text)).map(([file]) => file);
       expect(holders, `옛 Key ${pair.from} 가 남은 파일`).toEqual([]);
     }
-  });
+  }, 60_000);
 });
 
 describe("omikuji hyung closing check rejects violations", () => {

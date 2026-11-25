@@ -82,7 +82,7 @@ afterEach(() => {
   clearAllCookies();
 });
 
-const E_SOUND = "ux.epic_20261119.01.sound_toggle";
+const E_SOUND = "ux.epic_20261119_i2.01.sound_toggle";
 
 /** 이벤트 매개변수 이름과 값의 허용 표다(analytics-spec 1절). */
 const DRAW_KEYS = ["grade", "draw_index", "input", "visit"];
