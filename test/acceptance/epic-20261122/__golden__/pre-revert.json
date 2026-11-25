@@ -1,0 +1,29 @@
+{
+  "source_commit": "47c24a633b2aa766ae16383d01034495837b2bb2",
+  "extracted_by": "corepack pnpm exec vitest run --config test/acceptance/epic-20261122/golden.vitest.config.ts",
+  "art_version": "bd99a8e23e",
+  "boxes": {
+    "result": [
+      {
+        "width": "88",
+        "height": "88"
+      }
+    ],
+    "typePage": [
+      {
+        "width": "180",
+        "height": "180"
+      }
+    ],
+    "match": [
+      {
+        "width": "56",
+        "height": "56"
+      },
+      {
+        "width": "56",
+        "height": "56"
+      }
+    ]
+  }
+}
