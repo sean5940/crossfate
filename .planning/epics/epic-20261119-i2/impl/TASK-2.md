@@ -243,6 +243,8 @@ batch 6 행의 V2 숫자는 워커가 부분 실행으로 센 것이다. 전체 
 - `omikuji-i5.test.ts` 의 소스 훑기에 낱말 경계를 넣었다. 새 `from` 인 `…i4.02.redraw` 가 남겨 둔 Key `…i4.02.redraw_past` 에 부분 문자열로 걸려서다. 같은 시험의 한도를 60초로 올렸다(쉰다섯 짝을 훑는다).
 - QA 가 앞 증분 시험을 새 Key 로 옮긴 뒤에는 게이트 시험의 두 겹 훑기에서 `apps/web` 만 보던 짝도 세 경로로 넓힐 수 있다(R6).
 
+- 결정 기록 (2026-11-25, 하네스): `test/acceptance/omikuji-draw-i2/task1-shared-page.test.ts`, `test/acceptance/omikuji-draw-i3/task1-server.test.ts`, `test/acceptance/omikuji-draw-i3/task2-result-server.test.ts`, `test/acceptance/omikuji-draw-i3/task2-result.test.tsx`, `test/acceptance/omikuji-draw-i3/task3-events.test.tsx`, `test/acceptance/omikuji-draw-i3/task3-share.test.tsx`, `test/acceptance/omikuji-draw-i4/task1-result-server.test.ts`, `test/acceptance/omikuji-draw-i4/task1-save-image.test.tsx`, `test/acceptance/omikuji-draw-i4/task2-verses.test.ts`, `test/acceptance/omikuji-draw-i4/task3-events.test.tsx`, `test/acceptance/omikuji-draw-i5/task1-events.test.tsx`, `test/acceptance/omikuji-draw-i5/task1-save-status.test.tsx`, `test/acceptance/omikuji-draw-i2/support/constants.ts`, `test/acceptance/omikuji-draw-i3/support/constants.ts`, `test/acceptance/omikuji-draw-i4/support/constants.ts`, `test/acceptance/omikuji-draw-i5/support/constants.ts`, `test/acceptance/omikuji-draw-i3/env.test.ts`, `test/acceptance/omikuji-draw-i4/env.test.ts`, `test/acceptance/omikuji-draw-i5/env.test.ts` 은 낡았거나 테스트 계획과 달라 이 task 구현 위에서 red 였다. 엔지니어 쓰기 범위 밖이라 이 PR 에서 바꾸지 않았고 QA 시험 수정 task TASK-3(PR #833)가 테스트 계획대로 고쳐 에픽 브랜치에 머지했다. 이 브랜치에 에픽 브랜치를 합쳤고 V 판정은 합친 코드에서 다시 돈 검증 결과를 따른다 <!-- test-fix: TASK-3 -->
+
 ## N. Notes
 
 - 조사 한계: qmd MCP 연결이 실패했다. graphify MCP 는 막혔다. 인수 시험 red 기준선은 구현 전에 `.task2-base-acc.json` 으로 떴다(커밋하지 않는다).
