@@ -67,6 +67,8 @@ export async function runPromoteStage(input: PromoteStageInput, deps: StageDeps)
     // 2·3 운영 활성 판과 운영 D1 의 남은 이관을 승인 값과 대조한다. 읽기만 한다.
     current = "expect_check";
     const before = await target.activeDeployment();
+    // 이미 후보가 운영이면 운영 판은 그대로가 아니다. 뒤에서 멈춰도 none 으로 적지 않는다.
+    if (before.versionId === input.version) changed = "code";
     const pending = await target.listPendingMigrations("production");
     const prior = await deps.journal.read(input.commit, input.version).catch(() => null);
     const verdict = judgeExpectations({

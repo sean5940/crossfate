@@ -253,6 +253,21 @@ describe("실행기 운영 단계", () => {
     expect(await world.target.activeDeployment()).toEqual({ versionId: "v-before", commit: "before" });
   });
 
+  it("재실행에서 후보가 이미 운영이면 뒤 대조나 읽기가 실패해도 changed 를 code 로 적는다", async () => {
+    let broken = false;
+    const { world, input } = await devThenInput({ failPendingRead: () => broken });
+    expect((await runPromoteStage(input, world.deps)).exitCode).toBe(0);
+
+    const mismatch = await runPromoteStage({ ...input, expectMigrations: ["0099_other.sql"] }, world.deps);
+    broken = true;
+    const unreadable = await runPromoteStage(input, world.deps);
+
+    for (const result of [mismatch, unreadable]) {
+      expect(result.exitCode).toBe(1);
+      expect(result.record.changed).toBe("code");
+    }
+  });
+
   it("AC6 이관을 일부 적용하고 멈춘 뒤 다시 돌면 남은 이관이 꼬리와 맞을 때 거기서부터 잇는다", async () => {
     const pending = ["0013_a.sql", "0014_b.sql", "0015_c.sql"];
     const { world, input } = await devThenInput({ pending, failMigration: "0014_b.sql" });

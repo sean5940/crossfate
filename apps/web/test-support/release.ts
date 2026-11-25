@@ -48,6 +48,8 @@ export interface ReleaseWorldOptions {
   failActivate?: (versionId: string) => boolean;
   /** 대역이 던지는 오류 글 끝에 붙는다. 비밀 값이 기록에 새는지 볼 때 쓴다. */
   errorDetail?: string;
+  /** 참을 돌려주는 동안 운영 D1 의 남은 이관 읽기가 throw 한다. 부를 때마다 다시 묻는다. */
+  failPendingRead?: () => boolean;
 }
 
 export interface FakeCall {
@@ -132,6 +134,9 @@ export function createReleaseTestWorld(options: ReleaseWorldOptions = {}): Relea
     },
     listPendingMigrations(stage) {
       record("listPendingMigrations", stage);
+      if (stage === "production" && options.failPendingRead?.()) {
+        return Promise.reject(new Error(`운영 D1 이관 목록을 읽지 못했다${detail}`));
+      }
       return Promise.resolve([...pendingByStage[stage]]);
     },
     applyMigrations(stage) {
