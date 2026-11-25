@@ -183,7 +183,9 @@ describe("결과·궁합 공유 이미지", () => {
     for (const [kind, text] of Object.entries(texts)) {
       if (text.includes(oldModule)) problems.push(`(4) ${kind} 파일에 ${oldModule} 가 있다`);
       if (staleAddress.test(text)) problems.push(`(4) ${kind} 파일에 /types/ 뒤 평면·웹피 주소 글이 있다`);
-      if (!text.includes("typeArtDataUri")) problems.push(`(4) ${kind} 파일이 typeArtDataUri 를 쓰지 않는다`);
+      // 주석에 이름만 적혀 있어도 통과하지 않게 주석을 걷은 글에서 호출 꼴을 찾는다.
+      const code = text.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, "");
+      if (!/\btypeArtDataUri\s*\(/.test(code)) problems.push(`(4) ${kind} 파일이 typeArtDataUri 를 부르지 않는다`);
     }
 
     expect(problems, "공유 이미지 위반").toEqual([]);

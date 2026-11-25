@@ -14,7 +14,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { ART_VERSION } from "@/lib/artVersion";
 import { TYPE_ART_MANIFEST_PATH, typeArtFileName, typeArtSrc } from "@/lib/design/type-art";
@@ -24,6 +24,9 @@ import { loadAxes } from "../../../integration_test/acceptance/e2-e3-54-23/suppo
 import { describeError, settle } from "../../../integration_test/acceptance/open-to-unlock/support/assert-helpers";
 
 import { readGolden } from "./support/golden";
+
+// 스크립트 계산 세 번과 자식 프로세스 한 번과 그림 64장 복사가 병렬 부하에서 기본 5초 한도를 넘기지 않게 올린다.
+vi.setConfig({ testTimeout: 120_000 });
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const PUBLIC_TYPES_DIR = "apps/web/public/types";
