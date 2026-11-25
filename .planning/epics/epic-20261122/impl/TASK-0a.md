@@ -188,6 +188,14 @@ task 4절의 V1~V7 을 전부 옮긴다. V4·V5 의 `epic/epic-20261122` 는 이
 
 - 커밋 묶음: batch 1 은 `e6072ffa` 다. batch 2 와 3 은 한 커밋(`60635b6a`)이다. 같은 파일을 이어 고치는 batch 라 워커 한 번에 맡겼다. batch 4 와 5 도 워커 한 번에 맡겼고 커밋은 둘이다. 한 파일 263줄이 커밋 규모 훅(200줄)에 걸려 `23d5bd84`(상수·해시·정적 자산·화면 렌더)와 `f7a7aa62`(공유 이미지 요소)로 나눴다. 나눈 자리는 3절 표의 batch 4·5 경계와 다르다.
 - probe 를 지운 뒤 메인이 `apps/web/test-support/type-art.ts` 를 한 곳 고쳤다. 워커가 파일 안에 다시 적어 둔 `LEGACY_TYPE_ART_REV`·`TYPE_ART_PUBLIC_DIR` 두 줄을 지우고 `@/lib/design/type-art` 에서 import 한다. 두 글자 값은 같다(`"e7968547^"`·`"apps/web/public/types"`). 이 고침 뒤에는 probe 를 다시 돌리지 않았다. 확인은 게이트 래퍼의 typecheck 와 lint 다. 마지막 코드 커밋 뒤 결과는 `GATE_VERIFY_RESULT=green checks=4 sha=f7a7aa62 tree=da6dd4edcb9be0a035b1c937443fceceb29d1470` 다.
+- 리뷰 1회차(2026-11-25, cut base 기준): 변경필요 0건, 확인필요 3건, 제안 3건이다. 확인필요 둘을 같은 가지에서 닫았다.
+  - 진입점에 상시 시험이 없다는 지적: mock 과 git 기록 없이 도는 둘(`workingTypeArtSha256`·`fetchPublicAssetForTest`)에 시험을 더했다. 판정 요약의 「상시 회귀 시험은 없다」 는 이 둘에 한해 바뀌었다. git 기록이 필요한 `legacyTypeArtSha256` 과 mock 이 필요한 화면 진입점 둘은 여전히 상시 시험이 없다.
+  - 테스트: apps/web/test-support/__tests__/type-art.test.ts ← 리뷰 지적(대응 V 없음) — 케이스 3개 / 경계값 0·단위 변환 0·판정 순서 0·null 빈값 2·화면 동작 0 (모르는 확장자의 Content-Type null, 빈 경로·폴더·없는 파일의 404)
+  - revert-to-red: `fetchPublicAssetForTest` 의 public 밖 막기 조건을 Edit 로 꺼서 돌렸다. 판별자: 조건 줄이 `inside === "REVERT_TO_RED_PROBE"` 인 상태. red: `/../package.json: expected 200 to be 404`. 복구 뒤 green.
+  - 위 「probe 를 다시 돌리지 않았다」 는 이 시험으로 풀렸다. 같은 파일에 임시 `it` 를 두고 `legacyTypeArtSha256()` 크기 97 과 `stone-bee.webp`·`stone-bee.svg`·`README.md` 키를 확인한 뒤 그 `it` 를 지웠다(`GATE_PARTIAL_RESULT=green checks=1 sha=54f5b971 files=1`).
+  - `ogImageElementForTest` 를 겹쳐 부르면 fetch 대역과 받아 둔 요소가 섞인다는 지적: 코드는 바꾸지 않고 JSDoc 에 차례로 부른다고 적었다. 화면 진입점도 쿠키 jar 가 전역이라 같은 전제다. 인수 시험을 쓰는 쪽이 이 전제를 알아야 한다.
+  - 리뷰 반영 뒤 게이트(커밋 `52a0114c` 의 내용을 커밋하기 직전 작업트리에서 돌렸다): `GATE_VERIFY_RESULT=green checks=4 sha=54f5b971 tree=cd192718e9c1b9e1b1fdf2511da8fea1c0b89822`. 묶음 모드라 전체 시험과 build 는 돌지 않았다.
+  - 남긴 것: 직접 실행 분기(인자 없음·`--check`)를 실행으로 확인하지 못한 것. 대역 fetch 가 `localhost` 만 가로채는 것(부르는 시험의 자기 주소가 다르면 라우트가 문양으로 물러서 `img` 가 0개가 된다). `type-art-server.ts` 에 `server-only` 를 두지 않은 것(A5).
 - `node scripts/import-type-art.mjs` 직접 호출은 메인 세션에서도 권한에 막혔다. 인자 없는 호출과 `--check` 호출의 종료 코드는 실행으로 확인하지 못했고 코드 대조뿐이다.
 
 ## N. Notes
