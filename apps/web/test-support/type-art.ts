@@ -239,6 +239,7 @@ async function ogRoute(kind: OgKind): Promise<OgRoute> {
 /**
  * 공유 이미지 라우트가 `ImageResponse` 에 넘기는 JSX 요소를 낸다. 라우트 파일은 고치지 않는다.
  * 호출 동안 `globalThis.fetch` 를 바꿔 `localhost` 의 `/types/` 요청을 `fetchPublicAssetForTest` 로 답한다. 나머지는 원래 fetch 로 넘긴다.
+ * 한 번에 하나씩 차례로 부른다. 겹쳐 부르면 바꿔 둔 fetch 와 받아 둔 요소가 서로 섞인다.
  */
 export async function ogImageElementForTest(kind: OgKind, id: string): Promise<ReactElement> {
   const route = await ogRoute(kind);
