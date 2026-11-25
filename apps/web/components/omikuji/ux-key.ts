@@ -30,6 +30,13 @@ export function uxKeyI5(screen: OmikujiI5Screen, element: "save_status"): string
   return `ux.omikuji_draw_i5.${screen}.${element}`;
 }
 
+/** 이 증분(omikuji-draw-i6)이 새로 만드는 Key 의 이름이다 (ADR-0048 6절). 저장 안내 문단 하나뿐이다. 옛 문자열이 없어 `MOVED_UX_KEYS` 는 바뀌지 않는다. */
+export type OmikujiI6Screen = "02";
+
+export function uxKeyI6(screen: OmikujiI6Screen, element: "save_note"): string {
+  return `ux.omikuji_draw_i6.${screen}.${element}`;
+}
+
 /** 이 에픽(epic-20261119)의 UX Key 이름이다 (ADR-0047 6절). 요소 이름은 화면별 레지스트리 값만 받는다. */
 export type EpicKeyScreen = "01" | "02" | "03";
 

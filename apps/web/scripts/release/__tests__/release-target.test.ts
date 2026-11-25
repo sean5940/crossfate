@@ -94,6 +94,30 @@ describe("cloudflare target", () => {
     expect(calls.every((call) => call.command === "corepack")).toBe(true);
   });
 
+  it("cloudflare target retries the rollback and keeps the error tail when all attempts fail", async () => {
+    const box = [" ⛅️ wrangler 4.139.0", "✘ [ERROR] A request to the Cloudflare API failed.", "│ fetch failed", "╰─────────", "│"].join("\n");
+    const { target, calls } = makeTarget([{ code: 1, stderr: box }, { code: 1, stderr: box }, { code: 1, stderr: box }]);
+
+    const failure = await target.activate("v-prev").then(
+      () => null,
+      (error: unknown) => (error instanceof Error ? error.message : String(error)),
+    );
+
+    expect(calls).toHaveLength(3);
+    expect(calls[0]?.args).toEqual(["pnpm", "exec", "wrangler", "versions", "deploy", "v-prev@100%", "--yes"]);
+    expect(calls[0]?.env.CI).toBe("true");
+    expect(failure).toContain("코드 되돌림 실패");
+    expect(failure).toContain("fetch failed");
+    expect(failure).toContain("3회");
+  });
+
+  it("cloudflare target stops retrying the rollback once it succeeds", async () => {
+    const { target, calls } = makeTarget([{ code: 1, stderr: "fetch failed" }, { code: 0 }]);
+
+    await expect(target.activate("v-prev")).resolves.toBeUndefined();
+    expect(calls).toHaveLength(2);
+  });
+
   it("cloudflare target reads the rewind point from the production database", async () => {
     const { target, calls } = makeTarget([{ stdout: BOOKMARK_JSON }, { code: 1, stderr: "denied" }]);
 
