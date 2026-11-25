@@ -101,3 +101,10 @@ QA 시험 수정 task TASK-27 를 만들었다. 대상: `integration_test/accept
 - TC-result-expectation-gap-036 의 글은 바뀌지 않았다(`context/TASK-23.md` 4절 그대로).
 - TC-result-expectation-gap-003 은 TASK-28 이 AC 글대로 되돌려 epic root 에서 red 다. 이 task 의 `tested-by` 가 아니다. V2 의 「base 와 같거나 더 낫다」 를 견줄 때 TC-003 의 red 는 이 task 가 만든 것이 아니다.
 - 열려 있는 사람 판단(PR #826): 유료 안내 자리 요소가 없는 갈래의 한 단 전환은 ADR-0016 2절 판정(`null` → `single`) 그대로다. `sales_off`·`reward_card` 갈래와 무료 기간 기록 본문의 한 단 전환은 ADR-0016·UXDR-0043 이 이번 판에서도 정하지 않았다. 3절 외부 자원 둘째 줄대로 판정 함수를 바꾸지 않고 갈래별 값 표로 남긴다(INDEX N절 상류 확인 요청).
+
+### 재계획 (2026-11-25, S4a 재진입 Q-result-expectation-gap-40 답으로 PRD 재승인 뒤)
+
+- TC-result-expectation-gap-035 의 글이 다시 바뀌었다(테스트 계획 blob `4afad8a…`, 원문 사본 `context/TASK-27.md` 6절). 픽스처가 `R_OPEN` 이고 열여섯 경우이며 처음 펼친 구획 수 (4) 를 경우마다 정한 값(성격 설명 펼침 1, `R_TWO_SECTIONS` 0)으로 단언한다. 4절 V1 의 TC-035 통과는 이 판 글로 읽는다. 위 소절의 「값 단언 없이 세어 n 에 넣는다」 는 앞 판이다.
+- 시험을 그 글로 고치는 일은 그대로 TASK-27 이 이 task PR 가지에서 한다. 이 task 는 시험 파일을 고치지 않는다.
+- TC-result-expectation-gap-003 은 처음 펼침이 AC 가 되어 TASK-29 가 epic root 에서 새 판 글로 다시 쓴다(끝 상태 green). 이 task 의 `tested-by` 가 아니다. V2 의 base 대조에서 TC-003 의 결과는 그때의 epic root 그대로면 된다.
+- 처음 펼침 코드(`initiallyOpenSectionKeys`·`FoldedSectionList`)는 이 task 범위가 아니다. `FoldedSectionList.tsx` 의 옛 `sections` 갈래는 TASK-30 이 epic root 에서 걷는다. 이 task 가지가 그 파일을 고쳤으면 겹치는 줄을 PR 본문에 적는다.

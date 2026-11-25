@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-25
 last-reviewed: 2026-11-25
-status: todo
+status: done
 epic-key: result-expectation-gap
 task-id: TASK-28
 deps: [TASK-0m]
@@ -20,6 +20,7 @@ related:
   - .planning/epics/result-expectation-gap/tasks/TASK-27.md
 supersedes: null
 superseded-by: null
+evidence: verify-result-expectation-gap-TASK-28-1f88667d71e0
 ---
 
 # TASK-28: TC-result-expectation-gap-003 의 처음 접힘 단언을 2026-11-25 판 글(성격 설명 포함 모두 접힘, 조건 없음)로 되돌려 지금 epic root 에서 assertion 으로 실패하게 둔다

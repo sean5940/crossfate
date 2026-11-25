@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-24
 last-reviewed: 2026-11-24
-status: blocked
+status: todo
 epic-key: result-expectation-gap
 task-id: TASK-27
 deps: []
@@ -68,3 +68,14 @@ superseded-by: null
 - `offer-area.test.ts`(TC-global-launch-023)는 2절 그대로다. 견주기 전에 떼는 것은 `data-result-layout` 속성과 `split` 에서만 더해지는 클래스 토큰뿐이다. `it` 이름과 수, 무료 결과 글 비교는 바꾸지 않는다.
 - TC-result-expectation-gap-003 의 처음 접힘 단언(`page-order.test.ts`)은 이 task 범위가 아니다. TASK-28 이 epic root 에서 고친다.
 - 재개 조건은 채워졌다. todo 전이는 L0 몫이다.
+
+### 재계획 (2026-11-25, S4a 재진입 Q-result-expectation-gap-40 답으로 PRD 재승인 뒤)
+
+- 테스트 계획이 TC-result-expectation-gap-035 를 다시 썼다(blob `4afad8a…`). 원문 사본은 `context/TASK-27.md` 6절이고 그 절이 같은 파일 3절(Q-39 뒤 판)과 위 재계획 소절의 TC-035 줄을 이긴다. 4절 V1 의 「테스트 계획 원문」 은 6절로 읽는다.
+- `page-chunks.test.ts` 에서 위 소절에 더해 바뀌는 것(`context/TASK-27.md` 6.3):
+  - 픽스처를 `R_MAIN` 에서 `R_OPEN` 으로 바꾸고 `R_TWO_SECTIONS` 두 경우(사지 않음 × `ko` × 두 문맥)를 더해 열여섯 경우로 돈다. 출생 시각 없음 변형도 `R_OPEN` 바탕이다. `R_OPEN`·`R_TWO_SECTIONS` 는 이 파일 안 도우미로 둔다.
+  - (4) 는 걷지 않고 경우마다 정한 값으로 단언한다. `R_OPEN` 열두 경우와 출생 시각 없음 두 경우는 1 이고 그 구획 제목이 그 로캘 `personalityTitle`, `R_TWO_SECTIONS` 두 경우는 0, 2 이상이면 red 다. 렌더의 구획 수를 보고 기대값을 고르는 줄(`sectionCount >= 3 ? 1 : 0`)은 걷는다.
+  - (1)·(2)·(3), 딸린 안내 조건과 출력, 마크업 대조 넷, `MAX_CHUNKS = 5`, `it` 이름과 수는 위 소절 그대로다.
+- 기대 결과: TASK-25 가지 위에서 열여섯 경우 모두 n ≤ 5 이고 `R_OPEN` 의 `ko` 여섯 경우는 n = 5, `R_TWO_SECTIONS` 두 경우는 n = 4 다. `R_OPEN` 조건을 채우는 결과가 없거나 `R_TWO_SECTIONS` 의 구획 수가 2 가 아니면 조건을 풀지 않고 `needs_human` 으로 멈춘다.
+- TC-result-expectation-gap-003·004 는 이 task 범위가 아니다. TASK-29 가 epic root 에서 새 판 글로 다시 쓴다(TASK-28 의 「조건 없이 모두 접힘」 판을 대신한다).
+- 이 소절은 계획 글만 맞춘 것이다. 상태 전이는 L0 몫이다.

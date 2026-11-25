@@ -10,8 +10,8 @@ stack: null
 epic-key: result-expectation-gap
 input-docs:
   - epics/result-expectation-gap/approvals/2P-result-expectation-gap-01@703fa9b348704490a59b5bb114bfa3a2100103a0.md
-  - epics/result-expectation-gap/approvals/DESIGN-result-expectation-gap@3b0bedee79b7afebdde1515f1611544e0a74659f.md
-  - epics/result-expectation-gap/approvals/PRD-result-expectation-gap@929658495fe3b0e54eb0a36fe9ce36e4bb1c2a75.md
+  - epics/result-expectation-gap/approvals/DESIGN-result-expectation-gap@c0050e06e9db5eedaf395dec8ef6db62f3123822.md
+  - epics/result-expectation-gap/approvals/PRD-result-expectation-gap@c1b412b3f677d48a79a8e65b9f9847fd032e4b38.md
 related: []
 supersedes: null
 superseded-by: null
@@ -26,8 +26,8 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 | 단계 | 승인 ID | 승인 blob | 승인 기록 |
 |---|---|---|---|
 | S1 | 2P-result-expectation-gap-01 | 703fa9b348704490a59b5bb114bfa3a2100103a0 | epics/result-expectation-gap/approvals/2P-result-expectation-gap-01@703fa9b348704490a59b5bb114bfa3a2100103a0.md |
-| S2 | PRD-result-expectation-gap | 929658495fe3b0e54eb0a36fe9ce36e4bb1c2a75 | epics/result-expectation-gap/approvals/PRD-result-expectation-gap@929658495fe3b0e54eb0a36fe9ce36e4bb1c2a75.md |
-| S3 | DESIGN-result-expectation-gap | 3b0bedee79b7afebdde1515f1611544e0a74659f | epics/result-expectation-gap/approvals/DESIGN-result-expectation-gap@3b0bedee79b7afebdde1515f1611544e0a74659f.md |
+| S2 | PRD-result-expectation-gap | c1b412b3f677d48a79a8e65b9f9847fd032e4b38 | epics/result-expectation-gap/approvals/PRD-result-expectation-gap@c1b412b3f677d48a79a8e65b9f9847fd032e4b38.md |
+| S3 | DESIGN-result-expectation-gap | c0050e06e9db5eedaf395dec8ef6db62f3123822 | epics/result-expectation-gap/approvals/DESIGN-result-expectation-gap@c0050e06e9db5eedaf395dec8ef6db62f3123822.md |
 
 ## 2. S1 대상 파일
 
@@ -39,8 +39,8 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 
 | Product 경로 | blob |
 |---|---|
-| epics/result-expectation-gap/prd.md | b22ff1b16271617b06ee420cae6ea5add86d2fef |
-| epics/result-expectation-gap/ux/analysis.md | 38eeb9816475d44873bc9e25f1416ef65b9b8f5c |
+| epics/result-expectation-gap/prd.md | 96510b0cce6b56bdc3b41186760cc6ef738905d3 |
+| epics/result-expectation-gap/ux/analysis.md | 3e6159c495351101c352e5d068ce478fef9ed952 |
 
 ## 4. S3 대상 파일
 
@@ -50,57 +50,62 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 | decisions/adr/0013-eximbay-channel-payment.md | a9aace2798c1df353b93ced72b3231fe625111a0 |
 | decisions/adr/0014-english-locale-and-common-legal-edition.md | 563cea94c4b8835ceafcb213f9ef76a2267cddfb |
 | decisions/adr/0015-global-launch-deployment.md | 522e583dd740a6301a7dd494d8b967a2117a3ea1 |
-| decisions/adr/0016-result-page-assembly.md | 4ad1000ec765255dff41e79a4b7a64abc7e891de |
+| decisions/adr/0016-result-page-assembly.md | 0eb2a33e2006ceb68f4d030b106bdd4fa6995921 |
 | decisions/adr/0017-reaction-store-and-api.md | 46e3e3c7567bc4fc2fcb4ef58395039daf9d74a7 |
 | decisions/adr/0018-operator-tally-and-conversion.md | 6f581ed9e96819db3f174568d57fe9b687dfa188 |
 | decisions/adr/0019-korean-sentence-rewrite-guard.md | 7ac271614911ee023e0aee5158df83803b0848e8 |
-| decisions/adr/0020-deployment.md | 29f2d4fd21dfb875c94a8c95b624a2647d4f74dd |
-| decisions/uxdr/0015-fortune-first-and-folded-sections.md | 1a0d4a514b6d351d5a2cd42b74a7cdbee11d02eb |
+| decisions/adr/0020-deployment.md | 530571d86a311bfd23e09d6c0c768e629085fc8c |
+| decisions/uxdr/0015-fortune-first-and-folded-sections.md | c479f875a70a7ed55328fcefca06f600abd98bea |
 | decisions/uxdr/0016-reaction-item-states.md | 77997fe4256a32960d683c38c9f677fe541ab7b6 |
 | decisions/uxdr/0017-reaction-privacy-item-copy.md | 582e565282c297043dc39b59d378b245ac49bd85 |
 | decisions/uxdr/0020-paid-slot-for-buyers-when-sales-off.md | c7886b4cfd95f4285771c910f91d17444c2a0361 |
 | decisions/uxdr/0043-wide-layout.md | 1d0f97361884805aa0228c622070bbfbee7d5170 |
+| decisions/uxdr/0046-personality-open-on-first-render.md | 93bf08a5a2a5a0fb360e609db3173d71f1d9a441 |
 | epics/result-expectation-gap/release.json | 94cee109ad4e97914168a85228742937c747768c |
-| epics/result-expectation-gap/test-plan.md | 3b8c5df2663fa70bfd1003158f09018cbe278379 |
-| epics/result-expectation-gap/ux/analysis.md | 38eeb9816475d44873bc9e25f1416ef65b9b8f5c |
+| epics/result-expectation-gap/test-plan.md | 4afad8a1316573adc84cdbfc415f5fb1e8bd5b7d |
+| epics/result-expectation-gap/ux/analysis.md | 3e6159c495351101c352e5d068ce478fef9ed952 |
 | epics/result-expectation-gap/ux/flows.json | 80d609e5383fd08e797ab752985036ced15a0cb7 |
-| epics/result-expectation-gap/ux/keys.md | 08932066265b7c929b54846a1be6b07e78c29644 |
-| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.default.png | 0195640642e1afaece7beb937f491f72fec98086 |
+| epics/result-expectation-gap/ux/keys.md | 5d8d8d504520bbeff98c53374d860591357eb6e4 |
+| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.default.png | 1d11f38d19e3854b9a4134bbffc2bb39ffbbe981 |
 | epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.loading.png | 9dab8806faa965aa3cc95de4939313ce6148e94b |
-| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.md | 228e62e19548c911e4aa85063fa07ee812049118 |
-| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.notime.png | 09632e308fbbfcf2f6711135b98c3438e956f84d |
+| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.md | 925543263bd628eef7c595c9bfb32f59c707754d |
+| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.notime.png | f0f06bab769b1780f4b9fdfc636d6fd30b558f42 |
 | epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.opened.png | 199da00f5919ac0659ded8170b22e1d6d5a59fee |
-| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.purchased.png | f8b8bc8a91e552600e3115349b11c422553b26f2 |
-| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.shared.png | 0472b980278d6215e3d7a20daddc3fc2c44105a8 |
-| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-02.default.png | 53a6a91befffb63bce0c8c0afcda47ba8a6a4524 |
-| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-02.expanded.png | 2d1646b36d1bb0e39095552b25e733de81baf224 |
-| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-02.md | 745b525e19539d46623e6adf2a2d739bdaccb837 |
-| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-02.offline.png | 0e34b9f62fc8ab762c08db8e2bad4d56cc988bc6 |
-| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-02.shared.png | e828b911908d9eca0e97622c337e42edbc49a7fc |
+| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.purchased.png | 41553a44e1614289aeaf3459b3a1a9f271a70601 |
+| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.shared.png | 40576a6aaff0d249e9120007378db88f74056f04 |
+| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-02.allclosed.png | e28eb27b7fe2995c820b41567b3763682bd25adf |
+| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-02.collapsed.png | e5cdfa5a8a16c16b742017b3a57ecf806e093280 |
+| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-02.default.png | 989fe13e6895602aa1a8ee8d99e75e8b6ca995d6 |
+| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-02.expanded.png | bdec27172464f39199bbfe394b6e2779b34b475f |
+| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-02.md | f50d1df0ea65a2b19f4bf416bcac6f5e9ce0827a |
+| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-02.offline.png | 8c27df7c8dbe550040e3e684de661fc03c94b374 |
+| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-02.shared.png | c5659ddbdd87d38f6027f52125f135eebfa2d195 |
 | epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-03.default.png | 4d781f3c14e2700f44832aa4a7720f90cba1b14d |
 | epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-03.error.png | e683f96a4de781a0eb9840176498c8919e6dc9c3 |
 | epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-03.loading.png | 12c5f79b48ed066f8be060a51911b58b984265eb |
-| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-03.md | 539163cee21ceddfbc741996241172149ebf6dc5 |
+| epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-03.md | eeae5940461027eb6fda00930585b47028591852 |
 | epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-03.offline.png | 65ac06544c209a01f650aa365563a3d9962cd1a0 |
 | epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-04.default.png | dd63053460a9597ff372e17c637dc1d6517842eb |
 | epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-04.md | 3e6419595d708f2aa569b39f59bb46c47e17447d |
-| epics/result-expectation-gap/ux/screens/source.json | d1806e04dd1b308ee40b525c01fbe250f6d005e0 |
-| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-01.default.dc.html | 6885f90043cabcd033339463a2ad54fecbbd1992 |
+| epics/result-expectation-gap/ux/screens/source.json | 7e168e9611bbb691f88261dc91e2096933a8ad53 |
+| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-01.default.dc.html | 47ca768a23da5edc500546d4de4ed84eb3dcfde5 |
 | epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-01.loading.dc.html | 7579b711727a60f52ee1012470b3e8b49f91090e |
-| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-01.notime.dc.html | ce3e7d8229b8996c9a38741c69536464e1e466b7 |
-| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-01.opened.dc.html | 4de808200d8f2eafe36f7ae5f99720e242640578 |
-| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-01.purchased.dc.html | fdb5ec7083e239f4722e6ad212c0e08ae6377239 |
-| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-01.shared.dc.html | d0cf3db4e7f379e2906164917e51ac9fd56cd769 |
-| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-02.default.dc.html | 905658551db19926f9c776df3cf93451f3959cae |
-| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-02.expanded.dc.html | 26a95d4566503c3de263b953effe8a65a19613cf |
-| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-02.offline.dc.html | 6e3c2577fb2c4b87640cd90c43c26cec8ab6d92a |
-| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-02.shared.dc.html | 2fbba3830c57933d7b99d4b98ec320af531ceb4f |
+| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-01.notime.dc.html | 73b66509e432964e7d970f9d357ac7c7952ce390 |
+| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-01.opened.dc.html | c025cb8171081d2d8f141ebe70d5dfc389289aba |
+| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-01.purchased.dc.html | ed07aea4e957704d52e267483c8e64f62130465a |
+| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-01.shared.dc.html | 08aa0a033c8d855fb1b47ec756fda07516352934 |
+| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-02.allclosed.dc.html | 61059211e1da0c7ed5adbe7b41cebdc0da9595dd |
+| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-02.collapsed.dc.html | 417fd234ff513bc817907612c667a64623817dff |
+| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-02.default.dc.html | 7a64d529bee2716b9b8fc2723c4fbef75b91afac |
+| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-02.expanded.dc.html | 7d7cf370b62e1e3f37fb07f68ef74b3281ba5ea8 |
+| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-02.offline.dc.html | 972c9a53033f3a2728af1a0f817ef24e4c7627b3 |
+| epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-02.shared.dc.html | 321bfb7bf2e17e50e97b33f8df51cceba25c680d |
 | epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-03.default.dc.html | 5bc03875576898edea464cfb49b7551871c6c58a |
 | epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-03.error.dc.html | 16c3b3bc4eecefccdbf91abdaf091944b60bbc5e |
 | epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-03.loading.dc.html | 181507a82d53661a3e1c56869368e575dd936c51 |
 | epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-03.offline.dc.html | 8d34950e8e40e8848bb67093552dea4f7d1c01cf |
 | epics/result-expectation-gap/ux/screens/source/claude-design/UX-result-expectation-gap-04.default.dc.html | 90697527d7e6728dfc535d56606642ba87426bb4 |
-| epics/result-expectation-gap/ux/screens/source/claude-design/canvas.json | 9f62e7cfb6f8a8830ac7f573f9f4f277f59654e2 |
+| epics/result-expectation-gap/ux/screens/source/claude-design/canvas.json | 46c6fe08d3aa05125f03312916317c6ca69d900e |
 | epics/result-expectation-gap/ux/screens/source/claude-design/support.js | f4305825a7e668f2e5fa39a08954c15a5b02de48 |
 
 ## 5. UX 요지
@@ -109,8 +114,8 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 
 ### 5.1 UX-result-expectation-gap-01 결과 페이지 첫머리와 배치
 
-- 출처: `epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.md` (승인 blob `228e62e19548c911e4aa85063fa07ee812049118`)
-- decided-by: UXDR-0015, UXDR-0020, UXDR-0043
+- 출처: `epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-01.md` (승인 blob `925543263bd628eef7c595c9bfb32f59c707754d`)
+- decided-by: UXDR-0015, UXDR-0020, UXDR-0043, UXDR-0046
 - `na:` 상태: empty, error, offline
 
 상태별 명세 `default` 원문:
@@ -124,8 +129,9 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 > - 운세 요약 바로 다음 형제가 유료 안내 자리다. 어느 접힌 구획 안에도 들지 않는다. 사기 전에는 기존 유료 상품 안내와 결제 화면 진입(`paid_checkout_entry`)이 펼침 조작 없이 보인다. 자리 안의 문구·요소·동작은 바뀌기 전과 같다. 진입을 누르면 지금과 같은 진입 폼·주소로 기존 결제 화면이 열린다. 이 에픽은 진입 요소에 결과 아이디를 더하지 않는다(Q-result-expectation-gap-36 답 [log:37]).
 > - 유료 안내 자리의 바깥 틀은 지금 결제 구획(DESIGN.md paywall-box: 살구→흰색 면, 장밋빛 30% 1px 테두리, 반경 24, 아래로 옅은 그림자)이고 결제 화면 진입은 주 버튼(장밋빛 채움, ink 글자 18px 600, 높이 56, 알약)이다. 둘 다 지금 화면의 부품이라 이 에픽이 모양을 바꾸지 않는다. 화면의 장밋빛 채움은 이 진입 하나다.
 > - 그다음 유형 그림(72px 원, 시안은 살구 면 자리표시)과 유형 이름(제목 서체 24px)이 한 줄로 놓인다.
-> - 그다음 반응 항목 묶음(UX-result-expectation-gap-03), 그다음 접힌 구획 목록(UX-result-expectation-gap-02)이다.
-> - 폭 360~390 의 첫 화면에 운세 요약 덩어리 전체와 유료 안내 자리의 윗부분이 들어온다(analysis.md N절의 한 화면 분량).
+> - 그다음 반응 항목 묶음(UX-result-expectation-gap-03), 그다음 구획 목록(UX-result-expectation-gap-02)이다. 목록의 구획이 3개 이상이고 성격 설명 구획이 있으면 첫 구획 성격 설명만 제목과 본문이 함께 보이고 그 밖의 구획은 제목만 보인다. 그 조건이 아니면 모든 구획이 제목만 보인다(Q-result-expectation-gap-40 답 [log:41], UXDR-0046).
+> - 반응 항목 묶음과 성격 설명 제목 줄 사이는 덩어리 사이 간격(24px)이다. 고르는 문장(반응 항목 카드)과 읽는 글(칸 없는 문단)이 모양으로 갈린다. 펼친 성격 설명 본문에는 강조 칸·강조색을 쓰지 않는다.
+> - 폭 360~390 의 첫 화면에 운세 요약 덩어리 전체와 유료 안내 자리의 윗부분이 들어온다(analysis.md N절의 한 화면 분량). 펼친 성격 설명 본문은 첫 화면 아래라 이 분량을 바꾸지 않는다.
 > - 덩어리 사이 간격(24px)을 덩어리 안 줄 간격(8px)보다 넓혀 덩어리가 나뉘어 보이게 한다.
 > - 색·서체·간격은 Product 루트 `DESIGN.md` 의 역할 값을 쓴다(UXDR-0015).
 
@@ -135,6 +141,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 >
 > - 불러오는 중 표시(`loading_indicator`)만 보인다. 맨 위에 진행 표시와 `결과를 불러오고 있어요` 가 `role="status"` 로 놓이고, 그 아래 운세 요약 칸·유료 안내 자리·구획 제목 줄을 본뜬 자리표시가 놓인다.
 > - 운세 요약 자리표시는 줄을 그리지 않은 칸 하나다. 응답 전에는 요약 줄 수(1~3)를 모르므로 줄 수를 흉내 내지 않는다.
+> - 구획 자리표시는 제목 줄만 본뜬다. 펼친 성격 설명 본문 자리표시를 두지 않는다. 응답 전에는 구획 수와 성격 설명 구획이 있는지를 몰라 펼침을 흉내 낼 수 없고 REQ-result-expectation-gap-016 이 성격 설명을 담지 말라고 해서다.
 > - 이 화면에는 그 결과의 유형 이름·그림과 성격 설명 문장이 없다. 반응 항목 자리표시도 두지 않는다. 결과를 만든 브라우저와 다른 브라우저가 같은 표시다.
 > - 지금 `loading.tsx` 가 유형 이름이나 그림을 담고 있으면 걷어 내고 이 표시로 바꾼다.
 
@@ -143,7 +150,8 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 > 결과를 만든 브라우저가 아닌 곳(결과 링크를 받은 사람)이다(REQ-result-expectation-gap-024, AC-result-expectation-gap-033·026).
 >
 > - default 와 같되 반응 항목 묶음이 없다. 반응 항목 요소, 맞다·아니다 선택지, 저장된 반응 값이 화면에도 페이지 응답에도 없다. 숨김 처리로 담아 두지 않는다.
-> - 빈자리를 두지 않고 유형 이름·그림 바로 다음에 접힌 구획 목록이 온다. 특징 문장 3~4개는 접힌 성격 설명 구획 본문 맨 앞에 원래 순서대로 들어간다(UX-result-expectation-gap-02 shared).
+> - 빈자리를 두지 않고 유형 이름·그림 바로 다음에 구획 목록이 온다. 특징 문장 3~4개는 성격 설명 구획 본문 맨 앞에 원래 순서대로 들어간다(UX-result-expectation-gap-02 shared). 성격 설명이 펼친 채 열리는 결과에서는 링크를 받은 사람도 그 문장을 성격 설명 본문의 첫 문장들로 바로 읽는다.
+> - 접힘 밖 덩어리는 성격 설명 펼침이면 넷(운세 요약·유료 안내 자리·유형 이름·그림·펼친 성격 설명 본문), 모두 접힘이면 셋이다.
 > - 이 문맥을 알리는 안내 문구는 두지 않는다(analysis.md N절).
 
 상태별 명세 `purchased` 원문:
@@ -196,7 +204,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 
 | UXKEY | 설명 |
 |---|---|
-| uxkey:ux.result_expectation_gap.01.result_body | 결과 본문 영역. 자식 순서가 운세 요약 → 유료 안내 자리 → 유형 이름·그림 → (결과를 만든 브라우저만) 반응 항목 묶음 → 접힌 구획 목록이다 |
+| uxkey:ux.result_expectation_gap.01.result_body | 결과 본문 영역. 자식 순서가 운세 요약 → 유료 안내 자리 → 유형 이름·그림 → (결과를 만든 브라우저만) 반응 항목 묶음 → 구획 목록이다 |
 | uxkey:ux.result_expectation_gap.01.fortune_summary | 운세 요약 덩어리. 결과 본문의 첫 구획 |
 | uxkey:ux.result_expectation_gap.01.fortune_summary_title | 운세 요약 제목 |
 | uxkey:ux.result_expectation_gap.01.fortune_summary_line | 운세 요약 줄. 1~3개이고 그 결과에 고른 올해 운세 글을 문장 단위로 나눈 앞쪽 문장 그대로다 |
@@ -208,42 +216,65 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 | uxkey:ux.result_expectation_gap.01.type_name | 유형 이름 |
 | uxkey:ux.result_expectation_gap.01.loading_indicator | 결과 페이지 응답을 기다리는 동안의 불러오는 중 표시. 유형 이름·그림과 성격 설명을 담지 않는다 |
 
-### 5.2 UX-result-expectation-gap-02 접힌 구획
+### 5.2 UX-result-expectation-gap-02 구획 목록
 
-- 출처: `epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-02.md` (승인 blob `745b525e19539d46623e6adf2a2d739bdaccb837`)
-- decided-by: UXDR-0015
+- 출처: `epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-02.md` (승인 blob `f50d1df0ea65a2b19f4bf416bcac6f5e9ce0827a`)
+- decided-by: UXDR-0015, UXDR-0046
 - `na:` 상태: loading, empty, error
 
 상태별 명세 `default` 원문:
 
-> 처음 렌더다(REQ-result-expectation-gap-003·004, AC-result-expectation-gap-003·004).
+> 결과를 만든 브라우저의 처음 렌더이고 목록에 구획이 3개 이상이며 성격 설명 구획이 있는 경우다(REQ-result-expectation-gap-003·004, AC-result-expectation-gap-003·004·026).
 >
-> - 구획마다 제목 줄 하나만 보인다. 제목 줄 전체가 버튼(`section_toggle`)이고 높이는 48px 이상이다. 제목은 본문 크기 굵은 글씨, 오른쪽 끝에 펼침 방향 화살표(접힘 ▽ 모양, 펼침 △ 모양)를 둔다. 화살표는 글자가 아니라 장식이다.
+> - 구획마다 제목 줄이 있다. 제목 줄 전체가 버튼(`section_toggle`)이고 높이는 48px 이상이다. 제목은 본문 크기 굵은 글씨, 오른쪽 끝에 펼침 방향 꺾쇠(접힘은 아래로, 펼침은 위로)를 둔다. 꺾쇠는 글자가 아니라 장식이다.
+> - 첫 구획 성격 설명만 제목 줄 아래 본문(`section_body`)이 보인다. 버튼은 처음 렌더부터 `aria-expanded="true"` 이고 본문에 `hidden` 이 없다. 그 밖의 구획은 모두 `aria-expanded="false"` 이고 본문이 `hidden` 이라 본문 문장이 화면에 보이지 않는다.
+> - 처음 펼친 성격 설명의 제목 줄·꺾쇠·본문 모양은 이용자가 펼친 구획과 똑같다. 「처음부터 펼쳐 둠」 을 알리는 글·표지·다른 면 색을 두지 않는다(UXDR-0046).
+> - 성격 설명 본문은 반응 항목이 된 특징 문장 3~4개를 뺀 나머지 문장이다. 같은 문장을 반응 항목과 성격 설명 본문에 두 번 보이지 않는다. 바로 위 반응 항목 묶음(UX-result-expectation-gap-03)에서 이어 읽힌다.
+> - 펼친 본문은 본문 서체 16px·행간 1.625 의 문단이고 전경색(text)이다. 칸·바탕 면·강조색을 쓰지 않는다. 문장 수와 상관없이 접힘 밖 덩어리 하나로 센다(NFR-result-expectation-gap-04).
 > - 버튼은 `aria-expanded` 로 펼침 여부를, `aria-controls` 로 본문을 가리킨다. 펼침·접힘을 따로 읽어 주는 글은 두지 않는다(`aria-expanded` 가 알린다).
-> - 구획 본문(`section_body`)은 처음 렌더에 이미 담겨 있고 접힌 동안 보이지 않는다(`hidden`). 본문 문장은 화면에 보이지 않는다.
-> - 제목을 누르면 그 구획 본문만 같은 자리에서 펼쳐지고 다른 구획의 펼침 상태는 그대로다. 펼친 제목을 다시 누르면 접힌다. 초점은 누른 제목 버튼에 그대로 둔다.
-> - 구획 사이는 가는 장식 선(DESIGN.md line)으로 나눈다. 제목 글자는 전경색(text) 본문 서체이고 화살표는 보조 전경색(muted)이다. 제목 줄에 장밋빛을 쓰지 않는다.
+> - 모든 구획의 본문은 처음 렌더에 이미 담겨 있다. 접힌 구획의 제목을 누르면 그 구획 본문만 같은 자리에서 펼쳐지고 다른 구획의 펼침 상태는 그대로다(`expanded`). 본문이 펼쳐진 구획의 제목을 누르면 그 구획만 접힌다. 처음 펼친 성격 설명도 같다(`collapsed`). 초점은 누른 제목 버튼에 그대로 둔다.
+> - 구획 사이는 가는 장식 선(DESIGN.md line)으로 나눈다. 제목 글자는 전경색(text) 본문 서체이고 꺾쇠는 보조 전경색(muted)이다. 제목 줄에 장밋빛을 쓰지 않는다.
 
 상태별 명세 `offline` 원문:
 
 > 페이지를 다 불러온 뒤 네트워크가 끊긴 상태다(REQ-result-expectation-gap-005, AC-result-expectation-gap-005).
 >
-> - 제목을 누르면 서버 요청 없이 본문이 펼쳐진다. 온라인과 같은 표시이고 오프라인을 알리는 글을 따로 두지 않는다.
-> - 시안은 성격 설명이 접힌 채 셋째 구획만 펼친 모양이다(다른 구획은 그대로임을 함께 보인다).
+> - 접힌 구획의 제목을 누르면 서버 요청 없이 본문이 펼쳐진다. 처음 펼친 성격 설명을 접고 다시 펼치는 것도 같다. 온라인과 같은 표시이고 오프라인을 알리는 글을 따로 두지 않는다.
+> - 시안은 처음 펼친 성격 설명은 그대로 두고 셋째 구획을 펼친 모양이다(다른 구획은 그대로임을 함께 보인다).
 
 상태별 명세 `expanded` 원문:
 
-> 결과를 만든 브라우저에서 성격 설명을 펼친 모양이다(REQ-result-expectation-gap-004·024).
+> 결과를 만든 브라우저에서 이용자가 접힌 구획 하나(둘째 구획)의 제목을 눌러 펼친 모양이다(REQ-result-expectation-gap-004, AC-result-expectation-gap-004).
 >
-> - 성격 설명 구획 본문은 반응 항목이 된 특징 문장 3~4개를 뺀 나머지 문장이다. 같은 문장을 반응 항목과 성격 설명 본문에 두 번 보이지 않는다.
+> - 누른 구획의 본문만 펼쳐진다. 처음 펼친 성격 설명은 펼친 채 그대로이고 그 밖의 구획은 접힌 채 그대로다.
+> - 펼친 두 구획의 제목 줄·꺾쇠·본문 모양이 같다.
+> - 누른 제목을 한 번 더 누르면 그 구획만 접혀 default 모양으로 돌아간다.
 
 상태별 명세 `shared` 원문:
 
-> 결과를 만든 브라우저가 아닌 곳에서 성격 설명을 펼친 모양이다(REQ-result-expectation-gap-024, AC-result-expectation-gap-033).
+> 결과를 만든 브라우저가 아닌 곳의 처음 렌더다(REQ-result-expectation-gap-003·024, AC-result-expectation-gap-003·033·026).
 >
 > - 위에 반응 항목 묶음이 없고 유형 이름·그림 바로 다음이 이 목록이다.
+> - 처음 상태의 규칙은 default 와 같다. 목록에 구획이 3개 이상이고 성격 설명 구획이 있으면 성격 설명만 펼친 채 연다.
 > - 성격 설명 구획 제목은 결과를 만든 브라우저와 같은 `성격 설명` 이다.
-> - 성격 설명 구획 본문은 특징 문장 3~4개를 원래 순서대로 맨 앞에 두고 나머지 문장이 이어지는 성격 설명 전체다. 특징 문장에 맞다·아니다 선택지나 저장된 반응을 붙이지 않는다.
+> - 성격 설명 구획 본문은 특징 문장 3~4개를 원래 순서대로 맨 앞에 두고 나머지 문장이 이어지는 성격 설명 전체다. 링크를 받은 사람도 그 문장을 성격 설명 본문의 첫 문장들로 바로 읽는다. 특징 문장에 맞다·아니다 선택지나 저장된 반응을 붙이지 않고 다른 문장과 모양을 달리하지 않는다.
+
+상태별 명세 `collapsed` 원문:
+
+> 처음 펼친 성격 설명의 제목을 이용자가 눌러 접은 모양이다(REQ-result-expectation-gap-004, AC-result-expectation-gap-004).
+>
+> - 성격 설명 본문이 보이지 않고 버튼이 `aria-expanded="false"` 가 된다. 다른 구획의 펼침 상태는 누르기 전과 같다.
+> - 제목을 한 번 더 누르면 성격 설명 본문이 다시 보인다. 서버를 부르지 않는다.
+> - 시안은 다른 구획을 펼치지 않은 채 성격 설명만 접어 모든 구획이 제목만 보이는 모양이다.
+
+상태별 명세 `allclosed` 원문:
+
+> 모두 접힌 채 여는 갈래의 처음 렌더다(REQ-result-expectation-gap-003, AC-result-expectation-gap-003).
+>
+> - 목록의 구획이 2개 이하이면 성격 설명 구획이 있어도 펼치지 않는다. 구획마다 제목만 보이고 본문 문장이 보이는 구획이 0개다.
+> - 목록에 성격 설명 구획이 없으면(문장 0개로 빠짐) 구획 수와 상관없이 모든 구획이 제목만 보인다.
+> - 시안은 구획이 성격 설명과 구획 하나, 2개뿐인 결과다. 성격 설명 구획이 없는 결과는 같은 모양에서 성격 설명 줄만 없다.
+> - 제목을 누르면 default 와 같은 규칙으로 그 구획만 펼쳐진다.
 
 보이는 문구 절 원문:
 
@@ -270,14 +301,14 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 
 | UXKEY | 설명 |
 |---|---|
-| uxkey:ux.result_expectation_gap.02.section_list | 접힌 구획 목록. 첫 구획은 성격 설명 |
-| uxkey:ux.result_expectation_gap.02.section_toggle | 구획 제목 버튼. `aria-expanded` 로 펼침 여부를 알리고 누르면 그 구획만 펼치거나 접는다 |
-| uxkey:ux.result_expectation_gap.02.section_body | 구획 본문. 처음 렌더에 담기고 접힌 동안 보이지 않는다 |
+| uxkey:ux.result_expectation_gap.02.section_list | 구획 목록. 첫 구획은 성격 설명이고 목록의 구획이 3개 이상이면 그 한 구획만 처음부터 펼친 채 보인다. 그 밖의 구획은 처음에 접혀 있다 |
+| uxkey:ux.result_expectation_gap.02.section_toggle | 구획 제목 버튼. `aria-expanded` 로 펼침 여부를 알리고 누르면 그 구획만 펼치거나 접는다. 처음 펼친 성격 설명의 버튼은 처음 렌더부터 `aria-expanded="true"` 다 |
+| uxkey:ux.result_expectation_gap.02.section_body | 구획 본문. 처음 렌더에 담기고 접힌 동안 보이지 않는다. 처음 펼친 성격 설명의 본문은 처음 렌더부터 보인다 |
 | uxkey:ux.result_expectation_gap.02.section_sentence | 구획 본문의 문장 한 줄 |
 
 ### 5.3 UX-result-expectation-gap-03 반응 항목
 
-- 출처: `epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-03.md` (승인 blob `539163cee21ceddfbc741996241172149ebf6dc5`)
+- 출처: `epics/result-expectation-gap/ux/screens/UX-result-expectation-gap-03.md` (승인 blob `eeae5940461027eb6fda00930585b47028591852`)
 - decided-by: UXDR-0016
 - `na:` 상태: empty
 
@@ -396,7 +427,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 
 ### 5.5 UXDR-0015: 결과 페이지는 운세 요약 칸을 맨 앞에 두고 나머지 구획을 한 가지 접힘 모양으로 묶는다
 
-- 출처: `decisions/uxdr/0015-fortune-first-and-folded-sections.md` (승인 blob `1a0d4a514b6d351d5a2cd42b74a7cdbee11d02eb`)
+- 출처: `decisions/uxdr/0015-fortune-first-and-folded-sections.md` (승인 blob `c479f875a70a7ed55328fcefca06f600abd98bea`)
 
 Decision 절 원문:
 
@@ -487,7 +518,30 @@ Decision 절 원문:
 > - 개인정보 처리방침(UX-04)은 약관 페이지의 기존 한 단(본문 최대 폭 640)을 그대로 쓴다. 법적 문서는 줄 길이가 읽기를 정하므로 두 단으로 나누지 않는다.
 > - 새 색·서체·Key 를 더하지 않는다. DESIGN.md 는 고치지 않는다(다른 에픽 승인 묶음이 같은 blob 을 묶는다). 이 결과 페이지 한 화면의 예외로 이 문서가 정한다.
 
-### 5.10 프로젝트 DESIGN.md
+### 5.10 UXDR-0046: 결과 페이지는 성격 설명 한 구획을 다른 구획과 같은 모양으로 처음부터 펼쳐 둔다
+
+- 출처: `decisions/uxdr/0046-personality-open-on-first-render.md` (승인 blob `93bf08a5a2a5a0fb360e609db3173d71f1d9a441`)
+
+Decision 절 원문:
+
+> **결정**: 구획 목록의 첫 구획인 성격 설명을 다른 구획과 똑같은 제목 줄 버튼 아래 본문을 펼친 채 처음 렌더하고(목록의 구획이 3개 이상이고 성격 설명 구획이 있을 때만), 처음부터 펼쳤다는 것을 알리는 글·표지·다른 면 색을 더하지 않는다.
+>
+> 부연:
+>
+> - 조건이 아니면(목록의 구획이 2개 이하이거나 성격 설명 구획이 없으면) 모든 구획을 제목만 보인 채 연다. 그 밖의 구획은 어느 경우에도 처음에 접혀 있다.
+> - 처음 펼친 구획의 제목 줄은 다른 구획과 같은 버튼(`section_toggle`, 높이 48 이상, 오른쪽 꺾쇠)이고 처음 렌더부터 `aria-expanded="true"`, 본문은 `hidden` 없이 담긴다. 꺾쇠 방향과 `aria-expanded` 가 상태를 알리므로 화면 문구와 Key 를 더하지 않는다.
+> - 제목을 누르면 접히고 한 번 더 누르면 다시 펼쳐진다. 다른 구획의 상태는 바뀌지 않고 초점은 누른 버튼에 남는다. 서버를 부르지 않는다. 펼침 상태는 기억하지 않아 다시 열면 성격 설명이 다시 펼친 채 보인다(PRD 5절).
+> - 본문은 UXDR-0015 의 규칙 그대로다. 결과를 만든 브라우저는 반응 항목이 된 특징 문장 3~4개를 뺀 나머지 글, 다른 브라우저는 특징 문장을 맨 앞에 둔 성격 설명 전체다. 같은 문장을 반응 항목과 본문에 두 번 보이지 않는다.
+> - 결과를 만든 브라우저에서 순서는 유형 이름·그림 → 반응 항목 묶음 → 구획 목록(성격 설명 펼침) 그대로다. 반응 항목 묶음과 성격 설명 제목 줄 사이는 덩어리 사이 간격 24px 이다. 반응 항목은 흰 card 칸, 성격 설명 본문은 칸 없는 본문 문단(16px·행간 1.625·text)이라 고르는 문장과 읽는 글이 모양으로 갈린다.
+> - 펼친 본문에 강조 칸·바탕 면·강조색을 쓰지 않는다. 한 화면의 강조 칸은 운세 요약(강조 카드)과 유료 안내 자리 둘 그대로다(UXDR-0015).
+> - 펼친 성격 설명 본문은 문장 수와 상관없이 접힘 밖 덩어리 하나로 센다. 접힘 밖 덩어리는 성격 설명 펼침일 때 결과를 만든 브라우저 다섯·다른 브라우저 넷, 모두 접힘일 때 넷·셋이다. 접힘 밖에 새 본문 덩어리를 더 두지 않는다.
+> - 불러오는 중 표시(UX-result-expectation-gap-01 loading)는 구획 제목 줄 자리표시만 두고 펼친 본문 자리표시를 두지 않는다. 응답 전에는 구획 수와 성격 설명 구획 유무를 모르고 REQ-result-expectation-gap-016 이 성격 설명을 담지 말라고 해서다.
+> - 폭 1280 에서는 UXDR-0043 그대로 왼쪽 읽는 단(640) 안에 같은 폭으로 놓인다.
+> - 시안 상태(UX-result-expectation-gap-02): `default` 는 결과를 만든 브라우저의 처음 렌더(성격 설명 펼침), `shared` 는 다른 브라우저의 처음 렌더, `expanded` 는 이용자가 접힌 구획 하나를 더 펼친 모양, `collapsed` 는 처음 펼친 성격 설명을 이용자가 접은 모양, `allclosed` 는 모두 접힌 채 여는 갈래, `offline` 은 연결이 끊긴 채 다른 구획을 펼친 모양이다.
+> - UXDR-0015 2절 가운데 이 결정이 바꾸는 것은 「나머지 구획은 전부 접는다」 의 성격 설명 한 구획뿐이다. 결과 본문 순서, 운세 요약 칸, 유료 안내 자리, 구획 제목 줄 모양, 문장 0개 구획 빼기, 불러오는 중 표시의 나머지는 그대로다.
+> - 새 색·서체·문구·Key 가 없다. Product 루트 DESIGN.md 는 고치지 않았다.
+
+### 5.11 프로젝트 DESIGN.md
 
 - 출처: `DESIGN.md` (승인 blob `ea86fa1a1b67ff36e218eda2f3c3eecd85070efa`)
 
