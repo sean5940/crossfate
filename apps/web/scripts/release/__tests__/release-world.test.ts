@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createReleaseTestWorld } from "../../../test-support/release.ts";
 import {
   AGENTS_RELEASE_RULES,
-  AGENTS_RETIRED_RULE,
+  AGENTS_RETIRED_RULES,
   AGENTS_RULES_DECIDED_ON,
 } from "../agents-rules.ts";
 import { SMOKE_CHECK_LABELS_KO } from "../preview-smoke.ts";
@@ -62,14 +62,19 @@ describe("release shared values", () => {
   it("time limit, secret names and agents rules are fixed", () => {
     expect(ON_TIME_LIMIT_SECONDS).toBe(600);
     expect(SECRET_ENV_NAMES).toEqual(["CLOUDFLARE_API_TOKEN"]);
-    expect(AGENTS_RULES_DECIDED_ON).toBe("2026-11-18");
+    expect(AGENTS_RULES_DECIDED_ON).toBe("2026-11-26");
     expect(AGENTS_RELEASE_RULES).toEqual([
-      "release.json target 이 cloudflare-workers 인 에픽은 main 병합 뒤 S6 가 사용자 승인 없이 운영 D1 이관과 운영 배포를 잇는다.",
-      "S6 밖에서 손으로 도는 cf:deploy·d1:remote 는 사용자 승인 뒤에만 한다.",
-      "새로 여는 에픽의 release.json 은 target 을 cloudflare-workers 로 적고 이관이 있으면 db_migrations 에 적는다.",
+      "운영 승인 관문(release.promote_gate)을 켠 동안에는 사람이 승인한 뒤에 하네스 프로젝트 실행이 운영 D1 이관과 운영 배포를 잇는다. 에픽 S6 는 스스로 배포하지 않는다.",
+      "관문을 켠 동안에는 release:run·cf:deploy·opennextjs-cloudflare deploy 를 손이나 감시 세션이 직접 돌리지 않는다. 사람 승인을 건너뛰고 운영에 올라가기 때문이다.",
+      "관문을 끈 동안에는 release.json target 이 cloudflare-workers 인 에픽을 main 병합 뒤 S6 가 사용자 승인 없이 운영 D1 이관과 운영 배포로 잇는다.",
+      "S6 와 프로젝트 실행 밖에서 손으로 도는 d1:remote 는 사용자 승인 뒤에만 한다. 관문을 끈 동안의 손 cf:deploy 도 같다.",
+      "관문을 켠 뒤에도 새로 여는 에픽의 release.json 은 target 을 cloudflare-workers 로 적고 이관이 있으면 db_migrations 에 적는다.",
       "조기 중단 때는 release.json target 을 none 으로 돌려 사용자 승인 배포로 돌아간다.",
     ]);
-    expect(AGENTS_RETIRED_RULE.length).toBeGreaterThan(0);
+    expect(AGENTS_RETIRED_RULES).toEqual([
+      "운영 배포(`cf:deploy`)와 운영 D1 반영(`d1:remote`)은 사용자 승인을 받은 뒤에 에이전트가 실행한다. 승인 없이 실행하지 않는다(2026-09-25 사용자 결정).",
+      "release.json target 이 cloudflare-workers 인 에픽은 main 병합 뒤 S6 가 사용자 승인 없이 운영 D1 이관과 운영 배포를 잇는다.",
+    ]);
   });
 });
 
