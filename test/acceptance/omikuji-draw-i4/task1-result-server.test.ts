@@ -199,7 +199,7 @@ function expectSameContent(screen: RenderedHtml, v: NonNullable<ReturnType<typeo
   expect(screen.text(k4("02.grade_name")), `${label} 02.grade_name 글`).toBe("중흉");
   expect([screen.text(o3("02.sijo_chojang")), screen.text(o3("02.sijo_jungjang")), screen.text(o3("02.sijo_jongjang"))], `${label} 시조 세 줄`).toEqual([norm(v.chojang), norm(v.jungjang), norm(v.jongjang)]);
   expect(screen.text(k4("02.reading")), `${label} 02.reading 글`).toBe(norm(v.reading));
-  expect(screen.text(o3("02.todo_line")), `${label} o3.02.todo_line 글`).toBe(norm(`오늘 해 볼 일: ${v.todo}`));
+  expect(screen.text(k4("02.today_task")), `${label} 02.today_task 글`).toBe(norm(`오늘 해 볼 일: ${v.todo}`));
   const arts = screen.all(k4("02.result_art"));
   expect(arts, `${label} 02.result_art 개수`).toHaveLength(1);
   expect(arts[0]?.querySelectorAll(`[data-ux-key="${k4("02.ink_art")}"]`).length, `${label} 02.result_art 안 02.ink_art 개수`).toBe(1);

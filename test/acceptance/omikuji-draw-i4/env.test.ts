@@ -30,6 +30,7 @@ import {
   T_EDGE_NEXT,
   T_EDGE_SAME,
   TOKEN_A,
+  e2,
   i2,
   k4,
   o3,
@@ -211,6 +212,13 @@ describe("env: 상수와 순수 도우미", () => {
     expect(old01("wish_hint")).toBe("ux.omikuji_draw.01.wish_hint");
     // epic-20261119 가 옮긴 뽑기 화면 요소는 새 레지스트리 머리를 붙인다.
     expect(old01("remaining")).toBe("ux.epic_20261119_i2.01.remaining");
+    // k4 는 레지스트리 02·03 요소를 새 Key 로 바꾸고 e2 는 레지스트리 밖 요소에서 던진다.
+    expect(k4("02.save_image")).toBe("ux.epic_20261119_i2.02.save_image");
+    expect(k4("03.reading_summary")).toBe("ux.epic_20261119_i2.03.reading_summary");
+    expect(e2("02.save_status")).toBe("ux.epic_20261119_i2.02.save_status");
+    // 레지스트리 밖 요소는 앞 Key 가 그대로 남는다. 레지스트리의 02.redraw 와 이름이 겹쳐 보여도 갈린다.
+    expect(k4("02.redraw_past")).toBe("ux.omikuji_draw_i4.02.redraw_past");
+    expect(() => e2("02.redraw_past")).toThrow();
   });
 
   it("env: KST 자정 경계 두 시각은 UTC 날짜가 같고 KST 날짜는 하루 차이다", () => {
