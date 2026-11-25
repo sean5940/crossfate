@@ -2,15 +2,15 @@
 ---
 doc-type: design-doc
 template-version: design-doc/v1.0
-created: 2026-11-21
-last-reviewed: 2026-11-21
+created: 2026-11-25
+last-reviewed: 2026-11-25
 status: active
 project: crossfate
 stack: null
 epic-key: result-expectation-gap
 input-docs:
   - epics/result-expectation-gap/approvals/2P-result-expectation-gap-01@703fa9b348704490a59b5bb114bfa3a2100103a0.md
-  - epics/result-expectation-gap/approvals/DESIGN-result-expectation-gap@b247ccb8a890bff15b9017dbd4550dc411cf8ca3.md
+  - epics/result-expectation-gap/approvals/DESIGN-result-expectation-gap@3b0bedee79b7afebdde1515f1611544e0a74659f.md
   - epics/result-expectation-gap/approvals/PRD-result-expectation-gap@929658495fe3b0e54eb0a36fe9ce36e4bb1c2a75.md
 related: []
 supersedes: null
@@ -27,7 +27,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 |---|---|---|---|
 | S1 | 2P-result-expectation-gap-01 | 703fa9b348704490a59b5bb114bfa3a2100103a0 | epics/result-expectation-gap/approvals/2P-result-expectation-gap-01@703fa9b348704490a59b5bb114bfa3a2100103a0.md |
 | S2 | PRD-result-expectation-gap | 929658495fe3b0e54eb0a36fe9ce36e4bb1c2a75 | epics/result-expectation-gap/approvals/PRD-result-expectation-gap@929658495fe3b0e54eb0a36fe9ce36e4bb1c2a75.md |
-| S3 | DESIGN-result-expectation-gap | b247ccb8a890bff15b9017dbd4550dc411cf8ca3 | epics/result-expectation-gap/approvals/DESIGN-result-expectation-gap@b247ccb8a890bff15b9017dbd4550dc411cf8ca3.md |
+| S3 | DESIGN-result-expectation-gap | 3b0bedee79b7afebdde1515f1611544e0a74659f | epics/result-expectation-gap/approvals/DESIGN-result-expectation-gap@3b0bedee79b7afebdde1515f1611544e0a74659f.md |
 
 ## 2. S1 대상 파일
 
@@ -61,7 +61,7 @@ S4a 를 기동한 tick 이 승인된 S1·S2·S3 의 승인 기록과 대상 파�
 | decisions/uxdr/0020-paid-slot-for-buyers-when-sales-off.md | c7886b4cfd95f4285771c910f91d17444c2a0361 |
 | decisions/uxdr/0043-wide-layout.md | 1d0f97361884805aa0228c622070bbfbee7d5170 |
 | epics/result-expectation-gap/release.json | 94cee109ad4e97914168a85228742937c747768c |
-| epics/result-expectation-gap/test-plan.md | ed3fc3b45a2acf7ac3122645b30ae392f174fa36 |
+| epics/result-expectation-gap/test-plan.md | 3b8c5df2663fa70bfd1003158f09018cbe278379 |
 | epics/result-expectation-gap/ux/analysis.md | 38eeb9816475d44873bc9e25f1416ef65b9b8f5c |
 | epics/result-expectation-gap/ux/flows.json | 80d609e5383fd08e797ab752985036ced15a0cb7 |
 | epics/result-expectation-gap/ux/keys.md | 08932066265b7c929b54846a1be6b07e78c29644 |
