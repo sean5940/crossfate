@@ -117,6 +117,40 @@ export function isTail(part: readonly string[], whole: readonly string[]): boole
   return part.length <= whole.length && sameList(part, whole.slice(whole.length - part.length));
 }
 
+export type ExpectationVerdict =
+  | { ok: true; rerun: boolean; recognized: boolean }
+  | { ok: false; rerun: boolean; reason: string };
+
+/**
+ * 운영 단계가 무엇이든 바꾸기 전에 승인 값을 실제 운영과 대조한다. 순수 함수다.
+ * - 운영 활성 판이 이미 `version` 이면 재실행이다. 그때는 `expectActive` 확인을 건너뛴다.
+ * - 남은 이관은 승인 목록과 같아야 한다. 꼬리만 남은 것은 앞 실행을 자기 이관 기록(`prior`)으로
+ *   알아보고 그 기록의 승인 목록이 이번과 같을 때만 받는다.
+ */
+export function judgeExpectations(input: {
+  activeVersion: string;
+  pending: readonly string[];
+  prior: MigrationJournalEntry | null;
+  version: string;
+  expectActive: string;
+  expectMigrations: readonly string[];
+}): ExpectationVerdict {
+  const rerun = input.activeVersion === input.version;
+  if (!rerun && input.activeVersion !== input.expectActive) {
+    return { ok: false, rerun, reason: `운영 활성 판 ${input.activeVersion} 이 승인 때 본 판 ${input.expectActive} 과 달라 바꾸지 않았다` };
+  }
+  const recognized = input.prior !== null && sameList(input.prior.expected, input.expectMigrations);
+  if (sameList(input.pending, input.expectMigrations) || (recognized && isTail(input.pending, input.expectMigrations))) {
+    return { ok: true, rerun, recognized };
+  }
+  const text = (names: readonly string[]): string => (names.length === 0 ? "없음" : names.join(", "));
+  return {
+    ok: false,
+    rerun,
+    reason: `운영 D1 의 남은 이관(${text(input.pending)})이 승인 목록(${text(input.expectMigrations)})과 달라 바꾸지 않았다`,
+  };
+}
+
 /** 기록 전체에서 비밀 값을 가린다. 기록은 JSON 으로만 나가므로 직렬화한 글에서 가린다. */
 export function redactRecord<T>(record: T, redact: (text: string) => string): T {
   return JSON.parse(redact(JSON.stringify(record))) as T;
