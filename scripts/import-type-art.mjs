@@ -23,15 +23,9 @@
  */
 
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import path from "node:path";
-
-const [, , sourceDir] = process.argv;
-
-if (!sourceDir) {
-  console.error("SVG 폴더를 알려주세요.\n  node scripts/import-type-art.mjs ~/Downloads/유형그림");
-  process.exit(1);
-}
+import { fileURLToPath } from "node:url";
 
 /** 유형 키와 그림 이름 쌍을 코드에 적힌 차례대로 읽는다. */
 function typeArtPairs() {
@@ -76,72 +70,111 @@ const FORBIDDEN = [
   [/<image\b/i, "image 요소"],
 ];
 
-const pairs = typeArtPairs();
-if (pairs.length !== 32) {
-  console.error(`유형 이름 대응에서 ${pairs.length} 쌍을 읽었습니다. 32 쌍이어야 합니다(typeNames.ts 의 TYPE_ART 꼴이 바뀌었는지 보세요).`);
-  process.exit(1);
-}
-const allowed = new Set(pastelTokenValues());
-const outDir = path.join("apps", "web", "public", "types");
-mkdirSync(outDir, { recursive: true });
-
-const missing = [];
-const problems = [];
-const ready = [];
-
-for (const { key, name } of pairs) {
-  const source = path.join(sourceDir, `${name}.svg`);
-  if (!existsSync(source)) {
-    missing.push(`${name}.svg`);
-    continue;
+/** 폴더의 그림을 검사하고 통과하면 SVG 와 두 해시를 쓴다. 저장소 루트를 cwd 로 가정한다. */
+function runImport(sourceDir) {
+  const pairs = typeArtPairs();
+  if (pairs.length !== 32) {
+    console.error(`유형 이름 대응에서 ${pairs.length} 쌍을 읽었습니다. 32 쌍이어야 합니다(typeNames.ts 의 TYPE_ART 꼴이 바뀌었는지 보세요).`);
+    process.exit(1);
   }
-  const svg = readFileSync(source, "utf8");
-  for (const [pattern, label] of FORBIDDEN) {
-    if (pattern.test(svg)) problems.push(`${name}.svg: ${label} 를 쓴다`);
+  const allowed = new Set(pastelTokenValues());
+  const outDir = path.join("apps", "web", "public", "types");
+  mkdirSync(outDir, { recursive: true });
+
+  const missing = [];
+  const problems = [];
+  const ready = [];
+
+  for (const { key, name } of pairs) {
+    const source = path.join(sourceDir, `${name}.svg`);
+    if (!existsSync(source)) {
+      missing.push(`${name}.svg`);
+      continue;
+    }
+    const svg = readFileSync(source, "utf8");
+    for (const [pattern, label] of FORBIDDEN) {
+      if (pattern.test(svg)) problems.push(`${name}.svg: ${label} 를 쓴다`);
+    }
+    const colors = svgPaintColors(svg);
+    if (colors.length === 0) problems.push(`${name}.svg: 칠 색이 없다`);
+    for (const color of colors) {
+      if (!allowed.has(color)) problems.push(`${name}.svg: 토큰 밖 색 ${color}`);
+    }
+    ready.push({ key, name, svg });
   }
-  const colors = svgPaintColors(svg);
-  if (colors.length === 0) problems.push(`${name}.svg: 칠 색이 없다`);
-  for (const color of colors) {
-    if (!allowed.has(color)) problems.push(`${name}.svg: 토큰 밖 색 ${color}`);
+
+  console.log(`\n유형 ${pairs.length} 가지, 준비된 그림 ${ready.length} 장\n`);
+
+  if (problems.length > 0) {
+    console.error("규칙을 어긴 그림이 있어 아무것도 쓰지 않았습니다.");
+    for (const p of problems) console.error(`  ${p}`);
+    process.exit(1);
   }
-  ready.push({ key, name, svg });
-}
+  if (missing.length > 0) {
+    console.error(`아직 없는 그림 ${missing.length} 장이 있어 아무것도 쓰지 않았습니다.`);
+    for (const m of missing) console.error(`  ${m}`);
+    process.exit(1);
+  }
 
-console.log(`\n유형 ${pairs.length} 가지, 준비된 그림 ${ready.length} 장\n`);
+  const manifest = {};
+  for (const { key, name, svg } of ready) {
+    const target = path.join(outDir, `${name}.svg`);
+    writeFileSync(target, svg);
+    manifest[key] = createHash("sha256").update(readFileSync(target)).digest("hex");
+  }
 
-if (problems.length > 0) {
-  console.error("규칙을 어긴 그림이 있어 아무것도 쓰지 않았습니다.");
-  for (const p of problems) console.error(`  ${p}`);
-  process.exit(1);
-}
-if (missing.length > 0) {
-  console.error(`아직 없는 그림 ${missing.length} 장이 있어 아무것도 쓰지 않았습니다.`);
-  for (const m of missing) console.error(`  ${m}`);
-  process.exit(1);
-}
+  const manifestFile = path.join("apps", "web", "lib", "design", "type-emblems.sha256.json");
+  writeFileSync(manifestFile, `${JSON.stringify(manifest, null, 2)}\n`);
+  console.log(`유형별 해시: ${manifestFile}`);
 
-const manifest = {};
-for (const { key, name, svg } of ready) {
-  const target = path.join(outDir, `${name}.svg`);
-  writeFileSync(target, svg);
-  manifest[key] = createHash("sha256").update(readFileSync(target)).digest("hex");
+  /**
+   * 그림 묶음의 해시를 다시 쓴다. 파일 이름 차례대로 이름과 내용을 이어 sha256 을 구한 앞 10자다.
+   * 계산 방식은 apps/web/lib/__tests__/typeArt.test.ts 와 같아야 한다.
+   */
+  const hash = createHash("sha256");
+  for (const f of readdirSync(outDir).filter((f) => /\.svg$/.test(f)).sort()) {
+    hash.update(f);
+    hash.update(readFileSync(path.join(outDir, f)));
+  }
+  const version = hash.digest("hex").slice(0, 10);
+  const versionFile = path.join("apps", "web", "lib", "artVersion.ts");
+  const before = readFileSync(versionFile, "utf8");
+  writeFileSync(versionFile, before.replace(/ART_VERSION = "[^"]*"/, `ART_VERSION = "${version}"`));
+  console.log(`그림 해시: ${version}\n`);
 }
-
-const manifestFile = path.join("apps", "web", "lib", "design", "type-emblems.sha256.json");
-writeFileSync(manifestFile, `${JSON.stringify(manifest, null, 2)}\n`);
-console.log(`유형별 해시: ${manifestFile}`);
 
 /**
- * 그림 묶음의 해시를 다시 쓴다. 파일 이름 차례대로 이름과 내용을 이어 sha256 을 구한 앞 10자다.
- * 계산 방식은 apps/web/lib/__tests__/typeArt.test.ts 와 같아야 한다.
+ * 폴더의 그림으로 스크립트가 쓸 파일 내용을 계산만 한다(아무것도 쓰지 않는다).
+ * 아직 스텁이라 빈 결과를 돌려준다. 실제 계산은 TASK-1 이 채운다.
+ * @param {string} dir 그림 폴더
+ * @returns {Promise<{ manifest: Record<string, unknown>, artVersion: string, files: { path: string, content: string }[] }>}
  */
-const hash = createHash("sha256");
-for (const f of readdirSync(outDir).filter((f) => /\.svg$/.test(f)).sort()) {
-  hash.update(f);
-  hash.update(readFileSync(path.join(outDir, f)));
+export async function buildTypeArtOutputs(dir) {
+  void dir;
+  return { manifest: {}, artVersion: "", files: [] };
 }
-const version = hash.digest("hex").slice(0, 10);
-const versionFile = path.join("apps", "web", "lib", "artVersion.ts");
-const before = readFileSync(versionFile, "utf8");
-writeFileSync(versionFile, before.replace(/ART_VERSION = "[^"]*"/, `ART_VERSION = "${version}"`));
-console.log(`그림 해시: ${version}\n`);
+
+/** 이 파일을 직접 실행했을 때만 참이다. 다른 모듈이나 시험이 import 하면 거짓이다. */
+function isDirectRun() {
+  try {
+    return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+}
+
+if (isDirectRun()) {
+  const args = process.argv.slice(2);
+  const check = args.includes("--check");
+  const sourceDir = args.find((arg) => arg !== "--check");
+
+  if (!sourceDir) {
+    console.error("SVG 폴더를 알려주세요.\n  node scripts/import-type-art.mjs ~/Downloads/유형그림");
+    process.exit(1);
+  }
+  if (check) {
+    console.error("--check 는 아직 구현하지 않았다(TASK-1). 아무것도 쓰지 않았다.");
+    process.exit(1);
+  }
+  runImport(sourceDir);
+}
