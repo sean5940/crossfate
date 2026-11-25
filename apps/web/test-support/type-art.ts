@@ -6,6 +6,7 @@
 // 이 파일은 시험 환경을 스스로 만들지 않는다. 화면 진입점(`renderTypeArtScreensForTest`·`ogImageElementForTest`)을 부르는 시험 파일은
 // `server-only`(원문과 `@/node_modules/server-only/index.js`), `@/lib/db`(`fixtureDbModule`), `@/node_modules/next/headers.js`(`fixtureHeadersModule`) 등을
 // `vi.mock` 으로 바꿔야 한다. 목록은 `integration_test/acceptance/epic-20261104/task3-pastel.test.ts` 머리를 따른다.
+// 예외는 `ogImageElementForTest` 가 `next/og` 의 `ImageResponse` 를 잠깐 대역으로 바꾸는 것 하나다.
 // `legacyTypeArtSha256`·`workingTypeArtSha256`·`fetchPublicAssetForTest` 는 mock 없이 돈다.
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -18,6 +19,7 @@ import { TYPE_KEYS, computeAxes, type TypeKey } from "@crossfate/axes";
 import type { BirthInput } from "@crossfate/engines";
 import type { ReactElement } from "react";
 import { renderToReadableStream } from "react-dom/server";
+import { vi } from "vitest";
 
 import type { AppLocale } from "@/i18n/config";
 import { LEGACY_TYPE_ART_REV, TYPE_ART_PUBLIC_DIR } from "@/lib/design/type-art";
@@ -196,4 +198,66 @@ export async function renderTypeArtScreensForTest(
   );
   const matchHtml = await renderHtml(await lockedMatchPageElement(appLocale, match.id));
   return { result, typePage, match: matchHtml };
+}
+
+type OgKind = "result" | "match";
+type OgRoute = { default: (props: { params: Promise<{ locale: string; id: string }> }) => Promise<unknown> };
+
+const OG_ROUTE_SPECIFIERS: Readonly<Record<OgKind, string>> = {
+  result: "@/app/[locale]/result/[id]/opengraph-image",
+  match: "@/app/[locale]/match/[id]/opengraph-image",
+};
+
+/** `ImageResponse` 대역이 받은 첫 인자다. */
+let capturedOgElement: unknown = null;
+const ogRoutes = new Map<OgKind, OgRoute>();
+
+/**
+ * 라우트를 쿼리 접미 지정자로 불러 별도 모듈 인스턴스를 만든다. 그 동안만 `next/og` 의 `ImageResponse` 를 첫 인자를 모듈 변수에 담아 두는 클래스로 바꾼다.
+ * 원래 인스턴스(`fetchOgImageForTest` 가 쓴다)는 진짜 `ImageResponse` 를 그대로 쓴다.
+ */
+async function ogRoute(kind: OgKind): Promise<OgRoute> {
+  const cached = ogRoutes.get(kind);
+  if (cached !== undefined) return cached;
+  vi.doMock("next/og", () => ({
+    ImageResponse: class {
+      constructor(element: unknown) {
+        capturedOgElement = element;
+      }
+    },
+  }));
+  try {
+    const specifier = `${OG_ROUTE_SPECIFIERS[kind]}?type-art-og`;
+    const route = (await import(/* @vite-ignore */ specifier)) as OgRoute;
+    ogRoutes.set(kind, route);
+    return route;
+  } finally {
+    vi.doUnmock("next/og");
+  }
+}
+
+/**
+ * 공유 이미지 라우트가 `ImageResponse` 에 넘기는 JSX 요소를 낸다. 라우트 파일은 고치지 않는다.
+ * 호출 동안 `globalThis.fetch` 를 바꿔 `localhost` 의 `/types/` 요청을 `fetchPublicAssetForTest` 로 답한다. 나머지는 원래 fetch 로 넘긴다.
+ */
+export async function ogImageElementForTest(kind: OgKind, id: string): Promise<ReactElement> {
+  const route = await ogRoute(kind);
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = (async (input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => {
+    const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url);
+    if (url.hostname !== "localhost" || !url.pathname.startsWith("/types/")) return originalFetch(input, init);
+    const asset = await fetchPublicAssetForTest(url.pathname);
+    return new Response(asset.bytes as BodyInit, {
+      status: asset.status,
+      headers: asset.contentType === null ? {} : { "content-type": asset.contentType },
+    });
+  }) as typeof fetch;
+  capturedOgElement = null;
+  try {
+    await route.default({ params: Promise.resolve({ locale: "ko", id }) });
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+  if (capturedOgElement === null) throw new Error(`공유 이미지 라우트가 ImageResponse 에 요소를 넘기지 않았다: ${kind} ${id}`);
+  return capturedOgElement as ReactElement;
 }
