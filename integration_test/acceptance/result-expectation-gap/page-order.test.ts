@@ -239,18 +239,11 @@ describe("접힘 처음 상태", () => {
       });
     // 화면의 구획 차례는 묶음(나는 어떤 사람 → 시기 → 더 보기)을 이은 차례다(ADR-0029 2.2). 옛 판은 `sections` 차례 그대로였다.
     const shownOrder = (model: BodyModel) => model.sectionGroups.flatMap((group) => group.sections);
-    // CR 대기: AC-result-expectation-gap-003 「처음 렌더에서 나머지 구획은 제목만 보인다」 를 AC-epic-20261104-006
-    // 「처음 펼친 구획이 절반 미만」 이 대체한다. 구획이 3개 이상이면 성격 설명 하나를 처음부터 펼치고 둘 이하면 모두 접는다
-    // (Product decisions/adr/0029 2.2 「처음 펼침」, epics/epic-20261104/test-plan.md N절 3). 기대 집합은 그 규칙에서 바로 만든다.
-    const expectedOpenIds = (shown: readonly { id: string }[]): string[] =>
-      shown.length >= 3 ? shown.filter((section) => section.id === PERSONALITY_SECTION_ID).map((section) => section.id) : [];
 
     for (const { label, locale, context, isCreator } of casesFor(resultId)) {
       const reading = await buildResultReading(fixtureInput.input, locale, SELECTION_REFERENCE_TIME);
       const model = assembleUnpurchased(reading, isCreator, locale);
       const shown = shownOrder(model);
-      const openIds = expectedOpenIds(shown);
-      const isOpenAt = (index: number) => openIds.includes(shown[index]?.id ?? "");
       const { document, close } = await renderDoc(locale, resultId, context);
 
       const toggles = findAllByKey(document, uxKey("02.section_toggle"));
@@ -263,26 +256,30 @@ describe("접힘 처음 상태", () => {
       expect(sorted(toggles.map((toggle) => toggle.textContent ?? "")), `${label} 의 구획 제목 원소`).toEqual(sorted(model.sections.map((section) => section.title)));
       expect(toggles.map((toggle) => toggle.textContent), `${label} 의 구획 제목 차례`).toEqual(shown.map((section) => section.title));
       expect(toggles[0]?.textContent, `${label} 첫 구획 제목`).toBe(getResultLayoutMessages(locale).personalityTitle);
-      expect(bodies.filter((body) => !body.hasAttribute("hidden")).length / Math.max(bodies.length, 1), `${label} 처음 펼친 구획 비율`).toBeLessThan(0.5);
+      // 처음 렌더에서는 성격 설명을 포함한 모든 구획이 접혀 있다(AC-result-expectation-gap-003). 경우마다 펼친 수가 0 인지 센다.
+      expect.soft(bodies.filter((body) => !body.hasAttribute("hidden")).length, `${label} 의 hidden 없는 02.section_body 수`).toBe(0);
+      expect
+        .soft(toggles.filter((toggle) => toggle.getAttribute("aria-expanded") === "true").length, `${label} 의 aria-expanded="true" 인 02.section_toggle 수`)
+        .toBe(0);
       /** 제목으로 그 구획의 본문(`aria-controls` 가 가리키는 요소)을 찾는다. */
       const bodyOfTitle = (title: string): Element | undefined => {
         const toggle = toggles.find((candidate) => candidate.textContent === title);
         return toggle === undefined ? undefined : (document.getElementById(toggle.getAttribute("aria-controls") ?? "") ?? undefined);
       };
 
-      toggles.forEach((toggle, index) => {
+      toggles.forEach((toggle) => {
         expect(toggle.tagName, `${label} 토글 요소`).toBe("BUTTON");
-        expect(toggle.getAttribute("aria-expanded"), `${label} ${toggle.textContent} 토글 aria-expanded`).toBe(isOpenAt(index) ? "true" : "false");
+        expect(toggle.getAttribute("aria-expanded"), `${label} ${toggle.textContent} 토글 aria-expanded`).toBe("false");
         const controlled = document.getElementById(toggle.getAttribute("aria-controls") ?? "");
         expect(controlled?.getAttribute("data-ux-key"), `${label} aria-controls 대상`).toBe(uxKey("02.section_body"));
       });
       expect(bodies.length, `${label} 의 02.section_body 수`).toBe(toggles.length);
-      bodies.forEach((body, index) => expect(body.hasAttribute("hidden"), `${label} ${shown[index]?.id} 본문 hidden`).toBe(!isOpenAt(index)));
+      bodies.forEach((body, index) => expect(body.hasAttribute("hidden"), `${label} ${shown[index]?.id} 본문 hidden`).toBe(true));
       for (const sentence of findAllByKey(document, uxKey("02.section_sentence"))) {
         const body = sentence.closest(`[data-ux-key="${uxKey("02.section_body")}"]`);
         expect(body, `${label} 문장이 본문 안`).not.toBeNull();
         const index = body === null ? -1 : bodies.indexOf(body);
-        expect(isHidden(sentence), `${label} ${shown[index]?.id} 문장 숨김`).toBe(!isOpenAt(index));
+        expect(isHidden(sentence), `${label} ${shown[index]?.id} 문장 숨김`).toBe(true);
       }
 
       // 기대 구획 목록: 문장이 1개 이상인 문장 구획과 custom 구획, 그리고 맨 앞 성격 설명 구획
