@@ -117,16 +117,39 @@ function movedTo0119(nnElement: string): string | undefined {
   return nnElement.startsWith("01.") ? E0119_MOVED_01[nnElement.slice(3)] : undefined;
 }
 
-/** `key('02.share_url')` 은 `ux.omikuji_draw_i3.02.share_url` 이다. 이 에픽(epic-20261119)이 옮긴 뽑기 화면 요소는 `ux.epic_20261119_i2.01.*` 이다. */
+/** epic-20261119-i2 레지스트리 Key 머리다. 레지스트리 32개는 이 머리에 `NN.element` 를 붙인다. */
+export const E2_KEY_HEAD = "ux.epic_20261119_i2.";
+
+/** 레지스트리 02(결과 화면) 열세 개와 03(공유 페이지) 일곱 개 요소 이름이다. 01 열두 개는 아래 `E2_REGISTRY_01` 이다. */
+const E2_REGISTRY_02_03 = new Set([
+  "02.grade_name", "02.result_art", "02.ink_art", "02.reading", "02.today_task", "02.save_image", "02.save_status",
+  "02.share_button", "02.copy_link", "02.redraw", "02.main_path", "02.not_found_title", "02.not_found_link",
+  "03.shared_date", "03.grade_name", "03.ink_art", "03.reading_summary", "03.join_draw", "03.not_found_title", "03.not_found_link",
+]);
+const E2_REGISTRY_01 = new Set([
+  "01.remaining", "01.sound_toggle", "01.bucket", "01.pulled_stick", "01.gauge", "01.shake_start",
+  "01.hold_draw", "01.waiting_message", "01.fail_message", "01.retry_button", "01.sold_out_message", "01.last_result_link",
+]);
+
+/** `e2('02.main_path')` 는 `ux.epic_20261119_i2.02.main_path` 다. 레지스트리 32개 밖 값이면 던져 오타가 부정 단언을 조용히 통과시키지 않게 한다. */
+export function e2(nnElement: string): string {
+  if (!E2_REGISTRY_02_03.has(nnElement) && !E2_REGISTRY_01.has(nnElement)) {
+    throw new Error(`레지스트리 32개 밖 요소다: ${nnElement}`);
+  }
+  return `${E2_KEY_HEAD}${nnElement}`;
+}
+
+/** `key('02.share_url')` 은 `ux.omikuji_draw_i3.02.share_url` 이다. 이 에픽(epic-20261119)이 옮긴 뽑기 화면 요소는 `ux.epic_20261119_i2.01.*` 이고 결과·공유 요소 중 레지스트리에 든 것은 `ux.epic_20261119_i2.02.*`·`03.*` 이다. */
 export function key(nnElement: string): string {
   const moved = movedTo0119(nnElement);
   if (moved !== undefined) return `ux.epic_20261119_i2.01.${moved}`;
+  if (E2_REGISTRY_02_03.has(nnElement)) return e2(nnElement);
   return `${MOVED_TO_I4.has(nnElement) ? "ux.omikuji_draw_i4." : KEY_HEAD}${nnElement}`;
 }
 
-/** `i2Key('03.grade_name')` 은 `ux.omikuji_draw_i2.03.grade_name` 이다. 앞 증분 공유 페이지 Key 에 쓴다. */
+/** `i2Key('03.grade_name')` 은 레지스트리 요소라 `ux.epic_20261119_i2.03.grade_name` 이고 레지스트리 밖 요소는 `ux.omikuji_draw_i2.` 머리를 붙인다. 앞 증분 공유 페이지 Key 에 쓴다. */
 export function i2Key(nnElement: string): string {
-  return `${I2_KEY_HEAD}${nnElement}`;
+  return E2_REGISTRY_02_03.has(nnElement) ? e2(nnElement) : `${I2_KEY_HEAD}${nnElement}`;
 }
 
 /** `oldKey('01.remaining')` 은 `ux.omikuji_draw.01.remaining` 이다. 첫 증분 뽑기 화면 Key 에 쓴다. */

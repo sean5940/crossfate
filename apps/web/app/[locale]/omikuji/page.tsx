@@ -11,6 +11,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { JSX } from "react";
 
+import { CALM_WRAP } from "@/components/omikuji/calm";
 import { OMIKUJI_DRAW_COPY_KO } from "@/components/omikuji/copy";
 import { OmikujiDrawPanelKo } from "@/components/omikuji/OmikujiDrawPanel";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
@@ -64,10 +65,10 @@ export default async function OmikujiPage({ params }: Params): Promise<JSX.Eleme
       <Link href={localePath("ko", "/")} className="font-display text-xs text-[var(--color-gold-soft)]">
         {ui.meta.brand}
       </Link>
-      <h1 data-ux-key={`${UX}page_title`} className="mt-4 break-keep font-display text-3xl font-bold">
+      <h1 data-ux-key={`${UX}page_title`} className={`mt-4 ${CALM_WRAP} font-display text-3xl font-bold`}>
         {COPY.title}
       </h1>
-      <p className="mt-3 text-base leading-relaxed text-[var(--color-muted)]">{COPY.intro}</p>
+      <p className={`mt-3 ${CALM_WRAP} text-base leading-relaxed text-[var(--color-muted)]`}>{COPY.intro}</p>
       <div className="mt-6">
         <OmikujiDrawPanelKo remaining={remaining} lastResultPath={remaining === 0 ? omikujiResultPath(today, 3) : null} />
       </div>

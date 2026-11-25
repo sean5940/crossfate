@@ -17,7 +17,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { installResizeObserverStub, resetResizeObserverStub } from "../epic-20261102/support/consent-render";
 
-import { DAY0, OLD_ST, PROD_ORIGIN, TOKEN_A, k4 } from "./support/constants";
+import { DAY0, OLD_ST, PROD_ORIGIN, TOKEN_A, e2, k4 } from "./support/constants";
 import { clearAllCookies, freshDocument, installGa4, resetAnalyticsDoubles, userParams, type Ga4Double } from "./support/ga4";
 import { norm } from "./support/helpers";
 import { installIntersectionObserver, installNavigation, resetWidgetWorld, seedPrivateTexts } from "./support/browser";
@@ -58,7 +58,7 @@ const SAVE_FAIL = "이미지를 만들지 못했어요. 한 번 더 눌러 주�
 const SAVE_DONE = "이미지를 저장했어요";
 const SAVE_BUTTON = "이미지로 저장";
 const SAVE_BUSY = "이미지를 만드는 중이에요";
-const ST = "ux.omikuji_draw_i5.02.save_status";
+const ST = e2("02.save_status");
 const SAVE_KEY = k4("02.save_image");
 
 const T003 =

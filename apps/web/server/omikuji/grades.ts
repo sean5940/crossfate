@@ -57,11 +57,10 @@ export function gradeForRoll(roll: number): OmikujiGrade {
 
 /**
  * 결과 화면이 본편 길(「생년월일로 교차운세 보기」)을 보여 줄 단계인지 낸다 (ADR-0050 6절).
- * 스텁이다. 구현 task 가 흉 단계(`HYUNG_GRADES`)에서 거짓을 내게 채운다.
+ * 흉 단계(`HYUNG_GRADES`)면 거짓이고 길·보통 네 단계면 참이다.
  */
 export function showsMainPath(grade: OmikujiGrade): boolean {
-  void grade;
-  return true;
+  return !(HYUNG_GRADES as readonly OmikujiGrade[]).includes(grade);
 }
 
 /** 확률표가 어긴 조건마다 한 줄을 낸다. 모두 지키면 빈 배열이다. */

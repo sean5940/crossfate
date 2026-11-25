@@ -7,7 +7,7 @@
  * 010 은 판정 기준이 쓰는 결제 화면 이벤트가 앞 에픽 정의 그대로 나가는지 본다(baseline: green).
  *
  * 머리 단언은 TASK-0a 가 채운 `ANALYTICS_EVENT_PARAMS`·`ANALYTICS_EVENT_PARAM_VALUES` 의 뽑기 이벤트 값만 견준다.
- * 누르고 있기 단추·저장 버튼은 이 에픽 Key 로, 본편 길은 앞 증분 Key(`o3.02.saju_cta`)로 찾는다.
+ * 누르고 있기 단추·저장 버튼·본편 길은 이 에픽 Key 로 찾는다. 본편 길은 길한 단계(대운)에만 있고 중흉 결과에는 없다.
  * 두 TC 가 같은 파일에서 같은 모듈 대체 아래 돈다. 결제 화면(010)이 앞 에픽 시험 하네스의 대체를 써서 그 열을 함께 건다.
  * 이벤트를 안 보내는 쪽(동의 거부)은 같은 `it` 안에서 동의한 문맥이 같은 조작으로 1건을 보내는 것을 먼저 본다.
  */
@@ -29,7 +29,7 @@ import { FIXTURE_SUBJECTS } from "../../../integration_test/acceptance/open-to-u
 import { installResizeObserverStub, resetResizeObserverStub } from "../epic-20261102/support/consent-render";
 import { installBrowserStubs, mountElement, removeBrowserStubs } from "../global-launch/support/b13-15-flow";
 
-import { BIRTH_KO, DAY0, DAY1, T0, T1, TOKEN_A, k4, o3 } from "./support/constants";
+import { BIRTH_KO, DAY0, DAY1, T0, T1, TOKEN_A, k4 } from "./support/constants";
 import { fakeServer, type FakeServer } from "./support/fake-server";
 import { clearAllCookies, createEventLog, freshDocument, ga4Total, installGa4, installRequestCounters, resetAnalyticsDoubles, userParams, type EventLog, type Ga4Double } from "./support/ga4";
 import { allByKey, leaks, outcomeOf, pathOf, pd } from "./support/helpers";
@@ -86,7 +86,7 @@ const VALUES = ANALYTICS_EVENT_PARAM_VALUES as unknown as ValueTable;
 
 /** 결과 화면이 내는 이벤트 넷이다. */
 const FOUR = ["omikuji_draw", "omikuji_share_view", "omikuji_saju_cta_view", "omikuji_saju_cta_click"] as const;
-const GRADE = { grade: "junghyung" } as const;
+const GRADE = { grade: "daeun" } as const;
 
 // ---- TC-omikuji-draw-i4-008 ----
 
@@ -158,10 +158,10 @@ function clickBeforeMove(log: EventLog): boolean {
   return click >= 0 && moves.length > 0 && click < Math.min(...moves);
 }
 
-/** 중흉 기록 하나를 T0 에 시드하고 시계를 T1 로 옮긴 세계다(지난 날짜 문맥). */
-async function pastWorld(): Promise<{ world: OmikujiTestWorld; rec: Awaited<ReturnType<typeof seed>> }> {
+/** 대운 기록 하나를 T0 에 시드하고 시계를 T1 로 옮긴 세계다(지난 날짜 문맥). 흉 단계 대조가 필요하면 `grade` 로 넘긴다. */
+async function pastWorld(grade: "daeun" | "junghyung" = "daeun"): Promise<{ world: OmikujiTestWorld; rec: Awaited<ReturnType<typeof seed>> }> {
   const world = makeWorld("memory", T0);
-  const rec = await seed(world, { grade: "junghyung", token: TOKEN_A, kstDay: DAY0, drawIndex: 1 });
+  const rec = await seed(world, { grade, token: TOKEN_A, kstDay: DAY0, drawIndex: 1 });
   world.clock.set(new Date(T1));
   window.sessionStorage.clear();
   return { world, rec };
@@ -206,11 +206,24 @@ describe("TC-omikuji-draw-i4-008 결과 화면 이벤트", () => {
 
   it(`${T008} — (다) 지난 날짜 결과는 omikuji_draw 없이 보기 이벤트를 처음 한 번씩 보내고 본편 길 누름은 이동보다 앞이다`, async () => {
     expectHead008();
+    installIntersectionObserver();
+    placeResultDoubles();
+
+    // 흉 결과 대조: 중흉 결과에는 본편 길이 없어 보기 이벤트도 0건이다. 저장 버튼 보기는 나가는 것으로 이벤트 대역이 살아 있음을 함께 본다.
+    const hyungGa4 = installGa4();
+    const hyung = await pastWorld("junghyung");
+    const hyungView = await renderResult(hyung.world, TOKEN_A, { day: DAY0, n: 1 });
+    await flush();
+    expect(allByKey(hyungView.container, k4("02.main_path")), "(다) 중흉 결과의 02.main_path 개수").toHaveLength(0);
+    reveal(one(hyungView.container, k4("02.save_image"), "(다) 중흉 02.save_image"), 0.6);
+    expect(hyungGa4.eventsNamed("omikuji_share_view"), "(다) 중흉 결과 reveal 뒤 omikuji_share_view 수").toHaveLength(1);
+    expect(hyungGa4.eventsNamed("omikuji_saju_cta_view"), "(다) 중흉 결과 reveal 뒤 omikuji_saju_cta_view 수").toHaveLength(0);
+    cleanup();
+    hyungGa4.restore();
+
     const log = createEventLog();
     const nav = installNavigation(log);
     const ga4 = installGa4(log);
-    installIntersectionObserver();
-    placeResultDoubles();
     const { world, rec } = await pastWorld();
     const ss = await sid(world, rec);
 
@@ -218,7 +231,7 @@ describe("TC-omikuji-draw-i4-008 결과 화면 이벤트", () => {
     await flush();
     for (const name of FOUR) expect(ga4.eventsNamed(name), `(다) 렌더 직후 ${name} 수`).toHaveLength(0);
     const save = one(view.container, k4("02.save_image"), "(다) 02.save_image");
-    const cta = one(view.container, o3("02.saju_cta"), "(다) o3.02.saju_cta");
+    const cta = one(view.container, k4("02.main_path"), "(다) 02.main_path");
 
     reveal(save, 0.6);
     expect(ga4.eventsNamed("omikuji_share_view").map(userParams), "(다) 첫 reveal 뒤 omikuji_share_view").toEqual([GRADE]);
@@ -259,7 +272,7 @@ describe("TC-omikuji-draw-i4-008 결과 화면 이벤트", () => {
     const { world } = await pastWorld();
     const denied = await renderResult(world, TOKEN_A, { day: DAY0, n: 1 }, "denied");
     const save = one(denied.container, k4("02.save_image"), "(라) 02.save_image");
-    const cta = one(denied.container, o3("02.saju_cta"), "(라) o3.02.saju_cta");
+    const cta = one(denied.container, k4("02.main_path"), "(라) 02.main_path");
     reveal(save, 0.6);
     reveal(save, 0.6);
     reveal(cta, 0.6);

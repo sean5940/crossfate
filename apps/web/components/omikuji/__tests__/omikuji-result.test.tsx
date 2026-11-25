@@ -24,9 +24,12 @@ import { OmikujiSajuCta } from "../OmikujiSajuCta";
 
 vi.mock("next/font/local", () => ({ default: () => ({ className: "brush" }) }));
 
-/** i4 로 옮긴 Key 여덟 개와 새 Key 다. 시조 줄·할 일 줄·본편 길 Key 는 앞 증분(i3) 그대로다. */
-const MOVED_KEYS = ["grade_name", "result_art", "ink_art", "reading", "save_image", "redraw", "redraw_past"];
-const KEY = (element: string) => `ux.omikuji_draw_i${MOVED_KEYS.includes(element) ? 4 : 3}.02.${element}`;
+/** 이 에픽(epic-20261119-i2) 레지스트리로 옮긴 요소다. 지난 날짜 뽑기 링크는 i4, 시조 줄은 i3 Key 그대로다. */
+const REGISTRY_KEYS = ["grade_name", "result_art", "ink_art", "reading", "today_task", "save_image", "redraw", "main_path"];
+const KEY = (element: string) =>
+  REGISTRY_KEYS.includes(element)
+    ? `ux.epic_20261119_i2.02.${element}`
+    : `ux.omikuji_draw_i${element === "redraw_past" ? 4 : 3}.02.${element}`;
 const DRAW_PATH = "/omikuji";
 const BIRTH_PATH = "/birth";
 
@@ -84,7 +87,7 @@ function byKey(root: ParentNode, element: string): Element[] {
 }
 
 describe("결과 본문 구성", () => {
-  it.each(GRADES)("%s 결과를 그리면 단계 이름·화선지 판·풀이·오늘 해 볼 일·본편 길이 한 번씩 나온다", (grade) => {
+  it.each(GRADES)("%s 결과를 그리면 단계 이름·화선지 판·풀이·오늘 해 볼 일이 한 번씩 나온다", (grade) => {
     const view = viewOf(grade);
     const { container } = renderResult(view);
 
@@ -111,8 +114,7 @@ describe("결과 본문 구성", () => {
     expect(seals[0]?.textContent).toBe(GRADE_NAMES[grade]);
 
     expect(byKey(container, "reading").map((node) => node.textContent)).toEqual([view.verse.reading]);
-    expect(byKey(container, "todo_line").map((node) => node.textContent)).toEqual([`오늘 해 볼 일: ${view.verse.todo}`]);
-    expect(byKey(container, "saju_cta").map((node) => node.textContent)).toEqual(["생년월일로 교차운세 보기"]);
+    expect(byKey(container, "today_task").map((node) => node.textContent)).toEqual([`오늘 해 볼 일: ${view.verse.todo}`]);
   });
 
   it.each([
@@ -184,7 +186,7 @@ describe("다시 뽑기", () => {
 
 describe("흉 결과", () => {
   it.each(["sohyung", "junghyung", "daehyung"] as const)(
-    "%s 결과를 그리면 불태우기·가격·결제 글이 없고 링크는 뽑기 화면과 생년월일 입력 둘뿐이다",
+    "%s 결과를 그리면 불태우기·가격·결제 글이 없고 링크는 뽑기 화면 하나뿐이다",
     (grade) => {
       const { container } = renderResult(viewOf(grade));
 
@@ -192,16 +194,35 @@ describe("흉 결과", () => {
       for (const term of ["불태우기", "결제", "구매"]) expect(text).not.toContain(term);
       expect(text).not.toMatch(/\d[\d,]*\s*원/);
       const hrefs = [...container.querySelectorAll("a[href]")].map((anchor) => anchor.getAttribute("href"));
-      expect(hrefs.sort()).toEqual([BIRTH_PATH, DRAW_PATH]);
+      expect(hrefs).toEqual([DRAW_PATH]);
     },
   );
 });
 
 describe("본편 길", () => {
+  it.each(["sohyung", "junghyung", "daehyung"] as const)("%s 결과를 그리면 본편 길·본편 안내 문단·그 위 구분선이 없다", (grade) => {
+    const { container } = renderResult(viewOf(grade));
+
+    expect(byKey(container, "main_path")).toHaveLength(0);
+    expect(container.textContent).not.toContain(OMIKUJI_RESULT_COPY_KO.sajuLead);
+    expect(container.querySelectorAll(".border-t")).toHaveLength(0);
+  });
+
+  it.each(["daeun", "jungun", "soun", "botong"] as const)("%s 결과를 그리면 구분선 아래 본편 안내 문단과 본편 길이 하나씩 나온다", (grade) => {
+    const { container } = renderResult(viewOf(grade));
+
+    const lines = container.querySelectorAll(".border-t");
+    expect(lines).toHaveLength(1);
+    const line = lines[0] as Element;
+    expect(byKey(line, "main_path").map((node) => node.textContent)).toEqual(["생년월일로 교차운세 보기"]);
+    expect([...line.querySelectorAll("p")].map((node) => node.textContent)).toEqual([OMIKUJI_RESULT_COPY_KO.sajuLead]);
+    expect(byKey(container, "main_path")).toHaveLength(1);
+  });
+
   it("본편 길을 그냥 누르면 브라우저 이동을 막고 생년월일 입력으로 한 번 이동한다", () => {
     const { container } = renderResult(viewOf("jungun"));
 
-    const notPrevented = fireEvent.click(byKey(container, "saju_cta")[0] as Element);
+    const notPrevented = fireEvent.click(byKey(container, "main_path")[0] as Element);
 
     expect(notPrevented).toBe(false);
     expect(assign.mock.calls).toEqual([[BIRTH_PATH]]);
@@ -210,7 +231,7 @@ describe("본편 길", () => {
   it("본편 길을 Ctrl 을 누른 채 누르면 직접 이동하지 않고 브라우저 기본 동작에 맡긴다", () => {
     const { container } = renderResult(viewOf("jungun"));
 
-    const notPrevented = fireEvent.click(byKey(container, "saju_cta")[0] as Element, { ctrlKey: true });
+    const notPrevented = fireEvent.click(byKey(container, "main_path")[0] as Element, { ctrlKey: true });
 
     expect(notPrevented).toBe(true);
     expect(assign).not.toHaveBeenCalled();
@@ -250,6 +271,19 @@ describe("클라이언트 경계", () => {
     const elements = clientElements(tree);
 
     expect(elements.map((element) => element.type)).toEqual([OmikujiDrawTracker, OmikujiResultActions, OmikujiSajuCta]);
+    expect(elements.flatMap((element) => functionPaths(element.props))).toEqual([]);
+  });
+
+  it("흉 결과 본문은 본편 길 없이 클라이언트 컴포넌트 둘만 두고 그 props 에 함수가 없다", () => {
+    const tree = OmikujiResult({
+      view: viewOf("junghyung"),
+      shareUrl: "https://crossfate.example/omikuji/s/k7Qm2xPa9c",
+      sajuHref: BIRTH_PATH,
+      redrawHref: DRAW_PATH,
+    });
+    const elements = clientElements(tree);
+
+    expect(elements.map((element) => element.type)).toEqual([OmikujiDrawTracker, OmikujiResultActions]);
     expect(elements.flatMap((element) => functionPaths(element.props))).toEqual([]);
   });
 });

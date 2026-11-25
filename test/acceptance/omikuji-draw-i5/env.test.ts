@@ -15,7 +15,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { hyungPoolWithClosings } from "@/test-support/omikuji";
 
-import { DAY0, DAY1, HYUNG, OLD_HOLD, OLD_ST, T0, T1, TOKEN_A, k5 } from "./support/constants";
+import { DAY0, DAY1, E2_KEY_HEAD, HYUNG, OLD_HOLD, OLD_ST, T0, T1, TOKEN_A, e2, k4, k5 } from "./support/constants";
 import { endWordOf } from "./support/helpers";
 import { nextFontModule, resetHolder } from "./support/modules";
 import { disposeWorlds, makeWorld, seed } from "./support/world";
@@ -112,10 +112,13 @@ describe("env: 상수와 순수 도우미", () => {
     expect(endWordOf("이미 충분히 잘하고 있어요!")).toBe("있어요");
   });
 
-  it("env: 옛 Key 두 개는 조각을 이어 만든 네 마디이고 k5 는 이 에픽 Key 머리를 붙인다", () => {
+  it("env: 옛 Key 두 개는 조각을 이어 만든 네 마디이고 k5 는 이 에픽 Key 머리를 붙이며 k4·e2 는 레지스트리 요소를 새 Key 로 바꾼다", () => {
     expect(OLD_HOLD.split(".")).toEqual(["ux", "omikuji_draw", "01", "hold_button"]);
     expect(OLD_ST.split(".")).toEqual(["ux", "omikuji_draw_i3", "02", "save_status"]);
     expect(k5("02.save_status").split(".")).toEqual(["ux", "omikuji_draw_i5", "02", "save_status"]);
+    expect(E2_KEY_HEAD).toBe("ux.epic_20261119_i2.");
+    expect(k4("02.save_image")).toBe("ux.epic_20261119_i2.02.save_image");
+    expect(e2("02.save_status")).toBe("ux.epic_20261119_i2.02.save_status");
   });
 
   it('env: hyungPoolWithClosings(["있어요","좋아요"]) 는 흉 단계에 두 편을 나눠 담고 각 풀이가 준 끝 어절로 끝난다', () => {

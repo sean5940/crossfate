@@ -39,46 +39,6 @@ export type EpicKeyElement<S extends EpicKeyScreen> = S extends "01"
     ? "grade_name" | "result_art" | "ink_art" | "reading" | "today_task" | "save_image" | "save_status" | "share_button" | "copy_link" | "redraw" | "main_path" | "not_found_title" | "not_found_link"
     : "shared_date" | "grade_name" | "ink_art" | "reading_summary" | "join_draw" | "not_found_title" | "not_found_link";
 
-export function uxKeyE20261119<S extends EpicKeyScreen>(screen: S, element: EpicKeyElement<S>): string {
-  return `ux.epic_20261119.${screen}.${element}`;
-}
-
-/** 이 에픽의 UX Key 레지스트리 서른둘이다. 화면 01 열두 개, 02 열세 개, 03 일곱 개다. */
-export const EPIC_20261119_KEYS: readonly string[] = [
-  "ux.epic_20261119.01.remaining",
-  "ux.epic_20261119.01.sound_toggle",
-  "ux.epic_20261119.01.bucket",
-  "ux.epic_20261119.01.pulled_stick",
-  "ux.epic_20261119.01.gauge",
-  "ux.epic_20261119.01.shake_start",
-  "ux.epic_20261119.01.hold_draw",
-  "ux.epic_20261119.01.waiting_message",
-  "ux.epic_20261119.01.fail_message",
-  "ux.epic_20261119.01.retry_button",
-  "ux.epic_20261119.01.sold_out_message",
-  "ux.epic_20261119.01.last_result_link",
-  "ux.epic_20261119.02.grade_name",
-  "ux.epic_20261119.02.result_art",
-  "ux.epic_20261119.02.ink_art",
-  "ux.epic_20261119.02.reading",
-  "ux.epic_20261119.02.today_task",
-  "ux.epic_20261119.02.save_image",
-  "ux.epic_20261119.02.save_status",
-  "ux.epic_20261119.02.share_button",
-  "ux.epic_20261119.02.copy_link",
-  "ux.epic_20261119.02.redraw",
-  "ux.epic_20261119.02.main_path",
-  "ux.epic_20261119.02.not_found_title",
-  "ux.epic_20261119.02.not_found_link",
-  "ux.epic_20261119.03.shared_date",
-  "ux.epic_20261119.03.grade_name",
-  "ux.epic_20261119.03.ink_art",
-  "ux.epic_20261119.03.reading_summary",
-  "ux.epic_20261119.03.join_draw",
-  "ux.epic_20261119.03.not_found_title",
-  "ux.epic_20261119.03.not_found_link",
-];
-
 /** 이 에픽(epic-20261119-i2)의 UX Key 이름이다 (ADR-0050 6절). 화면·요소 이름은 앞 에픽과 같고 접두만 다르다. */
 export function uxKeyE20261119I2<S extends EpicKeyScreen>(screen: S, element: EpicKeyElement<S>): string {
   return `ux.epic_20261119_i2.${screen}.${element}`;
@@ -120,20 +80,54 @@ export const EPIC_20261119_I2_KEYS: readonly string[] = [
   "ux.epic_20261119_i2.03.not_found_link",
 ];
 
+/** 옛 Key 문자열을 조각을 이어 만든다. 소스에 옛 문자열이 글자째 남지 않게 한다. */
+function oldKey(...parts: string[]): string {
+  return parts.join(".");
+}
+
 /** 이 에픽이 뽑기 화면(01)에서 옮긴 옛 Key 짝이다. 옛 문자열은 소스에 글자째 적지 않고 조각을 이어 만든다. */
 export const MOVED_SCREEN_01: readonly { readonly from: string; readonly to: string }[] = [
-  { from: ["ux.omikuji_draw_i4", "01", "hold_draw"].join("."), to: uxKeyE20261119("01", "hold_draw") },
-  { from: ["ux.omikuji_draw", "01", "exhausted_message"].join("."), to: uxKeyE20261119("01", "sold_out_message") },
+  { from: oldKey("ux.omikuji_draw_i4", "01", "hold_draw"), to: uxKeyE20261119I2("01", "hold_draw") },
+  { from: oldKey("ux.omikuji_draw", "01", "exhausted_message"), to: uxKeyE20261119I2("01", "sold_out_message") },
 ];
-export const MOVED_SCREEN_02_03: readonly { readonly from: string; readonly to: string }[] = [];
+
+/** 이 에픽이 결과(02)와 공유(03) 화면에서 옮긴 옛 Key 짝 열아홉이다. 공유 `shared_date` 는 옛 Key 가 없다. */
+export const MOVED_SCREEN_02_03: readonly { readonly from: string; readonly to: string }[] = [
+  { from: oldKey("ux.omikuji_draw_i4", "02", "grade_name"), to: uxKeyE20261119I2("02", "grade_name") },
+  { from: oldKey("ux.omikuji_draw_i4", "02", "result_art"), to: uxKeyE20261119I2("02", "result_art") },
+  { from: oldKey("ux.omikuji_draw_i4", "02", "ink_art"), to: uxKeyE20261119I2("02", "ink_art") },
+  { from: oldKey("ux.omikuji_draw_i4", "02", "reading"), to: uxKeyE20261119I2("02", "reading") },
+  { from: oldKey("ux.omikuji_draw_i3", "02", "todo_line"), to: uxKeyE20261119I2("02", "today_task") },
+  { from: oldKey("ux.omikuji_draw_i4", "02", "save_image"), to: uxKeyE20261119I2("02", "save_image") },
+  { from: oldKey("ux.omikuji_draw_i5", "02", "save_status"), to: uxKeyE20261119I2("02", "save_status") },
+  { from: oldKey("ux.omikuji_draw_i3", "02", "native_share"), to: uxKeyE20261119I2("02", "share_button") },
+  { from: oldKey("ux.omikuji_draw_i3", "02", "copy_link"), to: uxKeyE20261119I2("02", "copy_link") },
+  { from: oldKey("ux.omikuji_draw_i4", "02", "redraw"), to: uxKeyE20261119I2("02", "redraw") },
+  { from: oldKey("ux.omikuji_draw_i3", "02", "saju_cta"), to: uxKeyE20261119I2("02", "main_path") },
+  { from: oldKey("ux.omikuji_draw_i4", "02", "not_found_title"), to: uxKeyE20261119I2("02", "not_found_title") },
+  { from: oldKey("ux.omikuji_draw_i4", "02", "not_found_link"), to: uxKeyE20261119I2("02", "not_found_link") },
+  { from: oldKey("ux.omikuji_draw_i2", "03", "grade_name"), to: uxKeyE20261119I2("03", "grade_name") },
+  { from: oldKey("ux.omikuji_draw_i2", "03", "ink_art"), to: uxKeyE20261119I2("03", "ink_art") },
+  { from: oldKey("ux.omikuji_draw_i4", "03", "reading_summary"), to: uxKeyE20261119I2("03", "reading_summary") },
+  { from: oldKey("ux.omikuji_draw_i2", "03", "try_draw"), to: uxKeyE20261119I2("03", "join_draw") },
+  { from: oldKey("ux.omikuji_draw_i2", "03", "not_found_title"), to: uxKeyE20261119I2("03", "not_found_title") },
+  { from: oldKey("ux.omikuji_draw_i2", "03", "not_found_link"), to: uxKeyE20261119I2("03", "not_found_link") },
+];
+
+/** 앞 에픽(epic-20261119)의 옛 Key 서른둘이 이 에픽의 새 Key 로 옮겨 간 짝이다. 옛 접두에 새 접두 뒤의 화면·요소 이름을 붙여 만든다. */
+const MOVED_PREV_EPIC: readonly { readonly from: string; readonly to: string }[] = EPIC_20261119_I2_KEYS.map((to) => ({
+  from: oldKey("ux", "epic_20261119", to.slice("ux.epic_20261119_i2.".length)),
+  to,
+}));
 
 /**
- * 옛 Key 문자열과 옮긴 Key 문자열의 쌍이다 (ADR-0046 6절). 옛 문자열은 소스에 글자째 적지 않고 조각을 이어 만든다.
- * 소스 훑기 시험이 `from` 이 소스에 남지 않았는지 본다.
+ * 옛 Key 문자열과 옮긴 Key 문자열의 쌍이다 (ADR-0046 6절, ADR-0050 2.1). 옛 문자열은 소스에 글자째 적지 않고 조각을 이어 만든다.
+ * 소스 훑기 시험이 `from` 이 소스에 남지 않았는지 본다. `to` 는 모두 `EPIC_20261119_I2_KEYS` 안의 값이다.
  */
 export const MOVED_UX_KEYS: readonly { readonly from: string; readonly to: string }[] = [
-  { from: ["ux.omikuji_draw", "01", "hold_button"].join("."), to: uxKeyI4("01", "hold_draw") },
-  { from: ["ux.omikuji_draw_i3", "02", "save_status"].join("."), to: uxKeyI5("02", "save_status") },
+  { from: oldKey("ux.omikuji_draw", "01", "hold_button"), to: uxKeyE20261119I2("01", "hold_draw") },
+  { from: oldKey("ux.omikuji_draw_i3", "02", "save_status"), to: uxKeyE20261119I2("02", "save_status") },
   ...MOVED_SCREEN_01,
   ...MOVED_SCREEN_02_03,
+  ...MOVED_PREV_EPIC,
 ];

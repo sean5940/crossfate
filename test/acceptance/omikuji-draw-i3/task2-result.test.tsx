@@ -132,17 +132,17 @@ function expectResultScreen(container: HTMLElement, grade: Grade, verse: Omikuji
   expect(follows(second, third), `${label} 중장이 종장보다 앞`).toBe(true);
 
   expect(textOf(allByKey(container, key("02.reading"))[0]), `${label} 02.reading 글`).toBe(norm(verse.reading));
-  const todos = allByKey(container, key("02.todo_line"));
-  expect(todos, `${label} 02.todo_line 개수`).toHaveLength(1);
-  expect(textOf(todos[0]), `${label} 02.todo_line 글`).toBe(norm(`오늘 해 볼 일: ${verse.todo}`));
-  const ctas = allByKey(container, key("02.saju_cta"));
+  const todos = allByKey(container, key("02.today_task"));
+  expect(todos, `${label} 02.today_task 개수`).toHaveLength(1);
+  expect(textOf(todos[0]), `${label} 02.today_task 글`).toBe(norm(`오늘 해 볼 일: ${verse.todo}`));
+  const ctas = allByKey(container, key("02.main_path"));
   // 소흉·중흉·대흉 결과에는 본편 길이 없다(ADR-0050 2.6 넷째 갈래).
   if ((HYUNG as readonly Grade[]).includes(grade)) {
-    expect(ctas, `${label} 02.saju_cta 개수(흉은 없다)`).toHaveLength(0);
+    expect(ctas, `${label} 02.main_path 개수(흉은 없다)`).toHaveLength(0);
     return;
   }
-  expect(ctas, `${label} 02.saju_cta 개수`).toHaveLength(1);
-  expect(textOf(ctas[0]), `${label} 02.saju_cta 글`).toBe(OMIKUJI_RESULT_COPY_KO.sajuCta);
+  expect(ctas, `${label} 02.main_path 개수`).toHaveLength(1);
+  expect(textOf(ctas[0]), `${label} 02.main_path 글`).toBe(OMIKUJI_RESULT_COPY_KO.sajuCta);
 }
 
 /** 흉 결과 한 렌더에 불태우기·가격·결제 길·광고 요청·불안 표현이 없는지 본다. */
@@ -200,8 +200,8 @@ describe("TC-omikuji-draw-i3-003 결과 화면 구성", () => {
     await seed(world, { grade: "daeun", token: TOKEN_A, kstDay: DAY0, drawIndex: 1 });
     const view = await renderResult(world, TOKEN_A, { day: DAY0, n: 1 });
 
-    const ctas = allByKey(view.container, key("02.saju_cta"));
-    expect(ctas, "대운 화면의 02.saju_cta 개수").toHaveLength(1);
+    const ctas = allByKey(view.container, key("02.main_path"));
+    expect(ctas, "대운 화면의 02.main_path 개수").toHaveLength(1);
     await press(ctas[0] as Element);
     // 이동은 누름 이벤트를 보낸 뒤에 일어난다. GA4 대역이 콜백을 타이머로 부르므로 이동을 기다린다.
     await until(() => nav.navigated().length >= 1);

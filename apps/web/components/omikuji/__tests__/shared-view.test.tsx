@@ -32,25 +32,30 @@ const VIEW = {
   previewPath: "/omikuji/og/v1/daehyung-1.png",
 } as unknown as OmikujiSharedView;
 
+// 이번 에픽의 Key 목록에 있는 요소만 새 Key 로 옮겼다. 시조 세 줄은 앞 증분 Key 그대로다.
+const EPIC_ELEMENTS = new Set(["shared_date", "grade_name", "ink_art", "reading_summary", "join_draw"]);
+
 function keyed(container: HTMLElement, element: string): Element[] {
-  // 풀이 요약 Key 만 i4 로 옮겼다. 나머지는 앞 증분 Key 그대로다.
-  const increment = element === "reading_summary" ? "i4" : "i2";
-  return [...container.querySelectorAll(`[data-ux-key="ux.omikuji_draw_${increment}.03.${element}"]`)];
+  const prefix = EPIC_ELEMENTS.has(element) ? "ux.epic_20261119_i2" : "ux.omikuji_draw_i2";
+  return [...container.querySelectorAll(`[data-ux-key="${prefix}.03.${element}"]`)];
 }
 
 describe("공유 페이지 본문", () => {
-  it("공유 보기를 그리면 단계 이름·시조 세 줄·풀이 첫 문장·뽑으러 가기 링크가 나온다", () => {
+  it("공유 보기를 그리면 날짜 줄·단계 이름·시조 세 줄·풀이 첫 문장·뽑으러 가기 링크가 나온다", () => {
     const { container } = render(<OmikujiShared view={VIEW} copy={OMIKUJI_SHARED_COPY_KO} drawHref="/omikuji" />);
 
+    const sharedDate = keyed(container, "shared_date");
+    expect(sharedDate).toHaveLength(1);
+    expect(sharedDate[0]?.textContent).toBe("2026년 12월 1일에 뽑은 운세");
     expect(keyed(container, "grade_name")[0]?.textContent).toBe("대흉");
     expect(keyed(container, "sijo_chojang")[0]?.textContent).toBe("초장 글");
     expect(keyed(container, "sijo_jungjang")[0]?.textContent).toBe("중장 글");
     expect(keyed(container, "sijo_jongjang")[0]?.textContent).toBe("종장 글");
     expect(keyed(container, "reading_summary")[0]?.textContent).toBe("풀이 요약 글.");
     expect(container.textContent).toContain(OMIKUJI_SHARED_COPY_KO.tryHint);
-    const tryDraw = keyed(container, "try_draw");
-    expect(tryDraw).toHaveLength(1);
-    expect(tryDraw[0]?.getAttribute("href")).toBe("/omikuji");
-    expect(tryDraw[0]?.textContent).toBe(OMIKUJI_SHARED_COPY_KO.tryButton);
+    const joinDraw = keyed(container, "join_draw");
+    expect(joinDraw).toHaveLength(1);
+    expect(joinDraw[0]?.getAttribute("href")).toBe("/omikuji");
+    expect(joinDraw[0]?.textContent).toBe(OMIKUJI_SHARED_COPY_KO.tryButton);
   });
 });

@@ -223,7 +223,7 @@ function expectNotFoundScreen(screen: RenderedHtml, label: string): void {
   expect(pathOf(links[0]?.getAttribute("href") ?? ""), `${label} 02.not_found_link 의 경로`).toBe(DRAW_PATH);
   const body = screen.bodyText();
   for (const grade of GRADES) expect(body.split(GRADE_NAMES[grade]).length - 1, `${label} 화면 글에 나온 단계 이름 ${GRADE_NAMES[grade]} 횟수`).toBe(0);
-  for (const name of ["02.grade_name", "02.result_art", "02.reading", "02.save_image", "02.share_box", "02.redraw", "02.saju_cta"]) {
+  for (const name of ["02.grade_name", "02.result_art", "02.reading", "02.save_image", "02.share_box", "02.redraw", "02.main_path"]) {
     expect(screen.all(key(name)), `${label} ${name} 개수`).toHaveLength(0);
   }
 }
