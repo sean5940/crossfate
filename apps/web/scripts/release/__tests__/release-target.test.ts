@@ -25,8 +25,20 @@ const CONFIG: ReleaseConfig = {
   productionOrigin: "https://crossfate.app",
   previewOrigin: "https://crossfate-preview.example.workers.dev",
   previewEnv: "preview",
+  productionWorker: "crossfate",
   d1: { production: "crossfate-db", preview: "crossfate-preview-db" },
 };
+
+type HttpReply = { ok: boolean; status: number; body: unknown };
+
+function fakeHttp(reply: HttpReply) {
+  const requests: Array<{ url: string; headers: Record<string, string> }> = [];
+  const http = (url: string, init: { headers: Record<string, string> }) => {
+    requests.push({ url, headers: init.headers });
+    return Promise.resolve({ ok: reply.ok, status: reply.status, json: () => Promise.resolve(reply.body) });
+  };
+  return { http, requests };
+}
 
 interface Call {
   command: string;
@@ -75,8 +87,80 @@ describe("cloudflare target", () => {
     expect(calls[0]?.args).toEqual(["pnpm", "exec", "opennextjs-cloudflare", "deploy", "--tag", "merge-sha"]);
     expect(calls.some((call) => call.args.includes("build"))).toBe(false);
     expect(Object.keys(target).sort()).toEqual(
-      ["activate", "activeDeployment", "applyMigrations", "deployPreview", "listPendingMigrations", "promote", "recordRewindPoint", "whoami"].sort(),
+      [
+        "activate",
+        "activeDeployment",
+        "applyMigrations",
+        "deployPreview",
+        "listPendingMigrations",
+        "previewUrlsEnabled",
+        "promote",
+        "recordRewindPoint",
+        "uploadCandidate",
+        "whoami",
+      ].sort(),
     );
+  });
+
+  it("트래픽 없는 운영 버전은 빌드 없이 opennext upload 로 커밋 꼬리표를 달아 올린다", async () => {
+    const { target, calls } = makeTarget([
+      { stdout: "Uploaded crossfate (3.1 sec)\nWorker Version ID: 11111111-2222-3333-4444-555555555555\n" },
+    ]);
+
+    expect(await target.uploadCandidate("merge-sha")).toEqual({ versionId: "11111111-2222-3333-4444-555555555555" });
+    expect(calls[0]?.args).toEqual(["pnpm", "exec", "opennextjs-cloudflare", "upload", "--tag", "merge-sha"]);
+    expect(calls.some((call) => call.args.includes("deploy") || call.args.includes("build") || call.args.includes("--env"))).toBe(false);
+  });
+
+  it("트래픽 없는 운영 버전 id 를 못 읽거나 미리보기 주소가 찍히거나 명령이 실패하면 throw 한다", async () => {
+    await expect(makeTarget([{ stdout: "Uploaded crossfate" }]).target.uploadCandidate("c")).rejects.toThrow("버전 id");
+    const withPreview = "Worker Version ID: 11111111-2222-3333-4444-555555555555\nVersion Preview URL: https://11111111-crossfate.x.workers.dev\n";
+    await expect(makeTarget([{ stdout: withPreview }]).target.uploadCandidate("c")).rejects.toThrow("미리보기 주소");
+    await expect(makeTarget([{ code: 1, stderr: "denied" }]).target.uploadCandidate("c")).rejects.toThrow("denied");
+  });
+
+  it("버전 미리보기 설정은 운영 Worker 를 토큰으로 읽고 previews_enabled 를 돌려준다", async () => {
+    for (const previews of [true, false]) {
+      const { http, requests } = fakeHttp({
+        ok: true,
+        status: 200,
+        body: { success: true, result: { subdomain: { enabled: true, previews_enabled: previews } } },
+      });
+      const target = createCloudflareReleaseTarget({
+        runner: fakeRunner([]).runner,
+        config: CONFIG,
+        env: { CLOUDFLARE_API_TOKEN: "tok", CLOUDFLARE_ACCOUNT_ID: "acct" },
+        cwd: "/web",
+        http,
+      });
+
+      expect(await target.previewUrlsEnabled()).toBe(previews);
+      expect(requests[0]?.url).toBe("https://api.cloudflare.com/client/v4/accounts/acct/workers/workers/crossfate");
+      expect(requests[0]?.headers.Authorization).toBe("Bearer tok");
+    }
+  });
+
+  it("버전 미리보기 설정을 읽지 못하면 throw 하고 토큰을 오류에 싣지 않는다", async () => {
+    const bad = [
+      { env: { CLOUDFLARE_ACCOUNT_ID: "acct" }, reply: { ok: true, status: 200, body: {} } },
+      { env: { CLOUDFLARE_API_TOKEN: "tok-secret", CLOUDFLARE_ACCOUNT_ID: "acct" }, reply: { ok: false, status: 403, body: { success: false } } },
+      { env: { CLOUDFLARE_API_TOKEN: "tok-secret", CLOUDFLARE_ACCOUNT_ID: "acct" }, reply: { ok: true, status: 200, body: { success: true, result: {} } } },
+    ];
+    for (const item of bad) {
+      const target = createCloudflareReleaseTarget({
+        runner: fakeRunner([]).runner,
+        config: CONFIG,
+        env: item.env,
+        cwd: "/web",
+        http: fakeHttp(item.reply).http,
+      });
+      const message = await target.previewUrlsEnabled().then(
+        () => "읽었다",
+        (error: unknown) => (error instanceof Error ? error.message : String(error)),
+      );
+      expect(message).toContain("버전 미리보기");
+      expect(message).not.toContain("tok-secret");
+    }
   });
 
   it("cloudflare target runs migrations on the remote database without prompts", async () => {

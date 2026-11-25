@@ -31,6 +31,9 @@ describe("release shared values", () => {
       promote: "운영 반영",
       watch: "운영 감시",
       rollback: "코드 되돌림",
+      candidate_upload: "트래픽 없는 운영 버전 올리기",
+      production_read: "운영 판과 남은 이관 읽기",
+      expect_check: "승인 값 대조",
     });
     expect(RELEASE_OUTCOME_LABELS_KO).toEqual({
       live: "운영 반영 끝",

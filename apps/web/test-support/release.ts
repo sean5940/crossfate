@@ -6,7 +6,8 @@
  */
 
 import type { Clock } from "../server/time.ts";
-import type { ReleaseDeps, ReleaseInput } from "../scripts/release/run.ts";
+import type { ReleaseInput } from "../scripts/release/run.ts";
+import type { MigrationJournalEntry, StageDeps } from "../scripts/release/stages.ts";
 import type {
   DeploymentInfo,
   ReleaseConfig,
@@ -39,19 +40,39 @@ export interface ReleaseWorldOptions {
   whoami?: boolean;
   /** 기본 null. */
   configAccountId?: string | null;
+  /** 운영 Worker 의 버전 미리보기 주소 설정. `error` 면 읽기가 throw 한다. 기본 false(꺼짐). */
+  previewUrls?: boolean | "error";
+  /** 트래픽 없는 운영 버전 올리기가 throw 한다. */
+  failUpload?: boolean;
+  /** 참을 돌려주는 버전으로는 `activate` 가 throw 한다. */
+  failActivate?: (versionId: string) => boolean;
+  /** 대역이 던지는 오류 글 끝에 붙는다. 비밀 값이 기록에 새는지 볼 때 쓴다. */
+  errorDetail?: string;
+}
+
+export interface FakeCall {
+  method: keyof ReleaseTarget;
+  stage: ReleaseStage | null;
+  at: string;
+  /** `activate`·`uploadCandidate`·`deployPreview` 에 넘긴 값이다. 나머지는 null. */
+  arg: string | null;
 }
 
 export interface FakeReleaseTarget extends ReleaseTarget {
-  calls(): ReadonlyArray<{ method: keyof ReleaseTarget; stage: ReleaseStage | null; at: string }>;
+  calls(): ReadonlyArray<FakeCall>;
   previewDeploys(): number;
   /** 운영 D1 되감기 횟수. `ReleaseTarget` 에 되감기가 없어 늘 0 이다. */
   rewinds(): number;
+  /** `failMigration` 을 거둔다. 고친 뒤 다시 도는 경우를 흉내 낸다. */
+  heal(): void;
 }
 
 export interface ReleaseTestWorld {
   target: FakeReleaseTarget;
   clock: Clock;
-  deps: ReleaseDeps;
+  deps: StageDeps;
+  /** `deps.build` 를 부른 횟수. */
+  builds(): number;
   input(overrides?: Partial<ReleaseInput>): ReleaseInput;
 }
 
@@ -62,6 +83,7 @@ const TEST_CONFIG: ReleaseConfig = {
   productionOrigin: "https://crossfate.app",
   previewOrigin: "https://crossfate-preview.test",
   previewEnv: "preview",
+  productionWorker: "crossfate",
   d1: { production: "crossfate-db", preview: "crossfate-preview-db" },
 };
 
@@ -72,11 +94,15 @@ export function createReleaseTestWorld(options: ReleaseWorldOptions = {}): Relea
     nowMs += ms;
   };
 
-  const callLog: Array<{ method: keyof ReleaseTarget; stage: ReleaseStage | null; at: string }> = [];
-  const record = (method: keyof ReleaseTarget, stage: ReleaseStage | null = null): void => {
+  const callLog: FakeCall[] = [];
+  const record = (method: keyof ReleaseTarget, stage: ReleaseStage | null = null, arg: string | null = null): void => {
     tick();
-    callLog.push({ method, stage, at: clock.now().toISOString() });
+    callLog.push({ method, stage, at: clock.now().toISOString(), arg });
   };
+  const detail = options.errorDetail === undefined ? "" : ` ${options.errorDetail}`;
+  let failMigration = options.failMigration ?? null;
+  let buildCount = 0;
+  const journal = new Map<string, MigrationJournalEntry>();
 
   const pendingByStage: Record<ReleaseStage, string[]> = {
     production: [...(options.pending ?? [])],
@@ -97,7 +123,7 @@ export function createReleaseTestWorld(options: ReleaseWorldOptions = {}): Relea
       return Promise.resolve(options.whoami ?? false);
     },
     deployPreview(commit) {
-      record("deployPreview", "preview");
+      record("deployPreview", "preview", commit);
       previewDeployCount += 1;
       return Promise.resolve({
         versionId: `preview-${previewDeployCount}-${commit}`,
@@ -113,8 +139,8 @@ export function createReleaseTestWorld(options: ReleaseWorldOptions = {}): Relea
       const list = pendingByStage[stage];
       while (list.length > 0) {
         const name = list[0] as string;
-        if (stage === "production" && options.failMigration === name) {
-          return Promise.resolve({ ok: false, error: `이관 ${name} 적용에 실패했다` });
+        if (stage === "production" && failMigration === name) {
+          return Promise.resolve({ ok: false, error: `이관 ${name} 적용에 실패했다${detail}` });
         }
         list.shift();
       }
@@ -122,7 +148,7 @@ export function createReleaseTestWorld(options: ReleaseWorldOptions = {}): Relea
     },
     recordRewindPoint() {
       record("recordRewindPoint", "production");
-      if (options.failRewindPoint) return Promise.reject(new Error("되감기 지점을 읽지 못했다"));
+      if (options.failRewindPoint) return Promise.reject(new Error(`되감기 지점을 읽지 못했다${detail}`));
       bookmarkCounter += 1;
       return Promise.resolve(`bookmark-${bookmarkCounter}`);
     },
@@ -139,15 +165,37 @@ export function createReleaseTestWorld(options: ReleaseWorldOptions = {}): Relea
       return Promise.resolve({ ...next });
     },
     activate(versionId) {
-      record("activate", "production");
+      record("activate", "production", versionId);
+      if (options.failActivate?.(versionId)) {
+        return Promise.reject(new Error(`버전 ${versionId} 을 운영에 내지 못했다${detail}`));
+      }
       const found = history.get(versionId);
       if (!found) return Promise.reject(new Error(`알 수 없는 버전이다: ${versionId}`));
       active = found;
       return Promise.resolve();
     },
+    uploadCandidate(commit) {
+      record("uploadCandidate", "production", commit);
+      if (options.failUpload) return Promise.reject(new Error(`후보 버전을 올리지 못했다${detail}`));
+      versionCounter += 1;
+      const next: DeploymentInfo = { versionId: `cand-${versionCounter}`, commit };
+      // 트래픽 없는 버전이라 활성 판은 그대로다.
+      history.set(next.versionId, next);
+      return Promise.resolve({ versionId: next.versionId });
+    },
+    previewUrlsEnabled() {
+      record("previewUrlsEnabled", "production");
+      if (options.previewUrls === "error") {
+        return Promise.reject(new Error(`버전 미리보기 설정을 읽지 못했다${detail}`));
+      }
+      return Promise.resolve(options.previewUrls ?? false);
+    },
     calls: () => callLog.map((entry) => ({ ...entry })),
     previewDeploys: () => previewDeployCount,
     rewinds: () => 0,
+    heal() {
+      failMigration = null;
+    },
   };
 
   const smokeOptions = options.smoke ?? {};
@@ -162,7 +210,7 @@ export function createReleaseTestWorld(options: ReleaseWorldOptions = {}): Relea
   );
   const probe = createFakeWatchProbe(options.prodStatus, tick);
 
-  const deps: ReleaseDeps = {
+  const deps: StageDeps = {
     target,
     smoke,
     probe,
@@ -176,15 +224,27 @@ export function createReleaseTestWorld(options: ReleaseWorldOptions = {}): Relea
     configAccountId: options.configAccountId ?? null,
     build() {
       tick();
+      buildCount += 1;
       return Promise.resolve();
     },
     log() {},
+    journal: {
+      read(commit, version) {
+        const entry = journal.get(`${commit}/${version}`);
+        return Promise.resolve(entry === undefined ? null : { ...entry });
+      },
+      write(entry) {
+        journal.set(`${entry.commit}/${entry.version}`, { ...entry });
+        return Promise.resolve();
+      },
+    },
   };
 
   return {
     target,
     clock,
     deps,
+    builds: () => buildCount,
     input(overrides = {}) {
       return {
         mergeCommit: "merge",

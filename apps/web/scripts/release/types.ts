@@ -16,7 +16,10 @@ export type ReleaseStep =
   | "migrate"
   | "promote"
   | "watch"
-  | "rollback";
+  | "rollback"
+  | "candidate_upload"
+  | "production_read"
+  | "expect_check";
 
 export const RELEASE_STEP_LABELS_KO: Record<ReleaseStep, string> = {
   doctor: "사전 점검",
@@ -28,6 +31,9 @@ export const RELEASE_STEP_LABELS_KO: Record<ReleaseStep, string> = {
   promote: "운영 반영",
   watch: "운영 감시",
   rollback: "코드 되돌림",
+  candidate_upload: "트래픽 없는 운영 버전 올리기",
+  production_read: "운영 판과 남은 이관 읽기",
+  expect_check: "승인 값 대조",
 };
 
 export type ReleaseOutcome = "live" | "halted" | "self_rollback" | "rollback_failed";
@@ -43,6 +49,8 @@ export interface ReleaseConfig {
   productionOrigin: string;
   previewOrigin: string;
   previewEnv: string;
+  /** 운영 Worker 이름(`wrangler.jsonc` 의 `name`). 버전 미리보기 설정을 읽을 때 쓴다. */
+  productionWorker: string;
   d1: { production: string; preview: string };
 }
 
@@ -70,4 +78,11 @@ export interface ReleaseTarget {
   promote(commit: string): Promise<DeploymentInfo>;
   /** 그 버전을 운영 활성으로 한다(코드만). 실패하면 throw 한다. */
   activate(versionId: string): Promise<void>;
+  /**
+   * 빌드 산출물을 운영 Worker 에 트래픽 없는 버전으로 올린다(꼬리표 커밋). 운영 트래픽·cron·routes 를
+   * 바꾸지 않는다. 버전 id 를 읽지 못하면 throw 한다.
+   */
+  uploadCandidate(commit: string): Promise<{ versionId: string }>;
+  /** 운영 Worker 의 버전 미리보기 주소가 켜져 있는가. 읽지 못하면 throw 한다. */
+  previewUrlsEnabled(): Promise<boolean>;
 }

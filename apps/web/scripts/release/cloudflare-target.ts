@@ -16,8 +16,19 @@ export interface CommandRunner {
   ): Promise<{ code: number; stdout: string; stderr: string }>;
 }
 
+/** 바깥 HTTP 요청 하나. 시험은 대역을 넣는다. 기본은 전역 `fetch` 다. */
+export type HttpGet = (
+  url: string,
+  init: { headers: Record<string, string> },
+) => Promise<{ ok: boolean; status: number; json(): Promise<unknown> }>;
+
 const MIGRATION_FILE = /\b\d{4}_[A-Za-z0-9_-]+\.sql\b/g;
 const VERSION_ID = /Current Version ID:\s*([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i;
+/** `wrangler versions upload`(opennext `upload` 이 부른다)가 찍는 줄이다(wrangler 4.139 `versionsUpload`). */
+const UPLOADED_VERSION_ID = /Worker Version ID:\s*([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i;
+/** 운영 Worker 의 버전 미리보기가 켜져 있을 때만 wrangler 가 찍는 줄이다. */
+const VERSION_PREVIEW_URL = /Version Preview URL:/i;
+const CLOUDFLARE_API = "https://api.cloudflare.com/client/v4";
 
 /**
  * `wrangler d1 migrations list` 출력에서 아직 적용하지 않은 이관 파일 이름을 번호 순으로 뽑는다.
@@ -124,8 +135,10 @@ export function createCloudflareReleaseTarget(options: {
   config: ReleaseConfig;
   env: Readonly<Record<string, string | undefined>>;
   cwd: string;
+  http?: HttpGet;
 }): ReleaseTarget {
   const { runner, config, env, cwd } = options;
+  const http: HttpGet = options.http ?? ((url, init) => fetch(url, init));
 
   const wrangler = (args: readonly string[], extraEnv: Record<string, string> = {}) =>
     runner.run("corepack", ["pnpm", "exec", "wrangler", ...args], { cwd, env: { ...env, ...extraEnv } });
@@ -212,6 +225,41 @@ export function createCloudflareReleaseTarget(options: {
         }
       }
       throw new Error(`코드 되돌림 실패: ${failures.join(" ; ")}`);
+    },
+
+    async uploadCandidate(commit) {
+      // 다시 빌드하지 않는다. opennext `upload` 은 `wrangler versions upload` 로 트래픽 없는 버전만 만든다.
+      // `--env` 를 주지 않아 운영 Worker 에 올라간다. 트래픽·cron·routes 는 `versions deploy`·`deploy` 만 바꾼다.
+      const result = await opennext(["upload", "--tag", commit]);
+      if (result.code !== 0) throw new Error(`트래픽 없는 운영 버전 올리기 실패: ${lastMessage(result)}`);
+      const output = `${result.stdout}\n${result.stderr}`;
+      if (VERSION_PREVIEW_URL.test(output)) {
+        throw new Error("운영 Worker 의 버전 미리보기 주소가 켜져 있어 올린 버전이 공개 주소를 받았다. 승인에 쓰지 않는다");
+      }
+      const versionId = UPLOADED_VERSION_ID.exec(output)?.[1];
+      if (versionId === undefined) throw new Error("트래픽 없는 운영 버전 id 를 출력에서 읽지 못했다");
+      return { versionId };
+    },
+
+    async previewUrlsEnabled() {
+      // wrangler 4.139 가 버전을 올린 뒤 같은 값을 읽는 API 다(`getWorkerSubdomain`). 읽기만 한다.
+      const token = env.CLOUDFLARE_API_TOKEN;
+      const account = env.CLOUDFLARE_ACCOUNT_ID;
+      if (token === undefined || token === "" || account === undefined || account === "") {
+        throw new Error("CLOUDFLARE_API_TOKEN·CLOUDFLARE_ACCOUNT_ID 가 없어 버전 미리보기 설정을 읽지 못했다");
+      }
+      const url = `${CLOUDFLARE_API}/accounts/${account}/workers/workers/${config.productionWorker}`;
+      const response = await http(url, { headers: { Authorization: `Bearer ${token}` } });
+      const body = (await response.json().catch(() => null)) as {
+        success?: unknown;
+        result?: { subdomain?: { previews_enabled?: unknown } | null } | null;
+      } | null;
+      const subdomain = body?.result?.subdomain;
+      if (!response.ok || body?.success !== true || subdomain === null || typeof subdomain !== "object") {
+        throw new Error(`버전 미리보기 설정을 읽지 못했다: 응답 ${response.status}`);
+      }
+      // wrangler 와 같게 칸이 없으면 꺼짐으로 읽는다.
+      return subdomain.previews_enabled === true;
     },
   };
 }
