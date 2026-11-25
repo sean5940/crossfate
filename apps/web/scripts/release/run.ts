@@ -55,7 +55,7 @@ export interface ReleaseResult {
   report: string[];
 }
 
-function emptyDeployed(input: Pick<ReleaseInput, "mergeCommit" | "mergeCommitAt">, now: Date): ReleaseDeployedRecord {
+export function emptyDeployed(input: Pick<ReleaseInput, "mergeCommit" | "mergeCommitAt">, now: Date): ReleaseDeployedRecord {
   return {
     record: "release_deployed",
     mergeCommit: input.mergeCommit,
@@ -89,7 +89,7 @@ function errorText(error: unknown): string {
  * 저장소 `.env.production` 의 `KEY=VALUE` 줄을 읽는다. 빌드가 읽는 비밀 아닌 값이라 필수 값 검사에
  * 합친다. 파일이 없거나 못 읽으면 빈 값이고 검사가 빠진 이름을 댄다.
  */
-function readEnvProduction(): Record<string, string> {
+export function readEnvProduction(): Record<string, string> {
   const out: Record<string, string> = {};
   try {
     const text = readFileSync(new URL("../../.env.production", import.meta.url), "utf8");
@@ -106,7 +106,7 @@ function readEnvProduction(): Record<string, string> {
   return out;
 }
 
-interface MigrateCore {
+export interface MigrateCore {
   exitCode: 0 | 1;
   migration: ReleaseMigrationRecord | null;
   /** 실패했을 때 어느 단계였는지와 사유다. */
@@ -116,11 +116,16 @@ interface MigrateCore {
   migrateEndedAt: string | null;
 }
 
-/** 2.5 전부다. `runMigrateStep` 과 `runRelease` 가 같은 이 함수를 쓴다. throw 하지 않는다. */
-async function migrateCore(
+/**
+ * 2.5 전부다. `runMigrateStep`·`runRelease`·운영 단계(`runPromoteStage`)가 같은 이 함수를 쓴다. throw 하지 않는다.
+ * `expected` 를 주면 읽은 남은 이관 목록이 그것과 글자까지 같을 때만 되감기 지점을 기록하고 적용한다.
+ * 다르면 아무것도 적용하지 않는다. 승인 목록 밖의 이관이 운영 D1 에 들어가지 않게 한다.
+ */
+export async function migrateCore(
   input: Pick<ReleaseInput, "mergeCommit" | "declaredMigrations">,
   deps: Pick<ReleaseDeps, "target" | "clock" | "env" | "log">,
   codeAlreadyLive: boolean,
+  expected: readonly string[] | null = null,
 ): Promise<MigrateCore> {
   const { target, clock } = deps;
   const emit = (record: ReleaseMigrationRecord): void => {
@@ -135,6 +140,18 @@ async function migrateCore(
       exitCode: 1,
       migration: null,
       failure: { step: "rewind_point", reason: `아직 적용하지 않은 이관을 읽지 못했다: ${errorText(error)}` },
+      rewindEndedAt: null,
+      migrateEndedAt: null,
+    };
+  }
+  if (expected !== null && (pending.length !== expected.length || pending.some((name, i) => name !== expected[i]))) {
+    return {
+      exitCode: 1,
+      migration: null,
+      failure: {
+        step: "rewind_point",
+        reason: `남은 이관(${pending.join(", ") || "없음"})이 승인 목록(${expected.join(", ") || "없음"})과 달라 적용하지 않았다`,
+      },
       rewindEndedAt: null,
       migrateEndedAt: null,
     };

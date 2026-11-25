@@ -16,6 +16,8 @@
     "release:run": "node --experimental-strip-types scripts/release/cli.ts run",
     "release:doctor": "node --experimental-strip-types scripts/release/cli.ts doctor",
     "release:migrate": "node --experimental-strip-types scripts/release/cli.ts migrate",
+    "release:dev": "node --experimental-strip-types scripts/release/cli.ts dev",
+    "release:promote": "node --experimental-strip-types scripts/release/cli.ts promote",
     "omikuji:previews": "node --import \"data:text/javascript,import { register } from 'node:module'; import { pathToFileURL } from 'node:url'; register('./scripts/ops/alias-hook.mjs', pathToFileURL('./'));\" scripts/omikuji-preview/render.mts",
     "omikuji:ink": "node --import \"data:text/javascript,import { register } from 'node:module'; import { pathToFileURL } from 'node:url'; register('./scripts/ops/alias-hook.mjs', pathToFileURL('./'));\" scripts/omikuji-ink/render.mts",
     "omikuji:sounds": "node --import \"data:text/javascript,import { register } from 'node:module'; import { pathToFileURL } from 'node:url'; register('./scripts/ops/alias-hook.mjs', pathToFileURL('./'));\" scripts/omikuji-sound/render.mts"
