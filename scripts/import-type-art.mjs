@@ -27,10 +27,16 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFi
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
 /** 유형 키와 그림 이름 쌍을 코드에 적힌 차례대로 읽는다. */
 function typeArtPairs() {
-  const src = readFileSync(path.join("packages", "narrate", "src", "typeNames.ts"), "utf8");
-  return [...src.matchAll(/"([^"]+)": "([a-z-]+)\.\w+",/g)].map((m) => ({ key: m[1], name: m[2] }));
+  const src = readFileSync(path.join(REPO_ROOT, "packages", "narrate", "src", "typeNames.ts"), "utf8");
+  const pairs = [...src.matchAll(/"([^"]+)": "([a-z-]+)\.\w+",/g)].map((m) => ({ key: m[1], name: m[2] }));
+  if (pairs.length !== 32) {
+    throw new Error(`유형 이름 대응에서 ${pairs.length} 쌍을 읽었습니다. 32 쌍이어야 합니다(typeNames.ts 의 TYPE_ART 꼴이 바뀌었는지 보세요).`);
+  }
+  return pairs;
 }
 
 /** 파스텔 토큰 값을 소문자로 읽는다. 정본은 `apps/web/lib/design/pastel-tokens.ts` 다. */
@@ -73,10 +79,6 @@ const FORBIDDEN = [
 /** 폴더의 그림을 검사하고 통과하면 SVG 와 두 해시를 쓴다. 저장소 루트를 cwd 로 가정한다. */
 function runImport(sourceDir) {
   const pairs = typeArtPairs();
-  if (pairs.length !== 32) {
-    console.error(`유형 이름 대응에서 ${pairs.length} 쌍을 읽었습니다. 32 쌍이어야 합니다(typeNames.ts 의 TYPE_ART 꼴이 바뀌었는지 보세요).`);
-    process.exit(1);
-  }
   const allowed = new Set(pastelTokenValues());
   const outDir = path.join("apps", "web", "public", "types");
   mkdirSync(outDir, { recursive: true });
@@ -143,15 +145,76 @@ function runImport(sourceDir) {
   console.log(`그림 해시: ${version}\n`);
 }
 
+const MANIFEST_PATH = path.join("apps", "web", "lib", "design", "type-art.manifest.json");
+const ART_VERSION_PATH = path.join("apps", "web", "lib", "artVersion.ts");
+const FORMATS = ["webp", "jpg"];
+
+/** 파일 머리로 형식을 본다. 그림을 디코딩하지 않는다. */
+function hasFormatHead(bytes, format) {
+  if (format === "jpg") return bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  return bytes.length >= 12 && bytes.toString("latin1", 0, 4) === "RIFF" && bytes.toString("latin1", 8, 12) === "WEBP";
+}
+
+function sha256Hex(bytes) {
+  return createHash("sha256").update(bytes).digest("hex");
+}
+
+/** 폴더의 그림 64장을 읽어 검사한다. 하나라도 빠지거나 머리가 틀리면 던진다. */
+function readArt(dir) {
+  const problems = [];
+  const art = [];
+  for (const { key, name } of typeArtPairs()) {
+    const entry = { key, name, bytes: {} };
+    for (const format of FORMATS) {
+      const file = path.join(dir, `${name}.${format}`);
+      if (!existsSync(file)) {
+        problems.push(`${name}.${format}: 없다`);
+        continue;
+      }
+      const bytes = readFileSync(file);
+      if (!hasFormatHead(bytes, format)) problems.push(`${name}.${format}: 파일 머리가 ${format} 가 아니다`);
+      entry.bytes[format] = bytes;
+    }
+    art.push(entry);
+  }
+  if (problems.length > 0) throw new Error(`그림 폴더 ${dir} 를 쓸 수 없습니다.\n  ${problems.join("\n  ")}`);
+  return art;
+}
+
+/**
+ * 그림 묶음의 해시다. 래스터 시절 판의 식 그대로 폴더의 webp·jpg 를 이름 차례로 이름과 내용을 이어 sha256 한 앞 10자다.
+ */
+function artVersionOf(dir) {
+  const hash = createHash("sha256");
+  for (const f of readdirSync(dir).filter((f) => /\.(webp|jpg)$/.test(f)).sort()) {
+    hash.update(f);
+    hash.update(readFileSync(path.join(dir, f)));
+  }
+  return hash.digest("hex").slice(0, 10);
+}
+
 /**
  * 폴더의 그림으로 스크립트가 쓸 파일 내용을 계산만 한다(아무것도 쓰지 않는다).
- * 아직 스텁이라 빈 결과를 돌려준다. 실제 계산은 TASK-1 이 채운다.
+ * `files[].path` 는 저장소 루트 기준이다. cwd 와 상관없이 같은 값을 낸다.
  * @param {string} dir 그림 폴더
  * @returns {Promise<{ manifest: Record<string, unknown>, artVersion: string, files: { path: string, content: string }[] }>}
  */
 export async function buildTypeArtOutputs(dir) {
-  void dir;
-  return { manifest: {}, artVersion: "", files: [] };
+  const art = readArt(dir);
+  const manifest = {};
+  for (const { key, bytes } of art) {
+    manifest[key] = { webp: sha256Hex(bytes.webp), jpg: sha256Hex(bytes.jpg) };
+  }
+  const artVersion = artVersionOf(dir);
+  const versionBefore = readFileSync(path.join(REPO_ROOT, ART_VERSION_PATH), "utf8");
+  const files = [
+    { path: MANIFEST_PATH.split(path.sep).join("/"), content: `${JSON.stringify(manifest, null, 2)}\n` },
+    {
+      path: ART_VERSION_PATH.split(path.sep).join("/"),
+      content: versionBefore.replace(/ART_VERSION = "[^"]*"/, `ART_VERSION = "${artVersion}"`),
+    },
+  ];
+  return { manifest, artVersion, files };
 }
 
 /** 이 파일을 직접 실행했을 때만 참이다. 다른 모듈이나 시험이 import 하면 거짓이다. */
