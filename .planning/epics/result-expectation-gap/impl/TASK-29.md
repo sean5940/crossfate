@@ -93,10 +93,11 @@ superseded-by: null
   - head 첫 실행: 1864건 중 통과 1847·실패 17·skip 0. TC-003 이 실패 목록에서 빠지고 `TC-epic-20261104-001`(`task5-result.test.ts`)·`TC-epic-20261104-009`(`task5-entry.test.ts`)가 더해졌다. 둘 다 실패 메시지가 `beforeEach` 의 `STACK_TRACE_ERROR`(훅 10초 시간 초과)다.
   - 두 파일만 head 에서 다시 돌리면 둘 다 통과했다(`task5-result.test.ts` 6건, `task5-entry.test.ts` 5건). 두 파일은 이 PR 이 바꾼 파일을 import 하지 않는다. 그래서 head 의 실패 목록은 base 에서 TC-003 하나를 뺀 15건으로 본다.
   - `prior-acceptance.test.ts`(`TC-epic-20261104-034`): base·head 모두 failed. head 단독 실행의 실패 목록은 TC-035(`page-chunks.test.ts`)·TC-036(`wide-layout.test.ts`) 둘이다. base 에서는 TC-003 이 더해진 셋이었다(TASK-28 6절). 처음 펼침 몫이 풀렸고 둘은 TASK-27·TASK-25 몫이다.
-- 게이트 래퍼(V7): `gate_verify.sh --base origin/epic/result-expectation-gap` 가 `GATE_VERIFY_RESULT=green checks=4` 였다. task 모드라 설치·관련 단위 시험(`vitest run --changed`, acceptance 제외)·타입 검사·린트를 돌았다. 전체 단위 시험과 빌드는 래퍼가 빼고 에픽 머지 PR 의 필수 CI 가 돈다. 바뀐 파일이 인수 시험 둘과 문서 하나라 두 명령의 입력은 base 와 같다.
+- 게이트 래퍼(V7): `gate_verify.sh --base origin/epic/result-expectation-gap` 가 `GATE_VERIFY_RESULT=green checks=4` 였다. task 모드라 설치·관련 단위 시험(`vitest run --changed`, acceptance 제외)·타입 검사·린트를 돌았다. 전체 단위 시험과 빌드는 래퍼가 빼고 이 PR 과 에픽 머지 PR 의 CI job `CIC-0001`(머지 기준, 브랜치 보호로 강제되지는 않는다)이 돈다. 그래서 V7 다섯 명령 가운데 그 둘은 이 세션에서 직접 확인하지 않았다. 바뀐 파일이 인수 시험 둘과 문서 하나라 두 명령의 입력은 base 와 같다.
 - 인수 시험 리포트: `.worktrees/wt-result-expectation-gap-TASK-29.{base,head}-acc.json`, `.worktrees/wt-result-expectation-gap-TASK-29.{base,head}-page-order.json`. 커밋하지 않는다.
 
 ## N. Notes
 
 - base 와 head 에서 모두 실패한 15건: `TC-epic-20261104-034`, `TC-epic-20261115-i2-002`·`003`·`004`·`007`, `TC-epic-20261116-i2-005`·`008`, `TC-result-expectation-gap-035`·`036`, `TC-epic-20261119-001`·`002`·`014`·`015`·`016`·`017`.
-- 성별 없는 입력의 대운 구획은 「모든 결과」 렌더에서 기대 목록(문장이 1개 이상인 구획만)과 화면 제목 원소를 견주는 단언이 덮는다. 빈 구획 변형(`R_EMPTY_SECTION`)도 같은 규칙을 본다.
+- 성별 없는 입력의 대운 구획(코드 id `luck_flow`): `SELECTION_FIXTURE_INPUTS` 에서 `gender` 가 없는 입력 20건(`r-reg-t01` 등)의 `ko` 창작자 렌더마다 대운 구획 제목의 `02.section_toggle` 이 0건이고 렌더가 오류 없이 끝났다. 성별 없는 입력이 없을 때 쓰는 `R_MAIN` 대운 비움 변형도 시험에 두었지만 지금 픽스처에서는 돌지 않는다(입력 목록이 정한다).
+- 리뷰 반영(첫 커밋 뒤): 펼침 갈래의 나머지 구획과 모두 접힘 갈래의 모든 구획에 `aria-expanded="false"` 와 본문 `hidden` 을 직접 단언했다. 성별 없는 입력의 대운 제목 0건 단언을 더했다. 성격 설명 본문 기대값이 운영 함수 `personalityBodySentences` 를 쓰는 점은 A2 대로 두었다. `R_OPEN` 에서 계획 식(특징 문장 앞 n 개를 뺀 나머지와 `others`)과 결과가 같다.

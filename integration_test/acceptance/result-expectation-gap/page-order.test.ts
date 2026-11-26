@@ -327,7 +327,11 @@ describe("접힘 처음 상태", () => {
         for (const shortKey of ["01.paid_slot", "03.reaction_list"]) {
           for (const element of findAllByKey(document, uxKey(shortKey))) expect.soft(isHidden(element), `${label} ${shortKey} 숨김 여부`).toBe(false);
         }
-        return { t, o, toggles, titles };
+        const bodyHidden = (toggle: Element) => {
+          const body = bodyOf(toggle);
+          return body !== null && isHidden(body);
+        };
+        return { t, o, toggles, titles, bodyHidden };
       };
 
       /** 펼침 갈래: 성격 설명 한 구획만 펼쳐져 있고 그 구획이 목록 첫 구획이다. */
@@ -338,11 +342,16 @@ describe("접힘 처음 상태", () => {
         const opened = view.toggles.filter((toggle) => toggle.getAttribute("aria-expanded") === "true");
         expect.soft(opened[0]?.textContent, `${label} 펼친 구획 제목`).toBe(personalityTitleOf(locale));
         expect.soft(view.toggles[0] === opened[0], `${label} 펼친 구획이 목록 첫 구획`).toBe(true);
+        // 그 밖의 모든 구획은 aria-expanded="false" 이고 본문에 hidden 이 있다
+        const rest = view.toggles.slice(1);
+        expect.soft(rest.filter((toggle) => toggle.getAttribute("aria-expanded") !== "false").length, `${label} 나머지 구획 중 aria-expanded 가 false 아닌 수`).toBe(0);
+        expect.soft(rest.filter((toggle) => !view.bodyHidden(toggle)).length, `${label} 나머지 구획 중 본문에 hidden 없는 수`).toBe(0);
       };
       /** 모두 접힘 갈래: 펼친 구획 0개, 모든 제목 aria-expanded="false" 다. */
       const expectClosedBranch = (label: string, view: ReturnType<typeof inspect>) => {
         expect.soft(view.o, `${label} 펼친 구획 수 o`).toBe(0);
         expect.soft(view.toggles.filter((toggle) => toggle.getAttribute("aria-expanded") !== "false").length, `${label} aria-expanded 가 false 아닌 제목 수`).toBe(0);
+        expect.soft(view.toggles.filter((toggle) => !view.bodyHidden(toggle)).length, `${label} 본문에 hidden 없는 구획 수`).toBe(0);
       };
 
       const counts = new Map<string, { t: number; o: number }>();
@@ -433,6 +442,14 @@ describe("접힘 처음 상태", () => {
 
     // 모든 결과의 렌더에서 문장 구획 본문에는 문장이 하나 이상 있고 구획 제목은 그 읽기의 기대 목록과 같다.
     // 대운 구획처럼 문장이 0개인 구획(성별 없는 입력)은 기대 목록에 들지 않아 그 제목을 요구하지 않는다.
+    // 대운 구획 코드 id 는 `luck_flow` 다(키 `decade`). 성별 없는 입력의 렌더에는 그 제목이 0건이어야 한다.
+    const { SELECTION_FIXTURE_INPUTS } = await import("@/server/results/selection-snapshot");
+    const genderless = new Set(SELECTION_FIXTURE_INPUTS.filter((entry) => entry.input.gender === undefined).map((entry) => `r-reg-${entry.id}`));
+    const luckTitle = entries
+      .flatMap((entry) => entry.readings.ko?.sections ?? [])
+      .find((section) => section.id === "luck_flow")?.title;
+    expect(luckTitle, "대운 구획 ko 제목").toBeDefined();
+    const genderlessChecked: string[] = [];
     const problems: string[] = [];
     for (const entry of entries) {
       const reading = found(entry.readings.ko, `${entry.id} ko 읽기`);
@@ -441,6 +458,10 @@ describe("접힘 처음 상태", () => {
       expect
         .soft(sorted(toggles.map((toggle) => toggle.textContent ?? "")), `${entry.id} 구획 제목 원소`)
         .toEqual(sorted(expectedTitles(reading, true, "ko")));
+      if (genderless.has(entry.id)) {
+        genderlessChecked.push(entry.id);
+        expect.soft(toggles.filter((toggle) => toggle.textContent === luckTitle).length, `${entry.id}(성별 없음) 대운 구획 제목 수`).toBe(0);
+      }
       for (const toggle of toggles) {
         const body = document.getElementById(toggle.getAttribute("aria-controls") ?? "");
         const sentenceCount = body === null ? 0 : findAllByKey(body, uxKey("02.section_sentence")).length;
@@ -450,5 +471,20 @@ describe("접힘 처음 상태", () => {
       close();
     }
     expect.soft(problems, "문장 없는 문장 구획 본문").toEqual([]);
+    console.log(`성별 없는 입력 렌더: ${genderlessChecked.length}건 (${genderlessChecked.join(", ")})`);
+
+    // READINGS 에 성별 없는 입력이 없으면 R_MAIN 의 대운 구획을 비운 변형이 그 경우를 대신한다.
+    if (genderlessChecked.length === 0) {
+      const noLuckId = withReading(mainId, (base) => ({
+        sections: base.sections.map((section) => (section.id === "luck_flow" && section.kind === "sentences" ? { ...section, sentences: [] } : section)),
+      }));
+      try {
+        const { document, close } = await renderDoc("ko", noLuckId, creatorContext(noLuckId));
+        expect.soft(textsByKey(document, uxKey("02.section_toggle")).filter((title) => title === luckTitle).length, "대운 구획을 비운 변형의 대운 제목 수").toBe(0);
+        close();
+      } finally {
+        resetReadingVariants();
+      }
+    }
   }, LONG_TIMEOUT);
 });
