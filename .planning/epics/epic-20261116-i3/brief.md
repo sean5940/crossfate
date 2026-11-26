@@ -2,14 +2,14 @@
 ---
 doc-type: design-doc
 template-version: design-doc/v1.0
-created: 2026-11-21
-last-reviewed: 2026-11-21
+created: 2026-11-27
+last-reviewed: 2026-11-27
 status: active
 project: crossfate
 stack: null
 epic-key: epic-20261116-i3
 input-docs:
-  - epics/epic-20261116-i3/approvals/DESIGN-epic-20261116-i3@05ba9e1645be9b0fe3a9638eea2c30a543584e4f.md
+  - epics/epic-20261116-i3/approvals/DESIGN-epic-20261116-i3@0c30636184dae9fa10c1b43bee2e0a43ca7ab55c.md
   - epics/epic-20261116-i3/approvals/PRD-epic-20261116-i3@1a26481135b1ad86f1d9f57861a40efd9ccb378a.md
 related: []
 supersedes: null
@@ -25,7 +25,7 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 | 단계 | 승인 ID | 승인 blob | 승인 기록 |
 |---|---|---|---|
 | S2 | PRD-epic-20261116-i3 | 1a26481135b1ad86f1d9f57861a40efd9ccb378a | epics/epic-20261116-i3/approvals/PRD-epic-20261116-i3@1a26481135b1ad86f1d9f57861a40efd9ccb378a.md |
-| S3 | DESIGN-epic-20261116-i3 | 05ba9e1645be9b0fe3a9638eea2c30a543584e4f | epics/epic-20261116-i3/approvals/DESIGN-epic-20261116-i3@05ba9e1645be9b0fe3a9638eea2c30a543584e4f.md |
+| S3 | DESIGN-epic-20261116-i3 | 0c30636184dae9fa10c1b43bee2e0a43ca7ab55c | epics/epic-20261116-i3/approvals/DESIGN-epic-20261116-i3@0c30636184dae9fa10c1b43bee2e0a43ca7ab55c.md |
 
 ## 2. S2 대상 파일
 
@@ -37,8 +37,8 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 
 | Product 경로 | blob |
 |---|---|
-| DESIGN.md | ea86fa1a1b67ff36e218eda2f3c3eecd85070efa |
-| decisions/adr/0049-close-i2-carryover.md | 28b6cbe7a44032df357ac6e98f2977a81fb69b5e |
+| DESIGN.md | 8df61968fa6a44dd973cd20e9c2500978ae67435 |
+| decisions/adr/0049-close-i2-carryover.md | 3fac932d380c60fd71ae4da38b93ae85b1ab2642 |
 | decisions/uxdr/0024-input-forms-field-first.md | de309360c22854d1fe2a0797cf721f3b843e1ec0 |
 | decisions/uxdr/0031-subtype-copy-in-place.md | fcad13700ca8b4c11f2cbccbb7e941fc75cd39bb |
 | decisions/uxdr/0037-reaction-slot-subtype.md | 4d051d7f3797123d08e1b84b815cfc92eed0c1a2 |
@@ -46,8 +46,8 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 | epics/epic-20261116-i3/analytics-spec.md | dc7b368605e1283b0fbab5e87b2f1070dddb4ab8 |
 | epics/epic-20261116-i3/criteria.json | 3925d34a0a84e9d02098e32065ed85f9c3fd9c5e |
 | epics/epic-20261116-i3/release.json | 405297ea9e9b97b4899f3f546728ce3fa0e41224 |
-| epics/epic-20261116-i3/test-plan.md | 6fd46a6958b7fa4912c089d597563dd7ceceba56 |
-| epics/epic-20261116-i3/ux/analysis.md | 9a73dbd2452f7c085be2aefd136879facf4963ed |
+| epics/epic-20261116-i3/test-plan.md | 0a4aa2f0a547a7cee7991914bf80b570a107ed59 |
+| epics/epic-20261116-i3/ux/analysis.md | a1499ed6ce6630678dfa6154219bfd7f428cb023 |
 | epics/epic-20261116-i3/ux/flows.json | 2901cecf5759b6a5077289cb4d782a369e974511 |
 | epics/epic-20261116-i3/ux/keys.md | aa17c51b184eeffa3818c77ec1a31d1bc7443543 |
 | epics/epic-20261116-i3/ux/screens/UX-epic-20261116-i3-01.default.png | 86a0cd522386fa1446692b01f5303e2f90d52b54 |
@@ -230,7 +230,7 @@ Decision 절 원문:
 
 ### 4.8 프로젝트 DESIGN.md
 
-- 출처: `DESIGN.md` (승인 blob `ea86fa1a1b67ff36e218eda2f3c3eecd85070efa`)
+- 출처: `DESIGN.md` (승인 blob `8df61968fa6a44dd973cd20e9c2500978ae67435`)
 
 원문:
 
@@ -434,6 +434,7 @@ Decision 절 원문:
 > - 대비(손 계산, 위 색 역할 표와 같은 식): text/card 14.74:1, text/ink 13.83:1, muted/ink 5.50:1(13~14px 안내), muted/ink-soft 5.11:1(눌리지 않는 버튼), ink/gold 4.91:1(주 버튼), card/gold-soft 7.52:1(낙관), gold/ink 4.91:1(본편 길 글자 링크), gold/card 5.24:1(링크 상자 주소), split/card 5.05:1(실패 안내 아이콘·테두리), border/card 3.45:1(게이지 홈·토글·보조 버튼 테두리). 모두 합격선(본문 4.5:1, 경계 3:1) 안이다.
 > - 넘침 방지(epic-20261119-i2, 폭 375·1280): 세 화면은 가로 넘침이 0 이다. 본문 열의 자식 flex·grid 칸은 `min-width: 0` 이고 문장은 `word-break: keep-all` 과 `overflow-wrap: anywhere` 를 함께 건다. 시조 줄은 줄바꿈을 허용해 어절 단위로 접히고 `white-space: nowrap` 을 쓰지 않는다. 수묵화는 판 너비 100%·`max-width: 100%`·2:1 이고 링크 상자 주소만 한 줄 말줄임이다. 산통은 `transform` 으로만 기울고 부모에 `overflow-x: clip` 을 둔다. 저장 이미지를 만들 틀은 문서 폭을 늘리지 않는다. 고정 px 폭·음수 margin·화면보다 넓은 이미지를 쓰지 않는다. 새 색을 더하지 않는다.
 > - 효과 시점(epic-20261119-i2): 효과음·진동·남은 횟수 갱신은 산통 연출(막대가 올라와 700ms 머문 구간)이 끝나 결과 단계로 넘어간 뒤 한 번씩 난다. 연출 중 「오늘 남은 뽑기 N번」 은 뽑기 전 값이다. 움직임 줄이기에서도 순서가 같고 오류·연결 끊김이면 효과도 갱신도 없다.
+> - 서비스 이름 줄(epic-20261119-i3, UXDR-0047): 사이트 틀(`[locale]/layout.tsx`)에 머리가 없어 세 화면 본문 열 맨 위에 「교차운세」 한 줄을 둔다. 제목 서체 17px 400 text(ink 위 13.83:1), 위아래 여백 10, 아래 line 1px 구분선, 그 아래 16 띄우고 각 화면의 첫 줄이 온다. 링크·버튼·`h1` 이 아니고 장밋빛·아이콘·로고 그림을 쓰지 않는다. 본문 열과 같은 왼쪽 기준선이다.
 > - 흉 결과(epic-20261119-i2): 소흉·중흉·대흉 결과 화면은 길과 같은 판이고 불태우기 낱말·가격·구매로 가는 링크·본편 안내와 본편 길이 없이 「오늘 해 볼 일」 한 줄과 저장·공유·다시 뽑기로 끝난다.
 >
 > ## 화면 규칙 (UI/UX 개선 기준)
@@ -511,6 +512,7 @@ Decision 절 원문:
 > | 뽑기 화면 바탕(epic-20261119) | 첫 화면 위쪽에 살구·라일락 번짐 빛 두 개 | 예. 이 판이 사이트 바탕으로 이미 깔고 있던 것인데 「유아틱하다」 는 평가가 이 화면들에 모였다. 모서리 번짐 얼룩은 AI 랜딩의 흔한 장식이다 | 세 화면에서 빛을 걷고 ink 한 색만 둔다(UXDR-0039). 사이트 다른 화면의 바탕 빛은 이 절 범위 밖이라 남는다 |
 > | 뽑기 버튼·게이지(epic-20261119) | 알약 56px 큰 버튼, 20px 굵은 알약 게이지, 장밋빛 옅은 면 보조 버튼 | 예. 둥글고 통통한 알약 키트가 유아틱한 인상의 주된 원인이다. 옅은 면 보조 버튼은 대비 4.24:1 미달이기도 하다 | 컨트롤 반경 8, 주 버튼 52, 게이지는 높이 8 의 가는 줄, 보조 행동은 border 테두리 버튼으로 바꿨다. 장밋빛은 주 버튼 하나에만 둔다 |
 > | 산통 그림(epic-20261119) | 귀여운 둥근 통 일러스트, 반짝이는 별, 흔들리는 폰 그림 | 예. 장식 그림이고 추측 시험에서 카테고리만 듣고 맞힌다 | 먹 한 색의 선 그림이다. 통은 곧은 옆선과 가는 띠 둘, 산가지 일곱. 별·반짝임·얼굴을 두지 않는다. 뽑혀 나온 막대 끝의 gold-soft 표지 하나만 색이 있고 그것은 「뽑힌 것」 이라는 뜻이다 |
+> | 뽑기 세 화면의 서비스 이름(epic-20261119-i3) | 제목 위 작은 장밋빛 라벨 「교차운세」, 또는 로고 그림 + 메뉴가 든 머리 띠 | 예. 제목 위 라벨은 눈썹 흔적(화면 규칙 4)이고 로고·메뉴 머리 띠는 어느 사이트에나 붙는 키트다. 메뉴는 흉 결과에 본편으로 가는 새 길도 만든다 | 본문 맨 위 text 색 글자 한 줄과 아래 line 하나만 둔다. 크기(17px)·색(본문과 같은 text)·구분선으로 제목과 다른 묶음임을 보인다. 링크로 두지 않는다(UXDR-0047) |
 > | 뽑기 연출(epic-20261119) | 화면 전체가 흔들리고 별이 터지는 효과, 진행 퍼센트 큰 숫자 | 예. 연출 키트 | 통 하나만 기울고 막대 하나가 올라온다. 길이는 2.4초 안팎이고 움직임 줄이기면 이동이 없다. 진행 숫자를 보이지 않는다 |
 >
 > 형제 프로젝트 견줌(2026-11-19, 입력 사본 `settings/sibling-colors.md`): 주 색 gold #b4475f(색상각 약 347° 의 장밋빛)는 형제의 보라 #6a2a8a, 청록 #0a6b57·#0b6e4f, 노랑 #f0be00, 남색 #2347a8 과 모두 다르다. 이번 판은 주 색을 바꾸지 않았다. 바탕 ink #fbf7f2 도 형제의 보라빛 #eae4f2, 흰색 #ffffff, 회녹색 #f3f6f4, 회청색 #e3e6e8·#f4f6fa 와 겹치지 않는 따뜻한 아이보리다.

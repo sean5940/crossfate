@@ -5,8 +5,8 @@ S4b 워커는 Product 를 읽지 못한다. 정본은 Product 이고 아래 해�
 
 ## 1. 원본
 
-- `epics/epic-20261116-i3/test-plan.md` / git_blob `6fd46a6958b7fa4912c089d597563dd7ceceba56` (1·2·4·5·N절 발췌)
-- `decisions/adr/0049-close-i2-carryover.md` / git_blob `28b6cbe7a44032df357ac6e98f2977a81fb69b5e` (2.6·6절·7절)
+- `epics/epic-20261116-i3/test-plan.md` / git_blob `0a4aa2f547a7cee7991914bf80b570a107ed59` (1·2·4·5·N절 발췌. 2026-11-27 판은 TC-005 에서 CIC-0001 Node 판 단언을 뺐다)
+- `decisions/adr/0049-close-i2-carryover.md` / git_blob `3fac932d380c60fd71ae4da38b93ae85b1ab2642` (2.6·6절·7절. 앞 판 28b6cbe 와 결정 본문이 같다)
 - 코드 앵커: TC-ID 를 테스트 이름 문자열 앞머리에 둔다(`it('TC-epic-20261116-i3-001 …', …)`). 테스트 태그에 두지 않는다. 시험 경로는 `test/acceptance/epic-20261116-i3/`(golden·widget)와 `integration_test/acceptance/epic-20261116-i3/`(integration)다. golden·integration 파일은 `// @vitest-environment node`, widget 파일은 `// @vitest-environment jsdom` 을 머리에 둔다.
 
 ## 2. TC 원문 (전제와 동작. 관측 결과는 TC 별 요약)
@@ -37,7 +37,7 @@ verifies: AC-epic-20261116-i3-002; oracle: golden; baseline: green
 ### TC-epic-20261116-i3-004 유형 페이지 32장(ko·en)의 화면 Key 문자열이 typePageUxKey 한 함수의 출력과 같고 그 함수의 출력이 앞 에픽 레지스트리 값과 같다
 verifies: AC-epic-20261116-i3-002; oracle: integration
 
-- 전제: 앞 에픽 두 레지스트리 파일(Product `epics/type-intro-pages-32/ux/keys.md`·`epics/epic-20261116-i2/ux/keys.md`)의 UXKEY 값(`uxkey:` 를 뗀 값) 가운데 접두가 `ux.type_intro_pages_32.01.`·`ux.epic_20261116_i2.02.` 인 것을 시험이 읽어 집합 `REG` 를 만든다. Product 저장소는 이 시험이 읽지 못하므로 `REG` 의 값은 이 사본의 `context/TASK-1.md` 2.4 의 21개 요소 목록으로 시험 안에 상수로 적는다. 머리 단언: `REG` 가 비어 있지 않고 `TYPE_PAGE_UX_ELEMENTS` 가 21개이고 중복이 없다. 거짓 통과 방지: 서버 렌더 결과의 `data-ux-key` 값 하나를 바꾼 사본의 집합은 아래 대조에서 어긋난다.
+- 전제: 앞 에픽 두 레지스트리 파일(Product `epics/type-intro-pages-32/ux/keys.md`·`epics/epic-20261116-i2/ux/keys.md`)의 UXKEY 값(`uxkey:` 를 뗀 값) 가운데 접두가 `ux.type_intro_pages_32.01.`·`ux.epic_20261116_i2.02.` 인 것이 집합 `REG` 다. Product 저장소는 이 시험과 워커가 읽지도 고치지도 못한다. `REG` 는 3절 끝 「REG 값」 21개를 시험 안 상수로 적는다. Product 레지스트리·화면 명세를 고치지 않는다(2026-11-23 `scope_violation`). 머리 단언: `REG` 가 비어 있지 않고 `TYPE_PAGE_UX_ELEMENTS` 가 21개이고 중복이 없다. 거짓 통과 방지: 서버 렌더 결과의 `data-ux-key` 값 하나를 바꾼 사본의 집합은 아래 대조에서 어긋난다.
 - 동작: (가) 요소마다 `typePageUxKey(element)`. (나) 로캘마다 유형 32개의 유형 페이지를 서버 렌더해 `[data-ux-key]` 값 집합을 모은다. (다) `apps/web/components/type-pages/`·`apps/web/server/type-pages/`·`apps/web/app/[locale]/type/` 소스 파일의 글을 훑어 `ux.type_intro_pages_32.01.`·`ux.epic_20261116_i2.02.` 로 시작하는 문자열 리터럴이 `ux-key.ts` 밖에 있는지 센다.
 - 관측 결과: `context/TASK-1.md` 3절과 같다.
 
@@ -45,7 +45,7 @@ verifies: AC-epic-20261116-i3-002; oracle: integration
 verifies: AC-epic-20261116-i3-003; oracle: golden; baseline: green
 
 - 전제: `PINNED_NODE_VERSION`(저장소 고정 판 파일에서 읽은 값). 머리 단언: 고정 판 파일이 존재하고 줄바꿈·앞 `v` 를 정리한 내용이 `PINNED_NODE_VERSION` 과 같다. `before.shareImageSha256` 칸을 담는 픽스처가 1개 이상이고 `before.compat` 의 짝도 공유 그림 해시를 담는다.
-- 동작: (가) `PINNED_NODE_VERSION`·`before.nodeVersion`·`before.platform`·`before.arch`·`process.versions.node`·`process.platform` 을 읽는다. (나) `.github/workflows/ci.yml` 의 job `cic-0002-acceptance` 단계에서 `actions/setup-node` 단계를 찾아 `node-version-file` 또는 `node-version` 을 읽는다(YAML 을 파싱하지 않고 그 job 블록의 글을 훑는다). 같은 파일의 CIC-0001 job 도 본다. (다) F 의 결과 공유 그림과 `SUBTYPE_REGRESSION_PAIRS` 의 궁합 공유 그림 응답 바이트의 sha256 을 지금 판에서 다시 만든다(`currentSubtypeRegression()` 의 해시 칸).
+- 동작: (가) `PINNED_NODE_VERSION`·`before.nodeVersion`·`before.platform`·`before.arch`·`process.versions.node`·`process.platform` 을 읽는다. (나) `.github/workflows/ci.yml` 의 job `cic-0002-acceptance` 단계에서 `actions/setup-node` 단계를 찾아 `node-version-file` 또는 `node-version` 을 읽는다(YAML 을 파싱하지 않고 그 job 블록의 글을 훑는다). CIC-0001 job 의 Node 판은 단언하지 않는다(테스트 계획 0a4aa2f 판). (다) F 의 결과 공유 그림과 `SUBTYPE_REGRESSION_PAIRS` 의 궁합 공유 그림 응답 바이트의 sha256 을 지금 판에서 다시 만든다(`currentSubtypeRegression()` 의 해시 칸).
 - 관측 결과: `context/TASK-3.md` 4절과 같다.
 
 ### TC-epic-20261116-i3-006 기존 인수 시험의 기대값이 바뀐 곳이 목록에 모두 있고 목록의 행마다 갈래가 셋 안이며 pre-red 행에 증거가 있다
@@ -99,6 +99,8 @@ verifies: AC-epic-20261116-i3-004; oracle: widget; observes: EVT-epic-20261116-i
 - 개인 정보 대조: 「출생 입력 값」 은 그 입력의 생년월일(`YYYY-MM-DD`·`YYYYMMDD`)·성별 값·출생 시각(`HH:mm`)·출생지와 결과 아이디다.
 - 실패 메시지: 목록이 비어 TC 를 세울 수 없을 때는 건너뛰지 않고 실패하며 메시지에 그 사실과 입력 id 를 싣는다. 표본에 나눌 수 없는 대유형이 하나도 없을 때만 `undivided` 갈래 줄이 지나간다.
 - 시험 시간: vitest 기본 제한을 넘으면 그 파일 안에서 시간 제한을 정하고 job 명령은 바꾸지 않는다. 환경 값 `GA4_MEASUREMENT_ID`·`GLOBAL_LAUNCH`·`ENABLED_LOCALES`·`TZ` 를 job 환경에 넣지 않는다. 외부 호출(GA4·결제 대행사·운영 D1)은 하지 않는다.
+- REG 값(ADR-0049 2.4 의 요소 21개에 접두를 붙인 것): `ux.type_intro_pages_32.01.` 뒤에 `page_title`·`cta_top`·`systems_section`·`systems_heading`·`system_item`·`system_name`·`system_value`·`system_body`·`cta_systems`·`example_section`·`example_heading`·`example_item`·`faq_section`·`faq_heading`·`faq_item`·`faq_question`·`faq_answer`·`cta_bottom`·`hub_link` 19개, `ux.epic_20261116_i2.02.` 뒤에 `personality_section`·`wealth_section` 2개.
+- 영어 판에 없는 요소(TASK-0a 확인 4): `page_title`·`cta_top`·`cta_bottom`·`systems_*`·`example_*`·`faq_*`·`cta_systems`·`hub_link`. 영어 판에도 있어야 하는 요소는 `personality_section`·`wealth_section` 이다. 두 요소는 B 에 없고 TASK-1 이 단다.
 
 ## 4. 기존 인수 시험 고치기 규칙 (ADR-0049 2.6 · 테스트 계획 5절)
 
@@ -107,5 +109,7 @@ verifies: AC-epic-20261116-i3-004; oracle: widget; observes: EVT-epic-20261116-i
 - `ANALYTICS_EVENT_PARAMS`·`AnalyticsEventParamMap` 을 통째로 견주는 시험은 `calc_start` 한 칸만 더해 견주게 고친다(기존 칸 기대값은 그대로).
 - 반응 항목 시험(result-expectation-gap·e2-e3-54-23·epic-20261104·epic-20261115·epic-20261116·epic-20261116-i2): 항목 수(3~4)와 묶음 모양·문구 단언은 바꾸지 않고 green 이어야 한다. 항목 키·개수·순서가 이 증분에서 바뀌는 곳은 없다.
 - 궁합·그룹·올해·이번 주 운세·공유 그림·결제·동의 시험: 기대값을 고치지 않고 green 이어야 한다. 고쳐야 하면 멈춘다.
-- 고친 시험마다 `acceptance-diff.md` 에 한 줄을 더한다. 갈래가 셋 안에 들지 않으면 TC-006 이 실패하니 이 증분 밖 기대값 변경이라 멈추고 `discoveries` 에 적는다.
+- 고친 시험마다 PR 본문에 `acceptance-diff.md` 행 꼴로 한 줄을 적는다. 목록 파일은 엔지니어 소유라 이 task 가 쓰지 않고 TASK-3 이 옮긴다. 갈래가 셋 안에 들지 않으면 이 증분 밖 기대값 변경이라 멈추고 `discoveries` 에 적는다.
+- 이 task 시점에 고칠 기존 시험: `integration_test/acceptance/epic-20261116-i2/reaction-slot.test.ts` 의 TC-epic-20261116-i2-001(`impl/TASK-0a.md` 6절 「인수 시험 재실행」). 새 기준 파일의 `before` 반응 항목이 앞 증분 규칙을 이미 담아 「axis-only 결과의 after 가 before 와 마지막 자리만 다르다」 단언이 46곳에서 어긋난다. 새 기준 파일 판으로 고치고 값을 지어 맞추지 않는다. 갈래는 `i3-002` 다.
+- B red 14건(`impl/TASK-0a.md` 6절 확인 6)은 고치지 않는다. TASK-3 이 `pre-red` 행으로 올린다.
 - 파일 머리 공통 단언은 그 파일의 TC 를 가진 task 와 TASK-0a 가 채운 값만 견준다(`plan-qa-07`). 새 문장·`typePageUxKey` 출력처럼 뒤 task 가 채울 값을 baseline TC 파일의 머리 단언에 두지 않는다. 「없으면 실패」 전제는 `throw` 가 아니라 `expect` 단언으로 쓴다.
