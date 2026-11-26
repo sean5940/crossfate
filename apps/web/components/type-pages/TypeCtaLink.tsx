@@ -7,7 +7,13 @@ import type { JSX, MouseEvent, ReactNode } from "react";
 
 import { buttonPrimary } from "@/components/ui";
 import { trackEvent, trackEventThen } from "@/lib/analytics/client";
-import { TYPE_CTA_UX_KEY, type TypeCtaPosition } from "@/server/type-pages/ux-key";
+import { typePageUxKey, type TypeCtaPosition, type TypePageUxElement } from "@/server/type-pages/ux-key";
+
+const CTA_ELEMENT: Readonly<Record<TypeCtaPosition, TypePageUxElement>> = {
+  top: "cta_top",
+  systems: "cta_systems",
+  bottom: "cta_bottom",
+};
 
 const OUTLINE =
   "flex min-h-11 items-center justify-center rounded-full border border-[var(--color-muted)] px-5 text-[14px] font-semibold break-keep";
@@ -42,7 +48,7 @@ export function TypeCtaLink(props: {
       href={href}
       onClick={onClick}
       onAuxClick={onAuxClick}
-      data-ux-key={TYPE_CTA_UX_KEY[position]}
+      data-ux-key={typePageUxKey(CTA_ELEMENT[position])}
       className={variant === "primary" ? `${buttonPrimary} w-full px-6 break-keep` : OUTLINE}
     >
       {children}
