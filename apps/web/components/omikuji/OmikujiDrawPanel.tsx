@@ -74,6 +74,9 @@ function panelReducer(state: DrawPageState, action: PanelAction): DrawPageState 
 /** 누르고 있는 동안 글 선택·길게 누르기 메뉴·화면 끌기가 끼어들지 않게 한다. */
 const holdGuard = "select-none touch-none [-webkit-touch-callout:none]";
 
+/** 주 버튼 셋(흔들기 시작·다시 시도·오늘 마지막 결과 다시 보기)이 함께 쓰는 꼴이다. */
+const primaryControl = [CALM_PRIMARY, CALM_WRAP].join(" ");
+
 /** 주입한 저장소가 없으면 브라우저 저장소를 쓴다. 사생활 모드처럼 접근이 막힌 브라우저면 null 이다. */
 function soundStorage(storage: Storage | null | undefined): Storage | null {
   if (storage !== undefined) return storage;
@@ -275,7 +278,7 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
             {copy.exhausted}
           </p>
           {state.lastResultPath !== null && (
-            <a data-ux-key={uxKeyE20261119I2("01", "last_result_link")} ref={lastLinkRef} href={state.lastResultPath} className={`${CALM_PRIMARY} ${CALM_WRAP}`}>
+            <a data-ux-key={uxKeyE20261119I2("01", "last_result_link")} ref={lastLinkRef} href={state.lastResultPath} className={primaryControl}>
               {copy.lastResultLink}
             </a>
           )}
@@ -307,7 +310,7 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
 
           {canShake && (
             <>
-              <button data-ux-key={uxKeyE20261119I2("01", "shake_start")} type="button" onClick={startShaking} className={`${CALM_PRIMARY} ${CALM_WRAP}`}>
+              <button data-ux-key={uxKeyE20261119I2("01", "shake_start")} type="button" onClick={startShaking} className={primaryControl}>
                 {copy.shakeStart}
               </button>
               <p data-ux-key={`${UX}permission_note`} className={`${CALM_WRAP} text-sm leading-relaxed text-[var(--color-muted)]`}>
@@ -342,7 +345,7 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
                 </span>
                 {phase === "offline" ? copy.failOffline : copy.failServer}
               </p>
-              <button data-ux-key={uxKeyE20261119I2("01", "retry_button")} type="button" onClick={() => dispatch({ event: { type: "retry" } })} className={`${CALM_PRIMARY} ${CALM_WRAP}`}>
+              <button data-ux-key={uxKeyE20261119I2("01", "retry_button")} type="button" onClick={() => dispatch({ event: { type: "retry" } })} className={primaryControl}>
                 {copy.retry}
               </button>
             </>
