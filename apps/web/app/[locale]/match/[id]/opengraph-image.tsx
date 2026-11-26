@@ -8,11 +8,12 @@ import { buildMatchProfile, buildProfile, fallbackNames } from "@crossfate/narra
 import { fmt } from "@/i18n/format";
 import { getMessages } from "@/i18n/messages";
 import { pageLocale } from "@/i18n/server";
+import { OgTypeArt } from "@/components/og/og-type-art";
 import { PASTEL_TOKENS, pastelFade } from "@/lib/design/pastel-tokens";
-import { typeEmblemPath } from "@/lib/design/type-emblems";
+import { OG_TYPE_ART } from "@/lib/design/type-art";
+import { typeArtDataUri } from "@/lib/design/type-art-server";
 import { findUnlockedPurchase } from "@/lib/purchase";
 import { getMatch, getReading } from "@/lib/store";
-import { requestOrigin, shareArtSrc } from "@/lib/typeArt";
 import { matchOgReveal } from "@/server/open-step/legacy-body-gate";
 import { getReportView } from "@/server/open-step/report-view";
 
@@ -35,7 +36,8 @@ export const alt = getMessages("ko").ui.og.matchAlt;
  * 가운데에 점수를 두고 양옆에 두 사람의 유형 그림을 놓는다. 이름은 그림
  * 아래에 둔다. 닉네임이 열두 자까지라 한 줄에 "A x B" 로 늘어놓으면 넘친다.
  *
- * 색은 파스텔 토큰(`PASTEL_TOKENS`)에서만 가져오고 그림은 화면과 같은 유형 SVG 다(ADR-0029 2.10).
+ * 색은 파스텔 토큰(`PASTEL_TOKENS`)에서만 가져온다(ADR-0029 2.10). 그림은 그 유형의 예전 일러스트 jpg 를
+ * 라일락 띠를 두른 원에 둔다(ADR-0051 2.3).
  */
 export default async function MatchOgImage({
   params,
@@ -87,11 +89,11 @@ export default async function MatchOgImage({
     { name: nameB, profile: profileB },
     locale,
   );
-  const origin = await requestOrigin();
   // 점수·등급·개수를 보일지는 궁합 페이지와 같은 갈래 판정에서 나온 한 함수로 정한다.
+  // 그림을 못 얻어도 응답이 500 이 되지 않게 번지는 판으로 물러선다.
   const [artA, artB, view, purchase] = await Promise.all([
-    shareArtSrc(typeEmblemPath(typeKeyOf(crossA.verdicts)), origin),
-    shareArtSrc(typeEmblemPath(typeKeyOf(crossB.verdicts)), origin),
+    typeArtDataUri(typeKeyOf(crossA.verdicts)).catch(() => null),
+    typeArtDataUri(typeKeyOf(crossB.verdicts)).catch(() => null),
     getReportView("match-deep", id),
     findUnlockedPurchase("match-deep", id),
   ]);
@@ -216,10 +218,7 @@ function Person({
   typeName: string;
   src: string | null;
 }) {
-  const frame = {
-    borderRadius: 24,
-    border: `2px solid ${PASTEL_TOKENS.line}`,
-  };
+  const { diameter } = OG_TYPE_ART.match;
 
   return (
     <div
@@ -231,14 +230,14 @@ function Person({
       }}
     >
       {src ? (
-        <img src={src} alt="" width={220} height={220} style={frame} />
+        <OgTypeArt src={src} {...OG_TYPE_ART.match} />
       ) : (
         <div
           style={{
-            ...frame,
+            borderRadius: 9999,
             display: "flex",
-            width: 220,
-            height: 220,
+            width: diameter,
+            height: diameter,
             backgroundImage: `radial-gradient(circle, ${PASTEL_TOKENS.peach} 0%, ${PASTEL_TOKENS.lilac} 70%)`,
           }}
         />

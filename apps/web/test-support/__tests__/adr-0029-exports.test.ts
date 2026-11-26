@@ -120,7 +120,6 @@ const EXPORT_TABLE: readonly (readonly [string, readonly string[]])[] = [
     ],
   ],
   ["lib/design/pastel-tokens.ts", ["PASTEL_TOKENS", "pastelTokenValues", "cssThemeTokens"]],
-  ["lib/design/type-emblems.ts", ["typeEmblemPath", "svgPaintColors", "TYPE_EMBLEM_MANIFEST_PATH"]],
   [
     "lib/copy/haeyo.ts",
     [

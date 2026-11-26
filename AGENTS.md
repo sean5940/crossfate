@@ -62,7 +62,7 @@
 
 - Next 16 은 학습 데이터와 API가 다를 수 있다. Next 코드를 쓰기 전 `apps/web/node_modules/next/dist/docs/` 의 해당 안내를 먼저 읽는다(`apps/web/AGENTS.md` 는 `next dev` 가 만드는 파일이라 gitignore 됨).
 - 페이지와 공유 이미지 라우트의 `params` 는 Promise 라 `await` 한다.
-- 운영 서버 코드는 Workers 에서 돈다. `node:fs` 로 파일을 읽지 않는다(`fs.readFile` 이 없다). 정적 자산은 `requestOrigin()` 으로 자기 주소를 fetch 한다. 예외는 로컬 전용 `apps/web/lib/db/file.ts` 뿐이다.
+- 운영 서버 코드는 Workers 에서 돈다. `node:fs` 로 파일을 읽지 않는다(`fs.readFile` 이 없다). 정적 자산은 `requestOrigin()` 으로 자기 주소를 fetch 한다. 예외는 로컬 전용 `apps/web/lib/db/file.ts` 와 `apps/web/lib/design/type-art-server.ts` 의 물러서는 길이다. 뒤의 것은 자기 주소 fetch 가 실패할 때만 파일을 읽는다(요청 문맥 없이 부르는 시험용). Workers 에서는 그 길이 실패해 null 로 끝난다.
 - Worker 경로에서 아이디는 Web Crypto 로 만든다(`node:crypto` 는 workerd 에서 미덥지 않다).
 - 공유 이미지(Satori)는 웹피를 못 읽는다. 공유 이미지에는 `public/types/*.jpg` 를 쓴다.
 - 서버와 브라우저가 같은 문자열을 내야 한다. 부동소수점 좌표는 자릿수를 고정한다(하이드레이션이 어긋난 이력). 렌더 중 `crypto.randomUUID()` 로 만든 값을 숨은 `input` 값으로 그리지 않는다. 컴포넌트가 `useState` 로 한 번 만들어 두고 제출할 때 FormData 에 붙이며 재전송에도 같은 값을 쓴다(`apps/web/components/fortune-calendar/JoinForm.tsx`).
