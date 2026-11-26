@@ -3,7 +3,7 @@
  * TC-epic-20261116-i3-007(integration): 604명 표본의 결과마다 화면이 고른 반응 항목 키로 맞다를 보내면 한국어·영어·켜지지 않은 언어
  * 문맥에서 모두 저장되고 고르지 않은 키는 unknown_item 이며 두 키 집합이 같다.
  *
- * 머리 단언은 TASK-0a 가 채운 값만 견준다: 표본 604명·id 서로 다름, `REACTION_KEY_LOCALE === 'ko'`, `reactionKeysOfResult` 의 인자 수.
+ * 머리 단언(본문 묶음의 `beforeAll`)은 TASK-0a 가 채운 값만 견준다: 표본 604명·id 서로 다름, `REACTION_KEY_LOCALE === 'ko'`, `reactionKeysOfResult` 의 인자 수.
  * 기록하는 결과 읽기 원천으로 `reactionKeysOfResult` 가 읽은 언어를 보는 거짓 통과 방지는 스텁이 원천을 부르지 않아 머리가 아니라 본문에 둔다.
  * 본문은 단언 묶음마다 독립 `it` 로 나눠 한 곳에서만 멈추지 않게 한다. 결과마다 어긋난 곳은 모아 개수와 앞 셋을 메시지에 싣는다.
  * 표본 604 결과를 시험 D1 에 한 번 넣고 문맥별 키 표를 한 번 만들어 모든 `it` 가 함께 쓴다.
@@ -76,7 +76,9 @@ async function reactionDeps() {
 }
 
 describe("반응 항목 키의 언어 독립", () => {
-  it("TC-epic-20261116-i3-007 머리: 표본이 604명이고 id 가 서로 다르며 REACTION_KEY_LOCALE 이 ko 이고 reactionKeysOfResult 의 인자 수가 2 이하다", async () => {
+  // 머리 단언: 표본이 604명이고 id 가 서로 다르며 REACTION_KEY_LOCALE 이 ko 이고 reactionKeysOfResult 의 인자 수가 2 이하다.
+  // TC-ID 를 단 별도 시험으로 두면 스텁 위에서 green 이라 red-first 판정이 이 TC 를 막아 `beforeAll` 에 둔다.
+  beforeAll(async () => {
     const { syntheticSample604 } = await import("@/test-support/timing-sample");
     const { REACTION_KEY_LOCALE, reactionKeysOfResult } = await import("@/server/result-view/reaction-keys");
     const sample = syntheticSample604();

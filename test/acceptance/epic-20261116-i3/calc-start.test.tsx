@@ -5,7 +5,7 @@
  * TC-epic-20261116-i3-008(widget): 동의한 상태에서 입력 화면을 열면 calc_start 가 열 때마다 1건 나가고 동의하지 않았거나 고르기 전이면
  * 0건이며 나중에 한 동의로 거꾸로 나가지 않고 출생 입력은 실리지 않는다.
  *
- * 머리 단언은 TASK-0a 가 채운 값만 견준다: GA4 대역이 `result_section_view` 를 1건 잡는 것, `sanitizeEventParams('calc_start', …)` 와
+ * 머리 단언(묶음의 `beforeAll`)은 TASK-0a 가 채운 값만 견준다: GA4 대역이 `result_section_view` 를 1건 잡는 것, `sanitizeEventParams('calc_start', …)` 와
  * `ANALYTICS_EVENT_PARAMS.calc_start`. 입력 화면의 표지 요소(`calc_start_mark`)와 `calc_start` 이벤트는 TASK-1 이 채우는 값이라 본문에서 견준다.
  * 원문 (가)~(바) 여섯 경우는 독립 `it` 로 나눠 같은 첫 단언에서만 멈추지 않게 한다. 한 경우 안의 어긋난 곳은 모아 한 번에 견준다.
  * 「0건」 단언은 같은 조작에서 허용 조건이면 1건이 나가는 양성 대조를 짝으로 둔다(화면이 열리지 않아 0건인 경우와 구분한다).
@@ -13,7 +13,7 @@
  */
 
 import { cleanup } from "@testing-library/react";
-import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { ANALYTICS_EVENT_PARAMS, sanitizeEventParams } from "@/lib/analytics/events";
 import { setConsent } from "@/lib/analytics/consent-client";
@@ -62,7 +62,9 @@ async function positiveControl(label: string): Promise<string[]> {
 }
 
 describe("입력 화면 열기 이벤트", () => {
-  it("TC-epic-20261116-i3-008 머리: GA4 대역이 result_section_view 1건을 잡고 calc_start 는 빈 허용 목록이라 출생 입력 칸이 실리지 않는다", () => {
+  // 머리 단언: GA4 대역이 result_section_view 1건을 잡고 calc_start 는 빈 허용 목록이라 출생 입력 칸이 실리지 않는다.
+  // TC-ID 를 단 별도 시험으로 두면 스텁 위에서 green 이라 red-first 판정이 이 TC 를 막아 `beforeAll` 에 둔다.
+  beforeAll(() => {
     expectProbeCatchesEvent();
 
     expect(ANALYTICS_EVENT_PARAMS.calc_start, "머리: calc_start 허용 매개변수 목록").toEqual([]);

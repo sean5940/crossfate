@@ -11,7 +11,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { ACCEPTANCE_DIFF_BRANCHES, invalidAcceptanceDiffRows, parseAcceptanceDiffRows, type AcceptanceDiffRow } from "@/test-support/acceptance-diff";
 
@@ -85,6 +85,33 @@ function listProblems(rows: readonly AcceptanceDiffRow[], changed: readonly stri
 }
 
 describe("기존 인수 시험 기대값 변경 목록", () => {
+  // 머리 단언: 목록 검사 규칙이 손 자료의 어긋남을 잡는다(거짓 통과 방지).
+  // 별도 시험으로 두면 이 TC 가 green 하나와 red 하나로 섞여 red-first 판정이 막아 `beforeAll` 에 둔다.
+  beforeAll(() => {
+    const body = (text: string) => (file: string) => (file === "a.test.ts" || file === "b.test.ts" ? text : null);
+    const row = (file: string, name: string, branch: string, evidence = ""): AcceptanceDiffRow => ({ file, name, change: "문구", branch, evidence });
+
+    expect([...ACCEPTANCE_DIFF_BRANCHES], "머리: 갈래 세 가지").toEqual(["i3-001", "i3-002", "pre-red"]);
+
+    // 규칙 안: pre-red 만 증거가 필요하고 i3-001·i3-002 는 증거가 없어도 통과한다.
+    const ok = [row("a.test.ts", "TC-1 a", "i3-001"), row("a.test.ts", "TC-1 b", "i3-002"), row("b.test.ts", "TC-2", "pre-red", "B 에서 red")];
+    expect(invalidAcceptanceDiffRows(ok), "머리: 규칙 안 행에는 잘못된 행이 없다").toEqual([]);
+    expect(listProblems(ok, ["a.test.ts"], body("TC-1 a TC-1 b TC-2 typePage nodeVersion")), "머리: 같은 시험 파일에 시험 이름이 다른 행 둘과 바뀌지 않은 pre-red 행은 통과한다").toEqual([]);
+
+    // 규칙 밖: pre-red 에 증거가 없거나 갈래가 셋 밖이다.
+    expect(invalidAcceptanceDiffRows([row("b.test.ts", "TC-2", "pre-red")]), "머리: pre-red 에 증거가 없으면 잘못된 행이다").toHaveLength(1);
+    expect(invalidAcceptanceDiffRows([row("b.test.ts", "TC-2", "i3-003")]), "머리: 갈래가 셋 밖이면 잘못된 행이다").toHaveLength(1);
+    expect(invalidAcceptanceDiffRows([row("a.test.ts", "TC-1", "i3-001")]), "머리: i3-001 은 증거가 없어도 통과한다").toEqual([]);
+
+    // 어긋남을 잡는다.
+    expect(listProblems([], ["a.test.ts"], body("")), "머리: 바뀐 경로가 목록에 없으면 잡는다").toHaveLength(1);
+    expect(listProblems([row("a.test.ts", "TC-1", "i3-001")], [], body("TC-1 typePage")), "머리: i3-001 행의 시험 파일이 바뀌지 않았으면 잡는다").toHaveLength(1);
+    expect(listProblems([row("a.test.ts", "TC-1", "i3-001")], ["a.test.ts"], body("TC-1 다른 글")), "머리: 갈래 확인용 글이 없으면 잡는다").toHaveLength(1);
+    expect(listProblems([row("a.test.ts", "TC-9", "i3-001")], ["a.test.ts"], body("TC-1 typePage")), "머리: 시험 이름이 본문에 없으면 잡는다").toHaveLength(1);
+    expect(listProblems([row("c.test.ts", "TC-1", "pre-red", "증거")], [], body("TC-1")), "머리: 시험 파일을 읽지 못하면 잡는다").toHaveLength(1);
+    expect(listProblems([row("a.test.ts", "TC-1", "pre-red", "증거"), row("a.test.ts", "TC-1", "pre-red", "증거")], [], body("TC-1")), "머리: 같은 시험 파일·시험 이름 쌍이 두 번이면 잡는다").toHaveLength(1);
+  });
+
   it("TC-epic-20261116-i3-006 기존 인수 시험의 기대값이 바뀐 곳이 목록에 모두 있고 목록의 행마다 갈래가 셋 안이며 pre-red 행에 증거가 있다", async () => {
     const { readSubtypeRegressionBase, changedAcceptanceTests, acceptanceTestSha256 } = await import("@/test-support/subtype-regression");
     const before = (await readSubtypeRegressionBase()).acceptanceTestSha256;
@@ -117,30 +144,5 @@ describe("기존 인수 시험 기대값 변경 목록", () => {
 
     // 관측 결과: 어긋난 곳을 모아 한 번에 견준다.
     expect(listProblems(rows, changed, readBody), `목록 행 ${rows.length}개와 바뀐 경로 ${changed.length}개(${JSON.stringify(changed)})를 견준 어긋난 곳`).toEqual([]);
-  });
-
-  it("TC-epic-20261116-i3-006 목록 검사 규칙이 손 자료의 어긋남을 잡는다(거짓 통과 방지)", () => {
-    const body = (text: string) => (file: string) => (file === "a.test.ts" || file === "b.test.ts" ? text : null);
-    const row = (file: string, name: string, branch: string, evidence = ""): AcceptanceDiffRow => ({ file, name, change: "문구", branch, evidence });
-
-    expect([...ACCEPTANCE_DIFF_BRANCHES], "갈래 세 가지").toEqual(["i3-001", "i3-002", "pre-red"]);
-
-    // 규칙 안: pre-red 만 증거가 필요하고 i3-001·i3-002 는 증거가 없어도 통과한다.
-    const ok = [row("a.test.ts", "TC-1 a", "i3-001"), row("a.test.ts", "TC-1 b", "i3-002"), row("b.test.ts", "TC-2", "pre-red", "B 에서 red")];
-    expect(invalidAcceptanceDiffRows(ok), "규칙 안 행에는 잘못된 행이 없다").toEqual([]);
-    expect(listProblems(ok, ["a.test.ts"], body("TC-1 a TC-1 b TC-2 typePage nodeVersion")), "같은 시험 파일에 시험 이름이 다른 행 둘과 바뀌지 않은 pre-red 행은 통과한다").toEqual([]);
-
-    // 규칙 밖: pre-red 에 증거가 없거나 갈래가 셋 밖이다.
-    expect(invalidAcceptanceDiffRows([row("b.test.ts", "TC-2", "pre-red")]), "pre-red 에 증거가 없으면 잘못된 행이다").toHaveLength(1);
-    expect(invalidAcceptanceDiffRows([row("b.test.ts", "TC-2", "i3-003")]), "갈래가 셋 밖이면 잘못된 행이다").toHaveLength(1);
-    expect(invalidAcceptanceDiffRows([row("a.test.ts", "TC-1", "i3-001")]), "i3-001 은 증거가 없어도 통과한다").toEqual([]);
-
-    // 어긋남을 잡는다.
-    expect(listProblems([], ["a.test.ts"], body("")), "바뀐 경로가 목록에 없으면 잡는다").toHaveLength(1);
-    expect(listProblems([row("a.test.ts", "TC-1", "i3-001")], [], body("TC-1 typePage")), "i3-001 행의 시험 파일이 바뀌지 않았으면 잡는다").toHaveLength(1);
-    expect(listProblems([row("a.test.ts", "TC-1", "i3-001")], ["a.test.ts"], body("TC-1 다른 글")), "갈래 확인용 글이 없으면 잡는다").toHaveLength(1);
-    expect(listProblems([row("a.test.ts", "TC-9", "i3-001")], ["a.test.ts"], body("TC-1 typePage")), "시험 이름이 본문에 없으면 잡는다").toHaveLength(1);
-    expect(listProblems([row("c.test.ts", "TC-1", "pre-red", "증거")], [], body("TC-1")), "시험 파일을 읽지 못하면 잡는다").toHaveLength(1);
-    expect(listProblems([row("a.test.ts", "TC-1", "pre-red", "증거"), row("a.test.ts", "TC-1", "pre-red", "증거")], [], body("TC-1")), "같은 시험 파일·시험 이름 쌍이 두 번이면 잡는다").toHaveLength(1);
   });
 });

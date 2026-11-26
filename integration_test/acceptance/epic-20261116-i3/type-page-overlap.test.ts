@@ -3,8 +3,9 @@
  * TC-epic-20261116-i3-001(integration): 유형 페이지 32장(ko·en)의 성격·재물운 문장에 겹침이 0이고
  * 나눌 수 없는 대유형 결과가 그 문장을 따르며 고친 문장이 세부형 문장과 같지 않다.
  *
- * 머리 단언(통과해야 한다): 기준 문장 목록이 빠짐없이 있다 / 정규화 동치 / `overlapGroups` 거짓 통과 방지 / 겹침 수 진단 줄.
- * 겹침 수는 머리에서 단언하지 않는다. 본문 (가)~(바)는 서로 독립인 시험이라 한 단언에서 멈추지 않는다.
+ * 머리 단언(통과해야 한다, 본문 묶음의 `beforeAll`): 기준 문장 목록이 빠짐없이 있다 / 정규화 동치 /
+ * `overlapGroups` 거짓 통과 방지 / 겹침 수 진단 줄. 겹침 수는 머리에서 단언하지 않는다.
+ * 본문 (가)~(바)는 서로 독립인 시험이라 한 단언에서 멈추지 않는다. (라)·(마)는 끝에서 「고친 위치가 있다」 전제를 본다.
  * `typePageUxKey` 출력은 머리에서 견주지 않는다. 호출을 감싸 기대값과 다른 값이 단언에서 실패하게 한다.
  */
 
@@ -89,8 +90,37 @@ function describeOverlaps(groups: ReadonlyMap<string, readonly Position[]>, only
     .map(([groupKey, positions]) => `${groupKey} @ ${positions.map(positionLabel).join(", ")}`);
 }
 
-describe("유형 페이지 문장 겹침 머리 단언", () => {
-  it(`${ID} 머리: 기준 파일이 로캘 둘·유형 32 키 전부의 성격·재물 문장을 비어 있지 않게 담는다`, async () => {
+/**
+ * 기준에 겹침이 있던 로캘마다 지금 문장 목록에서 달라진 위치가 1개 이상인지 본다.
+ * 0이면 (라)·(마)·(바)는 바꾸기 전 문장을 훑어 늘 통과한다. 그래서 그 시험 끝에서 이 전제를 단언한다.
+ */
+async function expectRewritten(caseName: string): Promise<void> {
+  const { lists } = await loadBefore();
+  const { TYPE_KEYS } = await loadAxes();
+  const now = await loadNow();
+  const beforeGroups = await overlapGroups(lists);
+  for (const locale of LOCALES) {
+    const hadOverlap = [...beforeGroups.keys()].some((groupKey) => groupKey.startsWith(`${locale}|`));
+    if (!hadOverlap) continue;
+    let changed = 0;
+    for (const typeKey of TYPE_KEYS) {
+      for (const section of SECTIONS) {
+        lists[locale]![typeKey]![section].forEach((text, index) => {
+          if (now[locale][typeKey]![section][index] !== text) changed += 1;
+        });
+      }
+    }
+    expect(changed, `${caseName} ${locale}: 기준에 겹침이 있었는데 달라진 위치가 0이라 이 검사가 바꾸기 전 문장을 본다`).toBeGreaterThan(0);
+  }
+}
+
+/**
+ * 머리 단언. 본문 시험 묶음의 `beforeAll` 에서 돈다. 머리가 통과해야 본문 시험이 자기 단언까지 간다.
+ * 머리를 TC-ID 를 단 별도 시험으로 두면 스텁 위에서 green 이라 red-first 판정이 그 TC 를 막는다.
+ */
+async function headChecks(): Promise<void> {
+  {
+    // 기준 파일이 로캘 둘·유형 32 키 전부의 성격·재물 문장을 비어 있지 않게 담는다.
     const { lists } = await loadBefore();
     const { TYPE_KEYS } = await loadAxes();
     const badCells: string[] = [];
@@ -101,38 +131,39 @@ describe("유형 페이지 문장 겹침 머리 단언", () => {
         }
       }
     }
-    expect(Object.keys(lists).sort(), "기준 파일 로캘").toEqual([...LOCALES].sort());
-    expect(TYPE_KEYS.length, "유형 키 수").toBe(32);
-    expect(badCells, "비었거나 없는 칸").toEqual([]);
-  });
-
-  it(`${ID} 머리: 겹침 정규화가 구두점·공백·영어 대소문자 차이를 같은 문장으로 본다`, async () => {
+    expect(Object.keys(lists).sort(), "머리: 기준 파일 로캘").toEqual([...LOCALES].sort());
+    expect(TYPE_KEYS.length, "머리: 유형 키 수").toBe(32);
+    expect(badCells, "머리: 기준 파일의 비었거나 없는 칸").toEqual([]);
+  }
+  {
+    // 겹침 정규화가 구두점·공백·영어 대소문자 차이를 같은 문장으로 본다.
     const { normalizeSentenceForOverlap } = await loadNarrate();
-    expect(normalizeSentenceForOverlap(" 돈이, 모여요. ", "ko"), "한국어").toBe(normalizeSentenceForOverlap("돈이 모여요", "ko"));
-    expect(normalizeSentenceForOverlap(" Money comes. ", "en"), "영어").toBe(normalizeSentenceForOverlap("money comes", "en"));
-  });
-
-  it(`${ID} 머리: 두 위치를 같은 새 문장으로 바꾼 사본(두 유형·두 절·한 절 안 두 자리)마다 overlapGroups 의 묶음이 1 늘어난다`, async () => {
+    expect(normalizeSentenceForOverlap(" 돈이, 모여요. ", "ko"), "머리: 한국어 정규화").toBe(normalizeSentenceForOverlap("돈이 모여요", "ko"));
+    expect(normalizeSentenceForOverlap(" Money comes. ", "en"), "머리: 영어 정규화").toBe(normalizeSentenceForOverlap("money comes", "en"));
+  }
+  {
+    // 두 위치를 같은 새 문장으로 바꾼 사본(두 유형·두 절·한 절 안 두 자리)마다 overlapGroups 의 묶음이 1 늘어난다.
     const { lists } = await loadBefore();
     const baseSize = (await overlapGroups(lists)).size;
     for (const locale of LOCALES) {
       for (const { name, lists: copy } of await falsePassCases(lists, locale)) {
-        expect(copy, `${name} 를 만들 수 없다(겹치지 않는 위치가 모자란다)`).not.toBeNull();
-        expect((await overlapGroups(copy!)).size, name).toBe(baseSize + 1);
+        expect(copy, `머리: ${name} 를 만들 수 없다(겹치지 않는 위치가 모자란다)`).not.toBeNull();
+        expect((await overlapGroups(copy!)).size, `머리: ${name}`).toBe(baseSize + 1);
       }
     }
-  });
-
-  it(`${ID} 머리: 기준 파일의 로캘별 겹침 묶음 수와 위치 수를 진단 줄로 싣는다(실패하지 않는다)`, async () => {
+  }
+  {
+    // 기준 파일의 로캘별 겹침 묶음 수와 위치 수를 진단 줄로 싣는다(단언하지 않는다).
     const { lists } = await loadBefore();
     const stats = overlapStats(await overlapGroups(lists));
     const line = LOCALES.map((locale) => `${locale} 묶음 ${stats[locale]?.groups ?? 0} 위치 ${stats[locale]?.positions ?? 0}`).join(" / ");
     console.log(`${ID} before 겹침 진단: ${line}`);
-    expect(typeof stats, "진단 통계 객체").toBe("object");
-  });
-});
+  }
+}
 
-describe("유형 페이지 문장 겹침 본문", () => {
+describe("유형 페이지 문장 겹침", () => {
+  beforeAll(headChecks);
+
   it(`${ID} 유형 페이지마다 성격·재물 Key 요소가 1개씩이고 그 안 글이 typePageSentences 의 해당 절 문장과 같다`, async () => {
     const { TYPE_KEYS } = await loadAxes();
     const { normalizeSentenceForOverlap } = await loadNarrate();
@@ -238,6 +269,7 @@ describe("유형 페이지 문장 겹침 본문", () => {
     console.log(`${ID} (라) 나눌 수 없는 대유형 픽스처 ${undivided.length}개 / 견준 유형 문장 ${compared}개`);
     if (undivided.length > 0) expect(compared, "견준 유형 문장 수").toBeGreaterThan(0);
     expect(problems.slice(0, 5), `(라) 어긋난 곳 ${problems.length}건 / 견준 문장 ${compared}`).toEqual([]);
+    await expectRewritten("(라)");
   });
 
   it(`${ID} (마) 지금 유형 페이지 문장 전부와 세부형 문장 묶음의 정규화 문장 교집합이 0이다`, async () => {
@@ -264,6 +296,7 @@ describe("유형 페이지 문장 겹침 본문", () => {
       }
     }
     expect(problems.slice(0, 5), `(마) 세부형 문장과 같은 유형 페이지 문장 ${problems.length}건(앞 다섯)`).toEqual([]);
+    await expectRewritten("(마)");
   });
 
   it(`${ID} (바) 고친 한국어 문장이 문체·해요체 검사를 어기지 않고 고친 영어 문장에 단정 낱말이 없다`, async () => {

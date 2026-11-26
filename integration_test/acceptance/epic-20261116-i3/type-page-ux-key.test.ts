@@ -3,7 +3,7 @@
  * TC-epic-20261116-i3-004(integration): 유형 페이지 32장(ko·en)의 화면 Key 문자열이 typePageUxKey 한 함수의 출력과 같고
  * 그 함수의 출력이 앞 에픽 레지스트리 값과 같다.
  *
- * 머리 단언(통과해야 한다): `REG` 가 비어 있지 않다 / `TYPE_PAGE_UX_ELEMENTS` 가 21개이고 중복이 없다 /
+ * 머리 단언(통과해야 한다, 본문 묶음의 `beforeAll`): `REG` 가 비어 있지 않다 / `TYPE_PAGE_UX_ELEMENTS` 가 21개이고 중복이 없다 /
  * 렌더 결과의 `data-ux-key` 값 하나를 바꾼 사본이 대조에서 어긋난다.
  * 머리는 `typePageUxKey` 출력을 견주지 않는다. 본문 대조는 그 함수 호출을 감싸 기대값과 다른 값이 단언에서 실패하게 한다.
  */
@@ -118,28 +118,35 @@ function keyLiteralCount(source: string): number {
   return (code.match(/["'`]ux\.(?:type_intro_pages_32\.01|epic_20261116_i2\.02)\./g) ?? []).length;
 }
 
-describe("유형 페이지 화면 Key 머리 단언", () => {
-  it(`${ID} 머리: 레지스트리 집합이 비어 있지 않고 TYPE_PAGE_UX_ELEMENTS 가 21개이며 중복이 없다`, async () => {
+/**
+ * 머리 단언. 본문 시험 묶음의 `beforeAll` 에서 돈다. 머리가 통과해야 본문 시험이 자기 단언까지 간다.
+ * 머리를 TC-ID 를 단 별도 시험으로 두면 스텁 위에서 green 이라 red-first 판정이 그 TC 를 막는다.
+ */
+async function headChecks(): Promise<void> {
+  {
+    // 레지스트리 집합이 비어 있지 않고 TYPE_PAGE_UX_ELEMENTS 가 21개이며 중복이 없다.
     const elements = await typePageUxElements();
-    expect(REG.size, "REG 크기").toBeGreaterThan(0);
-    expect(elements.length, "TYPE_PAGE_UX_ELEMENTS 길이").toBe(21);
-    expect(new Set(elements).size, "TYPE_PAGE_UX_ELEMENTS 서로 다른 값 수").toBe(21);
-  });
-
-  it(`${ID} 머리: 렌더 결과의 data-ux-key 값 하나를 바꾼 사본의 집합은 대조에서 어긋난다`, async () => {
+    expect(REG.size, "머리: REG 크기").toBeGreaterThan(0);
+    expect(elements.length, "머리: TYPE_PAGE_UX_ELEMENTS 길이").toBe(21);
+    expect(new Set(elements).size, "머리: TYPE_PAGE_UX_ELEMENTS 서로 다른 값 수").toBe(21);
+  }
+  {
+    // 렌더 결과의 data-ux-key 값 하나를 바꾼 사본의 집합은 대조에서 어긋난다.
     const { TYPE_KEYS } = await loadAxes();
     const page = await renderTypePage("ko", TYPE_KEYS[0]!);
-    expect(page.error, "한국어 첫 유형 페이지 렌더").toBeNull();
+    expect(page.error, "머리: 한국어 첫 유형 페이지 렌더").toBeNull();
     const rendered = uxKeySet(page.html!);
-    expect(rendered.size, "렌더 결과의 data-ux-key 값 수").toBeGreaterThan(0);
-    expect(notAllowed(rendered, rendered), "바꾸지 않은 집합은 대조에서 어긋나지 않는다").toEqual([]);
+    expect(rendered.size, "머리: 렌더 결과의 data-ux-key 값 수").toBeGreaterThan(0);
+    expect(notAllowed(rendered, rendered), "머리: 바꾸지 않은 집합은 대조에서 어긋나지 않는다").toEqual([]);
     const [first, ...rest] = [...rendered];
     const changed = new Set([`${first}.바꾼값`, ...rest]);
-    expect(notAllowed(changed, rendered), "값 하나를 바꾼 사본은 대조에서 어긋난다").toEqual([`${first}.바꾼값`]);
-  });
-});
+    expect(notAllowed(changed, rendered), "머리: 값 하나를 바꾼 사본은 대조에서 어긋난다").toEqual([`${first}.바꾼값`]);
+  }
+}
 
-describe("유형 페이지 화면 Key 본문", () => {
+describe("유형 페이지 화면 Key", () => {
+  beforeAll(headChecks);
+
   it(`${ID} (가) typePageUxKey 출력 21개가 서로 다르고 레지스트리 값 집합과 같으며 접두가 요소에 맞다`, async () => {
     const elements = await typePageUxElements();
     const outputs = new Map<string, string>();
