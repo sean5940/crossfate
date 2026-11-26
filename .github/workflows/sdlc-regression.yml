@@ -1,0 +1,80 @@
+# sdlc 회귀 workflow (vitest). ai-config 하네스가 `sdlc regression-init` 으로 Source 저장소에 넣는다.
+# 하네스가 `gh workflow run sdlc-regression.yml` 로 띄운다. 트리거는 workflow_dispatch 하나다(ADR-0063, 증분 4c).
+# 조각 목록과 조각마다 도는 설치·시험 명령은 하네스가 짠다(plan 입력). 이 파일은 그 명령을 돌고 리포트를 올린다.
+# 결과물은 조각 리포트 JSON 뿐이고 하루만 보관한다(Free 플랜 저장 공간 500MB).
+# node 판과 설치 도구는 이 저장소에 맞게 고쳐도 된다. 조각 실행 단계와 입력 이름은 하네스와 맞물려 있어 고치지 않는다.
+name: sdlc-regression
+run-name: sdlc-regression ${{ inputs.token }}
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: 시험할 커밋
+        required: true
+        type: string
+      shards:
+        description: matrix 조각 목록 JSON ([{key, name}])
+        required: true
+        type: string
+      plan:
+        description: 조각 명령 JSON 을 gzip 한 base64
+        required: true
+        type: string
+      token:
+        description: 하네스가 이 실행을 찾는 표지
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  shard:
+    name: ${{ matrix.shard.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(inputs.shards) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: corepack 켜기
+        run: corepack enable
+      - name: 조각 실행
+        shell: python3 {0}
+        env:
+          SDLC_PLAN: ${{ inputs.plan }}
+          SDLC_KEY: ${{ matrix.shard.key }}
+        run: |
+          # 조각 실행기. 하네스(regression_actions)가 짠 설치 명령과 시험 명령을 돈다. 두 템플릿이 같은 글을 쓴다
+          import base64, gzip, json, os, subprocess, sys
+          ws = os.environ["GITHUB_WORKSPACE"]
+          out = os.path.join(ws, "sdlc-regression-out")
+          os.makedirs(out, exist_ok=True)
+          report = os.path.join(out, "report.json")
+          # 하네스는 이 경로로 리포트의 절대 경로를 저장소 기준으로 줄인다
+          with open(os.path.join(out, "workspace.txt"), "w", encoding="utf-8") as f:
+              f.write(ws)
+          plan = json.loads(gzip.decompress(base64.b64decode(os.environ["SDLC_PLAN"])).decode("utf-8"))
+          shard = next(s for s in plan["shards"] if s["key"] == os.environ["SDLC_KEY"])
+          cwd = os.path.join(ws, shard.get("cwd") or ".")
+          def fill(value):
+              return value.replace("{report}", report)
+          if shard.get("install") and subprocess.call(shard["install"], cwd=cwd) != 0:
+              print("설치가 실패했다. 시험을 돌지 않는다", file=sys.stderr)
+              sys.exit(2)
+          env = dict(os.environ, **{k: fill(v) for k, v in (shard.get("env") or {}).items()})
+          sys.exit(subprocess.call([fill(a) for a in shard["argv"]], cwd=cwd, env=env))
+      - name: 리포트 올리기
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sdlc-regression-${{ matrix.shard.key }}
+          path: sdlc-regression-out/
+          retention-days: 1
+          if-no-files-found: ignore
