@@ -21,3 +21,22 @@ export const CALM_URL_LINE = "min-w-0 overflow-hidden text-ellipsis whitespace-n
 
 /** 저장 이미지 화면 밖 틀의 부모(`aria-hidden`)에 붙인다. 레이아웃 폭을 차지하지 않는다 (ADR-0050 6절). */
 export const CALM_CAPTURE_HOLDER = "pointer-events-none absolute left-0 top-0 h-0 w-0 overflow-hidden";
+
+// 아래는 ADR-0052 6절 시그니처의 스텁이다. 값과 판정은 TASK-2 가 채운다.
+
+/** 컨트롤 모서리 반경과 종류별 최소 높이(px)다. */
+export const CALM_CONTROL_PX = { radius: 8, primaryMinHeight: 52, outlineMinHeight: 44, toggleMinHeight: 44 } as const;
+
+export type CalmControlKind = "primary" | "outline" | "toggle";
+
+/** 클래스 문자열이 어느 차분한 컨트롤인지 낸다. 스텁이라 늘 null 이다. */
+export function calmControlKind(className: string): CalmControlKind | null {
+  void className;
+  return null;
+}
+
+/** 남은 횟수 줄 클래스다. 스텁이라 비어 있다. */
+export const CALM_REMAINING_ROW: string = "";
+
+/** 서비스 이름 줄 클래스다. 스텁이라 비어 있다. */
+export const CALM_SERVICE_NAME_LINE: string = "";

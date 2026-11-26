@@ -138,3 +138,6 @@ export const MOVED_UX_KEYS: readonly { readonly from: string; readonly to: strin
   ...MOVED_SCREEN_02_03,
   ...MOVED_PREV_EPIC,
 ];
+
+/** 결과 화면 본편 안내 문단의 Key 다 (ADR-0052 6절). `EPIC_20261119_I2_KEYS` 에는 넣지 않는다. */
+export const UX_KEY_MAIN_PATH_GUIDE = "ux.epic_20261119_i3.02.main_path_guide";
