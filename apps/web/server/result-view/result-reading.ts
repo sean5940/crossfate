@@ -11,7 +11,7 @@ import {
 } from "@crossfate/narrate";
 
 import { getMessages } from "../../i18n/messages";
-import { emblemPathForArt } from "../../lib/design/type-emblems";
+import { emblemPathForArt } from "../../lib/design/emblem-path";
 import type { BirthFixtureInput } from "../results/selection-snapshot";
 import { timingReadingOf } from "../results/timing-reading";
 import type {
