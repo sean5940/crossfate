@@ -9,6 +9,7 @@ import { TypeArt } from "@/components/TypeArt";
 import { TrackOnMount } from "@/components/analytics/TrackOnMount";
 import { uxKeyGL } from "@/components/global-launch/ux-key";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
+import { TYPE_ART_UX_KEYS } from "@/components/type-art-ux-key";
 import { TypeCtaLink } from "@/components/type-pages/TypeCtaLink";
 import { TypeIndexLink } from "@/components/type-pages/TypeIndexLink";
 import { TypeExamplesSection } from "@/components/type-pages/TypeExamplesSection";
@@ -156,6 +157,7 @@ export default async function TypePage({ params }: Params) {
           name={found.type.name}
           size={180}
           available={hasTypeArt(found.type.art)}
+          uxKey={isKo ? TYPE_ART_UX_KEYS.typePageArt : undefined}
         />
       </div>
 
