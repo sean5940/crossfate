@@ -1,5 +1,5 @@
 import { TYPE_KEYS, kstYear } from "@crossfate/axes";
-import { SUBTYPE_SENTENCES, fmt, pack, type Locale } from "@crossfate/narrate";
+import { SUBTYPE_SENTENCES, TYPE_PAGE_FIXES, fmt, pack, type Locale } from "@crossfate/narrate";
 
 import { buildReadingBundle } from "../result-view/result-reading";
 import { SELECTION_FIXTURE_INPUTS, SELECTION_REFERENCE_TIME } from "./selection-snapshot";
@@ -74,6 +74,15 @@ export function listKoreanResultSentences(): readonly KoreanSentence[] {
         set[section].forEach((text, i) => raw.push({ key: `subtype.${typeKey}.${index + 1}.${section}[${i}]`, text }));
       }
     });
+  }
+
+  // 유형 페이지 성격·재물운 절에 새로 쓴 문장도 같은 문체 검사를 받는다(ADR-0049 2.1).
+  for (const typeKey of TYPE_KEYS) {
+    for (const section of ["personality", "wealth"] as const) {
+      for (const [index, text] of Object.entries(TYPE_PAGE_FIXES.ko[typeKey]?.[section] ?? {})) {
+        raw.push({ key: `typePage.${typeKey}.${section}[${index}]`, text });
+      }
+    }
   }
 
   for (const { id, input } of SELECTION_FIXTURE_INPUTS) {
