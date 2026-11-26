@@ -10,6 +10,8 @@ import type { ReadingSentence, ResultReading } from "../result-reading-source";
 const fixesKo = vi.hoisted(() => ({}) as Record<string, Record<string, Record<number, string>>>);
 
 vi.mock("../../../../../packages/narrate/src/subtypes/type-page-fixes-ko", () => ({ TYPE_PAGE_FIXES_KO: fixesKo }));
+// 영어 기록은 다른 task 가 채운다. 채워진 뒤에도 「기록이 없으면 그대로」 경우를 보도록 빈 기록으로 둔다.
+vi.mock("../../../../../packages/narrate/src/subtypes/type-page-fixes-en", () => ({ TYPE_PAGE_FIXES_EN: {} }));
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 
 const NEW_TEXT = "새로 쓴 성격 문장";
