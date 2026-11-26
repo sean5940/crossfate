@@ -7,17 +7,18 @@
 import Link from "next/link";
 import type { JSX } from "react";
 
-import { buttonPrimary } from "@/components/ui";
 import { omikujiPath } from "@/server/omikuji/paths";
 
-import { CALM_WRAP } from "./calm";
+import { CALM_PRIMARY, CALM_WRAP } from "./calm";
 import { OMIKUJI_RESULT_COPY_KO, type OmikujiResultCopy } from "./copy";
+import { OmikujiServiceNameLine } from "./OmikujiServiceNameLine";
 import { uxKeyE20261119I2, uxKeyI3 } from "./ux-key";
 
 export function OmikujiResultNotFound(props: { copy?: OmikujiResultCopy; drawHref?: string }): JSX.Element {
   const { copy = OMIKUJI_RESULT_COPY_KO, drawHref = omikujiPath() } = props;
   return (
     <main className="mx-auto w-full max-w-md px-6 pt-14 sm:px-8 sm:pt-20">
+      <OmikujiServiceNameLine />
       {/* 404 응답에도 색인·링크 따라가기 제외를 본문으로 단다(React 19 가 head 로 올린다). ADR-0044 2.1 */}
       <meta name="robots" content="noindex, nofollow" />
       <h1 data-ux-key={uxKeyE20261119I2("02", "not_found_title")} className={`${CALM_WRAP} font-display text-3xl font-bold`}>
@@ -26,7 +27,7 @@ export function OmikujiResultNotFound(props: { copy?: OmikujiResultCopy; drawHre
       <p data-ux-key={uxKeyI3("02", "not_found_message")} className={`mt-3 ${CALM_WRAP} text-base leading-relaxed text-[var(--color-muted)]`}>
         {copy.notFoundMessage}
       </p>
-      <Link data-ux-key={uxKeyE20261119I2("02", "not_found_link")} href={drawHref} className={`${buttonPrimary} mt-8 w-full ${CALM_WRAP}`}>
+      <Link data-ux-key={uxKeyE20261119I2("02", "not_found_link")} href={drawHref} className={`${CALM_PRIMARY} mt-8 ${CALM_WRAP}`}>
         {copy.notFoundLink}
       </Link>
     </main>

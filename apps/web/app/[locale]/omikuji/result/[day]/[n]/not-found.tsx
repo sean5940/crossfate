@@ -7,5 +7,9 @@ import type { JSX } from "react";
 import { OmikujiResultNotFound } from "@/components/omikuji/OmikujiResultNotFound";
 
 export default function NotFound(): JSX.Element {
-  return <OmikujiResultNotFound />;
+  return (
+    <div data-calm="true">
+      <OmikujiResultNotFound />
+    </div>
+  );
 }

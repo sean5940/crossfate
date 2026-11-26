@@ -26,6 +26,7 @@
 
   --font-display: "Gowun Dodum", ui-sans-serif, system-ui, sans-serif;
   --font-body: "Noto Sans KR", ui-sans-serif, system-ui, sans-serif;
+  --radius-calm: 8px;
 }
 
 html {
@@ -64,6 +65,10 @@ body {
   font-family: var(--font-body);
   min-height: 100vh;
   padding-bottom: var(--consent-banner-h, 0px);
+}
+
+body:has([data-calm="true"]) {
+  background: var(--color-ink);
 }
 
 /* 체계 네 개를 나란히 보여주는 막대. */

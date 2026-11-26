@@ -16,7 +16,7 @@ import { trackEvent } from "@/lib/analytics/client";
 import type { OmikujiGrade } from "@/server/omikuji/grades";
 import { displayShareUrl } from "@/server/omikuji/paths";
 
-import { CALM_URL_LINE, CALM_WRAP } from "./calm";
+import { CALM_OUTLINE, CALM_URL_LINE, CALM_WRAP } from "./calm";
 import type { OmikujiResultCopy } from "./copy";
 import { canNativeShare, copyShareUrl, nativeShare, shareImageFile } from "./share-actions";
 import { useShareImage } from "./share-image-context";
@@ -34,7 +34,7 @@ export interface OmikujiShareBoxProps {
   nav?: Navigator;
 }
 
-const buttonClass = `flex min-h-11 flex-1 items-center justify-center rounded-full border border-[var(--color-line)] px-4 text-sm font-semibold text-[var(--color-text)] ${CALM_WRAP}`;
+const buttonClass = `${CALM_OUTLINE} flex-1 bg-[var(--color-card)] ${CALM_WRAP}`;
 
 export function OmikujiShareBox(props: OmikujiShareBoxProps): JSX.Element {
   const { url, grade, copy, nav } = props;
