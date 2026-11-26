@@ -60,6 +60,7 @@ describe("공용 목록 순번", () => {
 describe("세부형 문장 바꾸기", () => {
   it("apply subtype sentences keeps slots", async () => {
     const kinds = new Set<string>();
+    let undividedChanged = 0;
     for (const { id, input } of subtypeFixtureInputs()) {
       const before = await buildResultReading(input, "ko", REGRESSION_REFERENCE_TIME, { subtypeSentences: false });
       const kind = subtypeResultKindOf(before);
@@ -73,10 +74,20 @@ describe("세부형 문장 바꾸기", () => {
           const index = typeSentenceIndexOf(sentence.source, section);
           return index === null ? sentence : { ...sentence, text: typePageSentences(before.typeKey, section, "ko")[index]! };
         };
-        expect(after.personality.features, id).toEqual(before.personality.features.map((s) => pageText(s, "personality")));
-        expect(after.personality.others, id).toEqual(before.personality.others.map((s) => pageText(s, "personality")));
-        expect(wealthOf(after), id).toEqual(wealthOf(before).map((s) => pageText(s, "wealth")));
-        expect(after.sections.map((s) => s.id), id).toEqual(before.sections.map((s) => s.id));
+        const expected: ResultReading = {
+          ...before,
+          personality: {
+            features: before.personality.features.map((s) => pageText(s, "personality")),
+            others: before.personality.others.map((s) => pageText(s, "personality")),
+          },
+          sections: before.sections.map((s) =>
+            s.kind === "sentences" && s.id === WEALTH_SECTION_ID
+              ? { ...s, sentences: s.sentences.map((sentence) => pageText(sentence, "wealth")) }
+              : s,
+          ),
+        };
+        expect(after, id).toEqual(expected);
+        if (JSON.stringify(after) !== JSON.stringify(before)) undividedChanged += 1;
         continue;
       }
       if (kind === "axis-only") expect(after.personality.features, id).toEqual(before.personality.features);
@@ -95,6 +106,8 @@ describe("세부형 문장 바꾸기", () => {
     }
     // 세 갈래가 모두 있어야 갈래마다 다른 단언이 한 번씩 돈다.
     expect([...kinds].sort()).toEqual(["axis-only", "subtype-trait", "undivided"]);
+    // 나눌 수 없는 대유형 결과 가운데 글이 실제로 바뀐 것이 없으면 위 바꾸기 단언이 빈 바꾸기만 본다.
+    expect(undividedChanged).toBeGreaterThan(0);
   });
 
   it("나눌 수 있는 대유형의 대유형 판정 자리 문장은 한국어·영어 모두 그 세부형 문장과 세부형 출처로 바뀌고 나머지 문장은 그대로다", async () => {
