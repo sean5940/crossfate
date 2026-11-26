@@ -1,9 +1,9 @@
 ---
 doc-type: product-ref
 product-project: crossfate
-product-commit: 7c32e7036313a265b86a3f88f64392c5fb434fae
-approval: INDEX-result-expectation-gap@80e6f6d3332c1bab23c21ffe001d8637177506c5
-approved-at: 2026-11-25T13:47:41+09:00
+product-commit: ab5a8bcf841285d56aad3395fbc81122fd3dfb8a
+approval: INDEX-result-expectation-gap@5a962cdd9f119163d84a415dd4a7e59979799dec
+approved-at: 2026-11-27T01:17:53+09:00
 ---
 
 # result-expectation-gap Product 참조

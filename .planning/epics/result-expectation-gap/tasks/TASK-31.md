@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-25
 last-reviewed: 2026-11-25
-status: todo
+status: blocked
 epic-key: result-expectation-gap
 task-id: TASK-31
 deps: [TASK-0m]
@@ -65,3 +65,9 @@ superseded-by: null
 - 골든 파일은 QA 소유라 엔지니어 task 로 두지 않았다. 이 에픽은 자리 안을 바꾸지 않아 엔지니어 PR 이 이 골든을 다시 뽑을 일이 없다.
 - 남은 위험: 자리 안 문구가 날짜로 갈리는지는 한 날 두 번 뽑아서는 드러나지 않는다. 조각 안에 날짜·시행 시각에 기대는 글이 보이는지 눈으로 보고 구현 문서에 적는다. 기계 검사는 두지 않았다.
 - stack_references: ~/.ai-config/references/test-conventions.md
+
+### blocked 사유 (2026-11-27)
+
+멈춘 이유: 워커가 사람 판단이 필요하다고 멈췄다 (`needs_human`)
+재개 조건: 워커 로그·PR 본문에 남긴 질문의 답을 정한 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=needs_human · 워커가 적은 이유: 사지 않음 골든 본문이 기준 커밋 렌더(안내 카드)와 달라 task 멈춤 조건으로 골든을 바꾸지 않음. 안내 카드 판으로 바꿀지와 시험의 `<form` 단언·CR 대기 갈래 처리를 사람이 정해야 함 · 세션 794d90ac-34f2-476c-a40b-e86f49b6f3a5 · 기록: ultra_run_one (2026-11-27)

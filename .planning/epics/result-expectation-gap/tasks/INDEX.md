@@ -3,7 +3,7 @@
 doc-type: task-index
 template-version: task-index/v1.0
 created: 2026-11-01
-last-reviewed: 2026-11-25
+last-reviewed: 2026-11-27
 status: active
 epic-key: result-expectation-gap
 input-docs:
@@ -17,6 +17,8 @@ related:
   - .planning/epics/result-expectation-gap/context/TASK-29.md
   - .planning/epics/result-expectation-gap/context/TASK-30.md
   - .planning/epics/result-expectation-gap/context/TASK-31.md
+  - .planning/epics/result-expectation-gap/context/TASK-32.md
+  - .planning/epics/result-expectation-gap/context/TASK-33.md
 supersedes: null
 superseded-by: null
 ---
@@ -70,13 +72,15 @@ python3 ~/.ai-config/scripts/task_index_sync.py verify result-expectation-gap   
 | [TASK-22](./TASK-22.md) | 결과 페이지 인수 시험을 epic root 기준 2026-11-13 판 글로 맞춘다 — ADR-0027 의 시기 특징 덩어리를 받아들이고 AC 가 정하지 않은 상대 순서 단언을 걷으며 유료 안내 자리 골든을 지금 merge-base 에서 다시 뽑는다 | done | TASK-0m | 5 |
 | [TASK-23](./TASK-23.md) | 폭 1024 이상 배치의 새 모듈 `layout.ts`·`ResultPageFrame.tsx` 를 타입 기본값 스텁으로 두고 `ResultBodyProps.layout` 선택 칸을 더한다 | done | TASK-0m | 4 |
 | [TASK-24](./TASK-24.md) | TC-result-expectation-gap-036(폭 1024 이상 배치 마크업 계약)을 스텁 대상으로 assertion 실패하게 쓰고 TC-035 (3) 을 틀 요소 기준으로 고쳐 지금 판에서도 green 으로 둔다 | done | TASK-0m, TASK-23 | 5 |
-| [TASK-25](./TASK-25.md) | 결과 페이지를 폭 1024 이상 두 단 배치(`ResultPageFrame`·`data-result-layout`·격자 클래스)로 구현하고 판정 함수와 폭 실측 스크립트를 짓는다 | blocked | TASK-0m, TASK-23, TASK-24 | 6 |
+| [TASK-25](./TASK-25.md) | 결과 페이지를 폭 1024 이상 두 단 배치(`ResultPageFrame`·`data-result-layout`·격자 클래스)로 구현하고 판정 함수와 폭 실측 스크립트를 짓는다 | in_progress | TASK-0m, TASK-23, TASK-24 | 6 |
 | [TASK-26](./TASK-26.md) | 결과 페이지 틀 마크업(`data-result-layout`·`data-result-part`·클래스)이 더해져 깨진 인수 시험의 통째 마크업 비교 단언만 새 마크업에 맞추고 고친 단언 목록을 남긴다 | todo | TASK-0m, TASK-25 | 4 |
-| [TASK-27](./TASK-27.md) | TASK-25 을 막은 QA 소유 시험을 테스트 계획대로 고친다(시험 수정) | todo | _N/A_ | 3 |
+| [TASK-27](./TASK-27.md) | TASK-25 을 막은 QA 소유 시험을 테스트 계획대로 고친다(시험 수정) | done | _N/A_ | 3 |
 | [TASK-28](./TASK-28.md) | TC-result-expectation-gap-003 의 처음 접힘 단언을 2026-11-25 판 글(성격 설명 포함 모두 접힘, 조건 없음)로 되돌려 지금 epic root 에서 assertion 으로 실패하게 둔다 | done | TASK-0m | 5 |
-| [TASK-29](./TASK-29.md) | TC-result-expectation-gap-003·004 를 Q-40 뒤 판 글(구획 3개 이상이고 성격 설명 구획이 있으면 그 한 구획만 처음부터 펼침)로 다시 쓰고 TC-005 의 전제를 같은 묶음으로 옮긴다 | todo | TASK-0m | 7 |
-| [TASK-30](./TASK-30.md) | `FoldedSectionList` 가 옛 입력 `sections` 를 받던 갈래를 걷어 입력 꼴을 ADR-0016 6절(`groups` 하나)에 맞춘다 | todo | TASK-0m, TASK-29 | 6 |
-| [TASK-31](./TASK-31.md) | 유료 안내 자리 골든 셋의 기준 커밋을 지금 merge-base 와 대조하고 다르면 그 커밋에서 다시 뽑아 본문이 그대로인지 확인한다 | todo | TASK-0m | 5 |
+| [TASK-29](./TASK-29.md) | TC-result-expectation-gap-003·004 를 Q-40 뒤 판 글(구획 3개 이상이고 성격 설명 구획이 있으면 그 한 구획만 처음부터 펼침)로 다시 쓰고 TC-005 의 전제를 같은 묶음으로 옮긴다 | done | TASK-0m | 7 |
+| [TASK-30](./TASK-30.md) | `FoldedSectionList` 가 옛 입력 `sections` 를 받던 갈래를 걷어 입력 꼴을 ADR-0016 6절(`groups` 하나)에 맞춘다 | done | TASK-0m, TASK-29 | 6 |
+| [TASK-31](./TASK-31.md) | 유료 안내 자리 골든 셋의 기준 커밋을 지금 merge-base 와 대조하고 다르면 그 커밋에서 다시 뽑아 본문이 그대로인지 확인한다 | blocked | TASK-0m | 5 |
+| [TASK-32](./TASK-32.md) | TC-result-expectation-gap-035 (3) 에 서비스 이름 줄을 세지 않는 조건 (ㄷ) 과 대조 마크업 (e)~(j) 를 더한다 | todo | TASK-0m, TASK-25 | 5 |
+| [TASK-33](./TASK-33.md) | 결과 페이지와 불러오는 중 표시의 머리 칸 맨 앞에 서비스 이름 줄(`ResultServiceNameLine`)을 두고 모양 상수 `CALM_SERVICE_NAME_LINE` 을 더한다 | todo | TASK-0m, TASK-25, TASK-32 | 7 |
 
 ## 3. 실행 순서
 
@@ -118,7 +122,9 @@ TASK-27 (TC-035 를 Q-40 뒤 판 글로·TC-global-launch-023 의 틀 속성 떼
   ↓
 TASK-25 (두 단 배치 구현·폭 실측 스크립트, 엔지니어, TASK-27 이 그 가지에 머지된 뒤 다시 검증)  ‖  TASK-30 (`FoldedSectionList` 옛 `sections` 갈래 걷기, 엔지니어, TASK-29 뒤)
   ↓
-TASK-26 (틀 마크업으로 깨진 인수 시험의 통째 비교 단언 맞추기, QA, TASK-25 뒤)
+TASK-26 (틀 마크업으로 깨진 인수 시험의 통째 비교 단언 맞추기, QA, TASK-25 뒤)  ‖  TASK-32 (TC-035 (3) 서비스 이름 줄 조건 (ㄷ), QA, TASK-25 뒤, green 으로 끝남)
+  ↓
+TASK-33 (서비스 이름 줄 부품·`CALM_SERVICE_NAME_LINE`·결과 페이지와 불러오는 중 머리 칸, 엔지니어, TASK-25·32 뒤)
   ↓
 [상류 확인 요청 「결과 본문 순서」 의 답: TC-001 과 TC-036 의 순서 단언이 계획 글로 green 이 되는 길, 사람]
   ↓
@@ -174,6 +180,10 @@ TASK-26 (틀 마크업으로 깨진 인수 시험의 통째 비교 단언 맞추
 | 2026-11-25 Q-40 뒤 판(PRD 재승인) AC-result-expectation-gap-003·004·023(TC-003·004), AC-result-expectation-gap-005(TC-005) | TASK-29(TC-003·004 를 새 AC 글로 다시 씀 `authors`, 두 TC 는 `baseline: green`. TC-005 는 전제만 옮기고 `tested-by`). TASK-30(`tested-by` TC-004·005, REQ-004·UX-02 의 `FoldedSectionList` 입력 꼴) |
 | 같은 판 NFR-result-expectation-gap-04·AC-result-expectation-gap-026(TC-035, `baseline: green`) | TASK-27(TC-035 를 새 판 글로 고침, TASK-25 PR 가지 위), TASK-25(`tested-by` TC-035) |
 | 같은 판 AC-result-expectation-gap-006·007 의 골든(TC-008) | TASK-31(`tested-by` TC-008, 골든 기준 커밋 대조). TC-006·007·008 의 시험 줄은 epic-20261104 가 이미 `GUIDE_CARD`·`GUIDE_BUTTON` 판으로 옮겼고 다시 쓰지 않는다(테스트 계획 N절 24) |
+| 2026-11-27 판 서비스 이름 줄(UXDR-0048, UX-result-expectation-gap-01 1절·3절·loading, PRD AC 없음) | TASK-33(`implements` UX-01, `tested-by` TC-023·035, 비인수 단위 시험 셋) |
+| 같은 판 NFR-result-expectation-gap-04·AC-result-expectation-gap-026 의 세는 법(TC-035 (3) 조건 (ㄷ), `baseline: green`) | TASK-32(`authors` TC-035), TASK-33(`tested-by` TC-035) |
+
+2026-11-27 판에서도 TC 수는 36개다(새 TC 없음, 다음 새 TC 는 037). `baseline: green` 셋도 그대로다.
 
 2026-11-25 Q-40 뒤 판에서도 TC 수는 36개다(다음 새 TC 는 037). `baseline: green` 을 단 TC 는 003·004·035 셋이다(아래 문단의 「없다」 는 앞 판 기록이다).
 
@@ -308,4 +318,17 @@ TASK-26 (틀 마크업으로 깨진 인수 시험의 통째 비교 단언 맞추
     2. (엔지니어 → QA, `[S3]`) ADR-0016 6절 `FoldedSectionList.tsx` 블록은 입력을 `groups` 하나로 적었고 epic root 코드에는 옛 `sections` 갈래가 남아 있었다. TASK-30 이 걷는다. ADR N절에 이 확인을 옮겨 적는 일은 S3 몫이다(워커는 Product 에 쓰지 못한다).
     3. (사람, 배포 뒤) PRD N절 (가)·(나)와 ADR-0016 N절 「선조치」: 성격 설명을 처음부터 펼친 채로 받는지, 접힘 밖 덩어리가 상한과 같은 5 라 여유가 0 인 것을 받는지. 받지 않으면 PRD 부터 되돌리고 TASK-29·27 의 시험을 다시 쓴다.
     4. 앞 실행의 요청 1(처음 화면에서 성격 설명 구획을 펼친 채로 둘 것인가)은 Q-result-expectation-gap-40 답으로 닫혔다. 요청 3(`sales_off`·`reward_card`·무료 기간 기록 본문의 두 단·한 단)은 그대로 열려 있다.
+- 2026-11-27 S4a 재진입(UXDR-0048 서비스 이름 줄 뒤) 반복 1(입력 매니페스트 created 2026-11-27T01:08:00+0900). 입력 사본에 `findings/` 가 없어 고칠 지문이 없었다. questions.md 에 새 질문·답이 없다(마지막은 Q-result-expectation-gap-40). PRD 는 2026-11-25 재승인본 그대로다. 바뀐 상류는 UXDR-0048 새로 들어옴(결과 페이지 머리줄을 서비스 이름 줄 한 줄로), UX-result-expectation-gap-01 1절·3절·loading(-02·-03 은 N절만), ADR-0016(blob `bd101e6…`, 결정 끝 문장, 2절 「결과 본문 밖」·「서비스 이름 줄」·「불러오는 중」·여유 줄, 6절 `getResultServiceName`·`ResultServiceNameLine`·`ResultLoadingFrameHeader`·`CALM_SERVICE_NAME_LINE`·`page.tsx`·`loading.tsx` 주석, N절 확인 항목 넷과 상류 확인 요청 둘), ADR-0020(blob `0dd7316…`, 7절 한 줄. job 정의는 그대로), 테스트 계획(blob `f149c98…`, 1절 「서비스 이름 줄」, TC-035 (3) 조건 (ㄷ)·대조 (e)~(j), TC-023 한 문장, 5절 한 줄, N절 25)이다. 바꾼 것:
+  - ADR-0016 N절이 TASK-0a 에 맡긴 확인 넷을 이 세션이 Source(HEAD `6482d2b1`)를 읽어서 했다(`context/TASK-33.md` 6절 표). 머리 칸은 `ResultHeader` 의 `h1` 하나이고 `p`·공유 조작·서비스 이름이 없다. `calm.ts` 에 `CALM_SERVICE_NAME_LINE` 이 없다. 영어 판 서비스 이름은 `en/ui.json` `meta.brand`(「Crossfate」)에 있다. 이 줄 때문에 red 가 될 인수 시험은 찾지 못했다.
+  - TASK-32(QA, `authors` TC-035)를 더했다. TC-035 (3) 에 조건 (ㄷ) 과 대조 (e)~(j) 를 더한다. 승인된 계획이 `baseline: green` 이라 끝 상태가 green 이다. `page-chunks.test.ts` 는 TASK-27(done)이 TASK-25 가지에서 이미 고쳤고 epic root 판은 그 앞 판이라 TASK-25 에 기댄다(같은 파일을 두 가지에서 고치지 않는다).
+  - TASK-33(엔지니어, `implements` UX-01, `tested-by` TC-023·035)을 더했다. 부품·이름 함수·불러오는 중 감쌈·`calm.ts` 상수·`page.tsx`·`loading.tsx` 머리 칸과 비인수 단위 시험 셋을 맡는다. `ResultPageFrame` 이 TASK-25 몫이라 TASK-25 에, TC-035 가 이름 줄을 세지 않아야 green 이라 TASK-32 에 기댄다(QA task 를 앞에 두는 규칙).
+  - 의존 사슬: TASK-0m → TASK-25(in_progress) → TASK-32 → TASK-33 으로 TASK-0m 뒤 셋이다. 새 task 둘이 이미 도는 TASK-25 의 틀과 시험 파일에 기대어 줄일 수 없다. TASK-25 다음 줄에 TASK-26·32 가 나란히 선다. 진입 웨이브 task 를 더하지 않아 TASK-0m(done)은 그대로다.
+  - 상류 확인 요청 「영어 판 서비스 이름」 은 묻지 않는다(코드에 값이 있다). 「결과 페이지 머리의 제목」(`[S3]`, 제안 (a))은 열린 채이고 TASK-33 은 답 전 (a) 모양으로 짓는다. 답이 (b)·(c) 면 TASK-33 을 다시 연다.
+  - TASK-31 은 2026-11-27 `needs_human`(사지 않음 골든 본문이 기준 커밋 렌더와 다름)으로 멈췄다. 이번 상류는 TC-008·골든을 바꾸지 않아 이 계획은 그 task 를 고치지 않았다. 답은 사람·S3 몫이다.
+  - INDEX 표 상태를 task 파일에 맞췄다(TASK-25 in_progress, TASK-27·29·30 done, TASK-31 blocked). 이 세션은 task 파일 상태를 고치지 않았다. 작업 디렉토리 루트 `ultra.config.json` 은 Source 루트 정본으로 이어진 심볼릭 링크라 읽지도 고치지도 않았다. 그래서 TASK-33 V5 의 `ui_lint.py` 가 허용 목록에 드는지는 보지 못했다.
+- 2026-11-27 같은 재진입 반복 2. 지문 하나를 고쳤다. 게이트 `tc_rewritten_after`: TASK-25(엔지니어, 끝나지 않음)가 `tested-by` 로 쥔 TC-035 를 TASK-25 에 기대는 TASK-32(QA)가 `authors` 로 다시 쓴다.
+  - 고친 법은 게이트가 든 둘째 길이다. TASK-25 의 `tested-by` 에서 TC-035 를 빼고 TC-036 만 남겼다. TASK-25 N절에 재계획 소절을 덧붙였고 4절 V 글은 바꾸지 않았다. V1 이 여전히 TC-035 통과를 요구하고 V2 가 새 red 를 막는다.
+  - 첫째 길(시험 수정을 TASK-25 앞에 둠)은 쓰지 않았다. TASK-32 가 고칠 `page-chunks.test.ts` 판(TASK-27 판)은 TASK-25 가지에만 있다. epic root 에서 앞서 고치면 같은 파일을 두 가지에서 고쳐 겹친다.
+  - TASK-32 의 deps(TASK-0m·TASK-25)와 TASK-33 의 deps·`tested-by`(TC-023·035)는 그대로다. TC-035 를 `tested-by` 로 쥔 끝나지 않은 엔지니어 task 는 이제 TASK-33 하나이고 TASK-33 은 TASK-32 뒤에 선다.
+  - 위 커버리지 표의 2026-11-21·2026-11-25 줄에 적힌 「TASK-25(`tested-by` TC-035)」 는 그때 판이다. 지금 TC-035 를 판정하는 task 는 TASK-32(`authors`)와 TASK-33(`tested-by`)이다.
 - 운영 위험(task 없음): 결과 페이지가 공유 캐시에 실리면 창작자 응답이 다른 브라우저에 나간다(ADR-0016 3절). TASK-5 가 요청 쿠키를 읽어 동적 렌더로 두고 TASK-9 체크리스트의 배포 뒤 확인이 운영 `Cache-Control` 을 본다.

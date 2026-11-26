@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-25
 last-reviewed: 2026-11-25
-status: todo
+status: done
 epic-key: result-expectation-gap
 task-id: TASK-29
 deps: [TASK-0m]
@@ -22,6 +22,7 @@ related:
   - .planning/epics/result-expectation-gap/tasks/TASK-30.md
 supersedes: null
 superseded-by: null
+evidence: verify-result-expectation-gap-TASK-29-32500618f16e
 ---
 
 # TASK-29: TC-result-expectation-gap-003·004 를 Q-40 뒤 판 글(구획 3개 이상이고 성격 설명 구획이 있으면 그 한 구획만 처음부터 펼침)로 다시 쓰고 TC-005 의 전제를 같은 묶음으로 옮긴다

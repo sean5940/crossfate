@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-21
 last-reviewed: 2026-11-21
-status: blocked
+status: in_progress
 epic-key: result-expectation-gap
 task-id: TASK-25
 deps: [TASK-0m, TASK-23, TASK-24]
@@ -12,7 +12,7 @@ kind: impl
 owner_function: engineer
 risk: high
 implements: [UX-result-expectation-gap-01]
-tested-by: [TC-result-expectation-gap-036, TC-result-expectation-gap-035]
+tested-by: [TC-result-expectation-gap-036]
 derived: true
 derived-reason: UXDR-0043 폭 1024 이상 배치를 PRD 가 AC 로 정하지 않았다(ADR-0016 N절 「폭 실측 판정의 자리」, 상류 결함 아님). 화면 명세 UX-result-expectation-gap-01 1절 「폭 1280 구성」 을 구현한다
 input-docs:
@@ -108,3 +108,14 @@ QA 시험 수정 task TASK-27 를 만들었다. 대상: `integration_test/accept
 - 시험을 그 글로 고치는 일은 그대로 TASK-27 이 이 task PR 가지에서 한다. 이 task 는 시험 파일을 고치지 않는다.
 - TC-result-expectation-gap-003 은 처음 펼침이 AC 가 되어 TASK-29 가 epic root 에서 새 판 글로 다시 쓴다(끝 상태 green). 이 task 의 `tested-by` 가 아니다. V2 의 base 대조에서 TC-003 의 결과는 그때의 epic root 그대로면 된다.
 - 처음 펼침 코드(`initiallyOpenSectionKeys`·`FoldedSectionList`)는 이 task 범위가 아니다. `FoldedSectionList.tsx` 의 옛 `sections` 갈래는 TASK-30 이 epic root 에서 걷는다. 이 task 가지가 그 파일을 고쳤으면 겹치는 줄을 PR 본문에 적는다.
+
+### 시험 수정 머지 (2026-11-26, TASK-27)
+
+QA 시험 수정 task TASK-27 PR #853 가 에픽 브랜치에 머지됐다. 하네스가 이 task 를 in_progress 로 돌렸고 고아 복구가 에픽 브랜치를 이 PR 에 합친 뒤 구현 문서에 결정 기록 줄을 더하고 다시 검증한다.
+
+### 재계획 (2026-11-27, S4a 재진입 UXDR-0048 서비스 이름 줄 뒤 반복 2)
+
+- frontmatter `tested-by` 에서 TC-result-expectation-gap-035 를 뺐다. 남은 배정 TC 는 TC-result-expectation-gap-036 하나다.
+- 까닭: 새 QA task TASK-32 가 TC-035 의 시험 글을 다시 쓴다(`authors`). TASK-32 는 이 task 가지의 `page-chunks.test.ts`(TASK-27 판)를 고쳐야 해서 이 task 뒤에 선다. 이 task 가 TC-035 를 `tested-by` 로 쥐면 S4a 게이트가 `tc_rewritten_after` 로 막는다.
+- TC-035 의 green 은 그대로 본다. 4절 V1 이 TC-035 의 실행 1·skip 0·통과를 요구하고 V2 가 새 red 를 막는다. 하네스의 TC 수 대조만 TC-036 으로 줄었다. 이 task 머지 뒤 TC-035 는 TASK-32 V2(`baseline: green`)와 TASK-33 `tested-by` 가 판정한다.
+- 시험 파일은 이 task 가 고치지 않는다. 4절 V 글은 바꾸지 않았다.

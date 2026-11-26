@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-25
 last-reviewed: 2026-11-25
-status: todo
+status: done
 epic-key: result-expectation-gap
 task-id: TASK-30
 deps: [TASK-0m, TASK-29]
@@ -21,6 +21,7 @@ related:
   - .planning/epics/result-expectation-gap/tasks/TASK-29.md
 supersedes: null
 superseded-by: null
+evidence: verify-result-expectation-gap-TASK-30-7ce7f8245260
 ---
 
 # TASK-30: `FoldedSectionList` 가 옛 입력 `sections` 를 받던 갈래를 걷어 입력 꼴을 ADR-0016 6절(`groups` 하나)에 맞춘다

@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-24
 last-reviewed: 2026-11-24
-status: todo
+status: done
 epic-key: result-expectation-gap
 task-id: TASK-27
 deps: []
@@ -20,6 +20,7 @@ related:
   - .planning/epics/result-expectation-gap/tasks/TASK-25.md
 supersedes: null
 superseded-by: null
+evidence: verify-result-expectation-gap-TASK-27-08edc69a455f
 ---
 
 # TASK-27: TASK-25 을 막은 QA 소유 시험을 테스트 계획대로 고친다(시험 수정)
