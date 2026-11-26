@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-27
 last-reviewed: 2026-11-27
-status: todo
+status: done
 epic-key: epic-20261119-i3
 task-id: TASK-0p
 deps: [TASK-0a]
@@ -17,6 +17,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-epic-20261119-i3-TASK-0p-0e560dabdacc
 ---
 
 # TASK-0p: 인수 테스트 (QA)

@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-27
 last-reviewed: 2026-11-27
-status: todo
+status: done
 epic-key: epic-20261119-i3
 task-id: TASK-0a
 deps: []
@@ -16,6 +16,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-epic-20261119-i3-TASK-0a-d1fae4f7edec
 ---
 
 # TASK-0a: 인터페이스 스텁과 시험 진입점
@@ -61,3 +62,9 @@ ADR-0052 6절 시그니처 가운데 인수 테스트(TASK-0p)가 import 하는 
 - 이 task 가 ADR-0052 N절 「첫 task 확인 항목」 열 가지를 읽어 PR 본문에 적는다(`context/TASK-0a.md` 4절). 값이 ADR 의 짐작과 다르면 TASK-0p·1·2 가 머지본 값을 따른다. 기준 실행에 건너뜀·`todo` 가 있으면 파일과 까닭을 적는다.
 - 2026-11-27 계획 세션이 Source 에서 본 것: 사이트 바닥은 `[locale]/layout.tsx` 가 `footer` 로 직접 그리고 머리는 없다. `stubVibrate` 는 `test/acceptance/epic-20261119-i2/support/vibrate.ts` 에 있다(test-support 에 없다). `renderOmikujiSharedPage`·`resolveOmikujiResultPage` 는 각 라우트 `page.tsx` 에 있다. 찾을 수 없음 화면은 `OmikujiResultNotFound.tsx`·`OmikujiShareNotFound.tsx` 다.
 - 남은 위험: vitest 워커 안에서 띄운 자식 `corepack pnpm test` 가 서지 않을 수 있다(ADR-0052 위험 표). 서지 않으면 고치지 않고 PR 에 적고 `needs_human` 으로 멈춘다.
+
+### blocked 사유 (2026-11-27)
+
+멈춘 이유: PR 이 이 task 역할의 소유 범위 밖이나 다른 역할 소유 경로를 바꿨다(또는 세션이 메인 체크아웃·상태를 바꿨다) (`scope_violation`)
+재개 조건: 범위 밖 변경을 PR 에서 빼거나 소유 역할의 task 로 옮긴 뒤 todo 로 되돌린다
+근거: PR #867 · head d1fae4f · scope: {"foreign": [{"evidence": "harness_write:hw-20261127010730-59800-587533c1", "kind": "cross_epic", "path": "decisions/adr/0016-result-page-assembly.md", "repo": "product"}, {"evidence": "harness_write:hw-20261127010730-59800-587533c1", "kind": "cross_epic", "path": "decisions/adr/0020-deployment.md", "repo": "product"}, {"evidence": "harness_write:hw-20261127010730-59800-587533c1", "kind": "cross_e… · 검증: sdlc_task_verify (2026-11-27)

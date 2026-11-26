@@ -189,3 +189,32 @@ UX-03 결과별 공유 페이지:
 - 화면 순서: 서비스 이름 줄 → 날짜 줄 → 단계 이름 → 화선지 판 → 풀이 요약 → 선 아래 안내 한 줄과 「나도 뽑아 보기」.
 
 소진 안내 문구(UX-01 3절): 「오늘 뽑기 세 번을 모두 썼어요. 다음 뽑기는 한국 시간 내일 0시부터 할 수 있어요.」. 남은 횟수 0: 「오늘 남은 뽑기 0번」. 서비스 이름 줄: 「교차운세」.
+
+## 5. 세 라우트 틀 `data-calm` 과 calm 반경 토큰(2026-11-27 재계획)
+
+- 원본: `product:epics/epic-20261119-i3/questions.md` (`git_blob` f3b6d1e0eb1db154564bbfaa49450e12f56c67b5), `product:decisions/uxdr/0039-calm-draw-screens.md` (`git_blob` 0666c51ad19b93c7c069f90dbadbb166c2a37ac8)
+- 시험 원문: Source `test/acceptance/epic-20261119/tc-001-calm-source.test.ts`(QA 소유. 읽기만 한다)
+
+열린 질문 원문(questions.md 사본):
+
+> Q-epic-20261119-i3-01 [S4a] 앞 증분 시험 TC-epic-20261119-001 의 단언 (3)·(5)가 다섯 갈래 밖이라 TASK-1 이 needs_human 으로 멈췄다. (3)은 세 라우트 틀의 `data-calm="true"`, (5)는 테마 파일의 rounded calm 8px 토큰이다. 둘 다 승인된 ADR-0047 2.4 가 정한 앱 동작인데 앱에 없다(바탕 빛은 `globals.css` 의 `body` 공통 틀이 그려 ADR-0047 의 「공통 틀이면 data-calm 으로 끈다」 조건에 든다). 앞 증분 epic-20261119 TASK-2 의 draft PR #789 가 둘을 만들었지만(`@theme` 의 `--radius-calm: 8px`, `body:has([data-calm="true"])` 규칙) 11-21 부터 머지되지 않았다. 어떻게 닫나? (추천: 엔지니어 task 하나를 더해 세 라우트 틀에 `data-calm="true"` 를 달고 그 틀에서만 살구·라일락 빛을 끄고 `globals.css` `@theme` 에 rounded calm 8px 토큰 하나를 더한다. 다른 라우트 화면은 바꾸지 않는다. TASK-1 은 그 task 뒤로 두고 시험은 고치지 않는다 / 테스트 계획에서 두 단언을 뺀다. 승인된 ADR 동작을 시험에서 지우는 것이라 품질을 낮춘다)
+
+UXDR-0039 2절 사본(바탕): 바탕은 아이보리(ink) 한 색이다. 이 세 화면에는 살구·라일락 번짐을 깔지 않는다. 이 세 화면 밖(메인, 입력, 결제, 유형 페이지 등)은 건드리지 않는다.
+
+`TC-epic-20261119-001` 이 보는 것(시험 파일 요약. 판정은 파일 본문이 정본이다):
+
+| 단언 | 보는 것 | 이 task 가 하는 일 |
+|---|---|---|
+| (1) | `apps/web/components/omikuji/` 의 `.ts`·`.tsx`(`__tests__`·`ux-key.ts` 제외)에 `w-[…px]`·`min-w-[…px]`·`max-w-[…px]` 0건 | 새로 넣지 않는다 |
+| (2) | 컴포넌트와 세 라우트 `page.tsx` 의 주석 밖에 hex·`rgb(`·`hsl(`·`oklch(` 0건 | 새로 넣지 않는다 |
+| (3) | 세 라우트 `page.tsx`(뽑기·결과·공유) 소스에 `data-calm="true"` 글자가 각 1번 이상 | 단다 |
+| (4) | `CALM_PRIMARY`·`CALM_OUTLINE`·`CALM_TOGGLE` 이 빈 문자열이 아니고, 그 셋과 컴포넌트 파일(주석 밖)에 `rounded-full` 0건 | 컨트롤 교체로 닫는다 |
+| (5) | 테마 파일(`apps/web/app/globals.css`)에 `calm` 이 든 줄이 있고 그 줄이나 앞뒤 줄에 `8px`, 그 줄과 앞 세 줄 안에 `rounded`·`radius` 가 있다 | `@theme` 에 `--radius-calm: 8px;` 를 더한다 |
+
+구현 지침:
+
+- `globals.css`: `@theme { … }` 안에 `--radius-calm: 8px;` 한 줄. `body { … }` 규칙 뒤에 `body:has([data-calm="true"]) { background: var(--color-ink); }` 꼴 규칙 하나. 새 색 값을 쓰지 않으므로 `ui_lint` 의 `design_color_drift` 에 걸리지 않는다. 기존 `body` 규칙은 그대로 두어 세 화면 밖의 바탕 빛은 바뀌지 않는다.
+- 뽑기 화면·공유 페이지 `page.tsx`: 이미 있는 `main` 요소에 `data-calm="true"` 를 더한다.
+- 결과 화면 `page.tsx`: 기본 내보내기 `OmikujiResultPage` 가 `out.element` 를 `data-calm="true"` 를 단 틀 요소(`div`)로 감싸 돌려준다. `resolveOmikujiResultPage` 의 반환 꼴은 바꾸지 않는다(시험이 그 `element` 를 직접 그린다). 틀 요소는 `main` 이 아니다(`renderSiteChrome` 이 `main` 1개를 본다).
+- 두 찾을 수 없음 라우트(`not-found.tsx`)도 바깥 틀에 `data-calm="true"` 를 단다. 찾을 수 없음 화면도 세 화면의 상태다(UXDR-0047).
+- 바탕 빛을 끄는 것은 화면 모양 변경이라 S5 화면 검토가 승인 시안(바탕 ink 한 색)과 견준다.

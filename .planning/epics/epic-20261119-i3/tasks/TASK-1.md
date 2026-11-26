@@ -7,7 +7,7 @@ last-reviewed: 2026-11-27
 status: todo
 epic-key: epic-20261119-i3
 task-id: TASK-1
-deps: [TASK-0m]
+deps: [TASK-0m, TASK-2]
 kind: impl
 owner_function: qa
 risk: medium
@@ -38,7 +38,7 @@ superseded-by: null
 
 ## 3. 의존성
 
-- 선행 task: TASK-0m(TC-001·002 와 `runAcceptanceDirs` 가 든 에픽 루트)
+- 선행 task: TASK-0m(TC-001·002 와 `runAcceptanceDirs` 가 든 에픽 루트), TASK-2(앞 증분 시험 `TC-epic-20261119-001` 의 단언 (3)·(4)·(5)가 기대는 앱 동작. 세 라우트 틀 `data-calm="true"`, 컴포넌트 `rounded-full` 0건, 테마 calm 8px 토큰. 이 task 는 그 시험을 고치지 않는다)
 - 외부 자원·결정: `context/TASK-1.md`(TC-001·002 원문, ADR-0052 2.1 사본). TASK-0a PR 본문의 기준 실행 결과. 새 외부 도구·계정이 없다.
 
 ## 4. 검증 기준
@@ -52,6 +52,17 @@ superseded-by: null
 ## N. Notes
 
 - stack_references: `~/.ai-config/stacks/nextjs/conventions.md`
-- TASK-2 와 나란히 돈다. 두 task 는 파일이 겹치지 않는다. TASK-2 의 화면 변경(반경 8 컨트롤, 서비스 이름 줄, 소진 응답 화면, 포커스)이 앞 증분 시험을 새로 깨면 TASK-2 V 가 그것을 막는다(TC-001·002 의 실패 이름이 늘지 않아야 한다). 그래도 머지 뒤 S5 에서 TC-001·002 가 red 면 다섯 갈래 안인지 보고 새 QA task 로 닫는다.
+- TASK-2 뒤에 돈다(2026-11-27 재계획). 두 task 는 파일이 겹치지 않는다. TASK-2 의 화면 변경(반경 8 컨트롤, 서비스 이름 줄, 소진 응답 화면, 포커스, 세 라우트 틀 `data-calm`)이 끝난 에픽 루트에서 시작하므로 그 변경 때문에 다섯 갈래 안에서 어긋난 앞 증분 시험도 이 task 가 함께 고친다. 다섯 갈래 밖이면 고치지 않고 발견 목록에 적는다.
 - 남은 위험: 기준 커밋에 건너뜀이 있고 다섯 갈래로 풀리지 않으면 AC-001(must)을 지킬 수 없다. 그때는 상류 결함으로 올린다(ADR-0052 2.1). 앞 증분 시험이 `main` 의 첫 요소나 알약 클래스 이름을 단언하면 다섯 갈래 밖이다(ADR-0052 위험 표).
 - 기준 커밋에서 must 네 디렉터리가 이미 통과하면(ADR-0052 1절 추정) TC-001 은 처음부터 green 이고 이 task 의 일은 AC-002 쪽에 남는다.
+
+### blocked 사유 (2026-11-27)
+
+멈춘 이유: 워커가 사람 판단이 필요하다고 멈췄다 (`needs_human`)
+재개 조건: 워커 로그·PR 본문에 남긴 질문의 답을 정한 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=needs_human · 워커가 적은 이유: TC-epic-20261119-001 의 단언 (3)·(5)는 다섯 갈래 밖이라 사람이 정해야 하고, draft PR 은 GitHub API 한도 초과로 만들지 못함(가지 feat/epic-20261119-i3-TASK-1 에 발견 목록 push 함) · 세션 b67a02e1-7916-4679-87f1-4a468d2aacc9 · 기록: ultra_run_one (2026-11-27)
+
+### 재계획 (2026-11-27)
+
+- 위 멈춤을 S4a 재계획이 닫는다(열린 질문 Q-epic-20261119-i3-01 추천안). 단언 (3)·(5)는 승인된 ADR-0047 2.4 앱 동작이라 시험이 아니라 앱을 고친다(ADR-0052 2.1 「앱이 승인된 동작과 달라서 실패하는 시험」). 그 일을 TASK-2 범위에 더하고 이 task 의 deps 에 TASK-2 를 넣어 `status: todo` 로 되돌렸다. 단언 (4) `rounded-full` 0건도 TASK-2 가 닫는다.
+- 이 task 는 `test/acceptance/epic-20261119/tc-001-calm-source.test.ts` 를 고치지 않는다. 다시 시작할 때 가지 `feat/epic-20261119-i3-TASK-1` 의 지난 발견 목록을 읽고 그 가운데 다섯 갈래 안의 고침만 이어 간다.

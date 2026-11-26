@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-27
 last-reviewed: 2026-11-27
-status: todo
+status: done
 epic-key: epic-20261119-i3
 task-id: TASK-0m
 deps: [TASK-0a, TASK-0p]
@@ -16,6 +16,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: gate-epic-20261119-i3-TASK-0m
 ---
 
 # TASK-0m: 머지 게이트
