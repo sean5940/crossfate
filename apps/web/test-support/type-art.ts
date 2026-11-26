@@ -43,6 +43,7 @@ export const TYPE_ART_SCREEN_FILES: readonly string[] = [
   "apps/web/components/result-layout/ResultBody.tsx",
   "apps/web/components/match/LockedMatchBody.tsx",
   "apps/web/app/[locale]/type/[slug]/page.tsx",
+  "apps/web/app/[locale]/match/[id]/page.tsx",
 ];
 
 /** 저장소 루트다. 이 파일은 `apps/web/test-support/` 에 있다. */

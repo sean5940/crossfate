@@ -11,7 +11,7 @@ import {
 } from "@crossfate/narrate";
 
 import { getMessages } from "../../i18n/messages";
-import { emblemPathForArt } from "../../lib/design/emblem-path";
+import { typeArtSrcForArt } from "../../lib/design/type-art-path";
 import type { BirthFixtureInput } from "../results/selection-snapshot";
 import { timingReadingOf } from "../results/timing-reading";
 import type {
@@ -183,7 +183,7 @@ export function buildReadingBundle(
     locale,
     typeBlock: {
       name: profile.typeName,
-      imageSrc: emblemPathForArt(profile.typeArt),
+      imageSrc: typeArtSrcForArt(profile.typeArt),
       imageAlt: profile.typeName,
     },
     yearFortune,

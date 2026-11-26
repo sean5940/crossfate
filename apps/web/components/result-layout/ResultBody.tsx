@@ -6,8 +6,8 @@ import { epicUxKey } from "@/components/checkout/ux-key";
 import { ReactionList } from "@/components/reactions/ReactionList";
 import { ReactionViewTracker } from "@/components/reactions/ReactionViewTracker";
 import type { ReactionMessages } from "@/components/reactions/messages";
+import { TYPE_ART_FRAME_CLASS } from "@/components/type-art-frame";
 import { getResultScreenMessages } from "@/i18n/result-screen";
-import { ART_VERSION } from "@/lib/artVersion";
 import type { ResultBodyModel } from "@/server/result-view/assemble";
 import { variantOfSource } from "@/server/result-view/subtypes";
 import { traitAxisOfSource } from "@/server/result-view/timing-item";
@@ -127,9 +127,11 @@ export function ResultBody({
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           data-ux-key={resultUxKey("01", "type_image")}
-          src={`${model.typeBlock.imageSrc}?v=${ART_VERSION}`}
+          src={model.typeBlock.imageSrc}
           alt={model.typeBlock.imageAlt}
-          className="h-22 w-22 shrink-0 rounded-full object-cover"
+          width={88}
+          height={88}
+          className={`h-22 w-22 shrink-0 ${TYPE_ART_FRAME_CLASS}`}
         />
         <div className="min-w-0">
           <p data-ux-key={resultUxKey("01", "type_name")} className="font-display text-[22px] font-bold break-keep text-[var(--color-text)]">
