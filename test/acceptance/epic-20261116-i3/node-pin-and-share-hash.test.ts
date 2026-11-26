@@ -98,14 +98,11 @@ describe("고정 Node 판과 공유 그림 해시", () => {
     expect(before.arch, "기준 파일 arch").toMatch(/\S/);
     expect(process.versions.node, `판 차이: 실행기 ${process.versions.node} 대 고정 ${PINNED_NODE_VERSION}. 해시를 견주지 않는다`).toBe(PINNED_NODE_VERSION);
 
-    // 동작 (나): CIC-0002·CIC-0001 job 이 고정 판을 쓴다.
+    // 동작 (나): CIC-0002 job 이 고정 판을 쓴다. CIC-0001 job 의 Node 판은 테스트 계획(0a4aa2f 판)대로 단언하지 않는다.
     const workflow = readFileSync(resolve(REPO_ROOT, ".github/workflows/ci.yml"), "utf8");
     const acceptance = setupNodeSetting(jobBlock(workflow, "cic-0002-acceptance"));
-    const gates = setupNodeSetting(jobBlock(workflow, "cic-0001-local-gates"));
     expect(acceptance, "cic-0002-acceptance job 의 actions/setup-node 단계").not.toBeNull();
     expect(pinnedBy(acceptance), "cic-0002-acceptance 가 쓰는 Node 판").toBe(PINNED_NODE_VERSION);
-    expect(gates, "cic-0001-local-gates job 의 actions/setup-node 단계").not.toBeNull();
-    expect(pinnedBy(gates), "cic-0001-local-gates 가 쓰는 Node 판").toBe(PINNED_NODE_VERSION);
 
     // 동작 (다): 지금 판에서 공유 그림 해시를 다시 만들어 기준과 견준다. linux 실행기에서는 건너뛰지 않는다.
     const after = await afterRegression();
