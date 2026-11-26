@@ -100,6 +100,8 @@ export async function buildTypeArtOutputs(dir) {
   }
   const artVersion = artVersionOf(dir);
   const versionBefore = readFileSync(path.join(REPO_ROOT, ART_VERSION_PATH), "utf8");
+  // 치환할 줄이 없으면 내용이 그대로라 --check 가 틀린 판 값을 같다고 본다. 그래서 던진다.
+  if (!/ART_VERSION = "[^"]*"/.test(versionBefore)) throw new Error(`${ART_VERSION_PATH} 에서 ART_VERSION = "…" 줄을 찾지 못했습니다.`);
   const files = [
     { path: MANIFEST_PATH.split(path.sep).join("/"), content: `${JSON.stringify(manifest, null, 2)}\n` },
     {

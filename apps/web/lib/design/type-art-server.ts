@@ -38,7 +38,8 @@ export async function typeArtDataUri(typeKey: TypeKey): Promise<string> {
 /** 화면과 같은 판 값 쿼리를 붙여 CDN 캐시를 함께 쓴다. 요청 문맥이 없거나 응답이 그림이 아니면 null 이다. */
 async function fetchSelf(fileName: string): Promise<Uint8Array | null> {
   try {
-    const res = await fetch(new URL(typeArtUrlForFile(fileName), await requestOrigin()));
+    // 응답이 걸려도 공유 이미지가 제때 문양으로 물러서게 상한을 둔다.
+    const res = await fetch(new URL(typeArtUrlForFile(fileName), await requestOrigin()), { signal: AbortSignal.timeout(5_000) });
     if (!res.ok) return null;
     const bytes = new Uint8Array(await res.arrayBuffer());
     return isJpeg(bytes) ? bytes : null;
