@@ -3,8 +3,8 @@
 
 S4b 워커는 Product 를 읽지 못한다. 정본은 Product 이고 아래 해시와 다르면 낡은 것이다.
 
-- 원본: `decisions/adr/0049-close-i2-carryover.md` / git_blob `28b6cbe7a44032df357ac6e98f2977a81fb69b5e` (2.1·2.5·2.6·2.7·7절 발췌)
-- 원본: `epics/epic-20261116-i3/test-plan.md` / git_blob `6fd46a6958b7fa4912c089d597563dd7ceceba56` (TC-001·005·006·009·010 관측 결과)
+- 원본: `decisions/adr/0049-close-i2-carryover.md` / git_blob `3fac932d380c60fd71ae4da38b93ae85b1ab2642` (2.1·2.5·2.6·2.7·7절 발췌)
+- 원본: `epics/epic-20261116-i3/test-plan.md` / git_blob `0a4aa2f547a7cee7991914bf80b570a107ed59` (TC-001·005·006·009·010 관측 결과)
 
 ## 1. 영어 문장 쓰기 규칙
 
@@ -19,7 +19,11 @@ ADR-0049 2.1 의 새 문장 조건(같은 유형 성향과 자리의 뜻을 잇�
 - 공유 그림 해시 결정 순서: (1) 새 기준 파일을 darwin 에서 뽑은 뒤 CIC-0002(Linux, 고정 Node 판)가 공유 그림 인수 시험을 돌린다. 실패 메시지는 견본마다 기대 해시와 실제 해시를 낸다. PR 의 CIC-0002 리포트(`ultra-acceptance-report`)에서 이 시험의 결과를 읽는다. (2) 해시가 같으면 바꿀 것이 없다. (3) 해시가 다르면 기준 해시를 CI(Linux)의 실제 해시로 바꾸고 `platform: 'linux'`·`arch` 를 CI 값으로 적는다. 같은 칸에 두 플랫폼 값을 두지 않는다. 그림을 같게 만들려면 그림 바이트가 바뀔 수 있어 이 증분 범위 밖이다(CR). 이 일을 `discoveries` 에 적는다.
 - Node 판 고정: 시험 `share image baseline node pin` 이 기준 파일의 `nodeVersion` 과 `PINNED_NODE_VERSION` 과 `process.versions.node` 가 같은지 먼저 본다.
 - 기대값 변경 목록(`.planning/epics/epic-20261116-i3/acceptance-diff.md`): 행마다 시험 파일·시험 이름·B 와 달라진 기대값·갈래(`i3-001` 유형 페이지·나눌 수 없는 대유형 문장, `i3-002` 기준 파일 칸, `pre-red` B 에서 이미 red)를 적는다. `pre-red` 행은 증거를 함께 적는다. 목록이 B 와 달라진 모든 시험을 덮는지는 구현 task 가 `git diff B..HEAD -- '**/acceptance/**'` 로 확인하고 S5 가 같은 diff 로 대조한다.
-- 시험 파일을 고치는 일은 QA 소유라 TASK-0d 가 한다. 이 task 는 목록 밖 시험을 고치지 않는다.
+- 시험 파일을 고치는 일은 QA 소유라 TASK-0d 나 시험 수정 task 가 한다. 이 task 는 시험을 고치지 않는다.
+- 목록 파일 행은 이 task 가 쓴다(S4a 재계획 2026-11-27. 목록 파일이 엔지니어 소유라 QA task 가 쓰지 못한다). 표 머리는 TASK-0a 가 둔 그대로다: `| 시험 파일 | 시험 이름 | B 와 달라진 기대값 | 갈래(i3-001·i3-002·pre-red) | 증거(pre-red 만) |`. 행 검증 도우미는 `apps/web/test-support/acceptance-diff.ts`(TASK-0a)다.
+  - `i3-001`·`i3-002` 행: B(`9b92f77671d0083e414ef3817edd89b7f912c988`) 대비 바뀐 기존 인수 시험 파일의 바뀐 시험 이름마다 한 줄. TASK-0d 시점에 알려진 것은 `integration_test/acceptance/epic-20261116-i2/reaction-slot.test.ts` TC-epic-20261116-i2-001(`i3-002`) 하나다.
+  - `pre-red` 행: `impl/TASK-0a.md` 6절 확인 6 의 B red 14건. 증거는 `.planning/epics/epic-20261116-i3/impl/TASK-0a.md 확인 6` 이다. 알려진 여섯: `integration_test/acceptance/result-expectation-gap/page-chunks.test.ts`(TC-result-expectation-gap-035), `integration_test/acceptance/epic-20261104/prior-acceptance.test.ts`(TC-epic-20261104-034), `integration_test/acceptance/epic-20261115-i2/legacy-result-screen.test.ts`(TC-epic-20261115-i2-004), `test/acceptance/epic-20261115-i2/personality-judgments.test.ts`(TC-epic-20261115-i2-002), `test/acceptance/epic-20261115-i2/wealth-business-judgments.test.ts`(TC-epic-20261115-i2-003), `test/acceptance/epic-20261115-i2/trait-feedback.test.tsx`(TC-epic-20261115-i2-007). 그 밖 여덟: `integration_test/acceptance/epic-20261116-i2/changed-expectations.test.ts`(TC-epic-20261116-i2-008), `integration_test/acceptance/epic-20261116-i2/type-page-overlap.test.ts`(TC-epic-20261116-i2-005), `test/acceptance/epic-20261119/` 의 `tc-001-calm-source.test.ts`·`tc-002-keys-render.test.tsx`·`tc-014-share-events.test.tsx`·`tc-015-saju-cta.test.tsx`·`tc-016-event-privacy.test.tsx`·`tc-017-hyung-result.test.tsx`(TC-epic-20261119-001·002·014·015·016·017).
+  - 한 파일이 두 갈래에 걸치면(예: B 에서 red 였고 이 증분이 고친 파일) 시험 이름마다 갈래를 따로 적는다.
 
 ## 4. 이 task 의 TC 관측 결과 (전제·동작은 `context/TASK-0d.md` 2절)
 
@@ -37,7 +41,7 @@ verifies: AC-epic-20261116-i3-001; oracle: integration
 verifies: AC-epic-20261116-i3-003; oracle: golden; baseline: green
 
 - `PINNED_NODE_VERSION === '22.23.4'` 이고 `before.nodeVersion === PINNED_NODE_VERSION` 이며 `before.platform`·`before.arch` 가 비어 있지 않은 문자열이다. `process.versions.node === PINNED_NODE_VERSION` 이다. 아니면 해시를 견주지 않고 「판 차이: 실행기 x 대 고정 22.23.4」 를 이유로 실패한다.
-- `.github/workflows/ci.yml` 의 CIC-0002 job 이 `setup-node` 를 쓰고 `node-version-file` 이 가리키는 파일의 값이 `PINNED_NODE_VERSION` 이거나 `node-version` 이 그 값이다. CIC-0001 도 같은 판을 쓴다.
+- `.github/workflows/ci.yml` 의 CIC-0002 job 이 `setup-node` 를 쓰고 `node-version-file` 이 가리키는 파일의 값이 `PINNED_NODE_VERSION` 이거나 `node-version` 이 그 값이다. CIC-0001 의 Node 판은 단언하지 않는다(테스트 계획 0a4aa2f 판).
 - 해시 견줌: `process.platform` 이 `'linux'` 이면 건너뛰지 않고 늘 견준다. 같지 않으면 실패하고 메시지에 「기준 platform=<값>, 실행기 platform=linux, 기준 해시를 CI(Linux)에서 뽑은 값으로 바꾸고 platform·arch 를 CI 값으로 적을 것(ADR-0049 2.5 의 3)」 을 싣는다. `'linux'` 가 아니고 `before.platform` 과 다르면 해시 견줌만 `skipped` 로 알리고 위 판·job 단언은 그대로 돈다. 같으면 견준다.
 - 로컬(darwin)에서 같은 판으로 돌린 해시와 CI 해시가 같은지, 다르면 기준이 CI 값인지의 결론은 CIC-0002 리포트에서 이 시험의 결과로 읽는다.
 

@@ -3,14 +3,15 @@
 
 S4b 워커는 Product 를 읽지 못한다. 정본은 Product 이고 아래 해시와 다르면 낡은 것이다.
 
-- 원본: `decisions/adr/0049-close-i2-carryover.md` / git_blob `28b6cbe7a44032df357ac6e98f2977a81fb69b5e` (2.1·6절 발췌)
+- 원본: `decisions/adr/0049-close-i2-carryover.md` / git_blob `3fac932d380c60fd71ae4da38b93ae85b1ab2642` (2.1·6절 발췌)
 - 원본: `epics/epic-20261116-i3/ux/screens/UX-epic-20261116-i3-01.md` / git_blob `5b3b035e2d2fedd9da6962e9c8adc35737caa758`(이 사본은 ADR 2.1 이 인용한 2절의 문장 조건만 옮겼다)
-- 원본: `epics/epic-20261116-i3/test-plan.md` / git_blob `6fd46a6958b7fa4912c089d597563dd7ceceba56` (TC-002·003 관측 결과)
+- 원본: `epics/epic-20261116-i3/test-plan.md` / git_blob `0a4aa2f547a7cee7991914bf80b570a107ed59` (TC-002·003 관측 결과)
 
 ## 1. ADR-0049 2.1 원문
 
 - 규칙·데이터 경로·문장 고르기·겹침 0 시험은 ADR-0045 2.4 와 같다. 겹침의 정의는 로캘마다 32 유형 곱하기 두 절(성격·재물운)의 문장 위치를 모두 모아 `normalizeSentenceForOverlap` 이 같은 두 위치다. 다른 유형 페이지 사이든 한 장의 두 절 사이든 한 절 안이든 같다. 고칠 위치는 `typePageFixTargets(locale)` 이 묶음마다 유형 순서(`TYPE_KEYS`) → 절 순서(성격, 재물운) → 목록 자리 순으로 첫 위치 하나만 두고 나머지를 낸다. 겹치지 않던 문장은 고치지 않는다.
-- 이미 있는 것: 앞 증분이 `typePageSentences`·`TYPE_PAGE_FIXES`·`applyTypePageSentences` 를 이미 넣었다. 이미 있으면 새로 만들지 않는다. `TYPE_PAGE_FIXES_KO` 가 비어 있으면 이 task 가 채운다.
+- 이미 있는 것(ADR 원문): 앞 증분 TASK 들이 `typePageSentences`·`TYPE_PAGE_FIXES`·`applyTypePageSentences` 의 일부를 이미 넣었을 수 있다. 이미 있으면 새로 만들지 않는다.
+- B 의 사실(TASK-0a 확인 1): `typePageSentences`·`TYPE_PAGE_FIXES`·`typePageFixTargets`·`typePageOverlaps` 는 있고 `TYPE_PAGE_FIXES_KO`·`_EN` 은 `{}` 다. `applyTypePageSentences` 와 화면 연결은 없고 TASK-1 이 둔다. 위치 수는 ko 420·en 420, 겹침 묶음은 로캘마다 28, `typePageOverlaps` 쌍은 로캘마다 `page` 3360·`subtype` 0 이다. 이 task 는 `TYPE_PAGE_FIXES_KO` 를 채운다.
 - 새 문장의 조건: 해요체이고 길이는 고치는 자리 문장과 비슷하며 「반드시」·「틀림없이」·「확실히」 같은 단정 낱말과 건강·돈·관계의 결과를 약속하는 문장을 쓰지 않는다. 같은 유형의 성격·재물운 성향과 그 자리의 뜻을 잇고 다른 문장과 같은 글이 되지 않는다. 한국어 문장은 `listKoreanResultSentences()` 의 출처에 `TYPE_PAGE_FIXES` 를 더해 문체 검사(`findStyleViolations`)와 ADR-0029 해요체 검사를 받는다.
 - 위치가 많으면(로캘마다 대유형 묶음 여덟 개 넘게 걸치면) 대유형 묶음으로 나눠 쓴다.
 - 겹침 0 시험: `typePageOverlaps()` 가 모든 로캘에서 (가) `typePageSentences` 의 문장 위치쌍(`kind: 'page'`), (나) 나눌 수 없는 대유형의 `typePageSentences` 전부와 고친 위치 문장 대 모든 세부형 문장 묶음(`SUBTYPE_SENTENCES`)의 같은 문장(`kind: 'subtype'`)을 낸다.
