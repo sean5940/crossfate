@@ -29,7 +29,7 @@ import { alternatesMetadata } from "@/server/seo/alternates";
 import { faqItemsFor } from "@/server/seo/faq-items";
 import { faqJsonLdBlock, webPageJsonLdBlock } from "@/server/seo/page-json-ld";
 import { findPublicPage } from "@/server/seo/public-pages";
-import { typePageDescription, typePageTitle, typeSystemRows } from "@/server/type-pages/type-page-content";
+import { typeDomainBody, typePageDescription, typePageTitle, typeSystemRows } from "@/server/type-pages/type-page-content";
 import { typeProfile } from "@/server/type-pages/type-profiles";
 import { typePageUxKey, type TypePageUxElement } from "@/server/type-pages/ux-key";
 
@@ -121,9 +121,11 @@ export default async function TypePage({ params }: Params) {
   }
 
   // 축 방향이 정해져 있으므로 그 유형이 받게 될 문단을 그대로 보여준다.
+  // 성격·재물운 절 본문은 새로 쓴 문장을 덮어쓴 유형 페이지 문장 목록을 읽는다. 절 제목은 그대로다.
   const sections = DOMAIN_ORDER.map((d) => {
     const side = found[d.pick] === d.positive ? 1 : -1;
-    return { id: d.id, copy: domainCopy(d.id, side, locale) };
+    const copy = { title: domainCopy(d.id, side, locale).title, ...typeDomainBody(d.id, side, found.key as TypeKey, locale) };
+    return { id: d.id, copy };
   });
 
   const shownAs = shownAsLine(found.key as TypeKey, locale);
