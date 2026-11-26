@@ -48,7 +48,7 @@ import { publicPath } from "@/i18n/public-path";
 import { getResultScreenMessages, isEpicDictionaryLocale } from "@/i18n/result-screen";
 import { fmt } from "@/i18n/format";
 import { pageContext } from "@/i18n/server";
-import { emblemPathForArt } from "@/lib/design/emblem-path";
+import { typeArtSrcForArt } from "@/lib/design/type-art-path";
 import { isOwner } from "@/lib/ownership";
 import { findUnlockedPurchase } from "@/lib/purchase";
 import { receiptBusiness, receiptForOwner } from "@/lib/receipt";
@@ -303,8 +303,8 @@ export default async function MatchPage({ params, searchParams }: Params) {
               <LockedMatchTypeCards
                 heading={matchMessages.typeCardsHeading}
                 people={[
-                  { name: nameA, typeName: profileA.typeName, imageSrc: emblemPathForArt(profileA.typeArt) },
-                  { name: nameB, typeName: profileB.typeName, imageSrc: emblemPathForArt(profileB.typeArt) },
+                  { name: nameA, typeName: profileA.typeName, imageSrc: typeArtSrcForArt(profileA.typeArt) },
+                  { name: nameB, typeName: profileB.typeName, imageSrc: typeArtSrcForArt(profileB.typeArt) },
                 ]}
               />
             }

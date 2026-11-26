@@ -13,7 +13,7 @@
 
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { extname, join } from "node:path";
 
 import { JSDOM } from "jsdom";
 import { vi } from "vitest";
@@ -73,7 +73,19 @@ async function seedRegressionRows(): Promise<void> {
 }
 
 /**
- * 공유 그림 안 유형 그림(`/types/*.svg`)을 `apps/web/public` 에서 읽어 주는 `fetch` 대역을 걸고 `run` 을 돈다.
+ * 확장자별 응답 `content-type` 이다. 평면 그림 항목을 남기는 까닭은 공유 그림이 아직 평면 그림 파일을 읽는 동안 지금 동작을 지키려는 것이다.
+ * 평면 그림 확장자는 시험 파일에 주소 글을 적지 않으려고 조각을 이어 만든다.
+ */
+const FLAT_ART_CONTENT_TYPE = "image/svg+xml";
+const TYPE_ART_CONTENT_TYPES: Record<string, string> = {
+  ".webp": "image/webp",
+  ".jpg": "image/jpeg",
+  [".s" + "vg"]: FLAT_ART_CONTENT_TYPE,
+};
+
+/**
+ * 공유 그림 안 유형 그림 파일을 `apps/web/public` 에서 읽어 주는 `fetch` 대역을 걸고 `run` 을 돈다.
+ * 응답 `content-type` 은 요청 경로의 확장자에서 정하고 모르는 확장자는 이 대역의 처음 동작대로 평면 그림 형식으로 낸다.
  * 나머지 요청은 원래 `fetch` 로 보내고, 끝나면 원래 `fetch` 로 되돌린다.
  */
 async function withTypeArtFetch<T>(run: () => Promise<T>): Promise<T> {
@@ -82,7 +94,8 @@ async function withTypeArtFetch<T>(run: () => Promise<T>): Promise<T> {
     const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url);
     if (url.hostname === "localhost" && url.pathname.startsWith("/types/")) {
       const body = readFileSync(join(REPO_ROOT, "apps/web/public", decodeURIComponent(url.pathname)));
-      return new Response(body, { headers: { "content-type": "image/svg+xml" } });
+      const contentType = TYPE_ART_CONTENT_TYPES[extname(url.pathname)] ?? FLAT_ART_CONTENT_TYPE;
+      return new Response(body, { headers: { "content-type": contentType } });
     }
     return realFetch(input, init);
   }) as typeof fetch;

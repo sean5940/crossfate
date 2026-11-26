@@ -7,10 +7,11 @@ import { buildProfile, luckyItems } from "@crossfate/narrate";
 import { fmt } from "@/i18n/format";
 import { getMessages } from "@/i18n/messages";
 import { pageLocale } from "@/i18n/server";
+import { OgTypeArt } from "@/components/og/og-type-art";
 import { PASTEL_TOKENS, pastelFade } from "@/lib/design/pastel-tokens";
-import { typeEmblemPath } from "@/lib/design/type-emblems";
+import { OG_TYPE_ART } from "@/lib/design/type-art";
+import { typeArtDataUri } from "@/lib/design/type-art-server";
 import { getReading } from "@/lib/store";
-import { requestOrigin, shareArtSrc } from "@/lib/typeArt";
 import { FIXED_READING_REFERENCE_TIME } from "@/server/reading-reference-time";
 
 export const size = { width: 1200, height: 630 };
@@ -24,8 +25,8 @@ export const alt = getMessages("ko").ui.og.resultAlt;
  * 카카오톡이나 메시지에 링크를 붙였을 때 썸네일이 없으면 클릭률이 무너진다.
  * 링크가 아니라 결과가 보여야 한다.
  *
- * 색은 파스텔 토큰(`PASTEL_TOKENS`)에서만 가져온다(ADR-0029 2.10). 오른쪽에는 화면과
- * 같은 유형 SVG 를 둔다. 그림을 못 가져오면 문양으로 물러서는데, Satori 는 SVG 요소를
+ * 색은 파스텔 토큰(`PASTEL_TOKENS`)에서만 가져온다(ADR-0029 2.10). 오른쪽에는 그 유형의
+ * 예전 일러스트 jpg 를 라일락 띠를 두른 원에 둔다(ADR-0051 2.3). 그림을 못 가져오면 문양으로 물러서는데, Satori 는 SVG 요소를
  * 제한적으로만 다뤄서 화면의 문양 컴포넌트를 그대로 쓰지 않고 막대와 원을 배치해
  * 비슷한 인상을 만든다.
  */
@@ -67,7 +68,8 @@ export default async function OgImage({
   const profile = buildProfile(cross, stored.nickname, locale);
   const lucky = luckyItems(readings, locale);
   const { rays, outward } = profile.emblem;
-  const artSrc = await shareArtSrc(typeEmblemPath(typeKeyOf(cross.verdicts)), await requestOrigin());
+  // 그림을 못 얻어도 응답이 500 이 되지 않게 문양으로 물러선다.
+  const artSrc = await typeArtDataUri(typeKeyOf(cross.verdicts)).catch(() => null);
 
   // 앞말이 붙은 긴 이름("두 얼굴의 겨울 소나무 까치")이 세 줄로 넘어가지 않게 줄인다.
   const nameSize = profile.typeName.length > 10 ? 60 : 72;
@@ -151,16 +153,7 @@ export default async function OgImage({
           </div>
 
           {artSrc ? (
-            <img
-              src={artSrc}
-              alt=""
-              width={380}
-              height={380}
-              style={{
-                borderRadius: 28,
-                border: `2px solid ${PASTEL_TOKENS.line}`,
-              }}
-            />
+            <OgTypeArt src={artSrc} {...OG_TYPE_ART.result} />
           ) : (
             <EmblemBars rays={rays} outward={outward} />
           )}
