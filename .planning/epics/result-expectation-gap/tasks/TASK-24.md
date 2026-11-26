@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-21
 last-reviewed: 2026-11-21
-status: todo
+status: done
 epic-key: result-expectation-gap
 task-id: TASK-24
 deps: [TASK-0m, TASK-23]
@@ -23,6 +23,7 @@ related:
   - .planning/epics/result-expectation-gap/tasks/TASK-22.md
 supersedes: null
 superseded-by: null
+evidence: verify-result-expectation-gap-TASK-24-83b46dd78183
 ---
 
 # TASK-24: TC-result-expectation-gap-036(폭 1024 이상 배치 마크업 계약)을 스텁 대상으로 assertion 실패하게 쓰고 TC-035 (3) 을 틀 요소 기준으로 고쳐 지금 판에서도 green 으로 둔다
@@ -61,3 +62,9 @@ superseded-by: null
 - TC-036 은 `it` 하나다(얼린 TC 별 테스트 수 1). 경우마다 서로 다른 단언은 같은 `it` 안에서 순서대로 돌리되 경우 이름을 실패 메시지에 싣는다.
 - 테스트 계획 N절 21: 오른쪽 단 단언이 `RIGHT` 토큰 집합 차로 서지 않으면(구현이 클래스 대신 속성 선택자만 씀) ADR-0016 6절 `ResultPageFrame` 주석을 먼저 고칠 상류 일이다. TASK-25 가 그렇게 지어 TC 가 red 로 남으면 TASK-25 가 멈춘다.
 - stack_references: ~/.ai-config/references/test-conventions.md
+
+### blocked 사유 (2026-11-22)
+
+멈춘 이유: 인수 테스트가 assertion 실패로만 red 가 아니거나 테스트가 없는 TC 가 있거나 --exclude-tags acceptance 실행이 green 이 아니다 (`red_first_missing`)
+재개 조건: 인수 테스트를 assertion 실패로 red 가 되게 고치고 나머지 테스트를 green 으로 맞춘 뒤 todo 로 되돌린다
+근거: PR #820 · head 83b46dd · tests: {"counts": {"TC-result-expectation-gap-036": 1}, "exclude_failed": ["바꾸기 전 기준 파일 개인 반응 항목마다 variant 칸이 있고 세부형 코드이거나 null 이다", "결제 확인 문구 결제 복귀 주소로 그리면 문구가 알림 영역에 나오고 주소에서 paid 인자만 사라져 week 인자는 남는다", "CheckoutNoticeFold 처음에는 본문이 숨겨지고 단추가 펼치기 글과 aria-expanded 거짓을 낸다", "type profiles generated file 실제 계산 결과에 끌림이 약한 체계가 없고 생성 파일과 같은 바이트다", "반응 항목 키 세부형의 대유형 키는 화면 유형 키와 같다"], "exclude_green": false, "ex… · 검증: sdlc_task_verify (2026-11-22)

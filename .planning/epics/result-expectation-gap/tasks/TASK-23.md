@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-21
 last-reviewed: 2026-11-21
-status: todo
+status: done
 epic-key: result-expectation-gap
 task-id: TASK-23
 deps: [TASK-0m]
@@ -19,6 +19,7 @@ related:
   - .planning/epics/result-expectation-gap/tasks/TASK-25.md
 supersedes: null
 superseded-by: null
+evidence: verify-result-expectation-gap-TASK-23-1c33b3ba8b01
 ---
 
 # TASK-23: 폭 1024 이상 배치의 새 모듈 `layout.ts`·`ResultPageFrame.tsx` 를 타입 기본값 스텁으로 두고 `ResultBodyProps.layout` 선택 칸을 더한다

@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-21
 last-reviewed: 2026-11-21
-status: todo
+status: in_progress
 epic-key: result-expectation-gap
 task-id: TASK-25
 deps: [TASK-0m, TASK-23, TASK-24]
@@ -12,7 +12,7 @@ kind: impl
 owner_function: engineer
 risk: high
 implements: [UX-result-expectation-gap-01]
-tested-by: [TC-result-expectation-gap-036, TC-result-expectation-gap-035]
+tested-by: [TC-result-expectation-gap-036]
 derived: true
 derived-reason: UXDR-0043 폭 1024 이상 배치를 PRD 가 AC 로 정하지 않았다(ADR-0016 N절 「폭 실측 판정의 자리」, 상류 결함 아님). 화면 명세 UX-result-expectation-gap-01 1절 「폭 1280 구성」 을 구현한다
 input-docs:
@@ -71,3 +71,51 @@ superseded-by: null
 - `tested-by` 에 TC-035 를 둔 까닭: 틀이 `main` 안에 `data-result-part` 를 두면 TC-035 (3) 의 덩어리 단위가 틀 요소 갈래로 바뀐다. TASK-24 가 두 갈래를 모두 구현해 두었으니 이 task 머지 뒤에도 같은 기준값으로 green 이어야 한다.
 - `derived: true` 인 까닭: PRD 가 폭 1280 배치를 요구하지 않았고 UXDR-0043 과 화면 명세가 정했다. 새 REQ·AC 를 요구하지 않는다고 S3 가 적었다.
 - stack_references: ~/.ai-config/stacks/nextjs/ui-guidelines.md, ~/.ai-config/references/ui-quality.md
+
+### blocked 사유 (2026-11-23)
+
+멈춘 이유: 워커가 사람 판단이 필요하다고 멈췄다 (`needs_human`)
+재개 조건: 워커 로그·PR 본문에 남긴 질문의 답을 정한 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=needs_human · 워커가 적은 이유: draft PR #826 을 열었고 오른쪽 칸이 비는 갈래(성별 없는 결과·다른 브라우저)의 한 단 전환 여부와 base 부터 red 인 TC-result-expectation-gap-035 의 상한을 사람이 정해야 한다 · 세션 5a17adce-b9a5-4a64-9045-07544e3400e3 · 기록: ultra_run_one (2026-11-23)
+
+### blocked 사유 (2026-11-23)
+
+멈춘 이유: 이 task 의 TC 실행 수가 진입 웨이브에서 얼린 TC 별 테스트 수(잠금 기록 tc_counts)와 다르거나 skip 이 있거나 red 다 (`tc_mismatch`)
+재개 조건: TC 이름 앞머리·skip·실패를 고친 커밋을 PR 브랜치에 올린 뒤 todo 로 되돌린다
+근거: PR #826 · head eb178c2 · tests: {"red": ["TC-result-expectation-gap-035", "TC-result-expectation-gap-036"]} · {"assigned": ["TC-result-expectation-gap-035", "TC-result-expectation-gap-036"], "counts": {"TC-result-expectation-gap-002": {"run": 1, "skipped": 0}, "TC-result-expectation-gap-010": {"run": 1, "skipped": 0}, "TC-result-expectation-gap-011": {"run": 1, "skipped": 0}, "TC-result-expectation-gap-012": {"run": 1, "skipped": 0}, "TC-result-expectation-gap-013": {"run": 1, "skipped": 0}, "TC-result-ex… · 검증: sdlc_task_verify (2026-11-23)
+
+### blocked 사유 (2026-11-24)
+
+멈춘 이유: 구현은 끝났는데 QA 소유 시험이 낡았거나 테스트 계획과 다르거나 ADR 대로 바꾼 이름을 아직 써서 그 시험을 고쳐야 통과한다(워커가 밝혔거나 검증이 래칫 red 를 그렇게 다시 읽었다) (`needs_test_fix`)
+재개 조건: QA 시험 수정 task 가 원 task PR 가지에서 시험을 고쳐 그 가지에 머지하면 하네스가 in_progress 로 돌리고 고아 복구가 다시 검증한다(pipeline.yaml test_fix: auto). 꺼져 있었으면 `sdlc model-config-set test_fix auto` 로 켠 뒤 `sdlc model-task-unblock <epic> <task>` 를 부르면 미룬 요청으로 시험 수정 task 를 연다
+근거: 워커 마커 BLOCK_REASON=needs_test_fix · 워커가 적은 이유: 구현은 끝났고 QA 소유 시험 둘(TC-result-expectation-gap-035 · TC-global-launch-023)만 고치면 되며 무료 기간 기록 본문의 한 단 전환은 ADR-0016 2절과 TC-036 개정이 먼저라 PR #826 에 사람 판단으로 남겼다 · 세션 885687aa-8d81-4c6a-b9c2-3ed2822ca203 · 기록: ultra_run_one (2026-11-24)
+
+### 시험 수정 요청 (2026-11-24)
+
+QA 시험 수정 task TASK-27 를 만들었다. 대상: `integration_test/acceptance/result-expectation-gap/page-chunks.test.ts`, `integration_test/acceptance/global-launch/offer-area.test.ts`. 그 PR 은 이 task PR 가지 `feat/result-expectation-gap-TASK-25` 로 올라간다. 머지되면 하네스가 이 task 를 in_progress 로 돌리고 고아 복구가 다시 검증한다.
+
+### 재계획 (2026-11-25, S4a 재진입 Q-result-expectation-gap-39 답 뒤)
+
+- TC-result-expectation-gap-035 의 글이 바뀌었다(테스트 계획 blob `3b8c5df…`, 원문 사본 `context/TASK-27.md` 3절). 상한 5 는 그대로이고 페이지 끝 궁합 버튼 아래 한 줄 안내를 세지 않으며 처음 펼친 구획 본문은 값 단언 없이 세어 n 에 넣는다. 4절 V1 의 TC-035 통과는 이 판 글로 읽는다. 이 구현 위에서 `ko` 사지 않음 창작자 문맥은 n = 5 다.
+- 시험을 그 글로 고치는 일은 TASK-27 이 이 task PR 가지에서 한다. 이 task 는 시험 파일을 고치지 않는다. TASK-27 이 머지된 뒤 다시 도는 검증에서 TC-035·036 이 각각 실행 1·skip 0·통과여야 한다.
+- TC-result-expectation-gap-036 의 글은 바뀌지 않았다(`context/TASK-23.md` 4절 그대로).
+- TC-result-expectation-gap-003 은 TASK-28 이 AC 글대로 되돌려 epic root 에서 red 다. 이 task 의 `tested-by` 가 아니다. V2 의 「base 와 같거나 더 낫다」 를 견줄 때 TC-003 의 red 는 이 task 가 만든 것이 아니다.
+- 열려 있는 사람 판단(PR #826): 유료 안내 자리 요소가 없는 갈래의 한 단 전환은 ADR-0016 2절 판정(`null` → `single`) 그대로다. `sales_off`·`reward_card` 갈래와 무료 기간 기록 본문의 한 단 전환은 ADR-0016·UXDR-0043 이 이번 판에서도 정하지 않았다. 3절 외부 자원 둘째 줄대로 판정 함수를 바꾸지 않고 갈래별 값 표로 남긴다(INDEX N절 상류 확인 요청).
+
+### 재계획 (2026-11-25, S4a 재진입 Q-result-expectation-gap-40 답으로 PRD 재승인 뒤)
+
+- TC-result-expectation-gap-035 의 글이 다시 바뀌었다(테스트 계획 blob `4afad8a…`, 원문 사본 `context/TASK-27.md` 6절). 픽스처가 `R_OPEN` 이고 열여섯 경우이며 처음 펼친 구획 수 (4) 를 경우마다 정한 값(성격 설명 펼침 1, `R_TWO_SECTIONS` 0)으로 단언한다. 4절 V1 의 TC-035 통과는 이 판 글로 읽는다. 위 소절의 「값 단언 없이 세어 n 에 넣는다」 는 앞 판이다.
+- 시험을 그 글로 고치는 일은 그대로 TASK-27 이 이 task PR 가지에서 한다. 이 task 는 시험 파일을 고치지 않는다.
+- TC-result-expectation-gap-003 은 처음 펼침이 AC 가 되어 TASK-29 가 epic root 에서 새 판 글로 다시 쓴다(끝 상태 green). 이 task 의 `tested-by` 가 아니다. V2 의 base 대조에서 TC-003 의 결과는 그때의 epic root 그대로면 된다.
+- 처음 펼침 코드(`initiallyOpenSectionKeys`·`FoldedSectionList`)는 이 task 범위가 아니다. `FoldedSectionList.tsx` 의 옛 `sections` 갈래는 TASK-30 이 epic root 에서 걷는다. 이 task 가지가 그 파일을 고쳤으면 겹치는 줄을 PR 본문에 적는다.
+
+### 시험 수정 머지 (2026-11-26, TASK-27)
+
+QA 시험 수정 task TASK-27 PR #853 가 에픽 브랜치에 머지됐다. 하네스가 이 task 를 in_progress 로 돌렸고 고아 복구가 에픽 브랜치를 이 PR 에 합친 뒤 구현 문서에 결정 기록 줄을 더하고 다시 검증한다.
+
+### 재계획 (2026-11-27, S4a 재진입 UXDR-0048 서비스 이름 줄 뒤 반복 2)
+
+- frontmatter `tested-by` 에서 TC-result-expectation-gap-035 를 뺐다. 남은 배정 TC 는 TC-result-expectation-gap-036 하나다.
+- 까닭: 새 QA task TASK-32 가 TC-035 의 시험 글을 다시 쓴다(`authors`). TASK-32 는 이 task 가지의 `page-chunks.test.ts`(TASK-27 판)를 고쳐야 해서 이 task 뒤에 선다. 이 task 가 TC-035 를 `tested-by` 로 쥐면 S4a 게이트가 `tc_rewritten_after` 로 막는다.
+- TC-035 의 green 은 그대로 본다. 4절 V1 이 TC-035 의 실행 1·skip 0·통과를 요구하고 V2 가 새 red 를 막는다. 하네스의 TC 수 대조만 TC-036 으로 줄었다. 이 task 머지 뒤 TC-035 는 TASK-32 V2(`baseline: green`)와 TASK-33 `tested-by` 가 판정한다.
+- 시험 파일은 이 task 가 고치지 않는다. 4절 V 글은 바꾸지 않았다.
