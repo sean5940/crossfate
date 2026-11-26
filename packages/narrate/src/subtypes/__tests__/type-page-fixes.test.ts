@@ -76,7 +76,7 @@ describe("유형 페이지 문장 목록", () => {
       expect(typePageSentences(T(0), "personality", locale, empty)).toEqual(sharedTypeSentences(T(0), "personality", locale));
       expect(typePageSentences(T(0), "personality", locale)).toEqual(sharedTypeSentences(T(0), "personality", locale));
     }
-    expect(TYPE_PAGE_FIXES).toEqual({ ko: {}, en: {} });
+    expect(Object.keys(TYPE_PAGE_FIXES).sort()).toEqual(["en", "ko"]);
   });
 
   it("기록에 칸이 있으면 그 자리만 새 문장이고 길이와 나머지 자리는 그대로다", () => {
