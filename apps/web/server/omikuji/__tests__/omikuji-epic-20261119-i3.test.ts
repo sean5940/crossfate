@@ -1,4 +1,7 @@
 // @vitest-environment node
+import { readdirSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -71,6 +74,26 @@ function words(className: string): string[] {
   return className.split(/\s+/).filter((word) => word !== "");
 }
 
+const WEB_ROOT = fileURLToPath(new URL("../../../", import.meta.url));
+/** 세 화면 소스를 훑는 디렉터리다. 라우트 디렉터리 하나 아래에 뽑기·결과·공유 세 라우트가 있다. */
+const SCREEN_DIRS = ["components/omikuji", "app/[locale]/omikuji"];
+
+/** 주석을 지운 소스다. 주석에 적은 낱말은 화면에 나가지 않아 세지 않는다. */
+function sourceOf(relativePath: string): string {
+  return readFileSync(`${WEB_ROOT}${relativePath}`, "utf8")
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .split("\n")
+    .map((line) => line.replace(/(^|[^:])\/\/.*$/, "$1"))
+    .join("\n");
+}
+
+/** 디렉터리 아래 `.ts`·`.tsx` 파일의 앱 기준 경로다. `__tests__` 는 뺀다. */
+function screenFiles(dir: string): string[] {
+  return readdirSync(`${WEB_ROOT}${dir}`, { recursive: true, encoding: "utf8" })
+    .filter((path) => /\.tsx?$/.test(path) && !path.split("/").includes("__tests__"))
+    .map((path) => `${dir}/${path}`);
+}
+
 describe("epic-20261119-i3 차분한 화면 (ADR-0052 6절)", () => {
   it("omikuji calm controls spell radius and height", () => {
     for (const constant of [CALM_PRIMARY, CALM_OUTLINE, CALM_TOGGLE]) {
@@ -123,5 +146,51 @@ describe("epic-20261119-i3 차분한 화면 (ADR-0052 6절)", () => {
     expect(html.match(/<p[\s>]/g)).toHaveLength(1);
     expect(html).toMatch(/^<p[^>]*>교차운세<\/p>$/);
     expect(html).not.toMatch(/<a[\s>]|<button[\s>]|<h[1-6][\s>]|data-ux-key|tabindex/i);
+  });
+
+  it("omikuji screens have no pill controls", () => {
+    const files = SCREEN_DIRS.flatMap(screenFiles);
+    // 훑는 목록이 비면 아무것도 보지 않고 통과하므로 세 화면 파일이 들었는지 먼저 본다.
+    expect(files).toEqual(
+      expect.arrayContaining([
+        "components/omikuji/OmikujiDrawPanel.tsx",
+        "components/omikuji/OmikujiResult.tsx",
+        "app/[locale]/omikuji/page.tsx",
+        "app/[locale]/omikuji/result/[day]/[n]/page.tsx",
+        "app/[locale]/omikuji/s/[shareId]/page.tsx",
+      ]),
+    );
+
+    const sources = files.map((file) => [file, sourceOf(file)] as const);
+    expect(sources.filter(([, text]) => text.includes("rounded-full")).map(([file]) => file)).toEqual([]);
+    expect(
+      sources.filter(([, text]) => /\b(buttonPrimary|buttonSecondary|buttonOutline)\b/.test(text)).map(([file]) => file),
+    ).toEqual([]);
+  });
+
+  it("omikuji screens render the service name line once", () => {
+    const counts = [
+      "app/[locale]/omikuji/page.tsx",
+      "components/omikuji/OmikujiResult.tsx",
+      "components/omikuji/OmikujiResultNotFound.tsx",
+      "app/[locale]/omikuji/s/[shareId]/page.tsx",
+      "components/omikuji/OmikujiShareNotFound.tsx",
+      "components/omikuji/OmikujiDrawPanel.tsx",
+      "components/omikuji/OmikujiShared.tsx",
+    ].map((file) => [file, (sourceOf(file).match(/<OmikujiServiceNameLine\b/g) ?? []).length]);
+
+    // 페이지가 그리는 화면은 그 페이지 파일에서 한 번 그리고 페이지 안에 놓이는 패널·공유 본문은 그리지 않는다.
+    expect(counts).toEqual([
+      ["app/[locale]/omikuji/page.tsx", 1],
+      ["components/omikuji/OmikujiResult.tsx", 1],
+      ["components/omikuji/OmikujiResultNotFound.tsx", 1],
+      ["app/[locale]/omikuji/s/[shareId]/page.tsx", 1],
+      ["components/omikuji/OmikujiShareNotFound.tsx", 1],
+      ["components/omikuji/OmikujiDrawPanel.tsx", 0],
+      ["components/omikuji/OmikujiShared.tsx", 0],
+    ]);
+    for (const page of ["app/[locale]/omikuji/page.tsx", "app/[locale]/omikuji/s/[shareId]/page.tsx"]) {
+      expect(sourceOf(page)).not.toContain("meta.brand");
+    }
   });
 });

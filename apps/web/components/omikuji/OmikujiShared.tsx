@@ -11,12 +11,12 @@ import Link from "next/link";
 import type { JSX } from "react";
 
 import { TrackOnMount } from "@/components/analytics/TrackOnMount";
-import { buttonPrimary, card } from "@/components/ui";
+import { card } from "@/components/ui";
 import { formatDrawDateKo } from "@/server/omikuji/paths";
 import type { OmikujiSharedView } from "@/server/omikuji/result-view";
 
 import { brushFont } from "./brush-font";
-import { CALM_WRAP } from "./calm";
+import { CALM_PRIMARY, CALM_WRAP } from "./calm";
 import type { OmikujiSharedCopy } from "./copy";
 import { uxKeyE20261119I2, uxKeyI2 } from "./ux-key";
 
@@ -34,7 +34,7 @@ export function OmikujiShared(props: {
       <TrackOnMount event="omikuji_shared_view" params={{ grade: view.grade }} />
       <p
         data-ux-key={uxKeyE20261119I2("03", "shared_date")}
-        className={`mt-3 ${CALM_WRAP} text-sm text-[var(--color-muted)]`}
+        className={`${CALM_WRAP} text-sm text-[var(--color-muted)]`}
       >
         {formatDrawDateKo(view.kstDay)}
       </p>
@@ -64,7 +64,7 @@ export function OmikujiShared(props: {
       </p>
       <div className="mt-5 border-t border-[var(--color-line)] pt-4">
         <p className={`${CALM_WRAP} text-sm leading-relaxed text-[var(--color-muted)]`}>{copy.tryHint}</p>
-        <Link data-ux-key={uxKeyE20261119I2("03", "join_draw")} href={drawHref} className={`${buttonPrimary} mt-3 w-full ${CALM_WRAP}`}>
+        <Link data-ux-key={uxKeyE20261119I2("03", "join_draw")} href={drawHref} className={`${CALM_PRIMARY} mt-3 ${CALM_WRAP}`}>
           {copy.tryButton}
         </Link>
       </div>
