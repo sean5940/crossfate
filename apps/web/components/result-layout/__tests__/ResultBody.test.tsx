@@ -8,6 +8,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { REACTION_MESSAGES_KO } from "@/components/reactions/messages";
 import { ResultBody } from "@/components/result-layout/ResultBody";
+import { TYPE_ART_FRAME_CLASS } from "@/components/type-art-frame";
 import type { ResultBodyModel, SentenceGroupRun, SubtypeRun } from "@/server/result-view/assemble";
 
 const ITEMS = ["a", "b", "c"].map((k, i) => ({
@@ -123,6 +124,23 @@ describe("유형 덩어리", () => {
   it("유형 풀이 링크가 모델의 유형 해설 주소를 연다", () => {
     const link = render(modelWith(false)).querySelector('[data-ux-key="ux.epic_20261104.03.type_link"]');
     expect([link?.tagName, link?.getAttribute("href"), link?.textContent]).toEqual(["A", "/type/sample", "유형 풀이 보기"]);
+  });
+
+  it("판 값이 붙은 그림 주소를 넘기면 그림 img 가 그 주소 그대로 88px 크기 속성과 띠 틀 클래스를 단다", () => {
+    const src = "/types/a.webp?v=abc123";
+    const base = modelWith(false);
+    const img = render({ ...base, typeBlock: { ...base.typeBlock, imageSrc: src } }).querySelector(
+      '[data-ux-key="ux.result_expectation_gap.01.type_image"]',
+    );
+    expect([img?.tagName, img?.getAttribute("src"), img?.getAttribute("width"), img?.getAttribute("height")]).toEqual([
+      "IMG",
+      src,
+      "88",
+      "88",
+    ]);
+    expect(img?.getAttribute("class")?.split(/\s+/)).toEqual(
+      expect.arrayContaining(["h-22", "w-22", "shrink-0", ...TYPE_ART_FRAME_CLASS.split(/\s+/)]),
+    );
   });
 });
 
