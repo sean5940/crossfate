@@ -39,7 +39,10 @@
 | batch | 테스트 | 명령 | 결과 |
 |---|---|---|---|
 | - | 없음(시험 수정 없음) | `corepack pnpm test test/acceptance/epic-20261119-i3 -t "TC-epic-20261119-i3-00[12]"` | TC-001 green, TC-002 green |
-| - | 없음 | `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base origin/epic/epic-20261119-i3` | 아래 게이트 결과 줄 |
+| - | 없음 | `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base origin/epic/epic-20261119-i3` | green(설치·관련 단위 시험·typecheck·lint, 4/4) |
+
+- 게이트 래퍼는 task 모드로 돌아 전체 단위 시험과 빌드를 빼고 관련 시험만 돌렸다. 빠진 둘은 에픽 → main 머지 PR 의 CI 가 돈다.
+- `verify_reported_tests.py` 결과: `REPORTED_TESTS=skipped reason=no-test-files`. 이 task 가 바꾼 시험 파일이 없다.
 
 - 결정 기록: 기준 실행이 두 TC 모두 green 이라 task 2절 다섯 갈래 수정을 할 곳이 없다. ADR-0052 2.1 「담당」의 red → green 은 이 task 가 아니라 TASK-2 의 앱 수정으로 일어났다(앞 판 b3d38f80 구현 문서 1절이 red 기록).
 
