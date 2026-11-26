@@ -104,9 +104,9 @@ afterEach(() => {
   window.history.replaceState({}, "", "/");
 });
 
-const E_SAVE = "ux.epic_20261119.02.save_image";
-const E_SHARE = "ux.epic_20261119.02.share_button";
-const E_COPY = "ux.epic_20261119.02.copy_link";
+const E_SAVE = "ux.epic_20261119_i2.02.save_image";
+const E_SHARE = "ux.epic_20261119_i2.02.share_button";
+const E_COPY = "ux.epic_20261119_i2.02.copy_link";
 
 /** 시험이 심는 개인 값이다. 서로 겹치지 않는 구별되는 글자다. */
 const BIRTH = "1991-03-27";

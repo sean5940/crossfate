@@ -64,46 +64,46 @@ export const ROLL_BOUNDARIES: ReadonlyArray<readonly [number, Grade]> = [
 
 /** 뽑기(01) 화면 레지스트리 열둘이다(ux/keys.md 2절). */
 export const REGISTRY_DRAW: readonly string[] = [
-  "ux.epic_20261119.01.remaining",
-  "ux.epic_20261119.01.sound_toggle",
-  "ux.epic_20261119.01.bucket",
-  "ux.epic_20261119.01.pulled_stick",
-  "ux.epic_20261119.01.gauge",
-  "ux.epic_20261119.01.shake_start",
-  "ux.epic_20261119.01.hold_draw",
-  "ux.epic_20261119.01.waiting_message",
-  "ux.epic_20261119.01.fail_message",
-  "ux.epic_20261119.01.retry_button",
-  "ux.epic_20261119.01.sold_out_message",
-  "ux.epic_20261119.01.last_result_link",
+  "ux.epic_20261119_i2.01.remaining",
+  "ux.epic_20261119_i2.01.sound_toggle",
+  "ux.epic_20261119_i2.01.bucket",
+  "ux.epic_20261119_i2.01.pulled_stick",
+  "ux.epic_20261119_i2.01.gauge",
+  "ux.epic_20261119_i2.01.shake_start",
+  "ux.epic_20261119_i2.01.hold_draw",
+  "ux.epic_20261119_i2.01.waiting_message",
+  "ux.epic_20261119_i2.01.fail_message",
+  "ux.epic_20261119_i2.01.retry_button",
+  "ux.epic_20261119_i2.01.sold_out_message",
+  "ux.epic_20261119_i2.01.last_result_link",
 ];
 
 /** 결과(02) 화면 레지스트리 열셋이다. */
 export const REGISTRY_RESULT: readonly string[] = [
-  "ux.epic_20261119.02.grade_name",
-  "ux.epic_20261119.02.result_art",
-  "ux.epic_20261119.02.ink_art",
-  "ux.epic_20261119.02.reading",
-  "ux.epic_20261119.02.today_task",
-  "ux.epic_20261119.02.save_image",
-  "ux.epic_20261119.02.save_status",
-  "ux.epic_20261119.02.share_button",
-  "ux.epic_20261119.02.copy_link",
-  "ux.epic_20261119.02.redraw",
-  "ux.epic_20261119.02.main_path",
-  "ux.epic_20261119.02.not_found_title",
-  "ux.epic_20261119.02.not_found_link",
+  "ux.epic_20261119_i2.02.grade_name",
+  "ux.epic_20261119_i2.02.result_art",
+  "ux.epic_20261119_i2.02.ink_art",
+  "ux.epic_20261119_i2.02.reading",
+  "ux.epic_20261119_i2.02.today_task",
+  "ux.epic_20261119_i2.02.save_image",
+  "ux.epic_20261119_i2.02.save_status",
+  "ux.epic_20261119_i2.02.share_button",
+  "ux.epic_20261119_i2.02.copy_link",
+  "ux.epic_20261119_i2.02.redraw",
+  "ux.epic_20261119_i2.02.main_path",
+  "ux.epic_20261119_i2.02.not_found_title",
+  "ux.epic_20261119_i2.02.not_found_link",
 ];
 
 /** 공유(03) 화면 레지스트리 일곱이다. */
 export const REGISTRY_SHARE: readonly string[] = [
-  "ux.epic_20261119.03.shared_date",
-  "ux.epic_20261119.03.grade_name",
-  "ux.epic_20261119.03.ink_art",
-  "ux.epic_20261119.03.reading_summary",
-  "ux.epic_20261119.03.join_draw",
-  "ux.epic_20261119.03.not_found_title",
-  "ux.epic_20261119.03.not_found_link",
+  "ux.epic_20261119_i2.03.shared_date",
+  "ux.epic_20261119_i2.03.grade_name",
+  "ux.epic_20261119_i2.03.ink_art",
+  "ux.epic_20261119_i2.03.reading_summary",
+  "ux.epic_20261119_i2.03.join_draw",
+  "ux.epic_20261119_i2.03.not_found_title",
+  "ux.epic_20261119_i2.03.not_found_link",
 ];
 
 /** 레지스트리 32개 전체다. */

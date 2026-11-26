@@ -9,20 +9,21 @@ import type { JSX } from "react";
 
 import { buttonPrimary } from "@/components/ui";
 
+import { CALM_WRAP } from "./calm";
 import type { OmikujiSharedCopy } from "./copy";
-import { uxKeyI2 } from "./ux-key";
+import { uxKeyE20261119I2, uxKeyI2 } from "./ux-key";
 
 export function OmikujiShareNotFound(props: { copy: OmikujiSharedCopy; drawHref: string }): JSX.Element {
   const { copy, drawHref } = props;
   return (
     <main className="mx-auto w-full max-w-md px-6 pt-14 sm:px-8 sm:pt-20">
-      <h1 data-ux-key={uxKeyI2("03", "not_found_title")} className="break-keep font-display text-3xl font-bold">
+      <h1 data-ux-key={uxKeyE20261119I2("03", "not_found_title")} className={`${CALM_WRAP} font-display text-3xl font-bold`}>
         {copy.notFoundTitle}
       </h1>
-      <p data-ux-key={uxKeyI2("03", "not_found_message")} className="mt-3 text-base leading-relaxed text-[var(--color-muted)]">
+      <p data-ux-key={uxKeyI2("03", "not_found_message")} className={`mt-3 ${CALM_WRAP} text-base leading-relaxed text-[var(--color-muted)]`}>
         {copy.notFoundMessage}
       </p>
-      <Link data-ux-key={uxKeyI2("03", "not_found_link")} href={drawHref} className={`${buttonPrimary} mt-8 w-full break-keep`}>
+      <Link data-ux-key={uxKeyE20261119I2("03", "not_found_link")} href={drawHref} className={`${buttonPrimary} mt-8 w-full ${CALM_WRAP}`}>
         {copy.notFoundLink}
       </Link>
     </main>

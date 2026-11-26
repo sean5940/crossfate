@@ -281,9 +281,9 @@ export function ga4Calls(probe: { calls: GtagCall[] }): GtagCall[] {
   });
 }
 
-/** 뽑기(01) 화면 레지스트리 값이다. `uxKeyE20261119` 를 부르지 않고 글자째 둔다. */
-const DRAW_HOLD_KEY = "ux.epic_20261119.01.hold_draw";
-const DRAW_SHAKE_KEY = "ux.epic_20261119.01.shake_start";
+/** 뽑기(01) 화면 레지스트리 값이다. `uxKeyE20261119I2` 를 부르지 않고 글자째 둔다. */
+const DRAW_HOLD_KEY = "ux.epic_20261119_i2.01.hold_draw";
+const DRAW_SHAKE_KEY = "ux.epic_20261119_i2.01.shake_start";
 
 export interface DrawViaInput {
   via: "shake" | "hold";

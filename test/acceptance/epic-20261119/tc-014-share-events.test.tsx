@@ -93,10 +93,10 @@ afterEach(() => {
   clearAllCookies();
 });
 
-const E_SAVE = "ux.epic_20261119.02.save_image";
-const E_SHARE = "ux.epic_20261119.02.share_button";
-const E_COPY = "ux.epic_20261119.02.copy_link";
-const E_SAVE_STATUS = "ux.epic_20261119.02.save_status";
+const E_SAVE = "ux.epic_20261119_i2.02.save_image";
+const E_SHARE = "ux.epic_20261119_i2.02.share_button";
+const E_COPY = "ux.epic_20261119_i2.02.copy_link";
+const E_SAVE_STATUS = "ux.epic_20261119_i2.02.save_status";
 
 /** 이벤트 매개변수 이름과 값의 허용 표다(analytics-spec 1절). */
 const SHARE_KEYS = ["grade", "method"];

@@ -8,7 +8,7 @@
  * 글자째 적으면 소스 훑기 시험(ADR-0046 2.1·ADR-0047 2.5)에 이 파일이 걸린다.
  */
 
-import { k4, k5, o3, old01 } from "../../omikuji-draw-i5/support/constants";
+import { e2, k4, k5, o3, old01 } from "../../omikuji-draw-i5/support/constants";
 
 export {
   BIRTH_TEXT,
@@ -57,20 +57,21 @@ export const SAVE_NOTE = "이미지에는 단계, 그림, 시조, 풀이 요약�
 /** 이번 증분이 새로 올린 Key 다(`uxKeyI6('02', 'save_note')` 가 만든다). */
 export const SAVE_NOTE_KEY = "ux.omikuji_draw_i6.02.save_note";
 
-/** 합쳐 두 후보 가운데 중복을 뺀다. `k4`·`old01` 은 옮겨진 Key 면 이미 `ux.epic_20261119.*` 를 낸다. */
+/** 합쳐 두 후보 가운데 중복을 뺀다. `k4`·`old01` 은 옮겨진 Key 면 이미 `ux.epic_20261119_i2.*` 를 낸다. */
 function candidates(...keys: string[]): readonly string[] {
   return [...new Set(keys)];
 }
 
 // 요소별 Key 후보 목록이다(테스트 계획 1절 「Key 표기와 현재 Key」). 요소를 찾는 `[data-ux-key]` 가 후보 중 정확히 하나로 달린 요소 1개를 본다.
-export const ST_KEYS = candidates("ux.epic_20261119.02.save_status", k5("02.save_status"));
-export const SAVE_BTN_KEYS = candidates("ux.epic_20261119.02.save_image", k4("02.save_image"));
-export const SOUND_KEYS = candidates("ux.epic_20261119.01.sound_toggle", k4("01.sound_toggle"));
-export const SHAKE_KEYS = candidates("ux.epic_20261119.01.shake_start", old01("shake_start"));
-export const HOLD_KEYS = candidates("ux.epic_20261119.01.hold_draw", k4("01.hold_draw"));
-export const CTA_KEYS = candidates("ux.epic_20261119.02.main_path", o3("02.saju_cta"));
+// epic-20261119-i2 가 Key 를 `e2` 머리로 옮겨서 main 병합 때 현재 Key 를 `e2` 로 바꿨다(옛 접두는 글자째 남기지 않는다).
+export const ST_KEYS = candidates(e2("02.save_status"), k5("02.save_status"));
+export const SAVE_BTN_KEYS = candidates(e2("02.save_image"), k4("02.save_image"));
+export const SOUND_KEYS = candidates(e2("01.sound_toggle"), k4("01.sound_toggle"));
+export const SHAKE_KEYS = candidates(e2("01.shake_start"), old01("shake_start"));
+export const HOLD_KEYS = candidates(e2("01.hold_draw"), k4("01.hold_draw"));
+export const CTA_KEYS = candidates(e2("02.main_path"), o3("02.saju_cta"));
 
-/** 링크 복사·기기 공유·직접 복사 칸 Key 다(앞 증분 계획 「클립보드·시스템 공유 대역」 그대로). */
-export const COPY_KEYS = candidates(o3("02.copy_link"));
-export const NATIVE_KEYS = candidates(o3("02.native_share"));
+/** 링크 복사·기기 공유·직접 복사 칸 Key 다(앞 증분 계획 「클립보드·시스템 공유 대역」 그대로). 현재 Key 는 `e2` 머리다. */
+export const COPY_KEYS = candidates(e2("02.copy_link"), o3("02.copy_link"));
+export const NATIVE_KEYS = candidates(e2("02.share_button"), o3("02.native_share"));
 export const MANUAL_FIELD_KEYS = candidates(o3("02.copy_manual_field"));

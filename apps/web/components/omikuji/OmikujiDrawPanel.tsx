@@ -6,6 +6,7 @@
  * 요청 키는 렌더가 아니라 게이지를 채운 이벤트 처리기에서 만든다. 「다시 시도」 는 같은 요청 키로 한 번 보낸다.
  * 응답이 `replay` 여도 새 발급 표시를 남긴다(ADR-0042 2.3).
  * 발급 응답이 와도 곧바로 옮기지 않고 산통 연출(ADR-0047 2.3)이 끝난 뒤에 결과로 간다.
+ * 결과 소리·진동과 남은 횟수 갱신도 응답 도착이 아니라 연출이 결과 단계에 닿을 때 요청 키마다 한 번 낸다(ADR-0050 2.2).
  *
  * 소리·진동(ADR-0042 6절): 서버 렌더와 첫 클라이언트 렌더가 같은 글을 내도록 처음에는 꺼짐으로 그린다.
  * 저장된 선택은 마운트 뒤에 읽고 플레이어와 게이트도 그때 만든다. 켜짐 여부는 처리기가 ref 로 읽고 렌더는 상태만 쓴다.
@@ -18,9 +19,10 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useReducer, useRef, useState, type CSSProperties, type JSX } from "react";
 
 import { buttonPrimary, card } from "../ui";
+import { CALM_WRAP } from "./calm";
 import { OMIKUJI_DRAW_COPY_KO, type OmikujiDrawCopy } from "./copy";
 import { postDraw, rememberFreshDraw } from "./draw-client";
-import { drawStageReducer, initialDrawStage, pullDurationMs, shakeEndDelayMs } from "./draw-stage";
+import { drawStageReducer, initialDrawStage, pullDurationMs, resultEffectsDue, shakeEndDelayMs, type DrawStageState } from "./draw-stage";
 import { drawPageReducer, gaugeValue, initialDrawPageState, type DrawPageEvent, type DrawPageState } from "./draw-state";
 import { motionSupport, requestMotionPermission } from "./gauge";
 import { PullBucket } from "./PullBucket";
@@ -36,7 +38,7 @@ import { SoundToggle } from "./SoundToggle";
 import { useHoldPress, type HoldPressHandlers } from "./use-hold-press";
 import { usePrefersReducedMotion } from "./use-reduced-motion";
 import { useShakeSensor } from "./use-shake-sensor";
-import { uxKeyE20261119 } from "./ux-key";
+import { uxKeyE20261119I2 } from "./ux-key";
 
 export interface OmikujiDrawPanelProps {
   remaining: number;
@@ -62,7 +64,7 @@ function panelReducer(state: DrawPageState, action: PanelAction): DrawPageState 
 }
 
 const buttonOutline =
-  "flex h-11 w-full touch-manipulation items-center justify-center rounded-full border border-[var(--color-line)] text-sm font-semibold text-[var(--color-text)] disabled:opacity-60";
+  "flex h-11 w-full touch-manipulation items-center justify-center rounded-md border border-[var(--color-line)] text-sm font-semibold text-[var(--color-text)] disabled:opacity-60";
 
 /** 누르고 있는 동안 글 선택·길게 누르기 메뉴·화면 끌기가 끼어들지 않게 한다. */
 const holdGuard = "select-none touch-none [-webkit-touch-callout:none]";
@@ -106,8 +108,10 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
   const [drawStage, stageDispatch] = useReducer(drawStageReducer, undefined, initialDrawStage);
   const beganKey = useRef<string | null>(null);
   const shakeStartedAt = useRef(0);
-  const issued = useRef<{ entry: Parameters<typeof rememberFreshDraw>[0]; resultPath: string } | null>(null);
-  const finished = useRef(false);
+  // 발급 응답은 결과 단계까지 여기에 담아 둔다. 효과를 낸 요청 키와 바로 앞 단계 상태도 기억한다.
+  const pendingIssue = useRef<{ requestKey: string; entry: Parameters<typeof rememberFreshDraw>[0]; resultPath: string; remaining: number } | null>(null);
+  const effectsFiredFor = useRef<string | null>(null);
+  const prevStage = useRef<DrawStageState>(drawStage);
 
   const fill = useCallback((type: "shake_progress" | "hold_progress", gauge: number) => {
     dispatch({ event: { type, gauge }, requestKey: gauge >= 100 ? crypto.randomUUID() : undefined });
@@ -146,13 +150,12 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
       shakeStartedAt.current = performance.now();
       stageDispatch({ type: "begin", motion: reducedMotion ? "reduced" : "full" });
     }
-    void postDraw(state.requestKey, undefined, endpoint).then((result) => {
+    const requestKey = state.requestKey;
+    void postDraw(requestKey, undefined, endpoint).then((result) => {
       if (result.kind === "issued") {
         const { kstDay, drawIndex, remaining, resultPath, visit } = result.body;
-        // 결과로는 연출이 끝난 뒤에 간다(아래 done 효과).
-        issued.current = { entry: { kstDay, drawIndex, input, visit }, resultPath };
-        dispatch({ event: { type: "issued", remaining } });
-        gateRef.current?.onIssued();
+        // 소리·진동·남은 횟수와 이동은 연출이 결과 단계에 닿은 뒤에 한다(아래 done 효과, ADR-0050 2.2).
+        pendingIssue.current = { requestKey, entry: { kstDay, drawIndex, input, visit }, resultPath, remaining };
         stageDispatch({ type: "response_ok" });
         return;
       }
@@ -176,13 +179,20 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
     }
   }, [drawStage]);
 
-  // 연출이 끝나면 새 발급 표시를 남기고 결과로 한 번만 간다. 라우터가 렌더마다 새 객체여도 두 번 가지 않는다.
+  // 단계가 막 done 이 되면 담아 둔 응답으로 남은 횟수를 줄이고 소리·진동을 낸 뒤 새 발급 표시를 남기고 결과로 간다.
+  // 요청 키마다 한 번이다. 라우터가 렌더마다 새 객체여도, 효과가 두 번 돌아도 기록을 먼저 남겨 다시 내지 않는다.
   useEffect(() => {
-    if (drawStage.stage !== "done" || issued.current === null || finished.current) return;
-    finished.current = true;
-    rememberFreshDraw(issued.current.entry);
-    router.replace(issued.current.resultPath);
-  }, [drawStage.stage, router]);
+    const prev = prevStage.current;
+    prevStage.current = drawStage;
+    const issue = pendingIssue.current;
+    if (issue === null || !resultEffectsDue(prev, drawStage, effectsFiredFor.current === issue.requestKey)) return;
+    effectsFiredFor.current = issue.requestKey;
+    dispatch({ event: { type: "issued", remaining: issue.remaining } });
+    // 꺼진 브라우저는 게이트가 막아 재생·진동 요청이 나가지 않는다.
+    gateRef.current?.onIssued();
+    rememberFreshDraw(issue.entry);
+    router.replace(issue.resultPath);
+  }, [drawStage, router]);
 
   // 브라우저는 사용자가 누른 처리기 안에서 연 소리만 재생하게 해 준다. 그래서 켜짐이면 누를 때 소리를 연다.
   const unlockIfOn = () => {
@@ -228,73 +238,76 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
   return (
     <section aria-busy={phase === "loading"} className={`${card} flex flex-col gap-4 p-5`}>
       <div className="flex items-center justify-between gap-3">
-        <p data-ux-key={uxKeyE20261119("01", "remaining")} className="text-base font-bold">
+        <p data-ux-key={uxKeyE20261119I2("01", "remaining")} className={`${CALM_WRAP} text-base font-bold`}>
           {copy.remaining(state.remaining as 0 | 1 | 2 | 3)}
         </p>
         {phase !== "exhausted" && <SoundToggle label={copy.soundToggle} on={soundOn} onChange={onSoundChange} />}
       </div>
 
-      <PullBucket stage={drawStage.stage} motion={reducedMotion ? "reduced" : "full"} />
+      {/* 통의 기울임이 좁은 폭에서 가로 스크롤을 만들지 않게 묶음 바깥에서 자른다(ADR-0050 2.4). */}
+      <div className="overflow-x-clip">
+        <PullBucket stage={drawStage.stage} motion={reducedMotion ? "reduced" : "full"} />
+      </div>
 
       {phase === "exhausted" ? (
         <>
-          <p data-ux-key={uxKeyE20261119("01", "sold_out_message")} role="status" className="text-base leading-relaxed">
+          <p data-ux-key={uxKeyE20261119I2("01", "sold_out_message")} role="status" className={`${CALM_WRAP} text-base leading-relaxed`}>
             {copy.exhausted}
           </p>
           {state.lastResultPath !== null && (
-            <a data-ux-key={uxKeyE20261119("01", "last_result_link")} href={state.lastResultPath} className={`${buttonPrimary} w-full break-keep px-5`}>
+            <a data-ux-key={uxKeyE20261119I2("01", "last_result_link")} href={state.lastResultPath} className={`${buttonPrimary} ${CALM_WRAP} w-full px-5`}>
               {copy.lastResultLink}
             </a>
           )}
         </>
       ) : (
         <>
-          <p data-ux-key={`${UX}wish_hint`} className="text-sm leading-relaxed text-[var(--color-muted)]">
+          <p data-ux-key={`${UX}wish_hint`} className={`${CALM_WRAP} text-sm leading-relaxed text-[var(--color-muted)]`}>
             {copy.wishHint}
           </p>
 
           <div
-            data-ux-key={uxKeyE20261119("01", "gauge")}
+            data-ux-key={uxKeyE20261119I2("01", "gauge")}
             role="progressbar"
             aria-label={copy.gaugeLabel}
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={gauge}
             style={gaugeStyle}
-            className="h-5 w-full overflow-hidden rounded-full border border-[var(--color-border)] bg-[var(--color-ink-soft)]"
+            className="h-5 w-full overflow-hidden rounded-md border border-[var(--color-border)] bg-[var(--color-ink-soft)]"
           >
             <div className="h-full w-full origin-left scale-x-[var(--gauge)] bg-[var(--color-text)] transition-transform duration-100 motion-reduce:scale-x-[var(--gauge-step)] motion-reduce:transition-none" />
           </div>
 
           {phase === "shaking" && (
-            <p data-ux-key={`${UX}shake_prompt`} aria-live="polite" className="text-base font-semibold">
+            <p data-ux-key={`${UX}shake_prompt`} aria-live="polite" className={`${CALM_WRAP} text-base font-semibold`}>
               {copy.shakePrompt}
             </p>
           )}
 
           {canShake && (
             <>
-              <button data-ux-key={uxKeyE20261119("01", "shake_start")} type="button" onClick={startShaking} className={`${buttonPrimary} w-full break-keep px-5`}>
+              <button data-ux-key={uxKeyE20261119I2("01", "shake_start")} type="button" onClick={startShaking} className={`${buttonPrimary} ${CALM_WRAP} w-full px-5`}>
                 {copy.shakeStart}
               </button>
-              <p data-ux-key={`${UX}permission_note`} className="text-sm leading-relaxed text-[var(--color-muted)]">
+              <p data-ux-key={`${UX}permission_note`} className={`${CALM_WRAP} text-sm leading-relaxed text-[var(--color-muted)]`}>
                 {copy.permissionNote}
               </p>
             </>
           )}
 
           {sensor === "denied" && (
-            <p data-ux-key={`${UX}denied_notice`} role="status" className="flex gap-2 rounded-xl bg-[var(--color-ink-soft)] p-3 text-sm font-bold leading-relaxed">
+            <p data-ux-key={`${UX}denied_notice`} role="status" className={`${CALM_WRAP} flex gap-2 rounded-xl bg-[var(--color-ink-soft)] p-3 text-sm font-bold leading-relaxed`}>
               <NoticeIcon kind="alert" />
               {copy.deniedNotice}
             </p>
           )}
 
           {phase === "loading" && (
-            <p data-ux-key={uxKeyE20261119("01", "waiting_message")} role="status" className="flex items-center gap-3 text-base">
+            <p data-ux-key={uxKeyE20261119I2("01", "waiting_message")} role="status" className={`${CALM_WRAP} flex items-center gap-3 text-base`}>
               <span aria-hidden="true" className="flex gap-1">
                 {[0, 200, 400].map((delay) => (
-                  <span key={delay} style={{ animationDelay: `${delay}ms` }} className="h-2 w-2 rounded-full bg-[var(--color-text)] motion-safe:animate-pulse" />
+                  <span key={delay} style={{ animationDelay: `${delay}ms` }} className="h-2 w-2 rounded-sm bg-[var(--color-text)] motion-safe:animate-pulse" />
                 ))}
               </span>
               {copy.waiting}
@@ -303,27 +316,27 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
 
           {failed ? (
             <>
-              <p data-ux-key={uxKeyE20261119("01", "fail_message")} role="alert" className="flex gap-2 rounded-xl bg-[var(--color-ink-soft)] p-3 text-sm font-bold leading-relaxed">
+              <p data-ux-key={uxKeyE20261119I2("01", "fail_message")} role="alert" className={`${CALM_WRAP} flex gap-2 rounded-xl bg-[var(--color-ink-soft)] p-3 text-sm font-bold leading-relaxed`}>
                 <span className="text-[var(--color-split)]">
                   <NoticeIcon kind={phase === "offline" ? "offline" : "alert"} />
                 </span>
                 {phase === "offline" ? copy.failOffline : copy.failServer}
               </p>
-              <button data-ux-key={uxKeyE20261119("01", "retry_button")} type="button" onClick={() => dispatch({ event: { type: "retry" } })} className={`${buttonPrimary} w-full`}>
+              <button data-ux-key={uxKeyE20261119I2("01", "retry_button")} type="button" onClick={() => dispatch({ event: { type: "retry" } })} className={`${buttonPrimary} ${CALM_WRAP} w-full`}>
                 {copy.retry}
               </button>
             </>
           ) : (
             <>
-              <p data-ux-key={`${UX}alt_hint`} className="text-sm leading-relaxed text-[var(--color-muted)]">
+              <p data-ux-key={`${UX}alt_hint`} className={`${CALM_WRAP} text-sm leading-relaxed text-[var(--color-muted)]`}>
                 {copy.altHint}
               </p>
               <button
-                data-ux-key={uxKeyE20261119("01", "hold_draw")}
+                data-ux-key={uxKeyE20261119I2("01", "hold_draw")}
                 type="button"
                 disabled={phase === "loading"}
                 {...holdWithSound}
-                className={`${sensor === "available" ? buttonOutline : `${buttonPrimary} w-full`} break-keep px-5 ${holdGuard}`}
+                className={`${sensor === "available" ? buttonOutline : `${buttonPrimary} w-full`} ${CALM_WRAP} px-5 ${holdGuard}`}
               >
                 {copy.holdButton}
               </button>

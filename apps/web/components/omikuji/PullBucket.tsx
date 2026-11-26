@@ -9,8 +9,9 @@
  */
 
 import type { CSSProperties, JSX } from "react";
+import { CALM_WRAP } from "./calm";
 import { PULL_EASING, STAGE_MOTION, type DrawStage, type StageMotion } from "./draw-stage";
-import { uxKeyE20261119 } from "./ux-key";
+import { uxKeyE20261119I2 } from "./ux-key";
 
 const LINE = "var(--color-text)";
 
@@ -44,8 +45,8 @@ const motionVars = {
 export function PullBucket({ stage, motion }: { stage: DrawStage; motion: StageMotion }): JSX.Element {
   const pulled = stage === "pull" || stage === "done";
   return (
-    <div data-ux-key={uxKeyE20261119("01", "bucket")} aria-hidden="true" data-stage={stage} data-motion={motion} style={motionVars} className="flex justify-center">
-      <svg viewBox="0 0 112 160" className="h-40 w-28" fill="none" strokeLinecap="round" strokeLinejoin="round">
+    <div data-ux-key={uxKeyE20261119I2("01", "bucket")} aria-hidden="true" data-stage={stage} data-motion={motion} style={motionVars} className={`${CALM_WRAP} flex justify-center`}>
+      <svg viewBox="0 0 112 160" className="h-40 w-28 max-w-full" fill="none" strokeLinecap="round" strokeLinejoin="round">
         <ellipse cx="56" cy="153" rx="32" ry="4" fill={LINE} fillOpacity="0.1" />
         <g className="bucket-body">
           <ellipse cx="56" cy="84" rx="26" ry="6" fill={LINE} fillOpacity="0.28" stroke={LINE} strokeWidth="1.4" />
@@ -65,7 +66,7 @@ export function PullBucket({ stage, motion }: { stage: DrawStage; motion: StageM
             ),
           )}
           {pulled && (
-            <g data-ux-key={uxKeyE20261119("01", "pulled_stick")} className="bucket-pulled">
+            <g data-ux-key={uxKeyE20261119I2("01", "pulled_stick")} className="bucket-pulled">
               <rect x={PULLED_STICK.x - STICK_WIDTH / 2} y={PULLED_TOP} width={STICK_WIDTH} height={PULLED_LENGTH} rx="1" fill="var(--color-ink-soft)" stroke={LINE} strokeWidth="1.2" />
               <rect x={PULLED_STICK.x - STICK_WIDTH / 2} y={PULLED_TOP} width={STICK_WIDTH} height={TIP} rx="1" fill="var(--color-gold-soft)" stroke={LINE} strokeWidth="1.2" />
             </g>
