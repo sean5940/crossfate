@@ -1,5 +1,5 @@
-import "server-only";
-
+// 결과 화면 조립(`assemble.ts`)이 이 모듈을 불러온다. 그래서 서버 전용 표지(`server-only`)를 달지 않는다.
+// 이 모듈은 순수 함수만 불러온다. 결과 읽기는 인자로 받은 원천이 한다.
 import { FIXED_READING_REFERENCE_TIME } from "../reading-reference-time";
 import { itemKeyOf, selectReactionItemsFor, type ReactionItem } from "./reaction-items";
 import type { ResultReading, ResultReadingSource } from "./result-reading-source";

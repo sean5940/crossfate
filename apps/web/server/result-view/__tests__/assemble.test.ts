@@ -96,6 +96,36 @@ describe("결과 본문 모델 조립", () => {
     });
   });
 
+  it("정본 읽기를 넘기면 반응 항목 키는 정본 읽기로 고르고 글은 화면 언어 읽기의 같은 키 문장이다", () => {
+    // 화면 언어 읽기는 특징 순서가 거꾸로라 그 읽기로 고르면 다른 키가 나온다.
+    const localized = readingWith(6, {
+      locale: "en",
+      personality: {
+        features: sentences("특징", 6).reverse().map((s) => ({ ...s, text: `feature${s.source.slot}` })),
+        others: sentences("기타", 1),
+      },
+    });
+    const model = assemble(localized, { isCreator: true, epic: { canonicalReading: readingWith(6) } });
+    expect(model.reactions?.items.map((i) => [i.itemKey, i.text])).toEqual([
+      ["axis:A1_positive:0", "feature0"],
+      ["axis:A1_positive:1", "feature1"],
+      ["axis:A1_positive:2", "feature2"],
+      ["axis:A1_positive:3", "feature3"],
+    ]);
+  });
+
+  it("화면 언어 읽기에 정본 항목 키의 문장이 없으면 그 반응 항목은 정본 읽기의 글을 쓴다", () => {
+    const localized = readingWith(6, {
+      locale: "en",
+      personality: {
+        features: sentences("특징", 6).filter((s) => s.source.slot !== 3).map((s) => ({ ...s, text: `feature${s.source.slot}` })),
+        others: [],
+      },
+    });
+    const model = assemble(localized, { isCreator: true, epic: { canonicalReading: readingWith(6) } });
+    expect(model.reactions?.items.map((i) => i.text)).toEqual(["feature0", "feature1", "feature2", "특징3"]);
+  });
+
   it("반응 항목이 있는 창작자 모델만 reaction_view 의 variant 로 결과의 세부형 코드를 싣는다", () => {
     expect(assemble(readingWith(6), { isCreator: true }).reactionViewVariant).toBe("t01-1");
     expect(assemble(readingWith(6), { isCreator: false }).reactionViewVariant).toBeNull();
