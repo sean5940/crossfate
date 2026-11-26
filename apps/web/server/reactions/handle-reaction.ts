@@ -9,8 +9,7 @@ import { getResultReadingSource } from "../result-view/result-reading-source";
 import type { ResultReadingSource } from "../result-view/result-reading-source";
 import { getCreatorCheck } from "../result-view/creator-check";
 import type { CreatorCheck } from "../result-view/creator-check";
-import { ITEM_KEY_PATTERN } from "../result-view/reaction-items";
-import { reactionItemKeysOf } from "../result-view/timing-item";
+import { reactionKeysOfResult } from "../result-view/reaction-keys";
 import { systemClock } from "../time";
 import type { Clock } from "../time";
 import { getReactionStore } from "./reaction-store";
@@ -43,14 +42,16 @@ export interface ReactionDeps {
 export const RESULT_REACTIONS_ENDPOINT = "/api/result-reactions";
 
 const RESULT_ID_MAX = 64;
-const ITEM_KEY_MAX = 128;
 
-/** 본문이 저장·취소 요청 꼴이면 값을 내고 아니면 null 이다. */
+/**
+ * 본문이 저장·취소 요청 꼴이면 값을 내고 아니면 null 이다.
+ * 항목 키는 문자열인지만 본다. 꼴이 틀린 키도 고르지 않은 키라 결과의 항목 키 목록 대조에서 `unknown_item` 이 된다.
+ */
 export function parseReactionRequest(body: unknown): ReactionRequest | null {
   if (typeof body !== "object" || body === null || Array.isArray(body)) return null;
   const { resultId, itemKey, op, value } = body as Record<string, unknown>;
   if (typeof resultId !== "string" || resultId === "" || resultId.length > RESULT_ID_MAX) return null;
-  if (typeof itemKey !== "string" || itemKey.length > ITEM_KEY_MAX || !ITEM_KEY_PATTERN.test(itemKey)) return null;
+  if (typeof itemKey !== "string") return null;
   if (op === "clear") return { resultId, itemKey, op };
   if (op === "save" && (value === "yes" || value === "no")) return { resultId, itemKey, op, value };
   return null;
@@ -81,9 +82,9 @@ export async function handleReactionRequest(request: Request, deps?: ReactionDep
 
     if (!(await creators.isCreator(parsed.resultId, request.headers.get("cookie")))) return failure("forbidden");
 
-    const reading = await readings.reading(parsed.resultId, "ko", clock.now());
-    if (reading === null) return failure("not_found");
-    if (!reactionItemKeysOf(reading).includes(parsed.itemKey)) return failure("unknown_item");
+    const keys = await reactionKeysOfResult(readings, parsed.resultId);
+    if (keys === null) return failure("not_found");
+    if (!keys.includes(parsed.itemKey)) return failure("unknown_item");
 
     if (parsed.op === "clear") {
       await store.clearReaction(parsed.resultId, parsed.itemKey);
