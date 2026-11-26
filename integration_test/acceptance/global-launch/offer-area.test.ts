@@ -101,7 +101,12 @@ const LUCK_DEEP_ENTRY_KEY = "ux.e2_e3_54_23.01.luck_deep_entry";
  * 나라와 판매 판이 고른다(ADR-0029 2.1 3). 그래서 옛 `02.offer_area` 만이 아니라 `paid_slot` 째 걷는다.
  * 진입 링크도 같다. 구매 버튼·결제 구획을 그린 접속에만 그 자리로 가는 링크가 서고 DE·GB 처럼 팔지 않는 접속에는 없다
  * (에픽 e2-e3-54-23 ADR-0027 2.3). 그 링크는 안내 자리로 가는 길이라 무료 결과 구획 목록·결과 문장에 들지 않는다.
+ * 유료 안내 자리 요소가 없는 결과는 폭 1024 이상에서 한 단(`single`)으로 그려져 결과 본문의 `data-result-layout` 값과
+ * 격자 클래스가 나라마다 달라진다(에픽 result-expectation-gap 테스트 계획 「기존 인수 시험 맞추기」 폭 줄). 마크업 바깥 변화라
+ * 견주기 전에 그 속성과 `split` 에서만 더해지는 클래스 토큰만 뗀다. 다른 속성·글·요소는 떼지 않는다.
  */
+const SPLIT_ONLY_CLASSES: readonly string[] = ["result-split-body", "result-split-slot"];
+
 const freeResultWithoutOffer = (html: string): string | null =>
   withHtml(html, (document) => {
     const free = document.querySelector(`[data-ux-key="${GL_KEYS["02.free_result"]}"]`);
@@ -109,6 +114,10 @@ const freeResultWithoutOffer = (html: string): string | null =>
     const copy = free.cloneNode(true) as Element;
     const perCountry = `[data-ux-key="${PAID_SLOT_KEY}"], [data-ux-key="${GL_KEYS["02.offer_area"]}"], [data-ux-key="${LUCK_DEEP_ENTRY_KEY}"]`;
     for (const el of Array.from(copy.querySelectorAll(perCountry))) el.remove();
+    for (const el of [copy, ...Array.from(copy.querySelectorAll("*"))]) {
+      el.removeAttribute("data-result-layout");
+      for (const token of SPLIT_ONLY_CLASSES) el.classList.remove(token);
+    }
     return copy.innerHTML;
   });
 
@@ -179,8 +188,7 @@ describe("TC-global-launch-023 무료 결과·궁합은 접속 나라와 상관�
     const sharedHtml: string[] = [];
     for (const country of COUNTRIES) {
       const html = await renderOk(`${country} 결과 페이지`, () => resultPageElement({ locale: "en", country, id: created.resultId }));
-      sharedHtml.push(found(freeResultWithoutOffer(html), `${country} 무료 결과 구획`));
-    }
+      sharedHtml.push(found(freeResultWithoutOffer(html), `${country} 무료 결과 구획`));    }
     expect(new Set(sharedHtml).size, "한 결과를 네 나라에서 연 무료 결과 구획의 종류 수").toBe(1);
 
     const separateHtml: string[] = [];
