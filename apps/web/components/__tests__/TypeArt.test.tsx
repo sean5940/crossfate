@@ -63,4 +63,31 @@ describe("유형 그림", () => {
     expect(container.querySelector("img")).toBeNull();
     expect(container.querySelector('svg[role="img"]')).not.toBeNull();
   });
+
+  it("스크립트가 붙기 전에 그림 받기가 이미 실패했으면 붙은 직후 도형 문양 svg 로 바뀐다", () => {
+    const proto = HTMLImageElement.prototype;
+    Object.defineProperty(proto, "complete", { configurable: true, get: () => true });
+    Object.defineProperty(proto, "naturalWidth", { configurable: true, get: () => 0 });
+    try {
+      const container = renderArt();
+      expect(container.querySelector("img")).toBeNull();
+      expect(container.querySelector('svg[role="img"]')).not.toBeNull();
+    } finally {
+      delete (proto as { complete?: boolean }).complete;
+      delete (proto as { naturalWidth?: number }).naturalWidth;
+    }
+  });
+
+  it("스크립트가 붙기 전에 그림 받기가 끝났으면 img 를 그대로 둔다", () => {
+    const proto = HTMLImageElement.prototype;
+    Object.defineProperty(proto, "complete", { configurable: true, get: () => true });
+    Object.defineProperty(proto, "naturalWidth", { configurable: true, get: () => 512 });
+    try {
+      const container = renderArt();
+      expect(container.querySelector("img")).not.toBeNull();
+    } finally {
+      delete (proto as { complete?: boolean }).complete;
+      delete (proto as { naturalWidth?: number }).naturalWidth;
+    }
+  });
 });

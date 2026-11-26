@@ -151,7 +151,9 @@ export default async function TypePage({ params }: Params) {
       <p className="mt-4 text-[13px] text-[var(--color-muted)]">{t.eyebrow}</p>
 
       <div className="mt-5 flex justify-center">
+        {/* 다른 유형 페이지로 옮겨 가면 앞 유형의 그림 실패 상태가 남지 않게 새로 그린다. */}
         <TypeArt
+          key={found.key}
           art={found.type.art}
           spec={emblemFor(found.key)}
           name={found.type.name}
