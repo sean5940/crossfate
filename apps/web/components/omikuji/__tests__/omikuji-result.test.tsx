@@ -30,6 +30,8 @@ const KEY = (element: string) =>
   REGISTRY_KEYS.includes(element)
     ? `ux.epic_20261119_i2.02.${element}`
     : `ux.omikuji_draw_i${element === "redraw_past" ? 4 : 3}.02.${element}`;
+/** 본편 안내 문단의 Key 다. 앞 레지스트리 목록에 들지 않는 이번 증분(i3) Key 다. */
+const GUIDE_KEY = "ux.epic_20261119_i3.02.main_path_guide";
 const DRAW_PATH = "/omikuji";
 const BIRTH_PATH = "/birth";
 
@@ -124,7 +126,7 @@ describe("결과 본문 구성", () => {
   ] as const)("%i회차 결과를 그리면 회차 줄이 「%s」 다", (drawIndex, line) => {
     const { container } = renderResult(viewOf("daeun", { drawIndex }));
 
-    expect(container.querySelector("main > p")?.textContent).toBe(line);
+    expect([...container.querySelectorAll("main > p")][1]?.textContent).toBe(line);
   });
 
   it("그림은 2:1 틀 안의 img 하나이고 틀 안에 글이 없다", () => {
@@ -147,7 +149,7 @@ describe("지난 날짜 결과", () => {
   ] as const)("%i회차면 회차 줄이 뽑은 날짜를 달고 「%s」 다", (drawIndex, line) => {
     const { container } = renderResult(viewOf("daeun", { drawIndex, isPast: true }));
 
-    expect(container.querySelector("main > p")?.textContent).toBe(line);
+    expect([...container.querySelectorAll("main > p")][1]?.textContent).toBe(line);
   });
 
   it.each([0, 1, 2])("남은 횟수가 %i 여도 다시 뽑기 대신 숫자 없는 뽑기 링크 하나가 뽑기 화면으로 간다", (remainingToday) => {
@@ -204,6 +206,7 @@ describe("본편 길", () => {
     const { container } = renderResult(viewOf(grade));
 
     expect(byKey(container, "main_path")).toHaveLength(0);
+    expect(container.querySelectorAll(`[data-ux-key="${GUIDE_KEY}"]`)).toHaveLength(0);
     expect(container.textContent).not.toContain(OMIKUJI_RESULT_COPY_KO.sajuLead);
     expect(container.querySelectorAll(".border-t")).toHaveLength(0);
   });
@@ -216,6 +219,8 @@ describe("본편 길", () => {
     const line = lines[0] as Element;
     expect(byKey(line, "main_path").map((node) => node.textContent)).toEqual(["생년월일로 교차운세 보기"]);
     expect([...line.querySelectorAll("p")].map((node) => node.textContent)).toEqual([OMIKUJI_RESULT_COPY_KO.sajuLead]);
+    const guides = [...container.querySelectorAll(`[data-ux-key="${GUIDE_KEY}"]`)];
+    expect(guides.map((node) => node.textContent)).toEqual([OMIKUJI_RESULT_COPY_KO.sajuLead]);
     expect(byKey(container, "main_path")).toHaveLength(1);
   });
 

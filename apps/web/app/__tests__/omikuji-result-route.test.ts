@@ -142,7 +142,10 @@ describe("결과 라우트 기본 export", () => {
 
     const element = await OmikujiResultPage({ params: Promise.resolve({ locale: "ko", day: DAY, n: "1" }) });
 
-    expect(element.type).toBe(OmikujiResult);
+    // 바탕 빛을 끄는 data-calm 틀이 결과 화면을 감싼다(ADR-0047 2.4, ADR-0052 재계획).
+    expect(element.type).toBe("div");
+    expect(element.props["data-calm"]).toBe("true");
+    expect(element.props.children.type).toBe(OmikujiResult);
   });
 
   it("한국어가 아닌 언어로 열면 저장소를 열지 않고 404 로 끝난다", async () => {

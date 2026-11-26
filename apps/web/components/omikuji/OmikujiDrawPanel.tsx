@@ -18,12 +18,20 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useReducer, useRef, useState, type CSSProperties, type JSX } from "react";
 
-import { buttonPrimary, card } from "../ui";
-import { CALM_WRAP } from "./calm";
+import { card } from "../ui";
+import { CALM_OUTLINE, CALM_PRIMARY, CALM_REMAINING_ROW, CALM_WRAP } from "./calm";
 import { OMIKUJI_DRAW_COPY_KO, type OmikujiDrawCopy } from "./copy";
 import { postDraw, rememberFreshDraw } from "./draw-client";
 import { drawStageReducer, initialDrawStage, pullDurationMs, resultEffectsDue, shakeEndDelayMs, type DrawStageState } from "./draw-stage";
-import { drawPageReducer, gaugeValue, initialDrawPageState, type DrawPageEvent, type DrawPageState } from "./draw-state";
+import {
+  drawPageReducer,
+  gaugeValue,
+  initialDrawPageState,
+  shouldFocusLastResult,
+  type DrawPageEvent,
+  type DrawPageState,
+  type DrawPhase,
+} from "./draw-state";
 import { motionSupport, requestMotionPermission } from "./gauge";
 import { PullBucket } from "./PullBucket";
 import {
@@ -63,11 +71,11 @@ function panelReducer(state: DrawPageState, action: PanelAction): DrawPageState 
   return drawPageReducer(state, action.event, requestKey === undefined ? undefined : () => requestKey);
 }
 
-const buttonOutline =
-  "flex h-11 w-full touch-manipulation items-center justify-center rounded-md border border-[var(--color-line)] text-sm font-semibold text-[var(--color-text)] disabled:opacity-60";
-
 /** 누르고 있는 동안 글 선택·길게 누르기 메뉴·화면 끌기가 끼어들지 않게 한다. */
 const holdGuard = "select-none touch-none [-webkit-touch-callout:none]";
+
+/** 주 버튼 셋(흔들기 시작·다시 시도·오늘 마지막 결과 다시 보기)이 함께 쓰는 꼴이다. */
+const primaryControl = [CALM_PRIMARY, CALM_WRAP].join(" ");
 
 /** 주입한 저장소가 없으면 브라우저 저장소를 쓴다. 사생활 모드처럼 접근이 막힌 브라우저면 null 이다. */
 function soundStorage(storage: Storage | null | undefined): Storage | null {
@@ -112,6 +120,9 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
   const pendingIssue = useRef<{ requestKey: string; entry: Parameters<typeof rememberFreshDraw>[0]; resultPath: string; remaining: number } | null>(null);
   const effectsFiredFor = useRef<string | null>(null);
   const prevStage = useRef<DrawStageState>(drawStage);
+  // 처음부터 소진으로 연 화면은 앞 상태도 소진이라 포커스를 옮기지 않는다.
+  const prevPhase = useRef<DrawPhase>(state.phase);
+  const lastLinkRef = useRef<HTMLAnchorElement>(null);
 
   const fill = useCallback((type: "shake_progress" | "hold_progress", gauge: number) => {
     dispatch({ event: { type, gauge }, requestKey: gauge >= 100 ? crypto.randomUUID() : undefined });
@@ -174,12 +185,18 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
       return () => clearTimeout(timer);
     }
     if (drawStage.stage === "pull") {
-      const timer = setTimeout(() => stageDispatch({ type: "pull_end" }), pullDurationMs(drawStage.motion));
+      const timer = setTimeout(() => {
+        // 남은 횟수 갱신을 막대 단계를 끝내는 갱신과 같은 콜백에서 보내 한 번에 그린다.
+        // 그래야 아래 done 효과에서 결과로 옮길 때 화면에 줄어든 값이 이미 그려져 있다(ADR-0052 2.4).
+        const issue = pendingIssue.current;
+        if (issue !== null && effectsFiredFor.current !== issue.requestKey) dispatch({ event: { type: "issued", remaining: issue.remaining } });
+        stageDispatch({ type: "pull_end" });
+      }, pullDurationMs(drawStage.motion));
       return () => clearTimeout(timer);
     }
   }, [drawStage]);
 
-  // 단계가 막 done 이 되면 담아 둔 응답으로 남은 횟수를 줄이고 소리·진동을 낸 뒤 새 발급 표시를 남기고 결과로 간다.
+  // 단계가 막 done 이 되면 담아 둔 응답으로 소리·진동을 낸 뒤 새 발급 표시를 남기고 결과로 간다. 남은 횟수는 위 타이머에서 이미 줄였다.
   // 요청 키마다 한 번이다. 라우터가 렌더마다 새 객체여도, 효과가 두 번 돌아도 기록을 먼저 남겨 다시 내지 않는다.
   useEffect(() => {
     const prev = prevStage.current;
@@ -187,12 +204,18 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
     const issue = pendingIssue.current;
     if (issue === null || !resultEffectsDue(prev, drawStage, effectsFiredFor.current === issue.requestKey)) return;
     effectsFiredFor.current = issue.requestKey;
-    dispatch({ event: { type: "issued", remaining: issue.remaining } });
     // 꺼진 브라우저는 게이트가 막아 재생·진동 요청이 나가지 않는다.
     gateRef.current?.onIssued();
     rememberFreshDraw(issue.entry);
     router.replace(issue.resultPath);
   }, [drawStage, router]);
+
+  // 뽑기 요청이 소진 응답을 받으면 누르던 버튼이 사라지므로 마지막 결과 링크로 포커스를 옮긴다(ADR-0052 2.3).
+  useEffect(() => {
+    const prev = prevPhase.current;
+    prevPhase.current = state.phase;
+    if (shouldFocusLastResult(prev, state.phase)) lastLinkRef.current?.focus();
+  }, [state.phase]);
 
   // 브라우저는 사용자가 누른 처리기 안에서 연 소리만 재생하게 해 준다. 그래서 켜짐이면 누를 때 소리를 연다.
   const unlockIfOn = () => {
@@ -237,7 +260,7 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
 
   return (
     <section aria-busy={phase === "loading"} className={`${card} flex flex-col gap-4 p-5`}>
-      <div className="flex items-center justify-between gap-3">
+      <div className={CALM_REMAINING_ROW}>
         <p data-ux-key={uxKeyE20261119I2("01", "remaining")} className={`${CALM_WRAP} text-base font-bold`}>
           {copy.remaining(state.remaining as 0 | 1 | 2 | 3)}
         </p>
@@ -255,7 +278,7 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
             {copy.exhausted}
           </p>
           {state.lastResultPath !== null && (
-            <a data-ux-key={uxKeyE20261119I2("01", "last_result_link")} href={state.lastResultPath} className={`${buttonPrimary} ${CALM_WRAP} w-full px-5`}>
+            <a data-ux-key={uxKeyE20261119I2("01", "last_result_link")} ref={lastLinkRef} href={state.lastResultPath} className={primaryControl}>
               {copy.lastResultLink}
             </a>
           )}
@@ -287,7 +310,7 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
 
           {canShake && (
             <>
-              <button data-ux-key={uxKeyE20261119I2("01", "shake_start")} type="button" onClick={startShaking} className={`${buttonPrimary} ${CALM_WRAP} w-full px-5`}>
+              <button data-ux-key={uxKeyE20261119I2("01", "shake_start")} type="button" onClick={startShaking} className={primaryControl}>
                 {copy.shakeStart}
               </button>
               <p data-ux-key={`${UX}permission_note`} className={`${CALM_WRAP} text-sm leading-relaxed text-[var(--color-muted)]`}>
@@ -322,7 +345,7 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
                 </span>
                 {phase === "offline" ? copy.failOffline : copy.failServer}
               </p>
-              <button data-ux-key={uxKeyE20261119I2("01", "retry_button")} type="button" onClick={() => dispatch({ event: { type: "retry" } })} className={`${buttonPrimary} ${CALM_WRAP} w-full`}>
+              <button data-ux-key={uxKeyE20261119I2("01", "retry_button")} type="button" onClick={() => dispatch({ event: { type: "retry" } })} className={primaryControl}>
                 {copy.retry}
               </button>
             </>
@@ -336,7 +359,7 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
                 type="button"
                 disabled={phase === "loading"}
                 {...holdWithSound}
-                className={`${sensor === "available" ? buttonOutline : `${buttonPrimary} w-full`} ${CALM_WRAP} px-5 ${holdGuard}`}
+                className={`${CALM_OUTLINE} w-full ${CALM_WRAP} ${holdGuard}`}
               >
                 {copy.holdButton}
               </button>
