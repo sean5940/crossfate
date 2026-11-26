@@ -7,7 +7,11 @@
  * 리포트의 파일 경로를 `/` 경계로 다시 나눠 디렉터리마다 센다.
  */
 
+import { spawn } from "node:child_process";
+import { copyFile, mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 export interface AcceptanceDirCount {
   total: number;
@@ -28,6 +32,21 @@ export interface AcceptanceRunSummary extends AcceptanceDirCount {
 
 /** 자식 명령에 늘 붙이는 `--exclude` 값이다. 이 에픽의 인수 시험이 자식 실행에 끼어들지 않게 한다. */
 export const ACCEPTANCE_SELF_EXCLUDE = "**/acceptance/epic-20261119-i3/**";
+
+/**
+ * 에픽 기준 커밋(bbfa4ea6)에서 `runAcceptanceDirs` 로 센 디렉터리별 시험 수다. 디렉터리 수가 이 값보다 줄면
+ * 시험을 지운 것이다. 줄이지 않는다.
+ */
+export const OMIKUJI_ACCEPTANCE_BASELINE: Readonly<Record<string, number>> = {
+  "test/acceptance/omikuji-draw-i2": 89,
+  "test/acceptance/omikuji-draw-i3": 147,
+  "test/acceptance/omikuji-draw-i4": 57,
+  "test/acceptance/omikuji-draw-i5": 39,
+  "test/acceptance/omikuji-draw": 43,
+  "test/acceptance/epic-20261119": 16,
+  "test/acceptance/epic-20261119-i2": 17,
+  "integration_test/acceptance/omikuji-draw": 34,
+};
 
 /** vitest JSON 리포트에서 셈에 쓰는 칸만 적은 모양이다. */
 interface AcceptanceJsonReport {
@@ -135,4 +154,61 @@ export function summarizeAcceptanceReport(
     skippedNames,
     ignoredFiles,
   };
+}
+
+/**
+ * 저장소 루트에서 `corepack pnpm test <디렉터리/…> --exclude … --reporter=json` 을 자식 프로세스로 한 번 돌리고
+ * 리포트를 디렉터리별로 센다. 자식의 종료 코드로 던지지 않고 숫자로 돌려준다.
+ * `keepReportAt` 을 주면 임시 폴더를 지우기 전에 원본 리포트를 그 경로에 복사한다.
+ */
+export async function runAcceptanceDirs(
+  dirs: readonly string[],
+  opts: { timeoutMs?: number; keepReportAt?: string } = {},
+): Promise<AcceptanceRunSummary> {
+  if (process.env.OMIKUJI_NESTED_RUN !== undefined) throw new Error("자식 인수 실행 안에서 다시 자식을 띄우지 않는다");
+  validateAcceptanceDirs(dirs);
+  const repoRoot = fileURLToPath(new URL("../../../", import.meta.url));
+  const timeoutMs = opts.timeoutMs ?? 600_000;
+  const env: NodeJS.ProcessEnv = { ...process.env, OMIKUJI_NESTED_RUN: "1" };
+  for (const key of Object.keys(env)) {
+    if (key.startsWith("VITEST")) delete env[key];
+  }
+
+  const workDir = await mkdtemp(path.join(tmpdir(), "omikuji-acceptance-"));
+  const reportPath = path.join(workDir, "report.json");
+  try {
+    const stderr = await new Promise<string>((resolve, reject) => {
+      const child = spawn(
+        "corepack",
+        ["pnpm", "test", ...acceptanceFilterArgs(dirs), "--reporter=json", `--outputFile.json=${reportPath}`],
+        { cwd: repoRoot, env, stdio: ["ignore", "ignore", "pipe"] },
+      );
+      let errText = "";
+      child.stderr.on("data", (chunk: Buffer) => {
+        errText = (errText + chunk.toString()).slice(-4000);
+      });
+      const timer = setTimeout(() => {
+        child.kill("SIGKILL");
+        reject(new Error(`인수 시험 자식 실행이 ${timeoutMs}ms 를 넘겼다`));
+      }, timeoutMs);
+      child.on("error", (error) => {
+        clearTimeout(timer);
+        reject(error);
+      });
+      child.on("close", () => {
+        clearTimeout(timer);
+        resolve(errText);
+      });
+    });
+    let raw: string;
+    try {
+      raw = await readFile(reportPath, "utf8");
+    } catch {
+      throw new Error(`인수 시험 리포트가 없다. 자식 stderr 끝:\n${stderr.slice(-1000)}`);
+    }
+    if (opts.keepReportAt !== undefined) await copyFile(reportPath, opts.keepReportAt);
+    return summarizeAcceptanceReport(JSON.parse(raw) as AcceptanceJsonReport, dirs, repoRoot);
+  } finally {
+    await rm(workDir, { recursive: true, force: true });
+  }
 }
