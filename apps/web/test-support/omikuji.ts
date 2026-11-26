@@ -9,6 +9,10 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
+import { Fragment, createElement, type ReactElement } from "react";
+
+import ResultNotFound from "@/app/[locale]/omikuji/result/[day]/[n]/not-found";
+import SharedNotFound from "@/app/[locale]/omikuji/s/[shareId]/not-found";
 import { sqliteD1 } from "@/lib/__tests__/sqliteD1";
 import { HOLD_DURATION_MS } from "@/components/omikuji/gauge";
 import { adModeEnv } from "@/test-support/ad-unlock";
@@ -188,4 +192,21 @@ export function stubMonetizationMode(mode: "pay" | "ad" | "unset"): () => void {
       else process.env[key] = value;
     }
   };
+}
+
+/**
+ * `[locale]/layout.tsx` 가 본문 아래에 그리는 사이트 바닥을 같은 컴포넌트로 page 뒤에 둔 요소다 (ADR-0052 2.2·6절).
+ * 사이트 틀에 머리는 없다. html·body·글꼴·동의 띠는 뺀다. 오미쿠지 세 화면은 page 가 이미 `main` 을 그리므로
+ * `main` 으로 감싸지 않는다. 바닥 모듈이 `@/lib/legal` 을 import 하므로 이 함수를 부를 때만 불러온다.
+ */
+export async function renderSiteChrome(page: ReactElement, opts: { locale?: "ko" } = {}): Promise<ReactElement> {
+  const { SiteFooter } = await import("@/components/SiteFooter");
+  return createElement(Fragment, null, page, createElement(SiteFooter, { locale: opts.locale ?? "ko" }));
+}
+
+/** 결과 화면·공유 페이지의 찾을 수 없음 화면이다. 각 라우트의 `not-found.tsx` 를 그대로 부른다. 한국어만 있다. */
+export function omikujiNotFoundElement(screen: "result" | "shared", opts: { locale?: "ko" } = {}): ReactElement {
+  const locale: string = opts.locale ?? "ko";
+  if (locale !== "ko") throw new Error(`찾을 수 없음 화면은 한국어만 있다: ${locale}`);
+  return createElement(screen === "result" ? ResultNotFound : SharedNotFound);
 }
