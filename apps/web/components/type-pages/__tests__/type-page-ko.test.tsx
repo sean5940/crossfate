@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { TYPE_KEYS } from "@crossfate/axes";
-import { typeNames, type Locale } from "@crossfate/narrate";
+import { domainCopy, typeNames, type Locale } from "@crossfate/narrate";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -161,6 +161,38 @@ describe("한국어 유형 페이지 메타 제목", () => {
 describe("생년월일 예시 절", () => {
   it("예시가 없으면 빈 절이나 안내 문구 없이 아무것도 그리지 않는다", () => {
     expect(renderToStaticMarkup(<TypeExamplesSection examples={[]} />)).toBe("");
+  });
+});
+
+// 앞 증분 화면 명세의 성격·재물운 묶음 Key 와 그 묶음이 들어갈 영역이다. 구현 상수를 읽지 않는다.
+const SECTION_GROUPS = [
+  { key: "ux.epic_20261116_i2.02.personality_section", domain: "A" },
+  { key: "ux.epic_20261116_i2.02.wealth_section", domain: "B" },
+] as const;
+
+async function typePageRootIn(locale: Locale): Promise<HTMLElement> {
+  if (locale === "en") {
+    vi.stubEnv("ENABLED_LOCALES", "ko,en");
+    vi.stubEnv("GLOBAL_LAUNCH", "on");
+  }
+  return typePageRoot(locale);
+}
+
+describe("유형 페이지 성격·재물운 본문 묶음", () => {
+  it.each(["ko", "en"] as const)("%s 유형 페이지에 성격 묶음과 재물운 묶음이 하나씩 있다", async (locale) => {
+    const root = await typePageRootIn(locale);
+    expect(SECTION_GROUPS.map(({ key }) => byKey(root, key).length)).toEqual([1, 1]);
+  });
+
+  it.each(["ko", "en"] as const)("%s 유형 페이지의 두 묶음은 절 제목을 담지 않고 성격·재물 절 제목 아래에 있다", async (locale) => {
+    const root = await typePageRootIn(locale);
+    for (const { key, domain } of SECTION_GROUPS) {
+      const group = byKey(root, key)[0]!;
+      expect(group.querySelector("h2")).toBeNull();
+      expect(group.textContent).not.toBe("");
+      const heading = group.closest("section")?.querySelector("h2")?.textContent;
+      expect([1, -1].map((side) => domainCopy(domain, side, locale).title)).toContain(heading);
+    }
   });
 });
 

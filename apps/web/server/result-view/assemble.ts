@@ -12,8 +12,9 @@ import type { ReportView } from "../open-step/report-view";
 import type { ReactionValue } from "../reactions/reaction-store";
 import { fieldItemOf } from "./fixed-judgments";
 import { pickFortuneSummary } from "./fortune-summary";
-import { itemKeyOf, personalityBodySentences, selectReactionItemsFor } from "./reaction-items";
+import { itemKeyOf, personalityBodySentences } from "./reaction-items";
 import type { ReactionItem } from "./reaction-items";
+import { reactionItemsForLocale } from "./reaction-keys";
 import type { ReadingSentence, ResultReading } from "./result-reading-source";
 import { buildSectionGroups } from "./section-groups";
 import type { ResultSectionGroupMessages, SectionGroupModel } from "./section-groups";
@@ -171,9 +172,11 @@ export function assembleResultBody(input: {
   groupMessages: ResultSectionGroupMessages;
   /** 광고 모드의 유료 안내 자리 판정이다. 없거나 `unchanged` 면 출력이 이 칸이 없던 때와 같다. */
   monetization?: MonetizationSlot;
+  /** 반응 항목 키를 정하는 정본(`ko`) 읽기다(ADR-0049). 없으면 `reading` 을 정본으로 쓴다. */
+  canonicalReading?: ResultReading;
 }): ResultBodyModel {
   const { reading, isCreator, saved, messages } = input;
-  const items = isCreator ? selectReactionItemsFor(reading.personality) : [];
+  const items = isCreator ? reactionItemsForLocale(input.canonicalReading ?? reading, reading) : [];
   const timingKey = timingItemKey(reading.timing.band);
   // 창작자면 반응 묶음이 늘 있다. 성격 특징이 3개 미만이어도 시기 항목을 둘 목록이 필요하다(ADR-0027 2.3).
   const reactions = isCreator

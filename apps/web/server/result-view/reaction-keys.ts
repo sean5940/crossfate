@@ -1,7 +1,9 @@
-import "server-only";
-
-import { selectReactionItemsFor, type ReactionItem } from "./reaction-items";
+// 결과 화면 조립(`assemble.ts`)이 이 모듈을 불러온다. 그래서 서버 전용 표지(`server-only`)를 달지 않는다.
+// 이 모듈은 순수 함수만 불러온다. 결과 읽기는 인자로 받은 원천이 한다.
+import { FIXED_READING_REFERENCE_TIME } from "../reading-reference-time";
+import { itemKeyOf, selectReactionItemsFor, type ReactionItem } from "./reaction-items";
 import type { ResultReading, ResultReadingSource } from "./result-reading-source";
+import { reactionItemKeysOf } from "./timing-item";
 
 /**
  * 반응 항목 키를 정하는 읽기의 언어다(ADR-0049). 요청 언어와 상관없이 한국어 읽기로 키를 낸다.
@@ -9,21 +11,32 @@ import type { ResultReading, ResultReadingSource } from "./result-reading-source
 export const REACTION_KEY_LOCALE = "ko" as const;
 
 /**
- * 결과의 반응 항목 키 목록이다. 스텁이라 늘 null 을 낸다. 실제 구현은 TASK-1 이 채운다.
+ * 결과의 반응 항목 키 목록이다(성격 특징 항목과 시기 항목). 결과가 없으면 null 이다.
+ * 늘 한국어 읽기로 키를 정한다. 읽기 시각은 올해 운세 요약 한 줄에만 쓰여 키와 상관없어 고정 기준 시각을 넘긴다.
  */
-export function reactionKeysOfResult(
-  _source: ResultReadingSource,
-  _resultId: string,
+export async function reactionKeysOfResult(
+  source: ResultReadingSource,
+  resultId: string,
 ): Promise<readonly string[] | null> {
-  return Promise.resolve(null);
+  const reading = await source.reading(resultId, REACTION_KEY_LOCALE, FIXED_READING_REFERENCE_TIME);
+  return reading === null ? null : reactionItemKeysOf(reading);
 }
 
 /**
- * 화면에 그릴 반응 항목이다. 스텁이라 그 언어 읽기의 성격 판정으로 지금 규칙을 그대로 적용한다. 실제 구현은 TASK-1 이 채운다.
+ * 화면에 그릴 반응 항목이다. 항목과 키는 정본 읽기(`canonical`)로 고르고 글은 화면 언어 읽기(`localized`)에서
+ * 같은 키의 문장을 쓴다. 화면 언어 읽기에 같은 키가 없으면 정본 글을 쓴다.
  */
 export function reactionItemsForLocale(
-  _canonical: ResultReading,
+  canonical: ResultReading,
   localized: ResultReading,
 ): readonly ReactionItem[] {
-  return selectReactionItemsFor(localized.personality);
+  const texts = new Map<string, string>();
+  for (const sentence of [...localized.personality.features, ...localized.personality.others]) {
+    const key = itemKeyOf(sentence.source);
+    if (!texts.has(key)) texts.set(key, sentence.text);
+  }
+  return selectReactionItemsFor(canonical.personality).map((item) => ({
+    ...item,
+    text: texts.get(item.itemKey) ?? item.text,
+  }));
 }

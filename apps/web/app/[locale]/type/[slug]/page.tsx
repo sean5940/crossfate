@@ -29,9 +29,9 @@ import { alternatesMetadata } from "@/server/seo/alternates";
 import { faqItemsFor } from "@/server/seo/faq-items";
 import { faqJsonLdBlock, webPageJsonLdBlock } from "@/server/seo/page-json-ld";
 import { findPublicPage } from "@/server/seo/public-pages";
-import { typePageDescription, typePageTitle, typeSystemRows } from "@/server/type-pages/type-page-content";
+import { typeDomainBody, typePageDescription, typePageTitle, typeSystemRows } from "@/server/type-pages/type-page-content";
 import { typeProfile } from "@/server/type-pages/type-profiles";
-import { TYPE_INTRO_UX_KEYS } from "@/server/type-pages/ux-key";
+import { typePageUxKey, type TypePageUxElement } from "@/server/type-pages/ux-key";
 
 type Params = { params: Promise<{ locale: string; slug: string }> };
 
@@ -104,6 +104,12 @@ const DOMAIN_ORDER = [
   { id: "E" as const, pick: "timing" as const, positive: "만기" },
 ];
 
+/** 성격(영역 A)·재물운(영역 B) 절 본문 묶음의 화면 Key 요소다. 나머지 영역 절에는 묶음을 달지 않는다. */
+const SECTION_UX_ELEMENT: Partial<Record<(typeof DOMAIN_ORDER)[number]["id"], TypePageUxElement>> = {
+  A: "personality_section",
+  B: "wealth_section",
+};
+
 export default async function TypePage({ params }: Params) {
   const { locale, ui } = await pageContext(params);
   const t = ui.typePage;
@@ -115,9 +121,11 @@ export default async function TypePage({ params }: Params) {
   }
 
   // 축 방향이 정해져 있으므로 그 유형이 받게 될 문단을 그대로 보여준다.
+  // 성격·재물운 절 본문은 새로 쓴 문장을 덮어쓴 유형 페이지 문장 목록을 읽는다. 절 제목은 그대로다.
   const sections = DOMAIN_ORDER.map((d) => {
     const side = found[d.pick] === d.positive ? 1 : -1;
-    return { id: d.id, copy: domainCopy(d.id, side, locale) };
+    const copy = { title: domainCopy(d.id, side, locale).title, ...typeDomainBody(d.id, side, found.key as TypeKey, locale) };
+    return { id: d.id, copy };
   });
 
   const shownAs = shownAsLine(found.key as TypeKey, locale);
@@ -160,7 +168,7 @@ export default async function TypePage({ params }: Params) {
       </div>
 
       <h1
-        data-ux-key={isKo ? TYPE_INTRO_UX_KEYS.pageTitle : undefined}
+        data-ux-key={isKo ? typePageUxKey("page_title") : undefined}
         className="mt-4 text-center font-display text-4xl font-bold text-[var(--color-gold-soft)]"
       >
         {found.type.name}
@@ -192,30 +200,45 @@ export default async function TypePage({ params }: Params) {
         </>
       )}
 
-      {sections.map((s) => (
-        <section key={s.id} className="mt-12">
-          <h2 className="font-display text-2xl font-bold text-[var(--color-gold-soft)]">
-            {s.copy.title}
-          </h2>
-          <p className="mt-4 text-[17px] font-semibold leading-relaxed">
-            {s.copy.headline}
-          </p>
-          <p className="mt-3 text-[15px] leading-relaxed text-[var(--color-text)]/90">
-            {s.copy.copy}
-          </p>
-          <ul className="mt-5 space-y-2.5">
-            {s.copy.points.map((p) => (
-              <li
-                key={p}
-                className="flex gap-3 rounded-xl border border-[var(--color-line)] bg-[var(--color-card)] px-4 py-3"
-              >
-                <span className="mt-[9px] h-1 w-1 shrink-0 rounded-full bg-[var(--color-gold)]" />
-                <span className="text-[14px] leading-relaxed">{p}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
+      {sections.map((s) => {
+        const body = (
+          <>
+            <p className="mt-4 text-[17px] font-semibold leading-relaxed">
+              {s.copy.headline}
+            </p>
+            <p className="mt-3 text-[15px] leading-relaxed text-[var(--color-text)]/90">
+              {s.copy.copy}
+            </p>
+            <ul className="mt-5 space-y-2.5">
+              {s.copy.points.map((p) => (
+                <li
+                  key={p}
+                  className="flex gap-3 rounded-xl border border-[var(--color-line)] bg-[var(--color-card)] px-4 py-3"
+                >
+                  <span className="mt-[9px] h-1 w-1 shrink-0 rounded-full bg-[var(--color-gold)]" />
+                  <span className="text-[14px] leading-relaxed">{p}</span>
+                </li>
+              ))}
+            </ul>
+          </>
+        );
+        const uxElement = SECTION_UX_ELEMENT[s.id];
+        return (
+          <section key={s.id} className="mt-12">
+            <h2 className="font-display text-2xl font-bold text-[var(--color-gold-soft)]">
+              {s.copy.title}
+            </h2>
+            {/* 묶음은 상자를 만들지 않아(contents) 모양이 그대로다. 절 제목은 묶음 밖에 둔다. */}
+            {uxElement ? (
+              <div data-ux-key={typePageUxKey(uxElement)} className="contents">
+                {body}
+              </div>
+            ) : (
+              body
+            )}
+          </section>
+        );
+      })}
 
       {/* 이 페이지는 유형의 큰 틀만 보여준다. 개인 결과는 훨씬 잘게 갈린다. */}
       <section className={`mt-12 ${cardAccent} p-5`}>
@@ -267,7 +290,7 @@ export default async function TypePage({ params }: Params) {
             ))}
         </ul>
       </section>
-      {locale === "ko" && <TypeIndexLink uxKey="ux.type_intro_pages_32.01.hub_link" />}
+      {locale === "ko" && <TypeIndexLink uxKey={typePageUxKey("hub_link")} />}
     </main>
   );
 }

@@ -3,13 +3,13 @@ import type { JSX } from "react";
 
 import { TYPE_PAGE_UI_COPY_KO } from "@/content/type-pages/type-pages.ko";
 import { typeSystemValueLine, type TypeSystemRow } from "@/server/type-pages/type-page-content";
-import { TYPE_INTRO_UX_KEYS as K } from "@/server/type-pages/ux-key";
+import { typePageUxKey } from "@/server/type-pages/ux-key";
 
 export function TypeSystemsSection(props: { rows: readonly TypeSystemRow[] }): JSX.Element {
   return (
-    <section data-ux-key={K.systemsSection} className="mt-12">
+    <section data-ux-key={typePageUxKey("systems_section")} className="mt-12">
       <h2
-        data-ux-key={K.systemsHeading}
+        data-ux-key={typePageUxKey("systems_heading")}
         className="font-display text-2xl font-bold text-[var(--color-gold-soft)] break-keep"
       >
         {TYPE_PAGE_UI_COPY_KO.systemsHeading}
@@ -19,14 +19,14 @@ export function TypeSystemsSection(props: { rows: readonly TypeSystemRow[] }): J
       </p>
       <ul className="mt-5 border-t border-[var(--color-line)]">
         {props.rows.map((row) => (
-          <li key={row.system} data-ux-key={K.systemItem} className="border-b border-[var(--color-line)] py-5">
-            <h3 data-ux-key={K.systemName} className="font-display text-[17px] font-bold">
+          <li key={row.system} data-ux-key={typePageUxKey("system_item")} className="border-b border-[var(--color-line)] py-5">
+            <h3 data-ux-key={typePageUxKey("system_name")} className="font-display text-[17px] font-bold">
               {row.name}
             </h3>
-            <p data-ux-key={K.systemValue} className="mt-1 text-[16px] font-bold text-[var(--color-gold-soft)] break-keep">
+            <p data-ux-key={typePageUxKey("system_value")} className="mt-1 text-[16px] font-bold text-[var(--color-gold-soft)] break-keep">
               {typeSystemValueLine(row)}
             </p>
-            <p data-ux-key={K.systemBody} className="mt-2 text-[16px] leading-relaxed break-keep">
+            <p data-ux-key={typePageUxKey("system_body")} className="mt-2 text-[16px] leading-relaxed break-keep">
               {row.body}
             </p>
           </li>

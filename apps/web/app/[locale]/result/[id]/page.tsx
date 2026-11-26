@@ -74,6 +74,7 @@ import { getReactionStore, type ReactionValue } from "@/server/reactions/reactio
 import { assembleResultBody, insertSectionAfter, paidSlotInputOf } from "@/server/result-view/assemble";
 import { getCreatorCheck } from "@/server/result-view/creator-check";
 import { REACTION_ITEMS_MIN } from "@/server/result-view/reaction-items";
+import { REACTION_KEY_LOCALE } from "@/server/result-view/reaction-keys";
 import { readRequestCookieHeader } from "@/server/result-view/request-cookie";
 import { getResultReadingSource } from "@/server/result-view/result-reading-source";
 import { getResultSectionGroupMessages } from "@/server/result-view/section-groups";
@@ -107,6 +108,11 @@ export default async function ResultPage({ params, searchParams }: Params) {
 
   // 요청 쿠키로 결과를 만든 브라우저인지 정한다. 반응 저장소는 창작자일 때만 읽는다.
   const isCreator = await getCreatorCheck().isCreator(id, await readRequestCookieHeader());
+  // 반응 항목 키는 정본(`ko`) 읽기로 정한다(ADR-0049). 창작자이고 화면 언어가 `ko` 가 아닐 때만 한 번 더 읽는다.
+  const canonicalReading =
+    isCreator && locale !== REACTION_KEY_LOCALE
+      ? await getResultReadingSource().reading(id, REACTION_KEY_LOCALE, now)
+      : null;
   let savedReactions: Readonly<Record<string, ReactionValue>> = {};
   if (isCreator) {
     try {
@@ -326,6 +332,7 @@ export default async function ResultPage({ params, searchParams }: Params) {
     typeSlug: toSlug(typeNames(locale)[reading.typeKey]?.name ?? reading.typeBlock.name),
     groupMessages,
     monetization,
+    canonicalReading: canonicalReading ?? undefined,
   });
   // 팔 수 없는 결과는 안내 카드 자리에 카드 대신 이 에픽 전 그 자리의 안내(결과를 만든 브라우저의 성별 고르기)만 두고 막대를 숨긴다.
   if (model.paidSlotContent === "guide_card" && !sellable) model = { ...model, stickyBuyBarShown: false };

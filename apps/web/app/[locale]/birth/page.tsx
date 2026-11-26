@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { createReading } from "@/app/actions";
 import { BirthForm } from "@/components/BirthForm";
+import { CalcStartTracker } from "@/components/analytics/CalcStartTracker";
 import { PrivacyNotice, PrivacySummary, formUxKey, getFormPrivacyMessages, privacyPolicyHref } from "@/components/forms/PrivacySummary";
 import { uxKeyGL } from "@/components/global-launch/ux-key";
 import { BirthIntentNotice } from "@/components/start-intent/BirthIntentNotice";
@@ -47,6 +48,7 @@ export default async function BirthPage({ params, searchParams }: PageProps) {
       <p className="mt-3 text-[14px] leading-relaxed text-[var(--color-muted)]">
         {t.lead}
       </p>
+      <CalcStartTracker />
 
       <div data-ux-key={`${KEY}.intent_form`}>
         {intent !== null && app !== null && (
