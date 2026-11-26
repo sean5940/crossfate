@@ -6,8 +6,9 @@
 import type { JSX } from "react";
 
 import { epicUxKey } from "@/components/checkout/ux-key";
+import { TYPE_ART_FRAME_CLASS } from "@/components/type-art-frame";
+import { TYPE_ART_UX_KEYS } from "@/components/type-art-ux-key";
 import { card } from "@/components/ui";
-import { ART_VERSION } from "@/lib/artVersion";
 
 export interface LockedMatchBodyProps {
   typeCards: JSX.Element;
@@ -34,7 +35,7 @@ export function LockedMatchBody({ typeCards, lockedScore, yearLine, paidSlot, sh
 export interface LockedMatchPerson {
   name: string;
   typeName: string;
-  /** 유형 그림 경로(`emblemPathForArt`). 판 값은 여기서 붙인다. */
+  /** 판 값이 붙은 유형 그림 주소(`typeArtSrcForArt`). 그대로 `src` 로 쓴다. */
   imageSrc: string;
 }
 
@@ -53,9 +54,18 @@ export function LockedMatchTypeCards({ heading, people }: { heading: string; peo
             className={`flex flex-col items-center ${card} p-4 text-center`}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`${person.imageSrc}?v=${ART_VERSION}`} alt="" className="h-14 w-14 rounded-full object-cover" />
+            <img
+              src={person.imageSrc}
+              alt=""
+              width={56}
+              height={56}
+              data-ux-key={TYPE_ART_UX_KEYS.matchArt}
+              className={`h-14 w-14 ${TYPE_ART_FRAME_CLASS}`}
+            />
             <p className="mt-2 text-[13px] break-keep text-[var(--color-muted)]">{person.name}</p>
-            <p className="mt-1 text-[14px] font-semibold break-keep text-[var(--color-text)]">{person.typeName}</p>
+            <p data-ux-key={TYPE_ART_UX_KEYS.matchName} className="mt-1 text-[14px] font-semibold break-keep text-[var(--color-text)]">
+              {person.typeName}
+            </p>
           </li>
         ))}
       </ul>
