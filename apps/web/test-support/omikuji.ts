@@ -208,5 +208,5 @@ export async function renderSiteChrome(page: ReactElement, opts: { locale?: "ko"
 export function omikujiNotFoundElement(screen: "result" | "shared", opts: { locale?: "ko" } = {}): ReactElement {
   const locale: string = opts.locale ?? "ko";
   if (locale !== "ko") throw new Error(`찾을 수 없음 화면은 한국어만 있다: ${locale}`);
-  return screen === "result" ? ResultNotFound() : SharedNotFound();
+  return createElement(screen === "result" ? ResultNotFound : SharedNotFound);
 }
