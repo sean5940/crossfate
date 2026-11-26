@@ -62,7 +62,7 @@
 
 - Next 16 은 학습 데이터와 API가 다를 수 있다. Next 코드를 쓰기 전 `apps/web/node_modules/next/dist/docs/` 의 해당 안내를 먼저 읽는다(`apps/web/AGENTS.md` 는 `next dev` 가 만드는 파일이라 gitignore 됨).
 - 페이지와 공유 이미지 라우트의 `params` 는 Promise 라 `await` 한다.
-- 운영 서버 코드는 Workers 에서 돈다. `node:fs` 로 파일을 읽지 않는다(`fs.readFile` 이 없다). 정적 자산은 `requestOrigin()` 으로 자기 주소를 fetch 한다. 예외는 로컬 전용 `apps/web/lib/db/file.ts` 뿐이다.
+- 운영 서버 코드는 Workers 에서 돈다. `node:fs` 로 파일을 읽지 않는다(`fs.readFile` 이 없다). 정적 자산은 `requestOrigin()` 으로 자기 주소를 fetch 한다. 예외는 로컬 전용 `apps/web/lib/db/file.ts` 와 `apps/web/lib/design/type-art-server.ts` 의 물러서는 길이다. 뒤의 것은 자기 주소 fetch 가 실패할 때만 파일을 읽는다(요청 문맥 없이 부르는 시험용). Workers 에서는 그 길이 실패해 null 로 끝난다.
 - Worker 경로에서 아이디는 Web Crypto 로 만든다(`node:crypto` 는 workerd 에서 미덥지 않다).
 - 공유 이미지(Satori)는 웹피를 못 읽는다. 공유 이미지에는 `public/types/*.jpg` 를 쓴다.
 - 서버와 브라우저가 같은 문자열을 내야 한다. 부동소수점 좌표는 자릿수를 고정한다(하이드레이션이 어긋난 이력). 렌더 중 `crypto.randomUUID()` 로 만든 값을 숨은 `input` 값으로 그리지 않는다. 컴포넌트가 `useState` 로 한 번 만들어 두고 제출할 때 FormData 에 붙이며 재전송에도 같은 값을 쓴다(`apps/web/components/fortune-calendar/JoinForm.tsx`).
@@ -114,11 +114,14 @@
 - D1 id 를 바꾸면 로컬 프리뷰는 표 없는 새 DB 를 본다. `cf:preview` 가 `d1:local` 을 먼저 돈다.
 - 유형 그림은 `scripts/import-type-art.mjs` 로만 넣는다. `apps/web/lib/artVersion.ts` 의 해시를 손으로 고치지 않는다(그림은 1년 immutable 캐시라 해시가 틀리면 옛 그림이 남는다).
 - 개발 서버(`apps/web/wrangler.jsonc` 의 `env.dev`) 배포는 `cd apps/web && corepack pnpm exec opennextjs-cloudflare build && corepack pnpm exec opennextjs-cloudflare deploy --env dev`, 이관은 `corepack pnpm exec wrangler d1 migrations apply crossfate-dev-db --env dev --remote` 로 한다. 비밀값도 `wrangler secret put <이름> --env dev` 로 개발 서버에만 넣는다. 절차와 주의는 `docs/architecture.md` 4.5.
-- 2026-11-18 결정(ADR-0043, 이전의 승인 뒤 배포 규칙을 대체한다):
-  - release.json target 이 cloudflare-workers 인 에픽은 main 병합 뒤 S6 가 사용자 승인 없이 운영 D1 이관과 운영 배포를 잇는다.
-  - S6 밖에서 손으로 도는 cf:deploy·d1:remote 는 사용자 승인 뒤에만 한다.
-  - 새로 여는 에픽의 release.json 은 target 을 cloudflare-workers 로 적고 이관이 있으면 db_migrations 에 적는다.
+- 2026-11-26 결정(운영 승인 관문. 2026-11-18 결정(ADR-0043 2.8)을 관문에 맞춰 고친다. 근거는 2026-11-24 사용자 승인 설계 5절 「운영에 이미 판이 있는 프로젝트만 승인을 받는다」):
+  - 운영 승인 관문(release.promote_gate)을 켠 동안에는 사람이 승인한 뒤에 하네스 프로젝트 실행이 운영 D1 이관과 운영 배포를 잇는다. 에픽 S6 는 스스로 배포하지 않는다.
+  - 관문을 켠 동안에는 release:run·cf:deploy·opennextjs-cloudflare deploy 를 손이나 감시 세션이 직접 돌리지 않는다. 사람 승인을 건너뛰고 운영에 올라가기 때문이다.
+  - 관문을 끈 동안에는 release.json target 이 cloudflare-workers 인 에픽을 main 병합 뒤 S6 가 사용자 승인 없이 운영 D1 이관과 운영 배포로 잇는다.
+  - S6 와 프로젝트 실행 밖에서 손으로 도는 d1:remote 는 사용자 승인 뒤에만 한다. 관문을 끈 동안의 손 cf:deploy 도 같다.
+  - 관문을 켠 뒤에도 새로 여는 에픽의 release.json 은 target 을 cloudflare-workers 로 적고 이관이 있으면 db_migrations 에 적는다.
   - 조기 중단 때는 release.json target 을 none 으로 돌려 사용자 승인 배포로 돌아간다.
+- 관문 길의 실행기는 두 단계다(하네스 계약 `release-stages/v1`, `apps/web/scripts/release/stages.ts`). 개발 단계 `release:dev` 는 미리보기까지 올리고 운영 Worker 에는 트래픽 없는 후보 버전만 올린다. 운영 단계 `release:promote` 는 승인 뒤 그 후보 하나를 운영에 낸다. 관문을 끈 길과 옛 커밋은 `release:run` 을 그대로 쓴다. 운영 Worker 의 버전 미리보기 주소(`preview_urls`)가 켜져 있으면 개발 단계가 사전 점검 실패로 멈춘다. 후보가 승인 전에 운영 D1 에 닿지 않게 하려는 것이다.
 
 ## 글로벌 기본값에서의 오버라이드
 

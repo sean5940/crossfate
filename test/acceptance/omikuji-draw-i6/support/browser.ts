@@ -1,0 +1,48 @@
+/**
+ * jsdom 에 없는 브라우저 기능의 대역이다. jsdom 시험에서만 부른다.
+ * 소리 대역(`installSoundDouble`)·iOS 규칙 대역(`iosRule`)·움직임 센서 권한 대역(`installMotionPermission`)을 포함해
+ * 앞 증분 대역을 다시 내보낸다. 놓은 대역은 모두 `resetWidgetWorld()`(또는 `resetBrowserDoubles()`) 한 번에 걷힌다.
+ */
+
+export {
+  advance,
+  collectRuntimeErrors,
+  createMemoryStorage,
+  createThrowingStorage,
+  drawnSizeOf,
+  flushMount,
+  installCanvasDouble,
+  installClipboardDouble,
+  installDownloadDouble,
+  installIntersectionObserver,
+  installMatchMedia,
+  installMotion,
+  installMotionPermission,
+  installNavigation,
+  installShareDouble,
+  installSoundDouble,
+  installThrowingStorage,
+  installVibrate,
+  isAudible,
+  isSilent,
+  motion,
+  navigationModule,
+  pressHold,
+  pushSpy,
+  recordDrawImage,
+  replaceSpy,
+  resetBrowserDoubles,
+  resetWidgetWorld,
+  reveal,
+  seedPrivateTexts,
+  sendMotion,
+  shakeEvents,
+  useFakeClock,
+  watchGa4Fetch,
+  type DrawImageCall,
+  type MotionPermissionDouble,
+  type PlayRecord,
+  type RuntimeErrors,
+  type SoundDouble,
+  type SoundDoubleOptions,
+} from "../../omikuji-draw-i5/support/browser";

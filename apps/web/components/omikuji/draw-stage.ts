@@ -59,6 +59,14 @@ export function drawStageReducer(state: DrawStageState, event: DrawStageEvent): 
   }
 }
 
+/**
+ * 결과 효과음·진동과 남은 횟수 갱신을 지금 내야 하는지 낸다 (ADR-0050 2.2·6절).
+ * 단계가 막 `done` 으로 넘어온 순간에만 참이다. 이 요청 키로 이미 냈으면 다시 넘어와도 거짓이다.
+ */
+export function resultEffectsDue(prev: DrawStageState, next: DrawStageState, alreadyFired: boolean): boolean {
+  return next.stage === "done" && prev.stage !== "done" && !alreadyFired;
+}
+
 /** 흔들기 시작에서 잰 경과(ms)에서 흔들림이 끝나는 때까지 남은 ms 다. 흔들림은 적어도 4번 오가고 한 번을 마저 오간 끝에서 선다. */
 export function shakeEndDelayMs(elapsedMs: number): number {
   const elapsed = Math.max(0, elapsedMs);

@@ -1,23 +1,22 @@
 // @vitest-environment node
 /**
- * TASK-3(파스텔 2단계) 몫 TC-036·037 이다. 유형 그림 32개와 공유 이미지를 그리는 코드의 색이 파스텔 토큰에서만 오는지 본다.
+ * TASK-3(파스텔 2단계) 몫 TC-036·037 이다. 공유 이미지를 그리는 코드의 색이 파스텔 토큰에서만 오는지 본다.
  *
- * - TC-036: 견본 SVG 로 `svgPaintColors` 를 먼저 보고, 전역 CSS 테마 변수와 `PASTEL_TOKENS` 가 같은지, 32개 그림이 토큰 색만 쓰고 기준 해시와 같은지 본다.
- *   `type-emblems.sha256.json` 은 구현 task 가 만든다. 파일이 없으면 빈 값으로 받아 값 비교에서 실패시킨다(던지지 않는다).
+ * - TC-036: 전역 CSS 테마 변수와 `PASTEL_TOKENS` 가 같은지 본다.
+ *   유형 그림 파일의 색·해시·매니페스트 단언은 그림이 예전 일러스트로 돌아가며 걷었다(에픽 epic-20261122).
  * - TC-037: 공유 이미지 응답 모양과, 그리는 두 파일의 색 리터럴·import 를 본다. 리터럴 검사는 견본 둘을 먼저 잡는지 본다.
+ *   두 파일이 그림을 `typeArtDataUri` 로 받는지도 본다(에픽 epic-20261122, 앞서는 옛 그림 경로 함수를 import 하는지 봤다).
  * - CSS 변수 이름은 앞 `--`·`color-` 를 떼고 `-` 를 지운 소문자로 견준다. `--color-ink-soft` 와 열 이름 `inkSoft` 가 `inksoft` 로 만난다.
  * - 이 파일의 시험은 TASK-3 가 구현하기 전에는 모두 실패하는 것이 정상이다.
  */
 
-import { createHash } from "node:crypto";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { PASTEL_TOKENS, cssThemeTokens, pastelTokenValues } from "@/lib/design/pastel-tokens";
-import { TYPE_EMBLEM_MANIFEST_PATH, svgPaintColors, typeEmblemPath } from "@/lib/design/type-emblems";
+import { PASTEL_TOKENS, cssThemeTokens } from "@/lib/design/pastel-tokens";
 
 import { resetEpicContext } from "./support/context";
 import { createLockedMatch, resetFixtureWorld } from "./support/fixtures";
@@ -48,7 +47,6 @@ afterEach(resetEpicContext);
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const GLOBALS_CSS = "apps/web/app/globals.css";
-const PUBLIC_DIR = "apps/web/public";
 const OG_FILES = {
   result: "apps/web/app/[locale]/result/[id]/opengraph-image.tsx",
   match: "apps/web/app/[locale]/match/[id]/opengraph-image.tsx",
@@ -60,46 +58,11 @@ function textOrEmpty(relative: string): string {
   return existsSync(path) && statSync(path).isFile() ? readFileSync(path, "utf8") : "";
 }
 
-/** 저장소 기준 경로의 파일 바이트다. 파일이 아니거나 없으면 null 이다. */
-function bytesOrNull(relative: string): Buffer | null {
-  const path = resolve(ROOT, relative);
-  return existsSync(path) && statSync(path).isFile() ? readFileSync(path) : null;
-}
-
-/** 루트 `node_modules` 에 `@crossfate/*` 가 없어 저장소 안 소스 경로에서 읽는다. */
-async function loadTypeKeys(): Promise<readonly string[]> {
-  const { TYPE_KEYS } = await import("../../../packages/axes/src/keys");
-  return TYPE_KEYS;
-}
-
-type EmblemKey = Parameters<typeof typeEmblemPath>[0];
-
-function readManifest(): Record<string, string> {
-  const text = textOrEmpty(TYPE_EMBLEM_MANIFEST_PATH);
-  if (text === "") return {};
-  try {
-    return JSON.parse(text) as Record<string, string>;
-  } catch {
-    return {};
-  }
-}
-
-function emblemFile(key: string): string {
-  return `${PUBLIC_DIR}/${typeEmblemPath(key as EmblemKey).replace(/^\//, "")}`;
-}
-
 function normalizeTokenName(name: string): string {
   return name.replace(/^--/, "").replace(/^color-/, "").replace(/-/g, "").toLowerCase();
 }
 
-const SAMPLE_SVG =
-  '<svg><rect fill="#B4475F"/><path stroke="none" style="fill:#000080"/><stop stop-color="rgb(0,0,0)"/><g fill="currentColor"/></svg>';
-
 describe("유형 그림과 파스텔 토큰", () => {
-  it("TC-epic-20261104-036 견본 SVG 에서 칠 색을 모으면 소문자 hex 와 rgb 값이 나오고 none·currentColor 는 빠진다", () => {
-    expect([...svgPaintColors(SAMPLE_SVG)].sort()).toEqual(["#000080", "#b4475f", "rgb(0,0,0)"]);
-  });
-
   it("TC-epic-20261104-036 PASTEL_TOKENS 의 열마다 전역 CSS 테마 변수의 값이 같다", () => {
     const css = textOrEmpty(GLOBALS_CSS);
     expect(css, "전역 CSS 파일 글").not.toBe("");
@@ -111,47 +74,6 @@ describe("유형 그림과 파스텔 토큰", () => {
     });
 
     expect(mismatches, "테마 변수와 다른 열").toEqual([]);
-  });
-
-  it("TC-epic-20261104-036 유형 키는 32개이고 sha256 매니페스트의 키 집합과 같다", async () => {
-    const typeKeys = await loadTypeKeys();
-
-    expect(typeKeys).toHaveLength(32);
-    expect(Object.keys(readManifest()).sort()).toEqual([...typeKeys].sort());
-  });
-
-  it("TC-epic-20261104-036 유형 그림 32개의 공개 경로가 서로 다르다", async () => {
-    const typeKeys = await loadTypeKeys();
-
-    expect(new Set(typeKeys.map((key) => typeEmblemPath(key as EmblemKey))).size).toBe(32);
-  });
-
-  it("TC-epic-20261104-036 유형 그림 32개가 모두 칠 색을 1개 이상 쓰고 그 색이 전부 파스텔 토큰 안이다", async () => {
-    const typeKeys = await loadTypeKeys();
-    const allowed = pastelTokenValues();
-    expect(allowed.length, "파스텔 토큰 색 수").toBeGreaterThan(0);
-
-    const problems = typeKeys.flatMap((key) => {
-      const colors = svgPaintColors(textOrEmpty(emblemFile(key)));
-      if (colors.length === 0) return [`${key}: 칠 색이 없거나 파일이 없다`];
-      return colors.filter((color) => !allowed.includes(color)).map((color) => `${key}: 토큰 밖 색 ${color}`);
-    });
-
-    expect(problems, "토큰 밖 색을 쓰는 그림").toEqual([]);
-  });
-
-  it("TC-epic-20261104-036 유형 그림 32개의 sha256 이 매니페스트 값과 같다", async () => {
-    const typeKeys = await loadTypeKeys();
-    const manifest = readManifest();
-
-    const problems = typeKeys.flatMap((key) => {
-      const bytes = bytesOrNull(emblemFile(key));
-      if (bytes === null) return [`${key}: 그림 파일이 없다`];
-      const actual = createHash("sha256").update(bytes).digest("hex");
-      return actual === manifest[key] ? [] : [`${key}: 기대 ${manifest[key] ?? "매니페스트에 없음"} / 실제 ${actual}`];
-    });
-
-    expect(problems, "해시가 다른 그림").toEqual([]);
   });
 });
 
@@ -223,7 +145,7 @@ describe("결과·궁합 공유 이미지", () => {
     expect({ result: shape(result), match: shape(match) }).toEqual({ result: expected, match: expected });
   });
 
-  it("TC-epic-20261104-037 공유 이미지를 그리는 두 파일은 색 리터럴이 0개이고 PASTEL_TOKENS 와 typeEmblemPath 를 import 한다", () => {
+  it("TC-epic-20261104-037 공유 이미지를 그리는 두 파일은 색 리터럴이 0개이고 PASTEL_TOKENS 를 import 하고 typeArtDataUri 를 쓴다", () => {
     expect(finderMismatches(), "색 리터럴 검사 견본").toEqual([]);
 
     const problems = Object.entries(OG_FILES).flatMap(([kind, file]) => {
@@ -232,7 +154,7 @@ describe("결과·궁합 공유 이미지", () => {
       return [
         ...findColorLiterals(source).map((literal) => `${kind}: 색 리터럴 ${literal}`),
         ...(importsFrom(source, "PASTEL_TOKENS", "pastel-tokens") ? [] : [`${kind}: PASTEL_TOKENS 를 import 하지 않는다`]),
-        ...(importsFrom(source, "typeEmblemPath", "type-emblems") ? [] : [`${kind}: typeEmblemPath 를 import 하지 않는다`]),
+        ...(importsFrom(source, "typeArtDataUri", "type-art-server") ? [] : [`${kind}: typeArtDataUri 를 import 하지 않는다`]),
       ];
     });
 

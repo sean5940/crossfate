@@ -20,6 +20,7 @@ import {
   CUTOFF,
   DAY0,
   DAY_OLD,
+  E2_KEY_HEAD,
   GRADES,
   GRADE_NAMES,
   HYUNG,
@@ -35,6 +36,7 @@ import {
   TOKEN_A,
   TOKEN_B,
   WISH_TEXT,
+  e2,
   i2Key,
   key,
   oldKey,
@@ -232,13 +234,19 @@ describe("env: sqliteD1 과 시험 세계", () => {
 });
 
 describe("env: 순수 도우미", () => {
-  it("env: key 는 이 증분 Key 머리를 붙이고 i2Key 와 oldKey 는 앞 증분 머리를 붙인다", () => {
+  it("env: key 와 i2Key 는 레지스트리 요소를 새 Key 로 바꾸고 나머지는 이 증분과 앞 증분 머리를 붙이며 oldKey 는 앞 증분 머리를 붙인다", () => {
     expect(KEY_HEAD).toBe("ux.omikuji_draw_i3.");
+    expect(E2_KEY_HEAD).toBe("ux.epic_20261119_i2.");
     expect(key("02.share_url")).toBe("ux.omikuji_draw_i3.02.share_url");
-    expect(i2Key("03.grade_name")).toBe("ux.omikuji_draw_i2.03.grade_name");
+    expect(key("02.todo_line")).toBe("ux.omikuji_draw_i3.02.todo_line");
+    expect(key("02.save_image")).toBe("ux.epic_20261119_i2.02.save_image");
+    expect(i2Key("03.grade_name")).toBe("ux.epic_20261119_i2.03.grade_name");
+    expect(i2Key("03.join_draw")).toBe("ux.epic_20261119_i2.03.join_draw");
+    expect(e2("02.main_path")).toBe("ux.epic_20261119_i2.02.main_path");
+    expect(() => e2("02.share_url")).toThrow();
     expect(oldKey("01.wish_hint")).toBe("ux.omikuji_draw.01.wish_hint");
     // epic-20261119 가 옮긴 뽑기 화면 요소는 새 레지스트리 머리를 붙인다.
-    expect(oldKey("01.remaining")).toBe("ux.epic_20261119.01.remaining");
+    expect(oldKey("01.remaining")).toBe("ux.epic_20261119_i2.01.remaining");
   });
 
   it("env: 단계 상수는 일곱 단계가 이름과 수묵화 설명을 모두 갖고 흉이 셋 흉 아님이 넷이다", () => {

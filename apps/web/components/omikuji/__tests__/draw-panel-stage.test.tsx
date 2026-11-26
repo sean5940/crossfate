@@ -16,7 +16,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => router }));
 import { OMIKUJI_DRAW_COPY_KO } from "../copy";
 import { HOLD_DURATION_MS } from "../gauge";
 import { OmikujiDrawPanel } from "../OmikujiDrawPanel";
-import { uxKeyE20261119 } from "../ux-key";
+import { uxKeyE20261119I2 } from "../ux-key";
 
 const RESULT_PATH = "/omikuji/result/2026-12-01/1";
 
@@ -73,7 +73,7 @@ async function advanceTo(at: number) {
 async function drawByHold(fetchStub: ReturnType<typeof stubFetch>) {
   const { container } = render(<OmikujiDrawPanel remaining={3} lastResultPath={null} copy={OMIKUJI_DRAW_COPY_KO} storage={null} />);
   await settle();
-  const holdButton = container.querySelector(`[data-ux-key="${uxKeyE20261119("01", "hold_draw")}"]`);
+  const holdButton = container.querySelector(`[data-ux-key="${uxKeyE20261119I2("01", "hold_draw")}"]`);
   if (holdButton === null) throw new Error("꾹 눌러서 뽑기 버튼이 없다");
   fireEvent.pointerDown(holdButton);
   act(() => {
@@ -86,11 +86,11 @@ async function drawByHold(fetchStub: ReturnType<typeof stubFetch>) {
 }
 
 function bucketOf(container: HTMLElement) {
-  const bucket = container.querySelector(`[data-ux-key="${uxKeyE20261119("01", "bucket")}"]`);
+  const bucket = container.querySelector(`[data-ux-key="${uxKeyE20261119I2("01", "bucket")}"]`);
   return {
     stage: bucket?.getAttribute("data-stage") ?? null,
     motion: bucket?.getAttribute("data-motion") ?? null,
-    sticks: container.querySelectorAll(`[data-ux-key="${uxKeyE20261119("01", "pulled_stick")}"]`).length,
+    sticks: container.querySelectorAll(`[data-ux-key="${uxKeyE20261119I2("01", "pulled_stick")}"]`).length,
   };
 }
 
@@ -175,7 +175,7 @@ describe("뽑기 판의 산통 연출", () => {
   it("서버 오류 뒤 다시 시도를 누르면 흔들림 없이 막대가 올라와 1260ms 뒤 결과 주소로 간다", async () => {
     const fetchStub = stubFetch(["server_error", "held"]);
     const { container } = await drawByHold(fetchStub);
-    const retry = container.querySelector(`[data-ux-key="${uxKeyE20261119("01", "retry_button")}"]`);
+    const retry = container.querySelector(`[data-ux-key="${uxKeyE20261119I2("01", "retry_button")}"]`);
     if (retry === null) throw new Error("다시 시도 버튼이 없다");
 
     fireEvent.click(retry);

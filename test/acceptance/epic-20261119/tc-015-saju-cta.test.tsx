@@ -98,7 +98,7 @@ afterEach(() => {
   clearAllCookies();
 });
 
-const E_MAIN = "ux.epic_20261119.02.main_path";
+const E_MAIN = "ux.epic_20261119_i2.02.main_path";
 const DAEUN = { grade: "daeun" } as const;
 const CHECKOUT = { product: "luck-deep" } as const;
 

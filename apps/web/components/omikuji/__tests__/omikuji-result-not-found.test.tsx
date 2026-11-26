@@ -13,8 +13,9 @@ import { OmikujiResultNotFound } from "../OmikujiResultNotFound";
 
 afterEach(cleanup);
 
-/** 제목·링크 Key 는 이 증분(i4)으로 옮겼고 안내 Key 는 앞 증분(i3) 그대로다. */
-const KEY = (element: string) => `ux.omikuji_draw_i${element === "not_found_message" ? 3 : 4}.02.${element}`;
+/** 제목·링크 Key 는 이 에픽(epic-20261119-i2) 레지스트리로 옮겼고 안내 Key 는 앞 증분(i3) 그대로다. */
+const KEY = (element: string) =>
+  element === "not_found_message" ? `ux.omikuji_draw_i3.02.${element}` : `ux.epic_20261119_i2.02.${element}`;
 const GRADE_NAMES = ["대운", "중운", "소운", "보통", "소흉", "중흉", "대흉"];
 
 describe("결과 찾을 수 없음 화면", () => {
