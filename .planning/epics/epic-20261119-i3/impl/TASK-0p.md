@@ -96,6 +96,14 @@ batch 를 끝낸 워커가 여기에 옮겨 적는다. 비어 있으면 `_N/A_` 
 | 3 | V3 충족 · widget: 006 AssertionError(소진 응답 뒤 `document.activeElement` 가 `BODY`. (가)의 나머지와 (나)(다)는 green). 007 AssertionError(이동 순간 `atReplace.remaining` 이 3, 기대 2. (가)(다) 둘 다. 이동 전 시각표와 (나)는 green) | skip: 위와 같음 | 해당 없음: 두 TC 모두 스텁 위에서 이미 red 이고 red 원인이 계획 N절 추정(포커스 스텁, 같은 틱 갱신)과 같다 | 테스트: `tc-006-exhausted.test.tsx`·`tc-007-effects-order.test.tsx`·`support/panel.ts` ← V3 — 케이스 2개 / 화면 동작 2<br>테스트 이름: 제목 2개 대조, 걸린 것 없음<br>케이스 판단: TC 하나에 it 하나, (가)(나)(다)는 `runSteps`·`softChecks`<br>주석 문체: 직역·의인화·자리 0건 |
 | 4 | V3 충족 · widget: 008 AssertionError(열한 상태 모두 `calmControlKind` null 과 `rounded-full`·`h-14` 낱말). 머리 단언(`CALM_CONTROL_PX` 값, 빈 글·`rounded-full` 이 null)은 green<br>V1 충족 · static 래퍼 `corepack pnpm typecheck` green. 인수 시험은 tsconfig 밖이라 vitest 로딩 오류 0건(리포트 `/tmp/tc0p-all.json`, 9건 모두 실행)으로 컴파일을 함께 봤다<br>V2 충족 · unit 래퍼 `GATE_VERIFY_RESULT=green checks=4`(task 모드: `vitest run --changed --exclude '**/acceptance/**'`·typecheck·lint. 전체 test·build 는 묶음 CI 몫)<br>V4 충족 · static: 리포트 `fullName` 9개가 모두 TC-ID 로 시작하고 TC 여덟과 일대일. 001·002·005 첫 줄 node, 003·004·006·007·008 첫 줄 jsdom<br>V6 충족 · static: `git status` 의 새 경로가 `test/acceptance/epic-20261119-i3/` 와 이 구현 문서뿐 | skip: 위와 같음 | 해당 없음: 스텁(`calmControlKind` 가 늘 null) 위에서 이미 red | 테스트: `tc-008-calm-controls.test.tsx` ← V3 — 케이스 1개 / 화면 동작 1(상태 열한 개를 `runSteps` 로 묶음)<br>테스트 이름: 제목 1개 대조, 걸린 것 없음<br>케이스 판단: red-first 판정이 TC 단위라 it 하나<br>모킹: `server-only`·`next/font`·`next/headers`·`next/navigation` 은 앞 증분과 같은 대체<br>주석 문체: 직역·의인화·자리 0건 |
 
+### 리뷰 기록 (2026-11-27, base origin/epic/epic-20261119-i3)
+
+- 변경필요 0건, 확인필요 4건, 제안 5건이 나왔다. 코드는 고치지 않았다.
+- 확인필요 1(소리·진동을 `t0` 뒤 증가분으로 센다): 앞 증분 TC-015 의 규약을 따랐다. 뽑기를 확정하기 전 게이지가 차는 동안의 흔들기 효과는 TC 가 보는 효과가 아니다. 절대 수로 견주면 그 효과 때문에 구현이 맞아도 red 가 된다.
+- 확인필요 2(TC-008 이 센서 있는 기기 문맥을 고름): (1) 에서 `shake_start` 가 그려져야 원문의 컨트롤 셋을 볼 수 있어 골랐다.
+- 확인필요 3(TC-008 (3) 의 붙잡힌 요청 1건 단언): 응답을 붙잡아 둔 화면인지 확인하는 전제 단언이다.
+- 확인필요 4(V6 경로와 이 구현 문서): QA 규칙이 이 문서 경로를 task 소유로 본다. PR 본문에 적는다.
+
 ## N. Notes
 
 - stack_references: `~/.ai-config/stacks/nextjs/conventions.md`
