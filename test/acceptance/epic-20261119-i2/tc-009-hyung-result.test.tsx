@@ -80,6 +80,12 @@ const E_REDRAW = "ux.epic_20261119_i2.02.redraw";
  */
 const MAIN_PATH_ANY: readonly string[] = [E_MAIN, "ux.epic_" + "20261119." + "02.main_path", "ux.omikuji_draw_i3.02.saju_cta"];
 
+/**
+ * 본편 안내 문단 Key(epic-20261119-i3 UXDR-0045 결정 4). 이 Key 가 붙은 뒤에는 안내 문단을 Key 로 찾는다.
+ * Key 가 없는 화면에서는 아래 `guideParagraphs` 의 Key 없는 `p` 찾기로 물러선다.
+ */
+const E_MAIN_GUIDE = "ux.epic_20261119_i3.02.main_path_guide";
+
 const BURN = "불태";
 const PRICE = /[0-9][0-9,]*\s*원/;
 const BUY_PARTS = ["/checkout", "/pay", "purchase", "/result/pay"];
@@ -122,6 +128,18 @@ function guideParagraphs(link: Element | undefined): string[] {
   return [];
 }
 
+/**
+ * 본편 안내 문단 글을 모은다. `E_MAIN_GUIDE` 가 붙은 요소가 있으면 그 글을 내고
+ * 없으면 본편 길 둘레의 Key 없는 `p` 를 찾는다(`guideParagraphs`).
+ */
+function guideTexts(root: HTMLElement): string[] {
+  const keyed = allByKey(root, E_MAIN_GUIDE)
+    .map((element) => norm(element.textContent ?? ""))
+    .filter((text) => text !== "");
+  if (keyed.length > 0) return keyed;
+  return guideParagraphs(MAIN_PATH_ANY.flatMap((key) => allByKey(root, key))[0]);
+}
+
 /** 단계 `grade` 의 결과 화면을 새로 그려 읽은 값을 낸다. 그리기 전에 단계마다 새 시험 세계·GA4 대역·관찰자 대역을 놓는다. */
 async function readScreen(grade: Grade): Promise<Screen> {
   cleanup();
@@ -156,7 +174,7 @@ async function readScreen(grade: Grade): Promise<Screen> {
     hrefs: [...scope.querySelectorAll("a")].map((link) => link.getAttribute("href") ?? ""),
     controlTexts: [...scope.querySelectorAll("a, button")].map((control) => norm(control.textContent ?? "")),
     mainPathCount: mainPaths.length,
-    guideTexts: guideParagraphs(MAIN_PATH_ANY.flatMap((key) => allByKey(root, key))[0]),
+    guideTexts: guideTexts(root),
     ctaViews: ga4.eventsNamed("omikuji_saju_cta_view").length,
     todayCount: today.length,
     todayText: textOf(today[0]),

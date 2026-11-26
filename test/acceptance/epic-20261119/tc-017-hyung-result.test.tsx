@@ -57,6 +57,10 @@ const E_TODAY = "ux.epic_20261119_i2.02.today_task";
 const E_READING = "ux.epic_20261119_i2.02.reading";
 const E_MAIN = "ux.epic_20261119_i2.02.main_path";
 const E_GRADE_NAME = "ux.epic_20261119_i2.02.grade_name";
+/** 본편 안내 문단 Key(epic-20261119-i3 UXDR-0045 결정 4). 본편 길 묶음이라 대운에만 있고 흉 결과에는 없다. */
+const E_MAIN_GUIDE = "ux.epic_20261119_i3.02.main_path_guide";
+/** 흉 결과에서 빠지는 본편 길 묶음 Key 다(UXDR-0045 결정 3). 대운 Key 집합에서 이것만 빼고 견준다. */
+const MAIN_PATH_GROUP: readonly string[] = [E_MAIN, E_MAIN_GUIDE];
 
 const BURN = "불태우기";
 const PRICE = /[0-9][0-9,]*\s*원/;
@@ -138,7 +142,9 @@ describe("TC-epic-20261119-017 흉 결과 화면", () => {
           expect(screen.todayText, `(${grade}) E_TODAY 글에 문구 풀의 오늘 해 볼 일이 든다`).toContain(screen.verseTodo);
           expect(screen.readingText, `(${grade}) E_READING 글이 비어 있다`).not.toBe("");
           expect(screen.gradeName, `(${grade}) 단계 이름`).toContain(GRADE_NAMES[grade]);
-          expect(screen.keys, `(${grade}) 화면 요소 Key 집합은 대운 결과 화면에서 E_MAIN 을 뺀 것과 같다`).toEqual(reference?.keys.filter((key) => key !== E_MAIN));
+          expect(screen.keys, `(${grade}) 화면 요소 Key 집합은 대운 결과 화면에서 본편 길 묶음 Key 를 뺀 것과 같다`).toEqual(
+            reference?.keys.filter((key) => !MAIN_PATH_GROUP.includes(key)),
+          );
         },
       ] as const),
     ]);
