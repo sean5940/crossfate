@@ -63,5 +63,5 @@ export default async function OmikujiResultPage({
   if (locale !== "ko") notFound();
   const out = await resolveOmikujiResultPage({ day, n });
   if (out.kind === "not_found") notFound();
-  return out.element;
+  return <div data-calm="true">{out.element}</div>;
 }

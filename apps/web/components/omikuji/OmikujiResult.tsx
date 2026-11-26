@@ -1,7 +1,7 @@
 /**
  * 뽑기 결과 본문이다 (ADR-0042 2.4·6절, UX-omikuji-draw-i3-02). 서버 컴포넌트다.
  *
- * 회차 줄 → 단계 이름 → 화선지 판 → 풀이 → 오늘 해 볼 일 → 저장·링크 상자 → 다시 뽑기 → 구분선 아래 본편 안내 차례로 그린다.
+ * 서비스 이름 줄 → 회차 줄 → 단계 이름 → 화선지 판 → 풀이 → 오늘 해 볼 일 → 저장·링크 상자 → 다시 뽑기 → 구분선 아래 본편 안내 차례로 그린다.
  * 화선지 판 안은 시조 세 줄 → 낙관 → 수묵화 차례다. 공유 페이지는 첫 화면에 주 버튼을 넣으려고 수묵화를 위에 낮게 두지만
  * 결과 화면에는 그 제약이 없다. 다시 뽑기는 오늘 남은 횟수가 1·2 일 때만 테두리 버튼으로 둔다.
  * 흉 단계면 구분선과 본편 안내·본편 길 묶음을 그리지 않는다(ADR-0050 6절 `showsMainPath`).
@@ -17,13 +17,14 @@ import { showsMainPath } from "@/server/omikuji/grades";
 import type { OmikujiResultView } from "@/server/omikuji/result-view";
 
 import { brushFont } from "./brush-font";
-import { CALM_WRAP } from "./calm";
+import { CALM_OUTLINE, CALM_WRAP } from "./calm";
 import { OMIKUJI_RESULT_COPY_KO, formatPastRoundLine, type OmikujiResultCopy } from "./copy";
 import { OmikujiDrawTracker } from "./OmikujiDrawTracker";
 import { OmikujiResultActions } from "./OmikujiResultActions";
 import { OmikujiSajuCta } from "./OmikujiSajuCta";
+import { OmikujiServiceNameLine } from "./OmikujiServiceNameLine";
 import { buildShareImageSpec } from "./share-image";
-import { uxKeyE20261119I2, uxKeyI3, uxKeyI4, type EpicKeyElement } from "./ux-key";
+import { UX_KEY_MAIN_PATH_GUIDE, uxKeyE20261119I2, uxKeyI3, uxKeyI4, type EpicKeyElement } from "./ux-key";
 
 /** 레지스트리에 없어 앞 증분 Key 를 그대로 쓰는 요소(시조 줄)다. */
 const key = (element: string) => uxKeyI3("02", element);
@@ -32,7 +33,7 @@ const keyI4 = (element: string) => uxKeyI4("02", element);
 /** 이 에픽 레지스트리 요소의 Key 다 (ADR-0050 6절). */
 const keyE = (element: EpicKeyElement<"02">) => uxKeyE20261119I2("02", element);
 
-const buttonOutline = `mt-8 flex h-11 w-full items-center justify-center rounded-full border border-[var(--color-line)] text-sm font-semibold text-[var(--color-text)] ${CALM_WRAP}`;
+const redrawLinkClass = `${CALM_OUTLINE} mt-8 w-full ${CALM_WRAP}`;
 
 /** 다시 뽑기에 보일 남은 횟수다. 1·2 밖의 값(다 쓴 0 포함)이면 null 이라 버튼을 그리지 않는다. */
 function redrawCount(remainingToday: number): 1 | 2 | null {
@@ -51,6 +52,7 @@ export function OmikujiResult(props: {
   const redraw = redrawCount(view.remainingToday);
   return (
     <main className="mx-auto w-full max-w-md px-6 pb-16 pt-8 sm:px-8 sm:pt-20">
+      <OmikujiServiceNameLine />
       <OmikujiDrawTracker kstDay={view.kstDay} drawIndex={view.drawIndex} grade={view.grade} />
       <p className={`${CALM_WRAP} text-sm text-[var(--color-muted)]`}>
         {view.isPast ? formatPastRoundLine(view.kstDay, view.drawIndex) : copy.ordinal(view.drawIndex)}
@@ -92,19 +94,21 @@ export function OmikujiResult(props: {
       </p>
       <OmikujiResultActions spec={buildShareImageSpec(view, copy)} url={shareUrl} grade={view.grade} />
       {view.isPast ? (
-        <Link data-ux-key={keyI4("redraw_past")} href={redrawHref} className={buttonOutline}>
+        <Link data-ux-key={keyI4("redraw_past")} href={redrawHref} className={redrawLinkClass}>
           {copy.redrawPast}
         </Link>
       ) : (
         redraw !== null && (
-          <Link data-ux-key={keyE("redraw")} href={redrawHref} className={buttonOutline}>
+          <Link data-ux-key={keyE("redraw")} href={redrawHref} className={redrawLinkClass}>
             {copy.redraw(redraw)}
           </Link>
         )
       )}
       {showsMainPath(view.grade) && (
         <div className="mt-8 border-t border-[var(--color-line)] pt-5">
-          <p className={`${CALM_WRAP} text-sm leading-relaxed text-[var(--color-muted)]`}>{copy.sajuLead}</p>
+          <p data-ux-key={UX_KEY_MAIN_PATH_GUIDE} className={`${CALM_WRAP} text-sm leading-relaxed text-[var(--color-muted)]`}>
+            {copy.sajuLead}
+          </p>
           <OmikujiSajuCta grade={view.grade} href={sajuHref} label={copy.sajuCta} />
         </div>
       )}
