@@ -239,7 +239,7 @@ async function analyzeDivided(result: FixtureResult, locale: Locale) {
     const list = sectionId === "personality_features" ? [...reading.personality.features, ...reading.personality.others] : (reading.sections.find((section) => section.id === sectionId) as { sentences?: readonly { source: { system: string; verdict: string; slot: number } }[] } | undefined)?.sentences ?? [];
     runs += sharedSentenceRuns(list, false).length;
   }
-  return { blocks: screen.sharedBlocks.length, runs };
+  return { blocks: screen.sharedBlocks.length, runs, sentences: screen.sentences.length };
 }
 
 describe("유형 페이지 다섯 절 문장 겹침", () => {
@@ -357,6 +357,9 @@ describe("유형 페이지 다섯 절 문장 겹침", () => {
       }
       console.log(`${ID} (라) 나눌 수 없는 대유형 결과 ${undivided.length}건 × 로캘 둘 / 공용 문장 ${expectedCount}개 / 묶음 ${blockCount}개`);
       expect.soft(undivided.length, "(라) 나눌 수 없는 대유형 결과 수").toBeGreaterThan(0);
+      // 공용 문장과 묶음이 하나도 없으면 아래 견줌이 모두 빈 목록끼리 같아 거짓 통과한다.
+      expect.soft(expectedCount, "(라) 대응표에 든 구획의 공용 문장 수").toBeGreaterThan(0);
+      expect.soft(blockCount, "(라) shared_sentences 묶음 수").toBeGreaterThan(0);
       expect.soft(total.judge.slice(0, 4), `(라) 대응 절 판정 ${total.judge.length}건(앞 넷)`).toEqual([]);
       expect.soft(total.list.slice(0, 4), `(라) 묶음 안 글과 공용 문장 목록 어긋남 ${total.list.length}건(앞 넷)`).toEqual([]);
       expect.soft(total.page.slice(0, 4), `(라) 유형 페이지 같은 절 문장과 다른 곳 ${total.page.length}건(앞 넷)`).toEqual([]);
@@ -372,8 +375,10 @@ describe("유형 페이지 다섯 절 문장 겹침", () => {
       const problems: string[] = [];
       for (const result of divided) {
         for (const locale of LOCALES) {
-          const { blocks, runs } = await analyzeDivided(result, locale);
+          const { blocks, runs, sentences } = await analyzeDivided(result, locale);
           if (blocks !== 0 || runs !== 0) problems.push(`${result.resultId} ${locale}: shared_sentences 요소 ${blocks}개 / 구간 ${runs}개`);
+          // 화면이 비어 묶음 0개로 통과하지 않게 문장 줄이 있는지 함께 본다.
+          if (sentences === 0) problems.push(`${result.resultId} ${locale}: section_sentence 줄이 0개다`);
         }
       }
       console.log(`${ID} (마) 나눌 수 있는 대유형 결과 ${divided.length}건 × 로캘 둘`);
