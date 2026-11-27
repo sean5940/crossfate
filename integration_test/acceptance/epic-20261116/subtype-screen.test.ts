@@ -2,7 +2,8 @@
 /**
  * TC-epic-20261116-002(integration): 바꾸기 전에 만든 결과를 포함해 ko·en 결과 화면에서 나눌 수 있는 대유형은 두 갈래 모두
  * 성격 절·재물 구획의 대유형 판정 자리가 세부형 문장이고 공용에만 있는 문장이 0개다.
- * 나눌 수 없는 대유형은 두 구획 문장이 바꾸기 전 커밋과 같다.
+ * 나눌 수 없는 대유형은 두 구획 문장이 바꾸기 전 커밋과 같다. 단 epic-20261116-i4(ADR-0053 2.2)부터 공용 문장 자리는
+ * 유형 페이지 새 문장을 따르므로 기준과 글이 다른 문장은 그 자리가 공용 문장이고 지금 글이 그 유형 페이지 문장일 때만 허용한다.
  *
  * 머리 단언은 시험 몸체 첫머리에서 부른다. Key 상수와 `subtypeUxKey`, F 머리 단언(`expectFixtureHead`),
  * 코드마다 로캘마다 공용에만 있는 성격·재물 문장 1개 이상, 기준 파일이 픽스처 전부를 ko·en 로 담고 성격 구획이 비지 않음이다.
@@ -48,11 +49,12 @@ const GROUP_TITLE: Record<Group, string> = {
   bundleOwn: "묶음 안 글이 그 결과 세부형 문장 목록에 없는 곳",
   bundleCount: "묶음 글 수나 구획 문장 수가 기준 파일의 대유형 판정 자리 수와 다른 곳",
   creatorBundle: "만든 브라우저의 세부형 항목·묶음이 다른 브라우저의 성격 묶음과 이어지지 않는 곳",
-  undividedTexts: "나눌 수 없는 대유형의 두 구획 글이 기준 파일의 글과 다른 곳",
+  undividedTexts: "나눌 수 없는 대유형의 두 구획 글이 기준 파일의 글과 다르고 유형 페이지 문장 따름으로도 설명되지 않는 곳",
   diffUndivided: "diffUndivided 가 낸 달라진 자리",
 };
 
-const sameMultiset = (left: readonly string[], right: readonly string[]): boolean => JSON.stringify([...left].sort()) === JSON.stringify([...right].sort());
+// 유형 페이지 다섯 절(ADR-0053 6절 `TypePageSection`, 화면 순서).
+const TYPE_PAGE_SECTIONS = ["personality", "love", "career", "wealth", "flow"] as const;
 const missingFrom = (items: readonly string[], pool: readonly string[]): string[] => items.filter((item) => !pool.includes(item));
 
 describe("결과 화면의 세부형 문장", () => {
@@ -69,7 +71,7 @@ describe("결과 화면의 세부형 문장", () => {
     await expectFixtureHead(set);
 
     const { TYPE_KEYS, computeAxes, isDividedType, subtypeOf } = await loadAxes();
-    const { sharedTypeSentences, subtypeSentences } = await loadNarrate();
+    const { sharedTypeSentences, subtypeSentences, typePageSentences } = await loadNarrate();
     const { SUBTYPE_SENTENCE_CODES, SUBTYPE_SYSTEM, isTypeSentenceSource, subtypeCodeOf, typeCodeOf } = await import("@/server/result-view/subtypes");
 
     // 머리: 코드마다 로캘마다 공용에만 있는 성격 문장과 재물 문장이 하나 이상이다.
@@ -175,18 +177,35 @@ describe("결과 화면의 세부형 문장", () => {
         } else {
           const baseP = baseSections.personality.map(({ text }) => text);
           const baseW = baseSections.wealth.map(({ text }) => text);
+          // ADR-0053 2.2(epic-20261116-i4): 나눌 수 없는 대유형 결과는 공용 문장 자리에서 유형 페이지 새 문장을 따른다.
+          // 그래서 기준과 글이 다른 문장은 기준 쪽이 대유형 공용 문장이고 지금 쪽이 그 유형 페이지 다섯 절 문장일 때만 허용한다.
+          // 나머지 문장과 문장 수는 기준과 같아야 한다(TC-epic-20261116-i4-002 「나눌 수 없는 대유형 결과에서 before 와 글이 다른 문장」).
+          const pagePool = new Set(TYPE_PAGE_SECTIONS.flatMap((section) => typePageSentences(typeKey, section, locale)));
+          const followsBase = (base: typeof baseSections.personality, section: "personality" | "wealth", observedTexts: readonly string[]): boolean => {
+            const rest = [...observedTexts];
+            const changed: typeof base = [];
+            for (const sentence of base) {
+              const at = rest.indexOf(sentence.text);
+              if (at >= 0) rest.splice(at, 1);
+              else changed.push(sentence);
+            }
+            return changed.length === rest.length && changed.every(({ source }) => isTypeSentenceSource(source, section)) && rest.every((text) => pagePool.has(text));
+          };
           // 양쪽이 모두 비면 같은 모음 대조가 거짓 통과하므로 견줄 글이 있는지 먼저 본다.
           if (baseP.length === 0 || baseW.length === 0 || other.personalityTexts.length === 0 || other.wealthTexts.length === 0) {
             problems.undividedTexts.push(`${where("S")}: 견줄 글이 비었다(기준 성격 ${baseP.length}·재물 ${baseW.length} 관측 성격 ${other.personalityTexts.length}·재물 ${other.wealthTexts.length})`);
           }
           for (const { context, observed } of views) {
             if (observed.subtypePersonality.length + observed.subtypeWealth.length > 0) problems.code.push(`${where(context)}: 나눌 수 없는 대유형인데 묶음 글이 있다(성격 ${observed.subtypePersonality.length}·재물 ${observed.subtypeWealth.length})`);
-            if (!sameMultiset(observed.wealthTexts, baseW)) problems.undividedTexts.push(`${where(context)}: 재물 글이 기준과 다르다(${observed.wealthTexts.length}/${baseW.length}개)`);
+            if (!followsBase(baseSections.wealth, "wealth", observed.wealthTexts)) problems.undividedTexts.push(`${where(context)}: 재물 글이 기준이나 유형 페이지 문장 따름과 다르다(${observed.wealthTexts.length}/${baseW.length}개)`);
           }
-          if (!sameMultiset(other.personalityTexts, baseP)) problems.undividedTexts.push(`${where("S")}: 성격 글이 기준과 다르다(${other.personalityTexts.length}/${baseP.length}개)`);
+          if (!followsBase(baseSections.personality, "personality", other.personalityTexts)) problems.undividedTexts.push(`${where("S")}: 성격 글이 기준이나 유형 페이지 문장 따름과 다르다(${other.personalityTexts.length}/${baseP.length}개)`);
+          // 만든 브라우저는 성격 문장 일부가 반응 항목으로 옮겨 간다. 반응 항목 글도 같은 조건에서만 기준과 다를 수 있다.
           const creatorPool = [...creator.personalityTexts, ...creator.reactionItems.map((item) => item.text)];
-          if (missingFrom(creator.personalityTexts, baseP).length > 0 || missingFrom(baseP, creatorPool).length > 0) {
-            problems.undividedTexts.push(`${where("C")}: 성격 글이 기준 글 안에 있지 않거나 기준 글이 본문·반응 항목에 없다`);
+          const strayCreator = missingFrom(creator.personalityTexts, baseP).filter((text) => !pagePool.has(text));
+          const lostBase = baseSections.personality.filter(({ text, source }) => !creatorPool.includes(text) && !isTypeSentenceSource(source, "personality"));
+          if (strayCreator.length > 0 || lostBase.length > 0) {
+            problems.undividedTexts.push(`${where("C")}: 성격 글이 기준 글·유형 페이지 문장 안에 있지 않거나(${strayCreator.length}개) 공용 문장 밖 기준 글이 본문·반응 항목에 없다(${lostBase.length}개)`);
           }
         }
       }
