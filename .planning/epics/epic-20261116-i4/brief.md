@@ -9,7 +9,7 @@ project: crossfate
 stack: null
 epic-key: epic-20261116-i4
 input-docs:
-  - epics/epic-20261116-i4/approvals/DESIGN-epic-20261116-i4@530fd3700d660907fa95b89d2bca706617a2e6f3.md
+  - epics/epic-20261116-i4/approvals/DESIGN-epic-20261116-i4@ece99b42c8456b11a177dffa4bf71ac1cba79c89.md
   - epics/epic-20261116-i4/approvals/PRD-epic-20261116-i4@b084950a83a3308ac7822ebbfcb7dba581e66748.md
 related: []
 supersedes: null
@@ -25,7 +25,7 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 | 단계 | 승인 ID | 승인 blob | 승인 기록 |
 |---|---|---|---|
 | S2 | PRD-epic-20261116-i4 | b084950a83a3308ac7822ebbfcb7dba581e66748 | epics/epic-20261116-i4/approvals/PRD-epic-20261116-i4@b084950a83a3308ac7822ebbfcb7dba581e66748.md |
-| S3 | DESIGN-epic-20261116-i4 | 530fd3700d660907fa95b89d2bca706617a2e6f3 | epics/epic-20261116-i4/approvals/DESIGN-epic-20261116-i4@530fd3700d660907fa95b89d2bca706617a2e6f3.md |
+| S3 | DESIGN-epic-20261116-i4 | ece99b42c8456b11a177dffa4bf71ac1cba79c89 | epics/epic-20261116-i4/approvals/DESIGN-epic-20261116-i4@ece99b42c8456b11a177dffa4bf71ac1cba79c89.md |
 
 ## 2. S2 대상 파일
 
@@ -38,13 +38,13 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 | Product 경로 | blob |
 |---|---|
 | DESIGN.md | 8df61968fa6a44dd973cd20e9c2500978ae67435 |
-| decisions/adr/0053-close-i3-carryover-and-ship.md | c0499e7e7d91dae3421a8d181af072bc12b3c8a7 |
+| decisions/adr/0053-close-i3-carryover-and-ship.md | 68394f1fe0940570124877f0c7b5a9e320207e53 |
 | decisions/uxdr/0031-subtype-copy-in-place.md | fcad13700ca8b4c11f2cbccbb7e941fc75cd39bb |
 | decisions/uxdr/0049-type-page-five-section-dedupe.md | fe10792620bdf2d2ee45766c2d955cccd7e4a82a |
 | epics/epic-20261116-i4/analytics-spec.md | b5b8d13731353c01f77dba7b0814ee2aeb22f2ff |
 | epics/epic-20261116-i4/criteria.json | 67d6ef74db99b2f5db3ce7a3beb98266351475a3 |
-| epics/epic-20261116-i4/release.json | a1b14c3429782e52a0f98d7019434d33b4fa1016 |
-| epics/epic-20261116-i4/test-plan.md | 033bdda57ef427584335ed79190c1913056f854b |
+| epics/epic-20261116-i4/release.json | 89df8f4c631f6fb0d557200dbca8fe69f6879b7b |
+| epics/epic-20261116-i4/test-plan.md | 2acec075a6769b94fe77149907db7833c1014f62 |
 | epics/epic-20261116-i4/ux/analysis.md | 76f9f133c165e028b665e5a113f127b4fd17b1fa |
 | epics/epic-20261116-i4/ux/flows.json | d3b5ce3333b5a98ddfdfae8291d439fb3ade07b8 |
 | epics/epic-20261116-i4/ux/keys.md | 86a6de13aa45eb7c167c3913cd064b2f545f7cdb |

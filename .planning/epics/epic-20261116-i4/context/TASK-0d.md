@@ -7,8 +7,10 @@ TASK-1·2·3 도 자기 `tested-by` TC 원문을 이 파일 2절에서 읽는다
 
 | 원본(Product) | git_blob |
 |---|---|
-| `epics/epic-20261116-i4/test-plan.md` | 033bdda57ef427584335ed79190c1913056f854b |
-| `decisions/adr/0053-close-i3-carryover-and-ship.md` | c0499e7e7d91dae3421a8d181af072bc12b3c8a7 |
+| `epics/epic-20261116-i4/test-plan.md` | 2acec075a6769b94fe77149907db7833c1014f62 |
+| `decisions/adr/0053-close-i3-carryover-and-ship.md` | 68394f1fe0940570124877f0c7b5a9e320207e53 |
+
+2026-11-27 S3 재개 판(위 두 blob)에서 바뀐 것: TC-007 링크 줄에 `baseline: green` 이 붙었다(Q-epic-20261116-i4-01 답). TC-003 머리 단언에 `baseline.arch === 'arm64'` 가 더해졌다(ADR-0053 2.4 의 linux/arm64 manifest). 아래 사본은 새 판이다.
 | `epics/epic-20261116-i4/ux/keys.md` | 86a6de13aa45eb7c167c3913cd064b2f545f7cdb |
 | `epics/epic-20261116-i4/analytics-spec.md` | b5b8d13731353c01f77dba7b0814ee2aeb22f2ff |
 
@@ -58,7 +60,7 @@ verifies: AC-epic-20261116-i4-002; oracle: golden; baseline: green
 verifies: AC-epic-20261116-i4-003; oracle: golden
 
 - 전제: `baseline = readShareImageBaseline()`. 이 시험은 `corepack pnpm --filter @crossfate/web test:share-image:linux` 래퍼(같은 이미지에서 `docker run`, `SHARE_IMAGE_BASELINE_IMAGE` 를 넘김)나 CIC-0002 job 컨테이너 안에서 돈다. 머리 단언:
-  - `baseline.image.name` 이 비어 있지 않고 `baseline.image.digest` 가 `sha256:` 뒤 64자 16진수다. `baseline.nodeVersion === PINNED_NODE_VERSION`(`'22.23.4'`)이고 `baseline.os`·`baseline.platform`·`baseline.arch` 가 비어 있지 않으며 `baseline.platform === 'linux'` 다.
+  - `baseline.image.name` 이 비어 있지 않고 `baseline.image.digest` 가 `sha256:` 뒤 64자 16진수다. `baseline.nodeVersion === PINNED_NODE_VERSION`(`'22.23.4'`)이고 `baseline.os`·`baseline.platform`·`baseline.arch` 가 비어 있지 않으며 `baseline.platform === 'linux'`·`baseline.arch === 'arm64'` 다(ADR-0053 2.4 의 linux/arm64 manifest. 러너를 바꾸면 ADR 과 함께 고친다).
   - `baseline.hashes` 의 견본 id 가 F 의 결과 공유 그림과 `SUBTYPE_REGRESSION_PAIRS` 의 궁합 공유 그림을 모두 담고 값이 64자 소문자 16진수다.
   - 파일 바이트가 키 정렬·2칸 들여쓰기·끝 개행 꼴이다(`JSON.stringify(sortKeys(parsed), null, 2) + '\n'` 과 같다).
 - 동작: (가) `.github/workflows/ci.yml` 의 job `cic-0002-acceptance` 블록 글에서 `container` 의 `image` 값과 job `env` 의 `SHARE_IMAGE_BASELINE_IMAGE` 값을 읽는다(YAML 을 파싱하지 않고 그 job 블록을 훑는다). (나) `currentShareImageEnv()` 와 `shareImageEnvMatches(baseline, env)` 를 부른다. (다) 결과·궁합 공유 그림 응답 바이트 sha256 을 지금 판에서 만든다. (라) `dumpShareImageBaseline()` 을 불러 직렬화 문자열을 얻는다.
@@ -121,7 +123,7 @@ verifies: AC-epic-20261116-i4-006; oracle: widget; observes: EVT-epic-20261116-i
   - 실패 메시지에 문맥·이벤트별 호출 수·순서·매개변수를 싣는다.
 
 ### TC-epic-20261116-i4-007 유형 페이지 32장(ko·en)의 화면 Key 문자열이 typePageUxKey 한 함수의 출력과 같고 그 출력이 앞 에픽 레지스트리 값과 같다
-verifies: AC-epic-20261116-i4-002; oracle: integration
+verifies: AC-epic-20261116-i4-002; oracle: integration; baseline: green
 
 - 전제: 앞 에픽 레지스트리 두 파일(Product `epics/type-intro-pages-32/ux/keys.md`·`epics/epic-20261116-i2/ux/keys.md`)에서 접두가 `ux.type_intro_pages_32.01.`·`ux.epic_20261116_i2.02.` 인 UXKEY 값(`uxkey:` 를 뗀 값)을 시험이 직접 읽어 `REG` 를 만든다. 레지스트리 파일은 작성 task 가 시험 픽스처로 복사해 둔다(Source 에 Product 가 없다). `TYPE_PAGE_UX_ELEMENTS`·`typePageUxKey`(ADR-0049 6절)를 읽는다. 머리 단언: `REG` 가 비어 있지 않고 `TYPE_PAGE_UX_ELEMENTS` 에 중복이 없다. 이 에픽 레지스트리(`epics/epic-20261116-i4/ux/keys.md`)에 접두 `ux.epic_20261116_i4.01.` 인 값이 0개다(유형 페이지에 새 Key 없음, UXDR-0049).
 - 동작: (가) 요소마다 `typePageUxKey(element)` 를 부른다. (나) 로캘마다 32장을 서버 렌더해 `[data-ux-key]` 값 목록 `S[locale][typeKey]` 를 모은다. (다) 유형 페이지 컴포넌트 소스(`apps/web/components/type-pages/` 아래 `.ts`·`.tsx`, 위치는 TASK-0a 가 적은 대로)에서 `ux.type_intro_pages_32.01.`·`ux.epic_20261116_i2.02.` 로 시작하는 문자열 리터럴이 `typePageUxKey` 정의 파일 밖에 있는지 센다.

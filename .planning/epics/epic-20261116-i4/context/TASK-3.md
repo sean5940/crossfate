@@ -5,10 +5,10 @@
 
 | 원본(Product) | git_blob |
 |---|---|
-| `decisions/adr/0053-close-i3-carryover-and-ship.md` | c0499e7e7d91dae3421a8d181af072bc12b3c8a7 |
-| `epics/epic-20261116-i4/test-plan.md` | 033bdda57ef427584335ed79190c1913056f854b |
+| `decisions/adr/0053-close-i3-carryover-and-ship.md` | 68394f1fe0940570124877f0c7b5a9e320207e53 |
+| `epics/epic-20261116-i4/test-plan.md` | 2acec075a6769b94fe77149907db7833c1014f62 |
 | `epics/epic-20261116-i4/prd.md` | b084950a83a3308ac7822ebbfcb7dba581e66748 |
-| `epics/epic-20261116-i4/release.json` | a1b14c3429782e52a0f98d7019434d33b4fa1016 |
+| `epics/epic-20261116-i4/release.json` | 89df8f4c631f6fb0d557200dbca8fe69f6879b7b |
 
 6절 시그니처와 2.1·2.4·2.5 원문은 `context/TASK-0a.md` 2·3절이다. TC-001·004·007 의 전제·동작 원문은 `context/TASK-0d.md` 2절이다.
 
@@ -54,12 +54,12 @@ verifies: AC-epic-20261116-i4-004; oracle: integration; baseline: green
 - (다) `reaction-slot.test.ts` 가 B 이후 바뀌지 않았으면 바뀐 집합에 없다(B 이전 변경이 「목록에 없다」 로 걸리지 않는다). B 이후 바뀌었으면 목록에 행이 있다.
 - 목록이 머리 줄만 있고 바뀐 시험이 없을 때도 통과한다(작성 task 시점).
 
-### TC-epic-20261116-i4-007 (integration)
-verifies: AC-epic-20261116-i4-002; oracle: integration
+### TC-epic-20261116-i4-007 (integration, baseline green)
+verifies: AC-epic-20261116-i4-002; oracle: integration; baseline: green
 
 - (가) 출력 집합이 `REG` 와 같고 요소마다 출력이 서로 다르다.
 - (나) 모든 `S[locale][typeKey]` 값이 (가) 출력 집합 안에 있고 `personality_section`·`wealth_section` Key 가 페이지마다 정확히 1개다. `S` 가 `readSubtypeRegressionBase().typePageUxKeys` 와 같다(TC-002 와 같은 값을 이 TC 도 본다).
 - (다) 정의 파일 밖 Key 문자열 리터럴이 0개다.
 - 실패 메시지에 로캘·유형·어긋난 Key·파일 경로를 싣는다.
 
-S4a 덧붙임: B 에 `typePageUxKey` 가 이미 있어 TC-007 은 진입 웨이브부터 green 일 수 있다(INDEX N절 사람 대기 1). 이 task 는 그 상태를 지키기만 한다.
+S4a 덧붙임: B 에 `typePageUxKey` 가 이미 있어(`apps/web/server/type-pages/ux-key.ts` 61행) TC-007 은 작성 직후 green 이다. S3 재개 판이 `baseline: green` 을 달았다(Q-epic-20261116-i4-01 답). 이 task 는 그 상태를 지키기만 한다. `typePageUxKey` 를 고칠 일이 없다.

@@ -7,9 +7,11 @@ TASK-1·2·3 도 이 파일의 2·3절(6절 시그니처)을 읽는다.
 
 | 원본(Product) | git_blob |
 |---|---|
-| `decisions/adr/0053-close-i3-carryover-and-ship.md` | c0499e7e7d91dae3421a8d181af072bc12b3c8a7 |
+| `decisions/adr/0053-close-i3-carryover-and-ship.md` | 68394f1fe0940570124877f0c7b5a9e320207e53 |
 | `epics/epic-20261116-i4/prd.md` | b084950a83a3308ac7822ebbfcb7dba581e66748 |
-| `epics/epic-20261116-i4/test-plan.md` | 033bdda57ef427584335ed79190c1913056f854b |
+| `epics/epic-20261116-i4/test-plan.md` | 2acec075a6769b94fe77149907db7833c1014f62 |
+
+TASK-0a 는 done 이다(PR #888). 이 사본은 TASK-1·2·3 이 6절 시그니처와 2절 원문을 읽는 자리로 남는다. S3 재개 판(위 blob)이 바꾼 것은 2.3 의 `typePageUxKey` 줄(B 에 있어 그대로 쓴다), 2.4 의 이미지 플랫폼(linux/arm64 manifest), 6절의 스텁 파일 자리 둘이다. 아래는 새 판으로 고쳤다. 확인 답은 `impl/TASK-0a.md` 「확인 기록」 이다.
 | `decisions/uxdr/0049-type-page-five-section-dedupe.md` | 49151142456f074cbefa581020f577b8a0c55bda |
 | `epics/epic-20261116-i4/ux/keys.md` | 86a6de13aa45eb7c167c3913cd064b2f545f7cdb |
 
@@ -44,7 +46,7 @@ S4a 덧붙임: B 의 결과 쪽은 성격·재물 두 절만 이미 따른다(`a
 >   - `sourceCommit`: B 의 커밋 해시.
 >   - 공유 그림 해시 칸은 이 파일에서 빼고 2.4 의 파일로 옮긴다.
 > - 견줌: ADR-0039·0045·0049 의 `diffOutsideSubtype`·`diffUndivided`·`diffUnchangedReactions`·`diffTypePageMeta` 를 그대로 쓰고, `diffTypePageFixes` 는 다섯 절로 넓히며(글이 B 와 다른 위치가 모두 `TYPE_PAGE_FIXES` 위치이고 B 에서 겹치지 않던 문장이 그대로), `diffUndivided` 는 2.2 의 대응표 구획에서 고친 위치만 새 글로 본다. 새 `diffTypePageUxKeys` 가 Key 목록을 견준다.
-> - 화면 Key 한 함수: `typePageUxKey(element)`(ADR-0049 2.4·6절)가 유형 페이지 Key 를 모두 낸다. B 에 있으면 그대로 쓰고 없으면 ADR-0049 6절 꼴로 더한다. 이 증분은 유형 페이지에 새 Key 를 달지 않는다.
+> - 화면 Key 한 함수: `typePageUxKey(element)`(ADR-0049 2.4·6절)가 유형 페이지 Key 를 모두 낸다. TASK-0a 가 B 에 이미 있다고 확인했다(`apps/web/server/type-pages/ux-key.ts` 61행). 이 증분은 그 함수를 그대로 쓰고 고치지 않는다. 그래서 TC-epic-20261116-i4-007 은 작성 직후 green 이고 QA 트랙이 `baseline: green` 을 단다(Q-epic-20261116-i4-01 답대로). 이 증분은 유형 페이지에 새 Key 를 달지 않는다.
 > - 응답 타입에 필수 칸을 더하지 않는다.
 
 S4a 덧붙임: B 에 `typePageUxKey`(`apps/web/server/type-pages/ux-key.ts` 61행)·`diffTypePageMeta`(`apps/web/test-support/subtype-regression.ts` 378행)·`sourceCommit`·`typePageMeta` 칸이 이미 있다. 공유 그림 해시 칸을 빼면 그 칸을 읽는 단위 시험(`apps/web/test-support/__tests__/`)은 이 task 가 고친다. 인수 시험(i2·i3 의 공유 그림 시험)은 QA 소유라 TASK-0d 가 고친다.
@@ -52,7 +54,7 @@ S4a 덧붙임: B 에 `typePageUxKey`(`apps/web/server/type-pages/ux-key.ts` 61�
 ### 2.4 공유 그림 기준 파일과 고정 이미지(원문)
 
 > - 기준 파일: 새 파일 `apps/web/test-support/__fixtures__/share-image-baseline.json`. 칸은 `image`(`{ name, digest }`), `nodeVersion`, `os`(`/etc/os-release` 의 `PRETTY_NAME`), `platform`, `arch`, `hashes`(결과·궁합 공유 그림 견본마다 응답 바이트 sha256). 키는 정렬하고 들여쓰기 2칸에 끝 개행이다.
-> - 이미지: Node 고정 판(22.23.4)의 공식 Debian 이미지(`node:22.23.4-bookworm`)를 digest 로 고정한다. digest 값은 TASK-0a 가 받아 적는다. 공유 그림 렌더러가 저장소 안 글꼴 파일만 읽는지 TASK-0a 가 확인한다. 시스템 글꼴을 읽으면 그 글꼴이 든 이미지를 고르고 N절에 적는다(렌더 코드는 건드리지 않는다).
+> - 이미지: Node 고정 판(22.23.4)의 공식 Debian 이미지(`node:22.23.4-bookworm`)를 digest 로 고정한다. digest 값은 TASK-0a 가 받아 적는다. digest 는 다중 플랫폼 목록이 아니라 linux/arm64 플랫폼 manifest 의 digest 다. TASK-0a(PR #888)가 arm64 이미지에서 뽑았고 amd64 에뮬레이션에서는 esbuild 가 죽어 인수 시험을 돌리지 못했다. CI 는 하네스 로컬(Apple Silicon, arm64)에서 돌므로 CIC-0002 컨테이너도 같은 arm64 manifest 에서 돌고 기준 파일 `arch` 가 `arm64` 다. amd64 러너로 옮기면 기준을 그 러너 이미지에서 다시 뽑아야 하고 이 ADR 을 고친다. 공유 그림 렌더러가 저장소 안 글꼴 파일만 읽는지 TASK-0a 가 확인한다. 시스템 글꼴을 읽으면 그 글꼴이 든 이미지를 고르고 N절에 적는다(렌더 코드는 건드리지 않는다).
 > - 뽑기: 새 스크립트 `corepack pnpm --filter @crossfate/web share-image:baseline` 이 `docker run --rm` 으로 그 이미지(`name@digest`)에서 저장소를 마운트해 공유 그림 견본을 렌더하고 위 파일을 쓴다. 컨테이너 밖이나 다른 이미지에서는 쓰지 않고 종료 1 이다(이미지 안에서 환경 변수 `SHARE_IMAGE_BASELINE_IMAGE` 를 스크립트가 넘기고 덤프가 그 값을 기록한다).
 > - CI 일치: CIC-0002 job 이 `container.image` 에 같은 `name@digest` 를 쓴다(7절). 필수 게이트 `share image baseline image matches ci` 가 ci.yml 의 CIC-0002 `container.image` 와 기준 파일 `image` 가 같음을 본다.
 > - 견줌 규칙: 공유 그림 인수 시험은 지금 환경이 기준 파일과 같을 때(`platform`·`arch`·`nodeVersion`·`SHARE_IMAGE_BASELINE_IMAGE` 가 모두 같음)만 해시를 견주고, 다르면 해시 견줌을 「환경이 기준과 다름」 사유로 `skipped` 알리며 나머지 단언은 돈다. 하네스가 인수 시험을 로컬에서 돌리면 AC-003 TC 는 래퍼 `corepack pnpm --filter @crossfate/web test:share-image:linux`(같은 이미지에서 그 인수 시험만 `docker run`)로 돌아야 한다.
@@ -89,12 +91,12 @@ packages/narrate/src/type-page-sentences.ts   // ADR-0045 자리. 바뀌는 것�
   export function typePageOverlaps(): readonly TypePageOverlap[]   // 다섯 절 전체. 빈 목록이어야 한다
   export function applyTypePageSentences(shared: readonly string[], locale: NarrateLocale, typeKey: TypeKey, section: TypePageSection, fixes: TypePageFixes): readonly string[]
 
-packages/narrate/src/follow-type-page.ts   // 새 파일(위치는 TASK-0a)
+apps/web/server/result-view/follow-type-page.ts   // 새 파일. narrate 에 두면 의존 방향을 어겨 TASK-0a(PR #888)가 이 자리에 뒀다
   export type ResultSectionId = string
   export const RESULT_SECTION_TYPE_PAGE_SECTION: Readonly<Partial<Record<ResultSectionId, TypePageSection>>>
   export function followTypePageSentences(reading: ResultReading, typeKey: TypeKey): ResultReading
 
-apps/web/components/result/shared-sentences.tsx   // 위치는 TASK-0a 가 결과 구획 본문 컴포넌트 옆으로
+apps/web/components/result-layout/shared-sentences.tsx   // TASK-0a(PR #888)가 결과 구획 본문 컴포넌트 옆에 둔 자리
   export const SHARED_SENTENCES_UX_KEY: 'ux.epic_20261116_i4.02.shared_sentences'
   export interface SentenceRun { start: number; end: number }   // end 는 포함하지 않는다
   export function sharedSentenceRuns(sentences: readonly { source: SentenceSource }[], undivided: boolean): readonly SentenceRun[]
@@ -136,7 +138,7 @@ apps/web/test-support/acceptance-baseline.ts   // 새 파일
 //   'acceptance diff list rows are valid'
 ```
 
-S4a 덧붙임(자리): ADR 은 `packages/narrate/src/type-page-sentences.ts` 를 적었지만 B 의 자리는 `packages/narrate/src/subtypes/type-page-fixes.ts` 다. 그 파일에서 넓힌다. 새 파일 `follow-type-page.ts` 는 같은 `subtypes/` 폴더에 둔다. 결과 구획 본문 컴포넌트 위치는 확인 10 이 정한다. 게이트 시험 가운데 이 task 몫은 `share image baseline node pin` 하나다. 나머지는 TASK-2(한국어)·TASK-3(영어·합침·CI 일치·목록 경로)이 쓴다.
+S4a 덧붙임(자리): ADR 은 `packages/narrate/src/type-page-sentences.ts` 를 적었지만 B 의 자리는 `packages/narrate/src/subtypes/type-page-fixes.ts` 다. 그 파일에서 넓혔다. 스텁 둘의 자리는 위 시그니처 머리 줄(S3 재개 판)과 같다. 게이트 시험 가운데 이 task 몫은 `share image baseline node pin` 하나다. 나머지는 TASK-2(한국어)·TASK-3(영어·합침·CI 일치·목록 경로)이 쓴다.
 
 ## 4. 확인 항목
 

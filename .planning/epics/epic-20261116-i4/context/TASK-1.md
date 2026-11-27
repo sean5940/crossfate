@@ -5,16 +5,22 @@
 
 | 원본(Product) | git_blob |
 |---|---|
-| `decisions/adr/0053-close-i3-carryover-and-ship.md` | c0499e7e7d91dae3421a8d181af072bc12b3c8a7 |
-| `epics/epic-20261116-i4/test-plan.md` | 033bdda57ef427584335ed79190c1913056f854b |
+| `decisions/adr/0053-close-i3-carryover-and-ship.md` | 68394f1fe0940570124877f0c7b5a9e320207e53 |
+| `epics/epic-20261116-i4/test-plan.md` | 2acec075a6769b94fe77149907db7833c1014f62 |
 
-2.4 원문은 `context/TASK-0a.md` 2절 「2.4」 다. TC-003 원문(테스트 계획 2절 그대로):
+2.4 원문은 `context/TASK-0a.md` 2절 「2.4」 다. S3 재개 판이 2.4 이미지 줄에 더한 원문:
+
+> - digest 는 다중 플랫폼 목록이 아니라 linux/arm64 플랫폼 manifest 의 digest 다. TASK-0a(PR #888)가 arm64 이미지에서 뽑았고 amd64 에뮬레이션에서는 esbuild 가 죽어 인수 시험을 돌리지 못했다. CI 는 하네스 로컬(Apple Silicon, arm64)에서 돌므로(integrations 2절 GitHub 줄) CIC-0002 컨테이너도 같은 arm64 manifest 에서 돌고 기준 파일 `arch` 가 `arm64` 다. amd64 러너로 옮기면 기준을 그 러너 이미지에서 다시 뽑아야 하고 이 ADR 을 고친다.
+
+TASK-0a 가 고른 값(`impl/TASK-0a.md` 확인 5): `node:22.23.4-bookworm@sha256:386131d80f111363058fd205ddde9f534fd824ae056aef18f32268433a211c9f`(linux/arm64/v8). 정본은 기준 파일 `apps/web/test-support/__fixtures__/share-image-baseline.json` 의 `image` 칸이다. 이 사본 값과 다르면 기준 파일을 따른다.
+
+TC-003 원문(테스트 계획 2절 그대로):
 
 ### TC-epic-20261116-i4-003 공유 그림 기준 해시 파일이 CI 인수 job 과 같은 digest 고정 Linux 이미지에서 뽑힌 환경을 적고 그 이미지에서 해시가 같으며 다시 뽑으면 파일과 바이트까지 같다
 verifies: AC-epic-20261116-i4-003; oracle: golden
 
 - 전제: `baseline = readShareImageBaseline()`. 이 시험은 `corepack pnpm --filter @crossfate/web test:share-image:linux` 래퍼(같은 이미지에서 `docker run`, `SHARE_IMAGE_BASELINE_IMAGE` 를 넘김)나 CIC-0002 job 컨테이너 안에서 돈다. 머리 단언:
-  - `baseline.image.name` 이 비어 있지 않고 `baseline.image.digest` 가 `sha256:` 뒤 64자 16진수다. `baseline.nodeVersion === PINNED_NODE_VERSION`(`'22.23.4'`)이고 `baseline.os`·`baseline.platform`·`baseline.arch` 가 비어 있지 않으며 `baseline.platform === 'linux'` 다.
+  - `baseline.image.name` 이 비어 있지 않고 `baseline.image.digest` 가 `sha256:` 뒤 64자 16진수다. `baseline.nodeVersion === PINNED_NODE_VERSION`(`'22.23.4'`)이고 `baseline.os`·`baseline.platform`·`baseline.arch` 가 비어 있지 않으며 `baseline.platform === 'linux'`·`baseline.arch === 'arm64'` 다(ADR-0053 2.4 의 linux/arm64 manifest. 러너를 바꾸면 ADR 과 함께 고친다).
   - `baseline.hashes` 의 견본 id 가 F 의 결과 공유 그림과 `SUBTYPE_REGRESSION_PAIRS` 의 궁합 공유 그림을 모두 담고 값이 64자 소문자 16진수다.
   - 파일 바이트가 키 정렬·2칸 들여쓰기·끝 개행 꼴이다(`JSON.stringify(sortKeys(parsed), null, 2) + '\n'` 과 같다).
 - 동작: (가) `.github/workflows/ci.yml` 의 job `cic-0002-acceptance` 블록 글에서 `container` 의 `image` 값과 job `env` 의 `SHARE_IMAGE_BASELINE_IMAGE` 값을 읽는다(YAML 을 파싱하지 않고 그 job 블록을 훑는다). (나) `currentShareImageEnv()` 와 `shareImageEnvMatches(baseline, env)` 를 부른다. (다) 결과·궁합 공유 그림 응답 바이트 sha256 을 지금 판에서 만든다. (라) `dumpShareImageBaseline()` 을 불러 직렬화 문자열을 얻는다.
