@@ -19,7 +19,7 @@ const KEY = (element: string) =>
 const GRADE_NAMES = ["대운", "중운", "소운", "보통", "소흉", "중흉", "대흉"];
 
 describe("결과 찾을 수 없음 화면", () => {
-  it("주소를 주지 않고 그리면 제목·안내·뽑기 화면 링크 셋만 나오고 링크가 뽑기 화면으로 간다", () => {
+  it("주소를 주지 않고 그리면 서비스 이름 줄 아래 제목·안내·뽑기 화면 링크 셋만 나오고 링크가 뽑기 화면으로 간다", () => {
     const { container } = render(<OmikujiResultNotFound />);
 
     const keys = [...container.querySelectorAll("[data-ux-key]")].map((node) => node.getAttribute("data-ux-key"));
@@ -28,7 +28,10 @@ describe("결과 찾을 수 없음 화면", () => {
     const titles = container.querySelectorAll("h1");
     expect(titles).toHaveLength(1);
     expect(titles[0]?.textContent).toBe(OMIKUJI_RESULT_COPY_KO.notFoundTitle);
-    expect(container.querySelectorAll("p")).toHaveLength(1);
+    const paragraphs = container.querySelectorAll("p");
+    expect(paragraphs).toHaveLength(2);
+    expect(paragraphs[0]?.textContent).toBe("교차운세");
+    expect((paragraphs[0] as Element).compareDocumentPosition(titles[0] as Element) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
     const links = container.querySelectorAll("a");
     expect(links).toHaveLength(1);
     expect(links[0]?.textContent).toBe(OMIKUJI_RESULT_COPY_KO.notFoundLink);

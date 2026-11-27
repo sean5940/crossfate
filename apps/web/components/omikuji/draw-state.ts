@@ -91,6 +91,11 @@ function reachLoading(state: DrawPageState, input: OmikujiInput, newRequestKey: 
   return { ...state, phase: "loading", input, requestKey: newRequestKey?.() ?? null };
 }
 
+/** 남은 횟수를 다 써 막힌 순간 지난 결과 링크로 포커스를 옮길지 정한다 (ADR-0052 2.3). 뽑기 요청이 소진 응답을 받았을 때만 옮긴다. */
+export function shouldFocusLastResult(prev: DrawPhase, next: DrawPhase): boolean {
+  return prev === "loading" && next === "exhausted";
+}
+
 /** max(shakeGauge, holdGauge) */
 export function gaugeValue(state: DrawPageState): number {
   return Math.max(state.shakeGauge, state.holdGauge);

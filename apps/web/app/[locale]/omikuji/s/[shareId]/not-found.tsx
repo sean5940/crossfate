@@ -9,5 +9,9 @@ import { OmikujiShareNotFound } from "@/components/omikuji/OmikujiShareNotFound"
 import { omikujiPath } from "@/server/omikuji/paths";
 
 export default function NotFound(): JSX.Element {
-  return <OmikujiShareNotFound copy={OMIKUJI_SHARED_COPY_KO} drawHref={omikujiPath()} />;
+  return (
+    <div data-calm="true">
+      <OmikujiShareNotFound copy={OMIKUJI_SHARED_COPY_KO} drawHref={omikujiPath()} />
+    </div>
+  );
 }

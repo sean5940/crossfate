@@ -7,15 +7,14 @@
 
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { JSX } from "react";
 
 import { CALM_WRAP } from "@/components/omikuji/calm";
 import { OMIKUJI_DRAW_COPY_KO } from "@/components/omikuji/copy";
 import { OmikujiDrawPanelKo } from "@/components/omikuji/OmikujiDrawPanel";
+import { OmikujiServiceNameLine } from "@/components/omikuji/OmikujiServiceNameLine";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
-import { localePath } from "@/i18n/config";
 import { pageContext } from "@/i18n/server";
 import { kstDateKey } from "@/server/fortune-calendar/kst-period";
 import { getDrawStore, remainingFor } from "@/server/omikuji/draw-store";
@@ -52,7 +51,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 }
 
 export default async function OmikujiPage({ params }: Params): Promise<JSX.Element> {
-  const { ui } = await resolveKo(params);
+  await resolveKo(params);
   const cookieValue = (await cookies()).get(DRAW_TOKEN_COOKIE)?.value;
   const token = cookieValue === undefined ? null : readDrawToken(`${DRAW_TOKEN_COOKIE}=${cookieValue}`);
   const today = kstDateKey(new Date());
@@ -60,12 +59,10 @@ export default async function OmikujiPage({ params }: Params): Promise<JSX.Eleme
   const ld = webPageJsonLdBlock(findPublicPage("omikuji"), "ko", COPY.intro);
 
   return (
-    <main className="mx-auto w-full max-w-md px-6 pt-14 sm:px-8 sm:pt-20">
+    <main data-calm="true" className="mx-auto w-full max-w-md px-6 pt-14 sm:px-8 sm:pt-20">
+      <OmikujiServiceNameLine />
       {ld && <JsonLdScript json={ld} />}
-      <Link href={localePath("ko", "/")} className="font-display text-xs text-[var(--color-gold-soft)]">
-        {ui.meta.brand}
-      </Link>
-      <h1 data-ux-key={`${UX}page_title`} className={`mt-4 ${CALM_WRAP} font-display text-3xl font-bold`}>
+      <h1 data-ux-key={`${UX}page_title`} className={`${CALM_WRAP} font-display text-3xl font-bold`}>
         {COPY.title}
       </h1>
       <p className={`mt-3 ${CALM_WRAP} text-base leading-relaxed text-[var(--color-muted)]`}>{COPY.intro}</p>

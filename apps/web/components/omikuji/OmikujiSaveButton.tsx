@@ -21,7 +21,7 @@ import { TrackOnFirstView } from "@/components/analytics/TrackOnFirstView";
 import { trackEvent } from "@/lib/analytics/client";
 import type { OmikujiGrade } from "@/server/omikuji/grades";
 
-import { CALM_WRAP } from "./calm";
+import { CALM_PRIMARY, CALM_WRAP } from "./calm";
 import type { OmikujiResultCopy } from "./copy";
 import { SAVE_NOTE_MARGIN_CLASS, saveStatusMarginClass } from "./save-gap";
 import { saveShareImage } from "./share-image";
@@ -80,7 +80,7 @@ export function OmikujiSaveButton(props: {
           data-ux-key={uxKeyE20261119I2("02", "save_image")}
           aria-disabled={busy}
           onClick={onClick}
-          className={`flex min-h-12 w-full items-center justify-center rounded-full bg-[var(--color-gold)] px-6 text-base font-bold text-[var(--color-card)] ${CALM_WRAP} aria-disabled:opacity-60`}
+          className={`${CALM_PRIMARY} ${CALM_WRAP} aria-disabled:bg-[var(--color-ink-soft)] aria-disabled:text-[var(--color-muted)]`}
         >
           {busy ? copy.saveBusy : copy.saveButton}
         </button>
