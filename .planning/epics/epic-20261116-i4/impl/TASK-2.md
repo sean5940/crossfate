@@ -92,3 +92,5 @@ superseded-by: null
 - 결정 기록(시험 수정 요청): `integration_test/acceptance/epic-20261116/subtype-screen.test.ts`(TC-epic-20261116-002)의 `undividedTexts` 묶음이 나눌 수 없는 대유형 결과의 성격·재물 글을 바꾸기 전 기준 파일과 글자로 견준다(184·186·188행). ADR-0053 2.2·task 1절은 이 결과가 유형 페이지 새 문장을 따르게 했다. 같은 시험의 `diffUndivided` 묶음(고친 위치만 허용)은 0건이다. 탐침으로 `undividedTexts` 를 비우면 그 시험이 green 이었고 탐침은 지웠다.
 - 기존 인수 시험 대조(V5): 실패 20건 가운데 `baseline-red.json` 의 17건은 그대로이고 밖의 셋은 위 스냅숏(TC-seo-geo-aeo-015, 다시 뽑아 green)·옛 꼴 읽기 회귀(TC-ad-open-global-007, 고쳐 green)·시험 수정 요청(TC-epic-20261116-002)이다.
 - 참고: TC-001(TASK-3 몫)을 돌리면 영어 겹침·영어 기록 칸과 (바) 가 red 다. (바) 는 위 미결 사안 둘째 줄이다.
+
+- 결정 기록 (2026-11-27, 하네스): `integration_test/acceptance/epic-20261116/subtype-screen.test.ts` 은 낡았거나 테스트 계획과 달라 이 task 구현 위에서 red 였다. 엔지니어 쓰기 범위 밖이라 이 PR 에서 바꾸지 않았고 QA 시험 수정 task TASK-4(PR #893)가 테스트 계획대로 고쳐 에픽 브랜치에 머지했다. 이 브랜치에 에픽 브랜치를 합쳤고 V 판정은 합친 코드에서 다시 돈 검증 결과를 따른다 <!-- test-fix: TASK-4 -->
