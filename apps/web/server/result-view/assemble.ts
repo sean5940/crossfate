@@ -200,7 +200,9 @@ export function assembleResultBody(input: {
   });
   const personalitySubtypeRuns = subtypeRunsOf(personalitySentences, "subtype_personality", runEdgesOf(personalityRuns));
   // 나눌 수 없는 대유형의 ko·en 결과만 공용 문장을 유형 페이지 문장으로 따르므로(`followTypePageSentences`) 그때만 묶음을 둔다.
-  const undivided = reading.subtype.axis === null && (reading.locale === "ko" || reading.locale === "en");
+  // 세부형 칸이 생기기 전 꼴로 만든 읽기(시험 픽스처)에는 `subtype` 이 없어 나눌 수 있는 대유형처럼 묶음 없이 둔다.
+  const subtype = reading.subtype as ResultReading["subtype"] | undefined;
+  const undivided = subtype?.axis === null && (reading.locale === "ko" || reading.locale === "en");
   const sharedRunsOf = (sectionId: string, sentences: readonly ReadingSentence[]): readonly SentenceRun[] =>
     RESULT_SECTION_TYPE_PAGE_SECTION[sectionId] === undefined ? [] : sharedSentenceRuns(sentences, undivided);
   const personalitySharedRuns = sharedRunsOf(PERSONALITY_SECTION_ID, personalitySentences);

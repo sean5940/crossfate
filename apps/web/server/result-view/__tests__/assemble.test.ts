@@ -751,3 +751,30 @@ describe("luck-deep 진입을 보일지", () => {
     ]);
   });
 });
+
+describe("공용 문장 묶음 구간(ADR-0053 2.2)", () => {
+  const domainSentence = (verdict: string, slot: number): ReadingSentence => ({ text: `${verdict}${slot}`, source: { system: "domain", verdict, slot } });
+  const domainC = {
+    id: "domain_c",
+    title: "애정",
+    kind: "sentences" as const,
+    sentences: [domainSentence("C_negative", 0), domainSentence("C_negative", 1)],
+  };
+
+  it("나눌 수 없는 대유형 결과의 대응표 구획에 묶음 구간이 실린다", () => {
+    const reading = readingWith(1, {
+      sections: [domainC],
+      subtype: { code: "t03-1", typeKey: "발산-축적-속전-심화-만기", n: 1, axis: null },
+    });
+
+    expect(assemble(reading).sections.find((section) => section.id === "domain_c")).toMatchObject({ sharedRuns: [{ start: 0, end: 2 }] });
+  });
+
+  it("세부형 칸이 없는 옛 꼴 읽기도 던지지 않고 묶음 구간이 없다", () => {
+    const reading = { ...readingWith(1, { sections: [domainC] }), subtype: undefined } as unknown as ResultReading;
+
+    const section = assemble(reading).sections.find((item) => item.id === "domain_c");
+    expect(section).toBeDefined();
+    expect(section).not.toHaveProperty("sharedRuns");
+  });
+});
