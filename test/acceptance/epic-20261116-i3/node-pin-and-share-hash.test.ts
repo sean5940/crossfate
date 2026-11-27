@@ -15,7 +15,8 @@ import { resolve } from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { LOCALES, REPO_ROOT } from "../../../integration_test/acceptance/epic-20261116-i3/support/heads";
-import { afterRegression, enableBaseRenderEnv } from "../../../integration_test/acceptance/epic-20261116-i3/support/regression-after";
+import { enableBaseRenderEnv, regressionRenderer } from "../../../integration_test/acceptance/epic-20261116-i3/support/regression-after";
+import { baselineShareHashes, currentShareHashesFor, diffShareHashes } from "../../../integration_test/acceptance/epic-20261116-i4/support/acceptance-share-hash";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
@@ -83,10 +84,12 @@ describe("고정 Node 판과 공유 그림 해시", () => {
     expect(existsSync(pinPath), "머리: 고정 판 파일 .nvmrc 가 있다").toBe(true);
     const pinFile = existsSync(pinPath) ? readFileSync(pinPath, "utf8").replace(/\r?\n/g, "").trim().replace(/^v/, "") : "";
     expect(pinFile, "머리: .nvmrc 정리한 내용").toBe(PINNED_NODE_VERSION);
-    const personalHashes = fixtures.flatMap((fixture) => LOCALES.map((locale) => before.personal[fixture.id]?.[locale]?.shareImageSha256));
+    // 공유 그림 해시는 기준 파일 칸(`shareImageSha256`)이 아니라 `share-image-baseline.json` 의 `hashes` 에서 읽는다(ADR-0053 2.3).
+    const baseHashes = await baselineShareHashes();
+    const personalHashes = fixtures.flatMap((fixture) => LOCALES.map((locale) => baseHashes[`personal.${fixture.id}.${locale}`]));
     const personalHashCells = personalHashes.filter((hash) => typeof hash === "string").length;
     expect(personalHashCells, "머리: 개인 공유 그림 해시를 담는 픽스처 칸 수").toBeGreaterThanOrEqual(1);
-    const compatHashes = SUBTYPE_REGRESSION_PAIRS.flatMap((pair) => LOCALES.map((locale) => before.compat[pair.id]?.[locale]?.shareImageSha256));
+    const compatHashes = SUBTYPE_REGRESSION_PAIRS.flatMap((pair) => LOCALES.map((locale) => baseHashes[`compat.${pair.id}.${locale}`]));
     const compatHashCells = compatHashes.filter((hash) => typeof hash === "string").length;
     expect(compatHashCells, "머리: 궁합 공유 그림 해시를 담는 짝 칸 수").toBeGreaterThanOrEqual(1);
 
@@ -105,26 +108,9 @@ describe("고정 Node 판과 공유 그림 해시", () => {
     expect(pinnedBy(acceptance), "cic-0002-acceptance 가 쓰는 Node 판").toBe(PINNED_NODE_VERSION);
 
     // 동작 (다): 지금 판에서 공유 그림 해시를 다시 만들어 기준과 견준다. linux 실행기에서는 건너뛰지 않는다.
-    const after = await afterRegression();
-    const mismatched: string[] = [];
-    let compared = 0;
     // 기준 칸이 없는 자리는 양쪽이 모두 없어 같아 보일 수 있다. 기준 해시가 있는 칸만 견준 칸으로 센다.
-    for (const fixture of fixtures) {
-      for (const locale of LOCALES) {
-        const base = before.personal[fixture.id]?.[locale]?.shareImageSha256;
-        if (typeof base !== "string") continue;
-        compared += 1;
-        if (after.personal[fixture.id]?.[locale]?.shareImageSha256 !== base) mismatched.push(`개인 ${fixture.id} ${locale}`);
-      }
-    }
-    for (const pair of SUBTYPE_REGRESSION_PAIRS) {
-      for (const locale of LOCALES) {
-        const base = before.compat[pair.id]?.[locale]?.shareImageSha256;
-        if (typeof base !== "string") continue;
-        compared += 1;
-        if (after.compat[pair.id]?.[locale]?.shareImageSha256 !== base) mismatched.push(`궁합 ${pair.id} ${locale}`);
-      }
-    }
+    const compared = Object.keys(baseHashes).length;
+    const mismatched = diffShareHashes(baseHashes, await currentShareHashesFor(Object.keys(baseHashes), await regressionRenderer()));
     expect(compared, "견준 공유 그림 칸 수가 0 이 아니다").toBeGreaterThan(0);
 
     const skipHashCompare = process.platform !== "linux" && process.platform !== before.platform;
