@@ -6,9 +6,11 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-import type { TypeKey } from "@crossfate/axes";
+import { TYPE_KEYS } from "@crossfate/axes";
 import { describe, expect, it } from "vitest";
 
+import { isDividedType } from "../../../../packages/axes/src/subtypes";
+import { typePageSentences } from "../../../../packages/narrate/src/subtypes/type-page-fixes";
 import { sharedSentenceRuns } from "../../components/result-layout/shared-sentences";
 import { PERSONALITY_SECTION_ID } from "../../server/result-view/assemble";
 import { RESULT_SECTION_TYPE_PAGE_SECTION, followTypePageSentences } from "../../server/result-view/follow-type-page";
@@ -56,7 +58,7 @@ const EXPORT_TABLE: readonly (readonly [string, readonly (readonly [string, Stat
     [
       ["ResultSectionId", "타입"],
       ["RESULT_SECTION_TYPE_PAGE_SECTION", "실제"],
-      ["followTypePageSentences", "스텁"],
+      ["followTypePageSentences", "실제"],
     ],
   ],
   [
@@ -64,7 +66,7 @@ const EXPORT_TABLE: readonly (readonly [string, readonly (readonly [string, Stat
     [
       ["SHARED_SENTENCES_UX_KEY", "실제"],
       ["SentenceRun", "타입"],
-      ["sharedSentenceRuns", "스텁"],
+      ["sharedSentenceRuns", "실제"],
     ],
   ],
   [
@@ -109,7 +111,7 @@ describe("ADR-0053 6절 공개 이름", () => {
   });
 });
 
-describe("ADR-0053 스텁", () => {
+describe("ADR-0053 대응표와 따름·묶음", () => {
   it("RESULT_SECTION_TYPE_PAGE_SECTION 의 구획 id 다섯이 결과 구획 id 와 같다", () => {
     // 영역 구획 id 는 `result-reading.ts` 의 비공개 표 값이라 글자 그대로 적었다.
     const resultSectionIds = [PERSONALITY_SECTION_ID, "domain_c", "domain_d", WEALTH_SECTION_ID, "domain_e"];
@@ -124,16 +126,32 @@ describe("ADR-0053 스텁", () => {
     });
   });
 
-  it("followTypePageSentences 스텁은 받은 읽기를 그대로 돌려준다", () => {
-    const reading = { sections: [] } as unknown as ResultReading;
+  it("followTypePageSentences 는 나눌 수 있는 대유형 읽기를 그대로 돌려준다", () => {
+    const divided = TYPE_KEYS.find(isDividedType)!;
+    const reading = { locale: "ko", sections: [], personality: { features: [], others: [] } } as unknown as ResultReading;
 
-    expect(followTypePageSentences(reading, "발산-순환-속전-확장-만기" as TypeKey)).toBe(reading);
+    expect(followTypePageSentences(reading, divided)).toBe(reading);
   });
 
-  it("sharedSentenceRuns 스텁은 빈 목록이다", () => {
-    const sentences = [{ source: { system: "type", verdict: "positive", slot: 0 } }] as unknown as Parameters<typeof sharedSentenceRuns>[0];
+  it("followTypePageSentences 는 나눌 수 없는 대유형의 유형 단위 문장 글을 유형 페이지 문장으로 바꾼다", () => {
+    const undivided = TYPE_KEYS.find((typeKey) => !isDividedType(typeKey))!;
+    const source = { system: "domain", verdict: "C_positive", slot: 1 };
+    const reading = {
+      locale: "ko",
+      personality: { features: [], others: [] },
+      sections: [{ id: "domain_c", kind: "sentences", title: "애정", sentences: [{ text: "옛 글", source }] }],
+    } as unknown as ResultReading;
 
-    expect(sharedSentenceRuns(sentences, true)).toEqual([]);
+    const followed = followTypePageSentences(reading, undivided);
+    const section = followed.sections[0] as { sentences: readonly { text: string; source: unknown }[] };
+
+    expect(section.sentences).toEqual([{ text: typePageSentences(undivided, "love", "ko")[1], source }]);
+  });
+
+  it("sharedSentenceRuns 는 나눌 수 있는 대유형이면 빈 목록이고 나눌 수 없는 대유형이면 유형 단위 문장 구간을 낸다", () => {
+    const sentences = [{ source: { system: "domain", verdict: "C_positive", slot: 0 } }];
+
     expect(sharedSentenceRuns(sentences, false)).toEqual([]);
+    expect(sharedSentenceRuns(sentences, true)).toEqual([{ start: 0, end: 1 }]);
   });
 });

@@ -14,6 +14,7 @@
  * 성격 특징에 세부형 문장이 없는 픽스처의 반응 항목, 유형 페이지 다섯 절 문장 목록(고친 위치 밖), 유형 페이지 메타(`typePageMeta`),
  * 유형 페이지 `data-ux-key` 목록(`typePageUxKeys`), 나눌 수 있는 대유형의 `subtypeSections`, 그 밖 칸이 다르면 그 경로를 내고 종료 코드 1 이다.
  * `--check-all` 은 거기에 모든 픽스처의 `subtypeSections`·`reactionItems` 까지 견준다. 문장을 바꾸기 전에만 종료 코드 0 이다.
+ * 예외로 나눌 수 없는 대유형 픽스처의 `subtypeSections` 는 통째로 견주지 않고 `diffUndivided` 가 유형 페이지 고친 위치만 허용해 본다(ADR-0053 2.3).
  *
  * 궁합·유형 페이지는 평 node 로 그려야 해서 시험이 `vi.mock` 으로 하는 일을 `ops/subtype-render-hook.mjs` 가 모듈 해석 단계에서 한다.
  * 그리는 쪽은 `ops/subtype-plain-renderer.ts` 이고 유형 페이지 메타는 `ops/subtype-type-page-meta.ts` 가,
@@ -110,11 +111,14 @@ export function diffPathsOf(
     ...regression.diffDividedSections(before, after, fixtures),
   ];
   if (all) {
+    // 나눌 수 없는 대유형 픽스처의 성격·재물 문장은 유형 페이지 새 문장을 따라 바뀔 수 있다. 그 칸은 `diffUndivided` 가 고친 위치만 허용해 견준다(ADR-0053 2.3).
+    const undividedIds = new Set(fixtures.filter((fixture) => fixture.kind === "undivided").map((fixture) => fixture.id));
     for (const id of new Set([...Object.keys(before.personal), ...Object.keys(after.personal)])) {
       for (const locale of new Set([...Object.keys(before.personal[id] ?? {}), ...Object.keys(after.personal[id] ?? {})])) {
         const left = before.personal[id]?.[locale];
         const right = after.personal[id]?.[locale];
         for (const field of ["subtypeSections", "reactionItems"] as const) {
+          if (field === "subtypeSections" && undividedIds.has(id)) continue;
           if (JSON.stringify(left?.[field]) !== JSON.stringify(right?.[field])) paths.push(`personal.${id}.${locale}.${field}`);
         }
       }
