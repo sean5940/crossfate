@@ -33,7 +33,7 @@ status: active
 | batch | 테스트 | 결과 |
 |---|---|---|
 | 1 | `integration_test/acceptance/epic-20261116/subtype-screen.test.ts` › TC-epic-20261116-002 | green |
-| 1 | `integration_test/acceptance/epic-20261116-i4/acceptance-baseline.test.ts`(TC-epic-20261116-i4-004 목록 검사) | 아래 |
+| 1 | `integration_test/acceptance/epic-20261116-i4/acceptance-baseline.test.ts`(TC-epic-20261116-i4-004 목록 검사) | green(커밋 67846bc2 뒤 `--only` 래퍼, `GATE_PARTIAL_RESULT=green`) |
 
 - V1 바꾼 줄과 따른 계획 원문:
   - `undividedTexts` 의 재물·성격 견줌(`followsBase`) → `context/TASK-0d.md` 54행 TC-epic-20261116-i4-002 「나눌 수 없는 대유형 결과에서 `before` 와 글이 다른 문장은 모두 `isTypeSentenceSource` 가 참이고 그 유형 `typePageSentences(typeKey, s, locale)` 의 어느 절 문장과 같다(AC-001 이 다루는 문장 밖은 같다)」. 근거 설계는 `context/TASK-2.md` 2.2 「출처·순서·문장 수는 그대로다」.
@@ -43,4 +43,6 @@ status: active
   - `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base origin/feat/epic-20261116-i4-TASK-2 --only integration_test/acceptance/epic-20261116/subtype-screen.test.ts` → `GATE_PARTIAL_RESULT=green checks=1 sha=ccddbfde files=1`
   - 고치기 전 red 는 TASK-2 구현 문서 6절 결정 기록(같은 가지, `undividedTexts` 를 비우면 green)이 남겼다.
   - 골든: 이 시험은 골든 파일을 쓰지 않아 다시 뽑을 것이 없다.
+- 전체 게이트: `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base origin/feat/epic-20261116-i4-TASK-2` → `GATE_VERIFY_RESULT=green checks=5 sha=67846bc2`(설치·단위 시험·타입·린트·빌드).
+- 리뷰: 변경필요 0. 허용 범위가 「그 유형 페이지의 어느 절 문장」이라 같은 자리·같은 순번까지는 보지 않는다. 계획 54행 표현 그대로라 두었다.
 - V3 변경 파일: 2절 셋. task V3 목록보다 `acceptance-diff.md` 하나가 많다(1절 판정).
