@@ -12,9 +12,10 @@ import { afterAll, describe, expect, it, vi } from "vitest";
 
 import { TYPE_KEYS } from "@crossfate/axes";
 
+import * as regression from "../../../test-support/subtype-regression";
 import { PINNED_NODE_VERSION } from "../../../test-support/subtype-regression";
 import type { SubtypeRegressionBase } from "../../../test-support/subtype-regression";
-import { isGuardExempt, main } from "../../dump-subtype-regression";
+import { diffPathsOf, isGuardExempt, main } from "../../dump-subtype-regression";
 
 vi.setConfig({ testTimeout: 120_000, hookTimeout: 120_000 });
 
@@ -26,7 +27,7 @@ const SHA = "e5642f19b8542d51782f4f6e2f53b55c8b6a25f1";
 /** 시험을 돌리는 머신의 Node 판과 상관없이 가드를 통과하는 판이다. */
 const pinnedNode = () => PINNED_NODE_VERSION;
 
-const emptySentences = { personality: [], wealth: [] };
+const emptySentences = { personality: [], love: [], career: [], wealth: [], flow: [] };
 const emptyLocale = Object.fromEntries(TYPE_KEYS.map((typeKey) => [typeKey, emptySentences])) as unknown as SubtypeRegressionBase["typePageSentences"]["ko"];
 
 const emptyBase = (baseCommit: string): SubtypeRegressionBase => ({
@@ -41,6 +42,15 @@ const emptyBase = (baseCommit: string): SubtypeRegressionBase => ({
   typePages: {},
   typePageSentences: { ko: emptyLocale, en: emptyLocale },
   typePageMeta: { ko: {}, en: {} },
+  typePageUxKeys: { ko: {}, en: {} },
+  analyticsEventParams: {
+    type_page_view: [],
+    calc_start: [],
+    result_view: [],
+    trait_feedback: [],
+    checkout_view: [],
+    purchase_button_click: [],
+  },
   acceptanceTestSha256: {},
   subAxisIds: [],
   typeKeys: [],
@@ -192,6 +202,24 @@ describe("dump-subtype-regression --check", () => {
     const result = await main(["--check", "--check-all"], { checkPaths: async () => [] });
 
     expect(result.exitCode).toBe(1);
+  });
+
+  describe("유형 페이지 Key 목록", () => {
+    const before = emptyBase(SHA);
+    const changedKeys: SubtypeRegressionBase = { ...before, typePageUxKeys: { ko: { [TYPE_KEYS[0]!]: ["ux.a"] }, en: {} } };
+
+    it("--check 가 Key 목록이 다르면 그 경로를 내고 종료 1 이다", async () => {
+      const result = await main(["--check"], { checkPaths: async (all) => diffPathsOf(regression, before, changedKeys, [], all) });
+
+      expect(result.exitCode).toBe(1);
+      expect(result.lines).toContain(`  typePageUxKeys.ko.${TYPE_KEYS[0]}`);
+    });
+
+    it("--check 가 Key 목록이 같으면 종료 0 이다", async () => {
+      const result = await main(["--check"], { checkPaths: async (all) => diffPathsOf(regression, changedKeys, changedKeys, [], all) });
+
+      expect(result.exitCode).toBe(0);
+    });
   });
 
   it("--check 에 기준 파일을 쓰는 인자를 더하면 종료 코드 1 이고 기준 파일을 쓰지 않는다", async () => {

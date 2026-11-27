@@ -9,7 +9,8 @@ import { TYPE_KEYS, computeAxes, type TypeKey } from "@crossfate/axes";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { isDividedType } from "../../../../packages/axes/src/subtypes";
-import type { TypePageFixes } from "../../../../packages/narrate/src/subtypes/type-page-fixes";
+import type { TypePageFixes, TypePageSection } from "../../../../packages/narrate/src/subtypes/type-page-fixes";
+import type { SentenceSource } from "../../server/result-view/result-reading-source";
 import { isTypeSentenceSource } from "../../server/result-view/subtypes";
 import {
   PINNED_NODE_VERSION,
@@ -20,9 +21,11 @@ import {
   diffOutsideSubtype,
   diffTypePageFixes,
   diffTypePageMeta,
+  diffTypePageUxKeys,
   diffUndivided,
   diffUnchangedReactions,
   typePageBodyOutsideSections,
+  TYPE_PAGE_SECTIONS,
   type RegressionRenderer,
   type SubtypeRegressionBase,
   type TypePageMetaEntry,
@@ -136,6 +139,76 @@ describe("diffUndivided", () => {
     const { id } = ofKind("subtype-trait")();
 
     expect(diffUndivided(base, withChanged(id, "subtypeSections"))).toEqual([]);
+  });
+});
+
+describe("diffUndivided 대응표 구획(애정·직업·흐름)", () => {
+  const FOLLOWED = [
+    ["domain_c", "love"],
+    ["domain_d", "career"],
+    ["domain_e", "flow"],
+  ] as const;
+
+  /** 나눌 수 없는 대유형 픽스처의 애정·직업·흐름 구획 가운데 `pick` 이 고른 문장이 있는 첫 구획과 그 문장 자리다. */
+  function findSentence(pick: (source: SentenceSource, section: TypePageSection) => boolean) {
+    const { id, typeKey } = undividedFixture();
+    for (const [sectionId, section] of FOLLOWED) {
+      const list = base.personal[id]!.ko!.otherSections[sectionId] ?? [];
+      const index = list.findIndex((item) => pick(item.source, section));
+      if (index !== -1) return { id, typeKey, sectionId, section, index, slot: list[index]!.source.slot };
+    }
+    throw new Error("나눌 수 없는 대유형 픽스처의 애정·직업·흐름 구획에 고른 문장이 없다");
+  }
+
+  function changedOther(id: string, sectionId: string, index: number, text: string): SubtypeRegressionBase {
+    const copy = clone();
+    copy.personal[id]!.ko!.otherSections[sectionId]![index]!.text = text;
+    return copy;
+  }
+
+  it("유형 단위 문장이 그 위치의 새 글로 바뀌면 빈 목록이다", () => {
+    const { id, typeKey, sectionId, section, index, slot } = findSentence((source, section) => isTypeSentenceSource(source, section));
+    const fixes: TypePageFixes = { ko: { [typeKey]: { [section]: { [slot]: "새로 쓴 영역 문장" } } }, en: {} };
+
+    expect(diffUndivided(base, changedOther(id, sectionId, index, "새로 쓴 영역 문장"), fixes)).toEqual([]);
+  });
+
+  it("새 문장 기록이 비어 있으면 같은 변경에서 그 구획의 경로를 낸다", () => {
+    const { id, sectionId, index } = findSentence((source, section) => isTypeSentenceSource(source, section));
+
+    expect(diffUndivided(base, changedOther(id, sectionId, index, "새로 쓴 영역 문장"), NO_FIXES)).toEqual([
+      `personal.${id}.ko.otherSections.${sectionId}`,
+    ]);
+  });
+
+  it("유형 단위 문장이 아닌 문장이 바뀌면 그 자리에 새 글 기록이 있어도 경로를 낸다", () => {
+    const { id, typeKey, sectionId, section, index, slot } = findSentence(
+      (source, section) => !isTypeSentenceSource(source, section),
+    );
+    const fixes: TypePageFixes = { ko: { [typeKey]: { [section]: { [slot]: "새로 쓴 영역 문장" } } }, en: {} };
+
+    expect(diffUndivided(base, changedOther(id, sectionId, index, "새로 쓴 영역 문장"), fixes)).toEqual([
+      `personal.${id}.ko.otherSections.${sectionId}`,
+    ]);
+  });
+
+  it("diffOutsideSubtype 은 나눌 수 없는 대유형의 대응표 구획 변경을 diffUndivided 에 넘기고 다른 구획 변경은 그대로 잡는다", () => {
+    const { id, sectionId, index } = findSentence((source, section) => isTypeSentenceSource(source, section));
+
+    expect(diffOutsideSubtype(base, changedOther(id, sectionId, index, "새로 쓴 영역 문장"))).toEqual([]);
+
+    const otherSection = clone();
+    otherSection.personal[id]!.ko!.otherSections.year_fortune![0]!.text = "바뀐 올해 문장";
+    expect(diffOutsideSubtype(base, otherSection)).toEqual([`personal.${id}.ko.otherSections`]);
+  });
+
+  it("나눌 수 있는 대유형 픽스처의 애정 구획 변경은 diffOutsideSubtype 이 그대로 잡는다", () => {
+    const { id } = ofKind("subtype-trait")();
+    const copy = clone();
+    copy.personal[id]!.ko!.otherSections.domain_c![0]!.text = "바뀐 애정 문장";
+
+    expect(diffOutsideSubtype(base, copy)).toEqual([`personal.${id}.ko.otherSections`]);
+    expect(diffUndivided(base, copy)).toEqual([]);
   });
 });
 
@@ -267,6 +340,63 @@ describe("diffTypePageFixes", () => {
 
     expect(diffTypePageFixes(base, copy, NO_FIXES)).toEqual([`typePageSentences.en.${first}.personality`]);
   });
+
+  it("diffTypePageFixes 다섯 절: 애정 절 한 칸을 바꾼 사본이 빈 목록이 아니다", () => {
+    const copy = clone();
+    copy.typePageSentences.ko[first]!.love[2] = "바뀐 애정 문장";
+
+    expect(diffTypePageFixes(base, copy, NO_FIXES)).toEqual([`typePageSentences.ko.${first}.love.2`]);
+  });
+
+  it("직업·흐름 절 겹치던 fixes 위치는 통과한다", () => {
+    const before = clone();
+    before.typePageSentences.ko[first]!.career[0] = "겹치는 직업 문장";
+    before.typePageSentences.ko[second]!.career[0] = "겹치는 직업 문장";
+    before.typePageSentences.ko[first]!.flow[1] = "겹치는 흐름 문장";
+    before.typePageSentences.ko[second]!.flow[1] = "겹치는 흐름 문장";
+    const after = structuredClone(before) as Mutable<SubtypeRegressionBase>;
+    after.typePageSentences.ko[second]!.career[0] = "새 직업 문장";
+    after.typePageSentences.ko[second]!.flow[1] = "새 흐름 문장";
+    const fixes = { ko: { [second]: { career: { 0: "새 직업 문장" }, flow: { 1: "새 흐름 문장" } } }, en: {} } as unknown as TypePageFixes;
+
+    expect(diffTypePageFixes(before, after, fixes)).toEqual([]);
+  });
+
+  it("흐름 절 길이가 다르면 절 경로를 낸다", () => {
+    const copy = clone();
+    copy.typePageSentences.ko[second]!.flow.push("덧붙은 문장");
+
+    expect(diffTypePageFixes(base, copy, NO_FIXES)).toEqual([`typePageSentences.ko.${second}.flow`]);
+  });
+});
+
+describe("diffTypePageUxKeys", () => {
+  const [first, second] = [TYPE_KEYS[0]!, TYPE_KEYS[1]!];
+
+  /** 로캘 둘의 유형 둘에 Key 목록이 있는 사본이다. */
+  function withKeys(): Mutable<SubtypeRegressionBase> {
+    const copy = clone();
+    for (const locale of ["ko", "en"] as const) {
+      copy.typePageUxKeys[locale][first] = ["ux.a", "ux.b", "ux.a"];
+      copy.typePageUxKeys[locale][second] = ["ux.a", "ux.c"];
+    }
+    return copy;
+  }
+
+  it("diffTypePageUxKeys: 한 칸 바꾼 사본은 경로를 내고 같은 사본은 빈 목록이다", () => {
+    const after = withKeys();
+    after.typePageUxKeys.en[second]![1] = "ux.d";
+
+    expect(diffTypePageUxKeys(withKeys(), withKeys())).toEqual([]);
+    expect(diffTypePageUxKeys(withKeys(), after)).toEqual([`typePageUxKeys.en.${second}`]);
+  });
+
+  it("순서나 중복이 달라도 그 유형의 경로를 낸다", () => {
+    const after = withKeys();
+    after.typePageUxKeys.ko[first]!.pop();
+
+    expect(diffTypePageUxKeys(withKeys(), after)).toEqual([`typePageUxKeys.ko.${first}`]);
+  });
 });
 
 describe("diffTypePageMeta", () => {
@@ -321,11 +451,27 @@ describe("typePageBodyOutsideSections", () => {
   it("긴 문장부터 지우고 공백을 하나로 줄여 두 절 문장을 뺀 나머지를 낸다", () => {
     const sentences = {
       personality: ["짧은 문장", "짧은 문장에 이어지는 긴 문장"],
+      love: [],
+      career: [],
       wealth: ["돈 문장"],
+      flow: [],
     };
     const body = "머리 짧은 문장에 이어지는 긴 문장 가운데 짧은 문장 돈 문장 꼬리";
 
     expect(typePageBodyOutsideSections("ko", TYPE_KEYS[0]!, body, sentences)).toBe("머리 가운데 꼬리");
+  });
+
+  it("typePageBodyOutsideSections 가 다섯 절 문장을 모두 지운다", () => {
+    const sentences = {
+      personality: ["성격 문장"],
+      love: ["애정 문장"],
+      career: ["직업 문장"],
+      wealth: ["재물 문장"],
+      flow: ["흐름 문장"],
+    };
+    const body = "머리 성격 문장 애정 문장 직업 문장 재물 문장 흐름 문장 꼬리";
+
+    expect(typePageBodyOutsideSections("ko", TYPE_KEYS[0]!, body, sentences)).toBe("머리 꼬리");
   });
 });
 
@@ -335,7 +481,7 @@ describe("diffOutsideSubtype 의 유형 페이지 본문", () => {
   /** 두 절 문장 사이사이에 머리·꼬리를 붙인 본문과 그 문장 목록을 `typeKey` 의 ko 칸에 넣은 사본이다. */
   function withPage(personalityTwo: string, tail: string): SubtypeRegressionBase {
     const copy = clone();
-    const sentences = { personality: ["성격 하나", personalityTwo], wealth: ["재물 하나"] };
+    const sentences = { personality: ["성격 하나", personalityTwo], love: [], career: [], wealth: ["재물 하나"], flow: [] };
     copy.typePageSentences.ko[typeKey] = sentences;
     copy.typePages[typeKey]!.ko = `머리 ${sentences.personality.join(" ")} 가운데 ${sentences.wealth.join(" ")} ${tail}`;
     return copy;
@@ -422,6 +568,60 @@ describe("기준 값에 새로 들어간 칸", () => {
         expect(base.typePageSentences[locale][typeKey].wealth, `${locale} ${typeKey}`).toHaveLength(7);
       }
     }
+  });
+
+  it("buildSubtypeRegression: typePageSentences 가 ko·en × 32 유형 × 다섯 절이다", () => {
+    for (const locale of ["ko", "en"] as const) {
+      expect(Object.keys(base.typePageSentences[locale])).toEqual([...TYPE_KEYS]);
+      for (const typeKey of TYPE_KEYS) {
+        expect(Object.keys(base.typePageSentences[locale][typeKey]), `${locale} ${typeKey}`).toEqual([...TYPE_PAGE_SECTIONS]);
+        for (const section of TYPE_PAGE_SECTIONS) {
+          expect(base.typePageSentences[locale][typeKey][section].length, `${locale} ${typeKey} ${section}`).toBeGreaterThan(0);
+        }
+      }
+    }
+  });
+
+  it("analyticsEventParams 가 여섯 이벤트이고 calc_start 는 빈 목록이다", () => {
+    expect(Object.keys(base.analyticsEventParams)).toEqual([
+      "type_page_view",
+      "calc_start",
+      "result_view",
+      "trait_feedback",
+      "checkout_view",
+      "purchase_button_click",
+    ]);
+    expect(base.analyticsEventParams.calc_start).toEqual([]);
+    expect(base.analyticsEventParams.type_page_view).toEqual(["type_key"]);
+    expect(base.analyticsEventParams.result_view).toEqual(["type_key", "type_changed"]);
+  });
+
+  it("개인·궁합 칸에 공유 그림 해시 칸이 없다", () => {
+    const personal = Object.values(base.personal).flatMap((byLocale) => Object.values(byLocale));
+    const compat = Object.values(base.compat).flatMap((byLocale) => Object.values(byLocale));
+
+    expect(personal.length).toBeGreaterThan(0);
+    expect(compat.length).toBeGreaterThan(0);
+    for (const entry of [...personal, ...compat]) expect(entry).not.toHaveProperty("shareImageSha256");
+    expect(compat[0]).toEqual({ bodyText: "궁합 본문" });
+  });
+
+  it("Key 메서드가 없는 렌더러는 typePageUxKeys 를 빈 칸으로 담는다", () => {
+    expect(base.typePageUxKeys).toEqual({ ko: {}, en: {} });
+  });
+
+  it("Key 메서드가 있는 렌더러는 typePageUxKeys 에 로캘 둘 × 유형 32개의 목록을 담는다", async () => {
+    const withKeys: RegressionRenderer = {
+      ...renderer,
+      typePageUxKeys: (typeKey, locale) => Promise.resolve([`ux.${locale}`, typeKey]),
+    };
+
+    const built = await buildSubtypeRegression(withKeys, "test-sha");
+
+    for (const locale of ["ko", "en"] as const) {
+      expect(Object.keys(built.typePageUxKeys[locale])).toEqual([...TYPE_KEYS]);
+    }
+    expect(built.typePageUxKeys.ko[TYPE_KEYS[0]!]).toEqual(["ux.ko", TYPE_KEYS[0]]);
   });
 
   it("메타 메서드가 없는 렌더러는 typePageMeta 를 빈 칸으로 담고 sourceCommit 은 baseCommit 과 같다", () => {

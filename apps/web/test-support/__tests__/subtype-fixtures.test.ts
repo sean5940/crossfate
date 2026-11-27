@@ -11,6 +11,7 @@ import {
   LEGACY_SUBTYPE_RESULTS_PATH,
   PINNED_NODE_VERSION,
   readSubtypeRegressionBase,
+  TYPE_PAGE_SECTIONS,
   type SubtypeRegressionBase,
 } from "../subtype-regression";
 import { SUBTYPE_REGRESSION_PAIRS, subtypeKindFixtures } from "../subtype-sample";
@@ -19,8 +20,8 @@ import { SUBTYPE_REGRESSION_PAIRS, subtypeKindFixtures } from "../subtype-sample
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 
 const REPO_ROOT = fileURLToPath(new URL("../../../..", import.meta.url));
-/** 기준 파일을 뽑은 커밋. 이 증분 TASK-0a 가 epic root 의 `9b92f776` 에서 다시 뽑았다. */
-const BASE_COMMIT = "9b92f77671d0083e414ef3817edd89b7f912c988";
+/** 기준 파일을 뽑은 커밋. 이 증분 TASK-0a 가 epic root 의 `337c2cf9` 에서 다시 뽑았다. */
+const BASE_COMMIT = "337c2cf950f42954e3fd8a2714425a2984e5fd05";
 /** 옛 결과 덤프는 다시 뽑지 않아 앞 증분의 커밋을 그대로 담는다. */
 const LEGACY_BASE_COMMIT = "e5642f19b8542d51782f4f6e2f53b55c8b6a25f1";
 const LOCALES = ["en", "ko"];
@@ -50,13 +51,41 @@ describe("바꾸기 전 기준 파일", () => {
     expect(base.arch).not.toBe("");
   });
 
-  it.each(["ko", "en"] as const)("유형 페이지 문장 칸의 %s 는 유형 키 32개이고 칸마다 성격·재물 문장이 있다", (locale) => {
+  it.each(["ko", "en"] as const)("유형 페이지 문장 칸의 %s 는 유형 키 32개이고 칸마다 다섯 절 문장이 있다", (locale) => {
     expect(Object.keys(base.typePageSentences[locale]).sort()).toEqual([...TYPE_KEYS].sort());
     for (const typeKey of TYPE_KEYS) {
       const entry = base.typePageSentences[locale][typeKey];
-      expect(entry.personality.length, `${locale} ${typeKey} personality`).toBeGreaterThan(0);
-      expect(entry.wealth.length, `${locale} ${typeKey} wealth`).toBeGreaterThan(0);
+      for (const section of TYPE_PAGE_SECTIONS) {
+        expect(entry[section].length, `${locale} ${typeKey} ${section}`).toBeGreaterThan(0);
+      }
     }
+  });
+
+  it("typePageUxKeys 가 ko·en 모두 유형 키 32개이고 비어 있지 않다", () => {
+    for (const locale of ["ko", "en"] as const) {
+      expect(Object.keys(base.typePageUxKeys[locale]).sort(), locale).toEqual([...TYPE_KEYS].sort());
+      for (const typeKey of TYPE_KEYS) {
+        expect(base.typePageUxKeys[locale][typeKey]?.length, `${locale} ${typeKey}`).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it("analyticsEventParams 가 여섯 이벤트이고 calc_start 는 빈 목록이다", () => {
+    expect(Object.keys(base.analyticsEventParams).sort()).toEqual(
+      ["calc_start", "checkout_view", "purchase_button_click", "result_view", "trait_feedback", "type_page_view"],
+    );
+    expect(base.analyticsEventParams.calc_start).toEqual([]);
+    expect(base.analyticsEventParams.type_page_view.length).toBeGreaterThan(0);
+  });
+
+  it("개인·궁합 칸에 공유 그림 해시 칸이 없다", () => {
+    const entries = [
+      ...Object.values(base.personal).flatMap((byLocale) => Object.values(byLocale)),
+      ...Object.values(base.compat).flatMap((byLocale) => Object.values(byLocale)),
+    ];
+
+    expect(entries.length).toBeGreaterThan(0);
+    for (const entry of entries) expect(entry).not.toHaveProperty("shareImageSha256");
   });
 
   it("인수 시험 해시 칸은 인수 시험 경로의 파일 해시이고 이 에픽 디렉터리 경로가 없다", () => {

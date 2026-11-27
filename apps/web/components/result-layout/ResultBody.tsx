@@ -71,6 +71,7 @@ export function ResultBody({
               sentences={section.sentences}
               groupRuns={section.groupRuns}
               subtypeRuns={section.subtypeRuns}
+              sharedRuns={section.sharedRuns}
             />
           ),
         });

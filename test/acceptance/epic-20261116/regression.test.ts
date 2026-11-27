@@ -11,8 +11,9 @@
 
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
-import { afterRegression, enableBaseRenderEnv } from "../../../integration_test/acceptance/epic-20261116/support/regression-after";
+import { afterRegression, enableBaseRenderEnv, regressionRenderer } from "../../../integration_test/acceptance/epic-20261116/support/regression-after";
 import { LOCALES, loadAxes } from "../../../integration_test/acceptance/epic-20261116/support/heads";
+import { baselineShareHashes, currentShareHashesFor, diffShareHashes } from "../../../integration_test/acceptance/epic-20261116-i4/support/acceptance-share-hash";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/node_modules/server-only/index.js", () => ({}));
@@ -50,6 +51,8 @@ describe("바꾸기 전 커밋과의 같음", () => {
     const { subtypeKindFixtures, subtypeFixtureInputs, SUBTYPE_REGRESSION_PAIRS } = await import("@/test-support/subtype-sample");
     const { SUB_AXIS_IDS, TYPE_KEYS, computeAxes, isDividedType } = await loadAxes();
     const before = await readSubtypeRegressionBase();
+    // 공유 그림 해시는 기준 파일 칸(`shareImageSha256`)이 아니라 `share-image-baseline.json` 의 `hashes` 에서 읽는다(ADR-0053 2.3).
+    const baseHashes = await baselineShareHashes();
 
     // 머리 (마): 바꾸기 전 커밋이 적혀 있다.
     expect(before.baseCommit, "머리 (마): before.baseCommit").not.toBe("");
@@ -63,7 +66,7 @@ describe("바꾸기 전 커밋과의 같음", () => {
         if (cell === undefined) badPersonal.push(`${fixture.id} ${locale}: 칸 없음`);
         else if (cell.typeName === "") badPersonal.push(`${fixture.id} ${locale}: typeName 이 비었다`);
         else if (Object.keys(cell.otherSections).length === 0) badPersonal.push(`${fixture.id} ${locale}: otherSections 가 비었다`);
-        else if (!/^[0-9a-f]{64}$/.test(cell.shareImageSha256)) badPersonal.push(`${fixture.id} ${locale}: shareImageSha256 꼴`);
+        else if (!/^[0-9a-f]{64}$/.test(baseHashes[`personal.${fixture.id}.${locale}`] ?? "")) badPersonal.push(`${fixture.id} ${locale}: 공유 그림 기준 해시 꼴`);
       }
     }
     expect(badPersonal, "머리 (가): 기준의 개인 결과 칸 가운데 꼴이 어긋난 곳").toEqual([]);
@@ -119,9 +122,9 @@ describe("바꾸기 전 커밋과의 같음", () => {
     expectDiffCaught(diffOutsideSubtype, before, "typeName", (copy) => {
       (cellOf(copy, firstCell) as { typeName: string }).typeName += "(변조)";
     }, caught);
-    expectDiffCaught(diffOutsideSubtype, before, "개인 shareImageSha256", (copy) => {
-      (cellOf(copy, firstCell) as { shareImageSha256: string }).shareImageSha256 = "0".repeat(64);
-    }, caught);
+    const firstHashKey = `personal.${firstCell.id}.${firstCell.locale}`;
+    expect(diffShareHashes(baseHashes, { ...baseHashes, [firstHashKey]: "0".repeat(64) }), "머리 (라): 개인 공유 그림 해시 한 칸을 바꾼 사본과 기준 해시의 diffShareHashes").not.toEqual([]);
+    caught.push("개인 공유 그림 해시");
     expectDiffCaught(diffOutsideSubtype, before, "궁합 bodyText", (copy) => {
       (copy.compat[firstPair.id]!.ko as { bodyText: string }).bodyText += "(변조)";
     }, caught);
@@ -144,6 +147,7 @@ describe("바꾸기 전 커밋과의 같음", () => {
     // 동작: 바꾼 판에서 같은 값을 만들어 기준과 견준다.
     const after = await afterRegression();
     expect(diffOutsideSubtype(before, after), "바꾸기 전 커밋과 달라진 자리의 경로").toEqual([]);
+    expect(diffShareHashes(baseHashes, await currentShareHashesFor(Object.keys(baseHashes), await regressionRenderer())), "공유 그림 sha256 이 기준 해시와 다른 칸").toEqual([]);
     expect([...SUB_AXIS_IDS], "지금 판의 SUB_AXIS_IDS 가 기준과 순서까지 같다").toEqual([...before.subAxisIds]);
     expect([...TYPE_KEYS], "지금 판의 TYPE_KEYS 가 기준과 순서까지 같다").toEqual([...before.typeKeys]);
   });

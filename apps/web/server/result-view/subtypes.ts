@@ -9,7 +9,7 @@ import { TYPE_KEYS, type TypeKey } from "@crossfate/axes";
 import { auditSystemOf } from "@crossfate/narrate";
 
 import { isDividedType, type Subtype } from "../../../../packages/axes/src/subtypes";
-import type { SubtypeSection } from "../../../../packages/narrate/src/subtypes/subtype-sentences";
+import type { TypePageSection } from "../../../../packages/narrate/src/subtypes/type-page-fixes";
 import type { SentenceSource } from "./result-reading-source";
 
 /** 세부형 문장 출처의 `system` 값. 항목 키는 `subtype32:<세부형 코드>:<slot>` 이 된다. */
@@ -62,20 +62,21 @@ export function sentenceJudgmentKeyOf(source: SentenceSource): string {
  * 절마다 유형 단위 판정의 열쇠다. 영역 문장 `domain:<영역>_<positive|negative>` 의 쪽은 그 영역 평균의
  * 부호와 같은 값이라 유형 키의 그 영역 칸(`typeKeyOf`)이 문장을 정한다.
  * 성격은 영역 A 이고 재물은 영역 B 다. 두 열쇠 모두 대조표(`JUDGMENT_AUDIT`)에서 `subAxis` 가 null 인 영역 행이다.
+ * 애정(C)·직업(D)·흐름(E)은 유형 페이지 다섯 절을 결과가 따르게 하면서 더했다(ADR-0053 2.2). 세부형 문장은 성격·재물에만 있다.
  */
-export const TYPE_SENTENCE_JUDGMENTS: Readonly<{
-  personality: readonly string[];
-  wealth: readonly string[];
-}> = {
+export const TYPE_SENTENCE_JUDGMENTS: Readonly<Record<TypePageSection, readonly string[]>> = {
   personality: ["domain:A"],
+  love: ["domain:C"],
+  career: ["domain:D"],
   wealth: ["domain:B"],
+  flow: ["domain:E"],
 };
 
 /**
  * 그 문장을 낸 판정이 유형 단위면 참이다. 열쇠가 절의 목록에 들고 판정 값이 `<영역>_positive` 나
  * `<영역>_negative` 일 때만 그렇다. `<영역>_nuance` 는 체계가 갈릴 때만 붙는 한 줄이라 유형 단위가 아니다.
  */
-export function isTypeSentenceSource(source: SentenceSource, section: SubtypeSection): boolean {
+export function isTypeSentenceSource(source: SentenceSource, section: TypePageSection): boolean {
   const key = sentenceJudgmentKeyOf(source);
   if (!TYPE_SENTENCE_JUDGMENTS[section].includes(key)) return false;
   const area = key.slice(key.indexOf(":") + 1);
@@ -87,12 +88,12 @@ export function isTypeSentenceSource(source: SentenceSource, section: SubtypeSec
  * 지금 코드에서는 절마다 유형 단위 판정이 영역 하나이고 그 slot 이 공용 목록의 순번(제목줄 0, 설명 1, 짚을 점 2~6)이라 slot 그대로다.
  * 로캘과 상관없이 같은 값이다.
  */
-export function typeSentenceIndexOf(source: SentenceSource, section: SubtypeSection): number | null {
+export function typeSentenceIndexOf(source: SentenceSource, section: TypePageSection): number | null {
   return isTypeSentenceSource(source, section) ? source.slot : null;
 }
 
 /** 항목 키 `<system>:<verdict>:<slot>` 을 출처로 되돌려 `isTypeSentenceSource` 로 판정한다. */
-export function isTypeSentenceItemKey(itemKey: string, section: SubtypeSection): boolean {
+export function isTypeSentenceItemKey(itemKey: string, section: TypePageSection): boolean {
   const parts = itemKey.split(":");
   if (parts.length !== 3) return false;
   const [system, verdict, slot] = parts as [string, string, string];

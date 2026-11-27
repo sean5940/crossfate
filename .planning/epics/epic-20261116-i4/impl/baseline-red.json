@@ -1,0 +1,23 @@
+{
+  "sourceCommit": "337c2cf950f42954e3fd8a2714425a2984e5fd05",
+  "image": "node:22.23.4-bookworm@sha256:386131d80f111363058fd205ddde9f534fd824ae056aef18f32268433a211c9f",
+  "failures": [
+    "integration_test/acceptance/epic-20261104/prior-acceptance.test.ts › 앞 에픽 시험 묶음 TC-epic-20261104-034 앞 에픽 인수 시험 묶음·smoke·결과 문장 골든 시험이 새 판에서 실패 0 이고 골든의 TC 를 모두 통과한다",
+    "integration_test/acceptance/epic-20261115-i2/legacy-result-screen.test.ts › 바꾸기 전 결과의 화면 TC-epic-20261115-i2-004 바꾸기 전에 만든 결과를 열면 새로 만든 결과와 같은 판정 문장과 출처 줄을 보이고 대상 판정 문장은 골든 값의 문장이며 반응 항목이 특징 문장 앞 3~4개다",
+    "integration_test/acceptance/epic-20261116-i2/changed-expectations.test.ts › 기존 인수 시험 기대값 변경 범위 TC-epic-20261116-i2-008 기존 인수 시험의 기대값이 바뀐 곳이 이 증분이 바꾸는 반응 항목·유형 페이지·나눌 수 없는 대유형 결과 시험뿐이다",
+    "integration_test/acceptance/epic-20261116-i2/type-page-overlap.test.ts › 유형 페이지 문장 겹침 TC-epic-20261116-i2-005 유형 페이지 32장(ko·en)의 성격·재물운 문장에 겹침이 0이고 겹치지 않던 문장은 그대로이며 나눌 수 없는 대유형 결과가 그 문장을 따르고 세부형 문장과 같은 문장이 없다",
+    "integration_test/acceptance/epic-20261116-i3/changed-expectations.test.ts › 기존 인수 시험 기대값 변경 목록 TC-epic-20261116-i3-006 기존 인수 시험의 기대값이 바뀐 곳이 목록에 모두 있고 목록의 행마다 갈래가 셋 안이며 pre-red 행에 증거가 있다",
+    "integration_test/acceptance/epic-20261116-i3/type-page-overlap.test.ts › 유형 페이지 문장 겹침 TC-epic-20261116-i3-001 (가) 로캘 둘 모두 정규화한 문장이 같은 위치쌍이 0이다",
+    "integration_test/acceptance/epic-20261116-i3/type-page-overlap.test.ts › 유형 페이지 문장 겹침 TC-epic-20261116-i3-001 (나) typePageOverlaps() 가 빈 목록이다",
+    "integration_test/acceptance/epic-20261116-i3/type-page-overlap.test.ts › 유형 페이지 문장 겹침 TC-epic-20261116-i3-001 (다) 기준에서 겹쳤던 묶음마다 첫 위치는 글까지 그대로이고 나머지 위치는 모두 달라졌으며 목록 길이가 같다",
+    "integration_test/acceptance/epic-20261116-i3/type-page-overlap.test.ts › 유형 페이지 문장 겹침 TC-epic-20261116-i3-001 (라) 나눌 수 없는 대유형 결과(ko·en)의 성격·재물 유형 문장이 같은 순번의 유형 페이지 문장과 같다",
+    "integration_test/acceptance/epic-20261116-i3/type-page-overlap.test.ts › 유형 페이지 문장 겹침 TC-epic-20261116-i3-001 (마) 지금 유형 페이지 문장 전부와 세부형 문장 묶음의 정규화 문장 교집합이 0이다",
+    "integration_test/acceptance/epic-20261116-i3/type-page-overlap.test.ts › 유형 페이지 문장 겹침 TC-epic-20261116-i3-001 (바) 고친 한국어 문장이 문체·해요체 검사를 어기지 않고 고친 영어 문장에 단정 낱말이 없다",
+    "integration_test/acceptance/epic-20261116-i3/type-page-ux-key.test.ts › 유형 페이지 화면 Key TC-epic-20261116-i3-004 (나) 렌더한 모든 유형 페이지(ko·en)의 data-ux-key 값이 typePageUxKey 출력 집합 안에 든다",
+    "integration_test/acceptance/result-expectation-gap/page-chunks.test.ts › 접힘 밖 덩어리 수 TC-result-expectation-gap-035 처음 렌더에서 접힘 밖 덩어리가 모든 언어 판·구매 상태·브라우저 문맥에서 5개 이하다",
+    "test/acceptance/epic-20261115-i2/personality-judgments.test.ts › 성격 판정 골든 TC-epic-20261115-i2-002 출처를 정한 성격 판정 값이 출처 골든과 같고 뜻이 반대인 특징 문장이 0개이며 출처 없음 성격 판정은 바꾸기 전 규칙대로다",
+    "test/acceptance/epic-20261115-i2/trait-feedback.test.tsx › 반응 저장 이벤트 TC-epic-20261115-i2-007 대상 판정의 반응 항목에서 맞다를 저장하면 trait_feedback 이 대상 판정 축 값으로 1건 나가고 출생 입력 값이 없다",
+    "test/acceptance/epic-20261115-i2/wealth-business-judgments.test.ts › 재물·사업 판정 골든 TC-epic-20261115-i2-003 출처를 정한 재물·사업 판정 값이 출처 골든과 같고 뜻이 반대인 문장이 0개이며 출처 없음 재물·사업 판정은 바꾸기 전 규칙대로다",
+    "test/acceptance/epic-20261122/suite-clean.test.ts › 인수 시험 묶음의 평면 그림 주소와 실패 수 TC-epic-20261122-009 인수 시험 묶음을 통째로 돌리면 실패가 0건이고 골든 HTML 과 시험 글에 /types/ 아래 SVG 주소가 남아 있지 않다"
+  ]
+}
