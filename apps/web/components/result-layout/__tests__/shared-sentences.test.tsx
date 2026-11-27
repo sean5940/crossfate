@@ -4,10 +4,10 @@
 /**
  * 공용 문장 묶음(`ux.epic_20261116_i4.02.shared_sentences`, ADR-0053 2.2·UXDR-0049)이 유형 단위 문장만 감싸는지 본다.
  * 구간 함수 단위 시험과, 표본 결과를 조립·렌더한 화면 시험을 함께 둔다.
- * 시험 도움 모듈이 `import.meta.url` 을 파일 경로로 풀어야 해서 node 환경에서 돌리고 HTML 은 JSDOM 으로 읽는다.
+ * 시험 도움 모듈이 `import.meta.url` 을 파일 경로로 풀어야 해서 node 환경에서 돌린다. DOM 이 없어 렌더 HTML 은 정규식으로 읽는다.
+ * 묶음 요소 안에는 `section_sentence` 줄(`<p>`)만 들어 첫 `</div>` 까지가 묶음 하나다.
  */
 import { computeAxes } from "@crossfate/axes";
-import { JSDOM } from "jsdom";
 import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
@@ -29,8 +29,23 @@ vi.setConfig({ testTimeout: 60_000 });
 
 const SENTENCE_KEY = "ux.result_expectation_gap.02.section_sentence";
 
-function parse(html: string): Document {
-  return new JSDOM(html).window.document;
+/** React 가 글에 거는 HTML 이스케이프를 푼다. */
+function decode(text: string): string {
+  return text.replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+}
+
+/** `section_sentence` 줄의 글을 나온 순서대로 낸다. */
+function sentenceTexts(html: string): string[] {
+  return [...html.matchAll(new RegExp(`<p data-ux-key="${SENTENCE_KEY}">(.*?)</p>`, "g"))].map((match) => decode(match[1]!));
+}
+
+/** 공용 문장 묶음마다 class 와 안의 줄 글, 안의 `<p>` 수를 낸다. */
+function sharedBlocks(html: string): { className: string; texts: string[]; paragraphs: number }[] {
+  return [...html.matchAll(new RegExp(`<div data-ux-key="${SHARED_SENTENCES_UX_KEY}" class="([^"]*)">(.*?)</div>`, "g"))].map((match) => ({
+    className: match[1]!,
+    texts: sentenceTexts(match[2]!),
+    paragraphs: (match[2]!.match(/<p /g) ?? []).length,
+  }));
 }
 
 const domain = (verdict: string, slot: number): { source: SentenceSource } => ({ source: { system: "domain", verdict, slot } });
@@ -72,13 +87,9 @@ describe("shared sentence runs wrap only type sentences", () => {
 
   it("묶음은 contents 요소이고 안의 줄은 section_sentence 그대로이며 글·순서가 바뀌지 않는다", () => {
     const html = renderToStaticMarkup(<SectionSentences sentences={["가", "나", "다"]} sharedRuns={[{ start: 1, end: 3 }]} />);
-    const doc = parse(html);
-    const blocks = Array.from(doc.querySelectorAll(`[data-ux-key="${SHARED_SENTENCES_UX_KEY}"]`));
-
-    expect(blocks.map((block) => [block.className, Array.from(block.children).map((p) => [p.getAttribute("data-ux-key"), p.textContent])])).toEqual([
-      ["contents", [[SENTENCE_KEY, "나"], [SENTENCE_KEY, "다"]]],
-    ]);
-    expect(Array.from(doc.querySelectorAll(`[data-ux-key="${SENTENCE_KEY}"]`)).map((p) => p.textContent)).toEqual(["가", "나", "다"]);
+    // 안의 `<p>` 수와 section_sentence 줄 수가 같으면 묶음 안 줄이 모두 section_sentence Key 를 단 것이다.
+    expect(sharedBlocks(html)).toEqual([{ className: "contents", texts: ["나", "다"], paragraphs: 2 }]);
+    expect(sentenceTexts(html)).toEqual(["가", "나", "다"]);
   });
 
   describe("표본 결과 화면", () => {
@@ -136,16 +147,14 @@ describe("shared sentence runs wrap only type sentences", () => {
               const html = renderToStaticMarkup(
                 <SectionSentences sentences={section.sentences} groupRuns={section.groupRuns} subtypeRuns={section.subtypeRuns} sharedRuns={section.sharedRuns} />,
               );
-              const doc = parse(html);
-              const blocks = Array.from(doc.querySelectorAll(`[data-ux-key="${SHARED_SENTENCES_UX_KEY}"]`));
+              const blocks = sharedBlocks(html);
               expect(blocks.length, `${where} 묶음 요소 수`).toBe(runs.length);
               expect(
-                blocks.map((block) => Array.from(block.children).map((p) => p.textContent)),
+                blocks.map((block) => block.texts),
                 `${where} 묶음 안 글`,
               ).toEqual(runs.map((run) => section.sentences.slice(run.start, run.end)));
-              expect(Array.from(doc.querySelectorAll(`[data-ux-key="${SENTENCE_KEY}"]`)).map((p) => p.textContent), `${where} 줄 글`).toEqual(
-                section.sentences,
-              );
+              expect(blocks.every((block) => block.className === "contents" && block.paragraphs === block.texts.length), `${where} 묶음 모양`).toBe(true);
+              expect(sentenceTexts(html), `${where} 줄 글`).toEqual(section.sentences);
               blockCount += blocks.length;
             }
           }
