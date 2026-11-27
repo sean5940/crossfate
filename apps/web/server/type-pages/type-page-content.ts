@@ -1,6 +1,6 @@
 import { TYPE_KEYS } from "@crossfate/axes";
 import type { DomainId, TypeKey } from "@crossfate/axes";
-import { domainCopy, typeNames, typePageSentences, type Locale, type SubtypeSection } from "@crossfate/narrate";
+import { domainCopy, typeNames, typePageSentences, type Locale, type TypePageSection } from "@crossfate/narrate";
 
 import { TYPE_PAGE_COPY_KO, TYPE_PAGE_UI_COPY_KO } from "@/content/type-pages/type-pages.ko";
 import type { TypePageCopy } from "@/content/type-pages/type-pages.ko";
@@ -56,13 +56,19 @@ export interface TypeDomainBody {
   points: readonly string[];
 }
 
-/** 성격(영역 A)·재물운(영역 B) 절이 읽는 유형 페이지 문장 목록이다. */
-const SENTENCE_SECTION: Partial<Record<DomainId, SubtypeSection>> = { A: "personality", B: "wealth" };
+/** 성격(영역 A)·애정(C)·직업(D)·재물운(B)·흐름(E) 다섯 절이 읽는 유형 페이지 문장 목록이다. */
+const SENTENCE_SECTION: Partial<Record<DomainId, TypePageSection>> = {
+  A: "personality",
+  C: "love",
+  D: "career",
+  B: "wealth",
+  E: "flow",
+};
 
 /**
  * 유형 페이지 영역 절의 첫 문단·설명 문단·짚을 점 목록이다.
- * 한국어·영어 성격·재물운 절은 새로 쓴 문장을 덮어쓴 `typePageSentences` 를 `[headline, copy, ...points]` 순서로 읽는다.
- * 그 밖의 절과 언어는 `domainCopy` 글 그대로다.
+ * 한국어·영어 다섯 절은 새로 쓴 문장을 덮어쓴 `typePageSentences` 를 `[headline, copy, ...points]` 순서로 읽는다.
+ * 그 밖의 언어는 `domainCopy` 글 그대로다.
  */
 export function typeDomainBody(domain: DomainId, side: number, typeKey: TypeKey, locale: Locale): TypeDomainBody {
   const copy = domainCopy(domain, side, locale);
