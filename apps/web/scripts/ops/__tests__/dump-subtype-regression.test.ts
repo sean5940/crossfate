@@ -26,7 +26,7 @@ const SHA = "e5642f19b8542d51782f4f6e2f53b55c8b6a25f1";
 /** 시험을 돌리는 머신의 Node 판과 상관없이 가드를 통과하는 판이다. */
 const pinnedNode = () => PINNED_NODE_VERSION;
 
-const emptySentences = { personality: [], wealth: [] };
+const emptySentences = { personality: [], love: [], career: [], wealth: [], flow: [] };
 const emptyLocale = Object.fromEntries(TYPE_KEYS.map((typeKey) => [typeKey, emptySentences])) as unknown as SubtypeRegressionBase["typePageSentences"]["ko"];
 
 const emptyBase = (baseCommit: string): SubtypeRegressionBase => ({
@@ -41,6 +41,15 @@ const emptyBase = (baseCommit: string): SubtypeRegressionBase => ({
   typePages: {},
   typePageSentences: { ko: emptyLocale, en: emptyLocale },
   typePageMeta: { ko: {}, en: {} },
+  typePageUxKeys: { ko: {}, en: {} },
+  analyticsEventParams: {
+    type_page_view: [],
+    calc_start: [],
+    result_view: [],
+    trait_feedback: [],
+    checkout_view: [],
+    purchase_button_click: [],
+  },
   acceptanceTestSha256: {},
   subAxisIds: [],
   typeKeys: [],
