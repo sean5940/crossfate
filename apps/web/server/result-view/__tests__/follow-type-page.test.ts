@@ -6,6 +6,8 @@ import { computeAxes, type TypeKey } from "@crossfate/axes";
 import { describe, expect, it, vi } from "vitest";
 
 import { isDividedType } from "../../../../../packages/axes/src/subtypes";
+// 표지를 붙이지 않은 유형 페이지 문장이다. 모듈 대체는 `@crossfate/narrate` 이름에만 걸려 이 경로는 실제 모듈이다.
+import { typePageSentences as pageSentences } from "../../../../../packages/narrate/src/subtypes/type-page-fixes";
 import { REGRESSION_REFERENCE_TIME } from "../../../test-support/judgment-regression";
 import { subtypeFixtureInputs } from "../../../test-support/subtype-sample";
 import { RESULT_SECTION_TYPE_PAGE_SECTION, followTypePageSentences } from "../follow-type-page";
@@ -50,6 +52,8 @@ describe("undivided results follow type page sentences", () => {
     const fixtures = fixturesOf(false);
     expect(fixtures.length, "나눌 수 없는 대유형 픽스처 수").toBeGreaterThan(0);
     const followedSections = new Set<string>();
+    // 유형 페이지 새 문장(`TYPE_PAGE_FIXES`)이 들어가 원천 글과 달라진 문장 수다.
+    let rewritten = 0;
 
     for (const fixture of fixtures) {
       const typeKey: TypeKey = computeAxes(fixture.input).typeKey;
@@ -66,13 +70,17 @@ describe("undivided results follow type page sentences", () => {
             expect(text, `${fixture.id} ${sectionId}#${index} 유형 단위가 아닌 문장`).toBe(sentence.text);
           } else {
             followedSections.add(sectionId);
-            expect(text, `${fixture.id} ${sectionId}#${index} 유형 단위 문장`).toBe(`${sentence.text}${MARK}`);
+            const page = pageSentences(typeKey, section, locale)[sentence.source.slot];
+            expect(text, `${fixture.id} ${sectionId}#${index} 유형 단위 문장`).toBe(`${page}${MARK}`);
+            if (page !== sentence.text) rewritten += 1;
           }
         });
       }
     }
     // 다섯 구획 모두에서 바뀐 문장이 있어야 한다. 하나라도 없으면 그 구획 따름을 보지 못한 것이다.
     expect([...followedSections].sort()).toEqual(Object.keys(RESULT_SECTION_TYPE_PAGE_SECTION).sort());
+    // 한국어는 새 문장이 있어 원천과 다른 글이 결과에 들어와야 한다. 영어 새 문장은 아직 없다.
+    if (locale === "ko") expect(rewritten, "원천과 달라진 공용 문장 수").toBeGreaterThan(0);
   });
 
   it("이미 따른 읽기에 다시 불러도 같은 값이다", async () => {
