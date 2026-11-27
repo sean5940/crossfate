@@ -23,7 +23,8 @@ superseded-by: null
 ## 판정 요약
 
 - 만드는 것: 인수 시험 여덟 TC 파일, env 시험 둘, 공통 도움, `baseline-red.json`(원본과 바이트 같음), `acceptance-diff.md`(다섯 행). 앞 증분 인수 시험 다섯 파일은 기준 해시 자리만 옮겼다.
-- 멈춤 판정: **TC-007 이 쓰자마자 green 이다.** 승인된 테스트 계획 사본(`context/TASK-0d.md` 2절)의 TC-007 줄에 `baseline: green` 이 없다. task N절대로 나머지를 커밋한 뒤 `needs_human` 으로 멈춘다(사람 대기 1, TASK-0a 확인 4).
+- 멈춤 판정(첫 세션): TC-007 이 쓰자마자 green 인데 그때 테스트 계획 사본에 `baseline: green` 이 없어 `needs_human` 으로 멈췄다.
+- 이어받은 세션(2026-11-27): S3 재개 판이 TC-007 줄에 `baseline: green` 을 달아 멈춤이 풀렸다. 이 세션은 TC-003 머리 단언에 `baseline.arch === 'arm64'` 를 더하고 V1~V5 를 다시 돌렸다. 컨테이너 래퍼(`test:share-image:linux`)만 docker 데몬이 꺼져 못 돌렸다. TC-007 시험은 첫 세션 판 그대로다.
 - 지금 판정할 것(TC 원문과 다르게 간 곳):
   1. TC-007 (나) 「모든 `S` 값이 (가) 출력 집합 안」 에서 `ux.epic_20261122.02.type_art`(유형 그림)와 전역 출시 틀 Key 를 뺐다. 원문대로면 B 부터 64장 모두 red 이고 이 에픽의 어느 task 도 green 으로 만들 수 없다. 렌더 목록 전체는 `diffTypePageUxKeys(before, 렌더)` 로 따로 견준다.
   2. TC-007 머리 「이 에픽 레지스트리에 접두 `ux.epic_20261116_i4.01.` 값 0개」 는 레지스트리를 Source 에서 못 읽어 이 에픽 Key 상수가 그 접두가 아님을 보는 것으로 대신했다.
@@ -33,9 +34,9 @@ superseded-by: null
 
 | 미결 사안 | 대기처 | 필요한 조치 |
 |---|---|---|
-| TC-007 이 작성 때 green | 사람(S3 테스트 계획 CR) | TC-007 링크 줄에 `; baseline: green` 을 단다(INDEX N절 사람 대기 1) |
-| TC-007 (나) 의 유형 그림 Key 제외 | 사람(같은 CR) | 원문에 `type_art` 등 앞 에픽 Key 예외를 적거나 시험의 제외를 되돌린다 |
-| TC-003 하네스 래퍼 실행 | 오케스트레이터 | Source `ultra.config.json` `tc_runners` 에 `wrap` 을 둔다(INDEX N절 사람 대기 3) |
+| TC-007 (나) 의 유형 그림 Key 제외 | 사람(테스트 계획 CR) | S3 재개 판도 (나) 원문을 바꾸지 않았다. 원문에 `type_art` 등 앞 에픽 Key 예외를 적거나 시험의 제외를 되돌린다. 되돌리면 TC-007 이 B 부터 red 라 `baseline: green` 과 맞지 않는다 |
+| TC-004 안의 앞 에픽 시험 간헐 실패 | 사람 | 아래 6절 batch D. 부하가 큰 장비에서 `epic-20261104/task6-events` 의 TC-043 첫 시험이 하위 실행 안에서 실패해 TC-004 (가)가 red 가 될 수 있다 |
+| TC-003 하네스 래퍼 실행 | 오케스트레이터 | Source `ultra.config.json` `tc_runners` 에 `wrap` 을 둔다(INDEX N절 사람 대기 2) |
 
 ## 1. 가정·전제
 
@@ -94,6 +95,7 @@ superseded-by: null
 | A | V1·V2 충족(TC-001·009 AssertionError 로 red, 머리 통과). TC-007 green(멈춤 조건). 래퍼 `--only` 네 파일 `GATE_PARTIAL_RESULT=red`(red TC 둘 때문, 기대대로) | skip: 시험 파일만 더했다 | 해당 없음: 구현 코드를 안 바꿨다. red TC 의 첫 실패 단언으로 갈음 | 테스트: `integration_test/acceptance/epic-20261116-i4/type-page-overlap.test.ts` ← TC-001 — 케이스 1개<br>테스트: `integration_test/acceptance/epic-20261116-i4/type-page-ux-key.test.ts` ← TC-007 — 케이스 1개<br>테스트: `integration_test/acceptance/epic-20261116-i4/four-pages.test.ts` ← TC-009 — 케이스 1개<br>테스트: `integration_test/acceptance/epic-20261116-i4/env.test.ts` ← env — 케이스 5개<br>주석 문체: 직역·의인화·자리 0건 |
 | B | V1·V2·V3 충족. TC-002 6건·TC-008 2건 통과, TC-003 1건 AssertionError 로 red. 컨테이너 래퍼에서 TC-003 은 (가)만 실패, 해시 130칸 같음 | skip: 시험 파일만 더했다 | 해당 없음: 거짓 통과 방지 사본(TC-002 아홉, TC-008 여섯)이 같은 역할을 그 파일에서 한다 | 테스트: `test/acceptance/epic-20261116-i4/regression.test.ts` ← TC-002 — 케이스 6개<br>테스트: `test/acceptance/epic-20261116-i4/kept-sentences.test.ts` ← TC-008 — 케이스 2개<br>테스트: `test/acceptance/epic-20261116-i4/share-image-baseline.test.ts` ← TC-003 — 케이스 1개<br>주석 문체: 직역·의인화·자리 0건 |
 | C | V3·V4 충족. 고치기 전 baseline 밖 red 5건(모두 `shareImageSha256` 칸 제거), 고친 뒤 실패 17건 = baseline 17건. TC-004 3건·TC-006 2건·env 4건 통과. `cmp` 종료 0 | skip: 시험 파일만 바꿨다 | 해당 없음: 앞 증분 다섯은 고치기 전 red 가 리포트(`/tmp/i4-0d-acc-before.json`)로 남았다 | 테스트: `integration_test/acceptance/epic-20261116-i4/acceptance-baseline.test.ts` ← TC-004 — 케이스 3개<br>테스트: `test/acceptance/epic-20261116-i4/events.test.tsx` ← TC-006 — 케이스 2개<br>테스트: `test/acceptance/epic-20261116-i4/env.test.tsx` ← env — 케이스 4개<br>테스트: `test/acceptance/epic-20261116/regression.test.ts`·`test/acceptance/epic-20261116-i2/regression.test.ts`·`test/acceptance/epic-20261116-i2/node-pin-and-share-hash.test.ts`·`test/acceptance/epic-20261116-i3/regression.test.ts`·`test/acceptance/epic-20261116-i3/node-pin-and-share-hash.test.ts` ← 기존 시험 고치기 — 새 케이스 없음, 기준 해시 자리만 옮김<br>주석 문체: 직역·의인화·자리 0건 |
+| D(이어받기) | 판정: V1 은 이번 실행에서 미충족(TC-004 (가) 간헐 실패, 미결 사안 표에 올림)이고 래퍼 실행분은 미확인이다. V2 충족(첫 실패 단언이 TC 마다 다르고 머리 단언 통과). V3·V4 충족. V5 는 `.planning` 아래 이 구현 문서 한 파일만 나와 QA 규칙상 충족으로 본다(N절).<br>V1: 이 에픽 26건 중 실패 4(TC-001·003·009 와 TC-004 (가)), 모두 AssertionError, 건너뜀 0. TC-004 (가)는 `test/acceptance/epic-20261104/task6-events.test.tsx` 의 TC-epic-20261104-043 첫 시험을 새 실패로 잡았다. 그 파일 단독 7건 통과, TC-004 단독 재실행에서 다시 같은 실패, 이어 돌린 이 에픽 밖 인수 시험 전체(1982건)에서는 그 시험이 통과하고 실패 17건이 `baseline-red.json` 17건과 이름까지 같다(V4). epic root 병합(9265f3e7)은 `.planning` 만 바꿔 첫 세션의 17=17 판과 코드가 같다. 부하 의존 간헐 실패로 보고 고치지 않았다(이 task 가 고칠 범위 밖). V3: `cmp` 종료 0. V5: `git diff --stat` 의 `.planning` 은 이 구현 문서뿐, 게이트 래퍼 `GATE_VERIFY_RESULT=green`(sha f0bc0f29 판, 이 batch 의 시험 한 줄 변경은 게이트 범위 밖). TC-003 컨테이너 래퍼는 docker 데몬이 꺼져 있어 못 돌렸다(종료 125). 래퍼 밖 실행에서 머리 단언(새 arm64 단언 포함)은 통과하고 (가) ci.yml 단언에서 실패했다 | skip: 시험 파일 한 줄만 바꿨다 | 해당 없음: 기준 파일 `arch` 가 `arm64` 라 새 머리 단언은 통과가 맞다 | 테스트: `test/acceptance/epic-20261116-i4/share-image-baseline.test.ts` ← TC-003 — 케이스 1개(머리 단언 한 줄 더함)<br>주석 문체: 직역·의인화·자리 0건 |
 
 ### 진단 값
 

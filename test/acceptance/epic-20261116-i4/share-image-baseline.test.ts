@@ -98,6 +98,8 @@ beforeAll(async () => {
   expect(baseline.platform, "머리: baseline.platform 이 비어 있지 않다").not.toBe("");
   expect(baseline.arch, "머리: baseline.arch 가 비어 있지 않다").not.toBe("");
   expect(baseline.platform, "머리: baseline.platform 이 linux 다").toBe("linux");
+  // ADR-0053 2.4 의 linux/arm64 manifest. 러너를 바꾸면 ADR 과 함께 고친다.
+  expect(baseline.arch, "머리: baseline.arch 가 arm64 다").toBe("arm64");
 
   // 머리: 해시 칸이 F 의 결과 공유 그림과 궁합 공유 그림 견본을 모두 담고 값이 64자 소문자 16진수다.
   const keys = await expectedShareImageKeys();
