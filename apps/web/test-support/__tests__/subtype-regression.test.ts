@@ -9,7 +9,8 @@ import { TYPE_KEYS, computeAxes, type TypeKey } from "@crossfate/axes";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { isDividedType } from "../../../../packages/axes/src/subtypes";
-import type { TypePageFixes } from "../../../../packages/narrate/src/subtypes/type-page-fixes";
+import type { TypePageFixes, TypePageSection } from "../../../../packages/narrate/src/subtypes/type-page-fixes";
+import type { SentenceSource } from "../../server/result-view/result-reading-source";
 import { isTypeSentenceSource } from "../../server/result-view/subtypes";
 import {
   PINNED_NODE_VERSION,
@@ -138,6 +139,76 @@ describe("diffUndivided", () => {
     const { id } = ofKind("subtype-trait")();
 
     expect(diffUndivided(base, withChanged(id, "subtypeSections"))).toEqual([]);
+  });
+});
+
+describe("diffUndivided 대응표 구획(애정·직업·흐름)", () => {
+  const FOLLOWED = [
+    ["domain_c", "love"],
+    ["domain_d", "career"],
+    ["domain_e", "flow"],
+  ] as const;
+
+  /** 나눌 수 없는 대유형 픽스처의 애정·직업·흐름 구획 가운데 `pick` 이 고른 문장이 있는 첫 구획과 그 문장 자리다. */
+  function findSentence(pick: (source: SentenceSource, section: TypePageSection) => boolean) {
+    const { id, typeKey } = undividedFixture();
+    for (const [sectionId, section] of FOLLOWED) {
+      const list = base.personal[id]!.ko!.otherSections[sectionId] ?? [];
+      const index = list.findIndex((item) => pick(item.source, section));
+      if (index !== -1) return { id, typeKey, sectionId, section, index, slot: list[index]!.source.slot };
+    }
+    throw new Error("나눌 수 없는 대유형 픽스처의 애정·직업·흐름 구획에 고른 문장이 없다");
+  }
+
+  function changedOther(id: string, sectionId: string, index: number, text: string): SubtypeRegressionBase {
+    const copy = clone();
+    copy.personal[id]!.ko!.otherSections[sectionId]![index]!.text = text;
+    return copy;
+  }
+
+  it("유형 단위 문장이 그 위치의 새 글로 바뀌면 빈 목록이다", () => {
+    const { id, typeKey, sectionId, section, index, slot } = findSentence((source, section) => isTypeSentenceSource(source, section));
+    const fixes: TypePageFixes = { ko: { [typeKey]: { [section]: { [slot]: "새로 쓴 영역 문장" } } }, en: {} };
+
+    expect(diffUndivided(base, changedOther(id, sectionId, index, "새로 쓴 영역 문장"), fixes)).toEqual([]);
+  });
+
+  it("새 문장 기록이 비어 있으면 같은 변경에서 그 구획의 경로를 낸다", () => {
+    const { id, sectionId, index } = findSentence((source, section) => isTypeSentenceSource(source, section));
+
+    expect(diffUndivided(base, changedOther(id, sectionId, index, "새로 쓴 영역 문장"), NO_FIXES)).toEqual([
+      `personal.${id}.ko.otherSections.${sectionId}`,
+    ]);
+  });
+
+  it("유형 단위 문장이 아닌 문장이 바뀌면 그 자리에 새 글 기록이 있어도 경로를 낸다", () => {
+    const { id, typeKey, sectionId, section, index, slot } = findSentence(
+      (source, section) => !isTypeSentenceSource(source, section),
+    );
+    const fixes: TypePageFixes = { ko: { [typeKey]: { [section]: { [slot]: "새로 쓴 영역 문장" } } }, en: {} };
+
+    expect(diffUndivided(base, changedOther(id, sectionId, index, "새로 쓴 영역 문장"), fixes)).toEqual([
+      `personal.${id}.ko.otherSections.${sectionId}`,
+    ]);
+  });
+
+  it("diffOutsideSubtype 은 나눌 수 없는 대유형의 대응표 구획 변경을 diffUndivided 에 넘기고 다른 구획 변경은 그대로 잡는다", () => {
+    const { id, sectionId, index } = findSentence((source, section) => isTypeSentenceSource(source, section));
+
+    expect(diffOutsideSubtype(base, changedOther(id, sectionId, index, "새로 쓴 영역 문장"))).toEqual([]);
+
+    const otherSection = clone();
+    otherSection.personal[id]!.ko!.otherSections.year_fortune![0]!.text = "바뀐 올해 문장";
+    expect(diffOutsideSubtype(base, otherSection)).toEqual([`personal.${id}.ko.otherSections`]);
+  });
+
+  it("나눌 수 있는 대유형 픽스처의 애정 구획 변경은 diffOutsideSubtype 이 그대로 잡는다", () => {
+    const { id } = ofKind("subtype-trait")();
+    const copy = clone();
+    copy.personal[id]!.ko!.otherSections.domain_c![0]!.text = "바뀐 애정 문장";
+
+    expect(diffOutsideSubtype(base, copy)).toEqual([`personal.${id}.ko.otherSections`]);
+    expect(diffUndivided(base, copy)).toEqual([]);
   });
 });
 
