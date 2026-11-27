@@ -26,8 +26,8 @@ import { timingItemKey } from "../server/result-view/timing-item";
 import { isDividedType } from "../../../packages/axes/src/subtypes";
 import { normalizeSentenceForOverlap } from "../../../packages/narrate/src/subtypes/subtype-sentences";
 import type { SubtypeSection } from "../../../packages/narrate/src/subtypes/subtype-sentences";
-import { TYPE_PAGE_FIXES } from "../../../packages/narrate/src/subtypes/type-page-fixes";
-import type { TypePageFixes } from "../../../packages/narrate/src/subtypes/type-page-fixes";
+import { TYPE_PAGE_FIXES, TYPE_PAGE_SECTIONS } from "../../../packages/narrate/src/subtypes/type-page-fixes";
+import type { TypePageFixes, TypePageSection } from "../../../packages/narrate/src/subtypes/type-page-fixes";
 import type { NarrateLocale } from "../../../packages/narrate/src/timing";
 import { REGRESSION_LOCALES, REGRESSION_REFERENCE_TEXT, REGRESSION_REFERENCE_TIME } from "./judgment-regression";
 import { readPinnedNodeVersion } from "./pinned-node";
@@ -56,12 +56,9 @@ export interface TypePageMetaEntry {
   description: string;
 }
 
-/**
- * 유형 페이지 다섯 절(성격·애정·직업·재물·흐름, 화면 순서)이다.
- * narrate 에 같은 이름의 타입이 생기면(ADR-0053 batch 8) 그쪽으로 바꾼다.
- */
-export type TypePageSection = "personality" | "love" | "career" | "wealth" | "flow";
-export const TYPE_PAGE_SECTIONS: readonly TypePageSection[] = ["personality", "love", "career", "wealth", "flow"];
+/** 유형 페이지 다섯 절(성격·애정·직업·재물·흐름, 화면 순서)이다. narrate 의 정의를 시험 쪽 import 경로에 그대로 다시 내보낸다. */
+export { TYPE_PAGE_SECTIONS };
+export type { TypePageSection };
 
 /** 절이 읽는 영역과, 유형 키(`A-B-C-D-E` 순)에서 그 영역 칸의 자리·양수 쪽 값이다. `page.tsx` 의 `DOMAIN_ORDER` 와 같은 규칙이다. */
 const SECTION_DOMAIN: Readonly<Record<TypePageSection, { domain: DomainId; slot: number; positive: string }>> = {
@@ -284,9 +281,7 @@ function fixedText(
   section: TypePageSection,
   index: number,
 ): string | undefined {
-  // narrate 의 `TypePageFixes` 가 아직 성격·재물 두 절 키뿐이라 다섯 절 키로 읽는다. 타입이 넓어지면(batch 8) 이 단언을 뺀다.
-  const bySection = fixes[locale][typeKey] as Readonly<Partial<Record<TypePageSection, Readonly<Record<number, string>>>>> | undefined;
-  return bySection?.[section]?.[index];
+  return fixes[locale][typeKey]?.[section]?.[index];
 }
 
 const SECTIONS: readonly SubtypeSection[] = ["personality", "wealth"];

@@ -9,13 +9,17 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
-import { typePageFixTargets } from "../../../../packages/narrate/src/subtypes/type-page-fixes";
+import {
+  TYPE_PAGE_SECTIONS,
+  typePageFixTargets,
+  type TypePageFixTarget,
+} from "../../../../packages/narrate/src/subtypes/type-page-fixes";
 
 const RECORD_PATH = fileURLToPath(
-  new URL("../../../../.planning/epics/epic-20261116-i3/impl/type-page-fix-targets.json", import.meta.url),
+  new URL("../../../../.planning/epics/epic-20261116-i4/impl/type-page-fix-targets.json", import.meta.url),
 );
 
-const record = JSON.parse(readFileSync(RECORD_PATH, "utf8")) as { ko: unknown; en: unknown };
+const record = JSON.parse(readFileSync(RECORD_PATH, "utf8")) as { ko: TypePageFixTarget[]; en: TypePageFixTarget[] };
 
 describe("유형 페이지 고칠 위치 기록", () => {
   it.each(["ko", "en"] as const)("%s 기록은 비어 있지 않고 typePageFixTargets 와 같은 순서·같은 값이다", (locale) => {
@@ -23,5 +27,13 @@ describe("유형 페이지 고칠 위치 기록", () => {
 
     expect(expected.length).toBeGreaterThan(0);
     expect(record[locale]).toEqual(expected);
+  });
+
+  // 계획 시점에 문장 목록을 읽어 손으로 센 값이다(확인 1). 절마다 224 위치에서 첫 위치 14개를 뺀 210 이다.
+  it.each(["ko", "en"] as const)("%s 기록은 다섯 절마다 210 위치이고 합이 1050 이다", (locale) => {
+    for (const section of TYPE_PAGE_SECTIONS) {
+      expect(record[locale].filter((target) => target.section === section), `${locale} ${section}`).toHaveLength(210);
+    }
+    expect(record[locale]).toHaveLength(1050);
   });
 });
