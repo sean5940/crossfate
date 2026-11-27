@@ -11,6 +11,7 @@ import { SUB_AXIS_IDS, TYPE_KEYS, computeAxes } from "@crossfate/axes";
 import type { DomainId, TypeKey } from "@crossfate/axes";
 import type { BirthInput } from "@crossfate/engines";
 import type { Locale as AppLocale } from "@crossfate/narrate";
+import { RESULT_SECTION_TYPE_PAGE_SECTION } from "../server/result-view/follow-type-page";
 import { selectReactionItemsFor } from "../server/result-view/reaction-items";
 import { buildResultReading } from "../server/result-view/result-reading";
 import type { ReadingSentence, SentenceSource } from "../server/result-view/result-reading-source";
@@ -202,13 +203,41 @@ function typePageBodyOutside(base: SubtypeRegressionBase, typeKey: string, local
 }
 
 /**
+ * `otherSections` 가운데 결과 대응표(`RESULT_SECTION_TYPE_PAGE_SECTION`)에 든 구획이다. 구획 id → 유형 페이지 절이다.
+ * 성격(`personality_features`)과 재물(`domain_b`)은 `otherSections` 에 없고 `subtypeSections` 가 담는다.
+ */
+const FOLLOWED_OTHER_SECTIONS: readonly (readonly [string, TypePageSection])[] = Object.entries(
+  RESULT_SECTION_TYPE_PAGE_SECTION,
+).filter((entry): entry is [string, TypePageSection] => entry[1] !== undefined && entry[1] !== "personality" && entry[1] !== "wealth");
+
+/** 픽스처 id → 유형 키다. `subtypeFixtureInputs()` 순서다. */
+function fixtureTypeKeys(): Map<string, TypeKey> {
+  return new Map(subtypeFixtureInputs().map((fixture) => [fixture.id, computeAxes(fixture.input).typeKey]));
+}
+
+function undividedFixtureIds(typeKeyById: ReadonlyMap<string, TypeKey>): readonly string[] {
+  return [...typeKeyById].filter(([, typeKey]) => !isDividedType(typeKey)).map(([id]) => id);
+}
+
+/** `otherSections` 에서 `keys` 칸을 뺀 사본이다. */
+function withoutSections(
+  sections: PersonalRegression["otherSections"],
+  keys: readonly string[],
+): PersonalRegression["otherSections"] {
+  return Object.fromEntries(Object.entries(sections).filter(([key]) => !keys.includes(key)));
+}
+
+/**
  * `baseCommit`·`subtypeSections`·`reactionItems` 밖 칸에서 다른 자리의 경로 목록이다. 같으면 빈 목록이다.
  * 개인·궁합·유형 페이지는 칸마다 경로를 내고 `subAxisIds`·`typeKeys` 는 순서까지 견준다.
+ * 나눌 수 없는 대유형 픽스처의 `otherSections` 는 결과 대응표 구획(애정·직업·흐름)을 빼고 견준다. 그 구획은 `diffUndivided` 가 본다(ADR-0053 2.3).
  * 유형 페이지 본문은 다섯 절 문장을 뺀 나머지만 견준다. 새 칸 `typePageSentences`·`typePageMeta`·`typePageUxKeys`·`analyticsEventParams`·
  * `acceptanceTestSha256`·`sourceCommit`·`nodeVersion`·`platform`·`arch` 는 견주지 않는다.
  */
 export function diffOutsideSubtype(before: SubtypeRegressionBase, after: SubtypeRegressionBase): readonly string[] {
   const paths: string[] = [];
+  const undividedIds = new Set(undividedFixtureIds(fixtureTypeKeys()));
+  const followedKeys = FOLLOWED_OTHER_SECTIONS.map(([sectionId]) => sectionId);
   pushIfDiffers(paths, "referenceTime", before.referenceTime, after.referenceTime);
   pushIfDiffers(paths, "subAxisIds", before.subAxisIds, after.subAxisIds);
   pushIfDiffers(paths, "typeKeys", before.typeKeys, after.typeKeys);
@@ -223,7 +252,14 @@ export function diffOutsideSubtype(before: SubtypeRegressionBase, after: Subtype
         continue;
       }
       pushIfDiffers(paths, `${base}.typeName`, left.typeName, right.typeName);
-      pushIfDiffers(paths, `${base}.otherSections`, left.otherSections, right.otherSections);
+      if (undividedIds.has(id)) {
+        pushIfDiffers(
+          paths,
+          `${base}.otherSections`,
+          withoutSections(left.otherSections, followedKeys),
+          withoutSections(right.otherSections, followedKeys),
+        );
+      } else pushIfDiffers(paths, `${base}.otherSections`, left.otherSections, right.otherSections);
       pushIfDiffers(
         paths,
         `${base}.nonTypeSentencesInSubtypeSections`,
@@ -288,8 +324,33 @@ const SECTIONS: readonly SubtypeSection[] = ["personality", "wealth"];
 const NARRATE_LOCALES: readonly NarrateLocale[] = ["ko", "en"];
 
 /**
- * 나눌 수 없는 대유형의 픽스처에서 `subtypeSections` 가 다른 자리의 경로 목록이다. 반응 항목은 `diffUnchangedReactions` 가 본다.
+ * 문장 목록 둘이 다르면 참이다. 출처와 개수는 그대로여야 하고 글은 유형 단위 문장이 `fixes` 위치에 놓인 자리만 그 새 글로 바뀔 수 있다.
+ * 한쪽 목록이 없으면 다른 쪽도 없을 때만 같다.
+ */
+function followedListDiffers(
+  a: readonly { source: SentenceSource; text: string }[] | undefined,
+  b: readonly { source: SentenceSource; text: string }[] | undefined,
+  section: TypePageSection,
+  locale: NarrateLocale,
+  typeKey: TypeKey,
+  fixes: TypePageFixes,
+): boolean {
+  if (a === undefined || b === undefined) return a !== b;
+  if (a.length !== b.length) return true;
+  return a.some((sentence, index) => {
+    const other = b[index]!;
+    if (!sameJson(sentence.source, other.source)) return true;
+    if (sentence.text === other.text) return false;
+    const at = typeSentenceIndexOf(sentence.source, section);
+    return at === null || fixedText(fixes, locale, typeKey, section, at) !== other.text;
+  });
+}
+
+/**
+ * 나눌 수 없는 대유형의 픽스처에서 결과 대응표 구획이 다른 자리의 경로 목록이다. 반응 항목은 `diffUnchangedReactions` 가 본다.
+ * 성격·재물은 `subtypeSections` 를, 애정·직업·흐름은 `otherSections` 의 그 구획(`domain_c`·`domain_d`·`domain_e`)을 본다(ADR-0053 2.3).
  * 문장의 출처와 개수는 그대로여야 하고 글은 유형 단위 문장이 `fixes` 위치에 놓인 자리만 새 글로 바뀔 수 있다.
+ * 경로는 `personal.<id>.<로캘>.subtypeSections` 와 `personal.<id>.<로캘>.otherSections.<구획 id>` 다.
  * 나눌 수 없는 대유형의 픽스처가 하나도 없으면 견줄 것이 없어 빈 목록이다.
  */
 export function diffUndivided(
@@ -297,22 +358,33 @@ export function diffUndivided(
   after: SubtypeRegressionBase,
   fixes: TypePageFixes = TYPE_PAGE_FIXES,
 ): readonly string[] {
-  const typeKeyById = new Map(subtypeFixtureInputs().map((fixture) => [fixture.id, computeAxes(fixture.input).typeKey]));
-  const undividedIds = [...typeKeyById].filter(([, typeKey]) => !isDividedType(typeKey)).map(([id]) => id);
-  return diffPersonalField(before, after, undividedIds, "subtypeSections", (id, locale, left, right) =>
-    SECTIONS.some((section) => {
-      const a = left.subtypeSections[section];
-      const b = right.subtypeSections[section];
-      if (a.length !== b.length) return true;
-      return a.some((sentence, index) => {
-        const other = b[index]!;
-        if (!sameJson(sentence.source, other.source)) return true;
-        if (sentence.text === other.text) return false;
-        const at = typeSentenceIndexOf(sentence.source, section);
-        return at === null || fixedText(fixes, locale, typeKeyById.get(id)!, section, at) !== other.text;
-      });
-    }),
+  const typeKeyById = fixtureTypeKeys();
+  const undividedIds = undividedFixtureIds(typeKeyById);
+  const paths = diffPersonalField(before, after, undividedIds, "subtypeSections", (id, locale, left, right) =>
+    SECTIONS.some((section) =>
+      followedListDiffers(left.subtypeSections[section], right.subtypeSections[section], section, locale, typeKeyById.get(id)!, fixes),
+    ),
   );
+  for (const id of undividedIds) {
+    for (const locale of unionKeys(before.personal[id], after.personal[id])) {
+      const left = before.personal[id]?.[locale];
+      const right = after.personal[id]?.[locale];
+      // 한쪽 로캘 칸이 통째로 없으면 `subtypeSections` 경로가 이미 났다.
+      if (left === undefined || right === undefined) continue;
+      for (const [sectionId, section] of FOLLOWED_OTHER_SECTIONS) {
+        const differs = followedListDiffers(
+          left.otherSections[sectionId],
+          right.otherSections[sectionId],
+          section,
+          locale as NarrateLocale,
+          typeKeyById.get(id)!,
+          fixes,
+        );
+        if (differs) paths.push(`personal.${id}.${locale}.otherSections.${sectionId}`);
+      }
+    }
+  }
+  return paths;
 }
 
 /**

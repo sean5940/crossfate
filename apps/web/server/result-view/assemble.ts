@@ -2,6 +2,7 @@ import type { TimingBand } from "@crossfate/axes";
 
 import type { LuckDeepSaleSpot } from "@/components/result-layout/luck-deep-checkout-href";
 import type { ResultLayoutMessages } from "@/components/result-layout/messages";
+import { sharedSentenceRuns, type SentenceRun } from "@/components/result-layout/shared-sentences";
 import type { AppLocale, SupportedLocale } from "@/i18n/config";
 import resultDictionary from "@/i18n/epic-20261104-result.json";
 import { publicPath } from "@/i18n/public-path";
@@ -16,6 +17,7 @@ import { itemKeyOf, personalityBodySentences } from "./reaction-items";
 import type { ReactionItem } from "./reaction-items";
 import { reactionItemsForLocale } from "./reaction-keys";
 import type { ReadingSentence, ResultReading } from "./result-reading-source";
+import { RESULT_SECTION_TYPE_PAGE_SECTION } from "./follow-type-page";
 import { buildSectionGroups } from "./section-groups";
 import type { ResultSectionGroupMessages, SectionGroupModel } from "./section-groups";
 import { sourceNotesFor } from "./source-notes";
@@ -38,6 +40,8 @@ export type FoldedSectionModel =
       groupRuns?: readonly SentenceGroupRun[];
       /** 세부형 문장 묶음 구간(ADR-0039 2.5). 세부형 문장이 없는 구획에는 키가 없다. */
       subtypeRuns?: readonly SubtypeRun[];
+      /** 유형 페이지와 나누는 공용 문장 묶음 구간(ADR-0053 2.2). 나눌 수 없는 대유형 결과의 대응표 구획에만 키가 있다. */
+      sharedRuns?: readonly SentenceRun[];
     }
   | { id: string; title: string; kind: "custom"; sourceNotes?: readonly SourceNoteModel[] };
 
@@ -195,6 +199,13 @@ export function assembleResultBody(input: {
     personalityFeatureCount: reading.personality.features.filter((f) => !itemKeys.has(itemKeyOf(f.source))).length,
   });
   const personalitySubtypeRuns = subtypeRunsOf(personalitySentences, "subtype_personality", runEdgesOf(personalityRuns));
+  // 나눌 수 없는 대유형의 ko·en 결과만 공용 문장을 유형 페이지 문장으로 따르므로(`followTypePageSentences`) 그때만 묶음을 둔다.
+  // 세부형 칸이 생기기 전 꼴로 만든 읽기(시험 픽스처)에는 `subtype` 이 없어 나눌 수 있는 대유형처럼 묶음 없이 둔다.
+  const subtype = reading.subtype as ResultReading["subtype"] | undefined;
+  const undivided = subtype?.axis === null && (reading.locale === "ko" || reading.locale === "en");
+  const sharedRunsOf = (sectionId: string, sentences: readonly ReadingSentence[]): readonly SentenceRun[] =>
+    RESULT_SECTION_TYPE_PAGE_SECTION[sectionId] === undefined ? [] : sharedSentenceRuns(sentences, undivided);
+  const personalitySharedRuns = sharedRunsOf(PERSONALITY_SECTION_ID, personalitySentences);
   const personality: FoldedSectionModel[] =
     personalitySentences.length > 0
       ? [
@@ -205,6 +216,7 @@ export function assembleResultBody(input: {
             sentences: personalitySentences.map((s) => s.text),
             ...(personalityRuns.length > 0 ? { groupRuns: personalityRuns } : {}),
             ...(personalitySubtypeRuns.length > 0 ? { subtypeRuns: personalitySubtypeRuns } : {}),
+            ...(personalitySharedRuns.length > 0 ? { sharedRuns: personalitySharedRuns } : {}),
           },
         ]
       : [];
@@ -236,6 +248,7 @@ export function assembleResultBody(input: {
       personalityFeatureCount: 0,
     });
     const subtypeRuns = wealth ? subtypeRunsOf(section.sentences, "subtype_wealth", runEdgesOf(runs)) : [];
+    const sharedRuns = sharedRunsOf(section.id, section.sentences);
     return [
       {
         id: section.id,
@@ -244,6 +257,7 @@ export function assembleResultBody(input: {
         sentences: section.sentences.map((s) => s.text),
         ...(runs.length > 0 ? { groupRuns: runs } : {}),
         ...(subtypeRuns.length > 0 ? { subtypeRuns } : {}),
+        ...(sharedRuns.length > 0 ? { sharedRuns } : {}),
       },
     ];
   });

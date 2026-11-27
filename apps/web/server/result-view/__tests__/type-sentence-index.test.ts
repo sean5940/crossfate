@@ -1,12 +1,13 @@
 // @vitest-environment node
 import { computeAxes, subtypeOf } from "@crossfate/axes";
-import { sharedTypeSentences, subtypeSentences, type SubtypeSection } from "@crossfate/narrate";
+import { sharedTypeSentences, subtypeSentences, typePageSentences, type SubtypeSection } from "@crossfate/narrate";
 import { describe, expect, it, vi } from "vitest";
 
 import { REGRESSION_REFERENCE_TIME } from "@/test-support/judgment-regression";
 import { subtypeFixtureInputs } from "@/test-support/subtype-sample";
 import { syntheticSample604 } from "@/test-support/timing-sample";
 
+import { followTypePageSentences } from "../follow-type-page";
 import { buildResultReading } from "../result-reading";
 import type { ReadingSentence, ResultReading } from "../result-reading-source";
 import { applySubtypeSentences, subtypeResultKindOf } from "../subtype-reading";
@@ -68,7 +69,8 @@ describe("세부형 문장 바꾸기", () => {
       const after = applySubtypeSentences(before, before.subtype);
 
       if (kind === "undivided") {
-        expect(after, id).toEqual(before);
+        // 나눌 수 없는 대유형은 세부형 문장 없이 유형 페이지 다섯 절 문장만 따른다(ADR-0053 2.2).
+        expect(after, id).toEqual(followTypePageSentences(before, before.typeKey));
         continue;
       }
       if (kind === "axis-only") expect(after.personality.features, id).toEqual(before.personality.features);
@@ -105,8 +107,13 @@ describe("세부형 문장 바꾸기", () => {
           left.forEach((sentence, i) => {
             const label = `${locale} ${id} ${section} ${i}`;
             const index = typeSentenceIndexOf(sentence.source, section);
-            if (axis === null || index === null) {
+            if (index === null) {
               expect(right[i], label).toEqual(sentence);
+              return;
+            }
+            if (axis === null) {
+              // 나눌 수 없는 대유형은 출처를 두고 글만 유형 페이지 같은 절 같은 순번 글이다(ADR-0053 2.2).
+              expect(right[i], label).toEqual({ ...sentence, text: typePageSentences(typeKey, section, locale)[index] });
               return;
             }
             const text = subtypeSentences(typeKey, n, section, locale)[index];

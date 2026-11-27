@@ -167,7 +167,9 @@ describe("유형 페이지 문장 목록", () => {
       expect(typePageSentences(T(0), "personality", locale, empty)).toEqual(sharedTypeSentences(T(0), "personality", locale));
       expect(typePageSentences(T(0), "personality", locale)).toEqual(sharedTypeSentences(T(0), "personality", locale));
     }
-    expect(TYPE_PAGE_FIXES).toEqual({ ko: {}, en: {} });
+    // 첫 유형은 훑기 순서의 첫 위치라 새 문장 기록이 없어 기본 기록으로 읽어도 원천과 같다.
+    expect(TYPE_PAGE_FIXES.ko[T(0)]?.personality).toBeUndefined();
+    expect(TYPE_PAGE_FIXES.en[T(0)]?.personality).toBeUndefined();
   });
 
   it("기록에 칸이 있으면 그 자리만 새 문장이고 길이와 나머지 자리는 그대로다", () => {
