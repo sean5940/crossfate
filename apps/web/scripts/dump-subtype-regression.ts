@@ -11,13 +11,14 @@
  *   node apps/web/scripts/dump-subtype-regression.ts --check
  *   node apps/web/scripts/dump-subtype-regression.ts --check-all
  * `--check` 는 가드 없이 지금 판의 값을 만들어 커밋된 기준과 견준다. 나눌 수 없는 대유형의 성격·재물 문장과 반응 항목,
- * 성격 특징에 세부형 문장이 없는 픽스처의 반응 항목, 유형 페이지 문장 목록(고친 위치 밖), 유형 페이지 메타(`typePageMeta`),
- * 나눌 수 있는 대유형의 `subtypeSections`, 그 밖 칸이 다르면 그 경로를 내고 종료 코드 1 이다.
+ * 성격 특징에 세부형 문장이 없는 픽스처의 반응 항목, 유형 페이지 다섯 절 문장 목록(고친 위치 밖), 유형 페이지 메타(`typePageMeta`),
+ * 유형 페이지 `data-ux-key` 목록(`typePageUxKeys`), 나눌 수 있는 대유형의 `subtypeSections`, 그 밖 칸이 다르면 그 경로를 내고 종료 코드 1 이다.
  * `--check-all` 은 거기에 모든 픽스처의 `subtypeSections`·`reactionItems` 까지 견준다. 문장을 바꾸기 전에만 종료 코드 0 이다.
  *
- * 궁합·유형 페이지·공유 그림은 평 node 로 그려야 해서 시험이 `vi.mock` 으로 하는 일을 `ops/subtype-render-hook.mjs` 가 모듈 해석 단계에서 한다.
- * 그리는 쪽은 `ops/subtype-plain-renderer.ts` 이고 유형 페이지 메타는 `ops/subtype-type-page-meta.ts` 가 그 위에 얹는다.
- * 공유 그림 sha256 은 글꼴·렌더러 판이 같은 환경에서만 같다. 기준을 뽑은 환경을 확인 기록에 적는다.
+ * 궁합·유형 페이지는 평 node 로 그려야 해서 시험이 `vi.mock` 으로 하는 일을 `ops/subtype-render-hook.mjs` 가 모듈 해석 단계에서 한다.
+ * 그리는 쪽은 `ops/subtype-plain-renderer.ts` 이고 유형 페이지 메타는 `ops/subtype-type-page-meta.ts` 가,
+ * 유형 페이지 Key 목록은 `ops/subtype-type-page-ux-keys.ts` 가 그 위에 얹는다.
+ * 공유 그림 sha256 은 이 파일의 기준에 담지 않는다. 고정 이미지 안에서 `dump-share-image-baseline.ts` 가 따로 뽑는다.
  */
 
 import { execFileSync } from "node:child_process";
@@ -31,8 +32,10 @@ import { runAsEntry } from "./ops/ops-cli.ts";
 import type { OpsResult } from "./ops/ops-cli.ts";
 import { plainNodeRenderer } from "./ops/subtype-plain-renderer.ts";
 import { withTypePageMeta } from "./ops/subtype-type-page-meta.ts";
+import { withTypePageUxKeys } from "./ops/subtype-type-page-ux-keys.ts";
 import { readPinnedNodeVersion } from "../test-support/pinned-node.ts";
 import type { SubtypeRegressionBase } from "../test-support/subtype-regression.ts";
+import type { SubtypeKindFixture } from "../test-support/subtype-sample.ts";
 
 const USAGE =
   "사용법: node apps/web/scripts/dump-subtype-regression.ts --base-commit <40자 sha> --out <경로> [--legacy-out <경로>] | --check | --check-all";
@@ -89,12 +92,44 @@ async function loadRenderInputs() {
   return { fixtures, pairs: SUBTYPE_REGRESSION_PAIRS };
 }
 
+/** 지금 판과 커밋된 기준이 달라진 경로 목록이다. `all` 이면 모든 픽스처의 `subtypeSections`·`reactionItems` 까지 견준다. */
+export function diffPathsOf(
+  regression: typeof import("../test-support/subtype-regression.ts"),
+  before: SubtypeRegressionBase,
+  after: SubtypeRegressionBase,
+  fixtures: readonly SubtypeKindFixture[],
+  all: boolean,
+): string[] {
+  const paths = [
+    ...regression.diffOutsideSubtype(before, after),
+    ...regression.diffTypePageMeta(before, after),
+    ...regression.diffTypePageUxKeys(before, after),
+    ...regression.diffUndivided(before, after),
+    ...regression.diffUnchangedReactions(before, after, fixtures),
+    ...regression.diffTypePageFixes(before, after),
+    ...regression.diffDividedSections(before, after, fixtures),
+  ];
+  if (all) {
+    for (const id of new Set([...Object.keys(before.personal), ...Object.keys(after.personal)])) {
+      for (const locale of new Set([...Object.keys(before.personal[id] ?? {}), ...Object.keys(after.personal[id] ?? {})])) {
+        const left = before.personal[id]?.[locale];
+        const right = after.personal[id]?.[locale];
+        for (const field of ["subtypeSections", "reactionItems"] as const) {
+          if (JSON.stringify(left?.[field]) !== JSON.stringify(right?.[field])) paths.push(`personal.${id}.${locale}.${field}`);
+        }
+      }
+    }
+  }
+  return [...new Set(paths)];
+}
+
 const defaultDeps: Required<DumpDeps> = {
   changedFiles: changedExistingFiles,
   buildBase: async (baseCommit) => {
     const { fixtures, pairs } = await loadRenderInputs();
     const { buildSubtypeRegression } = await import("../test-support/subtype-regression.ts");
-    return buildSubtypeRegression(await withTypePageMeta(await plainNodeRenderer(fixtures, pairs)), baseCommit);
+    const renderer = await withTypePageUxKeys(await withTypePageMeta(await plainNodeRenderer(fixtures, pairs)));
+    return buildSubtypeRegression(renderer, baseCommit);
   },
   buildLegacyRows: async () => {
     const { subtypeFixtureInputs } = await import("../test-support/subtype-sample.ts");
@@ -120,27 +155,9 @@ const defaultDeps: Required<DumpDeps> = {
     const { fixtures, pairs } = await loadRenderInputs();
     const regression = await import("../test-support/subtype-regression.ts");
     const before = await regression.readSubtypeRegressionBase();
-    const after = await regression.currentSubtypeRegression(await withTypePageMeta(await plainNodeRenderer(fixtures, pairs)));
-    const paths = [
-      ...regression.diffOutsideSubtype(before, after),
-      ...regression.diffTypePageMeta(before, after),
-      ...regression.diffUndivided(before, after),
-      ...regression.diffUnchangedReactions(before, after, fixtures),
-      ...regression.diffTypePageFixes(before, after),
-      ...regression.diffDividedSections(before, after, fixtures),
-    ];
-    if (all) {
-      for (const id of new Set([...Object.keys(before.personal), ...Object.keys(after.personal)])) {
-        for (const locale of new Set([...Object.keys(before.personal[id] ?? {}), ...Object.keys(after.personal[id] ?? {})])) {
-          const left = before.personal[id]?.[locale];
-          const right = after.personal[id]?.[locale];
-          for (const field of ["subtypeSections", "reactionItems"] as const) {
-            if (JSON.stringify(left?.[field]) !== JSON.stringify(right?.[field])) paths.push(`personal.${id}.${locale}.${field}`);
-          }
-        }
-      }
-    }
-    return [...new Set(paths)];
+    const renderer = await withTypePageUxKeys(await withTypePageMeta(await plainNodeRenderer(fixtures, pairs)));
+    const after = await regression.currentSubtypeRegression(renderer);
+    return diffPathsOf(regression, before, after, fixtures, all);
   },
 };
 
