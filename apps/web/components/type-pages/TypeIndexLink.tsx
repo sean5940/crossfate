@@ -6,7 +6,7 @@ import { TYPE_PAGE_UI_COPY_KO } from "@/content/type-pages/type-pages.ko";
 import { typeIndexPath } from "@/server/type-pages/type-page-content";
 
 export function TypeIndexLink(props: {
-  uxKey: "ux.type_intro_pages_32.01.hub_link" | "ux.type_intro_pages_32.03.hub_link";
+  uxKey: string;
   className?: string;
 }): JSX.Element {
   const { uxKey, className } = props;

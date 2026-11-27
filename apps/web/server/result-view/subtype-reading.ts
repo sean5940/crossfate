@@ -5,7 +5,7 @@
  * 낮은 층 함수를 둔다. `result-reading-source` 는 타입으로만 가져온다(평 Node 스크립트도 이 파일을 읽는다).
  */
 import type { Subtype } from "@crossfate/axes";
-import { subtypeSentences, type NarrateLocale, type SubtypeSection } from "@crossfate/narrate";
+import { subtypeSentences, typePageSentences, type NarrateLocale, type SubtypeSection } from "@crossfate/narrate";
 
 import type { ReadingSentence, ResultReading } from "./result-reading-source";
 import {
@@ -23,19 +23,24 @@ function isSubtypeSentenceLocale(locale: string): locale is NarrateLocale {
 
 /**
  * 성격·재물 절의 대유형 판정 자리 문장을 세부형 문장으로 바꾸고 `reading.subtype.code` 를 채운다(ADR-0039 2.4).
- * 나눌 수 없는 대유형과 ko·en 밖 로캘은 코드만 채우고 문장·출처는 그대로 둔다.
- * 바꾸는 자리는 공용 목록 순번(`typeSentenceIndexOf`)이고 순번이 같은 세부형 문장이 없으면 그 문장도 그대로 둔다.
+ * 나눌 수 없는 대유형은 출처를 두고 글만 유형 페이지 문장 목록(`typePageSentences`)의 같은 순번 글로 바꾼다(ADR-0049 2.1).
+ * ko·en 밖 로캘은 코드만 채우고 문장·출처는 그대로 둔다.
+ * 바꾸는 자리는 공용 목록 순번(`typeSentenceIndexOf`)이고 순번이 같은 문장이 없으면 그 문장도 그대로 둔다.
  */
 export function applySubtypeSentences(reading: ResultReading, subtype: Subtype): ResultReading {
   const code = subtypeCodeOf(subtype);
   const filled: ResultReading = { ...reading, subtype: { ...reading.subtype, code } };
-  if (subtype.axis === null || !isSubtypeSentenceLocale(reading.locale)) return filled;
+  if (!isSubtypeSentenceLocale(reading.locale)) return filled;
   const locale = reading.locale;
 
   const replace = (sentences: readonly ReadingSentence[], section: SubtypeSection): ReadingSentence[] =>
     sentences.map((sentence) => {
       const index = typeSentenceIndexOf(sentence.source, section);
       if (index === null) return sentence;
+      if (subtype.axis === null) {
+        const pageText = typePageSentences(subtype.typeKey, section, locale)[index];
+        return pageText === undefined ? sentence : { ...sentence, text: pageText };
+      }
       const text = subtypeSentences(subtype.typeKey, subtype.n, section, locale)[index];
       return text === undefined ? sentence : { text, source: { system: SUBTYPE_SYSTEM, verdict: code, slot: index } };
     });

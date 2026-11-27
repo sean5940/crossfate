@@ -78,6 +78,20 @@ function applyFixes(
   return shared.map((text, index) => fixed?.[index] ?? text);
 }
 
+/**
+ * `shared` 목록의 같은 자리를 그 유형·절의 `fixes` 기록으로 덮어쓴 목록이다.
+ * 길이는 `shared` 와 같고 기록에 칸이 없는 자리는 `shared` 의 글 그대로다.
+ */
+export function applyTypePageSentences(
+  shared: readonly string[],
+  locale: NarrateLocale,
+  typeKey: TypeKey,
+  section: SubtypeSection,
+  fixes: TypePageFixes = TYPE_PAGE_FIXES,
+): readonly string[] {
+  return applyFixes(shared, fixes, locale, typeKey, section);
+}
+
 /** 공용 목록의 같은 자리를 `fixes` 로 덮은 목록이다. 길이는 공용 목록과 같고 기록이 비어 있으면 공용 목록과 같다. */
 export function typePageSentences(
   typeKey: TypeKey,
@@ -85,7 +99,7 @@ export function typePageSentences(
   locale: NarrateLocale,
   fixes: TypePageFixes = TYPE_PAGE_FIXES,
 ): readonly string[] {
-  return applyFixes(sharedTypeSentences(typeKey, section, locale), fixes, locale, typeKey, section);
+  return applyTypePageSentences(sharedTypeSentences(typeKey, section, locale), locale, typeKey, section, fixes);
 }
 
 export interface TypePageOverlap {

@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { sharedTypeSentences, type SubtypeSection } from "../subtype-sentences";
 import {
   TYPE_PAGE_FIXES,
+  applyTypePageSentences,
   typePageFixTargets,
   typePageOverlaps,
   typePageSentences,
@@ -89,6 +90,23 @@ describe("유형 페이지 문장 목록", () => {
     expect(sentences.filter((_, index) => index !== 3)).toEqual(shared.filter((_, index) => index !== 3));
     expect(typePageSentences(T(0), "wealth", "ko", fixes)).toEqual(sharedTypeSentences(T(0), "wealth", "ko"));
     expect(typePageSentences(T(0), "personality", "en", fixes)).toEqual(sharedTypeSentences(T(0), "personality", "en"));
+  });
+});
+
+describe("넘긴 문장 목록에 새로 쓴 문장 덮어쓰기", () => {
+  const given = ["첫 문장", "둘째 문장", "셋째 문장"];
+
+  it("그 유형·절의 기록이 비어 있으면 넘긴 목록을 그대로 낸다", () => {
+    const fixes: TypePageFixes = { ko: { [T(1)]: { wealth: { 0: "다른 절 문장" } } }, en: {} };
+
+    expect(applyTypePageSentences(given, "ko", T(0), "personality", { ko: {}, en: {} })).toEqual(given);
+    expect(applyTypePageSentences(given, "ko", T(1), "personality", fixes)).toEqual(given);
+  });
+
+  it("기록에 칸이 하나 있으면 넘긴 목록의 그 자리만 새 문장이고 길이는 같다", () => {
+    const fixes: TypePageFixes = { ko: {}, en: { [T(0)]: { wealth: { 1: "new sentence" } } } };
+
+    expect(applyTypePageSentences(given, "en", T(0), "wealth", fixes)).toEqual(["첫 문장", "new sentence", "셋째 문장"]);
   });
 });
 

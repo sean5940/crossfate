@@ -3,14 +3,14 @@ import type { JSX } from "react";
 
 import { TYPE_PAGE_UI_COPY_KO } from "@/content/type-pages/type-pages.ko";
 import { formatTypeExampleLine, type TypeExample } from "@/server/type-pages/type-profiles";
-import { TYPE_INTRO_UX_KEYS as K } from "@/server/type-pages/ux-key";
+import { typePageUxKey } from "@/server/type-pages/ux-key";
 
 export function TypeExamplesSection(props: { examples: readonly TypeExample[] }): JSX.Element | null {
   if (props.examples.length === 0) return null;
   return (
-    <section data-ux-key={K.exampleSection} className="mt-12">
+    <section data-ux-key={typePageUxKey("example_section")} className="mt-12">
       <h2
-        data-ux-key={K.exampleHeading}
+        data-ux-key={typePageUxKey("example_heading")}
         className="font-display text-2xl font-bold text-[var(--color-gold-soft)] break-keep"
       >
         {TYPE_PAGE_UI_COPY_KO.exampleHeading}
@@ -22,7 +22,7 @@ export function TypeExamplesSection(props: { examples: readonly TypeExample[] })
         {props.examples.map((example) => {
           const line = formatTypeExampleLine(example);
           return (
-            <li key={line} data-ux-key={K.exampleItem} className="border-b border-[var(--color-line)] py-3 text-[16px] font-bold">
+            <li key={line} data-ux-key={typePageUxKey("example_item")} className="border-b border-[var(--color-line)] py-3 text-[16px] font-bold">
               {line}
             </li>
           );

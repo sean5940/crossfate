@@ -101,6 +101,22 @@ describe("반응 요청 거부", () => {
     );
   });
 
+  it.each(["", "x", "a b", "k".repeat(300)])(
+    "꼴이 틀린 항목 키 %j 도 고르지 않은 키라 400 unknown_item 이고 저장·취소를 부르지 않는다",
+    async (itemKey) => {
+      await expectRejected(handleReactionRequest(request(saveBody({ itemKey })), ctx.deps), "unknown_item", 400);
+      await expectRejected(
+        handleReactionRequest(request(JSON.stringify({ resultId: RESULT_ID, itemKey, op: "clear" })), ctx.deps),
+        "unknown_item",
+        400,
+      );
+    },
+  );
+
+  it("항목 키가 문자열이 아니면 400 invalid_input 이고 저장소 쓰기를 부르지 않는다", async () => {
+    await expectRejected(handleReactionRequest(request(saveBody({ itemKey: 3 })), ctx.deps), "invalid_input", 400);
+  });
+
   it("창작자가 아니면 결과가 없어도 404 가 아니라 403 forbidden 이다", async () => {
     ctx = setup({ creator: false, reading: null });
     await expectRejected(handleReactionRequest(request(saveBody()), ctx.deps), "forbidden", 403);

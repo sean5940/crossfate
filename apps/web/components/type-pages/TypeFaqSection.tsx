@@ -4,21 +4,21 @@ import type { JSX } from "react";
 
 import { TYPE_PAGE_UI_COPY_KO } from "@/content/type-pages/type-pages.ko";
 import type { FaqItem } from "@/server/seo/json-ld";
-import { TYPE_INTRO_UX_KEYS as K } from "@/server/type-pages/ux-key";
+import { typePageUxKey } from "@/server/type-pages/ux-key";
 
 export function TypeFaqSection(props: { items: readonly FaqItem[] }): JSX.Element {
   return (
-    <section data-ux-key={K.faqSection} data-faq-list="" className="mt-12">
-      <h2 data-ux-key={K.faqHeading} className="font-display text-2xl font-bold text-[var(--color-gold-soft)] break-keep">
+    <section data-ux-key={typePageUxKey("faq_section")} data-faq-list="" className="mt-12">
+      <h2 data-ux-key={typePageUxKey("faq_heading")} className="font-display text-2xl font-bold text-[var(--color-gold-soft)] break-keep">
         {TYPE_PAGE_UI_COPY_KO.faqHeading}
       </h2>
       <ul className="mt-5 border-t border-[var(--color-line)]">
         {props.items.map((item) => (
-          <li key={item.question} data-ux-key={K.faqItem} data-faq-item="" className="border-b border-[var(--color-line)] py-5">
-            <h3 data-ux-key={K.faqQuestion} data-faq-question="" className="text-[16px] font-bold break-keep">
+          <li key={item.question} data-ux-key={typePageUxKey("faq_item")} data-faq-item="" className="border-b border-[var(--color-line)] py-5">
+            <h3 data-ux-key={typePageUxKey("faq_question")} data-faq-question="" className="text-[16px] font-bold break-keep">
               {item.question}
             </h3>
-            <p data-ux-key={K.faqAnswer} data-faq-answer="" className="mt-2 text-[16px] leading-relaxed break-keep">
+            <p data-ux-key={typePageUxKey("faq_answer")} data-faq-answer="" className="mt-2 text-[16px] leading-relaxed break-keep">
               {item.answer}
             </p>
           </li>

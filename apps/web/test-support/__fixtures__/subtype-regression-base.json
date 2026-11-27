@@ -1,5 +1,6 @@
 {
-  "baseCommit": "d2c5aaec196ba45845ca778fbe46d693b13eb14d",
+  "baseCommit": "9b92f77671d0083e414ef3817edd89b7f912c988",
+  "sourceCommit": "9b92f77671d0083e414ef3817edd89b7f912c988",
   "referenceTime": "2026-11-17T00:00:00+09:00",
   "nodeVersion": "22.23.4",
   "platform": "darwin",
@@ -1981,9 +1982,9 @@
             "variant": null
           },
           {
-            "itemKey": "axis:A3_positive:1",
-            "text": "이사나 이직을 하고 나면 표정부터 밝아져요.",
-            "variant": null
+            "itemKey": "subtype32:t01-2:0",
+            "text": "판이 열리면 누가 시키기 전에 먼저 손이 나가는 사람이에요.",
+            "variant": "t01-2"
           },
           {
             "itemKey": "axis_e2:mid:0",
@@ -2639,9 +2640,9 @@
             "variant": null
           },
           {
-            "itemKey": "axis:A3_positive:1",
-            "text": "After a move or a job change, your face is the first thing to brighten.",
-            "variant": null
+            "itemKey": "subtype32:t01-2:0",
+            "text": "When a game opens up, your hand is already out before anyone asks.",
+            "variant": "t01-2"
           },
           {
             "itemKey": "axis_e2:mid:0",
@@ -3331,9 +3332,9 @@
             "variant": null
           },
           {
-            "itemKey": "axis:A2_positive:1",
-            "text": "아무도 안 맡은 일이 보이면 누가 시키기 전에 맡아요.",
-            "variant": null
+            "itemKey": "subtype32:t02-1:0",
+            "text": "하고 싶은 말을 속에서 한 번 다듬은 뒤에야 꺼내는 사람이에요.",
+            "variant": "t02-1"
           },
           {
             "itemKey": "axis_e2:late:0",
@@ -4021,9 +4022,9 @@
             "variant": null
           },
           {
-            "itemKey": "axis:A2_positive:1",
-            "text": "When you see a gap, you step in without anyone asking.",
-            "variant": null
+            "itemKey": "subtype32:t02-1:0",
+            "text": "You polish what you want to say in your head before you say it.",
+            "variant": "t02-1"
           },
           {
             "itemKey": "axis_e2:late:0",
@@ -4689,9 +4690,9 @@
             "variant": null
           },
           {
-            "itemKey": "axis:A2_positive:1",
-            "text": "아무도 안 맡은 일이 보이면 누가 시키기 전에 맡아요.",
-            "variant": null
+            "itemKey": "subtype32:t02-2:0",
+            "text": "기분이 얼굴과 말에 바로 나오는 사람이에요.",
+            "variant": "t02-2"
           },
           {
             "itemKey": "axis_e2:late:0",
@@ -5355,9 +5356,9 @@
             "variant": null
           },
           {
-            "itemKey": "axis:A2_positive:1",
-            "text": "When you see a gap, you step in without anyone asking.",
-            "variant": null
+            "itemKey": "subtype32:t02-2:0",
+            "text": "Your mood shows up in your face and your words right away.",
+            "variant": "t02-2"
           },
           {
             "itemKey": "axis_e2:late:0",
@@ -7301,9 +7302,9 @@
             "variant": null
           },
           {
-            "itemKey": "axis:A2_positive:1",
-            "text": "아무도 안 맡은 일이 보이면 누가 시키기 전에 맡아요.",
-            "variant": null
+            "itemKey": "subtype32:t03-2:0",
+            "text": "가까운 사이일수록 마음을 거침없이 말하는 사람이에요.",
+            "variant": "t03-2"
           },
           {
             "itemKey": "axis_e2:mid:0",
@@ -7973,9 +7974,9 @@
             "variant": null
           },
           {
-            "itemKey": "axis:A2_positive:1",
-            "text": "When you see a gap, you step in without anyone asking.",
-            "variant": null
+            "itemKey": "subtype32:t03-2:0",
+            "text": "The closer someone is to you, the more openly you say what you feel.",
+            "variant": "t03-2"
           },
           {
             "itemKey": "axis_e2:mid:0",
@@ -8630,9 +8631,9 @@
             "variant": null
           },
           {
-            "itemKey": "axis:A1_positive:1",
-            "text": "약속 없는 금요일 저녁이 제일 심심해요.",
-            "variant": null
+            "itemKey": "subtype32:t04-1:0",
+            "text": "활발해 보여도 일과가 끝나면 혼자 문을 닫아야 힘이 차는 사람이에요.",
+            "variant": "t04-1"
           },
           {
             "itemKey": "axis_e2:early:0",
@@ -9285,9 +9286,9 @@
             "variant": null
           },
           {
-            "itemKey": "axis:A1_positive:1",
-            "text": "A Friday evening with no plans is the most boring thing there is.",
-            "variant": null
+            "itemKey": "subtype32:t04-1:0",
+            "text": "You may look lively, but you only recharge when you shut the door once the workday ends.",
+            "variant": "t04-1"
           },
           {
             "itemKey": "axis_e2:early:0",
@@ -9918,9 +9919,9 @@
             "variant": null
           },
           {
-            "itemKey": "axis:A2_positive:1",
-            "text": "아무도 안 맡은 일이 보이면 누가 시키기 전에 맡아요.",
-            "variant": null
+            "itemKey": "subtype32:t04-2:0",
+            "text": "일하는 하루 내내 사람들 속에서 힘이 나는 사람이에요.",
+            "variant": "t04-2"
           },
           {
             "itemKey": "axis_e2:late:0",
@@ -10549,9 +10550,9 @@
             "variant": null
           },
           {
-            "itemKey": "axis:A2_positive:1",
-            "text": "When you see a gap, you step in without anyone asking.",
-            "variant": null
+            "itemKey": "subtype32:t04-2:0",
+            "text": "You get your energy from being around people all through the workday.",
+            "variant": "t04-2"
           },
           {
             "itemKey": "axis_e2:late:0",
@@ -11224,9 +11225,9 @@
             "variant": null
           },
           {
-            "itemKey": "axis:A1_positive:1",
-            "text": "약속 없는 금요일 저녁이 제일 심심해요.",
-            "variant": null
+            "itemKey": "subtype32:t05-1:0",
+            "text": "신나게 움직이다가도 잃을 수 있는 건 미리 따져 보는 사람이에요.",
+            "variant": "t05-1"
           },
           {
             "itemKey": "axis_e2:late:0",
@@ -11897,9 +11898,9 @@
             "variant": null
           },
           {
-            "itemKey": "axis:A1_positive:1",
-            "text": "A Friday evening with no plans is the most boring thing there is.",
-            "variant": null
+            "itemKey": "subtype32:t05-1:0",
+            "text": "Even while you're moving eagerly, you tally up what could be lost first.",
+            "variant": "t05-1"
           },
           {
             "itemKey": "axis_e2:late:0",
@@ -12565,9 +12566,9 @@
             "variant": null
           },
           {
-            "itemKey": "axis:A1_positive:1",
-            "text": "약속 없는 금요일 저녁이 제일 심심해요.",
-            "variant": null
+            "itemKey": "subtype32:t05-2:0",
+            "text": "신나는 일이 보이면 잃을 수 있다는 걱정보다 해 볼 마음이 앞서는 사람이에요.",
+            "variant": "t05-2"
           },
           {
             "itemKey": "axis_e2:mid:0",
@@ -13231,9 +13232,9 @@
             "variant": null
           },
           {
-            "itemKey": "axis:A1_positive:1",
-            "text": "A Friday evening with no plans is the most boring thing there is.",
-            "variant": null
+            "itemKey": "subtype32:t05-2:0",
+            "text": "When something exciting shows up, your wish to try it comes before any worry about losing.",
+            "variant": "t05-2"
           },
           {
             "itemKey": "axis_e2:mid:0",
@@ -15209,9 +15210,9 @@
             "variant": null
           },
           {
-            "itemKey": "axis:A3_positive:1",
-            "text": "이사나 이직을 하고 나면 표정부터 밝아져요.",
-            "variant": null
+            "itemKey": "subtype32:t06-2:0",
+            "text": "새로운 사람을 만날수록 힘이 나는 사람이에요.",
+            "variant": "t06-2"
           },
           {
             "itemKey": "axis_e2:mid:0",
@@ -15857,9 +15858,9 @@
             "variant": null
           },
           {
-            "itemKey": "axis:A3_positive:1",
-            "text": "After a move or a job change, your face is the first thing to brighten.",
-            "variant": null
+            "itemKey": "subtype32:t06-2:0",
+            "text": "The more new people you meet, the more energy you have.",
+            "variant": "t06-2"
           },
           {
             "itemKey": "axis_e2:mid:0",
@@ -16523,9 +16524,9 @@
             "variant": null
           },
           {
-            "itemKey": "axis:A4_positive:1",
-            "text": "뒤끝은 없는데 순간 튀어나온 말이 상대한테 세게 꽂혀요.",
-            "variant": null
+            "itemKey": "subtype32:t07-1:0",
+            "text": "같은 동네 같은 단골집에서 편안함을 느끼는 사람이에요.",
+            "variant": "t07-1"
           },
           {
             "itemKey": "axis_e2:late:0",
@@ -17187,9 +17188,9 @@
             "variant": null
           },
           {
-            "itemKey": "axis:A4_positive:1",
-            "text": "You don't hold grudges, but what comes out in the moment can really sting.",
-            "variant": null
+            "itemKey": "subtype32:t07-1:0",
+            "text": "You feel at ease in the same neighborhood and the same regular spots.",
+            "variant": "t07-1"
           },
           {
             "itemKey": "axis_e2:late:0",
@@ -20543,9 +20544,9 @@
             "variant": null
           },
           {
-            "itemKey": "axis:A1_positive:1",
-            "text": "약속 없는 금요일 저녁이 제일 심심해요.",
-            "variant": null
+            "itemKey": "subtype32:t08-2:0",
+            "text": "친구든 애인이든 곁에 사람이 있어야 마음이 차오르는 사람이에요.",
+            "variant": "t08-2"
           },
           {
             "itemKey": "axis_e2:early:0",
@@ -21189,9 +21190,9 @@
             "variant": null
           },
           {
-            "itemKey": "axis:A1_positive:1",
-            "text": "A Friday evening with no plans is the most boring thing there is.",
-            "variant": null
+            "itemKey": "subtype32:t08-2:0",
+            "text": "You feel full only when someone, friend or partner, is by your side.",
+            "variant": "t08-2"
           },
           {
             "itemKey": "axis_e2:early:0",
@@ -21863,9 +21864,9 @@
             "variant": null
           },
           {
-            "itemKey": "axis:A3_positive:1",
-            "text": "이사나 이직을 하고 나면 표정부터 밝아져요.",
-            "variant": null
+            "itemKey": "subtype32:t09-1:0",
+            "text": "나서길 좋아해도 손에 쥔 건 꼭 쥐고 있는 사람이에요.",
+            "variant": "t09-1"
           },
           {
             "itemKey": "axis_e2:early:0",
@@ -22535,9 +22536,9 @@
             "variant": null
           },
           {
-            "itemKey": "axis:A3_positive:1",
-            "text": "After a move or a job change, your face is the first thing to brighten.",
-            "variant": null
+            "itemKey": "subtype32:t09-1:0",
+            "text": "You love stepping up, but you hold tight to what's in your hands.",
+            "variant": "t09-1"
           },
           {
             "itemKey": "axis_e2:early:0",
@@ -24591,9 +24592,9 @@
             "variant": null
           },
           {
-            "itemKey": "axis:A3_positive:1",
-            "text": "이사나 이직을 하고 나면 표정부터 밝아져요.",
-            "variant": null
+            "itemKey": "subtype32:t10-1:0",
+            "text": "활발하게 움직여도 하루의 틀은 일정하게 지키는 사람이에요.",
+            "variant": "t10-1"
           },
           {
             "itemKey": "axis_e2:early:0",
@@ -25281,9 +25282,9 @@
             "variant": null
           },
           {
-            "itemKey": "axis:A3_positive:1",
-            "text": "After a move or a job change, your face is the first thing to brighten.",
-            "variant": null
+            "itemKey": "subtype32:t10-1:0",
+            "text": "You move energetically, but you keep the frame of your day steady.",
+            "variant": "t10-1"
           },
           {
             "itemKey": "axis_e2:early:0",
@@ -29850,9 +29851,9 @@
             "variant": null
           },
           {
-            "itemKey": "axis:A1_positive:1",
-            "text": "약속 없는 금요일 저녁이 제일 심심해요.",
-            "variant": null
+            "itemKey": "subtype32:t12-2:0",
+            "text": "팀에서 목소리도 크고 판이 벌어지면 제일 먼저 뛰어드는 사람이에요.",
+            "variant": "t12-2"
           },
           {
             "itemKey": "axis_e2:late:0",
@@ -30489,9 +30490,9 @@
             "variant": null
           },
           {
-            "itemKey": "axis:A1_positive:1",
-            "text": "A Friday evening with no plans is the most boring thing there is.",
-            "variant": null
+            "itemKey": "subtype32:t12-2:0",
+            "text": "You're loud on the team and the first to jump in when a game starts.",
+            "variant": "t12-2"
           },
           {
             "itemKey": "axis_e2:late:0",
@@ -32414,9 +32415,9 @@
             "variant": null
           },
           {
-            "itemKey": "axis:A3_positive:1",
-            "text": "이사나 이직을 하고 나면 표정부터 밝아져요.",
-            "variant": null
+            "itemKey": "subtype32:t13-2:0",
+            "text": "사람을 좋아해도 각자 시간을 가져야 사이가 좋아지는 사람이에요.",
+            "variant": "t13-2"
           },
           {
             "itemKey": "axis_e2:mid:0",
@@ -33061,9 +33062,9 @@
             "variant": null
           },
           {
-            "itemKey": "axis:A3_positive:1",
-            "text": "After a move or a job change, your face is the first thing to brighten.",
-            "variant": null
+            "itemKey": "subtype32:t13-2:0",
+            "text": "You love people, but a relationship does best when each of you has your own time.",
+            "variant": "t13-2"
           },
           {
             "itemKey": "axis_e2:mid:0",
@@ -34997,9 +34998,9 @@
             "variant": null
           },
           {
-            "itemKey": "axis:A4_positive:1",
-            "text": "뒤끝은 없는데 순간 튀어나온 말이 상대한테 세게 꽂혀요.",
-            "variant": null
+            "itemKey": "subtype32:t14-2:0",
+            "text": "여행을 좋아하고 사람들과 함께 떠날 때 가장 신나는 사람이에요.",
+            "variant": "t14-2"
           },
           {
             "itemKey": "axis_e2:early:0",
@@ -35671,9 +35672,9 @@
             "variant": null
           },
           {
-            "itemKey": "axis:A4_positive:1",
-            "text": "You don't hold grudges, but what comes out in the moment can really sting.",
-            "variant": null
+            "itemKey": "subtype32:t14-2:0",
+            "text": "You love travel, and you're happiest setting out with other people.",
+            "variant": "t14-2"
           },
           {
             "itemKey": "axis_e2:early:0",
@@ -36335,9 +36336,9 @@
             "variant": null
           },
           {
-            "itemKey": "axis:A1_positive:1",
-            "text": "약속 없는 금요일 저녁이 제일 심심해요.",
-            "variant": null
+            "itemKey": "subtype32:t15-1:0",
+            "text": "가족이나 오래된 친구 앞에서 활발하지만 힘은 혼자 있을 때 채우는 사람이에요.",
+            "variant": "t15-1"
           },
           {
             "itemKey": "axis_e2:mid:0",
@@ -36997,9 +36998,9 @@
             "variant": null
           },
           {
-            "itemKey": "axis:A1_positive:1",
-            "text": "A Friday evening with no plans is the most boring thing there is.",
-            "variant": null
+            "itemKey": "subtype32:t15-1:0",
+            "text": "You're lively around family and old friends, but you refill your energy alone.",
+            "variant": "t15-1"
           },
           {
             "itemKey": "axis_e2:mid:0",
@@ -44290,9 +44291,9 @@
             "variant": null
           },
           {
-            "itemKey": "axis:A4_negative:1",
-            "text": "화가 나면 목소리가 커지기보다 말수가 줄어요.",
-            "variant": null
+            "itemKey": "subtype32:t18-1:0",
+            "text": "동창 모임 알림이 뜨면 가기 전부터 마음이 무거워지는 사람이에요.",
+            "variant": "t18-1"
           },
           {
             "itemKey": "axis_e2:mid:0",
@@ -44945,9 +44946,9 @@
             "variant": null
           },
           {
-            "itemKey": "axis:A4_negative:1",
-            "text": "You often store things up and then say it all at once.",
-            "variant": null
+            "itemKey": "subtype32:t18-1:0",
+            "text": "When a reunion notification pops up, you feel heavy before you've even gone.",
+            "variant": "t18-1"
           },
           {
             "itemKey": "axis_e2:mid:0",
@@ -52118,9 +52119,9 @@
             "variant": null
           },
           {
-            "itemKey": "axis:A2_negative:1",
-            "text": "새 팀에 가면 누가 무슨 일을 하는지 다 알고 나서 손을 보태요.",
-            "variant": null
+            "itemKey": "subtype32:t21-1:0",
+            "text": "일찍 마음을 정하고 오래 한 길을 가는 사람이에요.",
+            "variant": "t21-1"
           },
           {
             "itemKey": "axis_e2:mid:0",
@@ -52783,9 +52784,9 @@
             "variant": null
           },
           {
-            "itemKey": "axis:A2_negative:1",
-            "text": "Once you can see how things work, you step in right where it counts.",
-            "variant": null
+            "itemKey": "subtype32:t21-1:0",
+            "text": "You decide early and stay on one path for a long time.",
+            "variant": "t21-1"
           },
           {
             "itemKey": "axis_e2:mid:0",
@@ -57447,9 +57448,9 @@
             "variant": null
           },
           {
-            "itemKey": "axis:A3_negative:1",
-            "text": "익숙한 사람들 사이에서 일이 훨씬 잘 풀려요.",
-            "variant": null
+            "itemKey": "subtype32:t23-1:0",
+            "text": "주말에 집 밖으로 안 나가도 하나도 심심하지 않은 사람이에요.",
+            "variant": "t23-1"
           },
           {
             "itemKey": "axis_e2:mid:0",
@@ -58121,9 +58122,9 @@
             "variant": null
           },
           {
-            "itemKey": "axis:A3_negative:1",
-            "text": "Time spent in one place turns straight into an advantage.",
-            "variant": null
+            "itemKey": "subtype32:t23-1:0",
+            "text": "You can stay indoors all weekend and not be bored at all.",
+            "variant": "t23-1"
           },
           {
             "itemKey": "axis_e2:mid:0",
@@ -61370,9 +61371,9 @@
             "variant": null
           },
           {
-            "itemKey": "axis:A4_negative:1",
-            "text": "화가 나면 목소리가 커지기보다 말수가 줄어요.",
-            "variant": null
+            "itemKey": "subtype32:t25-1:0",
+            "text": "새 일이 시작되면 한 발 뒤에서 판이 어떻게 돌아가는지부터 보는 사람이에요.",
+            "variant": "t25-1"
           },
           {
             "itemKey": "axis_e2:mid:0",
@@ -62017,9 +62018,9 @@
             "variant": null
           },
           {
-            "itemKey": "axis:A4_negative:1",
-            "text": "You often store things up and then say it all at once.",
-            "variant": null
+            "itemKey": "subtype32:t25-1:0",
+            "text": "When something new starts, you first watch from a step back to see how it runs.",
+            "variant": "t25-1"
           },
           {
             "itemKey": "axis_e2:mid:0",
@@ -70668,9 +70669,9 @@
             "variant": null
           },
           {
-            "itemKey": "axis:A2_negative:1",
-            "text": "새 팀에 가면 누가 무슨 일을 하는지 다 알고 나서 손을 보태요.",
-            "variant": null
+            "itemKey": "subtype32:t29-1:0",
+            "text": "엘리베이터에서 이웃과 마주치면 층수 버튼만 바라보는 사람이에요.",
+            "variant": "t29-1"
           },
           {
             "itemKey": "axis_e2:mid:0",
@@ -71333,9 +71334,9 @@
             "variant": null
           },
           {
-            "itemKey": "axis:A2_negative:1",
-            "text": "Once you can see how things work, you step in right where it counts.",
-            "variant": null
+            "itemKey": "subtype32:t29-1:0",
+            "text": "When you run into a neighbor in the elevator, you just stare at the floor buttons.",
+            "variant": "t29-1"
           },
           {
             "itemKey": "axis_e2:mid:0",
@@ -73319,9 +73320,9 @@
             "variant": null
           },
           {
-            "itemKey": "axis:A4_negative:1",
-            "text": "화가 나면 목소리가 커지기보다 말수가 줄어요.",
-            "variant": null
+            "itemKey": "subtype32:t30-1:0",
+            "text": "결혼식 같은 큰 행사에는 얼굴만 비치고 일찍 빠져나오는 사람이에요.",
+            "variant": "t30-1"
           },
           {
             "itemKey": "axis_e2:early:0",
@@ -73991,9 +73992,9 @@
             "variant": null
           },
           {
-            "itemKey": "axis:A4_negative:1",
-            "text": "You often store things up and then say it all at once.",
-            "variant": null
+            "itemKey": "subtype32:t30-1:0",
+            "text": "At big events like weddings, you show your face and slip out early.",
+            "variant": "t30-1"
           },
           {
             "itemKey": "axis_e2:early:0",
@@ -82038,14 +82039,340 @@
       }
     }
   },
+  "typePageMeta": {
+    "ko": {
+      "발산-순환-속전-확장-만기": {
+        "path": "/type/%EA%B5%AC%EB%A6%84%EC%9D%84-%EB%94%9B%EB%8A%94-%EB%A7%A4",
+        "title": "구름을 딛는 매: 사주 일간 무토·사수자리 유형 풀이 - 교차운세",
+        "description": "사주·서양 점성술·수비학·태국 점성술로 본 구름을 딛는 매. 일간 무토, 사수자리, 생명수 11, 수요일에서 자주 나오는 유형의 풀이와 생년월일 예시를 볼 수 있어요."
+      },
+      "발산-순환-속전-확장-조기": {
+        "path": "/type/%EC%83%88%EB%B2%BD%EC%9D%98-%EC%A0%9C%EB%B9%84",
+        "title": "새벽의 제비: 사주 일간 계수·양자리 유형 풀이 - 교차운세",
+        "description": "사주·서양 점성술·수비학·태국 점성술로 본 새벽의 제비. 일간 계수, 양자리, 생명수 5, 일요일에서 자주 나오는 유형의 풀이와 생년월일 예시를 볼 수 있어요."
+      },
+      "발산-순환-속전-심화-만기": {
+        "path": "/type/%EB%85%B8%EC%9D%84%EB%B9%9B-%ED%91%9C%EB%B2%94",
+        "title": "노을빛 표범: 사주 일간 신금·황소자리 유형 풀이 - 교차운세",
+        "description": "사주·서양 점성술·수비학·태국 점성술로 본 노을빛 표범. 일간 신금, 황소자리, 생명수 22, 일요일에서 자주 나오는 유형의 풀이와 생년월일 예시를 볼 수 있어요."
+      },
+      "발산-순환-속전-심화-조기": {
+        "path": "/type/%EB%B6%88%EA%BD%83-%EC%88%98%ED%83%89",
+        "title": "불꽃 수탉: 사주 일간 임수·황소자리 유형 풀이 - 교차운세",
+        "description": "사주·서양 점성술·수비학·태국 점성술로 본 불꽃 수탉. 일간 임수, 황소자리, 생명수 8, 일요일에서 자주 나오는 유형의 풀이와 생년월일 예시를 볼 수 있어요."
+      },
+      "발산-순환-만전-확장-만기": {
+        "path": "/type/%EC%A0%80%EB%85%81%EC%9D%98-%EB%91%90%EB%A3%A8%EB%AF%B8",
+        "title": "저녁의 두루미: 사주 일간 정화·물병자리 유형 풀이 - 교차운세",
+        "description": "사주·서양 점성술·수비학·태국 점성술로 본 저녁의 두루미. 일간 정화, 물병자리, 생명수 33, 목요일에서 자주 나오는 유형의 풀이와 생년월일 예시를 볼 수 있어요."
+      },
+      "발산-순환-만전-확장-조기": {
+        "path": "/type/%EB%B4%84%EB%B0%94%EB%9E%8C-%EB%82%98%EB%B9%84",
+        "title": "봄바람 나비: 사주 일간 정화·물병자리 유형 풀이 - 교차운세",
+        "description": "사주·서양 점성술·수비학·태국 점성술로 본 봄바람 나비. 일간 정화, 물병자리, 생명수 1, 목요일에서 자주 나오는 유형의 풀이와 생년월일 예시를 볼 수 있어요."
+      },
+      "발산-순환-만전-심화-만기": {
+        "path": "/type/%EC%84%9C%EB%A6%AC-%EB%A7%9E%EC%9D%80-%ED%95%99",
+        "title": "서리 맞은 학: 사주 일간 임수·황소자리 유형 풀이 - 교차운세",
+        "description": "사주·서양 점성술·수비학·태국 점성술로 본 서리 맞은 학. 일간 임수, 황소자리, 생명수 2, 화요일에서 자주 나오는 유형의 풀이와 생년월일 예시를 볼 수 있어요."
+      },
+      "발산-순환-만전-심화-조기": {
+        "path": "/type/%EC%95%84%EC%B9%A8%EC%9D%98-%EC%82%AC%EC%8A%B4",
+        "title": "아침의 사슴: 사주 일간 경금·황소자리 유형 풀이 - 교차운세",
+        "description": "사주·서양 점성술·수비학·태국 점성술로 본 아침의 사슴. 일간 경금, 황소자리, 생명수 2, 화요일에서 자주 나오는 유형의 풀이와 생년월일 예시를 볼 수 있어요."
+      },
+      "발산-축적-속전-확장-만기": {
+        "path": "/type/%EA%B8%88%EB%B9%9B-%EC%82%AC%EC%9E%90",
+        "title": "금빛 사자: 사주 일간 무토·처녀자리 유형 풀이 - 교차운세",
+        "description": "사주·서양 점성술·수비학·태국 점성술로 본 금빛 사자. 일간 무토, 처녀자리, 생명수 4, 수요일에서 자주 나오는 유형의 풀이와 생년월일 예시를 볼 수 있어요."
+      },
+      "발산-축적-속전-확장-조기": {
+        "path": "/type/%EC%9D%B4%EB%A5%B8-%EB%B3%95%EC%9D%98-%EB%A7%90",
+        "title": "이른 볕의 말: 사주 일간 을목·염소자리 유형 풀이 - 교차운세",
+        "description": "사주·서양 점성술·수비학·태국 점성술로 본 이른 볕의 말. 일간 을목, 염소자리, 생명수 1, 금요일에서 자주 나오는 유형의 풀이와 생년월일 예시를 볼 수 있어요."
+      },
+      "발산-축적-속전-심화-만기": {
+        "path": "/type/%EC%98%A5%EB%B9%9B-%EA%B3%B5%EC%9E%91",
+        "title": "옥빛 공작: 사주 일간 경금·황소자리 유형 풀이 - 교차운세",
+        "description": "사주·서양 점성술·수비학·태국 점성술로 본 옥빛 공작. 일간 경금, 황소자리, 생명수 4, 수요일에서 자주 나오는 유형의 풀이와 생년월일 예시를 볼 수 있어요."
+      },
+      "발산-축적-속전-심화-조기": {
+        "path": "/type/%EC%B2%AB-%EB%B4%84%EC%9D%98-%EB%B2%94",
+        "title": "첫 봄의 범: 사주 일간 갑목·황소자리 유형 풀이 - 교차운세",
+        "description": "사주·서양 점성술·수비학·태국 점성술로 본 첫 봄의 범. 일간 갑목, 황소자리, 생명수 8, 화요일에서 자주 나오는 유형의 풀이와 생년월일 예시를 볼 수 있어요."
+      },
+      "발산-축적-만전-확장-만기": {
+        "path": "/type/%EB%8A%A6%EA%B0%80%EC%9D%84-%EA%B8%B0%EB%9F%AC%EA%B8%B0",
+        "title": "늦가을 기러기: 사주 일간 병화·처녀자리 유형 풀이 - 교차운세",
+        "description": "사주·서양 점성술·수비학·태국 점성술로 본 늦가을 기러기. 일간 병화, 처녀자리, 생명수 33, 금요일에서 자주 나오는 유형의 풀이와 생년월일 예시를 볼 수 있어요."
+      },
+      "발산-축적-만전-확장-조기": {
+        "path": "/type/%EC%95%84%EC%B9%A8-%EA%B0%95%EC%9D%98-%EC%9E%89%EC%96%B4",
+        "title": "아침 강의 잉어: 사주 일간 정화·황소자리 유형 풀이 - 교차운세",
+        "description": "사주·서양 점성술·수비학·태국 점성술로 본 아침 강의 잉어. 일간 정화, 황소자리, 생명수 1, 금요일에서 자주 나오는 유형의 풀이와 생년월일 예시를 볼 수 있어요."
+      },
+      "발산-축적-만전-심화-만기": {
+        "path": "/type/%EA%B2%A8%EC%9A%B8-%EC%86%8C%EB%82%98%EB%AC%B4-%EA%B9%8C%EC%B9%98",
+        "title": "겨울 소나무 까치: 사주 일간 경금·황소자리 유형 풀이 - 교차운세",
+        "description": "사주·서양 점성술·수비학·태국 점성술로 본 겨울 소나무 까치. 일간 경금, 황소자리, 생명수 2, 화요일에서 자주 나오는 유형의 풀이와 생년월일 예시를 볼 수 있어요."
+      },
+      "발산-축적-만전-심화-조기": {
+        "path": "/type/%EB%8F%8C-%EC%9C%84%EC%9D%98-%ED%99%A9%EA%B8%88-%EB%B2%8C",
+        "title": "돌 위의 황금 벌: 사주 일간 신금·황소자리 유형 풀이 - 교차운세",
+        "description": "사주·서양 점성술·수비학·태국 점성술로 본 돌 위의 황금 벌. 일간 신금, 황소자리, 생명수 4, 화요일에서 자주 나오는 유형의 풀이와 생년월일 예시를 볼 수 있어요."
+      },
+      "축적-순환-속전-확장-만기": {
+        "path": "/type/%EC%95%88%EA%B0%9C-%EC%86%8D-%EC%97%AC%EC%9A%B0",
+        "title": "안개 속 여우: 사주 일간 무토·물고기자리 유형 풀이 - 교차운세",
+        "description": "사주·서양 점성술·수비학·태국 점성술로 본 안개 속 여우. 일간 무토, 물고기자리, 생명수 7, 토요일에서 자주 나오는 유형의 풀이와 생년월일 예시를 볼 수 있어요."
+      },
+      "축적-순환-속전-확장-조기": {
+        "path": "/type/%EC%9D%B4%EC%8A%AC-%EC%A0%96%EC%9D%80-%EC%88%98%EB%8B%AC",
+        "title": "이슬 젖은 수달: 사주 일간 신금·물고기자리 유형 풀이 - 교차운세",
+        "description": "사주·서양 점성술·수비학·태국 점성술로 본 이슬 젖은 수달. 일간 신금, 물고기자리, 생명수 8, 토요일에서 자주 나오는 유형의 풀이와 생년월일 예시를 볼 수 있어요."
+      },
+      "축적-순환-속전-심화-만기": {
+        "path": "/type/%EB%B0%A4%EC%9D%98-%EB%B6%80%EC%97%89%EC%9D%B4",
+        "title": "밤의 부엉이: 사주 일간 경금·염소자리 유형 풀이 - 교차운세",
+        "description": "사주·서양 점성술·수비학·태국 점성술로 본 밤의 부엉이. 일간 경금, 염소자리, 생명수 7, 일요일에서 자주 나오는 유형의 풀이와 생년월일 예시를 볼 수 있어요."
+      },
+      "축적-순환-속전-심화-조기": {
+        "path": "/type/%EB%8C%93%EC%9E%8E-%EA%B7%B8%EB%8A%98-%EA%B3%A0%EC%96%91%EC%9D%B4",
+        "title": "댓잎 그늘 고양이: 사주 일간 갑목·물고기자리 유형 풀이 - 교차운세",
+        "description": "사주·서양 점성술·수비학·태국 점성술로 본 댓잎 그늘 고양이. 일간 갑목, 물고기자리, 생명수 7, 일요일에서 자주 나오는 유형의 풀이와 생년월일 예시를 볼 수 있어요."
+      },
+      "축적-순환-만전-확장-만기": {
+        "path": "/type/%EA%B5%AC%EB%A6%84-%EC%95%84%EB%9E%98-%EB%8B%B4%EB%B9%84",
+        "title": "구름 아래 담비: 사주 일간 경금·게자리 유형 풀이 - 교차운세",
+        "description": "사주·서양 점성술·수비학·태국 점성술로 본 구름 아래 담비. 일간 경금, 게자리, 생명수 2, 토요일에서 자주 나오는 유형의 풀이와 생년월일 예시를 볼 수 있어요."
+      },
+      "축적-순환-만전-확장-조기": {
+        "path": "/type/%EB%B4%84-%EC%97%AC%EC%9A%B8-%EB%8B%A4%EB%9E%8C%EC%A5%90",
+        "title": "봄 여울 다람쥐: 사주 일간 정화·전갈자리 유형 풀이 - 교차운세",
+        "description": "사주·서양 점성술·수비학·태국 점성술로 본 봄 여울 다람쥐. 일간 정화, 전갈자리, 생명수 3, 토요일에서 자주 나오는 유형의 풀이와 생년월일 예시를 볼 수 있어요."
+      },
+      "축적-순환-만전-심화-만기": {
+        "path": "/type/%EA%B9%8A%EC%9D%80-%EB%AA%BB%EC%9D%98-%EA%B5%AC%EB%A0%81%EC%9D%B4",
+        "title": "깊은 못의 구렁이: 사주 일간 임수·황소자리 유형 풀이 - 교차운세",
+        "description": "사주·서양 점성술·수비학·태국 점성술로 본 깊은 못의 구렁이. 일간 임수, 황소자리, 생명수 2, 토요일에서 자주 나오는 유형의 풀이와 생년월일 예시를 볼 수 있어요."
+      },
+      "축적-순환-만전-심화-조기": {
+        "path": "/type/%EC%83%88%EB%B2%BD-%EB%9C%B0%EC%9D%98-%EB%91%90%EA%BA%BC%EB%B9%84",
+        "title": "새벽 뜰의 두꺼비: 사주 일간 신금·황소자리 유형 풀이 - 교차운세",
+        "description": "사주·서양 점성술·수비학·태국 점성술로 본 새벽 뜰의 두꺼비. 일간 신금, 황소자리, 생명수 4, 일요일에서 자주 나오는 유형의 풀이와 생년월일 예시를 볼 수 있어요."
+      },
+      "축적-축적-속전-확장-만기": {
+        "path": "/type/%EB%AC%B4%EC%87%A0%EB%B9%9B-%EC%98%A4%EC%86%8C%EB%A6%AC",
+        "title": "무쇠빛 오소리: 사주 일간 갑목·염소자리 유형 풀이 - 교차운세",
+        "description": "사주·서양 점성술·수비학·태국 점성술로 본 무쇠빛 오소리. 일간 갑목, 염소자리, 생명수 7, 월요일에서 자주 나오는 유형의 풀이와 생년월일 예시를 볼 수 있어요."
+      },
+      "축적-축적-속전-확장-조기": {
+        "path": "/type/%EC%9D%B4%EB%A5%B8-%EC%84%9C%EB%A6%AC-%EC%82%B4%EC%BE%A1%EC%9D%B4",
+        "title": "이른 서리 살쾡이: 사주 일간 경금·전갈자리 유형 풀이 - 교차운세",
+        "description": "사주·서양 점성술·수비학·태국 점성술로 본 이른 서리 살쾡이. 일간 경금, 전갈자리, 생명수 8, 월요일에서 자주 나오는 유형의 풀이와 생년월일 예시를 볼 수 있어요."
+      },
+      "축적-축적-속전-심화-만기": {
+        "path": "/type/%EB%AC%B5%EC%9D%80-%EB%B0%94%EC%9C%84-%EA%B1%B0%EB%B6%81",
+        "title": "묵은 바위 거북: 사주 일간 경금·황소자리 유형 풀이 - 교차운세",
+        "description": "사주·서양 점성술·수비학·태국 점성술로 본 묵은 바위 거북. 일간 경금, 황소자리, 생명수 7, 수요일에서 자주 나오는 유형의 풀이와 생년월일 예시를 볼 수 있어요."
+      },
+      "축적-축적-속전-심화-조기": {
+        "path": "/type/%EC%B2%AB%EB%88%88%EC%9D%98-%EB%8B%A4%EB%9E%8C%EC%A5%90",
+        "title": "첫눈의 다람쥐: 사주 일간 경금·황소자리 유형 풀이 - 교차운세",
+        "description": "사주·서양 점성술·수비학·태국 점성술로 본 첫눈의 다람쥐. 일간 경금, 황소자리, 생명수 7, 토요일에서 자주 나오는 유형의 풀이와 생년월일 예시를 볼 수 있어요."
+      },
+      "축적-축적-만전-확장-만기": {
+        "path": "/type/%EC%82%B0%EA%B7%B8%EB%8A%98-%EA%B3%B0",
+        "title": "산그늘 곰: 사주 일간 신금·전갈자리 유형 풀이 - 교차운세",
+        "description": "사주·서양 점성술·수비학·태국 점성술로 본 산그늘 곰. 일간 신금, 전갈자리, 생명수 4, 월요일에서 자주 나오는 유형의 풀이와 생년월일 예시를 볼 수 있어요."
+      },
+      "축적-축적-만전-확장-조기": {
+        "path": "/type/%EC%9D%B4%EB%A5%B8-%EB%93%A4%EB%85%98-%EC%86%8C",
+        "title": "이른 들녘 소: 사주 일간 신금·전갈자리 유형 풀이 - 교차운세",
+        "description": "사주·서양 점성술·수비학·태국 점성술로 본 이른 들녘 소. 일간 신금, 전갈자리, 생명수 8, 토요일에서 자주 나오는 유형의 풀이와 생년월일 예시를 볼 수 있어요."
+      },
+      "축적-축적-만전-심화-만기": {
+        "path": "/type/%EC%B2%9C%EB%85%84-%EB%AA%BB%EC%9D%98-%EC%A1%B0%EA%B0%9C",
+        "title": "천년 못의 조개: 사주 일간 경금·황소자리 유형 풀이 - 교차운세",
+        "description": "사주·서양 점성술·수비학·태국 점성술로 본 천년 못의 조개. 일간 경금, 황소자리, 생명수 4, 토요일에서 자주 나오는 유형의 풀이와 생년월일 예시를 볼 수 있어요."
+      },
+      "축적-축적-만전-심화-조기": {
+        "path": "/type/%EC%98%9B-%EB%9C%B0%EC%9D%98-%EB%B0%98%EB%94%A7%EB%B6%88%EC%9D%B4",
+        "title": "옛 뜰의 반딧불이: 사주 일간 경금·황소자리 유형 풀이 - 교차운세",
+        "description": "사주·서양 점성술·수비학·태국 점성술로 본 옛 뜰의 반딧불이. 일간 경금, 황소자리, 생명수 4, 토요일에서 자주 나오는 유형의 풀이와 생년월일 예시를 볼 수 있어요."
+      }
+    },
+    "en": {
+      "발산-순환-속전-확장-만기": {
+        "path": "/en/type/Cloudstride-Hawk",
+        "title": "Cloudstride Hawk - Crossfate type",
+        "description": "Someone who watches from up high, then drops in all at once when the moment is right. The personality, love, career and money of the Cloudstride Hawk type."
+      },
+      "발산-순환-속전-확장-조기": {
+        "path": "/en/type/Dawn-Swallow",
+        "title": "Dawn Swallow - Crossfate type",
+        "description": "The type who shows up first and keeps busy darting back and forth. The personality, love, career and money of the Dawn Swallow type."
+      },
+      "발산-순환-속전-심화-만기": {
+        "path": "/en/type/Dusk-Leopard",
+        "title": "Dusk Leopard - Crossfate type",
+        "description": "Someone who waits for the right moment, then takes it in one clean move. The personality, love, career and money of the Dusk Leopard type."
+      },
+      "발산-순환-속전-심화-조기": {
+        "path": "/en/type/Flame-Rooster",
+        "title": "Flame Rooster - Crossfate type",
+        "description": "The type who wakes everyone up first, then holds their ground. The personality, love, career and money of the Flame Rooster type."
+      },
+      "발산-순환-만전-확장-만기": {
+        "path": "/en/type/Evening-Crane",
+        "title": "Evening Crane - Crossfate type",
+        "description": "Someone who warms up slowly but ends up with a wide circle. The personality, love, career and money of the Evening Crane type."
+      },
+      "발산-순환-만전-확장-조기": {
+        "path": "/en/type/Spring-Breeze-Butterfly",
+        "title": "Spring Breeze Butterfly - Crossfate type",
+        "description": "The type who flits lightly from place to place, making friends everywhere. The personality, love, career and money of the Spring Breeze Butterfly type."
+      },
+      "발산-순환-만전-심화-만기": {
+        "path": "/en/type/Frostwing-Crane",
+        "title": "Frostwing Crane - Crossfate type",
+        "description": "Someone who holds one spot for years and gets recognized late. The personality, love, career and money of the Frostwing Crane type."
+      },
+      "발산-순환-만전-심화-조기": {
+        "path": "/en/type/Morning-Deer",
+        "title": "Morning Deer - Crossfate type",
+        "description": "Someone who finds their place early and knows one field inside out. The personality, love, career and money of the Morning Deer type."
+      },
+      "발산-축적-속전-확장-만기": {
+        "path": "/en/type/Golden-Lion",
+        "title": "Golden Lion - Crossfate type",
+        "description": "Someone who steps up front but never loosens their grip on what they have. The personality, love, career and money of the Golden Lion type."
+      },
+      "발산-축적-속전-확장-조기": {
+        "path": "/en/type/Early-Sun-Horse",
+        "title": "Early Sun Horse - Crossfate type",
+        "description": "The type who races out early and secures their share first. The personality, love, career and money of the Early Sun Horse type."
+      },
+      "발산-축적-속전-심화-만기": {
+        "path": "/en/type/Jade-Peacock",
+        "title": "Jade Peacock - Crossfate type",
+        "description": "Someone who stands out, yet spends ages polishing one thing. The personality, love, career and money of the Jade Peacock type."
+      },
+      "발산-축적-속전-심화-조기": {
+        "path": "/en/type/First-Spring-Tiger",
+        "title": "First Spring Tiger - Crossfate type",
+        "description": "The type who shows their strength early and locks down their territory. The personality, love, career and money of the First Spring Tiger type."
+      },
+      "발산-축적-만전-확장-만기": {
+        "path": "/en/type/Late-Autumn-Goose",
+        "title": "Late Autumn Goose - Crossfate type",
+        "description": "Someone who leads the flock without rushing it. The personality, love, career and money of the Late Autumn Goose type."
+      },
+      "발산-축적-만전-확장-조기": {
+        "path": "/en/type/Morning-River-Carp",
+        "title": "Morning River Carp - Crossfate type",
+        "description": "Someone who catches the current early and heads for open water. The personality, love, career and money of the Morning River Carp type."
+      },
+      "발산-축적-만전-심화-만기": {
+        "path": "/en/type/Winter-Pine-Magpie",
+        "title": "Winter Pine Magpie - Crossfate type",
+        "description": "The type who stays put for years and becomes well known late. The personality, love, career and money of the Winter Pine Magpie type."
+      },
+      "발산-축적-만전-심화-조기": {
+        "path": "/en/type/Golden-Stone-Bee",
+        "title": "Golden Stone Bee - Crossfate type",
+        "description": "Someone who starts early and builds up steadily in one place. The personality, love, career and money of the Golden Stone Bee type."
+      },
+      "축적-순환-속전-확장-만기": {
+        "path": "/en/type/Mist-Fox",
+        "title": "Mist Fox - Crossfate type",
+        "description": "Someone who watches quietly and moves at the decisive moment. The personality, love, career and money of the Mist Fox type."
+      },
+      "축적-순환-속전-확장-조기": {
+        "path": "/en/type/Dewdrop-Otter",
+        "title": "Dewdrop Otter - Crossfate type",
+        "description": "The type who reads the room fast and fits in anywhere. The personality, love, career and money of the Dewdrop Otter type."
+      },
+      "축적-순환-속전-심화-만기": {
+        "path": "/en/type/Midnight-Owl",
+        "title": "Midnight Owl - Crossfate type",
+        "description": "Someone who digs in alone and sees the payoff late. The personality, love, career and money of the Midnight Owl type."
+      },
+      "축적-순환-속전-심화-조기": {
+        "path": "/en/type/Bamboo-Shade-Cat",
+        "title": "Bamboo Shade Cat - Crossfate type",
+        "description": "The type who picks their spot early and rarely leaves it. The personality, love, career and money of the Bamboo Shade Cat type."
+      },
+      "축적-순환-만전-확장-만기": {
+        "path": "/en/type/Cloudshadow-Marten",
+        "title": "Cloudshadow Marten - Crossfate type",
+        "description": "Someone who opens up slowly but gets around widely. The personality, love, career and money of the Cloudshadow Marten type."
+      },
+      "축적-순환-만전-확장-조기": {
+        "path": "/en/type/Spring-Brook-Squirrel",
+        "title": "Spring Brook Squirrel - Crossfate type",
+        "description": "The type who spreads things across different baskets from early on. The personality, love, career and money of the Spring Brook Squirrel type."
+      },
+      "축적-순환-만전-심화-만기": {
+        "path": "/en/type/Deep-Pool-Serpent",
+        "title": "Deep Pool Serpent - Crossfate type",
+        "description": "Someone who stays quiet for a long time, then makes one big move late. The personality, love, career and money of the Deep Pool Serpent type."
+      },
+      "축적-순환-만전-심화-조기": {
+        "path": "/en/type/Dawn-Garden-Toad",
+        "title": "Dawn Garden Toad - Crossfate type",
+        "description": "The type who settles in early and quietly grows what they have. The personality, love, career and money of the Dawn Garden Toad type."
+      },
+      "축적-축적-속전-확장-만기": {
+        "path": "/en/type/Iron-Badger",
+        "title": "Iron Badger - Crossfate type",
+        "description": "Someone who keeps digging without a word and lands something big later on. The personality, love, career and money of the Iron Badger type."
+      },
+      "축적-축적-속전-확장-조기": {
+        "path": "/en/type/Early-Frost-Lynx",
+        "title": "Early Frost Lynx - Crossfate type",
+        "description": "The type who's sharp about the details from early on and keeps an eye on everything. The personality, love, career and money of the Early Frost Lynx type."
+      },
+      "축적-축적-속전-심화-만기": {
+        "path": "/en/type/Old-Rock-Turtle",
+        "title": "Old Rock Turtle - Crossfate type",
+        "description": "Someone who looks slow but sticks around to the end and gets their due. The personality, love, career and money of the Old Rock Turtle type."
+      },
+      "축적-축적-속전-심화-조기": {
+        "path": "/en/type/First-Snow-Squirrel",
+        "title": "First Snow Squirrel - Crossfate type",
+        "description": "The type who saves early and stays in one place. The personality, love, career and money of the First Snow Squirrel type."
+      },
+      "축적-축적-만전-확장-만기": {
+        "path": "/en/type/Mountain-Shade-Bear",
+        "title": "Mountain Shade Bear - Crossfate type",
+        "description": "Someone who grows slowly into something big and claims their place late. The personality, love, career and money of the Mountain Shade Bear type."
+      },
+      "축적-축적-만전-확장-조기": {
+        "path": "/en/type/Early-Field-Ox",
+        "title": "Early Field Ox - Crossfate type",
+        "description": "The type who takes on the load early and plows the whole wide field. The personality, love, career and money of the Early Field Ox type."
+      },
+      "축적-축적-만전-심화-만기": {
+        "path": "/en/type/Ancient-Pond-Clam",
+        "title": "Ancient Pond Clam - Crossfate type",
+        "description": "Someone who stays closed up for a long time and reveals the real thing late. The personality, love, career and money of the Ancient Pond Clam type."
+      },
+      "축적-축적-만전-심화-조기": {
+        "path": "/en/type/Old-Garden-Firefly",
+        "title": "Old Garden Firefly - Crossfate type",
+        "description": "The type who starts small and early and lights up one spot for years. The personality, love, career and money of the Old Garden Firefly type."
+      }
+    }
+  },
   "acceptanceTestSha256": {
     "integration_test/acceptance/ad-open-global/env.test.ts": "94532e634388a85b63e7131b9e633244ace531e3549e2da03d5a29c8a9cb1c55",
     "integration_test/acceptance/ad-open-global/task1-reward-counts.test.ts": "ae1577dc57b0095a4b3758f560cc2abec19055ce42c3d433ac429c8fa752c3ab",
     "integration_test/acceptance/ad-open-global/task3-pay-mode.test.ts": "0bb12fa1237abde8114c2ca55fb70a2e6b3e7cd2c3a5dd383a28ff0919fe060c",
     "integration_test/acceptance/ad-open-global/task3-screens.test.ts": "a4256738c4c47d3b74af1c8a401b52bcb96385c4046aebb0a8296f8dc7663845",
-    "integration_test/acceptance/age-limit-off/env.test.ts": "4283f455ccfd986ac30d6f7a827e30ac641a9b53bb737fba79eb10dceea443cf",
+    "integration_test/acceptance/age-limit-off/env.test.ts": "b7528ea538bb20482c24d8bab89da0bcddeee9fec4f4d2b7bcb3c8ec32afb3ec",
     "integration_test/acceptance/age-limit-off/task1-gate.test.ts": "44f589acdf00dce278db1285ab95e4953c4630ec5fb3d5f13ac8ee5758e0dafc",
-    "integration_test/acceptance/age-limit-off/task1-revert.test.tsx": "0e207e228e198006bdf4d9ec7e92af68b729c9c9aa489790a9ed899c81603761",
+    "integration_test/acceptance/age-limit-off/task1-revert.test.tsx": "8d58e11d827f3a66f94e217c29a6737c2719065ed17ae456b9d1d600dc0af398",
     "integration_test/acceptance/age-limit-off/task2-checkout.test.ts": "905ea11c53e2c98a64177493af680a792d5dcb33c4057f7bd9d989ec43109616",
     "integration_test/acceptance/age-limit-off/task2-legal.test.ts": "16b12e3288ac56da4fc41a222ce19245f411e66dc33bbef13c873f704455e77a",
     "integration_test/acceptance/age-limit-off/task2-tally.test.ts": "a7a48be77266a1a4c67b059a9b333b991040518cd45b88b0a52a1b5d2f982549",
@@ -82078,7 +82405,7 @@
     "integration_test/acceptance/epic-20261104/task3-pastel.test.ts": "91603d9d341240760993b37db1c4f314828ed22832bd1ef674f282d86c329bfc",
     "integration_test/acceptance/epic-20261104/task4-copy.test.ts": "14b9bb370e659870c0e13318b269ef7b41b47fb20e4a28a35f1d6434e926cb69",
     "integration_test/acceptance/epic-20261104/task5-entry.test.ts": "56e0c58fc67e6ab13c05e7deb7f5a23099204662e34d96e60b0514528dfdc82f",
-    "integration_test/acceptance/epic-20261104/task5-result.test.ts": "ea1d624c41b3579a42a14d1bd31c6f8a5671a04c4f78ae4653b426332b758426",
+    "integration_test/acceptance/epic-20261104/task5-result.test.ts": "dd91b511f3082d261712e64fcdce6dcb26fa9e997f1e285372b5fa2dd7e7757b",
     "integration_test/acceptance/epic-20261104/task6-copy-all.test.ts": "666ace90e4c2e0207aafe17ebc92da3c0baf461df7a74f67fe7913603841317a",
     "integration_test/acceptance/epic-20261104/task6-loading.test.ts": "eb9bf64dc653bbbcf05da0d3756a55f8b1fabd591e5a66498cfc3f393f329295",
     "integration_test/acceptance/epic-20261115-2/env.test.ts": "7ce76b8ac98b5087def8de5e8a2eb6182dcbc45c21d4cfb0a11b7c0169f20519",
@@ -82092,12 +82419,18 @@
     "integration_test/acceptance/epic-20261115-i2/legacy-result-screen.test.ts": "6341998e035e75f7e59b6f75be164b5639286453fae1b088d33995ceaea7340a",
     "integration_test/acceptance/epic-20261115-i2/source-notes.test.ts": "732f33829d3547c9d68deb7918ca8511ee7f13adb102bd131976d97a8493fb18",
     "integration_test/acceptance/epic-20261115-i2/structure.test.ts": "a6087ba1db59d7dc8efad5c47f6b34281c5a17d917f17724942a3d66c8f2aa8c",
+    "integration_test/acceptance/epic-20261116-i2/changed-expectations.test.ts": "c7fd2be51e3f3af8ba6dd4ea47fdcecf2229e87e47897b932638db40f1b963d4",
+    "integration_test/acceptance/epic-20261116-i2/env.test.ts": "fddef732f87915fe71997387e56bf091578bc305f4699d9cf68b1359db50092a",
+    "integration_test/acceptance/epic-20261116-i2/reaction-save.test.ts": "1827429334b44d7d3e6b4c9a79340f7daf7c0f128c8ace158c2383edab2668c2",
+    "integration_test/acceptance/epic-20261116-i2/reaction-slot.test.ts": "01ff857ba4455c509ca1229e8cb4026849601b8ac04893ce24fc168676a14cfd",
+    "integration_test/acceptance/epic-20261116-i2/tally-by-subtype.test.ts": "3168c64f7614ec499a72e0c275edec08f4223008b31fdf0b27e6cfd41603945c",
+    "integration_test/acceptance/epic-20261116-i2/type-page-overlap.test.ts": "09a5d74c0f1a66fa8c5e5016b6ed2288bdefc4a5b6329004315cfcd5ad5bbc5e",
     "integration_test/acceptance/epic-20261116/determinism.test.ts": "5f0a25c7e345851af3b6ce6878b694116dcca0a78f8398d326994c97e01d1817",
     "integration_test/acceptance/epic-20261116/env.test.ts": "b29e5f5f7daf4fbf6a9569741b970679a857b0e02e7ea54e6d831e70ded73c1e",
-    "integration_test/acceptance/epic-20261116/reaction-items.test.ts": "2a834a7a253220b53afbcde81ba5f3206e48f700fea3cbf47d82088bd201d347",
+    "integration_test/acceptance/epic-20261116/reaction-items.test.ts": "9209dc674662d1b4fd63c00571fd17c919d1acbdecd06456713242a01ccd0ff7",
     "integration_test/acceptance/epic-20261116/subtype-coverage.test.ts": "7f7c5ab6cdeef1919df3b577dcbc6fd15b1aea42c539daa0b3c9130224dfb834",
     "integration_test/acceptance/epic-20261116/subtype-overlap.test.ts": "35e144c116b2ad63f4731e3f29ff67ddf40de588ca49d98df24e6eee74c2f886",
-    "integration_test/acceptance/epic-20261116/subtype-screen.test.ts": "1a52921f6f35734385a4d6c591467fff74518738bc96110dd1fe5a28496dd702",
+    "integration_test/acceptance/epic-20261116/subtype-screen.test.ts": "f8ae3b48ba8636ff55b5ea3958a024e3ddf7b7a7015a31bc12719e8d5d33decf",
     "integration_test/acceptance/fortune-calendar/date-course.test.ts": "e637980b39b6b50f86550f10104fa6b953b3c8a45f5e2c856acb5bf93fca1a7e",
     "integration_test/acceptance/fortune-calendar/env.test.ts": "a292f6c42d5af161921a0d019f77e9bdd83d1f7c59b0821803e431cc93f6d0d1",
     "integration_test/acceptance/fortune-calendar/group-all-left.test.ts": "f6ba5e31f7448e53a71fbad080aa06644f575b82fa9301bc4f9548938e5d6458",
@@ -82204,7 +82537,7 @@
     "integration_test/acceptance/global-launch/switch-config.test.ts": "e97a3124bd17e8b7192f9b0aab4b5fd7308d8a2f625cec68f341dd3e03d84bb2",
     "integration_test/acceptance/global-launch/unconfirmed-report.test.ts": "a4cb811c5ad1290531b7e935e6754bcea078863b176dd9fe514c2a709c9e2207",
     "integration_test/acceptance/omikuji-draw/env.test.ts": "abe59ec7b2d8cbf550653e1eda1636ea086ec3641e88d0934019c583b769f9d4",
-    "integration_test/acceptance/omikuji-draw/task1-draw-server.test.ts": "f85128febff02b4c65da88afe50a4c0403f04115cb9bf7b7151e23b714ca7b62",
+    "integration_test/acceptance/omikuji-draw/task1-draw-server.test.ts": "9cf3748c02f0c248585cb4ace0df34645cb017595d593cd47d50721ae2498bf8",
     "integration_test/acceptance/open-to-unlock/backfill.test.ts": "da9efd1f8ef982b28e52655f08d0f8494332b7d92fc3d5e547fbe59b17721848",
     "integration_test/acceptance/open-to-unlock/consent-record.test.ts": "bcc2dffe13621025cdf78995def995abffb45dde668e7c38aae7e79f69e28cdf",
     "integration_test/acceptance/open-to-unlock/env.test.ts": "c7de2c3b96454325bf6610de7d3ae115684938c205ac78dea521026e9ab61809",
@@ -82242,12 +82575,12 @@
     "integration_test/acceptance/result-expectation-gap/ops-conversion.test.ts": "7c4ddda2cceedf714d38f924415948a5068bed62bb3896fc676776ec3e2e9679",
     "integration_test/acceptance/result-expectation-gap/ops-reaction-tally.test.ts": "e9e58a8bccb5882d1b95298154cb18781823965ecba52763fc1d982120871746",
     "integration_test/acceptance/result-expectation-gap/page-chunks.test.ts": "3cee93bef1864b6641f9f0c70505d6fbcdf4b27a0418b903cdc3fcddc1fbc879",
-    "integration_test/acceptance/result-expectation-gap/page-content.test.ts": "ffa00569facd9ac4e4b3733906ca484a9618befec37e4a73b3f880b20969305c",
+    "integration_test/acceptance/result-expectation-gap/page-content.test.ts": "6c36b05c44fc061516bcffae8f9cf34493b8eb69b76dfe2e0540547bb9d140db",
     "integration_test/acceptance/result-expectation-gap/page-creator-only.test.ts": "6c39226c2a16de6bde9200d5e60fde83b31869c973ce5122e8039dbb695371dd",
-    "integration_test/acceptance/result-expectation-gap/page-order.test.ts": "293060b10f792c4cdb5a6e25d2164e77d640154108bff7a4bea8f24f90134937",
+    "integration_test/acceptance/result-expectation-gap/page-order.test.ts": "f2ffbd7525a2a97c25cb112376b3bd464bcf86989f2cbb957c4b0d5807105426",
     "integration_test/acceptance/result-expectation-gap/page-paid-slot.test.ts": "6e79d48e22ebc81096163f3223d12e42a3c05659352d8142fbe758a699a0817d",
     "integration_test/acceptance/result-expectation-gap/privacy-item.test.ts": "569c8592b18752f7dcac2f38f5f4ce812d6e96e90568492c1dc4d01caa5894bf",
-    "integration_test/acceptance/result-expectation-gap/reaction-api.test.ts": "3cdc5fb0ac4e2a27408cf26add025d2edb8a407247fdd1837d9440aa87389b7c",
+    "integration_test/acceptance/result-expectation-gap/reaction-api.test.ts": "09c83bb0d68cd74cc0b9b1ace4ef91b6d0323fd721865ad5628fe38a04334c8d",
     "integration_test/acceptance/result-expectation-gap/reaction-delete.test.ts": "b03ea95044eabf7cc910c4e5846a45677e26edd254ddaa4b1599e6bbaba2f900",
     "integration_test/acceptance/result-expectation-gap/reaction-store.test.ts": "442a1733d90af10ef5136ec9120f5102e9bca5c10ec9736c9b2ef19a4fd71731",
     "integration_test/acceptance/scripts-smoke-mjs-db-i2/backfill.test.ts": "11e357b45c8c5ce8ccf9aa99886f86e6ffb90a0795ce9325665633f5874ae08e",
@@ -82288,6 +82621,12 @@
     "test/acceptance/age-limit-off/env.test.tsx": "0216b27b8102caef727391f0449086966ad821b4d67b081d423466e995789438",
     "test/acceptance/age-limit-off/task1-en-form.test.tsx": "2931c90be812bb74c8f7e8fc9b467617d144a5ed64768d661d496adb615a3b0f",
     "test/acceptance/age-limit-off/task1-ga4.test.tsx": "95c4325a123fc8811052a0b739c66dee164f8395654a1b3169f1dc7ea25ef5d5",
+    "test/acceptance/auto-deploy-s6/env.test.ts": "cc3dd7f4b1107a963b20ebdc9f5fce718b231649aa29e89571b3e685ba507f3b",
+    "test/acceptance/auto-deploy-s6/env.test.tsx": "b7fe11a71a9f8e8726ae197e80f72e2d82f4bf3168a2a3d95b0f1a01bcaf3160",
+    "test/acceptance/auto-deploy-s6/task1-agents.test.ts": "d8337d452ecfed9449ceff4e37d754353cae0539ba3f90a175411beca000004d",
+    "test/acceptance/auto-deploy-s6/task1-pure.test.ts": "36a4fa57f9f6b59c9d804afb917dc6e6fba3eaab05dec45bb525fca86ce85215",
+    "test/acceptance/auto-deploy-s6/task2-run.test.ts": "6105ed7d4206b6240bf96a6b41d2666a114b326ce005cc76683079ef1d9ad42e",
+    "test/acceptance/auto-deploy-s6/task3-checkout.test.tsx": "39a00ae3a987d28d3a0014d7bbfa4d6b241a4b7aab5771af7269e0928b0ebe6b",
     "test/acceptance/e2-e3-54-23/env.test.tsx": "d00863dd2e7b29382771ed4eef2df781639dfdbd98281ee053a599645b10cc1c",
     "test/acceptance/e2-e3-54-23/task2-golden.test.tsx": "bdced1047f6065dec703be43018559a20b27496d31ff05ff57ea33b1009445fe",
     "test/acceptance/e2-e3-54-23/task4-golden.test.tsx": "e2f0eefbd75ced4902931310d86a1098ba8d101155b0306cf56be780c36ef36e",
@@ -82327,13 +82666,32 @@
     "test/acceptance/epic-20261115-i2/personality-judgments.test.ts": "7d3c4fd1adb7c365f401db840588727507e8eab3f1ce4009135a8cdf05e67229",
     "test/acceptance/epic-20261115-i2/purchase-click.test.tsx": "553d701fe5faa83c9e7d71764e76969a2ce5cc2028d3a3cc81f593f9677d928a",
     "test/acceptance/epic-20261115-i2/regression.test.ts": "eb2c94b9f5caa0c23947a38081e0f9de70318e6e6fcb056ef2e341c315cc4656",
-    "test/acceptance/epic-20261115-i2/trait-feedback.test.tsx": "984fd0acdf43d9b8220710836ecf9bf97785324461bf4b9e17484a085ff43140",
+    "test/acceptance/epic-20261115-i2/trait-feedback.test.tsx": "500ad4b963f559c85dd7943f0729b1841bec1c37f9889b4ad6a0a6dbdb297e85",
     "test/acceptance/epic-20261115-i2/wealth-business-judgments.test.ts": "fe9012f7be952fe2054c7dabb77cae62b519e2c2f41e402377e1c8eae2e5ddea",
     "test/acceptance/epic-20261115/pillars.test.ts": "eda5a699dcb14cc65d8d440f55dcc0f816b89965d0716c30397c4de0bd40039e",
+    "test/acceptance/epic-20261116-i2/env.test.tsx": "28edaa4f61a0a1028c56b05a0308ee66b69f377aeb9695a48b6a153a8554a268",
+    "test/acceptance/epic-20261116-i2/node-pin-and-share-hash.test.ts": "ff92a999a4424156040131b207de48a1e7f032f62879755dde35c80e8fa9f543",
+    "test/acceptance/epic-20261116-i2/reaction-view-events.test.tsx": "766db4a658aed1bc318491208f37235b4183c71458a2afc20296341c4b156afa",
+    "test/acceptance/epic-20261116-i2/regression.test.ts": "7c67aced7139d9d5a6fb36fb4c52d776ea07380e96f8aaef18a248e9ace3fa1a",
+    "test/acceptance/epic-20261116-i2/result-checkout-events.test.tsx": "d75744f690beddde685ac0b96850b51e3eb3ead97585ea2dd899f8f3065082e0",
     "test/acceptance/epic-20261116/env.test.tsx": "d6f3b9d5cc90b54a8ec493ca652043a11be072a76ab6bd6f58c7fd8c95046e56",
     "test/acceptance/epic-20261116/regression.test.ts": "28fc5042fb0156016284670b4611e9202a9f77f78eb00982d12a773a6d2821a0",
     "test/acceptance/epic-20261116/result-checkout-events.test.tsx": "a7b4ebb1f27a237fe3f675367f1ab2cc3569fea82f0630ee7c8c2f88fab9df80",
-    "test/acceptance/epic-20261116/trait-feedback-variant.test.tsx": "fd2fd458d6ac26111601aea3431ab86a0274692b106db19aa693647748a56074",
+    "test/acceptance/epic-20261116/trait-feedback-variant.test.tsx": "659ca3f1deb7d6c319fd4c21be46a2e227e460708d3a9fbc6b4f9ed27bb69d07",
+    "test/acceptance/epic-20261119/tc-001-calm-source.test.ts": "cae3fefa8f1bf99997473047e7ac2cea7a4c89b9e0e282ad76abc359d968ccbb",
+    "test/acceptance/epic-20261119/tc-002-keys-render.test.tsx": "4c92ff5e95ee0b04189c9bb005e1c66d16e29dfd7393d83eb13f9649aaa27765",
+    "test/acceptance/epic-20261119/tc-004-007-008-odds-gauge.test.ts": "6469883fa43b486667e948ae6d5dd8bce0ec18513d72e541f5587e930440871d",
+    "test/acceptance/epic-20261119/tc-005-shake-threshold.test.tsx": "0b0d139f57169eaf6653deab1e9ebf5fa632ff7ee21096f6ce0180b227091905",
+    "test/acceptance/epic-20261119/tc-006-hold-baseline.test.tsx": "aa3b0e4cfae9ed88fe87b239b55f72d085686224fab391e1be8acbb15ff07404",
+    "test/acceptance/epic-20261119/tc-009-stage-timeline.test.tsx": "da293eb7a367936c1cec567686fa81c5abf4309f0802195863bb54c393b755bd",
+    "test/acceptance/epic-20261119/tc-010-reduced-motion.test.tsx": "8724b3b8e0c14ecaf86c58aaaa4c1ea7b7a5d3f0b9cab0a49d84cd9189345048",
+    "test/acceptance/epic-20261119/tc-011-failure-retry.test.tsx": "9e2a0d02c21985e16709108408839cad69f0b271f7394b5aacf394f2c8388b85",
+    "test/acceptance/epic-20261119/tc-012-draw-event.test.tsx": "e8ff90854792a5cd011e1d1ac22ddbbcf8d1718b0007727591c0892764ed52bc",
+    "test/acceptance/epic-20261119/tc-013-page-view.test.tsx": "cff7660f42f35d89dda964884bb4564bc03ff02718befa30f213d416829e128b",
+    "test/acceptance/epic-20261119/tc-014-share-events.test.tsx": "b6b222b13672f6c137b4dbec5163ac51c46dc8a24eb1207d4184f73d7d6d98d6",
+    "test/acceptance/epic-20261119/tc-015-saju-cta.test.tsx": "76172aa819cb216dc89855a00ba081c05d4e2555f49a2c228987398839e71a31",
+    "test/acceptance/epic-20261119/tc-016-event-privacy.test.tsx": "f31490d9731779837b181e37757e4ecc4d3d47a63ce030d71c8b76049b33327d",
+    "test/acceptance/epic-20261119/tc-017-hyung-result.test.tsx": "bd46641d6cef891a3fdd1954d3a4972deeddbcab4ac567d3473ca0b62e2723de",
     "test/acceptance/fortune-calendar/checkout-screens.test.tsx": "a7c2b16182a05a60acbd9c8655556c382722b79f5e4eb558c42017bfdc6e7c22",
     "test/acceptance/fortune-calendar/env.test.tsx": "66c6b69ae701a74f2c100cfd76dea889649fc29d6028a4501aad36fe29b7a028",
     "test/acceptance/fortune-calendar/golden-closed-phase.test.tsx": "82b6b35f2e96859ed398433c5f7bf03d2f0caf585a5f8c4b7fc3b7fbd12a5c9a",
@@ -82349,30 +82707,37 @@
     "test/acceptance/global-launch/checkout-progress.test.tsx": "5ab5c25d993ba062c17ecc41628c26c9bfcb2d2b50c8d01ac007156c5672caf9",
     "test/acceptance/global-launch/env.test.tsx": "77ceccf4340ffd3aa55601cb9500a5b62bffb06751eefd31b57a78b3413eda3d",
     "test/acceptance/global-launch/open-report-en.test.tsx": "fab2c0412fd2f5c625531e5279e65918a0006b9e5df25cf89ec91848e01cd12a",
-    "test/acceptance/omikuji-draw-i2/env.test.ts": "5e592a461cf4f876053d0fc9a601b6171679016a34a1cf6075afd870a47db928",
+    "test/acceptance/omikuji-draw-i2/env.test.ts": "e38237d7331c5b47171a15f84bc69634b258dd2a49b49570dcb28b394014c9c6",
     "test/acceptance/omikuji-draw-i2/env.test.tsx": "80a02aa7792fec970f7d0ccd6a618bdc0c50e17f6b2dd1380b7a26280432e8cc",
     "test/acceptance/omikuji-draw-i2/task1-shared-page.test.ts": "cc69c9008bf918007226380a706735a3e6d12790c777395dc3c2844e5ce77f1c",
-    "test/acceptance/omikuji-draw-i3/env.test.ts": "e843e92e999cdd8f1327ce5a139716a824fd11468bc6f8114bc51d1d8dc8185a",
+    "test/acceptance/omikuji-draw-i3/env.test.ts": "49d8c4e7951e3abc0bb1030d51b05a664f771a6d2b53e3a2a70ada00395ea559",
     "test/acceptance/omikuji-draw-i3/env.test.tsx": "0301e6e8deb28c6980690a13b80e26340e856130ae5d5c3a51582391c400f5dd",
     "test/acceptance/omikuji-draw-i3/task1-events.test.tsx": "91ae57f4b92665be359212aa8e958ed50036b56e35eb4195afd12317ad8be373",
     "test/acceptance/omikuji-draw-i3/task1-server.test.ts": "1959fe606f8f0012de9b8748fcd8e85e30204e768dacd7c074ce949986f30519",
-    "test/acceptance/omikuji-draw-i3/task1-sound.test.tsx": "2e6fbbc15dde71ebcd240994a5cd621e5fe268e40ff7bfe8c0a54ae27e8f61e3",
-    "test/acceptance/omikuji-draw-i3/task2-draw-panel.test.tsx": "00c83b4cda5714349065595b9bb82407c3c265b4e0fcd352f5952d720ee23bd6",
+    "test/acceptance/omikuji-draw-i3/task1-sound.test.tsx": "2bc7f950c378b5ec63d6f941d03220f483f40493a2179f45788fe72ea1a5a996",
+    "test/acceptance/omikuji-draw-i3/task2-draw-panel.test.tsx": "0374f37d2c0a293f9035286dbdcbf52281d87414dc476b4902d2f5b0700e60ca",
     "test/acceptance/omikuji-draw-i3/task2-result-server.test.ts": "96442b008b9c9f91c5fc127aed3280836abf86f315f5c27470e83207df39324f",
     "test/acceptance/omikuji-draw-i3/task2-result.test.tsx": "9f2e125a1d2db615ed3c5c3e51b579ab84d8b96dbcf2c99312a20911cdf9637c",
     "test/acceptance/omikuji-draw-i3/task3-events.test.tsx": "b6781364e28b3bb041e936681f217ddab0dc3abba6c8bf6751fbeb3a13f9bae1",
     "test/acceptance/omikuji-draw-i3/task3-legal.test.ts": "2c15442c41ef7c8b0198c8bbd4bf8520b457ab3d9bfb286ea06df8db7e0eb575",
-    "test/acceptance/omikuji-draw-i3/task3-share.test.tsx": "51aad1429aa3f71917f2ec9bd1a3eaf6cfbfc4930f5e5b6264462dc9d977c311",
-    "test/acceptance/omikuji-draw-i4/env.test.ts": "4b751084e7e3616cc922025396322b17268f2efe504c785a39c1cccd69c6afb7",
+    "test/acceptance/omikuji-draw-i3/task3-share.test.tsx": "6094fd335d81060c7a07af3a795b258e9155913640aa619ec76583f49d80db70",
+    "test/acceptance/omikuji-draw-i4/env.test.ts": "c55288be9d203e9477b92ff4cfdb0a6b155b9240bb80bd7a84b03f43876b4b14",
     "test/acceptance/omikuji-draw-i4/env.test.tsx": "a66c0d9cdccda8bab8594f8d5f6d03bf053e79e9c3c26c96efe83c118e9e3933",
     "test/acceptance/omikuji-draw-i4/task1-result-server.test.ts": "8e8fcfe6628dfa34ef7e864dac342b668af0cded8cdaf13374a5a2531463d5eb",
-    "test/acceptance/omikuji-draw-i4/task1-save-image.test.tsx": "497a0ac402318dd0d59df3da479b90c0e2bc2bec46b631cf185e636da39da64b",
+    "test/acceptance/omikuji-draw-i4/task1-save-image.test.tsx": "63d5b4faa147a8e0602e3bc9af2e7575d8087c53c89e961a2418db3e190873ae",
     "test/acceptance/omikuji-draw-i4/task2-shared-events.test.tsx": "e84527b25019767eabfa1d21547a9b10efb65cbd2f19cae0bdd5c6153b0dd715",
-    "test/acceptance/omikuji-draw-i4/task2-verses.test.ts": "5fcb9b115bdc7c95b600a0c9811afc136ffaff32e5323db7dbafad916caf7674",
+    "test/acceptance/omikuji-draw-i4/task2-verses.test.ts": "b6c40fe98cccc468643f5a382eb2674958a5a062dcd4cdc5952610b866adeeae",
     "test/acceptance/omikuji-draw-i4/task3-events.test.tsx": "e1c2ee3e91da8ac52606121cff0fd5c62f7e1eeffa4b5306eebd37970ce9dad6",
     "test/acceptance/omikuji-draw-i4/task3-sound.test.tsx": "44d2c7b72b7e0106a2df573a4e40afabd614bfedfa7e04beed5fde800c00da06",
+    "test/acceptance/omikuji-draw-i5/env.test.ts": "43090c4c361413cfc62a0ce7c6b2085f75ca8440328a4ac0b366bf8f46e3da99",
+    "test/acceptance/omikuji-draw-i5/env.test.tsx": "d061b96fb9c82b56b17cf906e7eceb9467d8b102d6ef8abc060c637d5c3c0f0e",
+    "test/acceptance/omikuji-draw-i5/task1-events.test.tsx": "c6b33d15edc2794137ef9cae0ddf9190f2f58a878cb355b4d406b5f05406b214",
+    "test/acceptance/omikuji-draw-i5/task1-keys-verses.test.ts": "cb437a54e0514fb9cbc39f1a9a92464a6069d9870195980c8c0ca8ebbcda5510",
+    "test/acceptance/omikuji-draw-i5/task1-save-status.test.tsx": "6b91022f818966e5dec4cbf14b06fd9630356c07a47b62c1cdbb4cb2b7b2f06c",
+    "test/acceptance/omikuji-draw-i5/task2-draw-event.test.tsx": "51f36c76ef0549ba13743c560d5bc3f3a12bddc69875ef7b38dd287c7c1a64cd",
+    "test/acceptance/omikuji-draw-i5/task2-sound.test.tsx": "dd243d515c6a5aed8bfcf8cca28abd771f6a6ecec2be0ea51b4d6eabb50bba71",
     "test/acceptance/omikuji-draw/env.test.tsx": "d3ead08b9cbbdaef0ca5382518a75319c375f897ddc3610323921db9d2b3a326",
-    "test/acceptance/omikuji-draw/task1-draw-panel.test.tsx": "d3e867abd90f85619c614aab0f0f518f2b165ae74ef09cec4ae2a748adee9b90",
+    "test/acceptance/omikuji-draw/task1-draw-panel.test.tsx": "062b0d52bb50dd53daaec288f3782928742a7cdefc7176586bdafad96890474d",
     "test/acceptance/open-to-unlock/anyone-notice.test.tsx": "67fea43846360ea957aea46f8ac6ea2fcc3f12d69d8e0fa14c782f6cc40adbf0",
     "test/acceptance/open-to-unlock/checkout-block.test.tsx": "2fb102071eca2e6f11f7543dbcaea58ed734341e1ff59b4d88db9b6622aa1a16",
     "test/acceptance/open-to-unlock/checkout-screen.test.tsx": "e946496c2d771910d579dac670742d26df2873c863af19d2f74858d3d07f6d01",
