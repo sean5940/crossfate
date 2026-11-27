@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-27
 last-reviewed: 2026-11-27
-status: todo
+status: done
 epic-key: epic-20261116-i4
 task-id: TASK-0a
 deps: []
@@ -19,6 +19,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-epic-20261116-i4-TASK-0a-a0465aa7b33a
 ---
 
 # TASK-0a: ADR-0053 확인 항목을 답하고, 기준 파일 둘(회귀·공유 그림)을 B 에서 뽑으며, 유형 페이지 문장 원천을 다섯 절로 넓히고 나머지 6절 심볼은 스텁으로 둔다
@@ -72,3 +73,9 @@ lite 경로(ADR-0028) 진입 웨이브의 첫 task 다. 사용자에게 보이�
 - 공유 그림 이미지: digest 는 이미지 색인이 아니라 플랫폼 하나의 digest 를 적고 `docker run --platform` 도 그 플랫폼으로 둔다. 플랫폼은 CIC-0002 가 실제로 도는 곳과 같아야 해시가 같다(확인 8). 플랫폼과 이유를 확인 기록에 적는다.
 - 스텁이 TC 를 red 로 둔다: `followTypePageSentences` 는 읽기를 그대로, `sharedSentenceRuns` 는 빈 목록이라 TC-001 의 결과 화면 갈래가 red 다. 겹침이 남아 TC-001·009 도 red 다.
 - 남은 위험: 확인 12개·기준 뽑기 둘·다섯 절 넓히기를 한 워커 세션(3600초)에 다 못 끝낼 수 있다. 확인 6(B 인수 시험 전체, 앞 증분 약 10분)과 컨테이너 안 렌더가 길다. 못 끝내면 끝난 batch 까지 커밋하고 이어받게 PR 에 적는다. 이어받는 세션은 batch 4 를 끝내기 전에 운영 파일을 고치지 않는다.
+
+### blocked 사유 (2026-11-27)
+
+멈춘 이유: 워커가 사람 판단이 필요하다고 멈췄다 (`needs_human`)
+재개 조건: 워커 로그·PR 본문에 남긴 질문의 답을 정한 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=needs_human · 워커가 적은 이유: docker 를 쓸 수 없음: `docker version` 이 무인 권한 설정에서 거부됐고 `ultra.config.json` 허용 목록에 docker 와 `share-image:baseline` 명령이 없어 확인 6과 batch 4(고정 이미지 렌더)를 돌릴 수 없다(Node 는 v22.23.4 로 맞음, task V5 의 docker 정지 조건). · 세션 eb8a483d-e718-4f4d-8e53-91134285c29f · 기록: ultra_run_one (2026-11-27)

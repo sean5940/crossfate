@@ -41,18 +41,18 @@ CI 정의는 인프라 소유다. ADR-0053 7절이 CIC-0002 에서 바꾸라고 
 ## 3. 의존성
 
 - 선행 task: TASK-0m(TASK-0a 의 `share-image-baseline.json` 과 래퍼, TASK-0d 의 TC-003 시험이 epic root 에 있다).
-- 외부 자원·결정: ADR-0053 2.4·7절(사본 `context/TASK-1.md`). TASK-0a 확인 5·8(`impl/TASK-0a.md`: digest, 플랫폼, 하네스 로컬 CI 가 `container` 를 따르는지, `CI_RUNNER` 실행기).
+- 외부 자원·결정: ADR-0053 2.4·7절(사본 `context/TASK-1.md`, S3 재개 판). TASK-0a 확인 5·8(`impl/TASK-0a.md`: linux/arm64 digest, 하네스 로컬 CI 가 `container` 를 따르지 않음, `CI_RUNNER` 실행기).
 
 ## 4. 검증 기준
 
 - [ ] V1: CIC-0001 다섯 명령이 green 이다(`bash ~/.ai-config/scripts/ultra/gate_verify.sh`). 둘째 명령 `corepack pnpm test --exclude '**/acceptance/**'` 가 인수 테스트를 뺀다(`plan-infra-07`). `git diff --stat epic/epic-20261116-i4` 출력에 `.github/workflows/ci.yml` 한 파일만 있다.
-- [ ] V2: `git diff epic/epic-20261116-i4 -- .github/workflows/ci.yml` 의 바뀐 줄이 job `cic-0002-acceptance` 안의 `container`·`image`·`SHARE_IMAGE_BASELINE_IMAGE`·`fetch-depth` 줄과 그 설명 주석뿐이다. `container.image` 와 `SHARE_IMAGE_BASELINE_IMAGE` 값이 둘 다 `apps/web/test-support/__fixtures__/share-image-baseline.json` 의 `image.name` 과 `@` 와 `image.digest` 를 이은 문자열과 같다. job id·`name: CIC-0002 acceptance`·인수 테스트 명령 줄·업로드 단계가 그대로다.
+- [ ] V2: `git diff epic/epic-20261116-i4 -- .github/workflows/ci.yml` 의 바뀐 줄이 job `cic-0002-acceptance` 안의 `container`·`image`·`SHARE_IMAGE_BASELINE_IMAGE`·`fetch-depth` 줄과 그 설명 주석뿐이다. `container.image` 와 `SHARE_IMAGE_BASELINE_IMAGE` 값이 둘 다 `apps/web/test-support/__fixtures__/share-image-baseline.json` 의 `image.name` 과 `@` 와 `image.digest` 를 이은 문자열과 같다. 그 digest 가 `.planning/epics/epic-20261116-i4/impl/TASK-0a.md` 확인 5 의 linux/arm64 digest 와 같다(기준 파일 `arch` 가 `arm64`). job id·`name: CIC-0002 acceptance`·인수 테스트 명령 줄·업로드 단계가 그대로다.
 - [ ] V3: TC-epic-20261116-i4-003 이 통과한다(`corepack pnpm --filter @crossfate/web test:share-image:linux`). 머리 단언과 (가)~(라)가 모두 돌고 해시 견줌을 건너뛰지 않는다.
 
 ## N. Notes
 
 - stack_references: `~/.ai-config/references/infra/github-actions.md`
-- 실행기 위험: ci.yml 19행 주석은 `CI_RUNNER` 가 맥 자체 러너라고 적는다. GitHub Actions 의 `container` job 은 Linux 실행기에서만 돈다. 맥 자체 러너에서 이 job 이 돌면 컨테이너 단계에서 실패할 수 있다. CIC-0002 는 필수 체크가 아니라 머지를 막지 않는다. 이 task 는 `runs-on` 을 바꾸지 않는다(ADR 밖 결정). TASK-0a 확인 8 이 「맥 실행기에서 container 가 돌지 않는다」 고 적었으면 PR 본문에 그 사실과 AC-003 증거가 래퍼 실행이라는 점을 적는다.
-- 하네스 로컬 CI 가 `container` 를 따르지 않으면 CIC-0002 로컬 실행에서는 공유 그림 해시가 「환경이 기준과 다름」 으로 건너뛰어진다. AC-003 증거는 V3 래퍼 실행이다(ADR-0053 3절 리스크 표).
+- 이미지 플랫폼: ADR-0053 2.4(S3 재개 판)가 linux/arm64 manifest 로 정했다. TASK-0a 가 amd64 에뮬레이션에서 esbuild 가 죽어 arm64 로 뽑았다(`impl/TASK-0a.md` 확인 5). CI 는 하네스 로컬(Apple Silicon)에서 돈다. amd64 digest(`sha256:539d4d5b…`)를 쓰지 않는다.
+- 실행기: ci.yml 19행 주석은 `CI_RUNNER` 가 맥 자체 러너라고 적는다. 하네스 로컬 CI(`gate_verify.sh`)는 workflow `container` 를 따르지 않고 필수 job 만 돈다(TASK-0a 확인 8). CIC-0002 는 필수 체크가 아니라 머지를 막지 않는다. 이 task 는 `runs-on` 을 바꾸지 않는다(ADR 밖 결정). AC-003 증거는 V3 래퍼 실행이다(ADR-0053 2.4·3절 리스크 표). PR 본문에 이 사실을 적는다.
 - 값은 시크릿이 아니라 공개 이미지 이름이다. 시크릿·환경 값(`GA4_MEASUREMENT_ID`·`GLOBAL_LAUNCH`·`ENABLED_LOCALES`·`TZ`)을 job 에 더하지 않는다(ADR-0053 7절).
 - 되돌림: 이 커밋을 revert 하면 ADR-0003 판으로 돌아간다.

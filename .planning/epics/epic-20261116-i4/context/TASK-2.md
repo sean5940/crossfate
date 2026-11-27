@@ -5,9 +5,9 @@
 
 | 원본(Product) | git_blob |
 |---|---|
-| `decisions/adr/0053-close-i3-carryover-and-ship.md` | c0499e7e7d91dae3421a8d181af072bc12b3c8a7 |
+| `decisions/adr/0053-close-i3-carryover-and-ship.md` | 68394f1fe0940570124877f0c7b5a9e320207e53 |
 | `decisions/uxdr/0049-type-page-five-section-dedupe.md` | 49151142456f074cbefa581020f577b8a0c55bda |
-| `epics/epic-20261116-i4/test-plan.md` | 033bdda57ef427584335ed79190c1913056f854b |
+| `epics/epic-20261116-i4/test-plan.md` | 2acec075a6769b94fe77149907db7833c1014f62 |
 | `epics/epic-20261116-i4/ux/keys.md` | 86a6de13aa45eb7c167c3913cd064b2f545f7cdb |
 
 6절 시그니처와 2.1·2.3 원문은 `context/TASK-0a.md` 2·3절이다.
@@ -27,7 +27,12 @@ S4a 덧붙임: lite 묶음 상한(게이트 밖 task 다섯) 때문에 로캘마
 > - 묶음: 결과 화면 구획 본문이 나눌 수 없는 대유형일 때 공용 문장이 이어진 줄마다 `<div data-ux-key="ux.epic_20261116_i4.02.shared_sentences" className="contents">` 하나로 감싼다. 안의 줄은 지금 `section_sentence` Key 를 그대로 단다. 모양·여백·글·순서가 바뀌지 않는다. 이어진 구간은 순수 함수 `sharedSentenceRuns(sentences)` 가 낸다. 나눌 수 있는 대유형 결과에는 묶음이 없다.
 > - 반응 항목: 나눌 수 없는 대유형 결과의 반응 항목이 고친 위치 문장이면 항목 키·개수·순서는 그대로이고 글만 새 문장이다.
 
-S4a 덧붙임: B 의 결과 쪽 따름은 `apps/web/server/result-view/subtype-reading.ts` 26~41행이 성격·재물 두 절만 한다. `isTypeSentenceSource`·`typeSentenceIndexOf` 는 `apps/web/server/result-view/subtypes.ts` 78·90행이다. 다섯 절 공용 문장 판정이 두 함수에 없으면 확인 2 의 결론대로 넓히되 나눌 수 있는 대유형 결과 출력은 바꾸지 않는다.
+S4a 덧붙임:
+
+- B 의 결과 쪽 따름은 `apps/web/server/result-view/subtype-reading.ts` 26~41행이 성격·재물 두 절만 한다. `isTypeSentenceSource`·`typeSentenceIndexOf` 는 `apps/web/server/result-view/subtypes.ts` 78·90행이다. 다섯 절 공용 문장 판정이 두 함수에 없으면 확인 2 의 결론대로 넓히되 나눌 수 있는 대유형 결과 출력은 바꾸지 않는다.
+- 스텁 자리(ADR-0053 6절 S3 재개 판, TASK-0a PR #888 이 둔 곳): `followTypePageSentences`·`RESULT_SECTION_TYPE_PAGE_SECTION` 은 `apps/web/server/result-view/follow-type-page.ts` 다(narrate 에 두면 의존 방향을 어긴다). `SHARED_SENTENCES_UX_KEY`·`sharedSentenceRuns` 는 `apps/web/components/result-layout/shared-sentences.tsx` 다. 구획 본문 컴포넌트는 같은 폴더 `SectionSentences.tsx` 이고 `section_sentence` 줄은 15~21행 `sentence()` 가 그린다(확인 10).
+- 대응표 값(확인 2): `{ personality_features: "personality", domain_c: "love", domain_d: "career", domain_b: "wealth", domain_e: "flow" }`. 604명 표본의 나눌 수 없는 대유형 결과(ko·en 각 3명) 공용 문장 62개가 유형 페이지 같은 절 원천 같은 순번과 같다. 반응 항목이 고칠 위치 문장인 결과는 0명이다(확인 3).
+- 회귀 견줌 넓히기(ADR-0053 2.3 「`diffUndivided` 는 2.2 의 대응표 구획에서 고친 위치만 새 글로 본다」, 6절 `diffUndivided` 주석): TASK-0a 는 하지 않았다(`impl/TASK-0a.md` 판정 6·미결 사안 1). 결과 따름이 `otherSections.domain_c·d·e` 글을 바꾸면 `dump-subtype-regression.ts --check-all` 과 `diffUndivided` 가 걸린다. 그래서 이 task 가 `apps/web/test-support/subtype-regression.ts` 의 `diffUndivided`(필요하면 `diffOutsideSubtype`)를 대응표 구획 다섯으로 넓힌다. ADR N절이 「S4a 가 문장 task 와 묶는다」 고 적었다.
 
 ### 2.3 견줌(원문 두 줄)
 
