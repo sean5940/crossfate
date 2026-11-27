@@ -100,6 +100,7 @@ describe("changedAcceptanceTests", () => {
     for (const path of ["test/acceptance/old/a.test.ts", "test/acceptance/old/b.test.ts", "test/acceptance/old/support.ts", "apps/web/x.test.ts"]) {
       write(path, "처음");
     }
+    write("test/acceptance/old/moved.test.ts", "이 증분 폴더로 옮길 옛 시험");
     git("add", "-A");
     git("commit", "-q", "-m", "기준");
     base = git("rev-parse", "HEAD");
@@ -110,6 +111,7 @@ describe("changedAcceptanceTests", () => {
     write("apps/web/x.test.ts", "인수 시험 밖");
     write("integration_test/acceptance/epic-20261116-i4/new.test.ts", "이 증분의 새 시험");
     rmSync(join(dir, "test/acceptance/old/b.test.ts"));
+    git("mv", "test/acceptance/old/moved.test.ts", "integration_test/acceptance/epic-20261116-i4/moved.test.ts");
     git("add", "-A");
     git("commit", "-q", "-m", "바꾼 판");
   });
@@ -119,7 +121,15 @@ describe("changedAcceptanceTests", () => {
       "test/acceptance/old/a.test.ts",
       "test/acceptance/old/b.test.ts",
       "test/acceptance/old/c.test.tsx",
+      "test/acceptance/old/moved.test.ts",
     ]);
+  });
+
+  it("이 증분 폴더로 옮긴 옛 시험은 옛 경로로 센다", () => {
+    const renamed = git("diff", "--name-status", `${base}..HEAD`, "--", "**/acceptance/**");
+
+    expect(renamed).toMatch(/^R100\ttest\/acceptance\/old\/moved\.test\.ts\t/m);
+    expect(changedAcceptanceTests(base, dir)).toContain("test/acceptance/old/moved.test.ts");
   });
 
   it("epic-20261116-i4 아래 새 시험은 뺀다", () => {

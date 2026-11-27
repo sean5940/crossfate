@@ -63,7 +63,8 @@ export function changedAcceptanceTests(base: string, repoRoot: string = REPO_ROO
   } catch {
     throw new Error(`B 커밋 없음: ${base}`);
   }
-  const out = execFileSync("git", ["diff", "--name-only", `${base}..HEAD`, "--", "**/acceptance/**"], {
+  // 이름 바꾸기를 옛 경로 삭제와 새 경로 추가로 나눠 센다. 옛 시험을 이 증분 폴더로 옮겨도 옛 경로가 남는다.
+  const out = execFileSync("git", ["diff", "--name-only", "--no-renames", `${base}..HEAD`, "--", "**/acceptance/**"], {
     cwd: repoRoot,
     encoding: "utf8",
   }).trim();
