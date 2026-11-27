@@ -61,8 +61,9 @@ jobs:
   cic-0002-acceptance:
     name: CIC-0002 acceptance
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
-    # 설치와 인수 테스트 경로만 돈다. 예전 test 줄과 같은 규모라 기존 10분을 그대로 둔다.
-    timeout-minutes: 10
+    # 설치와 인수 테스트 경로만 돈다. 인수 시험이 410개 파일로 늘어 2026-11-27 Actions 에서 10분에 끊겼다.
+    # 로컬에서도 조각 하나에 6~8분이 걸린다. 끝까지 돌도록 30분을 준다.
+    timeout-minutes: 30
     env:
       COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
     steps:
