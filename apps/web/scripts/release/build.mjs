@@ -4,9 +4,11 @@
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
+import { withReleaseDefaults } from "./build-env.mjs";
+
 const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url));
 
-const env = { ...process.env };
+const env = withReleaseDefaults(process.env);
 if (!env.NEXT_PUBLIC_SITE_URL && env.SDLC_SITE_URL) env.NEXT_PUBLIC_SITE_URL = env.SDLC_SITE_URL;
 
 function step(args) {

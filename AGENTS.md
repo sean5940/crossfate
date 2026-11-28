@@ -107,6 +107,7 @@
 
 - `.env*` 파일은 전부 Worker 번들에 들어간다. 어느 `.env` 에도 비밀을 두지 않고 `wrangler secret put` 으로 넣는다. 저장소에 올리는 것은 `apps/web/.env.example`, `apps/web/.env.production` 둘뿐이다.
 - `NEXT_PUBLIC_SITE_URL` 은 빌드 때 코드에 박힌다. 바꾸면 다시 배포한다.
+- `GLOBAL_LAUNCH`·`ENABLED_LOCALES`·`SEO_GEO_AEO_INDEXING` 도 빌드 때 박힌다. 하네스 배포(`release:build`)는 `scripts/release/build-env.mjs` 가 빈 값일 때만 `on`·`ko,en`·`on` 으로 채운다. 이 채움이 없던 때 2026-11-27 배포가 영어판 404·빈 사이트맵으로 나갔다(2026-11-29 운영 확인). 손으로 `cf:deploy` 할 때는 세 값을 직접 넘긴다. `GLOBAL_SALES` 는 사업 결정이라 채우지 않는다.
 - Workers Paid 요금제를 전제로 `wrangler.jsonc` 에 `limits.cpu_ms: 30000` 을 둔다. 무료 한도(요청당 10ms)로는 페이지와 공유 이미지가 503 으로 떨어진다. 무료 계정에서는 이 설정 때문에 배포가 거절된다.
 - 표를 바꾸면 `apps/web/migrations/NNNN_이름.sql` 에 다음 번호 파일을 더한다. 적용된 파일은 고치지 않는다. `alter table` 도 적용 기록으로 한 번만 돌아 괜찮다. `d1 execute` 로 같은 변경을 손으로 먼저 하지 않는다(이관이 "열이 이미 있다"로 실패한다). 로컬은 `corepack pnpm d1:local`(apps/web)로 적용한다. 번호는 `origin/main` 의 최신 번호 다음으로 잡는다(에픽 가지가 낡으면 같은 번호가 겹친다). 이관을 더하면 「N번까지 적용한 DB 와의 칸 차이」를 고정한 시험(`apps/web/lib/__tests__/sqliteD1UpTo.test.ts`·`apps/web/server/purchases/__tests__/consent-record.test.ts`)이 새 번호 기준에 맞는지 함께 고친다.
 - S6 밖에서 손으로 운영 D1 을 적용할 때는 사용자 승인 뒤 이 순서로 한다. (1) `npx wrangler d1 migrations list crossfate-db --remote` 로 대기 목록 확인, (2) `npx wrangler d1 time-travel info crossfate-db` 로 북마크 기록, (3) `corepack pnpm d1:remote`, (4) 원격 `pragma table_info` 로 열 확인. 비대화형 환경에서는 wrangler 확인 질문이 자동 yes 라 승인 게이트는 이 규칙뿐이다.
