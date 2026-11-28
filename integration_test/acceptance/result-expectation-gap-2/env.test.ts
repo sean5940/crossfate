@@ -4,15 +4,19 @@
  * `measureResultLayoutForTest` 를 한 번 불러 Chromium 과 시험용 앱 서버가 서는지 본다.
  * 다른 task 몫 값(배치 Key·순서)은 견주지 않고 앞 에픽 Key 하나의 상자만 본다.
  */
-import { afterAll, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { closeResultLayoutBrowser, measureResultLayoutForTest, resultLayoutFixtures } from "@/test-support/result-layout-browser";
 
-vi.mock("server-only", () => ({}));
-vi.setConfig({ testTimeout: 600_000, hookTimeout: 120_000 });
+import { acquireServerLock, releaseServerLock } from "./support/server-lock";
 
+vi.mock("server-only", () => ({}));
+vi.setConfig({ testTimeout: 600_000, hookTimeout: 1_900_000 });
+
+beforeAll(acquireServerLock);
 afterAll(async () => {
   await closeResultLayoutBrowser();
+  releaseServerLock();
 });
 
 describe("env: result-expectation-gap-2 브라우저", () => {
