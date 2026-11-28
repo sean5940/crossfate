@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 
 import type { ResultBodyLayout } from "@/components/result-layout/layout";
 import { ResultPageFrame } from "@/components/result-layout/ResultPageFrame";
+import { RESULT_LAYOUT_UX_KEY } from "@/components/result-layout/ux-key-2";
 
 const LAYOUTS: readonly ResultBodyLayout[] = ["split", "single"];
 
@@ -81,6 +82,19 @@ describe("결과 페이지 틀", () => {
       (element.getAttribute("data-ux-key") ?? "").startsWith("ux."),
     );
     expect(keyed.map((element) => element.id)).toEqual(["arg-body"]);
+  });
+
+  it("uxKey 를 넘기면 뿌리 하나에만 그 Key 가 달리고 부분 셋에는 없다", () => {
+    const html = renderToStaticMarkup(
+      <ResultPageFrame layout="split" header={null} pageEnd={null} uxKey={RESULT_LAYOUT_UX_KEY}>
+        <p>본문</p>
+      </ResultPageFrame>,
+    );
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    const keyed = Array.from(doc.querySelectorAll("[data-ux-key]"));
+    expect(keyed.map((element) => [element.getAttribute("data-ux-key"), element.hasAttribute("data-result-layout")])).toEqual([
+      [RESULT_LAYOUT_UX_KEY, true],
+    ]);
   });
 
   it("부분 셋 가운데 클래스를 단 것은 page_end 하나이고 그 클래스는 result-page-end 다", () => {

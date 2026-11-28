@@ -2,7 +2,7 @@
  * ADR-0054 6절이 정한 공개 이름이 모두 있는지 확인한다(선례 `adr-0053-exports.test.ts`).
  * 상태는 TASK-0a 가 정한 값이다. 「실제」 는 이 task 가 몸체를 둔 심볼, 「스텁」 은 시그니처만 맞추고 TASK-2 가 몸체를 채울 심볼이다.
  * 「타입」 은 값이 없는 타입 이름, 「기존」 은 출발 브랜치에 이미 있던 심볼, 「넓힘」 은 있던 심볼에 칸을 더한 것이다.
- * `ResultLoadingFrameHeader` 와 `ResultBody` 의 변경은 TASK-2 몫이라 표에 없다.
+ * TASK-2 가 스텁 몸체를 채우고 `ResultLoadingFrameHeader` 를 더했다. `ResultBody` 는 export 이름이 바뀌지 않아 표에 없다.
  */
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -33,7 +33,7 @@ const EXPORT_TABLE: readonly (readonly [string, readonly (readonly [string, Stat
       ["PaidSlotState", "기존"],
       ["ResultBodyLayout", "기존"],
       ["resultBodyLayout", "기존"],
-      ["resultBodyGridRows", "스텁"],
+      ["resultBodyGridRows", "실제"],
       ["RESULT_SPLIT_BODY_CLASS", "실제"],
       ["RESULT_SPLIT_SLOT_CLASS", "실제"],
     ],
@@ -56,10 +56,11 @@ const EXPORT_TABLE: readonly (readonly [string, readonly (readonly [string, Stat
   [
     "apps/web/components/result-layout/ResultServiceNameLine.tsx",
     [
-      ["ResultServiceNameLineProps", "스텁"],
-      ["ResultServiceNameLine", "스텁"],
+      ["ResultServiceNameLineProps", "실제"],
+      ["ResultServiceNameLine", "실제"],
     ],
   ],
+  ["apps/web/components/result-layout/ResultLoadingFrameHeader.tsx", [["ResultLoadingFrameHeader", "실제"]]],
   ["apps/web/components/result-layout/messages.ts", [["getResultServiceName", "실제"]]],
   [
     "apps/web/test-support/folded-out-chunks.ts",

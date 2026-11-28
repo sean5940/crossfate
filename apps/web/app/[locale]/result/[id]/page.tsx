@@ -42,10 +42,12 @@ import { NextActions } from "@/components/result-layout/NextActions";
 import { ResultBody } from "@/components/result-layout/ResultBody";
 import { ResultHeader } from "@/components/result-layout/ResultHeader";
 import { ResultPageFrame } from "@/components/result-layout/ResultPageFrame";
+import { ResultServiceNameLine } from "@/components/result-layout/ResultServiceNameLine";
 import { SourceNote } from "@/components/result-layout/SourceNote";
 import { paidSlotStateOf, renderedPaidSlotShown, resultBodyLayout } from "@/components/result-layout/layout";
 import { luckDeepCheckoutTarget } from "@/components/result-layout/luck-deep-checkout-target";
-import { getResultLayoutMessages } from "@/components/result-layout/messages";
+import { getResultLayoutMessages, getResultServiceName } from "@/components/result-layout/messages";
+import { RESULT_LAYOUT_UX_KEY, RESULT_SERVICE_NAME_LINE_UX_KEY } from "@/components/result-layout/ux-key-2";
 import { luckDeepEntryLabel, luckDeepEntryPriceLabel } from "@/components/result-layout/timing-messages";
 import { localePath, type AppLocale } from "@/i18n/config";
 import resultDictionary from "@/i18n/epic-20261104-result.json";
@@ -476,7 +478,14 @@ export default async function ResultPage({ params, searchParams }: Params) {
     <main className={`mx-auto w-full px-6 pt-14 sm:px-8 sm:pt-20 ${model.stickyBuyBarShown ? "pb-24" : ""}`}>
       <ResultPageFrame
         layout={layout}
-        header={<ResultHeader title={model.title} />}
+        uxKey={RESULT_LAYOUT_UX_KEY}
+        // 머리 칸 맨 앞이 서비스 이름 줄이고 그다음이 주인공 제목이다. 이 페이지에서 서비스 이름을 보이는 요소는 이 줄 하나다(ADR-0054 2.3).
+        header={
+          <>
+            <ResultServiceNameLine name={getResultServiceName(locale)} uxKey={RESULT_SERVICE_NAME_LINE_UX_KEY} />
+            <ResultHeader title={model.title} />
+          </>
+        }
         pageEnd={
           <>
             {matchSlot ? (

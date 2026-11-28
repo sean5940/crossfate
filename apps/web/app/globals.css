@@ -129,18 +129,20 @@ body:has([data-calm="true"]) {
 }
 
 /*
- * 결과 본문 두 단 격자(ResultBody 의 split). 문서 순서는 그대로 두고 칸과 줄만 옮긴다.
+ * 결과 본문 두 단 격자(ResultBody 의 split, ADR-0054 2.2). 문서 순서는 그대로 두고 칸만 나눈다.
  * 왼쪽 칸 640·오른쪽 칸 320 은 2fr·1fr 비율에서 나온다. 고정 px 열은 쓰지 않는다.
- * 운세 요약은 줄 1, 유형은 줄 2 에 놓고 구획 목록과 그 뒤 덩어리는 칸 1 의 빈 줄에 문서 순서대로 들어간다.
- * 유료 안내 자리는 칸 2 의 다섯 줄에 걸치고 윗끝이 운세 요약과 같다. 자리가 왼쪽보다 길면 남는 높이는 마지막 1fr 줄로 간다.
+ * 유료 안내 자리 밖 직계 자식은 모두 칸 1 이고 문서 순서대로 줄 1 부터 채운다. 첫 자식이 운세 요약이다.
+ * 줄 정의는 ResultBody 가 왼쪽 자식 수로 지은 --result-rows(`repeat(n, auto) 1fr`)다.
+ * 유료 안내 자리는 칸 2 의 첫 줄부터 마지막 줄까지 걸쳐 윗끝이 운세 요약과 같다. 자리가 왼쪽보다 길면 남는 높이는 마지막 1fr 줄로 간다.
  * 왼쪽 덩어리 사이 간격은 space-y-8 과 같은 32 다. space-y-8 의 아래 여백을 끄고 위 여백으로 준다.
+ * 위 여백을 빼는 첫 자식은 늘 운세 요약이다(결과 본문 순서 상수의 첫 칸이고 늘 그려진다).
  * 이 규칙은 @layer 밖이라 utilities 층의 space-y-8 보다 우선한다.
  */
 @media (width >= theme(--breakpoint-result-wide)) {
   .result-split-body {
     display: grid;
     grid-template-columns: var(--result-column-left) var(--result-column-right);
-    grid-template-rows: repeat(4, auto) 1fr;
+    grid-template-rows: var(--result-rows, auto);
     column-gap: var(--result-column-gap);
   }
 
@@ -150,21 +152,13 @@ body:has([data-calm="true"]) {
     margin-bottom: 0;
   }
 
-  .result-split-body > :not([data-ux-key$=".fortune_summary"], .result-split-slot) {
+  .result-split-body > :not(:first-child, .result-split-slot) {
     margin-top: calc(var(--spacing) * 8);
-  }
-
-  .result-split-body > [data-ux-key$=".fortune_summary"] {
-    grid-row: 1;
-  }
-
-  .result-split-body > [data-ux-key$=".type_block"] {
-    grid-row: 2;
   }
 
   .result-split-body > .result-split-slot {
     grid-column: 2;
-    grid-row: 1 / span 5;
+    grid-row: 1 / -1;
     align-self: start;
   }
 }

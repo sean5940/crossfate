@@ -35,10 +35,11 @@ describe("유료 안내 자리의 구매 상태", () => {
     expect(paidSlotStateOf({ paidSlotShown: true, viewKind: viewKind as never })).toBe(want);
   });
 
+  // 열람 결과도 두 단이다(ADR-0054 2.2 가 ADR-0016 의 「opened 는 한 단」 을 없앴다).
   it.each([
     ["offer", "split"],
     ["pre_open", "split"],
-    ["opened", "single"],
+    ["opened", "split"],
     [null, "single"],
   ] as const)("구매 상태가 %s 이면 %s 이다", (state, want) => {
     expect(resultBodyLayout(state)).toBe(want);
@@ -53,7 +54,7 @@ describe("유료 안내 자리의 구매 상태", () => {
 
     expect(paidSlotStateOf({ paidSlotShown: true, viewKind: "unchanged" })).toBe("offer");
     expect(resultBodyLayout("offer")).toBe("split");
-    expect(resultBodyLayout("opened")).toBe("single");
+    expect(resultBodyLayout("opened")).toBe("split");
     expect(resultBodyLayout(null)).toBe("single");
   });
 });
@@ -81,7 +82,7 @@ describe("유료 안내 자리 요소를 실제로 그리는지", () => {
     ["unchanged", "split"],
     ["unconfirmed", "split"],
     ["pre_open", "split"],
-    ["opened", "single"],
+    ["opened", "split"],
     ["future_kind", "split"],
   ] as const)("자리 요소를 그렸으면 viewKind %s 의 판정 그대로 %s 이다", (viewKind, want) => {
     const input = { paidSlotShown: true, slotRendered: true };

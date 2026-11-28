@@ -8,7 +8,6 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { RESULT_LAYOUT_WIDTHS, RESULT_WIDE_BREAKPOINT_PX } from "@/components/result-layout/layout";
-import { resultUxKey } from "@/components/result-layout/ux-key";
 
 const CSS = readFileSync(new URL("../../../app/globals.css", import.meta.url), "utf8");
 const WIDE_QUERY = "(width >= theme(--breakpoint-result-wide))";
@@ -93,10 +92,23 @@ describe("배치 규칙", () => {
     expect([...GRID_RULES, ...frameWidthRules].filter((rule) => rule.media !== WIDE_QUERY).map((rule) => rule.selector)).toEqual([]);
   });
 
-  it("격자 규칙이 줄을 정하는 Key 끝 이름은 결과 본문이 내는 운세 요약·유형 Key 의 끝 이름과 같다", () => {
-    const inCss = GRID_RULES.flatMap((rule) => [...rule.selector.matchAll(/\[data-ux-key\$="([^"]+)"\]/g)].map((match) => match[1]));
-    const rendered = [resultUxKey("01", "fortune_summary"), resultUxKey("01", "type_block")].map((key) => key.slice(key.lastIndexOf(".")));
-    expect([...new Set(inCss)].sort()).toEqual(rendered.sort());
+  it("격자 규칙은 Key 로 자식의 줄을 정하지 않고 문서 순서대로 왼쪽 칸에 채운다(ADR-0054 2.2)", () => {
+    const keyed = GRID_RULES.filter((rule) => /\[data-ux-key/.test(rule.selector)).map((rule) => rule.selector);
+    expect(keyed).toEqual([]);
+    const rowed = GRID_RULES.filter((rule) => declarationsOf(rule.body).has("grid-row")).map((rule) => rule.selector);
+    expect(rowed).toEqual([".result-split-body > .result-split-slot"]);
+  });
+
+  it("격자 줄 정의는 결과 본문이 넘기는 --result-rows 를 읽고 유료 안내 자리는 첫 줄부터 마지막 줄까지 오른쪽 칸에 걸친다", () => {
+    const body = GRID_RULES.find((rule) => rule.selector === ".result-split-body");
+    const slot = GRID_RULES.find((rule) => rule.selector === ".result-split-body > .result-split-slot");
+    expect(declarationsOf(body?.body ?? "").get("grid-template-rows")).toMatch(/^var\(--result-rows\b/);
+    expect([declarationsOf(slot?.body ?? "").get("grid-column"), declarationsOf(slot?.body ?? "").get("grid-row")]).toEqual(["2", "1 / -1"]);
+  });
+
+  it("두 단 격자의 직계 자식은 칸 안에서 min-width 0 이다", () => {
+    const children = GRID_RULES.find((rule) => rule.selector === ".result-split-body > *");
+    expect(declarationsOf(children?.body ?? "").get("min-width")).toBe("0");
   });
 
   it("격자의 열 정의에 고정 px 숫자가 없다", () => {

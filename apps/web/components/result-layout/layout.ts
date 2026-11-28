@@ -56,14 +56,16 @@ export const RESULT_SPLIT_SLOT_CLASS = "result-split-slot" as const;
 
 /**
  * 두 단 격자의 `grid-template-rows` 값이다(ADR-0054 6절). 왼쪽 자식 수만큼 `auto` 줄을 두고 마지막 줄이 남은 높이를 받는다.
- * 지금은 스텁이라 빈 문자열을 낸다. 값과 `ResultBody` 연결은 TASK-2 가 채운다.
+ * `ResultBody` 가 결과 본문의 인라인 사용자 정의 속성 `--result-rows` 로 넘기고 유료 안내 자리는 `1 / -1` 줄에 걸친다.
  */
 export function resultBodyGridRows(leftChildCount: number): string {
-  void leftChildCount;
-  return "";
+  return `repeat(${leftChildCount}, auto) 1fr`;
 }
 
-/** 짧은 안내(offer·pre_open)는 두 단이고 자리가 없거나 본문이 열린 결과(null·opened)는 한 단이다. 화면 폭은 읽지 않는다. */
+/**
+ * 유료 안내 자리가 있으면 구매 상태와 상관없이 두 단이고 자리가 없으면(null) 한 단이다(ADR-0054 2.2).
+ * 열람 결과(opened)도 두 단이다. 화면 폭은 읽지 않는다.
+ */
 export function resultBodyLayout(state: PaidSlotState | null): ResultBodyLayout {
-  return state === "offer" || state === "pre_open" ? "split" : "single";
+  return state === null ? "single" : "split";
 }

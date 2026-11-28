@@ -35,7 +35,7 @@ const KEY_WAIT_MS = 10_000;
 
 interface PwPage {
   goto(url: string, options: { waitUntil: "load"; timeout: number }): Promise<{ status(): number } | null>;
-  waitForSelector(selector: string, options: { timeout: number; state: "attached" }): Promise<unknown>;
+  waitForSelector(selector: string, options: { timeout: number; state: "attached" | "visible" }): Promise<unknown>;
   evaluate<T, A>(fn: (arg: A) => T, arg: A): Promise<T>;
 }
 interface PwContext {
@@ -105,8 +105,10 @@ export async function measureResultLayoutForTest(input: {
     const response = await page.goto(`${baseUrl}${path}`, { waitUntil: "load", timeout: PAGE_LOAD_MS });
     const status = response?.status() ?? 0;
     if (status !== 200) throw new Error(`결과 페이지 응답이 200 이 아니다: ${status} ${path}`);
+    // 스트리밍 응답은 결과 본문을 숨은 조각에 먼저 싣고 불러오는 중 표시와 나중에 바꾼다. 붙기만 한 요소를 재면 상자가 모두 0 이라
+    // 보일 때까지 기다린다. 끝내 보이지 않는 Key 는 기다림을 넘기고 그때 상자를 그대로 낸다.
     for (const key of input.keys) {
-      await page.waitForSelector(`[data-ux-key="${key}"]`, { timeout: KEY_WAIT_MS, state: "attached" }).catch(() => undefined);
+      await page.waitForSelector(`[data-ux-key="${key}"]`, { timeout: KEY_WAIT_MS, state: "visible" }).catch(() => undefined);
     }
     const measured = await page.evaluate((keys: readonly string[]) => {
       const rects: Record<string, { top: number; left: number; right: number; bottom: number } | null> = {};
