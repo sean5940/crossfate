@@ -7,6 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 import { REACTION_MESSAGES_KO } from "@/components/reactions/messages";
+import type { ResultBodyLayout } from "@/components/result-layout/layout";
 import { ResultBody } from "@/components/result-layout/ResultBody";
 import { TYPE_ART_FRAME_CLASS } from "@/components/type-art-frame";
 import type { ResultBodyModel, SentenceGroupRun, SubtypeRun } from "@/server/result-view/assemble";
@@ -69,6 +70,7 @@ function render(
   custom: Record<string, React.JSX.Element> = { lucky_items: <i>행운 본문</i> },
   slots: Partial<Slots> = {},
   luckDeepEntry: React.JSX.Element | null = null,
+  layout?: ResultBodyLayout,
 ): Document {
   const html = renderToStaticMarkup(
     <ResultBody
@@ -80,6 +82,7 @@ function render(
       luckDeepEntry={luckDeepEntry}
       {...SLOTS}
       {...slots}
+      layout={layout}
     />,
   );
   return new DOMParser().parseFromString(html, "text/html");
@@ -117,6 +120,38 @@ describe("결과 본문 직계 자식", () => {
     const doc = render(modelWith(false), undefined, { afterSections: <aside data-ux-key="after">넘긴 덩어리</aside> });
     expect(childKeys(doc).at(-1)).toBe("after");
     expect(doc.querySelector('[data-ux-key="ux.e2_e3_54_23.01.timing_block"]')).toBeNull();
+  });
+});
+
+describe("폭 1024 이상 배치", () => {
+  const BODY = '[data-ux-key="ux.result_expectation_gap.01.result_body"]';
+  const SPLIT_CLASSES = ".result-split-body, .result-split-slot";
+
+  function renderWith(layout?: ResultBodyLayout): Document {
+    return render(modelWith(true), undefined, undefined, null, layout);
+  }
+
+  it.each([
+    ["넘기지 않으면", undefined],
+    ["한 단으로 넘기면", "single"],
+  ] as const)("배치를 %s 결과 본문이 한 단이고 두 단 클래스가 어디에도 없다", (_label, layout) => {
+    const doc = renderWith(layout);
+    expect(doc.querySelector(BODY)?.getAttribute("data-result-layout")).toBe("single");
+    expect(doc.querySelectorAll(SPLIT_CLASSES)).toHaveLength(0);
+  });
+
+  it("두 단 배치를 넘기면 결과 본문에 격자 클래스가 붙고 오른쪽 단 클래스는 유료 안내 자리에만 붙는다", () => {
+    const body = renderWith("split").querySelector(BODY);
+    expect(body?.getAttribute("data-result-layout")).toBe("split");
+    expect(body?.classList.contains("result-split-body")).toBe(true);
+    const marked = Array.from(body?.children ?? []).filter((child) => child.classList.contains("result-split-slot"));
+    expect(marked.map((child) => child.getAttribute("data-ux-key"))).toEqual(["ux.result_expectation_gap.01.paid_slot"]);
+    // 결과 본문 안 자손 가운데 두 단 클래스를 단 요소는 유료 안내 자리 하나다.
+    expect(body?.querySelectorAll(SPLIT_CLASSES)).toHaveLength(1);
+  });
+
+  it("두 단 배치와 한 단 배치의 결과 본문 직계 자식 Key 차례가 같다", () => {
+    expect(childKeys(renderWith("split"))).toEqual(childKeys(renderWith("single")));
   });
 });
 
