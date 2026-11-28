@@ -1,5 +1,6 @@
 import Link from "next/link";
-import type { JSX } from "react";
+import { Fragment } from "react";
+import type { CSSProperties, JSX, ReactNode } from "react";
 import type { Locale as AppLocale } from "@crossfate/narrate";
 
 import { epicUxKey } from "@/components/checkout/ux-key";
@@ -8,10 +9,11 @@ import { ReactionViewTracker } from "@/components/reactions/ReactionViewTracker"
 import type { ReactionMessages } from "@/components/reactions/messages";
 import { TYPE_ART_FRAME_CLASS } from "@/components/type-art-frame";
 import { getResultScreenMessages } from "@/i18n/result-screen";
-import type { ResultBodyModel } from "@/server/result-view/assemble";
+import { RESULT_BODY_CHILD_ORDER, type ResultBodyModel } from "@/server/result-view/assemble";
 import { variantOfSource } from "@/server/result-view/subtypes";
 import { traitAxisOfSource } from "@/server/result-view/timing-item";
 
+import { RESULT_SPLIT_BODY_CLASS, RESULT_SPLIT_SLOT_CLASS, resultBodyGridRows, type ResultBodyLayout } from "./layout";
 import { FoldedSectionList } from "./FoldedSectionList";
 import type { FoldedSectionGroupProps, FoldedSectionProps } from "./FoldedSectionList";
 import { SectionSentences } from "./SectionSentences";
@@ -32,9 +34,16 @@ export interface ResultBodyProps {
   salesOffNotice: JSX.Element | null;
   /** 광고 모드의 광고 열기 카드. 유료 안내 자리 안에 들어가고 `model.paidSlotContent` 가 `reward_card` 일 때만 그린다. */
   rewardCard?: JSX.Element | null;
-  /** 구획 목록 다음 덩어리. null 이면 모델대로 창작자는 반응 목록, 다른 브라우저는 시기 블록을 그린다. */
+  /**
+   * 구획 목록 다음 덩어리. null 이면 모델대로 창작자는 반응 목록, 다른 브라우저는 시기 블록을 그린다.
+   * 뿌리 요소 하나로 넘긴다. 두 단 격자 줄 수(`--result-rows`)가 직계 자식 하나를 요소 하나로 센다.
+   */
   afterSections: JSX.Element | null;
+  /** 폭 1024 이상 배치(UXDR-0043). 없으면 한 단이다. */
+  layout?: ResultBodyLayout;
 }
+
+type ResultBodyChildKey = (typeof RESULT_BODY_CHILD_ORDER)[number];
 
 /** 화면 로캘의 유형 풀이 링크 글이다. ko·en 밖 로캘은 그 로캘 파일에서 읽는다. */
 function typeLinkLabel(locale: AppLocale): string {
@@ -53,7 +62,9 @@ export function ResultBody({
   salesOffNotice,
   rewardCard = null,
   afterSections,
+  layout = "single",
 }: ResultBodyProps): JSX.Element {
+  const split = layout === "split";
   const entry = model.luckDeepEntryShown ? luckDeepEntry : null;
   // 묶음과 처음 펼침은 조립이 정했다. 여기서는 구획마다 본문 요소만 만든다.
   const groups: FoldedSectionGroupProps[] = model.sectionGroups.flatMap((group): FoldedSectionGroupProps[] => {
@@ -122,8 +133,10 @@ export function ResultBody({
       <TimingBlock text={model.timing.text} entry={entry} />
     ));
 
-  return (
-    <div data-ux-key={resultUxKey("01", "result_body")} className="space-y-8">
+  // 직계 자식을 Key 별로 만든 뒤 RESULT_BODY_CHILD_ORDER 차례로 낸다. 두 단도 이 문서 순서 그대로 칸만 나눈다.
+  // 마지막 자리는 상수 값대로 반응 목록 Key 칸에 두고 그 안에 반응 묶음·시기 덩어리·넘겨 받은 덩어리 가운데 하나를 담는다.
+  const children: Partial<Record<ResultBodyChildKey, ReactNode>> = {
+    "ux.result_expectation_gap.01.type_block": (
       <div data-ux-key={resultUxKey("01", "type_block")} className="flex items-center gap-4">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -147,6 +160,8 @@ export function ResultBody({
           </Link>
         </div>
       </div>
+    ),
+    "ux.result_expectation_gap.01.fortune_summary": (
       <section
         data-ux-key={resultUxKey("01", "fortune_summary")}
         className="space-y-2 rounded-2xl bg-[var(--color-ink-soft)] p-5"
@@ -169,10 +184,35 @@ export function ResultBody({
           </p>
         )}
       </section>
-      {/* 판매가 닫힌 언어 판의 사지 않은 결과는 자리 자체를 두지 않아 다음 형제가 구획 목록이다(ADR-0016 2절, UXDR-0020). */}
-      {paidSlotChild !== null && <div data-ux-key={resultUxKey("01", "paid_slot")}>{paidSlotChild}</div>}
-      {groups.length > 0 && <FoldedSectionList groups={groups} />}
-      {after}
+    ),
+    // 판매가 닫힌 언어 판의 사지 않은 결과는 자리 자체를 두지 않아 운세 요약 다음 형제가 유형이다(ADR-0054 2.1).
+    "ux.result_expectation_gap.01.paid_slot":
+      paidSlotChild === null ? null : (
+        <div data-ux-key={resultUxKey("01", "paid_slot")} className={split ? RESULT_SPLIT_SLOT_CLASS : undefined}>
+          {paidSlotChild}
+        </div>
+      ),
+    "ux.result_expectation_gap.02.section_list": groups.length > 0 ? <FoldedSectionList groups={groups} /> : null,
+    "ux.result_expectation_gap.03.reaction_list": after,
+  };
+  // 빈 칸(null)도 걸러 내지 않고 자리를 지킨다. 걸러 내면 뒤 형제의 위치가 당겨져 useId 값(접힌 구획 aria-controls)이
+  // 유료 안내 자리 유무에 따라 달라진다.
+  const ordered = RESULT_BODY_CHILD_ORDER.map((key) => [key, children[key] ?? null] as const);
+  // 두 단이면 유료 안내 자리가 오른쪽 칸에서 왼쪽 자식이 차지하는 줄 전부와 마지막 남는 줄에 걸친다(ADR-0054 2.2).
+  // 줄 값은 한 단에도 같이 단다. CSS 는 두 단 격자에서만 읽고, 자리 유무로 배치만 갈리는 결과끼리 마크업이 배치 속성 밖에서 같게 둔다.
+  const leftCount = ordered.filter(([key, node]) => node !== null && key !== "ux.result_expectation_gap.01.paid_slot").length;
+  const gridStyle = { "--result-rows": resultBodyGridRows(leftCount) } as CSSProperties;
+
+  return (
+    <div
+      data-ux-key={resultUxKey("01", "result_body")}
+      data-result-layout={layout}
+      className={split ? `space-y-8 ${RESULT_SPLIT_BODY_CLASS}` : "space-y-8"}
+      style={gridStyle}
+    >
+      {ordered.map(([key, node]) => (
+        <Fragment key={key}>{node}</Fragment>
+      ))}
     </div>
   );
 }

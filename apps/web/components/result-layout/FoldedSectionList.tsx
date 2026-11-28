@@ -38,10 +38,7 @@ export interface FoldedSectionListProps {
 }
 
 export function FoldedSectionList(props: FoldedSectionListProps): JSX.Element {
-  // 인수 시험이 옛 입력을 부르는 동안 둔다(result-expectation-gap 의 folded-sections 시험이 `sections` 로 부른다).
-  // 옛 칸으로 부르면 묶음 소제목 없이 한 목록으로 그린다.
-  const legacySections = (props as { sections?: readonly FoldedSectionProps[] }).sections;
-  const allSections = legacySections ?? props.groups.flatMap((group) => group.sections);
+  const allSections = props.groups.flatMap((group) => group.sections);
   const prefix = useId();
   const [openIds, setOpenIds] = useState<ReadonlySet<string>>(
     () => new Set(allSections.filter((section) => section.initiallyOpen).map((section) => section.id)),
@@ -100,14 +97,6 @@ export function FoldedSectionList(props: FoldedSectionListProps): JSX.Element {
       </div>
     );
   };
-
-  if (legacySections !== undefined) {
-    return (
-      <div data-ux-key={resultUxKey("02", "section_list")} className="divide-y divide-[var(--color-line)]">
-        {legacySections.map(renderSection)}
-      </div>
-    );
-  }
 
   return (
     <div data-ux-key={resultUxKey("02", "section_list")} className="space-y-8">

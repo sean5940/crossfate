@@ -49,19 +49,20 @@ export type FoldedSectionModel =
 export type PaidSlotContent = "guide_card" | "report_area" | "sales_off" | "reward_card" | null;
 
 /**
- * result_body 직계 자식의 순서(ADR-0029 6절). paid_slot 은 paidSlotContent 가 null 이면 없다.
+ * result_body 직계 자식의 순서(ADR-0029 6절 자리, 값은 ADR-0054 2.1). 운세 요약 → 유료 안내 자리 → 유형 차례다.
+ * `ResultBody` 가 이 상수 차례로 자식을 낸다. paid_slot 은 paidSlotContent 가 null 이면 없다.
  * 마지막 자리는 창작자면 반응 목록이고 다른 브라우저면 시기 블록이다. 값은 반응 목록 쪽으로 적었다.
  */
 export const RESULT_BODY_CHILD_ORDER: readonly [
-  "ux.result_expectation_gap.01.type_block",
   "ux.result_expectation_gap.01.fortune_summary",
   "ux.result_expectation_gap.01.paid_slot",
+  "ux.result_expectation_gap.01.type_block",
   "ux.result_expectation_gap.02.section_list",
   "ux.result_expectation_gap.03.reaction_list" | "ux.e2_e3_54_23.01.timing_block",
 ] = [
-  "ux.result_expectation_gap.01.type_block",
   "ux.result_expectation_gap.01.fortune_summary",
   "ux.result_expectation_gap.01.paid_slot",
+  "ux.result_expectation_gap.01.type_block",
   "ux.result_expectation_gap.02.section_list",
   "ux.result_expectation_gap.03.reaction_list",
 ];

@@ -41,9 +41,13 @@ import { LuckDeepEntry } from "@/components/result-layout/LuckDeepEntry";
 import { NextActions } from "@/components/result-layout/NextActions";
 import { ResultBody } from "@/components/result-layout/ResultBody";
 import { ResultHeader } from "@/components/result-layout/ResultHeader";
+import { ResultPageFrame } from "@/components/result-layout/ResultPageFrame";
+import { ResultServiceNameLine } from "@/components/result-layout/ResultServiceNameLine";
 import { SourceNote } from "@/components/result-layout/SourceNote";
+import { paidSlotStateOf, renderedPaidSlotShown, resultBodyLayout } from "@/components/result-layout/layout";
 import { luckDeepCheckoutTarget } from "@/components/result-layout/luck-deep-checkout-target";
-import { getResultLayoutMessages } from "@/components/result-layout/messages";
+import { getResultLayoutMessages, getResultServiceName } from "@/components/result-layout/messages";
+import { RESULT_LAYOUT_UX_KEY, RESULT_SERVICE_NAME_LINE_UX_KEY } from "@/components/result-layout/ux-key-2";
 import { luckDeepEntryLabel, luckDeepEntryPriceLabel } from "@/components/result-layout/timing-messages";
 import { localePath, type AppLocale } from "@/i18n/config";
 import resultDictionary from "@/i18n/epic-20261104-result.json";
@@ -456,46 +460,73 @@ export default async function ResultPage({ params, searchParams }: Params) {
       <OfferArea offer={offer} locale={reportLocale} messages={getSaleMessages(reportLocale)} checkoutHref={checkoutHref} />
     );
 
+  // 폭 1024 이상에서 두 단인지 한 단인지는 유료 안내 자리와 구매 상태로 한 번만 정한다(UXDR-0043).
+  // 자리 안에 그릴 것이 없으면(성별 없이 만든 결과를 다른 브라우저로 열 때) 자리 요소가 없어 오른쪽 칸이 비므로 한 단이다.
+  const layout = resultBodyLayout(
+    paidSlotStateOf({
+      paidSlotShown: renderedPaidSlotShown({
+        paidSlotShown: model.paidSlotShown,
+        slotRendered: (guideCard ?? reportArea ?? rewardCard ?? salesOffNotice) !== null,
+      }),
+      viewKind: reportView.kind,
+    }),
+  );
+
   return (
     // 고정 구매 막대가 있는 결과는 막대가 마지막 내용을 가리지 않게 본문 끝을 막대 높이만큼 띄운다.
-    <main className={`mx-auto w-full max-w-2xl px-6 pt-14 sm:px-8 sm:pt-20 ${model.stickyBuyBarShown ? "pb-24" : ""}`}>
-      <ResultHeader title={model.title} />
+    // 폭 규칙은 틀(ResultPageFrame)의 클래스에 두고 main 에는 좌우 여백과 위아래 띄움만 둔다.
+    <main className={`mx-auto w-full px-6 pt-14 sm:px-8 sm:pt-20 ${model.stickyBuyBarShown ? "pb-24" : ""}`}>
+      <ResultPageFrame
+        layout={layout}
+        uxKey={RESULT_LAYOUT_UX_KEY}
+        // 머리 칸 맨 앞이 서비스 이름 줄이고 그다음이 주인공 제목이다. 이 페이지에서 서비스 이름을 보이는 요소는 이 줄 하나다(ADR-0054 2.3).
+        header={
+          <>
+            <ResultServiceNameLine name={getResultServiceName(locale)} uxKey={RESULT_SERVICE_NAME_LINE_UX_KEY} />
+            <ResultHeader title={model.title} />
+          </>
+        }
+        pageEnd={
+          <>
+            {matchSlot ? (
+              <StartSlot intent="match" heading={startMessages.slotHeading}>
+                {nextActions}
+              </StartSlot>
+            ) : (
+              nextActions
+            )}
 
-      <div data-ux-key={uxKeyGL("02", "free_result")}>
-        {/* result_body 직계 자식은 덩어리로 세므로 추적은 그 밖 이 래퍼 안에 둔다. */}
-        <ResultViewTracker typeKey={reading.typeKey} />
-        <ResultBody
-          model={model}
-          resultId={id}
-          locale={locale}
-          customSectionBodies={customSectionBodies}
-          reactionMessages={getReactionMessages(locale)}
-          luckDeepEntry={luckDeepEntry}
-          guideCard={guideCard}
-          reportArea={reportArea}
-          salesOffNotice={salesOffNotice}
-          rewardCard={rewardCard}
-          afterSections={null}
-        />
-      </div>
-
-      {matchSlot ? (
-        <StartSlot intent="match" heading={startMessages.slotHeading}>
-          {nextActions}
-        </StartSlot>
-      ) : (
-        nextActions
-      )}
-
-      {/* 결과를 만든 브라우저에만 보인다. 링크를 공유받은 사람은 지울 수 없다. */}
-      {owner && (
-        <DeleteReading
-          readingId={id}
-          locale={locale}
-          t={ui.deleteReading}
-          summaryUxKey="ux.epic_20261104.03.delete_result"
-        />
-      )}
+            {/* 결과를 만든 브라우저에만 보인다. 링크를 공유받은 사람은 지울 수 없다. */}
+            {owner && (
+              <DeleteReading
+                readingId={id}
+                locale={locale}
+                t={ui.deleteReading}
+                summaryUxKey="ux.epic_20261104.03.delete_result"
+              />
+            )}
+          </>
+        }
+      >
+        <div data-ux-key={uxKeyGL("02", "free_result")}>
+          {/* result_body 직계 자식은 덩어리로 세므로 추적은 그 밖 이 래퍼 안에 둔다. */}
+          <ResultViewTracker typeKey={reading.typeKey} />
+          <ResultBody
+            model={model}
+            resultId={id}
+            locale={locale}
+            customSectionBodies={customSectionBodies}
+            reactionMessages={getReactionMessages(locale)}
+            luckDeepEntry={luckDeepEntry}
+            guideCard={guideCard}
+            reportArea={reportArea}
+            salesOffNotice={salesOffNotice}
+            rewardCard={rewardCard}
+            afterSections={null}
+            layout={layout}
+          />
+        </div>
+      </ResultPageFrame>
 
       {/* 안내 카드가 화면 위로 지나간 뒤 아래에 붙고 다음 행동 덩어리가 보이면 숨는다. 카드와 같은 결제 화면을 연다. */}
       {model.stickyBuyBarShown && (

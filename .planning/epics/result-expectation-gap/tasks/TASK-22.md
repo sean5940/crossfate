@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-13
 last-reviewed: 2026-11-13
-status: todo
+status: done
 epic-key: result-expectation-gap
 task-id: TASK-22
 deps: [TASK-0m]
@@ -21,6 +21,7 @@ related:
   - .planning/epics/result-expectation-gap/tasks/TASK-19.md
 supersedes: .planning/epics/result-expectation-gap/tasks/TASK-19.md
 superseded-by: null
+evidence: verify-result-expectation-gap-TASK-22-da4ddd280dcb
 ---
 
 # TASK-22: 결과 페이지 인수 시험을 epic root 기준 2026-11-13 판 글로 맞춘다 — ADR-0027 의 시기 특징 덩어리를 받아들이고 AC 가 정하지 않은 상대 순서 단언을 걷으며 유료 안내 자리 골든을 지금 merge-base 에서 다시 뽑는다

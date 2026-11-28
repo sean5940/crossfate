@@ -235,10 +235,11 @@ describe("ADR-0029 6절 공개 이름", () => {
 describe("ADR-0029 이 값을 정한 상수", () => {
   it("구획 묶음 순서와 결과 본문 직계 자식 순서가 원문과 같다", () => {
     expect(RESULT_SECTION_GROUP_ORDER).toEqual(["self", "timing", "more"]);
+    // 결과 본문 순서 값은 ADR-0054 2.1 이 바꿨다(운세 요약 → 유료 안내 자리 → 유형).
     expect(RESULT_BODY_CHILD_ORDER).toEqual([
-      "ux.result_expectation_gap.01.type_block",
       "ux.result_expectation_gap.01.fortune_summary",
       "ux.result_expectation_gap.01.paid_slot",
+      "ux.result_expectation_gap.01.type_block",
       "ux.result_expectation_gap.02.section_list",
       "ux.result_expectation_gap.03.reaction_list",
     ]);

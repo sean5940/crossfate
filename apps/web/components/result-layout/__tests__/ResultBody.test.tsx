@@ -7,6 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 import { REACTION_MESSAGES_KO } from "@/components/reactions/messages";
+import type { ResultBodyLayout } from "@/components/result-layout/layout";
 import { ResultBody } from "@/components/result-layout/ResultBody";
 import { TYPE_ART_FRAME_CLASS } from "@/components/type-art-frame";
 import type { ResultBodyModel, SentenceGroupRun, SubtypeRun } from "@/server/result-view/assemble";
@@ -69,6 +70,7 @@ function render(
   custom: Record<string, React.JSX.Element> = { lucky_items: <i>행운 본문</i> },
   slots: Partial<Slots> = {},
   luckDeepEntry: React.JSX.Element | null = null,
+  layout?: ResultBodyLayout,
 ): Document {
   const html = renderToStaticMarkup(
     <ResultBody
@@ -80,6 +82,7 @@ function render(
       luckDeepEntry={luckDeepEntry}
       {...SLOTS}
       {...slots}
+      layout={layout}
     />,
   );
   return new DOMParser().parseFromString(html, "text/html");
@@ -91,11 +94,11 @@ function childKeys(doc: Document): (string | null)[] {
 }
 
 describe("결과 본문 직계 자식", () => {
-  it("창작자는 유형·요약·안내 자리·구획 목록·반응 묶음 순서로 다섯 덩어리가 나온다", () => {
+  it("창작자는 요약·안내 자리·유형·구획 목록·반응 묶음 순서로 다섯 덩어리가 나온다", () => {
     expect(childKeys(render(modelWith(true)))).toEqual([
-      "ux.result_expectation_gap.01.type_block",
       "ux.result_expectation_gap.01.fortune_summary",
       "ux.result_expectation_gap.01.paid_slot",
+      "ux.result_expectation_gap.01.type_block",
       "ux.result_expectation_gap.02.section_list",
       "ux.result_expectation_gap.03.reaction_list",
     ]);
@@ -104,9 +107,9 @@ describe("결과 본문 직계 자식", () => {
   it("반응 묶음이 없는 모델은 반응 요소 없이 구획 목록 다음에 시기 덩어리가 나온다", () => {
     const doc = render(modelWith(false));
     expect(childKeys(doc)).toEqual([
-      "ux.result_expectation_gap.01.type_block",
       "ux.result_expectation_gap.01.fortune_summary",
       "ux.result_expectation_gap.01.paid_slot",
+      "ux.result_expectation_gap.01.type_block",
       "ux.result_expectation_gap.02.section_list",
       "ux.e2_e3_54_23.01.timing_block",
     ]);
@@ -117,6 +120,51 @@ describe("결과 본문 직계 자식", () => {
     const doc = render(modelWith(false), undefined, { afterSections: <aside data-ux-key="after">넘긴 덩어리</aside> });
     expect(childKeys(doc).at(-1)).toBe("after");
     expect(doc.querySelector('[data-ux-key="ux.e2_e3_54_23.01.timing_block"]')).toBeNull();
+  });
+});
+
+describe("폭 1024 이상 배치", () => {
+  const BODY = '[data-ux-key="ux.result_expectation_gap.01.result_body"]';
+  const SPLIT_CLASSES = ".result-split-body, .result-split-slot";
+
+  function renderWith(layout?: ResultBodyLayout): Document {
+    return render(modelWith(true), undefined, undefined, null, layout);
+  }
+
+  it.each([
+    ["넘기지 않으면", undefined],
+    ["한 단으로 넘기면", "single"],
+  ] as const)("배치를 %s 결과 본문이 한 단이고 두 단 클래스가 어디에도 없다", (_label, layout) => {
+    const doc = renderWith(layout);
+    expect(doc.querySelector(BODY)?.getAttribute("data-result-layout")).toBe("single");
+    expect(doc.querySelectorAll(SPLIT_CLASSES)).toHaveLength(0);
+  });
+
+  it("두 단 배치를 넘기면 결과 본문에 격자 클래스가 붙고 오른쪽 단 클래스는 유료 안내 자리에만 붙는다", () => {
+    const body = renderWith("split").querySelector(BODY);
+    expect(body?.getAttribute("data-result-layout")).toBe("split");
+    expect(body?.classList.contains("result-split-body")).toBe(true);
+    const marked = Array.from(body?.children ?? []).filter((child) => child.classList.contains("result-split-slot"));
+    expect(marked.map((child) => child.getAttribute("data-ux-key"))).toEqual(["ux.result_expectation_gap.01.paid_slot"]);
+    // 결과 본문 안 자손 가운데 두 단 클래스를 단 요소는 유료 안내 자리 하나다.
+    expect(body?.querySelectorAll(SPLIT_CLASSES)).toHaveLength(1);
+  });
+
+  it("결과 본문이 유료 안내 자리 밖 자식 수만큼의 격자 줄을 --result-rows 로 넘기고 두 배치에서 값이 같다", () => {
+    const style = (layout: ResultBodyLayout, model = modelWith(true)) =>
+      render(model, undefined, undefined, null, layout).querySelector(BODY)?.getAttribute("style") ?? null;
+    // 창작자 모델의 왼쪽 자식은 요약·유형·구획 목록·반응 묶음 넷이다.
+    expect(style("split")).toBe("--result-rows:repeat(4, auto) 1fr");
+    // 구획 목록이 빠지면 왼쪽 자식이 셋이다.
+    expect(style("split", { ...modelWith(true), sectionGroups: [] })).toBe("--result-rows:repeat(3, auto) 1fr");
+    // 한 단에서는 CSS 가 읽지 않지만 같은 값을 달아 배치 속성 밖 마크업을 두 배치에서 같게 둔다.
+    expect(style("single")).toBe(style("split"));
+    // 유료 안내 자리가 없는 모델도 왼쪽 자식 수는 같다.
+    expect(style("single", modelWith(true, {}, null))).toBe(style("split"));
+  });
+
+  it("두 단 배치와 한 단 배치의 결과 본문 직계 자식 Key 차례가 같다", () => {
+    expect(childKeys(renderWith("split"))).toEqual(childKeys(renderWith("single")));
   });
 });
 
@@ -235,11 +283,19 @@ describe("유료 안내 자리", () => {
     expect(shown).toEqual(["안내 카드", "리포트", "판매 안내", "광고 카드"]);
   });
 
-  it("자리를 빼는 모델이면 세 갈래를 넘겨도 자리 요소가 아예 없고 요약 다음 형제가 구획 목록이다", () => {
+  it("자리 유무와 상관없이 접힌 구획 버튼의 aria-controls 값이 같다(빈 자리도 형제 위치를 지킨다)", () => {
+    const controls = (content: ResultBodyModel["paidSlotContent"]) =>
+      Array.from(render(modelWith(false, {}, content)).querySelectorAll("button")).map((b) => b.getAttribute("aria-controls"));
+    expect(controls("guide_card").length).toBeGreaterThan(0);
+    expect(controls(null)).toEqual(controls("guide_card"));
+  });
+
+  it("자리를 빼는 모델이면 세 갈래를 넘겨도 자리 요소가 아예 없고 요약 다음 형제가 유형이다", () => {
     const doc = render(modelWith(false, {}, null));
     expect(doc.querySelector('[data-ux-key$=".01.paid_slot"]')).toBeNull();
-    expect(childKeys(doc).slice(1, 3)).toEqual([
+    expect(childKeys(doc).slice(0, 3)).toEqual([
       "ux.result_expectation_gap.01.fortune_summary",
+      "ux.result_expectation_gap.01.type_block",
       "ux.result_expectation_gap.02.section_list",
     ]);
   });

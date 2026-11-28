@@ -158,13 +158,23 @@ describe("결과 화면 덩어리 순서와 머리", () => {
 
         const afterKey = browser === "creator" ? REACTION_LIST_KEY : TIMING_BLOCK_KEY;
         const byUxKey = (key: string) => () => allByKey(document, key);
+        // 결과 본문 안 요소의 순서 몫은 `RESULT_BODY_CHILD_ORDER` 에서 읽는다(AC-result-expectation-gap-2-001, ADR-0054 2.6).
+        // 머리(result_title)와 결과 본문 밖 요소(next_actions·delete_result)의 자리는 그대로 둔다.
+        const bodySlots: readonly (readonly [string, () => Element[]])[] = RESULT_BODY_CHILD_ORDER.flatMap(
+          (key): (readonly [string, () => Element[]])[] => {
+            if (key === TYPE_BLOCK_KEY) return [["type_block", byUxKey(TYPE_BLOCK_KEY)]];
+            if (key === FORTUNE_SUMMARY_KEY) return [["fortune_summary", byUxKey(FORTUNE_SUMMARY_KEY)]];
+            if (key === PAID_SLOT_KEY) return hasGuideCard ? [["guide_card", byUxKey(epicKey("03.guide_card"))]] : [];
+            if (key === SECTION_LIST_KEY) return [["section_group_heading", byUxKey(epicKey("03.section_group_heading"))]];
+            // 상수의 다섯째 칸(반응 묶음 자리)은 만든 브라우저면 반응 묶음, 다른 브라우저면 시기 특징 덩어리다.
+            if (key === REACTION_LIST_KEY || key === TIMING_BLOCK_KEY) return [["after_sections", byUxKey(afterKey)]];
+            // 이 시험이 모르는 칸이 상수에 생기면 그 Key 가 화면에 하나 있어야 하는 칸으로 둔다.
+            return [[key, byUxKey(key)]];
+          },
+        );
         const creatorSlots: readonly (readonly [string, () => Element[]])[] = [
           ["result_title", byUxKey(epicKey("03.result_title"))],
-          ["type_block", byUxKey(TYPE_BLOCK_KEY)],
-          ["fortune_summary", byUxKey(FORTUNE_SUMMARY_KEY)],
-          ...(hasGuideCard ? [["guide_card", byUxKey(epicKey("03.guide_card"))] as const] : []),
-          ["section_group_heading", byUxKey(epicKey("03.section_group_heading"))],
-          ["after_sections", byUxKey(afterKey)],
+          ...bodySlots,
           ["next_actions", byUxKey(epicKey("03.next_actions"))],
           ["delete_result", byUxKey(DELETE_KEY)],
         ];
@@ -224,11 +234,15 @@ describe("결과 화면 덩어리 순서와 머리", () => {
       expect(assembled.ok, `isCreator=${isCreator} 조립이 던지지 않아야 한다`).toBe(true);
       if (!assembled.ok) throw assembled.error;
       const model = assembled.value;
-      const chunks = [
+      // 덩어리 차례는 `RESULT_BODY_CHILD_ORDER` 에서 읽고 조립 모델로는 있는지만 본다(AC-result-expectation-gap-2-001, ADR-0054 2.6).
+      const presentInModel = new Set<string>([
         TYPE_BLOCK_KEY,
         FORTUNE_SUMMARY_KEY,
         ...(model.paidSlotContent !== null ? [PAID_SLOT_KEY] : []),
         ...(model.sectionGroups.length > 0 ? [SECTION_LIST_KEY] : []),
+      ]);
+      const chunks = [
+        ...RESULT_BODY_CHILD_ORDER.slice(0, 4).filter((key) => presentInModel.has(key)),
         model.reactions !== null ? REACTION_LIST_KEY : TIMING_BLOCK_KEY,
       ];
       expect(chunks, `isCreator=${isCreator} 조립 본문 덩어리`).toEqual([

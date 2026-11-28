@@ -81,6 +81,11 @@ jobs:
       - run: corepack enable
       - name: install
         run: corepack pnpm install --frozen-lockfile --prefer-offline
+      # 폭·위치를 재는 인수 시험이 실제 Chromium 을 띄운다(ADR-0054 7절 명령 2). 그래서 시험 앞에서 브라우저를 받는다.
+      # playwright 는 루트 개발 의존성이다. --filter 꼴로 불러도 pnpm 이 워크스페이스 루트의 실행 파일을 찾는다.
+      # --with-deps 는 Linux 러너에서 시스템 꾸러미까지 받고 맥 자체 러너에서는 브라우저만 받는다.
+      - name: install playwright chromium
+        run: corepack pnpm --filter @crossfate/web exec playwright install --with-deps chromium
       # 화면에 보이는 기본 출력과 함께 JSON 리포트를 남긴다. 하네스 task 검증이 골든 TC(테스트 계획 oracle: golden)를
       # 이 리포트로 판정한다(artifact 이름 ultra-acceptance-report 는 하네스가 찾는 이름이라 바꾸지 않는다).
       - name: acceptance test
