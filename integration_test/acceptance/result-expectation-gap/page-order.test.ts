@@ -11,6 +11,7 @@ import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import type { Locale as AppLocale } from "@crossfate/narrate";
 
 import { createMemoryReactionStore } from "@/server/reactions/memory-reaction-store";
+import { RESULT_BODY_CHILD_ORDER } from "@/server/result-view/assemble";
 
 import { describeError, found, settle } from "../open-to-unlock/support/assert-helpers";
 import {
@@ -132,49 +133,48 @@ describe("결과 본문 배치", () => {
       // 직계 자식은 허용 목록 가운데 것뿐이고 같은 Key 가 둘 이상 없다.
       expect(keys.filter((key) => !RESULT_BODY_ALLOWED_CHILD_KEYS.includes(key)), `${label} 허용 목록 밖 직계 자식 Key`).toEqual([]);
       expect(keys.filter((key, index) => keys.indexOf(key) !== index), `${label} 두 번 이상 나온 직계 자식 Key`).toEqual([]);
-      // CR 대기: result-expectation-gap 계획 글(2026-11-13 판)은 결과 본문 첫 자식이 운세 요약이라고 본다. epic-20261104 는
-      // 유형 덩어리를 맨 앞으로 옮겼다(AC-epic-20261104-001, ADR-0029 2.1 `RESULT_BODY_CHILD_ORDER`). 첫 자식 단언은 유형 덩어리로 본다.
-      expect(resultBody.firstElementChild?.getAttribute("data-ux-key"), `${label} 결과 본문 첫 자식`).toBe(uxKey("01.type_block"));
       if (isCreator) {
         expect(keys.includes(uxKey("03.reaction_list")), `${label} 03.reaction_list 있음`).toBe(true);
         expect(keys.includes(TIMING_BLOCK), `${label} 시기 특징 덩어리 없음`).toBe(false);
       } else {
         expect(keys.includes(uxKey("03.reaction_list")), `${label} 03.reaction_list 없음`).toBe(false);
       }
-      // 판매가 닫힌 영어 화면에서 사지 않은 결과는 유료 안내 자리가 요소째 없다
-      const slotKeys = locale === "ko" ? ["01.paid_slot"] : [];
-      // CR 대기: AC-result-expectation-gap-001 「첫 요소가 운세 요약이고 유형 이름·그림은 유료 안내 뒤」 를
-      // AC-epic-20261104-001 「유형 덩어리 → 올해 운세 요약 → 결제 안내 카드 → 첫 묶음 소제목 → 반응 항목」 이 대체한다
-      // (Product decisions/adr/0029 2.1 `RESULT_BODY_CHILD_ORDER`, UXDR-0022, epics/epic-20261104/test-plan.md N절 3).
-      // 다른 브라우저의 시기 특징 덩어리도 접힌 구획 목록 뒤로 옮겼다(ADR-0029 2.1 의 5).
-      const expectedKeys = isCreator
-        ? ["01.type_block", "01.fortune_summary", ...slotKeys, "02.section_list", "03.reaction_list"]
-        : ["01.type_block", "01.fortune_summary", ...slotKeys, "02.section_list"];
-      const expectedFullKeys = expectedKeys.flatMap((shortKey) =>
-        shortKey === "02.section_list" && !isCreator && timingBlockAdded ? [uxKey(shortKey), TIMING_BLOCK] : [uxKey(shortKey)],
-      );
+      // 순서 몫은 기대 순서를 다시 적지 않고 `RESULT_BODY_CHILD_ORDER` 에서 읽는다(AC-result-expectation-gap-2-001, ADR-0054 2.6).
+      // 그 렌더에 없는 요소는 상수 목록에서 걸러 낸다. 판매가 닫힌 영어 화면의 사지 않은 결과는 유료 안내 자리가 요소째 없고
+      // 상수의 다섯째 칸(반응 묶음 자리)은 창작자면 반응 묶음, 다른 브라우저면 시기 특징 덩어리(상수에 더해졌을 때만)다.
+      const hasSlot = locale === "ko";
+      const afterSectionsKey = isCreator ? uxKey("03.reaction_list") : timingBlockAdded ? TIMING_BLOCK : null;
+      const expectedFullKeys = (RESULT_BODY_CHILD_ORDER as readonly string[]).flatMap((key) => {
+        if (key === uxKey("01.paid_slot")) return hasSlot ? [key] : [];
+        if (key === uxKey("03.reaction_list") || key === TIMING_BLOCK) return afterSectionsKey === null ? [] : [afterSectionsKey];
+        return [key];
+      });
+      expect(resultBody.firstElementChild?.getAttribute("data-ux-key"), `${label} 결과 본문 첫 자식`).toBe(expectedFullKeys[0]);
       expect(keys, `${label} 의 직계 자식 덩어리`).toEqual(expectedFullKeys);
 
       const summary = firstByKey(document, "01.fortune_summary");
-      if (locale === "ko") {
-        expect(summary.nextElementSibling?.getAttribute("data-ux-key"), `${label} 운세 요약의 다음 형제 Key`).toBe(uxKey("01.paid_slot"));
-      } else {
+      const summaryAt = expectedFullKeys.indexOf(uxKey("01.fortune_summary"));
+      expect(summaryAt, `${label} 상수 안 운세 요약 자리`).toBeGreaterThanOrEqual(0);
+      if (!hasSlot) {
         // 판매가 닫힌 영어 화면에서 사지 않은 결과는 유료 안내 자리가 요소째 없다
         expect(findAllByKey(document, uxKey("01.paid_slot")).length, `${label} 의 01.paid_slot 요소 수`).toBe(0);
         expect(document.querySelectorAll("[data-empty]").length, `${label} 의 [data-empty] 요소 수`).toBe(0);
-        // CR 대기: 유료 안내 자리가 없으면 운세 요약 다음은 접힌 구획 목록이다(ADR-0029 2.1 순서, 옛 기대는 유형 덩어리)
-        expect(
-          summary.nextElementSibling?.getAttribute("data-ux-key"),
-          `${label} 운세 요약의 다음 형제 Key`,
-        ).toBe(uxKey("02.section_list"));
       }
-      const slot = locale === "ko" ? firstByKey(document, "01.paid_slot") : null;
-      // CR 대기: 유형 블록·이름·그림은 이제 운세 요약과 유료 안내 자리 앞이다(AC-epic-20261104-001, ADR-0029 2.1 의 1).
-      // result-expectation-gap 계획 글은 셋을 운세 요약·유료 안내 자리 뒤로 보지만 같은 세 요소의 위치를 거꾸로 본다.
+      // 운세 요약의 다음 형제는 상수 목록(그 렌더에 없는 요소를 뺀 것)에서 운세 요약 다음 칸이다
+      expect(summary.nextElementSibling?.getAttribute("data-ux-key") ?? null, `${label} 운세 요약의 다음 형제 Key`).toBe(
+        expectedFullKeys[summaryAt + 1] ?? null,
+      );
+      const slot = hasSlot ? firstByKey(document, "01.paid_slot") : null;
+      // 유형 블록·이름·그림이 운세 요약·유료 안내 자리의 앞인지 뒤인지는 상수에서 유형 덩어리와 두 요소의 자리로 정한다.
+      const order: readonly string[] = RESULT_BODY_CHILD_ORDER;
+      const typeAt = order.indexOf(uxKey("01.type_block"));
+      const constSummaryAt = order.indexOf(uxKey("01.fortune_summary"));
+      const constSlotAt = order.indexOf(uxKey("01.paid_slot"));
+      expect(typeAt, `${label} 상수 안 유형 덩어리 자리`).toBeGreaterThanOrEqual(0);
       for (const element of [firstByKey(document, "01.type_block"), firstByKey(document, "01.type_name"), firstByKey(document, "01.type_image")]) {
-        expect(isBefore(element, summary), `${label} ${element.getAttribute("data-ux-key")} 가 운세 요약보다 앞`).toBe(true);
+        expect(isBefore(element, summary), `${label} ${element.getAttribute("data-ux-key")} 가 운세 요약보다 앞인지`).toBe(typeAt < constSummaryAt);
         if (slot !== null) {
-          expect(isBefore(element, slot), `${label} ${element.getAttribute("data-ux-key")} 가 유료 안내 자리보다 앞`).toBe(true);
+          expect(isBefore(element, slot), `${label} ${element.getAttribute("data-ux-key")} 가 유료 안내 자리보다 앞인지`).toBe(typeAt < constSlotAt);
         }
       }
       // 성격 설명(첫 구획 제목과 본문)은 그대로 운세 요약과 유료 안내 자리 뒤다.
