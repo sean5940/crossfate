@@ -22,12 +22,14 @@ superseded-by: null
 
 - 만드는 것: 확인 1~14 의 답, 인수 시험 base 실패 목록(`impl/baseline-red.json`), B 판 유료 안내 자리 골든 셋, 시험 도움 셋(덩어리 셈·골든 읽기·브라우저 측정), ADR-0054 6절 심볼(실제·스텁)과 그 export 시험.
 - 지금 판정할 것: 아래 「task 와 다르게 간 결정」 둘.
-- 남은 위험: 확인 6 의 Linux 컨테이너 판정은 CIC-0002 에 `container` 줄이 아직 없어 하지 못했다(TASK-1 몫).
+- 남은 위험: 확인 6 의 Linux 컨테이너 판정은 CIC-0002 에 `container` 줄이 아직 없어 하지 못했다(TASK-1 몫). `messages.ts` 가 ko·en `ui.json` 을 import 해 이 모듈을 쓰는 클라이언트 컴포넌트(`ResultLoadingIndicator`) 번들에 두 파일(약 47KB, 압축 전)이 실릴 수 있다. 무인 게이트는 빌드를 돌리지 않아(task 모드) 번들 크기를 재지 못했다.
 
 task 와 다르게 간 결정:
 
 - `measureResultLayoutForTest` 는 `resultId` 를 받는다. 그 결과를 만들 길이 6절에 없다. 그래서 같은 파일에 `resultLayoutFixtures()` 를 더 내보낸다. 이 함수는 시험용 앱 서버를 띄우고 `seed-fixtures.ts` 의 픽스처를 넣은 뒤 아이디를 돌려준다. 호출자는 그 아이디를 `resultId` 로 넘긴다.
-- 골든 뽑기는 앱 서버 대신 vitest 렌더 길로 한다. `dump-paid-slot-golden.ts` 가 vitest 를 불러 `paid-slot-golden.render.ts` 를 돌린다. 이 파일은 옛 TC-008 과 같은 모듈 대체 머리를 쓴다. 이 렌더 길은 B 에도 있다(`integration_test/acceptance/result-expectation-gap/page-render.ts`). 결과 id 를 고정할 수 있어 다시 뽑아도 바이트까지 같다. 인수 시험(TASK-0d)도 같은 렌더 길과 같은 id 로 견주면 정규화 밖의 치환이 필요 없다.
+- 골든 뽑기는 앱 서버 대신 vitest 렌더 길로 한다. `dump-paid-slot-golden.ts` 가 vitest 를 불러 `paid-slot-golden.render.ts` 를 돌린다. 이 파일은 옛 TC-008 과 같은 모듈 대체 머리를 쓴다. 이 렌더 길은 B 에도 있다(`integration_test/acceptance/result-expectation-gap/page-render.ts`). 렌더하는 결과는 픽스처 대표 결과 `R_MAIN`(지금 `r-reg-t01`)이고 골든 첫 줄 `resultId` 에 적었다. 인수 시험(TASK-0d)도 같은 렌더 길과 같은 id 로 견주면 정규화 밖의 치환이 필요 없다.
+- 골든은 ko 셋에 더해 en 열기 전·연 구매 둘도 뽑았다(원문 「세 상태 × 지원 언어 판」). en 사지 않음은 판매가 닫혀 `paid_slot` 이 없어 파일이 없다. V3 가 요구한 ko 셋은 모두 있다.
+- 덤프 스크립트에 `--check`(다시 렌더해 견줌)와 `--golden-dir`(다른 폴더와 견줌)을 더했다. 무인 워커에서 `cp`·`diff`·`shasum` 이 막혀 B 결과를 옮기고 견줄 길이 따로 필요했다. 내 트리의 골든은 epic root 렌더 파일에서 첫 줄 sha 만 B 로 고친 것이다. B worktree 에서 `--check --golden-dir <내 트리 골든>` 이 다섯 모두 「바이트까지 같다」 를 냈다.
 
 | 미결 사안 | 대기처 | 필요한 조치 |
 |---|---|---|
@@ -36,7 +38,10 @@ task 와 다르게 간 결정:
 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
-| 0·1 (확인) | V5 충족: 전제 명령 종료 0. 확인 1~14 답을 아래 「확인 기록」 에 적음. 멈춤 조건 (가)~(라) 모두 해당 없음 | 쓰지 않음(읽기 전용 조사) | 해당 없음(코드 변경 없음) | 인수 시험 전체 1회: 2009건 가운데 실패 24, 파일 로드 오류 0 |
+| 0·1 (확인) 5115a05d | V5 충족: 전제 명령 종료 0. 확인 1~14 답을 아래 「확인 기록」 에 적음. 멈춤 조건 (가)~(라) 모두 해당 없음 | 쓰지 않음(qmd MCP 연결 실패, Grep·Read 로 조사) | 해당 없음(코드 변경 없음) | 인수 시험 전체 1회: 2009건 가운데 실패 24, 파일 로드 오류 0 |
+| 2 (시험 도움) 0d2c1cd8·9028f22d·7992e007 | V2 일부 충족: 덩어리 셈 손 조각 넷·정규화 둘·`paid_slot` 없음 throw 가 통과. V4 확인 스크립트 종료 0(375·1280 모두 세 Key 상자 있음) | 쓰지 않음 | 모듈이 없을 때 두 시험 파일이 red(가져오기 실패)인 것을 먼저 봄 | 테스트: `apps/web/test-support/__tests__/folded-out-chunks.test.ts`(4), `apps/web/test-support/__tests__/paid-slot-golden.test.ts`(7)<br>테스트 이름: 「구획 목록이 아닌 직계 자식 여섯을 모두 센다」 외<br>케이스 판단: task V2 의 손 조각 넷·정규화 둘·throw 하나에 골든 첫 줄 읽기 둘을 더함<br>브라우저 도움은 단위 시험 없음(task 범위: CIC-0001 에 브라우저가 없다). `node apps/web/scripts/qa/result-layout-probe.ts` 로 봄<br>주석 문체: 한국어 평서문 |
+| 3 (골든) 03a74372·7be4a48b·03c1aa28 | V3 충족: B(904d30c6) worktree 에서 뽑음, 다시 뽑아 `--check` 다섯 모두 「바이트까지 같다」, 내 트리 골든도 B 렌더와 바이트까지 같다, B 가 아닌 HEAD 에서 `--source-commit <B>` 는 종료 1. V4 골든 견줌: epic root 와 같은 운영 코드의 렌더가 다섯 모두 「정규화 뒤 같다」 | 쓰지 않음 | 해당 없음(골든은 B 판 렌더라 스스로가 기준) | 러너 `apps/web/scripts/paid-slot-golden.render.ts` 는 게이트 밖 vitest 파일(이름이 `*.test.ts` 아님) |
+| 4 (6절 심볼) 4f8dbfc8·b672aa78 | V2 충족: `corepack pnpm test apps/web/test-support/__tests__ apps/web/components/result-layout` 54파일 586건 통과, 건너뜀 0. V4: `RESULT_BODY_CHILD_ORDER`·`resultBodyLayout` 값 줄 diff 없음. V1: 게이트 래퍼 green(task 모드: 설치·관련 시험·타입·린트), 인수 시험·`.github` diff 없음 | 쓰지 않음 | `ux-key-2` 모듈이 없을 때 `adr-0054-exports.test.ts` 가 red(가져오기 실패)인 것을 먼저 봄 | 테스트: `apps/web/test-support/__tests__/adr-0054-exports.test.ts`(14)<br>테스트 이름: 「%s 에 표의 이름마다 export 줄이 있다」, 「서비스 이름은 ko·en 판이 이미 쓰는 사이트 이름 문구(ui.json meta.brand)를 읽는다」 외<br>케이스 판단: 6절 심볼 export 줄과 실제 심볼의 값만 봄. 스텁의 동작은 TASK-2 가 바꾸므로 단언하지 않음<br>주석 문체: 한국어 평서문 |
 
 ## N. Notes
 
@@ -55,7 +60,7 @@ task 와 다르게 간 결정:
   - `ResultPageFrame`: `apps/web/components/result-layout/ResultPageFrame.tsx`. props 는 `layout`·`header`·`children`·`pageEnd` 넷이고 `uxKey` 는 없다. `loading.tsx` 는 `layout="single" header={null} pageEnd={null}` 로 쓴다.
   - `ResultServiceNameLine`·`ResultLoadingFrameHeader`·`getResultServiceName`: 없다. `CALM_SERVICE_NAME_LINE` 은 `components/omikuji/calm.ts:59` 에 있다.
   - 옛 TASK-25 의 칸 지정: `ResultBody.tsx:134` 가 결과 본문에 `result-split-body`, `:183` 이 두 단일 때 `paid_slot` 에 `result-split-slot` 을 글자로 단다(상수 아님). CSS `apps/web/app/globals.css:139-170` 이 1024px 이상에서 `.result-split-body` 를 두 칸 격자(`grid-template-rows: repeat(4, auto) 1fr`)로, `.result-split-slot` 을 `grid-column: 2; grid-row: 1 / span 5` 로 둔다. `fortune_summary` 는 1행, `type_block` 은 2행으로 Key 선택자가 지정한다.
-- 확인 6 (브라우저와 픽스처 길): CIC-0002 에 `container` 줄이 없어(확인 14) 컨테이너 판정은 하지 않았다. 워커 머신(macOS, Node 22.23.4)에서는 `corepack pnpm --filter @crossfate/web exec playwright install --with-deps chromium` 이 종료 0 이다. 픽스처 길(`seed-fixtures.ts` 로 넣고 `next dev` 로 연다)이 시험 도움 안에서 도는지는 batch 2 의 확인 스크립트 결과로 아래 「확인 11 결과」 에 적는다.
+- 확인 6 (브라우저와 픽스처 길): CIC-0002 에 `container` 줄이 없어(확인 14) 컨테이너 판정은 하지 않았다. 워커 머신(macOS, Node 22.23.4)에서는 `corepack pnpm --filter @crossfate/web exec playwright install --with-deps chromium` 이 종료 0 이다. 픽스처 길(`seed-fixtures.ts` 로 넣고 `next dev` 로 연다)은 시험 도움 안에서 돈다. `node apps/web/scripts/qa/result-layout-probe.ts` 가 서버와 Chromium 을 띄워 P1 결과(만든 사람 문맥)를 폭 375·1280 에서 열었고 `fortune_summary`·`paid_slot`·`type_name` 상자가 모두 null 이 아니었다(종료 0, 배치 `split`, 가로 넘침 없음). 멈춤 조건 (라) 해당 없음.
 - 확인 7 (순서·마크업 단언 시험): 아래 「확인 7 목록」.
 - 확인 8 (하네스 로컬 CI 의 브라우저 단계): 지금 CIC-0002 에는 브라우저 받기 단계가 없다(`.github/workflows/ci.yml:61-96`). 그대로 도는지 볼 단계가 아직 없고 TASK-1 이 더한다.
 - 확인 9 (시험 도움 인자 꼴과 자리): 자리는 main 판과 같다.
