@@ -21,6 +21,7 @@ import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 
 import type { Locale as AppLocale } from "@crossfate/narrate";
 
+import { RESULT_LAYOUT_UX_KEY } from "@/components/result-layout/ux-key-2";
 import { createMemoryReactionStore } from "@/server/reactions/memory-reaction-store";
 
 import { describeError, found, settle } from "../open-to-unlock/support/assert-helpers";
@@ -250,8 +251,12 @@ describe("폭 1024 이상 배치 마크업 계약", () => {
           expect.soft(frameRoot !== null && parts.every((part) => frameRoot.contains(part)), `${label} 의 data-result-part 셋이 틀 뿌리 안에 있는지`).toBe(true);
           const bodyPart = parts[1] ?? null;
           expect.soft(bodyPart !== null && body !== null && bodyPart.contains(body), `${label} 의 body 요소가 01.result_body 를 담는지`).toBe(true);
-          const keyedFrameElements = [frameRoot, ...parts].filter((element) => (element?.getAttribute("data-ux-key") ?? "").startsWith("ux."));
-          expect.soft(keyedFrameElements.length, `${label} 틀 뿌리와 data-result-part 요소 가운데 ux. Key 를 단 것의 수`).toBe(0);
+          // 틀 뿌리에는 에픽 result-expectation-gap-2 의 배치 틀 Key 하나만 붙을 수 있다(ADR-0054 2.3). 그 밖의 ux. Key 는 없어야 한다.
+          const keyedFrameElements = [frameRoot, ...parts].filter((element) => {
+            const key = element?.getAttribute("data-ux-key") ?? "";
+            return key.startsWith("ux.") && !(element === frameRoot && key === RESULT_LAYOUT_UX_KEY);
+          });
+          expect.soft(keyedFrameElements.length, `${label} 틀 뿌리와 data-result-part 요소 가운데 배치 틀 Key 밖 ux. Key 를 단 것의 수`).toBe(0);
 
           // 직계 자식: 수·순서·Key
           const children = body === null ? [] : Array.from(body.children);

@@ -4,11 +4,14 @@
  * (2026-11-28 이 task 에서 TC-004·009 를 함께 돌려 확인). 그래서 파일 머리 `beforeAll` 에서 잠그고 `afterAll` 에서 서버를 끈 뒤 푼다.
  * 잠금은 운영체제 임시 폴더의 디렉터리 하나다. 잡은 프로세스가 죽었으면(pid 가 없으면) 빼앗는다.
  */
+import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const LOCK_DIR = join(tmpdir(), `crossfate-result-app-server-${Buffer.from(process.cwd()).toString("hex").slice(-24)}.lock`);
+// 잠금 이름은 이 파일 경로 전체의 해시다. vitest 를 어느 폴더에서 띄워도 같은 작업트리면 같은 잠금을 본다.
+const LOCK_DIR = join(tmpdir(), `crossfate-result-app-server-${createHash("sha256").update(dirname(fileURLToPath(import.meta.url))).digest("hex").slice(0, 24)}.lock`);
 const OWNER_FILE = join(LOCK_DIR, "pid");
 const WAIT_LIMIT_MS = 30 * 60_000;
 

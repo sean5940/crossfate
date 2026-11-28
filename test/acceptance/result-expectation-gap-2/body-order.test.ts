@@ -96,7 +96,7 @@ function orderViolations(document: Document): string[] {
     }
   }
   const lastSlot = children.map((key) => (key === TIMING_BLOCK ? REACTION_LIST : key));
-  const constantOrder = (RESULT_BODY_CHILD_ORDER as readonly string[]).map(keyOfChildName).filter((key) => lastSlot.includes(key));
+  const constantOrder = [...new Set((RESULT_BODY_CHILD_ORDER as readonly string[]).map(keyOfChildName))].filter((key) => lastSlot.includes(key));
   const keyedChildren = lastSlot.filter((key) => constantOrder.includes(key));
   if (constantOrder.length < 3) out.push(`상수 순서와 겹치는 직계 자식이 ${constantOrder.length}개뿐(상수 꼴 확인)`);
   if (JSON.stringify(keyedChildren) !== JSON.stringify(constantOrder)) out.push(`직계 자식 ${JSON.stringify(keyedChildren)} ≠ 상수 순서 ${JSON.stringify(constantOrder)}`);
@@ -121,6 +121,12 @@ describe("결과 본문 순서", () => {
     );
     expect(orderViolations(hand.window.document).length, "손 조각(type_block 첫째)의 위반 수").toBeGreaterThan(0);
     hand.window.close();
+    // 양성 대조: AC 순서 조각에서는 AC 순서·문서 위치 판정이 위반을 내지 않는다(상수 대조는 상수 값이 TASK-2 몫이라 여기서 빼고 본다)
+    const good = new JSDOM(
+      `<div data-ux-key="${RESULT_BODY}"><div data-ux-key="${FORTUNE_SUMMARY}"></div><div data-ux-key="${PAID_SLOT}"></div><div data-ux-key="${TYPE_BLOCK}"><h2 data-ux-key="${TYPE_NAME}">가</h2><img data-ux-key="${TYPE_IMAGE}"></div><div data-ux-key="${SECTION_LIST}"></div></div>`,
+    );
+    expect(orderViolations(good.window.document).filter((violation) => !violation.startsWith("직계 자식 [") && !violation.startsWith("상수 순서")), "AC 순서 조각의 AC 판정 위반").toEqual([]);
+    good.window.close();
 
     const fixtures = await loadFixtures();
     const failures: string[] = [];

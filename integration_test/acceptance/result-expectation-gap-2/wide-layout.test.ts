@@ -16,8 +16,11 @@ vi.setConfig({ testTimeout: 900_000, hookTimeout: 1_900_000 });
 
 beforeAll(acquireServerLock);
 afterAll(async () => {
-  await closeResultLayoutBrowser();
-  releaseServerLock();
+  try {
+    await closeResultLayoutBrowser();
+  } finally {
+    releaseServerLock();
+  }
 });
 
 const KEYS = [FORTUNE_SUMMARY, PAID_SLOT, TYPE_NAME, RESULT_LAYOUT];

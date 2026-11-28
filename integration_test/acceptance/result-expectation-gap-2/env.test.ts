@@ -15,8 +15,11 @@ vi.setConfig({ testTimeout: 600_000, hookTimeout: 1_900_000 });
 
 beforeAll(acquireServerLock);
 afterAll(async () => {
-  await closeResultLayoutBrowser();
-  releaseServerLock();
+  try {
+    await closeResultLayoutBrowser();
+  } finally {
+    releaseServerLock();
+  }
 });
 
 describe("env: result-expectation-gap-2 브라우저", () => {

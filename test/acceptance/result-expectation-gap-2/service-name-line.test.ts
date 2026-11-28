@@ -155,7 +155,8 @@ describe("서비스 이름 줄", () => {
           const firstChild = body?.firstElementChild ?? null;
           const title = document.querySelector(`[data-ux-key="${RESULT_TITLE}"]`);
           if (firstChild === null || (line.compareDocumentPosition(firstChild) & 4) === 0) failures.push(`${where}: 이름 줄이 결과 본문 첫 자식보다 앞이 아님`);
-          if (title !== null && (line.compareDocumentPosition(title) & 4) === 0) failures.push(`${where}: 이름 줄이 result_title 보다 앞이 아님`);
+          if (title === null) failures.push(`${where}: result_title 없음`);
+          else if ((line.compareDocumentPosition(title) & 4) === 0) failures.push(`${where}: 이름 줄이 result_title 보다 앞이 아님`);
           if (body?.contains(line) === true) failures.push(`${where}: 이름 줄이 result_body 안`);
           outer[context] = line.outerHTML;
           close();
@@ -187,7 +188,11 @@ describe("서비스 이름 줄", () => {
         .filter((sentence) => sentence.length >= 8)
         .slice(0, 20);
       close();
-      const firstHtml = first.documentElement.outerHTML;
+      // 거짓 통과 막이: 견줄 값이 비어 있으면 유출 검사가 늘 통과한다
+      expect(typeName, `${where} 대조할 유형 이름 글`).not.toBe("");
+      expect(typeSrc, `${where} 대조할 유형 그림 src`).not.toBe("");
+      expect(sentences.length, `${where} 대조할 성격 설명 문장 수`).toBeGreaterThan(0);
+      const firstHtml = `${first.documentElement.outerHTML}\n${first.documentElement.textContent ?? ""}`;
       for (const key of [TYPE_BLOCK, TYPE_NAME, TYPE_IMAGE]) {
         if (first.querySelectorAll(`[data-ux-key="${key}"]`).length !== 0) failures.push(`${where}: ${key} 가 있음`);
       }

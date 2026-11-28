@@ -137,7 +137,8 @@ describe("유료 안내 자리 골든", () => {
 
         const area = byKey(document, REPORT_AREA)[0];
         if (purchase === "before-open") {
-          preOpenHtml = html;
+          // HTML 문자열은 따옴표·& 를 엔티티로 쓴다. 문장 대조가 그 차이로 놓치지 않게 풀어 읽은 글도 함께 둔다.
+          preOpenHtml = `${html}\n${document.documentElement.textContent ?? ""}`;
           expect(area, `${where} report_area`).toBeDefined();
           for (const key of [REPORT_TOC, REPORT_PRE_OPEN_NOTICE, REPORT_OPEN_BUTTON]) {
             expect(area === undefined ? 0 : byKey(area, key).length, `${where} report_area 안 ${key} 수`).toBeGreaterThanOrEqual(1);
