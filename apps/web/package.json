@@ -20,6 +20,7 @@
     "release:promote": "node --experimental-strip-types scripts/release/cli.ts promote",
     "share-image:baseline": "node scripts/dump-share-image-baseline.ts",
     "test:share-image:linux": "node scripts/dump-share-image-baseline.ts --test",
+    "paid-slot:golden": "node scripts/dump-paid-slot-golden.ts",
     "omikuji:previews": "node --import \"data:text/javascript,import { register } from 'node:module'; import { pathToFileURL } from 'node:url'; register('./scripts/ops/alias-hook.mjs', pathToFileURL('./'));\" scripts/omikuji-preview/render.mts",
     "omikuji:ink": "node --import \"data:text/javascript,import { register } from 'node:module'; import { pathToFileURL } from 'node:url'; register('./scripts/ops/alias-hook.mjs', pathToFileURL('./'));\" scripts/omikuji-ink/render.mts",
     "omikuji:sounds": "node --import \"data:text/javascript,import { register } from 'node:module'; import { pathToFileURL } from 'node:url'; register('./scripts/ops/alias-hook.mjs', pathToFileURL('./'));\" scripts/omikuji-sound/render.mts"

@@ -7,6 +7,11 @@ export interface ResultPageFrameProps {
   header: ReactNode;
   children: ReactNode;
   pageEnd: ReactNode;
+  /**
+   * 뿌리에 달 `data-ux-key` 다(ADR-0054 2.3). 결과 페이지는 `RESULT_LAYOUT_UX_KEY` 를 넘기고 불러오는 중 표시는 넘기지 않는다.
+   * 지금은 칸만 받고 그리지 않는다. 뿌리에 다는 일은 TASK-2 가 한다.
+   */
+  uxKey?: string;
 }
 
 /**
