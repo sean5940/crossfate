@@ -40,6 +40,11 @@ export function getResultServiceName(locale: AppLocale): string {
   return locale === "en" ? enUi.meta.brand : koUi.meta.brand;
 }
 
+/** `useParams()` 의 `locale` 값으로 서비스 이름을 고른다. 문자열이 아니면 한국어 이름이다. */
+export function getResultServiceNameForParam(value: unknown): string {
+  return getResultServiceName(typeof value === "string" ? (value as AppLocale) : "ko");
+}
+
 /** `useParams()` 의 `locale` 처럼 문자열이 아닐 수도 있는 값을 받는다. 문자열이 아니면 한국어 문구다. */
 export function getResultLayoutMessagesForParam(value: unknown): ResultLayoutMessages {
   return typeof value === "string" ? getResultLayoutMessages(value as AppLocale) : RESULT_LAYOUT_MESSAGES_KO;
