@@ -29,6 +29,7 @@ import {
   resultPageElement,
   startCheckoutForTest,
 } from "@/components/global-launch/__tests__/sale-screens";
+import { RESULT_SPLIT_BODY_CLASS, RESULT_SPLIT_SLOT_CLASS } from "@/components/result-layout/layout";
 import { createMemoryPurchaseStore } from "@/server/purchases/memory-purchase-store";
 
 import { found } from "../open-to-unlock/support/assert-helpers";
@@ -104,8 +105,10 @@ const LUCK_DEEP_ENTRY_KEY = "ux.e2_e3_54_23.01.luck_deep_entry";
  * 유료 안내 자리 요소가 없는 결과는 폭 1024 이상에서 한 단(`single`)으로 그려져 결과 본문의 `data-result-layout` 값과
  * 격자 클래스가 나라마다 달라진다(에픽 result-expectation-gap 테스트 계획 「기존 인수 시험 맞추기」 폭 줄). 마크업 바깥 변화라
  * 견주기 전에 그 속성과 `split` 에서만 더해지는 클래스 토큰만 뗀다. 다른 속성·글·요소는 떼지 않는다.
+ * 클래스 이름은 판정 모듈 상수에서 읽는다(에픽 result-expectation-gap-2 ADR-0054 2.6).
+ * 그 에픽이 더하는 `data-ux-key`(서비스 이름 줄·배치 틀)는 나라와 상관없이 같으므로 떼지 않는다.
  */
-const SPLIT_ONLY_CLASSES: readonly string[] = ["result-split-body", "result-split-slot"];
+const SPLIT_ONLY_CLASSES: readonly string[] = [RESULT_SPLIT_BODY_CLASS, RESULT_SPLIT_SLOT_CLASS];
 
 const freeResultWithoutOffer = (html: string): string | null =>
   withHtml(html, (document) => {
