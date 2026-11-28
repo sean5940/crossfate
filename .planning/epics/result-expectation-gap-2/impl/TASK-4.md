@@ -51,7 +51,9 @@ superseded-by: null
 
 ### V2·V4·V5 명령과 결과
 
-- `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base origin/feat/result-expectation-gap-2-TASK-2` → `GATE_VERIFY_RESULT=green checks=5 sha=4a458772`(시험 커밋 전 작업 트리).
+- `bash ~/.ai-config/scripts/ultra/gate_verify.sh --base origin/feat/result-expectation-gap-2-TASK-2` → `GATE_VERIFY_RESULT=green checks=5 sha=0913f75d`(리뷰 반영 커밋 뒤).
+- `python3 ~/.ai-config/scripts/sdlc/tc_preview.py --epic result-expectation-gap-2 --task TASK-4 --base origin/feat/result-expectation-gap-2-TASK-2 --planning-root <에픽 worktree>/.planning/epics` → `TC_PREVIEW=green tcs=1`. 이 가지(TASK-2 PR 가지)에는 TASK-4 task 파일이 없어 `--planning-root` 로 에픽 worktree 의 것을 읽혔다.
+- 리뷰 반영 커밋 뒤 네 파일을 함께 다시 돌려 10 passed 다(task5-result 6, page-order 2, wide-layout 1, folded-out-chunks 1).
 - `corepack pnpm test test/acceptance/result-expectation-gap-2/folded-out-chunks.test.ts` → 1 passed, 건너뜀 0.
 - TC-006 렌더별 목록(P1, `ko` 판매 켬, `en` 지금 판):
   - 사지 않음 `ko` 창작자·다른 브라우저: 5개(fortune_summary, paid_slot, type_block, 열린 section_body, reaction_list 또는 timing_block).
@@ -79,6 +81,10 @@ superseded-by: null
 - 나머지 1건은 `integration_test/acceptance/result-expectation-gap-2/fortune-top.test.ts` 의 TC-result-expectation-gap-2-009(브라우저로 위쪽 끝을 재는 시험)다.
   - 그 파일만 단독으로 다시 돌리면 1 passed 다(8.8초). 전체 병렬 실행 부하에서 난 간헐 실패로 본다.
   - 그 파일은 이 PR 이 바꾼 파일을 import 하지 않는다. 이 PR 은 시험 파일과 문서만 바꿨다.
+
+### 리뷰 반영(커밋 2)
+
+- `task5-result.test.ts` 의 결과 본문 몫 목록이 상수의 모르는 칸을 모두 반응 묶음 자리로 보내던 것을 고쳤다. 반응 묶음·시기 특징 덩어리 Key 만 그 자리로 보내고 모르는 칸은 그 Key 를 화면에서 하나 찾는 칸으로 둔다. 지금 상수 다섯 칸에서는 동작이 같다.
 
 ## N. Notes
 
