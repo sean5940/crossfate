@@ -6,6 +6,7 @@
  *
  * 덩어리 수는 (1) 결과 본문 직계 자식 중 덩어리 Key 요소 수, (2) 직계 자식 중 덩어리 Key 와 구획 목록 밖의 요소 수,
  * (3) 결과 본문 밖에 보이는 본문 덩어리 묶음 수, (4) 자신과 조상에 hidden 이 없는 `02.section_body` 수의 합이다.
+ * result-expectation-gap-2 ADR-0054 2.4 뒤로 합계는 (1)·(2)·(4) 만 센다(`countFoldedOutChunks`). (3) 은 계산해 기록만 남긴다.
  * (3) 은 `countOutsideChunks` 하나가 센다. main 안에서 결과 본문의 조상도 자손도 아니고 숨은 조상이 없으며
  * 글이 모두 a·button·label 안에 있지 않은 p·li·blockquote·article 을 모아 그 요소가 든 덩어리 단위로 묶는다.
  * 단위는 `chunkUnitOf` 가 고른다. 폭 1024 이상 배치의 틀(`data-result-part`)이 있으면 header·page_end 요소 각각과
@@ -19,6 +20,7 @@ import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import type { Locale as AppLocale } from "@crossfate/narrate";
 
 import { createMemoryReactionStore } from "@/server/reactions/memory-reaction-store";
+import { countFoldedOutChunks } from "@/test-support/folded-out-chunks";
 import type { ReadingSection, ResultReading } from "@/server/result-view/result-reading-source";
 
 import { describeError, found, settle } from "../open-to-unlock/support/assert-helpers";
@@ -257,8 +259,13 @@ describe("접힘 밖 덩어리 수", () => {
       // (4) 자신과 조상에 hidden 이 없는(처음 렌더에서 펼친) 구획 본문. 문장 수와 상관없이 구획마다 하나로 센다
       const openSectionBodies = findAllByKey(document, uxKey("02.section_body")).filter((element) => !isHidden(element));
       const openBodies = openSectionBodies.length;
-      const total = chunks + strays + outside + openBodies;
-      console.log(`접힘 밖 덩어리: ${total} (${label})`);
+      // (3) 다시 쓰기(result-expectation-gap-2 ADR-0054 2.4): 접힘 밖 덩어리 수는 결과 본문 안만 센다.
+      // 결과 본문 밖(서비스 이름 줄·제목·다음 행동·지우기)은 세지 않고 시험 도움 `countFoldedOutChunks` 가 센 값을 쓴다.
+      // 옛 판은 결과 본문 밖 묶음 수(outside)를 더했다. outside 는 기록으로만 남긴다.
+      const folded = countFoldedOutChunks(document);
+      expect(folded.length, `${label} countFoldedOutChunks 수가 직계 자식·펼친 구획 본문 합과 같은지`).toBe(chunks + strays + openBodies);
+      const total = folded.length;
+      console.log(`접힘 밖 덩어리: ${total} (결과 본문 밖 묶음 ${outside}, 세지 않음) (${label})`);
       // 두 문맥 모두 4(창작자는 반응 묶음, 다른 브라우저는 시기 특징 덩어리). 판매가 닫힌 영어 화면의 사지 않은 결과만 자리가 없어 3이다.
       const want = locale === "en" && state === "none" ? 3 : 4;
       expect(document.querySelectorAll("[data-empty]").length, `${label} 의 [data-empty] 요소 수`).toBe(0);

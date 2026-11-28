@@ -61,11 +61,15 @@ afterAll(() => {
 /** AC-result-expectation-gap-2-001 문장대로 시험이 적은 앞쪽 순서다. */
 const AC_LEADING_ORDER = [FORTUNE_SUMMARY, PAID_SLOT, TYPE_BLOCK];
 
-/** `RESULT_BODY_CHILD_ORDER` 의 요소 이름을 그 요소의 Key 로 옮긴다(keys.md N절). */
+/**
+ * `RESULT_BODY_CHILD_ORDER` 의 칸을 Key 로 옮긴다. 지금 값은 Key 전체 문자열이라 그대로 둔다. 요소 이름만 적힌 칸은 keys.md N절 Key 로 옮긴다.
+ * 마지막 칸은 창작자면 반응 묶음, 다른 브라우저면 시기 특징이라(상수 주석) 시기 특징도 반응 묶음 칸으로 본다.
+ */
 function keyOfChildName(name: string): string {
+  if (name.startsWith("ux.")) return name === TIMING_BLOCK ? REACTION_LIST : name;
   if (name === "section_list") return SECTION_LIST;
   if (name === "reaction_list") return REACTION_LIST;
-  if (name === "timing_block") return TIMING_BLOCK;
+  if (name === "timing_block") return REACTION_LIST;
   return `ux.result_expectation_gap.01.${name}`;
 }
 
@@ -91,8 +95,10 @@ function orderViolations(document: Document): string[] {
       if ((anchor.compareDocumentPosition(element) & 4) === 0) out.push(`${key} 가 ${anchor.getAttribute("data-ux-key")} 보다 앞`);
     }
   }
-  const constantOrder = (RESULT_BODY_CHILD_ORDER as readonly string[]).map(keyOfChildName).filter((key) => children.includes(key));
-  const keyedChildren = children.filter((key) => constantOrder.includes(key));
+  const lastSlot = children.map((key) => (key === TIMING_BLOCK ? REACTION_LIST : key));
+  const constantOrder = (RESULT_BODY_CHILD_ORDER as readonly string[]).map(keyOfChildName).filter((key) => lastSlot.includes(key));
+  const keyedChildren = lastSlot.filter((key) => constantOrder.includes(key));
+  if (constantOrder.length < 3) out.push(`상수 순서와 겹치는 직계 자식이 ${constantOrder.length}개뿐(상수 꼴 확인)`);
   if (JSON.stringify(keyedChildren) !== JSON.stringify(constantOrder)) out.push(`직계 자식 ${JSON.stringify(keyedChildren)} ≠ 상수 순서 ${JSON.stringify(constantOrder)}`);
   return out;
 }

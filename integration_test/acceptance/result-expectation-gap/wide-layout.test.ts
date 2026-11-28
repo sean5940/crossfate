@@ -94,10 +94,14 @@ function slotExpected(locale: AppLocale, state: PurchaseState): boolean {
   return !(locale === "en" && (state === "none" || state === "unconfirmed" || state === "refunded"));
 }
 
-/** 로캘과 구매 상태에서만 정해지는 기대 값이다. 자리가 없거나 연 구매면 한 단이고 그 밖이면 두 단이다. */
-function expectedLayout(locale: AppLocale, state: PurchaseState): Layout {
-  if (!slotExpected(locale, state)) return "single";
-  return state === "opened" ? "single" : "split";
+/**
+ * 로캘과 구매 상태에서만 정해지는 기대 값이다. 자리 상태를 정한 뒤 판정 함수 `resultBodyLayout` 으로 계산한다
+ * (result-expectation-gap-2 ADR-0054 2.6: 두 단 기대값을 시험에 다시 적지 않는다. 2.2 가 판정 값을 바꿔도 같은 뜻으로 선다).
+ */
+function expectedLayout(locale: AppLocale, state: PurchaseState, resultBodyLayout: (state: "offer" | "pre_open" | "opened" | null) => Layout): Layout {
+  if (!slotExpected(locale, state)) return resultBodyLayout(null);
+  if (state === "opened") return resultBodyLayout("opened");
+  return resultBodyLayout(state === "before-open" ? "pre_open" : "offer");
 }
 
 /** 폭 값에 맞춰 `(min-width: Npx)`·`(max-width: Npx)` 만 판정하는 `matchMedia` 대역이다. */
@@ -170,7 +174,12 @@ describe("폭 1024 이상 배치 마크업 계약", () => {
       if (kind === "pre_open") return "pre_open";
       return "offer";
     };
-    const layoutByState = { offer: "split", pre_open: "split", opened: "single" } as const;
+    // 상태별 두 단·한 단 값은 판정 함수에서 읽는다(ADR-0054 2.6). 여기서 보는 것은 판정이 구매 상태 하나에서 정해지는지다.
+    const layoutByState = {
+      offer: layoutModule.resultBodyLayout("offer"),
+      pre_open: layoutModule.resultBodyLayout("pre_open"),
+      opened: layoutModule.resultBodyLayout("opened"),
+    } as const;
     for (const shown of [true, false]) {
       for (const kind of VIEW_KINDS) {
         const label = `(가) paidSlotShown=${shown} viewKind=${kind}`;
@@ -221,7 +230,7 @@ describe("폭 1024 이상 배치 마크업 계약", () => {
           }
 
           const { document, close } = parseHtml(plain.value);
-          const want = expectedLayout(locale, state);
+          const want = expectedLayout(locale, state, layoutModule.resultBodyLayout);
           const hasSlot = slotExpected(locale, state);
 
           const layoutElements = Array.from(document.querySelectorAll("[data-result-layout]"));
@@ -288,16 +297,20 @@ describe("폭 1024 이상 배치 마크업 계약", () => {
       }
     }
 
-    // 직계 자식 불변: ko 창작자 사지 않음(split)과 연 구매(single)의 Key 차례가 같다
+    // 직계 자식 불변: 같은 문맥의 두 단 렌더와 한 단 렌더에서 유료 안내 자리를 뺀 Key 차례가 같다.
+    // 견줄 두 경우는 판정 값에서 고른다(ADR-0054 2.6). 2.2 가 연 구매도 두 단으로 바꾸면 한 단은 자리가 없는 경우만 남는다.
     const splitRef = results.find((result) => result.locale === "ko" && result.state === "none" && result.isCreator);
-    const singleRef = results.find((result) => result.locale === "ko" && result.state === "opened" && result.isCreator);
-    expect.soft(splitRef?.childKeys ?? null, "(나) ko 창작자 사지 않음 직계 자식 Key 차례가 연 구매와 같은지").toEqual(singleRef?.childKeys ?? []);
+    const singleRef = results.find((result) => result.want === "single" && result.isCreator);
+    const withoutSlot = (keys: readonly string[] | undefined) => (keys ?? []).filter((key) => key !== uxKey("01.paid_slot"));
+    expect.soft(splitRef?.want, "(나) ko 창작자 사지 않음의 배치").toBe("split");
+    expect.soft(singleRef, "(나) 한 단 경우(창작자)").toBeDefined();
+    expect.soft(withoutSlot(splitRef?.childKeys), `(나) 두 단(${splitRef?.label}) 직계 자식 Key 차례가 한 단(${singleRef?.label})과 같은지(자리 뺌)`).toEqual(withoutSlot(singleRef?.childKeys));
 
-    // 오른쪽 단으로 가는 요소는 01.paid_slot 하나다. 토큰 이름은 단언하지 않고 split 에서만 더해지는 토큰 집합 차로 본다.
+    // 오른쪽 단으로 가는 요소는 01.paid_slot 하나다. 두 단 클래스는 판정 모듈 상수에서 읽는다(옛 판은 연 구매 한 단과의 토큰 차로 구했다).
     const minus = (left: readonly string[] | null | undefined, right: readonly string[] | null | undefined): string[] =>
       (left ?? []).filter((token) => !(right ?? []).includes(token));
-    const right = minus(splitRef?.slotTokens, singleRef?.slotTokens);
-    const wide = minus(splitRef?.bodyTokens, singleRef?.bodyTokens);
+    const right: string[] = [layoutModule.RESULT_SPLIT_SLOT_CLASS];
+    const wide: string[] = [layoutModule.RESULT_SPLIT_BODY_CLASS];
     expect.soft(right.length, "(나) 01.paid_slot 에서 split 에만 더해지는 클래스 토큰 수(오른쪽 단 클래스)").toBeGreaterThan(0);
     expect.soft(wide.length, "(나) 01.result_body 에서 split 에만 더해지는 클래스 토큰 수(격자 켜짐)").toBeGreaterThan(0);
     for (const result of results) {

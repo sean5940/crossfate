@@ -15,6 +15,7 @@ import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import type { Locale as AppLocale } from "@crossfate/narrate";
 
 import { isPaidSaleOpen } from "@/server/paid-sale/paid-sale-gate";
+import { RESULT_BODY_CHILD_ORDER } from "@/server/result-view/assemble";
 import { createMemoryReactionStore } from "@/server/reactions/memory-reaction-store";
 import { submitPaidCheckoutEntryForTest } from "@/test-support/paid-entry-flow";
 
@@ -119,10 +120,10 @@ const GUIDE_PRICE_KEY = "ux.epic_20261104.03.guide_price";
  * 판매가 닫힌 영어 화면에서 사지 않은 결과(결제 확인 전·환불 포함)의 모습이다.
  * 유료 안내 자리·결제 진입·열기 Key 요소와 빈 자리 표시 요소가 모두 0개이고 결과 본문 직계 자식이 TC-001 Key 목록 가운데 것뿐이다.
  * 자리를 대신하는 Key 없는 요소가 없다는 것은 운세 요약의 다음 형제가 그 Key 목록 가운데 하나라는 것으로 본다.
- * 그 위에 epic-20261104 판에서는 다음 형제가 접힌 구획 목록이라는 것도 본다. 유형 덩어리가 운세 요약 앞으로 가고 유료 안내 자리
- * 다음이 구획 목록이라서다(ADR-0029 2.1 `RESULT_BODY_CHILD_ORDER`). result-expectation-gap 테스트 계획은 다음 형제를 정하지 않는다.
+ * 그 위에 다음 형제가 결과 본문 순서 상수(`RESULT_BODY_CHILD_ORDER`)에서 운세 요약 다음 칸(유료 안내 자리는 건너뜀)이라는 것도 본다.
+ * 기대 순서를 시험에 다시 적지 않고 상수에서 읽는다(result-expectation-gap-2 ADR-0054 2.6). result-expectation-gap 테스트 계획은 다음 형제를 정하지 않는다.
  */
-function expectNoPaidSlot(document: Document, label: string): void {
+function expectNoPaidSlot(document: Document, label: string, expectedNextKey: string): void {
   expect.soft(findAllByKey(document, uxKey("01.paid_slot")).length, `${label} 의 01.paid_slot 요소 수`).toBe(0);
   expect.soft(findAllByKey(document, PAID_ENTRY_KEY).length, `${label} 의 결제 진입 요소 수`).toBe(0);
   expect.soft(document.querySelectorAll('[data-ux-key^="ux.open_to_unlock.01."]').length, `${label} 페이지의 ux.open_to_unlock.01.* 요소 수`).toBe(0);
@@ -135,7 +136,16 @@ function expectNoPaidSlot(document: Document, label: string): void {
   expect.soft(summaries.length, `${label} 의 01.fortune_summary 수`).toBe(1);
   const nextKey = summaries[0]?.nextElementSibling?.getAttribute("data-ux-key") ?? "";
   expect.soft(RESULT_BODY_ALLOWED_CHILD_KEYS.includes(nextKey), `${label} 운세 요약의 다음 형제 Key(${nextKey})가 허용 목록 안`).toBe(true);
-  expect.soft(nextKey, `${label} 운세 요약의 다음 형제 Key`).toBe(uxKey("02.section_list"));
+  expect.soft(nextKey, `${label} 운세 요약의 다음 형제 Key`).toBe(expectedNextKey);
+}
+
+/** 결과 본문 순서 상수에서 운세 요약 다음 칸의 Key 다. 유료 안내 자리는 없는 화면이라 건너뛴다. */
+function nextKeyAfterSummaryWithoutSlot(order: readonly string[]): string {
+  // 상수 값은 Key 전체 문자열이다(`apps/web/server/result-view/assemble.ts`).
+  const summaryAt = order.indexOf(uxKey("01.fortune_summary"));
+  expect(summaryAt, "RESULT_BODY_CHILD_ORDER 안 운세 요약 자리").toBeGreaterThanOrEqual(0);
+  const rest = order.slice(summaryAt + 1).filter((key) => key !== uxKey("01.paid_slot"));
+  return rest[0] ?? "";
 }
 
 describe("유료 안내 자리 위치", () => {
@@ -145,13 +155,14 @@ describe("유료 안내 자리 위치", () => {
     const resultId = found(R_MAIN, "R_MAIN");
 
     expect(isPaidSaleOpen("en"), "영어 유료 판매 열림").toBe(false);
+    const expectedNextKey = nextKeyAfterSummaryWithoutSlot(RESULT_BODY_CHILD_ORDER);
 
     // en: 두 문맥 × 세 구매 상태(사지 않음, 결제 확인 전 행만, 환불된 행만)에서 유료 안내 자리가 요소째 없다
     for (const { label, context } of contextsFor(resultId)) {
       for (const state of ["none", "unconfirmed", "refunded"] as const) {
         const html = await renderHtml("en", resultId, state, context);
         const { document, close } = parseHtml(html);
-        expectNoPaidSlot(document, `en ${label} ${state}`);
+        expectNoPaidSlot(document, `en ${label} ${state}`, expectedNextKey);
         close();
       }
     }
