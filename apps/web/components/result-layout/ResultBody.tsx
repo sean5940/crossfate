@@ -192,10 +192,13 @@ export function ResultBody({
     "ux.result_expectation_gap.02.section_list": groups.length > 0 ? <FoldedSectionList groups={groups} /> : null,
     "ux.result_expectation_gap.03.reaction_list": after,
   };
-  const ordered = RESULT_BODY_CHILD_ORDER.map((key) => [key, children[key]] as const).filter(([, node]) => node != null);
+  // 빈 칸(null)도 걸러 내지 않고 자리를 지킨다. 걸러 내면 뒤 형제의 위치가 당겨져 useId 값(접힌 구획 aria-controls)이
+  // 유료 안내 자리 유무에 따라 달라진다.
+  const ordered = RESULT_BODY_CHILD_ORDER.map((key) => [key, children[key] ?? null] as const);
   // 두 단이면 유료 안내 자리가 오른쪽 칸에서 왼쪽 자식이 차지하는 줄 전부와 마지막 남는 줄에 걸친다(ADR-0054 2.2).
-  const leftCount = ordered.filter(([key]) => key !== "ux.result_expectation_gap.01.paid_slot").length;
-  const gridStyle = split ? ({ "--result-rows": resultBodyGridRows(leftCount) } as CSSProperties) : undefined;
+  // 줄 값은 한 단에도 같이 단다. CSS 는 두 단 격자에서만 읽고, 자리 유무로 배치만 갈리는 결과끼리 마크업이 배치 속성 밖에서 같게 둔다.
+  const leftCount = ordered.filter(([key, node]) => node !== null && key !== "ux.result_expectation_gap.01.paid_slot").length;
+  const gridStyle = { "--result-rows": resultBodyGridRows(leftCount) } as CSSProperties;
 
   return (
     <div
