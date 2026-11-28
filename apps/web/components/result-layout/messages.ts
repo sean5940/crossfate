@@ -7,6 +7,8 @@
  */
 import type { Locale as AppLocale } from "@crossfate/narrate";
 
+import enUi from "@/i18n/en/ui.json";
+import koUi from "@/i18n/ko/ui.json";
 import resultLayoutDictionary from "@/i18n/result-layout.json";
 
 export interface ResultLayoutMessages {
@@ -26,6 +28,14 @@ const DICTIONARY: Readonly<Record<string, ResultLayoutMessages>> = resultLayoutD
 export function getResultLayoutMessages(locale: AppLocale): ResultLayoutMessages {
   const messages = Object.hasOwn(DICTIONARY, locale) ? DICTIONARY[locale] : undefined;
   return messages ?? RESULT_LAYOUT_MESSAGES_KO;
+}
+
+/**
+ * 서비스 이름 줄에 보일 이름이다(ADR-0054 2.3). 새 값을 짓지 않고 사이트 이름 문구 `ui.meta.brand` 를 읽는다.
+ * 켜진 언어 판(ko·en)은 그 판의 값이고 그 밖의 로캘은 다른 문구처럼 한국어 값을 돌려준다. 빈 문자열이나 null 을 내지 않는다.
+ */
+export function getResultServiceName(locale: AppLocale): string {
+  return locale === "en" ? enUi.meta.brand : koUi.meta.brand;
 }
 
 /** `useParams()` 의 `locale` 처럼 문자열이 아닐 수도 있는 값을 받는다. 문자열이 아니면 한국어 문구다. */

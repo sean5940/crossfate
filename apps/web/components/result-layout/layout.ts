@@ -48,6 +48,21 @@ export function renderedPaidSlotShown(input: { paidSlotShown: boolean; slotRende
   return input.paidSlotShown && input.slotRendered;
 }
 
+/** 두 단일 때 결과 본문에 다는 격자 클래스다. 규칙은 globals.css 의 `.result-split-body` 에 있다. */
+export const RESULT_SPLIT_BODY_CLASS = "result-split-body" as const;
+
+/** 두 단일 때 유료 안내 자리에 다는 오른쪽 칸 클래스다. 규칙은 globals.css 의 `.result-split-slot` 에 있다. */
+export const RESULT_SPLIT_SLOT_CLASS = "result-split-slot" as const;
+
+/**
+ * 두 단 격자의 `grid-template-rows` 값이다(ADR-0054 6절). 왼쪽 자식 수만큼 `auto` 줄을 두고 마지막 줄이 남은 높이를 받는다.
+ * 지금은 스텁이라 빈 문자열을 낸다. 값과 `ResultBody` 연결은 TASK-2 가 채운다.
+ */
+export function resultBodyGridRows(leftChildCount: number): string {
+  void leftChildCount;
+  return "";
+}
+
 /** 짧은 안내(offer·pre_open)는 두 단이고 자리가 없거나 본문이 열린 결과(null·opened)는 한 단이다. 화면 폭은 읽지 않는다. */
 export function resultBodyLayout(state: PaidSlotState | null): ResultBodyLayout {
   return state === "offer" || state === "pre_open" ? "split" : "single";
