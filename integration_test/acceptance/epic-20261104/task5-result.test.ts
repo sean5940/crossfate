@@ -166,7 +166,10 @@ describe("결과 화면 덩어리 순서와 머리", () => {
             if (key === FORTUNE_SUMMARY_KEY) return [["fortune_summary", byUxKey(FORTUNE_SUMMARY_KEY)]];
             if (key === PAID_SLOT_KEY) return hasGuideCard ? [["guide_card", byUxKey(epicKey("03.guide_card"))]] : [];
             if (key === SECTION_LIST_KEY) return [["section_group_heading", byUxKey(epicKey("03.section_group_heading"))]];
-            return [["after_sections", byUxKey(afterKey)]];
+            // 상수의 다섯째 칸(반응 묶음 자리)은 만든 브라우저면 반응 묶음, 다른 브라우저면 시기 특징 덩어리다.
+            if (key === REACTION_LIST_KEY || key === TIMING_BLOCK_KEY) return [["after_sections", byUxKey(afterKey)]];
+            // 이 시험이 모르는 칸이 상수에 생기면 그 Key 가 화면에 하나 있어야 하는 칸으로 둔다.
+            return [[key, byUxKey(key)]];
           },
         );
         const creatorSlots: readonly (readonly [string, () => Element[]])[] = [
