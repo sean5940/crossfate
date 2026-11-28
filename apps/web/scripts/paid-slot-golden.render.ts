@@ -78,9 +78,10 @@ it("유료 안내 자리 골든을 렌더해 쓴다", async () => {
   const { R_MAIN } = (await (heads.loadRepresentatives as () => Promise<{ R_MAIN: string | null }>)());
   expect(R_MAIN, "R_MAIN").not.toBeNull();
   const resultId = R_MAIN ?? "";
-  const useStore = swap.useStore as (store: unknown) => void;
+  // 인수 시험 도움의 `use*` 는 React 훅이 아니라 대체 저장소·문맥을 고르는 함수다. 린트 훅 규칙에 걸리지 않게 이름을 바꿔 받는다.
+  const selectStore = swap.useStore as (store: unknown) => void;
   const purchaseStoreFor = swap.purchaseStoreFor as (state: string, id: string) => unknown;
-  const useRenderContext = render.useRenderContext as (context: unknown, id: string) => void;
+  const selectRenderContext = render.useRenderContext as (context: unknown, id: string) => void;
   const resetRenderContext = render.resetRenderContext as () => void;
   const creatorContext = browserContext.creatorContext as (id: string) => unknown;
   const renderResultHtml = render.renderResultHtml as (locale: string, id: string) => Promise<string>;
@@ -90,8 +91,8 @@ it("유료 안내 자리 골든을 렌더해 쓴다", async () => {
   const report: string[] = [];
   for (const locale of LOCALES) {
     for (const { state, purchase } of STATES) {
-      useStore(purchaseStoreFor(purchase, resultId));
-      useRenderContext(creatorContext(resultId), resultId);
+      selectStore(purchaseStoreFor(purchase, resultId));
+      selectRenderContext(creatorContext(resultId), resultId);
       const html = await renderResultHtml(locale, resultId);
       resetRenderContext();
       const { document, close } = parseHtml(html);

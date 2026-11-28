@@ -55,14 +55,14 @@ let browserPromise: Promise<PwBrowser> | null = null;
 
 async function launchBrowser(): Promise<PwBrowser> {
   const name = "playwright";
-  let module: PwModule;
+  let loaded: PwModule;
   try {
-    module = (await import(name)) as PwModule;
+    loaded = (await import(name)) as PwModule;
   } catch (error) {
     throw new Error(`playwright 를 불러오지 못했다: ${error instanceof Error ? error.message : String(error)}`);
   }
   try {
-    return await module.chromium.launch();
+    return await loaded.chromium.launch();
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     throw new Error(`Chromium 을 띄우지 못했다(corepack pnpm --filter @crossfate/web exec playwright install chromium): ${message.split("\n")[0]}`);
