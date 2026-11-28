@@ -4,8 +4,12 @@ S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 TASK-3 이 �
 
 | 원본(Product) | git_blob |
 |---|---|
-| epics/result-expectation-gap-2/test-plan.md | 022665cb17063ea8f8393480c5e6fe7b128140ce |
-| decisions/adr/0054-fortune-first-order-two-column.md | 8bb53b1fafcaea8aa0849dce6200638466105bd7 |
+| epics/result-expectation-gap-2/test-plan.md | f7835ab8a9b1066cc02d4b5cfec8a8048b5a58bc |
+| decisions/adr/0054-fortune-first-order-two-column.md | 04a2780e260273dab3d6034d27c7a2a20f1ee946 |
+
+2026-11-29 S4a 재계획 반복 2 에서 TASK-3 을 `dropped` 로 두고 TC-006 작성을 TASK-4(TASK-2 PR 가지 위 QA 시험 수정)로 옮겼다. 이 파일은 이제 TASK-4 가 읽는다. 아래 「TASK-3」 은 TC-006 을 쓰는 task 로 읽는다. 2절의 「TASK-2 머지 뒤」 는 「TASK-2 의 순서 변경이 든 가지 위」 로 읽는다.
+
+2026-11-29 S4a 재계획이 위 두 해시를 새 판으로 바꿨다. TC-006 원문과 ADR-0054 2.4 는 옛 판(테스트 계획 022665c, ADR 8bb53b1)과 글자가 같다. 새로 맡은 기존 시험 고치기 규칙은 `context/TASK-4.md` 3·4절이다.
 
 ## 1. TC-006 원문
 

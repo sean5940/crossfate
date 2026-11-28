@@ -2,14 +2,14 @@
 ---
 doc-type: design-doc
 template-version: design-doc/v1.0
-created: 2026-11-28
-last-reviewed: 2026-11-28
+created: 2026-11-29
+last-reviewed: 2026-11-29
 status: active
 project: crossfate
 stack: null
 epic-key: result-expectation-gap-2
 input-docs:
-  - epics/result-expectation-gap-2/approvals/DESIGN-result-expectation-gap-2@7a402b3f23a469128fd01b7dfa860b02d4335f75.md
+  - epics/result-expectation-gap-2/approvals/DESIGN-result-expectation-gap-2@ca16d41b2f763e697a6c315bd8f249e3fa97daf0.md
   - epics/result-expectation-gap-2/approvals/PRD-result-expectation-gap-2@88aaa63351f5b9675018bbc9d30b69e7cd8db6dc.md
 related: []
 supersedes: null
@@ -25,7 +25,7 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 | 단계 | 승인 ID | 승인 blob | 승인 기록 |
 |---|---|---|---|
 | S2 | PRD-result-expectation-gap-2 | 88aaa63351f5b9675018bbc9d30b69e7cd8db6dc | epics/result-expectation-gap-2/approvals/PRD-result-expectation-gap-2@88aaa63351f5b9675018bbc9d30b69e7cd8db6dc.md |
-| S3 | DESIGN-result-expectation-gap-2 | 7a402b3f23a469128fd01b7dfa860b02d4335f75 | epics/result-expectation-gap-2/approvals/DESIGN-result-expectation-gap-2@7a402b3f23a469128fd01b7dfa860b02d4335f75.md |
+| S3 | DESIGN-result-expectation-gap-2 | ca16d41b2f763e697a6c315bd8f249e3fa97daf0 | epics/result-expectation-gap-2/approvals/DESIGN-result-expectation-gap-2@ca16d41b2f763e697a6c315bd8f249e3fa97daf0.md |
 
 ## 2. S2 대상 파일
 
@@ -38,14 +38,14 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 | Product 경로 | blob |
 |---|---|
 | DESIGN.md | 8df61968fa6a44dd973cd20e9c2500978ae67435 |
-| decisions/adr/0054-fortune-first-order-two-column.md | 8bb53b1fafcaea8aa0849dce6200638466105bd7 |
+| decisions/adr/0054-fortune-first-order-two-column.md | 04a2780e260273dab3d6034d27c7a2a20f1ee946 |
 | decisions/uxdr/0022-result-type-first-guide-card.md | f5a3c85ac16f81c6326c711511d23918d5c3475a |
 | decisions/uxdr/0048-service-name-line.md | 07288569ebe99b879d658d69412a279e2fbd08d2 |
 | decisions/uxdr/0050-fortune-first-two-column.md | 1b9d48324fa5fe26bf6824e397dc40c811e1d2d1 |
 | epics/result-expectation-gap-2/analytics-spec.md | a8e8d481c0559af4d45facb211e4b060b9aebee7 |
-| epics/result-expectation-gap-2/criteria.json | 51cc287fa79244c60c8d3efeb64c9adbb331b180 |
-| epics/result-expectation-gap-2/release.json | 2ced9100d48de248cc50479ba6ad371806f40922 |
-| epics/result-expectation-gap-2/test-plan.md | 022665cb17063ea8f8393480c5e6fe7b128140ce |
+| epics/result-expectation-gap-2/criteria.json | e87c7c454ef389ae208f3a45980ab28d5073daa5 |
+| epics/result-expectation-gap-2/release.json | 55d7de3a42819d69f7352b1fce311d9a9160e9e8 |
+| epics/result-expectation-gap-2/test-plan.md | f7835ab8a9b1066cc02d4b5cfec8a8048b5a58bc |
 | epics/result-expectation-gap-2/ux/analysis.md | 66f33bfc27beb57c0f0937f3fc6cb722203a5561 |
 | epics/result-expectation-gap-2/ux/flows.json | c7aa63c653669031b68d4ceaa3fa241da3e3f11c |
 | epics/result-expectation-gap-2/ux/keys.md | 31d182fb1a4709061e9fd2c78080d70dc6906815 |
