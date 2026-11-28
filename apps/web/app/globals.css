@@ -135,6 +135,7 @@ body:has([data-calm="true"]) {
  * 줄 정의는 ResultBody 가 왼쪽 자식 수로 지은 --result-rows(`repeat(n, auto) 1fr`)다.
  * 유료 안내 자리는 칸 2 의 첫 줄부터 마지막 줄까지 걸쳐 윗끝이 운세 요약과 같다. 자리가 왼쪽보다 길면 남는 높이는 마지막 1fr 줄로 간다.
  * 왼쪽 덩어리 사이 간격은 space-y-8 과 같은 32 다. space-y-8 의 아래 여백을 끄고 위 여백으로 준다.
+ * 위 여백을 빼는 첫 자식은 늘 운세 요약이다(결과 본문 순서 상수의 첫 칸이고 늘 그려진다).
  * 이 규칙은 @layer 밖이라 utilities 층의 space-y-8 보다 우선한다.
  */
 @media (width >= theme(--breakpoint-result-wide)) {

@@ -44,6 +44,7 @@ superseded-by: null
 | 2 (두 단) 6408be0a | V2: 판정·격자 줄 시험 green. TC-004 는 배치 틀 Key 하나만 빠진 채 칸 자리 맞음(batch 3 뒤 green) | 쓰지 않음 | 위 게이트 시험 red 뒤 구현 | 테스트: `layout.test.ts`(opened → split 세 곳), `layout-css.test.ts`(Key 로 줄을 정하지 않음·`--result-rows` 읽기·`1 / -1`·`min-width: 0`), `ResultBody.test.tsx`(`--result-rows` 값)<br>케이스 판단: 옛 「Key 끝 이름이 운세 요약·유형」 단언을 새 규칙 셋으로 바꿈<br>주석 문체: 한국어 평서문 |
 | 3 (서비스 이름 줄) 702b8329·75c59bca | V2: 이름 줄 시험 green. V3: TC-005 green(en 불러오는 중은 다음 행에서 고침) | 쓰지 않음 | 위 게이트 시험 red 뒤 구현 | 테스트: `ResultPageFrame.test.tsx`(uxKey 뿌리 하나), `ResultLoadingFrameHeader.test.tsx`(ko·en 이름·제공자 밖 갈래), `apps/web/test-support/__tests__/adr-0054-exports.test.ts`(스텁 표지를 「실제」 로, `ResultLoadingFrameHeader` 줄을 더함)<br>주석 문체: 한국어 평서문 |
 | 수정 5f278319·e0202edf | V3·V4: 아래 「인수 시험 전체」 | 쓰지 않음 | aria-controls 시험은 옛 거르기 방식(빈 칸을 거름)을 Edit 로 잠시 넣어 red(`_R_3_` vs `_R_4_`)를 보고 지움 | 테스트: `ResultBody.test.tsx` 「자리 유무와 상관없이 접힌 구획 버튼의 aria-controls 값이 같다」·「--result-rows 를 두 배치에서 같은 값으로」<br>주석 문체: 한국어 평서문 |
+| 리뷰 반영 | 사전 리뷰 코드 차단 0. 차단으로 든 것은 V4 의 TC-epic-20261104-001(시험 수정 요청, 판정 요약)뿐. 반영: `afterSections` 는 뿌리 요소 하나라는 주석, 두 단 여백 규칙의 첫 자식이 운세 요약이라는 주석. 반영 뒤 게이트 래퍼 green | 쓰지 않음 | 해당 없음(주석만) | 확인필요 둘의 답: 측정 도움을 부르는 시험(TC-004·009·env)이 넘기는 Key 는 모두 보이는 요소라 「보일 때까지 기다림」 이 10초를 채우지 않는다. 불러오는 중 머리 칸이 import 하는 `messages.ts`(ko·en `ui.json`)는 TASK-0a 때부터 클라이언트 컴포넌트 `ResultLoadingIndicator` 가 이미 import 해 번들에 새로 얹는 사전은 없다 |
 
 ### 인수 시험과 정적 검사
 

@@ -34,7 +34,10 @@ export interface ResultBodyProps {
   salesOffNotice: JSX.Element | null;
   /** 광고 모드의 광고 열기 카드. 유료 안내 자리 안에 들어가고 `model.paidSlotContent` 가 `reward_card` 일 때만 그린다. */
   rewardCard?: JSX.Element | null;
-  /** 구획 목록 다음 덩어리. null 이면 모델대로 창작자는 반응 목록, 다른 브라우저는 시기 블록을 그린다. */
+  /**
+   * 구획 목록 다음 덩어리. null 이면 모델대로 창작자는 반응 목록, 다른 브라우저는 시기 블록을 그린다.
+   * 뿌리 요소 하나로 넘긴다. 두 단 격자 줄 수(`--result-rows`)가 직계 자식 하나를 요소 하나로 센다.
+   */
   afterSections: JSX.Element | null;
   /** 폭 1024 이상 배치(UXDR-0043). 없으면 한 단이다. */
   layout?: ResultBodyLayout;
