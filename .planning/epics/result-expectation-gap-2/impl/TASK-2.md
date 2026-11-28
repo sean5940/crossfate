@@ -58,6 +58,8 @@ superseded-by: null
 - V5 검색 정적 검사: `release:build` 는 끝까지 돌았다. `seo_static.py apps/web/.open-next --base-url https://crossfate.app` 는 이 가지와 epic root 모두 ERROR 10건으로 같다(`faq_missing`, `index.html 이 없다` 여섯 — 그 가운데 `legal_link_missing` 하나, `llms_missing`·`robots_missing`·`sitemap_missing`). 모든 페이지가 동적 렌더(ƒ)라 `.open-next` 에 미리 그린 `index.html`·`robots.txt` 가 없어 생기는 것이고 이 PR 이 늘린 것은 없다. `legal_link_missing` 은 파일이 없다는 뜻이라 S6 가 운영 주소에서 본다. `page_title_duplicate`·`page_description_duplicate` 는 없다.
 - `result body does not reorder with css` 가 읽는 파일: `apps/web/components/result-layout/ResultBody.tsx`, `apps/web/components/result-layout/ResultPageFrame.tsx`, `apps/web/app/globals.css`.
 
+- 결정 기록 (2026-11-29, 하네스): `integration_test/acceptance/epic-20261104/task5-result.test.ts` 은 낡았거나 테스트 계획과 달라 이 task 구현 위에서 red 였다. 엔지니어 쓰기 범위 밖이라 이 PR 에서 바꾸지 않았고 QA 시험 수정 task TASK-4(PR #911)가 테스트 계획대로 고쳐 에픽 브랜치에 머지했다. 이 브랜치에 에픽 브랜치를 합쳤고 V 판정은 합친 코드에서 다시 돈 검증 결과를 따른다 <!-- test-fix: TASK-4 -->
+
 ## N. Notes
 
 - 시험 수정 탐침(커밋하지 않음): `task5-result.test.ts` 161-170행 `creatorSlots` 에서 `type_block` 을 `guide_card` 뒤로, 227-233행 `chunks` 에서 `TYPE_BLOCK_KEY` 를 `PAID_SLOT_KEY` 뒤로 옮기면 그 파일 6건이 모두 통과했다. 탐침은 Edit 로 되돌렸다.
