@@ -94,11 +94,11 @@ function childKeys(doc: Document): (string | null)[] {
 }
 
 describe("결과 본문 직계 자식", () => {
-  it("창작자는 유형·요약·안내 자리·구획 목록·반응 묶음 순서로 다섯 덩어리가 나온다", () => {
+  it("창작자는 요약·안내 자리·유형·구획 목록·반응 묶음 순서로 다섯 덩어리가 나온다", () => {
     expect(childKeys(render(modelWith(true)))).toEqual([
-      "ux.result_expectation_gap.01.type_block",
       "ux.result_expectation_gap.01.fortune_summary",
       "ux.result_expectation_gap.01.paid_slot",
+      "ux.result_expectation_gap.01.type_block",
       "ux.result_expectation_gap.02.section_list",
       "ux.result_expectation_gap.03.reaction_list",
     ]);
@@ -107,9 +107,9 @@ describe("결과 본문 직계 자식", () => {
   it("반응 묶음이 없는 모델은 반응 요소 없이 구획 목록 다음에 시기 덩어리가 나온다", () => {
     const doc = render(modelWith(false));
     expect(childKeys(doc)).toEqual([
-      "ux.result_expectation_gap.01.type_block",
       "ux.result_expectation_gap.01.fortune_summary",
       "ux.result_expectation_gap.01.paid_slot",
+      "ux.result_expectation_gap.01.type_block",
       "ux.result_expectation_gap.02.section_list",
       "ux.e2_e3_54_23.01.timing_block",
     ]);
@@ -270,11 +270,12 @@ describe("유료 안내 자리", () => {
     expect(shown).toEqual(["안내 카드", "리포트", "판매 안내", "광고 카드"]);
   });
 
-  it("자리를 빼는 모델이면 세 갈래를 넘겨도 자리 요소가 아예 없고 요약 다음 형제가 구획 목록이다", () => {
+  it("자리를 빼는 모델이면 세 갈래를 넘겨도 자리 요소가 아예 없고 요약 다음 형제가 유형이다", () => {
     const doc = render(modelWith(false, {}, null));
     expect(doc.querySelector('[data-ux-key$=".01.paid_slot"]')).toBeNull();
-    expect(childKeys(doc).slice(1, 3)).toEqual([
+    expect(childKeys(doc).slice(0, 3)).toEqual([
       "ux.result_expectation_gap.01.fortune_summary",
+      "ux.result_expectation_gap.01.type_block",
       "ux.result_expectation_gap.02.section_list",
     ]);
   });
