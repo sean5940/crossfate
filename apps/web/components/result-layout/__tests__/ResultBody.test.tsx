@@ -150,6 +150,16 @@ describe("폭 1024 이상 배치", () => {
     expect(body?.querySelectorAll(SPLIT_CLASSES)).toHaveLength(1);
   });
 
+  it("두 단 배치면 결과 본문이 왼쪽 자식 수만큼의 격자 줄을 --result-rows 로 넘기고 한 단이면 넘기지 않는다", () => {
+    const style = (layout: ResultBodyLayout, model = modelWith(true)) =>
+      render(model, undefined, undefined, null, layout).querySelector(BODY)?.getAttribute("style") ?? null;
+    // 창작자 모델의 왼쪽 자식은 요약·유형·구획 목록·반응 묶음 넷이다.
+    expect(style("split")).toBe("--result-rows:repeat(4, auto) 1fr");
+    // 구획 목록이 빠지면 왼쪽 자식이 셋이다.
+    expect(style("split", { ...modelWith(true), sectionGroups: [] })).toBe("--result-rows:repeat(3, auto) 1fr");
+    expect(style("single")).toBeNull();
+  });
+
   it("두 단 배치와 한 단 배치의 결과 본문 직계 자식 Key 차례가 같다", () => {
     expect(childKeys(renderWith("split"))).toEqual(childKeys(renderWith("single")));
   });
