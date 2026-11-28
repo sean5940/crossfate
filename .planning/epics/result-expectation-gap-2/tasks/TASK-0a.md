@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-28
 last-reviewed: 2026-11-28
-status: todo
+status: done
 epic-key: result-expectation-gap-2
 task-id: TASK-0a
 deps: []
@@ -19,6 +19,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-result-expectation-gap-2-TASK-0a-1057d684ec6f
 ---
 
 # TASK-0a: 출발 브랜치 전제와 ADR-0054 확인 항목을 답하고, 유료 안내 자리 골든을 B 에서 뽑으며, 시험 도움을 실제로 두고 나머지 6절 심볼은 스텁으로 둔다
@@ -69,3 +70,9 @@ lite 경로(ADR-0028) 진입 웨이브의 첫 task 다. 사용자에게 보이�
 - `result-layout-browser.ts` 는 `first-view-check.ts` 처럼 playwright 를 부를 때만 동적으로 불러온다. 그래야 `adr-0054-exports.test.ts` 가 이 모듈을 import 해도 CIC-0001 에서 브라우저를 찾지 않는다.
 - 영어 이름을 새로 짓지 않는다. 확인 2 가 찾은 기존 문구 키나 상수를 읽는다.
 - 남은 위험: 확인 12(인수 시험 전체 한 번, 앞 에픽 기록상 조각 하나에 6~8분)와 골든 뽑기가 길다. 세션 안에 못 끝내면 끝난 batch 까지 커밋하고 이어받게 PR 에 적는다.
+
+### blocked 사유 (2026-11-28)
+
+멈춘 이유: 워커가 사람 판단이 필요하다고 멈췄다 (`needs_human`)
+재개 조건: 워커 로그·PR 본문에 남긴 질문의 답을 정한 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=needs_human · 워커가 적은 이유: epic root 에 origin/epic/result-expectation-gap 이 들어 있지 않다(INDEX 사람 대기 1) — 옛 브랜치에만 있는 커밋 31개, 전제 명령 종료 코드 1 · 세션 f9c17fdf-22b4-4afb-96c4-fa4e6dc7deee · 기록: ultra_run_one (2026-11-28)

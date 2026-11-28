@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-28
 last-reviewed: 2026-11-28
-status: todo
+status: blocked
 epic-key: result-expectation-gap-2
 task-id: TASK-2
 deps: [TASK-0m]
@@ -69,3 +69,22 @@ superseded-by: null
 - 이 task 의 tested-by 에 TC-006 이 없다. TC-006 은 이 task 뒤 TASK-3 이 쓴다(`context/TASK-3.md` 2절). 그래도 덩어리 수가 늘지 않게 V4 의 기존 시험(옛 TC-035 (3), TASK-0d 가 `countFoldedOutChunks` 로 고침)이 본다.
 - 웹 venture 기본 task(SEO 파일·지표 동의 배너·바닥 법적 링크, `plan-infra-08`): 앞 에픽들이 이미 두었고 이 증분은 바꾸지 않는다(ADR-0054 2.7, PRD 5절). lite 묶음 상한 때문에 따로 task 를 두지 않고 V5(검색 정적 검사·법적 링크)와 TC-007(이벤트·동의)로 확인한다.
 - 남은 위험: 옛 TASK-25 의 두 단 CSS 가 들인 뒤 판에서 어디 있는지 모른다(TASK-0a 확인 5). 폭 1024 이상 격자와 폭 1024 미만 한 단을 같은 파일에서 맞춘다.
+
+### blocked 사유 (2026-11-29)
+
+멈춘 이유: 구현은 끝났는데 QA 소유 시험이 낡았거나 테스트 계획과 다르거나 ADR 대로 바꾼 이름을 아직 써서 그 시험을 고쳐야 통과한다(워커가 밝혔거나 검증이 래칫 red 를 그렇게 다시 읽었다) (`needs_test_fix`)
+재개 조건: QA 시험 수정 task 가 원 task PR 가지에서 시험을 고쳐 그 가지에 머지하면 하네스가 in_progress 로 돌리고 고아 복구가 다시 검증한다(pipeline.yaml test_fix: auto). 꺼져 있었으면 `sdlc model-config-set test_fix auto` 로 켠 뒤 `sdlc model-task-unblock <epic> <task>` 를 부르면 미룬 요청으로 시험 수정 task 를 연다
+근거: 워커 마커 BLOCK_REASON=needs_test_fix · 워커가 적은 이유: 구현과 게이트는 green 이고 draft PR #909 를 열었다. 남은 새 red 1건이 QA 소유 인수 시험이라 시험 수정 요청으로 멈춘다 · 세션 edd8969e-ef3c-4f8d-bbd4-c8c315f282f2 · 기록: ultra_run_one (2026-11-29)
+
+### 시험 수정 요청 (2026-11-29)
+
+QA 시험 수정 task TASK-4 를 만들었다. 대상: `integration_test/acceptance/epic-20261104/task5-result.test.ts`. 그 PR 은 이 task PR 가지 `feat/result-expectation-gap-2-TASK-2` 로 올라간다. 머지되면 하네스가 이 task 를 in_progress 로 돌리고 고아 복구가 다시 검증한다.
+
+### S4a 재계획 (2026-11-29)
+
+- 이 task 의 범위와 V 는 그대로다. Q-result-expectation-gap-2-01 답(ADR-0054 2.6 새 판, 사본 `context/TASK-4.md`)으로 TASK-4 가 TC-epic-20261104-001 의 순서 몫을 고칠 수 있게 됐다.
+- V4 가 받아들이는 「고치지 않음(상류 확인)」 행(page-order TC-result-expectation-gap-001, TC-036 순서 줄, TC-034)은 이 task 머지 뒤 TASK-3 이 고친다. 그때까지 그 셋은 이 task 판에서 red 여도 V4 를 어기지 않는다.
+
+### S4a 재계획 반복 2 (2026-11-29)
+
+- 위 소절의 「TASK-3 이 고친다」 를 바꾼다. TASK-3 은 `dropped` 이고 그 일(남은 순서 몫 시험 셋, `legacy-rewrites.md`, TC-006 작성)은 TASK-4 가 이 task PR 가지에서 한다. TASK-4 가 머지되면 그 셋도 이 가지에서 green 이라 V4 가 받아들이던 행이 남지 않는다. 범위와 V 는 그대로다.

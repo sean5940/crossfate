@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-28
 last-reviewed: 2026-11-28
-status: todo
+status: done
 epic-key: result-expectation-gap-2
 task-id: TASK-0d
 deps: [TASK-0a]
@@ -20,6 +20,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-result-expectation-gap-2-TASK-0d-55c28ce19947
 ---
 
 # TASK-0d: 테스트 계획의 자동 TC 일곱을 인수 테스트로 쓰고, 결과 본문 순서·두 단에 기대는 기존 인수 시험을 순서 상수와 Key 로 고친다
@@ -68,3 +69,17 @@ superseded-by: null
 - TC-004·009 는 실제 브라우저를 띄운다. 시험 시간이 기본 제한을 넘으면 그 파일 안에서 정하고 job 명령은 바꾸지 않는다.
 - 기존 시험 가운데 시험 이름·주석이 앞 에픽 AC 의 「유형 먼저」 를 문장으로 박은 것은 멈추지 않고 목록에 남긴다. 그 시험은 TASK-2 뒤 red 가 된다. ADR-0054 상류 확인 요청 「앞 에픽 AC 의 유형 먼저 문장」 은 사람이 연다(INDEX N절 사람 대기 3).
 - 남은 위험: TC 일곱과 기존 시험 맞추기를 한 세션(3600초)에 못 끝낼 수 있다. baseline TC 와 env 시험부터 커밋하고 이어받게 PR 에 적는다.
+
+### 검토 지적 재작업 (2026-11-28)
+
+무슨 일: 독립 검토의 차단 finding 이 반증에서 살아남았다. 막지 않고 task 를 todo 로 되돌렸다(재작업 1/2회째)
+다음: 이 task 를 집은 워커가 열린 PR #906 가지를 이어 받아 아래 지적을 고친 커밋을 push 한다. 지적이 구현 문서·PR 본문의 기록과 실제가 어긋난다는 것이면 기록을 사실대로 고친다. 지적이 틀렸다고 판단하면 코드를 바꾸지 말고 구현 문서 6절에 반박 근거(파일·줄·명령 출력)를 적은 커밋을 push 한다
+근거: PR #906 · head 6dedf8c · 검증: sdlc_task_verify (2026-11-28)
+- F1 · build-engineer-01 · 차단 · 문서결함
+  V3 는 이렇게 요구한다: 「TC-002·003 이 P1·P2 와 두 문맥을 실제로 렌더한다」. 그런데 test/acceptance/result-expectation-gap-2/paid-slot-golden.test.ts:1301-1308 은 `const { p1 } = await loadFixtures();` 다음에 `renderResult(locale, p1, purchase, "creator")` 만 돈다. 실제 렌더는 언어 판 2 × 상태 3 = 6이다(1344 `toBe(6)`). P2(R_SECOND)와 다른 브라우저 문맥은 한 번도 렌더하지 않는다. impl/TASK-0d.md 「task 와 다르게 간 결정」 은 P1·P2 를 다른 픽스처로 갈음한 이유만 적었다. TC-003 이 P2 와 두 문맥을 빼고 대표 결과·창작자 문맥 하나로 줄인 이유는 적지 않았다. 그래서 다른 문맥이나 P2 에서 유료 안내 자리 안쪽 마크업이 바뀌어도 이 시험은 잡지 못한다.
+
+### blocked 사유 (2026-11-28)
+
+멈춘 이유: 인수 테스트가 assertion 실패로만 red 가 아니거나 테스트가 없는 TC 가 있거나 --exclude-tags acceptance 실행이 green 이 아니다 (`red_first_missing`)
+재개 조건: 인수 테스트를 assertion 실패로 red 가 되게 고치고 나머지 테스트를 green 으로 맞춘 뒤 todo 로 되돌린다
+근거: PR #906 · head f0c3788 · tests: {"counts": {"TC-result-expectation-gap-2-001": 1, "TC-result-expectation-gap-2-002": 1, "TC-result-expectation-gap-2-003": 1, "TC-result-expectation-gap-2-004": 1, "TC-result-expectation-gap-2-005": 1, "TC-result-expectation-gap-2-007": 1, "TC-result-expectation-gap-2-009": 1}, "exclude_green": true, "exclude_run": 6308, "load_errors": [], "mode": "red_first", "preserved": ["TC-result-expectation-… · 검증: sdlc_task_verify (2026-11-28)
