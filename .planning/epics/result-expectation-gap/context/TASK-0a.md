@@ -22,13 +22,13 @@ S4b 워커는 Product 저장소를 읽지 못한다. S4a 계획 세션이 입력
 
 | Product 경로 | git blob | sha256 |
 |---|---|---|
-| decisions/adr/0016-result-page-assembly.md | a61942466864b455bb9c54bcbb96e78a7d732f48 | 363bddf090471e4bff536efc503db2c5328924c74ca449b6ba47996f1a9f999f |
-| decisions/adr/0017-reaction-store-and-api.md | 2d0eecdeba00a7ff04b6c11ef35e64b9186ef771 | ae42b21b78186c14628326c6ce5c620628d126a4d964e21fcca0b52dd960debb |
+| decisions/adr/0016-result-page-assembly.md | 04b311142e962491e178f53269db0928d48e64b7 | 43f3fa732b5088e10509ff2efb16be1adea4f27f3c42e3131a475285de00d4a0 |
+| decisions/adr/0017-reaction-store-and-api.md | 46e3e3c7567bc4fc2fcb4ef58395039daf9d74a7 | 501d37a8ec5c2b000e46aad8a5cf2f594fcd32672d7e413cd444b455633bf3a5 |
 | decisions/adr/0018-operator-tally-and-conversion.md | 6f581ed9e96819db3f174568d57fe9b687dfa188 | af84f432d64c8a31bdb7f0a158371a60b3c889e2c4ef742ce1b6b97dbd5f22c6 |
 | decisions/adr/0019-korean-sentence-rewrite-guard.md | 7ac271614911ee023e0aee5158df83803b0848e8 | 43d4960caa2b226634c1f73a934083a4b2c492c430c5dd842d73428a7a9a1a07 |
 | decisions/adr/0020-deployment.md | 03f69fafa7f9163c23393ab78b33d074d5b5d34a | 4a7d5f71392001098e19ee2aa102c3d4ad8c621a1e4f770f75a162ca19c84939 |
 | epics/result-expectation-gap/prd.md | b22ff1b16271617b06ee420cae6ea5add86d2fef | ad35f32d28d541ae52543e06699eaae730399b98e2791482bb660012cbb19e16 |
-| epics/result-expectation-gap/test-plan.md | 5b7610c1fe24c557d888b5f9b5a4f06c723267bb | 265c8a0161ee896a5b807b8befad7836c412a44127197576f879399814dab573 |
+| epics/result-expectation-gap/test-plan.md | 0964bf5041ee02212a1a24ad05e0675e15a06182 | bf905557020791cb26f6983fa8cf5d573a26e8c2c66437d1dcbfd564c8bf486d |
 | decisions/uxdr/0020-paid-slot-for-buyers-when-sales-off.md | 97df1cd6c943e9d90a23c14a8becf7ca5908c797 | 459761d9f33b34ccce6d24a3af2640a92ab66b5afbc1c93d87c425944e5e368a |
 
 2026-11-02 S3 재진입으로 ADR-0020(첫 판 blob `d73934979ef1691077eecc7bd514e7d3e050d9bf`)과 테스트 계획(첫 판 blob `ba6d672be27a99dcca158bca24cccbb45d4e080c`)이 바뀌어 위 값을 새 판으로 고쳤다. 다른 ADR 은 같다.
@@ -48,6 +48,10 @@ S4b 워커는 Product 저장소를 읽지 못한다. S4a 계획 세션이 입력
 2026-11-13 S3 재진입(새 `[S3]` 답 없음, 이 에픽 뒤 승인된 ADR-0026·0027·0029 를 받아들임)으로 ADR-0016~0020(앞 판 blob `e40d4f7…`·`f6bd8d1…`·`4f69341…`·`c2911e7…`·`228363b…`)과 테스트 계획(앞 판 blob `2e07553…`)이 바뀌어 위 값을 그 판으로 고쳤다. ADR-0017·0018·0019 는 N절 기록만 바뀌었다. 결정이 바뀐 곳은 ADR-0016 2절 「ADR-0029 와의 관계」(결과 본문 순서·처음 펼침은 상류 확인 요청 답 전 구현 지시가 아님, 묶음 접힘·안내 카드·6절 칸은 ADR-0029 가 정본)와 「결제 진입」 끝 문장(도우미는 `guide_button` 링크가 여는 결제 화면을 탄다), ADR-0020 배포 순서 2 「배포 빌드 확인」 의 `baseCommit` 출처 갈래다. 그 원문은 `context/TASK-20.md`(ADR-0016)·`context/TASK-21.md`(ADR-0020)에 옮겼고 아래 2.1·2.5 인용과 다르면 그 두 파일이 이긴다. 테스트 계획 바뀐 TC 원문은 `context/TASK-19.md` 다.
 
 같은 날 S4b 수리 세션의 사실 정정(ADR-0029 코드는 `origin/main` 7eb59099 에도 epic root 4feec4e1 에도 없고 `origin/epic/epic-20261104` 스텁에만 있다) 뒤 S3 재진입으로 ADR-0016(앞 판 blob `1e39a21…`), ADR-0020(앞 판 blob `c92caba…`), 테스트 계획(앞 판 blob `55e2a58…`)이 다시 바뀌어 위 값을 그 판으로 고쳤다. ADR-0016 은 이 에픽의 기준을 epic root 의 지금 코드(main 과 ADR-0026·0027, ADR-0029 없음)로 정하고 ADR-0029 의 것을 짓지 않는다고 했다. 「페이지 조립」 번호 순서와 「접힘 구현」 의 처음 모두 접힘은 다시 이 에픽 S4 의 구현 지시이고, 결제 진입은 결과 화면 안 기존 진입(`Paywall` 폼, `paid_checkout_entry`)이다. 상류 확인 요청 「결과 본문 순서와 처음 펼침」 은 거뒀다. 결정 문장과 6절 운영 시그니처 칸은 첫 판 그대로라 아래 2.1 인용이 다시 맞다. ADR-0020 은 7절 「다른 에픽 인수 시험」·전제 줄에 같은 사실을 적었고 job 정의는 그대로다. 그 원문과 테스트 계획 새 판의 바뀐 TC 원문은 `context/TASK-22.md` 에 옮겼다. `context/TASK-19.md`·`TASK-20.md` 는 걷은 task 의 옛 사본이라 따르지 않는다.
+
+2026-11-15 S3 재진입(새 질문·답 없음, PRD 그대로)으로 ADR-0016(앞 판 blob `a619424…`), ADR-0017(앞 판 blob `2d0eecd…`), 테스트 계획(앞 판 blob `5b7610c…`)이 바뀌어 위 값을 그 판으로 고쳤다. 바뀐 곳은 셋 모두 N절의 2026-11-15 줄(Product 루트 DESIGN.md 에 다른 에픽 몫 줄이 더해진 것을 대조한 기록, 테스트 계획 N절 20)과 머리 `last-reviewed` 뿐이다. 2절 결정·6절 시그니처·TC 글과 기대값은 그대로라 아래 2.1·2.2 인용과 `context/TASK-22.md` 2·3절 사본이 그대로 맞다.
+
+2026-11-21 S3 재진입(새 질문·답 없음)으로 ADR-0016(blob `4ad1000…`), ADR-0020(blob `29f2d4f…`), 테스트 계획(blob `ed3fc3b…`)이 다시 바뀌었다. UXDR-0043(폭 1280 두 단 배치)이 들어왔고 폭 배치 줄만 더해졌다. 이 파일 표의 앞 판 blob(ADR-0016 `04b3111…`, ADR-0020 `03f69fa…`, 테스트 계획 `0964bf5…`)은 고치지 않았다. 폭 배치 원문과 새 blob 은 `context/TASK-23.md` 에 있고 아래 2.1·2.5 인용과 폭 배치 줄이 다르면 그 파일이 이긴다.
 
 ## 2. ADR 원문
 

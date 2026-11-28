@@ -12,6 +12,7 @@ import type { ResultBodyModel } from "@/server/result-view/assemble";
 import { variantOfSource } from "@/server/result-view/subtypes";
 import { traitAxisOfSource } from "@/server/result-view/timing-item";
 
+import type { ResultBodyLayout } from "./layout";
 import { FoldedSectionList } from "./FoldedSectionList";
 import type { FoldedSectionGroupProps, FoldedSectionProps } from "./FoldedSectionList";
 import { SectionSentences } from "./SectionSentences";
@@ -34,6 +35,8 @@ export interface ResultBodyProps {
   rewardCard?: JSX.Element | null;
   /** 구획 목록 다음 덩어리. null 이면 모델대로 창작자는 반응 목록, 다른 브라우저는 시기 블록을 그린다. */
   afterSections: JSX.Element | null;
+  /** 폭 1024 이상 배치(UXDR-0043). 없으면 한 단이다. */
+  layout?: ResultBodyLayout;
 }
 
 /** 화면 로캘의 유형 풀이 링크 글이다. ko·en 밖 로캘은 그 로캘 파일에서 읽는다. */
@@ -53,7 +56,9 @@ export function ResultBody({
   salesOffNotice,
   rewardCard = null,
   afterSections,
+  layout = "single",
 }: ResultBodyProps): JSX.Element {
+  const split = layout === "split";
   const entry = model.luckDeepEntryShown ? luckDeepEntry : null;
   // 묶음과 처음 펼침은 조립이 정했다. 여기서는 구획마다 본문 요소만 만든다.
   const groups: FoldedSectionGroupProps[] = model.sectionGroups.flatMap((group): FoldedSectionGroupProps[] => {
@@ -123,7 +128,11 @@ export function ResultBody({
     ));
 
   return (
-    <div data-ux-key={resultUxKey("01", "result_body")} className="space-y-8">
+    <div
+      data-ux-key={resultUxKey("01", "result_body")}
+      data-result-layout={layout}
+      className={split ? "space-y-8 result-split-body" : "space-y-8"}
+    >
       <div data-ux-key={resultUxKey("01", "type_block")} className="flex items-center gap-4">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -170,7 +179,11 @@ export function ResultBody({
         )}
       </section>
       {/* 판매가 닫힌 언어 판의 사지 않은 결과는 자리 자체를 두지 않아 다음 형제가 구획 목록이다(ADR-0016 2절, UXDR-0020). */}
-      {paidSlotChild !== null && <div data-ux-key={resultUxKey("01", "paid_slot")}>{paidSlotChild}</div>}
+      {paidSlotChild !== null && (
+        <div data-ux-key={resultUxKey("01", "paid_slot")} className={split ? "result-split-slot" : undefined}>
+          {paidSlotChild}
+        </div>
+      )}
       {groups.length > 0 && <FoldedSectionList groups={groups} />}
       {after}
     </div>

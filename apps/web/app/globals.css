@@ -27,6 +27,19 @@
   --font-display: "Gowun Dodum", ui-sans-serif, system-ui, sans-serif;
   --font-body: "Noto Sans KR", ui-sans-serif, system-ui, sans-serif;
   --radius-calm: 8px;
+
+  /*
+   * 결과 페이지 폭 1024 이상 배치(UXDR-0043). 값은 layout.ts 의 RESULT_WIDE_BREAKPOINT_PX·RESULT_LAYOUT_WIDTHS 와 같다.
+   * 좁은 틀 38rem(608)은 예전 main 최대 폭 42rem(672)에서 좌우 여백 32 둘을 뺀 글 폭이다.
+   * 오른쪽 칸 320 은 2fr·1fr 비율에서 나오므로 따로 두지 않는다. 좌우 여백 32 는 main 의 sm:px-8 이 준다.
+   */
+  --breakpoint-result-wide: 1024px;
+  --result-frame-narrow: 38rem;
+  --result-frame-split: 1000px;
+  --result-frame-single: 640px;
+  --result-column-left: minmax(0, 2fr);
+  --result-column-right: minmax(0, 1fr);
+  --result-column-gap: 40px;
 }
 
 html {
@@ -88,6 +101,72 @@ body:has([data-calm="true"]) {
     var(--color-line),
     transparent
   );
+}
+
+/*
+ * 결과 페이지 틀(ResultPageFrame). 폭 1024 미만은 예전과 같은 글 폭 608 이다.
+ * 폭 1024 이상에서 두 단(split)이면 1000 이고 한 단(single)이면 640 이다. 페이지 끝(다음 행동·지우기)은 늘 640 안에 둔다.
+ * 100vw 를 쓰지 않는다. 스크롤바 폭만큼 가로로 넘친다.
+ */
+.result-frame {
+  margin-inline: auto;
+  width: 100%;
+  max-width: var(--result-frame-narrow);
+}
+
+@media (width >= theme(--breakpoint-result-wide)) {
+  .result-frame[data-result-layout="split"] {
+    max-width: var(--result-frame-split);
+  }
+
+  .result-frame[data-result-layout="single"] {
+    max-width: var(--result-frame-single);
+  }
+
+  .result-page-end {
+    max-width: var(--result-frame-single);
+  }
+}
+
+/*
+ * 결과 본문 두 단 격자(ResultBody 의 split). 문서 순서는 그대로 두고 칸과 줄만 옮긴다.
+ * 왼쪽 칸 640·오른쪽 칸 320 은 2fr·1fr 비율에서 나온다. 고정 px 열은 쓰지 않는다.
+ * 운세 요약은 줄 1, 유형은 줄 2 에 놓고 구획 목록과 그 뒤 덩어리는 칸 1 의 빈 줄에 문서 순서대로 들어간다.
+ * 유료 안내 자리는 칸 2 의 다섯 줄에 걸치고 윗끝이 운세 요약과 같다. 자리가 왼쪽보다 길면 남는 높이는 마지막 1fr 줄로 간다.
+ * 왼쪽 덩어리 사이 간격은 space-y-8 과 같은 32 다. space-y-8 의 아래 여백을 끄고 위 여백으로 준다.
+ * 이 규칙은 @layer 밖이라 utilities 층의 space-y-8 보다 우선한다.
+ */
+@media (width >= theme(--breakpoint-result-wide)) {
+  .result-split-body {
+    display: grid;
+    grid-template-columns: var(--result-column-left) var(--result-column-right);
+    grid-template-rows: repeat(4, auto) 1fr;
+    column-gap: var(--result-column-gap);
+  }
+
+  .result-split-body > * {
+    grid-column: 1;
+    min-width: 0;
+    margin-bottom: 0;
+  }
+
+  .result-split-body > :not([data-ux-key$=".fortune_summary"], .result-split-slot) {
+    margin-top: calc(var(--spacing) * 8);
+  }
+
+  .result-split-body > [data-ux-key$=".fortune_summary"] {
+    grid-row: 1;
+  }
+
+  .result-split-body > [data-ux-key$=".type_block"] {
+    grid-row: 2;
+  }
+
+  .result-split-body > .result-split-slot {
+    grid-column: 2;
+    grid-row: 1 / span 5;
+    align-self: start;
+  }
 }
 
 /*
