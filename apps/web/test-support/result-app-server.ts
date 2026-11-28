@@ -64,7 +64,14 @@ async function startServer(): Promise<AppServer> {
     stdio: ["ignore", "pipe", "pipe"],
     env: { ...process.env, ENABLED_LOCALES: "ko,en", GLOBAL_LAUNCH: "on", NEXT_TELEMETRY_DISABLED: "1" },
   });
+  // 서버는 프로세스 묶음을 따로 둬서 Ctrl-C 가 닿지 않는다. 부른 쪽이 끝나거나 신호로 죽을 때도 함께 끈다.
   process.once("exit", () => stopServer(child));
+  for (const signal of ["SIGINT", "SIGTERM"] as const) {
+    process.once(signal, () => {
+      stopServer(child);
+      process.exit(130);
+    });
+  }
   const output: string[] = [];
   child.stdout?.on("data", (chunk: Buffer) => output.push(chunk.toString()));
   child.stderr?.on("data", (chunk: Buffer) => output.push(chunk.toString()));
@@ -72,7 +79,9 @@ async function startServer(): Promise<AppServer> {
   const firstLine = () => output.join("").split("\n").find((line) => line.trim() !== "") ?? "(출력 없음)";
   const deadline = Date.now() + SERVER_READY_MS;
   while (Date.now() < deadline) {
-    if (child.exitCode !== null) throw new Error(`시험용 앱 서버가 끝났다(종료 ${child.exitCode}): ${firstLine()}`);
+    if (child.exitCode !== null || child.signalCode !== null) {
+      throw new Error(`시험용 앱 서버가 끝났다(종료 ${child.exitCode ?? child.signalCode}): ${firstLine()}`);
+    }
     try {
       const response = await fetch(`${baseUrl}/`, { redirect: "manual" });
       if (response.status < 500) return { baseUrl, child };
@@ -109,7 +118,13 @@ function runSeedScript(): Promise<ResultLayoutFixtures> {
         reject(new Error(`결과 픽스처를 넣지 못했다: ${(stderr || error.message).split("\n")[0]}`));
         return;
       }
-      const parsed = JSON.parse(stdout) as Partial<ResultLayoutFixtures>;
+      let parsed: Partial<ResultLayoutFixtures>;
+      try {
+        parsed = JSON.parse(stdout) as Partial<ResultLayoutFixtures>;
+      } catch {
+        reject(new Error(`픽스처 출력이 JSON 이 아니다: ${stdout.slice(0, 200)}`));
+        return;
+      }
       if (typeof parsed.p1ResultId !== "string" || typeof parsed.p2ResultId !== "string" || typeof parsed.ownerCookie !== "string") {
         reject(new Error(`픽스처 출력 모양이 다르다: ${stdout.slice(0, 200)}`));
         return;

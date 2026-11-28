@@ -43,6 +43,8 @@ task 와 다르게 간 결정:
 | 3 (골든) 03a74372·7be4a48b·03c1aa28 | V3 충족: B(904d30c6) worktree 에서 뽑음, 다시 뽑아 `--check` 다섯 모두 「바이트까지 같다」, 내 트리 골든도 B 렌더와 바이트까지 같다, B 가 아닌 HEAD 에서 `--source-commit <B>` 는 종료 1. V4 골든 견줌: epic root 와 같은 운영 코드의 렌더가 다섯 모두 「정규화 뒤 같다」 | 쓰지 않음 | 해당 없음(골든은 B 판 렌더라 스스로가 기준) | 러너 `apps/web/scripts/paid-slot-golden.render.ts` 는 게이트 밖 vitest 파일(이름이 `*.test.ts` 아님) |
 | 4 (6절 심볼) 4f8dbfc8·b672aa78 | V2 충족: `corepack pnpm test apps/web/test-support/__tests__ apps/web/components/result-layout` 54파일 586건 통과, 건너뜀 0. V4: `RESULT_BODY_CHILD_ORDER`·`resultBodyLayout` 값 줄 diff 없음. V1: 게이트 래퍼 green(task 모드: 설치·관련 시험·타입·린트), 인수 시험·`.github` diff 없음 | 쓰지 않음 | `ux-key-2` 모듈이 없을 때 `adr-0054-exports.test.ts` 가 red(가져오기 실패)인 것을 먼저 봄 | 테스트: `apps/web/test-support/__tests__/adr-0054-exports.test.ts`(14)<br>테스트 이름: 「%s 에 표의 이름마다 export 줄이 있다」, 「서비스 이름은 ko·en 판이 이미 쓰는 사이트 이름 문구(ui.json meta.brand)를 읽는다」 외<br>케이스 판단: 6절 심볼 export 줄과 실제 심볼의 값만 봄. 스텁의 동작은 TASK-2 가 바꾸므로 단언하지 않음<br>주석 문체: 한국어 평서문 |
 
+| 리뷰 반영 | 독립 리뷰 차단 0. 반영: 서버 자식 프로세스를 SIGINT·SIGTERM 에도 끔, 신호로 죽은 서버를 바로 실패로 봄, 픽스처 출력 JSON 해석 실패를 reject 로 보냄, 덤프 성공 판정에 파일 결과 통과와 ko 골든 셋 존재를 더함, 쓰기 전에 옛 골든 html 을 지움, `messages.ts` 머리 주석을 실제 import 에 맞춤. 반영 뒤 게이트 래퍼 green, `--check` 다섯 모두 「정규화 뒤 같다」, 확인 스크립트 종료 0. 쓰기 모드(`--source-commit`)는 B worktree 를 지운 뒤라 고친 판으로 다시 돌리지 않았다(가드 뒤 지우기 한 줄만 더함) | 쓰지 않음 | 해당 없음 | 남긴 지적: 태그 사이 공백 접기가 한 줄 안 공백 하나까지 지운다(6절 원문 「공백 접기」 대로 둠). 두 단 클래스 상수를 `ResultBody` 가 아직 쓰지 않는다(TASK-2 몫). 같은 폴더에서 `next dev` 를 둘 띄우면 막히는지 확인하지 못했다 |
+
 ## N. Notes
 
 ### 확인 기록

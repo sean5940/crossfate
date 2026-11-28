@@ -15,7 +15,7 @@
  */
 
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -52,9 +52,20 @@ async function render(outDir: string, sourceCommit: string): Promise<boolean> {
   process.env.PAID_SLOT_GOLDEN_SOURCE = sourceCommit;
   const runner = relative(REPO_ROOT, RUNNER).replaceAll("\\", "/");
   const vitest = await startVitest("test", [runner], { root: REPO_ROOT, run: true, watch: false, include: [runner] });
-  const failed = vitest === undefined || vitest.state.getCountOfFailedTests() > 0 || vitest.state.getFiles().length !== 1;
+  // 파일 수집 단계에서 실패하면 실패한 시험 수가 0 이라 파일 결과가 통과인지도 본다.
+  const files = vitest?.state.getFiles() ?? [];
+  const passed = vitest !== undefined && vitest.state.getCountOfFailedTests() === 0 && files.length === 1 && files[0]?.result?.state === "pass";
   await vitest?.close();
-  return !failed;
+  return passed && REQUIRED_FILES.every((name) => existsSync(join(outDir, name)));
+}
+
+/** V3 이 요구하는 ko 골든 셋이다. 하나라도 없으면 렌더 실패로 본다. */
+const REQUIRED_FILES = ["guide_card.ko.html", "pre_open.ko.html", "opened.ko.html"] as const;
+
+/** 쓰기 전에 폴더의 옛 골든을 지운다. 이번에 자리가 없는 경우의 옛 파일이 남지 않게 한다. */
+function clearGoldenDir(dir: string): void {
+  if (!existsSync(dir)) return;
+  for (const name of htmlFiles(dir)) rmSync(join(dir, name));
 }
 
 function htmlFiles(dir: string): string[] {
@@ -111,6 +122,7 @@ async function main(argv: readonly string[]): Promise<number> {
     console.error(`HEAD(${head}) 가 --source-commit(${sourceCommit}) 과 다르다. 기준 커밋의 worktree 에서 돌린다`);
     return 1;
   }
+  clearGoldenDir(OUT_DIR);
   if (!(await render(OUT_DIR, sourceCommit))) {
     console.error("골든 렌더가 실패했다");
     return 1;
