@@ -59,6 +59,8 @@ export interface AnalyticsEventParamMap {
   omikuji_saju_cta_view: { grade: OmikujiGrade };
   omikuji_saju_cta_click: { grade: OmikujiGrade };
   omikuji_shared_view: { grade: OmikujiGrade };
+  // 한국어 첫 화면의 뽑기 입구를 눌렀다(ADR-0055 2.2). 자리 값은 home 하나뿐이다.
+  omikuji_entry_click: { placement: "home" };
   // 출생 정보 입력을 시작한 사실만 보낸다. 매개변수는 없다. 보내는 코드는 뒤 task 가 둔다.
   calc_start: Record<never, never>;
 }
@@ -91,6 +93,7 @@ export const ANALYTICS_EVENT_PARAMS = {
   omikuji_saju_cta_view: ["grade"],
   omikuji_saju_cta_click: ["grade"],
   omikuji_shared_view: ["grade"],
+  omikuji_entry_click: ["placement"],
   calc_start: [],
 } as const satisfies Readonly<Record<AnalyticsEventName, readonly string[]>>;
 
@@ -126,6 +129,7 @@ export const ANALYTICS_EVENT_PARAM_VALUES: Readonly<
   omikuji_saju_cta_view: { grade: OMIKUJI_GRADES },
   omikuji_saju_cta_click: { grade: OMIKUJI_GRADES },
   omikuji_shared_view: { grade: OMIKUJI_GRADES },
+  omikuji_entry_click: { placement: ["home"] },
 };
 
 /** 값이 없어도 되는 허용 키. 값이 없으면 그 키만 빼고 보내며 값이 있으면 허용 값 안이어야 한다. */

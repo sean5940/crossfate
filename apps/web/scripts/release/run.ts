@@ -23,9 +23,10 @@ import { watchProduction, type WatchProbe } from "./watch.ts";
 /**
  * 운영 빌드가 읽고 빌드하는 셸이나 `.env.production` 에서 와야 하는 값이다. `NEXT_PUBLIC_SITE_URL` 은
  * 빌드 때 코드에 박힌다. 켜진 언어·스위치 셋(`ENABLED_LOCALES`·`GLOBAL_LAUNCH`·`GLOBAL_SALES`)은 비어도
- * 되는 값이라 필수에 넣지 않는다(`apps/web/.env.example`).
+ * 되는 값이라 필수에 넣지 않는다(`apps/web/.env.example`). `GA4_MEASUREMENT_ID` 가 없으면 운영 판에서
+ * 지표가 꺼지므로 필수다(ADR-0055 2.3). 꼴 검사는 `build.mjs` 가 부르는 `measurement-id-check.ts` 가 한다.
  */
-export const REQUIRED_BUILD_ENV: readonly string[] = ["NEXT_PUBLIC_SITE_URL"];
+export const REQUIRED_BUILD_ENV: readonly string[] = ["NEXT_PUBLIC_SITE_URL", "GA4_MEASUREMENT_ID"];
 
 /** `humanApprovals` 기본은 0 이다. */
 export interface ReleaseInput {

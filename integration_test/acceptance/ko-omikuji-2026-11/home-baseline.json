@@ -1,0 +1,60 @@
+{
+  "sourceCommit": "fe428a4070dd52163599189cac42542b6c0446db",
+  "locales": {
+    "ko": {
+      "cards": [
+        {
+          "key": "ux.epic_20261102.01.card_personal",
+          "text": "개인 운세성격부터 연애·일·돈까지 무료로 봐요›",
+          "href": "/birth"
+        },
+        {
+          "key": "ux.epic_20261102.01.card_group",
+          "text": "그룹 운세동료와 초대 링크 하나로 함께 봐요›",
+          "href": "/birth?start=group"
+        },
+        {
+          "key": "ux.epic_20261102.01.card_match",
+          "text": "궁합둘이서 봐요. 상대는 링크로 생년월일만 넣어요›",
+          "href": "/birth?start=match"
+        }
+      ],
+      "readingCountPresent": false,
+      "links": [
+        "/birth",
+        "/birth?start=group",
+        "/birth?start=match",
+        "/type",
+        "/system/saju",
+        "/system/thai",
+        "/system/western",
+        "/system/numerology",
+        "/birth"
+      ]
+    },
+    "en": {
+      "cards": [
+        {
+          "key": "ux.epic_20261102.01.card_personal",
+          "text": "Personal fortuneYour fortune from four readings, side by side›",
+          "href": "/en/birth"
+        },
+        {
+          "key": "ux.epic_20261102.01.card_match",
+          "text": "CompatibilityFor two. Your partner only adds a birth date from your link›",
+          "href": "/en/birth?start=match"
+        }
+      ],
+      "readingCountPresent": false,
+      "links": [
+        "/en/birth",
+        "/en/birth?start=match",
+        "/en/system/saju",
+        "/en/system/thai",
+        "/en/system/western",
+        "/en/system/numerology",
+        "/en/birth"
+      ]
+    }
+  }
+}

@@ -1,10 +1,12 @@
 /**
  * 메인 대시보드. 소개 제목, 안내 한 줄, 결과 수 줄(있을 때만), 기능 카드 목록 순으로 그린다.
+ * 한국어면 카드 목록 다음에 오늘의 운세 입구 묶음을 둔다(ADR-0055 2.1).
  */
 import { TrackOnMount } from "@/components/analytics/TrackOnMount";
 import type { AppLocale } from "@/i18n/config";
 import { HOME_CARDS, homeCardHref } from "./home-cards";
 import { HomeCardLink } from "./HomeCardLink";
+import { HomeOmikujiEntry } from "./HomeOmikujiEntry";
 import { formatReadingCountNumber, type HomeMessages } from "./messages";
 
 export interface HomeDashboardProps {
@@ -78,6 +80,7 @@ export function HomeDashboard({ locale, messages, readingCount, groupOpen = true
           );
         })}
       </ul>
+      <HomeOmikujiEntry locale={locale} />
       <TrackOnMount event="home_view" params={{ layout: "dashboard" }} />
     </div>
   );

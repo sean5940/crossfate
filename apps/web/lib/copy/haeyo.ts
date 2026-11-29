@@ -10,6 +10,7 @@ import { AD_UNLOCK_MESSAGES_KO } from "../../components/ad-unlock/messages";
 import { CHECKOUT_LEGAL_MESSAGES_HAEYO_KO } from "../../components/open-step/legal-editions";
 import { OPEN_STEP_CHECKOUT_MESSAGES_KO } from "../../components/open-step/checkout-messages";
 import { HOME_MESSAGES_KO } from "../../components/home/messages";
+import { HOME_OMIKUJI_ENTRY_COPY_KO } from "../../components/home/omikuji-entry";
 import {
   OMIKUJI_DRAW_COPY_KO,
   OMIKUJI_RESULT_COPY_KO,
@@ -245,6 +246,7 @@ export async function listKoreanScreenSentences(): Promise<readonly ScreenSenten
     if (line.lang === "ko") collect(out, "apps/web/i18n/blocked.json", `lines[${index}].text`, "", line.text);
   });
   collect(out, "apps/web/components/home/messages.ts", "HOME_MESSAGES_KO", "", HOME_MESSAGES_KO);
+  collect(out, "apps/web/components/home/omikuji-entry.ts", "HOME_OMIKUJI_ENTRY_COPY_KO", "", HOME_OMIKUJI_ENTRY_COPY_KO);
   collect(out, "apps/web/components/start-intent/messages.ts", "START_INTENT_MESSAGES.ko", "", START_INTENT_MESSAGES.ko);
   collect(out, TYPE_PAGE_SOURCE, "TYPE_PAGE_COPY_KO", "", TYPE_PAGE_COPY_KO);
   collect(out, TYPE_PAGE_SOURCE, "TYPE_PAGE_UI_COPY_KO", "", TYPE_PAGE_UI_COPY_KO);
