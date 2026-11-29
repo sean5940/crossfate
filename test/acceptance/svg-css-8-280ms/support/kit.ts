@@ -18,7 +18,7 @@ import { act, cleanup } from "@testing-library/react";
 import { expect, vi } from "vitest";
 
 import { SHAKE_TARGET_BASE } from "@/components/omikuji/gauge";
-import { HOLD_ADVANCE_MS, type AnimateCall } from "@/test-support/omikuji";
+import type { AnimateCall } from "@/test-support/omikuji";
 
 import { T0 } from "../../epic-20261119/support/constants";
 import {
@@ -162,7 +162,8 @@ export async function confirmShake(root: HTMLElement, clock: DrawWorld["clock"])
 
 /** 「꾹 눌러 뽑기」: `HOLD` 를 눌러 발급 요청이 나갈 때까지 시계를 옮기고 뗀다. 확정 시각 `t0` 를 낸다. */
 export async function confirmHold(root: HTMLElement, clock: DrawWorld["clock"]): Promise<number> {
-  const t0 = await holdUntilIssued(one(root, HOLD, "꾹 눌러서 뽑기 버튼"), clock, HOLD_ADVANCE_MS - 200);
+  // 앞의 `HOLD_MS - 150` 은 한 번에 옮기고 이후는 1ms 씩 옮겨 요청이 나가는 순간을 잰다(독립 상수 기준).
+  const t0 = await holdUntilIssued(one(root, HOLD, "꾹 눌러서 뽑기 버튼"), clock, HOLD_MS - 150);
   await flushMount();
   return t0;
 }

@@ -166,11 +166,14 @@ describe("TC-svg-css-8-280ms-007 센서 값이 요청·이벤트에 없다", () 
     // (가)
     await press(one(panel.container, SHAKE_START, "흔들기 시작 버튼"));
     sendMotion(BAIT.map((sample) => motionSample(sample)));
+    // 흔드는 동안의 패널 data-* 도 모은다. 패널을 내린 뒤에는 산통 요소가 문서에 없다.
+    const panelData = dataValues();
     feedShake(2 * SHAKE_TARGET_BASE);
     const fed = shakeAmps(2 * SHAKE_TARGET_BASE);
     const fedDecimals = [...new Set([...fed.flatMap((s) => [s.x, s.y, s.z]), Number(SENSOR_MARKS[2])].filter((n) => !Number.isInteger(n)).map((n) => String(Math.abs(n))))];
     await flush(2);
     await advanceMs(SETTLE);
+    panelData.push(...dataValues());
     const route = routeOnce("(가)");
     unmountPanel();
 
@@ -186,7 +189,7 @@ describe("TC-svg-css-8-280ms-007 센서 값이 요청·이벤트에 없다", () 
       session: storageValues(window.sessionStorage),
       local: storageValues(window.localStorage),
       cookie: document.cookie,
-      data: dataValues(),
+      data: [...panelData, ...dataValues()],
     });
 
     const soft = softChecks();

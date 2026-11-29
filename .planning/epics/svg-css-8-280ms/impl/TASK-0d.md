@@ -51,6 +51,10 @@ superseded-by: null
 |---|---|---|---|---|
 | 커밋 1 (기준 파일·도움 모듈·도우미·TC 열·env) | V1 충족 · `corepack pnpm test test/acceptance/svg-css-8-280ms` 에서 TC-001~006·009 실패(모두 `AssertionError`), TC-007·008·010 통과, env 5건 통과·건너뜀 0. V2 충족 · TC 별 첫 실패 단언은 PR 본문 표. 각 TC 머리 단언(독립 상수·`stubAnimate`·`rotationDeg` 성질·기준 파일 꼴)은 통과한다. V3 충족 · `sourceCommit` = `git merge-base epic/svg-css-8-280ms origin/main` = `d18a17a0c9e6eef80b3c3dc7914b036feb8326b9`, 이 브랜치의 덤프가 기준 파일과 깊게 같다(TC-008 통과). V4 충족 · `git diff --name-only epic/svg-css-8-280ms` 가 `test/acceptance/svg-css-8-280ms/`·`impl/TASK-0d.md` 만 낸다. V5 는 게이트 래퍼 결과로 본다 | 사용 안 함(qmd MCP 연결 실패. 파일 단위 읽기와 단일 경로 grep 으로 좌표를 잡았다) | 해당 없음(스텁 위 red-first 시험이라 구현이 없다). 대신 TC-007 이 green 인 것을 실제 관측(`omikuji_draw` 1건)으로 확인했다 | 테스트: `test/acceptance/svg-css-8-280ms/tc-001-live-tilt.test.tsx`, `tc-002-stick-pull.test.tsx`, `tc-003-paper-unfold.test.tsx`, `tc-004-motion-budget.test.tsx`, `tc-005-reduced-motion.test.tsx`, `tc-006-hold-fallback.test.tsx`, `tc-007-sensor-privacy.test.tsx`, `tc-008-disclaimer-baseline.test.tsx`, `tc-009-draw-page-view.test.tsx`, `tc-010-prior-acceptance.test.ts`, `env.test.ts`, `env.test.tsx`<br>테스트 이름: TC-svg-css-8-280ms-001~010 각 하나, env: 다섯<br>케이스 판단: TC 마다 관측 항목을 `softChecks`·`runSteps` 로 묶어 앞 항목이 실패해도 뒤 항목을 본다<br>모킹: `server-only`·`@/lib/__tests__/sqliteD1`·`next/font/local`·`next/headers`·`next/navigation`(TC-009 는 `draw-store` 홀더도). 앞 증분 jsdom 인수 시험과 같은 대체<br>주석 문체: 한국어 평서문 |
 
+| 커밋 2 (리뷰 반영) | V1·V2 다시 확인 · 같은 명령에서 TC-001~006·009 단언 실패, TC-007·008·010·env 통과. 게이트 래퍼 green | 사용 안 함 | 해당 없음 | 테스트: 커밋 1 과 같은 파일<br>테스트 이름: 커밋 1 과 같다<br>케이스 판단: 리뷰가 짚은 약한 단언을 조였다. TC-002 는 막대 `animate` 호출을 pull 단계 프레임마다 다시 센다. TC-007 은 패널을 내리기 전 `data-*` 도 모은다. TC-002 의 같은 출처 판정이 `//` 로 시작하는 주소를 밖으로 본다. TC-003 은 겹 노드를 읽는 시점마다 다시 찾고 (1) 을 관측별로 나눴다. TC-005 는 `STRONG` 다섯을 다 보낸다. `confirmHold` 는 구현 쪽 `HOLD_ADVANCE_MS` 대신 독립 상수 `HOLD_MS - 150` 으로 앞당긴다<br>모킹: 커밋 1 과 같다<br>주석 문체: 한국어 평서문 |
+
+리뷰가 짚은 TC-003 「(다) 시점에 FOLD3 호출이 0건인지」 는 테스트 계획 원문에 없는 관측이라 더하지 않았다.
+
 기준 파일은 임시 탐침 시험(커밋하지 않음, `git add` 뒤 `git rm -f` 로 지움)으로 이 브랜치(B 위 TASK-0a 머지본)에서 한 번 뽑았다. TASK-0a 는 바닥 안내·동의 띠를 바꾸지 않아 B 와 같은 값이다.
 
 ## N. Notes

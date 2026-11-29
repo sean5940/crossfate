@@ -14,9 +14,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { stubAnimate, type AnimateCall } from "@/test-support/omikuji";
 
 import { installResizeObserverStub, resetResizeObserverStub } from "../epic-20261102/support/consent-render";
-import { PROD_ORIGIN, advanceMs, advanceTo, flushMount, recordFetch, renderPanel, resetWidgetWorld, runSteps, softChecks } from "../epic-20261119/support/kit";
+import { PROD_ORIGIN, advanceTo, flushMount, recordFetch, renderPanel, resetWidgetWorld, runSteps, softChecks } from "../epic-20261119/support/kit";
 
-import { BUCKET, MIN_SHAKE, PULL_FULL, SETTLE, STICK, animOn, confirmHold, confirmShake, countKey, firstKey, openDrawWorld, translateYOf } from "./support/kit";
+import { BUCKET, FRAME, MIN_SHAKE, PULL_FULL, SETTLE, STICK, animOn, confirmHold, confirmShake, countKey, firstKey, openDrawWorld, tick, translateYOf } from "./support/kit";
 
 vi.mock("server-only", async () => (await import("../epic-20261119/support/modules")).serverOnlyModule);
 vi.mock("@/node_modules/server-only/index.js", async () => (await import("../epic-20261119/support/modules")).serverOnlyModule);
@@ -81,6 +81,7 @@ function watchAssets(): { urls(): string[]; scriptSrcs(): string[]; stop(): void
 
 /** 같은 출처(`http://localhost`·`https://crossfate.app`·상대 경로)인가. */
 function sameOrigin(url: string): boolean {
+  if (url.startsWith("//")) return false;
   return !/^[a-z]+:\/\//i.test(url) || /^https?:\/\/(localhost|crossfate\.app)(:\d+)?\//i.test(url);
 }
 
@@ -119,20 +120,30 @@ async function runInput(kind: "shake" | "hold", label: string): Promise<void> {
   await advanceTo(t0 + MIN_SHAKE);
   const stage = firstKey(root, BUCKET)?.getAttribute("data-stage") ?? null;
   const stickInPull = countKey(root, STICK);
-  const stickCalls = animOn(anim.calls, firstKey(root, STICK));
+  let stickCalls = animOn(anim.calls, firstKey(root, STICK));
   videos += root.ownerDocument.querySelectorAll("video").length;
 
-  // (다)
-  await advanceMs(PULL_FULL + SETTLE);
+  // (다) pull 단계가 이어지는 동안 프레임마다 막대 요소의 animate 호출을 다시 센다.
+  for (let waited = 0; waited < PULL_FULL + SETTLE; waited += FRAME) {
+    if (firstKey(root, BUCKET)?.getAttribute("data-stage") === "pull") {
+      const now = animOn(anim.calls, firstKey(root, STICK));
+      if (now.length > stickCalls.length) stickCalls = now;
+    }
+    await tick(FRAME);
+  }
   videos += root.ownerDocument.querySelectorAll("video").length;
 
-  soft.check(`${label} (1)`, () => {
+  soft.check(`${label} (1) 확정 직후`, () => {
     expect(stickAtConfirm, `${label} (1) 확정 직후 막대 수`).toBe(0);
+  });
+  soft.check(`${label} (1) 단계`, () => {
     expect(stage, `${label} (1) t0+${MIN_SHAKE} 통의 data-stage`).toBe("pull");
-    expect(stickInPull, `${label} (1) pull 단계 막대 수`).toBe(1);
+  });
+  soft.check(`${label} (1) 막대 수`, () => {
+    expect(stickInPull, `${label} (1) t0+${MIN_SHAKE} 막대 수`).toBe(1);
   });
   soft.check(`${label} (2)`, () => {
-    expect(stickCalls.length, `${label} (2) pull 단계 막대 요소의 animate 호출 수`).toBe(1);
+    expect(stickCalls.length, `${label} (2) pull 단계 동안 막대 요소의 animate 호출 수`).toBe(1);
   });
   soft.check(`${label} (3)`, () => {
     const shape = pullShape(stickCalls[0]);

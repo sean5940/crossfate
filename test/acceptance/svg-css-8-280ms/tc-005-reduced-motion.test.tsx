@@ -65,8 +65,8 @@ vi.mock("@/node_modules/next/navigation.js", async (importOriginal) => ({
 
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 
-/** TC-001 의 강한 표본 가운데 셋이다(테스트 안 독립 상수). */
-const STRONG3 = [{ x: 17 }, { x: -18 }, { x: 20 }];
+/** TC-001 의 강한 표본이다(테스트 안 독립 상수). */
+const STRONG3 = [{ x: 17 }, { x: -18 }, { x: 20 }, { x: -19 }, { x: 18 }];
 /** 막대가 선 자리(테스트 안 독립 상수, DESIGN.md motion PULL_RISE_PX 52). */
 const STAND = "translateY(-52px)";
 

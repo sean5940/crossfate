@@ -84,6 +84,12 @@ interface Snapshot {
   counts: Record<"grade" | "reading" | "save" | "share", number>;
 }
 
+/** 읽은 시점마다 다시 찾은 겹 노드 가운데 어느 하나에라도 걸린 `animate` 호출이다. 겹을 다시 만들어도 놓치지 않으려는 것이다. */
+function callsOn(calls: Parameters<typeof animOn>[0], nodes: ReadonlyArray<HTMLElement | null>): ReturnType<typeof animOn> {
+  const picked = new Set(nodes.flatMap((node) => animOn(calls, node)));
+  return calls.filter((call) => picked.has(call));
+}
+
 function snap(): Snapshot {
   const art = firstKey(document, ART);
   return {
@@ -137,25 +143,31 @@ describe("TC-svg-css-8-280ms-003 화선지 판이 두 겹을 펼친다", () => {
     // (다)
     await tick(FRAME);
     const afterFrame = snap();
-    const fold2Calls = animOn(anim.calls, atMount.fold2El);
+    const fold2Calls = callsOn(anim.calls, [atMount.fold2El, afterFrame.fold2El]);
     // (라)
     await tick(FOLD);
     const afterFirst = snap();
-    const fold3Calls = animOn(anim.calls, atMount.fold3El);
+    const fold3Calls = callsOn(anim.calls, [atMount.fold3El, afterFrame.fold3El, afterFirst.fold3El]);
     // (마)
     await tick(FOLD + FRAME);
     const atEnd = snap();
 
     const soft = softChecks();
-    soft.check("(1)", () => {
+    soft.check("(1) 판", () => {
       expect(atMount.paper, "(1) 렌더 직후 data-paper").toBe("folded");
+    });
+    soft.check("(1) 겹", () => {
       expect([atMount.fold2, atMount.fold3], "(1) 렌더 직후 겹 Key 수").toEqual([1, 1]);
       for (const el of [atMount.fold2El, atMount.fold3El]) {
         expect(el?.getAttribute("aria-hidden"), "(1) 겹의 aria-hidden").toBe("true");
         expect((el?.textContent ?? "").trim(), "(1) 겹의 글자").toBe("");
       }
+    });
+    soft.check("(1) 등급", () => {
       expect(atMount.shown.grade, "(1) 렌더 직후 등급 보임").toBe(true);
       expect(atMount.gradeText, "(1) 등급 글자").toBe(GRADE_NAMES.daeun);
+    });
+    soft.check("(1) 풀이", () => {
       expect(atMount.shown.reading, "(1) 렌더 직후 풀이 숨김").toBe(false);
     });
     soft.check("(5)", () => {
