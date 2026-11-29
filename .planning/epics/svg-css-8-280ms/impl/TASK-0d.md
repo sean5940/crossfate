@@ -57,6 +57,13 @@ superseded-by: null
 
 기준 파일은 임시 탐침 시험(커밋하지 않음, `git add` 뒤 `git rm -f` 로 지움)으로 이 브랜치(B 위 TASK-0a 머지본)에서 한 번 뽑았다. TASK-0a 는 바닥 안내·동의 띠를 바꾸지 않아 B 와 같은 값이다.
 
+배정 TC 미리보기(`tc_preview.py`)는 TC 열 개를 모두 기대대로 판정했다(001~006·009 `assertion_red`, 007·008·010 green). 그래도 `TC_PREVIEW=red reason=red_first_missing` 로 끝났다. 인수 시험 밖 나머지 실행에서 9건이 실패해서다. 9건 모두 epic root `398f54c7` 의 깨끗한 worktree 에서도 같은 이름으로 실패한다(base red). 이 PR 은 `test/acceptance/svg-css-8-280ms/` 와 이 문서만 바꿔 그 시험이 import 할 수 없다.
+
+| 시험 파일 | testcase | base `398f54c7` | 이 가지 | 실패 사유 |
+|---|---|---|---|---|
+| `scripts/i18n/check-locale.test.mjs` | 번역 파일 > ar·en·id·ja·th·vi·zh-hans·zh-hant 는 기준본과 키·자리 표시·태그가 같고 한글이 남지 않는다(8건) | 실패 | 실패 | `<locale>/home-omikuji-entry.json: 파일 없음` |
+| `apps/web/lib/__tests__/messageKeys.test.ts` | 문구 파일 키 짝 점검 > 저장소의 한국어 문구 키가 영어 문구에 모두 있고 영어 값에 빈 문자열이 없다 | 실패 | 실패 | `home-omikuji-entry.homeOmikujiEntry.lead`·`.link` 가 영어 문구에 없다 |
+
 ## N. Notes
 
 - TC-010 은 자식 vitest 로 `test/acceptance/epic-20261119-i2` 를 돌린다. 이 세션에서 통과했다(디렉터리 17건 이상, 실패 0).
