@@ -66,5 +66,6 @@ superseded-by: null
 
 ## N. Notes
 
+- 다시 연 판(2026-11-29, 하네스 자동 1/2) 확인: `tc_preview.py --base origin/epic/svg-css-8-280ms` 가 TC 열 개를 앞 판과 똑같이 판정했다(001~006·009 `assertion_red`, 007·008·010 green, 불러오기 오류 0). `red_first_missing` 의 원인은 위 표의 9건뿐이다. `origin/main`(`d18a17a0`) 에도 `apps/web/i18n/<locale>/home-omikuji-entry.json` 이 `ko` 판만 있고 나머지 여덟 언어 판이 없다. 그래서 main 의 CIC-0001 단위 시험부터 red 다. 이것을 고치려면 `apps/web/i18n/` 번역 파일을 더해야 한다. 그 경로는 엔지니어 소유라 QA task 가 바꾸면 `scope_violation` 이다. 이 task 의 시험 코드는 바꾸지 않았다.
 - TC-010 은 자식 vitest 로 `test/acceptance/epic-20261119-i2` 를 돌린다. 이 세션에서 통과했다(디렉터리 17건 이상, 실패 0).
 - 처음 덤프 탐침이 jsdom 에서 `new URL(상대, import.meta.url)` 로 파일 경로를 만들다 던졌다. jsdom 의 `URL` 이 `import.meta.url` 을 기준으로 받지 못해서다. 탐침만의 문제라 저장소 루트 기준 경로로 바꿨다.
