@@ -74,9 +74,9 @@ const E_BUCKET = "ux.epic_20261119_i2.01.bucket";
 const E_FAIL = "ux.epic_20261119_i2.01.fail_message";
 const E_SOLD = "ux.epic_20261119_i2.01.sold_out_message";
 
-/** 시험 시간표(독립 계산). 최소 흔들림은 네 번이고 한 번이 280ms 다. 막대는 560ms 올라와 700ms 머문다. */
-const MIN_SHAKE = 4 * 280;
-const PULL_TOTAL = 560 + 700;
+/** 시험 시간표(독립 계산). 최소 흔들림은 두 번이고 한 번이 280ms 다. 막대는 660ms 올라와 160ms 머문다(ADR-0056 6절, 앞 판 4번·560ms·700ms). */
+const MIN_SHAKE = 2 * 280;
+const PULL_TOTAL = 660 + 160;
 /** 실패 경우에 시계를 넉넉히 앞당기는 여유다. */
 const SETTLE = 5000;
 
@@ -162,8 +162,8 @@ async function expectNoMove(run: Run, soft: SoftChecks, label: string, messageKe
 describe("TC-epic-20261119-i2-014 연출이 끝난 뒤 결과 주소로 이동", () => {
   it("TC-epic-20261119-i2-014 뽑기를 확정하면 연출이 끝난 뒤에 결과 주소로 한 번 이동하고 오류·끊김·소진에서는 이동하지 않는다", async () => {
     // 머리: 이 TC 가 쓰는 독립 상수와 앞 증분 값의 성질
-    expect(MIN_SHAKE, "머리: MIN_SHAKE = 4 × 280").toBe(1120);
-    expect(PULL_TOTAL, "머리: PULL_TOTAL = 560 + 700").toBe(1260);
+    expect(MIN_SHAKE, "머리: MIN_SHAKE = 2 × 280").toBe(560);
+    expect(PULL_TOTAL, "머리: PULL_TOTAL = 660 + 160").toBe(820);
     expect(SETTLE, "머리: SETTLE").toBe(5000);
     expect(Number.isInteger(HOLD_ADVANCE_MS) && HOLD_ADVANCE_MS > 0, "머리: HOLD_ADVANCE_MS 는 양의 정수").toBe(true);
     expect(Number.isInteger(SHAKE_TARGET_BASE) && SHAKE_TARGET_BASE >= 1, "머리: SHAKE_TARGET_BASE 는 1 이상의 정수").toBe(true);

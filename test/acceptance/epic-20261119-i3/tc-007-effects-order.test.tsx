@@ -83,9 +83,9 @@ const E_BUCKET = "ux.epic_20261119_i2.01.bucket";
 const E_HOLD = "ux.epic_20261119_i2.01.hold_draw";
 const E_SOUND = "ux.epic_20261119_i2.01.sound_toggle";
 
-/** 시험 시간표(독립 계산)다. 최소 흔들림은 네 번이고 한 번이 280ms 다. 막대는 560ms 올라와 700ms 머문다. */
-const MIN_SHAKE = 4 * 280;
-const PULL_TOTAL = 560 + 700;
+/** 시험 시간표(독립 계산)다. 최소 흔들림은 두 번이고 한 번이 280ms 다. 막대는 660ms 올라와 160ms 머문다(ADR-0056 6절, 앞 판 4번·560ms·700ms). */
+const MIN_SHAKE = 2 * 280;
+const PULL_TOTAL = 660 + 160;
 /** 움직임 줄이기의 막대 단계 길이다. */
 const PULL_REDUCED = 700;
 /** 결과 단계 뒤에 시계를 더 앞당기는 안전 여유다. */
@@ -182,8 +182,8 @@ function expectAtReplace(run: Run, soft: SoftChecks, label: string): void {
 describe("TC-epic-20261119-i3-007 효과 순서", () => {
   it("TC-epic-20261119-i3-007 연출이 끝나기 전에는 남은 횟수 갱신·효과·발급 표시·이동이 없고 이동이 불리는 순간에는 셋이 이미 한 번씩 끝나 있으며 결과 화면에서 omikuji_draw 가 한 번 나간다", async () => {
     // 머리: 이 TC 가 쓰는 독립 상수와 대역의 성질
-    expect(MIN_SHAKE, "머리: MIN_SHAKE = 4 × 280").toBe(1120);
-    expect(PULL_TOTAL, "머리: PULL_TOTAL = 560 + 700").toBe(1260);
+    expect(MIN_SHAKE, "머리: MIN_SHAKE = 2 × 280").toBe(560);
+    expect(PULL_TOTAL, "머리: PULL_TOTAL = 660 + 160").toBe(820);
     expect(PULL_REDUCED, "머리: 움직임 줄이기 막대 단계").toBe(700);
     expect(SETTLE, "머리: SETTLE").toBe(5000);
     expect(Number.isInteger(HOLD_ADVANCE_MS) && HOLD_ADVANCE_MS > 0, "머리: HOLD_ADVANCE_MS 는 양의 정수").toBe(true);

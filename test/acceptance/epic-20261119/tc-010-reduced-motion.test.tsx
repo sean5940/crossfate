@@ -69,7 +69,7 @@ const E_STICK = "ux.epic_20261119_i2.01.pulled_stick";
 const E_WAIT = "ux.epic_20261119_i2.01.waiting_message";
 const E_HOLD = "ux.epic_20261119_i2.01.hold_draw";
 
-/** 막대가 머무는 시간(독립 값)이다. 움직임 줄이기에서는 올라오는 시간 없이 이 시간만 있다. */
+/** 움직임 줄이기에서 막대가 머무는 시간(독립 값)이다. 올라오는 시간 없이 이 시간만 있다. ADR-0056 6절이 이 값을 `REDUCED_HOLD_MS` 칸으로 옮겼다. */
 const PULL_HOLD = 700;
 
 interface Run {
@@ -157,8 +157,8 @@ function expectMovedToResult(soft: SoftChecks, label: string): void {
 
 describe("TC-epic-20261119-010 움직임 줄이기 연출", () => {
   it("TC-epic-20261119-010 움직임 줄이기에서는 이동 애니메이션이 없고 응답이 오면 바로 막대 하나가 보이다 결과 화면으로 간다", async () => {
-    // 머리: 막대가 머무는 시간
-    expect(STAGE_MOTION.PULL_HOLD_MS, "머리: 막대가 머무는 시간").toBe(PULL_HOLD);
+    // 머리: 움직임 줄이기에서 막대가 머무는 시간
+    expect(STAGE_MOTION.REDUCED_HOLD_MS, "머리: 움직임 줄이기에서 막대가 머무는 시간").toBe(PULL_HOLD);
     expect(Number.isInteger(HOLD_ADVANCE_MS) && HOLD_ADVANCE_MS > 0, "머리: HOLD_ADVANCE_MS 는 양의 정수").toBe(true);
 
     await runSteps(
