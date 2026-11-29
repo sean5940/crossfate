@@ -125,9 +125,10 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
   // 처음부터 소진으로 연 화면은 앞 상태도 소진이라 포커스를 옮기지 않는다.
   const prevPhase = useRef<DrawPhase>(state.phase);
   const lastLinkRef = useRef<HTMLAnchorElement>(null);
-  // 흔드는 동안의 기울기(ADR-0056 2.1·2.2). 각도는 산통 Key 요소의 인라인 스타일과 이 ref 들에만 두고 상태로 올리지 않는다.
+  // 흔드는 동안의 기울기(ADR-0056 2.1·2.2). 표본마다 바뀌는 각도는 산통 Key 요소의 인라인 transform 과 이 ref 들에만 두고 상태로 올리지 않는다.
+  // 상태로 두는 것은 확정 때 정한 흔들림 각도 하나다. 정수 도로 접어 --shake-angle 로만 넘긴다.
   const bucketRef = useRef<HTMLDivElement>(null);
-  const tiltHistory = useRef(createTiltHistory());
+  const [tiltHistory] = useState(createTiltHistory);
   const lastDegRef = useRef(0);
   const lastActiveRef = useRef<number | null>(null);
   const [shakeAngleDeg, setShakeAngleDeg] = useState<number>(TILT_MOTION.HOLD_SHAKE_DEG);
@@ -155,7 +156,7 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
       lastActiveRef.current = now;
       deg = liveTiltDeg(sample, lastDegRef.current);
       bucket.style.removeProperty("--tilt-follow");
-    } else if (restDue(lastActiveRef.current, now)) {
+    } else if (lastDegRef.current !== 0 && restDue(lastActiveRef.current, now)) {
       deg = 0;
       bucket.style.setProperty("--tilt-follow", `${TILT_MOTION.REST_MS}ms`);
     } else {
@@ -163,10 +164,19 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
     }
     bucket.style.transform = `rotate(${deg.toFixed(2)}deg)`;
     lastDegRef.current = deg;
-    tiltHistory.current.push(now, deg);
-  }, []);
+    tiltHistory.push(now, deg);
+  }, [tiltHistory]);
 
   useShakeSensor(state.phase === "shaking", onShake, onSilent, onSample);
+
+  // 센서가 끊기거나 거부돼 흔들기를 그만두면 통을 바로 세운다. 확정 때는 아래 begin 자리에서 따로 지운다.
+  useEffect(() => {
+    if (state.phase === "shaking") return;
+    bucketRef.current?.style.removeProperty("transform");
+    bucketRef.current?.style.removeProperty("--tilt-follow");
+    lastDegRef.current = 0;
+    lastActiveRef.current = null;
+  }, [state.phase]);
 
   useEffect(() => {
     dispatch({ event: { type: "sensor_detected", support: motionSupport(window) } });
@@ -194,7 +204,7 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
       beganKey.current = state.requestKey;
       shakeStartedAt.current = performance.now();
       // 확정 직전 기울기를 흔들림 각도로 이어받고 손으로 준 기울기는 지워 흔들림 키프레임에 넘긴다(ADR-0056 2.2).
-      setShakeAngleDeg(confirmShakeAngleDeg(input, tiltHistory.current.peakWithin(shakeStartedAt.current)));
+      setShakeAngleDeg(Math.round(confirmShakeAngleDeg(input, tiltHistory.peakWithin(shakeStartedAt.current))));
       bucketRef.current?.style.removeProperty("transform");
       bucketRef.current?.style.removeProperty("--tilt-follow");
       lastDegRef.current = 0;

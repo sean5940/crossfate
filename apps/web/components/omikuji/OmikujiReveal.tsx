@@ -5,7 +5,7 @@
  *
  * 서버 렌더와 첫 클라이언트 렌더는 늘 펼친 판(`open`)이다. 새로고침·저장한 주소·스크립트 없음은 펼친 판을 받는다.
  * 막 뽑은 그 탭에서 넘어왔을 때만 첫 칠하기 전에 접힌 판(`folded`)으로 바꾸고 다음 프레임부터 두 겹을 차례로 펼친다.
- * 상태 바뀜은 타이머가 끈다. `animate` 가 없는 브라우저는 움직임 없이 같은 차례로 펼친 판에 닿는다.
+ * 상태는 타이머가 바꾼다. `animate` 가 없는 브라우저는 움직임 없이 같은 차례로 펼친 판에 닿는다.
  * 움직이는 속성은 transform·clip-path·opacity 셋뿐이다.
  */
 
@@ -83,7 +83,12 @@ export function OmikujiRevealProvider(props: OmikujiRevealProviderProps): JSX.El
       const fresh = takeFreshUnfold(resultPath, storage);
       decided.current = { path: resultPath, initial: initialPaperState({ fresh, reducedMotion: prefersReduced(matchMedia) }) };
     }
-    if (decided.current.initial !== "folded") return;
+    if (decided.current.initial !== "folded") {
+      // 펼치는 중에 다른 결과로 옮겨 오면 앞 결과의 접힌 상태가 남지 않게 펼친 판으로 돌린다.
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- 경로가 바뀐 커밋에서 한 번 맞춘다. 이미 open 이면 React 가 다시 그리지 않는다
+      setPhase((prev) => (prev.state === "open" ? prev : { state: "open", start: [] }));
+      return;
+    }
     // 펼친 판이 한 번 보였다 접히는 깜빡임이 없도록 첫 칠하기 전에 접는다.
     // eslint-disable-next-line react-hooks/set-state-in-effect -- 새 발급 표시는 브라우저 저장소에만 있어 서버 렌더와 같은 open 으로 그린 뒤 첫 칠하기 전에 한 번 맞춘다
     setPhase({ state: "folded", start: [] });
