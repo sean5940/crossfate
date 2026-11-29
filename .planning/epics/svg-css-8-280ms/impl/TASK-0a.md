@@ -26,6 +26,7 @@ superseded-by: null
   - `motionSample` 의 반환 타입이 6절 이름 `MotionSample` 과 다르다. 6절이 적은 `MotionSample` 은 `gauge.ts:13` 의 평평한 `{ x, y, z }` 라서 `window.dispatchEvent` 에 넘길 수 없다. 기본 갈래(같은 파일 6절 「확인 2(시험 도움)」)대로 `devicemotion` 이벤트 꼴을 내고 그 타입을 `DeviceMotionSample` 로 export 했다(`apps/web/test-support/omikuji.ts`).
 - 남은 위험:
   - `@/test-support/omikuji` 를 jsdom 시험에서 불러오면 그 모듈이 import 하는 `@/lib/__tests__/sqliteD1` 이 불러오는 순간 `The URL must be of scheme file` 로 던진다. 인수 시험은 `vi.mock("@/lib/__tests__/sqliteD1", …)` 로 이를 피한다(예: `test/acceptance/epic-20261119/tc-009-stage-timeline.test.tsx:53`). TASK-0d 가 시험 도움 셋을 쓸 때도 같은 대체가 있어야 한다. 이 task 의 export 시험도 같은 대체를 둔다.
+  - `motionSample` 은 이벤트를 내고 `shake-tilt.ts` 함수는 `gauge.ts` 의 평평한 `MotionSample` 을 받는다. TASK-1 의 기울임 시험(세기 경계 m 2·18·10)은 함수에 넘길 평평한 표본을 따로 만든다. `motionSample` 은 화면에 센서 이벤트를 보낼 때 쓴다.
   - 확인 기록의 시간 값 시험 목록에 S4a 목록 밖 파일 하나(`test/acceptance/epic-20261119-i2/tc-017-reduced-motion-effects.test.tsx`)가 더 나왔다. 고치는 일은 TASK-2(QA) 몫이다.
 
 | 미결 사안 | 대기처 | 필요한 조치 |
@@ -108,8 +109,9 @@ S4a 가 더 본 파일(`context/TASK-0a.md` 5절)은 모두 위 두 표에 들�
 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
-| 1 (확인 기록) | V4 충족 · 위 「확인 기록」 8줄과 시간 값 시험 두 표 | 사용 안 함(qmd MCP 연결 실패. 파일 단위 grep 으로 좌표를 잡았다) | 해당 없음(문서) | 해당 없음 |
-| 2·3·4 (스텁·시험 도움·export 시험, 커밋 1개) | V2 충족 · `gate_verify.sh --only apps/web/test-support/__tests__/adr-0056-exports.test.ts` green(23건, 건너뜀 0). V3·V5 는 PR 전 `git diff` 로 확인 | 사용 안 함 | 시험 도움 셋을 넣기 전에 같은 시험을 돌려 9건 red(`motionSample is not a function` 등)를 봤다 | 테스트: `apps/web/test-support/__tests__/adr-0056-exports.test.ts`<br>테스트 이름: ADR-0056 6절 공개 이름(export 줄·겹침·클라이언트 경계·함수 여부·시그니처), ADR-0056 실제 상수의 값(5건), 시험 도움 stubAnimate(2건)·rotationDeg(2건)·motionSample(3건)<br>케이스 판단: 스텁 반환값은 단언하지 않는다(task V2). 시험 도움은 TC 머리 단언이 기대는 성질만 본다<br>모킹: `@/lib/__tests__/sqliteD1` 하나(jsdom 에서 불러오는 순간 던져서)<br>주석 문체: 한국어 평서문 |
+| `2d741b4a` (shake-tilt·paper-unfold 스텁) | V5 범위 안 · 게이트 래퍼 green | 사용 안 함(qmd MCP 연결 실패. 파일 단위 grep 으로 좌표를 잡았다) | 해당 없음(스텁) | 아래 export 시험이 본다 |
+| `08333cd0` (draw-stage export·ux-key·새 컴포넌트 둘) | V3 충족 · `git diff --stat` 대상 파일 출력 빈 값, `draw-stage.ts` 지운 줄 0 | 사용 안 함 | 해당 없음(스텁) | 아래 export 시험이 본다 |
+| 마지막 커밋 (시험 도움·export 시험·이 기록) | V4 충족 · 위 「확인 기록」 8줄과 시간 값 시험 두 표. V1 충족 · `gate_verify.sh --base origin/epic/svg-css-8-280ms` green. V5 충족 · `git diff --name-only` 가 범위 안 9개뿐. V2 충족 · `gate_verify.sh --only apps/web/test-support/__tests__/adr-0056-exports.test.ts` green(23건, 건너뜀 0). V3·V5 는 PR 전 `git diff` 로 확인 | 사용 안 함 | 시험 도움 셋을 넣기 전에 같은 시험을 돌려 9건 red(`motionSample is not a function` 등)를 봤다 | 테스트: `apps/web/test-support/__tests__/adr-0056-exports.test.ts`<br>테스트 이름: ADR-0056 6절 공개 이름(export 줄·겹침·클라이언트 경계·함수 여부·시그니처), ADR-0056 실제 상수의 값(5건), 시험 도움 stubAnimate(2건)·rotationDeg(2건)·motionSample(3건)<br>케이스 판단: 스텁 반환값은 단언하지 않는다(task V2). 시험 도움은 TC 머리 단언이 기대는 성질만 본다<br>모킹: `@/lib/__tests__/sqliteD1` 하나(jsdom 에서 불러오는 순간 던져서)<br>주석 문체: 한국어 평서문 |
 
 ## N. Notes
 
