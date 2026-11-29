@@ -107,24 +107,24 @@ afterEach(() => {
 });
 
 describe("뽑기 판의 산통 연출", () => {
-  it("꾹 눌러 뽑고 응답이 바로 오면 요청 뒤 1120ms 가 되는 순간 통이 서고 막대 하나가 올라온다", async () => {
+  it("꾹 눌러 뽑고 응답이 바로 오면 요청 뒤 560ms 가 되는 순간 통이 서고 막대 하나가 올라온다", async () => {
     const { container, t0 } = await drawByHold(stubFetch(["issued"]));
 
-    await advanceTo(t0 + 1119);
+    await advanceTo(t0 + 559);
     expect(bucketOf(container)).toEqual({ stage: "shake", motion: "full", sticks: 0 });
 
-    await advanceTo(t0 + 1120);
+    await advanceTo(t0 + 560);
     expect(bucketOf(container)).toEqual({ stage: "pull", motion: "full", sticks: 1 });
   });
 
-  it("꾹 눌러 뽑고 응답이 바로 오면 요청 뒤 2380ms 가 되는 순간 결과 주소로 한 번만 간다", async () => {
+  it("꾹 눌러 뽑고 응답이 바로 오면 요청 뒤 1380ms 가 되는 순간 결과 주소로 한 번만 간다", async () => {
     const { t0 } = await drawByHold(stubFetch(["issued"]));
 
-    await advanceTo(t0 + 1120);
-    await advanceTo(t0 + 2379);
+    await advanceTo(t0 + 560);
+    await advanceTo(t0 + 1379);
     expect(router.replace).toHaveBeenCalledTimes(0);
 
-    await advanceTo(t0 + 2380);
+    await advanceTo(t0 + 1380);
     await advanceTo(t0 + 5000);
     expect(router.replace.mock.calls).toEqual([[RESULT_PATH]]);
   });
@@ -172,7 +172,7 @@ describe("뽑기 판의 산통 연출", () => {
     expect(router.replace).toHaveBeenCalledTimes(0);
   });
 
-  it("서버 오류 뒤 다시 시도를 누르면 흔들림 없이 막대가 올라와 1260ms 뒤 결과 주소로 간다", async () => {
+  it("서버 오류 뒤 다시 시도를 누르면 흔들림 없이 막대가 올라와 820ms 뒤 결과 주소로 간다", async () => {
     const fetchStub = stubFetch(["server_error", "held"]);
     const { container } = await drawByHold(fetchStub);
     const retry = container.querySelector(`[data-ux-key="${uxKeyE20261119I2("01", "retry_button")}"]`);
@@ -185,9 +185,9 @@ describe("뽑기 판의 산통 연출", () => {
     await settle();
     const pullStart = Date.now();
     const atResponse = bucketOf(container);
-    await advanceTo(pullStart + 1259);
+    await advanceTo(pullStart + 819);
     const replacedBeforeEnd = router.replace.mock.calls.length;
-    await advanceTo(pullStart + 1260);
+    await advanceTo(pullStart + 820);
 
     expect(fetchStub.sentAt).toHaveLength(2);
     expect(afterPress).toBe("idle");
