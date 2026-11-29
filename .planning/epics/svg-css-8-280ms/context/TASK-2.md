@@ -6,8 +6,8 @@ S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 TASK-2 가 �
 
 | 원본(Product) | git_blob |
 |---|---|
-| decisions/adr/0056-draw-motion-waapi.md | b8c4024882720614bf2f8a27c95c37493ae0e415 |
-| epics/svg-css-8-280ms/test-plan.md | 79c5f8feefa004931b8d8413d62f713dcdc96c47 |
+| decisions/adr/0056-draw-motion-waapi.md | 1fdbd50f21023a25832c4b1d8ca4fbf409c8b32e |
+| epics/svg-css-8-280ms/test-plan.md | 2725f459e446f9eedcae44fc28538d2558dd5e34 |
 
 ## 2. ADR-0056 7절 「앞 증분 시험」(원문)
 
@@ -52,6 +52,9 @@ QA 소유라 엔지니어 TASK-1 이 고치지 못한다. TASK-1 머지 뒤 이 
 | `test/acceptance/epic-20261119-i2/tc-015-effects-at-done.test.tsx` | 같음(주석의 `+1119`·`+1120` 포함) | 같음 |
 | `test/acceptance/epic-20261119-i2/tc-016-effects-off-failure.test.tsx` | 같음 | 같음 |
 | `test/acceptance/epic-20261119-i3/tc-007-effects-order.test.tsx` | 같음 | 같음 |
+| `test/acceptance/epic-20261119-i2/tc-017-reduced-motion-effects.test.tsx` | 머리 `PULL_REDUCED` 700(`:89`·`:263`). TASK-0a 확인 기록이 더 찾은 파일이다 | 700 은 그대로다. 머리 단언이 `STAGE_MOTION.PULL_HOLD_MS` 를 견주면 `REDUCED_HOLD_MS` 로 바꾼다 |
+
+TASK-0a 확인 기록(`impl/TASK-0a.md` 「시간 값을 글자로 단언하는 시험」 QA 소유 표)이 이 표의 정본이다. 줄 번호는 그 기록에 있다.
 
 `integration_test/acceptance/` 와 `omikuji-draw*` 디렉터리에는 S4a 가 찾은 시간 값 단언이 없다. TASK-2 는 같은 검색(`git grep -nE "\b(560|700|1120|1260)\b|SHAKE_MIN_CYCLES|PULL_HOLD_MS|PULL_RISE_MS" -- test/acceptance integration_test/acceptance`)을 다시 돌려 확인한다.
 

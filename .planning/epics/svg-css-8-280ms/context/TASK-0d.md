@@ -6,8 +6,8 @@ S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 TASK-0d(인�
 
 | 원본(Product) | git_blob |
 |---|---|
-| epics/svg-css-8-280ms/test-plan.md | 79c5f8feefa004931b8d8413d62f713dcdc96c47 |
-| decisions/adr/0056-draw-motion-waapi.md | b8c4024882720614bf2f8a27c95c37493ae0e415 |
+| epics/svg-css-8-280ms/test-plan.md | 2725f459e446f9eedcae44fc28538d2558dd5e34 |
+| decisions/adr/0056-draw-motion-waapi.md | 1fdbd50f21023a25832c4b1d8ca4fbf409c8b32e |
 | epics/svg-css-8-280ms/analytics-spec.md | 04f2b3ac5d1b9eec809098ed73b3b828f493825b |
 | epics/svg-css-8-280ms/ux/keys.md | 9078e8273a95560c3835515c138f8ee08ed1353c |
 
@@ -16,7 +16,9 @@ S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 TASK-0d(인�
 > 코드 앵커: TC-ID 를 테스트 이름 문자열 앞머리에 둔다. 예: `it('TC-svg-css-8-280ms-002 막대가 멈췄다 튀어 오른다', ...)`. 테스트 태그에는 두지 않는다.
 > lite 경로라 AC 하나에 TC 하나를 AC 순서로 둔다(TC-001~008 이 AC-001~008). 그 뒤에 지표 분모 이벤트 TC-009, 앞 이벤트 보존 TC-010, 실기기 서명 TC-011 을 더했다.
 > device_manual TC 는 TC-011 하나이고 실기기 센서 손맛과 연출 모양만 본다. HTTPS 미리보기 배포나 로컬 운영 빌드로 볼 수 있어 `phase: post_deploy` 를 달지 않는다(N절).
-> 지금 동작이 그대로인지 보는 새 TC 에만 링크 줄 끝에 `; baseline: green` 을 붙인다(TC-008·010, 까닭은 N절).
+> 지금 동작이 그대로인지 보는 새 TC 에만 링크 줄 끝에 `; baseline: green` 을 붙인다(TC-007·008·010, 까닭은 N절).
+>
+> (테스트 계획 N절 원문 발췌) TC-007 은 센서 값·세기·각도가 요청·이벤트·저장소·`data-*` 에 없고 `omikuji_draw` 가 한 번 `grade`·`draw_index`·`input`(`shake`)을 싣는지 보는 지킴 TC 다. 앞 증분 코드도 센서 값을 보내지 않고 `omikuji_draw` 에 세 키와 `visit` 을 이미 실어서 작성 task 시점에 green 이고(Q-svg-css-8-280ms-01, TASK-0d PR #932 실측) 이 증분 전후로 늘 참이어야 한다(ADR-0056 2.6). 그래서 셋에 단다. 나머지(TC-001~006·009)는 기울기·막대 키프레임·판 펼침·새 시간표·뽑기 화면 `page_view` 손 전송이 생겨야 green 이 된다.
 
 > 이 저장소 인수 시험은 jsdom 이고 CI 가 브라우저를 내려받지 않는다(ADR-0056 7절, N절 확인 항목 7). jsdom 에는 CSS 애니메이션·`element.animate` 가 없다. 그래서 각도는 산통 Key 요소의 인라인 `transform` 에서, 막대·판 애니메이션은 `stubAnimate()` 기록에서, 단계는 `data-stage`·`data-paper` 와 Key 요소 수에서, 시간은 가짜 타이머에서 읽는다(ADR-0056 2.1~2.4). 실제 화면 전환이 드는 AC-004 의 520ms 몫은 jsdom 이 재지 못해 TC-004 는 「전환 몫을 뺀 연출 합 ≤ 1,860ms」 로 본다(ADR-0056 N절 판단 (3)). 브라우저 실행기가 있다고 TASK-0a 가 확인하면 TC-004 에 같은 기준의 실측(확정 → `data-paper="open"` ≤ 2,380ms)을 더한다. TC 번호와 기준은 바꾸지 않는다.
 
@@ -46,9 +48,9 @@ S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 TASK-0d(인�
 ### TC-svg-css-8-280ms-001 움직임을 켠 문맥에서 약하게 흔든 뒤 세게 흔들면 세게 흔든 동안 산통 Key 요소의 최대 기울기가 약하게 흔든 동안보다 크고 3°~14° 안이다
 verifies: AC-svg-css-8-280ms-001; oracle: widget
 
-- 전제: jsdom. 움직임 켬. 시각 대역. 「센서 문맥」 `available-android`. 「시험 세계」(memory)와 가짜 서버. 패널 `remaining={3}`. 표본(테스트 안 독립 상수): 약 `WEAK = [{x:3},{x:-3},{x:3.5},{x:-3.5},{x:3}]`(중력 뺀 가속도 크기 3~3.5), 강 `STRONG = [{x:17},{x:-18},{x:20},{x:-19},{x:18}]`(크기 17~20). 각도 읽기 머리 단언.
+- 전제: jsdom. 움직임 켬. 시각 대역. 「센서 문맥」 `available-android`. 「시험 세계」(memory)와 가짜 서버. 패널 `remaining={3}`. 표본(테스트 안 독립 상수): 약 `WEAK = [{x:3.137},{x:-3.241},{x:3.419},{x:-3.373},{x:3.061}]`(중력 뺀 가속도 크기 3~3.5), 강 `STRONG = [{x:17.293},{x:-18.347},{x:19.871},{x:-18.659},{x:17.917}]`(크기 17~20). 값은 Key 문자열·화면 숫자에 나오지 않는 소수 셋째 자리 미끼다. 미끼 글 `BAIT_TEXT` 는 두 표본의 절댓값을 `String()` 으로 바꾼 열 개(`'3.137'`…`'17.917'`)다. 머리 단언으로 `BAIT_TEXT` 의 어느 글도 이 계획 1절의 Key 상수 열한 개에 들어 있지 않은지 본다. 각도 읽기 머리 단언.
 - 동작: (가) 패널을 렌더하고 `SHAKE_START` 를 누른다. (나) `WEAK` 를 차례로 보내고 표본마다 `BUCKET` 요소의 `data-stage` 와 `|rotationDeg|` 를 적는다. (다) 정지 표본 `REST = motionSample({ x: 0.5 })`(가속도 크기 0.5, 세기 문턱 2 m/s² 아래)를 16ms 간격으로 26번(416ms, 정지 판정 300ms 를 넘는다) 보내고 마지막 표본 뒤 각도를 적는다. 시간만 흘려서는 처리기가 돌지 않으므로 정지도 표본으로 일으킨다(ADR-0056 2.1 「m < 2 인 표본이 300ms 이어지면 0°」). (라) `STRONG` 을 차례로 보내고 같은 값을 적는다. 게이지가 차서 `data-stage` 가 `idle` 이 아니게 되면 그 뒤 표본의 각도는 셈에서 뺀다.
-- 관측 결과: (1) `BUCKET` 요소가 정확히 1개이고 (나)(라) 의 셈에 든 표본이 각각 2개 이상이다(모자라면 표본이 게이지를 너무 빨리 채운 것이라 판정하지 않고 실패한다). (2) `maxStrong = max |각도|(라)`, `maxWeak = max |각도|(나)` 일 때 `maxStrong > maxWeak` 이다. (3) 셈에 든 모든 각도가 `0 < |각도| ≤ TILT_MAX` 이고 `maxWeak ≥ TILT_MIN` 이다. (4) (다) 의 마지막 표본 뒤 각도는 0 이다(멈추면 서는 통). (다) 의 표본은 (나)(라) 의 최대 각도 셈에 넣지 않는다. (5) 흔드는 동안 `BUCKET` 요소와 그 자손의 어떤 `data-*` 속성 값에도 `WEAK`·`STRONG` 의 숫자와 각도 숫자가 글자로 없다.
+- 관측 결과: (1) `BUCKET` 요소가 정확히 1개이고 (나)(라) 의 셈에 든 표본이 각각 2개 이상이다(모자라면 표본이 게이지를 너무 빨리 채운 것이라 판정하지 않고 실패한다). (2) `maxStrong = max |각도|(라)`, `maxWeak = max |각도|(나)` 일 때 `maxStrong > maxWeak` 이다. (3) 셈에 든 모든 각도가 `0 < |각도| ≤ TILT_MAX` 이고 `maxWeak ≥ TILT_MIN` 이다. (4) (다) 의 마지막 표본 뒤 각도는 0 이다(멈추면 서는 통). (다) 의 표본은 (나)(라) 의 최대 각도 셈에 넣지 않는다. (5) 표본마다 읽은 `BUCKET` 요소와 그 자손의 `data-*` 속성 값 가운데 정해진 Key 속성 `data-ux-key` 를 뺀 나머지(대조 대상)에 `BAIT_TEXT` 의 어느 글도 없다. 셈에 든 각도 가운데 정수가 아닌 것은 `String(|각도|)` 와 소수 둘째 자리로 자른 글(`'7.53'` 꼴)도 대조 대상에 없다. 정수 각도와 `data-ux-key` 는 레지스트리 Key 의 숫자(`20261119`·`01`)와 겹쳐 센서 값 누출을 가르지 못해 대조하지 않는다. 각도는 인라인 `style` 의 `transform` 에만 있으므로 `style` 은 `data-*` 가 아니라 대조 대상이 아니다.
 - 비고: 세기 식의 경계(2·18 m/s²)와 각도 값은 실기기에서 바뀔 수 있어 이 TC 는 크다·작다와 범위만 본다(UXDR-0052 N절). 식 자체는 ADR-0056 6절 게이트 시험 `omikuji shake strength and live tilt` 가 본다.
 
 ### TC-svg-css-8-280ms-002 움직임을 켠 문맥에서 뽑기를 확정하면 막대 Key 요소가 정확히 하나이고 그 애니메이션 키프레임에 위치가 그대로인 구간 뒤 위로 올라가는 구간이 있으며 영상 요소와 애니메이션 라이브러리 요청이 0개다
@@ -90,7 +92,7 @@ verifies: AC-svg-css-8-280ms-006; oracle: widget
 - 관측 결과: 두 문맥 모두 (1) `HOLD` 가 정확히 1개다. (2) (가) 뒤 뽑기 요청이 0건이고 `replaceSpy` 가 불리지 않았다. (3) (나) 뒤 뽑기 요청이 정확히 1건이고 `replaceSpy` 가 정확히 한 번 결과 경로로 불렸다. (4) (다) 렌더 직후 `data-paper === 'folded'` 이고 끝에서 `data-paper === 'open'`, `FOLD2`·`FOLD3` 0개, `GRADE`·`READING`·`SAVE`·`SHARE` 가 보인다. (5) 막대 단계에서 `STICK` 이 1개였고 `STICK` 요소에 `animate` 호출이 1건이었다(움직임을 켜면 꾹 눌러 뽑아도 같은 연출).
 
 ### TC-svg-css-8-280ms-007 분석 쿠키에 동의하고 흔들어 한 번 뽑는 동안 나간 모든 요청과 이벤트에 센서 값·세기·각도가 없고 omikuji_draw 는 한 번이며 grade·draw_index·input 이 있고 input 은 shake 다
-verifies: AC-svg-css-8-280ms-007; oracle: widget; observes: EVT-svg-css-8-280ms-01
+verifies: AC-svg-css-8-280ms-007; oracle: widget; observes: EVT-svg-css-8-280ms-01; baseline: green
 
 - 전제: jsdom. 움직임 켬. 시각 대역. `probe = installGtagProbe({ consent: 'granted', measurementId: 'G-TEST0000' })`. `fetch` 대역은 모든 호출의 주소와 본문(문자열로 바꾼 값)을 기록한다. `navigator.sendBeacon` 대역도 같은 기록에 넣는다. 「센서 문맥」 `available-android`. 미끼 표본(테스트 안 독립 상수): `BAIT = [{x:7.123456, y:-3.654321, z:1.111337}, {x:-7.123456, y:3.654321, z:-1.111337}]` 를 `feedShake` 앞에 보내고 `feedShake` 의 표본 값도 기록해 둔다. 금지 글(테스트 안 독립 상수): `FORBID = ['7.123456', '3.654321', '1.111337', 'acceleration', 'accelerationIncludingGravity', 'rotationRate', 'shake_strength', 'strength', 'tilt', 'rotate(']`. 허용 표(analytics-spec 1절을 옮긴 독립 상수): `DRAW_REQUIRED = ['grade', 'draw_index', 'input']`, `DRAW_ALLOWED = ['grade', 'draw_index', 'input', 'visit']`. gtag 제어 키(`transport_type`·`event_callback`·`event_timeout`)를 뺀 나머지를 실은 값이라 부른다.
 - 동작: (가) 패널을 렌더하고 `SHAKE_START` 를 누른 뒤 `BAIT` 를 보내고 `feedShake(2 × SHAKE_TARGET_BASE)` 로 확정한다. `SETTLE` 앞당긴다. (나) `R` 의 결과 화면을 이어 그리고 `SETTLE` 앞당긴다. (다) 흐름 동안의 `fetch`·`sendBeacon` 기록과 `probe.calls` 를 `JSON.stringify` 한 글 하나로 모은다. `sessionStorage`·`localStorage` 의 모든 값과 `document.cookie`, 문서 안 모든 요소의 `data-*` 속성 값도 따로 모은다.
@@ -152,4 +154,9 @@ verifies: AC-svg-css-8-280ms-001, AC-svg-css-8-280ms-002, AC-svg-css-8-280ms-003
 - `dumpOmikujiDisclaimerBaseline()` 반환은 `{ drawScreen, resultScreen }`(`Omit<OmikujiDisclaimerBaseline, 'sourceCommit'>`)으로 둔다(테스트 계획 N절 상류 확인의 권고 (a)). ADR-0056 6절 반환 타입과 다르다는 것을 파일 머리 주석에 적는다.
 - 기준 파일 B: `disclaimer-baseline.json` 의 `sourceCommit` 은 `git merge-base epic/svg-css-8-280ms origin/main` 의 40자 sha 다. 이 task 브랜치(TASK-0a 머지 뒤)에서 덤프한 값을 쓴다. TASK-0a 는 바닥 안내·동의 띠를 바꾸지 않으므로 B 와 같다. 이 사실을 PR 본문에 적는다.
 - 뽑기 화면 `page_view`(TC-009): S4a 가 확인한 바 지금은 나가지 않는다(`AnalyticsLoader.tsx:47-54` `send_page_view: false`). 그래서 TC-009 는 이 task 시점에 red 다(테스트 계획 N절 확인 요청의 답 (b)).
+- TC-007 은 승인된 테스트 계획(위 해시 판)에서 `baseline: green` 이다. 이 task 시점에 green 인 것이 맞고 red-first 검증이 그 칸을 읽어 green 을 받는다. 관측 단언을 비틀어 red 로 만들지 않는다.
+- TC-004 의 브라우저 실측(테스트 계획 1절 「브라우저 실행기가 있다고 TASK-0a 가 확인하면 TC-004 에 같은 기준의 실측을 더한다」): TASK-0a 확인 7 은 루트 `package.json` 에 `playwright` 가 있고 CIC-0002 가 Chromium 을 받는다고 적었다. 기본 갈래는 TC-004 를 jsdom 판정(1절 기준) 하나로 두고 실측을 더하지 않는 것이다. 근거는 셋이다. CIC-0002 명령(ADR-0056 7절)은 vitest 만 돌리고 이 증분은 그 명령을 바꾸지 않는다. 실측에는 운영 빌드와 서버 띄우기가 들어 시험이 네트워크·빌드에 기대게 된다(테스트 계획 4절 「네트워크를 쓰지 않는다」). 실제 화면 전환 몫(520ms)은 TC-011 서명과 S5 화면 검토가 본다. 이 판단을 「판정 요약」 에 적고 멈추지 않는다. TC 번호·기준은 그대로다.
+- 시험 도움 import: `@/test-support/omikuji`(`stubAnimate`·`motionSample`·`rotationDeg`·`stubMatchMedia` 등)를 jsdom 시험에서 부르면 그 모듈이 불러오는 `@/lib/__tests__/sqliteD1` 이 불러오는 순간 `The URL must be of scheme file` 로 던진다. 앞 증분 인수 시험처럼 파일마다 `vi.mock("@/lib/__tests__/sqliteD1", …)` 로 대체한다(예: `test/acceptance/epic-20261119/tc-009-stage-timeline.test.tsx:53`, `impl/TASK-0a.md` 「남은 위험」). 이것 없이 서는 실패는 import 오류라 V1 에 걸린다.
+- `motionSample` 의 반환 타입은 `DeviceMotionSample`(이벤트로 보낼 꼴)이다. `gauge.ts` 의 평평한 `MotionSample` 과 다르다. 화면에 센서 이벤트를 보낼 때만 쓴다(ADR-0056 6절 주석).
+- 이어받기: 첫 워커가 draft PR #932 를 남기고 `needs_human` 으로 멈췄다(TC-007 green). 그 브랜치에 이미 있는 기준 파일·env 시험·TC 파일은 이 판 V 에 맞으면 그대로 쓰고 이어서 마친다. TC-001 은 테스트 계획 새 판(미끼 소수 표본, 관측 (5))으로 맞춘다.
 - 앞 증분 시험 기준선: 이 task 를 시작할 때 epic root 에서 `corepack pnpm test test/acceptance/epic-20261119 test/acceptance/epic-20261119-i2 test/acceptance/epic-20261119-i3` 를 돌려 실패 이름 목록을 `impl/TASK-0d.md` 「앞 증분 기준선」 에 적는다. TASK-2 가 이 목록과 견준다.
