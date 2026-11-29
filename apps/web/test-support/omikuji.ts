@@ -204,6 +204,81 @@ export async function renderSiteChrome(page: ReactElement, opts: { locale?: "ko"
   return createElement(Fragment, null, page, createElement(SiteFooter, { locale: opts.locale ?? "ko" }));
 }
 
+/** `stubAnimate` 가 `Element.prototype.animate` 호출마다 남기는 기록이다. */
+export interface AnimateCall {
+  el: Element;
+  keyframes: readonly Keyframe[];
+  options: KeyframeAnimationOptions | number | undefined;
+}
+
+/**
+ * `Element.prototype.animate` 를 기록용 대역으로 바꾼다 (ADR-0056 6절). jsdom 에는 `animate` 가 없다.
+ * 부를 때마다 요소·키프레임·옵션을 `calls` 에 남기고 `finished` 가 이미 풀린 가짜 Animation 을 낸다.
+ * `restore()` 는 앞 속성 서술자를 그대로 되돌린다. 없던 속성이면 지운다. DOM 이 있는 문맥(jsdom)에서만 부른다.
+ */
+export function stubAnimate(): { calls: AnimateCall[]; restore(): void } {
+  const calls: AnimateCall[] = [];
+  const proto = Element.prototype;
+  const before = Object.getOwnPropertyDescriptor(proto, "animate");
+  function animate(this: Element, keyframes: Keyframe[] | PropertyIndexedKeyframes | null, options?: number | KeyframeAnimationOptions): Animation {
+    calls.push({ el: this, keyframes: Array.isArray(keyframes) ? keyframes : [], options });
+    const animation = {
+      playState: "finished",
+      onfinish: null,
+      oncancel: null,
+      cancel() {},
+      finish() {},
+      play() {},
+      pause() {},
+      reverse() {},
+      addEventListener() {},
+      removeEventListener() {},
+    } as unknown as Animation & { finished: Promise<Animation>; ready: Promise<Animation> };
+    Object.assign(animation, { finished: Promise.resolve(animation), ready: Promise.resolve(animation) });
+    return animation;
+  }
+  Object.defineProperty(proto, "animate", { configurable: true, writable: true, value: animate });
+  return {
+    calls,
+    restore() {
+      if (before === undefined) delete (proto as { animate?: unknown }).animate;
+      else Object.defineProperty(proto, "animate", before);
+    },
+  };
+}
+
+type MotionAxes = { x: number; y: number; z: number };
+
+/**
+ * `motionSample` 이 내는 표본이다. `window.dispatchEvent` 에 바로 넘기는 `devicemotion` 이벤트다.
+ * 6절은 반환 타입을 `MotionSample` 로 적었지만 그 이름의 `gauge.ts` 타입은 센서 처리기가 이벤트에서 뽑은 평평한 값이다.
+ * 시험이 보낼 꼴은 이벤트라서 이 타입을 따로 낸다.
+ */
+export type DeviceMotionSample = Event & {
+  acceleration: MotionAxes | null;
+  accelerationIncludingGravity: MotionAxes | null;
+};
+
+/**
+ * `devicemotion` 표본 하나를 만든다 (ADR-0056 6절). y·z 를 빼면 0 이다.
+ * 기본은 `acceleration` 에만 값을 싣는다. `gravity` 면 `accelerationIncludingGravity` 에만 싣는다.
+ * 센서 처리기는 `acceleration ?? accelerationIncludingGravity` 를 읽으므로 이 꼴이 중력 포함 표본을 흉내 낸다.
+ */
+export function motionSample(opts: { x: number; y?: number; z?: number; gravity?: boolean }): DeviceMotionSample {
+  const axes: MotionAxes = { x: opts.x, y: opts.y ?? 0, z: opts.z ?? 0 };
+  const gravity = opts.gravity === true;
+  return Object.assign(new Event("devicemotion"), {
+    acceleration: gravity ? null : axes,
+    accelerationIncludingGravity: gravity ? axes : null,
+  });
+}
+
+/** 요소 인라인 `style.transform` 의 `rotate(Ndeg)` 에서 N 을 낸다. 회전이 없으면 0 이다. */
+export function rotationDeg(el: HTMLElement): number {
+  const match = /rotate\(\s*(-?\d+(?:\.\d+)?)deg\s*\)/.exec(el.style.transform);
+  return match?.[1] === undefined ? 0 : Number(match[1]);
+}
+
 /** 결과 화면·공유 페이지의 찾을 수 없음 화면이다. 각 라우트의 `not-found.tsx` 를 그대로 부른다. 한국어만 있다. */
 export function omikujiNotFoundElement(screen: "result" | "shared", opts: { locale?: "ko" } = {}): ReactElement {
   const locale: string = opts.locale ?? "ko";
