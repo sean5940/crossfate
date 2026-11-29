@@ -78,3 +78,30 @@ export function shakeEndDelayMs(elapsedMs: number): number {
 export function pullDurationMs(motion: StageMotion): number {
   return motion === "reduced" ? STAGE_MOTION.PULL_HOLD_MS : STAGE_MOTION.PULL_RISE_MS + STAGE_MOTION.PULL_HOLD_MS;
 }
+
+/*
+ * 아래는 ADR-0056 6절이 더하는 이름이다. `MOTION_BUDGET_MS` 만 실제 값이고 나머지는 스텁이다.
+ * 인수 시험이 import 오류가 아니라 단언으로 red 가 되게 꼴만 둔다. 몸체와 `STAGE_MOTION` 새 값은 뒤 task 가 채운다.
+ */
+
+/** 뽑기를 누른 때부터 결과 판이 다 펼쳐질 때까지 넘지 않을 ms 다. 앞 판 연출 합과 같은 값이다. */
+export const MOTION_BUDGET_MS = 2380 as const;
+
+/** 막대가 살짝 나왔다 멈춘 뒤 쑥 뽑히는 키프레임이다. 스텁이라 빈 목록이다. */
+export const STICK_PULL_KEYFRAMES: readonly Keyframe[] = [];
+
+/** 막대 뽑힘 타이밍이다. 스텁이라 길이 0 이다. */
+export const STICK_PULL_TIMING: Readonly<KeyframeAnimationOptions> = { duration: 0 };
+
+export type StickPullPhase = "rise" | "pause";
+
+/** 키프레임을 오름·멈춤 갈래로 접는다. 스텁이라 빈 목록이다. */
+export function stickPullPhases(keyframes: readonly Keyframe[]): readonly StickPullPhase[] {
+  void keyframes;
+  return [];
+}
+
+/** 응답이 바로 올 때 결과 판이 다 펼쳐지기까지 계획한 ms 다. 스텁이라 0 이다. */
+export function plannedRevealMs(): number {
+  return 0;
+}
