@@ -32,8 +32,10 @@ import {
   type DrawPageState,
   type DrawPhase,
 } from "./draw-state";
-import { motionSupport, requestMotionPermission } from "./gauge";
+import { motionSupport, requestMotionPermission, type MotionSample } from "./gauge";
+import { rememberFreshUnfold } from "./paper-unfold";
 import { PullBucket } from "./PullBucket";
+import { TILT_MOTION, confirmShakeAngleDeg, createTiltHistory, liveTiltDeg, restDue, shakeMagnitude } from "./shake-tilt";
 import {
   createFeedbackGate,
   createSoundPlayer,
@@ -123,6 +125,18 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
   // 처음부터 소진으로 연 화면은 앞 상태도 소진이라 포커스를 옮기지 않는다.
   const prevPhase = useRef<DrawPhase>(state.phase);
   const lastLinkRef = useRef<HTMLAnchorElement>(null);
+  // 흔드는 동안의 기울기(ADR-0056 2.1·2.2). 표본마다 바뀌는 각도는 산통 Key 요소의 인라인 transform 과 이 ref 들에만 두고 상태로 올리지 않는다.
+  // 상태로 두는 것은 확정 때 정한 흔들림 각도 하나다. 정수 도로 접어 --shake-angle 로만 넘긴다.
+  const bucketRef = useRef<HTMLDivElement>(null);
+  const [tiltHistory] = useState(createTiltHistory);
+  const lastDegRef = useRef(0);
+  const lastActiveRef = useRef<number | null>(null);
+  const [shakeAngleDeg, setShakeAngleDeg] = useState<number>(TILT_MOTION.HOLD_SHAKE_DEG);
+  // 센서 처리기가 읽는 값이다. 처리기를 다시 만들면 센서 구독이 새로 시작돼 게이지가 처음으로 돌아가므로 ref 로 읽는다.
+  const tiltOffRef = useRef(true);
+  useEffect(() => {
+    tiltOffRef.current = reducedMotion || drawStage.stage !== "idle";
+  }, [reducedMotion, drawStage.stage]);
 
   const fill = useCallback((type: "shake_progress" | "hold_progress", gauge: number) => {
     dispatch({ event: { type, gauge }, requestKey: gauge >= 100 ? crypto.randomUUID() : undefined });
@@ -132,7 +146,37 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
   const onSilent = useCallback(() => dispatch({ event: { type: "sensor_silent" } }), []);
   const hold = useHoldPress((gauge) => fill("hold_progress", gauge), () => dispatch({ event: { type: "hold_released" } }));
 
-  useShakeSensor(state.phase === "shaking", onShake, onSilent);
+  // 표본마다 산통을 흔든 세기만큼 기울인다. 약한 표본이 이어져 쉰 지 오래면 천천히 세운다.
+  const onSample = useCallback((sample: MotionSample) => {
+    const bucket = bucketRef.current;
+    if (tiltOffRef.current || bucket === null) return;
+    const now = performance.now();
+    let deg: number;
+    if (shakeMagnitude(sample) >= TILT_MOTION.STRENGTH_FLOOR) {
+      lastActiveRef.current = now;
+      deg = liveTiltDeg(sample, lastDegRef.current);
+      bucket.style.removeProperty("--tilt-follow");
+    } else if (lastDegRef.current !== 0 && restDue(lastActiveRef.current, now)) {
+      deg = 0;
+      bucket.style.setProperty("--tilt-follow", `${TILT_MOTION.REST_MS}ms`);
+    } else {
+      return;
+    }
+    bucket.style.transform = `rotate(${deg.toFixed(2)}deg)`;
+    lastDegRef.current = deg;
+    tiltHistory.push(now, deg);
+  }, [tiltHistory]);
+
+  useShakeSensor(state.phase === "shaking", onShake, onSilent, onSample);
+
+  // 센서가 끊기거나 거부돼 흔들기를 그만두면 통을 바로 세운다. 확정 때는 아래 begin 자리에서 따로 지운다.
+  useEffect(() => {
+    if (state.phase === "shaking") return;
+    bucketRef.current?.style.removeProperty("transform");
+    bucketRef.current?.style.removeProperty("--tilt-follow");
+    lastDegRef.current = 0;
+    lastActiveRef.current = null;
+  }, [state.phase]);
 
   useEffect(() => {
     dispatch({ event: { type: "sensor_detected", support: motionSupport(window) } });
@@ -159,6 +203,12 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
     if (beganKey.current !== state.requestKey) {
       beganKey.current = state.requestKey;
       shakeStartedAt.current = performance.now();
+      // 확정 직전 기울기를 흔들림 각도로 이어받고 손으로 준 기울기는 지워 흔들림 키프레임에 넘긴다(ADR-0056 2.2).
+      setShakeAngleDeg(Math.round(confirmShakeAngleDeg(input, tiltHistory.peakWithin(shakeStartedAt.current))));
+      bucketRef.current?.style.removeProperty("transform");
+      bucketRef.current?.style.removeProperty("--tilt-follow");
+      lastDegRef.current = 0;
+      lastActiveRef.current = null;
       stageDispatch({ type: "begin", motion: reducedMotion ? "reduced" : "full" });
     }
     const requestKey = state.requestKey;
@@ -207,6 +257,8 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
     // 꺼진 브라우저는 게이트가 막아 재생·진동 요청이 나가지 않는다.
     gateRef.current?.onIssued();
     rememberFreshDraw(issue.entry);
+    // 결과 화면이 이 표시를 보고 화선지 판을 접힌 채 시작해 펼친다(ADR-0056 2.4). replay 응답이어도 남긴다.
+    rememberFreshUnfold(issue.resultPath);
     router.replace(issue.resultPath);
   }, [drawStage, router]);
 
@@ -269,7 +321,7 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
 
       {/* 통의 기울임이 좁은 폭에서 가로 스크롤을 만들지 않게 묶음 바깥에서 자른다(ADR-0050 2.4). */}
       <div className="overflow-x-clip">
-        <PullBucket stage={drawStage.stage} motion={reducedMotion ? "reduced" : "full"} />
+        <PullBucket ref={bucketRef} stage={drawStage.stage} motion={reducedMotion ? "reduced" : "full"} shakeAngleDeg={shakeAngleDeg} />
       </div>
 
       {phase === "exhausted" ? (

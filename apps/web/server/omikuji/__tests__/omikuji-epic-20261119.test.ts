@@ -141,11 +141,13 @@ describe("산통 연출 단계 (ADR-0047 2.3)", () => {
     expect(drawStageReducer(shaking, { type: "begin", motion: "reduced" })).toEqual(shaking);
     expect(drawStageReducer(initialDrawStage(), { type: "begin", motion: "reduced" }).motion).toBe("reduced");
     expect(stagesAfter([{ type: "begin", motion: "full" }, { type: "reset" }])).toEqual(["shake", "idle"]);
-    expect(pullDurationMs("full")).toBe(1260);
+    // 연출 길이는 ADR-0056 6절 값이다(올라옴 660 + 머묾 160, 움직임 줄이기 머묾 700).
+    expect(pullDurationMs("full")).toBe(820);
     expect(pullDurationMs("reduced")).toBe(700);
   });
 
   it("omikuji shake end delay", () => {
-    expect([0, 1, 1120, 1121, 2000].map(shakeEndDelayMs)).toEqual([1120, 1119, 0, 279, 240]);
+    // 최소 횟수 2번(ADR-0056 2.2). 표 값은 ADR-0056 6절이다.
+    expect([0, 1, 560, 561, 1000].map(shakeEndDelayMs)).toEqual([560, 559, 0, 279, 120]);
   });
 });

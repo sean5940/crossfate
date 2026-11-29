@@ -14,6 +14,8 @@ export interface MotionSample {
   x: number | null;
   y: number | null;
   z: number | null;
+  /** 값이 `accelerationIncludingGravity` 에서 왔으면 참이다. 기울기 세기만 읽고 게이지 계산(`shakeStep`)은 읽지 않는다 (ADR-0056 2.1). */
+  gravity?: true;
 }
 
 /** gauge 는 0~100 */
