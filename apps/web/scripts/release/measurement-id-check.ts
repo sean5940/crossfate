@@ -2,12 +2,12 @@
  * 운영 빌드의 GA4 측정 ID 검사다 (ADR-0055 2.3·6절). 순수 모듈이고 파일은 인자로 받은 경로만 읽는다.
  * 배포 스크립트가 `node` 로 바로 돌리므로 `@/` 별칭 없이 상대 경로로 가져온다(`run.ts` 와 같은 꼴).
  *
- * `build.mjs` 가 이 파일을 strip-types 자식 프로세스로 부른다. 빌드 전에는 `env`, 빌드 뒤에는 `bundle <폴더>` 다.
+ * `build.mjs` 가 `measurement-id-check-cli.ts` 를 strip-types 자식 프로세스로 부른다. 빌드 전에는 `env`, 빌드 뒤에는 `bundle <폴더>` 다.
+ * 이 모듈에는 「직접 실행됐나」 가드를 두지 않는다. 경로 비교가 어긋나면 검사가 조용히 건너뛰어지기 때문이다.
  * 검사 자리는 `build.mjs` 하나다(`release:build`·`release:run`·`release:dev` 가 모두 그 파일로 빌드한다).
  */
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 
 import { GA4_MEASUREMENT_ENV, measurementIdFromEnv } from "../../lib/analytics/measurement-id.ts";
 
@@ -65,8 +65,11 @@ export async function bundleHasMeasurementId(outputDir: string, measurementId: s
   return false;
 }
 
-/** `build.mjs` 가 부르는 입구다. 실패하면 「빌드 실패:」 줄을 남기고 종료 코드 1 로 끝난다. */
-async function main(argv: readonly string[]): Promise<number> {
+/**
+ * `measurement-id-check-cli.ts` 가 부르는 입구다. `env` 는 환경 값만, `bundle <폴더>` 는 산출물까지 본다.
+ * 실패하면 「빌드 실패:」 줄을 남기고 1 을 돌려준다. 값은 남기지 않는다.
+ */
+export async function runReleaseMeasurementIdCheck(argv: readonly string[]): Promise<number> {
   try {
     const id = assertReleaseMeasurementId(process.env);
     if (argv[0] === "bundle") {
@@ -79,10 +82,4 @@ async function main(argv: readonly string[]): Promise<number> {
     console.error(`빌드 실패: ${message}`);
     return 1;
   }
-}
-
-if (process.argv[1] !== undefined && fileURLToPath(import.meta.url) === process.argv[1]) {
-  void main(process.argv.slice(2)).then((code) => {
-    process.exitCode = code;
-  });
 }

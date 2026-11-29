@@ -83,5 +83,30 @@ describe("운영 빌드의 측정 ID 검사", () => {
     expect(run.status).toBe(1);
     expect(run.stderr).toContain("GA4_MEASUREMENT_ID");
     expect(existsSync(log) ? readFileSync(log, "utf8") : "").toBe("");
+
+    // 꼴이 틀려도 설치 전에 멈추고 값은 남기지 않는다.
+    const bad = spawnSync(process.execPath, [BUILD_SCRIPT], {
+      env: { ...env, GA4_MEASUREMENT_ID: "UA-12345-1" },
+      encoding: "utf8",
+      timeout: 60_000,
+    });
+    expect(bad.status).toBe(1);
+    expect(bad.stderr).toContain("GA4_MEASUREMENT_ID");
+    expect(bad.stderr).not.toContain("UA-12345-1");
+    expect(existsSync(log) ? readFileSync(log, "utf8") : "").toBe("");
+
+    // 맞는 값이면 설치 → cf:build 차례로 부른 뒤 산출물을 본다.
+    // 가짜 corepack 은 아무것도 빌드하지 않으므로 산출물에 G-TEST0000 이 없어 빌드 실패로 끝난다.
+    const good = spawnSync(process.execPath, [BUILD_SCRIPT], {
+      env: { ...env, GA4_MEASUREMENT_ID: GOOD },
+      encoding: "utf8",
+      timeout: 60_000,
+    });
+    expect(readFileSync(log, "utf8").trim().split("\n")).toEqual([
+      "pnpm install --frozen-lockfile --prefer-offline",
+      "pnpm --filter @crossfate/web cf:build",
+    ]);
+    expect(good.status).toBe(1);
+    expect(good.stderr).toContain("빌드 산출물에 들지 않았다");
   });
 });
