@@ -25,7 +25,10 @@ function writePair(ko: unknown, en: unknown): string {
 
 describe("문구 파일 키 짝 점검", () => {
   it("저장소의 한국어 문구 키가 영어 문구에 모두 있고 영어 값에 빈 문자열이 없다", async () => {
-    expect(await missingMessageKeys("ko", "en")).toEqual([]);
+    // home-omikuji-entry 는 한국어 첫 화면에만 띄우는 입구 문구라 영어 판을 두지 않는다(ADR-0055 2.1).
+    const koOnly = ["home-omikuji-entry."];
+    const missing = (await missingMessageKeys("ko", "en")).filter((key) => !koOnly.some((p) => key.startsWith(p)));
+    expect(missing).toEqual([]);
     expect(await emptyMessageKeys("en")).toEqual([]);
   });
 
