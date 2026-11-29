@@ -129,6 +129,7 @@ describe("ADR-0029 가 정한 분석·구획 상수", () => {
       omikuji_saju_cta_view: { grade: OMIKUJI_GRADES },
       omikuji_saju_cta_click: { grade: OMIKUJI_GRADES },
       omikuji_shared_view: { grade: OMIKUJI_GRADES },
+      omikuji_entry_click: { placement: ["home"] },
     });
   });
 

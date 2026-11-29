@@ -1,8 +1,7 @@
 /**
  * ADR-0055 6절이 정한 새 공개 이름이 모두 있는지 확인한다(선례 `adr-0054-exports.test.ts`).
- * 상태는 TASK-0a 가 정한 값이다. 「실제」 는 이 task 가 몸체를 둔 심볼, 「스텁」 은 시그니처만 맞추고 TASK-1 이 몸체를 채울 심볼이다.
- * 「타입」 은 값이 없는 타입 이름이다.
- * 스텁의 반환값은 단언하지 않는다. TASK-1 이 몸체를 채워도 이 시험은 그대로 통과해야 한다.
+ * 「실제」 는 몸체가 있는 심볼이고 「타입」 은 값이 없는 타입 이름이다. TASK-1 이 스텁 다섯의 몸체를 채웠다.
+ * 함수의 반환값은 여기서 단언하지 않는다. 동작은 각 모듈 곁의 시험과 인수 시험이 본다.
  */
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -41,29 +40,29 @@ const EXPORT_TABLE: readonly (readonly [string, readonly (readonly [string, Stat
       ["HOME_OMIKUJI_ENTRY_PLACEMENT", "실제"],
       ["HomeOmikujiEntryCopy", "타입"],
       ["HOME_OMIKUJI_ENTRY_COPY_KO", "실제"],
-      ["homeOmikujiEntryHref", "스텁"],
+      ["homeOmikujiEntryHref", "실제"],
     ],
   ],
   [
     "apps/web/components/home/HomeOmikujiEntry.tsx",
     [
       ["HomeOmikujiEntryProps", "타입"],
-      ["HomeOmikujiEntry", "스텁"],
+      ["HomeOmikujiEntry", "실제"],
     ],
   ],
   [
     "apps/web/components/home/HomeOmikujiEntryLink.tsx",
     [
       ["HomeOmikujiEntryLinkProps", "타입"],
-      ["HomeOmikujiEntryLink", "스텁"],
+      ["HomeOmikujiEntryLink", "실제"],
     ],
   ],
   [
     "apps/web/scripts/release/measurement-id-check.ts",
     [
       ["ReleaseBuildEnvError", "실제"],
-      ["assertReleaseMeasurementId", "스텁"],
-      ["bundleHasMeasurementId", "스텁"],
+      ["assertReleaseMeasurementId", "실제"],
+      ["bundleHasMeasurementId", "실제"],
     ],
   ],
 ];

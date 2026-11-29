@@ -1,9 +1,9 @@
 /**
  * 첫 화면 오늘의 운세 입구의 상수와 주소 고르기다 (ADR-0055 6절). 부수 효과가 없어 서버·클라이언트가 함께 쓴다.
- *
- * TASK-0a 판: 상수는 승인된 값 그대로다. `homeOmikujiEntryHref` 는 스텁이라 늘 null 이고 TASK-1 이 몸체를 채운다.
  */
 import type { AppLocale } from "@/i18n/config";
+import koEntry from "@/i18n/ko/home-omikuji-entry.json";
+import { omikujiPath } from "@/server/omikuji/paths";
 
 export const HOME_OMIKUJI_ENTRY_LOCALES: readonly ["ko"] = ["ko"] as const;
 
@@ -22,17 +22,16 @@ export interface HomeOmikujiEntryCopy {
   link: string;
 }
 
-/** `apps/web/i18n/ko/` 의 `homeOmikujiEntry.*` 와 같은 값이다(그 문구 키는 TASK-1 이 더한다). */
+/**
+ * `apps/web/i18n/ko/home-omikuji-entry.json` 의 `homeOmikujiEntry.*` 두 키다.
+ * 영어 문구는 두지 않는다. `HomeMessages` 에 칸을 더하지 않으려고 문구 파일을 따로 뒀다.
+ */
 export const HOME_OMIKUJI_ENTRY_COPY_KO: HomeOmikujiEntryCopy = {
-  lead: "생년월일 없이, 폰을 흔들어 하루 세 번 뽑는 오늘의 운세도 있어요.",
-  link: "흔들어 오늘의 운세 뽑기",
+  lead: koEntry.homeOmikujiEntry.lead,
+  link: koEntry.homeOmikujiEntry.link,
 };
 
-/**
- * 입구가 가리킬 주소. 한국어면 `omikujiPath()`(`/omikuji`), 그 밖의 언어면 null 이다.
- * 스텁: 입구가 아직 없으므로 늘 null 이다.
- */
+/** 입구가 가리킬 주소. 한국어면 `omikujiPath()`(`/omikuji`), 그 밖의 언어면 null 이다. */
 export function homeOmikujiEntryHref(locale: AppLocale): string | null {
-  void locale;
-  return null;
+  return (HOME_OMIKUJI_ENTRY_LOCALES as readonly string[]).includes(locale) ? omikujiPath() : null;
 }
