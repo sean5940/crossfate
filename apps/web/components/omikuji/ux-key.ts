@@ -141,3 +141,12 @@ export const MOVED_UX_KEYS: readonly { readonly from: string; readonly to: strin
 
 /** 결과 화면 본편 안내 문단의 Key 다 (ADR-0052 6절). `EPIC_20261119_I2_KEYS` 에는 넣지 않는다. */
 export const UX_KEY_MAIN_PATH_GUIDE = "ux.epic_20261119_i3.02.main_path_guide";
+
+/** 결과 화면 판의 둘째 접힌 겹 Key 다 (ADR-0056 6절). */
+export const UX_KEY_FOLD_SECOND = "ux.svg_css_8_280ms.02.fold_second" as const;
+
+/** 결과 화면 판의 셋째 접힌 겹 Key 다 (ADR-0056 6절). */
+export const UX_KEY_FOLD_THIRD = "ux.svg_css_8_280ms.02.fold_third" as const;
+
+/** 이 에픽(svg-css-8-280ms)의 UX Key 레지스트리 둘이다(keys.md 2절). `EPIC_20261119_I2_KEYS` 에는 넣지 않는다. 그 목록을 통째로 견주는 시험이 있다. */
+export const SVG_CSS_8_280MS_KEYS = [UX_KEY_FOLD_SECOND, UX_KEY_FOLD_THIRD] as const;
