@@ -6,9 +6,11 @@ S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 TASK-0a 가 �
 
 | 원본(Product) | git_blob |
 |---|---|
-| decisions/adr/0056-draw-motion-waapi.md | b8c4024882720614bf2f8a27c95c37493ae0e415 |
+| decisions/adr/0056-draw-motion-waapi.md | 1fdbd50f21023a25832c4b1d8ca4fbf409c8b32e |
 | epics/svg-css-8-280ms/ux/keys.md | 9078e8273a95560c3835515c138f8ee08ed1353c |
-| epics/svg-css-8-280ms/test-plan.md | 79c5f8feefa004931b8d8413d62f713dcdc96c47 |
+| epics/svg-css-8-280ms/test-plan.md | 2725f459e446f9eedcae44fc28538d2558dd5e34 |
+
+2026-11-29 S4a 재계획: TASK-0a 는 PR #931 로 머지됐다(done). 확인 1~8 의 정본 답은 `impl/TASK-0a.md` 「확인 기록」 이다. 아래 5절 표는 S4a 가 먼저 본 값이라 확인 7 이 다르다(실제는 「있다」, 루트 `package.json` 의 `playwright`). 3절 `motionSample` 반환 타입은 S3 재개 ADR 판(위 해시)에 맞춰 `DeviceMotionSample` 로 고쳤다.
 
 ## 2. ADR-0056 결정(원문)
 
@@ -122,7 +124,8 @@ apps/web/lib/analytics/events.ts   // ADR-0024·0029·0035·0055. 바뀌는 것�
 apps/web/test-support/omikuji.ts   // 늘어나는 것. 머지본에 있는 것은 그대로
   export function stubAnimate(): { calls: { el: Element; keyframes: readonly Keyframe[]; options: KeyframeAnimationOptions | number | undefined }[]; restore(): void }
     // Element.prototype.animate 대역. 부를 때마다 기록하고 finished 가 이미 풀린 가짜 Animation 을 낸다
-  export function motionSample(opts: { x: number; y?: number; z?: number; gravity?: boolean }): MotionSample   // devicemotion 표본 만들기
+  export function motionSample(opts: { x: number; y?: number; z?: number; gravity?: boolean }): DeviceMotionSample   // devicemotion 표본 만들기
+    // 머지본(TASK-0a PR #931)은 window 에 devicemotion 이벤트로 보낼 수 있게 반환 타입을 DeviceMotionSample 로 따로 냈다. gauge.ts 의 MotionSample 은 평평한 { x, y, z } 라 이벤트로 보낼 수 없다. shake-tilt.ts 의 인자 타입은 MotionSample 그대로다
   export function rotationDeg(el: HTMLElement): number   // style.transform 의 rotate(Ndeg) 에서 N. 없으면 0
   // stubGtag·stubAudio·stubVibrate·stubMatchMedia·rollFor·randomForRoll 은 그대로
 test/acceptance/svg-css-8-280ms/disclaimer-baseline.ts   // 시험 도움 모듈(테스트 파일 꼴이 아니다). QA 작성 task 소유
@@ -195,7 +198,7 @@ S4a 가 2026-11-29 epic root(`d18a17a0`)에서 먼저 본 것. TASK-0a 는 같�
 | 4 | 전역 CSS `apps/web/app/globals.css` 의 `.bucket-body`·`.bucket-pulled` 와 `@keyframes bucket-shake`(`--bucket-angle`)·`bucket-rise`. 값은 `PullBucket.tsx` 의 `motionVars` 가 CSS 변수로 넘긴다 | `globals.css:264-306`, `PullBucket.tsx:36-43` |
 | 5 | `OmikujiResult.tsx` 의 `figure data-ux-key=result_art`(63행)와 `reading`(89행)·`today_task`·다시 뽑기·본편 길 묶음. TASK-0a 가 `OmikujiDrawTracker` 자리와 서버·클라이언트 경계를 적는다 | `OmikujiResult.tsx:60-110` |
 | 6 | `AnalyticsEventParamMap` 에 `page_view` 가 없다. `sanitizeEventParams` 는 허용 값 목록이 없는 키를 null 로 거른다(`page_location` 같은 자유 문자열을 받지 못한다). `sanitizePageUrl(href, siteOrigin)` 은 인자가 둘이다. `client.ts` 의 `send()` 는 모든 이벤트에 `page_location`·`page_referrer`·`page_title` 을 덧붙이고 `page_location` 이 이벤트 값보다 뒤에 놓여 이긴다. GA4 `config` 는 `send_page_view: false` 라 자동 `page_view` 가 없다 | `events.ts:34-163`, `events.ts:168`, `client.ts:46-60`, `AnalyticsLoader.tsx:47-54` |
-| 7 | 없다. `apps/web/package.json` 에 playwright 가 없다. AC-001·004 는 jsdom 인수 시험만 둔다 | `apps/web/package.json` |
+| 7 | (S4a 가 틀렸다. TASK-0a 확인 기록: 루트 `package.json:24` 에 `playwright` 가 있고 CIC-0002 가 Chromium 을 받는다. `.github/workflows/ci.yml:84-92`) 없다. `apps/web/package.json` 에 playwright 가 없다. AC-001·004 는 jsdom 인수 시험만 둔다 | `apps/web/package.json` |
 | 8 | 없다. lottie·rive·three·gsap·framer-motion·motion·anime 0건 | `apps/web/package.json` |
 
 S4a 가 더 본 것(TASK-1 이 쓴다):

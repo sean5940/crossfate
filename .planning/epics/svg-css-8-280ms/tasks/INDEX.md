@@ -38,7 +38,7 @@ python3 ~/.ai-config/scripts/task_index_sync.py verify svg-css-8-280ms   # 어�
 
 | Task | 제목 | 상태 | 의존성 | 검증 항목 수 |
 |---|---|---|---|---|
-| [TASK-0a](./TASK-0a.md) | ADR-0056 확인 항목을 답하고 6절 새 심볼을 스텁으로, 시험 도움 셋을 실제로 둔다 | todo | _N/A_ | 5 |
+| [TASK-0a](./TASK-0a.md) | ADR-0056 확인 항목을 답하고 6절 새 심볼을 스텁으로, 시험 도움 셋을 실제로 둔다 | done | _N/A_ | 5 |
 | [TASK-0d](./TASK-0d.md) | 안내 기준 파일을 B 에서 뽑고 테스트 계획의 자동 TC 열과 시험 실행 환경 확인을 인수 테스트로 쓴다 | todo | TASK-0a | 5 |
 | [TASK-0m](./TASK-0m.md) | 진입 웨이브(확인 답·스텁·시험 도움·기준 파일·인수 테스트)가 epic root 에 머지된 것을 확인하는 머지 게이트 | todo | TASK-0a, TASK-0d | 2 |
 | [TASK-1](./TASK-1.md) | 흔드는 세기만큼 기우는 통, 멈췄다 튀는 막대, 접힌 판 펼침과 뽑기 화면 page_view 를 둔다 | todo | TASK-0m | 8 |
@@ -77,7 +77,7 @@ TASK-2 (앞 증분 시험 시간 값, QA)
 | TASK-1 | 004 | widget | `…/tc-004-*.test.tsx`(0d) |
 | TASK-1 | 005 | widget | `…/tc-005-*.test.tsx`(0d) |
 | TASK-1 | 006 | widget | `…/tc-006-*.test.tsx`(0d) |
-| TASK-1 | 007 | widget | `…/tc-007-*.test.tsx`(0d) |
+| TASK-1 | 007(baseline green) | widget | `…/tc-007-*.test.tsx`(0d) |
 | TASK-1 | 008(baseline green) | widget | `…/tc-008-*.test.tsx`(0d), 기준 파일 `disclaimer-baseline.json`·`disclaimer-baseline.ts`(0d, B) |
 | TASK-1 | 009 | widget | `…/tc-009-*.test.tsx`(0d) |
 | TASK-2 | 010(baseline green) | integration | `…/tc-010-*.test.ts`(0d) |
@@ -100,10 +100,16 @@ TASK-2 (앞 증분 시험 시간 값, QA)
 | EVT-svg-css-8-280ms-02 | TC-009(작성 TASK-0d) |
 | EVT-svg-css-8-280ms-03~07 | TC-010(작성 TASK-0d) |
 
-테스트 계획의 TC 열하나가 모두 어느 task V 에 있다. 자동 TC 열은 TASK-0d 의 `authors` 에만 든다. `baseline: green` 은 TC-008·010 이다. device_manual 은 TC-011 하나이고 `phase: post_deploy` 가 없어 S5 에서 서명을 요구한다. PRD REQ 다섯은 모두 scope in 이고 TASK-1 의 `implements` 에 있다. must AC 여덟이 모두 task V 에 있다. 화면 명세 둘은 TASK-1 의 `implements` 에 있다. PRD 에 NFR 이 없다.
+테스트 계획의 TC 열하나가 모두 어느 task V 에 있다. 자동 TC 열은 TASK-0d 의 `authors` 에만 든다. `baseline: green` 은 TC-007·008·010 이다. device_manual 은 TC-011 하나이고 `phase: post_deploy` 가 없어 S5 에서 서명을 요구한다. PRD REQ 다섯은 모두 scope in 이고 TASK-1 의 `implements` 에 있다. must AC 여덟이 모두 task V 에 있다. 화면 명세 둘은 TASK-1 의 `implements` 에 있다. PRD 에 NFR 이 없다.
 
 ## N. Notes
 
+- 2026-11-29 S4a 재계획(S3 재개 뒤 반복 1). 입력 사본에 `findings/` 가 없다. 입력 판: ADR-0056 1fdbd50, 테스트 계획 2725f45, release.json 93f6427, 나머지는 아래 첫 판과 같다. 진행 상태: TASK-0a 는 PR #931 로 머지돼 done 이다. TASK-0d 는 TC-007 이 green 이라 draft PR #932 에서 `needs_human` 으로 멈췄고 S3 재개가 TC-007 에 `baseline: green` 을 달아 재개 조건이 찼다. 그래서 TASK-0d 를 todo 로 되돌렸다(blocked 사유 소절은 기록으로 남긴다). 고친 것:
+  - TASK-0d: V1 의 red 목록에서 TC-007 을 빼고 green 목록에 넣었다. N절에 PR #932 이어받기, TC-004 브라우저 실측의 기본 갈래(jsdom 하나, 근거 ADR-0056 7절·테스트 계획 4절), `sqliteD1` 대체, TC-001 새 표본을 적었다. 구조·deps·`authors` 는 그대로다.
+  - context 넷: 원본 해시를 새 판으로 바꿨다. `context/TASK-0d.md` 는 TC-001·TC-007 원문과 머리말을 새 판으로 옮기고 5절에 위 갈래를 더했다. `context/TASK-0a.md` 는 `motionSample` 반환 타입(`DeviceMotionSample`)과 확인 7 정정을 적었다. `context/TASK-1.md` 는 이 task 에 닿는 차이 셋을 적었다. `context/TASK-2.md` 는 TASK-0a 가 더 찾은 `tc-017-reduced-motion-effects.test.tsx` 를 대상 표에 더했다.
+  - TASK-0m·TASK-1·TASK-2 는 본문을 바꾸지 않았다. TC 배정과 V 가 새 판에서도 맞다(TC-007 은 TASK-1 `tested-by` 그대로이고 TASK-1 뒤에도 green 이어야 한다).
+  - 아래 첫 판 「상류 결함」 가운데 TC-007 `baseline: green` 과 release.json `adr` 임시 ID 는 S3 재개로 닫혔다. TC-007·009 「실은 값」 해석, TC-008 덤프 반환 꼴, AC-007 의 `visit` 은 열린 그대로다.
+  - 아래 첫 판 「S4a 가 Source 에서 먼저 확인한 것」 의 「브라우저 실행기가 없다」 는 틀렸다. TASK-0a 확인 7 이 「있다」(루트 `package.json` 의 `playwright`)로 바로잡았다.
 - 2026-11-29 S4a 반복 1 생산. 입력 사본에 `findings/` 가 없다. 입력은 승인된 S3 판이다: ADR-0056 b8c4024, 테스트 계획 79c5f8f, PRD 4f0b119, keys.md 9078e82, 화면 명세 41b7fb7·6f4c515, analytics-spec 04f2b3a, release.json 4a910ab.
 - 구현 task 는 엔지니어 TASK-1 하나다(ADR-0067). ADR-0056 N절은 (가)~(라) 넷으로 나눌 수 있다고 적었지만 모두 같은 웹 앱·같은 역할이고 합이 한 세션 양이라 나누는 두 조건에 들지 않는다. TASK-2 는 맡는 역할이 달라(QA) 따로 둔다. 앞 증분 인수 시험(`test/acceptance/`)이 QA 소유라 ADR-0056 7절의 「값을 바꾸는 구현 task 가 같은 커밋에서 고친다」 를 엔지니어 task 가 할 수 없다. 시험 고침이 앞에 오면 지금 코드에서 red 라서 새 값이 들어온 뒤(TASK-1 뒤)에 둔다. TC-010 은 TASK-1 이 아니라 TASK-2 의 `tested-by` 에 둬서 TASK-1 이 자기가 고칠 수 없는 시험에 막히지 않게 했다(앞 에픽 epic-20261119-i3 TASK-1(qa) 선례).
 - TASK-0b 는 두지 않는다. 인수 시험 경로가 QA 소유라 앞 에픽과 같은 갈래로 QA task TASK-0d 가 `authors` 로 자동 TC 열을 가진다(`plan-qa-03`). 테스트 계획이 integration 층(TC-010)을 배정해 TASK-0d 의 존재 조건(`plan-qa-05`)도 맞는다. 이 갈래가 lite 게이트의 「TASK-0a 가 `authors`」 기대와 어긋나면 사람이 `sdlc model-config-set owns.qa.source` 로 `test/acceptance/svg-css-8-280ms/**` 를 뺄지 고른다.

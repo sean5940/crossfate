@@ -9,7 +9,7 @@ project: crossfate
 stack: null
 epic-key: svg-css-8-280ms
 input-docs:
-  - epics/svg-css-8-280ms/approvals/DESIGN-svg-css-8-280ms@8716c21d9ad33cda8b3ebda3c1303f4fc35d497c.md
+  - epics/svg-css-8-280ms/approvals/DESIGN-svg-css-8-280ms@5a41e6bfc5b371d478721734f36272910dfbc957.md
   - epics/svg-css-8-280ms/approvals/PRD-svg-css-8-280ms@4f0b1198db4becde40c0ddfcd44c94c731ba98e8.md
 related: []
 supersedes: null
@@ -25,7 +25,7 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 | 단계 | 승인 ID | 승인 blob | 승인 기록 |
 |---|---|---|---|
 | S2 | PRD-svg-css-8-280ms | 4f0b1198db4becde40c0ddfcd44c94c731ba98e8 | epics/svg-css-8-280ms/approvals/PRD-svg-css-8-280ms@4f0b1198db4becde40c0ddfcd44c94c731ba98e8.md |
-| S3 | DESIGN-svg-css-8-280ms | 8716c21d9ad33cda8b3ebda3c1303f4fc35d497c | epics/svg-css-8-280ms/approvals/DESIGN-svg-css-8-280ms@8716c21d9ad33cda8b3ebda3c1303f4fc35d497c.md |
+| S3 | DESIGN-svg-css-8-280ms | 5a41e6bfc5b371d478721734f36272910dfbc957 | epics/svg-css-8-280ms/approvals/DESIGN-svg-css-8-280ms@5a41e6bfc5b371d478721734f36272910dfbc957.md |
 
 ## 2. S2 대상 파일
 
@@ -37,16 +37,16 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 
 | Product 경로 | blob |
 |---|---|
-| DESIGN.md | 140ff9adb7a4acb71fb48de672c394028bcb971d |
-| decisions/adr/0056-draw-motion-waapi.md | b8c4024882720614bf2f8a27c95c37493ae0e415 |
+| DESIGN.md | 662ff36208919df968c32253973690820f0c2e76 |
+| decisions/adr/0056-draw-motion-waapi.md | 1fdbd50f21023a25832c4b1d8ca4fbf409c8b32e |
 | decisions/uxdr/0039-calm-draw-screens.md | 6a9cddfe5f1c8d56f93d5fd6e0926fe70186d30b |
 | decisions/uxdr/0042-effects-after-stick-no-main-path-on-hyung.md | eb965f818ddf3e798e9d714d522b72a9099d08eb |
 | decisions/uxdr/0047-service-name-line.md | e074fcf89575b15f114b0c0c07d8e889a3becadb |
 | decisions/uxdr/0052-draw-motion.md | e7441909574e30f9e2e91600488400438d881419 |
 | epics/svg-css-8-280ms/analytics-spec.md | 04f2b3ac5d1b9eec809098ed73b3b828f493825b |
-| epics/svg-css-8-280ms/criteria.json | dfe7ba02907fab0388dfe6542ec0a04c9a8fd9b0 |
-| epics/svg-css-8-280ms/release.json | 4a910ab1e2b7cb81cb5ac6b2510a63c8c73b1acf |
-| epics/svg-css-8-280ms/test-plan.md | 79c5f8feefa004931b8d8413d62f713dcdc96c47 |
+| epics/svg-css-8-280ms/criteria.json | 033ffc1f621443b35bd4d092b8499194e079c05e |
+| epics/svg-css-8-280ms/release.json | 93f6427f4a96deedd91efd0ddf53f5a93cde1685 |
+| epics/svg-css-8-280ms/test-plan.md | 2725f459e446f9eedcae44fc28538d2558dd5e34 |
 | epics/svg-css-8-280ms/ux/analysis.md | 3d1305f5c85bea4ccb649e0daedd1b043ba8ca38 |
 | epics/svg-css-8-280ms/ux/flows.json | 525199c77a0ab520d444477859be1b544dabacce |
 | epics/svg-css-8-280ms/ux/keys.md | 9078e8273a95560c3835515c138f8ee08ed1353c |
@@ -347,7 +347,7 @@ Decision 절 원문:
 
 ### 4.7 프로젝트 DESIGN.md
 
-- 출처: `DESIGN.md` (승인 blob `140ff9adb7a4acb71fb48de672c394028bcb971d`)
+- 출처: `DESIGN.md` (승인 blob `662ff36208919df968c32253973690820f0c2e76`)
 
 원문:
 

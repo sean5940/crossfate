@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-29
 last-reviewed: 2026-11-29
-status: todo
+status: done
 epic-key: svg-css-8-280ms
 task-id: TASK-0a
 deps: []
@@ -18,6 +18,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-svg-css-8-280ms-TASK-0a-6353ee029686
 ---
 
 # TASK-0a: ADR-0056 확인 항목을 답하고 6절 새 심볼을 스텁으로, 시험 도움 셋을 실제로 둔다

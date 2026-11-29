@@ -6,10 +6,12 @@ S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 TASK-1 이 �
 
 | 원본(Product) | git_blob |
 |---|---|
-| decisions/adr/0056-draw-motion-waapi.md | b8c4024882720614bf2f8a27c95c37493ae0e415 |
+| decisions/adr/0056-draw-motion-waapi.md | 1fdbd50f21023a25832c4b1d8ca4fbf409c8b32e |
 | decisions/uxdr/0052-draw-motion.md | 2ba93ca0d6282da56941c9e7cf329c272f1f25e7 |
 | epics/svg-css-8-280ms/analytics-spec.md | 04f2b3ac5d1b9eec809098ed73b3b828f493825b |
-| epics/svg-css-8-280ms/test-plan.md | 79c5f8feefa004931b8d8413d62f713dcdc96c47 |
+| epics/svg-css-8-280ms/test-plan.md | 2725f459e446f9eedcae44fc28538d2558dd5e34 |
+
+2026-11-29 S4a 재계획: S3 재개로 ADR-0056·테스트 계획 판이 위 해시로 바뀌었다. 이 task 에 닿는 차이는 셋이다. (1) TC-007 이 `baseline: green` 이다. 이 task 뒤에도 green 이어야 하는 지킴 TC 다(센서 값을 요청·이벤트·저장소·`data-*` 에 쓰지 않는다). (2) TC-001 관측 (5) 는 `data-ux-key` 밖 `data-*` 에 미끼 소수 표본과 정수 아닌 각도 글이 없는지 본다. 각도는 인라인 `style.transform` 에만 둔다. (3) 시험 도움 `motionSample` 반환 타입은 `DeviceMotionSample` 이고 jsdom 시험이 `@/test-support/omikuji` 를 부르면 `vi.mock("@/lib/__tests__/sqliteD1", …)` 가 있어야 한다. 이 task 가 쓰는 엔지니어 소유 jsdom 시험도 같다. 확인 1~8 의 정본 답은 `impl/TASK-0a.md` 「확인 기록」 이다.
 | epics/svg-css-8-280ms/ux/screens/UX-svg-css-8-280ms-01.md | 41b7fb71bb9ebd1c7ea65b517c3fb1668dfcd178 |
 | epics/svg-css-8-280ms/ux/screens/UX-svg-css-8-280ms-02.md | 6f4c5158fdbf4e6a6c298ac262a6b6815dcbe416 |
 
