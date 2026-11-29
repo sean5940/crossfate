@@ -13,6 +13,7 @@ import type { JSX } from "react";
 import { CALM_WRAP } from "@/components/omikuji/calm";
 import { OMIKUJI_DRAW_COPY_KO } from "@/components/omikuji/copy";
 import { OmikujiDrawPanelKo } from "@/components/omikuji/OmikujiDrawPanel";
+import { OmikujiPageViewTracker } from "@/components/omikuji/OmikujiPageViewTracker";
 import { OmikujiServiceNameLine } from "@/components/omikuji/OmikujiServiceNameLine";
 import { JsonLdScript } from "@/components/seo/JsonLdScript";
 import { pageContext } from "@/i18n/server";
@@ -61,6 +62,7 @@ export default async function OmikujiPage({ params }: Params): Promise<JSX.Eleme
   return (
     <main data-calm="true" className="mx-auto w-full max-w-md px-6 pt-14 sm:px-8 sm:pt-20">
       <OmikujiServiceNameLine />
+      <OmikujiPageViewTracker />
       {ld && <JsonLdScript json={ld} />}
       <h1 data-ux-key={`${UX}page_title`} className={`${CALM_WRAP} font-display text-3xl font-bold`}>
         {COPY.title}
