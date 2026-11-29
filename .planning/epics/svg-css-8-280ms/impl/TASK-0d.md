@@ -1,0 +1,59 @@
+<!-- template: impl-plan/v1.3 -->
+---
+doc-type: impl-plan
+template-version: impl-plan/v1.3
+created: 2026-11-29
+last-reviewed: 2026-11-29
+status: done
+epic-key: svg-css-8-280ms
+task-id: TASK-0d
+input-docs:
+  - .planning/epics/svg-css-8-280ms/brief.md
+  - .planning/epics/svg-css-8-280ms/tasks/TASK-0d.md
+  - .planning/epics/svg-css-8-280ms/context/TASK-0d.md
+  - .planning/epics/svg-css-8-280ms/context/TASK-0a.md
+  - .planning/epics/svg-css-8-280ms/impl/TASK-0a.md
+related: []
+supersedes: null
+superseded-by: null
+---
+
+# Impl: TASK-0d 안내 기준 파일을 B 에서 뽑고 자동 TC 열과 시험 실행 환경 확인을 인수 테스트로 쓴다
+
+## 판정 요약
+
+- 만드는 것: `test/acceptance/svg-css-8-280ms/` 아래 자동 TC 열 개(TC 하나에 파일 하나)와 env 시험 둘, 기준 파일 `disclaimer-baseline.json`·도움 모듈 `disclaimer-baseline.ts`, 이 에픽 도우미 `support/kit.ts` 를 둔다. 앱·패키지 소스는 바꾸지 않았다.
+- 지금 판정할 것:
+  - TC-svg-css-8-280ms-007 이 이 task 시점에 green 이다. task N절의 예측대로다. 단언은 모두 시험 안 독립 상수(`FORBID`·`DRAW_REQUIRED`·`DRAW_ALLOWED`·`REQUEST_KEYS`)로 견준다. 까닭: 지금 코드도 센서 값을 요청·이벤트·저장소에 싣지 않고 `omikuji_draw` 의 실은 키(grade·draw_index·input·visit)가 허용 표 안이다. 테스트 계획은 TC-007 에 `baseline: green` 을 달지 않았다(INDEX N절 상류 결함). task N절대로 시험을 비틀지 않고 `needs_human` 으로 끝낸다. 사람이 정할 것은 테스트 계획 TC-007 에 `baseline: green` 을 다는지다.
+  - 「실은 값」(TC-007·009)은 `context/TASK-0d.md` 5절 해석을 따랐다. TC-007 은 gtag 제어 키 셋과 공통 문맥 키 셋(`page_location`·`page_referrer`·`page_title`)을 뺀 나머지, TC-009 는 제어 키 셋과 `page_referrer`·`page_title` 을 뺀 나머지다. 근거는 공통 전송이 모든 이벤트에 문맥 키를 덧붙이는 자리(`apps/web/lib/analytics/client.ts:46-60`)다. 파일 머리 주석에도 적었다.
+  - `dumpOmikujiDisclaimerBaseline()` 의 반환은 `{ drawScreen, resultScreen }`(`Omit<OmikujiDisclaimerBaseline, 'sourceCommit'>`)이다. ADR-0056 6절은 `drawScreen` 꼴 하나로 적었다(테스트 계획 N절 상류 확인 권고 (a)).
+  - TC-008 머리 단언 「`'허용'` 과 `'허용 안 함'` 을 담는다」 는 선택지 두 글자 가운데 하나가 정확히 `'허용 안 함'` 이고 다른 하나가 `'허용'` 을 품는 것으로 읽었다. 동의 띠의 허용 단추 글자가 「분석 쿠키 허용」 이라 글자 그대로 `'허용'` 원소는 어떤 판에서도 없다.
+  - 테스트 계획 1절은 jsdom 에 `DeviceMotionEvent` 생성자가 없다고 보았다. 이 저장소 jsdom 30 에는 생성자가 있다. env 시험은 이 사실대로 `animate` 가 없는 것만 보고, 센서 표본은 생성자 대신 TASK-0a 시험 도움 `motionSample` 이 내는 `devicemotion` 이벤트를 쓴다(`impl/TASK-0a.md` 판정 요약 「`DeviceMotionSample`」).
+  - TASK-0a 가 브라우저 실행기(Playwright Chromium, `CIC-0002` 가 받는다)가 있다고 확인했다. 테스트 계획 1절은 그때 TC-004 에 브라우저 실측(확정 → `data-paper="open"` ≤ 2,380ms)을 더하라고 적었다. 이 task 에서는 더하지 않았다. 실측은 시험용 앱 서버(`resultAppServer`)를 띄우고 실제 결과 데이터로 결과 화면까지 가야 하는 흐름이라 한 세션 안에서 안정성을 확인하지 못했다. jsdom TC-004 는 기준 그대로(전환 몫을 뺀 연출 합 ≤ 1,860ms) 둔다. 더할지는 사람이 정한다.
+  - 움직임 줄이기 문맥은 테스트 계획의 `stubMatchMedia` 대신 앞 증분 도우미 `installMatchMedia({ reduceMotion: true })` 로 놓았다. 센서 문맥(`installMotion`)이 `matchMedia` 를 통째로 바꾸므로 그 위에 덧놓는 도우미가 필요했다. 뜻은 같다.
+  - TC-009 는 뽑기 라우트 기본 export 를 시험 세계 홀더(`drawStoreModule`·`nextHeadersModule` 대체)로 부르고 그 요소를 동의 제공자로 감싸 jsdom 에 그렸다(앞 증분 「페이지 deps」 의 기본 export 갈래, `test/acceptance/omikuji-draw-i4/support/pages.ts:70`).
+- 남은 위험:
+  - TC-004 의 `t1 - t0` 는 지금 2,384ms 다(앞 판 2,380ms 에 측정 눈금 4ms). TASK-1 뒤 기대는 1,380ms 안팎이고 상한은 1,396ms 다.
+  - TC-002 는 `t0 + MIN_SHAKE` 순간에 `data-stage` 가 `pull` 인지와 막대 `animate` 호출을 읽는다. TASK-1 이 막대 단계 전이를 그 순간에 커밋하지 않으면 한 프레임 늦게 잡혀 red 로 남는다.
+
+| 미결 사안 | 대기처 | 필요한 조치 |
+|---|---|---|
+| TC-007 이 작성 시점에 green | 사람(테스트 계획 소유자) | 테스트 계획 TC-007 에 `baseline: green` 을 달지 정한다 |
+| TC-004 브라우저 실측을 더하지 않음 | 사람(QA) | 테스트 계획 1절 「브라우저 실행기가 있으면 실측을 더한다」 를 이 에픽에서 할지 정한다 |
+
+## 앞 증분 기준선
+
+이 task 를 시작할 때 epic root(`fc7f9544`)에서 `corepack pnpm test test/acceptance/epic-20261119 test/acceptance/epic-20261119-i2 test/acceptance/epic-20261119-i3` 를 돌렸다. 39파일 42건 통과, 실패 이름 목록: 없음.
+
+## 6. 자가검증 기록
+
+| batch | V 대조 | graphify | revert-to-red | 테스트 |
+|---|---|---|---|---|
+| 커밋 1 (기준 파일·도움 모듈·도우미·TC 열·env) | V1 충족 · `corepack pnpm test test/acceptance/svg-css-8-280ms` 에서 TC-001~006·009 실패(모두 `AssertionError`), TC-007·008·010 통과, env 5건 통과·건너뜀 0. V2 충족 · TC 별 첫 실패 단언은 PR 본문 표. 각 TC 머리 단언(독립 상수·`stubAnimate`·`rotationDeg` 성질·기준 파일 꼴)은 통과한다. V3 충족 · `sourceCommit` = `git merge-base epic/svg-css-8-280ms origin/main` = `d18a17a0c9e6eef80b3c3dc7914b036feb8326b9`, 이 브랜치의 덤프가 기준 파일과 깊게 같다(TC-008 통과). V4 충족 · `git diff --name-only epic/svg-css-8-280ms` 가 `test/acceptance/svg-css-8-280ms/`·`impl/TASK-0d.md` 만 낸다. V5 는 게이트 래퍼 결과로 본다 | 사용 안 함(qmd MCP 연결 실패. 파일 단위 읽기와 단일 경로 grep 으로 좌표를 잡았다) | 해당 없음(스텁 위 red-first 시험이라 구현이 없다). 대신 TC-007 이 green 인 것을 실제 관측(`omikuji_draw` 1건)으로 확인했다 | 테스트: `test/acceptance/svg-css-8-280ms/tc-001-live-tilt.test.tsx`, `tc-002-stick-pull.test.tsx`, `tc-003-paper-unfold.test.tsx`, `tc-004-motion-budget.test.tsx`, `tc-005-reduced-motion.test.tsx`, `tc-006-hold-fallback.test.tsx`, `tc-007-sensor-privacy.test.tsx`, `tc-008-disclaimer-baseline.test.tsx`, `tc-009-draw-page-view.test.tsx`, `tc-010-prior-acceptance.test.ts`, `env.test.ts`, `env.test.tsx`<br>테스트 이름: TC-svg-css-8-280ms-001~010 각 하나, env: 다섯<br>케이스 판단: TC 마다 관측 항목을 `softChecks`·`runSteps` 로 묶어 앞 항목이 실패해도 뒤 항목을 본다<br>모킹: `server-only`·`@/lib/__tests__/sqliteD1`·`next/font/local`·`next/headers`·`next/navigation`(TC-009 는 `draw-store` 홀더도). 앞 증분 jsdom 인수 시험과 같은 대체<br>주석 문체: 한국어 평서문 |
+
+기준 파일은 임시 탐침 시험(커밋하지 않음, `git add` 뒤 `git rm -f` 로 지움)으로 이 브랜치(B 위 TASK-0a 머지본)에서 한 번 뽑았다. TASK-0a 는 바닥 안내·동의 띠를 바꾸지 않아 B 와 같은 값이다.
+
+## N. Notes
+
+- TC-010 은 자식 vitest 로 `test/acceptance/epic-20261119-i2` 를 돌린다. 이 세션에서 통과했다(디렉터리 17건 이상, 실패 0).
+- 처음 덤프 탐침이 jsdom 에서 `new URL(상대, import.meta.url)` 로 파일 경로를 만들다 던졌다. jsdom 의 `URL` 이 `import.meta.url` 을 기준으로 받지 못해서다. 탐침만의 문제라 저장소 루트 기준 경로로 바꿨다.
