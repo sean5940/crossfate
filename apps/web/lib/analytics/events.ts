@@ -63,6 +63,8 @@ export interface AnalyticsEventParamMap {
   omikuji_entry_click: { placement: "home" };
   // 출생 정보 입력을 시작한 사실만 보낸다. 매개변수는 없다. 보내는 코드는 뒤 task 가 둔다.
   calc_start: Record<never, never>;
+  // 뽑기 화면을 봤다(ADR-0056 2.6). GA4 표준 이벤트를 뽑기 화면 하나에서만 손으로 보낸다. 주소는 쿼리·조각을 뗀 값이다.
+  page_view: { page_location: string };
 }
 
 export type AnalyticsEventName = keyof AnalyticsEventParamMap;
@@ -95,6 +97,7 @@ export const ANALYTICS_EVENT_PARAMS = {
   omikuji_shared_view: ["grade"],
   omikuji_entry_click: ["placement"],
   calc_start: [],
+  page_view: ["page_location"],
 } as const satisfies Readonly<Record<AnalyticsEventName, readonly string[]>>;
 
 export const ANALYTICS_PARAM_VALUES = {
@@ -137,6 +140,20 @@ export const ANALYTICS_OPTIONAL_PARAMS: Readonly<Partial<Record<AnalyticsEventNa
   trait_feedback: ["variant"],
 };
 
+/** 허용 값 목록 대신 주소 정리 규칙으로 거르는 키다. 값은 `origin + pathname` 이고 경로의 아이디는 `sanitizePageUrl` 처럼 가린다. */
+const PAGE_URL_PARAMS: ReadonlySet<string> = new Set(["page_location"]);
+
+/** 주소로 읽히면 쿼리·조각을 떼고 아이디를 가린 값을, 읽히지 않으면 null 을 낸다. */
+function sanitizePageUrlParam(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  try {
+    const cleaned = sanitizePageUrl(value, new URL(value).origin);
+    return cleaned === "" ? null : cleaned;
+  } catch {
+    return null;
+  }
+}
+
 /** 이벤트의 허용 키 전부가 허용 값 안일 때만 그 키들을 담은 새 객체를 낸다. 하나라도 밖이면 null 이다. */
 export function sanitizeEventParams<E extends AnalyticsEventName>(
   name: E,
@@ -150,6 +167,12 @@ export function sanitizeEventParams<E extends AnalyticsEventName>(
   for (const key of keys) {
     const value = (params as Record<string, unknown>)[key];
     if (value === undefined && optionalKeys?.includes(key)) continue;
+    if (PAGE_URL_PARAMS.has(key)) {
+      const url = sanitizePageUrlParam(value);
+      if (url === null) return null;
+      sanitized[key] = url;
+      continue;
+    }
     const allowed = eventValues?.[key] ?? allowedValues[key];
     if (typeof value !== "string" || allowed === undefined || !allowed.includes(value)) {
       if (process.env.NODE_ENV !== "production") {
