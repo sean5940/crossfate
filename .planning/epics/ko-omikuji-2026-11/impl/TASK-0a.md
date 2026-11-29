@@ -66,4 +66,6 @@ epic root `9922c022`(origin/epic/ko-omikuji-2026-11) 에서 읽었다.
 
 ## N. Notes
 
-- 게이트 결과는 커밋 직전 래퍼 실행으로 채운다(PR 본문 확인 기록에도 옮긴다).
+- 게이트: `gate_verify.sh --base origin/epic/ko-omikuji-2026-11` 가 `GATE_VERIFY_RESULT=green checks=4 sha=9922c022`. 돈 것은 install·`vitest run --changed`(관련 시험)·typecheck·lint 다. 래퍼가 task 모드라 전체 시험과 빌드는 빼고 epic → main 머지 PR 의 필수 CI(CIC-0001)에 맡겼다. 이 판은 새 파일만 더하고 어디서도 import 하지 않아 빌드 경로가 바뀌지 않는다.
+- TC 미리보기: `TC_PREVIEW=green tcs=0`(이 task 에 배정된 TC 가 없다). 보고 대조: `REPORTED_TESTS=green diff=1 missing=0`.
+- TASK-1 에 넘길 것: export 시험이 `HomeOmikujiEntryProps`·`HomeOmikujiEntryLinkProps` 를 `toEqualTypeOf` 로 6절 원문 그대로 고정했다. props 칸을 더하는 쪽이 이 시험을 함께 고친다. 몸체를 채우면 시험 머리 주석과 표의 「스텁」 표기도 「실제」 로 고친다(선례 `adr-0054-exports.test.ts:5`).
