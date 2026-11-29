@@ -46,14 +46,25 @@ function renderLink() {
 describe("HomeOmikujiEntryLink", () => {
   it("보통 누름은 omikuji_entry_click 을 placement=home 으로 한 번 보내고 /omikuji 로 이동한다", async () => {
     const link = renderLink();
-    fireEvent.click(link);
-    fireEvent.click(link);
+    expect(fireEvent.click(link), "보통 누름은 기본 동작을 막는다").toBe(false);
+    expect(fireEvent.click(link), "두 번째 누름도 기본 동작을 막는다").toBe(false);
     await new Promise((resolve) => setTimeout(resolve, 5));
     const clicks = probe.calls.filter((call) => call.name === "omikuji_entry_click");
     expect(clicks).toHaveLength(1);
     expect(clicks[0]?.params?.placement).toBe("home");
     expect(probe.calls.filter((call) => call.name === "home_card_click")).toHaveLength(0);
     expect(assigned).toEqual(["/omikuji"]);
+  });
+
+  it("뒤로 가기로 페이지가 되살아나면(pageshow) 다시 누를 수 있다", async () => {
+    const link = renderLink();
+    fireEvent.click(link);
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    window.dispatchEvent(new Event("pageshow"));
+    fireEvent.click(link);
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    expect(probe.calls.filter((call) => call.name === "omikuji_entry_click")).toHaveLength(2);
+    expect(assigned).toEqual(["/omikuji", "/omikuji"]);
   });
 
   it.each([
@@ -63,7 +74,7 @@ describe("HomeOmikujiEntryLink", () => {
     ["Alt", { altKey: true }],
     ["가운데 단추", { button: 1 }],
   ])("%s 를 누른 채 누르면 이벤트도 이동도 가로채지 않는다", (_label, init) => {
-    fireEvent.click(renderLink(), init);
+    expect(fireEvent.click(renderLink(), init), "기본 동작을 막지 않는다").toBe(true);
     expect(probe.calls).toHaveLength(0);
     expect(assigned).toHaveLength(0);
   });
