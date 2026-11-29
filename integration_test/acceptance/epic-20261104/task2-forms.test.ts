@@ -205,7 +205,7 @@ const PRIVACY_POLICY_SLUG = "privacy";
 describe("개인정보 요약과 안내 전문의 자리", () => {
   for (const locale of ["ko", "en"] as const) {
     for (const screen of PRIVACY_SCREENS) {
-      it(`TC-epic-20261104-024 ${locale} ${screen.label} 화면은 개인정보 요약과 처리방침 링크가 첫 칸 앞이고 안내 전문이 제출 버튼 바로 앞이다`, async () => {
+      it(`TC-epic-20261104-024 ${locale} ${screen.label} 화면은 위쪽에 개인정보 한 줄 요약을 그리지 않고 안내 전문이 제출 버튼 바로 앞이다 (2026-11-29 사용자 결정: 처리방침 링크는 푸터에만 둔다)`, async () => {
         let document: Document;
         if (screen.invite) {
           const { resultId, inviteId } = await seedInvite(locale);
@@ -215,28 +215,16 @@ describe("개인정보 요약과 안내 전문의 자리", () => {
           document = await renderBirth(locale, screen.start);
         }
 
-        const summary = found(byKey(document, epicKey(`${screen.nn}.privacy_summary` as EpicKeyName)), `${screen.nn}.privacy_summary`);
-        const link = found(byKey(document, epicKey(`${screen.nn}.privacy_policy_link` as EpicKeyName)), `${screen.nn}.privacy_policy_link`);
         const notice = found(byKey(document, epicKey(`${screen.nn}.privacy_notice` as EpicKeyName)), `${screen.nn}.privacy_notice`);
         const submit = found(byKey(document, epicKey(`${screen.nn}.submit_button` as EpicKeyName)), `${screen.nn}.submit_button`);
-        const form = found(byKey(document, epicKey(screen.formKey)), screen.formKey);
-        const firstInput = found(inputsOf(form)[0], "폼의 첫 입력 칸");
-        expect(summary.contains(link), "처리방침 링크가 요약 안").toBe(true);
-        expect(follows(summary, firstInput), "요약이 첫 입력 칸보다 앞").toBe(true);
+        // 위쪽 한 줄 요약과 그 안의 처리방침 링크는 화면에 없다. 링크는 푸터가 맡는다.
+        expect(document.querySelector(`[data-ux-key="${epicKey(`${screen.nn}.privacy_summary` as EpicKeyName)}"]`), "위쪽 개인정보 요약 없음").toBeNull();
+        expect(document.querySelector(`[data-ux-key="${epicKey(`${screen.nn}.privacy_policy_link` as EpicKeyName)}"]`), "요약 안 처리방침 링크 없음").toBeNull();
         expect(nextElementAfter(notice), "안내 전문 바로 다음 요소").toBe(submit);
         expect(notice.nextElementSibling, "안내 전문의 nextElementSibling").toBe(submit);
 
-        const { getFormPrivacyMessages, privacyPolicyHref } = await import("@/components/forms/PrivacySummary");
-        const messages = getFormPrivacyMessages(locale);
-        expect(foldText(summary.textContent)).toContain(messages.summary);
-        expect(foldText(link.textContent)).toBe(messages.policyLink);
-        if (locale === "ko") {
-          const expected = screen.invite ? INVITE_COPY : BIRTH_COPY;
-          expect(foldText(summary.textContent)).toContain(expected.privacySummary);
-          expect(foldText(link.textContent)).toBe(expected.privacyLink);
-        }
-        const href = found(link.getAttribute("href"), "처리방침 링크 href");
-        expect(href).toBe(privacyPolicyHref(locale));
+        const { privacyPolicyHref } = await import("@/components/forms/PrivacySummary");
+        const href = privacyPolicyHref(locale);
         expect(href, "독립 계산한 처리방침 주소(운영 함수와 같은 식을 쓰지 않는다)").toBe(locale === "ko" ? `/legal/${PRIVACY_POLICY_SLUG}` : `/en/legal/${PRIVACY_POLICY_SLUG}`);
         expect(href).not.toContain("#");
         if (locale === "en") expect(href.startsWith("/en/")).toBe(true);
@@ -260,7 +248,6 @@ describe("생년월일 화면의 칸 순서", () => {
         const form = found(byKey(document, epicKey("02.birth_form")), "02.birth_form");
         expect(form.tagName, "02.birth_form 요소").toBe("FORM");
         const birthField = found(byKey(document, epicKey("02.birth_field")), "02.birth_field");
-        const summary = found(byKey(document, epicKey("02.privacy_summary")), "02.privacy_summary");
         const notice = found(byKey(document, epicKey("02.privacy_notice")), "02.privacy_notice");
         const submit = found(byKey(document, epicKey("02.submit_button")), "02.submit_button");
         const inputs = inputsOf(form);
@@ -269,10 +256,10 @@ describe("생년월일 화면의 칸 순서", () => {
         expect(birthField === firstInput || birthField.contains(firstInput), "생년월일 칸이 폼의 첫 입력 칸").toBe(true);
         expect(follows(birthField, nickname), "닉네임 칸이 생년월일 칸 뒤").toBe(true);
         expect(inputs[inputs.length - 1], "폼의 마지막 입력 칸").toBe(nickname);
-        const order = [summary, birthField, notice, submit].map((element) => childIndexIn(form, element));
-        expect(order.every((index) => index >= 0), "네 요소가 모두 폼의 자식 안").toBe(true);
-        expect(order, "개인정보 요약, 생년월일 칸, 안내 전문, 제출 버튼 순").toEqual([...order].sort((a, b) => a - b));
-        expect(new Set(order).size).toBe(4);
+        const order = [birthField, notice, submit].map((element) => childIndexIn(form, element));
+        expect(order.every((index) => index >= 0), "세 요소가 모두 폼의 자식 안").toBe(true);
+        expect(order, "생년월일 칸, 안내 전문, 제출 버튼 순").toEqual([...order].sort((a, b) => a - b));
+        expect(new Set(order).size).toBe(3);
       });
     }
   }
