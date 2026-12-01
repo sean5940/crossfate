@@ -68,7 +68,7 @@ const FORBID = ["7.123456", "3.654321", "1.111337", "acceleration", "acceleratio
 const FORBID_STORED = ["7.123456", "3.654321", "1.111337", "strength", "tilt"];
 /** 허용 표(analytics-spec 1절을 옮긴 독립 상수). */
 const DRAW_REQUIRED = ["grade", "draw_index", "input"];
-const DRAW_ALLOWED = ["grade", "draw_index", "input", "visit"];
+const DRAW_ALLOWED = ["grade", "draw_index", "input", "visit", "render"];
 /** gtag 제어 키와 공통 전송이 덧붙이는 문맥 키다. 실은 값에서 뺀다. */
 const CONTROL_KEYS = ["transport_type", "event_callback", "event_timeout"];
 const CONTEXT_KEYS = ["page_location", "page_referrer", "page_title"];
@@ -153,7 +153,7 @@ function found(text: string, needles: readonly string[]): string[] {
 describe("TC-svg-css-8-280ms-007 센서 값이 요청·이벤트에 없다", () => {
   it("TC-svg-css-8-280ms-007 분석 쿠키에 동의하고 흔들어 한 번 뽑는 동안 나간 모든 요청과 이벤트에 센서 값·세기·각도가 없고 omikuji_draw 는 한 번이며 grade·draw_index·input 이 있고 input 은 shake 다", async () => {
     // 머리: 독립 상수끼리
-    expect(DRAW_ALLOWED.filter((key) => !DRAW_REQUIRED.includes(key)), "머리: 허용 표가 필수 키에 visit 만 더한다").toEqual(["visit"]);
+    expect(DRAW_ALLOWED.filter((key) => !DRAW_REQUIRED.includes(key)), "머리: 허용 표가 필수 키에 visit·render 만 더한다").toEqual(["visit", "render"]);
     expect(Number.isInteger(SHAKE_TARGET_BASE) && SHAKE_TARGET_BASE >= 1, "머리: SHAKE_TARGET_BASE 는 1 이상의 정수").toBe(true);
 
     const { world, server } = openDrawWorld("available-android");

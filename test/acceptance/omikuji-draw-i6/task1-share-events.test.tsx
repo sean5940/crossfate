@@ -353,7 +353,7 @@ const MISSING_SHARE_ID = "Zz9Zz9Zz9Zz9";
 /** 네 이벤트의 허용 키와 값 표다. 분석 명세 1절을 옮긴 독립 상수다(`ANALYTICS_EVENT_PARAM_VALUES` 를 읽지 않는다). */
 const FOUR_EVENTS = ["omikuji_draw", "omikuji_share_view", "omikuji_share", "omikuji_shared_view"] as const;
 const ALLOWED_KEYS: Readonly<Record<(typeof FOUR_EVENTS)[number], readonly string[]>> = {
-  omikuji_draw: ["grade", "draw_index", "input", "visit"],
+  omikuji_draw: ["grade", "draw_index", "input", "visit", "render"],
   omikuji_share_view: ["grade"],
   omikuji_share: ["grade", "method"],
   omikuji_shared_view: ["grade"],

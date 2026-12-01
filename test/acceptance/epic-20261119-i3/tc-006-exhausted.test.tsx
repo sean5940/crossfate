@@ -191,7 +191,8 @@ describe("TC-epic-20261119-i3-006 소진 응답", () => {
               expect(now.vibrations, `(가) ${where} t0 부터 vibrate.calls.length`).toBe(0);
               expect(replaceSpy.mock.calls.length, `(가) ${where} replaceSpy 호출 수`).toBe(0);
               expect(run.ga4.eventsNamed("omikuji_draw"), "(가) GA4 omikuji_draw 기록").toHaveLength(0);
-              expect(run.ga4.events(), "(가) GA4 모든 이벤트 기록").toHaveLength(0);
+              // three-js-bucket: omikuji_render 는 뽑기 화면 열 때마다 나간다(ADR-0057 2.3). 테스트 계획 N절 권고 (a)
+              expect(run.ga4.events().filter((e) => e.name !== "omikuji_render"), "(가) GA4 모든 이벤트 기록").toHaveLength(0);
               expect(freshMarked(), "(가) 발급 표시").toBe(false);
               expect(run.server.requests, "(가) 보낸 요청 수").toHaveLength(1);
             });

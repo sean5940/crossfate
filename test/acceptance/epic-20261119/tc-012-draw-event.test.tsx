@@ -85,7 +85,7 @@ afterEach(() => {
 const E_SOUND = "ux.epic_20261119_i2.01.sound_toggle";
 
 /** 이벤트 매개변수 이름과 값의 허용 표다(analytics-spec 1절). */
-const DRAW_KEYS = ["grade", "draw_index", "input", "visit"];
+const DRAW_KEYS = ["grade", "draw_index", "input", "visit", "render"];
 const INPUT_VALUES = ["alt", "shake"];
 const VISIT_VALUES = ["first", "repeat", "return"];
 
@@ -120,14 +120,16 @@ async function gradeOf(world: OmikujiTestWorld, kstDay: string, drawIndex: numbe
  * 이동 직후(패널을 지운 뒤)의 수도 견준다.
  */
 async function drawWatched(ga4: Ga4Double, label: string, input: Parameters<typeof drawVia>[0]): Promise<Awaited<ReturnType<typeof drawVia>>> {
-  const baseAll = ga4.events().length;
+  // three-js-bucket: omikuji_render 는 뽑기 화면 열 때마다 나간다(ADR-0057 2.3). 테스트 계획 N절 권고 (a)
+  const baseAll = ga4.events().filter((e) => e.name !== "omikuji_render").length;
   const baseDraw = ga4.eventsNamed("omikuji_draw").length;
   const seenAll: number[] = [];
   const seenDraw: number[] = [];
   const target = await drawVia({
     ...input,
     onStep: () => {
-      seenAll.push(ga4.events().length - baseAll);
+      // three-js-bucket: omikuji_render 는 뽑기 화면 열 때마다 나간다(ADR-0057 2.3). 테스트 계획 N절 권고 (a)
+      seenAll.push(ga4.events().filter((e) => e.name !== "omikuji_render").length - baseAll);
       seenDraw.push(ga4.eventsNamed("omikuji_draw").length - baseDraw);
     },
   });
@@ -224,7 +226,7 @@ describe("TC-epic-20261119-012 뽑기 이벤트", () => {
           const g2 = await gradeOf(world, DAY0, 2);
           const all = ga4.eventsNamed("omikuji_draw");
           expect(all, "(나) 둘째 결과 첫 렌더 뒤 누적 omikuji_draw 수").toHaveLength(2);
-          expect(userParams(all[1]), "(나) 둘째 omikuji_draw 매개변수").toEqual({ grade: g2, draw_index: "2", input: "shake", visit: "repeat" });
+          expect(userParams(all[1]), "(나) 둘째 omikuji_draw 매개변수").toEqual({ grade: g2, draw_index: "2", input: "shake", visit: "repeat", render: expect.any(String) });
           cleanup();
         },
       ],
