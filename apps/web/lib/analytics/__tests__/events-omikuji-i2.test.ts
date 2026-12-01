@@ -22,7 +22,7 @@ describe("뽑기 이벤트 여섯의 허용 키", () => {
       ANALYTICS_EVENT_PARAMS.omikuji_saju_cta_view,
       ANALYTICS_EVENT_PARAMS.omikuji_saju_cta_click,
       ANALYTICS_EVENT_PARAMS.omikuji_shared_view,
-    ]).toEqual([["grade", "draw_index", "input", "visit"], ["grade"], ["grade", "method"], ["grade"], ["grade"], ["grade"]]);
+    ]).toEqual([["grade", "draw_index", "input", "visit", "render"], ["grade"], ["grade", "method"], ["grade"], ["grade"], ["grade"]]);
   });
 
   it("이벤트별 허용 값이 단계 일곱·회차 셋·입력 둘·방문 셋·공유 방법 셋이다", () => {
@@ -31,6 +31,7 @@ describe("뽑기 이벤트 여섯의 허용 키", () => {
       draw_index: ["1", "2", "3"],
       input: ["shake", "alt"],
       visit: ["first", "return", "repeat"],
+      render: ["webgl", "fallback", "svg_control", "svg_only"],
     });
     expect(ANALYTICS_EVENT_PARAM_VALUES.omikuji_share).toEqual({ grade: GRADES, method: ["image", "link", "native"] });
     expect(ANALYTICS_EVENT_PARAM_VALUES.omikuji_shared_view).toEqual({ grade: GRADES });
@@ -38,10 +39,10 @@ describe("뽑기 이벤트 여섯의 허용 키", () => {
 });
 
 describe("뽑기 이벤트의 매개변수 거르기", () => {
-  it("뽑기 이벤트는 네 키가 모두 허용 값이면 네 키를 통과시킨다", () => {
+  it("뽑기 이벤트는 다섯 키가 모두 허용 값이면 다섯 키를 통과시킨다", () => {
     expect(
-      sanitizeEventParams("omikuji_draw", { grade: "junghyung", draw_index: "2", input: "alt", visit: "repeat" }),
-    ).toEqual({ grade: "junghyung", draw_index: "2", input: "alt", visit: "repeat" });
+      sanitizeEventParams("omikuji_draw", { grade: "junghyung", draw_index: "2", input: "alt", visit: "repeat", render: "svg_control" }),
+    ).toEqual({ grade: "junghyung", draw_index: "2", input: "alt", visit: "repeat", render: "svg_control" });
   });
 
   it("뽑기 이벤트는 회차가 4이면 null 을 돌려준다", () => {
