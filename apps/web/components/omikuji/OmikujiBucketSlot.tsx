@@ -16,12 +16,15 @@ import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffec
 import { trackEvent } from "@/lib/analytics/client";
 import type { OmikujiGrade } from "@/server/omikuji/grades";
 
-import type { BucketSceneModule } from "./bucket-3d/load";
+import { loadBucketSceneModule, type BucketSceneModule } from "./bucket-3d/load";
 import type { BucketScene } from "./bucket-3d/scene";
 import type { DrawStage, StageMotion } from "./draw-stage";
 import { PullBucket } from "./PullBucket";
 import {
+  RENDER_LIMITS,
+  canHandover,
   initialRenderState,
+  meanFps,
   pickRenderArm,
   renderEligibility,
   renderStep,
@@ -34,6 +37,7 @@ import {
 import { canUseWebGL2 } from "./webgl-support";
 
 const SLOT_KEY = "ux.three_js_bucket.01.bucket_slot";
+const CANVAS_KEY = "ux.three_js_bucket.01.bucket_3d";
 
 export interface BucketSlotHandle {
   /** SVG 산통 Key 요소(ADR-0056 의 인라인 transform 대상)다. */
@@ -92,6 +96,7 @@ export const OmikujiBucketSlot = forwardRef<BucketSlotHandle, OmikujiBucketSlotP
   const propsRef = useRef(props);
   const stateRef = useRef<RenderState>(initialRenderState());
   const sceneRef = useRef<BucketScene | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
   const svgRef = useRef<HTMLDivElement>(null);
   const loadTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const leaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -100,10 +105,18 @@ export const OmikujiBucketSlot = forwardRef<BucketSlotHandle, OmikujiBucketSlotP
   const stopped = useRef(false);
   const unsubscribers = useRef<(() => void)[]>([]);
   const rafId = useRef<number | null>(null);
+  const animateUntil = useRef(0);
 
   useLayoutEffect(() => {
     propsRef.current = props;
   });
+
+  const now = useCallback((): number => (propsRef.current.now ?? (() => performance.now()))(), []);
+
+  const moving = (): boolean => {
+    const p = propsRef.current;
+    return p.stage === "shake" || p.stage === "pull" || p.gauge > 0 || p.holding;
+  };
 
   /** 장면과 그 타이머·구독을 모두 버린다. 여러 번 불러도 dispose 는 한 번이다. */
   const teardownScene = useCallback((): void => {
@@ -138,6 +151,57 @@ export const OmikujiBucketSlot = forwardRef<BucketSlotHandle, OmikujiBucketSlotP
     [teardownScene],
   );
 
+  /** 준비 구간과 움직이는 동안에만 장면을 그린다. */
+  const kick = useCallback((): void => {
+    animateUntil.current = Math.max(animateUntil.current, now() + 1000);
+    if (rafId.current !== null || sceneRef.current === null || typeof requestAnimationFrame !== "function") return;
+    const loop = (): void => {
+      rafId.current = null;
+      const scene = sceneRef.current;
+      const st = stateRef.current;
+      if (scene === null || (st.render !== "pending" && st.render !== "webgl")) return;
+      const t = now();
+      const warming = st.render === "pending" && !st.sceneReady;
+      if (!warming && !moving() && t > animateUntil.current) return;
+      scene.renderFrame(t);
+      rafId.current = requestAnimationFrame(loop);
+    };
+    rafId.current = requestAnimationFrame(loop);
+  }, [now]);
+
+  const attachScene = useCallback(
+    (scene: BucketScene): void => {
+      sceneRef.current = scene;
+      const warmup: number[] = [];
+      unsubscribers.current.push(scene.onContextLost(() => apply({ type: "fail", reason: "context_lost" })));
+      unsubscribers.current.push(
+        scene.onFrame((t) => {
+          // 탭이 숨어 있는 동안의 프레임은 세지 않는다.
+          if (document.visibilityState === "hidden") return;
+          const st = stateRef.current;
+          if (st.render === "pending" && st.arm === "webgl" && !st.sceneReady) {
+            warmup.push(t);
+            const first = warmup[0];
+            if (first === undefined || t - first < RENDER_LIMITS.WARMUP_MS) return;
+            const fps = meanFps(warmup);
+            warmup.length = 0;
+            if (fps < RENDER_LIMITS.WARMUP_MIN_FPS) {
+              apply({ type: "fail", reason: "slow" });
+              return;
+            }
+            if (loadTimer.current !== null) clearTimeout(loadTimer.current);
+            loadTimer.current = null;
+            const p = propsRef.current;
+            apply({ type: "scene_ready", canHandover: canHandover({ stage: p.stage, gauge: p.gauge, holding: p.holding }) });
+            return;
+          }
+        }),
+      );
+      kick();
+    },
+    [apply, kick],
+  );
+
   const start = useCallback((): void => {
     const p = propsRef.current;
     // 차례: 움직임 줄이기 → 온라인 → WebGL2. 앞에서 걸리면 뒤 판별(캔버스 만들기)을 하지 않는다.
@@ -154,8 +218,39 @@ export const OmikujiBucketSlot = forwardRef<BucketSlotHandle, OmikujiBucketSlotP
       return;
     }
     apply({ type: "assigned", arm });
-    // 장면 받기는 다음 커밋에서 잇는다. 그때까지 webgl 배정은 확정 때 물러선다.
-  }, [apply]);
+    if (arm !== "webgl") return;
+    stopped.current = false;
+    loadTimer.current = setTimeout(() => {
+      loadTimer.current = null;
+      apply({ type: "fail", reason: "timeout" });
+    }, RENDER_LIMITS.LOAD_TIMEOUT_MS);
+    let loading: Promise<BucketSceneModule>;
+    try {
+      loading = (p.loadScene ?? loadBucketSceneModule)();
+    } catch {
+      apply({ type: "fail", reason: "load_error" });
+      return;
+    }
+    loading.then(
+      (module) => {
+        if (stopped.current || stateRef.current.render !== "pending") return;
+        const canvas = canvasRef.current;
+        if (canvas === null) {
+          apply({ type: "fail", reason: "load_error" });
+          return;
+        }
+        try {
+          const ratio = Math.min(window.devicePixelRatio || 1, RENDER_LIMITS.MAX_PIXEL_RATIO);
+          attachScene(module.createBucketScene(canvas, { pixelRatio: ratio }));
+        } catch {
+          apply({ type: "fail", reason: "load_error" });
+        }
+      },
+      () => {
+        if (!stopped.current) apply({ type: "fail", reason: "load_error" });
+      },
+    );
+  }, [apply, attachScene]);
 
   // 마운트·언마운트. 떠남은 다음 틱에 정한다(개발 모드의 다시 마운트면 취소된다).
   useEffect(() => {
@@ -186,6 +281,22 @@ export const OmikujiBucketSlot = forwardRef<BucketSlotHandle, OmikujiBucketSlotP
     if (stage === "done") apply({ type: "freeze" });
   }, [stage, apply]);
 
+  // 장면이 준비돼 기다리는 동안 조건이 맞으면 넘겨받는다.
+  useEffect(() => {
+    const st = stateRef.current;
+    if (st.render === "pending" && st.sceneReady && canHandover({ stage, gauge, holding })) apply({ type: "handover_allowed" });
+  }, [stage, gauge, holding, render, apply]);
+
+  // 넘겨받으면 캔버스를 HANDOVER_MS 동안 떠오르게 한다. hidden 을 뗀 뒤 한 번 배치를 읽어 전이 시작점을 잡는다.
+  useLayoutEffect(() => {
+    const canvas = canvasRef.current;
+    if (render !== "webgl" || canvas === null) return;
+    canvas.style.opacity = "0";
+    void canvas.offsetWidth;
+    canvas.style.transition = `opacity ${RENDER_LIMITS.HANDOVER_MS}ms ease-out`;
+    canvas.style.opacity = "1";
+  }, [render]);
+
   useImperativeHandle(
     ref,
     () => ({
@@ -209,12 +320,27 @@ export const OmikujiBucketSlot = forwardRef<BucketSlotHandle, OmikujiBucketSlotP
   );
 
   const webgl = render === "webgl";
+  // 장면을 받을 캔버스는 판이 정해지기 전부터 숨긴 채 둔다. 모듈이 먼저 와도 붙일 자리가 있게 한다.
+  const withCanvas = render === "pending" || webgl;
+  // 막대는 pull 이 된 커밋의 효과에서 뽑으므로 같은 커밋의 속성과 맞는다.
+  const pulled = webgl && (stage === "pull" || stage === "done");
   // 200×208 자리다. 인라인 숫자 너비는 좁은 폭에서 넘칠 수 있어(ADR-0050 2.4 넘침 시험) 클래스로 둔다. h-52 는 208px, max-w-50 은 200px 이다.
   return (
     <div data-ux-key={SLOT_KEY} data-render={render} className="relative mx-auto h-52 w-full max-w-50">
       <div className="absolute inset-0 flex flex-col justify-center">
         <PullBucket ref={svgRef} stage={stage} motion={motion} shakeAngleDeg={shakeAngleDeg} active={!webgl} />
       </div>
+      {withCanvas && (
+        <canvas
+          ref={canvasRef}
+          data-ux-key={CANVAS_KEY}
+          aria-hidden="true"
+          data-stage={stage}
+          data-pulled={pulled ? "1" : "0"}
+          hidden={!webgl}
+          className="pointer-events-none absolute inset-0 h-full w-full"
+        />
+      )}
     </div>
   );
 });
