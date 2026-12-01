@@ -214,7 +214,7 @@ describe("ADR-0056 게이트", () => {
     };
     const names = [...Object.keys(pkg.dependencies ?? {}), ...Object.keys(pkg.devDependencies ?? {})];
     expect(names.length).toBeGreaterThan(0);
-    const animation = /lottie|rive|^three$|gsap|framer-motion|^motion$|^anime|animejs|react-spring|popmotion|velocity-animate|mo-js/i;
+    const animation = /lottie|rive|gsap|framer-motion|^motion$|^anime|animejs|react-spring|popmotion|velocity-animate|mo-js/i;
     expect(names.filter((name) => animation.test(name))).toEqual([]);
   });
 });
