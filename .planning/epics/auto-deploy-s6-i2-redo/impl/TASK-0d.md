@@ -1,0 +1,66 @@
+<!-- template: impl-plan/v1.3 -->
+---
+doc-type: impl-plan
+template-version: impl-plan/v1.3
+created: 2026-12-01
+last-reviewed: 2026-12-01
+status: draft
+epic-key: auto-deploy-s6-i2-redo
+task-id: TASK-0d
+input-docs:
+  - .planning/epics/auto-deploy-s6-i2-redo/brief.md
+  - .planning/epics/auto-deploy-s6-i2-redo/tasks/TASK-0d.md
+  - .planning/epics/auto-deploy-s6-i2-redo/context/TASK-0d.md
+  - .planning/epics/auto-deploy-s6-i2-redo/context/TASK-1.md
+  - .planning/epics/auto-deploy-s6-i2-redo/context/TASK-0a.md
+related: []
+supersedes: null
+superseded-by: null
+---
+
+# Impl: TASK-0d 자동 TC 열넷 인수 시험·env 시험·앞 증분 TC 둘 풀기
+
+## 판정 요약
+
+- 만드는 것: `test/acceptance/auto-deploy-s6-i2-redo/` 에 자동 TC 열넷(001~007·009~015)의 인수 시험과 env 시험 둘, 도우미 하나를 둔다. 앞 증분 TC-auto-deploy-s6-011·001 의 깨질 단언을 테스트 계획 5절 S4a 결정대로 푼다.
+- 지금 판정할 것:
+  - TC 하나에 `it` 하나를 둔다. 대조·경우 나누기(가~마)는 그 `it` 안에서 돈다. red-first 규칙(통과한 시험은 env·baseline 뿐)을 지키려면 지금 맞게 도는 대조 경우(TC-006 (마) 등)가 따로 통과하면 안 되기 때문이다. 그래서 TC 별 시험 수는 모두 1이다.
+  - TC-003·004·005·006 의 「리포트」 는 에픽 리포트(`res.epics[0].report`)로 읽었다(테스트 계획 1절 「에픽 리포트 줄」).
+  - TC-009 의 `testDeployed` 는 `env` 만이 아니라 `epic` 도 `test-only-epic` 으로 바꿔 몸통에서 알아보게 했다. 판정은 `env` 로 한다.
+  - TC-010 의 (나) `rollback_failed` 기록은 `failedStep` 을 정하지 않았다(테스트 계획에 값이 없다). 단언하지 않는다.
+  - TC-015 는 앞 증분 `task3-checkout.test.tsx` 의 진입점(`mountFlow`, luck-deep, `PAID_RESULT` opener)과 모듈 대체를 그대로 옮겼다. 진입점은 바뀌지 않았다.
+- 남은 위험: 엔지니어 후속으로 넘길 시험 세계 옵션 빠짐은 없다. TC 가 쓰는 옵션(`failRewindPoint`·`failMigration`·`smoke`·`prodStatus`·`whoami`·`configAccountId`·`permissions`·`merges`·`migrationSql`)이 모두 `createReleaseTestWorld` 에 있다.
+
+| 미결 사안 | 대기처 | 필요한 조치 |
+|---|---|---|
+
+## 6. 자가검증 기록
+
+| batch | V 대조 | graphify | revert-to-red | 테스트 |
+|---|---|---|---|---|
+| 1 (인수 시험·앞 증분 두 TC) | V1 충족 · integration·widget `corepack pnpm exec vitest run test/acceptance/auto-deploy-s6-i2-redo` — TC 열셋 failed(모두 `AssertionError`), TC-015 passed, env 4 passed, skip 0<br>V2 충족 · 첫 실패 자리 여덟 갈래(아래 Notes 표). 머리 단언(`MEASUREMENT_*`·`HYPOTHESIS_PARAMS`·`SECRET_ENV_NAMES`·`RELEASE_CONDITION_PATH`·`WATCH_*`)은 통과하고 본문에서 실패<br>V3 충족 · `vitest run test/acceptance/auto-deploy-s6/` 55/55 통과(TC-auto-deploy-s6-001·011 포함)<br>V4 · 아래 Notes 「인수 시험 전체」<br>V5 · 게이트 래퍼 결과는 아래 Notes | 인수 시험 경로는 graphify 그래프 밖(어느 tsconfig 에도 들지 않음). 영향은 새 디렉터리와 앞 증분 두 파일뿐 | 스텁 위 red 가 곧 red-first 다(구현 전 상태). 구현 코드를 바꾸지 않았다 | 테스트: test/acceptance/auto-deploy-s6-i2-redo/run.test.ts, test/acceptance/auto-deploy-s6-i2-redo/modules.test.ts, test/acceptance/auto-deploy-s6-i2-redo/finish.test.ts, test/acceptance/auto-deploy-s6-i2-redo/checkout.test.tsx, test/acceptance/auto-deploy-s6-i2-redo/env.test.ts, test/acceptance/auto-deploy-s6-i2-redo/env.test.tsx, test/acceptance/auto-deploy-s6/task1-pure.test.ts, test/acceptance/auto-deploy-s6/task2-run.test.ts<br>테스트 이름: TC-ID 앞머리 + 테스트 계획 TC 제목. TC-002 제목만 문체 훅에 걸려 「적용 전 이관」 으로 바꿔 썼다<br>케이스 판단: 테스트 계획 TC 원문의 경우·대조를 빠짐없이 옮김<br>주석 문체: 한국어 통제 문장 |
+
+## N. Notes
+
+### TC 별 첫 실패 단언 (스텁 위, 2026-12-01)
+
+| TC | 첫 실패 단언 |
+|---|---|
+| 001 | 에픽 기록 순서: `[]` ≠ `['carried-a','dated-b']` |
+| 002 | 에픽 기록 수가 1 이상이다: 0 |
+| 003 | 에픽 기록 수가 1 이상이다: 0 |
+| 004 | 에픽 기록 수가 1 이상이다: 0 |
+| 005 | 에픽 기록 수가 1 이상이다: 0 |
+| 006 | 에픽 기록 수가 1 이상이다: 0 |
+| 007 | 스냅샷 release_deployed: 0 ≠ 2 |
+| 009 | (1) toOutcome: `['failed',…]` ≠ `['live','self_rollback',…]` |
+| 010 | (가) 에픽 기록: `[]` ≠ `['carried-a','dated-b']` |
+| 011 | 제목에서 읽은 에픽: `[null,…]` ≠ `['auto-deploy-s6-i2-redo',…]` |
+| 012 | 참 기대 일곱: `[false,…]` ≠ `[true,…]` |
+| 013 | (2) 측정 비밀 없음: 줄 `['deploy_doctor ok']` ≠ warn 줄 포함 |
+| 014 | 전제: 감시 요청 시간 제한 0 ≠ 10000 |
+
+### 앞 증분 두 TC 에서 고친 줄
+
+- `test/acceptance/auto-deploy-s6/task1-pure.test.ts` TC-auto-deploy-s6-011: `deps` 에 `checkPermissions`(둘 다 참)·`config`(시험 세계 기본 설정과 같은 꼴)·`previewDatabaseId: 'd1-preview-0001'` 를 더하고 `env` 에 `GA4_MP_API_SECRET` 고정 값을 더했다. 결과 비교를 `toEqual` 에서 `toMatchObject({ ok, missing })` 로 바꿨다. `lines` 는 그대로 `toEqual` 이다. 빠진 이름과 그 순서는 바꾸지 않았다.
+- `test/acceptance/auto-deploy-s6/task2-run.test.ts` TC-auto-deploy-s6-001: 「마지막 log 줄」 단언 한 줄을 뺐다. 기록 줄이 정확히 하나이고 `formatRecordLine(d)` 와 같다는 단언은 남았다.
