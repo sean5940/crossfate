@@ -188,6 +188,8 @@ interface ScreenSeen {
   watch01: number;
   watch02: number;
   watch02Text: string | null;
+  preparing01: number;
+  preparing02: number;
   unlocked01: number;
   unlocked01Text: string | null;
   unlocked02: number;
@@ -219,6 +221,9 @@ function seeScreen(html: string, product: PremiumProduct, titles: readonly strin
       watch01: keyCount(doc, AD_KEYS.watchButton01),
       watch02: keyCount(doc, AD_KEYS.watchButton02),
       watch02Text: text(AD_KEYS.watchButton02),
+      // ADR-0061 2.1: 서버가 그린 첫 화면은 준비 중 안내다. Key 는 다음 에픽 머리를 쓴다.
+      preparing01: keyCount(doc, "ux.ad_mode_global_redo.01.preparing_message"),
+      preparing02: keyCount(doc, "ux.ad_mode_global_redo.02.preparing_message"),
       unlocked01: keyCount(doc, AD_KEYS.unlockedNote01),
       unlocked01Text: text(AD_KEYS.unlockedNote01),
       unlocked02: keyCount(doc, AD_KEYS.unlockedNote02),
@@ -411,7 +416,9 @@ describe("TC-ad-open-global-005 30일 재열람과 브라우저에 남는 값", 
         expect(detail.rewardBlock, `TC-005 ${label} 결제 화면 광고 열기 묶음 수 ${tag}`).toBe(1);
         expectNoDetail(detail, `TC-005 ${label} 결제 화면 ${tag}`);
         const result = await render("result", token, at, `TC-005 ${label} 결과 화면 ${tag}`);
-        expect(result.watch01, `TC-005 ${label} 결과 화면 광고 버튼 수 ${tag}`).toBe(1);
+        // ADR-0061 2.1: 서버 렌더에서는 광고를 아직 준비하지 않아 준비 중 안내 1개이고 광고 버튼은 0개다.
+        expect(result.preparing01, `TC-005 ${label} 결과 화면 준비 중 안내 수 ${tag}`).toBe(1);
+        expect(result.watch01, `TC-005 ${label} 결과 화면 광고 버튼 수 ${tag}`).toBe(0);
       }
 
       // (5) 브라우저 저장소에 남는 값.
@@ -470,7 +477,9 @@ describe("TC-ad-open-global-006 해외 판매가 닫힌 en 접속의 광고 열�
           expect(offer.unavailable, `TC-006 (2) 판매 불가 안내 표지 수 ${what}`).toBe(0);
           expect(offer.rewardBlock, `TC-006 (2) 광고 열기 묶음 수 ${what}`).toBe(1);
           expect(offer.notice02, `TC-006 (2) 보상 고지 글 ${what}`).toBe(NOTICE_EN);
-          expect(offer.watch02Text, `TC-006 (2) 광고 버튼 글 ${what}`).toBe(WATCH_EN);
+          // ADR-0061 2.1: 서버 렌더에서는 광고 버튼 대신 준비 중 안내가 보인다. WATCH_EN 문구는 머리 단언이 지킨다.
+          expect(offer.preparing02, `TC-006 (2) 준비 중 안내 수 ${what}`).toBe(1);
+          expect(offer.watch02, `TC-006 (2) 광고 버튼 수 ${what}`).toBe(0);
           expect(offer.payButtons, `TC-006 (2) 결제 버튼 수 ${what}`).toBe(0);
           expect(priceMatchCount(offer.bodyText), `TC-006 (2) 본문 가격 꼴 수 ${what}`).toBe(0);
           expectNoDetail(offer, `TC-006 (2) ${what}`);

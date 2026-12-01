@@ -55,6 +55,14 @@ afterEach(() => {
   resetAdWorld();
 });
 
+/** 조건이 참이 될 때까지 비동기 갱신을 몇 바퀴 돌린다. 고정 시간으로 기다리지 않고 끝내 거짓이어도 던지지 않는다. */
+async function waitUntil(condition: () => boolean, rounds = 40): Promise<void> {
+  for (let i = 0; i < rounds; i += 1) {
+    if (condition()) return;
+    await flush(2);
+  }
+}
+
 const TC = "TC-ad-open-global-002 광고 모드의 구매·기록 없는 결과에는 광고 열기 제안과 보상 고지만 있고 결제 요소가 없으며 누르기 전 광고 요청 0건, 누른 뒤 1건이다";
 
 /** 머리: 광고 모드 환경 값과 보상 고지·광고 버튼 고정 문구. 광고 단위 경로를 낸다. */
@@ -146,7 +154,7 @@ describe("광고 모드의 광고 열기 제안", () => {
     }
   });
 
-  it(`${TC} (2) 광고 열기 묶음을 누르기 전에는 광고 스크립트·요청이 0건이고 한 번 누르면 스크립트 1개와 요청 1건이 생긴다`, async () => {
+  it(`${TC} (2) 광고 열기 묶음이 마운트되면 광고 스크립트 1개와 요청 1건으로 광고를 미리 준비한다`, async () => {
     const unitPath = expectHead();
     const R = seedSubject({ product: "luck-deep", locale: "ko" });
     const server = fakeAdServer({ store: createMemoryAdUnlockStore() });
@@ -162,26 +170,25 @@ describe("광고 모드의 광고 열기 제안", () => {
         messages: AD_UNLOCK_MESSAGES_KO,
       }),
     );
-    await flush();
     const scripts = () => document.querySelectorAll(`script[src="${GPT_SRC}"]`).length;
+    const posts = () => server.requests.filter((r) => r.method === "POST" && r.path === AD_REQUESTS_PATH).length;
+    // ADR-0061 2.1: 누르기 전에 마운트 뒤 준비가 시작된다. 실제 GPT 드라이버는 jsdom 에서 스크립트를 받지 못해 준비가 끝나지 않는다.
+    await waitUntil(() => scripts() > 0 && posts() > 0);
 
-    expect(scripts(), "TC-002 (2) 누르기 전 광고 스크립트 수").toBe(0);
-    expect(server.requests, "TC-002 (2) 누르기 전 광고 열기 요청").toEqual([]);
-    await press(one(container, adKey("02", "watch_button"), "TC-002 (2) 누르기 전 02.watch_button"));
-
-    expect(scripts(), "TC-002 (2) 누른 뒤 광고 스크립트 수").toBe(1);
-    expect(server.requests.filter((r) => r.method === "POST" && r.path === AD_REQUESTS_PATH), "TC-002 (2) 누른 뒤 요청 발급 수").toHaveLength(1);
+    expect(scripts(), "TC-002 (2) 마운트 뒤 광고 스크립트 수").toBe(1);
+    expect(posts(), "TC-002 (2) 마운트 뒤 요청 발급 수").toBe(1);
+    expect(allByKey(container, adKey("02", "watch_button")), "TC-002 (2) 준비가 끝나기 전 02.watch_button").toHaveLength(0);
     act(() => {
       document.querySelector(`script[src="${GPT_SRC}"]`)?.dispatchEvent(new Event("error"));
     });
     await flush();
   });
 
-  it(`${TC} (3) 결과 화면 카드의 광고 버튼을 한 번 누르면 광고 드라이버가 요청 ID 를 싣고 한 번 불린다`, async () => {
+  it(`${TC} (3) 결과 화면 카드는 마운트 뒤 요청 ID 를 실은 광고 준비를 한 번 하고 광고 버튼을 눌러도 준비를 더 하지 않고 한 번 띄운다`, async () => {
     const unitPath = expectHead();
     const R = seedSubject({ product: "luck-deep", locale: "ko" });
     fakeAdServer({ store: createMemoryAdUnlockStore() });
-    const driver = fakeRewardedAdDriver("no_fill");
+    const driver = fakeRewardedAdDriver("closed_early");
     const { container } = render(
       React.createElement(RewardUnlockPanel, {
         screen: "01",
@@ -194,12 +201,14 @@ describe("광고 모드의 광고 열기 제안", () => {
         driver,
       }),
     );
-    await flush();
+    await waitUntil(() => driver.calls.length > 0 && allByKey(container, adKey("01", "watch_button")).length > 0);
 
-    expect(driver.calls, "TC-002 (3) 누르기 전 드라이버 호출 수").toHaveLength(0);
-    await press(one(container, adKey("01", "watch_button"), "TC-002 (3) 누르기 전 01.watch_button"));
-
-    expect(driver.calls, "TC-002 (3) 누른 뒤 드라이버 호출 수").toHaveLength(1);
+    expect(driver.calls, "TC-002 (3) 준비가 끝난 뒤 광고 준비 수").toHaveLength(1);
     expect(driver.calls[0]?.customData ?? "", "TC-002 (3) 드라이버에 실은 요청 ID").toMatch(HEX32);
+    expect(driver.shows, "TC-002 (3) 누르기 전 광고 띄움 수").toBe(0);
+    await press(one(container, adKey("01", "watch_button"), "TC-002 (3) 준비 뒤 01.watch_button"));
+
+    expect(driver.calls, "TC-002 (3) 누른 뒤 광고 준비 수").toHaveLength(1);
+    expect(driver.shows, "TC-002 (3) 누른 뒤 광고 띄움 수").toBe(1);
   });
 });
