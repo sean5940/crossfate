@@ -213,7 +213,8 @@
     "partnerTitle": "對方的出生日期",
     "partnerLead": "如果你是收到邀請的人，請在這裡輸入你自己的出生日期。輸入後，邀請你的人也能看到兩人的合盤結果。",
     "submit": "看合盤",
-    "partnerNickname": "對方暱稱"
+    "partnerNickname": "對方暱稱",
+    "submitStoreError": "合盤沒能產生。你填的內容都還在，請再按一次。"
   },
   "inviteLink": {
     "title": "要傳給對方的連結",
