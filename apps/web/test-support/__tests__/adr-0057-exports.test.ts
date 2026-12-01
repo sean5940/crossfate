@@ -327,13 +327,17 @@ describe("시험 도움 fakeBucketSceneModule", () => {
     mod.createBucketScene(document.createElement("canvas"), { pixelRatio: 2 });
     const scene = fake.scenes[0];
     if (scene === undefined) throw new Error("장면이 없다");
-    const lost = vi.fn();
-    scene.onContextLost(lost);
-    scene.setLiveTilt(5);
-    scene.loseContext();
-    expect(lost).toHaveBeenCalledTimes(1);
-    expect(scene.calls).toContainEqual({ name: "setLiveTilt", args: [5] });
-    scene.dispose();
+    // 실제 타이머로 만든 장면이라 단언이 실패해도 interval 이 남지 않게 finally 에서 치운다.
+    try {
+      const lost = vi.fn();
+      scene.onContextLost(lost);
+      scene.setLiveTilt(5);
+      scene.loseContext();
+      expect(lost).toHaveBeenCalledTimes(1);
+      expect(scene.calls).toContainEqual({ name: "setLiveTilt", args: [5] });
+    } finally {
+      scene.dispose();
+    }
   });
 });
 

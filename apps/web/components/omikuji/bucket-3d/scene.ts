@@ -27,7 +27,7 @@ export interface BucketScene {
 export function createBucketScene(canvas: HTMLCanvasElement, opts: { pixelRatio: number }): BucketScene {
   void canvas;
   void opts;
-  // 스텁이라 렌더러를 만들지 않는다. 이름 import 가 번들에서 지워지지 않게 참조만 남긴다.
+  // 스텁이라 렌더러를 만들지 않는다. 쓰지 않는 import 라는 린트 경고를 피하려고 참조만 남긴다. 번들에 남는다는 보장은 아니다.
   void WebGLRenderer;
   return {
     renderFrame() {},
