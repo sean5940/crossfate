@@ -67,7 +67,7 @@ describe("실행기 개발 단계", () => {
     expect(world.target.calls().filter((call) => call.method === "applyMigrations").map((call) => call.stage)).toEqual(["preview"]);
     expect(world.builds()).toBe(1);
     // 운영 활성 판과 운영 D1 은 그대로다.
-    expect(await world.target.activeDeployment()).toEqual({ versionId: "v-before", commit: "before" });
+    expect(await world.target.activeDeployment()).toEqual({ versionId: "v-before", commit: "before", createdAt: "2026-11-18T00:00:00.000Z" });
     expect(await world.target.listPendingMigrations("production")).toEqual(["0013_x.sql"]);
   });
 
@@ -159,7 +159,7 @@ describe("실행기 운영 단계", () => {
     expect(world.builds()).toBe(buildsAfterDev);
     expect(calls.some((call) => ["deployPreview", "uploadCandidate", "promote"].includes(call.method))).toBe(false);
     expect(calls.filter((call) => call.method === "activate").map((call) => call.arg)).toEqual([input.version]);
-    expect(await world.target.activeDeployment()).toEqual({ versionId: input.version, commit: COMMIT });
+    expect(await world.target.activeDeployment()).toMatchObject({ versionId: input.version, commit: COMMIT });
     expect(record).toMatchObject({ changed: "code", versionId: input.version, previousVersionId: "v-before", migration: null });
     expect(record.deployed.outcome).toBe("live");
   });
@@ -216,7 +216,7 @@ describe("실행기 운영 단계", () => {
     expect(exitCode).toBe(3);
     expect(record.previousVersionId).toBe("v-before");
     expect(record.deployed.outcome).toBe("self_rollback");
-    expect(await world.target.activeDeployment()).toEqual({ versionId: "v-before", commit: "before" });
+    expect(await world.target.activeDeployment()).toEqual({ versionId: "v-before", commit: "before", createdAt: "2026-11-18T00:00:00.000Z" });
   });
 
   it("AC5 되돌림이 실패하면 종료 코드 4 다", async () => {
@@ -250,7 +250,7 @@ describe("실행기 운영 단계", () => {
 
     expect(again.exitCode).toBe(3);
     expect(again.record.previousVersionId).toBe("v-before");
-    expect(await world.target.activeDeployment()).toEqual({ versionId: "v-before", commit: "before" });
+    expect(await world.target.activeDeployment()).toEqual({ versionId: "v-before", commit: "before", createdAt: "2026-11-18T00:00:00.000Z" });
   });
 
   it("재실행에서 후보가 이미 운영이면 뒤 대조나 읽기가 실패해도 changed 를 code 로 적는다", async () => {
@@ -281,7 +281,7 @@ describe("실행기 운영 단계", () => {
     expect(again.exitCode).toBe(0);
     expect(again.record.migration?.applied).toEqual(["0014_b.sql", "0015_c.sql"]);
     expect(await world.target.listPendingMigrations("production")).toEqual([]);
-    expect(await world.target.activeDeployment()).toEqual({ versionId: input.version, commit: COMMIT });
+    expect(await world.target.activeDeployment()).toMatchObject({ versionId: input.version, commit: COMMIT });
   });
 
   it("AC6 앞 실행이 다른 승인 목록이었으면 꼬리로 받지 않고 바꾸지 않는다", async () => {

@@ -83,7 +83,7 @@ describe("cloudflare target", () => {
 
     const promoted = await target.promote("merge-sha");
 
-    expect(promoted).toEqual({ versionId: "v-new", commit: "merge-sha" });
+    expect(promoted).toEqual({ versionId: "v-new", commit: "merge-sha", createdAt: "" });
     expect(calls[0]?.args).toEqual(["pnpm", "exec", "opennextjs-cloudflare", "deploy", "--tag", "merge-sha"]);
     expect(calls.some((call) => call.args.includes("build"))).toBe(false);
     expect(Object.keys(target).sort()).toEqual(
@@ -91,6 +91,8 @@ describe("cloudflare target", () => {
         "activate",
         "activeDeployment",
         "applyMigrations",
+        "checkPermissions",
+        "deploymentHistory",
         "deployPreview",
         "listPendingMigrations",
         "previewUrlsEnabled",
@@ -103,11 +105,18 @@ describe("cloudflare target", () => {
   });
 
   it("운영 활성 판의 꼬리표는 최근 목록이 아니라 그 버전 하나를 직접 읽는다", async () => {
-    const status = JSON.stringify({ versions: [{ version_id: "v-live", percentage: 100 }] });
+    const status = JSON.stringify({
+      created_on: "2026-11-30T01:02:03.000000Z",
+      versions: [{ version_id: "v-live", percentage: 100 }],
+    });
     const view = JSON.stringify({ id: "v-live", annotations: { "workers/tag": "live-sha" }, metadata: {} });
     const { target, calls } = makeTarget([{ stdout: status }, { stdout: view }]);
 
-    expect(await target.activeDeployment()).toEqual({ versionId: "v-live", commit: "live-sha" });
+    expect(await target.activeDeployment()).toEqual({
+      versionId: "v-live",
+      commit: "live-sha",
+      createdAt: "2026-11-30T01:02:03.000000Z",
+    });
     expect(calls[1]?.args).toEqual(["pnpm", "exec", "wrangler", "versions", "view", "v-live", "--json"]);
     expect(calls.some((call) => call.args.includes("list"))).toBe(false);
   });
@@ -120,7 +129,7 @@ describe("cloudflare target", () => {
       { stdout: JSON.stringify({ id: "v-live", annotations: {} }) },
     ]) {
       const { target } = makeTarget([{ stdout: status }, view]);
-      expect(await target.activeDeployment()).toEqual({ versionId: "v-live", commit: null });
+      expect(await target.activeDeployment()).toEqual({ versionId: "v-live", commit: null, createdAt: "" });
     }
   });
 
