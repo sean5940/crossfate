@@ -26,6 +26,7 @@ import { getGuideCardMessages, PurchaseGuideCard } from "@/components/premium/Pu
 import { PurchaseReceipt } from "@/components/premium/PurchaseReceipt";
 import { StickyBuyBar } from "@/components/premium/StickyBuyBar";
 import { LuckReportView } from "@/components/PremiumReports";
+import { epicI2RedoUxKey } from "@/components/epic-20261104-i2-redo-ux-key";
 import { ShareBar } from "@/components/ShareBar";
 import { GroupArea } from "@/components/fortune-calendar/GroupArea";
 import { StartSlot } from "@/components/start-intent/StartSlot";
@@ -58,6 +59,7 @@ import { genderPickView } from "@/lib/genderPick";
 import { findUnlockedPurchase } from "@/lib/purchase";
 import { receiptBusiness, receiptForOwner } from "@/lib/receipt";
 import { isOwner } from "@/lib/ownership";
+import { kakaoJsKey } from "@/lib/share/kakao";
 import { asAppLocale, parseStartIntent, resolveStartSlot, START_INTENT_PARAM } from "@/lib/start-intent";
 import { getReading } from "@/lib/store";
 import { toSlug } from "@/lib/typeSlug";
@@ -363,7 +365,14 @@ export default async function ResultPage({ params, searchParams }: Params) {
       matchLabel={isEpicDictionaryLocale(locale) ? resultDictionary[locale].resultNext.matchButton : t.matchCta}
       // 광고 갈래에서는 궁합 안내 줄의 가격 조각을 뺀다. 광고로 여는 화면에 가격을 보이면 사야 한다고 읽힌다.
       matchNote={adSlot !== null ? withoutPriceSegments(matchCtaNote) : matchCtaNote}
-      share={<ShareBar path={`/result/${id}`} />}
+      share={
+        <ShareBar
+          path={`/result/${id}`}
+          kakaoKey={kakaoJsKey()}
+          kakaoTitle={ui.result.metaTitle}
+          kakaoUxKey={epicI2RedoUxKey("02", "share_kakao")}
+        />
+      }
       group={groupBlock}
     />
   );

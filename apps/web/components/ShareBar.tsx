@@ -12,6 +12,8 @@ import resultDictionary from "@/i18n/epic-20261104-result.json";
 import { publicPath } from "@/i18n/public-path";
 import { getResultScreenMessages, isEpicDictionaryLocale } from "@/i18n/result-screen";
 import { trackEvent } from "@/lib/analytics/client";
+import { kakaoShareArgs } from "@/lib/share/kakao-sdk";
+import { useKakaoShare } from "@/lib/share/useKakaoShare";
 import { tagShareUrl } from "@/lib/traffic/share-tag";
 
 import { card } from "./ui";
@@ -26,18 +28,25 @@ import { card } from "./ui";
 export function ShareBar({
   path,
   kind = "result",
+  kakaoKey,
+  kakaoTitle,
+  kakaoUxKey,
 }: {
   path: string;
   kind?: "result" | "match";
-  /** 서버가 넘기는 카카오 JavaScript 키. 아직 받기만 하고 쓰지 않는다(ADR-0060 6절). */
+  /** 서버가 넘기는 카카오 JavaScript 키다. 없으면 카카오 버튼을 그리지 않는다(ADR-0060 6절). */
   kakaoKey?: string | null;
-  /** 카카오 버튼의 `data-ux-key`. 아직 받기만 하고 쓰지 않는다. */
+  /** 카카오 카드 제목이다. 없으면 기기 공유 제목을 쓴다. */
+  kakaoTitle?: string;
+  /** 카카오 버튼의 `data-ux-key` 다. */
   kakaoUxKey?: string;
 }) {
   const { locale, t: messages } = useI18n();
   const buttons = messages.share;
   const t = kind === "match" ? buttons.match : buttons;
   const [copied, setCopied] = useState(false);
+  const kakao = useKakaoShare(kakaoKey ?? null);
+  const kakaoLabel = getResultScreenMessages(locale).match.shareKakao;
 
   // 받은 사람도 보낸 사람과 같은 언어로 연다.
   const url =
@@ -70,31 +79,65 @@ export function ShareBar({
     }
   }
 
+  // 카카오 카드에는 표지 없는 지금 화면 주소를 싣는다. 복사·기기 공유만 표지를 붙인다.
+  function sendKakao() {
+    kakao.send(kakaoShareArgs({ url, title: kakaoTitle ?? t.shareTitle, imageUrl: `${url}/opengraph-image` }));
+  }
+
+  const copyButton = (
+    <button
+      type="button"
+      data-ux-key={shareUxKey("01", "copy_button")}
+      onClick={copy}
+      className="h-11 flex-1 rounded-full border border-[var(--color-line)] text-[14px] font-semibold text-[var(--color-text)]"
+    >
+      {copied ? buttons.copied : buttons.copy}
+    </button>
+  );
+
   return (
     <div data-ux-key={shareUxKey("01", "share_box")} className={`mt-14 ${card} p-5`}>
       <div className="text-[15px] font-semibold">{t.title}</div>
       <div className="mt-1 text-[13px] leading-relaxed text-[var(--color-muted)]">
         {t.note}
       </div>
-      <div className="mt-4 flex gap-2">
-        <button
-          type="button"
-          data-ux-key={shareUxKey("01", "share_button")}
-          onClick={share}
-          // 연한 금색 바탕 위 금색 글자는 4.23:1 이라 기준 4.5:1 에 모자랐다(S5 대비 점검). 궁합 공유 상자의 카카오톡 버튼과 같은 진한 글자색을 쓴다.
-          className="h-11 flex-1 rounded-full bg-[var(--color-gold)]/15 text-[14px] font-semibold text-[var(--color-gold-soft)]"
-        >
-          {buttons.share}
-        </button>
-        <button
-          type="button"
-          data-ux-key={shareUxKey("01", "copy_button")}
-          onClick={copy}
-          className="h-11 flex-1 rounded-full border border-[var(--color-line)] text-[14px] font-semibold text-[var(--color-text)]"
-        >
-          {copied ? buttons.copied : buttons.copy}
-        </button>
-      </div>
+      {kakao.status === "ready" ? (
+        // 카카오를 쓸 수 있으면 첫 줄이 [카카오 | 링크 복사] 이고 공유는 다음 줄 전체 폭이다(UXDR-0055).
+        <>
+          <div className="mt-4 flex gap-2">
+            <button
+              type="button"
+              data-ux-key={kakaoUxKey}
+              onClick={sendKakao}
+              className="h-11 flex-1 rounded-full bg-[var(--color-gold)]/15 text-[14px] font-semibold break-keep text-[var(--color-gold-soft)]"
+            >
+              {kakaoLabel}
+            </button>
+            {copyButton}
+          </div>
+          <button
+            type="button"
+            data-ux-key={shareUxKey("01", "share_button")}
+            onClick={share}
+            className="mt-2 h-11 w-full rounded-full border border-[var(--color-line)] text-[14px] font-semibold text-[var(--color-text)]"
+          >
+            {buttons.share}
+          </button>
+        </>
+      ) : (
+        <div className="mt-4 flex gap-2">
+          <button
+            type="button"
+            data-ux-key={shareUxKey("01", "share_button")}
+            onClick={share}
+            // 연한 금색 바탕 위 금색 글자는 4.23:1 이라 기준 4.5:1 에 모자랐다(S5 대비 점검). 궁합 공유 상자의 카카오톡 버튼과 같은 진한 글자색을 쓴다.
+            className="h-11 flex-1 rounded-full bg-[var(--color-gold)]/15 text-[14px] font-semibold text-[var(--color-gold-soft)]"
+          >
+            {buttons.share}
+          </button>
+          {copyButton}
+        </div>
+      )}
     </div>
   );
 }
@@ -110,13 +153,10 @@ export interface MatchShareBoxProps {
   title: string;
   /** 제목 아래 안내 한 줄. 연 궁합만 「다시 결제해야 해요」 안내를 넘긴다. */
   note?: string;
-  /** 서버가 넘기는 카카오 JavaScript 키. 아직 받기만 하고 지금의 `window.Kakao` 갈래를 그대로 쓴다(ADR-0060 6절). */
+  /** 서버가 넘기는 카카오 JavaScript 키다. 없으면 카카오 버튼을 그리지 않는다(ADR-0060 6절). */
   kakaoKey?: string | null;
-}
-
-/** 카카오 SDK 가운데 이 상자가 부르는 것만 적는다. SDK 는 이 앱이 불러오지 않아 없을 수 있다. */
-interface KakaoShareSdk {
-  Share: { sendScrap(options: { requestUrl: string }): void };
+  /** 카카오 카드 제목이다. 없으면 상자 제목(`title`)을 쓴다. */
+  kakaoTitle?: string;
 }
 
 /**
@@ -133,32 +173,36 @@ const SHARE_BUTTON = "h-11 flex-1 touch-manipulation rounded-full text-[14px] fo
 
 /**
  * 궁합 화면 공유 상자 (ADR-0029 6절). 잠긴 궁합과 연 궁합이 같은 부품·같은 Key 를 쓴다.
- * 카카오톡 버튼은 카카오 SDK(`window.Kakao`)가 있을 때만, 다른 앱 버튼은 `navigator.share` 가 있을 때만 그린다.
+ * 카카오톡 버튼은 키가 있고 SDK 가 준비됐을 때만(`useKakaoShare` 가 ready), 다른 앱 버튼은 `navigator.share` 가 있을 때만 그린다.
  * 둘 다 마운트 뒤에 정해 서버와 브라우저의 첫 화면이 같다. 버튼을 누르면 공유보다 `match_share_click` 을 먼저 보낸다.
  * 클립보드가 막히면 결과 공유 상자처럼 아무것도 띄우지 않는다.
  */
-export function MatchShareBox({ state, url, title, note }: MatchShareBoxProps): JSX.Element {
+export function MatchShareBox({ state, url, title, note, kakaoKey, kakaoTitle }: MatchShareBoxProps): JSX.Element {
   const { locale, t: messages } = useI18n();
   const labels = matchShareLabels(locale, messages.share.copy);
-  const [browser, setBrowser] = useState<{ origin: string; kakao: KakaoShareSdk | null; nativeShare: boolean }>({
+  const [browser, setBrowser] = useState<{ origin: string; nativeShare: boolean }>({
     origin: "",
-    kakao: null,
     nativeShare: false,
   });
   const [copied, setCopied] = useState(false);
+  const kakao = useKakaoShare(kakaoKey ?? null);
 
   useEffect(() => {
-    const sdk = (window as unknown as { Kakao?: KakaoShareSdk }).Kakao;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- origin·카카오 SDK·기기 공유는 브라우저에만 있어 마운트 직후 한 번 읽는다
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- origin·기기 공유는 브라우저에만 있어 마운트 직후 한 번 읽는다
     setBrowser({
       origin: window.location.origin,
-      kakao: typeof sdk?.Share?.sendScrap === "function" ? sdk : null,
       nativeShare: typeof navigator.share === "function",
     });
   }, []);
 
-  const { kakao, nativeShare } = browser;
+  const { nativeShare } = browser;
   const fullUrl = `${browser.origin}${url}`;
+  const kakaoReady = kakao.status === "ready";
+  // 카카오를 못 쓰면 링크 복사가 보조 면으로 줄을 채운다. 판정 전(pending)은 서버가 그린 테두리 그대로다.
+  const copySurface =
+    kakao.status === "unavailable"
+      ? "bg-[var(--color-gold)]/15 text-[var(--color-gold-soft)]"
+      : "border border-[var(--color-line)] text-[var(--color-text)]";
   const click = (method: MatchShareMethod) => trackEvent("match_share_click", { state, method });
 
   async function copy() {
@@ -172,9 +216,10 @@ export function MatchShareBox({ state, url, title, note }: MatchShareBoxProps): 
     }
   }
 
+  // 카카오 카드에는 표지 없는 궁합 주소를 싣는다.
   function sendKakao() {
     click("kakao");
-    kakao?.Share.sendScrap({ requestUrl: tagShareUrl(fullUrl, "kakao") });
+    kakao.send(kakaoShareArgs({ url: fullUrl, title: kakaoTitle ?? title, imageUrl: `${fullUrl}/opengraph-image` }));
   }
 
   async function share() {
@@ -204,7 +249,7 @@ export function MatchShareBox({ state, url, title, note }: MatchShareBoxProps): 
           {fullUrl}
         </a>
         <div className="mt-3 flex gap-2">
-          {kakao && (
+          {kakaoReady && (
             <button
               type="button"
               data-ux-key={epicUxKey("07", "share_kakao")}
@@ -218,7 +263,7 @@ export function MatchShareBox({ state, url, title, note }: MatchShareBoxProps): 
             type="button"
             data-ux-key={epicUxKey("07", "share_copy")}
             onClick={copy}
-            className={`${SHARE_BUTTON} border border-[var(--color-line)] text-[var(--color-text)]`}
+            className={`${SHARE_BUTTON} ${copySurface}`}
           >
             {copied ? messages.share.copied : labels.shareCopy}
           </button>
