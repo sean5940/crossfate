@@ -33,9 +33,13 @@ export const RENDER_LIMITS = {
   HANDOVER_MS: 200,
 } as const;
 
+/** 움직임 줄이기·오프라인·WebGL2 없음 가운데 하나라도 맞으면 svg_only 다. */
 export function renderEligibility(env: { reducedMotion: boolean; online: boolean; webgl2: boolean }): "eligible" | "svg_only" {
-  void env;
-  return "svg_only";
+  return !env.reducedMotion && env.online && env.webgl2 ? "eligible" : "svg_only";
+}
+
+function isRenderArm(value: unknown): value is RenderArm {
+  return value === "webgl" || value === "svg_control";
 }
 
 /**
@@ -43,9 +47,16 @@ export function renderEligibility(env: { reducedMotion: boolean; online: boolean
  * 읽기·쓰기 예외면 null(→ svg_only)이다.
  */
 export function pickRenderArm(storage: Storage | null | undefined, random: () => number): RenderArm | null {
-  void storage;
-  void random;
-  return null;
+  if (storage === null || storage === undefined) return null;
+  try {
+    const stored = storage.getItem(RENDER_ARM_KEY);
+    if (isRenderArm(stored)) return stored;
+    const arm: RenderArm = random() < 0.5 ? "webgl" : "svg_control";
+    storage.setItem(RENDER_ARM_KEY, arm);
+    return arm;
+  } catch {
+    return null;
+  }
 }
 
 export type FallbackReason = "load_error" | "timeout" | "slow" | "context_lost";
@@ -73,27 +84,55 @@ export function initialRenderState(): RenderState {
 
 /** 2.3 표 그대로다. 표에 없는 조합은 상태 그대로·emit null·stopLoading false 다. */
 export function renderStep(state: RenderState, event: RenderEvent): { state: RenderState; emit: OmikujiRender | null; stopLoading: boolean } {
-  void event;
-  return { state, emit: null, stopLoading: false };
+  const stay = { state, emit: null, stopLoading: false };
+  if (state.frozen) return stay;
+  if (event.type === "freeze") {
+    return state.render === "pending" || state.render === "webgl" ? { state: { ...state, frozen: true }, emit: null, stopLoading: false } : stay;
+  }
+  if (state.render === "pending" && state.arm === null) {
+    if (event.type === "svg_only") return { state: { ...state, render: "svg_only" }, emit: "svg_only", stopLoading: false };
+    if (event.type === "assigned") {
+      if (event.arm === "svg_control") return { state: { ...state, render: "svg_control", arm: "svg_control" }, emit: "svg_control", stopLoading: false };
+      return { state: { ...state, arm: "webgl" }, emit: null, stopLoading: false };
+    }
+    return stay;
+  }
+  if (state.render === "pending" && state.arm === "webgl") {
+    if (event.type === "fail" || event.type === "draw_confirmed" || event.type === "leave") {
+      return { state: { ...state, render: "fallback" }, emit: "fallback", stopLoading: true };
+    }
+    if (!state.sceneReady && event.type === "scene_ready") {
+      return event.canHandover
+        ? { state: { ...state, render: "webgl", sceneReady: true }, emit: "webgl", stopLoading: false }
+        : { state: { ...state, sceneReady: true }, emit: null, stopLoading: false };
+    }
+    if (state.sceneReady && event.type === "handover_allowed") return { state: { ...state, render: "webgl" }, emit: "webgl", stopLoading: false };
+    return stay;
+  }
+  if (state.render === "webgl" && event.type === "fail") return { state: { ...state, render: "fallback" }, emit: "fallback", stopLoading: false };
+  return stay;
 }
 
 /** stage 가 idle 이고 게이지가 0 이며 누르고 있지 않을 때만 참이다. */
 export function canHandover(s: { stage: DrawStage; gauge: number; holding: boolean }): boolean {
-  void s;
-  return false;
+  return s.stage === "idle" && s.gauge === 0 && !s.holding;
 }
 
 /** (n−1) / (마지막 − 처음) × 1000 이다. 두 개 미만이면 0 이다. */
 export function meanFps(frameTimesMs: readonly number[]): number {
-  void frameTimesMs;
-  return 0;
+  const first = frameTimesMs[0];
+  const last = frameTimesMs[frameTimesMs.length - 1];
+  if (frameTimesMs.length < 2 || first === undefined || last === undefined || last <= first) return 0;
+  return ((frameTimesMs.length - 1) / (last - first)) * 1000;
 }
 
 /** nowMs − windowMs 안의 시각만 본다. 창이 덜 찼으면 false 다. */
 export function isSlow(frameTimesMs: readonly number[], nowMs: number, windowMs: number, minFps: number): boolean {
-  void frameTimesMs;
-  void nowMs;
-  void windowMs;
-  void minFps;
-  return false;
+  const first = frameTimesMs[0];
+  if (first === undefined || nowMs - first < windowMs) return false;
+  const from = nowMs - windowMs;
+  const inWindow = frameTimesMs.filter((t) => t >= from && t <= nowMs);
+  // 창 안 프레임 간격 수를 창 길이로 나눈 값이다. 하한 그대로는 느리지 않다.
+  const fps = (Math.max(inWindow.length - 1, 0) / windowMs) * 1000;
+  return fps < minFps - 1e-9;
 }
