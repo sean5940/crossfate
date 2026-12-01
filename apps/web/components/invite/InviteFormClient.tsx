@@ -11,9 +11,15 @@ import type { FormState } from "@/app/actions";
 import { trackEventThen } from "@/lib/analytics/client";
 import type { InviteRole } from "@/server/invite/invite-role";
 
+/**
+ * 제출 처리기가 돌려주는 값 (ADR-0060 6절). `created` 가 false 면 이미 만든 궁합이라는 뜻이다. 없으면 true 로 본다.
+ * 지금은 꼴만 더했고 `created` 로 동작을 바꾸지 않는다.
+ */
+export type InviteSubmitResult = { ok: true; matchPath: string; created?: boolean } | { ok: false; state: FormState };
+
 export interface InviteFormClientProps {
   role: InviteRole;
-  submit: (formData: FormData) => Promise<{ ok: true; matchPath: string } | { ok: false; state: FormState }>;
+  submit: (formData: FormData) => Promise<InviteSubmitResult>;
   children: ReactNode;
 }
 
