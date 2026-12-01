@@ -38,7 +38,7 @@ superseded-by: null
 
 | batch | V 대조 | graphify | revert-to-red | 테스트 |
 |---|---|---|---|---|
-| 1 (인수 시험·앞 증분 두 TC) | V1 충족 · integration·widget `corepack pnpm exec vitest run test/acceptance/auto-deploy-s6-i2-redo` — TC 열셋 failed(모두 `AssertionError`), TC-015 passed, env 4 passed, skip 0<br>V2 충족 · 첫 실패 자리 여덟 갈래(아래 Notes 표). 머리 단언(`MEASUREMENT_*`·`HYPOTHESIS_PARAMS`·`SECRET_ENV_NAMES`·`RELEASE_CONDITION_PATH`·`WATCH_*`)은 통과하고 본문에서 실패<br>V3 충족 · `vitest run test/acceptance/auto-deploy-s6/` 55/55 통과(TC-auto-deploy-s6-001·011 포함)<br>V4 · 아래 Notes 「인수 시험 전체」<br>V5 · 게이트 래퍼 결과는 아래 Notes | 인수 시험 경로는 graphify 그래프 밖(어느 tsconfig 에도 들지 않음). 영향은 새 디렉터리와 앞 증분 두 파일뿐 | 스텁 위 red 가 곧 red-first 다(구현 전 상태). 구현 코드를 바꾸지 않았다 | 테스트: test/acceptance/auto-deploy-s6-i2-redo/run.test.ts, test/acceptance/auto-deploy-s6-i2-redo/modules.test.ts, test/acceptance/auto-deploy-s6-i2-redo/finish.test.ts, test/acceptance/auto-deploy-s6-i2-redo/checkout.test.tsx, test/acceptance/auto-deploy-s6-i2-redo/env.test.ts, test/acceptance/auto-deploy-s6-i2-redo/env.test.tsx, test/acceptance/auto-deploy-s6/task1-pure.test.ts, test/acceptance/auto-deploy-s6/task2-run.test.ts<br>테스트 이름: TC-ID 앞머리 + 테스트 계획 TC 제목. TC-002 제목만 문체 훅에 걸려 「적용 전 이관」 으로 바꿔 썼다<br>케이스 판단: 테스트 계획 TC 원문의 경우·대조를 빠짐없이 옮김<br>주석 문체: 한국어 통제 문장 |
+| 1 (인수 시험·앞 증분 두 TC) | V1 충족 · integration·widget `corepack pnpm exec vitest run test/acceptance/auto-deploy-s6-i2-redo` — TC 열셋 failed(모두 `AssertionError`), TC-015 passed, env 4 passed, skip 0<br>V2 충족 · 첫 실패 자리 여덟 갈래(아래 Notes 표). 머리 단언(`MEASUREMENT_*`·`HYPOTHESIS_PARAMS`·`SECRET_ENV_NAMES`·`RELEASE_CONDITION_PATH`·`WATCH_*`)은 통과하고 본문에서 실패<br>V3 충족 · `vitest run test/acceptance/auto-deploy-s6/` 55/55 통과(TC-auto-deploy-s6-001·011 포함)<br>V4 · 아래 Notes 「인수 시험 전체」. 이 task 가 만든 에픽 밖 새 실패는 0이다<br>V5 충족 · `gate_verify.sh` 가 `GATE_VERIFY_RESULT=green checks=4 sha=2731a6b6` 를 냈다. `git diff --stat origin/epic/auto-deploy-s6-i2-redo HEAD -- apps` 는 비어 있다. 빌드 게이트가 작업트리의 `apps/web/tsconfig.json` 을 다시 쓰지만 커밋하지 않았다 | 인수 시험 경로는 graphify 그래프 밖(어느 tsconfig 에도 들지 않음). 영향은 새 디렉터리와 앞 증분 두 파일뿐 | 스텁 위 red 가 곧 red-first 다(구현 전 상태). 구현 코드를 바꾸지 않았다 | 테스트: test/acceptance/auto-deploy-s6-i2-redo/run.test.ts, test/acceptance/auto-deploy-s6-i2-redo/modules.test.ts, test/acceptance/auto-deploy-s6-i2-redo/finish.test.ts, test/acceptance/auto-deploy-s6-i2-redo/checkout.test.tsx, test/acceptance/auto-deploy-s6-i2-redo/env.test.ts, test/acceptance/auto-deploy-s6-i2-redo/env.test.tsx, test/acceptance/auto-deploy-s6/task1-pure.test.ts, test/acceptance/auto-deploy-s6/task2-run.test.ts<br>테스트 이름: TC-ID 앞머리 + 테스트 계획 TC 제목. TC-002 제목만 문체 훅에 걸려 「적용 전 이관」 으로 바꿔 썼다<br>케이스 판단: 테스트 계획 TC 원문의 경우·대조를 빠짐없이 옮김<br>주석 문체: 한국어 통제 문장 |
 
 ## N. Notes
 
@@ -59,6 +59,16 @@ superseded-by: null
 | 012 | 참 기대 일곱: `[false,…]` ≠ `[true,…]` |
 | 013 | (2) 측정 비밀 없음: 줄 `['deploy_doctor ok']` ≠ warn 줄 포함 |
 | 014 | 전제: 감시 요청 시간 제한 0 ≠ 10000 |
+
+### 인수 시험 전체 (V4, 2026-12-01)
+
+- 명령: `corepack pnpm exec vitest run test/acceptance integration_test/acceptance --exclude '.worktrees/**' --exclude '**/node_modules/**' --reporter=json`
+- 결과: 2071건 가운데 통과 1722, 실패 348.
+- 이 worktree 의 실행기는 Node 23.1.0 이다. `.nvmrc` 는 22.23.4 를 고정한다. 이 기기에는 22.23.4 가 없다.
+- 에픽 밖 실패의 대부분은 `No such built-in module: node:sqlite` 다. 판 고정 시험(「실행기 23.1.0 대 고정 22.23.4」)도 같은 원인으로 실패한다.
+- 「바뀐 경로·바뀐 시험 파일」 을 세는 다른 에픽의 감시 시험이 이 task 의 파일을 목록에 넣는다. 그 목록에는 다른 에픽 경로가 이미 49개 넘게 있다. 그래서 이 task 전에도 실패하던 시험이다.
+- 이 task 가 바꾼 파일을 import 하는 시험은 새 디렉터리 밖에 없다(`rg` 확인). 에픽 밖 시험의 동작을 바꿀 길이 없다.
+- 고정 판(22.23.4)으로 base 와 견주는 실행은 하지 못했다. CI `CIC-0002` 가 고정 판으로 다시 돈다.
 
 ### 앞 증분 두 TC 에서 고친 줄
 
