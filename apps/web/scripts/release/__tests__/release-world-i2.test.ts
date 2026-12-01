@@ -156,6 +156,11 @@ describe("createReleaseTestWorld i2", () => {
     const history = await world.target.deploymentHistory();
     expect(history.map((item) => item.commit)).toEqual(["before", "c2", "c1", "before"]);
     for (const item of history) expect(item.createdAt).toMatch(/Z$/);
+    const times = history.map((item) => Date.parse(item.createdAt));
+    for (let i = 1; i < times.length; i += 1) {
+      expect(times[i - 1]).toBeGreaterThan(times[i] as number);
+    }
+    expect(await world.target.activeDeployment()).toEqual(before);
   });
 
   it("migration sql defaults to an additive create table and honours overrides", async () => {

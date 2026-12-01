@@ -245,7 +245,8 @@ export function createReleaseTestWorld(options: ReleaseWorldOptions = {}): Relea
       const found = history.get(versionId);
       if (!found) return Promise.reject(new Error(`알 수 없는 버전이다: ${versionId}`));
       active = found;
-      activations.push(found);
+      // Cloudflare 는 같은 버전을 다시 내도 새 배포를 만든다. 배포 목록에는 다시 낸 시각을 적는다.
+      activations.push({ ...found, createdAt: clock.now().toISOString() });
       return Promise.resolve();
     },
     uploadCandidate(commit) {
@@ -290,15 +291,12 @@ export function createReleaseTestWorld(options: ReleaseWorldOptions = {}): Relea
   const probe = createFakeWatchProbe(options.prodStatus, tick);
   const collector = createFakeMeasurementCollector(() => clock.now().toISOString());
 
-  // 마지막으로 만든 입력이다. 기본 병합의 `mergeCommitAt` 을 그 입력 값으로 맞춘다.
-  let lastInput: ReleaseInput | null = null;
+  // 병합 커밋별로 마지막에 만든 입력의 병합 시각이다. 기본 병합의 `mergeCommitAt` 을 그 값으로 맞춘다.
+  const mergeTimes = new Map<string, string>();
   const defaultMerge = (mergeCommit: string): EpicMerge => ({
     epic: DEFAULT_EPIC,
     mergeCommit,
-    mergeCommitAt:
-      lastInput !== null && lastInput.mergeCommit === mergeCommit
-        ? lastInput.mergeCommitAt.toISOString()
-        : new Date(START_MS).toISOString(),
+    mergeCommitAt: mergeTimes.get(mergeCommit) ?? new Date(START_MS).toISOString(),
     notBefore: null,
   });
   const git: GitLog = {
@@ -377,7 +375,7 @@ export function createReleaseTestWorld(options: ReleaseWorldOptions = {}): Relea
         env: "test",
         ...overrides,
       };
-      lastInput = made;
+      mergeTimes.set(made.mergeCommit, made.mergeCommitAt.toISOString());
       return made;
     },
   };

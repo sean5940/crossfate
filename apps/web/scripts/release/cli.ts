@@ -109,7 +109,7 @@ function releaseExtras(
 ): Pick<ReleaseDeps, "git" | "sender" | "readMigrationSql" | "readEnvFile" | "previewDatabaseId"> {
   return {
     git: createGitLog({ runner, cwd: REPO_ROOT }),
-    sender: createGa4MeasurementSender({ env, measurementEnvName: "production", fetch }),
+    sender: createGa4MeasurementSender({ env, measurementEnvName: "GA4_MEASUREMENT_ID", fetch }),
     readMigrationSql: (name) => Promise.resolve(readFileSync(`${WEB_DIR}migrations/${name}`, "utf8")),
     readEnvFile: () => Promise.resolve(readEnvProduction()),
     previewDatabaseId: null,
