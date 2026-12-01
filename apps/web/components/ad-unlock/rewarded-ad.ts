@@ -8,14 +8,25 @@ export const GPT_SCRIPT_SRC = "https://securepubads.g.doubleclick.net/tag/js/gpt
 
 export const AD_READY_TIMEOUT_MS = 8000;
 
-export type RewardedAdOutcome =
-  | { kind: "closed_after_grant" }
-  | { kind: "closed_early" }
-  | { kind: "unavailable"; reason: "no_fill" | "unsupported" };
+export type RewardedAdUnavailable = { kind: "unavailable"; reason: "no_fill" | "unsupported" };
 
-/** `show` 는 던지지 않는다. */
+/** `show` 의 결과다. 준비한 광고가 만료됐으면 no_fill 이다. */
+export type RewardedAdOutcome = { kind: "closed_after_grant" } | { kind: "closed_early" } | RewardedAdUnavailable;
+
+/** 준비를 마친 광고다 (ADR-0061 6절). `show` 는 한 번만 부르고 던지지 않는다. `dispose` 는 슬롯을 지운다. */
+export interface PreparedRewardedAd {
+  kind: "prepared";
+  show(): Promise<RewardedAdOutcome>;
+  dispose(): void;
+}
+
+/**
+ * `prepare` 는 던지지 않는다 (ADR-0061 6절).
+ * 옛 `show(input)` 는 TASK-1 이 패널을 `prepare` 로 옮길 때까지 남긴 선택 칸이다. 지금 패널은 이것만 부른다.
+ */
 export interface RewardedAdDriver {
-  show(input: { unitPath: string; customData: string }): Promise<RewardedAdOutcome>;
+  prepare(input: { unitPath: string; customData: string }): Promise<PreparedRewardedAd | RewardedAdUnavailable>;
+  show?(input: { unitPath: string; customData: string }): Promise<RewardedAdOutcome>;
 }
 
 /** 쓰는 GPT 표면만 적은 최소 타입이다. 실제 `googletag` 의 일부다. */
@@ -54,8 +65,8 @@ interface GptWindow {
   googletag?: Googletag;
 }
 
-const UNSUPPORTED: RewardedAdOutcome = { kind: "unavailable", reason: "unsupported" };
-const NO_FILL: RewardedAdOutcome = { kind: "unavailable", reason: "no_fill" };
+const UNSUPPORTED: RewardedAdUnavailable = { kind: "unavailable", reason: "unsupported" };
+const NO_FILL: RewardedAdUnavailable = { kind: "unavailable", reason: "no_fill" };
 
 /**
  * GPT 스크립트를 한 번만 달고 불러오면 true 를 낸다. 이미 달려 있으면 그 요소를 재사용한다.
@@ -163,7 +174,12 @@ function showRewardedSlot(googletag: Googletag, unitPath: string, customData: st
   });
 }
 
-export const gptRewardedAdDriver: RewardedAdDriver = {
+/** 옛 `show(input)` 를 지우기 전까지는 그 칸이 반드시 있는 타입으로 둔다. TASK-1 이 `RewardedAdDriver` 로 좁힌다. */
+export const gptRewardedAdDriver: RewardedAdDriver & Required<Pick<RewardedAdDriver, "show">> = {
+  /** 자리만 둔 스텁이다. 마운트 때 준비하는 실제 순서(ADR-0061 2.1)는 TASK-1 이 채운다. */
+  async prepare() {
+    return UNSUPPORTED;
+  },
   async show({ unitPath, customData }) {
     try {
       if (!(await loadGpt())) return UNSUPPORTED;
