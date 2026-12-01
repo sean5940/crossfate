@@ -22,3 +22,13 @@ export type AdUnlockElement =
 export function uxKeyAd(screen: AdUnlockScreen, element: AdUnlockElement): string {
   return `ux.ad_open_global.${screen}.${element}`;
 }
+
+/** ad-mode-global-redo 가 더한 요소 다섯이다 (ADR-0061 2.4·6절). 01·02 두 화면에 모두 있다. */
+export type AdUnlockRedoElement = "end_notice" | "preparing_message" | "early_close_message" | "rewatch_button" | "consent_change";
+
+export function uxKeyRedo(screen: AdUnlockScreen, element: AdUnlockRedoElement): string {
+  return `ux.ad_mode_global_redo.${screen}.${element}`;
+}
+
+/** `unavailable_message` 요소에 다는 까닭 표지 속성이다. 값은 `no_fill`·`unsupported`·`no_consent` 다. */
+export const AD_UNAVAILABLE_REASON_ATTR = "data-ad-unavailable-reason";

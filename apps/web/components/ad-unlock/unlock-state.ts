@@ -7,6 +7,9 @@
 import type { RewardedAdOutcome } from "./rewarded-ad";
 import type { WaitResult } from "./unlock-client";
 
+/** 광고로 열 수 없는 까닭이다 (ADR-0061 6절). 리듀서는 TASK-1 에서 이 타입으로 옮긴다. */
+export type UnavailableReason = "no_fill" | "unsupported" | "no_consent";
+
 export type RewardUnlockPhase = "idle" | "starting" | "watching" | "checking" | "error" | "offline" | "unavailable" | "granted";
 
 export interface RewardUnlockState {
