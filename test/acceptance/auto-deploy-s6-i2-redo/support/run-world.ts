@@ -126,7 +126,7 @@ export function reportCount(report: readonly string[], label: string): number {
   return report.filter((candidate) => candidate.startsWith(prefix)).length;
 }
 
-/** 시각 글을 밀리초로 읽는다. null 이면 NaN 이라 어떤 순서 단언도 통과하지 않는다. */
+/** 시각 글을 밀리초로 읽는다. null 이면 NaN 이라 크기 비교 단언은 통과하지 않는다. NaN 끼리 toBe 는 같다고 나오니 같음 비교 앞에는 유한한 값인지 따로 본다. */
 export function ms(value: string | null | undefined): number {
   return value === null || value === undefined ? Number.NaN : Date.parse(value);
 }

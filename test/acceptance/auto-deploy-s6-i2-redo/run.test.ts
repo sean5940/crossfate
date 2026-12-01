@@ -84,7 +84,8 @@ describe("TC-auto-deploy-s6-i2-redo-001 한 번의 운영 반영에 실린 두 �
     expect(reportValue(reportB, "날짜 조건 병합"), "dated-b 날짜 조건").toBe("예(2026-12-10)");
     const carriedA = reportValue(reportA, "함께 실림") ?? "";
     expect(carriedA.startsWith("예"), `carried-a 함께 실림 「${carriedA}」`).toBe(true);
-    expect(carriedA, "carried-a 를 실어 낸 병합").toContain("merge");
+    // 자기 병합(merge-a)의 부분 글자로 통과하지 않게 낱말 경계로 본다.
+    expect(carriedA, "carried-a 를 실어 낸 병합").toMatch(/(^|[^\w-])merge($|[^\w-])/);
     const carriedB = reportValue(reportB, "함께 실림") ?? "";
     expect(carriedB.startsWith("아니오"), `dated-b 함께 실림 「${carriedB}」`).toBe(true);
 
@@ -271,6 +272,8 @@ describe("TC-auto-deploy-s6-i2-redo-005 감시가 상한을 넘으면 코드만 
 
     const report = epicReport(res, 0);
     const rolledBack = reportValue(report, "돌린 시각");
+    // NaN 끼리는 toBe 로 같다고 나오니 값이 시각인지 먼저 본다.
+    expect(Number.isFinite(ms(rolledBack)), "돌린 시각이 시각 값이다").toBe(true);
     expect(ms(rolledBack), "돌린 시각").toBe(ms(res.deployed.rolledBackAt));
     expect(ms(rolledBack), "돌린 시각이 운영 반영 끝 시각 뒤").toBeGreaterThan(ms(reportValue(report, "운영 반영 끝 시각")));
     const mig = present(res.migration, "이관 기록");

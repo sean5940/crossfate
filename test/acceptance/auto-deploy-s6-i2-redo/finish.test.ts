@@ -201,7 +201,8 @@ describe("TC-auto-deploy-s6-i2-redo-010 끝맺음", () => {
         const reportB = epics[1]?.report ?? [];
         const carriedLine = reportA.find((line) => line.startsWith("- 함께 실림: 예")) ?? "";
         expect(carriedLine, "(가) carried-a 함께 실림 줄").not.toBe("");
-        expect(carriedLine, "(가) carried-a 를 실어 낸 병합").toContain("merge");
+        // 자기 병합(merge-a)의 부분 글자로 통과하지 않게 낱말 경계로 본다.
+        expect(carriedLine, "(가) carried-a 를 실어 낸 병합").toMatch(/(^|[^\w-])merge($|[^\w-])/);
         expect(reportB.some((line) => line.startsWith("- 함께 실림: 아니오")), "(가) dated-b 함께 실림 줄").toBe(true);
         expect(reportB, "(가) dated-b 날짜 조건 줄").toContain("- 날짜 조건 병합: 예(2026-12-10)");
       }

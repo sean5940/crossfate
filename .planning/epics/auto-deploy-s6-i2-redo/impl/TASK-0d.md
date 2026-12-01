@@ -70,6 +70,15 @@ superseded-by: null
 - 그래서 이 task 가 만든 에픽 밖 새 실패는 0건이다. 29개 파일은 base 부터 red 다.
 - 게이트 래퍼: `GATE_VERIFY_RESULT=green checks=4 sha=a88da915`. TC 미리보기: `TC_PREVIEW=green tcs=14`(015 만 green, 나머지 열셋 assertion red).
 
+### 자율 리뷰 반영 (2026-12-02)
+
+- 고침: TC-001(`run.test.ts`)과 TC-010 (가)(`finish.test.ts`)의 「함께 실림」 단언을 `toContain("merge")` 에서 낱말 경계 정규식으로 바꿨다. 자기 병합 `merge-a` 의 부분 글자로 통과하던 구멍이다.
+- 고침: TC-009 (3)(`modules.test.ts`)에 몸통에 실린 운영 기록 이름 목록이 `release_deployed`·`release_migration_applied` 와 같다는 단언을 더했다. 이벤트가 비어도 통과하던 구멍이다.
+- 고침: TC-005(`run.test.ts`) 「돌린 시각」 같음 비교 앞에 유한한 값인지 본다. NaN 끼리 `toBe` 가 통과하기 때문이다. `support/run-world.ts` 의 `ms` 주석도 이에 맞췄다.
+- 고치지 않음: TC-auto-deploy-s6-011 의 `config.d1.preview`(`crossfate-preview-db`)와 `previewDatabaseId`(`d1-preview-0001`)를 맞추라는 지적. `context/TASK-2.md` 29행이 `previewDatabaseId` 를 `wrangler.jsonc` `env.preview` 의 `database_id` 로 정의한다. `d1.preview` 는 DB 이름이라 다른 값이 맞다. `context/TASK-0d.md` 49행도 `'d1-preview-0001'` 을 그대로 쓰라고 적었다.
+- 엔지니어 후속: `watchProduction` 에 주입 타이머 칸이 생기면 선택 칸이어야 한다. TC-014 와 앞 증분 TC-010 이 `{origin, clock, sleep, probe}` 넷만 준다.
+- 다시 돌린 결과: `vitest run test/acceptance/auto-deploy-s6-i2-redo test/acceptance/auto-deploy-s6` 73건 가운데 통과 60, 실패 13(모두 `AssertionError`, 첫 실패 단언은 위 표와 같다).
+
 ### 앞 증분 두 TC 에서 고친 줄
 
 - `test/acceptance/auto-deploy-s6/task1-pure.test.ts` TC-auto-deploy-s6-011: `deps` 에 `checkPermissions`(둘 다 참)·`config`(시험 세계 기본 설정과 같은 꼴)·`previewDatabaseId: 'd1-preview-0001'` 를 더하고 `env` 에 `GA4_MP_API_SECRET` 고정 값을 더했다. 결과 비교를 `toEqual` 에서 `toMatchObject({ ok, missing })` 로 바꿨다. `lines` 는 그대로 `toEqual` 이다. 빠진 이름과 그 순서는 바꾸지 않았다.

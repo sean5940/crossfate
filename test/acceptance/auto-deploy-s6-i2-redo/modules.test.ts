@@ -166,6 +166,11 @@ describe("TC-auto-deploy-s6-i2-redo-009 측정 이벤트와 보내는 쪽", () =
     const sent = await sendSafely(() => sender.send([prodDeployed, testDeployed, prodMigration]), "(3)");
     expect(sent, "(3) 결과").toEqual({ sent: true, reason: null });
     expect(ok.requests.length, "(3) 요청 수").toBeGreaterThan(0);
+    // 요청을 몇 개로 나눠 보내도 운영 기록 둘이 몸통에 모두 실렸는지 본다.
+    expect(ok.requests.flatMap((request) => bodyEvents(request).map((event) => event.name)), "(3) 몸통에 실린 운영 기록").toEqual([
+      "release_deployed",
+      "release_migration_applied",
+    ]);
     for (const request of ok.requests) {
       expect(request.url.startsWith("https://www.google-analytics.com/mp/collect"), `(3) 주소 ${request.url}`).toBe(true);
       expect(request.url).toContain(`measurement_id=${MEASUREMENT_ID}`);
