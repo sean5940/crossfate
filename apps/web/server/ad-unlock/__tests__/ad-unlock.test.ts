@@ -655,7 +655,6 @@ const SPEC_MESSAGES_KO = {
   browserNote: "링크로 이 화면을 연 다른 브라우저는 광고를 따로 봐야 열려요.",
   checking: "광고 시청을 확인하고 있어요",
   failNotConfirmed: "광고 시청을 확인하지 못했어요. 다시 시도해 주세요.",
-  failNotFinished: "광고를 끝까지 보지 않아 열지 못했어요. 다시 시도해 주세요.",
   failOffline: "인터넷 연결이 끊겨 광고 시청을 확인하지 못했어요. 연결된 뒤 다시 시도해 주세요.",
   unavailable: "지금 볼 수 있는 광고가 없어요. 잠시 뒤에 다시 시도해 주세요.",
   retry: "다시 시도",
@@ -678,7 +677,6 @@ const SPEC_MESSAGES_EN = {
   browserNote: "Other browsers that open this link need to watch their own ad.",
   checking: "Confirming your ad view",
   failNotConfirmed: "We couldn't confirm your ad view. Please try again.",
-  failNotFinished: "The ad was closed before the end, so the reading didn't unlock. Please try again.",
   failOffline: "Your connection dropped, so we couldn't confirm your ad view. Please try again once you're back online.",
   unavailable: "No ad is available right now. Please try again in a moment.",
   retry: "Try again",
@@ -887,20 +885,20 @@ describe("시험 대역", () => {
     expect(verifiesWith(key?.spkiBase64 ?? "", bad)).toBe(false);
   });
 
-  it("가짜 광고 드라이버에 결과 목록을 주면 부를 때마다 차례로 내고 끝 값을 되풀이하며 받은 입력을 쌓는다", async () => {
-    const driver = fakeRewardedAdDriver(["no_fill", "closed_after_grant"]);
-    const input = { unitPath: UNIT_PATH, customData: REQUEST_ID };
-    expect(await driver.show?.(input)).toEqual({ kind: "unavailable", reason: "no_fill" });
-    expect(await driver.show?.(input)).toEqual({ kind: "closed_after_grant" });
-    expect(await driver.show?.(input)).toEqual({ kind: "closed_after_grant" });
-    expect(driver.calls).toEqual([input, input, input]);
-  });
-
-  it("가짜 광고 드라이버에 결과 하나를 주면 부를 때마다 그 결과를 낸다", async () => {
+  it("가짜 광고 드라이버에 결과 하나를 주면 준비할 때마다 그 결과를 내는 광고를 준다", async () => {
     const driver = fakeRewardedAdDriver("closed_early");
     const input = { unitPath: UNIT_PATH, customData: REQUEST_ID };
-    expect(await driver.show?.(input)).toEqual({ kind: "closed_early" });
-    expect(await driver.show?.(input)).toEqual({ kind: "closed_early" });
+    for (let i = 0; i < 2; i += 1) {
+      const prepared = await driver.prepare(input);
+      if (prepared.kind !== "prepared") throw new Error("closed_early 는 준비된 광고여야 한다");
+      expect(await prepared.show()).toEqual({ kind: "closed_early" });
+    }
+    expect(driver.calls).toEqual([input, input]);
+    expect(driver.shows).toBe(2);
+  });
+
+  it("가짜 광고 드라이버에는 옛 show(input) 가 없다", () => {
+    expect("show" in fakeRewardedAdDriver("closed_after_grant")).toBe(false);
   });
 
   it("가짜 광고 드라이버의 prepare 는 각본을 차례로 쓰고 빈 재고·미지원은 준비에서 끝내며 calls 와 shows 를 따로 센다", async () => {
@@ -924,15 +922,6 @@ describe("시험 대역", () => {
     granted.dispose();
     expect(driver.shows).toBe(3);
     expect(driver.calls).toEqual([input, input, input, input, input]);
-  });
-
-  it("가짜 광고 드라이버의 옛 show 와 prepare 는 같은 각본 줄을 나눠 쓰고 둘 다 calls 에 한 줄씩 쌓는다", async () => {
-    const driver = fakeRewardedAdDriver(["no_fill", "closed_after_grant"]);
-    const input = { unitPath: UNIT_PATH, customData: REQUEST_ID };
-    expect(await driver.prepare(input)).toEqual({ kind: "unavailable", reason: "no_fill" });
-    expect(await driver.show?.(input)).toEqual({ kind: "closed_after_grant" });
-    expect(driver.calls).toEqual([input, input]);
-    expect(driver.shows).toBe(1);
   });
 
   it("열기 기록 시드는 확정을 거쳐 연 시각부터 30일 기록과 그날 건수 하나를 남긴다", async () => {

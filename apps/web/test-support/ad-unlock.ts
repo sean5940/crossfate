@@ -103,14 +103,12 @@ function outcomeOf(script: FakeAdScript): RewardedAdOutcome {
   return { kind: script };
 }
 
-export type FakeRewardedAdDriver = RewardedAdDriver &
-  Required<Pick<RewardedAdDriver, "show">> & { calls: { unitPath: string; customData: string }[]; shows: number };
+export type FakeRewardedAdDriver = RewardedAdDriver & { calls: { unitPath: string; customData: string }[]; shows: number };
 
 /**
  * 각본 대로 답하는 가짜 드라이버다 (ADR-0061 2.7).
  * `prepare` 호출(광고 요청)마다 각본을 차례로 쓰고 끝 값을 되풀이하며 받은 입력을 `calls` 에 한 줄 쌓는다.
  * `no_fill`·`unsupported` 는 `prepare` 에서 끝나고 나머지는 준비된 광고의 `show()` 결과다. `shows` 는 `show()` 를 부른 횟수다.
- * 옛 `show(input)` 는 같은 각본 줄을 나눠 쓰는 「요청하고 바로 띄우기」 다. TASK-1 이 지운다.
  */
 export function fakeRewardedAdDriver(script: FakeAdScript | readonly FakeAdScript[]): FakeRewardedAdDriver {
   const scripts: readonly FakeAdScript[] = typeof script === "string" ? [script] : script;
@@ -138,11 +136,6 @@ export function fakeRewardedAdDriver(script: FakeAdScript | readonly FakeAdScrip
         },
         dispose() {},
       };
-    },
-    async show(input) {
-      const outcome = outcomeOf(nextScript(input));
-      if (outcome.kind !== "unavailable") driver.shows += 1;
-      return outcome;
     },
   };
   return driver;
