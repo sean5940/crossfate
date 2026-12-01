@@ -10,7 +10,7 @@ import { kstDateKey, type DateKey } from "@/server/fortune-calendar/kst-period";
 import { systemClock, type Clock } from "@/server/time";
 
 import { OMIKUJI_RETENTION_DAYS, getDrawStore, type DrawStore } from "./draw-store";
-import { OMIKUJI_DAILY_LIMIT, type OmikujiDrawIndex, type OmikujiVisit } from "./grades";
+import { OMIKUJI_DAILY_LIMIT, type OmikujiDrawIndex, type OmikujiGrade, type OmikujiVisit } from "./grades";
 import { omikujiResultPath } from "./paths";
 import { cryptoRandom, drawOutcome, type RandomSource } from "./random";
 import { drawTokenCookieString, newDrawToken, readDrawToken } from "./token";
@@ -44,7 +44,14 @@ export interface DrawDeps {
   newToken(): string;
 }
 
-type DrawHandled = { body: DrawResponse; status: 200 | 400 | 409 | 415 | 500; setCookie: string | null };
+/**
+ * `grade` 는 발급(새 발급·다시 받기) 때만 값이 있다. 본문 칸(ADR-0035 6절)은 늘리지 않고 `drawResponse` 가 머리글
+ * `OMIKUJI_GRADE_HEADER` 로 싣는다. 3D 산통이 뽑힌 막대를 고르는 데만 쓴다(ADR-0057 2.5).
+ */
+type DrawHandled = { body: DrawResponse; status: 200 | 400 | 409 | 415 | 500; setCookie: string | null; grade?: OmikujiGrade };
+
+/** 발급 응답이 등급을 싣는 머리글 이름이다. 클라이언트 `postDraw` 가 같은 값을 읽는다. */
+export const OMIKUJI_GRADE_HEADER = "x-omikuji-grade";
 
 const MS_PER_DAY = 86_400_000;
 
@@ -119,6 +126,8 @@ export async function handleDrawRequest(request: Request, deps: Partial<DrawDeps
       },
       status: 200,
       setCookie: cookie,
+      // 다시 받기면 처음 발급한 행의 등급이다.
+      grade: record.grade,
     };
   } catch {
     return failure(500, "store_failed");
@@ -138,5 +147,6 @@ async function purgeExpired(store: DrawStore, now: Date): Promise<void> {
 export function drawResponse(result: Awaited<ReturnType<typeof handleDrawRequest>>): Response {
   const headers = new Headers({ "cache-control": "no-store", "content-type": "application/json" });
   if (result.setCookie !== null) headers.append("set-cookie", result.setCookie);
+  if (result.grade !== undefined) headers.set(OMIKUJI_GRADE_HEADER, result.grade);
   return new Response(JSON.stringify(result.body), { status: result.status, headers });
 }
