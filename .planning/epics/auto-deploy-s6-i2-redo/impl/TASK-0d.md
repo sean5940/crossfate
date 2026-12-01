@@ -79,6 +79,14 @@ superseded-by: null
 - 엔지니어 후속: `watchProduction` 에 주입 타이머 칸이 생기면 선택 칸이어야 한다. TC-014 와 앞 증분 TC-010 이 `{origin, clock, sleep, probe}` 넷만 준다.
 - 다시 돌린 결과: `vitest run test/acceptance/auto-deploy-s6-i2-redo test/acceptance/auto-deploy-s6` 73건 가운데 통과 60, 실패 13(모두 `AssertionError`, 첫 실패 단언은 위 표와 같다).
 
+### 막힘 풀린 뒤 다시 확인 (2026-12-02)
+
+- 앞 워커는 로그인 셸이 Node 23.1.0 을 잡아 멈췄다. 이번 세션은 `node --version` 이 `v22.23.4` 다.
+- 게이트 래퍼: `GATE_VERIFY_RESULT=green checks=4 sha=ac771ba7`.
+- TC 미리보기: `TC_PREVIEW=green tcs=14`. 001~007·009~014 는 `assertion_red` 이고 015 는 green 이다.
+- 보고 대조: `REPORTED_TESTS=green diff=8 missing=0`.
+- 빌드 게이트가 다시 쓴 `apps/web/tsconfig.json` 은 커밋 판으로 되돌렸다. `apps` 아래 변경은 없다.
+
 ### 앞 증분 두 TC 에서 고친 줄
 
 - `test/acceptance/auto-deploy-s6/task1-pure.test.ts` TC-auto-deploy-s6-011: `deps` 에 `checkPermissions`(둘 다 참)·`config`(시험 세계 기본 설정과 같은 꼴)·`previewDatabaseId: 'd1-preview-0001'` 를 더하고 `env` 에 `GA4_MP_API_SECRET` 고정 값을 더했다. 결과 비교를 `toEqual` 에서 `toMatchObject({ ok, missing })` 로 바꿨다. `lines` 는 그대로 `toEqual` 이다. 빠진 이름과 그 순서는 바꾸지 않았다.
