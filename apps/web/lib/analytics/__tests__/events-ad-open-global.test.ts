@@ -56,12 +56,13 @@ describe("광고 열기 이벤트 매개변수 거르기", () => {
     });
   });
 
-  it("광고 없음 이벤트의 reason 은 no_fill 과 unsupported 만 통과한다", () => {
+  it("광고 없음 이벤트의 reason 은 no_fill·unsupported·no_consent 만 통과한다", () => {
     silenceWarn();
     const base = { product: "luck-deep", locale: "en" } as const;
 
     expect(sanitizeEventParams("reward_ad_unavailable", { ...base, reason: "no_fill" })).toEqual({ ...base, reason: "no_fill" });
     expect(sanitizeEventParams("reward_ad_unavailable", { ...base, reason: "unsupported" })).toEqual({ ...base, reason: "unsupported" });
+    expect(sanitizeEventParams("reward_ad_unavailable", { ...base, reason: "no_consent" })).toEqual({ ...base, reason: "no_consent" });
     expect(sanitizeEventParams("reward_ad_unavailable", { ...base, reason: "timeout" } as never)).toBeNull();
   });
 
