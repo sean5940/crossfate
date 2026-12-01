@@ -60,3 +60,4 @@ ADR-0057 N절 「TASK-0a 확인 항목」 답이다. 머지본은 cut base `orig
 - 슬롯 크기는 클래스 `h-52 w-full max-w-50` 이라 좁은 폭에서는 폭만 200px 보다 줄어든다. 장면을 200×208 고정으로 가정하는 쪽(장면 구성)과 슬롯 인라인 크기를 단언하려는 시험은 이 점을 알아야 한다.
 - `omikuji_render` 는 이벤트 표에 키만 있고 값 표(`ANALYTICS_EVENT_PARAM_VALUES`)가 없어 지금은 `sanitizeEventParams` 가 null 을 낸다. 이벤트를 보내는 task 가 값 표를 함께 더해야 이벤트가 조용히 사라지지 않는다.
 - 이 셸의 Node 는 `/opt/homebrew/bin/node` v23.1.0 이다. 저장소 고정 판(22.23.4)이 아니라 `node:sqlite` 를 쓰는 시험이 base 에서도 실패한다. CI 는 `.nvmrc` 판을 쓰므로 거기서는 나지 않는다.
+- 2026-12-01 재개 워커 재확인: 하네스가 `gate_red` 로 막은 실패도 같은 원인이다. head fa607d95 에서 관련 시험 979건 중 33건이 실패했고 base d4f31d57 에서 같은 7파일을 돌리면 33건이 이름까지 똑같이 실패한다. 실패 메시지는 32건이 `No such built-in module: node:sqlite`, 1건이 `expected '22.23.4' to be '23.1.0'` 이다. typecheck·lint 는 green 이다. 코드로 고칠 것이 없고 게이트를 도는 장비의 PATH 가 `.nvmrc` 판(asdf 22.23.4)을 먼저 잡아야 풀린다. 워커 권한으로는 다른 Node 판을 부를 수 없었다(절대 경로 node 호출이 거부됨).
