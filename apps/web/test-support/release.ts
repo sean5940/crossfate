@@ -6,6 +6,7 @@
  */
 
 import type { Clock } from "../server/time.ts";
+import type { EpicMerge, GitLog } from "../scripts/release/git-log.ts";
 import type { ReleaseInput } from "../scripts/release/run.ts";
 import type { MigrationJournalEntry, StageDeps } from "../scripts/release/stages.ts";
 import type {
@@ -14,9 +15,31 @@ import type {
   ReleaseStage,
   ReleaseTarget,
 } from "../scripts/release/types.ts";
-import { createFakeSmokeDriver, createFakeWatchProbe } from "./release-fakes.ts";
+import {
+  createFakeMeasurementCollector,
+  createFakeSmokeDriver,
+  createFakeWatchProbe,
+  type FakeMeasurementCollector,
+} from "./release-fakes.ts";
+
+export type { FakeMeasurementCollector } from "./release-fakes.ts";
 
 export interface ReleaseWorldOptions {
+  /**
+   * 배포 전 활성 커밋 뒤의 에픽 병합이다. 오래된 것부터 적는다. 기본은 `listEpicMerges` 의 `to` 하나다
+   * (`epic` `auto-deploy-s6-i2-redo`, `mergeCommitAt` 은 그 커밋으로 만든 입력 값).
+   */
+  merges?: ReadonlyArray<{ epic: string; mergeCommit: string; mergeCommitAt: string; notBefore?: string | null }>;
+  /** 이관 이름 → SQL. 없는 이름은 `CREATE TABLE …` 더하기 꼴이다. */
+  migrationSql?: Readonly<Record<string, string>>;
+  /** 배포 자격의 쓰기 권한. 기본 둘 다 true 다. */
+  permissions?: Partial<{ workersWrite: boolean; d1Write: boolean }>;
+  /** 미리보기 D1 id. 기본은 자리 표시가 아닌 값이다. */
+  previewDatabaseId?: string | null;
+  /** `.env.production` 대역. 기본 `{ NEXT_PUBLIC_SITE_URL: 'https://crossfate.app' }`. */
+  envFile?: Record<string, string>;
+  /** `promote` 가 버전 꼬리표를 다는가. 기본 true. */
+  tagApplied?: boolean;
   /** 배포 전 운영 활성 배포의 커밋. 기본 `before`. */
   activeCommit?: string;
   /** 운영 D1 에 아직 적용하지 않은 이관. 기본 `[]`. */
@@ -72,14 +95,31 @@ export interface FakeReleaseTarget extends ReleaseTarget {
 export interface ReleaseTestWorld {
   target: FakeReleaseTarget;
   clock: Clock;
+  /** `deps.sender` 는 `collector` 다. */
   deps: StageDeps;
+  collector: FakeMeasurementCollector;
   /** `deps.build` 를 부른 횟수. */
   builds(): number;
+  /** 기본값: `mergeCommit` `merge`, `declaredMigrations` `[]`, `epic` `auto-deploy-s6-i2-redo`, `env` `test`. */
   input(overrides?: Partial<ReleaseInput>): ReleaseInput;
 }
 
+/** 모든 세계가 같은 고정 시작 시각을 쓴다. 버리는 세계와 새 세계의 시작 시각이 같다. */
 const START_MS = Date.UTC(2026, 10, 19, 0, 0, 0);
 const PORT_CALL_MS = 1000;
+/** 배포 전 운영 활성 배포가 만들어진 시각이다. 시작 시각보다 하루 앞이다. */
+const FIRST_DEPLOYED_MS = START_MS - 86_400_000;
+
+const DEFAULT_EPIC = "auto-deploy-s6-i2-redo";
+/** 자리 표시 꼴(빈 값·TODO·`<…>`·REPLACE)이 아닌 미리보기 D1 id 다. */
+const DEFAULT_PREVIEW_DATABASE_ID = "3f0c9a52-7d1e-4b6a-9c2f-5e8d1a7b4c60";
+const DEFAULT_ENV_FILE: Readonly<Record<string, string>> = { NEXT_PUBLIC_SITE_URL: "https://crossfate.app" };
+
+/** 이관 이름에서 표 이름을 지어 데이터를 지우거나 고치지 않는 더하기 SQL 을 만든다. */
+function additiveSql(name: string): string {
+  const table = name.replace(/\.sql$/, "").replace(/[^A-Za-z0-9_]/g, "_");
+  return `CREATE TABLE t_${table} (id TEXT PRIMARY KEY);`;
+}
 
 const TEST_CONFIG: ReleaseConfig = {
   productionOrigin: "https://crossfate.app",
@@ -113,13 +153,35 @@ export function createReleaseTestWorld(options: ReleaseWorldOptions = {}): Relea
 
   const history = new Map<string, DeploymentInfo>();
   let versionCounter = 0;
-  const first: DeploymentInfo = { versionId: "v-before", commit: options.activeCommit ?? "before" };
+  const first: DeploymentInfo = {
+    versionId: "v-before",
+    commit: options.activeCommit ?? "before",
+    createdAt: new Date(FIRST_DEPLOYED_MS).toISOString(),
+  };
   history.set(first.versionId, first);
   let active: DeploymentInfo = first;
+  /** 운영 활성이 된 차례다. 오래된 것부터 담는다. */
+  const activations: DeploymentInfo[] = [first];
+  /** 버전 id → 그 버전을 만든 병합 커밋. 꼬리표를 달지 않은 판도 지금 운영에 실린 커밋을 알게 한다. */
+  const sources = new Map<string, string>();
+  const liveCommit = (): string | null => sources.get(active.versionId) ?? active.commit;
+  const tagApplied = options.tagApplied ?? true;
   let previewDeployCount = 0;
   let bookmarkCounter = 0;
 
   const target: FakeReleaseTarget = {
+    checkPermissions() {
+      record("checkPermissions");
+      return Promise.resolve({
+        workersWrite: options.permissions?.workersWrite ?? true,
+        d1Write: options.permissions?.d1Write ?? true,
+        method: "token_policy" as const,
+      });
+    },
+    deploymentHistory() {
+      record("deploymentHistory", "production");
+      return Promise.resolve([...activations].reverse().map((item) => ({ ...item })));
+    },
     whoami() {
       record("whoami");
       return Promise.resolve(options.whoami ?? false);
@@ -164,9 +226,15 @@ export function createReleaseTestWorld(options: ReleaseWorldOptions = {}): Relea
     promote(commit) {
       record("promote", "production");
       versionCounter += 1;
-      const next: DeploymentInfo = { versionId: `v-${versionCounter}`, commit };
+      const next: DeploymentInfo = {
+        versionId: `v-${versionCounter}`,
+        commit: tagApplied ? commit : null,
+        createdAt: clock.now().toISOString(),
+      };
       history.set(next.versionId, next);
       active = next;
+      activations.push(next);
+      sources.set(next.versionId, commit);
       return Promise.resolve({ ...next });
     },
     activate(versionId) {
@@ -177,15 +245,21 @@ export function createReleaseTestWorld(options: ReleaseWorldOptions = {}): Relea
       const found = history.get(versionId);
       if (!found) return Promise.reject(new Error(`알 수 없는 버전이다: ${versionId}`));
       active = found;
+      activations.push(found);
       return Promise.resolve();
     },
     uploadCandidate(commit) {
       record("uploadCandidate", "production", commit);
       if (options.failUpload) return Promise.reject(new Error(`후보 버전을 올리지 못했다${detail}`));
       versionCounter += 1;
-      const next: DeploymentInfo = { versionId: `cand-${versionCounter}`, commit };
+      const next: DeploymentInfo = {
+        versionId: `cand-${versionCounter}`,
+        commit: tagApplied ? commit : null,
+        createdAt: clock.now().toISOString(),
+      };
       // 트래픽 없는 버전이라 활성 판은 그대로다.
       history.set(next.versionId, next);
+      sources.set(next.versionId, commit);
       return Promise.resolve({ versionId: next.versionId });
     },
     previewUrlsEnabled() {
@@ -214,8 +288,46 @@ export function createReleaseTestWorld(options: ReleaseWorldOptions = {}): Relea
     tick,
   );
   const probe = createFakeWatchProbe(options.prodStatus, tick);
+  const collector = createFakeMeasurementCollector(() => clock.now().toISOString());
+
+  // 마지막으로 만든 입력이다. 기본 병합의 `mergeCommitAt` 을 그 입력 값으로 맞춘다.
+  let lastInput: ReleaseInput | null = null;
+  const defaultMerge = (mergeCommit: string): EpicMerge => ({
+    epic: DEFAULT_EPIC,
+    mergeCommit,
+    mergeCommitAt:
+      lastInput !== null && lastInput.mergeCommit === mergeCommit
+        ? lastInput.mergeCommitAt.toISOString()
+        : new Date(START_MS).toISOString(),
+    notBefore: null,
+  });
+  const git: GitLog = {
+    listEpicMerges(from, to) {
+      const all: EpicMerge[] =
+        options.merges === undefined
+          ? [defaultMerge(to)]
+          : options.merges.map((merge) => ({ ...merge, notBefore: merge.notBefore ?? null }));
+      // `from`(배포 전 활성 커밋)과 지금 운영에 실린 커밋 가운데 뒤의 것 다음부터 `to` 까지다.
+      const live = liveCommit();
+      const after = Math.max(
+        all.findIndex((merge) => merge.mergeCommit === from),
+        live === null ? -1 : all.findIndex((merge) => merge.mergeCommit === live),
+      );
+      const end = all.findIndex((merge) => merge.mergeCommit === to);
+      return Promise.resolve(all.slice(after + 1, end < 0 ? all.length : end + 1));
+    },
+  };
 
   const deps: StageDeps = {
+    git,
+    sender: collector,
+    readMigrationSql(name) {
+      return Promise.resolve(options.migrationSql?.[name] ?? additiveSql(name));
+    },
+    readEnvFile() {
+      return Promise.resolve({ ...(options.envFile ?? DEFAULT_ENV_FILE) });
+    },
+    previewDatabaseId: options.previewDatabaseId === undefined ? DEFAULT_PREVIEW_DATABASE_ID : options.previewDatabaseId,
     target,
     smoke,
     probe,
@@ -224,7 +336,12 @@ export function createReleaseTestWorld(options: ReleaseWorldOptions = {}): Relea
       tick(ms);
       return Promise.resolve();
     },
-    env: options.env ?? { CLOUDFLARE_API_TOKEN: "test-token", CLOUDFLARE_ACCOUNT_ID: "test-account" },
+    // `envFile` 과 합쳐 `REQUIRED_BUILD_ENV` 둘이 모두 차게 측정 ID 를 둔다.
+    env: options.env ?? {
+      CLOUDFLARE_API_TOKEN: "test-token",
+      CLOUDFLARE_ACCOUNT_ID: "test-account",
+      GA4_MEASUREMENT_ID: "G-RELEASETEST",
+    },
     config: TEST_CONFIG,
     configAccountId: options.configAccountId ?? null,
     build() {
@@ -249,14 +366,19 @@ export function createReleaseTestWorld(options: ReleaseWorldOptions = {}): Relea
     target,
     clock,
     deps,
+    collector,
     builds: () => buildCount,
     input(overrides = {}) {
-      return {
+      const made: ReleaseInput = {
         mergeCommit: "merge",
         mergeCommitAt: new Date(START_MS),
         declaredMigrations: [],
+        epic: DEFAULT_EPIC,
+        env: "test",
         ...overrides,
       };
+      lastInput = made;
+      return made;
     },
   };
 }
