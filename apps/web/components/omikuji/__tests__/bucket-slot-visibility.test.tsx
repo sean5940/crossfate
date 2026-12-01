@@ -34,7 +34,7 @@ afterEach(() => {
 });
 
 /** 프레임을 손으로 보내는 장면 대역이다. */
-function manualScene(): { module: BucketSceneModule; emit: (t: number) => void } {
+function manualScene(): { sceneModule: BucketSceneModule; emit: (t: number) => void } {
   const frames = new Set<(t: number) => void>();
   const scene: BucketScene = {
     renderFrame: () => {},
@@ -49,8 +49,8 @@ function manualScene(): { module: BucketSceneModule; emit: (t: number) => void }
     onContextLost: () => () => {},
     dispose: () => frames.clear(),
   };
-  const module = { createBucketScene: () => scene } as unknown as BucketSceneModule;
-  return { module, emit: (t) => frames.forEach((cb) => cb(t)) };
+  const sceneModule = { createBucketScene: () => scene } as unknown as BucketSceneModule;
+  return { sceneModule, emit: (t) => frames.forEach((cb) => cb(t)) };
 }
 
 async function mountSlot(stage: DrawStage) {
@@ -65,7 +65,7 @@ async function mountSlot(stage: DrawStage) {
     random: () => 0,
     detectWebGL2: () => true,
     online: () => true,
-    loadScene: () => Promise.resolve(fake.module),
+    loadScene: () => Promise.resolve(fake.sceneModule),
   };
   const view = render(<OmikujiBucketSlot {...props} stage={stage} />);
   await act(async () => {});
