@@ -28,7 +28,7 @@ import {
 } from "three";
 
 import { BUCKET_3D_COLORS } from "./palette";
-import { STICK_COUNT } from "./sticks-roll";
+import { STICKS_ROLL, STICK_COUNT, liveStickPose, shakeStickPose, stickPullOffsetPx } from "./sticks-roll";
 
 export interface BucketScene {
   renderFrame(nowMs: number): void;
@@ -49,6 +49,7 @@ export interface BucketScene {
 const WIDTH = 200;
 const HEIGHT = 208;
 const SHADOW_MAP = 512;
+const SHAKE_PERIOD_MS = 280;
 
 /** 통 치수(장면 단위). SVG 산통의 통 몸 62px 를 높이 1.5 로 옮겼다. */
 const BUCKET = { radiusTop: 0.62, radiusBottom: 0.56, height: 1.5 } as const;
@@ -58,6 +59,14 @@ const STICK = { width: 0.075, length: 1.6, tip: 16 * PX } as const;
 /** 막대 일곱의 통 속 가로 자리다. SVG 산통처럼 가운데가 높게 꽂혀 있다. */
 const STICK_X: readonly number[] = [-0.3, -0.2, -0.1, 0, 0.1, 0.2, 0.3];
 const STICK_RISE: readonly number[] = [0, 0.1, 0.03, 0.13, 0.05, 0.08, 0.01];
+
+const toRad = (deg: number): number => (deg * Math.PI) / 180;
+const easeOut = (t: number): number => 1 - (1 - Math.min(Math.max(t, 0), 1)) ** 3;
+
+type Mode =
+  | { kind: "still" }
+  | { kind: "shake"; angleDeg: number; startedAt: number | null }
+  | { kind: "pull"; stickIndex: number; startedAt: number | null; fromTiltDeg: number };
 
 /** 200×208, 2.5 의 구성이다. */
 export function createBucketScene(canvas: HTMLCanvasElement, opts: { pixelRatio: number }): BucketScene {
@@ -141,6 +150,7 @@ export function createBucketScene(canvas: HTMLCanvasElement, opts: { pixelRatio:
     bucket.add(stick);
     sticks.push(stick);
   }
+  const baseY = sticks.map((stick) => stick.position.y);
 
   const frameListeners = new Set<(nowMs: number) => void>();
   const lostListeners = new Set<() => void>();
@@ -150,19 +160,66 @@ export function createBucketScene(canvas: HTMLCanvasElement, opts: { pixelRatio:
   };
   canvas.addEventListener("webglcontextlost", onLost);
 
+  let mode: Mode = { kind: "still" };
+  let targetTiltDeg = 0;
+  let tiltDeg = 0;
+  let lastAt: number | null = null;
   let disposed = false;
 
-  // 움직임(기울기·흔들기·뽑기)은 다음 커밋에서 채운다. 지금은 선 통만 그린다.
+  const poseStick = (index: number, leanDeg: number, liftPx: number): void => {
+    const stick = sticks[index];
+    if (stick === undefined) return;
+    stick.rotation.z = -toRad(leanDeg);
+    stick.position.y = (baseY[index] ?? 0) + liftPx * PX;
+  };
+
+  const step = (now: number): void => {
+    const dt = lastAt === null ? 16 : Math.max(now - lastAt, 0);
+    lastAt = now;
+    if (mode.kind === "shake") {
+      mode.startedAt ??= now;
+      const elapsed = now - mode.startedAt;
+      tiltDeg = mode.angleDeg * Math.sin((elapsed / SHAKE_PERIOD_MS) * Math.PI * 2);
+      for (let index = 0; index < STICK_COUNT; index += 1) {
+        const pose = shakeStickPose(index, elapsed);
+        poseStick(index, pose.leanDeg, pose.liftPx);
+      }
+    } else if (mode.kind === "pull") {
+      mode.startedAt ??= now;
+      const elapsed = now - mode.startedAt;
+      tiltDeg = mode.fromTiltDeg * (1 - easeOut(elapsed / STICKS_ROLL.SETTLE_MS));
+      for (let index = 0; index < STICK_COUNT; index += 1) poseStick(index, 0, index === mode.stickIndex ? stickPullOffsetPx(elapsed) : 0);
+    } else {
+      // 손으로 준 기울기를 FOLLOW_MS 로 따라간다. 막대는 반대쪽으로 늦게 눕는다.
+      tiltDeg += (targetTiltDeg - tiltDeg) * (1 - Math.exp(-dt / STICKS_ROLL.FOLLOW_MS));
+      for (let index = 0; index < STICK_COUNT; index += 1) {
+        const pose = liveStickPose(index, tiltDeg);
+        poseStick(index, pose.leanDeg, pose.liftPx);
+      }
+    }
+    bucket.rotation.z = -toRad(tiltDeg);
+  };
+
   return {
     renderFrame(nowMs) {
       if (disposed) return;
+      step(nowMs);
       renderer.render(scene, camera);
       for (const listener of [...frameListeners]) listener(nowMs);
     },
-    setLiveTilt() {},
-    playShake() {},
-    settleAndPull() {},
-    standStill() {},
+    setLiveTilt(deg) {
+      if (mode.kind === "still") targetTiltDeg = deg;
+    },
+    playShake(angleDeg) {
+      mode = { kind: "shake", angleDeg, startedAt: null };
+    },
+    settleAndPull(stickIndex) {
+      mode = { kind: "pull", stickIndex, startedAt: null, fromTiltDeg: tiltDeg };
+    },
+    standStill() {
+      mode = { kind: "still" };
+      targetTiltDeg = 0;
+    },
     onFrame(cb) {
       frameListeners.add(cb);
       return () => frameListeners.delete(cb);
