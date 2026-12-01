@@ -13,11 +13,11 @@
 import { cleanup } from "@testing-library/react";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { captureOutgoingShares } from "@/test-support/share-capture";
+import { captureOutgoingShares, withKakaoKeyForTest } from "@/test-support/share-capture";
 import { resetAnalyticsForTest } from "@/lib/analytics/client";
 
 import { found, resetFixtureWorld } from "../epic-20261104/support/shared";
-import { expectTaggedPress, shareButtonMethod, type ShareMethodName } from "./support/expect-tag";
+import { expectPlainKakaoPress, expectTaggedPress, shareButtonMethod, type ShareMethodName } from "./support/expect-tag";
 import { expectGoldenHas, expectGoldenMatch } from "./support/golden";
 import { buttonsOf, createShareWorld, pressEachButton, removeNavigatorShare, renderSpot, resetShareWorld } from "./support/share-world";
 
@@ -64,6 +64,8 @@ describe("결과 공유 상자", () => {
       const what = `결과 공유 상자(navigator.share ${navigatorShare ? "있음" : "지움"})`;
       cleanup();
       const cap = captureOutgoingShares(window);
+      // captureOutgoingShares 가 시험 키를 건다(ADR-0060 2.3). 버튼 이름 집합 골든은 키 없는 그림에서만 견주므로 키를 다시 뺀다(테스트 계획 5절 TC-002).
+      const restoreKey = withKakaoKeyForTest(null);
       try {
         if (!navigatorShare) removeNavigatorShare();
         const { container } = await renderSpot("result", world);
@@ -86,9 +88,21 @@ describe("결과 공유 상자", () => {
           if (button === shareButton) return shareButtonMethod(navigatorShare);
           return button === copyButton ? "copy" : "kakao";
         });
-        expectTaggedPress(pressed, methods, "result", what);
+        // 카카오 버튼이 그려졌으면 그 카드 링크는 ADR-0060 2.1 의 4 대로 표지 없는 결과 공유 주소다. 나머지는 result 표지를 단다.
+        const plainResultUrl = `${window.location.origin}/result/${world.resultId}`;
+        const tagged = pressed.filter((_, index) => methods[index] !== "kakao");
+        for (const [index, button] of pressed.entries()) {
+          if (methods[index] === "kakao") expectPlainKakaoPress(button, plainResultUrl, what);
+        }
+        expectTaggedPress(
+          tagged,
+          methods.filter((method) => method !== "kakao"),
+          "result",
+          what,
+        );
       } finally {
         cleanup();
+        restoreKey();
         cap.restore();
       }
     }

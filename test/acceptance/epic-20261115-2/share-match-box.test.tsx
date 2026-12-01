@@ -18,7 +18,7 @@ import { resetAnalyticsForTest } from "@/lib/analytics/client";
 import { captureOutgoingShares } from "@/test-support/share-capture";
 
 import { assertGa4HeadAlive, customParams, eventCalls, found, installGa4, resetFixtureWorld, type Ga4Probe } from "../epic-20261104/support/shared";
-import { expectTaggedPress } from "./support/expect-tag";
+import { expectPlainKakaoPress, expectTaggedPress } from "./support/expect-tag";
 import { expectGoldenHas, expectGoldenMatch } from "./support/golden";
 import { buttonsOf, createShareWorld, pressEachButton, renderSpot, resetShareWorld } from "./support/share-world";
 import { splitTag } from "./support/split-tag";
@@ -90,9 +90,13 @@ describe("궁합 보내기 상자", () => {
 
         const pressed = await pressEachButton(box, cap);
         expectGoldenMatch(spot, true, pressed, what);
-        expectTaggedPress(pressed, ["kakao", "copy", "native"], "match", what);
-
         const expectedBase = matchShareUrl(window.location.origin, "ko", world.matchId);
+        // 복사·기기 공유는 match 표지를 단다. 카카오 카드 링크는 ADR-0060 2.1 의 4 대로 표지 없는 matchShareUrl 이다.
+        expect.soft(pressed, `${what} 누른 버튼 수`).toHaveLength(3);
+        const [kakaoPressed, ...otherPressed] = pressed;
+        if (kakaoPressed !== undefined) expectPlainKakaoPress(kakaoPressed, expectedBase, what);
+        expectTaggedPress(otherPressed, ["copy", "native"], "match", what);
+
         for (const button of pressed) {
           for (const share of button.sent) {
             for (const url of share.urls) expect.soft(splitTag(url).base, `${what} 「${button.name}」 링크 base 가 matchShareUrl 과 같다`).toBe(expectedBase);
