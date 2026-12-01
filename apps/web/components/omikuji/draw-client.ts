@@ -5,11 +5,17 @@
  */
 
 import type { DateKey } from "../../server/fortune-calendar/kst-period";
-import { OMIKUJI_VISITS, type OmikujiDrawIndex, type OmikujiInput, type OmikujiVisit } from "../../server/omikuji/grades";
+import { OMIKUJI_GRADES, OMIKUJI_VISITS, type OmikujiDrawIndex, type OmikujiGrade, type OmikujiInput, type OmikujiVisit } from "../../server/omikuji/grades";
 import type { DrawResponse } from "../../server/omikuji/handle-draw";
 
+import { OMIKUJI_RENDERS, type OmikujiRender } from "./render-variant";
+
+/**
+ * `grade` 는 발급 응답 머리글(`OMIKUJI_GRADE_HEADER`)에서 읽는다. 머리글이 없거나 허용 등급 밖이면 칸을 두지 않는다.
+ * 3D 산통이 뽑힌 막대를 고르는 데만 쓴다(ADR-0057 2.5).
+ */
 export type PostDrawResult =
-  | { kind: "issued"; body: Extract<DrawResponse, { status: "issued" }> }
+  | { kind: "issued"; body: Extract<DrawResponse, { status: "issued" }>; grade?: OmikujiGrade }
   | { kind: "exhausted"; body: Extract<DrawResponse, { status: "exhausted" }> }
   | { kind: "server_failed" }
   | { kind: "network_failed" };
@@ -20,6 +26,11 @@ const DRAWS_ENDPOINT = "/api/omikuji/draws";
 const DRAW_INDEXES: readonly unknown[] = [1, 2, 3];
 const INPUTS: readonly unknown[] = ["shake", "alt"];
 const VISITS: readonly unknown[] = OMIKUJI_VISITS;
+const GRADES: readonly unknown[] = OMIKUJI_GRADES;
+const RENDERS: readonly unknown[] = OMIKUJI_RENDERS;
+
+/** `OMIKUJI_GRADE_HEADER`(handle-draw) 와 같은 값이다. 처리기에서 값을 가져오지 않으려고 따로 적는다. 시험이 둘이 같은지 본다. */
+export const GRADE_HEADER = "x-omikuji-grade";
 
 function isIssuedBody(body: Record<string, unknown>): body is Extract<DrawResponse, { status: "issued" }> {
   return (
@@ -57,14 +68,22 @@ export async function postDraw(requestKey: string, fetchImpl?: typeof fetch, end
   if (typeof body !== "object" || body === null) return { kind: "server_failed" };
   const fields = body as Record<string, unknown>;
   if (response.status === 409) return isExhaustedBody(fields) ? { kind: "exhausted", body: fields } : { kind: "server_failed" };
-  return isIssuedBody(fields) ? { kind: "issued", body: fields } : { kind: "server_failed" };
+  if (!isIssuedBody(fields)) return { kind: "server_failed" };
+  // 머리글을 못 읽어도 발급은 발급이다. 등급 없이 SVG 막대 순서대로 간다.
+  let grade: string | null = null;
+  try {
+    grade = response.headers.get(GRADE_HEADER);
+  } catch {
+    grade = null;
+  }
+  return GRADES.includes(grade) ? { kind: "issued", body: fields, grade: grade as OmikujiGrade } : { kind: "issued", body: fields };
 }
 
 export const FRESH_DRAW_KEY = "omikuji:fresh";
 
 /** sessionStorage 에 둔다. 실패해도 던지지 않는다. */
 export function rememberFreshDraw(
-  entry: { kstDay: DateKey; drawIndex: OmikujiDrawIndex; input: OmikujiInput; visit: OmikujiVisit },
+  entry: { kstDay: DateKey; drawIndex: OmikujiDrawIndex; input: OmikujiInput; visit: OmikujiVisit; render: OmikujiRender },
   storage?: Storage,
 ): void {
   try {
@@ -74,12 +93,12 @@ export function rememberFreshDraw(
   }
 }
 
-/** 꺼내며 지운다. 날짜·회차가 다르거나 값이 허용 셋 밖이면 null 이다. */
+/** 꺼내며 지운다. 날짜·회차가 다르거나 값이 허용 셋 밖이거나 render 가 없으면 null 이다. */
 export function takeFreshDraw(
   kstDay: DateKey,
   drawIndex: OmikujiDrawIndex,
   storage?: Storage,
-): { input: OmikujiInput; visit: OmikujiVisit } | null {
+): { input: OmikujiInput; visit: OmikujiVisit; render: OmikujiRender } | null {
   try {
     const store = storage ?? window.sessionStorage;
     const raw = store.getItem(FRESH_DRAW_KEY);
@@ -87,9 +106,9 @@ export function takeFreshDraw(
     store.removeItem(FRESH_DRAW_KEY);
     const entry: unknown = JSON.parse(raw);
     if (typeof entry !== "object" || entry === null) return null;
-    const { kstDay: day, drawIndex: index, input, visit } = entry as Record<string, unknown>;
-    if (day !== kstDay || index !== drawIndex || !INPUTS.includes(input) || !VISITS.includes(visit)) return null;
-    return { input: input as OmikujiInput, visit: visit as OmikujiVisit };
+    const { kstDay: day, drawIndex: index, input, visit, render } = entry as Record<string, unknown>;
+    if (day !== kstDay || index !== drawIndex || !INPUTS.includes(input) || !VISITS.includes(visit) || !RENDERS.includes(render)) return null;
+    return { input: input as OmikujiInput, visit: visit as OmikujiVisit, render: render as OmikujiRender };
   } catch {
     return null;
   }
