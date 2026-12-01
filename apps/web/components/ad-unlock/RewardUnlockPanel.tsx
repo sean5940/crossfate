@@ -18,7 +18,7 @@ import { trackEvent } from "@/lib/analytics/client";
 import type { PremiumProduct } from "@/server/purchases/purchase-store";
 
 import type { AdUnlockMessages } from "./messages";
-import { gptRewardedAdDriver, type RewardedAdDriver } from "./rewarded-ad";
+import { gptRewardedAdDriver, type RewardedAdDriver, type RewardedAdOutcome } from "./rewarded-ad";
 import { CheckingBand, NoticeBand } from "./RewardStatusBand";
 import { getAdRequestStatus, postAdRequest, rememberFreshGrant, waitForGrant, type WaitResult } from "./unlock-client";
 import { INITIAL_REWARD_UNLOCK, retryPlan, rewardUnlockReducer, type RewardUnlockEvent, type RewardUnlockState } from "./unlock-state";
@@ -40,6 +40,21 @@ const OUTLINE_BUTTON_CLASS =
   "flex min-h-11 w-full items-center justify-center rounded-full border border-[var(--color-line)] px-5 text-sm font-semibold text-[var(--color-text)] break-keep disabled:opacity-60";
 
 const BUSY_PHASES: readonly RewardUnlockState["phase"][] = ["starting", "watching", "checking", "granted"];
+
+/**
+ * 누를 때 광고를 요청하고 띄운다. 옛 `show(input)` 가 있으면 지금처럼 그것을 부른다.
+ * 없는 드라이버는 `prepare` 뒤 바로 `show()` 한다. TASK-1 이 패널을 마운트 때 준비로 옮기며 이 함수를 없앤다.
+ */
+async function showRequestedAd(driver: RewardedAdDriver, input: { unitPath: string; customData: string }): Promise<RewardedAdOutcome> {
+  if (driver.show !== undefined) return driver.show(input);
+  const prepared = await driver.prepare(input);
+  if (prepared.kind === "unavailable") return prepared;
+  try {
+    return await prepared.show();
+  } finally {
+    prepared.dispose();
+  }
+}
 
 export function RewardUnlockPanel(props: RewardUnlockPanelProps): JSX.Element | null {
   const { screen, product, subjectId, locale, unitPath, messages, detailHref, fetchImpl } = props;
@@ -89,7 +104,7 @@ export function RewardUnlockPanel(props: RewardUnlockPanelProps): JSX.Element | 
     }
     const { requestId } = created;
     dispatch({ type: "request_created", requestId });
-    const outcome = await driver.show({ unitPath, customData: requestId });
+    const outcome = await showRequestedAd(driver, { unitPath, customData: requestId });
     if (!aliveRef.current) return;
     if (outcome.kind === "unavailable" && !stateRef.current.unavailableTracked) {
       trackEvent("reward_ad_unavailable", { product, locale, reason: outcome.reason });

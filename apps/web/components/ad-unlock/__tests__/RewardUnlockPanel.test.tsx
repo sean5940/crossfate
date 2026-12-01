@@ -26,8 +26,13 @@ const offlineFetch = (async () => {
   throw new TypeError("Failed to fetch");
 }) as typeof fetch;
 
+/** 지금 패널은 누를 때 옛 `show(input)` 만 부른다. `prepare` 는 같은 결과를 내는 자리 값이다. */
 function driverOf(outcome: RewardedAdOutcome): RewardedAdDriver {
-  return { show: async () => outcome };
+  return {
+    prepare: async () =>
+      outcome.kind === "unavailable" ? outcome : { kind: "prepared", show: async () => outcome, dispose: () => {} },
+    show: async () => outcome,
+  };
 }
 
 function renderPanel(screen: AdUnlockScreen, options: { fetchImpl: typeof fetch; driver?: RewardedAdDriver }) {

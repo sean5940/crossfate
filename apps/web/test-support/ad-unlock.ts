@@ -12,6 +12,8 @@ import { vi } from "vitest";
 
 import { GPT_SCRIPT_SRC, type RewardedAdDriver, type RewardedAdOutcome } from "@/components/ad-unlock/rewarded-ad";
 import type { AppLocale } from "@/i18n/config";
+import { AD_CONSENT_COOKIE } from "@/lib/analytics/ad-consent";
+import { resetAdConsentForTest } from "@/lib/analytics/ad-consent-client";
 import { AD_REWARDED_UNIT_PATH_ENV, MONETIZATION_MODE_ENV, monetizationConfig } from "@/server/ad-unlock/mode";
 import type { MonetizationPageDeps } from "@/server/ad-unlock/page-state";
 import type { SsvKeySource } from "@/server/ad-unlock/ssv";
@@ -101,22 +103,49 @@ function outcomeOf(script: FakeAdScript): RewardedAdOutcome {
   return { kind: script };
 }
 
-/** 배열이면 호출마다 차례로 쓰고 끝 값을 되풀이한다. 받은 입력은 `calls` 에 쌓인다. */
-export function fakeRewardedAdDriver(
-  script: FakeAdScript | readonly FakeAdScript[],
-): RewardedAdDriver & { calls: { unitPath: string; customData: string }[] } {
+export type FakeRewardedAdDriver = RewardedAdDriver &
+  Required<Pick<RewardedAdDriver, "show">> & { calls: { unitPath: string; customData: string }[]; shows: number };
+
+/**
+ * 각본 대로 답하는 가짜 드라이버다 (ADR-0061 2.7).
+ * `prepare` 호출(광고 요청)마다 각본을 차례로 쓰고 끝 값을 되풀이하며 받은 입력을 `calls` 에 한 줄 쌓는다.
+ * `no_fill`·`unsupported` 는 `prepare` 에서 끝나고 나머지는 준비된 광고의 `show()` 결과다. `shows` 는 `show()` 를 부른 횟수다.
+ * 옛 `show(input)` 는 같은 각본 줄을 나눠 쓰는 「요청하고 바로 띄우기」 다. TASK-1 이 지운다.
+ */
+export function fakeRewardedAdDriver(script: FakeAdScript | readonly FakeAdScript[]): FakeRewardedAdDriver {
   const scripts: readonly FakeAdScript[] = typeof script === "string" ? [script] : script;
   const calls: { unitPath: string; customData: string }[] = [];
-  return {
+
+  function nextScript(input: { unitPath: string; customData: string }): FakeAdScript {
+    const index = Math.min(calls.length, scripts.length - 1);
+    calls.push({ unitPath: input.unitPath, customData: input.customData });
+    const next = scripts[index];
+    if (next === undefined) throw new Error("fakeRewardedAdDriver 에 결과를 하나 이상 넘겨야 한다");
+    return next;
+  }
+
+  const driver: FakeRewardedAdDriver = {
     calls,
+    shows: 0,
+    async prepare(input) {
+      const outcome = outcomeOf(nextScript(input));
+      if (outcome.kind === "unavailable") return outcome;
+      return {
+        kind: "prepared",
+        async show() {
+          driver.shows += 1;
+          return outcome;
+        },
+        dispose() {},
+      };
+    },
     async show(input) {
-      const index = Math.min(calls.length, scripts.length - 1);
-      calls.push({ unitPath: input.unitPath, customData: input.customData });
-      const next = scripts[index];
-      if (next === undefined) throw new Error("fakeRewardedAdDriver 에 결과를 하나 이상 넘겨야 한다");
-      return outcomeOf(next);
+      const outcome = outcomeOf(nextScript(input));
+      if (outcome.kind !== "unavailable") driver.shows += 1;
+      return outcome;
     },
   };
+  return driver;
 }
 
 /** `ad` 는 시험 광고 단위 경로를 함께 넣는다. `pay` 는 스위치만, `unset` 은 빈 환경이다. */
@@ -138,7 +167,20 @@ export interface AdUnlockScreenInput {
   now?: Date;
   stores?: { adUnlock?: AdUnlockStore; purchases?: PurchaseStore };
   driver?: RewardedAdDriver;
+  /** 브라우저의 광고 동의 쿠키다(ADR-0061 2.7). 넣지 않으면 쿠키 없음(null)이다. */
+  adConsent?: "granted" | "denied" | null;
 }
+
+/**
+ * `document.cookie` 의 `ad_consent` 를 쓰거나(null 이면) 지운다. `ad-consent` 이벤트는 내지 않는다.
+ * document 가 없는 node 시험 환경에서는 아무것도 하지 않는다.
+ */
+export function seedAdConsentForTest(value: "granted" | "denied" | null): void {
+  if (typeof document === "undefined") return;
+  document.cookie = value === null ? `${AD_CONSENT_COOKIE}=; Path=/; Max-Age=0` : `${AD_CONSENT_COOKIE}=${value}; Path=/`;
+}
+
+export { resetAdConsentForTest };
 
 /**
  * 운영 화면을 그 모드·쿠키·시계·접속 나라로 렌더한다. `detail` 은 `product` 의 결제 화면 주소 본문이다.
@@ -154,6 +196,8 @@ export async function adUnlockScreenElement(input: AdUnlockScreenInput): Promise
   const purchaseStore = await import("@/server/purchases/purchase-store");
   const { createMemoryAdUnlockStore } = await import("@/server/ad-unlock/memory-store");
 
+  // 광고 동의는 패널이 브라우저에서 읽는 쿠키라 서버 렌더 입력이 아니다. 렌더 전에 쿠키만 맞춰 둔다.
+  seedAdConsentForTest(input.adConsent ?? null);
   const now = input.now ?? new Date();
   const deps: Partial<MonetizationPageDeps> = {
     store: input.stores?.adUnlock ?? createMemoryAdUnlockStore(),

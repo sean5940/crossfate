@@ -29,7 +29,7 @@ type MatchShareMethodValue = MatchShareMethod;
 type RewardProduct = CheckoutProduct;
 type RewardSurface = "result_card" | "detail";
 type RewardLocale = "ko" | "en";
-type RewardUnavailableReason = "no_fill" | "unsupported";
+type RewardUnavailableReason = "no_fill" | "unsupported" | "no_consent";
 
 export interface AnalyticsEventParamMap {
   home_view: { layout: "dashboard" };
@@ -125,7 +125,7 @@ export const ANALYTICS_EVENT_PARAM_VALUES: Readonly<
   reward_offer_view: { product: ["luck-deep", "match-deep"], surface: ["result_card", "detail"], locale: ["ko", "en"] },
   reward_ad_start: { product: ["luck-deep", "match-deep"], surface: ["result_card", "detail"], locale: ["ko", "en"] },
   reward_ad_granted: { product: ["luck-deep", "match-deep"], locale: ["ko", "en"] },
-  reward_ad_unavailable: { product: ["luck-deep", "match-deep"], locale: ["ko", "en"], reason: ["no_fill", "unsupported"] },
+  reward_ad_unavailable: { product: ["luck-deep", "match-deep"], locale: ["ko", "en"], reason: ["no_fill", "unsupported", "no_consent"] },
   omikuji_draw: { grade: OMIKUJI_GRADES, draw_index: ["1", "2", "3"], input: ["shake", "alt"], visit: OMIKUJI_VISITS },
   omikuji_share_view: { grade: OMIKUJI_GRADES },
   omikuji_share: { grade: OMIKUJI_GRADES, method: ["image", "link", "native"] },

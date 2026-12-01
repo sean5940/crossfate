@@ -9,5 +9,12 @@
   "unavailable": "지금 볼 수 있는 광고가 없어요. 잠시 뒤에 다시 시도해 주세요.",
   "retry": "다시 시도",
   "unlockedNote": "이 브라우저에서 광고로 연 상세 풀이예요. {date}까지 광고 없이 볼 수 있어요.",
-  "viewDetail": "상세 풀이 보기"
+  "viewDetail": "상세 풀이 보기",
+  "unavailableUnsupported": "광고를 불러오지 못했어요. 연결을 확인하고 다시 시도해 주세요.",
+  "unavailableNoConsent": "광고 동의를 하지 않아 광고로 열 수 없어요. 동의를 바꾸면 바로 광고를 볼 수 있어요.",
+  "changeConsent": "동의 바꾸기",
+  "endNotice": "끝까지 봐야 열려요. 중간에 닫으면 열리지 않아요.",
+  "preparing": "광고를 준비하고 있어요",
+  "earlyClose": "광고를 끝까지 보지 않아 열리지 않았어요. 다시 보면 열 수 있어요.",
+  "rewatch": "다시 보기"
 }
