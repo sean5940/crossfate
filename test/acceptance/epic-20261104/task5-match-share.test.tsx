@@ -16,6 +16,7 @@ import { act, cleanup, render } from "@testing-library/react";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { resetAnalyticsForTest } from "@/lib/analytics/client";
+import { KAKAO_TEST_JS_KEY, withKakaoKeyForTest } from "@/test-support/share-capture";
 
 import { foldText } from "../../../integration_test/acceptance/epic-20261102/support/tc-helpers";
 import { describeError, settle } from "../../../integration_test/acceptance/open-to-unlock/support/assert-helpers";
@@ -61,6 +62,16 @@ vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 const OPENED_AT = new Date("2026-11-10T00:00:00.000Z");
 
 const probes: Ga4Probe[] = [];
+const kakaoKeyRestores: (() => void)[] = [];
+
+/**
+ * 카카오 대역과 시험 키를 함께 건다. ADR-0060 이후 공유 상자는 `kakaoKey` 가 있어야 카카오 버튼을 그린다(테스트 계획 5절 TC-029·042).
+ * 키는 `afterEach` 가 되돌린다.
+ */
+function installKakaoWithKey(): ReturnType<typeof installKakaoStub> {
+  kakaoKeyRestores.push(withKakaoKeyForTest(KAKAO_TEST_JS_KEY));
+  return installKakaoStub();
+}
 
 beforeEach(async () => {
   await resetFixtureWorld();
@@ -72,6 +83,7 @@ afterEach(() => {
   resetAnalyticsForTest();
   resetIntersectionObserverStub();
   resetShareStubs();
+  for (const restore of kakaoKeyRestores.splice(0).reverse()) restore();
   resetEpicContext();
   document.body.innerHTML = "";
 });
@@ -133,9 +145,8 @@ describe("잠긴 궁합 보내기 상자", () => {
     const url = matchShareUrl(window.location.origin, "ko", matchId);
     const { tagShareUrl } = await import("@/lib/traffic/share-tag");
     const copyUrl = tagShareUrl(url, "copy");
-    const kakaoUrl = tagShareUrl(url, "kakao");
     const clipboard = installClipboardStub();
-    const kakao = installKakaoStub();
+    const kakao = installKakaoWithKey();
     setNativeShare(true);
 
     const locked = await mountMatch("잠긴", matchId, [resultId]);
@@ -150,7 +161,8 @@ describe("잠긴 궁합 보내기 상자", () => {
     const shares = kakaoShareCalls(kakao);
     expect(shares, "카카오 공유 호출 수").toHaveLength(1);
     expect(JSON.stringify(shares[0]?.args), "카카오 대역이 받은 인자에 든 주소").toContain(url);
-    expect(JSON.stringify(shares[0]?.args), "카카오 대역이 받은 인자에 든 kakao 표지 주소").toContain(JSON.stringify(kakaoUrl));
+    // ADR-0060 2.1 의 4: 카카오 링크는 표지 없는 matchShareUrl 그대로다(epic-20261115-2 의 kakao 표지를 카카오 갈래에서만 걷는다).
+    expect(JSON.stringify(shares[0]?.args), "카카오 대역이 받은 인자에 든 표지 없는 주소").toContain(JSON.stringify(url));
 
     clipboard.rejectAlways();
     press(found(byKey(locked, epicKey("07.share_copy")), "잠긴 궁합 07.share_copy(거부 뒤)"));
@@ -180,9 +192,10 @@ describe("잠긴 궁합 보내기 상자", () => {
     cleanup();
     resetShareStubs();
     installClipboardStub().rejectAlways();
-    installKakaoStub();
+    installKakaoWithKey();
     setNativeShare(true);
     const opened = await mountMatch("연", matchId, [resultId]);
+    await flush();
     for (const name of ["07.share_box", "07.share_title", "07.share_kakao", "07.share_copy"] as const) {
       expect(allByKey(opened, epicKey(name)), `연 궁합 ${name} 수`).toHaveLength(1);
     }
@@ -247,7 +260,7 @@ describe("궁합 보내기 상자 이벤트", () => {
       logGa4Events(log);
       const observer = installIntersectionObserverStub();
       installClipboardStub();
-      installKakaoStub();
+      installKakaoWithKey();
       setNativeShare(true);
       logShareCalls(log);
       const screen = await mountMatch(what, matchId, [resultId]);

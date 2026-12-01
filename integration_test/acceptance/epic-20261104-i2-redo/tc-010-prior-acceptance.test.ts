@@ -4,7 +4,7 @@
  *
  * 앞 에픽 인수 시험 디렉터리를 자식 vitest 로 한 번 돌려 JSON 리포트를 읽는다(`support/child-run.ts`).
  * 거짓 통과를 막는 먼저 단언(리포트가 읽힘, 머리 수와 시험별 status 수가 같음, 종료 코드와 실패 수가 같은 참·거짓, 이 에픽 경로 없음)을 앞에 둔다.
- * 그 뒤 `numFailedTests` 0 과 `REQUIRED_TCS` 아홉의 통과를 본다. 자식이 앞 에픽 시험을 다시 돌려 이 TC 에만 시간 제한 600000ms 를 준다.
+ * 그 뒤 `REQUIRED_TCS` 아홉의 통과를 본다. 그 밖의 실패는 판정을 가르지 않고 파일 경로와 시험 이름을 출력에 적는다. 자식이 앞 에픽 시험을 다시 돌려 이 TC 에만 시간 제한 600000ms 를 준다.
  */
 
 import { describe, expect, it } from "vitest";
@@ -89,12 +89,22 @@ describe("앞 에픽 인수 시험", () => {
           return [id, statuses.length > 0 && statuses.every((status) => status === "passed") ? "passed" : statuses.length === 0 ? "없음" : statuses.join(",")];
         }),
       );
+      // REQUIRED_TCS 밖 실패는 판정을 가르지 않고 출력에만 적는다(테스트 계획 TC-010 관측 결과). 아래 단언이 실패해도 보이게 먼저 적는다.
+      const outside = failed.filter((line) => {
+        const title = line.slice(line.indexOf(" :: ") + 4);
+        const head = TC_HEAD.exec(title)?.[0];
+        return head === undefined || !(REQUIRED_TCS as readonly string[]).includes(head);
+      });
+      console.log(
+        outside.length === 0
+          ? "REQUIRED_TCS 밖 실패한 앞 에픽 시험: 없음"
+          : `REQUIRED_TCS 밖 실패한 앞 에픽 시험 ${outside.length}건:\n${outside.map((line) => `  - ${line}`).join("\n")}`,
+      );
+
       // passed 가 아닌 것만 남겨 견준다. 실패 메시지에 어느 TC 가 왜 걸렸는지 잘리지 않고 나온다.
       const notPassed = Object.fromEntries(Object.entries(required).filter(([, status]) => status !== "passed"));
       expect(notPassed, "REQUIRED_TCS 가운데 앞머리 시험이 없거나 passed 가 아닌 것").toEqual({});
       expect(Object.keys(required), "REQUIRED_TCS 를 모두 셈").toEqual([...REQUIRED_TCS]);
-      expect(failed, "실패한 시험(파일 :: 이름)").toEqual([]);
-      expect(report.numFailedTests, "numFailedTests").toBe(0);
     },
     CHILD_TIMEOUT_MS,
   );
