@@ -151,7 +151,11 @@ describe("대체 안내의 분석 이벤트", () => {
       const label = "TC-006 (마) 02 luck-deep en";
       const page = openPage("02", fakeRewardedAdDriver(["no_fill", "closed_after_grant"]), { locale: "en" });
       const { container } = page.view;
-      await press(await waitForKey(container, aKey("02", "retry_button"), `${label} 빈 재고 뒤 02.retry_button`));
+      const retry = await waitForKey(container, aKey("02", "retry_button"), `${label} 빈 재고 뒤 02.retry_button`);
+      // (가)~(라)와 같은 순서로 대체 안내를 보인 뒤 이벤트를 기다린다. 발화 시점을 「보일 때」로 구현해도 이 대조가 함께 선다.
+      revealAll(container, 0.6);
+      await waitUntil(() => page.ga4.eventsNamed("reward_ad_unavailable").length > 0);
+      await press(retry);
       const watch = await waitForKey(container, aKey("02", "watch_button"), `${label} 다시 시도 뒤 02.watch_button`);
       expectUnavailableOnce(page, { product: "luck-deep", locale: "en", reason: "no_fill" }, label);
       revealAround(container, watch, 0.4);

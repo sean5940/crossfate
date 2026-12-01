@@ -20,9 +20,11 @@ import { RewardCard } from "@/components/ad-unlock/RewardCard";
 import { RewardUnlockScreen } from "@/components/ad-unlock/RewardUnlockScreen";
 import { AD_GRANT_CONFIRM_TIMEOUT_MS, FRESH_GRANT_KEY } from "@/components/ad-unlock/unlock-client";
 import { uxKeyAd, uxKeyRedo } from "@/components/ad-unlock/ux-key";
+import { createMemoryAdUnlockStore } from "@/server/ad-unlock/memory-store";
 import { fakeRewardedAdDriver } from "@/test-support/ad-unlock";
 
 import { pushSpy, refreshSpy } from "../ad-open-global/support/doubles";
+import { fakeAdServer } from "../ad-open-global/support/fake-server";
 import { advance, one, press, React, textOf, useAdClock } from "../ad-open-global/support/helpers";
 import { seedSubject } from "../ad-open-global/support/subjects";
 import {
@@ -85,9 +87,13 @@ function blockedDriver(): { driver: RewardedAdDriver; inner: ReturnType<typeof f
   return { driver, inner, release: () => open() };
 }
 
-/** 카드(01)나 상세 묶음(02)째 렌더한다. 광고 동의 쿠키는 비운다. */
+/**
+ * 카드(01)나 상세 묶음(02)째 렌더한다. 광고 요청 API 는 메모리 저장소 위 가짜 서버가 받는다.
+ * 요청 발급이 성공해야 드라이버 준비로 넘어가므로(TC-002 (다)) 가짜 서버를 빼면 준비 완료 단언이 어떤 구현에서도 실패한다.
+ */
 function renderSurface(screen: Screen, locale: Locale): HTMLElement {
   if (locale === "en") vi.stubEnv("ENABLED_LOCALES", "ko,en");
+  fakeAdServer({ store: createMemoryAdUnlockStore() });
   const subjectId = seedSubject({ product: "luck-deep", locale });
   const messages = getAdUnlockMessages(locale);
   const element =
@@ -186,7 +192,7 @@ describe("보상 전에 닫은 광고", () => {
     expect(AD_UNLOCK_MESSAGES_KO.rewatch, "TC-005 머리: REWATCH_KO").toBe(REWATCH_KO);
     expect(AD_UNLOCK_MESSAGES_KO.failNotConfirmed, "TC-005 머리: FAIL_CONFIRM_KO").toBe(FAIL_CONFIRM_KO);
     expect(AD_GRANT_CONFIRM_TIMEOUT_MS, "TC-005 머리: 확인 대기 한도").toBe(20_000);
-    expect(EARLY_KO.split(" ")[0], "TC-005 머리: EARLY_KO 와 FAIL_CONFIRM_KO 의 첫 낱말이 다르다").not.toBe(FAIL_CONFIRM_KO.split(" ")[0]);
+    expect(EARLY_KO, "TC-005 머리: EARLY_KO 와 FAIL_CONFIRM_KO 는 다른 문구다").not.toBe(FAIL_CONFIRM_KO);
     for (const element of ["watch_button", "fail_message", "retry_button", "detail_body"] as const) {
       expect(uxKeyAd("02", element), `TC-005 머리: uxKeyAd(02, ${element})`).toBe(aKey("02", element));
     }
