@@ -314,8 +314,8 @@ describe("TC-omikuji-draw-i3-010 결과 화면 이벤트", () => {
 
     trackEvent("omikuji_share", { ...base, method: "download" } as never);
     trackEvent("omikuji_share", { ...base, method: "link" });
-    trackEvent("omikuji_draw", { ...base, draw_index: "1", input: "shake", visit: TOKEN_A } as never);
-    trackEvent("omikuji_draw", { ...base, draw_index: "1", input: "shake", visit: "first" });
+    trackEvent("omikuji_draw", { ...base, draw_index: "1", input: "shake", visit: TOKEN_A, render: "svg_only" } as never);
+    trackEvent("omikuji_draw", { ...base, draw_index: "1", input: "shake", visit: "first", render: "svg_only" });
     trackEvent("omikuji_shared_view", { grade: SID } as never);
     trackEvent("omikuji_shared_view", { grade: "soun" });
     trackEvent("omikuji_share_view", { ...base, shareId: SID } as never);
@@ -328,7 +328,7 @@ describe("TC-omikuji-draw-i3-010 결과 화면 이벤트", () => {
     const once = (name: string, valid: Record<string, unknown>): number => sent(name).filter((text) => text === canon(valid)).length;
     expect(ga4.eventsNamed("omikuji_shared_view").length, "대역이 받은 omikuji_shared_view 수").toBeGreaterThan(0);
     expect(once("omikuji_shared_view", { grade: "soun" }), "맞는 omikuji_shared_view").toBe(1);
-    expect(once("omikuji_draw", { ...base, draw_index: "1", input: "shake", visit: "first" }), "맞는 omikuji_draw").toBe(1);
+    expect(once("omikuji_draw", { ...base, draw_index: "1", input: "shake", visit: "first", render: "svg_only" }), "맞는 omikuji_draw").toBe(1);
     expect(once("omikuji_share", { ...base, method: "link" }), "맞는 omikuji_share").toBe(1);
     // 키 밖 키를 단 호출은 그 키만 빠진 채 나가 맞는 호출과 같은 묶음이 된다. 그래서 1건 이상으로 견준다.
     expect(once("omikuji_share_view", base), "맞는 omikuji_share_view").toBeGreaterThanOrEqual(1);

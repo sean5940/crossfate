@@ -123,7 +123,7 @@ const SENSOR_VALUES = [SENSOR_MARKS[0], SENSOR_MARKS[1]];
 /** 네 이벤트의 허용 키와 값 표다. analytics-spec 1절을 옮긴 독립 상수다. */
 const FOUR_EVENTS = ["omikuji_draw", "omikuji_share_view", "omikuji_share", "omikuji_shared_view"] as const;
 const ALLOWED_KEYS: Readonly<Record<(typeof FOUR_EVENTS)[number], readonly string[]>> = {
-  omikuji_draw: ["grade", "draw_index", "input", "visit"],
+  omikuji_draw: ["grade", "draw_index", "input", "visit", "render"],
   omikuji_share_view: ["grade"],
   omikuji_share: ["grade", "method"],
   omikuji_shared_view: ["grade"],
@@ -134,6 +134,7 @@ const ALLOWED_VALUES: Readonly<Record<string, readonly string[]>> = {
   input: ["shake", "alt"],
   visit: ["first", "return", "repeat"],
   method: ["image", "link", "native"],
+  render: ["webgl", "fallback", "svg_control", "svg_only"],
 };
 
 /** 연출 단계 이름이다. 내용 겹의 금지 값에 들어가고 `input` 칸에는 적용하지 않는다. */
