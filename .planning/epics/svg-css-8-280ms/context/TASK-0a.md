@@ -6,9 +6,11 @@ S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 TASK-0a 가 �
 
 | 원본(Product) | git_blob |
 |---|---|
-| decisions/adr/0056-draw-motion-waapi.md | 1fdbd50f21023a25832c4b1d8ca4fbf409c8b32e |
+| decisions/adr/0056-draw-motion-waapi.md | 51ac65810f4089fd51583c80d0e66b25a14a50c4 |
 | epics/svg-css-8-280ms/ux/keys.md | 9078e8273a95560c3835515c138f8ee08ed1353c |
-| epics/svg-css-8-280ms/test-plan.md | 2725f459e446f9eedcae44fc28538d2558dd5e34 |
+| epics/svg-css-8-280ms/test-plan.md | 92c8c24616c0f58554a14e8247f614c994138ebf |
+
+2026-12-01 S4a 재계획: S3 재개(Q-svg-css-8-280ms-02)로 ADR-0056·테스트 계획 판이 위 해시로 바뀌었다. ADR 은 N절에 2026-12-01 줄 하나가 붙었고 결정·6절 시그니처·7절은 그대로다. 테스트 계획은 TC-011 에 `phase: post_deploy` 가 붙었다. 이 파일 사본은 바뀌지 않는다.
 
 2026-11-29 S4a 재계획: TASK-0a 는 PR #931 로 머지됐다(done). 확인 1~8 의 정본 답은 `impl/TASK-0a.md` 「확인 기록」 이다. 아래 5절 표는 S4a 가 먼저 본 값이라 확인 7 이 다르다(실제는 「있다」, 루트 `package.json` 의 `playwright`). 3절 `motionSample` 반환 타입은 S3 재개 ADR 판(위 해시)에 맞춰 `DeviceMotionSample` 로 고쳤다.
 

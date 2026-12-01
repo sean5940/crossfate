@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-29
 last-reviewed: 2026-11-29
-status: todo
+status: dropped
 epic-key: svg-css-8-280ms
 task-id: TASK-2
 deps: [TASK-0m, TASK-1]
@@ -60,3 +60,14 @@ TASK-1 이 연출 값(최소 흔들림 4→2번, 막대 상승 560→660ms, 머�
 - 같은 파일의 머리 주석이 옛 값(「4 × 280」「560 + 700」)을 설명하면 새 값과 근거(ADR-0056 6절)로 고친다. 시험 이름 문자열의 TC-ID 앞머리는 바꾸지 않는다.
 - TASK-1 이 아직 시간 값 밖의 이유로 앞 증분 시험을 깨뜨렸으면 그 시험은 고치지 않는다. 이름과 단언을 「판정 요약」 에 적고 `needs_human` 으로 끝낸다(ADR-0056 7절 「여섯 갈래로 고칠 수 없으면 고치지 않고 발견 목록에 적는다」).
 - 남은 위험: TC-010 은 `epic-20261119-i2` 디렉터리만 돈다. 다른 두 디렉터리는 V2 가 기준선과 견준다.
+
+### blocked 사유 (2026-11-29)
+
+멈춘 이유: 워커가 사람 판단이 필요하다고 멈췄다 (`needs_human`)
+재개 조건: 워커 로그·PR 본문에 남긴 질문의 답을 정한 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=needs_human · 워커가 적은 이유: TC-epic-20261119-010 의 「이동 애니메이션 요소 수 0」 단언이 ADR-0056 이 요구한 정지 transform 을 이동으로 세어 시간 값 밖의 이유로 red 다(task N절 규칙: 고치지 않고 needs_human). · 세션 23782f30-4181-43ca-8900-56845e9cdaf2 · 기록: ultra_run_one (2026-11-29)
+
+### 시간 상자로 뺌 (2026-11-30)
+
+사유: timebox. 증분 기한 2026-11-30T00:44:14+09:00 에 이 task 가 끝나지 않아 하네스가 계획에서 뺐다(dropped)
+다음 증분으로 미룬 AC: AC-svg-css-8-280ms-007

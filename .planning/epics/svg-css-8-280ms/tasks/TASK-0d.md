@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-29
 last-reviewed: 2026-11-29
-status: todo
+status: done
 epic-key: svg-css-8-280ms
 task-id: TASK-0d
 deps: [TASK-0a]
@@ -21,6 +21,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-svg-css-8-280ms-TASK-0d-452b8e4057e6
 ---
 
 # TASK-0d: 안내 기준 파일을 B 에서 뽑고 테스트 계획의 자동 TC 열과 시험 실행 환경 확인을 인수 테스트로 쓴다
@@ -73,3 +74,15 @@ superseded-by: null
 멈춘 이유: 워커가 사람 판단이 필요하다고 멈췄다 (`needs_human`)
 재개 조건: 워커 로그·PR 본문에 남긴 질문의 답을 정한 뒤 todo 로 되돌린다
 근거: 워커 마커 BLOCK_REASON=needs_human · 워커가 적은 이유: TC-007 이 작성 시점에 green 이고 테스트 계획에 baseline: green 표지가 없어 red-first 미리보기가 막힘(draft PR https://github.com/sean5940/crossfate/pull/932, TC-004 브라우저 실측 추가 여부도 사람 판단) · 세션 5064fad9-8357-4252-a738-bb55672705f4 · 기록: ultra_run_one (2026-11-29)
+
+### blocked 사유 (2026-11-29)
+
+멈춘 이유: 인수 테스트가 assertion 실패로만 red 가 아니거나 테스트가 없는 TC 가 있거나 --exclude-tags acceptance 실행이 green 이 아니다 (`red_first_missing`)
+재개 조건: 인수 테스트를 assertion 실패로 red 가 되게 고치고 나머지 테스트를 green 으로 맞춘 뒤 todo 로 되돌린다
+근거: PR #932 · head e2965a2 · tests: {"counts": {"TC-svg-css-8-280ms-001": 1, "TC-svg-css-8-280ms-002": 1, "TC-svg-css-8-280ms-003": 1, "TC-svg-css-8-280ms-004": 1, "TC-svg-css-8-280ms-005": 1, "TC-svg-css-8-280ms-006": 1, "TC-svg-css-8-280ms-007": 1, "TC-svg-css-8-280ms-008": 1, "TC-svg-css-8-280ms-009": 1, "TC-svg-css-8-280ms-010": 1}, "exclude_failed": ["번역 파일 ar 는 기준본과 키·자리 표시·태그가 같고 한글이 남지 않는다", "번역 파일 en 는 기준본과 키·자리 표시·태그가 같고 한… · 검증: sdlc_task_verify (2026-11-29)
+
+### blocked 사유 (2026-11-29)
+
+멈춘 이유: 워커가 사람 판단이 필요하다고 멈췄다 (`needs_human`)
+재개 조건: 워커 로그·PR 본문에 남긴 질문의 답을 정한 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=needs_human · 워커가 적은 이유: 멈춘 이유: red_first_missing 의 원인은 main 부터 빠진 `apps/web/i18n/<8개 언어>/home-omikuji-entry.json`·영어 키 9건뿐이다. 엔지니어 소유 경로라 QA task 범위 밖이다(TC 열 개 판정은 기대대로, draft PR #932). · 세션 553fb11c-8b67-4ff1-9fd7-c16f96047dea · 기록: ultra_run_one (2026-11-29)

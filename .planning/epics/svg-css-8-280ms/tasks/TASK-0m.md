@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-29
 last-reviewed: 2026-11-29
-status: todo
+status: done
 epic-key: svg-css-8-280ms
 task-id: TASK-0m
 deps: [TASK-0a, TASK-0d]
@@ -16,6 +16,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: gate-svg-css-8-280ms-TASK-0m
 ---
 
 # TASK-0m: 진입 웨이브(확인 답·스텁·시험 도움·기준 파일·인수 테스트)가 epic root 에 머지된 것을 확인하는 머지 게이트

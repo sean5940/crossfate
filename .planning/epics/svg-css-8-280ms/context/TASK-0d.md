@@ -6,16 +6,18 @@ S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 TASK-0d(인�
 
 | 원본(Product) | git_blob |
 |---|---|
-| epics/svg-css-8-280ms/test-plan.md | 2725f459e446f9eedcae44fc28538d2558dd5e34 |
-| decisions/adr/0056-draw-motion-waapi.md | 1fdbd50f21023a25832c4b1d8ca4fbf409c8b32e |
+| epics/svg-css-8-280ms/test-plan.md | 92c8c24616c0f58554a14e8247f614c994138ebf |
+| decisions/adr/0056-draw-motion-waapi.md | 51ac65810f4089fd51583c80d0e66b25a14a50c4 |
 | epics/svg-css-8-280ms/analytics-spec.md | 04f2b3ac5d1b9eec809098ed73b3b828f493825b |
 | epics/svg-css-8-280ms/ux/keys.md | 9078e8273a95560c3835515c138f8ee08ed1353c |
+
+2026-12-01 S4a 재계획: S3 재개(Q-svg-css-8-280ms-02)로 테스트 계획·ADR-0056 판이 위 해시로 바뀌었다. 차이는 TC-011 하나다. 링크 줄에 `phase: post_deploy` 가 붙었고 전제·1절 oracle 표·4절 줄이 운영 배포 뒤 서명으로 바뀌었다. 자동 TC-001~010 의 원문은 바뀌지 않았다. 아래 2·3·4절의 TC-011 관련 원문을 새 판으로 옮겼다.
 
 ## 2. 테스트 계획 머리말·1절(원문)
 
 > 코드 앵커: TC-ID 를 테스트 이름 문자열 앞머리에 둔다. 예: `it('TC-svg-css-8-280ms-002 막대가 멈췄다 튀어 오른다', ...)`. 테스트 태그에는 두지 않는다.
 > lite 경로라 AC 하나에 TC 하나를 AC 순서로 둔다(TC-001~008 이 AC-001~008). 그 뒤에 지표 분모 이벤트 TC-009, 앞 이벤트 보존 TC-010, 실기기 서명 TC-011 을 더했다.
-> device_manual TC 는 TC-011 하나이고 실기기 센서 손맛과 연출 모양만 본다. HTTPS 미리보기 배포나 로컬 운영 빌드로 볼 수 있어 `phase: post_deploy` 를 달지 않는다(N절).
+> device_manual TC 는 TC-011 하나이고 실기기 센서 손맛과 연출 모양만 본다. iOS 움직임 센서는 HTTPS 에서만 열려 S5 의 로컬 빌드 서명이 수행할 수 없으므로 `phase: post_deploy` 를 달아 운영 배포 뒤 서명한다(N절, Q-svg-css-8-280ms-02).
 > 지금 동작이 그대로인지 보는 새 TC 에만 링크 줄 끝에 `; baseline: green` 을 붙인다(TC-007·008·010, 까닭은 N절).
 >
 > (테스트 계획 N절 원문 발췌) TC-007 은 센서 값·세기·각도가 요청·이벤트·저장소·`data-*` 에 없고 `omikuji_draw` 가 한 번 `grade`·`draw_index`·`input`(`shake`)을 싣는지 보는 지킴 TC 다. 앞 증분 코드도 센서 값을 보내지 않고 `omikuji_draw` 에 세 키와 `visit` 을 이미 실어서 작성 task 시점에 green 이고(Q-svg-css-8-280ms-01, TASK-0d PR #932 실측) 이 증분 전후로 늘 참이어야 한다(ADR-0056 2.6). 그래서 셋에 단다. 나머지(TC-001~006·009)는 기울기·막대 키프레임·판 펼침·새 시간표·뽑기 화면 `page_view` 손 전송이 생겨야 green 이 된다.
@@ -26,7 +28,7 @@ S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 TASK-0d(인�
 |---|---|---|
 | widget | jsdom 에서 `@testing-library/react` 로 뽑기 패널·결과 화면·페이지 진입점을 렌더하고 `fireEvent`·센서 이벤트·가짜 타이머로 움직이며 인라인 스타일·`data-*`·Key 요소 수·`animate` 기록·`fetch` 기록·GA4 기록을 본다 | `OmikujiDrawPanel`·`PullBucket`·`STAGE_MOTION`(draw-stage.ts), `OmikujiResult`·`OmikujiRevealProvider`·`OmikujiPaperFigure`·`OmikujiRevealGroup`(OmikujiReveal.tsx), `FRESH_UNFOLD_KEY`(paper-unfold.ts), `OmikujiPageViewTracker`·뽑기 라우트 `app/[locale]/omikuji/page.tsx`, test-support 의 `stubAnimate`·`motionSample`·`rotationDeg`·`stubMatchMedia`·`stubGtag`·`createOmikujiTestWorld`·`omikujiPageDeps`, ADR-0024 `installGtagProbe`, `dumpOmikujiDisclaimerBaseline`·`readOmikujiDisclaimerBaseline`(disclaimer-baseline.ts) |
 | integration | Node 환경 시험 프로세스 안에서 파일·자식 프로세스를 읽고 반환값을 본다. 브라우저와 네트워크가 필요 없다 | `apps/web/package.json`(`node:fs`), ADR-0052 `runAcceptanceDirs`·`OMIKUJI_ACCEPTANCE_BASELINE` |
-| device_manual | HTTPS 로 연 미리보기 배포나 로컬 운영 빌드를 실기기에서 열어 사람이 보고 서명(SGN)한다 | 없음 |
+| device_manual | 운영 배포(https://crossfate.app)를 실기기에서 열어 사람이 보고 서명(SGN)한다. 배포 뒤 서명이다(`phase: post_deploy`) | 없음 |
 
 > 공통 규칙: 앞 증분 계획(epics/epic-20261119-i2/test-plan.md 1절과 그것이 가져온 epics/epic-20261119/test-plan.md 1절)의 같은 이름 항목(「시험 세계」·「페이지 deps」·「결과 화면 렌더」·「가짜 서버」·「이동」·「누르고 있기」·「센서 문맥」·「GA4 대역」·「개인정보 대조」·「시각과 날짜」, 흔들기 표본 도우미 `feedShake`, 요청 키 상수)은 이 계획이 그대로 가져온다. 아래는 이 에픽이 더하거나 바꾸는 것만 적는다.
 >
@@ -124,9 +126,9 @@ verifies: AC-svg-css-8-280ms-007; oracle: integration; observes: EVT-svg-css-8-2
 - 비고: 이 증분은 연출 시간 값(최소 흔들림 4→2번, 머묾 700→160ms, 상승 560→660ms)을 바꾼다. 앞 증분 인수 시험이 그 값을 단언하던 곳은 값을 바꾸는 구현 task 가 같은 커밋에서 ADR-0056 6절 값으로 고친다(ADR-0056 7절 「앞 증분 시험」). 그래서 이 TC 는 쓰는 시점에도 그 task 뒤에도 green 이다.
 
 ### TC-svg-css-8-280ms-011 실기기에서 흔드는 세기만큼 통이 기울고 막대가 걸렸다 튀어 오르며 결과 종이가 펼쳐지는 모습이 어색하지 않다
-verifies: AC-svg-css-8-280ms-001, AC-svg-css-8-280ms-002, AC-svg-css-8-280ms-003; oracle: device_manual; web-path: /omikuji
+verifies: AC-svg-css-8-280ms-001, AC-svg-css-8-280ms-002, AC-svg-css-8-280ms-003; oracle: device_manual; web-path: /omikuji; phase: post_deploy
 
-- 전제: HTTPS 로 열리는 미리보기 배포(또는 운영과 같은 로컬 운영 빌드를 HTTPS 로 연 주소)에 이 에픽 커밋이 올라가 있다. 움직임 센서가 있는 iPhone(iOS Safari 최신 판) 한 대와 Android 폰(Chrome 최신 판) 한 대. 서명자는 승인된 시안 PNG(`epics/svg-css-8-280ms/ux/screens/UX-svg-css-8-280ms-01.default.png`·`UX-svg-css-8-280ms-01.stick.png`·`UX-svg-css-8-280ms-02.folded.png`·`UX-svg-css-8-280ms-02.unfolding.png`·`UX-svg-css-8-280ms-02.default.png`)를 기기 옆에 열어 둔다. 서명에 기기·OS·브라우저 판을 적는다. 자동 TC-001~006 이 각도 관계·막대 수·키프레임·펼침 단계·시간표·움직임 줄이기를 이미 막은 뒤 눈과 손으로만 볼 것을 본다.
+- 전제: 이 에픽 커밋이 S6 로 운영(https://crossfate.app)에 배포됐다. iOS 움직임 센서는 HTTPS 에서만 열려 S5 의 로컬 빌드 화면 서명으로는 볼 수 없어 배포 뒤에 서명한다. 움직임 센서가 있는 iPhone(iOS Safari 최신 판) 한 대와 Android 폰(Chrome 최신 판) 한 대. 서명자는 승인된 시안 PNG(`epics/svg-css-8-280ms/ux/screens/UX-svg-css-8-280ms-01.default.png`·`UX-svg-css-8-280ms-01.stick.png`·`UX-svg-css-8-280ms-02.folded.png`·`UX-svg-css-8-280ms-02.unfolding.png`·`UX-svg-css-8-280ms-02.default.png`)를 기기 옆에 열어 둔다. 서명에 기기·OS·브라우저 판을 적는다. 자동 TC-001~006 이 각도 관계·막대 수·키프레임·펼침 단계·시간표·움직임 줄이기를 이미 막은 뒤 눈과 손으로만 볼 것을 본다.
 - 동작: 기기마다 (1) `/omikuji` 를 열고 「흔들기 시작」 을 누른다(iPhone 은 권한 질문에 허용). 살살 흔들다 세게 흔들어 통 기울기가 달라지는지 본다. 흔들기를 멈추고 통이 서는지 본다. (2) 게이지를 채워 뽑고 막대 하나가 통 입구에 걸렸다가 튀어 올라 서는 모습을 본다. (3) 결과 화면에서 접힌 화선지 판이 두 번에 걸쳐 펼쳐지고 등급·풀이가 보이는 모습을 본다. 확정부터 펼침 끝까지 걸리는 시간을 3회 어림한다. (4) 결과 화면을 새로고침해 판이 처음부터 펼친 꼴인지 본다. (5) 서명자가 한 줄로 적는다.
 - 관측 결과: (1) 세게 흔들 때 통이 살살 흔들 때보다 눈에 띄게 더 기울고, 기울기가 손을 따라오며 덜컥거리지 않고, 장난스러울 만큼 크지 않다(서명자 판단). 멈추면 통이 선다. (2) 막대 하나만 나오고 멈춤이 눈에 보이며 튀어 오름이 자연스럽다. (3) 펼침이 종이를 펴는 동작으로 읽히고 펼친 판이 시안 default 와 같은 꼴이다. 어림 시간이 2.4초 안팎이고 「길다/적당하다/짧다」 를 적는다. (4) 새로고침한 결과는 접혔다 펴지지 않는다. (5) 서명에 「받아들인다/받아들이지 않는다」 와 한 줄 근거가 있고 기기·브라우저 이름·pass 나 fail 이 있다. 값이 어색하면 사람이 DESIGN.md `motion` 과 `TILT_MOTION`·`STAGE_MOTION`·`PAPER_UNFOLD` 를 함께 고친다(UXDR-0052 N절). 이 서명이 반려돼도 AC-001~003 은 자동 TC 판정으로 막히지 않는다.
 
@@ -136,7 +138,7 @@ verifies: AC-svg-css-8-280ms-001, AC-svg-css-8-280ms-002, AC-svg-css-8-280ms-003
 > - 실행 명령: CIC-0002 `corepack pnpm test test/acceptance integration_test/acceptance --reporter=default --reporter=json --outputFile.json=acceptance-report.json`(ADR-0056 7절). 이 디렉터리의 자동 TC 는 CIC-0001(`--exclude '**/acceptance/**'`)에서 빠진다.
 > - 환경: vitest, jsdom(TC-001~009), Node(TC-010). 네트워크·운영 GA4·운영 D1 을 쓰지 않는다. `GA4_MEASUREMENT_ID`·`GLOBAL_LAUNCH`·`ENABLED_LOCALES`·`TZ` 를 환경에 넣지 않는다. 측정 ID 는 시험 안 `G-TEST0000` 만 쓴다.
 > - TC-010 은 자식 vitest 를 띄워 300초까지 걸린다. 시험 제한 시간 330000ms 를 그 TC 에만 준다.
-> - TC-011: HTTPS 미리보기 배포나 로컬 운영 빌드(iOS 의 움직임 센서는 HTTPS 에서만 열린다), iPhone(iOS Safari)과 Android 폰(Chrome) 각 한 대. 판은 서명에 적는다.
+> - TC-011: 운영 배포 뒤(`phase: post_deploy`) 운영 주소 https://crossfate.app/omikuji 에서 서명한다. iOS 의 움직임 센서는 HTTPS 에서만 열려 S5 의 로컬 빌드 서명(web_sign)과 무인 워커 서명(agent_sign)이 수행할 수 없다. iPhone(iOS Safari)과 Android 폰(Chrome) 각 한 대. 판은 서명에 적는다. S5 는 이 TC 를 배포 뒤로 넘기고 AC-001~003 은 TC-001~003 으로 판정한다.
 
 > - 뽑기 계보 앞 증분 인수 시험(`test/acceptance/epic-20261119*`·`omikuji-draw*`): 연출 시간 값을 단언하던 곳(`MIN_SHAKE = 1120`, `PULL_TOTAL = 1260`, 머묾 700ms, 상승 560ms)만 값을 바꾸는 구현 task 가 같은 커밋에서 ADR-0056 6절 값으로 고친다. 그 밖 단언(막대 수, 효과·이동 순서, 움직임 줄이기 700ms, 요청 수, 이벤트 키·값)은 지우거나 느슨하게 하지 않는다(ADR-0056 7절). TC-010 이 그 가운데 판정 이벤트 시험 디렉터리를 돌린다.
 > - 효과 순서(남은 횟수 갱신·소리·진동·발급 표시가 `done` 한 곳에서 이동보다 앞, ADR-0050·0052): 앞 증분 TC-epic-20261119-i2-015~017 이 본다. 이 증분은 그 효과 자리에 `rememberFreshUnfold` 하나를 더한다.

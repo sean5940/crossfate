@@ -6,8 +6,10 @@ S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 TASK-2 가 �
 
 | 원본(Product) | git_blob |
 |---|---|
-| decisions/adr/0056-draw-motion-waapi.md | 1fdbd50f21023a25832c4b1d8ca4fbf409c8b32e |
-| epics/svg-css-8-280ms/test-plan.md | 2725f459e446f9eedcae44fc28538d2558dd5e34 |
+| decisions/adr/0056-draw-motion-waapi.md | 51ac65810f4089fd51583c80d0e66b25a14a50c4 |
+| epics/svg-css-8-280ms/test-plan.md | 92c8c24616c0f58554a14e8247f614c994138ebf |
+
+2026-12-01 S4a 재계획: 위 해시 판에서 ADR-0056 7절과 테스트 계획 5절은 바뀌지 않았다(TC-011 `phase: post_deploy` 와 ADR N절 한 줄만 다르다). TASK-2 는 2026-11-30 시간 상자로 dropped 다(AC-svg-css-8-280ms-007 을 다음 증분으로 미뤘다). 이 사본은 기록으로 남긴다.
 
 ## 2. ADR-0056 7절 「앞 증분 시험」(원문)
 

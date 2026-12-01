@@ -2,14 +2,14 @@
 ---
 doc-type: design-doc
 template-version: design-doc/v1.0
-created: 2026-11-29
-last-reviewed: 2026-11-29
+created: 2026-12-01
+last-reviewed: 2026-12-01
 status: active
 project: crossfate
 stack: null
 epic-key: svg-css-8-280ms
 input-docs:
-  - epics/svg-css-8-280ms/approvals/DESIGN-svg-css-8-280ms@5a41e6bfc5b371d478721734f36272910dfbc957.md
+  - epics/svg-css-8-280ms/approvals/DESIGN-svg-css-8-280ms@314c091cecbb75befec7578d86c64944ad880205.md
   - epics/svg-css-8-280ms/approvals/PRD-svg-css-8-280ms@4f0b1198db4becde40c0ddfcd44c94c731ba98e8.md
 related: []
 supersedes: null
@@ -25,7 +25,7 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 | 단계 | 승인 ID | 승인 blob | 승인 기록 |
 |---|---|---|---|
 | S2 | PRD-svg-css-8-280ms | 4f0b1198db4becde40c0ddfcd44c94c731ba98e8 | epics/svg-css-8-280ms/approvals/PRD-svg-css-8-280ms@4f0b1198db4becde40c0ddfcd44c94c731ba98e8.md |
-| S3 | DESIGN-svg-css-8-280ms | 5a41e6bfc5b371d478721734f36272910dfbc957 | epics/svg-css-8-280ms/approvals/DESIGN-svg-css-8-280ms@5a41e6bfc5b371d478721734f36272910dfbc957.md |
+| S3 | DESIGN-svg-css-8-280ms | 314c091cecbb75befec7578d86c64944ad880205 | epics/svg-css-8-280ms/approvals/DESIGN-svg-css-8-280ms@314c091cecbb75befec7578d86c64944ad880205.md |
 
 ## 2. S2 대상 파일
 
@@ -38,7 +38,7 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 | Product 경로 | blob |
 |---|---|
 | DESIGN.md | 662ff36208919df968c32253973690820f0c2e76 |
-| decisions/adr/0056-draw-motion-waapi.md | 1fdbd50f21023a25832c4b1d8ca4fbf409c8b32e |
+| decisions/adr/0056-draw-motion-waapi.md | 51ac65810f4089fd51583c80d0e66b25a14a50c4 |
 | decisions/uxdr/0039-calm-draw-screens.md | 6a9cddfe5f1c8d56f93d5fd6e0926fe70186d30b |
 | decisions/uxdr/0042-effects-after-stick-no-main-path-on-hyung.md | eb965f818ddf3e798e9d714d522b72a9099d08eb |
 | decisions/uxdr/0047-service-name-line.md | e074fcf89575b15f114b0c0c07d8e889a3becadb |
@@ -46,7 +46,7 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 | epics/svg-css-8-280ms/analytics-spec.md | 04f2b3ac5d1b9eec809098ed73b3b828f493825b |
 | epics/svg-css-8-280ms/criteria.json | 033ffc1f621443b35bd4d092b8499194e079c05e |
 | epics/svg-css-8-280ms/release.json | 93f6427f4a96deedd91efd0ddf53f5a93cde1685 |
-| epics/svg-css-8-280ms/test-plan.md | 2725f459e446f9eedcae44fc28538d2558dd5e34 |
+| epics/svg-css-8-280ms/test-plan.md | 92c8c24616c0f58554a14e8247f614c994138ebf |
 | epics/svg-css-8-280ms/ux/analysis.md | 3d1305f5c85bea4ccb649e0daedd1b043ba8ca38 |
 | epics/svg-css-8-280ms/ux/flows.json | 525199c77a0ab520d444477859be1b544dabacce |
 | epics/svg-css-8-280ms/ux/keys.md | 9078e8273a95560c3835515c138f8ee08ed1353c |

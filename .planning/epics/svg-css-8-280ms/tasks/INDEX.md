@@ -39,10 +39,10 @@ python3 ~/.ai-config/scripts/task_index_sync.py verify svg-css-8-280ms   # 어�
 | Task | 제목 | 상태 | 의존성 | 검증 항목 수 |
 |---|---|---|---|---|
 | [TASK-0a](./TASK-0a.md) | ADR-0056 확인 항목을 답하고 6절 새 심볼을 스텁으로, 시험 도움 셋을 실제로 둔다 | done | _N/A_ | 5 |
-| [TASK-0d](./TASK-0d.md) | 안내 기준 파일을 B 에서 뽑고 테스트 계획의 자동 TC 열과 시험 실행 환경 확인을 인수 테스트로 쓴다 | todo | TASK-0a | 5 |
-| [TASK-0m](./TASK-0m.md) | 진입 웨이브(확인 답·스텁·시험 도움·기준 파일·인수 테스트)가 epic root 에 머지된 것을 확인하는 머지 게이트 | todo | TASK-0a, TASK-0d | 2 |
-| [TASK-1](./TASK-1.md) | 흔드는 세기만큼 기우는 통, 멈췄다 튀는 막대, 접힌 판 펼침과 뽑기 화면 page_view 를 둔다 | todo | TASK-0m | 8 |
-| [TASK-2](./TASK-2.md) | 앞 증분 인수 시험의 연출 시간 값을 새 값에 맞춘다 (QA) | todo | TASK-0m, TASK-1 | 5 |
+| [TASK-0d](./TASK-0d.md) | 안내 기준 파일을 B 에서 뽑고 테스트 계획의 자동 TC 열과 시험 실행 환경 확인을 인수 테스트로 쓴다 | done | TASK-0a | 5 |
+| [TASK-0m](./TASK-0m.md) | 진입 웨이브(확인 답·스텁·시험 도움·기준 파일·인수 테스트)가 epic root 에 머지된 것을 확인하는 머지 게이트 | done | TASK-0a, TASK-0d | 2 |
+| [TASK-1](./TASK-1.md) | 흔드는 세기만큼 기우는 통, 멈췄다 튀는 막대, 접힌 판 펼침과 뽑기 화면 page_view 를 둔다 | done | TASK-0m | 8 |
+| [TASK-2](./TASK-2.md) | 앞 증분 인수 시험의 연출 시간 값을 새 값에 맞춘다 (QA) | dropped | TASK-0m, TASK-1 | 5 |
 
 ## 3. 실행 순서
 
@@ -81,7 +81,7 @@ TASK-2 (앞 증분 시험 시간 값, QA)
 | TASK-1 | 008(baseline green) | widget | `…/tc-008-*.test.tsx`(0d), 기준 파일 `disclaimer-baseline.json`·`disclaimer-baseline.ts`(0d, B) |
 | TASK-1 | 009 | widget | `…/tc-009-*.test.tsx`(0d) |
 | TASK-2 | 010(baseline green) | integration | `…/tc-010-*.test.ts`(0d) |
-| (S5 사람 서명) | 011(device_manual) | device_manual | 시험 코드 없음. TASK-1 V8 이 서명 절차를 PR 에 둔다 |
+| (운영 배포 뒤 사람 서명) | 011(device_manual, `phase: post_deploy`) | device_manual | 시험 코드 없음. TASK-1 V8 이 서명 절차를 PR 에 둔다 |
 | (env) | 없음 | - | `…/env.test.ts`·`env.test.tsx`(0d) |
 
 ### 커버리지
@@ -94,16 +94,23 @@ TASK-2 (앞 증분 시험 시간 값, QA)
 | REQ-svg-css-8-280ms-004 | TASK-1 V2(TC-005·006) |
 | REQ-svg-css-8-280ms-005 | TASK-1 V2(TC-007·008·009)·V4·V5, TASK-2 V1(TC-010) |
 | AC-svg-css-8-280ms-001~006 | TASK-1 V2(TC-001~006) |
-| AC-svg-css-8-280ms-007 | TASK-1 V2(TC-007·009), TASK-2 V1(TC-010) |
+| AC-svg-css-8-280ms-007 | TASK-1 V2(TC-007·009), TASK-2 V1(TC-010). TASK-2 가 시간 상자로 dropped 라 이 AC 는 미룸 기록으로 다음 증분에 갔다 |
 | AC-svg-css-8-280ms-008 | TASK-1 V2(TC-008) |
 | EVT-svg-css-8-280ms-01 | TC-007·010(작성 TASK-0d, `plan-qa-06`) |
 | EVT-svg-css-8-280ms-02 | TC-009(작성 TASK-0d) |
 | EVT-svg-css-8-280ms-03~07 | TC-010(작성 TASK-0d) |
 
-테스트 계획의 TC 열하나가 모두 어느 task V 에 있다. 자동 TC 열은 TASK-0d 의 `authors` 에만 든다. `baseline: green` 은 TC-007·008·010 이다. device_manual 은 TC-011 하나이고 `phase: post_deploy` 가 없어 S5 에서 서명을 요구한다. PRD REQ 다섯은 모두 scope in 이고 TASK-1 의 `implements` 에 있다. must AC 여덟이 모두 task V 에 있다. 화면 명세 둘은 TASK-1 의 `implements` 에 있다. PRD 에 NFR 이 없다.
+테스트 계획의 TC 열하나가 모두 어느 task V 에 있다. 자동 TC 열은 TASK-0d 의 `authors` 에만 든다. `baseline: green` 은 TC-007·008·010 이다. device_manual 은 TC-011 하나이고 `phase: post_deploy` 라 S5 는 서명을 요구하지 않고 운영 배포 뒤 서명한다. AC-001~003 은 TC-001~003 이 판정한다. PRD REQ 다섯은 모두 scope in 이고 TASK-1 의 `implements` 에 있다. must AC 여덟이 모두 task V 에 있다. 화면 명세 둘은 TASK-1 의 `implements` 에 있다. PRD 에 NFR 이 없다.
 
 ## N. Notes
 
+- 2026-12-01 S4a 재계획(S3 재개 뒤 반복 1). 입력 사본에 `findings/` 가 없다. S5 가 TC-011 서명 없음으로 막혀 Q-svg-css-8-280ms-02(`[S3:qa]`)로 S3 가 다시 열렸고 선조치 추천안대로 TC-011 에 `phase: post_deploy` 가 붙었다. 입력 판: 테스트 계획 92c8c24, ADR-0056 51ac658(N절 2026-12-01 줄만 더해졌다), 나머지는 아래 판과 같다. 진행 상태: TASK-0a·0d·0m·1 은 done 이다. TASK-2 는 2026-11-30 시간 상자로 dropped 이고 AC-svg-css-8-280ms-007 을 다음 증분으로 미뤘다(미룸 기록, `timebox_cut`). 고친 것:
+  - task 파일은 고치지 않았다. 모두 done·dropped 라 본문이 박제이고 TC 배정·V 가 새 판에서도 맞다. TC-011 은 어느 task 의 `tested-by` 에도 없고 TASK-1 V8 이 서명 절차만 PR 에 싣는다.
+  - TASK-2 를 되살리거나 새 QA task 를 두지 않았다. 시간 상자가 AC-007 을 미뤘고 TASK-2 가 멈춘 까닭(TC-epic-20261119-010 「이동 애니메이션 요소 수 0」 이 정지 `transform` 을 이동으로 센다)은 시간 값 밖이라 ADR-0056 7절 여섯째 갈래로 풀 수 없다. 다음 증분이 미룬 AC 와 함께 맡는다.
+  - INDEX 2절 표의 상태 열을 task 파일에 맞췄다(0d·0m·1 done, 2 dropped). TC 배치 표와 커버리지 줄의 TC-011 설명을 `phase: post_deploy` 로 고쳤다.
+  - context 넷의 원본 해시를 새 판으로 바꿨다. `context/TASK-0d.md` 는 TC-011 원문(링크 줄·전제)·1절 oracle 표·4절 TC-011 줄을 새 판으로 옮겼다. `context/TASK-1.md` 는 1절 표 밖으로 새던 화면 명세 두 줄을 표 안으로 옮겼다.
+  - `ultra.config.json`: 작업 디렉토리 루트에 Source 루트 정본으로 이어진 심볼릭 링크로 있다. 읽지 못했고 고치지 않았다.
+  - 아래 「사람 대기」 1·2 는 TASK-1 이 done 이고 TASK-2 가 dropped 라 지금은 닫혔다. 「상류 결함」 의 TC-007·009 「실은 값」 해석, TC-008 덤프 반환 꼴, AC-007 의 `visit` 은 열린 그대로다.
 - 2026-11-29 S4a 재계획(S3 재개 뒤 반복 1). 입력 사본에 `findings/` 가 없다. 입력 판: ADR-0056 1fdbd50, 테스트 계획 2725f45, release.json 93f6427, 나머지는 아래 첫 판과 같다. 진행 상태: TASK-0a 는 PR #931 로 머지돼 done 이다. TASK-0d 는 TC-007 이 green 이라 draft PR #932 에서 `needs_human` 으로 멈췄고 S3 재개가 TC-007 에 `baseline: green` 을 달아 재개 조건이 찼다. 그래서 TASK-0d 를 todo 로 되돌렸다(blocked 사유 소절은 기록으로 남긴다). 고친 것:
   - TASK-0d: V1 의 red 목록에서 TC-007 을 빼고 green 목록에 넣었다. N절에 PR #932 이어받기, TC-004 브라우저 실측의 기본 갈래(jsdom 하나, 근거 ADR-0056 7절·테스트 계획 4절), `sqliteD1` 대체, TC-001 새 표본을 적었다. 구조·deps·`authors` 는 그대로다.
   - context 넷: 원본 해시를 새 판으로 바꿨다. `context/TASK-0d.md` 는 TC-001·TC-007 원문과 머리말을 새 판으로 옮기고 5절에 위 갈래를 더했다. `context/TASK-0a.md` 는 `motionSample` 반환 타입(`DeviceMotionSample`)과 확인 7 정정을 적었다. `context/TASK-1.md` 는 이 task 에 닿는 차이 셋을 적었다. `context/TASK-2.md` 는 TASK-0a 가 더 찾은 `tc-017-reduced-motion-effects.test.tsx` 를 대상 표에 더했다.

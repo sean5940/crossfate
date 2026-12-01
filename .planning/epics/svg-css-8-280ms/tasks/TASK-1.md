@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-29
 last-reviewed: 2026-11-29
-status: todo
+status: done
 epic-key: svg-css-8-280ms
 task-id: TASK-1
 deps: [TASK-0m]
@@ -23,6 +23,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-svg-css-8-280ms-TASK-1-95c03660a601
 ---
 
 # TASK-1: 흔드는 세기만큼 기우는 통, 멈췄다 튀는 막대, 접힌 판 펼침과 뽑기 화면 page_view 를 둔다
