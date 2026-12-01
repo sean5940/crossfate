@@ -179,11 +179,25 @@ export const OmikujiBucketSlot = forwardRef<BucketSlotHandle, OmikujiBucketSlotP
       sceneRef.current = scene;
       const warmup: number[] = [];
       const running: number[] = [];
+      // 탭이 보이지 않게 되면 모은 프레임을 버린다. 돌아온 뒤 준비 구간과 움직임 창을 처음부터 다시 잰다.
+      // 숨은 탭은 rAF 가 멈춰 숨기 전 기록이 남으면 빠른 장면도 느리다고 판정된다.
+      const forget = (): void => {
+        warmup.length = 0;
+        running.length = 0;
+      };
+      const onVisibility = (): void => {
+        if (document.visibilityState !== "visible") forget();
+      };
+      document.addEventListener("visibilitychange", onVisibility);
+      unsubscribers.current.push(() => document.removeEventListener("visibilitychange", onVisibility));
       unsubscribers.current.push(scene.onContextLost(() => apply({ type: "fail", reason: "context_lost" })));
       unsubscribers.current.push(
         scene.onFrame((t) => {
-          // 탭이 숨어 있는 동안의 프레임은 세지 않는다.
-          if (document.visibilityState === "hidden") return;
+          // 탭이 보이지 않는 동안의 프레임은 세지 않는다.
+          if (document.visibilityState !== "visible") {
+            forget();
+            return;
+          }
           const st = stateRef.current;
           if (st.render === "pending" && st.arm === "webgl" && !st.sceneReady) {
             warmup.push(t);

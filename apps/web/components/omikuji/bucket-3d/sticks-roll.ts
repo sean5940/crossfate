@@ -1,8 +1,6 @@
 /**
  * 3D 산통 속 막대 일곱의 자세를 계산하는 순수 모듈이다 (ADR-0057 2.5·6절). three 를 부르지 않는다.
  * 값은 DESIGN.md motion.sticks-roll 을 옮긴 것이다.
- *
- * 지금은 상수만 실제 값이다. 함수는 스텁이고 TASK-1 이 채운다.
  */
 
 import { OMIKUJI_GRADES, type OmikujiGrade } from "@/server/omikuji/grades";
