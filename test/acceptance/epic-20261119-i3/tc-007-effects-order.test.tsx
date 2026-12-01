@@ -92,7 +92,7 @@ const PULL_REDUCED = 700;
 const SETTLE = 5000;
 
 /** 이벤트 매개변수의 허용 키 집합이다(analytics-spec 1절). */
-const DRAW_KEYS = ["grade", "draw_index", "input", "visit"];
+const DRAW_KEYS = ["grade", "draw_index", "input", "visit", "render"];
 
 /** 이동이 불리는 순간 읽은 값이다. */
 interface AtReplace {
@@ -187,7 +187,7 @@ describe("TC-epic-20261119-i3-007 효과 순서", () => {
     expect(PULL_REDUCED, "머리: 움직임 줄이기 막대 단계").toBe(700);
     expect(SETTLE, "머리: SETTLE").toBe(5000);
     expect(Number.isInteger(HOLD_ADVANCE_MS) && HOLD_ADVANCE_MS > 0, "머리: HOLD_ADVANCE_MS 는 양의 정수").toBe(true);
-    expect(DRAW_KEYS, "머리: omikuji_draw 허용 키 집합").toEqual(["grade", "draw_index", "input", "visit"]);
+    expect(DRAW_KEYS, "머리: omikuji_draw 허용 키 집합").toEqual(["grade", "draw_index", "input", "visit", "render"]);
     await checkEffectDoubles();
 
     await runSteps(

@@ -144,7 +144,9 @@ describe("epic-20261119-i2 넘침 위험 소스", () => {
       [
         "(5) 색 리터럴 0건",
         () => {
-          expectNone(hits(sources, COLOR_LITERAL), "색 리터럴이 든 파일");
+          // three-js-bucket: palette.ts 색은 design_color_drift 와 게이트 시험이 DESIGN.md 와 대조한다(ADR-0057 7절 (7))
+          const colorSources = new Map([...sources].filter(([path]) => !path.endsWith("apps/web/components/omikuji/bucket-3d/palette.ts")));
+          expectNone(hits(colorSources, COLOR_LITERAL), "색 리터럴이 든 파일");
         },
       ],
       [
