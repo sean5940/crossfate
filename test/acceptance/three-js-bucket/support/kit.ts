@@ -10,7 +10,7 @@
  * - `advanceToHandover(slot)`: 「넘겨받기까지 앞당김」 이다. `webgl` 이 된 시각(없으면 null)을 낸다.
  * - `shownBy(isBucketShown, el)`: 「보임 판정」 에 「문서에 없으면 안 보임」 을 더한 것이다.
  * - `panelElement(remaining)`: 「다시 그리기」 에 넘길 같은 props 의 패널 요소다.
- * - `mulberry32(seed)`·`median(xs)`·`memoryStorage()`.
+ * - `mulberry32(seed)`·`memoryStorage()`. 중앙값은 TC-003 안 함수다(node 시험이라 이 파일을 부르지 않는다).
  */
 
 import { act } from "@testing-library/react";
@@ -136,14 +136,6 @@ export function mulberry32(seed: number): () => number {
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
-}
-
-/** 정렬해 가운데 값이다. 짝수 개면 가운데 둘의 평균이다. */
-export function median(xs: readonly number[]): number {
-  const sorted = [...xs].sort((a, b) => a - b);
-  const mid = Math.floor(sorted.length / 2);
-  if (sorted.length === 0) return Number.NaN;
-  return sorted.length % 2 === 1 ? (sorted[mid] as number) : ((sorted[mid - 1] as number) + (sorted[mid] as number)) / 2;
 }
 
 /** 「새 저장소」: `Map` 기반 `Storage` 구현이다. */

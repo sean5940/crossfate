@@ -16,7 +16,6 @@ import { afterAll, describe, expect, it } from "vitest";
 
 import type { Browser } from "playwright";
 
-import { median } from "./support/kit";
 import { launchChromium, measureMobileLcp, startProductionWeb, threeMarkersIn } from "./web-server";
 
 const SLOT = "ux.three_js_bucket.01.bucket_slot";
@@ -26,6 +25,14 @@ const PATH = "/ko/omikuji";
 const LIMIT_MS = 100;
 
 const HERE = dirname(fileURLToPath(import.meta.url));
+
+/** 정렬해 가운데 값이다. 짝수 개면 가운데 둘의 평균이다(테스트 계획: 시험 안 함수). */
+function median(xs: readonly number[]): number {
+  const sorted = [...xs].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  if (sorted.length === 0) return Number.NaN;
+  return sorted.length % 2 === 1 ? (sorted[mid] as number) : ((sorted[mid - 1] as number) + (sorted[mid] as number)) / 2;
+}
 
 const stops: (() => Promise<void>)[] = [];
 let browser: Browser | null = null;
