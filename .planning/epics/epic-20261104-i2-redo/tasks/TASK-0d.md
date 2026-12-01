@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-12-01
 last-reviewed: 2026-12-01
-status: todo
+status: done
 epic-key: epic-20261104-i2-redo
 task-id: TASK-0d
 deps: [TASK-0a]
@@ -21,6 +21,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-epic-20261104-i2-redo-TASK-0d-32d51c6c168c
 ---
 
 # TASK-0d: 테스트 계획의 자동 TC 열과 시험 실행 환경 확인을 인수 테스트로 쓴다

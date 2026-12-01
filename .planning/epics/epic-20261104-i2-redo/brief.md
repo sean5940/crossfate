@@ -2,14 +2,14 @@
 ---
 doc-type: design-doc
 template-version: design-doc/v1.0
-created: 2026-12-01
-last-reviewed: 2026-12-01
+created: 2026-12-02
+last-reviewed: 2026-12-02
 status: active
 project: crossfate
 stack: null
 epic-key: epic-20261104-i2-redo
 input-docs:
-  - epics/epic-20261104-i2-redo/approvals/DESIGN-epic-20261104-i2-redo@c94a0483adff48c5e88c49a0380100617b4bdab8.md
+  - epics/epic-20261104-i2-redo/approvals/DESIGN-epic-20261104-i2-redo@14dce1a35bebc858525c8c8374bffc7ec04d76b7.md
   - epics/epic-20261104-i2-redo/approvals/PRD-epic-20261104-i2-redo@110fd8e02bf7698887837ebb4f685300b68ee555.md
 related: []
 supersedes: null
@@ -25,7 +25,7 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 | 단계 | 승인 ID | 승인 blob | 승인 기록 |
 |---|---|---|---|
 | S2 | PRD-epic-20261104-i2-redo | 110fd8e02bf7698887837ebb4f685300b68ee555 | epics/epic-20261104-i2-redo/approvals/PRD-epic-20261104-i2-redo@110fd8e02bf7698887837ebb4f685300b68ee555.md |
-| S3 | DESIGN-epic-20261104-i2-redo | c94a0483adff48c5e88c49a0380100617b4bdab8 | epics/epic-20261104-i2-redo/approvals/DESIGN-epic-20261104-i2-redo@c94a0483adff48c5e88c49a0380100617b4bdab8.md |
+| S3 | DESIGN-epic-20261104-i2-redo | 14dce1a35bebc858525c8c8374bffc7ec04d76b7 | epics/epic-20261104-i2-redo/approvals/DESIGN-epic-20261104-i2-redo@14dce1a35bebc858525c8c8374bffc7ec04d76b7.md |
 
 ## 2. S2 대상 파일
 
@@ -38,12 +38,12 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 | Product 경로 | blob |
 |---|---|
 | DESIGN.md | b7e0bfdc3de49b3c85e9603098d7058bebc50520 |
-| decisions/adr/0060-share-kakao-and-invite-dedupe.md | f521ebc266ac2e55fa92c24dc3059e56d926bbab |
+| decisions/adr/0060-share-kakao-and-invite-dedupe.md | 7e0d5303a11459117c7b220ad5a7734748c24cbe |
 | decisions/uxdr/0055-share-kakao-and-invite-dedupe.md | 12d0770ca47edd6d963ca0ad50d8fa027e59b82e |
 | epics/epic-20261104-i2-redo/analytics-spec.md | 0a986fb9027f7e953ba9b545d90149f662963756 |
 | epics/epic-20261104-i2-redo/criteria.json | 0c51e6e778aebb2ce1689b4c67879cff438cb6c3 |
-| epics/epic-20261104-i2-redo/release.json | 58a16e155efb43e415f374dcf87ba5e907d466f5 |
-| epics/epic-20261104-i2-redo/test-plan.md | 7bf8d0273dbbba511d7f195a68eb9129b12ea597 |
+| epics/epic-20261104-i2-redo/release.json | 92e6dc10e3d28c1c32ef092a01c11e00ba3451a1 |
+| epics/epic-20261104-i2-redo/test-plan.md | c9644f3816f793590e1216728dcdfc2c85c2c673 |
 | epics/epic-20261104-i2-redo/ux/analysis.md | 855e2e7d1d85a1ac3b869f388d87b354f1e1a5e2 |
 | epics/epic-20261104-i2-redo/ux/flows.json | 78cb1c3288ac1c9c4b26eb4ae8a04aa852b793c9 |
 | epics/epic-20261104-i2-redo/ux/keys.md | 13ce5eebc99defe0d42fe0b64e0897bdd265c32b |

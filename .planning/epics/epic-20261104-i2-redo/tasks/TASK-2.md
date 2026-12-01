@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-12-01
 last-reviewed: 2026-12-01
-status: todo
+status: dropped
 epic-key: epic-20261104-i2-redo
 task-id: TASK-2
 deps: [TASK-0m, TASK-1]
@@ -66,3 +66,9 @@ TASK-1 이 카카오 버튼을 키와 SDK 준비에 묶고 카카오 링크의 u
 - TASK-1 뒤에도 앞 에픽 시험이 이 에픽과 무관한 까닭으로 red 면(TASK-0d 기준선에 이미 있던 실패) 그 시험을 고치지 않는다. 이름과 기준선 기록을 「판정 요약」 에 적는다. 그 TC 가 `REQUIRED_TCS` 에 들면 `needs_human` 으로 끝낸다.
 - 골든은 시험 파일 머리 주석이 적은 갱신 방법(환경 변수나 스크립트)으로 다시 뽑는다. V 줄에는 환경값 접두를 쓰지 않는다. 갱신에 접두가 필요하면 그 명령은 「판정 요약」 에 적는다.
 - 남은 위험: TC-010 이 자식 vitest 로 앞 에픽 시험을 한 번 더 돌려 CIC-0002 시간이 는다(테스트 계획 4절).
+
+### blocked 사유 (2026-12-02)
+
+멈춘 이유: 워커가 사람 판단이 필요하다고 멈췄다 (`needs_human`)
+재개 조건: 워커 로그·PR 본문에 남긴 질문의 답을 정한 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=needs_human · 워커가 적은 이유: TC-027(저장 실패 알림)과 TC-045(같은 입력 중복 막기)가 TASK-1 의도대로 red 인데, 테스트 계획 5절은 두 기대값을 바꾸지 못하게 해 골든·단언을 어떻게 고칠지 사람이 정해야 함 · 세션 8b157f4c-fa28-407d-8626-fb5d203b2d16 · 기록: ultra_run_one (2026-12-02)

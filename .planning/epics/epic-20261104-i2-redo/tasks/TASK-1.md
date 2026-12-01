@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-12-01
 last-reviewed: 2026-12-01
-status: todo
+status: done
 epic-key: epic-20261104-i2-redo
 task-id: TASK-1
 deps: [TASK-0m]
@@ -23,6 +23,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-epic-20261104-i2-redo-TASK-1-679681a10510
 ---
 
 # TASK-1: 카카오톡 보내기를 운영에서 켜고 초대 제출을 서버에서 한 번만 받는다

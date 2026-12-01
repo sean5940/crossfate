@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-12-01
 last-reviewed: 2026-12-01
-status: todo
+status: done
 epic-key: epic-20261104-i2-redo
 task-id: TASK-0a
 deps: []
@@ -18,6 +18,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-epic-20261104-i2-redo-TASK-0a-ab56c736a815
 ---
 
 # TASK-0a: ADR-0060 가정 항목을 Source 로 확인하고 6절 새 심볼을 스텁으로, 시험 도움을 실제로 둔다
