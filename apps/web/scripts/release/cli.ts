@@ -120,13 +120,18 @@ function stripJsonc(text: string): string {
 }
 
 /**
- * `wrangler.jsonc` 의 `env.<envName>.d1_databases` 첫 항목 `database_id` 를 읽는다(ADR-0058 6절).
+ * `wrangler.jsonc` 의 `env.<envName>.d1_databases` 에서 `database_id` 를 읽는다(ADR-0058 6절).
+ * `databaseName` 을 주면 그 이름의 항목을 고르고 없으면 첫 항목이다. 어댑터의 행동 확인이 이름으로 DB 를 찾아서다.
  * 없거나 읽지 못하면 null 이다. 사전 점검이 그 null 을 「미리보기 설정」 빠짐으로 본다.
  */
-export function previewDatabaseIdFromWrangler(text: string, envName: string): string | null {
+export function previewDatabaseIdFromWrangler(text: string, envName: string, databaseName?: string): string | null {
   try {
-    const parsed = JSON.parse(stripJsonc(text)) as { env?: Record<string, { d1_databases?: Array<{ database_id?: unknown }> }> };
-    const id = parsed.env?.[envName]?.d1_databases?.[0]?.database_id;
+    const parsed = JSON.parse(stripJsonc(text)) as {
+      env?: Record<string, { d1_databases?: Array<{ database_id?: unknown; database_name?: unknown }> }>;
+    };
+    const databases = parsed.env?.[envName]?.d1_databases ?? [];
+    const picked = databases.find((item) => databaseName !== undefined && item.database_name === databaseName) ?? databases[0];
+    const id = picked?.database_id;
     return typeof id === "string" && id !== "" ? id : null;
   } catch {
     return null;
@@ -135,7 +140,7 @@ export function previewDatabaseIdFromWrangler(text: string, envName: string): st
 
 function readPreviewDatabaseId(config: ReleaseConfig): string | null {
   try {
-    return previewDatabaseIdFromWrangler(readFileSync(`${WEB_DIR}wrangler.jsonc`, "utf8"), config.previewEnv);
+    return previewDatabaseIdFromWrangler(readFileSync(`${WEB_DIR}wrangler.jsonc`, "utf8"), config.previewEnv, config.d1.preview);
   } catch {
     return null;
   }

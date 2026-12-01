@@ -269,6 +269,23 @@ describe("deploymentHistory", () => {
     expectSafe([], calls, history);
   });
 
+  it("출력 순서와 상관없이 만든 시각으로 정렬하고 시각이 없으면 맨 뒤, 같은 시각이면 뒤에 온 것이 먼저다", async () => {
+    const shuffled = JSON.stringify([
+      { id: "d-b", created_on: "2026-11-25T00:00:00Z", versions: [{ version_id: "v-b", percentage: 100 }] },
+      { id: "d-none", versions: [{ version_id: "v-none", percentage: 100 }] },
+      { id: "d-c", created_on: "2026-11-30T00:00:00Z", versions: [{ version_id: "v-c1", percentage: 100 }] },
+      { id: "d-a", created_on: "2026-11-20T00:00:00Z", versions: [{ version_id: "v-a", percentage: 100 }] },
+      { id: "d-c2", created_on: "2026-11-30T00:00:00Z", versions: [{ version_id: "v-c2", percentage: 100 }] },
+    ]);
+    const { runner } = fakeRunner((args) => (args.includes("list") ? { stdout: shuffled } : { code: 1 }));
+    const target = createCloudflareReleaseTarget({ runner, fetch: fakeFetch(() => ({ status: 404 })).fetch, config: CONFIG, env: ENV, cwd: "/web" });
+
+    const history = await target.deploymentHistory();
+
+    expect(history.map((item) => item.versionId)).toEqual(["v-c2", "v-c1", "v-b", "v-a", "v-none"]);
+    expect(history.at(-1)).toEqual({ versionId: "v-none", commit: null, createdAt: "" });
+  });
+
   it("{ deployments } 로 감싼 출력도 읽는다", async () => {
     const wrapped = JSON.stringify({ deployments: [{ id: "d-9", created_on: "2026-11-30T03:00:00Z", versions: [{ version_id: "v-9", percentage: 100 }] }] });
     const { runner } = fakeRunner((args) => (args.includes("list") ? { stdout: wrapped } : { stdout: JSON.stringify({ id: "v-9", annotations: { "workers/tag": "sha-9" } }) }));

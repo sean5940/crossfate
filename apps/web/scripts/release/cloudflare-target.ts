@@ -29,6 +29,8 @@ const UPLOADED_VERSION_ID = /Worker Version ID:\s*([0-9a-f]{8}-[0-9a-f]{4}-[0-9a
 /** 운영 Worker 의 버전 미리보기가 켜져 있을 때만 wrangler 가 찍는 줄이다. */
 const VERSION_PREVIEW_URL = /Version Preview URL:/i;
 const CLOUDFLARE_API = "https://api.cloudflare.com/client/v4";
+/** 권한 확인 API 요청 하나의 시간 제한이다. */
+const API_TIMEOUT_MS = 10_000;
 
 /**
  * `wrangler d1 migrations list` 출력에서 아직 적용하지 않은 이관 파일 이름을 번호 순으로 뽑는다.
@@ -244,6 +246,8 @@ export function createCloudflareReleaseTarget(options: {
       const response = await fetchApi(`${CLOUDFLARE_API}${path}`, {
         method,
         headers,
+        // 응답이 걸려도 사전 점검이 멈춰 있지 않게 한다. 만료는 아래 catch 가 판정 없음으로 받는다.
+        signal: AbortSignal.timeout(API_TIMEOUT_MS),
         ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
       });
       const parsed: unknown = await response.json().catch(() => null);

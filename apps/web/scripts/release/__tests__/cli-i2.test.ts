@@ -17,6 +17,7 @@ import type { PermissionCheck, ReleaseConfig } from "../types.ts";
 const calls = vi.hoisted(() => ({
   run: [] as ReleaseInput[],
   promote: [] as PromoteStageInput[],
+  doctor: [] as unknown[],
   result: null as ReleaseResult | null,
 }));
 
@@ -27,6 +28,11 @@ vi.mock("../run.ts", async (importOriginal) => {
     runRelease: (input: ReleaseInput) => {
       calls.run.push(input);
       return Promise.resolve(calls.result!);
+    },
+    // 사전 점검에 넘어간 의존을 적어 둔다. 판정은 실제 함수가 한다.
+    doctorDeps: (deps: Parameters<typeof actual.doctorDeps>[0]) => {
+      calls.doctor.push(deps);
+      return actual.doctorDeps(deps);
     },
   };
 });
@@ -145,6 +151,7 @@ const promoteArgs = (record: string, extra: string[] = []) => [
 beforeEach(() => {
   calls.run.length = 0;
   calls.promote.length = 0;
+  calls.doctor.length = 0;
   calls.result = fakeResult();
 });
 
@@ -246,6 +253,15 @@ describe("doctor 다섯 항목", () => {
     expect(lines).toEqual(["deploy_doctor ok"]);
   });
 
+  it("사전 점검에 어댑터의 권한 확인과 미리보기 D1 id 를 그대로 넘긴다", async () => {
+    const world: DoctorWorld = { ...GOOD, permissions: { workersWrite: true, d1Write: false, method: "probe" }, previewDatabaseId: "preview-id-i2" };
+    await cli(["doctor"], GOOD_ENV, world);
+    expect(calls.doctor).toHaveLength(1);
+    const passed = calls.doctor[0] as { target: { checkPermissions(): Promise<PermissionCheck> }; previewDatabaseId: string | null };
+    expect(passed.previewDatabaseId).toBe("preview-id-i2");
+    expect(await passed.target.checkPermissions()).toEqual(world.permissions);
+  });
+
   it("빠진 것이 있으면 다섯 항목 이름으로 한 줄씩 내고 종료 코드 2 다", async () => {
     const bad: DoctorWorld = { whoami: false, permissions: { workersWrite: false, d1Write: false, method: "unknown" }, previewDatabaseId: null };
     const { code, lines } = await cli(["doctor"], {}, bad);
@@ -273,6 +289,21 @@ describe("미리보기 D1 id", () => {
     expect(previewDatabaseIdFromWrangler(text, "preview")).toBe("preview-id");
     expect(previewDatabaseIdFromWrangler(text, "dev")).toBeNull();
     expect(previewDatabaseIdFromWrangler("{ not json", "preview")).toBeNull();
+  });
+
+  it("DB 이름을 주면 그 이름의 항목 id 를 고르고 없으면 첫 항목이다", () => {
+    const text = JSON.stringify({
+      env: {
+        preview: {
+          d1_databases: [
+            { binding: "OTHER", database_name: "other-db", database_id: "other-id" },
+            { binding: "DB", database_name: "preview-db", database_id: "preview-id" },
+          ],
+        },
+      },
+    });
+    expect(previewDatabaseIdFromWrangler(text, "preview", "preview-db")).toBe("preview-id");
+    expect(previewDatabaseIdFromWrangler(text, "preview", "missing-db")).toBe("other-id");
   });
 
   it("저장소 wrangler.jsonc 에서 운영 D1 과 다른 미리보기 id 를 읽는다", () => {
