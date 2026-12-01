@@ -23,7 +23,17 @@ import { card } from "./ui";
  * 궁합은 생년월일을 다시 넣으면 새 궁합이 되어 다시 결제해야 하므로, 산 궁합을
  * 다시 여는 길이 이 링크뿐이라는 것을 문구로 알린다.
  */
-export function ShareBar({ path, kind = "result" }: { path: string; kind?: "result" | "match" }) {
+export function ShareBar({
+  path,
+  kind = "result",
+}: {
+  path: string;
+  kind?: "result" | "match";
+  /** 서버가 넘기는 카카오 JavaScript 키. 아직 받기만 하고 쓰지 않는다(ADR-0060 6절). */
+  kakaoKey?: string | null;
+  /** 카카오 버튼의 `data-ux-key`. 아직 받기만 하고 쓰지 않는다. */
+  kakaoUxKey?: string;
+}) {
   const { locale, t: messages } = useI18n();
   const buttons = messages.share;
   const t = kind === "match" ? buttons.match : buttons;
@@ -100,6 +110,8 @@ export interface MatchShareBoxProps {
   title: string;
   /** 제목 아래 안내 한 줄. 연 궁합만 「다시 결제해야 해요」 안내를 넘긴다. */
   note?: string;
+  /** 서버가 넘기는 카카오 JavaScript 키. 아직 받기만 하고 지금의 `window.Kakao` 갈래를 그대로 쓴다(ADR-0060 6절). */
+  kakaoKey?: string | null;
 }
 
 /** 카카오 SDK 가운데 이 상자가 부르는 것만 적는다. SDK 는 이 앱이 불러오지 않아 없을 수 있다. */
