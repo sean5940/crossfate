@@ -64,6 +64,15 @@ superseded-by: null
 - 실패 13건의 testcase 이름 집합이 base 와 같다. 모두 TASK-1 몫 TC(001~007·009~014)다. 이 PR 이 새로 깨뜨린 것은 0건이다.
 - 인수 시험은 `createCloudflareReleaseTarget`·CLI 를 부르지 않는다(테스트 계획 4절).
 
+### 자율 리뷰 반영 (2026-12-02)
+
+- 고침: doctor 시험이 다섯 항목 문법만 봐서 의존 전달을 잡지 못했다. `doctorDeps` 에 넘어간 `previewDatabaseId` 와 권한 확인 결과를 단언하는 시험을 더했다. 다섯 항목 전부의 단언은 TASK-1 이 `checkDeployCredentials` 를 채운 뒤에 선다.
+- 고침: 배포 목록 정렬 시험이 이미 정렬된 입력만 써서 단순 뒤집기도 통과했다. 섞인 순서·시각 없음·같은 시각 경우를 더했다.
+- 고침: 권한 확인 API 요청에 10초 시간 제한을 걸었다.
+- 고침: 미리보기 D1 id 를 DB 이름으로 고르게 했다.
+- 고치지 않음(판정 요약에 적음): OAuth 로그인만으로는 권한 판정이 서지 않는 것, `_release_doctor` 표가 남는 것, 공용 옵션 `--epic`·`--env` 를 다른 하위 명령이 무시하는 것.
+- 고치지 않음: `deploymentHistory` 가 배포마다 `versions view` 를 차례로 부른다. 이 목록을 읽어 되돌릴 판을 고르는 코드는 TASK-1 몫이라 거기서 개수를 맞춘다.
+
 ### 확인한 권한 그룹 이름·배포 목록 출력 꼴 (V4)
 
 - 권한 그룹 이름: 무인 세션이라 Cloudflare 문서와 실제 토큰을 보지 못했다. TASK-0a 답과 같이 미확인이다. ADR 가정 이름을 `PERMISSION_GROUP_NAMES` 상수 한 곳에 뒀다.
