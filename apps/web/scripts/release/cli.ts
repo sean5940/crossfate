@@ -23,15 +23,17 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
 import { parseIsoWithOffset, systemClock } from "../../server/time.ts";
-import { createCloudflareReleaseTarget } from "./cloudflare-target.ts";
+import { createBrowserSmokeDriver } from "./browser-smoke-driver.ts";
+import { createCloudflareReleaseTarget, type CommandRunner } from "./cloudflare-target.ts";
 import { checkDeployCredentials, formatDoctor } from "./doctor.ts";
 import { runDevStage } from "./dev-stage.ts";
+import { createGitLog } from "./git-log.ts";
 import { createFileMigrationJournal, defaultJournalDir } from "./journal.ts";
-import { createBrowserSmokeDriver } from "./preview-smoke.ts";
+import { createGa4MeasurementSender } from "./measurement.ts";
 import { createProcessRunner } from "./process-runner.ts";
 import { runPromoteStage } from "./promote-stage.ts";
 import { redactSecrets } from "./redact.ts";
-import { runMigrateStep, runRelease } from "./run.ts";
+import { doctorDeps, readEnvProduction, runMigrateStep, runRelease, type ReleaseDeps } from "./run.ts";
 import { parseMigrationList, STAGES_CONTRACT, type StageDeps } from "./stages.ts";
 import type { ReleaseConfig } from "./types.ts";
 
@@ -97,10 +99,28 @@ function writeJson(path: string | undefined, record: unknown, env: Env): void {
   writeFileSync(path, redactSecrets(JSON.stringify(record, null, 2), env), "utf8");
 }
 
+/**
+ * ADR-0058 6절의 새 의존 다섯이다. 실행기가 아직 쓰지 않는다(TASK-1·2 가 잇는다).
+ * `previewDatabaseId` 는 아직 읽지 않아 null 이다(TASK-2).
+ */
+function releaseExtras(
+  runner: CommandRunner,
+  env: Env,
+): Pick<ReleaseDeps, "git" | "sender" | "readMigrationSql" | "readEnvFile" | "previewDatabaseId"> {
+  return {
+    git: createGitLog({ runner, cwd: REPO_ROOT }),
+    sender: createGa4MeasurementSender({ env, measurementEnvName: "GA4_MEASUREMENT_ID", fetch }),
+    readMigrationSql: (name) => Promise.resolve(readFileSync(`${WEB_DIR}migrations/${name}`, "utf8")),
+    readEnvFile: () => Promise.resolve(readEnvProduction()),
+    previewDatabaseId: null,
+  };
+}
+
 /** 바깥 세계와 이어진 의존을 만든다. `run`·`dev`·`promote` 가 같은 것을 쓴다. */
 function realDeps(config: ReleaseConfig, env: Env, log: (line: string) => void): StageDeps {
   const runner = createProcessRunner();
   return {
+    ...releaseExtras(runner, env),
     target: createCloudflareReleaseTarget({ runner, config, env, cwd: WEB_DIR }),
     smoke: createBrowserSmokeDriver(),
     probe: {
@@ -267,10 +287,10 @@ export async function main(
     const target = createCloudflareReleaseTarget({ runner, config, env, cwd: WEB_DIR });
 
     if (subcommand === "doctor") {
-      const result = await checkDeployCredentials(env, {
-        whoami: () => target.whoami(),
-        configAccountId: null,
-      });
+      const result = await checkDeployCredentials(
+        env,
+        doctorDeps({ target, configAccountId: null, config, previewDatabaseId: null }),
+      );
       for (const line of formatDoctor(result)) out(line);
       return result.ok ? 0 : 2;
     }
@@ -307,6 +327,7 @@ export async function main(
     const result = await runRelease(
       { mergeCommit, mergeCommitAt, declaredMigrations, humanApprovals },
       {
+        ...releaseExtras(runner, env),
         target,
         smoke: createBrowserSmokeDriver(),
         probe: {

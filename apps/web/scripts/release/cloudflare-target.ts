@@ -69,13 +69,16 @@ export function parseBookmark(stdout: string): string {
 interface ActiveVersion {
   versionId: string;
   percentage: number;
+  /** 배포의 `created_on` 이다. 칸이 없으면 빈 글이다. */
+  createdAt: string;
 }
 
-/** `wrangler deployments status --json` 에서 트래픽을 가장 많이 받는 버전 id 를 읽는다. */
+/** `wrangler deployments status --json` 에서 트래픽을 가장 많이 받는 버전 id 와 배포 시각을 읽는다. */
 function parseActiveVersion(stdout: string): ActiveVersion {
   const parsed = extractJson(stdout);
   if (parsed !== null && typeof parsed === "object" && !Array.isArray(parsed)) {
-    const versions = (parsed as { versions?: unknown }).versions;
+    const { versions, created_on: createdOn } = parsed as { versions?: unknown; created_on?: unknown };
+    const createdAt = typeof createdOn === "string" ? createdOn : "";
     if (Array.isArray(versions)) {
       let best: ActiveVersion | null = null;
       for (const item of versions) {
@@ -83,12 +86,19 @@ function parseActiveVersion(stdout: string): ActiveVersion {
         const record = item as { version_id?: unknown; percentage?: unknown };
         if (typeof record.version_id !== "string") continue;
         const percentage = typeof record.percentage === "number" ? record.percentage : 0;
-        if (best === null || percentage > best.percentage) best = { versionId: record.version_id, percentage };
+        if (best === null || percentage > best.percentage) best = { versionId: record.version_id, percentage, createdAt };
       }
       if (best !== null) return best;
     }
   }
   throw new Error("운영 활성 배포를 읽지 못했다");
+}
+
+/** 권한 정책에서 계정의 Workers 쓰기·D1 쓰기 권한을 읽는다. 스텁이라 늘 거짓이다(TASK-2 가 이름표를 채운다). */
+export function permissionsFromPolicies(policies: unknown, accountId: string): { workersWrite: boolean; d1Write: boolean } {
+  void policies;
+  void accountId;
+  return { workersWrite: false, d1Write: false };
 }
 
 /**
@@ -135,6 +145,8 @@ export function createCloudflareReleaseTarget(options: {
   env: Readonly<Record<string, string | undefined>>;
   cwd: string;
   http?: HttpGet;
+  /** 권한 정책·배포 목록 API 를 부를 fetch 다(ADR-0058 6절). 스텁 메서드가 아직 쓰지 않는다. 기본은 전역 `fetch` 다. */
+  fetch?: typeof fetch;
 }): ReleaseTarget {
   const { runner, config, env, cwd } = options;
   const http: HttpGet = options.http ?? ((url, init) => fetch(url, init));
@@ -158,10 +170,20 @@ export function createCloudflareReleaseTarget(options: {
     const status = await wrangler(["deployments", "status", "--json"]);
     if (status.code !== 0) throw new Error(`운영 활성 배포를 읽지 못했다: ${lastMessage(status)}`);
     const active = parseActiveVersion(status.stdout);
-    return { versionId: active.versionId, commit: await readVersionTag(active.versionId) };
+    return { versionId: active.versionId, commit: await readVersionTag(active.versionId), createdAt: active.createdAt };
   }
 
   return {
+    checkPermissions() {
+      // 스텁이다. 판정이 서지 않으면 false 라는 계약대로 둘 다 거짓이다(TASK-2).
+      return Promise.resolve({ workersWrite: false, d1Write: false, method: "unknown" as const });
+    },
+
+    deploymentHistory() {
+      // 스텁이다(TASK-2).
+      return Promise.resolve([]);
+    },
+
     async whoami() {
       try {
         const result = await wrangler(["whoami"]);

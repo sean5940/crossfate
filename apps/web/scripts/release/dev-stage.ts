@@ -13,7 +13,7 @@
 import { checkDeployCredentials, formatDoctor } from "./doctor.ts";
 import { evaluateSmoke, SMOKE_CHECK_LABELS_KO } from "./preview-smoke.ts";
 import { redactSecrets } from "./redact.ts";
-import { readEnvProduction, REQUIRED_BUILD_ENV, type ReleaseDeps } from "./run.ts";
+import { doctorDeps, readEnvProduction, REQUIRED_BUILD_ENV, type ReleaseDeps } from "./run.ts";
 import {
   errorText,
   redactRecord,
@@ -69,7 +69,7 @@ export async function runDevStage(input: DevStageInput, deps: ReleaseDeps): Prom
 
   try {
     // 1 사전 점검. 자격과 운영 Worker 의 버전 미리보기 주소가 꺼져 있는지 본다(아무것도 올리기 전에).
-    const doctor = await checkDeployCredentials(deps.env, { whoami: () => target.whoami(), configAccountId: deps.configAccountId });
+    const doctor = await checkDeployCredentials(deps.env, doctorDeps(deps));
     if (!doctor.ok) {
       for (const line of formatDoctor(doctor)) deps.log(secure(line));
       throw halt("doctor", `빠진 항목: ${doctor.missing.join(", ")}`, 2);
