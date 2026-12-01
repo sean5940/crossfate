@@ -2,14 +2,14 @@
 ---
 doc-type: design-doc
 template-version: design-doc/v1.0
-created: 2026-12-01
-last-reviewed: 2026-12-01
+created: 2026-12-02
+last-reviewed: 2026-12-02
 status: active
 project: crossfate
 stack: null
 epic-key: three-js-bucket
 input-docs:
-  - epics/three-js-bucket/approvals/DESIGN-three-js-bucket@1b888f7f223ff6d230cbfc3fe4b9a52350e54b8d.md
+  - epics/three-js-bucket/approvals/DESIGN-three-js-bucket@0e8f994f0b8a95bbe2d79a62ec206ad4e4ad639f.md
   - epics/three-js-bucket/approvals/PRD-three-js-bucket@f2f0ec60b58c112c6eab20ba97fa1a6a0eb11c99.md
 related: []
 supersedes: null
@@ -25,7 +25,7 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 | 단계 | 승인 ID | 승인 blob | 승인 기록 |
 |---|---|---|---|
 | S2 | PRD-three-js-bucket | f2f0ec60b58c112c6eab20ba97fa1a6a0eb11c99 | epics/three-js-bucket/approvals/PRD-three-js-bucket@f2f0ec60b58c112c6eab20ba97fa1a6a0eb11c99.md |
-| S3 | DESIGN-three-js-bucket | 1b888f7f223ff6d230cbfc3fe4b9a52350e54b8d | epics/three-js-bucket/approvals/DESIGN-three-js-bucket@1b888f7f223ff6d230cbfc3fe4b9a52350e54b8d.md |
+| S3 | DESIGN-three-js-bucket | 0e8f994f0b8a95bbe2d79a62ec206ad4e4ad639f | epics/three-js-bucket/approvals/DESIGN-three-js-bucket@0e8f994f0b8a95bbe2d79a62ec206ad4e4ad639f.md |
 
 ## 2. S2 대상 파일
 
@@ -38,7 +38,7 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 | Product 경로 | blob |
 |---|---|
 | DESIGN.md | b7e0bfdc3de49b3c85e9603098d7058bebc50520 |
-| decisions/adr/0057-three-bucket-lazy-scene.md | cc67dd6b8034d7aab9d47d2822c78ba458201dc2 |
+| decisions/adr/0057-three-bucket-lazy-scene.md | 5fe04d4e968e9d274af7a399ff63ff09e82380c1 |
 | decisions/uxdr/0039-calm-draw-screens.md | 6a9cddfe5f1c8d56f93d5fd6e0926fe70186d30b |
 | decisions/uxdr/0047-service-name-line.md | e074fcf89575b15f114b0c0c07d8e889a3becadb |
 | decisions/uxdr/0052-draw-motion.md | e7441909574e30f9e2e91600488400438d881419 |
@@ -46,7 +46,7 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 | epics/three-js-bucket/analytics-spec.md | 7ae486909986c02d24b7316ccd235b6c2903511c |
 | epics/three-js-bucket/criteria.json | 6301f5489f88d63dad3249c8914a1d70fa8626a1 |
 | epics/three-js-bucket/release.json | 1156f69bddf5e2850776dc90a19b4684dac012c1 |
-| epics/three-js-bucket/test-plan.md | 9fa0621d5d2c11e8564361cb435e63fb53b4b978 |
+| epics/three-js-bucket/test-plan.md | 872561df9a6562622066f47b8b0106c17e1c4741 |
 | epics/three-js-bucket/ux/analysis.md | f90e6e68e1748c99a3602ba009de1c57a17534d2 |
 | epics/three-js-bucket/ux/flows.json | 3af56fa55febe5b6dd2f423457063b08ddb6b886 |
 | epics/three-js-bucket/ux/keys.md | 069bc4171c4be01a8d14d7e58f9000d6fcfb0efe |

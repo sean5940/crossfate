@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-12-01
 last-reviewed: 2026-12-01
-status: todo
+status: done
 epic-key: three-js-bucket
 task-id: TASK-0d
 deps: [TASK-0a]
@@ -21,6 +21,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-three-js-bucket-TASK-0d-f08632290558
 ---
 
 # TASK-0d: 안내 기준 파일을 B 에서 뽑고 운영 빌드 시험 도움과 테스트 계획의 자동 TC 열하나를 인수 테스트로 쓴다

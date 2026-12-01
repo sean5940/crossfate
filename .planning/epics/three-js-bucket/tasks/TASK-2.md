@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-12-01
 last-reviewed: 2026-12-01
-status: todo
+status: dropped
 epic-key: three-js-bucket
 task-id: TASK-2
 deps: [TASK-0m, TASK-1]
@@ -59,3 +59,9 @@ TASK-1 이 `omikuji_draw` 허용 키에 `render` 를 더하면 그 키 넷을 �
 - (4) 갈래는 ADR-0057 7절 셋 밖이다. 테스트 계획 N절 상류 확인 요청 첫째의 권고 (a) 다(이벤트 총수 단언에서 `omikuji_render` 를 빼고 견준다). 사람이 S4a 승인 전에 다른 답을 고르지 않았으면 이 갈래로 진행하고 「판정 요약」 에 파일·줄과 함께 적는다. 근거는 테스트 계획 N절과 ADR-0057 2.3(뽑기 화면을 열 때마다 `omikuji_render` 가 한 번 나간다)이다.
 - 세 갈래로 고칠 수 없는 red 는 고치지 않는다. 파일·시험 이름·실패 단언을 「판정 요약」 의 발견 목록에 적고 진행한다(ADR-0057 7절 「셋으로 고칠 수 없으면 고치지 않고 발견 목록에 적는다」). 발견이 TC-011 의 `DIRS`(`epic-20261119-i2`) 안이면 V1 이 서지 않으므로 그때만 `needs_human` 으로 끝낸다.
 - jsdom 에는 `WebGL2RenderingContext` 가 없어 앞 증분 시험의 뽑기 화면은 `svg_only` 로 그려지고 마운트 때 `omikuji_render`(`svg_only`)가 한 번 나간다. 동의가 `granted` 인 시험에서만 GA4 대역에 보인다.
+
+### blocked 사유 (2026-12-02)
+
+멈춘 이유: 워커가 사람 판단이 필요하다고 멈췄다 (`needs_human`)
+재개 조건: 워커 로그·PR 본문에 남긴 질문의 답을 정한 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=needs_human · 워커가 적은 이유: 멈춘 이유: TC-011 디렉터리 안 기준선 red 셋(i2-001 앱 색 리터럴, i2-014·015 연출 시각)과 값 표 render 값이 ADR-0057 7절 세 갈래로 고칠 수 없어 V1 이 서지 않음 (draft PR https://github.com/sean5940/crossfate/pull/971) · 세션 f2d8cbb7-fdc1-41d1-b258-50f76ccde4e5 · 기록: ultra_run_one (2026-12-02)

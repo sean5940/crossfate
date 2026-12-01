@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-12-01
 last-reviewed: 2026-12-01
-status: todo
+status: done
 epic-key: three-js-bucket
 task-id: TASK-1
 deps: [TASK-0m]
@@ -23,6 +23,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-three-js-bucket-TASK-1-761f3251d955
 ---
 
 # TASK-1: 판 정하기·상태 기계·이벤트와 3D 장면·넘겨받기·물러서기를 두어 산통 자리를 three.js 판이 넘겨받게 한다

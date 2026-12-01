@@ -1,9 +1,9 @@
 ---
 doc-type: product-ref
 product-project: crossfate
-product-commit: 8b822a61696401b314bf08d65b40b82f047d674d
-approval: INDEX-three-js-bucket@e95be90d00e95c92ab0394b36fbe78ba07eb4a70
-approved-at: 2026-12-01T19:37:58+09:00
+product-commit: 360501d6a54452c1a5a1763cae5e9d0bae06b80b
+approval: INDEX-three-js-bucket@7a8884ff8327e9a074f242d048f4b52699e5c190
+approved-at: 2026-12-02T02:03:08+09:00
 ---
 
 # three-js-bucket Product 참조
