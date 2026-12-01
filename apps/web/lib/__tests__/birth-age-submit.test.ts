@@ -37,7 +37,7 @@ beforeEach(() => {
   vi.setSystemTime(new Date("2026-11-20T12:00:00+09:00"));
   let seq = 0;
   saveReading.mockImplementation(async () => ({ id: `r${++seq}` }));
-  saveMatch.mockImplementation(async () => ({ id: "m1" }));
+  saveMatch.mockImplementation(async () => ({ kind: "created", matchId: "m1", partnerId: "r1" }));
 });
 
 afterEach(() => {
@@ -79,7 +79,7 @@ describe("기본 설정에서 생년월일 제출", () => {
   it("ko 폼으로 궁합을 만들 때 만 13세 날짜는 결과가 된다", async () => {
     const result = await submitMatch(form({ locale: "ko", inviterId: "inv", date: BORN_AGE_13_KO, time: "10:00" }));
 
-    expect(result).toEqual({ ok: true, id: "m1", path: "/match/m1" });
+    expect(result).toEqual({ ok: true, id: "m1", path: "/match/m1", created: true });
   });
 });
 

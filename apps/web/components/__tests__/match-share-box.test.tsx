@@ -37,10 +37,10 @@ afterEach(() => {
   for (const restore of restores.splice(0).reverse()) restore();
 });
 
-function renderBox(): void {
+function renderBox(kakaoKey: string | null = null): void {
   render(
     <I18nProvider locale="ko" messages={pickClientMessages(getMessages("ko").ui)}>
-      <MatchShareBox state="locked" url={MATCH_PATH} title="상대에게 이 궁합 보내기" />
+      <MatchShareBox state="locked" url={MATCH_PATH} title="상대에게 이 궁합 보내기" kakaoKey={kakaoKey} />
     </I18nProvider>,
   );
 }
@@ -64,19 +64,33 @@ it("링크 복사를 누르면 지금 주소의 origin 을 붙인 궁합 주소�
   expect(writeText.mock.calls).toEqual([[tagShareUrl("https://crossfate.app/match/m-abc", "copy")]]);
 });
 
-it("카카오 SDK 가 없는 브라우저에는 카카오톡 버튼이 없다", () => {
+it("카카오 키가 없으면 SDK 가 있어도 카카오톡 버튼이 없다", async () => {
+  override(window, "Kakao", { isInitialized: () => true, init: vi.fn(), Share: { sendDefault: vi.fn() } });
   renderBox();
+  await act(async () => {});
   expect(screen.queryByRole("button", { name: "카카오톡으로 보내기" })).toBeNull();
 });
 
-it("카카오 SDK 가 있는 브라우저에서 카카오톡 버튼을 누르면 궁합 주소로 스크랩 공유를 부른다", () => {
-  const sendScrap = vi.fn();
-  override(window, "Kakao", { Share: { sendScrap } });
-  renderBox();
+it("키가 있고 SDK 가 준비되면 카카오톡 버튼을 누를 때 표지 없는 궁합 주소로 feed 공유를 부른다", async () => {
+  const sendDefault = vi.fn();
+  const init = vi.fn();
+  override(window, "Kakao", { isInitialized: () => false, init, Share: { sendDefault } });
+  renderBox("k-test");
 
-  fireEvent.click(screen.getByRole("button", { name: "카카오톡으로 보내기" }));
+  const button = await screen.findByRole("button", { name: "카카오톡으로 보내기" });
+  fireEvent.click(button);
 
-  expect(sendScrap.mock.calls).toEqual([[{ requestUrl: tagShareUrl("https://crossfate.app/match/m-abc", "kakao") }]]);
+  expect(init.mock.calls).toEqual([["k-test"]]);
+  expect(sendDefault).toHaveBeenCalledTimes(1);
+  const url = "https://crossfate.app/match/m-abc";
+  expect(sendDefault.mock.calls[0]?.[0]).toEqual({
+    objectType: "feed",
+    content: {
+      title: "상대에게 이 궁합 보내기",
+      imageUrl: `${url}/opengraph-image`,
+      link: { mobileWebUrl: url, webUrl: url },
+    },
+  });
 });
 
 it("기기 공유가 없는 브라우저에는 다른 앱으로 보내기 버튼이 없다", () => {

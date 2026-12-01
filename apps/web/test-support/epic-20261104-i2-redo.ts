@@ -9,6 +9,7 @@ import { uxKeyGL } from "@/components/global-launch/ux-key";
 import { InviteFormClient, type InviteFormClientProps, type InviteSubmitResult } from "@/components/invite/InviteFormClient";
 import { getInviteFormMessages } from "@/components/invite/InvitePageBody";
 import { withI18nProvider } from "@/components/open-step/refund-policy-page";
+import { getMessages } from "@/i18n/messages";
 
 import { fixtureDb } from "./epic-20261104/fixtures";
 
@@ -54,6 +55,8 @@ export function inviteClientElementForTest(input: {
   const form = createElement(BirthForm, {
     submitLabel: messages.submit,
     defaultCountry: "KR",
+    // 초대 페이지처럼 저장 실패 문구를 넘긴다.
+    storeErrorText: getMessages("ko").ui.invite.submitStoreError,
     uxKeys: {
       form: formUxKey("06", "invite_form"),
       field: formUxKey("06", "birth_field"),

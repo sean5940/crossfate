@@ -213,7 +213,8 @@
     "partnerTitle": "Ngày sinh của người được mời",
     "partnerLead": "Nếu bạn được mời, hãy nhập ngày sinh của chính bạn vào đây. Nhập xong, người mời cũng sẽ xem được kết quả hợp đôi của hai người.",
     "submit": "Xem hợp đôi",
-    "partnerNickname": "Biệt danh người được mời"
+    "partnerNickname": "Biệt danh người được mời",
+    "submitStoreError": "Chưa tạo được kết quả hợp đôi. Thông tin bạn nhập vẫn còn, hãy bấm lại nhé."
   },
   "inviteLink": {
     "title": "Link gửi cho người ấy",
