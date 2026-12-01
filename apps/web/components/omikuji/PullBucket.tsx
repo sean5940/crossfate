@@ -2,15 +2,19 @@
 
 /**
  * 산통 그림이다 (UXDR-0039, DESIGN.md 「뽑기 화면의 차분한 판」 산통 줄). 먹 한 색의 선 그림이고 장식이라 읽지 않는다.
- * 곧은 옆선의 통에 가는 띠 둘을 두르고 산가지 일곱을 꽂는다. `pull`·`done` 단계에서는 가운데 산가지가 52px 올라온 막대로 바뀌고 그 끝 16px 만 gold-soft 다.
- * 그림 단위 하나가 CSS 1px 이다(viewBox 112×160, h-40 w-28). 막대는 처음부터 올라온 높이에 그린다.
- * 기울임·올라옴은 globals.css 의 `.bucket-*` 키프레임으로 주고 `data-motion="full"` 일 때만 건다.
- * 움직임 값은 `STAGE_MOTION` 에서 CSS 변수로 넘겨 숫자를 두 곳에 적지 않는다.
+ * 곧은 옆선의 통에 가는 띠 둘을 두르고 산가지 일곱을 꽂는다. `pull`·`done` 단계에서는 가운데 산가지가 뽑히는 막대로 바뀌고 그 끝 16px 만 gold-soft 다.
+ * 그림 단위 하나가 CSS 1px 이다(viewBox 112×160, h-40 w-28).
+ *
+ * 흔드는 동안의 기울기는 패널이 ref 로 이 Key 요소에 인라인 `transform` 을 쓰고 여기 둔 전이가 따라간다(ADR-0056 2.1).
+ * 확정 뒤 흔들림은 globals.css 의 `.bucket-body` 키프레임이 `--shake-angle` 을 읽어 `data-motion="full"` 일 때만 건다(ADR-0056 2.2).
+ * 막대는 통 속 원래 자리에 그리고 `pull` 이 되면 `STICK_PULL_KEYFRAMES` 로 한 번 올린다(ADR-0056 2.3).
+ * 움직임 줄이기이거나 `animate` 가 없는 브라우저면 막대를 선 자리(`STICK_STAND_TRANSFORM`)에 바로 둔다.
  */
 
-import type { CSSProperties, JSX } from "react";
+import { forwardRef, useLayoutEffect, useRef, type CSSProperties } from "react";
 import { CALM_WRAP } from "./calm";
-import { PULL_EASING, STAGE_MOTION, type DrawStage, type StageMotion } from "./draw-stage";
+import { STAGE_MOTION, STICK_PULL_KEYFRAMES, STICK_PULL_TIMING, STICK_STAND_TRANSFORM, type DrawStage, type StageMotion } from "./draw-stage";
+import { TILT_MOTION } from "./shake-tilt";
 import { uxKeyE20261119I2 } from "./ux-key";
 
 const LINE = "var(--color-text)";
@@ -29,23 +33,38 @@ const STICKS: readonly { x: number; top: number }[] = [
 const STICK_WIDTH = 4;
 const STICK_BOTTOM = 100;
 const TIP = 16;
-/** 올라온 막대의 윗끝 y 와 길이다. 길이에 통 안에 잠긴 몫까지 넣어 올라와도 막대 아래가 통 입 안에 남는다. */
-const PULLED_TOP = PULLED_STICK.top - STAGE_MOTION.PULL_RISE_PX;
-const PULLED_LENGTH = 88;
+/**
+ * 뽑히는 막대의 길이다. 통 속 자리(윗끝 58)에서 아래 끝이 통 바닥(152) 안에 숨고,
+ * 가장 높이 튀어 오른 58px 에서도 아래 끝이 통 입 앞 테두리(90) 아래에 남는다.
+ */
+const PULLED_LENGTH = 92;
 
-const motionVars = {
-  "--bucket-angle": `${STAGE_MOTION.SHAKE_ANGLE_DEG}deg`,
-  "--bucket-period": `${STAGE_MOTION.SHAKE_PERIOD_MS}ms`,
-  "--bucket-jolt": `${STAGE_MOTION.SHAKE_JOLT_PX}px`,
-  "--bucket-rise": `${STAGE_MOTION.PULL_RISE_PX}px`,
-  "--bucket-rise-time": `${STAGE_MOTION.PULL_RISE_MS}ms`,
-  "--bucket-ease": PULL_EASING,
-} as CSSProperties;
-
-export function PullBucket({ stage, motion }: { stage: DrawStage; motion: StageMotion }): JSX.Element {
+export const PullBucket = forwardRef<HTMLDivElement, { stage: DrawStage; motion: StageMotion; shakeAngleDeg: number }>(function PullBucket(
+  { stage, motion, shakeAngleDeg },
+  ref,
+) {
   const pulled = stage === "pull" || stage === "done";
+  const pulling = stage === "pull";
+  const stickRef = useRef<SVGGElement>(null);
+
+  // 막대 단계가 된 커밋 뒤 첫 칠하기 전에 한 번 올린다. 끝난 뒤에는 fill forwards 로 선 자리에 남는다.
+  useLayoutEffect(() => {
+    const stick = stickRef.current;
+    if (!pulling || motion !== "full" || stick === null) return;
+    if (typeof stick.animate === "function") stick.animate([...STICK_PULL_KEYFRAMES], STICK_PULL_TIMING);
+    else stick.style.transform = STICK_STAND_TRANSFORM;
+  }, [pulling, motion]);
+
+  const style = {
+    "--shake-angle": `${shakeAngleDeg}deg`,
+    "--bucket-period": `${STAGE_MOTION.SHAKE_PERIOD_MS}ms`,
+    "--bucket-jolt": `${STAGE_MOTION.SHAKE_JOLT_PX}px`,
+    transformOrigin: TILT_MOTION.PIVOT,
+    ...(motion === "full" ? { transition: `transform var(--tilt-follow, ${TILT_MOTION.FOLLOW_MS}ms) ease-out` } : {}),
+  } as CSSProperties;
+
   return (
-    <div data-ux-key={uxKeyE20261119I2("01", "bucket")} aria-hidden="true" data-stage={stage} data-motion={motion} style={motionVars} className={`${CALM_WRAP} flex justify-center`}>
+    <div ref={ref} data-ux-key={uxKeyE20261119I2("01", "bucket")} aria-hidden="true" data-stage={stage} data-motion={motion} style={style} className={`${CALM_WRAP} flex justify-center`}>
       <svg viewBox="0 0 112 160" className="h-40 w-28 max-w-full" fill="none" strokeLinecap="round" strokeLinejoin="round">
         <ellipse cx="56" cy="153" rx="32" ry="4" fill={LINE} fillOpacity="0.1" />
         <g className="bucket-body">
@@ -66,9 +85,13 @@ export function PullBucket({ stage, motion }: { stage: DrawStage; motion: StageM
             ),
           )}
           {pulled && (
-            <g data-ux-key={uxKeyE20261119I2("01", "pulled_stick")} className="bucket-pulled">
-              <rect x={PULLED_STICK.x - STICK_WIDTH / 2} y={PULLED_TOP} width={STICK_WIDTH} height={PULLED_LENGTH} rx="1" fill="var(--color-ink-soft)" stroke={LINE} strokeWidth="1.2" />
-              <rect x={PULLED_STICK.x - STICK_WIDTH / 2} y={PULLED_TOP} width={STICK_WIDTH} height={TIP} rx="1" fill="var(--color-gold-soft)" stroke={LINE} strokeWidth="1.2" />
+            <g
+              ref={stickRef}
+              data-ux-key={uxKeyE20261119I2("01", "pulled_stick")}
+              style={motion === "reduced" ? { transform: STICK_STAND_TRANSFORM } : undefined}
+            >
+              <rect x={PULLED_STICK.x - STICK_WIDTH / 2} y={PULLED_STICK.top} width={STICK_WIDTH} height={PULLED_LENGTH} rx="1" fill="var(--color-ink-soft)" stroke={LINE} strokeWidth="1.2" />
+              <rect x={PULLED_STICK.x - STICK_WIDTH / 2} y={PULLED_STICK.top} width={STICK_WIDTH} height={TIP} rx="1" fill="var(--color-gold-soft)" stroke={LINE} strokeWidth="1.2" />
             </g>
           )}
           <path d="M30 84a26 6 0 0 0 52 0v62a26 6 0 0 1 -52 0z" fill="var(--color-card)" stroke={LINE} strokeWidth="1.4" />
@@ -77,4 +100,4 @@ export function PullBucket({ stage, motion }: { stage: DrawStage; motion: StageM
       </svg>
     </div>
   );
-}
+});
