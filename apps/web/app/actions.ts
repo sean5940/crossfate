@@ -35,6 +35,8 @@ export interface FormState {
   rejectCode?: UnlockCheckoutRejectCode;
   /** 있으면 브라우저가 이 주소로 옮겨 간다. 기간 상품 결제 확인이 산 기간의 상세 자리를 싣는다. */
   redirectTo?: string;
+  /** 초대 제출이 저장소 오류나 연결 끊김으로 실패했다. 폼이 값을 지킨 채 다시 내라는 알림을 보인다. */
+  storeError?: boolean;
 }
 
 /** 기간 상품(week-deep·year-deep) 결제 확인 성공 때 `confirmPayment` 가 돌려주는 값이다. 키는 `redirectTo` 하나다. */
@@ -264,11 +266,19 @@ export async function confirmPayment(input: {
  *
  * 초대한 쪽은 이미 저장돼 있으므로 아이디만 받아 짝을 짓는다.
  * 옮겨 가기는 브라우저가 `invite_submit` 을 보낸 뒤 하므로 여기서는 redirect 하지 않고 궁합 주소를 돌려준다.
+ * 같은 입력으로 이미 만든 궁합이면 `created: false` 로 그 주소를 돌려준다.
+ * 저장소가 실패하면 던지지 않고 `storeError` 상태를 돌려줘 폼이 넣은 값을 지킨 채 알림을 보이게 한다(ADR-0060 2.2).
  */
 export async function createMatch(
   formData: FormData,
-): Promise<{ ok: true; matchPath: string } | { ok: false; state: FormState }> {
-  const submitted = await submitMatch(formData);
+): Promise<{ ok: true; matchPath: string; created: boolean } | { ok: false; state: FormState }> {
+  let submitted: Awaited<ReturnType<typeof submitMatch>>;
+  try {
+    submitted = await submitMatch(formData);
+  } catch (error) {
+    console.error("초대 궁합을 저장하지 못했다", error);
+    return { ok: false, state: { storeError: true } };
+  }
   if (!submitted.ok) return { ok: false, state: { error: submitted.error, errorField: submitted.errorField } };
-  return { ok: true, matchPath: submitted.path };
+  return { ok: true, matchPath: submitted.path, created: submitted.created !== false };
 }
