@@ -157,6 +157,20 @@ describe("captureOutgoingShares 의 카카오 문맥", () => {
     expect({ kakao: "Kakao" in window, key: kakaoJsKey() }).toEqual({ kakao: false, key: null });
   });
 
+  it("restore 는 대역을 달기 전에 있던 키와 Kakao 를 그대로 되살린다", () => {
+    const outer = withKakaoKeyForTest("앞-키");
+    cleanups.push(outer);
+    const previousKakao = { Share: {} };
+    Object.defineProperty(window, "Kakao", { configurable: true, writable: true, value: previousKakao });
+    cleanups.push(() => {
+      delete (window as unknown as Record<string, unknown>).Kakao;
+    });
+
+    captureOutgoingShares(window, { kakao: "ready" }).restore();
+
+    expect({ key: kakaoJsKey(), kakao: kakaoOnWindow() === (previousKakao as unknown) }).toEqual({ key: "앞-키", kakao: true });
+  });
+
   it("옵션 없이 불러도 ready 와 같다", () => {
     const capture = captureOutgoingShares(window);
     cleanups.push(() => capture.restore());
