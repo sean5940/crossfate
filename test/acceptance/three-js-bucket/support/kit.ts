@@ -8,12 +8,15 @@
  * - `renderSeq(calls)`: 「렌더 열」 이다. `omikuji_render` 이벤트의 `render` 값을 나간 차례로 낸다.
  * - `carried(params)`: 「실은 값」 이다. gtag 제어 키와 공통 전송 문맥 키(`GA4_BASE_PARAMS`)를 뺀 나머지다.
  * - `advanceToHandover(slot)`: 「넘겨받기까지 앞당김」 이다. `webgl` 이 된 시각(없으면 null)을 낸다.
+ * - `shownBy(isBucketShown, el)`: 「보임 판정」 에 「문서에 없으면 안 보임」 을 더한 것이다.
+ * - `panelElement(remaining)`: 「다시 그리기」 에 넘길 같은 props 의 패널 요소다.
  * - `mulberry32(seed)`·`median(xs)`·`memoryStorage()`.
  */
 
 import { act } from "@testing-library/react";
 import { vi } from "vitest";
 
+import { React } from "../../../../integration_test/acceptance/open-to-unlock/support/web-modules";
 import { installMatchMedia } from "../../epic-20261119/support/kit";
 import type { GtagCall } from "../../epic-20261119/support/kit";
 
@@ -22,8 +25,9 @@ export const CONTROL_KEYS = ["transport_type", "event_callback", "event_timeout"
 /** 공통 전송(`send()`)이 모든 이벤트에 붙이는 문맥 키다(`GA4_BASE_PARAMS`). 실은 값에서 뺀다. */
 export const CONTEXT_KEYS = ["page_location", "page_referrer", "page_title"] as const;
 
-export const loadSceneMock = vi.fn<() => Promise<unknown>>(() => new Promise(() => {}));
-export const canUseWebGL2Mock = vi.fn<(doc?: Document, win?: Window) => boolean>(() => false);
+import { canUseWebGL2Mock, loadSceneMock } from "./scene-mocks";
+
+export { canUseWebGL2Mock, loadSceneMock };
 
 /** 장면 대역 `fake.load` 를 부르도록 꽂는다. */
 export function useScene(fake: { load: () => Promise<unknown> }): void {
@@ -103,6 +107,23 @@ export async function advanceToHandover(renderOf: () => string | null, opts: { f
   }
   if (reached !== null) await step(opts.handoverMs + opts.frame);
   return reached;
+}
+
+/** 테스트 계획 1절 「보임 판정」: 요소가 없으면 보이지 않는 것으로 친다. 있으면 `isBucketShown` 이다. */
+export function shownBy(isShown: (el: HTMLElement) => boolean, el: Element | null): boolean {
+  return el !== null && el.isConnected && isShown(el as HTMLElement);
+}
+
+
+/**
+ * `renderPanel({ remaining })` 가 그리는 것과 같은 props 의 패널 요소다. 렌더 결과의 `rerender` 에 넘겨 「다시 그리기」 를 한다.
+ * 같은 형의 요소라 React 가 상태를 그대로 둔다.
+ */
+export async function panelElement(remaining: number): Promise<ReturnType<typeof React.createElement>> {
+  const { OmikujiDrawPanel } = await import("@/components/omikuji/OmikujiDrawPanel");
+  const { OMIKUJI_DRAW_COPY_KO } = await import("@/components/omikuji/copy");
+  const { OMIKUJI_DRAWS_ENDPOINT } = await import("@/server/omikuji/handle-draw");
+  return React.createElement(OmikujiDrawPanel, { remaining, lastResultPath: null, copy: OMIKUJI_DRAW_COPY_KO, endpoint: OMIKUJI_DRAWS_ENDPOINT });
 }
 
 /** 시드 난수 mulberry32 다. */

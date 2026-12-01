@@ -11,6 +11,8 @@ import { fakeBucketSceneModule, isBucketShown, seedRenderArm } from "@/test-supp
 
 import { mulberry32, memoryStorage } from "./support/kit";
 
+vi.mock("server-only", async () => (await import("../epic-20261119/support/modules")).serverOnlyModule);
+vi.mock("@/node_modules/server-only/index.js", async () => (await import("../epic-20261119/support/modules")).serverOnlyModule);
 vi.mock("@/lib/__tests__/sqliteD1", async () => (await import("../epic-20261119/support/modules")).sqliteD1NodeOnlyModule);
 
 afterEach(() => {
@@ -42,5 +44,10 @@ describe("env: three-js-bucket jsdom 갈래", () => {
     const a = mulberry32(20261201);
     const b = mulberry32(20261201);
     expect([a(), a(), a()]).toEqual([b(), b(), b()]);
+    // TC-006 이 쓰는 씨의 첫 1,000개가 반 경계로 고르게 갈리는지(시험 도구 성질)
+    const c = mulberry32(20261201);
+    const low = Array.from({ length: 1000 }, () => c()).filter((v) => v < 0.5).length;
+    expect(low).toBeGreaterThanOrEqual(450);
+    expect(low).toBeLessThanOrEqual(550);
   });
 });
