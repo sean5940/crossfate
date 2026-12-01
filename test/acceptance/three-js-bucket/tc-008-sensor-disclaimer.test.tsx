@@ -251,7 +251,6 @@ describe("TC-three-js-bucket-008 센서 값과 안내·동의 보존", () => {
     freshDocument();
     enter3dContext(fake, (arm) => seedRenderArm(arm));
     const now = await dumpOmikujiDisclaimerBaseline();
-    const scenesAfterDump = fake.scenes.length;
 
     const soft = softChecks();
     soft.check("(1)", () => {
@@ -274,7 +273,6 @@ describe("TC-three-js-bucket-008 센서 값과 안내·동의 보존", () => {
     });
     soft.check("(5) 장면", () => {
       expect(scenesBeforeDump, "(5) 뽑은 화면에서 만든 장면 수").toBeGreaterThanOrEqual(1);
-      expect(scenesAfterDump, "(5) 덤프 뒤 장면 수").toBeGreaterThanOrEqual(scenesBeforeDump);
     });
     soft.check("(5) 안내", () => {
       expect({ disclaimer: fold(now.drawScreen.disclaimer), consentChoices: now.drawScreen.consentChoices }, "(5) 뽑기 화면 안내 글·선택지").toEqual({

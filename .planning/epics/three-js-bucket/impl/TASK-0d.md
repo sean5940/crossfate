@@ -87,6 +87,9 @@ epic 뿌리(`origin/epic/three-js-bucket` eff9f1f0)에서 `corepack pnpm test te
 
 ## N. Notes
 
-- 시험 위치·Key·값 표는 테스트 계획 1절을 각 TC 파일 안 독립 상수로 옮겼다. 구현 상수를 기대값으로 import 하지 않았다. 예외는 TC-001 (4) 의 `OMIKUJI_GRADES.indexOf(g)` 다. 테스트 계획 원문이 그 심볼로 적었다.
+- 시험 위치·Key·값 표는 테스트 계획 1절을 각 TC 파일 안 독립 상수로 옮겼다. 구현 상수를 기대값으로 import 하지 않았다. 예외는 TC-001 (4) 의 `OMIKUJI_GRADES.indexOf(g)` 다. 테스트 계획 원문이 그 심볼로 적었다. 입력으로만 부르는 상수는 있다: `SHAKE_TARGET_BASE`(TC-001·008·010 흔들기 횟수)와 `panelElement` 의 `OMIKUJI_DRAW_COPY_KO`·`OMIKUJI_DRAWS_ENDPOINT` 다.
+- 리뷰 반영: `web-server.ts` 빌드 잠금에 pid 를 적어 죽은 프로세스의 잠금을 걷는다. `next start` 는 SIGTERM 5초 뒤 SIGKILL 로 끝내고 신호로 끝날 때도 걷는다. TC-008 의 늘 참인 「덤프 뒤 장면 수」 단언을 지웠다. TC-002 는 스크립트 응답이 200 인지 먼저 본다.
+- TC-011 red 를 B 에서 다시 재지는 않았다. epic 뿌리 기준선과 실패 이름이 같다는 것까지만 확인했다.
 - 제한 시간은 TC-002·005 600000ms, TC-003 1800000ms, TC-011 330000ms 를 `it` 셋째 인자로만 줬다. 렌더가 많은 jsdom TC 는 파일 머리 `vi.setConfig` 로 올렸다.
-- B 임시 worktree(`.worktrees/wt-three-js-bucket-TASK-0d-base`)는 덤프에만 썼다.
+- B 임시 worktree(`.worktrees/wt-three-js-bucket-TASK-0d-base`)는 덤프에만 썼다. QA 쓰기 범위 밖이라 이 task 에서 지우지 않는다.
+- TC-003 은 B 를 `tmpdir()` 아래 `three-js-bucket-ref-<sha>` worktree 로 받는다. sha 별 캐시라 다음 실행이 설치·빌드를 건너뛴다. 지우는 코드는 두지 않았다.

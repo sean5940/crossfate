@@ -84,16 +84,36 @@ function freePort(): Promise<number> {
 
 const sleep = (ms: number) => new Promise((resolvePromise) => setTimeout(resolvePromise, ms));
 
+/** 잠금 안 pid 파일의 프로세스가 없으면 참이다. pid 파일을 아직 못 쓴 잠금은 살아 있는 것으로 본다. */
+function lockOwnerDead(owner: string): boolean {
+  if (!existsSync(owner)) return false;
+  const pid = Number(readFileSync(owner, "utf8").trim());
+  if (!Number.isInteger(pid) || pid <= 0) return false;
+  try {
+    process.kill(pid, 0);
+    return false;
+  } catch (error) {
+    return (error as NodeJS.ErrnoException).code === "ESRCH";
+  }
+}
+
 /** 트리 하나에 한 빌드만 돌게 잠근다. 다른 vitest 작업자 프로세스도 같은 디렉터리를 본다. */
 async function withTreeLock<T>(root: string, work: () => Promise<T>): Promise<T> {
   const key = createHash("sha1").update(root).digest("hex").slice(0, 16);
   const lock = join(tmpdir(), `three-js-bucket-build-${key}.lock`);
   const deadline = Date.now() + BUILD_LOCK_WAIT_MS;
+  const owner = join(lock, "pid");
   for (;;) {
     try {
       mkdirSync(lock);
+      writeFileSync(owner, String(process.pid));
       break;
     } catch {
+      // 잠금을 쥔 프로세스가 죽었으면(시험 시간 초과·강제 종료) 잠금을 걷는다.
+      if (lockOwnerDead(owner)) {
+        rmSync(lock, { recursive: true, force: true });
+        continue;
+      }
       if (Date.now() > deadline) throw new Error(`빌드 잠금을 ${BUILD_LOCK_WAIT_MS}ms 안에 얻지 못했다: ${lock}`);
       await sleep(1000);
     }
@@ -134,13 +154,22 @@ async function refWorktree(ref: string): Promise<string> {
   return dir;
 }
 
-function stopChild(child: ChildProcess): void {
-  if (child.pid === undefined || child.exitCode !== null) return;
+function stopChild(child: ChildProcess, signal: NodeJS.Signals = "SIGTERM"): void {
+  if (child.pid === undefined || child.exitCode !== null || child.signalCode !== null) return;
   try {
-    process.kill(-child.pid, "SIGTERM");
+    process.kill(-child.pid, signal);
   } catch {
-    child.kill("SIGTERM");
+    child.kill(signal);
   }
+}
+
+/** 이 프로세스가 띄운 `next start` 들이다. 신호로 끝날 때도 걷는다. */
+const liveChildren = new Set<ChildProcess>();
+for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const) {
+  process.once(signal, () => {
+    for (const child of liveChildren) stopChild(child, "SIGKILL");
+    process.kill(process.pid, signal);
+  });
 }
 
 async function startServer(root: string): Promise<{ baseUrl: string; stop(): Promise<void> }> {
@@ -154,15 +183,20 @@ async function startServer(root: string): Promise<{ baseUrl: string; stop(): Pro
     stdio: ["ignore", "pipe", "pipe"],
     env: childEnv(),
   });
-  const onExit = () => stopChild(child);
+  liveChildren.add(child);
+  const onExit = () => stopChild(child, "SIGKILL");
   process.once("exit", onExit);
   const output: string[] = [];
   child.stdout?.on("data", (chunk: Buffer) => output.push(chunk.toString()));
   child.stderr?.on("data", (chunk: Buffer) => output.push(chunk.toString()));
   const stop = async () => {
-    process.removeListener("exit", onExit);
     stopChild(child);
     for (let i = 0; i < 50 && child.exitCode === null && child.signalCode === null; i += 1) await sleep(100);
+    // SIGTERM 뒤 5초에도 살아 있으면 SIGKILL 로 끝낸다.
+    stopChild(child, "SIGKILL");
+    for (let i = 0; i < 20 && child.exitCode === null && child.signalCode === null; i += 1) await sleep(100);
+    process.removeListener("exit", onExit);
+    liveChildren.delete(child);
   };
   const deadline = Date.now() + SERVER_READY_MS;
   while (Date.now() < deadline) {

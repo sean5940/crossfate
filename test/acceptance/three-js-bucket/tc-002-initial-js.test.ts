@@ -79,7 +79,10 @@ describe("TC-three-js-bucket-002 처음 받는 자바스크립트에 three 가 �
         initial.set(p, urls);
         for (const url of urls) {
           if (markersByUrl.has(url)) continue;
-          const js = await (await fetch(url)).text();
+          const scriptResponse = await fetch(url);
+          // 404·500 쪽글을 읽으면 표지가 없다고 잘못 읽으므로 응답부터 본다.
+          expect(scriptResponse.status, `(1) ${url} 응답`).toBe(200);
+          const js = await scriptResponse.text();
           markersByUrl.set(url, threeMarkersIn(js));
         }
       }
