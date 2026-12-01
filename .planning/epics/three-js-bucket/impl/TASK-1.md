@@ -33,6 +33,7 @@ superseded-by: null
   - **캔버스는 판이 정해지기 전(pending)부터 숨긴 채 둔다.** 장면 모듈이 상태 갱신보다 먼저 와도 붙일 자리가 있게 하려는 것이다. svg_only·svg_control·fallback 이면 캔버스를 그리지 않는다.
   - **넘겨받은 뒤 프레임 창은 창 밖 프레임 하나를 남긴다.** `isSlow` 는 첫 프레임이 창 길이만큼 오래돼야 판정한다. 창 안만 남기면 늘 거짓이 된다.
   - LCP 차가 100ms 안(TC-003 통과)이라 준비 구간을 `requestIdleCallback` 으로 미루지 않았다.
+  - **탭이 보이지 않게 되면 모은 프레임을 버린다.** 사전 리뷰에서 숨기 전 기록이 남아 돌아온 뒤 거짓 느림으로 물러서는 경로를 찾았다. `visibilitychange` 로 준비 구간과 움직임 창 기록을 비우고 다시 잰다(설계 사본 「탭이 보이지 않는 동안의 프레임 시각은 버리고 준비 구간을 다시 잰다」).
 - 남은 위험:
   - 서버 함수 `handler.mjs` 에 three 가 실렸다(`THREE.WebGLRenderer` 1건). 크기는 앞 기록 17M 에서 18M(압축 전)이다. 압축 크기는 재지 못했다(아래 6절).
   - `seo_static.py apps/web/.open-next` 가 10건을 낸다. 모든 페이지가 동적 라우트라 `.open-next` 에 미리 그린 HTML 이 없다. 도구가 읽을 파일을 못 찾은 것이다. 이 변경은 라우트·메타·robots·sitemap·llms 파일을 건드리지 않았다.
@@ -56,12 +57,19 @@ superseded-by: null
 | V7 | 통과 | `omikuji_render` 의 `trackEvent` 호출은 슬롯 한 곳이고 `{ render: emit }` 하나다. `FallbackReason`·`meanFps`·`isSlow` 는 판정과 개발 모드 `console.debug` 에만 쓴다 |
 | V8 | PR 본문 | TC-012 서명 절차를 PR 본문에 싣는다 |
 
+- TC-011 은 앞 증분 인수 시험 다섯 건이 `render` 키 때문에 red 다. task 본문이 예고한 red 이고 TASK-2 가 고친다.
+- `tc_preview.py` 마지막 줄은 `TC_PREVIEW=green reason=- tcs=10` 이다.
+- 사전 리뷰(`/review --base origin/epic/three-js-bucket`): 변경필요 1건(탭 복귀 뒤 거짓 느림)을 고쳤다. 남은 제안 둘(판별용 WebGL2 문맥 놓기, 장면 dispose 때 `forceContextLoss`)은 회수 시점 문제라 넘겼다.
+
 고친 엔지니어 몫 시험:
+
+- `apps/web/server/omikuji/__tests__/omikuji-three-js-bucket.test.ts`(새 파일, 게이트 시험 아홉): 판 상태 기계 표·자격과 팔·팔 나누기·프레임 하한·막대 자세·팔레트·이벤트 값·three 경계·WebGL2 판별을 본다. 구현 전 red 7건이었다.
 
 - `apps/web/components/omikuji/__tests__/draw-client.test.ts`: 새 발급 표시에 `render` 를 더했다. render 없음·허용 밖 시험과 등급 머리글 시험을 더했다.
 - `apps/web/lib/analytics/__tests__/events-omikuji-i2.test.ts`·`events-epic-20261104.test.ts`: 허용 키·값 표에 `render` 와 `omikuji_render` 를 더했다.
 - `apps/web/server/omikuji/__tests__/omikuji-epic-20261119-i2.test.ts`: 허용 키에 `render` 를 더했다(ADR-0057 2.7).
 - `apps/web/server/omikuji/__tests__/handle-draw.test.ts`: 등급 머리글 시험 둘을 더했다.
+- `apps/web/components/omikuji/__tests__/bucket-slot-visibility.test.tsx`(새 파일): 탭이 숨었다 돌아온 뒤 60fps 장면이 넘겨받고 물러서지 않는지 본다.
 
 ## N. Notes
 
