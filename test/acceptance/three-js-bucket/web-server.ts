@@ -11,7 +11,7 @@
  * - `THREE_MARKERS`·`threeMarkersIn(jsText)`: three 축소본에 남는 문자열과 그 검색이다.
  * - `launchChromium(opts)`: Playwright Chromium 을 띄운다. WebGL 을 켜면 swiftshader 를 쓰고 끄면 WebGL·3D API 를 끈다.
  *   `reducedMotion`·`offline` 은 Chromium 실행 인자와 새 맥락 기본값으로 함께 건다.
- * - `measureMobileLcp(baseUrl, path, opts)`: 모바일 실험실 조건에서 매 회 새 맥락으로 열어 마지막 LCP 시각을 잰다.
+ * - `measureMobileLcp(baseUrl, path, opts)`: 모바일 실험실 조건에서 매 회 새 맥락으로 열어 마지막 LCP 시각을 잰다. 값을 버리는 데우기 1회를 먼저 돈다.
  */
 
 import { execFile, spawn, type ChildProcess } from "node:child_process";
@@ -223,7 +223,8 @@ export async function measureMobileLcp(baseUrl: string, path: string, opts: { ru
   const browser = await launchChromium({ webgl: true });
   const values: number[] = [];
   try {
-    for (let i = 0; i < opts.runs; i += 1) {
+    // 첫 회(i = -1)는 서버를 데우는 회라 값을 버린다. 차가운 서버에서는 LCP 가 늦게 잡혀 0 이 들어간 적이 있다.
+    for (let i = -1; i < opts.runs; i += 1) {
       const context = await browser.newContext({ viewport: { width: 412, height: 823 }, deviceScaleFactor: 1.75, isMobile: true, hasTouch: true });
       try {
         if (opts.arm !== undefined) {
@@ -242,6 +243,9 @@ export async function measureMobileLcp(baseUrl: string, path: string, opts: { ru
         });
         await page.goto(new URL(path, baseUrl).href, { waitUntil: "load", timeout: 120_000 });
         await page.waitForTimeout(3000);
+        // 3초 뒤에도 LCP 가 없으면 15초까지 더 기다린다. 끝내 없으면 0 이 그대로 들어가 (1) 이 알린다.
+        await page.waitForFunction(() => Number((window as unknown as { __lcp?: number }).__lcp ?? 0) > 0, undefined, { timeout: 15_000 }).catch(() => undefined);
+        if (i < 0) continue;
         values.push(await page.evaluate(() => Number((window as unknown as { __lcp?: number }).__lcp ?? 0)));
       } finally {
         await context.close();
