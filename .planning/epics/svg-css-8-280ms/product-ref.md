@@ -1,9 +1,9 @@
 ---
 doc-type: product-ref
 product-project: crossfate
-product-commit: 9f40a2725319f0933b72b1cd013cff9fa4479a57
-approval: INDEX-svg-css-8-280ms@b663f65cfdb29906c8735f6fdf0e41fa1b659498
-approved-at: 2026-12-01T10:04:06+09:00
+product-commit: bd8176d902962caaeb2cfaf187438ceec1bb83f9
+approval: INDEX-svg-css-8-280ms@55f0bc02e99831f2b2fae391313edf8b0ccedd15
+approved-at: 2026-12-01T10:15:39+09:00
 ---
 
 # svg-css-8-280ms Product 참조

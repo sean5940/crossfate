@@ -8,7 +8,9 @@ S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 TASK-0a 가 �
 |---|---|
 | decisions/adr/0056-draw-motion-waapi.md | 51ac65810f4089fd51583c80d0e66b25a14a50c4 |
 | epics/svg-css-8-280ms/ux/keys.md | 9078e8273a95560c3835515c138f8ee08ed1353c |
-| epics/svg-css-8-280ms/test-plan.md | 92c8c24616c0f58554a14e8247f614c994138ebf |
+| epics/svg-css-8-280ms/test-plan.md | 900ccb1a20d4371a810ebba50f4e1b8fa596002d |
+
+2026-12-01 S4a 재계획(둘째): S3 승인본(DESIGN-svg-css-8-280ms@80850a5)의 테스트 계획 판이 900ccb1 이다. 이 사본이 옮긴 TC 원문·4·5절은 앞 판(92c8c24)과 글자가 같아 해시만 바꿨다.
 
 2026-12-01 S4a 재계획: S3 재개(Q-svg-css-8-280ms-02)로 ADR-0056·테스트 계획 판이 위 해시로 바뀌었다. ADR 은 N절에 2026-12-01 줄 하나가 붙었고 결정·6절 시그니처·7절은 그대로다. 테스트 계획은 TC-011 에 `phase: post_deploy` 가 붙었다. 이 파일 사본은 바뀌지 않는다.
 

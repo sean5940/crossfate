@@ -9,7 +9,7 @@ project: crossfate
 stack: null
 epic-key: svg-css-8-280ms
 input-docs:
-  - epics/svg-css-8-280ms/approvals/DESIGN-svg-css-8-280ms@314c091cecbb75befec7578d86c64944ad880205.md
+  - epics/svg-css-8-280ms/approvals/DESIGN-svg-css-8-280ms@80850a589bed73b4484c819c5db1bc4a2b9cd77a.md
   - epics/svg-css-8-280ms/approvals/PRD-svg-css-8-280ms@4f0b1198db4becde40c0ddfcd44c94c731ba98e8.md
 related: []
 supersedes: null
@@ -25,7 +25,7 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 | 단계 | 승인 ID | 승인 blob | 승인 기록 |
 |---|---|---|---|
 | S2 | PRD-svg-css-8-280ms | 4f0b1198db4becde40c0ddfcd44c94c731ba98e8 | epics/svg-css-8-280ms/approvals/PRD-svg-css-8-280ms@4f0b1198db4becde40c0ddfcd44c94c731ba98e8.md |
-| S3 | DESIGN-svg-css-8-280ms | 314c091cecbb75befec7578d86c64944ad880205 | epics/svg-css-8-280ms/approvals/DESIGN-svg-css-8-280ms@314c091cecbb75befec7578d86c64944ad880205.md |
+| S3 | DESIGN-svg-css-8-280ms | 80850a589bed73b4484c819c5db1bc4a2b9cd77a | epics/svg-css-8-280ms/approvals/DESIGN-svg-css-8-280ms@80850a589bed73b4484c819c5db1bc4a2b9cd77a.md |
 
 ## 2. S2 대상 파일
 
@@ -37,7 +37,7 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 
 | Product 경로 | blob |
 |---|---|
-| DESIGN.md | 662ff36208919df968c32253973690820f0c2e76 |
+| DESIGN.md | 75552a068159b89b040ec4e3cc0bdc6081091312 |
 | decisions/adr/0056-draw-motion-waapi.md | 51ac65810f4089fd51583c80d0e66b25a14a50c4 |
 | decisions/uxdr/0039-calm-draw-screens.md | 6a9cddfe5f1c8d56f93d5fd6e0926fe70186d30b |
 | decisions/uxdr/0042-effects-after-stick-no-main-path-on-hyung.md | eb965f818ddf3e798e9d714d522b72a9099d08eb |
@@ -46,7 +46,7 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 | epics/svg-css-8-280ms/analytics-spec.md | 04f2b3ac5d1b9eec809098ed73b3b828f493825b |
 | epics/svg-css-8-280ms/criteria.json | 033ffc1f621443b35bd4d092b8499194e079c05e |
 | epics/svg-css-8-280ms/release.json | 93f6427f4a96deedd91efd0ddf53f5a93cde1685 |
-| epics/svg-css-8-280ms/test-plan.md | 92c8c24616c0f58554a14e8247f614c994138ebf |
+| epics/svg-css-8-280ms/test-plan.md | 900ccb1a20d4371a810ebba50f4e1b8fa596002d |
 | epics/svg-css-8-280ms/ux/analysis.md | 3d1305f5c85bea4ccb649e0daedd1b043ba8ca38 |
 | epics/svg-css-8-280ms/ux/flows.json | 525199c77a0ab520d444477859be1b544dabacce |
 | epics/svg-css-8-280ms/ux/keys.md | 9078e8273a95560c3835515c138f8ee08ed1353c |
@@ -347,7 +347,7 @@ Decision 절 원문:
 
 ### 4.7 프로젝트 DESIGN.md
 
-- 출처: `DESIGN.md` (승인 blob `662ff36208919df968c32253973690820f0c2e76`)
+- 출처: `DESIGN.md` (승인 blob `75552a068159b89b040ec4e3cc0bdc6081091312`)
 
 원문:
 
@@ -361,6 +361,7 @@ Decision 절 원문:
 > 이번 개편은 frontmatter 와 Overview·색 역할·서체·깊이·개선 대상·기본값 반증 절만 새로 썼다. 「단계 토큰」·「Components」·「화면 규칙」 본문 가운데 옛 값을 말하는 줄(입력칸의 line 테두리, 결제 구획의 금 70% 2px 테두리와 남색 그라데이션, 입력칸 포커스 gold 60% 3.9:1, 고정 구매 바의 검정 그림자 등)은 아직 다시 쓰지 않았다. 어긋나면 frontmatter 와 이 파일의 색 역할·대비 표가 우선한다.
 > 2026-11-19 추가(epic-20261119 S3): 뽑기·뽑기 결과·결과별 공유 페이지 세 화면만 차분한 먹과 종이 판으로 다듬었다(UXDR-0039, 「뽑기 화면의 차분한 판」 절). 팔레트와 주 색은 그대로다.
 > 2026-11-29 추가(svg-css-8-280ms S3): 뽑기 연출 값만 바꿨다(frontmatter `motion` 의 bucket-tilt-live·bucket-shake·stick-pull·paper-unfold·budget·reduced, UXDR-0052). 색·서체·반경·주 색은 그대로다.
+> 2026-12-01 추가(three-js-bucket S3): 뽑기 화면 산통의 three.js 판을 더했다(frontmatter `components.ink-bucket-3d`, `motion` 의 sticks-roll·bucket-3d-handover·bucket-3d-fallback, stick-pull scope 한 줄, UXDR-9001). 새 색·서체·반경이 없고 주 색은 그대로다.
 > 처음 쓴 판(2026-11-02, epic-20261102 S3)은 와이어프레임 중립값을 정본으로 적어 실제 사이트와 달랐다. 그 판에서 나온 결정 가운데 화면 구조에 관한 것(기능 줄, 결과 수 줄, 고지 띠, 접힘, 동의 띠, 보조 진입 링크, 시기 특징 문단)은 이 판의 토큰으로 옮겨 살렸다.
 >
 > ## Overview
@@ -552,6 +553,7 @@ Decision 절 원문:
 > - 기울기는 산통 Key 요소(`bucket`) 자체의 `transform: rotate` 로 준다. 안쪽 그림을 따로 돌리지 않는다. 막대 장면은 막대 Key 요소(`pulled_stick`)의 `translateY` 하나로 움직이고 멈춤 구간은 같은 위치의 키프레임 둘로 만든다. 판 펼침은 화선지 판 Key 요소(`result_art`)에서 일어나고 `data-paper` 가 `folded` → `unfolding` → `open` 으로 바뀐다. 움직이는 속성은 `transform`·`clip-path`·`opacity` 셋뿐이다(저사양 폰에서 레이아웃을 다시 계산하지 않는다).
 > - 접힌 판: card 면에 line 1px 테두리, 반경 2 그대로 펼친 판 높이의 1/3 만 보이고 겉면은 비어 있다. 아래 끝에 접힌 가장자리 두 줄(line 1px, 3px 간격)이 겹쳐 보인다. 펼치는 겹의 뒷면은 text 6% 면으로 살짝 어둡게 해 접혀 있는 쪽을 알린다. 새 색은 없다.
 > - 대비(손 계산, 위 색 역할 표와 같은 식): text/card 14.74:1, text/ink 13.83:1, muted/ink 5.50:1(13~14px 안내), muted/ink-soft 5.11:1(눌리지 않는 버튼), ink/gold 4.91:1(주 버튼), card/gold-soft 7.52:1(낙관), gold/ink 4.91:1(본편 길 글자 링크), gold/card 5.24:1(링크 상자 주소), split/card 5.05:1(실패 안내 아이콘·테두리), border/card 3.45:1(게이지 홈·토글·보조 버튼 테두리). 모두 합격선(본문 4.5:1, 경계 3:1) 안이다.
+> - 3D 산통(epic three-js-bucket, UXDR-9001): three.js 판에 배정된 세션에서만 SVG 산통 자리를 넘겨받는 같은 크기(200×208)의 캔버스다(`components.ink-bucket-3d`). 먹 선 그림 대신 무광 흰 통과 산가지를 왼쪽 위 한 방향 빛으로 비추고 바닥 그림자를 오른쪽 아래로 옅게 깐다. 색은 위 토큰(card·ink-soft·line·text·gold-soft)만 쓰고 바탕은 투명이다. 반짝임·빛 번짐·입자·환경 반사를 두지 않아 SVG 판과 같은 차분한 판으로 읽힌다. 움직임 값(기울기·흔들림·막대)은 SVG 판과 같고 통 안에서 막대가 구르는 것(sticks-roll)만 더한다. SVG 판이 먼저 그려지고 뽑기가 없을 때 200ms 동안 넘겨받으며(bucket-3d-handover) 실패·느림·문맥 잃음이면 알림 없이 바로 SVG 판으로 돌아온다(bucket-3d-fallback). 움직임 줄이기·오프라인·WebGL 없음이면 three.js 를 받지 않는다. 화면의 다른 요소·문구·배치는 바뀌지 않는다.
 > - 넘침 방지(epic-20261119-i2, 폭 375·1280): 세 화면은 가로 넘침이 0 이다. 본문 열의 자식 flex·grid 칸은 `min-width: 0` 이고 문장은 `word-break: keep-all` 과 `overflow-wrap: anywhere` 를 함께 건다. 시조 줄은 줄바꿈을 허용해 어절 단위로 접히고 `white-space: nowrap` 을 쓰지 않는다. 수묵화는 판 너비 100%·`max-width: 100%`·2:1 이고 링크 상자 주소만 한 줄 말줄임이다. 산통은 `transform` 으로만 기울고 부모에 `overflow-x: clip` 을 둔다. 저장 이미지를 만들 틀은 문서 폭을 늘리지 않는다. 고정 px 폭·음수 margin·화면보다 넓은 이미지를 쓰지 않는다. 새 색을 더하지 않는다.
 > - 효과 시점(epic-20261119-i2): 효과음·진동·남은 횟수 갱신은 산통 연출(막대가 올라와 700ms 머문 구간)이 끝나 결과 단계로 넘어간 뒤 한 번씩 난다. 연출 중 「오늘 남은 뽑기 N번」 은 뽑기 전 값이다. 움직임 줄이기에서도 순서가 같고 오류·연결 끊김이면 효과도 갱신도 없다.
 > - 서비스 이름 줄(epic-20261119-i3, UXDR-0047): 사이트 틀(`[locale]/layout.tsx`)에 머리가 없어 세 화면 본문 열 맨 위에 「교차운세」 한 줄을 둔다. 제목 서체 17px 400 text(ink 위 13.83:1), 위아래 여백 10, 아래 line 1px 구분선, 그 아래 16 띄우고 각 화면의 첫 줄이 온다. 링크·버튼·`h1` 이 아니고 장밋빛·아이콘·로고 그림을 쓰지 않는다. 본문 열과 같은 왼쪽 기준선이다.
@@ -635,8 +637,9 @@ Decision 절 원문:
 > | 뽑기 세 화면의 서비스 이름(epic-20261119-i3) | 제목 위 작은 장밋빛 라벨 「교차운세」, 또는 로고 그림 + 메뉴가 든 머리 띠 | 예. 제목 위 라벨은 눈썹 흔적(화면 규칙 4)이고 로고·메뉴 머리 띠는 어느 사이트에나 붙는 키트다. 메뉴는 흉 결과에 본편으로 가는 새 길도 만든다 | 본문 맨 위 text 색 글자 한 줄과 아래 line 하나만 둔다. 크기(17px)·색(본문과 같은 text)·구분선으로 제목과 다른 묶음임을 보인다. 링크로 두지 않는다(UXDR-0047) |
 > | 뽑기 연출(epic-20261119) | 화면 전체가 흔들리고 별이 터지는 효과, 진행 퍼센트 큰 숫자 | 예. 연출 키트 | 통 하나만 기울고 막대 하나가 올라온다. 길이는 2.4초 안팎이고 움직임 줄이기면 이동이 없다. 진행 숫자를 보이지 않는다 |
 > | 연출 키우기(epic svg-css-8-280ms) | 3D 통과 물리 산가지, 뽑힐 때 빛줄기·입자 터짐, 결과 카드가 뒤집히며 나오는 flip, 모든 요소에 튕기는 스프링 | 예. 「가챠 연출」 을 들으면 맞히는 키트이고 카드 뒤집기는 결과 공개의 흔한 기본값이다. 3D 는 S0 가 번들·저사양 부담으로 뺐다(D3) | 손이 흔드는 만큼만 통이 기울고(세기 → 3°~14°), 막대가 통 입구에 한 번 걸렸다(멈춤 200ms) 빠지는 손맛, 결과는 뒤집기가 아니라 실제 오미쿠지처럼 접힌 종이를 편다. 입자·빛·색 번짐을 두지 않고 새 색도 없다. 넘치는 움직임(6px)은 막대 하나에만 쓰고 판 펼침은 넘침 없는 ease-out 이다 |
+> | 3D 산통(epic three-js-bucket) | 어두운 무대에 반짝이는 금속·유리 재질 통, 림 라이트와 빛 번짐(bloom), 떠다니는 입자, 통을 돌려 보는 궤도 카메라, 로딩 진행 막대 | 예. 「three.js 쇼케이스」 를 들으면 맞히는 키트이고 어두운 바탕 + 빛나는 강조 하나는 2절 흔적이다. 궤도 카메라는 장면을 장난감으로 만든다 | 페이지 아이보리 위에 무광 흰 통과 산가지를 왼쪽 위 한 방향 빛으로만 비춘다. 먹 선 대신 빛과 그림자로 형태를 읽히는 것만 SVG 판과 다르고 색·자리·크기·움직임 값은 같다. 카메라는 고정이고 진행 막대·기다림 표시 없이 SVG 판이 먼저 쓰이다 넘겨받는다. 새 색이 없다 |
 >
-> 형제 프로젝트 견줌(2026-11-19, 입력 사본 `settings/sibling-colors.md`): 주 색 gold #b4475f(색상각 약 347° 의 장밋빛)는 형제의 보라 #6a2a8a, 청록 #0a6b57·#0b6e4f, 노랑 #f0be00, 남색 #2347a8 과 모두 다르다. 이번 판은 주 색을 바꾸지 않았다. 바탕 ink #fbf7f2 도 형제의 보라빛 #eae4f2, 흰색 #ffffff, 회녹색 #f3f6f4, 회청색 #e3e6e8·#f4f6fa 와 겹치지 않는 따뜻한 아이보리다. 2026-11-29(svg-css-8-280ms) 같은 형제 표를 다시 보았다. 형제 다섯은 그대로이고 이번 판은 움직임 값만 바꿔 주 색·바탕·면 구성(아이보리 바탕, 흰 판, line 선)이 그대로라 견줌 결과도 같다.
+> 형제 프로젝트 견줌(2026-11-19, 입력 사본 `settings/sibling-colors.md`): 주 색 gold #b4475f(색상각 약 347° 의 장밋빛)는 형제의 보라 #6a2a8a, 청록 #0a6b57·#0b6e4f, 노랑 #f0be00, 남색 #2347a8 과 모두 다르다. 이번 판은 주 색을 바꾸지 않았다. 바탕 ink #fbf7f2 도 형제의 보라빛 #eae4f2, 흰색 #ffffff, 회녹색 #f3f6f4, 회청색 #e3e6e8·#f4f6fa 와 겹치지 않는 따뜻한 아이보리다. 2026-11-29(svg-css-8-280ms) 같은 형제 표를 다시 보았다. 형제 다섯은 그대로이고 이번 판은 움직임 값만 바꿔 주 색·바탕·면 구성(아이보리 바탕, 흰 판, line 선)이 그대로라 견줌 결과도 같다. 2026-12-01(three-js-bucket) 같은 형제 다섯(#6a2a8a·#0a6b57·#0b6e4f·#f0be00·#2347a8, 바탕 #eae4f2·#ffffff·#f3f6f4·#e3e6e8·#f4f6fa)을 다시 보았다. 3D 판은 새 색 없이 기존 토큰으로 빛과 그림자를 내고 주 색·바탕·면 구성이 그대로라 견줌 결과도 같다.
 >
 > 판정 요약: AI 기본값과 겹치는 곳은 셋이다. 아이보리 바탕 자체(크림 바탕 흔적), 위쪽 두 색 빛(번짐 배경 흔적), 분홍·라일락이라는 카테고리 클리셰다. 비켜 간 곳은 세리프 제거, 테라코타가 아닌 장밋빛(색상각 약 347°), 라일락·살구를 글자와 버튼이 아니라 면에만 쓰는 것, 둥근 고딕 제목이다. 이것으로 닮음이 없어졌다고 말하지 않는다. 남은 흔적은 영문 대문자 눈썹(U-04)과 고지 띠 왼쪽 줄(U-13)과 결제 구획의 그라데이션 상자(U-05)이고 시안 단계의 추측 시험과 독립 검토에서 다시 판정한다.
 >

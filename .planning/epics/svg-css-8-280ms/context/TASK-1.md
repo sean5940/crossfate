@@ -9,7 +9,7 @@ S4b 워커는 Product 저장소를 읽지 못한다. 이 파일은 TASK-1 이 �
 | decisions/adr/0056-draw-motion-waapi.md | 51ac65810f4089fd51583c80d0e66b25a14a50c4 |
 | decisions/uxdr/0052-draw-motion.md | 2ba93ca0d6282da56941c9e7cf329c272f1f25e7 |
 | epics/svg-css-8-280ms/analytics-spec.md | 04f2b3ac5d1b9eec809098ed73b3b828f493825b |
-| epics/svg-css-8-280ms/test-plan.md | 92c8c24616c0f58554a14e8247f614c994138ebf |
+| epics/svg-css-8-280ms/test-plan.md | 900ccb1a20d4371a810ebba50f4e1b8fa596002d |
 | epics/svg-css-8-280ms/ux/screens/UX-svg-css-8-280ms-01.md | 41b7fb71bb9ebd1c7ea65b517c3fb1668dfcd178 |
 | epics/svg-css-8-280ms/ux/screens/UX-svg-css-8-280ms-02.md | 6f4c5158fdbf4e6a6c298ac262a6b6815dcbe416 |
 
