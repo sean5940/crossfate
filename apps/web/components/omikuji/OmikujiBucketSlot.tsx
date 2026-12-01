@@ -18,12 +18,14 @@ import type { OmikujiGrade } from "@/server/omikuji/grades";
 
 import { loadBucketSceneModule, type BucketSceneModule } from "./bucket-3d/load";
 import type { BucketScene } from "./bucket-3d/scene";
+import { pulledStickIndex } from "./bucket-3d/sticks-roll";
 import type { DrawStage, StageMotion } from "./draw-stage";
 import { PullBucket } from "./PullBucket";
 import {
   RENDER_LIMITS,
   canHandover,
   initialRenderState,
+  isSlow,
   meanFps,
   pickRenderArm,
   renderEligibility,
@@ -38,6 +40,8 @@ import { canUseWebGL2 } from "./webgl-support";
 
 const SLOT_KEY = "ux.three_js_bucket.01.bucket_slot";
 const CANVAS_KEY = "ux.three_js_bucket.01.bucket_3d";
+/** 등급을 모를 때 뽑히는 막대다. SVG 산통처럼 가운데다. */
+const MIDDLE_STICK = 3;
 
 export interface BucketSlotHandle {
   /** SVG 산통 Key 요소(ADR-0056 의 인라인 transform 대상)다. */
@@ -106,6 +110,7 @@ export const OmikujiBucketSlot = forwardRef<BucketSlotHandle, OmikujiBucketSlotP
   const unsubscribers = useRef<(() => void)[]>([]);
   const rafId = useRef<number | null>(null);
   const animateUntil = useRef(0);
+  const pulledFor = useRef<DrawStage | null>(null);
 
   useLayoutEffect(() => {
     propsRef.current = props;
@@ -173,6 +178,7 @@ export const OmikujiBucketSlot = forwardRef<BucketSlotHandle, OmikujiBucketSlotP
     (scene: BucketScene): void => {
       sceneRef.current = scene;
       const warmup: number[] = [];
+      const running: number[] = [];
       unsubscribers.current.push(scene.onContextLost(() => apply({ type: "fail", reason: "context_lost" })));
       unsubscribers.current.push(
         scene.onFrame((t) => {
@@ -195,6 +201,16 @@ export const OmikujiBucketSlot = forwardRef<BucketSlotHandle, OmikujiBucketSlotP
             apply({ type: "scene_ready", canHandover: canHandover({ stage: p.stage, gauge: p.gauge, holding: p.holding }) });
             return;
           }
+          if (st.render !== "webgl") return;
+          // 넘겨받은 뒤에는 움직이는 동안만 잰다. 멈춰 있던 구간은 버린다.
+          if (!moving()) {
+            running.length = 0;
+            return;
+          }
+          running.push(t);
+          // 창 밖 프레임은 하나만 남긴다. 그 하나가 「창이 찼는지」 를 알려 준다.
+          while (running.length > 1 && (running[1] ?? t) < t - RENDER_LIMITS.RUNNING_WINDOW_MS) running.shift();
+          if (isSlow(running, t, RENDER_LIMITS.RUNNING_WINDOW_MS, RENDER_LIMITS.RUNNING_MIN_FPS)) apply({ type: "fail", reason: "slow" });
         }),
       );
       kick();
@@ -287,6 +303,11 @@ export const OmikujiBucketSlot = forwardRef<BucketSlotHandle, OmikujiBucketSlotP
     if (st.render === "pending" && st.sceneReady && canHandover({ stage, gauge, holding })) apply({ type: "handover_allowed" });
   }, [stage, gauge, holding, render, apply]);
 
+  // 움직임이 시작·끝나면 그리기를 다시 깨운다.
+  useEffect(() => {
+    if (render === "webgl") kick();
+  }, [stage, gauge, holding, render, kick]);
+
   // 넘겨받으면 캔버스를 HANDOVER_MS 동안 떠오르게 한다. hidden 을 뗀 뒤 한 번 배치를 읽어 전이 시작점을 잡는다.
   useLayoutEffect(() => {
     const canvas = canvasRef.current;
@@ -297,6 +318,22 @@ export const OmikujiBucketSlot = forwardRef<BucketSlotHandle, OmikujiBucketSlotP
     canvas.style.opacity = "1";
   }, [render]);
 
+  // 단계에 맞춰 장면을 움직인다. 막대는 pull 마다 한 번만 뽑는다.
+  useEffect(() => {
+    const scene = sceneRef.current;
+    if (render !== "webgl" || scene === null) return;
+    if (stage === "idle") {
+      pulledFor.current = null;
+      scene.standStill();
+    } else if (stage === "shake") {
+      scene.playShake(shakeAngleDeg);
+    } else if (stage === "pull" && pulledFor.current !== "pull") {
+      pulledFor.current = "pull";
+      scene.settleAndPull(pulledGrade === null ? MIDDLE_STICK : pulledStickIndex(pulledGrade));
+    }
+    kick();
+  }, [render, stage, shakeAngleDeg, pulledGrade, kick]);
+
   useImperativeHandle(
     ref,
     () => ({
@@ -304,6 +341,7 @@ export const OmikujiBucketSlot = forwardRef<BucketSlotHandle, OmikujiBucketSlotP
       setLiveTilt: (deg) => {
         if (stateRef.current.render !== "webgl") return;
         sceneRef.current?.setLiveTilt(deg);
+        kick();
       },
       confirmDraw: () => apply({ type: "draw_confirmed" }),
       currentRender: () => {
@@ -316,7 +354,7 @@ export const OmikujiBucketSlot = forwardRef<BucketSlotHandle, OmikujiBucketSlotP
         return st.render;
       },
     }),
-    [apply],
+    [apply, kick],
   );
 
   const webgl = render === "webgl";
