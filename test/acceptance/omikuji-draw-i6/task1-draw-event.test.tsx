@@ -79,7 +79,7 @@ const VALUES = ANALYTICS_EVENT_PARAM_VALUES as unknown as ValueTable;
 
 const T006 =
   "TC-omikuji-draw-i6-006 뽑기를 확정해 결과가 처음 그려질 때 omikuji_draw 가 정해진 키·값으로 한 번 나가고 첫 뽑기는 first 이며 다음 날 다시 뽑으면 return 이고 새로고침·지난 날짜·동의 전에는 나가지 않으며 소리를 켜는 누름은 이벤트를 만들지 않는다";
-const DRAW_KEYS = ["grade", "draw_index", "input", "visit"];
+const DRAW_KEYS = ["grade", "draw_index", "input", "visit", "render"];
 
 /** 머리: 뽑기 이벤트의 매개변수 이름과 visit·input 값 표가 계획 값과 같다. */
 function expectHead006(): void {
@@ -151,7 +151,7 @@ describe("TC-omikuji-draw-i6-006 omikuji_draw", () => {
     const first = ga4.eventsNamed("omikuji_draw");
     expect(first, "(가) 결과 첫 렌더 뒤 omikuji_draw 수").toHaveLength(1);
     expect(Object.keys(userParams(first[0])).sort(), "(가) omikuji_draw 사용자 정의 매개변수 키").toEqual([...DRAW_KEYS].sort());
-    expect(userParams(first[0]), "(가) omikuji_draw 매개변수").toEqual({ grade: g1, draw_index: "1", input: "shake", visit: "first" });
+    expect(userParams(first[0]), "(가) omikuji_draw 매개변수").toEqual({ grade: g1, draw_index: "1", input: "shake", visit: "first", render: expect.any(String) });
     cleanup();
     await renderResult(world, server.token(), target1);
     await flushMount();
@@ -165,7 +165,7 @@ describe("TC-omikuji-draw-i6-006 omikuji_draw", () => {
     const g2 = await gradeOf(world, DAY0, 2);
     const second = ga4.eventsNamed("omikuji_draw");
     expect(second, "(나) 둘째 결과 첫 렌더 뒤 누적 omikuji_draw 수").toHaveLength(2);
-    expect(userParams(second[1]), "(나) 둘째 omikuji_draw 매개변수").toEqual({ grade: g2, draw_index: "2", input: "alt", visit: "repeat" });
+    expect(userParams(second[1]), "(나) 둘째 omikuji_draw 매개변수").toEqual({ grade: g2, draw_index: "2", input: "alt", visit: "repeat", render: expect.any(String) });
     cleanup();
 
     // (다) 다음 날 첫 뽑기

@@ -123,6 +123,7 @@ describe("ADR-0029 가 정한 분석·구획 상수", () => {
         draw_index: ["1", "2", "3"],
         input: ["shake", "alt"],
         visit: ["first", "return", "repeat"],
+        render: ["webgl", "fallback", "svg_control", "svg_only"],
       },
       omikuji_share_view: { grade: OMIKUJI_GRADES },
       omikuji_share: { grade: OMIKUJI_GRADES, method: ["image", "link", "native"] },
@@ -130,6 +131,7 @@ describe("ADR-0029 가 정한 분석·구획 상수", () => {
       omikuji_saju_cta_click: { grade: OMIKUJI_GRADES },
       omikuji_shared_view: { grade: OMIKUJI_GRADES },
       omikuji_entry_click: { placement: ["home"] },
+      omikuji_render: { render: ["webgl", "fallback", "svg_control", "svg_only"] },
     });
   });
 

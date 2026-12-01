@@ -238,7 +238,7 @@ const AMP = SHAKE_NOISE_FLOOR + SHAKE_STEP;
 
 /** 머리: 뽑기 이벤트의 매개변수 이름이 구현의 같은 칸과 글자째 같다. */
 function expectHead009(): void {
-  expect(PARAMS.omikuji_draw, "머리: ANALYTICS_EVENT_PARAMS.omikuji_draw").toEqual(["grade", "draw_index", "input", "visit"]);
+  expect(PARAMS.omikuji_draw, "머리: ANALYTICS_EVENT_PARAMS.omikuji_draw").toEqual(["grade", "draw_index", "input", "visit", "render"]);
 }
 
 /** 동의 거부 문맥으로 바꾼다. 동의한 대역을 걷고 새 문서처럼 비운 뒤 (ㄷ) 요청 세기 대역을 놓는다. 가짜 서버도 걷어 `fetch` 를 되돌린다. */
@@ -323,7 +323,7 @@ describe("TC-omikuji-draw-i3-009 omikuji_draw", () => {
     expect(row, "(가) 저장소 행").toBeDefined();
     const first = ga4.eventsNamed("omikuji_draw");
     expect(first, "(가) 결과 첫 렌더 뒤 omikuji_draw 수").toHaveLength(1);
-    expect(userParams(first[0]), "(가) omikuji_draw 매개변수").toEqual({ grade: row?.grade, draw_index: "1", input: "shake", visit: "first" });
+    expect(userParams(first[0]), "(가) omikuji_draw 매개변수").toEqual({ grade: row?.grade, draw_index: "1", input: "shake", visit: "first", render: expect.any(String) });
 
     cleanup();
     await renderResult(world, server.token(), target);
@@ -355,7 +355,7 @@ describe("TC-omikuji-draw-i3-009 omikuji_draw", () => {
     expect(second, "(나) 둘째 뽑기 행").toBeDefined();
     const events = ga4.eventsNamed("omikuji_draw");
     expect(events, "(나) 둘째 결과 첫 렌더 뒤 누적 omikuji_draw 수").toHaveLength(2);
-    expect(userParams(events[1]), "(나) 둘째 omikuji_draw 매개변수").toEqual({ grade: second?.grade, draw_index: "2", input: "alt", visit: "repeat" });
+    expect(userParams(events[1]), "(나) 둘째 omikuji_draw 매개변수").toEqual({ grade: second?.grade, draw_index: "2", input: "alt", visit: "repeat", render: expect.any(String) });
     await expectNoIdentifiers(ga4, world, server.token());
   });
 
@@ -403,7 +403,7 @@ describe("TC-omikuji-draw-i3-009 omikuji_draw", () => {
     const third = (await world.store.listDrawRows()).find((row) => row.drawIndex === 3);
     const events = ga4.eventsNamed("omikuji_draw");
     expect(events, "(다) 셋째 결과 첫 렌더 뒤 누적 omikuji_draw 수").toHaveLength(3);
-    expect(userParams(events[2]), "(다) 셋째 omikuji_draw 매개변수").toEqual({ grade: third?.grade, draw_index: "3", input: "alt", visit: "repeat" });
+    expect(userParams(events[2]), "(다) 셋째 omikuji_draw 매개변수").toEqual({ grade: third?.grade, draw_index: "3", input: "alt", visit: "repeat", render: expect.any(String) });
     await expectNoIdentifiers(ga4, world, server.token());
   });
 

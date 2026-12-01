@@ -22,7 +22,8 @@ import { card } from "../ui";
 import { CALM_OUTLINE, CALM_PRIMARY, CALM_REMAINING_ROW, CALM_WRAP } from "./calm";
 import { OMIKUJI_DRAW_COPY_KO, type OmikujiDrawCopy } from "./copy";
 import { postDraw, rememberFreshDraw } from "./draw-client";
-import { drawStageReducer, initialDrawStage, pullDurationMs, resultEffectsDue, shakeEndDelayMs, type DrawStageState } from "./draw-stage";
+import { drawStageReducer, initialDrawStage, pullDurationMs, resultEffectsDue, shakeEndDelayMs, type DrawStage, type DrawStageState } from "./draw-stage";
+import type { OmikujiGrade } from "@/server/omikuji/grades";
 import {
   drawPageReducer,
   gaugeValue,
@@ -34,7 +35,7 @@ import {
 } from "./draw-state";
 import { motionSupport, requestMotionPermission, type MotionSample } from "./gauge";
 import { rememberFreshUnfold } from "./paper-unfold";
-import { PullBucket } from "./PullBucket";
+import { OmikujiBucketSlot, type BucketSlotHandle } from "./OmikujiBucketSlot";
 import { TILT_MOTION, confirmShakeAngleDeg, createTiltHistory, liveTiltDeg, restDue, shakeMagnitude } from "./shake-tilt";
 import {
   createFeedbackGate,
@@ -119,7 +120,16 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
   const beganKey = useRef<string | null>(null);
   const shakeStartedAt = useRef(0);
   // 발급 응답은 결과 단계까지 여기에 담아 둔다. 효과를 낸 요청 키와 바로 앞 단계 상태도 기억한다.
-  const pendingIssue = useRef<{ requestKey: string; entry: Parameters<typeof rememberFreshDraw>[0]; resultPath: string; remaining: number } | null>(null);
+  // render 는 결과 단계에 닿을 때 슬롯에서 읽어 붙인다(ADR-0057 2.7).
+  const pendingIssue = useRef<{ requestKey: string; entry: Omit<Parameters<typeof rememberFreshDraw>[0], "render">; resultPath: string; remaining: number } | null>(null);
+  // 3D 산통이 뽑을 막대를 고르는 서버 응답 등급이다(응답 머리글). 결과 화면 등급은 여전히 결과 페이지가 정한다.
+  const [pulledGrade, setPulledGrade] = useState<OmikujiGrade | null>(null);
+  // 막대 단계 중에 3D 판이 물러서면 SVG 막대 궤적을 처음부터 다시 돌도록 막대 단계 타이머를 다시 건다(ADR-0057 2.6).
+  const [pullEpoch, setPullEpoch] = useState(0);
+  const slotRef = useRef<BucketSlotHandle>(null);
+  const onFallback = useCallback((stage: DrawStage) => {
+    if (stage === "pull") setPullEpoch((n) => n + 1);
+  }, []);
   const effectsFiredFor = useRef<string | null>(null);
   const prevStage = useRef<DrawStageState>(drawStage);
   // 처음부터 소진으로 연 화면은 앞 상태도 소진이라 포커스를 옮기지 않는다.
@@ -127,7 +137,7 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
   const lastLinkRef = useRef<HTMLAnchorElement>(null);
   // 흔드는 동안의 기울기(ADR-0056 2.1·2.2). 표본마다 바뀌는 각도는 산통 Key 요소의 인라인 transform 과 이 ref 들에만 두고 상태로 올리지 않는다.
   // 상태로 두는 것은 확정 때 정한 흔들림 각도 하나다. 정수 도로 접어 --shake-angle 로만 넘긴다.
-  const bucketRef = useRef<HTMLDivElement>(null);
+  // SVG 산통 Key 요소는 슬롯이 그린다(`slotRef.current.svgBucket()`). 3D 판이면 같은 각도를 장면에도 넘긴다(ADR-0057 2.5).
   const [tiltHistory] = useState(createTiltHistory);
   const lastDegRef = useRef(0);
   const lastActiveRef = useRef<number | null>(null);
@@ -148,7 +158,7 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
 
   // 표본마다 산통을 흔든 세기만큼 기울인다. 약한 표본이 이어져 쉰 지 오래면 천천히 세운다.
   const onSample = useCallback((sample: MotionSample) => {
-    const bucket = bucketRef.current;
+    const bucket = slotRef.current?.svgBucket() ?? null;
     if (tiltOffRef.current || bucket === null) return;
     const now = performance.now();
     let deg: number;
@@ -163,6 +173,7 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
       return;
     }
     bucket.style.transform = `rotate(${deg.toFixed(2)}deg)`;
+    slotRef.current?.setLiveTilt(deg);
     lastDegRef.current = deg;
     tiltHistory.push(now, deg);
   }, [tiltHistory]);
@@ -172,8 +183,9 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
   // 센서가 끊기거나 거부돼 흔들기를 그만두면 통을 바로 세운다. 확정 때는 아래 begin 자리에서 따로 지운다.
   useEffect(() => {
     if (state.phase === "shaking") return;
-    bucketRef.current?.style.removeProperty("transform");
-    bucketRef.current?.style.removeProperty("--tilt-follow");
+    slotRef.current?.svgBucket()?.style.removeProperty("transform");
+    slotRef.current?.svgBucket()?.style.removeProperty("--tilt-follow");
+    slotRef.current?.setLiveTilt(0);
     lastDegRef.current = 0;
     lastActiveRef.current = null;
   }, [state.phase]);
@@ -205,10 +217,12 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
       shakeStartedAt.current = performance.now();
       // 확정 직전 기울기를 흔들림 각도로 이어받고 손으로 준 기울기는 지워 흔들림 키프레임에 넘긴다(ADR-0056 2.2).
       setShakeAngleDeg(Math.round(confirmShakeAngleDeg(input, tiltHistory.peakWithin(shakeStartedAt.current))));
-      bucketRef.current?.style.removeProperty("transform");
-      bucketRef.current?.style.removeProperty("--tilt-follow");
+      slotRef.current?.svgBucket()?.style.removeProperty("transform");
+      slotRef.current?.svgBucket()?.style.removeProperty("--tilt-follow");
       lastDegRef.current = 0;
       lastActiveRef.current = null;
+      // 넘겨받기 전에 확정되면 3D 판은 물러선다. 넘겨받은 뒤면 그대로다(ADR-0057 2.3).
+      slotRef.current?.confirmDraw();
       stageDispatch({ type: "begin", motion: reducedMotion ? "reduced" : "full" });
     }
     const requestKey = state.requestKey;
@@ -217,6 +231,7 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
         const { kstDay, drawIndex, remaining, resultPath, visit } = result.body;
         // 소리·진동·남은 횟수와 이동은 연출이 결과 단계에 닿은 뒤에 한다(아래 done 효과, ADR-0050 2.2).
         pendingIssue.current = { requestKey, entry: { kstDay, drawIndex, input, visit }, resultPath, remaining };
+        setPulledGrade(result.grade ?? null);
         stageDispatch({ type: "response_ok" });
         return;
       }
@@ -244,7 +259,7 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
       }, pullDurationMs(drawStage.motion));
       return () => clearTimeout(timer);
     }
-  }, [drawStage]);
+  }, [drawStage, pullEpoch]);
 
   // 단계가 막 done 이 되면 담아 둔 응답으로 소리·진동을 낸 뒤 새 발급 표시를 남기고 결과로 간다. 남은 횟수는 위 타이머에서 이미 줄였다.
   // 요청 키마다 한 번이다. 라우터가 렌더마다 새 객체여도, 효과가 두 번 돌아도 기록을 먼저 남겨 다시 내지 않는다.
@@ -256,7 +271,8 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
     effectsFiredFor.current = issue.requestKey;
     // 꺼진 브라우저는 게이트가 막아 재생·진동 요청이 나가지 않는다.
     gateRef.current?.onIssued();
-    rememberFreshDraw(issue.entry);
+    // 이 뽑기를 그린 판이다. 슬롯이 done 에서 판을 얼린 뒤라 이동 뒤 떠남이 바꾸지 않는다(ADR-0057 2.7).
+    rememberFreshDraw({ ...issue.entry, render: slotRef.current?.currentRender() ?? "fallback" });
     // 결과 화면이 이 표시를 보고 화선지 판을 접힌 채 시작해 펼친다(ADR-0056 2.4). replay 응답이어도 남긴다.
     rememberFreshUnfold(issue.resultPath);
     router.replace(issue.resultPath);
@@ -321,7 +337,16 @@ export function OmikujiDrawPanel(props: OmikujiDrawPanelProps): JSX.Element {
 
       {/* 통의 기울임이 좁은 폭에서 가로 스크롤을 만들지 않게 묶음 바깥에서 자른다(ADR-0050 2.4). */}
       <div className="overflow-x-clip">
-        <PullBucket ref={bucketRef} stage={drawStage.stage} motion={reducedMotion ? "reduced" : "full"} shakeAngleDeg={shakeAngleDeg} />
+        <OmikujiBucketSlot
+          ref={slotRef}
+          stage={drawStage.stage}
+          motion={reducedMotion ? "reduced" : "full"}
+          shakeAngleDeg={shakeAngleDeg}
+          gauge={gauge}
+          holding={state.holdGauge > 0}
+          pulledGrade={pulledGrade}
+          onFallback={onFallback}
+        />
       </div>
 
       {phase === "exhausted" ? (

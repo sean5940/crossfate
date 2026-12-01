@@ -1,0 +1,17 @@
+{
+  "sourceCommit": "8c8d12ef959f2f6b76700ce84ee0665e0e6a3bdf",
+  "drawScreen": {
+    "disclaimer": "재미로 보는 운세예요. 점이 맞는지는 누구도 증명할 수 없어요.풀이마다 어느 전통 해석에서 나왔는지 적어 뒀어요.",
+    "consentChoices": [
+      "분석 쿠키 허용",
+      "허용 안 함"
+    ]
+  },
+  "resultScreen": {
+    "disclaimer": "재미로 보는 운세예요. 점이 맞는지는 누구도 증명할 수 없어요.풀이마다 어느 전통 해석에서 나왔는지 적어 뒀어요.",
+    "consentChoices": [
+      "분석 쿠키 허용",
+      "허용 안 함"
+    ]
+  }
+}
