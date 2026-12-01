@@ -30,7 +30,7 @@ superseded-by: null
   - [context/TASK-0d.md](../context/TASK-0d.md): 테스트 계획 1~5절 원문
   - [context/TASK-1.md](../context/TASK-1.md): ADR-0060 2.1·2.2·2.4, UXDR-0055 2절, 화면 문구와 Key
   - [context/TASK-2.md](../context/TASK-2.md): TC-010, 옛 테스트 계획 5절, ADR-0060 2.3(TASK-2 가 dropped 라 낡았다)
-  - [context/TASK-3.md](../context/TASK-3.md): 고친 TC-010·5절, ADR-0060 2.3, Q-epic-20261104-i2-redo-01 답, 고칠 파일·줄 표
+  - [context/TASK-3.md](../context/TASK-3.md): 두 번째로 고친 TC-010·5절(테스트 계획 `f051b225`), ADR-0060 2.3, Q-epic-20261104-i2-redo-01·02 답, 고칠 파일·줄 표
 - 리뷰: _N/A_
 
 ## 2. Task 목록
@@ -49,7 +49,7 @@ python3 ~/.ai-config/scripts/task_index_sync.py verify epic-20261104-i2-redo   #
 | [TASK-0m](./TASK-0m.md) | 진입 웨이브(TASK-0a·TASK-0d) 머지를 기다리는 머지 게이트 | done | TASK-0a, TASK-0d | 2 |
 | [TASK-1](./TASK-1.md) | 카카오톡 보내기를 운영에서 켜고 초대 제출을 서버에서 한 번만 받는다 | done | TASK-0m | 8 |
 | [TASK-2](./TASK-2.md) | 카카오 버튼·초대 제출·초대 화면 골든을 단언하는 앞 에픽 인수 시험을 새 동작에 맞춘다 | dropped | TASK-0m, TASK-1 | 6 |
-| [TASK-3](./TASK-3.md) | 앞 에픽 인수 시험(카카오 버튼·초대 제출·초대 골든)과 TC-010 판정을 고친 테스트 계획 5절대로 맞춘다 | todo | TASK-0m, TASK-1 | 8 |
+| [TASK-3](./TASK-3.md) | 앞 에픽 인수 시험(카카오 버튼·초대 제출)과 낡은 결과 골든·TC-010 판정을 두 번째로 고친 테스트 계획 5절대로 맞춘다 | todo | TASK-0m, TASK-1 | 9 |
 
 ## 3. 실행 순서
 
@@ -90,6 +90,14 @@ TASK-3   (TASK-2 는 dropped, TASK-3 이 대신한다)
 
 ## N. Notes
 
+- 2026-12-02 S4a 두 번째 재계획(S3 두 번째 재개 뒤). TASK-3(PR #976)이 `needs_human` 으로 멈췄다. TC-seo-geo-aeo-010 이 결과 골든 `private-result.ko.html` 때문에 red 인데 TASK-3 본문이 그 파일을 커밋하지 못하게 했다. Q-epic-20261104-i2-redo-02(`[S3:qa]`)가 선조치로 추천안을 골랐다. S3 가 테스트 계획 5절·TC-010 설명을 고쳤다(테스트 계획 `f051b225`). ADR-0060 은 그대로다(`7e0d5303`).
+  - 반복 1 은 TASK-3 을 dropped 로 두고 새 TASK-4 로 대신했다. 단계 루프 게이트 increment_check 가 dropped task 까지 세어 묶음이 여섯(0a·0d·1·2·3·4)이라 막았다(findings iter-01 `increment_tasks_over`).
+  - 반복 2 에서 고친 것: 커밋된 dropped TASK-2 는 지울 수 없다. 그래서 새 task 를 두지 않고 TASK-3 을 todo 로 되돌렸다. TASK-3 의 blocked 사유 재개 조건(질문의 답)이 찼다. 1~4절과 N절 앞부분을 반복 1 의 TASK-4 내용으로 다시 썼다. 박제 예외의 까닭은 TASK-3 N절 「재계획으로 todo 로 되돌림」 소절에 적었다. 추적하지 않는 `tasks/TASK-4.md`·`context/TASK-4.md` 는 지웠다. 묶음은 0a·0d·1·2·3 다섯이다.
+  - 사본 `context/TASK-3.md` 를 테스트 계획 `f051b225` 기준으로 다시 썼다. 다시 뽑는 HTML 골든은 `private-result.ko.html` 이고 받아들이는 조건(cut base `f1de4ec1` 판과 바이트 같음)은 TASK-3 V7 이다. 초대·궁합 골든이 바뀌지 않았는지는 V3 이 본다.
+  - ADR-0060 2.3 의 초대 골든 문장은 낡았다(테스트 계획 N절 13). 이 세션은 Product 에 쓰지 못한다. 사본에 「어긋나면 테스트 계획 5절을 따른다」 고 적었다. ADR 문장은 다음 S3 엔지니어 반복이나 사람이 고친다.
+  - TASK-0a·0d·0m·1 은 done 이라 고치지 않았다. 새 진입 웨이브 task 가 없어 TASK-0m 은 done 그대로다. TASK-3 의 선행이 모두 done 이라 바로 ready 다.
+  - 다음에 또 시험 고침 task 를 다시 세워야 하면 같은 길(TASK-3 을 되돌려 고침)을 쓴다. 새 task 를 더하면 묶음 상한 다섯을 넘는다.
+  - TASK-3 V 가 쓰는 명령 가운데 allowlist 에 없을 수 있는 접두: `git worktree add`(cut base 판, 템플릿 allowlist 에 `git worktree` 가 있다), `shasum -a 256`(V7). 단계 루프 게이트 `ultra_config_check` 가 경고로 알려 준다.
 - 2026-12-02 S4a 재계획(S3 재개 뒤 반복 1). 입력 사본에 `findings/` 가 없다. TASK-2 가 `needs_human` 으로 멈췄다. TC-epic-20261104-027·045 가 이 에픽 의도대로 red 인데 옛 5절이 두 기대값을 못 바꾸게 했다. Q-epic-20261104-i2-redo-01(`[S3:qa]`)이 선조치로 추천안을 골랐다. S3 가 테스트 계획 5절·TC-010 과 ADR-0060 2.3 을 고쳤다(테스트 계획 `c9644f38`, ADR-0060 `7e0d5303`). 고친 것:
   - TASK-2 를 `dropped` 로 두었다. 본문(비목표의 TC-027·045 기대값 고정, V4 의 `task2-*` diff 비어 있음, TC-027 에서 `needs_human` 으로 끝내라는 N절)이 새 5절과 맞지 않는다. task 본문은 박제라 고치지 않았다.
   - TASK-3(QA)을 새로 두어 TASK-2 를 대신한다(`supersedes: TASK-2`). TC-027 골든 한 항목과 TC-045 두 번째 입력을 고친다. TC-010 시험 파일의 본 단언 둘(`failed` 빈 목록, `numFailedTests` 0)을 걷는다. 테스트 계획 N절 11 이 TC-010 을 `REQUIRED_TCS` 만 판정하게 바꿨기 때문이다. 기준선에서 TC-epic-20261104-034 가 red 라 그 단언이 남으면 TC-010 이 끝내 green 이 못 된다(`impl/TASK-0d.md` 「앞 에픽 기준선」).
@@ -112,5 +120,5 @@ TASK-3   (TASK-2 는 dropped, TASK-3 이 대신한다)
 - 외부 도구 등록부(`references/infra/integrations.md`)에 카카오 JavaScript SDK 줄이 없다. 에픽을 닫기 전에 대화 세션이 `/capture-knowledge` 로 더한다(ADR-0060 N절).
 - 입력 매니페스트의 UXDR-0055 `git_blob` 은 `e1c9a0a9…` 다. brief 의 승인 blob 표기와 다를 수 있다. 사본은 매니페스트 blob 을 머리에 적었다. 낡았는지는 그 해시로 대조한다.
 - 열린 상류 질문: 카카오 링크 utm(ADR-0060 N절, 제안 표지 `[S2]`)은 아직 답이 없다. 이 계획은 ADR 결정 (1)을 따른다. 카카오 갈래만 쿼리 없는 주소다. 답이 (2)면 TC-002·003 과 TASK-3 의 카카오 기대값을 다시 계획한다.
-- 선조치로 답한 Q-epic-20261104-i2-redo-01(TC-027 골든 한 항목 다시 뽑기, TC-045 두 번째 입력 바꾸기)은 배포 뒤 사람이 확인한다. TASK-3 V7 이 두 골든 차이의 사람 확인을 PR 에 요청한다.
+- 선조치로 답한 Q-epic-20261104-i2-redo-01(TC-027 골든 한 항목 다시 뽑기, TC-045 두 번째 입력 바꾸기)은 배포 뒤 사람이 확인한다. TASK-3 V8 이 두 골든 차이의 사람 확인을 PR 에 요청한다.
 - ADR-0060 2.2 의 3.3(지운 궁합의 낡은 선점 다시 만들기)과 2.2 의 4(지우기·보관 정리)는 AC 가 요구하지 않는다. 그래서 TC 가 없다(테스트 계획 N절 8). TASK-1 V3 의 단위 시험이 대신 본다.
