@@ -20,6 +20,7 @@ import type { InviteRole } from "@/server/invite/invite-role";
 import { OMIKUJI_GRADES, OMIKUJI_VISITS } from "@/server/omikuji/grades";
 import type { OmikujiGrade, OmikujiInput, OmikujiVisit } from "@/server/omikuji/grades";
 import type { TypeCtaPosition } from "@/server/type-pages/ux-key";
+import type { OmikujiRender } from "@/components/omikuji/render-variant";
 
 export type CheckoutProduct = "luck-deep" | "match-deep";
 
@@ -65,6 +66,8 @@ export interface AnalyticsEventParamMap {
   calc_start: Record<never, never>;
   // 뽑기 화면을 봤다(ADR-0056 2.6). GA4 표준 이벤트를 뽑기 화면 하나에서만 손으로 보낸다. 주소는 쿼리·조각을 뗀 값이다.
   page_view: { page_location: string };
+  // 뽑기 화면 산통을 어느 판으로 그렸는지 알린다(ADR-0057 2.3). 허용 값 표는 TASK-1 이 더한다. 그전까지는 거르기가 막아 보내지 않는다.
+  omikuji_render: { render: OmikujiRender };
 }
 
 export type AnalyticsEventName = keyof AnalyticsEventParamMap;
@@ -98,6 +101,7 @@ export const ANALYTICS_EVENT_PARAMS = {
   omikuji_entry_click: ["placement"],
   calc_start: [],
   page_view: ["page_location"],
+  omikuji_render: ["render"],
 } as const satisfies Readonly<Record<AnalyticsEventName, readonly string[]>>;
 
 export const ANALYTICS_PARAM_VALUES = {
