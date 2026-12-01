@@ -44,18 +44,19 @@ cut base `f1de4ec1`(TASK-0a 머지 PR #967)에서 앞 에픽 인수 시험 경�
 
 명령: `corepack pnpm exec vitest run test/acceptance/epic-20261104-i2-redo/ integration_test/acceptance/epic-20261104-i2-redo/ --reporter=json`
 
-| TC | 결과 | 첫 실패 단언 |
-|---|---|---|
-| 001 | red | 결과 화면의 카카오 Key(`KAKAO_RESULT`) 수가 0(기대 1). 잠긴·연 궁합은 지금 버튼이 있어 지나간다 |
-| 002 | red | `kakaoShareArgs` 견본이 빈 값(스텁) |
-| 003 | red | 연 궁합 카카오 누름의 `kakaoCalls` 가 0건(지금 버튼은 `sendScrap` 을 부른다) |
-| 004 | red | (가) 키 없음 문맥에서 상자 안 `KAKAO_MATCH` 가 1개(기대 0) |
-| 005 | red | (1) 차례로 두 번 낸 같은 입력이 created 2, 행 2, 주소 다름 |
-| 006 | red | (나) `created: false` 판에서 `invite_submit` 1건(기대 0) |
-| 007 | green | 없음 |
-| 008 | green | 없음 |
-| 009 | red | (나) 거부 판 첫 제출 뒤 `SUBMIT_ERROR` 수 0(기대 1) |
-| 010 | red | `REQUIRED_TCS` 가운데 passed 아닌 것 `{ 'TC-seo-geo-aeo-010': 'failed' }` |
+| TC | 테스트 파일 | 결과 | 결함 종류와 첫 실패 단언 |
+|---|---|---|---|
+| 001 | `test/acceptance/epic-20261104-i2-redo/tc-001-kakao-button-three-boxes.test.tsx` | red | 기능 없음: 결과 화면의 카카오 Key(`KAKAO_RESULT`) 수가 0(기대 1). 잠긴·연 궁합은 지금 버튼이 있어 지나간다 |
+| 002 | `test/acceptance/epic-20261104-i2-redo/tc-002-locked-match-kakao-payload.test.tsx` | red | 기능 없음: `kakaoShareArgs` 견본이 빈 값(스텁) |
+| 003 | `test/acceptance/epic-20261104-i2-redo/tc-003-opened-and-result-kakao.test.tsx` | red | 기능 없음: 연 궁합 카카오 누름의 `kakaoCalls` 가 0건(지금 버튼은 `sendScrap` 을 부른다) |
+| 004 | `test/acceptance/epic-20261104-i2-redo/tc-004-kakao-unavailable-fallback.test.tsx` | red | 기능 없음: (가) 키 없음 문맥에서 상자 안 `KAKAO_MATCH` 가 1개(기대 0) |
+| 005 | `integration_test/acceptance/epic-20261104-i2-redo/tc-005-same-input-dedupe.test.ts` | red | 기능 없음: (1) 차례로 두 번 낸 같은 입력이 created 2, 행 2, 주소 다름 |
+| 006 | `test/acceptance/epic-20261104-i2-redo/tc-006-second-submit-no-event.test.tsx` | red | 기능 없음: (나) `created: false` 판에서 `invite_submit` 1건(기대 0) |
+| 007 | `integration_test/acceptance/epic-20261104-i2-redo/tc-007-different-input-new-match.test.ts` | green | 회귀 보존: 없음 |
+| 008 | `integration_test/acceptance/epic-20261104-i2-redo/tc-008-store-fail-then-retry.test.ts` | green | 회귀 보존: 없음 |
+| 009 | `test/acceptance/epic-20261104-i2-redo/tc-009-store-fail-alert-retry.test.tsx` | red | 기능 없음: (나) 거부 판 첫 제출 뒤 `SUBMIT_ERROR` 수 0(기대 1) |
+| 010 | `integration_test/acceptance/epic-20261104-i2-redo/tc-010-prior-acceptance.test.ts` | red | 앞 에픽 골든: `REQUIRED_TCS` 가운데 passed 아닌 것 `{ 'TC-seo-geo-aeo-010': 'failed' }` |
+| env | `test/acceptance/epic-20261104-i2-redo/env.test.tsx`, `integration_test/acceptance/epic-20261104-i2-redo/env.test.ts` | green | 실행 환경: 없음(각 3건) |
 
 - V1: 위 표대로다. `env:` 6건 통과, skip 0.
 - V2: 첫 실패 단언이 TC 마다 다르다.
