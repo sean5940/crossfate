@@ -1,17 +1,17 @@
-# TASK-3 사본: 테스트 계획 TC-010·5절, ADR-0060 2.3, Q-epic-20261104-i2-redo-01·02
+# TASK-3 사본: 테스트 계획 TC-010·5절 TC-044 줄·N절 14, ADR-0060 2.2 의 3.3·N절 남은 일
 
-S4a 가 워커용으로 옮긴 사본이다. 워커는 Product 저장소를 읽지 못한다. 인용은 원문 그대로다. 이 사본은 dropped 된 TASK-2 의 사본(`context/TASK-2.md`)을 대신한다. 2026-12-02 두 번째 재계획에서 테스트 계획 `f051b225` 기준으로 다시 썼다. 이 사본의 첫 판(테스트 계획 `c9644f38` 기준)의 5절 seo-geo-aeo 줄과 6절 골든 줄은 낡아서 이 판으로 바꿨다.
+S4a 가 워커용으로 옮긴 사본이다. 워커는 Product 저장소를 읽지 못한다. 인용은 원문 그대로다. 2026-12-02 세 번째 재계획에서 테스트 계획 `18b1240e` 기준으로 다시 썼다. 두 번째 판(테스트 계획 `f051b225`)의 카카오 갈래·TC-027·TC-045·결과 골든 고침은 PR #983 으로 epic root 에 머지됐다. 이 사본은 세 번째 판 범위(TC-044 와 `REQUIRED_TCS`)만 싣는다.
 
 ## 1. 원본
 
 | 원본(Product) | git_blob |
 |---|---|
-| epics/epic-20261104-i2-redo/test-plan.md | f051b22506ddffb40f0b75fb4a2455742c2a1cbe |
-| decisions/adr/0060-share-kakao-and-invite-dedupe.md | 7e0d5303a11459117c7b220ad5a7734748c24cbe |
+| epics/epic-20261104-i2-redo/test-plan.md | 18b1240eaae69f7ad11bad7e0e6a7a6a3fc37238 |
+| decisions/adr/0060-share-kakao-and-invite-dedupe.md | c9c8f3e8901fdc0df16bf63f6e834d6ae633cd92 |
 | epics/epic-20261104-i2-redo/questions.md | 29e9bb24b3ca6deb2f5f038d0f5b2decd98e9053 |
 | epics/epic-20261104-i2-redo/elicitation-log.md | f5abb6659853e3b927bce23d131eaefd9ed24093 |
 
-ADR-0060 2.3 의 초대 골든 문장은 낡았다(테스트 계획 N절 13). 두 문서가 어긋나면 테스트 계획 5절을 따른다. 5절이 Q-epic-20261104-i2-redo-02 답을 반영한 나중 판이다.
+ADR-0060 2.3 의 초대 골든 문장은 이 판에서 테스트 계획 5절과 같게 고쳐졌다(테스트 계획 N절 13 해결). 두 문서가 어긋나면 테스트 계획 5절을 따른다.
 
 ## 2. TC-010 원문
 
@@ -20,70 +20,42 @@ ADR-0060 2.3 의 초대 골든 문장은 낡았다(테스트 계획 N절 13). �
 >
 > - 전제: 앞 에픽 인수 시험 경로 목록 `PRIOR_PATHS` 는 epic-20261104·epic-20261115-2·seo-geo-aeo 의 인수 시험 디렉터리(`test/acceptance/<에픽>/`·`integration_test/acceptance/<에픽>/` 꼴, 끝 `/` 포함)다. 끝 `/` 는 `epic-20261104` 거르기가 이 에픽 디렉터리(`epic-20261104-i2-redo`)를 함께 고르지 않게 한다. 반드시 통과할 TC ID 목록 `REQUIRED_TCS`:
 >   - 공유 상자 카카오 버튼: TC-epic-20261104-029, TC-epic-20261104-042, TC-epic-20261115-2-002, TC-epic-20261115-2-003
->   - 초대 제출: TC-epic-20261104-026, TC-epic-20261104-027, TC-epic-20261104-041, TC-epic-20261104-045
+>   - 초대 제출: TC-epic-20261104-026, TC-epic-20261104-027, TC-epic-20261104-041, TC-epic-20261104-044, TC-epic-20261104-045
 >   - 초대 화면 HTML 골든: TC-seo-geo-aeo-010(개인 화면 HTML 골든 묶음이라 초대·궁합·결과 골든을 함께 본다. 5절)
 > - 동작: 테스트 파일 안 도움 함수가 CIC-0002 와 같은 작업 디렉터리에서 `corepack pnpm test <PRIOR_PATHS…> --reporter=json --outputFile.json=<임시 파일>` 을 `child_process.spawnSync` 로 돌린다. 자식 환경에서 `GA4_MEASUREMENT_ID`·`ENABLED_LOCALES`·`KAKAO_JS_KEY`·`SEO_GEO_AEO_INDEXING` 을 지운다. 파일 안 시간 제한은 10분이다. 리포트의 `testResults[].assertionResults[]` 를 시험 이름 앞머리 `^TC-[a-z0-9-]+-[0-9]{3}` 로 묶는다.
 > - 관측 결과: 거짓 통과를 막는 먼저 단언(epic-20261104 테스트 계획 1절 「시험 자식 실행」 과 같다): 임시 파일이 JSON 으로 읽히고 `numTotalTests` 가 1 이상이며 `numFailedTests`·`numPassedTests`·`numPendingTests`·`numTodoTests` 가 `status` 를 센 값과 같고 자식 종료 코드 0 과 `numFailedTests` 0 이 같은 참·거짓이다. 리포트의 테스트 파일 경로 어디에도 `epic-20261104-i2-redo` 가 없다. 그다음 `REQUIRED_TCS` 의 ID 마다 그 앞머리를 가진 시험이 1개 이상 있고 모두 `passed` 다(`pending`·`skipped`·`todo`·`failed` 는 실패로 센다). `REQUIRED_TCS` 밖에서 실패한 시험은 판정을 가르지 않고 파일 경로와 시험 이름을 시험 출력에 적는다. AC-epic-20261104-i2-redo-007 이 통과를 요구하는 것은 두 일(공유 상자 카카오 버튼·초대 제출)과 초대 화면 HTML 골든을 단언하는 시험뿐이고, 이 에픽과 무관하게 이미 red 인 앞 에픽 시험(예: 앞 에픽 인수 묶음 전체를 다시 도는 TC-epic-20261104-034)을 이 TC 가 막지 않게 하기 위해서다.
 
-테스트 계획 N절 11·12·13 원문:
+## 3. 테스트 계획 5절 TC-044 줄과 N절 14 (원문)
 
-> 11. 같은 반복에서 Product 작업 디렉터리의 discoveries.md(TASK-0d PR #969)를 읽고 세 곳을 맞췄다. TC-005 동시 판은 `created` 합 대신 행 수 1 과 두 주소가 같은지로 판정한다. TC-009 의 저장소 오류 `state` 는 운영 제출 처리기에서 받는다. TC-010 은 `REQUIRED_TCS` 만 판정하고 그 밖의 앞 에픽 실패(cut base 에서 이미 red 인 TC-epic-20261104-034 등)는 출력에만 적는다. AC-epic-20261104-i2-redo-007 문장이 「두 일을 단언하는」 시험으로 범위를 정했기 때문이다. 단 TC-seo-geo-aeo-010 은 `REQUIRED_TCS` 에 있어 골든을 다시 만들기 전까지 TC-010 은 red 다.
->
-> 12. 2026-12-02 S3 다시 연 QA 반복 1(두 번째 열림). findings 없음. Q-epic-20261104-i2-redo-02(`[S3:qa]`)가 사람 답 없이 300초가 지나 추천안을 고르는 선조치로 답해졌다(elicitation-log 2026-12-02T03:19). 그 답대로 5절 seo-geo-aeo TC-010 줄과 TC-010 의 `REQUIRED_TCS` 설명을 사실대로 고쳤다: red 원인은 PR #473 뒤 초대 골든이 아니라 PR #913 뒤 다시 뽑지 않은 결과 골든 `private-result.ko.html` 이고, 이 에픽 task 가 그 파일 하나만 `-u` 로 다시 뽑되 cut base `f1de4ec1` 판과 바이트가 같을 때만 받아들인다. TC-seo-geo-aeo-010 은 `REQUIRED_TCS` 에 그대로 둔다. 답은 PRD 문장이나 새 AC 를 요구하지 않는다(AC-epic-20261104-i2-redo-007 문장의 「초대 화면 HTML 골든(TC-seo-geo-aeo-010 포함)」 그대로). 배포 뒤 사람이 선조치를 확인한다.
->
-> 13. 엔지니어 확인 요청: ADR-0060 2.3 의 「초대 화면 HTML 골든 TC-seo-geo-aeo-010: PR #473 뒤 red 다」 문장이 위 12 의 사실과 다르다. 이 트랙은 ADR 에 쓰지 못해 고치지 않았다. 다음 엔지니어 반복이 2.3 을 5절과 맞춘다.
+> - epic-20261104 TC-044(새 이벤트 다섯의 매개변수와 입력 값 없음): 기대값(새 다섯 이벤트가 각 1건 이상, 허용 키 넷, 노출 문자열 0번, `denied` 판 0건, 견본 둘)을 그대로 둔다. TC-041 흐름을 다시 돌 때 받은 사람 초대 제출이 픽스처의 잠긴 궁합을 만든 입력과 같아 ADR-0060 2.2 의 3.3 대로 기존 궁합으로 가고 `invite_submit` 이 나지 않는다(TASK-3 PR #983 이 알린 세 건). 그래서 그 다시 도는 흐름의 받은 사람 제출 입력만 P1 에서 생년월일을 `1990-05-18` 로 바꾼 P1′ 로 바꾸고, 노출 검사 문자열에 `1990-05-18`·`19900518` 을 더한다. 바꾼 뒤에도 세 건의 red 원인이 같은 입력 거르기가 아니면 고치지 않고 사람에게 묻는다(ADR-0060 N절 남은 일).
+> - 위 세 고침의 PR 은 골든·단언 diff 덩어리마다 그 차이가 ADR-0060 2.2 의 6(저장 실패 알림)이나 3.3(같은 입력은 기존 궁합) 출처뿐인지 본문에 적는다. 그 밖의 골든 차이는 고치지 않고 사람에게 묻는다. 아래 seo-geo-aeo TC-010 줄의 결과 골든 다시 뽑기만 예외다.
 
-## 3. 테스트 계획 5절 회귀 보존 (원문)
+> 14. 2026-12-02 S3 다시 연 QA 반복 1(세 번째 열림). findings 없음. 새 `[S3]` 질문은 없다. ADR-0060 N절 「남은 일」 과 discoveries.md(TASK-3 PR #983)가 넘긴 TC-epic-20261104-044 세 건을 정했다. 5절에 TC-045 와 같은 꼴의 고침(다시 도는 흐름의 받은 사람 제출 입력만 P1′ 로, 노출 검사 문자열 둘 추가, 기대값 그대로)을 적고 TC-010 `REQUIRED_TCS` 의 초대 제출 묶음에 더했다. 그 TC 는 `invite_submit` 을 단언하는 초대 제출 시험이라 AC-epic-20261104-i2-redo-007 문장 범위에 들고, 이 에픽 변경 전에는 통과했으므로 이 에픽이 red 로 남기면 안 된다. 그래서 고칠 때까지 TC-010 은 red 다. 답은 PRD 문장이나 새 AC 를 요구하지 않는다. 같은 PR 의 `onTaskUpdate` 시간 초과 기록(시험은 passed)은 TC-010 판정을 가르지 않아 이 계획을 바꾸지 않았다.
 
-> 이 에픽이 바꾸는 동작을 단언하는 앞 에픽 시험은 TC-010 이 통과를 요구한다. 아래는 그 시험을 어떻게 맞추는지와 바꾸지 않을 단언이다.
->
-> - epic-20261104 TC-029: 클립보드 쪽(주소·실패 표시·`share_native` 수·두 문맥 본문 같음)은 그대로다. 카카오 대역이 받은 주소 기대값만 ADR-0060 2.1 의 4 대로 표지 없는 `matchShareUrl(location.origin, 'ko', matchId)` 로 되돌린다(epic-20261115-2 가 `tagShareUrl(…, 'kakao')` 로 바꾼 것을 카카오 갈래에서만 걷는다). 카카오 버튼을 그리려면 키도 있어야 하므로 그 시험의 카카오 대역 자리를 `captureOutgoingShares(window, { kakao: 'ready' })` 나 `withKakaoKeyForTest(KAKAO_TEST_JS_KEY)` 로 바꾼다.
-> - epic-20261104 TC-042: 이벤트 이름·매개변수·관찰자 문턱 0.5·누름 순서 단언은 그대로다. `share_kakao` 를 누르려면 키가 있어야 하므로 카카오 대역 자리만 TC-029 와 같이 바꾼다.
-> - epic-20261115-2 TC-003: 복사·기기 공유 항목의 match 표지 단언과 `share_url` 에 `utm_` 없음, 두 이벤트 단언은 그대로다. 카카오 항목만 「카드·버튼 링크가 같은 표지」 를 「카드 링크 두 칸이 표지 없는 `matchShareUrl(...)`」 로 바꾼다. 골든 `urls` 대조는 `base` 대조라 그대로다.
-> - epic-20261115-2 TC-002: 결과 화면 렌더에 키가 없으면 카카오 버튼이 없어 버튼 이름 집합 골든 대조가 그대로다. 키를 넣은 문맥으로 렌더하면 「카카오 버튼이 그려졌으면」 갈래를 표지 없는 결과 공유 주소로 바꾸고 이름 집합 대조는 키 없는 그림에서만 한다.
-> - epic-20261104 TC-026(폼 칸 이름 골든)·TC-041(초대 보기·제출 이벤트): 지금 통과하므로 기대값을 바꾸지 않는다. 폼 칸 이름과 검증 오류 표시는 이 에픽이 바꾸지 않는다.
-> - epic-20261104 TC-027(오류 골든과 다시 제출): 저장소 쓰기 실패 골든 `store_fail.client` 한 항목만 ADR-0060 2.2 의 6 알림으로 다시 뽑는다. 다시 뽑은 항목은 오류 표시 자리가 제출 버튼 바로 위(같은 폼 안), `role="alert"`, 문구 사전 키 `invite.submitStoreError` 다. 같은 TC 의 나머지 9 항목(검증 오류와 생년월일 폼의 저장소 오류 포함)과 ③ 다시 제출 단언(`outcome.ok` true, `created` 1, `/match/` 주소)은 그대로 둔다(Q-epic-20261104-i2-redo-01 답대로).
-> - epic-20261104 TC-045(GA4 를 막아도 초대 제출): 기대값(궁합이 저장소에 1건 새로 생기고 300ms 안에 궁합 주소로 이동)을 그대로 둔다. 두 번째 제출 입력만 고정물(`createLockedMatch` 가 같은 초대에 이미 낸 P2 값)과 생년월일이 다른 P2′ 로 바꾼다. 같은 입력이면 ADR-0060 2.2 의 3.3 대로 기존 궁합으로 가는 것이 이 에픽의 의도이고, 다른 입력은 AC-epic-20261104-i2-redo-005 대로 새 궁합이 생겨 「GA4 를 막아도 궁합이 생긴다」 는 그 TC 의 뜻이 남는다(Q-epic-20261104-i2-redo-01 답대로).
-> - 위 두 고침의 PR 은 골든·단언 diff 덩어리마다 그 차이가 ADR-0060 2.2 의 6(저장 실패 알림)이나 3.3(같은 입력은 기존 궁합) 출처뿐인지 본문에 적는다. 그 밖의 골든 차이는 고치지 않고 사람에게 묻는다. 아래 seo-geo-aeo TC-010 줄의 결과 골든 다시 뽑기만 예외다.
-> - seo-geo-aeo TC-010(개인 화면 HTML 골든 `golden-private.test.ts`, 초대·궁합·결과 골든을 함께 본다): 지금 red 의 원인은 초대 골든이 아니라 결과 골든 `private-result.ko.html` 이다. result-expectation-gap-2(PR #913)가 결과 화면 나눔 배치(`ux.result_expectation_gap_2.01.result_layout`·`service_name_line`, `result-split-*` 클래스)를 더한 뒤 그 골든을 다시 뽑지 않았고, 같은 변경으로 `useId` 값(`_R_4i_` → `_R_99_`)도 바뀌었다. 초대 골든은 이미 맞고 궁합 골든도 그대로다. 이 에픽은 카카오 버튼을 서버 렌더에 그리지 않고(TC-001 서버 문자열 단언) 초대 폼 기본 상태 마크업을 바꾸지 않아 세 골든 어디에도 차이를 내지 않는다.
->   - 맞추는 법: 이 에픽 task 가 `golden-private.test.ts -u` 로 `private-result.ko.html` 하나만 다시 뽑아 커밋한다.
->   - 받아들이는 조건: cut base `f1de4ec1`(이 에픽 코드 전)에서 다시 뽑은 결과 골든과 이 에픽 head 에서 다시 뽑은 결과 골든이 바이트까지 같다. 그래야 그 차이에 이 에픽 출처가 없다. PR 본문에 두 판을 뽑은 명령과 비교 결과(예: `cmp` 나 sha256 둘)를 적는다.
->   - 멈춤 조건: `-u` 뒤 초대·궁합 골든 파일이 바뀌거나 두 판의 결과 골든이 다르면 커밋하지 않고 사람에게 묻는다(Q-epic-20261104-i2-redo-02 답대로).
-> - 결과·궁합 화면의 기존 GA4 이벤트(결과 공유 이벤트, `match_share_box_view`·`match_share_click`)의 이름·허용 키·값은 바꾸지 않는다.
-
-1절 출생 입력 픽스처 원문(P2′ 의 정의):
+1절 출생 입력 픽스처 원문(P1 의 정의):
 
 > - 출생 입력 픽스처: epic-20261104 테스트 계획 1절의 P1·P2·P3 를 그대로 쓴다(P1 `1990-05-17` `08:30` 서울 `별빛테스트`, P2 `1985-11-03` 시각 없음 서울, P3 `2001-02-03` `23:40` 부산 `QA두번째`). P2′ 는 P2 에서 생년월일만 `1985-11-04` 로 바꾼 값이다.
 
-## 4. ADR-0060 2.3 앞 에픽 인수 시험 맞추기 (원문, 초대 골든 줄은 낡음)
+## 4. ADR-0060 원문 (해당 절)
 
-> - 공유 상자 카카오 버튼을 단언하는 시험: 지금은 `captureOutgoingShares` 가 `window.Kakao` 대역을 넣어 버튼이 그려진다. 바뀐 뒤에는 `kakaoKey` prop 도 있어야 그려진다. `captureOutgoingShares` 가 대역을 넣을 때 시험 키를 함께 넣게 해(6절) 앞 시험이 고치지 않고 돈다.
-> - 카카오 링크의 utm 을 단언하는 앞 시험(epic-20261104 TC-029, epic-20261115-2 TC-002·TC-003 의 카카오 갈래)은 2.1 의 4 에 맞춰 기대값을 쿼리 없는 주소로 고친다. 복사·기기 공유 갈래는 그대로다. 정확한 목록은 S3 QA 테스트 계획이 정한다.
-> - 초대 화면 HTML 골든 TC-seo-geo-aeo-010: PR #473 뒤 red 다. 이 증분의 기본 마크업이 정해진 뒤 골든을 다시 만들어 그 차이가 PR #473 과 이 증분의 의도한 변경뿐인지 사람이 PR 에서 본다.
-> - 이 ADR 이 의도해 바꾸는 앞 에픽 기대값 둘(Q-epic-20261104-i2-redo-01 답대로. 답은 질문의 추천안을 고른 선조치다):
->   - TC-epic-20261104-027 의 저장소 쓰기 실패 골든 `store_fail.client` 한 항목은 2.2 의 6 알림(제출 버튼 바로 위 자리, `role="alert"`, 문구 사전 키 `invite.submitStoreError`)으로 다시 뽑는다. 같은 TC 의 나머지 9 항목과 다시 제출 단언은 그대로 둔다.
->   - TC-epic-20261104-045 는 기대값(새 궁합 2)을 그대로 두고 두 번째 제출 입력만 고정물 값과 다른 생년월일로 바꾼다. 같은 입력이면 2.2 의 3.3 이 기존 궁합으로 보내는 것이 의도이고, 다른 입력은 AC-epic-20261104-i2-redo-005 대로 새 궁합이 생겨 「GA4 를 막아도 궁합이 생긴다」 는 그 TC 의 뜻이 남는다.
->   - TC-epic-20261104-026·041 은 지금 통과하므로 기대값을 바꾸지 않는다. 고친 PR 은 차이가 2.2 의 6·3.3 출처뿐인지 덩어리마다 본문에 적는다. 정확한 고침 목록과 문장은 S3 QA 테스트 계획 5절이 정한다.
+2.2 의 2·3(입력 지문과 같은 입력 처리):
 
-세 번째 줄(초대 골든)은 3절 5절 원문의 seo-geo-aeo TC-010 줄이 대신한다.
+> 2. 입력 지문 `input_key`: 검증을 통과한 정규화 폼 값 전부(생년월일과 지금 폼이 받는 나머지 칸)를 키 이름순 JSON 으로 만든 뒤 `"v1:" + sha256 hex`. 원문 값은 이 표에 남기지 않는다. 같은 생년월일이라도 다른 칸이 다르면 다른 입력이다. 시간 창을 두지 않는다(PRD N절 가정).
+> 3. 처리 순서(서버 action, 검증 뒤):
+>    (…)
+>    3. 선점 INSERT 가 기본 키 충돌로 실패하면 그 행의 `match_id` 를 읽는다. 그 궁합이 아직 있으면 새로 만들지 않고 `{ok: true, matchPath, created: false}` 를 돌려준다(AC-epic-20261104-i2-redo-004). 그 궁합이 지워졌으면(「이 궁합 지우기」) 낡은 선점 행을 지우고 1부터 한 번 더 한다.
 
-## 5. 질문과 답 (원문)
+N절 남은 일:
 
-> - Q-epic-20261104-i2-redo-01 [S3:qa] 시험 고침 task TASK-2 가 TASK-1 머지 뒤(epic root `8189b3fc`) 필수 TC 둘이 이 에픽 의도대로 red 라 멈췄다. (…) 어떻게 맞추나? (추천: 5절 TC-026·027·041·045 줄을 고친다. (…))
-> - Q-epic-20261104-i2-redo-02 [S3:qa] TASK-3(PR #976) 뒤 TC-epic-20261104-i2-redo-010 이 `REQUIRED_TCS` 가운데 TC-seo-geo-aeo-010 하나로 red 다. 원인은 초대 골든이 아니라 결과 골든 `private-result.ko.html` 이다. 테스트 계획 5절과 ADR-0060 2.3 은 「PR #473 뒤 초대 골든이 red, 궁합·결과 골든은 그대로다」 를 전제했다. 그러나 수리 세션이 `golden-private.test.ts -u` 를 cut base `f1de4ec1`(이 에픽 코드 전)과 PR #976 head 에서 각각 돌렸더니 두 판의 결과 골든이 바이트까지 같았다. 초대·궁합 골든은 두 판 모두 그대로였다. 차이는 result-expectation-gap-2(PR #913)의 결과 화면 나눔 배치(`ux.result_expectation_gap_2.01.result_layout`·`service_name_line`, `result-split-*` 클래스)와 그 결과로 바뀐 `useId` 값(`_R_4i_` → `_R_99_`)뿐이다. 5절은 「그 밖의 골든 차이는 고치지 않고 사람에게 묻는다」 라 TASK-3 이 멈췄다. 어떻게 맞추나? (추천: 5절의 seo-geo-aeo TC-010 줄과 TC-010 기준선 설명을 사실대로 고친다. red 원인은 PR #913 뒤 낡은 결과 골든이고 초대 골든은 이미 맞는다. TASK-3 이 `-u` 로 `private-result.ko.html` 만 다시 뽑아 커밋한다. 받아들이는 조건은 cut base 에서 다시 뽑은 판과 바이트가 같다는 것이고 PR 본문에 그 비교 명령과 결과를 적는다. 궁합·초대 골든이 바뀌면 지금처럼 커밋하지 않는다 / TC-seo-geo-aeo-010 을 `REQUIRED_TCS` 에서 뺀다. 초대 화면 골든을 이 에픽이 지키지 못하게 되고 결과 골든은 main 에서 계속 red 로 남는다)
+> - 남은 일(QA·사람 몫, 이 ADR 이 정하지 않는다): TASK-3 PR #983 이 알린 TC-epic-20261104-044 세 건(같은 입력 막기 뒤 red, 반드시 통과할 목록 밖)은 TC-045 처럼 두 번째 입력을 바꿀지 테스트 계획이 정한다. 2.2 의 3.3 이 의도한 결과라 이 ADR 의 결정은 그대로다.
 
-> 2026-12-02T01:53:46+09:00 | Q-epic-20261104-i2-redo-01 | answer | auto | 선조치(사람 답 없이 300초 경과): (…) 질문에 추천안이나 기본값이 적혀 있으면 그것을 고르고 (…) 고른 가정과 근거를 산출물에 적고 배포 뒤 사람이 확인할 것으로 남긴다.
-> 2026-12-02T03:19:21+09:00 | Q-epic-20261104-i2-redo-02 | answer | auto | 선조치(사람 답 없이 300초 경과): (…) 질문에 추천안이나 기본값이 적혀 있으면 그것을 고르고 (…) 고른 가정과 근거를 산출물에 적고 배포 뒤 사람이 확인할 것으로 남긴다.
-
-## 6. 고칠 파일과 줄 (S4a 가 epic root `8189b3fc` 에서 본 것)
+## 5. 고칠 파일과 줄 (S4a 가 epic root `034c13e3` 에서 본 것)
 
 | 고칠 것 | 파일 | 줄 |
 |---|---|---|
-| TC-epic-20261104-029·042 | `test/acceptance/epic-20261104/task5-match-share.test.tsx` | 127·230. 카카오 대역은 `test/acceptance/epic-20261104/support/share.ts` 의 `installKakaoStub` 다(`captureOutgoingShares` 를 쓰지 않는다) |
-| TC-epic-20261115-2-003·002 | `test/acceptance/epic-20261115-2/share-match-box.test.tsx`·`share-result-box.test.tsx` | `captureOutgoingShares` 를 쓴다. 기본 옵션이 `'ready'` 라 버튼은 그려지고 카카오 링크 기대값만 고친다 |
-| TC-epic-20261104-027 골든 | `test/acceptance/epic-20261104/__golden__/form-errors.json` 의 `invite_guest.store_fail.client` | 시험 `task2-forms-golden.test.tsx` 264줄이 `goldenOf().store_fail.client` 와 견준다. 추출기는 `__golden__/extract-forms.extract.tsx`(`vitest.extract.config.ts` 로만 돈다, 머리 주석은 원천 커밋 7eb59099 전용이라 적었다). `birth.store_fail.client` 는 고치지 않는다 |
-| TC-epic-20261104-045 | `test/acceptance/epic-20261104/task6-events.test.tsx` | 446. 485줄 `fillForm(form, P2_INVITE_VALUES)` 가 두 번째 제출이다 |
-| TC-seo-geo-aeo-010 골든 | `test/acceptance/seo-geo-aeo/__golden__/private-result.ko.html` | 시험 `golden-private.test.ts` 123줄 하나가 결과·궁합·초대 세 골든을 함께 본다. 갱신은 명령에 `-u` 를 붙인다(파일 머리 주석). `-u` 는 세 파일을 모두 쓴다. `private-invite.ko.html`·`private-match.ko.html` 은 바뀌지 않아야 한다(Q-02) |
-| TC-010 본 단언 | `integration_test/acceptance/epic-20261104-i2-redo/tc-010-prior-acceptance.test.ts` | 96·97줄 `expect(failed …).toEqual([])`·`expect(report.numFailedTests …).toBe(0)` 이 2절 관측 결과(REQUIRED_TCS 밖 실패는 출력만)와 어긋난다. 먼저 단언(58~72줄)과 REQUIRED 단언(94·95줄)은 2절과 같다 |
-| 앞 에픽 기준선 | `.planning/epics/epic-20261104-i2-redo/impl/TASK-0d.md` 「앞 에픽 기준선」 | cut base 에서 TC-epic-20261104-034 와 TC-seo-geo-aeo-010 이 red |
-| 이 task 첫 판의 PR | PR #976 | 위 표의 카카오·TC-027·TC-045·TC-010 고침이 이미 들어 있다(머지되지 않음). Q-02 에 따르면 그 head 에서 결과 골든 밖 TC 는 모두 통과했다. 이 task 는 그 diff 를 참고하거나 이어 쓴다. PR #976 의 `private-invite.ko.html` 변경이 있으면 옮기지 않는다 |
+| TC-044 받은 사람 제출 입력 | `test/acceptance/epic-20261104/task6-events.test.tsx` | `runNewEventFlows`(329줄) 안 357줄 `fillForm(form, P2_INVITE_VALUES);`. 이 함수를 TC-044 시험 셋(394·415·429줄)이 부른다. TC-045(449줄~)는 이 함수를 쓰지 않고 488줄에서 이미 `P2_PRIME_INVITE_VALUES` 를 쓴다 |
+| P1′ 상수 자리 | 같은 파일 | 80·81줄 P2′ 상수 옆. 이 파일에 P1 초대 폼 상수는 없다. P1 값 꼴은 `test/acceptance/epic-20261104/__golden__/extract-forms.extract.tsx` 99줄 `{ date: "1990-05-17", time: "08:30", gender: "male", nickname: "별빛테스트" }` 다. 초대 폼 P2 꼴은 같은 파일 101줄 `{ date: "1985-11-03", unknownTime: "on", gender: "female" }` 다 |
+| 노출 검사 목록 | 같은 파일 | 425줄 `const forbidden = [...]` 에 `"1990-05-18"`·`"19900518"` 을 더한다 |
+| 머리 주석 | 같은 파일 | 325줄 「받은 사람 초대 화면에서 P2 값 제출」 |
+| TC-010 `REQUIRED_TCS` | `integration_test/acceptance/epic-20261104-i2-redo/tc-010-prior-acceptance.test.ts` | 18~31줄 배열의 초대 제출 묶음(25~28줄)에 `"TC-epic-20261104-044"` 를 041 과 045 사이에 더한다. 7줄 머리 주석 「아홉」 |
+| 두 번째 판 기록 | `.planning/epics/epic-20261104-i2-redo/impl/TASK-3.md` 「판정 요약」 | TC-044 red 원인(고정물 `createLockedMatch` 가 같은 초대에 이미 낸 P2 를 다시 냄)과 밖 실패 TC-epic-20261104-034, `onTaskUpdate` 시간 초과 기록 |

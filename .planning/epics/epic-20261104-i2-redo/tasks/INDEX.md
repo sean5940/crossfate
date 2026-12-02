@@ -30,7 +30,7 @@ superseded-by: null
   - [context/TASK-0d.md](../context/TASK-0d.md): 테스트 계획 1~5절 원문
   - [context/TASK-1.md](../context/TASK-1.md): ADR-0060 2.1·2.2·2.4, UXDR-0055 2절, 화면 문구와 Key
   - [context/TASK-2.md](../context/TASK-2.md): TC-010, 옛 테스트 계획 5절, ADR-0060 2.3(TASK-2 가 dropped 라 낡았다)
-  - [context/TASK-3.md](../context/TASK-3.md): 두 번째로 고친 TC-010·5절(테스트 계획 `f051b225`), ADR-0060 2.3, Q-epic-20261104-i2-redo-01·02 답, 고칠 파일·줄 표
+  - [context/TASK-3.md](../context/TASK-3.md): 세 번째로 고친 TC-010·5절 TC-044 줄·N절 14(테스트 계획 `18b1240e`), ADR-0060 2.2 의 2·3·N절 남은 일, 고칠 파일·줄 표
 - 리뷰: _N/A_
 
 ## 2. Task 목록
@@ -49,7 +49,7 @@ python3 ~/.ai-config/scripts/task_index_sync.py verify epic-20261104-i2-redo   #
 | [TASK-0m](./TASK-0m.md) | 진입 웨이브(TASK-0a·TASK-0d) 머지를 기다리는 머지 게이트 | done | TASK-0a, TASK-0d | 2 |
 | [TASK-1](./TASK-1.md) | 카카오톡 보내기를 운영에서 켜고 초대 제출을 서버에서 한 번만 받는다 | done | TASK-0m | 8 |
 | [TASK-2](./TASK-2.md) | 카카오 버튼·초대 제출·초대 화면 골든을 단언하는 앞 에픽 인수 시험을 새 동작에 맞춘다 | dropped | TASK-0m, TASK-1 | 6 |
-| [TASK-3](./TASK-3.md) | 앞 에픽 인수 시험(카카오 버튼·초대 제출)과 낡은 결과 골든·TC-010 판정을 두 번째로 고친 테스트 계획 5절대로 맞춘다 | todo | TASK-0m, TASK-1 | 9 |
+| [TASK-3](./TASK-3.md) | TC-epic-20261104-044 의 다시 도는 흐름 받은 사람 제출 입력을 P1′ 로 바꾸고 TC-010 REQUIRED_TCS 에 TC-044 를 더한다 | todo | TASK-0m, TASK-1 | 9 |
 
 ## 3. 실행 순서
 
@@ -90,6 +90,12 @@ TASK-3   (TASK-2 는 dropped, TASK-3 이 대신한다)
 
 ## N. Notes
 
+- 2026-12-02 S4a 세 번째 재계획(S3 세 번째 재개 뒤 반복 1). 입력 사본에 `findings/` 가 없다. TASK-3 두 번째 판(PR #983)이 머지돼 done 이었다. 그 판이 TC-epic-20261104-044 세 건이 TASK-1 뒤 red 라고 알렸다(같은 입력 거르기로 받은 사람 제출이 기존 궁합으로 가 `invite_submit` 0건). S3 가 테스트 계획 5절에 TC-044 고침(다시 도는 흐름의 받은 사람 제출 입력만 P1′, 노출 검사 문자열 둘 추가)을 적고 TC-010 `REQUIRED_TCS` 에 TC-044 를 더했다(테스트 계획 N절 14, `18b1240e`). ADR-0060 은 2.3 이 5절과 같게 고쳐지고 N절 「남은 일」 이 더해졌다(`c9c8f3e8`).
+  - TASK-3 을 done 에서 todo 로 되돌리고 1~4절과 N절 앞부분을 세 번째 판 범위로 다시 썼다. 새 task 를 더하면 증분 상한 게이트가 묶음 여섯으로 막는다(앞 반복이 정한 길). `evidence` 키는 지웠다. 까닭은 TASK-3 N절 「세 번째 판」 소절에 적었다.
+  - 세 번째 판 범위는 두 파일이다. `task6-events.test.tsx` 의 `runNewEventFlows` 받은 사람 제출 한 줄과 노출 검사 목록, `tc-010-prior-acceptance.test.ts` 의 `REQUIRED_TCS` 한 줄이다. 두 번째 판 고침은 이미 epic root 에 있다.
+  - 사본 `context/TASK-3.md` 를 테스트 계획 `18b1240e`·ADR-0060 `c9c8f3e8` 기준으로 다시 썼다. 줄 번호는 epic root `034c13e3` 에서 봤다.
+  - TASK-0a·0d·0m·1 은 done 이라 고치지 않았다. 새 진입 웨이브 task 가 없어 TASK-0m 은 done 그대로다. TASK-3 의 선행이 모두 done 이라 바로 ready 다. TC 배정 표는 바뀌지 않는다.
+  - 남은 사람 확인: TC-010 실행에서 vitest `onTaskUpdate` 시간 초과 오류 1건(시험 passed, `support/child-run.ts` 의 `spawnSync`). 테스트 계획 N절 14 가 판정을 가르지 않는다고 정했다. 실행 환경 소유자(QA)가 비동기 실행으로 바꿀지 따로 정한다.
 - 2026-12-02 S4a 두 번째 재계획(S3 두 번째 재개 뒤). TASK-3(PR #976)이 `needs_human` 으로 멈췄다. TC-seo-geo-aeo-010 이 결과 골든 `private-result.ko.html` 때문에 red 인데 TASK-3 본문이 그 파일을 커밋하지 못하게 했다. Q-epic-20261104-i2-redo-02(`[S3:qa]`)가 선조치로 추천안을 골랐다. S3 가 테스트 계획 5절·TC-010 설명을 고쳤다(테스트 계획 `f051b225`). ADR-0060 은 그대로다(`7e0d5303`).
   - 반복 1 은 TASK-3 을 dropped 로 두고 새 TASK-4 로 대신했다. 단계 루프 게이트 increment_check 가 dropped task 까지 세어 묶음이 여섯(0a·0d·1·2·3·4)이라 막았다(findings iter-01 `increment_tasks_over`).
   - 반복 2 에서 고친 것: 커밋된 dropped TASK-2 는 지울 수 없다. 그래서 새 task 를 두지 않고 TASK-3 을 todo 로 되돌렸다. TASK-3 의 blocked 사유 재개 조건(질문의 답)이 찼다. 1~4절과 N절 앞부분을 반복 1 의 TASK-4 내용으로 다시 썼다. 박제 예외의 까닭은 TASK-3 N절 「재계획으로 todo 로 되돌림」 소절에 적었다. 추적하지 않는 `tasks/TASK-4.md`·`context/TASK-4.md` 는 지웠다. 묶음은 0a·0d·1·2·3 다섯이다.
@@ -111,8 +117,8 @@ TASK-3   (TASK-2 는 dropped, TASK-3 이 대신한다)
 - 구현 task 를 둘로 나눈 까닭은 역할이 달라서다. TASK-1 은 엔지니어이고 TASK-3(옛 TASK-2)은 앞 에픽 인수 시험을 고치는 QA 다. TASK-1 의 `tested-by` 에 앞 에픽 TC 가 없다. 그래서 QA task 를 뒤에 두어도 TASK-1 이 막히지 않는다. TASK-0m 뒤 의존 사슬은 둘이다(TASK-1 → TASK-3).
 - 웹 venture 기본 task 셋(SEO 파일·지표와 동의 배너·바닥 법적 링크, `plan-infra-08`)은 두지 않았다. release.json `target` 이 `none` 이다. 이 에픽은 새 이벤트도 새 공개 페이지도 만들지 않는다.
 - 드레인 설정 `ultra.config.json` 은 작업 디렉터리 루트에 심볼릭 링크로 있다. 그래서 이 세션은 고치지 않았다. 링크 대상이 작업 디렉터리 밖이라 이 세션은 내용을 읽지 못했다. ADR-0060 7절에 따르면 `gates` 는 CIC-0001 다섯 명령과 글자까지 같다. 마지막 줄 `corepack pnpm build` 는 release.json `build.command` 와 같다. task V 가 쓰는 명령 가운데 allowlist 에 없을 수 있는 접두는 사람이 확인한다.
-  - `corepack pnpm test <경로>`(TASK-0a V2, TASK-0d V1·V4, TASK-1 V2·V3·V4, TASK-3 V1·V2)
-  - `git diff`(TASK-3 V3~V6)
+  - `corepack pnpm test <경로>`(TASK-0a V2, TASK-0d V1·V4, TASK-1 V2·V3·V4, TASK-3 V1·V2·V3, 세 번째 판 기준)
+  - `git diff`(TASK-3 V4~V6, 세 번째 판 기준)
   - `git grep`(TASK-1 V5)
   - `python3 ~/.ai-config/scripts/sdlc/ui_lint.py`(TASK-1 V6)
   - `bash ~/.ai-config/scripts/ultra/gate_verify.sh`(모든 task)

@@ -9,7 +9,7 @@ project: crossfate
 stack: null
 epic-key: epic-20261104-i2-redo
 input-docs:
-  - epics/epic-20261104-i2-redo/approvals/DESIGN-epic-20261104-i2-redo@a8b907546ad88b43a7f4d22b46c9e521a898bcf9.md
+  - epics/epic-20261104-i2-redo/approvals/DESIGN-epic-20261104-i2-redo@420e52f74c23bd4efa2322eb85852104e94a1146.md
   - epics/epic-20261104-i2-redo/approvals/PRD-epic-20261104-i2-redo@110fd8e02bf7698887837ebb4f685300b68ee555.md
 related: []
 supersedes: null
@@ -25,7 +25,7 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 | 단계 | 승인 ID | 승인 blob | 승인 기록 |
 |---|---|---|---|
 | S2 | PRD-epic-20261104-i2-redo | 110fd8e02bf7698887837ebb4f685300b68ee555 | epics/epic-20261104-i2-redo/approvals/PRD-epic-20261104-i2-redo@110fd8e02bf7698887837ebb4f685300b68ee555.md |
-| S3 | DESIGN-epic-20261104-i2-redo | a8b907546ad88b43a7f4d22b46c9e521a898bcf9 | epics/epic-20261104-i2-redo/approvals/DESIGN-epic-20261104-i2-redo@a8b907546ad88b43a7f4d22b46c9e521a898bcf9.md |
+| S3 | DESIGN-epic-20261104-i2-redo | 420e52f74c23bd4efa2322eb85852104e94a1146 | epics/epic-20261104-i2-redo/approvals/DESIGN-epic-20261104-i2-redo@420e52f74c23bd4efa2322eb85852104e94a1146.md |
 
 ## 2. S2 대상 파일
 
@@ -37,13 +37,13 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 
 | Product 경로 | blob |
 |---|---|
-| DESIGN.md | b7e0bfdc3de49b3c85e9603098d7058bebc50520 |
-| decisions/adr/0060-share-kakao-and-invite-dedupe.md | 7e0d5303a11459117c7b220ad5a7734748c24cbe |
+| DESIGN.md | dd04ba097f7ca73eda92412464d2ea74b79df8da |
+| decisions/adr/0060-share-kakao-and-invite-dedupe.md | c9c8f3e8901fdc0df16bf63f6e834d6ae633cd92 |
 | decisions/uxdr/0055-share-kakao-and-invite-dedupe.md | 12d0770ca47edd6d963ca0ad50d8fa027e59b82e |
 | epics/epic-20261104-i2-redo/analytics-spec.md | 0a986fb9027f7e953ba9b545d90149f662963756 |
 | epics/epic-20261104-i2-redo/criteria.json | 0c51e6e778aebb2ce1689b4c67879cff438cb6c3 |
 | epics/epic-20261104-i2-redo/release.json | 92e6dc10e3d28c1c32ef092a01c11e00ba3451a1 |
-| epics/epic-20261104-i2-redo/test-plan.md | f051b22506ddffb40f0b75fb4a2455742c2a1cbe |
+| epics/epic-20261104-i2-redo/test-plan.md | 18b1240eaae69f7ad11bad7e0e6a7a6a3fc37238 |
 | epics/epic-20261104-i2-redo/ux/analysis.md | 855e2e7d1d85a1ac3b869f388d87b354f1e1a5e2 |
 | epics/epic-20261104-i2-redo/ux/flows.json | 78cb1c3288ac1c9c4b26eb4ae8a04aa852b793c9 |
 | epics/epic-20261104-i2-redo/ux/keys.md | 13ce5eebc99defe0d42fe0b64e0897bdd265c32b |
@@ -201,7 +201,7 @@ Decision 절 원문:
 
 ### 4.5 프로젝트 DESIGN.md
 
-- 출처: `DESIGN.md` (승인 blob `b7e0bfdc3de49b3c85e9603098d7058bebc50520`)
+- 출처: `DESIGN.md` (승인 blob `dd04ba097f7ca73eda92412464d2ea74b79df8da`)
 
 원문:
 
@@ -217,6 +217,7 @@ Decision 절 원문:
 > 2026-11-29 추가(svg-css-8-280ms S3): 뽑기 연출 값만 바꿨다(frontmatter `motion` 의 bucket-tilt-live·bucket-shake·stick-pull·paper-unfold·budget·reduced, UXDR-0052). 색·서체·반경·주 색은 그대로다.
 > 2026-12-01 추가(three-js-bucket S3): 뽑기 화면 산통의 three.js 판을 더했다(frontmatter `components.ink-bucket-3d`, `motion` 의 sticks-roll·bucket-3d-handover·bucket-3d-fallback, stick-pull scope 한 줄, UXDR-0053). 새 색·서체·반경이 없고 주 색은 그대로다.
 > 2026-12-01 추가(omikuji-shake-sound-haptics S3): 흔들림 세기에 맞춘 산가지 소리와 진동 값을 더했다(frontmatter `motion` 의 stick-sound·shake-haptic·feedback-on, `components.feedback-note-calm`, 효과 시점 다음 줄, 그 에픽의 UXDR-0054). 새 색·서체·반경이 없고 주 색은 그대로다.
+> 2026-12-02 추가(epic-20261119-i4-redo S3): 뽑기 화면과 길·보통 결과의 공유 페이지 맨 아래에 첫 화면으로 가는 글자 링크 「처음으로」 하나를 더했다(첫 화면 뽑기 입구 링크와 같은 꼴, 「뽑기 화면의 차분한 판」 절 마지막 줄, 그 에픽의 UXDR-9001). 새 색·서체·반경이 없고 주 색은 그대로다.
 > 처음 쓴 판(2026-11-02, epic-20261102 S3)은 와이어프레임 중립값을 정본으로 적어 실제 사이트와 달랐다. 그 판에서 나온 결정 가운데 화면 구조에 관한 것(기능 줄, 결과 수 줄, 고지 띠, 접힘, 동의 띠, 보조 진입 링크, 시기 특징 문단)은 이 판의 토큰으로 옮겨 살렸다.
 >
 > ## Overview
@@ -414,6 +415,7 @@ Decision 절 원문:
 > - 흔드는 동안의 소리·진동(epic omikuji-shake-sound-haptics): 「소리·진동 켜기」 가 켜진 동안에만 흔드는 세기에 맞춘 산가지 딱 소리(stick-sound)와 같은 순간의 짧은 진동(shake-haptic)이 난다. 세게 흔들수록 크고 잦으며 진동이 길다. 위 결과 단계 효과 한 번은 그대로이고 흔드는 동안의 소리는 결과 효과보다 앞서 끝난다. 화면에 더하는 것은 켜진 동안 남은 횟수 줄 아래 muted 13px 안내 한 줄(feedback-note-calm)뿐이다. 소리 크기를 보여 주는 막대·파형·숫자를 두지 않는다. 세기는 통의 기울기가 이미 보인다.
 > - 서비스 이름 줄(epic-20261119-i3, UXDR-0047): 사이트 틀(`[locale]/layout.tsx`)에 머리가 없어 세 화면 본문 열 맨 위에 「교차운세」 한 줄을 둔다. 제목 서체 17px 400 text(ink 위 13.83:1), 위아래 여백 10, 아래 line 1px 구분선, 그 아래 16 띄우고 각 화면의 첫 줄이 온다. 링크·버튼·`h1` 이 아니고 장밋빛·아이콘·로고 그림을 쓰지 않는다. 본문 열과 같은 왼쪽 기준선이다.
 > - 흉 결과(epic-20261119-i2): 소흉·중흉·대흉 결과 화면은 길과 같은 판이고 불태우기 낱말·가격·구매로 가는 링크·본편 안내와 본편 길이 없이 「오늘 해 볼 일」 한 줄과 저장·공유·다시 뽑기로 끝난다.
+> - 처음으로 링크(epic-20261119-i4-redo, UXDR-9001): 뽑기 화면은 모든 상태에서, 결과별 공유 페이지는 대운·중운·소운·보통 결과에서만 본문 열 맨 아래에 첫 화면(`/`)으로 가는 글자 링크 「처음으로」 하나를 둔다. 첫 화면 뽑기 입구 링크와 같은 꼴(gold 14px 700, 밑줄 4px 띄움, 높이 44 이상의 inline-flex, gold/ink 4.91:1)이고 버튼이 아니라 주 버튼과 위계를 다투지 않는다. 바로 위 묶음과 12 띄우고 선을 더 긋지 않는다. 화살표·아이콘·경로 표시(첫 화면 › 뽑기)를 붙이지 않는다. 서비스 이름 줄은 그대로 링크가 아니다. 흉 결과의 공유 페이지와 결과 화면에는 두지 않는다.
 >
 > ## 화면 규칙 (UI/UX 개선 기준)
 >
@@ -495,8 +497,9 @@ Decision 절 원문:
 > | 연출 키우기(epic svg-css-8-280ms) | 3D 통과 물리 산가지, 뽑힐 때 빛줄기·입자 터짐, 결과 카드가 뒤집히며 나오는 flip, 모든 요소에 튕기는 스프링 | 예. 「가챠 연출」 을 들으면 맞히는 키트이고 카드 뒤집기는 결과 공개의 흔한 기본값이다. 3D 는 S0 가 번들·저사양 부담으로 뺐다(D3) | 손이 흔드는 만큼만 통이 기울고(세기 → 3°~14°), 막대가 통 입구에 한 번 걸렸다(멈춤 200ms) 빠지는 손맛, 결과는 뒤집기가 아니라 실제 오미쿠지처럼 접힌 종이를 편다. 입자·빛·색 번짐을 두지 않고 새 색도 없다. 넘치는 움직임(6px)은 막대 하나에만 쓰고 판 펼침은 넘침 없는 ease-out 이다 |
 > | 3D 산통(epic three-js-bucket) | 어두운 무대에 반짝이는 금속·유리 재질 통, 림 라이트와 빛 번짐(bloom), 떠다니는 입자, 통을 돌려 보는 궤도 카메라, 로딩 진행 막대 | 예. 「three.js 쇼케이스」 를 들으면 맞히는 키트이고 어두운 바탕 + 빛나는 강조 하나는 2절 흔적이다. 궤도 카메라는 장면을 장난감으로 만든다 | 페이지 아이보리 위에 무광 흰 통과 산가지를 왼쪽 위 한 방향 빛으로만 비춘다. 먹 선 대신 빛과 그림자로 형태를 읽히는 것만 SVG 판과 다르고 색·자리·크기·움직임 값은 같다. 카메라는 고정이고 진행 막대·기다림 표시 없이 SVG 판이 먼저 쓰이다 넘겨받는다. 새 색이 없다 |
 > | 흔드는 소리·진동(epic omikuji-shake-sound-haptics) | 녹음한 방울·징 소리를 흔들 때마다 같은 크기로 틀고, 소리 크기를 보여 주는 파형·막대 미터와 「진동 세기: 약·중·강」 고르기 단추, 켜면 띄우는 알림 토스트 | 예. 「사운드 피드백」 을 들으면 맞히는 키트다. 같은 소리를 같은 크기로 되풀이하면 기계음이고 미터·토스트는 화면에 상태를 하나 더 얹는 장식이다. 세기 고르기는 사용자가 이미 손으로 세기를 고르는 것과 겹친다 | 소리는 신사 방울이 아니라 산통 안 대나무 막대끼리 부딪는 마른 딱 소리 하나이고 손이 흔드는 세기가 크기·빈도·진동 길이를 정한다(일곱 막대마다 다른 높이, 정해 둔 박자 흔들림). 화면에는 켜진 동안 글 한 줄만 둔다. 진동이 없는 기기는 그 사실을 같은 줄이 말한다. 새 색·새 컨트롤이 없다 |
+> | 첫 화면으로 돌아가는 길(epic-20261119-i4-redo) | 맨 위 경로 표시 「첫 화면 › 뽑기」, 왼쪽 위 「← 홈」 뒤로 가기 화살표, 화면 아래 고정 탭 막대, 또는 서비스 이름 줄을 홈 링크로 | 예. 경로 표시와 아래 탭 막대는 「돌아가는 길」 을 들으면 맞히는 사이트 키트이고 화살표 링크는 화면 규칙의 `→`·`←` 흔적이다. 서비스 이름 줄을 링크로 두면 UXDR-0047 대안 D 를 거스른다 | 본문 열 맨 아래에 첫 화면 입구 링크와 같은 장밋빛 밑줄 글자 「처음으로」 한 줄만 둔다. 다 읽고 할 일을 마친 자리에서 나가는 길이라 주 버튼 위로 올라오지 않고, 흉 결과의 공유 페이지에는 두지 않아 유료로 가는 두 번째 길이 생기지 않는다. 새 색·새 컨트롤이 없다 |
 >
-> 형제 프로젝트 견줌(2026-11-19, 입력 사본 `settings/sibling-colors.md`): 주 색 gold #b4475f(색상각 약 347° 의 장밋빛)는 형제의 보라 #6a2a8a, 청록 #0a6b57·#0b6e4f, 노랑 #f0be00, 남색 #2347a8 과 모두 다르다. 이번 판은 주 색을 바꾸지 않았다. 바탕 ink #fbf7f2 도 형제의 보라빛 #eae4f2, 흰색 #ffffff, 회녹색 #f3f6f4, 회청색 #e3e6e8·#f4f6fa 와 겹치지 않는 따뜻한 아이보리다. 2026-11-29(svg-css-8-280ms) 같은 형제 표를 다시 보았다. 형제 다섯은 그대로이고 이번 판은 움직임 값만 바꿔 주 색·바탕·면 구성(아이보리 바탕, 흰 판, line 선)이 그대로라 견줌 결과도 같다. 2026-12-01(three-js-bucket) 같은 형제 다섯(#6a2a8a·#0a6b57·#0b6e4f·#f0be00·#2347a8, 바탕 #eae4f2·#ffffff·#f3f6f4·#e3e6e8·#f4f6fa)을 다시 보았다. 3D 판은 새 색 없이 기존 토큰으로 빛과 그림자를 내고 주 색·바탕·면 구성이 그대로라 견줌 결과도 같다. 2026-12-01(omikuji-shake-sound-haptics) 같은 형제 다섯(주 색 #6a2a8a·#0a6b57·#0b6e4f·#f0be00·#2347a8, 바탕 #eae4f2·#ffffff·#f3f6f4·#e3e6e8·#f4f6fa)을 다시 보았다. 이번 판은 소리·진동 값과 muted 글 한 줄만 더해 주 색 gold #b4475f·바탕 ink #fbf7f2·면 구성(아이보리 바탕, 흰 판, line 선)이 그대로라 견줌 결과도 같다.
+> 형제 프로젝트 견줌(2026-11-19, 입력 사본 `settings/sibling-colors.md`): 주 색 gold #b4475f(색상각 약 347° 의 장밋빛)는 형제의 보라 #6a2a8a, 청록 #0a6b57·#0b6e4f, 노랑 #f0be00, 남색 #2347a8 과 모두 다르다. 이번 판은 주 색을 바꾸지 않았다. 바탕 ink #fbf7f2 도 형제의 보라빛 #eae4f2, 흰색 #ffffff, 회녹색 #f3f6f4, 회청색 #e3e6e8·#f4f6fa 와 겹치지 않는 따뜻한 아이보리다. 2026-11-29(svg-css-8-280ms) 같은 형제 표를 다시 보았다. 형제 다섯은 그대로이고 이번 판은 움직임 값만 바꿔 주 색·바탕·면 구성(아이보리 바탕, 흰 판, line 선)이 그대로라 견줌 결과도 같다. 2026-12-01(three-js-bucket) 같은 형제 다섯(#6a2a8a·#0a6b57·#0b6e4f·#f0be00·#2347a8, 바탕 #eae4f2·#ffffff·#f3f6f4·#e3e6e8·#f4f6fa)을 다시 보았다. 3D 판은 새 색 없이 기존 토큰으로 빛과 그림자를 내고 주 색·바탕·면 구성이 그대로라 견줌 결과도 같다. 2026-12-01(omikuji-shake-sound-haptics) 같은 형제 다섯(주 색 #6a2a8a·#0a6b57·#0b6e4f·#f0be00·#2347a8, 바탕 #eae4f2·#ffffff·#f3f6f4·#e3e6e8·#f4f6fa)을 다시 보았다. 이번 판은 소리·진동 값과 muted 글 한 줄만 더해 주 색 gold #b4475f·바탕 ink #fbf7f2·면 구성(아이보리 바탕, 흰 판, line 선)이 그대로라 견줌 결과도 같다. 2026-12-02(epic-20261119-i4-redo) 같은 형제 다섯(주 색 #6a2a8a·#0a6b57·#0b6e4f·#f0be00·#2347a8, 바탕 #eae4f2·#ffffff·#f3f6f4·#e3e6e8·#f4f6fa)을 다시 보았다. 이번 판은 기존 gold 글자 링크 한 줄만 두 화면에 더해 주 색 gold #b4475f·바탕 ink #fbf7f2·면 구성(아이보리 바탕, 흰 판, line 선)이 그대로라 견줌 결과도 같다.
 >
 > 판정 요약: AI 기본값과 겹치는 곳은 셋이다. 아이보리 바탕 자체(크림 바탕 흔적), 위쪽 두 색 빛(번짐 배경 흔적), 분홍·라일락이라는 카테고리 클리셰다. 비켜 간 곳은 세리프 제거, 테라코타가 아닌 장밋빛(색상각 약 347°), 라일락·살구를 글자와 버튼이 아니라 면에만 쓰는 것, 둥근 고딕 제목이다. 이것으로 닮음이 없어졌다고 말하지 않는다. 남은 흔적은 영문 대문자 눈썹(U-04)과 고지 띠 왼쪽 줄(U-13)과 결제 구획의 그라데이션 상자(U-05)이고 시안 단계의 추측 시험과 독립 검토에서 다시 판정한다.
 >
