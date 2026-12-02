@@ -182,7 +182,7 @@ export function hyungPoolWithClosings(closings: readonly string[]): Readonly<Rec
  */
 export function stubMonetizationMode(mode: "pay" | "ad" | "unset"): () => void {
   const next = adModeEnv(mode);
-  const keys = [MONETIZATION_MODE_ENV, AD_REWARDED_UNIT_PATH_ENV];
+  const keys = [MONETIZATION_MODE_ENV, AD_REWARDED_UNIT_PATH_ENV] as const;
   const before = keys.map((key) => [key, process.env[key]] as const);
   for (const key of keys) {
     const value = next[key];
