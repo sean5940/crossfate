@@ -64,14 +64,18 @@ describe("env: 모듈 대체와 import", () => {
     expect(typeof resetAnalyticsForTest).toBe("function");
   });
 
-  it("env: 광고 드라이버 대역은 받은 입력을 쌓고 배열로 준 결과를 차례로 낸다", async () => {
+  it("env: 광고 드라이버 대역의 prepare 는 받은 입력을 쌓고 배열로 준 결과를 차례로 내며 준비된 광고의 show 횟수를 shows 로 센다", async () => {
     const driver = fakeRewardedAdDriver(["no_fill", "closed_after_grant"]);
 
-    const first = await driver.show({ unitPath: "/1/a", customData: "x" });
-    const second = await driver.show({ unitPath: "/1/a", customData: "y" });
+    const first = await driver.prepare({ unitPath: "/1/a", customData: "x" });
+    const second = await driver.prepare({ unitPath: "/1/a", customData: "y" });
 
     expect(first).toEqual({ kind: "unavailable", reason: "no_fill" });
-    expect(second).toEqual({ kind: "closed_after_grant" });
+    expect(second.kind).toBe("prepared");
+    expect(driver.shows).toBe(0);
+    const outcome = second.kind === "prepared" ? await second.show() : null;
+    expect(outcome).toEqual({ kind: "closed_after_grant" });
+    expect(driver.shows).toBe(1);
     expect(driver.calls.map((call) => call.customData)).toEqual(["x", "y"]);
   });
 

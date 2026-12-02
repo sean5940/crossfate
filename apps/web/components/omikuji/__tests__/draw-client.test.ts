@@ -1,9 +1,9 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { OMIKUJI_DRAWS_ENDPOINT } from "@/server/omikuji/handle-draw";
+import { OMIKUJI_DRAWS_ENDPOINT, OMIKUJI_GRADE_HEADER } from "@/server/omikuji/handle-draw";
 
-import { FRESH_DRAW_KEY, postDraw, rememberFreshDraw, takeFreshDraw } from "../draw-client";
+import { FRESH_DRAW_KEY, GRADE_HEADER, postDraw, rememberFreshDraw, takeFreshDraw } from "../draw-client";
 
 const REQUEST_KEY = "0f6c2b1e-8d7a-4c3b-9e2f-5a6b7c8d9e0f";
 
@@ -93,15 +93,45 @@ describe("postDraw", () => {
   });
 });
 
+describe("postDraw 의 등급 머리글", () => {
+  const withGrade = (grade: string | null) =>
+    vi.fn(async () => Response.json(ISSUED, { status: 200, headers: grade === null ? {} : { "x-omikuji-grade": grade } })) as unknown as typeof fetch;
+
+  it("발급 응답 머리글의 등급을 싣고 없거나 허용 밖이면 칸을 두지 않는다", async () => {
+    expect([await postDraw(REQUEST_KEY, withGrade("sohyung")), await postDraw(REQUEST_KEY, withGrade(null)), await postDraw(REQUEST_KEY, withGrade("lucky"))]).toEqual([
+      { kind: "issued", body: ISSUED, grade: "sohyung" },
+      { kind: "issued", body: ISSUED },
+      { kind: "issued", body: ISSUED },
+    ]);
+  });
+
+  it("클라이언트가 읽는 머리글 이름이 처리기가 싣는 이름과 같다", () => {
+    expect(GRADE_HEADER).toBe(OMIKUJI_GRADE_HEADER);
+  });
+});
+
 describe("rememberFreshDraw·takeFreshDraw", () => {
-  const entry = { kstDay: "2026-12-01", drawIndex: 2, input: "alt", visit: "return" } as const;
+  const entry = { kstDay: "2026-12-01", drawIndex: 2, input: "alt", visit: "return", render: "webgl" } as const;
 
   it("남긴 새 발급 표시는 같은 날짜·회차로 한 번만 꺼낼 수 있다", () => {
     const storage = memoryStorage();
 
     rememberFreshDraw(entry, storage);
 
-    expect([takeFreshDraw("2026-12-01", 2, storage), takeFreshDraw("2026-12-01", 2, storage)]).toEqual([{ input: "alt", visit: "return" }, null]);
+    expect([takeFreshDraw("2026-12-01", 2, storage), takeFreshDraw("2026-12-01", 2, storage)]).toEqual([{ input: "alt", visit: "return", render: "webgl" }, null]);
+  });
+
+  it("남긴 값에 render 가 없거나 허용 밖이면 null 이다", () => {
+    const storage = memoryStorage();
+    const { render: _render, ...withoutRender } = entry;
+    void _render;
+
+    storage.setItem(FRESH_DRAW_KEY, JSON.stringify(withoutRender));
+    const missing = takeFreshDraw("2026-12-01", 2, storage);
+    storage.setItem(FRESH_DRAW_KEY, JSON.stringify({ ...entry, render: "pending" }));
+    const pending = takeFreshDraw("2026-12-01", 2, storage);
+
+    expect([missing, pending]).toEqual([null, null]);
   });
 
   it("날짜나 회차가 다르면 null 이고 남긴 표시는 지워진다", () => {

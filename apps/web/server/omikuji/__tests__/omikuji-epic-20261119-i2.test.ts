@@ -292,8 +292,8 @@ describe("epic-20261119-i2 뽑기 이벤트 매개변수 (ADR-0050 2.5)", () => 
     const names: readonly string[] = ANALYTICS_EVENT_PARAMS.omikuji_draw;
     const required = ["grade", "draw_index", "input"];
     expect(required.filter((name) => !names.includes(name))).toEqual([]);
-    // PRD 의 셋에 정본이 더한 `visit` 까지만 허용한다.
-    expect(names.filter((name) => ![...required, "visit"].includes(name))).toEqual([]);
+    // PRD 의 셋에 정본이 더한 `visit` 과 ADR-0057 2.7 이 더한 그린 판 `render` 까지만 허용한다.
+    expect(names.filter((name) => ![...required, "visit", "render"].includes(name))).toEqual([]);
 
     // 구조 겹: 허용 값 표의 칸이 매개변수 이름 안이고 `input` 은 구조 값(`shake`·`alt`)뿐이다.
     const values = ANALYTICS_EVENT_PARAM_VALUES.omikuji_draw;
