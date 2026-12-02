@@ -12,6 +12,16 @@ export interface ConsentMessages {
   accept: string;
   reject: string;
   cookieSettings: string;
+  /**
+   * 아래 다섯은 광고 동의 줄을 더한 띠의 칸 이름이다(ADR-0062 6절, UX-ad-open-global-i2-redo-01 3절).
+   * 이름만 먼저 정했다. 값을 채우고 띠에 그리는 일은 TASK-2 몫이다.
+   * `adRegionLabel` 은 두 줄 띠의 이름(「쿠키 동의」)이고 분석만 묻는 띠는 지금처럼 `regionLabel` 을 쓴다.
+   */
+  adRegionLabel?: string;
+  analyticsNote?: string;
+  adNote?: string;
+  adAccept?: string;
+  adReject?: string;
 }
 
 export const CONSENT_MESSAGES_KO: ConsentMessages = {

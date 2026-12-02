@@ -18,6 +18,8 @@ import {
   type ReactNode,
 } from "react";
 import type { AppLocale } from "@/i18n/config";
+import type { AdRegion } from "@/lib/ad-unlock/privacy";
+import type { AdConsent } from "@/lib/analytics/ad-consent";
 import type { AnalyticsConsent } from "@/lib/analytics/consent";
 import {
   ANALYTICS_CONSENT_OPEN_EVENT,
@@ -37,6 +39,13 @@ export interface ConsentProviderProps {
   siteOrigin: string;
   locale: AppLocale;
   children: ReactNode;
+  /**
+   * 아래 셋은 ADR-0062 6절 자리만 먼저 둔 것이다. 배너 광고 줄과 지역 갈래는 TASK-2 가 이 값으로 채운다.
+   * 빼면 광고 동의 쿠키 없음(null), 지역 `other`, 광고 준비 안 됨(false)이다.
+   */
+  initialAdConsent?: AdConsent;
+  adRegion?: AdRegion;
+  adReady?: boolean;
 }
 
 interface ConsentContextValue {
