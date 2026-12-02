@@ -4,7 +4,7 @@ import Link from "next/link";
 import { createReading } from "@/app/actions";
 import { BirthForm } from "@/components/BirthForm";
 import { CalcStartTracker } from "@/components/analytics/CalcStartTracker";
-import { PrivacyNotice, PrivacySummary, formUxKey, getFormPrivacyMessages, privacyPolicyHref } from "@/components/forms/PrivacySummary";
+import { PrivacyNotice, formUxKey } from "@/components/forms/PrivacySummary";
 import { uxKeyGL } from "@/components/global-launch/ux-key";
 import { BirthIntentNotice } from "@/components/start-intent/BirthIntentNotice";
 import { StartIntentField } from "@/components/start-intent/StartIntentField";
@@ -37,8 +37,6 @@ export default async function BirthPage({ params, searchParams }: PageProps) {
   const app = asAppLocale(locale);
   const intent = app === null ? null : parseStartIntent(query?.[START_INTENT_PARAM], app);
   const matchLink = birthMatchLinkHref(localePath(locale, "/birth"), app, intent);
-  // 문구 사전에 없는 로캘은 한국어 요약을 쓴다.
-  const privacy = getFormPrivacyMessages(app ?? "ko");
   // 기준 나이는 요청마다 읽는다. 위 `visitorCountry` 가 요청 헤더를 읽어 이 페이지는 요청 때 그린다.
   const minAge = minAgeFor(locale, getAgeGateConfig());
 
@@ -72,15 +70,7 @@ export default async function BirthPage({ params, searchParams }: PageProps) {
             minAge={minAge}
             underAgeNotice={minAge === null ? undefined : underAgeNoticeText(minAge, ui.errors)}
             extraFields={<StartIntentField intent={intent} />}
-            // 받는 항목과 목적과 보관 기간과 해외 보관 사실을 넣기 전에 알린다.
-            summary={
-              <PrivacySummary
-                screen="02"
-                text={privacy.summary}
-                linkLabel={privacy.policyLink}
-                href={app === null ? localePath(locale, "/legal/privacy") : privacyPolicyHref(app)}
-              />
-            }
+            // 화면 위쪽의 한 줄 요약(해외 보관 안내)은 뺐다. 처리방침 링크는 푸터에 있고 안내 전문은 제출 버튼 앞에 남긴다.
             notice={<PrivacyNotice screen="02" text={t.privacyNote} />}
           />
         </div>

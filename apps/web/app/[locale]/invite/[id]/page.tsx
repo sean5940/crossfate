@@ -3,14 +3,13 @@ import { notFound } from "next/navigation";
 
 import { createMatch } from "@/app/actions";
 import { BirthForm } from "@/components/BirthForm";
-import { PrivacyNotice, PrivacySummary, formUxKey, getFormPrivacyMessages, privacyPolicyHref } from "@/components/forms/PrivacySummary";
+import { PrivacyNotice, formUxKey } from "@/components/forms/PrivacySummary";
 import { uxKeyGL } from "@/components/global-launch/ux-key";
 import { InviteFormClient } from "@/components/invite/InviteFormClient";
 import { InvitePageBody, getInviteFormMessages } from "@/components/invite/InvitePageBody";
 import { SendLinkBox } from "@/components/invite/SendLinkBox";
 import { InviteLink } from "@/components/InviteLink";
 import { card } from "@/components/ui";
-import { localePath } from "@/i18n/config";
 import { fmt } from "@/i18n/format";
 import { publicPath } from "@/i18n/public-path";
 import { rich } from "@/i18n/rich";
@@ -54,7 +53,6 @@ export default async function InvitePage({ params }: Params) {
 
   // 문구 사전에 없는 로캘은 한국어 문구를 쓴다.
   const app = asAppLocale(locale);
-  const privacy = getFormPrivacyMessages(app ?? "ko");
   const formMessages = getInviteFormMessages(app ?? "ko");
   // 기준 나이는 요청마다 읽는다. 위 `visitorCountry` 가 요청 헤더를 읽어 이 페이지는 요청 때 그린다.
   const minAge = minAgeFor(locale, getAgeGateConfig());
@@ -104,15 +102,7 @@ export default async function InvitePage({ params }: Params) {
               {role === "owner" ? formMessages.titleOwner : formMessages.titleGuest}
             </h2>
           }
-          // 받는 항목과 목적과 보관 기간과 해외 보관 사실을 넣기 전에 알린다.
-          summary={
-            <PrivacySummary
-              screen="06"
-              text={privacy.summary}
-              linkLabel={privacy.policyLink}
-              href={app === null ? localePath(locale, "/legal/privacy") : privacyPolicyHref(app)}
-            />
-          }
+          // 화면 위쪽의 한 줄 요약(해외 보관 안내)은 뺐다. 처리방침 링크는 푸터에 있고 안내 전문은 제출 버튼 앞에 남긴다.
           notice={<PrivacyNotice screen="06" text={ui.birth.privacyNote} />}
         />
       </InviteFormClient>
