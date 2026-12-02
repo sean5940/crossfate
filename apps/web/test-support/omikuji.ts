@@ -15,6 +15,9 @@ import ResultNotFound from "@/app/[locale]/omikuji/result/[day]/[n]/not-found";
 import SharedNotFound from "@/app/[locale]/omikuji/s/[shareId]/not-found";
 import { sqliteD1 } from "@/lib/__tests__/sqliteD1";
 import { HOLD_DURATION_MS } from "@/components/omikuji/gauge";
+import type { BucketSceneModule } from "@/components/omikuji/bucket-3d/load";
+import type { BucketScene } from "@/components/omikuji/bucket-3d/scene";
+import { RENDER_ARM_KEY, type RenderArm } from "@/components/omikuji/render-variant";
 import { adModeEnv } from "@/test-support/ad-unlock";
 import { AD_REWARDED_UNIT_PATH_ENV, MONETIZATION_MODE_ENV } from "@/server/ad-unlock/mode";
 import type { DateKey } from "@/server/fortune-calendar/kst-period";
@@ -277,6 +280,93 @@ export function motionSample(opts: { x: number; y?: number; z?: number; gravity?
 export function rotationDeg(el: HTMLElement): number {
   const match = /rotate\(\s*(-?\d+(?:\.\d+)?)deg\s*\)/.exec(el.style.transform);
   return match?.[1] === undefined ? 0 : Number(match[1]);
+}
+
+/** `FakeBucketScene` 이 메서드 호출마다 남기는 기록이다. */
+export interface FakeBucketScene extends BucketScene {
+  readonly calls: { name: string; args: unknown[] }[];
+  /** `webglcontextlost` 를 흉내 낸다. 등록된 `onContextLost` 콜백을 모두 부른다. */
+  loseContext(): void;
+}
+
+/**
+ * three 없이 3D 장면 모듈을 흉내 낸다 (ADR-0057 6절). `load()` 가 `createBucketScene` 하나를 가진 모듈을 낸다.
+ * 만든 장면은 `scenes` 에 쌓인다. 장면은 `fps`(기본 60)만큼 `setInterval` 로 `onFrame` 을 부르므로 가짜 타이머로 몬다.
+ * 프레임 시각은 장면을 만든 `performance.now()` 에서 프레임 간격씩 더한 값이다. `dispose()` 뒤에는 부르지 않는다.
+ * `failLoad` 면 `load()` 가 거부되고 `neverResolve` 면 풀리지 않는다. 운영 모듈 `bucket-3d/scene` 은 불러오지 않는다.
+ */
+export function fakeBucketSceneModule(opts: { failLoad?: boolean; neverResolve?: boolean; fps?: number } = {}): {
+  load: () => Promise<BucketSceneModule>;
+  scenes: FakeBucketScene[];
+} {
+  const scenes: FakeBucketScene[] = [];
+  const fps = opts.fps ?? 60;
+  const createBucketScene = (canvas: HTMLCanvasElement, sceneOpts: { pixelRatio: number }): FakeBucketScene => {
+    const calls: { name: string; args: unknown[] }[] = [{ name: "createBucketScene", args: [canvas, sceneOpts] }];
+    const frameListeners = new Set<(nowMs: number) => void>();
+    const lostListeners = new Set<() => void>();
+    const intervalMs = 1000 / fps;
+    const startedAt = performance.now();
+    let frame = 0;
+    let timer: ReturnType<typeof setInterval> | null =
+      fps > 0
+        ? setInterval(() => {
+            frame += 1;
+            const now = startedAt + frame * intervalMs;
+            for (const listener of [...frameListeners]) listener(now);
+          }, intervalMs)
+        : null;
+    const record = (name: string, args: unknown[]) => calls.push({ name, args });
+    const scene: FakeBucketScene = {
+      calls,
+      renderFrame: (nowMs) => record("renderFrame", [nowMs]),
+      setLiveTilt: (deg) => record("setLiveTilt", [deg]),
+      playShake: (angleDeg) => record("playShake", [angleDeg]),
+      settleAndPull: (stickIndex) => record("settleAndPull", [stickIndex]),
+      standStill: () => record("standStill", []),
+      onFrame(cb) {
+        record("onFrame", []);
+        frameListeners.add(cb);
+        return () => frameListeners.delete(cb);
+      },
+      onContextLost(cb) {
+        record("onContextLost", []);
+        lostListeners.add(cb);
+        return () => lostListeners.delete(cb);
+      },
+      loseContext() {
+        record("loseContext", []);
+        for (const listener of [...lostListeners]) listener();
+      },
+      dispose() {
+        record("dispose", []);
+        if (timer !== null) clearInterval(timer);
+        timer = null;
+        frameListeners.clear();
+        lostListeners.clear();
+      },
+    };
+    scenes.push(scene);
+    return scene;
+  };
+  const load = (): Promise<BucketSceneModule> => {
+    if (opts.neverResolve === true) return new Promise<BucketSceneModule>(() => {});
+    if (opts.failLoad === true) return Promise.reject(new Error("장면 모듈을 받지 못했다(시험 대역)"));
+    return Promise.resolve({ createBucketScene } as unknown as BucketSceneModule);
+  };
+  return { load, scenes };
+}
+
+/** `getComputedStyle` 의 visibility 가 hidden 이 아니고 opacity 가 '0' 이 아니며 hidden 속성이 없으면 참이다. */
+export function isBucketShown(el: HTMLElement): boolean {
+  if (el.hasAttribute("hidden")) return false;
+  const style = getComputedStyle(el);
+  return style.visibility !== "hidden" && style.opacity !== "0";
+}
+
+/** 판 배정을 저장소에 미리 넣는다. 주지 않으면 `window.sessionStorage` 다. */
+export function seedRenderArm(arm: RenderArm, storage?: Storage): void {
+  (storage ?? window.sessionStorage).setItem(RENDER_ARM_KEY, arm);
 }
 
 /** 결과 화면·공유 페이지의 찾을 수 없음 화면이다. 각 라우트의 `not-found.tsx` 를 그대로 부른다. 한국어만 있다. */

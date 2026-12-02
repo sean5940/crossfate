@@ -20,6 +20,7 @@ import type { InviteRole } from "@/server/invite/invite-role";
 import { OMIKUJI_GRADES, OMIKUJI_VISITS } from "@/server/omikuji/grades";
 import type { OmikujiGrade, OmikujiInput, OmikujiVisit } from "@/server/omikuji/grades";
 import type { TypeCtaPosition } from "@/server/type-pages/ux-key";
+import { OMIKUJI_RENDERS, type OmikujiRender } from "@/components/omikuji/render-variant";
 
 export type CheckoutProduct = "luck-deep" | "match-deep";
 
@@ -53,7 +54,7 @@ export interface AnalyticsEventParamMap {
   reward_ad_start: { product: RewardProduct; surface: RewardSurface; locale: RewardLocale };
   reward_ad_granted: { product: CheckoutProduct; locale: RewardLocale };
   reward_ad_unavailable: { product: CheckoutProduct; locale: RewardLocale; reason: RewardUnavailableReason };
-  omikuji_draw: { grade: OmikujiGrade; draw_index: "1" | "2" | "3"; input: OmikujiInput; visit: OmikujiVisit };
+  omikuji_draw: { grade: OmikujiGrade; draw_index: "1" | "2" | "3"; input: OmikujiInput; visit: OmikujiVisit; render: OmikujiRender };
   omikuji_share_view: { grade: OmikujiGrade };
   omikuji_share: { grade: OmikujiGrade; method: "image" | "link" | "native" };
   omikuji_saju_cta_view: { grade: OmikujiGrade };
@@ -65,6 +66,8 @@ export interface AnalyticsEventParamMap {
   calc_start: Record<never, never>;
   // 뽑기 화면을 봤다(ADR-0056 2.6). GA4 표준 이벤트를 뽑기 화면 하나에서만 손으로 보낸다. 주소는 쿼리·조각을 뗀 값이다.
   page_view: { page_location: string };
+  // 뽑기 화면 산통을 어느 판으로 그렸는지 알린다(ADR-0057 2.3). 허용 값 표는 TASK-1 이 더한다. 그전까지는 거르기가 막아 보내지 않는다.
+  omikuji_render: { render: OmikujiRender };
 }
 
 export type AnalyticsEventName = keyof AnalyticsEventParamMap;
@@ -89,7 +92,7 @@ export const ANALYTICS_EVENT_PARAMS = {
   reward_ad_start: ["product", "surface", "locale"],
   reward_ad_granted: ["product", "locale"],
   reward_ad_unavailable: ["product", "locale", "reason"],
-  omikuji_draw: ["grade", "draw_index", "input", "visit"],
+  omikuji_draw: ["grade", "draw_index", "input", "visit", "render"],
   omikuji_share_view: ["grade"],
   omikuji_share: ["grade", "method"],
   omikuji_saju_cta_view: ["grade"],
@@ -98,6 +101,7 @@ export const ANALYTICS_EVENT_PARAMS = {
   omikuji_entry_click: ["placement"],
   calc_start: [],
   page_view: ["page_location"],
+  omikuji_render: ["render"],
 } as const satisfies Readonly<Record<AnalyticsEventName, readonly string[]>>;
 
 export const ANALYTICS_PARAM_VALUES = {
@@ -126,13 +130,14 @@ export const ANALYTICS_EVENT_PARAM_VALUES: Readonly<
   reward_ad_start: { product: ["luck-deep", "match-deep"], surface: ["result_card", "detail"], locale: ["ko", "en"] },
   reward_ad_granted: { product: ["luck-deep", "match-deep"], locale: ["ko", "en"] },
   reward_ad_unavailable: { product: ["luck-deep", "match-deep"], locale: ["ko", "en"], reason: ["no_fill", "unsupported", "no_consent"] },
-  omikuji_draw: { grade: OMIKUJI_GRADES, draw_index: ["1", "2", "3"], input: ["shake", "alt"], visit: OMIKUJI_VISITS },
+  omikuji_draw: { grade: OMIKUJI_GRADES, draw_index: ["1", "2", "3"], input: ["shake", "alt"], visit: OMIKUJI_VISITS, render: OMIKUJI_RENDERS },
   omikuji_share_view: { grade: OMIKUJI_GRADES },
   omikuji_share: { grade: OMIKUJI_GRADES, method: ["image", "link", "native"] },
   omikuji_saju_cta_view: { grade: OMIKUJI_GRADES },
   omikuji_saju_cta_click: { grade: OMIKUJI_GRADES },
   omikuji_shared_view: { grade: OMIKUJI_GRADES },
   omikuji_entry_click: { placement: ["home"] },
+  omikuji_render: { render: OMIKUJI_RENDERS },
 };
 
 /** 값이 없어도 되는 허용 키. 값이 없으면 그 키만 빼고 보내며 값이 있으면 허용 값 안이어야 한다. */
