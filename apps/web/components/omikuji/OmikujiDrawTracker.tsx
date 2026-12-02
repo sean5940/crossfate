@@ -30,6 +30,7 @@ export function OmikujiDrawTracker(props: {
       draw_index: String(drawIndex) as "1" | "2" | "3",
       input: fresh.input,
       visit: fresh.visit,
+      render: fresh.render,
     });
   }, [kstDay, drawIndex, grade, storage]);
 

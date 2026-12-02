@@ -237,6 +237,30 @@ describe("handleDrawRequest 보관 기간 지우기", () => {
   });
 });
 
+describe("발급 등급 머리글", () => {
+  it("발급 응답은 저장한 행의 등급을 머리글에 싣고 같은 요청 키로 다시 받아도 같은 등급이다", async () => {
+    const store = createMemoryDrawStore();
+    const cookie = cookieHeader(TOKEN_A);
+
+    const first = drawResponse(await handleDrawRequest(req({ body: { requestKey: rk(1) }, cookie }), { store, clock, random: createSeededRandom(7) }));
+    const again = drawResponse(await handleDrawRequest(req({ body: { requestKey: rk(1) }, cookie }), { store, clock, random: createSeededRandom(8) }));
+
+    const stored = (await store.listDrawRows())[0]?.grade;
+    expect([first.headers.get("x-omikuji-grade"), again.headers.get("x-omikuji-grade")]).toEqual([stored, stored]);
+  });
+
+  it("소진·오류 응답에는 등급 머리글이 없다", async () => {
+    const store = createMemoryDrawStore();
+    const cookie = cookieHeader(TOKEN_A);
+    for (const n of [1, 2, 3]) await handleDrawRequest(req({ body: { requestKey: rk(n) }, cookie }), { store, clock });
+
+    const exhausted = drawResponse(await handleDrawRequest(req({ body: { requestKey: rk(4) }, cookie }), { store, clock }));
+    const invalid = drawResponse(await handleDrawRequest(req({ contentType: "text/plain" }), { store, clock }));
+
+    expect([exhausted.headers.get("x-omikuji-grade"), invalid.headers.get("x-omikuji-grade")]).toEqual([null, null]);
+  });
+});
+
 describe("drawResponse", () => {
   it("본문을 JSON 으로 싣고 캐시 금지와 Set-Cookie 를 단다", async () => {
     const response = drawResponse({ body: { status: "error", code: "invalid_input" }, status: 400, setCookie: null });

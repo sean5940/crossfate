@@ -95,13 +95,15 @@ function prepare<E extends AnalyticsEventName>(
   return { gtag, clean };
 }
 
+/** `transport: 'beacon'` 이면 gtag 에 `transport_type: 'beacon'` 을 붙인다. 페이지를 떠나는 순간에 보내는 이벤트에 쓴다. */
 export function trackEvent<E extends AnalyticsEventName>(
   name: E,
   params: AnalyticsEventParamMap[E],
+  options?: { transport?: "beacon" },
 ): void {
   try {
     const ready = prepare(name, params);
-    if (ready?.gtag) send(ready.gtag, name, ready.clean);
+    if (ready?.gtag) send(ready.gtag, name, ready.clean, options?.transport === "beacon" ? { transport_type: "beacon" } : undefined);
   } catch {
     // 지표 전송 실패는 화면 동작에 영향을 주지 않는다
   }

@@ -11,9 +11,10 @@
  * 움직임 줄이기이거나 `animate` 가 없는 브라우저면 막대를 선 자리(`STICK_STAND_TRANSFORM`)에 바로 둔다.
  */
 
-import { forwardRef, useLayoutEffect, useRef, type CSSProperties } from "react";
+import { forwardRef, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { CALM_WRAP } from "./calm";
 import { STAGE_MOTION, STICK_PULL_KEYFRAMES, STICK_PULL_TIMING, STICK_STAND_TRANSFORM, type DrawStage, type StageMotion } from "./draw-stage";
+import { RENDER_LIMITS } from "./render-variant";
 import { TILT_MOTION } from "./shake-tilt";
 import { uxKeyE20261119I2 } from "./ux-key";
 
@@ -39,13 +40,28 @@ const TIP = 16;
  */
 const PULLED_LENGTH = 92;
 
-export const PullBucket = forwardRef<HTMLDivElement, { stage: DrawStage; motion: StageMotion; shakeAngleDeg: number }>(function PullBucket(
-  { stage, motion, shakeAngleDeg },
+/**
+ * `active` 가 거짓이면 3D 장면이 자리를 넘겨받은 것이다(ADR-0057 2.4·2.6). HANDOVER_MS 동안 흐려진 뒤 visibility 를 숨기고 뽑히는 막대를 그리지 않는다.
+ * 다시 참이 되면(물러섬) 전이 없이 바로 보이고 `pull` 단계면 막대 궤적을 한 번 다시 돈다. 주지 않으면 참이다.
+ */
+export const PullBucket = forwardRef<HTMLDivElement, { stage: DrawStage; motion: StageMotion; shakeAngleDeg: number; active?: boolean }>(function PullBucket(
+  { stage, motion, shakeAngleDeg, active = true },
   ref,
 ) {
-  const pulled = stage === "pull" || stage === "done";
-  const pulling = stage === "pull";
+  const pulled = active && (stage === "pull" || stage === "done");
+  const pulling = active && stage === "pull";
   const stickRef = useRef<SVGGElement>(null);
+  // 흐려지기가 끝나면 visibility 를 숨긴다. 다시 보일 때는 바로 되돌린다.
+  const [faded, setFaded] = useState(false);
+  useEffect(() => {
+    if (active) {
+      // 물러섬은 전이 없이 바로 보여야 해 같은 커밋 뒤에 되돌린다.
+      setFaded(false);
+      return;
+    }
+    const timer = setTimeout(() => setFaded(true), RENDER_LIMITS.HANDOVER_MS);
+    return () => clearTimeout(timer);
+  }, [active]);
 
   // 막대 단계가 된 커밋 뒤 첫 칠하기 전에 한 번 올린다. 끝난 뒤에는 fill forwards 로 선 자리에 남는다.
   useLayoutEffect(() => {
@@ -55,12 +71,17 @@ export const PullBucket = forwardRef<HTMLDivElement, { stage: DrawStage; motion:
     else stick.style.transform = STICK_STAND_TRANSFORM;
   }, [pulling, motion]);
 
+  const tiltTransition = motion === "full" ? `transform var(--tilt-follow, ${TILT_MOTION.FOLLOW_MS}ms) ease-out` : null;
+  const fadeTransition = active ? null : `opacity ${RENDER_LIMITS.HANDOVER_MS}ms ease-out`;
+  const transition = [tiltTransition, fadeTransition].filter((part) => part !== null).join(", ");
   const style = {
     "--shake-angle": `${shakeAngleDeg}deg`,
     "--bucket-period": `${STAGE_MOTION.SHAKE_PERIOD_MS}ms`,
     "--bucket-jolt": `${STAGE_MOTION.SHAKE_JOLT_PX}px`,
     transformOrigin: TILT_MOTION.PIVOT,
-    ...(motion === "full" ? { transition: `transform var(--tilt-follow, ${TILT_MOTION.FOLLOW_MS}ms) ease-out` } : {}),
+    ...(transition === "" ? {} : { transition }),
+    ...(active ? {} : { opacity: 0 }),
+    ...(!active && faded ? { visibility: "hidden" } : {}),
   } as CSSProperties;
 
   return (

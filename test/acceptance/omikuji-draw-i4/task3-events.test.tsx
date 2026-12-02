@@ -94,7 +94,7 @@ const T008 = "TC-omikuji-draw-i4-008 결과 화면 이벤트: 새로 받은 결�
 
 /** 머리: 뽑기 이벤트 매개변수 이름과 visit 값 표가 계획 값과 같다. */
 function expectHead008(): void {
-  expect(PARAMS.omikuji_draw, "머리: omikuji_draw").toEqual(["grade", "draw_index", "input", "visit"]);
+  expect(PARAMS.omikuji_draw, "머리: omikuji_draw").toEqual(["grade", "draw_index", "input", "visit", "render"]);
   expect(PARAMS.omikuji_share_view, "머리: omikuji_share_view").toEqual(["grade"]);
   expect(PARAMS.omikuji_saju_cta_view, "머리: omikuji_saju_cta_view").toEqual(["grade"]);
   expect(PARAMS.omikuji_saju_cta_click, "머리: omikuji_saju_cta_click").toEqual(["grade"]);
@@ -183,7 +183,7 @@ describe("TC-omikuji-draw-i4-008 결과 화면 이벤트", () => {
     const g1 = (await world.store.listDrawRows()).find((row) => row.kstDay === DAY0 && row.drawIndex === 1)?.grade;
     expect(g1, "(가) 저장소 행의 단계").toBeDefined();
     expect(ga4.eventsNamed("omikuji_draw"), "(가) 결과 첫 렌더 뒤 omikuji_draw 수").toHaveLength(1);
-    expect(userParams(ga4.eventsNamed("omikuji_draw")[0]), "(가) omikuji_draw 매개변수").toEqual({ grade: g1, draw_index: "1", input: "alt", visit: "first" });
+    expect(userParams(ga4.eventsNamed("omikuji_draw")[0]), "(가) omikuji_draw 매개변수").toEqual({ grade: g1, draw_index: "1", input: "alt", visit: "first", render: expect.any(String) });
     cleanup();
     await renderResult(world, server.token(), target1);
     await flushMount();
@@ -200,7 +200,7 @@ describe("TC-omikuji-draw-i4-008 결과 화면 이벤트", () => {
     const g2 = (await world.store.listDrawRows()).find((row) => row.kstDay === DAY1 && row.drawIndex === 1)?.grade;
     const events = ga4.eventsNamed("omikuji_draw");
     expect(events, "(나) 다음 날 결과 첫 렌더 뒤 누적 omikuji_draw 수").toHaveLength(2);
-    expect(userParams(events[1]), "(나) 둘째 omikuji_draw 매개변수").toEqual({ grade: g2, draw_index: "1", input: "alt", visit: "return" });
+    expect(userParams(events[1]), "(나) 둘째 omikuji_draw 매개변수").toEqual({ grade: g2, draw_index: "1", input: "alt", visit: "return", render: expect.any(String) });
     await expectNoDrawIdentifiers(ga4, world, server);
   });
 
