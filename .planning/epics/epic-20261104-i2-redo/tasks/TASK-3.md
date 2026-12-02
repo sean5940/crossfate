@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-12-02
 last-reviewed: 2026-12-02
-status: todo
+status: dropped
 epic-key: epic-20261104-i2-redo
 task-id: TASK-3
 deps: [TASK-0m, TASK-1]
@@ -92,3 +92,14 @@ superseded-by: null
 - 새 task 를 더하면 증분 상한 게이트가 묶음 여섯(0a·0d·1·2·3·새 task)으로 막는다. 앞 반복이 정한 길대로 이 task 를 todo 로 되돌리고 1·2·3·4절과 N절 앞부분을 세 번째 판 범위로 다시 썼다. `evidence` 키는 done 을 떠나 지웠다. 박제 규칙의 예외로 이 소절에 기록한다.
 - 두 번째 판의 V 와 범위는 이미 충족돼 머지됐다. 세 번째 판의 V 는 TC-044 입력 고침과 `REQUIRED_TCS` 한 줄만 본다. 두 번째 판 고침이 되돌려지지 않았는지는 V1(`REQUIRED_TCS` 열 passed)과 V4(범위)가 본다.
 - 사본 `context/TASK-3.md` 를 테스트 계획 `18b1240e`, ADR-0060 `c9c8f3e8` 기준으로 다시 썼다.
+
+### blocked 사유 (2026-12-02)
+
+멈춘 이유: PR 이 이 task 역할의 소유 범위 밖이나 다른 역할 소유 경로를 바꿨다(또는 세션이 메인 체크아웃·상태를 바꿨다) (`scope_violation`)
+재개 조건: 범위 밖 변경을 PR 에서 빼거나 소유 역할의 task 로 옮긴 뒤 todo 로 되돌린다
+근거: PR #996 · head 7ba9c2c · scope: {"foreign": [{"evidence": "l1_session:ko-omikuji-2026-11-i2-redo-S3-20261202113850-19981-1066bb", "kind": "cross_epic", "path": "decisions/uxdr/_draft-ko-omikuji-2026-11-i2-redo_01_home-unchanged-indexing.md", "repo": "product"}, {"evidence": "harness_write:hw-20261202113848-19981-9c44dca6", "kind": "cross_epic", "path": "epics/ko-omikuji-2026-11-i2-redo/approvals/PRD-ko-omikuji-2026-11-i2-redo@37… · 검증: sdlc_task_verify (2026-12-02)
+
+### 시간 상자로 뺌 (2026-12-02)
+
+사유: timebox. 증분 기한 2026-12-02T08:03:05+09:00 에 이 task 가 끝나지 않아 하네스가 계획에서 뺐다(dropped)
+다음 증분으로 미룬 AC: AC-epic-20261104-i2-redo-007

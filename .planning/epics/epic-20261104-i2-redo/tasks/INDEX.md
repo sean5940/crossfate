@@ -49,7 +49,7 @@ python3 ~/.ai-config/scripts/task_index_sync.py verify epic-20261104-i2-redo   #
 | [TASK-0m](./TASK-0m.md) | 진입 웨이브(TASK-0a·TASK-0d) 머지를 기다리는 머지 게이트 | done | TASK-0a, TASK-0d | 2 |
 | [TASK-1](./TASK-1.md) | 카카오톡 보내기를 운영에서 켜고 초대 제출을 서버에서 한 번만 받는다 | done | TASK-0m | 8 |
 | [TASK-2](./TASK-2.md) | 카카오 버튼·초대 제출·초대 화면 골든을 단언하는 앞 에픽 인수 시험을 새 동작에 맞춘다 | dropped | TASK-0m, TASK-1 | 6 |
-| [TASK-3](./TASK-3.md) | TC-epic-20261104-044 의 다시 도는 흐름 받은 사람 제출 입력을 P1′ 로 바꾸고 TC-010 REQUIRED_TCS 에 TC-044 를 더한다 | todo | TASK-0m, TASK-1 | 9 |
+| [TASK-3](./TASK-3.md) | TC-epic-20261104-044 의 다시 도는 흐름 받은 사람 제출 입력을 P1′ 로 바꾸고 TC-010 REQUIRED_TCS 에 TC-044 를 더한다 | dropped | TASK-0m, TASK-1 | 9 |
 
 ## 3. 실행 순서
 
@@ -62,8 +62,10 @@ TASK-0m (gate)
   ↓
 TASK-1
   ↓
-TASK-3   (TASK-2 는 dropped, TASK-3 이 대신한다)
+TASK-3   (dropped: 시간 상자가 뺐다. TASK-2 도 dropped)
 ```
+
+남은 todo task 가 없다. 이번 증분의 구현은 TASK-1 까지다. AC-epic-20261104-i2-redo-007 은 시간 상자 미룸 기록으로 다음 증분에 넘어갔다.
 
 ### 3.1 TC 배정
 
@@ -78,18 +80,25 @@ TASK-3   (TASK-2 는 dropped, TASK-3 이 대신한다)
 | TC-epic-20261104-i2-redo-007 | integration(`baseline: green`) | TASK-0d | TASK-1 |
 | TC-epic-20261104-i2-redo-008 | integration(`baseline: green`) | TASK-0d | TASK-1 |
 | TC-epic-20261104-i2-redo-009 | widget | TASK-0d | TASK-1 |
-| TC-epic-20261104-i2-redo-010 | integration | TASK-0d | TASK-3 |
+| TC-epic-20261104-i2-redo-010 | integration | TASK-0d | TASK-3(dropped, 미룬 AC-007 만 덮는다) |
 | TC-epic-20261104-i2-redo-011 | device_manual(`phase: post_deploy`) | 없음(사람 서명) | 없음 |
 
 ### 3.2 덮음
 
-- must AC 001~006 은 TASK-1 V2 가 덮는다(TC-001~009). should AC-007 은 TASK-3 V1 이 덮는다(TC-010).
-- REQ-001·002·003 과 UX-01·02·03 은 TASK-1 이, REQ-004 는 TASK-3 이 `implements` 한다. dropped TASK-2 의 `implements` 는 세지 않는다.
+- must AC 001~006 은 TASK-1 V2 가 덮는다(TC-001~009). should AC-007 은 TC-010 이 덮는다. 그 TC 를 판정하던 TASK-3 은 시간 상자가 dropped 로 뺐고 AC-007 은 미룸 기록(`defer: timebox`)으로 다음 증분에 넘어갔다. S5 는 AC-007 을 제외로 센다.
+- REQ-001·002·003 과 UX-01·02·03 은 TASK-1 이, REQ-004 는 TASK-3(dropped) 이 `implements` 로 가리킨다. dropped TASK-2 도 REQ-004 를 가리킨다.
 - 지표 이벤트 EVT-01·02·03 은 TC-002·003·006·009 가 `observes` 로 본다. 이 TC 들은 TASK-0d 가 인수 테스트로 쓴다.
 - TC-011 은 운영 키와 콘솔 등록이 있어야 볼 수 있다. 배포 뒤 사람이 서명한다. TASK-1 V8 이 PR 본문에 그 절차를 싣는다.
 
 ## N. Notes
 
+- 2026-12-02 S4a 네 번째 재계획(반복 1). 입력 사본에 `findings/` 가 없다. 새 `[S3]` 질문·답도 없다. 테스트 계획 blob 은 세 번째 재계획과 같다(`18b1240e`).
+  - 그 사이 TASK-3 세 번째 판(PR #996)이 `scope_violation` 으로 blocked 였다. 위반 경로는 모두 다른 에픽(ko-omikuji-2026-11-i2-redo)의 Product 파일이었다. 근거는 그 에픽 L1 세션과 하네스 쓰기 기록이다(`cross_epic`). 이 task 의 범위 결함으로 보이지 않는다. 사람이 PR #996 diff 를 확인할 일로 남긴다.
+  - 이어서 시간 상자가 증분 기한(2026-12-02T08:03:05+09:00)에 TASK-3 을 dropped 로 뺐다. AC-epic-20261104-i2-redo-007 은 미룸 기록으로 다음 증분에 넘어갔다. 그 소절은 TASK-3 N절 「시간 상자로 뺌」 에 있다.
+  - 이 반복은 시간 상자 결정을 따른다. TASK-3 을 todo 로 되돌리지 않고 새 task 도 두지 않는다. 되살리면 미룸 기록과 S5 AC 표가 어긋난다. 다음 증분이 AC-007 과 TC-044 고침을 다시 맡는다. 사본 `context/TASK-3.md` 와 `impl/TASK-3.md` 가 그 증분의 출발점이다.
+  - 고친 곳은 이 INDEX 뿐이다. 2절 TASK-3 상태를 dropped 로, 3절 실행 순서와 TC 배정·덮음 줄을 시간 상자 결과에 맞췄다. task 파일과 사본은 고치지 않았다. TASK-3.md 의 시간 상자 덧붙임은 하네스가 쓴 미커밋 변경이고 S4a 승인 커밋에 함께 든다.
+  - REQ-epic-20261104-i2-redo-004 를 `implements` 로 가리키는 task 는 dropped TASK-2·TASK-3 뿐이다. S4a 추적 검사가 dropped task 의 링크를 세지 않으면 이 REQ 가 걸린다. 그때는 다음 반복 findings 로 받아 정한다. 시간 상자 규칙은 승인된 spec 을 고치지 않는다.
+  - 다음 증분에 넘길 것: TC-epic-20261104-044 세 건 고침(테스트 계획 5절, P1′ 입력)과 TC-010 `REQUIRED_TCS` 한 줄. 그 전까지 epic root 에서 TC-044 세 건과 TC-010 은 red 다. 미룬 AC 만 덮는 TC 라 S5 를 막지 않는다.
 - 2026-12-02 S4a 세 번째 재계획(S3 세 번째 재개 뒤 반복 1). 입력 사본에 `findings/` 가 없다. TASK-3 두 번째 판(PR #983)이 머지돼 done 이었다. 그 판이 TC-epic-20261104-044 세 건이 TASK-1 뒤 red 라고 알렸다(같은 입력 거르기로 받은 사람 제출이 기존 궁합으로 가 `invite_submit` 0건). S3 가 테스트 계획 5절에 TC-044 고침(다시 도는 흐름의 받은 사람 제출 입력만 P1′, 노출 검사 문자열 둘 추가)을 적고 TC-010 `REQUIRED_TCS` 에 TC-044 를 더했다(테스트 계획 N절 14, `18b1240e`). ADR-0060 은 2.3 이 5절과 같게 고쳐지고 N절 「남은 일」 이 더해졌다(`c9c8f3e8`).
   - TASK-3 을 done 에서 todo 로 되돌리고 1~4절과 N절 앞부분을 세 번째 판 범위로 다시 썼다. 새 task 를 더하면 증분 상한 게이트가 묶음 여섯으로 막는다(앞 반복이 정한 길). `evidence` 키는 지웠다. 까닭은 TASK-3 N절 「세 번째 판」 소절에 적었다.
   - 세 번째 판 범위는 두 파일이다. `task6-events.test.tsx` 의 `runNewEventFlows` 받은 사람 제출 한 줄과 노출 검사 목록, `tc-010-prior-acceptance.test.ts` 의 `REQUIRED_TCS` 한 줄이다. 두 번째 판 고침은 이미 epic root 에 있다.

@@ -9,7 +9,7 @@ project: crossfate
 stack: null
 epic-key: epic-20261104-i2-redo
 input-docs:
-  - epics/epic-20261104-i2-redo/approvals/DESIGN-epic-20261104-i2-redo@420e52f74c23bd4efa2322eb85852104e94a1146.md
+  - epics/epic-20261104-i2-redo/approvals/DESIGN-epic-20261104-i2-redo@0238c3091bbefa3f9317192dea8430750a482aba.md
   - epics/epic-20261104-i2-redo/approvals/PRD-epic-20261104-i2-redo@110fd8e02bf7698887837ebb4f685300b68ee555.md
 related: []
 supersedes: null
@@ -25,7 +25,7 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 | 단계 | 승인 ID | 승인 blob | 승인 기록 |
 |---|---|---|---|
 | S2 | PRD-epic-20261104-i2-redo | 110fd8e02bf7698887837ebb4f685300b68ee555 | epics/epic-20261104-i2-redo/approvals/PRD-epic-20261104-i2-redo@110fd8e02bf7698887837ebb4f685300b68ee555.md |
-| S3 | DESIGN-epic-20261104-i2-redo | 420e52f74c23bd4efa2322eb85852104e94a1146 | epics/epic-20261104-i2-redo/approvals/DESIGN-epic-20261104-i2-redo@420e52f74c23bd4efa2322eb85852104e94a1146.md |
+| S3 | DESIGN-epic-20261104-i2-redo | 0238c3091bbefa3f9317192dea8430750a482aba | epics/epic-20261104-i2-redo/approvals/DESIGN-epic-20261104-i2-redo@0238c3091bbefa3f9317192dea8430750a482aba.md |
 
 ## 2. S2 대상 파일
 
@@ -37,8 +37,8 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 
 | Product 경로 | blob |
 |---|---|
-| DESIGN.md | dd04ba097f7ca73eda92412464d2ea74b79df8da |
-| decisions/adr/0060-share-kakao-and-invite-dedupe.md | c9c8f3e8901fdc0df16bf63f6e834d6ae633cd92 |
+| DESIGN.md | 7d659bbb927743c939b023319e08ca9d76b1cb2e |
+| decisions/adr/0060-share-kakao-and-invite-dedupe.md | 8437cb172b14905afd354082e3116458988d700c |
 | decisions/uxdr/0055-share-kakao-and-invite-dedupe.md | 12d0770ca47edd6d963ca0ad50d8fa027e59b82e |
 | epics/epic-20261104-i2-redo/analytics-spec.md | 0a986fb9027f7e953ba9b545d90149f662963756 |
 | epics/epic-20261104-i2-redo/criteria.json | 0c51e6e778aebb2ce1689b4c67879cff438cb6c3 |
@@ -201,7 +201,7 @@ Decision 절 원문:
 
 ### 4.5 프로젝트 DESIGN.md
 
-- 출처: `DESIGN.md` (승인 blob `dd04ba097f7ca73eda92412464d2ea74b79df8da`)
+- 출처: `DESIGN.md` (승인 blob `7d659bbb927743c939b023319e08ca9d76b1cb2e`)
 
 원문:
 
@@ -217,7 +217,7 @@ Decision 절 원문:
 > 2026-11-29 추가(svg-css-8-280ms S3): 뽑기 연출 값만 바꿨다(frontmatter `motion` 의 bucket-tilt-live·bucket-shake·stick-pull·paper-unfold·budget·reduced, UXDR-0052). 색·서체·반경·주 색은 그대로다.
 > 2026-12-01 추가(three-js-bucket S3): 뽑기 화면 산통의 three.js 판을 더했다(frontmatter `components.ink-bucket-3d`, `motion` 의 sticks-roll·bucket-3d-handover·bucket-3d-fallback, stick-pull scope 한 줄, UXDR-0053). 새 색·서체·반경이 없고 주 색은 그대로다.
 > 2026-12-01 추가(omikuji-shake-sound-haptics S3): 흔들림 세기에 맞춘 산가지 소리와 진동 값을 더했다(frontmatter `motion` 의 stick-sound·shake-haptic·feedback-on, `components.feedback-note-calm`, 효과 시점 다음 줄, 그 에픽의 UXDR-0054). 새 색·서체·반경이 없고 주 색은 그대로다.
-> 2026-12-02 추가(epic-20261119-i4-redo S3): 뽑기 화면과 길·보통 결과의 공유 페이지 맨 아래에 첫 화면으로 가는 글자 링크 「처음으로」 하나를 더했다(첫 화면 뽑기 입구 링크와 같은 꼴, 「뽑기 화면의 차분한 판」 절 마지막 줄, 그 에픽의 UXDR-9001). 새 색·서체·반경이 없고 주 색은 그대로다.
+> 2026-12-02 추가(epic-20261119-i4-redo S3): 뽑기 화면과 길·보통 결과의 공유 페이지 맨 아래에 첫 화면으로 가는 글자 링크 「처음으로」 하나를 더했다(첫 화면 뽑기 입구 링크와 같은 꼴, 「뽑기 화면의 차분한 판」 절 마지막 줄, 그 에픽의 UXDR-0057). 새 색·서체·반경이 없고 주 색은 그대로다.
 > 처음 쓴 판(2026-11-02, epic-20261102 S3)은 와이어프레임 중립값을 정본으로 적어 실제 사이트와 달랐다. 그 판에서 나온 결정 가운데 화면 구조에 관한 것(기능 줄, 결과 수 줄, 고지 띠, 접힘, 동의 띠, 보조 진입 링크, 시기 특징 문단)은 이 판의 토큰으로 옮겨 살렸다.
 >
 > ## Overview
@@ -415,7 +415,7 @@ Decision 절 원문:
 > - 흔드는 동안의 소리·진동(epic omikuji-shake-sound-haptics): 「소리·진동 켜기」 가 켜진 동안에만 흔드는 세기에 맞춘 산가지 딱 소리(stick-sound)와 같은 순간의 짧은 진동(shake-haptic)이 난다. 세게 흔들수록 크고 잦으며 진동이 길다. 위 결과 단계 효과 한 번은 그대로이고 흔드는 동안의 소리는 결과 효과보다 앞서 끝난다. 화면에 더하는 것은 켜진 동안 남은 횟수 줄 아래 muted 13px 안내 한 줄(feedback-note-calm)뿐이다. 소리 크기를 보여 주는 막대·파형·숫자를 두지 않는다. 세기는 통의 기울기가 이미 보인다.
 > - 서비스 이름 줄(epic-20261119-i3, UXDR-0047): 사이트 틀(`[locale]/layout.tsx`)에 머리가 없어 세 화면 본문 열 맨 위에 「교차운세」 한 줄을 둔다. 제목 서체 17px 400 text(ink 위 13.83:1), 위아래 여백 10, 아래 line 1px 구분선, 그 아래 16 띄우고 각 화면의 첫 줄이 온다. 링크·버튼·`h1` 이 아니고 장밋빛·아이콘·로고 그림을 쓰지 않는다. 본문 열과 같은 왼쪽 기준선이다.
 > - 흉 결과(epic-20261119-i2): 소흉·중흉·대흉 결과 화면은 길과 같은 판이고 불태우기 낱말·가격·구매로 가는 링크·본편 안내와 본편 길이 없이 「오늘 해 볼 일」 한 줄과 저장·공유·다시 뽑기로 끝난다.
-> - 처음으로 링크(epic-20261119-i4-redo, UXDR-9001): 뽑기 화면은 모든 상태에서, 결과별 공유 페이지는 대운·중운·소운·보통 결과에서만 본문 열 맨 아래에 첫 화면(`/`)으로 가는 글자 링크 「처음으로」 하나를 둔다. 첫 화면 뽑기 입구 링크와 같은 꼴(gold 14px 700, 밑줄 4px 띄움, 높이 44 이상의 inline-flex, gold/ink 4.91:1)이고 버튼이 아니라 주 버튼과 위계를 다투지 않는다. 바로 위 묶음과 12 띄우고 선을 더 긋지 않는다. 화살표·아이콘·경로 표시(첫 화면 › 뽑기)를 붙이지 않는다. 서비스 이름 줄은 그대로 링크가 아니다. 흉 결과의 공유 페이지와 결과 화면에는 두지 않는다.
+> - 처음으로 링크(epic-20261119-i4-redo, UXDR-0057): 뽑기 화면은 모든 상태에서, 결과별 공유 페이지는 대운·중운·소운·보통 결과에서만 본문 열 맨 아래에 첫 화면(`/`)으로 가는 글자 링크 「처음으로」 하나를 둔다. 첫 화면 뽑기 입구 링크와 같은 꼴(gold 14px 700, 밑줄 4px 띄움, 높이 44 이상의 inline-flex, gold/ink 4.91:1)이고 버튼이 아니라 주 버튼과 위계를 다투지 않는다. 바로 위 묶음과 12 띄우고 선을 더 긋지 않는다. 화살표·아이콘·경로 표시(첫 화면 › 뽑기)를 붙이지 않는다. 서비스 이름 줄은 그대로 링크가 아니다. 흉 결과의 공유 페이지와 결과 화면에는 두지 않는다.
 >
 > ## 화면 규칙 (UI/UX 개선 기준)
 >
