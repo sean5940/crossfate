@@ -1,9 +1,9 @@
 ---
 doc-type: product-ref
 product-project: crossfate
-product-commit: 7c6a5b1157d042fffce15fcd2e8dcfdc5b945cf6
-approval: INDEX-ad-mode-global-redo@28733dca2687a660c11d8fdf8ae51fb398d46df9
-approved-at: 2026-12-02T03:31:23+09:00
+product-commit: 1ec874b01130380395586047616d946edf0c89e2
+approval: INDEX-ad-mode-global-redo@35110ef303804bb463d4fa453fe9c0b9e540ce90
+approved-at: 2026-12-02T12:45:27+09:00
 ---
 
 # ad-mode-global-redo Product 참조

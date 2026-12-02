@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-12-02
 last-reviewed: 2026-12-02
-status: todo
+status: done
 epic-key: ad-mode-global-redo
 task-id: TASK-0d
 deps: [TASK-0a]
@@ -20,6 +20,7 @@ related:
   - .planning/epics/ad-open-global/tasks/INDEX.md
 supersedes: null
 superseded-by: null
+evidence: verify-ad-mode-global-redo-TASK-0d-4f7539ed4190
 ---
 
 # TASK-0d: 인수 시험 TC-001~008 작성과 앞 에픽 인수 시험의 미리 준비 꼴 고침

@@ -6,14 +6,14 @@
 
 | 원본(Product) | git_blob |
 |---|---|
-| decisions/adr/0061-ad-fallback-early-close.md | ecc2342b2a37a668954fd50aa0e988adcb7d92f6 |
+| decisions/adr/0061-ad-fallback-early-close.md | 2f17ff44d4f04aa824a8c39376a30477354b5149 |
 | decisions/uxdr/0056-ad-fallback-early-close.md | 27e958dc3624d49a89699a5bee3b5940b716efe0 |
 | epics/ad-mode-global-redo/prd.md | 66910ff7f5b43e7fd8fd843ddd3f3455e3bf3e9f |
-| epics/ad-mode-global-redo/test-plan.md | 42ce510b6cee08eb023b27504b5fcbfd1a68f2f0 |
+| epics/ad-mode-global-redo/test-plan.md | 2881f1e385c40cbdd231ad58571735485a64fe60 |
 | epics/ad-mode-global-redo/analytics-spec.md | 16333be56b3460d0a67921a9ed9d78e0439ef757 |
-| epics/ad-mode-global-redo/release.json | 10226d0c07456142dbf0038410f8eed73ff0f28b |
+| epics/ad-mode-global-redo/release.json | 7facc37750d71fcab60ed76a5718b890c6ee1f1b |
 
-## 2. ADR-0061 2절 Decision (사본, blob ecc2342b)
+## 2. ADR-0061 2절 Decision (사본, blob 2f17ff44)
 
 **결정**: 광고 모드에서 광고 열기 패널이 마운트되면 광고 동의를 먼저 읽는다. 거절이면 GPT 를 부르지 않고 `no_consent` 안내를 보인다. 그 밖이면 요청 ID 를 받아 GPT 보상형 광고를 미리 준비하고, 준비된 광고가 있을 때만 끝까지 보기 고지와 「광고 보고 열기」 를 보인다. 광고 없음은 `no_fill`·`unsupported`·`no_consent` 세 까닭으로, 보상 전 닫힘은 「다시 보기」 가 있는 중간 이탈 상태로 나눈다.
 
@@ -93,7 +93,7 @@ context/TASK-0a.md 3절 사본과 같다. 이 task 몫: `unavailable_message` �
 
 context/TASK-0a.md 3절 사본과 같다. 이 task 몫: `RewardUnlockPhase`·`RewardUnlockState`·`RewardUnlockEvent`·`retryPlan` 을 6절 꼴로 바꾸고, `RewardedAdDriver` 와 `fakeRewardedAdDriver` 의 옛 `show(input)` 를 지우고, 같은 모듈을 부르는 비인수 단위 시험을 같은 커밋에서 고친다.
 
-## 3. ADR-0061 6절 중 패널 동작 (사본, blob ecc2342b)
+## 3. ADR-0061 6절 중 패널 동작 (사본, blob 2f17ff44)
 
 ```text
 apps/web/components/ad-unlock/RewardUnlockPanel.tsx   // 'use client'
@@ -111,7 +111,7 @@ apps/web/components/ad-unlock/RewardUnlockPanel.tsx   // 'use client'
     // 이벤트: reward_ad_start(press·rewatch·check_same_request 뒤 새 광고), reward_ad_unavailable(처음 unavailable 한 번)
 ```
 
-## 4. ADR-0061 7절 CI 체크 (사본, blob ecc2342b)
+## 4. ADR-0061 7절 CI 체크 (사본, blob 2f17ff44)
 
 - CIC-0001 로컬 게이트(job `.github/workflows/ci.yml#cic-0001-local-gates`): 필수. 명령은 이 순서로 한 job 에서 돈다.
   1. `corepack pnpm install --frozen-lockfile --prefer-offline`

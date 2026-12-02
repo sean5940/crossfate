@@ -6,11 +6,11 @@
 
 | 원본(Product) | git_blob |
 |---|---|
-| epics/ad-mode-global-redo/test-plan.md | 42ce510b6cee08eb023b27504b5fcbfd1a68f2f0 |
-| decisions/adr/0061-ad-fallback-early-close.md | ecc2342b2a37a668954fd50aa0e988adcb7d92f6 |
+| epics/ad-mode-global-redo/test-plan.md | 2881f1e385c40cbdd231ad58571735485a64fe60 |
+| decisions/adr/0061-ad-fallback-early-close.md | 2f17ff44d4f04aa824a8c39376a30477354b5149 |
 | epics/ad-mode-global-redo/analytics-spec.md | 16333be56b3460d0a67921a9ed9d78e0439ef757 |
 
-## 2. 테스트 계획 1절 공통 규칙 (사본, blob 42ce510b)
+## 2. 테스트 계획 1절 공통 규칙 (사본, blob 2881f1e3)
 
 | oracle | 이 계획에서의 뜻 | 쓰는 심볼 |
 |---|---|---|
@@ -21,7 +21,7 @@
 
 - 앞 에픽 정의를 그대로 쓰는 것: epics/ad-open-global/test-plan.md 1절의 「결과 시드」(`seedSubject`)·「가짜 서버」(`fakeAdServer`, 모드 `offline` 포함)·「이동」(`pushSpy`·`refreshSpy`)·「글 접기」(`norm`)·「결제 요소 표지」(`PRICE_RE`·`PAY_TERMS`·`GPT_SRC`·`AD_HOST_RE`, 결제 버튼 Key·결제 안내 카드 Key·판매 불가 안내 표지)·「결제 요소를 세는 범위」(`bodyText`)·「상세 본문 표지」·「GA4 대역」·「화면에 들어옴」(`reveal`)·「시간 앞당기기」·`server-only` 대역. 이 문서는 그 이름을 다시 정의하지 않는다. (Source `test/acceptance/ad-open-global/support/` 에 구현이 있다.)
 - Key 표기: `A.<NN>.<element>` 는 `ux.ad_open_global.<NN>.<element>`(이어받은 Key), `R.<NN>.<element>` 는 `ux.ad_mode_global_redo.<NN>.<element>`(이 에픽 새 Key)다. 테스트는 레지스트리 Key 를 테스트 안 상수 문자열로 두고 `[data-ux-key="..."]` 로 찾는다. 그 TC 안에서 `uxKeyAd(screen, el)`·`uxKeyRedo(screen, el)` 가 같은 문자열을 내는지 먼저 본다. 「이 에픽 Key 0개」 는 `[data-ux-key^="ux.ad_mode_global_redo."]` 가 0개라는 뜻이다. `<NN>` 은 `01`(결과 화면 카드, UX-ad-mode-global-redo-01)·`02`(상세 풀이 열기 화면, UX-ad-mode-global-redo-02)다.
-- 패널 렌더: `panel(screen, { product, locale, driver, consent })` 는 `seedAdConsentForTest(consent ?? null)` 뒤 `RewardUnlockPanel` 을 `screen`, `product`, 시드한 결과 ID, `locale`, 단위 경로 `adModeEnv('ad').AD_REWARDED_UNIT_PATH`, `messages: getAdUnlockMessages(locale)`, `detailHref`(결제 화면 주소), `driver` 로 렌더한 것이다. `fakeAdServer` 를 함께 놓는다(저장소 `createMemoryAdUnlockStore()`, `now = T0`). 기본 product 는 `01` 이면 luck-deep, `02` 도 luck-deep 이다. 끝에서 `resetAdConsentForTest()` 와 `document.cookie` 의 `ad_consent` 를 지운다.
+- 패널 렌더: `panel(screen, { product, locale, driver, consent })` 는 `seedAdConsentForTest(consent ?? null)` 뒤 `RewardUnlockPanel` 을 `screen`, `product`, 시드한 결과 ID, `locale`, 단위 경로 `adModeEnv('ad').AD_REWARDED_UNIT_PATH`, `messages: getAdUnlockMessages(locale)`, `detailHref`(결제 화면 주소), `driver` 로 렌더한 것이다. `fakeAdServer` 를 함께 놓는다(저장소 `createMemoryAdUnlockStore()`, `now = T0`). 기본 product 는 `01` 이면 luck-deep, `02` 도 luck-deep 이다. 끝에서 `resetAdConsentForTest()` 와 `document.cookie` 의 `ad_consent` 를 지운다. 카드·묶음 Key(`A.01.reward_card`·`A.02.reward_block`)는 패널 밖 감싸개에 있으므로 그 Key 를 보는 TC(004)는 `adUnlockScreenElement` 로 감싸개째 렌더하고 드라이버 자리(`gptRewardedAdDriver`)를 대역으로 바꾼다. 이때 광고 동의는 `seedAdConsentForTest` 가 아니라 `AdUnlockScreenInput.adConsent` 칸으로 넘긴다(그 칸을 비우면 감싸개가 쿠키를 지운다).
 - 상태 기다리기: 마운트 뒤 준비는 비동기다. 「준비가 끝난 뒤」 는 `findBy` 로 그 상태의 Key 요소(`R.<NN>.preparing_message` 가 사라지고 다음 상태 요소가 나타남)를 기다린 것이다. 같은 단계 안에서는 상태 요소 하나만 기다리고 고정 시간으로 기다리지 않는다.
 - 머리 단언: 각 TC 가 쓰는 6절 상수와 도우미 성질은 그 TC 안에서 먼저 확인한다. 여러 TC 가 함께 쓰는 공통 머리에서 다른 task 가 채울 값을 견주지 않는다(TC 하나가 구현 task 하나로 green 이 되게 한다).
 - 광고 요청 수: 「광고 요청 N건」 은 `fakeRewardedAdDriver` 의 `calls.length`(= `prepare` 호출 수)다. 실제 드라이버를 쓰는 단계에서는 `document.querySelectorAll('script[src="' + GPT_SRC + '"]')` 수와 GPT 슬롯 정의 호출을 함께 본다. 「광고 띄움 N번」 은 `shows` 다.
@@ -29,7 +29,7 @@
 - 고정 문구: context/TASK-0a.md 4절 표(테스트 계획 1절 상수 `END_*`·`WATCH_*`·`PREPARING_*`·`NOFILL_*`·`UNSUP_*`·`NOCONSENT_*`·`RETRY_*`·`CHANGE_*`·`EARLY_*`·`REWATCH_*`·`FAIL_CONFIRM_KO`). 테스트 안 상수로 두고 `AD_UNLOCK_MESSAGES_KO`·`AD_UNLOCK_MESSAGES_EN` 의 같은 칸과 글자 그대로 같은지 그 TC 안에서 먼저 본다.
 - 시각: `T0 = '2026-12-01T03:00:00.000Z'`(테스트 안 독립 상수, 앞 에픽과 같다).
 
-## 3. 테스트 계획 2절 TC 원문 (사본, blob 42ce510b)
+## 3. 테스트 계획 2절 TC 원문 (사본, blob 2881f1e3)
 
 ### TC-ad-mode-global-redo-001 광고 요청이 비면 결과 카드와 상세 풀이 열기 화면에 버튼 대신 빈 재고 안내와 다시 시도가 보이고 다시 시도는 광고 요청을 1건 더 보내며 기본 풀이 구획 수는 그대로다
 verifies: AC-ad-mode-global-redo-001; oracle: widget
@@ -89,7 +89,7 @@ verifies: AC-ad-mode-global-redo-008; oracle: integration; baseline: green
 
 S4a 메모(TC-008): 페이지 요소에 쿠키 인자가 없다(context/TASK-0a.md 6절 확인 요청 5). 흉내 (3) 은 HTML 비교만 남긴다.
 
-## 4. 테스트 계획 4절 실행 환경 (사본, blob 42ce510b)
+## 4. 테스트 계획 4절 실행 환경 (사본, blob 2881f1e3)
 
 - 테스트 루트: widget TC(001~007)는 `test/acceptance/ad-mode-global-redo/`, integration TC(008)는 `integration_test/acceptance/ad-mode-global-redo/` 에 둔다. 경로에 `acceptance` 가 들어 CIC-0002(`corepack pnpm test test/acceptance integration_test/acceptance`)에서 돌고 CIC-0001(`--exclude '**/acceptance/**'`)에서 빠진다. 골든 파일은 없다.
 - TC-ad-mode-global-redo-008 은 따로 한 파일이고 이 에픽 새 모듈을 import 하지 않는다. 그래야 작성 시점(구현 전)에 green 이고 그 뒤 구현 task 가 결제 모드를 바꾸면 red 가 된다. 새 타입 칸(`AdUnlockScreenInput.adConsent` 등)을 쓰지 않는다.
@@ -99,12 +99,13 @@ S4a 메모(TC-008): 페이지 요소에 쿠키 인자가 없다(context/TASK-0a.
 
 ## 5. 회귀 보존 — 앞 에픽 인수 시험 고침 (테스트 계획 5절 사본 + S4a 더함)
 
-테스트 계획 5절 원문(blob 42ce510b):
+테스트 계획 5절 원문(blob 2881f1e3):
 
 - TC-ad-open-global-002 (2)·(3): 「누르기 전 GPT script 0개·요청 0건·`calls.length` 0, 누른 뒤 1」 → 「마운트 뒤 준비가 끝나면 GPT script 1개·`POST /api/ad-unlock/requests` 1건·`calls.length` 1, 누른 뒤 `calls.length` 가 늘지 않고 `shows` 가 1」. (1) 의 SSR 단언(제안·보상 고지·결제 요소 없음)은 그대로다. `01.watch_button` 은 준비가 끝난 뒤에만 있다.
 - TC-ad-open-global-004 (라): 보상 전 닫힘의 `02.fail_message`(`FAIL_EARLY_KO`, 칸 `failNotFinished`) → `R.02.early_close_message`(`EARLY_KO`, `role=alert`)·`R.02.rewatch_button`. 머리 단언에서 `failNotFinished` 대조를 뺀다(칸이 없어진다). (가)~(다) 는 누르기 전에 준비가 끝나기를 기다리는 줄만 더하고 단언은 그대로다.
 - TC-ad-open-global-007 (2): 「`watch_button` 을 눌러 결과를 기다린 뒤 빈 재고 안내」 → 「마운트 뒤 준비가 끝나면 빈 재고 안내, `watch_button` 없음」. 다시 시도 전 `calls.length` 1, 뒤 2 는 그대로다. (2) (나) unsupported 문맥과 (3) 스크립트 막음 문맥의 글은 `NOFILL_KO` → 스크립트 불가 문구(`unavailableUnsupported`)로 바뀐다. 다시 시도 뒤 `POST /api/ad-unlock/requests` 1건 증가는 그대로다(새 요청 ID 로 다시 준비).
 - TC-ad-open-global-009 (1)·(4): (1) `reveal` 대상이 카드 전체가 아니라 준비 뒤 `ready` 묶음(끝까지 보기 고지와 광고 버튼을 담은 요소)이다(ADR-0061 2.5). (4) no_fill 문맥은 마운트 뒤 대체 안내라 `reward_offer_view`·첫 `reward_ad_start` 가 0건이고 `reward_ad_unavailable` 1건이다. 빈 재고 「다시 시도」 는 `reward_ad_start` 를 보내지 않는다.
+- 위 넷 밖의 앞 에픽 인수 시험 파일이라도 패널을 렌더하고 마운트 직후 `watch_button` 을 찾거나 누르는 단계가 있으면 준비가 끝나기를 기다리는 줄만 더한다. 단언은 바꾸지 않는다. 바꾼 파일과 까닭은 그 task 의 PR 에 적는다.
 - 고치지 않는 것: TC-ad-open-global-001·003·005·006·008·010(SSR·서버 판정). 앞 에픽 결제 화면·결과 화면 인수 시험.
 
 S4a 더함(기본 갈래, TASK-0d N절):
@@ -121,7 +122,7 @@ Source 에서 고칠 자리(2026-12-02 S4a 확인):
 | test/acceptance/ad-open-global/env.test.tsx | (환경 시험) | 70~75행 `driver.show(...)`·`driver.calls` |
 | integration_test/acceptance/ad-open-global/task3-screens.test.ts | TC-ad-open-global-005·006 | 414행·473행 |
 
-## 6. ADR-0061 7절 CI 체크 중 이 task 몫 (사본, blob ecc2342b)
+## 6. ADR-0061 7절 CI 체크 중 이 task 몫 (사본, blob 2f17ff44)
 
 - CIC-0002 인수 테스트(job `.github/workflows/ci.yml#cic-0002-acceptance`): 비필수. TASK-0b(이 저장소의 TASK-0d) PR 과 그 뒤 구현 task PR 동안 red 가 정상이다. 명령 `corepack pnpm test test/acceptance integration_test/acceptance --reporter=default --reporter=json --outputFile.json=acceptance-report.json`.
 - 이 에픽에서 덮는 것: 자동 TC 는 경로에 `test/acceptance` 나 `integration_test/acceptance` 가 드는 곳에 둔다. 광고는 `fakeRewardedAdDriver`, 광고 동의는 `seedAdConsentForTest`·`setAdConsent`, GA4 는 ADR-0024 `installGtagProbe`, 화면 진입은 `IntersectionObserver` 대역으로 본다.

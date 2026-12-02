@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-12-02
 last-reviewed: 2026-12-02
-status: todo
+status: done
 epic-key: ad-mode-global-redo
 task-id: TASK-1
 deps: [TASK-0m]
@@ -21,6 +21,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-ad-mode-global-redo-TASK-1-d27a1212864f
 ---
 
 # TASK-1: 광고 미리 준비, 까닭별 대체 안내, 중간 이탈과 다시 보기, 이벤트 자리 옮김
@@ -73,3 +74,17 @@ superseded-by: null
 - 기본 갈래: `consent_granted` 는 `unavailable(no_consent)` 에서만 `preparing` 으로 간다. 다른 phase 에서 받은 바뀜은 무시한다. 근거 ADR-0061 6절 리듀서 주석.
 - 기본 갈래: 첫 렌더(SSR)는 `preparing` 이다. 동의 거절 방문자가 잠깐 준비 문구를 보는 것은 ADR-0061 3절 Negative 넷째 줄이 받아들인 것이다.
 - 남은 위험: 인수 시험 파일은 typecheck 밖이라 타입을 바꿔도 CIC-0001 이 잡지 않는다. V2·V3 가 런타임으로 본다.
+
+### blocked 사유 (2026-12-02)
+
+멈춘 이유: 구현은 끝났는데 QA 소유 시험이 낡았거나 테스트 계획과 다르거나 ADR 대로 바꾼 이름을 아직 써서 그 시험을 고쳐야 통과한다(워커가 밝혔거나 검증이 래칫 red 를 그렇게 다시 읽었다) (`needs_test_fix`)
+재개 조건: QA 시험 수정 task 가 원 task PR 가지에서 시험을 고쳐 그 가지에 머지하면 하네스가 in_progress 로 돌리고 고아 복구가 다시 검증한다(pipeline.yaml test_fix: auto). 꺼져 있었으면 `sdlc model-config-set test_fix auto` 로 켠 뒤 `sdlc model-task-unblock <epic> <task>` 를 부르면 미룬 요청으로 시험 수정 task 를 연다
+근거: 워커 마커 BLOCK_REASON=needs_test_fix · 워커가 적은 이유: 앞 에픽 인수 시험 TC-ad-open-global-002 (1)이 서버 렌더의 watch_button을 단언해 첫 렌더가 preparing인 새 설계와 충돌하므로 QA 수정이 필요합니다. · 세션 125e2fc8-5db5-4261-9b52-9cb12d17e978 · 기록: ultra_run_one (2026-12-02)
+
+### 시험 수정 요청 (2026-12-02)
+
+QA 시험 수정 task 를 만들지 않았다: 워커가 TEST_FIX 줄(path=… why=…)을 남기지 않았다. 사람이 판단한다.
+
+### 시험 수정 머지 (2026-12-02, TASK-2)
+
+QA 시험 수정 task TASK-2 PR #990 가 에픽 브랜치에 머지됐다. 하네스가 이 task 를 in_progress 로 돌렸고 고아 복구가 에픽 브랜치를 이 PR 에 합친 뒤 구현 문서에 결정 기록 줄을 더하고 다시 검증한다.

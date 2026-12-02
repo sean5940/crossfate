@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-12-02
 last-reviewed: 2026-12-02
-status: todo
+status: done
 epic-key: ad-mode-global-redo
 task-id: TASK-0a
 deps: []
@@ -19,6 +19,7 @@ related:
   - .planning/epics/ad-open-global/tasks/TASK-0a.md
 supersedes: null
 superseded-by: null
+evidence: verify-ad-mode-global-redo-TASK-0a-070b7f580120
 ---
 
 # TASK-0a: ADR-0061 6절 심볼 자리와 시험 대역(광고 동의·prepare 드라이버·새 메시지 칸)
