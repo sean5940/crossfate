@@ -47,10 +47,11 @@ vi.mock("@/node_modules/next/navigation.js", async (importOriginal) => ({
 }));
 vi.mock("@/components/ad-unlock/rewarded-ad", async (importOriginal) => ({
   ...(await importOriginal<object>()),
+  // ADR-0061 2.1: 드라이버는 prepare 로 광고를 준비하고 준비된 광고의 show 로 띄운다.
   gptRewardedAdDriver: {
-    show: (input: { unitPath: string; customData: string }) => {
+    prepare: (input: { unitPath: string; customData: string }) => {
       if (adDriver.current === null) throw new Error("task2-events: 이 시험의 광고 드라이버 대역을 놓지 않았다");
-      return adDriver.current.show(input);
+      return adDriver.current.prepare(input);
     },
   },
 }));
@@ -156,8 +157,18 @@ function screenElement(subjectId: string): ReactElement {
   });
 }
 
+/** 조건이 참이 될 때까지 비동기 갱신을 몇 바퀴 돌린다. 끝내 거짓이어도 던지지 않고 뒤의 단언이 실패를 낸다. */
+async function waitUntil(condition: () => boolean, rounds = 40): Promise<void> {
+  for (let i = 0; i < rounds; i += 1) {
+    if (condition()) return;
+    await flush(2);
+  }
+}
+
 /** 결과 화면 카드에서 광고를 끝까지 보고 서버가 확인할 때까지 간다. 확인한 요청 ID 를 낸다. */
 async function watchToGrant(container: HTMLElement, server: FakeAdServer, driver: ReturnType<typeof fakeRewardedAdDriver>, part: string): Promise<string> {
+  // ADR-0061 2.1: 마운트 뒤 준비가 끝나야 watch_button 이 그려진다.
+  await waitUntil(() => allByKey(container, adKey("01", "watch_button")).length > 0);
   await press(one(container, adKey("01", "watch_button"), `TC-009 ${part} 누르기 전 01.watch_button`));
   const requestId = found(driver.calls[0]?.customData, `TC-009 ${part} 광고의 요청 ID`);
   expect(await server.confirm(requestId, 1), `TC-009 ${part} 서버 확인 결과`).toBe("granted");
@@ -178,7 +189,8 @@ describe("광고 열기 분석 이벤트", () => {
 
     // (1) 광고 열기 제안 카드
     const view = render(cardElement({ kind: "ad_offer", unitPath: TEST_UNIT_PATH }, R));
-    await flush();
+    // ADR-0061 2.6: 보임 이벤트는 준비가 끝난 묶음을 본다. 준비가 끝난 뒤에 보인다.
+    await waitUntil(() => allByKey(view.container, adKey("01", "watch_button")).length > 0);
     const card = one(view.container, adKey("01", "reward_card"), "TC-009 (1) 01.reward_card");
     revealWithin(observer.observed, card, 0.4);
     await flush();
@@ -221,7 +233,7 @@ describe("광고 열기 분석 이벤트", () => {
     expectCleanParams(ga4, [R, ...PII, server.token() ?? "", requestId], "(1)(2)(3)");
   });
 
-  it(`${TC} (4) 영어 상세 화면의 광고 열기 묶음은 보임·누름·광고 없음에 한 번씩 보내고 새 광고를 연 다시 시도에 reward_ad_start 만 더 보낸다`, async () => {
+  it(`${TC} (4) 영어 상세 화면이 마운트 뒤 광고를 얻지 못하면 reward_ad_unavailable 만 한 번 보내고 다시 시도해도 더 보내지 않는다`, async () => {
     expectHead("(4)");
     // 영어 요청을 서버 처리기가 받으려면 en 이 켜진 언어여야 한다. CI job 환경에는 넣지 않고 이 시험 안에서만 켠다(테스트 계획 4절 「환경 값」).
     vi.stubEnv("ENABLED_LOCALES", "ko,en");
@@ -233,21 +245,20 @@ describe("광고 열기 분석 이벤트", () => {
     adDriver.current = driver;
 
     const view = render(screenElement(M));
-    await flush();
+    // ADR-0061 2.1·2.6: 누르지 않아도 마운트 뒤 준비 결과로 대체 안내가 보이고 보임 이벤트는 대체 안내에서 나가지 않는다.
+    await waitUntil(() => allByKey(view.container, adKey("02", "unavailable_message")).length > 0);
     const block = one(view.container, adKey("02", "reward_block"), "TC-009 (4) 02.reward_block");
     revealWithin(observer.observed, block, 0.6);
-    await flush();
-    expect(named(ga4, "reward_offer_view"), "TC-009 (4) 보인 뒤 reward_offer_view 수").toHaveLength(1);
-    expect(userParams(named(ga4, "reward_offer_view")[0]), "TC-009 (4) reward_offer_view 매개변수").toEqual({ product: "match-deep", surface: "detail", locale: "en" });
-
-    await press(one(view.container, adKey("02", "watch_button"), "TC-009 (4) 누르기 전 02.watch_button"));
-    expect(named(ga4, "reward_ad_start"), "TC-009 (4) 누른 뒤 reward_ad_start 수").toHaveLength(1);
-    expect(userParams(named(ga4, "reward_ad_start")[0]), "TC-009 (4) reward_ad_start 매개변수").toEqual({ product: "match-deep", surface: "detail", locale: "en" });
+    await waitUntil(() => named(ga4, "reward_ad_unavailable").length > 0);
+    expect(named(ga4, "reward_offer_view"), "TC-009 (4) 대체 안내를 보인 뒤 reward_offer_view 수").toHaveLength(0);
+    expect(named(ga4, "reward_ad_start"), "TC-009 (4) 대체 안내 뒤 reward_ad_start 수").toHaveLength(0);
     expect(named(ga4, "reward_ad_unavailable"), "TC-009 (4) 광고 없음 뒤 reward_ad_unavailable 수").toHaveLength(1);
     expect(userParams(named(ga4, "reward_ad_unavailable")[0]), "TC-009 (4) reward_ad_unavailable 매개변수").toEqual({ product: "match-deep", locale: "en", reason: "no_fill" });
 
     await press(one(view.container, adKey("02", "retry_button"), "TC-009 (4) 광고 없음 뒤 02.retry_button"));
-    expect(named(ga4, "reward_ad_start"), "TC-009 (4) 다시 시도 뒤 reward_ad_start 누적 수").toHaveLength(2);
+    await waitUntil(() => driver.calls.length >= 2);
+    expect(driver.calls, "TC-009 (4) 다시 시도 뒤 광고 준비 수").toHaveLength(2);
+    expect(named(ga4, "reward_ad_start"), "TC-009 (4) 다시 시도 뒤 reward_ad_start 누적 수").toHaveLength(0);
     expect(named(ga4, "reward_ad_unavailable"), "TC-009 (4) 다시 시도 뒤 reward_ad_unavailable 누적 수").toHaveLength(1);
 
     const requestIds = driver.calls.map((call) => call.customData);
@@ -306,7 +317,8 @@ describe("광고 열기 분석 이벤트", () => {
       container = await mount(screenElement(M), "en");
       const block = one(container, adKey("02", "reward_block"), `TC-009 (5) ${context} (4) 02.reward_block`);
       revealWithin(observer.observed, block, 0.6);
-      await press(one(container, adKey("02", "watch_button"), `TC-009 (5) ${context} (4) 누르기 전 02.watch_button`));
+      // ADR-0061 2.1: 광고가 없으면 마운트 뒤 바로 대체 안내라 누를 watch_button 이 없다.
+      await waitUntil(() => allByKey(container, adKey("02", "retry_button")).length > 0);
       await press(one(container, adKey("02", "retry_button"), `TC-009 (5) ${context} (4) 광고 없음 뒤 02.retry_button`));
 
       expect(ga4Total(), `TC-009 (5) ${context} GA4 요청 합`).toBe(0);
