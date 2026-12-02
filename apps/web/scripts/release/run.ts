@@ -7,9 +7,10 @@ import { readFileSync } from "node:fs";
 
 import type { Clock } from "../../server/time.ts";
 import { checkDeployCredentials, formatDoctor } from "./doctor.ts";
-import type { EpicReleaseEntry } from "./finish.ts";
-import type { GitLog } from "./git-log.ts";
+import { finishRelease, type EpicReleaseEntry } from "./finish.ts";
+import type { EpicMerge, GitLog } from "./git-log.ts";
 import type { MeasurementSender, ReleaseMigrationEvent } from "./measurement.ts";
+import { isDestructiveMigration } from "./migration-kind.ts";
 import { evaluateSmoke, SMOKE_CHECK_LABELS_KO, type SmokeDriver } from "./preview-smoke.ts";
 import {
   formatRecordLine,
@@ -27,7 +28,7 @@ import {
   type ReleaseStep,
   type ReleaseTarget,
 } from "./types.ts";
-import { watchProduction, type WatchProbe } from "./watch.ts";
+import { WATCH_REQUEST_TIMEOUT_MS, watchProduction, type WatchProbe } from "./watch.ts";
 
 /**
  * 운영 빌드가 읽고 빌드하는 셸이나 `.env.production` 에서 와야 하는 값이다. `NEXT_PUBLIC_SITE_URL` 은
@@ -49,7 +50,8 @@ export interface ReleaseInput {
 
 /**
  * ADR-0043 의 칸에 ADR-0058 6절의 다섯 칸(`git`·`sender`·`readMigrationSql`·`readEnvFile`·`previewDatabaseId`)을 더했다.
- * 새 칸은 아직 차례가 쓰지 않는다. TASK-1 이 끝맺음·사전 점검에 잇는다.
+ * `git`·`sender` 는 끝맺음이, `readMigrationSql` 은 지우거나 고치는 이관 표시가, `readEnvFile` 은 빌드 값 검사가,
+ * `previewDatabaseId` 는 사전 점검이 쓴다.
  */
 export interface ReleaseDeps {
   git: GitLog;
@@ -74,18 +76,64 @@ export interface ReleaseResult {
   deployed: ReleaseDeployedRecord;
   migration: ReleaseMigrationRecord | null;
   report: string[];
-  /** 에픽마다의 기록이다. 끝맺음(`finishRelease`)을 잇기 전이라 지금은 빈 목록이다. */
+  /** 에픽마다의 기록이다. 끝맺음(`finishRelease`)이 채운다. */
   epics: EpicReleaseEntry[];
   migrationEvent: ReleaseMigrationEvent | null;
   measurement: { sent: boolean; reason: string | null };
 }
 
-/** 끝맺음을 잇기 전의 새 칸 값이다(TASK-1 이 `finishRelease` 결과로 바꾼다). */
-const NOT_FINISHED: Pick<ReleaseResult, "epics" | "migrationEvent" | "measurement"> = {
-  epics: [],
-  migrationEvent: null,
-  measurement: { sent: false, reason: "미구현" },
-};
+/**
+ * 실린 병합 목록을 운영 반영 앞에서 받아 두고 그 목록을 돌려주는 `GitLog` 다. 끝맺음은 차례 끝에 부르는데
+ * 그때는 운영 활성 판이 이미 바뀌어 있다. 읽기가 실패했으면 같은 오류를 다시 던지고 끝맺음이 빈 목록으로 받는다.
+ */
+export async function prefetchMerges(git: GitLog, from: string | null, to: string): Promise<GitLog> {
+  let merges: EpicMerge[];
+  try {
+    merges = await git.listEpicMerges(from, to);
+  } catch (error) {
+    return { listEpicMerges: () => Promise.reject(error) };
+  }
+  return { listEpicMerges: () => Promise.resolve(merges.map((merge) => ({ ...merge }))) };
+}
+
+/** 아직 적용하지 않은 이관 가운데 지우거나 고치는 것의 이름이다. SQL 을 읽지 못한 이관도 고치기로 센다(ADR-0058 2.4). */
+export async function destructiveOf(names: readonly string[], readMigrationSql: (name: string) => Promise<string>): Promise<string[]> {
+  const out: string[] = [];
+  for (const name of names) {
+    let destructive: boolean;
+    try {
+      destructive = isDestructiveMigration(await readMigrationSql(name));
+    } catch {
+      destructive = true;
+    }
+    if (destructive) out.push(name);
+  }
+  return out;
+}
+
+/** 리포트 「운영 / 확인」 에 쓰는 화면 문구다. */
+export const ROOT_CHECK_TEXT = "교차운세";
+
+/**
+ * 운영 `/` 를 한 번 더 읽어 최종 상태와 「교차운세」 문구를 본다. 본문을 읽지 못하는 probe 면 null 이다.
+ * 되돌림 조건이 아니라 throw 하지 않고 시간 제한을 넘거나 실패하면 상태 null 이다(ADR-0058 2.7).
+ */
+export async function rootCheck(probe: WatchProbe, origin: string): Promise<{ status: number | null; textFound: boolean } | null> {
+  if (probe.read === undefined) return null;
+  let handle: ReturnType<typeof setTimeout> | undefined;
+  const limit = new Promise<null>((resolve) => {
+    handle = setTimeout(() => resolve(null), WATCH_REQUEST_TIMEOUT_MS);
+  });
+  try {
+    const page = await Promise.race([probe.read(`${origin}/`), limit]);
+    if (page === null) return { status: null, textFound: false };
+    return { status: page.status, textFound: page.text.includes(ROOT_CHECK_TEXT) };
+  } catch {
+    return { status: null, textFound: false };
+  } finally {
+    if (handle !== undefined) clearTimeout(handle);
+  }
+}
 
 export function emptyDeployed(input: Pick<ReleaseInput, "mergeCommit" | "mergeCommitAt">, now: Date): ReleaseDeployedRecord {
   return {
@@ -296,6 +344,12 @@ export async function runRelease(input: ReleaseInput, deps: ReleaseDeps): Promis
   deployed.humanApprovals = input.humanApprovals ?? 0;
   let migration: ReleaseMigrationRecord | null = null;
   let exitCode: ReleaseResult["exitCode"] = 1;
+  // 끝맺음에 넘길 값이다. 사전 점검에서 멈추면 배포 전 판을 읽지 않아 git 을 그대로 쓴다.
+  let finishGit: GitLog = deps.git;
+  let previousCommit: string | null = null;
+  let destructive: string[] = [];
+  let checked: { status: number | null; textFound: boolean } | null = null;
+  let tagMissing = false;
 
   const stamp = (step: ReleaseStep): string => {
     const endedAt = clock.now().toISOString();
@@ -318,21 +372,25 @@ export async function runRelease(input: ReleaseInput, deps: ReleaseDeps): Promis
       for (const line of formatDoctor(doctor)) deps.log(secure(line));
       halt("doctor", `빠진 항목: ${doctor.missing.join(", ")}`, 2);
     } else {
+      // 측정 기록 비밀 같은 경고는 멈추지 않고 줄만 낸다.
+      for (const name of doctor.warnings) deps.log(secure(`deploy_doctor warn=${name}`));
       stamp("doctor");
       const before = await target.activeDeployment();
       // 꼬리표가 없는 옛 판(commit null)은 같은 병합 커밋 재실행으로 보지 않는다.
       const alreadyLive = before.commit !== null && before.commit === input.mergeCommit;
       deployed.previousVersionId = before.versionId;
+      previousCommit = before.commit;
+      // 실린 병합은 운영 반영 앞의 git 으로 정한다(ADR-0058 2.2).
+      finishGit = await prefetchMerges(deps.git, before.commit, input.mergeCommit);
 
       let proceed = true;
       if (!alreadyLive) {
         // 2 빌드: 한 번만 빌드하고 미리보기와 운영이 같은 산출물을 쓴다.
         current = "build";
-        const set = Object.fromEntries(Object.entries(deps.env).filter(([, value]) => value !== undefined && value !== ""));
-        const buildEnv: Env = { ...readEnvProduction(), ...set };
-        const missing = REQUIRED_BUILD_ENV.filter((name) => (buildEnv[name] ?? "") === "");
+        const buildEnv = await readBuildEnv(deps);
+        const missing = buildEnv === null ? REQUIRED_BUILD_ENV : REQUIRED_BUILD_ENV.filter((name) => (buildEnv[name] ?? "") === "");
         if (missing.length > 0) {
-          halt("build", `빌드 값이 비었다: ${missing.join(", ")}`);
+          halt("build", buildEnv === null ? "빌드 값 파일을 읽지 못했다" : `빌드 값이 비었다: ${missing.join(", ")}`);
           proceed = false;
         } else {
           await deps.build();
@@ -377,6 +435,7 @@ export async function runRelease(input: ReleaseInput, deps: ReleaseDeps): Promis
         current = "rewind_point";
         const core = await migrateCore(input, { target, clock, env: deps.env, log: deps.log }, alreadyLive);
         migration = core.migration;
+        destructive = await destructiveOf(migration?.pending ?? [], (name) => deps.readMigrationSql(name));
         deployed.rewindPoint = migration?.rewindPoint ?? null;
         if (core.rewindEndedAt !== null) deployed.steps.push({ step: "rewind_point", endedAt: core.rewindEndedAt });
         if (core.migrateEndedAt !== null) deployed.steps.push({ step: "migrate", endedAt: core.migrateEndedAt });
@@ -391,7 +450,21 @@ export async function runRelease(input: ReleaseInput, deps: ReleaseDeps): Promis
         current = "promote";
         const promoted = await target.promote(input.mergeCommit);
         deployed.versionId = promoted.versionId;
-        deployed.prodLiveAt = stamp("promote");
+        // 활성 판이 낸 판이어야 운영 반영 끝이다. 꼬리표가 없으면 리포트에만 적고 이어 간다(ADR-0058 2.7).
+        // 다시 읽기가 실패하면 promote 가 돌아온 것을 믿고 감시로 간다. 운영은 이미 새 판일 수 있어 감시·되돌림을 건너뛰지 않는다.
+        let after: Awaited<ReturnType<ReleaseTarget["activeDeployment"]>> | null = null;
+        try {
+          after = await target.activeDeployment();
+        } catch (error) {
+          deps.log(secure(`운영 반영 뒤 활성 판을 읽지 못했다: ${errorText(error)}`));
+        }
+        if (after !== null && after.versionId !== promoted.versionId) {
+          halt("promote", `운영 활성 판이 ${after.versionId} 이다. 낸 판 ${promoted.versionId} 과 다르다`);
+          proceed = false;
+        } else {
+          tagMissing = after !== null && after.commit === null;
+          deployed.prodLiveAt = stamp("promote");
+        }
       } else if (proceed) {
         deployed.versionId = before.versionId;
       }
@@ -410,17 +483,19 @@ export async function runRelease(input: ReleaseInput, deps: ReleaseDeps): Promis
         if (!watched.breached) {
           deployed.outcome = "live";
           exitCode = 0;
+          checked = await rootCheck(deps.probe, deps.config.productionOrigin);
         } else {
           current = "rollback";
           deployed.reason = secure(`감시 5xx 비율 ${watched.ratio.toFixed(2)} 가 상한을 넘었다`);
-          if (alreadyLive) {
-            // 같은 병합 커밋 재실행이라 배포 전 판을 모른다. 되돌릴 곳이 없다.
+          // 같은 병합 커밋 재실행이면 배포 전 판도 이번 판이다. 배포 목록에서 이번 커밋이 아닌 가장 최근 판을 고른다.
+          const backTo = alreadyLive ? await rollbackVersion(target, input.mergeCommit, before.versionId) : before.versionId;
+          if (backTo === null) {
             deployed.outcome = "rollback_failed";
-            deployed.reason = secure("같은 병합 커밋 재실행이라 되돌릴 배포 전 판을 알 수 없다");
+            deployed.reason = secure("되돌릴 앞 판을 배포 목록에서 찾지 못했다");
             exitCode = 4;
           } else {
             try {
-              await target.activate(before.versionId);
+              await target.activate(backTo);
               deployed.rolledBackAt = stamp("rollback");
               deployed.outcome = "self_rollback";
               exitCode = 3;
@@ -444,9 +519,53 @@ export async function runRelease(input: ReleaseInput, deps: ReleaseDeps): Promis
     deployed.prodLiveAt === null ? null : (Date.parse(deployed.prodLiveAt) - Date.parse(deployed.mergeCommitAt)) / 1000;
 
   const report = renderReleaseReport(deployed, migration).map(secure);
+  const finished = await finishRelease(
+    {
+      input,
+      result: { exitCode, deployed, migration, report, migrationEvent: null },
+      previousCommit,
+      destructive,
+      rootCheck: checked,
+      tagMissing,
+    },
+    { git: finishGit, sender: deps.sender, clock, env: deps.env, log: deps.log },
+  );
   // 기록 줄은 맨 끝에 한 번이다.
   deps.log(secure(formatRecordLine(deployed)));
-  return { exitCode, deployed, migration, report, ...NOT_FINISHED, measurement: { ...NOT_FINISHED.measurement } };
+  return {
+    exitCode,
+    deployed,
+    migration,
+    report,
+    epics: finished.epics,
+    migrationEvent: finished.migration,
+    measurement: finished.measurement,
+  };
+}
+
+/**
+ * 빌드 값이다. 저장소 `.env.production`(`readEnvFile`) 위에 셸 값 가운데 빈 글이 아닌 것을 얹는다.
+ * 파일을 읽지 못하면 null 이고 빌드에서 멈춘다(ADR-0058 2.8).
+ */
+export async function readBuildEnv(deps: Pick<ReleaseDeps, "readEnvFile" | "env">): Promise<Env | null> {
+  let file: Record<string, string>;
+  try {
+    file = await deps.readEnvFile();
+  } catch {
+    return null;
+  }
+  const set = Object.fromEntries(Object.entries(deps.env).filter(([, value]) => value !== undefined && value !== ""));
+  return { ...file, ...set };
+}
+
+/** 배포 목록(최근 것부터)에서 커밋 꼬리표가 이번 병합 커밋이 아니고 지금 판도 아닌 가장 최근 판이다. 없거나 못 읽으면 null 이다. */
+export async function rollbackVersion(target: ReleaseTarget, mergeCommit: string, currentVersion: string): Promise<string | null> {
+  try {
+    const history = await target.deploymentHistory();
+    return history.find((item) => item.commit !== mergeCommit && item.versionId !== currentVersion)?.versionId ?? null;
+  } catch {
+    return null;
+  }
 }
 
 export interface MigrateResult {

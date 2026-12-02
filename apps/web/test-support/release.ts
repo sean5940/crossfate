@@ -113,7 +113,11 @@ const FIRST_DEPLOYED_MS = START_MS - 86_400_000;
 const DEFAULT_EPIC = "auto-deploy-s6-i2-redo";
 /** 자리 표시 꼴(빈 값·TODO·`<…>`·REPLACE)이 아닌 미리보기 D1 id 다. */
 const DEFAULT_PREVIEW_DATABASE_ID = "3f0c9a52-7d1e-4b6a-9c2f-5e8d1a7b4c60";
-const DEFAULT_ENV_FILE: Readonly<Record<string, string>> = { NEXT_PUBLIC_SITE_URL: "https://crossfate.app" };
+/** 저장소 `apps/web/.env.production` 처럼 사이트 주소와 측정 ID 를 둔다. 셸 env 를 비워 부르는 시험도 빌드 값이 찬다. */
+const DEFAULT_ENV_FILE: Readonly<Record<string, string>> = {
+  NEXT_PUBLIC_SITE_URL: "https://crossfate.app",
+  GA4_MEASUREMENT_ID: "G-RELEASETEST",
+};
 
 /** 이관 이름에서 표 이름을 지어 데이터를 지우거나 고치지 않는 더하기 SQL 을 만든다. */
 function additiveSql(name: string): string {
