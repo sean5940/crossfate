@@ -11,6 +11,8 @@ import { epicUxKey } from "@/components/checkout/ux-key";
 import { premiumCheckoutPath } from "@/components/premium/checkout-path";
 import { card } from "@/components/ui";
 import type { AppLocale } from "@/i18n/config";
+import { DEFAULT_AD_PRIVACY_CONTEXT } from "@/lib/ad-unlock/privacy";
+import { networkCodeFromUnitPath } from "@/server/ad-unlock/mode";
 import type { PremiumProduct } from "@/server/purchases/purchase-store";
 
 import type { AdUnlockMessages } from "./messages";
@@ -51,6 +53,8 @@ export function RewardUnlockScreen({ product, subjectId, locale, unitPath, produ
           unitPath={unitPath}
           messages={messages}
           detailHref={premiumCheckoutPath(product, locale, subjectId)}
+          adPrivacy={DEFAULT_AD_PRIVACY_CONTEXT}
+          networkCode={networkCodeFromUnitPath(unitPath)}
         />
       </div>
     </section>

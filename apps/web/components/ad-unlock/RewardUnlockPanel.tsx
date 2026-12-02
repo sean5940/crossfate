@@ -17,6 +17,7 @@ import { useRouter } from "next/navigation";
 import { TrackOnFirstView } from "@/components/analytics/TrackOnFirstView";
 import { buttonPrimary } from "@/components/ui";
 import type { AppLocale } from "@/i18n/config";
+import type { AdPrivacyContext } from "@/lib/ad-unlock/privacy";
 import type { AdConsent } from "@/lib/analytics/ad-consent";
 import { getAdConsent, subscribeAdConsent } from "@/lib/analytics/ad-consent-client";
 import { trackEvent } from "@/lib/analytics/client";
@@ -42,6 +43,13 @@ export interface RewardUnlockPanelProps {
   fetchImpl?: typeof fetch;
   /** 광고 동의를 읽는다. 빼면 브라우저 쿠키를 읽는 `getAdConsent` 다. */
   adConsent?: () => AdConsent;
+  /**
+   * 아래 둘은 ADR-0062 6절 자리만 먼저 둔 것이다. 광고 요청에 쓰는 일은 TASK-2 몫이라 패널은 아직 읽지 않는다.
+   * 6절은 필수로 적었지만 패널을 직접 렌더하는 인수 시험이 두 칸 없이 부르므로 선택으로 둔다.
+   * 운영 화면은 `RewardCard`·`RewardUnlockScreen` 이 늘 채운다.
+   */
+  adPrivacy?: AdPrivacyContext;
+  networkCode?: string;
 }
 
 const OUTLINE_BUTTON_CLASS =
