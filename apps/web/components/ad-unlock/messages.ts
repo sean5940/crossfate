@@ -19,8 +19,6 @@ export interface AdUnlockMessages {
   browserNote: string;
   checking: string;
   failNotConfirmed: string;
-  /** TASK-1 이 `earlyClose` 로 갈음하고 지운다. */
-  failNotFinished: string;
   failOffline: string;
   /** 빈 재고(no_fill) 문구다. */
   unavailable: string;

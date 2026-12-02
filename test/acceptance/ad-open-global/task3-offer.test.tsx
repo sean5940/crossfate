@@ -63,6 +63,9 @@ async function waitUntil(condition: () => boolean, rounds = 40): Promise<void> {
   }
 }
 
+/** 다음 에픽(ad-mode-global-redo)의 준비 중 안내 Key 다. 새 모듈을 import 하지 않고 Key 문자열로 본다. */
+const PREPARING_KEY = (screen: "01" | "02"): string => `ux.ad_mode_global_redo.${screen}.preparing_message`;
+
 const TC = "TC-ad-open-global-002 광고 모드의 구매·기록 없는 결과에는 광고 열기 제안과 보상 고지만 있고 결제 요소가 없으며 누르기 전 광고 요청 0건, 누른 뒤 1건이다";
 
 /** 머리: 광고 모드 환경 값과 보상 고지·광고 버튼 고정 문구. 광고 단위 경로를 낸다. */
@@ -137,14 +140,16 @@ describe("광고 모드의 광고 열기 제안", () => {
       if (item.screen === "detail") {
         const block = one(doc, adKey("02", "reward_block"), `${label} 02.reward_block`);
         expect(textOf(one(block, adKey("02", "reward_notice"), `${label} 02.reward_notice`)), `${label} 보상 고지 글`).toBe(NOTICE_KO);
-        expect(textOf(one(block, adKey("02", "watch_button"), `${label} 02.watch_button`)), `${label} 광고 버튼 글`).toBe(WATCH_KO);
+        // ADR-0061 2.2: 서버가 그린 첫 화면은 준비 중(preparing)이라 광고 버튼 대신 준비 중 안내가 있다. WATCH_KO 문구는 머리 단언이 지킨다.
+        expect(allByKey(block, PREPARING_KEY("02")), `${label} ${PREPARING_KEY("02")} 개수`).toHaveLength(1);
+        expect(allByKey(doc, adKey("02", "watch_button")), `${label} 02.watch_button`).toHaveLength(0);
         expect(allByKey(doc, adKey("02", "detail_body")), `${label} 02.detail_body`).toHaveLength(0);
       } else {
         const card = one(doc, adKey("01", "reward_card"), `${label} 01.reward_card`);
         expect(textOf(one(card, adKey("01", "reward_notice"), `${label} 01.reward_notice`)), `${label} 보상 고지 글`).toBe(NOTICE_KO);
-        const watch = one(card, adKey("01", "watch_button"), `${label} 01.watch_button`);
-        expect(watch.tagName, `${label} 01.watch_button 요소`).toBe("BUTTON");
-        expect(textOf(watch), `${label} 광고 버튼 글`).toBe(WATCH_KO);
+        // ADR-0061 2.2: 01.watch_button 은 준비가 끝난 뒤에만 있다. 서버 렌더에는 준비 중 안내 1개다.
+        expect(allByKey(card, PREPARING_KEY("01")), `${label} ${PREPARING_KEY("01")} 개수`).toHaveLength(1);
+        expect(allByKey(doc, adKey("01", "watch_button")), `${label} 01.watch_button`).toHaveLength(0);
       }
       for (const key of GUIDE_CARD_KEYS) expect(allByKey(doc, key), `${label} 결제 안내 카드 ${key}`).toHaveLength(0);
       expect(allByKey(doc, PAY_BUTTON_KEY), `${label} 결제 버튼 Key`).toHaveLength(0);

@@ -1,7 +1,14 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { GPT_SCRIPT_SRC, gptRewardedAdDriver, loadGpt, type RewardedAdOutcome } from "../rewarded-ad";
+import {
+  GPT_SCRIPT_SRC,
+  gptRewardedAdDriver,
+  loadGpt,
+  type PreparedRewardedAd,
+  type RewardedAdOutcome,
+  type RewardedAdUnavailable,
+} from "../rewarded-ad";
 
 const SCRIPT_SELECTOR = `script[src="${GPT_SCRIPT_SRC}"]`;
 const UNIT_PATH = "/1234567/crossfate_test_rewarded";
@@ -68,11 +75,34 @@ async function settle(): Promise<void> {
   await vi.advanceTimersByTimeAsync(0);
 }
 
-/** `show` 를 부르고 광고가 뜰 준비(슬롯 정의·리스너 등록)가 끝날 때까지 기다린다. 결과는 `outcome()` 으로 읽는다. */
-async function beginShow(fake: FakeGoogletag) {
+type PrepareResult = PreparedRewardedAd | RewardedAdUnavailable;
+
+/** `prepare` 를 부르고 슬롯 정의·리스너 등록이 끝날 때까지 기다린다. 준비 결과는 `result()` 로 읽는다. */
+async function beginPrepare(fake: FakeGoogletag) {
   installGoogletag(fake);
+  let result: PrepareResult | undefined;
+  void gptRewardedAdDriver.prepare({ unitPath: UNIT_PATH, customData: "req-1" }).then((value) => {
+    result = value;
+  });
+  await settle();
+  return { result: () => result };
+}
+
+/** 준비 신호까지 보내 준비된 광고를 받는다. 준비 이벤트의 `makeRewardedVisible` 대역도 함께 돌려준다. */
+async function preparedAd(fake: FakeGoogletag, visible: boolean = true) {
+  const started = await beginPrepare(fake);
+  const makeRewardedVisible = vi.fn(() => visible);
+  fake.emit("rewardedSlotReady", { makeRewardedVisible });
+  await settle();
+  const prepared = started.result();
+  if (prepared?.kind !== "prepared") throw new Error(`준비된 광고가 아니다: ${JSON.stringify(prepared)}`);
+  return { prepared, makeRewardedVisible };
+}
+
+/** 준비된 광고를 띄운다. 결과는 `outcome()` 으로 읽는다. */
+async function beginShow(prepared: PreparedRewardedAd) {
   let result: RewardedAdOutcome | undefined;
-  void gptRewardedAdDriver.show({ unitPath: UNIT_PATH, customData: "req-1" }).then((value) => {
+  void prepared.show().then((value) => {
     result = value;
   });
   await settle();
@@ -138,11 +168,11 @@ describe("GPT 스크립트 불러오기", () => {
   });
 });
 
-describe("GPT 보상형 광고 드라이버", () => {
+describe("GPT 보상형 광고 미리 준비", () => {
   it("슬롯을 보상형 형식으로 만들고 비맞춤형 설정과 요청 ID 를 싣고 나서 광고를 요청한다", async () => {
     const fake = createFakeGoogletag();
 
-    await beginShow(fake);
+    await beginPrepare(fake);
 
     expect(fake.googletag.defineOutOfPageSlot).toHaveBeenCalledWith(UNIT_PATH, REWARDED_FORMAT);
     expect(fake.slot.addService).toHaveBeenCalledWith(fake.pubads);
@@ -152,21 +182,26 @@ describe("GPT 보상형 광고 드라이버", () => {
     expect(fake.calls).toEqual(["enableServices", "display"]);
   });
 
-  it("광고가 준비되면 확인 창 없이 바로 보여 준다", async () => {
-    const fake = createFakeGoogletag();
-    await beginShow(fake);
-    const makeRewardedVisible = vi.fn();
+  it("준비 신호가 오면 광고를 띄우지 않고 준비된 광고를 낸다", async () => {
+    const { prepared, makeRewardedVisible } = await preparedAd(createFakeGoogletag());
 
-    fake.emit("rewardedSlotReady", { makeRewardedVisible });
+    expect(prepared.kind).toBe("prepared");
+    expect(makeRewardedVisible).not.toHaveBeenCalled();
+  });
+
+  it("준비된 광고를 show 하면 그때 쥐고 있던 makeRewardedVisible 을 부른다", async () => {
+    const { prepared, makeRewardedVisible } = await preparedAd(createFakeGoogletag());
+
+    await beginShow(prepared);
 
     expect(makeRewardedVisible).toHaveBeenCalledTimes(1);
   });
 
   it("보상이 표시된 뒤 닫으면 closed_after_grant 를 내고 슬롯을 지운다", async () => {
     const fake = createFakeGoogletag();
-    const shown = await beginShow(fake);
+    const { prepared } = await preparedAd(fake);
+    const shown = await beginShow(prepared);
 
-    fake.emit("rewardedSlotReady", { makeRewardedVisible: vi.fn() });
     fake.emit("rewardedSlotGranted");
     expect(shown.outcome()).toBeUndefined();
     fake.emit("rewardedSlotClosed");
@@ -174,89 +209,113 @@ describe("GPT 보상형 광고 드라이버", () => {
 
     expect(shown.outcome()).toEqual({ kind: "closed_after_grant" });
     expect(fake.googletag.destroySlots).toHaveBeenCalledWith([fake.slot]);
+    expect(fake.listenerCount()).toBe(0);
   });
 
   it("보상이 표시되기 전에 닫으면 closed_early 를 낸다", async () => {
     const fake = createFakeGoogletag();
-    const shown = await beginShow(fake);
+    const { prepared } = await preparedAd(fake);
+    const shown = await beginShow(prepared);
 
-    fake.emit("rewardedSlotReady", { makeRewardedVisible: vi.fn() });
     fake.emit("rewardedSlotClosed");
     await settle();
 
     expect(shown.outcome()).toEqual({ kind: "closed_early" });
   });
 
-  it("결과를 내고 나면 등록한 리스너를 모두 걷는다", async () => {
+  it("준비된 광고가 만료돼 띄우지 못하면 show 가 no_fill 을 낸다", async () => {
     const fake = createFakeGoogletag();
-    await beginShow(fake);
-    expect(fake.listenerCount()).toBe(4);
+    const { prepared } = await preparedAd(fake, false);
 
-    fake.emit("rewardedSlotClosed");
-    await settle();
+    const shown = await beginShow(prepared);
+
+    expect(shown.outcome()).toEqual({ kind: "unavailable", reason: "no_fill" });
+    expect(fake.googletag.destroySlots).toHaveBeenCalledWith([fake.slot]);
+  });
+
+  it("show 를 두 번 부르면 두 번째는 띄우지 않고 no_fill 이다", async () => {
+    const { prepared, makeRewardedVisible } = await preparedAd(createFakeGoogletag());
+    await beginShow(prepared);
+
+    const second = await beginShow(prepared);
+
+    expect(second.outcome()).toEqual({ kind: "unavailable", reason: "no_fill" });
+    expect(makeRewardedVisible).toHaveBeenCalledTimes(1);
+  });
+
+  it("dispose 하면 리스너와 슬롯을 걷고 그 뒤 show 는 no_fill 이다", async () => {
+    const fake = createFakeGoogletag();
+    const { prepared, makeRewardedVisible } = await preparedAd(fake);
+
+    prepared.dispose();
+    const shown = await beginShow(prepared);
 
     expect(fake.listenerCount()).toBe(0);
+    expect(fake.googletag.destroySlots).toHaveBeenCalledWith([fake.slot]);
+    expect(shown.outcome()).toEqual({ kind: "unavailable", reason: "no_fill" });
+    expect(makeRewardedVisible).not.toHaveBeenCalled();
   });
 
   it("보상형 슬롯을 만들 수 없으면 unsupported 를 낸다", async () => {
-    const shown = await beginShow(createFakeGoogletag({ slotNull: true }));
+    const started = await beginPrepare(createFakeGoogletag({ slotNull: true }));
 
-    expect(shown.outcome()).toEqual({ kind: "unavailable", reason: "unsupported" });
+    expect(started.result()).toEqual({ kind: "unavailable", reason: "unsupported" });
   });
 
   it("요청 ID 를 실을 수 없으면 광고를 요청하지 않고 슬롯을 지운 뒤 unsupported 를 낸다", async () => {
     const fake = createFakeGoogletag({ withSetConfig: false });
-    const shown = await beginShow(fake);
+    const started = await beginPrepare(fake);
 
-    expect(shown.outcome()).toEqual({ kind: "unavailable", reason: "unsupported" });
+    expect(started.result()).toEqual({ kind: "unavailable", reason: "unsupported" });
     expect(fake.googletag.display).not.toHaveBeenCalled();
     expect(fake.googletag.destroySlots).toHaveBeenCalledWith([fake.slot]);
   });
 
-  it("GPT 가 예외를 던져도 show 는 던지지 않고 unsupported 를 낸다", async () => {
-    const shown = await beginShow(createFakeGoogletag({ defineThrows: true }));
+  it("GPT 가 예외를 던져도 prepare 는 던지지 않고 unsupported 를 낸다", async () => {
+    const started = await beginPrepare(createFakeGoogletag({ defineThrows: true }));
 
-    expect(shown.outcome()).toEqual({ kind: "unavailable", reason: "unsupported" });
+    expect(started.result()).toEqual({ kind: "unavailable", reason: "unsupported" });
   });
 
-  it("광고가 비어 있다는 렌더 결과가 오면 no_fill 을 내고 슬롯을 지운다", async () => {
+  it("광고가 비어 있다는 렌더 결과가 오면 no_fill 을 내고 슬롯과 리스너를 걷는다", async () => {
     const fake = createFakeGoogletag();
-    const shown = await beginShow(fake);
+    const started = await beginPrepare(fake);
 
     fake.emit("slotRenderEnded", { isEmpty: true });
     await settle();
 
-    expect(shown.outcome()).toEqual({ kind: "unavailable", reason: "no_fill" });
+    expect(started.result()).toEqual({ kind: "unavailable", reason: "no_fill" });
     expect(fake.googletag.destroySlots).toHaveBeenCalledWith([fake.slot]);
+    expect(fake.listenerCount()).toBe(0);
   });
 
   it("준비 신호가 8000ms 안에 오지 않으면 그 시각에 no_fill 을 낸다", async () => {
-    const shown = await beginShow(createFakeGoogletag());
+    const started = await beginPrepare(createFakeGoogletag());
 
     await vi.advanceTimersByTimeAsync(7999);
-    expect(shown.outcome()).toBeUndefined();
+    expect(started.result()).toBeUndefined();
 
     await vi.advanceTimersByTimeAsync(1);
-    expect(shown.outcome()).toEqual({ kind: "unavailable", reason: "no_fill" });
+    expect(started.result()).toEqual({ kind: "unavailable", reason: "no_fill" });
   });
 
   it("GPT 가 명령 줄을 끝내 비우지 않아도 8000ms 에 no_fill 을 내고 슬롯을 만들지 않는다", async () => {
     const fake = createFakeGoogletag({ cmdStuck: true });
-    const shown = await beginShow(fake);
+    const started = await beginPrepare(fake);
 
     await vi.advanceTimersByTimeAsync(7999);
-    expect(shown.outcome()).toBeUndefined();
+    expect(started.result()).toBeUndefined();
 
     await vi.advanceTimersByTimeAsync(1);
-    expect(shown.outcome()).toEqual({ kind: "unavailable", reason: "no_fill" });
+    expect(started.result()).toEqual({ kind: "unavailable", reason: "no_fill" });
     expect(fake.googletag.defineOutOfPageSlot).not.toHaveBeenCalled();
   });
 
-  it("광고가 준비되면 시한 타이머를 지워서 오래 보는 동안 no_fill 이 나지 않는다", async () => {
+  it("준비된 뒤에는 시한 타이머가 없어서 오래 보는 동안 결과가 나지 않는다", async () => {
     const fake = createFakeGoogletag();
-    const shown = await beginShow(fake);
+    const { prepared } = await preparedAd(fake);
+    const shown = await beginShow(prepared);
 
-    fake.emit("rewardedSlotReady", { makeRewardedVisible: vi.fn() });
     await vi.advanceTimersByTimeAsync(60_000);
 
     expect(shown.outcome()).toBeUndefined();
@@ -264,17 +323,18 @@ describe("GPT 보상형 광고 드라이버", () => {
 
   it("다른 슬롯의 이벤트는 무시한다", async () => {
     const fake = createFakeGoogletag();
-    const shown = await beginShow(fake);
+    const started = await beginPrepare(fake);
 
-    fake.emit("rewardedSlotClosed", { slot: { other: true } });
+    fake.emit("rewardedSlotReady", { slot: { other: true }, makeRewardedVisible: vi.fn() });
+    fake.emit("slotRenderEnded", { slot: { other: true }, isEmpty: true });
     await settle();
 
-    expect(shown.outcome()).toBeUndefined();
+    expect(started.result()).toBeUndefined();
   });
 
   it("스크립트를 받지 못하면 unsupported 를 낸다", async () => {
-    let result: RewardedAdOutcome | undefined;
-    void gptRewardedAdDriver.show({ unitPath: UNIT_PATH, customData: "req-1" }).then((value) => {
+    let result: PrepareResult | undefined;
+    void gptRewardedAdDriver.prepare({ unitPath: UNIT_PATH, customData: "req-1" }).then((value) => {
       result = value;
     });
     await settle();
