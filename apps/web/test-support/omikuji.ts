@@ -177,12 +177,13 @@ export function hyungPoolWithClosings(closings: readonly string[]): Readonly<Rec
 }
 
 /**
- * `process.env` 의 광고 모드 두 값(`MONETIZATION_MODE`·`AD_REWARDED_UNIT_PATH`)을 그 모드의 값으로 바꾸고
+ * `process.env` 의 광고 모드 세 값(`MONETIZATION_MODE`·`AD_REWARDED_UNIT_PATH`·`AD_SSV_AD_UNIT`)을 그 모드의 값으로 바꾸고
  * 앞 값으로 되돌리는 함수를 준다. 없던 값은 없는 채로 돌아간다. 광고 모드를 켠 문맥을 시험할 때 쓴다.
+ * `AD_SSV_AD_UNIT` 도 함께 심는다. 광고 모드 판정이 이 값을 요구하게 바뀌어도 광고 모드 문맥이 결제 모드로 떨어지지 않는다.
  */
 export function stubMonetizationMode(mode: "pay" | "ad" | "unset"): () => void {
   const next = adModeEnv(mode);
-  const keys = [MONETIZATION_MODE_ENV, AD_REWARDED_UNIT_PATH_ENV] as const;
+  const keys = [MONETIZATION_MODE_ENV, AD_REWARDED_UNIT_PATH_ENV, "AD_SSV_AD_UNIT"] as const;
   const before = keys.map((key) => [key, process.env[key]] as const);
   for (const key of keys) {
     const value = next[key];

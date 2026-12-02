@@ -146,6 +146,16 @@ describe("installFakeTcfApi", () => {
     remove();
     expect(tcfWindow().__tcfapi).toBeUndefined();
   });
+
+  it("심기 전에 __tcfapi 가 있었으면 정리 함수가 그 함수로 되돌린다", () => {
+    const original = () => {};
+    tcfWindow().__tcfapi = original;
+    const remove = installFakeTcfApi({ silent: true });
+    expect(tcfWindow().__tcfapi).not.toBe(original);
+    remove();
+    expect(tcfWindow().__tcfapi).toBe(original);
+    delete tcfWindow().__tcfapi;
+  });
 });
 
 describe("mode.ts 꼴 판정", () => {
