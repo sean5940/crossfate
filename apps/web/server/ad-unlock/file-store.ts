@@ -182,5 +182,8 @@ export function createFileAdUnlockStore(dir: string): AdUnlockStore {
     listUnlockRows: async () => loadUnlocks().unlocks.map(toUnlock),
 
     listRewardCounts: async () => loadCounts().map((row) => ({ ...row })),
+    // 대조 건수는 TASK-1 이 채운다. 지금은 세지 않는다.
+    countAdUnitMismatch: async () => {},
+    readAdUnitMismatchCount: async () => 0,
   };
 }

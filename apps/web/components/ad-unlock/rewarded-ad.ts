@@ -5,6 +5,8 @@
  * 준비 이벤트를 쥐고 있다가 나중에 `makeRewardedVisible` 을 부르는 꼴은 jsdom 대역으로만 확인했다(ADR-0061 3절 Risks).
  */
 
+import type { GptPrivacySettings } from "@/lib/ad-unlock/privacy";
+
 export const GPT_SCRIPT_SRC = "https://securepubads.g.doubleclick.net/tag/js/gpt.js";
 
 export const AD_READY_TIMEOUT_MS = 8000;
@@ -21,9 +23,12 @@ export interface PreparedRewardedAd {
   dispose(): void;
 }
 
-/** `prepare` 는 던지지 않는다 (ADR-0061 6절). 광고 요청은 `prepare` 한 번에 하나다. */
+/**
+ * `prepare` 는 던지지 않는다 (ADR-0061 6절). 광고 요청은 `prepare` 한 번에 하나다.
+ * `privacy` 는 ADR-0062 6절 자리만 먼저 둔 것이다. GPT 드라이버는 아직 읽지 않고 늘 비맞춤형을 건다(TASK-1·TASK-2 몫).
+ */
 export interface RewardedAdDriver {
-  prepare(input: { unitPath: string; customData: string }): Promise<PreparedRewardedAd | RewardedAdUnavailable>;
+  prepare(input: { unitPath: string; customData: string; privacy?: GptPrivacySettings }): Promise<PreparedRewardedAd | RewardedAdUnavailable>;
 }
 
 /** 쓰는 GPT 표면만 적은 최소 타입이다. 실제 `googletag` 의 일부다. */

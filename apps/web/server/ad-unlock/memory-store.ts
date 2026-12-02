@@ -151,6 +151,14 @@ export function createMemoryAdUnlockStore(seed: {
       throwIfPending("listRewardCounts");
       return counts.map(copyCount);
     },
+    // 대조 건수는 TASK-1 이 채운다. 지금은 세지 않는다.
+    countAdUnitMismatch: async () => {
+      throwIfPending("countAdUnitMismatch");
+    },
+    readAdUnitMismatchCount: async () => {
+      throwIfPending("readAdUnitMismatchCount");
+      return 0;
+    },
     failNext: (method, error = new Error("메모리 저장소에 지정해 둔 실패가 났습니다")) => {
       pendingErrors.set(method, error);
     },

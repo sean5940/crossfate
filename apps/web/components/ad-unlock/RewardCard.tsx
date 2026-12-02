@@ -9,6 +9,8 @@ import type { JSX } from "react";
 
 import { card } from "@/components/ui";
 import type { AppLocale } from "@/i18n/config";
+import { DEFAULT_AD_PRIVACY_CONTEXT } from "@/lib/ad-unlock/privacy";
+import { networkCodeFromUnitPath } from "@/server/ad-unlock/mode";
 import type { MonetizationSlot } from "@/server/ad-unlock/slot";
 import type { PremiumProduct } from "@/server/purchases/purchase-store";
 
@@ -51,6 +53,8 @@ export function RewardCard({ slot, product, subjectId, locale, productName, intr
             unitPath={slot.unitPath}
             messages={messages}
             detailHref={detailHref}
+            adPrivacy={DEFAULT_AD_PRIVACY_CONTEXT}
+            networkCode={networkCodeFromUnitPath(slot.unitPath)}
           />
         ) : (
           <div className="flex flex-col gap-4">

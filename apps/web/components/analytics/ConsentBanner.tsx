@@ -13,6 +13,11 @@ export interface ConsentBannerProps {
   messages: ConsentMessages;
   privacyHref: string;
   onChoose(value: "granted" | "denied"): void;
+  /**
+   * 광고 동의 줄을 그릴지다(ADR-0062 6절). 빼면 false 다.
+   * 지금은 자리만 있다. 광고 줄을 그리는 일은 TASK-2 몫이라 값과 상관없이 분석 줄만 그린다.
+   */
+  showAdRow?: boolean;
 }
 
 const KEY = "ux.epic_20261102.05";

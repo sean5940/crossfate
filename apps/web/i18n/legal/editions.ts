@@ -19,6 +19,12 @@ export function legalHref(locale: AppLocale, slug: string): string {
 // 값은 lib/legal.ts 의 LEGAL_SLUGS 에서 옮겼다.
 export const PRIVACY_SLUG = "privacy";
 
+/**
+ * 광고 절을 더한 처리방침 판의 시행일이다(ADR-0062 6절, `YYYY-MM-DD`).
+ * 지금 값은 이 자리를 처음 만든 날로 둔 자리값이다. 실제 시행일은 배포 PR 에서 정한다(ADR-0062 2.9).
+ */
+export const PRIVACY_AD_EDITION_DATE: string = "2026-12-02";
+
 // 아래 둘은 ADR-0041 6절 시그니처다. 지난 판 화면이 쓴다.
 export function legalEditionHref(locale: AppLocale, slug: string, effectiveDate: DateKey): string {
   return `${legalHref(locale, slug)}/editions/${effectiveDate}`;
