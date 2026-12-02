@@ -6,11 +6,11 @@
 
 | 원본(Product) | git_blob |
 |---|---|
-| epics/ad-mode-global-redo/test-plan.md | 2881f1e385c40cbdd231ad58571735485a64fe60 |
-| decisions/adr/0061-ad-fallback-early-close.md | 2f17ff44d4f04aa824a8c39376a30477354b5149 |
+| epics/ad-mode-global-redo/test-plan.md | 6a0b9da2eb647f7f6bd2103a372466d4dd1e662f |
+| decisions/adr/0061-ad-fallback-early-close.md | f895378cdcc43ca183b2aed40d38165236fc15d3 |
 | epics/ad-mode-global-redo/analytics-spec.md | 16333be56b3460d0a67921a9ed9d78e0439ef757 |
 
-## 2. 테스트 계획 1절 공통 규칙 (사본, blob 2881f1e3)
+## 2. 테스트 계획 1절 공통 규칙 (사본, blob 6a0b9da2)
 
 | oracle | 이 계획에서의 뜻 | 쓰는 심볼 |
 |---|---|---|
@@ -29,7 +29,7 @@
 - 고정 문구: context/TASK-0a.md 4절 표(테스트 계획 1절 상수 `END_*`·`WATCH_*`·`PREPARING_*`·`NOFILL_*`·`UNSUP_*`·`NOCONSENT_*`·`RETRY_*`·`CHANGE_*`·`EARLY_*`·`REWATCH_*`·`FAIL_CONFIRM_KO`). 테스트 안 상수로 두고 `AD_UNLOCK_MESSAGES_KO`·`AD_UNLOCK_MESSAGES_EN` 의 같은 칸과 글자 그대로 같은지 그 TC 안에서 먼저 본다.
 - 시각: `T0 = '2026-12-01T03:00:00.000Z'`(테스트 안 독립 상수, 앞 에픽과 같다).
 
-## 3. 테스트 계획 2절 TC 원문 (사본, blob 2881f1e3)
+## 3. 테스트 계획 2절 TC 원문 (사본, blob 6a0b9da2)
 
 ### TC-ad-mode-global-redo-001 광고 요청이 비면 결과 카드와 상세 풀이 열기 화면에 버튼 대신 빈 재고 안내와 다시 시도가 보이고 다시 시도는 광고 요청을 1건 더 보내며 기본 풀이 구획 수는 그대로다
 verifies: AC-ad-mode-global-redo-001; oracle: widget
@@ -89,7 +89,7 @@ verifies: AC-ad-mode-global-redo-008; oracle: integration; baseline: green
 
 S4a 메모(TC-008): 페이지 요소에 쿠키 인자가 없다(context/TASK-0a.md 6절 확인 요청 5). 흉내 (3) 은 HTML 비교만 남긴다.
 
-## 4. 테스트 계획 4절 실행 환경 (사본, blob 2881f1e3)
+## 4. 테스트 계획 4절 실행 환경 (사본, blob 6a0b9da2)
 
 - 테스트 루트: widget TC(001~007)는 `test/acceptance/ad-mode-global-redo/`, integration TC(008)는 `integration_test/acceptance/ad-mode-global-redo/` 에 둔다. 경로에 `acceptance` 가 들어 CIC-0002(`corepack pnpm test test/acceptance integration_test/acceptance`)에서 돌고 CIC-0001(`--exclude '**/acceptance/**'`)에서 빠진다. 골든 파일은 없다.
 - TC-ad-mode-global-redo-008 은 따로 한 파일이고 이 에픽 새 모듈을 import 하지 않는다. 그래야 작성 시점(구현 전)에 green 이고 그 뒤 구현 task 가 결제 모드를 바꾸면 red 가 된다. 새 타입 칸(`AdUnlockScreenInput.adConsent` 등)을 쓰지 않는다.
@@ -99,7 +99,7 @@ S4a 메모(TC-008): 페이지 요소에 쿠키 인자가 없다(context/TASK-0a.
 
 ## 5. 회귀 보존 — 앞 에픽 인수 시험 고침 (테스트 계획 5절 사본 + S4a 더함)
 
-테스트 계획 5절 원문(blob 2881f1e3):
+테스트 계획 5절 원문(blob 6a0b9da2):
 
 - TC-ad-open-global-002 (2)·(3): 「누르기 전 GPT script 0개·요청 0건·`calls.length` 0, 누른 뒤 1」 → 「마운트 뒤 준비가 끝나면 GPT script 1개·`POST /api/ad-unlock/requests` 1건·`calls.length` 1, 누른 뒤 `calls.length` 가 늘지 않고 `shows` 가 1」. (1) 의 SSR 단언(제안·보상 고지·결제 요소 없음)은 그대로다. `01.watch_button` 은 준비가 끝난 뒤에만 있다.
 - TC-ad-open-global-004 (라): 보상 전 닫힘의 `02.fail_message`(`FAIL_EARLY_KO`, 칸 `failNotFinished`) → `R.02.early_close_message`(`EARLY_KO`, `role=alert`)·`R.02.rewatch_button`. 머리 단언에서 `failNotFinished` 대조를 뺀다(칸이 없어진다). (가)~(다) 는 누르기 전에 준비가 끝나기를 기다리는 줄만 더하고 단언은 그대로다.
@@ -122,7 +122,7 @@ Source 에서 고칠 자리(2026-12-02 S4a 확인):
 | test/acceptance/ad-open-global/env.test.tsx | (환경 시험) | 70~75행 `driver.show(...)`·`driver.calls` |
 | integration_test/acceptance/ad-open-global/task3-screens.test.ts | TC-ad-open-global-005·006 | 414행·473행 |
 
-## 6. ADR-0061 7절 CI 체크 중 이 task 몫 (사본, blob 2f17ff44)
+## 6. ADR-0061 7절 CI 체크 중 이 task 몫 (사본, blob f895378c)
 
 - CIC-0002 인수 테스트(job `.github/workflows/ci.yml#cic-0002-acceptance`): 비필수. TASK-0b(이 저장소의 TASK-0d) PR 과 그 뒤 구현 task PR 동안 red 가 정상이다. 명령 `corepack pnpm test test/acceptance integration_test/acceptance --reporter=default --reporter=json --outputFile.json=acceptance-report.json`.
 - 이 에픽에서 덮는 것: 자동 TC 는 경로에 `test/acceptance` 나 `integration_test/acceptance` 가 드는 곳에 둔다. 광고는 `fakeRewardedAdDriver`, 광고 동의는 `seedAdConsentForTest`·`setAdConsent`, GA4 는 ADR-0024 `installGtagProbe`, 화면 진입은 `IntersectionObserver` 대역으로 본다.

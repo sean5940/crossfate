@@ -9,7 +9,7 @@ project: crossfate
 stack: null
 epic-key: ad-mode-global-redo
 input-docs:
-  - epics/ad-mode-global-redo/approvals/DESIGN-ad-mode-global-redo@192af7cf5a3464248e4eb5851adfcf58f228db0f.md
+  - epics/ad-mode-global-redo/approvals/DESIGN-ad-mode-global-redo@523bc5d83514360a694653445003eec429e20dbd.md
   - epics/ad-mode-global-redo/approvals/PRD-ad-mode-global-redo@66910ff7f5b43e7fd8fd843ddd3f3455e3bf3e9f.md
 related: []
 supersedes: null
@@ -25,7 +25,7 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 | 단계 | 승인 ID | 승인 blob | 승인 기록 |
 |---|---|---|---|
 | S2 | PRD-ad-mode-global-redo | 66910ff7f5b43e7fd8fd843ddd3f3455e3bf3e9f | epics/ad-mode-global-redo/approvals/PRD-ad-mode-global-redo@66910ff7f5b43e7fd8fd843ddd3f3455e3bf3e9f.md |
-| S3 | DESIGN-ad-mode-global-redo | 192af7cf5a3464248e4eb5851adfcf58f228db0f | epics/ad-mode-global-redo/approvals/DESIGN-ad-mode-global-redo@192af7cf5a3464248e4eb5851adfcf58f228db0f.md |
+| S3 | DESIGN-ad-mode-global-redo | 523bc5d83514360a694653445003eec429e20dbd | epics/ad-mode-global-redo/approvals/DESIGN-ad-mode-global-redo@523bc5d83514360a694653445003eec429e20dbd.md |
 
 ## 2. S2 대상 파일
 
@@ -37,13 +37,13 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 
 | Product 경로 | blob |
 |---|---|
-| DESIGN.md | dd04ba097f7ca73eda92412464d2ea74b79df8da |
-| decisions/adr/0061-ad-fallback-early-close.md | 2f17ff44d4f04aa824a8c39376a30477354b5149 |
-| decisions/uxdr/0056-ad-fallback-early-close.md | 8471d4a0571c9671af9004b5eb69e56a26e6aefe |
+| DESIGN.md | 7d659bbb927743c939b023319e08ca9d76b1cb2e |
+| decisions/adr/0061-ad-fallback-early-close.md | f895378cdcc43ca183b2aed40d38165236fc15d3 |
+| decisions/uxdr/0056-ad-fallback-early-close.md | ecfc80a7ad1d687566741101380a6d9b98f8a831 |
 | epics/ad-mode-global-redo/analytics-spec.md | 16333be56b3460d0a67921a9ed9d78e0439ef757 |
 | epics/ad-mode-global-redo/criteria.json | 5fe074b8e6e688567dbfe197b009c5e4c148e647 |
 | epics/ad-mode-global-redo/release.json | 7facc37750d71fcab60ed76a5718b890c6ee1f1b |
-| epics/ad-mode-global-redo/test-plan.md | 2881f1e385c40cbdd231ad58571735485a64fe60 |
+| epics/ad-mode-global-redo/test-plan.md | 6a0b9da2eb647f7f6bd2103a372466d4dd1e662f |
 | epics/ad-mode-global-redo/ux/analysis.md | 744fed71ec280230f1dc433e523bb94906f4d014 |
 | epics/ad-mode-global-redo/ux/flows.json | dfeebf3d8ea2c1b5aef9853e790257120707f1bc |
 | epics/ad-mode-global-redo/ux/keys.md | 1a2116690786419e0a86b382be3cb02f067185cf |
@@ -51,17 +51,17 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 | epics/ad-mode-global-redo/ux/screens/UX-ad-mode-global-redo-01.empty.png | 0cb73abd38b91e28baab5c934617607fe8711525 |
 | epics/ad-mode-global-redo/ux/screens/UX-ad-mode-global-redo-01.error.png | e1946b7dbcf3bcd9537f7dea4bf8a1cc515e8796 |
 | epics/ad-mode-global-redo/ux/screens/UX-ad-mode-global-redo-01.loading.png | ff1d62257bc6ced8c788f0278367b142ece551e8 |
-| epics/ad-mode-global-redo/ux/screens/UX-ad-mode-global-redo-01.md | 80732d1fbf0b5b445ee9e956e06927f6fc134980 |
+| epics/ad-mode-global-redo/ux/screens/UX-ad-mode-global-redo-01.md | b349bd80038b0c41d112a290a1af1404e3e7b086 |
 | epics/ad-mode-global-redo/ux/screens/UX-ad-mode-global-redo-01.noconsent.png | 48dd504ccd07f081b6f28d61c9de3a06cd43e4bf |
 | epics/ad-mode-global-redo/ux/screens/UX-ad-mode-global-redo-02.default.png | 8f1c976d27fecfe0b9ac344fe4d4ec2478fc02bb |
 | epics/ad-mode-global-redo/ux/screens/UX-ad-mode-global-redo-02.empty.png | 58be1b842f9add94a0a8d5750ffb4dc6a766eacd |
 | epics/ad-mode-global-redo/ux/screens/UX-ad-mode-global-redo-02.en.png | 17b30542452665d681955d681c4428bad0387210 |
 | epics/ad-mode-global-redo/ux/screens/UX-ad-mode-global-redo-02.error.png | 710150da2196fcd2cebc945b4e02effc66d8ca13 |
 | epics/ad-mode-global-redo/ux/screens/UX-ad-mode-global-redo-02.loading.png | 70e4276f34f8c62c1538d0d9305dada4d75b0278 |
-| epics/ad-mode-global-redo/ux/screens/UX-ad-mode-global-redo-02.md | 6dca573469fd6ea73cb340e7b34b2dfaed8c1107 |
+| epics/ad-mode-global-redo/ux/screens/UX-ad-mode-global-redo-02.md | 17c13cb351c0952bb09c3dd7bc7ea4651175e0fb |
 | epics/ad-mode-global-redo/ux/screens/UX-ad-mode-global-redo-02.noconsent.png | 96f8e035c1e5dbe855ef1406a9f947fb7b84c727 |
 | epics/ad-mode-global-redo/ux/screens/UX-ad-mode-global-redo-02.unsupported.png | 29ae2ed18e1f5bf0360bcbc733ce86009c546b5b |
-| epics/ad-mode-global-redo/ux/screens/source.json | 7a51c41f424176eb2287498deba915e7f42abf26 |
+| epics/ad-mode-global-redo/ux/screens/source.json | 4ff81a6119cded7aaaf442149fab5f1e7339af72 |
 | epics/ad-mode-global-redo/ux/screens/source/claude-design/UX-ad-mode-global-redo-01.default.dc.html | 3a3b5636bda351c824f35297b01adc6f52e4af38 |
 | epics/ad-mode-global-redo/ux/screens/source/claude-design/UX-ad-mode-global-redo-01.empty.dc.html | 3891af86de4c43b6fd2cc9d08114f7b54f08f6e7 |
 | epics/ad-mode-global-redo/ux/screens/source/claude-design/UX-ad-mode-global-redo-01.error.dc.html | d40ea67b9980367607f2c858d69868837ac4c688 |
@@ -83,7 +83,7 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 
 ### 4.1 UX-ad-mode-global-redo-01 결과 화면 광고 열기 안내 카드
 
-- 출처: `epics/ad-mode-global-redo/ux/screens/UX-ad-mode-global-redo-01.md` (승인 blob `80732d1fbf0b5b445ee9e956e06927f6fc134980`)
+- 출처: `epics/ad-mode-global-redo/ux/screens/UX-ad-mode-global-redo-01.md` (승인 blob `b349bd80038b0c41d112a290a1af1404e3e7b086`)
 - decided-by: UXDR-0056
 - `na:` 상태: offline
 
@@ -168,7 +168,7 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 
 ### 4.2 UX-ad-mode-global-redo-02 상세 풀이 열기 화면(luck-deep·match-deep)
 
-- 출처: `epics/ad-mode-global-redo/ux/screens/UX-ad-mode-global-redo-02.md` (승인 blob `6dca573469fd6ea73cb340e7b34b2dfaed8c1107`)
+- 출처: `epics/ad-mode-global-redo/ux/screens/UX-ad-mode-global-redo-02.md` (승인 blob `17c13cb351c0952bb09c3dd7bc7ea4651175e0fb`)
 - decided-by: UXDR-0056
 - `na:` 상태: offline
 
@@ -260,7 +260,7 @@ S4a 를 기동한 tick 이 승인된 S2·S3 의 승인 기록과 대상 파일�
 
 ### 4.3 UXDR-0056: 광고 열기 버튼 자리에서 까닭별 대체 안내와 중간 이탈을 한 가지씩 보인다
 
-- 출처: `decisions/uxdr/0056-ad-fallback-early-close.md` (승인 blob `8471d4a0571c9671af9004b5eb69e56a26e6aefe`)
+- 출처: `decisions/uxdr/0056-ad-fallback-early-close.md` (승인 blob `ecfc80a7ad1d687566741101380a6d9b98f8a831`)
 
 Decision 절 원문:
 
@@ -276,7 +276,7 @@ Decision 절 원문:
 
 ### 4.4 프로젝트 DESIGN.md
 
-- 출처: `DESIGN.md` (승인 blob `dd04ba097f7ca73eda92412464d2ea74b79df8da`)
+- 출처: `DESIGN.md` (승인 blob `7d659bbb927743c939b023319e08ca9d76b1cb2e`)
 
 원문:
 
@@ -292,7 +292,7 @@ Decision 절 원문:
 > 2026-11-29 추가(svg-css-8-280ms S3): 뽑기 연출 값만 바꿨다(frontmatter `motion` 의 bucket-tilt-live·bucket-shake·stick-pull·paper-unfold·budget·reduced, UXDR-0052). 색·서체·반경·주 색은 그대로다.
 > 2026-12-01 추가(three-js-bucket S3): 뽑기 화면 산통의 three.js 판을 더했다(frontmatter `components.ink-bucket-3d`, `motion` 의 sticks-roll·bucket-3d-handover·bucket-3d-fallback, stick-pull scope 한 줄, UXDR-0053). 새 색·서체·반경이 없고 주 색은 그대로다.
 > 2026-12-01 추가(omikuji-shake-sound-haptics S3): 흔들림 세기에 맞춘 산가지 소리와 진동 값을 더했다(frontmatter `motion` 의 stick-sound·shake-haptic·feedback-on, `components.feedback-note-calm`, 효과 시점 다음 줄, 그 에픽의 UXDR-0054). 새 색·서체·반경이 없고 주 색은 그대로다.
-> 2026-12-02 추가(epic-20261119-i4-redo S3): 뽑기 화면과 길·보통 결과의 공유 페이지 맨 아래에 첫 화면으로 가는 글자 링크 「처음으로」 하나를 더했다(첫 화면 뽑기 입구 링크와 같은 꼴, 「뽑기 화면의 차분한 판」 절 마지막 줄, 그 에픽의 UXDR-9001). 새 색·서체·반경이 없고 주 색은 그대로다.
+> 2026-12-02 추가(epic-20261119-i4-redo S3): 뽑기 화면과 길·보통 결과의 공유 페이지 맨 아래에 첫 화면으로 가는 글자 링크 「처음으로」 하나를 더했다(첫 화면 뽑기 입구 링크와 같은 꼴, 「뽑기 화면의 차분한 판」 절 마지막 줄, 그 에픽의 UXDR-0057). 새 색·서체·반경이 없고 주 색은 그대로다.
 > 처음 쓴 판(2026-11-02, epic-20261102 S3)은 와이어프레임 중립값을 정본으로 적어 실제 사이트와 달랐다. 그 판에서 나온 결정 가운데 화면 구조에 관한 것(기능 줄, 결과 수 줄, 고지 띠, 접힘, 동의 띠, 보조 진입 링크, 시기 특징 문단)은 이 판의 토큰으로 옮겨 살렸다.
 >
 > ## Overview
@@ -490,7 +490,7 @@ Decision 절 원문:
 > - 흔드는 동안의 소리·진동(epic omikuji-shake-sound-haptics): 「소리·진동 켜기」 가 켜진 동안에만 흔드는 세기에 맞춘 산가지 딱 소리(stick-sound)와 같은 순간의 짧은 진동(shake-haptic)이 난다. 세게 흔들수록 크고 잦으며 진동이 길다. 위 결과 단계 효과 한 번은 그대로이고 흔드는 동안의 소리는 결과 효과보다 앞서 끝난다. 화면에 더하는 것은 켜진 동안 남은 횟수 줄 아래 muted 13px 안내 한 줄(feedback-note-calm)뿐이다. 소리 크기를 보여 주는 막대·파형·숫자를 두지 않는다. 세기는 통의 기울기가 이미 보인다.
 > - 서비스 이름 줄(epic-20261119-i3, UXDR-0047): 사이트 틀(`[locale]/layout.tsx`)에 머리가 없어 세 화면 본문 열 맨 위에 「교차운세」 한 줄을 둔다. 제목 서체 17px 400 text(ink 위 13.83:1), 위아래 여백 10, 아래 line 1px 구분선, 그 아래 16 띄우고 각 화면의 첫 줄이 온다. 링크·버튼·`h1` 이 아니고 장밋빛·아이콘·로고 그림을 쓰지 않는다. 본문 열과 같은 왼쪽 기준선이다.
 > - 흉 결과(epic-20261119-i2): 소흉·중흉·대흉 결과 화면은 길과 같은 판이고 불태우기 낱말·가격·구매로 가는 링크·본편 안내와 본편 길이 없이 「오늘 해 볼 일」 한 줄과 저장·공유·다시 뽑기로 끝난다.
-> - 처음으로 링크(epic-20261119-i4-redo, UXDR-9001): 뽑기 화면은 모든 상태에서, 결과별 공유 페이지는 대운·중운·소운·보통 결과에서만 본문 열 맨 아래에 첫 화면(`/`)으로 가는 글자 링크 「처음으로」 하나를 둔다. 첫 화면 뽑기 입구 링크와 같은 꼴(gold 14px 700, 밑줄 4px 띄움, 높이 44 이상의 inline-flex, gold/ink 4.91:1)이고 버튼이 아니라 주 버튼과 위계를 다투지 않는다. 바로 위 묶음과 12 띄우고 선을 더 긋지 않는다. 화살표·아이콘·경로 표시(첫 화면 › 뽑기)를 붙이지 않는다. 서비스 이름 줄은 그대로 링크가 아니다. 흉 결과의 공유 페이지와 결과 화면에는 두지 않는다.
+> - 처음으로 링크(epic-20261119-i4-redo, UXDR-0057): 뽑기 화면은 모든 상태에서, 결과별 공유 페이지는 대운·중운·소운·보통 결과에서만 본문 열 맨 아래에 첫 화면(`/`)으로 가는 글자 링크 「처음으로」 하나를 둔다. 첫 화면 뽑기 입구 링크와 같은 꼴(gold 14px 700, 밑줄 4px 띄움, 높이 44 이상의 inline-flex, gold/ink 4.91:1)이고 버튼이 아니라 주 버튼과 위계를 다투지 않는다. 바로 위 묶음과 12 띄우고 선을 더 긋지 않는다. 화살표·아이콘·경로 표시(첫 화면 › 뽑기)를 붙이지 않는다. 서비스 이름 줄은 그대로 링크가 아니다. 흉 결과의 공유 페이지와 결과 화면에는 두지 않는다.
 >
 > ## 화면 규칙 (UI/UX 개선 기준)
 >

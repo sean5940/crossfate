@@ -96,4 +96,11 @@ TASK-1  ←  TASK-2 (TASK-1 PR 가지로 머지)
 - 상류 확인 요청(S3 고칠 거리, 막지는 않는다):
   1. 테스트 계획 5절 「고치지 않는 것」 에 TC-ad-open-global-005·006 이 남아 있다. 그러나 ADR-0061 2.2 의 첫 phase 가 `preparing` 이라 두 TC 의 SSR `watch_button` 단언은 TASK-1 뒤 red 다. TASK-0d 가 기본 갈래로 고쳐 머지했다(context/TASK-0d.md 5절 S4a 더함). 5절 고칠 목록으로 옮기기를 권한다.
   2. ADR-0061 2.1 의 앞 에픽 TC 목록은 여전히 002·003·007 이다. `failNotFinished` 를 읽는 것은 004 이고 009 도 바뀐다(테스트 계획 N절 확인 요청 1과 같다).
+- 2026-12-02 S4a 재계획(공유 DESIGN.md 변경으로 다시 돈 S3 승인 뒤) 엔지니어 반복 1. 직전 findings 없음(입력 사본에 findings 디렉터리가 없다).
+  - 바뀐 상류 blob: ADR-0061 2f17ff44 → f895378c, 테스트 계획 2881f1e3 → 6a0b9da2, UXDR-0056 → 17d18233, UX-01 → b349bd80, UX-02 → 17c13cb3. PRD·analytics-spec·keys.md·release.json 은 그대로다.
+  - ADR-0061 은 N절에 재실행 줄과 형제 에픽 ADR-0062 줄만 늘었다. 2.1~2.7·6절 시그니처·7절 CI 체크가 앞 승인본과 같다. 테스트 계획은 N절에 재실행 줄과 확인 요청 7 만 늘었다. TC 여덟의 문장·AC 대응·oracle·baseline·observes 가 같다. 두 화면 명세는 N절만 늘었고 3절 문구·4절 Key 가 context/TASK-0a.md 4·5절과 글자까지 같다.
+  - 그래서 새 task 를 두지 않는다. 모든 task 가 done 이고 본문은 박제라 고치지 않았다. context/TASK-0a·0d·1.md 의 원본 blob 표와 사본 머리 blob 만 새 승인본으로 바꿨다.
+  - 테스트 계획 확인 요청 7(ADR-0062 의 `null` → `no_consent`)은 이 에픽 task 몫이 아니다. ad-open-global-i2-redo 가 늦게 머지되면 그 에픽 task 가 「패널 렌더」 기본 `consent` 를 `'granted'` 로 바꾼다고 계획이 적었다. 이 에픽 인수 시험은 그대로다.
+  - 드레인 설정: 루트 `ultra.config.json` 은 Source 루트 정본으로 이어진 심볼릭 링크라 그대로 두었다.
+  - 위 상류 확인 요청 1·2 는 새 승인본에도 남아 있다(ADR-0061 2.1 목록 002·003·007, 테스트 계획 5절 「고치지 않는 것」 의 005·006).
 - 테스트 계획 N절 엔지니어 확인 요청 2~6 의 답은 context/TASK-0a.md 6절과 impl/TASK-0a.md 「판정 요약」 에 있다.

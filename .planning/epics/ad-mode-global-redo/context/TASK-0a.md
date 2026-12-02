@@ -6,13 +6,13 @@
 
 | 원본(Product) | git_blob |
 |---|---|
-| decisions/adr/0061-ad-fallback-early-close.md | 2f17ff44d4f04aa824a8c39376a30477354b5149 |
-| epics/ad-mode-global-redo/test-plan.md | 2881f1e385c40cbdd231ad58571735485a64fe60 |
-| epics/ad-mode-global-redo/ux/screens/UX-ad-mode-global-redo-01.md | 80732d1fbf0b5b445ee9e956e06927f6fc134980 |
-| epics/ad-mode-global-redo/ux/screens/UX-ad-mode-global-redo-02.md | 6dca573469fd6ea73cb340e7b34b2dfaed8c1107 |
+| decisions/adr/0061-ad-fallback-early-close.md | f895378cdcc43ca183b2aed40d38165236fc15d3 |
+| epics/ad-mode-global-redo/test-plan.md | 6a0b9da2eb647f7f6bd2103a372466d4dd1e662f |
+| epics/ad-mode-global-redo/ux/screens/UX-ad-mode-global-redo-01.md | b349bd80038b0c41d112a290a1af1404e3e7b086 |
+| epics/ad-mode-global-redo/ux/screens/UX-ad-mode-global-redo-02.md | 17c13cb351c0952bb09c3dd7bc7ea4651175e0fb |
 | epics/ad-mode-global-redo/ux/keys.md | 1a2116690786419e0a86b382be3cb02f067185cf |
 
-## 2. ADR-0061 6절 공개 API 시그니처 (사본, blob 2f17ff44)
+## 2. ADR-0061 6절 공개 API 시그니처 (사본, blob f895378c)
 
 ADR-0037 6절에서 바뀌거나 더해지는 것만 적는다. 적지 않은 심볼은 ADR-0037 6절(과 discoveries 의 고친 점) 그대로다.
 
@@ -128,7 +128,7 @@ apps/web/lib/analytics/__tests__/ad-consent.test.ts
 
 TASK-0a 에서 이 사본과 달라도 되는 것(일시, TASK-1 이 맞춘다): `RewardUnlockPhase`·`RewardUnlockState`·`RewardUnlockEvent`·`retryPlan` 은 지금 꼴을 유지한다. `RewardedAdDriver` 는 `prepare` 와 함께 옛 `show(input)` 를 선택 칸으로 남긴다. `AdUnlockMessages` 는 `failNotFinished` 를 남긴다. 리듀서·패널 동작은 바꾸지 않는다.
 
-## 3. ADR-0061 2.3·2.4·2.7 (사본, blob 2f17ff44)
+## 3. ADR-0061 2.3·2.4·2.7 (사본, blob f895378c)
 
 ### 2.3 광고 동의를 읽는 자리
 
@@ -163,7 +163,7 @@ TASK-0a 에서 이 사본과 달라도 되는 것(일시, TASK-1 이 맞춘다):
 - `reward_ad_unavailable` 의 `reason` 타입과 허용 값(`ANALYTICS_EVENT_PARAM_VALUES`)에 `no_consent` 를 더한다. 매개변수는 `product`·`locale`·`reason` 뿐이다.
 - `TrackOnFirstView` 에 선택 칸 `enabled`(기본 true)와 `onTracked` 를 더한다. 선택 칸이라 기존 쓰임은 그대로다.
 
-## 4. 고정 문구 (테스트 계획 1절 사본, blob 2881f1e3. 원천은 UX-ad-mode-global-redo-01·02 3절 표)
+## 4. 고정 문구 (테스트 계획 1절 사본, blob 6a0b9da2. 원천은 UX-ad-mode-global-redo-01·02 3절 표)
 
 | 칸 | ko | en |
 |---|---|---|
