@@ -21,6 +21,9 @@ export const AD_REWARD_COUNT_RETENTION_DAYS = 240;
 /** `ad_reward_counts` 표의 칸 전부다. 결과 ID·토큰 칸이 없다. */
 export const AD_REWARD_COUNT_COLUMNS = ["kst_day", "product", "locale", "reward_count"] as const;
 
+/** `ad_unit_mismatch_counts` 표의 칸 전부다(ADR-0062 6절). 표를 만드는 이관은 TASK-1 몫이다. */
+export const AD_UNIT_MISMATCH_COUNT_COLUMNS = ["kst_day", "mismatch_count"] as const;
+
 export type AdLocale = "ko" | "en";
 
 export interface AdUnlockRequestRow {
@@ -75,6 +78,12 @@ export interface AdUnlockStore {
   listRequestRows(): Promise<AdUnlockRequestRow[]>;
   listUnlockRows(): Promise<AdUnlockRecord[]>;
   listRewardCounts(): Promise<RewardCountRow[]>;
+  /**
+   * SSV `ad_unit` 이 기대값과 다른 콜백을 그 KST 날짜에 한 건 센다(ADR-0062 6절).
+   * 지금 세 구현은 스텁이라 세지 않고 읽기는 0 이다. 표와 세기는 TASK-1 몫이다.
+   */
+  countAdUnitMismatch(kstDay: string): Promise<void>;
+  readAdUnitMismatchCount(kstDay: string): Promise<number>;
 }
 
 let cached: AdUnlockStore | null = null;

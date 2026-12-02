@@ -191,5 +191,12 @@ export function createD1AdUnlockStore(db: D1Database): AdUnlockStore {
         .run<CountRow>();
       return res.results.map(toCount);
     },
+
+    // 대조 건수 표(`ad_unit_mismatch_counts`)는 아직 없다. 이관과 세기는 TASK-1 이 채운다.
+    async countAdUnitMismatch() {},
+
+    async readAdUnitMismatchCount() {
+      return 0;
+    },
   };
 }
