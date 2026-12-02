@@ -61,7 +61,7 @@ describe("release shared values", () => {
 
   it("time limit, secret names and agents rules are fixed", () => {
     expect(ON_TIME_LIMIT_SECONDS).toBe(600);
-    expect(SECRET_ENV_NAMES).toEqual(["CLOUDFLARE_API_TOKEN"]);
+    expect(SECRET_ENV_NAMES).toEqual(["CLOUDFLARE_API_TOKEN", "GA4_MP_API_SECRET"]);
     expect(AGENTS_RULES_DECIDED_ON).toBe("2026-11-26");
     expect(AGENTS_RELEASE_RULES).toEqual([
       "운영 승인 관문(release.promote_gate)을 켠 동안에는 사람이 승인한 뒤에 하네스 프로젝트 실행이 운영 D1 이관과 운영 배포를 잇는다. 에픽 S6 는 스스로 배포하지 않는다.",

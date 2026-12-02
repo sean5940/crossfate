@@ -85,8 +85,8 @@ describe("TC-auto-deploy-s6-001 이관 없는 병합이 사람 대기 없이 운
     expect(ran.builds, "build 부름").toBe(1);
 
     const deployedLines = recordsNamed(ran.lines, "release_deployed");
+    // 끝맺음(ADR-0058 2.2)이 기록 줄 뒤에 줄을 더 낼 수 있어 줄 자리는 보지 않는다. 기록 줄은 하나이고 내용이 같다.
     expect(deployedLines, "release_deployed 기록 줄").toHaveLength(1);
-    expect(deployedLines[0]?.index, "마지막 log 줄").toBe(ran.lines.length - 1);
     expect(deployedLines[0]?.line).toBe(formatRecordLine(d));
     expect(recordsNamed(ran.lines, "release_migration_applied"), "이관 기록 줄").toHaveLength(0);
   });
