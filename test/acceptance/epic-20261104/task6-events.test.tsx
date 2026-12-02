@@ -79,6 +79,8 @@ const probes: Ga4Probe[] = [];
 
 /** P2′: P2 에서 생년월일만 `1985-11-04` 로 바꾼 초대 폼 값이다(epic-20261104-i2-redo 테스트 계획 1절). 같은 입력은 기존 궁합으로 가므로(ADR-0060 2.2 의 3.3) TC-045 두 번째 제출에 쓴다. */
 const P2_PRIME_INVITE_VALUES: Record<string, string> = { ...P2_INVITE_VALUES, date: "1985-11-04" };
+/** P1′: P1 에서 생년월일만 `1990-05-18` 로 바꾼 초대 폼 값이다(epic-20261104-i2-redo 테스트 계획 5절 TC-044 줄). 잠긴 궁합을 만든 P2 와 다른 입력이라 TC-044 흐름의 받은 사람 제출이 새 궁합으로 간다(ADR-0060 2.2 의 3.3). */
+const P1_PRIME_INVITE_VALUES: Record<string, string> = { date: "1990-05-18", time: "08:30", gender: "male", nickname: "별빛테스트" };
 
 /** 가짜 시계가 `setTimeout` 을 바꾸기 전의 것이다. 가짜 시계가 선 동안 실제 시간만큼 기다릴 때 쓴다. */
 const realSetTimeout = globalThis.setTimeout;
@@ -322,7 +324,7 @@ interface FlowRun {
 
 /**
  * P1 결과와 잠긴 궁합으로 새 이벤트가 나가는 네 동작을 차례로 한다.
- * 결과 화면에서 접힌 구획 하나 펼침, 받은 사람 초대 화면에서 P2 값 제출, 잠긴 궁합 화면의 보내기 상자 보임과 링크 복사다.
+ * 결과 화면에서 접힌 구획 하나 펼침, 받은 사람 초대 화면에서 P1′ 값 제출, 잠긴 궁합 화면의 보내기 상자 보임과 링크 복사다.
  * 첫 화면 앞에서 `AnalyticsLoader` 를 `consent` 대로 그려 gtag.js script 가 동의에 따라 달라지는지 함께 본다.
  * jsdom 은 script 를 내려받지 않고 네트워크 대역도 script 요청을 기록하지 못해서 head 의 gtag.js script 요소를 요청 한 건으로 센다.
  */
@@ -354,7 +356,7 @@ async function runNewEventFlows(consent: Consent): Promise<FlowRun> {
   await settleEffects();
   const form = (byKey(container, epicKey("06.invite_form")) ?? container.querySelector("form")) as HTMLFormElement | null;
   if (form !== null) {
-    fillForm(form, P2_INVITE_VALUES);
+    fillForm(form, P1_PRIME_INVITE_VALUES);
     fireEvent.submit(form);
     await waitFor(() => expect(eventCalls(probe).length, "초대 제출 뒤 이벤트 수").toBeGreaterThan(0), { timeout: 3000 }).catch(() => undefined);
     await settleEffects();
@@ -422,7 +424,7 @@ describe("새 이벤트 다섯", () => {
       "양성 대조: 한 건도 나가지 않은 새 이벤트",
     ).toEqual([]);
     const text = JSON.stringify(probe.calls);
-    const forbidden = ["1990-05-17", "19900517", "1985-11-03", "19851103", "08:30", "서울", "Seoul", "별빛테스트", ...ids];
+    const forbidden = ["1990-05-17", "19900517", "1990-05-18", "19900518", "1985-11-03", "19851103", "08:30", "서울", "Seoul", "별빛테스트", ...ids];
     expect(forbidden.filter((token) => text.includes(token)), "호출 문자열에 나온 출생 입력·닉네임·아이디").toEqual([]);
   });
 
