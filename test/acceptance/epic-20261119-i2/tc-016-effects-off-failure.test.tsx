@@ -90,9 +90,9 @@ const E_FAIL = "ux.epic_20261119_i2.01.fail_message";
 const E_RETRY = "ux.epic_20261119_i2.01.retry_button";
 const E_SOLD = "ux.epic_20261119_i2.01.sold_out_message";
 
-/** 시험 시간표(독립 계산). 최소 흔들림은 네 번이고 한 번이 280ms 다. 막대는 560ms 올라와 700ms 머문다. */
-const MIN_SHAKE = 4 * 280;
-const PULL_TOTAL = 560 + 700;
+/** 시험 시간표(독립 계산). 최소 흔들림은 두 번이고 한 번이 280ms 다. 막대는 660ms 올라와 160ms 머문다(ADR-0056 6절, 앞 판 4번·560ms·700ms). */
+const MIN_SHAKE = 2 * 280;
+const PULL_TOTAL = 660 + 160;
 /** 실패 경우와 결과 단계 뒤에 시계를 넉넉히 앞당기는 여유다. */
 const SETTLE = 5000;
 
@@ -293,8 +293,8 @@ function requestKeyOf(bodyText: string): string {
 describe("TC-epic-20261119-i2-016 효과가 없는 경우와 다시 시도", () => {
   it("TC-epic-20261119-i2-016 소리·진동을 끈 브라우저와 오류·끊김·소진에서는 효과가 없고 남은 횟수가 그대로이며 다시 시도가 성공해도 효과는 한 번뿐이다", async () => {
     // 머리: 이 TC 가 쓰는 독립 상수와 대역의 성질
-    expect(MIN_SHAKE, "머리: MIN_SHAKE = 4 × 280").toBe(1120);
-    expect(PULL_TOTAL, "머리: PULL_TOTAL = 560 + 700").toBe(1260);
+    expect(MIN_SHAKE, "머리: MIN_SHAKE = 2 × 280").toBe(560);
+    expect(PULL_TOTAL, "머리: PULL_TOTAL = 660 + 160").toBe(820);
     expect(SETTLE, "머리: SETTLE").toBe(5000);
     expect(Number.isInteger(HOLD_ADVANCE_MS) && HOLD_ADVANCE_MS > 0, "머리: HOLD_ADVANCE_MS 는 양의 정수").toBe(true);
     expect(REMAINING_RE.exec("오늘 남은 뽑기 3번")?.[1], "머리: 남은 횟수 꼴").toBe("3");

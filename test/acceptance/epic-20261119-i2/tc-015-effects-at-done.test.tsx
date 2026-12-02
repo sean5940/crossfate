@@ -94,9 +94,9 @@ const E_STICK = "ux.epic_20261119_i2.01.pulled_stick";
 const E_REMAINING = "ux.epic_20261119_i2.01.remaining";
 const E_TOGGLE = "ux.epic_20261119_i2.01.sound_toggle";
 
-/** 시험 시간표(독립 계산). 최소 흔들림은 네 번이고 한 번이 280ms 다. 막대는 560ms 올라와 700ms 머문다. */
-const MIN_SHAKE = 4 * 280;
-const PULL_TOTAL = 560 + 700;
+/** 시험 시간표(독립 계산). 최소 흔들림은 두 번이고 한 번이 280ms 다. 막대는 660ms 올라와 160ms 머문다(ADR-0056 6절, 앞 판 4번·560ms·700ms). */
+const MIN_SHAKE = 2 * 280;
+const PULL_TOTAL = 660 + 160;
 /** 결과 단계 뒤에 시계를 더 앞당기는 여유다. */
 const SETTLE = 5000;
 
@@ -277,7 +277,7 @@ function expectDone(run: Run, soft: SoftChecks, label: string): void {
   });
 }
 
-/** 응답이 바로 온 경우의 시각표다. `t0` 직후·`+1119`·`+1120`·`+1120+1259` 에는 효과가 없고 `+1120+1260` 에 한 번씩 나간다. */
+/** 응답이 바로 온 경우의 시각표다. `t0` 직후·`+559`·`+560`·`+560+819` 에는 효과가 없고 `+560+820` 에 한 번씩 나간다. */
 async function fastTimeline(run: Run, soft: SoftChecks, label: string): Promise<void> {
   expectNow(run, soft, `${label} t0 직후`, { sounds: 0, vibrations: 0, remaining: 3, replaced: 0, stage: "shake", sticks: 0 });
   await advanceTo(run.t0 + MIN_SHAKE - 1);
@@ -293,8 +293,8 @@ async function fastTimeline(run: Run, soft: SoftChecks, label: string): Promise<
 describe("TC-epic-20261119-i2-015 효과는 결과 단계로 넘어갈 때 한 번", () => {
   it("TC-epic-20261119-i2-015 뽑기를 확정해 응답이 와도 막대가 머무는 동안은 소리·진동·남은 횟수 갱신이 없고 결과 단계로 넘어갈 때 한 번씩 나가며 이동보다 앞이다", async () => {
     // 머리: 이 TC 가 쓰는 독립 상수와 대역의 성질
-    expect(MIN_SHAKE, "머리: MIN_SHAKE = 4 × 280").toBe(1120);
-    expect(PULL_TOTAL, "머리: PULL_TOTAL = 560 + 700").toBe(1260);
+    expect(MIN_SHAKE, "머리: MIN_SHAKE = 2 × 280").toBe(560);
+    expect(PULL_TOTAL, "머리: PULL_TOTAL = 660 + 160").toBe(820);
     expect(SETTLE, "머리: SETTLE").toBe(5000);
     expect(Number.isInteger(HOLD_ADVANCE_MS) && HOLD_ADVANCE_MS > 0, "머리: HOLD_ADVANCE_MS 는 양의 정수").toBe(true);
     expect(Number.isInteger(SHAKE_TARGET_BASE) && SHAKE_TARGET_BASE >= 1, "머리: SHAKE_TARGET_BASE 는 1 이상의 정수").toBe(true);
@@ -334,8 +334,8 @@ describe("TC-epic-20261119-i2-015 효과는 결과 단계로 넘어갈 때 한 �
             const soft = softChecks();
             const run = await startRun("hold", true);
             const lateAt = 1500;
-            // 흔들림은 응답이 올 때까지 이어지다 280ms 한 번이 끝나는 시각에 멈춘다: max(4, ceil(1500 / 280)) × 280 = 1680
-            const shakeEnd = Math.max(4, Math.ceil(lateAt / 280)) * 280;
+            // 흔들림은 응답이 올 때까지 이어지다 280ms 한 번이 끝나는 시각에 멈춘다: max(2, ceil(1500 / 280)) × 280 = 1680
+            const shakeEnd = Math.max(2, Math.ceil(lateAt / 280)) * 280;
             expectNow(run, soft, "(나) t0 직후", { sounds: 0, vibrations: 0, remaining: 3, replaced: 0, stage: "shake", sticks: 0 });
             await advanceTo(run.t0 + lateAt);
             run.server.release();
