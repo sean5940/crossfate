@@ -9,6 +9,8 @@
  * 운영자가 Node 로 직접 읽는 파일이다. 상대 import 에 `.ts` 확장자를 붙이고 지워도 남는 문법만 쓴다.
  */
 
+import type { EpicReleaseEntry } from "./finish.ts";
+import type { ReleaseMigrationEvent } from "./measurement.ts";
 import type { ReleaseDeployedRecord, ReleaseMigrationRecord } from "./records.ts";
 import type { ReleaseDeps } from "./run.ts";
 import type { MeasurementEnv } from "./types.ts";
@@ -85,6 +87,10 @@ export interface PromoteStageInput {
 export interface PromoteStageResult {
   exitCode: 0 | 1 | 2 | 3 | 4;
   record: PromoteStageRecord;
+  /** 끝맺음(`finishRelease`)이 낸 에픽마다의 기록이다. `runRelease` 의 같은 이름 칸과 같은 꼴이다. */
+  epics: EpicReleaseEntry[];
+  migrationEvent: ReleaseMigrationEvent | null;
+  measurement: { sent: boolean; reason: string | null };
 }
 
 /**

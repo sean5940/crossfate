@@ -10,9 +10,11 @@
  */
 
 import { checkDeployCredentials, formatDoctor } from "./doctor.ts";
+import { finishRelease } from "./finish.ts";
+import type { GitLog } from "./git-log.ts";
 import { onTime, renderReleaseReport, type ReleaseMigrationRecord } from "./records.ts";
 import { redactSecrets } from "./redact.ts";
-import { doctorDeps, emptyDeployed, migrateCore } from "./run.ts";
+import { destructiveOf, doctorDeps, emptyDeployed, migrateCore, prefetchMerges, rootCheck } from "./run.ts";
 import {
   errorText,
   judgeExpectations,
@@ -38,6 +40,12 @@ export async function runPromoteStage(input: PromoteStageInput, deps: StageDeps)
   let changed: ChangedLevel = "none";
   let exitCode: PromoteStageResult["exitCode"] = 1;
   let current: ReleaseStep = "doctor";
+  // 끝맺음에 넘길 값이다. 사전 점검에서 멈추면 배포 전 판을 읽지 않아 git 을 그대로 쓴다.
+  let finishGit: GitLog = deps.git;
+  let previousCommit: string | null = null;
+  let destructive: string[] = [];
+  let checked: { status: number | null; textFound: boolean } | null = null;
+  let tagMissing = false;
 
   const stamp = (step: ReleaseStep): string => {
     const endedAt = clock.now().toISOString();
@@ -60,13 +68,17 @@ export async function runPromoteStage(input: PromoteStageInput, deps: StageDeps)
     if (!doctor.ok) {
       for (const line of formatDoctor(doctor)) deps.log(secure(line));
       halt("doctor", `빠진 항목: ${doctor.missing.join(", ")}`, 2);
-      return finish();
+      return await finish();
     }
+    for (const name of doctor.warnings) deps.log(secure(`deploy_doctor warn=${name}`));
     stamp("doctor");
 
     // 2·3 운영 활성 판과 운영 D1 의 남은 이관을 승인 값과 대조한다. 읽기만 한다.
     current = "expect_check";
     const before = await target.activeDeployment();
+    previousCommit = before.commit;
+    // 실린 병합은 운영 반영 앞의 git 으로 정한다(ADR-0058 2.2).
+    finishGit = await prefetchMerges(deps.git, before.commit, input.commit);
     // 이미 후보가 운영이면 운영 판은 그대로가 아니다. 뒤에서 멈춰도 none 으로 적지 않는다.
     if (before.versionId === input.version) changed = "code";
     const pending = await target.listPendingMigrations("production");
@@ -81,7 +93,7 @@ export async function runPromoteStage(input: PromoteStageInput, deps: StageDeps)
     });
     if (!verdict.ok) {
       halt("expect_check", verdict.reason);
-      return finish();
+      return await finish();
     }
     const { rerun, recognized } = verdict;
     stamp("expect_check");
@@ -105,6 +117,7 @@ export async function runPromoteStage(input: PromoteStageInput, deps: StageDeps)
         pending,
       );
       migration = core.migration;
+      destructive = await destructiveOf(migration?.pending ?? [], (name) => deps.readMigrationSql(name));
       // 되감기 지점이 있으면 적용을 불렀다. 그 뒤로는 운영 D1 이 바뀌었을 수 있다.
       if (migration !== null && migration.rewindPoint !== null) changed = "db";
       deployed.rewindPoint = migration?.rewindPoint ?? null;
@@ -118,7 +131,7 @@ export async function runPromoteStage(input: PromoteStageInput, deps: StageDeps)
       });
       if (core.failure !== null) {
         halt(core.failure.step, core.failure.reason);
-        return finish();
+        return await finish();
       }
     }
 
@@ -135,8 +148,10 @@ export async function runPromoteStage(input: PromoteStageInput, deps: StageDeps)
       const after = await target.activeDeployment();
       if (after.versionId !== input.version) {
         halt("promote", `운영 활성 판이 ${after.versionId} 이다. 낸 버전 ${input.version} 과 다르다`);
-        return finish();
+        return await finish();
       }
+      // 꼬리표가 없으면 리포트에만 적고 이어 간다(ADR-0058 2.7).
+      tagMissing = after.commit === null;
       deployed.prodLiveAt = stamp("promote");
     }
     deployed.versionId = input.version;
@@ -149,7 +164,8 @@ export async function runPromoteStage(input: PromoteStageInput, deps: StageDeps)
     if (!watched.breached) {
       deployed.outcome = "live";
       exitCode = 0;
-      return finish();
+      checked = await rootCheck(deps.probe, deps.config.productionOrigin);
+      return await finish();
     }
     current = "rollback";
     deployed.reason = secure(`감시 5xx 비율 ${watched.ratio.toFixed(2)} 가 상한을 넘었다`);
@@ -167,9 +183,9 @@ export async function runPromoteStage(input: PromoteStageInput, deps: StageDeps)
     // 포트가 던져도 차례는 throw 하지 않고 멈춘 꼴로 끝낸다. changed 는 그때까지 바꾼 만큼이다.
     halt(current, errorText(error));
   }
-  return finish();
+  return await finish();
 
-  function finish(): PromoteStageResult {
+  async function finish(): Promise<PromoteStageResult> {
     deployed.finishedAt = clock.now().toISOString();
     deployed.on_time = onTime(deployed);
     deployed.elapsedSeconds =
@@ -194,8 +210,27 @@ export async function runPromoteStage(input: PromoteStageInput, deps: StageDeps)
       report,
     };
     const safe = redactRecord(record, secure);
+    // 끝맺음은 `runRelease` 와 같은 함수다. 기록 파일 꼴(record)은 그대로 두고 에픽 기록만 더한다.
+    const finished = await finishRelease(
+      {
+        input: {
+          mergeCommit: input.commit,
+          mergeCommitAt: input.mergeCommitAt,
+          declaredMigrations: input.expectMigrations,
+          humanApprovals: input.approvals,
+          epic: input.epic,
+          env: input.env,
+        },
+        result: { exitCode, deployed, migration, report: safe.report, migrationEvent: null },
+        previousCommit,
+        destructive,
+        rootCheck: checked,
+        tagMissing,
+      },
+      { git: finishGit, sender: deps.sender, clock, env: deps.env, log: deps.log },
+    );
     deps.log(secure(JSON.stringify(deployed)));
     for (const line of safe.report) deps.log(line);
-    return { exitCode, record: safe };
+    return { exitCode, record: safe, epics: finished.epics, migrationEvent: finished.migration, measurement: finished.measurement };
   }
 }
