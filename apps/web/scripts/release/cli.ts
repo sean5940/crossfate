@@ -1,15 +1,18 @@
 /**
  * 배포 실행기 명령 줄 진입점 (ADR-0043 2.1).
  *
- *   run     --merge-commit <sha> --merge-commit-at <ISO 8601> [--approvals <수>] [--declared <이름,…>] [--record <파일>]  종료 코드 0·1·2·3·4
+ *   run     --merge-commit <sha> --merge-commit-at <ISO 8601> [--approvals <수>] [--declared <이름,…>] [--record <파일>]
+ *           [--epic <key>] [--env production|test]                                                                     종료 코드 0·1·2·3·4
  *   doctor                                                                                                              종료 코드 0·2
  *   migrate --merge-commit <sha> [--declared <이름,…>] [--record <파일>]                                                 종료 코드 0·1
  *   dev     --commit <sha> --record <파일>                                                                                종료 코드 0·1·2
  *   promote --commit <sha> --version <후보> --expect-active <판> --expect-migrations <이름,…> --approvals <수>
- *           --merge-commit-at <ISO 8601> --record <파일>                                                                  종료 코드 0·1·2·3·4
+ *           --merge-commit-at <ISO 8601> --record <파일> [--epic <key>] [--env production|test]                           종료 코드 0·1·2·3·4
  *
  * `run`·`migrate` 의 `--record` 파일은 `{ "deployed": ReleaseDeployedRecord | null, "migration": ReleaseMigrationRecord | null, "report": string[], "productionOrigin"?: string }` 이다.
  * `productionOrigin` 은 `run` 만 적는다. 하네스 S6 가 이 값을 운영 주소로 읽어 S7 측정 상태에 넘긴다(없으면 workers.dev 주소로 떨어진다).
+ * `run` 은 앞 칸 뒤에 `epics`·`migrationEvent`·`measurement` 를 더 적는다(ADR-0058 6절).
+ * `--env` 는 측정 이벤트의 판이다. 기본 `production` 이고 `test` 는 GA4 로 보내지 않는다(ADR-0058 2.1).
  * `dev`·`promote` 는 운영 승인 관문의 두 단계다(계약 `release-stages/v1`, `stages.ts`). 기록 꼴은 `DevStageRecord`·`PromoteStageRecord` 다.
  * `--expect-migrations ''` 는 「이관 없음」 이다. 인자를 읽지 못해 멈추면 `changed: none` 기록을 쓴다(아무것도 바꾸기 전이다).
  * stdin 을 읽지 않는다. 사람 입력을 기다리는 자리가 없다.
@@ -33,20 +36,20 @@ import { createGa4MeasurementSender } from "./measurement.ts";
 import { createProcessRunner } from "./process-runner.ts";
 import { runPromoteStage } from "./promote-stage.ts";
 import { redactSecrets } from "./redact.ts";
-import { doctorDeps, readEnvProduction, runMigrateStep, runRelease, type ReleaseDeps } from "./run.ts";
+import { doctorDeps, readEnvProduction, runMigrateStep, runRelease, type ReleaseDeps, type ReleaseResult } from "./run.ts";
 import { parseMigrationList, STAGES_CONTRACT, type StageDeps } from "./stages.ts";
-import type { ReleaseConfig } from "./types.ts";
+import type { MeasurementEnv, ReleaseConfig } from "./types.ts";
 
 const WEB_DIR = fileURLToPath(new URL("../../", import.meta.url));
 const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url));
 
 const USAGE = [
   "사용: node --experimental-strip-types apps/web/scripts/release/cli.ts <run|doctor|migrate|dev|promote> [인자]",
-  "  run     --merge-commit <sha> --merge-commit-at <ISO 8601> [--approvals <수>] [--declared <이름,…>] [--record <파일>]",
+  "  run     --merge-commit <sha> --merge-commit-at <ISO 8601> [--approvals <수>] [--declared <이름,…>] [--record <파일>] [--epic <key>] [--env production|test]",
   "  doctor",
   "  migrate --merge-commit <sha> [--declared <이름,…>] [--record <파일>]",
   "  dev     --commit <sha> --record <파일>",
-  "  promote --commit <sha> --version <후보> --expect-active <판> --expect-migrations <이름,…> --approvals <수> --merge-commit-at <ISO 8601> --record <파일>",
+  "  promote --commit <sha> --version <후보> --expect-active <판> --expect-migrations <이름,…> --approvals <수> --merge-commit-at <ISO 8601> --record <파일> [--epic <key>] [--env production|test]",
 ];
 
 const SUBCOMMANDS = ["run", "doctor", "migrate", "dev", "promote"] as const;
@@ -61,7 +64,87 @@ const OPTIONS = {
   version: { type: "string" },
   "expect-active": { type: "string" },
   "expect-migrations": { type: "string" },
+  epic: { type: "string" },
+  env: { type: "string" },
 } as const;
+
+const MEASUREMENT_ENVS: readonly MeasurementEnv[] = ["production", "test"];
+
+/** `--env` 값을 읽는다. 빼면 `production` 이고 두 값 밖이면 null 이다(사용법 오류). */
+function parseMeasurementEnv(raw: string | undefined): MeasurementEnv | null {
+  if (raw === undefined) return "production";
+  return MEASUREMENT_ENVS.find((name) => name === raw) ?? null;
+}
+
+const ENV_USAGE_ERROR = "--env 는 production 이나 test 여야 한다.";
+
+/** `--epic` 이 빈 글이면 넘기지 않는다. 그때는 git 에서 찾은 병합만 쓴다(ADR-0058 2.1). */
+function epicOption(raw: string | undefined): { epic?: string } {
+  const epic = raw?.trim() ?? "";
+  return epic === "" ? {} : { epic };
+}
+
+/**
+ * JSONC 글에서 주석과 꼬리 쉼표를 지운다. 문자열 안의 `//`(주소 따위)는 그대로 둔다.
+ */
+function stripJsonc(text: string): string {
+  let out = "";
+  let inString = false;
+  for (let index = 0; index < text.length; index += 1) {
+    const char = text[index]!;
+    const next = text[index + 1];
+    if (inString) {
+      out += char;
+      if (char === "\\" && next !== undefined) {
+        out += next;
+        index += 1;
+      } else if (char === '"') {
+        inString = false;
+      }
+      continue;
+    }
+    if (char === '"') {
+      inString = true;
+      out += char;
+    } else if (char === "/" && next === "/") {
+      while (index < text.length && text[index] !== "\n") index += 1;
+      out += "\n";
+    } else if (char === "/" && next === "*") {
+      const end = text.indexOf("*/", index + 2);
+      index = end < 0 ? text.length : end + 1;
+    } else {
+      out += char;
+    }
+  }
+  return out.replace(/,(\s*[}\]])/g, "$1");
+}
+
+/**
+ * `wrangler.jsonc` 의 `env.<envName>.d1_databases` 에서 `database_id` 를 읽는다(ADR-0058 6절).
+ * `databaseName` 을 주면 그 이름의 항목을 고르고 없으면 첫 항목이다. 어댑터의 행동 확인이 이름으로 DB 를 찾아서다.
+ * 없거나 읽지 못하면 null 이다. 사전 점검이 그 null 을 「미리보기 설정」 빠짐으로 본다.
+ */
+export function previewDatabaseIdFromWrangler(text: string, envName: string, databaseName?: string): string | null {
+  try {
+    const parsed = JSON.parse(stripJsonc(text)) as {
+      env?: Record<string, { d1_databases?: Array<{ database_id?: unknown; database_name?: unknown }> }>;
+    };
+    const databases = parsed.env?.[envName]?.d1_databases ?? [];
+    const picked = databases.find((item) => databaseName !== undefined && item.database_name === databaseName) ?? databases[0];
+    const id = picked?.database_id;
+    return typeof id === "string" && id !== "" ? id : null;
+  } catch {
+    return null;
+  }
+}
+
+function readPreviewDatabaseId(config: ReleaseConfig): string | null {
+  try {
+    return previewDatabaseIdFromWrangler(readFileSync(`${WEB_DIR}wrangler.jsonc`, "utf8"), config.previewEnv, config.d1.preview);
+  } catch {
+    return null;
+  }
+}
 
 type Env = Readonly<Record<string, string | undefined>>;
 
@@ -87,11 +170,23 @@ function splitDeclared(raw: string | undefined): string[] {
 
 function writeRecord(
   path: string | undefined,
-  record: { deployed: unknown; migration: unknown; report: string[]; productionOrigin?: string },
+  record: { deployed: unknown; migration: unknown; report: string[]; productionOrigin?: string } & Record<string, unknown>,
   env: Env,
 ): void {
   if (path === undefined) return;
   writeFileSync(path, redactSecrets(JSON.stringify(record, null, 2), env), "utf8");
+}
+
+/**
+ * `run` 기록 파일의 새 칸이다(ADR-0058 6절). 앞 칸(`deployed`·`migration`·`report`) 뒤에 붙인다.
+ * 에픽 칸의 이벤트 이름은 `event` 다. 하네스가 `epics[].report` 를 그 에픽의 리포트로 옮긴다.
+ */
+function releaseRecordExtras(result: ReleaseResult): Record<string, unknown> {
+  return {
+    epics: result.epics.map((entry) => ({ epic: entry.epic, carried: entry.carried, report: entry.report, event: entry.deployed })),
+    migrationEvent: result.migrationEvent,
+    measurement: result.measurement,
+  };
 }
 
 function writeJson(path: string | undefined, record: unknown, env: Env): void {
@@ -100,28 +195,30 @@ function writeJson(path: string | undefined, record: unknown, env: Env): void {
 }
 
 /**
- * ADR-0058 6절의 새 의존 다섯이다. 실행기가 아직 쓰지 않는다(TASK-1·2 가 잇는다).
- * `previewDatabaseId` 는 아직 읽지 않아 null 이다(TASK-2).
+ * ADR-0058 6절의 새 의존 다섯이다. 실제 git·GA4·이관 파일·`.env.production`·`wrangler.jsonc` 에 잇는다.
+ * 측정 ID(`GA4_MEASUREMENT_ID`)는 `.env.production` 에 있어 그 값을 깔고 프로세스 환경을 위에 얹는다.
+ * API secret(`GA4_MP_API_SECRET`)은 비밀이라 프로세스 환경에서만 온다.
  */
 function releaseExtras(
   runner: CommandRunner,
   env: Env,
+  config: ReleaseConfig,
 ): Pick<ReleaseDeps, "git" | "sender" | "readMigrationSql" | "readEnvFile" | "previewDatabaseId"> {
   return {
     git: createGitLog({ runner, cwd: REPO_ROOT }),
-    sender: createGa4MeasurementSender({ env, measurementEnvName: "GA4_MEASUREMENT_ID", fetch }),
+    sender: createGa4MeasurementSender({ env: { ...readEnvProduction(), ...env }, measurementEnvName: "GA4_MEASUREMENT_ID", fetch }),
     readMigrationSql: (name) => Promise.resolve(readFileSync(`${WEB_DIR}migrations/${name}`, "utf8")),
     readEnvFile: () => Promise.resolve(readEnvProduction()),
-    previewDatabaseId: null,
+    previewDatabaseId: readPreviewDatabaseId(config),
   };
 }
 
-/** 바깥 세계와 이어진 의존을 만든다. `run`·`dev`·`promote` 가 같은 것을 쓴다. */
+/** 바깥 세계와 이어진 의존을 만든다. `run`·`doctor`·`dev`·`promote` 가 같은 것을 쓴다. */
 function realDeps(config: ReleaseConfig, env: Env, log: (line: string) => void): StageDeps {
   const runner = createProcessRunner();
   return {
-    ...releaseExtras(runner, env),
-    target: createCloudflareReleaseTarget({ runner, config, env, cwd: WEB_DIR }),
+    ...releaseExtras(runner, env, config),
+    target: createCloudflareReleaseTarget({ runner, fetch, config, env, cwd: WEB_DIR }),
     smoke: createBrowserSmokeDriver(),
     probe: {
       async get(url) {
@@ -213,6 +310,8 @@ async function runStage(
   const rawMigrations = values["expect-migrations"];
   if (version === "" || expectActive === "") return stop("--version 과 --expect-active 가 필요하다.");
   if (rawMigrations === undefined) return stop("--expect-migrations 가 필요하다. 이관이 없으면 빈 글을 넘긴다.");
+  const measurementEnv = parseMeasurementEnv(values.env);
+  if (measurementEnv === null) return stop(ENV_USAGE_ERROR);
   const approvals = Number(values.approvals);
   if (values.approvals === undefined || !Number.isInteger(approvals) || approvals < 0) return stop("--approvals 는 0 이상의 정수여야 한다.");
   let mergeCommitAt: Date;
@@ -222,7 +321,16 @@ async function runStage(
     return stop("--merge-commit-at 은 오프셋이 든 시각이어야 한다 (예: 2026-12-01T00:00:00+09:00).");
   }
   const result = await runPromoteStage(
-    { commit, version, expectActive, expectMigrations: parseMigrationList(rawMigrations), approvals, mergeCommitAt },
+    {
+      commit,
+      version,
+      expectActive,
+      expectMigrations: parseMigrationList(rawMigrations),
+      approvals,
+      mergeCommitAt,
+      ...epicOption(values.epic),
+      env: measurementEnv,
+    },
     makeDeps(config, env, out),
   );
   writeJson(values.record, result.record, env);
@@ -283,14 +391,11 @@ export async function main(
 
   try {
     const config = loadConfig();
-    const runner = createProcessRunner();
-    const target = createCloudflareReleaseTarget({ runner, config, env, cwd: WEB_DIR });
+    const makeDeps = io.stageDeps ?? realDeps;
 
     if (subcommand === "doctor") {
-      const result = await checkDeployCredentials(
-        env,
-        doctorDeps({ target, configAccountId: null, config, previewDatabaseId: null }),
-      );
+      // 사전 점검은 `run` 이 차례 첫머리에서 보는 다섯 항목과 같은 의존을 본다(ADR-0058 2.6).
+      const result = await checkDeployCredentials(env, doctorDeps(makeDeps(config, env, out)));
       for (const line of formatDoctor(result)) out(line);
       return result.ok ? 0 : 2;
     }
@@ -303,9 +408,18 @@ export async function main(
     const declaredMigrations = splitDeclared(values.declared);
 
     if (subcommand === "migrate") {
+      const runner = createProcessRunner();
+      const target = createCloudflareReleaseTarget({ runner, fetch, config, env, cwd: WEB_DIR });
       const result = await runMigrateStep({ mergeCommit, declaredMigrations }, { target, clock: systemClock, env, log: out });
       writeRecord(values.record, { deployed: null, migration: result.migration, report: [] }, env);
       return result.exitCode;
+    }
+
+    const measurementEnv = parseMeasurementEnv(values.env);
+    if (measurementEnv === null) {
+      out(`실패: ${ENV_USAGE_ERROR}`);
+      for (const line of USAGE) out(line);
+      return 1;
     }
 
     const mergeCommitAtRaw = values["merge-commit-at"];
@@ -325,37 +439,19 @@ export async function main(
     }
 
     const result = await runRelease(
-      { mergeCommit, mergeCommitAt, declaredMigrations, humanApprovals },
-      {
-        ...releaseExtras(runner, env),
-        target,
-        smoke: createBrowserSmokeDriver(),
-        probe: {
-          async get(url) {
-            try {
-              const response = await fetch(url, { redirect: "manual" });
-              return response.status;
-            } catch {
-              return null;
-            }
-          },
-        },
-        clock: systemClock,
-        sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
-        env,
-        config,
-        configAccountId: null,
-        async build() {
-          const build = await runner.run("node", ["apps/web/scripts/release/build.mjs"], { cwd: REPO_ROOT, env });
-          if (build.code !== 0) throw new Error("빌드 실패");
-        },
-        log: out,
-      },
+      { mergeCommit, mergeCommitAt, declaredMigrations, humanApprovals, ...epicOption(values.epic), env: measurementEnv },
+      makeDeps(config, env, out),
     );
     for (const line of result.report) out(line);
     writeRecord(
       values.record,
-      { deployed: result.deployed, migration: result.migration, report: result.report, productionOrigin: config.productionOrigin },
+      {
+        deployed: result.deployed,
+        migration: result.migration,
+        report: result.report,
+        productionOrigin: config.productionOrigin,
+        ...releaseRecordExtras(result),
+      },
       env,
     );
     return result.exitCode;
