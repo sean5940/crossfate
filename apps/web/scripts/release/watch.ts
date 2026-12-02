@@ -15,8 +15,8 @@ export const WATCH_MIN_REQUESTS = 6;
  */
 export const WATCH_MIN_ERRORS = 2;
 
-/** 감시 요청 하나의 시간 제한(ms)이다. 스텁 값 0 이라 아직 쓰지 않는다. TASK-1 이 10_000 과 시간 제한 동작을 함께 채운다. */
-export const WATCH_REQUEST_TIMEOUT_MS = 0;
+/** 감시 요청 하나의 시간 제한(ms)이다. 넘으면 응답 없음(null)으로 센다(ADR-0058 2.7). */
+export const WATCH_REQUEST_TIMEOUT_MS = 10_000;
 
 /**
  * 감시가 돌아가며 요청하는 공개 경로다. `/result/<없는 아이디>` 는 `getReading`(D1)을 읽은 뒤 404 를 낸다.
@@ -30,9 +30,37 @@ export interface WatchSample {
   status: number | null;
 }
 
-/** 상태 코드를 돌려준다. 응답 없음은 null 이다. */
+/**
+ * 상태 코드를 돌려준다. 응답 없음은 null 이다.
+ * `read` 는 본문 글자까지 읽는 probe 만 둔다. 없으면 운영 확인 줄을 「확인 안 함」 으로 쓴다.
+ */
 export interface WatchProbe {
   get(url: string): Promise<number | null>;
+  read?(url: string): Promise<{ status: number | null; text: string }>;
+}
+
+const TIMED_OUT = Symbol("watch-timeout");
+
+/**
+ * 요청 하나를 시간 제한과 경주시킨다. 늦거나 던지면 null 이다. `timer` 를 주면 그것이 시간 제한이고
+ * (시험이 실제 시간을 기다리지 않게 한다) 없으면 `setTimeout` 을 쓰고 응답이 오면 지운다.
+ */
+async function getWithTimeout(probe: WatchProbe, url: string, timer?: (ms: number) => Promise<void>): Promise<number | null> {
+  let handle: ReturnType<typeof setTimeout> | undefined;
+  const limit: Promise<typeof TIMED_OUT> =
+    timer !== undefined
+      ? timer(WATCH_REQUEST_TIMEOUT_MS).then(() => TIMED_OUT)
+      : new Promise((resolve) => {
+          handle = setTimeout(() => resolve(TIMED_OUT), WATCH_REQUEST_TIMEOUT_MS);
+        });
+  try {
+    const status = await Promise.race([probe.get(url), limit]);
+    return status === TIMED_OUT ? null : status;
+  } catch {
+    return null;
+  } finally {
+    if (handle !== undefined) clearTimeout(handle);
+  }
 }
 
 export interface WatchResult {
@@ -59,6 +87,8 @@ export async function watchProduction(deps: {
   clock: Clock;
   sleep(ms: number): Promise<void>;
   origin: string;
+  /** 요청 시간 제한을 일으키는 타이머다. 없으면 `setTimeout` 이다. */
+  timer?(ms: number): Promise<void>;
 }): Promise<WatchResult> {
   const samples: WatchSample[] = [];
   const startedAt = deps.clock.now().getTime();
@@ -68,12 +98,7 @@ export async function watchProduction(deps: {
   const maxLaps = Math.ceil(WATCH_WINDOW_MS / WATCH_INTERVAL_MS);
   for (let lap = 1; ; lap += 1) {
     for (const path of WATCH_PATHS) {
-      let status: number | null;
-      try {
-        status = await deps.probe.get(`${deps.origin}${path}`);
-      } catch {
-        status = null;
-      }
+      const status = await getWithTimeout(deps.probe, `${deps.origin}${path}`, deps.timer?.bind(deps));
       samples.push({ at: deps.clock.now().toISOString(), path, status });
     }
 

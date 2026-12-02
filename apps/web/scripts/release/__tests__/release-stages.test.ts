@@ -62,7 +62,8 @@ describe("실행기 개발 단계", () => {
     expect(prodChanges(world)).toEqual([]);
     const methods = new Set(world.target.calls().map((call) => call.method));
     expect([...methods].sort()).toEqual(
-      ["activeDeployment", "applyMigrations", "deployPreview", "listPendingMigrations", "previewUrlsEnabled", "uploadCandidate"].sort(),
+      // 사전 점검이 쓰기 권한을 읽는다(checkPermissions, ADR-0058 2.6). 읽기만 하는 포트다.
+      ["activeDeployment", "applyMigrations", "checkPermissions", "deployPreview", "listPendingMigrations", "previewUrlsEnabled", "uploadCandidate"].sort(),
     );
     expect(world.target.calls().filter((call) => call.method === "applyMigrations").map((call) => call.stage)).toEqual(["preview"]);
     expect(world.builds()).toBe(1);
