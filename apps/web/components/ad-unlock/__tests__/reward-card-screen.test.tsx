@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { AD_UNLOCK_MESSAGES_KO } from "../messages";
 import { RewardCard, type RewardCardProps } from "../RewardCard";
 import { RewardUnlockScreen, type RewardUnlockScreenProps } from "../RewardUnlockScreen";
-import { uxKeyAd, type AdUnlockElement, type AdUnlockScreen } from "../ux-key";
+import { uxKeyAd, uxKeyRedo, type AdUnlockElement, type AdUnlockScreen } from "../ux-key";
 
 // 카드와 화면 안의 버튼 묶음이 useRouter 를 부른다. 앱 라우터 밖에서도 그려지게 바꿔 둔다.
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
@@ -51,10 +51,12 @@ function count(root: ParentNode, screen: AdUnlockScreen, element: AdUnlockElemen
 }
 
 describe("결과 화면 광고 열기 카드", () => {
-  it("아직 광고로 열지 않았으면 카드 안에 광고 보고 열기 버튼이 있고 상세 풀이 보기는 없다", () => {
+  it("아직 광고로 열지 않았으면 카드 첫 렌더에 광고 준비 안내가 있고 상세 풀이 보기는 없다", () => {
     const { container } = render(createElement(RewardCard, cardProps({ kind: "ad_offer", unitPath: "/1234567/test_rewarded" })));
 
-    expect(count(container, "01", "watch_button")).toBe(1);
+    // 첫 phase 는 preparing 이다(ADR-0061 2.2). 버튼은 준비가 끝난 뒤에 나온다.
+    expect(container.querySelectorAll(`[data-ux-key="${uxKeyRedo("01", "preparing_message")}"]`)).toHaveLength(1);
+    expect(count(container, "01", "watch_button")).toBe(0);
     expect(count(container, "01", "view_detail")).toBe(0);
     expect(count(container, "01", "unlocked_note")).toBe(0);
   });
@@ -72,11 +74,11 @@ describe("결과 화면 광고 열기 카드", () => {
 });
 
 describe("상세 풀이 열기 화면", () => {
-  it("광고 열기 묶음 안에 광고 보고 열기 버튼이 있고 화면 어디에도 가격과 결제 버튼이 없다", () => {
+  it("광고 열기 묶음 안에 광고 준비 안내가 있고 화면 어디에도 가격과 결제 버튼이 없다", () => {
     const { container } = render(createElement(RewardUnlockScreen, screenProps(null)));
 
     const block = container.querySelector(`[data-ux-key="${uxKeyAd("02", "reward_block")}"]`);
-    expect(block?.querySelectorAll(`[data-ux-key="${uxKeyAd("02", "watch_button")}"]`)).toHaveLength(1);
+    expect(block?.querySelectorAll(`[data-ux-key="${uxKeyRedo("02", "preparing_message")}"]`)).toHaveLength(1);
     expect(container.textContent).not.toMatch(PRICE_RE);
     expect(container.querySelectorAll(`[data-ux-key="${PAY_BUTTON_KEY}"]`)).toHaveLength(0);
   });

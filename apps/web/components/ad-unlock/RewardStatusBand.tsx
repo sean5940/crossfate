@@ -6,6 +6,9 @@
 
 import type { JSX } from "react";
 
+import type { UnavailableReason } from "./unlock-state";
+import { AD_UNAVAILABLE_REASON_ATTR } from "./ux-key";
+
 const BAND_CLASS =
   "flex min-h-14 items-center gap-3 rounded-xl bg-[var(--color-gold)]/10 px-4 text-base font-bold text-[var(--color-text)] break-keep";
 const DOT_CLASS = "h-2 w-2 rounded-full bg-[var(--color-gold)] animate-pulse motion-reduce:animate-none";
@@ -64,10 +67,17 @@ export function CheckingBand({ uxKey, text }: { uxKey: string; text: string }): 
   );
 }
 
-/** 광고 없음(`status`)과 실패(`alert`) 띠. 아이콘은 읽히지 않고 문장만 읽힌다. */
-export function NoticeBand(props: { uxKey: string; role: "status" | "alert"; icon: BandIcon; text: string }): JSX.Element {
+/** 광고 없음(`status`)과 실패(`alert`) 띠. 아이콘은 읽히지 않고 문장만 읽힌다. `reason` 이 있으면 못 여는 까닭을 속성으로 단다. */
+export function NoticeBand(props: {
+  uxKey: string;
+  role: "status" | "alert";
+  icon: BandIcon;
+  text: string;
+  reason?: UnavailableReason;
+}): JSX.Element {
+  const reasonAttr = props.reason === undefined ? {} : { [AD_UNAVAILABLE_REASON_ATTR]: props.reason };
   return (
-    <div data-ux-key={props.uxKey} role={props.role} className={BAND_CLASS}>
+    <div data-ux-key={props.uxKey} role={props.role} className={BAND_CLASS} {...reasonAttr}>
       <BandIconSvg icon={props.icon} />
       <span>{props.text}</span>
     </div>

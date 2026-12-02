@@ -42,6 +42,7 @@ import {
   AD_UNLOCK_MESSAGES_KO,
   formatUnlockUntil,
   getAdUnlockMessages,
+  unavailableText,
   unlockedNoteText,
 } from "@/components/ad-unlock/messages";
 import { AD_READY_TIMEOUT_MS } from "@/components/ad-unlock/rewarded-ad";
@@ -51,7 +52,7 @@ import {
   rememberFreshGrant,
   takeFreshGrant,
 } from "@/components/ad-unlock/unlock-client";
-import { uxKeyAd } from "@/components/ad-unlock/ux-key";
+import { AD_UNAVAILABLE_REASON_ATTR, uxKeyAd, uxKeyRedo } from "@/components/ad-unlock/ux-key";
 import { findFormalEndings, listKoreanScreenSentences } from "@/lib/copy/haeyo";
 import { createMemoryPurchaseStore } from "@/server/purchases/memory-purchase-store";
 import { purchaseRecord } from "@/server/purchases/__tests__/support/store-fixtures";
@@ -654,12 +655,19 @@ const SPEC_MESSAGES_KO = {
   browserNote: "링크로 이 화면을 연 다른 브라우저는 광고를 따로 봐야 열려요.",
   checking: "광고 시청을 확인하고 있어요",
   failNotConfirmed: "광고 시청을 확인하지 못했어요. 다시 시도해 주세요.",
-  failNotFinished: "광고를 끝까지 보지 않아 열지 못했어요. 다시 시도해 주세요.",
   failOffline: "인터넷 연결이 끊겨 광고 시청을 확인하지 못했어요. 연결된 뒤 다시 시도해 주세요.",
   unavailable: "지금 볼 수 있는 광고가 없어요. 잠시 뒤에 다시 시도해 주세요.",
   retry: "다시 시도",
   unlockedNote: "이 브라우저에서 광고로 연 상세 풀이예요. {date}까지 광고 없이 볼 수 있어요.",
   viewDetail: "상세 풀이 보기",
+  // ad-mode-global-redo 테스트 계획 1절 고정 문구 표(UX-ad-mode-global-redo-01·02 3절)
+  unavailableUnsupported: "광고를 불러오지 못했어요. 연결을 확인하고 다시 시도해 주세요.",
+  unavailableNoConsent: "광고 동의를 하지 않아 광고로 열 수 없어요. 동의를 바꾸면 바로 광고를 볼 수 있어요.",
+  changeConsent: "동의 바꾸기",
+  endNotice: "끝까지 봐야 열려요. 중간에 닫으면 열리지 않아요.",
+  preparing: "광고를 준비하고 있어요",
+  earlyClose: "광고를 끝까지 보지 않아 열리지 않았어요. 다시 보면 열 수 있어요.",
+  rewatch: "다시 보기",
 };
 
 const SPEC_MESSAGES_EN = {
@@ -669,12 +677,18 @@ const SPEC_MESSAGES_EN = {
   browserNote: "Other browsers that open this link need to watch their own ad.",
   checking: "Confirming your ad view",
   failNotConfirmed: "We couldn't confirm your ad view. Please try again.",
-  failNotFinished: "The ad was closed before the end, so the reading didn't unlock. Please try again.",
   failOffline: "Your connection dropped, so we couldn't confirm your ad view. Please try again once you're back online.",
   unavailable: "No ad is available right now. Please try again in a moment.",
   retry: "Try again",
   unlockedNote: "Unlocked with an ad in this browser. You can see it without ads until {date}.",
   viewDetail: "View detailed reading",
+  unavailableUnsupported: "We couldn't load the ad. Check your connection and try again.",
+  unavailableNoConsent: "You haven't agreed to ads, so this can't be unlocked with an ad. Change your consent to watch one right away.",
+  changeConsent: "Change consent",
+  endNotice: "It only unlocks if you watch to the end. Closing it early won't unlock it.",
+  preparing: "Getting an ad ready",
+  earlyClose: "The ad was closed before the end, so it didn't unlock. Watch it again to unlock.",
+  rewatch: "Watch again",
 };
 
 describe("광고 열기 문구", () => {
@@ -701,7 +715,18 @@ describe("광고 열기 문구", () => {
     expect(formatUnlockUntil(new Date("2026-12-31T15:00:00.000Z"), "en")).toBe("January 1, 2027");
   });
 
-  it("한국어 문구 열한 칸이 해요체 점검 목록에 들고 합쇼체 끝맺음이 없다", async () => {
+  it("까닭마다 알맞은 못 여는 문구를 고른다", () => {
+    for (const [messages, spec] of [
+      [AD_UNLOCK_MESSAGES_KO, SPEC_MESSAGES_KO],
+      [AD_UNLOCK_MESSAGES_EN, SPEC_MESSAGES_EN],
+    ] as const) {
+      expect(unavailableText(messages, "no_fill")).toBe(spec.unavailable);
+      expect(unavailableText(messages, "unsupported")).toBe(spec.unavailableUnsupported);
+      expect(unavailableText(messages, "no_consent")).toBe(spec.unavailableNoConsent);
+    }
+  });
+
+  it("한국어 문구 열여덟 칸이 해요체 점검 목록에 들고 합쇼체 끝맺음이 없다", async () => {
     const sentences = (await listKoreanScreenSentences()).filter(
       (sentence) => sentence.source === "apps/web/components/ad-unlock/messages.ts",
     );
@@ -758,6 +783,19 @@ describe("광고 열기 화면 Key 와 시간 상수", () => {
       "ux.ad_open_global.02.unlocked_note",
       "ux.ad_open_global.02.detail_body",
     ]);
+  });
+
+  it("새 요소 다섯은 ux.ad_mode_global_redo 꼴 Key 를 받고 까닭 표지 속성 이름은 data-ad-unavailable-reason 이다", () => {
+    const elements = ["end_notice", "preparing_message", "early_close_message", "rewatch_button", "consent_change"] as const;
+    expect(elements.map((element) => uxKeyRedo("01", element))).toEqual([
+      "ux.ad_mode_global_redo.01.end_notice",
+      "ux.ad_mode_global_redo.01.preparing_message",
+      "ux.ad_mode_global_redo.01.early_close_message",
+      "ux.ad_mode_global_redo.01.rewatch_button",
+      "ux.ad_mode_global_redo.01.consent_change",
+    ]);
+    expect(uxKeyRedo("02", "end_notice")).toBe("ux.ad_mode_global_redo.02.end_notice");
+    expect(AD_UNAVAILABLE_REASON_ATTR).toBe("data-ad-unavailable-reason");
   });
 
   it("확인 대기 20초·묻는 간격 1초·광고 준비 8초를 밀리초로 둔다", () => {
@@ -847,20 +885,43 @@ describe("시험 대역", () => {
     expect(verifiesWith(key?.spkiBase64 ?? "", bad)).toBe(false);
   });
 
-  it("가짜 광고 드라이버에 결과 목록을 주면 부를 때마다 차례로 내고 끝 값을 되풀이하며 받은 입력을 쌓는다", async () => {
-    const driver = fakeRewardedAdDriver(["no_fill", "closed_after_grant"]);
-    const input = { unitPath: UNIT_PATH, customData: REQUEST_ID };
-    expect(await driver.show(input)).toEqual({ kind: "unavailable", reason: "no_fill" });
-    expect(await driver.show(input)).toEqual({ kind: "closed_after_grant" });
-    expect(await driver.show(input)).toEqual({ kind: "closed_after_grant" });
-    expect(driver.calls).toEqual([input, input, input]);
-  });
-
-  it("가짜 광고 드라이버에 결과 하나를 주면 부를 때마다 그 결과를 낸다", async () => {
+  it("가짜 광고 드라이버에 결과 하나를 주면 준비할 때마다 그 결과를 내는 광고를 준다", async () => {
     const driver = fakeRewardedAdDriver("closed_early");
     const input = { unitPath: UNIT_PATH, customData: REQUEST_ID };
-    expect(await driver.show(input)).toEqual({ kind: "closed_early" });
-    expect(await driver.show(input)).toEqual({ kind: "closed_early" });
+    for (let i = 0; i < 2; i += 1) {
+      const prepared = await driver.prepare(input);
+      if (prepared.kind !== "prepared") throw new Error("closed_early 는 준비된 광고여야 한다");
+      expect(await prepared.show()).toEqual({ kind: "closed_early" });
+    }
+    expect(driver.calls).toEqual([input, input]);
+    expect(driver.shows).toBe(2);
+  });
+
+  it("가짜 광고 드라이버에는 옛 show(input) 가 없다", () => {
+    expect("show" in fakeRewardedAdDriver("closed_after_grant")).toBe(false);
+  });
+
+  it("가짜 광고 드라이버의 prepare 는 각본을 차례로 쓰고 빈 재고·미지원은 준비에서 끝내며 calls 와 shows 를 따로 센다", async () => {
+    const driver = fakeRewardedAdDriver(["no_fill", "unsupported", "closed_early", "closed_after_grant"]);
+    const input = { unitPath: UNIT_PATH, customData: REQUEST_ID };
+    expect(await driver.prepare(input)).toEqual({ kind: "unavailable", reason: "no_fill" });
+    expect(await driver.prepare(input)).toEqual({ kind: "unavailable", reason: "unsupported" });
+    expect(driver.shows).toBe(0);
+
+    const early = await driver.prepare(input);
+    if (early.kind !== "prepared") throw new Error("closed_early 는 준비된 광고여야 한다");
+    expect(driver.shows).toBe(0);
+    expect(await early.show()).toEqual({ kind: "closed_early" });
+    expect(driver.shows).toBe(1);
+
+    const granted = await driver.prepare(input);
+    const again = await driver.prepare(input);
+    if (granted.kind !== "prepared" || again.kind !== "prepared") throw new Error("끝 값은 준비된 광고를 되풀이해야 한다");
+    expect(await granted.show()).toEqual({ kind: "closed_after_grant" });
+    expect(await again.show()).toEqual({ kind: "closed_after_grant" });
+    granted.dispose();
+    expect(driver.shows).toBe(3);
+    expect(driver.calls).toEqual([input, input, input, input, input]);
   });
 
   it("열기 기록 시드는 확정을 거쳐 연 시각부터 30일 기록과 그날 건수 하나를 남긴다", async () => {
@@ -900,8 +961,11 @@ describe("시험 대역", () => {
       [requestStatusRouteModule, ["GET"]],
       [ssvRouteModule, ["GET"]],
       [pageStateModule, ["loadMonetizationSlot", "loadAdOpenedDetail"]],
-      [uxKeyModule, ["uxKeyAd"]],
-      [messagesModule, ["AD_UNLOCK_MESSAGES_KO", "AD_UNLOCK_MESSAGES_EN", "getAdUnlockMessages", "formatUnlockUntil", "unlockedNoteText"]],
+      [uxKeyModule, ["uxKeyAd", "uxKeyRedo", "AD_UNAVAILABLE_REASON_ATTR"]],
+      [
+        messagesModule,
+        ["AD_UNLOCK_MESSAGES_KO", "AD_UNLOCK_MESSAGES_EN", "getAdUnlockMessages", "formatUnlockUntil", "unlockedNoteText", "unavailableText"],
+      ],
       [rewardedAdModule, ["GPT_SCRIPT_SRC", "AD_READY_TIMEOUT_MS", "loadGpt", "gptRewardedAdDriver"]],
       [
         unlockClientModule,
@@ -924,7 +988,16 @@ describe("시험 대역", () => {
       [adGrantTrackerModule, ["AdGrantTracker"]],
       [
         testSupportModule,
-        ["createTestSsvSigner", "fakeRewardedAdDriver", "adModeEnv", "adUnlockScreenElement", "seedAdUnlockForTest", "GPT_SCRIPT_SELECTOR"],
+        [
+          "createTestSsvSigner",
+          "fakeRewardedAdDriver",
+          "adModeEnv",
+          "adUnlockScreenElement",
+          "seedAdUnlockForTest",
+          "GPT_SCRIPT_SELECTOR",
+          "seedAdConsentForTest",
+          "resetAdConsentForTest",
+        ],
       ],
     ];
     expect(expected).toHaveLength(24);

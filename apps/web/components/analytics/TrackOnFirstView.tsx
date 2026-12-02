@@ -30,6 +30,10 @@ export interface TrackOnFirstViewProps<E extends AnalyticsEventName> {
   /** 빼면 TIMING_VIEW_THRESHOLD 를 쓴다. */
   threshold?: number;
   children: ReactElement;
+  /** false 면 관찰하지 않고 children 만 그린다. 빼면 true 다(ADR-0061 2.5). */
+  enabled?: boolean;
+  /** 이벤트를 보낸 직후 부른다. */
+  onTracked?: () => void;
 }
 
 /** 자식이 원래 가진 ref 에도 노드를 넘기고 떼어 낼 때 부를 함수를 돌려준다. */
@@ -53,6 +57,7 @@ export function TrackOnFirstView<E extends AnalyticsEventName>(props: TrackOnFir
   // 렌더 중에 ref 를 함수로 넘기면 react-hooks 린트 오류라서 노드를 상태로 둔다. 노드가 붙어 다시 렌더된 뒤에 관찰을 시작한다.
   const [node, setNode] = useState<Element | null>(null);
   const threshold = props.threshold ?? TIMING_VIEW_THRESHOLD;
+  const enabled = props.enabled ?? true;
   const child: unknown = props.children;
   const observable = isValidElement<{ ref?: Ref<Element> }>(child);
   const childRefProp = observable ? child.props.ref : undefined;
@@ -74,21 +79,22 @@ export function TrackOnFirstView<E extends AnalyticsEventName>(props: TrackOnFir
   );
 
   useEffect(() => {
-    if (node === null || typeof IntersectionObserver === "undefined") return;
+    if (!enabled || node === null || typeof IntersectionObserver === "undefined") return;
     const observer = new IntersectionObserver(
       (entries) => {
         if (sent.current) return;
         if (!entries.some((entry) => entry.isIntersecting && entry.intersectionRatio >= threshold)) return;
         sent.current = true;
         observer.disconnect();
-        const { event, params } = latest.current;
+        const { event, params, onTracked } = latest.current;
         trackEvent(event, params);
+        onTracked?.();
       },
       { threshold },
     );
     observer.observe(node);
     return () => observer.disconnect();
-  }, [node, threshold]);
+  }, [enabled, node, threshold]);
 
   if (!observable) return props.children;
   return cloneElement(child, { ref: attachNode });

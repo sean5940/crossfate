@@ -4,10 +4,16 @@
   "browserNote": "Other browsers that open this link need to watch their own ad.",
   "checking": "Confirming your ad view",
   "failNotConfirmed": "We couldn't confirm your ad view. Please try again.",
-  "failNotFinished": "The ad was closed before the end, so the reading didn't unlock. Please try again.",
   "failOffline": "Your connection dropped, so we couldn't confirm your ad view. Please try again once you're back online.",
   "unavailable": "No ad is available right now. Please try again in a moment.",
   "retry": "Try again",
   "unlockedNote": "Unlocked with an ad in this browser. You can see it without ads until {date}.",
-  "viewDetail": "View detailed reading"
+  "viewDetail": "View detailed reading",
+  "unavailableUnsupported": "We couldn't load the ad. Check your connection and try again.",
+  "unavailableNoConsent": "You haven't agreed to ads, so this can't be unlocked with an ad. Change your consent to watch one right away.",
+  "changeConsent": "Change consent",
+  "endNotice": "It only unlocks if you watch to the end. Closing it early won't unlock it.",
+  "preparing": "Getting an ad ready",
+  "earlyClose": "The ad was closed before the end, so it didn't unlock. Watch it again to unlock.",
+  "rewatch": "Watch again"
 }
