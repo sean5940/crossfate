@@ -12,9 +12,11 @@ import { vi } from "vitest";
 
 import { GPT_SCRIPT_SRC, type RewardedAdDriver, type RewardedAdOutcome } from "@/components/ad-unlock/rewarded-ad";
 import type { AppLocale } from "@/i18n/config";
+import type { TcfData } from "@/lib/ad-unlock/consent-message";
+import type { GptPrivacySettings } from "@/lib/ad-unlock/privacy";
 import { AD_CONSENT_COOKIE } from "@/lib/analytics/ad-consent";
 import { resetAdConsentForTest } from "@/lib/analytics/ad-consent-client";
-import { AD_REWARDED_UNIT_PATH_ENV, MONETIZATION_MODE_ENV, monetizationConfig } from "@/server/ad-unlock/mode";
+import { AD_REWARDED_UNIT_PATH_ENV, MONETIZATION_MODE_ENV, monetizationConfig, type MonetizationEnv } from "@/server/ad-unlock/mode";
 import type { MonetizationPageDeps } from "@/server/ad-unlock/page-state";
 import type { SsvKeySource } from "@/server/ad-unlock/ssv";
 import { getAdUnlockStore, type AdUnlockStore } from "@/server/ad-unlock/store";
@@ -24,6 +26,10 @@ import type { PremiumProduct, PurchaseStore } from "@/server/purchases/purchase-
 
 /** 시험 광고 단위 경로다. */
 const TEST_UNIT_PATH = "/1234567/crossfate_test_rewarded";
+/** SSV 콜백 `ad_unit` 의 시험 기대값이다. `signedQuery` 가 `adUnit` 을 받지 않을 때 싣는 값과 같다(ADR-0062 6절). */
+export const TEST_SSV_AD_UNIT: string = TEST_UNIT_PATH;
+/** `ad-check` 문맥의 운영 점검 키다. 32자 이상이다. */
+const TEST_OPS_CHECK_KEY = "test-ops-check-key-0123456789abcdef";
 const TEST_AD_NETWORK = "5450213213286189855";
 const TEST_KEY_ID = "3335741209";
 /** 서명 대상 `timestamp` 기본값이다. 실행 시각에 따라 쿼리가 바뀌지 않게 고정한다. */
@@ -34,7 +40,7 @@ export interface TestSsvSigner {
   keyId: string;
   /** `?` 없는 쿼리 문자열이다. 끝 두 칸이 `signature`·`key_id` 다. */
   signedQuery(input: { customData: string; transactionId: string; adUnit?: string; timestampMs?: number }): string;
-  badSignatureQuery(input: { customData: string; transactionId: string }): string;
+  badSignatureQuery(input: { customData: string; transactionId: string; adUnit?: string }): string;
 }
 
 function toBase64(bytes: Uint8Array): string {
@@ -103,20 +109,31 @@ function outcomeOf(script: FakeAdScript): RewardedAdOutcome {
   return { kind: script };
 }
 
-export type FakeRewardedAdDriver = RewardedAdDriver & { calls: { unitPath: string; customData: string }[]; shows: number };
+export type FakeRewardedAdDriver = RewardedAdDriver & {
+  calls: { unitPath: string; customData: string }[];
+  shows: number;
+  /** `prepare` 마다 받은 개인정보 설정을 한 원소씩 남긴다(ADR-0062 6절). `calls` 와 길이가 같다. */
+  privacy: GptPrivacySettings[];
+};
+
+/** 입력에 `privacy` 가 없을 때 남기는 값이다. 지금 GPT 드라이버가 늘 거는 값과 같다. */
+const DRIVER_DEFAULT_PRIVACY: GptPrivacySettings = { nonPersonalizedAds: true, restrictDataProcessing: false };
 
 /**
  * 각본 대로 답하는 가짜 드라이버다 (ADR-0061 2.7).
  * `prepare` 호출(광고 요청)마다 각본을 차례로 쓰고 끝 값을 되풀이하며 받은 입력을 `calls` 에 한 줄 쌓는다.
  * `no_fill`·`unsupported` 는 `prepare` 에서 끝나고 나머지는 준비된 광고의 `show()` 결과다. `shows` 는 `show()` 를 부른 횟수다.
+ * `privacy` 에는 같은 호출의 개인정보 설정을 쌓는다. `calls` 꼴은 앞 에픽 시험이 통째 비교하므로 바꾸지 않는다.
  */
 export function fakeRewardedAdDriver(script: FakeAdScript | readonly FakeAdScript[]): FakeRewardedAdDriver {
   const scripts: readonly FakeAdScript[] = typeof script === "string" ? [script] : script;
   const calls: { unitPath: string; customData: string }[] = [];
+  const privacy: GptPrivacySettings[] = [];
 
-  function nextScript(input: { unitPath: string; customData: string }): FakeAdScript {
+  function nextScript(input: { unitPath: string; customData: string; privacy?: GptPrivacySettings }): FakeAdScript {
     const index = Math.min(calls.length, scripts.length - 1);
     calls.push({ unitPath: input.unitPath, customData: input.customData });
+    privacy.push({ ...(input.privacy ?? DRIVER_DEFAULT_PRIVACY) });
     const next = scripts[index];
     if (next === undefined) throw new Error("fakeRewardedAdDriver 에 결과를 하나 이상 넘겨야 한다");
     return next;
@@ -125,6 +142,7 @@ export function fakeRewardedAdDriver(script: FakeAdScript | readonly FakeAdScrip
   const driver: FakeRewardedAdDriver = {
     calls,
     shows: 0,
+    privacy,
     async prepare(input) {
       const outcome = outcomeOf(nextScript(input));
       if (outcome.kind === "unavailable") return outcome;
@@ -141,11 +159,33 @@ export function fakeRewardedAdDriver(script: FakeAdScript | readonly FakeAdScrip
   return driver;
 }
 
-/** `ad` 는 시험 광고 단위 경로를 함께 넣는다. `pay` 는 스위치만, `unset` 은 빈 환경이다. */
-export function adModeEnv(mode: "pay" | "ad" | "unset"): Readonly<Record<string, string | undefined>> {
-  if (mode === "ad") return { [MONETIZATION_MODE_ENV]: "ad", [AD_REWARDED_UNIT_PATH_ENV]: TEST_UNIT_PATH };
-  if (mode === "pay") return { [MONETIZATION_MODE_ENV]: "pay" };
-  return {};
+export type AdModeContext = "pay" | "ad" | "unset" | "ad-no-unit" | "ad-no-ssv" | "ad-check";
+
+/**
+ * 시험 문맥 여섯의 환경값이다(ADR-0062 6절).
+ * `ad` 는 시험 광고 단위 경로와 SSV 광고 단위 값을 함께 넣는다. `ad-no-unit`·`ad-no-ssv` 는 그중 하나를 뺀다.
+ * `ad-check` 는 운영 점검 모드와 두 광고 값, 32자 이상 점검 키를 넣는다. `pay` 는 스위치만, `unset` 은 빈 환경이다.
+ */
+export function adModeEnv(mode: AdModeContext): MonetizationEnv {
+  switch (mode) {
+    case "ad":
+      return { [MONETIZATION_MODE_ENV]: "ad", [AD_REWARDED_UNIT_PATH_ENV]: TEST_UNIT_PATH, AD_SSV_AD_UNIT: TEST_SSV_AD_UNIT };
+    case "ad-no-unit":
+      return { [MONETIZATION_MODE_ENV]: "ad", AD_SSV_AD_UNIT: TEST_SSV_AD_UNIT };
+    case "ad-no-ssv":
+      return { [MONETIZATION_MODE_ENV]: "ad", [AD_REWARDED_UNIT_PATH_ENV]: TEST_UNIT_PATH };
+    case "ad-check":
+      return {
+        [MONETIZATION_MODE_ENV]: "ad_check",
+        [AD_REWARDED_UNIT_PATH_ENV]: TEST_UNIT_PATH,
+        AD_SSV_AD_UNIT: TEST_SSV_AD_UNIT,
+        AD_OPS_CHECK_KEY: TEST_OPS_CHECK_KEY,
+      };
+    case "pay":
+      return { [MONETIZATION_MODE_ENV]: "pay" };
+    case "unset":
+      return {};
+  }
 }
 
 export interface AdUnlockScreenInput {
@@ -155,13 +195,21 @@ export interface AdUnlockScreenInput {
   locale: AppLocale;
   country?: string | null;
   salesOpen?: boolean;
-  mode: "pay" | "ad" | "unset";
+  mode: AdModeContext;
   adUnlockToken?: string | null;
   now?: Date;
   stores?: { adUnlock?: AdUnlockStore; purchases?: PurchaseStore };
   driver?: RewardedAdDriver;
   /** 브라우저의 광고 동의 쿠키다(ADR-0061 2.7). 넣지 않으면 쿠키 없음(null)이다. */
   adConsent?: "granted" | "denied" | null;
+  /**
+   * 아래 넷은 ADR-0062 6절 자리만 먼저 둔 것이다. 지금은 받아 두기만 하고 렌더에 쓰지 않는다.
+   * 서버 컴포넌트의 지역·아동 판정을 거쳐 패널에 넘기는 연결은 TASK-2 몫이다. 그 전까지 패널은 지역 `other`, GPC 거짓, 아동 거짓을 받는다.
+   */
+  region?: { country: string | null; subdivision: string | null };
+  gpc?: boolean;
+  nowMs?: number;
+  opsCheckCookie?: string;
 }
 
 /**
@@ -258,6 +306,63 @@ export async function seedAdUnlockForTest(
     now: input.unlockedAt,
   });
   if (result !== "granted") throw new Error(`seedAdUnlockForTest: grant 결과가 ${result} 다`);
+}
+
+/**
+ * 시험 저장소에 그 KST 날짜의 `ad_unit` 대조 건수를 `count` 번 센다(ADR-0062 6절).
+ * 저장소를 넘기지 않으면 `getAdUnlockStore()` 다. 세는 일은 저장소의 `countAdUnitMismatch` 가 하므로 그 구현이 채워져야 읽힌다(TASK-1).
+ */
+export function seedAdUnitMismatchForTest(
+  kstDay: string,
+  count: number,
+  store: Pick<AdUnlockStore, "countAdUnitMismatch"> = getAdUnlockStore(),
+): Promise<void> {
+  const countAll = async () => {
+    for (let i = 0; i < count; i += 1) await store.countAdUnitMismatch(kstDay);
+  };
+  return countAll();
+}
+
+type TcfCallback = (data: TcfData, success: boolean) => void;
+type TcfWindow = Window & { __tcfapi?: (command: string, version: number, callback: TcfCallback, parameter?: unknown) => void };
+
+/** 시험 TCF 대역의 공급사 번호다. Google 의 IAB 공급사 번호와 같다. */
+const TCF_GOOGLE_VENDOR_ID = 755;
+const TCF_PURPOSES = [1, 3, 4] as const;
+
+/**
+ * `window.__tcfapi` 대역을 심고 정리 함수를 돌려준다(ADR-0062 6절, 테스트 계획 N절 확인 요청 6).
+ * `personalized` 면 `addEventListener` 콜백에 `tcloaded` 를 한 번 보내고 목적 1·3·4 와 공급사 755 동의를 그 값으로 준다.
+ * `silent` 면 함수만 심고 어떤 명령에도 응답하지 않는다. 정리 함수는 심기 전 값을 되돌린다.
+ */
+export function installFakeTcfApi(opts: { personalized: boolean } | { silent: true }): () => void {
+  if (typeof window === "undefined") throw new Error("installFakeTcfApi 는 jsdom 환경에서만 쓴다");
+  const win = window as TcfWindow;
+  const had = Object.prototype.hasOwnProperty.call(win, "__tcfapi");
+  const previous = win.__tcfapi;
+  let listenerId = 0;
+
+  win.__tcfapi = (command, _version, callback) => {
+    if ("silent" in opts) return;
+    if (command !== "addEventListener" && command !== "getTCData") return;
+    const consents = Object.fromEntries(TCF_PURPOSES.map((purpose) => [purpose, opts.personalized]));
+    listenerId += 1;
+    callback(
+      {
+        eventStatus: "tcloaded",
+        gdprApplies: true,
+        listenerId,
+        purpose: { consents },
+        vendor: { consents: { [TCF_GOOGLE_VENDOR_ID]: opts.personalized } },
+      },
+      true,
+    );
+  };
+
+  return () => {
+    if (had) win.__tcfapi = previous;
+    else delete win.__tcfapi;
+  };
 }
 
 export const GPT_SCRIPT_SELECTOR = `script[src="${GPT_SCRIPT_SRC}"]`;
