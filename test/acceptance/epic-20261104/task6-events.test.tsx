@@ -77,6 +77,9 @@ afterAll(() => {
 
 const probes: Ga4Probe[] = [];
 
+/** P2′: P2 에서 생년월일만 `1985-11-04` 로 바꾼 초대 폼 값이다(epic-20261104-i2-redo 테스트 계획 1절). 같은 입력은 기존 궁합으로 가므로(ADR-0060 2.2 의 3.3) TC-045 두 번째 제출에 쓴다. */
+const P2_PRIME_INVITE_VALUES: Record<string, string> = { ...P2_INVITE_VALUES, date: "1985-11-04" };
+
 /** 가짜 시계가 `setTimeout` 을 바꾸기 전의 것이다. 가짜 시계가 선 동안 실제 시간만큼 기다릴 때 쓴다. */
 const realSetTimeout = globalThis.setTimeout;
 const sleepReal = (ms: number): Promise<void> => new Promise((resolve) => realSetTimeout(resolve, ms));
@@ -482,7 +485,7 @@ describe("GA4 가 막힌 판", () => {
     expect(form, "초대 폼").not.toBeNull();
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     if (form !== null) {
-      fillForm(form, P2_INVITE_VALUES);
+      fillForm(form, P2_PRIME_INVITE_VALUES);
       fireEvent.submit(form);
     }
     // 서버 처리기는 실제 입출력으로 끝난다. 가짜 시계는 그동안 멈춰 두고 궁합이 생긴 뒤 이동 타이머가 걸리기를 실제 시간으로 기다린다.

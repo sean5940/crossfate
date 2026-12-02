@@ -29,7 +29,7 @@ beforeEach(() => {
   vi.stubEnv("GLOBAL_LAUNCH", "on");
   let seq = 0;
   saveReading.mockImplementation(async () => ({ id: `r${++seq}` }));
-  saveMatch.mockImplementation(async () => ({ id: "m1" }));
+  saveMatch.mockImplementation(async () => ({ kind: "created", matchId: "m1", partnerId: "r1" }));
   getRequestSmokeMarker.mockResolvedValue(null);
 });
 
@@ -60,8 +60,20 @@ describe("생년월일 제출", () => {
   it("영어 폼으로 궁합을 만들면 이동 경로가 /en/match/<id> 이다", async () => {
     const result = await submitMatch(form({ locale: "en", inviterId: "inv", date: "1992-11-03", time: "10:00" }));
 
-    expect(result).toEqual({ ok: true, id: "m1", path: "/en/match/m1" });
-    expect(saveMatch).toHaveBeenCalledWith("inv", "r1");
+    expect(result).toEqual({ ok: true, id: "m1", path: "/en/match/m1", created: true });
+    // 초대받은 사람의 결과와 궁합을 한 쓰기로 만든다. 입력 지문을 함께 넘긴다.
+    expect(saveMatch).toHaveBeenCalledTimes(1);
+    expect(saveMatch.mock.calls[0]?.[0]).toBe("inv");
+    expect(saveMatch.mock.calls[0]?.[1]).toMatchObject({ input: { date: "1992-11-03", time: "10:00" }, inputKey: expect.stringMatching(/^v1:[0-9a-f]{64}$/) });
+    expect(saveReading).not.toHaveBeenCalled();
+  });
+
+  it("같은 입력으로 이미 만든 궁합이면 created 거짓으로 그 궁합 경로를 돌려준다", async () => {
+    saveMatch.mockImplementation(async () => ({ kind: "existing", matchId: "m0" }));
+
+    const result = await submitMatch(form({ locale: "en", inviterId: "inv", date: "1992-11-03", time: "10:00" }));
+
+    expect(result).toEqual({ ok: true, id: "m0", path: "/en/match/m0", created: false });
   });
 
   it("초대한 쪽 아이디가 없으면 날짜가 맞아도 궁합을 만들지 않고 초대 오류를 낸다", async () => {
@@ -97,7 +109,7 @@ describe("생년월일 제출의 연기 테스트 표지", () => {
 
     await submitMatch(form({ ...fields, inviterId: "inv" }));
 
-    expect(saveReading).toHaveBeenCalledTimes(1);
-    expect(saveReading.mock.calls[0]?.[2]).toBe(marker);
+    expect(saveMatch).toHaveBeenCalledTimes(1);
+    expect((saveMatch.mock.calls[0]?.[1] as { marker?: unknown }).marker).toBe(marker);
   });
 });

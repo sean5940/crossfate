@@ -9,13 +9,14 @@ import { offersLunar } from "@/lib/geo/place";
 import { formatBirthDate, formatBirthTime } from "@/lib/inputFormat";
 import { AGE_LIMIT_OFF_UX_KEYS } from "@/server/age-gate/ux-key";
 
-import { useInjectedFormAction } from "./invite/InviteFormClient";
+import { epicI2RedoUxKey } from "./epic-20261104-i2-redo-ux-key";
+import { useInviteFormBinding } from "./invite/InviteFormClient";
 import { LoadingScreen } from "./LoadingScreen";
 import { BirthPlaceField } from "./place/BirthPlaceField";
 import { buttonPrimary, choice, field } from "./ui";
 
 interface Props {
-  /** 넘기지 않으면 감싼 `InviteFormClient` 가 건넨 제출 동작을 쓴다. */
+  /** 넘기지 않으면 감싼 `InviteFormClient` 가 건넨 제출 동작(`useInviteFormBinding`)을 쓴다. */
   action?: (prev: FormState, formData: FormData) => Promise<FormState>;
   submitLabel: string;
   /** 출생지에서 처음 골라 둘 나라. 페이지가 접속한 나라를 보고 정한다. */
@@ -43,6 +44,11 @@ interface Props {
    * 제출 결과의 오류 글이 이 글과 같으면 나이 거절로 보고 오류 문단에 나이 안내 Key 를 단다.
    */
   underAgeNotice?: string;
+  /**
+   * 저장소 오류나 연결 끊김으로 제출이 실패했을 때(`state.storeError`) 제출 버튼 앞에 띄울 글이다.
+   * 초대 폼만 넘긴다. 넘기지 않으면 알림을 그리지 않는다.
+   */
+  storeErrorText?: string;
 }
 
 export function BirthForm({
@@ -58,15 +64,16 @@ export function BirthForm({
   notice,
   minAge,
   underAgeNotice,
+  storeErrorText,
 }: Props) {
   const { locale, t: messages } = useI18n();
   const t = messages.birthForm;
-  const injected = useInjectedFormAction();
-  const run = action ?? injected;
+  const invite = useInviteFormBinding();
+  const run = action ?? invite?.action;
   if (!run) throw new Error("BirthForm 은 action 을 받거나 InviteFormClient 안에서 그려야 합니다");
   const dateRef = useRef<HTMLInputElement>(null);
   const timeRef = useRef<HTMLInputElement>(null);
-  const [state, formAction, pending] = useActionState<FormState, FormData>(
+  const [state, formAction, submitting] = useActionState<FormState, FormData>(
     async (prev, formData) => {
       const next = await run(prev, formData);
       // 틀린 칸만 비우고 그 칸으로 돌아간다. 나머지 입력은 그대로 둔다.
@@ -82,6 +89,8 @@ export function BirthForm({
     },
     {},
   );
+  // 초대 폼은 성공한 뒤 궁합 주소로 옮겨 가는 동안에도 기다리는 상태로 남는다. 다시 낼 수 없게 하려는 것이다.
+  const pending = submitting || (action === undefined && invite?.navigating === true);
   const [unknownTime, setUnknownTime] = useState(false);
   const [gender, setGender] = useState("");
   const [calendar, setCalendar] = useState("solar");
@@ -99,6 +108,8 @@ export function BirthForm({
       }}
       className="mt-8 space-y-6"
       data-ux-key={uxKeys?.form}
+      // 기다리는 동안만 단다. 기본 상태 HTML 에는 속성이 없다.
+      aria-busy={pending ? true : undefined}
     >
       {heading}
       {summary}
@@ -121,6 +132,7 @@ export function BirthForm({
             required
             maxLength={14}
             autoComplete="off"
+            readOnly={pending}
             onBlur={(e) => {
               // 칸을 벗어난 뒤에만 다듬는다. 첫 렌더 값은 서버와 같다.
               e.currentTarget.value = formatBirthDate(e.currentTarget.value);
@@ -248,6 +260,7 @@ export function BirthForm({
           inputMode="numeric"
           maxLength={8}
           autoComplete="off"
+          readOnly={pending}
           onBlur={(e) => {
             e.currentTarget.value = formatBirthTime(e.currentTarget.value);
           }}
@@ -281,6 +294,7 @@ export function BirthForm({
           type="text"
           maxLength={12}
           autoComplete="off"
+          readOnly={pending}
           className={`mt-2 ${field} px-4 text-[15px]`}
           placeholder={t.nicknamePlaceholder}
         />
@@ -299,7 +313,18 @@ export function BirthForm({
 
       {notice}
 
-      {/* 안내 전문 바로 다음 형제가 제출 버튼이어야 해서 숨은 칸과 대기 표시는 버튼 뒤에 둔다. */}
+      {/* 저장 실패 알림은 제출 버튼 바로 앞에 둔다. 다시 누를 버튼 곁에서 읽히게 하려는 것이다. */}
+      {state.storeError && storeErrorText !== undefined && (
+        <p
+          role="alert"
+          data-ux-key={epicI2RedoUxKey("03", "submit_error")}
+          className="text-[14px] font-semibold leading-relaxed text-[var(--color-split)]"
+        >
+          {storeErrorText}
+        </p>
+      )}
+
+      {/* 안내 전문 바로 다음 형제가 제출 버튼이어야 해서 숨은 칸과 대기 표시는 버튼 뒤에 둔다. 저장 실패 알림만 그 사이에 든다. */}
       <button
         type="submit"
         disabled={pending}
