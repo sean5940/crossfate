@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-12-01
 last-reviewed: 2026-12-01
-status: todo
+status: done
 epic-key: auto-deploy-s6-i2-redo
 task-id: TASK-0a
 deps: []
@@ -18,6 +18,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-auto-deploy-s6-i2-redo-TASK-0a-f25c28deb481
 ---
 
 # TASK-0a: ADR-0058 6절의 새 심볼과 바뀐 심볼을 스텁으로 두고 여러 task 가 함께 쓰는 상수와 시험 세계는 실제로 채우며 ADR N절 확인 항목을 적는다

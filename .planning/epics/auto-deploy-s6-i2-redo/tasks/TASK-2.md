@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-12-01
 last-reviewed: 2026-12-01
-status: todo
+status: done
 epic-key: auto-deploy-s6-i2-redo
 task-id: TASK-2
 deps: [TASK-0m]
@@ -21,6 +21,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-auto-deploy-s6-i2-redo-TASK-2-982ff07a44eb
 ---
 
 # TASK-2: Cloudflare 어댑터에 권한 확인과 배포 목록을 채우고 CLI 가 --epic·--env 를 받아 실제 git·GA4 의존과 --record 새 칸을 잇는다

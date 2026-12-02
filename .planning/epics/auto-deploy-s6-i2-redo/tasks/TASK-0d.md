@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-12-01
 last-reviewed: 2026-12-01
-status: todo
+status: done
 epic-key: auto-deploy-s6-i2-redo
 task-id: TASK-0d
 deps: [TASK-0a]
@@ -21,6 +21,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-auto-deploy-s6-i2-redo-TASK-0d-47c04c683bc3
 ---
 
 # TASK-0d: 테스트 계획의 자동 TC 열넷을 인수 테스트로 쓰고 env 시험을 두며 앞 증분 인수 TC 둘의 깨질 단언을 미리 푼다
@@ -64,3 +65,9 @@ superseded-by: null
 - 앞 증분 TC 둘을 고치는 까닭: 테스트 계획 5절은 「그 동작을 바꾸는 task 가 같은 PR 에서 기대값을 고친다」 고 적었지만 그 task 는 엔지니어라 QA 소유 경로를 고치면 `scope_violation` 이다. 그래서 바뀐 동작 전후 모두에서 서는 꼴로 이 task 가 먼저 고친다. 두 TC 는 앞 에픽 것이라 이 task 의 `authors` 에 넣지 않는다(red-first 판정 대상이 아니다).
 - 시험 세계가 TC 가 쓰는 옵션(`failRewindPoint`·`failMigration`·`smoke`·`prodStatus`·`whoami`·`configAccountId` 등)을 받지 않으면 진행한다. 그 TC 는 assertion 으로 red 가 되게 쓰고, 빠진 옵션을 PR 본문 「엔지니어 후속」 에 적는다(테스트 계획 1절 표가 정한 심볼 범위).
 - 남은 위험: TC-015 가 쓰는 결제 화면 진입점은 앞 증분 `test/acceptance/auto-deploy-s6/task3-checkout.test.tsx` 가 쓰던 꼴을 옮긴다. 진입점이 바뀌었으면 지금 Source 에서 같은 화면을 그리는 진입점을 쓰고 「판정 요약」 에 적는다.
+
+### blocked 사유 (2026-12-01)
+
+멈춘 이유: 워커가 런타임 도구(SDK·네트워크·권한)를 쓰지 못했거나 risk:high 검토에 필요한 교차 런타임을 쓸 수 없다 (`runtime_unavailable`)
+재개 조건: 런타임 환경을 고친 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=runtime_unavailable · 워커가 적은 이유: - green이 나오면 같은 브랜치로 PR을 엽니다. 본문은 구현 기록의 Notes 표를 쓰고 `Refs: TASK-auto-deploy-s6-i2-redo-0d` 줄을 둡니다. · 세션 3140d841-80bd-4c53-851d-9aa53305135b · 기록: ultra_run_one (2026-12-01)

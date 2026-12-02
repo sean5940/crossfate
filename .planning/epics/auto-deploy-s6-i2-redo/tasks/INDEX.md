@@ -3,7 +3,7 @@
 doc-type: task-index
 template-version: task-index/v1.0
 created: 2026-12-01
-last-reviewed: 2026-12-01
+last-reviewed: 2026-12-02
 status: active
 epic-key: auto-deploy-s6-i2-redo
 input-docs:
@@ -36,17 +36,17 @@ superseded-by: null
 상태·의존성·검증 항목 수는 각 `tasks/TASK-N.md`에서 파생된다. 표를 손으로 고치지 말고 task 파일을 고친 뒤 아래를 돌린다.
 
 ```bash
-python3 ~/.ai-config/scripts/task_index_sync.py sync auto-deploy-s6-i2-redo     # 세 컬럼을 task에 맞춘다
-python3 ~/.ai-config/scripts/task_index_sync.py verify auto-deploy-s6-i2-redo   # 어긋난 셀 0건이어야 한다
+~/.ai-config/rust-bin/aic-task-index-sync sync auto-deploy-s6-i2-redo     # 세 컬럼을 task에 맞춘다
+~/.ai-config/rust-bin/aic-task-index-sync verify auto-deploy-s6-i2-redo   # 어긋난 셀 0건이어야 한다
 ```
 
 | Task | 제목 | 상태 | 의존성 | 검증 항목 수 |
 |---|---|---|---|---|
-| [TASK-0a](./TASK-0a.md) | ADR-0058 6절의 새 심볼과 바뀐 심볼을 스텁으로 두고 여러 task 가 함께 쓰는 상수와 시험 세계는 실제로 채우며 ADR N절 확인 항목을 적는다 | todo | _N/A_ | 4 |
-| [TASK-0d](./TASK-0d.md) | 테스트 계획의 자동 TC 열넷을 인수 테스트로 쓰고 env 시험을 두며 앞 증분 인수 TC 둘의 깨질 단언을 미리 푼다 | todo | TASK-0a | 5 |
-| [TASK-0m](./TASK-0m.md) | 진입 웨이브(스텁·시험 세계·인수 테스트)가 epic root 에 머지된 것을 확인하는 머지 게이트 | todo | TASK-0a, TASK-0d | 2 |
-| [TASK-1](./TASK-1.md) | 실행기 부품(측정 보내기·병합 찾기·지우는 이관 판별·사전 점검 다섯 항목·감시 시간 제한)을 채우고 배포 차례 끝에 finishRelease 를 이어 실린 병합마다 기록과 리포트 줄을 낸다 | todo | TASK-0m | 5 |
-| [TASK-2](./TASK-2.md) | Cloudflare 어댑터에 권한 확인과 배포 목록을 채우고 CLI 가 --epic·--env 를 받아 실제 git·GA4 의존과 --record 새 칸을 잇는다 | todo | TASK-0m | 5 |
+| [TASK-0a](./TASK-0a.md) | ADR-0058 6절의 새 심볼과 바뀐 심볼을 스텁으로 두고 여러 task 가 함께 쓰는 상수와 시험 세계는 실제로 채우며 ADR N절 확인 항목을 적는다 | done | _N/A_ | 4 |
+| [TASK-0d](./TASK-0d.md) | 테스트 계획의 자동 TC 열넷을 인수 테스트로 쓰고 env 시험을 두며 앞 증분 인수 TC 둘의 깨질 단언을 미리 푼다 | done | TASK-0a | 5 |
+| [TASK-0m](./TASK-0m.md) | 진입 웨이브(스텁·시험 세계·인수 테스트)가 epic root 에 머지된 것을 확인하는 머지 게이트 | done | TASK-0a, TASK-0d | 2 |
+| [TASK-1](./TASK-1.md) | 실행기 부품(측정 보내기·병합 찾기·지우는 이관 판별·사전 점검 다섯 항목·감시 시간 제한)을 채우고 배포 차례 끝에 finishRelease 를 이어 실린 병합마다 기록과 리포트 줄을 낸다 | dropped | TASK-0m | 5 |
+| [TASK-2](./TASK-2.md) | Cloudflare 어댑터에 권한 확인과 배포 목록을 채우고 CLI 가 --epic·--env 를 받아 실제 git·GA4 의존과 --record 새 칸을 잇는다 | done | TASK-0m | 5 |
 
 ## 3. 실행 순서
 
@@ -104,6 +104,13 @@ TASK-0d(QA)가 자동 TC 열넷을 모두 쓴다. 모든 파일은 `test/accepta
 
 ## N. Notes
 
+- 2026-12-02 다시 계획(S4a 다시 열림, 반복 1). 입력 사본에 `findings/` 가 없다.
+  - 다시 열린 까닭: brief.md 의 S3 대상에 프로젝트 `DESIGN.md`(blob `7d659bb…`)가 들었다. 그 파일은 다른 에픽(epic-20261119-i4-redo S3)이 2026-12-02 에 고쳤다.
+  - 이 에픽의 상류는 그대로다. PRD·ADR-0058·analytics-spec·release.json·test-plan 의 blob 이 첫 계획의 context 사본 머리 해시와 같다. questions.md 는 여전히 비었다. 화면이 없어 DESIGN.md 변경이 task 에 닿지 않는다.
+  - 그래서 task 파일·context 사본을 고치지 않았다. task 본문은 박제다. 이 INDEX 의 상태 칸과 sync 명령 줄만 지금 파일에 맞췄다.
+  - 지금 상태: TASK-0a·0d·0m·2 는 done 이다. TASK-1 은 시간 상자가 2026-12-02 에 뺐다(dropped, N절 「시간 상자로 뺌」).
+  - TASK-1 몫을 새 task 로 다시 두지 않았다. 미룬 AC 001~007 은 미룸 기록(WVR `defer: timebox`)으로 S5 에서 제외로 세고 다음 증분 에픽이 맡는다(ADR-0053 시간 상자·다음 증분). 같은 에픽에 다시 두면 그 자름을 되돌린다.
+  - 커버리지 표는 첫 계획 그대로다. REQ-002~005 와 AC-001~007 의 V 는 dropped 인 TASK-1 에 남아 있다. S5 는 이 AC 를 미룸 기록으로 제외한다. S4b 에 남은 task 가 없다.
 - 첫 계획(S4a 반복 1). 입력 사본에 `findings/` 가 없어 직전 findings 는 없다. questions.md 는 비어 `[S3]` 질문이 없다. 앞 증분 Q-auto-deploy-s6-01·02 의 답 (나)·(나)를 PRD·ADR 이 그대로 잇는다.
 - TASK-0b 를 두지 않았다(ADR-0069). 인수 테스트는 TASK-0a(엔지니어)가 아니라 QA task TASK-0d 가 쓴다.
   - 이 저장소의 인수 시험 경로는 Product `pipeline.yaml` `owns.qa.source` 에 들어 엔지니어 PR 이 쓰면 `foreign_owned` 다. 앞 증분 auto-deploy-s6 와 같은 구성이다.

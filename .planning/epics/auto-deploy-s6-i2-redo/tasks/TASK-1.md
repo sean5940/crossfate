@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-12-01
 last-reviewed: 2026-12-01
-status: todo
+status: dropped
 epic-key: auto-deploy-s6-i2-redo
 task-id: TASK-1
 deps: [TASK-0m]
@@ -110,3 +110,8 @@ superseded-by: null
 - 남은 위험:
   - Measurement Protocol 응답은 몸통이 잘못돼도 2xx 다. 실제로 GA4 가 받았는지는 TC-016(배포 뒤)과 ADR-0058 N절 하네스 쪽 일 3 이 본다.
   - 운영 반영 관문(ADR-0058 N절 상류 확인 요청 1)이 이관 판을 사람 승인 뒤에 내면 그 병합의 `on_time` 은 `no` 다. 실행기 코드는 답과 상관없이 같다(`approvals` 는 하네스가 넘긴다).
+
+### 시간 상자로 뺌 (2026-12-02)
+
+사유: timebox. 증분 기한 2026-12-02T05:59:21+09:00 에 이 task 가 끝나지 않아 하네스가 계획에서 뺐다(dropped)
+다음 증분으로 미룬 AC: AC-auto-deploy-s6-i2-redo-001, AC-auto-deploy-s6-i2-redo-002, AC-auto-deploy-s6-i2-redo-003, AC-auto-deploy-s6-i2-redo-004, AC-auto-deploy-s6-i2-redo-005, AC-auto-deploy-s6-i2-redo-006, AC-auto-deploy-s6-i2-redo-007
