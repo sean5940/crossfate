@@ -39,6 +39,8 @@ superseded-by: null
 
 결정 기록: 앞 에픽 인수 시험 `test/acceptance/ad-open-global/task3-offer.test.tsx` 의 TC-ad-open-global-002 (1)이 광고 모드 서버 렌더에서 `watch_button` 을 단언했다. ADR-0061 2.2 는 첫 phase 를 `preparing` 으로 정해 이 단언이 낡았다. 직전 세션이 `needs_test_fix` 로 멈췄고 QA 시험 수정 task TASK-2(PR #990)가 이 가지에서 그 단언을 준비 중 안내로 고쳐 머지했다. 머지 뒤 위 재검증 줄대로 V1~V7 을 다시 확인했다.
 
+- 결정 기록 (2026-12-02, 하네스): `test/acceptance/ad-open-global/task3-offer.test.tsx` 은 낡았거나 테스트 계획과 달라 이 task 구현 위에서 red 였다. 엔지니어 쓰기 범위 밖이라 이 PR 에서 바꾸지 않았고 QA 시험 수정 task TASK-2(PR #990)가 테스트 계획대로 고쳐 에픽 브랜치에 머지했다. 이 브랜치에 에픽 브랜치를 합쳤고 V 판정은 합친 코드에서 다시 돈 검증 결과를 따른다 <!-- test-fix: TASK-2 -->
+
 ## N. Notes
 
 - 직전 세션(125e2fc8)이 구현 커밋 넷을 남기고 구현 문서 없이 멈췄다. 이 문서는 재개 세션이 커밋과 게이트 결과로 다시 썼다. graphify·revert-to-red 칸은 그 세션의 기록이 남지 않아 비워 두지 않고 그 사실을 적었다.
