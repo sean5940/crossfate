@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-15
 last-reviewed: 2026-11-15
-status: todo
+status: done
 epic-key: type-intro-pages-32
 task-id: TASK-0m
 deps: [TASK-0a, TASK-0d]
@@ -16,6 +16,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: gate-type-intro-pages-32-TASK-0m
 ---
 
 # TASK-0m: 진입 웨이브(스텁·인수 테스트·시험 환경과 앞 에픽 시험 맞춤)가 epic root 에 머지된 것을 확인하는 머지 게이트

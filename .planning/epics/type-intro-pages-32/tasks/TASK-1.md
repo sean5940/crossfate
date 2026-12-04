@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-15
 last-reviewed: 2026-11-15
-status: todo
+status: done
 epic-key: type-intro-pages-32
 task-id: TASK-1
 deps: [TASK-0m]
@@ -20,6 +20,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-type-intro-pages-32-TASK-1-fbea56595d92
 ---
 
 # TASK-1: 유형 계산을 날짜 범위에 돌려 네 체계 값과 생년월일 예시를 뽑은 생성 파일과 32 유형 문구를 만들고, 한국어 유형 페이지를 네 체계 절·예시·FAQ·버튼 셋·메타·이벤트로 다시 그린다
@@ -63,3 +64,9 @@ superseded-by: null
 - ADR-0033(`computePillars`)·ADR-0034(`pathGroupOf`)·ADR-0035(`omikuji`)는 이 epic root base(main `521b13f5`)에 없다. 이 task 가 도는 사이 main 에 들어와 epic root 를 rebase 하면 생성 파일과 바뀐 유형 풀이를 다시 만든다(ADR-0032 2.1 「ADR-0033 과의 순서」).
 - 렌더 스냅숏: 이 task 가 한국어 유형 페이지를 다시 그리면 seo-geo-aeo 한국어 유형 본문 골든 32개가 바뀐다. 그 골든은 QA 소유 경로라 이 task 범위에 두지 않았다(S4a 반복 1 findings `task_path_foreign`). Product `pipeline.yaml` `owns.qa.snapshots` 에 그 골든 glob 이 더해져 있으면 이 PR 에서 `-u` 로 한국어 `type-*` 32개만 다시 뽑는다(ADR-0054). 더해져 있지 않으면 골든을 고치지 않고 PR 본문에 실패 개수를 적는다. 그 뒤 처리는 하네스 시험 수정 경로가 맡는다(INDEX N절).
 - 남은 위험: 네 체계 값의 표기(특히 `사수자리`·`궁수자리`)가 TC 상수와 다르면 TASK-0a 기록대로 시험 상수가 맞춰져 있어야 한다. 어긋나 있으면 시험을 고치지 않고 `needs_test_fix` 로 멈춘다.
+
+### blocked 사유 (2026-11-15)
+
+멈춘 이유: 워커가 런타임 도구(SDK·네트워크·권한)를 쓰지 못했거나 risk:high 검토에 필요한 교차 런타임을 쓸 수 없다 (`runtime_unavailable`)
+재개 조건: 런타임 환경을 고친 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=runtime_unavailable · 워커가 적은 이유: 멈춘 이유: 생성 파일(7,889줄) 커밋을 커밋 규모 가드가 막았고 생성물 예외 `SKIP_SIZE_GUARD=1 git commit` 과 `node apps/web/scripts/content/build-type-profiles.ts` 가 무인 권한에서 거부됨 · 세션 97eca6b4-c63f-44b0-8af2-4551b2546fe3 · 기록: ultra_run_one (2026-11-15)

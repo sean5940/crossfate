@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-15
 last-reviewed: 2026-11-15
-status: todo
+status: done
 epic-key: type-intro-pages-32
 task-id: TASK-0a
 deps: []
@@ -18,6 +18,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-type-intro-pages-32-TASK-0a-7194ea5b4f26
 ---
 
 # TASK-0a: ADR-0032 6절 새 심볼을 스텁으로 두고 여러 task 가 함께 쓰는 상수·경로 함수·허브 링크는 실제로 채우며, ADR-0032 N절 확인 항목을 Source 에서 확인해 적는다

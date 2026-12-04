@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-15
 last-reviewed: 2026-11-15
-status: todo
+status: done
 epic-key: type-intro-pages-32
 task-id: TASK-2
 deps: [TASK-0m]
@@ -20,6 +20,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-type-intro-pages-32-TASK-2-e80d9a30f8b3
 ---
 
 # TASK-2: 한국어 유형 목록 허브 `/type` 을 공개 페이지 등록표 항목 `type_index` 로 더해 32 유형으로 잇고, 한국어 홈의 해설 글 모음 링크 바로 다음에 허브 링크를 둔다
@@ -60,3 +61,17 @@ superseded-by: null
 - seo-geo-aeo 본문 골든에 홈 파일이 없다(한국어 본문 골든은 유형·체계 해설·비교뿐). 그래서 홈 링크로 다시 뽑을 골든이 없다. 이 task 는 인수 시험 경로(QA 소유)를 고치지 않는다.
 - 허브가 등록표에 들면 TASK-0d 가 맞춘 seo-geo-aeo 허브 수 단언이 green 으로 돌아온다.
 - 남은 위험: 홈 링크를 둔 뒤 앞 에픽 홈 시험이 빨개지면 기대값을 고치지 않고 `BLOCK_REASON=spec_gap` 으로 멈춘다(CR 로 AC-type-intro-pages-32-006 에 올린다, ADR-0032 2.7).
+
+### blocked 사유 (2026-11-15)
+
+멈춘 이유: 구현은 끝났는데 QA 소유 시험이 낡았거나 테스트 계획과 다르거나 ADR 대로 바꾼 이름을 아직 써서 그 시험을 고쳐야 통과한다(워커가 밝혔거나 검증이 래칫 red 를 그렇게 다시 읽었다) (`needs_test_fix`)
+재개 조건: QA 시험 수정 task 가 원 task PR 가지에서 시험을 고쳐 그 가지에 머지하면 하네스가 in_progress 로 돌리고 고아 복구가 다시 검증한다(pipeline.yaml test_fix: auto). 꺼져 있었으면 `sdlc model-config-set test_fix auto` 로 켠 뒤 `sdlc model-task-unblock <epic> <task>` 를 부르면 미룬 요청으로 시험 수정 task 를 연다
+근거: 워커 마커 BLOCK_REASON=needs_test_fix · 워커가 적은 이유: 멈춘 이유: 구현은 끝났고 QA 소유 인수 시험 TC-005 의 경로 집합 기대값만 고치면 된다 · 세션 983404af-861c-4f51-8c2b-5517c5d6c9bb · 기록: ultra_run_one (2026-11-15)
+
+### 시험 수정 요청 (2026-11-15)
+
+QA 시험 수정 task TASK-3 를 만들었다. 대상: `integration_test/acceptance/type-intro-pages-32/task2-hub.test.ts`. 그 PR 은 이 task PR 가지 `feat/type-intro-pages-32-TASK-2` 로 올라간다. 머지되면 하네스가 이 task 를 in_progress 로 돌리고 고아 복구가 다시 검증한다.
+
+### 시험 수정 머지 (2026-11-15, TASK-3)
+
+QA 시험 수정 task TASK-3 PR #577 가 에픽 브랜치에 머지됐다. 하네스가 이 task 를 in_progress 로 돌렸고 고아 복구가 에픽 브랜치를 이 PR 에 합친 뒤 구현 문서에 결정 기록 줄을 더하고 다시 검증한다.

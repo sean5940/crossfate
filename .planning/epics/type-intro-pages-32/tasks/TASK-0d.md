@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-15
 last-reviewed: 2026-11-15
-status: todo
+status: done
 epic-key: type-intro-pages-32
 task-id: TASK-0d
 deps: [TASK-0a]
@@ -22,6 +22,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-type-intro-pages-32-TASK-0d-bf6b041b7a29
 ---
 
 # TASK-0d: 테스트 계획의 TC 아홉을 인수 테스트로 쓰고 시험 환경을 확인하는 env 시험을 두며, 허브·유형 FAQ 로 바뀔 seo-geo-aeo 인수 시험의 기대값과 한국어 유형 본문 골든을 맞춘다

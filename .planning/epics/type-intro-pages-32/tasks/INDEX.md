@@ -43,6 +43,7 @@ python3 ~/.ai-config/scripts/task_index_sync.py verify type-intro-pages-32   # �
 | [TASK-0m](./TASK-0m.md) | 진입 웨이브(스텁·인수 테스트·시험 환경과 앞 에픽 시험 맞춤)가 epic root 에 머지된 것을 확인하는 머지 게이트 | todo | TASK-0a, TASK-0d | 2 |
 | [TASK-1](./TASK-1.md) | 유형 계산을 날짜 범위에 돌려 네 체계 값과 생년월일 예시를 뽑은 생성 파일과 32 유형 문구를 만들고, 한국어 유형 페이지를 네 체계 절·예시·FAQ·버튼 셋·메타·이벤트로 다시 그린다 | todo | TASK-0m | 5 |
 | [TASK-2](./TASK-2.md) | 한국어 유형 목록 허브 `/type` 을 공개 페이지 등록표 항목 `type_index` 로 더해 32 유형으로 잇고, 한국어 홈의 해설 글 모음 링크 바로 다음에 허브 링크를 둔다 | todo | TASK-0m | 5 |
+| [TASK-3](./TASK-3.md) | TASK-2 을 막은 시험 고치기(시험 수정) | todo | _N/A_ | 3 |
 
 ## 3. 실행 순서
 
