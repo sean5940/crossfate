@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-03
 last-reviewed: 2026-11-03
-status: todo
+status: done
 epic-key: epic-20261102
 task-id: TASK-8
 deps: [TASK-0m, TASK-4, TASK-7]
@@ -21,6 +21,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-epic-20261102-TASK-8-ee2f6c68f8d5
 ---
 
 # TASK-8: 배포 체크리스트에 배포 전 확인 여섯·운영 배포 D·배포 뒤 확인·환불 다툼 문의 주간 기록·접힘 되돌림 F·판정 기간 끝 합계 항목을 두고 접힘 되돌림 커밋 둘을 적는다

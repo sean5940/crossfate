@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-03
 last-reviewed: 2026-11-03
-status: todo
+status: done
 epic-key: epic-20261102
 task-id: TASK-5
 deps: [TASK-0m, TASK-2, TASK-3, TASK-4]
@@ -21,6 +21,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-epic-20261102-TASK-5-a154445f0ddb
 ---
 
 # TASK-5: 결제 화면이 그려질 때 checkout_view 를, 동의 칸을 통과해 결제창을 열기 직전에 purchase_button_click 을 보내고 GA4 가 막혀도 결제창 열기를 300ms 안에 이어간다

@@ -43,17 +43,17 @@ python3 ~/.ai-config/scripts/task_index_sync.py verify epic-20261102   # 어긋�
 
 | Task | 제목 | 상태 | 의존성 | 검증 항목 수 |
 |---|---|---|---|---|
-| [TASK-0a](./TASK-0a.md) | ADR-0023·0024 6절의 새 심볼과 시험 진입점을 타입 기본값 스텁으로 두고 ADR N절이 TASK-0a 에 맡긴 Source 대응을 적는다 | todo | _N/A_ | 5 |
-| [TASK-0b](./TASK-0b.md) | 테스트 계획의 자동 TC 36개와 골든 파일을 인수 테스트로 쓰고 open-to-unlock 결제 화면 인수 시험을 새 배치로 고쳐 TASK-0a 스텁 대상에서 assertion 으로 실패하는지 확인한다 | todo | TASK-0a, TASK-0d | 5 |
-| [TASK-0d](./TASK-0d.md) | epic-20261102 TC 가 함께 쓸 Key 상수·문구 기대값·결과 수 원천 대역·GA4 요청 세기·동의 감쌈·결제 흐름 대역을 QA 경로 지원 모듈에 두고 이 저장소에서 서는지 확인한다 | todo | TASK-0a | 5 |
-| [TASK-0m](./TASK-0m.md) | 진입 웨이브(스텁·인수 테스트·테스트 환경)가 epic root 에 머지된 것을 확인하는 머지 게이트 | todo | TASK-0a, TASK-0b, TASK-0d | 2 |
-| [TASK-1](./TASK-1.md) | 메인이 서버 렌더 때 결과 수를 500ms 상한·10분 캐시로 읽어 기능 카드 목록(ko 셋, en 둘)과 함께 그린다 | todo | TASK-0m | 4 |
-| [TASK-2](./TASK-2.md) | 지표 이벤트를 trackEvent·trackEventThen 한 곳에서 동의·허용 매개변수·주소 지우기를 거쳐 보내고 메인이 home_view 와 카드 누름 home_card_click 을 이동 전에 낸다 | todo | TASK-0m, TASK-1 | 4 |
-| [TASK-3](./TASK-3.md) | 그룹·궁합 카드의 시작 표시를 주소 인자 start 로 생년월일 입력의 숨은 칸과 결과 주소까지 넘기고 결과 화면이 기존 자리를 시작 자리로 감싸 제목에 포커스를 둔 뒤 주소에서 지운다 | todo | TASK-0m, TASK-2 | 5 |
-| [TASK-4](./TASK-4.md) | 결제 화면이 청약철회 안내를 두 문장으로 나눠 제한 사실 문장과 동의 칸을 결제 버튼 바로 앞 접힘 밖에 두고 나머지 안내를 접힌 결제 전 안내와 환불 정책 링크로 보낸다 | todo | TASK-0m | 5 |
-| [TASK-5](./TASK-5.md) | 결제 화면이 그려질 때 checkout_view 를, 동의 칸을 통과해 결제창을 열기 직전에 purchase_button_click 을 보내고 GA4 가 막혀도 결제창 열기를 300ms 안에 이어간다 | todo | TASK-0m, TASK-2, TASK-3, TASK-4 | 4 |
-| [TASK-6](./TASK-6.md) | 루트 레이아웃이 분석 쿠키 동의 띠와 쿠키 설정 링크를 그려 허용했을 때만 GA4 를 불러오고 선택을 쿠키 analytics_consent 에 180일 저장하며 거두면 수집을 멈추고 _ga 쿠키를 지운다 | todo | TASK-0m, TASK-2, TASK-3, TASK-5 | 5 |
-| [TASK-7](./TASK-7.md) | 한국어·영어 개인정보처리방침 본문 끝에 Google Analytics 항목 한 절과 개정 시행일을 끼우고 보유 기간 문구를 GA4_DATA_RETENTION_MONTHS 상수에서 만든다 | todo | TASK-0m, TASK-6 | 5 |
+| [TASK-0a](./TASK-0a.md) | ADR-0023·0024 6절의 새 심볼과 시험 진입점을 타입 기본값 스텁으로 두고 ADR N절이 TASK-0a 에 맡긴 Source 대응을 적는다 | done | _N/A_ | 5 |
+| [TASK-0b](./TASK-0b.md) | 테스트 계획의 자동 TC 36개와 골든 파일을 인수 테스트로 쓰고 open-to-unlock 결제 화면 인수 시험을 새 배치로 고쳐 TASK-0a 스텁 대상에서 assertion 으로 실패하는지 확인한다 | done | TASK-0a, TASK-0d | 5 |
+| [TASK-0d](./TASK-0d.md) | epic-20261102 TC 가 함께 쓸 Key 상수·문구 기대값·결과 수 원천 대역·GA4 요청 세기·동의 감쌈·결제 흐름 대역을 QA 경로 지원 모듈에 두고 이 저장소에서 서는지 확인한다 | done | TASK-0a | 5 |
+| [TASK-0m](./TASK-0m.md) | 진입 웨이브(스텁·인수 테스트·테스트 환경)가 epic root 에 머지된 것을 확인하는 머지 게이트 | done | TASK-0a, TASK-0b, TASK-0d | 2 |
+| [TASK-1](./TASK-1.md) | 메인이 서버 렌더 때 결과 수를 500ms 상한·10분 캐시로 읽어 기능 카드 목록(ko 셋, en 둘)과 함께 그린다 | done | TASK-0m | 4 |
+| [TASK-2](./TASK-2.md) | 지표 이벤트를 trackEvent·trackEventThen 한 곳에서 동의·허용 매개변수·주소 지우기를 거쳐 보내고 메인이 home_view 와 카드 누름 home_card_click 을 이동 전에 낸다 | done | TASK-0m, TASK-1 | 4 |
+| [TASK-3](./TASK-3.md) | 그룹·궁합 카드의 시작 표시를 주소 인자 start 로 생년월일 입력의 숨은 칸과 결과 주소까지 넘기고 결과 화면이 기존 자리를 시작 자리로 감싸 제목에 포커스를 둔 뒤 주소에서 지운다 | done | TASK-0m, TASK-2 | 5 |
+| [TASK-4](./TASK-4.md) | 결제 화면이 청약철회 안내를 두 문장으로 나눠 제한 사실 문장과 동의 칸을 결제 버튼 바로 앞 접힘 밖에 두고 나머지 안내를 접힌 결제 전 안내와 환불 정책 링크로 보낸다 | done | TASK-0m | 5 |
+| [TASK-5](./TASK-5.md) | 결제 화면이 그려질 때 checkout_view 를, 동의 칸을 통과해 결제창을 열기 직전에 purchase_button_click 을 보내고 GA4 가 막혀도 결제창 열기를 300ms 안에 이어간다 | done | TASK-0m, TASK-2, TASK-3, TASK-4 | 4 |
+| [TASK-6](./TASK-6.md) | 루트 레이아웃이 분석 쿠키 동의 띠와 쿠키 설정 링크를 그려 허용했을 때만 GA4 를 불러오고 선택을 쿠키 analytics_consent 에 180일 저장하며 거두면 수집을 멈추고 _ga 쿠키를 지운다 | done | TASK-0m, TASK-2, TASK-3, TASK-5 | 5 |
+| [TASK-7](./TASK-7.md) | 한국어·영어 개인정보처리방침 본문 끝에 Google Analytics 항목 한 절과 개정 시행일을 끼우고 보유 기간 문구를 GA4_DATA_RETENTION_MONTHS 상수에서 만든다 | done | TASK-0m, TASK-6 | 5 |
 | [TASK-8](./TASK-8.md) | 배포 체크리스트에 배포 전 확인 여섯·운영 배포 D·배포 뒤 확인·환불 다툼 문의 주간 기록·접힘 되돌림 F·판정 기간 끝 합계 항목을 두고 접힘 되돌림 커밋 둘을 적는다 | todo | TASK-0m, TASK-4, TASK-7 | 4 |
 
 ## 3. 실행 순서

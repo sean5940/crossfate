@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-03
 last-reviewed: 2026-11-03
-status: todo
+status: done
 epic-key: epic-20261102
 task-id: TASK-0a
 deps: []
@@ -22,6 +22,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-epic-20261102-TASK-0a-d28074b5a056
 ---
 
 # TASK-0a: ADR-0023·0024 6절의 새 심볼과 시험 진입점을 타입 기본값 스텁으로 두고 ADR N절이 TASK-0a 에 맡긴 Source 대응을 적는다

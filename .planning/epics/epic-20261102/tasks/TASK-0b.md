@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-03
 last-reviewed: 2026-11-03
-status: todo
+status: done
 epic-key: epic-20261102
 task-id: TASK-0b
 deps: [TASK-0a, TASK-0d]
@@ -22,6 +22,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-epic-20261102-TASK-0b-7bb48e5d1d63
 ---
 
 # TASK-0b: 테스트 계획의 자동 TC 36개와 골든 파일을 인수 테스트로 쓰고 open-to-unlock 결제 화면 인수 시험을 새 배치로 고쳐 TASK-0a 스텁 대상에서 assertion 으로 실패하는지 확인한다
@@ -61,3 +62,21 @@ superseded-by: null
 - 결제 버튼을 누르는 TC(019·020·024·025·027·030·032·035·036·038)는 `checkoutFlowScreenElement` 를 쓴다. TASK-0a 대응표가 그 진입점이 운영 `CheckoutPayFlow` 를 그리지 않는다고 적으면 그 대응표의 진입점으로 바꾸고 PR 본문에 적는다(테스트 계획 N절 2).
 - TC-epic-20261102-014 와 017 은 골든과 같은 글을 보지만 새 Key·새 심볼에 기대어 스텁에서 red 다(테스트 계획 N절 6). 018·019·020 은 이 에픽 새 심볼을 쓰지 않아야 green 으로 선다. 그 셋에 새 심볼을 import 하지 않는다.
 - open-to-unlock 시험 고침을 이 task 에 둔 까닭은 INDEX N절 상류 확인 요청 2 다. ADR-0023 2.4 와 ADR-0025 2절은 접힘 구현(TASK-4)과 이 고침을 한 PR 에 두라고 했지만 그 시험 파일은 QA 쓰기 범위(`test/acceptance/**`)이고 TASK-4 는 엔지니어 task 라 한 PR 에 담을 수 없다. 그래서 고침을 이 PR 의 따로 된 커밋 하나에 두어 접힘을 되돌릴 때 TASK-4 머지 커밋과 이 커밋을 함께 revert 하게 한다.
+
+### blocked 사유 (2026-11-03)
+
+멈춘 이유: 메인 루트 설정으로 다시 돌린 게이트가 red 다 (`gate_red`)
+재개 조건: 게이트 red 원인을 고친 커밋을 PR 브랜치에 올린 뒤 todo 로 되돌린다
+근거: PR #337 (https://github.com/sean5940/crossfate/pull/337) · head 60c685f · 게이트: GATE_VERIFY_RESULT=red checks=5 sha=60c685f9 tree=ef6c77782f8ee5e1a2ae3ea4d0e9a63ec4e73d0a tests=unset · 검증: ultra_verify (2026-11-03)
+
+### blocked 사유 (2026-11-03)
+
+멈춘 이유: 메인 루트 설정으로 다시 돌린 게이트가 red 다 (`gate_red`)
+재개 조건: 게이트 red 원인을 고친 커밋을 PR 브랜치에 올린 뒤 todo 로 되돌린다
+근거: PR #337 (https://github.com/sean5940/crossfate/pull/337) · head 60c685f · 게이트: GATE_VERIFY_RESULT=red checks=5 sha=60c685f9 tree=ef6c77782f8ee5e1a2ae3ea4d0e9a63ec4e73d0a tests=unset · 검증: ultra_verify (2026-11-03)
+
+### blocked 사유 (2026-11-03)
+
+멈춘 이유: 독립 검토의 차단 finding 이 반증에서 살아남았다 (`review_block`)
+재개 조건: 원장 task_verify_blocked 행과 판정 캐시의 차단을 고친 커밋을 올린 뒤 todo 로 되돌린다
+근거: PR #337 · head 60c685f · review: {"cached": false, "fallback": "same_runtime", "independence": "process-only", "manifest_sha": "df23e94b957f74c07b5684111b5c5b8086fa5a44da68bdc218b9ecdb1ff25986", "ok": false, "producer": "claude", "producer_source": "actual", "reason": "review_block", "risk": "medium", "runtime": "claude", "slots": ["review/build/s1", "refute/build/0b7276cc306a"], "survivors": ["TASK-epic-20261102-0b|build-enginee… · 검증: sdlc_task_verify (2026-11-03)

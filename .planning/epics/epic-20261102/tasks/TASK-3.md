@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-03
 last-reviewed: 2026-11-03
-status: todo
+status: done
 epic-key: epic-20261102
 task-id: TASK-3
 deps: [TASK-0m, TASK-2]
@@ -21,6 +21,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-epic-20261102-TASK-3-31650e45b124
 ---
 
 # TASK-3: 그룹·궁합 카드의 시작 표시를 주소 인자 start 로 생년월일 입력의 숨은 칸과 결과 주소까지 넘기고 결과 화면이 기존 자리를 시작 자리로 감싸 제목에 포커스를 둔 뒤 주소에서 지운다

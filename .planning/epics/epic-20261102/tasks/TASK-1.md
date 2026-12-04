@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-03
 last-reviewed: 2026-11-03
-status: todo
+status: done
 epic-key: epic-20261102
 task-id: TASK-1
 deps: [TASK-0m]
@@ -21,6 +21,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-epic-20261102-TASK-1-bf826f0dfe9a
 ---
 
 # TASK-1: 메인이 서버 렌더 때 결과 수를 500ms 상한·10분 캐시로 읽어 기능 카드 목록(ko 셋, en 둘)과 함께 그린다
@@ -60,3 +61,27 @@ superseded-by: null
 - 메인은 지금도 `await connection()` 으로 요청마다 그린다. `dynamic = 'force-dynamic'` 을 더해도 정적→동적 비용은 새로 생기지 않는다(`context/TASK-0a.md` 5절).
 - TC-epic-20261102-003(개인 운세 카드 누름 → 생년월일 입력)은 카드 누름 처리(TASK-2)와 `02.intent_form` 감쌈(TASK-3)이 있어야 서서 TASK-3 이 V 로 둔다. TC-022·023(이벤트)은 TASK-2 다.
 - 결과 수 줄의 숫자만 주 행동 색·굵게이고 문장은 본문 크기다(UXDR-0019). 큰 숫자 히어로로 만들지 않는다.
+
+### blocked 사유 (2026-11-03)
+
+멈춘 이유: 워커가 사람 판단이 필요하다고 멈췄다 (`needs_human`)
+재개 조건: 워커 로그·PR 본문에 남긴 질문의 답을 정한 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=needs_human · 워커가 적은 이유: 메인 첫 h1 변경으로 앞 에픽 영어 공개 페이지 시험 TC-seo-geo-aeo-057 이 깨져 시험 수정과 home.title 변경 중 사람 결정이 필요함 · 세션 cfb655ce-99f5-46fd-8b8a-0ff6ce84d0c0 · 기록: ultra_run_one (2026-11-03)
+
+### blocked 사유 (2026-11-03)
+
+멈춘 이유: PR 이 이 task 역할의 소유 범위 밖이나 다른 역할 소유 경로를 바꿨다(또는 세션이 메인 체크아웃·상태를 바꿨다) (`scope_violation`)
+재개 조건: 범위 밖 변경을 PR 에서 빼거나 소유 역할의 task 로 옮긴 뒤 todo 로 되돌린다
+근거: PR #338 · head 8a47371 · scope: {"git_only": [], "own": [".planning/epics/epic-20261102/impl/TASK-1.md"], "partial": true, "paths": 9, "role": "engineer", "violations": [{"kind": "foreign_owned", "path": "integration_test/acceptance/seo-geo-aeo/english-public.test.ts", "repo": "source"}]} · 검증: sdlc_task_verify (2026-11-03)
+
+### blocked 사유 (2026-11-03)
+
+멈춘 이유: 독립 검토의 차단 finding 이 반증에서 살아남았다 (`review_block`)
+재개 조건: 원장 task_verify_blocked 행과 판정 캐시의 차단을 고친 커밋을 올린 뒤 todo 로 되돌린다
+근거: PR #338 · head 0ec37be · review: {"cached": false, "fallback": "same_runtime", "independence": "process-only", "manifest_sha": "eaaeb64c249e30c4ae67cba324f8cf52031e7087135b57eabe9151439327064f", "ok": false, "producer": "claude", "producer_source": "actual", "reason": "review_block", "risk": "high", "runtime": "claude", "slots": ["review/build/s1"], "survivors": [], "verdict": "impossible"} · 검증: sdlc_task_verify (2026-11-03)
+
+### blocked 사유 (2026-11-03)
+
+멈춘 이유: PR head 가 worktree HEAD 와 다르다(push 안 한 커밋이 있거나 PR 이 다른 커밋을 가리킨다) (`head_mismatch`)
+재개 조건: PR head 와 worktree HEAD 를 맞춘 뒤 todo 로 되돌린다
+근거: PR #338 (https://github.com/sean5940/crossfate/pull/338) · PR head 0ec37be · worktree HEAD bf826f0 · 검증: ultra_verify (2026-11-03)

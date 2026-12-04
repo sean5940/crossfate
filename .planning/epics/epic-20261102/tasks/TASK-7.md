@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-03
 last-reviewed: 2026-11-03
-status: todo
+status: done
 epic-key: epic-20261102
 task-id: TASK-7
 deps: [TASK-0m, TASK-6]
@@ -22,6 +22,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-epic-20261102-TASK-7-aed59ead3db9
 ---
 
 # TASK-7: 한국어·영어 개인정보처리방침 본문 끝에 Google Analytics 항목 한 절과 개정 시행일을 끼우고 보유 기간 문구를 GA4_DATA_RETENTION_MONTHS 상수에서 만든다
@@ -60,3 +61,13 @@ superseded-by: null
 - stack_references: ~/.ai-config/stacks/nextjs/*.md, ~/.ai-config/references/ui-quality.md
 - risk high: 법정 고지 문서(개인정보처리방침)를 바꾼다. 문구는 UX-epic-20261102-06 3절 정본 그대로 옮기고 새로 쓰지 않는다.
 - 보유 기간 문구와 GA4 속성 실제 보존 기간의 대조는 ADR-0025 배포 전 확인 1·3(TASK-8 체크리스트)이 맡는다.
+
+### blocked 사유 (2026-11-03)
+
+멈춘 이유: 워커가 구현을 끝냈는데 QA 소유 시험이 낡았거나 테스트 계획과 달라 그 시험을 고쳐야 통과한다고 멈췄다 (`needs_test_fix`)
+재개 조건: QA 시험 수정 task 의 PR 이 에픽 브랜치에 머지되면 하네스가 in_progress 로 돌리고 고아 복구가 다시 검증한다(pipeline.yaml test_fix: auto). 꺼져 있으면 시험을 에픽 브랜치에서 고친 뒤 in_progress 로 돌려 task_verify 로 다시 검증한다
+근거: 워커 마커 BLOCK_REASON=needs_test_fix · 워커가 적은 이유: 구현은 끝났고 QA 소유 시험 TC-039 의 대소문자 단언만 고치면 됨 · 세션 ce5b9abd-c7d2-4476-83b9-10d8cc061932 · 기록: ultra_run_one (2026-11-03)
+
+### 시험 수정 요청 (2026-11-03)
+
+pipeline.yaml `test_fix` 가 off 라 QA 시험 수정 task 를 만들지 않았다. 사람이 시험을 에픽 브랜치에서 고친 뒤 in_progress 로 돌려 task_verify 로 다시 검증한다(`sdlc config set test_fix auto` 로 켠다).

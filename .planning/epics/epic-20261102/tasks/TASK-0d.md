@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-03
 last-reviewed: 2026-11-03
-status: todo
+status: done
 epic-key: epic-20261102
 task-id: TASK-0d
 deps: [TASK-0a]
@@ -20,6 +20,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-epic-20261102-TASK-0d-e3c56ec77c12
 ---
 
 # TASK-0d: epic-20261102 TC 가 함께 쓸 Key 상수·문구 기대값·결과 수 원천 대역·GA4 요청 세기·동의 감쌈·결제 흐름 대역을 QA 경로 지원 모듈에 두고 이 저장소에서 서는지 확인한다
@@ -62,3 +63,21 @@ superseded-by: null
 - nextjs 스택에는 `dart_test.yaml`·`flutter_test_config.dart` 에 해당하는 공유 설정을 두지 않는다. 테스트 계획 4절이 환경을 파일 머리 주석·`vi.mock`·`vi.stubEnv` 로 정했기 때문이다. 대신 그 환경이 서는지와 공통 대역을 이 task 가 맡는다(앞 에픽 TASK-0d 와 같은 읽기).
 - 문구 머리 단언과 `renderWithConsent` 는 TASK-0a 스텁에서 실패하거나 빈 화면을 낸다. 그래서 `env:` 테스트에는 넣지 않고 TC 파일이 부르는 함수로만 둔다. `env:` 테스트가 스텁에서 green 이어야 V1~V3 이 선다.
 - Key 상수 마흔둘은 화면 01 열셋, 02 셋, 03 둘, 04 넷, 05 여섯, 06 열넷이다(`brief.md` 5절 표). 레지스트리(`ux/keys.md`)와 다르면 레지스트리가 이기고 PR 본문에 적는다.
+
+### blocked 사유 (2026-11-03)
+
+멈춘 이유: PR 이 이 task 역할의 소유 범위 밖이나 다른 역할 소유 경로를 바꿨다(또는 세션이 메인 체크아웃·상태를 바꿨다) (`scope_violation`)
+재개 조건: 범위 밖 변경을 PR 에서 빼거나 소유 역할의 task 로 옮긴 뒤 todo 로 되돌린다
+근거: PR #336 · head d2facd8 · scope: {"git_only": [], "own": [".planning/epics/epic-20261102/impl/TASK-0d.md"], "partial": false, "paths": 52, "role": "qa", "violations": [{"kind": "outside_owned", "path": ".planning/epics/epic-20261102/impl/TASK-0a.md", "repo": "source"}, {"kind": "outside_owned", "path": "apps/web/app/[locale]/page.tsx", "repo": "source"}, {"kind": "outside_owned", "path": "apps/web/components/analytics/AnalyticsLo… · 검증: sdlc_task_verify (2026-11-03)
+
+### blocked 사유 (2026-11-03)
+
+멈춘 이유: 메인 루트 설정으로 다시 돌린 게이트가 red 다 (`gate_red`)
+재개 조건: 게이트 red 원인을 고친 커밋을 PR 브랜치에 올린 뒤 todo 로 되돌린다
+근거: PR #336 (https://github.com/sean5940/crossfate/pull/336) · head e3c56ec · 게이트: GATE_VERIFY_RESULT=red checks=5 sha=e3c56ec7 tree=5d10d1d212c00b44d9ad22f4efb395e0d45096e8 tests=unset · 검증: ultra_verify (2026-11-03)
+
+### blocked 사유 (2026-11-03)
+
+멈춘 이유: 메인 루트 설정으로 다시 돌린 게이트가 red 다 (`gate_red`)
+재개 조건: 게이트 red 원인을 고친 커밋을 PR 브랜치에 올린 뒤 todo 로 되돌린다
+근거: PR #336 (https://github.com/sean5940/crossfate/pull/336) · head e3c56ec · 게이트: GATE_VERIFY_RESULT=red checks=5 sha=e3c56ec7 tree=5d10d1d212c00b44d9ad22f4efb395e0d45096e8 tests=unset · 검증: ultra_verify (2026-11-03)

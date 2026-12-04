@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-03
 last-reviewed: 2026-11-03
-status: todo
+status: done
 epic-key: epic-20261102
 task-id: TASK-2
 deps: [TASK-0m, TASK-1]
@@ -21,6 +21,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-epic-20261102-TASK-2-e261b6bc9d94
 ---
 
 # TASK-2: 지표 이벤트를 trackEvent·trackEventThen 한 곳에서 동의·허용 매개변수·주소 지우기를 거쳐 보내고 메인이 home_view 와 카드 누름 home_card_click 을 이동 전에 낸다
@@ -59,3 +60,9 @@ superseded-by: null
 
 - TC-epic-20261102-026(수집 요청 전체에 아이디·생년월일 없음)과 027(GA4 가 막혀도 결제창 열기)은 결제 화면 이벤트 자리와 생년월일 제출이 있어야 서서 TASK-5 의 V 다. 이 task 의 `sanitizePageUrl`·`AnalyticsLoader` 가 그 TC 의 핵심이므로 TASK-5 에서 실패하면 이 task 코드부터 본다.
 - `consent-client.ts` 는 이 task 와 TASK-6 이 나눠 채운다. 같은 파일이라 TASK-6 이 이 task 에 의존한다.
+
+### blocked 사유 (2026-11-03)
+
+멈춘 이유: 워커가 사람 판단이 필요하다고 멈췄다 (`needs_human`)
+재개 조건: 워커 로그·PR 본문에 남긴 질문의 답을 정한 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=needs_human · 워커가 적은 이유: TC-023 인수 시험이 테스트 계획과 달리 누르기 전에 기록을 비우지 않아 실패합니다. QA 가 시험을 고쳐야 합니다(draft PR https://github.com/sean5940/crossfate/pull/342). · 세션 36977c16-d8ec-41f0-b219-825c82860f58 · 기록: ultra_run_one (2026-11-03)

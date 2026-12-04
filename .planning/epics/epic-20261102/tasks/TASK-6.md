@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-03
 last-reviewed: 2026-11-03
-status: todo
+status: done
 epic-key: epic-20261102
 task-id: TASK-6
 deps: [TASK-0m, TASK-2, TASK-3, TASK-5]
@@ -22,6 +22,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-epic-20261102-TASK-6-bf0687a90861
 ---
 
 # TASK-6: 루트 레이아웃이 분석 쿠키 동의 띠와 쿠키 설정 링크를 그려 허용했을 때만 GA4 를 불러오고 선택을 쿠키 analytics_consent 에 180일 저장하며 거두면 수집을 멈추고 _ga 쿠키를 지운다
@@ -62,3 +63,9 @@ superseded-by: null
 - stack_references: ~/.ai-config/stacks/nextjs/*.md, ~/.ai-config/references/ui-quality.md
 - TC-epic-20261102-035(쿠키 설정에서 거두기)는 처리방침의 `06.cookie_settings_link` 누름까지 봐서 TASK-7 의 V 다. 거두기 코드(`withdrawAnalytics`·`clearGaCookies`)는 이 task 가 쓴다. TASK-7 에서 035 가 실패하면 이 task 코드부터 본다.
 - risk high: 모든 페이지를 감싸는 레이아웃과 개인정보 수집 동의 처리를 바꾼다.
+
+### blocked 사유 (2026-11-03)
+
+멈춘 이유: 워커가 사람 판단이 필요하다고 멈췄다 (`needs_human`)
+재개 조건: 워커 로그·PR 본문에 남긴 질문의 답을 정한 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=needs_human · 워커가 적은 이유: TC-034 둘째 시험이 허용 뒤 300ms 이동 대기를 기다리지 않아 실패합니다. 구현은 ADR-0024 를 따르므로 시험 대기 보정 여부를 사람이 정해야 합니다(draft PR 346). · 세션 7864a3c7-5dda-44d7-80c1-e90fd8c48ba7 · 기록: ultra_run_one (2026-11-03)

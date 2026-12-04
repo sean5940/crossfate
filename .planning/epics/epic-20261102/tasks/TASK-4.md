@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-03
 last-reviewed: 2026-11-03
-status: todo
+status: done
 epic-key: epic-20261102
 task-id: TASK-4
 deps: [TASK-0m]
@@ -21,6 +21,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-epic-20261102-TASK-4-afe44906e944
 ---
 
 # TASK-4: 결제 화면이 청약철회 안내를 두 문장으로 나눠 제한 사실 문장과 동의 칸을 결제 버튼 바로 앞 접힘 밖에 두고 나머지 안내를 접힌 결제 전 안내와 환불 정책 링크로 보낸다
@@ -59,3 +60,9 @@ superseded-by: null
 - stack_references: ~/.ai-config/stacks/nextjs/*.md, ~/.ai-config/references/ui-quality.md
 - 이 task 의 PR 은 접힘 구현만 담는다. 접힘을 되돌릴 때 이 PR 의 머지 커밋과 TASK-0b 의 open-to-unlock 고침 커밋을 함께 revert 한다(TASK-8 체크리스트 「접힘 되돌림(F)」 에 두 sha 를 적는다). 메인·시작 표시·GA4 변경을 이 PR 에 섞지 않는다(ADR-0025 3절 리스크).
 - risk high: 결제 화면과 법정 문구 배치를 바꾼다.
+
+### blocked 사유 (2026-11-03)
+
+멈춘 이유: 워커가 사람 판단이 필요하다고 멈췄다 (`needs_human`)
+재개 조건: 워커 로그·PR 본문에 남긴 질문의 답을 정한 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=needs_human · 워커가 적은 이유: 리뷰는 차단 결함이 없었지만 NEEDS_HUMAN 이었고, 다른 작업 전 골든 시험 하나가 실패하며, 새 영어 문구 승인이 필요해 멈춥니다. · 세션 85b5836b-b99f-4084-a609-71cc0cc63195 · 기록: ultra_run_one (2026-11-03)
