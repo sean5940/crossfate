@@ -21,7 +21,7 @@ import { RewardUnlockScreen } from "@/components/ad-unlock/RewardUnlockScreen";
 import { AD_GRANT_CONFIRM_TIMEOUT_MS, FRESH_GRANT_KEY } from "@/components/ad-unlock/unlock-client";
 import { uxKeyAd, uxKeyRedo } from "@/components/ad-unlock/ux-key";
 import { createMemoryAdUnlockStore } from "@/server/ad-unlock/memory-store";
-import { fakeRewardedAdDriver } from "@/test-support/ad-unlock";
+import { fakeRewardedAdDriver, seedAdConsentForTest } from "@/test-support/ad-unlock";
 
 import { pushSpy, refreshSpy } from "../ad-open-global/support/doubles";
 import { fakeAdServer } from "../ad-open-global/support/fake-server";
@@ -93,6 +93,8 @@ function blockedDriver(): { driver: RewardedAdDriver; inner: ReturnType<typeof f
  */
 function renderSurface(screen: Screen, locale: Locale): HTMLElement {
   if (locale === "en") vi.stubEnv("ENABLED_LOCALES", "ko,en");
+  // ADR-0062 2.2 뒤 광고 동의 null 은 no_consent 다. 광고 준비를 기대하므로 'granted' 를 심는다(ad-open-global-i2-redo 테스트 계획 5절).
+  seedAdConsentForTest("granted");
   fakeAdServer({ store: createMemoryAdUnlockStore() });
   const subjectId = seedSubject({ product: "luck-deep", locale });
   const messages = getAdUnlockMessages(locale);

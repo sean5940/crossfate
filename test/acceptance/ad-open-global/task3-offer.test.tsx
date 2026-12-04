@@ -21,7 +21,7 @@ import { createMemoryAdUnlockStore } from "@/server/ad-unlock/memory-store";
 import { AD_REWARDED_UNIT_PATH_ENV, AD_UNIT_PATH_PATTERN, MONETIZATION_MODE_ENV } from "@/server/ad-unlock/mode";
 import { createMemoryPurchaseStore } from "@/server/purchases/memory-purchase-store";
 import type { PremiumProduct } from "@/server/purchases/purchase-store";
-import { adModeEnv, adUnlockScreenElement, fakeRewardedAdDriver } from "@/test-support/ad-unlock";
+import { adModeEnv, adUnlockScreenElement, fakeRewardedAdDriver, resetAdConsentForTest, seedAdConsentForTest } from "@/test-support/ad-unlock";
 
 import { AD_REQUESTS_PATH, adKey, GPT_SRC, GUIDE_CARD_KEYS, HEX32, NOTICE_KO, PAY_BUTTON_KEY, PAY_TERMS, PRICE_RE_GLOBAL, T0, WATCH_KO } from "./support/constants";
 import { fakeAdServer } from "./support/fake-server";
@@ -52,8 +52,16 @@ vi.mock("@/lib/db", async (importOriginal) => ({
 vi.setConfig({ testTimeout: 120_000, hookTimeout: 120_000 });
 
 afterEach(() => {
+  resetAdConsentForTest();
+  seedAdConsentForTest(null);
   resetAdWorld();
 });
+
+/** ADR-0062 2.2 뒤 광고 동의 null 은 no_consent 다. 마운트 뒤 광고 준비를 기대하는 (2)·(3) 은 'granted' 를 심는다(ad-open-global-i2-redo 테스트 계획 5절). */
+function grantAdConsent(): void {
+  resetAdConsentForTest();
+  seedAdConsentForTest("granted");
+}
 
 /** 조건이 참이 될 때까지 비동기 갱신을 몇 바퀴 돌린다. 고정 시간으로 기다리지 않고 끝내 거짓이어도 던지지 않는다. */
 async function waitUntil(condition: () => boolean, rounds = 40): Promise<void> {
@@ -163,6 +171,7 @@ describe("광고 모드의 광고 열기 제안", () => {
     const unitPath = expectHead();
     const R = seedSubject({ product: "luck-deep", locale: "ko" });
     const server = fakeAdServer({ store: createMemoryAdUnlockStore() });
+    grantAdConsent();
     const { container } = render(
       React.createElement(RewardUnlockScreen, {
         product: "luck-deep",
@@ -194,6 +203,7 @@ describe("광고 모드의 광고 열기 제안", () => {
     const R = seedSubject({ product: "luck-deep", locale: "ko" });
     fakeAdServer({ store: createMemoryAdUnlockStore() });
     const driver = fakeRewardedAdDriver("closed_early");
+    grantAdConsent();
     const { container } = render(
       React.createElement(RewardUnlockPanel, {
         screen: "01",

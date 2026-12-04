@@ -53,13 +53,15 @@ export function unitPathOf(): string {
 }
 
 /**
- * `seedAdConsentForTest(consent ?? null)` 뒤 `fakeAdServer`(메모리 저장소, 시계 T0)를 놓고 `RewardUnlockPanel` 을 렌더한다.
+ * 광고 동의 쿠키를 심은 뒤 `fakeAdServer`(메모리 저장소, 시계 T0)를 놓고 `RewardUnlockPanel` 을 렌더한다.
+ * 광고 동의를 넘기지 않으면 `'granted'` 다. ADR-0062 2.2 뒤에는 null 이 no_consent 라서 광고 준비를 기대하는 단계의 기본값을 바꿨다
+ * (ad-open-global-i2-redo 테스트 계획 5절). `'denied'`·`null` 을 밝혀 넘기면 그 값을 그대로 심는다.
  * en 이면 서버 처리기가 en 요청을 받게 `ENABLED_LOCALES` 를 이 시험 안에서만 켠다(앞 에픽 TC-009 (4) 와 같은 방식).
  */
 export function panel(screen: Screen, options: PanelOptions = {}): PanelView {
   const product = options.product ?? "luck-deep";
   const locale = options.locale ?? "ko";
-  seedAdConsentForTest(options.consent ?? null);
+  seedAdConsentForTest(options.consent === undefined ? "granted" : options.consent);
   if (locale === "en") vi.stubEnv("ENABLED_LOCALES", "ko,en");
   const subjectId = seedSubject({ product, locale });
   const store = createMemoryAdUnlockStore();

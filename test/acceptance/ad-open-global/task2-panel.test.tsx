@@ -22,7 +22,7 @@ import { RESULT_LAYOUT_MESSAGES_KO } from "@/components/result-layout/messages";
 import { createMemoryAdUnlockStore } from "@/server/ad-unlock/memory-store";
 import { assembleResultBody } from "@/server/result-view/assemble";
 import type { ResultReading } from "@/server/result-view/result-reading-source";
-import { fakeRewardedAdDriver, type FakeAdScript } from "@/test-support/ad-unlock";
+import { fakeRewardedAdDriver, resetAdConsentForTest, seedAdConsentForTest, type FakeAdScript } from "@/test-support/ad-unlock";
 
 import {
   AD_REQUESTS_PATH,
@@ -54,12 +54,16 @@ vi.mock("@/node_modules/next/navigation.js", async (importOriginal) => ({
 vi.setConfig({ testTimeout: 120_000, hookTimeout: 120_000 });
 
 afterEach(() => {
+  resetAdConsentForTest();
+  seedAdConsentForTest(null);
   resetAdWorld();
 });
 
 type Screen = "01" | "02";
 
 function renderPanel(screen: Screen, subjectId: string, driver?: RewardedAdDriver) {
+  // ADR-0062 2.2 뒤 광고 동의 null 은 no_consent 다. 광고 준비를 기대하므로 'granted' 를 심는다(ad-open-global-i2-redo 테스트 계획 5절).
+  seedAdConsentForTest("granted");
   const props = {
     screen,
     product: "luck-deep" as const,

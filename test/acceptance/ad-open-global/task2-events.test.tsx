@@ -25,7 +25,7 @@ import { trackEvent } from "@/lib/analytics/client";
 import { ANALYTICS_EVENT_PARAMS } from "@/lib/analytics/events";
 import type { GtagCall } from "@/lib/analytics/__tests__/gtag-probe";
 import { createMemoryAdUnlockStore } from "@/server/ad-unlock/memory-store";
-import { fakeRewardedAdDriver } from "@/test-support/ad-unlock";
+import { fakeRewardedAdDriver, resetAdConsentForTest, seedAdConsentForTest } from "@/test-support/ad-unlock";
 
 import { clearAllCookies, freshDocument, ga4Total, installRequestCounters, resetAnalyticsDoubles, viewEventCount } from "../../../integration_test/acceptance/epic-20261102/support/ga4-count";
 import { epicKey } from "../../../integration_test/acceptance/epic-20261102/support/keys";
@@ -62,9 +62,19 @@ beforeEach(() => {
   installResizeObserverStub();
 });
 
+/**
+ * 광고 준비를 기대하는 단계의 광고 동의를 `'granted'` 로 심는다(ad-open-global-i2-redo 테스트 계획 5절).
+ * ADR-0062 2.2 뒤에는 쿠키가 없는(null) 브라우저가 no_consent 로 멈춘다. 단언은 바꾸지 않는다.
+ */
+function grantAdConsent(): void {
+  resetAdConsentForTest();
+  seedAdConsentForTest("granted");
+}
+
 afterEach(() => {
   vi.unstubAllEnvs();
   adDriver.current = null;
+  resetAdConsentForTest();
   resetAdWorld();
   resetAnalyticsDoubles();
   resetResizeObserverStub();
@@ -186,6 +196,7 @@ describe("광고 열기 분석 이벤트", () => {
     const server = fakeAdServer({ store: createMemoryAdUnlockStore() });
     const driver = fakeRewardedAdDriver("closed_after_grant");
     adDriver.current = driver;
+    grantAdConsent();
 
     // (1) 광고 열기 제안 카드
     const view = render(cardElement({ kind: "ad_offer", unitPath: TEST_UNIT_PATH }, R));
@@ -243,6 +254,7 @@ describe("광고 열기 분석 이벤트", () => {
     const server = fakeAdServer({ store: createMemoryAdUnlockStore() });
     const driver = fakeRewardedAdDriver("no_fill");
     adDriver.current = driver;
+    grantAdConsent();
 
     const view = render(screenElement(M));
     // ADR-0061 2.1·2.6: 누르지 않아도 마운트 뒤 준비 결과로 대체 안내가 보이고 보임 이벤트는 대체 안내에서 나가지 않는다.
@@ -272,6 +284,7 @@ describe("광고 열기 분석 이벤트", () => {
       expectHead(`(5) ${context}`);
       freshDocument();
       clearAllCookies();
+      grantAdConsent();
       installRequestCounters();
       const observer = installIntersectionObserver();
       useAdClock(T0);
