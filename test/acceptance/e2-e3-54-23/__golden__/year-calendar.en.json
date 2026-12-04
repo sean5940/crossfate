@@ -1,0 +1,508 @@
+{
+  "source_commit": "7734b7f6a19685e34d3bdad4f0d56bcdd0e89255",
+  "extracted_by": "corepack pnpm exec vitest run --config test/acceptance/e2-e3-54-23/__golden__/extract/extract-vitest.config.ts test/acceptance/e2-e3-54-23/__golden__/extract/extract-year-and-legacy.ts",
+  "reference_time": "2026-09-05T15:00:00.000Z",
+  "locale": "en",
+  "inputs": [
+    {
+      "label": "P1",
+      "input": {
+        "date": "1990-05-17",
+        "time": "08:30",
+        "gender": "male"
+      },
+      "pair_with": "P3",
+      "yearText": "In 2026: Money comes in big and goes out big. This is the year to build the habit of setting money aside before you spend.",
+      "week": "2026-08-31",
+      "weeklyLine": "한쪽이 양보한 일을 다른 쪽이 기억해 두었다가 갚아요.",
+      "days": [
+        {
+          "date": "2026-08-31",
+          "pillar": {
+            "index": 13,
+            "stem": 3,
+            "branch": 1
+          },
+          "relationA": "wealth",
+          "relationB": "peer"
+        },
+        {
+          "date": "2026-09-01",
+          "pillar": {
+            "index": 14,
+            "stem": 4,
+            "branch": 2
+          },
+          "relationA": "officer",
+          "relationB": "output"
+        },
+        {
+          "date": "2026-09-02",
+          "pillar": {
+            "index": 15,
+            "stem": 5,
+            "branch": 3
+          },
+          "relationA": "officer",
+          "relationB": "output"
+        },
+        {
+          "date": "2026-09-03",
+          "pillar": {
+            "index": 16,
+            "stem": 6,
+            "branch": 4
+          },
+          "relationA": "resource",
+          "relationB": "wealth"
+        },
+        {
+          "date": "2026-09-04",
+          "pillar": {
+            "index": 17,
+            "stem": 7,
+            "branch": 5
+          },
+          "relationA": "resource",
+          "relationB": "wealth"
+        },
+        {
+          "date": "2026-09-05",
+          "pillar": {
+            "index": 18,
+            "stem": 8,
+            "branch": 6
+          },
+          "relationA": "peer",
+          "relationB": "officer"
+        },
+        {
+          "date": "2026-09-06",
+          "pillar": {
+            "index": 19,
+            "stem": 9,
+            "branch": 7
+          },
+          "relationA": "peer",
+          "relationB": "officer"
+        }
+      ]
+    },
+    {
+      "label": "P2",
+      "input": {
+        "date": "1990-05-17",
+        "time": "08:30"
+      },
+      "pair_with": "P3",
+      "yearText": "In 2026: Money comes in big and goes out big. This is the year to build the habit of setting money aside before you spend.",
+      "week": "2026-08-31",
+      "weeklyLine": "한쪽이 양보한 일을 다른 쪽이 기억해 두었다가 갚아요.",
+      "days": [
+        {
+          "date": "2026-08-31",
+          "pillar": {
+            "index": 13,
+            "stem": 3,
+            "branch": 1
+          },
+          "relationA": "wealth",
+          "relationB": "peer"
+        },
+        {
+          "date": "2026-09-01",
+          "pillar": {
+            "index": 14,
+            "stem": 4,
+            "branch": 2
+          },
+          "relationA": "officer",
+          "relationB": "output"
+        },
+        {
+          "date": "2026-09-02",
+          "pillar": {
+            "index": 15,
+            "stem": 5,
+            "branch": 3
+          },
+          "relationA": "officer",
+          "relationB": "output"
+        },
+        {
+          "date": "2026-09-03",
+          "pillar": {
+            "index": 16,
+            "stem": 6,
+            "branch": 4
+          },
+          "relationA": "resource",
+          "relationB": "wealth"
+        },
+        {
+          "date": "2026-09-04",
+          "pillar": {
+            "index": 17,
+            "stem": 7,
+            "branch": 5
+          },
+          "relationA": "resource",
+          "relationB": "wealth"
+        },
+        {
+          "date": "2026-09-05",
+          "pillar": {
+            "index": 18,
+            "stem": 8,
+            "branch": 6
+          },
+          "relationA": "peer",
+          "relationB": "officer"
+        },
+        {
+          "date": "2026-09-06",
+          "pillar": {
+            "index": 19,
+            "stem": 9,
+            "branch": 7
+          },
+          "relationA": "peer",
+          "relationB": "officer"
+        }
+      ]
+    },
+    {
+      "label": "P3",
+      "input": {
+        "date": "1985-11-03",
+        "gender": "female"
+      },
+      "pair_with": "P1",
+      "yearText": "In 2026: You decide on your own and own the outcome. Trust your own judgment over other people's opinions. If there's a decision you've been putting off, settle it this year.",
+      "week": "2026-08-31",
+      "weeklyLine": "마주 앉아 천천히 먹는 아침이 하루를 바꿔요.",
+      "days": [
+        {
+          "date": "2026-08-31",
+          "pillar": {
+            "index": 13,
+            "stem": 3,
+            "branch": 1
+          },
+          "relationA": "peer",
+          "relationB": "wealth"
+        },
+        {
+          "date": "2026-09-01",
+          "pillar": {
+            "index": 14,
+            "stem": 4,
+            "branch": 2
+          },
+          "relationA": "output",
+          "relationB": "officer"
+        },
+        {
+          "date": "2026-09-02",
+          "pillar": {
+            "index": 15,
+            "stem": 5,
+            "branch": 3
+          },
+          "relationA": "output",
+          "relationB": "officer"
+        },
+        {
+          "date": "2026-09-03",
+          "pillar": {
+            "index": 16,
+            "stem": 6,
+            "branch": 4
+          },
+          "relationA": "wealth",
+          "relationB": "resource"
+        },
+        {
+          "date": "2026-09-04",
+          "pillar": {
+            "index": 17,
+            "stem": 7,
+            "branch": 5
+          },
+          "relationA": "wealth",
+          "relationB": "resource"
+        },
+        {
+          "date": "2026-09-05",
+          "pillar": {
+            "index": 18,
+            "stem": 8,
+            "branch": 6
+          },
+          "relationA": "officer",
+          "relationB": "peer"
+        },
+        {
+          "date": "2026-09-06",
+          "pillar": {
+            "index": 19,
+            "stem": 9,
+            "branch": 7
+          },
+          "relationA": "officer",
+          "relationB": "peer"
+        }
+      ]
+    },
+    {
+      "label": "P4",
+      "input": {
+        "date": "1985-11-03"
+      },
+      "pair_with": "P3",
+      "yearText": "In 2026: You decide on your own and own the outcome. Trust your own judgment over other people's opinions. If there's a decision you've been putting off, settle it this year.",
+      "week": "2026-08-31",
+      "weeklyLine": "함께 청소하거나 정리하면 마음까지 개운해져요.",
+      "days": [
+        {
+          "date": "2026-08-31",
+          "pillar": {
+            "index": 13,
+            "stem": 3,
+            "branch": 1
+          },
+          "relationA": "peer",
+          "relationB": "peer"
+        },
+        {
+          "date": "2026-09-01",
+          "pillar": {
+            "index": 14,
+            "stem": 4,
+            "branch": 2
+          },
+          "relationA": "output",
+          "relationB": "output"
+        },
+        {
+          "date": "2026-09-02",
+          "pillar": {
+            "index": 15,
+            "stem": 5,
+            "branch": 3
+          },
+          "relationA": "output",
+          "relationB": "output"
+        },
+        {
+          "date": "2026-09-03",
+          "pillar": {
+            "index": 16,
+            "stem": 6,
+            "branch": 4
+          },
+          "relationA": "wealth",
+          "relationB": "wealth"
+        },
+        {
+          "date": "2026-09-04",
+          "pillar": {
+            "index": 17,
+            "stem": 7,
+            "branch": 5
+          },
+          "relationA": "wealth",
+          "relationB": "wealth"
+        },
+        {
+          "date": "2026-09-05",
+          "pillar": {
+            "index": 18,
+            "stem": 8,
+            "branch": 6
+          },
+          "relationA": "officer",
+          "relationB": "officer"
+        },
+        {
+          "date": "2026-09-06",
+          "pillar": {
+            "index": 19,
+            "stem": 9,
+            "branch": 7
+          },
+          "relationA": "officer",
+          "relationB": "officer"
+        }
+      ]
+    },
+    {
+      "label": "P5",
+      "input": {
+        "date": "2001-02-03",
+        "time": "23:40",
+        "gender": "male"
+      },
+      "pair_with": "P3",
+      "yearText": "In 2026: There's always a rival right beside you. This year, protecting what's yours matters more than winning. If someone asks to borrow money, think it over one more time.",
+      "week": "2026-08-31",
+      "weeklyLine": "함께 청소하거나 정리하면 마음까지 개운해져요.",
+      "days": [
+        {
+          "date": "2026-08-31",
+          "pillar": {
+            "index": 13,
+            "stem": 3,
+            "branch": 1
+          },
+          "relationA": "peer",
+          "relationB": "peer"
+        },
+        {
+          "date": "2026-09-01",
+          "pillar": {
+            "index": 14,
+            "stem": 4,
+            "branch": 2
+          },
+          "relationA": "output",
+          "relationB": "output"
+        },
+        {
+          "date": "2026-09-02",
+          "pillar": {
+            "index": 15,
+            "stem": 5,
+            "branch": 3
+          },
+          "relationA": "output",
+          "relationB": "output"
+        },
+        {
+          "date": "2026-09-03",
+          "pillar": {
+            "index": 16,
+            "stem": 6,
+            "branch": 4
+          },
+          "relationA": "wealth",
+          "relationB": "wealth"
+        },
+        {
+          "date": "2026-09-04",
+          "pillar": {
+            "index": 17,
+            "stem": 7,
+            "branch": 5
+          },
+          "relationA": "wealth",
+          "relationB": "wealth"
+        },
+        {
+          "date": "2026-09-05",
+          "pillar": {
+            "index": 18,
+            "stem": 8,
+            "branch": 6
+          },
+          "relationA": "officer",
+          "relationB": "officer"
+        },
+        {
+          "date": "2026-09-06",
+          "pillar": {
+            "index": 19,
+            "stem": 9,
+            "branch": 7
+          },
+          "relationA": "officer",
+          "relationB": "officer"
+        }
+      ]
+    },
+    {
+      "label": "P6",
+      "input": {
+        "date": "1972-12-31",
+        "time": "00:10",
+        "gender": "female"
+      },
+      "pair_with": "P3",
+      "yearText": "In 2026: You decide on your own and own the outcome. Trust your own judgment over other people's opinions. If there's a decision you've been putting off, settle it this year.",
+      "week": "2026-08-31",
+      "weeklyLine": "퇴근 후 십 분만 통화해도 하루가 가벼워져요.",
+      "days": [
+        {
+          "date": "2026-08-31",
+          "pillar": {
+            "index": 13,
+            "stem": 3,
+            "branch": 1
+          },
+          "relationA": "peer",
+          "relationB": "peer"
+        },
+        {
+          "date": "2026-09-01",
+          "pillar": {
+            "index": 14,
+            "stem": 4,
+            "branch": 2
+          },
+          "relationA": "output",
+          "relationB": "output"
+        },
+        {
+          "date": "2026-09-02",
+          "pillar": {
+            "index": 15,
+            "stem": 5,
+            "branch": 3
+          },
+          "relationA": "output",
+          "relationB": "output"
+        },
+        {
+          "date": "2026-09-03",
+          "pillar": {
+            "index": 16,
+            "stem": 6,
+            "branch": 4
+          },
+          "relationA": "wealth",
+          "relationB": "wealth"
+        },
+        {
+          "date": "2026-09-04",
+          "pillar": {
+            "index": 17,
+            "stem": 7,
+            "branch": 5
+          },
+          "relationA": "wealth",
+          "relationB": "wealth"
+        },
+        {
+          "date": "2026-09-05",
+          "pillar": {
+            "index": 18,
+            "stem": 8,
+            "branch": 6
+          },
+          "relationA": "officer",
+          "relationB": "officer"
+        },
+        {
+          "date": "2026-09-06",
+          "pillar": {
+            "index": 19,
+            "stem": 9,
+            "branch": 7
+          },
+          "relationA": "officer",
+          "relationB": "officer"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,508 @@
+{
+  "source_commit": "7734b7f6a19685e34d3bdad4f0d56bcdd0e89255",
+  "extracted_by": "corepack pnpm exec vitest run --config test/acceptance/e2-e3-54-23/__golden__/extract/extract-vitest.config.ts test/acceptance/e2-e3-54-23/__golden__/extract/extract-year-and-legacy.ts",
+  "reference_time": "2026-09-05T15:00:00.000Z",
+  "locale": "ko",
+  "inputs": [
+    {
+      "label": "P1",
+      "input": {
+        "date": "1990-05-17",
+        "time": "08:30",
+        "gender": "male"
+      },
+      "pair_with": "P3",
+      "yearText": "2026년에는 돈이 크게 들어오고 크게 나가요. 쓰기 전에 모을 몫부터 챙기는 습관을 이번 해에 들이세요.",
+      "week": "2026-08-31",
+      "weeklyLine": "한쪽이 양보한 일을 다른 쪽이 기억해 두었다가 갚아요.",
+      "days": [
+        {
+          "date": "2026-08-31",
+          "pillar": {
+            "index": 13,
+            "stem": 3,
+            "branch": 1
+          },
+          "relationA": "wealth",
+          "relationB": "peer"
+        },
+        {
+          "date": "2026-09-01",
+          "pillar": {
+            "index": 14,
+            "stem": 4,
+            "branch": 2
+          },
+          "relationA": "officer",
+          "relationB": "output"
+        },
+        {
+          "date": "2026-09-02",
+          "pillar": {
+            "index": 15,
+            "stem": 5,
+            "branch": 3
+          },
+          "relationA": "officer",
+          "relationB": "output"
+        },
+        {
+          "date": "2026-09-03",
+          "pillar": {
+            "index": 16,
+            "stem": 6,
+            "branch": 4
+          },
+          "relationA": "resource",
+          "relationB": "wealth"
+        },
+        {
+          "date": "2026-09-04",
+          "pillar": {
+            "index": 17,
+            "stem": 7,
+            "branch": 5
+          },
+          "relationA": "resource",
+          "relationB": "wealth"
+        },
+        {
+          "date": "2026-09-05",
+          "pillar": {
+            "index": 18,
+            "stem": 8,
+            "branch": 6
+          },
+          "relationA": "peer",
+          "relationB": "officer"
+        },
+        {
+          "date": "2026-09-06",
+          "pillar": {
+            "index": 19,
+            "stem": 9,
+            "branch": 7
+          },
+          "relationA": "peer",
+          "relationB": "officer"
+        }
+      ]
+    },
+    {
+      "label": "P2",
+      "input": {
+        "date": "1990-05-17",
+        "time": "08:30"
+      },
+      "pair_with": "P3",
+      "yearText": "2026년에는 돈이 크게 들어오고 크게 나가요. 쓰기 전에 모을 몫부터 챙기는 습관을 이번 해에 들이세요.",
+      "week": "2026-08-31",
+      "weeklyLine": "한쪽이 양보한 일을 다른 쪽이 기억해 두었다가 갚아요.",
+      "days": [
+        {
+          "date": "2026-08-31",
+          "pillar": {
+            "index": 13,
+            "stem": 3,
+            "branch": 1
+          },
+          "relationA": "wealth",
+          "relationB": "peer"
+        },
+        {
+          "date": "2026-09-01",
+          "pillar": {
+            "index": 14,
+            "stem": 4,
+            "branch": 2
+          },
+          "relationA": "officer",
+          "relationB": "output"
+        },
+        {
+          "date": "2026-09-02",
+          "pillar": {
+            "index": 15,
+            "stem": 5,
+            "branch": 3
+          },
+          "relationA": "officer",
+          "relationB": "output"
+        },
+        {
+          "date": "2026-09-03",
+          "pillar": {
+            "index": 16,
+            "stem": 6,
+            "branch": 4
+          },
+          "relationA": "resource",
+          "relationB": "wealth"
+        },
+        {
+          "date": "2026-09-04",
+          "pillar": {
+            "index": 17,
+            "stem": 7,
+            "branch": 5
+          },
+          "relationA": "resource",
+          "relationB": "wealth"
+        },
+        {
+          "date": "2026-09-05",
+          "pillar": {
+            "index": 18,
+            "stem": 8,
+            "branch": 6
+          },
+          "relationA": "peer",
+          "relationB": "officer"
+        },
+        {
+          "date": "2026-09-06",
+          "pillar": {
+            "index": 19,
+            "stem": 9,
+            "branch": 7
+          },
+          "relationA": "peer",
+          "relationB": "officer"
+        }
+      ]
+    },
+    {
+      "label": "P3",
+      "input": {
+        "date": "1985-11-03",
+        "gender": "female"
+      },
+      "pair_with": "P1",
+      "yearText": "2026년에는 혼자 정하고 혼자 책임져요. 남의 의견보다 내 판단을 믿는 게 맞아요. 미뤄 둔 결정이 있으면 이번 해 안에 끝내세요.",
+      "week": "2026-08-31",
+      "weeklyLine": "마주 앉아 천천히 먹는 아침이 하루를 바꿔요.",
+      "days": [
+        {
+          "date": "2026-08-31",
+          "pillar": {
+            "index": 13,
+            "stem": 3,
+            "branch": 1
+          },
+          "relationA": "peer",
+          "relationB": "wealth"
+        },
+        {
+          "date": "2026-09-01",
+          "pillar": {
+            "index": 14,
+            "stem": 4,
+            "branch": 2
+          },
+          "relationA": "output",
+          "relationB": "officer"
+        },
+        {
+          "date": "2026-09-02",
+          "pillar": {
+            "index": 15,
+            "stem": 5,
+            "branch": 3
+          },
+          "relationA": "output",
+          "relationB": "officer"
+        },
+        {
+          "date": "2026-09-03",
+          "pillar": {
+            "index": 16,
+            "stem": 6,
+            "branch": 4
+          },
+          "relationA": "wealth",
+          "relationB": "resource"
+        },
+        {
+          "date": "2026-09-04",
+          "pillar": {
+            "index": 17,
+            "stem": 7,
+            "branch": 5
+          },
+          "relationA": "wealth",
+          "relationB": "resource"
+        },
+        {
+          "date": "2026-09-05",
+          "pillar": {
+            "index": 18,
+            "stem": 8,
+            "branch": 6
+          },
+          "relationA": "officer",
+          "relationB": "peer"
+        },
+        {
+          "date": "2026-09-06",
+          "pillar": {
+            "index": 19,
+            "stem": 9,
+            "branch": 7
+          },
+          "relationA": "officer",
+          "relationB": "peer"
+        }
+      ]
+    },
+    {
+      "label": "P4",
+      "input": {
+        "date": "1985-11-03"
+      },
+      "pair_with": "P3",
+      "yearText": "2026년에는 혼자 정하고 혼자 책임져요. 남의 의견보다 내 판단을 믿는 게 맞아요. 미뤄 둔 결정이 있으면 이번 해 안에 끝내세요.",
+      "week": "2026-08-31",
+      "weeklyLine": "함께 청소하거나 정리하면 마음까지 개운해져요.",
+      "days": [
+        {
+          "date": "2026-08-31",
+          "pillar": {
+            "index": 13,
+            "stem": 3,
+            "branch": 1
+          },
+          "relationA": "peer",
+          "relationB": "peer"
+        },
+        {
+          "date": "2026-09-01",
+          "pillar": {
+            "index": 14,
+            "stem": 4,
+            "branch": 2
+          },
+          "relationA": "output",
+          "relationB": "output"
+        },
+        {
+          "date": "2026-09-02",
+          "pillar": {
+            "index": 15,
+            "stem": 5,
+            "branch": 3
+          },
+          "relationA": "output",
+          "relationB": "output"
+        },
+        {
+          "date": "2026-09-03",
+          "pillar": {
+            "index": 16,
+            "stem": 6,
+            "branch": 4
+          },
+          "relationA": "wealth",
+          "relationB": "wealth"
+        },
+        {
+          "date": "2026-09-04",
+          "pillar": {
+            "index": 17,
+            "stem": 7,
+            "branch": 5
+          },
+          "relationA": "wealth",
+          "relationB": "wealth"
+        },
+        {
+          "date": "2026-09-05",
+          "pillar": {
+            "index": 18,
+            "stem": 8,
+            "branch": 6
+          },
+          "relationA": "officer",
+          "relationB": "officer"
+        },
+        {
+          "date": "2026-09-06",
+          "pillar": {
+            "index": 19,
+            "stem": 9,
+            "branch": 7
+          },
+          "relationA": "officer",
+          "relationB": "officer"
+        }
+      ]
+    },
+    {
+      "label": "P5",
+      "input": {
+        "date": "2001-02-03",
+        "time": "23:40",
+        "gender": "male"
+      },
+      "pair_with": "P3",
+      "yearText": "2026년에는 옆에 늘 경쟁자가 있어요. 이기는 것보다 내 몫을 지키는 게 중요한 해예요. 돈 빌려 달라는 부탁은 한 번 더 생각해 보세요.",
+      "week": "2026-08-31",
+      "weeklyLine": "함께 청소하거나 정리하면 마음까지 개운해져요.",
+      "days": [
+        {
+          "date": "2026-08-31",
+          "pillar": {
+            "index": 13,
+            "stem": 3,
+            "branch": 1
+          },
+          "relationA": "peer",
+          "relationB": "peer"
+        },
+        {
+          "date": "2026-09-01",
+          "pillar": {
+            "index": 14,
+            "stem": 4,
+            "branch": 2
+          },
+          "relationA": "output",
+          "relationB": "output"
+        },
+        {
+          "date": "2026-09-02",
+          "pillar": {
+            "index": 15,
+            "stem": 5,
+            "branch": 3
+          },
+          "relationA": "output",
+          "relationB": "output"
+        },
+        {
+          "date": "2026-09-03",
+          "pillar": {
+            "index": 16,
+            "stem": 6,
+            "branch": 4
+          },
+          "relationA": "wealth",
+          "relationB": "wealth"
+        },
+        {
+          "date": "2026-09-04",
+          "pillar": {
+            "index": 17,
+            "stem": 7,
+            "branch": 5
+          },
+          "relationA": "wealth",
+          "relationB": "wealth"
+        },
+        {
+          "date": "2026-09-05",
+          "pillar": {
+            "index": 18,
+            "stem": 8,
+            "branch": 6
+          },
+          "relationA": "officer",
+          "relationB": "officer"
+        },
+        {
+          "date": "2026-09-06",
+          "pillar": {
+            "index": 19,
+            "stem": 9,
+            "branch": 7
+          },
+          "relationA": "officer",
+          "relationB": "officer"
+        }
+      ]
+    },
+    {
+      "label": "P6",
+      "input": {
+        "date": "1972-12-31",
+        "time": "00:10",
+        "gender": "female"
+      },
+      "pair_with": "P3",
+      "yearText": "2026년에는 혼자 정하고 혼자 책임져요. 남의 의견보다 내 판단을 믿는 게 맞아요. 미뤄 둔 결정이 있으면 이번 해 안에 끝내세요.",
+      "week": "2026-08-31",
+      "weeklyLine": "퇴근 후 십 분만 통화해도 하루가 가벼워져요.",
+      "days": [
+        {
+          "date": "2026-08-31",
+          "pillar": {
+            "index": 13,
+            "stem": 3,
+            "branch": 1
+          },
+          "relationA": "peer",
+          "relationB": "peer"
+        },
+        {
+          "date": "2026-09-01",
+          "pillar": {
+            "index": 14,
+            "stem": 4,
+            "branch": 2
+          },
+          "relationA": "output",
+          "relationB": "output"
+        },
+        {
+          "date": "2026-09-02",
+          "pillar": {
+            "index": 15,
+            "stem": 5,
+            "branch": 3
+          },
+          "relationA": "output",
+          "relationB": "output"
+        },
+        {
+          "date": "2026-09-03",
+          "pillar": {
+            "index": 16,
+            "stem": 6,
+            "branch": 4
+          },
+          "relationA": "wealth",
+          "relationB": "wealth"
+        },
+        {
+          "date": "2026-09-04",
+          "pillar": {
+            "index": 17,
+            "stem": 7,
+            "branch": 5
+          },
+          "relationA": "wealth",
+          "relationB": "wealth"
+        },
+        {
+          "date": "2026-09-05",
+          "pillar": {
+            "index": 18,
+            "stem": 8,
+            "branch": 6
+          },
+          "relationA": "officer",
+          "relationB": "officer"
+        },
+        {
+          "date": "2026-09-06",
+          "pillar": {
+            "index": 19,
+            "stem": 9,
+            "branch": 7
+          },
+          "relationA": "officer",
+          "relationB": "officer"
+        }
+      ]
+    }
+  ]
+}
