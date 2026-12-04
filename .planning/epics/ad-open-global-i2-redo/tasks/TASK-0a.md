@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-12-02
 last-reviewed: 2026-12-02
-status: todo
+status: done
 epic-key: ad-open-global-i2-redo
 task-id: TASK-0a
 deps: []
@@ -19,6 +19,7 @@ related:
   - .planning/epics/ad-mode-global-redo/tasks/INDEX.md
 supersedes: null
 superseded-by: null
+evidence: verify-ad-open-global-i2-redo-TASK-0a-28c27edab2b6
 ---
 
 # TASK-0a: ADR-0062 6절 인터페이스 스텁과 시험 도구 대역

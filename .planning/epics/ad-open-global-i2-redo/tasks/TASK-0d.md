@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-12-02
 last-reviewed: 2026-12-02
-status: todo
+status: in_progress
 epic-key: ad-open-global-i2-redo
 task-id: TASK-0d
 deps: [TASK-0a]
