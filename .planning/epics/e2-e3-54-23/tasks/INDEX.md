@@ -89,6 +89,7 @@ python3 ~/.ai-config/scripts/task_index_sync.py verify e2-e3-54-23   # 어긋난
 | [TASK-22](./TASK-22.md) | ADR-0027 새 판이 더한 진입 금액 심볼 luckDeepEntryPriceLabel 과 진입 따라가기 관측 칸 entryPriceLabel·salePriceLabel 을 타입 기본값 스텁으로 둔다 | todo | TASK-0m | 4 |
 | [TASK-23](./TASK-23.md) | TC-017 을 판매 자리 없는 렌더의 진입 0개와 접속 판매가 금액 기준으로 고쳐 쓰고 TC-019·028·029 의 진입 틀 머리 글·문맥 줄을 맞춰 TASK-22 스텁 위에서 넷 모두 assertion 으로 실패하는지 확인한다 | todo | TASK-0m, TASK-22 | 5 |
 | [TASK-24](./TASK-24.md) | 판매 자리를 실제로 그린 사지 않은 결과에만 시기 특징 바로 다음에 그 판매 자리와 같은 앵커 주소의 글자 링크 LuckDeepEntry 를 두고 ko 진입 글의 금액을 같은 요청 판매 제안의 금액으로 적는다(TASK-21 을 대신한다) | todo | TASK-0m, TASK-17, TASK-23 | 5 |
+| [TASK-25](./TASK-25.md) | TASK-24 을 막은 시험 고치기(시험 수정) | todo | _N/A_ | 3 |
 
 ## 3. 실행 순서
 

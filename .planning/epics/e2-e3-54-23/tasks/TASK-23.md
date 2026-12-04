@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-10
 last-reviewed: 2026-11-10
-status: todo
+status: done
 epic-key: e2-e3-54-23
 task-id: TASK-23
 deps: [TASK-0m, TASK-22]
@@ -20,6 +20,7 @@ input-docs:
 related: []
 supersedes: null
 superseded-by: null
+evidence: verify-e2-e3-54-23-TASK-23-2c23d8cb2cbe
 ---
 
 # TASK-23: 새 판 테스트 계획(Q-e2-e3-54-23-08·09 답)대로 TC-017 을 판매 자리 없는 렌더의 진입 0개와 접속 판매가 금액 기준으로 고쳐 쓰고 TC-019·028·029 의 진입 틀 머리 글·문맥 줄을 맞춰 TASK-22 스텁 위에서 넷 모두 assertion 으로 실패하는지 확인한다
@@ -63,3 +64,39 @@ superseded-by: null
 - 고쳐 쓴 TC 를 `tested-by` 로 가진 끝나지 않은 엔지니어 task(TASK-24 의 017·019, TASK-7 의 028·029)는 모두 이 task 뒤에 온다.
 - TC-028·029 는 문맥 줄만 바뀐다. 028 은 `result_view`·`result_section_view`·`trait_feedback` 이, 029 는 진입(`obs.entryCount` 1)이 스텁 위에 없어 이 task 뒤에도 assertion 으로 실패한다(TASK-24·7 이 green 으로 만든다).
 - 남은 위험: 열여섯 조합을 렌더와 따라가기로 두 번씩 그려 실행 시간이 늘어난다. 기준을 늘리지 않고 파일 안 시간 제한으로 둔다(테스트 계획 4절).
+
+### blocked 사유 (2026-11-11)
+
+멈춘 이유: 인수 테스트가 assertion 실패로만 red 가 아니거나 테스트가 없는 TC 가 있거나 --exclude-tags acceptance 실행이 green 이 아니다 (`red_first_missing`)
+재개 조건: 인수 테스트를 assertion 실패로 red 가 되게 고치고 나머지 테스트를 green 으로 맞춘 뒤 todo 로 되돌린다
+근거: PR #441 · head 319da87 · tests: {"counts": {"TC-e2-e3-54-23-017": 1, "TC-e2-e3-54-23-019": 1, "TC-e2-e3-54-23-028": 1, "TC-e2-e3-54-23-029": 1}, "exclude_green": false, "exclude_run": 3636, "load_errors": [], "mode": "red_first", "retained_basis": {"base_green": [], "base_green_tests": {}, "candidates": 4, "red_retry": {"green": [], "load_errors": [], "ref": "862f065b37c469ebd490f8b819d61cd47c6eeb67", "source": "pr_base_fallback… · 검증: sdlc_task_verify (2026-11-11)
+
+### blocked 사유 (2026-11-11)
+
+멈춘 이유: 인수 테스트가 assertion 실패로만 red 가 아니거나 테스트가 없는 TC 가 있거나 --exclude-tags acceptance 실행이 green 이 아니다 (`red_first_missing`)
+재개 조건: 인수 테스트를 assertion 실패로 red 가 되게 고치고 나머지 테스트를 green 으로 맞춘 뒤 todo 로 되돌린다
+근거: PR #441 · head 319da87 · tests: {"counts": {"TC-e2-e3-54-23-017": 1, "TC-e2-e3-54-23-019": 1, "TC-e2-e3-54-23-028": 1, "TC-e2-e3-54-23-029": 1}, "exclude_green": false, "exclude_run": 3636, "load_errors": [], "mode": "red_first", "retained_basis": {"base_green": [], "base_green_tests": {}, "candidates": 4, "load_errors": ["loading /private/var/folders/9v/3691nrwx3czgm4m5zvf61r7h0000gn/T/sdlc-s5-yq5_1syy/wt/integration_test/accep… · 검증: sdlc_task_verify (2026-11-11)
+
+### blocked 사유 (2026-11-11)
+
+멈춘 이유: 워커가 사람 판단이 필요하다고 멈췄다 (`needs_human`)
+재개 조건: 워커 로그·PR 본문에 남긴 질문의 답을 정한 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=needs_human · 워커가 적은 이유: 멈춘 이유: 인수 시험 밖 실행이 `apps/web/components/global-launch/__tests__/payment-window.test.ts` 67행의 20ms 고정 대기 때문에 부하에서 간헐 실패한다(같은 head 두 번 중 한 번 red, 단독 실행은 green). 이 파일은 QA 쓰기 범위 밖이라 고치지 못했고 PR #441 은 그대로다 · 세션 da402c51-aa6c-4d0b-a076-aacc7fd26bb0 · 기록: ultra_run_one (2026-11-11)
+
+### blocked 사유 (2026-11-12)
+
+멈춘 이유: PR head 가 worktree HEAD 와 다르다(push 안 한 커밋이 있거나 PR 이 다른 커밋을 가리킨다) (`head_mismatch`)
+재개 조건: PR head 와 worktree HEAD 를 맞춘 뒤 todo 로 되돌린다
+근거: PR #441 (https://github.com/sean5940/crossfate/pull/441) · PR head 2c23d8c · worktree HEAD 319da87 · 검증: ultra_verify (2026-11-12)
+
+### blocked 사유 (2026-11-12)
+
+멈춘 이유: 인수 테스트가 assertion 실패로만 red 가 아니거나 테스트가 없는 TC 가 있거나 --exclude-tags acceptance 실행이 green 이 아니다 (`red_first_missing`)
+재개 조건: 인수 테스트를 assertion 실패로 red 가 되게 고치고 나머지 테스트를 green 으로 맞춘 뒤 todo 로 되돌린다
+근거: PR #441 · head 2c23d8c · tests: {"counts": {"TC-e2-e3-54-23-017": 1, "TC-e2-e3-54-23-019": 1, "TC-e2-e3-54-23-028": 1, "TC-e2-e3-54-23-029": 1}, "exclude_green": false, "exclude_run": 3636, "load_errors": [], "mode": "red_first", "retained_basis": {"base_green": [], "base_green_tests": {}, "candidates": 4, "red_retry": {"green": [], "load_errors": [], "ref": "5e741b124e92b10045b2f9b7994d394fbfa23765", "source": "pr_base_fallback… · 검증: sdlc_task_verify (2026-11-12)
+
+### blocked 사유 (2026-11-12)
+
+멈춘 이유: 인수 테스트가 assertion 실패로만 red 가 아니거나 테스트가 없는 TC 가 있거나 --exclude-tags acceptance 실행이 green 이 아니다 (`red_first_missing`)
+재개 조건: 인수 테스트를 assertion 실패로 red 가 되게 고치고 나머지 테스트를 green 으로 맞춘 뒤 todo 로 되돌린다
+근거: PR #441 · head 2c23d8c · tests: {"counts": {"TC-e2-e3-54-23-017": 1, "TC-e2-e3-54-23-019": 1, "TC-e2-e3-54-23-028": 1, "TC-e2-e3-54-23-029": 1}, "exclude_green": false, "exclude_run": 3636, "load_errors": [], "mode": "red_first", "retained_basis": {"base_green": [], "base_green_tests": {}, "candidates": 4, "red_retry": {"green": [], "load_errors": [], "ref": "5e741b124e92b10045b2f9b7994d394fbfa23765", "source": "pr_base_fallback… · 검증: sdlc_task_verify (2026-11-12)

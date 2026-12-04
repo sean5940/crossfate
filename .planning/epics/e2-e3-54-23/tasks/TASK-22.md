@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-10
 last-reviewed: 2026-11-10
-status: todo
+status: done
 epic-key: e2-e3-54-23
 task-id: TASK-22
 deps: [TASK-0m]
@@ -20,6 +20,7 @@ related:
   - .planning/epics/e2-e3-54-23/tasks/TASK-21.md
 supersedes: null
 superseded-by: null
+evidence: verify-e2-e3-54-23-TASK-22-4d976fbf3eae
 ---
 
 # TASK-22: ADR-0027 새 판(Q-e2-e3-54-23-08·09 답)이 더한 진입 금액 심볼 `luckDeepEntryPriceLabel` 과 진입 따라가기 관측 칸 `entryPriceLabel`·`salePriceLabel` 을 타입 기본값 스텁으로 둔다
@@ -57,3 +58,15 @@ superseded-by: null
 - 2026-11-10 S4a 다섯 번째 재계획에서 새로 두었다(INDEX N절). TASK-21 이 TC-017 의 두 기대(판매 자리 없는 렌더에 진입 1개, ko 진입 금액 1,000원 고정)로 `needs_human` 에 막혔고 Q-e2-e3-54-23-08·09 답을 받은 ADR-0027·테스트 계획이 다시 승인됐다. 새 판 TC-017 이 읽는 관측 칸 둘이 Source 에 없어 QA 가 고쳐 쓰기 전에 스텁이 먼저 있어야 한다. 같은 꼴의 앞선 task 는 TASK-9·14·19 다.
 - 스텁 기본값은 새 판 TC-017 이 assertion 으로 실패하게 하는 값이다: 1절 「진입 글의 금액」 머리 단언(P1 의 두 접속 `salePriceLabel` 이 둘 다 null 이 아님)이 `null` 에서 실패한다. 기대값을 넣지 않는다.
 - S4a 가 본 Source(epic root `1b43c5d6`): `apps/web/test-support/luck-deep-entry-flow.ts:20-45` 의 관측 칸은 아홉과 옛 선택 칸 셋이다. `apps/web/components/result-layout/timing-messages.ts:11-24` 는 빈 글 스텁이다. 판매 제안 타입과 금액 표기는 `apps/web/server/global-launch/sale-offer.ts`(`SaleOffer`, `formatPriceLine` 159행, `formatPrice` 209행)에 있다.
+
+### blocked 사유 (2026-11-10)
+
+멈춘 이유: 검증 행이 있는 앞선 task 의 TC 가 이 PR 에서 red 다(래칫) (`regression`)
+재개 조건: 깨뜨린 TC 를 green 으로 돌린 커밋을 PR 브랜치에 올린 뒤 todo 로 되돌린다
+근거: PR #440 · head 4d976fb · tests: {"assigned": [], "counts": {"TC-e2-e3-54-23-001": {"run": 1, "skipped": 0}, "TC-e2-e3-54-23-002": {"run": 1, "skipped": 0}, "TC-e2-e3-54-23-003": {"run": 1, "skipped": 0}, "TC-e2-e3-54-23-004": {"run": 1, "skipped": 0}, "TC-e2-e3-54-23-005": {"run": 1, "skipped": 0}, "TC-e2-e3-54-23-006": {"run": 1, "skipped": 0}, "TC-e2-e3-54-23-007": {"run": 1, "skipped": 0}, "TC-e2-e3-54-23-008": {"run": 1, "sk… · 검증: sdlc_task_verify (2026-11-10)
+
+### blocked 사유 (2026-11-10)
+
+멈춘 이유: 워커가 사람 판단이 필요하다고 멈췄다 (`needs_human`)
+재개 조건: 워커 로그·PR 본문에 남긴 질문의 답을 정한 뒤 todo 로 되돌린다
+근거: 워커 마커 BLOCK_REASON=needs_human · 워커가 적은 이유: 멈춘 이유: 래칫이 센 TC 11건(TC-e2-e3-54-23-017·018·019·022·023·025·026·028·029, TC-epic-20261102-040)은 에픽 루트 bbf4e22e 에서도 똑같이 실패합니다(base·PR 모두 921건 중 910 통과, 실패한 시험 이름이 같음). 통과시키려면 TASK-24 구현이나 골든 본문을 고쳐야 하는데 · 세션 fc69c590-b95d-40eb-b7a7-9b6aaedc3022 · 기록: ultra_run_one (2026-11-10)

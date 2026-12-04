@@ -4,7 +4,7 @@ doc-type: task
 template-version: task/v1.0
 created: 2026-11-10
 last-reviewed: 2026-11-10
-status: todo
+status: done
 epic-key: e2-e3-54-23
 task-id: TASK-24
 deps: [TASK-0m, TASK-17, TASK-23]
@@ -25,6 +25,7 @@ related:
   - .planning/epics/e2-e3-54-23/tasks/TASK-6.md
 supersedes: TASK-21
 superseded-by: null
+evidence: verify-e2-e3-54-23-TASK-24-a49b1b062296
 ---
 
 # TASK-24: 그 페이지가 luck-deep 판매 자리를 실제로 그린 사지 않은 결과에만 시기 특징 바로 다음에 그 판매 자리와 같은 앵커 주소의 글자 링크 LuckDeepEntry 를 두고 ko 진입 글의 금액을 같은 요청 판매 제안의 금액으로 적는다(TASK-21 을 대신한다)
@@ -76,3 +77,17 @@ superseded-by: null
 - 화면 batch 를 끝낼 때 `ui-quality.md` 5절 출시 전 확인(375·1280 폭, 키보드로 진입에 닿는지, 동작 줄이기)을 개발 서버에서 보고 구현 문서에 적는다.
 - 두 진입이 같은 결제 구획으로 가고 그때 `checkout_view` 가 한 번 나가는지는 GA4 대역을 쓰는 TC-e2-e3-54-23-018 이 TASK-7 에서 본다. 이 task 의 `followLuckDeepEntryForTest` 가 그 TC 의 핵심이므로 TASK-7 에서 018 이 실패하면 이 task 코드부터 본다.
 - 남은 위험: V4 의 `rg` 는 금액 글자와 언어 판 가격 읽기만 잡는다. 판매 제안이 아닌 다른 길로 금액을 셈하는 꼴은 TC-017 의 두 접속 금액 견줌과 `luckDeepEntryPriceLabel` 단위 시험이 잡는다.
+
+### blocked 사유 (2026-11-12)
+
+멈춘 이유: 구현은 끝났는데 QA 소유 시험이 낡았거나 테스트 계획과 다르거나 ADR 대로 바꾼 이름을 아직 써서 그 시험을 고쳐야 통과한다(워커가 밝혔거나 검증이 래칫 red 를 그렇게 다시 읽었다) (`needs_test_fix`)
+재개 조건: QA 시험 수정 task 가 원 task PR 가지에서 시험을 고쳐 그 가지에 머지하면 하네스가 in_progress 로 돌리고 고아 복구가 다시 검증한다(pipeline.yaml test_fix: auto). 꺼져 있었으면 `sdlc model-config-set test_fix auto` 로 켠 뒤 `sdlc model-task-unblock <epic> <task>` 를 부르면 미룬 요청으로 시험 수정 task 를 연다
+근거: 워커 마커 BLOCK_REASON=needs_test_fix · 워커가 적은 이유: 구현은 task V 와 ADR-0027 새 판대로 끝났고 게이트는 green 이며 QA 소유 인수 시험 넷(TC-017·019 머리 단언, TC-global-launch-023, TC-seo-geo-aeo-010 골든)만 고치면 된다. draft PR https://github.com/sean5940/crossfate/pull/443 · 세션 823efd7a-5c22-43cc-b371-0a8bb9fff2b6 · 기록: ultra_run_one (2026-11-12)
+
+### 시험 수정 요청 (2026-11-12)
+
+QA 시험 수정 task TASK-25 를 만들었다. 대상: `integration_test/acceptance/e2-e3-54-23/support/headers.ts`, `integration_test/acceptance/global-launch/offer-area.test.ts`, `test/acceptance/seo-geo-aeo/golden-private.test.ts`. 그 PR 은 이 task PR 가지 `feat/e2-e3-54-23-TASK-24` 로 올라간다. 머지되면 하네스가 이 task 를 in_progress 로 돌리고 고아 복구가 다시 검증한다.
+
+### 시험 수정 머지 (2026-11-12, TASK-25)
+
+QA 시험 수정 task TASK-25 PR #445 가 에픽 브랜치에 머지됐다. 하네스가 이 task 를 in_progress 로 돌렸고 고아 복구가 에픽 브랜치를 이 PR 에 합친 뒤 구현 문서에 결정 기록 줄을 더하고 다시 검증한다.
