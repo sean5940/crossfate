@@ -1,0 +1,11 @@
+apps/web/components/omikuji/OmikujiShared.tsx
+apps/web/components/omikuji/OmikujiShareNotFound.tsx
+apps/web/components/omikuji/__tests__/shared-view.test.tsx
+apps/web/components/omikuji/OmikujiDrawPanel.tsx
+apps/web/components/omikuji/SoundToggle.tsx
+apps/web/components/omikuji/ux-key.ts
+apps/web/server/omikuji/__tests__/omikuji-epic-20261119-keys.test.ts
+apps/web/server/omikuji/__tests__/omikuji-i5.test.ts
+apps/web/test-support/__tests__/omikuji-i5-exports.test.ts
+apps/web/server/omikuji/__tests__/omikuji-i2.test.ts
+.planning/epics/epic-20261119/impl/TASK-2.md
